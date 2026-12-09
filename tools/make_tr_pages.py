@@ -405,8 +405,15 @@ TOOL_GROUPS_TR = ['PDF ve belge araçları', 'Görsel araçları', 'Yardımcı a
 GAME_GROUPS_TR = ['Arcade ve aksiyon', 'Bulmaca ve mantık', 'Kelime oyunları', 'Bilgi yarışması ve zekâ', 'Klasik ve gündelik']
 
 
+def item_list(name, items):
+    ld = {'@context': 'https://schema.org', '@type': 'ItemList', 'name': name, 'numberOfItems': len(items),
+          'itemListElement': [{'@type': 'ListItem', 'position': i + 1, 'url': SITE + u, 'name': t}
+                              for i, (u, t) in enumerate(items)]}
+    return json.dumps(json.dumps(ld, ensure_ascii=False), ensure_ascii=False)
+
+
 def hubs():
-    out, n = [], 0
+    out, n, items = [], 0, []
     for (gi, gname, accent, category, files, apps), gtr in zip(A.GROUPS, TOOL_GROUPS_TR):
         cards = []
         for ico, url in apps:
@@ -417,7 +424,9 @@ def hubs():
                              % (url, ico, A.e(name)))
             elif url in T.APPS:
                 n += 1
-                cards.append(card(T.tr_url(url), ico, M.TR_TITLES.get(url, A.read_meta(url)[0]), card_desc(T.APPS[url][2])))
+                name = M.TR_TITLES.get(url, A.read_meta(url)[0])
+                items.append((T.tr_url(url), name))
+                cards.append(card(T.tr_url(url), ico, name, card_desc(T.APPS[url][2])))
         out.append('<h2 class="apps-group">%s %s</h2>\n<div class="apps-grid">\n%s\n</div>' % (gi, A.e(gtr), '\n'.join(cards)))
     tools_hub = """---
 layout: archive
@@ -427,6 +436,7 @@ lang: tr
 seo_title: "Ücretsiz Online PDF, Görsel ve Yardımcı Araçlar · Yüklemeden"
 description: "PDF birleştirme, bölme, sıkıştırma ve imzalama; arka plan silme, görsel dönüştürme, QR kod ve daha fazlası. Hepsi tarayıcıda çalışır, dosyalar yüklenmez."
 author_profile: true
+json_ld: %s
 hreflang: {en: "/apps/", tr: "%s"}
 ---
 
@@ -436,9 +446,9 @@ dosyalarınız kendi cihazınızda işlenir, hiçbir sunucuya yüklenmez. Üyeli
 <a href="/apps/" hreflang="en" lang="en">English</a></p>
 
 %s
-""" % (T.TOOLS_HUB, T.TOOLS_HUB, A.HUB_CSS.strip(), n, '\n'.join(out))
+""" % (T.TOOLS_HUB, item_list('Ücretsiz tarayıcı araçları', items), T.TOOLS_HUB, A.HUB_CSS.strip(), n, '\n'.join(out))
 
-    out, n = [], 0
+    out, n, items = [], 0, []
     for (gi, gname, accent, category, games), gtr in zip(G.GROUPS, GAME_GROUPS_TR):
         cards = []
         for ico, name, lang in games:
@@ -446,11 +456,14 @@ dosyalarınız kendi cihazınızda işlenir, hiçbir sunucuya yüklenmez. Üyeli
             title, excerpt = A.read_meta(url)
             n += 1
             if url in T.GAMES:
+                items.append((T.tr_url(url), M.TR_TITLES.get(url, title)))
                 cards.append(card(T.tr_url(url), ico, M.TR_TITLES.get(url, title), T.GAMES[url][2]))
             else:
+                items.append((url, title))
                 cards.append(card(url, ico, title, excerpt))
         for ico, url, _t, _d, title_tr, desc_tr in G.COURSE_GAMES.get(category, []):
             n += 1
+            items.append((url, title_tr))
             cards.append(card(url, ico, title_tr, desc_tr))
         out.append('<h2 class="apps-group">%s %s</h2>\n<div class="apps-grid">\n%s\n</div>' % (gi, A.e(gtr), '\n'.join(cards)))
     games_hub = """---
@@ -461,6 +474,7 @@ lang: tr
 seo_title: "Ücretsiz Online Oyunlar · Kelime, Bulmaca ve Bilgi Yarışması"
 description: "Beş Harf, Mayın Tarlası, Sudoku, Bağlantılar, bilgi yarışmaları ve arcade oyunları. Ücretsiz, üyeliksiz, tarayıcıda oynanır."
 author_profile: true
+json_ld: %s
 hreflang: {en: "/games/", tr: "%s"}
 ---
 
@@ -469,7 +483,7 @@ hreflang: {en: "/games/", tr: "%s"}
 İndirme ve üyelik gerekmez. <a href="/games/" hreflang="en" lang="en">English</a></p>
 
 %s
-""" % (T.GAMES_HUB, T.GAMES_HUB, A.HUB_CSS.strip(), n, '\n'.join(out))
+""" % (T.GAMES_HUB, item_list('Ücretsiz tarayıcı oyunları', items), T.GAMES_HUB, A.HUB_CSS.strip(), n, '\n'.join(out))
     for text in (tools_hub, games_hub):
         assert '{{' not in text and '{%' not in text
     write('_pages/araclar.md', tools_hub)

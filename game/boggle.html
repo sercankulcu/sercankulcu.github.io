@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Harf Avı"
 permalink: /game/boggle/
-excerpt: "Süre bitmeden 4×4 harf tablosunda olabildiğince çok Türkçe kelime bul."
+excerpt: "Üç dakikada 4×4 harf tablosunda komşu harfleri birleştirerek Türkçe kelimeler bul. Uzun kelime daha çok puan getirir; rekorlar bu cihazda kalır."
 ui_lang: tr
 hreflang: {en: "/game/en/boggle/", tr: "/game/boggle/"}
 lang: tr
@@ -68,6 +68,8 @@ game_genre: "Word game"
 .bg-msg{min-height:1.4em;font-size:.9rem;font-weight:700;padding:0 2px}
 .bg-msg.ok{color:var(--bg-ok)}.bg-msg.err{color:var(--bg-err)}.bg-msg.dup{color:var(--bg-dup)}
 .bg-controls{display:flex;gap:8px}
+.bg-retry{display:block;width:100%;margin-bottom:8px}
+.bg-retry[hidden]{display:none}
 .bg-btn{flex:1;min-height:44px;padding:10px;border:1px solid var(--global-border-color);border-radius:999px;background:rgba(127,127,127,.04);color:var(--global-text-color);font-size:.88rem;font-weight:800;transition:background .15s,opacity .15s}
 .bg-btn.primary{background:var(--tool-primary);color:#fff;border-color:var(--tool-primary)}
 .bg-btn:disabled{opacity:.45;cursor:default}
@@ -157,9 +159,9 @@ game_genre: "Word game"
         <button class="bg-submit" id="bg-submit" type="button" disabled data-i18n="add">Ekle</button>
       </div>
       <div class="bg-msg" id="bg-msg" role="status" aria-live="polite"></div>
+      <button class="bg-btn bg-retry" id="bg-retry" type="button" hidden data-i18n="retry">Yeniden dene</button>
       <div class="bg-controls">
         <button class="bg-btn" id="bg-clear-btn" type="button" data-i18n="clear">Temizle</button>
-        <button class="bg-btn primary" id="bg-submit2" type="button" data-i18n="addWord">Kelime Ekle</button>
       </div>
     </div>
     <div class="bg-right">
@@ -234,7 +236,7 @@ const I18N = {
     gain: "+{n} puan — {w}!",
     loading: "Sözlük yükleniyor…",
     ready: "Sözlük hazır — {n} kelime",
-    loadFail: "Sözlük yüklenemedi, sayfayı yenileyin",
+    loadFail: "Sözlük yüklenemedi. Bağlantını denetleyip yeniden dene.",
     newScore: "Yeni puan rekoru!",
     newWords: "Yeni kelime rekoru!",
     recLine: "Rekor: {s} puan, {w} kelime · {p}. oyun",
@@ -246,7 +248,7 @@ const I18N = {
     newGame: "New game", howTo: "How to play", close: "Close",
     scoreL: "Score", wordsL: "Words", timeL: "Time", bestL: "Best",
     gridL: "Letter grid", pick3: "Pick at least 3 letters", add: "Add",
-    clear: "Clear", addWord: "Add word", foundTitle: "Words found", noWords: "No words yet.",
+    clear: "Clear", retry: "Try again", foundTitle: "Words found", noWords: "No words yet.",
     timeUp: "⏰ Time's up!", totalL: "Total score:", foundL: "Words found:", again: "Play again",
     cell: "{l}, row {r}, column {c}",
     cellEmpty: "empty",
@@ -258,7 +260,7 @@ const I18N = {
     gain1: "+1 point — {w}!",
     loading: "Loading the dictionary…",
     ready: "Dictionary ready: {n} Turkish words",
-    loadFail: "Couldn't load the dictionary. Please reload the page.",
+    loadFail: "Couldn't load the dictionary. Check the connection and try again.",
     newScore: "New best score!",
     newWords: "New most words!",
     recLine: "Best: {s} {pu}, {w} {wu} · game {p}",
@@ -344,10 +346,16 @@ function renderRecord() {
 
 function wordScore(w) { const l = w.length; return l < 3 ? 0 : l === 3 ? 1 : l === 4 ? 2 : l === 5 ? 4 : l === 6 ? 6 : 11; }
 
+/* A grid with few vowels leaves almost no words, so it is drawn again until
+   it has at least five (the bag is about 40% vowels, so this is quick). */
+const VOWELS = new Set("AEIİOÖUÜ".split(""));
 function randomGrid() {
-  grid = [];
-  for (let i = 0; i < N*N; i++) {
-    grid.push(LETTERS[Math.floor(Math.random() * LETTERS.length)]);
+  for (let attempt = 0; attempt < 200; attempt++) {
+    grid = [];
+    for (let i = 0; i < N*N; i++) {
+      grid.push(LETTERS[Math.floor(Math.random() * LETTERS.length)]);
+    }
+    if (grid.filter(l => VOWELS.has(l)).length >= 5) return;
   }
 }
 
@@ -398,7 +406,6 @@ function updateWordInput() {
   document.getElementById("bg-current").textContent = w;
   const blocked = w.length < 3 || !playing || !WORDS;
   document.getElementById("bg-submit").disabled = blocked;
-  document.getElementById("bg-submit2").disabled = blocked;
   document.getElementById("bg-clear-btn").disabled = !w.length;
 }
 
@@ -453,7 +460,9 @@ function submitWord() {
   showMsg(sc === 1 && isEn() ? "gain1" : "gain", { n: sc, w: upper(w) }, "ok");
 }
 
+const retryBtn = document.getElementById("bg-retry");
 async function loadWords() {
+  retryBtn.hidden = true;
   showMsg("loading", null, "", true);
   try {
     const res = await fetch("/game/boggle-words.json", { cache: "no-cache" });
@@ -469,6 +478,8 @@ async function loadWords() {
     showMsg("ready", { n: WORDS.size.toLocaleString(isEn() ? "en" : "tr") }, "ok");
   } catch (err) {
     showMsg("loadFail", null, "err", true);
+    retryBtn.hidden = false;
+    retryBtn.focus();
   }
 }
 
@@ -624,19 +635,48 @@ document.addEventListener("keydown", e => {
   if (e.key === "Escape") { clearSelection(); return; }
   if (e.key.length !== 1) return;
   const ch = upper(e.key);
-  const last = selected[selected.length - 1];
-  let next = -1;
-  for (let i = 0; i < N*N; i++) {
-    if (grid[i] !== ch || selected.includes(i)) continue;
-    if (!selected.length || adjacent(last, i)) { next = i; break; }
+  if (!LETTERS.includes(ch)) return;
+  const found = findTypedPath(currentWord() + ch);
+  if (found) {
+    e.preventDefault();
+    selected = found;
+    renderGrid();
+    updateWordInput();
   }
-  if (next >= 0) { e.preventDefault(); selectCell(next); }
 });
+
+/* Typed letters: keep the current path and add a neighbouring cell when one
+   fits; otherwise search every path for the whole typed word (backtracking),
+   so the word can be typed even when its first letter is on several cells. */
+function findTypedPath(text) {
+  const letters = [...text];
+  const last = letters[letters.length - 1];
+  const end = selected[selected.length - 1];
+  if (selected.length === letters.length - 1) {
+    for (let i = 0; i < N*N; i++) {
+      if (grid[i] === last && !selected.includes(i) && (!selected.length || adjacent(end, i))) {
+        return [...selected, i];
+      }
+    }
+  }
+  function walk(path) {
+    if (path.length === letters.length) return path;
+    const tail = path[path.length - 1];
+    for (let i = 0; i < N*N; i++) {
+      if (grid[i] !== letters[path.length] || path.includes(i)) continue;
+      if (path.length && !adjacent(tail, i)) continue;
+      const done = walk([...path, i]);
+      if (done) return done;
+    }
+    return null;
+  }
+  return walk([]);
+}
 
 document.getElementById("bg-help").addEventListener("click", () => helpDialog.showModal());
 helpDialog.addEventListener("click", e => { if (e.target === helpDialog || e.target.closest("[data-close]")) helpDialog.close(); });
 document.getElementById("bg-submit").addEventListener("click", submitWord);
-document.getElementById("bg-submit2").addEventListener("click", submitWord);
+document.getElementById("bg-retry").addEventListener("click", loadWords);
 document.getElementById("bg-clear-btn").addEventListener("click", clearSelection);
 newBtn.addEventListener("click", () => {
   if (playing && foundWords.size > 0 && !window.confirm(t("confirmNew", units(totalScore, foundWords.size)))) return;

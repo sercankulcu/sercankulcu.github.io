@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Tic Tac Toe"
 permalink: /game/tictactoe/
-excerpt: "Play Tic Tac Toe against the computer with three difficulty levels."
+excerpt: "Tic Tac Toe against the computer: Easy, Normal or an unbeatable Hard minimax level, alternating first moves, keyboard play and a saved scoreboard."
 hreflang: {en: "/game/tictactoe/", tr: "/game/tr/xox/"}
 lang: en
 seo_title: "Tic Tac Toe · Free Online Game"
@@ -209,6 +209,8 @@ game_genre: "Casual"
 
 .ttt-actions {
   display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
   justify-content: center;
   margin-top: 10px;
 }
@@ -298,6 +300,7 @@ game_genre: "Casual"
 
     <div class="ttt-actions">
       <button class="ttt-button" id="ttt-restart" type="button" data-i18n="newRound">New Round</button>
+      <button class="ttt-button" id="ttt-reset-score" type="button" data-i18n="resetScore">Reset score</button>
     </div>
   </section>
 </div>
@@ -316,6 +319,7 @@ game_genre: "Casual"
       <li>Normal takes a winning move or blocks yours, otherwise plays randomly.</li>
       <li>Hard uses minimax and cannot be beaten with perfect play.</li>
       <li>Changing the difficulty starts a new round without resetting the scoreboard.</li>
+      <li>The scoreboard is kept in this browser; Reset score sets it back to zero.</li>
     </ul>
     <h3>Controls</h3>
     <ul>
@@ -348,7 +352,8 @@ game_genre: "Casual"
       yourTurn: "Your turn.",
       youStart: "You start this round. Your turn.",
       cpuStarts: "The computer starts this round…",
-      thinking: "Computer is thinking…"
+      thinking: "Computer is thinking…",
+      confirmReset: "Set the scoreboard back to zero?"
     }),
     tr: {
       title: "XOX",
@@ -364,6 +369,8 @@ game_genre: "Casual"
       hard: "Zor",
       board: "XOX tahtası",
       newRound: "Yeni tur",
+      resetScore: "Skoru sıfırla",
+      confirmReset: "Skor tablosu sıfırlansın mı?",
       sqEmpty: "Kare {n}, boş",
       sqMark: "Kare {n}, {m}",
       youWin: "Kazandın!",
@@ -382,6 +389,7 @@ game_genre: "Casual"
       <li>Orta: kazandıran hamleyi yapar ya da senin hamleni keser, yoksa rastgele oynar.</li>
       <li>Zor: minimaks kullanır; kusursuz oynasan da yenemezsin.</li>
       <li>Zorluğu değiştirmek skor tablosunu silmeden yeni bir tur başlatır.</li>
+      <li>Skor tablosu bu tarayıcıda saklanır; Skoru sıfırla düğmesi onu sıfırlar.</li>
     </ul>
     <h3>Kontroller</h3>
     <ul>
@@ -555,8 +563,9 @@ game_genre: "Casual"
   }
 
   /* Depth-weighted: an immediate win beats a win three moves later, so the
-     computer stops dawdling when it already has the game. */
-  function minimax(state, maximizing, depth = 0) {
+     computer stops dawdling when it already has the game. Alpha-beta pruning
+     skips branches that cannot change the result. */
+  function minimax(state, maximizing, depth = 0, alpha = -Infinity, beta = Infinity) {
     if (winningLine("O", state)) return 10 - depth;
     if (winningLine("X", state)) return depth - 10;
     if (isFull(state)) return 0;
@@ -568,8 +577,10 @@ game_genre: "Casual"
 
       for (const index of available) {
         state[index] = "O";
-        best = Math.max(best, minimax(state, false, depth + 1));
+        best = Math.max(best, minimax(state, false, depth + 1, alpha, beta));
         state[index] = "";
+        alpha = Math.max(alpha, best);
+        if (alpha >= beta) break;
       }
 
       return best;
@@ -579,20 +590,27 @@ game_genre: "Casual"
 
     for (const index of available) {
       state[index] = "X";
-      best = Math.min(best, minimax(state, true, depth + 1));
+      best = Math.min(best, minimax(state, true, depth + 1, alpha, beta));
       state[index] = "";
+      beta = Math.min(beta, best);
+      if (alpha >= beta) break;
     }
 
     return best;
   }
 
   function bestHardMove() {
+    /* On an empty board every square draws with perfect play; skip the search. */
+    if (board.every(v => !v)) return [0, 2, 4, 6, 8][Math.floor(Math.random() * 5)];
+
     let bestScore = -Infinity;
     let bestMoves = [];
 
     for (const index of freeSquares()) {
       board[index] = "O";
-      const score = minimax(board, false, 1);
+      /* The window is opened by one point above the best so far, so moves that tie
+         with it still get an exact score and stay among the random choices. */
+      const score = minimax(board, false, 1, bestScore - 1, Infinity);
       board[index] = "";
 
       if (score > bestScore) {
@@ -726,6 +744,14 @@ game_genre: "Casual"
   });
 
   restart.addEventListener("click", startRound);
+  document.getElementById("ttt-reset-score").addEventListener("click", () => {
+    if (!window.confirm(i18n.t("confirmReset"))) return;
+    winCount = 0;
+    lossCount = 0;
+    drawCount = 0;
+    renderScore();
+    saveScore();
+  });
   level.addEventListener("change", startRound);
 
   function relabel() {

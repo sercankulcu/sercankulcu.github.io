@@ -3,7 +3,7 @@
 layout: without-sidebar
 title: "İmza Oluşturucu"
 permalink: /apps/tr/imza-olustur/
-excerpt: "İmzanızı çizin ya da fotoğrafını işleyin; şeffaf PNG olarak indirin."
+excerpt: "İmzanızı parmakla ya da fareyle çizin veya kâğıttaki imzanın fotoğrafını temizleyin; şeffaf PNG olarak indirin. Görsel cihazınızdan çıkmaz."
 lang: tr
 ui_lang: tr
 seo_title: "İmza Oluşturucu · Şeffaf PNG İmza Yapma"
@@ -192,7 +192,7 @@ hreflang: {en: "/apps/signature-maker/", tr: "/apps/tr/imza-olustur/"}
 }
 
 .sm-btn:disabled {
-  opacity: .5;
+  opacity: .55;
   cursor: not-allowed;
 }
 
@@ -495,7 +495,7 @@ html[data-theme="dark"] .sm-status.error {
   const I18N = {
     en: ToolI18n.harvest({
       begin: "Draw a signature or choose a photo.",
-      clear: "Clear", undoClear: "Undo clear",
+      clear: "Clear", undoClear: "Undo clear", undoPhoto: "Undo photo",
       restored: "Signature restored.",
       alreadyEmpty: "The canvas is already empty.",
       cleared: "Canvas cleared. Press Undo clear to bring it back.",
@@ -521,7 +521,7 @@ html[data-theme="dark"] .sm-status.error {
       download: "Saydam PNG indir",
       photoHint: "Fotoğrafı işle düğmesi için önce bir fotoğraf seçin.",
       begin: "Bir imza çizin ya da fotoğraf seçin.",
-      clear: "Temizle", undoClear: "Temizlemeyi geri al",
+      clear: "Temizle", undoClear: "Temizlemeyi geri al", undoPhoto: "Fotoğrafı geri al",
       restored: "İmza geri getirildi.",
       alreadyEmpty: "Çizim alanı zaten boş.",
       cleared: "Çizim alanı temizlendi. Geri getirmek için Temizlemeyi geri al'a basın.",
@@ -578,6 +578,7 @@ html[data-theme="dark"] .sm-status.error {
   const status = byId("sm-status");
 
   let drawing = false;
+  let lastPoint = null;
   let photo = null;
   let photoUrl = null;
   let clearedSnapshot = null;
@@ -714,6 +715,7 @@ html[data-theme="dark"] .sm-status.error {
     /* a tap without movement still leaves a dot (the dot of an i, a full stop) */
     context.lineTo(point.x + 0.01, point.y);
     context.stroke();
+    lastPoint = point;
 
     if (canvas.setPointerCapture) {
       try {
@@ -729,10 +731,17 @@ html[data-theme="dark"] .sm-status.error {
 
     event.preventDefault();
 
-    const point = pointFromEvent(event);
-
-    context.lineTo(point.x, point.y);
-    context.stroke();
+    /* each move strokes only its own short segment (one growing path would be re-stroked in
+       full every time); coalesced events keep fast strokes smooth */
+    const events = event.getCoalescedEvents ? event.getCoalescedEvents() : [];
+    (events.length ? events : [event]).forEach(item => {
+      const point = pointFromEvent(item);
+      context.beginPath();
+      context.moveTo(lastPoint ? lastPoint.x : point.x, lastPoint ? lastPoint.y : point.y);
+      context.lineTo(point.x, point.y);
+      context.stroke();
+      lastPoint = point;
+    });
   }
 
   function clearNext() {
@@ -779,7 +788,8 @@ html[data-theme="dark"] .sm-status.error {
         applyPen();
       }
       context.putImageData(clearedSnapshot.image, 0, 0);
-      forgetUndo();
+      clearedSnapshot = null;
+      clearBtn.textContent = i18n.t("clear");
       showNext();
       say("restored");
       return;
@@ -870,6 +880,13 @@ html[data-theme="dark"] .sm-status.error {
     });
   });
 
+  /* a photo dropped beside the drop zone must not open in the tab and lose the drawing */
+  ["dragover", "drop"].forEach(type => {
+    window.addEventListener(type, event => {
+      if (!drop.contains(event.target)) event.preventDefault();
+    });
+  });
+
   drop.addEventListener("drop", event => {
     loadPhoto(event.dataTransfer.files[0]);
   });
@@ -879,7 +896,18 @@ html[data-theme="dark"] .sm-status.error {
       return;
     }
 
-    forgetUndo();
+    /* the drawing it replaces can be brought back, as after Clear */
+    if (canvasIsBlank()) {
+      forgetUndo();
+    } else {
+      clearedSnapshot = {
+        width: canvas.width,
+        height: canvas.height,
+        image: context.getImageData(0, 0, canvas.width, canvas.height),
+        label: "undoPhoto"
+      };
+      clearBtn.textContent = i18n.t("undoPhoto");
+    }
     const maxWidth = 900;
     const scale = Math.min(1, maxWidth / photo.naturalWidth);
 
@@ -960,7 +988,7 @@ html[data-theme="dark"] .sm-status.error {
 
   i18n = ToolI18n.setup(I18N, () => {
     if (!i18n) return;
-    clearBtn.textContent = i18n.t(clearedSnapshot ? "undoClear" : "clear");
+    clearBtn.textContent = i18n.t(clearedSnapshot ? (clearedSnapshot.label || "undoClear") : "clear");
     if (lastSay) setStatus(i18n.t(lastSay[0], lastSay[1]), lastSay[2]);
     if (byId("sm-next").childElementCount) {
       clearNext();

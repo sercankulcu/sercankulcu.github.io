@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "PDF to A4 Converter"
 permalink: /apps/pdf-to-a4/
-excerpt: "Convert every PDF page to standard A4 size while preserving original PDF content."
+excerpt: "Fit every PDF page onto an A4 sheet without cropping: auto, portrait or landscape, a margin in mm, optional enlarging. Runs in your browser, no upload."
 hreflang: {en: "/apps/pdf-to-a4/", tr: "/apps/tr/pdf-a4/"}
 seo_title: "PDF to A4 Converter · Free Online, No Upload"
 og_image: https://sercankulcu.github.io/images/apps/pdf-to-a4.jpg
@@ -202,7 +202,9 @@ web_app: BusinessApplication
 }
 
 .pa4-btn:disabled {
-  opacity: .5;
+  background: color-mix(in srgb, var(--global-text-color) 14%, transparent);
+  color: var(--global-text-color);
+  opacity: .6;
   cursor: not-allowed;
 }
 
@@ -464,6 +466,8 @@ html[data-theme="dark"] .pa4-status.error {
         <li>Pages saved with a rotation are placed the way they appear on screen.</li>
         <li>You can add a safety margin around page content.</li>
         <li>Filled form fields are kept as flat text; comments and highlights may not carry over.</li>
+        <li>Links and bookmarks (the outline) are dropped: the new pages hold the drawn content only.</li>
+        <li>Encrypted or password-protected PDFs cannot be converted. Remove the protection first; for a file that only restricts editing, Print → Save as PDF makes an open copy.</li>
       </ul>
       <p>Useful for mixed page sizes, scanned pages, presentation slides,
         or PDFs that need to print cleanly on standard A4 paper.</p>
@@ -475,7 +479,6 @@ html[data-theme="dark"] .pa4-status.error {
   </dialog>
 </div>
 
-<script defer src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
 <script src="/assets/js/tool-handoff.js"></script>
 <script src="/assets/js/tool-i18n.js?v=2"></script>
 
@@ -488,10 +491,10 @@ html[data-theme="dark"] .pa4-status.error {
 
   const I18N = {
     en: ToolI18n.harvest({
-      notPdf: "Please select a PDF file.", noLib: "PDF library could not be loaded.",
+      notPdf: "Please select a PDF file.", noLib: "The PDF library could not be loaded. Check the connection and try again.",
       reading: "Reading PDF...", converting: "Converting page {i} of {n}...", saving: "Saving A4 PDF...",
       marginLarge: "The selected margin is too large.", failMsg: "The PDF could not be converted. The file may be damaged or unsupported.", fail: "The PDF could not be converted.",
-      encrypted: "This PDF is encrypted (restricted). Save a copy with Print → Save as PDF first.",
+      encrypted: "This PDF is encrypted or password-protected. Remove the protection first; for a file that only restricts editing, Print → Save as PDF makes an open copy.",
       done1: "Done. 1 page converted to A4.", doneN: "Done. {n} pages converted to A4.",
       loadedFrom: "Loaded {name} from the previous tool."
     }),
@@ -501,10 +504,10 @@ html[data-theme="dark"] .pa4-status.error {
       change: "Dosyayı değiştir", orientation: "A4 yönü", auto: "Otomatik", portrait: "Dikey", landscape: "Yatay",
       margin: "Sayfa kenar boşluğu (mm)", upscale: "Küçük sayfaları A4 alanını dolduracak şekilde büyüt",
       convert: "A4 PDF'e dönüştür", hint: "Önce bir PDF dosyası seçin.", progress: "Dönüştürme ilerlemesi",
-      notPdf: "Lütfen bir PDF dosyası seçin.", noLib: "PDF kitaplığı yüklenemedi.",
+      notPdf: "Lütfen bir PDF dosyası seçin.", noLib: "PDF kitaplığı yüklenemedi. Bağlantıyı denetleyip yeniden deneyin.",
       reading: "PDF okunuyor...", converting: "Sayfa {i} / {n} dönüştürülüyor...", saving: "A4 PDF kaydediliyor...",
       marginLarge: "Seçilen kenar boşluğu çok büyük.", failMsg: "PDF dönüştürülemedi. Dosya bozuk ya da desteklenmeyen bir biçimde olabilir.",
-      encrypted: "Bu PDF şifreli (izinleri kısıtlı). Önce Yazdır → PDF olarak kaydet ile bir kopyasını alın.",
+      encrypted: "Bu PDF şifreli ya da parola korumalı. Önce korumayı kaldırın; yalnız düzenlemeyi kısıtlayan bir dosyada Yazdır → PDF olarak kaydet açık bir kopya verir.",
       fail: "PDF dönüştürülemedi.",
       done1: "Bitti. 1 sayfa A4'e dönüştürüldü.", doneN: "Bitti. {n} sayfa A4'e dönüştürüldü.",
       loadedFrom: "{name} önceki araçtan alındı.",
@@ -530,6 +533,8 @@ html[data-theme="dark"] .pa4-status.error {
         <li>Döndürülmüş kaydedilen sayfalar ekranda göründükleri gibi yerleştirilir.</li>
         <li>Sayfa içeriğinin çevresine güvenlik boşluğu ekleyebilirsiniz.</li>
         <li>Doldurulmuş form alanları düz metin olarak korunur; yorum ve vurgulamalar aktarılmayabilir.</li>
+        <li>Bağlantılar ve yer imleri (içindekiler ağacı) aktarılmaz: yeni sayfalarda yalnız çizilen içerik bulunur.</li>
+        <li>Şifreli ya da parola korumalı PDF'ler dönüştürülemez. Önce korumayı kaldırın; yalnız düzenlemeyi kısıtlayan bir dosyada Yazdır → PDF olarak kaydet açık bir kopya verir.</li>
       </ul>
       <p>Karışık sayfa boyutları, taranmış sayfalar, sunum slaytları ya da standart A4 kâğıda düzgün
         basılması gereken PDF'ler için kullanışlıdır.</p>
@@ -561,6 +566,24 @@ html[data-theme="dark"] .pa4-status.error {
 
   byId("pa4-help").addEventListener("click", () => helpDialog.showModal());
   helpDialog.addEventListener("click", e => { if (e.target === helpDialog || e.target.closest("[data-close]")) helpDialog.close(); });
+
+  const scriptLoads = {};
+  /* loads a library once, on first use (memoized per src); a failed load can be tried again */
+  function loadScript(src, integrity) {
+    if (!scriptLoads[src]) {
+      scriptLoads[src] = new Promise((ok, fail) => {
+        const s = document.createElement("script");
+        s.src = src;
+        s.integrity = integrity;
+        s.crossOrigin = "anonymous";
+        s.onload = () => ok();
+        s.onerror = () => { delete scriptLoads[src]; s.remove(); fail(new Error("load failed: " + src)); };
+        document.head.appendChild(s);
+      });
+    }
+    return scriptLoads[src];
+  }
+  const loadPdfLib = () => window.PDFLib ? Promise.resolve() : loadScript("https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js", "sha384-weMABwrltA6jWR8DDe9Jp5blk+tZQh7ugpCsF3JwSA53WZM9/14PjS5LAJNHNjAI");
 
   let selectedFile = null;
   let converting = false;
@@ -666,6 +689,8 @@ html[data-theme="dark"] .pa4-status.error {
     }
 
     selectedFile = file;
+    /* fetch pdf-lib now, so Convert is ready when pressed */
+    loadPdfLib().catch(() => {});
     fileName.textContent = file.name;
     fileSize.textContent = formatFileSize(file.size);
     fileInfo.classList.add("is-visible");
@@ -717,13 +742,18 @@ html[data-theme="dark"] .pa4-status.error {
     selectFile(event.dataTransfer.files[0]);
   });
 
+  /* a file dropped beside the drop zone must not make the browser navigate away */
+  window.addEventListener("dragover", event => event.preventDefault());
+  window.addEventListener("drop", event => event.preventDefault());
+
+  /* a changed setting makes the last A4 PDF stale: no "Continue with" for it */
+  const settingChanged = () => { if (lastResult && !converting) showNext(null); };
+  orientation.addEventListener("change", settingChanged);
+  marginInput.addEventListener("input", settingChanged);
+  allowUpscale.addEventListener("change", settingChanged);
+
   convertBtn.addEventListener("click", async () => {
     if (converting || !selectedFile) {
-      return;
-    }
-
-    if (!window.PDFLib) {
-      showStatus("noLib", "error");
       return;
     }
 
@@ -731,6 +761,15 @@ html[data-theme="dark"] .pa4-status.error {
     converting = true;
     convertBtn.disabled = true;
     byId("pa4-change-btn").disabled = true;
+    try {
+      await loadPdfLib();
+    } catch (e) {
+      converting = false;
+      convertBtn.disabled = !selectedFile;
+      byId("pa4-change-btn").disabled = false;
+      showStatus("noLib", "error");
+      return;
+    }
     progress.style.display = "block";
     progressBar.style.width = "0%";
     progressBar.setAttribute("aria-valuenow", "0");
@@ -875,7 +914,7 @@ html[data-theme="dark"] .pa4-status.error {
       console.error(error);
 
       if (error && error.i18nKey) showStatus(error.i18nKey, "error");
-      else if (error && (error.name === "EncryptedPDFError" || /encrypted/i.test(String(error.message || error)))) showStatus("encrypted", "error");
+      else if (error && (error.name === "EncryptedPDFError" || /encrypt|password/i.test(String(error.message || error)))) showStatus("encrypted", "error");
       else showStatus("failMsg", "error");
     } finally {
       converting = false;

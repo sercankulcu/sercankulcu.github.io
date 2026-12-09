@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Memory Test"
 permalink: /apps/memory-test/
-excerpt: "Challenge number memory, sequence memory and visual memory with increasing difficulty."
+excerpt: "Three memory games that get harder each level: recall a growing number, repeat a pad sequence, or find highlighted cells on a grid up to 6×6."
 hreflang: {en: "/apps/memory-test/", tr: "/apps/tr/bellek-testi/"}
 seo_title: "Memory Test · Free Online"
 og_image: https://sercankulcu.github.io/images/apps/memory-test.jpg
@@ -425,6 +425,16 @@ html[data-theme="dark"] .memory-btn.primary {
   color: #fff;
 }
 
+/* 6 columns of 44 px do not fit a 320 px phone: smaller cells for the 6×6 grid */
+@media (max-width: 400px) {
+  .memory-visual[data-cols="6"] {
+    grid-template-columns:
+      repeat(6, minmax(38px, 48px));
+
+    gap: 5px;
+  }
+}
+
 @media (max-width: 700px) {
   .memory-app {
     width: 100%;
@@ -605,7 +615,7 @@ html[data-theme="dark"] .memory-btn.primary {
     <h3>Buttons</h3>
     <ul>
       <li>Restart Level repeats the current level with a new pattern.</li>
-      <li>Reset sets the level and best score back to the start.</li>
+      <li>Reset sets the level and the best score of the current mode back to the start. Best scores are kept in this browser.</li>
       <li>TR / EN switches the interface language; the choice is remembered for all tools.</li>
     </ul>
   </div>
@@ -669,7 +679,7 @@ html[data-theme="dark"] .memory-btn.primary {
     <h3>Düğmeler</h3>
     <ul>
       <li>Seviyeyi yinele, geçerli seviyeyi yeni bir desenle tekrarlar.</li>
-      <li>Sıfırla, seviyeyi ve en iyi skoru başa döndürür.</li>
+      <li>Sıfırla, seviyeyi ve bu türdeki en iyi skoru başa döndürür. En iyi skorlar bu tarayıcıda saklanır.</li>
       <li>Arayüz dilini TR / EN düğmesiyle değiştirebilirsiniz; seçim bütün araçlar için hatırlanır.</li>
     </ul>
   `,
@@ -686,8 +696,24 @@ html[data-theme="dark"] .memory-btn.primary {
   let mode = "number";
   let level = 1;
   let best = 0;
-  /* best level per mode: "best" is the current mode's */
+  /* best level per mode: "best" is the current mode's; kept in localStorage */
+  const BEST_KEY = "memory-test-best";
   const bests = { number: 0, sequence: 0, visual: 0 };
+  try {
+    const savedBests = JSON.parse(localStorage.getItem(BEST_KEY) || "null");
+    if (savedBests) {
+      Object.keys(bests).forEach(key => {
+        const value = Number(savedBests[key]);
+        if (Number.isInteger(value) && value >= 0 && value < 1000) bests[key] = value;
+      });
+    }
+  } catch (e) { }
+  best = bests[mode];
+
+  function saveBest() {
+    bests[mode] = best;
+    try { localStorage.setItem(BEST_KEY, JSON.stringify(bests)); } catch (e) { }
+  }
   let answer = [];
   let input = [];
   let busy = false;
@@ -762,6 +788,7 @@ html[data-theme="dark"] .memory-btn.primary {
         best,
         level - 1
       );
+    saveBest();
 
     updateStatus("missed");
 
@@ -792,6 +819,7 @@ html[data-theme="dark"] .memory-btn.primary {
         best,
         level
       );
+    saveBest();
 
     level += 1;
 
@@ -1084,7 +1112,7 @@ html[data-theme="dark"] .memory-btn.primary {
     }
 
     stage.innerHTML = `
-      <div class="memory-visual" style="--memory-cols:${side}">
+      <div class="memory-visual" data-cols="${side}" style="--memory-cols:${side}">
         ${
           Array.from(
             { length: total },
@@ -1275,6 +1303,7 @@ html[data-theme="dark"] .memory-btn.primary {
 
       level = 1;
       best = 0;
+      saveBest();
       input = [];
       answer = [];
       busy = false;

@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Document Metadata Viewer"
 permalink: /apps/pdf-metadata-viewer/
-excerpt: "See the author, dates and hidden metadata in PDF, Word, Excel and PowerPoint files."
+excerpt: "See author, dates, XMP, page sizes and comment authors hidden in PDF, Word, Excel and PowerPoint files. Runs in your browser, nothing is uploaded."
 hreflang: {en: "/apps/pdf-metadata-viewer/", tr: "/apps/tr/pdf-meta-veri/"}
 seo_title: "Document Metadata Viewer · Free Online, No Upload"
 og_image: https://sercankulcu.github.io/images/apps/pdf-metadata-viewer.jpg
@@ -86,6 +86,13 @@ web_app: BusinessApplication
 .pdf-meta-dialog-body p{margin:0 0 .6em}
 .pdf-meta-dialog-body h3{margin:1em 0 .35em;font-size:.95rem}
 .pdf-meta-dialog-body ul,.pdf-meta-dialog-body ol{margin:.2em 0 .6em;padding-left:1.2em}
+.pdf-meta-pw-form{display:grid;gap:10px;padding:18px}
+.pdf-meta-pw-form h2{margin:0;font-size:1.1rem}
+.pdf-meta-pw-form input{min-height:44px;padding:0 12px;border:1px solid var(--global-border-color);border-radius:10px;
+  background:var(--global-bg-color);color:var(--global-text-color);font:inherit}
+.pdf-meta-pw-form input:focus-visible{outline:3px solid var(--global-link-color);outline-offset:2px}
+.pdf-meta-pw-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.pdf-meta-btn-ghost{background:transparent!important;color:var(--global-text-color)!important;border:1px solid var(--global-border-color)!important}
 @media (prefers-reduced-motion: no-preference){.pdf-meta-dialog[open]{animation:pdf-meta-pop .16s ease-out}
   @keyframes pdf-meta-pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}}
 
@@ -576,6 +583,18 @@ html[data-theme="dark"] .pdf-meta-table tr.is-error td {
       </ul>
     </div>
   </dialog>
+
+  <dialog class="pdf-meta-dialog pdf-meta-pw" id="pdf-meta-pw-dialog" aria-labelledby="pdf-meta-pw-title">
+    <form method="dialog" class="pdf-meta-pw-form">
+      <h2 id="pdf-meta-pw-title" data-i18n="pwTitle">Password-protected PDF</h2>
+      <label for="pdf-meta-pw-input" id="pdf-meta-pw-label">This PDF is password-protected. Enter the password to read its metadata:</label>
+      <input type="password" id="pdf-meta-pw-input" autocomplete="off" spellcheck="false">
+      <div class="pdf-meta-pw-actions">
+        <button class="pdf-meta-btn pdf-meta-btn-ghost" type="submit" value="cancel" formnovalidate data-i18n="pwCancel">Cancel</button>
+        <button class="pdf-meta-btn" type="submit" value="ok" data-i18n="pwOpen">Open</button>
+      </div>
+    </form>
+  </dialog>
 </div>
 
 <div
@@ -618,6 +637,8 @@ function loadJszip() {
     jszipPromise = new Promise((resolve, reject) => {
       const script = document.createElement("script");
       script.src = "https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js";
+      script.integrity = "sha384-+mbV2IY1Zk/X1p/nWllGySJSUN8uMs+gUAN10Or95UBH0fpj6GfKgPmgC5EXieXG";
+      script.crossOrigin = "anonymous";
       script.async = true;
       script.onload = () => window.JSZip ? resolve(window.JSZip) : reject(new Error("JSZip missing"));
       script.onerror = () => {
@@ -634,8 +655,6 @@ function loadJszip() {
 
   return jszipPromise;
 }
-
-loadPdfjs().catch(() => {});
 
 (() => {
   "use strict";
@@ -662,6 +681,7 @@ loadPdfjs().catch(() => {});
       passwordPrompt: "This PDF is password-protected. Enter the password to read its metadata:",
       passwordWrong: "Wrong password. Try again:",
       passwordCancelled: "The PDF is password-protected and no password was entered.",
+      pwTitle: "Password-protected PDF", pwCancel: "Cancel", pwOpen: "Open",
       authorsTitle: "Comment and change authors",
       authorCounts: "{c} comment(s), {r} tracked change(s)",
       noName: "(no name)"
@@ -688,6 +708,7 @@ loadPdfjs().catch(() => {});
       passwordPrompt: "Bu PDF parolalı. Meta verilerini okumak için parolayı girin:",
       passwordWrong: "Parola yanlış. Yeniden deneyin:",
       passwordCancelled: "PDF parolalı ve parola girilmedi.",
+      pwTitle: "Parolalı PDF", pwCancel: "Vazgeç", pwOpen: "Aç",
       authorsTitle: "Yorum ve değişiklik yazarları",
       authorCounts: "{c} yorum, {r} izlenen değişiklik",
       noName: "(adsız)",
@@ -800,6 +821,25 @@ loadPdfjs().catch(() => {});
   }
 
   const helpDialog = document.getElementById("pdf-meta-help-dialog");
+
+  /* masked password entry; resolves the typed password, or null when cancelled */
+  const pwDialog = document.getElementById("pdf-meta-pw-dialog");
+  const pwInput = document.getElementById("pdf-meta-pw-input");
+  const pwLabel = document.getElementById("pdf-meta-pw-label");
+  function askPassword(messageKey) {
+    return new Promise(resolve => {
+      pwLabel.textContent = T(messageKey);
+      pwInput.value = "";
+      pwDialog.returnValue = "";
+      pwDialog.addEventListener("close", () => {
+        const value = pwDialog.returnValue === "ok" ? pwInput.value : null;
+        pwInput.value = "";
+        resolve(value);
+      }, { once: true });
+      pwDialog.showModal();
+      pwInput.focus();
+    });
+  }
   document.getElementById("pdf-meta-help").addEventListener("click", () => helpDialog.showModal());
   helpDialog.addEventListener("click", e => { if (e.target === helpDialog || e.target.closest("[data-close]")) helpDialog.close(); });
 
@@ -1168,14 +1208,14 @@ loadPdfjs().catch(() => {});
 
       const pdf =
         await new Promise((resolve, reject) => {
-          loadingTask.onPassword = (updatePassword, reason) => {
+          loadingTask.onPassword = async (updatePassword, reason) => {
             const answer = stale()
               ? null
-              : window.prompt(
-                T(reason === pdfjsLib.PasswordResponses.INCORRECT_PASSWORD ? "passwordWrong" : "passwordPrompt")
+              : await askPassword(
+                reason === pdfjsLib.PasswordResponses.INCORRECT_PASSWORD ? "passwordWrong" : "passwordPrompt"
               );
 
-            if (answer === null) {
+            if (answer === null || stale()) {
               reject(keyedError("passwordCancelled"));
               loadingTask.destroy();
               return;
@@ -1379,6 +1419,13 @@ loadPdfjs().catch(() => {});
 
   drop.addEventListener("drop", event => {
     loadFile(event.dataTransfer.files[0]);
+  });
+
+  /* a file dropped beside the box must not make the browser open it and leave the page */
+  ["dragover", "drop"].forEach(type => {
+    window.addEventListener(type, event => {
+      if (event.dataTransfer && Array.from(event.dataTransfer.types || []).includes("Files")) event.preventDefault();
+    });
   });
 
   searchInput.addEventListener("input", render);

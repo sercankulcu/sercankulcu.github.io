@@ -3,7 +3,7 @@
 layout: without-sidebar
 title: "Six Letters"
 permalink: /game/en/six-letters/
-excerpt: "Guess the six-letter Turkish word in six tries; a new puzzle every day."
+excerpt: "A harder Turkish Wordle: guess the six-letter word in six tries with an on-screen Turkish keyboard. Daily puzzle, free play and separate streaks."
 lang: en
 ui_lang: en
 seo_title: "Six Letters · 6-Letter Turkish Wordle"
@@ -677,7 +677,7 @@ hreflang: {en: "/game/en/six-letters/", tr: "/game/sixletters/"}
 
     <div class="sixletters-stats" aria-label="Game stats" data-i18n-attr="aria-label:statsLabel">
       <span class="sixletters-stat"><span data-i18n="attempt">Guess</span>: <b id="sixletters-attempt">1</b>/6</span>
-      <span class="sixletters-stat"><span data-i18n="streak">Streak</span>: <b id="sixletters-streak">0</b></span>
+      <span class="sixletters-stat"><span id="sixletters-streak-label" data-i18n="streakDaily">Daily streak</span>: <b id="sixletters-streak">0</b></span>
     </div>
 
     <div class="sixletters-board" id="sixletters-board" role="group" aria-label="Guess board" data-i18n-attr="aria-label:boardLabel"></div>
@@ -766,6 +766,7 @@ hreflang: {en: "/game/en/six-letters/", tr: "/game/sixletters/"}
   const keyboard = document.getElementById("sixletters-keyboard");
   const attemptView = document.getElementById("sixletters-attempt");
   const streakView = document.getElementById("sixletters-streak");
+  const streakLabel = document.getElementById("sixletters-streak-label");
   const message = document.getElementById("sixletters-message");
   const restart = document.getElementById("sixletters-restart");
   const help = document.getElementById("sixletters-help");
@@ -804,6 +805,8 @@ hreflang: {en: "/game/en/six-letters/", tr: "/game/sixletters/"}
       statsLabel: "Oyun istatistikleri",
       attempt: "Deneme",
       streak: "Seri",
+      streakDaily: "Günlük seri",
+      streakFree: "Serbest seri",
       boardLabel: "Tahmin tablosu",
       keyboardLabel: "Türkçe klavye",
       modeLabel: "Oyun modu",
@@ -861,6 +864,8 @@ hreflang: {en: "/game/en/six-letters/", tr: "/game/sixletters/"}
       statsLabel: "Game stats",
       attempt: "Guess",
       streak: "Streak",
+      streakDaily: "Daily streak",
+      streakFree: "Free-play streak",
       boardLabel: "Guess board",
       keyboardLabel: "Turkish keyboard",
       modeLabel: "Game mode",
@@ -1247,6 +1252,10 @@ hreflang: {en: "/game/en/six-letters/", tr: "/game/sixletters/"}
 
   function refresh() {
     attemptView.textContent = String(Math.min(row + 1, MAX_ATTEMPTS));
+    /* Daily and free play keep separate streaks, so the label says which one is shown.
+       The key lives on the element, so a language switch relabels it too. */
+    streakLabel.dataset.i18n = mode === "daily" ? "streakDaily" : "streakFree";
+    streakLabel.textContent = t(streakLabel.dataset.i18n);
     streakView.textContent = String(
       mode === "daily" ? currentStreak(loadStats(MAX_ATTEMPTS), today) : streak
     );
@@ -1358,7 +1367,7 @@ hreflang: {en: "/game/en/six-letters/", tr: "/game/sixletters/"}
   function resultText() {
     const score = isWon() ? history.length : "X";
     const rows = history.map(entry =>
-      entry.result.map(value => value === 2 ? "🟩" : value === 1 ? "🟨" : "⬜").join("")
+      entry.result.map(value => value === 2 ? "🟩" : value === 1 ? "🟧" : "⬜").join("")
     );
     return `${t("gameName")} #${today + 1} ${score}/${MAX_ATTEMPTS}\n\n${rows.join("\n")}\n\n${SHARE_URL}`;
   }
@@ -1567,9 +1576,7 @@ hreflang: {en: "/game/en/six-letters/", tr: "/game/sixletters/"}
     say("loading");
 
     try {
-      const response = await fetch("/game/words-six-letters.json", {
-        cache: "no-cache"
-      });
+      const response = await fetch("/game/words-six-letters.json");
 
       if (!response.ok) {
         throw new Error(`HTTP ${response.status}`);

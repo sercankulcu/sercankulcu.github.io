@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Unit Converter"
 permalink: /apps/unit-converter/
-excerpt: "Convert length, mass, temperature, area, volume, speed, time and data units."
+excerpt: "Convert length, mass, area, volume, speed, time, data and temperature units as you type, with a swap button, copyable result and comma decimals."
 hreflang: {en: "/apps/unit-converter/", tr: "/apps/tr/birim-donustur/"}
 seo_title: "Unit Converter · Free Online"
 og_image: https://sercankulcu.github.io/images/apps/unit-converter.jpg
@@ -445,10 +445,11 @@ html[data-theme="dark"] .uc-btn {
 
         <input
           id="uc-from-value"
-          type="number"
+          type="text"
           value="1"
-          step="any"
           inputmode="decimal"
+          autocomplete="off"
+          spellcheck="false"
         >
 
         <select
@@ -538,7 +539,7 @@ html[data-theme="dark"] .uc-btn {
     <h3>Steps</h3>
     <ol>
       <li>Pick a category: length, mass, area, volume, speed, time, data or temperature.</li>
-      <li>Type a value in <b>From</b> and choose the two units. The result updates as you type.</li>
+      <li>Type a value in <b>From</b> and choose the two units. The result updates as you type. A comma or a point can mark the decimals (1,5 or 1.5).</li>
       <li>Press <b>⇄</b> to swap the units, <b>Copy Result</b> to copy the conversion, and <b>Reset</b> to start over.</li>
     </ol>
     <h3>Notes</h3>
@@ -702,7 +703,7 @@ html[data-theme="dark"] .uc-btn {
     <h3>Adımlar</h3>
     <ol>
       <li>Bir kategori seçin: uzunluk, kütle, alan, hacim, hız, zaman, veri ya da sıcaklık.</li>
-      <li><b>Kaynak</b> alanına bir değer yazın ve iki birimi seçin. Sonuç siz yazarken güncellenir.</li>
+      <li><b>Kaynak</b> alanına bir değer yazın ve iki birimi seçin. Sonuç siz yazarken güncellenir. Ondalık ayırıcı olarak virgül ya da nokta kullanabilirsiniz (1,5 ya da 1.5).</li>
       <li>Birimlerin yerini değiştirmek için <b>⇄</b>'e, dönüşümü kopyalamak için <b>Sonucu kopyala</b>'ya, baştan başlamak için <b>Sıfırla</b>'ya basın.</li>
     </ol>
     <h3>Notlar</h3>
@@ -736,9 +737,21 @@ html[data-theme="dark"] .uc-btn {
     [fromUnit, toUnit].forEach(sel => [].forEach.call(sel.options, o => { o.textContent = `${unitName(o.value)} (${sym(o.value)})`; }));
   }
 
+  /* Buttons are made once; a click or a language switch only updates them, so focus stays put. */
+  function syncCategories() {
+    [].forEach.call(categoryBox.children, button => {
+      const active = button.dataset.cat === category;
+      button.classList.toggle("active", active);
+      button.setAttribute("aria-pressed", active ? "true" : "false");
+      button.textContent = catName(button.dataset.cat);
+    });
+  }
+
   function buildCategories() {
-    categoryBox.innerHTML =
-      "";
+    if (categoryBox.childElementCount) {
+      syncCategories();
+      return;
+    }
 
     Object.keys(DATA)
       .forEach(name => {
@@ -758,6 +771,9 @@ html[data-theme="dark"] .uc-btn {
               : ""
           );
 
+        button.dataset.cat =
+          name;
+
         button.textContent =
           catName(name);
 
@@ -771,10 +787,14 @@ html[data-theme="dark"] .uc-btn {
         button.addEventListener(
           "click",
           () => {
+            if (category === name) {
+              return;
+            }
+
             category =
               name;
 
-            buildCategories();
+            syncCategories();
             buildUnits();
             convert();
           }
@@ -835,7 +855,24 @@ html[data-theme="dark"] .uc-btn {
         : celsius + 273.15;
   }
 
+  /* Display only: the decimal mark follows the interface language (1,5 in Turkish). */
   function formatNumber(
+    number
+  ) {
+    const text = plainNumber(number);
+    return i18n && i18n.lang === "tr" ? text.replace(".", ",") : text;
+  }
+
+  /* Typed value: a comma or a point marks the decimals; spaces are ignored. */
+  function parseInput(text) {
+    const clean = String(text).replace(/\s+/g, "").replace(",", ".");
+    if (!/^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(clean)) {
+      return NaN;
+    }
+    return parseFloat(clean);
+  }
+
+  function plainNumber(
     number
   ) {
     if (
@@ -875,7 +912,7 @@ html[data-theme="dark"] .uc-btn {
 
   function convert() {
     const value =
-      parseFloat(
+      parseInput(
         fromValue.value
       );
 
@@ -897,7 +934,7 @@ html[data-theme="dark"] .uc-btn {
         "";
 
       formula.textContent =
-        fromValue.validity && fromValue.validity.badInput ? i18n.t("invalid") : "";
+        fromValue.value.trim() ? i18n.t("invalid") : "";
 
       byId("uc-copy").disabled = true;
       byId("uc-copy").title = i18n.t("enterFirst");
@@ -1039,10 +1076,13 @@ html[data-theme="dark"] .uc-btn {
           source;
 
         /* Use the raw result (15 significant digits drops only float noise), not the rounded display text. */
-        fromValue.value =
+        const raw =
           Number.isFinite(lastOutput)
             ? String(Number(lastOutput.toPrecision(15)))
-            : (toValue.value || 1);
+            : "1";
+
+        fromValue.value =
+          i18n.lang === "tr" ? raw.replace(".", ",") : raw;
 
         convert();
       }

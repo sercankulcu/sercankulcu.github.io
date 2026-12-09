@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Tema Avı"
 permalink: /game/strands/
-excerpt: "Harf tablosunda ortak bir temaya bağlı beş gizli Türkçe kelimeyi bul."
+excerpt: "5×5 harf tablosunda bir temaya bağlı beş gizli Türkçe kelimeyi komşu kareleri birleştirerek bul. Herkese aynı günlük bulmaca, serbest mod ve ipucu var."
 ui_lang: tr
 hreflang: {en: "/game/en/strands/", tr: "/game/strands/"}
 lang: tr
@@ -197,6 +197,21 @@ game_genre: "Puzzle"
 
 .strands-tile:disabled {
   cursor: default;
+}
+
+/* First tile of the hinted word: a dashed ring and a small star, not colour alone. */
+.strands-tile.is-hint {
+  outline: 3px dashed #9c6210;
+  outline-offset: -6px;
+}
+:root[data-theme="dark"] .strands-tile.is-hint { outline-color: #d69e2e; }
+.strands-tile.is-hint::before {
+  content: "\2605";
+  position: absolute;
+  top: 2px;
+  left: 4px;
+  font-size: .58rem;
+  line-height: 1;
 }
 
 .strands-actions {
@@ -464,11 +479,11 @@ game_genre: "Puzzle"
       <li>Bir kelimenin harfleri çaprazlar dahil komşu karelerden gelmelidir.</li>
       <li>Bir kare aynı kelimede iki kez kullanılamaz.</li>
       <li>Bulunan kelimelerin kareleri artık kullanılamaz.</li>
-      <li>İpucu, bulunmamış bir kelimenin ilk harfini ve uzunluğunu gösterir.</li>
+      <li>İpucu, bulunmamış bir kelimenin ilk harfini ve uzunluğunu söyler, ilk karesini ★ ile işaretler. Kelime bulunana kadar ipucu aynı kelimeyi gösterir.</li>
     </ul>
     <h3>Kontroller</h3>
     <ul>
-      <li>Harflere sırayla dokunarak kelimeyi oluştur, sonra Kontrol Et'e bas.</li>
+      <li>Harflere sırayla dokunarak kelimeyi oluştur, sonra Kontrol Et'e bas. Komşu olmayan bir kareye dokunursan yeni kelime o kareden başlar.</li>
       <li>Harfleri klavyeden de yazabilir, Backspace ile silip Enter ile kontrol edebilirsiniz.</li>
     </ul>
     <h3>Günün bulmacası</h3>
@@ -664,12 +679,12 @@ game_genre: "Puzzle"
         + '<li>The letters of a word must come from neighbouring tiles, diagonals included.</li>'
         + '<li>A tile can\'t be used twice in the same word.</li>'
         + '<li>The tiles of words you found can\'t be used again.</li>'
-        + '<li>A hint shows the first letter and the length of a word you haven\'t found.</li></ul>'
+        + '<li>A hint tells you the first letter and the length of a word you haven\'t found and marks its first tile with ★. It keeps pointing at the same word until you find it.</li></ul>'
         + '<h3>Turkish letters</h3><ul>'
         + '<li>The board can include Ç, Ğ, I, İ, Ö, Ş and Ü. Dotless I and dotted İ are two different letters, as are C/Ç, G/Ğ, O/Ö, S/Ş and U/Ü.</li>'
         + '<li>On a non-Turkish keyboard, i types İ and Shift+I types I; tap the tiles for the other special letters.</li></ul>'
         + '<h3>Controls</h3><ul>'
-        + '<li>Tap the letters in order to build the word, then press Check.</li>'
+        + '<li>Tap the letters in order to build the word, then press Check. Tapping a tile that is not next to the last one starts a new word from it.</li>'
         + '<li>You can also type the letters, delete with Backspace and check with Enter.</li></ul>'
         + '<h3>Puzzle of the day</h3><ul>'
         + '<li>The page opens in <b>Daily</b> mode: that day everyone solves the same theme on the same board, and the puzzle changes at midnight Turkey time. There is one puzzle per day; your progress is saved.</li>'
@@ -732,6 +747,8 @@ game_genre: "Puzzle"
   let mode = "daily";
   let today = 0;
   let freeState = null;
+  /* Word the Hint button points at; it stays the same until it is found. */
+  let hintWord = null;
   let countdownTimer = 0;
   /* Board layout randomness; seeded for the daily puzzle so everyone gets the same board. */
   let rand = Math.random;
@@ -1050,8 +1067,8 @@ game_genre: "Puzzle"
     const board = Array(SIZE * SIZE).fill("");
     let layout = null;
 
-    for (let attempt = 0; attempt < 8 && layout === null; attempt++) {
-      layout = layOutWords(shuffle(puzzle.words), 60000);
+    for (let attempt = 0; attempt < 6 && layout === null; attempt++) {
+      layout = layOutWords(shuffle(puzzle.words), 40000);
     }
 
     if (layout === null) {
@@ -1104,13 +1121,21 @@ game_genre: "Puzzle"
     });
 
     for (const word of foundWords) markFound(placements[word] || []);
+    markHint();
+  }
+
+  function markHint() {
+    for (const tile of boardView.querySelectorAll(".is-hint")) tile.classList.remove("is-hint");
+    if (!hintWord || foundWords.includes(hintWord)) return;
+    const first = (placements[hintWord] || [])[0];
+    if (first !== undefined && boardView.children[first]) boardView.children[first].classList.add("is-hint");
   }
 
   function markFound(cells) {
     for (const index of cells) {
       solvedTiles.add(index);
       const button = boardView.children[index];
-      button.classList.remove("is-selected");
+      button.classList.remove("is-selected", "is-hint");
       button.classList.add("is-found");
       button.removeAttribute("aria-pressed");
       button.setAttribute("aria-label", t("tileFound", { l: button.textContent }));
@@ -1136,13 +1161,9 @@ game_genre: "Puzzle"
       return;
     }
 
-    if (path.length > 0) {
-      const last = path[path.length - 1];
-
-      if (!areNeighbors(last, index)) {
-        say("notNext");
-        return;
-      }
+    /* A tile away from the current path starts a new path from it. */
+    if (path.length > 0 && !areNeighbors(path[path.length - 1], index)) {
+      clearCurrent();
     }
 
     const button = boardView.children[index];
@@ -1156,30 +1177,72 @@ game_genre: "Puzzle"
     say(null);
   }
 
-  function addFromKeyboard(letter) {
-    const candidates = [...boardView.children]
-      .map((button, index) => ({ button, index }))
-      .filter(item =>
-        item.button.textContent === letter &&
-        !path.includes(item.index) &&
-        !solvedTiles.has(item.index)
-      );
+  /* Typed letters: the whole typed text is matched against the board with
+     backtracking, so a word whose first letter appears on several tiles can
+     still be typed. Preference order: the tiles of an unfound theme word that
+     starts with the text, then the current path extended by one tile, then any
+     path of free tiles that spells the text. */
+  function findTypedPath(text) {
+    const letters = [...text];
+    const letterAt = index => boardView.children[index].textContent;
 
-    let target = null;
-
-    if (path.length === 0) {
-      target = candidates[0] || null;
-    } else {
-      const last = path[path.length - 1];
-      target = candidates.find(item => areNeighbors(last, item.index)) || null;
+    for (const word of puzzle.words) {
+      if (foundWords.includes(word) || !word.startsWith(text)) continue;
+      const cells = (placements[word] || []).slice(0, letters.length);
+      if (cells.length === letters.length &&
+          cells.every((cell, i) => !solvedTiles.has(cell) && letterAt(cell) === letters[i])) {
+        return cells;
+      }
     }
 
-    if (!target) {
+    const last = letters[letters.length - 1];
+    if (path.length === letters.length - 1 && currentWord === text.slice(0, -last.length)) {
+      const end = path[path.length - 1];
+      const next = [...Array(SIZE * SIZE).keys()].find(index =>
+        !solvedTiles.has(index) && !path.includes(index) && letterAt(index) === last &&
+        (path.length === 0 || areNeighbors(end, index)));
+      if (next !== undefined) return [...path, next];
+    }
+
+    let steps = 0;
+    function walk(cells) {
+      if (cells.length === letters.length) return cells;
+      if (++steps > 20000) return null;
+      const end = cells[cells.length - 1];
+      for (let index = 0; index < SIZE * SIZE; index++) {
+        if (solvedTiles.has(index) || cells.includes(index)) continue;
+        if (letterAt(index) !== letters[cells.length]) continue;
+        if (cells.length > 0 && !areNeighbors(end, index)) continue;
+        const found = walk([...cells, index]);
+        if (found) return found;
+      }
+      return null;
+    }
+    return walk([]);
+  }
+
+  function setPath(cells) {
+    clearCurrent();
+    for (const index of cells) {
+      const button = boardView.children[index];
+      path.push(index);
+      currentWord += button.textContent;
+      button.classList.add("is-selected");
+      button.setAttribute("aria-pressed", "true");
+    }
+    currentView.textContent = currentWord;
+  }
+
+  function addFromKeyboard(letter) {
+    const found = findTypedPath(currentWord + letter);
+
+    if (!found) {
       say(path.length ? "notNear" : "notOnBoard");
       return;
     }
 
-    selectTile(target.index);
+    setPath(found);
+    say(null);
   }
 
   function deleteLast() {
@@ -1272,7 +1335,11 @@ game_genre: "Puzzle"
       return;
     }
 
-    const word = remaining[Math.floor(Math.random() * remaining.length)];
+    if (!hintWord || !remaining.includes(hintWord)) {
+      hintWord = remaining[Math.floor(Math.random() * remaining.length)];
+    }
+    const word = hintWord;
+    markHint();
 
     say("hintMsg", { l: word[0], n: word.length });
     events.push("h");
@@ -1286,6 +1353,7 @@ game_genre: "Puzzle"
     currentWord = "";
     path = [];
     solvedTiles = new Set();
+    hintWord = null;
     say(null);
     board = buildBoard();
   }
@@ -1327,11 +1395,48 @@ game_genre: "Puzzle"
     writeJSON(DAILY_KEY, { day: today, found: [...foundWords], events: events.join(""), done: isDone() });
   }
 
+  /* The seeded layout search can take a while on slow phones, so today's
+     board is kept and reused on reloads of the same day. */
+  const BOARD_KEY = "pz:strands" + ":board";
+
+  function cachedDailyBoard(chosen) {
+    const saved = readJSON(BOARD_KEY);
+    if (!saved || saved.day !== today || saved.theme !== chosen.theme) return null;
+    if (!Array.isArray(saved.board) || saved.board.length !== SIZE * SIZE) return null;
+    if (!saved.board.every(letter => typeof letter === "string" && letter.length > 0)) return null;
+    const layout = saved.placements;
+    if (!layout || typeof layout !== "object") return null;
+    const ok = chosen.words.every(word => {
+      const cells = layout[word];
+      const letters = [...word];
+      return Array.isArray(cells) && cells.length === letters.length &&
+        cells.every((cell, i) => Number.isInteger(cell) && saved.board[cell] === letters[i] &&
+          (i === 0 || areNeighbors(cells[i - 1], cell)));
+    });
+    return ok ? saved : null;
+  }
+
   function startDaily() {
     today = dayNumber();
-    rand = mulberry32(SALT * 31 + today);
-    resetRound(PUZZLES[dailyIndex(PUZZLES.length, today, SALT)]);
-    rand = Math.random;
+    const chosen = PUZZLES[dailyIndex(PUZZLES.length, today, SALT)];
+    const cached = cachedDailyBoard(chosen);
+    if (cached) {
+      puzzle = chosen;
+      foundWords = [];
+      events = [];
+      currentWord = "";
+      path = [];
+      solvedTiles = new Set();
+      hintWord = null;
+      say(null);
+      board = cached.board.slice();
+      placements = cached.placements;
+    } else {
+      rand = mulberry32(SALT * 31 + today);
+      resetRound(chosen);
+      rand = Math.random;
+      writeJSON(BOARD_KEY, { day: today, theme: chosen.theme, board, placements });
+    }
 
     const saved = readJSON(DAILY_KEY);
 
@@ -1396,14 +1501,14 @@ game_genre: "Puzzle"
     if (next === "free") {
       mode = "free";
       if (freeState) {
-        ({ puzzle, board, placements, foundWords, events } = freeState);
+        ({ puzzle, board, placements, foundWords, events, hintWord } = freeState);
         renderAll();
         say(freeState.msg && freeState.msg.key, freeState.msg && freeState.msg.vars);
       } else {
         startGame();
       }
     } else {
-      freeState = { puzzle, board, placements, foundWords, events, msg: msgState };
+      freeState = { puzzle, board, placements, foundWords, events, hintWord, msg: msgState };
       mode = "daily";
       startDaily();
     }

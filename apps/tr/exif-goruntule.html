@@ -3,7 +3,7 @@
 layout: without-sidebar
 title: "Görsel Meta Verisi"
 permalink: /apps/tr/exif-goruntule/
-excerpt: "Fotoğrafların boyutlarını, dosya özelliklerini ve EXIF bilgilerini görün. Görsel yüklenmez."
+excerpt: "Fotoğrafların EXIF meta verilerini görün: kamera, tarih, konum, lens ve diğer etiketler. Arayın, JSON olarak kopyalayın; görsel yüklenmez."
 lang: tr
 ui_lang: tr
 seo_title: "EXIF Görüntüleyici · Fotoğraf Meta Verisi"
@@ -563,7 +563,6 @@ input.metadata-search[type="search"] { box-sizing: border-box; }
   aria-live="polite"
 ></div>
 
-<script defer src="https://cdn.jsdelivr.net/npm/exifr@7.1.3/dist/full.umd.js"></script>
 
 <script src="/assets/js/tool-handoff.js"></script>
 <script src="/assets/js/tool-i18n.js?v=2"></script>
@@ -580,12 +579,14 @@ input.metadata-search[type="search"] { box-sizing: border-box; }
       reading: "Reading…",
       notAvail: "Not available",
       unknown: "Unknown",
-      libFail: "The EXIF library could not be loaded. Check your connection and reload the page.",
+      libFail: "Could not load the EXIF library. Check your connection and try again.",
       noCopy: "No metadata to copy",
       copied: "JSON copied",
       loaded: "Loaded {name} from the previous tool",
       loadedFor: "Metadata loaded for {name}",
-      failedFor: "Metadata could not be read for {name}: {msg}"
+      failedFor: "Metadata could not be read for {name}: {msg}",
+      notImage: "{name} is not an image. Choose a JPEG, PNG, WebP, HEIC, HEIF or TIFF file.",
+      bytesN: "{n} bytes"
     }),
     tr: {
       title: "Görsel Meta Verisi",
@@ -607,12 +608,14 @@ input.metadata-search[type="search"] { box-sizing: border-box; }
       reading: "Okunuyor…",
       notAvail: "Yok",
       unknown: "Bilinmiyor",
-      libFail: "EXIF kitaplığı yüklenemedi. Bağlantınızı denetleyip sayfayı yenileyin.",
+      libFail: "EXIF kitaplığı yüklenemedi. Bağlantınızı denetleyip yeniden deneyin.",
       noCopy: "Kopyalanacak meta veri yok",
       copied: "JSON kopyalandı",
       loaded: "{name} önceki araçtan yüklendi",
       loadedFor: "{name} için meta veriler yüklendi",
       failedFor: "{name} için meta veriler okunamadı: {msg}",
+      notImage: "{name} bir görsel değil. JPEG, PNG, WebP, HEIC, HEIF ya da TIFF dosyası seçin.",
+      bytesN: "{n} bayt",
       help: "<p>Meta veri aracı: görselin ölçülerini, dosya özelliklerini ve varsa fotoğraf makinesi, pozlama ve GPS dahil EXIF bilgilerini gösterir.</p>" +
         "<h3>Adımlar</h3><ol>" +
         "<li>JPEG, PNG, WebP, HEIC, HEIF ya da TIFF görseli kutuya bırakın veya kutuya tıklayıp seçin.</li>" +
@@ -691,11 +694,70 @@ input.metadata-search[type="search"] { box-sizing: border-box; }
     return `${date.getFullYear()}-${two(date.getMonth() + 1)}-${two(date.getDate())} ${two(date.getHours())}:${two(date.getMinutes())}:${two(date.getSeconds())}`;
   }
 
+  const EXIFR_SRC = "https://cdn.jsdelivr.net/npm/exifr@7.1.3/dist/full.umd.js";
+  const EXIFR_SRI = "sha384-KrOocIA+lZcNUz2MDavnT/FuX+CbTREJihUi0bp8QUSwhE2AkGTNpv2b7yMbBkx5";
+  let exifrLoad = null;
+
+  function loadExifr() {
+    if (window.exifr) return Promise.resolve();
+    if (!exifrLoad) {
+      exifrLoad = new Promise((ok, fail) => {
+        const tag = document.createElement("script");
+        tag.src = EXIFR_SRC;
+        tag.integrity = EXIFR_SRI;
+        tag.crossOrigin = "anonymous";
+        tag.onload = () => ok();
+        tag.onerror = () => {
+          exifrLoad = null;
+          tag.remove();
+          fail(new Error("load failed"));
+        };
+        document.head.appendChild(tag);
+      });
+    }
+    return exifrLoad;
+  }
+
+  /* HEIC/HEIF and TIFF files often come with an empty MIME type, so the extension decides then */
+  const IMAGE_EXT = /\.(jpe?g|jfif|png|webp|gif|bmp|avif|heic|heif|tiff?|dng)$/i;
+
+  function isImageFile(file) {
+    return file.type ? file.type.startsWith("image/") : IMAGE_EXT.test(file.name || "");
+  }
+
+  /* Binary fields (thumbnails, ICC tables, maker notes) arrive as typed arrays; JSON.stringify
+     would turn them into huge {"0":..,"1":..} objects, so show a short hex string or the byte count. */
+  function bytesText(value) {
+    const bytes = value instanceof ArrayBuffer
+      ? new Uint8Array(value)
+      : new Uint8Array(value.buffer, value.byteOffset, value.byteLength);
+    if (bytes.length <= 16) {
+      return Array.from(bytes, b => b.toString(16).padStart(2, "0")).join(" ");
+    }
+    return i18n.t("bytesN", { n: bytes.length });
+  }
+
+  function isBinary(value) {
+    return value instanceof ArrayBuffer || ArrayBuffer.isView(value);
+  }
+
+  function jsonReplacer(key, value) {
+    if (value instanceof Date) return localStamp(value);
+    if (isBinary(value)) return bytesText(value);
+    return value;
+  }
+
   function displayValue(value) {
     if (
       value == null
     ) {
       return "";
+    }
+
+    if (
+      isBinary(value)
+    ) {
+      return bytesText(value);
     }
 
     if (
@@ -714,7 +776,7 @@ input.metadata-search[type="search"] { box-sizing: border-box; }
       typeof value === "object"
     ) {
       try {
-        return JSON.stringify(value);
+        return JSON.stringify(value, jsonReplacer);
       } catch (error) {
         return String(value);
       }
@@ -892,6 +954,13 @@ input.metadata-search[type="search"] { box-sizing: border-box; }
       return;
     }
 
+    if (!isImageFile(file)) {
+      const message = i18n.t("notImage", { name: file.name });
+      showToast(message);
+      announce(message);
+      return;
+    }
+
     byId("metadata-name")
       .textContent =
         file.name;
@@ -928,9 +997,9 @@ input.metadata-search[type="search"] { box-sizing: border-box; }
     readDimensions(file, record);
 
     try {
-      if (
-        !window.exifr
-      ) {
+      try {
+        await loadExifr();
+      } catch (loadError) {
         throw new Error(
           i18n.t("libFail")
         );
@@ -994,13 +1063,7 @@ input.metadata-search[type="search"] { box-sizing: border-box; }
     const json =
       JSON.stringify(
         metadata,
-        (
-          key,
-          value
-        ) =>
-          value instanceof Date
-            ? localStamp(value)
-            : value,
+        jsonReplacer,
         2
       );
 
@@ -1100,12 +1163,24 @@ input.metadata-search[type="search"] { box-sizing: border-box; }
       event => {
         event.preventDefault();
 
+        if (
+          type === "dragleave" &&
+          event.relatedTarget &&
+          drop.contains(event.relatedTarget)
+        ) {
+          return;
+        }
+
         drop
           .classList
           .remove("drag");
       }
     );
   });
+
+  /* a file dropped beside the drop zone must not make the browser open it and leave the page */
+  window.addEventListener("dragover", event => event.preventDefault());
+  window.addEventListener("drop", event => event.preventDefault());
 
   drop.addEventListener(
     "drop",

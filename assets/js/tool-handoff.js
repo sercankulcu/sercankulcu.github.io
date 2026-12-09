@@ -48,7 +48,11 @@
     'View metadata': 'Üst verileri gör', 'Compress / convert': 'Sıkıştır / dönüştür',
     'Remove background': 'Arka planı kaldır', 'Redact': 'Karart', 'Extract colors': 'Renkleri çıkar',
     'Split into A4 PDF': "A4 sayfalara böl", 'Images to PDF': 'Görsellerden PDF', 'Make favicon': 'Favicon yap',
-    'Signature from photo': 'Fotoğraftan imza', 'Sign a PDF': 'PDF imzala', 'Continue with': 'Şununla devam et'
+    'Signature from photo': 'Fotoğraftan imza', 'Sign a PDF': 'PDF imzala', 'Continue with': 'Şununla devam et',
+    'handoff-failed': 'Dosya bu tarayıcıda geçici olarak saklanamadı (gizli pencere ya da dolu depolama olabilir). Sonucu indirip diğer araçta açın.'
+  };
+  var EN = {
+    'handoff-failed': 'The file could not be stored in this browser for the next tool (private window or full storage?). Download the result and open it there.'
   };
 
   function lang() {
@@ -59,7 +63,7 @@
     return 'en';
   }
 
-  function name(s) { return lang() === 'tr' && TR[s] ? TR[s] : s; }
+  function name(s) { return lang() === 'tr' && TR[s] ? TR[s] : (EN[s] || s); }
 
   function open() {
     return new Promise(function (resolve, reject) {
@@ -97,9 +101,21 @@
     return tx('readwrite', function (s) { return s.put({ t: Date.now(), files: list }, KEY); });
   }
 
+  /* drop a stored record older than MAX_AGE (a handoff that was never picked up) */
+  function sweep() {
+    return tx('readwrite', function (s) {
+      var r = s.get(KEY);
+      r.onsuccess = function () {
+        var rec = r.result;
+        if (rec && !(Date.now() - rec.t <= MAX_AGE)) s.delete(KEY);
+      };
+      return null;
+    }).catch(function () { });
+  }
+
   function take() {
     var params = new URLSearchParams(location.search);
-    if (!params.has('handoff')) return Promise.resolve(null);
+    if (!params.has('handoff')) { sweep(); return Promise.resolve(null); }
     if (history.replaceState) {
       params.delete('handoff');
       var q = params.toString();
@@ -116,6 +132,13 @@
     }).catch(function () { return null; });
   }
 
+  /* coming back with Back restores the page from the bfcache with a button still disabled:
+     one listener for the whole page re-enables every "Continue with" button */
+  window.addEventListener('pageshow', function () {
+    var list = document.querySelectorAll('.tool-next-btn');
+    for (var i = 0; i < list.length; i++) list[i].disabled = false;
+  });
+
   function renderNext(el, kind, getFiles, opts) {
     opts = opts || {};
     if (!el || !TOOLS[kind]) return;
@@ -131,14 +154,16 @@
     h.textContent = opts.label || name('Continue with');
     var row = document.createElement('div');
     row.className = 'tool-next-row';
+    var note = document.createElement('p');
+    note.className = 'tool-next-note';
+    note.setAttribute('role', 'status');
+    note.hidden = true;
     TOOLS[kind].forEach(function (t) {
       if (skip.indexOf(t[0]) !== -1 || target(t[0]) === here) return;
       var b = document.createElement('button');
       b.type = 'button';
       b.className = 'tool-next-btn';
       b.textContent = name(t[1]) + ' →';
-      /* coming back with Back restores this page from the bfcache with the button still disabled */
-      window.addEventListener('pageshow', function () { b.disabled = false; });
       b.addEventListener('click', function () {
         b.disabled = true;
         Promise.resolve(getFiles()).then(function (files) {
@@ -147,8 +172,10 @@
           return put(files).then(function () {
             location.href = target(t[0]) + '?handoff=1';
           }, function () {
-            /* no IndexedDB (private mode): open the tool without the file */
-            location.href = target(t[0]);
+            /* no IndexedDB (private mode, full storage): stay here and say why */
+            b.disabled = false;
+            note.textContent = name('handoff-failed');
+            note.hidden = false;
           });
         }, function () { b.disabled = false; });
       });
@@ -156,6 +183,7 @@
     });
     el.appendChild(h);
     el.appendChild(row);
+    el.appendChild(note);
   }
 
   function onPaste(cb, accept) {
@@ -189,7 +217,8 @@
       'background:transparent;color:var(--global-text-color);font:inherit;font-size:.85rem;font-weight:800;cursor:pointer}' +
       '.tool-next-btn:hover:not(:disabled){border-color:var(--global-link-color)}' +
       '.tool-next-btn:focus-visible{outline:3px solid var(--global-link-color);outline-offset:2px}' +
-      '.tool-next-btn:disabled{opacity:.6;cursor:progress}';
+      '.tool-next-btn:disabled{opacity:.6;cursor:progress}' +
+      '.tool-next-note{margin:8px 0 0;font-size:.85rem;color:var(--global-text-color-light)}';
     document.head.appendChild(css);
   }
 

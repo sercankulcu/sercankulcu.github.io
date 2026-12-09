@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Image Color Palette"
 permalink: /apps/image-color-palette/
-excerpt: "Extract dominant color palettes from any image entirely in your browser — with hex, RGB, and HSL values."
+excerpt: "Pull the dominant colours out of any image with k-means: each swatch shows its share, HEX, RGB and HSL, with one-click copy and CSS variables. No upload."
 hreflang: {en: "/apps/image-color-palette/", tr: "/apps/tr/renk-paleti/"}
 seo_title: "Image Color Palette · Free Online, No Upload"
 og_image: https://sercankulcu.github.io/images/apps/image-color-palette.jpg
@@ -98,7 +98,7 @@ web_app: MultimediaApplication
 }
 
 .icp-ctrl { display: flex; flex-direction: column; gap: 6px; }
-.icp-ctrl label { font-size: .74rem; font-weight: 800; text-transform: uppercase; letter-spacing: .1em; opacity: .82; }
+.icp-ctrl label { font-size: .85rem; font-weight: 800; opacity: .82; }
 .icp-ctrl select {
   height: 44px;
   margin: 0;
@@ -130,7 +130,8 @@ web_app: MultimediaApplication
   color: var(--global-text-color);
 }
 .icp-btn:hover { opacity: .82; }
-.icp-btn:disabled { opacity: .5; cursor: not-allowed; }
+.icp-btn:disabled { opacity: .55; cursor: not-allowed; }
+.icp-btn.primary:disabled { background: color-mix(in srgb, var(--global-text-color) 14%, transparent); color: var(--global-text-color); }
 
 .icp-layout {
   display: grid;
@@ -157,7 +158,7 @@ web_app: MultimediaApplication
 }
 
 .icp-palette-wrap { display: flex; flex-direction: column; gap: 10px; }
-.icp-palette-title { font-size: .8rem; font-weight: 700; opacity: .8; text-transform: uppercase; letter-spacing: .08em; }
+.icp-palette-title { font-size: .85rem; font-weight: 800; opacity: .8; }
 #icp-palette { display: flex; flex-direction: column; gap: 8px; }
 
 .icp-swatch {
@@ -536,7 +537,15 @@ web_app: MultimediaApplication
       if (data[i + 3] < 128) continue;
       pixels.push([data[i], data[i + 1], data[i + 2]]);
     }
-    if (!pixels.length) { showStatus([["fewPixels"]], "error"); return; }
+    if (!pixels.length) {
+      /* a fully transparent image: the old palette belongs to another picture, so drop it */
+      currentColors = [];
+      palette.innerHTML = "";
+      cssBtn.disabled = true;
+      loadNote = null;
+      showStatus([["fewPixels"]], "error");
+      return;
+    }
 
     const result = kMeans(pixels, k);
     currentColors = result.colors;
@@ -649,7 +658,14 @@ web_app: MultimediaApplication
   $("icp-count").addEventListener("change", () => { if (currentFile) extractColors(); });
 
   drop.addEventListener("dragover", e => { e.preventDefault(); drop.classList.add("over"); });
-  drop.addEventListener("dragleave", () => drop.classList.remove("over"));
+  drop.addEventListener("dragleave", e => {
+    /* moving over a child element also fires dragleave: keep the highlight until the pointer really leaves */
+    if (e.relatedTarget && drop.contains(e.relatedTarget)) return;
+    drop.classList.remove("over");
+  });
+  /* a file dropped beside the drop zone must not make the browser open it and leave the page */
+  window.addEventListener("dragover", e => e.preventDefault());
+  window.addEventListener("drop", e => e.preventDefault());
   drop.addEventListener("drop", e => {
     e.preventDefault(); drop.classList.remove("over");
     if (e.dataTransfer.files[0]) loadFile(e.dataTransfer.files[0]);

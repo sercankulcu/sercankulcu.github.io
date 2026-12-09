@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Kelime Peteği"
 permalink: /game/spellbee/
-excerpt: "Yedi harften, ortadaki harfi her zaman kullanarak Türkçe kelimeler türet."
+excerpt: "Yedi harfli petekten, ortadaki harfi hep kullanarak Türkçe kelimeler türet: 10 petek, bulunan/toplam sayacı, kaydedilen ilerleme ve petek başına rekor."
 ui_lang: tr
 hreflang: {en: "/game/en/spell-bee/", tr: "/game/spellbee/"}
 lang: tr
@@ -512,6 +512,9 @@ game_genre: "Word game"
       <li>Enter kelimeyi ekler, Backspace son harfi siler.</li>
     </ul>
 
+    <h3>İlerleme</h3>
+    <p><b>Bulunan</b>, bu petekte bulduğun kelime sayısını ve kelime listesinde petekle yazılabilen toplam kelime sayısını gösterir. Açık petek ve bulduğun kelimeler bu cihazda saklanır; sayfayı yenilersen kaldığın yerden devam edersin.</p>
+
     <h3>Rekor</h3>
     <p><b>Rekor</b>, o petekte ulaştığın en yüksek puandır; her petek için ayrı tutulur ve yalnızca bu cihazda saklanır. <button class="sb-reset" id="sb-reset" type="button">Rekorları sıfırla</button></p>
   </div>
@@ -581,6 +584,8 @@ game_genre: "Word game"
         + '<h3>Controls</h3><ul>'
         + '<li>Tap the cells or use a physical keyboard.</li>'
         + '<li>Enter adds the word, Backspace deletes the last letter.</li></ul>'
+        + '<h3>Progress</h3>'
+        + '<p><b>Found</b> shows how many words you have found on this hive and how many words of the word list the hive can make. The open hive and your words are stored on this device, so a reload keeps your place.</p>'
         + '<h3>Best</h3>'
         + '<p><b>Best</b> is the highest score you reached on that hive; it is kept for each hive separately and stored on this device only. <button class="sb-reset" id="sb-reset" type="button">Reset records</button></p>'
     }
@@ -671,6 +676,64 @@ game_genre: "Word game"
   const helpDialog = document.getElementById("sb-help-dialog");
   const hexes = [...document.querySelectorAll(".sb-hex")];
 
+  const keyOf = pz => pz.center + "-" + pz.outer.join("");
+  const wordPoints = w => w.length + (w.length >= 6 ? 3 : 0) + (new Set(w).size === 7 ? 7 : 0);
+
+  /* The words of the current hive's list, for the found / total count. */
+  let hiveTotal = 0;
+  function countHiveWords() {
+    const allowed = new Set([puzzle.center, ...puzzle.outer]);
+    let n = 0;
+    DICTIONARY.forEach(w => {
+      if (w.length >= 3 && w.includes(puzzle.center) && [...w].every(ch => allowed.has(ch))) n++;
+    });
+    return n;
+  }
+  function renderCount() {
+    countEl.textContent = hiveTotal ? found.length + " / " + hiveTotal : String(found.length);
+  }
+
+  /* The open hive and its words are kept on this device, so a reload does not lose them. */
+  const HIVE_KEY = "pz:spellbee" + ":hive";
+  function saveHive() {
+    try { localStorage.setItem(HIVE_KEY, JSON.stringify({ puzzleKey, found, score: scoreVal })); } catch (e) {}
+  }
+  function loadHive() {
+    try {
+      const v = JSON.parse(localStorage.getItem(HIVE_KEY));
+      if (!v || typeof v !== "object" || !Array.isArray(v.found)) return null;
+      const index = PUZZLES.findIndex(pz => keyOf(pz) === v.puzzleKey);
+      return index < 0 ? null : { index, found: v.found };
+    } catch (e) { return null; }
+  }
+
+  function setPuzzle(index, restored) {
+    lastPuzzleIndex = index;
+    puzzle = PUZZLES[index];
+    puzzleKey = keyOf(puzzle);
+    beatAnnounced = false;
+    renderBest();
+    outerOrder = [...puzzle.outer];
+    hiveTotal = countHiveWords();
+    const allowed = new Set([puzzle.center, ...puzzle.outer]);
+    /* Saved words are checked again, and the score is rebuilt from them. */
+    found = (restored || []).map(w => String(w)).filter((w, i, a) =>
+      a.indexOf(w) === i && w.length >= 3 && w.includes(puzzle.center) &&
+      [...w].every(ch => allowed.has(ch)) && DICTIONARY.has(w));
+    current = "";
+    scoreVal = found.reduce((sum, w) => sum + wordPoints(w), 0);
+    clickHistory = [];
+    scoreEl.textContent = String(scoreVal);
+    renderCount();
+    messageEl.textContent = "";
+    msgState = null;
+    renderHive();
+    renderWord();
+    renderFound();
+    clearSelections();
+    saveHive();
+  }
+
   function pickPuzzle() {
     /* Without this, "Yeni Petek" hands back the board you just left often
        enough to look broken. */
@@ -678,24 +741,7 @@ game_genre: "Word game"
     if (PUZZLES.length > 1 && index === lastPuzzleIndex) {
       index = (index + 1 + Math.floor(Math.random() * (PUZZLES.length - 1))) % PUZZLES.length;
     }
-    lastPuzzleIndex = index;
-    puzzle = PUZZLES[index];
-    puzzleKey = puzzle.center + "-" + puzzle.outer.join("");
-    beatAnnounced = false;
-    renderBest();
-    outerOrder = [...puzzle.outer];
-    found = [];
-    current = "";
-    scoreVal = 0;
-    clickHistory = [];
-    scoreEl.textContent = "0";
-    countEl.textContent = "0";
-    messageEl.textContent = "";
-    msgState = null;
-    renderHive();
-    renderWord();
-    renderFound();
-    clearSelections();
+    setPuzzle(index, null);
   }
 
   function renderHive() {
@@ -779,14 +825,13 @@ game_genre: "Word game"
 
     found.push(candidate);
 
-    let points = candidate.length;
-    if (candidate.length >= 6) points += 3;
-    if (new Set(candidate).size === 7) points += 7;
+    const points = wordPoints(candidate);
 
     scoreVal += points;
     scoreEl.textContent = scoreVal;
-    countEl.textContent = found.length;
+    renderCount();
     renderFound();
+    saveHive();
     const isBest = recordScore();
     showMessage("gain", { n: points, best: isBest }, true);
   }
@@ -918,9 +963,7 @@ game_genre: "Word game"
     messageEl.className = "sb-message";
 
     try {
-      const response = await fetch("/game/oneword-words.json", {
-        cache: "no-cache"
-      });
+      const response = await fetch("/game/oneword-words.json");
 
       if (!response.ok) {
         throw new Error(`HTTP ${response.status}`);
@@ -944,7 +987,8 @@ game_genre: "Word game"
       msgState = null;
       messageEl.textContent = "";
       messageEl.className = "sb-message";
-      pickPuzzle();
+      const saved = loadHive();
+      if (saved) setPuzzle(saved.index, saved.found); else pickPuzzle();
     } catch (error) {
       console.error("Spell Bee kelime listesi yüklenemedi:", error);
       showMessage("loadFail", null, false, true);

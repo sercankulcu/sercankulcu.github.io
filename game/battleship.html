@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Amiral Battı"
 permalink: /game/battleship/
-excerpt: "Filonu yerleştir, bilgisayarın gizli filosunu o seninkini bulmadan batır."
+excerpt: "Beş gemini 10×10 denize yerleştir, gerekirse yerini değiştir; bilgisayarın gizli filosunu o seninkini bulmadan batır. Rekorlar bu cihazda saklanır."
 ui_lang: tr
 hreflang: {en: "/game/en/battleship/", tr: "/game/battleship/"}
 lang: tr
@@ -76,9 +76,11 @@ game_genre: "Puzzle"
 button.bs-ship-item:hover:not(:disabled){background:color-mix(in srgb,var(--global-text-color) 5%,transparent)}
 .bs-ship-item.selected{background:color-mix(in srgb,var(--global-link-color) 12%,transparent);border-color:var(--global-link-color);box-shadow:inset 0 0 0 1px var(--global-link-color)}
 .bs-ship-item.placed{opacity:.55;cursor:default}
+button.bs-ship-item.placed{opacity:.7;cursor:pointer}
 .bs-ship-dots{display:flex;gap:2px;flex:none}
 .bs-ship-dot{width:10px;height:10px;border-radius:4px;background:color-mix(in srgb,var(--global-text-color) 25%,transparent)}
-.bs-ship-name{flex:1;min-width:0;font-size:.8rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Long names ("Uçak Gemisi", "Mayın Tarayıcı") wrap instead of being cut off. */
+.bs-ship-name{flex:1;min-width:0;font-size:.8rem;font-weight:700;line-height:1.2;overflow-wrap:anywhere}
 .bs-ship-size{font-size:.72rem;opacity:.7}
 .bs-ships-ai .bs-ship-item{min-height:38px;cursor:default}
 .bs-controls{display:flex;gap:8px;margin-top:4px;flex-wrap:wrap}
@@ -114,6 +116,9 @@ button.bs-ship-item:hover:not(:disabled){background:color-mix(in srgb,var(--glob
   .bs-layout{grid-template-columns:1fr}
   /* In battle you tap the enemy sea, so it comes first on a phone. */
   .bs-app[data-phase="battle"] .bs-board-ai{order:-1}
+  /* Nothing to do on the enemy sea while placing ships, so it waits off screen. */
+  .bs-app[data-phase="place"] .bs-board-ai .bs-board-title,
+  .bs-app[data-phase="place"] .bs-board-ai .bs-grid-wrap{display:none}
 }
 @media(prefers-reduced-motion:reduce){.bs-app *{transition-duration:.001ms!important}}
 </style>
@@ -122,7 +127,7 @@ button.bs-ship-item:hover:not(:disabled){background:color-mix(in srgb,var(--glob
   <div class="bs-header">
     <h1 class="bs-title" data-i18n="title">⚓ Amiral Battı</h1>
     <div class="bs-header-actions">
-      <button class="bs-btn bs-new" id="bs-new-btn" type="button" data-i18n="newGame">Yeni Oyun</button>
+      <button class="bs-help" id="bs-new-btn" type="button" aria-label="Yeni Oyun" title="Yeni Oyun" data-i18n-attr="aria-label:newGame;title:newGame">↻</button>
       <button class="bs-help bs-lang" data-lang-toggle></button>
       <button class="bs-help" id="bs-help" type="button" aria-haspopup="dialog" aria-controls="bs-help-dialog" aria-label="Nasıl oynanır" data-i18n-attr="aria-label:howTo">?</button>
     </div>
@@ -164,6 +169,7 @@ button.bs-ship-item:hover:not(:disabled){background:color-mix(in srgb,var(--glob
     <ul>
       <li>Bir gemi seç, sonra haritada başlangıç karesine dokun.</li>
       <li>Döndür düğmesi (ya da R tuşu) gemiyi yatay ve dikey arasında çevirir.</li>
+      <li>Yerleştirdiğin bir gemiyi taşımak için listede ya da haritada ona dokun: gemi kalkar, yeniden yerleştirebilirsin.</li>
       <li>Otomatik Yerleştir bütün gemileri rastgele dizer.</li>
       <li>Bütün gemiler yerleşince Savaşa Başla! düğmesine bas.</li>
     </ul>
@@ -179,6 +185,8 @@ button.bs-ship-item:hover:not(:disabled){background:color-mix(in srgb,var(--glob
       <li>Home ve End satırın başına ve sonuna gider; R yerleştirmede gemiyi döndürür.</li>
       <li>TR / EN düğmesi arayüz dilini değiştirir; oyun kaldığı yerden sürer.</li>
     </ul>
+    <h3>Yeni oyun</h3>
+    <p>Başlıktaki ↻ düğmesi yeni bir oyun başlatır.</p>
     <h3>Rekorlar</h3>
     <p>Biten her savaş sayılır: galibiyet, mağlubiyet ve en az atışla kazanılan oyun düşman denizinin altında görünür, yalnızca bu cihazda saklanır. <button class="bs-reset" id="bs-reset" type="button">Rekorları sıfırla</button></p>
   </div>
@@ -202,6 +210,7 @@ const I18N = { tr: {}, en: {
   stPlace: "Place your ships, then start the battle!",
   stAllPlaced: "All ships placed! You can start the battle.",
   stAutoPlaced: "All ships placed automatically!",
+  stPickedUp: "{name} lifted off. Tap a square to place it again.",
   stBattle: "🎯 The battle has begun! Tap the enemy waters.",
   stWinBest: "🎉 You win! {shots} shots — 🏆 New best!",
   stWin: "🎉 You win! You sank the whole enemy fleet in {shots} shots!",
@@ -217,6 +226,7 @@ const I18N = { tr: {}, en: {
     <ul>
       <li>Pick a ship, then tap its starting square on the map.</li>
       <li>The Rotate button (or the R key) turns the ship between horizontal and vertical.</li>
+      <li>To move a placed ship, tap it in the list or on the map: it is lifted off and you can place it again.</li>
       <li>Auto-place lays out all ships at random.</li>
       <li>When every ship is placed, press Start battle!</li>
     </ul>
@@ -232,6 +242,8 @@ const I18N = { tr: {}, en: {
       <li>Home and End jump to the start and end of the row; R rotates the ship during placement.</li>
       <li>TR / EN switches the interface language; the game carries on where it was.</li>
     </ul>
+    <h3>New game</h3>
+    <p>The ↻ button in the header starts a new game.</p>
     <h3>Records</h3>
     <p>Every finished battle counts: wins, losses and the win with the fewest shots appear under the enemy waters and are stored only on this device. <button class="bs-reset" id="bs-reset" type="button">Reset records</button></p>`
 } };
@@ -251,6 +263,7 @@ Object.assign(I18N.tr, {
   stPlace: "Gemilerini yerleştir, ardından savaşa başla!",
   stAllPlaced: "Tüm gemiler yerleştirildi! Savaşa başlayabilirsin.",
   stAutoPlaced: "Tüm gemiler otomatik yerleştirildi!",
+  stPickedUp: "{name} kaldırıldı. Yeniden yerleştirmek için bir kareye dokun.",
   stBattle: "🎯 Savaş başladı! Düşman haritasına tıkla.",
   stWinBest: "🎉 Kazandın! {shots} atış — 🏆 Yeni rekor!",
   stWin: "🎉 Kazandın! {shots} atışta tüm düşman gemileri battı!",
@@ -452,8 +465,11 @@ function renderShipList() {
     item.innerHTML = `<span class="bs-ship-dots" aria-hidden="true">${"<span class='bs-ship-dot'></span>".repeat(ship.size)}</span><span class="bs-ship-name">${ship.name}</span><span class="bs-ship-size">${placed ? "✓ " : ""}${ship.size}</span>`;
     item.setAttribute("aria-label", T("shipSquares", { name: ship.name, size: ship.size }) + (placed ? T("placedSuffix") : ""));
     item.setAttribute("aria-pressed", String(selectedShip === ship));
-    item.disabled = placed;
-    if (!placed) item.addEventListener("click", () => { selectedShip = ship; renderPlayerGrid(); renderShipList(); });
+    item.addEventListener("click", () => {
+      if (phase !== "place") return;
+      if (placed) { pickUpShip(ship.id); return; }
+      selectedShip = ship; renderPlayerGrid(); renderShipList();
+    });
     list.appendChild(item);
   });
   if (refocus) {
@@ -504,6 +520,19 @@ function removeShip(grid, placed, shipId) {
   if (!placed[shipId]) return;
   placed[shipId].cells.forEach(c => { grid[c] = null; });
   delete placed[shipId];
+}
+
+/* Lift a placed ship off the player's board so it can be placed (or rotated) again. */
+function pickUpShip(shipId) {
+  const p = placedShips[shipId];
+  if (!p || phase !== "place") return;
+  horizontal = p.horiz;
+  removeShip(playerGrid, placedShips, shipId);
+  selectedShip = SHIPS.find(s => s.id === shipId) || null;
+  document.getElementById("bs-start-btn").disabled = true;
+  renderRotate();
+  setStatus("stPickedUp", { ship: shipId });
+  renderPlayerGrid(); renderShipList();
 }
 
 function autoPlace(grid, placed) {
@@ -650,7 +679,9 @@ function initGame() {
 
   buildGridEl("bs-player-grid",
     i => {
-      if (phase !== "place" || !selectedShip) return;
+      if (phase !== "place") return;
+      if (playerGrid[i]) { pickUpShip(playerGrid[i]); return; }
+      if (!selectedShip) return;
       const ok = placeShip(playerGrid, placedShips, selectedShip.id, i, selectedShip.size, horizontal);
       if (ok) {
         const next = SHIPS.find(s => !placedShips[s.id]);

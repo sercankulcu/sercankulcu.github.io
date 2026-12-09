@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Retro Car Race"
 permalink: /game/car-race/
-excerpt: "Dodge traffic, build near-miss combos, and chase your high score."
+excerpt: "Three-lane retro racer: swerve past cars and road blocks, chain near-miss dodges into combos up to x8, and keep a top-five score list. Keys or taps."
 hreflang: {en: "/game/car-race/", tr: "/game/tr/araba-yarisi/"}
 lang: en
 seo_title: "Retro Car Race · Free Online Game"
@@ -628,27 +628,36 @@ catch { const mem = new Map(); store = {
   let soundEnabled = store.getItem(SOUND_KEY) !== "off";
   let audioCtx = null;
   let comboToastTimer = 0;
+  let lastLaneChangeAt = -Infinity;
+  let shownScore = "";
+  let shownSpeed = "";
 
   const car = { lane: 1, x: 0, targetX: 0, y: 0 };
   const obstacles = [];
 
+  /* Sprites are drawn about 70 px wide; the -thumb files are 140x280 copies
+     of the originals. When an image arrives while no round runs, the still
+     menu scene is redrawn so the player car appears without waiting. */
+  function redrawIfIdle() { if (state !== "playing") draw(); }
   const playerImage = new Image();
+  playerImage.onload = redrawIfIdle;
   playerImage.src = "/game/corolla.webp";
 
   const obstacleData = [
-    { src: "/game/kadjar.webp", speed: .90 },
-    { src: "/game/porsche-911.webp", speed: .85 },
-    { src: "/game/bugatti.webp", speed: .80 },
-    { src: "/game/lamborghini.webp", speed: .75 },
-    { src: "/game/lotus.webp", speed: .70 },
-    { src: "/game/barrier.webp", speed: .95 },
-    { src: "/game/duba.webp", speed: .95 },
-    { src: "/game/firewood.webp", speed: .95 },
-    { src: "/game/rock.webp", speed: .95 }
+    { src: "/game/kadjar-thumb.webp", speed: .90 },
+    { src: "/game/porsche-911-thumb.webp", speed: .85 },
+    { src: "/game/bugatti-thumb.webp", speed: .80 },
+    { src: "/game/lamborghini-thumb.webp", speed: .75 },
+    { src: "/game/lotus-thumb.webp", speed: .70 },
+    { src: "/game/barrier-thumb.webp", speed: .95 },
+    { src: "/game/duba-thumb.webp", speed: .95 },
+    { src: "/game/firewood-thumb.webp", speed: .95 },
+    { src: "/game/rock-thumb.webp", speed: .95 }
   ];
 
   const obstacleAssets = obstacleData.map(item => {
     const image = new Image();
+    image.onload = redrawIfIdle;
     image.src = item.src;
     return { image, speed: item.speed };
   });
@@ -736,6 +745,9 @@ catch { const mem = new Map(); store = {
 
     scoreEl.textContent = "00000";
     speedEl.textContent = String(INITIAL_SPEED).padStart(3, "0");
+    shownScore = "";
+    shownSpeed = "";
+    lastLaneChangeAt = -Infinity;
     updateBestHUD();
   }
 
@@ -796,6 +808,7 @@ catch { const mem = new Map(); store = {
 
     car.lane = newLane;
     car.targetX = laneToX(car.lane);
+    lastLaneChangeAt = performance.now();
     beep(225, .02, .012);
   }
 
@@ -935,8 +948,12 @@ catch { const mem = new Map(); store = {
     const horizontalGap = Math.abs(carCenter - obstacleCenter);
     const adjacentLane = Math.abs(obstacle.lane - car.lane) === 1;
     const closeEnough = horizontalGap < laneWidth * 1.12;
+    /* Only an active dodge counts: a lane change in the last 0.6 s, or the
+       car still sliding between lanes. Sitting still earns nothing. */
+    const dodging = performance.now() - lastLaneChangeAt < 600 ||
+      Math.abs(car.x - car.targetX) > 1;
 
-    if (!adjacentLane || !closeEnough) return;
+    if (!adjacentLane || !closeEnough || !dodging) return;
 
     obstacle.nearMissAwarded = true;
 
@@ -1123,10 +1140,19 @@ catch { const mem = new Map(); store = {
     drawPlayer();
   }
 
+  /* Called every frame: touch the DOM only when a shown value changes. */
   function updateHUD() {
-    scoreEl.textContent = formatScore(score);
-    speedEl.textContent = String(Math.round(gameSpeed)).padStart(3,"0");
-    updateBestHUD();
+    const nextScore = formatScore(score);
+    if (nextScore !== shownScore) {
+      shownScore = nextScore;
+      scoreEl.textContent = nextScore;
+      updateBestHUD();
+    }
+    const nextSpeed = String(Math.round(gameSpeed)).padStart(3,"0");
+    if (nextSpeed !== shownSpeed) {
+      shownSpeed = nextSpeed;
+      speedEl.textContent = nextSpeed;
+    }
   }
 
   function update(dt) {
@@ -1170,6 +1196,7 @@ catch { const mem = new Map(); store = {
     const lane = Math.floor(x / (rect.width / LANE_COUNT));
 
     if (lane >= 0 && lane < LANE_COUNT) {
+      if (lane !== car.lane) lastLaneChangeAt = performance.now();
       car.lane = lane;
       car.targetX = laneToX(lane);
       beep(225,.02,.012);

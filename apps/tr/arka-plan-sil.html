@@ -3,7 +3,7 @@
 layout: without-sidebar
 title: "Arka Plan Silici"
 permalink: /apps/tr/arka-plan-sil/
-excerpt: "Yapay zekâ ile fotoğrafların arka planını kaldırın. İşlem tarayıcınızda yapılır, görsel yüklenmez."
+excerpt: "Fotoğrafların arka planını yapay zekâ ile kaldırın ve şeffaf PNG olarak indirin; hız ve kalite seviyesi seçilebilir. Görsel hiçbir yere yüklenmez."
 lang: tr
 ui_lang: tr
 seo_title: "Arka Plan Silme · Fotoğraf Arka Planını Kaldır, Ücretsiz"
@@ -240,8 +240,14 @@ hreflang: {en: "/apps/image-background-remover/", tr: "/apps/tr/arka-plan-sil/"}
 }
 
 .ibr-btn:disabled {
-  opacity: .5;
+  opacity: .55;
   cursor: not-allowed;
+}
+
+.image-bg-remover-app .ibr-btn.primary:disabled {
+  border-color: rgba(127,127,127,.45);
+  background: rgba(127,127,127,.18);
+  color: var(--global-text-color);
 }
 
 html[data-theme="dark"] .ibr-btn {
@@ -760,7 +766,8 @@ async function removeBackground(...args) {
       completed: "{q} background removal completed. Press Download PNG to save it.",
       offline: "An internet connection is required when the selected AI model has not been downloaded before.",
       failed: "Background removal failed. Try another quality level or image.",
-      qualityChanged: "Quality changed. Process the image again."
+      qualityChanged: "Quality changed. Process the image again.",
+      busyWait: "Please wait: the current image is still being processed."
     }),
     tr: {
       title: "Arka Plan Silici", howTo: "Nasıl kullanılır", close: "Kapat",
@@ -795,6 +802,7 @@ async function removeBackground(...args) {
       offline: "Seçilen yapay zekâ modeli daha önce indirilmediyse internet bağlantısı gerekir.",
       failed: "Arka plan silinemedi. Başka bir kalite düzeyi ya da başka bir görsel deneyin.",
       qualityChanged: "Kalite değişti. Görseli yeniden işleyin.",
+      busyWait: "Lütfen bekleyin: şu anki görsel hâlâ işleniyor.",
       help: `
       <p>Görsel aracı: bir görselin arka planını otomatik olarak silin ve sonucu saydam PNG olarak indirin.</p>
       <h3>Adımlar</h3>
@@ -1253,6 +1261,9 @@ async function removeBackground(...args) {
   function loadFile(file, note) {
 
     if (busy) {
+      if (file) {
+        say(() => i18n.t("busyWait"));
+      }
       return;
     }
 
@@ -1729,10 +1740,6 @@ async function removeBackground(...args) {
     "drop",
     event => {
 
-      if (busy) {
-        return;
-      }
-
       loadFile(
         event
           .dataTransfer
@@ -1773,24 +1780,9 @@ async function removeBackground(...args) {
   );
 
 
-  window.addEventListener(
-    "beforeunload",
-    () => {
-
-      if (sourceUrl) {
-        URL.revokeObjectURL(
-          sourceUrl
-        );
-      }
-
-      if (resultUrl) {
-        URL.revokeObjectURL(
-          resultUrl
-        );
-      }
-
-    }
-  );
+  /* a file dropped beside the drop zone must not make the browser open it and leave the page */
+  window.addEventListener("dragover", event => event.preventDefault());
+  window.addEventListener("drop", event => event.preventDefault());
 
 
     i18n = ToolI18n.setup(I18N, () => {
@@ -1810,9 +1802,7 @@ async function removeBackground(...args) {
 
     ToolHandoff.onPaste(
       files => {
-        if (!busy) {
-          loadFile(files[0]);
-        }
+        loadFile(files[0]);
       }
     );
 

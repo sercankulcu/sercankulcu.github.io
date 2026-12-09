@@ -3,7 +3,7 @@
 layout: without-sidebar
 title: "Pixar Color Millionaire"
 permalink: /game/en/pixar-color-millionaire/
-excerpt: "Name Pixar films from their colour palettes in a 15-question quiz."
+excerpt: "Name Pixar films from their colour palettes: each frame's colours are a clue. A timed quiz with lifelines, rising prizes and a best score."
 lang: en
 ui_lang: en
 seo_title: "Pixar Color Millionaire · Guess Pixar Films from Their Colors"
@@ -114,7 +114,10 @@ hreflang: {en: "/game/en/pixar-color-millionaire/", tr: "/game/pixar-color-milli
 
 :root[data-theme="dark"] .pm-step.passed{color:#48bb78}
 
-.pm-overlay{position:fixed;inset:0;z-index:1000;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.68)}
+/* Start, audience and end windows cover only the game card (not the site menu); the TR/EN and ? buttons stay above them. */
+.pixar-millionaire{position:relative}
+.pm-overlay{position:absolute;inset:0;z-index:20;display:none;align-items:center;justify-content:center;padding:20px;border-radius:18px;background:rgba(0,0,0,.68)}
+.pm-tools{position:relative;z-index:21}
 .pm-overlay.show{display:flex}
 .pm-modal{width:min(520px,100%);padding:26px;border:1px solid var(--global-border-color);border-radius:22px;background:var(--global-bg-color);color:var(--global-text-color);text-align:center;box-shadow:0 25px 80px rgba(0,0,0,.4)}
 .pm-modal h2{margin:0 0 10px;color:var(--global-text-color);font-size:1.8rem}
@@ -204,8 +207,6 @@ hreflang: {en: "/game/en/pixar-color-millionaire/", tr: "/game/pixar-color-milli
       <p class="pm-record" id="startRecord" hidden></p>
       <div class="pm-start-actions">
         <button class="pm-primary" id="startBtn" type="button">START GAME</button>
-        <button class="pm-help pm-lang" data-lang-toggle></button>
-        <button class="pm-help" id="pm-help-start" type="button" aria-haspopup="dialog" aria-controls="pm-help-dialog" aria-label="How to play" data-i18n-attr="aria-label:helpTitle">?</button>
       </div>
     </div>
   </div>
@@ -298,6 +299,9 @@ const el=id=>document.getElementById(id);
 const titleOf=item=>lang==="tr"?item.titleTr:item.titleEn;
 const t=key=>TABLE[lang][key];
 const gameEl=document.querySelector(".pm-game");
+/* While a window is open the board is inert, but the TR/EN and ? buttons stay usable. */
+let gameBlocked=false;
+function setBlocked(v){gameBlocked=v;["#pm-lifelines",".pm-stage","#pm-ladder"].forEach(q=>{const n=document.querySelector(q);if(n)n.inert=v})}
 
 /* Records live only in this browser. Blocked storage (private mode) just
    means nothing is remembered; the game itself must keep working. */
@@ -437,12 +441,11 @@ const helpDialog=el("pm-help-dialog");
 function syncPaused(){paused=el("audienceOverlay").classList.contains("show")}
 function openHelp(){helpDialog.showModal();syncPaused()}
 el("pm-help").addEventListener("click",openHelp);
-el("pm-help-start").addEventListener("click",openHelp);
 helpDialog.addEventListener("click",e=>{if(e.target===helpDialog||e.target.closest("[data-close]"))helpDialog.close()});
 helpDialog.addEventListener("close",syncPaused);
 
-function openOverlay(id){el(id).classList.add("show");gameEl.inert=true;syncPaused();const b=el(id).querySelector("button");if(b)b.focus()}
-function closeOverlay(id){el(id).classList.remove("show");gameEl.inert=false;syncPaused()}
+function openOverlay(id){el(id).classList.add("show");setBlocked(true);syncPaused();const b=el(id).querySelector("button");if(b)b.focus()}
+function closeOverlay(id){el(id).classList.remove("show");setBlocked(false);syncPaused()}
 function updateTimer(){el("timer").textContent=timeLeft;el("timer").classList.toggle("danger",timeLeft<=5)}
 function timeExpired(){if(locked)return;locked=true;answerButtons().forEach(b=>b.disabled=true);const cb=correctButton();if(cb)cb.classList.add("correct");setStatus(()=>`${t("timeUp")} ${t("correctAnswer")}: ${titleOf(questions[index])}`);setTimeout(()=>finish(false),1500)}
 
@@ -496,7 +499,7 @@ function updateLanguage(){
   document.querySelectorAll("[data-pm-i18n]").forEach(n=>{n.innerHTML=t(n.dataset.pmI18n)});
   el("pm-lifelines").setAttribute("aria-label",t("aJoker"));el("answers").setAttribute("aria-label",t("aAnswers"));el("pm-ladder").setAttribute("aria-label",t("aLadder"));
   helpDialog.querySelector("[data-close]").setAttribute("aria-label",t("helpClose"));
-  [el("pm-help"),el("pm-help-start")].forEach(b=>b.setAttribute("aria-label",t("helpTitle")));
+  el("pm-help").setAttribute("aria-label",t("helpTitle"));
   showStartRecord();
   if(statusFn)el("status").textContent=statusFn();
   if(el("endOverlay").classList.contains("show"))drawEnd();
@@ -524,7 +527,7 @@ document.addEventListener("keydown",event=>{
   if(event.key==="Escape"&&el("audienceOverlay").classList.contains("show")){closeAudiencePanel();return}
   /* A-D or 1-4 answer from the keyboard while no dialog is open. */
   if(helpDialog.open)return;
-  if(locked||gameEl.inert||event.ctrlKey||event.metaKey||event.altKey||!event.key||event.key.length!==1)return;
+  if(locked||gameBlocked||event.ctrlKey||event.metaKey||event.altKey||!event.key||event.key.length!==1)return;
   const target=event.target;
   if(target&&target.closest&&target.closest("input, textarea, select, [contenteditable]"))return;
   const k=event.key.toLowerCase();let n="abcd".indexOf(k);if(n<0)n="1234".indexOf(k);if(n<0)return;
@@ -532,7 +535,7 @@ document.addEventListener("keydown",event=>{
   if(b&&!b.disabled&&b.style.visibility!=="hidden"){event.preventDefault();b.click()}
 });
 
-gameEl.inert=true;
+setBlocked(true);
 /* The shared site-wide TR/EN choice (pz:lang) drives the page; the callback runs at
    once and on every switch, and only relabels (the clock and the board are kept). */
 shared=ToolI18n.setup(TABLE,l=>{lang=l;updateLanguage()});

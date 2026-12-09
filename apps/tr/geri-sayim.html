@@ -3,7 +3,7 @@
 layout: without-sidebar
 title: "Geri Sayım Sayacı"
 permalink: /apps/tr/geri-sayim/
-excerpt: "Hazır süreler, klavye kısayolları, tam ekran ve bildirimle sade bir geri sayım sayacı."
+excerpt: "Büyük rakamlı, sade bir geri sayım sayacı: süreyi ayarlayın, ±1 dakika ekleyin, bitince sesli uyarı alın. Tam ekran ve sekme başlığında süre."
 lang: tr
 ui_lang: tr
 seo_title: "Geri Sayım Sayacı · Online Zamanlayıcı"
@@ -47,7 +47,7 @@ hreflang: {en: "/apps/minimal-timer/", tr: "/apps/tr/geri-sayim/"}
 .mt-wrap{position:relative;width:min(72vw,56vh,640px);aspect-ratio:1;display:grid;place-items:center}
 .mt-ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
 .mt-track{stroke:var(--line)}
-.mt-progress{stroke:var(--fg);stroke-linecap:round;transition:stroke-dashoffset .2s linear}
+.mt-progress{stroke:var(--fg);stroke-linecap:round;transition:stroke-dashoffset .2s linear}.is-running .mt-progress{transition-duration:1s}
 .mt-time{position:relative;z-index:2;outline:none;cursor:pointer;border-radius:16px;padding:.08em .12em;font-variant-numeric:tabular-nums lining-nums;font-size:clamp(72px,13vw,190px);font-weight:650;letter-spacing:-.075em;line-height:.85}
 .mt-time.done{animation:mt-pulse .8s ease-in-out 3}
 @keyframes mt-pulse{50%{opacity:.25;transform:scale(.985)}}
@@ -249,18 +249,25 @@ catch { const mem = new Map(); store = {
     if(s||!m)parts.push(s+i18n.t(s===1?"second":"secondsN"));
     return i18n.t("remaining",{t:parts.join(" ")});
   }
+  const baseTitle=document.title;
+  let shownSec=-1;
+  /* The DOM changes once per second. While running, the ring is aimed at the next second's
+     position and a 1 s linear transition moves it there smoothly. */
   function render(){
+    shownSec=Math.max(0,Math.ceil(remaining));
     timeEl.textContent=fmt(remaining);
     srTime.textContent=spoken(remaining);
     app.classList.toggle("is-running",running);
-    const ratio=duration?Math.max(0,Math.min(1,remaining/duration)):0;
+    const left=running?Math.max(0,shownSec-1):remaining;
+    const ratio=duration?Math.max(0,Math.min(1,left/duration)):0;
     progressEl.style.strokeDashoffset=CIRC*(1-ratio);
     toggleBtn.textContent=i18n.t(running?"pause":remaining<=0?"again":"start");
+    document.title=running?fmt(remaining)+" · "+baseTitle:baseTitle;
   }
   function tick(){
     if(!running)return;
     remaining=Math.max(0,(endAt-performance.now())/1000);
-    render();
+    if(Math.ceil(remaining)!==shownSec)render();
     if(remaining<=0){finish();return}
     raf=requestAnimationFrame(tick);
   }

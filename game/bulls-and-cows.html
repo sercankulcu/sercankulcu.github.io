@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Bulls & Cows"
 permalink: /game/bulls-and-cows/
-excerpt: "Crack the hidden four-digit code from the bulls and cows clues after each guess."
+excerpt: "Crack a hidden four-digit code with unique digits: bulls mark right digits in the right place, cows right digits elsewhere. Your fewest-guess best is saved."
 author_profile: false
 hreflang: {en: "/game/bulls-and-cows/", tr: "/game/tr/boga-ve-inek/"}
 lang: en
@@ -128,14 +128,18 @@ game_genre: "Puzzle"
   outline-offset: 2px;
 }
 
-#bcHistory:empty::before {
-  content: "No guesses yet. Your guesses and clues will appear here.";
+.bc-empty {
+  margin: 0;
   display: block;
   padding: 11px 4px;
   border-top: 1px solid var(--global-border-color);
   color: var(--global-text-color);
   opacity: .65;
   font-size: .9rem;
+}
+
+.bc-empty[hidden] {
+  display: none;
 }
 
 .bc-actions {
@@ -325,7 +329,8 @@ game_genre: "Puzzle"
 
     <div class="bc-history">
       <div class="bc-history-title" data-i18n="guesses">Guesses</div>
-      <div id="bcHistory" aria-live="polite"></div>
+      <div id="bcHistory"></div>
+      <p id="bcEmpty" class="bc-empty" data-i18n="noGuesses">No guesses yet. Your guesses and clues will appear here.</p>
     </div>
 
   </div>
@@ -390,6 +395,7 @@ game_genre: "Puzzle"
       check: "Dene",
       newGame: "Yeni oyun",
       guesses: "Tahminler",
+      noGuesses: "Henüz tahmin yok. Tahminlerin ve ipuçları burada görünecek.",
       enter4diff: "Birbirinden farklı dört rakam gir.",
       enter4: "Dört rakam gir.",
       noRepeat: "Rakamlar tekrar edemez.",
@@ -433,6 +439,7 @@ game_genre: "Puzzle"
   const messageEl = document.getElementById("bcMessage");
   const historyEl = document.getElementById("bcHistory");
   const winEl = document.getElementById("bcWin");
+  const emptyEl = document.getElementById("bcEmpty");
 
   const checkBtn = document.getElementById("bcCheck");
   const newBtn = document.getElementById("bcNew");
@@ -513,16 +520,14 @@ game_genre: "Puzzle"
     updateBest();
   }
 
-  function clearInputs() {
-
-    digits.forEach(input => {
-      input.value = "";
-    });
-
-    digits[0].focus();
+  /* Only called after a user action (New game, a guess): focusing on page load
+     scrolled the page and opened the phone keyboard. */
+  function focusFirst() {
+    digits[0].focus({ preventScroll: true });
+    digits[0].select();
   }
 
-  function startGame() {
+  function startGame(fromUser) {
 
     secret = createSecret();
 
@@ -534,6 +539,7 @@ game_genre: "Puzzle"
     setMessage("enter4diff");
 
     historyEl.innerHTML = "";
+    emptyEl.hidden = false;
     winEl.innerHTML = "";
 
     digits.forEach(input => {
@@ -542,7 +548,10 @@ game_genre: "Puzzle"
 
     checkBtn.disabled = false;
 
-    clearInputs();
+    digits.forEach(input => {
+      input.value = "";
+    });
+    if (fromUser === true) focusFirst();
     updateBest();
   }
 
@@ -618,6 +627,7 @@ game_genre: "Puzzle"
     row.appendChild(result);
 
     historyEl.prepend(row);
+    emptyEl.hidden = true;
   }
 
   function fillResult(result, bulls, cows) {
@@ -727,7 +737,8 @@ game_genre: "Puzzle"
         ? "none"
         : "again");
 
-    clearInputs();
+    /* The last guess stays in the boxes, so the next one only changes a digit or two. */
+    focusFirst();
   }
 
   digits.forEach((input, index) => {
@@ -794,7 +805,7 @@ game_genre: "Puzzle"
 
   newBtn.addEventListener(
     "click",
-    startGame
+    () => startGame(true)
   );
 
   const helpDialog = document.getElementById("bc-help-dialog");

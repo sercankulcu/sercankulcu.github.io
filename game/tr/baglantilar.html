@@ -3,7 +3,7 @@
 layout: without-sidebar
 title: "Bağlantılar"
 permalink: /game/tr/baglantilar/
-excerpt: "16 İngilizce kelimeyi bağlantılı dört gruba ayır; her gün yeni bulmaca."
+excerpt: "16 kelimeyi ortak noktası olan dört gruba ayırın; dört hata hakkınız var. Her gün yeni bulmaca, serbest mod ve paylaşılabilir sonuç ızgarası."
 lang: tr
 ui_lang: tr
 seo_title: "Bağlantılar · Kelime Gruplama Oyunu"
@@ -573,7 +573,42 @@ hreflang: {en: "/game/connections/", tr: "/game/tr/baglantilar/"}
     { name: "Fish", words: ["Bass", "Sole", "Pike", "Perch"] },
     { name: "Body Parts", words: ["Palm", "Iris", "Pupil", "Calf"] },
     { name: "Trees", words: ["Ash", "Willow", "Maple", "Oak"] },
-    { name: "Card Games", words: ["Bridge", "Hearts", "Spades", "Poker"] }
+    { name: "Card Games", words: ["Bridge", "Hearts", "Spades", "Poker"] },
+    { name: "Planets", words: ["Mars", "Venus", "Saturn", "Neptune"] },
+    { name: "Metals", words: ["Iron", "Copper", "Mercury", "Zinc"] },
+    { name: "Vegetables", words: ["Carrot", "Onion", "Potato", "Cabbage"] },
+    { name: "Spices", words: ["Cinnamon", "Cumin", "Nutmeg", "Pepper"] },
+    { name: "Weather", words: ["Rain", "Snow", "Fog", "Hail"] },
+    { name: "Shapes", words: ["Circle", "Square", "Triangle", "Diamond"] },
+    { name: "Gemstones", words: ["Ruby", "Emerald", "Sapphire", "Opal"] },
+    { name: "Programming Languages", words: ["Python", "Java", "Swift", "Rust"] },
+    { name: "Reptiles", words: ["Lizard", "Gecko", "Cobra", "Tortoise"] },
+    { name: "Birds", words: ["Robin", "Eagle", "Owl", "Parrot"] },
+    { name: "Chess Pieces", words: ["Bishop", "Knight", "Rook", "Pawn"] },
+    { name: "Kitchen Tools", words: ["Whisk", "Ladle", "Spatula", "Grater"] },
+    { name: "Currencies", words: ["Dollar", "Euro", "Yen", "Rupee"] },
+    { name: "Units of Length", words: ["Meter", "Inch", "Mile", "Yard"] },
+    { name: "Oceans", words: ["Pacific", "Atlantic", "Indian", "Arctic"] },
+    { name: "Continents", words: ["Asia", "Africa", "Europe", "Antarctica"] },
+    { name: "Greek Letters", words: ["Alpha", "Beta", "Delta", "Omega"] },
+    { name: "Dances", words: ["Tango", "Waltz", "Salsa", "Samba"] },
+    { name: "Sauces", words: ["Ketchup", "Mustard", "Mayonnaise", "Pesto"] },
+    { name: "Insects", words: ["Ant", "Bee", "Moth", "Cricket"] },
+    { name: "Furniture", words: ["Chair", "Table", "Sofa", "Wardrobe"] },
+    { name: "Clothing", words: ["Shirt", "Jacket", "Scarf", "Glove"] },
+    { name: "Pasta", words: ["Penne", "Fusilli", "Ravioli", "Lasagne"] },
+    { name: "Dog Breeds", words: ["Poodle", "Beagle", "Boxer", "Labrador"] },
+    { name: "Composers", words: ["Bach", "Mozart", "Chopin", "Vivaldi"] },
+    { name: "Capital Cities", words: ["Paris", "Rome", "Tokyo", "Cairo"] },
+    { name: "Rivers", words: ["Nile", "Amazon", "Danube", "Thames"] },
+    { name: "Board Games", words: ["Chess", "Monopoly", "Scrabble", "Checkers"] },
+    { name: "Herbs", words: ["Basil", "Mint", "Thyme", "Sage"] },
+    { name: "Flowers", words: ["Rose", "Tulip", "Daisy", "Lily"] },
+    { name: "Breads", words: ["Bagel", "Baguette", "Pita", "Croissant"] },
+    { name: "Stationery", words: ["Stapler", "Eraser", "Ruler", "Pencil"] },
+    { name: "Painters", words: ["Monet", "Picasso", "Rembrandt", "Dali"] },
+    { name: "Cheeses", words: ["Cheddar", "Brie", "Feta", "Gouda"] },
+    { name: "Coffee Drinks", words: ["Latte", "Espresso", "Mocha", "Cappuccino"] }
   ];
 
   /* Each group in a puzzle gets one colour; the share grid uses the same squares. */
@@ -805,14 +840,29 @@ hreflang: {en: "/game/connections/", tr: "/game/tr/baglantilar/"}
     return copy;
   }
 
-  /* Every way to pick four of the twelve groups, in a fixed order. */
+  /* Every way to pick four of the groups, in a fixed order. Some words fit a
+     second category on purpose (Mercury, Rook, Java); a combination in which
+     the same word would appear in two groups is left out. */
+  const wordKeys = GROUPS.map(group => group.words.map(word => word.toLowerCase()));
+  const sharesWord = (x, y) => wordKeys[x].some(word => wordKeys[y].includes(word));
   const COMBOS = [];
   for (let a = 0; a < GROUPS.length; a++) {
     for (let b = a + 1; b < GROUPS.length; b++) {
+      if (sharesWord(a, b)) continue;
       for (let c = b + 1; c < GROUPS.length; c++) {
-        for (let d = c + 1; d < GROUPS.length; d++) COMBOS.push([a, b, c, d]);
+        if (sharesWord(a, c) || sharesWord(b, c)) continue;
+        for (let d = c + 1; d < GROUPS.length; d++) {
+          if (sharesWord(a, d) || sharesWord(b, d) || sharesWord(c, d)) continue;
+          COMBOS.push([a, b, c, d]);
+        }
       }
     }
+  }
+
+  /* Names the day's groups, so a progress save from an older group list is
+     not replayed onto a different puzzle. */
+  function puzzleSig() {
+    return groups.map(group => group.name).slice().sort().join("|");
   }
 
   function renderSolvedGroup(group, revealed = false) {
@@ -976,7 +1026,11 @@ hreflang: {en: "/game/connections/", tr: "/game/tr/baglantilar/"}
     selectedIds.clear();
 
     if (isGroup) {
+      /* The pressed word leaves the grid; keep keyboard users on the board. */
+      const hadFocus = !replay && grid.contains(document.activeElement);
       renderGrid();
+      const first = grid.querySelector(".connections-word");
+      if (hadFocus && first) first.focus({ preventScroll: true });
     } else {
       clearSelection();
     }
@@ -1038,14 +1092,15 @@ hreflang: {en: "/game/connections/", tr: "/game/tr/baglantilar/"}
   }
 
   function startGame() {
-    setUp(shuffle(GROUPS).slice(0, 4), shuffle);
+    const combo = COMBOS[Math.floor(Math.random() * COMBOS.length)];
+    setUp(shuffle(combo.map(index => GROUPS[index])), shuffle);
     renderAll();
   }
 
   function saveDaily(ids) {
     const saved = readJSON(DAILY_KEY);
-    const list = saved && saved.day === today && Array.isArray(saved.guesses) ? saved.guesses : [];
-    writeJSON(DAILY_KEY, { day: today, guesses: [...list, ids], done: ended, won: ended && found === 4 });
+    const list = saved && saved.day === today && saved.sig === puzzleSig() && Array.isArray(saved.guesses) ? saved.guesses : [];
+    writeJSON(DAILY_KEY, { day: today, sig: puzzleSig(), guesses: [...list, ids], done: ended, won: ended && found === 4 });
   }
 
   function startDaily() {
@@ -1057,7 +1112,7 @@ hreflang: {en: "/game/connections/", tr: "/game/tr/baglantilar/"}
 
     const saved = readJSON(DAILY_KEY);
 
-    if (saved && saved.day === today && Array.isArray(saved.guesses)) {
+    if (saved && saved.day === today && saved.sig === puzzleSig() && Array.isArray(saved.guesses)) {
       for (const ids of saved.guesses) {
         if (!Array.isArray(ids) || !applyGuess(ids.map(String), true)) break;
       }

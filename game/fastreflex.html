@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Fast Reflex"
 permalink: /game/fastreflex/
-excerpt: "Tap good targets quickly, avoid traps, and beat your best score in 30 seconds."
+excerpt: "Tap rabbits and turtles fast but leave crows and hedgehogs alone. 30-second rounds in Easy or Hard mode; quicker taps score more and your best is saved."
 hreflang: {en: "/game/fastreflex/", tr: "/game/tr/hizli-refleks/"}
 lang: en
 seo_title: "Fast Reflex · Free Online Game"
@@ -651,6 +651,24 @@ game_genre: "Arcade"
     feedback.classList.add("show");
   }
 
+  /* The short leave animation before the next target. Stored so pausing clears it:
+     pause and resume inside these 115 ms used to schedule two spawns. */
+  let leaveTimer = null;
+  function leaveAndRespawn(target) {
+    clearTimeout(leaveTimer);
+    leaveTimer = window.setTimeout(() => {
+      leaveTimer = null;
+      target.remove();
+      if (gameActive) spawnTarget();
+    }, 115);
+  }
+
+  /* Fetch the four animal pictures once at startup so the first targets do not appear empty. */
+  ["rabbit", "turtle", "crow", "hedgehog"].forEach(name => {
+    const img = new Image();
+    img.src = `/game/${name}.webp`;
+  });
+
   let keyboardPlay = false;
   function spawnTarget() {
     clearTarget();
@@ -754,10 +772,7 @@ game_genre: "Arcade"
       targetTimeout = null;
       currentTarget = null;
 
-      window.setTimeout(() => {
-        target.remove();
-        if (gameActive) spawnTarget();
-      }, 115);
+      leaveAndRespawn(target);
     }
 
     playfield.appendChild(target);
@@ -785,10 +800,7 @@ game_genre: "Arcade"
       target.classList.add("leaving");
       currentTarget = null;
 
-      window.setTimeout(() => {
-        target.remove();
-        if (gameActive) spawnTarget();
-      }, 115);
+      leaveAndRespawn(target);
     }, getTargetLife());
   }
 
@@ -853,7 +865,8 @@ game_genre: "Arcade"
       saveBest(score);
     }
 
-    const attempts = correct + wrong;
+    /* Rabbits and turtles that got away count against accuracy too. */
+    const attempts = correct + wrong + misses;
     const accuracy = attempts > 0
       ? Math.round(correct / attempts * 100)
       : 0;
@@ -895,6 +908,8 @@ game_genre: "Arcade"
     if (gameEndTime - performance.now() <= 0) { endGame(); return; }
     gameActive = false;
     clearTimeout(spawnTimer);
+    clearTimeout(leaveTimer);
+    leaveTimer = null;
     remainingOnPause = Math.max(0, gameEndTime - performance.now());
     clearInterval(timerInterval);
     timerInterval = null;

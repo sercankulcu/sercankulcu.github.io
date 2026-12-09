@@ -3,7 +3,7 @@
 layout: without-sidebar
 title: "Hangman"
 permalink: /game/en/hangman/
-excerpt: "Find the hidden word before six misses; Turkish and five other languages."
+excerpt: "Find the hidden word before six misses. Play in Turkish, English, German, French, Spanish or Russian with the on-screen keyboard and a streak."
 lang: en
 ui_lang: en
 seo_title: "Hangman · Word Guessing Game in Turkish and Five More Languages"
@@ -871,7 +871,17 @@ catch { const mem = new Map(); store = {
     if (ended || guessed.has(letter)) return;
 
     guessed.add(letter);
+    /* Disabling the focused key would drop keyboard focus to the page body:
+       hand it to the next enabled key (or the previous one at the end). */
+    const hadFocus = document.activeElement === button;
     button.disabled = true;
+    if (hadFocus) {
+      const keys = [...keyboard.children];
+      const at = keys.indexOf(button);
+      const next = keys.slice(at + 1).find(k => !k.disabled) ||
+        keys.slice(0, at).reverse().find(k => !k.disabled);
+      if (next) next.focus();
+    }
 
     if (word.includes(letter)) {
       button.classList.add("is-correct");
@@ -969,21 +979,31 @@ catch { const mem = new Map(); store = {
     }
   });
 
-  restart.addEventListener("click", () => {
-    /* Abandoning a started round must not shelter the streak from a loss. */
+  /* Abandoning a started round must not shelter the streak from a loss.
+     Returns false when the player keeps the current round. */
+  function confirmAbandon() {
     if (!ended && guessed.size > 0) {
       if (streakValue > 0 && !window.confirm(getConfig().abandon(streakValue))) {
-        return;
+        return false;
       }
       streakValue = 0;
       saveProgress();
       streak.textContent = "0";
     }
+    return true;
+  }
 
+  restart.addEventListener("click", () => {
+    if (!confirmAbandon()) return;
     startRound();
   });
 
   language.addEventListener("change", () => {
+    /* A new word list starts a new round, so it gets the same abandon check. */
+    if (!confirmAbandon()) {
+      language.value = currentLanguage;
+      return;
+    }
     store.setItem("hangman-language", language.value);
     /* Turkish and English are also the shared interface language of the site. */
     if (language.value === "tr" || language.value === "en") {
@@ -1037,6 +1057,10 @@ catch { const mem = new Map(); store = {
 
       language.value = initial;
       restart.disabled = false;
+      /* Fetch the gallows stages now so a wrong guess shows its picture at once. */
+      for (let stage = 1; stage <= 6; stage++) {
+        new Image().src = `/game/hangman/hangman-${stage}.png`;
+      }
       message.textContent = "";
       applyLanguage(initial);
     } catch (error) {

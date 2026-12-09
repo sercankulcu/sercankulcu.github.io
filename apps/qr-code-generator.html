@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "QR Code Generator"
 permalink: /apps/qr-code-generator/
-excerpt: "Create QR codes for URLs, text, Wi-Fi networks and email directly in your browser."
+excerpt: "Make QR codes for links, text, Wi-Fi logins or email, choose size and error correction, then download a PNG. Runs in your browser, nothing is uploaded."
 hreflang: {en: "/apps/qr-code-generator/", tr: "/apps/tr/qr-kod-olustur/"}
 seo_title: "QR Code Generator · Free Online"
 og_image: https://sercankulcu.github.io/images/apps/qr-code-generator.jpg
@@ -799,7 +799,7 @@ html[data-theme="dark"] .qr-btn.primary {
     <p>Create QR codes for links, text, Wi-Fi credentials and email.</p>
     <h3>Steps</h3>
     <ol>
-      <li>Pick a type: URL, Text, Wi-Fi or Email.</li>
+      <li>Pick a type: URL, Text, Wi-Fi or Email. A web address without http:// or https:// gets https:// in front.</li>
       <li>Fill in the fields. For Wi-Fi, enter the network name, password and security type.</li>
       <li>Choose a size and an error-correction level, then press <b>Generate QR</b>.</li>
       <li>Press <b>Download PNG</b> to save the image, or <b>Copy Data</b> to copy the encoded text.</li>
@@ -822,7 +822,7 @@ html[data-theme="dark"] .qr-btn.primary {
   aria-live="polite"
 ></div>
 
-<script defer src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js" integrity="sha384-8FWZA6BGMXhsfO+BLtrJK0We6gg5o1JyO8xQm6peWDEUs17ACA5ziE/NIAkl9z2k" crossorigin="anonymous"></script>
 
 <script src="/assets/js/tool-i18n.js?v=2"></script>
 <script>
@@ -851,7 +851,7 @@ html[data-theme="dark"] .qr-btn.primary {
     <p>Bağlantılar, metinler, Wi-Fi bilgileri ve e-posta için QR kod oluşturun.</p>
     <h3>Adımlar</h3>
     <ol>
-      <li>Bir tür seçin: URL, Metin, Wi-Fi ya da E-posta.</li>
+      <li>Bir tür seçin: URL, Metin, Wi-Fi ya da E-posta. Başında http:// ya da https:// olmayan bir web adresinin önüne https:// eklenir.</li>
       <li>Alanları doldurun. Wi-Fi için ağ adını, şifreyi ve güvenlik türünü girin.</li>
       <li>Bir boyut ve hata düzeltme düzeyi seçin, sonra <b>QR oluştur</b>'a basın.</li>
       <li>Görüntüyü kaydetmek için <b>PNG indir</b>'e, kodlanan metni kopyalamak için <b>Veriyi kopyala</b>'ya basın.</li>
@@ -918,9 +918,15 @@ html[data-theme="dark"] .qr-btn.primary {
     if (
       type === "url"
     ) {
-      return byId(
+      const url = byId(
         "qr-url-input"
       ).value.trim();
+      /* "example.com" would be read as plain text by scanners: give it a scheme */
+      const hostLike = /^(localhost|[\w-]+(\.[\w-]+)+)(:\d+)?([\/?#]|$)/i.test(url);
+      const hasScheme = /^[a-z][a-z0-9+.-]*:/i.test(url);
+      return url && (hostLike || !hasScheme)
+        ? "https://" + url
+        : url;
     }
 
     if (
@@ -1150,14 +1156,15 @@ html[data-theme="dark"] .qr-btn.primary {
   }
 
   function download() {
+    /* the fields changed after the last code: make the code again, never save the old one */
     if (
-      !lastData
+      !lastData || currentData() !== lastData
     ) {
       generate();
     }
 
     if (
-      !lastData || !lastQr
+      !lastData || !lastQr || currentData() !== lastData
     ) {
       return;
     }

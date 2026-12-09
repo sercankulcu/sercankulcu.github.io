@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "PDF Review Integrity Scanner"
 permalink: /apps/pdf-review-integrity-scanner/
-excerpt: "Scan manuscript PDFs for hidden instructions aimed at influencing peer review."
+excerpt: "Scan a manuscript PDF for hidden prompts aimed at reviewers or AI tools: white, tiny or off-page text, with a risk level and a copyable report. No upload."
 hreflang: {en: "/apps/pdf-review-integrity-scanner/", tr: "/apps/tr/pdf-hakem-butunlugu/"}
 seo_title: "PDF Review Integrity Scanner · Free Online, No Upload"
 og_image: https://sercankulcu.github.io/images/apps/pdf-review-integrity-scanner.jpg
@@ -413,10 +413,20 @@ html[data-theme="dark"] .pis-pill.medium { color:#ffbf72; }
 
 <script src="/assets/js/tool-i18n.js?v=2"></script>
 <script type="module">
-import * as pdfjsLib from "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/6.1.200/pdf.min.mjs";
-
-pdfjsLib.GlobalWorkerOptions.workerSrc =
-  "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/6.1.200/pdf.worker.min.mjs";
+/* pdf.js is loaded when the first PDF is chosen, so the page works while the CDN is slow */
+let pdfjsPromise = null;
+function loadPdfjs() {
+  if (!pdfjsPromise) {
+    pdfjsPromise = import("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/6.1.200/pdf.min.mjs")
+      .then(lib => {
+        lib.GlobalWorkerOptions.workerSrc =
+          "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/6.1.200/pdf.worker.min.mjs";
+        return lib;
+      });
+    pdfjsPromise.catch(() => { pdfjsPromise = null; });
+  }
+  return pdfjsPromise;
+}
 
 const byId = id => document.getElementById(id);
 
@@ -444,7 +454,9 @@ const I18N = {
     whyVis: "Visibility signals: {list}.", whyLang: "Matched language associated with reviewer manipulation or prompt injection.",
     findingTitle: "Page {page} · {type}", document: "Document", riskScore: "Risk score: {n}.",
     notPdf: "Please choose a PDF file.", failed: "The PDF could not be analyzed. It may be encrypted, malformed, or unsupported by the browser PDF engine.",
-    copied: "Copied", noClip: "Clipboard access is unavailable in this browser."
+    copied: "Copied", noClip: "Clipboard access is unavailable in this browser.",
+    libFail: "The PDF library could not be loaded. Check your connection and try again.",
+    password: "This PDF is password-protected, so it cannot be scanned. Remove the password and try again."
   }),
   tr: {
     title: "Makalede Gizli Talimat Tarayıcı", howTo: "Nasıl kullanılır", close: "Kapat",
@@ -461,6 +473,8 @@ const I18N = {
     findingTitle: "Sayfa {page} · {type}", document: "Belge", riskScore: "Risk puanı: {n}.",
     notPdf: "Lütfen bir PDF dosyası seçin.", failed: "PDF incelenemedi. Şifreli, bozuk ya da tarayıcının PDF motorunca desteklenmiyor olabilir.",
     copied: "Kopyalandı", noClip: "Bu tarayıcıda panoya erişilemiyor.",
+    libFail: "PDF kitaplığı yüklenemedi. Bağlantınızı denetleyip yeniden deneyin.",
+    password: "Bu PDF parola korumalı, bu yüzden taranamıyor. Parolayı kaldırıp yeniden deneyin.",
     "rule_direct-review-command": "Hakeme doğrudan yönerge",
     "rule_decision-manipulation": "Değerlendirme sonucunu etkileme girişimi",
     "rule_prompt-injection": "İstem enjeksiyonu türünde yönerge",
@@ -931,28 +945,50 @@ async function analyzePdf(file) {
   results.style.display = "none";
   setProgress(3, "loading");
 
+  let pdfjsLib;
+  try {
+    pdfjsLib = await loadPdfjs();
+  } catch (loadError) {
+    console.error(loadError);
+    throw Object.assign(new Error("pdf.js could not be loaded"), { i18nKey: "libFail" });
+  }
+
   const data = new Uint8Array(await file.arrayBuffer());
-  const pdf = await pdfjsLib.getDocument({data}).promise;
+  const loadingTask = pdfjsLib.getDocument({data});
 
   const findings = [];
   const hiddenSignals = [];
 
   let fragmentCount = 0;
   let allExtracted = "";
+  let pageCount = 0;
 
-  for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
-    setProgress(
-      5 + (pageNumber - 1) / pdf.numPages * 86,
-      "scanning", { n: pageNumber, total: pdf.numPages }
-    );
+  /* the loading task frees the worker and the document, also after a failure */
+  try {
+    const pdf = await loadingTask.promise;
+    pageCount = pdf.numPages;
 
-    const page = await pdf.getPage(pageNumber);
-    const pageResult = await analyzePage(page, pageNumber, pdfjsLib.OPS);
+    for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
+      setProgress(
+        5 + (pageNumber - 1) / pdf.numPages * 86,
+        "scanning", { n: pageNumber, total: pdf.numPages }
+      );
 
-    fragmentCount += pageResult.fragments;
-    allExtracted += "\n" + pageResult.text;
-    findings.push(...pageResult.findings);
-    hiddenSignals.push(...pageResult.hiddenSignals);
+      const page = await pdf.getPage(pageNumber);
+      let pageResult;
+      try {
+        pageResult = await analyzePage(page, pageNumber, pdfjsLib.OPS);
+      } finally {
+        try { page.cleanup(); } catch (cleanupError) {}
+      }
+
+      fragmentCount += pageResult.fragments;
+      allExtracted += "\n" + pageResult.text;
+      findings.push(...pageResult.findings);
+      hiddenSignals.push(...pageResult.hiddenSignals);
+    }
+  } finally {
+    loadingTask.destroy().catch(() => {});
   }
 
   setProgress(94, "evaluating");
@@ -988,7 +1024,7 @@ async function analyzePdf(file) {
 
   return {
     file,
-    pdfPages: pdf.numPages,
+    pdfPages: pageCount,
     fragmentCount,
     hiddenSignals,
     findings: merged,
@@ -1099,7 +1135,11 @@ async function handleFile(file) {
   } catch (error) {
     console.error(error);
     progress.style.display = "none";
-    showError("failed");
+    showError(
+      error && error.i18nKey ? error.i18nKey
+        : error && error.name === "PasswordException" ? "password"
+        : "failed"
+    );
   } finally {
     /* also after a failure, so choosing the same file again fires "change" */
     fileInput.value = "";
@@ -1169,6 +1209,13 @@ dropZone.addEventListener("drop", event => {
   handleFile(event.dataTransfer.files[0]);
 });
 
+/* a file dropped beside the box must not make the browser open it and leave the page */
+["dragover","drop"].forEach(type => {
+  window.addEventListener(type, event => {
+    if (event.dataTransfer && Array.from(event.dataTransfer.types || []).includes("Files")) event.preventDefault();
+  });
+});
+
 byId("pis-scan-another").addEventListener("click", () => {
   fileInput.value = "";
   results.style.display = "none";
@@ -1183,9 +1230,8 @@ byId("pis-scan-another").addEventListener("click", () => {
 
   dropZone.focus({preventScroll: true});
 
-  setTimeout(() => {
-    fileInput.click();
-  }, 250);
+  /* opened right away, inside the click: Safari ignores a picker opened later from a timer */
+  fileInput.click();
 });
 
 byId("pis-copy-report").addEventListener("click", copyReport);

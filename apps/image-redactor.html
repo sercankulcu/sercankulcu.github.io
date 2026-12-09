@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Image Redactor"
 permalink: /apps/image-redactor/
-excerpt: "Hide sensitive information in screenshots or photos directly in your browser."
+excerpt: "Hide names, numbers and faces in screenshots or photos: drag black boxes, white boxes or pixelation over them, undo with Ctrl+Z, save a PNG. No upload."
 hreflang: {en: "/apps/image-redactor/", tr: "/apps/tr/gorsel-karart/"}
 seo_title: "Image Redactor · Free Online, No Upload"
 og_image: https://sercankulcu.github.io/images/apps/image-redactor.jpg
@@ -190,6 +190,13 @@ web_app: MultimediaApplication
   font-weight: 800;
 }
 
+.ir-hint {
+  margin: 0;
+  font-size: .8rem;
+  line-height: 1.45;
+  opacity: .85;
+}
+
 .ir-field select {
   width: 100%;
   min-height: 44px;
@@ -247,8 +254,14 @@ web_app: MultimediaApplication
 }
 
 .ir-btn:disabled {
-  opacity: .5;
+  opacity: .55;
   cursor: not-allowed;
+}
+
+.image-redactor-app .ir-btn.primary:disabled {
+  border-color: rgba(127,127,127,.45);
+  background: rgba(127,127,127,.18);
+  color: var(--global-text-color);
 }
 
 html[data-theme="dark"] .ir-btn {
@@ -357,6 +370,7 @@ html[data-theme="dark"] .ir-status.error {
             <option value="white" data-i18n="white">White box</option>
             <option value="pixel" data-i18n="pixel">Pixelate</option>
           </select>
+          <p class="ir-hint" id="ir-pixel-hint" hidden data-i18n="pixelHint">Pixelation can leave large text readable. For names, numbers and passwords use a black or white box.</p>
         </div>
 
         <div class="ir-actions">
@@ -395,7 +409,8 @@ html[data-theme="dark"] .ir-status.error {
       <h3>Notes</h3>
       <ul>
         <li>Redactions are baked into the downloaded image.</li>
-        <li>For privacy, use opaque black or white redaction rather than blur when you need irreversible hiding.</li>
+        <li>Black and white boxes remove the pixels completely. Pixelate only coarsens them: large text, a known font or a short number can sometimes still be read or guessed, so use a box for anything that must stay secret.</li>
+        <li>Very large images are saved at a smaller size (at most 16 megapixels), because browsers cannot build bigger images reliably; the status line says so.</li>
         <li>The image is edited in your browser and is not uploaded.</li>
         <li>You can paste an image with Ctrl+V, and pass the redacted image on to another tool with the <b>Continue with</b> buttons.</li>
         <li>TR / EN switches the interface language; the choice is remembered for all tools.</li>
@@ -422,7 +437,8 @@ html[data-theme="dark"] .ir-status.error {
       invalid: "Please choose a valid image file.",
       loadFail: "The image could not be loaded.",
       exportFail: "The redacted image could not be created.",
-      confirmAll: "Remove all {n} redactions?"
+      confirmAll: "Remove all {n} redactions?",
+      capped: "Saved at {w} × {h}: the full {W} × {H} size is too large for the browser to build in one image."
     }),
     tr: {
       title: "Görsel Karartıcı", howTo: "Nasıl kullanılır", close: "Kapat",
@@ -442,6 +458,8 @@ html[data-theme="dark"] .ir-status.error {
       loadFail: "Görsel yüklenemedi.",
       exportFail: "Karartılmış görsel oluşturulamadı.",
       confirmAll: "{n} karartmanın hepsi kaldırılsın mı?",
+      pixelHint: "Pikselleştirme büyük yazıları okunur bırakabilir. Ad, numara ve parolalar için siyah ya da beyaz kutu kullanın.",
+      capped: "{w} × {h} boyutunda kaydedildi: {W} × {H} boyutundaki özgün görsel tarayıcının tek seferde oluşturabileceğinden büyük.",
       help: `
       <p>Gizlilik aracı: ekran görüntülerindeki ya da fotoğraflardaki hassas bilgileri siyah kutu, beyaz kutu ya da pikselleştirmeyle gizleyin.</p>
       <h3>Adımlar</h3>
@@ -458,7 +476,8 @@ html[data-theme="dark"] .ir-status.error {
       <h3>Notlar</h3>
       <ul>
         <li>Karartmalar indirilen görsele kalıcı olarak işlenir.</li>
-        <li>Geri döndürülemez bir gizleme gerekiyorsa bulanıklaştırma yerine opak siyah ya da beyaz kutu kullanın.</li>
+        <li>Siyah ve beyaz kutu pikselleri tamamen siler. Pikselleştirme ise yalnızca pikselleri iriltir: büyük yazılar, bilinen bir yazı tipi ya da kısa bir sayı bazen yine okunabilir ya da tahmin edilebilir. Gizli kalması gereken her şey için kutu kullanın.</li>
+        <li>Çok büyük görseller daha küçük boyutta (en çok 16 megapiksel) kaydedilir, çünkü tarayıcılar daha büyük görselleri güvenilir biçimde oluşturamaz; durum satırı bunu belirtir.</li>
         <li>Görsel tarayıcınızda düzenlenir, hiçbir yere yüklenmez.</li>
         <li>Ctrl+V ile görsel yapıştırabilir, karartılmış görseli <b>Şununla devam et</b> düğmeleriyle başka bir araca aktarabilirsiniz.</li>
         <li>Arayüz dilini TR / EN düğmesiyle değiştirebilirsiniz; seçim bütün araçlar için hatırlanır.</li>
@@ -622,30 +641,71 @@ html[data-theme="dark"] .ir-status.error {
     targetContext.imageSmoothingEnabled = true;
   }
 
+  /* The image with every finished redaction is kept in an offscreen canvas, so a drag only
+     copies it and draws the draft box instead of replaying all redactions on each move. */
+  const baked = document.createElement("canvas");
+  const bakedContext = baked.getContext("2d");
+  let bakedValid = false;
+  let frame = 0;
+
+  function bake() {
+    baked.width = canvas.width;
+    baked.height = canvas.height;
+    bakedContext.clearRect(0, 0, baked.width, baked.height);
+    bakedContext.drawImage(image, 0, 0, baked.width, baked.height);
+    actions.forEach(action => {
+      applyRedaction(bakedContext, action);
+    });
+    bakedValid = true;
+  }
+
   function render() {
     if (!original) {
       context.clearRect(0, 0, canvas.width, canvas.height);
       return;
     }
 
-    context.clearRect(0, 0, canvas.width, canvas.height);
-    context.drawImage(image, 0, 0, canvas.width, canvas.height);
+    if (!bakedValid) {
+      bake();
+    }
 
-    actions.forEach(action => {
-      applyRedaction(context, action);
-    });
+    context.clearRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(baked, 0, 0);
 
     drawDraft();
     updateButtons();
+  }
+
+  /* the redaction list changed: rebuild the cached picture */
+  function renderChanged() {
+    bakedValid = false;
+    render();
+  }
+
+  /* Phones (iOS Safari above about 16.7 MP) fail to build bigger canvases, so the export is capped. */
+  const MAX_EXPORT_PIXELS = 16000000;
+  let lastExport = null;
+
+  function exportSize() {
+    const w = image.naturalWidth;
+    const h = image.naturalHeight;
+    const s = Math.min(1, Math.sqrt(MAX_EXPORT_PIXELS / (w * h)));
+    return {
+      w: Math.max(1, Math.floor(w * s)),
+      h: Math.max(1, Math.floor(h * s)),
+      capped: s < 1
+    };
   }
 
   /* The editing canvas is at most 1400 px; actions are kept in its coordinates.
      For export, redraw the image at its natural size and replay the actions
      scaled by 1 / scale (pixelation blocks scale with the rectangle). */
   function exportCanvas() {
+    const size = exportSize();
+    lastExport = size;
     const full = document.createElement("canvas");
-    full.width = image.naturalWidth;
-    full.height = image.naturalHeight;
+    full.width = size.w;
+    full.height = size.h;
 
     const fullContext = full.getContext("2d");
     fullContext.drawImage(image, 0, 0, full.width, full.height);
@@ -716,6 +776,7 @@ html[data-theme="dark"] .ir-status.error {
       actions = [];
       dragging = false;
       startPoint = null;
+      bakedValid = false;
 
       canvas.classList.remove("is-empty");
       emptyState.hidden = true;
@@ -804,6 +865,7 @@ html[data-theme="dark"] .ir-status.error {
         y2: endPoint.y,
         mode: mode.value
       });
+      bakedValid = false;
     }
 
     startPoint = null;
@@ -812,6 +874,7 @@ html[data-theme="dark"] .ir-status.error {
     describeState();
   }
 
+  /* pointer events can come far more often than the screen refreshes: draw once per frame */
   function moveDrag(event) {
     if (!dragging || !startPoint) {
       return;
@@ -819,7 +882,12 @@ html[data-theme="dark"] .ir-status.error {
 
     event.preventDefault();
     currentPoint = pointFromEvent(event);
-    render();
+    if (!frame) {
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        render();
+      });
+    }
   }
 
   drop.addEventListener("click", () => {
@@ -847,9 +915,23 @@ html[data-theme="dark"] .ir-status.error {
   ["dragleave", "drop"].forEach(type => {
     drop.addEventListener(type, event => {
       event.preventDefault();
+      if (type === "dragleave" && event.relatedTarget && drop.contains(event.relatedTarget)) {
+        return;
+      }
       drop.classList.remove("drag");
     });
   });
+
+  /* a file dropped beside the drop zone must not make the browser open it and leave the page */
+  window.addEventListener("dragover", event => event.preventDefault());
+  window.addEventListener("drop", event => event.preventDefault());
+
+  function syncPixelHint() {
+    byId("ir-pixel-hint").hidden = mode.value !== "pixel";
+  }
+
+  mode.addEventListener("change", syncPixelHint);
+  syncPixelHint();
 
   drop.addEventListener("drop", event => {
     loadFile(event.dataTransfer.files[0]);
@@ -887,7 +969,7 @@ html[data-theme="dark"] .ir-status.error {
 
   undoBtn.addEventListener("click", () => {
     actions.pop();
-    render();
+    renderChanged();
     describeState();
   });
 
@@ -900,7 +982,7 @@ html[data-theme="dark"] .ir-status.error {
     }
 
     actions = [];
-    render();
+    renderChanged();
     describeState();
   });
 
@@ -912,6 +994,7 @@ html[data-theme="dark"] .ir-status.error {
       event.shiftKey ||
       event.key.toLowerCase() !== "z" ||
       !actions.length ||
+      document.querySelector("dialog[open]") ||
       (target && target.closest && target.closest("input, textarea, select, [contenteditable]"))
     ) {
       return;
@@ -919,19 +1002,28 @@ html[data-theme="dark"] .ir-status.error {
 
     event.preventDefault();
     actions.pop();
-    render();
+    renderChanged();
     describeState();
   });
 
   downloadBtn.addEventListener("click", () => {
-    if (!original) {
+    if (!original || downloadBtn.disabled) {
       return;
     }
 
+    downloadBtn.disabled = true;
+
     exportBlob().then(blob => {
+      updateButtons();
+
       if (!blob) {
         say(() => i18n.t("exportFail"), true);
         return;
+      }
+
+      if (lastExport && lastExport.capped) {
+        const vars = { w: lastExport.w, h: lastExport.h, W: image.naturalWidth, H: image.naturalHeight };
+        say(() => i18n.t("capped", vars));
       }
 
       const url = URL.createObjectURL(blob);
@@ -940,6 +1032,9 @@ html[data-theme="dark"] .ir-status.error {
       anchor.download = outputName();
       anchor.click();
       window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }).catch(() => {
+      updateButtons();
+      say(() => i18n.t("exportFail"), true);
     });
   });
 

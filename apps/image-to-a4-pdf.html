@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Long Screenshot to A4 PDF"
 permalink: /apps/image-to-a4-pdf/
-excerpt: "Split a long image or webpage screenshot into A4 pages and export it as a PDF."
+excerpt: "Slice a long screenshot or PNG, JPG or WebP image into consecutive A4 pages: orientation, margin and JPEG quality, with a page preview. No upload."
 hreflang: {en: "/apps/image-to-a4-pdf/", tr: "/apps/tr/gorselden-a4-pdf/"}
 seo_title: "Long Screenshot to A4 PDF · Free Online, No Upload"
 og_image: https://sercankulcu.github.io/images/apps/image-to-a4-pdf.jpg
@@ -224,8 +224,14 @@ web_app: BusinessApplication
 }
 
 .a4-btn:disabled {
-  opacity: .5;
+  opacity: .6;
   cursor: not-allowed;
+}
+
+.a4-btn.primary:disabled,
+html[data-theme="dark"] .a4-btn.primary:disabled {
+  background: color-mix(in srgb, var(--global-text-color) 14%, transparent);
+  color: var(--global-text-color);
 }
 
 .a4-btn.a4-full {
@@ -566,6 +572,9 @@ html[data-theme="dark"] .a4-status.error {
       <p>Use a full-page PNG screenshot. The app scales the image to the printable A4 width,
         then slices it vertically into consecutive pages.</p>
 
+      <p>Changing the orientation, margin or quality after a download clears the preview and the “Continue with” offer:
+        press <strong>Preview</strong> or <strong>Download PDF</strong> again. Very wide slices are scaled down to 16 megapixels.</p>
+
       <h3>Privacy</h3>
       <p>The image is processed in your browser; nothing is uploaded to a server.</p>
       <p>TR / EN switches the interface language; the choice is remembered for all tools.</p>
@@ -573,12 +582,6 @@ html[data-theme="dark"] .a4-status.error {
   </dialog>
 </div>
 
-<script
-  defer
-  src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"
-  crossorigin="anonymous"
-  referrerpolicy="no-referrer"
-></script>
 <script src="/assets/js/tool-handoff.js"></script>
 <script src="/assets/js/tool-i18n.js?v=2"></script>
 
@@ -594,7 +597,9 @@ html[data-theme="dark"] .a4-status.error {
       invalid: "Please choose a PNG, JPG, JPEG or WebP image.",
       loaded: "Image loaded. Preview or download the PDF.",
       loadFail: "The image could not be loaded.",
-      libFail: "PDF library could not be loaded.",
+      libFail: "The PDF library could not be loaded. Check the connection and try again.",
+      creating: "Creating PDF: page {i} of {n}…",
+      shrunk: "Large slices were scaled down to 16 megapixels.",
       changed: "Settings changed. Generate the preview again.",
       previewReady1: "Preview ready: 1 page.", previewReadyN: "Preview ready: {n} pages.",
       created1: "PDF created: 1 page.", createdN: "PDF created: {n} pages.",
@@ -616,7 +621,9 @@ html[data-theme="dark"] .a4-status.error {
       invalid: "Lütfen PNG, JPG, JPEG ya da WebP bir görsel seçin.",
       loaded: "Görsel yüklendi. Önizleyin ya da PDF'yi indirin.",
       loadFail: "Görsel yüklenemedi.",
-      libFail: "PDF kitaplığı yüklenemedi.",
+      libFail: "PDF kitaplığı yüklenemedi. Bağlantıyı denetleyip yeniden deneyin.",
+      creating: "PDF oluşturuluyor: sayfa {i} / {n}…",
+      shrunk: "Büyük parçalar 16 megapiksele küçültüldü.",
       changed: "Ayarlar değişti. Önizlemeyi yeniden oluşturun.",
       previewReady1: "Önizleme hazır: 1 sayfa.", previewReadyN: "Önizleme hazır: {n} sayfa.",
       created1: "PDF oluşturuldu: 1 sayfa.", createdN: "PDF oluşturuldu: {n} sayfa.",
@@ -639,6 +646,9 @@ html[data-theme="dark"] .a4-status.error {
       <h3>Web sayfası ekran görüntüleri için en uygunu</h3>
       <p>Tam sayfa bir PNG ekran görüntüsü kullanın. Uygulama görseli A4'ün yazdırılabilir genişliğine ölçekler,
         sonra dikey olarak art arda sayfalara böler.</p>
+
+      <p>İndirmeden sonra yön, kenar boşluğu ya da kalite değişirse önizleme ve “Şununla devam et” temizlenir:
+        <strong>Önizle</strong>'ye ya da <strong>PDF'yi indir</strong>'e yeniden basın. Çok büyük parçalar 16 megapiksele küçültülür.</p>
 
       <h3>Gizlilik</h3>
       <p>Görsel tarayıcınızda işlenir; hiçbir şey sunucuya yüklenmez.</p>
@@ -674,7 +684,28 @@ html[data-theme="dark"] .a4-status.error {
   const pageBadge = byId("a4-page-badge");
   const statusEl = byId("a4-status");
 
+  const scriptLoads = {};
+  /* loads a library once, on first use (memoized per src); a failed load can be tried again */
+  function loadScript(src, integrity) {
+    if (!scriptLoads[src]) {
+      scriptLoads[src] = new Promise((ok, fail) => {
+        const s = document.createElement("script");
+        s.src = src;
+        s.integrity = integrity;
+        s.crossOrigin = "anonymous";
+        s.onload = () => ok();
+        s.onerror = () => { delete scriptLoads[src]; s.remove(); fail(new Error("load failed: " + src)); };
+        document.head.appendChild(s);
+      });
+    }
+    return scriptLoads[src];
+  }
+  const loadJsPdf = () => (window.jspdf && window.jspdf.jsPDF) ? Promise.resolve() : loadScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js", "sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk");
+  const MAX_PIXELS = 16000000;
+
   let image = null;
+  let busy = false;
+  let loadToken = 0;
   let fileName = "image-to-a4";
   let sourceWidth = 0;
   let sourceHeight = 0;
@@ -699,10 +730,20 @@ html[data-theme="dark"] .a4-status.error {
     landscape: { width: 297, height: 210 }
   };
 
-  function setStatus(key, type = "", vars) {
-    lastStatus = [key, vars];
-    statusEl.textContent = key ? T(key, vars) : "";
+  /* extra: a further status key shown after the main one */
+  function setStatus(key, type = "", vars, extra) {
+    lastStatus = [key, vars, extra];
+    statusEl.textContent = key ? T(key, vars) + (extra ? " " + T(extra) : "") : "";
     statusEl.className = "a4-status" + (type ? " " + type : "");
+  }
+
+  function setBusy(on) {
+    busy = on;
+    previewBtn.disabled = on || !image;
+    downloadBtn.disabled = on || !image;
+    clearBtn.disabled = on || !image;
+    fileInput.disabled = on;
+    dropZone.setAttribute("aria-disabled", String(on));
   }
 
   function clampMargin(value, page) {
@@ -718,7 +759,8 @@ html[data-theme="dark"] .a4-status.error {
     setBadge(image ? "notGenerated" : "noImage");
   }
 
-  function clearAll() {
+  function resetImage() {
+    loadToken++;
     image = null;
     sourceWidth = 0;
     sourceHeight = 0;
@@ -738,28 +780,37 @@ html[data-theme="dark"] .a4-status.error {
     clearBtn.disabled = true;
 
     clearPreview();
-    setStatus("start");
     showNext(null);
+  }
+
+  function clearAll() {
+    if (busy) return;
+    resetImage();
+    setStatus("start");
     dropZone.focus();
   }
 
   function readFile(file, onReady) {
-    if (!file) return;
+    if (!file || busy) return;
 
     if (!/^image\/(png|jpeg|webp)$/.test(file.type)) {
       setStatus("invalid", "error");
       return;
     }
 
-    if (sourceUrl) {
-      URL.revokeObjectURL(sourceUrl);
-    }
+    /* fetch jsPDF now, so Download is ready when pressed */
+    loadJsPdf().catch(() => {});
 
-    sourceUrl = URL.createObjectURL(file);
+    /* the old picture stays valid until the new one has loaded; a newer pick wins */
+    const token = ++loadToken;
+    const newUrl = URL.createObjectURL(file);
 
     const img = new Image();
 
     img.onload = () => {
+      if (token !== loadToken) { URL.revokeObjectURL(newUrl); return; }
+      if (sourceUrl) URL.revokeObjectURL(sourceUrl);
+      sourceUrl = newUrl;
       image = img;
       sourceWidth = img.naturalWidth;
       sourceHeight = img.naturalHeight;
@@ -795,10 +846,14 @@ html[data-theme="dark"] .a4-status.error {
     };
 
     img.onerror = () => {
+      URL.revokeObjectURL(newUrl);
+      if (token !== loadToken) return;
+      /* nothing of the previous picture is left half-shown: back to the empty state */
+      resetImage();
       setStatus("loadFail", "error");
     };
 
-    img.src = sourceUrl;
+    img.src = newUrl;
   }
 
   function buildPages() {
@@ -906,15 +961,31 @@ html[data-theme="dark"] .a4-status.error {
     else { setBadge("badgeN", { n: pageData.length }); setStatus("previewReadyN", "ok", { n: pageData.length }); }
   }
 
-  function downloadPdf() {
-    if (!image) return;
+  function sliceBytes(canvas, quality) {
+    return new Promise((resolve, reject) => {
+      canvas.toBlob(blob => {
+        if (!blob) { reject(new Error("encode")); return; }
+        blob.arrayBuffer().then(buffer => resolve(new Uint8Array(buffer)), reject);
+      }, "image/jpeg", quality);
+    });
+  }
 
-    if (!window.jspdf || !window.jspdf.jsPDF) {
-      setStatus("libFail", "error");
-      return;
-    }
+  async function downloadPdf() {
+    if (!image || busy) return;
+
+    const img = image;
+    const imgW = sourceWidth;
+    setBusy(true);
+    showNext(null);
 
     try {
+      try {
+        await loadJsPdf();
+      } catch (e) {
+        setStatus("libFail", "error");
+        return;
+      }
+
       const data = buildPages();
       const orientation = orientationEl.value;
       const page = MM[orientation];
@@ -929,7 +1000,13 @@ html[data-theme="dark"] .a4-status.error {
         compress: true
       });
 
-      data.forEach((item, index) => {
+      let shrunk = false;
+      for (let index = 0; index < data.length; index++) {
+        const item = data[index];
+        setStatus("creating", "", { i: index + 1, n: data.length });
+        /* let the page paint between slices */
+        await new Promise(resolve => setTimeout(resolve, 0));
+
         if (index > 0) {
           pdf.addPage(
             "a4",
@@ -939,8 +1016,12 @@ html[data-theme="dark"] .a4-status.error {
 
         const sliceCanvas = document.createElement("canvas");
 
-        sliceCanvas.width = sourceWidth;
-        sliceCanvas.height = Math.max(1, Math.ceil(item.sliceHeight));
+        /* one canvas holds at most 16 MP: a larger slice is scaled down */
+        const fullH = Math.max(1, Math.ceil(item.sliceHeight));
+        const k = Math.min(1, Math.sqrt(MAX_PIXELS / (imgW * fullH)));
+        if (k < 1) shrunk = true;
+        sliceCanvas.width = Math.max(1, Math.floor(imgW * k));
+        sliceCanvas.height = Math.max(1, Math.floor(fullH * k));
 
         const context = sliceCanvas.getContext("2d");
 
@@ -948,18 +1029,18 @@ html[data-theme="dark"] .a4-status.error {
         context.fillRect(0, 0, sliceCanvas.width, sliceCanvas.height);
 
         context.drawImage(
-          image,
+          img,
           0,
           item.sourceY,
-          sourceWidth,
+          imgW,
           item.sliceHeight,
           0,
           0,
-          sourceWidth,
-          item.sliceHeight
+          sliceCanvas.width,
+          item.sliceHeight * k
         );
 
-        const imageData = sliceCanvas.toDataURL("image/jpeg", quality);
+        const imageData = await sliceBytes(sliceCanvas, quality);
 
         pdf.addImage(
           imageData,
@@ -974,7 +1055,7 @@ html[data-theme="dark"] .a4-status.error {
 
         sliceCanvas.width = 0;
         sliceCanvas.height = 0;
-      });
+      }
 
       /* one output, so the download and "Continue with" carry the same bytes */
       const pdfBlob = pdf.output("blob");
@@ -988,23 +1069,25 @@ html[data-theme="dark"] .a4-status.error {
       window.setTimeout(() => URL.revokeObjectURL(pdfUrl), 1500);
       showNext({ blob: pdfBlob, name: anchor.download });
 
-      if (data.length === 1) setStatus("created1", "ok");
-      else setStatus("createdN", "ok", { n: data.length });
+      if (data.length === 1) setStatus("created1", "ok", undefined, shrunk ? "shrunk" : null);
+      else setStatus("createdN", "ok", { n: data.length }, shrunk ? "shrunk" : null);
     } catch (error) {
       console.error(error);
       showNext(null);
       setStatus("pdfFail", "error");
+    } finally {
+      setBusy(false);
     }
   }
 
   dropZone.addEventListener("click", () => {
-    fileInput.click();
+    if (!busy) fileInput.click();
   });
 
   dropZone.addEventListener("keydown", event => {
     if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
-      fileInput.click();
+      if (!busy) fileInput.click();
     }
   });
 
@@ -1033,14 +1116,22 @@ html[data-theme="dark"] .a4-status.error {
     readFile(event.dataTransfer.files[0]);
   });
 
+  /* a file dropped beside the drop zone must not make the browser navigate away */
+  window.addEventListener("dragover", event => event.preventDefault());
+  window.addEventListener("drop", event => event.preventDefault());
+
   qualityEl.addEventListener("input", () => {
     qualityValue.textContent = T("pct", { n: Math.round(Number(qualityEl.value) * 100) });
+    /* the quality only changes the PDF: the made PDF is stale, the preview is not */
+    if (lastResult && !busy) { showNext(null); setStatus("changed"); }
   });
 
+  /* a new orientation or margin makes the preview and the made PDF stale */
   [orientationEl, marginEl].forEach(control => {
     control.addEventListener("change", () => {
-      if (image) {
+      if (image && !busy) {
         clearPreview();
+        showNext(null);
         setStatus("changed");
       }
     });
@@ -1059,7 +1150,7 @@ html[data-theme="dark"] .a4-status.error {
   }
 
   function relabel() {
-    if (lastStatus[0]) statusEl.textContent = T(lastStatus[0], lastStatus[1]);
+    if (lastStatus[0]) statusEl.textContent = T(lastStatus[0], lastStatus[1]) + (lastStatus[2] ? " " + T(lastStatus[2]) : "");
     pageBadge.textContent = T(lastBadge[0], lastBadge[1]);
     qualityValue.textContent = T("pct", { n: Math.round(Number(qualityEl.value) * 100) });
     pagesEl.querySelectorAll(".a4-page-label").forEach(el => { el.textContent = T("pageN", { n: el.dataset.n }); });

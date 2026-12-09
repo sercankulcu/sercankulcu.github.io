@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "PDF Compressor"
 permalink: /apps/pdf-compressor/
-excerpt: "Compress image-heavy PDFs locally by rasterizing pages and rebuilding the document."
+excerpt: "Shrink scanned or image-heavy PDFs: set JPEG quality and render scale, and the smaller of a raster or lossless result is kept. Runs in your browser."
 hreflang: {en: "/apps/pdf-compressor/", tr: "/apps/tr/pdf-sikistir/"}
 seo_title: "PDF Compressor · Free Online, No Upload"
 og_image: https://sercankulcu.github.io/images/apps/pdf-compressor.jpg
@@ -441,15 +441,54 @@ html[data-theme="dark"] .pc-status.error {
   </section>
 </div>
 
-<script defer src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
 <script src="/assets/js/tool-handoff.js"></script>
 <script src="/assets/js/tool-i18n.js?v=2"></script>
 
 <script type="module">
-import * as pdfjsLib from "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/6.1.200/pdf.min.mjs";
+/* pdf.js and pdf-lib are loaded on demand (first Compress), so the page works while the CDN is slow */
+let pdfjsPromise = null;
+function loadPdfjs() {
+  if (!pdfjsPromise) {
+    pdfjsPromise = import("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/6.1.200/pdf.min.mjs")
+      .then(lib => {
+        lib.GlobalWorkerOptions.workerSrc =
+          "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/6.1.200/pdf.worker.min.mjs";
+        return lib;
+      });
+    pdfjsPromise.catch(() => { pdfjsPromise = null; });
+  }
+  return pdfjsPromise;
+}
 
-pdfjsLib.GlobalWorkerOptions.workerSrc =
-  "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/6.1.200/pdf.worker.min.mjs";
+const scriptPromises = {};
+function loadScript(src, integrity) {
+  if (!scriptPromises[src]) {
+    scriptPromises[src] = new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = src;
+      script.integrity = integrity;
+      script.crossOrigin = "anonymous";
+      script.onload = resolve;
+      script.onerror = () => { script.remove(); reject(new Error("could not load " + src)); };
+      document.head.appendChild(script);
+    });
+    scriptPromises[src].catch(() => { delete scriptPromises[src]; });
+  }
+  return scriptPromises[src];
+}
+function loadPdfLib() {
+  if (window.PDFLib) return Promise.resolve(window.PDFLib);
+  return loadScript(
+    "https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js",
+    "sha384-weMABwrltA6jWR8DDe9Jp5blk+tZQh7ugpCsF3JwSA53WZM9/14PjS5LAJNHNjAI"
+  ).then(() => {
+    if (!window.PDFLib) throw new Error("PDFLib missing");
+    return window.PDFLib;
+  });
+}
+
+/* the most pixels one page canvas may have; bigger pages are rendered at a lower scale */
+const MAX_CANVAS_PIXELS = 16000000;
 
 const byId = id => document.getElementById(id);
 
@@ -471,14 +510,16 @@ const I18N = {
     dropTitle: "Drop a PDF here or click to choose", dropHint: "Processed in your browser — nothing is uploaded",
     replace: "Click or drop to replace", choose: "Choose a PDF.", ready: "{name} · {size} · ready",
     smaller: "Original: {a} · Output: {b} · {n}% smaller", larger: "Original: {a} · Output: {b} · {n}% larger",
-    notPdf: "Please choose a PDF file.", readFail: "The PDF could not be read.", noLib: "PDF library could not be loaded.",
+    notPdf: "Please choose a PDF file.", readFail: "The PDF could not be read.", noLib: "The PDF library could not be loaded. Check your connection and try again.",
     opening: "Opening PDF…", page: "Processing page {i} of {n}…", saving: "Saving compressed PDF…",
     lossless: "Trying lossless optimization…",
     done: "Compression complete. Pages were turned into images, so text can no longer be selected.",
     doneLossless: "Compression complete. The lossless optimization was smallest, so text, links and forms are kept.",
     doneLarger: "The original file is already smaller, so nothing was downloaded. Keep the original or try a lower quality or scale.",
     fail: "The PDF could not be compressed. It may be encrypted, damaged or unsupported.",
-    loadedFrom: "Loaded {name} from the previous tool."
+    loadedFrom: "Loaded {name} from the previous tool.",
+    password: "This PDF is password-protected. Remove the password first (open it with the password and use Print → Save as PDF).",
+    capped: "{n} large page(s) were rendered at a lower resolution to stay within the browser's canvas limit."
   }),
   tr: {
     title: "PDF Sıkıştırıcı", howTo: "Nasıl kullanılır", close: "Kapat",
@@ -488,7 +529,7 @@ const I18N = {
     compress: "Sıkıştır ve indir", clear: "Temizle",
     choose: "Bir PDF seçin.", ready: "{name} · {size} · hazır",
     smaller: "Özgün: {a} · Çıktı: {b} · %{n} daha küçük", larger: "Özgün: {a} · Çıktı: {b} · %{n} daha büyük",
-    notPdf: "Lütfen bir PDF dosyası seçin.", readFail: "PDF okunamadı.", noLib: "PDF kitaplığı yüklenemedi.",
+    notPdf: "Lütfen bir PDF dosyası seçin.", readFail: "PDF okunamadı.", noLib: "PDF kitaplığı yüklenemedi. Bağlantınızı denetleyip yeniden deneyin.",
     opening: "PDF açılıyor…", page: "Sayfa işleniyor: {i} / {n}…", saving: "Sıkıştırılmış PDF kaydediliyor…",
     lossless: "Kayıpsız iyileştirme deneniyor…",
     done: "Sıkıştırma tamamlandı. Sayfalar görsele çevrildi; metin artık seçilemez.",
@@ -496,6 +537,8 @@ const I18N = {
     doneLarger: "Özgün dosya zaten daha küçük, bu yüzden hiçbir şey indirilmedi. Özgün dosyayı kullanın ya da daha düşük bir kalite ya da ölçek deneyin.",
     fail: "PDF sıkıştırılamadı. Şifreli, bozuk ya da desteklenmeyen bir dosya olabilir.",
     loadedFrom: "{name} önceki araçtan alındı.",
+    password: "Bu PDF parola korumalı. Önce parolayı kaldırın (dosyayı parolayla açıp Yazdır → PDF olarak kaydet ile kaydedin).",
+    capped: "Tarayıcının tuval sınırını aşmamak için {n} büyük sayfa daha düşük çözünürlükte çizildi.",
     help: `
     <p>Görsel ağırlıklı PDF'leri, her sayfayı JPEG olarak çizip belgeyi yeniden kurarak sıkıştırın. Yükleme boyutu sınırları için kullanışlıdır.</p>
     <h3>Nasıl kullanılır</h3>
@@ -573,9 +616,16 @@ function humanSize(bytes) {
   return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
 }
 
-function setStatus(key, error = false, vars) {
-  lastStatus = key ? [key, vars] : null;
-  status.textContent = key ? T(key, vars) : "";
+function statusText() {
+  if (!lastStatus) return "";
+  const note = lastStatus[2];
+  return T(lastStatus[0], lastStatus[1]) + (note ? " " + T(note[0], note[1]) : "");
+}
+
+/* note: optional [key, vars] shown after the main message */
+function setStatus(key, error = false, vars, note) {
+  lastStatus = key ? [key, vars, note] : null;
+  status.textContent = statusText();
   status.classList.toggle("error", error);
 }
 
@@ -692,11 +742,26 @@ drop.addEventListener("drop", event => {
   loadFile(event.dataTransfer.files[0]);
 });
 
+/* a file dropped beside the box must not make the browser open it and leave the page */
+["dragover", "drop"].forEach(type => {
+  window.addEventListener(type, event => {
+    if (event.dataTransfer && Array.from(event.dataTransfer.types || []).includes("Files")) event.preventDefault();
+  });
+});
+
+/* a result made with the old settings is no longer what the controls show: stop offering it */
+function settingsChanged() {
+  if (lastResult && !busy) showNext(null);
+}
+
 qualityInput.addEventListener("input", () => {
   qualityValue.textContent =
     `${qualityInput.value}%`;
   qualityInput.setAttribute("aria-valuetext", `${qualityInput.value}%`);
+  settingsChanged();
 });
+
+scaleInput.addEventListener("change", settingsChanged);
 
 clearBtn.addEventListener("click", () => {
   if (busy) {
@@ -715,11 +780,6 @@ compressBtn.addEventListener("click", async () => {
     return;
   }
 
-  if (!window.PDFLib) {
-    setStatus("noLib", true);
-    return;
-  }
-
   busy = true;
   loadToken++;
   compressBtn.disabled = true;
@@ -731,6 +791,21 @@ compressBtn.addEventListener("click", async () => {
   setStatus("opening");
 
   let sourcePdf = null;
+  let pdfjsLib, PDFLib;
+
+  try {
+    [pdfjsLib, PDFLib] = await Promise.all([loadPdfjs(), loadPdfLib()]);
+  } catch (loadError) {
+    console.error(loadError);
+    busy = false;
+    resetProgress();
+    compressBtn.disabled = !sourceBytes;
+    clearBtn.disabled = !sourceBytes;
+    setStatus("noLib", true);
+    return;
+  }
+
+  let cappedPages = 0;
 
   try {
     /* 1) lossless pass: re-save with object streams; text, links and forms survive */
@@ -769,9 +844,18 @@ compressBtn.addEventListener("click", async () => {
       const page =
         await sourcePdf.getPage(pageNumber);
 
+      /* keep every canvas within MAX_CANVAS_PIXELS; huge pages get a lower scale */
+      const unit = page.getViewport({ scale: 1 });
+      let scale = renderScale;
+      const pixels = Math.ceil(unit.width * scale) * Math.ceil(unit.height * scale);
+      if (pixels > MAX_CANVAS_PIXELS) {
+        scale = Math.sqrt(MAX_CANVAS_PIXELS / (unit.width * unit.height)) * 0.999;
+        cappedPages++;
+      }
+
       const viewport =
         page.getViewport({
-          scale: renderScale
+          scale
         });
 
       const canvas =
@@ -803,17 +887,21 @@ compressBtn.addEventListener("click", async () => {
         viewport
       }).promise;
 
+      const jpegBlob = await new Promise((resolve, reject) => {
+        canvas.toBlob(
+          blob => blob ? resolve(blob) : reject(new Error("JPEG encoding failed")),
+          "image/jpeg",
+          quality
+        );
+      });
+
       const jpg =
         await outputPdf.embedJpg(
-          canvas.toDataURL(
-            "image/jpeg",
-            quality
-          )
+          new Uint8Array(await jpegBlob.arrayBuffer())
         );
 
       /* the scale-1 viewport already applies /Rotate, so rotated pages keep their shape */
-      const pageBox =
-        page.getViewport({ scale: 1 });
+      const pageBox = unit;
 
       const outputPage =
         outputPdf.addPage([
@@ -864,7 +952,7 @@ compressBtn.addEventListener("click", async () => {
 
     if (outputSize >= originalSize) {
       setInfo("larger", { a: humanSize(originalSize), b: humanSize(outputSize), n: originalSize > 0 ? Math.round((outputSize / originalSize - 1) * 100) : 0 });
-      setStatus("doneLarger");
+      setStatus("doneLarger", false, undefined, cappedPages && !usedLossless ? ["capped", { n: cappedPages }] : undefined);
       showNext({ blob: sourceFile, name: sourceFile.name });
       return;
     }
@@ -912,7 +1000,7 @@ compressBtn.addEventListener("click", async () => {
 
     setInfo("smaller", { a: humanSize(originalSize), b: humanSize(outputSize), n: reduction });
 
-    setStatus(usedLossless ? "doneLossless" : "done");
+    setStatus(usedLossless ? "doneLossless" : "done", false, undefined, cappedPages && !usedLossless ? ["capped", { n: cappedPages }] : undefined);
 
     window.setTimeout(() => {
       if (outputUrl) {
@@ -923,7 +1011,7 @@ compressBtn.addEventListener("click", async () => {
   } catch (error) {
     console.error(error);
 
-    setStatus("fail", true);
+    setStatus(error && error.name === "PasswordException" ? "password" : "fail", true);
   } finally {
     if (sourcePdf) {
       sourcePdf.loadingTask.destroy().catch(() => {});
@@ -949,13 +1037,15 @@ if (window.ToolHandoff) {
   }).catch(() => {});
 }
 
-i18n = ToolI18n.setup(I18N, () => {
-  if (!i18n) return;
+function relabel() {
   showDropFile(dropFile);
   info.textContent = T(lastInfo[0], lastInfo[1]);
-  if (lastStatus) status.textContent = T(lastStatus[0], lastStatus[1]);
+  if (lastStatus) status.textContent = statusText();
   if (lastResult && window.ToolHandoff && !nextBox.hidden) ToolHandoff.renderNext(nextBox, "pdf", () => [lastResult]);
-});
+}
+i18n = ToolI18n.setup(I18N, () => { if (i18n) relabel(); });
+/* the drop box and the info line are written in English in the HTML: show them in the chosen language now */
+relabel();
 </script>
 
 <dialog class="pc-dialog" id="pc-help-dialog" aria-labelledby="pc-help-title">

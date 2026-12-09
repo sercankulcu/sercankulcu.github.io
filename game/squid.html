@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Red Light, Green Light"
 permalink: /game/squid/
-excerpt: "Reach the finish line by moving only during the green light."
+excerpt: "Red Light, Green Light: hold to walk on green and freeze on red or you are out. Play with touch, mouse or arrow keys; wins and best time are saved."
 hreflang: {en: "/game/squid/", tr: "/game/tr/kirmizi-isik-yesil-isik/"}
 lang: en
 seo_title: "Red Light, Green Light · Free Online Game"
@@ -984,9 +984,15 @@ game_genre: "Arcade"
   /* Measured from the line itself: it sits higher on phones (88px, not 100px),
      where a fixed 105 stopped the players short of it. */
   const finishLine = game.querySelector(".squid-finish");
+  /* Read once per round and after a resize: the movement timers ask for it many times a
+     second, and every read forced a layout. */
+  let finishCache = null;
   function finishBottom() {
-    const lineBottom = finishLine ? finishLine.offsetTop + finishLine.offsetHeight : 105;
-    return Math.max(0, game.clientHeight - lineBottom);
+    if (finishCache === null) {
+      const lineBottom = finishLine ? finishLine.offsetTop + finishLine.offsetHeight : 105;
+      finishCache = Math.max(0, game.clientHeight - lineBottom);
+    }
+    return finishCache;
   }
 
   function endGame(won) {
@@ -1165,6 +1171,7 @@ game_genre: "Arcade"
     renderResult();
 
     ensureAudio();
+    finishCache = null;
     createPlayers();
     setLight(true);
     scheduleLight();
@@ -1231,13 +1238,19 @@ game_genre: "Arcade"
     if (!gameRunning) return;
     event.preventDefault();
 
+    /* Held ↑ walks through the same timer as holding the screen or the ↑ button, so
+       the keyboard is not faster than touch; key repeats are ignored there. */
     if (event.key === "ArrowUp") {
-      moveControlled(0, PLAYER_SPEED * 2);
+      startHoldMovement();
     } else if (event.key === "ArrowLeft") {
       moveControlled(-PLAYER_SPEED * 2, 0);
     } else if (event.key === "ArrowRight") {
       moveControlled(PLAYER_SPEED * 2, 0);
     }
+  });
+
+  document.addEventListener("keyup", event => {
+    if (event.key === "ArrowUp") stopHoldMovement();
   });
 
   help.addEventListener("click", openHelp);
@@ -1264,6 +1277,7 @@ game_genre: "Arcade"
     /* Positions are absolute pixels, so a narrower window would otherwise leave
        players parked outside the track. */
     resizeTimer = window.setTimeout(() => {
+      finishCache = null;
       const target = finishBottom();
       for (const player of players) {
         const width = player.element.offsetWidth || 50;

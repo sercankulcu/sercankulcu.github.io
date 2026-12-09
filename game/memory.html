@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Memory Game"
 permalink: /game/memory/
-excerpt: "Match pairs of cards while tracking moves and time."
+excerpt: "Flip cards to match all eight emoji pairs from one of four random themes. Moves and time are counted; your best time and fewest moves are saved."
 hreflang: {en: "/game/memory/", tr: "/game/tr/hafiza-oyunu/"}
 lang: en
 seo_title: "Memory Game · Free Online Game"
@@ -331,7 +331,8 @@ game_genre: "Puzzle"
       <li>Tap a card to flip it. The timer starts on your first flip.</li>
       <li>Open two cards at a time and try to find matching symbols.</li>
       <li>Matched pairs stay visible. The game tracks your moves and elapsed time.</li>
-      <li>Your best time is kept in this browser.</li>
+      <li>If two cards do not match, they turn back after a moment; tap another card to turn them back at once.</li>
+      <li>Your best time and your fewest moves are kept in this browser.</li>
       <li>Each new game randomly selects one of four emoji themes.</li>
     </ul>
     <h3>Controls</h3>
@@ -362,8 +363,11 @@ game_genre: "Puzzle"
       card: "Card {v}",
       matched: "Card {v}, matched",
       bestVal: "{n}s",
-      doneBest: "Completed in {m} moves and {s} seconds. New best time.",
-      done: "Completed in {m} moves and {s} seconds. Best: {b}s."
+      bestBoth: "{n}s · {m} moves",
+      doneBoth: "Completed in {m} moves and {s} seconds. New best time and fewest moves!",
+      doneTime: "Completed in {m} moves and {s} seconds. New best time! Fewest moves: {bm}.",
+      doneMoves: "Completed in {m} moves and {s} seconds. New fewest moves! Best time: {b}s.",
+      done: "Completed in {m} moves and {s} seconds. Best: {b}s, {bm} moves."
     }),
     tr: {
       title: "Hafıza Oyunu",
@@ -381,8 +385,11 @@ game_genre: "Puzzle"
       card: "Kart {v}",
       matched: "Kart {v}, eşleşti",
       bestVal: "{n} sn",
-      doneBest: "{m} hamlede, {s} saniyede bitirdin. Yeni rekor!",
-      done: "{m} hamlede, {s} saniyede bitirdin. Rekor: {b} sn.",
+      bestBoth: "{n} sn · {m} hamle",
+      doneBoth: "{m} hamlede, {s} saniyede bitirdin. Yeni süre ve hamle rekoru!",
+      doneTime: "{m} hamlede, {s} saniyede bitirdin. Yeni süre rekoru! En az hamle: {bm}.",
+      doneMoves: "{m} hamlede, {s} saniyede bitirdin. Yeni hamle rekoru! En iyi süre: {b} sn.",
+      done: "{m} hamlede, {s} saniyede bitirdin. Rekor: {b} sn, {bm} hamle.",
       help: `
     <p>Sekiz çiftin hepsini olabildiğince az hamlede eşleştir.</p>
     <h3>Nasıl oynanır</h3>
@@ -390,7 +397,8 @@ game_genre: "Puzzle"
       <li>Çevirmek için bir karta dokun. Süre ilk kartı çevirdiğinde başlar.</li>
       <li>Aynı anda iki kart aç ve eş simgeleri bulmaya çalış.</li>
       <li>Eşleşen çiftler açık kalır. Oyun hamlelerini ve geçen süreyi sayar.</li>
-      <li>En iyi süren bu tarayıcıda saklanır.</li>
+      <li>Eşleşmeyen iki kart kısa süre sonra kapanır; hemen kapatmak için başka bir karta dokun.</li>
+      <li>En iyi süren ve en az hamlen bu tarayıcıda saklanır.</li>
       <li>Her yeni oyun dört emoji temasından birini rastgele seçer.</li>
     </ul>
     <h3>Kontroller</h3>
@@ -443,6 +451,7 @@ game_genre: "Puzzle"
   }; }
 
   const BEST_KEY = "memory-best-seconds";
+  const MOVES_KEY = "memory-best-moves";
 
   let openCards = [];
   let moveCount = 0;
@@ -498,14 +507,19 @@ game_genre: "Puzzle"
     lock = false;
   }
 
-  function getBest() {
-    const value = Number(store.getItem(BEST_KEY));
+  function readPositive(key) {
+    const value = Number(store.getItem(key));
     return Number.isFinite(value) && value > 0 ? value : null;
   }
+  function getBest() { return readPositive(BEST_KEY); }
+  function getBestMoves() { return readPositive(MOVES_KEY); }
 
+  /* Best time and fewest moves are separate records: they may come from different games. */
   function renderBest() {
-    const best = getBest();
-    bestView.textContent = best === null ? "—" : i18n.t("bestVal", { n: best });
+    const best = getBest(), bestMoves = getBestMoves();
+    bestView.textContent = best === null ? "—"
+      : bestMoves === null ? i18n.t("bestVal", { n: best })
+      : i18n.t("bestBoth", { n: best, m: bestMoves });
   }
 
   function finishGame() {
@@ -514,20 +528,28 @@ game_genre: "Puzzle"
     time.textContent = seconds;
     stopTimer();
 
-    const best = getBest();
-    const isRecord = best === null || seconds < best;
+    const best = getBest(), bestMoves = getBestMoves();
+    const timeRecord = best === null || seconds < best;
+    const movesRecord = bestMoves === null || moveCount < bestMoves;
 
-    if (isRecord) {
-      try { store.setItem(BEST_KEY, seconds); } catch {}
-      renderBest();
-    }
+    try {
+      if (timeRecord) store.setItem(BEST_KEY, seconds);
+      if (movesRecord) store.setItem(MOVES_KEY, moveCount);
+    } catch {}
+    renderBest();
 
-    if (isRecord) setMessage("doneBest", { m: moveCount, s: seconds });
-    else setMessage("done", { m: moveCount, s: seconds, b: best });
+    const vars = { m: moveCount, s: seconds, b: best, bm: bestMoves };
+    setMessage(timeRecord && movesRecord ? "doneBoth" : timeRecord ? "doneTime" : movesRecord ? "doneMoves" : "done", vars);
   }
 
   function flip(card) {
-    if (lock || card.getAttribute("aria-disabled") === "true" || openCards.includes(card)) return;
+    if (card.getAttribute("aria-disabled") === "true") return;
+    /* A tap during the mismatch pause turns the open pair back at once and goes on with this card. */
+    if (lock) {
+      window.clearTimeout(closeTimer);
+      closeCards();
+    }
+    if (openCards.includes(card)) return;
 
     startTimer();
 

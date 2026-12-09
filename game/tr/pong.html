@@ -3,7 +3,7 @@
 layout: without-sidebar
 title: "Pong"
 permalink: /game/tr/pong/
-excerpt: "Bilgisayara karşı klasik Pong: üç zorluk seviyesi, 7 sayıya ilk ulaşan kazanır."
+excerpt: "Bilgisayara karşı klasik Pong: kolay, orta ve zor seviye, 7 sayıya ilk ulaşan kazanır. Fare, klavye ya da dokunmatikle raketi yönetin."
 lang: tr
 ui_lang: tr
 seo_title: "Pong · Ücretsiz Online Oyna"
@@ -141,7 +141,10 @@ hreflang: {en: "/game/pong/", tr: "/game/tr/pong/"}
 "use strict";
 const canvas = document.getElementById("pong-canvas");
 const ctx = canvas.getContext("2d");
-const W = 800, H = 450;
+/* Logical court size. Wide screens get the classic 800×450; on a narrow portrait phone
+   that court shrank to a strip with a 5 px paddle, so there it is 480 wide and taller,
+   and every speed is scaled by SK so a rally takes the same time. */
+let W = 800, H = 450, SK = 1;
 const PW = 12, PH = 88, BR = 8;
 const WINNING = 7;
 /* Per-second units so the game plays the same on 60Hz and 144Hz screens.
@@ -259,7 +262,7 @@ function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
 
 function initBall(dir = 1) {
   const ang = (Math.random() * 0.6 - 0.3);
-  const speed = BALL_SPEED_INIT;
+  const speed = BALL_SPEED_INIT * SK;
   ball = { x: W/2, y: H/2, vx: dir * speed * Math.cos(ang), vy: speed * Math.sin(ang), speed };
   rally = 0;
 }
@@ -271,6 +274,7 @@ function initPaddles() {
 
 function startGame() {
   clearTimeout(resumeTimer);
+  layoutCourt(true);
   scores = [0, 0];
   gameRally = 0;
   gameDiff = difficulty;
@@ -293,7 +297,7 @@ function updateScoreUI() {
 }
 
 function movePlayerByKeys(dt) {
-  const speed = PLAYER_SPEED * dt;
+  const speed = PLAYER_SPEED * SK * dt;
   if (keysDown["w"] || keysDown["W"] || keysDown["ArrowUp"])
     player.y = clamp(player.y - speed, 0, H - PH);
   if (keysDown["s"] || keysDown["S"] || keysDown["ArrowDown"])
@@ -301,7 +305,7 @@ function movePlayerByKeys(dt) {
 }
 
 function moveAI(dt) {
-  const spd = AI_SPEED[difficulty] * dt;
+  const spd = AI_SPEED[difficulty] * SK * dt;
   const target = ball.y - PH/2;
   ai.y += clamp(target - ai.y, -spd, spd);
   ai.y = clamp(ai.y, 0, H - PH);
@@ -319,6 +323,7 @@ function update(dt) {
   movePlayerByKeys(dt);
   moveAI(dt);
 
+  const prevX = ball.x;
   ball.x += ball.vx * dt;
   ball.y += ball.vy * dt;
 
@@ -327,10 +332,12 @@ function update(dt) {
   if (ball.y + BR >= H) { ball.y = H - BR; ball.vy = -Math.abs(ball.vy); }
 
   /* Player paddle hit */
-  if (ball.vx < 0 && ballHitsPaddle(player)) {
+  /* Only a ball that was still in front of the paddle face can be hit back: one that
+     already slipped past and is then touched by the paddle's edge stays a point lost. */
+  if (ball.vx < 0 && prevX - BR >= player.x + PW - 0.5 && ballHitsPaddle(player)) {
     ball.x = player.x + PW + BR;
     const rel = ((ball.y - player.y) / PH) - 0.5;
-    ball.speed = Math.min(ball.speed + BALL_SPEED_STEP, BALL_SPEED_MAX);
+    ball.speed = Math.min(ball.speed + BALL_SPEED_STEP * SK, BALL_SPEED_MAX * SK);
     const ang = rel * Math.PI * 0.6;
     ball.vx = ball.speed * Math.cos(ang);
     ball.vy = ball.speed * Math.sin(ang);
@@ -338,10 +345,10 @@ function update(dt) {
     rally++;
   }
   /* AI paddle hit */
-  if (ball.vx > 0 && ballHitsPaddle(ai)) {
+  if (ball.vx > 0 && prevX + BR <= ai.x + 0.5 && ballHitsPaddle(ai)) {
     ball.x = ai.x - BR;
     const rel = ((ball.y - ai.y) / PH) - 0.5;
-    ball.speed = Math.min(ball.speed + BALL_SPEED_STEP, BALL_SPEED_MAX);
+    ball.speed = Math.min(ball.speed + BALL_SPEED_STEP * SK, BALL_SPEED_MAX * SK);
     const ang = rel * Math.PI * 0.6;
     ball.vx = -(ball.speed * Math.cos(ang));
     ball.vy = ball.speed * Math.sin(ang);
@@ -413,6 +420,28 @@ function renderOverlay(mode) {
   const btn = ov.querySelector("button");
   btn.addEventListener("click", mode === "paused" ? resumeGame : startGame);
   return btn;
+}
+
+/* Picks the court shape (only between rounds) and sizes the backing store to the shown
+   size times devicePixelRatio (at most 2), so lines stay sharp on phones. */
+function layoutCourt(allowReshape) {
+  const cssW = wrap.clientWidth || 800;
+  if (allowReshape) {
+    const narrow = cssW < 600 && window.innerHeight > window.innerWidth;
+    const nW = narrow ? 480 : 800;
+    const nH = narrow ? Math.round(clamp(480 * (window.innerHeight * 0.62) / cssW, 450, 640)) : 450;
+    if (nW !== W || nH !== H) {
+      W = nW; H = nH; SK = W / 800;
+      initPaddles();
+      initBall();
+    }
+  }
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const bw = Math.max(1, Math.round(cssW * dpr));
+  const bh = Math.max(1, Math.round(cssW * dpr * H / W));
+  if (canvas.width !== bw || canvas.height !== bh) { canvas.width = bw; canvas.height = bh; }
+  ctx.setTransform(bw / W, 0, 0, bh / H, 0, 0);
+  if (ball && player) draw();
 }
 
 function draw() {
@@ -583,6 +612,11 @@ ToolI18n.setup(I18N, lang => {
 /* Initial draw */
 initPaddles();
 initBall();
-draw();
+layoutCourt(true);
+let resizeQueued = 0;
+window.addEventListener("resize", () => {
+  cancelAnimationFrame(resizeQueued);
+  resizeQueued = requestAnimationFrame(() => layoutCourt(state === "idle" || state === "over"));
+});
 })();
 </script>

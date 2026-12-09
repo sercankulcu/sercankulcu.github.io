@@ -3,7 +3,7 @@
 layout: without-sidebar
 title: "Favicon Oluşturucu"
 permalink: /apps/tr/favicon-olustur/
-excerpt: "Bir görselden bütün boyutlarda favicon dosyaları ve hazır paket oluşturun."
+excerpt: "Bir görselden web siteniz için tüm favicon boyutlarını, Apple ikonunu ve site.webmanifest dosyasını üretin, ZIP olarak indirin. Yükleme yok."
 lang: tr
 ui_lang: tr
 seo_title: "Favicon Oluşturucu · Görselden Favicon Yapma"
@@ -407,9 +407,15 @@ hreflang: {en: "/apps/favicon-generator/", tr: "/apps/tr/favicon-olustur/"}
 }
 
 .favicon-btn:disabled {
-  opacity: .5;
+  opacity: .55;
 
   cursor: not-allowed;
+}
+
+.favicon-app .favicon-btn.primary:disabled {
+  border-color: rgba(127, 127, 127, .45);
+  background: rgba(127, 127, 127, .18);
+  color: var(--global-text-color);
 }
 
 html[data-theme="dark"] .favicon-btn {
@@ -704,8 +710,6 @@ html[data-theme="dark"] .favicon-btn.primary {
   <div class="favicon-dialog-body" data-i18n-html="help"><p>Web varlığı aracı: herhangi bir görseli düzgün bir favicon setine dönüştürür. Görseli kareye kırpın, kenar boşluğunu ve arka planı ayarlayın, ardından kullanıma hazır PNG dosyalarını indirin.</p><h3>Adımlar</h3><ol><li>Görseli kutuya bırakın ya da kutuya tıklayıp seçin (PNG, JPG, SVG ya da WebP). En iyi sonucu kare görseller verir.</li><li>Sığdırma biçimini seçin: <b>Sığdır</b> görselin tamamını korur, <b>Doldur</b> kareyi doldurup kenarları kırpar.</li><li>Kenar boşluğunu, köşe yuvarlaklığını ve arka plan rengini ayarlayın ya da <b>Saydam arka plan</b> kutusunu işaretleyin.</li><li>Küçük önizlemelere bakın, sonra indirin.</li><li>Görseli Ctrl+V ile yapıştırabilir ya da başka bir araçtan görselle buraya gelebilirsiniz.</li></ol><h3>İndirmeler</h3><ul><li><b>Paketi indir (ZIP)</b> bir ZIP verir: 16, 32 ve 48 px favicon'lar, bu üç boyutu içeren bir <code>favicon.ico</code>, <code>apple-touch-icon.png</code> (180 px), 192 ve 512 px Android simgeleri, bir <code>site.webmanifest</code> ve sayfanıza yapıştıracağınız HTML etiketlerini içeren <code>favicon-links.txt</code>.</li><li>180, 192 ve 512 px simgeler her zaman kare ve dolu zeminlidir (<b>Saydam arka plan</b> işaretliyse beyaz): iOS ve Android köşeleri kendisi yuvarlar, iOS saydam alanları siyaha boyar.</li><li><b>favicon-32x32.png indir</b> yalnızca en yaygın boyutu kaydeder.</li></ul><h3>Gizlilik</h3><p>Dosyalarınız cihazınızda işlenir, hiçbir yere yüklenmez.</p><p>TR / EN düğmesi arayüz dilini değiştirir; seçim bütün araçlar için hatırlanır.</p></div>
 </dialog>
 
-<script defer src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-
 <script src="/assets/js/tool-handoff.js"></script>
 <script src="/assets/js/tool-i18n.js?v=2"></script>
 <script>
@@ -724,7 +728,8 @@ html[data-theme="dark"] .favicon-btn.primary {
       selected: "Selected: {name} ({size}) · click to replace",
       readFail: "Could not read {name}. Try a different image.",
       downloaded: "Downloaded {name}",
-      zipFail: "ZIP library could not be loaded.",
+      zipFail: "Could not load the ZIP library. Check your connection and try again.",
+      zipError: "The ZIP could not be built. Try again.",
       building: "Building ZIP…"
     }),
     tr: {
@@ -754,7 +759,8 @@ html[data-theme="dark"] .favicon-btn.primary {
       selected: "Seçilen: {name} ({size}) · değiştirmek için tıklayın",
       readFail: "{name} okunamadı. Başka bir görsel deneyin.",
       downloaded: "{name} indirildi",
-      zipFail: "ZIP kitaplığı yüklenemedi.",
+      zipFail: "ZIP kitaplığı yüklenemedi. Bağlantınızı denetleyip yeniden deneyin.",
+      zipError: "ZIP oluşturulamadı. Yeniden deneyin.",
       building: "ZIP hazırlanıyor…",
       help: "<p>Web varlığı aracı: herhangi bir görseli düzgün bir favicon setine dönüştürür. Görseli kareye kırpın, kenar boşluğunu ve arka planı ayarlayın, ardından kullanıma hazır PNG dosyalarını indirin.</p>" +
         "<h3>Adımlar</h3><ol>" +
@@ -1149,7 +1155,54 @@ html[data-theme="dark"] .favicon-btn.primary {
     return (bytes / 1048576).toFixed(1) + " MB";
   }
 
-  function loadFile(file, note) {
+  const JSZIP_SRC = "https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js";
+  const JSZIP_SRI = "sha384-+mbV2IY1Zk/X1p/nWllGySJSUN8uMs+gUAN10Or95UBH0fpj6GfKgPmgC5EXieXG";
+  const scriptLoads = {};
+
+  function loadScript(src, integrity) {
+    if (!scriptLoads[src]) {
+      scriptLoads[src] = new Promise((ok, fail) => {
+        const tag = document.createElement("script");
+        tag.src = src;
+        tag.integrity = integrity;
+        tag.crossOrigin = "anonymous";
+        tag.onload = () => ok();
+        tag.onerror = () => {
+          delete scriptLoads[src];
+          tag.remove();
+          fail(new Error("Could not load " + src));
+        };
+        document.head.appendChild(tag);
+      });
+    }
+    return scriptLoads[src];
+  }
+
+  /* An SVG with only a viewBox has no intrinsic size in some browsers (naturalWidth 0),
+     so give the root element width/height taken from the viewBox before decoding it. */
+  async function sizedSvg(file) {
+    try {
+      const text = await file.text();
+      const doc = new DOMParser().parseFromString(text, "image/svg+xml");
+      const root = doc.documentElement;
+      if (!root || root.nodeName.toLowerCase() !== "svg") return file;
+      const w = parseFloat(root.getAttribute("width"));
+      const h = parseFloat(root.getAttribute("height"));
+      const fixed = /^[\d.]+(px)?$/i;
+      if (w > 0 && h > 0 && fixed.test(root.getAttribute("width").trim()) && fixed.test(root.getAttribute("height").trim())) return file;
+      const box = (root.getAttribute("viewBox") || "").trim().split(/[\s,]+/).map(Number);
+      let vw = box.length === 4 && box[2] > 0 ? box[2] : 512;
+      let vh = box.length === 4 && box[3] > 0 ? box[3] : 512;
+      const scale = 512 / Math.max(vw, vh);
+      root.setAttribute("width", String(Math.round(vw * scale)));
+      root.setAttribute("height", String(Math.round(vh * scale)));
+      return new Blob([new XMLSerializer().serializeToString(doc)], { type: "image/svg+xml" });
+    } catch (error) {
+      return file;
+    }
+  }
+
+  async function loadFile(file, note) {
     if (!file) {
       return;
     }
@@ -1166,9 +1219,12 @@ html[data-theme="dark"] .favicon-btn.primary {
 
     setStatus("loading", { name: file.name });
 
+    const source =
+      /svg/i.test(file.type) ? await sizedSvg(file) : file;
+
     const url =
       URL.createObjectURL(
-        file
+        source
       );
 
     /* Decode into a separate Image: a file the browser cannot read leaves the current
@@ -1185,6 +1241,11 @@ html[data-theme="dark"] .favicon-btn.primary {
         );
 
         if (pendingImage !== nextImage) {
+          return;
+        }
+
+        if (!nextImage.naturalWidth || !nextImage.naturalHeight) {
+          setStatus("readFail", { name: file.name });
           return;
         }
 
@@ -1244,9 +1305,9 @@ html[data-theme="dark"] .favicon-btn.primary {
     canvas
   ) {
     return new Promise(
-      resolve => {
+      (resolve, reject) => {
         canvas.toBlob(
-          resolve,
+          blob => blob ? resolve(blob) : reject(new Error("toBlob returned null")),
           "image/png"
         );
       }
@@ -1411,12 +1472,18 @@ html[data-theme="dark"] .favicon-btn.primary {
   ).addEventListener(
     "click",
     async () => {
-      const blob =
-        await canvasBlob(
-          byId(
-            "favicon-c32"
-          )
-        );
+      let blob;
+      try {
+        blob =
+          await canvasBlob(
+            byId(
+              "favicon-c32"
+            )
+          );
+      } catch (error) {
+        setStatus("readFail", { name: "favicon-32x32.png" });
+        return;
+      }
 
       downloadBlob(
         blob,
@@ -1432,19 +1499,24 @@ html[data-theme="dark"] .favicon-btn.primary {
   ).addEventListener(
     "click",
     async () => {
-      if (
-        !window.JSZip
-      ) {
-        setStatus("zipFail");
+      const allBtn = byId("favicon-download-all");
 
+      if (allBtn.disabled) {
         return;
       }
-
-      const allBtn = byId("favicon-download-all");
 
       allBtn.disabled = true;
       setStatus("building");
 
+      try {
+        await loadScript(JSZIP_SRC, JSZIP_SRI);
+      } catch (error) {
+        setStatus("zipFail");
+        allBtn.disabled = !hasImage;
+        return;
+      }
+
+      try {
       const zip =
         new JSZip();
 
@@ -1560,10 +1632,18 @@ html[data-theme="dark"] .favicon-btn.primary {
         `${fileName}-favicon-package.zip`
       );
 
-      allBtn.disabled = false;
       setStatus("downloaded", { name: `${fileName}-favicon-package.zip` });
+      } catch (error) {
+        setStatus("zipError");
+      } finally {
+        allBtn.disabled = !hasImage;
+      }
     }
   );
+
+  /* a file dropped beside the drop zone must not make the browser open it and leave the page */
+  window.addEventListener("dragover", event => event.preventDefault());
+  window.addEventListener("drop", event => event.preventDefault());
 
   const helpDialog = byId("favicon-help-dialog");
   byId("favicon-help").addEventListener("click", () => helpDialog.showModal());

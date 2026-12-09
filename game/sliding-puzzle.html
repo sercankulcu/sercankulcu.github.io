@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Kaydırmalı Bulmaca"
 permalink: /game/sliding-puzzle/
-excerpt: "15 bulmacası: karoları kaydırıp sıraya diz; 3×3, 4×4 ya da 5×5 tahta."
+excerpt: "15 bulmacası: karışık karoları kaydırıp sıraya diz. 3×3, 4×4 ya da 5×5 tahta, ok tuşlarıyla oynama, hamle sayacı ve her boyut için ayrı rekor süre."
 ui_lang: tr
 hreflang: {en: "/game/en/sliding-puzzle/", tr: "/game/sliding-puzzle/"}
 lang: tr
@@ -156,7 +156,7 @@ game_genre: "Puzzle"
     <h3>Notlar</h3>
     <ul>
       <li>Yerindeki karolarda küçük bir onay işareti görünür.</li>
-      <li>Süre ilk karıştırmayla başlar; bu pencere açıkken ya da sekme gizliyken durur.</li>
+      <li>Süre ilk hamlenle başlar; bu pencere açıkken ya da sekme gizliyken durur.</li>
       <li>Her tahta boyutunun rekoru ayrı tutulur ve yalnızca bu tarayıcıda saklanır.</li>
       <li>TR / EN düğmesi arayüz dilini değiştirir.</li>
     </ul>
@@ -189,7 +189,7 @@ const I18N = { tr: {}, en: {
     <h3>Notes</h3>
     <ul>
       <li>Tiles already in place show a small check mark.</li>
-      <li>The timer starts with the first shuffle and stops while this window is open or the tab is hidden.</li>
+      <li>The timer starts with your first move and stops while this window is open or the tab is hidden.</li>
       <li>Each board size keeps its own best time, stored only in this browser.</li>
       <li>TR / EN switches the interface language.</li>
     </ul>`
@@ -223,6 +223,7 @@ let moves = 0;
 let seconds = 0;
 let timerInt = null;
 let won = false;
+let started = false;  /* the clock waits for the first move */
 let startTime = 0;
 let pausedAt = 0;
 let resizeTimer = 0;
@@ -266,6 +267,13 @@ function startTimer() {
   }, 250);
 }
 function stopTimer() { clearInterval(timerInt); }
+function resetTimer() {
+  stopTimer();
+  started = false;
+  seconds = 0;
+  pausedAt = 0;
+  timeEl.textContent = fmt(0);
+}
 
 function solved() {
   for (let i = 0; i < N*N - 1; i++) if (tiles[i] !== i + 1) return false;
@@ -316,23 +324,15 @@ function render(focusIdx = -1) {
   tiles.forEach((val, idx) => {
     const blank = val === 0;
     const tile = document.createElement(blank ? "div" : "button");
-    tile.className = "sp-tile" + (blank ? " blank" : "") + (!blank && val === idx + 1 ? " correct" : "");
     tile.style.height = tileSize + "px";
     tile.style.fontSize = fontSize + "px";
     if (!blank) {
-      const movable = canMove(idx);
       tile.type = "button";
       tile.textContent = val;
-      /* Only the tiles that can actually move are tab stops, so a 5x5 board
-         costs at most four stops instead of twenty-four. */
-      tile.tabIndex = movable ? 0 : -1;
-      tile.setAttribute("aria-label",
-        T("tileLabel", { v: val, r: Math.floor(idx/N)+1, c: idx%N+1 }) +
-        (val === idx + 1 ? T("inPlace") : "") +
-        (movable ? "" : T("notMovable")));
-      if (!movable) tile.setAttribute("aria-disabled", "true");
-      tile.addEventListener("click", () => tryMove(idx));
+      /* The node moves around the board, so its index is looked up at click time. */
+      tile.addEventListener("click", () => tryMove([...board.children].indexOf(tile)));
     }
+    refreshTile(tile, idx);
     board.appendChild(tile);
   });
 
@@ -341,16 +341,51 @@ function render(focusIdx = -1) {
   }
 }
 
+/* Class, tab stop and label of one cell for its current place on the board. */
+function refreshTile(tile, idx) {
+  const val = tiles[idx];
+  const blank = val === 0;
+  tile.className = "sp-tile" + (blank ? " blank" : "") + (!blank && val === idx + 1 ? " correct" : "");
+  if (blank) return;
+  const movable = canMove(idx);
+  /* Only the tiles that can actually move are tab stops, so a 5x5 board
+     costs at most four stops instead of twenty-four. */
+  tile.tabIndex = movable ? 0 : -1;
+  tile.setAttribute("aria-label",
+    T("tileLabel", { v: val, r: Math.floor(idx/N)+1, c: idx%N+1 }) +
+    (val === idx + 1 ? T("inPlace") : "") +
+    (movable ? "" : T("notMovable")));
+  if (movable) tile.removeAttribute("aria-disabled");
+  else tile.setAttribute("aria-disabled", "true");
+}
+
 function tryMove(idx) {
   if (won || !canMove(idx)) return;
   /* The tile slides into the slot the blank is vacating, so that is where the
      keyboard focus has to follow it after the board is redrawn. */
   const landedAt = blankIdx;
+  if (!started) { started = true; startTimer(); }
   [tiles[idx], tiles[blankIdx]] = [tiles[blankIdx], tiles[idx]];
   blankIdx = idx;
   moves++;
   movesEl.textContent = moves;
-  render(landedAt);
+  /* The tile node and the gap node swap places instead of the board being rebuilt,
+     and the tile is shifted back to where it was and let go, so it slides. */
+  const hadFocus = board.contains(document.activeElement);
+  const moving = board.children[idx], gap = board.children[landedAt];
+  const before = moving.getBoundingClientRect();
+  const mark = document.createComment("");
+  moving.replaceWith(mark);
+  gap.replaceWith(moving);
+  mark.replaceWith(gap);
+  [...board.children].forEach((el, i) => refreshTile(el, i));
+  const after = moving.getBoundingClientRect();
+  moving.style.transition = "none";
+  moving.style.transform = `translate(${before.left - after.left}px, ${before.top - after.top}px)`;
+  void moving.offsetWidth;
+  moving.style.transition = "";
+  moving.style.transform = "";
+  if (hadFocus) moving.focus({ preventScroll: true });
   if (solved()) {
     /* Read the clock now: the 250 ms tick can lag behind the last move. */
     if (!pausedAt) { seconds = Math.floor((performance.now() - startTime) / 1000); timeEl.textContent = fmt(seconds); }
@@ -378,7 +413,7 @@ function newGame() {
   wonEl.classList.remove("is-visible");
   shuffle();
   render();
-  startTimer();
+  resetTimer();
   renderBest();
 }
 
@@ -400,7 +435,7 @@ document.getElementById("sp-new-btn").addEventListener("click", newGame);
 
 const helpDialog = document.getElementById("sp-help-dialog");
 document.getElementById("sp-help").addEventListener("click", () => {
-  if (!won) pausedAt = performance.now();
+  if (!won && started) pausedAt = performance.now();
   helpDialog.showModal();
 });
 helpDialog.addEventListener("click", e => { if (e.target === helpDialog || e.target.closest("[data-close]")) helpDialog.close(); });
@@ -411,7 +446,7 @@ helpDialog.addEventListener("close", () => {
    used to keep running from the wall clock and count the time away. */
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) {
-    if (!won && !pausedAt) pausedAt = performance.now();
+    if (!won && started && !pausedAt) pausedAt = performance.now();
   } else if (pausedAt && !helpDialog.open) {
     startTime += performance.now() - pausedAt; pausedAt = 0;
   }

@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "PDF to Image"
 permalink: /apps/pdf-to-image/
-excerpt: "Convert PDF pages to PNG or JPG images directly in your browser."
+excerpt: "Turn PDF pages into PNG or JPG images at 1.5× to 4× resolution: pick pages or ranges, download one by one or as a ZIP. Runs in your browser, no upload."
 hreflang: {en: "/apps/pdf-to-image/", tr: "/apps/tr/pdf-gorsele-cevir/"}
 seo_title: "PDF to Image · Free Online, No Upload"
 og_image: https://sercankulcu.github.io/images/apps/pdf-to-image.jpg
@@ -249,8 +249,37 @@ html[data-theme="dark"] .pi-remove {
 }
 
 .pi-btn:disabled {
-  opacity: .5;
+  opacity: .55;
   cursor: not-allowed;
+}
+
+/* a disabled primary button keeps readable text in both themes */
+.pdf-to-image-app .pi-btn.primary:disabled {
+  border: 1px dashed color-mix(in srgb, var(--global-text-color) 45%, transparent);
+  background: transparent;
+  color: var(--global-text-color);
+  opacity: .8;
+}
+
+.pi-pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  color: var(--global-text-color);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.pi-pick input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+}
+
+.pi-thumb.unpicked .pi-thumb-preview {
+  opacity: .45;
 }
 
 html[data-theme="dark"] .pi-btn {
@@ -488,21 +517,21 @@ html[data-theme="dark"] .pi-status.error {
   <section class="pi-panel">
     <div class="pi-controls">
       <div class="pi-field">
-        <label for="pi-pages" data-i18n="pagesLabel">PAGES</label>
+        <label for="pi-pages" data-i18n="pagesLabel">Pages</label>
         <input
           id="pi-pages"
           type="text"
           value="all"
-          placeholder="all, 1, 1-3, 1,3,5"
+          placeholder="all, 1, 1-3, 8-, 1,3,5"
           data-i18n-attr="placeholder:pagesPh"
           aria-describedby="pi-pages-help"
           autocomplete="off"
         >
-        <div class="pi-field-help" id="pi-pages-help" data-i18n="pagesHelp">e.g. all, 2, 1-3 or 1,3,5</div>
+        <div class="pi-field-help" id="pi-pages-help" data-i18n="pagesHelp">e.g. all, 2, 1-3, 8- (to the end) or 1,3,5</div>
       </div>
 
       <div class="pi-field">
-        <label for="pi-format" data-i18n="formatLabel">IMAGE FORMAT</label>
+        <label for="pi-format" data-i18n="formatLabel">Image format</label>
         <select id="pi-format">
           <option value="png">PNG</option>
           <option value="jpeg">JPG</option>
@@ -510,7 +539,7 @@ html[data-theme="dark"] .pi-status.error {
       </div>
 
       <div class="pi-field">
-        <label for="pi-scale" data-i18n="scaleLabel">QUALITY / RESOLUTION</label>
+        <label for="pi-scale" data-i18n="scaleLabel">Quality / resolution</label>
         <select id="pi-scale">
           <option value="1.5" data-i18n="s15">Standard (1.5×)</option>
           <option value="2" selected data-i18n="s2">High (2×)</option>
@@ -520,7 +549,7 @@ html[data-theme="dark"] .pi-status.error {
       </div>
 
       <div class="pi-field pi-quality-wrap" id="pi-quality-wrap">
-        <label for="pi-jpg-quality" data-i18n="jpgLabel">JPG QUALITY</label>
+        <label for="pi-jpg-quality" data-i18n="jpgLabel">JPG quality</label>
         <select id="pi-jpg-quality">
           <option value="0.8">80%</option>
           <option value="0.9" selected>90%</option>
@@ -536,6 +565,8 @@ html[data-theme="dark"] .pi-status.error {
       <button class="pi-btn" id="pi-first-page-btn" type="button" disabled data-i18n="firstOnly">First Page Only</button>
 
       <button class="pi-btn" id="pi-clear-btn" type="button" disabled data-i18n="clear">Clear Results</button>
+
+      <button class="pi-btn" id="pi-cancel-btn" type="button" hidden data-i18n="cancel">Cancel</button>
     </div>
 
     <div
@@ -583,8 +614,15 @@ html[data-theme="dark"] .pi-status.error {
         <li>Select PNG or JPG and the desired resolution.</li>
         <li>Click <strong>Convert to Images</strong>.</li>
         <li>Download individual pages or save all converted pages as a ZIP file.</li>
-        <li><strong>Continue with</strong> passes all converted images straight to an image tool.</li>
+        <li><strong>Continue with</strong> passes the converted images straight to an image tool. Untick <strong>Select</strong> on a page to leave it out.</li>
       </ol>
+
+      <h3>Notes</h3>
+      <ul>
+        <li><strong>8-</strong> means page 8 to the last page.</li>
+        <li><strong>Cancel</strong> stops a long conversion; the pages made so far are kept.</li>
+        <li>Very large pages are rendered at a lower resolution so they stay within the browser's canvas limit. A page that fails is skipped and the others are still converted.</li>
+      </ul>
 
       <h3>Privacy</h3>
       <p>The PDF is rendered in your browser; nothing is uploaded to a server.</p>
@@ -593,15 +631,56 @@ html[data-theme="dark"] .pi-status.error {
   </dialog>
 </div>
 
-<script defer src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="/assets/js/tool-handoff.js"></script>
 <script src="/assets/js/tool-i18n.js?v=2"></script>
 
 <script type="module">
-import * as pdfjsLib from "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/6.1.200/pdf.min.mjs";
+/* pdf.js is loaded when a PDF is chosen and JSZip on the first ZIP download */
+let pdfjsPromise = null;
+function loadPdfjs() {
+  if (!pdfjsPromise) {
+    pdfjsPromise = import("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/6.1.200/pdf.min.mjs")
+      .then(lib => {
+        lib.GlobalWorkerOptions.workerSrc =
+          "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/6.1.200/pdf.worker.min.mjs";
+        return lib;
+      });
+    pdfjsPromise.catch(() => { pdfjsPromise = null; });
+  }
+  return pdfjsPromise;
+}
 
-pdfjsLib.GlobalWorkerOptions.workerSrc =
-  "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/6.1.200/pdf.worker.min.mjs";
+const scriptPromises = {};
+function loadScript(src, integrity) {
+  if (!scriptPromises[src]) {
+    scriptPromises[src] = new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = src;
+      script.integrity = integrity;
+      script.crossOrigin = "anonymous";
+      script.onload = resolve;
+      script.onerror = () => { script.remove(); reject(new Error("could not load " + src)); };
+      document.head.appendChild(script);
+    });
+    scriptPromises[src].catch(() => { delete scriptPromises[src]; });
+  }
+  return scriptPromises[src];
+}
+function loadJszip() {
+  if (window.JSZip) return Promise.resolve(window.JSZip);
+  return loadScript(
+    "https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js",
+    "sha384-+mbV2IY1Zk/X1p/nWllGySJSUN8uMs+gUAN10Or95UBH0fpj6GfKgPmgC5EXieXG"
+  ).then(() => {
+    if (!window.JSZip) throw new Error("JSZip missing");
+    return window.JSZip;
+  });
+}
+
+/* the most pixels one page canvas may have; bigger pages are rendered at a lower scale */
+const MAX_CANVAS_PIXELS = 16000000;
+/* above this many pages the user is asked before converting */
+const MANY_PAGES = 50;
 
 const byId = id => document.getElementById(id);
 
@@ -621,15 +700,22 @@ const I18N = {
     noZip: "ZIP library could not be loaded. Download pages individually instead.", makingZip: "Creating ZIP…",
     zipFail: "ZIP file could not be created.", allWord: "all",
     loadedFrom1: "Loaded {name} from the previous tool. 1 page found.",
-    loadedFromN: "Loaded {name} from the previous tool. {n} pages found."
+    loadedFromN: "Loaded {name} from the previous tool. {n} pages found.",
+    libFail: "The PDF library could not be loaded. Check your connection and try again.",
+    password: "This PDF is password-protected. Remove the password first (open it with the password and use Print → Save as PDF).",
+    manyPages: "Convert {n} pages? This can take a while and use a lot of memory. Cancel stops it at any time.",
+    cancelled: "Stopped. {n} image(s) kept.",
+    capped: "{n} large page(s) were rendered at a lower resolution to stay within the browser's canvas limit.",
+    failedPages: "These pages could not be converted and were skipped: {list}.",
+    pick: "Select", pickAria: "Pass page {n} on with Continue with"
   }),
   tr: {
     title: "PDF'den Görsele", howTo: "Nasıl kullanılır", close: "Kapat",
     dropAria: "PDF dosyası seçin", dropTitle: "PDF'yi buraya bırakın", dropHelp: "ya da tıklayıp bir dosya seçin",
-    remove: "Kaldır", pagesLabel: "SAYFALAR", pagesPh: "tümü, 1, 1-3, 1,3,5", pagesHelp: "ör. tümü, 2, 1-3 ya da 1,3,5",
-    formatLabel: "GÖRSEL BİÇİMİ", scaleLabel: "KALİTE / ÇÖZÜNÜRLÜK",
+    remove: "Kaldır", pagesLabel: "Sayfalar", pagesPh: "tümü, 1, 1-3, 8-, 1,3,5", pagesHelp: "ör. tümü, 2, 1-3, 8- (sona kadar) ya da 1,3,5",
+    formatLabel: "Görsel biçimi", scaleLabel: "Kalite / çözünürlük",
     s15: "Standart (1.5×)", s2: "Yüksek (2×)", s3: "Çok yüksek (3×)", s4: "En yüksek (4×)",
-    jpgLabel: "JPG KALİTESİ", convert: "Görsele dönüştür", firstOnly: "Yalnızca ilk sayfa", clear: "Sonuçları temizle",
+    jpgLabel: "JPG kalitesi", convert: "Görsele dönüştür", firstOnly: "Yalnızca ilk sayfa", clear: "Sonuçları temizle",
     progress: "Dönüştürme ilerlemesi", zip: "Tümünü ZIP olarak indir", results: "Dönüştürülen sayfalar",
     start: "Dönüştürmeye başlamak için yukarıdan bir PDF dosyası seçin.", notPdf: "Lütfen bir PDF dosyası seçin.",
     loadingMeta: "{size} • PDF yükleniyor…", meta1: "{size} • 1 sayfa", metaN: "{size} • {n} sayfa",
@@ -646,6 +732,14 @@ const I18N = {
     zipFail: "ZIP dosyası oluşturulamadı.", allWord: "tümü",
     loadedFrom1: "{name} önceki araçtan alındı. 1 sayfa bulundu.",
     loadedFromN: "{name} önceki araçtan alındı. {n} sayfa bulundu.",
+    libFail: "PDF kitaplığı yüklenemedi. Bağlantınızı denetleyip yeniden deneyin.",
+    password: "Bu PDF parola korumalı. Önce parolayı kaldırın (dosyayı parolayla açıp Yazdır → PDF olarak kaydet ile kaydedin).",
+    manyPages: "{n} sayfa dönüştürülsün mü? Bu biraz sürebilir ve çok bellek kullanabilir. Vazgeç ile istediğiniz an durdurabilirsiniz.",
+    cancelled: "Durduruldu. {n} görsel kaldı.",
+    capped: "Tarayıcının tuval sınırını aşmamak için {n} büyük sayfa daha düşük çözünürlükte çizildi.",
+    failedPages: "Şu sayfalar dönüştürülemedi ve atlandı: {list}.",
+    pick: "Seç", pickAria: "{n}. sayfayı Şununla devam et ile aktar",
+    cancel: "Vazgeç",
     help: `
       <p>PDF sayfalarını yüksek kaliteli PNG ya da JPG görsellere dönüştürür.</p>
 
@@ -656,8 +750,15 @@ const I18N = {
         <li>PNG ya da JPG biçimini ve istediğiniz çözünürlüğü seçin.</li>
         <li><strong>Görsele dönüştür</strong>'e basın.</li>
         <li>Sayfaları tek tek indirin ya da tümünü bir ZIP dosyası olarak kaydedin.</li>
-        <li><strong>Şununla devam et</strong> düğmeleri dönüştürülen bütün görselleri doğrudan bir görsel aracına aktarır.</li>
+        <li><strong>Şununla devam et</strong> düğmeleri dönüştürülen görselleri doğrudan bir görsel aracına aktarır. Bir sayfayı dışarıda bırakmak için üzerindeki <strong>Seç</strong> kutusunun işaretini kaldırın.</li>
       </ol>
+
+      <h3>Notlar</h3>
+      <ul>
+        <li><strong>8-</strong> 8. sayfadan son sayfaya kadar demektir.</li>
+        <li><strong>Vazgeç</strong> uzun bir dönüştürmeyi durdurur; o ana kadar hazırlanan sayfalar kalır.</li>
+        <li>Çok büyük sayfalar, tarayıcının tuval sınırını aşmamak için daha düşük çözünürlükte çizilir. Hata veren bir sayfa atlanır, öteki sayfalar yine dönüştürülür.</li>
+      </ul>
 
       <h3>Gizlilik</h3>
       <p>PDF tarayıcınızda işlenir; hiçbir şey sunucuya yüklenmez.</p>
@@ -705,10 +806,16 @@ function humanSize(bytes) {
   return (bytes / (1024 * 1024)).toFixed(1) + " MB";
 }
 
-function showStatus(key, error = false, vars) {
-  lastStatus = [key, error, vars];
+function statusText() {
+  const notes = lastStatus[3] || [];
+  return [T(lastStatus[0], lastStatus[2])].concat(notes.map(note => T(note[0], note[1]))).join(" ");
+}
+
+/* notes: optional list of [key, vars] shown after the main message */
+function showStatus(key, error = false, vars, notes) {
+  lastStatus = [key, error, vars, notes];
   status.style.display = "block";
-  status.textContent = T(key, vars);
+  status.textContent = statusText();
   status.classList.toggle("error", error);
 }
 
@@ -734,8 +841,10 @@ function showNext(on) {
     nextBox.innerHTML = "";
     return;
   }
-  const files = outputs.map(output => ({ blob: output.blob, name: output.filename }));
-  ToolHandoff.renderNext(nextBox, "image", () => files);
+  /* only the pages still ticked are passed on */
+  ToolHandoff.renderNext(nextBox, "image", () =>
+    outputs.filter(output => output.picked).map(output => ({ blob: output.blob, name: output.filename }))
+  );
   nextBox.hidden = false;
 }
 
@@ -774,6 +883,18 @@ async function loadFile(file) {
   showStatus("reading");
 
   try {
+    let pdfjsLib;
+    try {
+      pdfjsLib = await loadPdfjs();
+    } catch (loadError) {
+      if (load !== runId) return;
+      console.error(loadError);
+      resetAll();
+      showStatus("libFail", true);
+      return;
+    }
+    if (load !== runId) return;
+
     const buffer = await file.arrayBuffer();
 
     const opened = await pdfjsLib.getDocument({
@@ -796,7 +917,7 @@ async function loadFile(file) {
     if (load !== runId) return;
     console.error(error);
     resetAll();
-    showStatus("openFail", true);
+    showStatus(error && error.name === "PasswordException" ? "password" : "openFail", true);
 
     pdfDoc = null;
     convertBtn.disabled = true;
@@ -816,6 +937,8 @@ function setMeta(key, vars) {
 function labelCard(card, pageNumber) {
   card.querySelector("img").alt = T("pagePreview", { n: pageNumber });
   card.querySelector(".pi-page-label").textContent = T("pageLabel", { n: pageNumber });
+  card.querySelector(".pi-pick-text").textContent = T("pick");
+  card.querySelector(".pi-pick input").setAttribute("aria-label", T("pickAria", { n: pageNumber }));
   const b = card.querySelector("button");
   b.textContent = T("download");
   b.setAttribute("aria-label", T("downloadPage", { n: pageNumber }));
@@ -835,9 +958,13 @@ function parsePages(text, total) {
     if (part.includes("-")) {
       const bits = part.split("-").map(value => value.trim());
 
-      if (bits.length !== 2) {
+      if (bits.length !== 2 || (!bits[0] && !bits[1])) {
         throw err("badRange");
       }
+
+      /* open ranges: "8-" runs to the last page, "-3" starts at page 1 */
+      if (!bits[1]) bits[1] = String(total);
+      if (!bits[0]) bits[0] = "1";
 
       /* digits only: Number() would also take "1e1" or "0x2" */
       if (!/^\d+$/.test(bits[0]) || !/^\d+$/.test(bits[1])) {
@@ -912,24 +1039,36 @@ function downloadBlob(blob, filename) {
   }, 1500);
 }
 
+const cancelBtn = byId("pi-cancel-btn");
+let cancelRequested = false;
+
 async function convert(pageOverride = null) {
   if (busy || !pdfDoc) return;
 
+  let pages;
+  try {
+    pages = pageOverride || parsePages(byId("pi-pages").value, pdfDoc.numPages);
+  } catch (error) {
+    if (error && error.i18nKey) showStatus(error.i18nKey, true, error.vars);
+    else showStatus("fail", true);
+    return;
+  }
+
+  if (pages.length > MANY_PAGES && !window.confirm(T("manyPages", { n: pages.length }))) return;
+
   busy = true;
+  cancelRequested = false;
   convertBtn.disabled = true;
   firstPageBtn.disabled = true;
+  cancelBtn.hidden = false;
+  cancelBtn.disabled = false;
   const run = ++runId;
   const doc = pdfDoc;
   const sourceName = currentFile.name;
+  let cappedPages = 0;
+  const failedPages = [];
 
   try {
-    const pages =
-      pageOverride ||
-      parsePages(
-        byId("pi-pages").value,
-        doc.numPages
-      );
-
     clearResults();
 
     const scale = Number(byId("pi-scale").value);
@@ -948,39 +1087,57 @@ async function convert(pageOverride = null) {
         .replace(/^_+|_+$/g,"") || "pdf";
 
     for (let index = 0; index < pages.length; index++) {
+      if (cancelRequested) break;
       const pageNumber = pages[index];
-      const page = await doc.getPage(pageNumber);
-      if (run !== runId) return;
-      const viewport = page.getViewport({scale});
 
-      const canvas = document.createElement("canvas");
-      const context = canvas.getContext("2d", {alpha:false});
-
-      canvas.width = Math.ceil(viewport.width);
-      canvas.height = Math.ceil(viewport.height);
-
-      if (mime === "image/jpeg") {
-        context.fillStyle = "#ffffff";
-        context.fillRect(0,0,canvas.width,canvas.height);
-      }
-
+      /* one page that fails (too big, damaged) is skipped; the others are still converted */
       let blob;
       try {
-        await page.render({
-          canvasContext: context,
-          viewport
-        }).promise;
+        const page = await doc.getPage(pageNumber);
+        if (run !== runId) return;
 
-        blob = await canvasToBlob(
-          canvas,
-          mime,
-          jpgQuality
-        );
-      } finally {
-        /* the page bitmap is not needed once it is encoded: long documents would keep them all */
-        canvas.width = 0;
-        canvas.height = 0;
-        try { page.cleanup(); } catch (cleanupError) {}
+        /* keep the canvas within MAX_CANVAS_PIXELS; huge pages get a lower scale */
+        const unit = page.getViewport({ scale: 1 });
+        let pageScale = scale;
+        if (Math.ceil(unit.width * scale) * Math.ceil(unit.height * scale) > MAX_CANVAS_PIXELS) {
+          pageScale = Math.sqrt(MAX_CANVAS_PIXELS / (unit.width * unit.height)) * 0.999;
+          cappedPages++;
+        }
+        const viewport = page.getViewport({ scale: pageScale });
+
+        const canvas = document.createElement("canvas");
+        const context = canvas.getContext("2d", {alpha:false});
+
+        canvas.width = Math.ceil(viewport.width);
+        canvas.height = Math.ceil(viewport.height);
+
+        if (mime === "image/jpeg") {
+          context.fillStyle = "#ffffff";
+          context.fillRect(0,0,canvas.width,canvas.height);
+        }
+
+        try {
+          await page.render({
+            canvasContext: context,
+            viewport
+          }).promise;
+
+          blob = await canvasToBlob(
+            canvas,
+            mime,
+            jpgQuality
+          );
+        } finally {
+          /* the page bitmap is not needed once it is encoded: long documents would keep them all */
+          canvas.width = 0;
+          canvas.height = 0;
+          try { page.cleanup(); } catch (cleanupError) {}
+        }
+      } catch (pageError) {
+        if (run !== runId) return;
+        console.error(pageError);
+        failedPages.push(pageNumber);
+        continue;
       }
       if (run !== runId) return;
 
@@ -989,12 +1146,14 @@ async function convert(pageOverride = null) {
       const filename =
         `${base}-page-${String(pageNumber).padStart(3,"0")}.${extension}`;
 
-      outputs.push({
+      const output = {
         pageNumber,
         blob,
         url,
-        filename
-      });
+        filename,
+        picked: true
+      };
+      outputs.push(output);
 
       const card = document.createElement("div");
       card.className = "pi-thumb";
@@ -1006,9 +1165,15 @@ async function convert(pageOverride = null) {
         </div>
         <div class="pi-thumb-footer">
           <span class="pi-page-label"></span>
+          <label class="pi-pick"><input type="checkbox" checked> <span class="pi-pick-text"></span></label>
           <button class="pi-btn pi-download-one" type="button"></button>
         </div>`;
       labelCard(card, pageNumber);
+
+      card.querySelector(".pi-pick input").addEventListener("change", event => {
+        output.picked = event.target.checked;
+        card.classList.toggle("unpicked", !output.picked);
+      });
 
       card.querySelector("img").src = url;
 
@@ -1023,14 +1188,24 @@ async function convert(pageOverride = null) {
       progressBar.setAttribute("aria-valuenow", String(Math.round(((index + 1) / pages.length) * 100)));
     }
 
+    const notes = [];
+    if (cappedPages) notes.push(["capped", { n: cappedPages }]);
+    if (failedPages.length) notes.push(["failedPages", { list: failedPages.join(", ") }]);
+
+    clearBtn.disabled = false;
+
+    if (!outputs.length) {
+      showStatus(cancelRequested ? "cancelled" : "imgFail", !cancelRequested, { n: 0 }, notes);
+      return;
+    }
+
     resultsTitle.textContent = T(outputs.length === 1 ? "results1" : "resultsN", { n: outputs.length });
 
     results.style.display = "block";
     showNext(true);
 
-    showStatus(outputs.length === 1 ? "done1" : "doneN", false, { n: outputs.length });
-
-    clearBtn.disabled = false;
+    if (cancelRequested) showStatus("cancelled", false, { n: outputs.length }, notes);
+    else showStatus(outputs.length === 1 ? "done1" : "doneN", false, { n: outputs.length }, notes);
 
     results.scrollIntoView({
       behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
@@ -1044,6 +1219,8 @@ async function convert(pageOverride = null) {
     else showStatus("fail", true);
   } finally {
     busy = false;
+    cancelRequested = false;
+    cancelBtn.hidden = true;
     convertBtn.disabled = !pdfDoc;
     firstPageBtn.disabled = !pdfDoc;
   }
@@ -1052,16 +1229,20 @@ async function convert(pageOverride = null) {
 async function downloadZip() {
   if (!outputs.length) return;
 
-  if (typeof window.JSZip === "undefined") {
-    showStatus("noZip", true);
-    return;
-  }
-
   downloadAllBtn.disabled = true;
 
   downloadAllBtn.textContent = T("makingZip");
 
   try {
+    let JSZip;
+    try {
+      JSZip = await loadJszip();
+    } catch (loadError) {
+      console.error(loadError);
+      showStatus("noZip", true);
+      return;
+    }
+
     const zip = new JSZip();
 
     outputs.forEach(output => {
@@ -1122,6 +1303,25 @@ dropzone.addEventListener("drop", event => {
   loadFile(event.dataTransfer.files[0]);
 });
 
+/* a file dropped beside the box must not make the browser open it and leave the page */
+["dragover","drop"].forEach(name => {
+  window.addEventListener(name, event => {
+    if (event.dataTransfer && Array.from(event.dataTransfer.types || []).includes("Files")) event.preventDefault();
+  });
+});
+
+cancelBtn.addEventListener("click", () => {
+  cancelRequested = true;
+  cancelBtn.disabled = true;
+});
+
+/* images made with other settings are no longer what the controls show: stop offering them */
+function settingsChanged() {
+  if (!busy && outputs.length) showNext(false);
+}
+["pi-format", "pi-scale", "pi-jpg-quality"].forEach(id => byId(id).addEventListener("change", settingsChanged));
+byId("pi-pages").addEventListener("input", settingsChanged);
+
 byId("pi-remove-btn").addEventListener("click", () => {
   resetAll();
   dropzone.focus();
@@ -1163,7 +1363,7 @@ format.addEventListener("change", () => {
 });
 
 function relabel() {
-  status.textContent = T(lastStatus[0], lastStatus[2]);
+  status.textContent = statusText();
   if (lastMeta && fileInfo.style.display !== "none") fileMeta.textContent = T(lastMeta[0], lastMeta[1]);
   const pagesInput = byId("pi-pages");
   if (/^(all|tümü|hepsi)$/i.test(pagesInput.value.trim())) pagesInput.value = T("allWord");
@@ -1172,7 +1372,7 @@ function relabel() {
     grid.querySelectorAll(".pi-thumb").forEach(card => labelCard(card, Number(card.dataset.page)));
   }
   if (!downloadAllBtn.disabled) downloadAllBtn.textContent = T("zip");
-  showNext(true);
+  if (!byId("pi-next").hidden) showNext(true);
 }
 i18n = ToolI18n.setup(I18N, () => { if (i18n) relabel(); });
 relabel();
