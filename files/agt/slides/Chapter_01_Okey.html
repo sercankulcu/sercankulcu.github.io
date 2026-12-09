@@ -1,0 +1,1155 @@
+---
+layout: without-sidebar
+title: "Okey"
+permalink: /files/agt/slides/Chapter_01_Okey.html
+excerpt: "Four-player Okey, the Turkish tile game, against bots with three styles: meld search, probabilities from unseen tiles and expected-value draw and discard decisions."
+lang: en
+seo_title: "Okey · Algorithmic Game Theory, Chapter 1"
+og_image: https://sercankulcu.github.io/courses-pdfs/covers/algoritmik-oyun-kurami.jpg
+hreflang:
+  tr: /files/agt/sunumlar/Bolum_01_Okey.html
+  en: /files/agt/slides/Chapter_01_Okey.html
+resource: "Interactive simulation"
+course:
+  name: "Algorithmic Game Theory"
+  url: "/teaching/algorithmic-game-theory/?lang=en"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="deck/oyun.css">
+
+<style>
+.agt-okey .agt-oyun__body{display:flex;flex-direction:column;gap:6px;font-size:13px}
+.agt-okey .bar{display:flex;align-items:center;gap:6px 7px;flex-wrap:wrap;font-size:13px}
+.agt-okey .bar select{min-height:30px;font-size:13px;padding:0 6px}
+.agt-okey .btn{min-height:30px;padding:0 12px;font-size:13px;border:1.5px solid var(--ds-link);background:var(--ds-link);color:var(--ds-bg);white-space:nowrap}
+.agt-okey .btn:hover:not(:disabled){background:color-mix(in srgb,var(--ds-link) 85%,var(--ds-text))}
+.agt-okey .score{margin-left:auto;display:flex;gap:6px}
+.agt-okey .chip{padding:3px 10px;border:1.5px solid var(--ds-border);border-radius:999px;background:var(--ds-bg);font-size:12.5px;font-weight:700;white-space:nowrap}
+.agt-okey .chip b{color:var(--ds-accent);font-size:14px}
+.agt-okey .ok-check{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--ds-text);cursor:pointer;white-space:nowrap}
+.agt-okey .ok-check input{width:15px;height:15px;margin:0}
+.agt-okey .mid{display:grid;grid-template-columns:minmax(0,1fr) 206px;gap:8px;flex:1;min-height:0}
+/* masa, ıstaka ve taşlar oyunun kendi renkleridir (iki temada da okunur) */
+.agt-okey .felt{display:flex;flex-direction:column;gap:5px;min-height:0;padding:6px 8px 8px;border-radius:14px;background:#1f6b45;border:1.5px solid #164d32;color:#f8fafc}
+.agt-okey .ok-table{flex:1;min-height:0;display:grid;grid-template-columns:118px minmax(0,1fr) 118px;grid-template-rows:auto minmax(0,1fr) auto;gap:4px}
+.agt-okey .ok-seat{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0}
+.agt-okey .ok-seat-label,.agt-okey .ok-me-label{font-size:12px;font-weight:700;padding:1px 9px;border-radius:99px;background:rgba(0,0,0,.28);white-space:nowrap}
+.agt-okey .ok-seat-label small,.agt-okey .ok-me-label small{font-weight:600;opacity:.8}
+.agt-okey .is-turn .ok-seat-label,.agt-okey .ok-me-label.is-turn{background:#fde68a;color:#3b2f05}
+.agt-okey .ok-seat-tiles{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;max-width:100%}
+.agt-okey .ok-seat-1 .ok-seat-tiles,.agt-okey .ok-seat-3 .ok-seat-tiles{max-width:118px}
+.agt-okey .ok-back{display:grid;place-items:center;width:34px;height:44px;border-radius:6px;background:repeating-linear-gradient(45deg,#7c4a1e 0 5px,#8b5a2b 5px 10px);border:1.5px solid #f3e7c9;color:#fff;font-weight:800;font-size:14px;box-shadow:3px 3px 0 #5b3716}
+.agt-okey .ok-gap{width:5px}
+.agt-okey .ok-center{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
+.agt-okey .ok-deck{display:grid;place-items:center;width:40px;min-width:0;height:52px;min-height:0;padding:0;border-radius:6px;background:repeating-linear-gradient(45deg,#7c4a1e 0 5px,#8b5a2b 5px 10px);border:1.5px solid #f3e7c9;color:#fff;font-weight:800;font-size:15px;box-shadow:3px 3px 0 #5b3716,6px 6px 0 #4a2c11}
+.agt-okey .ok-deck:disabled{opacity:1;cursor:default}
+.agt-okey .ok-center-info{display:grid;gap:3px;justify-items:center;font-size:12px;font-weight:700}
+.agt-okey .ok-center-info > span{padding:1px 8px;border-radius:99px;background:rgba(0,0,0,.28);white-space:nowrap}
+.agt-okey .ok-pile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.agt-okey .ok-pile-cap{font-size:11px;font-weight:700;opacity:.85;white-space:nowrap}
+.agt-okey .ok-empty{width:37px;height:48px;border-radius:6px;border:1.5px dashed rgba(255,255,255,.4)}
+.agt-okey .ok-actions{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.agt-okey .ok-actions .ok-row{display:flex;gap:5px;flex-wrap:wrap;justify-content:center}
+.agt-okey .ok-actions button{min-height:28px;padding:0 10px;font-size:12.5px;border-radius:999px;border:1.5px solid #fde68a;background:#3b2f05;color:#fde68a;font-weight:800}
+.agt-okey .ok-actions button:hover:not(:disabled){background:#574507}
+.agt-okey .ok-actions button:disabled{opacity:.5;cursor:default}
+.agt-okey .ok-hint{font-size:11.5px;font-weight:700;text-align:center;opacity:.9}
+.agt-okey .ok-tile,.agt-okey button.ok-tile{flex:none;width:37px;min-width:0;height:48px;min-height:0;padding:0;border-radius:6px;background:#fdf6e3;border:1.5px solid #cbbf9f;display:grid;place-items:center;font-size:21px;font-weight:900;line-height:1;box-shadow:0 2px 3px rgba(0,0,0,.35);cursor:pointer}
+.agt-okey .ok-tile:disabled{cursor:default;opacity:1}
+.agt-okey .c0{color:#c81e1e}
+.agt-okey .c1{color:#b45309}
+.agt-okey .c2{color:#1d4ed8}
+.agt-okey .c3{color:#111827}
+.agt-okey .fake{color:#15803d}
+.agt-okey .ok-tile.is-okey,.agt-okey .ok-small.is-okey,.agt-okey .ok-mini.is-okey{box-shadow:inset 0 0 0 2px #f59e0b,0 2px 3px rgba(0,0,0,.35)}
+.agt-okey .ok-tile.is-selected{transform:translateY(-6px);outline:3px solid #fde68a;outline-offset:1px}
+.agt-okey .ok-tile.is-new{background:#fff3c4}
+.agt-okey .is-target{outline:3px solid #fde68a;outline-offset:2px;cursor:pointer}
+.agt-okey .ok-tile:focus-visible,.agt-okey .ok-slot:focus-visible,.agt-okey .ok-deck:focus-visible{outline:3px solid #fde68a;outline-offset:2px}
+.agt-okey .ok-small{display:inline-grid;place-items:center;width:15px;height:21px;border-radius:3px;background:#fdf6e3;font-size:11px;font-weight:900;line-height:1}
+.agt-okey .ok-rack-wrap{display:flex;flex-direction:column;align-items:center;gap:3px}
+.agt-okey .ok-rack{display:grid;grid-template-columns:repeat(13,37px);gap:3px;padding:5px 6px;border-radius:8px;background:#8b5a2b;border:1.5px solid #5b3716;box-shadow:inset 0 -3px 0 #6d451f}
+.agt-okey .ok-slot{width:37px;min-width:0;height:48px;min-height:0;padding:0;border-radius:6px;border:1.5px dashed rgba(255,255,255,.22);background:transparent}
+.agt-okey .ok-slot:disabled{cursor:default;opacity:1}
+.agt-okey .info{display:flex;flex-direction:column;gap:6px;min-height:0}
+.agt-okey .ok-status{padding:7px 9px;border-radius:10px;background:var(--ds-surface-strong);border:1.5px solid var(--ds-border);font-weight:700;font-size:12.5px;line-height:1.35;min-height:54px}
+.agt-okey .ok-status.win{border-color:var(--ds-good);border-left-width:6px}
+.agt-okey .ok-status.lose{border-color:var(--ds-bad);border-left-width:6px}
+.agt-okey table.ok-tally{width:100%;font-size:12px;border-collapse:collapse}
+.agt-okey table.ok-tally th,.agt-okey table.ok-tally td{padding:1px 5px;text-align:right}
+.agt-okey table.ok-tally th:first-child{text-align:left}
+.agt-okey table.ok-tally tr.is-turn th:first-child{color:var(--ds-link)}
+.agt-okey .ok-why{flex:none;height:150px;overflow:auto;padding:5px 8px;border:1.5px solid var(--ds-border);border-radius:10px;background:var(--ds-bg);font-size:11.5px;line-height:1.35}
+.agt-okey .ok-why[hidden]{display:none}
+.agt-okey .ok-why p{margin:0 0 3px}
+.agt-okey .ok-why .ok-why-head{font-weight:800}
+.agt-okey .ok-why .ok-old{color:var(--ds-muted);margin-top:4px;padding-top:3px;border-top:1px dashed var(--ds-border)}
+.agt-okey .ok-why .ok-why-note{color:var(--ds-muted)}
+.agt-okey .ok-why table{width:100%;margin:2px 0;border-collapse:collapse;font-size:11.5px}
+.agt-okey .ok-why th,.agt-okey .ok-why td{padding:1px 4px;border:0;border-top:1px solid var(--ds-border);text-align:right;background:none}
+.agt-okey .ok-why th:first-child,.agt-okey .ok-why td:first-child{text-align:left}
+.agt-okey .ok-why tr.is-chosen td{background:color-mix(in srgb,#fcbd00 26%,transparent)}
+.agt-okey .ok-mini{display:inline-grid;place-items:center;min-width:16px;height:20px;padding:0 2px;margin:0 1px;border-radius:3px;background:#fdf6e3;border:1px solid #cbbf9f;font-size:11.5px;font-weight:900;line-height:1;vertical-align:-4px}
+.agt-okey .ok-log{flex:1;min-height:0;margin:0;padding:5px 8px;list-style:none;overflow:hidden;background:var(--ds-bg);border:1.5px solid var(--ds-border);border-radius:10px;font-size:11.5px;line-height:1.55}
+.agt-okey .ok-log li:first-child{font-weight:700}
+.agt-okey .agt-oyun__head a.agt-oyun__back{color:var(--ds-link)}
+#okey-help{width:min(820px,calc(100vw - 32px));max-height:min(660px,calc(100vh - 32px))}
+#okey-help .ok-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px;padding:0 0 8px;border-bottom:1.5px solid var(--ds-border)}
+#okey-help .ok-tabs button{min-height:30px;padding:0 12px;border:1.5px solid var(--ds-border);border-radius:999px;background:var(--ds-bg);color:var(--ds-text);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+#okey-help .ok-tabs button[aria-selected="true"]{background:var(--ds-link);border-color:var(--ds-link);color:#fff}
+html[data-theme="dark"] #okey-help .ok-tabs button[aria-selected="true"]{color:#111827}
+#okey-help pre{margin:4px 0 10px;padding:8px 10px;border:1.5px solid var(--ds-border);border-radius:8px;background:var(--ds-surface-strong);font-size:12.5px;line-height:1.45;overflow:auto;white-space:pre}
+#okey-help code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+#okey-help p code,#okey-help li code,#okey-help td code{font-size:.92em}
+#okey-help .ok-formula{margin:6px 0 10px;padding:6px 10px;border-left:4px solid var(--ds-link);background:var(--ds-surface-strong)}
+#okey-help .ok-qa li{margin:0 0 8px}
+#okey-help .ok-answer{margin:4px 0 0}
+#okey-help .ok-answer summary{cursor:pointer;font-weight:700;color:var(--ds-link)}
+#okey-help .ok-answer p{margin:4px 0 0;padding:6px 10px;border-left:4px solid var(--ds-link);background:var(--ds-surface-strong)}
+#okey-help .ok-ht{width:100%;font-size:13.5px;border-collapse:collapse}
+#okey-help .ok-ht th,#okey-help .ok-ht td{padding:3px 6px;border:1px solid var(--ds-border);vertical-align:top;text-align:left}
+#okey-help .ok-ht td.num{text-align:right;font-variant-numeric:tabular-nums}
+#okey-help .ok-ex{display:inline-flex;gap:2px;vertical-align:-5px}
+#okey-help .ok-ex span{display:inline-grid;place-items:center;width:20px;height:26px;border-radius:4px;background:#fdf6e3;border:1px solid #cbbf9f;font-weight:900;font-size:13px}
+#okey-help .c0{color:#c81e1e}
+#okey-help .c1{color:#b45309}
+#okey-help .c2{color:#1d4ed8}
+#okey-help .c3{color:#111827}
+#okey-help .fake{color:#15803d}
+#okey-help .is-okey{box-shadow:inset 0 0 0 2px #f59e0b}
+</style>
+
+<div class="agt-okey agt-oyun agt-oyun--stage" lang="en">
+<header class="agt-oyun__head">
+<div class="agt-oyun__titles"><p class="agt-oyun__kicker">Chapter 1 · Game</p><h1>Okey</h1></div>
+<label class="ok-check"><input type="checkbox" class="ok-why-toggle"> Show move reasoning</label>
+<button type="button" class="agt-oyun__help" aria-controls="okey-help" aria-label="Help">?</button>
+<a class="agt-oyun__back" href="Chapter_01_Decision_Theory.html">← Chapter 1</a>
+</header>
+
+<div class="agt-oyun__body">
+<div class="bar">
+<select class="ok-mode" aria-label="Mode">
+<option value="ai">Human–AI (play)</option>
+<option value="watch">AI–AI (watch)</option>
+</select>
+<select class="ok-style" aria-label="Computer style">
+<option value="mixed" selected>Mixed styles</option>
+<option value="greedy">All Greedy</option>
+<option value="careful">All Careful</option>
+<option value="counter">All Counter</option>
+</select>
+<select class="ok-speed" aria-label="Speed">
+<option value="slow">Slow</option>
+<option value="normal" selected>Normal</option>
+<option value="fast">Fast</option>
+</select>
+<button class="btn ok-new" type="button">New hand</button>
+<div class="score">
+<span class="chip">Hand <b class="ok-round">0</b></span>
+<span class="chip">Pool <b class="ok-deck-chip">0</b></span>
+</div>
+</div>
+
+<div class="mid">
+<div class="felt">
+<div class="ok-table">
+<div class="ok-pile ok-pile-2"></div>
+<div class="ok-seat ok-seat-2"><span class="ok-seat-label"></span><div class="ok-seat-tiles"></div></div>
+<div class="ok-pile ok-pile-1"></div>
+<div class="ok-seat ok-seat-3"><span class="ok-seat-label"></span><div class="ok-seat-tiles"></div></div>
+<div class="ok-center">
+<button class="ok-deck" type="button" aria-label="Draw from the pool"><span class="ok-deck-count">0</span></button>
+<div class="ok-indicator"></div>
+<div class="ok-center-info"><span>Indicator</span><span class="ok-okey-info"></span></div>
+</div>
+<div class="ok-seat ok-seat-1"><span class="ok-seat-label"></span><div class="ok-seat-tiles"></div></div>
+<div class="ok-pile ok-pile-3"></div>
+<div class="ok-actions">
+<div class="ok-row"><button type="button" class="ok-sort-run">Sort melds</button><button type="button" class="ok-sort-pair">Sort pairs</button><button type="button" class="ok-tip">Hint</button></div>
+<div class="ok-row"><button type="button" class="ok-discard">Discard</button><button type="button" class="ok-finish">Finish</button></div>
+<div class="ok-hint" aria-live="polite"></div>
+</div>
+<div class="ok-pile ok-pile-0"></div>
+</div>
+<div class="ok-rack-wrap">
+<span class="ok-me-label"></span>
+<div class="ok-rack" role="group" aria-label="Rack"></div>
+</div>
+</div>
+<div class="info">
+<div class="ok-status" aria-live="polite"></div>
+<table class="ok-tally"></table>
+<div class="ok-why" aria-live="polite" hidden></div>
+<ul class="ok-log"></ul>
+</div>
+</div>
+</div>
+
+<dialog class="agt-oyun__dialog" id="okey-help">
+<button type="button" class="agt-oyun__close">Close</button>
+<div class="ok-tabs" role="tablist"><button type="button" role="tab" aria-selected="true" data-tab="rules">Rules</button><button type="button" role="tab" aria-selected="false" data-tab="ai">How the AI decides</button><button type="button" role="tab" aria-selected="false" data-tab="code">Code</button><button type="button" role="tab" aria-selected="false" data-tab="class">Activities</button></div>
+<section class="ok-tab" data-tab="rules" role="tabpanel">
+<h2>How to play</h2>
+<ol>
+<li><b>Tiles.</b> There are 106 tiles: four colours (red, yellow, blue, black), the numbers 1 to 13 in each colour, and two of every tile. Two <b>false jokers</b> (<span class="ok-ex"><span class="fake">★</span></span>) are added.</li>
+<li><b>Indicator and okey.</b> After the deal one tile is turned face up: the <b>indicator</b>. The next number in the same colour is the <b>okey</b>; if the indicator is 13, the okey is 1. Example: if the indicator is <span class="ok-ex"><span class="c2">7</span></span>, the okey is <span class="ok-ex"><span class="c2 is-okey">8</span></span>. Both okey tiles are <b>jokers</b>: they can stand for any tile. A false joker is not a joker; it only stands for the okey tile itself (blue 8 in this example). Okey tiles have a yellow frame on the rack.</li>
+<li><b>Deal.</b> The starting player gets 15 tiles, the others 14. The starter begins by discarding a tile without drawing. The starter changes with every new hand.</li>
+<li><b>Turns.</b> Play passes to the right: You → Right → Across → Left. On your turn you either draw a tile from the <b>pool</b> or take <b>the last tile discarded by the player on your left</b>, then discard one tile to your right. The stacks in the corners of the table are each player's discards; the one you can take from is bottom left.</li>
+<li><b>Melds.</b> There are two kinds:
+<ul>
+<li><b>Run:</b> at least three consecutive tiles of the same colour, for example <span class="ok-ex"><span class="c0">4</span><span class="c0">5</span><span class="c0">6</span></span>. 12-13-1 is allowed, 13-1-2 is not.</li>
+<li><b>Set:</b> three or four tiles with the same number in different colours, for example <span class="ok-ex"><span class="c0">9</span><span class="c1">9</span><span class="c3">9</span></span>.</li>
+</ul></li>
+<li><b>Finishing.</b> After drawing, if you can discard one of your 15 tiles so that the other 14 all fit into melds, the hand is over. Select the tile and press <b>Finish</b>; if the hand does not finish, the game says so and there is no penalty.</li>
+<li><b>Pairs.</b> A hand also finishes when its 14 tiles form seven identical pairs (same colour, same number). An okey can be the second tile of a pair.</li>
+<li><b>If the pool runs out</b> and nobody has finished, the hand is a draw.</li>
+<li><b>Points (simplified).</b> The player who finishes scores 2 points. The score is doubled if the last tile is an okey, and doubled again for a pairs finish. Real tables use more detailed scoring; the aim here is to study decisions.</li>
+</ol>
+<h3>Interface</h3>
+<ul>
+<li>To draw, click the pool in the middle or the tile on top of the bottom-left stack.</li>
+<li>Click a tile to select it. While a tile is selected, clicking another tile or an empty slot swaps them, so you can arrange your rack as you like. <b>Sort melds</b> puts melds side by side, <b>Sort pairs</b> does the same for pairs.</li>
+<li>To discard, select a tile and press <b>Discard</b> (or double-click the tile, or press Delete). To finish, select the tile you will discard last and press <b>Finish</b>.</li>
+<li><b>Hint</b> tells you which tile the Counter computer would discard in your place.</li>
+<li>In <b>AI–AI</b> mode four computers play and all hands are open. With <b>Mixed styles</b> the players use different styles; the score table shows which one wins more.</li>
+</ul>
+</section>
+<section class="ok-tab" data-tab="ai" role="tabpanel" hidden>
+<h3>The computer makes two decisions every turn</h3>
+<ol>
+<li><b>Draw decision:</b> take the tile the left player discarded, or draw from the pool?</li>
+<li><b>Discard decision:</b> which of my 15 tiles should I discard?</li>
+</ol>
+<p>Both use the same measure: a <b>hand value</b> <i>V</i> that says how good a hand is. The computer computes <i>V</i> for each option and picks the largest. This is the utility-maximising idea of Chapter 1.</p>
+<h3>How the hand value is computed</h3>
+<p class="ok-formula">V = 10 × (number of okeys) + 10 × (real tiles in melds) + Σ half-meld points</p>
+<p>A <b>half meld</b> is two tiles that become a meld when one more tile arrives: the same number in different colours (<span class="ok-ex"><span class="c0">5</span><span class="c2">5</span></span>), neighbours (<span class="ok-ex"><span class="c3">7</span><span class="c3">8</span></span>) or tiles one apart (<span class="ok-ex"><span class="c3">7</span><span class="c3">9</span></span>) of the same colour. The best way to split the tiles into melds and half melds is a search problem. Starting from the smallest tile on the rack, the computer tries every option (leave it alone, put it in a set, put it in a run, make a half meld) and remembers the positions it has already seen (<code>solve</code>). For the pairs route it also counts the number of pairs <i>k</i> it can make; if <i>k</i> ≥ 4, V is at least 16 × <i>k</i>.</p>
+<h3>Three styles</h3>
+<table class="ok-ht">
+<thead><tr><th>Style</th><th>Half-meld points</th><th>Risk when discarding</th><th>Rule for taking the discard</th></tr></thead>
+<tbody>
+<tr><td><b>Greedy</b></td><td>fixed: 4 (one apart: 3)</td><td>none</td><td>take it if V rises by at least 4</td></tr>
+<tr><td><b>Careful</b></td><td>fixed: 4 (one apart: 3)</td><td>12 × danger</td><td>take it if V rises by at least 12 (a taken tile shows your hand to the others)</td></tr>
+<tr><td><b>Counter</b></td><td>1.5 × number of outs</td><td>6 × danger</td><td>take it if V(hand + discard) ≥ expected V of a pool draw + 2</td></tr>
+</tbody>
+</table>
+<p>Whatever the style, an okey on the discard stack is always taken and an okey is never discarded. If the drawn tile finishes the hand, the computer finishes at once; if it can finish with the okey, it discards the okey.</p>
+<h3>Discard decision</h3>
+<p class="ok-formula">tile to discard = argmax<sub>t</sub> [ V(hand − t) − risk(t) ] &nbsp;&nbsp;(+ a very small random number)</p>
+<p><b>Danger</b> is a rough estimate of whether the discarded tile helps the player on the right. If that player has taken a discard, tiles with the same number, or of the same colour at most 2 away, may help them: +1 each. If they have discarded such a tile themselves, they do not want that area: −0.5. The total never goes below zero.</p>
+<h3>The Counter style: belief and expected value</h3>
+<p>The Counter computer counts how many copies of each tile it has <b>not seen</b>: 2 minus the copies in its own hand, in the discard stacks, among tiles taken from discards, and the indicator. Unseen tiles are in the opponents' hands or in the pool; the computer assumes each of them is equally likely to arrive. This is its <b>belief</b>.</p>
+<ul>
+<li><b>Outs</b> are the unseen tiles that would complete a half meld (unseen okeys included). For <span class="ok-ex"><span class="c3">7</span><span class="c3">8</span></span> it counts the black 6s and black 9s. If all the 6s and 9s are already out, the half meld is dead and earns nothing.</li>
+<li><b>Expected value of a pool draw:</b> E = Σ<sub>x</sub> P(x) · V(hand + x), where P(x) is the share of tile x among the unseen tiles. If taking the discard beats this average, the computer takes it. This is exactly the <b>expected utility</b> comparison of Chapter 1.</li>
+</ul>
+<h3>The reasoning panel</h3>
+<p>With <b>Show move reasoning</b> ticked, every computer move is explained in the right-hand column: the numbers behind the draw decision (the Vs or the expected value) and the discard table (V(hand − t), risk, total). In Human–AI mode the computer's hand stays hidden, so only the discarded tile and the number of candidates are shown. In AI–AI mode the best six candidates are visible.</p>
+<h3>Why no minimax?</h3>
+<p>In Okey the opponents' hands and the order of the pool are hidden; there are four players and nobody knows what the next draw will bring. The game tree is very wide and full of information sets and chance nodes. So the computer does not look ahead: it scores only this turn's options with an evaluation function. Its strength comes from the quality of <i>V</i> and of its belief, not from search depth.</p>
+<h3>Does this computer play the best game?</h3>
+<p>No. It is kept simple on purpose:</p>
+<ul>
+<li>Half-meld points use only the number of outs, not how many turns a tile may take to arrive.</li>
+<li>Risk looks only at the player on the right; it ignores how far the hand has gone and how many tiles are left in the pool.</li>
+<li>It draws no conclusions from the tiles opponents do <i>not</i> discard; every unseen tile is equally likely to be anywhere.</li>
+<li>It chooses between pairs and runs with a rough rule (16 × <i>k</i>).</li>
+</ul>
+</section>
+<section class="ok-tab" data-tab="code" role="tabpanel" hidden>
+<p>The code below is a simplified version of the JavaScript that runs on this page, with comments added.</p>
+<h3>1. Meld search: <code>solve</code></h3>
+<p>Tiles are kept in a 4 × 13 count table (<code>c[colour*13 + number-1]</code>), okeys are counted separately (<code>u</code>). Each step takes the smallest tile and tries every placement.</p>
+<pre><code>function rec(u) {                       // u: okeys not used yet
+  const i = firstTile();                // smallest tile
+  if (i === none) return 0;
+  if (memo.has(state(u))) return memo.get(state(u));
+  c[i]--;
+  let best = rec(u);                    // 1. leave it alone (no points)
+  for (const set of sets(i, u))         // 2. same number, different colours (3-4 tiles)
+    best = Math.max(best, 10 * set.real + rec(u - set.okeys));
+  for (const run of runs(i, u))         // 3. same colour, consecutive (at least 3)
+    best = Math.max(best, 10 * run.real + rec(u - run.okeys));
+  for (const half of halfMelds(i))      // 4. two-tile half meld
+    best = Math.max(best, pw(half) + rec(u));
+  c[i]++;
+  memo.set(state(u), best);
+  return best;
+}
+V = 10 * okeyCount + rec(okeyCount);</code></pre>
+<h3>2. Draw decision: <code>decideDraw</code></h3>
+<pre><code>function decideDraw(p) {
+  const side = lastDiscardOfLeftPlayer(p);
+  if (isOkey(side)) return 'discard stack';           // an okey is always taken
+  const v0 = V(hand), v1 = V(hand.concat([side]));
+  if (style === 'counter') {
+    const E = expectedDraw(p);                        // Σ P(x) · V(hand + x)
+    return v1 &gt;= E + 2 ? 'discard stack' : 'pool';
+  }
+  const threshold = style === 'careful' ? 12 : 4;
+  return v1 - v0 &gt;= threshold ? 'discard stack' : 'pool';
+}</code></pre>
+<h3>3. Discard decision: <code>rankDiscards</code></h3>
+<pre><code>function rankDiscards(p) {
+  const candidates = [];
+  for (const t of hand) {
+    if (isOkey(t)) continue;                          // never discard an okey
+    const v = V(hand.filter(x =&gt; x !== t));           // value of the hand without t
+    const r = riskOf(t, p, D);                        // does it help the right player?
+    candidates.push({ t, total: v - r + Math.random() * noise });
+  }
+  return candidates.sort((a, b) =&gt; b.total - a.total); // the first one is discarded
+}</code></pre>
+<h3>4. Unseen tiles and expected value</h3>
+<pre><code>function expectedDraw(p) {
+  const g = unseen(p);                  // for each tile: 2 - what I have seen
+  let sum = 0, n = 0;
+  for (const x of allTiles) {
+    sum += g[x] * V(hand.concat([x]));
+    n += g[x];
+  }
+  return sum / n;                       // E = Σ P(x) · V(hand + x)
+}</code></pre>
+<h3>The same idea in Python</h3>
+<pre><code>def expected_draw(hand, unseen, V):
+    n = sum(unseen.values())
+    return sum(k / n * V(hand + [x]) for x, k in unseen.items() if k)
+
+def tile_to_discard(hand, V, risk):
+    candidates = [t for t in hand if not is_okey(t)]
+    return max(candidates, key=lambda t: V([x for x in hand if x != t]) - risk(t))</code></pre>
+</section>
+<section class="ok-tab" data-tab="class" role="tabpanel" hidden>
+<h3>Try it yourself</h3>
+<ol>
+<li><b>Predict first, then look.</b> Tick <b>Show move reasoning</b> and play. When a computer takes a discard, guess why before you read the panel: which meld does the tile complete, or which half meld does it grow? Then compare with the change in V in the panel.</li>
+<li><b>Argue with the hint.</b> Choose the tile you would discard, but press <b>Hint</b> before discarding it. If your choice is different, which one is better? Explain the difference with the outs of the half melds.</li>
+<li><b>A dead half meld.</b> Catch a moment when you hold a two-tile half meld and every tile that could complete it has already been discarded. Why does the Counter computer give those tiles no value? Does the Greedy one?</li>
+<li><b>Race the styles.</b> Play at least 10 hands in AI–AI mode with <b>Mixed styles</b> and <b>Fast</b>. Which style won more hands? Is the result luck or a real difference? How many hands would you need to tell?</li>
+</ol>
+<h3>Discussion questions</h3>
+<ul class="ok-qa">
+<li>What assumption does the Counter computer make when it computes the expected value of a pool draw? When is it wrong?
+<details class="ok-answer"><summary>Answer</summary><p>It assumes every unseen tile is equally likely to come from the pool. In fact some unseen tiles are in the opponents' hands and the pool holds only the rest. If an opponent keeps a certain tile (say they always take reds and never discard them), those tiles are less likely to be in the pool. A better belief would update these probabilities from what opponents take and keep; that is the Bayesian update of Chapter 1.</p></details></li>
+<li>Why does the Careful computer use a higher threshold for taking a discard?
+<details class="ok-answer"><summary>Answer</summary><p>Everybody sees the tile you take from the discard stack, so you give away information about your hand. If you took a red 8, the others will avoid discarding red 7s and 9s. The Careful computer prices this loss of information with a rough threshold: it takes the tile only when the gain is clear. This is the idea of <b>the cost of signalling</b> in games of incomplete information.</p></details></li>
+<li>Why does this computer not use minimax? What would the tree look like if it did?
+<details class="ok-answer"><summary>Answer</summary><p>Minimax needs to know the opponents' moves and the full state of the game. In Okey the opponents' hands are hidden, so the computer cannot even tell which state it is in: millions of deals match what it sees (an information set). On top of that every draw is a chance node and four players move in turn. Such a tree can only be searched approximately, by sampling (drawing many possible deals and solving each one, Monte Carlo).</p></details></li>
+<li>The risk term only looks at the player on the right. Why does that make sense, and what is missing?
+<details class="ok-answer"><summary>Answer</summary><p>Only the player on your right can take your discard; the others just see it. So the biggest danger is feeding that player. What is missing: as the hand goes on and the right player gets closer to finishing, every tile becomes more dangerous. Also, the tiles the right player takes and discards are little information; a real player also uses the number of tiles left in the pool and how long the opponent has gone without taking a discard.</p></details></li>
+<li>An okey is always taken and never discarded. Is that rule right in every situation?
+<details class="ok-answer"><summary>Answer</summary><p>Almost always: since an okey can stand for any tile, it raises the hand value by at least one tile, and giving it to the right player hands them a huge chance. The one exception is finishing: finishing with an okey doubles the score, so if you can finish by discarding the okey, that is best. The computer does this. The rule is an example of a <b>dominant strategy</b>: there is hardly any situation where another option is better.</p></details></li>
+</ul>
+<p>Related topics: <a href="Chapter_01_Decision_Theory.html">Chapter 1 · Decision Theory</a> (expected utility, Bayesian updating), <a href="Chapter_01_Pisti.html">Pisti</a> (card counting), <a href="Chapter_01_Backgammon.html">Backgammon AI</a> (evaluation function).</p>
+</section>
+</dialog>
+<script>
+(() => {
+  const dlg = document.getElementById('okey-help');
+  if (!dlg) return;
+  const btns = dlg.querySelectorAll('.ok-tabs button');
+  btns.forEach(b => b.addEventListener('click', () => {
+    btns.forEach(x => x.setAttribute('aria-selected', String(x === b)));
+    dlg.querySelectorAll('.ok-tab').forEach(t => { t.hidden = t.dataset.tab !== b.dataset.tab; });
+    dlg.scrollTop = 0;
+  }));
+})();
+</script>
+</div>
+
+<script>
+(() => {
+  const root = document.querySelector('.agt-okey');
+  if (!root) return;
+  const L = {
+    locale: 'en-GB',
+    colors: ['Red', 'Yellow', 'Blue', 'Black'],
+    fakeShort: '★',
+    fakeName: 'False joker (stands for {v})',
+    wildName: '{v}, okey (joker)',
+    namesAi: ['You', 'Right', 'Across', 'Left'],
+    namesWatch: ['Bottom', 'Right', 'Across', 'Left'],
+    styles: { greedy: 'Greedy', careful: 'Careful', counter: 'Counter' },
+    newRound: 'New hand',
+    nextRound: 'Next hand',
+    logRound: 'Hand {r} started. Indicator {t}, okey {o}. {s} starts with 15 tiles.',
+    logTake: '{n} took {t}, discarded by {f}.',
+    logDeck: '{n} drew from the pool{t}.',
+    logDiscard: '{n} discarded {t}.',
+    logTakeYou: 'You took {t}, discarded by {f}.',
+    logDeckYou: 'You drew from the pool{t}.',
+    logDiscardYou: 'You discarded {t}.',
+    logFinishYou: 'You finished {how} (last tile {t}): +{pts} points.',
+    finRun: 'with melds',
+    finPair: 'with pairs',
+    finWild: ', discarding an okey',
+    logFinish: '{n} finished {how} (last tile {t}): +{pts} points.',
+    logHand: 'Winning hand: {h}',
+    logDraw0: 'The pool ran out; the hand is a draw.',
+    stYourDraw: 'Your turn: draw from the pool in the middle, or take the tile your left neighbour discarded from the bottom-left stack.',
+    stYourDiscard: 'Select a tile and press <b>Discard</b>. If your hand finishes, select the tile to discard and press <b>Finish</b>.',
+    stBotThinks: '{n} is thinking…',
+    stTook: 'You took {t} from the discards.',
+    stDrew: 'You drew {t} from the pool.',
+    stPickFirst: 'First click the tile you want to discard.',
+    stPickFinish: 'To finish, first select the last tile you will discard.',
+    stNoFinish: 'Without {t} the other 14 tiles do not split into melds or seven pairs. No penalty; try another tile or discard.',
+    stTipWhen: 'The hint works after you draw, when it is time to discard.',
+    stTipWin: 'This hand finishes! Select {t} and press <b>Finish</b>.',
+    stTip: 'The Counter computer would discard {t} in your place (value of the rest V = {v}).',
+    stYouWon: 'Well done! You finished {how}: +{pts} points.',
+    stBotWon: '{n} finished {how}: +{pts} points.',
+    stDraw0: 'The pool ran out and nobody finished: the hand is a draw.',
+    whyHead: '{n} ({s})',
+    whyNoPile: 'No discard to take: drew from the pool.',
+    whyTakeWild: 'The discard {t} is an okey: an okey is always taken.',
+    whyTake: 'Discard {t}: V {v0} → {v1} (+{d}) ≥ threshold {th} → <b>took the discard</b>.',
+    whyDeck: 'Discard {t}: V {v0} → {v1} (+{d}) &lt; threshold {th} → <b>drew from the pool</b>.',
+    whyCountTake: 'Taking {t} gives V = {v1}; expected V of a pool draw = Σ P(x)·V(hand+x) = {e}. Discard ≥ expected + 2 → <b>took the discard</b>.',
+    whyCountDeck: 'Taking {t} gives V = {v1}; expected V of a pool draw = Σ P(x)·V(hand+x) = {e}. Discard &lt; expected + 2 → <b>drew from the pool</b>.',
+    whyTile: 'Tile',
+    whyV: 'V(hand − t)',
+    whyRisk: 'risk',
+    whyTot: 'total',
+    whyHidden: 'Only the discarded tile is shown, so the hand stays hidden; {k} candidates were scored, gap to the second best {m}.',
+    whyEmpty: 'As the computers move, the numbers behind their decisions appear here.',
+    okeyIs: 'Okey {o}',
+    takeAria: 'Take the discard: {t}',
+    pileCap: '{n} · {k}',
+    slotAria: 'Empty slot {k}',
+    hintWatch: 'Four computers are playing; all hands are open.',
+    hintDraw: 'Draw from the pool or take the bottom-left tile.',
+    hintDiscard: 'Select a tile: discard or finish. Click two tiles in turn to swap them.',
+    hintOver: 'The hand is over. Press the button for the next hand.',
+    hintWait: 'Opponents are playing… You can arrange your rack meanwhile.',
+    thPoints: 'Points',
+    thWins: 'Hands'
+  };
+  const $ = s => root.querySelector(s);
+  const statusEl = $('.ok-status'), logEl = $('.ok-log'), whyEl = $('.ok-why'), tallyEl = $('.ok-tally');
+  const modeSel = $('.ok-mode'), styleSel = $('.ok-style'), speedSel = $('.ok-speed'), newBtn = $('.ok-new');
+  const whyToggle = root.querySelector('.ok-why-toggle');
+  const deckBtn = $('.ok-deck'), deckCount = $('.ok-deck-count'), indEl = $('.ok-indicator'), okeyInfo = $('.ok-okey-info');
+  const roundChip = $('.ok-round'), deckChip = $('.ok-deck-chip');
+  const seats = [null, $('.ok-seat-1'), $('.ok-seat-2'), $('.ok-seat-3')];
+  const piles = [$('.ok-pile-0'), $('.ok-pile-1'), $('.ok-pile-2'), $('.ok-pile-3')];
+  const rackEl = $('.ok-rack'), hintEl = $('.ok-hint'), meLabel = $('.ok-me-label');
+  const btnRun = $('.ok-sort-run'), btnPair = $('.ok-sort-pair'), btnDrop = $('.ok-discard'), btnFinish = $('.ok-finish'), btnTip = $('.ok-tip');
+
+  const fmt = (s, v) => String(s).replace(/\{(\w+)\}/g, (m, k) => (v && k in v ? v[k] : m));
+  const r1 = x => (Math.round(x * 10) / 10).toLocaleString(L.locale);
+
+  /* ---------- taşlar: 4 renk × 13 sayı × 2 + 2 sahte okey = 106 ---------- */
+  const tiles = [];
+  for (let c = 0; c < 4; c++) for (let n = 1; n <= 13; n++) for (let k = 0; k < 2; k++) tiles.push({ id: tiles.length, c, n, fake: false });
+  tiles.push({ id: tiles.length, c: -1, n: 0, fake: true });
+  tiles.push({ id: tiles.length, c: -1, n: 0, fake: true });
+
+  let okey = { c: 0, n: 1 }, indicator = 0;
+  let deck = [], hands = [[], [], [], []], discards = [[], [], [], []];
+  let takenBy = [[], [], [], []], thrownBy = [[], [], [], []];
+  let turn = 0, phase = 'over', round = 0, starter = 0;
+  let mode = 'ai', score = [0, 0, 0, 0], wins = [0, 0, 0, 0];
+  let rack = new Array(26).fill(null), selected = null, lastDrawn = null;
+  let token = 0, whyOn = false, whyLog = [], winInfo = null;
+
+  const eff = id => (tiles[id].fake ? okey : tiles[id]);
+  const isWild = id => !tiles[id].fake && tiles[id].c === okey.c && tiles[id].n === okey.n;
+  const cell = (c, n) => c * 13 + n - 1;
+  const human = p => mode === 'ai' && p === 0;
+  const MIX_AI = [null, 'greedy', 'careful', 'counter'];
+  const MIX_WATCH = ['counter', 'greedy', 'careful', 'greedy'];
+  const styleOf = p => (styleSel.value === 'mixed' ? (mode === 'ai' ? MIX_AI : MIX_WATCH)[p] : styleSel.value);
+  const STY = {
+    greedy: { D: 0, take: 4, noise: 1 },
+    careful: { D: 12, take: 12, noise: 0.5 },
+    counter: { D: 6, take: null, noise: 0.5 }
+  };
+  const nameOf = p => (mode === 'ai' ? L.namesAi : L.namesWatch)[p];
+  const delay = () => ({ slow: 1300, normal: 700, fast: 250 })[speedSel.value] || 700;
+
+  function tileText(id) {
+    const t = tiles[id];
+    if (t.fake) return L.fakeShort;
+    return t.n;
+  }
+  function tileName(id) {
+    const t = tiles[id];
+    if (t.fake) return fmt(L.fakeName, { v: L.colors[okey.c] + ' ' + okey.n });
+    const base = L.colors[t.c] + ' ' + t.n;
+    return isWild(id) ? fmt(L.wildName, { v: base }) : base;
+  }
+  function tileHtml(id) {
+    const t = tiles[id];
+    const cls = t.fake ? 'fake' : 'c' + t.c;
+    return '<span class="ok-mini ' + cls + (isWild(id) ? ' is-okey' : '') + '">' + tileText(id) + '</span>';
+  }
+
+  /* ---------- el değerlendirme: per arama (derinlik öncelikli, ezberli) ---------- */
+  function countOf(ids) {
+    const cnt = new Int8Array(52);
+    let w = 0;
+    for (const id of ids) {
+      if (isWild(id)) { w++; continue; }
+      const e = eff(id);
+      cnt[cell(e.c, e.n)]++;
+    }
+    return { cnt, w };
+  }
+
+  function solve(cnt, w, pw) {
+    const c = cnt, memo = new Map();
+    const key = u => { let s = ''; for (let i = 0; i < 52; i++) s += c[i]; return s + u; };
+    function rec(u) {
+      let i = 0;
+      while (i < 52 && c[i] === 0) i++;
+      if (i === 52) return 0;
+      const k = key(u);
+      const m = memo.get(k);
+      if (m) return m.v;
+      const col = (i / 13) | 0, n = i % 13 + 1;
+      let best = -1, ch = null, v;
+      c[i]--;
+      v = rec(u);
+      if (v > best) { best = v; ch = { t: 'd', cells: [i], u: 0 }; }
+      const others = [0, 1, 2, 3].filter(x => x !== col);
+      for (let mask = 0; mask < 8; mask++) {
+        const sel = [];
+        let ok = true;
+        for (let b = 0; b < 3; b++) if (mask & (1 << b)) { const j = cell(others[b], n); if (c[j] > 0) sel.push(j); else { ok = false; break; } }
+        if (!ok) continue;
+        const r = 1 + sel.length;
+        for (let x = 0; x <= Math.min(u, 4 - r); x++) {
+          if (r + x < 3) continue;
+          sel.forEach(j => c[j]--);
+          v = 10 * r + rec(u - x);
+          sel.forEach(j => c[j]++);
+          if (v > best) { best = v; ch = { t: 'g', cells: [i].concat(sel), u: x }; }
+        }
+      }
+      {
+        const used = [];
+        let x = 0, reals = 1;
+        for (let k2 = n + 1; k2 <= 14; k2++) {
+          if (k2 === 14 && n === 1) break;
+          const j = k2 <= 13 ? cell(col, k2) : cell(col, 1);
+          if (k2 <= 13 && c[j] > 0) { c[j]--; used.push(j); reals++; }
+          else if (x < u) { x++; used.push(-1); }
+          else break;
+          if (k2 - n + 1 >= 3) {
+            v = 10 * reals + rec(u - x);
+            if (v > best) { best = v; ch = { t: 'r', cells: [i].concat(used), u: x }; }
+          }
+        }
+        used.forEach(j => { if (j >= 0) c[j]++; });
+      }
+      if (n === 1) {
+        const used = [];
+        let x = 0, reals = 1;
+        for (let k2 = 13; k2 >= 2; k2--) {
+          const j = cell(col, k2);
+          if (c[j] > 0) { c[j]--; used.push(j); reals++; }
+          else if (x < u) { x++; used.push(-1); }
+          else break;
+          if (used.length + 1 >= 3) {
+            v = 10 * reals + rec(u - x);
+            if (v > best) { best = v; ch = { t: 'w', cells: used.slice().reverse().concat([i]), u: x }; }
+          }
+        }
+        used.forEach(j => { if (j >= 0) c[j]++; });
+      }
+      if (pw) {
+        for (const o of others) {
+          const j = cell(o, n);
+          if (c[j] > 0) {
+            c[j]--;
+            v = pw('g', col, n, o) + rec(u);
+            c[j]++;
+            if (v > best) { best = v; ch = { t: 'p', cells: [i, j], u: 0 }; }
+          }
+        }
+        for (const d of [1, 2]) {
+          const k2 = n + d;
+          if (k2 > 13) continue;
+          const j = cell(col, k2);
+          if (c[j] > 0) {
+            c[j]--;
+            v = pw(d === 1 ? 'r1' : 'r2', col, n, col, k2) + rec(u);
+            c[j]++;
+            if (v > best) { best = v; ch = { t: 'p', cells: [i, j], u: 0 }; }
+          }
+        }
+      }
+      c[i]++;
+      memo.set(k, { v: best, ch });
+      return best;
+    }
+    const value = rec(w);
+    function walk() {
+      const out = [];
+      let u = w;
+      for (;;) {
+        let i = 0;
+        while (i < 52 && c[i] === 0) i++;
+        if (i === 52) break;
+        const m = memo.get(key(u));
+        if (!m) break;
+        m.ch.cells.forEach(j => { if (j >= 0) c[j]--; });
+        out.push(m.ch);
+        u -= m.ch.u;
+      }
+      out.forEach(m => m.cells.forEach(j => { if (j >= 0) c[j]++; }));
+      return { parts: out, leftWild: u };
+    }
+    return { value, walk };
+  }
+
+  function pairsPossible(cnt, w) {
+    let p = 0, s = 0;
+    for (let i = 0; i < 52; i++) { if (cnt[i] === 2) p++; else if (cnt[i] === 1) s++; }
+    const a = Math.min(w, s);
+    return p + a + Math.floor((w - a) / 2);
+  }
+
+  function valueOfCounts(cnt, w, pw) {
+    const v = 10 * w + solve(cnt, w, pw).value;
+    const pp = pairsPossible(cnt, w);
+    return pp >= 4 ? Math.max(v, pp * 16) : v;
+  }
+  const valueOf = (ids, pw) => { const q = countOf(ids); return valueOfCounts(q.cnt, q.w, pw); };
+
+  function canWin(ids) {
+    if (ids.length !== 14) return null;
+    const { cnt, w } = countOf(ids);
+    const real = 14 - w;
+    if (real > 0 && solve(cnt, w, null).value === 10 * real) return 'run';
+    if (pairsPossible(cnt, w) >= 7) return 'pair';
+    return null;
+  }
+
+  /* ---------- inanç: bir oyuncunun göremediği taşlar ---------- */
+  function unseenFor(p) {
+    const u = new Int8Array(52).fill(2);
+    const vis = new Set(hands[p]);
+    discards.forEach(d => d.forEach(id => vis.add(id)));
+    takenBy.forEach(t => t.forEach(id => vis.add(id)));
+    vis.add(indicator);
+    let fakeSeen = 0, wildSeen = 0;
+    vis.forEach(id => {
+      const t = tiles[id];
+      if (t.fake) { fakeSeen++; return; }
+      if (isWild(id)) { wildSeen++; return; }
+      u[cell(t.c, t.n)]--;
+    });
+    u[cell(okey.c, okey.n)] = 2 - fakeSeen;
+    for (let i = 0; i < 52; i++) if (u[i] < 0) u[i] = 0;
+    return { u, wildOut: 2 - wildSeen };
+  }
+
+  function partialFn(p, st) {
+    if (st !== 'counter') return k => (k === 'r2' ? 3 : 4);
+    const { u, wildOut } = unseenFor(p);
+    const U = (c, n) => { if (n < 1 || n > 14) return 0; return u[cell(c, n === 14 ? 1 : n)]; };
+    return (k, c1, n1, c2, n2) => {
+      let outs = wildOut;
+      if (k === 'g') { for (let c = 0; c < 4; c++) if (c !== c1 && c !== c2) outs += U(c, n1); }
+      else if (k === 'r1') outs += U(c1, n1 - 1) + U(c1, n2 + 1);
+      else outs += U(c1, n1 + 1);
+      return 1.5 * outs;
+    };
+  }
+
+  function expectedDraw(p, pw) {
+    const { u, wildOut } = unseenFor(p);
+    const { cnt, w } = countOf(hands[p]);
+    let total = wildOut, sum = 0;
+    for (let i = 0; i < 52; i++) total += u[i];
+    if (!total) return 0;
+    for (let i = 0; i < 52; i++) {
+      if (!u[i]) continue;
+      cnt[i]++;
+      sum += u[i] * valueOfCounts(cnt, w, pw);
+      cnt[i]--;
+    }
+    if (wildOut) sum += wildOut * valueOfCounts(cnt, w + 1, pw);
+    return sum / total;
+  }
+
+  function riskOf(id, p, D) {
+    if (!D) return 0;
+    const j = (p + 1) % 4, e = eff(id);
+    let s = 0;
+    for (const x of takenBy[j]) {
+      const f = eff(x);
+      if (f.n === e.n) s += 1;
+      else if (f.c === e.c && Math.abs(f.n - e.n) <= 2) s += 1;
+    }
+    for (const y of thrownBy[j]) {
+      const f = eff(y);
+      if (f.n === e.n || (f.c === e.c && Math.abs(f.n - e.n) <= 1)) s -= 0.5;
+    }
+    return Math.max(0, s) * D;
+  }
+
+  /* ---------- bot kararları ---------- */
+  function decideDraw(p) {
+    const st = styleOf(p), src = (p + 3) % 4, pile = discards[src];
+    const top = pile.length ? pile[pile.length - 1] : null;
+    if (top === null) return { take: false, why: fmt(L.whyNoPile, {}) };
+    if (deck.length === 0) return { take: true, why: '' };
+    const pw = partialFn(p, st);
+    const v0 = valueOf(hands[p], pw), v1 = valueOf(hands[p].concat([top]), pw);
+    if (isWild(top)) return { take: true, why: fmt(L.whyTakeWild, { t: tileHtml(top) }) };
+    if (st === 'counter') {
+      const E = expectedDraw(p, pw);
+      const take = v1 >= E + 2;
+      return { take, why: fmt(take ? L.whyCountTake : L.whyCountDeck, { t: tileHtml(top), v1: r1(v1), e: r1(E) }) };
+    }
+    const th = STY[st].take, take = v1 - v0 >= th;
+    return { take, why: fmt(take ? L.whyTake : L.whyDeck, { t: tileHtml(top), v0: r1(v0), v1: r1(v1), d: r1(v1 - v0), th }) };
+  }
+
+  function rankDiscards(p, st) {
+    const S = STY[st], pw = partialFn(p, st), hand = hands[p], seen = new Set(), cand = [];
+    for (const id of hand) {
+      if (isWild(id)) continue;
+      const e = eff(id), k = (tiles[id].fake ? 'f' : '') + e.c + '-' + e.n;
+      if (seen.has(k)) continue;
+      seen.add(k);
+      const rest = hand.filter(x => x !== id);
+      const v = valueOf(rest, pw), r = riskOf(id, p, S.D);
+      cand.push({ id, v, r, tot: v - r + Math.random() * S.noise });
+    }
+    if (!cand.length) cand.push({ id: hand[0], v: 0, r: 0, tot: 0 });
+    cand.sort((a, b) => b.tot - a.tot);
+    return cand;
+  }
+
+  function findWin(p) {
+    const hand = hands[p];
+    let found = null;
+    for (const id of hand) {
+      const type = canWin(hand.filter(x => x !== id));
+      if (type && (!found || (isWild(id) && !isWild(found.id)))) found = { id, type };
+    }
+    return found;
+  }
+
+  /* ---------- oyun akışı ---------- */
+  function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+  function newRound() {
+    token++;
+    round++;
+    deck = shuffle(tiles.map(t => t.id));
+    const ii = deck.findIndex(id => !tiles[id].fake);
+    indicator = deck.splice(ii, 1)[0];
+    const it = tiles[indicator];
+    okey = { c: it.c, n: it.n === 13 ? 1 : it.n + 1 };
+    hands = [[], [], [], []]; discards = [[], [], [], []];
+    takenBy = [[], [], [], []]; thrownBy = [[], [], [], []];
+    starter = (round - 1) % 4;
+    for (let p = 0; p < 4; p++) { const k = p === starter ? 15 : 14; for (let i = 0; i < k; i++) hands[p].push(deck.pop()); }
+    rack = new Array(26).fill(null);
+    selected = null; lastDrawn = null; winInfo = null;
+    arrange('run', true);
+    turn = starter; phase = 'discard';
+    logEl.innerHTML = '';
+    log(fmt(L.logRound, { r: round, t: tileHtml(indicator), o: okeyText(), s: nameOf(starter) }));
+    whyLog = [];
+    renderWhy();
+    newBtn.textContent = L.newRound;
+    startTurn();
+  }
+
+  function okeyText() { return '<span class="ok-mini c' + okey.c + ' is-okey">' + okey.n + '</span>'; }
+
+  function startTurn() {
+    if (phase === 'over') return;
+    const p = turn;
+    phase = hands[p].length >= 15 ? 'discard' : 'draw';
+    if (phase === 'draw' && deck.length === 0) { endRound(null); return; }
+    render();
+    if (human(p)) {
+      setStatus(phase === 'draw' ? L.stYourDraw : L.stYourDiscard);
+      return;
+    }
+    setStatus(fmt(L.stBotThinks, { n: nameOf(p) }));
+    const t = token;
+    setTimeout(() => { if (t === token) botAct(p); }, delay());
+  }
+
+  function botAct(p) {
+    if (phase === 'draw') {
+      const d = decideDraw(p);
+      doDraw(p, d.take ? 'pile' : 'deck');
+      explain(p, d.why, null);
+      phase = 'discard';
+      render();
+      const t = token;
+      setTimeout(() => { if (t === token) botDiscard(p); }, Math.max(150, delay() * 0.6));
+      return;
+    }
+    botDiscard(p);
+  }
+
+  function botDiscard(p) {
+    const win = findWin(p);
+    if (win) { finish(p, win.id, win.type); return; }
+    const st = styleOf(p), cand = rankDiscards(p, st);
+    const ch = cand[0];
+    doDiscard(p, ch.id);
+    explain(p, null, { cand, st });
+    next();
+  }
+
+  function next() {
+    turn = (turn + 1) % 4;
+    startTurn();
+  }
+
+  function doDraw(p, src) {
+    let id;
+    if (src === 'pile') {
+      const from = (p + 3) % 4;
+      id = discards[from].pop();
+      takenBy[p].push(id);
+      log(fmt(human(p) ? L.logTakeYou : L.logTake, { n: nameOf(p), f: nameOf(from), t: tileHtml(id) }));
+    } else {
+      id = deck.pop();
+      log(fmt(human(p) ? L.logDeckYou : L.logDeck, { n: nameOf(p), t: (human(p) || mode === 'watch') ? ' (' + tileHtml(id) + ')' : '' }));
+    }
+    hands[p].push(id);
+    if (p === 0) { placeInRack(id); lastDrawn = id; }
+    return id;
+  }
+
+  function doDiscard(p, id) {
+    hands[p] = hands[p].filter(x => x !== id);
+    discards[p].push(id);
+    thrownBy[p].push(id);
+    if (p === 0) { rack = rack.map(x => (x === id ? null : x)); if (selected === id) selected = null; }
+    log(fmt(human(p) ? L.logDiscardYou : L.logDiscard, { n: nameOf(p), t: tileHtml(id) }));
+  }
+
+  function finish(p, id, type) {
+    hands[p] = hands[p].filter(x => x !== id);
+    if (p === 0) rack = rack.map(x => (x === id ? null : x));
+    let pts = 2;
+    if (isWild(id)) pts *= 2;
+    if (type === 'pair') pts *= 2;
+    score[p] += pts;
+    wins[p]++;
+    phase = 'over';
+    token++;
+    winInfo = { p, id, type, pts };
+    const how = (type === 'pair' ? L.finPair : L.finRun) + (isWild(id) ? L.finWild : '');
+    log(fmt(human(p) ? L.logFinishYou : L.logFinish, { n: nameOf(p), how, pts, t: tileHtml(id) }));
+    log(fmt(L.logHand, { h: meldText(hands[p]) }));
+    setStatus(fmt(p === 0 && mode === 'ai' ? L.stYouWon : L.stBotWon, { n: nameOf(p), how, pts }), p === 0 && mode === 'ai' ? 'win' : 'lose');
+    newBtn.textContent = L.nextRound;
+    render();
+  }
+
+  function endRound() {
+    phase = 'over';
+    token++;
+    winInfo = null;
+    log(L.logDraw0);
+    setStatus(L.stDraw0);
+    newBtn.textContent = L.nextRound;
+    render();
+  }
+
+  /* ---------- ıstaka (sen) ---------- */
+  function placeInRack(id) {
+    if (rack.includes(id)) return;
+    let last = -1;
+    for (let k = 0; k < 26; k++) if (rack[k] !== null) last = k;
+    let i = rack.indexOf(null, last + 1);
+    if (i < 0) i = rack.indexOf(null);
+    rack[i] = id;
+  }
+
+  function partsOf(ids, how) {
+    const groups = [];
+    const pool = {}, wilds = [];
+    ids.forEach(id => { if (isWild(id)) { wilds.push(id); return; } const e = eff(id), k = cell(e.c, e.n); (pool[k] = pool[k] || []).push(id); });
+    const take = k => pool[k].pop();
+    if (how === 'pair') {
+      const pairs = [], singles = [];
+      Object.keys(pool).sort((a, b) => a - b).forEach(k => { const a = pool[k]; if (a.length === 2) pairs.push(a.slice()); else singles.push(a[0]); });
+      singles.forEach(s => { if (wilds.length) pairs.push([s, wilds.pop()]); else groups.push([s]); });
+      while (wilds.length >= 2) pairs.push([wilds.pop(), wilds.pop()]);
+      return pairs.concat(groups, wilds.map(x => [x]));
+    }
+    const { cnt, w } = countOf(ids);
+    const res = solve(cnt, w, k => (k === 'r2' ? 3 : 4)).walk();
+    const melds = [], partial = [], single = [];
+    res.parts.forEach(m => {
+      const g = m.cells.map(j => (j >= 0 ? take(j) : wilds.pop()));
+      for (let x = 0; x < (m.t === 'g' ? m.u : 0); x++) g.push(wilds.pop());
+      if (m.t === 'd') single.push(g[0]); else if (m.t === 'p') partial.push(g); else melds.push(g);
+    });
+    const out = melds.concat(partial);
+    single.sort((a, b) => (eff(a).c - eff(b).c) || (eff(a).n - eff(b).n));
+    if (single.length) out.push(single);
+    if (wilds.length) out.push(wilds.slice());
+    return out;
+  }
+
+  function arrange(how, quiet) {
+    const ids = hands[0].slice();
+    const groups = partsOf(ids, how);
+    const next = new Array(26).fill(null);
+    let pos = 0, gapsLeft = 26 - ids.length;
+    groups.forEach(g => {
+      if (pos < 13 && pos + g.length > 13 && g.length <= 13 && gapsLeft >= 13 - pos) { gapsLeft -= 13 - pos; pos = 13; }
+      g.forEach(id => { next[pos++] = id; });
+      if (gapsLeft > 0 && pos < 26) { pos++; gapsLeft--; }
+    });
+    let k = 0;
+    ids.forEach(id => { if (!next.includes(id)) { while (next[k] !== null) k++; next[k] = id; } });
+    rack = next;
+    if (!quiet) render();
+  }
+
+  function meldText(ids) {
+    return partsOf(ids, canWin(ids) === 'pair' ? 'pair' : 'run').map(g => g.map(tileHtml).join('')).join(' · ');
+  }
+
+  function rackClick(i) {
+    if (mode !== 'ai') return;
+    const id = rack[i];
+    if (selected === null) { if (id !== null) selected = id; render(); return; }
+    const from = rack.indexOf(selected);
+    if (id === selected) { selected = null; render(); return; }
+    rack[i] = selected; rack[from] = id;
+    selected = null;
+    render();
+  }
+
+  function humanDraw(src) {
+    if (!human(turn) || phase !== 'draw') return;
+    if (src === 'pile' && !discards[3].length) return;
+    if (src === 'deck' && !deck.length) return;
+    const id = doDraw(0, src);
+    phase = 'discard';
+    selected = null;
+    render();
+    setStatus(fmt(src === 'pile' ? L.stTook : L.stDrew, { t: tileHtml(id) }) + ' ' + L.stYourDiscard);
+  }
+
+  function humanDiscard() {
+    if (!human(turn) || phase !== 'discard') return;
+    if (selected === null) { setStatus(L.stPickFirst); return; }
+    doDiscard(0, selected);
+    selected = null;
+    next();
+  }
+
+  function humanFinish() {
+    if (!human(turn) || phase !== 'discard') return;
+    if (selected === null) { setStatus(L.stPickFinish); return; }
+    const rest = hands[0].filter(x => x !== selected);
+    const type = canWin(rest);
+    if (!type) { setStatus(fmt(L.stNoFinish, { t: tileHtml(selected) }), 'lose'); return; }
+    finish(0, selected, type);
+  }
+
+  function humanTip() {
+    if (!human(turn) || phase !== 'discard') { setStatus(L.stTipWhen); return; }
+    const win = findWin(0);
+    if (win) { setStatus(fmt(L.stTipWin, { t: tileHtml(win.id) }), 'win'); return; }
+    const cand = rankDiscards(0, 'counter');
+    setStatus(fmt(L.stTip, { t: tileHtml(cand[0].id), v: r1(cand[0].v) }));
+  }
+
+  /* ---------- gerekçe paneli ---------- */
+  function explain(p, drawWhy, dis) {
+    if (!whyOn) return;
+    const st = styleOf(p);
+    let html = '<p class="ok-why-head">' + fmt(L.whyHead, { n: nameOf(p), s: L.styles[st] }) + '</p>';
+    if (drawWhy) html += '<p>' + drawWhy + '</p>';
+    if (dis) {
+      const open = mode === 'watch';
+      const rows = open ? dis.cand.slice(0, 6) : [dis.cand[0]];
+      html += '<table><tr><th>' + L.whyTile + '</th><th>' + L.whyV + '</th><th>' + L.whyRisk + '</th><th>' + L.whyTot + '</th></tr>';
+      rows.forEach((c, k) => { html += '<tr' + (k === 0 ? ' class="is-chosen"' : '') + '><td>' + tileHtml(c.id) + '</td><td>' + r1(c.v) + '</td><td>' + (c.r ? '−' + r1(c.r) : '0') + '</td><td>' + r1(c.v - c.r) + '</td></tr>'; });
+      html += '</table>';
+      if (!open) html += '<p class="ok-why-note">' + fmt(L.whyHidden, { k: dis.cand.length, m: dis.cand.length > 1 ? r1(dis.cand[0].tot - dis.cand[1].tot) : '—' }) + '</p>';
+    }
+    whyLog.unshift(html);
+    whyLog = whyLog.slice(0, 2);
+    renderWhy();
+  }
+  function renderWhy() {
+    whyEl.hidden = !whyOn;
+    root.classList.toggle('ok-why-on', whyOn);
+    whyEl.innerHTML = whyLog.length ? whyLog.map((h, i) => '<div class="' + (i ? 'ok-old' : '') + '">' + h + '</div>').join('') : '<p>' + L.whyEmpty + '</p>';
+  }
+
+  /* ---------- çizim ---------- */
+  function tileButton(id, extra) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    const t = tiles[id];
+    b.className = 'ok-tile ' + (t.fake ? 'fake' : 'c' + t.c) + (isWild(id) ? ' is-okey' : '') + (extra ? ' ' + extra : '');
+    b.textContent = tileText(id);
+    b.setAttribute('aria-label', tileName(id));
+    b.title = tileName(id);
+    return b;
+  }
+  function smallTile(id) {
+    const s = document.createElement('span');
+    const t = tiles[id];
+    s.className = 'ok-small ' + (t.fake ? 'fake' : 'c' + t.c) + (isWild(id) ? ' is-okey' : '');
+    s.textContent = tileText(id);
+    s.title = tileName(id);
+    return s;
+  }
+
+  function render() {
+    roundChip.textContent = round;
+    deckChip.textContent = deck.length;
+    deckCount.textContent = deck.length;
+    indEl.innerHTML = '';
+    if (round) {
+      const it = tileButton(indicator, 'is-indicator');
+      it.disabled = true;
+      indEl.appendChild(it);
+      okeyInfo.innerHTML = fmt(L.okeyIs, { o: okeyText() });
+    }
+    const myDraw = human(turn) && phase === 'draw';
+    deckBtn.disabled = !myDraw || !deck.length;
+    deckBtn.classList.toggle('is-target', myDraw && deck.length > 0);
+    for (let p = 1; p < 4; p++) {
+      const s = seats[p];
+      const open = mode === 'watch' || phase === 'over';
+      s.querySelector('.ok-seat-label').innerHTML = nameOf(p) + ' <small>' + L.styles[styleOf(p)] + '</small> · ' + hands[p].length;
+      s.classList.toggle('is-turn', turn === p && phase !== 'over');
+      const box = s.querySelector('.ok-seat-tiles');
+      box.innerHTML = '';
+      if (open) partsOf(hands[p], 'run').forEach(g => { g.forEach(id => box.appendChild(smallTile(id))); const gap = document.createElement('span'); gap.className = 'ok-gap'; box.appendChild(gap); });
+      else { const back = document.createElement('span'); back.className = 'ok-back'; back.textContent = hands[p].length; box.appendChild(back); }
+    }
+    meLabel.innerHTML = nameOf(0) + (mode === 'watch' ? ' <small>' + L.styles[styleOf(0)] + '</small>' : '') + ' · ' + hands[0].length;
+    meLabel.classList.toggle('is-turn', turn === 0 && phase !== 'over');
+    for (let p = 0; p < 4; p++) {
+      const box = piles[p];
+      box.innerHTML = '';
+      const d = discards[p];
+      if (d.length) {
+        const b = tileButton(d[d.length - 1]);
+        const can = p === 3 && myDraw;
+        b.disabled = !can;
+        if (can) { b.classList.add('is-target'); b.addEventListener('click', () => humanDraw('pile')); b.setAttribute('aria-label', fmt(L.takeAria, { t: tileName(d[d.length - 1]) })); }
+        box.appendChild(b);
+      } else {
+        const e = document.createElement('span');
+        e.className = 'ok-empty';
+        box.appendChild(e);
+      }
+      const cap = document.createElement('span');
+      cap.className = 'ok-pile-cap';
+      cap.textContent = fmt(L.pileCap, { n: nameOf(p), k: d.length });
+      box.appendChild(cap);
+    }
+    if (mode === 'watch') arrangeQuiet();
+    rackEl.innerHTML = '';
+    for (let i = 0; i < 26; i++) {
+      const id = rack[i];
+      let b;
+      if (id === null) {
+        b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'ok-slot';
+        b.setAttribute('aria-label', fmt(L.slotAria, { k: i + 1 }));
+        b.disabled = selected === null || mode !== 'ai';
+      } else {
+        b = tileButton(id, (selected === id ? 'is-selected' : '') + (lastDrawn === id && phase !== 'over' ? ' is-new' : ''));
+        b.disabled = mode !== 'ai';
+        b.addEventListener('dblclick', () => { selected = id; if (human(turn) && phase === 'discard') humanDiscard(); });
+      }
+      b.addEventListener('click', () => rackClick(i));
+      rackEl.appendChild(b);
+    }
+    const myDiscard = human(turn) && phase === 'discard';
+    btnDrop.disabled = !myDiscard || selected === null;
+    btnFinish.disabled = !myDiscard || selected === null;
+    btnTip.disabled = !myDiscard;
+    btnRun.disabled = btnPair.disabled = mode !== 'ai' || !round;
+    hintEl.textContent = mode !== 'ai' ? L.hintWatch : myDraw ? L.hintDraw : myDiscard ? L.hintDiscard : phase === 'over' ? L.hintOver : L.hintWait;
+    renderTally();
+  }
+  function arrangeQuiet() {
+    const ids = hands[0];
+    if (ids.length === rack.filter(x => x !== null).length && ids.every(id => rack.includes(id))) return;
+    arrange('run', true);
+  }
+
+  function renderTally() {
+    let h = '<tr><th></th><th>' + L.thPoints + '</th><th>' + L.thWins + '</th></tr>';
+    for (let p = 0; p < 4; p++) h += '<tr' + (turn === p && phase !== 'over' ? ' class="is-turn"' : '') + '><th>' + nameOf(p) + '</th><td>' + score[p] + '</td><td>' + wins[p] + '</td></tr>';
+    tallyEl.innerHTML = h;
+  }
+
+  function setStatus(html, kind) {
+    statusEl.innerHTML = html;
+    statusEl.className = 'ok-status' + (kind ? ' ' + kind : '');
+  }
+  function log(html) {
+    const li = document.createElement('li');
+    li.innerHTML = html;
+    logEl.insertBefore(li, logEl.firstChild);
+    while (logEl.children.length > 40) logEl.removeChild(logEl.lastChild);
+  }
+
+  /* ---------- olaylar ---------- */
+  deckBtn.addEventListener('click', () => humanDraw('deck'));
+  btnDrop.addEventListener('click', humanDiscard);
+  btnFinish.addEventListener('click', humanFinish);
+  btnTip.addEventListener('click', humanTip);
+  btnRun.addEventListener('click', () => arrange('run'));
+  btnPair.addEventListener('click', () => arrange('pair'));
+  newBtn.addEventListener('click', () => newRound());
+  modeSel.addEventListener('change', () => { mode = modeSel.value; score = [0, 0, 0, 0]; wins = [0, 0, 0, 0]; round = 0; newRound(); });
+  styleSel.addEventListener('change', () => render());
+  whyToggle.addEventListener('change', () => { whyOn = whyToggle.checked; renderWhy(); });
+  root.addEventListener('keydown', e => {
+    if (e.target.closest('dialog, select')) return;
+    if (!human(turn)) return;
+    if (e.key === 'Delete' || e.key === 'Backspace') { if (phase === 'discard') { e.preventDefault(); humanDiscard(); } }
+  });
+
+
+  mode = modeSel.value;
+  renderWhy();
+  newRound();
+})();
+</script>
+<script src="deck/oyun.js"></script>

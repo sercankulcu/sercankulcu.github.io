@@ -70,7 +70,10 @@ COURSE_GAMES = {
                 'Age of Çotanak', 'Minimaks yapay zekâya karşı topraklarını genişlet, rakip hücreleri ele geçir.'),
                ('🃏', '/files/agt/sunumlar/Bolum_01_Pisti.html', 'Pişti',
                 'The Turkish card game Pişti against bots with three playing styles.',
-                'Pişti', 'Üç farklı oyun tarzı olan botlara karşı pişti oyna.')],
+                'Pişti', 'Üç farklı oyun tarzı olan botlara karşı pişti oyna.'),
+               ('🀄', '/files/agt/sunumlar/Bolum_01_Okey.html', 'Okey',
+                'Four-player Okey against bots that count unseen tiles and weigh draws by expected value.',
+                'Okey', 'Görülmeyen taşları sayan ve beklenen değerle karar veren botlara karşı dört kişilik okey.')],
 }
 
 
