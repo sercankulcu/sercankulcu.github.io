@@ -2,7 +2,7 @@ const CACHE_PREFIX = "my-pwa-sercan-cache-";
 const CACHE_VERSION = "v31";
 const CACHE_NAME = `${CACHE_PREFIX}${CACHE_VERSION}`;
 
-const LIB_CACHE = "sercan-libs-v1";
+const LIB_CACHE = "sercan-libs-v2";
 const LIB_HOSTS = ["cdnjs.cloudflare.com", "cdn.jsdelivr.net", "esm.sh"];
 
 const PRECACHE_URLS = [
@@ -215,7 +215,9 @@ async function cacheFirst(request, cacheName) {
   const cache = await caches.open(cacheName);
   const cachedResponse = await cache.match(request);
 
-  if (cachedResponse) {
+  /* A CORS request (script with crossorigin + integrity) cannot use an opaque copy stored by an
+     older no-CORS load: the browser rejects it. Fetch a fresh copy and store that instead. */
+  if (cachedResponse && !(request.mode === "cors" && cachedResponse.type === "opaque")) {
     return cachedResponse;
   }
 
