@@ -176,6 +176,17 @@
       }
     };
     s.textC = function (cx, y, str, c) { s.text(Math.round(cx - (String(str).length * 4 - 1) / 2), y, str, c); };
+    /* the same font at k times the size, for titles */
+    s.textK = function (x, y, str, c, k) {
+      str = String(str).toUpperCase();
+      for (var i = 0; i < str.length; i++) {
+        var g = GLYPH[str[i]] || GLYPH["?"];
+        for (var r = 0; r < 5; r++) {
+          var bits = g.charCodeAt(r) - 48;
+          for (var b = 0; b < 3; b++) if (bits & (4 >> b)) s.rect(x + (i * 4 + b) * k, y + r * k, x + (i * 4 + b + 1) * k, y + (r + 1) * k, c);
+        }
+      }
+    };
     s.bevel = function (x0, y0, x1, y1, inset) {
       s.rect(x0, y0, x1, y1, C.silver);
       var a = inset ? C.dark : C.white, b = inset ? C.white : C.dark;

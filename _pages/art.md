@@ -124,4 +124,22 @@ There is also a separate set of [WebGL studies](/art/webgl/) made with three.js,
     <span class="art-meta">An empty office at night: files going to a floppy, the time left jumping from minutes to hours and settling on five seconds that never pass, snow outside · 50 colours · 48 s loop</span>
   </a>
 
+  <a class="art-card" href="/art/installing/">
+    <img src="/images/art/installing.png" alt="A sitting room in low Sunday sun with dust in the light, a beige computer asking for disk 3 of 7 and only two floppy disks on the desk, drawn in pixels" loading="lazy" width="960" height="540">
+    <span class="art-title">Installing, Sunday 4 PM</span>
+    <span class="art-meta">A sitting room on a Sunday afternoon: dust turning in the low sun, an install asking for disk 3 of 7, and only disks 1 and 2 on the desk · 47 colours · 48 s loop</span>
+  </a>
+
+  <a class="art-card" href="/art/dialling/">
+    <img src="/images/art/dialling.png" alt="An attic room on a summer night with an open window, a crescent moon, a modem with red lights and a CRT showing a dial-up connection, drawn in pixels" loading="lazy" width="960" height="540">
+    <span class="art-title">Dialling, 1 AM</span>
+    <span class="art-meta">An attic on a summer night: the modem dials, screeches, gets no answer and counts down to try again, while crickets sing through the open window · 45 colours · 48 s loop</span>
+  </a>
+
+  <a class="art-card" href="/art/printing/">
+    <img src="/images/art/printing.png" alt="A teachers' room at dusk with a CRT showing a print queue in error, an inkjet printer with a blinking light and a flickering street lamp outside, drawn in pixels" loading="lazy" width="960" height="540">
+    <span class="art-title">Printing, 6 PM</span>
+    <span class="art-meta">A teachers' room on a winter evening: an exam stuck in the print queue, an inkjet that hums and tries and gives no page, a street lamp flickering on outside · 48 colours · 48 s loop</span>
+  </a>
+
 </div>
