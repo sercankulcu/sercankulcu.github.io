@@ -115,7 +115,7 @@ Bellek yöneticisi, süreçlerin belleği güvenle paylaşmasını sağlar. Böl
 
 Sanal bellek, süreçlerin fiziksel bellekten büyük adres alanlarıyla çalışmasını sağlar. Bu bölümde talebe bağlı sayfalama ve sayfa hatasının işlenmesi, yazınca kopyalama, bellek eşlemeli dosyalar, FIFO, OPT, LRU, saat ve yaşlandırma gibi sayfa yer değiştirme algoritmaları ve Belady anomalisi, çalışma kümesi ve WSClock, çerçeve tahsisi, thrashing, buddy ve slab ayırıcılarıyla çekirdek belleği ve Linux ile Windows'taki uygulamalar incelenir.
 
-- [🖼️ Sunum](/files/os/sunumlar/Bolum_09_Sanal_Bellek.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/os/pdf/Bolum_09_Sanal_Bellek.pdf) · [📖 Ders notu](/files/os/notlar/Bolum_09_Sanal_Bellek_Ders_Notu.html) · [📝 Sorular](/files/os/sunumlar/Bolum_09_Sanal_Bellek_Calisma_Sorulari.html) · [💻 Kod (C)](https://github.com/sercankulcu/operating-systems-labs/tree/main/Bolum09) · [🧪 Laboratuvar (C)](https://github.com/sercankulcu/operating-systems-labs/tree/main/lab09)
+- [🖼️ Sunum](/files/os/sunumlar/Bolum_09_Sanal_Bellek.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/os/pdf/Bolum_09_Sanal_Bellek.pdf) · [📖 Ders notu](/files/os/notlar/Bolum_09_Sanal_Bellek_Ders_Notu.html) · [📝 Sorular](/files/os/sunumlar/Bolum_09_Sanal_Bellek_Calisma_Sorulari.html) · [💻 Kod (C)](https://github.com/sercankulcu/operating-systems-labs/tree/main/Bolum09) · [🧪 Laboratuvar (C)](https://github.com/sercankulcu/operating-systems-labs/tree/main/lab09) · [▶️ Video](https://youtu.be/cQZuzch6ttY)
 - 🕹️ **Simülatörler:** [Sayfa Yer Değiştirme Simülatörü](/files/os/sunumlar/Bolum_09_Page_Replacement.html) · [Sayfalama ve Adres Çevirisi Simülatörü](/files/os/sunumlar/Bolum_09_Address_Translation.html)
 
 ---
@@ -161,7 +161,7 @@ Güvenlik; gizlilik, bütünlük ve erişilebilirliği tehditlere karşı koruma
 
 İşletim sistemi tasarımı, birbiriyle çatışan hedefler arasında denge kurmayı gerektirir. Bölüm; arayüz tasarımının ilkelerini, sistem yapısı seçeneklerinin ödünleşimlerini, mekanizma ile politikanın ayrılmasını, adlandırma ve bağlama zamanını, dolaylılık ve yeniden kullanım gibi teknikleri, önbelleğe alma ve yerellikle performansı, büyük yazılım projelerinin yönetimini, çekirdek kodunun test edilmesi ve hata ayıklama araçlarını ve işletim sistemlerindeki güncel eğilimleri ele alır.
 
-- [🖼️ Sunum](/files/os/sunumlar/Bolum_14_Isletim_Sistemi_Tasarimi.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/os/pdf/Bolum_14_Isletim_Sistemi_Tasarimi.pdf) · [📖 Ders notu](/files/os/notlar/Bolum_14_Isletim_Sistemi_Tasarimi_Ders_Notu.html) · [📝 Sorular](/files/os/sunumlar/Bolum_14_Isletim_Sistemi_Tasarimi_Calisma_Sorulari.html) · [💻 Kod (C)](https://github.com/sercankulcu/operating-systems-labs/tree/main/Bolum14)
+- [🖼️ Sunum](/files/os/sunumlar/Bolum_14_Isletim_Sistemi_Tasarimi.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/os/pdf/Bolum_14_Isletim_Sistemi_Tasarimi.pdf) · [📖 Ders notu](/files/os/notlar/Bolum_14_Isletim_Sistemi_Tasarimi_Ders_Notu.html) · [📝 Sorular](/files/os/sunumlar/Bolum_14_Isletim_Sistemi_Tasarimi_Calisma_Sorulari.html) · [💻 Kod (C)](https://github.com/sercankulcu/operating-systems-labs/tree/main/Bolum14) · [▶️ Video](https://youtu.be/GV9AY43pOhM)
 
 ---
 
@@ -169,7 +169,7 @@ Güvenlik; gizlilik, bütünlük ve erişilebilirliği tehditlere karşı koruma
 
 Linux, dersin kavramlarını gerçek bir sistemde bir arada gösterir. Bu bölümde UNIX'ten Linux'a gelişim, kabuk ve boru hatları, çekirdek yapısı ve modüller, task_struct, sinyaller ve clone, EEVDF çizelgeleyicisi ve systemd ile açılış, sanal adres alanı ve SLUB ayırıcısı, aygıt dosyaları ve blok katmanı, VFS, ext4 ve /proc, izin hesapları, ad alanları ve cgroups ile konteynerler ve Android'in Linux üzerine kurduğu yapı incelenir.
 
-- [🖼️ Sunum](/files/os/sunumlar/Bolum_15_Linux.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/os/pdf/Bolum_15_Linux.pdf) · [📖 Ders notu](/files/os/notlar/Bolum_15_Linux_Ders_Notu.html) · [📝 Sorular](/files/os/sunumlar/Bolum_15_Linux_Calisma_Sorulari.html) · [💻 Kod (C)](https://github.com/sercankulcu/operating-systems-labs/tree/main/Bolum15)
+- [🖼️ Sunum](/files/os/sunumlar/Bolum_15_Linux.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/os/pdf/Bolum_15_Linux.pdf) · [📖 Ders notu](/files/os/notlar/Bolum_15_Linux_Ders_Notu.html) · [📝 Sorular](/files/os/sunumlar/Bolum_15_Linux_Calisma_Sorulari.html) · [💻 Kod (C)](https://github.com/sercankulcu/operating-systems-labs/tree/main/Bolum15) · [▶️ Video](https://youtu.be/ZLHyt3Zv2I8)
 - 🕹️ **Simülatörler:** [Linux Süreç Gezgini](/files/os/sunumlar/Bolum_15_Linux_Process_Explorer.html)
 
 </div>
