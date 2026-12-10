@@ -119,7 +119,7 @@ def build():
     items, out, cards, n = [], [], [], 0
     for gi, gname, accent, genre, games in GROUPS:
         out.append('<h2 class="games-group">%s %s</h2>' % (gi, e(gname)))
-        out.append('<div class="games-grid">')
+        out.append('<div class="games-grid" style="%s">' % (A.TINT % ((accent,) * 4)))
         for ico, name, lang in games:
             title, excerpt = read_meta(name)
             url = '/game/%s/' % name

@@ -97,6 +97,8 @@ def update_front_matter(url, add, path=None, managed=MANAGED):
         print('yazildi', os.path.relpath(path, REPO))
 
 
+TINT = '--tint:%s;--tint-bg:%s26;--tint-bg-dark:%s3d;--tint-line:%s4d'
+
 HUB_CSS = """
 .apps-intro { font-size: 1.05em; margin: 0 0 1.6em; }
 .apps-group { margin: 2em 0 .8em; font-size: 1.15em; }
@@ -180,7 +182,7 @@ def build():
     items, out, cards, n = [], [], [], 0
     for gi, gname, accent, category, files, apps in GROUPS:
         out.append('<h2 class="apps-group">%s %s</h2>' % (gi, e(gname)))
-        out.append('<div class="apps-grid">')
+        out.append('<div class="apps-grid" style="%s">' % (TINT % ((accent,) * 4)))
         for ico, url in apps:
             if url in EXTERNAL:
                 name, desc = EXTERNAL[url]

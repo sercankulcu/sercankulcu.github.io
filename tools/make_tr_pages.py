@@ -427,7 +427,7 @@ def hubs():
                 name = M.TR_TITLES.get(url, A.read_meta(url)[0])
                 items.append((T.tr_url(url), name))
                 cards.append(card(T.tr_url(url), ico, name, card_desc(T.APPS[url][2])))
-        out.append('<h2 class="apps-group">%s %s</h2>\n<div class="apps-grid">\n%s\n</div>' % (gi, A.e(gtr), '\n'.join(cards)))
+        out.append('<h2 class="apps-group">%s %s</h2>\n<div class="apps-grid" style="%s">\n%s\n</div>' % (gi, A.e(gtr), A.TINT % ((accent,) * 4), '\n'.join(cards)))
     tools_hub = """---
 layout: archive
 permalink: %s
@@ -465,7 +465,7 @@ dosyalarınız kendi cihazınızda işlenir, hiçbir sunucuya yüklenmez. Üyeli
             n += 1
             items.append((url, title_tr))
             cards.append(card(url, ico, title_tr, desc_tr))
-        out.append('<h2 class="apps-group">%s %s</h2>\n<div class="apps-grid">\n%s\n</div>' % (gi, A.e(gtr), '\n'.join(cards)))
+        out.append('<h2 class="apps-group">%s %s</h2>\n<div class="apps-grid" style="%s">\n%s\n</div>' % (gi, A.e(gtr), A.TINT % ((accent,) * 4), '\n'.join(cards)))
     games_hub = """---
 layout: archive
 permalink: %s

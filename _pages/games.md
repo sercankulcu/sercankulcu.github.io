@@ -15,7 +15,7 @@ No download, no sign-up. The word games use Turkish words.
 <a href="/game/tr/" hreflang="tr" lang="tr">Türkçe</a></p>
 
 <h2 class="games-group">🎮 Arcade &amp; action</h2>
-<div class="games-grid">
+<div class="games-grid" style="--tint:#c0392b;--tint-bg:#c0392b26;--tint-bg-dark:#c0392b3d;--tint-line:#c0392b4d">
 <a class="app-card" href="/game/car-race/"><span class="app-head"><span class="app-ico" aria-hidden="true">🏎️</span>Retro Car Race</span><span class="app-desc">Three-lane retro racer: swerve past cars and road blocks, chain near-miss dodges into combos up to x8, and keep a top-five score list. Keys or taps.</span></a>
 <a class="app-card" href="/game/basketball/"><span class="app-head"><span class="app-ico" aria-hidden="true">🏀</span>Basketball</span><span class="app-desc">30-second basketball: swipe or use the arrow keys to shoot, a dotted path turns green when the shot will go in, and streaks add bonus points.</span></a>
 <a class="app-card" href="/game/fastreflex/"><span class="app-head"><span class="app-ico" aria-hidden="true">⚡</span>Fast Reflex</span><span class="app-desc">Tap rabbits and turtles fast but leave crows and hedgehogs alone. 30-second rounds in Easy or Hard mode; quicker taps score more and your best is saved.</span></a>
@@ -24,7 +24,7 @@ No download, no sign-up. The word games use Turkish words.
 <a class="app-card" href="/game/en/floppy-bird/"><span class="app-head"><span class="app-ico" aria-hidden="true">🐦</span>Floppy Bird</span><span class="app-desc">Tap or press Space to flap through the gaps between the pipes. Each pipe is a point; how far can you fly? Your best score is kept.</span></a>
 </div>
 <h2 class="games-group">🧠 Puzzle &amp; logic</h2>
-<div class="games-grid">
+<div class="games-grid" style="--tint:#2f8a6b;--tint-bg:#2f8a6b26;--tint-bg-dark:#2f8a6b3d;--tint-line:#2f8a6b4d">
 <a class="app-card" href="/game/minesweeper/"><span class="app-head"><span class="app-ico" aria-hidden="true">💣</span>Minesweeper</span><span class="app-desc">Classic Minesweeper in a retro window: Beginner, Intermediate and Expert boards, a safe first click, chording, flag mode, fit-to-screen and best times.</span></a>
 <a class="app-card" href="/game/sudoku/"><span class="app-head"><span class="app-ico" aria-hidden="true">🔢</span>Sudoku</span><span class="app-desc">Classic Sudoku with a unique solution every time: four difficulty levels, pencil notes, hints, undo and redo, a three-mistake limit and best times.</span></a>
 <a class="app-card" href="/game/connections/"><span class="app-head"><span class="app-ico" aria-hidden="true">🧩</span>Connections</span><span class="app-desc">Sort 16 English words into four hidden groups with four mistakes allowed. A daily puzzle for everyone, free play from 47 categories, shareable results.</span></a>
@@ -35,7 +35,7 @@ No download, no sign-up. The word games use Turkish words.
 <a class="app-card" href="/game/en/battleship/"><span class="app-head"><span class="app-ico" aria-hidden="true">⚓</span>Battleship</span><span class="app-desc">Place your fleet, rotate or move ships, then sink the computer&#x27;s hidden ships before it sinks yours. Play on a phone or a computer, no sign-up.</span></a>
 </div>
 <h2 class="games-group">🔤 Word games</h2>
-<div class="games-grid">
+<div class="games-grid" style="--tint:#1f6fb2;--tint-bg:#1f6fb226;--tint-bg-dark:#1f6fb23d;--tint-line:#1f6fb24d">
 <a class="app-card" href="/game/en/five-letters/"><span class="app-head"><span class="app-ico" aria-hidden="true">5️⃣</span>Five Letters</span><span class="app-desc">Guess the five-letter Turkish word in six tries; colours show right and misplaced letters. A new daily puzzle, free play mode and a shareable result.</span></a>
 <a class="app-card" href="/game/en/six-letters/"><span class="app-head"><span class="app-ico" aria-hidden="true">6️⃣</span>Six Letters</span><span class="app-desc">A harder Turkish Wordle: guess the six-letter word in six tries with an on-screen Turkish keyboard. Daily puzzle, free play and separate streaks.</span></a>
 <a class="app-card" href="/game/en/one-word/"><span class="app-head"><span class="app-ico" aria-hidden="true">🔤</span>One Word</span><span class="app-desc">Build as many Turkish words as you can from seven letters before the 30-second clock runs out. Longer words score more; your best score is kept.</span></a>
@@ -44,7 +44,7 @@ No download, no sign-up. The word games use Turkish words.
 <a class="app-card" href="/game/en/boggle/"><span class="app-head"><span class="app-ico" aria-hidden="true">🔡</span>Boggle</span><span class="app-desc">Find as many Turkish words as you can on a 4×4 letter grid in three minutes: trace adjacent letters or type them. Longer words score more.</span></a>
 </div>
 <h2 class="games-group">🎓 Quiz &amp; brain training</h2>
-<div class="games-grid">
+<div class="games-grid" style="--tint:#e08a00;--tint-bg:#e08a0026;--tint-bg-dark:#e08a003d;--tint-line:#e08a004d">
 <a class="app-card" href="/game/flagquiz/"><span class="app-head"><span class="app-ico" aria-hidden="true">🏳️</span>Flag Quiz</span><span class="app-desc">Name the flags of 197 countries in 10-question rounds at three levels. Look-alike flags never share a question, keys 1–4 answer, best score per level.</span></a>
 <a class="app-card" href="/game/mathmaster/"><span class="app-head"><span class="app-ico" aria-hidden="true">➗</span>Math Master</span><span class="app-desc">Solve arithmetic on a number pad for two minutes: each correct answer scores 10 plus a streak bonus up to 10. Wrong costs 2, skip 1; best score is saved.</span></a>
 <a class="app-card" href="/game/en/millionaire/"><span class="app-head"><span class="app-ico" aria-hidden="true">💰</span>Millionaire</span><span class="app-desc">Answer 10 questions from easy to hard for the top prize, with 50:50, ask the audience and phone a friend lifelines. Safe levels keep winnings.</span></a>
@@ -55,7 +55,7 @@ No download, no sign-up. The word games use Turkish words.
 <a class="app-card" href="/game/en/turkiye-geography-quiz/"><span class="app-head"><span class="app-ico" aria-hidden="true">🗺️</span>Türkiye Geography Quiz</span><span class="app-desc">A timed quiz on Türkiye&#x27;s provinces, regions, mountains, rivers, lakes and history. Pick a category or play them all; your best score is kept.</span></a>
 </div>
 <h2 class="games-group">🎲 Classic &amp; casual</h2>
-<div class="games-grid">
+<div class="games-grid" style="--tint:#7b3fa0;--tint-bg:#7b3fa026;--tint-bg-dark:#7b3fa03d;--tint-line:#7b3fa04d">
 <a class="app-card" href="/game/yazitura/"><span class="app-head"><span class="app-ico" aria-hidden="true">🪙</span>Coin Flip</span><span class="app-desc">Coin flip with a Turkish lira: guess heads or tails, track accuracy, runs and your last 20 flips, and simulate thousands of flips to see chance at work.</span></a>
 <a class="app-card" href="/game/connectfour/"><span class="app-head"><span class="app-ico" aria-hidden="true">🔴</span>Connect Four</span><span class="app-desc">Drop discs to connect four against a friend on one device or the computer at Easy, Medium or Hard. Pick colour and who starts; the match score is kept.</span></a>
 <a class="app-card" href="/game/tictactoe/"><span class="app-head"><span class="app-ico" aria-hidden="true">❌</span>Tic Tac Toe</span><span class="app-desc">Tic Tac Toe against the computer: Easy, Normal or an unbeatable Hard minimax level, alternating first moves, keyboard play and a saved scoreboard.</span></a>

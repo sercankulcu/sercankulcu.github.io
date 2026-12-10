@@ -15,7 +15,7 @@ hreflang: {en: "/games/", tr: "/game/tr/"}
 İndirme ve üyelik gerekmez. <a href="/games/" hreflang="en" lang="en">English</a></p>
 
 <h2 class="apps-group">🎮 Arcade ve aksiyon</h2>
-<div class="apps-grid">
+<div class="apps-grid" style="--tint:#c0392b;--tint-bg:#c0392b26;--tint-bg-dark:#c0392b3d;--tint-line:#c0392b4d">
 <a class="app-card" href="/game/tr/araba-yarisi/"><span class="app-head"><span class="app-ico" aria-hidden="true">🏎️</span>Araba Yarışı</span><span class="app-desc">Şerit değiştirerek trafikten kaçın; kıl payı geçişlerle kombo yapıp puanınızı katlayın, hız arttıkça rekorunuzu kırın. Klavye ya da dokunmatik.</span></a>
 <a class="app-card" href="/game/tr/basketbol/"><span class="app-head"><span class="app-ico" aria-hidden="true">🏀</span>Basketbol</span><span class="app-desc">Sahanın herhangi bir yerinden yukarı kaydırarak potaya atış yapın; noktalı çizgi topun yolunu gösterir. 30 saniyede en çok basketi atın.</span></a>
 <a class="app-card" href="/game/tr/hizli-refleks/"><span class="app-head"><span class="app-ico" aria-hidden="true">⚡</span>Hızlı Refleks</span><span class="app-desc">Doğru hayvanlara hızla dokunun, tuzaklardan kaçının; kolay ve zor modda 30 saniyede puan toplayın. Tepki sürenizi ve isabetinizi görün.</span></a>
@@ -24,7 +24,7 @@ hreflang: {en: "/games/", tr: "/game/tr/"}
 <a class="app-card" href="/game/flappy-bird/"><span class="app-head"><span class="app-ico" aria-hidden="true">🐦</span>Floppy Kuş</span><span class="app-desc">Kanat çırpmak için dokun ya da Boşluk&#x27;a bas, kuşu boruların arasından geçir. Borular giderek hızlanır; P ile duraklat, en iyi skorun bu cihazda saklanır.</span></a>
 </div>
 <h2 class="apps-group">🧠 Bulmaca ve mantık</h2>
-<div class="apps-grid">
+<div class="apps-grid" style="--tint:#2f8a6b;--tint-bg:#2f8a6b26;--tint-bg-dark:#2f8a6b3d;--tint-line:#2f8a6b4d">
 <a class="app-card" href="/game/tr/mayin-tarlasi/"><span class="app-head"><span class="app-ico" aria-hidden="true">💣</span>Mayın Tarlası</span><span class="app-desc">Klasik Mayın Tarlası: kolay, orta ve zor seviye, bayrak modu ve ekrana sığdırma seçeneği. Mayınlara basmadan tüm kareleri açın, en iyi süreniz kalır.</span></a>
 <a class="app-card" href="/game/tr/sudoku/"><span class="app-head"><span class="app-ico" aria-hidden="true">🔢</span>Sudoku</span><span class="app-desc">Dört zorluk seviyesinde Sudoku: notlar, geri alma, hata göstergesi ve ipucu ile oynayın; yarım kalan oyun ve en iyi süreleriniz saklanır.</span></a>
 <a class="app-card" href="/game/tr/baglantilar/"><span class="app-head"><span class="app-ico" aria-hidden="true">🧩</span>Bağlantılar</span><span class="app-desc">16 kelimeyi ortak noktası olan dört gruba ayırın; dört hata hakkınız var. Her gün yeni bulmaca, serbest mod ve paylaşılabilir sonuç ızgarası.</span></a>
@@ -35,7 +35,7 @@ hreflang: {en: "/games/", tr: "/game/tr/"}
 <a class="app-card" href="/game/battleship/"><span class="app-head"><span class="app-ico" aria-hidden="true">⚓</span>Amiral Battı</span><span class="app-desc">Beş gemini 10×10 denize yerleştir, gerekirse yerini değiştir; bilgisayarın gizli filosunu o seninkini bulmadan batır. Rekorlar bu cihazda saklanır.</span></a>
 </div>
 <h2 class="apps-group">🔤 Kelime oyunları</h2>
-<div class="apps-grid">
+<div class="apps-grid" style="--tint:#1f6fb2;--tint-bg:#1f6fb226;--tint-bg-dark:#1f6fb23d;--tint-line:#1f6fb24d">
 <a class="app-card" href="/game/fiveletters/"><span class="app-head"><span class="app-ico" aria-hidden="true">5️⃣</span>Beş Harf</span><span class="app-desc">Beş harfli gizli Türkçe kelimeyi altı denemede bul: yeşil harf yerinde, turuncu başka yerde. Günlük bulmaca, serbest mod ve paylaşılabilir sonuç var.</span></a>
 <a class="app-card" href="/game/sixletters/"><span class="app-head"><span class="app-ico" aria-hidden="true">6️⃣</span>Altı Harf</span><span class="app-desc">Altı harfli gizli Türkçe kelimeyi altı denemede bul: yeşil harf yerinde, turuncu başka yerde. Günlük bulmaca, serbest mod ve paylaşılabilir sonuç var.</span></a>
 <a class="app-card" href="/game/oneword/"><span class="app-head"><span class="app-ico" aria-hidden="true">🔤</span>Bir Kelime</span><span class="app-desc">Yedi harften 30 saniyede olabildiğince çok Türkçe kelime türet: dokunarak ya da klavyeyle yaz, harf başına puan topla, rekorun bu cihazda saklanır.</span></a>
@@ -44,7 +44,7 @@ hreflang: {en: "/games/", tr: "/game/tr/"}
 <a class="app-card" href="/game/boggle/"><span class="app-head"><span class="app-ico" aria-hidden="true">🔡</span>Harf Avı</span><span class="app-desc">Üç dakikada 4×4 harf tablosunda komşu harfleri birleştirerek Türkçe kelimeler bul. Uzun kelime daha çok puan getirir; rekorlar bu cihazda kalır.</span></a>
 </div>
 <h2 class="apps-group">🎓 Bilgi yarışması ve zekâ</h2>
-<div class="apps-grid">
+<div class="apps-grid" style="--tint:#e08a00;--tint-bg:#e08a0026;--tint-bg-dark:#e08a003d;--tint-line:#e08a004d">
 <a class="app-card" href="/game/tr/bayrak-quiz/"><span class="app-head"><span class="app-ico" aria-hidden="true">🏳️</span>Bayrak Quiz</span><span class="app-desc">197 ülkenin bayrağını tanıyın: kolay, orta, zor ya da karışık seviyede 10 soruluk turlar, klavye kısayolları ve rekor takibi.</span></a>
 <a class="app-card" href="/game/tr/matematik-ustasi/"><span class="app-head"><span class="app-ico" aria-hidden="true">➗</span>Matematik Ustası</span><span class="app-desc">Toplama, çıkarma, çarpma ve bölme sorularını ekrandaki tuş takımıyla hızla çözün; seri bonusu puanı artırır, süre ilk rakamla başlar.</span></a>
 <a class="app-card" href="/game/millionaire/"><span class="app-head"><span class="app-ico" aria-hidden="true">💰</span>Milyoner</span><span class="app-desc">Kim Milyoner Olmak İster? tarzı yarışma: kolaydan zora 10 soru, %50, telefon ve seyirci jokeri, iki garanti basamağı, sesli efektler ve cihazda rekor.</span></a>
@@ -55,7 +55,7 @@ hreflang: {en: "/games/", tr: "/game/tr/"}
 <a class="app-card" href="/game/turkiye-cografya-quiz/"><span class="app-head"><span class="app-ico" aria-hidden="true">🗺️</span>Türkiye Coğrafya Quiz</span><span class="app-desc">İller, bölgeler, dağlar, nehirler, göller ve tarih üzerine 87 soruluk zamanlı quiz: 20 saniyelik sorular, hızlı cevaba ek puan, açıklama ve kategori rekoru.</span></a>
 </div>
 <h2 class="apps-group">🎲 Klasik ve gündelik</h2>
-<div class="apps-grid">
+<div class="apps-grid" style="--tint:#7b3fa0;--tint-bg:#7b3fa026;--tint-bg-dark:#7b3fa03d;--tint-line:#7b3fa04d">
 <a class="app-card" href="/game/tr/yazi-tura/"><span class="app-head"><span class="app-ico" aria-hidden="true">🪙</span>Yazı Tura</span><span class="app-desc">Yazı mı tura mı tahmin edin, parayı atın ve serinizi izleyin. Her atışın bağımsız olduğunu ve olasılığın hep %50 kaldığını kendiniz görün.</span></a>
 <a class="app-card" href="/game/tr/dort-tas/"><span class="app-head"><span class="app-ico" aria-hidden="true">🔴</span>Dört Taş</span><span class="app-desc">Dört Taş&#x27;ta taşları sütunlara bırakıp yatay, dikey ya da çapraz dörtlü yapın; bilgisayara karşı üç zorlukta ya da iki kişi oynayın.</span></a>
 <a class="app-card" href="/game/tr/xox/"><span class="app-head"><span class="app-ico" aria-hidden="true">❌</span>XOX</span><span class="app-desc">Bilgisayara karşı XOX: kolay, orta ve zor seviye. Zor seviyede bilgisayar hiç hata yapmaz; skor tablosunu dilediğinizde sıfırlayın.</span></a>
