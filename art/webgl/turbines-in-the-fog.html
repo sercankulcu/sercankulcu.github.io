@@ -347,40 +347,68 @@ var ground = new THREE.Mesh(groundGeo, new THREE.MeshStandardMaterial({ vertexCo
 ground.receiveShadow = true;
 scene.add(ground);
 
-/* ---------- The sea of fog filling the valleys: two drifting noise layers ---------- */
+/* ---------- The fog bank: a stack of thin slices through one drifting density field,
+   so it has a body and a billowing top instead of a flat floor ---------- */
 var FOG_GL = [
-  "uniform float uT; uniform vec3 uSun; uniform float uA; uniform vec2 uDrift; varying vec2 vP; varying float vDist;",
+  "uniform vec3 uSun; uniform float uA; uniform float uY; uniform vec2 uDrift; varying vec2 vP; varying float vDist;",
   "float h2(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }",
   "float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f);",
   "  return mix(mix(h2(i), h2(i+vec2(1,0)), f.x), mix(h2(i+vec2(0,1)), h2(i+vec2(1,1)), f.x), f.y); }",
-  "float fbm(vec2 p){ float a = 0.5, s = 0.0; for (int k = 0; k < 5; k++){ s += a * vn(p); p *= 2.03; a *= 0.5; } return s; }",
+  "float fbm(vec2 p){ float a = 0.5, s = 0.0; for (int k = 0; k < 4; k++){ s += a * vn(p); p = p * 2.07 + vec2(1.7, 9.2); a *= 0.5; } return s; }",
   "void main(){",
-  "  vec2 q = vP * 0.0035 + uDrift;",
-  "  float d = fbm(q + vec2(fbm(q * 1.7 + 3.1), fbm(q * 1.3 - 1.7)) * 0.8);",
-  "  float a = smoothstep(0.28, 0.72, d) * uA;",
+  "  vec2 q = vP * 0.0042 + uDrift + vec2(uY * 0.35, -uY * 0.2);",
+  "  q += 0.35 * vec2(sin(q.y * 1.7 + uY * 2.0), cos(q.x * 1.3 - uY));",
+  "  float d = fbm(q) + 0.18 * fbm(vP * 0.0009 - uDrift * 0.3);",
+  "  float thr = mix(0.12, 0.72, uY * uY * 0.4 + uY * 0.6);",
+  "  float a = smoothstep(thr, thr + 0.14, d) * uA;",
+  "  float top = smoothstep(0.0, 0.18, d - thr) * 0.5 + uY;",
+  "  vec3 c = mix(vec3(0.50, 0.53, 0.66), vec3(1.0, 0.90, 0.81), clamp(top, 0.0, 1.0));",
   "  vec3 toP = normalize(vec3(vP.x, 0.0, vP.y) - vec3(cameraPosition.x, 0.0, cameraPosition.z));",
   "  float sunward = max(dot(toP, normalize(vec3(uSun.x, 0.0, uSun.z))), 0.0);",
-  "  float lit = smoothstep(0.35, 0.85, d);",
-  "  vec3 c = mix(vec3(0.60, 0.62, 0.76), vec3(1.0, 0.90, 0.80), lit);",
-  "  c += vec3(0.30, 0.16, 0.04) * pow(sunward, 4.0) * (0.4 + lit);",
-  "  float far = smoothstep(1400.0, 4200.0, vDist);",
-  "  c = mix(c, vec3(0.88, 0.78, 0.72), far * 0.8); a = mix(a, uA, far * 0.7);",
+  "  c += vec3(0.32, 0.17, 0.05) * pow(sunward, 4.0) * (0.3 + uY);",
+  "  float far = smoothstep(1600.0, 4800.0, vDist);",
+  "  c = mix(c, vec3(0.88, 0.78, 0.72), far * 0.75); a *= 1.0 - far * 0.35;",
+  "  a *= smoothstep(4.0, 60.0, vDist);",
   "  gl_FragColor = vec4(c, a);",
   "}"
 ].join("\n");
-function fogLayer(y, alpha, seed) {
-  var m = new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false, fog: false,
-    uniforms: { uT: { value: 0 }, uSun: { value: SUN }, uA: { value: alpha }, uDrift: { value: new THREE.Vector2(seed, -seed) } },
+var FOG_BOTTOM = -14, FOG_TOP = 34, FOG_N = 14, FOGS = [];
+for (var fi = 0; fi < FOG_N; fi++) {
+  var fy = fi / (FOG_N - 1);
+  var fm = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, fog: false, side: THREE.DoubleSide,
+    uniforms: { uSun: { value: SUN }, uA: { value: fi === 0 ? 1.0 : 0.5 - 0.34 * fy }, uY: { value: fy }, uDrift: { value: new THREE.Vector2() } },
     vertexShader: "varying vec2 vP; varying float vDist; void main(){ vec4 w = modelMatrix * vec4(position,1.0); vP = w.xz; vDist = length(w.xyz - cameraPosition); gl_Position = projectionMatrix * viewMatrix * w; }",
     fragmentShader: FOG_GL
   });
-  var mesh = new THREE.Mesh(new THREE.PlaneGeometry(9000, 9000, 1, 1), m);
-  mesh.rotation.x = -Math.PI / 2; mesh.position.y = y;
-  scene.add(mesh);
-  return m;
+  var fmesh = new THREE.Mesh(new THREE.PlaneGeometry(9000, 9000, 1, 1), fm);
+  fmesh.rotation.x = -Math.PI / 2; fmesh.position.y = FOG_BOTTOM + (FOG_TOP - FOG_BOTTOM) * fy;
+  fmesh.renderOrder = 1 + fi;
+  scene.add(fmesh); FOGS.push(fm);
 }
-var FOGS = [fogLayer(-6, 1.0, 0.0), fogLayer(1.5, 0.6, 4.7), fogLayer(6.5, 0.35, 9.3)];
+
+/* loose wisps torn off the bank, drifting with the wind at the height of the towers */
+var wispTex = (function () {
+  var c = document.createElement("canvas"); c.width = 256; c.height = 128;
+  var g = c.getContext("2d");
+  for (var n = 0; n < 60; n++) {
+    var x = 40 + Math.random() * 176, y = 44 + Math.random() * 40, r = 14 + Math.random() * 30;
+    var gr = g.createRadialGradient(x, y, 0, x, y, r);
+    gr.addColorStop(0, "rgba(255,255,255,0.24)"); gr.addColorStop(1, "rgba(255,255,255,0)");
+    g.fillStyle = gr; g.fillRect(0, 0, 256, 128);
+  }
+  var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+})();
+var WISPS = [];
+for (var wi = 0; wi < 16; wi++) {
+  var wm = new THREE.SpriteMaterial({ map: wispTex, color: 0xfff0e4, transparent: true, depthWrite: false, opacity: 0, fog: true });
+  var ws = new THREE.Sprite(wm);
+  var wsz = 120 + hash(wi * 3.1) * 200;
+  ws.scale.set(wsz, wsz * 0.32, 1);
+  ws.renderOrder = 20;
+  scene.add(ws);
+  WISPS.push({ s: ws, x0: hash(wi * 1.7), y: 30 + hash(wi * 5.3) * 46, z: -60 - hash(wi * 2.9) * 900, k: 1 + (wi % 2), op: 0.5 + hash(wi * 7.1) * 0.4 });
+}
 
 /* ---------- Turbines: tapered tower, rounded nacelle, spinner, three twisted blades ---------- */
 var WHITE = new THREE.MeshPhysicalMaterial({ color: 0xe4e5e8, roughness: 0.38, metalness: 0, clearcoat: 0.4, clearcoatRoughness: 0.35 });
@@ -556,9 +584,11 @@ function render(t) {
     T.lamp.visible = blink;
     T.spr.material.opacity = blink ? 1 : 0.0;
   }
-  for (var f = 0; f < FOGS.length; f++) {
-    var r = 0.35 + f * 0.2;
-    FOGS[f].uniforms.uDrift.value.set(f * 4.7 + Math.cos(u * TAU) * r, -f * 4.7 + Math.sin(u * TAU) * r);
+  for (var f = 0; f < FOGS.length; f++) FOGS[f].uniforms.uDrift.value.set(Math.cos(u * TAU) * 0.55, Math.sin(u * TAU) * 0.55);
+  for (var w = 0; w < WISPS.length; w++) {
+    var W0 = WISPS[w], wx = frac(W0.x0 + u * W0.k);
+    W0.s.position.set(-900 + wx * 1600, W0.y + 3 * Math.sin(u * TAU + w), W0.z);
+    W0.s.material.opacity = W0.op * sstep(0, 0.15, wx) * sstep(1, 0.85, wx);
   }
   for (var b = 0; b < birds.length; b++) {
     var s = frac(u + 0.15) * 1.5 - 0.25, bx = -420 + s * 840 - b * 9, by = 115 + Math.sin(b * 1.7) * 4, bz = -260 + b * 6;
