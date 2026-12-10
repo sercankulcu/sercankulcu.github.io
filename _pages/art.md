@@ -142,4 +142,10 @@ There is also a separate set of [WebGL studies](/art/webgl/) made with three.js,
     <span class="art-meta">A teachers' room on a winter evening: an exam stuck in the print queue, an inkjet that hums and tries and gives no page, a street lamp flickering on outside · 48 colours · 48 s loop</span>
   </a>
 
+  <a class="art-card" href="/art/turbines-on-the-ridge/">
+    <img src="/images/art/turbines-on-the-ridge.png" alt="Wind turbines on three ridges at sunset with red lights on top, the nearest one standing still with a service van below it, drawn in pixels" loading="lazy" width="960" height="540">
+    <span class="art-title">Turbines on the Ridge</span>
+    <span class="art-meta">A ridge at sunset: turbines turning in the last light, red lights blinking together, blade shadows sweeping the grass, and the nearest one standing still while a service van waits below · 41 colours · 48 s loop</span>
+  </a>
+
 </div>

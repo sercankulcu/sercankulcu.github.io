@@ -102,4 +102,10 @@ A second, separate set. Where the [pixel scenes](/art/) limit themselves to a ra
     <span class="art-meta">Washing lines across a steep street of old wooden houses: sheets, a shirt and towels billowing in the breeze with the sun shining through them, the Bosphorus at the foot of the street · three.js · 48 s loop</span>
   </a>
 
+  <a class="art-card" href="/art/webgl/turbines-in-the-fog/">
+    <img src="/images/art/webgl/turbines-in-the-fog.webp" alt="A white wind turbine on a grassy ridge at sunrise above a sea of fog, with more turbines rising out of the fog on far ridges, rendered in 3D" loading="lazy" width="960" height="540">
+    <span class="art-title">Turbines in the Fog</span>
+    <span class="art-meta">A highland ridge at sunrise: a white turbine turning close by, its twisted blades catching the low sun, a sea of fog drifting in the valleys and more turbines rising out of it on the far ridges, birds crossing and pasture bells below · three.js · 48 s loop</span>
+  </a>
+
 </div>
