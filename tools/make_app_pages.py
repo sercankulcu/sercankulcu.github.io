@@ -21,6 +21,9 @@ SITE = 'https://sercankulcu.github.io'
 CARD_DIR = 'images/apps'
 CARD_BASE = SITE + '/' + CARD_DIR + '/'
 
+sys.path.insert(0, HERE)
+from card_texts import card_text  # noqa: E402
+
 # (emoji, grup adi, vurgu rengi, schema.org applicationCategory, dosya isleyen arac mi, uygulamalar)
 GROUPS = [
     ('📄', 'PDF & document tools', '#c0392b', 'BusinessApplication', True, [
@@ -193,7 +196,7 @@ def build():
             name, excerpt = read_meta(url)
             desc = short(excerpt)
             out.append('<a class="app-card" href="%s"><span class="app-head"><span class="app-ico" aria-hidden="true">'
-                       '%s</span>%s</span><span class="app-desc">%s</span></a>' % (url, ico, e(name), e(desc)))
+                       '%s</span>%s</span><span class="app-desc">%s</span></a>' % (url, ico, e(name), e(card_text(url, 'en', desc))))
             if url.startswith('/apps/'):
                 n += 1
                 items.append({'@type': 'ListItem', 'position': n, 'url': SITE + url, 'name': name})

@@ -128,6 +128,7 @@ def build():
             # a Turkish game is listed with its English-address copy (tools/en_pages.py)
             en = E.GAMES.get(url)
             href, name_, desc_ = (E.en_url(url), en[1], en[3]) if en else (url, title, excerpt)
+            desc_ = A.card_text(url, 'en', desc_)
             if en:
                 items[-1].update(url=SITE + href, name=name_)
             out.append('<a class="app-card" href="%s"><span class="app-head"><span class="app-ico" aria-hidden="true">'
@@ -140,6 +141,7 @@ def build():
                                   path=page_file(name), managed=MANAGED)
             cards.append((name, A.card_html(title, excerpt, ico, accent, False, kicker=t['kicker'], l2=t['l2'], lang=lang)))
         for ico, url, title, desc, _tt, _td in COURSE_GAMES.get(genre, []):
+            desc = A.card_text(url, 'en', desc)
             url = en_course_url(url)
             n += 1
             items.append({'@type': 'ListItem', 'position': n, 'url': SITE + url, 'name': title})

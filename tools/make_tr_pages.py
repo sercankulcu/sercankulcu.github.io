@@ -426,7 +426,7 @@ def hubs():
                 n += 1
                 name = M.TR_TITLES.get(url, A.read_meta(url)[0])
                 items.append((T.tr_url(url), name))
-                cards.append(card(T.tr_url(url), ico, name, card_desc(T.APPS[url][2])))
+                cards.append(card(T.tr_url(url), ico, name, A.card_text(url, 'tr', card_desc(T.APPS[url][2]))))
         out.append('<h2 class="apps-group">%s %s</h2>\n<div class="apps-grid" style="%s">\n%s\n</div>' % (gi, A.e(gtr), A.TINT % ((accent,) * 4), '\n'.join(cards)))
     tools_hub = """---
 layout: archive
@@ -457,14 +457,14 @@ dosyalarınız kendi cihazınızda işlenir, hiçbir sunucuya yüklenmez. Üyeli
             n += 1
             if url in T.GAMES:
                 items.append((T.tr_url(url), M.TR_TITLES.get(url, title)))
-                cards.append(card(T.tr_url(url), ico, M.TR_TITLES.get(url, title), T.GAMES[url][2]))
+                cards.append(card(T.tr_url(url), ico, M.TR_TITLES.get(url, title), A.card_text(url, 'tr', T.GAMES[url][2])))
             else:
                 items.append((url, title))
-                cards.append(card(url, ico, title, excerpt))
+                cards.append(card(url, ico, title, A.card_text(url, 'tr', excerpt)))
         for ico, url, _t, _d, title_tr, desc_tr in G.COURSE_GAMES.get(category, []):
             n += 1
             items.append((url, title_tr))
-            cards.append(card(url, ico, title_tr, desc_tr))
+            cards.append(card(url, ico, title_tr, A.card_text(url, 'tr', desc_tr)))
         out.append('<h2 class="apps-group">%s %s</h2>\n<div class="apps-grid" style="%s">\n%s\n</div>' % (gi, A.e(gtr), A.TINT % ((accent,) * 4), '\n'.join(cards)))
     games_hub = """---
 layout: archive
