@@ -154,4 +154,10 @@ There is also a separate set of [WebGL studies](/art/webgl/) made with three.js,
     <span class="art-meta">A desert road at sunset seen from a drone: a lone rider heading for a sun that sits on the horizon and never comes closer, a long shadow trailing back, heat trembling on the asphalt · 39 colours · 48 s loop</span>
   </a>
 
+  <a class="art-card" href="/art/ornate-wrasse/">
+    <img src="/images/art/ornate-wrasse.png" alt="A green ornate wrasse with a turquoise head and an orange band behind the gills swimming above a reef of pink algae, orange sponges and yellow polyps, drawn in pixels" loading="lazy" width="960" height="540">
+    <span class="art-title">Ornate Wrasse</span>
+    <span class="art-meta">The gün balığı on a Mediterranean reef: a male wrasse sculling past and back again, sun rays swaying through blue water, light rippling over pink algae and orange sponges, yellow polyps opening and closing · 48 colours · 48 s loop</span>
+  </a>
+
 </div>
