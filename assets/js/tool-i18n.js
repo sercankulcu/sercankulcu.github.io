@@ -1,8 +1,9 @@
 /*
   Shared Turkish / English interface for the app pages.
 
-  The language is remembered across all tools (localStorage "pz:lang"). Without a saved choice
-  it follows the browser: Turkish when any preferred browser language is Turkish, else English.
+  The language is fixed by the page address: an English page is English only, its Turkish copy
+  (/apps/tr/..., /game/tr/...) Turkish only. There is no switch on the page and no remembered
+  choice; window.PZ_PAGE_LANG (set on copies) or the page's <html lang> decides.
 
   Markup:
     data-i18n="key"                       textContent from the table
@@ -10,34 +11,27 @@
     data-i18n-attr="aria-label:key; placeholder:key2; title:key3"
     data-i18n-vars="n=0; best=0"          fills {n} / {best} in the element's strings (the start
                                           state; the page's callback writes the live values)
-    <button data-lang-toggle></button>    becomes the TR/EN switch (44x44, like the "?" button)
+    <button data-lang-toggle></button>    no longer used: removed from the page if still present
 
   Script:
     const i18n = ToolI18n.setup({ en: {...}, tr: {...} }, lang => { re-render dynamic text });
     i18n.t("key", { name: "x.pdf" })      "{name}" placeholders are filled in
     i18n.lang                             current language ("en" or "tr")
-    ToolI18n.current()                    saved / browser language without a table
-  setup() applies the language at once and calls the callback once at start and on every switch.
+    ToolI18n.current()                    the page language without a table
+  setup() applies the language at once and calls the callback once at start.
 */
 (function () {
   var KEY = 'pz:lang';
 
-  function saved() {
-    try { var v = localStorage.getItem(KEY); return v === 'tr' || v === 'en' ? v : null; } catch (e) { return null; }
-  }
-
-  function browser() {
-    var list = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'en']);
-    for (var i = 0; i < list.length; i++) { if (/^tr\b/i.test(list[i] || '')) return 'tr'; }
-    return 'en';
-  }
-
-  /* A Turkish-address copy (/apps/tr/..., /game/tr/...) sets window.PZ_PAGE_LANG = "tr" in the
-     head: it opens in Turkish whatever was chosen before; the switch still changes it. */
-  function current() {
+  /* The address decides: a language copy sets window.PZ_PAGE_LANG in the head; an original page
+     says its language in <html lang> (front matter lang, English by default). Read once at load,
+     before setup() writes <html lang> itself. */
+  var PAGE_LANG = (function () {
     var p = window.PZ_PAGE_LANG;
-    return (p === 'tr' || p === 'en') ? p : (saved() || browser());
-  }
+    if (p === 'tr' || p === 'en') return p;
+    return /^tr\b/i.test(document.documentElement.lang || '') ? 'tr' : 'en';
+  })();
+  function current() { return PAGE_LANG; }
 
   var RELATED = {
     tr: { 'More tools': 'Diğer araçlar', 'All tools': 'Tüm araçlar', 'More games': 'Diğer oyunlar', 'All games': 'Tüm oyunlar' },
@@ -96,28 +90,14 @@
           if (p.length === 2 && p[0].trim()) el.setAttribute(p[0].trim(), api.t(p[1].trim(), varsOf(el)));
         });
       });
-      [].forEach.call(document.querySelectorAll('[data-lang-toggle]'), function (b) {
-        var other = lang === 'tr' ? 'en' : 'tr';
-        b.textContent = other.toUpperCase();
-        b.setAttribute('lang', other);
-        b.setAttribute('aria-label', other === 'tr' ? 'Türkçe arayüz' : 'English interface');
-        b.setAttribute('title', other === 'tr' ? 'Türkçe' : 'English');
-      });
       relabelRelated(lang);
       if (onChange) onChange(lang);
     }
 
-    api.set = function (lang) {
-      if (lang !== 'tr' && lang !== 'en') return;
-      api.lang = lang;
-      try { localStorage.setItem(KEY, lang); } catch (e) { }
-      apply();
-    };
+    /* kept for pages that call it; the language does not change after load */
+    api.set = function () { apply(); };
 
-    [].forEach.call(document.querySelectorAll('[data-lang-toggle]'), function (b) {
-      if (!b.getAttribute('type')) b.setAttribute('type', 'button');
-      b.addEventListener('click', function () { api.set(api.lang === 'tr' ? 'en' : 'tr'); });
-    });
+    [].forEach.call(document.querySelectorAll('[data-lang-toggle]'), function (b) { b.remove(); });
 
     apply();
     /* the site prints the "More tools" strip after the page's own script: relabel it once it exists */
@@ -127,8 +107,7 @@
     return api;
   }
 
-  /* Pages with their own language menu (pdf-merger, word-document-diff, tests, tarot) set <html lang>
-     themselves: follow it for the "More tools" strip, now and whenever it changes. */
+  /* Pages that do not call setup() still get the "More tools" strip in their <html lang>. */
   function followHtmlLang() {
     var l = (document.documentElement.lang || '').toLowerCase();
     if (/^tr\b/.test(l)) relabelRelated('tr');
@@ -183,29 +162,9 @@
     return Promise.resolve(fallback());
   }
 
-  /* Language for a page that offers more languages than tr/en (pdf-merger, tarot, ...).
-     Order: Turkish address, the page's own key (kept only for its extra languages), the choice
-     shared by all tools, the first browser language if it is one of the extras, then current().
-       ToolI18n.pick(["en","tr","de"], "tarot-language") */
-  function pick(langs, ownKey) {
-    var own = null, first;
-    if (window.PZ_PAGE_LANG === 'tr') return 'tr';
-    try { own = ownKey ? localStorage.getItem(ownKey) : null; } catch (e) { own = null; }
-    if (own && own !== 'tr' && own !== 'en' && langs.indexOf(own) >= 0) return own;
-    if (saved()) return saved();
-    first = String((navigator.languages && navigator.languages[0]) || navigator.language || '').toLowerCase().split('-')[0];
-    if (first !== 'tr' && first !== 'en' && langs.indexOf(first) >= 0) return first;
-    return browser();
-  }
-
-  /* Remembers a choice made on such a page: tr/en go to the shared key (and clear the page's own
-     key, so a later switch in another tool is followed here too), other languages to the own key. */
-  function remember(lang, ownKey) {
-    try {
-      if (lang === 'tr' || lang === 'en') { localStorage.setItem(KEY, lang); if (ownKey) localStorage.removeItem(ownKey); }
-      else if (ownKey) localStorage.setItem(ownKey, lang);
-    } catch (e) { }
-  }
+  /* Old helpers of pages that had their own language menu: the page language, and nothing to remember. */
+  function pick() { return PAGE_LANG; }
+  function remember() { }
 
   window.ToolI18n = { setup: setup, current: current, KEY: KEY, relabel: relabelRelated, harvest: harvest, copy: copy, pick: pick, remember: remember };
 })();

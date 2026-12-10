@@ -41,7 +41,7 @@
     ]
   };
 
-  /* Turkish names; the language is the shared tool choice (assets/js/tool-i18n.js, "pz:lang") */
+  /* Turkish names, used on Turkish pages */
   var TR = {
     'Compress': 'Sıkıştır', 'Merge': 'Birleştir', 'Split': 'Böl', 'Organize pages': 'Sayfaları düzenle',
     'Fill & sign': 'Doldur ve imzala', 'Fit to A4': "A4'e sığdır", 'Convert to images': 'Görsele dönüştür',
@@ -55,12 +55,11 @@
     'handoff-failed': 'The file could not be stored in this browser for the next tool (private window or full storage?). Download the result and open it there.'
   };
 
+  /* the page language: the address decides (see assets/js/tool-i18n.js) */
   function lang() {
     if (window.ToolI18n) return window.ToolI18n.current();
-    try { var v = localStorage.getItem('pz:lang'); if (v === 'tr' || v === 'en') return v; } catch (e) { }
-    var list = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ''];
-    for (var i = 0; i < list.length; i++) { if (/^tr/i.test(list[i] || '')) return 'tr'; }
-    return 'en';
+    if (window.PZ_PAGE_LANG === 'tr' || window.PZ_PAGE_LANG === 'en') return window.PZ_PAGE_LANG;
+    return /^tr/i.test(document.documentElement.lang || '') ? 'tr' : 'en';
   }
 
   function name(s) { return lang() === 'tr' && TR[s] ? TR[s] : (EN[s] || s); }
