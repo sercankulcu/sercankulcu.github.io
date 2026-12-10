@@ -323,10 +323,20 @@ excerpt: "A high ridge at sunset, drawn pixel by pixel in the browser: wind turb
       var fy = FAR(x);
       for (y = Math.floor(fy); y < H; y++) blend(x, y, mix(hex("#8a5a7a"), hex("#6a4a6c"), Math.min(1, (y - fy) / 30)), y === Math.floor(fy) ? frac(fy) < 0.5 ? 1 : 0.6 : 1);
     }
+    for (x = 0; x < W; x++) for (y = Math.floor(FAR(x)) + 3; y < 150; y++) {
+      var hz = Math.min(1, (y - FAR(x) - 3) / 22);
+      blend(x, y, mix(hex("#d89a8c"), hex("#f0b498"), Math.max(0, 1 - Math.abs(x - SUN[0]) / 140)), hz * hz * 0.75);
+    }
     for (x = 0; x < W; x++) {
-      var my = MID(x);
+      var my = MID(x), tree = hash(Math.floor(x / 2) * 1.37) < 0.55 ? 1 + Math.floor(hash(x * 0.71) * 2.2) : 0;
+      if (tree) for (y = Math.floor(my) - tree; y < Math.floor(my); y++) blend(x, y, hex("#4a3a58"), 0.85);
       for (y = Math.floor(my); y < H; y++) blend(x, y, mix(hex("#4a3a58"), hex("#2e2638"), Math.min(1, (y - my) / 30)), 1);
+      for (y = Math.floor(my) - tree; y < Math.floor(my) + 3; y++) addc(x, y, [40, 22, 28], 0.35 * (1 - Math.abs(x - SUN[0]) / 320));
       if (Math.abs(x - SUN[0]) < 60) addc(x, Math.floor(my), [80, 40, 20], Math.max(0, 1 - Math.abs(x - SUN[0]) / 60) * 0.8);
+    }
+    for (x = 0; x < W; x++) for (y = Math.floor(MID(x)) + 4; y < 168; y++) {
+      var hm = Math.min(1, (y - MID(x) - 4) / 26) * (0.75 + 0.25 * Math.sin(x * 0.045 + 1.2));
+      blend(x, y, mix(hex("#a87a8c"), hex("#d09a90"), Math.max(0, 1 - Math.abs(x - SUN[0]) / 120)), hm * hm * 0.6);
     }
     for (x = 0; x < W; x++) {
       var ny = NEAR(x);
@@ -349,35 +359,37 @@ excerpt: "A high ridge at sunset, drawn pixel by pixel in the browser: wind turb
   /* ---------- turbines: tower, nacelle, three blades seen at a yaw ---------- */
   /* rev: whole turns in 48 s, so the loop closes; spin < 0 for the one that does not turn */
   var TURB = [
-    { x: 196, base: 100, h: 20, r: 7.5, yaw: 0.5, rev: 14, ph: 0.2, dist: 3 },
-    { x: 222, base: 98, h: 21, r: 8, yaw: 0.55, rev: 13, ph: 0.6, dist: 3 },
-    { x: 262, base: 103, h: 19, r: 7, yaw: 0.45, rev: 15, ph: 0.1, dist: 3 },
-    { x: 150, base: 120, h: 34, r: 13, yaw: 0.6, rev: 12, ph: 0.4, dist: 2 },
-    { x: 296, base: 122, h: 33, r: 12.5, yaw: 0.5, rev: 13, ph: 0.85, dist: 2 },
-    { x: 104, base: 152, h: 72, r: 30, yaw: 0.7, rev: 11, ph: 0.0, dist: 1 },
-    { x: 238, base: 137, h: 96, r: 40, yaw: 0.5, rev: 0, ph: 0.083, dist: 0 }
+    { x: 196, base: 100, h: 18, r: 10, yaw: 0.5, rev: 14, ph: 0.2, dist: 3 },
+    { x: 222, base: 98, h: 19, r: 10.5, yaw: 0.55, rev: 13, ph: 0.6, dist: 3 },
+    { x: 262, base: 103, h: 17, r: 9.5, yaw: 0.45, rev: 15, ph: 0.1, dist: 3 },
+    { x: 150, base: 120, h: 31, r: 17, yaw: 0.6, rev: 12, ph: 0.4, dist: 2 },
+    { x: 296, base: 122, h: 30, r: 16.5, yaw: 0.5, rev: 13, ph: 0.85, dist: 2 },
+    { x: 104, base: 152, h: 66, r: 36, yaw: 0.7, rev: 11, ph: 0.0, dist: 1 },
+    { x: 238, base: 137, h: 84, r: 46, yaw: 0.5, rev: 0, ph: 0.083, dist: 0 }
   ];
   TURB.forEach(function (T) { T.base = (T.dist <= 1 ? NEAR(T.x) : (T.dist === 2 ? MID(T.x) : FAR(T.x))) + 2; });
 
   var COLS = [
     { body: hex("#8a7a96"), dark: hex("#6e6280"), rim: hex("#e8a890") },
     { body: hex("#6a5a7e"), dark: hex("#55486a"), rim: hex("#f0a888") },
-    { body: hex("#4e4660"), dark: hex("#3a3448"), rim: hex("#ffbc90") },
-    { body: hex("#3e3a4c"), dark: hex("#2a2834"), rim: hex("#ffc896") }
+    { body: hex("#5c5670"), dark: hex("#443e54"), rim: hex("#ffbc90") },
+    { body: hex("#545068"), dark: hex("#3a3648"), rim: hex("#ffc896") }
   ];
   function angleOf(T, t) { return T.ph * TAU + (T.rev ? t / DURATION * T.rev * TAU : 0); }
   function hubOf(T) { return [T.x, T.base - T.h]; }
 
   function drawTurbine(T, t) {
     var C = COLS[3 - T.dist];
-    var hub = hubOf(T), wb = Math.max(1.2, T.h * 0.05), wt = Math.max(0.7, T.h * 0.025);
+    var hub = hubOf(T), wb = Math.max(0.9, T.h * 0.03), wt = Math.max(0.55, T.h * 0.017);
     poly([[T.x - wb, T.base], [T.x + wb, T.base], [T.x + wt, hub[1]], [T.x - wt, hub[1]]], C.body);
     poly([[T.x - wb, T.base], [T.x - wb * 0.45, T.base], [T.x - wt * 0.45, hub[1]], [T.x - wt, hub[1]]], C.rim, 0.55);
+    poly([[T.x + wb * 0.2, T.base], [T.x + wb, T.base], [T.x + wt, hub[1]], [T.x + wt * 0.2, hub[1]]], C.dark, 0.6);
+    if (T.dist <= 1) for (var j = 1; j < 3; j++) { var jy = T.base - T.h * j / 3, jw = wb + (wt - wb) * j / 3; poly([[T.x - jw, jy], [T.x + jw, jy], [T.x + jw, jy + 0.6], [T.x - jw, jy + 0.6]], C.dark, 0.5); }
     var nl = T.h * 0.11 * Math.cos(T.yaw), nh = Math.max(1.4, T.h * 0.035);
     poly([[hub[0] - nl * 0.25, hub[1] - nh], [hub[0] + nl, hub[1] - nh], [hub[0] + nl, hub[1] + nh * 0.6], [hub[0] - nl * 0.25, hub[1] + nh * 0.6]], C.body);
     poly([[hub[0] - nl * 0.25, hub[1] - nh], [hub[0] + nl, hub[1] - nh], [hub[0] + nl, hub[1] - nh * 0.55], [hub[0] - nl * 0.25, hub[1] - nh * 0.55]], C.rim, 0.5);
     var a0 = angleOf(T, t), sx = Math.cos(T.yaw);
-    var root = Math.max(1.1, T.r * 0.055), tip = Math.max(0.35, T.r * 0.012);
+    var root = Math.max(0.9, T.r * 0.042), tip = Math.max(0.3, T.r * 0.01);
     for (var b = 0; b < 3; b++) {
       var a = a0 + b * TAU / 3, ca = Math.cos(a), sa = Math.sin(a);
       var dx = ca * sx, dy = sa, len = Math.sqrt(dx * dx + dy * dy) || 1;

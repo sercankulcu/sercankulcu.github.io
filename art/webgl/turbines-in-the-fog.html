@@ -232,6 +232,13 @@ function frac(v) { return v - Math.floor(v); }
 function hash(i) { return frac(Math.sin(i * 12.9898) * 43758.5453); }
 function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
 function sstep(a, b, v) { var x = clamp((v - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); }
+function h2(a, b) { return frac(Math.sin(a * 127.1 + b * 311.7) * 43758.5453); }
+function vnoise(x, z) {
+  var ix = Math.floor(x), iz = Math.floor(z), fx = x - ix, fz = z - iz;
+  fx = fx * fx * (3 - 2 * fx); fz = fz * fz * (3 - 2 * fz);
+  return (h2(ix, iz) * (1 - fx) + h2(ix + 1, iz) * fx) * (1 - fz) + (h2(ix, iz + 1) * (1 - fx) + h2(ix + 1, iz + 1) * fx) * fz;
+}
+function fbm2(x, z) { var t = 0, a = 0.5; for (var k = 0; k < 5; k++) { t += a * vnoise(x, z); x = x * 2.03 + 17.1; z = z * 2.03 - 9.3; a *= 0.5; } return t; }
 
 var renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -269,26 +276,74 @@ var sky = new THREE.Mesh(new THREE.SphereGeometry(6000, 48, 24), new THREE.Shade
   ].join("\n")
 }));
 scene.add(sky);
+var envScene = new THREE.Scene();
+envScene.add(new THREE.Mesh(new THREE.SphereGeometry(50, 48, 24), sky.material));
+var envGround = new THREE.Mesh(new THREE.CircleGeometry(49, 32), new THREE.MeshBasicMaterial({ color: 0x4a4c3c }));
+envGround.rotation.x = -Math.PI / 2; envGround.position.y = -6; envScene.add(envGround);
+var pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(envScene, 0.03, 0.1, 200).texture;
+scene.environmentIntensity = 0.75;
 
 /* ---------- The ridge: a grassy spine running across the view, falling into the fog ---------- */
 function ridgeH(x, z) {
   var spine = z + 0.05 * x + 18 * Math.sin(x * 0.006);
   var h = 50 * Math.exp(-(spine * spine) / (2 * 140 * 140)) - 12;
-  h += 4 * Math.sin(x * 0.021 + 1.3) * Math.sin(z * 0.017) + 1.6 * Math.sin(x * 0.07 + z * 0.05) + 0.6 * Math.sin(x * 0.19 - z * 0.23);
+  h += 14 * (fbm2(x * 0.004 + 3.7, z * 0.004) - 0.5) + 4 * (fbm2(x * 0.018, z * 0.018 + 5.1) - 0.5) + 0.8 * (vnoise(x * 0.09, z * 0.09) - 0.5);
   return h;
 }
-var groundGeo = new THREE.PlaneGeometry(1800, 1200, 240, 160);
+var NEAR_T = [[0, 0], [-190, 60], [230, -70]];
+function padH(x, z, h) {
+  for (var k = 0; k < NEAR_T.length; k++) {
+    var dx = x - NEAR_T[k][0], dz = z - NEAR_T[k][1], d = Math.sqrt(dx * dx + dz * dz);
+    if (d < 26) { var c = ridgeH(NEAR_T[k][0], NEAR_T[k][1]); h = h + (c - h) * (1 - sstep(14, 26, d)); }
+  }
+  return h;
+}
+var ROAD = [[-1000, 150], [-420, 110], [-190, 76], [-60, 24], [0, 14], [110, -22], [230, -56], [520, -120], [1000, -170]];
+function roadZ(x) {
+  for (var k = 0; k < ROAD.length - 1; k++) {
+    if (x <= ROAD[k + 1][0]) { var f = (x - ROAD[k][0]) / (ROAD[k + 1][0] - ROAD[k][0]); f = f * f * (3 - 2 * f); return ROAD[k][1] + (ROAD[k + 1][1] - ROAD[k][1]) * f + 3 * Math.sin(x * 0.02); }
+  }
+  return ROAD[ROAD.length - 1][1];
+}
+function groundH(x, z) { return padH(x, z, ridgeH(x, z)); }
+
+var groundGeo = new THREE.PlaneGeometry(1800, 1200, 360, 240);
 groundGeo.rotateX(-Math.PI / 2);
 var gp = groundGeo.attributes.position, gcol = new Float32Array(gp.count * 3);
+for (var i = 0; i < gp.count; i++) gp.setY(i, groundH(gp.getX(i), gp.getZ(i)));
+groundGeo.computeVertexNormals();
+var gn = groundGeo.attributes.normal;
 for (var i = 0; i < gp.count; i++) {
-  var gx = gp.getX(i), gz = gp.getZ(i), gh = ridgeH(gx, gz);
-  gp.setY(i, gh);
-  var n = hash(i * 0.37) * 0.12, dry = sstep(26, 36, gh) * 0.5;
-  gcol[i * 3] = 0.24 + n + dry * 0.22; gcol[i * 3 + 1] = 0.30 + n + dry * 0.12; gcol[i * 3 + 2] = 0.14 + n * 0.5;
+  var gx = gp.getX(i), gz = gp.getZ(i), gh = gp.getY(i);
+  var slope = 1 - gn.getY(i), patch = fbm2(gx * 0.012 + 8.2, gz * 0.012), fine = h2(gx * 0.7, gz * 0.7) * 0.05;
+  var dry = sstep(0.40, 0.62, patch) + sstep(30, 38, gh) * 0.3, heath = sstep(0.52, 0.64, fbm2(gx * 0.03 - 4.1, gz * 0.03)) * (1 - dry * 0.6);
+  var r = 0.09 + dry * 0.22 + fine, g = 0.15 + dry * 0.12 + fine, b = 0.04 + dry * 0.04 + fine * 0.5;
+  r += (0.13 - r) * heath * 0.7; g += (0.10 - g) * heath * 0.7; b += (0.07 - b) * heath * 0.7;
+  var rock = sstep(0.10, 0.22, slope) * sstep(0.48, 0.6, fbm2(gx * 0.05, gz * 0.05));
+  r += (0.30 - r) * rock; g += (0.29 - g) * rock; b += (0.26 - b) * rock;
+  var road = 1 - sstep(1.8, 3.4, Math.abs(gz - roadZ(gx)));
+  for (var k = 0; k < NEAR_T.length; k++) {
+    var dx = gx - NEAR_T[k][0], dz = gz - NEAR_T[k][1];
+    road = Math.max(road, 1 - sstep(11, 13, Math.sqrt(dx * dx + dz * dz)));
+  }
+  var wear = 0.85 + 0.3 * h2(gx * 1.3, gz * 1.1);
+  r += (0.28 * wear - r) * road; g += (0.24 * wear - g) * road; b += (0.17 * wear - b) * road;
+  gcol[i * 3] = r; gcol[i * 3 + 1] = g; gcol[i * 3 + 2] = b;
 }
 groundGeo.setAttribute("color", new THREE.BufferAttribute(gcol, 3));
-groundGeo.computeVertexNormals();
-var ground = new THREE.Mesh(groundGeo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0 }));
+var grassTex = (function () {
+  var c = document.createElement("canvas"); c.width = c.height = 256;
+  var g = c.getContext("2d"); g.fillStyle = "#d8d8d8"; g.fillRect(0, 0, 256, 256);
+  for (var n = 0; n < 9000; n++) {
+    var x = Math.random() * 256, y = Math.random() * 256, v = 150 + Math.floor(Math.random() * 105), l = 2 + Math.random() * 5, a = Math.random() * 0.8 - 0.4;
+    g.strokeStyle = "rgba(" + v + "," + v + "," + v + ",0.55)"; g.lineWidth = 0.8;
+    g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.sin(a) * l, y - Math.cos(a) * l); g.stroke();
+  }
+  var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(360, 240); t.anisotropy = 8; return t;
+})();
+var ground = new THREE.Mesh(groundGeo, new THREE.MeshStandardMaterial({ vertexColors: true, map: grassTex, roughness: 0.95, metalness: 0 }));
 ground.receiveShadow = true;
 scene.add(ground);
 
@@ -328,8 +383,10 @@ function fogLayer(y, alpha, seed) {
 var FOGS = [fogLayer(-6, 1.0, 0.0), fogLayer(1.5, 0.6, 4.7), fogLayer(6.5, 0.35, 9.3)];
 
 /* ---------- Turbines: tapered tower, rounded nacelle, spinner, three twisted blades ---------- */
-var WHITE = new THREE.MeshStandardMaterial({ color: 0xe9e9ec, roughness: 0.42, metalness: 0.05 });
-var WHITE_D = new THREE.MeshStandardMaterial({ color: 0xdfe0e4, roughness: 0.5, metalness: 0.05 });
+var WHITE = new THREE.MeshPhysicalMaterial({ color: 0xe4e5e8, roughness: 0.38, metalness: 0, clearcoat: 0.4, clearcoatRoughness: 0.35 });
+var WHITE_D = new THREE.MeshPhysicalMaterial({ color: 0xd9dadd, roughness: 0.45, metalness: 0, clearcoat: 0.3, clearcoatRoughness: 0.4 });
+var CONCRETE = new THREE.MeshStandardMaterial({ color: 0x8e8a82, roughness: 0.95 });
+var STEEL = new THREE.MeshStandardMaterial({ color: 0x4c5258, roughness: 0.5, metalness: 0.6 });
 var REDM = new THREE.MeshBasicMaterial({ color: 0xff2a1e, fog: false });
 
 function bladeGeometry(L) {
@@ -365,6 +422,11 @@ TOWER.translate(0, 45, 0);
 var NACELLE = new RoundedBoxGeometry(4.2, 4.0, 12, 3, 1.0);
 var SPINNER = new THREE.SphereGeometry(1.9, 24, 16); SPINNER.scale(1, 1, 1.5);
 var LAMP = new THREE.SphereGeometry(0.35, 12, 8);
+var FOOT = new THREE.CylinderGeometry(5.5, 6.2, 2.4, 40);
+var DOOR = new THREE.BoxGeometry(1.1, 2.2, 0.3);
+var STAIR = new THREE.BoxGeometry(1.8, 0.15, 1.6);
+var KIOSK = new RoundedBoxGeometry(3.2, 2.6, 2.4, 2, 0.15);
+var FLANGE = new THREE.CylinderGeometry(2.05, 2.05, 0.35, 40, 1, true);
 
 var glowTex = (function () {
   var c = document.createElement("canvas"); c.width = c.height = 128;
@@ -375,10 +437,29 @@ var glowTex = (function () {
 })();
 
 var TURBINES = [];
+function farH(x, z) {
+  var r = 1 - Math.abs(2 * fbm2(x * 0.0011 + 40.3, z * 0.0011 + 2.2) - 1);
+  var raw = 120 * r * r * r + 26 * (fbm2(x * 0.006, z * 0.006) - 0.5) - 52 + 40 * sstep(-1400, -3600, z);
+  return -20 + (raw + 20) * sstep(-640, -980, z);
+}
+function peakNear(x, z) {
+  var bx = x, bz = z, bh = -1e9;
+  for (var dx = -180; dx <= 180; dx += 12) for (var dz = -180; dz <= 180; dz += 12) {
+    var hh = farH(x + dx, z + dz); if (hh > bh) { bh = hh; bx = x + dx; bz = z + dz; }
+  }
+  return [bx, bz];
+}
 function turbine(x, z, yaw, rev, ph, shadow) {
-  var y = ridgeH(x, z) - 1;
+  var y = (z < -640 ? farH(x, z) : groundH(x, z)) - 0.3;
   var g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = yaw;
   var tower = new THREE.Mesh(TOWER, WHITE); g.add(tower);
+  if (shadow) {
+    var foot = new THREE.Mesh(FOOT, CONCRETE); foot.position.y = 0.2; foot.receiveShadow = true; g.add(foot);
+    var door = new THREE.Mesh(DOOR, STEEL); door.position.set(0, 2.9, 2.85); g.add(door);
+    var stair = new THREE.Mesh(STAIR, STEEL); stair.position.set(0, 1.75, 3.6); g.add(stair);
+    var kiosk = new THREE.Mesh(KIOSK, WHITE_D); kiosk.position.set(8, 1.2, 5); kiosk.rotation.y = 0.3; kiosk.castShadow = true; kiosk.receiveShadow = true; g.add(kiosk);
+    [30, 60].forEach(function (fy) { var fl = new THREE.Mesh(FLANGE, WHITE_D); fl.position.y = fy; var fr = (2.9 - 1.2 * fy / 90 + 0.06) / 2.05; fl.scale.set(fr, 1, fr); g.add(fl); });
+  }
   var nac = new THREE.Mesh(NACELLE, WHITE_D); nac.position.set(0, 92, -2.5); g.add(nac);
   var rotor = new THREE.Group(); rotor.position.set(0, 92, 4.4); g.add(rotor);
   var sp = new THREE.Mesh(SPINNER, WHITE); rotor.add(sp);
@@ -397,20 +478,46 @@ function turbine(x, z, yaw, rev, ph, shadow) {
 turbine(0, 0, -0.35, 9, 0.0, true);
 turbine(-190, 60, -0.35, 10, 0.3, true);
 turbine(230, -70, -0.38, 9, 0.62, false);
-turbine(-520, -900, -0.3, 11, 0.15, false);
-turbine(-260, -1050, -0.32, 10, 0.5, false);
-turbine(80, -1250, -0.28, 12, 0.8, false);
-turbine(420, -1450, -0.3, 11, 0.4, false);
-turbine(760, -1150, -0.33, 10, 0.05, false);
-turbine(-860, -1500, -0.3, 9, 0.7, false);
-
-/* far ridge tops above the fog, where the distant turbines stand */
-[[-520, -900], [-260, -1050], [80, -1250], [420, -1450], [760, -1150], [-860, -1500]].forEach(function (p, k) {
-  var hill = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 16, 0, TAU, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x48523a, roughness: 1 }));
-  hill.scale.set(220 + k * 30, 16 + (k % 3) * 4, 140);
-  hill.position.set(p[0], ridgeH(p[0], p[1]) - 6, p[1]);
-  scene.add(hill);
+[[-520, -900, 11, 0.15], [-260, -1100, 10, 0.5], [80, -1300, 12, 0.8], [420, -1500, 11, 0.4], [780, -1200, 10, 0.05], [-880, -1550, 9, 0.7], [-60, -1900, 11, 0.33], [600, -2100, 10, 0.9], [-700, -1150, 12, 0.21], [-1150, -1900, 10, 0.6], [-420, -1650, 9, 0.48], [250, -1750, 11, 0.12], [-1500, -1300, 10, 0.77]].forEach(function (q) {
+  var pk = peakNear(q[0], q[1]);
+  if (farH(pk[0], pk[1]) < 10) return;
+  turbine(pk[0], pk[1], -0.3 + 0.05 * Math.sin(q[0]), q[2], q[3], false);
 });
+
+/* far mountains: ridged noise rising out of the fog sea, greener in front and bluer behind */
+var farGeo = new THREE.PlaneGeometry(8000, 3800, 400, 190);
+farGeo.rotateX(-Math.PI / 2); farGeo.translate(0, 0, -640 - 1900);
+var fp = farGeo.attributes.position, fcol = new Float32Array(fp.count * 3);
+for (var i = 0; i < fp.count; i++) fp.setY(i, farH(fp.getX(i), fp.getZ(i)));
+farGeo.computeVertexNormals();
+var fnor = farGeo.attributes.normal;
+for (var i = 0; i < fp.count; i++) {
+  var fx = fp.getX(i), fz = fp.getZ(i), fh = fp.getY(i), sl = 1 - fnor.getY(i);
+  var pt = fbm2(fx * 0.004, fz * 0.004), forest = sstep(0.5, 0.62, pt) * (1 - sstep(40, 70, fh));
+  var r = 0.10 + 0.06 * pt, g = 0.15 + 0.05 * pt, b = 0.06;
+  r += (0.04 - r) * forest; g += (0.08 - g) * forest; b += (0.04 - b) * forest;
+  var rk = sstep(0.25, 0.45, sl); r += (0.24 - r) * rk; g += (0.23 - g) * rk; b += (0.21 - b) * rk;
+  fcol[i * 3] = r; fcol[i * 3 + 1] = g; fcol[i * 3 + 2] = b;
+}
+farGeo.setAttribute("color", new THREE.BufferAttribute(fcol, 3));
+scene.add(new THREE.Mesh(farGeo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0 })));
+
+/* boulders in the grass */
+(function () {
+  var geo = new THREE.IcosahedronGeometry(1, 1), pa = geo.attributes.position;
+  for (var i = 0; i < pa.count; i++) { var k = 0.75 + 0.5 * h2(pa.getX(i) * 3.1, pa.getY(i) * 2.7 + pa.getZ(i)); pa.setXYZ(i, pa.getX(i) * k, pa.getY(i) * k * 0.6, pa.getZ(i) * k); }
+  geo.computeVertexNormals();
+  var N = 420, rocks = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ color: 0x5c5850, roughness: 1, flatShading: true }), N), m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), sc3 = new THREE.Vector3(), n = 0;
+  for (var t = 0; t < 4000 && n < N; t++) {
+    var x = -500 + h2(t, 1.3) * 900, z = -120 + h2(t, 7.7) * 420;
+    if (fbm2(x * 0.05, z * 0.05) < 0.55 || Math.abs(z - roadZ(x)) < 6) continue;
+    var sz = 0.4 + Math.pow(h2(t, 3.3), 3) * 2.2;
+    e.set(h2(t, 4.4) * 0.4, h2(t, 5.5) * TAU, h2(t, 6.6) * 0.4); q.setFromEuler(e);
+    v.set(x, groundH(x, z) - sz * 0.25, z); sc3.set(sz, sz, sz * (0.8 + h2(t, 8.8) * 0.5));
+    m.compose(v, q, sc3); rocks.setMatrixAt(n++, m);
+  }
+  rocks.count = n; rocks.castShadow = true; rocks.receiveShadow = true; scene.add(rocks);
+})();
 
 /* ---------- Light ---------- */
 var sunLight = new THREE.DirectionalLight(0xffd3a0, 3.2);
@@ -421,7 +528,7 @@ sunLight.shadow.mapSize.set(2048, 2048);
 var sc = sunLight.shadow.camera; sc.left = -260; sc.right = 260; sc.top = 200; sc.bottom = -120; sc.near = 50; sc.far = 1400;
 sunLight.shadow.bias = -0.0005; sunLight.shadow.normalBias = 0.6;
 scene.add(sunLight); scene.add(sunLight.target);
-scene.add(new THREE.HemisphereLight(0xa8c0e0, 0x58503c, 0.9));
+scene.add(new THREE.HemisphereLight(0xa8c0e0, 0x58503c, 0.35));
 
 var sunSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xffc890, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, fog: false }));
 sunSprite.position.copy(SUN).multiplyScalar(5000); sunSprite.scale.setScalar(650);
