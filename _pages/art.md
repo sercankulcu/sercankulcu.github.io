@@ -106,10 +106,22 @@ There is also a separate set of [WebGL studies](/art/webgl/) made with three.js,
     <span class="art-meta">An empty beach in October: folded umbrellas shivering in the wind, a lifeguard tower flying its red flag for no one, and waves that keep running up the sand · 46 colours · 48 s loop</span>
   </a>
 
+  <a class="art-card" href="/art/disk-check/">
+    <img src="/images/art/disk-check.png" alt="A school computer lab at dawn with three beige CRT monitors, only the middle one on and showing a blue disk check, drawn in pixels" loading="lazy" width="960" height="540">
+    <span class="art-title">Disk Check, 7 AM</span>
+    <span class="art-meta">An empty computer lab after a power cut: one machine in three scans its disk, marks a bad cluster and waits for someone to press Enter · 49 colours · 48 s loop</span>
+  </a>
+
   <a class="art-card" href="/art/defragmenting/">
     <img src="/images/art/defragmenting.png" alt="A beige CRT monitor glowing in a dark bedroom at night, showing a grid of blocks being defragmented, drawn in pixels" loading="lazy" width="960" height="540">
     <span class="art-title">Defragmenting, 2 AM</span>
-    <span class="art-meta">An old computer alone at night: a disk check, a defragmenter that reaches 99% and starts again, a copy stuck five seconds from done · 53 colours · 48 s loop</span>
+    <span class="art-meta">An old computer alone in a dark bedroom: blocks moved one by one to 99%, then the drive has changed and it starts again, while rain runs down the blinds · 53 colours · 48 s loop</span>
+  </a>
+
+  <a class="art-card" href="/art/copying/">
+    <img src="/images/art/copying.png" alt="An office at night with a desk lamp and a beige CRT showing a file copy dialog stuck at five seconds remaining, snow outside the window, drawn in pixels" loading="lazy" width="960" height="540">
+    <span class="art-title">Copying, 11 PM</span>
+    <span class="art-meta">An empty office at night: files going to a floppy, the time left jumping from minutes to hours and settling on five seconds that never pass, snow outside · 50 colours · 48 s loop</span>
   </a>
 
 </div>
