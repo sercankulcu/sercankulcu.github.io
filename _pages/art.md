@@ -148,4 +148,10 @@ There is also a separate set of [WebGL studies](/art/webgl/) made with three.js,
     <span class="art-meta">A ridge at sunset: turbines turning in the last light, red lights blinking together, blade shadows sweeping the grass, and the nearest one standing still while a service van waits below · 41 colours · 48 s loop</span>
   </a>
 
+  <a class="art-card" href="/art/into-the-sun/">
+    <img src="/images/art/into-the-sun.png" alt="A straight road across a red desert at sunset seen from above, a lone motorcyclist riding toward the sun on the horizon with a long shadow behind, drawn in pixels" loading="lazy" width="960" height="540">
+    <span class="art-title">Into the Sun</span>
+    <span class="art-meta">A desert road at sunset seen from a drone: a lone rider heading for a sun that sits on the horizon and never comes closer, a long shadow trailing back, heat trembling on the asphalt · 39 colours · 48 s loop</span>
+  </a>
+
 </div>
