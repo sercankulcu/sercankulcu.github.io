@@ -33,18 +33,35 @@ tags:
 .pg-sim legend { padding: 0 4px; font-weight: 600; }
 .pg-sim fieldset label { display: inline-flex; align-items: center; gap: 5px; margin: 3px 14px 3px 0; }
 .pg-sim .pg-note { margin: 10px 0 0; font-size: .85em; opacity: .85; }
+.pg-sim .pg-schem { margin-top: 12px; padding: 6px; border: 1px solid var(--pg-line); border-radius: 8px; overflow-x: auto; }
+.pg-sim .pg-schem svg { display: block; width: 100%; min-width: 640px; height: auto; font: 11px ui-monospace, "Cascadia Code", Consolas, monospace; }
+.pg-sim .pg-schem .w { fill: none; stroke: currentColor; stroke-opacity: .35; stroke-width: 2; }
+.pg-sim .pg-schem .w.on { stroke: var(--pg-on); stroke-opacity: 1; stroke-width: 3; filter: drop-shadow(0 0 3px var(--pg-on)); }
+.pg-sim .pg-schem .w.mid { stroke: var(--pg-on); stroke-opacity: .5; stroke-width: 2.5; }
+.pg-sim .pg-schem .w.fb { stroke-dasharray: 5 4; }
+.pg-sim .pg-schem .w.cut { stroke: var(--pg-hot); stroke-opacity: .7; stroke-dasharray: 2 6; filter: none; }
+.pg-sim .pg-schem .blk { fill: none; stroke: currentColor; stroke-opacity: .6; stroke-width: 1.5; }
+.pg-sim .pg-schem .gate { fill: none; stroke: currentColor; stroke-width: 1.8; }
+.pg-sim .pg-schem .gate.on { stroke: var(--pg-on); fill: rgba(255, 176, 46, .18); }
+.pg-sim .pg-schem text { fill: currentColor; }
+.pg-sim .pg-schem .t2 { opacity: .7; }
+.pg-sim .pg-schem .scis { cursor: pointer; }
+.pg-sim .pg-schem .scis circle { fill: var(--global-bg-color, #fff); stroke: var(--pg-hot); stroke-width: 1.5; }
+.pg-sim .pg-schem .scis text { fill: var(--pg-hot); font-size: 12px; }
+.pg-sim .pg-schem .scis:focus-visible circle { stroke-width: 3; }
 @media (max-width: 700px) { .pg-sim .pg-top { grid-template-columns: 1fr; } }
 </style>
 
 A colour-coded circuit diagram has been going around this week with a short caption: the original Pong, from 1972, was made without software, without a microprocessor and without any computer memory. Every rule of the game was wired.
 
-It sounds impossible to anyone who learned programming first. Where is the ball's position kept, if there is no memory? Where is the line that says "if the ball touches the paddle, send it back"? The answer is that each of these things is a small circuit, and the rules happen in the timing of electrical signals. Below is a simulator that works the same way. You can play it, slow the electron beam down until you can follow it line by line, and cut the wires that carry the rules.
+It sounds impossible to anyone who learned programming first. Where is the ball's position kept, if there is no memory? Where is the line that says "if the ball touches the paddle, send it back"? The answer is that each of these things is a small circuit, and the rules happen in the timing of electrical signals. Below is a simulator that works the same way. You can play it, slow the electron beam down until you can follow it line by line, and cut the wires that carry the rules. Under the screen is the circuit diagram of the simulator: each wire lights up while its signal is on, and the scissors on a wire cut it.
 
 <div class="pg-sim" id="pg-sim">
 <div class="pg-top">
 <canvas id="pg-screen" width="640" height="480" tabindex="0" aria-label="Pong screen drawn by the simulated circuit. Use W and S, or the arrow keys, or drag on the screen to move the paddles."></canvas>
 <div class="pg-panel" id="pg-panel" aria-label="Signals inside the circuit"></div>
 </div>
+<div class="pg-schem" id="pg-schem"></div>
 <div class="pg-controls">
 <button type="button" id="pg-serve">New game</button>
 <button type="button" id="pg-pause">Pause</button>
@@ -71,7 +88,7 @@ To know where the beam is, the circuit uses two counters. A horizontal counter c
 
 Everything on the screen is a comparison against these counters. The net is a test on the horizontal counter: bright when it is in the middle, and only on every other group of lines, which gives the dashed look. The ball is bright when the beam is inside a small square. The output of all these tests is joined with OR gates into a single video signal, and that signal goes straight to the television.
 
-In the simulator, choose **very slow** to watch this happen. The beam moves pixel by pixel, the counter lights in the panel step through their binary values, and the BALL and PADDLE lights come on only at the moment the beam passes over those objects. The picture exists only as the beam draws it.
+In the simulator, choose **very slow** to watch this happen. The beam moves pixel by pixel, the counter lights in the panel step through their binary values, and in the circuit diagram the wires into the BALL gate light up only at the moment the beam passes over the ball. The picture exists only as the beam draws it.
 
 ## Counters instead of variables
 
@@ -87,7 +104,7 @@ The paddle is also divided into segments. In the original, a hit on the upper pa
 
 ## A collision is an AND gate
 
-This is the part that surprises programmers most. There is no code that compares the ball's coordinates with the paddle's. The circuit only asks whether the ball signal and the paddle signal are bright at the same moment. If they are, the beam is drawing both at the same spot, so they overlap. That is a single AND gate. Its output flips the direction flip-flop, and the ball goes back. The top and bottom bounces work the same way: the ball signal together with the edge of the picture. Untick **ball AND paddle** and the ball passes straight through your paddle; nothing else in the machine knows that it should have stopped.
+This is the part that surprises programmers most. There is no code that compares the ball's coordinates with the paddle's. The circuit only asks whether the ball signal and the paddle signal are bright at the same moment. If they are, the beam is drawing both at the same spot, so they overlap. That is a single AND gate. Its output flips the direction flip-flop, and the ball goes back. The top and bottom bounces work the same way: the ball signal together with the edge of the picture. In the diagram you can see it happen: the BALL wire and a PADDLE wire both light up, the HIT gate glows for a moment, and the pulse runs on to the direction flip-flop. Cut that wire with the scissors, or untick **ball AND paddle**, and the ball passes straight through your paddle; nothing else in the machine knows that it should have stopped.
 
 The other rules are wired too. A counter keeps track of hits in a rally. After four hits the ball speeds up, and after twelve it speeds up again. The score is kept in decade counters, and the digits on the screen are drawn by a seven-segment decoder, the same chip that drives the digits on a calculator, compared against the beam counters like everything else. The first player to 11 wins. The sounds are tones that already existed in the counters, switched to the speaker for a moment.
 
@@ -173,6 +190,8 @@ Pong is still a good teacher for the opposite direction. Every line of a program
     if (c.ball && v === 0) ev.wallT = 1;
     if (c.ball && v === H - 1) ev.wallB = 1;
     if (c.video) ev.video = 1;
+    if (c.net) ev.net = 1;
+    if (c.score) ev.score = 1;
     if (!c.blank) buf[v * W + h] = c.video ? 1 : (mode === "full" ? 0 : buf[v * W + h]);
   }
   function beep(f, d) {
@@ -286,9 +305,143 @@ Pong is still a good teacher for the opposite direction. Every line of a program
     document.getElementById("pgr-l").style.width = (100 * st.pLt / H) + "%";
     document.getElementById("pgr-r").style.width = (100 * st.pRt / H) + "%";
   }
+  var NS = "http://www.w3.org/2000/svg", SV = null, WEL = {}, TXT = {}, GEL = {}, SCT = {}, glow = { hitL: 0, hitR: 0, wall: 0 };
+  var BOXES = [
+    ["clk", 20, 30, 90, 40, "CLOCK", "pulses"],
+    ["hcnt", 20, 100, 110, 46, "HORIZONTAL", "COUNTER"],
+    ["vcnt", 20, 180, 110, 46, "VERTICAL", "COUNTER"],
+    ["t555l", 20, 297, 110, 46, "555 TIMER L", "knob"],
+    ["t555r", 20, 377, 110, 46, "555 TIMER R", "knob"],
+    ["cbh", 200, 30, 130, 34, "= ball across?", ""],
+    ["cbv", 200, 80, 130, 34, "= ball down?", ""],
+    ["cnet", 200, 140, 130, 34, "= middle column?", ""],
+    ["cedge", 200, 195, 130, 34, "= top/bottom line?", ""],
+    ["vff", 600, 180, 120, 40, "UP/DOWN", "flip-flop"],
+    ["seg", 600, 250, 120, 40, "SEGMENT", "decoder"],
+    ["dff", 600, 320, 120, 40, "DIRECTION", "flip-flop"],
+    ["hitc", 600, 390, 120, 40, "HIT COUNTER", "0"],
+    ["scc", 820, 30, 130, 40, "SCORE COUNTERS", " "],
+    ["dec", 820, 95, 130, 40, "7-SEGMENT", "decoder"],
+    ["tv", 910, 230, 60, 40, "TV", "video"]
+  ];
+  var GATES = [["gball", "and", 390, 50, "BALL"], ["gwall", "and", 480, 190, "WALL"], ["ghitl", "and", 480, 290, "HIT L"], ["ghitr", "and", 480, 370, "HIT R"], ["gvid", "or", 836, 222, "VIDEO"]];
+  var WIRES = [
+    ["clk", "clk", [[65, 70], [65, 100]]],
+    ["hcar", "hcnt", [[65, 146], [65, 180]]],
+    ["hbus", "hcnt", [[130, 123], [160, 123], [160, 47], [200, 47]]],
+    ["hnet", "hcnt", [[160, 123], [160, 157], [200, 157]]],
+    ["vbus", "vcnt", [[130, 203], [175, 203], [175, 97], [200, 97]]],
+    ["vedge", "vcnt", [[175, 203], [175, 212], [200, 212]]],
+    ["vseg", "vcnt", [[130, 215], [150, 215], [150, 458], [590, 458], [590, 280], [600, 280]]],
+    ["trigl", "vcnt", [[150, 285], [75, 285], [75, 297]]],
+    ["trigr", "vcnt", [[150, 362], [75, 362], [75, 377]]],
+    ["bh", "ballH", [[330, 47], [360, 47], [360, 60], [390, 60]]],
+    ["bv", "ballV", [[330, 97], [360, 97], [360, 80], [390, 80]]],
+    ["ball", "ball", [[432, 70], [450, 70], [450, 380], [480, 380]]],
+    ["ballw", "ball", [[450, 200], [480, 200]]],
+    ["balll", "ball", [[450, 300], [480, 300]]],
+    ["ballo", "ball", [[450, 70], [790, 70], [790, 232], [836, 232]]],
+    ["edge", "edge", [[330, 212], [460, 212], [460, 220], [480, 220]]],
+    ["padl", "padL", [[130, 320], [480, 320]]],
+    ["padr", "padR", [[130, 400], [480, 400]]],
+    ["padlo", "padL", [[470, 320], [470, 440], [802, 440], [802, 252], [836, 252]]],
+    ["padro", "padR", [[465, 400], [465, 448], [808, 448], [808, 262], [836, 262]]],
+    ["net", "net", [[330, 157], [796, 157], [796, 242], [836, 242]], "net", 600, 157],
+    ["wallo", "wall", [[522, 210], [600, 210]], "wall", 562, 210],
+    ["hitl", "hitL", [[522, 310], [560, 310]]],
+    ["hitr", "hitR", [[522, 390], [560, 390]]],
+    ["hitb", "hit", [[560, 270], [560, 410]]],
+    ["hseg", "hit", [[560, 270], [600, 270]]],
+    ["hdir", "hit", [[560, 340], [600, 340]], "hit", 574, 340],
+    ["hcnt2", "hit", [[560, 410], [600, 410]]],
+    ["segv", "hit", [[660, 250], [660, 220]], "angle", 660, 236],
+    ["spd", "speed", [[720, 410], [760, 410]], "speed", 740, 410],
+    ["dirb", "motion", [[720, 340], [760, 340]]],
+    ["vertb", "motion", [[720, 200], [760, 200]]],
+    ["mot", "motion", [[760, 410], [760, 14], [265, 14], [265, 30]], null, 0, 0, "fb"],
+    ["mot2", "motion", [[265, 14], [190, 14], [190, 97], [200, 97]], null, 0, 0, "fb"],
+    ["scd", "score", [[885, 70], [885, 95]]],
+    ["sco", "score", [[885, 135], [885, 180], [814, 180], [814, 272], [836, 272]]],
+    ["vid", "video", [[882, 250], [910, 250]]]
+  ];
+  var LABELS = [[70, 172, "end of line"], [80, 272, "start of picture"], [268, 10, "ball motion: how far the ball counters slip each picture (direction, angle, speed)"], [372, 452, "line of the hit"], [200, 330, "paddle L"], [200, 410, "paddle R"], [624, 151, "net"], [784, 24, "point when ball leaves court"]];
+  function el(tag, attrs, parent) { var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+  function buildSchem() {
+    var host = document.getElementById("pg-schem");
+    if (!host) return;
+    SV = el("svg", { viewBox: "0 0 980 470", role: "img", "aria-label": "Circuit diagram of the simulated Pong. Wires light up when their signal is on; the scissors cut a wire." }, host);
+    WIRES.forEach(function (w) {
+      var pts = w[2].map(function (p) { return p[0] + "," + p[1]; }).join(" ");
+      WEL[w[0]] = el("polyline", { points: pts, "class": "w" + (w[6] ? " " + w[6] : "") }, SV);
+    });
+    BOXES.forEach(function (b) {
+      el("rect", { x: b[1], y: b[2], width: b[3], height: b[4], rx: 5, "class": "blk" }, SV);
+      var t1 = el("text", { x: b[1] + b[3] / 2, y: b[2] + (b[6] ? b[4] / 2 - 3 : b[4] / 2 + 4), "text-anchor": "middle" }, SV); t1.textContent = b[5];
+      if (b[6] !== "") { var t2 = el("text", { x: b[1] + b[3] / 2, y: b[2] + b[4] / 2 + 11, "text-anchor": "middle", "class": "t2" }, SV); t2.textContent = b[6]; TXT[b[0]] = t2; }
+    });
+    GATES.forEach(function (g) {
+      var x = g[2], y = g[3], d;
+      if (g[1] === "and") d = "M" + x + " " + y + " h22 a20 20 0 0 1 0 40 h-22 z";
+      else d = "M" + x + " " + y + " q14 28 0 56 q32 0 46 -28 q-14 -28 -46 -28 z";
+      GEL[g[0]] = el("path", { d: d, "class": "gate" }, SV);
+      var t = el("text", { x: x + 18, y: y - 4, "text-anchor": "middle" }, SV); t.textContent = g[4] + (g[1] === "and" ? " (AND)" : " (OR)");
+    });
+    LABELS.forEach(function (l) { var t = el("text", { x: l[0], y: l[1], "class": "t2" }, SV); t.textContent = l[2]; });
+    WIRES.forEach(function (w) {
+      if (!w[3]) return;
+      var g = el("g", { "class": "scis", tabindex: "0", role: "button", transform: "translate(" + w[4] + "," + w[5] + ")" }, SV);
+      el("circle", { r: 8 }, g);
+      var t = el("text", { y: 4, "text-anchor": "middle" }, g); t.textContent = "✂";
+      var title = el("title", {}, g); title.textContent = "Cut or reconnect this wire";
+      g.setAttribute("aria-label", "Cut or reconnect the " + w[3] + " wire");
+      function toggle() { var cb = root.querySelector('input[data-wire="' + w[3] + '"]'); if (cb) { cb.checked = !cb.checked; cb.dispatchEvent(new Event("change")); } }
+      g.addEventListener("click", toggle);
+      g.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } });
+      SCT[w[0]] = t;
+    });
+  }
+  function updateSchem() {
+    if (!SV) return;
+    var live = mode !== "full", s = live ? cur : last;
+    if (live) { glow.hitL = cur.ball && cur.padL ? 1 : 0; glow.hitR = cur.ball && cur.padR ? 1 : 0; glow.wall = cur.ball && (st.pv === 0 || st.pv === H - 1) ? 1 : 0; }
+    else {
+      glow.hitL = last.hitL >= 0 ? 12 : Math.max(0, glow.hitL - 1);
+      glow.hitR = last.hitR >= 0 ? 12 : Math.max(0, glow.hitR - 1);
+      glow.wall = (last.wallT || last.wallB) ? 12 : Math.max(0, glow.wall - 1);
+    }
+    var sig = {
+      clk: 1, hcnt: 1, vcnt: live ? (st.ph < 4 ? 1 : 0) : 1,
+      ballH: s.ballH, ballV: s.ballV, ball: s.ball, net: live ? cur.net : (wires.net ? 1 : 0),
+      edge: live ? (st.pv === 0 || st.pv === H - 1 ? 1 : 0) : 1, padL: s.padL, padR: s.padR,
+      hitL: glow.hitL > 0, hitR: glow.hitR > 0, hit: glow.hitL > 0 || glow.hitR > 0, wall: glow.wall > 0,
+      speed: wires.speed && st.hits >= 4, motion: 1, score: live ? cur.score : 1, video: s.video
+    };
+    var EVENT = { hitL: 1, hitR: 1, hit: 1, wall: 1 };
+    WIRES.forEach(function (w) {
+      var cut = w[3] && !wires[w[3]], e = WEL[w[0]], act = !cut && !!sig[w[1]], bright = act && (live || EVENT[w[1]]);
+      e.classList.toggle("cut", !!cut);
+      e.classList.toggle("on", bright);
+      e.classList.toggle("mid", act && !bright);
+      if (SCT[w[0]]) SCT[w[0]].textContent = cut ? "✕" : "✂";
+    });
+    GEL.gball.classList.toggle("on", live && !!s.ball);
+    GEL.gwall.classList.toggle("on", glow.wall > 0);
+    GEL.ghitl.classList.toggle("on", glow.hitL > 0);
+    GEL.ghitr.classList.toggle("on", glow.hitR > 0);
+    GEL.gvid.classList.toggle("on", live && !!s.video);
+    TXT.dff.textContent = st.vx > 0 ? "→ right" : "← left";
+    TXT.vff.textContent = st.vy < 0 ? "↑ up" : (st.vy > 0 ? "↓ down" : "straight");
+    TXT.hitc.textContent = st.hits + (wires.speed ? (st.hits >= 12 ? " (fastest)" : (st.hits >= 4 ? " (faster)" : "")) : "");
+    TXT.scc.textContent = "L " + st.sL + "  ·  R " + st.sR;
+    TXT.hcnt.textContent = live ? "count " + st.ph : "counting";
+    TXT.vcnt.textContent = live ? "line " + st.pv : "counting";
+    TXT.t555l.textContent = "delay " + st.pLt + " lines";
+    TXT.t555r.textContent = "delay " + st.pRt + " lines";
+  }
+  buildSchem();
   var RATE = { full: HT * VT, slow: 520, crawl: 24 };
   function loop() {
-    if (!paused && visible) { scan(RATE[mode]); draw(); updatePanel(); }
+    if (!paused && visible) { scan(RATE[mode]); draw(); updatePanel(); updateSchem(); }
     requestAnimationFrame(loop);
   }
   function potFromEvent(e) {
