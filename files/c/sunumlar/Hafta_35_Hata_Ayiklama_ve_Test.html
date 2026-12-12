@@ -1,0 +1,773 @@
+---
+layout: without-sidebar
+title: "Hafta 35: Hata Ayıklama, Test ve Analiz"
+permalink: /files/c/sunumlar/Hafta_35_Hata_Ayiklama_ve_Test.html
+excerpt: "C ile Programlama dersi Hafta 35 sunumu: GDB ile kesme noktası, adım adım ilerleme ve izleme noktası; statik analiz; C'de birim testi ve kapsam; hatayı indirgemek ve CI denetimi."
+lang: tr
+hreflang:
+  tr: /files/c/sunumlar/Hafta_35_Hata_Ayiklama_ve_Test.html
+  en: /files/c/slides/Week_35_Debugging_and_Testing.html
+seo_title: "Hafta 35: Hata Ayıklama, Test ve Analiz · C ile Programlama Sunumu"
+og_image: https://sercankulcu.github.io/courses-pdfs/covers/programming-with-c.jpg
+resource: "Presentation"
+course:
+  name: "C ile Programlama"
+  url: "/teaching/programming-with-c/?lang=tr"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="../slides/deck/deck.css">
+<style>
+.ds-deck .c35-mono { font-family: ui-monospace, Consolas, monospace; }
+.ds-deck .ds-deck__slide pre.c35-con { border-style: dashed; background: var(--ds-surface-strong); font-size: 13px; line-height: 1.4; white-space: pre-wrap; }
+.ds-deck .ds-deck__slide pre mark { padding: 0 2px; border-radius: 4px; background: var(--ds-hot); color: var(--ds-text); }
+.ds-deck .c35-con mark { padding: 0 2px; border-radius: 4px; background: var(--ds-hot); color: var(--ds-text); }
+.ds-deck .ds-deck__slide pre.c35-gdb { margin: 4px 0 2px; font-size: 14px; line-height: 1.45; text-align: left; min-height: 150px; }
+.ds-deck .c35-e { color: var(--ds-bad); font-weight: 700; }
+.ds-deck .c35-w { padding: 0 3px; border-radius: 4px; background: var(--ds-hot); font-weight: 700; }
+.ds-deck .c35-n { color: var(--ds-muted); font-weight: 700; }
+.ds-deck .c35-ok { color: var(--ds-good); font-weight: 700; }
+.ds-deck .c35-no { color: var(--ds-bad); font-weight: 700; }
+.ds-deck .c35-lbl { margin: 0 0 3px; color: var(--ds-muted); font-size: 12.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.ds-deck .c35-lbl code { text-transform: none; letter-spacing: 0; }
+.ds-deck .c35-gap { margin-top: 10px; }
+.ds-deck .c35-fig { display: flex; justify-content: center; margin: 6px 0 4px; }
+.ds-deck .c35-fig svg { width: 100%; height: auto; }
+.ds-deck .c35-steps .ds-deck__step { text-align: center; }
+.ds-deck .c35-steps .ds-deck__step svg { display: block; margin: 0 auto; width: 100%; height: auto; }
+.ds-deck .ds-deck__card.c35-c { padding: 9px 12px; font-size: 15px; }
+.ds-deck .ds-deck__card.c35-c pre { margin-top: 6px; padding: 6px 8px; font-size: 13px; }
+.ds-deck .c35-two { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); }
+.ds-deck .c35-half { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.ds-deck .c35-two3 { grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); }
+.ds-deck .ds-deck__table.c35-tight th, .ds-deck .ds-deck__table.c35-tight td { padding-top: 3px; padding-bottom: 3px; }
+.ds-deck .ds-trace.c35-trace { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
+.ds-deck .c35-two2 { grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); }
+.ds-deck .c35-trace pre.ds-trace__code { font-size: 15px; }
+.ds-deck .c35-trace .ds-deck__stepnote { text-align: center; }
+.ds-deck .c35-tbl td:first-child { white-space: nowrap; }
+.ds-deck .ds-deck__table.c35-sm { font-size: 14.5px; }
+.ds-deck .ds-deck__slide pre.c35-big { font-size: 15px; line-height: 1.55; }
+.ds-deck .ds-deck__slide pre.c35-small { font-size: 13px; line-height: 1.4; }
+.ds-deck .ds-svg .c35-hot { fill: var(--ds-hot); stroke: var(--ds-accent); stroke-width: 2.5; }
+.ds-deck .ds-svg .c35-node { fill: var(--ds-node); stroke: var(--ds-link); stroke-width: 1.5; }
+.ds-deck .ds-svg .c35-badbox { fill: var(--ds-hot); stroke: var(--ds-bad); stroke-width: 2.5; }
+.ds-deck .ds-svg .c35-bad { fill: none; stroke: var(--ds-bad); stroke-width: 2.5; stroke-dasharray: 6 4; }
+.ds-deck .ds-svg .c35-badah { fill: var(--ds-bad); }
+.ds-deck .ds-svg .c35-badtxt { fill: var(--ds-bad); font-weight: 700; }
+.ds-deck .ds-svg .c35-goodtxt { fill: var(--ds-good); font-weight: 700; }
+.ds-deck .ds-svg .c35-acc { fill: var(--ds-accent); font-weight: 700; }
+</style>
+
+<div class="ds-deck" id="ds-deck" lang="tr">
+  <div class="ds-deck__screen" id="ds-deck-screen" tabindex="0" aria-roledescription="sunum" aria-label="Hafta 35: Hata Ayıklama, Test ve Analiz sunumu">
+    <div class="ds-deck__stage" id="ds-deck-stage">
+      <div class="ds-deck__progress" aria-hidden="true"><span id="ds-deck-progress"></span></div>
+
+      <div class="ds-deck__viewport" aria-live="polite">
+
+        <!-- ============ BAŞLIK ============ -->
+        <section class="ds-deck__slide ds-deck__slide--title" data-title="Hafta 35: Hata Ayıklama, Test ve Analiz" data-section="">
+          <h1>Hafta 35: Hata Ayıklama, Test ve Analiz</h1>
+          <div class="ds-deck__subtitle">C ile Programlama</div>
+          <div class="ds-deck__agenda" aria-label="Hafta içeriği">
+            <span>Araçların sırası</span><span>GDB</span><span>Statik analiz</span>
+            <span>Birim testleri</span><span>Kapsam</span><span>Hatayı indirgemek</span><span>Sürekli tümleştirme</span>
+          </div>
+          <small>Sercan KÜLCÜ · Giresun Üniversitesi</small>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Öğrenme Çıktıları" data-section="Giriş">
+          <p class="ds-deck__kicker">Giriş</p>
+          <h2>Öğrenme Çıktıları</h2>
+          <div class="ds-deck__grid ds-deck__grid--2">
+            <div class="ds-deck__card"><strong>GDB</strong><p>Hata ayıklayıcıyı kullanmak: kesme noktaları, adım adım ilerleme, inceleme, izleme noktaları ve geri izlemeler.</p></div>
+            <div class="ds-deck__card"><strong>Çekirdek dökümleri</strong><p>Başında bulunulmayan bir çökmenin çekirdek dökümünü okumak.</p></div>
+            <div class="ds-deck__card"><strong>Birim testleri</strong><p>C'de birim testleri yazmak ve bunların gerçekte hangi satırları çalıştırdığını ölçmek.</p></div>
+            <div class="ds-deck__card"><strong>İndirgeme</strong><p>Başarısızlığa yol açan bir girdiyi, başarısızlığı koruyan en küçük duruma indirgemek.</p></div>
+            <div class="ds-deck__card"><strong>Başarısız olan derleme</strong><p>Bir uyarıda, bir test başarısızlığında ya da bir sanitizer raporunda başarısız olan bir derleme yapılandırmak.</p></div>
+            <div class="ds-deck__card"><strong>Kod</strong><p>Bu haftanın programları ve deneyleri: <a href="https://github.com/sercankulcu/programming-with-c/tree/main/week35_debugging_testing_and_analysis">week35 klasörü</a> (Makefile ile).</p></div>
+          </div>
+        </section>
+
+        <!-- ============ ARAÇLARIN SIRASI ============ -->
+        <section class="ds-deck__slide" data-title="Önce En Ucuz Araç" data-section="Araçların Sırası">
+          <p class="ds-deck__kicker">Araçların Sırası</p>
+          <h2>Önce En Ucuz Araç</h2>
+          <p class="ds-deck__small">C neyin yanlış olduğunu kendiliğinden bildirmez. Aşağıdaki her araç, bir öncekinin kaçırdığını yakalar.</p>
+          <table class="ds-deck__table c35-tbl c35-sm">
+            <thead><tr><th>Aşama</th><th>Araç</th><th>Yakaladığı</th></tr></thead>
+            <tbody>
+              <tr><td>Yazarken</td><td>Derleyici uyarıları</td><td>Tür hataları, açık yanlışlar; ek maliyeti yok</td></tr>
+              <tr><td>Çalıştırmadan önce</td><td>Statik analiz</td><td>Null erişimleri, bazı yollardaki sızıntılar</td></tr>
+              <tr><td>Çalışırken</td><td>Sanitizer'lar</td><td>Bellek hataları, tanımsız davranış</td></tr>
+              <tr><td>Tekrar tekrar</td><td>Birim testleri</td><td>Mantık hataları; gerilemeler</td></tr>
+              <tr><td>Bir şey bozulduğunda</td><td>GDB</td><td>Öteki araçların yakalayamadığı her şey</td></tr>
+              <tr><td>Sürekli</td><td>CI</td><td>Yukarıdakilerin hepsi, her değişiklikte</td></tr>
+            </tbody>
+          </table>
+          <div class="ds-deck__callout">Bir uyarının ek maliyeti yoktur ve hemen gelir; bir hata ayıklama oturumu bir saat sürebilir. Yeni başlayanların <code>printf</code> ile ayıkladığı hataların çoğu <code>-Wall -Wextra</code> ile bir uyarı olarak bildirilirdi.</div>
+        </section>
+
+        <!-- ============ GDB ============ -->
+        <section class="ds-deck__slide" data-title="GDB: Çalıştırma ve Durdurma" data-section="GDB">
+          <p class="ds-deck__kicker">GDB</p>
+          <h2>GDB: Çalıştırma ve Durdurma</h2>
+<pre>gcc -std=c17 -Wall -Wextra <b>-g -O0</b> prog.c -o prog
+gdb ./prog</pre>
+          <table class="ds-deck__table c35-tbl c35-sm c35-gap">
+            <thead><tr><th>Komut</th><th>Ne yapar</th></tr></thead>
+            <tbody>
+              <tr><td><code>run</code> / <code>r</code></td><td>Başlatır; isteğe bağlı olarak argümanlarla</td></tr>
+              <tr><td><code>break f</code> / <code>b f</code></td><td>Bir fonksiyonda, bir satırda veya <code>file.c:42</code>'de durur</td></tr>
+              <tr><td><code>break f if x &gt; 100</code></td><td>Koşullu kesme noktası</td></tr>
+              <tr><td><code>next</code> / <code>n</code></td><td>Bir satır; çağrıların <b>üzerinden</b> geçer</td></tr>
+              <tr><td><code>step</code> / <code>s</code></td><td>Bir satır; çağrıların <b>içine</b> girer</td></tr>
+              <tr><td><code>finish</code></td><td>Geçerli fonksiyon dönene kadar çalıştırır</td></tr>
+              <tr><td><code>continue</code> / <code>c</code></td><td>Bir sonraki kesme noktasına kadar çalıştırır</td></tr>
+            </tbody>
+          </table>
+          <p class="ds-deck__foot"><code>-g</code> kaynak satırlarını ve değişken adlarını korur; <code>-O0</code> makine kodunun kaynakla satır satır örtüşmesini sağlar.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="GDB: İçeriye Bakmak" data-section="GDB">
+          <p class="ds-deck__kicker">GDB</p>
+          <h2>GDB: Program Durumunu İncelemek</h2>
+          <table class="ds-deck__table c35-tbl">
+            <thead><tr><th>Komut</th><th>Ne yapar</th></tr></thead>
+            <tbody>
+              <tr><td><code>print x</code> / <code>p *p</code></td><td>Bir ifadeyi değerlendirir</td></tr>
+              <tr><td><code>p arr[3]@5</code></td><td>3. indisten başlayarak beş elemanı yazdırır</td></tr>
+              <tr><td><code>backtrace</code> / <code>bt</code></td><td>Çağrı yığını</td></tr>
+              <tr><td><code>frame 2</code></td><td>Çağıranın çerçevesine geçer</td></tr>
+              <tr><td><code>watch x</code></td><td><code>x</code> değiştiğinde durur</td></tr>
+              <tr><td><code>info locals</code></td><td>Bu çerçevedeki tüm yerel değişkenler</td></tr>
+              <tr><td><code>layout src</code></td><td>Kaynak koduyla bölünmüş görünüm</td></tr>
+            </tbody>
+          </table>
+          <div class="ds-deck__callout"><code>print</code>'e verilen ifade sıradan C'dir: <code>p m-&gt;count</code>, <code>p *e</code>, <code>p key[0]</code>. Hata ayıklayıcı ifadeyi seçili çerçevede değerlendirir.</div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="İzleme Noktası" data-section="GDB">
+          <p class="ds-deck__kicker">GDB</p>
+          <h2>İzleme Noktası: Bu Değişkeni Kim Değiştirdi?</h2>
+          <div class="ds-deck__two c35-two">
+            <div>
+              <p class="c35-lbl">GDB oturumu</p>
+<pre class="c35-con c35-big">(gdb) watch total
+Hardware watchpoint 2: total
+(gdb) continue
+Hardware watchpoint 2: total
+<mark>Old value = 100</mark>
+<mark>New value = 0</mark>
+update_totals (…) at report.c:88</pre>
+            </div>
+            <ul class="ds-deck__small">
+              <li>Kesme noktası için <strong>nerede</strong> durulacağının bilinmesi gerekir; izleme noktası için yalnızca <strong>neyin</strong> izleneceği yeterlidir.</li>
+              <li>Hata ayıklayıcı, değeri değiştiren komutta durur ve yığını gösterir.</li>
+              <li>İlgisiz bir kodun bozduğu bir değişken için, örneğin 12. haftadaki sınır dışı yazmada, çoğu zaman tek uygulanabilir yaklaşım budur.</li>
+            </ul>
+          </div>
+          <p class="ds-deck__foot">Oturum ders notundan alınmıştır.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Çekirdek Dökümleri" data-section="GDB">
+          <p class="ds-deck__kicker">GDB</p>
+          <h2>Çekirdek Dökümleri: Kimsenin İzlemediği Çökme</h2>
+<pre class="c35-big">ulimit -c unlimited        <span class="cm"># enable core dumps for this shell</span>
+./prog                     <span class="cm"># crashes</span>
+gdb ./prog core            <span class="cm"># examine the corpse</span>
+(gdb) bt
+(gdb) info locals</pre>
+          <ul class="c35-gap">
+            <li>Bir program çöktüğünde çekirdek, sürecin bellek görüntüsünü bir dosyaya yazabilir: <strong>çekirdek dökümü</strong> (core dump).</li>
+            <li>Geri izleme, programın tam olarak nerede ve hangi değerlerle sona erdiğini gösterir; çökmeyi <strong>yeniden üretmek gerekmez</strong>.</li>
+            <li>systemd kullanan sistemlerde dosyayı <code>coredumpctl</code> yönetir.</li>
+          </ul>
+        </section>
+
+        <!-- ============ STATİK ANALİZ ============ -->
+        <section class="ds-deck__slide" data-title="Çalıştırmadan Analiz" data-section="Statik Analiz">
+          <p class="ds-deck__kicker">Statik Analiz</p>
+          <h2>Programı Çalıştırmadan Analiz</h2>
+<pre>gcc -fanalyzer -Wall -Wextra -c prog.c      <span class="cm"># GCC 10+, built in</span>
+clang --analyze prog.c
+cppcheck --enable=all --std=c17 prog.c
+scan-build make                              <span class="cm"># clang, whole project</span></pre>
+          <div class="ds-deck__grid ds-deck__grid--2 c35-gap">
+            <div class="ds-deck__card"><strong><code>-fanalyzer</code>: en kolay kazanç</strong>GCC ile birlikte gelir, ek araç gerektirmez. Belirli yollar üzerinde çifte serbest bırakmayı, serbest bıraktıktan sonra kullanmayı, null erişimlerini ve sızıntıları bulur; <b>izlediği yolu</b> da bildirdiği için rapor üzerinde işlem yapılabilir.</div>
+            <div class="ds-deck__card"><strong>Yanlış pozitifler beklenmelidir</strong>Çözümleyici bütün yolları inceler; programcının değişmezlerinin dışarıda bıraktığı ama kodun açıkça belirtmediği yollar da buna dahildir. Bulgular elenir, doğrulananlar bastırılır ve rapor <b>sıfırda</b> tutulur; böylece her yeni girdi anlam taşır.</div>
+          </div>
+          <p class="ds-deck__foot">Programı çalıştırması gerekmediği için testlerin hiç izlemediği yollara da ulaşır.</p>
+        </section>
+
+        <!-- ============ BİRİM TESTLERİ ============ -->
+        <section class="ds-deck__slide" data-title="On Satırlık Test Donanımı" data-section="Birim Testleri">
+          <p class="ds-deck__kicker">Birim Testleri</p>
+          <h2>On Satırlık Bir Test Donanımı</h2>
+          <p class="ds-deck__small">Standart kütüphanede bir test çatısı yoktur. Unity, Check, Criterion ve µnit gibi çatılar vardır; ancak kullanışlı bir test donanımı kısa bir koddur.</p>
+<pre>static int tests_run = 0, tests_failed = 0;
+
+#define CHECK(cond) do {                                        \
+    tests_run++;                                                \
+    if (!(cond)) {                                              \
+        tests_failed++;                                         \
+        fprintf(stderr, "FAIL %s:%d: %s\n",                     \
+                __FILE__, __LINE__, <mark>#cond</mark>);                     \
+    }                                                           \
+} <mark>while (0)</mark></pre>
+          <div class="ds-deck__grid ds-deck__grid--2 c35-gap">
+            <div class="ds-deck__card c35-c"><strong><code>#cond</code></strong>İfadeyi dizgiye çevirir; rapor neyin sınandığını gösterir (28. hafta).</div>
+            <div class="ds-deck__card c35-c"><strong><code>do { … } while (0)</code></strong>Makroyu tek bir deyim yapar; <code>if (x) CHECK(y); else …</code> doğru ayrıştırılır.</div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Neden do-while(0)" data-section="Birim Testleri">
+          <p class="ds-deck__kicker">Birim Testleri</p>
+          <h2>Neden <code>do { … } while (0)</code>?</h2>
+          <div class="ds-deck__two c35-half">
+            <div>
+              <p class="c35-lbl">Yalnızca küme parantezi</p>
+<pre class="c35-small">#define CHECK(cond) {             \
+    tests_run++;                  \
+    if (!(cond)) {                \
+        tests_failed++;           \
+        puts("FAIL " #cond);      \
+    }                             \
+}
+
+    if (x)
+        CHECK(y == 2);   <span class="cm">/* { … };  */</span>
+    else
+        puts("x is zero");</pre>
+<pre class="c35-con">macro.c:18:5: <span class="c35-e">error</span>: expected expression
+   18 |     else
+      |     ^
+1 error generated.</pre>
+            </div>
+            <div>
+              <p class="c35-lbl"><code>do … while (0)</code> ile</p>
+<pre class="c35-small">#define CHECK(cond) do {          \
+    tests_run++;                  \
+    if (!(cond)) {                \
+        tests_failed++;           \
+        puts("FAIL " #cond);      \
+    }                             \
+} while (0)
+
+    if (x)
+        CHECK(y == 2);   <span class="cm">/* one statement */</span>
+    else
+        puts("x is zero");</pre>
+<pre class="c35-con">1 run, 0 failed</pre>
+            </div>
+          </div>
+          <p class="ds-deck__small c35-gap">Yalnızca küme parantezi kullanıldığında <code>CHECK(y == 2);</code> bir blok ve ardından boş bir deyim (<code>;</code>) olur. <code>if</code> orada biter ve <code>else</code>'in bağlanacağı bir <code>if</code> kalmaz.</p>
+          <p class="ds-deck__foot">Gerçek Clang çıktısı (<code>zig cc -std=c17 -Wall -Wextra</code>). GCC: <code>error: 'else' without a previous 'if'</code>.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Neler Sınanmalı" data-section="Birim Testleri">
+          <p class="ds-deck__kicker">Birim Testleri</p>
+          <h2>Neler Sınanmalı?</h2>
+          <table class="ds-deck__table c35-tbl">
+            <thead><tr><th>Durum</th><th>Neden</th></tr></thead>
+            <tbody>
+              <tr><td>Boş girdi</td><td>Bir fark hatalarının (off-by-one) çoğu sıfır elemanda ortaya çıkar</td></tr>
+              <tr><td>Tek eleman</td><td>En az iki eleman varsayan döngüler</td></tr>
+              <tr><td>Sınırlar</td><td>İlk, son ve bir ötesi; 10. haftanın kontrol listesi</td></tr>
+              <tr><td>Hata yolları</td><td>Bellek ayırma hatası, bozuk girdi; kendiliğinden sınanmaz</td></tr>
+              <tr><td>Düzeltilen her hata</td><td>Bir gerileme testi, hatanın geri gelmesini engeller</td></tr>
+            </tbody>
+          </table>
+          <div class="ds-deck__callout">Sorunsuz yol testi, yazarın zaten düşündüğü kodu çalıştırır. Yukarıdaki durumlar, yazarın bakmadığı yerlere ulaşır.</div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Kapsam" data-section="Birim Testleri">
+          <p class="ds-deck__kicker">Birim Testleri</p>
+          <h2>Kapsam: Hangi Satırlar Çalıştı?</h2>
+<pre>gcc --coverage -O0 -o tests tests.c lib.c
+./tests
+gcov lib.c
+<span class="cm"># or, readable:</span>
+lcov --capture --directory . --output-file cov.info
+genhtml cov.info --output-directory report</pre>
+          <div class="ds-deck__grid ds-deck__grid--2 c35-gap">
+            <div class="ds-deck__card"><span class="ds-deck__tag">Yararlı</span><strong>Sınanmamış yolları gösterir</strong>Kapsam hangi satırların çalıştığını gösterir; hiç sınanmamış hata yolları böylece ortaya çıkar. <b>Düşük</b> bir sayı kesin bir sorundur.</div>
+            <div class="ds-deck__card"><span class="ds-deck__tag">Puan sayılmaz</span><strong>Testlerin iyiliğini ölçmez</strong>Hiç doğrulama içermeyen bir takım yüzde 100'e ulaşabilir. <b>Yüksek</b> bir sayı, testlerin iyi olduğuna kanıt sayılmaz.</div>
+          </div>
+        </section>
+
+        <!-- ============ HATAYI İNDİRGEMEK ============ -->
+        <section class="ds-deck__slide" data-title="Geçene Kadar Yarıya Bölmek" data-section="Hatayı İndirgemek">
+          <p class="ds-deck__kicker">Hatayı İndirgemek</p>
+          <h2>Başarısızlık Kaybolana Kadar Yarıya Bölmek</h2>
+          <p class="ds-deck__small">50 MB'lık bir girdideki çökmenin nedenini bulmak neredeyse imkânsızdır; on bir baytlık bir girdideki çökmeyi yanlış anlamak da neredeyse imkânsızdır.</p>
+          <div class="c35-fig"><svg class="ds-svg" viewBox="0 0 680 200" role="img" aria-label="Başarısız girdiyi yarıya bölerek küçültme: başarısız olan yarı tutulur, öbürü atılır; yaklaşık 22 adımda 50 MB on bir bayta iner" style="max-width:660px"><text class="lbl" x="80" y="31" text-anchor="end">50 MB</text><rect class="c35-badbox" x="90" y="10" width="480" height="30" rx="5"/><text class="c35-badtxt" x="580" y="31" text-anchor="start">✗</text><text class="lbl" x="80" y="73" text-anchor="end">25 MB</text><rect class="box-empty" x="90" y="52" width="236.0" height="30" rx="5"/><text class="c35-goodtxt" x="210" y="72" text-anchor="middle">geçti: at</text><rect class="c35-badbox" x="330.0" y="52" width="240.0" height="30" rx="5"/><text class="c35-badtxt" x="450" y="72" text-anchor="middle">başarısız: tut</text><text class="lbl" x="80" y="115" text-anchor="end">12,5 MB</text><rect class="c35-badbox" x="330.0" y="94" width="116.0" height="30" rx="5"/><text class="c35-badtxt" x="390" y="114" text-anchor="middle">başarısız: tut</text><rect class="box-empty" x="450.0" y="94" width="120.0" height="30" rx="5"/><text class="c35-goodtxt" x="510" y="114" text-anchor="middle">geçti: at</text><text class="lbl" x="330" y="146" text-anchor="middle">… yaklaşık 22 yarılama …</text><text class="lbl" x="80" y="181" text-anchor="end">11 bayt</text><rect class="c35-badbox" x="330.0" y="160" width="8" height="30" rx="2"/><text class="c35-badtxt" x="348" y="181" text-anchor="start">✗</text></svg></div>
+          <ol class="ds-deck__small">
+            <li>Hatanın <strong>güvenilir biçimde yeniden üretildiğinden</strong> emin olunur. Ara sıra oluşan hata çoğunlukla ilkellenmemiş bellek ya da yarış durumudur; önce o giderilir.</li>
+            <li>Girdi <strong>yarıya bölünür</strong>. Başarısızlık sürüyorsa başarısız yarı tutulur; sürmüyorsa öbür yarı tutulur.</li>
+            <li>Herhangi bir parçayı çıkarmak başarısızlığı ortadan kaldırana kadar sürdürülür. Program seçenekleri ve özellikleri de aynı yolla çıkarılır.</li>
+          </ol>
+          <p class="ds-deck__foot">Girdinin hâlâ başarısız olup olmadığını bildiren bir betik verildiğinde <code>creduce</code> ve <code>halfempty</code> bu işi otomatikleştirir. 48. haftadaki fuzzer bu tür girdilerden binlercesini üretir.</p>
+        </section>
+
+        <!-- ============ SÜREKLİ TÜMLEŞTİRME ============ -->
+        <section class="ds-deck__slide" data-title="Her Değişiklikte Her Araç" data-section="Sürekli Tümleştirme">
+          <p class="ds-deck__kicker">Sürekli Tümleştirme</p>
+          <h2>Her Değişiklikte Her Araç</h2>
+          <p>Yukarıdaki araçlar yalnızca biri hatırladığında çalıştırılıyorsa işe yaramaz. CI bunları her değişiklikte çalıştırır ve bir araç sorun bildirdiğinde derlemeyi başarısız kılar.</p>
+          <div class="c35-fig"><svg class="ds-svg" viewBox="0 0 720 120" role="img" aria-label="CI işlem hattı: katı derleme, sanitizer'lar, statik analiz, Valgrind ve kapsam; herhangi bir adım başarısız olursa değişiklik engellenir" style="max-width:700px"><rect class="box" x="2" y="10" width="128" height="58" rx="10"/><text class="txt" x="66" y="35" text-anchor="middle">katı derleme</text><text class="lbl c35-mono" x="66" y="56" text-anchor="middle">-Werror</text><rect class="box" x="150" y="10" width="128" height="58" rx="10"/><text class="txt" x="214" y="35" text-anchor="middle">sanitizer'lar</text><text class="lbl c35-mono" x="214" y="56" text-anchor="middle">ASan + UBSan</text><path class="line" d="M131 39 L142 39"/><polygon class="ah" points="149,39 141,34.5 141,43.5"/><rect class="box" x="298" y="10" width="128" height="58" rx="10"/><text class="txt" x="362" y="35" text-anchor="middle">statik analiz</text><text class="lbl c35-mono" x="362" y="56" text-anchor="middle">-fanalyzer</text><path class="line" d="M279 39 L290 39"/><polygon class="ah" points="297,39 289,34.5 289,43.5"/><rect class="box" x="446" y="10" width="128" height="58" rx="10"/><text class="txt" x="510" y="35" text-anchor="middle">Valgrind</text><text class="lbl c35-mono" x="510" y="56" text-anchor="middle">--error-exitcode=1</text><path class="line" d="M427 39 L438 39"/><polygon class="ah" points="445,39 437,34.5 437,43.5"/><rect class="box" x="594" y="10" width="128" height="58" rx="10"/><text class="txt" x="658" y="35" text-anchor="middle">kapsam</text><text class="lbl c35-mono" x="658" y="56" text-anchor="middle">gcov</text><path class="line" d="M575 39 L586 39"/><polygon class="ah" points="593,39 585,34.5 585,43.5"/><path class="axis" d="M66 74 L66 90 L654 90 L654 74"/><text class="c35-badtxt" x="360" y="112" text-anchor="middle">bir adım başarısız olursa derleme kırmızı olur ve değişiklik birleştirilmez</text></svg></div>
+          <div class="ds-deck__grid ds-deck__grid--2 c35-gap">
+            <div class="ds-deck__card c35-c"><strong><code>-Werror</code></strong>Bir uyarıyı başarısız bir derlemeye dönüştürür.</div>
+            <div class="ds-deck__card c35-c"><strong><code>--error-exitcode=1</code></strong>Valgrind'in bulgularının adımı başarısız kılmasını sağlar. Bu seçenek olmadan Valgrind raporunu yazar, başarıyla çıkar ve rapor çoğunlukla okunmaz.</div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="İş Akışı Dosyası" data-section="Sürekli Tümleştirme">
+          <p class="ds-deck__kicker">Sürekli Tümleştirme</p>
+          <h2>İş Akışı Dosyası (Kesit)</h2>
+<pre class="c35-small">name: build and test
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: strict build
+        run: make clean &amp;&amp; make CFLAGS="-std=c17 -Wall -Wextra <mark>-Werror</mark> -O2"
+      - name: sanitizers
+        run: make clean &amp;&amp; make test CFLAGS="-std=c17 -Wall -Wextra -g -O1
+             -fsanitize=address,undefined"
+      - name: valgrind
+        run: |
+          sudo apt-get install -y valgrind
+          make clean &amp;&amp; make
+          valgrind <mark>--error-exitcode=1</mark> --leak-check=full ./tests</pre>
+          <ul class="ds-deck__small c35-gap">
+            <li>Ders notundaki tam dosyada bir statik analiz adımı (<code>-fanalyzer</code>) ve bir kapsam adımı (<code>--coverage</code>, <code>gcov</code>) da vardır.</li>
+            <li>AddressSanitizer bir bulguda sıfırdan farklı çıkış durumu verir; UndefinedBehaviorSanitizer bunu yalnızca <code>-fno-sanitize-recover=undefined</code> ile yapar. Sızıntı algılamanın varsayılan olarak kapalı olduğu yerlerde <code>ASAN_OPTIONS=detect_leaks=1</code> ayarlanır.</li>
+          </ul>
+          <p class="ds-deck__foot">Slayta sığması için boş satırlar çıkarıldı ve uzun bir <code>run</code> satırı ikiye bölündü; dosyada tek satırdır.</p>
+        </section>
+
+        <!-- ============ ÇÖZÜMLÜ ÖRNEK ============ -->
+        <section class="ds-deck__slide" data-title="Çözümlü Örnek: Sınanan Birim" data-section="Çözümlü Örnek">
+          <p class="ds-deck__kicker">Çözümlü Örnek · 33. Haftadaki Eşlemenin Sınanması</p>
+          <h2>Sınanan Birim: Küçük Bir Dizgi Eşlemesi</h2>
+          <div class="ds-deck__two c35-two">
+<pre class="c35-small">typedef struct Entry {
+    char         *key;
+    int           value;
+    struct Entry *next;
+} Entry;
+
+typedef struct {
+    Entry **buckets;
+    size_t  bucket_count;
+    size_t  count;
+} Map;</pre>
+            <ul class="ds-deck__small">
+              <li>Zincirlemeli bir hash tablosu: her kova, girdilerden oluşan bir bağlı liste tutar.</li>
+              <li><code>map_create</code>, <code>map_put</code>, <code>map_get</code>, <code>map_remove</code>, <code>map_destroy</code>.</li>
+              <li><code>map_put</code> yeni girdiyi zincirin <strong>başına</strong> ekler ya da var olan anahtarın değerini değiştirir.</li>
+              <li><code>count</code> her zaman girdi sayısına eşit olmalıdır.</li>
+            </ul>
+          </div>
+          <p class="c35-lbl c35-gap"><code>map_create(1)</code>; ardından "a", "b", "c" eklenir</p>
+          <div class="c35-fig"><svg class="ds-svg" viewBox="0 0 680 124" role="img" aria-label="Tek kovalı eşleme: buckets[0] zinciri c, b, a sırasıyla bağlanır; silinen düğümün öncülü ardılına bağlanır" style="max-width:640px"><rect class="box" x="4" y="40" width="118" height="44" rx="8"/><text class="txt c35-mono" x="63" y="67" text-anchor="middle">buckets[0]</text><rect class="box" x="170" y="40" width="100" height="44" rx="8"/><text class="txt c35-mono" x="208" y="68" text-anchor="middle">"c"</text><text class="lbl c35-mono" x="246" y="68" text-anchor="middle">2</text><path class="axis" d="M228 48 L228 76"/><text class="lbl" x="220" y="104" text-anchor="middle">baş</text><rect class="box" x="315" y="40" width="100" height="44" rx="8"/><text class="txt c35-mono" x="353" y="68" text-anchor="middle">"b"</text><text class="lbl c35-mono" x="391" y="68" text-anchor="middle">1</text><path class="axis" d="M373 48 L373 76"/><text class="lbl" x="365" y="104" text-anchor="middle">orta</text><rect class="box" x="460" y="40" width="100" height="44" rx="8"/><text class="txt c35-mono" x="498" y="68" text-anchor="middle">"a"</text><text class="lbl c35-mono" x="536" y="68" text-anchor="middle">0</text><path class="axis" d="M518 48 L518 76"/><text class="lbl" x="510" y="104" text-anchor="middle">son</text><path class="line" d="M124 62.0 L161 62.0"/><polygon class="ah" points="168,62.0 160,57.5 160,66.5"/><path class="line" d="M272 62.0 L306 62.0"/><polygon class="ah" points="313,62.0 305,57.5 305,66.5"/><path class="line" d="M417 62.0 L451 62.0"/><polygon class="ah" points="458,62.0 450,57.5 450,66.5"/><path class="line" d="M562 62.0 L581 62.0"/><polygon class="ah" points="588,62.0 580,57.5 580,66.5"/><text class="lbl c35-mono" x="625" y="67" text-anchor="middle">NULL</text></svg></div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Test Donanımı: SUITE ve CHECK_EQ_INT" data-section="Çözümlü Örnek">
+          <p class="ds-deck__kicker">Çözümlü Örnek</p>
+          <h2>Test Donanımı: <code>SUITE</code> ve <code>CHECK_EQ_INT</code></h2>
+<pre class="c35-small">#define SUITE(name) do { current_suite = (name); \
+    printf("\n-- %s\n", current_suite); } while (0)
+
+#define CHECK_EQ_INT(actual, expected) do {                         \
+    tests_run++;                                                    \
+    long a_ = (long)(actual), e_ = (long)(expected);                \
+    if (a_ == e_) {                                                 \
+        printf("  ok   %s == %ld\n", #actual, e_);                  \
+    } else {                                                        \
+        tests_failed++;                                             \
+        printf("  FAIL %s:%d: %s was %ld, expected %ld\n",          \
+               __FILE__, __LINE__, #actual, a_, e_);                \
+    }                                                               \
+} while (0)</pre>
+          <ul class="ds-deck__small c35-gap">
+            <li>Örnekteki <code>CHECK</code>, <code>FAIL</code>'in yanında <code>ok</code> da yazar; çıktı, sınanan her şeyin listesi olarak okunur.</li>
+            <li><code>CHECK_EQ_INT</code> her argümanı <strong>bir kez</strong> değerlendirip <code>a_</code> ve <code>e_</code>'ye koyar; başarısızlıkta iki değeri de bildirir.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="test_replace: Kod İzleme" data-section="Çözümlü Örnek">
+          <p class="ds-deck__kicker">Çözümlü Örnek · Adım adım kod izleme</p>
+          <h2><code>test_replace</code>: Kod İzleme</h2>
+          <div class="ds-trace ds-trace--top c35-trace">
+            <div class="ds-deck__steps">
+              <div class="ds-deck__step" data-line="3" data-vars="" data-stack="main() | test_replace()" data-out="…\n\n-- replacing a value\n"><svg class="ds-svg" viewBox="0 0 460 60" role="img" aria-label="Eşlemenin durumu: count alanı ve k anahtarlı girdi" style="max-width:430px;max-height:62px"><rect class="box" x="4" y="8" width="150" height="40" rx="8"/><text class="txt c35-mono" x="79" y="33" text-anchor="middle">count = —</text><text class="lbl" x="300" y="33" text-anchor="middle">girdi yok</text></svg><p class="ds-deck__stepnote"><code>SUITE</code> bu denetim grubunun başlığını yazar.</p></div>
+              <div class="ds-deck__step" data-line="4" data-vars="m-&gt;count=0" data-stack="main() | test_replace()" data-out="…\n\n-- replacing a value\n"><svg class="ds-svg" viewBox="0 0 460 60" role="img" aria-label="Eşlemenin durumu: count alanı ve k anahtarlı girdi" style="max-width:430px;max-height:62px"><rect class="box" x="4" y="8" width="150" height="40" rx="8"/><text class="txt c35-mono" x="79" y="33" text-anchor="middle">count = 0</text><text class="lbl" x="300" y="33" text-anchor="middle">girdi yok</text></svg><p class="ds-deck__stepnote">8 kovalı boş bir eşleme.</p></div>
+              <div class="ds-deck__step" data-line="5" data-vars="m-&gt;count=0; v=0" data-stack="main() | test_replace()" data-out="…\n\n-- replacing a value\n"><svg class="ds-svg" viewBox="0 0 460 60" role="img" aria-label="Eşlemenin durumu: count alanı ve k anahtarlı girdi" style="max-width:430px;max-height:62px"><rect class="box" x="4" y="8" width="150" height="40" rx="8"/><text class="txt c35-mono" x="79" y="33" text-anchor="middle">count = 0</text><text class="lbl" x="300" y="33" text-anchor="middle">girdi yok</text></svg><p class="ds-deck__stepnote"><code>v</code> 0 ile başlar.</p></div>
+              <div class="ds-deck__step" data-line="6" data-vars="m-&gt;count=1; v=0" data-stack="main() | test_replace()" data-out="…\n\n-- replacing a value\n"><svg class="ds-svg" viewBox="0 0 460 60" role="img" aria-label="Eşlemenin durumu: count alanı ve k anahtarlı girdi" style="max-width:430px;max-height:62px"><rect class="box" x="4" y="8" width="150" height="40" rx="8"/><text class="txt c35-mono" x="79" y="33" text-anchor="middle">count = 1</text><rect class="c35-hot" x="230" y="8" width="150" height="40" rx="8"/><text class="txt c35-mono" x="305" y="33" text-anchor="middle">"k" → 1</text><path class="line" d="M156 28 L221 28"/><polygon class="ah" points="228,28 220,23.5 220,32.5"/></svg><p class="ds-deck__stepnote">Yeni anahtar: yeni bir girdi oluşur, <code>count</code> 1 olur. Bu hazırlık satırı bir denetim değildir.</p></div>
+              <div class="ds-deck__step" data-line="7" data-vars="m-&gt;count=1; v=0" data-stack="main() | test_replace()" data-out="…\n\n-- replacing a value\n  ok   map_put(m, &quot;k&quot;, 2)\n"><svg class="ds-svg" viewBox="0 0 460 60" role="img" aria-label="Eşlemenin durumu: count alanı ve k anahtarlı girdi" style="max-width:430px;max-height:62px"><rect class="box" x="4" y="8" width="150" height="40" rx="8"/><text class="txt c35-mono" x="79" y="33" text-anchor="middle">count = 1</text><rect class="c35-hot" x="230" y="8" width="150" height="40" rx="8"/><text class="txt c35-mono" x="305" y="33" text-anchor="middle">"k" → 2</text><path class="line" d="M156 28 L221 28"/><polygon class="ah" points="228,28 220,23.5 220,32.5"/></svg><p class="ds-deck__stepnote">Anahtar zaten var: değer değiştirilir ve <code>map_put</code> true döndürür.</p></div>
+              <div class="ds-deck__step" data-line="8" data-vars="m-&gt;count=1; v=0" data-stack="main() | test_replace()" data-out="…\n\n-- replacing a value\n  ok   map_put(m, &quot;k&quot;, 2)\n  ok   m-&gt;count == 1\n"><svg class="ds-svg" viewBox="0 0 460 60" role="img" aria-label="Eşlemenin durumu: count alanı ve k anahtarlı girdi" style="max-width:430px;max-height:62px"><rect class="box" x="4" y="8" width="150" height="40" rx="8"/><text class="txt c35-mono" x="79" y="33" text-anchor="middle">count = 1</text><rect class="box" x="230" y="8" width="150" height="40" rx="8"/><text class="txt c35-mono" x="305" y="33" text-anchor="middle">"k" → 2</text><path class="line" d="M156 28 L221 28"/><polygon class="ah" points="228,28 220,23.5 220,32.5"/></svg><p class="ds-deck__stepnote">Testin asıl amacı: <code>count</code> hâlâ 1'dir, 2 olmamıştır.</p></div>
+              <div class="ds-deck__step" data-line="9" data-vars="m-&gt;count=1; v=2" data-stack="main() | test_replace()" data-out="…\n\n-- replacing a value\n  ok   map_put(m, &quot;k&quot;, 2)\n  ok   m-&gt;count == 1\n"><svg class="ds-svg" viewBox="0 0 460 60" role="img" aria-label="Eşlemenin durumu: count alanı ve k anahtarlı girdi" style="max-width:430px;max-height:62px"><rect class="box" x="4" y="8" width="150" height="40" rx="8"/><text class="txt c35-mono" x="79" y="33" text-anchor="middle">count = 1</text><rect class="c35-hot" x="230" y="8" width="150" height="40" rx="8"/><text class="txt c35-mono" x="305" y="33" text-anchor="middle">"k" → 2</text><path class="line" d="M156 28 L221 28"/><polygon class="ah" points="228,28 220,23.5 220,32.5"/></svg><p class="ds-deck__stepnote"><code>map_get</code> değeri <code>v</code>'ye kopyalar.</p></div>
+              <div class="ds-deck__step" data-line="10" data-vars="m-&gt;count=1; v=2" data-stack="main() | test_replace()" data-out="…\n\n-- replacing a value\n  ok   map_put(m, &quot;k&quot;, 2)\n  ok   m-&gt;count == 1\n  ok   v == 2\n"><svg class="ds-svg" viewBox="0 0 460 60" role="img" aria-label="Eşlemenin durumu: count alanı ve k anahtarlı girdi" style="max-width:430px;max-height:62px"><rect class="box" x="4" y="8" width="150" height="40" rx="8"/><text class="txt c35-mono" x="79" y="33" text-anchor="middle">count = 1</text><rect class="box" x="230" y="8" width="150" height="40" rx="8"/><text class="txt c35-mono" x="305" y="33" text-anchor="middle">"k" → 2</text><path class="line" d="M156 28 L221 28"/><polygon class="ah" points="228,28 220,23.5 220,32.5"/></svg><p class="ds-deck__stepnote">Yeni değer saklanmıştır.</p></div>
+              <div class="ds-deck__step" data-line="11" data-vars="m=freed; v=2" data-stack="main() | test_replace()" data-out="…\n\n-- replacing a value\n  ok   map_put(m, &quot;k&quot;, 2)\n  ok   m-&gt;count == 1\n  ok   v == 2\n"><svg class="ds-svg" viewBox="0 0 460 60" role="img" aria-label="Eşlemenin durumu: count alanı ve k anahtarlı girdi" style="max-width:430px;max-height:62px"><rect class="box" x="4" y="8" width="150" height="40" rx="8"/><text class="txt c35-mono" x="79" y="33" text-anchor="middle">count = —</text><rect class="box-empty" x="230" y="8" width="150" height="40" rx="8"/><text class="lbl c35-mono" x="305" y="33" text-anchor="middle">free()</text></svg><p class="ds-deck__stepnote"><code>map_destroy</code> girdiyi, anahtarı, kovaları ve eşlemeyi serbest bırakır. Test hiçbir bellek sızdırmaz.</p></div>
+            </div>
+<pre class="ds-trace__code"><span class="kw">static void</span> test_replace(<span class="kw">void</span>)
+{
+    SUITE("replacing a value");
+    Map *m = map_create(8);
+    <span class="kw">int</span> v = 0;
+    map_put(m, "k", 1);
+    CHECK(map_put(m, "k", 2));
+    CHECK_EQ_INT(m-&gt;count, 1);  <span class="cm">/* not 2 */</span>
+    map_get(m, "k", &amp;v);
+    CHECK_EQ_INT(v, 2);
+    map_destroy(m);
+}</pre>
+            <div class="ds-trace__col">
+              <div class="ds-trace__vars"></div><div class="ds-trace__out"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Test Çalıştırıcısının Çıktısı" data-section="Çözümlü Örnek">
+          <p class="ds-deck__kicker">Çözümlü Örnek</p>
+          <h2>Test Çalıştırıcısının Çıktısı</h2>
+          <div class="ds-deck__two c35-two">
+            <div>
+              <p class="c35-lbl">Derleme ve çalıştırma</p>
+<pre class="c35-small">gcc -std=c17 -Wall -Wextra -g -O1 \
+    -fsanitize=address,undefined \
+    -o tests tests.c
+./tests ; echo "exit status $?"</pre>
+              <ul class="ds-deck__small c35-gap">
+                <li>Altı takım, <strong>45 denetim</strong>; her denetim bir satır yazar.</li>
+                <li>Son satır özettir; <code>make test</code> ile CI'ın baktığı şey ise <strong>çıkış durumudur</strong>.</li>
+                <li>Bir denetim başarısız olursa <code>main</code>, <code>EXIT_FAILURE</code> döndürür.</li>
+              </ul>
+            </div>
+            <div>
+              <p class="c35-lbl">Çıktı (kısaltılmış)</p>
+<pre class="c35-con">running tests
+
+-- an empty map
+  <span class="c35-ok">ok</span>   m != NULL
+  <span class="c35-ok">ok</span>   m-&gt;count == 0
+  <span class="c35-ok">ok</span>   !map_get(m, "absent", &amp;v)
+  <span class="c35-ok">ok</span>   v == -1
+  <span class="c35-ok">ok</span>   !map_remove(m, "absent")
+…
+-- removal from every chain position
+  <span class="c35-ok">ok</span>   map_remove(m, keys[victim])
+  <span class="c35-ok">ok</span>   m-&gt;count == 2
+…
+
+<mark>45 checks, 0 failed</mark>
+exit status 0</pre>
+            </div>
+          </div>
+          <p class="ds-deck__foot">Gerçek çıktı: Windows'ta <code>zig cc -std=c17 -Wall -Wextra -g</code> ile derlendi; orada adres sanitizer'ı kullanılamaz, denetimler ve sonuçları aynıdır.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Bu Testlerin Seçilme Nedeni" data-section="Çözümlü Örnek">
+          <p class="ds-deck__kicker">Çözümlü Örnek · Adım adım</p>
+          <h2>Zincirin Her Konumundan Silme</h2>
+          <p class="ds-deck__small"><code>map_create(1)</code> her anahtarı tek bir zincire yerleştirir; zincir gezme kodu rastlantıyla değil, bilerek çalıştırılır.</p>
+          <div class="ds-deck__steps c35-steps">
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 680 124" role="img" aria-label="Tek kovalı eşleme: buckets[0] zinciri c, b, a sırasıyla bağlanır; silinen düğümün öncülü ardılına bağlanır" style="max-width:640px"><rect class="box" x="4" y="40" width="118" height="44" rx="8"/><text class="txt c35-mono" x="63" y="67" text-anchor="middle">buckets[0]</text><rect class="c35-badbox" x="170" y="40" width="100" height="44" rx="8"/><text class="txt c35-mono" x="208" y="68" text-anchor="middle">"c"</text><text class="lbl c35-mono" x="246" y="68" text-anchor="middle">2</text><path class="axis" d="M228 48 L228 76"/><text class="c35-acc" x="220" y="104" text-anchor="middle">baş</text><rect class="box" x="315" y="40" width="100" height="44" rx="8"/><text class="txt c35-mono" x="353" y="68" text-anchor="middle">"b"</text><text class="lbl c35-mono" x="391" y="68" text-anchor="middle">1</text><path class="axis" d="M373 48 L373 76"/><text class="lbl" x="365" y="104" text-anchor="middle">orta</text><rect class="box" x="460" y="40" width="100" height="44" rx="8"/><text class="txt c35-mono" x="498" y="68" text-anchor="middle">"a"</text><text class="lbl c35-mono" x="536" y="68" text-anchor="middle">0</text><path class="axis" d="M518 48 L518 76"/><text class="lbl" x="510" y="104" text-anchor="middle">son</text><path class="line" d="M124 62.0 L161 62.0"/><polygon class="ah" points="168,62.0 160,57.5 160,66.5"/><path class="line" d="M272 62.0 L306 62.0"/><polygon class="ah" points="313,62.0 305,57.5 305,66.5"/><path class="line" d="M417 62.0 L451 62.0"/><polygon class="ah" points="458,62.0 450,57.5 450,66.5"/><path class="line" d="M562 62.0 L581 62.0"/><polygon class="ah" points="588,62.0 580,57.5 580,66.5"/><text class="lbl c35-mono" x="625" y="67" text-anchor="middle">NULL</text><path class="c35-bad" d="M112 38 C132 6, 301 6, 321 36"/><polygon class="c35-badah" points="321,39 313,31 322,29"/></svg><p class="ds-deck__stepnote"><b>Baş:</b> "c" silinirken <code>buckets[0]</code>'ın kendisi değişir.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 680 124" role="img" aria-label="Tek kovalı eşleme: buckets[0] zinciri c, b, a sırasıyla bağlanır; silinen düğümün öncülü ardılına bağlanır" style="max-width:640px"><rect class="box" x="4" y="40" width="118" height="44" rx="8"/><text class="txt c35-mono" x="63" y="67" text-anchor="middle">buckets[0]</text><rect class="box" x="170" y="40" width="100" height="44" rx="8"/><text class="txt c35-mono" x="208" y="68" text-anchor="middle">"c"</text><text class="lbl c35-mono" x="246" y="68" text-anchor="middle">2</text><path class="axis" d="M228 48 L228 76"/><text class="lbl" x="220" y="104" text-anchor="middle">baş</text><rect class="c35-badbox" x="315" y="40" width="100" height="44" rx="8"/><text class="txt c35-mono" x="353" y="68" text-anchor="middle">"b"</text><text class="lbl c35-mono" x="391" y="68" text-anchor="middle">1</text><path class="axis" d="M373 48 L373 76"/><text class="c35-acc" x="365" y="104" text-anchor="middle">orta</text><rect class="box" x="460" y="40" width="100" height="44" rx="8"/><text class="txt c35-mono" x="498" y="68" text-anchor="middle">"a"</text><text class="lbl c35-mono" x="536" y="68" text-anchor="middle">0</text><path class="axis" d="M518 48 L518 76"/><text class="lbl" x="510" y="104" text-anchor="middle">son</text><path class="line" d="M124 62.0 L161 62.0"/><polygon class="ah" points="168,62.0 160,57.5 160,66.5"/><path class="line" d="M272 62.0 L306 62.0"/><polygon class="ah" points="313,62.0 305,57.5 305,66.5"/><path class="line" d="M417 62.0 L451 62.0"/><polygon class="ah" points="458,62.0 450,57.5 450,66.5"/><path class="line" d="M562 62.0 L581 62.0"/><polygon class="ah" points="588,62.0 580,57.5 580,66.5"/><text class="lbl c35-mono" x="625" y="67" text-anchor="middle">NULL</text><path class="c35-bad" d="M260 38 C280 6, 446 6, 466 36"/><polygon class="c35-badah" points="466,39 458,31 467,29"/></svg><p class="ds-deck__stepnote"><b>Orta:</b> "b" silinince "c", "a"'ya bağlanır.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 680 124" role="img" aria-label="Tek kovalı eşleme: buckets[0] zinciri c, b, a sırasıyla bağlanır; silinen düğümün öncülü ardılına bağlanır" style="max-width:640px"><rect class="box" x="4" y="40" width="118" height="44" rx="8"/><text class="txt c35-mono" x="63" y="67" text-anchor="middle">buckets[0]</text><rect class="box" x="170" y="40" width="100" height="44" rx="8"/><text class="txt c35-mono" x="208" y="68" text-anchor="middle">"c"</text><text class="lbl c35-mono" x="246" y="68" text-anchor="middle">2</text><path class="axis" d="M228 48 L228 76"/><text class="lbl" x="220" y="104" text-anchor="middle">baş</text><rect class="box" x="315" y="40" width="100" height="44" rx="8"/><text class="txt c35-mono" x="353" y="68" text-anchor="middle">"b"</text><text class="lbl c35-mono" x="391" y="68" text-anchor="middle">1</text><path class="axis" d="M373 48 L373 76"/><text class="lbl" x="365" y="104" text-anchor="middle">orta</text><rect class="c35-badbox" x="460" y="40" width="100" height="44" rx="8"/><text class="txt c35-mono" x="498" y="68" text-anchor="middle">"a"</text><text class="lbl c35-mono" x="536" y="68" text-anchor="middle">0</text><path class="axis" d="M518 48 L518 76"/><text class="c35-acc" x="510" y="104" text-anchor="middle">son</text><path class="line" d="M124 62.0 L161 62.0"/><polygon class="ah" points="168,62.0 160,57.5 160,66.5"/><path class="line" d="M272 62.0 L306 62.0"/><polygon class="ah" points="313,62.0 305,57.5 305,66.5"/><path class="line" d="M417 62.0 L451 62.0"/><polygon class="ah" points="458,62.0 450,57.5 450,66.5"/><path class="line" d="M562 62.0 L581 62.0"/><polygon class="ah" points="588,62.0 580,57.5 580,66.5"/><text class="lbl c35-mono" x="625" y="67" text-anchor="middle">NULL</text><path class="c35-bad" d="M405 38 C425 6, 576 6, 596 36"/><polygon class="c35-badah" points="596,39 588,31 597,29"/></svg><p class="ds-deck__stepnote"><b>Son:</b> "a" silinince "b"'nin <code>next</code> alanı <code>NULL</code> olur. Yalnızca birini sınamak fonksiyonun üçte birini sınamaktır.</p></div>
+          </div>
+          <div class="ds-deck__grid ds-deck__grid--3 c35-gap">
+            <div class="ds-deck__card c35-c"><strong>Önce boş eşleme</strong>Sıfır eleman: sorunsuz yol testinin hiç ulaşmadığı durum.</div>
+            <div class="ds-deck__card c35-c"><strong>Zor anahtarlar</strong>Boş dizgi, 511 baytlık bir anahtar ve çok baytlı UTF-8.</div>
+            <div class="ds-deck__card c35-c"><strong>Çıkış durumu</strong>Her zaman 0 ile çıkan bir test programı hiçbir değişikliği engelleyemez.</div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Gerçek Bir Hata: Eksik Azaltma" data-section="Çözümlü Örnek">
+          <p class="ds-deck__kicker">Çözümlü Örnek · Gerçek bir hata üzerinde</p>
+          <h2>Gerçek Bir Hata: Eksik Azaltma</h2>
+          <div class="ds-deck__two c35-two2">
+            <div>
+              <p class="c35-lbl"><code>map_remove</code>, 117. satır devre dışı</p>
+<pre class="c35-small">        if (strcmp((*link)-&gt;key, key) == 0) {
+            Entry *dead = *link;
+            *link = dead-&gt;next;
+            free(dead-&gt;key); free(dead);
+            <mark>/* m-&gt;count--; */</mark>
+            <span class="kw">return</span> true;
+        }</pre>
+            </div>
+            <div>
+              <p class="c35-lbl">./tests (yalnızca hatalar ve özet)</p>
+<pre class="c35-con">  <span class="c35-e">FAIL</span> tests.c:180: m-&gt;count was 20, expected 19
+  <span class="c35-e">FAIL</span> tests.c:211: m-&gt;count was 3, expected 2
+  <span class="c35-e">FAIL</span> tests.c:211: m-&gt;count was 3, expected 2
+  <span class="c35-e">FAIL</span> tests.c:211: m-&gt;count was 3, expected 2
+
+45 checks, 4 failed
+exit status 1</pre>
+            </div>
+          </div>
+          <ul class="ds-deck__small c35-gap">
+            <li>180. satır <code>test_collisions</code>'ta, 211. satır <code>test_remove_order</code>'dadır: aynı hatayı <strong>iki test</strong> görür.</li>
+            <li>Çıkış durumu artık 1'dir; <code>make test</code> ve CI başarısız olur. Sıradaki adım: değişiklik farkını okumadan hatayı bulmak.</li>
+          </ul>
+          <p class="ds-deck__foot">Değiştirilmiş programın gerçek çıktısı (<code>zig cc</code>, <code>-g -O0</code>).</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Hatayı GDB ile Bulmak" data-section="Çözümlü Örnek">
+          <p class="ds-deck__kicker">Çözümlü Örnek · Adım adım</p>
+          <h2>Hatayı GDB ile Bulmak</h2>
+          <div class="ds-deck__steps">
+            <div class="ds-deck__step"><pre class="c35-con c35-gdb">$ gdb ./tests
+(gdb) <mark>break map_remove</mark>
+Breakpoint 1 at 0x…: file tests.c, line 111.</pre><p class="ds-deck__stepnote"><b>break:</b> şüpheli fonksiyona her girildiğinde durulur. Program <code>-g -O0</code> ile derlenmiştir.</p></div>
+            <div class="ds-deck__step"><pre class="c35-con c35-gdb">(gdb) <mark>run</mark>
+Starting program: …/tests
+running tests
+…
+Breakpoint 1, map_remove (m=0x…, key=0x… "absent") at tests.c:111
+111	    size_t i = hash_string(key) % m-&gt;bucket_count;</pre><p class="ds-deck__stepnote"><b>run:</b> ilk çağrı <code>test_empty</code>'den gelir ve eşlemede olmayan bir anahtarı silmeye çalışır. Aranan çağrı bu değildir.</p></div>
+            <div class="ds-deck__step"><pre class="c35-con c35-gdb">(gdb) <mark>continue</mark>
+Continuing.
+…
+Breakpoint 1, map_remove (m=0x…, key=0x… "k10") at tests.c:111
+111	    size_t i = hash_string(key) % m-&gt;bucket_count;</pre><p class="ds-deck__stepnote"><b>continue:</b> bir sonraki durağa kadar çalışır. Anahtar artık eşlemede gerçekten bulunan <code>"k10"</code>'dur.</p></div>
+            <div class="ds-deck__step"><pre class="c35-con c35-gdb">(gdb) <mark>backtrace</mark>
+#0  map_remove (m=0x…, key=0x… "k10") at tests.c:111
+#1  0x… in test_collisions () at tests.c:178
+#2  0x… in main () at tests.c:227</pre><p class="ds-deck__stepnote"><b>backtrace:</b> kimin kimi çağırdığı. 1 numaralı çerçeve, <code>test_collisions</code>'ın 178. satırındaki denetimdir.</p></div>
+            <div class="ds-deck__step"><pre class="c35-con c35-gdb">(gdb) <mark>next</mark>
+112	    for (Entry **link = &amp;m-&gt;buckets[i]; *link != NULL; link = &amp;(*link)-&gt;next) {
+(gdb) <mark>print i</mark>
+$1 = 0</pre><p class="ds-deck__stepnote"><b>next</b> 111. satırı <code>hash_string</code>'in içine girmeden çalıştırır (<b>step</b> içine girerdi). Tek kova olduğu için <code>i</code> 0'dır.</p></div>
+            <div class="ds-deck__step"><pre class="c35-con c35-gdb">(gdb) <mark>print m-&gt;count</mark>
+$2 = 20</pre><p class="ds-deck__stepnote"><b>print:</b> silmeden önce 20 girdi vardır.</p></div>
+            <div class="ds-deck__step"><pre class="c35-con c35-gdb">(gdb) <mark>finish</mark>
+Run till exit from #0  map_remove (m=0x…, key=0x… "k10") at tests.c:112
+0x… in test_collisions () at tests.c:178
+178	    CHECK(map_remove(m, "k10"));
+Value returned is $3 = true</pre><p class="ds-deck__stepnote"><b>finish:</b> <code>map_remove</code> dönene kadar çalışır. Fonksiyon başarı bildirir: bir girdi silinmiştir.</p></div>
+            <div class="ds-deck__step"><pre class="c35-con c35-gdb">(gdb) <mark>print m-&gt;count</mark>
+$4 = <span class="c35-e">20</span></pre><p class="ds-deck__stepnote">Bir girdi silindiği hâlde <code>count</code> hâlâ 20'dir. <code>map_remove</code>'da azaltma eksiktir.</p></div>
+          </div>
+          <p class="ds-deck__foot">Slaytların denetlendiği Windows makinesinde GDB çalışmıyor. Komutlar ders notundaki sırayı izler; adresler <code>0x…</code> olarak gösterildi; değerler (0, 20, true) program çalıştırılarak doğrulandı.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="İzleme Noktası Yaklaşımı" data-section="Çözümlü Örnek">
+          <p class="ds-deck__kicker">Çözümlü Örnek</p>
+          <h2>İzleme Noktası Yaklaşımı</h2>
+          <div class="ds-deck__two c35-two">
+            <div>
+              <p class="c35-lbl">Nereye bakılacağını bilmeden</p>
+<pre class="c35-big">(gdb) break test_remove_order
+(gdb) run
+(gdb) next 4
+(gdb) watch m-&gt;count
+(gdb) continue</pre>
+            </div>
+            <ul class="ds-deck__small">
+              <li><code>next 4</code>, <code>map_create(1)</code> satırını geçer; <code>m</code> artık yeni eşlemeyi gösterir.</li>
+              <li>İzleme noktası alandaki <strong>her değişikliği</strong> bildirir: 0 → 1, 1 → 2, 2 → 3; hepsi <code>map_put</code> içindedir.</li>
+              <li>Ardından <code>map_remove</code> çalışır ve <strong>hiçbir bildirim gelmez</strong>. Eksik azaltma böylece kendini gösterir.</li>
+            </ul>
+          </div>
+          <div class="ds-deck__grid ds-deck__grid--2 c35-gap">
+            <div class="ds-deck__card c35-c"><strong>Örnekte kapsam</strong><code>gcc --coverage -O0</code>, çalıştırma, <code>gcov tests.c</code>. <code>map_put</code> içindeki bellek ayırma hatası dallarına hiç ulaşılmaz: <code>malloc</code> istenildiğinde başarısız olmaz. Bunun için hata enjekte eden bir bellek ayırıcı gerekir.</div>
+            <div class="ds-deck__card c35-c"><strong>Örnekte çözümleyici</strong><code>gcc -fanalyzer -Wall -Wextra -c tests.c -o /dev/null</code> uyarı vermez. <code>map_destroy</code> içindeki <code>free(e-&gt;key)</code> silinirse sızıntıyı izlediği yolla birlikte bildirir; program bir kez bile çalıştırılmamıştır.</div>
+          </div>
+        </section>
+
+        <!-- ============ SIK YAPILAN HATALAR ============ -->
+        <section class="ds-deck__slide" data-title="Sık Yapılan Hatalar: Hata Ayıklama" data-section="Sık Yapılan Hatalar">
+          <p class="ds-deck__kicker">Sık Yapılan Hatalar</p>
+          <h2>Sık Yapılan Hatalar: Hata Ayıklama</h2>
+          <table class="ds-deck__table c35-tbl">
+            <thead><tr><th>Hata</th><th>Ne olur</th><th>Çözüm</th></tr></thead>
+            <tbody>
+              <tr><td>Optimize edilmiş derlemeyi ayıklamak</td><td>Değişkenler "optimized out"; yürütme satırlar arasında atlar</td><td><code>-O0 -g</code> ile ayıklanır.</td></tr>
+              <tr><td><code>-g</code>'yi unutmak</td><td>Kaynak satırları ve değişken adları görünmez</td><td>Geliştirme ikilileri her zaman <code>-g</code> ile derlenir.</td></tr>
+              <tr><td>Çok büyük bir girdiyi ayıklamak</td><td>Üzerinde düşünülemeyecek kadar çok durum</td><td>Önce girdi indirgenir.</td></tr>
+              <tr><td>Statik analiz çıktısını yok saymak</td><td>Gerçek bulgular yanlış pozitiflerin altında kalır</td><td>Rapor sıfıra indirilir ve orada tutulur.</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Sık Yapılan Hatalar: Test" data-section="Sık Yapılan Hatalar">
+          <p class="ds-deck__kicker">Sık Yapılan Hatalar</p>
+          <h2>Sık Yapılan Hatalar: Test ve CI</h2>
+          <table class="ds-deck__table c35-tbl">
+            <thead><tr><th>Hata</th><th>Ne olur</th><th>Çözüm</th></tr></thead>
+            <tbody>
+              <tr><td>Yalnızca sorunsuz yolu sınamak</td><td>Hata yolları sınanmadan yayına çıkar</td><td>Boş, sınır ve hata durumları sınanır.</td></tr>
+              <tr><td>Hep 0 ile çıkan test takımı</td><td>CI bir hatayı algılayamaz</td><td>Başarısızlıkta sıfırdan farklı değer döndürülür.</td></tr>
+              <tr><td>Kapsamı kalite puanı saymak</td><td>Doğrulamasız testler yüzde 100'e ulaşır</td><td>Yalnızca sınanmamış yolları bulmakta kullanılır.</td></tr>
+              <tr><td><code>--error-exitcode</code>'suz Valgrind</td><td>Bulguları bildirir ve 0 ile çıkar</td><td>Adımın başarısız olması için seçenek ayarlanır.</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <!-- ============ KENDİN DENE ============ -->
+        <section class="ds-deck__slide" data-title="Kendin Dene: Başarısız Bir Test" data-section="Kendin Dene">
+          <p class="ds-deck__kicker">Kendin Dene</p>
+          <h2>Kendin Dene: Test Çıktısını Okumak</h2>
+          <div class="ds-deck__two c35-two2">
+<pre class="c35-small"><span class="kw">#include</span> &lt;stdio.h&gt;
+<span class="kw">static int</span> run = 0, failed = 0;
+<span class="kw">#define</span> CHECK(cond) do { run++;              \
+    if (!(cond)) { failed++;                 \
+        printf("FAIL line %d: %s\n",         \
+               __LINE__, #cond); } } while (0)
+
+<span class="kw">static int</span> max3(<span class="kw">int</span> a, <span class="kw">int</span> b, <span class="kw">int</span> c)
+{
+    <span class="kw">int</span> m = a;
+    <span class="kw">if</span> (b &gt; m) m = b;
+    <span class="kw">if</span> (c &gt; a) m = c;
+    <span class="kw">return</span> m;
+}
+
+<span class="kw">int</span> main(<span class="kw">void</span>)
+{
+    CHECK(max3(1, 2, 3) == 3);
+    CHECK(max3(3, 2, 1) == 3);
+    CHECK(max3(1, 3, 2) == 3);
+    printf("%d checks, %d failed\n", run, failed);
+    <span class="kw">return</span> failed != 0;
+}</pre>
+            <div>
+            <ol class="ds-deck__small">
+              <li>Program tam olarak ne yazar?</li>
+              <li>Çıkış durumu nedir?</li>
+              <li>Hata düzeltilir. Üç denetimden hangileri tek başına hatayı kaçırırdı?</li>
+            </ol>
+            <details class="ds-deck__answers">
+              <summary>Cevapları göster</summary>
+              <ol>
+                <li><code>FAIL line 20: max3(1, 3, 2) == 3</code>, ardından <code>3 checks, 1 failed</code>. (1, 3, 2) için <code>m</code> önce 3 olur, sonra <code>c &gt; a</code> (2 &gt; 1) doğru olduğu için 2 ile değiştirilir.</li>
+                <li>1; çünkü <code>failed != 0</code>.</li>
+                <li>Karşılaştırma <code>m</code> ile yapılır: <code>if (c &gt; m) m = c;</code>. Çıktı <code>3 checks, 0 failed</code>, çıkış durumu 0 olur. İlk iki denetim hatalı kodda da geçer; hatayı yalnızca en büyük değerin ortada olduğu durum bulur.</li>
+              </ol>
+            </details>
+            </div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Kendin Dene: Hangi GDB Komutu?" data-section="Kendin Dene">
+          <p class="ds-deck__kicker">Kendin Dene</p>
+          <h2>Kendin Dene: Hangi GDB Komutu?</h2>
+          <ol class="ds-deck__small">
+            <li>Global <code>total</code> bir yerde 0 yapılıyor ve bunun nerede olduğu bilinmiyor.</li>
+            <li>Bir döngü yalnızca <code>i</code> 1000'i aştığında yanlış davranıyor.</li>
+            <li>Program bir kütüphane fonksiyonunun derinliklerinde durdu; onu programın hangi fonksiyonunun çağırdığı bulunmak isteniyor.</li>
+            <li>Yürütme, doğruluğundan emin olunan bir fonksiyonun içinde; çağırana dönülmek isteniyor.</li>
+            <li><code>arr</code>'ın 3. ile 7. elemanları görülmek isteniyor.</li>
+          </ol>
+          <details class="ds-deck__answers">
+            <summary>Cevapları göster</summary>
+            <ol>
+              <li><code>watch total</code>, ardından <code>continue</code>.</li>
+              <li>Koşullu kesme noktası: döngü satırına <code>if i &gt; 1000</code> koşuluyla <code>break</code>.</li>
+              <li><code>backtrace</code> (programın kendi fonksiyonunun çerçevesine geçmek için <code>frame N</code>).</li>
+              <li><code>finish</code>.</li>
+              <li><code>p arr[3]@5</code>.</li>
+            </ol>
+          </details>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Kendin Dene: Kavramlar" data-section="Kendin Dene">
+          <p class="ds-deck__kicker">Kendin Dene</p>
+          <h2>Kendin Dene: Kavramlar</h2>
+          <ol class="ds-deck__small">
+            <li>Neden <code>-O2</code> yerine <code>-O0</code> ile hata ayıklanır?</li>
+            <li>Yüzde 100 kapsam neden testlerin iyi olduğunun kanıtı değildir?</li>
+            <li>Bir test programı başarısızlıkta neden sıfırdan farklı çıkış durumu döndürmelidir?</li>
+            <li>50 MB'lık başarısız bir girdiyi on iki bayt kadarına indirmek yaklaşık kaç yarılama gerektirir?</li>
+          </ol>
+          <details class="ds-deck__answers">
+            <summary>Cevapları göster</summary>
+            <ol>
+              <li>Optimizasyon değişkenleri kaldırır, satırları birleştirip yeniden sıralar ve fonksiyonları satır içine açar; hata ayıklayıcı "optimized out" bildirir ve yürütme noktası atlar. <code>-O0</code>'da makine kodu kaynağı satır satır izler.</li>
+              <li>Kapsam hangi satırların çalıştığını kaydeder, bir şeyin denetlenip denetlenmediğini kaydetmez. Her fonksiyonu çağıran ama hiçbir şeyi doğrulamayan bir takım tam kapsama ulaşır.</li>
+              <li><code>make</code>, bir kabuk betiği ya da CI yalnızca çıkış durumunu görür. "FAIL" yazıp 0 ile çıkan bir takım hiçbir şeyi engellemez.</li>
+              <li>Yaklaşık 22: 50 000 000 / 2<sup>22</sup> ≈ 12. Her yarılama programın bir kez çalıştırılmasıdır.</li>
+            </ol>
+          </details>
+        </section>
+
+        <!-- ============ ÖZET ============ -->
+        <section class="ds-deck__slide" data-title="Özet" data-section="Özet">
+          <p class="ds-deck__kicker">Özet</p>
+          <h2>Özet</h2>
+          <ul>
+            <li>Önce en ucuz araç: uyarılar, statik analiz, sanitizer'lar, testler, hata ayıklayıcı; hepsini çalıştıran CI.</li>
+            <li>GDB: <code>break</code>, <code>next</code>/<code>step</code>, <code>print</code>, <code>backtrace</code>, <code>finish</code>; hata ayıklama <code>-O0 -g</code> ile yapılır.</li>
+            <li><strong>İzleme noktası</strong> bir değişkeni kimin değiştirdiğini bulur; <strong>çekirdek dökümü</strong> kimsenin izlemediği bir çökmeyi gösterir.</li>
+            <li>Test donanımı birkaç makrodan oluşur: rapor için <code>#cond</code>, tek deyim için <code>do { } while (0)</code>.</li>
+            <li>Boş girdi, tek eleman, sınırlar, hata yolları ve düzeltilen her hata sınanır.</li>
+            <li>Kapsam sınanmamış yolları bulur, testlere not vermez. Hata, girdi yarıya bölünerek indirgenir.</li>
+            <li>Test takımı ve CI adımı başarısızlıkta <strong>başarısız olmalıdır</strong>: sıfırdan farklı çıkış durumu, <code>-Werror</code>, <code>--error-exitcode=1</code>.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Kaynaklar" data-section="Özet">
+          <p class="ds-deck__kicker">Özet</p>
+          <h2>Kaynaklar</h2>
+          <ul>
+            <li>ISO/IEC 9899:2018, <em>Programming languages — C</em> (C17).</li>
+            <li>B. W. Kernighan ve D. M. Ritchie, <em>The C Programming Language</em>, 2. baskı, Prentice Hall, 1988.</li>
+            <li>K. N. King, <em>C Programming: A Modern Approach</em>, 2. baskı, W. W. Norton, 2008.</li>
+            <li>R. Stallman, R. Pesch, S. Shebs ve diğerleri, <em>Debugging with GDB</em>, Free Software Foundation.</li>
+            <li>GCC belgeleri, “Options That Control Static Analysis” (<code>-fanalyzer</code>) ve “gcov — a Test Coverage Program”.</li>
+            <li>A. Zeller, <em>Why Programs Fail: A Guide to Systematic Debugging</em>, 2. baskı, Morgan Kaufmann, 2009.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide ds-deck__slide--title" data-title="Son" data-section="">
+          <h1>Son</h1>
+          <div class="ds-deck__subtitle">Hafta 35: Hata Ayıklama, Test ve Analiz</div>
+          <small>Sonraki sunum: <a href="Hafta_36_Tanimsiz_Davranis_ve_Guvenli_Kodlama.html">Hafta 36: Tanımsız Davranış ve Güvenli Kodlama</a> · <a href="../Hafta_35_Hata_Ayiklama_ve_Test.html">Ders notu</a> · <a href="../Sozluk.html">Terim sözlüğü</a> · <a href="https://github.com/sercankulcu/programming-with-c/tree/main/week35_debugging_testing_and_analysis">Haftanın kodu</a></small>
+        </section>
+
+      </div>
+
+      <div class="ds-deck__bar">
+        <button class="ds-deck__button" type="button" id="ds-deck-prev" aria-label="Önceki slayt">←</button>
+        <span class="ds-deck__counter" id="ds-deck-counter">1 / 1</span>
+        <button class="ds-deck__button" type="button" id="ds-deck-next" aria-label="Sonraki slayt">→</button>
+        <span class="ds-deck__section" id="ds-deck-section">Sercan KÜLCÜ, Tüm hakları saklıdır.</span>
+        <select class="ds-deck__select" id="ds-deck-jump" aria-label="Slayta git"></select>
+        <button class="ds-deck__button" type="button" id="ds-deck-full" aria-label="Tam ekran">⛶</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../slides/deck/deck.js"></script>

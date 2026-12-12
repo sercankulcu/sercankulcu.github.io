@@ -1,0 +1,742 @@
+---
+layout: without-sidebar
+title: "Week 40: Network Programming with Sockets"
+permalink: /files/c/slides/Week_40_Network_Programming_with_Sockets.html
+excerpt: "Programming with C, Week 40 slides: client and server call sequences, getaddrinfo, byte order, message framing, partial transfers, timeouts, and a forking line server."
+lang: en
+hreflang:
+  tr: /files/c/sunumlar/Hafta_40_Ag_Programlama.html
+  en: /files/c/slides/Week_40_Network_Programming_with_Sockets.html
+seo_title: "Week 40: Network Programming with Sockets · Programming with C Slides"
+og_image: https://sercankulcu.github.io/courses-pdfs/covers/programming-with-c.jpg
+resource: "Presentation"
+course:
+  name: "Programming with C"
+  url: "/teaching/programming-with-c/?lang=en"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="deck/deck.css">
+<style>
+.ds-deck .c40-mono { font-family: ui-monospace, Consolas, monospace; }
+.ds-deck .ds-svg .c40-hot { fill: var(--ds-hot); stroke: var(--ds-accent); stroke-width: 2.5; }
+.ds-deck .ds-svg .c40-dash { stroke-dasharray: 6 4; }
+.ds-deck .ds-svg .c40-faint { opacity: .4; }
+.ds-deck .ds-svg .c40-acc { fill: var(--ds-accent); font-weight: 700; }
+.ds-deck .ds-svg .c40-accline { stroke: var(--ds-accent); stroke-width: 2.6; }
+.ds-deck .ds-svg polygon.c40-accline, .ds-deck .ds-svg .c40-accfill { fill: var(--ds-accent); stroke: none; }
+.ds-deck .ds-svg .c40-warn { stroke: var(--ds-bad); stroke-dasharray: 6 4; }
+.ds-deck .ds-svg polygon.c40-warn { fill: var(--ds-bad); stroke: none; }
+.ds-deck .ds-svg .c40-badtxt { fill: var(--ds-bad); }
+.ds-deck .ds-svg .c40-bolt { fill: var(--ds-bad); }
+.ds-deck .ds-svg .c40-pipe { fill: var(--ds-surface-strong); }
+.ds-deck .ds-svg .c40-nl { fill: var(--ds-accent); }
+.ds-deck .ds-deck__slide pre.c40-con { border-style: dashed; background: var(--ds-surface-strong); font-size: 13px; line-height: 1.4; white-space: pre-wrap; }
+.ds-deck .c40-e { color: var(--ds-bad); font-weight: 700; }
+.ds-deck .c40-n { color: var(--ds-muted); font-weight: 700; }
+.ds-deck .c40-ok { color: var(--ds-good); font-weight: 700; }
+.ds-deck .c40-no { color: var(--ds-bad); font-weight: 700; }
+.ds-deck .c40-lbl { margin: 0 0 3px; color: var(--ds-muted); font-size: 12.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.ds-deck .c40-lbl code { text-transform: none; letter-spacing: 0; }
+.ds-deck .c40-gap { margin-top: 10px; }
+.ds-deck .c40-fig { display: flex; justify-content: center; margin: 6px 0 4px; }
+.ds-deck .c40-fig svg { width: 100%; height: auto; }
+.ds-deck .c40-steps .ds-deck__step { text-align: center; }
+.ds-deck .c40-steps .ds-deck__step svg { display: block; margin: 0 auto; width: 100%; height: auto; }
+.ds-deck .ds-deck__card.c40-c { padding: 9px 12px; font-size: 15px; }
+.ds-deck .ds-deck__card.c40-c pre { margin-top: 6px; padding: 6px 8px; font-size: 13px; }
+.ds-deck .c40-two { grid-template-columns: minmax(0, 1.3fr) minmax(0, .7fr); }
+.ds-deck .ds-deck__slide pre.c40-sm { font-size: 12px; line-height: 1.4; }
+.ds-deck .ds-trace.c40-trace { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); }
+.ds-deck .ds-deck__slide .c40-trace pre.ds-trace__code { font-size: 12px; line-height: 1.45; }
+.ds-deck .c40-trace .ds-trace__out pre { font-size: 12px; }
+.ds-deck .c40-trace .ds-trace__var { font-size: 12.5px; }
+.ds-deck .c40-cols { columns: 2; column-gap: 28px; }
+.ds-deck .c40-cols li { break-inside: avoid; }
+.ds-deck .c40-trace .ds-deck__stepnote { text-align: center; }
+.ds-deck .c40-tbl td:first-child { white-space: nowrap; }
+.ds-deck .c40-tbl td, .ds-deck .c40-tbl th { padding-top: 5px; padding-bottom: 5px; }
+.ds-deck .c40-two2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); align-items: center; }
+.ds-deck .c40-rows { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.ds-deck .ds-trace.c40-side { grid-template-columns: minmax(0, 1.62fr) minmax(0, 1fr); column-gap: 12px; row-gap: 6px; }
+.ds-deck .c40-side > pre.ds-trace__code { grid-column: 1; grid-row: 1 / span 2; }
+.ds-deck .c40-side > .ds-deck__steps { grid-column: 2; grid-row: 1; }
+.ds-deck .c40-side > .ds-trace__col { grid-column: 2; grid-row: 2; }
+.ds-deck .c40-side .ds-deck__stepnote { font-size: 13.5px; text-align: left; min-height: 58px; }
+.ds-deck .c40-side .ds-deck__step svg { display: block; width: 100%; height: auto; }
+.ds-deck .ds-deck__slide .c40-side pre.ds-trace__code { font-size: 11.5px; line-height: 1.42; }
+.ds-deck .ds-deck__slide p.c40-tfoot { font-size: 12px; margin-top: 4px; }
+</style>
+
+<div class="ds-deck" id="ds-deck" lang="en">
+  <div class="ds-deck__screen" id="ds-deck-screen" tabindex="0" aria-roledescription="slide deck" aria-label="Week 40: Network Programming with Sockets slides">
+    <div class="ds-deck__stage" id="ds-deck-stage">
+      <div class="ds-deck__progress" aria-hidden="true"><span id="ds-deck-progress"></span></div>
+
+      <div class="ds-deck__viewport" aria-live="polite">
+
+        <!-- ============ TITLE ============ -->
+        <section class="ds-deck__slide ds-deck__slide--title" data-title="Week 40: Network Programming with Sockets" data-section="">
+          <h1>Week 40: Network Programming with Sockets</h1>
+          <div class="ds-deck__subtitle">Programming with C</div>
+          <div class="ds-deck__agenda" aria-label="This week">
+            <span>Client and server</span><span>TCP and UDP</span><span>Addresses</span>
+            <span>Framing</span><span>Partial transfers</span><span>Timeouts</span><span>A line server</span>
+          </div>
+          <small>Sercan KÜLCÜ · Giresun University</small>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Learning Outcomes" data-section="Introduction">
+          <p class="ds-deck__kicker">Introduction</p>
+          <h2>Learning Outcomes</h2>
+          <div class="ds-deck__grid ds-deck__grid--2">
+            <div class="ds-deck__card"><strong>Call sequences</strong><p>Explain the client and server call sequences and what each step does.</p></div>
+            <div class="ds-deck__card"><strong>Addresses</strong><p>Resolve a host and port with <code>getaddrinfo</code> rather than hard-coded structures.</p></div>
+            <div class="ds-deck__card"><strong>Client and server</strong><p>Write a TCP client and a forking server that survive real network conditions.</p></div>
+            <div class="ds-deck__card"><strong>Framing</strong><p>Frame messages over a stream that has no message boundaries.</p></div>
+            <div class="ds-deck__card"><strong>Robustness</strong><p>Handle partial transfers, timeouts, and a peer that disappears.</p></div>
+            <div class="ds-deck__card"><strong>Code</strong><p>This week's programs and experiments: <a href="https://github.com/sercankulcu/programming-with-c/tree/main/week40_network_programming_with_sockets">week40 folder</a> (with a Makefile). The programs need POSIX sockets: Linux, macOS, or WSL.</p></div>
+          </div>
+        </section>
+
+        <!-- ============ THE MODEL ============ -->
+        <section class="ds-deck__slide" data-title="Client and Server Call Sequences" data-section="The Model">
+          <p class="ds-deck__kicker">The Model · Step by step</p>
+          <h2>Client and Server Call Sequences</h2>
+          <div class="ds-deck__steps c40-steps">
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 322" role="img" aria-label="Client and server call sequences: the server calls socket, bind, listen and accept; the client calls socket and connect; then send and recv in both directions, and finally close" style="max-width:640px"><text class="txt" x="170" y="20" text-anchor="middle">client</text><text class="txt" x="550" y="20" text-anchor="middle">server</text><path class="axis c40-dash" d="M170 28 L170 312 M550 28 L550 312"/><rect class="box c40-hot" x="450" y="34" width="200" height="34" rx="8"/><text class="txt c40-mono" x="550" y="56" text-anchor="middle">socket()</text><rect class="box c40-hot" x="450" y="82" width="200" height="34" rx="8"/><text class="txt c40-mono" x="550" y="104" text-anchor="middle">bind() + listen()</text><rect class="box" x="450" y="130" width="200" height="34" rx="8"/><text class="txt c40-mono" x="550" y="152" text-anchor="middle">accept() — blocks</text><rect class="box" x="450" y="226" width="200" height="34" rx="8"/><text class="txt c40-mono" x="550" y="248" text-anchor="middle">send() / recv()</text><rect class="box" x="450" y="274" width="200" height="34" rx="8"/><text class="txt c40-mono" x="550" y="296" text-anchor="middle">close()</text><rect class="box" x="70" y="130" width="200" height="34" rx="8"/><text class="txt c40-mono" x="170" y="152" text-anchor="middle">socket()</text><rect class="box" x="70" y="178" width="200" height="34" rx="8"/><text class="txt c40-mono" x="170" y="200" text-anchor="middle">connect()</text><rect class="box" x="70" y="226" width="200" height="34" rx="8"/><text class="txt c40-mono" x="170" y="248" text-anchor="middle">send() / recv()</text><rect class="box" x="70" y="274" width="200" height="34" rx="8"/><text class="txt c40-mono" x="170" y="296" text-anchor="middle">close()</text><path class="line" d="M270 195 L441.2 152.7"/><polygon class="ah" points="448,151 441.3,157.3 439.2,148.6"/><text class="lbl" x="360" y="192" text-anchor="middle">connection request</text><path class="line" d="M280 243 L441.0 243.0"/><polygon class="ah" points="448,243 440.0,247.5 440.0,238.5"/><path class="line" d="M440 243 L279.0 243.0"/><polygon class="ah" points="272,243 280.0,238.5 280.0,247.5"/><text class="lbl" x="360" y="236" text-anchor="middle">data, both directions</text></svg><p class="ds-deck__stepnote">The server opens a socket, binds it to an address and port (<code>bind</code>), and starts listening (<code>listen</code>).</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 322" role="img" aria-label="Client and server call sequences: the server calls socket, bind, listen and accept; the client calls socket and connect; then send and recv in both directions, and finally close" style="max-width:640px"><text class="txt" x="170" y="20" text-anchor="middle">client</text><text class="txt" x="550" y="20" text-anchor="middle">server</text><path class="axis c40-dash" d="M170 28 L170 312 M550 28 L550 312"/><rect class="box" x="450" y="34" width="200" height="34" rx="8"/><text class="txt c40-mono" x="550" y="56" text-anchor="middle">socket()</text><rect class="box" x="450" y="82" width="200" height="34" rx="8"/><text class="txt c40-mono" x="550" y="104" text-anchor="middle">bind() + listen()</text><rect class="box c40-hot" x="450" y="130" width="200" height="34" rx="8"/><text class="txt c40-mono" x="550" y="152" text-anchor="middle">accept() — blocks</text><rect class="box" x="450" y="226" width="200" height="34" rx="8"/><text class="txt c40-mono" x="550" y="248" text-anchor="middle">send() / recv()</text><rect class="box" x="450" y="274" width="200" height="34" rx="8"/><text class="txt c40-mono" x="550" y="296" text-anchor="middle">close()</text><rect class="box" x="70" y="130" width="200" height="34" rx="8"/><text class="txt c40-mono" x="170" y="152" text-anchor="middle">socket()</text><rect class="box" x="70" y="178" width="200" height="34" rx="8"/><text class="txt c40-mono" x="170" y="200" text-anchor="middle">connect()</text><rect class="box" x="70" y="226" width="200" height="34" rx="8"/><text class="txt c40-mono" x="170" y="248" text-anchor="middle">send() / recv()</text><rect class="box" x="70" y="274" width="200" height="34" rx="8"/><text class="txt c40-mono" x="170" y="296" text-anchor="middle">close()</text><path class="line" d="M270 195 L441.2 152.7"/><polygon class="ah" points="448,151 441.3,157.3 439.2,148.6"/><text class="lbl" x="360" y="192" text-anchor="middle">connection request</text><path class="line" d="M280 243 L441.0 243.0"/><polygon class="ah" points="448,243 440.0,247.5 440.0,238.5"/><path class="line" d="M440 243 L279.0 243.0"/><polygon class="ah" points="272,243 280.0,238.5 280.0,247.5"/><text class="lbl" x="360" y="236" text-anchor="middle">data, both directions</text></svg><p class="ds-deck__stepnote"><code>accept</code> <b>blocks</b> until a connection arrives.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 322" role="img" aria-label="Client and server call sequences: the server calls socket, bind, listen and accept; the client calls socket and connect; then send and recv in both directions, and finally close" style="max-width:640px"><text class="txt" x="170" y="20" text-anchor="middle">client</text><text class="txt" x="550" y="20" text-anchor="middle">server</text><path class="axis c40-dash" d="M170 28 L170 312 M550 28 L550 312"/><rect class="box" x="450" y="34" width="200" height="34" rx="8"/><text class="txt c40-mono" x="550" y="56" text-anchor="middle">socket()</text><rect class="box" x="450" y="82" width="200" height="34" rx="8"/><text class="txt c40-mono" x="550" y="104" text-anchor="middle">bind() + listen()</text><rect class="box" x="450" y="130" width="200" height="34" rx="8"/><text class="txt c40-mono" x="550" y="152" text-anchor="middle">accept() — blocks</text><rect class="box" x="450" y="226" width="200" height="34" rx="8"/><text class="txt c40-mono" x="550" y="248" text-anchor="middle">send() / recv()</text><rect class="box" x="450" y="274" width="200" height="34" rx="8"/><text class="txt c40-mono" x="550" y="296" text-anchor="middle">close()</text><rect class="box c40-hot" x="70" y="130" width="200" height="34" rx="8"/><text class="txt c40-mono" x="170" y="152" text-anchor="middle">socket()</text><rect class="box" x="70" y="178" width="200" height="34" rx="8"/><text class="txt c40-mono" x="170" y="200" text-anchor="middle">connect()</text><rect class="box" x="70" y="226" width="200" height="34" rx="8"/><text class="txt c40-mono" x="170" y="248" text-anchor="middle">send() / recv()</text><rect class="box" x="70" y="274" width="200" height="34" rx="8"/><text class="txt c40-mono" x="170" y="296" text-anchor="middle">close()</text><path class="line" d="M270 195 L441.2 152.7"/><polygon class="ah" points="448,151 441.3,157.3 439.2,148.6"/><text class="lbl" x="360" y="192" text-anchor="middle">connection request</text><path class="line" d="M280 243 L441.0 243.0"/><polygon class="ah" points="448,243 440.0,247.5 440.0,238.5"/><path class="line" d="M440 243 L279.0 243.0"/><polygon class="ah" points="272,243 280.0,238.5 280.0,247.5"/><text class="lbl" x="360" y="236" text-anchor="middle">data, both directions</text></svg><p class="ds-deck__stepnote">The client opens its own socket. A socket is a file descriptor, so week 39's rules still apply.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 322" role="img" aria-label="Client and server call sequences: the server calls socket, bind, listen and accept; the client calls socket and connect; then send and recv in both directions, and finally close" style="max-width:640px"><text class="txt" x="170" y="20" text-anchor="middle">client</text><text class="txt" x="550" y="20" text-anchor="middle">server</text><path class="axis c40-dash" d="M170 28 L170 312 M550 28 L550 312"/><rect class="box" x="450" y="34" width="200" height="34" rx="8"/><text class="txt c40-mono" x="550" y="56" text-anchor="middle">socket()</text><rect class="box" x="450" y="82" width="200" height="34" rx="8"/><text class="txt c40-mono" x="550" y="104" text-anchor="middle">bind() + listen()</text><rect class="box c40-hot" x="450" y="130" width="200" height="34" rx="8"/><text class="txt c40-mono" x="550" y="152" text-anchor="middle">accept() — blocks</text><rect class="box" x="450" y="226" width="200" height="34" rx="8"/><text class="txt c40-mono" x="550" y="248" text-anchor="middle">send() / recv()</text><rect class="box" x="450" y="274" width="200" height="34" rx="8"/><text class="txt c40-mono" x="550" y="296" text-anchor="middle">close()</text><rect class="box" x="70" y="130" width="200" height="34" rx="8"/><text class="txt c40-mono" x="170" y="152" text-anchor="middle">socket()</text><rect class="box c40-hot" x="70" y="178" width="200" height="34" rx="8"/><text class="txt c40-mono" x="170" y="200" text-anchor="middle">connect()</text><rect class="box" x="70" y="226" width="200" height="34" rx="8"/><text class="txt c40-mono" x="170" y="248" text-anchor="middle">send() / recv()</text><rect class="box" x="70" y="274" width="200" height="34" rx="8"/><text class="txt c40-mono" x="170" y="296" text-anchor="middle">close()</text><path class="line c40-accline" d="M270 195 L441.2 152.7"/><polygon class="ah c40-accline" points="448,151 441.3,157.3 439.2,148.6"/><text class="lbl c40-acc" x="360" y="192" text-anchor="middle">connection request</text><path class="line" d="M280 243 L441.0 243.0"/><polygon class="ah" points="448,243 440.0,247.5 440.0,238.5"/><path class="line" d="M440 243 L279.0 243.0"/><polygon class="ah" points="272,243 280.0,238.5 280.0,247.5"/><text class="lbl" x="360" y="236" text-anchor="middle">data, both directions</text></svg><p class="ds-deck__stepnote"><code>connect</code> sends the connection request. <code>accept</code> returns <b>a new descriptor</b> for the connection; the listening socket stays open for the next one.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 322" role="img" aria-label="Client and server call sequences: the server calls socket, bind, listen and accept; the client calls socket and connect; then send and recv in both directions, and finally close" style="max-width:640px"><text class="txt" x="170" y="20" text-anchor="middle">client</text><text class="txt" x="550" y="20" text-anchor="middle">server</text><path class="axis c40-dash" d="M170 28 L170 312 M550 28 L550 312"/><rect class="box" x="450" y="34" width="200" height="34" rx="8"/><text class="txt c40-mono" x="550" y="56" text-anchor="middle">socket()</text><rect class="box" x="450" y="82" width="200" height="34" rx="8"/><text class="txt c40-mono" x="550" y="104" text-anchor="middle">bind() + listen()</text><rect class="box" x="450" y="130" width="200" height="34" rx="8"/><text class="txt c40-mono" x="550" y="152" text-anchor="middle">accept() — blocks</text><rect class="box c40-hot" x="450" y="226" width="200" height="34" rx="8"/><text class="txt c40-mono" x="550" y="248" text-anchor="middle">send() / recv()</text><rect class="box" x="450" y="274" width="200" height="34" rx="8"/><text class="txt c40-mono" x="550" y="296" text-anchor="middle">close()</text><rect class="box" x="70" y="130" width="200" height="34" rx="8"/><text class="txt c40-mono" x="170" y="152" text-anchor="middle">socket()</text><rect class="box" x="70" y="178" width="200" height="34" rx="8"/><text class="txt c40-mono" x="170" y="200" text-anchor="middle">connect()</text><rect class="box c40-hot" x="70" y="226" width="200" height="34" rx="8"/><text class="txt c40-mono" x="170" y="248" text-anchor="middle">send() / recv()</text><rect class="box" x="70" y="274" width="200" height="34" rx="8"/><text class="txt c40-mono" x="170" y="296" text-anchor="middle">close()</text><path class="line" d="M270 195 L441.2 152.7"/><polygon class="ah" points="448,151 441.3,157.3 439.2,148.6"/><text class="lbl" x="360" y="192" text-anchor="middle">connection request</text><path class="line c40-accline" d="M280 243 L441.0 243.0"/><polygon class="ah c40-accline" points="448,243 440.0,247.5 440.0,238.5"/><path class="line c40-accline" d="M440 243 L279.0 243.0"/><polygon class="ah c40-accline" points="272,243 280.0,238.5 280.0,247.5"/><text class="lbl c40-acc" x="360" y="236" text-anchor="middle">data, both directions</text></svg><p class="ds-deck__stepnote">Data flows both ways: <code>send</code> and <code>recv</code>, or <code>write</code> and <code>read</code> on the same descriptor.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 322" role="img" aria-label="Client and server call sequences: the server calls socket, bind, listen and accept; the client calls socket and connect; then send and recv in both directions, and finally close" style="max-width:640px"><text class="txt" x="170" y="20" text-anchor="middle">client</text><text class="txt" x="550" y="20" text-anchor="middle">server</text><path class="axis c40-dash" d="M170 28 L170 312 M550 28 L550 312"/><rect class="box" x="450" y="34" width="200" height="34" rx="8"/><text class="txt c40-mono" x="550" y="56" text-anchor="middle">socket()</text><rect class="box" x="450" y="82" width="200" height="34" rx="8"/><text class="txt c40-mono" x="550" y="104" text-anchor="middle">bind() + listen()</text><rect class="box" x="450" y="130" width="200" height="34" rx="8"/><text class="txt c40-mono" x="550" y="152" text-anchor="middle">accept() — blocks</text><rect class="box" x="450" y="226" width="200" height="34" rx="8"/><text class="txt c40-mono" x="550" y="248" text-anchor="middle">send() / recv()</text><rect class="box c40-hot" x="450" y="274" width="200" height="34" rx="8"/><text class="txt c40-mono" x="550" y="296" text-anchor="middle">close()</text><rect class="box" x="70" y="130" width="200" height="34" rx="8"/><text class="txt c40-mono" x="170" y="152" text-anchor="middle">socket()</text><rect class="box" x="70" y="178" width="200" height="34" rx="8"/><text class="txt c40-mono" x="170" y="200" text-anchor="middle">connect()</text><rect class="box" x="70" y="226" width="200" height="34" rx="8"/><text class="txt c40-mono" x="170" y="248" text-anchor="middle">send() / recv()</text><rect class="box c40-hot" x="70" y="274" width="200" height="34" rx="8"/><text class="txt c40-mono" x="170" y="296" text-anchor="middle">close()</text><path class="line" d="M270 195 L441.2 152.7"/><polygon class="ah" points="448,151 441.3,157.3 439.2,148.6"/><text class="lbl" x="360" y="192" text-anchor="middle">connection request</text><path class="line" d="M280 243 L441.0 243.0"/><polygon class="ah" points="448,243 440.0,247.5 440.0,238.5"/><path class="line" d="M440 243 L279.0 243.0"/><polygon class="ah" points="272,243 280.0,238.5 280.0,247.5"/><text class="lbl" x="360" y="236" text-anchor="middle">data, both directions</text></svg><p class="ds-deck__stepnote">Each end calls <code>close</code> when it is done. The other side's <code>recv</code> sees this as a return of 0.</p></div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="TCP and UDP" data-section="The Model">
+          <p class="ds-deck__kicker">The Model</p>
+          <h2>TCP and UDP</h2>
+          <table class="ds-deck__table c40-tbl">
+            <thead><tr><th></th><th>TCP (<code>SOCK_STREAM</code>)</th><th>UDP (<code>SOCK_DGRAM</code>)</th></tr></thead>
+            <tbody>
+              <tr><td>Connection</td><td>Established first</td><td>None</td></tr>
+              <tr><td>Delivery</td><td>Reliable, ordered</td><td>Best effort; may be lost, duplicated, reordered</td></tr>
+              <tr><td><b>Boundaries</b></td><td><b>None: a byte stream</b></td><td>Preserved per datagram</td></tr>
+              <tr><td>Used for</td><td>HTTP, SSH, databases</td><td>DNS, video, games</td></tr>
+            </tbody>
+          </table>
+          <div class="ds-deck__callout c40-gap">The third row is the one that surprises people: TCP does not keep the boundaries of the messages you send. The <b>Framing</b> section of this deck is about nothing else.</div>
+          <p class="ds-deck__foot">This week uses TCP only. A socket is nothing new: <code>read</code>, <code>write</code>, and <code>close</code> work on it; what is new is that the other end is a different machine.</p>
+        </section>
+
+        <!-- ============ ADDRESSES ============ -->
+        <section class="ds-deck__slide" data-title="getaddrinfo" data-section="Addresses">
+          <p class="ds-deck__kicker">Addresses</p>
+          <h2>Resolving an Address: <code>getaddrinfo</code></h2>
+<pre class="c40-sm"><span class="kw">struct</span> addrinfo hints;
+memset(&amp;hints, 0, <span class="kw">sizeof</span> hints);
+hints.ai_family   = AF_UNSPEC;      <span class="cm">/* IPv4 or IPv6, whichever resolves */</span>
+hints.ai_socktype = SOCK_STREAM;    <span class="cm">/* TCP */</span>
+
+<span class="kw">struct</span> addrinfo *list;
+<span class="kw">int</span> rc = getaddrinfo("example.com", "8080", &amp;hints, &amp;list);
+<span class="kw">if</span> (rc != 0) {
+    fprintf(stderr, "%s\n", gai_strerror(rc));   <span class="cm">/* not perror */</span>
+    <span class="kw">return</span> -1;
+}
+
+<span class="kw">for</span> (<span class="kw">struct</span> addrinfo *ai = list; ai != NULL; ai = ai-&gt;ai_next) {
+    <span class="kw">int</span> fd = socket(ai-&gt;ai_family, ai-&gt;ai_socktype, ai-&gt;ai_protocol);
+    <span class="kw">if</span> (fd &lt; 0) <span class="kw">continue</span>;
+    <span class="kw">if</span> (connect(fd, ai-&gt;ai_addr, ai-&gt;ai_addrlen) == 0) <span class="kw">break</span>;   <span class="cm">/* success */</span>
+    close(fd);
+}
+freeaddrinfo(list);                  <span class="cm">/* the list is allocated */</span></pre>
+          <p class="ds-deck__foot">Do not fill in a <code>struct sockaddr_in</code> by hand: <code>getaddrinfo</code> resolves a host and service, handles IPv4 and IPv6 identically, and returns ready-made structures. Headers: <code>&lt;sys/socket.h&gt;</code>, <code>&lt;netdb.h&gt;</code>.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="The Address List and Byte Order" data-section="Addresses">
+          <p class="ds-deck__kicker">Addresses</p>
+          <h2>The Address List and Byte Order</h2>
+          <ul>
+            <li><code>getaddrinfo</code> returns its own error codes: use <code>gai_strerror</code>, not <code>perror</code>.</li>
+            <li>The list is allocated: release it with <code>freeaddrinfo</code> (week 19's ownership rule, applied to a library).</li>
+            <li>Try each address <strong>in turn</strong>: a host with both IPv6 and IPv4 addresses may be reachable on only one.</li>
+            <li>Ports and addresses travel in <strong>network byte order</strong> (big-endian, week 37). <code>getaddrinfo</code> handles it for its own structures; any integer you put in a message needs converting:</li>
+          </ul>
+          <div class="ds-deck__two c40-two2">
+<pre>uint32_t on_wire = htonl(value);
+uint32_t local   = ntohl(on_wire);</pre>
+            <div class="c40-fig"><svg class="ds-svg" viewBox="0 0 560 128" role="img" aria-label="The bytes of 0x0A0B0C0D: in network byte order 0A 0B 0C 0D, in x86 memory 0D 0C 0B 0A" style="max-width:520px"><text class="lbl" x="214" y="39" text-anchor="end">network (big-endian)</text><rect class="box c40-hot" x="226" y="14" width="56" height="38" rx="0"/><text class="txt c40-mono" x="254" y="39" text-anchor="middle">0A</text><rect class="box" x="282" y="14" width="56" height="38" rx="0"/><text class="txt c40-mono" x="310" y="39" text-anchor="middle">0B</text><rect class="box" x="338" y="14" width="56" height="38" rx="0"/><text class="txt c40-mono" x="366" y="39" text-anchor="middle">0C</text><rect class="box" x="394" y="14" width="56" height="38" rx="0"/><text class="txt c40-mono" x="422" y="39" text-anchor="middle">0D</text><text class="lbl" x="214" y="99" text-anchor="end">x86 memory (little-endian)</text><rect class="box" x="226" y="74" width="56" height="38" rx="0"/><text class="txt c40-mono" x="254" y="99" text-anchor="middle">0D</text><rect class="box" x="282" y="74" width="56" height="38" rx="0"/><text class="txt c40-mono" x="310" y="99" text-anchor="middle">0C</text><rect class="box" x="338" y="74" width="56" height="38" rx="0"/><text class="txt c40-mono" x="366" y="99" text-anchor="middle">0B</text><rect class="box c40-hot" x="394" y="74" width="56" height="38" rx="0"/><text class="txt c40-mono" x="422" y="99" text-anchor="middle">0A</text><text class="lbl c40-mono c40-acc" x="480" y="70" text-anchor="start">htonl / ntohl</text></svg></div>
+          </div>
+        </section>
+
+        <!-- ============ THE SERVER SEQUENCE ============ -->
+        <section class="ds-deck__slide" data-title="The Server Sequence" data-section="The Server Sequence">
+          <p class="ds-deck__kicker">The Server Sequence</p>
+          <h2>The Server Sequence</h2>
+          <div>
+<pre class="c40-sm"><span class="kw">int</span> listener = socket(AF_INET6, SOCK_STREAM, 0);
+<span class="kw">int</span> yes = 1;
+setsockopt(listener, SOL_SOCKET, SO_REUSEADDR, &amp;yes, <span class="kw">sizeof</span> yes);
+bind(listener, addr, addrlen);
+listen(listener, 16);                        <span class="cm">/* backlog */</span>
+
+<span class="kw">for</span> (;;) {
+    <span class="kw">int</span> conn = accept(listener, NULL, NULL); <span class="cm">/* a NEW descriptor */</span>
+    handle(conn);
+    close(conn);
+}</pre>
+            <ul class="ds-deck__small c40-gap">
+              <li><code>SO_REUSEADDR</code> is <strong>not optional</strong> in practice. After a server exits, the kernel keeps the address in <code>TIME_WAIT</code> for up to two minutes, and on the second run <code>bind</code> fails with “Address already in use”.</li>
+              <li>The <strong>backlog</strong> is the queue of completed connections waiting for <code>accept</code>. Beyond it, further connections wait or are refused, depending on the system.</li>
+              <li><code>accept</code> returns a <strong>new</strong> descriptor for each connection; the finished connection is closed, the listening socket stays open.</li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- ============ FRAMING ============ -->
+        <section class="ds-deck__slide" data-title="A Stream Has No Message Boundaries" data-section="Framing">
+          <p class="ds-deck__kicker">Framing · Step by step</p>
+          <h2>A Stream Has No Message Boundaries</h2>
+          <div class="ds-deck__steps c40-steps">
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 176" role="img" aria-label="The bytes of three send calls may be split differently at the receiver; the application imposes the boundaries" style="max-width:680px"><text class="lbl" x="110" y="36" text-anchor="end">sent</text><rect class="box" x="120" y="14" width="180" height="36" rx="6"/><text class="txt" x="210" y="37" text-anchor="middle">message 1</text><rect class="box" x="307" y="14" width="180" height="36" rx="6"/><text class="txt" x="397" y="37" text-anchor="middle">message 2</text><rect class="box" x="494" y="14" width="180" height="36" rx="6"/><text class="txt" x="584" y="37" text-anchor="middle">message 3</text><text class="lbl" x="400" y="68" text-anchor="middle">three send calls, ten bytes each</text><text class="lbl c40-acc" x="400" y="92" text-anchor="middle">TCP keeps the order — nothing else</text><text class="lbl c40-mono" x="110" y="128" text-anchor="end">recv</text><rect class="box-empty c40-dash" x="120" y="106" width="180" height="36" rx="6"/><rect class="box-empty c40-dash" x="307" y="106" width="180" height="36" rx="6"/><rect class="box-empty c40-dash" x="494" y="106" width="180" height="36" rx="6"/><text class="lbl" x="400" y="166" text-anchor="middle">what you imagine happens</text></svg><p class="ds-deck__stepnote">You sent three messages, so it is natural to expect three arrivals. TCP never promised that.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 176" role="img" aria-label="The bytes of three send calls may be split differently at the receiver; the application imposes the boundaries" style="max-width:680px"><text class="lbl" x="110" y="36" text-anchor="end">sent</text><rect class="box" x="120" y="14" width="180" height="36" rx="6"/><text class="txt" x="210" y="37" text-anchor="middle">message 1</text><rect class="box" x="307" y="14" width="180" height="36" rx="6"/><text class="txt" x="397" y="37" text-anchor="middle">message 2</text><rect class="box" x="494" y="14" width="180" height="36" rx="6"/><text class="txt" x="584" y="37" text-anchor="middle">message 3</text><text class="lbl" x="400" y="68" text-anchor="middle">three send calls, ten bytes each</text><text class="lbl c40-acc" x="400" y="92" text-anchor="middle">TCP keeps the order — nothing else</text><text class="lbl c40-mono" x="110" y="128" text-anchor="end">recv</text><rect class="box c40-hot" x="120" y="106" width="554" height="36" rx="6"/><text class="lbl" x="400" y="166" text-anchor="middle">one recv, thirty bytes</text></svg><p class="ds-deck__stepnote">They may arrive as one <code>recv</code> of thirty bytes. Nothing is wrong and nothing is lost: the byte order is all TCP guarantees.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 176" role="img" aria-label="The bytes of three send calls may be split differently at the receiver; the application imposes the boundaries" style="max-width:680px"><text class="lbl" x="110" y="36" text-anchor="end">sent</text><rect class="box" x="120" y="14" width="180" height="36" rx="6"/><text class="txt" x="210" y="37" text-anchor="middle">message 1</text><rect class="box" x="307" y="14" width="180" height="36" rx="6"/><text class="txt" x="397" y="37" text-anchor="middle">message 2</text><rect class="box" x="494" y="14" width="180" height="36" rx="6"/><text class="txt" x="584" y="37" text-anchor="middle">message 3</text><text class="lbl" x="400" y="68" text-anchor="middle">three send calls, ten bytes each</text><text class="lbl c40-acc" x="400" y="92" text-anchor="middle">TCP keeps the order — nothing else</text><text class="lbl c40-mono" x="110" y="128" text-anchor="end">recv</text><rect class="box c40-hot" x="120.00" y="106" width="16.47" height="36" rx="2"/><rect class="box c40-hot" x="138.47" y="106" width="16.47" height="36" rx="2"/><rect class="box c40-hot" x="156.93" y="106" width="16.47" height="36" rx="2"/><rect class="box c40-hot" x="175.40" y="106" width="16.47" height="36" rx="2"/><rect class="box c40-hot" x="193.87" y="106" width="16.47" height="36" rx="2"/><rect class="box c40-hot" x="212.33" y="106" width="16.47" height="36" rx="2"/><rect class="box c40-hot" x="230.80" y="106" width="16.47" height="36" rx="2"/><rect class="box c40-hot" x="249.27" y="106" width="16.47" height="36" rx="2"/><rect class="box c40-hot" x="267.73" y="106" width="16.47" height="36" rx="2"/><rect class="box c40-hot" x="286.20" y="106" width="16.47" height="36" rx="2"/><rect class="box c40-hot" x="304.67" y="106" width="16.47" height="36" rx="2"/><rect class="box c40-hot" x="323.13" y="106" width="16.47" height="36" rx="2"/><rect class="box c40-hot" x="341.60" y="106" width="16.47" height="36" rx="2"/><rect class="box c40-hot" x="360.07" y="106" width="16.47" height="36" rx="2"/><rect class="box c40-hot" x="378.53" y="106" width="16.47" height="36" rx="2"/><rect class="box c40-hot" x="397.00" y="106" width="16.47" height="36" rx="2"/><rect class="box c40-hot" x="415.47" y="106" width="16.47" height="36" rx="2"/><rect class="box c40-hot" x="433.93" y="106" width="16.47" height="36" rx="2"/><rect class="box c40-hot" x="452.40" y="106" width="16.47" height="36" rx="2"/><rect class="box c40-hot" x="470.87" y="106" width="16.47" height="36" rx="2"/><rect class="box c40-hot" x="489.33" y="106" width="16.47" height="36" rx="2"/><rect class="box c40-hot" x="507.80" y="106" width="16.47" height="36" rx="2"/><rect class="box c40-hot" x="526.27" y="106" width="16.47" height="36" rx="2"/><rect class="box c40-hot" x="544.73" y="106" width="16.47" height="36" rx="2"/><rect class="box c40-hot" x="563.20" y="106" width="16.47" height="36" rx="2"/><rect class="box c40-hot" x="581.67" y="106" width="16.47" height="36" rx="2"/><rect class="box c40-hot" x="600.13" y="106" width="16.47" height="36" rx="2"/><rect class="box c40-hot" x="618.60" y="106" width="16.47" height="36" rx="2"/><rect class="box c40-hot" x="637.07" y="106" width="16.47" height="36" rx="2"/><rect class="box c40-hot" x="655.53" y="106" width="16.47" height="36" rx="2"/><text class="lbl" x="400" y="166" text-anchor="middle">thirty recvs, one byte each — same stream</text></svg><p class="ds-deck__stepnote">Or as thirty <code>recv</code> calls of one byte. Code that assumed one <code>send</code> per <code>recv</code> is now broken in a way that only shows under load.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 176" role="img" aria-label="The bytes of three send calls may be split differently at the receiver; the application imposes the boundaries" style="max-width:680px"><text class="lbl" x="110" y="36" text-anchor="end">sent</text><rect class="box" x="120" y="14" width="180" height="36" rx="6"/><text class="txt" x="210" y="37" text-anchor="middle">message 1</text><rect class="box" x="307" y="14" width="180" height="36" rx="6"/><text class="txt" x="397" y="37" text-anchor="middle">message 2</text><rect class="box" x="494" y="14" width="180" height="36" rx="6"/><text class="txt" x="584" y="37" text-anchor="middle">message 3</text><text class="lbl" x="400" y="68" text-anchor="middle">three send calls, ten bytes each</text><text class="lbl c40-acc" x="400" y="92" text-anchor="middle">TCP keeps the order — nothing else</text><text class="lbl c40-mono" x="110" y="128" text-anchor="end">recv</text><rect class="box c40-hot" x="120" y="106" width="40" height="36" rx="4"/><text class="lbl c40-mono" x="140" y="129" text-anchor="middle">len</text><rect class="box" x="162" y="106" width="136" height="36" rx="4"/><text class="lbl" x="230" y="129" text-anchor="middle">payload</text><rect class="box c40-hot" x="307" y="106" width="40" height="36" rx="4"/><text class="lbl c40-mono" x="327" y="129" text-anchor="middle">len</text><rect class="box" x="349" y="106" width="136" height="36" rx="4"/><text class="lbl" x="417" y="129" text-anchor="middle">payload</text><rect class="box c40-hot" x="494" y="106" width="40" height="36" rx="4"/><text class="lbl c40-mono" x="514" y="129" text-anchor="middle">len</text><rect class="box" x="536" y="106" width="136" height="36" rx="4"/><text class="lbl" x="604" y="129" text-anchor="middle">payload</text><text class="lbl" x="400" y="166" text-anchor="middle">you impose the boundary; the length says where each message ends</text></svg><p class="ds-deck__stepnote">So you impose the structure yourself. A four-byte length in front of each payload lets the receiver find the end of a message however the bytes were delivered. The length must also be bounded, or you have handed an attacker the allocation size.</p></div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Framing Schemes" data-section="Framing">
+          <p class="ds-deck__kicker">Framing</p>
+          <h2>Framing Schemes</h2>
+          <table class="ds-deck__table c40-tbl">
+            <thead><tr><th>Scheme</th><th>How</th><th>Trade-off</th></tr></thead>
+            <tbody>
+              <tr><td>Delimiter</td><td>Messages end with <code>\n</code></td><td>Simple; the delimiter cannot appear in data</td></tr>
+              <tr><td>Length prefix</td><td>A 4-byte big-endian length, then the payload</td><td>Binary safe; must bound the length</td></tr>
+              <tr><td>Fixed size</td><td>Every message the same</td><td>Trivial; wasteful and inflexible</td></tr>
+            </tbody>
+          </table>
+          <div class="ds-deck__callout c40-gap"><b>Bound the declared length.</b> A protocol that trusts the prefix hands an attacker <code>malloc(0xFFFFFFFF)</code>, or, after an integer overflow, a tiny buffer followed by a huge copy. Check the length against a maximum before allocating: week 36's allocation-overflow bug, arriving over the network.</div>
+          <p class="ds-deck__foot">This week's server uses a delimiter: every message is one line.</p>
+        </section>
+
+        <!-- ============ PARTIAL TRANSFERS AND ERRORS ============ -->
+        <section class="ds-deck__slide" data-title="send_all" data-section="Partial Transfers and Errors">
+          <p class="ds-deck__kicker">Partial Transfers and Errors</p>
+          <h2>A Short <code>send</code>: <code>send_all</code></h2>
+          <div>
+<pre class="c40-sm"><span class="kw">static</span> ssize_t send_all(<span class="kw">int</span> fd, <span class="kw">const</span> <span class="kw">void</span> *data, size_t n)
+{
+    <span class="kw">const</span> <span class="kw">char</span> *p = data;
+    size_t sent = 0;
+    <span class="kw">while</span> (sent &lt; n) {
+        ssize_t s = send(fd, p + sent, n - sent, MSG_NOSIGNAL);
+        <span class="kw">if</span> (s &lt; 0) {
+            <span class="kw">if</span> (errno == EINTR) <span class="kw">continue</span>;
+            <span class="kw">return</span> -1;
+        }
+        sent += (size_t)s;
+    }
+    <span class="kw">return</span> (ssize_t)sent;
+}</pre>
+            <ul class="ds-deck__small c40-gap">
+              <li><code>send</code> and <code>recv</code> may transfer less than requested, and <strong>more often</strong> than with local files, because the network is slow and buffers fill.</li>
+              <li>The <code>write_all</code> loop from week 39 is mandatory here.</li>
+              <li><code>MSG_NOSIGNAL</code>: writing to a closed connection gives <code>EPIPE</code> instead of <code>SIGPIPE</code>.</li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="What recv Returns" data-section="Partial Transfers and Errors">
+          <p class="ds-deck__kicker">Partial Transfers and Errors</p>
+          <h2>What <code>recv</code> Returns, and the Errors</h2>
+          <table class="ds-deck__table c40-tbl">
+            <thead><tr><th>Condition</th><th>Means</th></tr></thead>
+            <tbody>
+              <tr><td><code>recv</code> returns 0</td><td>Peer closed in an orderly way; you are done</td></tr>
+              <tr><td><code>ECONNRESET</code></td><td>Peer vanished abruptly</td></tr>
+              <tr><td><code>EPIPE</code> + <code>SIGPIPE</code></td><td>You wrote to a closed connection</td></tr>
+              <tr><td><code>ETIMEDOUT</code></td><td>No response within the limit</td></tr>
+              <tr><td><code>EINTR</code></td><td>A signal arrived; retry</td></tr>
+            </tbody>
+          </table>
+          <div class="ds-deck__callout c40-gap"><code>recv</code> returning 0 is <b>not an error</b> and not a short read: the peer has finished.</div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="SIGPIPE and Timeouts" data-section="Partial Transfers and Errors">
+          <p class="ds-deck__kicker">Partial Transfers and Errors</p>
+          <h2><code>SIGPIPE</code> and Timeouts</h2>
+          <div class="ds-deck__grid c40-rows">
+            <div class="ds-deck__card"><span class="ds-deck__tag">SIGPIPE</span><strong>A disconnecting client can kill your server</strong>By default, writing to a connection the peer has closed terminates the process. Pass <code>MSG_NOSIGNAL</code> to <code>send</code>, or ignore the signal once at startup:
+<pre>signal(SIGPIPE, SIG_IGN);</pre></div>
+            <div class="ds-deck__card"><span class="ds-deck__tag">Timeout</span><strong>A silent peer blocks you forever</strong>Without a timeout, a peer that stops responding blocks the program forever.
+<pre><span class="kw">struct</span> timeval tv = { .tv_sec = 5, .tv_usec = 0 };
+setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, &amp;tv, <span class="kw">sizeof</span> tv);</pre></div>
+          </div>
+          <p class="ds-deck__foot">A network program with no timeouts is not finished.</p>
+        </section>
+
+        <!-- ============ WORKED EXAMPLE ============ -->
+        <section class="ds-deck__slide" data-title="Worked Example: A Line Server" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example</p>
+          <h2>Worked Example: A Line Server and Its Client</h2>
+          <div class="c40-fig"><svg class="ds-svg" viewBox="0 0 720 200" role="img" aria-label="The forking server: the parent holds the listening socket and waits in its accept loop; one child per connection runs serve_connection" style="max-width:660px"><rect class="box c40-hot" x="10" y="70" width="210" height="62" rx="10"/><text class="txt" x="115" y="95" text-anchor="middle">echoserver (parent)</text><text class="lbl c40-mono" x="115" y="117" text-anchor="middle">listener · accept()</text><rect class="box" x="290" y="14" width="220" height="62" rx="10"/><text class="txt" x="400" y="39" text-anchor="middle">child 1</text><text class="lbl c40-mono" x="400" y="61" text-anchor="middle">serve_connection(conn)</text><rect class="box" x="590" y="24" width="120" height="42" rx="8"/><text class="txt c40-mono" x="650" y="50" text-anchor="middle">echoclient</text><path class="line" d="M220 89 L282.1 48.8"/><polygon class="ah" points="288,45 283.7,53.1 278.8,45.6"/><path class="line" d="M512 45 L581.0 45.0"/><polygon class="ah" points="588,45 580.0,49.5 580.0,40.5"/><path class="line" d="M586 45 L521.0 45.0"/><polygon class="ah" points="514,45 522.0,40.5 522.0,49.5"/><text class="lbl c40-mono" x="550" y="38" text-anchor="middle">conn</text><rect class="box" x="290" y="124" width="220" height="62" rx="10"/><text class="txt" x="400" y="149" text-anchor="middle">child 2</text><text class="lbl c40-mono" x="400" y="171" text-anchor="middle">serve_connection(conn)</text><rect class="box" x="590" y="134" width="120" height="42" rx="8"/><text class="txt c40-mono" x="650" y="160" text-anchor="middle">nc</text><path class="line" d="M220 113 L282.0 151.3"/><polygon class="ah" points="288,155 278.8,154.6 283.6,147.0"/><path class="line" d="M512 155 L581.0 155.0"/><polygon class="ah" points="588,155 580.0,159.5 580.0,150.5"/><path class="line" d="M586 155 L521.0 155.0"/><polygon class="ah" points="514,155 522.0,150.5 522.0,159.5"/><text class="lbl c40-mono" x="550" y="148" text-anchor="middle">conn</text><text class="lbl c40-mono" x="252" y="100" text-anchor="middle">fork</text></svg></div>
+          <ul class="ds-deck__small">
+            <li><code>echoserver.c</code>: one forked child per connection; the child sends every line back with its number and answers a <code>quit</code> line with <code>bye</code>.</li>
+            <li><code>echoclient.c</code>: sends what it reads from the keyboard and prints what the server sends; it waits on both sources together with <code>poll</code>.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Server: Signals" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example</p>
+          <h2>Server: Signals</h2>
+          <p class="c40-lbl">The start of <code>main</code></p>
+<pre class="c40-sm"><span class="kw">struct</span> sigaction sa;
+memset(&amp;sa, 0, <span class="kw">sizeof</span> sa);
+sa.sa_handler = on_signal;
+sigaction(SIGINT,  &amp;sa, NULL);
+sigaction(SIGTERM, &amp;sa, NULL);
+
+memset(&amp;sa, 0, <span class="kw">sizeof</span> sa);
+sa.sa_handler = on_child;
+sa.sa_flags   = SA_RESTART | SA_NOCLDSTOP;
+sigaction(SIGCHLD, &amp;sa, NULL);
+
+signal(SIGPIPE, SIG_IGN);               <span class="cm">/* a closed peer must not kill us */</span></pre>
+          <p class="c40-lbl c40-gap"><code>on_child</code>: reaps the children (week 39)</p>
+<pre class="c40-sm"><span class="kw">int</span> saved = errno;                      <span class="cm">/* waitpid may change errno */</span>
+<span class="kw">while</span> (waitpid(-1, NULL, WNOHANG) &gt; 0) { }
+errno = saved;</pre>
+          <ul class="ds-deck__small c40-gap">
+            <li><code>on_signal</code> only sets the <code>stop</code> flag. <code>WNOHANG</code>: the loop ends as soon as no child is waiting, so the handler never blocks.</li>
+            <li><code>errno</code> is saved and restored: the handler must not clobber the <code>errno</code> the main flow may be about to read.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Server: Trying Each Address" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example</p>
+          <h2>Server: Trying Each Address in Turn</h2>
+<pre class="c40-sm"><span class="kw">int</span> listener = -1;
+<span class="kw">for</span> (<span class="kw">struct</span> addrinfo *ai = list; ai != NULL; ai = ai-&gt;ai_next) {
+    listener = socket(ai-&gt;ai_family, ai-&gt;ai_socktype, ai-&gt;ai_protocol);
+    <span class="kw">if</span> (listener &lt; 0) <span class="kw">continue</span>;
+
+    <span class="kw">int</span> yes = 1;
+    setsockopt(listener, SOL_SOCKET, SO_REUSEADDR, &amp;yes, <span class="kw">sizeof</span> yes);
+
+    <span class="kw">if</span> (bind(listener, ai-&gt;ai_addr, ai-&gt;ai_addrlen) == 0) <span class="kw">break</span>;
+    close(listener);
+    listener = -1;
+}
+freeaddrinfo(list);</pre>
+          <ul class="ds-deck__small c40-gap">
+            <li><code>hints.ai_flags = AI_PASSIVE</code> and a <code>NULL</code> host: the list holds addresses suitable for listening on every local interface.</li>
+            <li>Each candidate gets a socket, and <code>SO_REUSEADDR</code> is set <strong>before <code>bind</code></strong>; a socket that cannot bind is closed and the next candidate is tried.</li>
+            <li>If none works, <code>listener</code> stays −1: <code>perror("bind")</code> and exit. Then <code>listen(listener, BACKLOG)</code>.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Server: accept and fork" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example</p>
+          <h2>Server: <code>accept</code> and <code>fork</code></h2>
+          <div>
+<pre class="c40-sm"><span class="kw">while</span> (!stop) {
+    <span class="kw">int</span> conn = accept(listener, NULL, NULL);
+    <span class="kw">if</span> (conn &lt; 0) {
+        <span class="kw">if</span> (errno == EINTR) <span class="kw">continue</span>;   <span class="cm">/* a signal, not a failure */</span>
+        perror("accept");
+        <span class="kw">break</span>;
+    }
+
+    pid_t pid = fork();
+    <span class="kw">if</span> (pid == 0) {
+        close(listener);                <span class="cm">/* the child does not need it */</span>
+        serve_connection(conn);
+        close(conn);
+        _exit(0);                       <span class="cm">/* _exit in a child */</span>
+    }
+    close(conn);                        <span class="cm">/* the parent does not need it */</span>
+    <span class="kw">if</span> (pid &lt; 0) perror("fork");
+}</pre>
+            <ul class="ds-deck__small c40-gap c40-cols">
+              <li>Each process <strong>closes the descriptor it does not use</strong>: the child the listener, the parent the connection. Week 39's pipe rule again.</li>
+              <li><code>accept</code> returning <code>EINTR</code> is normal: when a child exits, <code>SIGCHLD</code> arrives.</li>
+              <li>The child leaves with <code>_exit</code>; the parent's buffers are not flushed twice.</li>
+              <li>Ctrl-C sets the <code>stop</code> flag; the loop ends and the server prints <code>stopped</code>.</li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Serving a Connection: Setup" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example</p>
+          <h2><code>serve_connection</code>: Setup and <code>recv</code></h2>
+          <div class="ds-deck__two c40-two">
+<pre class="c40-sm"><span class="kw">char</span>    buffer[MAX_LINE];
+size_t  used = 0;
+<span class="kw">long</span>    lines = 0;
+
+<span class="kw">struct</span> timeval tv = { .tv_sec = 30, .tv_usec = 0 };
+setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, &amp;tv, <span class="kw">sizeof</span> tv);
+
+<span class="kw">const</span> <span class="kw">char</span> *greeting = "ready\n";
+<span class="kw">if</span> (send_all(fd, greeting, strlen(greeting)) &lt; 0) <span class="kw">return</span>;</pre>
+            <ul class="ds-deck__small">
+              <li><code>used</code>: the bytes waiting in the buffer.</li>
+              <li>A 30-second receive timeout.</li>
+              <li>The server speaks first: <code>ready</code>.</li>
+            </ul>
+          </div>
+<pre class="c40-sm c40-gap"><span class="kw">for</span> (;;) {
+    ssize_t r = recv(fd, buffer + used, <span class="kw">sizeof</span> buffer - used, 0);
+
+    <span class="kw">if</span> (r == 0) {
+        <span class="kw">break</span>;                          <span class="cm">/* orderly close: not an error */</span>
+    }
+    <span class="kw">if</span> (r &lt; 0) {
+        <span class="kw">if</span> (errno == EINTR) <span class="kw">continue</span>;
+        <span class="kw">if</span> (errno == EAGAIN || errno == EWOULDBLOCK) {
+            send_all(fd, "timeout\n", 8);
+        }
+        <span class="kw">break</span>;
+    }
+    used += (size_t)r;</pre>
+          <p class="ds-deck__foot">New bytes are written at <code>buffer + used</code>, after the old ones. On a timeout <code>recv</code> fails with <code>EAGAIN</code> and the client is sent <code>timeout</code>.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Code Trace: The Framing Loop" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example · Step-by-step code trace</p>
+          <h2>Code Trace: Two Lines in Three Pieces</h2>
+          <div class="ds-trace c40-trace c40-side">
+            <div class="ds-deck__steps">
+              <div class="ds-deck__step" data-line="1" data-vars="r=2; used=0; lines=0" data-out="ready\n"><svg class="ds-svg" viewBox="0 0 316 86" role="img" aria-label="The bytes in the server's buffer array, with the start and nl pointers" style="max-width:300px"><text class="lbl" x="17" y="11" text-anchor="middle">0</text><rect class="box c40-hot" x="4" y="16" width="26" height="32"/><text class="txt c40-mono" x="17" y="37" text-anchor="middle">h</text><text class="lbl" x="43" y="11" text-anchor="middle">1</text><rect class="box c40-hot" x="30" y="16" width="26" height="32"/><text class="txt c40-mono" x="43" y="37" text-anchor="middle">e</text><text class="lbl" x="69" y="11" text-anchor="middle">2</text><rect class="box-empty c40-faint" x="56" y="16" width="26" height="32"/><text class="lbl" x="95" y="11" text-anchor="middle">3</text><rect class="box-empty c40-faint" x="82" y="16" width="26" height="32"/><text class="lbl" x="121" y="11" text-anchor="middle">4</text><rect class="box-empty c40-faint" x="108" y="16" width="26" height="32"/><text class="lbl" x="147" y="11" text-anchor="middle">5</text><rect class="box-empty c40-faint" x="134" y="16" width="26" height="32"/><text class="lbl" x="173" y="11" text-anchor="middle">6</text><rect class="box-empty c40-faint" x="160" y="16" width="26" height="32"/><text class="lbl" x="199" y="11" text-anchor="middle">7</text><rect class="box-empty c40-faint" x="186" y="16" width="26" height="32"/><text class="lbl" x="225" y="11" text-anchor="middle">8</text><rect class="box-empty c40-faint" x="212" y="16" width="26" height="32"/><text class="lbl" x="251" y="11" text-anchor="middle">9</text><rect class="box-empty c40-faint" x="238" y="16" width="26" height="32"/><text class="lbl" x="277" y="11" text-anchor="middle">10</text><rect class="box-empty c40-faint" x="264" y="16" width="26" height="32"/><text class="lbl" x="303" y="11" text-anchor="middle">11</text><rect class="box-empty c40-faint" x="290" y="16" width="26" height="32"/></svg><p class="ds-deck__stepnote">The greeting <code>ready</code> was sent before the loop. The first <code>recv</code> brings only two bytes: <code>he</code>.</p></div>
+              <div class="ds-deck__step" data-line="2" data-vars="r=2; used=2; lines=0" data-out="ready\n"><svg class="ds-svg" viewBox="0 0 316 86" role="img" aria-label="The bytes in the server's buffer array, with the start and nl pointers" style="max-width:300px"><text class="lbl" x="17" y="11" text-anchor="middle">0</text><rect class="box" x="4" y="16" width="26" height="32"/><text class="txt c40-mono" x="17" y="37" text-anchor="middle">h</text><text class="lbl" x="43" y="11" text-anchor="middle">1</text><rect class="box" x="30" y="16" width="26" height="32"/><text class="txt c40-mono" x="43" y="37" text-anchor="middle">e</text><text class="lbl" x="69" y="11" text-anchor="middle">2</text><rect class="box-empty c40-faint" x="56" y="16" width="26" height="32"/><text class="lbl" x="95" y="11" text-anchor="middle">3</text><rect class="box-empty c40-faint" x="82" y="16" width="26" height="32"/><text class="lbl" x="121" y="11" text-anchor="middle">4</text><rect class="box-empty c40-faint" x="108" y="16" width="26" height="32"/><text class="lbl" x="147" y="11" text-anchor="middle">5</text><rect class="box-empty c40-faint" x="134" y="16" width="26" height="32"/><text class="lbl" x="173" y="11" text-anchor="middle">6</text><rect class="box-empty c40-faint" x="160" y="16" width="26" height="32"/><text class="lbl" x="199" y="11" text-anchor="middle">7</text><rect class="box-empty c40-faint" x="186" y="16" width="26" height="32"/><text class="lbl" x="225" y="11" text-anchor="middle">8</text><rect class="box-empty c40-faint" x="212" y="16" width="26" height="32"/><text class="lbl" x="251" y="11" text-anchor="middle">9</text><rect class="box-empty c40-faint" x="238" y="16" width="26" height="32"/><text class="lbl" x="277" y="11" text-anchor="middle">10</text><rect class="box-empty c40-faint" x="264" y="16" width="26" height="32"/><text class="lbl" x="303" y="11" text-anchor="middle">11</text><rect class="box-empty c40-faint" x="290" y="16" width="26" height="32"/></svg><p class="ds-deck__stepnote"><code>used</code> becomes 2: the buffer holds two valid bytes.</p></div>
+              <div class="ds-deck__step" data-line="3,4,5" data-vars="r=2; used=2; lines=0; start=buffer+0; nl=NULL" data-out="ready\n"><svg class="ds-svg" viewBox="0 0 316 86" role="img" aria-label="The bytes in the server's buffer array, with the start and nl pointers" style="max-width:300px"><text class="lbl" x="17" y="11" text-anchor="middle">0</text><rect class="box" x="4" y="16" width="26" height="32"/><text class="txt c40-mono" x="17" y="37" text-anchor="middle">h</text><text class="lbl" x="43" y="11" text-anchor="middle">1</text><rect class="box" x="30" y="16" width="26" height="32"/><text class="txt c40-mono" x="43" y="37" text-anchor="middle">e</text><text class="lbl" x="69" y="11" text-anchor="middle">2</text><rect class="box-empty c40-faint" x="56" y="16" width="26" height="32"/><text class="lbl" x="95" y="11" text-anchor="middle">3</text><rect class="box-empty c40-faint" x="82" y="16" width="26" height="32"/><text class="lbl" x="121" y="11" text-anchor="middle">4</text><rect class="box-empty c40-faint" x="108" y="16" width="26" height="32"/><text class="lbl" x="147" y="11" text-anchor="middle">5</text><rect class="box-empty c40-faint" x="134" y="16" width="26" height="32"/><text class="lbl" x="173" y="11" text-anchor="middle">6</text><rect class="box-empty c40-faint" x="160" y="16" width="26" height="32"/><text class="lbl" x="199" y="11" text-anchor="middle">7</text><rect class="box-empty c40-faint" x="186" y="16" width="26" height="32"/><text class="lbl" x="225" y="11" text-anchor="middle">8</text><rect class="box-empty c40-faint" x="212" y="16" width="26" height="32"/><text class="lbl" x="251" y="11" text-anchor="middle">9</text><rect class="box-empty c40-faint" x="238" y="16" width="26" height="32"/><text class="lbl" x="277" y="11" text-anchor="middle">10</text><rect class="box-empty c40-faint" x="264" y="16" width="26" height="32"/><text class="lbl" x="303" y="11" text-anchor="middle">11</text><rect class="box-empty c40-faint" x="290" y="16" width="26" height="32"/><path class="line" d="M17 68 L17.0 59.0"/><polygon class="ah" points="17,52 21.5,60.0 12.5,60.0"/><text class="lbl c40-mono" x="17" y="82" text-anchor="middle">start</text></svg><p class="ds-deck__stepnote"><code>memchr</code> finds no <code>\n</code> in two bytes; the inner loop does not run.</p></div>
+              <div class="ds-deck__step" data-line="18,19,20" data-vars="r=2; used=2; lines=0; start=buffer+0; leftover=2" data-out="ready\n"><svg class="ds-svg" viewBox="0 0 316 86" role="img" aria-label="The bytes in the server's buffer array, with the start and nl pointers" style="max-width:300px"><text class="lbl" x="17" y="11" text-anchor="middle">0</text><rect class="box" x="4" y="16" width="26" height="32"/><text class="txt c40-mono" x="17" y="37" text-anchor="middle">h</text><text class="lbl" x="43" y="11" text-anchor="middle">1</text><rect class="box" x="30" y="16" width="26" height="32"/><text class="txt c40-mono" x="43" y="37" text-anchor="middle">e</text><text class="lbl" x="69" y="11" text-anchor="middle">2</text><rect class="box-empty c40-faint" x="56" y="16" width="26" height="32"/><text class="lbl" x="95" y="11" text-anchor="middle">3</text><rect class="box-empty c40-faint" x="82" y="16" width="26" height="32"/><text class="lbl" x="121" y="11" text-anchor="middle">4</text><rect class="box-empty c40-faint" x="108" y="16" width="26" height="32"/><text class="lbl" x="147" y="11" text-anchor="middle">5</text><rect class="box-empty c40-faint" x="134" y="16" width="26" height="32"/><text class="lbl" x="173" y="11" text-anchor="middle">6</text><rect class="box-empty c40-faint" x="160" y="16" width="26" height="32"/><text class="lbl" x="199" y="11" text-anchor="middle">7</text><rect class="box-empty c40-faint" x="186" y="16" width="26" height="32"/><text class="lbl" x="225" y="11" text-anchor="middle">8</text><rect class="box-empty c40-faint" x="212" y="16" width="26" height="32"/><text class="lbl" x="251" y="11" text-anchor="middle">9</text><rect class="box-empty c40-faint" x="238" y="16" width="26" height="32"/><text class="lbl" x="277" y="11" text-anchor="middle">10</text><rect class="box-empty c40-faint" x="264" y="16" width="26" height="32"/><text class="lbl" x="303" y="11" text-anchor="middle">11</text><rect class="box-empty c40-faint" x="290" y="16" width="26" height="32"/><path class="line" d="M17 68 L17.0 59.0"/><polygon class="ah" points="17,52 21.5,60.0 12.5,60.0"/><text class="lbl c40-mono" x="17" y="82" text-anchor="middle">start</text></svg><p class="ds-deck__stepnote">The two leftover bytes stay where they are (<code>memmove</code> moves nothing). The half line waits for the next <code>recv</code>.</p></div>
+              <div class="ds-deck__step" data-line="1" data-vars="r=7; used=2; lines=0" data-out="ready\n"><svg class="ds-svg" viewBox="0 0 316 86" role="img" aria-label="The bytes in the server's buffer array, with the start and nl pointers" style="max-width:300px"><text class="lbl" x="17" y="11" text-anchor="middle">0</text><rect class="box" x="4" y="16" width="26" height="32"/><text class="txt c40-mono" x="17" y="37" text-anchor="middle">h</text><text class="lbl" x="43" y="11" text-anchor="middle">1</text><rect class="box" x="30" y="16" width="26" height="32"/><text class="txt c40-mono" x="43" y="37" text-anchor="middle">e</text><text class="lbl" x="69" y="11" text-anchor="middle">2</text><rect class="box c40-hot" x="56" y="16" width="26" height="32"/><text class="txt c40-mono" x="69" y="37" text-anchor="middle">l</text><text class="lbl" x="95" y="11" text-anchor="middle">3</text><rect class="box c40-hot" x="82" y="16" width="26" height="32"/><text class="txt c40-mono" x="95" y="37" text-anchor="middle">l</text><text class="lbl" x="121" y="11" text-anchor="middle">4</text><rect class="box c40-hot" x="108" y="16" width="26" height="32"/><text class="txt c40-mono" x="121" y="37" text-anchor="middle">o</text><text class="lbl" x="147" y="11" text-anchor="middle">5</text><rect class="box c40-hot" x="134" y="16" width="26" height="32"/><text class="txt c40-mono c40-nl" x="147" y="37" text-anchor="middle">\n</text><text class="lbl" x="173" y="11" text-anchor="middle">6</text><rect class="box c40-hot" x="160" y="16" width="26" height="32"/><text class="txt c40-mono" x="173" y="37" text-anchor="middle">w</text><text class="lbl" x="199" y="11" text-anchor="middle">7</text><rect class="box c40-hot" x="186" y="16" width="26" height="32"/><text class="txt c40-mono" x="199" y="37" text-anchor="middle">o</text><text class="lbl" x="225" y="11" text-anchor="middle">8</text><rect class="box c40-hot" x="212" y="16" width="26" height="32"/><text class="txt c40-mono" x="225" y="37" text-anchor="middle">r</text><text class="lbl" x="251" y="11" text-anchor="middle">9</text><rect class="box-empty c40-faint" x="238" y="16" width="26" height="32"/><text class="lbl" x="277" y="11" text-anchor="middle">10</text><rect class="box-empty c40-faint" x="264" y="16" width="26" height="32"/><text class="lbl" x="303" y="11" text-anchor="middle">11</text><rect class="box-empty c40-faint" x="290" y="16" width="26" height="32"/></svg><p class="ds-deck__stepnote">The second piece <code>llo\nwor</code> is written at <code>buffer + used</code>, right after the old bytes.</p></div>
+              <div class="ds-deck__step" data-line="2" data-vars="r=7; used=9; lines=0" data-out="ready\n"><svg class="ds-svg" viewBox="0 0 316 86" role="img" aria-label="The bytes in the server's buffer array, with the start and nl pointers" style="max-width:300px"><text class="lbl" x="17" y="11" text-anchor="middle">0</text><rect class="box" x="4" y="16" width="26" height="32"/><text class="txt c40-mono" x="17" y="37" text-anchor="middle">h</text><text class="lbl" x="43" y="11" text-anchor="middle">1</text><rect class="box" x="30" y="16" width="26" height="32"/><text class="txt c40-mono" x="43" y="37" text-anchor="middle">e</text><text class="lbl" x="69" y="11" text-anchor="middle">2</text><rect class="box" x="56" y="16" width="26" height="32"/><text class="txt c40-mono" x="69" y="37" text-anchor="middle">l</text><text class="lbl" x="95" y="11" text-anchor="middle">3</text><rect class="box" x="82" y="16" width="26" height="32"/><text class="txt c40-mono" x="95" y="37" text-anchor="middle">l</text><text class="lbl" x="121" y="11" text-anchor="middle">4</text><rect class="box" x="108" y="16" width="26" height="32"/><text class="txt c40-mono" x="121" y="37" text-anchor="middle">o</text><text class="lbl" x="147" y="11" text-anchor="middle">5</text><rect class="box" x="134" y="16" width="26" height="32"/><text class="txt c40-mono c40-nl" x="147" y="37" text-anchor="middle">\n</text><text class="lbl" x="173" y="11" text-anchor="middle">6</text><rect class="box" x="160" y="16" width="26" height="32"/><text class="txt c40-mono" x="173" y="37" text-anchor="middle">w</text><text class="lbl" x="199" y="11" text-anchor="middle">7</text><rect class="box" x="186" y="16" width="26" height="32"/><text class="txt c40-mono" x="199" y="37" text-anchor="middle">o</text><text class="lbl" x="225" y="11" text-anchor="middle">8</text><rect class="box" x="212" y="16" width="26" height="32"/><text class="txt c40-mono" x="225" y="37" text-anchor="middle">r</text><text class="lbl" x="251" y="11" text-anchor="middle">9</text><rect class="box-empty c40-faint" x="238" y="16" width="26" height="32"/><text class="lbl" x="277" y="11" text-anchor="middle">10</text><rect class="box-empty c40-faint" x="264" y="16" width="26" height="32"/><text class="lbl" x="303" y="11" text-anchor="middle">11</text><rect class="box-empty c40-faint" x="290" y="16" width="26" height="32"/></svg><p class="ds-deck__stepnote"><code>used</code> becomes 9.</p></div>
+              <div class="ds-deck__step" data-line="3,4,5" data-vars="r=7; used=9; lines=0; start=buffer+0; nl=buffer+5" data-out="ready\n"><svg class="ds-svg" viewBox="0 0 316 86" role="img" aria-label="The bytes in the server's buffer array, with the start and nl pointers" style="max-width:300px"><text class="lbl" x="17" y="11" text-anchor="middle">0</text><rect class="box" x="4" y="16" width="26" height="32"/><text class="txt c40-mono" x="17" y="37" text-anchor="middle">h</text><text class="lbl" x="43" y="11" text-anchor="middle">1</text><rect class="box" x="30" y="16" width="26" height="32"/><text class="txt c40-mono" x="43" y="37" text-anchor="middle">e</text><text class="lbl" x="69" y="11" text-anchor="middle">2</text><rect class="box" x="56" y="16" width="26" height="32"/><text class="txt c40-mono" x="69" y="37" text-anchor="middle">l</text><text class="lbl" x="95" y="11" text-anchor="middle">3</text><rect class="box" x="82" y="16" width="26" height="32"/><text class="txt c40-mono" x="95" y="37" text-anchor="middle">l</text><text class="lbl" x="121" y="11" text-anchor="middle">4</text><rect class="box" x="108" y="16" width="26" height="32"/><text class="txt c40-mono" x="121" y="37" text-anchor="middle">o</text><text class="lbl" x="147" y="11" text-anchor="middle">5</text><rect class="box" x="134" y="16" width="26" height="32"/><text class="txt c40-mono c40-nl" x="147" y="37" text-anchor="middle">\n</text><text class="lbl" x="173" y="11" text-anchor="middle">6</text><rect class="box" x="160" y="16" width="26" height="32"/><text class="txt c40-mono" x="173" y="37" text-anchor="middle">w</text><text class="lbl" x="199" y="11" text-anchor="middle">7</text><rect class="box" x="186" y="16" width="26" height="32"/><text class="txt c40-mono" x="199" y="37" text-anchor="middle">o</text><text class="lbl" x="225" y="11" text-anchor="middle">8</text><rect class="box" x="212" y="16" width="26" height="32"/><text class="txt c40-mono" x="225" y="37" text-anchor="middle">r</text><text class="lbl" x="251" y="11" text-anchor="middle">9</text><rect class="box-empty c40-faint" x="238" y="16" width="26" height="32"/><text class="lbl" x="277" y="11" text-anchor="middle">10</text><rect class="box-empty c40-faint" x="264" y="16" width="26" height="32"/><text class="lbl" x="303" y="11" text-anchor="middle">11</text><rect class="box-empty c40-faint" x="290" y="16" width="26" height="32"/><path class="line" d="M17 68 L17.0 59.0"/><polygon class="ah" points="17,52 21.5,60.0 12.5,60.0"/><text class="lbl c40-mono" x="17" y="82" text-anchor="middle">start</text><path class="line c40-accline" d="M147 68 L147.0 59.0"/><polygon class="ah c40-accline" points="147,52 151.5,60.0 142.5,60.0"/><text class="lbl c40-mono c40-acc" x="147" y="82" text-anchor="middle">nl</text></svg><p class="ds-deck__stepnote"><code>memchr</code> finds a <code>\n</code> at byte 5: there is a complete line.</p></div>
+              <div class="ds-deck__step" data-line="6,7" data-vars="r=7; used=9; lines=1; start=buffer+0; nl=buffer+5; len=5" data-out="ready\n"><svg class="ds-svg" viewBox="0 0 316 86" role="img" aria-label="The bytes in the server's buffer array, with the start and nl pointers" style="max-width:300px"><text class="lbl" x="17" y="11" text-anchor="middle">0</text><rect class="box" x="4" y="16" width="26" height="32"/><text class="txt c40-mono" x="17" y="37" text-anchor="middle">h</text><text class="lbl" x="43" y="11" text-anchor="middle">1</text><rect class="box" x="30" y="16" width="26" height="32"/><text class="txt c40-mono" x="43" y="37" text-anchor="middle">e</text><text class="lbl" x="69" y="11" text-anchor="middle">2</text><rect class="box" x="56" y="16" width="26" height="32"/><text class="txt c40-mono" x="69" y="37" text-anchor="middle">l</text><text class="lbl" x="95" y="11" text-anchor="middle">3</text><rect class="box" x="82" y="16" width="26" height="32"/><text class="txt c40-mono" x="95" y="37" text-anchor="middle">l</text><text class="lbl" x="121" y="11" text-anchor="middle">4</text><rect class="box" x="108" y="16" width="26" height="32"/><text class="txt c40-mono" x="121" y="37" text-anchor="middle">o</text><text class="lbl" x="147" y="11" text-anchor="middle">5</text><rect class="box" x="134" y="16" width="26" height="32"/><text class="txt c40-mono c40-nl" x="147" y="37" text-anchor="middle">\n</text><text class="lbl" x="173" y="11" text-anchor="middle">6</text><rect class="box" x="160" y="16" width="26" height="32"/><text class="txt c40-mono" x="173" y="37" text-anchor="middle">w</text><text class="lbl" x="199" y="11" text-anchor="middle">7</text><rect class="box" x="186" y="16" width="26" height="32"/><text class="txt c40-mono" x="199" y="37" text-anchor="middle">o</text><text class="lbl" x="225" y="11" text-anchor="middle">8</text><rect class="box" x="212" y="16" width="26" height="32"/><text class="txt c40-mono" x="225" y="37" text-anchor="middle">r</text><text class="lbl" x="251" y="11" text-anchor="middle">9</text><rect class="box-empty c40-faint" x="238" y="16" width="26" height="32"/><text class="lbl" x="277" y="11" text-anchor="middle">10</text><rect class="box-empty c40-faint" x="264" y="16" width="26" height="32"/><text class="lbl" x="303" y="11" text-anchor="middle">11</text><rect class="box-empty c40-faint" x="290" y="16" width="26" height="32"/><path class="line" d="M17 68 L17.0 59.0"/><polygon class="ah" points="17,52 21.5,60.0 12.5,60.0"/><text class="lbl c40-mono" x="17" y="82" text-anchor="middle">start</text><path class="line c40-accline" d="M147 68 L147.0 59.0"/><polygon class="ah c40-accline" points="147,52 151.5,60.0 142.5,60.0"/><text class="lbl c40-mono c40-acc" x="147" y="82" text-anchor="middle">nl</text></svg><p class="ds-deck__stepnote">The line is 5 bytes long; the line counter becomes 1.</p></div>
+              <div class="ds-deck__step" data-line="8" data-vars="r=7; used=9; lines=1; start=buffer+0; nl=buffer+5; len=5" data-out="ready\n"><svg class="ds-svg" viewBox="0 0 316 86" role="img" aria-label="The bytes in the server's buffer array, with the start and nl pointers" style="max-width:300px"><text class="lbl" x="17" y="11" text-anchor="middle">0</text><rect class="box" x="4" y="16" width="26" height="32"/><text class="txt c40-mono" x="17" y="37" text-anchor="middle">h</text><text class="lbl" x="43" y="11" text-anchor="middle">1</text><rect class="box" x="30" y="16" width="26" height="32"/><text class="txt c40-mono" x="43" y="37" text-anchor="middle">e</text><text class="lbl" x="69" y="11" text-anchor="middle">2</text><rect class="box" x="56" y="16" width="26" height="32"/><text class="txt c40-mono" x="69" y="37" text-anchor="middle">l</text><text class="lbl" x="95" y="11" text-anchor="middle">3</text><rect class="box" x="82" y="16" width="26" height="32"/><text class="txt c40-mono" x="95" y="37" text-anchor="middle">l</text><text class="lbl" x="121" y="11" text-anchor="middle">4</text><rect class="box" x="108" y="16" width="26" height="32"/><text class="txt c40-mono" x="121" y="37" text-anchor="middle">o</text><text class="lbl" x="147" y="11" text-anchor="middle">5</text><rect class="box" x="134" y="16" width="26" height="32"/><text class="txt c40-mono c40-nl" x="147" y="37" text-anchor="middle">\n</text><text class="lbl" x="173" y="11" text-anchor="middle">6</text><rect class="box" x="160" y="16" width="26" height="32"/><text class="txt c40-mono" x="173" y="37" text-anchor="middle">w</text><text class="lbl" x="199" y="11" text-anchor="middle">7</text><rect class="box" x="186" y="16" width="26" height="32"/><text class="txt c40-mono" x="199" y="37" text-anchor="middle">o</text><text class="lbl" x="225" y="11" text-anchor="middle">8</text><rect class="box" x="212" y="16" width="26" height="32"/><text class="txt c40-mono" x="225" y="37" text-anchor="middle">r</text><text class="lbl" x="251" y="11" text-anchor="middle">9</text><rect class="box-empty c40-faint" x="238" y="16" width="26" height="32"/><text class="lbl" x="277" y="11" text-anchor="middle">10</text><rect class="box-empty c40-faint" x="264" y="16" width="26" height="32"/><text class="lbl" x="303" y="11" text-anchor="middle">11</text><rect class="box-empty c40-faint" x="290" y="16" width="26" height="32"/><path class="line" d="M17 68 L17.0 59.0"/><polygon class="ah" points="17,52 21.5,60.0 12.5,60.0"/><text class="lbl c40-mono" x="17" y="82" text-anchor="middle">start</text><path class="line c40-accline" d="M147 68 L147.0 59.0"/><polygon class="ah c40-accline" points="147,52 151.5,60.0 142.5,60.0"/><text class="lbl c40-mono c40-acc" x="147" y="82" text-anchor="middle">nl</text></svg><p class="ds-deck__stepnote">The length is not 4: this line cannot be <code>quit</code>.</p></div>
+              <div class="ds-deck__step" data-line="13,14,15" data-vars="r=7; used=9; lines=1; start=buffer+0; nl=buffer+5; len=5" data-out="ready\n1: hello\n"><svg class="ds-svg" viewBox="0 0 316 86" role="img" aria-label="The bytes in the server's buffer array, with the start and nl pointers" style="max-width:300px"><text class="lbl" x="17" y="11" text-anchor="middle">0</text><rect class="box" x="4" y="16" width="26" height="32"/><text class="txt c40-mono" x="17" y="37" text-anchor="middle">h</text><text class="lbl" x="43" y="11" text-anchor="middle">1</text><rect class="box" x="30" y="16" width="26" height="32"/><text class="txt c40-mono" x="43" y="37" text-anchor="middle">e</text><text class="lbl" x="69" y="11" text-anchor="middle">2</text><rect class="box" x="56" y="16" width="26" height="32"/><text class="txt c40-mono" x="69" y="37" text-anchor="middle">l</text><text class="lbl" x="95" y="11" text-anchor="middle">3</text><rect class="box" x="82" y="16" width="26" height="32"/><text class="txt c40-mono" x="95" y="37" text-anchor="middle">l</text><text class="lbl" x="121" y="11" text-anchor="middle">4</text><rect class="box" x="108" y="16" width="26" height="32"/><text class="txt c40-mono" x="121" y="37" text-anchor="middle">o</text><text class="lbl" x="147" y="11" text-anchor="middle">5</text><rect class="box" x="134" y="16" width="26" height="32"/><text class="txt c40-mono c40-nl" x="147" y="37" text-anchor="middle">\n</text><text class="lbl" x="173" y="11" text-anchor="middle">6</text><rect class="box" x="160" y="16" width="26" height="32"/><text class="txt c40-mono" x="173" y="37" text-anchor="middle">w</text><text class="lbl" x="199" y="11" text-anchor="middle">7</text><rect class="box" x="186" y="16" width="26" height="32"/><text class="txt c40-mono" x="199" y="37" text-anchor="middle">o</text><text class="lbl" x="225" y="11" text-anchor="middle">8</text><rect class="box" x="212" y="16" width="26" height="32"/><text class="txt c40-mono" x="225" y="37" text-anchor="middle">r</text><text class="lbl" x="251" y="11" text-anchor="middle">9</text><rect class="box-empty c40-faint" x="238" y="16" width="26" height="32"/><text class="lbl" x="277" y="11" text-anchor="middle">10</text><rect class="box-empty c40-faint" x="264" y="16" width="26" height="32"/><text class="lbl" x="303" y="11" text-anchor="middle">11</text><rect class="box-empty c40-faint" x="290" y="16" width="26" height="32"/><path class="line" d="M17 68 L17.0 59.0"/><polygon class="ah" points="17,52 21.5,60.0 12.5,60.0"/><text class="lbl c40-mono" x="17" y="82" text-anchor="middle">start</text><path class="line c40-accline" d="M147 68 L147.0 59.0"/><polygon class="ah c40-accline" points="147,52 151.5,60.0 142.5,60.0"/><text class="lbl c40-mono c40-acc" x="147" y="82" text-anchor="middle">nl</text></svg><p class="ds-deck__stepnote"><code>%.*s</code> prints exactly <code>len</code> bytes; the reply <code>1: hello</code> is sent.</p></div>
+              <div class="ds-deck__step" data-line="16" data-vars="r=7; used=9; lines=1; start=buffer+6; nl=buffer+5; len=5" data-out="ready\n1: hello\n"><svg class="ds-svg" viewBox="0 0 316 86" role="img" aria-label="The bytes in the server's buffer array, with the start and nl pointers" style="max-width:300px"><text class="lbl" x="17" y="11" text-anchor="middle">0</text><rect class="box" x="4" y="16" width="26" height="32"/><text class="txt c40-mono" x="17" y="37" text-anchor="middle">h</text><text class="lbl" x="43" y="11" text-anchor="middle">1</text><rect class="box" x="30" y="16" width="26" height="32"/><text class="txt c40-mono" x="43" y="37" text-anchor="middle">e</text><text class="lbl" x="69" y="11" text-anchor="middle">2</text><rect class="box" x="56" y="16" width="26" height="32"/><text class="txt c40-mono" x="69" y="37" text-anchor="middle">l</text><text class="lbl" x="95" y="11" text-anchor="middle">3</text><rect class="box" x="82" y="16" width="26" height="32"/><text class="txt c40-mono" x="95" y="37" text-anchor="middle">l</text><text class="lbl" x="121" y="11" text-anchor="middle">4</text><rect class="box" x="108" y="16" width="26" height="32"/><text class="txt c40-mono" x="121" y="37" text-anchor="middle">o</text><text class="lbl" x="147" y="11" text-anchor="middle">5</text><rect class="box" x="134" y="16" width="26" height="32"/><text class="txt c40-mono c40-nl" x="147" y="37" text-anchor="middle">\n</text><text class="lbl" x="173" y="11" text-anchor="middle">6</text><rect class="box" x="160" y="16" width="26" height="32"/><text class="txt c40-mono" x="173" y="37" text-anchor="middle">w</text><text class="lbl" x="199" y="11" text-anchor="middle">7</text><rect class="box" x="186" y="16" width="26" height="32"/><text class="txt c40-mono" x="199" y="37" text-anchor="middle">o</text><text class="lbl" x="225" y="11" text-anchor="middle">8</text><rect class="box" x="212" y="16" width="26" height="32"/><text class="txt c40-mono" x="225" y="37" text-anchor="middle">r</text><text class="lbl" x="251" y="11" text-anchor="middle">9</text><rect class="box-empty c40-faint" x="238" y="16" width="26" height="32"/><text class="lbl" x="277" y="11" text-anchor="middle">10</text><rect class="box-empty c40-faint" x="264" y="16" width="26" height="32"/><text class="lbl" x="303" y="11" text-anchor="middle">11</text><rect class="box-empty c40-faint" x="290" y="16" width="26" height="32"/><path class="line" d="M173 68 L173.0 59.0"/><polygon class="ah" points="173,52 177.5,60.0 168.5,60.0"/><text class="lbl c40-mono" x="173" y="82" text-anchor="middle">start</text></svg><p class="ds-deck__stepnote"><code>start</code> moves one past the newline, to byte 6.</p></div>
+              <div class="ds-deck__step" data-line="5" data-vars="r=7; used=9; lines=1; start=buffer+6; nl=NULL" data-out="ready\n1: hello\n"><svg class="ds-svg" viewBox="0 0 316 86" role="img" aria-label="The bytes in the server's buffer array, with the start and nl pointers" style="max-width:300px"><text class="lbl" x="17" y="11" text-anchor="middle">0</text><rect class="box" x="4" y="16" width="26" height="32"/><text class="txt c40-mono" x="17" y="37" text-anchor="middle">h</text><text class="lbl" x="43" y="11" text-anchor="middle">1</text><rect class="box" x="30" y="16" width="26" height="32"/><text class="txt c40-mono" x="43" y="37" text-anchor="middle">e</text><text class="lbl" x="69" y="11" text-anchor="middle">2</text><rect class="box" x="56" y="16" width="26" height="32"/><text class="txt c40-mono" x="69" y="37" text-anchor="middle">l</text><text class="lbl" x="95" y="11" text-anchor="middle">3</text><rect class="box" x="82" y="16" width="26" height="32"/><text class="txt c40-mono" x="95" y="37" text-anchor="middle">l</text><text class="lbl" x="121" y="11" text-anchor="middle">4</text><rect class="box" x="108" y="16" width="26" height="32"/><text class="txt c40-mono" x="121" y="37" text-anchor="middle">o</text><text class="lbl" x="147" y="11" text-anchor="middle">5</text><rect class="box" x="134" y="16" width="26" height="32"/><text class="txt c40-mono c40-nl" x="147" y="37" text-anchor="middle">\n</text><text class="lbl" x="173" y="11" text-anchor="middle">6</text><rect class="box" x="160" y="16" width="26" height="32"/><text class="txt c40-mono" x="173" y="37" text-anchor="middle">w</text><text class="lbl" x="199" y="11" text-anchor="middle">7</text><rect class="box" x="186" y="16" width="26" height="32"/><text class="txt c40-mono" x="199" y="37" text-anchor="middle">o</text><text class="lbl" x="225" y="11" text-anchor="middle">8</text><rect class="box" x="212" y="16" width="26" height="32"/><text class="txt c40-mono" x="225" y="37" text-anchor="middle">r</text><text class="lbl" x="251" y="11" text-anchor="middle">9</text><rect class="box-empty c40-faint" x="238" y="16" width="26" height="32"/><text class="lbl" x="277" y="11" text-anchor="middle">10</text><rect class="box-empty c40-faint" x="264" y="16" width="26" height="32"/><text class="lbl" x="303" y="11" text-anchor="middle">11</text><rect class="box-empty c40-faint" x="290" y="16" width="26" height="32"/><path class="line" d="M173 68 L173.0 59.0"/><polygon class="ah" points="173,52 177.5,60.0 168.5,60.0"/><text class="lbl c40-mono" x="173" y="82" text-anchor="middle">start</text></svg><p class="ds-deck__stepnote">There is no <code>\n</code> in the last three bytes (<code>wor</code>): the inner loop ends.</p></div>
+              <div class="ds-deck__step" data-line="18,19,20" data-vars="r=7; used=3; lines=1; start=buffer+6; leftover=3" data-out="ready\n1: hello\n"><svg class="ds-svg" viewBox="0 0 316 86" role="img" aria-label="The bytes in the server's buffer array, with the start and nl pointers" style="max-width:300px"><text class="lbl" x="17" y="11" text-anchor="middle">0</text><rect class="box c40-hot" x="4" y="16" width="26" height="32"/><text class="txt c40-mono" x="17" y="37" text-anchor="middle">w</text><text class="lbl" x="43" y="11" text-anchor="middle">1</text><rect class="box c40-hot" x="30" y="16" width="26" height="32"/><text class="txt c40-mono" x="43" y="37" text-anchor="middle">o</text><text class="lbl" x="69" y="11" text-anchor="middle">2</text><rect class="box c40-hot" x="56" y="16" width="26" height="32"/><text class="txt c40-mono" x="69" y="37" text-anchor="middle">r</text><text class="lbl" x="95" y="11" text-anchor="middle">3</text><rect class="box-empty c40-faint" x="82" y="16" width="26" height="32"/><text class="lbl" x="121" y="11" text-anchor="middle">4</text><rect class="box-empty c40-faint" x="108" y="16" width="26" height="32"/><text class="lbl" x="147" y="11" text-anchor="middle">5</text><rect class="box-empty c40-faint" x="134" y="16" width="26" height="32"/><text class="lbl" x="173" y="11" text-anchor="middle">6</text><rect class="box-empty c40-faint" x="160" y="16" width="26" height="32"/><text class="lbl" x="199" y="11" text-anchor="middle">7</text><rect class="box-empty c40-faint" x="186" y="16" width="26" height="32"/><text class="lbl" x="225" y="11" text-anchor="middle">8</text><rect class="box-empty c40-faint" x="212" y="16" width="26" height="32"/><text class="lbl" x="251" y="11" text-anchor="middle">9</text><rect class="box-empty c40-faint" x="238" y="16" width="26" height="32"/><text class="lbl" x="277" y="11" text-anchor="middle">10</text><rect class="box-empty c40-faint" x="264" y="16" width="26" height="32"/><text class="lbl" x="303" y="11" text-anchor="middle">11</text><rect class="box-empty c40-faint" x="290" y="16" width="26" height="32"/><path class="line" d="M17 68 L17.0 59.0"/><polygon class="ah" points="17,52 21.5,60.0 12.5,60.0"/><text class="lbl c40-mono" x="17" y="82" text-anchor="middle">start</text></svg><p class="ds-deck__stepnote">The half line <code>wor</code> moves to the front and <code>used</code> becomes 3. Remove the <code>memmove</code> and these bytes are lost.</p></div>
+              <div class="ds-deck__step" data-line="1" data-vars="r=8; used=3; lines=1" data-out="ready\n1: hello\n"><svg class="ds-svg" viewBox="0 0 316 86" role="img" aria-label="The bytes in the server's buffer array, with the start and nl pointers" style="max-width:300px"><text class="lbl" x="17" y="11" text-anchor="middle">0</text><rect class="box" x="4" y="16" width="26" height="32"/><text class="txt c40-mono" x="17" y="37" text-anchor="middle">w</text><text class="lbl" x="43" y="11" text-anchor="middle">1</text><rect class="box" x="30" y="16" width="26" height="32"/><text class="txt c40-mono" x="43" y="37" text-anchor="middle">o</text><text class="lbl" x="69" y="11" text-anchor="middle">2</text><rect class="box" x="56" y="16" width="26" height="32"/><text class="txt c40-mono" x="69" y="37" text-anchor="middle">r</text><text class="lbl" x="95" y="11" text-anchor="middle">3</text><rect class="box c40-hot" x="82" y="16" width="26" height="32"/><text class="txt c40-mono" x="95" y="37" text-anchor="middle">l</text><text class="lbl" x="121" y="11" text-anchor="middle">4</text><rect class="box c40-hot" x="108" y="16" width="26" height="32"/><text class="txt c40-mono" x="121" y="37" text-anchor="middle">d</text><text class="lbl" x="147" y="11" text-anchor="middle">5</text><rect class="box c40-hot" x="134" y="16" width="26" height="32"/><text class="txt c40-mono c40-nl" x="147" y="37" text-anchor="middle">\n</text><text class="lbl" x="173" y="11" text-anchor="middle">6</text><rect class="box c40-hot" x="160" y="16" width="26" height="32"/><text class="txt c40-mono" x="173" y="37" text-anchor="middle">q</text><text class="lbl" x="199" y="11" text-anchor="middle">7</text><rect class="box c40-hot" x="186" y="16" width="26" height="32"/><text class="txt c40-mono" x="199" y="37" text-anchor="middle">u</text><text class="lbl" x="225" y="11" text-anchor="middle">8</text><rect class="box c40-hot" x="212" y="16" width="26" height="32"/><text class="txt c40-mono" x="225" y="37" text-anchor="middle">i</text><text class="lbl" x="251" y="11" text-anchor="middle">9</text><rect class="box c40-hot" x="238" y="16" width="26" height="32"/><text class="txt c40-mono" x="251" y="37" text-anchor="middle">t</text><text class="lbl" x="277" y="11" text-anchor="middle">10</text><rect class="box c40-hot" x="264" y="16" width="26" height="32"/><text class="txt c40-mono c40-nl" x="277" y="37" text-anchor="middle">\n</text><text class="lbl" x="303" y="11" text-anchor="middle">11</text><rect class="box-empty c40-faint" x="290" y="16" width="26" height="32"/></svg><p class="ds-deck__stepnote">The third piece <code>ld\nquit\n</code> arrives and is appended after <code>wor</code>.</p></div>
+              <div class="ds-deck__step" data-line="2" data-vars="r=8; used=11; lines=1" data-out="ready\n1: hello\n"><svg class="ds-svg" viewBox="0 0 316 86" role="img" aria-label="The bytes in the server's buffer array, with the start and nl pointers" style="max-width:300px"><text class="lbl" x="17" y="11" text-anchor="middle">0</text><rect class="box" x="4" y="16" width="26" height="32"/><text class="txt c40-mono" x="17" y="37" text-anchor="middle">w</text><text class="lbl" x="43" y="11" text-anchor="middle">1</text><rect class="box" x="30" y="16" width="26" height="32"/><text class="txt c40-mono" x="43" y="37" text-anchor="middle">o</text><text class="lbl" x="69" y="11" text-anchor="middle">2</text><rect class="box" x="56" y="16" width="26" height="32"/><text class="txt c40-mono" x="69" y="37" text-anchor="middle">r</text><text class="lbl" x="95" y="11" text-anchor="middle">3</text><rect class="box" x="82" y="16" width="26" height="32"/><text class="txt c40-mono" x="95" y="37" text-anchor="middle">l</text><text class="lbl" x="121" y="11" text-anchor="middle">4</text><rect class="box" x="108" y="16" width="26" height="32"/><text class="txt c40-mono" x="121" y="37" text-anchor="middle">d</text><text class="lbl" x="147" y="11" text-anchor="middle">5</text><rect class="box" x="134" y="16" width="26" height="32"/><text class="txt c40-mono c40-nl" x="147" y="37" text-anchor="middle">\n</text><text class="lbl" x="173" y="11" text-anchor="middle">6</text><rect class="box" x="160" y="16" width="26" height="32"/><text class="txt c40-mono" x="173" y="37" text-anchor="middle">q</text><text class="lbl" x="199" y="11" text-anchor="middle">7</text><rect class="box" x="186" y="16" width="26" height="32"/><text class="txt c40-mono" x="199" y="37" text-anchor="middle">u</text><text class="lbl" x="225" y="11" text-anchor="middle">8</text><rect class="box" x="212" y="16" width="26" height="32"/><text class="txt c40-mono" x="225" y="37" text-anchor="middle">i</text><text class="lbl" x="251" y="11" text-anchor="middle">9</text><rect class="box" x="238" y="16" width="26" height="32"/><text class="txt c40-mono" x="251" y="37" text-anchor="middle">t</text><text class="lbl" x="277" y="11" text-anchor="middle">10</text><rect class="box" x="264" y="16" width="26" height="32"/><text class="txt c40-mono c40-nl" x="277" y="37" text-anchor="middle">\n</text><text class="lbl" x="303" y="11" text-anchor="middle">11</text><rect class="box-empty c40-faint" x="290" y="16" width="26" height="32"/></svg><p class="ds-deck__stepnote"><code>used</code> becomes 11: one <code>recv</code> now holds two complete lines.</p></div>
+              <div class="ds-deck__step" data-line="3,4,5,6,7" data-vars="r=8; used=11; lines=2; start=buffer+0; nl=buffer+5; len=5" data-out="ready\n1: hello\n"><svg class="ds-svg" viewBox="0 0 316 86" role="img" aria-label="The bytes in the server's buffer array, with the start and nl pointers" style="max-width:300px"><text class="lbl" x="17" y="11" text-anchor="middle">0</text><rect class="box" x="4" y="16" width="26" height="32"/><text class="txt c40-mono" x="17" y="37" text-anchor="middle">w</text><text class="lbl" x="43" y="11" text-anchor="middle">1</text><rect class="box" x="30" y="16" width="26" height="32"/><text class="txt c40-mono" x="43" y="37" text-anchor="middle">o</text><text class="lbl" x="69" y="11" text-anchor="middle">2</text><rect class="box" x="56" y="16" width="26" height="32"/><text class="txt c40-mono" x="69" y="37" text-anchor="middle">r</text><text class="lbl" x="95" y="11" text-anchor="middle">3</text><rect class="box" x="82" y="16" width="26" height="32"/><text class="txt c40-mono" x="95" y="37" text-anchor="middle">l</text><text class="lbl" x="121" y="11" text-anchor="middle">4</text><rect class="box" x="108" y="16" width="26" height="32"/><text class="txt c40-mono" x="121" y="37" text-anchor="middle">d</text><text class="lbl" x="147" y="11" text-anchor="middle">5</text><rect class="box" x="134" y="16" width="26" height="32"/><text class="txt c40-mono c40-nl" x="147" y="37" text-anchor="middle">\n</text><text class="lbl" x="173" y="11" text-anchor="middle">6</text><rect class="box" x="160" y="16" width="26" height="32"/><text class="txt c40-mono" x="173" y="37" text-anchor="middle">q</text><text class="lbl" x="199" y="11" text-anchor="middle">7</text><rect class="box" x="186" y="16" width="26" height="32"/><text class="txt c40-mono" x="199" y="37" text-anchor="middle">u</text><text class="lbl" x="225" y="11" text-anchor="middle">8</text><rect class="box" x="212" y="16" width="26" height="32"/><text class="txt c40-mono" x="225" y="37" text-anchor="middle">i</text><text class="lbl" x="251" y="11" text-anchor="middle">9</text><rect class="box" x="238" y="16" width="26" height="32"/><text class="txt c40-mono" x="251" y="37" text-anchor="middle">t</text><text class="lbl" x="277" y="11" text-anchor="middle">10</text><rect class="box" x="264" y="16" width="26" height="32"/><text class="txt c40-mono c40-nl" x="277" y="37" text-anchor="middle">\n</text><text class="lbl" x="303" y="11" text-anchor="middle">11</text><rect class="box-empty c40-faint" x="290" y="16" width="26" height="32"/><path class="line" d="M17 68 L17.0 59.0"/><polygon class="ah" points="17,52 21.5,60.0 12.5,60.0"/><text class="lbl c40-mono" x="17" y="82" text-anchor="middle">start</text><path class="line c40-accline" d="M147 68 L147.0 59.0"/><polygon class="ah c40-accline" points="147,52 151.5,60.0 142.5,60.0"/><text class="lbl c40-mono c40-acc" x="147" y="82" text-anchor="middle">nl</text></svg><p class="ds-deck__stepnote">The first line is found: <code>world</code>, length 5, line 2.</p></div>
+              <div class="ds-deck__step" data-line="13,14,15" data-vars="r=8; used=11; lines=2; start=buffer+0; nl=buffer+5; len=5" data-out="ready\n1: hello\n2: world\n"><svg class="ds-svg" viewBox="0 0 316 86" role="img" aria-label="The bytes in the server's buffer array, with the start and nl pointers" style="max-width:300px"><text class="lbl" x="17" y="11" text-anchor="middle">0</text><rect class="box" x="4" y="16" width="26" height="32"/><text class="txt c40-mono" x="17" y="37" text-anchor="middle">w</text><text class="lbl" x="43" y="11" text-anchor="middle">1</text><rect class="box" x="30" y="16" width="26" height="32"/><text class="txt c40-mono" x="43" y="37" text-anchor="middle">o</text><text class="lbl" x="69" y="11" text-anchor="middle">2</text><rect class="box" x="56" y="16" width="26" height="32"/><text class="txt c40-mono" x="69" y="37" text-anchor="middle">r</text><text class="lbl" x="95" y="11" text-anchor="middle">3</text><rect class="box" x="82" y="16" width="26" height="32"/><text class="txt c40-mono" x="95" y="37" text-anchor="middle">l</text><text class="lbl" x="121" y="11" text-anchor="middle">4</text><rect class="box" x="108" y="16" width="26" height="32"/><text class="txt c40-mono" x="121" y="37" text-anchor="middle">d</text><text class="lbl" x="147" y="11" text-anchor="middle">5</text><rect class="box" x="134" y="16" width="26" height="32"/><text class="txt c40-mono c40-nl" x="147" y="37" text-anchor="middle">\n</text><text class="lbl" x="173" y="11" text-anchor="middle">6</text><rect class="box" x="160" y="16" width="26" height="32"/><text class="txt c40-mono" x="173" y="37" text-anchor="middle">q</text><text class="lbl" x="199" y="11" text-anchor="middle">7</text><rect class="box" x="186" y="16" width="26" height="32"/><text class="txt c40-mono" x="199" y="37" text-anchor="middle">u</text><text class="lbl" x="225" y="11" text-anchor="middle">8</text><rect class="box" x="212" y="16" width="26" height="32"/><text class="txt c40-mono" x="225" y="37" text-anchor="middle">i</text><text class="lbl" x="251" y="11" text-anchor="middle">9</text><rect class="box" x="238" y="16" width="26" height="32"/><text class="txt c40-mono" x="251" y="37" text-anchor="middle">t</text><text class="lbl" x="277" y="11" text-anchor="middle">10</text><rect class="box" x="264" y="16" width="26" height="32"/><text class="txt c40-mono c40-nl" x="277" y="37" text-anchor="middle">\n</text><text class="lbl" x="303" y="11" text-anchor="middle">11</text><rect class="box-empty c40-faint" x="290" y="16" width="26" height="32"/><path class="line" d="M17 68 L17.0 59.0"/><polygon class="ah" points="17,52 21.5,60.0 12.5,60.0"/><text class="lbl c40-mono" x="17" y="82" text-anchor="middle">start</text><path class="line c40-accline" d="M147 68 L147.0 59.0"/><polygon class="ah c40-accline" points="147,52 151.5,60.0 142.5,60.0"/><text class="lbl c40-mono c40-acc" x="147" y="82" text-anchor="middle">nl</text></svg><p class="ds-deck__stepnote">The reply <code>2: world</code> is sent.</p></div>
+              <div class="ds-deck__step" data-line="16,5" data-vars="r=8; used=11; lines=2; start=buffer+6; nl=buffer+10; len=5" data-out="ready\n1: hello\n2: world\n"><svg class="ds-svg" viewBox="0 0 316 86" role="img" aria-label="The bytes in the server's buffer array, with the start and nl pointers" style="max-width:300px"><text class="lbl" x="17" y="11" text-anchor="middle">0</text><rect class="box" x="4" y="16" width="26" height="32"/><text class="txt c40-mono" x="17" y="37" text-anchor="middle">w</text><text class="lbl" x="43" y="11" text-anchor="middle">1</text><rect class="box" x="30" y="16" width="26" height="32"/><text class="txt c40-mono" x="43" y="37" text-anchor="middle">o</text><text class="lbl" x="69" y="11" text-anchor="middle">2</text><rect class="box" x="56" y="16" width="26" height="32"/><text class="txt c40-mono" x="69" y="37" text-anchor="middle">r</text><text class="lbl" x="95" y="11" text-anchor="middle">3</text><rect class="box" x="82" y="16" width="26" height="32"/><text class="txt c40-mono" x="95" y="37" text-anchor="middle">l</text><text class="lbl" x="121" y="11" text-anchor="middle">4</text><rect class="box" x="108" y="16" width="26" height="32"/><text class="txt c40-mono" x="121" y="37" text-anchor="middle">d</text><text class="lbl" x="147" y="11" text-anchor="middle">5</text><rect class="box" x="134" y="16" width="26" height="32"/><text class="txt c40-mono c40-nl" x="147" y="37" text-anchor="middle">\n</text><text class="lbl" x="173" y="11" text-anchor="middle">6</text><rect class="box" x="160" y="16" width="26" height="32"/><text class="txt c40-mono" x="173" y="37" text-anchor="middle">q</text><text class="lbl" x="199" y="11" text-anchor="middle">7</text><rect class="box" x="186" y="16" width="26" height="32"/><text class="txt c40-mono" x="199" y="37" text-anchor="middle">u</text><text class="lbl" x="225" y="11" text-anchor="middle">8</text><rect class="box" x="212" y="16" width="26" height="32"/><text class="txt c40-mono" x="225" y="37" text-anchor="middle">i</text><text class="lbl" x="251" y="11" text-anchor="middle">9</text><rect class="box" x="238" y="16" width="26" height="32"/><text class="txt c40-mono" x="251" y="37" text-anchor="middle">t</text><text class="lbl" x="277" y="11" text-anchor="middle">10</text><rect class="box" x="264" y="16" width="26" height="32"/><text class="txt c40-mono c40-nl" x="277" y="37" text-anchor="middle">\n</text><text class="lbl" x="303" y="11" text-anchor="middle">11</text><rect class="box-empty c40-faint" x="290" y="16" width="26" height="32"/><path class="line" d="M173 68 L173.0 59.0"/><polygon class="ah" points="173,52 177.5,60.0 168.5,60.0"/><text class="lbl c40-mono" x="173" y="82" text-anchor="middle">start</text><path class="line c40-accline" d="M277 68 L277.0 59.0"/><polygon class="ah c40-accline" points="277,52 281.5,60.0 272.5,60.0"/><text class="lbl c40-mono c40-acc" x="277" y="82" text-anchor="middle">nl</text></svg><p class="ds-deck__stepnote">The inner loop runs again: there is a second <code>\n</code> inside the same <code>recv</code>.</p></div>
+              <div class="ds-deck__step" data-line="6,7,8" data-vars="r=8; used=11; lines=3; start=buffer+6; nl=buffer+10; len=4" data-out="ready\n1: hello\n2: world\n"><svg class="ds-svg" viewBox="0 0 316 86" role="img" aria-label="The bytes in the server's buffer array, with the start and nl pointers" style="max-width:300px"><text class="lbl" x="17" y="11" text-anchor="middle">0</text><rect class="box" x="4" y="16" width="26" height="32"/><text class="txt c40-mono" x="17" y="37" text-anchor="middle">w</text><text class="lbl" x="43" y="11" text-anchor="middle">1</text><rect class="box" x="30" y="16" width="26" height="32"/><text class="txt c40-mono" x="43" y="37" text-anchor="middle">o</text><text class="lbl" x="69" y="11" text-anchor="middle">2</text><rect class="box" x="56" y="16" width="26" height="32"/><text class="txt c40-mono" x="69" y="37" text-anchor="middle">r</text><text class="lbl" x="95" y="11" text-anchor="middle">3</text><rect class="box" x="82" y="16" width="26" height="32"/><text class="txt c40-mono" x="95" y="37" text-anchor="middle">l</text><text class="lbl" x="121" y="11" text-anchor="middle">4</text><rect class="box" x="108" y="16" width="26" height="32"/><text class="txt c40-mono" x="121" y="37" text-anchor="middle">d</text><text class="lbl" x="147" y="11" text-anchor="middle">5</text><rect class="box" x="134" y="16" width="26" height="32"/><text class="txt c40-mono c40-nl" x="147" y="37" text-anchor="middle">\n</text><text class="lbl" x="173" y="11" text-anchor="middle">6</text><rect class="box" x="160" y="16" width="26" height="32"/><text class="txt c40-mono" x="173" y="37" text-anchor="middle">q</text><text class="lbl" x="199" y="11" text-anchor="middle">7</text><rect class="box" x="186" y="16" width="26" height="32"/><text class="txt c40-mono" x="199" y="37" text-anchor="middle">u</text><text class="lbl" x="225" y="11" text-anchor="middle">8</text><rect class="box" x="212" y="16" width="26" height="32"/><text class="txt c40-mono" x="225" y="37" text-anchor="middle">i</text><text class="lbl" x="251" y="11" text-anchor="middle">9</text><rect class="box" x="238" y="16" width="26" height="32"/><text class="txt c40-mono" x="251" y="37" text-anchor="middle">t</text><text class="lbl" x="277" y="11" text-anchor="middle">10</text><rect class="box" x="264" y="16" width="26" height="32"/><text class="txt c40-mono c40-nl" x="277" y="37" text-anchor="middle">\n</text><text class="lbl" x="303" y="11" text-anchor="middle">11</text><rect class="box-empty c40-faint" x="290" y="16" width="26" height="32"/><path class="line" d="M173 68 L173.0 59.0"/><polygon class="ah" points="173,52 177.5,60.0 168.5,60.0"/><text class="lbl c40-mono" x="173" y="82" text-anchor="middle">start</text><path class="line c40-accline" d="M277 68 L277.0 59.0"/><polygon class="ah c40-accline" points="277,52 281.5,60.0 272.5,60.0"/><text class="lbl c40-mono c40-acc" x="277" y="82" text-anchor="middle">nl</text></svg><p class="ds-deck__stepnote">Length 4, and the bytes are <code>quit</code>: the condition is true.</p></div>
+              <div class="ds-deck__step" data-line="9,10" data-vars="r=8; used=11; lines=3; start=buffer+6; nl=buffer+10; len=4" data-out="ready\n1: hello\n2: world\nbye\n"><svg class="ds-svg" viewBox="0 0 316 86" role="img" aria-label="The bytes in the server's buffer array, with the start and nl pointers" style="max-width:300px"><text class="lbl" x="17" y="11" text-anchor="middle">0</text><rect class="box" x="4" y="16" width="26" height="32"/><text class="txt c40-mono" x="17" y="37" text-anchor="middle">w</text><text class="lbl" x="43" y="11" text-anchor="middle">1</text><rect class="box" x="30" y="16" width="26" height="32"/><text class="txt c40-mono" x="43" y="37" text-anchor="middle">o</text><text class="lbl" x="69" y="11" text-anchor="middle">2</text><rect class="box" x="56" y="16" width="26" height="32"/><text class="txt c40-mono" x="69" y="37" text-anchor="middle">r</text><text class="lbl" x="95" y="11" text-anchor="middle">3</text><rect class="box" x="82" y="16" width="26" height="32"/><text class="txt c40-mono" x="95" y="37" text-anchor="middle">l</text><text class="lbl" x="121" y="11" text-anchor="middle">4</text><rect class="box" x="108" y="16" width="26" height="32"/><text class="txt c40-mono" x="121" y="37" text-anchor="middle">d</text><text class="lbl" x="147" y="11" text-anchor="middle">5</text><rect class="box" x="134" y="16" width="26" height="32"/><text class="txt c40-mono c40-nl" x="147" y="37" text-anchor="middle">\n</text><text class="lbl" x="173" y="11" text-anchor="middle">6</text><rect class="box" x="160" y="16" width="26" height="32"/><text class="txt c40-mono" x="173" y="37" text-anchor="middle">q</text><text class="lbl" x="199" y="11" text-anchor="middle">7</text><rect class="box" x="186" y="16" width="26" height="32"/><text class="txt c40-mono" x="199" y="37" text-anchor="middle">u</text><text class="lbl" x="225" y="11" text-anchor="middle">8</text><rect class="box" x="212" y="16" width="26" height="32"/><text class="txt c40-mono" x="225" y="37" text-anchor="middle">i</text><text class="lbl" x="251" y="11" text-anchor="middle">9</text><rect class="box" x="238" y="16" width="26" height="32"/><text class="txt c40-mono" x="251" y="37" text-anchor="middle">t</text><text class="lbl" x="277" y="11" text-anchor="middle">10</text><rect class="box" x="264" y="16" width="26" height="32"/><text class="txt c40-mono c40-nl" x="277" y="37" text-anchor="middle">\n</text><text class="lbl" x="303" y="11" text-anchor="middle">11</text><rect class="box-empty c40-faint" x="290" y="16" width="26" height="32"/><path class="line" d="M173 68 L173.0 59.0"/><polygon class="ah" points="173,52 177.5,60.0 168.5,60.0"/><text class="lbl c40-mono" x="173" y="82" text-anchor="middle">start</text><path class="line c40-accline" d="M277 68 L277.0 59.0"/><polygon class="ah c40-accline" points="277,52 281.5,60.0 272.5,60.0"/><text class="lbl c40-mono c40-acc" x="277" y="82" text-anchor="middle">nl</text></svg><p class="ds-deck__stepnote"><code>bye</code> is sent and the function returns. The server reported exactly two numbered lines.</p></div>
+            </div>
+<pre class="ds-trace__code">ssize_t r = recv(fd, buffer + used, <span class="kw">sizeof</span> buffer - used, 0);
+used += (size_t)r;
+<span class="kw">char</span> *start = buffer;
+<span class="kw">char</span> *nl;
+<span class="kw">while</span> ((nl = memchr(start, '\n', (size_t)(buffer + used - start)))) {
+    size_t len = (size_t)(nl - start);
+    lines++;
+    <span class="kw">if</span> (len == 4 &amp;&amp; memcmp(start, "quit", 4) == 0) {
+        send_all(fd, "bye\n", 4);
+        <span class="kw">return</span>;
+    }
+    <span class="kw">char</span> out[MAX_LINE + 32];
+    <span class="kw">int</span> n = snprintf(out, <span class="kw">sizeof</span> out, "%ld: %.*s\n",
+                     lines, (<span class="kw">int</span>)len, start);
+    <span class="kw">if</span> (n &gt; 0 &amp;&amp; send_all(fd, out, (size_t)n) &lt; 0) <span class="kw">return</span>;
+    start = nl + 1;
+}
+size_t leftover = (size_t)(buffer + used - start);
+memmove(buffer, start, leftover);
+used = leftover;</pre>
+            <div class="ds-trace__col">
+              <div class="ds-trace__vars"></div><div class="ds-trace__out"></div>
+            </div>
+          </div>
+          <p class="ds-deck__foot c40-tfoot">The input is the three pieces from the notes' <code>nc</code> experiment: <code>he</code>, <code>llo\nwor</code>, <code>ld\nquit\n</code>. The code is the body of the <code>for (;;)</code> loop, shortened (blank lines, comments, and error branches removed). The output is what the client sees; the loop was checked by running it on Windows with a fake <code>recv</code>.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="A Line Longer Than the Buffer" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example</p>
+          <h2>A Line Longer Than the Buffer</h2>
+<pre class="c40-sm"><span class="kw">if</span> (used == <span class="kw">sizeof</span> buffer) {        <span class="cm">/* a line longer than the buffer */</span>
+    send_all(fd, "line too long\n", 14);
+    <span class="cm">/* Closing while the client is still sending makes TCP reset the</span>
+<span class="cm">       connection, and a reset can discard the reply before it is read.</span>
+<span class="cm">       Stop sending, drain the rest (the 30 s timeout bounds this), then close. */</span>
+    shutdown(fd, SHUT_WR);
+    <span class="kw">while</span> (recv(fd, buffer, <span class="kw">sizeof</span> buffer, 0) &gt; 0) { }
+    <span class="kw">return</span>;
+}</pre>
+          <ul class="c40-gap">
+            <li>If all 4096 bytes are used and there is still no <code>\n</code>, the line does not fit: send an error line instead of overflowing.</li>
+            <li>Calling <code>close</code> at once while the client is still sending makes TCP reset the connection, and the reply can be lost before it is read.</li>
+            <li>So the write direction is shut down first (<code>shutdown</code>), the rest is drained, and only then does the function return.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Client: Two Sources with poll" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example</p>
+          <h2>Client: Two Sources with <code>poll</code></h2>
+<pre class="c40-sm"><span class="kw">struct</span> pollfd fds[2] = {
+    { .fd = fd,           .events = POLLIN },
+    { .fd = STDIN_FILENO, .events = POLLIN },
+};
+nfds_t watched = 2;          <span class="cm">/* stop watching stdin once it is done */</span>
+<span class="kw">bool</span>   input_ended = false;  <span class="cm">/* stdin reached end of file */</span></pre>
+          <p class="c40-lbl c40-gap">The keyboard branch of the loop</p>
+<pre class="c40-sm"><span class="kw">if</span> (watched == 2 &amp;&amp; (fds[1].revents &amp; (POLLIN | POLLHUP))) {  <span class="cm">/* stdin */</span>
+    ssize_t n = read(STDIN_FILENO, buf, <span class="kw">sizeof</span> buf);
+    <span class="kw">if</span> (n &lt; 0 &amp;&amp; errno == EINTR) <span class="kw">continue</span>;
+    <span class="kw">if</span> (n &lt;= 0) {                <span class="cm">/* end of input: tell the server */</span>
+        input_ended = true;
+        watched = 1;
+        shutdown(fd, SHUT_WR);
+    } <span class="kw">else</span> <span class="kw">if</span> (send_all(fd, buf, (size_t)n) &lt; 0) {
+        watched = 1;             <span class="cm">/* keep reading what the server sent */</span>
+    }
+}</pre>
+          <p class="ds-deck__foot">The server speaks first and may answer several lines in one <code>recv</code>, so “send one line, then read one reply” would fall out of step. <code>poll</code> reports whichever of the socket and the keyboard is ready. At end of input only the write direction is shut down (<code>shutdown</code>).</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Running It" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example</p>
+          <h2>Compiling and Running</h2>
+<pre class="c40-sm">gcc -std=c17 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -g -o echoserver echoserver.c
+gcc -std=c17 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -g -o echoclient echoclient.c
+./echoserver 8080 &amp;
+printf 'hello\nworld\nquit\n' | ./echoclient localhost 8080</pre>
+          <div class="ds-deck__two c40-gap">
+            <div>
+              <p class="c40-lbl">Output</p>
+<pre class="c40-con">ready
+1: hello
+2: world
+bye</pre>
+            </div>
+            <div>
+              <p class="c40-lbl">Prove that a stream has no boundaries</p>
+<pre class="c40-sm">{ printf 'he'; sleep 0.3; printf 'llo\nwor'; sleep 0.3; printf 'ld\nquit\n'; } \
+    | nc localhost 8080</pre>
+              <p class="ds-deck__small">The bytes arrive in three pieces that do not align with lines, and the server still reports exactly two numbered lines. The other direction: send a thousand short lines quickly and several arrive in one <code>recv</code>.</p>
+            </div>
+          </div>
+          <p class="ds-deck__foot">Linux output, taken from the lecture notes. The programs use POSIX sockets and could not be run on Windows; they compile without warnings against the Linux headers with <code>zig cc -target x86_64-linux-gnu</code>.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Failure Modes" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example</p>
+          <h2>Testing the Failure Modes</h2>
+<pre class="c40-sm">./echoclient localhost 9999            # nothing listening
+./echoclient no.such.host.invalid 8080 # resolution fails
+nc localhost 8080                      # connect with netcat, type, Ctrl-C
+head -c 1000000 /dev/zero | tr '\0' 'x' | ./echoclient localhost 8080</pre>
+          <table class="ds-deck__table ds-deck__small c40-tbl c40-gap">
+            <thead><tr><th>Test</th><th>Expected</th></tr></thead>
+            <tbody>
+              <tr><td>No listener</td><td><code>connect: Connection refused</code></td></tr>
+              <tr><td>Bad hostname</td><td><code>getaddrinfo:</code> with a name-resolution message</td></tr>
+              <tr><td>Client killed mid-session</td><td>Server child exits; parent keeps serving</td></tr>
+              <tr><td>A line longer than the buffer</td><td><code>line too long</code>, connection closed; not an overflow</td></tr>
+              <tr><td>Two clients at once</td><td>Both served; one child each</td></tr>
+              <tr><td>Thirty seconds of silence</td><td><code>timeout</code>, connection closed</td></tr>
+            </tbody>
+          </table>
+          <p class="ds-deck__foot">The expected results are the Linux tests from the lecture notes.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Three Defenses That Keep the Server Alive" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example</p>
+          <h2>Three Defenses That Keep the Server Alive</h2>
+          <div class="ds-deck__grid ds-deck__grid--3">
+            <div class="ds-deck__card"><span class="ds-deck__tag">1</span><strong><code>SIGPIPE</code> ignored</strong>Remove <code>signal(SIGPIPE, SIG_IGN)</code>, connect with <code>nc</code>, and kill the client while the server is replying: the server process dies.</div>
+            <div class="ds-deck__card"><span class="ds-deck__tag">2</span><strong><code>SIGCHLD</code> reaped</strong>Remove the handler, run a hundred connections in a loop, and <code>ps -el | grep defunct</code> still lists every one.</div>
+            <div class="ds-deck__card"><span class="ds-deck__tag">3</span><strong><code>SO_REUSEADDR</code></strong>Remove it, stop the server, and restart at once: <code>bind: Address already in use</code> for up to two minutes.</div>
+          </div>
+          <p class="c40-lbl c40-gap">Watch the bytes</p>
+<pre class="c40-sm">sudo tcpdump -i lo -A 'port 8080'</pre>
+          <p class="ds-deck__small">Nothing in TCP marks where one message ends; only your newline does.</p>
+        </section>
+
+        <!-- ============ COMMON MISTAKES ============ -->
+        <section class="ds-deck__slide" data-title="Common Mistakes" data-section="Common Mistakes">
+          <p class="ds-deck__kicker">Common Mistakes</p>
+          <h2>Common Mistakes</h2>
+          <table class="ds-deck__table ds-deck__small c40-tbl">
+            <thead><tr><th>Mistake</th><th>What happens</th><th>Fix</th></tr></thead>
+            <tbody>
+              <tr><td>Assuming one <code>send</code> equals one <code>recv</code></td><td>Messages split or merged</td><td>Frame explicitly and accumulate</td></tr>
+              <tr><td>Ignoring a short <code>send</code></td><td>Silent truncation</td><td>Loop with <code>send_all</code></td></tr>
+              <tr><td>Treating <code>recv == 0</code> as an error</td><td>Misreports an orderly close</td><td>Zero means the peer finished</td></tr>
+              <tr><td>No <code>SO_REUSEADDR</code></td><td><code>Address already in use</code> on restart</td><td>Set it before <code>bind</code></td></tr>
+              <tr><td>Not ignoring <code>SIGPIPE</code></td><td>A disconnecting client kills the server</td><td><code>SIG_IGN</code> or <code>MSG_NOSIGNAL</code></td></tr>
+              <tr><td>Not reaping children</td><td>Zombies accumulate</td><td><code>SIGCHLD</code> handler with <code>WNOHANG</code></td></tr>
+              <tr><td>Trusting a length prefix</td><td>Huge allocation or overflow</td><td>Bound it before allocating</td></tr>
+              <tr><td>No timeouts</td><td>A silent peer blocks you forever</td><td><code>SO_RCVTIMEO</code>, <code>SO_SNDTIMEO</code></td></tr>
+              <tr><td>Sending integers without conversion</td><td>Works only between identical machines</td><td><code>htonl</code>/<code>ntohl</code></td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section class="ds-deck__slide" data-title="The One recv, One Message Assumption" data-section="Common Mistakes">
+          <p class="ds-deck__kicker">Common Mistakes</p>
+          <h2>The “One <code>recv</code>, One Message” Assumption</h2>
+          <div class="ds-deck__two">
+            <div>
+              <p class="c40-lbl"><span class="c40-no">Wrong</span></p>
+<pre class="c40-sm"><span class="kw">char</span> line[128];
+ssize_t r = recv(fd, line, <span class="kw">sizeof</span> line - 1, 0);
+<span class="kw">if</span> (r &lt;= 0) {
+    perror("recv");            <span class="cm">/* wrong when r == 0 */</span>
+    <span class="kw">return</span>;
+}
+line[r] = '\0';
+handle_line(line);             <span class="cm">/* assumes one whole line */</span></pre>
+            </div>
+            <div>
+              <p class="c40-lbl"><span class="c40-ok">Right</span></p>
+              <ul class="ds-deck__small">
+                <li>Handle <code>r == 0</code> on its own: the peer has finished, so no <code>perror</code>.</li>
+                <li><strong>Accumulate</strong> the bytes in a buffer (<code>buffer + used</code>).</li>
+                <li>Extract every complete line in the buffer with <code>memchr</code>; one <code>recv</code> may hold zero, one, or several lines.</li>
+                <li>Move the incomplete line to the front with <code>memmove</code>, where it waits for the next <code>recv</code>.</li>
+              </ul>
+            </div>
+          </div>
+          <p class="ds-deck__foot">In a local test each <code>recv</code> usually brings exactly one line; this code breaks only under load or on a slow network. That is why the bug is found so late.</p>
+        </section>
+
+        <!-- ============ TRY IT ============ -->
+        <section class="ds-deck__slide" data-title="Try It: Framing" data-section="Try It">
+          <p class="ds-deck__kicker">Try It</p>
+          <h2>Try It: What Does the Server Answer?</h2>
+          <p>A client connects to <code>echoserver</code>. The server's <code>recv</code> calls receive the bytes in these two pieces:</p>
+<pre class="c40-sm">"one\ntw"        "o\n\nquit\n"</pre>
+          <ol class="ds-deck__small c40-gap">
+            <li>Exactly which lines does the client print?</li>
+            <li>After the first <code>recv</code>, what is <code>used</code>, and what is at the front of the buffer?</li>
+            <li>Why does the empty line get a number?</li>
+          </ol>
+          <details class="ds-deck__answers">
+            <summary>Show answers</summary>
+            <ol>
+              <li><code>ready</code>, <code>1: one</code>, <code>2: two</code>, <code>3: </code> (a space after the colon, then nothing), <code>bye</code>.</li>
+              <li><code>used</code> is 2; the half line <code>tw</code> sits at the front of the buffer.</li>
+              <li>An empty line is still a line ending in <code>\n</code>: <code>len</code> is 0 and <code>lines</code> is still incremented. That makes <code>quit</code> line 4.</li>
+            </ol>
+            <p class="ds-deck__small">Checked by running the loop with a fake <code>recv</code> that delivers these two pieces.</p>
+          </details>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Try It: A Length Prefix" data-section="Try It">
+          <p class="ds-deck__kicker">Try It</p>
+          <h2>Try It: A Length Prefix</h2>
+          <p>In a length-prefixed protocol the first four bytes of a message on the wire are (hexadecimal):</p>
+<pre class="c40-sm">00 00 01 2C</pre>
+          <ol class="ds-deck__small c40-gap">
+            <li>How many bytes long is the payload?</li>
+            <li>If these four bytes are copied into a <code>uint32_t</code> on x86 and used without conversion, what value do you get?</li>
+            <li>What must happen after reading the length and before calling <code>malloc</code>?</li>
+          </ol>
+          <details class="ds-deck__answers">
+            <summary>Show answers</summary>
+            <ol>
+              <li>0x0000012C = <b>300</b> bytes (network byte order: most significant byte first).</li>
+              <li>x86 is little-endian: the four bytes read as 0x2C010000, which is 738 263 040. Forget <code>ntohl</code> and that becomes the allocation size.</li>
+              <li>Compare the value with a maximum (for example <code>if (len &gt; MAX_MSG)</code>); reject a message over the limit and close the connection.</li>
+            </ol>
+          </details>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Try It: Concepts" data-section="Try It">
+          <p class="ds-deck__kicker">Try It</p>
+          <h2>Try It: Concepts</h2>
+          <ol class="ds-deck__small">
+            <li>Why must a TCP protocol define its own message boundaries?</li>
+            <li>What does <code>recv</code> returning 0 mean, and how does it differ from a negative return?</li>
+            <li>Why is <code>SO_REUSEADDR</code> effectively mandatory on a server?</li>
+            <li>How can a client disconnecting kill a server that never crashed?</li>
+          </ol>
+          <details class="ds-deck__answers">
+            <summary>Show answers</summary>
+            <ol>
+              <li>TCP delivers a byte stream, not records. Several <code>send</code> calls may arrive in one <code>recv</code>, and one <code>send</code> may arrive in many pieces; the application must impose a delimiter, a length prefix, or a fixed size, and accumulate until a complete message is present.</li>
+              <li>0: the peer closed in an orderly way, which is normal. Negative: an error, with the reason in <code>errno</code> (<code>ECONNRESET</code>, <code>EAGAIN</code> on a timeout, <code>EINTR</code> to retry).</li>
+              <li>After a connection closes, the address stays in <code>TIME_WAIT</code> for up to two minutes, and <code>bind</code> fails during the wait. The option permits the rebind.</li>
+              <li>Writing to a closed connection raises <code>SIGPIPE</code>, whose default action is to terminate the process. Ignore the signal or pass <code>MSG_NOSIGNAL</code>, so the error arrives as <code>EPIPE</code>.</li>
+            </ol>
+          </details>
+        </section>
+
+        <!-- ============ SUMMARY ============ -->
+        <section class="ds-deck__slide" data-title="Summary" data-section="Summary">
+          <p class="ds-deck__kicker">Summary</p>
+          <h2>Summary</h2>
+          <ul>
+            <li>A socket is a file descriptor: short transfers, <code>EINTR</code>, and <code>close</code> work as in week 39.</li>
+            <li>Server: <code>socket</code>, <code>bind</code>, <code>listen</code>, <code>accept</code>; client: <code>socket</code>, <code>connect</code>. <code>accept</code> gives a new descriptor per connection.</li>
+            <li>Resolve addresses with <code>getaddrinfo</code> and try each in turn; convert integers in messages with <code>htonl</code>/<code>ntohl</code>.</li>
+            <li>TCP is a byte stream: the application imposes message boundaries and accumulates until a message is complete.</li>
+            <li><code>recv == 0</code> is an orderly close; ignore <code>SIGPIPE</code>, reap children, set <code>SO_REUSEADDR</code>.</li>
+            <li>Every network program has timeouts and bounded lengths.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Sources" data-section="Summary">
+          <p class="ds-deck__kicker">Summary</p>
+          <h2>Sources</h2>
+          <ul>
+            <li>ISO/IEC 9899:2018, <em>Programming languages — C</em> (C17).</li>
+            <li>IEEE Std 1003.1-2017 (POSIX.1): <code>socket</code>, <code>bind</code>, <code>listen</code>, <code>accept</code>, <code>connect</code>, <code>getaddrinfo</code>, <code>poll</code>.</li>
+            <li>B. W. Kernighan and D. M. Ritchie, <em>The C Programming Language</em>, 2nd ed., Prentice Hall, 1988.</li>
+            <li>K. N. King, <em>C Programming: A Modern Approach</em>, 2nd ed., W. W. Norton, 2008.</li>
+            <li>W. R. Stevens, B. Fenner, and A. M. Rudoff, <em>UNIX Network Programming, Volume 1</em>, 3rd ed., Addison-Wesley, 2004.</li>
+            <li>M. Kerrisk, <em>The Linux Programming Interface</em>, No Starch Press, 2010 (Chapters 56–61).</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide ds-deck__slide--title" data-title="The End" data-section="">
+          <h1>The End</h1>
+          <div class="ds-deck__subtitle">Week 40: Network Programming with Sockets</div>
+          <small>Next deck: <a href="Week_41_Concurrency_and_Memory_Model.html">Week 41: Concurrency and the C Memory Model</a> · <a href="../Week_40_Network_Programming_with_Sockets.html">Lecture notes</a> · <a href="../Dictionary.html">Glossary</a> · <a href="https://github.com/sercankulcu/programming-with-c/tree/main/week40_network_programming_with_sockets">Code for this week</a></small>
+        </section>
+
+      </div>
+
+      <div class="ds-deck__bar">
+        <button class="ds-deck__button" type="button" id="ds-deck-prev" aria-label="Previous slide">←</button>
+        <span class="ds-deck__counter" id="ds-deck-counter">1 / 1</span>
+        <button class="ds-deck__button" type="button" id="ds-deck-next" aria-label="Next slide">→</button>
+        <span class="ds-deck__section" id="ds-deck-section">Sercan KÜLCÜ. All rights reserved.</span>
+        <select class="ds-deck__select" id="ds-deck-jump" aria-label="Go to slide"></select>
+        <button class="ds-deck__button" type="button" id="ds-deck-full" aria-label="Full screen">⛶</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="deck/deck.js"></script>

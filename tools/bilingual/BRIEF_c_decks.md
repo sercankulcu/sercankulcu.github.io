@@ -75,6 +75,7 @@ Do not put any slide that links from the English deck to a Turkish page or vice 
 - New short exercise programs are allowed if they stay inside the week's topic and their output is verified by running them.
 - Turkish exercise heading: "Kendin Dene" (title case like the other headings).
 - The `:word:` rule also catches text like `file:line:column`; write such things in prose or with spaces.
+- Write the Turkish deck's prose from the Turkish note (its sentences and terms), not by machine-replacing the English deck's prose; sharing code, figures and structure between the two through a generator is fine. A script-translated Turkish deck reads like a translation.
 - Do NOT use the shared Browser pane tools (mcp__Claude_Browser__*): several agents run at once and navigate each other's tabs away. For layout checks use headless Edge via Playwright (as the week 6–7 agent did) or skip visual checks and keep slides within the size limits above.
 - Local preview: deck.js runs only on allowed hosts; preview with a localhost server. If a deck shows fewer slides than expected, reload (a truncated response was seen once).
 

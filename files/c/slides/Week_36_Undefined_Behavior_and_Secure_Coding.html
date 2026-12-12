@@ -1,0 +1,796 @@
+---
+layout: without-sidebar
+title: "Week 36: Undefined Behavior and Secure Coding"
+permalink: /files/c/slides/Week_36_Undefined_Behavior_and_Secure_Coding.html
+excerpt: "Programming with C, Week 36 slides: undefined behavior, checks the optimizer deletes, strict aliasing and restrict, buffer overflows, and secure coding defenses."
+lang: en
+hreflang:
+  tr: /files/c/sunumlar/Hafta_36_Tanimsiz_Davranis_ve_Guvenli_Kodlama.html
+  en: /files/c/slides/Week_36_Undefined_Behavior_and_Secure_Coding.html
+seo_title: "Week 36: Undefined Behavior and Secure Coding · Programming with C Slides"
+og_image: https://sercankulcu.github.io/courses-pdfs/covers/programming-with-c.jpg
+resource: "Presentation"
+course:
+  name: "Programming with C"
+  url: "/teaching/programming-with-c/?lang=en"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="deck/deck.css">
+<style>
+.ds-deck .c36-mono { font-family: ui-monospace, Consolas, monospace; }
+.ds-deck .ds-deck__slide pre.c36-con { border-style: dashed; background: var(--ds-surface-strong); font-size: 13px; line-height: 1.4; white-space: pre-wrap; }
+.ds-deck .ds-deck__slide pre mark { padding: 0 2px; border-radius: 4px; background: var(--ds-hot); color: var(--ds-text); }
+.ds-deck .c36-con mark { padding: 0 2px; border-radius: 4px; background: var(--ds-hot); color: var(--ds-text); }
+.ds-deck .ds-deck__slide pre.c36-gdb { margin: 4px 0 2px; font-size: 14px; line-height: 1.45; text-align: left; min-height: 150px; }
+.ds-deck .c36-e { color: var(--ds-bad); font-weight: 700; }
+.ds-deck .c36-w { padding: 0 3px; border-radius: 4px; background: var(--ds-hot); font-weight: 700; }
+.ds-deck .c36-n { color: var(--ds-muted); font-weight: 700; }
+.ds-deck .c36-ok { color: var(--ds-good); font-weight: 700; }
+.ds-deck .c36-no { color: var(--ds-bad); font-weight: 700; }
+.ds-deck .c36-lbl { margin: 0 0 3px; color: var(--ds-muted); font-size: 12.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.ds-deck .c36-lbl code { text-transform: none; letter-spacing: 0; }
+.ds-deck .c36-gap { margin-top: 10px; }
+.ds-deck .c36-fig { display: flex; justify-content: center; margin: 6px 0 4px; }
+.ds-deck .c36-fig svg { width: 100%; height: auto; }
+.ds-deck .c36-steps .ds-deck__step { text-align: center; }
+.ds-deck .c36-steps .ds-deck__step svg { display: block; margin: 0 auto; width: 100%; height: auto; }
+.ds-deck .ds-deck__card.c36-c { padding: 9px 12px; font-size: 15px; }
+.ds-deck .ds-deck__card.c36-c pre { margin-top: 6px; padding: 6px 8px; font-size: 13px; }
+.ds-deck .c36-two { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); }
+.ds-deck .c36-half { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.ds-deck .c36-two3 { grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); }
+.ds-deck .ds-deck__table.c36-tight th, .ds-deck .ds-deck__table.c36-tight td { padding-top: 3px; padding-bottom: 3px; }
+.ds-deck .ds-trace.c36-trace { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
+.ds-deck .c36-two2 { grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); }
+.ds-deck .c36-trace pre.ds-trace__code { font-size: 15px; }
+.ds-deck .c36-trace .ds-deck__stepnote { text-align: center; }
+.ds-deck .c36-tbl td:first-child { white-space: nowrap; }
+.ds-deck .ds-deck__table.c36-sm { font-size: 14.5px; }
+.ds-deck .ds-deck__slide pre.c36-big { font-size: 15px; line-height: 1.55; }
+.ds-deck .ds-deck__slide pre.c36-small { font-size: 13px; line-height: 1.4; }
+.ds-deck .ds-svg .c36-hot { fill: var(--ds-hot); stroke: var(--ds-accent); stroke-width: 2.5; }
+.ds-deck .ds-svg .c36-node { fill: var(--ds-node); stroke: var(--ds-link); stroke-width: 1.5; }
+.ds-deck .ds-svg .c36-badbox { fill: var(--ds-hot); stroke: var(--ds-bad); stroke-width: 2.5; }
+.ds-deck .ds-svg .c36-bad { fill: none; stroke: var(--ds-bad); stroke-width: 2.5; stroke-dasharray: 6 4; }
+.ds-deck .ds-svg .c36-badah { fill: var(--ds-bad); }
+.ds-deck .ds-svg .c36-badtxt { fill: var(--ds-bad); font-weight: 700; }
+.ds-deck .ds-svg .c36-goodtxt { fill: var(--ds-good); font-weight: 700; }
+.ds-deck .ds-svg .c36-acc { fill: var(--ds-accent); font-weight: 700; }
+</style>
+
+<div class="ds-deck" id="ds-deck" lang="en">
+  <div class="ds-deck__screen" id="ds-deck-screen" tabindex="0" aria-roledescription="slide deck" aria-label="Week 36: Undefined Behavior and Secure Coding slides">
+    <div class="ds-deck__stage" id="ds-deck-stage">
+      <div class="ds-deck__progress" aria-hidden="true"><span id="ds-deck-progress"></span></div>
+
+      <div class="ds-deck__viewport" aria-live="polite">
+
+        <!-- ============ TITLE ============ -->
+        <section class="ds-deck__slide ds-deck__slide--title" data-title="Week 36: Undefined Behavior and Secure Coding" data-section="">
+          <h1>Week 36: Undefined Behavior and Secure Coding</h1>
+          <div class="ds-deck__subtitle">Programming with C</div>
+          <div class="ds-deck__agenda" aria-label="Contents of the week">
+            <span>Three categories</span><span>How optimizers use UB</span><span>Common sources</span>
+            <span>Strict aliasing and restrict</span><span>Vulnerabilities</span><span>Defenses</span><span>-O0 versus -O2</span>
+          </div>
+          <small>Sercan KÜLCÜ · Giresun University</small>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Learning Outcomes" data-section="Introduction">
+          <p class="ds-deck__kicker">Introduction</p>
+          <h2>Learning Outcomes</h2>
+          <div class="ds-deck__grid ds-deck__grid--2">
+            <div class="ds-deck__card"><strong>Definition</strong><p>Define undefined behavior precisely and distinguish it from the two neighboring categories.</p></div>
+            <div class="ds-deck__card"><strong>Optimizer</strong><p>Explain how an optimizer turns undefined behavior into deleted code.</p></div>
+            <div class="ds-deck__card"><strong>Aliasing</strong><p>Recognize a strict-aliasing violation and say what <code>restrict</code> promises.</p></div>
+            <div class="ds-deck__card"><strong>Vulnerabilities</strong><p>Name the vulnerability classes that follow from C's memory model.</p></div>
+            <div class="ds-deck__card"><strong>Safe checks</strong><p>Write checks that cannot themselves be optimized away.</p></div>
+            <div class="ds-deck__card"><strong>Code</strong><p>This week's programs and experiments: the <a href="https://github.com/sercankulcu/programming-with-c/tree/main/week36_undefined_behavior_and_secure_coding">week36 folder</a> (with a Makefile).</p></div>
+          </div>
+        </section>
+
+        <!-- ============ THREE CATEGORIES ============ -->
+        <section class="ds-deck__slide" data-title="Three Categories, Often Confused" data-section="Three Categories">
+          <p class="ds-deck__kicker">Three Categories</p>
+          <h2>Three Categories, Often Confused</h2>
+          <table class="ds-deck__table c36-sm">
+            <thead><tr><th>Category</th><th>The standard says</th><th>Example</th></tr></thead>
+            <tbody>
+              <tr><td><b>Unspecified</b></td><td>Several behaviors are allowed; no record of which</td><td>Order of evaluation of function arguments</td></tr>
+              <tr><td><b>Implementation-defined</b></td><td>One behavior, chosen and documented by the implementation</td><td>Whether plain <code>char</code> is signed; <code>sizeof(int)</code></td></tr>
+              <tr><td><b class="c36-no">Undefined</b></td><td>No requirements whatsoever</td><td>Signed overflow, out-of-bounds access, null dereference</td></tr>
+            </tbody>
+          </table>
+          <ul class="ds-deck__small c36-gap">
+            <li>The first two are survivable: do not depend on unspecified choices, and look up implementation-defined ones.</li>
+            <li>The third is different in kind: no requirement on the operation, on the surrounding code, or on anything that happened before.</li>
+          </ul>
+          <div class="ds-deck__callout">Undefined behavior does not mean “a wrong value here”. It means the compiler may <b>assume it does not occur</b> and optimize the whole function on that assumption.</div>
+        </section>
+
+        <!-- ============ HOW AN OPTIMIZER EXPLOITS IT ============ -->
+        <section class="ds-deck__slide" data-title="The Null Check That Disappears" data-section="How an Optimizer Exploits It">
+          <p class="ds-deck__kicker">How an Optimizer Exploits It · Step through the reasoning</p>
+          <h2>The Null Check That Disappears</h2>
+          <div class="ds-trace ds-trace--top c36-trace">
+            <div class="ds-deck__steps">
+              <div class="ds-deck__step" data-line="1" data-vars="p=any pointer"><p class="ds-deck__stepnote">The compiler sees only this function. <code>p</code> could be anything, including <code>NULL</code>.</p></div>
+              <div class="ds-deck__step" data-line="3" data-vars="p=any pointer; value=*p"><p class="ds-deck__stepnote"><code>*p</code> is read. Dereferencing a null pointer is undefined behavior.</p></div>
+              <div class="ds-deck__step" data-line="3" data-vars="p=not NULL (assumed); value=*p"><p class="ds-deck__stepnote">So in every execution with defined behavior, <code>p</code> is not null after this line. The compiler records that fact.</p></div>
+              <div class="ds-deck__step" data-line="4" data-vars="p=not NULL (assumed); value=*p; the test=always false"><p class="ds-deck__stepnote">Under that fact the test can never be true. The reasoning is valid.</p></div>
+              <div class="ds-deck__step" data-line="4,5,6" data-vars="p=not NULL (assumed); value=*p; lines 4–6=dead code"><p class="ds-deck__stepnote">The branch is deleted. At <code>-O0</code> it was still there.</p></div>
+              <div class="ds-deck__step" data-line="3,7" data-vars="what remains=return *p"><p class="ds-deck__stepnote">What remains: load <code>*p</code> and return it. Called with <code>NULL</code>, the function simply crashes.</p></div>
+            </div>
+<pre class="ds-trace__code"><span class="kw">int</span> check(<span class="kw">int</span> *p)
+{
+    <span class="kw">int</span> value = *p;
+    <span class="kw">if</span> (p == NULL) {
+        <span class="kw">return</span> -1;
+    }
+    <span class="kw">return</span> value;
+}</pre>
+            <div class="ds-trace__col">
+              <div class="ds-trace__vars"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="The Machine Code at -O0 and -O2" data-section="How an Optimizer Exploits It">
+          <p class="ds-deck__kicker">How an Optimizer Exploits It</p>
+          <h2>The Machine Code at <code>-O0</code> and <code>-O2</code></h2>
+          <div class="ds-deck__two c36-half">
+            <div>
+              <p class="c36-lbl"><code>deref_then_check</code> at -O0</p>
+<pre class="c36-con">mov  qword ptr [rsp - 16], rdi
+mov  rax, qword ptr [rsp - 16]
+mov  eax, dword ptr [rax]    <span class="cm">; *p</span>
+mov  dword ptr [rsp - 20], eax
+<mark>cmp  qword ptr [rsp - 16], 0</mark> <span class="cm">; NULL?</span>
+<mark>jne  .LBB1_2</mark>
+mov  dword ptr [rsp - 4], -1
+jmp  .LBB1_3
+.LBB1_2:
+mov  eax, dword ptr [rsp - 20]
+mov  dword ptr [rsp - 4], eax
+.LBB1_3:
+mov  eax, dword ptr [rsp - 4]
+ret</pre>
+            </div>
+            <div>
+              <p class="c36-lbl"><code>deref_then_check</code> at -O2</p>
+<pre class="c36-con">mov  eax, dword ptr [rdi]    <span class="cm">; *p</span>
+ret</pre>
+              <ul class="ds-deck__small c36-gap">
+                <li>At <code>-O0</code> the comparison with 0 is there.</li>
+                <li>At <code>-O2</code> only the load is left: <strong>no comparison, no <code>-1</code></strong>.</li>
+                <li>Your null check is gone, and nothing warned you.</li>
+              </ul>
+            </div>
+          </div>
+          <p class="ds-deck__foot">Real output of <code>zig cc</code> (Clang) with <code>-S -masm=intel -target x86_64-linux-musl -fno-sanitize=undefined</code>, directives removed; the comments after <code>;</code> are added.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="The Overflow Check That Cannot Work" data-section="How an Optimizer Exploits It">
+          <p class="ds-deck__kicker">How an Optimizer Exploits It</p>
+          <h2>The Overflow Check That Cannot Work</h2>
+          <div class="ds-deck__two c36-half">
+            <div>
+              <p class="c36-lbl c36-no">After the fact: may be deleted</p>
+<pre class="c36-small"><span class="cm">/* A check that cannot work */</span>
+<span class="kw">if</span> (a + b &lt; a) {      <span class="cm">/* assumes wrapping */</span>
+    <span class="kw">return</span> ERROR_OVERFLOW;
+}</pre>
+              <ul class="ds-deck__small c36-gap">
+                <li>Signed overflow is undefined, so the compiler assumes <code>a + b</code> does not overflow.</li>
+                <li>Then <code>a + b &lt; a</code> is false whenever <code>b</code> is non-negative: dead code.</li>
+              </ul>
+            </div>
+            <div>
+              <p class="c36-lbl c36-ok">Before the operation: always works</p>
+<pre class="c36-small"><span class="cm">/* A check that works */</span>
+<span class="kw">if</span> (b &gt; 0 &amp;&amp; a &gt; INT_MAX - b) {
+    <span class="kw">return</span> ERROR_OVERFLOW;
+}
+<span class="kw">if</span> (b &lt; 0 &amp;&amp; a &lt; INT_MIN - b) {
+    <span class="kw">return</span> ERROR_OVERFLOW;
+}
+<span class="kw">int</span> sum = a + b;   <span class="cm">/* provably safe */</span></pre>
+              <ul class="ds-deck__small c36-gap">
+                <li><code>INT_MAX - b</code> cannot overflow when <code>b &gt; 0</code>; <code>INT_MIN - b</code> cannot when <code>b &lt; 0</code>.</li>
+              </ul>
+            </div>
+          </div>
+          <p class="ds-deck__foot">Comments shortened from the notes.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Same Source, Different Results" data-section="How an Optimizer Exploits It">
+          <p class="ds-deck__kicker">How an Optimizer Exploits It · Real runs</p>
+          <h2>Same Source, Different Results</h2>
+          <div class="ds-deck__two c36-two2">
+<pre class="c36-small"><span class="kw">#include</span> &lt;stdio.h&gt;
+<span class="kw">#include</span> &lt;limits.h&gt;
+<span class="kw">#include</span> &lt;stdbool.h&gt;
+
+__attribute__((noinline))
+<span class="kw">static bool</span> add_checked_broken(<span class="kw">int</span> a, <span class="kw">int</span> b,
+                               <span class="kw">int</span> *out)
+{
+    <span class="kw">int</span> sum = a + b;   <span class="cm">/* UB on overflow */</span>
+    <span class="kw">if</span> (sum &lt; a) {
+        <span class="kw">return</span> false;
+    }
+    *out = sum;
+    <span class="kw">return</span> true;
+}
+
+<span class="kw">int</span> main(<span class="kw">void</span>)
+{
+    <span class="kw">volatile int</span> big = INT_MAX; <span class="cm">/* hidden */</span>
+    <span class="kw">int</span> result = 0;
+    <span class="kw">bool</span> ok = add_checked_broken(big, 1, &amp;result);
+    printf("INT_MAX + 1: %s, result = %d\n",
+           ok ? "ACCEPTED (wrong)" : "rejected", result);
+}</pre>
+            <div>
+<pre class="c36-con">$ cc -O0 overflow.c &amp;&amp; ./a.out
+INT_MAX + 1: <span class="c36-ok">rejected</span>, result = 0
+$ cc -O1 overflow.c &amp;&amp; ./a.out
+INT_MAX + 1: <span class="c36-no">ACCEPTED (wrong)</span>, result = -2147483648
+$ cc -O2 overflow.c &amp;&amp; ./a.out
+INT_MAX + 1: <span class="c36-no">ACCEPTED (wrong)</span>, result = -2147483648</pre>
+              <p class="c36-lbl c36-gap">-O2: what the function became</p>
+<pre class="c36-con">add  edi, 1                 <span class="cm">; a + 1</span>
+mov  dword ptr [rsi], edi   <span class="cm">; *out = sum</span>
+mov  al, 1                  <span class="cm">; return true</span>
+ret</pre>
+            </div>
+          </div>
+          <p class="ds-deck__foot">Real runs and <code>-S</code> output of <code>zig cc -std=c17 -Wall -Wextra -fno-sanitize=undefined</code> (Clang). <code>volatile</code> and <code>noinline</code> stop the compiler from folding the call into a constant. At <code>-O2</code>, Clang passed <code>b = 1</code> into the function and, assuming no overflow, decided that <code>sum &lt; a</code> is never true: no comparison is left.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Check Before, Never After" data-section="How an Optimizer Exploits It">
+          <p class="ds-deck__kicker">How an Optimizer Exploits It</p>
+          <h2>Check Before, Never After</h2>
+          <div class="ds-deck__grid ds-deck__grid--2 ds-deck__grid--roomy">
+            <div class="ds-deck__card"><span class="ds-deck__tag">The rule</span><strong>Test the preconditions first</strong>Never write a check that detects undefined behavior after the fact. Check the operands before the operation, so the operation is provably defined. Anything else may be optimized away precisely when it matters.</div>
+            <div class="ds-deck__card"><span class="ds-deck__tag">Not hypothetical</span><strong>Linux kernel, 2009</strong>A vulnerability arose from exactly this pattern: a pointer was dereferenced, then tested for null. The compiler removed the test and left an exploitable hole in code whose source looked correct.</div>
+          </div>
+          <div class="ds-deck__callout"><code>check_then_deref</code>: <code>if (p == NULL) return -1; return *p;</code> is the only order that works. The same holds for overflow: compare with <code>INT_MAX - b</code> first, add afterwards.</div>
+        </section>
+
+        <!-- ============ COMMON SOURCES ============ -->
+        <section class="ds-deck__slide" data-title="The Common Sources" data-section="Common Sources">
+          <p class="ds-deck__kicker">Common Sources</p>
+          <h2>The Common Sources</h2>
+          <table class="ds-deck__table c36-sm c36-tight">
+            <thead><tr><th>Undefined behavior</th><th>First met in</th></tr></thead>
+            <tbody>
+              <tr><td>Signed integer overflow</td><td>Week 4</td></tr>
+              <tr><td>Array access out of bounds</td><td>Week 12</td></tr>
+              <tr><td>Dereferencing null, dangling, or uninitialized pointers</td><td>Weeks 13, 20</td></tr>
+              <tr><td>Reading an uninitialized variable</td><td>Week 5</td></tr>
+              <tr><td>Use after free, double free</td><td>Week 20</td></tr>
+              <tr><td>Shifting by the width of the type or more</td><td>Week 25</td></tr>
+              <tr><td>Two side effects on one object without a sequence point</td><td>Week 6</td></tr>
+              <tr><td>Modifying a string literal</td><td>Week 14</td></tr>
+              <tr><td>A <code>printf</code> specifier that does not match its argument</td><td>Week 8</td></tr>
+              <tr><td>Strict-aliasing violation</td><td>This week</td></tr>
+            </tbody>
+          </table>
+          <p class="ds-deck__foot">The standard lists over two hundred. These ten cover almost everything met in practice.</p>
+        </section>
+
+        <!-- ============ STRICT ALIASING AND RESTRICT ============ -->
+        <section class="ds-deck__slide" data-title="The Strict-Aliasing Rule" data-section="Strict Aliasing and restrict">
+          <p class="ds-deck__kicker">Strict Aliasing and restrict</p>
+          <h2>The Strict-Aliasing Rule</h2>
+          <ul>
+            <li>An object may be accessed only through an lvalue of a <strong>compatible type</strong>; <code>char</code> is the universal exception.</li>
+            <li>The compiler relies on it: a write through an <code>int *</code> cannot disturb a <code>float</code>, so values can stay in registers across the store.</li>
+          </ul>
+<pre class="c36-big"><span class="cm">/* Violation: reading a float's bytes through an int pointer */</span>
+<span class="kw">float</span> f = 1.0f;
+<span class="kw">int</span> bits = *(<span class="kw">int</span> *)&amp;f;              <span class="cm">/* undefined behavior */</span></pre>
+          <div class="ds-deck__callout">It usually appears to work, which is why it survives in old code. It breaks when the optimizer reorders the load and the store, having concluded that they cannot refer to the same object.</div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Two Correct Ways" data-section="Strict Aliasing and restrict">
+          <p class="ds-deck__kicker">Strict Aliasing and restrict</p>
+          <h2>Two Correct Ways to Reinterpret Bytes</h2>
+          <div class="ds-deck__two c36-two2">
+            <div>
+<pre class="c36-small"><span class="cm">/* 1. memcpy: the standard idiom */</span>
+<span class="kw">int</span> bits;
+memcpy(&amp;bits, &amp;f, <span class="kw">sizeof</span> bits);
+
+<span class="cm">/* 2. a union: permitted in C */</span>
+<span class="kw">union</span> { <span class="kw">float</span> f; <span class="kw">int</span> bits; } u = { .f = 1.0f };
+<span class="kw">int</span> bits = u.bits;</pre>
+              <p class="ds-deck__small c36-gap">A union is explicitly permitted in C (unlike C++). <code>memcpy</code> looks wasteful, and is not.</p>
+            </div>
+            <div>
+              <p class="c36-lbl">-O2: <code>bits_memcpy</code></p>
+<pre class="c36-con">movd  eax, xmm0
+ret</pre>
+              <p class="c36-lbl c36-gap">-O2: <code>bits_violating</code> (the cast)</p>
+<pre class="c36-con">movd  eax, xmm0
+ret</pre>
+              <p class="ds-deck__small c36-gap">The same single register move. The <code>memcpy</code> version is correct and free; the cast is undefined and <strong>no faster</strong>.</p>
+            </div>
+          </div>
+          <p class="ds-deck__foot">Real <code>zig cc -O2 -S</code> output (x86-64 Linux target) for the two functions of the worked example, made non-static as the notes advise. All three versions printed <code>0x3F800000</code> for 1.0f.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="restrict" data-section="Strict Aliasing and restrict">
+          <p class="ds-deck__kicker">Strict Aliasing and restrict</p>
+          <h2><code>restrict</code>: A Promise in the Other Direction</h2>
+<pre class="c36-big"><span class="kw">void</span> add_arrays(<span class="kw">int</span> *<span class="kw">restrict</span> dst, <span class="kw">const int</span> *<span class="kw">restrict</span> a,
+                <span class="kw">const int</span> *<span class="kw">restrict</span> b, size_t n)
+{
+    <span class="kw">for</span> (size_t i = 0; i &lt; n; i++) {
+        dst[i] = a[i] + b[i];
+    }
+}</pre>
+          <div class="ds-deck__grid ds-deck__grid--3 c36-gap">
+            <div class="ds-deck__card c36-c"><strong>The promise</strong>Within this scope, the object reached through this pointer is reached through no other.</div>
+            <div class="ds-deck__card c36-c"><strong>The gain</strong>Without it, a store to <code>dst</code> might change <code>a</code>: reload every iteration, no vectorizing. With it, the loop can be vectorized.</div>
+            <div class="ds-deck__card c36-c"><strong>Unchecked</strong>Overlapping pointers are undefined, with no diagnostic. <code>memcpy</code>'s parameters are <code>restrict</code>; <code>memmove</code>'s are not (week 14).</div>
+          </div>
+        </section>
+
+        <!-- ============ FROM UB TO VULNERABILITY ============ -->
+        <section class="ds-deck__slide" data-title="Vulnerability Classes" data-section="From UB to Vulnerability">
+          <p class="ds-deck__kicker">From UB to Vulnerability</p>
+          <h2>Vulnerability Classes</h2>
+          <table class="ds-deck__table c36-sm">
+            <thead><tr><th>Class</th><th>Mechanism</th><th>Defense</th></tr></thead>
+            <tbody>
+              <tr><td>Buffer overflow</td><td>Writing past an array overwrites the return address or a function pointer</td><td>Bounded copies; <code>snprintf</code>; check lengths</td></tr>
+              <tr><td>Format string</td><td><code>printf(user_input)</code> lets <code>%n</code> write to memory</td><td><code>printf("%s", user_input)</code></td></tr>
+              <tr><td>Integer overflow</td><td>A size computation wraps; a small buffer is allocated for a large copy</td><td><code>calloc</code>; check before multiplying</td></tr>
+              <tr><td>Use after free</td><td>The attacker gets the freed block reallocated with chosen contents</td><td><code>NULL</code> after free; clear ownership</td></tr>
+              <tr><td>Off-by-one</td><td>One byte past a buffer overwrites an adjacent length or pointer</td><td>Half-open ranges; sanitizers</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Buffer Overflow on the Stack" data-section="From UB to Vulnerability">
+          <p class="ds-deck__kicker">From UB to Vulnerability · Step by step</p>
+          <h2>A Buffer Overflow on the Stack</h2>
+          <div class="ds-deck__two c36-two3">
+<pre class="c36-small"><span class="kw">void</span> greet(<span class="kw">const char</span> *input)
+{
+    <span class="kw">char</span> buf[16];
+    strcpy(buf, input);
+    printf("hello, %s\n", buf);
+}</pre>
+            <ul class="ds-deck__small">
+              <li><code>strcpy</code> copies until it finds <code>'\0'</code>. It does not know how big <code>buf</code> is.</li>
+              <li>Above <code>buf</code> in the frame: the saved frame pointer and the <strong>return address</strong>.</li>
+            </ul>
+          </div>
+          <div class="ds-deck__steps c36-steps c36-gap">
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 600 166" role="img" aria-label="Stack frame: buf[16], the saved frame pointer and the return address; when strcpy writes past buf it overwrites the return address" style="max-width:560px"><rect class="box" x="170" y="14" width="230" height="30" rx="5"/><text class="lbl" x="160" y="34" text-anchor="end">return address</text><text class="txt c36-mono" x="285" y="35" text-anchor="middle">0x401196</text><rect class="box" x="170" y="48" width="230" height="30" rx="5"/><text class="lbl" x="160" y="68" text-anchor="end">saved rbp</text><text class="txt c36-mono" x="285" y="69" text-anchor="middle">0x7ffe…</text><rect class="box" x="170" y="82" width="230" height="30" rx="5"/><text class="lbl c36-mono" x="160" y="102" text-anchor="end">buf[8..15]</text><rect class="c36-hot" x="170" y="116" width="230" height="30" rx="5"/><text class="lbl c36-mono" x="160" y="136" text-anchor="end">buf[0..7]</text><text class="txt c36-mono" x="285" y="137" text-anchor="middle">Alice\0</text><text class="lbl" x="420" y="28" text-anchor="start">higher addresses</text><text class="lbl" x="420" y="144" text-anchor="start">lower addresses</text><path class="axis" d="M434 120 L434 44"/><polygon class="ah" points="434,36 429.5,44 438.5,44"/><text class="lbl" x="446" y="86" text-anchor="start">strcpy writes this way</text></svg><p class="ds-deck__stepnote"><b>Short input</b> <code>"Alice"</code>: six bytes, well inside <code>buf</code>.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 600 166" role="img" aria-label="Stack frame: buf[16], the saved frame pointer and the return address; when strcpy writes past buf it overwrites the return address" style="max-width:560px"><rect class="box" x="170" y="14" width="230" height="30" rx="5"/><text class="lbl" x="160" y="34" text-anchor="end">return address</text><text class="txt c36-mono" x="285" y="35" text-anchor="middle">0x401196</text><rect class="box" x="170" y="48" width="230" height="30" rx="5"/><text class="lbl" x="160" y="68" text-anchor="end">saved rbp</text><text class="txt c36-mono" x="285" y="69" text-anchor="middle">0x7ffe…</text><rect class="c36-hot" x="170" y="82" width="230" height="30" rx="5"/><text class="lbl c36-mono" x="160" y="102" text-anchor="end">buf[8..15]</text><text class="txt c36-mono" x="285" y="103" text-anchor="middle">AAAAAAAA</text><rect class="c36-hot" x="170" y="116" width="230" height="30" rx="5"/><text class="lbl c36-mono" x="160" y="136" text-anchor="end">buf[0..7]</text><text class="txt c36-mono" x="285" y="137" text-anchor="middle">AAAAAAAA</text><text class="lbl" x="420" y="28" text-anchor="start">higher addresses</text><text class="lbl" x="420" y="144" text-anchor="start">lower addresses</text><path class="axis" d="M434 120 L434 44"/><polygon class="ah" points="434,36 429.5,44 438.5,44"/><text class="lbl" x="446" y="86" text-anchor="start">strcpy writes this way</text></svg><p class="ds-deck__stepnote"><b>16 bytes</b> fill <code>buf</code>; the terminating <code>'\0'</code> is already one byte past it.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 600 166" role="img" aria-label="Stack frame: buf[16], the saved frame pointer and the return address; when strcpy writes past buf it overwrites the return address" style="max-width:560px"><rect class="box" x="170" y="14" width="230" height="30" rx="5"/><text class="lbl" x="160" y="34" text-anchor="end">return address</text><text class="txt c36-mono" x="285" y="35" text-anchor="middle">0x401196</text><rect class="c36-badbox" x="170" y="48" width="230" height="30" rx="5"/><text class="lbl" x="160" y="68" text-anchor="end">saved rbp</text><text class="txt c36-mono c36-badtxt" x="285" y="69" text-anchor="middle">AAAAAAAA</text><rect class="c36-hot" x="170" y="82" width="230" height="30" rx="5"/><text class="lbl c36-mono" x="160" y="102" text-anchor="end">buf[8..15]</text><text class="txt c36-mono" x="285" y="103" text-anchor="middle">AAAAAAAA</text><rect class="c36-hot" x="170" y="116" width="230" height="30" rx="5"/><text class="lbl c36-mono" x="160" y="136" text-anchor="end">buf[0..7]</text><text class="txt c36-mono" x="285" y="137" text-anchor="middle">AAAAAAAA</text><text class="lbl" x="420" y="28" text-anchor="start">higher addresses</text><text class="lbl" x="420" y="144" text-anchor="start">lower addresses</text><path class="axis" d="M434 120 L434 44"/><polygon class="ah" points="434,36 429.5,44 438.5,44"/><text class="lbl" x="446" y="86" text-anchor="start">strcpy writes this way</text></svg><p class="ds-deck__stepnote"><b>24 bytes</b>: the saved frame pointer is overwritten.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 600 166" role="img" aria-label="Stack frame: buf[16], the saved frame pointer and the return address; when strcpy writes past buf it overwrites the return address" style="max-width:560px"><rect class="c36-badbox" x="170" y="14" width="230" height="30" rx="5"/><text class="lbl" x="160" y="34" text-anchor="end">return address</text><text class="txt c36-mono c36-badtxt" x="285" y="35" text-anchor="middle">0x4141414141414141</text><rect class="c36-badbox" x="170" y="48" width="230" height="30" rx="5"/><text class="lbl" x="160" y="68" text-anchor="end">saved rbp</text><text class="txt c36-mono c36-badtxt" x="285" y="69" text-anchor="middle">AAAAAAAA</text><rect class="c36-hot" x="170" y="82" width="230" height="30" rx="5"/><text class="lbl c36-mono" x="160" y="102" text-anchor="end">buf[8..15]</text><text class="txt c36-mono" x="285" y="103" text-anchor="middle">AAAAAAAA</text><rect class="c36-hot" x="170" y="116" width="230" height="30" rx="5"/><text class="lbl c36-mono" x="160" y="136" text-anchor="end">buf[0..7]</text><text class="txt c36-mono" x="285" y="137" text-anchor="middle">AAAAAAAA</text><text class="lbl" x="420" y="28" text-anchor="start">higher addresses</text><text class="lbl" x="420" y="144" text-anchor="start">lower addresses</text><path class="axis" d="M434 120 L434 44"/><polygon class="ah" points="434,36 429.5,44 438.5,44"/><text class="lbl" x="446" y="86" text-anchor="start">strcpy writes this way</text></svg><p class="ds-deck__stepnote"><b>32 bytes</b>: the return address now holds bytes from the input. At <code>ret</code>, the processor jumps wherever the attacker chose.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 600 200" role="img" aria-label="Stack frame: buf[16], the saved frame pointer and the return address; when strcpy writes past buf it overwrites the return address" style="max-width:560px"><rect class="box" x="170" y="14" width="230" height="30" rx="5"/><text class="lbl" x="160" y="34" text-anchor="end">return address</text><text class="txt c36-mono" x="285" y="35" text-anchor="middle">0x401196</text><rect class="box" x="170" y="48" width="230" height="30" rx="5"/><text class="lbl" x="160" y="68" text-anchor="end">saved rbp</text><text class="txt c36-mono" x="285" y="69" text-anchor="middle">0x7ffe…</text><rect class="c36-badbox" x="170" y="82" width="230" height="30" rx="5"/><text class="lbl" x="160" y="102" text-anchor="end">canary</text><text class="txt c36-mono c36-badtxt" x="285" y="103" text-anchor="middle">AAAAAAAA</text><rect class="c36-hot" x="170" y="116" width="230" height="30" rx="5"/><text class="lbl c36-mono" x="160" y="136" text-anchor="end">buf[8..15]</text><text class="txt c36-mono" x="285" y="137" text-anchor="middle">AAAAAAAA</text><rect class="c36-hot" x="170" y="150" width="230" height="30" rx="5"/><text class="lbl c36-mono" x="160" y="170" text-anchor="end">buf[0..7]</text><text class="txt c36-mono" x="285" y="171" text-anchor="middle">AAAAAAAA</text><text class="lbl" x="420" y="28" text-anchor="start">higher addresses</text><text class="lbl" x="420" y="178" text-anchor="start">lower addresses</text><path class="axis" d="M434 154 L434 44"/><polygon class="ah" points="434,36 429.5,44 438.5,44"/><text class="lbl" x="446" y="103" text-anchor="start">strcpy writes this way</text></svg><p class="ds-deck__stepnote"><code>-fstack-protector-strong</code> places a <b>canary</b> below the saved data. It is checked before <code>ret</code>; a changed canary aborts the program.</p></div>
+          </div>
+          <p class="ds-deck__foot">A typical x86-64 layout, simplified; the exact layout is up to the compiler. Writing past <code>buf</code> is undefined behavior in any layout.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Bounded Replacements" data-section="From UB to Vulnerability">
+          <p class="ds-deck__kicker">From UB to Vulnerability</p>
+          <h2>Bounded Replacements</h2>
+          <div class="ds-deck__two c36-two3">
+            <table class="ds-deck__table c36-sm c36-tbl">
+              <thead><tr><th>Risky</th><th>Bounded</th></tr></thead>
+              <tbody>
+                <tr><td><code>gets(buf)</code></td><td><code>fgets(buf, sizeof buf, stdin)</code></td></tr>
+                <tr><td><code>strcpy(dst, src)</code></td><td><code>snprintf(dst, sizeof dst, "%s", src)</code></td></tr>
+                <tr><td><code>sprintf(buf, …)</code></td><td><code>snprintf(buf, sizeof buf, …)</code></td></tr>
+                <tr><td><code>scanf("%s", buf)</code></td><td><code>scanf("%15s", buf)</code> for <code>buf[16]</code></td></tr>
+                <tr><td><code>printf(user)</code></td><td><code>printf("%s", user)</code></td></tr>
+                <tr><td><code>malloc(n * size)</code></td><td><code>calloc(n, size)</code></td></tr>
+              </tbody>
+            </table>
+            <div>
+<pre class="c36-small"><span class="kw">const char</span> *input = "a very long user name";
+<span class="kw">char</span> name[8];
+<span class="kw">int</span> n = snprintf(name, <span class="kw">sizeof</span> name, "%s", input);
+printf("name = \"%s\", needed %d bytes\n",
+       name, n + 1);
+<span class="kw">if</span> ((size_t)n &gt;= <span class="kw">sizeof</span> name) {
+    puts("truncated: refuse or grow the buffer");
+}</pre>
+<pre class="c36-con">name = "a very ", needed 22 bytes
+truncated: refuse or grow the buffer</pre>
+              <p class="ds-deck__small c36-gap"><code>snprintf</code> never writes more than its size, always terminates, and returns the length it <b>wanted</b>.</p>
+            </div>
+          </div>
+          <p class="ds-deck__foot"><code>gets</code> was removed from the language in C11. <code>sizeof buf</code> gives the size only for an array, not for a pointer parameter. The fragment is from a complete program whose output was verified.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="The Allocation That Wraps" data-section="From UB to Vulnerability">
+          <p class="ds-deck__kicker">From UB to Vulnerability</p>
+          <h2>The Allocation That Wraps</h2>
+<pre><span class="cm">/* count comes from the network */</span>
+size_t bytes = count * <span class="kw">sizeof</span>(Record);      <span class="cm">/* can wrap */</span>
+Record *r = malloc(bytes);                  <span class="cm">/* far too small */</span>
+<span class="kw">for</span> (size_t i = 0; i &lt; count; i++) {
+    r[i] = read_record();                   <span class="cm">/* writes way past the end */</span>
+}</pre>
+          <div class="c36-fig"><svg class="ds-svg" viewBox="0 0 680 150" role="img" aria-label="count times 48 exceeds 2 to the 64 by 80 bytes; size_t cannot hold the excess and the result wraps to 80 bytes" style="max-width:660px"><text class="lbl" x="30" y="20" text-anchor="start">needed: 384 307 168 202 282 327 × 48 bytes</text><rect class="c36-node" x="30" y="28" width="560" height="30" rx="4"/><rect class="c36-badbox" x="590" y="28" width="26" height="30" rx="4"/><text class="lbl c36-badtxt" x="603" y="48" text-anchor="middle">+80</text><path class="axis" d="M590 22 L590 70"/><text class="lbl" x="584" y="84" text-anchor="end">2⁶⁴ (the limit of size_t)</text><path class="c36-bad" d="M603 60 L603 140 L35 140 L35 134"/><polygon class="c36-badah" points="35,127 30.5,135 39.5,135"/><rect class="c36-badbox" x="30" y="98" width="10" height="26" rx="2"/><text class="c36-badtxt" x="50" y="117" text-anchor="start">passed to malloc: 80 bytes</text></svg></div>
+          <ul class="ds-deck__small">
+            <li>With <code>sizeof(Record)</code> = 48 and <code>count</code> near <code>SIZE_MAX / 48</code>, the product wraps to a small number. <code>malloc</code> succeeds; the loop writes gigabytes of data the attacker chose.</li>
+            <li>Fix: <code>calloc(count, sizeof(Record))</code>, which must detect the overflow, or check <code>count &gt; SIZE_MAX / sizeof(Record)</code> first.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="The Format-String Bug" data-section="From UB to Vulnerability">
+          <p class="ds-deck__kicker">From UB to Vulnerability</p>
+          <h2>The Format-String Bug</h2>
+<pre class="c36-big">printf(user_input);              <span class="cm">/* catastrophic */</span>
+printf("%s", user_input);        <span class="cm">/* correct */</span></pre>
+          <ul class="c36-gap">
+            <li>If the input contains <code>%s</code>, <code>printf</code> reads an argument that was never passed.</li>
+            <li>If it contains <code>%n</code>, <code>printf</code> <strong>writes</strong> to an address taken from the stack. A remote-code-execution route since the 1990s.</li>
+          </ul>
+          <p class="c36-lbl c36-gap">Clang, <code>-Wformat-security</code>, on <code>print_broken</code> in the worked example</p>
+<pre class="c36-con">ub.c:86:12: <span class="c36-w">warning</span>: format string is not a string literal (potentially insecure) [-Wformat-security]
+   86 |     printf(user);                  /* -Wformat-security warns */
+      |            ^~~~
+ub.c:86:12: <span class="c36-n">note</span>: treat the string as an argument to avoid this</pre>
+          <p class="ds-deck__foot">GCC: <code>ub.c:86:5: warning: format not a string literal and no format arguments [-Wformat-security]</code>. The flag is not in <code>-Wall</code> or <code>-Wextra</code> in GCC; add it to week 29's warning profile.</p>
+        </section>
+
+        <!-- ============ DEFENSES ============ -->
+        <section class="ds-deck__slide" data-title="Defenses That Work" data-section="Defenses">
+          <p class="ds-deck__kicker">Defenses</p>
+          <h2>Defenses That Work</h2>
+          <table class="ds-deck__table c36-sm c36-tbl">
+            <thead><tr><th>Measure</th><th>Catches</th></tr></thead>
+            <tbody>
+              <tr><td><code>-fsanitize=undefined</code></td><td>Overflow, bad shifts, misalignment, at run time</td></tr>
+              <tr><td><code>-fsanitize=address</code></td><td>Overruns, use-after-free</td></tr>
+              <tr><td><code>-D_FORTIFY_SOURCE=2 -O2</code></td><td>Some overflows in library calls, cheaply</td></tr>
+              <tr><td><code>-fstack-protector-strong</code></td><td>Stack smashing, via a canary</td></tr>
+              <tr><td><code>-Wformat-security</code></td><td>Non-literal format strings</td></tr>
+              <tr><td><code>-fno-strict-aliasing</code></td><td>Disables the assumption; a workaround, not a fix</td></tr>
+              <tr><td><code>-ftrapv</code></td><td>Traps on signed overflow instead of assuming</td></tr>
+            </tbody>
+          </table>
+          <div class="ds-deck__callout">And the practices: validate every input at the boundary, bound every copy, use <code>calloc</code> for untrusted counts, prefer <code>snprintf</code>, set pointers to <code>NULL</code> after freeing, and treat every warning as a defect.</div>
+        </section>
+
+        <!-- ============ WORKED EXAMPLE ============ -->
+        <section class="ds-deck__slide" data-title="Worked Example: Six Experiments" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example · Correct at -O0, Broken at -O2</p>
+          <h2>One Program, Six Experiments</h2>
+          <div class="ds-deck__grid ds-deck__grid--3">
+            <div class="ds-deck__card c36-c"><span class="ds-deck__tag">1</span><strong>Signed overflow</strong><code>add_checked_broken</code> versus <code>add_checked</code>.</div>
+            <div class="ds-deck__card c36-c"><span class="ds-deck__tag">2</span><strong>Null checks</strong><code>deref_then_check</code> versus <code>check_then_deref</code>.</div>
+            <div class="ds-deck__card c36-c"><span class="ds-deck__tag">3</span><strong>Strict aliasing</strong>A cast, <code>memcpy</code>, and a union.</div>
+            <div class="ds-deck__card c36-c"><span class="ds-deck__tag">4</span><strong>Allocation size</strong><code>malloc(count * size)</code> versus a checked <code>calloc</code>.</div>
+            <div class="ds-deck__card c36-c"><span class="ds-deck__tag">5</span><strong>Format strings</strong><code>printf(user)</code> versus <code>printf("%s\n", user)</code>.</div>
+            <div class="ds-deck__card c36-c"><span class="ds-deck__tag">6</span><strong>Shifting too far</strong><code>1u &lt;&lt; 32</code> on a 32-bit type, and its guard.</div>
+          </div>
+<pre class="c36-gap">gcc -std=c17 -Wall -Wextra -Wformat-security -O0 -o ub0 ub.c
+gcc -std=c17 -Wall -Wextra -Wformat-security -O2 -o ub2 ub.c
+./ub0 &gt; out0.txt
+./ub2 &gt; out2.txt
+diff out0.txt out2.txt</pre>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Trace: add_checked" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example · Step through the code</p>
+          <h2>Code Trace: <code>add_checked</code></h2>
+          <div class="ds-trace ds-trace--top c36-trace">
+            <div class="ds-deck__steps">
+              <div class="ds-deck__step" data-line="11" data-vars="result=0" data-stack="main()" data-out=""><p class="ds-deck__stepnote"><code>result</code> starts at 0.</p></div>
+              <div class="ds-deck__step" data-line="3" data-vars="a=2147483647; b=1; INT_MAX - b=2147483646" data-stack="main() | add_checked(INT_MAX, 1, &amp;result)" data-out=""><p class="ds-deck__stepnote"><code>b &gt; 0</code>, and <code>a</code> &gt; 2147483646: the sum would not fit. Return false <b>before</b> adding anything.</p></div>
+              <div class="ds-deck__step" data-line="12" data-vars="result=0; ok1=false" data-stack="main()" data-out=""><p class="ds-deck__stepnote"><code>ok1</code> is false and <code>result</code> is untouched.</p></div>
+              <div class="ds-deck__step" data-line="3" data-vars="a=100; b=200; INT_MAX - b=2147483447" data-stack="main() | add_checked(100, 200, &amp;result)" data-out=""><p class="ds-deck__stepnote">100 is far below 2147483447: no overflow upward.</p></div>
+              <div class="ds-deck__step" data-line="4" data-vars="a=100; b=200" data-stack="main() | add_checked(100, 200, &amp;result)" data-out=""><p class="ds-deck__stepnote"><code>b &lt; 0</code> is false: no overflow downward either.</p></div>
+              <div class="ds-deck__step" data-line="5" data-vars="a=100; b=200; *out=300" data-stack="main() | add_checked(100, 200, &amp;result)" data-out=""><p class="ds-deck__stepnote">Only now is the addition performed; it is provably defined.</p></div>
+              <div class="ds-deck__step" data-line="13" data-vars="result=300; ok1=false; ok2=true" data-stack="main()" data-out=""><p class="ds-deck__stepnote"><code>ok2</code> is true; <code>result</code> holds 300.</p></div>
+              <div class="ds-deck__step" data-line="14" data-vars="result=300; ok1=false; ok2=true" data-stack="main()" data-out="0 1 300\n"><p class="ds-deck__stepnote"><code>bool</code> values print as 0 and 1.</p></div>
+            </div>
+<pre class="ds-trace__code"><span class="kw">static bool</span> add_checked(<span class="kw">int</span> a, <span class="kw">int</span> b, <span class="kw">int</span> *out)
+{
+    <span class="kw">if</span> (b &gt; 0 &amp;&amp; a &gt; INT_MAX - b) <span class="kw">return</span> false;
+    <span class="kw">if</span> (b &lt; 0 &amp;&amp; a &lt; INT_MIN - b) <span class="kw">return</span> false;
+    *out = a + b;
+    <span class="kw">return</span> true;
+}
+
+<span class="kw">int</span> main(<span class="kw">void</span>)
+{
+    <span class="kw">int</span> result = 0;
+    <span class="kw">bool</span> ok1 = add_checked(INT_MAX, 1, &amp;result);
+    <span class="kw">bool</span> ok2 = add_checked(100, 200, &amp;result);
+    printf("%d %d %d\n", ok1, ok2, result);
+    <span class="kw">return</span> 0;
+}</pre>
+            <div class="ds-trace__col">
+              <div class="ds-trace__vars"></div><div class="ds-trace__stack"></div><div class="ds-trace__out"></div>
+            </div>
+          </div>
+          <p class="ds-deck__foot">An excerpt of a complete program (with <code>&lt;stdio.h&gt;</code>, <code>&lt;limits.h&gt;</code>, <code>&lt;stdbool.h&gt;</code>); its output <code>0 1 300</code> was verified. The <code>add_checked</code> function is the one in the worked example.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Run It at Both Levels" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example · Real runs</p>
+          <h2>Run It at Both Levels</h2>
+          <div class="ds-deck__two c36-two">
+<pre class="c36-con">built at optimization level: optimized
+
+== 1. signed overflow ==
+  broken check, INT_MAX + 1 : rejected
+  correct check, INT_MAX + 1: rejected
+  correct check, 100 + 200  : accepted (300)
+  compile at -O2 and compare: the broken check may vanish
+
+== 2. null checks ==
+  check_then_deref(&amp;value) = 42
+  check_then_deref(NULL)   = -1
+  deref_then_check(NULL) is NOT called here: at -O2 the test
+  may be gone and it would simply crash
+
+== 3. strict aliasing ==
+  memcpy : 0x3F800000
+  union  : 0x3F800000
+  cast   : 0x3F800000  &lt;-- undefined behavior, works by luck
+  all three agree today; only two are guaranteed to</pre>
+            <ul class="ds-deck__small">
+              <li>Output of <code>./ub2</code> (first three parts). <code>diff</code> against <code>./ub0</code> shows only the first line.</li>
+              <li>The notes: on many <strong>GCC</strong> versions the “broken check” line differs; at <code>-O2</code> the test is removed.</li>
+              <li>With <strong>Clang</strong> both builds print “rejected”: the call with two constants is inlined and folded at compile time.</li>
+              <li>Hide the value from the compiler (<code>volatile</code>, <code>noinline</code>) and Clang deletes the check too: slide 7.</li>
+            </ul>
+          </div>
+          <p class="ds-deck__foot">Real output of <code>zig cc -std=c17 -Wall -Wextra -Wformat-security</code> at <code>-O0</code> (with <code>-fno-sanitize=undefined</code>, since zig enables UBSan by default there) and <code>-O2</code>.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Let the Sanitizer Name It" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example</p>
+          <h2>Let the Sanitizer Name It</h2>
+<pre>gcc -std=c17 -Wall -Wextra -g -fsanitize=undefined -o ubsan ub.c
+./ubsan</pre>
+          <p class="c36-lbl c36-gap">GCC / Clang on Linux (from the notes)</p>
+<pre class="c36-con c36-big">ub.c:12:15: <span class="c36-e">runtime error</span>: signed integer overflow: 2147483647 + 1
+            cannot be represented in type 'int'</pre>
+          <p class="c36-lbl c36-gap">zig cc on Windows (real run, path shortened)</p>
+<pre class="c36-con">thread 26604 panic: signed integer overflow: 2147483647 + 1 cannot be represented in type 'int'
+…\ub.c:12: 0x7ff7a2b014c8 in add_checked_broken (ub.obj)
+    int sum = a + b;               /* UB on overflow */</pre>
+          <ul class="ds-deck__small c36-gap">
+            <li>File, line, operation, and values. The program does not crash on its own; it just becomes wrong.</li>
+            <li>UBSan is the only practical way to find this class of bug, because nothing else reports it.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Parts 4 to 6: Real Output" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example · Real runs</p>
+          <h2>Parts 4 to 6: Real Output</h2>
+          <div class="ds-deck__two c36-two">
+<pre class="c36-con">== 4. allocation size overflow ==
+  requesting 384307168202282327 records of 48 bytes
+  count * sizeof wraps to 80 bytes
+  malloc(wrapped) : <span class="c36-no">SUCCEEDED</span>  &lt;-- a tiny buffer for a huge count
+  checked version : <span class="c36-ok">refused</span>
+
+== 5. format strings ==
+a normal message
+%s %s %s %n
+  the same string passed to printf() directly would read
+  arguments that were never pushed, and %n would WRITE
+
+== 6. shifting too far ==
+  1u &lt;&lt; 32 on a 32-bit type is undefined
+  guarded: refused, as it must be</pre>
+            <ul class="ds-deck__small">
+              <li><strong>4.</strong> <code>SIZE_MAX / 48 + 2</code> records: the product is 2<sup>64</sup> + 80, kept modulo 2<sup>64</sup> as <strong>80 bytes</strong>. <code>malloc</code> is glad to give 80 bytes.</li>
+              <li><code>calloc</code> is required to detect this and return <code>NULL</code>: the right allocator for any count from outside.</li>
+              <li><strong>5.</strong> Passed as data through <code>"%s\n"</code>, the string <code>"%s %s %s %n"</code> is harmless.</li>
+              <li><strong>6.</strong> The guard <code>shift_by &lt; 32</code> makes the shift defined.</li>
+            </ul>
+          </div>
+          <p class="ds-deck__foot">Real output of <code>./ub2</code> on a 64-bit system (<code>zig cc -O2</code>).</p>
+        </section>
+
+        <!-- ============ COMMON MISTAKES ============ -->
+        <section class="ds-deck__slide" data-title="Common Mistakes: Checks" data-section="Common Mistakes">
+          <p class="ds-deck__kicker">Common Mistakes</p>
+          <h2>Common Mistakes: Checks and Casts</h2>
+          <table class="ds-deck__table c36-sm">
+            <thead><tr><th>Mistake</th><th>What happens</th><th>Fix</th></tr></thead>
+            <tbody>
+              <tr><td><code>if (a + b &lt; a)</code> to detect overflow</td><td>Deleted by the optimizer</td><td>Check against <code>INT_MAX - b</code> first.</td></tr>
+              <tr><td>Null check after a dereference</td><td>Deleted by the optimizer</td><td>Check before.</td></tr>
+              <tr><td><code>*(int *)&amp;float_value</code></td><td>Strict-aliasing violation</td><td><code>memcpy</code> or a union.</td></tr>
+              <tr><td><code>-fno-strict-aliasing</code> as a fix</td><td>Hides the bug; costs performance</td><td>Fix the aliasing violation.</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Common Mistakes: Security" data-section="Common Mistakes">
+          <p class="ds-deck__kicker">Common Mistakes</p>
+          <h2>Common Mistakes: Sizes, Strings, Promises</h2>
+          <table class="ds-deck__table c36-sm">
+            <thead><tr><th>Mistake</th><th>What happens</th><th>Fix</th></tr></thead>
+            <tbody>
+              <tr><td><code>malloc(count * size)</code> with untrusted <code>count</code></td><td>Wraps; undersized buffer</td><td><code>calloc</code>, or check the division bound.</td></tr>
+              <tr><td><code>printf(user_string)</code></td><td>Information disclosure or memory write</td><td><code>printf("%s", …)</code>.</td></tr>
+              <tr><td><code>restrict</code> on pointers that may overlap</td><td>Undefined; silently wrong output</td><td>Only promise what you can guarantee.</td></tr>
+              <tr><td>“It works, so it must be correct”</td><td>Breaks on the next compiler version</td><td>Correctness is what the standard guarantees.</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <!-- ============ TRY IT ============ -->
+        <section class="ds-deck__slide" data-title="Try It: Which Category?" data-section="Try It">
+          <p class="ds-deck__kicker">Try It</p>
+          <h2>Try It: Which Category?</h2>
+          <p class="ds-deck__small">Unspecified, implementation-defined, or undefined? (<code>int</code> is 32 bits; <code>f</code> and <code>g</code> both print.)</p>
+          <ol type="a" class="ds-deck__small">
+            <li><code>printf("%d %d\n", f(), g());</code>: which of <code>f</code> and <code>g</code> runs first</li>
+            <li>The value of <code>sizeof(long)</code></li>
+            <li><code>int x = INT_MAX; x++;</code></li>
+            <li>The value of <code>-1 &gt;&gt; 1</code></li>
+            <li><code>int a[4]; a[4] = 0;</code></li>
+            <li><code>i = i++ + 1;</code></li>
+          </ol>
+          <details class="ds-deck__answers">
+            <summary>Show answers</summary>
+            <ol type="a">
+              <li>Unspecified: either order is allowed, and the compiler need not document which.</li>
+              <li>Implementation-defined: 8 on 64-bit Linux, 4 on 64-bit Windows; documented by each.</li>
+              <li>Undefined: signed overflow.</li>
+              <li>Implementation-defined: right-shifting a negative value (usually −1, an arithmetic shift).</li>
+              <li>Undefined: <code>a[4]</code> is one past the end.</li>
+              <li>Undefined: two unsequenced modifications of <code>i</code>.</li>
+            </ol>
+          </details>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Try It: -O0 or -O2?" data-section="Try It">
+          <p class="ds-deck__kicker">Try It</p>
+          <h2>Try It: What Does It Print at <code>-O0</code> and <code>-O2</code>?</h2>
+          <div class="ds-deck__two c36-two2">
+<pre class="c36-small"><span class="kw">#include</span> &lt;stdio.h&gt;
+<span class="kw">#include</span> &lt;limits.h&gt;
+
+__attribute__((noinline))
+<span class="kw">static int</span> will_wrap(<span class="kw">int</span> x) { <span class="kw">return</span> x + 1 &lt; x; }
+
+__attribute__((noinline))
+<span class="kw">static int</span> at_limit(<span class="kw">int</span> x) { <span class="kw">return</span> x == INT_MAX; }
+
+<span class="kw">int</span> main(<span class="kw">void</span>)
+{
+    <span class="kw">volatile int</span> v = INT_MAX;
+    printf("%d %d\n", will_wrap(v), at_limit(v));
+    <span class="kw">return</span> 0;
+}</pre>
+            <div>
+              <ol class="ds-deck__small">
+                <li>Predict the output of each build (Clang).</li>
+                <li>Which of the two functions is a correct way to ask “would <code>x + 1</code> overflow”?</li>
+              </ol>
+              <details class="ds-deck__answers">
+                <summary>Show answers</summary>
+                <ol>
+                  <li><code>-O0</code>: <code>1 1</code>. <code>-O2</code>: <code>0 1</code>. At <code>-O0</code> the addition happens to wrap; at <code>-O2</code> the compiler assumes <code>x + 1 &lt; x</code> is never true and returns 0.</li>
+                  <li><code>at_limit</code>: it compares before any arithmetic, so its answer does not depend on the optimization level.</li>
+                </ol>
+              </details>
+            </div>
+          </div>
+          <p class="ds-deck__foot">Verified with <code>zig cc -std=c17 -Wall -Wextra -fno-sanitize=undefined</code> at <code>-O0</code> and <code>-O2</code>.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Try It: Fix the Code" data-section="Try It">
+          <p class="ds-deck__kicker">Try It</p>
+          <h2>Try It: Three Defects</h2>
+          <div class="ds-deck__two c36-two">
+<pre class="c36-small"><span class="kw">void</span> save_name(<span class="kw">const char</span> *input)
+{
+    <span class="kw">char</span> name[16];
+    strcpy(name, input);
+    printf(name);
+    putchar('\n');
+}
+
+<span class="kw">int</span> *read_ids(size_t count)
+{
+    <span class="kw">int</span> *ids = malloc(count * <span class="kw">sizeof</span>(<span class="kw">int</span>));
+    <span class="kw">return</span> ids;
+}</pre>
+            <div>
+              <p class="ds-deck__small"><code>input</code> and <code>count</code> come from outside the program. Name the three defects and give a fix for each.</p>
+              <details class="ds-deck__answers">
+                <summary>Show answers</summary>
+                <ol>
+                  <li><code>strcpy</code> into 16 bytes: a buffer overflow for long input. Use <code>snprintf(name, sizeof name, "%s", input);</code>.</li>
+                  <li><code>printf(name)</code>: a format-string bug. Use <code>printf("%s\n", name);</code>.</li>
+                  <li><code>count * sizeof(int)</code> can wrap. Use <code>calloc(count, sizeof(int))</code>.</li>
+                </ol>
+              </details>
+            </div>
+          </div>
+          <p class="ds-deck__foot">Clang with <code>-Wformat-security</code> flags the <code>printf(name)</code> line; the other two compile silently.</p>
+        </section>
+
+        <!-- ============ SUMMARY ============ -->
+        <section class="ds-deck__slide" data-title="Summary" data-section="Summary">
+          <p class="ds-deck__kicker">Summary</p>
+          <h2>Summary</h2>
+          <ul>
+            <li>Unspecified: several choices; implementation-defined: one documented choice; undefined: <strong>no requirements</strong>.</li>
+            <li>The compiler may assume undefined behavior never happens, and deletes checks that rely on it.</li>
+            <li>Check <strong>before</strong> the operation: <code>a &gt; INT_MAX - b</code>, <code>p == NULL</code> before <code>*p</code>.</li>
+            <li>Strict aliasing: use <code>memcpy</code> or a union to reinterpret bytes; <code>restrict</code> is an unchecked promise.</li>
+            <li>Buffer overflow, format string, integer overflow, use after free, and off-by-one follow from the memory model.</li>
+            <li>Bounded copies, <code>snprintf</code>, <code>calloc</code> for untrusted counts, <code>printf("%s", …)</code>.</li>
+            <li>UBSan and ASan find what the program will not report; <code>-Wformat-security</code> and stack protection are one flag each.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Sources" data-section="Summary">
+          <p class="ds-deck__kicker">Summary</p>
+          <h2>Sources</h2>
+          <ul>
+            <li>ISO/IEC 9899:2018, <em>Programming languages — C</em> (C17): §3.4 (behavior categories), §6.5 ¶7 (aliasing), Annex J.2 (undefined behavior).</li>
+            <li>B. W. Kernighan and D. M. Ritchie, <em>The C Programming Language</em>, 2nd ed., Prentice Hall, 1988.</li>
+            <li>K. N. King, <em>C Programming: A Modern Approach</em>, 2nd ed., W. W. Norton, 2008.</li>
+            <li>cppreference.com, “Undefined behavior” (C language).</li>
+            <li>C. Lattner, “What Every C Programmer Should Know About Undefined Behavior”, LLVM Project Blog, 2011.</li>
+            <li>SEI CERT C Coding Standard, Carnegie Mellon University.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide ds-deck__slide--title" data-title="The End" data-section="">
+          <h1>The End</h1>
+          <div class="ds-deck__subtitle">Week 36: Undefined Behavior and Secure Coding</div>
+          <small>Next deck: <a href="Week_37_Portability_and_Machine_Model.html">Week 37: Portability and the Machine Model</a> · <a href="../Week_36_Undefined_Behavior_and_Secure_Coding.html">Lecture notes</a> · <a href="../Dictionary.html">Glossary</a> · <a href="https://github.com/sercankulcu/programming-with-c/tree/main/week36_undefined_behavior_and_secure_coding">Code for this week</a></small>
+        </section>
+
+      </div>
+
+      <div class="ds-deck__bar">
+        <button class="ds-deck__button" type="button" id="ds-deck-prev" aria-label="Previous slide">←</button>
+        <span class="ds-deck__counter" id="ds-deck-counter">1 / 1</span>
+        <button class="ds-deck__button" type="button" id="ds-deck-next" aria-label="Next slide">→</button>
+        <span class="ds-deck__section" id="ds-deck-section">Sercan KÜLCÜ. All rights reserved.</span>
+        <select class="ds-deck__select" id="ds-deck-jump" aria-label="Go to slide"></select>
+        <button class="ds-deck__button" type="button" id="ds-deck-full" aria-label="Full screen">⛶</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="deck/deck.js"></script>

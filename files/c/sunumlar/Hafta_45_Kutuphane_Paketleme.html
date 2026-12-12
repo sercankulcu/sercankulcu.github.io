@@ -1,0 +1,747 @@
+---
+layout: without-sidebar
+title: "Hafta 45: C Kütüphanelerini Paketlemek ve Dağıtmak"
+permalink: /files/c/sunumlar/Hafta_45_Kutuphane_Paketleme.html
+excerpt: "C ile Programlama dersi Hafta 45 sunumu: genel başlık, API ve ABI uyumluluğu, soname ve sembol görünürlüğü, kurulum düzeni ve pkg-config, kullanımdan kaldırma ve ABI'yi bilerek bozmak."
+lang: tr
+hreflang:
+  tr: /files/c/sunumlar/Hafta_45_Kutuphane_Paketleme.html
+  en: /files/c/slides/Week_45_Packaging_and_Distributing_Libraries.html
+seo_title: "Hafta 45: C Kütüphanelerini Paketlemek ve Dağıtmak · C ile Programlama Sunumu"
+og_image: https://sercankulcu.github.io/courses-pdfs/covers/programming-with-c.jpg
+resource: "Presentation"
+course:
+  name: "C ile Programlama"
+  url: "/teaching/programming-with-c/?lang=tr"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="../slides/deck/deck.css">
+<style>
+.ds-deck .c45-mono { font-family: ui-monospace, Consolas, monospace; }
+.ds-deck .ds-svg .c45-mono { font-family: ui-monospace, Consolas, monospace; }
+.ds-deck .ds-svg .c45-big { font-size: 16px; }
+.ds-deck .ds-svg .c45-huge { font-size: 24px; }
+.ds-deck .ds-svg .c45-sm { font-size: 14px; }
+.ds-deck .c45-hl rect, .ds-deck .c45-hl circle { transition: fill .2s ease; }
+.ds-deck .c45-at-1 .c45-s1, .ds-deck .c45-at-2 .c45-s2, .ds-deck .c45-at-3 .c45-s3, .ds-deck .c45-at-4 .c45-s4, .ds-deck .c45-at-5 .c45-s5, .ds-deck .c45-at-6 .c45-s6, .ds-deck .c45-at-7 .c45-s7, .ds-deck .c45-at-8 .c45-s8 { fill: var(--ds-hot); stroke: var(--ds-accent); stroke-width: 2.5; }
+.ds-deck .c45-at-1 .c45-a1, .ds-deck .c45-at-2 .c45-a2, .ds-deck .c45-at-3 .c45-a3, .ds-deck .c45-at-4 .c45-a4, .ds-deck .c45-at-5 .c45-a5, .ds-deck .c45-at-6 .c45-a6, .ds-deck .c45-at-7 .c45-a7, .ds-deck .c45-at-8 .c45-a8 { fill: var(--ds-accent); }
+.ds-deck .ds-svg .c45-on { fill: var(--ds-hot); stroke: var(--ds-accent); stroke-width: 2.5; }
+.ds-deck .ds-svg .c45-ok { fill: color-mix(in srgb, var(--ds-good) 22%, var(--ds-bg)); stroke: var(--ds-good); stroke-width: 2; }
+.ds-deck .ds-svg .c45-bad, .ds-deck .ds-svg .c45-badf { fill: color-mix(in srgb, var(--ds-bad) 22%, var(--ds-bg)); stroke: var(--ds-bad); stroke-width: 2; }
+.ds-deck .ds-svg .c45-dash { stroke-dasharray: 6 4; }
+.ds-deck .ds-svg .c45-dash2 { stroke-dasharray: 6 4; stroke: var(--ds-accent); }
+.ds-deck .ds-svg .c45-faint { opacity: .75; }
+.ds-deck .ds-svg .c45-acc { fill: var(--ds-accent); font-weight: 700; }
+.ds-deck .ds-svg .c45-okt { fill: var(--ds-good); font-weight: 700; }
+.ds-deck .ds-svg .c45-badt { fill: var(--ds-bad); font-weight: 700; }
+.ds-deck .ds-svg .c45-okl { stroke: var(--ds-good); }
+.ds-deck .ds-svg polygon.c45-okl { fill: var(--ds-good); }
+.ds-deck .ds-svg .c45-badl { stroke: var(--ds-bad); stroke-width: 3; }
+.ds-deck .ds-svg .c45-read { fill: none; stroke: var(--ds-accent); stroke-width: 2; stroke-dasharray: 4 3; }
+.ds-deck .ds-deck__slide pre.c45-con { border-style: dashed; background: var(--ds-surface-strong); font-size: 13px; line-height: 1.4; white-space: pre-wrap; }
+.ds-deck .c45-con mark { padding: 0 2px; border-radius: 4px; background: var(--ds-hot); color: var(--ds-text); }
+.ds-deck .ds-deck__slide pre.c45-anat { margin: 6px 0 2px; padding: 14px 16px; font-size: 17px; line-height: 1.6; }
+.ds-deck .c45-w { padding: 0 3px; border-radius: 4px; background: var(--ds-hot); font-weight: 700; }
+.ds-deck .c45-n { color: var(--ds-muted); font-weight: 700; }
+.ds-deck .c45-ok { color: var(--ds-good); font-weight: 700; }
+.ds-deck .c45-no { color: var(--ds-bad); font-weight: 700; }
+.ds-deck .c45-lbl { margin: 0 0 3px; color: var(--ds-muted); font-size: 12.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.ds-deck .c45-lbl code { text-transform: none; letter-spacing: 0; }
+.ds-deck .c45-gap { margin-top: 10px; }
+.ds-deck .c45-fig { display: flex; justify-content: center; margin: 6px 0 4px; }
+.ds-deck .c45-fig svg { width: 100%; height: auto; }
+.ds-deck .c45-steps .ds-deck__step { text-align: center; }
+.ds-deck .c45-steps .ds-deck__step svg { display: block; margin: 0 auto; width: 100%; height: auto; }
+.ds-deck .c45-steps .ds-deck__step pre { text-align: left; }
+.ds-deck .ds-deck__slide pre.c45-sm { font-size: 13px; line-height: 1.4; }
+.ds-deck .ds-deck__slide pre.c45-xs { font-size: 12px; line-height: 1.36; }
+.ds-deck .ds-deck__slide pre { tab-size: 4; }
+.ds-deck .ds-deck__card.c45-c { padding: 9px 12px; font-size: 15px; }
+.ds-deck .ds-deck__card.c45-c pre { margin-top: 6px; padding: 6px 8px; font-size: 13px; }
+.ds-deck .c45-two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.ds-deck .c45-twoL { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
+.ds-deck .c45-twoR { grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); }
+.ds-deck .c45-tbl { font-size: 14.5px; }
+.ds-deck .c45-tbl td, .ds-deck .c45-tbl th { padding: 5px 9px; }
+.ds-deck .c45-tbl td:first-child { white-space: nowrap; }
+.ds-deck .c45-tbl.c45-wrap td:first-child { white-space: normal; }
+.ds-deck .c45-tbl .c45-brk { color: var(--ds-bad); font-weight: 700; }
+.ds-deck .c45-tbl .c45-safe { color: var(--ds-good); font-weight: 700; }
+.ds-deck .c45-trace { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+.ds-deck .ds-deck__slide .c45-trace pre.ds-trace__code { font-size: 12px; }
+.ds-deck .c45-trace .ds-deck__stepnote { text-align: center; min-height: 42px; }
+.ds-deck .c45-trace .ds-trace__out pre { font-size: 12.5px; }
+</style>
+
+<div class="ds-deck" id="ds-deck" lang="tr">
+  <div class="ds-deck__screen" id="ds-deck-screen" tabindex="0" aria-roledescription="sunum" aria-label="Hafta 45: C Kütüphanelerini Paketlemek ve Dağıtmak sunumu">
+    <div class="ds-deck__stage" id="ds-deck-stage">
+      <div class="ds-deck__progress" aria-hidden="true"><span id="ds-deck-progress"></span></div>
+
+      <div class="ds-deck__viewport" aria-live="polite">
+
+        <!-- ============ BAŞLIK ============ -->
+        <section class="ds-deck__slide ds-deck__slide--title" data-title="Hafta 45: C Kütüphanelerini Paketlemek ve Dağıtmak" data-section="">
+          <h1>Hafta 45: C Kütüphanelerini Paketlemek ve Dağıtmak</h1>
+          <div class="ds-deck__subtitle">C ile Programlama</div>
+          <div class="ds-deck__agenda" aria-label="Hafta içeriği">
+            <span>Genel başlık</span><span>API ve ABI</span><span>soname</span><span>Sembol görünürlüğü</span>
+            <span>Kurulum ve pkg-config</span><span>Kullanımdan kaldırma</span><span>ABI'yi bilerek bozmak</span>
+          </div>
+          <small>Sercan KÜLCÜ · Giresun Üniversitesi</small>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Öğrenme Çıktıları" data-section="Giriş">
+          <p class="ds-deck__kicker">Giriş</p>
+          <h2>Öğrenme Çıktıları</h2>
+          <div class="ds-deck__grid ds-deck__grid--2">
+            <div class="ds-deck__card"><strong>Genel başlık</strong><p>Gerçeklemeyi kısıtlamayan bir genel başlık (public header) tasarlamak.</p></div>
+            <div class="ds-deck__card"><strong>API ve ABI</strong><p>API ile ABI uyumluluğunu ayırt edip bir değişikliği doğru sınıflandırmak.</p></div>
+            <div class="ds-deck__card"><strong>soname ve semboller</strong><p>Bir <code>soname</code> belirleyip hangi sembollerin dışa aktarılacağını denetlemek.</p></div>
+            <div class="ds-deck__card"><strong>Kurulum</strong><p>Geleneksel dizin düzenine kurmak ve bir <code>pkg-config</code> dosyası sağlamak.</p></div>
+            <div class="ds-deck__card"><strong>Kullanımdan kaldırma</strong><p>Mevcut kullanıcıları bozmadan bir işlevi kullanımdan kaldırmak (deprecate) ve silmek.</p></div>
+            <div class="ds-deck__card"><strong>Kod</strong><p>Bu haftanın programları ve deneyleri: <a href="https://github.com/sercankulcu/programming-with-c/tree/main/week45_packaging_and_distributing_c_libraries">week45 klasörü</a> (Makefile ile).</p></div>
+          </div>
+          <div class="ds-deck__callout">Yalnızca sizin derleyebildiğiniz bir kütüphane, olsa olsa bir kaynak dosyalar dizinidir. Kütüphaneyi, ona karşı önceden derlenmiş programları bozmadan sürümler boyunca kurulabilir tutmak ayrı bir sorundur; zorluğun büyük bölümü <b>ABI uyumluluğundan</b> kaynaklanır.</div>
+        </section>
+
+        <!-- ============ GENEL BAŞLIK ============ -->
+        <section class="ds-deck__slide" data-title="Genel Başlık: Giriş Kısmı" data-section="Genel Başlık">
+          <p class="ds-deck__kicker">Genel Başlık</p>
+          <h2>Genel Başlık: Giriş Kısmı</h2>
+          <p class="ds-deck__small">Kurulu bir başlıktaki her şey kullanıcılara verilmiş bir taahhüttür. Başlık ne kadar küçükse, sonradan değiştirilebilecek şeyler o kadar çok olur.</p>
+<pre class="c45-sm"><span class="kw">#ifndef</span> INTARRAY_H
+<span class="kw">#define</span> INTARRAY_H
+
+<span class="kw">#include</span> &lt;stddef.h&gt;
+<span class="kw">#include</span> &lt;stdbool.h&gt;
+
+<span class="kw">#ifdef</span> __cplusplus
+<span class="kw">extern</span> "C" {                          <span class="cm">/* week 46: C++ callers */</span>
+<span class="kw">#endif</span>
+
+<span class="kw">#define</span> INTARRAY_VERSION_MAJOR 2
+<span class="kw">#define</span> INTARRAY_VERSION_MINOR 3
+<span class="kw">#define</span> INTARRAY_VERSION_PATCH 0</pre>
+            <ul class="ds-deck__small c45-gap">
+              <li>Yalnızca <code>&lt;stddef.h&gt;</code> ve <code>&lt;stdbool.h&gt;</code>: başlık, <em>kendisinin</em> gereksindiğini (<code>size_t</code>, <code>bool</code>) ekler, fazlasını eklemez.</li>
+              <li><code>extern "C"</code> koruyucusu altı satır tutar ve kütüphanenin C++'tan kullanılabilmesini sağlar (46. hafta).</li>
+              <li>Üç sürüm makrosu, çağıranın <strong>hangi sürüme karşı derlendiğini</strong> gösterir.</li>
+            </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Dışa Aktarılan Bildirimler" data-section="Genel Başlık">
+          <p class="ds-deck__kicker">Genel Başlık</p>
+          <h2>Dışa Aktarılan Bildirimler</h2>
+<pre class="c45-sm"><span class="kw">#if</span> defined(INTARRAY_BUILD) &amp;&amp; defined(__GNUC__)
+<span class="kw">#define</span> INTARRAY_API __attribute__((visibility("default")))
+<span class="kw">#else</span>
+<span class="kw">#define</span> INTARRAY_API
+<span class="kw">#endif</span>
+
+<span class="kw">typedef</span> <span class="kw">struct</span> IntArray IntArray;     <span class="cm">/* opaque: no layout promised */</span>
+
+INTARRAY_API IntArray *intarray_create(size_t initial_capacity);
+INTARRAY_API <span class="kw">void</span>      intarray_destroy(IntArray *a);
+INTARRAY_API <span class="kw">bool</span>      intarray_push(IntArray *a, <span class="kw">int</span> value);
+INTARRAY_API size_t    intarray_count(<span class="kw">const</span> IntArray *a);
+
+INTARRAY_API <span class="kw">const</span> <span class="kw">char</span> *intarray_version_string(<span class="kw">void</span>);</pre>
+          <ul class="ds-deck__small c45-gap">
+            <li>Kütüphane <code>-fvisibility=hidden -DINTARRAY_BUILD</code> ile derlenir; bu yüzden her genel bildirim kendini görünür olarak işaretler. Başlığı kullananlar <code>INTARRAY_API</code> makrosunu <strong>boş</strong> görür.</li>
+            <li><code>typedef struct IntArray IntArray;</code> türü üyeleri olmadan bildirir: <strong>opak</strong> bir tür; hiçbir düzen taahhüt edilmez.</li>
+            <li>Başlıktaki açıklama satırları aynı üç noktayı anlatır; burada gösterilmemiştir.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Genel Başlık Kuralları" data-section="Genel Başlık">
+          <p class="ds-deck__kicker">Genel Başlık</p>
+          <h2>Genel Başlık Kuralları</h2>
+          <table class="ds-deck__table c45-tbl c45-wrap">
+            <thead><tr><th>Kural</th><th>Neden</th></tr></thead>
+            <tbody>
+              <tr><td>Her genel adı önekleyin</td><td>C'de ad alanı yoktur; <code>intarray_</code> öneki onun yerini tutar.</td></tr>
+              <tr><td>Mümkün olan her yerde opak tür</td><td>Düzen kütüphanede kalır (28. hafta).</td></tr>
+              <tr><td>Yalnızca başlığın kendi ihtiyacını ekleyin</td><td><code>&lt;stdio.h&gt;</code>'i eklemek onu her kullanıcının koduna da eklemek demektir.</td></tr>
+              <tr><td><code>static</code> ya da <code>inline</code> tanım koymayın</td><td>Bir çağıran bunları kendi koduna derlediği anda ABI'nin parçası olurlar.</td></tr>
+              <tr><td>Sürüm makroları <em>ve</em> çalışma zamanı erişimcisi</td><td>Makro hangi sürüme karşı derlendiğini, fonksiyon hangi sürümün yüklü olduğunu gösterir.</td></tr>
+              <tr><td><code>extern "C"</code> koruyucusu</td><td>Altı satır tutar; kütüphane C++'tan kullanılabilir.</td></tr>
+            </tbody>
+          </table>
+          <div class="ds-deck__callout c45-gap"><code>INTARRAY_VERSION_MINOR</code> derleme zamanında çağıranın içine gömülür; <code>intarray_version_string()</code> ise gerçekte yüklenen paylaşılan kütüphanenin sürümünü bildirir. İkisi uyuşmuyorsa bir dağıtım sorunu vardır; yalnızca biri bulunursa bu sorun algılanamaz.</div>
+        </section>
+
+        <!-- ============ API VE ABI ============ -->
+        <section class="ds-deck__slide" data-title="API ve ABI" data-section="API ve ABI">
+          <p class="ds-deck__kicker">API ve ABI</p>
+          <h2>API ve ABI</h2>
+          <table class="ds-deck__table c45-tbl">
+            <thead><tr><th></th><th>API</th><th>ABI</th></tr></thead>
+            <tbody>
+              <tr><td>Uyumlu olmak</td><td>Mevcut kaynak hâlâ derleniyor</td><td>Mevcut <em>ikili dosyalar</em> hâlâ çalışıyor</td></tr>
+              <tr><td>Şunlarla bozulur</td><td>Bir fonksiyonu silmek, bir imzayı değiştirmek</td><td>Düzeni, boyutu ya da çağrı kuralını değiştiren her şey</td></tr>
+              <tr><td>Algılanma</td><td>Derleme zamanında, derleyici hatasıyla</td><td>Çalışma zamanında, bellek bozulması olarak</td></tr>
+            </tbody>
+          </table>
+          <p class="c45-gap">ABI uyumluluğunu korumak daha zordur, çünkü kırılmalar <strong>başlığın metninde görünmez</strong>.</p>
+          <div class="ds-deck__callout"><b>En tehlikeli durum, API'yi kırmayan bir ABI kırılmasıdır.</b> Kullanıcının kodu hâlâ derlenir; bu yüzden hiçbir uyarı alınmaz. Mevcut ikili dosya yeni kütüphaneyi yükler, eski boyutu ayırır ve her nesnenin sonunun ötesine yazar. Belirti, yeniden derlenmemiş ve değişmemiş kodda bellek bozulmasıdır.</div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Bir Değişikliği Sınıflandırmak" data-section="API ve ABI">
+          <p class="ds-deck__kicker">API ve ABI</p>
+          <h2>Bir Değişikliği Sınıflandırmak</h2>
+          <table class="ds-deck__table c45-tbl">
+            <thead><tr><th>Değişiklik</th><th>API</th><th>ABI</th></tr></thead>
+            <tbody>
+              <tr><td>Yeni bir fonksiyon eklemek</td><td class="c45-safe">güvenli</td><td class="c45-safe">güvenli</td></tr>
+              <tr><td><em>Opak</em> bir yapıya üye eklemek</td><td class="c45-safe">güvenli</td><td class="c45-safe">güvenli</td></tr>
+              <tr><td>Başlıktaki bir yapıya üye eklemek</td><td class="c45-safe">güvenli</td><td><span class="c45-brk">KIRILIR</span>: boyut değişir</td></tr>
+              <tr><td>Görünür yapının üye sırasını değiştirmek</td><td class="c45-safe">güvenli</td><td><span class="c45-brk">KIRILIR</span>: ofsetler değişir</td></tr>
+              <tr><td>Ortaya bir sabit eklemek</td><td class="c45-safe">güvenli</td><td><span class="c45-brk">KIRILIR</span>: değerler kayar</td></tr>
+              <tr><td>Parametreyi <code>int</code>'ten <code>long</code>'a çevirmek</td><td>çoğunlukla güvenli</td><td class="c45-brk">KIRILIR</td></tr>
+              <tr><td>Bir parametre eklemek</td><td class="c45-brk">KIRILIR</td><td class="c45-brk">KIRILIR</td></tr>
+              <tr><td>Döndürülen yapıda <code>int</code>'i <code>size_t</code> yapmak</td><td class="c45-safe">güvenli</td><td class="c45-brk">KIRILIR</td></tr>
+              <tr><td>Bir fonksiyonu yeniden adlandırmak</td><td class="c45-brk">KIRILIR</td><td class="c45-brk">KIRILIR</td></tr>
+              <tr><td>Bir fonksiyonu <code>static</code> yapmak</td><td class="c45-brk">KIRILIR</td><td class="c45-brk">KIRILIR</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Opak Türlerin Yararı" data-section="API ve ABI">
+          <p class="ds-deck__kicker">API ve ABI</p>
+          <h2>Opak Türlerin Yararı</h2>
+          <div class="c45-fig"><svg class="ds-svg " viewBox="0 0 700 150" role="img" aria-label="Görünür yapıda çağıranın ikili dosyası ofseti ve boyutu içerir; opak türde yalnızca bir işaretçi tutar" style="max-width:680px"><text class="lbl c45-acc" x="170" y="18" text-anchor="middle">görünür yapı</text><text class="lbl c45-acc" x="530" y="18" text-anchor="middle">opak tür</text><rect class="box" x="20" y="30" width="140" height="92" rx="9"/><text class="txt c45-sm" x="90" y="52" text-anchor="middle">app ikili dosyası</text><text class="lbl c45-mono" x="90" y="78" text-anchor="middle">sizeof = 24</text><text class="lbl c45-mono" x="90" y="100" text-anchor="middle">count → ofset 8</text><rect class="box" x="200" y="30" width="140" height="92" rx="9"/><text class="txt c45-sm" x="270" y="52" text-anchor="middle">kütüphane</text><text class="lbl c45-mono" x="270" y="78" text-anchor="middle">struct IntArray</text><text class="lbl c45-mono" x="270" y="100" text-anchor="middle">data · count · cap</text><path class="c45-read" d="M162 76 L198 76"/><rect class="box" x="380" y="30" width="140" height="92" rx="9"/><text class="txt c45-sm" x="450" y="52" text-anchor="middle">app ikili dosyası</text><text class="lbl" x="450" y="82" text-anchor="middle">yalnızca IntArray *</text><rect class="box" x="560" y="30" width="130" height="92" rx="9"/><text class="txt c45-sm" x="625" y="52" text-anchor="middle">kütüphane</text><text class="lbl c45-mono" x="625" y="78" text-anchor="middle">struct IntArray</text><text class="lbl" x="625" y="100" text-anchor="middle">(gizli)</text><path class="line" d="M522 76 L551 76"/><polygon class="ah" points="558,76 549,80.5 549,71.5"/><text class="lbl c45-mono" x="540" y="140" text-anchor="middle">intarray_count(a)</text><path class="axis" d="M360 26 L360 130"/></svg></div>
+          <ul class="c45-gap">
+            <li>Tanım görünürse çağıranın derlenmiş kodu yapının <strong>boyutunu</strong> ve kullandığı her <strong>ofseti</strong> içerir. Bu sayılar artık ABI'nin parçasıdır.</li>
+            <li>Opak türde çağıran yapıyı hiç ayırmaz ve ofset hesaplamaz; her erişim kütüphane fonksiyonları üzerinden yapılır.</li>
+            <li>Bu yüzden üyeler istenildiği zaman eklenebilir, silinebilir ve yeniden sıralanabilir. Tablonun ikinci ve üçüncü satırları opak türlerin yeterli gerekçesidir.</li>
+          </ul>
+        </section>
+
+        <!-- ============ SONAME VE GÖRÜNÜRLÜK ============ -->
+        <section class="ds-deck__slide" data-title="Üç Ad, Üç Görev" data-section="soname ve Görünürlük">
+          <p class="ds-deck__kicker">soname ve Görünürlük · Adım adım</p>
+          <h2>Üç Ad, Üç Görev</h2>
+<pre class="c45-sm">gcc -shared -Wl,-soname,libintarray.so.2 \
+    -o libintarray.so.2.3.0 intarray.o
+
+ln -sf libintarray.so.2.3.0 libintarray.so.2      <span class="cm"># runtime link</span>
+ln -sf libintarray.so.2     libintarray.so        <span class="cm"># build-time link</span></pre>
+          <div class="ds-deck__steps c45-steps c45-gap">
+            <div class="ds-deck__step"><svg class="ds-svg c45-hl c45-at-1" viewBox="0 0 700 150" role="img" aria-label="Üç ad zincir hâlinde bağlıdır: libintarray.so, libintarray.so.2'ye; o da gerçek dosya libintarray.so.2.3.0'a işaret eder" style="max-width:680px"><rect class="box c45-s1 c45-dash" x="10" y="46" width="200" height="44" rx="9"/><text class="txt c45-mono" x="110" y="74" text-anchor="middle">libintarray.so</text><text class="lbl c45-mono" x="110" y="34" text-anchor="middle">-lintarray</text><text class="lbl" x="110" y="112" text-anchor="middle">bağlayıcı, derleme zamanında</text><rect class="box c45-s2 c45-dash" x="250" y="46" width="200" height="44" rx="9"/><text class="txt c45-mono" x="350" y="74" text-anchor="middle">libintarray.so.2</text><text class="lbl" x="350" y="34" text-anchor="middle">soname</text><text class="lbl" x="350" y="112" text-anchor="middle">dinamik yükleyici, çalışma zamanında</text><path class="line" d="M212 68 L241 68"/><polygon class="ah" points="248,68 239,72.5 239,63.5"/><rect class="box c45-s3" x="490" y="46" width="200" height="44" rx="9"/><text class="txt c45-mono" x="590" y="74" text-anchor="middle">libintarray.so.2.3.0</text><text class="lbl" x="590" y="34" text-anchor="middle">gerçek dosya</text><text class="lbl" x="590" y="112" text-anchor="middle">dosya sistemi</text><path class="line" d="M452 68 L481 68"/><polygon class="ah" points="488,68 479,72.5 479,63.5"/><text class="lbl c45-faint" x="230" y="140" text-anchor="middle">sembolik bağ</text><text class="lbl c45-faint" x="470" y="140" text-anchor="middle">sembolik bağ</text></svg><p class="ds-deck__stepnote"><code>libintarray.so</code>: derleme zamanında <b>bağlayıcı</b>, <code>-lintarray</code> seçeneğini görünce bu adı arar.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg c45-hl c45-at-2" viewBox="0 0 700 150" role="img" aria-label="Üç ad zincir hâlinde bağlıdır: libintarray.so, libintarray.so.2'ye; o da gerçek dosya libintarray.so.2.3.0'a işaret eder" style="max-width:680px"><rect class="box c45-s1 c45-dash" x="10" y="46" width="200" height="44" rx="9"/><text class="txt c45-mono" x="110" y="74" text-anchor="middle">libintarray.so</text><text class="lbl c45-mono" x="110" y="34" text-anchor="middle">-lintarray</text><text class="lbl" x="110" y="112" text-anchor="middle">bağlayıcı, derleme zamanında</text><rect class="box c45-s2 c45-dash" x="250" y="46" width="200" height="44" rx="9"/><text class="txt c45-mono" x="350" y="74" text-anchor="middle">libintarray.so.2</text><text class="lbl" x="350" y="34" text-anchor="middle">soname</text><text class="lbl" x="350" y="112" text-anchor="middle">dinamik yükleyici, çalışma zamanında</text><path class="line" d="M212 68 L241 68"/><polygon class="ah" points="248,68 239,72.5 239,63.5"/><rect class="box c45-s3" x="490" y="46" width="200" height="44" rx="9"/><text class="txt c45-mono" x="590" y="74" text-anchor="middle">libintarray.so.2.3.0</text><text class="lbl" x="590" y="34" text-anchor="middle">gerçek dosya</text><text class="lbl" x="590" y="112" text-anchor="middle">dosya sistemi</text><path class="line" d="M452 68 L481 68"/><polygon class="ah" points="488,68 479,72.5 479,63.5"/><text class="lbl c45-faint" x="230" y="140" text-anchor="middle">sembolik bağ</text><text class="lbl c45-faint" x="470" y="140" text-anchor="middle">sembolik bağ</text></svg><p class="ds-deck__stepnote"><code>libintarray.so.2</code>: <b>soname</b>. Bağlanan her programın içine kaydedilir; çalışma zamanında dinamik yükleyici bu adı açar.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg c45-hl c45-at-3" viewBox="0 0 700 150" role="img" aria-label="Üç ad zincir hâlinde bağlıdır: libintarray.so, libintarray.so.2'ye; o da gerçek dosya libintarray.so.2.3.0'a işaret eder" style="max-width:680px"><rect class="box c45-s1 c45-dash" x="10" y="46" width="200" height="44" rx="9"/><text class="txt c45-mono" x="110" y="74" text-anchor="middle">libintarray.so</text><text class="lbl c45-mono" x="110" y="34" text-anchor="middle">-lintarray</text><text class="lbl" x="110" y="112" text-anchor="middle">bağlayıcı, derleme zamanında</text><rect class="box c45-s2 c45-dash" x="250" y="46" width="200" height="44" rx="9"/><text class="txt c45-mono" x="350" y="74" text-anchor="middle">libintarray.so.2</text><text class="lbl" x="350" y="34" text-anchor="middle">soname</text><text class="lbl" x="350" y="112" text-anchor="middle">dinamik yükleyici, çalışma zamanında</text><path class="line" d="M212 68 L241 68"/><polygon class="ah" points="248,68 239,72.5 239,63.5"/><rect class="box c45-s3" x="490" y="46" width="200" height="44" rx="9"/><text class="txt c45-mono" x="590" y="74" text-anchor="middle">libintarray.so.2.3.0</text><text class="lbl" x="590" y="34" text-anchor="middle">gerçek dosya</text><text class="lbl" x="590" y="112" text-anchor="middle">dosya sistemi</text><path class="line" d="M452 68 L481 68"/><polygon class="ah" points="488,68 479,72.5 479,63.5"/><text class="lbl c45-faint" x="230" y="140" text-anchor="middle">sembolik bağ</text><text class="lbl c45-faint" x="470" y="140" text-anchor="middle">sembolik bağ</text></svg><p class="ds-deck__stepnote"><code>libintarray.so.2.3.0</code>: <b>gerçek dosya</b>. Öteki iki ad sembolik bağdır; her araç zinciri yalnızca ihtiyaç duyduğu noktaya kadar izler.</p></div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Yalnızca Ana Sürüm" data-section="soname ve Görünürlük">
+          <p class="ds-deck__kicker">soname ve Görünürlük · Adım adım</p>
+          <h2>soname Yalnızca Ana Sürümü İçerir</h2>
+          <div class="ds-deck__steps c45-steps">
+            <div class="ds-deck__step"><svg class="ds-svg " viewBox="0 0 700 190" role="img" aria-label="soname ile sürüm yükseltme: 2.4.0, 2.3.0'ın yerini alır; 3.0.0 ayrı bir soname ile yanına kurulur" style="max-width:680px"><text class="lbl" x="85" y="20" text-anchor="middle">programın kaydı</text><text class="lbl" x="345" y="20" text-anchor="middle">soname (bağ)</text><text class="lbl" x="605" y="20" text-anchor="middle">gerçek dosya</text><rect class="box" x="10" y="36" width="150" height="56" rx="9"/><text class="txt" x="85" y="60" text-anchor="middle">app (eski)</text><text class="lbl c45-mono" x="85" y="80" text-anchor="middle">lib….so.2</text><rect class="box c45-dash" x="250" y="44" width="190" height="40" rx="9"/><text class="txt c45-mono" x="345" y="69" text-anchor="middle">libintarray.so.2</text><rect class="box" x="520" y="44" width="170" height="40" rx="9"/><text class="txt c45-mono" x="605" y="69" text-anchor="middle">libintarray.so.2.3.0</text><path class="line" d="M162 64 L241 64"/><polygon class="ah" points="248,64 239,68.5 239,59.5"/><path class="line" d="M442 64 L511 64"/><polygon class="ah" points="518,64 509,68.5 509,59.5"/></svg><p class="ds-deck__stepnote">Program 2.3.0'a karşı bağlandı. Kaydettiği ad tam sürüm değil, <code>libintarray.so.2</code>'dir.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg " viewBox="0 0 700 190" role="img" aria-label="soname ile sürüm yükseltme: 2.4.0, 2.3.0'ın yerini alır; 3.0.0 ayrı bir soname ile yanına kurulur" style="max-width:680px"><text class="lbl" x="85" y="20" text-anchor="middle">programın kaydı</text><text class="lbl" x="345" y="20" text-anchor="middle">soname (bağ)</text><text class="lbl" x="605" y="20" text-anchor="middle">gerçek dosya</text><rect class="box" x="10" y="36" width="150" height="56" rx="9"/><text class="txt" x="85" y="60" text-anchor="middle">app (eski)</text><text class="lbl c45-mono" x="85" y="80" text-anchor="middle">lib….so.2</text><rect class="box c45-dash" x="250" y="44" width="190" height="40" rx="9"/><text class="txt c45-mono" x="345" y="69" text-anchor="middle">libintarray.so.2</text><rect class="box c45-on" x="520" y="44" width="170" height="40" rx="9"/><text class="txt c45-mono" x="605" y="69" text-anchor="middle">libintarray.so.2.4.0</text><path class="line" d="M162 64 L241 64"/><polygon class="ah" points="248,64 239,68.5 239,59.5"/><path class="line" d="M442 64 L511 64"/><polygon class="ah" points="518,64 509,68.5 509,59.5"/><text class="lbl c45-acc" x="605" y="112" text-anchor="middle">2.3.0 → 2.4.0</text></svg><p class="ds-deck__stepnote"><b>2.4.0</b> kurulunca <code>.so.2</code> bağı yeni dosyayı gösterir. Mevcut programlar yeniden bağlanmadan yeni sürümü kendiliğinden kullanır.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg " viewBox="0 0 700 190" role="img" aria-label="soname ile sürüm yükseltme: 2.4.0, 2.3.0'ın yerini alır; 3.0.0 ayrı bir soname ile yanına kurulur" style="max-width:680px"><text class="lbl" x="85" y="20" text-anchor="middle">programın kaydı</text><text class="lbl" x="345" y="20" text-anchor="middle">soname (bağ)</text><text class="lbl" x="605" y="20" text-anchor="middle">gerçek dosya</text><rect class="box" x="10" y="36" width="150" height="56" rx="9"/><text class="txt" x="85" y="60" text-anchor="middle">app (eski)</text><text class="lbl c45-mono" x="85" y="80" text-anchor="middle">lib….so.2</text><rect class="box c45-dash" x="250" y="44" width="190" height="40" rx="9"/><text class="txt c45-mono" x="345" y="69" text-anchor="middle">libintarray.so.2</text><rect class="box" x="520" y="44" width="170" height="40" rx="9"/><text class="txt c45-mono" x="605" y="69" text-anchor="middle">libintarray.so.2.4.0</text><path class="line" d="M162 64 L241 64"/><polygon class="ah" points="248,64 239,68.5 239,59.5"/><path class="line" d="M442 64 L511 64"/><polygon class="ah" points="518,64 509,68.5 509,59.5"/><rect class="box" x="10" y="126" width="150" height="56" rx="9"/><text class="txt" x="85" y="150" text-anchor="middle">app (yeni)</text><text class="lbl c45-mono" x="85" y="170" text-anchor="middle">lib….so.3</text><rect class="box c45-dash" x="250" y="134" width="190" height="40" rx="9"/><text class="txt c45-mono" x="345" y="159" text-anchor="middle">libintarray.so.3</text><rect class="box c45-on" x="520" y="134" width="170" height="40" rx="9"/><text class="txt c45-mono" x="605" y="159" text-anchor="middle">libintarray.so.3.0.0</text><path class="line" d="M162 154 L241 154"/><polygon class="ah" points="248,154 239,158.5 239,149.5"/><path class="line" d="M442 154 L511 154"/><polygon class="ah" points="518,154 509,158.5 509,149.5"/></svg><p class="ds-deck__stepnote"><b>3.0.0</b>'ın soname'i <code>libintarray.so.3</code>'tür. 2. sürümün yerini almaz, <b>yanına</b> kurulur; eski ve yeni programlar kendi sürümlerini bulur.</p></div>
+          </div>
+          <div class="ds-deck__callout c45-gap">Bir sistem birbiriyle uyumsuz iki sürümü aynı anda bu sayede tutabilir. Bir ABI kırılmasının ana sürümü değiştirmesi bu yüzden zorunludur.</div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Yalnızca İstenen Sembolleri Dışa Aktarmak" data-section="soname ve Görünürlük">
+          <p class="ds-deck__kicker">soname ve Görünürlük</p>
+          <h2>Yalnızca İstenen Sembolleri Dışa Aktarmak</h2>
+          <p>Varsayılan olarak <code>static</code> olmayan her sembol dışa aktarılır. Bu durumda iç yardımcı fonksiyonlar, istenmese bile ABI'nin parçası olur.</p>
+          <p class="c45-lbl c45-gap">Varsayılan olarak gizlemek</p>
+<pre class="c45-sm">gcc -fvisibility=hidden -fPIC -c intarray.c       <span class="cm"># hide by default</span></pre>
+          <p class="c45-lbl c45-gap">Genel arayüzü işaretlemek</p>
+<pre class="c45-sm"><span class="kw">#define</span> INTARRAY_API __attribute__((visibility("default")))
+
+INTARRAY_API IntArray *intarray_create(size_t capacity);</pre>
+          <p class="ds-deck__foot">29. haftadaki <code>static</code> anahtar sözcüğü ile bu seçenek, dışa aktarılan listeyi kısa tutmaya yarayan iki mekanizmadır.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Sürüm Betiği" data-section="soname ve Görünürlük">
+          <p class="ds-deck__kicker">soname ve Görünürlük</p>
+          <h2>Ya da Listelemek: Sürüm Betiği</h2>
+          <div class="ds-deck__two c45-twoR">
+<pre class="c45-sm"><span class="cm">/* intarray.map */</span>
+INTARRAY_2 {
+    global:
+        intarray_create;
+        intarray_destroy;
+        intarray_push;
+        intarray_count;
+        intarray_version_string;
+    local:
+        *;
+};</pre>
+            <ul class="ds-deck__small">
+              <li><code>global:</code> beş genel fonksiyon.</li>
+              <li><code>local: *;</code> geri kalan her şey gizlenir.</li>
+              <li>Liste farklı derleyicilerde çalışır; kaynaktaki bir özniteliğe bağlı değildir.</li>
+              <li><code>INTARRAY_2</code>, 2. ana sürüme ait sembol sürümünün adıdır.</li>
+            </ul>
+          </div>
+<pre class="c45-sm c45-gap">gcc -shared -Wl,--version-script=intarray.map -o libintarray.so.2.3.0 …</pre>
+          <p class="c45-lbl c45-gap">Sonucu varsaymak yerine doğrulamak</p>
+<pre class="c45-sm">nm -D --defined-only libintarray.so.2.3.0 | grep ' T '</pre>
+          <p class="ds-deck__foot">Bu listedeki her sembol bir taahhüttür. Denetimin çıktısı çözümlü örnekteki <code>make check</code> slaytındadır.</p>
+        </section>
+
+        <!-- ============ KURULUM ============ -->
+        <section class="ds-deck__slide" data-title="Kurulum Düzeni" data-section="Kurulum">
+          <p class="ds-deck__kicker">Kurulum</p>
+          <h2>Kurulum Düzeni</h2>
+          <table class="ds-deck__table c45-tbl">
+            <thead><tr><th>Gittiği yer</th><th>Ne</th></tr></thead>
+            <tbody>
+              <tr><td><code>$(prefix)/include/</code></td><td>Genel başlıklar</td></tr>
+              <tr><td><code>$(prefix)/lib/</code></td><td><code>.so</code>, <code>.a</code> ve sembolik bağlar</td></tr>
+              <tr><td><code>$(prefix)/lib/pkgconfig/</code></td><td><code>.pc</code> dosyası</td></tr>
+              <tr><td><code>$(prefix)/share/doc/</code></td><td>README, lisans, değişiklik günlüğü (changelog)</td></tr>
+            </tbody>
+          </table>
+          <div class="c45-fig c45-gap"><svg class="ds-svg " viewBox="0 0 700 102" role="img" aria-label="Kurulum yolu dört parçadan oluşur: DESTDIR, prefix, lib dizini ve dosya adı" style="max-width:680px"><rect class="box c45-on" x="146.0" y="26" width="114.0" height="38" rx="4"/><text class="txt c45-mono c45-big" x="203" y="51" text-anchor="middle">/tmp/stage</text><rect class="box" x="260.0" y="26" width="56.4" height="38" rx="4"/><text class="txt c45-mono c45-big" x="288.2" y="51" text-anchor="middle">/usr</text><rect class="box" x="316.4" y="26" width="56.4" height="38" rx="4"/><text class="txt c45-mono c45-big" x="344.6" y="51" text-anchor="middle">/lib</text><rect class="box" x="372.8" y="26" width="181.2" height="38" rx="4"/><text class="txt c45-mono c45-big" x="463.4" y="51" text-anchor="middle">/libintarray.so.2</text><path class="axis" d="M149.0 22 L149.0 16 L257.0 16 L257.0 22"/><text class="lbl" x="203" y="10" text-anchor="middle">DESTDIR (yalnız paketlemede)</text><path class="axis" d="M263.0 70 L263.0 78 L369.8 78 L369.8 70"/><text class="lbl" x="316.4" y="96" text-anchor="middle">libdir = $(prefix)/lib</text><path class="axis" d="M375.8 22 L375.8 16 L551.0 16 L551.0 22"/><text class="lbl" x="463.4" y="10" text-anchor="middle">dosya</text></svg></div>
+          <ul class="ds-deck__small">
+            <li><code>prefix</code> varsayılan olarak <code>/usr/local</code>'dır; dağıtımlar bunu <code>/usr</code> yapar.</li>
+            <li>Paketleyiciler iki kural ister: kurulumu geçici bir kök dizine yönlendiren <code>DESTDIR</code>'e uyulmalı ve <code>$(DESTDIR)$(prefix)</code> dışına hiçbir şey yazılmamalıdır.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="pkg-config Dosyası" data-section="Kurulum">
+          <p class="ds-deck__kicker">Kurulum</p>
+          <h2><code>pkg-config</code> Dosyası</h2>
+          <div class="ds-deck__two c45-two">
+            <div>
+              <p class="c45-lbl"><code>$(prefix)/lib/pkgconfig/intarray.pc</code></p>
+<pre class="c45-xs">prefix=/usr/local
+exec_prefix=${prefix}
+libdir=${exec_prefix}/lib
+includedir=${prefix}/include
+
+Name: intarray
+Description: A growable integer array
+Version: 2.3.0
+URL: https://example.org/intarray
+Libs: -L${libdir} -lintarray
+Cflags: -I${includedir}</pre>
+            </div>
+            <div>
+              <ul class="ds-deck__small">
+                <li>Tüketicinin hiçbir yolu elle yazması gerekmez: <code>--cflags</code> <code>-I…</code>, <code>--libs</code> <code>-L… -lintarray</code> verir.</li>
+                <li><code>--modversion</code> kurulu sürümü yazdırır; <code>--atleast-version</code> onu sınar.</li>
+                <li><code>${prefix}</code> ve <code>${libdir}</code> dosyanın içindeki değişkenlerdir; <code>prefix</code> değerini derleme sırasında Makefile yazar.</li>
+              </ul>
+            </div>
+          </div>
+          <p class="c45-lbl c45-gap">Tüketicinin tarafı</p>
+<pre class="c45-sm">gcc app.c $(pkg-config --cflags --libs intarray) -o app
+pkg-config --modversion intarray
+pkg-config --atleast-version=2.1 intarray &amp;&amp; echo "new enough"</pre>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Requires ve Libs.private" data-section="Kurulum">
+          <p class="ds-deck__kicker">Kurulum</p>
+          <h2>Önemli İki Alan Daha</h2>
+          <div class="ds-deck__grid ds-deck__grid--2 ds-deck__grid--roomy">
+            <div class="ds-deck__card"><span class="ds-deck__tag">Requires:</span><strong>Bağımlı olunan diğer .pc paketleri</strong>Onların bayrakları kendiliğinden eklenir: <code>intarray</code>'i kullanan bir tüketici, gerektirilen her paketin bayraklarını da alır.</div>
+            <div class="ds-deck__card"><span class="ds-deck__tag">Libs.private:</span><strong>Yalnızca statik bağlama için gereken kütüphaneler</strong>Paylaşılan kütüphane bağımlılıklarını kendisi kaydeder; statik <code>.a</code> kaydetmez. Bu alan atlanırsa bazı statik bağlamalar <code>-lm</code> ya da <code>-lpthread</code> için tanımsız başvuru hatalarıyla başarısız olur.</div>
+          </div>
+        </section>
+
+        <!-- ============ KULLANIMDAN KALDIRMA ============ -->
+        <section class="ds-deck__slide" data-title="Beş Adımda Kullanımdan Kaldırma" data-section="Kullanımdan Kaldırma">
+          <p class="ds-deck__kicker">Kullanımdan Kaldırma · Adım adım</p>
+          <h2>Kullanıcıları Bozmadan Fonksiyon Silmek</h2>
+          <p class="ds-deck__small">Bir fonksiyonu hemen silmek her kullanıcının kodunu bozar. Bozmayan sıra şudur.</p>
+          <div class="ds-deck__steps c45-steps">
+            <div class="ds-deck__step"><svg class="ds-svg c45-hl c45-at-1" viewBox="0 0 700 120" role="img" aria-label="Kullanımdan kaldırma sırası: yenisini ekle, eskisini işaretle, belgele, bekle, ana sürümde sil" style="max-width:680px"><path class="axis" d="M70 50 L630 50"/><rect class="box c45-s1" x="54" y="34" width="32" height="32" rx="16"/><text class="txt" x="70" y="55" text-anchor="middle">1</text><text class="lbl c45-mono" x="70" y="22" text-anchor="middle">MINOR</text><text class="txt c45-sm" x="70" y="90" text-anchor="middle">yenisini ekle</text><text class="lbl" x="70" y="110" text-anchor="middle">intarray_create_ex</text><rect class="box c45-s2" x="194" y="34" width="32" height="32" rx="16"/><text class="txt" x="210" y="55" text-anchor="middle">2</text><text class="lbl c45-mono" x="210" y="22" text-anchor="middle">MINOR</text><text class="txt c45-sm" x="210" y="90" text-anchor="middle">eskisini işaretle</text><text class="lbl" x="210" y="110" text-anchor="middle">derleyici uyarısı</text><rect class="box c45-s3" x="334" y="34" width="32" height="32" rx="16"/><text class="txt" x="350" y="55" text-anchor="middle">3</text><text class="txt c45-sm" x="350" y="90" text-anchor="middle">belgele</text><text class="lbl" x="350" y="110" text-anchor="middle">değişiklik günlüğü</text><rect class="box c45-s4" x="474" y="34" width="32" height="32" rx="16"/><text class="txt" x="490" y="55" text-anchor="middle">4</text><text class="txt c45-sm" x="490" y="90" text-anchor="middle">bekle</text><text class="lbl" x="490" y="110" text-anchor="middle">≥ bir ana döngü</text><rect class="box c45-s5" x="614" y="34" width="32" height="32" rx="16"/><text class="txt" x="630" y="55" text-anchor="middle">5</text><text class="lbl c45-mono" x="630" y="22" text-anchor="middle">MAJOR</text><text class="txt c45-sm" x="630" y="90" text-anchor="middle">sil</text><text class="lbl" x="630" y="110" text-anchor="middle">duyurarak</text></svg><p class="ds-deck__stepnote"><b>Yerine geçecek fonksiyon eklenir.</b> İkisi de çalışır; hiçbir şey bozulmaz.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg c45-hl c45-at-2" viewBox="0 0 700 120" role="img" aria-label="Kullanımdan kaldırma sırası: yenisini ekle, eskisini işaretle, belgele, bekle, ana sürümde sil" style="max-width:680px"><path class="axis" d="M70 50 L630 50"/><rect class="box c45-s1" x="54" y="34" width="32" height="32" rx="16"/><text class="txt" x="70" y="55" text-anchor="middle">1</text><text class="lbl c45-mono" x="70" y="22" text-anchor="middle">MINOR</text><text class="txt c45-sm" x="70" y="90" text-anchor="middle">yenisini ekle</text><text class="lbl" x="70" y="110" text-anchor="middle">intarray_create_ex</text><rect class="box c45-s2" x="194" y="34" width="32" height="32" rx="16"/><text class="txt" x="210" y="55" text-anchor="middle">2</text><text class="lbl c45-mono" x="210" y="22" text-anchor="middle">MINOR</text><text class="txt c45-sm" x="210" y="90" text-anchor="middle">eskisini işaretle</text><text class="lbl" x="210" y="110" text-anchor="middle">derleyici uyarısı</text><rect class="box c45-s3" x="334" y="34" width="32" height="32" rx="16"/><text class="txt" x="350" y="55" text-anchor="middle">3</text><text class="txt c45-sm" x="350" y="90" text-anchor="middle">belgele</text><text class="lbl" x="350" y="110" text-anchor="middle">değişiklik günlüğü</text><rect class="box c45-s4" x="474" y="34" width="32" height="32" rx="16"/><text class="txt" x="490" y="55" text-anchor="middle">4</text><text class="txt c45-sm" x="490" y="90" text-anchor="middle">bekle</text><text class="lbl" x="490" y="110" text-anchor="middle">≥ bir ana döngü</text><rect class="box c45-s5" x="614" y="34" width="32" height="32" rx="16"/><text class="txt" x="630" y="55" text-anchor="middle">5</text><text class="lbl c45-mono" x="630" y="22" text-anchor="middle">MAJOR</text><text class="txt c45-sm" x="630" y="90" text-anchor="middle">sil</text><text class="lbl" x="630" y="110" text-anchor="middle">duyurarak</text></svg><p class="ds-deck__stepnote"><b>Eskisi kullanımdan kaldırılmış olarak işaretlenir.</b> Kullanıcılar, yenisini adıyla belirten bir derleyici uyarısı alır.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg c45-hl c45-at-3" viewBox="0 0 700 120" role="img" aria-label="Kullanımdan kaldırma sırası: yenisini ekle, eskisini işaretle, belgele, bekle, ana sürümde sil" style="max-width:680px"><path class="axis" d="M70 50 L630 50"/><rect class="box c45-s1" x="54" y="34" width="32" height="32" rx="16"/><text class="txt" x="70" y="55" text-anchor="middle">1</text><text class="lbl c45-mono" x="70" y="22" text-anchor="middle">MINOR</text><text class="txt c45-sm" x="70" y="90" text-anchor="middle">yenisini ekle</text><text class="lbl" x="70" y="110" text-anchor="middle">intarray_create_ex</text><rect class="box c45-s2" x="194" y="34" width="32" height="32" rx="16"/><text class="txt" x="210" y="55" text-anchor="middle">2</text><text class="lbl c45-mono" x="210" y="22" text-anchor="middle">MINOR</text><text class="txt c45-sm" x="210" y="90" text-anchor="middle">eskisini işaretle</text><text class="lbl" x="210" y="110" text-anchor="middle">derleyici uyarısı</text><rect class="box c45-s3" x="334" y="34" width="32" height="32" rx="16"/><text class="txt" x="350" y="55" text-anchor="middle">3</text><text class="txt c45-sm" x="350" y="90" text-anchor="middle">belgele</text><text class="lbl" x="350" y="110" text-anchor="middle">değişiklik günlüğü</text><rect class="box c45-s4" x="474" y="34" width="32" height="32" rx="16"/><text class="txt" x="490" y="55" text-anchor="middle">4</text><text class="txt c45-sm" x="490" y="90" text-anchor="middle">bekle</text><text class="lbl" x="490" y="110" text-anchor="middle">≥ bir ana döngü</text><rect class="box c45-s5" x="614" y="34" width="32" height="32" rx="16"/><text class="txt" x="630" y="55" text-anchor="middle">5</text><text class="lbl c45-mono" x="630" y="22" text-anchor="middle">MAJOR</text><text class="txt c45-sm" x="630" y="90" text-anchor="middle">sil</text><text class="lbl" x="630" y="110" text-anchor="middle">duyurarak</text></svg><p class="ds-deck__stepnote"><b>Değişiklik günlüğünde belgelenir</b> ve hangi sürümde silineceği yazılır.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg c45-hl c45-at-4" viewBox="0 0 700 120" role="img" aria-label="Kullanımdan kaldırma sırası: yenisini ekle, eskisini işaretle, belgele, bekle, ana sürümde sil" style="max-width:680px"><path class="axis" d="M70 50 L630 50"/><rect class="box c45-s1" x="54" y="34" width="32" height="32" rx="16"/><text class="txt" x="70" y="55" text-anchor="middle">1</text><text class="lbl c45-mono" x="70" y="22" text-anchor="middle">MINOR</text><text class="txt c45-sm" x="70" y="90" text-anchor="middle">yenisini ekle</text><text class="lbl" x="70" y="110" text-anchor="middle">intarray_create_ex</text><rect class="box c45-s2" x="194" y="34" width="32" height="32" rx="16"/><text class="txt" x="210" y="55" text-anchor="middle">2</text><text class="lbl c45-mono" x="210" y="22" text-anchor="middle">MINOR</text><text class="txt c45-sm" x="210" y="90" text-anchor="middle">eskisini işaretle</text><text class="lbl" x="210" y="110" text-anchor="middle">derleyici uyarısı</text><rect class="box c45-s3" x="334" y="34" width="32" height="32" rx="16"/><text class="txt" x="350" y="55" text-anchor="middle">3</text><text class="txt c45-sm" x="350" y="90" text-anchor="middle">belgele</text><text class="lbl" x="350" y="110" text-anchor="middle">değişiklik günlüğü</text><rect class="box c45-s4" x="474" y="34" width="32" height="32" rx="16"/><text class="txt" x="490" y="55" text-anchor="middle">4</text><text class="txt c45-sm" x="490" y="90" text-anchor="middle">bekle</text><text class="lbl" x="490" y="110" text-anchor="middle">≥ bir ana döngü</text><rect class="box c45-s5" x="614" y="34" width="32" height="32" rx="16"/><text class="txt" x="630" y="55" text-anchor="middle">5</text><text class="lbl c45-mono" x="630" y="22" text-anchor="middle">MAJOR</text><text class="txt c45-sm" x="630" y="90" text-anchor="middle">sil</text><text class="lbl" x="630" y="110" text-anchor="middle">duyurarak</text></svg><p class="ds-deck__stepnote"><b>En az bir ana sürüm döngüsü beklenir.</b></p></div>
+            <div class="ds-deck__step"><svg class="ds-svg c45-hl c45-at-5" viewBox="0 0 700 120" role="img" aria-label="Kullanımdan kaldırma sırası: yenisini ekle, eskisini işaretle, belgele, bekle, ana sürümde sil" style="max-width:680px"><path class="axis" d="M70 50 L630 50"/><rect class="box c45-s1" x="54" y="34" width="32" height="32" rx="16"/><text class="txt" x="70" y="55" text-anchor="middle">1</text><text class="lbl c45-mono" x="70" y="22" text-anchor="middle">MINOR</text><text class="txt c45-sm" x="70" y="90" text-anchor="middle">yenisini ekle</text><text class="lbl" x="70" y="110" text-anchor="middle">intarray_create_ex</text><rect class="box c45-s2" x="194" y="34" width="32" height="32" rx="16"/><text class="txt" x="210" y="55" text-anchor="middle">2</text><text class="lbl c45-mono" x="210" y="22" text-anchor="middle">MINOR</text><text class="txt c45-sm" x="210" y="90" text-anchor="middle">eskisini işaretle</text><text class="lbl" x="210" y="110" text-anchor="middle">derleyici uyarısı</text><rect class="box c45-s3" x="334" y="34" width="32" height="32" rx="16"/><text class="txt" x="350" y="55" text-anchor="middle">3</text><text class="txt c45-sm" x="350" y="90" text-anchor="middle">belgele</text><text class="lbl" x="350" y="110" text-anchor="middle">değişiklik günlüğü</text><rect class="box c45-s4" x="474" y="34" width="32" height="32" rx="16"/><text class="txt" x="490" y="55" text-anchor="middle">4</text><text class="txt c45-sm" x="490" y="90" text-anchor="middle">bekle</text><text class="lbl" x="490" y="110" text-anchor="middle">≥ bir ana döngü</text><rect class="box c45-s5" x="614" y="34" width="32" height="32" rx="16"/><text class="txt" x="630" y="55" text-anchor="middle">5</text><text class="lbl c45-mono" x="630" y="22" text-anchor="middle">MAJOR</text><text class="txt c45-sm" x="630" y="90" text-anchor="middle">sil</text><text class="lbl" x="630" y="110" text-anchor="middle">duyurarak</text></svg><p class="ds-deck__stepnote"><b>Bir ana sürümde silinir</b> ve bu açıkça duyurulur.</p></div>
+          </div>
+          <div class="ds-deck__callout c45-gap">Ad yerine <em>davranış</em> değişecekse eski fonksiyon değiştirilmez, yeni bir giriş noktası eklenir: <code>intarray_create</code>'in yanına <code>intarray_create_ex</code>. Bu çözüm şık değildir; uzun ömürlü C kütüphanelerinde <code>*_ex</code> ve <code>*2</code> soneklerinin yaygın olmasının nedeni budur. Öteki yol, yeniden derlenemeyen programları bozmaktır.</div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Kullanımdan Kaldırılmış Olarak İşaretlemek" data-section="Kullanımdan Kaldırma">
+          <p class="ds-deck__kicker">Kullanımdan Kaldırma</p>
+          <h2>Kullanımdan Kaldırılmış Olarak İşaretlemek</h2>
+<pre class="c45-sm"><span class="kw">#if</span> defined(__GNUC__) || defined(__clang__)
+<span class="kw">#  define</span> INTARRAY_DEPRECATED(msg) __attribute__((deprecated(msg)))
+<span class="kw">#elif</span> defined(_MSC_VER)
+<span class="kw">#  define</span> INTARRAY_DEPRECATED(msg) __declspec(deprecated(msg))
+<span class="kw">#else</span>
+<span class="kw">#  define</span> INTARRAY_DEPRECATED(msg)
+<span class="kw">#endif</span>
+
+INTARRAY_DEPRECATED("use intarray_create_ex() instead")
+IntArray *intarray_create(size_t capacity);</pre>
+          <p class="c45-lbl c45-gap">Çağıranın derlemesi (Clang, kısaltılmış)</p>
+<pre class="c45-con">app.c:18<i></i>:19<i></i>: warning: 'intarray_create' is deprecated: use intarray_create_ex() instead [-Wdeprecated-declarations]
+   18 |     IntArray *a = intarray_create(4);
+      |                   ^
+app.c:13<i></i>:1<i></i>: note: 'intarray_create' has been explicitly marked deprecated here</pre>
+          <p class="ds-deck__small c45-gap">Hata değil, <span class="c45-w">warning</span>: program yine üretilir ve ileti yerine geçecek fonksiyonu adıyla bildirir. C23 bu işaretlemeyi <code>[[deprecated("message")]]</code> olarak standartlaştırır.</p>
+          <p class="ds-deck__foot">GCC: <code>warning: 'intarray_create' is deprecated: use intarray_create_ex() instead [-Wdeprecated-declarations]</code></p>
+        </section>
+
+        <!-- ============ ÇÖZÜMLÜ ÖRNEK ============ -->
+        <section class="ds-deck__slide" data-title="Çalışılmış Örnek: Makefile Değişkenleri" data-section="Çalışılmış Örnek">
+          <p class="ds-deck__kicker">Çalışılmış Örnek · 29. haftanın kütüphanesini yayımlamak</p>
+          <h2>Makefile: Değişkenler</h2>
+<pre class="c45-xs">NAME     := intarray
+MAJOR    := 2
+MINOR    := 3
+PATCH    := 0
+VERSION  := $(MAJOR).$(MINOR).$(PATCH)
+
+prefix   ?= /usr/local
+libdir   ?= $(prefix)/lib
+includedir ?= $(prefix)/include
+pcdir    ?= $(libdir)/pkgconfig
+
+CC       := gcc
+CFLAGS   := -std=c17 -Wall -Wextra -O2 -fPIC -fvisibility=hidden \
+            -DINTARRAY_BUILD
+LDFLAGS  :=
+
+SONAME   := lib$(NAME).so.$(MAJOR)
+SOFILE   := lib$(NAME).so.$(VERSION)
+ARFILE   := lib$(NAME).a</pre>
+            <ul class="ds-deck__small c45-gap">
+              <li>Sürüm bir kez yazılır; soname yalnızca <code>$(MAJOR)</code>'ı, dosya adı tam <code>$(VERSION)</code>'ı kullanır.</li>
+              <li><code>?=</code> dizinlerin komut satırından değiştirilmesine izin verir (<code>prefix=/usr</code>); <code>-fvisibility=hidden -DINTARRAY_BUILD</code> başlıktaki <code>INTARRAY_API</code> ile birlikte çalışır.</li>
+            </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Makefile: Kütüphane ve Kurulum" data-section="Çalışılmış Örnek">
+          <p class="ds-deck__kicker">Çalışılmış Örnek</p>
+          <h2>Makefile: Kütüphane ve <code>install</code></h2>
+          <p class="c45-lbl">Paylaşılan kütüphane ve iki bağı</p>
+<pre class="c45-xs">$(SOFILE): $(NAME).o $(NAME).map
+	$(CC) -shared -Wl,-soname,$(SONAME) \
+	      -Wl,--version-script=$(NAME).map \
+	      -o $@ $&lt; $(LDFLAGS)
+	ln -sf $(SOFILE) $(SONAME)
+	ln -sf $(SONAME) lib$(NAME).so</pre>
+          <p class="c45-lbl c45-gap">Kurulum hedefi</p>
+<pre class="c45-xs">install: all
+	install -d $(DESTDIR)$(includedir) $(DESTDIR)$(libdir) $(DESTDIR)$(pcdir)
+	install -m 644 $(NAME).h  $(DESTDIR)$(includedir)/
+	install -m 755 $(SOFILE)  $(DESTDIR)$(libdir)/
+	install -m 644 $(ARFILE)  $(DESTDIR)$(libdir)/
+	ln -sf $(SOFILE) $(DESTDIR)$(libdir)/$(SONAME)
+	ln -sf $(SONAME) $(DESTDIR)$(libdir)/lib$(NAME).so
+	install -m 644 $(NAME).pc $(DESTDIR)$(pcdir)/</pre>
+          <p class="ds-deck__foot">Her kurulum yolu <code>$(DESTDIR)</code> ile başlar. Makefile'ın tamamı ayrıca <code>libintarray.a</code>'yı derler, <code>intarray.pc</code>'yi <code>intarray.pc.in</code>'den <code>sed</code> ile üretir ve <code>uninstall</code> ile <code>clean</code> hedeflerini içerir.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Derlemek ve İncelemek" data-section="Çalışılmış Örnek">
+          <p class="ds-deck__kicker">Çalışılmış Örnek</p>
+          <h2>Derlemek ve İncelemek</h2>
+          <p class="c45-lbl">check hedefi</p>
+<pre class="c45-xs">check: $(SOFILE)
+	@echo "-- exported symbols --"
+	@nm -D --defined-only $(SOFILE) | grep ' T ' || true
+	@echo "-- recorded soname --"
+	@objdump -p $(SOFILE) | grep SONAME</pre>
+          <div class="ds-deck__two c45-twoR c45-gap">
+            <div>
+              <p class="c45-lbl">Çalıştırma</p>
+<pre class="c45-sm">make
+make check</pre>
+            </div>
+            <div>
+              <p class="c45-lbl">Çıktı</p>
+<pre class="c45-con c45-xs">-- exported symbols --
+0000000000001180 T intarray_count
+0000000000001120 T intarray_create
+0000000000001160 T intarray_destroy
+0000000000001140 T intarray_push
+00000000000011a0 T intarray_version_string
+-- recorded soname --
+  SONAME               libintarray.so.2</pre>
+            </div>
+          </div>
+          <ul class="ds-deck__small c45-gap">
+            <li>Çıktıda <strong>yalnızca beş sembol</strong> vardır; soname yalnızca ana sürümü kaydeder.</li>
+            <li><code>-fvisibility=hidden</code> ve sürüm betiği eklenmeden önce aynı denetim her iç yardımcıyı gösterir; bunların her birine bir kullanıcı bağımlı hâle gelebilir.</li>
+          </ul>
+          <p class="ds-deck__foot">Linux çıktısı ders notundan alınmıştır. Clang ile derlenmiş bir x86-64 Linux <code>.so</code> dosyasında aynı denetim seçeneklerle beş ad, seçenekler olmadan bir iç yardımcıyı da gösterdi.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Hazırlık Köküne Kurmak" data-section="Çalışılmış Örnek">
+          <p class="ds-deck__kicker">Çalışılmış Örnek</p>
+          <h2>Hazırlık Köküne Kurmak</h2>
+<pre class="c45-sm">make install DESTDIR=/tmp/stage prefix=/usr
+find /tmp/stage -type f -o -type l | sort</pre>
+<pre class="c45-con c45-sm c45-gap">/tmp/stage/usr/include/intarray.h
+/tmp/stage/usr/lib/libintarray.a
+/tmp/stage/usr/lib/libintarray.so
+/tmp/stage/usr/lib/libintarray.so.2
+/tmp/stage/usr/lib/libintarray.so.2.3.0
+/tmp/stage/usr/lib/pkgconfig/intarray.pc</pre>
+          <ul class="ds-deck__small c45-gap">
+            <li>Hazırlık kökünün dışına hiçbir şey yazılmamıştır ve iki sembolik bağ yerindedir: dağıtım paketleyicisinin ihtiyaç duyduğu düzen budur.</li>
+          </ul>
+          <p class="c45-lbl c45-gap">Ayrı bir proje kütüphaneyi kullanır</p>
+<pre class="c45-xs">
+export PKG_CONFIG_PATH=/tmp/stage/usr/lib/pkgconfig
+pkg-config --cflags --libs intarray
+gcc app.c $(pkg-config --cflags --libs intarray) -o app
+LD_LIBRARY_PATH=/tmp/stage/usr/lib ./app</pre>
+          <p class="ds-deck__foot">Tüketicinin derleme satırında hiçbir yol adı yoktur. <code>find</code> çıktısı ders notundan alınmıştır.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Tüketici: Kod İzleme" data-section="Çalışılmış Örnek">
+          <p class="ds-deck__kicker">Çalışılmış Örnek · Adım adım kod izleme</p>
+          <h2>Tüketici: <code>app.c</code></h2>
+          <div class="ds-trace ds-trace--top c45-trace">
+            <div class="ds-deck__steps">
+              <div class="ds-deck__step" data-line="4,5" data-stack="main()" data-vars="" data-out=""><p class="ds-deck__stepnote">Program yalnızca <code>intarray.h</code>'yi görür: makroları ve beş fonksiyon bildirimini.</p></div>
+              <div class="ds-deck__step" data-line="6,7,8" data-stack="main()" data-vars="" data-out="compiled against 2.3.0, running 2.3.0\n"><p class="ds-deck__stepnote">Makrolar derleme zamanında sabitlendi (2.3.0); <code>intarray_version_string()</code> ise <em>şu anda</em> yüklü kütüphaneden yanıt verir.</p></div>
+              <div class="ds-deck__step" data-line="10" data-stack="main() | intarray_create()" data-vars="a=tanıtıcı" data-out="compiled against 2.3.0, running 2.3.0\n"><p class="ds-deck__stepnote">Yapıyı kütüphane ayırır ve bir tanıtıcı (handle) döndürür. Tüketici onun içini göremez.</p></div>
+              <div class="ds-deck__step" data-line="11" data-stack="main()" data-vars="a=tanıtıcı" data-out="compiled against 2.3.0, running 2.3.0\n"><p class="ds-deck__stepnote"><code>a</code> <code>NULL</code> değildir; program devam eder.</p></div>
+              <div class="ds-deck__step" data-line="12" data-stack="main() | intarray_push()" data-vars="a=tanıtıcı; i=0; i * i=0" data-out="compiled against 2.3.0, running 2.3.0\n"><p class="ds-deck__stepnote">İlk ekleme: 0 değeri. Depolamayı büyütmek kütüphanenin işidir.</p></div>
+              <div class="ds-deck__step" data-line="12" data-stack="main() | intarray_push()" data-vars="a=tanıtıcı; i=1; i * i=1" data-out="compiled against 2.3.0, running 2.3.0\n"><p class="ds-deck__stepnote">İkinci ekleme: 1. Ardından 4, 9, …, 64.</p></div>
+              <div class="ds-deck__step" data-line="12" data-stack="main() | intarray_push()" data-vars="a=tanıtıcı; i=9; i * i=81" data-out="compiled against 2.3.0, running 2.3.0\n"><p class="ds-deck__stepnote">Onuncu ve son ekleme: 81. Başlangıç kapasitesi 4 olduğu için kütüphane diziyi yol üzerinde büyütmüştür.</p></div>
+              <div class="ds-deck__step" data-line="13" data-stack="main() | intarray_count()" data-vars="a=tanıtıcı" data-out="compiled against 2.3.0, running 2.3.0\ncount 10\n"><p class="ds-deck__stepnote">Sayı <code>a-&gt;count</code>'tan değil, bir fonksiyondan gelir: tüketici ofseti bilmez.</p></div>
+              <div class="ds-deck__step" data-line="14,15" data-stack="main()" data-vars="a=serbest" data-out="compiled against 2.3.0, running 2.3.0\ncount 10\n"><p class="ds-deck__stepnote">Kütüphane kendi belleğini serbest bırakır; <code>main</code> 0 döndürür.</p></div>
+            </div>
+<pre class="ds-trace__code"><span class="kw">#include</span> &lt;intarray.h&gt;
+<span class="kw">#include</span> &lt;stdio.h&gt;
+
+<span class="kw">int</span> main(<span class="kw">void</span>)
+{
+    printf("compiled against %d.%d.%d, running %s\n",
+           INTARRAY_VERSION_MAJOR, INTARRAY_VERSION_MINOR,
+           INTARRAY_VERSION_PATCH, intarray_version_string());
+
+    IntArray *a = intarray_create(4);
+    <span class="kw">if</span> (a == NULL) <span class="kw">return</span> 1;
+    <span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; 10; i++) intarray_push(a, i * i);
+    printf("count %zu\n", intarray_count(a));
+    intarray_destroy(a);
+    <span class="kw">return</span> 0;
+}</pre>
+            <div class="ds-trace__col">
+              <div class="ds-trace__vars"></div><div class="ds-trace__stack"></div><div class="ds-trace__out"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="ABI'yi Bilerek Bozmak: Hazırlık" data-section="Çalışılmış Örnek">
+          <p class="ds-deck__kicker">Çalışılmış Örnek · ABI'yi bilerek bozmak</p>
+          <h2>ABI'yi Bilerek Bozmak: Hazırlık</h2>
+          <p class="c45-lbl">1. Yapı başlıkta açığa çıkarılır; tüketici <code>a-&gt;count</code>'u doğrudan okur ve yeniden derlenir</p>
+<pre class="c45-xs"><span class="cm">/* intarray.h — do NOT do this in a real library */</span>
+<span class="kw">typedef</span> <span class="kw">struct</span> IntArray {
+    <span class="kw">int</span>    *data;
+    size_t  count;
+    size_t  capacity;
+} IntArray;</pre>
+          <p class="c45-lbl c45-gap">2. Ortaya bir alan eklenir, yalnızca PATCH artar, yalnızca kütüphane derlenir</p>
+<pre class="c45-xs"><span class="kw">typedef</span> <span class="kw">struct</span> IntArray {
+    <span class="kw">int</span>    *data;
+    size_t  generation;        <span class="cm">/* new member, inserted */</span>
+    size_t  count;
+    size_t  capacity;
+} IntArray;</pre>
+          <p class="c45-lbl c45-gap">3. Eski tüketici ikili dosyası çalıştırılır</p>
+<pre class="c45-xs c45-gap">make &amp;&amp; make install DESTDIR=/tmp/stage prefix=/usr
+cd /tmp/consumer &amp;&amp; LD_LIBRARY_PATH=/tmp/stage/usr/lib ./app</pre>
+          <p class="ds-deck__foot">Bu deney yapılmaya değer, çünkü başarısızlığın biçimi anlatılınca inandırıcı gelmeyebilir.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="ABI'yi Bilerek Bozmak: Sonuç" data-section="Çalışılmış Örnek">
+          <p class="ds-deck__kicker">Çalışılmış Örnek · Adım adım</p>
+          <h2>Eski İkili Dosya Ne Okur?</h2>
+          <div class="ds-deck__steps c45-steps">
+            <div class="ds-deck__step"><svg class="ds-svg " viewBox="0 0 700 196" role="img" aria-label="Yapı düzeni: eski düzende count 8. bayttadır; yeni düzende generation 8. bayta girer ve count 16. bayta kayar" style="max-width:680px"><text class="lbl" x="158" y="56" text-anchor="end">2.3.0 başlığı</text><rect class="box" x="170" y="30" width="120" height="40"/><text class="txt c45-mono" x="230" y="56" text-anchor="middle">data</text><rect class="box c45-on" x="290" y="30" width="120" height="40"/><text class="txt c45-mono" x="350" y="56" text-anchor="middle">count</text><rect class="box" x="410" y="30" width="120" height="40"/><text class="txt c45-mono" x="470" y="56" text-anchor="middle">capacity</text><text class="lbl c45-mono" x="170" y="86" text-anchor="middle">0</text><text class="lbl c45-mono" x="290" y="86" text-anchor="middle">8</text><text class="lbl c45-mono" x="410" y="86" text-anchor="middle">16</text><text class="lbl c45-mono" x="530" y="86" text-anchor="middle">24</text><path class="c45-read" d="M290 18 L290 74 M410 18 L410 74"/><text class="lbl c45-acc" x="350" y="12" text-anchor="middle">eski app: a->count = [a + 8]</text></svg><p class="ds-deck__stepnote">Tüketici 2.3.0 başlığına karşı derlendi: <code>a-&gt;count</code>, “8. bayttan başlayan 8 baytı oku” komutuna dönüştü. Çıktı: <code>count 10</code>.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg " viewBox="0 0 700 196" role="img" aria-label="Yapı düzeni: eski düzende count 8. bayttadır; yeni düzende generation 8. bayta girer ve count 16. bayta kayar" style="max-width:680px"><text class="lbl" x="158" y="56" text-anchor="end">2.3.0 başlığı</text><rect class="box" x="170" y="30" width="120" height="40"/><text class="txt c45-mono" x="230" y="56" text-anchor="middle">data</text><rect class="box" x="290" y="30" width="120" height="40"/><text class="txt c45-mono" x="350" y="56" text-anchor="middle">count</text><rect class="box" x="410" y="30" width="120" height="40"/><text class="txt c45-mono" x="470" y="56" text-anchor="middle">capacity</text><text class="lbl c45-mono" x="170" y="86" text-anchor="middle">0</text><text class="lbl c45-mono" x="290" y="86" text-anchor="middle">8</text><text class="lbl c45-mono" x="410" y="86" text-anchor="middle">16</text><text class="lbl c45-mono" x="530" y="86" text-anchor="middle">24</text><text class="lbl" x="158" y="138" text-anchor="end">2.3.1 kütüphanesi</text><rect class="box" x="170" y="112" width="120" height="40"/><text class="txt c45-mono" x="230" y="138" text-anchor="middle">data</text><rect class="box c45-on" x="290" y="112" width="120" height="40"/><text class="txt c45-mono" x="350" y="138" text-anchor="middle">generation</text><rect class="box" x="410" y="112" width="120" height="40"/><text class="txt c45-mono" x="470" y="138" text-anchor="middle">count</text><rect class="box" x="530" y="112" width="120" height="40"/><text class="txt c45-mono" x="590" y="138" text-anchor="middle">capacity</text><text class="lbl c45-mono" x="170" y="168" text-anchor="middle">0</text><text class="lbl c45-mono" x="290" y="168" text-anchor="middle">8</text><text class="lbl c45-mono" x="410" y="168" text-anchor="middle">16</text><text class="lbl c45-mono" x="530" y="168" text-anchor="middle">24</text><text class="lbl c45-mono" x="650" y="168" text-anchor="middle">32</text><path class="c45-read" d="M290 18 L290 74 M410 18 L410 74"/><path class="c45-read" d="M290 104 L290 156 M410 104 L410 156"/><text class="lbl c45-acc" x="350" y="12" text-anchor="middle">eski app: a->count = [a + 8]</text></svg><p class="ds-deck__stepnote">2.3.1 kütüphanesi 8. bayta <code>generation</code> alanını ekler. Kütüphanenin kendi kodu yeniden derlendi: <code>count</code> artık 16. baytta.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg " viewBox="0 0 700 196" role="img" aria-label="Yapı düzeni: eski düzende count 8. bayttadır; yeni düzende generation 8. bayta girer ve count 16. bayta kayar" style="max-width:680px"><text class="lbl" x="158" y="56" text-anchor="end">2.3.0 başlığı</text><rect class="box" x="170" y="30" width="120" height="40"/><text class="txt c45-mono" x="230" y="56" text-anchor="middle">data</text><rect class="box" x="290" y="30" width="120" height="40"/><text class="txt c45-mono" x="350" y="56" text-anchor="middle">count</text><rect class="box" x="410" y="30" width="120" height="40"/><text class="txt c45-mono" x="470" y="56" text-anchor="middle">capacity</text><text class="lbl c45-mono" x="170" y="86" text-anchor="middle">0</text><text class="lbl c45-mono" x="290" y="86" text-anchor="middle">8</text><text class="lbl c45-mono" x="410" y="86" text-anchor="middle">16</text><text class="lbl c45-mono" x="530" y="86" text-anchor="middle">24</text><text class="lbl" x="158" y="138" text-anchor="end">2.3.1 kütüphanesi</text><rect class="box" x="170" y="112" width="120" height="40"/><text class="txt c45-mono" x="230" y="138" text-anchor="middle">data</text><rect class="box c45-bad" x="290" y="112" width="120" height="40"/><text class="txt c45-mono" x="350" y="138" text-anchor="middle">generation</text><rect class="box" x="410" y="112" width="120" height="40"/><text class="txt c45-mono" x="470" y="138" text-anchor="middle">count</text><rect class="box" x="530" y="112" width="120" height="40"/><text class="txt c45-mono" x="590" y="138" text-anchor="middle">capacity</text><text class="lbl c45-mono" x="170" y="168" text-anchor="middle">0</text><text class="lbl c45-mono" x="290" y="168" text-anchor="middle">8</text><text class="lbl c45-mono" x="410" y="168" text-anchor="middle">16</text><text class="lbl c45-mono" x="530" y="168" text-anchor="middle">24</text><text class="lbl c45-mono" x="650" y="168" text-anchor="middle">32</text><path class="c45-read" d="M290 18 L290 74 M410 18 L410 74"/><path class="c45-read" d="M290 104 L290 156 M410 104 L410 156"/><text class="lbl c45-acc" x="350" y="12" text-anchor="middle">eski app: a->count = [a + 8]</text><text class="lbl c45-badt" x="420" y="186" text-anchor="start">→ 0 okunur: “count 0”</text></svg><p class="ds-deck__stepnote">Eski ikili dosya hâlâ 8. baytı okur ve <code>generation</code>'ı alır. Yeniden derleme yok, uyarı yok; sürüm numarası da bir yama sürümü olduğunu söylüyordu.</p></div>
+          </div>
+          <div class="ds-deck__two c45-two c45-gap">
+            <div><p class="c45-lbl">Eski ikili, 2.3.0 kütüphanesi</p><pre class="c45-con">compiled against 2.3.0, running 2.3.0
+count 10</pre></div>
+            <div><p class="c45-lbl">Aynı ikili, 2.3.1 kütüphanesi</p><pre class="c45-con">compiled against 2.3.0, running 2.3.1
+count 0</pre></div>
+          </div>
+          <p class="ds-deck__foot">Windows'ta <code>zig cc</code> ile, <code>.so</code> yerine bir DLL kullanılarak çalıştırıldı; kütüphane <code>calloc</code> ile ayırdığı için <code>generation</code> 0'dır. Başka değerlerle sonuç anlamsız bir sayı ya da çökmedir.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Yeniden Opak ve abidiff" data-section="Çalışılmış Örnek">
+          <p class="ds-deck__kicker">Çalışılmış Örnek</p>
+          <h2>Yeniden Opak Tür ve <code>abidiff</code></h2>
+          <div class="ds-deck__two c45-two">
+            <div>
+              <p class="c45-lbl">Opak başlık, aynı eklenen alan, aynı eski ikili</p>
+<pre class="c45-con">compiled against 2.3.0, running 2.3.1
+count 10</pre>
+              <p class="ds-deck__small c45-gap">Hiçbir şey değişmez: tüketici düzeni hiç bilmiyordu ve <code>intarray_count</code> kütüphaneyle birlikte yeniden derlendi.</p>
+            </div>
+            <div>
+              <p class="c45-lbl">Kırılmaları otomatik denetlemek</p>
+              <ul class="ds-deck__small">
+                <li>libabigail'in <code>abidiff</code> aracı iki derlemenin hata ayıklama bilgisini karşılaştırır ve ABI açısından anlamlı her farkı bildirir.</li>
+                <li>Bunu CI'da bir önceki sürüme karşı çalıştırmak, “güvenli olduğunu düşünüyoruz” kanısını bir denetime dönüştürür.</li>
+              </ul>
+            </div>
+          </div>
+<pre class="c45-sm c45-gap">abidiff old/libintarray.so.2.3.0 new/libintarray.so.2.4.0</pre>
+        </section>
+
+        <!-- ============ SIK YAPILAN HATALAR ============ -->
+        <section class="ds-deck__slide" data-title="Sık Yapılan Hatalar" data-section="Sık Yapılan Hatalar">
+          <p class="ds-deck__kicker">Sık Yapılan Hatalar</p>
+          <h2>Sık Yapılan Hatalar</h2>
+          <table class="ds-deck__table c45-tbl c45-wrap">
+            <thead><tr><th>Hata</th><th>Ne olur</th><th>Çözüm</th></tr></thead>
+            <tbody>
+              <tr><td>Genel başlıkta yapıyı açığa çıkarmak</td><td>Düzen donar; her alan değişikliği ana sürüm ister</td><td>Opak tanıtıcı ve erişimciler</td></tr>
+              <tr><td><code>soname</code> bulunmaması</td><td>Uyumsuz sürümler bir arada bulunamaz</td><td><code>-Wl,-soname,lib…so.MAJOR</code></td></tr>
+              <tr><td><code>static</code> olmayan her sembolü dışa aktarmak</td><td>İç ayrıntılar ABI'nin parçası olur</td><td><code>-fvisibility=hidden</code> ve sürüm betiği</td></tr>
+              <tr><td><code>DESTDIR</code>'i yok saymak</td><td>Kütüphane paketlenemez</td><td>Her kurulum yolunu onunla öneklemek</td></tr>
+              <tr><td><code>/usr/local</code>'ı koda gömmek</td><td>Dağıtımlar yerini değiştiremez</td><td><code>prefix</code>'e uymak</td></tr>
+              <tr><td><code>pkg-config</code> dosyası olmaması</td><td>Kullanıcılar yolları elle yazar</td><td>Bir <code>.pc</code> dosyası eklemek</td></tr>
+              <tr><td><code>Libs.private</code>'ı atlamak</td><td>Statik bağlama tanımsız başvurularla düşer</td><td>Özel bağımlılıkları listelemek</td></tr>
+              <tr><td>Kullanımdan kaldırmadan silmek</td><td>Bütün kullanıcılar aynı anda bozulur</td><td>İşaretle, bir döngü bekle, ana sürümde sil</td></tr>
+              <tr><td>ABI değişikliği için PATCH artırmak</td><td>Kurulu programlar belleği bozar</td><td>ABI kırılması MAJOR artışıdır</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <!-- ============ KENDİN DENE ============ -->
+        <section class="ds-deck__slide" data-title="Kendin Dene: Değişikliği Sınıflandır" data-section="Kendin Dene">
+          <p class="ds-deck__kicker">Kendin Dene</p>
+          <h2>Kendin Dene: API mi, ABI mi, İkisi mi?</h2>
+          <p class="ds-deck__small">Başlığında <code>struct Point { int x; int y; };</code> açıkça tanımlı olan ve <code>int area(int w, int h);</code> bildiren bir kütüphanede şu değişiklikler neyi bozar?</p>
+          <ol class="ds-deck__small">
+            <li><code>int perimeter(int w, int h);</code> fonksiyonunu eklemek.</li>
+            <li><code>struct Point</code>'in sonuna <code>int z;</code> üyesini eklemek.</li>
+            <li><code>area</code>'yı <code>long area(long w, long h);</code> yapmak.</li>
+            <li><code>area</code>'nın adını <code>rect_area</code> yapmak.</li>
+            <li><code>struct Point</code>'i bundan sonra erişimcilerle opak yapmak.</li>
+          </ol>
+          <details class="ds-deck__answers">
+            <summary>Cevapları göster</summary>
+            <ol>
+              <li>Hiçbirini: fonksiyon eklemek API ve ABI için güvenlidir.</li>
+              <li>Yalnızca ABI'yi: kaynak derlenir ama boyut değişir; eski ikili dosyalar az yer ayırır.</li>
+              <li>ABI'yi (API çoğunlukla sorunsuzdur): <code>int</code> için derlenmiş çağrılar yanlış genişlikte değer geçirir ve okur.</li>
+              <li>İkisini de: eski kaynak da eski ikili dosyalar da artık var olmayan bir ada başvurur.</li>
+              <li>İkisini de, bir kez: <code>p.x</code> kullanan kod artık derlenmez. Bir ana sürümde yapılır; sonrasında düzen serbesttir.</li>
+            </ol>
+          </details>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Kendin Dene: Sürüm Numaraları" data-section="Kendin Dene">
+          <p class="ds-deck__kicker">Kendin Dene</p>
+          <h2>Kendin Dene: Hangi Numara Artar?</h2>
+          <p class="ds-deck__small">Kütüphane 2.3.0 sürümündedir ve soname'i <code>libintarray.so.2</code>'dir. Her değişiklik ayrı ayrı yapılırsa sonraki sürüm ve soname ne olur?</p>
+          <ol class="ds-deck__small">
+            <li><code>intarray_push</code> içinde bir hata düzeltmesi; hiçbir bildirim değişmiyor.</li>
+            <li>Yeni bir <code>intarray_clear</code> fonksiyonu.</li>
+            <li>Opak <code>struct IntArray</code>'e yeni bir üye.</li>
+            <li>Kullanımdan kaldırılmış <code>intarray_create</code>'i silmek.</li>
+          </ol>
+          <details class="ds-deck__answers">
+            <summary>Cevapları göster</summary>
+            <ol>
+              <li>2.3.1, soname <code>libintarray.so.2</code>.</li>
+              <li>2.4.0, soname <code>libintarray.so.2</code>: mevcut ikili dosyalar çalışmayı sürdürür ve yeni sürümü kullanır.</li>
+              <li>2.3.1 (ya da 2.4.0): düzen gizlidir, kütüphanenin dışında hiçbir şey değişmez; soname <code>libintarray.so.2</code>.</li>
+              <li>3.0.0, soname <code>libintarray.so.3</code>: 2. sürümün yanına kurulur; eski programlar <code>.so.2</code>'yi kullanmayı sürdürür.</li>
+            </ol>
+          </details>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Kendin Dene: Çıktıyı Bul" data-section="Kendin Dene">
+          <p class="ds-deck__kicker">Kendin Dene</p>
+          <h2>Kendin Dene: Eski İkili Ne Yazdırır?</h2>
+          <p class="ds-deck__small">Tüketici, açığa çıkarılmış üç üyeli yapıya karşı derlendi ve on eklemeden sonra <code>a-&gt;count</code>'u yazdırıyor. Kütüphane, <code>data</code>'dan sonra <code>generation</code> eklenerek yeniden derlendi ve belleği <code>calloc</code> ile ayırıyor; tüketici yeniden derlenmedi.</p>
+          <ol class="ds-deck__small">
+            <li>Eski ikili <code>count</code>'u hangi ofsetten okur? Orada artık hangi üye vardır?</li>
+            <li>Çıktının ikinci satırı ne olur?</li>
+            <li>Gerçek sayı artık nerededir? Yeniden derlenmiş bir tüketici ne yazdırır?</li>
+          </ol>
+          <details class="ds-deck__answers">
+            <summary>Cevapları göster</summary>
+            <ol>
+              <li>8. bayttan (x86-64'te 8 baytlık <code>data</code> işaretçisinden sonra). Orada artık <code>generation</code> vardır.</li>
+              <li><code>count 0</code>: <code>generation</code>'ı <code>calloc</code> sıfırladı ve kütüphane onu hiç değiştirmiyor. (Çalıştırılarak doğrulandı; çalışılmış örneğe bakın.)</li>
+              <li>16. baytta. Yeni başlığa karşı derlenen tüketici 16. bayttan okur ve <code>count 10</code> yazdırır.</li>
+            </ol>
+          </details>
+        </section>
+
+        <!-- ============ ÖZET ============ -->
+        <section class="ds-deck__slide" data-title="Özet" data-section="Özet">
+          <p class="ds-deck__kicker">Özet</p>
+          <h2>Özet</h2>
+          <ul>
+            <li>Kurulu her bildirim bir <strong>taahhüttür</strong>: adlar öneklenir, opak türler kullanılır, başlık küçük tutulur, <code>extern "C"</code> koruyucusu eklenir.</li>
+            <li><strong>API</strong> uyumluluğu: eski kaynak derlenir. <strong>ABI</strong> uyumluluğu: eski ikili dosyalar çalışır. API'yi kırmayan bir ABI kırılması sessizdir.</li>
+            <li>Üç ad: bağlayıcı için <code>libX.so</code>, yükleyici için <strong>soname</strong> <code>libX.so.MAJOR</code>, gerçek dosya <code>libX.so.M.m.p</code>.</li>
+            <li>Semboller varsayılan olarak gizlenir (<code>-fvisibility=hidden</code>, sürüm betiği) ve <code>nm -D</code> ile doğrulanır.</li>
+            <li>Kurulum <code>$(DESTDIR)$(prefix)</code> altına yapılır ve bir <code>.pc</code> dosyası verilir; tüketiciler <code>pkg-config</code> kullanır.</li>
+            <li>İşaretle, bir ana döngü bekle, sonra sil; ABI kırılması her zaman MAJOR artışıdır. <code>abidiff</code> bunu denetler.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Kaynaklar" data-section="Özet">
+          <p class="ds-deck__kicker">Özet</p>
+          <h2>Kaynaklar</h2>
+          <ul>
+            <li>ISO/IEC 9899:2018, <em>Programming languages — C</em> (C17); <code>[[deprecated]]</code> için C23.</li>
+            <li>B. W. Kernighan ve D. M. Ritchie, <em>The C Programming Language</em>, 2. baskı, Prentice Hall, 1988.</li>
+            <li>K. N. King, <em>C Programming: A Modern Approach</em>, 2. baskı, W. W. Norton, 2008.</li>
+            <li>U. Drepper, <em>How To Write Shared Libraries</em>, 2011 (soname, görünürlük, sürüm betikleri).</li>
+            <li>pkg-config kılavuzu (freedesktop.org) ve libabigail belgeleri (<code>abidiff</code>).</li>
+            <li>cppreference.com, C özniteliği <code>deprecated</code>.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide ds-deck__slide--title" data-title="Son" data-section="">
+          <h1>Son</h1>
+          <div class="ds-deck__subtitle">Hafta 45: C Kütüphanelerini Paketlemek ve Dağıtmak</div>
+          <small>Sonraki sunum: <a href="Hafta_46_ABI_ve_Diller_Arasi_Calisma.html">Hafta 46: ABI ve Başka Dillerle Birlikte Çalışma</a> · <a href="../Hafta_45_Kutuphane_Paketleme.html">Ders notu</a> · <a href="../Sozluk.html">Terim sözlüğü</a> · <a href="https://github.com/sercankulcu/programming-with-c/tree/main/week45_packaging_and_distributing_c_libraries">Haftanın kodu</a></small>
+        </section>
+
+      </div>
+
+      <div class="ds-deck__bar">
+        <button class="ds-deck__button" type="button" id="ds-deck-prev" aria-label="Önceki slayt">←</button>
+        <span class="ds-deck__counter" id="ds-deck-counter">1 / 1</span>
+        <button class="ds-deck__button" type="button" id="ds-deck-next" aria-label="Sonraki slayt">→</button>
+        <span class="ds-deck__section" id="ds-deck-section">Sercan KÜLCÜ, Tüm hakları saklıdır.</span>
+        <select class="ds-deck__select" id="ds-deck-jump" aria-label="Slayta git"></select>
+        <button class="ds-deck__button" type="button" id="ds-deck-full" aria-label="Tam ekran">⛶</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../slides/deck/deck.js"></script>

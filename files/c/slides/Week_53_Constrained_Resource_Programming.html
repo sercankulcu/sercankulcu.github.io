@@ -1,0 +1,735 @@
+---
+layout: without-sidebar
+title: "Week 53: Constrained-Resource Programming"
+permalink: /files/c/slides/Week_53_Constrained_Resource_Programming.html
+excerpt: "Programming with C, Week 53 slides: static allocation, a fixed-block pool and a ring buffer instead of malloc; Q16.16 fixed point; measuring code size; watchdogs and fault handlers."
+lang: en
+hreflang:
+  tr: /files/c/sunumlar/Hafta_53_Kisitli_Kaynaklarla_Programlama.html
+  en: /files/c/slides/Week_53_Constrained_Resource_Programming.html
+seo_title: "Week 53: Constrained-Resource Programming · Programming with C Slides"
+og_image: https://sercankulcu.github.io/courses-pdfs/covers/programming-with-c.jpg
+resource: "Presentation"
+course:
+  name: "Programming with C"
+  url: "/teaching/programming-with-c/?lang=en"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="deck/deck.css">
+<style>
+.ds-deck .c53-mono { font-family: ui-monospace, Consolas, monospace; }
+.ds-deck .ds-svg .c53-use { fill: var(--ds-hot); stroke: var(--ds-accent); stroke-width: 2; }
+.ds-deck .ds-svg .c53-gap { fill: none; stroke: var(--ds-bad); stroke-width: 2; stroke-dasharray: 5 4; }
+.ds-deck .ds-svg .c53-pt { stroke: var(--ds-accent); stroke-width: 3; fill: none; }
+.ds-deck .ds-svg .c53-acc { fill: var(--ds-accent); font-weight: 700; }
+.ds-deck .ds-svg .c53-bar { fill: var(--ds-node); stroke: var(--ds-link); stroke-width: 1.5; }
+.ds-deck .ds-svg .c53-barhot { fill: var(--ds-hot); stroke: var(--ds-accent); stroke-width: 1.5; }
+.ds-deck .ds-svg .c53-s { fill: var(--ds-hot); stroke: var(--ds-accent); stroke-width: 1.5; }
+.ds-deck .ds-svg .c53-log { fill: var(--ds-surface-strong); stroke: var(--ds-muted); stroke-width: 1.5; }
+.ds-deck .ds-svg .c53-dash { fill: none; stroke: var(--ds-muted); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.ds-deck .ds-svg .c53-dashhot { fill: none; stroke: var(--ds-bad); stroke-width: 2.5; stroke-dasharray: 5 4; }
+.ds-deck .ds-svg .c53-want { stroke: var(--ds-muted); stroke-width: 1; stroke-dasharray: 2 3; fill: none; }
+.ds-deck .ds-svg .c53-now { stroke: var(--ds-accent); stroke-width: 2.5; fill: none; }
+.ds-deck .ds-svg .c53-sm { font-size: 13px; }
+.ds-deck .ds-deck__slide pre.c53-con { border-style: dashed; background: var(--ds-surface-strong); font-size: 13px; line-height: 1.4; white-space: pre-wrap; }
+.ds-deck .ds-deck__slide pre.c53-sm { font-size: 12.5px; line-height: 1.38; }
+.ds-deck .ds-deck__slide pre.c53-wrap { white-space: pre-wrap; }
+.ds-deck .ds-deck__slide pre.c53-xs { font-size: 11.5px; line-height: 1.32; }
+.ds-deck .c53-lbl { margin: 0 0 3px; color: var(--ds-muted); font-size: 12.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.ds-deck .c53-lbl code { text-transform: none; letter-spacing: 0; }
+.ds-deck .c53-gap { margin-top: 10px; }
+.ds-deck .c53-fig { display: flex; justify-content: center; margin: 6px 0 4px; }
+.ds-deck .c53-fig svg { width: 100%; height: auto; }
+.ds-deck .c53-steps .ds-deck__step { text-align: center; }
+.ds-deck .c53-steps .ds-deck__step svg { display: block; margin: 0 auto; width: 100%; height: auto; }
+.ds-deck .ds-deck__card.c53-c { padding: 9px 12px; font-size: 15px; }
+.ds-deck .ds-deck__card.c53-c pre { margin-top: 6px; padding: 6px 8px; font-size: 13px; }
+.ds-deck .c53-two { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+.ds-deck .c53-two2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.ds-deck .c53-tbl td:first-child { white-space: nowrap; }
+.ds-deck .c53-tbl { font-size: 15px; }
+.ds-deck .c53-ok { color: var(--ds-good); font-weight: 700; }
+.ds-deck .c53-no { color: var(--ds-bad); font-weight: 700; }
+.ds-deck .ds-trace.c53-side { grid-template-columns: minmax(0, var(--c53-cw, 505px)) minmax(0, 1fr); column-gap: 12px; row-gap: 8px; }
+.ds-deck .c53-side > .ds-deck__steps { grid-column: 2; grid-row: 1; }
+.ds-deck .c53-side > pre.ds-trace__code { grid-column: 1; grid-row: 1 / span 2; font-size: 12px; }
+.ds-deck .c53-side > .c53-colR { grid-column: 2; grid-row: 2; }
+.ds-deck .c53-side .ds-deck__step svg { display: block; margin: 0 auto; width: 100%; height: auto; }
+.ds-deck .c53-side .ds-deck__stepnote { font-size: 14.5px; min-height: 66px; }
+.ds-deck.is-fluid .c53-side > * { grid-column: auto; grid-row: auto; }
+.ds-deck .ds-trace.c53-wide { grid-template-columns: minmax(0, 1fr) 148px; row-gap: 6px; }
+.ds-deck .c53-wide > .ds-deck__steps .ds-deck__step.is-on { display: flex; align-items: center; gap: 12px; text-align: left; }
+.ds-deck .c53-wide > .ds-deck__steps .ds-deck__step svg { flex: none; width: 270px; height: auto; margin: 0; }
+.ds-deck .c53-wide .ds-deck__stepnote { text-align: left; font-size: 14.5px; min-height: 0; margin: 0; }
+.ds-deck .c53-wide pre.ds-trace__code { font-size: 11.5px; line-height: 1.35; }
+.ds-deck .c53-wide .ds-trace__var { font-size: 12.5px; }
+</style>
+
+<div class="ds-deck" id="ds-deck" lang="en">
+  <div class="ds-deck__screen" id="ds-deck-screen" tabindex="0" aria-roledescription="slide deck" aria-label="Week 53: Constrained-Resource Programming slides">
+    <div class="ds-deck__stage" id="ds-deck-stage">
+      <div class="ds-deck__progress" aria-hidden="true"><span id="ds-deck-progress"></span></div>
+
+      <div class="ds-deck__viewport" aria-live="polite">
+
+        <!-- ============ TITLE ============ -->
+        <section class="ds-deck__slide ds-deck__slide--title" data-title="Week 53: Constrained-Resource Programming" data-section="">
+          <h1>Week 53: Constrained-Resource Programming</h1>
+          <div class="ds-deck__subtitle">Programming with C</div>
+          <div class="ds-deck__agenda" aria-label="Contents of the week">
+            <span>Why malloc is banned</span><span>Static allocation and pools</span><span>Ring buffers</span>
+            <span>Fixed point</span><span>Code size</span><span>Watchdogs and fault handlers</span>
+          </div>
+          <small>Sercan KÜLCÜ · Giresun University</small>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Learning Outcomes" data-section="Introduction">
+          <p class="ds-deck__kicker">Introduction</p>
+          <h2>Learning Outcomes</h2>
+          <p class="ds-deck__small">Eight kilobytes of RAM, sixty-four of flash, and a device that must run for a year on a battery. Every technique this week trades flexibility for predictability.</p>
+          <div class="ds-deck__grid ds-deck__grid--2">
+            <div class="ds-deck__card"><strong>No malloc</strong><p>Say why <code>malloc</code> is banned in most embedded standards, and what replaces it.</p></div>
+            <div class="ds-deck__card"><strong>Pools</strong><p>Implement a fixed-block pool allocator with deterministic timing.</p></div>
+            <div class="ds-deck__card"><strong>Fixed point</strong><p>Do arithmetic in fixed point and know when it is preferable to floating point.</p></div>
+            <div class="ds-deck__card"><strong>Code size</strong><p>Reduce code size deliberately and measure the result.</p></div>
+            <div class="ds-deck__card"><strong>Failure</strong><p>Use a watchdog and write a fault handler that survives a crash usefully.</p></div>
+            <div class="ds-deck__card"><strong>Code</strong><p>This week's programs and experiments: the <a href="https://github.com/sercankulcu/programming-with-c/tree/main/week53_constrained_resource_programming">week53 folder</a> (with a Makefile).</p></div>
+          </div>
+        </section>
+
+        <!-- ============ WHY MALLOC IS BANNED ============ -->
+        <section class="ds-deck__slide" data-title="Four Reasons" data-section="Why malloc Is Banned">
+          <p class="ds-deck__kicker">Why malloc Is Banned</p>
+          <h2>Four Reasons</h2>
+          <p class="ds-deck__small">MISRA C, JPL's flight rules, and most automotive and medical standards forbid dynamic allocation after initialization. Week 19's desktop allocator gets away with each of these problems; an embedded one does not.</p>
+          <table class="ds-deck__table c53-tbl">
+            <thead><tr><th>Problem</th><th>On a desktop</th><th>On a microcontroller</th></tr></thead>
+            <tbody>
+              <tr><td>Fragmentation</td><td>Gigabytes absorb it</td><td>8 KB does not; a 100-byte request fails with 3 KB free</td></tr>
+              <tr><td>Non-determinism</td><td>An occasional slow <code>malloc</code> is fine</td><td>A 50-microsecond outlier misses a deadline</td></tr>
+              <tr><td>Failure handling</td><td>Report and exit</td><td>There is nowhere to exit to</td></tr>
+              <tr><td>Proof</td><td>Test and ship</td><td>Must show it cannot run out; impossible with a general heap</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Fragmentation" data-section="Why malloc Is Banned">
+          <p class="ds-deck__kicker">Why malloc Is Banned</p>
+          <h2>Fragmentation Decides It</h2>
+          <div class="c53-fig"><svg class="ds-svg" viewBox="0 0 774.8 126" role="img" aria-label="A fragmented 8 KB heap: free memory totals about 3 KB but no piece is larger than 96 bytes, so a 100-byte request fails" style="max-width:700px"><text class="lbl" x="20" y="18" text-anchor="start">8 KB heap</text><rect class="box" x="20" y="26" width="46.2" height="40" rx="0"/><rect class="c53-use" x="66.2" y="26" width="22" height="40" rx="0"/><rect class="box" x="88.2" y="26" width="30.8" height="40" rx="0"/><rect class="c53-use" x="119" y="26" width="22" height="40" rx="0"/><rect class="box" x="141" y="26" width="57.2" height="40" rx="0"/><rect class="c53-use" x="198.2" y="26" width="22" height="40" rx="0"/><rect class="box" x="220.2" y="26" width="19.8" height="40" rx="0"/><rect class="c53-use" x="240" y="26" width="22" height="40" rx="0"/><rect class="box" x="262" y="26" width="39.6" height="40" rx="0"/><rect class="c53-use" x="301.6" y="26" width="22" height="40" rx="0"/><rect class="box" x="323.6" y="26" width="50.6" height="40" rx="0"/><rect class="c53-use" x="374.2" y="26" width="22" height="40" rx="0"/><rect class="box" x="396.2" y="26" width="26.4" height="40" rx="0"/><rect class="c53-use" x="422.6" y="26" width="22" height="40" rx="0"/><rect class="box" x="444.6" y="26" width="44" height="40" rx="0"/><rect class="c53-use" x="488.6" y="26" width="22" height="40" rx="0"/><rect class="box" x="510.6" y="26" width="35.2" height="40" rx="0"/><rect class="c53-use" x="545.8" y="26" width="22" height="40" rx="0"/><rect class="box" x="567.8" y="26" width="55" height="40" rx="0"/><rect class="c53-use" x="622.8" y="26" width="22" height="40" rx="0"/><rect class="box" x="644.8" y="26" width="24.2" height="40" rx="0"/><rect class="c53-use" x="669" y="26" width="22" height="40" rx="0"/><rect class="box" x="691" y="26" width="41.8" height="40" rx="0"/><rect class="c53-use" x="732.8" y="26" width="22" height="40" rx="0"/><rect class="box" x="20" y="78" width="14" height="12" rx="2"/><text class="lbl" x="40" y="88" text-anchor="start">used</text><rect class="c53-use" x="150" y="78" width="14" height="12" rx="2"/><text class="lbl" x="170" y="88" text-anchor="start">free piece, at most 96 bytes</text><text class="txt c53-mono c53-acc" x="387.4" y="116" text-anchor="middle">free in total: about 3 KB · malloc(100) → NULL</text></svg></div>
+          <ul>
+            <li>A long-running device that allocates and frees <strong>different sizes</strong> eventually has plenty of free memory in pieces too small to use.</li>
+            <li>On a desktop the process restarts. A device in the field does not.</li>
+          </ul>
+          <div class="ds-deck__callout"><b>The replacement:</b> allocate everything at startup and never release it, or use <b>fixed-size pools</b>, where fragmentation is impossible by construction.</div>
+        </section>
+
+        <!-- ============ STATIC ALLOCATION AND POOLS ============ -->
+        <section class="ds-deck__slide" data-title="Static Allocation" data-section="Static Allocation and Pools">
+          <p class="ds-deck__kicker">Static Allocation and Pools</p>
+          <h2>Static Allocation</h2>
+<pre><span class="kw">#define</span> MAX_SENSORS 8
+<span class="kw">static</span> Sensor sensors[MAX_SENSORS];     <span class="cm">/* .bss: exists from power-on */</span>
+<span class="kw">static</span> <span class="kw">size_t</span> sensor_count = 0;</pre>
+          <ul class="c53-gap">
+            <li><strong>Simple</strong> and <strong>provably bounded</strong>: the array exists from power-on, in <code>.bss</code>.</li>
+            <li>Visible in the <code>size</code> output of week 52; nothing is hidden in a heap.</li>
+            <li>The limit becomes a <strong>compile-time constant</strong> you can reason about, which is exactly the property the standards require.</li>
+          </ul>
+          <p class="ds-deck__foot">When objects come and go at run time, a static array is not enough on its own. The next tool is a pool.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="A Fixed-Block Pool" data-section="Static Allocation and Pools">
+          <p class="ds-deck__kicker">Static Allocation and Pools · Step by step</p>
+          <h2>A Fixed-Block Pool</h2>
+          <p class="ds-deck__small">Every block is the same size, so any free block satisfies any request.</p>
+          <div class="ds-deck__steps c53-steps">
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 640 154" role="img" aria-label="A pool of four equal blocks; the free list links the free blocks, head first" style="max-width:600px"><rect class="box" x="30" y="10" width="130" height="56" rx="8"/><text class="txt" x="95" y="34" text-anchor="middle">block 0</text><text class="lbl" x="95" y="54" text-anchor="middle">free</text><rect class="box" x="180" y="10" width="130" height="56" rx="8"/><text class="txt" x="245" y="34" text-anchor="middle">block 1</text><text class="lbl" x="245" y="54" text-anchor="middle">free</text><rect class="box" x="330" y="10" width="130" height="56" rx="8"/><text class="txt" x="395" y="34" text-anchor="middle">block 2</text><text class="lbl" x="395" y="54" text-anchor="middle">free</text><rect class="box" x="480" y="10" width="130" height="56" rx="8"/><text class="txt" x="545" y="34" text-anchor="middle">block 3</text><text class="lbl" x="545" y="54" text-anchor="middle">free</text><rect class="box" x="30" y="86" width="92" height="32" rx="6"/><text class="txt c53-mono" x="76" y="107" text-anchor="middle">free_list</text><path class="line" d="M124 102 L144.0 102.0"/><polygon class="ah" points="152,102 144.0,106.5 144.0,97.5"/><rect class="box-empty" x="154" y="86" width="40" height="32" rx="6"/><text class="txt c53-mono" x="174" y="107" text-anchor="middle">3</text><path class="line" d="M196 102 L216.0 102.0"/><polygon class="ah" points="224,102 216.0,106.5 216.0,97.5"/><rect class="box-empty" x="226" y="86" width="40" height="32" rx="6"/><text class="txt c53-mono" x="246" y="107" text-anchor="middle">2</text><path class="line" d="M268 102 L288.0 102.0"/><polygon class="ah" points="296,102 288.0,106.5 288.0,97.5"/><rect class="box-empty" x="298" y="86" width="40" height="32" rx="6"/><text class="txt c53-mono" x="318" y="107" text-anchor="middle">1</text><path class="line" d="M340 102 L360.0 102.0"/><polygon class="ah" points="368,102 360.0,106.5 360.0,97.5"/><rect class="box-empty" x="370" y="86" width="40" height="32" rx="6"/><text class="txt c53-mono" x="390" y="107" text-anchor="middle">0</text><path class="line" d="M412 102 L432.0 102.0"/><polygon class="ah" points="440,102 432.0,106.5 432.0,97.5"/><text class="txt c53-mono" x="446" y="107" text-anchor="start">NULL</text><text class="lbl" x="320" y="146" text-anchor="middle">4 free, 0 in use</text></svg><p class="ds-deck__stepnote"><code>pool_init</code> threads every block onto a free list, using the first bytes of each block to hold the link. No extra bookkeeping memory at all.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 640 154" role="img" aria-label="A pool of four equal blocks; the free list links the free blocks, head first" style="max-width:600px"><rect class="box" x="30" y="10" width="130" height="56" rx="8"/><text class="txt" x="95" y="34" text-anchor="middle">block 0</text><text class="lbl" x="95" y="54" text-anchor="middle">free</text><rect class="box" x="180" y="10" width="130" height="56" rx="8"/><text class="txt" x="245" y="34" text-anchor="middle">block 1</text><text class="lbl" x="245" y="54" text-anchor="middle">free</text><rect class="box" x="330" y="10" width="130" height="56" rx="8"/><text class="txt" x="395" y="34" text-anchor="middle">block 2</text><text class="lbl" x="395" y="54" text-anchor="middle">free</text><rect class="c53-use" x="480" y="10" width="130" height="56" rx="8"/><text class="txt" x="545" y="34" text-anchor="middle">block 3</text><text class="lbl" x="545" y="54" text-anchor="middle">in use</text><rect class="box" x="30" y="86" width="92" height="32" rx="6"/><text class="txt c53-mono" x="76" y="107" text-anchor="middle">free_list</text><path class="line" d="M124 102 L144.0 102.0"/><polygon class="ah" points="152,102 144.0,106.5 144.0,97.5"/><rect class="box-empty" x="154" y="86" width="40" height="32" rx="6"/><text class="txt c53-mono" x="174" y="107" text-anchor="middle">2</text><path class="line" d="M196 102 L216.0 102.0"/><polygon class="ah" points="224,102 216.0,106.5 216.0,97.5"/><rect class="box-empty" x="226" y="86" width="40" height="32" rx="6"/><text class="txt c53-mono" x="246" y="107" text-anchor="middle">1</text><path class="line" d="M268 102 L288.0 102.0"/><polygon class="ah" points="296,102 288.0,106.5 288.0,97.5"/><rect class="box-empty" x="298" y="86" width="40" height="32" rx="6"/><text class="txt c53-mono" x="318" y="107" text-anchor="middle">0</text><path class="line" d="M340 102 L360.0 102.0"/><polygon class="ah" points="368,102 360.0,106.5 360.0,97.5"/><text class="txt c53-mono" x="374" y="107" text-anchor="start">NULL</text><text class="lbl" x="320" y="146" text-anchor="middle">3 free, 1 in use</text></svg><p class="ds-deck__stepnote"><code>pool_alloc</code> pops the head and returns it. Constant time, always: there is no search, because every block fits every request.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 640 154" role="img" aria-label="A pool of four equal blocks; the free list links the free blocks, head first" style="max-width:600px"><rect class="box" x="30" y="10" width="130" height="56" rx="8"/><text class="txt" x="95" y="34" text-anchor="middle">block 0</text><text class="lbl" x="95" y="54" text-anchor="middle">free</text><rect class="box" x="180" y="10" width="130" height="56" rx="8"/><text class="txt" x="245" y="34" text-anchor="middle">block 1</text><text class="lbl" x="245" y="54" text-anchor="middle">free</text><rect class="c53-use" x="330" y="10" width="130" height="56" rx="8"/><text class="txt" x="395" y="34" text-anchor="middle">block 2</text><text class="lbl" x="395" y="54" text-anchor="middle">in use</text><rect class="c53-use" x="480" y="10" width="130" height="56" rx="8"/><text class="txt" x="545" y="34" text-anchor="middle">block 3</text><text class="lbl" x="545" y="54" text-anchor="middle">in use</text><rect class="box" x="30" y="86" width="92" height="32" rx="6"/><text class="txt c53-mono" x="76" y="107" text-anchor="middle">free_list</text><path class="line" d="M124 102 L144.0 102.0"/><polygon class="ah" points="152,102 144.0,106.5 144.0,97.5"/><rect class="box-empty" x="154" y="86" width="40" height="32" rx="6"/><text class="txt c53-mono" x="174" y="107" text-anchor="middle">1</text><path class="line" d="M196 102 L216.0 102.0"/><polygon class="ah" points="224,102 216.0,106.5 216.0,97.5"/><rect class="box-empty" x="226" y="86" width="40" height="32" rx="6"/><text class="txt c53-mono" x="246" y="107" text-anchor="middle">0</text><path class="line" d="M268 102 L288.0 102.0"/><polygon class="ah" points="296,102 288.0,106.5 288.0,97.5"/><text class="txt c53-mono" x="302" y="107" text-anchor="start">NULL</text><text class="lbl" x="320" y="146" text-anchor="middle">2 free, 2 in use</text></svg><p class="ds-deck__stepnote">Another allocation pops the next one. What cannot happen here: two different sizes leaving an unusable gap between them.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 640 154" role="img" aria-label="A pool of four equal blocks; the free list links the free blocks, head first" style="max-width:600px"><rect class="box" x="30" y="10" width="130" height="56" rx="8"/><text class="txt" x="95" y="34" text-anchor="middle">block 0</text><text class="lbl" x="95" y="54" text-anchor="middle">free</text><rect class="box" x="180" y="10" width="130" height="56" rx="8"/><text class="txt" x="245" y="34" text-anchor="middle">block 1</text><text class="lbl" x="245" y="54" text-anchor="middle">free</text><rect class="c53-use" x="330" y="10" width="130" height="56" rx="8"/><text class="txt" x="395" y="34" text-anchor="middle">block 2</text><text class="lbl" x="395" y="54" text-anchor="middle">in use</text><rect class="box" x="480" y="10" width="130" height="56" rx="8"/><text class="txt" x="545" y="34" text-anchor="middle">block 3</text><text class="lbl" x="545" y="54" text-anchor="middle">free</text><rect class="box" x="30" y="86" width="92" height="32" rx="6"/><text class="txt c53-mono" x="76" y="107" text-anchor="middle">free_list</text><path class="line" d="M124 102 L144.0 102.0"/><polygon class="ah" points="152,102 144.0,106.5 144.0,97.5"/><rect class="box-empty" x="154" y="86" width="40" height="32" rx="6"/><text class="txt c53-mono" x="174" y="107" text-anchor="middle">3</text><path class="line" d="M196 102 L216.0 102.0"/><polygon class="ah" points="224,102 216.0,106.5 216.0,97.5"/><rect class="box-empty" x="226" y="86" width="40" height="32" rx="6"/><text class="txt c53-mono" x="246" y="107" text-anchor="middle">1</text><path class="line" d="M268 102 L288.0 102.0"/><polygon class="ah" points="296,102 288.0,106.5 288.0,97.5"/><rect class="box-empty" x="298" y="86" width="40" height="32" rx="6"/><text class="txt c53-mono" x="318" y="107" text-anchor="middle">0</text><path class="line" d="M340 102 L360.0 102.0"/><polygon class="ah" points="368,102 360.0,106.5 360.0,97.5"/><text class="txt c53-mono" x="374" y="107" text-anchor="start">NULL</text><text class="lbl" x="320" y="146" text-anchor="middle">3 free, 1 in use</text></svg><p class="ds-deck__stepnote"><code>pool_free</code> pushes the block back onto the head. It does not matter which block it was or where it sits in the array.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 640 154" role="img" aria-label="A pool of four equal blocks; the free list links the free blocks, head first" style="max-width:600px"><rect class="c53-use" x="30" y="10" width="130" height="56" rx="8"/><text class="txt" x="95" y="34" text-anchor="middle">block 0</text><text class="lbl" x="95" y="54" text-anchor="middle">in use</text><rect class="c53-use" x="180" y="10" width="130" height="56" rx="8"/><text class="txt" x="245" y="34" text-anchor="middle">block 1</text><text class="lbl" x="245" y="54" text-anchor="middle">in use</text><rect class="c53-use" x="330" y="10" width="130" height="56" rx="8"/><text class="txt" x="395" y="34" text-anchor="middle">block 2</text><text class="lbl" x="395" y="54" text-anchor="middle">in use</text><rect class="c53-use" x="480" y="10" width="130" height="56" rx="8"/><text class="txt" x="545" y="34" text-anchor="middle">block 3</text><text class="lbl" x="545" y="54" text-anchor="middle">in use</text><rect class="box" x="30" y="86" width="92" height="32" rx="6"/><text class="txt c53-mono" x="76" y="107" text-anchor="middle">free_list</text><path class="line" d="M124 102 L144.0 102.0"/><polygon class="ah" points="152,102 144.0,106.5 144.0,97.5"/><text class="txt c53-mono" x="158" y="107" text-anchor="start">NULL</text><text class="lbl" x="320" y="146" text-anchor="middle">0 free, 4 in use</text></svg><p class="ds-deck__stepnote">Exhaustion is the one failure mode, and it is honest: <code>pool_alloc</code> returns <code>NULL</code> and you handle it. Nothing is fragmented.</p></div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Pool Code: Setup" data-section="Static Allocation and Pools">
+          <p class="ds-deck__kicker">Static Allocation and Pools</p>
+          <h2>Pool Code: The Free List</h2>
+<pre class="c53-sm"><span class="kw">typedef</span> <span class="kw">struct</span> Block { <span class="kw">struct</span> Block *next; } Block;
+
+<span class="kw">static</span> <span class="kw">uint8_t</span>  pool_storage[POOL_BLOCKS * POOL_BLOCK_SIZE];
+<span class="kw">static</span> Block   *free_list = <span class="kw">NULL</span>;
+
+<span class="kw">void</span> pool_init(<span class="kw">void</span>)
+{
+    free_list = <span class="kw">NULL</span>;
+    <span class="kw">for</span> (<span class="kw">size_t</span> i = 0; i &lt; POOL_BLOCKS; i++) {
+        Block *b = (Block *)&amp;pool_storage[i * POOL_BLOCK_SIZE];
+        b-&gt;next = free_list;                 <span class="cm">/* push onto the free list */</span>
+        free_list = b;
+    }
+}</pre>
+            <ul class="ds-deck__small c53-gap">
+              <li>The storage is one static byte array: <code>POOL_BLOCKS</code> blocks of <code>POOL_BLOCK_SIZE</code> bytes.</li>
+              <li>The free list lives <strong>inside the free blocks</strong>: a block is either in use or holding a <code>next</code> pointer, never both.</li>
+              <li>That costs no extra memory and is the standard trick.</li>
+            </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Pool Code: Allocate and Free" data-section="Static Allocation and Pools">
+          <p class="ds-deck__kicker">Static Allocation and Pools</p>
+          <h2>Pool Code: Allocate and Free</h2>
+<pre class="c53-sm"><span class="kw">void</span> *pool_alloc(<span class="kw">void</span>)                       <span class="cm">/* O(1), always */</span>
+{
+    <span class="kw">if</span> (free_list == <span class="kw">NULL</span>) <span class="kw">return</span> <span class="kw">NULL</span>;
+    Block *b = free_list;
+    free_list = b-&gt;next;
+    <span class="kw">return</span> b;
+}
+
+<span class="kw">void</span> pool_free(<span class="kw">void</span> *p)                      <span class="cm">/* O(1), always */</span>
+{
+    Block *b = p;
+    b-&gt;next = free_list;
+    free_list = b;
+}</pre>
+            <ul class="ds-deck__small c53-gap">
+              <li>Both operations are a handful of instructions with <strong>no loop</strong>, so the timing is identical on every call.</li>
+              <li>That determinism is worth as much as the absence of fragmentation.</li>
+              <li>The trade: variable-sized objects need a separate pool per size class.</li>
+            </ul>
+          <div class="ds-deck__callout">If an interrupt can allocate, the list manipulation needs week 51's <b>critical section</b>: it is a read-modify-write on a shared pointer.</div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="The Ring Buffer" data-section="Static Allocation and Pools">
+          <p class="ds-deck__kicker">Static Allocation and Pools · Step by step</p>
+          <h2>The Ring Buffer</h2>
+          <p class="ds-deck__small">For streams rather than objects, a ring buffer allocates nothing at all. Week 51 used one between an ISR and the main loop. These steps follow the worked example: <code>RING_SIZE</code> 16, values 1 to 20 pushed.</p>
+          <div class="ds-deck__steps c53-steps">
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 680 148" role="img" aria-label="A ring buffer of 16 bytes with head and tail indices" style="max-width:680px"><text class="lbl c53-mono" x="40" y="16" text-anchor="middle">0</text><rect class="box-empty" x="20" y="24" width="40" height="40" rx="0"/><text class="lbl c53-mono" x="80" y="16" text-anchor="middle">1</text><rect class="box-empty" x="60" y="24" width="40" height="40" rx="0"/><text class="lbl c53-mono" x="120" y="16" text-anchor="middle">2</text><rect class="box-empty" x="100" y="24" width="40" height="40" rx="0"/><text class="lbl c53-mono" x="160" y="16" text-anchor="middle">3</text><rect class="box-empty" x="140" y="24" width="40" height="40" rx="0"/><text class="lbl c53-mono" x="200" y="16" text-anchor="middle">4</text><rect class="box-empty" x="180" y="24" width="40" height="40" rx="0"/><text class="lbl c53-mono" x="240" y="16" text-anchor="middle">5</text><rect class="box-empty" x="220" y="24" width="40" height="40" rx="0"/><text class="lbl c53-mono" x="280" y="16" text-anchor="middle">6</text><rect class="box-empty" x="260" y="24" width="40" height="40" rx="0"/><text class="lbl c53-mono" x="320" y="16" text-anchor="middle">7</text><rect class="box-empty" x="300" y="24" width="40" height="40" rx="0"/><text class="lbl c53-mono" x="360" y="16" text-anchor="middle">8</text><rect class="box-empty" x="340" y="24" width="40" height="40" rx="0"/><text class="lbl c53-mono" x="400" y="16" text-anchor="middle">9</text><rect class="box-empty" x="380" y="24" width="40" height="40" rx="0"/><text class="lbl c53-mono" x="440" y="16" text-anchor="middle">10</text><rect class="box-empty" x="420" y="24" width="40" height="40" rx="0"/><text class="lbl c53-mono" x="480" y="16" text-anchor="middle">11</text><rect class="box-empty" x="460" y="24" width="40" height="40" rx="0"/><text class="lbl c53-mono" x="520" y="16" text-anchor="middle">12</text><rect class="box-empty" x="500" y="24" width="40" height="40" rx="0"/><text class="lbl c53-mono" x="560" y="16" text-anchor="middle">13</text><rect class="box-empty" x="540" y="24" width="40" height="40" rx="0"/><text class="lbl c53-mono" x="600" y="16" text-anchor="middle">14</text><rect class="box-empty" x="580" y="24" width="40" height="40" rx="0"/><text class="lbl c53-mono" x="640" y="16" text-anchor="middle">15</text><rect class="box-empty" x="620" y="24" width="40" height="40" rx="0"/><path class="line" d="M40 92 L40.0 78.0"/><polygon class="ah" points="40,70 44.5,78.0 35.5,78.0"/><text class="txt c53-mono" x="40" y="106" text-anchor="middle">head = tail</text><text class="lbl" x="340" y="140" text-anchor="middle">empty: head == tail</text></svg><p class="ds-deck__stepnote">Start: <code>head</code> and <code>tail</code> are both 0. Equal indices mean the buffer is empty.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 680 148" role="img" aria-label="A ring buffer of 16 bytes with head and tail indices" style="max-width:680px"><text class="lbl c53-mono" x="40" y="16" text-anchor="middle">0</text><rect class="c53-use" x="20" y="24" width="40" height="40" rx="0"/><text class="txt c53-mono" x="40" y="50" text-anchor="middle">1</text><text class="lbl c53-mono" x="80" y="16" text-anchor="middle">1</text><rect class="c53-use" x="60" y="24" width="40" height="40" rx="0"/><text class="txt c53-mono" x="80" y="50" text-anchor="middle">2</text><text class="lbl c53-mono" x="120" y="16" text-anchor="middle">2</text><rect class="c53-use" x="100" y="24" width="40" height="40" rx="0"/><text class="txt c53-mono" x="120" y="50" text-anchor="middle">3</text><text class="lbl c53-mono" x="160" y="16" text-anchor="middle">3</text><rect class="box-empty" x="140" y="24" width="40" height="40" rx="0"/><text class="lbl c53-mono" x="200" y="16" text-anchor="middle">4</text><rect class="box-empty" x="180" y="24" width="40" height="40" rx="0"/><text class="lbl c53-mono" x="240" y="16" text-anchor="middle">5</text><rect class="box-empty" x="220" y="24" width="40" height="40" rx="0"/><text class="lbl c53-mono" x="280" y="16" text-anchor="middle">6</text><rect class="box-empty" x="260" y="24" width="40" height="40" rx="0"/><text class="lbl c53-mono" x="320" y="16" text-anchor="middle">7</text><rect class="box-empty" x="300" y="24" width="40" height="40" rx="0"/><text class="lbl c53-mono" x="360" y="16" text-anchor="middle">8</text><rect class="box-empty" x="340" y="24" width="40" height="40" rx="0"/><text class="lbl c53-mono" x="400" y="16" text-anchor="middle">9</text><rect class="box-empty" x="380" y="24" width="40" height="40" rx="0"/><text class="lbl c53-mono" x="440" y="16" text-anchor="middle">10</text><rect class="box-empty" x="420" y="24" width="40" height="40" rx="0"/><text class="lbl c53-mono" x="480" y="16" text-anchor="middle">11</text><rect class="box-empty" x="460" y="24" width="40" height="40" rx="0"/><text class="lbl c53-mono" x="520" y="16" text-anchor="middle">12</text><rect class="box-empty" x="500" y="24" width="40" height="40" rx="0"/><text class="lbl c53-mono" x="560" y="16" text-anchor="middle">13</text><rect class="box-empty" x="540" y="24" width="40" height="40" rx="0"/><text class="lbl c53-mono" x="600" y="16" text-anchor="middle">14</text><rect class="box-empty" x="580" y="24" width="40" height="40" rx="0"/><text class="lbl c53-mono" x="640" y="16" text-anchor="middle">15</text><rect class="box-empty" x="620" y="24" width="40" height="40" rx="0"/><path class="line" d="M160 92 L160.0 78.0"/><polygon class="ah" points="160,70 164.5,78.0 155.5,78.0"/><text class="txt c53-mono" x="160" y="106" text-anchor="middle">head</text><path class="line" d="M40 92 L40.0 78.0"/><polygon class="ah" points="40,70 44.5,78.0 35.5,78.0"/><text class="txt c53-mono" x="40" y="106" text-anchor="middle">tail</text></svg><p class="ds-deck__stepnote"><code>ring_push</code> writes at <code>head</code> and advances it. After 1, 2, 3, <code>head</code> is 3.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 680 148" role="img" aria-label="A ring buffer of 16 bytes with head and tail indices" style="max-width:680px"><text class="lbl c53-mono" x="40" y="16" text-anchor="middle">0</text><rect class="box" x="20" y="24" width="40" height="40" rx="0"/><text class="txt c53-mono" x="40" y="50" text-anchor="middle">1</text><text class="lbl c53-mono" x="80" y="16" text-anchor="middle">1</text><rect class="box" x="60" y="24" width="40" height="40" rx="0"/><text class="txt c53-mono" x="80" y="50" text-anchor="middle">2</text><text class="lbl c53-mono" x="120" y="16" text-anchor="middle">2</text><rect class="box" x="100" y="24" width="40" height="40" rx="0"/><text class="txt c53-mono" x="120" y="50" text-anchor="middle">3</text><text class="lbl c53-mono" x="160" y="16" text-anchor="middle">3</text><rect class="c53-use" x="140" y="24" width="40" height="40" rx="0"/><text class="txt c53-mono" x="160" y="50" text-anchor="middle">4</text><text class="lbl c53-mono" x="200" y="16" text-anchor="middle">4</text><rect class="c53-use" x="180" y="24" width="40" height="40" rx="0"/><text class="txt c53-mono" x="200" y="50" text-anchor="middle">5</text><text class="lbl c53-mono" x="240" y="16" text-anchor="middle">5</text><rect class="c53-use" x="220" y="24" width="40" height="40" rx="0"/><text class="txt c53-mono" x="240" y="50" text-anchor="middle">6</text><text class="lbl c53-mono" x="280" y="16" text-anchor="middle">6</text><rect class="c53-use" x="260" y="24" width="40" height="40" rx="0"/><text class="txt c53-mono" x="280" y="50" text-anchor="middle">7</text><text class="lbl c53-mono" x="320" y="16" text-anchor="middle">7</text><rect class="c53-use" x="300" y="24" width="40" height="40" rx="0"/><text class="txt c53-mono" x="320" y="50" text-anchor="middle">8</text><text class="lbl c53-mono" x="360" y="16" text-anchor="middle">8</text><rect class="c53-use" x="340" y="24" width="40" height="40" rx="0"/><text class="txt c53-mono" x="360" y="50" text-anchor="middle">9</text><text class="lbl c53-mono" x="400" y="16" text-anchor="middle">9</text><rect class="c53-use" x="380" y="24" width="40" height="40" rx="0"/><text class="txt c53-mono" x="400" y="50" text-anchor="middle">10</text><text class="lbl c53-mono" x="440" y="16" text-anchor="middle">10</text><rect class="c53-use" x="420" y="24" width="40" height="40" rx="0"/><text class="txt c53-mono" x="440" y="50" text-anchor="middle">11</text><text class="lbl c53-mono" x="480" y="16" text-anchor="middle">11</text><rect class="c53-use" x="460" y="24" width="40" height="40" rx="0"/><text class="txt c53-mono" x="480" y="50" text-anchor="middle">12</text><text class="lbl c53-mono" x="520" y="16" text-anchor="middle">12</text><rect class="c53-use" x="500" y="24" width="40" height="40" rx="0"/><text class="txt c53-mono" x="520" y="50" text-anchor="middle">13</text><text class="lbl c53-mono" x="560" y="16" text-anchor="middle">13</text><rect class="c53-use" x="540" y="24" width="40" height="40" rx="0"/><text class="txt c53-mono" x="560" y="50" text-anchor="middle">14</text><text class="lbl c53-mono" x="600" y="16" text-anchor="middle">14</text><rect class="c53-use" x="580" y="24" width="40" height="40" rx="0"/><text class="txt c53-mono" x="600" y="50" text-anchor="middle">15</text><text class="lbl c53-mono" x="640" y="16" text-anchor="middle">15</text><rect class="box-empty" x="620" y="24" width="40" height="40" rx="0"/><path class="line" d="M640 92 L640.0 78.0"/><polygon class="ah" points="640,70 644.5,78.0 635.5,78.0"/><text class="txt c53-mono" x="640" y="106" text-anchor="middle">head</text><path class="line" d="M40 92 L40.0 78.0"/><polygon class="ah" points="40,70 44.5,78.0 35.5,78.0"/><text class="txt c53-mono" x="40" y="106" text-anchor="middle">tail</text></svg><p class="ds-deck__stepnote">After 15 pushes, <code>head</code> is 15. The next index would be (15 + 1) % 16 = 0, which is <code>tail</code>.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 680 148" role="img" aria-label="A ring buffer of 16 bytes with head and tail indices" style="max-width:680px"><text class="lbl c53-mono" x="40" y="16" text-anchor="middle">0</text><rect class="box" x="20" y="24" width="40" height="40" rx="0"/><text class="txt c53-mono" x="40" y="50" text-anchor="middle">1</text><text class="lbl c53-mono" x="80" y="16" text-anchor="middle">1</text><rect class="box" x="60" y="24" width="40" height="40" rx="0"/><text class="txt c53-mono" x="80" y="50" text-anchor="middle">2</text><text class="lbl c53-mono" x="120" y="16" text-anchor="middle">2</text><rect class="box" x="100" y="24" width="40" height="40" rx="0"/><text class="txt c53-mono" x="120" y="50" text-anchor="middle">3</text><text class="lbl c53-mono" x="160" y="16" text-anchor="middle">3</text><rect class="box" x="140" y="24" width="40" height="40" rx="0"/><text class="txt c53-mono" x="160" y="50" text-anchor="middle">4</text><text class="lbl c53-mono" x="200" y="16" text-anchor="middle">4</text><rect class="box" x="180" y="24" width="40" height="40" rx="0"/><text class="txt c53-mono" x="200" y="50" text-anchor="middle">5</text><text class="lbl c53-mono" x="240" y="16" text-anchor="middle">5</text><rect class="box" x="220" y="24" width="40" height="40" rx="0"/><text class="txt c53-mono" x="240" y="50" text-anchor="middle">6</text><text class="lbl c53-mono" x="280" y="16" text-anchor="middle">6</text><rect class="box" x="260" y="24" width="40" height="40" rx="0"/><text class="txt c53-mono" x="280" y="50" text-anchor="middle">7</text><text class="lbl c53-mono" x="320" y="16" text-anchor="middle">7</text><rect class="box" x="300" y="24" width="40" height="40" rx="0"/><text class="txt c53-mono" x="320" y="50" text-anchor="middle">8</text><text class="lbl c53-mono" x="360" y="16" text-anchor="middle">8</text><rect class="box" x="340" y="24" width="40" height="40" rx="0"/><text class="txt c53-mono" x="360" y="50" text-anchor="middle">9</text><text class="lbl c53-mono" x="400" y="16" text-anchor="middle">9</text><rect class="box" x="380" y="24" width="40" height="40" rx="0"/><text class="txt c53-mono" x="400" y="50" text-anchor="middle">10</text><text class="lbl c53-mono" x="440" y="16" text-anchor="middle">10</text><rect class="box" x="420" y="24" width="40" height="40" rx="0"/><text class="txt c53-mono" x="440" y="50" text-anchor="middle">11</text><text class="lbl c53-mono" x="480" y="16" text-anchor="middle">11</text><rect class="box" x="460" y="24" width="40" height="40" rx="0"/><text class="txt c53-mono" x="480" y="50" text-anchor="middle">12</text><text class="lbl c53-mono" x="520" y="16" text-anchor="middle">12</text><rect class="box" x="500" y="24" width="40" height="40" rx="0"/><text class="txt c53-mono" x="520" y="50" text-anchor="middle">13</text><text class="lbl c53-mono" x="560" y="16" text-anchor="middle">13</text><rect class="box" x="540" y="24" width="40" height="40" rx="0"/><text class="txt c53-mono" x="560" y="50" text-anchor="middle">14</text><text class="lbl c53-mono" x="600" y="16" text-anchor="middle">14</text><rect class="box" x="580" y="24" width="40" height="40" rx="0"/><text class="txt c53-mono" x="600" y="50" text-anchor="middle">15</text><text class="lbl c53-mono" x="640" y="16" text-anchor="middle">15</text><rect class="c53-gap" x="620" y="24" width="40" height="40" rx="0"/><path class="line" d="M640 92 L640.0 78.0"/><polygon class="ah" points="640,70 644.5,78.0 635.5,78.0"/><text class="txt c53-mono" x="640" y="106" text-anchor="middle">head</text><path class="line" d="M40 92 L40.0 78.0"/><polygon class="ah" points="40,70 44.5,78.0 35.5,78.0"/><text class="txt c53-mono" x="40" y="106" text-anchor="middle">tail</text><text class="lbl" x="340" y="140" text-anchor="middle">next == tail: refused</text></svg><p class="ds-deck__stepnote">So value 16 is <b>refused</b>: one slot always stays empty, otherwise full and empty would look the same. Capacity is 15; values 16 to 20 are refused too.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 680 148" role="img" aria-label="A ring buffer of 16 bytes with head and tail indices" style="max-width:680px"><text class="lbl c53-mono" x="40" y="16" text-anchor="middle">0</text><rect class="box-empty" x="20" y="24" width="40" height="40" rx="0"/><text class="lbl c53-mono" x="80" y="16" text-anchor="middle">1</text><rect class="box-empty" x="60" y="24" width="40" height="40" rx="0"/><text class="lbl c53-mono" x="120" y="16" text-anchor="middle">2</text><rect class="box-empty" x="100" y="24" width="40" height="40" rx="0"/><text class="lbl c53-mono" x="160" y="16" text-anchor="middle">3</text><rect class="box-empty" x="140" y="24" width="40" height="40" rx="0"/><text class="lbl c53-mono" x="200" y="16" text-anchor="middle">4</text><rect class="box-empty" x="180" y="24" width="40" height="40" rx="0"/><text class="lbl c53-mono" x="240" y="16" text-anchor="middle">5</text><rect class="box-empty" x="220" y="24" width="40" height="40" rx="0"/><text class="lbl c53-mono" x="280" y="16" text-anchor="middle">6</text><rect class="box-empty" x="260" y="24" width="40" height="40" rx="0"/><text class="lbl c53-mono" x="320" y="16" text-anchor="middle">7</text><rect class="box-empty" x="300" y="24" width="40" height="40" rx="0"/><text class="lbl c53-mono" x="360" y="16" text-anchor="middle">8</text><rect class="box-empty" x="340" y="24" width="40" height="40" rx="0"/><text class="lbl c53-mono" x="400" y="16" text-anchor="middle">9</text><rect class="box-empty" x="380" y="24" width="40" height="40" rx="0"/><text class="lbl c53-mono" x="440" y="16" text-anchor="middle">10</text><rect class="box-empty" x="420" y="24" width="40" height="40" rx="0"/><text class="lbl c53-mono" x="480" y="16" text-anchor="middle">11</text><rect class="box-empty" x="460" y="24" width="40" height="40" rx="0"/><text class="lbl c53-mono" x="520" y="16" text-anchor="middle">12</text><rect class="box-empty" x="500" y="24" width="40" height="40" rx="0"/><text class="lbl c53-mono" x="560" y="16" text-anchor="middle">13</text><rect class="box-empty" x="540" y="24" width="40" height="40" rx="0"/><text class="lbl c53-mono" x="600" y="16" text-anchor="middle">14</text><rect class="box-empty" x="580" y="24" width="40" height="40" rx="0"/><text class="lbl c53-mono" x="640" y="16" text-anchor="middle">15</text><rect class="box-empty" x="620" y="24" width="40" height="40" rx="0"/><path class="line" d="M640 92 L640.0 78.0"/><polygon class="ah" points="640,70 644.5,78.0 635.5,78.0"/><text class="txt c53-mono" x="640" y="106" text-anchor="middle">head = tail</text><text class="lbl" x="340" y="140" text-anchor="middle">empty: head == tail</text></svg><p class="ds-deck__stepnote"><code>ring_pop</code> reads at <code>tail</code> and advances it. After 15 pops, <code>tail</code> reaches <code>head</code>: empty again.</p></div>
+          </div>
+        </section>
+
+        <!-- ============ FIXED-POINT ARITHMETIC ============ -->
+        <section class="ds-deck__slide" data-title="Q16.16" data-section="Fixed-Point Arithmetic">
+          <p class="ds-deck__kicker">Fixed-Point Arithmetic</p>
+          <h2>A Fraction Stored as an Integer</h2>
+          <ul>
+            <li>Many microcontrollers have <strong>no floating-point unit</strong>. One <code>float</code> multiplication becomes a library call of around a hundred cycles and several kilobytes of linked code.</li>
+            <li>Fixed point stores a fraction as an integer with an <strong>implied binary point</strong>. Q16.16 uses 32 bits: 16 for the integer part, 16 for the fraction.</li>
+          </ul>
+          <div class="c53-fig"><svg class="ds-svg" viewBox="0 0 680 136" role="img" aria-label="Q16.16 layout: the value 3.25 is stored as the integer 212992" style="max-width:640px"><rect class="box" x="60" y="30" width="280" height="44" rx="0"/><rect class="c53-use" x="340" y="30" width="280" height="44" rx="0"/><text class="txt c53-mono" x="200" y="58" text-anchor="middle">0000 0000 0000 0011</text><text class="txt c53-mono" x="480" y="58" text-anchor="middle">0100 0000 0000 0000</text><text class="lbl" x="200" y="20" text-anchor="middle">integer part: 16 bits</text><text class="lbl" x="480" y="20" text-anchor="middle">fraction: 16 bits</text><path class="c53-pt" d="M340 22 L340 82"/><text class="txt c53-acc" x="200" y="98" text-anchor="middle">3</text><text class="txt c53-acc" x="480" y="98" text-anchor="middle">0.25</text><text class="txt c53-mono" x="340" y="126" text-anchor="middle">3.25 × 65536 = 212992 = 0x00034000</text></svg></div>
+          <p class="ds-deck__foot">The stored integer is the value times 2<sup>16</sup> = 65536. The resolution is 1/65536 everywhere.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Q16.16 Macros" data-section="Fixed-Point Arithmetic">
+          <p class="ds-deck__kicker">Fixed-Point Arithmetic</p>
+          <h2>Conversions and Addition</h2>
+<pre><span class="kw">typedef</span> <span class="kw">int32_t</span> q16_t;
+
+<span class="kw">#define</span> Q16_SHIFT 16
+<span class="kw">#define</span> Q16_ONE   (1 &lt;&lt; Q16_SHIFT)
+
+<span class="kw">#define</span> INT_TO_Q16(n)   ((q16_t)((n) * Q16_ONE))
+<span class="kw">#define</span> Q16_TO_INT(q)   ((<span class="kw">int32_t</span>)((q) &gt;&gt; Q16_SHIFT))
+<span class="kw">#define</span> FLOAT_TO_Q16(f) ((q16_t)((f) * Q16_ONE))     <span class="cm">/* compile time only */</span>
+
+<span class="kw">static</span> <span class="kw">inline</span> q16_t q16_add(q16_t a, q16_t b) { <span class="kw">return</span> a + b; }</pre>
+          <ul class="c53-gap">
+            <li>Addition and subtraction are <strong>plain integer operations</strong>: both operands carry the same scale.</li>
+            <li><code>FLOAT_TO_Q16</code> is for constants the compiler folds; at run time it would pull in the float library you are avoiding.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Multiplication Needs 64 Bits" data-section="Fixed-Point Arithmetic">
+          <p class="ds-deck__kicker">Fixed-Point Arithmetic</p>
+          <h2>Multiplication Needs 64 Bits</h2>
+<pre><span class="kw">static</span> <span class="kw">inline</span> q16_t q16_mul(q16_t a, q16_t b)
+{
+    <span class="kw">return</span> (q16_t)(((<span class="kw">int64_t</span>)a * b) &gt;&gt; Q16_SHIFT);   <span class="cm">/* 64-bit intermediate */</span>
+}
+
+<span class="kw">static</span> <span class="kw">inline</span> q16_t q16_div(q16_t a, q16_t b)
+{
+    <span class="kw">return</span> (q16_t)((((<span class="kw">int64_t</span>)a) &lt;&lt; Q16_SHIFT) / b);
+}</pre>
+          <div class="c53-fig"><svg class="ds-svg" viewBox="0 0 680 126" role="img" aria-label="Two Q16.16 values multiply to a 64-bit Q32.32 product; shifting right by 16 and keeping 32 bits gives Q16.16" style="max-width:660px"><text class="txt c53-mono" x="200" y="20" text-anchor="middle">a = 3 → 196608</text><text class="txt c53-mono" x="480" y="20" text-anchor="middle">b = 0.25 → 16384</text><text class="txt c53-mono c53-acc" x="340" y="46" text-anchor="middle">196608 × 16384 = 3221225472  &gt;  INT32_MAX = 2147483647</text><rect class="box-empty" x="80" y="64" width="520" height="34" rx="0"/><path class="axis" d="M210 64 L210 98"/><path class="axis" d="M340 64 L340 98"/><path class="axis" d="M470 64 L470 98"/><rect class="c53-use" x="210" y="64" width="260" height="34" rx="0"/><text class="txt" x="340" y="86" text-anchor="middle">these 32 bits are the Q16.16 result</text><text class="lbl" x="145" y="86" text-anchor="middle">cast drops these</text><text class="txt c53-mono" x="535" y="86" text-anchor="middle">&gt;&gt; 16</text><text class="lbl" x="340" y="118" text-anchor="middle">64-bit product, Q32.32</text></svg></div>
+          <p class="ds-deck__small">Two Q16.16 values multiply to Q32.32; the shift brings it back. Without the cast the product overflows 32 bits as soon as the true product reaches 0.5, that is, for operands above about 0.7. In <code>3 * 0.25</code> above, the raw product is already too big.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Fixed Point or Float" data-section="Fixed-Point Arithmetic">
+          <p class="ds-deck__kicker">Fixed-Point Arithmetic</p>
+          <h2>Fixed Point or Float?</h2>
+          <table class="ds-deck__table c53-tbl">
+            <thead><tr><th></th><th>Fixed point</th><th><code>float</code> without an FPU</th></tr></thead>
+            <tbody>
+              <tr><td>Multiply</td><td>~3 cycles</td><td>~100 cycles</td></tr>
+              <tr><td>Code size</td><td>Nothing extra</td><td>2–6 KB of library</td></tr>
+              <tr><td>Timing</td><td>Constant</td><td>Varies with the operands</td></tr>
+              <tr><td>Range</td><td>Fixed; overflows silently</td><td>Enormous</td></tr>
+              <tr><td>Precision</td><td>Uniform: 1/65536 everywhere</td><td>Relative: better near zero</td></tr>
+            </tbody>
+          </table>
+          <div class="ds-deck__callout">Use fixed point when the <b>range is known</b>: sensor readings, percentages, PID coefficients. Use floating point when it is not. A Q16.16 value has the same absolute resolution at 1000 as at 0.001, which a <code>float</code> does not.</div>
+        </section>
+
+        <!-- ============ CODE SIZE ============ -->
+        <section class="ds-deck__slide" data-title="Options for Size" data-section="Code Size">
+          <p class="ds-deck__kicker">Code Size</p>
+          <h2>Compiler and Linker Options</h2>
+<pre>-Os                      # optimize for size instead of speed
+-ffunction-sections -fdata-sections
+-Wl,--gc-sections        # discard anything unreferenced
+-flto                    # link-time optimization, across files</pre>
+          <ul class="c53-gap">
+            <li>The section options matter more than they look. Without them the linker's unit of granularity is the <strong>whole object file</strong>.</li>
+            <li>One used function then drags in every other function in that file.</li>
+            <li>With one section per function, <code>--gc-sections</code> can discard each unreferenced function on its own.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="What Costs a Lot" data-section="Code Size">
+          <p class="ds-deck__kicker">Code Size</p>
+          <h2>What Costs a Lot</h2>
+          <table class="ds-deck__table c53-tbl">
+            <thead><tr><th>Costs a lot</th><th>Cheaper alternative</th></tr></thead>
+            <tbody>
+              <tr><td><code>printf</code> with floating point</td><td>An integer-only formatter, or your own</td></tr>
+              <tr><td><code>malloc</code> and the heap</td><td>Static allocation</td></tr>
+              <tr><td><code>double</code> arithmetic</td><td><code>float</code>, or fixed point</td></tr>
+              <tr><td>Computing <code>sin</code> at run time</td><td>A <code>const</code> lookup table in flash</td></tr>
+              <tr><td>Non-<code>const</code> tables</td><td><code>const</code>: keeps them out of RAM</td></tr>
+            </tbody>
+          </table>
+          <ul class="ds-deck__small c53-gap">
+            <li>Trading flash for RAM and cycles is the characteristic embedded move: a 256-entry sine table costs 512 bytes of flash and turns a library call into an array index.</li>
+            <li>Measure rather than guess: week 52's map file and <code>nm --size-sort</code> usually show one or two symbols dominating.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Measured: Fixed Point Against Float" data-section="Code Size">
+          <p class="ds-deck__kicker">Code Size · Measured</p>
+          <h2>Measured: Fixed Point Against Float</h2>
+          <p class="ds-deck__small">The week's <code>pid_step</code> loop built twice for a Cortex-M3 at <code>-Os</code> with section garbage collection: once in Q16.16, once with <code>float</code>.</p>
+          <div class="c53-fig"><svg class="ds-svg" viewBox="0 0 640 88" role="img" aria-label="Linked image size of the PID loop: 98 bytes in fixed point, 1492 bytes with float and soft-float routines" style="max-width:640px"><text class="txt" x="180" y="29" text-anchor="end">Q16.16</text><rect class="c53-bar" x="190" y="12" width="22.3324" height="26" rx="4"/><text class="lbl" x="220.332" y="30" text-anchor="start">98 B</text><text class="txt" x="180" y="67" text-anchor="end">float, soft-float</text><rect class="c53-barhot" x="190" y="50" width="340" height="26" rx="4"/><text class="lbl" x="538" y="68" text-anchor="start">1 492 B</text></svg></div>
+          <div class="ds-deck__two c53-two2">
+            <div>
+              <p class="c53-lbl">Largest symbols in the float build</p>
+<pre class="c53-con">392  __aeabi_fdiv
+328  __aeabi_fadd
+316  __aeabi_fsub
+276  __aeabi_fmul
+128  main</pre>
+            </div>
+            <ul class="ds-deck__small">
+              <li>The Cortex-M3 has no FPU, so every <code>+</code>, <code>-</code>, <code>*</code> and <code>/</code> on a <code>float</code> becomes a call into the <strong>soft-float</strong> routines.</li>
+              <li>The fixed-point loop needs none of them: 98 bytes in total.</li>
+            </ul>
+          </div>
+          <p class="ds-deck__foot">Built with <code>zig cc</code> (Clang 21) for <code>thumbv7m</code>, linked with its compiler-rt. GCC's libgcc routines are larger; the notes measure 2–6 KB with <code>arm-none-eabi-gcc</code>.</p>
+        </section>
+
+        <!-- ============ SURVIVING FAILURE ============ -->
+        <section class="ds-deck__slide" data-title="Low Power and the Watchdog" data-section="Surviving Failure">
+          <p class="ds-deck__kicker">Surviving Failure</p>
+          <h2>Low Power and the Watchdog</h2>
+<pre class="c53-sm"><span class="kw">for</span> (;;) {
+    <span class="kw">if</span> (work_pending) { do_work(); }
+    <span class="kw">else</span>              { __asm__ <span class="kw">volatile</span> ("wfi"); }   <span class="cm">/* wait for interrupt */</span>
+}</pre>
+          <p class="ds-deck__small c53-gap"><code>wfi</code> halts the core until an interrupt arrives. A busy-wait loop draws full current doing nothing: on a battery, the difference between weeks and years.</p>
+<pre class="c53-sm c53-gap">watchdog_enable(2000);              <span class="cm">/* reset if not fed within 2 s */</span>
+
+<span class="kw">for</span> (;;) {
+    do_work();
+    watchdog_feed();                <span class="cm">/* only on the healthy path */</span>
+}</pre>
+          <p class="ds-deck__small c53-gap">The watchdog is a hardware timer that resets the device unless the software periodically tells it not to.</p>
+          <div class="ds-deck__callout"><b>Never feed it from a timer interrupt.</b> The interrupt keeps feeding it while the main loop is deadlocked: the device looks alive and does nothing. Feed it from the main loop, after the real work.</div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Fault Handlers" data-section="Surviving Failure">
+          <p class="ds-deck__kicker">Surviving Failure</p>
+          <h2>A Fault Handler That Records</h2>
+<pre class="c53-sm c53-wrap"><span class="kw">void</span> hard_fault_handler(<span class="kw">void</span>)
+{
+    <span class="cm">/* The processor stacked eight registers; recover the PC. */</span>
+    <span class="kw">uint32_t</span> *frame;
+    __asm__ <span class="kw">volatile</span> ("mrs %0, msp" : "=r"(frame)); <span class="cm">/* only valid if nothing was pushed yet; real code uses a naked asm stub */</span>
+
+    crash_log.magic    = CRASH_MAGIC;
+    crash_log.pc       = frame[6];      <span class="cm">/* where it faulted */</span>
+    crash_log.lr       = frame[5];      <span class="cm">/* who called it */</span>
+    crash_log.psr      = frame[7];
+    crash_log.count++;
+
+    system_reset();
+}</pre>
+          <ul class="ds-deck__small c53-gap">
+            <li>Week 49's default handler was an infinite loop. A device in the field cannot be attached to a debugger, so the handler should <strong>record what happened</strong>.</li>
+            <li>Place <code>crash_log</code> in a region the linker script marks <code>NOLOAD</code> and the startup code does not clear: it survives the reset.</li>
+            <li>On the next boot the program reports the faulting address, often enough to find the bug from the map file alone.</li>
+          </ul>
+        </section>
+
+        <!-- ============ WORKED EXAMPLE ============ -->
+        <section class="ds-deck__slide" data-title="Worked Example: constrained.c" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example</p>
+          <h2>Worked Example: Pool, Fixed Point, Measurement</h2>
+          <p class="ds-deck__small">One bare-metal program, <code>constrained.c</code>, for the Cortex-M3 board QEMU emulates (weeks 49–52). It uses no library at all.</p>
+          <div class="ds-deck__grid ds-deck__grid--3">
+            <div class="ds-deck__card c53-c"><span class="ds-deck__tag">UART</span><strong><code>putc_raw</code>, <code>put_int</code>, <code>put_q16</code></strong>Output written to the UART registers; numbers formatted by hand, no <code>printf</code>.</div>
+            <div class="ds-deck__card c53-c"><span class="ds-deck__tag">Pool</span><strong>8 blocks of 32 bytes</strong>Ten requests, two refused; peak use counted.</div>
+            <div class="ds-deck__card c53-c"><span class="ds-deck__tag">Ring</span><strong>16 bytes</strong>Twenty pushes; the extra ones refused.</div>
+            <div class="ds-deck__card c53-c"><span class="ds-deck__tag">Q16.16</span><strong>3 and 0.25</strong><code>*</code>, <code>/</code> and <code>+</code> without floating point.</div>
+            <div class="ds-deck__card c53-c"><span class="ds-deck__tag">Table</span><strong>Sine in flash</strong>17 <code>const</code> entries over a quarter turn.</div>
+            <div class="ds-deck__card c53-c"><span class="ds-deck__tag">PID</span><strong>A controller</strong>Six steps, entirely in fixed point.</div>
+          </div>
+<pre class="c53-sm c53-gap">arm-none-eabi-gcc -mcpu=cortex-m3 -mthumb \
+    -ffreestanding -nostdlib -Os -Wall -Wextra -g \
+    -ffunction-sections -fdata-sections -Wl,--gc-sections \
+    -T firmware.ld -Wl,-Map=firmware.map \
+    -o firmware.elf startup.c constrained.c -lgcc
+
+arm-none-eabi-size firmware.elf
+qemu-system-arm -M lm3s6965evb -nographic -kernel firmware.elf</pre>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Exhausting the Pool" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example</p>
+          <h2>Exhausting the Pool on Purpose</h2>
+<pre class="c53-sm">    pool_init();
+    <span class="kw">void</span> *held[POOL_BLOCKS + 2];
+    <span class="kw">size_t</span> got = 0;
+
+    <span class="kw">for</span> (<span class="kw">size_t</span> i = 0; i &lt; POOL_BLOCKS + 2; i++) {
+        held[i] = pool_alloc();
+        puts_raw("  alloc "); put_int((<span class="kw">int32_t</span>)i);
+        puts_raw(held[i] ? " -&gt; ok\n" : " -&gt; refused (pool exhausted)\n");
+        <span class="kw">if</span> (held[i]) got++;
+    }
+
+    puts_raw("  succeeded: "); put_int((<span class="kw">int32_t</span>)got);
+    puts_raw(", peak in use: "); put_int((<span class="kw">int32_t</span>)pool_peak); puts_raw("\n");
+
+    <span class="kw">for</span> (<span class="kw">size_t</span> i = 0; i &lt; POOL_BLOCKS + 2; i++) pool_free(held[i]);
+    puts_raw("  after freeing all, in use: ");
+    put_int((<span class="kw">int32_t</span>)pool_in_use); puts_raw("\n");</pre>
+          <p class="c53-lbl c53-gap">Output (shortened)</p>
+<pre class="c53-con">  alloc 0 -&gt; ok
+  ⋮
+  alloc 7 -&gt; ok
+  alloc 8 -&gt; refused (pool exhausted)
+  alloc 9 -&gt; refused (pool exhausted)
+  succeeded: 8, peak in use: 8
+  after freeing all, in use: 0</pre>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Tracing pool_alloc and pool_free" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example · Step through the code</p>
+          <h2>Code Trace: <code>pool_alloc</code> and <code>pool_free</code></h2>
+          <div class="ds-trace ds-trace--top c53-wide">
+            <div class="ds-deck__steps">
+              <div class="ds-deck__step" data-line="1,3" data-stack="main() | pool_alloc()" data-vars="free_list=block 7; pool_in_use=0; pool_peak=0"><svg class="ds-svg" viewBox="0 0 380 92" role="img" aria-label="Eight pool blocks; the in-use ones are marked and free_list points at the head" style="max-width:380px"><rect class="box" x="10" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="31" y="44" text-anchor="middle">0</text><rect class="box" x="56" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="77" y="44" text-anchor="middle">1</text><rect class="box" x="102" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="123" y="44" text-anchor="middle">2</text><rect class="box" x="148" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="169" y="44" text-anchor="middle">3</text><rect class="box" x="194" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="215" y="44" text-anchor="middle">4</text><rect class="box" x="240" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="261" y="44" text-anchor="middle">5</text><rect class="box" x="286" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="307" y="44" text-anchor="middle">6</text><rect class="box" x="332" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="353" y="44" text-anchor="middle">7</text><text class="txt c53-mono" x="10" y="84" text-anchor="start">free_list</text><path class="line" d="M96 79 L341.0 60.6"/><polygon class="ah" points="349,60 341.4,65.1 340.7,56.1"/></svg><p class="ds-deck__stepnote">First request. <code>pool_init</code> pushed blocks 0 to 7 in order, so the <b>head is block 7</b>. The list is not empty.</p></div>
+              <div class="ds-deck__step" data-line="4" data-stack="main() | pool_alloc()" data-vars="free_list=block 7; b=block 7; pool_in_use=0; pool_peak=0"><svg class="ds-svg" viewBox="0 0 380 92" role="img" aria-label="Eight pool blocks; the in-use ones are marked and free_list points at the head" style="max-width:380px"><rect class="box" x="10" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="31" y="44" text-anchor="middle">0</text><rect class="box" x="56" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="77" y="44" text-anchor="middle">1</text><rect class="box" x="102" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="123" y="44" text-anchor="middle">2</text><rect class="box" x="148" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="169" y="44" text-anchor="middle">3</text><rect class="box" x="194" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="215" y="44" text-anchor="middle">4</text><rect class="box" x="240" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="261" y="44" text-anchor="middle">5</text><rect class="box" x="286" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="307" y="44" text-anchor="middle">6</text><rect class="box" x="332" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="353" y="44" text-anchor="middle">7</text><text class="txt c53-mono c53-acc" x="353" y="14" text-anchor="middle">b</text><text class="txt c53-mono" x="10" y="84" text-anchor="start">free_list</text><path class="line" d="M96 79 L341.0 60.6"/><polygon class="ah" points="349,60 341.4,65.1 340.7,56.1"/></svg><p class="ds-deck__stepnote"><code>b</code> takes the head.</p></div>
+              <div class="ds-deck__step" data-line="5" data-stack="main() | pool_alloc()" data-vars="free_list=block 6; b=block 7; pool_in_use=0; pool_peak=0"><svg class="ds-svg" viewBox="0 0 380 92" role="img" aria-label="Eight pool blocks; the in-use ones are marked and free_list points at the head" style="max-width:380px"><rect class="box" x="10" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="31" y="44" text-anchor="middle">0</text><rect class="box" x="56" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="77" y="44" text-anchor="middle">1</text><rect class="box" x="102" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="123" y="44" text-anchor="middle">2</text><rect class="box" x="148" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="169" y="44" text-anchor="middle">3</text><rect class="box" x="194" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="215" y="44" text-anchor="middle">4</text><rect class="box" x="240" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="261" y="44" text-anchor="middle">5</text><rect class="box" x="286" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="307" y="44" text-anchor="middle">6</text><rect class="box" x="332" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="353" y="44" text-anchor="middle">7</text><text class="txt c53-mono c53-acc" x="353" y="14" text-anchor="middle">b</text><text class="txt c53-mono" x="10" y="84" text-anchor="start">free_list</text><path class="line" d="M96 79 L295.0 60.7"/><polygon class="ah" points="303,60 295.4,65.2 294.6,56.3"/></svg><p class="ds-deck__stepnote">The head moves to the link stored inside block 7: block 6.</p></div>
+              <div class="ds-deck__step" data-line="6,7" data-stack="main() | pool_alloc()" data-vars="free_list=block 6; b=block 7; pool_in_use=1; pool_peak=1"><svg class="ds-svg" viewBox="0 0 380 92" role="img" aria-label="Eight pool blocks; the in-use ones are marked and free_list points at the head" style="max-width:380px"><rect class="box" x="10" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="31" y="44" text-anchor="middle">0</text><rect class="box" x="56" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="77" y="44" text-anchor="middle">1</text><rect class="box" x="102" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="123" y="44" text-anchor="middle">2</text><rect class="box" x="148" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="169" y="44" text-anchor="middle">3</text><rect class="box" x="194" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="215" y="44" text-anchor="middle">4</text><rect class="box" x="240" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="261" y="44" text-anchor="middle">5</text><rect class="box" x="286" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="307" y="44" text-anchor="middle">6</text><rect class="box" x="332" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="353" y="44" text-anchor="middle">7</text><text class="txt c53-mono c53-acc" x="353" y="14" text-anchor="middle">b</text><text class="txt c53-mono" x="10" y="84" text-anchor="start">free_list</text><path class="line" d="M96 79 L295.0 60.7"/><polygon class="ah" points="303,60 295.4,65.2 294.6,56.3"/></svg><p class="ds-deck__stepnote">The counters record one block in use; the peak follows.</p></div>
+              <div class="ds-deck__step" data-line="8" data-stack="main() | pool_alloc()" data-vars="free_list=block 6; b=block 7; pool_in_use=1; pool_peak=1"><svg class="ds-svg" viewBox="0 0 380 92" role="img" aria-label="Eight pool blocks; the in-use ones are marked and free_list points at the head" style="max-width:380px"><rect class="box" x="10" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="31" y="44" text-anchor="middle">0</text><rect class="box" x="56" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="77" y="44" text-anchor="middle">1</text><rect class="box" x="102" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="123" y="44" text-anchor="middle">2</text><rect class="box" x="148" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="169" y="44" text-anchor="middle">3</text><rect class="box" x="194" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="215" y="44" text-anchor="middle">4</text><rect class="box" x="240" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="261" y="44" text-anchor="middle">5</text><rect class="box" x="286" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="307" y="44" text-anchor="middle">6</text><rect class="c53-use" x="332" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="353" y="44" text-anchor="middle">7</text><text class="txt c53-mono c53-acc" x="353" y="14" text-anchor="middle">b</text><text class="txt c53-mono" x="10" y="84" text-anchor="start">free_list</text><path class="line" d="M96 79 L295.0 60.7"/><polygon class="ah" points="303,60 295.4,65.2 294.6,56.3"/></svg><p class="ds-deck__stepnote">Block 7 is returned to <code>main</code> as <code>held[0]</code>. No loop ran.</p></div>
+              <div class="ds-deck__step" data-line="3" data-stack="main() | pool_alloc()" data-vars="free_list=NULL; pool_in_use=8; pool_peak=8"><svg class="ds-svg" viewBox="0 0 380 92" role="img" aria-label="Eight pool blocks; the in-use ones are marked and free_list points at the head" style="max-width:380px"><rect class="c53-use" x="10" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="31" y="44" text-anchor="middle">0</text><rect class="c53-use" x="56" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="77" y="44" text-anchor="middle">1</text><rect class="c53-use" x="102" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="123" y="44" text-anchor="middle">2</text><rect class="c53-use" x="148" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="169" y="44" text-anchor="middle">3</text><rect class="c53-use" x="194" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="215" y="44" text-anchor="middle">4</text><rect class="c53-use" x="240" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="261" y="44" text-anchor="middle">5</text><rect class="c53-use" x="286" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="307" y="44" text-anchor="middle">6</text><rect class="c53-use" x="332" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="353" y="44" text-anchor="middle">7</text><text class="txt c53-mono" x="10" y="84" text-anchor="start">free_list = NULL</text></svg><p class="ds-deck__stepnote">Ninth request: all eight blocks are in use and <code>free_list</code> is <code>NULL</code>. The function returns <code>NULL</code> at once.</p></div>
+              <div class="ds-deck__step" data-line="13,14" data-stack="main() | pool_free()" data-vars="free_list=NULL; b=block 7; pool_in_use=8; pool_peak=8"><svg class="ds-svg" viewBox="0 0 380 92" role="img" aria-label="Eight pool blocks; the in-use ones are marked and free_list points at the head" style="max-width:380px"><rect class="c53-use" x="10" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="31" y="44" text-anchor="middle">0</text><rect class="c53-use" x="56" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="77" y="44" text-anchor="middle">1</text><rect class="c53-use" x="102" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="123" y="44" text-anchor="middle">2</text><rect class="c53-use" x="148" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="169" y="44" text-anchor="middle">3</text><rect class="c53-use" x="194" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="215" y="44" text-anchor="middle">4</text><rect class="c53-use" x="240" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="261" y="44" text-anchor="middle">5</text><rect class="c53-use" x="286" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="307" y="44" text-anchor="middle">6</text><rect class="c53-use" x="332" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="353" y="44" text-anchor="middle">7</text><text class="txt c53-mono c53-acc" x="353" y="14" text-anchor="middle">b</text><text class="txt c53-mono" x="10" y="84" text-anchor="start">free_list = NULL</text></svg><p class="ds-deck__stepnote">The freeing loop starts with <code>held[0]</code>, block 7. It is not <code>NULL</code>.</p></div>
+              <div class="ds-deck__step" data-line="15" data-stack="main() | pool_free()" data-vars="free_list=NULL; b=block 7; pool_in_use=8; pool_peak=8"><svg class="ds-svg" viewBox="0 0 380 92" role="img" aria-label="Eight pool blocks; the in-use ones are marked and free_list points at the head" style="max-width:380px"><rect class="c53-use" x="10" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="31" y="44" text-anchor="middle">0</text><rect class="c53-use" x="56" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="77" y="44" text-anchor="middle">1</text><rect class="c53-use" x="102" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="123" y="44" text-anchor="middle">2</text><rect class="c53-use" x="148" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="169" y="44" text-anchor="middle">3</text><rect class="c53-use" x="194" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="215" y="44" text-anchor="middle">4</text><rect class="c53-use" x="240" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="261" y="44" text-anchor="middle">5</text><rect class="c53-use" x="286" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="307" y="44" text-anchor="middle">6</text><rect class="c53-use" x="332" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="353" y="44" text-anchor="middle">7</text><text class="txt c53-mono c53-acc" x="353" y="14" text-anchor="middle">b</text><text class="txt c53-mono" x="10" y="84" text-anchor="start">free_list = NULL</text></svg><p class="ds-deck__stepnote">The block's first bytes now hold the old head, <code>NULL</code>.</p></div>
+              <div class="ds-deck__step" data-line="16,17" data-stack="main() | pool_free()" data-vars="free_list=block 7; b=block 7; pool_in_use=7; pool_peak=8"><svg class="ds-svg" viewBox="0 0 380 92" role="img" aria-label="Eight pool blocks; the in-use ones are marked and free_list points at the head" style="max-width:380px"><rect class="c53-use" x="10" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="31" y="44" text-anchor="middle">0</text><rect class="c53-use" x="56" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="77" y="44" text-anchor="middle">1</text><rect class="c53-use" x="102" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="123" y="44" text-anchor="middle">2</text><rect class="c53-use" x="148" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="169" y="44" text-anchor="middle">3</text><rect class="c53-use" x="194" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="215" y="44" text-anchor="middle">4</text><rect class="c53-use" x="240" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="261" y="44" text-anchor="middle">5</text><rect class="c53-use" x="286" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="307" y="44" text-anchor="middle">6</text><rect class="box" x="332" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="353" y="44" text-anchor="middle">7</text><text class="txt c53-mono c53-acc" x="353" y="14" text-anchor="middle">b</text><text class="txt c53-mono" x="10" y="84" text-anchor="start">free_list</text><path class="line" d="M96 79 L341.0 60.6"/><polygon class="ah" points="349,60 341.4,65.1 340.7,56.1"/></svg><p class="ds-deck__stepnote">Block 7 is the new head; seven blocks remain in use. <code>pool_free(NULL)</code> for the two refused requests returns at line 13.</p></div>
+            </div>
+<pre class="ds-trace__code"><span class="kw">static</span> <span class="kw">void</span> *pool_alloc(<span class="kw">void</span>)
+{
+    <span class="kw">if</span> (free_list == <span class="kw">NULL</span>) <span class="kw">return</span> <span class="kw">NULL</span>;        <span class="cm">/* exhausted, not undefined */</span>
+    Block *b = free_list;
+    free_list = b-&gt;next;
+    pool_in_use++;
+    <span class="kw">if</span> (pool_in_use &gt; pool_peak) pool_peak = pool_in_use;
+    <span class="kw">return</span> b;
+}
+
+<span class="kw">static</span> <span class="kw">void</span> pool_free(<span class="kw">void</span> *p)
+{
+    <span class="kw">if</span> (p == <span class="kw">NULL</span>) <span class="kw">return</span>;
+    Block *b = p;
+    b-&gt;next = free_list;
+    free_list = b;
+    pool_in_use--;
+}</pre>
+            <div class="ds-trace__col">
+              <div class="ds-trace__vars"></div><div class="ds-trace__stack"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Ring Buffer and Fixed Point Output" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example</p>
+          <h2>Printing Q16.16 Without <code>printf</code></h2>
+<pre class="c53-sm"><span class="cm">/* Print a Q16.16 with three decimal places, no floating point. */</span>
+<span class="kw">static</span> <span class="kw">void</span> put_q16(q16_t q)
+{
+    <span class="kw">if</span> (q &lt; 0) { putc_raw('-'); q = -q; }
+    put_int(q &gt;&gt; Q16_SHIFT);
+    putc_raw('.');
+    <span class="kw">uint32_t</span> frac = (<span class="kw">uint32_t</span>)(q &amp; 0xFFFFu);
+    frac = (frac * 1000u) &gt;&gt; Q16_SHIFT;          <span class="cm">/* to thousandths */</span>
+    <span class="kw">if</span> (frac &lt; 100) putc_raw('0');
+    <span class="kw">if</span> (frac &lt; 10)  putc_raw('0');
+    put_int((<span class="kw">int32_t</span>)frac);
+}</pre>
+          <div class="ds-deck__two c53-two c53-gap">
+            <div>
+              <p class="c53-lbl">Ring buffer section</p>
+<pre class="c53-con">ring buffer of 16 bytes, allocating nothing
+  pushed 15 of 20; the rest were refused
+  drained: 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15</pre>
+            </div>
+            <div>
+              <p class="c53-lbl">Fixed-point section</p>
+<pre class="c53-con">  a        = 3.000
+  b        = 0.250
+  a * b    = 0.750
+  a / b    = 12.000
+  a + b    = 3.250</pre>
+            </div>
+          </div>
+          <p class="ds-deck__foot">For <code>b</code> = 16384: the fraction bits are 0x4000, and 16384 × 1000 &gt;&gt; 16 = 250, so it prints <code>0.250</code>. Output from a host build of <code>constrained.c</code> with <code>putc_raw</code> writing to <code>putchar</code>; the arithmetic is the same.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Sine Table and PID" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example</p>
+          <h2>A PID Step in Fixed Point</h2>
+<pre class="c53-sm"><span class="kw">static</span> q16_t pid_step(Pid *p, q16_t setpoint, q16_t measured)
+{
+    q16_t error = setpoint - measured;
+    p-&gt;integral += error;
+
+    q16_t derivative = error - p-&gt;previous;
+    p-&gt;previous = error;
+
+    <span class="kw">return</span> q16_mul(p-&gt;kp, error)
+         + q16_mul(p-&gt;ki, p-&gt;integral)
+         + q16_mul(p-&gt;kd, derivative);
+}</pre>
+          <div class="ds-deck__two c53-two2 c53-gap">
+            <div>
+              <p class="c53-lbl">kp = 1, ki = 0.1, kd = 0.05, setpoint 100</p>
+<pre class="c53-con">  step 0: output 114.997, measured 11.499
+  step 1: output 106.773, measured 22.177
+  step 2: output 103.918, measured 32.569
+  ⋮
+  step 5: output 91.213, measured 61.320</pre>
+            </div>
+            <div>
+              <p class="c53-lbl">Sine from the flash table</p>
+<pre class="c53-con">  sin(0 deg) = 0.000
+  sin(45 deg) = 0.707
+  sin(90 deg) = 1.000
+  17 entries = 68 bytes of flash, zero RAM</pre>
+            </div>
+          </div>
+          <p class="ds-deck__foot">Each loop step adds <code>out / 10</code> to <code>measured</code> (a crude plant model). No FPU, no soft-float library, constant timing. Output from the host build, shortened.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Measured: Optimization Level" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example · Measured</p>
+          <h2>Measured: Optimization Level</h2>
+<pre class="c53-sm">for opt in -O0 -O1 -O2 -O3 -Os; do
+    arm-none-eabi-gcc -mcpu=cortex-m3 -mthumb -ffreestanding -nostdlib \
+        $opt -ffunction-sections -fdata-sections -Wl,--gc-sections \
+        -T firmware.ld -o /tmp/f.elf startup.c constrained.c -lgcc
+    printf "%-4s " $opt; arm-none-eabi-size /tmp/f.elf | tail -1
+done</pre>
+          <div class="c53-fig"><svg class="ds-svg" viewBox="0 0 600 126" role="img" aria-label="Image size of constrained.c by optimization level: -O0 4390 bytes, -O2 10782 bytes, -Os 2104 bytes" style="max-width:600px"><text class="txt" x="70" y="29" text-anchor="end">-O0</text><rect class="c53-bar" x="80" y="12" width="166.936" height="26" rx="4"/><text class="lbl" x="254.936" y="30" text-anchor="start">4 390 B</text><text class="txt" x="70" y="67" text-anchor="end">-O2</text><rect class="c53-barhot" x="80" y="50" width="410" height="26" rx="4"/><text class="lbl" x="498" y="68" text-anchor="start">10 782 B</text><text class="txt" x="70" y="105" text-anchor="end">-Os</text><rect class="c53-bar" x="80" y="88" width="80.0074" height="26" rx="4"/><text class="lbl" x="168.007" y="106" text-anchor="start">2 104 B</text></svg></div>
+          <ul class="ds-deck__small">
+            <li><code>-Os</code> is the smallest. <code>-O2</code> is five times larger here: <code>main</code> alone grows to 8.7 KB, because the compiler copies <code>puts_raw</code> and <code>put_int</code> into every place that calls them (inlining).</li>
+            <li>On a desktop the difference is irrelevant; here it decides whether the firmware fits.</li>
+          </ul>
+          <p class="ds-deck__foot">Linked <code>constrained.c</code> (text + rodata) built with <code>zig cc</code> (Clang 21) for <code>thumbv7m</code>. Zig passes <code>-O1</code> and <code>-O3</code> on as <code>-O2</code>, so three levels are shown. The notes' experiment uses <code>arm-none-eabi-gcc</code>, where <code>-O3</code> is usually the largest.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Fixed-Point Overflow" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example · Experiment</p>
+          <h2>Fixed-Point Overflow Is Silent</h2>
+<pre>q16_t big = INT_TO_Q16(200);
+puts_raw("200 * 200 = "); put_q16(q16_mul(big, big));</pre>
+<pre class="c53-con c53-gap">200 * 200 = -25536.000</pre>
+          <ul class="ds-deck__small c53-gap">
+            <li>40 000 does not fit in the 16-bit integer part, so the result is wrong, with no warning. Know the range before choosing the format; consider Q8.24 or Q24.8 when the balance differs.</li>
+            <li>Remove the <code>(int64_t)</code> cast from <code>q16_mul</code> and try <code>3 * 0.25</code> again: the 32-bit product overflows before the shift. Unoptimized, it printed <code>-0.250</code>.</li>
+            <li>Signed overflow is undefined behavior (week 36): at <code>-O2</code> the compiler folded the constants and printed <code>0.750</code>. Neither build is correct code.</li>
+          </ul>
+        </section>
+
+        <!-- ============ COMMON MISTAKES ============ -->
+        <section class="ds-deck__slide" data-title="Common Mistakes" data-section="Common Mistakes">
+          <p class="ds-deck__kicker">Common Mistakes</p>
+          <h2>Common Mistakes</h2>
+          <table class="ds-deck__table c53-tbl">
+            <thead><tr><th>Mistake</th><th>What happens</th><th>Fix</th></tr></thead>
+            <tbody>
+              <tr><td><code>malloc</code> in a long-running device</td><td>Fragmentation; allocation fails eventually</td><td>Static allocation or fixed-size pools</td></tr>
+              <tr><td>Pool without a critical section</td><td>Free-list corruption if an ISR allocates</td><td>Guard the list (week 51)</td></tr>
+              <tr><td>No 64-bit intermediate</td><td>Silent overflow at small values</td><td>Cast to <code>int64_t</code> before shifting</td></tr>
+              <tr><td>Ignoring fixed-point range</td><td>Wraps with no indication</td><td>Choose the Q format from the range</td></tr>
+              <tr><td>Non-<code>const</code> lookup tables</td><td>Copied into RAM at startup</td><td><code>const</code> keeps them in flash</td></tr>
+              <tr><td>Watchdog fed from a timer ISR</td><td>Defeats it entirely</td><td>Feed from the main loop, after real work</td></tr>
+              <tr><td>Busy-waiting instead of <code>wfi</code></td><td>Full current doing nothing</td><td>Sleep between interrupts</td></tr>
+              <tr><td>A fault handler that only spins</td><td>No diagnosis from the field</td><td>Record the fault address in retained RAM</td></tr>
+              <tr><td>Optimizing without measuring</td><td>Effort on the wrong symbol</td><td><code>nm --size-sort</code> and the map file</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <!-- ============ TRY IT ============ -->
+        <section class="ds-deck__slide" data-title="Try It: Ring Buffer" data-section="Try It">
+          <p class="ds-deck__kicker">Try It</p>
+          <h2>Try It: Ring Buffer</h2>
+          <p class="ds-deck__small">The week's <code>ring_push</code> and <code>ring_pop</code> with <code>RING_SIZE</code> set to 8, inside <code>main</code>:</p>
+<pre class="c53-sm">    Ring r = { .head = 0, .tail = 0 };
+    <span class="kw">uint8_t</span> v;
+    <span class="kw">for</span> (<span class="kw">uint8_t</span> i = 1; i &lt;= 5; i++) ring_push(&amp;r, i);
+    ring_pop(&amp;r, &amp;v);
+    ring_pop(&amp;r, &amp;v);
+    <span class="kw">int</span> pushed = 0;
+    <span class="kw">for</span> (<span class="kw">uint8_t</span> i = 6; i &lt;= 12; i++) {
+        <span class="kw">if</span> (ring_push(&amp;r, i)) pushed++;
+    }
+    printf("pushed %d, head %u, tail %u\n", pushed, r.head, r.tail);
+    <span class="kw">while</span> (ring_pop(&amp;r, &amp;v)) printf("%u ", v);
+    printf("\n");</pre>
+          <ol class="ds-deck__small c53-gap">
+            <li>How many of the values 6 to 12 are accepted? What are <code>head</code> and <code>tail</code> then?</li>
+            <li>What does the last loop print?</li>
+          </ol>
+          <details class="ds-deck__answers">
+            <summary>Show answers</summary>
+            <ol>
+              <li>Capacity is 7 (one slot stays empty) and 3 values are still inside, so 4 are accepted: 6, 7, 8, 9. <code>head</code> wraps from 5 to 1; <code>tail</code> is 2. It prints <code>pushed 4, head 1, tail 2</code>.</li>
+              <li><code>3 4 5 6 7 8 9</code>: the values in order, oldest first.</li>
+            </ol>
+          </details>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Try It: Q16.16" data-section="Try It">
+          <p class="ds-deck__kicker">Try It</p>
+          <h2>Try It: Q16.16 by Hand</h2>
+          <p class="ds-deck__small">With the week's macros, <code>q16_mul</code>, <code>q16_div</code> and <code>put_q16</code>:</p>
+<pre>    q16_t x = INT_TO_Q16(5);
+    q16_t h = Q16_ONE / 2;
+    put_q16(q16_mul(x, h));          puts_raw("\n");
+    put_q16(x + h);                  puts_raw("\n");
+    put_q16(q16_div(INT_TO_Q16(1), INT_TO_Q16(3))); puts_raw("\n");
+    put_q16(h - x);                  puts_raw("\n");</pre>
+          <ol class="ds-deck__small c53-gap">
+            <li>Which integers are stored in <code>x</code> and <code>h</code>?</li>
+            <li>What are the four lines of output?</li>
+            <li>1/3 cannot be stored exactly. Which integer is stored, and how large is the error?</li>
+          </ol>
+          <details class="ds-deck__answers">
+            <summary>Show answers</summary>
+            <ol>
+              <li><code>x</code> = 5 × 65536 = 327680; <code>h</code> = 32768 (0.5).</li>
+              <li><code>2.500</code>, <code>5.500</code>, <code>0.333</code>, <code>-4.500</code>.</li>
+              <li>65536 / 3 = 21845, truncated. The error is below 1/65536, the same at any magnitude.</li>
+            </ol>
+          </details>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Try It: Concepts" data-section="Try It">
+          <p class="ds-deck__kicker">Try It</p>
+          <h2>Try It: Concepts</h2>
+          <ol class="ds-deck__small">
+            <li>Why can a fixed-block pool not fragment?</li>
+            <li>A colleague feeds the watchdog from the 1 ms SysTick interrupt "so it is never forgotten". What is wrong?</li>
+            <li>A 1 KB lookup table is declared <code>static q16_t table[256] = { … };</code>. What does it cost in RAM, and what is the fix?</li>
+            <li>Where must <code>crash_log</code> live so that it survives the reset in <code>hard_fault_handler</code>?</li>
+          </ol>
+          <details class="ds-deck__answers">
+            <summary>Show answers</summary>
+            <ol>
+              <li>Every block is the same size, so any free block satisfies any request: no gap can be too small, no coalescing or search is needed.</li>
+              <li>The interrupt keeps firing even when the main loop has deadlocked, so a device doing nothing is never reset. Feed it from the main loop after the work is done.</li>
+              <li>Without <code>const</code> it goes into <code>.data</code>: 1 KB of RAM plus 1 KB of flash for the initial values, copied at startup. <code>static const</code> keeps it in flash only.</li>
+              <li>In a <code>NOLOAD</code> region of the linker script that the startup code does not zero.</li>
+            </ol>
+          </details>
+        </section>
+
+        <!-- ============ SUMMARY ============ -->
+        <section class="ds-deck__slide" data-title="Summary" data-section="Summary">
+          <p class="ds-deck__kicker">Summary</p>
+          <h2>Summary</h2>
+          <ul>
+            <li>Embedded standards ban <code>malloc</code> after startup: fragmentation, unbounded timing, nowhere to fail, no proof.</li>
+            <li><strong>Static arrays</strong> and <strong>fixed-block pools</strong> are bounded at compile time; a pool's free list lives inside its free blocks and every operation is O(1).</li>
+            <li>A <strong>ring buffer</strong> queues a stream without allocating; one slot stays empty.</li>
+            <li><strong>Q16.16</strong> is an integer scaled by 65536: add directly, multiply through 64 bits, watch the range.</li>
+            <li>Measure size: <code>-Os</code>, section GC, <code>const</code> tables; float on a part without an FPU costs kilobytes.</li>
+            <li>Sleep with <code>wfi</code>; feed the watchdog only on the healthy path; make the fault handler record the PC.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Sources" data-section="Summary">
+          <p class="ds-deck__kicker">Summary</p>
+          <h2>Sources</h2>
+          <ul>
+            <li>ISO/IEC 9899:2018, <em>Programming languages — C</em> (C17).</li>
+            <li>K. N. King, <em>C Programming: A Modern Approach</em>, 2nd ed., W. W. Norton, 2008.</li>
+            <li>MISRA, <em>MISRA C:2012 Guidelines for the Use of the C Language in Critical Systems</em> (dynamic memory rules).</li>
+            <li>JPL, <em>JPL Institutional Coding Standard for the C Programming Language</em>, 2009.</li>
+            <li>Arm, <em>ARMv7-M Architecture Reference Manual</em> (exception stack frame, <code>WFI</code>).</li>
+            <li>GCC documentation, “Options That Control Optimization” (<code>-Os</code>, <code>-ffunction-sections</code>).</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide ds-deck__slide--title" data-title="The End" data-section="">
+          <h1>The End</h1>
+          <div class="ds-deck__subtitle">Week 53: Constrained-Resource Programming</div>
+          <small>Next deck: <a href="Week_54_Real_Time_Operating_Systems.html">Week 54: Real-Time Operating Systems</a> · <a href="../Week_53_Constrained_Resource_Programming.html">Lecture notes</a> · <a href="../Dictionary.html">Glossary</a> · <a href="https://github.com/sercankulcu/programming-with-c/tree/main/week53_constrained_resource_programming">Code for this week</a></small>
+        </section>
+
+      </div>
+
+      <div class="ds-deck__bar">
+        <button class="ds-deck__button" type="button" id="ds-deck-prev" aria-label="Previous slide">←</button>
+        <span class="ds-deck__counter" id="ds-deck-counter">1 / 1</span>
+        <button class="ds-deck__button" type="button" id="ds-deck-next" aria-label="Next slide">→</button>
+        <span class="ds-deck__section" id="ds-deck-section">Sercan KÜLCÜ. All rights reserved.</span>
+        <select class="ds-deck__select" id="ds-deck-jump" aria-label="Go to slide"></select>
+        <button class="ds-deck__button" type="button" id="ds-deck-full" aria-label="Full screen">⛶</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="deck/deck.js"></script>

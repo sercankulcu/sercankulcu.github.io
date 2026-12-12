@@ -1,0 +1,755 @@
+---
+layout: without-sidebar
+title: "Hafta 26: Dosyalar ve Akışlar"
+permalink: /files/c/sunumlar/Hafta_26_Dosyalar_ve_Akislar.html
+excerpt: "C ile Programlama dersi Hafta 26 sunumu: dosya açma ve kapatma, satır satır okuma, while (!feof(f)) neden yanlış, ikili kayıtlar ve fseek, tamponlama ve boşaltma."
+lang: tr
+hreflang:
+  tr: /files/c/sunumlar/Hafta_26_Dosyalar_ve_Akislar.html
+  en: /files/c/slides/Week_26_Files_and_Streams.html
+seo_title: "Hafta 26: Dosyalar ve Akışlar · C ile Programlama Sunumu"
+og_image: https://sercankulcu.github.io/courses-pdfs/covers/programming-with-c.jpg
+resource: "Presentation"
+course:
+  name: "C ile Programlama"
+  url: "/teaching/programming-with-c/?lang=tr"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="../slides/deck/deck.css">
+<style>
+.ds-deck .c26-mono { font-family: ui-monospace, Consolas, monospace; }
+.ds-deck .ds-svg .c26-mono { font-family: ui-monospace, Consolas, monospace; }
+.ds-deck .ds-svg .c26-full { fill: var(--ds-hot); stroke: var(--ds-accent); stroke-width: 1.5; }
+.ds-deck .ds-svg .c26-empty { fill: var(--ds-bg); stroke: var(--ds-link); stroke-width: 1.2; }
+.ds-deck .ds-svg .c26-ptr { fill: var(--ds-accent); }
+.ds-deck .ds-svg .c26-acc { fill: var(--ds-accent); font: 700 13px system-ui, sans-serif; }
+.ds-deck .c26-hl rect.box { transition: fill .2s ease; }
+.ds-deck .c26-at-1 rect.c26-s1, .ds-deck .c26-at-2 rect.c26-s2, .ds-deck .c26-at-3 rect.c26-s3,
+.ds-deck .c26-at-4 rect.c26-s4 { fill: var(--ds-hot); stroke: var(--ds-accent); stroke-width: 2.5; }
+.ds-deck .ds-deck__slide pre.c26-con { border-style: dashed; background: var(--ds-surface-strong); font-size: 13px; line-height: 1.4; white-space: pre-wrap; }
+.ds-deck .c26-e { color: var(--ds-bad); font-weight: 700; }
+.ds-deck .c26-w { padding: 0 3px; border-radius: 4px; background: var(--ds-hot); font-weight: 700; }
+.ds-deck .c26-n { color: var(--ds-muted); font-weight: 700; }
+.ds-deck .c26-ok { color: var(--ds-good); font-weight: 700; }
+.ds-deck .c26-no { color: var(--ds-bad); font-weight: 700; }
+.ds-deck .c26-lbl { margin: 0 0 3px; color: var(--ds-muted); font-size: 12.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.ds-deck .c26-lbl code { text-transform: none; letter-spacing: 0; }
+.ds-deck .c26-gap { margin-top: 10px; }
+.ds-deck .c26-fig { display: flex; justify-content: center; margin: 6px 0 4px; }
+.ds-deck .c26-fig svg { width: 100%; height: auto; }
+.ds-deck .c26-steps .ds-deck__step { text-align: center; }
+.ds-deck .c26-steps .ds-deck__step svg { display: block; margin: 0 auto; width: 100%; height: auto; }
+.ds-deck .ds-deck__card.c26-c { padding: 9px 12px; font-size: 15px; }
+.ds-deck .ds-deck__card.c26-c pre { margin-top: 6px; padding: 6px 8px; font-size: 13px; }
+.ds-deck .c26-two { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); }
+.ds-deck .c26-two3 { grid-template-columns: minmax(0, 1.5fr) minmax(0, .7fr); }
+.ds-deck .c26-two2 { grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); }
+.ds-deck .c26-trace pre.ds-trace__code { font-size: 14px; }
+.ds-deck .c26-trace .ds-deck__stepnote { text-align: center; }
+.ds-deck .c26-trace .ds-deck__step svg { width: 100%; height: auto; }
+.ds-deck .c26-rt { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+.ds-deck .c26-rt pre.ds-trace__code { font-size: 12px; }
+.ds-deck .c26-rt .ds-deck__stepnote { font-size: 14px; min-height: 40px; }
+.ds-deck .c26-rt .ds-trace__out pre { font-size: 13px; }
+.ds-deck .c26-steps pre.c26-out { text-align: left; max-width: 480px; margin: 8px auto 0; }
+.ds-deck .c26-tbl td:first-child { white-space: nowrap; }
+.ds-deck .ds-deck__slide pre.c26-sm { font-size: 12.5px; line-height: 1.4; }
+.ds-deck .ds-deck__slide pre.c26-xs { font-size: 11.5px; line-height: 1.35; white-space: pre-wrap; }
+.ds-deck .ds-deck__slide pre.c26-big { font-size: 15px; line-height: 1.5; }
+.ds-deck .c26-tbl td, .ds-deck .c26-tbl th { padding-top: 4px; padding-bottom: 4px; }
+</style>
+
+<div class="ds-deck" id="ds-deck" lang="tr">
+  <div class="ds-deck__screen" id="ds-deck-screen" tabindex="0" aria-roledescription="sunum" aria-label="Hafta 26: Dosyalar ve Akışlar sunumu">
+    <div class="ds-deck__stage" id="ds-deck-stage">
+      <div class="ds-deck__progress" aria-hidden="true"><span id="ds-deck-progress"></span></div>
+
+      <div class="ds-deck__viewport" aria-live="polite">
+
+        <!-- ============ BAŞLIK ============ -->
+        <section class="ds-deck__slide ds-deck__slide--title" data-title="Hafta 26: Dosyalar ve Akışlar" data-section="">
+          <h1>Hafta 26: Dosyalar ve Akışlar</h1>
+          <div class="ds-deck__subtitle">C ile Programlama</div>
+          <div class="ds-deck__agenda" aria-label="Hafta içeriği">
+            <span>Açma ve kapatma</span><span>Metin okumak</span><span>Dosya sonu ve hata</span>
+            <span>Yazmak</span><span>İkili kayıtlar ve konumlama</span><span>Tamponlama</span><span>Çözümlü örnek</span>
+          </div>
+          <small>Sercan KÜLCÜ · Giresun Üniversitesi</small>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Öğrenme Çıktıları" data-section="Giriş">
+          <p class="ds-deck__kicker">Giriş</p>
+          <h2>Öğrenme Çıktıları</h2>
+          <div class="ds-deck__grid ds-deck__grid--2">
+            <div class="ds-deck__card"><strong>Dosyalar</strong><p>Dosyaları, her hata yolunu ele alarak açmak, okumak, yazmak ve kapatmak.</p></div>
+            <div class="ds-deck__card"><strong>Metin</strong><p>Bir metin dosyasını taşırmadan ve kırpmadan satır satır okumak.</p></div>
+            <div class="ds-deck__card"><strong>İkili kayıtlar</strong><p>Sabit boyutlu ikili kayıtları yazıp okumak ve doğrudan herhangi birine gitmek.</p></div>
+            <div class="ds-deck__card"><strong>Dosya sonu</strong><p>Dosya sonunu bir hatadan ayırt etmek ve <code>while (!feof(f))</code> ifadesinin neden yanlış olduğunu açıklamak.</p></div>
+            <div class="ds-deck__card"><strong>Tamponlama</strong><p>Tamponlamayı açıklamak ve ne zaman boşaltma (flush) gerektiğini söylemek.</p></div>
+            <div class="ds-deck__card"><strong>Kod</strong><p>Bu haftanın programları ve deneyleri: <a href="https://github.com/sercankulcu/programming-with-c/tree/main/week26_files_and_streams">week26 klasörü</a> (Makefile ile).</p></div>
+          </div>
+        </section>
+
+        <!-- ============ AÇMA VE KAPATMA ============ -->
+        <section class="ds-deck__slide" data-title="Her Dosya Tamponlu Bir Akıştır" data-section="Açma ve Kapatma">
+          <p class="ds-deck__kicker">Açma ve Kapatma</p>
+          <h2>Her Dosya Tamponlu Bir Akıştır</h2>
+          <div class="c26-fig"><svg class="ds-svg c26-hl c26-at-0" viewBox="0 0 720 120" role="img" aria-label="Akış: program, stdio tamponu, işletim sistemi, disk" style="max-width:700px"><rect class="box c26-s1" x="5" y="14" width="136" height="84" rx="10"/><text class="txt" x="73" y="38" text-anchor="middle">program</text><text class="lbl c26-mono" x="73" y="68" text-anchor="middle">fprintf(f, …)</text><rect class="box c26-s2" x="197" y="14" width="136" height="84" rx="10"/><text class="txt" x="265" y="38" text-anchor="middle">stdio tamponu</text><rect class="c26-full" x="205" y="50" width="13" height="16" rx="2"/><rect class="c26-full" x="220" y="50" width="13" height="16" rx="2"/><rect class="c26-full" x="235" y="50" width="13" height="16" rx="2"/><rect class="c26-empty" x="250" y="50" width="13" height="16" rx="2"/><rect class="c26-empty" x="265" y="50" width="13" height="16" rx="2"/><rect class="c26-empty" x="280" y="50" width="13" height="16" rx="2"/><rect class="c26-empty" x="295" y="50" width="13" height="16" rx="2"/><rect class="c26-empty" x="310" y="50" width="13" height="16" rx="2"/><text class="lbl" x="265" y="86" text-anchor="middle">FILE içinde</text><path class="line" d="M143 56 L188 56"/><polygon class="ah" points="195,56 187,51.5 187,60.5"/><text class="lbl c26-mono" x="169" y="46" text-anchor="middle">kopyala</text><rect class="box c26-s3" x="389" y="14" width="136" height="84" rx="10"/><text class="txt" x="457" y="38" text-anchor="middle">işletim sistemi</text><rect class="c26-empty" x="397" y="50" width="13" height="16" rx="2"/><rect class="c26-empty" x="412" y="50" width="13" height="16" rx="2"/><rect class="c26-empty" x="427" y="50" width="13" height="16" rx="2"/><rect class="c26-empty" x="442" y="50" width="13" height="16" rx="2"/><rect class="c26-empty" x="457" y="50" width="13" height="16" rx="2"/><rect class="c26-empty" x="472" y="50" width="13" height="16" rx="2"/><rect class="c26-empty" x="487" y="50" width="13" height="16" rx="2"/><rect class="c26-empty" x="502" y="50" width="13" height="16" rx="2"/><text class="lbl" x="457" y="86" text-anchor="middle">çekirdek önbelleği</text><path class="line" d="M335 56 L380 56"/><polygon class="ah" points="387,56 379,51.5 379,60.5"/><text class="lbl c26-mono" x="361" y="46" text-anchor="middle">write()</text><rect class="box c26-s4" x="581" y="14" width="136" height="84" rx="10"/><text class="txt" x="649" y="38" text-anchor="middle">disk</text><rect class="c26-empty" x="611" y="50" width="76" height="16" rx="2"/><text class="lbl c26-mono" x="649" y="86" text-anchor="middle">records.csv</text><path class="line" d="M527 56 L572 56"/><polygon class="ah" points="579,56 571,51.5 571,60.5"/><text class="lbl c26-mono" x="553" y="46" text-anchor="middle">sonra</text></svg></div>
+          <ul>
+            <li>C'deki her dosya işlemi bir <code>FILE *</code> üzerinden yürür: C kütüphanesinin içinde tamponu olan bir <strong>akış</strong>.</li>
+            <li><code>stdin</code>, <code>stdout</code> ve <code>stderr</code> de aynı türden akışlardır; program başlarken açılmış olarak gelir.</li>
+            <li><strong>Tampon</strong>, çıktının neden geciktiğini, çökmede verinin neden kaybolduğunu ve döngü koşulunda <code>feof</code> kullanmanın neden yanlış olduğunu açıklar.</li>
+            <li>Akışın <strong>hata durumu</strong>, programın gerçekten başarılı olup olmadığını gösterir.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Dosya Açmak ve Kapatmak" data-section="Açma ve Kapatma">
+          <p class="ds-deck__kicker">Açma ve Kapatma</p>
+          <h2>Dosya Açmak ve Kapatmak</h2>
+          <div class="ds-deck__two c26-two">
+<pre class="c26-sm"><span class="kw">FILE</span> *f = fopen("data.txt", "r");
+<span class="kw">if</span> (f == <span class="kw">NULL</span>) {
+    perror("data.txt");              <span class="cm">/* prints the reason */</span>
+    <span class="kw">return</span> EXIT_FAILURE;
+}
+…
+<span class="kw">if</span> (fclose(f) != 0) {
+    perror("closing data.txt");      <span class="cm">/* a write may fail here */</span>
+}</pre>
+            <div>
+              <p class="c26-lbl">Dosya yoksa çıktı</p>
+<pre class="c26-con">data.txt: No such file or directory</pre>
+            </div>
+          </div>
+          <ul class="ds-deck__small c26-gap">
+            <li><code>perror</code> verilen iletiyi yazar, ardından sistemin <code>errno</code> açıklamasını ekler. Böylece hata iletisi neyin ters gittiğini gösterir.</li>
+            <li><code>fclose</code> başarısız olabilir: tamponlu veriyi boşaltır ve bu yazma dolu bir diske rastlayabilir. Yazılan bir dosyada sonucu yok sayılırsa program veri kaybettikten sonra da başarı bildirebilir.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Açma Kipleri" data-section="Açma ve Kapatma">
+          <p class="ds-deck__kicker">Açma ve Kapatma</p>
+          <h2>Açma Kipleri</h2>
+          <table class="ds-deck__table c26-tbl">
+            <thead><tr><th>Kip</th><th>Anlamı</th><th>Dosya varsa</th></tr></thead>
+            <tbody>
+              <tr><td><code>"r"</code></td><td>okuma</td><td>Yoksa başarısız olur</td></tr>
+              <tr><td><code>"w"</code></td><td>yazma</td><td><strong>Sıfır uzunluğa kırpar</strong></td></tr>
+              <tr><td><code>"a"</code></td><td>ekleme</td><td>Yazılanlar her zaman sona gider</td></tr>
+              <tr><td><code>"r+"</code></td><td>okuma ve yazma</td><td>Var olmalı; kırpmaz</td></tr>
+              <tr><td><code>"w+"</code></td><td>okuma ve yazma</td><td>Kırpar</td></tr>
+              <tr><td><code>"a+"</code></td><td>okuma ve ekleme</td><td>Her yerden okur, sona yazar</td></tr>
+            </tbody>
+          </table>
+          <div class="ds-deck__callout">İkili (binary) için <code>b</code> eklenir: <code>"rb"</code>, <code>"wb"</code>. Unix'te hiçbir şeyi değiştirmez. Windows'ta metin kipi yazarken <code>\n</code> karakterini <code>\r\n</code> yapar, okurken geri çevirir; bu da ikili veriyi sessizce bozar. Metin olmayan her şeyde <code>b</code> kullanılır.</div>
+        </section>
+
+        <!-- ============ METİN OKUMAK ============ -->
+        <section class="ds-deck__slide" data-title="Satır Satır Okumak" data-section="Metin Okumak">
+          <p class="ds-deck__kicker">Metin Okumak</p>
+          <h2>Satır Satır Okumak</h2>
+          <p class="ds-deck__small">23. haftadaki kalıp, bu kez bir dosyaya uygulanmış hâliyle:</p>
+<pre class="c26-big"><span class="kw">char</span> line[256];
+<span class="kw">while</span> (fgets(line, <span class="kw">sizeof</span> line, f) != <span class="kw">NULL</span>) {
+    line[strcspn(line, "\n")] = '\0';
+    process(line);
+}</pre>
+          <ul class="c26-gap">
+            <li><code>fgets</code> en çok <code>size - 1</code> karakter okur, satır sonundan sonra durur ve diziyi her zaman sonlandırır.</li>
+            <li><code>strcspn</code> varsa <code>'\n'</code> karakterini bulur; satır orada kesilir.</li>
+            <li><code>fgets</code> girdi bittiğinde <strong>ya da</strong> hata olduğunda <code>NULL</code> döndürür. Döngü ikisini aynı biçimde ele alır; ikisi sonradan ayırt edilir.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Kod İzleme: names.txt Okumak" data-section="Metin Okumak">
+          <p class="ds-deck__kicker">Metin Okumak · Adım adım kod izleme</p>
+          <h2>Kod İzleme: <code>names.txt</code> Okumak</h2>
+          <div class="ds-trace c26-rt">
+<pre class="ds-trace__code"><span class="kw">#include</span> &lt;stdio.h&gt;
+<span class="kw">#include</span> &lt;string.h&gt;
+
+<span class="kw">int</span> main(<span class="kw">void</span>)
+{
+    <span class="kw">FILE</span> *f = fopen("names.txt", "r");
+    <span class="kw">if</span> (f == <span class="kw">NULL</span>) {
+        perror("names.txt");
+        <span class="kw">return</span> 1;
+    }
+    <span class="kw">char</span> line[16];
+    <span class="kw">int</span> n = 0;
+    <span class="kw">while</span> (fgets(line, <span class="kw">sizeof</span> line, f) != <span class="kw">NULL</span>) {
+        line[strcspn(line, "\n")] = '\0';
+        printf("%d: %s\n", ++n, line);
+    }
+    <span class="kw">if</span> (ferror(f)) perror("names.txt");
+    <span class="kw">else</span>           puts("end of file");
+    fclose(f);
+    <span class="kw">return</span> 0;
+}</pre>
+            <div class="ds-trace__col">
+              <div class="ds-deck__steps">
+                <div class="ds-deck__step" data-line="6,7" data-vars="ftell(f)=0; feof(f)=0" data-out=""><svg class="ds-svg" viewBox="0 0 380 92" role="img" aria-label="names.txt baytları; akış konumu 0"><text class="lbl c26-mono" x="34" y="12">names.txt</text><rect class="box" x="40" y="20" width="33" height="30" rx="4"/><text class="txt c26-mono" x="56.5" y="40" text-anchor="middle">A</text><rect class="box" x="76" y="20" width="33" height="30" rx="4"/><text class="txt c26-mono" x="92.5" y="40" text-anchor="middle">d</text><rect class="box" x="112" y="20" width="33" height="30" rx="4"/><text class="txt c26-mono" x="128.5" y="40" text-anchor="middle">a</text><rect class="box" x="148" y="20" width="33" height="30" rx="4"/><text class="txt c26-mono" x="164.5" y="40" text-anchor="middle">\n</text><rect class="box" x="184" y="20" width="33" height="30" rx="4"/><text class="txt c26-mono" x="200.5" y="40" text-anchor="middle">K</text><rect class="box" x="220" y="20" width="33" height="30" rx="4"/><text class="txt c26-mono" x="236.5" y="40" text-anchor="middle">e</text><rect class="box" x="256" y="20" width="33" height="30" rx="4"/><text class="txt c26-mono" x="272.5" y="40" text-anchor="middle">n</text><rect class="box" x="292" y="20" width="33" height="30" rx="4"/><text class="txt c26-mono" x="308.5" y="40" text-anchor="middle">\n</text><text class="lbl c26-mono" x="38.5" y="64" text-anchor="middle">0</text><text class="lbl c26-mono" x="74.5" y="64" text-anchor="middle">1</text><text class="lbl c26-mono" x="110.5" y="64" text-anchor="middle">2</text><text class="lbl c26-mono" x="146.5" y="64" text-anchor="middle">3</text><text class="lbl c26-mono" x="182.5" y="64" text-anchor="middle">4</text><text class="lbl c26-mono" x="218.5" y="64" text-anchor="middle">5</text><text class="lbl c26-mono" x="254.5" y="64" text-anchor="middle">6</text><text class="lbl c26-mono" x="290.5" y="64" text-anchor="middle">7</text><text class="lbl c26-mono" x="326.5" y="64" text-anchor="middle">8</text><polygon class="c26-ptr" points="38.5,70 32.5,80 44.5,80"/><text class="c26-acc" x="48.5" y="88">konum 0</text></svg><p class="ds-deck__stepnote">Dosyada 8 bayt var. <code>fopen</code> başarılı olur; akış 0 konumundadır.</p></div>
+                <div class="ds-deck__step" data-line="11,12" data-vars="n=0; line=?; ftell(f)=0; feof(f)=0" data-out=""><svg class="ds-svg" viewBox="0 0 380 92" role="img" aria-label="names.txt baytları; akış konumu 0"><text class="lbl c26-mono" x="34" y="12">names.txt</text><rect class="box" x="40" y="20" width="33" height="30" rx="4"/><text class="txt c26-mono" x="56.5" y="40" text-anchor="middle">A</text><rect class="box" x="76" y="20" width="33" height="30" rx="4"/><text class="txt c26-mono" x="92.5" y="40" text-anchor="middle">d</text><rect class="box" x="112" y="20" width="33" height="30" rx="4"/><text class="txt c26-mono" x="128.5" y="40" text-anchor="middle">a</text><rect class="box" x="148" y="20" width="33" height="30" rx="4"/><text class="txt c26-mono" x="164.5" y="40" text-anchor="middle">\n</text><rect class="box" x="184" y="20" width="33" height="30" rx="4"/><text class="txt c26-mono" x="200.5" y="40" text-anchor="middle">K</text><rect class="box" x="220" y="20" width="33" height="30" rx="4"/><text class="txt c26-mono" x="236.5" y="40" text-anchor="middle">e</text><rect class="box" x="256" y="20" width="33" height="30" rx="4"/><text class="txt c26-mono" x="272.5" y="40" text-anchor="middle">n</text><rect class="box" x="292" y="20" width="33" height="30" rx="4"/><text class="txt c26-mono" x="308.5" y="40" text-anchor="middle">\n</text><text class="lbl c26-mono" x="38.5" y="64" text-anchor="middle">0</text><text class="lbl c26-mono" x="74.5" y="64" text-anchor="middle">1</text><text class="lbl c26-mono" x="110.5" y="64" text-anchor="middle">2</text><text class="lbl c26-mono" x="146.5" y="64" text-anchor="middle">3</text><text class="lbl c26-mono" x="182.5" y="64" text-anchor="middle">4</text><text class="lbl c26-mono" x="218.5" y="64" text-anchor="middle">5</text><text class="lbl c26-mono" x="254.5" y="64" text-anchor="middle">6</text><text class="lbl c26-mono" x="290.5" y="64" text-anchor="middle">7</text><text class="lbl c26-mono" x="326.5" y="64" text-anchor="middle">8</text><polygon class="c26-ptr" points="38.5,70 32.5,80 44.5,80"/><text class="c26-acc" x="48.5" y="88">konum 0</text></svg><p class="ds-deck__stepnote">16 baytlık bir satır tamponu ve bir sayaç.</p></div>
+                <div class="ds-deck__step" data-line="13" data-vars="n=0; line=&quot;Ada\n&quot;; ftell(f)=4; feof(f)=0" data-out=""><svg class="ds-svg" viewBox="0 0 380 92" role="img" aria-label="names.txt baytları; akış konumu 4"><text class="lbl c26-mono" x="34" y="12">names.txt</text><rect class="c26-full" x="40" y="20" width="33" height="30" rx="4"/><text class="txt c26-mono" x="56.5" y="40" text-anchor="middle">A</text><rect class="c26-full" x="76" y="20" width="33" height="30" rx="4"/><text class="txt c26-mono" x="92.5" y="40" text-anchor="middle">d</text><rect class="c26-full" x="112" y="20" width="33" height="30" rx="4"/><text class="txt c26-mono" x="128.5" y="40" text-anchor="middle">a</text><rect class="c26-full" x="148" y="20" width="33" height="30" rx="4"/><text class="txt c26-mono" x="164.5" y="40" text-anchor="middle">\n</text><rect class="box" x="184" y="20" width="33" height="30" rx="4"/><text class="txt c26-mono" x="200.5" y="40" text-anchor="middle">K</text><rect class="box" x="220" y="20" width="33" height="30" rx="4"/><text class="txt c26-mono" x="236.5" y="40" text-anchor="middle">e</text><rect class="box" x="256" y="20" width="33" height="30" rx="4"/><text class="txt c26-mono" x="272.5" y="40" text-anchor="middle">n</text><rect class="box" x="292" y="20" width="33" height="30" rx="4"/><text class="txt c26-mono" x="308.5" y="40" text-anchor="middle">\n</text><text class="lbl c26-mono" x="38.5" y="64" text-anchor="middle">0</text><text class="lbl c26-mono" x="74.5" y="64" text-anchor="middle">1</text><text class="lbl c26-mono" x="110.5" y="64" text-anchor="middle">2</text><text class="lbl c26-mono" x="146.5" y="64" text-anchor="middle">3</text><text class="lbl c26-mono" x="182.5" y="64" text-anchor="middle">4</text><text class="lbl c26-mono" x="218.5" y="64" text-anchor="middle">5</text><text class="lbl c26-mono" x="254.5" y="64" text-anchor="middle">6</text><text class="lbl c26-mono" x="290.5" y="64" text-anchor="middle">7</text><text class="lbl c26-mono" x="326.5" y="64" text-anchor="middle">8</text><polygon class="c26-ptr" points="182.5,70 176.5,80 188.5,80"/><text class="c26-acc" x="192.5" y="88">konum 4</text></svg><p class="ds-deck__stepnote"><code>fgets</code> satır sonu dahil kopyalar ve <code>NULL</code> değil, <code>line</code> döndürür.</p></div>
+                <div class="ds-deck__step" data-line="14" data-vars="n=0; line=&quot;Ada&quot;; ftell(f)=4; feof(f)=0" data-out=""><svg class="ds-svg" viewBox="0 0 380 92" role="img" aria-label="names.txt baytları; akış konumu 4"><text class="lbl c26-mono" x="34" y="12">names.txt</text><rect class="box" x="40" y="20" width="33" height="30" rx="4"/><text class="txt c26-mono" x="56.5" y="40" text-anchor="middle">A</text><rect class="box" x="76" y="20" width="33" height="30" rx="4"/><text class="txt c26-mono" x="92.5" y="40" text-anchor="middle">d</text><rect class="box" x="112" y="20" width="33" height="30" rx="4"/><text class="txt c26-mono" x="128.5" y="40" text-anchor="middle">a</text><rect class="box" x="148" y="20" width="33" height="30" rx="4"/><text class="txt c26-mono" x="164.5" y="40" text-anchor="middle">\n</text><rect class="box" x="184" y="20" width="33" height="30" rx="4"/><text class="txt c26-mono" x="200.5" y="40" text-anchor="middle">K</text><rect class="box" x="220" y="20" width="33" height="30" rx="4"/><text class="txt c26-mono" x="236.5" y="40" text-anchor="middle">e</text><rect class="box" x="256" y="20" width="33" height="30" rx="4"/><text class="txt c26-mono" x="272.5" y="40" text-anchor="middle">n</text><rect class="box" x="292" y="20" width="33" height="30" rx="4"/><text class="txt c26-mono" x="308.5" y="40" text-anchor="middle">\n</text><text class="lbl c26-mono" x="38.5" y="64" text-anchor="middle">0</text><text class="lbl c26-mono" x="74.5" y="64" text-anchor="middle">1</text><text class="lbl c26-mono" x="110.5" y="64" text-anchor="middle">2</text><text class="lbl c26-mono" x="146.5" y="64" text-anchor="middle">3</text><text class="lbl c26-mono" x="182.5" y="64" text-anchor="middle">4</text><text class="lbl c26-mono" x="218.5" y="64" text-anchor="middle">5</text><text class="lbl c26-mono" x="254.5" y="64" text-anchor="middle">6</text><text class="lbl c26-mono" x="290.5" y="64" text-anchor="middle">7</text><text class="lbl c26-mono" x="326.5" y="64" text-anchor="middle">8</text><polygon class="c26-ptr" points="182.5,70 176.5,80 188.5,80"/><text class="c26-acc" x="192.5" y="88">konum 4</text></svg><p class="ds-deck__stepnote"><code>strcspn</code>, <code>'\n'</code> karakterinin indisi olan 3'ü döndürür; oraya <code>'\0'</code> yazılır.</p></div>
+                <div class="ds-deck__step" data-line="15" data-vars="n=1; line=&quot;Ada&quot;; ftell(f)=4; feof(f)=0" data-out="1: Ada\n"><svg class="ds-svg" viewBox="0 0 380 92" role="img" aria-label="names.txt baytları; akış konumu 4"><text class="lbl c26-mono" x="34" y="12">names.txt</text><rect class="box" x="40" y="20" width="33" height="30" rx="4"/><text class="txt c26-mono" x="56.5" y="40" text-anchor="middle">A</text><rect class="box" x="76" y="20" width="33" height="30" rx="4"/><text class="txt c26-mono" x="92.5" y="40" text-anchor="middle">d</text><rect class="box" x="112" y="20" width="33" height="30" rx="4"/><text class="txt c26-mono" x="128.5" y="40" text-anchor="middle">a</text><rect class="box" x="148" y="20" width="33" height="30" rx="4"/><text class="txt c26-mono" x="164.5" y="40" text-anchor="middle">\n</text><rect class="box" x="184" y="20" width="33" height="30" rx="4"/><text class="txt c26-mono" x="200.5" y="40" text-anchor="middle">K</text><rect class="box" x="220" y="20" width="33" height="30" rx="4"/><text class="txt c26-mono" x="236.5" y="40" text-anchor="middle">e</text><rect class="box" x="256" y="20" width="33" height="30" rx="4"/><text class="txt c26-mono" x="272.5" y="40" text-anchor="middle">n</text><rect class="box" x="292" y="20" width="33" height="30" rx="4"/><text class="txt c26-mono" x="308.5" y="40" text-anchor="middle">\n</text><text class="lbl c26-mono" x="38.5" y="64" text-anchor="middle">0</text><text class="lbl c26-mono" x="74.5" y="64" text-anchor="middle">1</text><text class="lbl c26-mono" x="110.5" y="64" text-anchor="middle">2</text><text class="lbl c26-mono" x="146.5" y="64" text-anchor="middle">3</text><text class="lbl c26-mono" x="182.5" y="64" text-anchor="middle">4</text><text class="lbl c26-mono" x="218.5" y="64" text-anchor="middle">5</text><text class="lbl c26-mono" x="254.5" y="64" text-anchor="middle">6</text><text class="lbl c26-mono" x="290.5" y="64" text-anchor="middle">7</text><text class="lbl c26-mono" x="326.5" y="64" text-anchor="middle">8</text><polygon class="c26-ptr" points="182.5,70 176.5,80 188.5,80"/><text class="c26-acc" x="192.5" y="88">konum 4</text></svg><p class="ds-deck__stepnote"><code>++n</code> ile <code>n</code> 1 olur; satır yazdırılır.</p></div>
+                <div class="ds-deck__step" data-line="13" data-vars="n=1; line=&quot;Ken\n&quot;; ftell(f)=8; feof(f)=0" data-out="1: Ada\n"><svg class="ds-svg" viewBox="0 0 380 92" role="img" aria-label="names.txt baytları; akış konumu 8"><text class="lbl c26-mono" x="34" y="12">names.txt</text><rect class="box" x="40" y="20" width="33" height="30" rx="4"/><text class="txt c26-mono" x="56.5" y="40" text-anchor="middle">A</text><rect class="box" x="76" y="20" width="33" height="30" rx="4"/><text class="txt c26-mono" x="92.5" y="40" text-anchor="middle">d</text><rect class="box" x="112" y="20" width="33" height="30" rx="4"/><text class="txt c26-mono" x="128.5" y="40" text-anchor="middle">a</text><rect class="box" x="148" y="20" width="33" height="30" rx="4"/><text class="txt c26-mono" x="164.5" y="40" text-anchor="middle">\n</text><rect class="c26-full" x="184" y="20" width="33" height="30" rx="4"/><text class="txt c26-mono" x="200.5" y="40" text-anchor="middle">K</text><rect class="c26-full" x="220" y="20" width="33" height="30" rx="4"/><text class="txt c26-mono" x="236.5" y="40" text-anchor="middle">e</text><rect class="c26-full" x="256" y="20" width="33" height="30" rx="4"/><text class="txt c26-mono" x="272.5" y="40" text-anchor="middle">n</text><rect class="c26-full" x="292" y="20" width="33" height="30" rx="4"/><text class="txt c26-mono" x="308.5" y="40" text-anchor="middle">\n</text><text class="lbl c26-mono" x="38.5" y="64" text-anchor="middle">0</text><text class="lbl c26-mono" x="74.5" y="64" text-anchor="middle">1</text><text class="lbl c26-mono" x="110.5" y="64" text-anchor="middle">2</text><text class="lbl c26-mono" x="146.5" y="64" text-anchor="middle">3</text><text class="lbl c26-mono" x="182.5" y="64" text-anchor="middle">4</text><text class="lbl c26-mono" x="218.5" y="64" text-anchor="middle">5</text><text class="lbl c26-mono" x="254.5" y="64" text-anchor="middle">6</text><text class="lbl c26-mono" x="290.5" y="64" text-anchor="middle">7</text><text class="lbl c26-mono" x="326.5" y="64" text-anchor="middle">8</text><polygon class="c26-ptr" points="326.5,70 320.5,80 332.5,80"/><text class="c26-acc" x="316.5" y="88" text-anchor="end">konum 8</text></svg><p class="ds-deck__stepnote">İkinci satır. Bütün baytlar okundu, ama <code>feof(f)</code> hâlâ 0'dır: henüz başarısız bir okuma yok.</p></div>
+                <div class="ds-deck__step" data-line="14,15" data-vars="n=2; line=&quot;Ken&quot;; ftell(f)=8; feof(f)=0" data-out="1: Ada\n2: Ken\n"><svg class="ds-svg" viewBox="0 0 380 92" role="img" aria-label="names.txt baytları; akış konumu 8"><text class="lbl c26-mono" x="34" y="12">names.txt</text><rect class="box" x="40" y="20" width="33" height="30" rx="4"/><text class="txt c26-mono" x="56.5" y="40" text-anchor="middle">A</text><rect class="box" x="76" y="20" width="33" height="30" rx="4"/><text class="txt c26-mono" x="92.5" y="40" text-anchor="middle">d</text><rect class="box" x="112" y="20" width="33" height="30" rx="4"/><text class="txt c26-mono" x="128.5" y="40" text-anchor="middle">a</text><rect class="box" x="148" y="20" width="33" height="30" rx="4"/><text class="txt c26-mono" x="164.5" y="40" text-anchor="middle">\n</text><rect class="box" x="184" y="20" width="33" height="30" rx="4"/><text class="txt c26-mono" x="200.5" y="40" text-anchor="middle">K</text><rect class="box" x="220" y="20" width="33" height="30" rx="4"/><text class="txt c26-mono" x="236.5" y="40" text-anchor="middle">e</text><rect class="box" x="256" y="20" width="33" height="30" rx="4"/><text class="txt c26-mono" x="272.5" y="40" text-anchor="middle">n</text><rect class="box" x="292" y="20" width="33" height="30" rx="4"/><text class="txt c26-mono" x="308.5" y="40" text-anchor="middle">\n</text><text class="lbl c26-mono" x="38.5" y="64" text-anchor="middle">0</text><text class="lbl c26-mono" x="74.5" y="64" text-anchor="middle">1</text><text class="lbl c26-mono" x="110.5" y="64" text-anchor="middle">2</text><text class="lbl c26-mono" x="146.5" y="64" text-anchor="middle">3</text><text class="lbl c26-mono" x="182.5" y="64" text-anchor="middle">4</text><text class="lbl c26-mono" x="218.5" y="64" text-anchor="middle">5</text><text class="lbl c26-mono" x="254.5" y="64" text-anchor="middle">6</text><text class="lbl c26-mono" x="290.5" y="64" text-anchor="middle">7</text><text class="lbl c26-mono" x="326.5" y="64" text-anchor="middle">8</text><polygon class="c26-ptr" points="326.5,70 320.5,80 332.5,80"/><text class="c26-acc" x="316.5" y="88" text-anchor="end">konum 8</text></svg><p class="ds-deck__stepnote">Satır sonundan kesilir ve yazdırılır: <code>2: Ken</code>.</p></div>
+                <div class="ds-deck__step" data-line="13" data-vars="n=2; line=&quot;Ken&quot;; ftell(f)=8; feof(f)=1" data-out="1: Ada\n2: Ken\n"><svg class="ds-svg" viewBox="0 0 380 92" role="img" aria-label="names.txt baytları; akış konumu 8"><text class="lbl c26-mono" x="34" y="12">names.txt</text><rect class="box" x="40" y="20" width="33" height="30" rx="4"/><text class="txt c26-mono" x="56.5" y="40" text-anchor="middle">A</text><rect class="box" x="76" y="20" width="33" height="30" rx="4"/><text class="txt c26-mono" x="92.5" y="40" text-anchor="middle">d</text><rect class="box" x="112" y="20" width="33" height="30" rx="4"/><text class="txt c26-mono" x="128.5" y="40" text-anchor="middle">a</text><rect class="box" x="148" y="20" width="33" height="30" rx="4"/><text class="txt c26-mono" x="164.5" y="40" text-anchor="middle">\n</text><rect class="box" x="184" y="20" width="33" height="30" rx="4"/><text class="txt c26-mono" x="200.5" y="40" text-anchor="middle">K</text><rect class="box" x="220" y="20" width="33" height="30" rx="4"/><text class="txt c26-mono" x="236.5" y="40" text-anchor="middle">e</text><rect class="box" x="256" y="20" width="33" height="30" rx="4"/><text class="txt c26-mono" x="272.5" y="40" text-anchor="middle">n</text><rect class="box" x="292" y="20" width="33" height="30" rx="4"/><text class="txt c26-mono" x="308.5" y="40" text-anchor="middle">\n</text><text class="lbl c26-mono" x="38.5" y="64" text-anchor="middle">0</text><text class="lbl c26-mono" x="74.5" y="64" text-anchor="middle">1</text><text class="lbl c26-mono" x="110.5" y="64" text-anchor="middle">2</text><text class="lbl c26-mono" x="146.5" y="64" text-anchor="middle">3</text><text class="lbl c26-mono" x="182.5" y="64" text-anchor="middle">4</text><text class="lbl c26-mono" x="218.5" y="64" text-anchor="middle">5</text><text class="lbl c26-mono" x="254.5" y="64" text-anchor="middle">6</text><text class="lbl c26-mono" x="290.5" y="64" text-anchor="middle">7</text><text class="lbl c26-mono" x="326.5" y="64" text-anchor="middle">8</text><polygon class="c26-ptr" points="326.5,70 320.5,80 332.5,80"/><text class="c26-acc" x="316.5" y="88" text-anchor="end">konum 8 · EOF</text></svg><p class="ds-deck__stepnote">Bu <code>fgets</code> veri bulamaz ve <code>NULL</code> döndürür. Dosya sonu göstergesi ancak şimdi kurulur. Döngü biter.</p></div>
+                <div class="ds-deck__step" data-line="17,18" data-vars="n=2; line=&quot;Ken&quot;; ftell(f)=8; feof(f)=1" data-out="1: Ada\n2: Ken\nend of file\n"><svg class="ds-svg" viewBox="0 0 380 92" role="img" aria-label="names.txt baytları; akış konumu 8"><text class="lbl c26-mono" x="34" y="12">names.txt</text><rect class="box" x="40" y="20" width="33" height="30" rx="4"/><text class="txt c26-mono" x="56.5" y="40" text-anchor="middle">A</text><rect class="box" x="76" y="20" width="33" height="30" rx="4"/><text class="txt c26-mono" x="92.5" y="40" text-anchor="middle">d</text><rect class="box" x="112" y="20" width="33" height="30" rx="4"/><text class="txt c26-mono" x="128.5" y="40" text-anchor="middle">a</text><rect class="box" x="148" y="20" width="33" height="30" rx="4"/><text class="txt c26-mono" x="164.5" y="40" text-anchor="middle">\n</text><rect class="box" x="184" y="20" width="33" height="30" rx="4"/><text class="txt c26-mono" x="200.5" y="40" text-anchor="middle">K</text><rect class="box" x="220" y="20" width="33" height="30" rx="4"/><text class="txt c26-mono" x="236.5" y="40" text-anchor="middle">e</text><rect class="box" x="256" y="20" width="33" height="30" rx="4"/><text class="txt c26-mono" x="272.5" y="40" text-anchor="middle">n</text><rect class="box" x="292" y="20" width="33" height="30" rx="4"/><text class="txt c26-mono" x="308.5" y="40" text-anchor="middle">\n</text><text class="lbl c26-mono" x="38.5" y="64" text-anchor="middle">0</text><text class="lbl c26-mono" x="74.5" y="64" text-anchor="middle">1</text><text class="lbl c26-mono" x="110.5" y="64" text-anchor="middle">2</text><text class="lbl c26-mono" x="146.5" y="64" text-anchor="middle">3</text><text class="lbl c26-mono" x="182.5" y="64" text-anchor="middle">4</text><text class="lbl c26-mono" x="218.5" y="64" text-anchor="middle">5</text><text class="lbl c26-mono" x="254.5" y="64" text-anchor="middle">6</text><text class="lbl c26-mono" x="290.5" y="64" text-anchor="middle">7</text><text class="lbl c26-mono" x="326.5" y="64" text-anchor="middle">8</text><polygon class="c26-ptr" points="326.5,70 320.5,80 332.5,80"/><text class="c26-acc" x="316.5" y="88" text-anchor="end">konum 8 · EOF</text></svg><p class="ds-deck__stepnote">Döngüden sonra: <code>ferror(f)</code> 0'dır; demek ki döngü dosya sonunda bitmiştir.</p></div>
+                <div class="ds-deck__step" data-line="19,20" data-vars="n=2" data-out="1: Ada\n2: Ken\nend of file\n"><svg class="ds-svg" viewBox="0 0 380 92" role="img" aria-label="names.txt baytları; akış konumu 8"><text class="lbl c26-mono" x="34" y="12">names.txt</text><rect class="box" x="40" y="20" width="33" height="30" rx="4"/><text class="txt c26-mono" x="56.5" y="40" text-anchor="middle">A</text><rect class="box" x="76" y="20" width="33" height="30" rx="4"/><text class="txt c26-mono" x="92.5" y="40" text-anchor="middle">d</text><rect class="box" x="112" y="20" width="33" height="30" rx="4"/><text class="txt c26-mono" x="128.5" y="40" text-anchor="middle">a</text><rect class="box" x="148" y="20" width="33" height="30" rx="4"/><text class="txt c26-mono" x="164.5" y="40" text-anchor="middle">\n</text><rect class="box" x="184" y="20" width="33" height="30" rx="4"/><text class="txt c26-mono" x="200.5" y="40" text-anchor="middle">K</text><rect class="box" x="220" y="20" width="33" height="30" rx="4"/><text class="txt c26-mono" x="236.5" y="40" text-anchor="middle">e</text><rect class="box" x="256" y="20" width="33" height="30" rx="4"/><text class="txt c26-mono" x="272.5" y="40" text-anchor="middle">n</text><rect class="box" x="292" y="20" width="33" height="30" rx="4"/><text class="txt c26-mono" x="308.5" y="40" text-anchor="middle">\n</text><text class="lbl c26-mono" x="38.5" y="64" text-anchor="middle">0</text><text class="lbl c26-mono" x="74.5" y="64" text-anchor="middle">1</text><text class="lbl c26-mono" x="110.5" y="64" text-anchor="middle">2</text><text class="lbl c26-mono" x="146.5" y="64" text-anchor="middle">3</text><text class="lbl c26-mono" x="182.5" y="64" text-anchor="middle">4</text><text class="lbl c26-mono" x="218.5" y="64" text-anchor="middle">5</text><text class="lbl c26-mono" x="254.5" y="64" text-anchor="middle">6</text><text class="lbl c26-mono" x="290.5" y="64" text-anchor="middle">7</text><text class="lbl c26-mono" x="326.5" y="64" text-anchor="middle">8</text><polygon class="c26-ptr" points="326.5,70 320.5,80 332.5,80"/><text class="c26-acc" x="316.5" y="88" text-anchor="end">konum 8 · EOF</text></svg><p class="ds-deck__stepnote"><code>fclose</code> akışı bırakır; <code>main</code> 0 döndürür.</p></div>
+              </div>
+              <div class="ds-trace__vars"></div><div class="ds-trace__out"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="while (!feof(f)) Yanlıştır" data-section="Metin Okumak">
+          <p class="ds-deck__kicker">Metin Okumak</p>
+          <h2><code>while (!feof(f))</code> Yanlıştır</h2>
+          <div class="ds-deck__two c26-two2">
+<pre class="c26-sm">    f = fopen("three.txt", "r");
+    <span class="kw">if</span> (f == <span class="kw">NULL</span>) <span class="kw">return</span> 1;
+    <span class="kw">char</span> line[32] = "";
+    <span class="kw">int</span> n = 0;
+    <span class="kw">while</span> (!feof(f)) {
+        fgets(line, <span class="kw">sizeof</span> line, f);
+        line[strcspn(line, "\n")] = '\0';
+        printf("%d: %s\n", ++n, line);
+    }</pre>
+            <div>
+              <p class="c26-lbl">three.txt</p>
+<pre class="c26-con">one
+two
+three</pre>
+              <p class="c26-lbl c26-gap">Çıktı</p>
+<pre class="c26-con">1: one
+2: two
+3: three
+4: three</pre>
+            </div>
+          </div>
+          <ul class="ds-deck__small c26-gap">
+            <li><code>feof</code>, <em>önceki</em> bir okumanın sonu görüp görmediğini bildirir; önceden kestiremez.</li>
+            <li>Üçüncü satırdan sonra <code>feof(f)</code> hâlâ 0'dır. Dördüncü <code>fgets</code> başarısız olur, <code>line</code> eski içeriğini korur ve <code>three</code> iki kez işlenir.</li>
+            <li>Bunun yerine okumanın dönüş değeri sınanır.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Dosya Sonu mu, Hata mı?" data-section="Metin Okumak">
+          <p class="ds-deck__kicker">Metin Okumak</p>
+          <h2>Dosya Sonu mu, Hata mı?</h2>
+<pre class="c26-big"><span class="kw">while</span> (fgets(line, <span class="kw">sizeof</span> line, f) != <span class="kw">NULL</span>) { … }
+
+<span class="kw">if</span> (ferror(f)) {
+    perror("read error");            <span class="cm">/* a real failure */</span>
+} <span class="kw">else</span> {
+    <span class="cm">/* feof(f) is true: normal end of input */</span>
+}</pre>
+          <div class="ds-deck__grid ds-deck__grid--2 c26-gap">
+            <div class="ds-deck__card"><strong>Döngü koşulu</strong>Okumanın dönüş değeri: <code>fgets</code> için <code>NULL</code>, <code>fgetc</code> için <code>EOF</code>, <code>fread</code> için istenenden az öğe.</div>
+            <div class="ds-deck__card"><strong>Döngüden sonra</strong><code>feof</code> ve <code>ferror</code> döngüyü <em>hangi</em> durumun bitirdiğini söyler. Onlara yalnızca o zaman başvurulur.</div>
+          </div>
+        </section>
+
+        <!-- ============ YAZMAK ============ -->
+        <section class="ds-deck__slide" data-title="Yazmak" data-section="Yazmak">
+          <p class="ds-deck__kicker">Yazmak</p>
+          <h2>Metin Yazmak</h2>
+<pre class="c26-big">fprintf(f, "%s,%d\n", name, score);     <span class="cm">/* formatted, like printf */</span>
+fputs("a line\n", f);                   <span class="cm">/* no formatting, no newline added */</span>
+fputc('\n', f);                         <span class="cm">/* one character */</span></pre>
+          <ul class="c26-gap">
+            <li><code>fprintf</code> yazılan karakter sayısını, hata olursa negatif bir değer döndürür.</li>
+            <li>Önemli bir dosyada (bir rapor, bir dışa aktarım) bu değer denetlenir ya da en azından kapatmadan önce <code>ferror</code> denetlenir.</li>
+            <li>Dolu bir disk ya da kopmuş bir boru hattı bir istisna üretmez: çağrı yalnızca başarısız olur ve program devam eder.</li>
+            <li><code>fputs</code> satır sonu eklemez, <code>puts</code> ekler. Bu fark dikkatten kolayca kaçar.</li>
+          </ul>
+        </section>
+
+        <!-- ============ İKİLİ KAYITLAR ============ -->
+        <section class="ds-deck__slide" data-title="fwrite ve fread" data-section="İkili Kayıtlar">
+          <p class="ds-deck__kicker">İkili Kayıtlar ve Konumlama</p>
+          <h2><code>fwrite</code> ve <code>fread</code></h2>
+<pre class="c26-sm"><span class="kw">size_t</span> fwrite(<span class="kw">const</span> <span class="kw">void</span> *ptr, <span class="kw">size_t</span> size, <span class="kw">size_t</span> count, <span class="kw">FILE</span> *f);
+<span class="kw">size_t</span> fread (      <span class="kw">void</span> *ptr, <span class="kw">size_t</span> size, <span class="kw">size_t</span> count, <span class="kw">FILE</span> *f);</pre>
+          <p class="ds-deck__small">İkisi de aktarılan <strong>öğe</strong> sayısını döndürür, bayt sayısını değil. İstenenden az bir değer, dosya sonu ya da hata anlamına gelir.</p>
+<pre class="c26-sm"><span class="kw">typedef</span> <span class="kw">struct</span> { <span class="kw">int</span> id; <span class="kw">char</span> name[32]; <span class="kw">double</span> score; } Record;
+
+Record r = { .id = 1, .score = 95.5 };
+<span class="kw">if</span> (fwrite(&amp;r, <span class="kw">sizeof</span> r, 1, f) != 1) {
+    perror("write failed");
+}</pre>
+          <p class="ds-deck__foot">Yapının baytları bellekte nasılsa dosyaya öyle gider: bu makinede kayıt başına 48 bayt.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Bir Kayda Konumlanmak" data-section="İkili Kayıtlar">
+          <p class="ds-deck__kicker">İkili Kayıtlar ve Konumlama · Adım adım</p>
+          <h2>Doğrudan <em>n</em>. Kayda Gitmek</h2>
+<pre class="c26-sm">fseek(f, (<span class="kw">long</span>)(index * <span class="kw">sizeof</span>(Record)), SEEK_SET);
+fread(&amp;r, <span class="kw">sizeof</span> r, 1, f);</pre>
+          <div class="ds-deck__steps c26-steps">
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 680 112" role="img" aria-label="records.dat içinde dört kayıt, her biri 48 bayt; konum 192" style="max-width:660px"><rect class="box" x="50" y="14" width="137" height="44" rx="6"/><text class="txt" x="118.5" y="34" text-anchor="middle">kayıt 0</text><text class="lbl c26-mono" x="118.5" y="51" text-anchor="middle">id=1 Ada</text><rect class="box" x="190" y="14" width="137" height="44" rx="6"/><text class="txt" x="258.5" y="34" text-anchor="middle">kayıt 1</text><text class="lbl c26-mono" x="258.5" y="51" text-anchor="middle">id=2 Dennis</text><rect class="box" x="330" y="14" width="137" height="44" rx="6"/><text class="txt" x="398.5" y="34" text-anchor="middle">kayıt 2</text><text class="lbl c26-mono" x="398.5" y="51" text-anchor="middle">id=3 Ken</text><rect class="box" x="470" y="14" width="137" height="44" rx="6"/><text class="txt" x="538.5" y="34" text-anchor="middle">kayıt 3</text><text class="lbl c26-mono" x="538.5" y="51" text-anchor="middle">id=4 Grace</text><text class="lbl c26-mono" x="48.5" y="74" text-anchor="middle">0</text><text class="lbl c26-mono" x="188.5" y="74" text-anchor="middle">48</text><text class="lbl c26-mono" x="328.5" y="74" text-anchor="middle">96</text><text class="lbl c26-mono" x="468.5" y="74" text-anchor="middle">144</text><text class="lbl c26-mono" x="608.5" y="74" text-anchor="middle">192</text><polygon class="c26-ptr" points="608.5,80 602.5,90 614.5,90"/><text class="c26-acc" x="608.5" y="106" text-anchor="middle">konum 192</text></svg><p class="ds-deck__stepnote"><code>fseek(f, 0, SEEK_END)</code> sona gider; <code>ftell</code> 192 verir, yani dosyada 192 / 48 = 4 kayıt vardır.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 680 112" role="img" aria-label="records.dat içinde dört kayıt, her biri 48 bayt; konum 96" style="max-width:660px"><rect class="box" x="50" y="14" width="137" height="44" rx="6"/><text class="txt" x="118.5" y="34" text-anchor="middle">kayıt 0</text><text class="lbl c26-mono" x="118.5" y="51" text-anchor="middle">id=1 Ada</text><rect class="box" x="190" y="14" width="137" height="44" rx="6"/><text class="txt" x="258.5" y="34" text-anchor="middle">kayıt 1</text><text class="lbl c26-mono" x="258.5" y="51" text-anchor="middle">id=2 Dennis</text><rect class="box" x="330" y="14" width="137" height="44" rx="6"/><text class="txt" x="398.5" y="34" text-anchor="middle">kayıt 2</text><text class="lbl c26-mono" x="398.5" y="51" text-anchor="middle">id=3 Ken</text><rect class="box" x="470" y="14" width="137" height="44" rx="6"/><text class="txt" x="538.5" y="34" text-anchor="middle">kayıt 3</text><text class="lbl c26-mono" x="538.5" y="51" text-anchor="middle">id=4 Grace</text><text class="lbl c26-mono" x="48.5" y="74" text-anchor="middle">0</text><text class="lbl c26-mono" x="188.5" y="74" text-anchor="middle">48</text><text class="lbl c26-mono" x="328.5" y="74" text-anchor="middle">96</text><text class="lbl c26-mono" x="468.5" y="74" text-anchor="middle">144</text><text class="lbl c26-mono" x="608.5" y="74" text-anchor="middle">192</text><polygon class="c26-ptr" points="328.5,80 322.5,90 334.5,90"/><text class="c26-acc" x="328.5" y="106" text-anchor="middle">konum 96</text></svg><p class="ds-deck__stepnote">Her kayıt aynı boyutta olduğundan 2. kayıt 2 × 48 = 96 konumunda başlar. <code>fseek(f, 96, SEEK_SET)</code> öncesindekileri okumadan oraya atlar.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 680 112" role="img" aria-label="records.dat içinde dört kayıt, her biri 48 bayt; konum 144" style="max-width:660px"><rect class="box" x="50" y="14" width="137" height="44" rx="6"/><text class="txt" x="118.5" y="34" text-anchor="middle">kayıt 0</text><text class="lbl c26-mono" x="118.5" y="51" text-anchor="middle">id=1 Ada</text><rect class="box" x="190" y="14" width="137" height="44" rx="6"/><text class="txt" x="258.5" y="34" text-anchor="middle">kayıt 1</text><text class="lbl c26-mono" x="258.5" y="51" text-anchor="middle">id=2 Dennis</text><rect class="c26-full" x="330" y="14" width="137" height="44" rx="6"/><text class="txt" x="398.5" y="34" text-anchor="middle">kayıt 2</text><text class="lbl c26-mono" x="398.5" y="51" text-anchor="middle">id=3 Ken</text><rect class="box" x="470" y="14" width="137" height="44" rx="6"/><text class="txt" x="538.5" y="34" text-anchor="middle">kayıt 3</text><text class="lbl c26-mono" x="538.5" y="51" text-anchor="middle">id=4 Grace</text><text class="lbl c26-mono" x="48.5" y="74" text-anchor="middle">0</text><text class="lbl c26-mono" x="188.5" y="74" text-anchor="middle">48</text><text class="lbl c26-mono" x="328.5" y="74" text-anchor="middle">96</text><text class="lbl c26-mono" x="468.5" y="74" text-anchor="middle">144</text><text class="lbl c26-mono" x="608.5" y="74" text-anchor="middle">192</text><polygon class="c26-ptr" points="468.5,80 462.5,90 474.5,90"/><text class="c26-acc" x="468.5" y="106" text-anchor="middle">konum 144</text></svg><p class="ds-deck__stepnote"><code>fread</code> tam olarak bir kayıt, 48 bayt okur; konum 144'e ilerler.</p></div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="fseek, ftell, rewind" data-section="İkili Kayıtlar">
+          <p class="ds-deck__kicker">İkili Kayıtlar ve Konumlama</p>
+          <h2><code>fseek</code>, <code>ftell</code>, <code>rewind</code></h2>
+          <table class="ds-deck__table c26-tbl">
+            <thead><tr><th>Çağrı</th><th>Ne yapar</th></tr></thead>
+            <tbody>
+              <tr><td><code>fseek(f, off, SEEK_SET)</code></td><td>Baştan itibaren <code>off</code> konumuna gider</td></tr>
+              <tr><td><code>fseek(f, off, SEEK_CUR)</code></td><td>Geçerli konumdan <code>off</code> kadar ilerler</td></tr>
+              <tr><td><code>fseek(f, 0, SEEK_END)</code></td><td>Sona gider; boyutu bulmak için kullanılır</td></tr>
+              <tr><td><code>ftell(f)</code></td><td>Geçerli konum, hata olursa −1</td></tr>
+              <tr><td><code>rewind(f)</code></td><td>Başa döner ve hata bayraklarını temizler</td></tr>
+            </tbody>
+          </table>
+          <div class="ds-deck__callout"><b>Bu dosya biçimi taşınabilir değildir.</b> Makinenin tamsayı boyutu, bayt sırası ve yapı dolgusu (22. hafta) dosyaya olduğu gibi yazılır. Başka bir mimaride okumak anlamsız sonuç verir. Bir önbellek ya da geçici bir dizin için kabul edilebilir; makineler arasında değiş tokuş edilen veri için edilemez. Taşınabilir seçeneği 37. hafta kurar.</div>
+        </section>
+
+        <!-- ============ TAMPONLAMA ============ -->
+        <section class="ds-deck__slide" data-title="Baytlar Nerede Bekler?" data-section="Tamponlama">
+          <p class="ds-deck__kicker">Tamponlama · Adım adım</p>
+          <h2>Baytlar Nerede Bekler?</h2>
+          <p class="ds-deck__small">Yazılanlar dosyaya hemen ulaşmaz: tek bir büyük yazma, bin küçük yazmadan çok daha ucuzdur.</p>
+          <div class="ds-deck__steps c26-steps">
+            <div class="ds-deck__step"><svg class="ds-svg c26-hl c26-at-1" viewBox="0 0 720 120" role="img" aria-label="Akış: program, stdio tamponu, işletim sistemi, disk" style="max-width:700px"><rect class="box c26-s1" x="5" y="14" width="136" height="84" rx="10"/><text class="txt" x="73" y="38" text-anchor="middle">program</text><text class="lbl c26-mono" x="73" y="68" text-anchor="middle">fprintf(f, …)</text><rect class="box c26-s2" x="197" y="14" width="136" height="84" rx="10"/><text class="txt" x="265" y="38" text-anchor="middle">stdio tamponu</text><rect class="c26-empty" x="205" y="50" width="13" height="16" rx="2"/><rect class="c26-empty" x="220" y="50" width="13" height="16" rx="2"/><rect class="c26-empty" x="235" y="50" width="13" height="16" rx="2"/><rect class="c26-empty" x="250" y="50" width="13" height="16" rx="2"/><rect class="c26-empty" x="265" y="50" width="13" height="16" rx="2"/><rect class="c26-empty" x="280" y="50" width="13" height="16" rx="2"/><rect class="c26-empty" x="295" y="50" width="13" height="16" rx="2"/><rect class="c26-empty" x="310" y="50" width="13" height="16" rx="2"/><text class="lbl" x="265" y="86" text-anchor="middle">FILE içinde</text><path class="line" d="M143 56 L188 56"/><polygon class="ah" points="195,56 187,51.5 187,60.5"/><text class="lbl c26-mono" x="169" y="46" text-anchor="middle">kopyala</text><rect class="box c26-s3" x="389" y="14" width="136" height="84" rx="10"/><text class="txt" x="457" y="38" text-anchor="middle">işletim sistemi</text><rect class="c26-empty" x="397" y="50" width="13" height="16" rx="2"/><rect class="c26-empty" x="412" y="50" width="13" height="16" rx="2"/><rect class="c26-empty" x="427" y="50" width="13" height="16" rx="2"/><rect class="c26-empty" x="442" y="50" width="13" height="16" rx="2"/><rect class="c26-empty" x="457" y="50" width="13" height="16" rx="2"/><rect class="c26-empty" x="472" y="50" width="13" height="16" rx="2"/><rect class="c26-empty" x="487" y="50" width="13" height="16" rx="2"/><rect class="c26-empty" x="502" y="50" width="13" height="16" rx="2"/><text class="lbl" x="457" y="86" text-anchor="middle">çekirdek önbelleği</text><path class="line" d="M335 56 L380 56"/><polygon class="ah" points="387,56 379,51.5 379,60.5"/><text class="lbl c26-mono" x="361" y="46" text-anchor="middle">write()</text><rect class="box c26-s4" x="581" y="14" width="136" height="84" rx="10"/><text class="txt" x="649" y="38" text-anchor="middle">disk</text><rect class="c26-empty" x="611" y="50" width="76" height="16" rx="2"/><text class="lbl c26-mono" x="649" y="86" text-anchor="middle">records.csv</text><path class="line" d="M527 56 L572 56"/><polygon class="ah" points="579,56 571,51.5 571,60.5"/><text class="lbl c26-mono" x="553" y="46" text-anchor="middle">sonra</text></svg><p class="ds-deck__stepnote">Program <code>fprintf</code> çağırır. Baytlar kopyalanır kopyalanmaz çağrı döner.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg c26-hl c26-at-2" viewBox="0 0 720 120" role="img" aria-label="Akış: program, stdio tamponu, işletim sistemi, disk" style="max-width:700px"><rect class="box c26-s1" x="5" y="14" width="136" height="84" rx="10"/><text class="txt" x="73" y="38" text-anchor="middle">program</text><text class="lbl c26-mono" x="73" y="68" text-anchor="middle">fprintf(f, …)</text><rect class="box c26-s2" x="197" y="14" width="136" height="84" rx="10"/><text class="txt" x="265" y="38" text-anchor="middle">stdio tamponu</text><rect class="c26-full" x="205" y="50" width="13" height="16" rx="2"/><rect class="c26-full" x="220" y="50" width="13" height="16" rx="2"/><rect class="c26-full" x="235" y="50" width="13" height="16" rx="2"/><rect class="c26-empty" x="250" y="50" width="13" height="16" rx="2"/><rect class="c26-empty" x="265" y="50" width="13" height="16" rx="2"/><rect class="c26-empty" x="280" y="50" width="13" height="16" rx="2"/><rect class="c26-empty" x="295" y="50" width="13" height="16" rx="2"/><rect class="c26-empty" x="310" y="50" width="13" height="16" rx="2"/><text class="lbl" x="265" y="86" text-anchor="middle">FILE içinde</text><path class="line" d="M143 56 L188 56"/><polygon class="ah" points="195,56 187,51.5 187,60.5"/><text class="lbl c26-mono" x="169" y="46" text-anchor="middle">kopyala</text><rect class="box c26-s3" x="389" y="14" width="136" height="84" rx="10"/><text class="txt" x="457" y="38" text-anchor="middle">işletim sistemi</text><rect class="c26-empty" x="397" y="50" width="13" height="16" rx="2"/><rect class="c26-empty" x="412" y="50" width="13" height="16" rx="2"/><rect class="c26-empty" x="427" y="50" width="13" height="16" rx="2"/><rect class="c26-empty" x="442" y="50" width="13" height="16" rx="2"/><rect class="c26-empty" x="457" y="50" width="13" height="16" rx="2"/><rect class="c26-empty" x="472" y="50" width="13" height="16" rx="2"/><rect class="c26-empty" x="487" y="50" width="13" height="16" rx="2"/><rect class="c26-empty" x="502" y="50" width="13" height="16" rx="2"/><text class="lbl" x="457" y="86" text-anchor="middle">çekirdek önbelleği</text><path class="line" d="M335 56 L380 56"/><polygon class="ah" points="387,56 379,51.5 379,60.5"/><text class="lbl c26-mono" x="361" y="46" text-anchor="middle">write()</text><rect class="box c26-s4" x="581" y="14" width="136" height="84" rx="10"/><text class="txt" x="649" y="38" text-anchor="middle">disk</text><rect class="c26-empty" x="611" y="50" width="76" height="16" rx="2"/><text class="lbl c26-mono" x="649" y="86" text-anchor="middle">records.csv</text><path class="line" d="M527 56 L572 56"/><polygon class="ah" points="579,56 571,51.5 571,60.5"/><text class="lbl c26-mono" x="553" y="46" text-anchor="middle">sonra</text></svg><p class="ds-deck__stepnote">Baytlar <code>FILE</code> içindeki stdio tamponunda bekler. Diskteki dosya değişmemiştir. Şimdi bir çökme olursa bu baytlar kaybolur.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg c26-hl c26-at-2" viewBox="0 0 720 120" role="img" aria-label="Akış: program, stdio tamponu, işletim sistemi, disk" style="max-width:700px"><rect class="box c26-s1" x="5" y="14" width="136" height="84" rx="10"/><text class="txt" x="73" y="38" text-anchor="middle">program</text><text class="lbl c26-mono" x="73" y="68" text-anchor="middle">fprintf(f, …)</text><rect class="box c26-s2" x="197" y="14" width="136" height="84" rx="10"/><text class="txt" x="265" y="38" text-anchor="middle">stdio tamponu</text><rect class="c26-full" x="205" y="50" width="13" height="16" rx="2"/><rect class="c26-full" x="220" y="50" width="13" height="16" rx="2"/><rect class="c26-full" x="235" y="50" width="13" height="16" rx="2"/><rect class="c26-full" x="250" y="50" width="13" height="16" rx="2"/><rect class="c26-full" x="265" y="50" width="13" height="16" rx="2"/><rect class="c26-full" x="280" y="50" width="13" height="16" rx="2"/><rect class="c26-full" x="295" y="50" width="13" height="16" rx="2"/><rect class="c26-full" x="310" y="50" width="13" height="16" rx="2"/><text class="lbl" x="265" y="86" text-anchor="middle">FILE içinde</text><path class="line" d="M143 56 L188 56"/><polygon class="ah" points="195,56 187,51.5 187,60.5"/><text class="lbl c26-mono" x="169" y="46" text-anchor="middle">kopyala</text><rect class="box c26-s3" x="389" y="14" width="136" height="84" rx="10"/><text class="txt" x="457" y="38" text-anchor="middle">işletim sistemi</text><rect class="c26-empty" x="397" y="50" width="13" height="16" rx="2"/><rect class="c26-empty" x="412" y="50" width="13" height="16" rx="2"/><rect class="c26-empty" x="427" y="50" width="13" height="16" rx="2"/><rect class="c26-empty" x="442" y="50" width="13" height="16" rx="2"/><rect class="c26-empty" x="457" y="50" width="13" height="16" rx="2"/><rect class="c26-empty" x="472" y="50" width="13" height="16" rx="2"/><rect class="c26-empty" x="487" y="50" width="13" height="16" rx="2"/><rect class="c26-empty" x="502" y="50" width="13" height="16" rx="2"/><text class="lbl" x="457" y="86" text-anchor="middle">çekirdek önbelleği</text><path class="line" d="M335 56 L380 56"/><polygon class="ah" points="387,56 379,51.5 379,60.5"/><text class="lbl c26-mono" x="361" y="46" text-anchor="middle">write()</text><rect class="box c26-s4" x="581" y="14" width="136" height="84" rx="10"/><text class="txt" x="649" y="38" text-anchor="middle">disk</text><rect class="c26-empty" x="611" y="50" width="76" height="16" rx="2"/><text class="lbl c26-mono" x="649" y="86" text-anchor="middle">records.csv</text><path class="line" d="M527 56 L572 56"/><polygon class="ah" points="579,56 571,51.5 571,60.5"/><text class="lbl c26-mono" x="553" y="46" text-anchor="middle">sonra</text></svg><p class="ds-deck__stepnote">Başka yazmalar tamponu doldurur. Tampon dolunca, satır tamponlu bir akışta satır sonunda, <code>fflush</code> ya da <code>fclose</code> çağrısında <b>boşaltılır</b>.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg c26-hl c26-at-3" viewBox="0 0 720 120" role="img" aria-label="Akış: program, stdio tamponu, işletim sistemi, disk" style="max-width:700px"><rect class="box c26-s1" x="5" y="14" width="136" height="84" rx="10"/><text class="txt" x="73" y="38" text-anchor="middle">program</text><text class="lbl c26-mono" x="73" y="68" text-anchor="middle">fprintf(f, …)</text><rect class="box c26-s2" x="197" y="14" width="136" height="84" rx="10"/><text class="txt" x="265" y="38" text-anchor="middle">stdio tamponu</text><rect class="c26-empty" x="205" y="50" width="13" height="16" rx="2"/><rect class="c26-empty" x="220" y="50" width="13" height="16" rx="2"/><rect class="c26-empty" x="235" y="50" width="13" height="16" rx="2"/><rect class="c26-empty" x="250" y="50" width="13" height="16" rx="2"/><rect class="c26-empty" x="265" y="50" width="13" height="16" rx="2"/><rect class="c26-empty" x="280" y="50" width="13" height="16" rx="2"/><rect class="c26-empty" x="295" y="50" width="13" height="16" rx="2"/><rect class="c26-empty" x="310" y="50" width="13" height="16" rx="2"/><text class="lbl" x="265" y="86" text-anchor="middle">FILE içinde</text><path class="line" d="M143 56 L188 56"/><polygon class="ah" points="195,56 187,51.5 187,60.5"/><text class="lbl c26-mono" x="169" y="46" text-anchor="middle">kopyala</text><rect class="box c26-s3" x="389" y="14" width="136" height="84" rx="10"/><text class="txt" x="457" y="38" text-anchor="middle">işletim sistemi</text><rect class="c26-full" x="397" y="50" width="13" height="16" rx="2"/><rect class="c26-full" x="412" y="50" width="13" height="16" rx="2"/><rect class="c26-full" x="427" y="50" width="13" height="16" rx="2"/><rect class="c26-full" x="442" y="50" width="13" height="16" rx="2"/><rect class="c26-full" x="457" y="50" width="13" height="16" rx="2"/><rect class="c26-full" x="472" y="50" width="13" height="16" rx="2"/><rect class="c26-full" x="487" y="50" width="13" height="16" rx="2"/><rect class="c26-full" x="502" y="50" width="13" height="16" rx="2"/><text class="lbl" x="457" y="86" text-anchor="middle">çekirdek önbelleği</text><path class="line" d="M335 56 L380 56"/><polygon class="ah" points="387,56 379,51.5 379,60.5"/><text class="lbl c26-mono" x="361" y="46" text-anchor="middle">write()</text><rect class="box c26-s4" x="581" y="14" width="136" height="84" rx="10"/><text class="txt" x="649" y="38" text-anchor="middle">disk</text><rect class="c26-empty" x="611" y="50" width="76" height="16" rx="2"/><text class="lbl c26-mono" x="649" y="86" text-anchor="middle">records.csv</text><path class="line" d="M527 56 L572 56"/><polygon class="ah" points="579,56 571,51.5 571,60.5"/><text class="lbl c26-mono" x="553" y="46" text-anchor="middle">sonra</text></svg><p class="ds-deck__stepnote">Boşaltma, bloğun tamamını tek bir <code>write()</code> sistem çağrısıyla işletim sistemine verir. Bundan sonra programın çökmesi veriyi kaybettirmez.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg c26-hl c26-at-4" viewBox="0 0 720 120" role="img" aria-label="Akış: program, stdio tamponu, işletim sistemi, disk" style="max-width:700px"><rect class="box c26-s1" x="5" y="14" width="136" height="84" rx="10"/><text class="txt" x="73" y="38" text-anchor="middle">program</text><text class="lbl c26-mono" x="73" y="68" text-anchor="middle">fprintf(f, …)</text><rect class="box c26-s2" x="197" y="14" width="136" height="84" rx="10"/><text class="txt" x="265" y="38" text-anchor="middle">stdio tamponu</text><rect class="c26-empty" x="205" y="50" width="13" height="16" rx="2"/><rect class="c26-empty" x="220" y="50" width="13" height="16" rx="2"/><rect class="c26-empty" x="235" y="50" width="13" height="16" rx="2"/><rect class="c26-empty" x="250" y="50" width="13" height="16" rx="2"/><rect class="c26-empty" x="265" y="50" width="13" height="16" rx="2"/><rect class="c26-empty" x="280" y="50" width="13" height="16" rx="2"/><rect class="c26-empty" x="295" y="50" width="13" height="16" rx="2"/><rect class="c26-empty" x="310" y="50" width="13" height="16" rx="2"/><text class="lbl" x="265" y="86" text-anchor="middle">FILE içinde</text><path class="line" d="M143 56 L188 56"/><polygon class="ah" points="195,56 187,51.5 187,60.5"/><text class="lbl c26-mono" x="169" y="46" text-anchor="middle">kopyala</text><rect class="box c26-s3" x="389" y="14" width="136" height="84" rx="10"/><text class="txt" x="457" y="38" text-anchor="middle">işletim sistemi</text><rect class="c26-empty" x="397" y="50" width="13" height="16" rx="2"/><rect class="c26-empty" x="412" y="50" width="13" height="16" rx="2"/><rect class="c26-empty" x="427" y="50" width="13" height="16" rx="2"/><rect class="c26-empty" x="442" y="50" width="13" height="16" rx="2"/><rect class="c26-empty" x="457" y="50" width="13" height="16" rx="2"/><rect class="c26-empty" x="472" y="50" width="13" height="16" rx="2"/><rect class="c26-empty" x="487" y="50" width="13" height="16" rx="2"/><rect class="c26-empty" x="502" y="50" width="13" height="16" rx="2"/><text class="lbl" x="457" y="86" text-anchor="middle">çekirdek önbelleği</text><path class="line" d="M335 56 L380 56"/><polygon class="ah" points="387,56 379,51.5 379,60.5"/><text class="lbl c26-mono" x="361" y="46" text-anchor="middle">write()</text><rect class="box c26-s4" x="581" y="14" width="136" height="84" rx="10"/><text class="txt" x="649" y="38" text-anchor="middle">disk</text><rect class="c26-full" x="611" y="50" width="76" height="16" rx="2"/><text class="lbl c26-mono" x="649" y="86" text-anchor="middle">records.csv</text><path class="line" d="M527 56 L572 56"/><polygon class="ah" points="579,56 571,51.5 571,60.5"/><text class="lbl c26-mono" x="553" y="46" text-anchor="middle">sonra</text></svg><p class="ds-deck__stepnote">İşletim sistemi veriyi daha sonra, kendi zamanlamasıyla diske yazar.</p></div>
+          </div>
+          <p class="ds-deck__foot">Tampon boşaltılana kadar hiçbir şey dosyaya ulaşmaz; bu nedenle bir çökme çıktının kaybolmasına yol açar ve satır sonu olmayan bir istem görünmeyebilir.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Üç Tamponlama Kipi" data-section="Tamponlama">
+          <p class="ds-deck__kicker">Tamponlama</p>
+          <h2>Üç Tamponlama Kipi</h2>
+          <table class="ds-deck__table">
+            <thead><tr><th>Kip</th><th>Ne zaman boşaltılır</th><th>Varsayılan olduğu yer</th></tr></thead>
+            <tbody>
+              <tr><td>Tam tamponlu</td><td>Tampon dolduğunda</td><td>Dosyalar</td></tr>
+              <tr><td>Satır tamponlu</td><td>Bir satır sonu yazıldığında</td><td>Terminale giden <code>stdout</code></td></tr>
+              <tr><td>Tamponsuz</td><td>Hemen</td><td><code>stderr</code></td></tr>
+            </tbody>
+          </table>
+          <div class="ds-deck__grid ds-deck__grid--3 c26-gap">
+            <div class="ds-deck__card c26-c"><strong>Görünmeyen istem</strong>Satır sonu olmayan bir istem, program girdi beklemeye başlamadan görünmeyebilir: 8. haftadaki <code>fflush(stdout)</code>.</div>
+            <div class="ds-deck__card c26-c"><strong>Çökmede kayıp</strong>Boşaltılmamış tamponlu veri kaybolur. Bölütleme hatasından önceki son <code>printf</code> hiç yazılmamış olabilir.</div>
+            <div class="ds-deck__card c26-c"><strong>Yönlendirme</strong><code>stdout</code> terminale giderken satır tamponlu, dosyaya ya da boru hattına giderken tam tamponludur; <code>stderr</code> tamponsuz kalır.</div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Elle Boşaltmak ve Tamponlamayı Değiştirmek" data-section="Tamponlama">
+          <p class="ds-deck__kicker">Tamponlama</p>
+          <h2>Elle Boşaltmak</h2>
+<pre class="c26-big">fflush(f);                          <span class="cm">/* flush one stream */</span>
+fflush(<span class="kw">NULL</span>);                       <span class="cm">/* flush every output stream */</span>
+setvbuf(f, <span class="kw">NULL</span>, _IONBF, 0);        <span class="cm">/* switch buffering off */</span></pre>
+          <ul class="c26-gap">
+            <li>Veriyi bir başkasının <strong>hemen</strong> görmesi gerektiğinde boşaltılır: girdiden önceki istem, riskli bir işlemden önceki günlük satırı, bir boru hattına giden ileti.</li>
+            <li><code>setvbuf</code>, akış üzerindeki ilk işlemden önce çağrılmalıdır. Kipleri <code>_IOFBF</code>, <code>_IOLBF</code> ve <code>_IONBF</code>'dir.</li>
+            <li>Her yazmadan sonra “ne olur ne olmaz” diye boşaltmak, tamponun kazandırdığını geri verir.</li>
+          </ul>
+        </section>
+
+        <!-- ============ ÇÖZÜMLÜ ÖRNEK ============ -->
+        <section class="ds-deck__slide" data-title="Çözümlü Örnek: Metin Okuma, İkili Yazma, Konumlama" data-section="Çözümlü Örnek">
+          <p class="ds-deck__kicker">Çözümlü Örnek</p>
+          <h2>Çözümlü Örnek: Metin Okuma, İkili Yazma, Konumlama</h2>
+          <div class="ds-deck__two c26-two">
+<pre class="c26-sm"><span class="kw">#define</span> NAME_LEN 32
+<span class="kw">#define</span> LINE_LEN 256
+
+<span class="kw">typedef</span> <span class="kw">struct</span> {
+    <span class="kw">int</span>    id;
+    <span class="kw">char</span>   name[NAME_LEN];
+    <span class="kw">double</span> score;
+} Record;
+
+<span class="kw">static</span> <span class="kw">const</span> <span class="kw">char</span> *TEXT_FILE   = "records.csv";
+<span class="kw">static</span> <span class="kw">const</span> <span class="kw">char</span> *BINARY_FILE = "records.dat";</pre>
+            <div class="ds-deck__grid ds-deck__grid--2">
+              <div class="ds-deck__card c26-c"><strong><code>write_sample_text</code></strong>İki satırı bozuk bir <code>records.csv</code> oluşturur.</div>
+              <div class="ds-deck__card c26-c"><strong><code>read_text</code></strong>Dosyayı satır satır okur, bozuk satırları reddeder.</div>
+              <div class="ds-deck__card c26-c"><strong><code>write_binary</code></strong>Kayıtları tek bir <code>fwrite</code> ile <code>records.dat</code> dosyasına yazar.</div>
+              <div class="ds-deck__card c26-c"><strong><code>read_record_at</code></strong><em>n</em>. kayda konumlanır ve yalnızca onu okur.</div>
+            </div>
+          </div>
+          <p class="ds-deck__foot">Her fonksiyon, çağıranın denetlediği bir durum döndürür ve dönmeden önce açtığını kapatır.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Örnek Metni Yazmak" data-section="Çözümlü Örnek">
+          <p class="ds-deck__kicker">Çözümlü Örnek</p>
+          <h2>Örnek Metni Yazmak</h2>
+          <div class="ds-deck__two c26-two3">
+<pre class="c26-xs">    <span class="kw">FILE</span> *f = fopen(TEXT_FILE, "w");
+    <span class="kw">if</span> (f == <span class="kw">NULL</span>) {
+        perror(TEXT_FILE);
+        <span class="kw">return</span> <span class="kw">false</span>;
+    }
+
+    fputs("# id,name,score\n", f);
+    fprintf(f, "1,Ada,95.5\n");
+    …
+    fprintf(f, "5,Linus,not-a-number\n");
+
+    <span class="kw">if</span> (ferror(f)) {
+        perror(TEXT_FILE);
+        fclose(f);
+        <span class="kw">return</span> <span class="kw">false</span>;
+    }
+    <span class="kw">if</span> (fclose(f) != 0) {            <span class="cm">/* the flush can fail here */</span>
+        perror(TEXT_FILE);
+        <span class="kw">return</span> <span class="kw">false</span>;
+    }
+    <span class="kw">return</span> <span class="kw">true</span>;</pre>
+            <div>
+              <p class="c26-lbl">records.csv</p>
+<pre class="c26-con"># id,name,score
+1,Ada,95.5
+2,Dennis,88.0
+3,Ken,91.25
+4,Grace,78.5
+bad line with no commas
+5,Linus,not-a-number</pre>
+              <p class="ds-deck__small c26-gap"><code>fclose</code> denetlenir: yazma yolunda dönüş değeri, fonksiyonun başarı bildirip bildirmeyeceğini belirler.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Bir Satırı Ayrıştırmak" data-section="Çözümlü Örnek">
+          <p class="ds-deck__kicker">Çözümlü Örnek</p>
+          <h2>Bir Satırı Ayrıştırmak</h2>
+<pre class="c26-sm"><span class="kw">static</span> <span class="kw">bool</span> parse_line(<span class="kw">const</span> <span class="kw">char</span> *line, Record *out)
+{
+    <span class="kw">char</span> name[NAME_LEN];
+    <span class="kw">int</span>  id;
+    <span class="kw">double</span> score;
+
+    <span class="cm">/* %31[^,] reads up to 31 characters that are not a comma */</span>
+    <span class="kw">if</span> (sscanf(line, "%d,%31[^,],%lf", &amp;id, name, &amp;score) != 3) {
+        <span class="kw">return</span> <span class="kw">false</span>;
+    }
+    out-&gt;id = id;
+    snprintf(out-&gt;name, <span class="kw">sizeof</span> out-&gt;name, "%s", name);
+    out-&gt;score = score;
+    <span class="kw">return</span> <span class="kw">true</span>;
+}</pre>
+          <ul class="ds-deck__small c26-gap">
+            <li><code>%31[^,]</code> sınırlı bir tarama kümesidir. 31 yazılmazsa çıplak bir <code>%s</code> kadar tehlikelidir (8. hafta). Sınır, sonlandırıcıya yer bırakmak için dizi boyutundan bir eksiktir.</li>
+            <li><code>sscanf</code> üç alanın üçünü de dönüştürmelidir; aksi durumda satır reddedilir.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Okuma Döngüsü" data-section="Çözümlü Örnek">
+          <p class="ds-deck__kicker">Çözümlü Örnek</p>
+          <h2><code>read_text</code> İçindeki Okuma Döngüsü</h2>
+<pre class="c26-sm"><span class="kw">while</span> (count &lt; capacity &amp;&amp; fgets(line, <span class="kw">sizeof</span> line, f) != <span class="kw">NULL</span>) {
+    line_number++;
+
+    <span class="kw">if</span> (strchr(line, '\n') == <span class="kw">NULL</span> &amp;&amp; !feof(f)) {
+        fprintf(stderr, "  line %ld too long, skipping\n", line_number);
+        <span class="kw">int</span> c;
+        <span class="kw">while</span> ((c = fgetc(f)) != '\n' &amp;&amp; c != <span class="kw">EOF</span>) { }
+        <span class="kw">continue</span>;
+    }
+    line[strcspn(line, "\n")] = '\0';
+
+    <span class="kw">if</span> (line[0] == '\0' || line[0] == '#') {
+        <span class="kw">continue</span>;
+    }
+    <span class="kw">if</span> (!parse_line(line, &amp;records[count])) {
+        fprintf(stderr, "  line %ld rejected: \"%s\"\n", line_number, line);
+        <span class="kw">continue</span>;
+    }
+    count++;
+}</pre>
+          <p class="ds-deck__small"><code>records.csv</code> üzerinde: 1. satır yorumdur ve atlanır; 2–5. satırlar kabul edilir (<code>count</code> 1'den 4'e); 6. ve 7. satırlar <span class="c26-no">reddedilir</span>; ardından <code>fgets</code> <code>NULL</code> döndürür ve <code>ferror(f)</code> denetlenir.</p>
+          <p class="ds-deck__foot">Son satır olmadığı hâlde <code>'\n'</code> içermeyen bir satır tampona sığmamıştır: geri kalanı okunup atılır.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="İkili Yazmak, Geri Konumlanmak" data-section="Çözümlü Örnek">
+          <p class="ds-deck__kicker">Çözümlü Örnek</p>
+          <h2>İkili Yazmak, Geri Konumlanmak</h2>
+<pre class="c26-sm">    <span class="kw">size_t</span> written = fwrite(records, <span class="kw">sizeof</span> *records, count, f);</pre>
+          <p class="ds-deck__small"><code>write_binary</code> dosyayı <code>"wb"</code> ile açar, bütün kayıtları tek çağrıyla yazar, sonucu <em>öğe</em> sayısıyla karşılaştırır ve <code>fclose(f) == 0</code> döndürür. Ardından <code>read_record_at</code>:</p>
+<pre class="c26-sm">    <span class="kw">if</span> (fseek(f, 0, SEEK_END) != 0) {
+        fclose(f);
+        <span class="kw">return</span> <span class="kw">false</span>;
+    }
+    <span class="kw">long</span> size = ftell(f);
+    <span class="kw">long</span> total = size / (<span class="kw">long</span>)<span class="kw">sizeof</span>(Record);
+    …
+    <span class="kw">if</span> (fseek(f, (<span class="kw">long</span>)(index * <span class="kw">sizeof</span>(Record)), SEEK_SET) != 0) {
+        fclose(f);
+        <span class="kw">return</span> <span class="kw">false</span>;
+    }
+    <span class="kw">bool</span> ok = fread(out, <span class="kw">sizeof</span> *out, 1, f) == 1;
+    fclose(f);
+    <span class="kw">return</span> ok;</pre>
+          <p class="ds-deck__foot">Kayıt sayısı dosya boyutundan bulunur; aralık dışındaki bir indis reddedilir (atlanan satırlar). <em>n</em>. kaydı okumak tüm dosyaya değil, 48 bayta dokunur.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Program Çıktısı" data-section="Çözümlü Örnek">
+          <p class="ds-deck__kicker">Çözümlü Örnek</p>
+          <h2>Terminalde Program Çıktısı</h2>
+<pre class="c26-sm">gcc -std=c17 -Wall -Wextra -g -fsanitize=address -o files files.c
+./files</pre>
+<pre class="c26-con c26-xs">== writing sample text ==
+  wrote records.csv
+
+== reading it back, rejecting bad lines ==
+  line 6 rejected: "bad line with no commas"
+  line 7 rejected: "5,Linus,not-a-number"
+  accepted 4 records:
+  id=1   Ada         95.50
+  id=2   Dennis      88.00
+  id=3   Ken         91.25
+  id=4   Grace       78.50
+
+== writing fixed-size binary records ==
+  each record is 48 bytes, 4 records = 192 bytes
+
+== seeking directly, without reading what precedes ==
+  record 0:   id=1   Ada         95.50
+  record 2:   id=3   Ken         91.25
+  index 99 out of range (4 records)</pre>
+          <p class="ds-deck__foot"><code>rejected</code> ve <code>out of range</code> satırları <code>stderr</code>'e gider; terminalde program sırasıyla görünürler.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Çıktıda Tamponlama" data-section="Çözümlü Örnek">
+          <p class="ds-deck__kicker">Çözümlü Örnek</p>
+          <h2>Aynı Program, Yönlendirilmiş</h2>
+          <p class="c26-lbl">Terminal: <code>./files</code>, tamponlama bölümü</p>
+<pre class="c26-con c26-xs">== buffering ==
+  this has no newline and may not appear yet... [flushed]
+  stderr is unbuffered, so this is never delayed
+  run './files &gt; out.txt 2&gt;&amp;1' and compare the order</pre>
+          <p class="c26-lbl c26-gap"><code>./files &gt; out.txt 2&gt;&amp;1</code>, out.txt içindeki aynı bölüm</p>
+<pre class="c26-con c26-xs">== buffering ==
+  this has no newline and may not appear yet...  stderr is unbuffered, so this is never delayed
+ [flushed]
+  run './files &gt; out.txt 2&gt;&amp;1' and compare the order</pre>
+          <ul class="ds-deck__small c26-gap">
+            <li>Yönlendirildiğinde <code>stdout</code> tam tamponludur, <code>stderr</code> değildir. <code>fflush(stdout)</code>, <code>yet...</code> dahil her şeyi yazar; ardından <code>[flushed]</code> tamponda beklerken <code>stderr</code> satırı doğrudan dosyaya gider.</li>
+            <li>Daha önceki üç <code>stderr</code> satırı (<code>rejected</code>, <code>out of range</code>) out.txt dosyasının en başındadır, <code>== writing sample text ==</code> satırından önce.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Deney: Ham Baytlar" data-section="Çözümlü Örnek">
+          <p class="ds-deck__kicker">Çözümlü Örnek · Deney</p>
+          <h2>Deney: Bir Kaydın Ham Baytları</h2>
+<pre class="c26-sm">xxd records.dat | head -4</pre>
+<pre class="c26-con c26-sm">00000000: 0100 0000 4164 6100 0200 0000 0000 0000  ....Ada.........
+00000010: 0000 4cc7 be02 0000 9155 9407 fa7f 0000  ..L......U......
+00000020: 0000 3ac7 be02 0000 0000 0000 00e0 5740  ..:...........W@
+00000030: 0200 0000 4465 6e6e 6973 0000 f67f 0000  ....Dennis......</pre>
+          <ul class="ds-deck__small c26-gap">
+            <li>0–3. baytlar: <code>01 00 00 00</code> olarak (little-endian) saklanan 1 tamsayısı.</li>
+            <li>4–35. baytlar: <code>name</code>; <code>Ada\0</code> sonrasında dizide bellekte ne varsa o durur.</li>
+            <li>36–39. baytlar: dolgu, yine bellekte kalan değerler. 40–47. baytlar: <code>double</code> olarak <code>95.5</code>.</li>
+            <li>37. haftanın konusu bayt sırası ve dolgu yüzünden gereklidir. (Döküm, <code>remove</code> çağrıları çıkarılarak alındı.)</li>
+          </ul>
+        </section>
+
+        <!-- ============ SIK YAPILAN HATALAR ============ -->
+        <section class="ds-deck__slide" data-title="Sık Yapılan Hatalar" data-section="Sık Yapılan Hatalar">
+          <p class="ds-deck__kicker">Sık Yapılan Hatalar</p>
+          <h2>Sık Yapılan Hatalar</h2>
+          <div class="ds-deck__grid ds-deck__grid--3">
+            <div class="ds-deck__card c26-c"><strong><code>fopen</code>'ı denetlememek</strong>İlk okumada null işaretçi başvurusu. Denetlenir ve nedeni <code>perror</code> ile söylenir.</div>
+            <div class="ds-deck__card c26-c"><strong><code>while (!feof(f))</code></strong>Bir yineleme fazla; eski veri. Okumanın dönüş değeri sınanır.</div>
+            <div class="ds-deck__card c26-c"><strong><code>fclose</code> sonucunu yok saymak</strong>Başarısız bir boşaltmadan sonra başarı bildirir. Yazılan her dosyada denetlenir.</div>
+            <div class="ds-deck__card c26-c"><strong>Okumak için <code>"w"</code> ile açmak</strong>Dosyayı sıfıra kırpar. <code>"r"</code>; değiştirmek için <code>"r+"</code>.</div>
+            <div class="ds-deck__card c26-c"><strong>Windows'ta ikili için <code>b</code> yok</strong>Satır sonu çevirisi veriyi bozar. Her zaman <code>"rb"</code> / <code>"wb"</code>.</div>
+            <div class="ds-deck__card c26-c"><strong><code>fread</code> bayt mı döndürür?</strong>Hayır, öğe sayısı döndürür; aksi varsayımda sonuç öğe boyutu kadar bir çarpanla yanlıştır.</div>
+            <div class="ds-deck__card c26-c"><strong>Burada yazılan yapı, başka yerde okunur</strong>Bayt sırası ve dolgu farklıdır. Alan alan serileştirilir (37. hafta).</div>
+            <div class="ds-deck__card c26-c"><strong>Satır sonundan önce çıktı beklemek</strong>İstem görünmez, program donmuş gibi durur. <code>fflush(stdout)</code>.</div>
+          </div>
+        </section>
+
+        <!-- ============ KENDİN DENE ============ -->
+        <section class="ds-deck__slide" data-title="Kendin Dene: Hangi Kip?" data-section="Kendin Dene">
+          <p class="ds-deck__kicker">Kendin Dene</p>
+          <h2>Kendin Dene: Hangi Kip?</h2>
+          <p class="ds-deck__small">Her iş için <code>fopen</code> kipini yazın.</p>
+          <ol class="ds-deck__small">
+            <li>Var olan bir günlük dosyasının sonuna, içindekileri koruyarak bir satır eklemek.</li>
+            <li>Bir yapılandırma dosyasını okumak; dosya yoksa bu bir hatadır.</li>
+            <li>İkili kayıtlardan oluşan var olan bir dosyada 3. kaydı yerinde değiştirmek.</li>
+            <li>Eskisinin yerine yeni bir rapor yazmak.</li>
+            <li>Bir program veri dosyasını yalnızca okumak için <code>"w"</code> ile açıyor. Veriye ne olur?</li>
+          </ol>
+          <details class="ds-deck__answers">
+            <summary>Cevapları göster</summary>
+            <ol>
+              <li><code>"a"</code>: her yazma sona gider.</li>
+              <li><code>"r"</code>: dosya yoksa <code>fopen</code> <code>NULL</code> döndürür.</li>
+              <li><code>"rb+"</code> (ya da <code>"r+b"</code>): dosya var olmalıdır, kırpılmaz ve <code>fseek</code> 3. kayda <code>3 * sizeof(Record)</code> konumunda ulaşabilir.</li>
+              <li><code>"w"</code>: dosyayı sıfır uzunluğa kırpar ya da oluşturur.</li>
+              <li>Dosya açıldığı anda sıfır uzunluğa kırpılır; veri ilk okumadan önce yok olmuştur.</li>
+            </ol>
+          </details>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Kendin Dene: Bayt Değil Öğe" data-section="Kendin Dene">
+          <p class="ds-deck__kicker">Kendin Dene</p>
+          <h2>Kendin Dene: Bayt Değil Öğe</h2>
+          <div class="ds-deck__two c26-two3">
+<pre class="c26-xs">    <span class="kw">FILE</span> *f = fopen("five.bin", "wb");
+    <span class="kw">if</span> (f == <span class="kw">NULL</span>) <span class="kw">return</span> 1;
+    <span class="kw">int</span> out[5] = { 10, 20, 30, 40, 50 };
+    fwrite(out, <span class="kw">sizeof</span> out[0], 5, f);
+    fclose(f);
+
+    f = fopen("five.bin", "rb");
+    <span class="kw">if</span> (f == <span class="kw">NULL</span>) <span class="kw">return</span> 1;
+    <span class="kw">int</span> in[10];
+    <span class="kw">size_t</span> got = fread(in, <span class="kw">sizeof</span> in[0], 10, f);
+    printf("fread returned %zu\n", got);
+    printf("feof=%d ferror=%d\n", feof(f) != 0, ferror(f) != 0);
+    fseek(f, 0, SEEK_END);
+    printf("size=%ld\n", ftell(f));
+    fseek(f, 3 * (<span class="kw">long</span>)<span class="kw">sizeof</span>(<span class="kw">int</span>), SEEK_SET);
+    <span class="kw">int</span> x;
+    fread(&amp;x, <span class="kw">sizeof</span> x, 1, f);
+    printf("item 3 = %d\n", x);</pre>
+            <div>
+              <p class="ds-deck__small"><code>int</code> 4 bayt ise çıktının dört satırı nedir?</p>
+              <details class="ds-deck__answers">
+                <summary>Cevapları göster</summary>
+<pre class="c26-con">fread returned 5
+feof=1 ferror=0
+size=20
+item 3 = 40</pre>
+                <p class="ds-deck__small">On öğe istendi, beş öğe var: eksik dönüş bir öğe sayısıdır. Okuma sona ulaştığı için <code>feof</code> kuruludur. 3. öğe 12. baytta başlar ve dördüncü değer olan 40'ı tutar.</p>
+              </details>
+            </div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Kendin Dene: Hangi Sıra?" data-section="Kendin Dene">
+          <p class="ds-deck__kicker">Kendin Dene</p>
+          <h2>Kendin Dene: Hangi Sıra?</h2>
+          <div class="ds-deck__two c26-two">
+<pre class="c26-big"><span class="kw">#include</span> &lt;stdio.h&gt;
+
+<span class="kw">int</span> main(<span class="kw">void</span>)
+{
+    printf("A\n");
+    fprintf(stderr, "B\n");
+    printf("C\n");
+    fprintf(stderr, "D\n");
+    <span class="kw">return</span> 0;
+}</pre>
+            <ol class="ds-deck__small">
+              <li>Harfler terminalde hangi sırayla görünür?</li>
+              <li><code>./buf &gt; out.txt 2&gt;&amp;1</code> çalıştırıldıktan sonra <code>out.txt</code> içinde hangi sırayla görünür?</li>
+              <li>Hangi tek satır iki sırayı aynı yapar?</li>
+            </ol>
+          </div>
+          <details class="ds-deck__answers">
+            <summary>Cevapları göster</summary>
+            <ol>
+              <li><code>A B C D</code>, her biri ayrı satırda: terminalde <code>stdout</code> satır tamponludur ve her <code>printf</code> satır sonuyla biter.</li>
+              <li><code>B D A C</code>: <code>stderr</code> hemen yazılır, <code>stdout</code> ise tam tamponludur ve yalnızca çıkışta boşaltılır.</li>
+              <li><code>main</code>'in başında <code>setvbuf(stdout, NULL, _IONBF, 0);</code> ya da her <code>printf</code>'ten sonra <code>fflush(stdout);</code>.</li>
+            </ol>
+          </details>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Kendin Dene: Kavramlar" data-section="Kendin Dene">
+          <p class="ds-deck__kicker">Kendin Dene</p>
+          <h2>Kendin Dene: Kavramlar</h2>
+          <ol class="ds-deck__small">
+            <li><code>fclose</code> neden başarısız olabilir ve bu neden önemlidir?</li>
+            <li>Bir dosya 48 baytlık kayıtlardan oluşuyor. 10. kayıt hangi konumda başlar ve onu okumak kaç bayta dokunur?</li>
+            <li>Ham yapılardan oluşan bir dosya neden taşınabilir değildir?</li>
+            <li>Sabit boyutlu ikili kayıtlar bir metin biçimine göre ne kazandırır?</li>
+          </ol>
+          <details class="ds-deck__answers">
+            <summary>Cevapları göster</summary>
+            <ol>
+              <li>Tamponlu veriyi boşaltır ve bu yazma başarısız olabilir: dolu bir disk, kopmuş bir boru hattı, bir ağ dosya sistemi. Sonucu yok sayan program veriyi kaybettikten sonra başarı bildirebilir.</li>
+              <li>10 × 48 = 480 konumunda; dosyanın boyutu ne olursa olsun okumak 48 bayta dokunur.</li>
+              <li>Yazan makinenin tamsayı genişliklerini, bayt sırasını ve yapı dolgusunu içine gömer; standart bunların hiçbirini belirlemez.</li>
+              <li>Doğrudan erişim: <code>fseek</code>, <em>n</em>. kayda sabit sürede atlar. Değişken uzunluklu bir metin biçimi bunun için ayrı bir dizine ihtiyaç duyar.</li>
+            </ol>
+          </details>
+        </section>
+
+        <!-- ============ ÖZET ============ -->
+        <section class="ds-deck__slide" data-title="Özet" data-section="Özet">
+          <p class="ds-deck__kicker">Özet</p>
+          <h2>Özet</h2>
+          <ul>
+            <li>Her dosya tamponlu bir <code>FILE *</code> akışıdır; <code>fopen</code> denetlenir, hatalar <code>perror</code> ile bildirilir.</li>
+            <li>Yazılan dosyalarda <code>fclose</code> denetlenir: son boşaltma başarısız olabilir.</li>
+            <li>Okuma döngüsü okumanın dönüş değeriyle yürütülür; <code>feof</code> / <code>ferror</code> yalnızca sonradan kullanılır.</li>
+            <li>İkili dosyalarda <code>b</code> kullanılır; <code>fread</code> ve <code>fwrite</code> öğe sayar.</li>
+            <li>Sabit boyutlu kayıtlar <code>fseek</code> ile <em>n</em>. kayda gitmeyi sağlar, ama ham yapılar taşınabilir değildir.</li>
+            <li>Dosyalar tam tamponlu, terminaldeki <code>stdout</code> satır tamponlu, <code>stderr</code> tamponsuzdur; sıra ya da zamanlama önemliyse boşaltılır.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Kaynaklar" data-section="Özet">
+          <p class="ds-deck__kicker">Özet</p>
+          <h2>Kaynaklar</h2>
+          <ul>
+            <li>ISO/IEC 9899:2018, <em>Programming languages — C</em> (C17), 7.21 “Input/output &lt;stdio.h&gt;”.</li>
+            <li>B. W. Kernighan ve D. M. Ritchie, <em>The C Programming Language</em>, 2. baskı, Prentice Hall, 1988 (Bölüm 7 ve Ek B1).</li>
+            <li>K. N. King, <em>C Programming: A Modern Approach</em>, 2. baskı, W. W. Norton, 2008 (Bölüm 22).</li>
+            <li>W. R. Stevens ve S. A. Rago, <em>Advanced Programming in the UNIX Environment</em>, 3. baskı, Addison-Wesley, 2013 (Bölüm 5: “Standard I/O Library”).</li>
+            <li>cppreference.com, “File input/output”.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide ds-deck__slide--title" data-title="Son" data-section="">
+          <h1>Son</h1>
+          <div class="ds-deck__subtitle">Hafta 26: Dosyalar ve Akışlar</div>
+          <small>Sonraki sunum: <a href="Hafta_27_Hata_Yonetimi.html">Hafta 27: Hata Yönetimi Stratejileri</a> · <a href="../Hafta_26_Dosyalar_ve_Akislar.html">Ders notu</a> · <a href="../Sozluk.html">Terim sözlüğü</a> · <a href="https://github.com/sercankulcu/programming-with-c/tree/main/week26_files_and_streams">Haftanın kodu</a></small>
+        </section>
+
+      </div>
+
+      <div class="ds-deck__bar">
+        <button class="ds-deck__button" type="button" id="ds-deck-prev" aria-label="Önceki slayt">←</button>
+        <span class="ds-deck__counter" id="ds-deck-counter">1 / 1</span>
+        <button class="ds-deck__button" type="button" id="ds-deck-next" aria-label="Sonraki slayt">→</button>
+        <span class="ds-deck__section" id="ds-deck-section">Sercan KÜLCÜ, Tüm hakları saklıdır.</span>
+        <select class="ds-deck__select" id="ds-deck-jump" aria-label="Slayta git"></select>
+        <button class="ds-deck__button" type="button" id="ds-deck-full" aria-label="Tam ekran">⛶</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../slides/deck/deck.js"></script>

@@ -1,0 +1,815 @@
+---
+layout: without-sidebar
+title: "Week 27: Error Handling Strategies"
+permalink: /files/c/slides/Week_27_Error_Handling.html
+excerpt: "Programming with C, Week 27 slides: checking return values, errno with perror and strerror, assert and static_assert, the goto cleanup idiom, and an error contract for a module."
+lang: en
+hreflang:
+  tr: /files/c/sunumlar/Hafta_27_Hata_Yonetimi.html
+  en: /files/c/slides/Week_27_Error_Handling.html
+seo_title: "Week 27: Error Handling Strategies · Programming with C Slides"
+og_image: https://sercankulcu.github.io/courses-pdfs/covers/programming-with-c.jpg
+resource: "Presentation"
+course:
+  name: "Programming with C"
+  url: "/teaching/programming-with-c/?lang=en"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="deck/deck.css">
+<style>
+.ds-deck .c27-mono { font-family: ui-monospace, Consolas, monospace; }
+.ds-deck .ds-svg .c27-hot { fill: var(--ds-hot); stroke: var(--ds-accent); stroke-width: 2.5; }
+.ds-deck .ds-svg .c27-bad { stroke: var(--ds-bad); stroke-width: 2.5; }
+.ds-deck .ds-svg .c27-done { opacity: .55; }
+.ds-deck .ds-svg .c27-dim { opacity: .5; stroke-dasharray: 4 3; }
+.ds-deck .ds-svg .c27-dash { stroke-dasharray: 5 4; }
+.ds-deck .ds-deck__slide pre.c27-con { border-style: dashed; background: var(--ds-surface-strong); font-size: 13px; line-height: 1.4; white-space: pre-wrap; }
+.ds-deck .ds-deck__slide pre.c27-sm { font-size: 12.5px; line-height: 1.38; }
+.ds-deck .ds-deck__slide pre.c27-big { font-size: 15px; line-height: 1.5; }
+.ds-deck .c27-con mark, .ds-deck pre mark { padding: 0 2px; border-radius: 4px; background: var(--ds-hot); color: var(--ds-text); }
+.ds-deck .c27-e { color: var(--ds-bad); font-weight: 700; }
+.ds-deck .c27-w { padding: 0 3px; border-radius: 4px; background: var(--ds-hot); font-weight: 700; }
+.ds-deck .c27-n { color: var(--ds-muted); font-weight: 700; }
+.ds-deck .c27-ok { color: var(--ds-good); font-weight: 700; }
+.ds-deck .c27-no { color: var(--ds-bad); font-weight: 700; }
+.ds-deck .c27-lbl { margin: 0 0 3px; color: var(--ds-muted); font-size: 12.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.ds-deck .c27-lbl code { text-transform: none; letter-spacing: 0; }
+.ds-deck .c27-gap { margin-top: 10px; }
+.ds-deck .c27-fig { display: flex; justify-content: center; margin: 6px 0 4px; }
+.ds-deck .c27-fig svg { width: 100%; height: auto; }
+.ds-deck .c27-steps .ds-deck__step { text-align: center; }
+.ds-deck .c27-steps .ds-deck__step svg { display: block; margin: 0 auto; width: 100%; height: auto; }
+.ds-deck .c27-steps .ds-deck__step pre { text-align: left; }
+.ds-deck .ds-deck__card.c27-c { padding: 9px 12px; font-size: 15px; }
+.ds-deck .c27-two { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
+.ds-deck .c27-two3 { grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); }
+.ds-deck .ds-deck__slide pre.c27-xs { font-size: 12px; line-height: 1.38; }
+.ds-deck .c27-two2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.ds-deck .c27-trace pre.ds-trace__code { font-size: 13.5px; }
+.ds-deck .c27-trace .ds-deck__step svg { width: 100%; height: auto; }
+.ds-deck .c27-trace .ds-deck__stepnote { text-align: center; }
+.ds-deck .c27-side { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); }
+.ds-deck .c27-side pre.ds-trace__code { font-size: 12px; }
+.ds-deck .c27-tight pre.ds-trace__code { font-size: 11.5px; }
+.ds-deck .c27-side .ds-deck__step svg { display: block; width: 100%; height: auto; }
+.ds-deck .c27-side .ds-deck__stepnote { text-align: left; font-size: 14.5px; }
+.ds-deck .ds-svg .c27-val { fill: var(--ds-text); font-weight: 700; }
+.ds-deck .c27-tbl td:first-child { white-space: nowrap; }
+.ds-deck .c27-tbl { font-size: 14.5px; }
+</style>
+
+<div class="ds-deck" id="ds-deck" lang="en">
+  <div class="ds-deck__screen" id="ds-deck-screen" tabindex="0" aria-roledescription="slide deck" aria-label="Week 27: Error Handling Strategies slides">
+    <div class="ds-deck__stage" id="ds-deck-stage">
+      <div class="ds-deck__progress" aria-hidden="true"><span id="ds-deck-progress"></span></div>
+
+      <div class="ds-deck__viewport" aria-live="polite">
+
+        <!-- ============ TITLE ============ -->
+        <section class="ds-deck__slide ds-deck__slide--title" data-title="Week 27: Error Handling Strategies" data-section="">
+          <h1>Week 27: Error Handling Strategies</h1>
+          <div class="ds-deck__subtitle">Programming with C</div>
+          <div class="ds-deck__agenda" aria-label="Contents of the week">
+            <span>Four kinds of error</span><span>Return values</span><span>errno</span>
+            <span>Assertions</span><span>The goto cleanup idiom</span><span>Error contracts</span>
+          </div>
+          <small>Sercan KÜLCÜ · Giresun University</small>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Learning Outcomes" data-section="Introduction">
+          <p class="ds-deck__kicker">Introduction</p>
+          <h2>Learning Outcomes</h2>
+          <div class="ds-deck__grid ds-deck__grid--2">
+            <div class="ds-deck__card"><strong>Kinds of error</strong><p>Name the four kinds of error and say which technique addresses each.</p></div>
+            <div class="ds-deck__card"><strong>errno</strong><p>Use <code>errno</code>, <code>perror</code>, and <code>strerror</code> correctly, including when to save <code>errno</code>.</p></div>
+            <div class="ds-deck__card"><strong>Assertions</strong><p>Decide whether a given check belongs in an <code>assert</code> or in the shipped code.</p></div>
+            <div class="ds-deck__card"><strong>Cleanup</strong><p>Write a function that acquires several resources and releases exactly the ones it got.</p></div>
+            <div class="ds-deck__card"><strong>Contracts</strong><p>Define an error contract that a whole module follows.</p></div>
+            <div class="ds-deck__card"><strong>Code</strong><p>This week's programs and experiments: the <a href="https://github.com/sercankulcu/programming-with-c/tree/main/week27_error_handling_strategies">week27 folder</a> (with a Makefile).</p></div>
+          </div>
+        </section>
+
+        <!-- ============ FOUR KINDS ============ -->
+        <section class="ds-deck__slide" data-title="Four Kinds of Error" data-section="Four Kinds of Error">
+          <p class="ds-deck__kicker">Four Kinds of Error</p>
+          <h2>Four Kinds of Error</h2>
+          <p class="ds-deck__small">C has no exceptions. Every failure travels back to the caller as a return value, and every caller must look.</p>
+          <table class="ds-deck__table c27-tbl">
+            <thead><tr><th>Kind</th><th>Example</th><th>Handled by</th></tr></thead>
+            <tbody>
+              <tr><td>Compile time</td><td>Syntax error, type mismatch</td><td>Fixing the code</td></tr>
+              <tr><td>Link time</td><td><code>undefined reference</code></td><td>Linking the right library (weeks 2, 29)</td></tr>
+              <tr><td>Runtime, programmer error</td><td>Null pointer passed where forbidden, index out of range</td><td><code>assert</code>: it is a bug</td></tr>
+              <tr><td>Runtime, environmental</td><td>File missing, disk full, allocation failed</td><td>Return a status; the caller decides</td></tr>
+            </tbody>
+          </table>
+          <p class="ds-deck__foot">What separates robust C from fragile C is consistency: one convention, applied everywhere, with exactly one cleanup path per function.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="A Bug or a State of the World?" data-section="Four Kinds of Error">
+          <p class="ds-deck__kicker">Four Kinds of Error</p>
+          <h2>A Bug or a State of the World?</h2>
+          <p>The last two kinds are often confused, and the distinction drives every decision this week.</p>
+          <div class="ds-deck__grid ds-deck__grid--2 ds-deck__grid--roomy">
+            <div class="ds-deck__card"><span class="ds-deck__tag">Environmental</span><strong>A file that does not exist</strong>Not a bug. It is a legitimate state of the world that the program must handle: report it, return a status, let the caller decide.</div>
+            <div class="ds-deck__card"><span class="ds-deck__tag">Programmer error</span><strong>A null pointer where the documentation forbids one</strong>A bug. No amount of runtime handling makes the program correct; the code that passed it must be fixed.</div>
+          </div>
+          <div class="ds-deck__callout"><b>Environmental failures get error handling. Programmer errors get assertions.</b></div>
+        </section>
+
+        <!-- ============ RETURN VALUES ============ -->
+        <section class="ds-deck__slide" data-title="How Library Functions Report Failure" data-section="Checking Return Values">
+          <p class="ds-deck__kicker">Checking Return Values</p>
+          <h2>How Library Functions Report Failure</h2>
+          <p class="ds-deck__small">Every standard function that can fail says so, but the convention varies; keep a table in view.</p>
+          <table class="ds-deck__table c27-tbl">
+            <thead><tr><th>Function</th><th>Failure looks like</th></tr></thead>
+            <tbody>
+              <tr><td><code>malloc</code>, <code>calloc</code>, <code>realloc</code></td><td>returns <code>NULL</code></td></tr>
+              <tr><td><code>fopen</code></td><td>returns <code>NULL</code>, sets <code>errno</code></td></tr>
+              <tr><td><code>fclose</code>, <code>fflush</code></td><td>returns <code>EOF</code></td></tr>
+              <tr><td><code>fgets</code></td><td>returns <code>NULL</code>; check <code>ferror</code> to tell it from end of file</td></tr>
+              <tr><td><code>fread</code>, <code>fwrite</code></td><td>returns fewer items than requested</td></tr>
+              <tr><td><code>printf</code>, <code>fprintf</code></td><td>returns a negative value</td></tr>
+              <tr><td><code>strtol</code>, <code>strtod</code></td><td>via <code>endptr</code> and <code>errno</code> (week 23)</td></tr>
+              <tr><td><code>remove</code>, <code>rename</code></td><td>returns non-zero, sets <code>errno</code></td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Making Callers Check" data-section="Checking Return Values">
+          <p class="ds-deck__kicker">Checking Return Values</p>
+          <h2>Making Callers Check: <code>[[nodiscard]]</code></h2>
+          <p>Nothing tells you that you forgot a check. You can, however, mark your own functions so that a caller who ignores the result is warned.</p>
+<pre class="c27-big">[[nodiscard]] <span class="kw">bool</span> buffer_append(Buffer *b, <span class="kw">const</span> <span class="kw">char</span> *text);   <span class="cm">/* C23 */</span></pre>
+          <p class="c27-lbl c27-gap">A caller that ignores the result (compiled with <code>-std=c2x</code>)</p>
+<pre class="c27-con">nd.c:7:5: <span class="c27-w">warning</span>: ignoring return value of function declared with 'nodiscard' attribute [-Wunused-result]
+    7 |     buffer_append(b, "x");
+      |     ^~~~~~~~~~~~~ ~~~~~~</pre>
+          <ul class="ds-deck__small c27-gap">
+            <li>Before C23, GCC and Clang offer the same check as <code>__attribute__((warn_unused_result))</code>.</li>
+            <li>Use it on anything whose result must not be ignored. It is the only mechanism C offers for enforcing that a caller checks.</li>
+          </ul>
+        </section>
+
+        <!-- ============ ERRNO ============ -->
+        <section class="ds-deck__slide" data-title="The Three Rules of errno" data-section="errno">
+          <p class="ds-deck__kicker">errno</p>
+          <h2>The Three Rules of <code>errno</code></h2>
+          <p class="ds-deck__small"><code>errno</code> is a modifiable lvalue holding the last error code set by a library function.</p>
+          <div class="ds-deck__grid ds-deck__grid--3">
+            <div class="ds-deck__card c27-c"><span class="ds-deck__tag">1</span><strong>Only after a failure</strong>It means something only after a function has reported failure. Functions may set it on success too.</div>
+            <div class="ds-deck__card c27-c"><span class="ds-deck__tag">2</span><strong>Set it to 0 first</strong>Required before <code>strtol</code> and the mathematics functions, which report range errors only through <code>errno</code>.</div>
+            <div class="ds-deck__card c27-c"><span class="ds-deck__tag">3</span><strong>Save it immediately</strong>Any later library call can overwrite it, including the <code>fprintf</code> that reports the problem.</div>
+          </div>
+<pre class="c27-big c27-gap"><span class="kw">if</span> (fopen(path, "r") == NULL) {
+    <span class="kw">int</span> saved = errno;                         <span class="cm">/* capture first */</span>
+    fprintf(stderr, "opening %s: %s\n", path, strerror(saved));
+    <span class="kw">return</span> saved;
+}</pre>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Reporting: perror and strerror" data-section="errno">
+          <p class="ds-deck__kicker">errno</p>
+          <h2>Reporting: <code>perror</code> and <code>strerror</code></h2>
+<pre class="c27-big">perror("data.txt");
+<span class="cm">/* prints: data.txt: No such file or directory */</span>
+
+fprintf(stderr, "%s: %s\n", path, strerror(errno));
+<span class="cm">/* the same text, under your control */</span></pre>
+          <div class="ds-deck__grid ds-deck__grid--2 c27-gap">
+            <div class="ds-deck__card"><strong><code>perror(s)</code></strong>Convenient. Writes <code>s</code>, a colon, and the message for the current <code>errno</code>, always to <code>stderr</code>.</div>
+            <div class="ds-deck__card"><strong><code>strerror(code)</code></strong>Returns the message, so you can put it in a longer sentence, log it, or send it elsewhere. The cost: it points to a static buffer that the next call overwrites.</div>
+          </div>
+        </section>
+
+        <!-- ============ ASSERTIONS ============ -->
+        <section class="ds-deck__slide" data-title="assert and NDEBUG" data-section="Assertions">
+          <p class="ds-deck__kicker">Assertions</p>
+          <h2><code>assert</code> and <code>NDEBUG</code></h2>
+          <pre class="c27-sm"><span class="kw">#include</span> &lt;assert.h&gt;
+
+<span class="kw">bool</span> buffer_append(Buffer *b, <span class="kw">const</span> <span class="kw">char</span> *text)
+{
+    assert(b != NULL);           <span class="cm">/* the caller's obligation */</span>
+    assert(text != NULL);
+    …
+}</pre>
+            <ul class="ds-deck__small c27-gap">
+              <li>If the condition is false, <code>assert</code> prints the expression, the file, and the line, and calls <code>abort</code>.</li>
+              <li>Defining <code>NDEBUG</code> removes every assertion:</li>
+            </ul>
+          
+<pre class="c27-gap">gcc -DNDEBUG -O2 …          # assertions compiled out</pre>
+          <div class="ds-deck__callout"><b>Never put a side effect in an assertion.</b> <code>assert(buffer_append(b, "x"));</code> works in a debug build and silently does nothing in a release build, because the whole expression disappears. The program works while you test it and fails when you ship it.</div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="assert or a Real Check?" data-section="Assertions">
+          <p class="ds-deck__kicker">Assertions</p>
+          <h2><code>assert</code> or a Real Check?</h2>
+          <table class="ds-deck__table">
+            <thead><tr><th>Use <code>assert</code> for</th><th>Use a real check for</th></tr></thead>
+            <tbody>
+              <tr><td>Preconditions your own code must satisfy</td><td>Anything derived from user input, files, or the network</td></tr>
+              <tr><td>Invariants that should be impossible to break</td><td>Allocation results and system call results</td></tr>
+              <tr><td>Documenting an assumption executably</td><td>Conditions the caller is allowed to hit</td></tr>
+            </tbody>
+          </table>
+          <p class="ds-deck__foot">An assertion does not make a program correct. It makes a bug obvious at the boundary where it was introduced.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="static_assert" data-section="Assertions">
+          <p class="ds-deck__kicker">Assertions</p>
+          <h2><code>static_assert</code>: Checked at Compile Time</h2>
+<pre class="c27-big"><span class="kw">static_assert</span>(<span class="kw">sizeof</span>(<span class="kw">int</span>) &gt;= 4, "this code assumes at least 32-bit int");
+<span class="kw">static_assert</span>(<span class="kw">sizeof</span>(Record) == 48, "Record layout changed unexpectedly");</pre>
+          <ul class="c27-gap">
+            <li>Costs nothing at run time and <strong>cannot be disabled</strong>: <code>NDEBUG</code> does not touch it.</li>
+            <li>Use it for assumptions about sizes, alignments, and enumeration counts.</li>
+            <li>Before C23 it is spelled <code>_Static_assert</code> unless you include <code>&lt;assert.h&gt;</code>.</li>
+          </ul>
+        </section>
+
+        <!-- ============ GOTO CLEANUP ============ -->
+        <section class="ds-deck__slide" data-title="Early Returns Multiply the Releases" data-section="The goto Cleanup Idiom">
+          <p class="ds-deck__kicker">The goto Cleanup Idiom</p>
+          <h2>Early Returns Multiply the Releases</h2>
+          <pre class="c27-sm"><span class="cm">/* The version everyone writes first */</span>
+<span class="kw">bool</span> process(<span class="kw">const</span> <span class="kw">char</span> *in_path, <span class="kw">const</span> <span class="kw">char</span> *out_path)
+{
+    FILE *in = fopen(in_path, "r");
+    <span class="kw">if</span> (in == NULL) <span class="kw">return</span> false;
+
+    FILE *out = fopen(out_path, "w");
+    <span class="kw">if</span> (out == NULL) { fclose(in); <span class="kw">return</span> false; }
+
+    <span class="kw">char</span> *buffer = malloc(BUFSIZE);
+    <span class="kw">if</span> (buffer == NULL) { fclose(out); fclose(in); <span class="kw">return</span> false; }
+
+    <span class="kw">if</span> (!do_work(in, out, buffer)) {
+        free(buffer); fclose(out); fclose(in); <span class="kw">return</span> false;
+    }
+
+    free(buffer); fclose(out); fclose(in);
+    <span class="kw">return</span> true;
+}</pre>
+            <ul class="ds-deck__small c27-gap">
+              <li>A function that acquires several resources must release <strong>exactly the ones it got</strong>, on every exit path.</li>
+              <li><code>fclose(in)</code> appears four times. Add a fourth resource and it appears five.</li>
+              <li>Every duplicate is a place to forget one, and the error paths are exactly the ones your tests do not cover.</li>
+            </ul>
+          
+        </section>
+
+        <section class="ds-deck__slide" data-title="One Exit, One Release Each" data-section="The goto Cleanup Idiom">
+          <p class="ds-deck__kicker">The goto Cleanup Idiom</p>
+          <h2>One Exit, One Release Each</h2>
+          <p class="ds-deck__small">The idiom used throughout the Linux kernel, SQLite, and most serious C libraries. Top and bottom of the function:</p>
+          <div class="ds-deck__two c27-two3">
+            <div>
+              <p class="c27-lbl">Every resource starts as NULL</p>
+<pre class="c27-xs"><span class="kw">bool</span> process(<span class="kw">const</span> <span class="kw">char</span> *in_path, <span class="kw">const</span> <span class="kw">char</span> *out_path)
+{
+    <span class="kw">bool</span>   ok     = false;
+    FILE  *in     = NULL;
+    FILE  *out    = NULL;
+    <span class="kw">char</span>  *buffer = NULL;</pre>
+            </div>
+            <div>
+              <p class="ds-deck__small">Each failure in between is <code>goto cleanup;</code>.</p>
+              <ul class="ds-deck__small">
+            <li><code>free(NULL)</code> is defined to do nothing; the <code>NULL</code> guards handle the file pointers.</li>
+            <li>Adding a fourth resource means one acquisition and one release, nothing more.</li>
+          </ul>
+            </div>
+          </div>
+          <p class="c27-lbl c27-gap">One cleanup block for every path</p>
+<pre class="c27-sm">    ok = true;
+
+cleanup:
+    free(buffer);                          <span class="cm">/* free(NULL) is safe   */</span>
+    <span class="kw">if</span> (out != NULL &amp;&amp; fclose(out) != 0) { <span class="cm">/* the flush can fail   */</span>
+        ok = false;
+    }
+    <span class="kw">if</span> (in != NULL) {
+        fclose(in);
+    }
+    <span class="kw">return</span> ok;
+}</pre>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Code Trace: process When out Fails" data-section="The goto Cleanup Idiom">
+          <p class="ds-deck__kicker">The goto Cleanup Idiom · Step through the code</p>
+          <h2>Code Trace: <code>process</code> When <code>out</code> Fails</h2>
+          <div class="ds-trace c27-trace c27-side">
+            
+<pre class="ds-trace__code"><span class="kw">bool</span> process(<span class="kw">const</span> <span class="kw">char</span> *in_path, <span class="kw">const</span> <span class="kw">char</span> *out_path)
+{
+    <span class="kw">bool</span>  ok     = false;
+    FILE *in     = NULL;
+    FILE *out    = NULL;
+    <span class="kw">char</span> *buffer = NULL;
+
+    in = fopen(in_path, "r");
+    <span class="kw">if</span> (in == NULL) <span class="kw">goto</span> cleanup;
+    out = fopen(out_path, "w");
+    <span class="kw">if</span> (out == NULL) <span class="kw">goto</span> cleanup;
+    buffer = malloc(BUFSIZE);
+    <span class="kw">if</span> (buffer == NULL) <span class="kw">goto</span> cleanup;
+    <span class="kw">if</span> (!do_work(in, out, buffer)) <span class="kw">goto</span> cleanup;
+    ok = true;
+cleanup:
+    free(buffer);
+    <span class="kw">if</span> (out != NULL &amp;&amp; fclose(out) != 0) ok = false;
+    <span class="kw">if</span> (in != NULL) fclose(in);
+    <span class="kw">return</span> ok;
+}</pre>
+            <div class="ds-trace__col">
+              <div class="ds-trace__vars"></div><div class="ds-trace__stack"></div>
+              <div class="ds-deck__steps">
+              <div class="ds-deck__step" data-line="3,4,5,6" data-vars="ok=false; in=NULL; out=NULL; buffer=NULL" data-stack="main() | process()"><svg class="ds-svg" viewBox="0 0 290 100" role="img" aria-label="State of the three resources: in, out and buffer" style="max-width:290px"><rect class="box-empty c27-dim" x="2" y="2" width="286" height="28" rx="7"/><text class="txt c27-mono" x="12" y="21">in</text><text class="lbl" x="280" y="21" text-anchor="end">not yet</text><rect class="box-empty c27-dim" x="2" y="35" width="286" height="28" rx="7"/><text class="txt c27-mono" x="12" y="54">out</text><text class="lbl" x="280" y="54" text-anchor="end">not yet</text><rect class="box-empty c27-dim" x="2" y="68" width="286" height="28" rx="7"/><text class="txt c27-mono" x="12" y="87">buffer</text><text class="lbl" x="280" y="87" text-anchor="end">not yet</text></svg><p class="ds-deck__stepnote">Call: <code>process("data.txt", "no_dir/out.txt")</code>. Every resource variable starts as <code>NULL</code>, the result as <code>false</code>.</p></div>
+              <div class="ds-deck__step" data-line="8" data-vars="ok=false; in=FILE* (data.txt); out=NULL; buffer=NULL" data-stack="main() | process()"><svg class="ds-svg" viewBox="0 0 290 100" role="img" aria-label="State of the three resources: in, out and buffer" style="max-width:290px"><rect class="box c27-hot" x="2" y="2" width="286" height="28" rx="7"/><text class="txt c27-mono" x="12" y="21">in</text><text class="lbl" x="280" y="21" text-anchor="end">open</text><rect class="box-empty c27-dim" x="2" y="35" width="286" height="28" rx="7"/><text class="txt c27-mono" x="12" y="54">out</text><text class="lbl" x="280" y="54" text-anchor="end">not yet</text><rect class="box-empty c27-dim" x="2" y="68" width="286" height="28" rx="7"/><text class="txt c27-mono" x="12" y="87">buffer</text><text class="lbl" x="280" y="87" text-anchor="end">not yet</text></svg><p class="ds-deck__stepnote"><code>data.txt</code> exists, so <code>fopen</code> succeeds: <code>in</code> now holds a resource.</p></div>
+              <div class="ds-deck__step" data-line="9" data-vars="ok=false; in=FILE* (data.txt); out=NULL; buffer=NULL" data-stack="main() | process()"><svg class="ds-svg" viewBox="0 0 290 100" role="img" aria-label="State of the three resources: in, out and buffer" style="max-width:290px"><rect class="box" x="2" y="2" width="286" height="28" rx="7"/><text class="txt c27-mono" x="12" y="21">in</text><text class="lbl" x="280" y="21" text-anchor="end">open</text><rect class="box-empty c27-dim" x="2" y="35" width="286" height="28" rx="7"/><text class="txt c27-mono" x="12" y="54">out</text><text class="lbl" x="280" y="54" text-anchor="end">not yet</text><rect class="box-empty c27-dim" x="2" y="68" width="286" height="28" rx="7"/><text class="txt c27-mono" x="12" y="87">buffer</text><text class="lbl" x="280" y="87" text-anchor="end">not yet</text></svg><p class="ds-deck__stepnote"><code>in</code> is not <code>NULL</code>; execution continues.</p></div>
+              <div class="ds-deck__step" data-line="10" data-vars="ok=false; in=FILE* (data.txt); out=NULL; buffer=NULL" data-stack="main() | process()"><svg class="ds-svg" viewBox="0 0 290 100" role="img" aria-label="State of the three resources: in, out and buffer" style="max-width:290px"><rect class="box" x="2" y="2" width="286" height="28" rx="7"/><text class="txt c27-mono" x="12" y="21">in</text><text class="lbl" x="280" y="21" text-anchor="end">open</text><rect class="box c27-bad c27-hot" x="2" y="35" width="286" height="28" rx="7"/><text class="txt c27-mono" x="12" y="54">out</text><text class="lbl" x="280" y="54" text-anchor="end">NULL (failed)</text><rect class="box-empty c27-dim" x="2" y="68" width="286" height="28" rx="7"/><text class="txt c27-mono" x="12" y="87">buffer</text><text class="lbl" x="280" y="87" text-anchor="end">not yet</text></svg><p class="ds-deck__stepnote">The directory <code>no_dir</code> does not exist; <code>fopen</code> returns <code>NULL</code> and sets <code>errno</code>.</p></div>
+              <div class="ds-deck__step" data-line="11" data-vars="ok=false; in=FILE* (data.txt); out=NULL; buffer=NULL" data-stack="main() | process()"><svg class="ds-svg" viewBox="0 0 290 100" role="img" aria-label="State of the three resources: in, out and buffer" style="max-width:290px"><rect class="box" x="2" y="2" width="286" height="28" rx="7"/><text class="txt c27-mono" x="12" y="21">in</text><text class="lbl" x="280" y="21" text-anchor="end">open</text><rect class="box c27-bad" x="2" y="35" width="286" height="28" rx="7"/><text class="txt c27-mono" x="12" y="54">out</text><text class="lbl" x="280" y="54" text-anchor="end">NULL (failed)</text><rect class="box-empty c27-dim" x="2" y="68" width="286" height="28" rx="7"/><text class="txt c27-mono" x="12" y="87">buffer</text><text class="lbl" x="280" y="87" text-anchor="end">not yet</text></svg><p class="ds-deck__stepnote"><code>goto cleanup;</code> skips the allocation and the work.</p></div>
+              <div class="ds-deck__step" data-line="16,17" data-vars="ok=false; in=FILE* (data.txt); out=NULL; buffer=NULL" data-stack="main() | process()"><svg class="ds-svg" viewBox="0 0 290 100" role="img" aria-label="State of the three resources: in, out and buffer" style="max-width:290px"><rect class="box" x="2" y="2" width="286" height="28" rx="7"/><text class="txt c27-mono" x="12" y="21">in</text><text class="lbl" x="280" y="21" text-anchor="end">open</text><rect class="box c27-bad" x="2" y="35" width="286" height="28" rx="7"/><text class="txt c27-mono" x="12" y="54">out</text><text class="lbl" x="280" y="54" text-anchor="end">NULL (failed)</text><rect class="box c27-done c27-hot" x="2" y="68" width="286" height="28" rx="7"/><text class="txt c27-mono" x="12" y="87">buffer</text><text class="lbl" x="280" y="87" text-anchor="end">free(NULL): no-op</text></svg><p class="ds-deck__stepnote"><code>buffer</code> is still <code>NULL</code>, and <code>free(NULL)</code> does nothing.</p></div>
+              <div class="ds-deck__step" data-line="18" data-vars="ok=false; in=FILE* (data.txt); out=NULL; buffer=NULL" data-stack="main() | process()"><svg class="ds-svg" viewBox="0 0 290 100" role="img" aria-label="State of the three resources: in, out and buffer" style="max-width:290px"><rect class="box" x="2" y="2" width="286" height="28" rx="7"/><text class="txt c27-mono" x="12" y="21">in</text><text class="lbl" x="280" y="21" text-anchor="end">open</text><rect class="box c27-done c27-hot" x="2" y="35" width="286" height="28" rx="7"/><text class="txt c27-mono" x="12" y="54">out</text><text class="lbl" x="280" y="54" text-anchor="end">NULL: skipped</text><rect class="box c27-done" x="2" y="68" width="286" height="28" rx="7"/><text class="txt c27-mono" x="12" y="87">buffer</text><text class="lbl" x="280" y="87" text-anchor="end">free(NULL): no-op</text></svg><p class="ds-deck__stepnote"><code>out</code> is <code>NULL</code>, so <code>fclose(out)</code> is never called.</p></div>
+              <div class="ds-deck__step" data-line="19" data-vars="ok=false; in=closed; out=NULL; buffer=NULL" data-stack="main() | process()"><svg class="ds-svg" viewBox="0 0 290 100" role="img" aria-label="State of the three resources: in, out and buffer" style="max-width:290px"><rect class="box c27-done c27-hot" x="2" y="2" width="286" height="28" rx="7"/><text class="txt c27-mono" x="12" y="21">in</text><text class="lbl" x="280" y="21" text-anchor="end">closed</text><rect class="box c27-done" x="2" y="35" width="286" height="28" rx="7"/><text class="txt c27-mono" x="12" y="54">out</text><text class="lbl" x="280" y="54" text-anchor="end">NULL: skipped</text><rect class="box c27-done" x="2" y="68" width="286" height="28" rx="7"/><text class="txt c27-mono" x="12" y="87">buffer</text><text class="lbl" x="280" y="87" text-anchor="end">free(NULL): no-op</text></svg><p class="ds-deck__stepnote"><code>in</code> was acquired, so it is the one resource released: <code>fclose(in)</code>.</p></div>
+              <div class="ds-deck__step" data-line="20" data-vars="ok=false; in=closed; out=NULL; buffer=NULL" data-stack="main()"><svg class="ds-svg" viewBox="0 0 290 100" role="img" aria-label="State of the three resources: in, out and buffer" style="max-width:290px"><rect class="box c27-done" x="2" y="2" width="286" height="28" rx="7"/><text class="txt c27-mono" x="12" y="21">in</text><text class="lbl" x="280" y="21" text-anchor="end">closed</text><rect class="box c27-done" x="2" y="35" width="286" height="28" rx="7"/><text class="txt c27-mono" x="12" y="54">out</text><text class="lbl" x="280" y="54" text-anchor="end">NULL: skipped</text><rect class="box c27-done" x="2" y="68" width="286" height="28" rx="7"/><text class="txt c27-mono" x="12" y="87">buffer</text><text class="lbl" x="280" y="87" text-anchor="end">free(NULL): no-op</text></svg><p class="ds-deck__stepnote">One exit: <code>process</code> returns <code>false</code>, and nothing leaked.</p></div>
+            </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Cascading Labels" data-section="The goto Cleanup Idiom">
+          <p class="ds-deck__kicker">The goto Cleanup Idiom · Step by step</p>
+          <h2>Cascading Labels in Reverse Order</h2>
+          <p class="ds-deck__small">For resources with distinct cleanup, each failure jumps to the label that releases only what has been acquired so far. Each step marks the lines that run.</p>
+          <div class="ds-trace c27-trace c27-side">
+<pre class="ds-trace__code">    in = fopen(in_path, "r");
+    <span class="kw">if</span> (in == NULL) <span class="kw">goto</span> fail_in;
+    out = fopen(out_path, "w");
+    <span class="kw">if</span> (out == NULL) <span class="kw">goto</span> close_in;
+    buffer = malloc(BUFSIZE);
+    <span class="kw">if</span> (buffer == NULL) <span class="kw">goto</span> close_out;
+    <span class="kw">if</span> (!do_work(in, out, buffer)) <span class="kw">goto</span> free_buf;
+    ok = true;
+free_buf:
+    free(buffer);
+close_out:
+    fclose(out);
+close_in:
+    fclose(in);
+fail_in:
+    <span class="kw">return</span> ok;</pre>
+            <div class="ds-trace__col">
+              <div class="ds-trace__vars"></div>
+              <div class="ds-deck__steps">
+                <div class="ds-deck__step" data-line="1,2,15,16" data-vars="in=failed; out=—; buffer=—"><p class="ds-deck__stepnote"><b><code>in</code> fails:</b> nothing was acquired, so the jump goes straight to <code>fail_in</code>. Nothing is released.</p></div>
+                <div class="ds-deck__step" data-line="1,2,3,4,13,14,15,16" data-vars="in=open; out=failed; buffer=—"><p class="ds-deck__stepnote"><b><code>out</code> fails:</b> jump to <code>close_in</code>; only <code>fclose(in)</code> runs.</p></div>
+                <div class="ds-deck__step" data-line="1,2,3,4,5,6,11,12,13,14,15,16" data-vars="in=open; out=open; buffer=failed"><p class="ds-deck__stepnote"><b><code>malloc</code> fails:</b> jump to <code>close_out</code>; both files are closed, newest first.</p></div>
+                <div class="ds-deck__step" data-line="1,2,3,4,5,6,7,9,10,11,12,13,14,15,16" data-vars="in=open; out=open; buffer=allocated"><p class="ds-deck__stepnote"><b>The work fails:</b> jump to <code>free_buf</code>; all three are released and <code>ok</code> stays <code>false</code>.</p></div>
+                <div class="ds-deck__step" data-line="1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16" data-vars="in=open; out=open; buffer=allocated"><p class="ds-deck__stepnote"><b>Success:</b> <code>ok = true</code>, then execution falls through every label. Same releases, same door.</p></div>
+              </div>
+            </div>
+          </div>
+          <p class="ds-deck__foot">This is the one place where week 10's warning about <code>goto</code> does not apply: C gives no other tool for this problem.</p>
+        </section>
+
+        <!-- ============ CONTRACT ============ -->
+        <section class="ds-deck__slide" data-title="An Error Contract for a Module" data-section="An Error Contract">
+          <p class="ds-deck__kicker">An Error Contract</p>
+          <h2>An Error Contract for a Module</h2>
+          <pre class="c27-sm"><span class="cm">/* csv.h — error contract</span>
+<span class="cm"> *</span>
+<span class="cm"> * Every function returns a CsvStatus. CSV_OK means success and</span>
+<span class="cm"> * output parameters have been written. Any other value means failure,</span>
+<span class="cm"> * and output parameters are untouched.</span>
+<span class="cm"> *</span>
+<span class="cm"> * On CSV_ERRNO the caller may inspect errno for details.</span>
+<span class="cm"> * No function frees anything the caller passed in.</span>
+<span class="cm"> * csv_last_message() returns a human-readable description of the</span>
+<span class="cm"> * most recent failure on this thread.</span>
+<span class="cm"> */</span>
+
+<span class="kw">typedef</span> <span class="kw">enum</span> {
+    CSV_OK = 0,
+    CSV_ERRNO,          <span class="cm">/* a system call failed; see errno */</span>
+    CSV_BAD_FORMAT,     <span class="cm">/* the input was malformed         */</span>
+    CSV_TOO_LONG,       <span class="cm">/* a line exceeded the limit       */</span>
+    CSV_NO_MEMORY
+} CsvStatus;
+
+<span class="kw">const</span> <span class="kw">char</span> *csv_status_name(CsvStatus s);</pre>
+            <ul class="ds-deck__small c27-gap">
+              <li>Individual checks are not enough. A module needs <strong>one stated convention</strong>, so callers do not have to learn a new one per function.</li>
+              <li>Write this comment block <strong>before</strong> the functions. It is the part of the interface that the signatures cannot express.</li>
+            </ul>
+          
+        </section>
+
+        <section class="ds-deck__slide" data-title="Four Decisions Worth Copying" data-section="An Error Contract">
+          <p class="ds-deck__kicker">An Error Contract</p>
+          <h2>Four Decisions Worth Copying</h2>
+          <div class="ds-deck__grid ds-deck__grid--2 ds-deck__grid--roomy">
+            <div class="ds-deck__card"><span class="ds-deck__tag">1</span><strong>A named enumeration</strong>Not bare integers. Week 22's <code>switch</code> warning then tells every caller when you add a status.</div>
+            <div class="ds-deck__card"><span class="ds-deck__tag">2</span><strong>Success is zero</strong>Matches the rest of C and lets <code>if (status != CSV_OK)</code> read naturally.</div>
+            <div class="ds-deck__card"><span class="ds-deck__tag">3</span><strong>Outputs untouched on failure</strong>A caller cannot accidentally use a half-written result.</div>
+            <div class="ds-deck__card"><span class="ds-deck__tag">4</span><strong>Ownership stated once</strong>For the whole module, rather than per function.</div>
+          </div>
+        </section>
+
+        <!-- ============ WORKED EXAMPLE ============ -->
+        <section class="ds-deck__slide" data-title="Worked Example: The Contract" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example · One contract, one cleanup path</p>
+          <h2>The Contract: <code>FcStatus</code></h2>
+          <pre class="c27-sm"><span class="kw">typedef</span> <span class="kw">enum</span> {
+    FC_OK = 0,
+    FC_ERRNO,
+    FC_BAD_FORMAT,
+    FC_TOO_LONG,
+    FC_NO_MEMORY
+} FcStatus;
+
+<span class="kw">static</span> <span class="kw">const</span> <span class="kw">char</span> *fc_status_name(FcStatus s)
+{
+    <span class="kw">switch</span> (s) {                       <span class="cm">/* no default: see week 22 */</span>
+    <span class="kw">case</span> FC_OK:         <span class="kw">return</span> "ok";
+    <span class="kw">case</span> FC_ERRNO:      <span class="kw">return</span> "system error";
+    <span class="kw">case</span> FC_BAD_FORMAT: <span class="kw">return</span> "malformed input";
+    <span class="kw">case</span> FC_TOO_LONG:   <span class="kw">return</span> "line too long";
+    <span class="kw">case</span> FC_NO_MEMORY:  <span class="kw">return</span> "out of memory";
+    }
+    <span class="kw">return</span> "unknown";
+}</pre>
+            <ul class="ds-deck__small c27-gap">
+              <li>The program, <code>errors.c</code>, copies a file and doubles every number in it.</li>
+              <li>Every outcome is a named <code>FcStatus</code>; <code>FC_OK</code> is zero.</li>
+              <li>The <code>switch</code> has <strong>no <code>default</code></strong>, so the compiler warns if a new status is added and not handled here.</li>
+            </ul>
+          
+        </section>
+
+        <section class="ds-deck__slide" data-title="Asserts and a Pessimistic Default" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example</p>
+          <h2>Asserts and a Pessimistic Default</h2>
+<pre class="c27-sm"><span class="cm">/* Copies in_path to out_path, doubling every number it finds.</span>
+<span class="cm">   Returns FC_OK on success. On failure, out_path may exist but</span>
+<span class="cm">   its contents are unspecified; nothing the caller owns is freed. */</span>
+<span class="kw">static</span> FcStatus double_numbers(<span class="kw">const</span> <span class="kw">char</span> *in_path, <span class="kw">const</span> <span class="kw">char</span> *out_path,
+                               <span class="kw">long</span> *lines_out)
+{
+    assert(in_path  != NULL);          <span class="cm">/* programmer error if violated */</span>
+    assert(out_path != NULL);
+    assert(lines_out != NULL);
+
+    FcStatus  status = FC_ERRNO;       <span class="cm">/* pessimistic default */</span>
+    FILE     *in     = NULL;
+    FILE     *out    = NULL;
+    <span class="kw">char</span>     *buffer = NULL;
+    <span class="kw">long</span>      lines  = 0;</pre>
+          <ul class="ds-deck__small c27-gap">
+            <li>Null pointers are the <strong>caller's</strong> mistake, so they are asserted, not handled.</li>
+            <li><code>status</code> starts as <code>FC_ERRNO</code>: until the function proves success, it has failed.</li>
+            <li>All three resources start as <code>NULL</code>, ready for the single cleanup block.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Acquiring Three Resources" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example</p>
+          <h2>Acquiring Three Resources</h2>
+          <div class="ds-deck__two c27-two">
+<pre class="c27-sm">    in = fopen(in_path, "r");
+    <span class="kw">if</span> (in == NULL) {
+        <span class="kw">goto</span> cleanup;
+    }
+
+    out = fopen(out_path, "w");
+    <span class="kw">if</span> (out == NULL) {
+        <span class="kw">goto</span> cleanup;
+    }
+
+    buffer = malloc(LINE_MAX_LEN);
+    <span class="kw">if</span> (buffer == NULL) {
+        status = FC_NO_MEMORY;
+        <span class="kw">goto</span> cleanup;
+    }</pre>
+            <ul class="ds-deck__small">
+              <li>A failed <code>fopen</code> leaves <code>status</code> at its default, <code>FC_ERRNO</code>; <code>errno</code> says why.</li>
+              <li>A failed <code>malloc</code> sets <code>FC_NO_MEMORY</code> first.</li>
+              <li>Every failure leaves through the same <code>goto cleanup;</code>.</li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Code Trace: Input 1, abc" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example · Step through the code</p>
+          <h2>Code Trace: The Loop on <code>"1\nabc\n"</code></h2>
+          <div class="ds-trace c27-trace c27-side">
+<pre class="ds-trace__code"><span class="kw">while</span> (fgets(buffer, LINE_MAX_LEN, in) != NULL) {
+    lines++;
+    <span class="kw">if</span> (strchr(buffer, '\n') == NULL &amp;&amp; !feof(in)) {
+        status = FC_TOO_LONG;
+        <span class="kw">goto</span> cleanup;
+    }
+    buffer[strcspn(buffer, "\n")] = '\0';
+    <span class="kw">if</span> (buffer[0] == '\0') {
+        <span class="kw">continue</span>;
+    }
+    errno = 0;
+    <span class="kw">char</span> *end;
+    <span class="kw">long</span> value = strtol(buffer, &amp;end, 10);
+    <span class="kw">if</span> (end == buffer || *end != '\0' || errno == ERANGE) {
+        status = FC_BAD_FORMAT;
+        <span class="kw">goto</span> cleanup;
+    }
+    <span class="kw">if</span> (fprintf(out, "%ld\n", value * 2) &lt; 0) {
+        status = FC_ERRNO;
+        <span class="kw">goto</span> cleanup;
+    }
+}</pre>
+            <div class="ds-trace__col">
+              <div class="ds-trace__vars"></div>
+              <div class="ds-deck__steps">
+                <div class="ds-deck__step" data-line="1" data-vars="buffer=&quot;1\n&quot;; lines=0; status=FC_ERRNO; *lines_out=-1"><p class="ds-deck__stepnote"><code>fgets</code> reads the first line, newline included. The caller's <code>lines</code> is <code>-1</code>.</p></div>
+                <div class="ds-deck__step" data-line="2,3" data-vars="buffer=&quot;1\n&quot;; lines=1; status=FC_ERRNO; *lines_out=-1"><p class="ds-deck__stepnote">One line counted; it contains <code>'\n'</code>, so it was not too long.</p></div>
+                <div class="ds-deck__step" data-line="7,8" data-vars="buffer=&quot;1&quot;; lines=1; status=FC_ERRNO; *lines_out=-1"><p class="ds-deck__stepnote">The newline is cut off; the line is not empty.</p></div>
+                <div class="ds-deck__step" data-line="11,12,13,14" data-vars="buffer=&quot;1&quot;; lines=1; value=1; status=FC_ERRNO; *lines_out=-1"><p class="ds-deck__stepnote"><code>errno = 0</code>, then <code>strtol</code> reads <code>1</code>; <code>end</code> points at <code>'\0'</code>, so the check passes.</p></div>
+                <div class="ds-deck__step" data-line="18" data-vars="buffer=&quot;1&quot;; lines=1; value=1; status=FC_ERRNO; *lines_out=-1; fc_out.txt=&quot;2\n&quot;"><p class="ds-deck__stepnote"><code>fprintf</code> writes <code>2</code> to the output file and succeeds.</p></div>
+                <div class="ds-deck__step" data-line="1,2" data-vars="buffer=&quot;abc\n&quot;; lines=2; status=FC_ERRNO; *lines_out=-1; fc_out.txt=&quot;2\n&quot;"><p class="ds-deck__stepnote">Second line: <code>"abc\n"</code>; <code>lines</code> becomes 2.</p></div>
+                <div class="ds-deck__step" data-line="7,11,13" data-vars="buffer=&quot;abc&quot;; lines=2; value=0; status=FC_ERRNO; *lines_out=-1; fc_out.txt=&quot;2\n&quot;"><p class="ds-deck__stepnote"><code>strtol</code> finds no digits: it returns 0 and leaves <code>end == buffer</code>.</p></div>
+                <div class="ds-deck__step" data-line="14,15" data-vars="buffer=&quot;abc&quot;; lines=2; value=0; status=FC_BAD_FORMAT; *lines_out=-1; fc_out.txt=&quot;2\n&quot;"><p class="ds-deck__stepnote"><code>end == buffer</code>: the status becomes <code>FC_BAD_FORMAT</code>.</p></div>
+                <div class="ds-deck__step" data-line="16" data-vars="buffer=&quot;abc&quot;; lines=2; value=0; status=FC_BAD_FORMAT; *lines_out=-1; fc_out.txt=&quot;2\n&quot;"><p class="ds-deck__stepnote"><code>goto cleanup;</code> The success path, which writes <code>*lines_out</code>, is never reached: the caller still sees <code>-1</code>.</p></div>
+              </div>
+            </div>
+          </div>
+          <p class="ds-deck__foot">The loop excerpt is shown without its blank lines; the code is otherwise identical to <code>errors.c</code>.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="The Success Path and Cleanup" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example</p>
+          <h2>The Success Path and Cleanup</h2>
+          <pre class="c27-sm">    <span class="kw">if</span> (ferror(in)) {
+        status = FC_ERRNO;
+        <span class="kw">goto</span> cleanup;
+    }
+
+    *lines_out = lines;                <span class="cm">/* written only on success */</span>
+    status = FC_OK;
+
+cleanup:
+    free(buffer);                      <span class="cm">/* free(NULL) is safe */</span>
+    <span class="kw">if</span> (out != NULL &amp;&amp; fclose(out) != 0 &amp;&amp; status == FC_OK) {
+        status = FC_ERRNO;             <span class="cm">/* the flush failed */</span>
+    }
+    <span class="kw">if</span> (in != NULL) {
+        fclose(in);
+    }
+    <span class="kw">return</span> status;</pre>
+            <ul class="ds-deck__small c27-gap">
+              <li><code>fgets</code> returning <code>NULL</code> may mean end of file or a read error; <code>ferror</code> tells them apart.</li>
+              <li><code>*lines_out</code> is written <strong>only</strong> on the success path.</li>
+              <li><code>fclose(out)</code> flushes, and the flush can fail: on an otherwise successful run that turns the result into <code>FC_ERRNO</code>.</li>
+            </ul>
+          
+        </section>
+
+        <section class="ds-deck__slide" data-title="Running It" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example</p>
+          <h2>Running It: Every Failure Path Exercised</h2>
+<pre class="c27-sm">    puts("== one contract, every failure path exercised ==");
+    try_case("normal input",     "1\n2\n3\n");
+    try_case("blank lines",      "1\n\n2\n");
+    try_case("not a number",     "1\nabc\n");
+    try_case("trailing rubbish", "1\n12xyz\n");
+    try_case("out of range",     "99999999999999999999\n");
+    try_case("missing file",     NULL);</pre>
+<pre class="c27-sm c27-gap">gcc -std=c17 -Wall -Wextra -g -fsanitize=address -o errors errors.c
+./errors</pre>
+<pre class="c27-con c27-gap">== one contract, every failure path exercised ==
+  normal input           -&gt; ok              (3 lines)
+  blank lines            -&gt; ok              (3 lines)
+  not a number           -&gt; malformed input (lines_out untouched: -1)
+  trailing rubbish       -&gt; malformed input (lines_out untouched: -1)
+  out of range           -&gt; malformed input (lines_out untouched: -1)
+  missing file           -&gt; system error    (No such file or directory)</pre>
+          <p class="ds-deck__foot">Under the leak checker there is no further output: no path leaks, including those that failed after opening two files and allocating a buffer.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="What the Design Buys" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example</p>
+          <h2>What the Design Buys</h2>
+          <div class="ds-deck__grid ds-deck__grid--3">
+            <div class="ds-deck__card c27-c"><strong>No path leaks</strong>Each failing case stopped at a different point, and one cleanup block released exactly what each had acquired.</div>
+            <div class="ds-deck__card c27-c"><strong><code>lines_out</code> untouched</strong><code>-1</code> for every failure except the missing file, which prints the <code>errno</code> message instead. Stale data cannot pass for a result.</div>
+            <div class="ds-deck__card c27-c"><strong>One line in two places</strong>A second buffer: initialize it to <code>NULL</code>, allocate it, add one <code>free</code>. The early-return version needs five edits.</div>
+          </div>
+          <p class="c27-lbl c27-gap">The rest of the run: stdout and stderr in a terminal</p>
+<pre class="c27-con">== errno must be saved before reporting ==
+  captured errno = 2
+  message: No such file or directory
+  errno after the fprintf calls is now 2
+  which is why the value is captured immediately</pre>
+          <p class="ds-deck__foot">On this machine <code>errno</code> happened to survive the two <code>fprintf</code> calls. Nothing in the standard promises that, so the program saves it first.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Two Experiments" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example</p>
+          <h2>Two Experiments</h2>
+          <div class="ds-deck__two">
+            <div>
+              <p class="c27-lbl">1. Break the assertion</p>
+<pre class="c27-sm">double_numbers(NULL, "out.txt", &amp;lines);</pre>
+<pre class="c27-con">errors: errors.c:40: double_numbers: Assertion `in_path != NULL' failed.
+Aborted (core dumped)</pre>
+              <p class="ds-deck__small c27-gap">Rebuild with <code>-DNDEBUG</code> and the same call crashes with a segmentation fault inside <code>fopen</code> instead. The assertion made the bug obvious at the boundary.</p>
+            </div>
+            <div>
+              <p class="c27-lbl">2. Remove the goto</p>
+              <ul class="ds-deck__small">
+                <li>Write the function with early returns.</li>
+                <li>Delete one <code>fclose(in)</code> from one branch: a one-line mistake.</li>
+                <li>Run under the leak checker with an input that takes that branch: the leak is reported.</li>
+                <li>The version with one cleanup path had no branch in which to make the mistake.</li>
+              </ul>
+            </div>
+          </div>
+          <p class="ds-deck__foot">The assertion message is glibc's format on Linux; other C libraries word it differently.</p>
+        </section>
+
+        <!-- ============ COMMON MISTAKES ============ -->
+        <section class="ds-deck__slide" data-title="Common Mistakes" data-section="Common Mistakes">
+          <p class="ds-deck__kicker">Common Mistakes</p>
+          <h2>Common Mistakes</h2>
+          <table class="ds-deck__table c27-tbl">
+            <thead><tr><th>Mistake</th><th>What happens</th><th>Fix</th></tr></thead>
+            <tbody>
+              <tr><td>Ignoring a return value</td><td>Program continues on bad state</td><td>Check every call that can fail; mark yours <code>[[nodiscard]]</code></td></tr>
+              <tr><td>Reading <code>errno</code> after other calls</td><td>Overwritten by the reporting code</td><td>Save it immediately</td></tr>
+              <tr><td>Testing <code>errno</code> with no failure</td><td>Meaningless: it may be set on success</td><td>Check the return value first</td></tr>
+              <tr><td>Side effects inside <code>assert</code></td><td>Disappear under <code>NDEBUG</code></td><td>Never put work in an assertion</td></tr>
+              <tr><td><code>assert</code> on user input</td><td>Release build accepts bad input silently</td><td>Real checks for anything external</td></tr>
+              <tr><td>Cleanup duplicated per return</td><td>One branch forgets a release</td><td>A single cleanup label</td></tr>
+              <tr><td>Uninitialized resource variables</td><td>Cleanup frees garbage</td><td>Initialize all to <code>NULL</code> at the top</td></tr>
+              <tr><td>Writing outputs before validating</td><td>Caller sees half-written results</td><td>Write only on the success path</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <!-- ============ TRY IT ============ -->
+        <section class="ds-deck__slide" data-title="Try It: Which Releases Run?" data-section="Try It">
+          <p class="ds-deck__kicker">Try It</p>
+          <h2>Try It: Which Releases Run?</h2>
+          <div class="ds-deck__two c27-two">
+<pre class="c27-sm"><span class="kw">static</span> <span class="kw">bool</span> run(<span class="kw">bool</span> a_ok, <span class="kw">bool</span> b_ok, <span class="kw">bool</span> c_ok)
+{
+    <span class="kw">bool</span> ok = false;
+    <span class="kw">if</span> (!step("a", a_ok)) <span class="kw">goto</span> fail_a;
+    <span class="kw">if</span> (!step("b", b_ok)) <span class="kw">goto</span> release_a;
+    <span class="kw">if</span> (!step("c", c_ok)) <span class="kw">goto</span> release_b;
+    puts("work done");
+    ok = true;
+    puts("release c");
+release_b:
+    puts("release b");
+release_a:
+    puts("release a");
+fail_a:
+    <span class="kw">return</span> ok;
+}</pre>
+            <div>
+              <p class="ds-deck__small"><code>step</code> prints <code>acquire NAME: ok</code> or <code>acquire NAME: FAILED</code> and returns <code>works</code>.</p>
+              <ol class="ds-deck__small">
+                <li>What does <code>run(true, true, false)</code> print?</li>
+                <li>What does <code>run(true, false, true)</code> print?</li>
+                <li>Why is there no <code>release_c</code> label?</li>
+              </ol>
+            </div>
+          </div>
+          <details class="ds-deck__answers">
+            <summary>Show answers</summary>
+            <ol>
+              <li><code>acquire a: ok</code>, <code>acquire b: ok</code>, <code>acquire c: FAILED</code>, then <code>release b</code>, <code>release a</code>.</li>
+              <li><code>acquire a: ok</code>, <code>acquire b: FAILED</code>, <code>release a</code>. Only what was acquired is released.</li>
+              <li>No failure ever needs to start at <code>c</code>'s release: <code>c</code> is acquired last, so only the success path, which falls through from <code>ok = true</code>, releases it.</li>
+            </ol>
+          </details>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Try It: assert or Check?" data-section="Try It">
+          <p class="ds-deck__kicker">Try It</p>
+          <h2>Try It: <code>assert</code> or a Real Check?</h2>
+          <p class="ds-deck__small">For each condition, choose <code>assert</code> or a runtime check that returns a status.</p>
+          <ol class="ds-deck__small">
+            <li><code>malloc</code> returned <code>NULL</code>.</li>
+            <li>An internal helper receives an index that its only caller has already bounds-checked.</li>
+            <li>A line read from a user's file is not a number.</li>
+            <li>A <code>static</code> function documented as never receiving <code>NULL</code> receives <code>NULL</code>.</li>
+            <li><code>sizeof(Record)</code> must be 48 for the file format to work.</li>
+          </ol>
+          <details class="ds-deck__answers">
+            <summary>Show answers</summary>
+            <ol>
+              <li>Real check: an environmental failure that can happen in any run.</li>
+              <li><code>assert</code>: an invariant of your own code; if it breaks, it is a bug.</li>
+              <li>Real check: anything from outside the program is a legitimate input to reject.</li>
+              <li><code>assert</code>: a violated precondition is a programmer error.</li>
+              <li><code>static_assert</code>: a fact about sizes, checked at compile time.</li>
+            </ol>
+          </details>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Try It: Find the Bugs" data-section="Try It">
+          <p class="ds-deck__kicker">Try It</p>
+          <h2>Try It: Find the Bugs</h2>
+          <pre class="c27-sm">FILE *f = fopen(path, "r");
+<span class="kw">if</span> (f == NULL) {
+    fprintf(stderr, "cannot open %s\n", path);
+    fprintf(stderr, "reason: %s\n", strerror(errno));
+}
+<span class="kw">char</span> *line = malloc(LINE_MAX_LEN);
+assert(line != NULL);
+assert(fclose(f) == 0);</pre>
+            <p class="ds-deck__small">This fragment compiles without a warning. Find four problems with its error handling.</p>
+          
+          <details class="ds-deck__answers">
+            <summary>Show answers</summary>
+            <ol>
+              <li><code>errno</code> is read after an <code>fprintf</code> that may have overwritten it; save it first.</li>
+              <li>After reporting the failure, the code carries on: it should return, or <code>fclose</code> later receives <code>NULL</code>.</li>
+              <li>A failed <code>malloc</code> is an environmental failure; it needs a real check, not an <code>assert</code>.</li>
+              <li><code>assert(fclose(f) == 0)</code> has a side effect: under <code>NDEBUG</code> the file is never closed.</li>
+            </ol>
+          </details>
+        </section>
+
+        <!-- ============ SUMMARY ============ -->
+        <section class="ds-deck__slide" data-title="Summary" data-section="Summary">
+          <p class="ds-deck__kicker">Summary</p>
+          <h2>Summary</h2>
+          <ul>
+            <li>Environmental failures get <strong>error handling</strong>; programmer errors get <strong>assertions</strong>.</li>
+            <li>Check every call that can fail; the failure convention differs between functions.</li>
+            <li><code>errno</code> means something only after a reported failure; set it to 0 when needed and <strong>save it immediately</strong>.</li>
+            <li><code>assert</code> vanishes under <code>NDEBUG</code>: no side effects, never for external input. <code>static_assert</code> cannot be disabled.</li>
+            <li>The goto cleanup idiom: resources start as <code>NULL</code>, every failure jumps to one label, one exit.</li>
+            <li>A module states one <strong>error contract</strong>: named statuses, zero for success, outputs untouched on failure, ownership stated once.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Sources" data-section="Summary">
+          <p class="ds-deck__kicker">Summary</p>
+          <h2>Sources</h2>
+          <ul>
+            <li>ISO/IEC 9899:2018, <em>Programming languages — C</em> (C17), 7.2 <code>&lt;assert.h&gt;</code>, 7.5 <code>&lt;errno.h&gt;</code>.</li>
+            <li>B. W. Kernighan and D. M. Ritchie, <em>The C Programming Language</em>, 2nd ed., Prentice Hall, 1988 (Section 7.6, “Error Handling”).</li>
+            <li>K. N. King, <em>C Programming: A Modern Approach</em>, 2nd ed., W. W. Norton, 2008 (Chapter 24, “Error Handling”).</li>
+            <li>cppreference.com, “Error handling” (<code>errno</code>, <code>assert</code>, <code>static_assert</code>).</li>
+            <li>The Linux kernel documentation, “Linux kernel coding style” (centralized exiting of functions).</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide ds-deck__slide--title" data-title="The End" data-section="">
+          <h1>The End</h1>
+          <div class="ds-deck__subtitle">Week 27: Error Handling Strategies</div>
+          <small>Next deck: <a href="Week_28_Preprocessor_and_Modular_Programming.html">Week 28: The Preprocessor and Modular Programming</a> · <a href="../Week_27_Error_Handling.html">Lecture notes</a> · <a href="../Dictionary.html">Glossary</a> · <a href="https://github.com/sercankulcu/programming-with-c/tree/main/week27_error_handling_strategies">Code for this week</a></small>
+        </section>
+
+      </div>
+
+      <div class="ds-deck__bar">
+        <button class="ds-deck__button" type="button" id="ds-deck-prev" aria-label="Previous slide">←</button>
+        <span class="ds-deck__counter" id="ds-deck-counter">1 / 1</span>
+        <button class="ds-deck__button" type="button" id="ds-deck-next" aria-label="Next slide">→</button>
+        <span class="ds-deck__section" id="ds-deck-section">Sercan KÜLCÜ. All rights reserved.</span>
+        <select class="ds-deck__select" id="ds-deck-jump" aria-label="Go to slide"></select>
+        <button class="ds-deck__button" type="button" id="ds-deck-full" aria-label="Full screen">⛶</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="deck/deck.js"></script>

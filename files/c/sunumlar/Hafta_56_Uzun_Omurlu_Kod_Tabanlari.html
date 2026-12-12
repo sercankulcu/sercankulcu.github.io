@@ -1,0 +1,770 @@
+---
+layout: without-sidebar
+title: "Hafta 56: Uzun Ömürlü C Kod Tabanlarının Bakımı"
+permalink: /files/c/sunumlar/Hafta_56_Uzun_Omurlu_Kod_Tabanlari.html
+excerpt: "C ile Programlama dersi Hafta 56 sunumu: eski C kodunu okumak, karakterizasyon testleri, güvenle yeniden düzenleme, standart ve derleyici geçişi, teknik borç ve dersin sonu."
+lang: tr
+hreflang:
+  tr: /files/c/sunumlar/Hafta_56_Uzun_Omurlu_Kod_Tabanlari.html
+  en: /files/c/slides/Week_56_Maintaining_Long_Lived_Codebases.html
+seo_title: "Hafta 56: Uzun Ömürlü C Kod Tabanlarının Bakımı · C ile Programlama Sunumu"
+og_image: https://sercankulcu.github.io/courses-pdfs/covers/programming-with-c.jpg
+resource: "Presentation"
+course:
+  name: "C ile Programlama"
+  url: "/teaching/programming-with-c/?lang=tr"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="../slides/deck/deck.css">
+<style>
+.ds-deck .c56-mono { font-family: ui-monospace, Consolas, monospace; }
+.ds-deck .c56-hl rect { transition: fill .2s ease; }
+.ds-deck .c56-at-1 rect.c56-s1, .ds-deck .c56-at-2 rect.c56-s2, .ds-deck .c56-at-3 rect.c56-s3,
+.ds-deck .c56-at-4 rect.c56-s4, .ds-deck .c56-at-5 rect.c56-s5, .ds-deck .c56-at-6 rect.c56-s6 { fill: var(--ds-hot); stroke: var(--ds-accent); stroke-width: 2.5; }
+.ds-deck .c56-at-4 path.c56-s4 { stroke: var(--ds-accent); stroke-width: 3.5; }
+.ds-deck .ds-svg .c56-bar { fill: var(--ds-node); stroke: var(--ds-link); stroke-width: 1.5; }
+.ds-deck .ds-svg .c56-barhot, .ds-deck .ds-svg .c56-hot { fill: var(--ds-hot); stroke: var(--ds-accent); stroke-width: 1.5; }
+.ds-deck .ds-svg .c56-read { fill: var(--ds-surface-strong); stroke: var(--ds-border); stroke-width: 1; }
+.ds-deck .ds-svg .c56-win { fill: var(--ds-hot); opacity: .7; }
+.ds-deck .ds-svg .c56-now { stroke: var(--ds-accent); stroke-width: 2.5; }
+.ds-deck .ds-svg .c56-bound { fill: var(--ds-surface-strong); stroke: var(--ds-accent); stroke-width: 2; stroke-dasharray: 6 4; }
+.ds-deck .ds-svg .c56-wave { fill: none; stroke: var(--ds-link); stroke-width: 2.5; }
+.ds-deck .ds-svg .c56-wave2 { stroke: var(--ds-accent); }
+.ds-deck .ds-svg .c56-dim { stroke: var(--ds-accent); stroke-width: 1.5; fill: none; }
+.ds-deck .ds-svg .c56-dimh { fill: var(--ds-accent); }
+.ds-deck .ds-svg .c56-acc { fill: var(--ds-accent); font-weight: 700; }
+.ds-deck .ds-svg .c56-nul { fill: var(--ds-bad); font: 700 11px ui-monospace, Consolas, monospace; }
+.ds-deck .ds-svg .c56-idx { fill: var(--ds-muted); font: 10px system-ui, sans-serif; }
+.ds-deck .ds-deck__slide pre.c56-con { border-style: dashed; background: var(--ds-surface-strong); font-size: 13px; line-height: 1.4; white-space: pre-wrap; }
+.ds-deck .c56-e { color: var(--ds-bad); font-weight: 700; }
+.ds-deck .c56-w { padding: 0 3px; border-radius: 4px; background: var(--ds-hot); font-weight: 700; }
+.ds-deck .c56-n { color: var(--ds-muted); font-weight: 700; }
+.ds-deck .c56-ok { color: var(--ds-good); font-weight: 700; }
+.ds-deck .c56-no { color: var(--ds-bad); font-weight: 700; }
+.ds-deck .c56-lbl { margin: 0 0 3px; color: var(--ds-muted); font-size: 12.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.ds-deck .c56-lbl code { text-transform: none; letter-spacing: 0; }
+.ds-deck .c56-gap { margin-top: 10px; }
+.ds-deck .c56-fig { display: flex; justify-content: center; margin: 6px 0 4px; }
+.ds-deck .c56-fig svg { width: 100%; height: auto; }
+.ds-deck .c56-steps .ds-deck__step { text-align: center; }
+.ds-deck .c56-steps .ds-deck__step svg { display: block; margin: 0 auto; width: 100%; height: auto; }
+.ds-deck .c56-steps .ds-deck__stepnote { text-align: center; }
+.ds-deck .ds-deck__card.c56-c { padding: 9px 12px; font-size: 15px; }
+.ds-deck .ds-deck__card.c56-c pre { margin-top: 6px; padding: 6px 8px; font-size: 12.5px; }
+.ds-deck .c56-two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.ds-deck .c56-twoL { grid-template-columns: minmax(0, 1.35fr) minmax(0, .65fr); }
+.ds-deck .c56-fz { grid-template-columns: 250px minmax(0, 1fr); }
+.ds-deck .c56-twoR { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); }
+.ds-deck .c56-cols { columns: 2; column-gap: 28px; margin: 4px 0 0; }
+.ds-deck .c56-cols li { break-inside: avoid; }
+.ds-deck .c56-steps2 .ds-deck__step pre { margin: 4px 0 2px; }
+.ds-deck .c56-steps2 .ds-deck__stepnote { margin: 0 0 2px; font-size: 14.5px; }
+.ds-deck .ds-deck__slide pre.c56-sm { font-size: 12.5px; line-height: 1.4; }
+.ds-deck .ds-deck__slide pre.c56-xs { font-size: 11.5px; line-height: 1.35; }
+.ds-deck .ds-deck__slide pre.c56-wrap { white-space: pre-wrap; }
+.ds-deck .c56-tbl td:first-child { white-space: nowrap; }
+.ds-deck .ds-deck__table.c56-tight td, .ds-deck .ds-deck__table.c56-tight th { padding-top: 4px; padding-bottom: 4px; font-size: 14.5px; }
+.ds-deck .ds-trace.c56-wide { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); row-gap: 6px; }
+.ds-deck .c56-wide > pre.ds-trace__code { grid-column: 1 / -1; grid-row: 1; font-size: 12px; line-height: 1.26; padding: 4px 0; }
+.ds-deck .c56-wide > .ds-deck__steps { grid-column: 1; grid-row: 2; }
+.ds-deck .c56-wide > .ds-trace__col { grid-column: 2; grid-row: 2; }
+.ds-deck .c56-wide .ds-deck__stepnote, .ds-deck .c56-side .ds-deck__stepnote { font-size: 14.5px; min-height: 40px; }
+.ds-deck .ds-trace.c56-side { grid-template-columns: minmax(0, 446px) minmax(0, 1fr); column-gap: 12px; row-gap: 6px; }
+.ds-deck .c56-side > .ds-deck__steps { grid-column: 2; grid-row: 1; }
+.ds-deck .c56-side > pre.ds-trace__code { position: relative; grid-column: 1; grid-row: 1 / span 2; font-size: 12px; line-height: 1.36; max-height: 424px; }
+.ds-deck .c56-sp, .ds-deck .c56-side .ds-trace__var b { white-space: pre; }
+.ds-deck .c56-side > .ds-trace__col { grid-column: 2; grid-row: 2; }
+.ds-deck .c56-side .ds-deck__step svg { display: block; margin: 0 auto; width: 100%; height: auto; }
+.ds-deck .ds-trace__out pre { font-size: 11px; line-height: 1.3; }
+.ds-deck.is-fluid .c56-wide > *, .ds-deck.is-fluid .c56-side > * { grid-column: auto; grid-row: auto; }
+</style>
+
+<div class="ds-deck" id="ds-deck" lang="tr">
+  <div class="ds-deck__screen" id="ds-deck-screen" tabindex="0" aria-roledescription="sunum" aria-label="Hafta 56: Uzun Ömürlü C Kod Tabanlarının Bakımı sunumu">
+    <div class="ds-deck__stage" id="ds-deck-stage">
+      <div class="ds-deck__progress" aria-hidden="true"><span id="ds-deck-progress"></span></div>
+
+      <div class="ds-deck__viewport" aria-live="polite">
+        <!-- ============ BAŞLIK ============ -->
+        <section class="ds-deck__slide ds-deck__slide--title" data-title="Hafta 56: Uzun Ömürlü C Kod Tabanlarının Bakımı" data-section="">
+          <h1>Hafta 56: Uzun Ömürlü C Kod Tabanlarının Bakımı</h1>
+          <div class="ds-deck__subtitle">C ile Programlama</div>
+          <div class="ds-deck__agenda" aria-label="Hafta içeriği">
+            <span>Eski C kodunu okumak</span><span>Karakterizasyon testleri</span><span>Güvenle yeniden düzenleme</span>
+            <span>Standart geçişi</span><span>Teknik borç</span><span>1990'lardan bir fonksiyon</span><span>Dersin sonu</span>
+          </div>
+          <small>Sercan KÜLCÜ · Giresun Üniversitesi</small>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Öğrenme Çıktıları" data-section="Giriş">
+          <p class="ds-deck__kicker">Giriş</p>
+          <h2>Öğrenme Çıktıları</h2>
+          <div class="ds-deck__grid ds-deck__grid--2">
+            <div class="ds-deck__card"><strong>Eski C</strong><p>K&amp;R dönemi C kodunu okumak ve yeni koda artık ait olmayan yapıları tanımak.</p></div>
+            <div class="ds-deck__card"><strong>Karakterizasyon</strong><p>Sınanmamış koda dokunmadan önce onu karakterizasyon testleriyle güvenceye almak.</p></div>
+            <div class="ds-deck__card"><strong>Yeniden düzenleme</strong><p>Davranışı her adımda sabitleyerek kodu adım adım yeniden düzenlemek (refactoring).</p></div>
+            <div class="ds-deck__card"><strong>Geçiş</strong><p>Bir kod tabanını standartlar ve derleyiciler arasında güvenle taşımak.</p></div>
+            <div class="ds-deck__card"><strong>Teknik borç</strong><p>Belirli bir teknik borcun ödenmesi ya da ödenmemesi için gerekçe sunmak.</p></div>
+            <div class="ds-deck__card"><strong>Kod</strong><p>Bu haftanın programları: <a href="https://github.com/sercankulcu/programming-with-c/tree/main/week56_maintaining_long_lived_c_codebases">week56 klasörü</a> (Makefile ile).</p></div>
+          </div>
+        </section>
+
+        <!-- ============ ESKİ C KODUNU OKUMAK ============ -->
+        <section class="ds-deck__slide" data-title="C89 Öncesinden Kalan Yapılar" data-section="Eski C Kodunu Okumak">
+          <p class="ds-deck__kicker">Eski C Kodunu Okumak</p>
+          <h2>C89 Öncesinden Kalan Yapılar</h2>
+<pre class="c56-sm"><span class="cm">/* K&amp;R parameter declarations: no type checking at the call site */</span>
+<span class="kw">int</span> add(a, b)
+    <span class="kw">int</span> a;
+    <span class="kw">int</span> b;
+{
+    <span class="kw">return</span> a + b;
+}
+
+<span class="cm">/* implicit int: gone in C99 */</span>
+<span class="kw">static</span> count;                    <span class="cm">/* means: static int count */</span>
+foo(<span class="kw">void</span>) { }                    <span class="cm">/* means: int foo(void)    */</span>
+
+<span class="cm">/* empty parameter list: "unspecified", not "none" */</span>
+<span class="kw">int</span> process();                   <span class="cm">/* any arguments accepted, unchecked */</span></pre>
+          <ul class="ds-deck__small c56-gap">
+            <li>Bunlar hata sayılmaz (eski ayarlarla hâlâ derlenirler), ancak anlamları ince bir biçimde farklıdır.</li>
+            <li>İlk gereken beceri bunları ayırt edebilmektir: 1985'te yazılmış kod hâlâ üretimde çalışır.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Eski Biçimler ve Yerlerine Gelenler" data-section="Eski C Kodunu Okumak">
+          <p class="ds-deck__kicker">Eski C Kodunu Okumak</p>
+          <h2>Eski Biçimler ve Yerlerine Gelenler</h2>
+          <table class="ds-deck__table c56-tight">
+            <thead><tr><th>Eski biçim</th><th>Yerine</th><th>Neden önemli</th></tr></thead>
+            <tbody>
+              <tr><td>K&amp;R parametre listeleri</td><td>Prototipler</td><td>Çağrıların türleri denetlenir. C23'te kaldırıldı.</td></tr>
+              <tr><td>Örtük <code>int</code></td><td>Açık türler</td><td>C99'dan beri geçersiz.</td></tr>
+              <tr><td><code>int f()</code></td><td><code>int f(void)</code></td><td>11. hafta: ilki denetimi devre dışı bırakır.</td></tr>
+              <tr><td><code>malloc</code> sonucuna tür dönüşümü</td><td>Dönüşüm yok</td><td>Eksik bir <code>&lt;stdlib.h&gt;</code>'i gizleyebilir.</td></tr>
+              <tr><td>Sabit dizgi için <code>char *</code></td><td><code>const char *</code></td><td>14. hafta: bu işaretçi üzerinden yazmak programı çökertir.</td></tr>
+              <tr><td><code>register</code>, eski <code>auto</code></td><td>Silinir</td><td>Hiçbir modern derleyicide etkisi yok.</td></tr>
+              <tr><td><code>gets</code>, <code>strcpy</code>, <code>sprintf</code></td><td><code>fgets</code>, <code>snprintf</code></td><td>14. hafta: sınırsız yazmalar.</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Uyarılarla Denetim" data-section="Eski C Kodunu Okumak">
+          <p class="ds-deck__kicker">Eski C Kodunu Okumak</p>
+          <h2>Denetimi Mekanik Kılan Üç Seçenek</h2>
+<pre class="c56-sm">gcc -Wstrict-prototypes -Wold-style-definition -Wmissing-prototypes …</pre>
+          <p class="c56-lbl c56-gap">Clang'in bu haftanın <code>legacy.c</code> dosyası için çıktısı (<code>-std=c89 -Wstrict-prototypes -Wmissing-prototypes</code>, kısaltılmış)</p>
+<pre class="c56-con">legacy.c:9:1: <span class="c56-w">warning</span>: no previous prototype for function 'parse_record' [-Wmissing-prototypes]
+legacy.c:9:1: <span class="c56-w">warning</span>: a function definition without a prototype is deprecated in all versions of C and is not supported in C23 [-Wdeprecated-non-prototype]</pre>
+          <div class="ds-deck__callout"><b>Eski kod yanlış kod demek değildir.</b> Gereksiz görünen bir tür dönüşümü, elde bulunmayan bir derleyicinin uyarısını susturuyor olabilir; tuhaf bir döngü, derlenmeyen bir hedefteki bir hatayı dolanıyor olabilir. Önce <code>git log -S</code> (43. hafta); geçmişte açıklama bulunmaması izin değil, ihtiyat gerekçesidir.</div>
+          <p class="ds-deck__foot"><code>-Wold-style-definition</code> GCC'nin seçeneğidir; Clang seçeneği kabul eder ve aynı yapıyı <code>-Wdeprecated-non-prototype</code> olarak bildirir.</p>
+        </section>
+
+        <!-- ============ KARAKTERİZASYON TESTLERİ ============ -->
+        <section class="ds-deck__slide" data-title="Karakterizasyon Testleri" data-section="Karakterizasyon Testleri">
+          <p class="ds-deck__kicker">Karakterizasyon Testleri · Adım adım</p>
+          <h2>Karakterizasyon Testleri</h2>
+          <p><b>Kural koşulsuzdur:</b> sınanmamış kod yeniden düzenlenmez. Test yoksa yeniden düzenleme ile tesadüfen derlenen bir yeniden yazım ayırt edilemez.</p>
+          <p class="ds-deck__small">Eski kodun testi yoktur; doğru test yazmak amaçlanan davranışı bilmeyi gerektirir ve eksik olan da budur. Çözüm: kodun doğru olup olmadığına bakmadan <b>şu anda</b> ne yaptığını kaydetmek.</p>
+          <div class="ds-deck__steps c56-steps">
+            <div class="ds-deck__step"><svg class="ds-svg c56-hl c56-at-1" viewBox="0 0 720 70" role="img" aria-label="Karakterizasyon testinin dört adımı: geniş girdiyle çağır, çıktıyı kaydet, kayıtları sınamaya dönüştür, yeniden düzenle"><rect class="box c56-s1" x="0" y="4" width="162" height="60" rx="10"/><text class="txt" x="81" y="31" text-anchor="middle">Çağır</text><text class="lbl" x="81" y="49" text-anchor="middle">geniş bir girdi yelpazesi</text><rect class="box c56-s2" x="185" y="4" width="162" height="60" rx="10"/><text class="txt" x="266" y="31" text-anchor="middle">Kaydet</text><text class="lbl" x="266" y="49" text-anchor="middle">çıktı ne ise o</text><path class="line" d="M164 34 L176 34"/><polygon class="ah" points="183,34 175,29.5 175,38.5"/><rect class="box c56-s3" x="370" y="4" width="162" height="60" rx="10"/><text class="txt" x="451" y="31" text-anchor="middle">Sınamaya çevir</text><text class="lbl c56-mono" x="451" y="49" text-anchor="middle">pinned.h</text><path class="line" d="M349 34 L361 34"/><polygon class="ah" points="368,34 360,29.5 360,38.5"/><rect class="box c56-s4" x="555" y="4" width="162" height="60" rx="10"/><text class="txt" x="636" y="31" text-anchor="middle">Yeniden düzenle</text><text class="lbl" x="636" y="49" text-anchor="middle">her adımda testler</text><path class="line" d="M534 34 L546 34"/><polygon class="ah" points="553,34 545,29.5 545,38.5"/></svg><p class="ds-deck__stepnote">Fonksiyon geniş bir girdi yelpazesiyle çağrılır.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg c56-hl c56-at-2" viewBox="0 0 720 70" role="img" aria-label="Karakterizasyon testinin dört adımı: geniş girdiyle çağır, çıktıyı kaydet, kayıtları sınamaya dönüştür, yeniden düzenle"><rect class="box c56-s1" x="0" y="4" width="162" height="60" rx="10"/><text class="txt" x="81" y="31" text-anchor="middle">Çağır</text><text class="lbl" x="81" y="49" text-anchor="middle">geniş bir girdi yelpazesi</text><rect class="box c56-s2" x="185" y="4" width="162" height="60" rx="10"/><text class="txt" x="266" y="31" text-anchor="middle">Kaydet</text><text class="lbl" x="266" y="49" text-anchor="middle">çıktı ne ise o</text><path class="line" d="M164 34 L176 34"/><polygon class="ah" points="183,34 175,29.5 175,38.5"/><rect class="box c56-s3" x="370" y="4" width="162" height="60" rx="10"/><text class="txt" x="451" y="31" text-anchor="middle">Sınamaya çevir</text><text class="lbl c56-mono" x="451" y="49" text-anchor="middle">pinned.h</text><path class="line" d="M349 34 L361 34"/><polygon class="ah" points="368,34 360,29.5 360,38.5"/><rect class="box c56-s4" x="555" y="4" width="162" height="60" rx="10"/><text class="txt" x="636" y="31" text-anchor="middle">Yeniden düzenle</text><text class="lbl" x="636" y="49" text-anchor="middle">her adımda testler</text><path class="line" d="M534 34 L546 34"/><polygon class="ah" points="553,34 545,29.5 545,38.5"/></svg><p class="ds-deck__stepnote">Çıktılar, ne iseler öyle kaydedilir.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg c56-hl c56-at-3" viewBox="0 0 720 70" role="img" aria-label="Karakterizasyon testinin dört adımı: geniş girdiyle çağır, çıktıyı kaydet, kayıtları sınamaya dönüştür, yeniden düzenle"><rect class="box c56-s1" x="0" y="4" width="162" height="60" rx="10"/><text class="txt" x="81" y="31" text-anchor="middle">Çağır</text><text class="lbl" x="81" y="49" text-anchor="middle">geniş bir girdi yelpazesi</text><rect class="box c56-s2" x="185" y="4" width="162" height="60" rx="10"/><text class="txt" x="266" y="31" text-anchor="middle">Kaydet</text><text class="lbl" x="266" y="49" text-anchor="middle">çıktı ne ise o</text><path class="line" d="M164 34 L176 34"/><polygon class="ah" points="183,34 175,29.5 175,38.5"/><rect class="box c56-s3" x="370" y="4" width="162" height="60" rx="10"/><text class="txt" x="451" y="31" text-anchor="middle">Sınamaya çevir</text><text class="lbl c56-mono" x="451" y="49" text-anchor="middle">pinned.h</text><path class="line" d="M349 34 L361 34"/><polygon class="ah" points="368,34 360,29.5 360,38.5"/><rect class="box c56-s4" x="555" y="4" width="162" height="60" rx="10"/><text class="txt" x="636" y="31" text-anchor="middle">Yeniden düzenle</text><text class="lbl" x="636" y="49" text-anchor="middle">her adımda testler</text><path class="line" d="M534 34 L546 34"/><polygon class="ah" points="553,34 545,29.5 545,38.5"/></svg><p class="ds-deck__stepnote">Kayıtlar sınamalara (assertion) dönüştürülür.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg c56-hl c56-at-4" viewBox="0 0 720 70" role="img" aria-label="Karakterizasyon testinin dört adımı: geniş girdiyle çağır, çıktıyı kaydet, kayıtları sınamaya dönüştür, yeniden düzenle"><rect class="box c56-s1" x="0" y="4" width="162" height="60" rx="10"/><text class="txt" x="81" y="31" text-anchor="middle">Çağır</text><text class="lbl" x="81" y="49" text-anchor="middle">geniş bir girdi yelpazesi</text><rect class="box c56-s2" x="185" y="4" width="162" height="60" rx="10"/><text class="txt" x="266" y="31" text-anchor="middle">Kaydet</text><text class="lbl" x="266" y="49" text-anchor="middle">çıktı ne ise o</text><path class="line" d="M164 34 L176 34"/><polygon class="ah" points="183,34 175,29.5 175,38.5"/><rect class="box c56-s3" x="370" y="4" width="162" height="60" rx="10"/><text class="txt" x="451" y="31" text-anchor="middle">Sınamaya çevir</text><text class="lbl c56-mono" x="451" y="49" text-anchor="middle">pinned.h</text><path class="line" d="M349 34 L361 34"/><polygon class="ah" points="368,34 360,29.5 360,38.5"/><rect class="box c56-s4" x="555" y="4" width="162" height="60" rx="10"/><text class="txt" x="636" y="31" text-anchor="middle">Yeniden düzenle</text><text class="lbl" x="636" y="49" text-anchor="middle">her adımda testler</text><path class="line" d="M534 34 L546 34"/><polygon class="ah" points="553,34 545,29.5 545,38.5"/></svg><p class="ds-deck__stepnote">Yeniden düzenlenir. Davranıştaki her değişiklik artık bir testi başarısız kılar.</p></div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Kodun Yaptığını Sabitlemek" data-section="Karakterizasyon Testleri">
+          <p class="ds-deck__kicker">Karakterizasyon Testleri</p>
+          <h2>Kodun Yaptığını Sabitlemek</h2>
+<pre class="c56-sm"><span class="cm">/* Generated from the current implementation, not from the specification. */</span>
+CHECK(legacy_parse("42")      == 42);
+CHECK(legacy_parse("  42  ")  == 42);
+CHECK(legacy_parse("42abc")   == 42);     <span class="cm">/* questionable, but current */</span>
+CHECK(legacy_parse("abc")     == 0);      <span class="cm">/* indistinguishable from "0" */</span>
+CHECK(legacy_parse("")        == 0);
+CHECK(legacy_parse("99999999999") == -1); <span class="cm">/* whatever it actually returns */</span></pre>
+          <ul class="ds-deck__small c56-gap">
+            <li>2. adımda yanlış bir davranış çıkarsa <b>hemen düzeltilmez</b>. Mevcut davranış sabitlenir, yeniden düzenleme tamamlanır, hata sonradan ayrı bir değişiklikle düzeltilir (43. haftadaki asgari değişiklik ilkesi).</li>
+            <li>İkisi birlikte yapılırsa başarısız olan bir test, hangi değişikliğin neden olduğunu göstermez.</li>
+            <li>Testlerin yeterliliğini <b>kapsama</b> gösterir: <code>--coverage</code> (35. hafta) ile fonksiyon kapsanana kadar durum eklenir. Kapsanmayan dal, hiçbir testin korumadığı davranıştır.</li>
+          </ul>
+        </section>
+
+        <!-- ============ GÜVENLE YENİDEN DÜZENLEME ============ -->
+        <section class="ds-deck__slide" data-title="Küçük Adımlar" data-section="Güvenle Yeniden Düzenleme">
+          <p class="ds-deck__kicker">Güvenle Yeniden Düzenleme</p>
+          <h2>Küçük Adımlar, Her Adımdan Sonra Testler</h2>
+          <table class="ds-deck__table c56-tight">
+            <thead><tr><th>Adım</th><th>Etki</th></tr></thead>
+            <tbody>
+              <tr><td>Eksik prototipleri eklemek</td><td>Derleyici çağrıları denetlemeye başlar</td></tr>
+              <tr><td>Uyarıları birer birer açmak</td><td>Sonrakinden önce çıkan sorunlar düzeltilir</td></tr>
+              <tr><td>Değiştirilmeyen yerlere <code>const</code> eklemek</td><td>Belgeler ve zorunlu kılar (16. hafta)</td></tr>
+              <tr><td>Dosyaya yerel fonksiyonları <code>static</code> yapmak</td><td>Arayüzü küçültür (28. hafta)</td></tr>
+              <tr><td>Tekrarlanan ifade için bir değişken</td><td>Bir kavrama ad verir; davranış değişmez</td></tr>
+              <tr><td>Bir bloğu fonksiyona çıkarmak</td><td>Onu tek başına sınanabilir kılar</td></tr>
+              <tr><td>Sınırsız çağrıyı sınırlı olanla değiştirmek</td><td>Bir hata sınıfını ortadan kaldırır (14. hafta)</td></tr>
+              <tr><td>Sihirli sayıyı adlandırılmış sabit yapmak</td><td>Onu açıklar</td></tr>
+            </tbody>
+          </table>
+          <p class="ds-deck__foot">Her adım, doğruluğu açıkça görülecek kadar küçüktür. Teknik bundan ibarettir.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Assembly ile Kanıt" data-section="Güvenle Yeniden Düzenleme">
+          <p class="ds-deck__kicker">Güvenle Yeniden Düzenleme</p>
+          <h2>Assembly ile Kanıt</h2>
+          <p class="ds-deck__small">Saf bir fonksiyonda derlenmiş çıktı, değişiklikten önce ve sonra karşılaştırılır:</p>
+<pre>gcc -O2 -S old.c -o old.s
+gcc -O2 -S new.c -o new.s
+diff old.s new.s        <span class="cm"># identical means the behavior cannot have changed</span></pre>
+          <div class="ds-deck__grid ds-deck__grid--2 c56-gap">
+            <div class="ds-deck__card c56-c"><strong><span class="c56-ok">Uygun olduğu yerler</span></strong>Yeniden adlandırma, sabit çıkarma, <code>const</code> ekleme, K&amp;R tanımını prototipe çevirme.</div>
+            <div class="ds-deck__card c56-c"><strong><span class="c56-no">Geçerli olmadığı yer</span></strong>Bir fonksiyon çıkarmak. Bu bir sorun değildir: o adımı testler korur.</div>
+          </div>
+          <div class="ds-deck__callout">Assembly değişmediyse gözlemlenebilir davranış <b>değişmiş olamaz</b>: herhangi bir test takımından daha güçlü bir güvence.</div>
+        </section>
+
+        <!-- ============ STANDART GEÇİŞİ ============ -->
+        <section class="ds-deck__slide" data-title="Birer Standart" data-section="Standart ve Derleyici Geçişi">
+          <p class="ds-deck__kicker">Standartlar ve Derleyiciler Arasında Geçiş · Adım adım</p>
+          <h2>Standartlar Arasında Birer Adım</h2>
+          <p class="ds-deck__small">Bir adım ilerlenir, ardından tüm test takımı çalıştırılır. Her adımda Clang 21'in bu haftanın <code>legacy.c</code> dosyası için söyledikleri:</p>
+          <div class="ds-deck__steps c56-steps">
+            <div class="ds-deck__step"><svg class="ds-svg c56-hl c56-at-1" viewBox="0 0 720 112" role="img" aria-label="Standartlar arasında birer adım: C89, C99, C11, C17, C23 ve her birinde kaldırılan yapılar"><rect class="box c56-s1" x="0" y="4" width="132" height="100" rx="10"/><text class="txt" x="66" y="44" text-anchor="middle">C89</text><text class="lbl" x="66" y="62" text-anchor="middle">eski kodun</text><text class="lbl" x="66" y="78" text-anchor="middle">derlendiği düzey</text><rect class="box c56-s2" x="147" y="4" width="132" height="100" rx="10"/><text class="txt" x="213" y="44" text-anchor="middle">C99</text><text class="lbl" x="213" y="62" text-anchor="middle">örtük int yok</text><text class="lbl" x="213" y="78" text-anchor="middle">örtük bildirim yok</text><path class="line" d="M133 54 L139 54"/><polygon class="ah" points="146,54 138,49.5 138,58.5"/><rect class="box c56-s3" x="294" y="4" width="132" height="100" rx="10"/><text class="txt" x="360" y="44" text-anchor="middle">C11</text><text class="lbl" x="360" y="62" text-anchor="middle">gets kaldırıldı</text><text class="lbl" x="360" y="78" text-anchor="middle">VLA isteğe bağlı</text><path class="line" d="M280 54 L286 54"/><polygon class="ah" points="293,54 285,49.5 285,58.5"/><rect class="box c56-s4" x="441" y="4" width="132" height="100" rx="10"/><text class="txt" x="507" y="44" text-anchor="middle">C17</text><text class="lbl" x="507" y="62" text-anchor="middle">düzeltme sürümü</text><text class="lbl" x="507" y="78" text-anchor="middle">(kaldırma yok)</text><path class="line" d="M427 54 L433 54"/><polygon class="ah" points="440,54 432,49.5 432,58.5"/><rect class="box c56-s5" x="588" y="4" width="132" height="100" rx="10"/><text class="txt" x="654" y="44" text-anchor="middle">C23</text><text class="lbl" x="654" y="62" text-anchor="middle">K&amp;R tanımı yok</text><text class="lbl" x="654" y="78" text-anchor="middle">bool anahtar sözcük</text><path class="line" d="M574 54 L580 54"/><polygon class="ah" points="587,54 579,49.5 579,58.5"/></svg><p class="ds-deck__stepnote"><code>-std=c89</code>: tek uyarı, K&amp;R tanımı kullanımdan kalkmış sayılır. Dosya yine derlenir.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg c56-hl c56-at-2" viewBox="0 0 720 112" role="img" aria-label="Standartlar arasında birer adım: C89, C99, C11, C17, C23 ve her birinde kaldırılan yapılar"><rect class="box c56-s1" x="0" y="4" width="132" height="100" rx="10"/><text class="txt" x="66" y="44" text-anchor="middle">C89</text><text class="lbl" x="66" y="62" text-anchor="middle">eski kodun</text><text class="lbl" x="66" y="78" text-anchor="middle">derlendiği düzey</text><rect class="box c56-s2" x="147" y="4" width="132" height="100" rx="10"/><text class="txt" x="213" y="44" text-anchor="middle">C99</text><text class="lbl" x="213" y="62" text-anchor="middle">örtük int yok</text><text class="lbl" x="213" y="78" text-anchor="middle">örtük bildirim yok</text><path class="line" d="M133 54 L139 54"/><polygon class="ah" points="146,54 138,49.5 138,58.5"/><rect class="box c56-s3" x="294" y="4" width="132" height="100" rx="10"/><text class="txt" x="360" y="44" text-anchor="middle">C11</text><text class="lbl" x="360" y="62" text-anchor="middle">gets kaldırıldı</text><text class="lbl" x="360" y="78" text-anchor="middle">VLA isteğe bağlı</text><path class="line" d="M280 54 L286 54"/><polygon class="ah" points="293,54 285,49.5 285,58.5"/><rect class="box c56-s4" x="441" y="4" width="132" height="100" rx="10"/><text class="txt" x="507" y="44" text-anchor="middle">C17</text><text class="lbl" x="507" y="62" text-anchor="middle">düzeltme sürümü</text><text class="lbl" x="507" y="78" text-anchor="middle">(kaldırma yok)</text><path class="line" d="M427 54 L433 54"/><polygon class="ah" points="440,54 432,49.5 432,58.5"/><rect class="box c56-s5" x="588" y="4" width="132" height="100" rx="10"/><text class="txt" x="654" y="44" text-anchor="middle">C23</text><text class="lbl" x="654" y="62" text-anchor="middle">K&amp;R tanımı yok</text><text class="lbl" x="654" y="78" text-anchor="middle">bool anahtar sözcük</text><path class="line" d="M574 54 L580 54"/><polygon class="ah" points="587,54 579,49.5 579,58.5"/></svg><p class="ds-deck__stepnote"><code>-std=c99</code>: <span class="c56-e">error</span>, <code>type specifier missing, defaults to 'int'</code>. Örtük <code>int</code> kaldırılmıştır.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg c56-hl c56-at-3" viewBox="0 0 720 112" role="img" aria-label="Standartlar arasında birer adım: C89, C99, C11, C17, C23 ve her birinde kaldırılan yapılar"><rect class="box c56-s1" x="0" y="4" width="132" height="100" rx="10"/><text class="txt" x="66" y="44" text-anchor="middle">C89</text><text class="lbl" x="66" y="62" text-anchor="middle">eski kodun</text><text class="lbl" x="66" y="78" text-anchor="middle">derlendiği düzey</text><rect class="box c56-s2" x="147" y="4" width="132" height="100" rx="10"/><text class="txt" x="213" y="44" text-anchor="middle">C99</text><text class="lbl" x="213" y="62" text-anchor="middle">örtük int yok</text><text class="lbl" x="213" y="78" text-anchor="middle">örtük bildirim yok</text><path class="line" d="M133 54 L139 54"/><polygon class="ah" points="146,54 138,49.5 138,58.5"/><rect class="box c56-s3" x="294" y="4" width="132" height="100" rx="10"/><text class="txt" x="360" y="44" text-anchor="middle">C11</text><text class="lbl" x="360" y="62" text-anchor="middle">gets kaldırıldı</text><text class="lbl" x="360" y="78" text-anchor="middle">VLA isteğe bağlı</text><path class="line" d="M280 54 L286 54"/><polygon class="ah" points="293,54 285,49.5 285,58.5"/><rect class="box c56-s4" x="441" y="4" width="132" height="100" rx="10"/><text class="txt" x="507" y="44" text-anchor="middle">C17</text><text class="lbl" x="507" y="62" text-anchor="middle">düzeltme sürümü</text><text class="lbl" x="507" y="78" text-anchor="middle">(kaldırma yok)</text><path class="line" d="M427 54 L433 54"/><polygon class="ah" points="440,54 432,49.5 432,58.5"/><rect class="box c56-s5" x="588" y="4" width="132" height="100" rx="10"/><text class="txt" x="654" y="44" text-anchor="middle">C23</text><text class="lbl" x="654" y="62" text-anchor="middle">K&amp;R tanımı yok</text><text class="lbl" x="654" y="78" text-anchor="middle">bool anahtar sözcük</text><path class="line" d="M574 54 L580 54"/><polygon class="ah" points="587,54 579,49.5 579,58.5"/></svg><p class="ds-deck__stepnote"><code>-std=c11</code>: aynı hata. <code>gets</code> da kaldırıldı, ancak bu dosya onu çağırmıyor.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg c56-hl c56-at-4" viewBox="0 0 720 112" role="img" aria-label="Standartlar arasında birer adım: C89, C99, C11, C17, C23 ve her birinde kaldırılan yapılar"><rect class="box c56-s1" x="0" y="4" width="132" height="100" rx="10"/><text class="txt" x="66" y="44" text-anchor="middle">C89</text><text class="lbl" x="66" y="62" text-anchor="middle">eski kodun</text><text class="lbl" x="66" y="78" text-anchor="middle">derlendiği düzey</text><rect class="box c56-s2" x="147" y="4" width="132" height="100" rx="10"/><text class="txt" x="213" y="44" text-anchor="middle">C99</text><text class="lbl" x="213" y="62" text-anchor="middle">örtük int yok</text><text class="lbl" x="213" y="78" text-anchor="middle">örtük bildirim yok</text><path class="line" d="M133 54 L139 54"/><polygon class="ah" points="146,54 138,49.5 138,58.5"/><rect class="box c56-s3" x="294" y="4" width="132" height="100" rx="10"/><text class="txt" x="360" y="44" text-anchor="middle">C11</text><text class="lbl" x="360" y="62" text-anchor="middle">gets kaldırıldı</text><text class="lbl" x="360" y="78" text-anchor="middle">VLA isteğe bağlı</text><path class="line" d="M280 54 L286 54"/><polygon class="ah" points="293,54 285,49.5 285,58.5"/><rect class="box c56-s4" x="441" y="4" width="132" height="100" rx="10"/><text class="txt" x="507" y="44" text-anchor="middle">C17</text><text class="lbl" x="507" y="62" text-anchor="middle">düzeltme sürümü</text><text class="lbl" x="507" y="78" text-anchor="middle">(kaldırma yok)</text><path class="line" d="M427 54 L433 54"/><polygon class="ah" points="440,54 432,49.5 432,58.5"/><rect class="box c56-s5" x="588" y="4" width="132" height="100" rx="10"/><text class="txt" x="654" y="44" text-anchor="middle">C23</text><text class="lbl" x="654" y="62" text-anchor="middle">K&amp;R tanımı yok</text><text class="lbl" x="654" y="78" text-anchor="middle">bool anahtar sözcük</text><path class="line" d="M574 54 L580 54"/><polygon class="ah" points="587,54 579,49.5 579,58.5"/></svg><p class="ds-deck__stepnote"><code>-std=c17</code>: aynı hata. C17 hiçbir şey kaldırmaz; kusur düzeltmelerini toplar.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg c56-hl c56-at-5" viewBox="0 0 720 112" role="img" aria-label="Standartlar arasında birer adım: C89, C99, C11, C17, C23 ve her birinde kaldırılan yapılar"><rect class="box c56-s1" x="0" y="4" width="132" height="100" rx="10"/><text class="txt" x="66" y="44" text-anchor="middle">C89</text><text class="lbl" x="66" y="62" text-anchor="middle">eski kodun</text><text class="lbl" x="66" y="78" text-anchor="middle">derlendiği düzey</text><rect class="box c56-s2" x="147" y="4" width="132" height="100" rx="10"/><text class="txt" x="213" y="44" text-anchor="middle">C99</text><text class="lbl" x="213" y="62" text-anchor="middle">örtük int yok</text><text class="lbl" x="213" y="78" text-anchor="middle">örtük bildirim yok</text><path class="line" d="M133 54 L139 54"/><polygon class="ah" points="146,54 138,49.5 138,58.5"/><rect class="box c56-s3" x="294" y="4" width="132" height="100" rx="10"/><text class="txt" x="360" y="44" text-anchor="middle">C11</text><text class="lbl" x="360" y="62" text-anchor="middle">gets kaldırıldı</text><text class="lbl" x="360" y="78" text-anchor="middle">VLA isteğe bağlı</text><path class="line" d="M280 54 L286 54"/><polygon class="ah" points="293,54 285,49.5 285,58.5"/><rect class="box c56-s4" x="441" y="4" width="132" height="100" rx="10"/><text class="txt" x="507" y="44" text-anchor="middle">C17</text><text class="lbl" x="507" y="62" text-anchor="middle">düzeltme sürümü</text><text class="lbl" x="507" y="78" text-anchor="middle">(kaldırma yok)</text><path class="line" d="M427 54 L433 54"/><polygon class="ah" points="440,54 432,49.5 432,58.5"/><rect class="box c56-s5" x="588" y="4" width="132" height="100" rx="10"/><text class="txt" x="654" y="44" text-anchor="middle">C23</text><text class="lbl" x="654" y="62" text-anchor="middle">K&amp;R tanımı yok</text><text class="lbl" x="654" y="78" text-anchor="middle">bool anahtar sözcük</text><path class="line" d="M574 54 L580 54"/><polygon class="ah" points="587,54 579,49.5 579,58.5"/></svg><p class="ds-deck__stepnote"><code>-std=c23</code>: <code>unknown type name 'line'</code> ile başlayan altı hata. K&amp;R tanımları kaldırılmıştır.</p></div>
+          </div>
+          <div class="ds-deck__callout">Her revizyon farklı şeyleri kaldırır. Birkaçı birden atlanırsa nedeni bulunamayan bir başarısızlık yığını oluşur; arada tüm takımın çalıştırıldığı tek adım her başarısızlığı izlenebilir kılar.</div>
+          <p class="ds-deck__foot">Yeniden düzenlenmiş <code>parser.c</code> beş düzeyin hepsinde tek bir tanı bile vermeden derlenir (aynı derleyici, <code>-Wall -Wextra</code>).</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Yeni Bir Derleyici" data-section="Standart ve Derleyici Geçişi">
+          <p class="ds-deck__kicker">Standartlar ve Derleyiciler Arasında Geçiş</p>
+          <h2>Yeni Derleyici Ayrı Bir Geçiştir</h2>
+          <ul class="ds-deck__small">
+            <li>Çoğu zaman yeni bir standarttan daha fazla sorun ortaya çıkarır: farklı eniyileme yaptığı için gizli kalmış tanımsız davranış görünür olur.</li>
+            <li>36. haftanın konusu, GCC 9 ile çalışıp GCC 14 ile başarısız olan bir derleme olarak karşımıza çıkar.</li>
+          </ul>
+<pre class="c56-gap">gcc -std=c17 -O2 -fsanitize=undefined …      <span class="cm"># run the suite under UBSan</span>
+clang -std=c17 -O2 …                          <span class="cm"># a second opinion</span>
+gcc -fanalyzer …                              <span class="cm"># week 35's static analysis</span></pre>
+          <div class="ds-deck__callout">Testler geçişten <b>önce</b> sanitizer'lar altında çalıştırılır. Eski derleyicide <code>-O0</code> ile geçip yenisinde <code>-O2</code> ile başarısız olan bir test takımı çoğunlukla, daha önce de var olan bir hatayı bildirmektedir.</div>
+        </section>
+
+        <!-- ============ TEKNİK BORÇ ============ -->
+        <section class="ds-deck__slide" data-title="Hangi Borç Ödenir" data-section="Teknik Borç">
+          <p class="ds-deck__kicker">Teknik Borç</p>
+          <h2>Hangi Borç Ödenir?</h2>
+          <p class="ds-deck__small">Her teknik borcun ödenmesi gerekmez. Karar, dört etkene dayanan bir mühendislik değerlendirmesidir:</p>
+          <table class="ds-deck__table">
+            <thead><tr><th>Soru</th><th>Şu durumda ödenir</th></tr></thead>
+            <tbody>
+              <tr><td>Bu kod ne sıklıkla değişiyor?</td><td>Sık sık. Dokunulmayan kodu bırakmak hiçbir şeye mal olmaz.</td></tr>
+              <tr><td>Ne kadar tehlikeli?</td><td>Önce bellek güvenliği ve girdi işleme.</td></tr>
+              <tr><td>Neyi engelliyor?</td><td>Yapılması gereken bir işi engelliyor.</td></tr>
+              <tr><td>Düzeltme ne risk taşıyor?</td><td>Risk, mevcut durumdan düşük.</td></tr>
+            </tbody>
+          </table>
+          <div class="ds-deck__grid ds-deck__grid--2 c56-gap">
+            <div class="ds-deck__card c56-c"><strong><span class="c56-ok">Bırakılır</span></strong>Sekiz yıldır kimsenin değiştirmediği, bilinen hatası olmayan karmaşık bir fonksiyon.</div>
+            <div class="ds-deck__card c56-c"><strong><span class="c56-no">Düzeltilir</span></strong>Ağ girdisi üzerinde çalışan bir <code>strcpy</code>; kod başka bakımlardan kusursuz olsa bile.</div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Borç Nasıl Ödenir" data-section="Teknik Borç">
+          <p class="ds-deck__kicker">Teknik Borç</p>
+          <h2>Borç Nasıl Ödenir?</h2>
+          <div class="ds-deck__grid ds-deck__grid--2">
+            <div class="ds-deck__card"><span class="ds-deck__tag">sürdürülebilir</span><strong>İzci kuralı</strong>Yapılan işin gereği olarak dokunulan her şey biraz daha iyi durumda bırakılır.</div>
+            <div class="ds-deck__card"><span class="ds-deck__tag">riskli</span><strong>Ayrı bir proje olarak yeniden yazım</strong>Yeni özelliklerle öncelik yarışına girer ve genellikle kaybeder; kazanırsa yılların hata düzeltmelerini, hiç kullanıcıyla karşılaşmamış bir kod uğruna atar.</div>
+          </div>
+          <p class="c56-lbl c56-gap">Yapılmamasına karar verilen işler gerekçesiyle kaydedilir</p>
+          <div class="ds-deck__two c56-two">
+            <div><p class="ds-deck__small"><span class="c56-no">Gürültü</span></p>
+<pre class="c56-sm"><span class="cm">/* TODO: fix this */</span></pre></div>
+            <div><p class="ds-deck__small"><span class="c56-ok">Belge</span></p>
+<pre class="c56-sm c56-wrap"><span class="cm">/* TODO: unbounded copy, but input is validated by the caller at parse.c:88; fix if that ever changes */</span></pre></div>
+          </div>
+        </section>
+
+        <!-- ============ ÇÖZÜMLÜ ÖRNEK ============ -->
+        <section class="ds-deck__slide" data-title="Çözümlü Örnek: Bulunduğu Hâliyle" data-section="Çözümlü Örnek">
+          <p class="ds-deck__kicker">Çözümlü Örnek · 1990'lardan kalma bir fonksiyonu modernleştirmek</p>
+          <h2>Kod, Bulunduğu Hâliyle</h2>
+          <div class="ds-deck__two c56-twoR">
+            <div>
+<pre class="c56-sm"><span class="cm">/* legacy.c — as found */</span>
+<span class="kw">#include</span> &lt;stdio.h&gt;
+<span class="kw">#include</span> &lt;stdlib.h&gt;
+<span class="kw">#include</span> &lt;string.h&gt;
+
+<span class="kw">char</span> buf[256];
+<span class="kw">int</span> count;
+</pre>
+              <p class="ds-deck__small c56-gap">Çalışıyor, yayınlanıyor ve testi yok. Fonksiyonun kendisi sonraki slaytta.</p>
+            </div>
+            <div class="ds-deck__grid ds-deck__grid--2">
+              <div class="ds-deck__card c56-c"><strong>K&amp;R tanımı</strong>Prototip yok; çağrılar denetlenmez (11. hafta).</div>
+              <div class="ds-deck__card c56-c"><strong>Örtük <code>int</code></strong>Dönüş türü yazılmamış.</div>
+              <div class="ds-deck__card c56-c"><strong>İki <code>strcpy</code></strong>Sınırsız kopyalama (14. hafta).</div>
+              <div class="ds-deck__card c56-c"><strong>Global <code>buf</code></strong>Fonksiyonu yeniden girişsiz yapar (41. hafta).</div>
+              <div class="ds-deck__card c56-c"><strong><code>atoi</code></strong>Başarısızlığı bildiremez.</div>
+              <div class="ds-deck__card c56-c"><strong>Global <code>count</code></strong>Kimsenin istemediği bir sayaç.</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="parse_record: Kod İzleme" data-section="Çözümlü Örnek">
+          <p class="ds-deck__kicker">Çözümlü Örnek · Adım adım kod izleme · legacy.c, 9–38. satırlar</p>
+          <h2><code class="c56-sp">parse_record("  name = 42  ", …)</code></h2>
+          <div class="ds-trace c56-side">
+            <div class="ds-deck__steps">
+<div class="ds-deck__step" data-line="1" data-vars="line=&quot;  name = 42  &quot;; count=0"><svg class="ds-svg c56-hl" viewBox="0 0 270 96" role="img" aria-label="buf dizisinin baytları ve p ile q işaretçilerinin gösterdiği yerler" style="max-width:270px"><text class="lbl c56-mono" x="0" y="12">buf</text><rect class="box-empty" x="5" y="18" width="20" height="26" rx="2"/><rect class="box-empty" x="25" y="18" width="20" height="26" rx="2"/><rect class="box-empty" x="45" y="18" width="20" height="26" rx="2"/><rect class="box-empty" x="65" y="18" width="20" height="26" rx="2"/><rect class="box-empty" x="85" y="18" width="20" height="26" rx="2"/><rect class="box-empty" x="105" y="18" width="20" height="26" rx="2"/><rect class="box-empty" x="125" y="18" width="20" height="26" rx="2"/><rect class="box-empty" x="145" y="18" width="20" height="26" rx="2"/><rect class="box-empty" x="165" y="18" width="20" height="26" rx="2"/><rect class="box-empty" x="185" y="18" width="20" height="26" rx="2"/><rect class="box-empty" x="205" y="18" width="20" height="26" rx="2"/><rect class="box-empty" x="225" y="18" width="20" height="26" rx="2"/><rect class="box-empty" x="245" y="18" width="20" height="26" rx="2"/><text class="c56-idx" x="15.0" y="56" text-anchor="middle">0</text><text class="c56-idx" x="135.0" y="56" text-anchor="middle">6</text><text class="c56-idx" x="255.0" y="56" text-anchor="middle">12</text></svg><p class="ds-deck__stepnote">Çağrı: <code>line</code>, çağıranın <code class="c56-sp">"  name = 42  "</code> kopyasını gösterir.</p></div>
+<div class="ds-deck__step" data-line="9" data-vars="line=&quot;  name = 42  &quot;; count=0"><svg class="ds-svg c56-hl" viewBox="0 0 270 96" role="img" aria-label="buf dizisinin baytları ve p ile q işaretçilerinin gösterdiği yerler" style="max-width:270px"><text class="lbl c56-mono" x="0" y="12">buf</text><rect class="c56-hot" x="5" y="18" width="20" height="26" rx="2"/><text class="lbl" x="15.0" y="35" text-anchor="middle">·</text><rect class="c56-hot" x="25" y="18" width="20" height="26" rx="2"/><text class="lbl" x="35.0" y="35" text-anchor="middle">·</text><rect class="c56-hot" x="45" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="55.0" y="36" text-anchor="middle">n</text><rect class="c56-hot" x="65" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="75.0" y="36" text-anchor="middle">a</text><rect class="c56-hot" x="85" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="95.0" y="36" text-anchor="middle">m</text><rect class="c56-hot" x="105" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="115.0" y="36" text-anchor="middle">e</text><rect class="c56-hot" x="125" y="18" width="20" height="26" rx="2"/><text class="lbl" x="135.0" y="35" text-anchor="middle">·</text><rect class="c56-hot" x="145" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="155.0" y="36" text-anchor="middle">=</text><rect class="c56-hot" x="165" y="18" width="20" height="26" rx="2"/><text class="lbl" x="175.0" y="35" text-anchor="middle">·</text><rect class="c56-hot" x="185" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="195.0" y="36" text-anchor="middle">4</text><rect class="c56-hot" x="205" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="215.0" y="36" text-anchor="middle">2</text><rect class="c56-hot" x="225" y="18" width="20" height="26" rx="2"/><text class="lbl" x="235.0" y="35" text-anchor="middle">·</text><rect class="c56-hot" x="245" y="18" width="20" height="26" rx="2"/><text class="lbl" x="255.0" y="35" text-anchor="middle">·</text><text class="c56-idx" x="15.0" y="56" text-anchor="middle">0</text><text class="c56-idx" x="135.0" y="56" text-anchor="middle">6</text><text class="c56-idx" x="255.0" y="56" text-anchor="middle">12</text></svg><p class="ds-deck__stepnote"><code>strcpy</code> satırı global <code>buf</code>'a hiçbir sınır olmadan kopyalar.</p></div>
+<div class="ds-deck__step" data-line="11" data-vars="p=buf+0; count=0"><svg class="ds-svg c56-hl" viewBox="0 0 270 96" role="img" aria-label="buf dizisinin baytları ve p ile q işaretçilerinin gösterdiği yerler" style="max-width:270px"><text class="lbl c56-mono" x="0" y="12">buf</text><rect class="box" x="5" y="18" width="20" height="26" rx="2"/><text class="lbl" x="15.0" y="35" text-anchor="middle">·</text><rect class="box" x="25" y="18" width="20" height="26" rx="2"/><text class="lbl" x="35.0" y="35" text-anchor="middle">·</text><rect class="box" x="45" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="55.0" y="36" text-anchor="middle">n</text><rect class="box" x="65" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="75.0" y="36" text-anchor="middle">a</text><rect class="box" x="85" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="95.0" y="36" text-anchor="middle">m</text><rect class="box" x="105" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="115.0" y="36" text-anchor="middle">e</text><rect class="box" x="125" y="18" width="20" height="26" rx="2"/><text class="lbl" x="135.0" y="35" text-anchor="middle">·</text><rect class="box" x="145" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="155.0" y="36" text-anchor="middle">=</text><rect class="box" x="165" y="18" width="20" height="26" rx="2"/><text class="lbl" x="175.0" y="35" text-anchor="middle">·</text><rect class="box" x="185" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="195.0" y="36" text-anchor="middle">4</text><rect class="box" x="205" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="215.0" y="36" text-anchor="middle">2</text><rect class="box" x="225" y="18" width="20" height="26" rx="2"/><text class="lbl" x="235.0" y="35" text-anchor="middle">·</text><rect class="box" x="245" y="18" width="20" height="26" rx="2"/><text class="lbl" x="255.0" y="35" text-anchor="middle">·</text><text class="c56-idx" x="15.0" y="56" text-anchor="middle">0</text><text class="c56-idx" x="135.0" y="56" text-anchor="middle">6</text><text class="c56-idx" x="255.0" y="56" text-anchor="middle">12</text><path class="line" d="M15 76 L15 67"/><polygon class="ah" points="15,60 10.5,68 19.5,68"/><text class="txt c56-mono c56-acc" x="15.0" y="92" text-anchor="middle">p</text></svg><p class="ds-deck__stepnote"><code>p</code>, <code>buf</code>'ın ilk baytından başlar.</p></div>
+<div class="ds-deck__step" data-line="12" data-vars="p=buf+2; count=0"><svg class="ds-svg c56-hl" viewBox="0 0 270 96" role="img" aria-label="buf dizisinin baytları ve p ile q işaretçilerinin gösterdiği yerler" style="max-width:270px"><text class="lbl c56-mono" x="0" y="12">buf</text><rect class="c56-hot" x="5" y="18" width="20" height="26" rx="2"/><text class="lbl" x="15.0" y="35" text-anchor="middle">·</text><rect class="c56-hot" x="25" y="18" width="20" height="26" rx="2"/><text class="lbl" x="35.0" y="35" text-anchor="middle">·</text><rect class="box" x="45" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="55.0" y="36" text-anchor="middle">n</text><rect class="box" x="65" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="75.0" y="36" text-anchor="middle">a</text><rect class="box" x="85" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="95.0" y="36" text-anchor="middle">m</text><rect class="box" x="105" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="115.0" y="36" text-anchor="middle">e</text><rect class="box" x="125" y="18" width="20" height="26" rx="2"/><text class="lbl" x="135.0" y="35" text-anchor="middle">·</text><rect class="box" x="145" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="155.0" y="36" text-anchor="middle">=</text><rect class="box" x="165" y="18" width="20" height="26" rx="2"/><text class="lbl" x="175.0" y="35" text-anchor="middle">·</text><rect class="box" x="185" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="195.0" y="36" text-anchor="middle">4</text><rect class="box" x="205" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="215.0" y="36" text-anchor="middle">2</text><rect class="box" x="225" y="18" width="20" height="26" rx="2"/><text class="lbl" x="235.0" y="35" text-anchor="middle">·</text><rect class="box" x="245" y="18" width="20" height="26" rx="2"/><text class="lbl" x="255.0" y="35" text-anchor="middle">·</text><text class="c56-idx" x="15.0" y="56" text-anchor="middle">0</text><text class="c56-idx" x="135.0" y="56" text-anchor="middle">6</text><text class="c56-idx" x="255.0" y="56" text-anchor="middle">12</text><path class="line" d="M55 76 L55 67"/><polygon class="ah" points="55,60 50.5,68 59.5,68"/><text class="txt c56-mono c56-acc" x="55.0" y="92" text-anchor="middle">p</text></svg><p class="ds-deck__stepnote">Baştaki boşluklar atlanır: <code>p</code> artık <code>n</code>'yi gösterir.</p></div>
+<div class="ds-deck__step" data-line="14" data-vars="p=buf+2; q=buf+2; count=0"><svg class="ds-svg c56-hl" viewBox="0 0 270 96" role="img" aria-label="buf dizisinin baytları ve p ile q işaretçilerinin gösterdiği yerler" style="max-width:270px"><text class="lbl c56-mono" x="0" y="12">buf</text><rect class="box" x="5" y="18" width="20" height="26" rx="2"/><text class="lbl" x="15.0" y="35" text-anchor="middle">·</text><rect class="box" x="25" y="18" width="20" height="26" rx="2"/><text class="lbl" x="35.0" y="35" text-anchor="middle">·</text><rect class="box" x="45" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="55.0" y="36" text-anchor="middle">n</text><rect class="box" x="65" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="75.0" y="36" text-anchor="middle">a</text><rect class="box" x="85" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="95.0" y="36" text-anchor="middle">m</text><rect class="box" x="105" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="115.0" y="36" text-anchor="middle">e</text><rect class="box" x="125" y="18" width="20" height="26" rx="2"/><text class="lbl" x="135.0" y="35" text-anchor="middle">·</text><rect class="box" x="145" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="155.0" y="36" text-anchor="middle">=</text><rect class="box" x="165" y="18" width="20" height="26" rx="2"/><text class="lbl" x="175.0" y="35" text-anchor="middle">·</text><rect class="box" x="185" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="195.0" y="36" text-anchor="middle">4</text><rect class="box" x="205" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="215.0" y="36" text-anchor="middle">2</text><rect class="box" x="225" y="18" width="20" height="26" rx="2"/><text class="lbl" x="235.0" y="35" text-anchor="middle">·</text><rect class="box" x="245" y="18" width="20" height="26" rx="2"/><text class="lbl" x="255.0" y="35" text-anchor="middle">·</text><text class="c56-idx" x="15.0" y="56" text-anchor="middle">0</text><text class="c56-idx" x="135.0" y="56" text-anchor="middle">6</text><text class="c56-idx" x="255.0" y="56" text-anchor="middle">12</text><path class="line" d="M55 76 L55 67"/><polygon class="ah" points="55,60 50.5,68 59.5,68"/><text class="txt c56-mono c56-acc" x="55.0" y="92" text-anchor="middle">p q</text></svg><p class="ds-deck__stepnote"><code>q</code>, adın başladığı yerden başlar.</p></div>
+<div class="ds-deck__step" data-line="15" data-vars="p=buf+2; q=buf+7; count=0"><svg class="ds-svg c56-hl" viewBox="0 0 270 96" role="img" aria-label="buf dizisinin baytları ve p ile q işaretçilerinin gösterdiği yerler" style="max-width:270px"><text class="lbl c56-mono" x="0" y="12">buf</text><rect class="box" x="5" y="18" width="20" height="26" rx="2"/><text class="lbl" x="15.0" y="35" text-anchor="middle">·</text><rect class="box" x="25" y="18" width="20" height="26" rx="2"/><text class="lbl" x="35.0" y="35" text-anchor="middle">·</text><rect class="box" x="45" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="55.0" y="36" text-anchor="middle">n</text><rect class="box" x="65" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="75.0" y="36" text-anchor="middle">a</text><rect class="box" x="85" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="95.0" y="36" text-anchor="middle">m</text><rect class="box" x="105" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="115.0" y="36" text-anchor="middle">e</text><rect class="box" x="125" y="18" width="20" height="26" rx="2"/><text class="lbl" x="135.0" y="35" text-anchor="middle">·</text><rect class="c56-hot" x="145" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="155.0" y="36" text-anchor="middle">=</text><rect class="box" x="165" y="18" width="20" height="26" rx="2"/><text class="lbl" x="175.0" y="35" text-anchor="middle">·</text><rect class="box" x="185" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="195.0" y="36" text-anchor="middle">4</text><rect class="box" x="205" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="215.0" y="36" text-anchor="middle">2</text><rect class="box" x="225" y="18" width="20" height="26" rx="2"/><text class="lbl" x="235.0" y="35" text-anchor="middle">·</text><rect class="box" x="245" y="18" width="20" height="26" rx="2"/><text class="lbl" x="255.0" y="35" text-anchor="middle">·</text><text class="c56-idx" x="15.0" y="56" text-anchor="middle">0</text><text class="c56-idx" x="135.0" y="56" text-anchor="middle">6</text><text class="c56-idx" x="255.0" y="56" text-anchor="middle">12</text><path class="line" d="M55 76 L55 67"/><polygon class="ah" points="55,60 50.5,68 59.5,68"/><text class="txt c56-mono c56-acc" x="55.0" y="92" text-anchor="middle">p</text><path class="line" d="M155 76 L155 67"/><polygon class="ah" points="155,60 150.5,68 159.5,68"/><text class="txt c56-mono c56-acc" x="155.0" y="92" text-anchor="middle">q</text></svg><p class="ds-deck__stepnote"><code>q</code>, 7. indisteki <code>'='</code>'e kadar ilerler.</p></div>
+<div class="ds-deck__step" data-line="16" data-vars="p=buf+2; q=buf+7; count=0"><svg class="ds-svg c56-hl" viewBox="0 0 270 96" role="img" aria-label="buf dizisinin baytları ve p ile q işaretçilerinin gösterdiği yerler" style="max-width:270px"><text class="lbl c56-mono" x="0" y="12">buf</text><rect class="box" x="5" y="18" width="20" height="26" rx="2"/><text class="lbl" x="15.0" y="35" text-anchor="middle">·</text><rect class="box" x="25" y="18" width="20" height="26" rx="2"/><text class="lbl" x="35.0" y="35" text-anchor="middle">·</text><rect class="box" x="45" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="55.0" y="36" text-anchor="middle">n</text><rect class="box" x="65" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="75.0" y="36" text-anchor="middle">a</text><rect class="box" x="85" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="95.0" y="36" text-anchor="middle">m</text><rect class="box" x="105" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="115.0" y="36" text-anchor="middle">e</text><rect class="box" x="125" y="18" width="20" height="26" rx="2"/><text class="lbl" x="135.0" y="35" text-anchor="middle">·</text><rect class="c56-hot" x="145" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="155.0" y="36" text-anchor="middle">=</text><rect class="box" x="165" y="18" width="20" height="26" rx="2"/><text class="lbl" x="175.0" y="35" text-anchor="middle">·</text><rect class="box" x="185" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="195.0" y="36" text-anchor="middle">4</text><rect class="box" x="205" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="215.0" y="36" text-anchor="middle">2</text><rect class="box" x="225" y="18" width="20" height="26" rx="2"/><text class="lbl" x="235.0" y="35" text-anchor="middle">·</text><rect class="box" x="245" y="18" width="20" height="26" rx="2"/><text class="lbl" x="255.0" y="35" text-anchor="middle">·</text><text class="c56-idx" x="15.0" y="56" text-anchor="middle">0</text><text class="c56-idx" x="135.0" y="56" text-anchor="middle">6</text><text class="c56-idx" x="255.0" y="56" text-anchor="middle">12</text><path class="line" d="M55 76 L55 67"/><polygon class="ah" points="55,60 50.5,68 59.5,68"/><text class="txt c56-mono c56-acc" x="55.0" y="92" text-anchor="middle">p</text><path class="line" d="M155 76 L155 67"/><polygon class="ah" points="155,60 150.5,68 159.5,68"/><text class="txt c56-mono c56-acc" x="155.0" y="92" text-anchor="middle">q</text></svg><p class="ds-deck__stepnote"><code>*q</code> sıfır değil; yani <code>'='</code> bulundu, erken dönüş yok.</p></div>
+<div class="ds-deck__step" data-line="18" data-vars="p=buf+2; q=buf+7; count=0"><svg class="ds-svg c56-hl" viewBox="0 0 270 96" role="img" aria-label="buf dizisinin baytları ve p ile q işaretçilerinin gösterdiği yerler" style="max-width:270px"><text class="lbl c56-mono" x="0" y="12">buf</text><rect class="box" x="5" y="18" width="20" height="26" rx="2"/><text class="lbl" x="15.0" y="35" text-anchor="middle">·</text><rect class="box" x="25" y="18" width="20" height="26" rx="2"/><text class="lbl" x="35.0" y="35" text-anchor="middle">·</text><rect class="box" x="45" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="55.0" y="36" text-anchor="middle">n</text><rect class="box" x="65" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="75.0" y="36" text-anchor="middle">a</text><rect class="box" x="85" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="95.0" y="36" text-anchor="middle">m</text><rect class="box" x="105" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="115.0" y="36" text-anchor="middle">e</text><rect class="box" x="125" y="18" width="20" height="26" rx="2"/><text class="lbl" x="135.0" y="35" text-anchor="middle">·</text><rect class="c56-hot" x="145" y="18" width="20" height="26" rx="2"/><text class="c56-nul" x="155.0" y="35" text-anchor="middle">\0</text><rect class="box" x="165" y="18" width="20" height="26" rx="2"/><text class="lbl" x="175.0" y="35" text-anchor="middle">·</text><rect class="box" x="185" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="195.0" y="36" text-anchor="middle">4</text><rect class="box" x="205" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="215.0" y="36" text-anchor="middle">2</text><rect class="box" x="225" y="18" width="20" height="26" rx="2"/><text class="lbl" x="235.0" y="35" text-anchor="middle">·</text><rect class="box" x="245" y="18" width="20" height="26" rx="2"/><text class="lbl" x="255.0" y="35" text-anchor="middle">·</text><text class="c56-idx" x="15.0" y="56" text-anchor="middle">0</text><text class="c56-idx" x="135.0" y="56" text-anchor="middle">6</text><text class="c56-idx" x="255.0" y="56" text-anchor="middle">12</text><path class="line" d="M55 76 L55 67"/><polygon class="ah" points="55,60 50.5,68 59.5,68"/><text class="txt c56-mono c56-acc" x="55.0" y="92" text-anchor="middle">p</text><path class="line" d="M155 76 L155 67"/><polygon class="ah" points="155,60 150.5,68 159.5,68"/><text class="txt c56-mono c56-acc" x="155.0" y="92" text-anchor="middle">q</text></svg><p class="ds-deck__stepnote"><code>'='</code>'in üzerine <code>0</code> yazılır. <code>p</code>'den bakıldığında dizgi artık <code>"name "</code>'dir.</p></div>
+<div class="ds-deck__step" data-line="19" data-vars="p=buf+2; q=buf+7; i=5; count=0"><svg class="ds-svg c56-hl" viewBox="0 0 270 96" role="img" aria-label="buf dizisinin baytları ve p ile q işaretçilerinin gösterdiği yerler" style="max-width:270px"><text class="lbl c56-mono" x="0" y="12">buf</text><rect class="box" x="5" y="18" width="20" height="26" rx="2"/><text class="lbl" x="15.0" y="35" text-anchor="middle">·</text><rect class="box" x="25" y="18" width="20" height="26" rx="2"/><text class="lbl" x="35.0" y="35" text-anchor="middle">·</text><rect class="c56-hot" x="45" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="55.0" y="36" text-anchor="middle">n</text><rect class="c56-hot" x="65" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="75.0" y="36" text-anchor="middle">a</text><rect class="c56-hot" x="85" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="95.0" y="36" text-anchor="middle">m</text><rect class="c56-hot" x="105" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="115.0" y="36" text-anchor="middle">e</text><rect class="c56-hot" x="125" y="18" width="20" height="26" rx="2"/><text class="lbl" x="135.0" y="35" text-anchor="middle">·</text><rect class="box" x="145" y="18" width="20" height="26" rx="2"/><text class="c56-nul" x="155.0" y="35" text-anchor="middle">\0</text><rect class="box" x="165" y="18" width="20" height="26" rx="2"/><text class="lbl" x="175.0" y="35" text-anchor="middle">·</text><rect class="box" x="185" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="195.0" y="36" text-anchor="middle">4</text><rect class="box" x="205" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="215.0" y="36" text-anchor="middle">2</text><rect class="box" x="225" y="18" width="20" height="26" rx="2"/><text class="lbl" x="235.0" y="35" text-anchor="middle">·</text><rect class="box" x="245" y="18" width="20" height="26" rx="2"/><text class="lbl" x="255.0" y="35" text-anchor="middle">·</text><text class="c56-idx" x="15.0" y="56" text-anchor="middle">0</text><text class="c56-idx" x="135.0" y="56" text-anchor="middle">6</text><text class="c56-idx" x="255.0" y="56" text-anchor="middle">12</text><path class="line" d="M55 76 L55 67"/><polygon class="ah" points="55,60 50.5,68 59.5,68"/><text class="txt c56-mono c56-acc" x="55.0" y="92" text-anchor="middle">p</text><path class="line" d="M155 76 L155 67"/><polygon class="ah" points="155,60 150.5,68 159.5,68"/><text class="txt c56-mono c56-acc" x="155.0" y="92" text-anchor="middle">q</text></svg><p class="ds-deck__stepnote"><code>i</code> = 5: <code>"name "</code> dizgisinin uzunluğu.</p></div>
+<div class="ds-deck__step" data-line="20" data-vars="p=buf+2; q=buf+7; i=4; count=0"><svg class="ds-svg c56-hl" viewBox="0 0 270 96" role="img" aria-label="buf dizisinin baytları ve p ile q işaretçilerinin gösterdiği yerler" style="max-width:270px"><text class="lbl c56-mono" x="0" y="12">buf</text><rect class="box" x="5" y="18" width="20" height="26" rx="2"/><text class="lbl" x="15.0" y="35" text-anchor="middle">·</text><rect class="box" x="25" y="18" width="20" height="26" rx="2"/><text class="lbl" x="35.0" y="35" text-anchor="middle">·</text><rect class="box" x="45" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="55.0" y="36" text-anchor="middle">n</text><rect class="box" x="65" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="75.0" y="36" text-anchor="middle">a</text><rect class="box" x="85" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="95.0" y="36" text-anchor="middle">m</text><rect class="box" x="105" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="115.0" y="36" text-anchor="middle">e</text><rect class="c56-hot" x="125" y="18" width="20" height="26" rx="2"/><text class="c56-nul" x="135.0" y="35" text-anchor="middle">\0</text><rect class="box" x="145" y="18" width="20" height="26" rx="2"/><text class="c56-nul" x="155.0" y="35" text-anchor="middle">\0</text><rect class="box" x="165" y="18" width="20" height="26" rx="2"/><text class="lbl" x="175.0" y="35" text-anchor="middle">·</text><rect class="box" x="185" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="195.0" y="36" text-anchor="middle">4</text><rect class="box" x="205" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="215.0" y="36" text-anchor="middle">2</text><rect class="box" x="225" y="18" width="20" height="26" rx="2"/><text class="lbl" x="235.0" y="35" text-anchor="middle">·</text><rect class="box" x="245" y="18" width="20" height="26" rx="2"/><text class="lbl" x="255.0" y="35" text-anchor="middle">·</text><text class="c56-idx" x="15.0" y="56" text-anchor="middle">0</text><text class="c56-idx" x="135.0" y="56" text-anchor="middle">6</text><text class="c56-idx" x="255.0" y="56" text-anchor="middle">12</text><path class="line" d="M55 76 L55 67"/><polygon class="ah" points="55,60 50.5,68 59.5,68"/><text class="txt c56-mono c56-acc" x="55.0" y="92" text-anchor="middle">p</text><path class="line" d="M155 76 L155 67"/><polygon class="ah" points="155,60 150.5,68 159.5,68"/><text class="txt c56-mono c56-acc" x="155.0" y="92" text-anchor="middle">q</text></svg><p class="ds-deck__stepnote">Sondaki boşluk <code>0</code> olur; <code>i</code> = 4.</p></div>
+<div class="ds-deck__step" data-line="22" data-vars="p=buf+2; q=buf+7; i=4; out_name=&quot;name&quot;; count=0"><svg class="ds-svg c56-hl" viewBox="0 0 270 96" role="img" aria-label="buf dizisinin baytları ve p ile q işaretçilerinin gösterdiği yerler" style="max-width:270px"><text class="lbl c56-mono" x="0" y="12">buf</text><rect class="box" x="5" y="18" width="20" height="26" rx="2"/><text class="lbl" x="15.0" y="35" text-anchor="middle">·</text><rect class="box" x="25" y="18" width="20" height="26" rx="2"/><text class="lbl" x="35.0" y="35" text-anchor="middle">·</text><rect class="c56-hot" x="45" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="55.0" y="36" text-anchor="middle">n</text><rect class="c56-hot" x="65" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="75.0" y="36" text-anchor="middle">a</text><rect class="c56-hot" x="85" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="95.0" y="36" text-anchor="middle">m</text><rect class="c56-hot" x="105" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="115.0" y="36" text-anchor="middle">e</text><rect class="box" x="125" y="18" width="20" height="26" rx="2"/><text class="c56-nul" x="135.0" y="35" text-anchor="middle">\0</text><rect class="box" x="145" y="18" width="20" height="26" rx="2"/><text class="c56-nul" x="155.0" y="35" text-anchor="middle">\0</text><rect class="box" x="165" y="18" width="20" height="26" rx="2"/><text class="lbl" x="175.0" y="35" text-anchor="middle">·</text><rect class="box" x="185" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="195.0" y="36" text-anchor="middle">4</text><rect class="box" x="205" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="215.0" y="36" text-anchor="middle">2</text><rect class="box" x="225" y="18" width="20" height="26" rx="2"/><text class="lbl" x="235.0" y="35" text-anchor="middle">·</text><rect class="box" x="245" y="18" width="20" height="26" rx="2"/><text class="lbl" x="255.0" y="35" text-anchor="middle">·</text><text class="c56-idx" x="15.0" y="56" text-anchor="middle">0</text><text class="c56-idx" x="135.0" y="56" text-anchor="middle">6</text><text class="c56-idx" x="255.0" y="56" text-anchor="middle">12</text><path class="line" d="M55 76 L55 67"/><polygon class="ah" points="55,60 50.5,68 59.5,68"/><text class="txt c56-mono c56-acc" x="55.0" y="92" text-anchor="middle">p</text><path class="line" d="M155 76 L155 67"/><polygon class="ah" points="155,60 150.5,68 159.5,68"/><text class="txt c56-mono c56-acc" x="155.0" y="92" text-anchor="middle">q</text></svg><p class="ds-deck__stepnote"><code>strcpy</code>, <code>"name"</code>'i çağırana yine sınırsız kopyalar.</p></div>
+<div class="ds-deck__step" data-line="24" data-vars="p=buf+2; q=buf+8; i=4; out_name=&quot;name&quot;; count=0"><svg class="ds-svg c56-hl" viewBox="0 0 270 96" role="img" aria-label="buf dizisinin baytları ve p ile q işaretçilerinin gösterdiği yerler" style="max-width:270px"><text class="lbl c56-mono" x="0" y="12">buf</text><rect class="box" x="5" y="18" width="20" height="26" rx="2"/><text class="lbl" x="15.0" y="35" text-anchor="middle">·</text><rect class="box" x="25" y="18" width="20" height="26" rx="2"/><text class="lbl" x="35.0" y="35" text-anchor="middle">·</text><rect class="box" x="45" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="55.0" y="36" text-anchor="middle">n</text><rect class="box" x="65" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="75.0" y="36" text-anchor="middle">a</text><rect class="box" x="85" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="95.0" y="36" text-anchor="middle">m</text><rect class="box" x="105" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="115.0" y="36" text-anchor="middle">e</text><rect class="box" x="125" y="18" width="20" height="26" rx="2"/><text class="c56-nul" x="135.0" y="35" text-anchor="middle">\0</text><rect class="box" x="145" y="18" width="20" height="26" rx="2"/><text class="c56-nul" x="155.0" y="35" text-anchor="middle">\0</text><rect class="box" x="165" y="18" width="20" height="26" rx="2"/><text class="lbl" x="175.0" y="35" text-anchor="middle">·</text><rect class="box" x="185" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="195.0" y="36" text-anchor="middle">4</text><rect class="box" x="205" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="215.0" y="36" text-anchor="middle">2</text><rect class="box" x="225" y="18" width="20" height="26" rx="2"/><text class="lbl" x="235.0" y="35" text-anchor="middle">·</text><rect class="box" x="245" y="18" width="20" height="26" rx="2"/><text class="lbl" x="255.0" y="35" text-anchor="middle">·</text><text class="c56-idx" x="15.0" y="56" text-anchor="middle">0</text><text class="c56-idx" x="135.0" y="56" text-anchor="middle">6</text><text class="c56-idx" x="255.0" y="56" text-anchor="middle">12</text><path class="line" d="M55 76 L55 67"/><polygon class="ah" points="55,60 50.5,68 59.5,68"/><text class="txt c56-mono c56-acc" x="55.0" y="92" text-anchor="middle">p</text><path class="line" d="M175 76 L175 67"/><polygon class="ah" points="175,60 170.5,68 179.5,68"/><text class="txt c56-mono c56-acc" x="175.0" y="92" text-anchor="middle">q</text></svg><p class="ds-deck__stepnote"><code>q</code>, eski <code>'='</code>'in bir ilerisine geçer.</p></div>
+<div class="ds-deck__step" data-line="25" data-vars="p=buf+2; q=buf+9; i=4; out_name=&quot;name&quot;; count=0"><svg class="ds-svg c56-hl" viewBox="0 0 270 96" role="img" aria-label="buf dizisinin baytları ve p ile q işaretçilerinin gösterdiği yerler" style="max-width:270px"><text class="lbl c56-mono" x="0" y="12">buf</text><rect class="box" x="5" y="18" width="20" height="26" rx="2"/><text class="lbl" x="15.0" y="35" text-anchor="middle">·</text><rect class="box" x="25" y="18" width="20" height="26" rx="2"/><text class="lbl" x="35.0" y="35" text-anchor="middle">·</text><rect class="box" x="45" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="55.0" y="36" text-anchor="middle">n</text><rect class="box" x="65" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="75.0" y="36" text-anchor="middle">a</text><rect class="box" x="85" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="95.0" y="36" text-anchor="middle">m</text><rect class="box" x="105" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="115.0" y="36" text-anchor="middle">e</text><rect class="box" x="125" y="18" width="20" height="26" rx="2"/><text class="c56-nul" x="135.0" y="35" text-anchor="middle">\0</text><rect class="box" x="145" y="18" width="20" height="26" rx="2"/><text class="c56-nul" x="155.0" y="35" text-anchor="middle">\0</text><rect class="c56-hot" x="165" y="18" width="20" height="26" rx="2"/><text class="lbl" x="175.0" y="35" text-anchor="middle">·</text><rect class="box" x="185" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="195.0" y="36" text-anchor="middle">4</text><rect class="box" x="205" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="215.0" y="36" text-anchor="middle">2</text><rect class="box" x="225" y="18" width="20" height="26" rx="2"/><text class="lbl" x="235.0" y="35" text-anchor="middle">·</text><rect class="box" x="245" y="18" width="20" height="26" rx="2"/><text class="lbl" x="255.0" y="35" text-anchor="middle">·</text><text class="c56-idx" x="15.0" y="56" text-anchor="middle">0</text><text class="c56-idx" x="135.0" y="56" text-anchor="middle">6</text><text class="c56-idx" x="255.0" y="56" text-anchor="middle">12</text><path class="line" d="M55 76 L55 67"/><polygon class="ah" points="55,60 50.5,68 59.5,68"/><text class="txt c56-mono c56-acc" x="55.0" y="92" text-anchor="middle">p</text><path class="line" d="M195 76 L195 67"/><polygon class="ah" points="195,60 190.5,68 199.5,68"/><text class="txt c56-mono c56-acc" x="195.0" y="92" text-anchor="middle">q</text></svg><p class="ds-deck__stepnote">Boşluklar atlanır: <code>q</code> artık <code>'4'</code>'ü gösterir.</p></div>
+<div class="ds-deck__step" data-line="26" data-vars="p=buf+2; q=buf+9; i=4; out_name=&quot;name&quot;; *out_value=42; count=0"><svg class="ds-svg c56-hl" viewBox="0 0 270 96" role="img" aria-label="buf dizisinin baytları ve p ile q işaretçilerinin gösterdiği yerler" style="max-width:270px"><text class="lbl c56-mono" x="0" y="12">buf</text><rect class="box" x="5" y="18" width="20" height="26" rx="2"/><text class="lbl" x="15.0" y="35" text-anchor="middle">·</text><rect class="box" x="25" y="18" width="20" height="26" rx="2"/><text class="lbl" x="35.0" y="35" text-anchor="middle">·</text><rect class="box" x="45" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="55.0" y="36" text-anchor="middle">n</text><rect class="box" x="65" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="75.0" y="36" text-anchor="middle">a</text><rect class="box" x="85" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="95.0" y="36" text-anchor="middle">m</text><rect class="box" x="105" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="115.0" y="36" text-anchor="middle">e</text><rect class="box" x="125" y="18" width="20" height="26" rx="2"/><text class="c56-nul" x="135.0" y="35" text-anchor="middle">\0</text><rect class="box" x="145" y="18" width="20" height="26" rx="2"/><text class="c56-nul" x="155.0" y="35" text-anchor="middle">\0</text><rect class="box" x="165" y="18" width="20" height="26" rx="2"/><text class="lbl" x="175.0" y="35" text-anchor="middle">·</text><rect class="c56-hot" x="185" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="195.0" y="36" text-anchor="middle">4</text><rect class="c56-hot" x="205" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="215.0" y="36" text-anchor="middle">2</text><rect class="box" x="225" y="18" width="20" height="26" rx="2"/><text class="lbl" x="235.0" y="35" text-anchor="middle">·</text><rect class="box" x="245" y="18" width="20" height="26" rx="2"/><text class="lbl" x="255.0" y="35" text-anchor="middle">·</text><text class="c56-idx" x="15.0" y="56" text-anchor="middle">0</text><text class="c56-idx" x="135.0" y="56" text-anchor="middle">6</text><text class="c56-idx" x="255.0" y="56" text-anchor="middle">12</text><path class="line" d="M55 76 L55 67"/><polygon class="ah" points="55,60 50.5,68 59.5,68"/><text class="txt c56-mono c56-acc" x="55.0" y="92" text-anchor="middle">p</text><path class="line" d="M195 76 L195 67"/><polygon class="ah" points="195,60 190.5,68 199.5,68"/><text class="txt c56-mono c56-acc" x="195.0" y="92" text-anchor="middle">q</text></svg><p class="ds-deck__stepnote"><code>atoi("42  ")</code> = 42. <code>"abc"</code> için de sessizce 0 döndürürdü.</p></div>
+<div class="ds-deck__step" data-line="28" data-vars="p=buf+2; q=buf+9; i=4; out_name=&quot;name&quot;; *out_value=42; count=1"><svg class="ds-svg c56-hl" viewBox="0 0 270 96" role="img" aria-label="buf dizisinin baytları ve p ile q işaretçilerinin gösterdiği yerler" style="max-width:270px"><text class="lbl c56-mono" x="0" y="12">buf</text><rect class="box" x="5" y="18" width="20" height="26" rx="2"/><text class="lbl" x="15.0" y="35" text-anchor="middle">·</text><rect class="box" x="25" y="18" width="20" height="26" rx="2"/><text class="lbl" x="35.0" y="35" text-anchor="middle">·</text><rect class="box" x="45" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="55.0" y="36" text-anchor="middle">n</text><rect class="box" x="65" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="75.0" y="36" text-anchor="middle">a</text><rect class="box" x="85" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="95.0" y="36" text-anchor="middle">m</text><rect class="box" x="105" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="115.0" y="36" text-anchor="middle">e</text><rect class="box" x="125" y="18" width="20" height="26" rx="2"/><text class="c56-nul" x="135.0" y="35" text-anchor="middle">\0</text><rect class="box" x="145" y="18" width="20" height="26" rx="2"/><text class="c56-nul" x="155.0" y="35" text-anchor="middle">\0</text><rect class="box" x="165" y="18" width="20" height="26" rx="2"/><text class="lbl" x="175.0" y="35" text-anchor="middle">·</text><rect class="box" x="185" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="195.0" y="36" text-anchor="middle">4</text><rect class="box" x="205" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="215.0" y="36" text-anchor="middle">2</text><rect class="box" x="225" y="18" width="20" height="26" rx="2"/><text class="lbl" x="235.0" y="35" text-anchor="middle">·</text><rect class="box" x="245" y="18" width="20" height="26" rx="2"/><text class="lbl" x="255.0" y="35" text-anchor="middle">·</text><text class="c56-idx" x="15.0" y="56" text-anchor="middle">0</text><text class="c56-idx" x="135.0" y="56" text-anchor="middle">6</text><text class="c56-idx" x="255.0" y="56" text-anchor="middle">12</text><path class="line" d="M55 76 L55 67"/><polygon class="ah" points="55,60 50.5,68 59.5,68"/><text class="txt c56-mono c56-acc" x="55.0" y="92" text-anchor="middle">p</text><path class="line" d="M195 76 L195 67"/><polygon class="ah" points="195,60 190.5,68 199.5,68"/><text class="txt c56-mono c56-acc" x="195.0" y="92" text-anchor="middle">q</text></svg><p class="ds-deck__stepnote">Global sayaç artar. Kimse bunu istememişti.</p></div>
+<div class="ds-deck__step" data-line="29" data-vars="out_name=&quot;name&quot;; *out_value=42; count=1; return=1"><svg class="ds-svg c56-hl" viewBox="0 0 270 96" role="img" aria-label="buf dizisinin baytları ve p ile q işaretçilerinin gösterdiği yerler" style="max-width:270px"><text class="lbl c56-mono" x="0" y="12">buf</text><rect class="box" x="5" y="18" width="20" height="26" rx="2"/><text class="lbl" x="15.0" y="35" text-anchor="middle">·</text><rect class="box" x="25" y="18" width="20" height="26" rx="2"/><text class="lbl" x="35.0" y="35" text-anchor="middle">·</text><rect class="box" x="45" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="55.0" y="36" text-anchor="middle">n</text><rect class="box" x="65" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="75.0" y="36" text-anchor="middle">a</text><rect class="box" x="85" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="95.0" y="36" text-anchor="middle">m</text><rect class="box" x="105" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="115.0" y="36" text-anchor="middle">e</text><rect class="box" x="125" y="18" width="20" height="26" rx="2"/><text class="c56-nul" x="135.0" y="35" text-anchor="middle">\0</text><rect class="box" x="145" y="18" width="20" height="26" rx="2"/><text class="c56-nul" x="155.0" y="35" text-anchor="middle">\0</text><rect class="box" x="165" y="18" width="20" height="26" rx="2"/><text class="lbl" x="175.0" y="35" text-anchor="middle">·</text><rect class="box" x="185" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="195.0" y="36" text-anchor="middle">4</text><rect class="box" x="205" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="215.0" y="36" text-anchor="middle">2</text><rect class="box" x="225" y="18" width="20" height="26" rx="2"/><text class="lbl" x="235.0" y="35" text-anchor="middle">·</text><rect class="box" x="245" y="18" width="20" height="26" rx="2"/><text class="lbl" x="255.0" y="35" text-anchor="middle">·</text><text class="c56-idx" x="15.0" y="56" text-anchor="middle">0</text><text class="c56-idx" x="135.0" y="56" text-anchor="middle">6</text><text class="c56-idx" x="255.0" y="56" text-anchor="middle">12</text></svg><p class="ds-deck__stepnote">1 döndürülür. Bu girdi için sabitlenen değer: <code>1, "name", 42</code>.</p></div>
+            </div>
+<pre class="ds-trace__code">parse_record(line, out_name, out_value)
+<span class="kw">char</span> *line;
+<span class="kw">char</span> *out_name;
+<span class="kw">int</span> *out_value;
+{
+    <span class="kw">char</span> *p, *q;
+    <span class="kw">int</span> i;
+
+    strcpy(buf, line);
+
+    p = buf;
+    <span class="kw">while</span> (*p == ' ' || *p == '\t') p++;
+
+    q = p;
+    <span class="kw">while</span> (*q != '=' &amp;&amp; *q != 0) q++;
+    <span class="kw">if</span> (*q == 0) <span class="kw">return</span> 0;
+
+    *q = 0;
+    i = strlen(p);
+    <span class="kw">while</span> (i &gt; 0 &amp;&amp; (p[i-1] == ' ' || p[i-1] == '\t')) { p[i-1] = 0; i--; }
+
+    strcpy(out_name, p);
+
+    q++;
+    <span class="kw">while</span> (*q == ' ' || *q == '\t') q++;
+    *out_value = atoi(q);
+
+    count++;
+    <span class="kw">return</span> 1;
+}</pre>
+            <div class="ds-trace__col">
+              <div class="ds-trace__vars"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="1. Adım: Ne Yaptığını Öğrenmek" data-section="Çözümlü Örnek">
+          <p class="ds-deck__kicker">Çözümlü Örnek · 1. adım</p>
+          <h2>1. Adım: Ne Yaptığını Öğrenmek</h2>
+          <div class="ds-deck__two c56-twoL">
+<pre class="c56-xs"><span class="cm">/* characterize.c — generates the assertions */</span>
+<span class="kw">#include</span> &lt;stdio.h&gt;
+<span class="kw">#include</span> &lt;string.h&gt;
+
+<span class="kw">int</span> parse_record();                 <span class="cm">/* no prototype exists yet */</span>
+
+<span class="kw">int</span> main(<span class="kw">void</span>)
+{
+    <span class="kw">const</span> <span class="kw">char</span> *inputs[] = {
+        "timeout = 30", "  name = 42  ", "key=7", "noequals",
+        "= 5", "empty =", "x = abc", "x = 99999999999", ""
+    };
+
+    <span class="kw">for</span> (<span class="kw">size_t</span> i = 0; i &lt; <span class="kw">sizeof</span> inputs / <span class="kw">sizeof</span> inputs[0]; i++) {
+        <span class="kw">char</span> name[256] = { 0 };
+        <span class="kw">int</span>  value = -999;
+        <span class="kw">char</span> copy[256];
+        snprintf(copy, <span class="kw">sizeof</span> copy, "%s", inputs[i]);
+
+        <span class="kw">int</span> rc = parse_record(copy, name, &amp;value);
+        printf("CHECK_PARSE(\"%s\", %d, \"%s\", %d);\n",
+               inputs[i], rc, name, value);
+    }
+    <span class="kw">return</span> 0;
+}</pre>
+            <ul class="ds-deck__small">
+              <li>Her dala ulaşmak için seçilmiş dokuz girdi: boşluklar, <code>'='</code> yok, boş ad, değer yok, sayı olmayan değer, taşma, boş satır.</li>
+              <li>Program sonuçları yargılamaz; onları <b>C kaynağı olarak</b> yazar: sınamalar kendiliğinden oluşur.</li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="1. Adım: Sabitlenen Davranış" data-section="Çözümlü Örnek">
+          <p class="ds-deck__kicker">Çözümlü Örnek · 1. adım</p>
+          <h2>1. Adım: Sabitlenen Davranış</h2>
+<pre class="c56-sm">gcc -w -o characterize characterize.c legacy.c &amp;&amp; ./characterize &gt; pinned.h</pre>
+          <p class="c56-lbl c56-gap">pinned.h</p>
+<pre class="c56-con">CHECK_PARSE("timeout = 30", 1, "timeout", 30);
+CHECK_PARSE("  name = 42  ", 1, "name", 42);
+CHECK_PARSE("key=7", 1, "key", 7);
+CHECK_PARSE("noequals", 0, "", -999);
+CHECK_PARSE("= 5", 1, "", 5);            <span class="cm">/* an empty name is accepted */</span>
+CHECK_PARSE("empty =", 1, "empty", 0);   <span class="cm">/* missing value becomes 0 */</span>
+CHECK_PARSE("x = abc", 1, "x", 0);       <span class="cm">/* atoi cannot say "not a number" */</span>
+CHECK_PARSE("x = 99999999999", 1, "x", …);
+CHECK_PARSE("", 0, "", -999);</pre>
+          <ul class="ds-deck__small c56-gap">
+            <li>Bunlardan üçü yanlış davranıştır. <b>Yine de hepsi sabitlenir:</b> şu anki amaç bir yeniden düzenlemedir; davranış değişikliklerini işe katmak bir başarısızlığın nedenini bulma olanağını ortadan kaldırır.</li>
+          </ul>
+          <p class="ds-deck__foot">Gerçek çıktı (açıklamalar ders notundaki gibi). <code>…</code> C kütüphanesine bağlıdır: aralık dışı bir değerde <code>atoi</code>'nin davranışı tanımsızdır; bu Windows çalıştırması 2147483647 yazdı.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="2. Adım: Prototip ve Test Düzeneği" data-section="Çözümlü Örnek">
+          <p class="ds-deck__kicker">Çözümlü Örnek · 2. adım</p>
+          <h2>2. Adım: Bir Prototip ve Bir Test Düzeneği</h2>
+          <p class="c56-lbl">legacy.h</p>
+<pre class="c56-sm"><span class="cm">/* legacy.h */</span>
+<span class="kw">#ifndef</span> LEGACY_H
+<span class="kw">#define</span> LEGACY_H
+<span class="kw">int</span> parse_record(<span class="kw">char</span> *line, <span class="kw">char</span> *out_name, <span class="kw">int</span> *out_value);
+<span class="kw">#endif</span></pre>
+          <p class="c56-lbl c56-gap">test_legacy.c: main</p>
+<pre class="c56-sm"><span class="kw">int</span> main(<span class="kw">void</span>)
+{
+    <span class="kw">#include</span> "pinned.h"
+    printf("%d checks, %d failed\n", checks, failures);
+    <span class="kw">return</span> failures == 0 ? EXIT_SUCCESS : EXIT_FAILURE;
+}</pre>
+          <ul class="ds-deck__small c56-gap">
+            <li><code>CHECK_PARSE</code> bir makrodur: <code>parse_record</code>'u girdinin bir kopyasıyla çağırır, dönüş değerini, adı ve sayıyı karşılaştırır, uyuşmazlıkta bir <code>FAIL</code> satırı yazar.</li>
+            <li><code>main</code> içindeki <code>#include "pinned.h"</code>, üretilen dokuz çağrıyı oraya yapıştırır.</li>
+            <li>Eski koda karşı: <code>9 checks, 0 failed</code>. Böylece düzeneğin kendisi de sınanmış olur.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="3. Adım: Birer Değişiklik" data-section="Çözümlü Örnek">
+          <p class="ds-deck__kicker">Çözümlü Örnek · 3. adım · Adım adım</p>
+          <h2>3. Adım: Birer Değişiklikle Modernleştirmek</h2>
+          <p class="ds-deck__small">Testler her adımdan sonra çalıştırılır.</p>
+          <div class="ds-deck__steps c56-steps2">
+            <div class="ds-deck__step"><pre class="c56-sm"><span class="cm">/* 1. a prototype-style definition — behavior identical */</span>
+<span class="kw">int</span> parse_record(<span class="kw">char</span> *line, <span class="kw">char</span> *out_name, <span class="kw">int</span> *out_value)</pre><p class="ds-deck__stepnote">Davranış aynı; derleyici artık her çağrıyı denetleyebilir.</p></div>
+            <div class="ds-deck__step"><pre class="c56-sm"><span class="cm">/* 2. mark file-local helpers static, remove the unused global counter */</span></pre><p class="ds-deck__stepnote">Dosyaya yerel yardımcılar <code>static</code> olur; kullanılmayan sayaç kaldırılır.</p></div>
+            <div class="ds-deck__step"><pre class="c56-sm"><span class="cm">/* 3. bound the copies: the first real defect fixed */</span>
+snprintf(buf, <span class="kw">sizeof</span> buf, "%s", line);</pre><p class="ds-deck__stepnote">İlk gerçek kusur düzeltildi: kopya artık <code>buf</code>'ın dışına taşamaz.</p></div>
+            <div class="ds-deck__step"><pre class="c56-sm"><span class="cm">/* 4. remove the global buffer — the function becomes reentrant.</span>
+<span class="cm">      This changes the SIGNATURE, so callers must be updated. */</span>
+<span class="kw">int</span> parse_record(<span class="kw">const</span> <span class="kw">char</span> *line, <span class="kw">char</span> *out_name, <span class="kw">size_t</span> name_size,
+                 <span class="kw">int</span> *out_value);</pre><p class="ds-deck__stepnote">Fonksiyon artık yeniden girişli. <b>İmza</b> değiştiği için çağıranlar da bu adımda değişir.</p></div>
+            <div class="ds-deck__step"><pre class="c56-sm c56-wrap"><span class="cm">/* 5. replace atoi with strtol, but KEEP the pinned behavior for now:</span>
+<span class="cm">      report 0 on failure exactly as before, and record the intent */</span>
+<span class="kw">long</span> v;
+*out_value = parse_long(value_start, &amp;v) ? (<span class="kw">int</span>)v : 0;   <span class="cm">/* TODO: reject */</span></pre><p class="ds-deck__stepnote"><code>strtol</code> bozuk değeri reddedebilirdi, ama testlerin sabitlediği değer 0'dır: bunu değiştirmek ayrı bir commit'in işidir.</p></div>
+          </div>
+          <div class="ds-deck__callout">5. adım bu disiplinin küçük bir örneğidir: hatayı düzeltebilecek araç yerindedir, ancak düzeltme kendi commit'ini ve kendi incelemesini bekler.</div>
+          <p class="ds-deck__foot">Sıra: prototip → <code>static</code> → sınırlı kopya → global tampon yok → <code>strtol</code>. Testler her birinden sonra çalışır.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Sonuç" data-section="Çözümlü Örnek">
+          <p class="ds-deck__kicker">Çözümlü Örnek · Sonuç</p>
+          <h2>Sonuç: <code>parser.h</code> ve <code>parser.c</code></h2>
+          <p class="c56-lbl">parser.h: prototipi yazmak değişikliğin büyük bölümüdür</p>
+<pre class="c56-sm"><span class="cm">/* Parse "name=value" out of line. Writes at most name_size bytes to out_name</span>
+<span class="cm">   (always terminated) and the number to out_value. Returns false and leaves</span>
+<span class="cm">   the outputs untouched if the line does not parse. */</span>
+<span class="kw">bool</span> parse_record(<span class="kw">const</span> <span class="kw">char</span> *line, <span class="kw">char</span> *out_name, <span class="kw">size_t</span> name_size,
+                  <span class="kw">int</span> *out_value);</pre>
+          <div class="ds-deck__two c56-two c56-gap">
+            <div>
+              <p class="c56-lbl">parser.c: fazla uzun satır kesilmez, reddedilir</p>
+<pre class="c56-xs c56-wrap">    <span class="kw">char</span> work[LINE_MAX_LEN];
+    <span class="kw">if</span> ((<span class="kw">size_t</span>)snprintf(work, <span class="kw">sizeof</span> work, "%s", line) &gt;= <span class="kw">sizeof</span> work) {
+        <span class="kw">return</span> <span class="kw">false</span>;                       <span class="cm">/* too long: refuse, not truncate */</span>
+    }</pre>
+            </div>
+            <div>
+              <p class="c56-lbl">parser.c: sabitlenen davranış kayda geçer</p>
+<pre class="c56-xs c56-wrap">    <span class="kw">long</span> v;
+    <span class="cm">/* TODO(#412): pinned legacy behavior — a malformed value yields 0.</span>
+<span class="cm">       Changing this to a rejection is a separate, reviewed change. */</span>
+    *out_value = parse_long(value_text, &amp;v) ? (<span class="kw">int</span>)v : 0;</pre>
+            </div>
+          </div>
+          <p class="ds-deck__foot">Yeni olanlar: <code>static</code> yardımcılar <code>skip_space</code>, <code>trim_trailing</code>, <code>parse_long</code> (<code>errno</code> ile <code>strtol</code>); global yok, bu yüzden iki iş parçacığından çağrılabilir.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Aynı Sınamalar" data-section="Çözümlü Örnek">
+          <p class="ds-deck__kicker">Çözümlü Örnek · Sonuç</p>
+          <h2>Aynı Sınamalar, Yeni Ayrıştırıcı</h2>
+          <p class="ds-deck__small"><code>pinned.h</code> yeniden <b>üretilmez</b>: hâlâ eski kodun yaptığını kaydeder. Makroda yalnızca bir satır değişir:</p>
+          <p class="c56-lbl">test_legacy.c</p>
+<pre class="c56-xs">    <span class="kw">int</span> rc = parse_record(line, name, &amp;value);                         \</pre>
+          <p class="c56-lbl c56-gap">test_parser.c</p>
+<pre class="c56-xs">    <span class="kw">int</span> rc = parse_record(line, name, <span class="kw">sizeof</span> name, &amp;value) ? 1 : 0;     \</pre>
+<pre class="c56-sm c56-gap">gcc -std=c17 -Wall -Wextra -Wstrict-prototypes -Wold-style-definition \
+    -g -fsanitize=address,undefined -o test_parser test_parser.c parser.c
+./test_parser</pre>
+          <p class="c56-lbl c56-gap">Çıktı (ders notundan, Linux)</p>
+<pre class="c56-con">9 checks, 0 failed</pre>
+          <p class="ds-deck__foot"><code>long</code>'un 32 bit olduğu Windows'ta bu çalıştırma bir başarısızlık bildirir: <code>"x = 99999999999"</code> 2147483647 olarak sabitlenmişti, şimdi 0 verir; çünkü <code>strtol</code> <code>ERANGE</code> bildirir. Farklılaşan, sonucu tanımsız olan girdidir.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="4. Adım: Davranışı Ayrıca Düzeltmek" data-section="Çözümlü Örnek">
+          <p class="ds-deck__kicker">Çözümlü Örnek · 4. adım</p>
+          <h2>4. Adım: Şimdi Davranışı Ayrıca Düzeltmek</h2>
+          <div class="c56-fig"><svg class="ds-svg c56-hl" viewBox="0 0 720 92" role="img" aria-label="İki commit: önce davranışı koruyan modernleştirme, sonra tek bir davranış değişikliği" style="max-width:700px"><rect class="box" x="0" y="8" width="170" height="76" rx="10"/><text class="txt c56-mono" x="85" y="43" text-anchor="middle">legacy.c</text><text class="lbl" x="85" y="61" text-anchor="middle">testsiz, 1990'lar</text><path class="line" d="M172 46 L221 46"/><polygon class="ah" points="228,46 220,41.5 220,50.5"/><rect class="box" x="230" y="8" width="220" height="76" rx="10"/><text class="txt c56-mono" x="340" y="36" text-anchor="middle">commit 1</text><text class="lbl" x="340" y="54" text-anchor="middle">modernleştir</text><text class="lbl" x="340" y="70" text-anchor="middle">davranış aynı: 9/9</text><path class="line" d="M452 46 L491 46"/><polygon class="ah" points="498,46 490,41.5 490,50.5"/><rect class="box" x="500" y="8" width="220" height="76" rx="10"/><text class="txt c56-mono" x="610" y="36" text-anchor="middle">commit 2</text><text class="lbl" x="610" y="54" text-anchor="middle">bozuk değeri reddet</text><text class="lbl" x="610" y="70" text-anchor="middle">2 sınama güncellendi</text></svg></div>
+<pre class="c56-sm c56-gap">git commit -m "Modernize parse_record without changing behavior"
+git commit -m "Reject malformed values instead of returning 0
+
+parse_record() returned 0 for 'x = abc', indistinguishable from
+'x = 0'. Callers cannot detect the difference. Now returns false.
+
+Updates the two pinned tests that encoded the old behavior, and the
+three call sites that relied on it. Closes <span class="cm">#412."</span></pre>
+          <ul class="ds-deck__small c56-gap">
+            <li>İlk commit'in davranışı koruduğu kanıtlanabilir; hızlıca incelenir.</li>
+            <li>İkincisi tek bir şeyi değiştirir, etkilenen çağıranları adlandırır ve gerekirse tek başına geri alınabilir.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Hiçbir Şeyin Değişmediğini Kanıtlamak" data-section="Çözümlü Örnek">
+          <p class="ds-deck__kicker">Çözümlü Örnek · Bir adımın hiçbir şeyi değiştirmediğini kanıtlayın</p>
+          <h2>Bir Adımın Hiçbir Şeyi Değiştirmediğini Kanıtlamak</h2>
+<pre>gcc -O2 -S before.c -o before.s
+gcc -O2 -S after.c  -o after.s
+diff before.s after.s &amp;&amp; echo "identical machine code"</pre>
+          <ul class="ds-deck__small c56-gap">
+            <li>1. adımda, yani K&amp;R tanımı prototipe dönüştürüldüğünde, assembly tipik olarak aynı kalır.</li>
+            <li>Burada denendi: <code>before.c</code> = <code>legacy.c</code>; <code>after.c</code>'de <code>int parse_record(char *line, char *out_name, int *out_value)</code> var.</li>
+          </ul>
+          <p class="c56-lbl c56-gap">diff before.s after.s (clang 21, <code>-std=c89 -O2 -g0</code>; kısaltılmış)</p>
+<pre class="c56-con">7c7
+&lt; 	.file	"before.c"
+---
+&gt; 	.file	"after.c"</pre>
+          <p class="ds-deck__foot">Yalnızca dosya adı farklıdır (ve sonraki bir yönergedeki geçici nesne adı); tek bir komut bile değişmedi.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Sonra Standardı Taşımak" data-section="Çözümlü Örnek">
+          <p class="ds-deck__kicker">Çözümlü Örnek · Sonra standardı taşıyın</p>
+          <h2>Sonra Standardı Taşımak</h2>
+<pre class="c56-sm">for std in c89 c99 c11 c17 c23; do
+    printf "%-5s " $std
+    gcc -std=$std -Wall -Wextra -o /tmp/t test_parser.c parser.c 2&gt;&amp;1 \
+        | head -1 || true
+    /tmp/t &gt;/dev/null &amp;&amp; echo "pass" || echo "FAIL"
+done</pre>
+          <table class="ds-deck__table c56-tight c56-gap">
+            <thead><tr><th><code>-std</code></th><th><code>legacy.c</code> (bulunduğu hâliyle)</th><th><code>parser.c</code> (yeniden düzenlenmiş)</th></tr></thead>
+            <tbody>
+              <tr><td>c89</td><td><span class="c56-w">warning</span>: K&amp;R tanımı kullanımdan kalkmış</td><td><span class="c56-ok">temiz</span></td></tr>
+              <tr><td>c99 · c11 · c17</td><td><span class="c56-e">error</span>: örtük <code>int</code></td><td><span class="c56-ok">temiz</span></td></tr>
+              <tr><td>c23</td><td><span class="c56-e">6 hata</span>: <code>unknown type name 'line'</code> …</td><td><span class="c56-ok">temiz</span></td></tr>
+            </tbody>
+          </table>
+          <p class="ds-deck__foot">Clang 21 ile derlendi. Yeniden düzenlenmiş sürümün her düzeyde testleri geçmesi, modernleştirmenin pratik ölçüsüdür.</p>
+        </section>
+
+        <!-- ============ SIK YAPILAN HATALAR ============ -->
+        <section class="ds-deck__slide" data-title="Sık Yapılan Hatalar: Birden Çok Standart" data-section="Sık Yapılan Hatalar">
+          <p class="ds-deck__kicker">Sık Yapılan Hatalar</p>
+          <h2>Birkaç Standardı Aynı Anda Taşımak</h2>
+          <div class="ds-deck__two c56-two">
+            <div>
+              <p class="c56-lbl"><span class="c56-no">Yanlış</span>: <code>-std=c89</code>'dan doğrudan <code>-std=c23</code>'e</p>
+<pre class="c56-con c56-xs">legacy.c:9:14: <span class="c56-e">error</span>: unknown type name 'line'
+legacy.c:9:20: <span class="c56-e">error</span>: unknown type name 'out_name'
+legacy.c:9:30: <span class="c56-e">error</span>: unknown type name 'out_value'
+legacy.c:9:1: <span class="c56-e">error</span>: a type specifier is required for all declarations
+legacy.c:9:40: <span class="c56-e">error</span>: expected ';' after top level declarator
+legacy.c:13:1: <span class="c56-e">error</span>: expected identifier or '('
+6 errors generated.</pre>
+            </div>
+            <div>
+              <p class="c56-lbl"><span class="c56-ok">Çözüm</span>: tek adım, <code>-std=c99</code></p>
+<pre class="c56-con c56-xs">legacy.c:9:1: <span class="c56-e">error</span>: type specifier missing, defaults to 'int'; ISO C99 and later do not support implicit int [-Wimplicit-int]
+    9 | parse_record(line, out_name, out_value)
+      | ^
+      | int</pre>
+            </div>
+          </div>
+          <ul class="ds-deck__small c56-gap">
+            <li>Altı hata, iki nedenden hiçbirini adlandırmıyor: ayrıştırıcı artık K&amp;R tanımının ne olduğunu bilmiyor.</li>
+            <li>Tek adımda tek hata: neden iletide yazılı, düzeltme şapka işaretinin altında.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Sık Yapılan Hatalar" data-section="Sık Yapılan Hatalar">
+          <p class="ds-deck__kicker">Sık Yapılan Hatalar</p>
+          <h2>Diğer Sık Yapılan Hatalar</h2>
+          <table class="ds-deck__table c56-tight">
+            <thead><tr><th>Hata</th><th>Ne olur</th><th>Çözüm</th></tr></thead>
+            <tbody>
+              <tr><td>Testsiz yeniden düzenleme</td><td>Yeniden düzenleme yeniden yazımdan ayrılamaz</td><td>Önce karakterize etmek.</td></tr>
+              <tr><td>Yeniden düzenlerken hata düzeltmek</td><td>Başarısız bir test neden göstermez</td><td>Sabitlemek, yeniden düzenlemek, sonra düzeltmek.</td></tr>
+              <tr><td>Adım adım değişiklik yerine yeniden yazım</td><td>Yılların düzeltmeleri çöpe gider</td><td>Yerinde yeniden düzenlemek.</td></tr>
+              <tr><td>Anlaşılmayan kodu silmek</td><td>Eski bir kusur geri gelir</td><td><code>git log -S</code> (43. hafta).</td></tr>
+              <tr><td>Geçişten önce sanitizer çalıştırmamak</td><td>Yeni derleyici eski tanımsız davranışı ortaya çıkarır</td><td>Önce eski derleyicide UBSan.</td></tr>
+              <tr><td>Kimsenin dokunmadığı kodu modernleştirmek</td><td>Getirisi olmayan risk</td><td>Değişim sıklığına ve tehlikeye göre öncelik.</td></tr>
+              <tr><td>Gerekçesiz bir TODO</td><td>Kimsenin kullanamayacağı gürültü</td><td>Koşulu ve kısıtı belirtmek.</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <!-- ============ KENDİN DENE ============ -->
+        <section class="ds-deck__slide" data-title="Kendin Dene: Karakterize Etmek" data-section="Kendin Dene">
+          <p class="ds-deck__kicker">Kendin Dene</p>
+          <h2>Kendin Dene: Dört Girdi Daha</h2>
+<pre class="c56-xs"><span class="kw">#include</span> &lt;stdio.h&gt;
+<span class="kw">int</span> parse_record();                 <span class="cm">/* no prototype exists yet */</span>
+
+<span class="kw">int</span> main(<span class="kw">void</span>)
+{
+    <span class="kw">const</span> <span class="kw">char</span> *inputs[] = { "a = 5 = 6", "\tk\t=\t-3", "  =", "n = 7x" };
+    <span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; 4; i++) {
+        <span class="kw">char</span> line[256], name[256] = { 0 };
+        <span class="kw">int</span> value = -999;
+        snprintf(line, <span class="kw">sizeof</span> line, "%s", inputs[i]);
+        <span class="kw">int</span> rc = parse_record(line, name, &amp;value);
+        printf("%d [%s] %d\n", rc, name, value);
+    }
+    <span class="kw">return</span> 0;
+}</pre>
+          <ol class="ds-deck__small c56-gap">
+            <li>Eski <code>parse_record</code> ile bağlanan program ne yazar?</li>
+            <li>Hangi satırlar “şüpheli” açıklamasıyla sabitlenir?</li>
+          </ol>
+          <details class="ds-deck__answers">
+            <summary>Cevapları göster</summary>
+            <ol>
+              <li><code>1 [a] 5</code>, <code>1 [k] -3</code>, <code>1 [] 0</code>, <code>1 [n] 7</code> (derlenip çalıştırıldı).</li>
+              <li><code>"  ="</code> (boş ad, değer 0), <code>"n = 7x"</code> ve <code>"a = 5 = 6"</code> (geri kalanı sessizce yok sayılır).</li>
+            </ol>
+          </details>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Kendin Dene: Borç ve Geçiş" data-section="Kendin Dene">
+          <p class="ds-deck__kicker">Kendin Dene</p>
+          <h2>Kendin Dene: Borç ve Geçiş</h2>
+          <ol class="ds-deck__small">
+            <li>Bir öğleden sonra, iki aday: 2017'den beri dokunulmamış 300 satırlık bir fonksiyon ya da bir istek başlığını sabit bir tampona yazan <code>sprintf</code>. Hangisi?</li>
+            <li>Şunların her biri hangi <code>-std</code> adımında bozulur: <code>gets(line)</code>, <code>static count;</code>, <code>int add(a, b) int a; int b; { … }</code>?</li>
+            <li>Bir adım, bir bloğu yeni bir fonksiyona çıkarıyor. Bu, <code>diff before.s after.s</code> ile kanıtlanabilir mi?</li>
+            <li>Yeniden yazım neden genellikle yerinde yeniden düzenlemeden daha kötüdür?</li>
+          </ol>
+          <details class="ds-deck__answers">
+            <summary>Cevapları göster</summary>
+            <ol>
+              <li><code>sprintf</code>: tehlikelidir ve girdi üzerinde çalışır. Eski fonksiyon nadiren değişir ve bilinen hatası yoktur; onu bırakmak hiçbir şeye mal olmaz.</li>
+              <li><code>gets</code>: C11 (kaldırıldı). Örtük <code>int</code>: C99. K&amp;R tanımı: C23.</li>
+              <li>Hayır: fonksiyon çıkarmak assembly'yi değiştirir. O adımın güvencesi testlerdir.</li>
+              <li>Eski kod, kimsenin belgelemediği yılların düzeltmelerini, uç durumlarını ve geçici çözümlerini taşır. Yeniden yazım hepsini atar ve hiç kullanıcıyla karşılaşmamış bir kodla başlar.</li>
+            </ol>
+          </details>
+        </section>
+
+        <!-- ============ DERSİN SONU ============ -->
+        <section class="ds-deck__slide" data-title="Dersin Sonu" data-section="Dersin Sonu">
+          <p class="ds-deck__kicker">Dersin Sonu</p>
+          <h2>Elli Altı Hafta</h2>
+          <div class="c56-fig"><svg class="ds-svg c56-hl" viewBox="0 0 720 92" role="img" aria-label="Dersin dört düzeyi: Temel 1-14, Orta 15-28, İleri 29-42, Profesyonel 43-56; 56. hafta sonuncu" style="max-width:700px"><rect class="box" x="0" y="6" width="174" height="54" rx="10"/><text class="txt" x="87.0" y="30" text-anchor="middle">Temel</text><text class="lbl" x="87.0" y="48" text-anchor="middle">hafta 1–14</text><rect class="box" x="182" y="6" width="174" height="54" rx="10"/><text class="txt" x="269.0" y="30" text-anchor="middle">Orta</text><text class="lbl" x="269.0" y="48" text-anchor="middle">hafta 15–28</text><rect class="box" x="364" y="6" width="174" height="54" rx="10"/><text class="txt" x="451.0" y="30" text-anchor="middle">İleri</text><text class="lbl" x="451.0" y="48" text-anchor="middle">hafta 29–42</text><rect class="c56-hot" x="546" y="6" width="174" height="54" rx="10"/><text class="txt" x="633.0" y="30" text-anchor="middle">Profesyonel</text><text class="lbl" x="633.0" y="48" text-anchor="middle">hafta 43–56</text><path class="line" d="M708 62 L708 72"/><text class="lbl c56-acc" x="720" y="88" text-anchor="end">56. hafta: son</text></svg></div>
+          <p class="ds-deck__small">Söz dizimi 1. ile 14. haftalarda öğrenildi. Profesyonel bir C programcısını ayıran, dersin geri kalanında öğretilen alışkanlıklardır:</p>
+          <ul class="c56-cols ds-deck__small">
+            <li>Uyarılar açıkken derlemek ve her birini düzeltmek.</li>
+            <li>Her zaman sanitizer'lar altında çalıştırmak.</li>
+            <li>Başarısız olabilecek her dönüş değerini denetlemek.</li>
+            <li>Her ayırmanın sahibini arayüzde belirtmek.</li>
+            <li>Her kopyayı sınırlamak; girdiyi sınırda doğrulamak.</li>
+            <li>Boş durumu, sınırı ve hata yolunu sınamak.</li>
+            <li>Çalışan ile garanti edileni ayırt etmek.</li>
+            <li>Eniyilemeden önce ölçmek.</li>
+            <li>Sonraki okura güvenle değiştirebileceği kod bırakmak.</li>
+          </ul>
+          <p class="ds-deck__foot">C bu alışkanlıkların hiçbirini zorunlu kılmaz. C'yi zor yapan da, bu disiplini değerli kılan da budur.</p>
+        </section>
+
+        <!-- ============ ÖZET ============ -->
+        <section class="ds-deck__slide" data-title="Özet" data-section="Özet">
+          <p class="ds-deck__kicker">Özet</p>
+          <h2>Özet</h2>
+          <ul>
+            <li>Eski kod yanlış kod değildir: K&amp;R tanımı, örtük <code>int</code> ve <code>int f()</code> eski ayarlarla derlenir ama daha az denetlenir. Önce geçmişe bakılır.</li>
+            <li><strong>Karakterizasyon testleri</strong> kodun şu anda yaptığını, yanlış davranış dâhil, sabitler.</li>
+            <li>Yeniden düzenleme küçük adımlarla yapılır, her adımdan sonra testler çalışır; değişmeyen assembly en güçlü kanıttır.</li>
+            <li>Standartlar <strong>birer birer</strong> taşınır; yeni derleyiciden önce sanitizer'lar çalıştırılır.</li>
+            <li>Sık değişen, tehlikeli ya da iş engelleyen borç ödenir; izci kuralı uygulanır; her TODO bir gerekçe taşır.</li>
+            <li>İki commit: biri hiçbir şeyi değiştirmeyen, biri tek bir şeyi değiştiren.</li>
+            <li>Böylece dört düzey tamamlanır: Temel, Orta, İleri, Profesyonel. Sırada gerçek kod tabanlarını okumak, bir düzeltme katkısı yapmak ve bir alan seçmek var.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Kaynaklar" data-section="Özet">
+          <p class="ds-deck__kicker">Özet</p>
+          <h2>Kaynaklar</h2>
+          <ul>
+            <li>ISO/IEC 9899:2018 (C17) ve ISO/IEC 9899:2024 (C23), <em>Programming languages — C</em>.</li>
+            <li>B. W. Kernighan ve D. M. Ritchie, <em>The C Programming Language</em>, 2. baskı, Prentice Hall, 1988.</li>
+            <li>K. N. King, <em>C Programming: A Modern Approach</em>, 2. baskı, W. W. Norton, 2008.</li>
+            <li>M. Feathers, <em>Working Effectively with Legacy Code</em>, Prentice Hall, 2004.</li>
+            <li>M. Fowler, <em>Refactoring</em>, 2. baskı, Addison-Wesley, 2018.</li>
+            <li>GCC ve Clang belgeleri, uyarı seçenekleri (<code>-Wstrict-prototypes</code>, <code>-Wold-style-definition</code>); cppreference.com.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide ds-deck__slide--title" data-title="Son" data-section="">
+          <h1>Son</h1>
+          <div class="ds-deck__subtitle">Hafta 56: Uzun Ömürlü C Kod Tabanlarının Bakımı</div>
+          <small>Dersin son haftası · <a href="/teaching/programming-with-c/?lang=tr">Ders sayfası</a> · <a href="../Hafta_56_Uzun_Omurlu_Kod_Tabanlari.html">Ders notu</a> · <a href="../Sozluk.html">Terim sözlüğü</a> · <a href="https://github.com/sercankulcu/programming-with-c/tree/main/week56_maintaining_long_lived_c_codebases">Haftanın kodu</a></small>
+        </section>
+
+      </div>
+
+      <div class="ds-deck__bar">
+        <button class="ds-deck__button" type="button" id="ds-deck-prev" aria-label="Önceki slayt">←</button>
+        <span class="ds-deck__counter" id="ds-deck-counter">1 / 1</span>
+        <button class="ds-deck__button" type="button" id="ds-deck-next" aria-label="Sonraki slayt">→</button>
+        <span class="ds-deck__section" id="ds-deck-section">Sercan KÜLCÜ, Tüm hakları saklıdır.</span>
+        <select class="ds-deck__select" id="ds-deck-jump" aria-label="Slayta git"></select>
+        <button class="ds-deck__button" type="button" id="ds-deck-full" aria-label="Tam ekran">⛶</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../slides/deck/deck.js"></script>

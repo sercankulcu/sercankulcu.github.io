@@ -1,0 +1,705 @@
+---
+layout: without-sidebar
+title: "Hafta 54: Gerçek Zamanlı İşletim Sistemleri"
+permalink: /files/c/sunumlar/Hafta_54_Gercek_Zamanli_Isletim_Sistemleri.html
+excerpt: "C ile Programlama dersi Hafta 54 sunumu: superloop'un sınırı, görevler ve kesmeli öncelik çizelgelemesi, kuyruklar, semaforlar ve mutex'ler, öncelik terslemesi ve kalıtım."
+lang: tr
+hreflang:
+  tr: /files/c/sunumlar/Hafta_54_Gercek_Zamanli_Isletim_Sistemleri.html
+  en: /files/c/slides/Week_54_Real_Time_Operating_Systems.html
+seo_title: "Hafta 54: Gerçek Zamanlı İşletim Sistemleri · C ile Programlama Sunumu"
+og_image: https://sercankulcu.github.io/courses-pdfs/covers/programming-with-c.jpg
+resource: "Presentation"
+course:
+  name: "C ile Programlama"
+  url: "/teaching/programming-with-c/?lang=tr"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="../slides/deck/deck.css">
+<style>
+.ds-deck .c54-mono { font-family: ui-monospace, Consolas, monospace; }
+.ds-deck .ds-svg .c54-use { fill: var(--ds-hot); stroke: var(--ds-accent); stroke-width: 2; }
+.ds-deck .ds-svg .c54-gap { fill: none; stroke: var(--ds-bad); stroke-width: 2; stroke-dasharray: 5 4; }
+.ds-deck .ds-svg .c54-pt { stroke: var(--ds-accent); stroke-width: 3; fill: none; }
+.ds-deck .ds-svg .c54-acc { fill: var(--ds-accent); font-weight: 700; }
+.ds-deck .ds-svg .c54-bar { fill: var(--ds-node); stroke: var(--ds-link); stroke-width: 1.5; }
+.ds-deck .ds-svg .c54-barhot { fill: var(--ds-hot); stroke: var(--ds-accent); stroke-width: 1.5; }
+.ds-deck .ds-svg .c54-s { fill: var(--ds-hot); stroke: var(--ds-accent); stroke-width: 1.5; }
+.ds-deck .ds-svg .c54-log { fill: var(--ds-surface-strong); stroke: var(--ds-muted); stroke-width: 1.5; }
+.ds-deck .ds-svg .c54-dash { fill: none; stroke: var(--ds-muted); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.ds-deck .ds-svg .c54-dashhot { fill: none; stroke: var(--ds-bad); stroke-width: 2.5; stroke-dasharray: 5 4; }
+.ds-deck .ds-svg .c54-want { stroke: var(--ds-muted); stroke-width: 1; stroke-dasharray: 2 3; fill: none; }
+.ds-deck .ds-svg .c54-now { stroke: var(--ds-accent); stroke-width: 2.5; fill: none; }
+.ds-deck .ds-svg .c54-sm { font-size: 13px; }
+.ds-deck .ds-deck__slide pre.c54-con { border-style: dashed; background: var(--ds-surface-strong); font-size: 13px; line-height: 1.4; white-space: pre-wrap; }
+.ds-deck .ds-deck__slide pre.c54-sm { font-size: 12.5px; line-height: 1.38; }
+.ds-deck .ds-deck__slide pre.c54-wrap { white-space: pre-wrap; }
+.ds-deck .ds-deck__slide pre.c54-xs { font-size: 11.5px; line-height: 1.32; }
+.ds-deck .c54-lbl { margin: 0 0 3px; color: var(--ds-muted); font-size: 12.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.ds-deck .c54-lbl code { text-transform: none; letter-spacing: 0; }
+.ds-deck .c54-gap { margin-top: 10px; }
+.ds-deck .c54-fig { display: flex; justify-content: center; margin: 6px 0 4px; }
+.ds-deck .c54-fig svg { width: 100%; height: auto; }
+.ds-deck .c54-steps .ds-deck__step { text-align: center; }
+.ds-deck .c54-steps .ds-deck__step svg { display: block; margin: 0 auto; width: 100%; height: auto; }
+.ds-deck .ds-deck__card.c54-c { padding: 9px 12px; font-size: 15px; }
+.ds-deck .ds-deck__card.c54-c pre { margin-top: 6px; padding: 6px 8px; font-size: 13px; }
+.ds-deck .c54-two { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+.ds-deck .c54-two2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.ds-deck .c54-tbl td:first-child { white-space: nowrap; }
+.ds-deck .c54-tbl { font-size: 15px; }
+.ds-deck .c54-ok { color: var(--ds-good); font-weight: 700; }
+.ds-deck .c54-no { color: var(--ds-bad); font-weight: 700; }
+.ds-deck .ds-trace.c54-side { grid-template-columns: minmax(0, var(--c54-cw, 505px)) minmax(0, 1fr); column-gap: 12px; row-gap: 8px; }
+.ds-deck .c54-side > .ds-deck__steps { grid-column: 2; grid-row: 1; }
+.ds-deck .c54-side > pre.ds-trace__code { grid-column: 1; grid-row: 1 / span 2; font-size: 12px; }
+.ds-deck .c54-side > .c54-colR { grid-column: 2; grid-row: 2; }
+.ds-deck .c54-side .ds-deck__step svg { display: block; margin: 0 auto; width: 100%; height: auto; }
+.ds-deck .c54-side .ds-deck__stepnote { font-size: 14.5px; min-height: 66px; }
+.ds-deck.is-fluid .c54-side > * { grid-column: auto; grid-row: auto; }
+.ds-deck .ds-trace.c54-wide { grid-template-columns: minmax(0, 1fr) 148px; row-gap: 6px; }
+.ds-deck .c54-wide > .ds-deck__steps .ds-deck__step.is-on { display: flex; align-items: center; gap: 12px; text-align: left; }
+.ds-deck .c54-wide > .ds-deck__steps .ds-deck__step svg { flex: none; width: 270px; height: auto; margin: 0; }
+.ds-deck .c54-wide .ds-deck__stepnote { text-align: left; font-size: 14.5px; min-height: 0; margin: 0; }
+.ds-deck .c54-wide pre.ds-trace__code { font-size: 11.5px; line-height: 1.35; }
+.ds-deck .c54-wide .ds-trace__var { font-size: 12.5px; }
+</style>
+
+<div class="ds-deck" id="ds-deck" lang="tr">
+  <div class="ds-deck__screen" id="ds-deck-screen" tabindex="0" aria-roledescription="sunum" aria-label="Hafta 54: Gerçek Zamanlı İşletim Sistemleri sunumu">
+    <div class="ds-deck__stage" id="ds-deck-stage">
+      <div class="ds-deck__progress" aria-hidden="true"><span id="ds-deck-progress"></span></div>
+
+      <div class="ds-deck__viewport" aria-live="polite">
+
+        <!-- ============ BAŞLIK ============ -->
+        <section class="ds-deck__slide ds-deck__slide--title" data-title="Hafta 54: Gerçek Zamanlı İşletim Sistemleri" data-section="">
+          <h1>Hafta 54: Gerçek Zamanlı İşletim Sistemleri</h1>
+          <div class="ds-deck__subtitle">C ile Programlama</div>
+          <div class="ds-deck__agenda" aria-label="Hafta içeriği">
+            <span>Superloop</span><span>Görevler</span><span>Çizelgeleme</span>
+            <span>Kuyruklar ve mutex'ler</span><span>Öncelik terslemesi</span><span>Tasarım seçimi</span>
+          </div>
+          <small>Sercan KÜLCÜ · Giresun Üniversitesi</small>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Öğrenme Çıktıları" data-section="Giriş">
+          <p class="ds-deck__kicker">Giriş</p>
+          <h2>Öğrenme Çıktıları</h2>
+          <p class="ds-deck__small">Bir RTOS her işe kendi yığınını verir ve hangi işin çalışacağına bir çizelgeleyici karar verir. Bu, superloop'un sorununu çözer; ancak 41. haftadaki bütün eşzamanlılık tehlikelerini bellek koruması olmayan bir makinede geri getirir.</p>
+          <div class="ds-deck__grid ds-deck__grid--2">
+            <div class="ds-deck__card"><strong>Superloop</strong><p>Bir superloop'un neyi garanti ettiğini ve nerede başarısız olduğunu söylemek.</p></div>
+            <div class="ds-deck__card"><strong>Görevler</strong><p>Görevler oluşturmak ve kesmeli öncelik çizelgelemesi üzerinde akıl yürütmek.</p></div>
+            <div class="ds-deck__card"><strong>İletişim</strong><p>Görevler arasında paylaşılan global değişkenler yerine kuyruklar ve semaforlarla iletişim kurmak.</p></div>
+            <div class="ds-deck__card"><strong>Tersleme</strong><p>Öncelik terslemesini tanımak ve kalıtımın bunu nasıl çözdüğünü açıklamak.</p></div>
+            <div class="ds-deck__card"><strong>Seçim</strong><p>Superloop, RTOS ve olay döngüsü arasında gerekçeyle seçim yapmak.</p></div>
+            <div class="ds-deck__card"><strong>Kod</strong><p>Bu haftanın programları ve deneyleri: <a href="https://github.com/sercankulcu/programming-with-c/tree/main/week54_real_time_operating_systems">week54 klasörü</a> (Makefile ile).</p></div>
+          </div>
+        </section>
+
+        <!-- ============ SUPERLOOP ============ -->
+        <section class="ds-deck__slide" data-title="Superloop" data-section="Superloop">
+          <p class="ds-deck__kicker">Superloop</p>
+          <h2>Superloop</h2>
+<pre><span class="kw">int</span> main(<span class="kw">void</span>)
+{
+    init();
+    <span class="kw">for</span> (;;) {
+        read_sensors();       <span class="cm">/*  2 ms */</span>
+        update_control();     <span class="cm">/*  1 ms */</span>
+        log_to_flash();       <span class="cm">/* 50 ms — the problem */</span>
+        handle_ui();          <span class="cm">/*  1 ms */</span>
+    }
+}</pre>
+          <ul class="c54-gap">
+            <li>Her şey <strong>tek bir sırada, tek bir öncelikle</strong> çalışır.</li>
+            <li>Davranış hakkında akıl yürütmek çok kolaydır: yarış yoktur, görev başına yığın yoktur, çizelgeleyici yoktur.</li>
+            <li>Çoğu küçük aygıt için uygun tasarım budur.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Superloop'un Sınırı" data-section="Superloop">
+          <p class="ds-deck__kicker">Superloop</p>
+          <h2>Sınırı: Yanıt Süresi</h2>
+          <div class="c54-fig"><svg class="ds-svg" viewBox="0 0 700 144" role="img" aria-label="Superloop zaman çizelgesi: okuma 2 ms, denetim 1 ms, günlük 50 ms, arayüz 1 ms; sensör 10 ms'de bir okunması gerekirken 54 ms'de bir okunur" style="max-width:700px"><rect class="c54-s" x="20" y="40" width="11.2" height="34" rx="2"/><rect class="box" x="31.2" y="40" width="5.6" height="34" rx="2"/><rect class="c54-log" x="36.8" y="40" width="280" height="34" rx="2"/><text class="lbl c54-mono" x="176.8" y="62" text-anchor="middle">log_to_flash() 50 ms</text><rect class="box" x="316.8" y="40" width="5.6" height="34" rx="2"/><rect class="c54-s" x="322.4" y="40" width="11.2" height="34" rx="2"/><rect class="box" x="333.6" y="40" width="5.6" height="34" rx="2"/><rect class="c54-log" x="339.2" y="40" width="280" height="34" rx="2"/><text class="lbl c54-mono" x="479.2" y="62" text-anchor="middle">log_to_flash() 50 ms</text><rect class="box" x="619.2" y="40" width="5.6" height="34" rx="2"/><rect class="c54-s" x="624.8" y="40" width="11.2" height="34" rx="2"/><path class="c54-want" d="M20 30 L20 84"/><path class="c54-want" d="M76 30 L76 84"/><path class="c54-want" d="M132 30 L132 84"/><path class="c54-want" d="M188 30 L188 84"/><path class="c54-want" d="M244 30 L244 84"/><path class="c54-want" d="M300 30 L300 84"/><path class="c54-want" d="M356 30 L356 84"/><path class="c54-want" d="M412 30 L412 84"/><path class="c54-want" d="M468 30 L468 84"/><path class="c54-want" d="M524 30 L524 84"/><path class="c54-want" d="M580 30 L580 84"/><path class="c54-want" d="M636 30 L636 84"/><text class="lbl" x="20" y="22" text-anchor="start">istenen: 10 ms'de bir</text><text class="lbl c54-mono" x="25" y="100" text-anchor="middle">0</text><text class="lbl c54-mono" x="327.4" y="100" text-anchor="middle">54</text><text class="lbl c54-mono" x="629.8" y="100" text-anchor="middle">108</text><path class="axis" d="M26 112 L26 118 L328.4 118 L328.4 112"/><text class="txt c54-acc" x="177.2" y="136" text-anchor="middle">okumalar arası 54 ms</text></svg></div>
+          <p class="ds-deck__small"><code>read_sensors</code> 10 ms'de bir değil, 54 ms'de bir çalışır; çünkü döngüde önünde flash yazması vardır. Her görevin yanıt süresi <strong>diğer görevlerin sürelerinin toplamıdır</strong>; tek bir yavaş fonksiyon bütün sistemi etkiler.</p>
+          <div class="ds-deck__grid ds-deck__grid--2 c54-gap">
+            <div class="ds-deck__card c54-c"><span class="ds-deck__tag">Çözüm 1</span><strong>Durum makinesi</strong>Uzun işlem, her yinelemede denetimi geri veren adımlara bölünür: 47. haftadaki teknik, bu kez bir mikrodenetleyicide.</div>
+            <div class="ds-deck__card c54-c"><span class="ds-deck__tag">Çözüm 2</span><strong>Kesme</strong>İş bir kesmeye taşınır; bu çözüm yalnızca iş kısaysa uygundur.</div>
+          </div>
+          <p class="ds-deck__foot">İki çözüm de yetersiz kaldığında çizelgeleyici kullanılır.</p>
+        </section>
+
+        <!-- ============ GÖREVLER ============ -->
+        <section class="ds-deck__slide" data-title="Görev" data-section="Görevler">
+          <p class="ds-deck__kicker">Görevler</p>
+          <h2>Görev: Kendi Yığını, Kendi Döngüsü</h2>
+<pre class="c54-sm"><span class="kw">void</span> sensor_task(<span class="kw">void</span> *arg)
+{
+    <span class="kw">for</span> (;;) {                                  <span class="cm">/* a task never returns */</span>
+        read_sensors();
+        vTaskDelay(pdMS_TO_TICKS(10));          <span class="cm">/* yields the processor */</span>
+    }
+}
+
+xTaskCreate(sensor_task, "sensor", 256, <span class="kw">NULL</span>, 3, <span class="kw">NULL</span>);
+<span class="cm">/*                        name    stack  arg  priority  handle */</span>
+vTaskStartScheduler();                          <span class="cm">/* never returns */</span></pre>
+          <ul class="ds-deck__small c54-gap">
+            <li>Kesmeli bir çizelgeleyici, daha yüksek öncelikli bir görev hazır olduğu anda çalışmakta olan görevi keser.</li>
+            <li>Örneklerde FreeRTOS kullanılır: en yaygın RTOS'tur ve QEMU altında çalışır. Zephyr, ThreadX ve RT-Thread'de yazım farklıdır, kavramlar aynıdır.</li>
+            <li>Her görevin kendi yığını vardır. 512 baytlık yığınlı on görev, hiçbir iş yapmadan <strong>5 KB</strong> tüketir. Yığın fazla küçükse görev, MMU olmadığı için komşusunun belleğine <strong>uyarı vermeden</strong> taşar.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Görev Durumları" data-section="Görevler">
+          <p class="ds-deck__kicker">Görevler</p>
+          <h2>Görev Durumları</h2>
+          <div class="c54-fig"><svg class="ds-svg" viewBox="0 0 730 220" role="img" aria-label="FreeRTOS görev durumları: Hazır, Çalışıyor, Bloklu ve Askıda; aralarındaki geçişler" style="max-width:700px"><rect class="box" x="20" y="30" width="150" height="48" rx="10"/><text class="txt" x="95" y="60" text-anchor="middle">Hazır</text><rect class="c54-s" x="290" y="30" width="150" height="48" rx="10"/><text class="txt" x="365" y="60" text-anchor="middle">Çalışıyor</text><rect class="box" x="560" y="30" width="150" height="48" rx="10"/><text class="txt" x="635" y="60" text-anchor="middle">Bloklu</text><rect class="box-empty" x="290" y="168" width="150" height="44" rx="10"/><text class="txt" x="365" y="196" text-anchor="middle">Askıda</text><path class="line" d="M172 44 L280.0 44.0"/><polygon class="ah" points="288,44 280.0,48.5 280.0,39.5"/><text class="lbl" x="230" y="36" text-anchor="middle">çizelgelenir</text><path class="line" d="M288 66 L180.0 66.0"/><polygon class="ah" points="172,66 180.0,61.5 180.0,70.5"/><text class="lbl" x="230" y="84" text-anchor="middle">kesilir</text><path class="line" d="M442 54 L550.0 54.0"/><polygon class="ah" points="558,54 550.0,58.5 550.0,49.5"/><text class="lbl" x="500" y="22" text-anchor="middle">bekler: kuyruk, semafor, gecikme</text><path class="line" d="M635 80 L635 128 L95 128 L95 88"/><polygon class="ah" points="95,80 90.5,89 99.5,89"/><text class="lbl" x="530" y="146" text-anchor="middle">olay ya da zaman aşımı</text><path class="line" d="M400 80 L400.0 158.0"/><polygon class="ah" points="400,166 395.5,158.0 404.5,158.0"/><text class="lbl c54-mono" x="408" y="108" text-anchor="start">vTaskSuspend</text><path class="line" d="M288 196 L60 196 L60 88"/><polygon class="ah" points="60,80 55.5,89 64.5,89"/><text class="lbl c54-mono" x="180" y="188" text-anchor="middle">vTaskResume</text></svg></div>
+          <table class="ds-deck__table c54-tbl">
+            <tbody>
+              <tr><td>Çalışıyor</td><td>Şu anda yürütülüyor; çekirdek başına bir tane</td></tr>
+              <tr><td>Hazır</td><td>Çalışabilir; daha yüksek ya da eşit öncelikli bir görev çalışıyor</td></tr>
+              <tr><td>Bloklu</td><td>Bir kuyruğu, bir semaforu ya da bir gecikmeyi bekliyor</td></tr>
+              <tr><td>Askıda</td><td>Açıkça durdurulmuş</td></tr>
+            </tbody>
+          </table>
+          <div class="ds-deck__callout"><b>Bloklu görev işlemci süresi harcamaz</b>: çizelgelenmez, çevrim tüketmez; işlemcinin uyuyabilmesi bu sayede mümkün olur. Bloklanmak yerine döngüde yoklama yapan görev bu kazancı ortadan kaldırır.</div>
+        </section>
+
+        <!-- ============ ÇİZELGELEME ============ -->
+        <section class="ds-deck__slide" data-title="Çizelgeleme İlkeleri" data-section="Çizelgeleme">
+          <p class="ds-deck__kicker">Çizelgeleme</p>
+          <h2>Çizelgeleme İlkeleri</h2>
+          <table class="ds-deck__table c54-tbl">
+            <thead><tr><th>İlke</th><th>Davranış</th></tr></thead>
+            <tbody>
+              <tr><td>Kesmeli öncelik</td><td>Hazır görevlerden en yüksek öncelikli olan çalışır. Varsayılan davranış budur ve “gerçek zamanlı” ifadesi bunu anlatır.</td></tr>
+              <tr><td>Döner sıralı (round robin)</td><td>Eşit öncelikli görevler zaman dilimlerini paylaşır.</td></tr>
+              <tr><td>İşbirlikçi (cooperative)</td><td>Görev denetimi bırakana kadar çalışır. Öngörülebilirdir; tek bir hatalı görev her şeyi kilitler.</td></tr>
+            </tbody>
+          </table>
+          <div class="ds-deck__callout c54-gap"><b>“Gerçek zamanlı” hızlı değil, öngörülebilir demektir.</b> Her seferinde 10 ms içinde yanıt veren sistem gerçek zamanlıdır. Çoğunlukla 1 ms'de yanıt verip ara sıra 50 ms süren sistem gerçek zamanlı değildir.</div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Kesmeli Bir Çizelge" data-section="Çizelgeleme">
+          <p class="ds-deck__kicker">Çizelgeleme · Adım adım</p>
+          <h2>Kesmeli Öncelik Çizelgesi</h2>
+          <p class="ds-deck__small">Çalışılmış örneğin üç görevi: <code>sensor</code> (öncelik 4, 10 tikte bir, 2 tik iş), <code>control</code> (3, 1 tik), <code>log</code> (1, 50 tiklik yazma).</p>
+          <div class="ds-deck__steps c54-steps">
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 152" role="img" aria-label="Sensör, denetim ve günlük görevlerinin 30 tiklik kesmeli öncelik çizelgesi" style="max-width:700px"><text class="txt c54-mono" x="110" y="46" text-anchor="end">sensor (4)</text><path class="grid" d="M120 41 L690 41"/><text class="txt c54-mono" x="110" y="86" text-anchor="end">control (3)</text><path class="grid" d="M120 81 L690 81"/><text class="txt c54-mono" x="110" y="126" text-anchor="end">log (1)</text><path class="grid" d="M120 121 L690 121"/><rect class="c54-s" x="120" y="28" width="38" height="26" rx="3"/><text class="lbl c54-mono" x="120" y="16" text-anchor="middle">0</text><path class="c54-want" d="M120 22 L120 146"/><text class="lbl c54-mono" x="310" y="16" text-anchor="middle">10</text><path class="c54-want" d="M310 22 L310 146"/><text class="lbl c54-mono" x="500" y="16" text-anchor="middle">20</text><path class="c54-want" d="M500 22 L500 146"/><text class="lbl c54-mono" x="690" y="16" text-anchor="middle">30</text><path class="c54-want" d="M690 22 L690 146"/><path class="c54-now" d="M158 20 L158 148"/><text class="lbl" x="698" y="16" text-anchor="start">tik</text></svg><p class="ds-deck__stepnote">Tik 0: <code>control</code> ve <code>log</code> boş kuyruklarda bloklu. <code>sensor</code> çalışır, kuyruğa bir <code>Reading</code> gönderir ve 2 tik iş yapar.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 152" role="img" aria-label="Sensör, denetim ve günlük görevlerinin 30 tiklik kesmeli öncelik çizelgesi" style="max-width:700px"><text class="txt c54-mono" x="110" y="46" text-anchor="end">sensor (4)</text><path class="grid" d="M120 41 L690 41"/><text class="txt c54-mono" x="110" y="86" text-anchor="end">control (3)</text><path class="grid" d="M120 81 L690 81"/><text class="txt c54-mono" x="110" y="126" text-anchor="end">log (1)</text><path class="grid" d="M120 121 L690 121"/><rect class="c54-s" x="120" y="28" width="38" height="26" rx="3"/><rect class="box" x="158" y="68" width="19" height="26" rx="3"/><text class="lbl c54-mono" x="120" y="16" text-anchor="middle">0</text><path class="c54-want" d="M120 22 L120 146"/><text class="lbl c54-mono" x="310" y="16" text-anchor="middle">10</text><path class="c54-want" d="M310 22 L310 146"/><text class="lbl c54-mono" x="500" y="16" text-anchor="middle">20</text><path class="c54-want" d="M500 22 L500 146"/><text class="lbl c54-mono" x="690" y="16" text-anchor="middle">30</text><path class="c54-want" d="M690 22 L690 146"/><path class="c54-now" d="M177 20 L177 148"/><text class="lbl" x="698" y="16" text-anchor="start">tik</text></svg><p class="ds-deck__stepnote"><code>sensor</code>, <code>vTaskDelayUntil</code>'de bloklanır. Kuyruk <code>control</code>'ün bloğunu kaldırmıştır: 1 tik çalışır ve okumayı günlük kuyruğuna aktarır.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 152" role="img" aria-label="Sensör, denetim ve günlük görevlerinin 30 tiklik kesmeli öncelik çizelgesi" style="max-width:700px"><text class="txt c54-mono" x="110" y="46" text-anchor="end">sensor (4)</text><path class="grid" d="M120 41 L690 41"/><text class="txt c54-mono" x="110" y="86" text-anchor="end">control (3)</text><path class="grid" d="M120 81 L690 81"/><text class="txt c54-mono" x="110" y="126" text-anchor="end">log (1)</text><path class="grid" d="M120 121 L690 121"/><rect class="c54-s" x="120" y="28" width="38" height="26" rx="3"/><rect class="box" x="158" y="68" width="19" height="26" rx="3"/><rect class="c54-log" x="177" y="108" width="133" height="26" rx="3"/><text class="lbl c54-mono" x="120" y="16" text-anchor="middle">0</text><path class="c54-want" d="M120 22 L120 146"/><text class="lbl c54-mono" x="310" y="16" text-anchor="middle">10</text><path class="c54-want" d="M310 22 L310 146"/><text class="lbl c54-mono" x="500" y="16" text-anchor="middle">20</text><path class="c54-want" d="M500 22 L500 146"/><text class="lbl c54-mono" x="690" y="16" text-anchor="middle">30</text><path class="c54-want" d="M690 22 L690 146"/><path class="c54-now" d="M310 20 L310 148"/><text class="lbl" x="698" y="16" text-anchor="start">tik</text></svg><p class="ds-deck__stepnote"><code>control</code> boş kuyruğunda bloklanır. Hazır tek görev olan <code>log</code> uzun yazmasına başlar.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 152" role="img" aria-label="Sensör, denetim ve günlük görevlerinin 30 tiklik kesmeli öncelik çizelgesi" style="max-width:700px"><text class="txt c54-mono" x="110" y="46" text-anchor="end">sensor (4)</text><path class="grid" d="M120 41 L690 41"/><text class="txt c54-mono" x="110" y="86" text-anchor="end">control (3)</text><path class="grid" d="M120 81 L690 81"/><text class="txt c54-mono" x="110" y="126" text-anchor="end">log (1)</text><path class="grid" d="M120 121 L690 121"/><rect class="c54-s" x="120" y="28" width="38" height="26" rx="3"/><rect class="box" x="158" y="68" width="19" height="26" rx="3"/><rect class="c54-log" x="177" y="108" width="133" height="26" rx="3"/><rect class="c54-s" x="310" y="28" width="38" height="26" rx="3"/><rect class="box" x="348" y="68" width="19" height="26" rx="3"/><text class="lbl c54-mono" x="120" y="16" text-anchor="middle">0</text><path class="c54-want" d="M120 22 L120 146"/><text class="lbl c54-mono" x="310" y="16" text-anchor="middle">10</text><path class="c54-want" d="M310 22 L310 146"/><text class="lbl c54-mono" x="500" y="16" text-anchor="middle">20</text><path class="c54-want" d="M500 22 L500 146"/><text class="lbl c54-mono" x="690" y="16" text-anchor="middle">30</text><path class="c54-want" d="M690 22 L690 146"/><path class="c54-now" d="M367 20 L367 148"/><text class="lbl" x="698" y="16" text-anchor="start">tik</text></svg><p class="ds-deck__stepnote">Tik 10: sensörün periyodu dolar ve <code>log</code>'u hemen <b>keser</b>; ardından <code>control</code> çalışır. Örnekler arasında tam 10 tik vardır.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 152" role="img" aria-label="Sensör, denetim ve günlük görevlerinin 30 tiklik kesmeli öncelik çizelgesi" style="max-width:700px"><text class="txt c54-mono" x="110" y="46" text-anchor="end">sensor (4)</text><path class="grid" d="M120 41 L690 41"/><text class="txt c54-mono" x="110" y="86" text-anchor="end">control (3)</text><path class="grid" d="M120 81 L690 81"/><text class="txt c54-mono" x="110" y="126" text-anchor="end">log (1)</text><path class="grid" d="M120 121 L690 121"/><rect class="c54-s" x="120" y="28" width="38" height="26" rx="3"/><rect class="box" x="158" y="68" width="19" height="26" rx="3"/><rect class="c54-log" x="177" y="108" width="133" height="26" rx="3"/><rect class="c54-s" x="310" y="28" width="38" height="26" rx="3"/><rect class="box" x="348" y="68" width="19" height="26" rx="3"/><rect class="c54-log" x="367" y="108" width="133" height="26" rx="3"/><rect class="c54-s" x="500" y="28" width="38" height="26" rx="3"/><rect class="box" x="538" y="68" width="19" height="26" rx="3"/><rect class="c54-log" x="557" y="108" width="133" height="26" rx="3"/><text class="lbl c54-mono" x="120" y="16" text-anchor="middle">0</text><path class="c54-want" d="M120 22 L120 146"/><text class="lbl c54-mono" x="310" y="16" text-anchor="middle">10</text><path class="c54-want" d="M310 22 L310 146"/><text class="lbl c54-mono" x="500" y="16" text-anchor="middle">20</text><path class="c54-want" d="M500 22 L500 146"/><text class="lbl c54-mono" x="690" y="16" text-anchor="middle">30</text><path class="c54-want" d="M690 22 L690 146"/><path class="c54-now" d="M690 20 L690 148"/><text class="lbl" x="698" y="16" text-anchor="start">tik</text></svg><p class="ds-deck__stepnote"><code>log</code> işini boşluklarda yapar. Sensör onu hiç beklemez; en kötü aralık 10 tikte kalır.</p></div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Öncelikler ve Açlık" data-section="Çizelgeleme">
+          <p class="ds-deck__kicker">Çizelgeleme</p>
+          <h2>Önceliklerin Atanması</h2>
+          <div class="ds-deck__grid ds-deck__grid--2 ds-deck__grid--roomy">
+            <div class="ds-deck__card"><span class="ds-deck__tag">Kural</span><strong>Öneme göre değil, son tarihe göre</strong>1 ms içinde yanıt vermesi gereken görev, öteki daha değerli bir iş yapsa bile 100 ms'lik görevden yüksek öncelik alır. Bu, son tarih tekdüzeli çizelgelemedir (son tarih periyoda eşitse hız tekdüzeli); sabit öncelikler için eniyi olduğu kanıtlanmıştır.</div>
+            <div class="ds-deck__card"><span class="ds-deck__tag">Hata kipi</span><strong>Açlık</strong>Hiç bloklanmayan yüksek öncelikli bir görev, altındaki görevlerin hiç çalışmasına izin vermez. Her görev bir şeyde bloklanmalıdır: bir gecikmede, bir kuyrukta ya da bir semaforda.</div>
+          </div>
+        </section>
+
+        <!-- ============ İLETİŞİM ============ -->
+        <section class="ds-deck__slide" data-title="Kuyruklar" data-section="İletişim">
+          <p class="ds-deck__kicker">İletişim</p>
+          <h2>Global Değişken Yerine Kuyruk</h2>
+<pre>QueueHandle_t q = xQueueCreate(10, <span class="kw">sizeof</span>(Reading));
+
+xQueueSend(q, &amp;reading, portMAX_DELAY);        <span class="cm">/* blocks if full  */</span>
+xQueueReceive(q, &amp;reading, portMAX_DELAY);     <span class="cm">/* blocks if empty */</span>
+
+xQueueSendFromISR(q, &amp;reading, &amp;woken);        <span class="cm">/* the ISR variant */</span></pre>
+          <ul class="ds-deck__small c54-gap">
+            <li>Görevler arasında paylaşılan bir global değişken 41. haftadaki veri yarışıdır ve burada iş parçacığı sanitizer'ı yoktur.</li>
+            <li>Kuyruk veriyi <strong>kopyalar</strong>, sahiplik el değiştirmez: gönderen tamponunu hemen yeniden kullanabilir. Kuyruk alıcının bloklanarak uyumasını da sağlar.</li>
+            <li>Bu, mutex ve koşul değişkeninin ilkelin içinde bulunduğu, 41. haftadaki üretici-tüketici düzenidir.</li>
+          </ul>
+          <div class="ds-deck__callout"><code>FromISR</code> son eki zorunludur: sıradan fonksiyonlar bloklanabilir ve bir kesme işleyicisinin içinde bloklanmak sistemi kilitler.</div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Semaforlar ve Mutex'ler" data-section="İletişim">
+          <p class="ds-deck__kicker">İletişim</p>
+          <h2>Semaforlar ve Mutex'ler</h2>
+          <table class="ds-deck__table c54-tbl">
+            <thead><tr><th>İlkel</th><th>Ne için</th></tr></thead>
+            <tbody>
+              <tr><td>İkili semafor</td><td>Sinyal vermek: bir ISR bir göreve bir şey olduğunu bildirir</td></tr>
+              <tr><td>Sayaçlı semafor</td><td>N özdeş kaynağı yönetmek</td></tr>
+              <tr><td>Mutex</td><td>Paylaşılan veriyi korumak; öncelik kalıtımı da vardır</td></tr>
+            </tbody>
+          </table>
+          <ul class="c54-gap">
+            <li>Mutex, yalnızca adı farklı bir ikili semafor değildir.</li>
+            <li>Mutex <strong>sahibini kaydeder</strong>; bir sonraki bölümdeki kalıtım mekanizmasını bu mümkün kılar.</li>
+            <li>Mutex, onu alan görev tarafından bırakılmalıdır.</li>
+          </ul>
+        </section>
+
+        <!-- ============ ÖNCELİK TERSLEMESİ ============ -->
+        <section class="ds-deck__slide" data-title="Öncelik Terslemesi" data-section="Öncelik Terslemesi">
+          <p class="ds-deck__kicker">Öncelik Terslemesi</p>
+          <h2>Öncelik Terslemesi</h2>
+          <p class="ds-deck__small">Klasik bir gerçek zamanlı sistem hatası; 1997'de Mars Pathfinder iniş aracının defalarca sıfırlanmasına yol açmasıyla tanınır.</p>
+<pre>Low  priority: takes mutex M, starts working
+Mid  priority: becomes ready, preempts Low  ← Low never finishes
+High priority: becomes ready, needs M, blocks ← waits for Low
+                                               which waits for Mid</pre>
+          <ul class="c54-gap">
+            <li>Yüksek öncelikli görev, kendisiyle ilgisi olmayan orta öncelikli bir görev yüzünden <strong>sınırsız</strong> bir süre bloklanır.</li>
+            <li>Öncelikler fiilen tersine dönmüştür.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Adım Adım Tersleme" data-section="Öncelik Terslemesi">
+          <p class="ds-deck__kicker">Öncelik Terslemesi · Adım adım</p>
+          <h2>Terslemenin Oluşumu ve Çözümü</h2>
+          <div class="ds-deck__steps c54-steps">
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 680 182" role="img" aria-label="Yüksek, orta ve düşük öncelikli üç görev için öncelik terslemesi zaman çizelgesi" style="max-width:680px"><text class="txt" x="86" y="48" text-anchor="end">Yüksek</text><path class="grid" d="M100 43 L660 43"/><text class="txt" x="86" y="90" text-anchor="end">Orta</text><path class="grid" d="M100 85 L660 85"/><text class="txt" x="86" y="132" text-anchor="end">Düşük</text><path class="grid" d="M100 127 L660 127"/><path class="axis" d="M100 20 L100 160"/><text class="lbl" x="104" y="14" text-anchor="start">zaman</text><rect class="box" x="100" y="114" width="160" height="26" rx="5"/><text class="txt c54-sm" x="180" y="131.5" text-anchor="middle">M'yi tutuyor</text></svg><p class="ds-deck__stepnote">Düşük öncelikli görev <code>M</code> mutex'ini alır ve çalışmaya başlar. Henüz bir sorun yoktur.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 680 182" role="img" aria-label="Yüksek, orta ve düşük öncelikli üç görev için öncelik terslemesi zaman çizelgesi" style="max-width:680px"><text class="txt" x="86" y="48" text-anchor="end">Yüksek</text><path class="grid" d="M100 43 L660 43"/><text class="txt" x="86" y="90" text-anchor="end">Orta</text><path class="grid" d="M100 85 L660 85"/><text class="txt" x="86" y="132" text-anchor="end">Düşük</text><path class="grid" d="M100 127 L660 127"/><path class="axis" d="M100 20 L100 160"/><text class="lbl" x="104" y="14" text-anchor="start">zaman</text><rect class="box" x="100" y="114" width="280" height="26" rx="5"/><text class="txt c54-sm" x="240" y="131.5" text-anchor="middle">M'yi tutuyor</text><rect class="c54-dash" x="260" y="30" width="120" height="26" rx="5"/><text class="lbl" x="320" y="47.5" text-anchor="middle">M'de bloklu</text></svg><p class="ds-deck__stepnote">Yüksek öncelikli görev hazır olur ve <code>M</code>'ye ihtiyaç duyar; bloklanır. Bu hâlâ olağandır: görev bir kaynağı bekler ve kaynağın sahibi çalışmaktadır.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 680 182" role="img" aria-label="Yüksek, orta ve düşük öncelikli üç görev için öncelik terslemesi zaman çizelgesi" style="max-width:680px"><text class="txt" x="86" y="48" text-anchor="end">Yüksek</text><path class="grid" d="M100 43 L660 43"/><text class="txt" x="86" y="90" text-anchor="end">Orta</text><path class="grid" d="M100 85 L660 85"/><text class="txt" x="86" y="132" text-anchor="end">Düşük</text><path class="grid" d="M100 127 L660 127"/><path class="axis" d="M100 20 L100 160"/><text class="lbl" x="104" y="14" text-anchor="start">zaman</text><rect class="box" x="100" y="114" width="280" height="26" rx="5"/><text class="txt c54-sm" x="240" y="131.5" text-anchor="middle">M'yi tutuyor</text><rect class="c54-dash" x="380" y="114" width="240" height="26" rx="5"/><text class="lbl" x="500" y="131.5" text-anchor="middle">kesildi</text><rect class="box" x="380" y="72" width="240" height="26" rx="5"/><text class="txt c54-sm" x="500" y="89.5" text-anchor="middle">çalışıyor</text><rect class="c54-dash" x="260" y="30" width="360" height="26" rx="5"/><text class="lbl" x="440" y="47.5" text-anchor="middle">M'de bloklu</text></svg><p class="ds-deck__stepnote">Şimdi orta öncelikli görev hazır olur. Düşük'ten yüksek önceliklidir, onu keser. Düşük, <code>M</code>'yi hâlâ tutarken çalışmayı bırakır.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 680 182" role="img" aria-label="Yüksek, orta ve düşük öncelikli üç görev için öncelik terslemesi zaman çizelgesi" style="max-width:680px"><text class="txt" x="86" y="48" text-anchor="end">Yüksek</text><path class="grid" d="M100 43 L660 43"/><text class="txt" x="86" y="90" text-anchor="end">Orta</text><path class="grid" d="M100 85 L660 85"/><text class="txt" x="86" y="132" text-anchor="end">Düşük</text><path class="grid" d="M100 127 L660 127"/><path class="axis" d="M100 20 L100 160"/><text class="lbl" x="104" y="14" text-anchor="start">zaman</text><rect class="box" x="100" y="114" width="280" height="26" rx="5"/><text class="txt c54-sm" x="240" y="131.5" text-anchor="middle">M'yi tutuyor</text><rect class="c54-dash" x="380" y="114" width="240" height="26" rx="5"/><text class="lbl" x="500" y="131.5" text-anchor="middle">kesildi</text><rect class="c54-s" x="380" y="72" width="240" height="26" rx="5"/><text class="txt c54-sm" x="500" y="89.5" text-anchor="middle">çalışıyor</text><rect class="c54-dashhot" x="260" y="30" width="360" height="26" rx="5"/><text class="lbl" x="440" y="47.5" text-anchor="middle">M'de bloklu</text><text class="txt c54-acc" x="380" y="172" text-anchor="middle">Yüksek, M'ye hiç dokunmayan Orta'nın arkasında bekliyor</text></svg><p class="ds-deck__stepnote"><b>Öncelik terslemesi budur.</b> En yüksek öncelikli görev en düşüğünü bekler; o da mutex ile ilgisi olmayan bir görev yüzünden çalışamaz. Orta öncelikli iş arttıkça bekleme uzar.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 680 182" role="img" aria-label="Yüksek, orta ve düşük öncelikli üç görev için öncelik terslemesi zaman çizelgesi" style="max-width:680px"><text class="txt" x="86" y="48" text-anchor="end">Yüksek</text><path class="grid" d="M100 43 L660 43"/><text class="txt" x="86" y="90" text-anchor="end">Orta</text><path class="grid" d="M100 85 L660 85"/><text class="txt" x="86" y="132" text-anchor="end">Düşük</text><path class="grid" d="M100 127 L660 127"/><path class="axis" d="M100 20 L100 160"/><text class="lbl" x="104" y="14" text-anchor="start">zaman</text><rect class="box" x="100" y="114" width="160" height="26" rx="5"/><text class="txt c54-sm" x="180" y="131.5" text-anchor="middle">M'yi tutuyor</text><rect class="c54-s" x="260" y="114" width="120" height="26" rx="5"/><text class="txt c54-sm" x="320" y="131.5" text-anchor="middle">Yüksek'i devralır</text><rect class="c54-dash" x="260" y="30" width="120" height="26" rx="5"/><text class="lbl" x="320" y="47.5" text-anchor="middle">bekliyor</text><rect class="box" x="380" y="30" width="160" height="26" rx="5"/><text class="txt c54-sm" x="460" y="47.5" text-anchor="middle">çalışıyor</text><rect class="c54-dash" x="300" y="72" width="240" height="26" rx="5"/><text class="lbl" x="420" y="89.5" text-anchor="middle">hazır</text><rect class="box" x="540" y="72" width="100" height="26" rx="5"/><text class="txt c54-sm" x="590" y="89.5" text-anchor="middle">çalışıyor</text><path class="c54-now" d="M380 22 L380 160"/><text class="txt c54-acc" x="380" y="176" text-anchor="middle">M bırakılır</text></svg><p class="ds-deck__stepnote"><b>Öncelik kalıtımı.</b> Yüksek <code>M</code>'yi beklerken sahibi Yüksek'in önceliğiyle çalışır; Orta onu kesemez. Düşük bitirir, <code>M</code>'yi bırakır, Yüksek devam eder ve Orta en son çalışır.</p></div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Öncelik Kalıtımı" data-section="Öncelik Terslemesi">
+          <p class="ds-deck__kicker">Öncelik Terslemesi</p>
+          <h2>Öncelik Kalıtımı</h2>
+          <ul>
+            <li>Yüksek öncelikli bir görev bir mutex'i beklerken mutex'in sahibi o önceliği <strong>geçici olarak devralır</strong>. Orta öncelikli görev onu kesemez ve iş kısa sürede biter.</li>
+            <li>FreeRTOS mutex'leri bunu yapar; ikili semaforlar yapmaz.</li>
+          </ul>
+          <div class="ds-deck__grid ds-deck__grid--2 c54-gap">
+            <div class="ds-deck__card"><span class="ds-deck__tag">Karşılıklı dışlama</span><strong>Mutex kullanılır</strong>Sahibi vardır; bu yüzden sahibine öncelik ödünç verebilir.</div>
+            <div class="ds-deck__card"><span class="ds-deck__tag">Sinyal</span><strong>Semafor kullanılır</strong>Sahibi ve kalıtımı yoktur: “bir şey oldu” demek için uygundur.</div>
+          </div>
+          <p class="ds-deck__foot">Diğer kurallar 41. haftadakilerle aynıdır: kilitlenmeyi önlemek için tutarlı bir kilit sırası, mümkün olduğunca kısa kritik bölgeler.</p>
+        </section>
+
+        <!-- ============ ÇALIŞILMIŞ ÖRNEK ============ -->
+        <section class="ds-deck__slide" data-title="Çalışılmış Örnek: Superloop" data-section="Çalışılmış Örnek">
+          <p class="ds-deck__kicker">Çalışılmış Örnek</p>
+          <h2>Çalışılmış Örnek: Aynı Aygıt, İki Yolla</h2>
+          <p class="ds-deck__small">Aygıt her 10 ms'de bir sensörden örnek alır, bir denetim döngüsünü günceller, yavaş bir günlük yazar ve girdiye yanıt verir. Önce superloop olarak (<code>superloop.c</code>):</p>
+<pre class="c54-sm"><span class="kw">static</span> <span class="kw">void</span> read_sensors(<span class="kw">void</span>)
+{
+    <span class="kw">uint32_t</span> now = tick_count;
+    <span class="kw">uint32_t</span> gap = now - last_sensor_tick;
+    <span class="kw">if</span> (gap &gt; sensor_worst_gap) sensor_worst_gap = gap;
+    last_sensor_tick = now;
+    sensor_runs++;
+    busy_wait(2);
+}
+
+<span class="kw">static</span> <span class="kw">void</span> update_control(<span class="kw">void</span>) { control_runs++; busy_wait(1); }
+<span class="kw">static</span> <span class="kw">void</span> write_log(<span class="kw">void</span>)      { log_runs++;     busy_wait(LOG_COST_TICKS); }
+<span class="kw">static</span> <span class="kw">void</span> handle_ui(<span class="kw">void</span>)      { ui_runs++;      busy_wait(1); }</pre>
+          <ul class="ds-deck__small c54-gap">
+            <li><code>busy_wait</code>, 1 ms'lik SysTick kesmesinin artırdığı <code>tick_count</code> verilen tik sayısı kadar ilerleyene kadar döner: gerçek iş, benzetimle.</li>
+            <li><code>read_sensors</code>, kendi iki çalışması arasındaki en büyük aralığı kaydeder.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Superloop: main ve Çıktı" data-section="Çalışılmış Örnek">
+          <p class="ds-deck__kicker">Çalışılmış Örnek</p>
+          <h2>Superloop 2000 Tik Çalışır</h2>
+<pre class="c54-sm"><span class="kw">int</span> main(<span class="kw">void</span>)
+{
+    board_init();
+    uart_puts("\n=== superloop ===\n");
+
+    <span class="kw">uint32_t</span> started = tick_count;
+    <span class="kw">while</span> (tick_count - started &lt; 2000) {     <span class="cm">/* 2 seconds */</span>
+        read_sensors();
+        update_control();
+        write_log();
+        handle_ui();
+    }</pre>
+          <div class="ds-deck__two c54-two2 c54-gap">
+            <div>
+              <p class="c54-lbl">QEMU altında çıktı (ders notundan)</p>
+<pre class="c54-con">in 2000 ticks:
+  sensor runs      : 37
+  control runs     : 37
+  log runs         : 37
+  WORST sensor gap : 54 ticks  (wanted 10)</pre>
+            </div>
+            <p class="ds-deck__small">İki yüz örnek istenirken otuz yedi örnek ve 54 tiklik en kötü aralık: döngüdeki bütün görevlerin toplamı. Hiçbir ayar bunu düzeltmez; soruna yapının kendisi yol açar.</p>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Superloop İzleme" data-section="Çalışılmış Örnek">
+          <p class="ds-deck__kicker">Çalışılmış Örnek · Adım adım kod izleme</p>
+          <h2>Kod İzleme: Superloop'ta İki Tur</h2>
+          <div class="ds-trace c54-side">
+            <div class="ds-deck__steps">
+              <div class="ds-deck__step" data-line="11" data-stack="main()" data-vars="tick_count=0; started=0; last_sensor_tick=0; sensor_worst_gap=0; sensor_runs=0"><svg class="ds-svg" viewBox="0 0 330 72" role="img" aria-label="Superloop'un şimdiye kadar kullandığı tikler: okuma, denetim, günlük, arayüz" style="max-width:330px"><path class="grid" d="M10 30 L311.6 30"/><path class="c54-now" d="M10 8 L10 52"/><text class="lbl c54-mono" x="10" y="66" text-anchor="start">tick_count = 0</text></svg><p class="ds-deck__stepnote">İzleme için döngü başlarken <code>tick_count</code>'un 0 olduğu varsayılır.</p></div>
+              <div class="ds-deck__step" data-line="12,13" data-stack="main() | read_sensors()" data-vars="tick_count=0; started=0; last_sensor_tick=0; sensor_worst_gap=0; sensor_runs=0"><svg class="ds-svg" viewBox="0 0 330 72" role="img" aria-label="Superloop'un şimdiye kadar kullandığı tikler: okuma, denetim, günlük, arayüz" style="max-width:330px"><path class="grid" d="M10 30 L311.6 30"/><path class="c54-now" d="M10 8 L10 52"/><text class="lbl c54-mono" x="10" y="66" text-anchor="start">tick_count = 0</text></svg><p class="ds-deck__stepnote">0 − 0 &lt; 2000: ilk tur <code>read_sensors</code> ile başlar.</p></div>
+              <div class="ds-deck__step" data-line="3,4" data-stack="main() | read_sensors()" data-vars="tick_count=0; started=0; now=0; gap=0; last_sensor_tick=0; sensor_worst_gap=0; sensor_runs=0"><svg class="ds-svg" viewBox="0 0 330 72" role="img" aria-label="Superloop'un şimdiye kadar kullandığı tikler: okuma, denetim, günlük, arayüz" style="max-width:330px"><path class="grid" d="M10 30 L311.6 30"/><path class="c54-now" d="M10 8 L10 52"/><text class="lbl c54-mono" x="10" y="66" text-anchor="start">tick_count = 0</text></svg><p class="ds-deck__stepnote"><code>now</code> 0'dır; <code>last_sensor_tick</code>'ten aralık 0'dır.</p></div>
+              <div class="ds-deck__step" data-line="5,6,7" data-stack="main() | read_sensors()" data-vars="tick_count=0; started=0; now=0; gap=0; last_sensor_tick=0; sensor_worst_gap=0; sensor_runs=1"><svg class="ds-svg" viewBox="0 0 330 72" role="img" aria-label="Superloop'un şimdiye kadar kullandığı tikler: okuma, denetim, günlük, arayüz" style="max-width:330px"><path class="grid" d="M10 30 L311.6 30"/><path class="c54-now" d="M10 8 L10 52"/><text class="lbl c54-mono" x="10" y="66" text-anchor="start">tick_count = 0</text></svg><p class="ds-deck__stepnote">0, en kötü aralıktan büyük değildir. Örnek sayılır.</p></div>
+              <div class="ds-deck__step" data-line="8" data-stack="main() | read_sensors() | busy_wait()" data-vars="tick_count=2; started=0; now=0; gap=0; last_sensor_tick=0; sensor_worst_gap=0; sensor_runs=1"><svg class="ds-svg" viewBox="0 0 330 72" role="img" aria-label="Superloop'un şimdiye kadar kullandığı tikler: okuma, denetim, günlük, arayüz" style="max-width:330px"><path class="grid" d="M10 30 L311.6 30"/><rect class="c54-s" x="10" y="16" width="10.4" height="28" rx="2"/><path class="c54-now" d="M20.4 8 L20.4 52"/><text class="lbl c54-mono" x="20.4" y="66" text-anchor="start">tick_count = 2</text></svg><p class="ds-deck__stepnote">Okumanın kendisi 2 tik sürer.</p></div>
+              <div class="ds-deck__step" data-line="14" data-stack="main() | update_control()" data-vars="tick_count=3; started=0; last_sensor_tick=0; sensor_worst_gap=0; sensor_runs=1"><svg class="ds-svg" viewBox="0 0 330 72" role="img" aria-label="Superloop'un şimdiye kadar kullandığı tikler: okuma, denetim, günlük, arayüz" style="max-width:330px"><path class="grid" d="M10 30 L311.6 30"/><rect class="c54-s" x="10" y="16" width="10.4" height="28" rx="2"/><rect class="box" x="20.4" y="16" width="5.2" height="28" rx="2"/><path class="c54-now" d="M25.6 8 L25.6 52"/><text class="lbl c54-mono" x="25.6" y="66" text-anchor="start">tick_count = 3</text></svg><p class="ds-deck__stepnote">Denetim güncellemesi: 1 tik.</p></div>
+              <div class="ds-deck__step" data-line="15" data-stack="main() | write_log()" data-vars="tick_count=53; started=0; last_sensor_tick=0; sensor_worst_gap=0; sensor_runs=1"><svg class="ds-svg" viewBox="0 0 330 72" role="img" aria-label="Superloop'un şimdiye kadar kullandığı tikler: okuma, denetim, günlük, arayüz" style="max-width:330px"><path class="grid" d="M10 30 L311.6 30"/><rect class="c54-s" x="10" y="16" width="10.4" height="28" rx="2"/><rect class="box" x="20.4" y="16" width="5.2" height="28" rx="2"/><rect class="c54-log" x="25.6" y="16" width="260" height="28" rx="2"/><text class="lbl" x="155.6" y="35" text-anchor="middle">günlük</text><path class="c54-now" d="M285.6 8 L285.6 52"/><text class="lbl c54-mono" x="285.6" y="66" text-anchor="end">tick_count = 53</text></svg><p class="ds-deck__stepnote">Günlük yazması: 50 tik; bu sürede başka hiçbir şey çalışmaz.</p></div>
+              <div class="ds-deck__step" data-line="16" data-stack="main() | handle_ui()" data-vars="tick_count=54; started=0; last_sensor_tick=0; sensor_worst_gap=0; sensor_runs=1"><svg class="ds-svg" viewBox="0 0 330 72" role="img" aria-label="Superloop'un şimdiye kadar kullandığı tikler: okuma, denetim, günlük, arayüz" style="max-width:330px"><path class="grid" d="M10 30 L311.6 30"/><rect class="c54-s" x="10" y="16" width="10.4" height="28" rx="2"/><rect class="box" x="20.4" y="16" width="5.2" height="28" rx="2"/><rect class="c54-log" x="25.6" y="16" width="260" height="28" rx="2"/><text class="lbl" x="155.6" y="35" text-anchor="middle">günlük</text><rect class="box" x="285.6" y="16" width="5.2" height="28" rx="2"/><path class="c54-now" d="M290.8 8 L290.8 52"/><text class="lbl c54-mono" x="290.8" y="66" text-anchor="end">tick_count = 54</text></svg><p class="ds-deck__stepnote">Arayüz: 1 tik. Bir tur 2 + 1 + 50 + 1 = 54 tik sürmüştür.</p></div>
+              <div class="ds-deck__step" data-line="12,13" data-stack="main() | read_sensors()" data-vars="tick_count=54; started=0; last_sensor_tick=0; sensor_worst_gap=0; sensor_runs=1"><svg class="ds-svg" viewBox="0 0 330 72" role="img" aria-label="Superloop'un şimdiye kadar kullandığı tikler: okuma, denetim, günlük, arayüz" style="max-width:330px"><path class="grid" d="M10 30 L311.6 30"/><rect class="c54-s" x="10" y="16" width="10.4" height="28" rx="2"/><rect class="box" x="20.4" y="16" width="5.2" height="28" rx="2"/><rect class="c54-log" x="25.6" y="16" width="260" height="28" rx="2"/><text class="lbl" x="155.6" y="35" text-anchor="middle">günlük</text><rect class="box" x="285.6" y="16" width="5.2" height="28" rx="2"/><path class="c54-now" d="M290.8 8 L290.8 52"/><text class="lbl c54-mono" x="290.8" y="66" text-anchor="end">tick_count = 54</text></svg><p class="ds-deck__stepnote">54 &lt; 2000: ikinci tur ve ancak şimdi ikinci örnek.</p></div>
+              <div class="ds-deck__step" data-line="3,4" data-stack="main() | read_sensors()" data-vars="tick_count=54; started=0; now=54; gap=54; last_sensor_tick=0; sensor_worst_gap=0; sensor_runs=1"><svg class="ds-svg" viewBox="0 0 330 72" role="img" aria-label="Superloop'un şimdiye kadar kullandığı tikler: okuma, denetim, günlük, arayüz" style="max-width:330px"><path class="grid" d="M10 30 L311.6 30"/><rect class="c54-s" x="10" y="16" width="10.4" height="28" rx="2"/><rect class="box" x="20.4" y="16" width="5.2" height="28" rx="2"/><rect class="c54-log" x="25.6" y="16" width="260" height="28" rx="2"/><text class="lbl" x="155.6" y="35" text-anchor="middle">günlük</text><rect class="box" x="285.6" y="16" width="5.2" height="28" rx="2"/><path class="c54-now" d="M290.8 8 L290.8 52"/><text class="lbl c54-mono" x="290.8" y="66" text-anchor="end">tick_count = 54</text></svg><p class="ds-deck__stepnote">Aralık 54 tiktir; sensörün istediği 10'du.</p></div>
+              <div class="ds-deck__step" data-line="5,6,7" data-stack="main() | read_sensors()" data-vars="tick_count=54; started=0; now=54; gap=54; last_sensor_tick=54; sensor_worst_gap=54; sensor_runs=2"><svg class="ds-svg" viewBox="0 0 330 72" role="img" aria-label="Superloop'un şimdiye kadar kullandığı tikler: okuma, denetim, günlük, arayüz" style="max-width:330px"><path class="grid" d="M10 30 L311.6 30"/><rect class="c54-s" x="10" y="16" width="10.4" height="28" rx="2"/><rect class="box" x="20.4" y="16" width="5.2" height="28" rx="2"/><rect class="c54-log" x="25.6" y="16" width="260" height="28" rx="2"/><text class="lbl" x="155.6" y="35" text-anchor="middle">günlük</text><rect class="box" x="285.6" y="16" width="5.2" height="28" rx="2"/><path class="c54-now" d="M290.8 8 L290.8 52"/><text class="lbl c54-mono" x="290.8" y="66" text-anchor="end">tick_count = 54</text></svg><p class="ds-deck__stepnote">En kötü aralık 54 olur ve sonraki her tur bunu yineler.</p></div>
+              <div class="ds-deck__step" data-line="8" data-stack="main() | read_sensors() | busy_wait()" data-vars="tick_count=56; started=0; now=54; gap=54; last_sensor_tick=54; sensor_worst_gap=54; sensor_runs=2"><svg class="ds-svg" viewBox="0 0 330 72" role="img" aria-label="Superloop'un şimdiye kadar kullandığı tikler: okuma, denetim, günlük, arayüz" style="max-width:330px"><path class="grid" d="M10 30 L311.6 30"/><rect class="c54-s" x="10" y="16" width="10.4" height="28" rx="2"/><rect class="box" x="20.4" y="16" width="5.2" height="28" rx="2"/><rect class="c54-log" x="25.6" y="16" width="260" height="28" rx="2"/><text class="lbl" x="155.6" y="35" text-anchor="middle">günlük</text><rect class="box" x="285.6" y="16" width="5.2" height="28" rx="2"/><rect class="c54-s" x="290.8" y="16" width="10.4" height="28" rx="2"/><path class="c54-now" d="M301.2 8 L301.2 52"/><text class="lbl c54-mono" x="301.2" y="66" text-anchor="end">tick_count = 56</text></svg><p class="ds-deck__stepnote">2000 / 54 ≈ 37 tur: QEMU 37 sensör çalışması ve 54'lük en kötü aralık bildirir.</p></div>
+            </div>
+<pre class="ds-trace__code"><span class="kw">static</span> <span class="kw">void</span> read_sensors(<span class="kw">void</span>)
+{
+    <span class="kw">uint32_t</span> now = tick_count;
+    <span class="kw">uint32_t</span> gap = now - last_sensor_tick;
+    <span class="kw">if</span> (gap &gt; sensor_worst_gap) sensor_worst_gap = gap;
+    last_sensor_tick = now;
+    sensor_runs++;
+    busy_wait(2);
+}
+
+    <span class="kw">uint32_t</span> started = tick_count;
+    <span class="kw">while</span> (tick_count - started &lt; 2000) {     <span class="cm">/* 2 seconds */</span>
+        read_sensors();
+        update_control();
+        write_log();
+        handle_ui();
+    }</pre>
+            <div class="ds-trace__col c54-colR">
+              <div class="ds-trace__vars"></div><div class="ds-trace__stack"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="rtos.c: Öncelikler ve Nesneler" data-section="Çalışılmış Örnek">
+          <p class="ds-deck__kicker">Çalışılmış Örnek</p>
+          <h2>FreeRTOS ile: Öncelikler ve Çekirdek Nesneleri</h2>
+<pre class="c54-sm"><span class="kw">#define</span> PRIO_SENSOR  4      <span class="cm">/* 10 ms deadline: highest */</span>
+<span class="kw">#define</span> PRIO_CONTROL 3
+<span class="kw">#define</span> PRIO_UI      2
+<span class="kw">#define</span> PRIO_LOG     1      <span class="cm">/* no deadline: lowest     */</span>
+
+<span class="kw">typedef</span> <span class="kw">struct</span> { <span class="kw">uint32_t</span> tick; <span class="kw">int32_t</span> value; } Reading;
+
+<span class="kw">static</span> QueueHandle_t     readings;      <span class="cm">/* sensor  → control */</span>
+<span class="kw">static</span> QueueHandle_t     log_queue;     <span class="cm">/* control → log     */</span>
+<span class="kw">static</span> SemaphoreHandle_t stats_mutex;   <span class="cm">/* a MUTEX: inheritance */</span>
+
+<span class="kw">static</span> <span class="kw">uint32_t</span> sensor_runs, control_runs, log_runs;
+<span class="kw">static</span> <span class="kw">uint32_t</span> sensor_worst_gap, last_sensor_tick;</pre>
+          <ul class="ds-deck__small c54-gap">
+            <li>Öncelikler <strong>son tarihleri</strong> izler: en kısa son tarih sensörün 10 ms'sidir, günlüğün son tarihi yoktur.</li>
+            <li>İki kuyruk <code>Reading</code> değerlerini sensörden denetime ve denetimden günlüğe taşır.</li>
+            <li>İstatistikler, kalıtımı nedeniyle seçilen bir <strong>mutex</strong> ile korunur.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Sensör Görevi" data-section="Çalışılmış Örnek">
+          <p class="ds-deck__kicker">Çalışılmış Örnek</p>
+          <h2>Sensör Görevi: Kesin 10 ms'lik Periyot</h2>
+<pre class="c54-sm c54-xs"><span class="cm">/* --- highest priority: a hard 10 ms period --- */</span>
+<span class="kw">static</span> <span class="kw">void</span> sensor_task(<span class="kw">void</span> *arg)
+{
+    (<span class="kw">void</span>)arg;
+    TickType_t last_wake = xTaskGetTickCount();
+
+    <span class="kw">for</span> (;;) {
+        <span class="kw">uint32_t</span> now = (<span class="kw">uint32_t</span>)xTaskGetTickCount();
+        <span class="kw">uint32_t</span> gap = now - last_sensor_tick;
+
+        <span class="kw">if</span> (xSemaphoreTake(stats_mutex, pdMS_TO_TICKS(5)) == pdTRUE) {
+            <span class="kw">if</span> (last_sensor_tick != 0 &amp;&amp; gap &gt; sensor_worst_gap) {
+                sensor_worst_gap = gap;
+            }
+            sensor_runs++;
+            xSemaphoreGive(stats_mutex);
+        }
+        last_sensor_tick = now;
+
+        Reading r = { .tick = now, .value = (<span class="kw">int32_t</span>)(now % 100) };
+        xQueueSend(readings, &amp;r, 0);          <span class="cm">/* never block the sensor */</span>
+
+        busy_wait(2);
+        vTaskDelayUntil(&amp;last_wake, pdMS_TO_TICKS(10));   <span class="cm">/* exact period */</span>
+    }
+}</pre>
+          <p class="ds-deck__foot"><code>xQueueSend(…, 0)</code> sensörü hiç bloklamaz; <code>vTaskDelayUntil</code> görevi, iş ne kadar sürerse sürsün, 10 tikin tam katlarında uyandırır.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Denetim ve Günlük Görevleri" data-section="Çalışılmış Örnek">
+          <p class="ds-deck__kicker">Çalışılmış Örnek</p>
+          <h2>Denetim ve Günlük: İş Gelene Kadar Bloklu</h2>
+<pre class="c54-sm"><span class="cm">/* --- blocks on the queue: costs nothing while waiting --- */</span>
+<span class="kw">static</span> <span class="kw">void</span> control_task(<span class="kw">void</span> *arg)
+{
+    (<span class="kw">void</span>)arg;
+    Reading r;
+    <span class="kw">for</span> (;;) {
+        <span class="kw">if</span> (xQueueReceive(readings, &amp;r, portMAX_DELAY) == pdTRUE) {
+            <span class="kw">if</span> (xSemaphoreTake(stats_mutex, portMAX_DELAY) == pdTRUE) {
+                control_runs++;
+                xSemaphoreGive(stats_mutex);
+            }
+            busy_wait(1);
+            xQueueSend(log_queue, &amp;r, 0);     <span class="cm">/* drop if the log is behind */</span>
+        }
+    }
+}</pre>
+          <ul class="ds-deck__small c54-gap">
+            <li><code>control_task</code> kuyrukta bloklanır; beklerken işlemci süresi harcamaz. Günlük geride kalırsa okuma beklenmez, atılır.</li>
+            <li><code>log_task</code> aynı biçimdedir: <code>log_queue</code>'dan alır ve öncelik 1'de <code>busy_wait(50)</code> çağırır. Sürekli kesilir; doğru olan da budur.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="RTOS: main ve Çıktı" data-section="Çalışılmış Örnek">
+          <p class="ds-deck__kicker">Çalışılmış Örnek</p>
+          <h2>Çizelgeleyicinin Başlatılması</h2>
+<pre class="c54-sm"><span class="kw">int</span> main(<span class="kw">void</span>)
+{
+    board_init();
+
+    readings    = xQueueCreate(8, <span class="kw">sizeof</span>(Reading));
+    log_queue   = xQueueCreate(8, <span class="kw">sizeof</span>(Reading));
+    stats_mutex = xSemaphoreCreateMutex();      <span class="cm">/* MUTEX, not a semaphore */</span>
+
+    xTaskCreate(sensor_task,  "sensor",  256, <span class="kw">NULL</span>, PRIO_SENSOR,  <span class="kw">NULL</span>);
+    xTaskCreate(control_task, "control", 256, <span class="kw">NULL</span>, PRIO_CONTROL, <span class="kw">NULL</span>);
+    xTaskCreate(log_task,     "log",     256, <span class="kw">NULL</span>, PRIO_LOG,     <span class="kw">NULL</span>);
+    xTaskCreate(report_task,  "report",  256, <span class="kw">NULL</span>, PRIO_UI,      <span class="kw">NULL</span>);
+
+    vTaskStartScheduler();                       <span class="cm">/* never returns */</span>
+    <span class="kw">for</span> (;;) { }
+}</pre>
+          <div class="ds-deck__two c54-two2 c54-gap">
+            <div>
+              <p class="c54-lbl">QEMU altında çıktı (ders notundan)</p>
+<pre class="c54-con">=== FreeRTOS, same work ===
+in 2000 ticks:
+  sensor runs      : 199
+  control runs     : 199
+  log runs         : 38
+  WORST sensor gap : 10 ticks  (wanted 10)</pre>
+            </div>
+            <p class="ds-deck__small"><code>report_task</code> (öncelik 2) 2000 tik uyur ve sayaçları yazar. Sensör artık her seferinde son tarihini tutturur.</p>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Sayıların Anlamı" data-section="Çalışılmış Örnek">
+          <p class="ds-deck__kicker">Çalışılmış Örnek</p>
+          <h2>Sayıların Anlamı</h2>
+          <div class="ds-deck__two c54-two2">
+            <div>
+              <p class="c54-lbl">2000 tikte sensör örnekleri</p>
+              <div class="c54-fig"><svg class="ds-svg" viewBox="0 0 360 88" role="img" aria-label="Superloop ve FreeRTOS: sensör örnekleri 37'ye karşı 199, en kötü sensör aralığı 54'e karşı 10 tik" style="max-width:360px"><text class="txt" x="90" y="29" text-anchor="end">superloop</text><rect class="c54-barhot" x="100" y="12" width="27.8894" height="26" rx="4"/><text class="lbl" x="135.889" y="30" text-anchor="start">37 </text><text class="txt" x="90" y="67" text-anchor="end">RTOS</text><rect class="c54-bar" x="100" y="50" width="150" height="26" rx="4"/><text class="lbl" x="258" y="68" text-anchor="start">199 </text></svg></div>
+            </div>
+            <div>
+              <p class="c54-lbl">En kötü sensör aralığı (tik)</p>
+              <div class="c54-fig"><svg class="ds-svg" viewBox="0 0 360 88" role="img" aria-label="Superloop ve FreeRTOS: sensör örnekleri 37'ye karşı 199, en kötü sensör aralığı 54'e karşı 10 tik" style="max-width:360px"><text class="txt" x="90" y="29" text-anchor="end">superloop</text><rect class="c54-barhot" x="100" y="12" width="150" height="26" rx="4"/><text class="lbl" x="258" y="30" text-anchor="start">54 </text><text class="txt" x="90" y="67" text-anchor="end">RTOS</text><rect class="c54-bar" x="100" y="50" width="27.7778" height="26" rx="4"/><text class="lbl" x="135.778" y="68" text-anchor="start">10 </text></svg></div>
+            </div>
+          </div>
+          <table class="ds-deck__table c54-tbl c54-gap">
+            <thead><tr><th></th><th>Superloop</th><th>RTOS</th></tr></thead>
+            <tbody>
+              <tr><td>Günlük yazmaları</td><td>37</td><td>38</td></tr>
+              <tr><td>RAM ek yükü</td><td>0</td><td>~5,5 KB yığın ve çekirdek nesnesi</td></tr>
+              <tr><td>Flash ek yükü</td><td>0</td><td>~13 KB</td></tr>
+            </tbody>
+          </table>
+          <p class="ds-deck__foot">Günlük aynı işi boşluklarda yapar. Ders notundaki ölçüm: <code>.text</code> yaklaşık 14 KB, superloop'ta 1 KB; <code>-Os</code>, FreeRTOS V11.3.3, configASSERT ve yığın denetimi açık. QEMU, 16 KB'lık heap için <code>free heap: 10880 bytes</code> bildirir.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Deney: Öncelik Terslemesi" data-section="Çalışılmış Örnek">
+          <p class="ds-deck__kicker">Çalışılmış Örnek · Deney</p>
+          <h2>Deney: Öncelik Terslemesine Yol Açma</h2>
+<pre class="c54-sm">stats_mutex = xSemaphoreCreateBinary();          <span class="cm">/* NO inheritance */</span>
+xSemaphoreGive(stats_mutex);
+
+<span class="kw">static</span> <span class="kw">void</span> greedy_task(<span class="kw">void</span> *arg)
+{
+    (<span class="kw">void</span>)arg;
+    <span class="kw">for</span> (;;) { busy_wait(30); vTaskDelay(1); }    <span class="cm">/* mid priority */</span>
+}
+xTaskCreate(greedy_task, "greedy", 256, <span class="kw">NULL</span>, PRIO_CONTROL, <span class="kw">NULL</span>);</pre>
+          <ul class="ds-deck__small c54-gap">
+            <li>Mutex bir ikili semaforla değiştirilir ve neredeyse hiç bloklanmayan (30 tik iş, ardından 1 tiklik gecikme) orta öncelikli bir görev eklenir. Sensör artık günlük görevini bekler; <code>greedy_task</code> ise günlük görevinin çalışmasını engeller.</li>
+            <li>Kod yazıldığı hâliyle <code>sensor_task</code> semaforu 5 ms'lik zaman aşımıyla alır ve aralığı yalnızca alma başarılıysa kaydeder; rapor 10 civarında kalır. <code>portMAX_DELAY</code> ile alınırsa aralık 40'a ya da daha fazlasına çıkar.</li>
+            <li>Tek satır geri değiştirilirse (<code>xSemaphoreCreateMutex()</code>) aralık 10'a döner.</li>
+          </ul>
+          <p class="ds-deck__foot">Sonuçlar ders notunda bildirildiği gibidir (QEMU, FreeRTOS V11.3.3).</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Derleme ve Yığın Ölçümü" data-section="Çalışılmış Örnek">
+          <p class="ds-deck__kicker">Çalışılmış Örnek</p>
+          <h2>Derleme ve Yığınları Ölçme</h2>
+<pre class="c54-sm">git clone --depth 1 --branch V11.3.3 https://github.com/FreeRTOS/FreeRTOS-Kernel
+make rtos.elf FREERTOS=$PWD/FreeRTOS-Kernel
+make run-rtos FREERTOS=$PWD/FreeRTOS-Kernel</pre>
+          <ul class="ds-deck__small c54-gap">
+            <li>Makefile <code>rtos.c</code>'yi çekirdekle, Cortex-M3 portuyla ve <code>heap_4.c</code> ile bağlar. <code>FreeRTOSConfig.h</code>, QEMU'nun 12,5 MHz saatinden 1 ms'lik tik elde eder ve portun işleyicilerini vektör tablosundaki adlara bağlar.</li>
+          </ul>
+<pre class="c54-sm c54-gap">uxTaskGetStackHighWaterMark(handle)   <span class="cm">/* words still unused, ever */</span></pre>
+          <ul class="ds-deck__small c54-gap">
+            <li>En kötü durum iş yükü çalıştırılır ve her görev denetlenir. Sıfıra yakın değer: yığın komşusuna hata vermeden taşmak üzere. Büyük değer: RAM boşa gidiyor. 52. haftadaki yığın boyamanın çekirdekteki hâli.</li>
+            <li><code>configCHECK_FOR_STACK_OVERFLOW 2</code> ve <code>vApplicationStackOverflowHook</code> sayesinde çekirdek belleği sessizce bozmak yerine taşmayı bildirir (görevin adı UART'a yazılır).</li>
+          </ul>
+        </section>
+
+        <!-- ============ TASARIM SEÇİMİ ============ -->
+        <section class="ds-deck__slide" data-title="Tasarım Seçimi" data-section="Tasarım Seçimi">
+          <p class="ds-deck__kicker">Tasarım Seçimi</p>
+          <h2>Superloop, RTOS ya da Olay Döngüsü</h2>
+          <table class="ds-deck__table c54-tbl">
+            <thead><tr><th>Superloop</th><th>RTOS</th><th>Olay döngüsü</th></tr></thead>
+            <tbody>
+              <tr><td>Her şey kısa</td><td>Karışık son tarihler, bazı uzun işler</td><td>Çok sayıda G/Ç kaynağı, tek çekirdek</td></tr>
+              <tr><td>Eşzamanlılık hatası oluşamaz</td><td>41. haftanın her tehlikesi geri döner</td><td>Kilitleme yok; durum makineleri</td></tr>
+              <tr><td>Ek yük yok</td><td>~10–15 KB ve görev başına yığın</td><td>Küçük</td></tr>
+              <tr><td>Çözümlemesi çok kolay</td><td>Öncelik çözümlemesi gerekir</td><td>Açık durum gerekir</td></tr>
+              <tr><td>Çoğu küçük aygıt</td><td>Motor denetimi, protokol yığınları</td><td>Ağ sunucuları (47. hafta)</td></tr>
+            </tbody>
+          </table>
+          <div class="ds-deck__callout c54-gap"><b>Tasarıma superloop ile başlanır.</b> RTOS'a, superloop'un bir son tarihi kaçırdığı bu haftadaki ölçümde olduğu gibi gösterilebildiğinde geçilir; daha önce geçilmez.</div>
+        </section>
+
+        <!-- ============ SIK YAPILAN HATALAR ============ -->
+        <section class="ds-deck__slide" data-title="Sık Yapılan Hatalar" data-section="Sık Yapılan Hatalar">
+          <p class="ds-deck__kicker">Sık Yapılan Hatalar</p>
+          <h2>Sık Yapılan Hatalar</h2>
+          <table class="ds-deck__table c54-tbl">
+            <thead><tr><th>Hata</th><th>Ne olur</th><th>Çözüm</th></tr></thead>
+            <tbody>
+              <tr><td>Karşılıklı dışlama için ikili semafor</td><td>Kalıtım yok; tersleme</td><td>Mutex kullanmak</td></tr>
+              <tr><td>Hiç bloklanmayan yüksek öncelikli görev</td><td>Altındaki her şey aç kalır</td><td>Her görev bir şeyde bloklanır</td></tr>
+              <tr><td>Çok küçük yığın</td><td>Komşu görevin belleği sessizce bozulur</td><td>Doluluk işaretleri, taşma kancası</td></tr>
+              <tr><td>ISR içinde bloklayan çağrılar</td><td>Kilitlenme</td><td><code>FromISR</code> sürümleri</td></tr>
+              <tr><td>Kuyruk yerine global değişken</td><td>Veri yarışı, sanitizer yok</td><td>Kuyruklar kopyalar; kuyruk kullanmak</td></tr>
+              <tr><td>İki mutex'i farklı sıralarla almak</td><td>Kilitlenme (41. hafta)</td><td>Tutarlı bir kilit sırası</td></tr>
+              <tr><td>Periyodik görev için <code>vTaskDelay</code></td><td>Periyot, yürütme süresi kadar kayar</td><td><code>vTaskDelayUntil</code></td></tr>
+              <tr><td>Önceliklerin öneme göre atanması</td><td>Son tarihler kaçırılır</td><td>Son tarihe göre: en kısası en yüksek</td></tr>
+              <tr><td>Varsayılan olarak RTOS</td><td>Gereksiz 10–15 KB ve yeni bir hata sınıfı</td><td>Önce superloop ölçülür</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <!-- ============ KENDİN DENE ============ -->
+        <section class="ds-deck__slide" data-title="Kendin Dene: Elle Çizelge" data-section="Kendin Dene">
+          <p class="ds-deck__kicker">Kendin Dene</p>
+          <h2>Kendin Dene: Elle Çizelgeleme</h2>
+          <p class="ds-deck__small">Kesmeli öncelik çizelgelemesi, tik tik. Üç görev de tik 0'da hazırdır.</p>
+          <table class="ds-deck__table c54-tbl">
+            <thead><tr><th>Görev</th><th>Öncelik</th><th>Serbest bırakılma</th><th>Her seferdeki iş</th></tr></thead>
+            <tbody>
+              <tr><td>A</td><td>3</td><td>10 tikte bir</td><td>3 tik</td></tr>
+              <tr><td>B</td><td>2</td><td>20 tikte bir</td><td>4 tik</td></tr>
+              <tr><td>C</td><td>1</td><td>her zaman hazır</td><td>hiç bloklanmaz</td></tr>
+            </tbody>
+          </table>
+          <ol class="ds-deck__small c54-gap">
+            <li>0'dan 20'ye kadar her tikte hangi görev çalışır?</li>
+            <li>B ilk işini ne zaman bitirir?</li>
+            <li>A ile B'nin öncelikleri değiştirilirse A ilk işini ne zaman bitirir? Hangi atama son tarih kuralına uyar?</li>
+          </ol>
+          <details class="ds-deck__answers">
+            <summary>Cevapları göster</summary>
+            <ol>
+              <li>A 0–3, B 3–7, C 7–10, A 10–13, C 13–20. En düşük öncelikli C yine de boşluklarda çalışır; çünkü A ve B işleri bitince bloklanır.</li>
+              <li>Tik 7'de.</li>
+              <li>B 0–4, A 4–7: A 7'de bitirir; 10 tiklik periyodunun içinde kalır, ama yanıt süresi 3'ten 7'ye çıkar. Son tarihi kısa olan A'dır; yüksek öncelik A'ya verilmelidir.</li>
+            </ol>
+          </details>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Kendin Dene: Kavramlar" data-section="Kendin Dene">
+          <p class="ds-deck__kicker">Kendin Dene</p>
+          <h2>Kendin Dene: Kavramlar</h2>
+          <ol class="ds-deck__small">
+            <li>Her iş için hangi ilkel uygundur: (a) UART ISR'si bir göreve bir satırın geldiğini bildirir; (b) üç görev tek bir istatistik yapısını günceller; (c) üç özdeş DMA kanalı paylaşılır?</li>
+            <li>Periyodik bir görev 2 tik çalışıp <code>vTaskDelay(10)</code> çağırıyor. Gerçek periyodu nedir, çözüm nedir?</li>
+            <li>Bir ISR <code>xQueueSend(q, &amp;r, portMAX_DELAY)</code> çağırıyor. Ne ters gidebilir?</li>
+            <li>Superloop'un bölünmüş sürümünde <code>log_to_flash</code>, her turda 5 ms yazan bir durum makinesine dönüşüyor. En kötü sensör aralığı şimdi nedir?</li>
+          </ol>
+          <details class="ds-deck__answers">
+            <summary>Cevapları göster</summary>
+            <ol>
+              <li>(a) İkili semafor (sinyal). (b) Mutex (paylaşılan veri, kalıtımla). (c) Sayacı 3 olan sayaçlı semafor.</li>
+              <li>Yaklaşık 12 tik: gecikme işten sonra başladığı için periyot yürütme süresi kadar kayar. <code>vTaskDelayUntil</code> kullanılır.</li>
+              <li>Kuyruk doluysa çağrı kesme işleyicisinin içinde bloklanır ve sistem kilitlenir. <code>xQueueSendFromISR</code> kullanılır.</li>
+              <li>2 + 1 + 5 + 1 = 9 ms; çizelgeleyici olmadan 10 ms'lik son tarihin içinde.</li>
+            </ol>
+          </details>
+        </section>
+
+        <!-- ============ ÖZET ============ -->
+        <section class="ds-deck__slide" data-title="Özet" data-section="Özet">
+          <p class="ds-deck__kicker">Özet</p>
+          <h2>Özet</h2>
+          <ul>
+            <li>Superloop'ta bir görevin yanıt süresi bütün görevlerin toplamıdır; tek bir yavaş iş ötekilerin hepsini geciktirir.</li>
+            <li>RTOS her göreve bir yığın verir; <strong>hazır görevlerin en yüksek öncelikli olanı</strong> çalışır, bloklu görev işlemci süresi harcamaz.</li>
+            <li>Gerçek zamanlı <strong>öngörülebilir</strong> demektir. Öncelikler son tarihe göre atanır; her görev bir şeyde bloklanmalıdır.</li>
+            <li>Görevler <strong>kuyruklarla</strong> (veriyi kopyalar) ve semaforlarla haberleşir; ISR'ler <code>FromISR</code> çağrılarını kullanır.</li>
+            <li><strong>Öncelik terslemesi</strong>, ilgisiz bir görevin arkasında sınırsız beklemektir; mutex'in kalıtımı bunu çözer, ikili semaforda kalıtım yoktur.</li>
+            <li>Tasarıma superloop ile başlanır; ölçülmüş bir son tarih kaçırıldığında RTOS'a geçilir.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Kaynaklar" data-section="Özet">
+          <p class="ds-deck__kicker">Özet</p>
+          <h2>Kaynaklar</h2>
+          <ul>
+            <li>R. Barry, <em>Mastering the FreeRTOS Real Time Kernel: A Hands-On Tutorial Guide</em>, FreeRTOS.org.</li>
+            <li>FreeRTOS Kernel V11.3.3 API başvurusu (<code>xTaskCreate</code>, <code>xQueueSend</code>, <code>xSemaphoreCreateMutex</code>).</li>
+            <li>C. L. Liu ve J. W. Layland, “Scheduling Algorithms for Multiprogramming in a Hard-Real-Time Environment,” <em>Journal of the ACM</em> 20(1), 1973.</li>
+            <li>L. Sha, R. Rajkumar ve J. P. Lehoczky, “Priority Inheritance Protocols: An Approach to Real-Time Synchronization,” <em>IEEE Transactions on Computers</em> 39(9), 1990.</li>
+            <li>G. Reeves, “What Really Happened on Mars?”, Mars Pathfinder sıfırlanmalarının anlatımı, 1997.</li>
+            <li>ISO/IEC 9899:2018, <em>Programming languages — C</em> (C17).</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide ds-deck__slide--title" data-title="Son" data-section="">
+          <h1>Son</h1>
+          <div class="ds-deck__subtitle">Hafta 54: Gerçek Zamanlı İşletim Sistemleri</div>
+          <small>Sonraki sunum: <a href="Hafta_55_Gomulu_Hata_Ayiklama.html">Hafta 55: Gömülü Sistemlerde Hata Ayıklama ve Test</a> · <a href="../Hafta_54_Gercek_Zamanli_Isletim_Sistemleri.html">Ders notu</a> · <a href="../Sozluk.html">Terim sözlüğü</a> · <a href="https://github.com/sercankulcu/programming-with-c/tree/main/week54_real_time_operating_systems">Haftanın kodu</a></small>
+        </section>
+
+      </div>
+
+      <div class="ds-deck__bar">
+        <button class="ds-deck__button" type="button" id="ds-deck-prev" aria-label="Önceki slayt">←</button>
+        <span class="ds-deck__counter" id="ds-deck-counter">1 / 1</span>
+        <button class="ds-deck__button" type="button" id="ds-deck-next" aria-label="Sonraki slayt">→</button>
+        <span class="ds-deck__section" id="ds-deck-section">Sercan KÜLCÜ, Tüm hakları saklıdır.</span>
+        <select class="ds-deck__select" id="ds-deck-jump" aria-label="Slayta git"></select>
+        <button class="ds-deck__button" type="button" id="ds-deck-full" aria-label="Tam ekran">⛶</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../slides/deck/deck.js"></script>

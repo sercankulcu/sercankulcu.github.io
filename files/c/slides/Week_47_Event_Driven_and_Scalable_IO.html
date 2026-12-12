@@ -1,0 +1,731 @@
+---
+layout: without-sidebar
+title: "Week 47: Event-Driven and Scalable I/O"
+permalink: /files/c/slides/Week_47_Event_Driven_and_Scalable_IO.html
+excerpt: "Programming with C, Week 47 slides: non-blocking descriptors and EAGAIN, select, poll and epoll, an event loop with per-connection state, timers and signals, event loops versus thread pools."
+lang: en
+hreflang:
+  tr: /files/c/sunumlar/Hafta_47_Olay_Gudumlu_GC.html
+  en: /files/c/slides/Week_47_Event_Driven_and_Scalable_IO.html
+seo_title: "Week 47: Event-Driven and Scalable I/O · Programming with C Slides"
+og_image: https://sercankulcu.github.io/courses-pdfs/covers/programming-with-c.jpg
+resource: "Presentation"
+course:
+  name: "Programming with C"
+  url: "/teaching/programming-with-c/?lang=en"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="deck/deck.css">
+<style>
+.ds-deck .c47-mono { font-family: ui-monospace, Consolas, monospace; }
+.ds-deck .ds-svg .c47-cell { fill: var(--ds-node); stroke: var(--ds-border); stroke-width: 1; }
+.ds-deck .ds-svg .c47-scanned { stroke: var(--ds-accent); stroke-width: 1.6; }
+.ds-deck .ds-svg .c47-sweep { stroke: var(--ds-accent); stroke-width: 2; fill: none; }
+.ds-deck .ds-svg .c47-sweepah { fill: var(--ds-accent); }
+.ds-deck .ds-svg .c47-wait { fill: var(--ds-surface-strong); stroke: var(--ds-border); stroke-width: 1.2; stroke-dasharray: 4 3; }
+.ds-deck .ds-svg .c47-seg { fill: var(--ds-node); stroke: var(--ds-link); stroke-width: 1.5; }
+.ds-deck .ds-svg .c47-hot { fill: var(--ds-hot); stroke: var(--ds-accent); stroke-width: 2.5; stroke-dasharray: none; }
+.ds-deck .ds-svg .c47-dot { fill: var(--ds-link); }
+.ds-deck .ds-svg .c47-dothot { fill: var(--ds-accent); }
+.ds-deck .ds-svg .c47-dotfuture { fill: none; stroke: var(--ds-border); stroke-width: 1.5; }
+.ds-deck .ds-svg .c47-disp { stroke: var(--ds-border); stroke-width: 1.5; stroke-dasharray: 3 3; fill: none; }
+.ds-deck .ds-svg .c47-disphot { stroke: var(--ds-accent); stroke-width: 2.5; stroke-dasharray: none; }
+.ds-deck .ds-svg .c47-dispfuture { opacity: 0; }
+.ds-deck .ds-deck__slide pre.c47-con { border-style: dashed; background: var(--ds-surface-strong); font-size: 13px; line-height: 1.4; white-space: pre-wrap; }
+.ds-deck .c47-lbl { margin: 0 0 3px; color: var(--ds-muted); font-size: 12.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.ds-deck .c47-lbl code { text-transform: none; letter-spacing: 0; }
+.ds-deck .c47-gap { margin-top: 10px; }
+.ds-deck .c47-fig { display: flex; justify-content: center; margin: 6px 0 4px; }
+.ds-deck .c47-fig svg { width: 100%; height: auto; }
+.ds-deck .c47-steps .ds-deck__step { text-align: center; }
+.ds-deck .c47-steps .ds-deck__step svg { display: block; margin: 0 auto; width: 100%; height: auto; }
+.ds-deck .ds-deck__slide pre.c47-sm { font-size: 12.5px; line-height: 1.38; }
+.ds-deck .ds-deck__slide pre.c47-big { font-size: 15px; line-height: 1.5; }
+.ds-deck .ds-deck__slide pre.c47-xs { font-size: 11.5px; line-height: 1.34; }
+.ds-deck .ds-deck__slide pre.c47-mid { font-size: 13px; line-height: 1.42; }
+.ds-deck .ds-deck__two.c47-side { grid-template-columns: minmax(0, 1fr) 215px; }
+.ds-deck .c47-tbl td:first-child { white-space: nowrap; }
+.ds-deck .ds-trace.c47-trace { grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); }
+.ds-deck .ds-deck__slide .c47-trace pre.ds-trace__code { font-size: 11.5px; line-height: 1.34; max-height: 330px; }
+.ds-deck .ds-deck__card.c47-c { padding: 9px 12px; font-size: 15px; }
+.ds-deck .ds-deck__card.c47-c pre { margin-top: 6px; padding: 6px 8px; font-size: 12.5px; }
+.ds-deck .c47-ok { color: var(--ds-good); font-weight: 700; }
+.ds-deck .c47-no { color: var(--ds-bad); font-weight: 700; }
+</style>
+
+<div class="ds-deck" id="ds-deck" lang="en">
+  <div class="ds-deck__screen" id="ds-deck-screen" tabindex="0" aria-roledescription="slide deck" aria-label="Week 47: Event-Driven and Scalable I/O slides">
+    <div class="ds-deck__stage" id="ds-deck-stage">
+      <div class="ds-deck__progress" aria-hidden="true"><span id="ds-deck-progress"></span></div>
+
+      <div class="ds-deck__viewport" aria-live="polite">
+
+        <!-- ============ TITLE ============ -->
+        <section class="ds-deck__slide ds-deck__slide--title" data-title="Week 47: Event-Driven and Scalable I/O" data-section="">
+          <h1>Week 47: Event-Driven and Scalable I/O</h1>
+          <div class="ds-deck__subtitle">Programming with C</div>
+          <div class="ds-deck__agenda" aria-label="Contents of the week">
+            <span>Why blocking does not scale</span><span>Non-blocking descriptors</span><span>select, poll, epoll</span>
+            <span>Structuring the loop</span><span>Timers and signals</span><span>The week 40 server, rewritten</span><span>Event loop or thread pool?</span>
+          </div>
+          <small>Sercan KÜLCÜ · Giresun University</small>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Learning Outcomes" data-section="Introduction">
+          <p class="ds-deck__kicker">Introduction</p>
+          <h2>Learning Outcomes</h2>
+          <div class="ds-deck__grid ds-deck__grid--2">
+            <div class="ds-deck__card"><strong>Non-blocking I/O</strong><p>Make a descriptor non-blocking and handle <code>EAGAIN</code> correctly.</p></div>
+            <div class="ds-deck__card"><strong>Multiplexers</strong><p>Choose between <code>select</code>, <code>poll</code>, and <code>epoll</code>, and say why the complexity differs.</p></div>
+            <div class="ds-deck__card"><strong>The loop</strong><p>Structure an event loop with per-connection state.</p></div>
+            <div class="ds-deck__card"><strong>Timers and signals</strong><p>Handle timers and signals inside the loop rather than outside it.</p></div>
+            <div class="ds-deck__card"><strong>Thread pools</strong><p>Say when a thread pool is the better answer.</p></div>
+            <div class="ds-deck__card"><strong>Code</strong><p>This week's programs and experiments: the <a href="https://github.com/sercankulcu/programming-with-c/tree/main/week47_event_driven_and_scalable_i_o">week47 folder</a> (with a Makefile).</p></div>
+          </div>
+          <p class="ds-deck__foot"><code>epoll</code>, <code>fcntl</code>, and sockets are POSIX/Linux interfaces. The server programs on these slides were compiled for a Linux target; run outputs are taken from the lecture notes.</p>
+        </section>
+
+        <!-- ============ WHY BLOCKING DOES NOT SCALE ============ -->
+        <section class="ds-deck__slide" data-title="The Cost of One Thread per Connection" data-section="Why Blocking Does Not Scale">
+          <p class="ds-deck__kicker">Why Blocking Does Not Scale</p>
+          <h2>The Cost of One Thread per Connection</h2>
+          <ul>
+            <li>A blocking <code>read</code> suspends the calling thread until data arrives. With one thread per connection that is fine: the thread has nothing else to do.</li>
+            <li>The week 40 server forks a process per connection: simple, and hopeless past a few thousand clients.</li>
+          </ul>
+          <table class="ds-deck__table c47-tbl c47-gap">
+            <thead><tr><th>Model</th><th>Per connection</th><th>Practical ceiling</th></tr></thead>
+            <tbody>
+              <tr><td>Process per connection</td><td>~1 MB plus a <code>fork</code></td><td>a few thousand</td></tr>
+              <tr><td>Thread per connection</td><td>~8 MB of stack reserved, plus scheduling</td><td>tens of thousands</td></tr>
+              <tr><td>Event loop</td><td>a few hundred bytes of state</td><td>hundreds of thousands</td></tr>
+            </tbody>
+          </table>
+          <p class="ds-deck__foot">Memory is only half of it. Ten thousand runnable threads make the scheduler's work proportional to the connection count, and every context switch costs cache locality: week 34's subject at the operating system's scale.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Turning the Problem Inside Out" data-section="Why Blocking Does Not Scale">
+          <p class="ds-deck__kicker">Why Blocking Does Not Scale · Step by step</p>
+          <h2>Turning the Problem Inside Out</h2>
+          <p class="ds-deck__small">Instead of waiting for one descriptor, ask the kernel which of these are ready, service exactly those, then ask again.</p>
+          <div class="ds-deck__steps c47-steps">
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 236" role="img" aria-label="Timeline of an event loop: one thread waits in epoll_wait, services the ready descriptors one after another, and waits again" style="max-width:700px"><text class="lbl c47-mono" x="92" y="28" text-anchor="end">listener</text><path class="grid" d="M104 24 L712 24"/><text class="lbl c47-mono" x="92" y="58" text-anchor="end">fd 5</text><path class="grid" d="M104 54 L712 54"/><text class="lbl c47-mono" x="92" y="88" text-anchor="end">fd 6</text><path class="grid" d="M104 84 L712 84"/><text class="lbl c47-mono" x="92" y="118" text-anchor="end">fd 7</text><path class="grid" d="M104 114 L712 114"/><text class="lbl c47-mono" x="92" y="148" text-anchor="end">wake[0]</text><path class="grid" d="M104 144 L712 144"/><circle class="c47-dot c47-dotfuture" cx="262" cy="54" r="7"/><circle class="c47-dot c47-dotfuture" cx="262" cy="114" r="7"/><circle class="c47-dot c47-dotfuture" cx="492" cy="24" r="7"/><path class="c47-disp c47-dispfuture" d="M300 62 L300 172"/><path class="c47-disp c47-dispfuture" d="M370 122 L370 172"/><path class="c47-disp c47-dispfuture" d="M546 32 L546 172"/><text class="txt" x="92" y="194" text-anchor="end">thread</text><rect class="c47-wait c47-hot" x="104" y="174" width="162" height="34" rx="6"/><text class="lbl c47-mono" x="185" y="196" text-anchor="middle">epoll_wait</text><rect class="c47-seg" x="266" y="174" width="70" height="34" rx="6"/><text class="lbl c47-mono" x="301" y="196" text-anchor="middle">fd 5</text><rect class="c47-seg" x="336" y="174" width="70" height="34" rx="6"/><text class="lbl c47-mono" x="371" y="196" text-anchor="middle">fd 7</text><rect class="c47-wait" x="406" y="174" width="90" height="34" rx="6"/><text class="lbl c47-mono" x="451" y="196" text-anchor="middle">epoll_wait</text><rect class="c47-seg" x="496" y="174" width="100" height="34" rx="6"/><text class="lbl c47-mono" x="546" y="196" text-anchor="middle">accept_new</text><rect class="c47-wait" x="596" y="174" width="116" height="34" rx="6"/><text class="lbl c47-mono" x="654" y="196" text-anchor="middle">epoll_wait</text><text class="lbl" x="712" y="228" text-anchor="end">time →</text></svg><p class="ds-deck__stepnote">One thread sleeps in <code>epoll_wait</code>. Nothing is ready, so it uses no CPU.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 236" role="img" aria-label="Timeline of an event loop: one thread waits in epoll_wait, services the ready descriptors one after another, and waits again" style="max-width:700px"><text class="lbl c47-mono" x="92" y="28" text-anchor="end">listener</text><path class="grid" d="M104 24 L712 24"/><text class="lbl c47-mono" x="92" y="58" text-anchor="end">fd 5</text><path class="grid" d="M104 54 L712 54"/><text class="lbl c47-mono" x="92" y="88" text-anchor="end">fd 6</text><path class="grid" d="M104 84 L712 84"/><text class="lbl c47-mono" x="92" y="118" text-anchor="end">fd 7</text><path class="grid" d="M104 114 L712 114"/><text class="lbl c47-mono" x="92" y="148" text-anchor="end">wake[0]</text><path class="grid" d="M104 144 L712 144"/><circle class="c47-dot c47-dothot" cx="262" cy="54" r="7"/><circle class="c47-dot c47-dothot" cx="262" cy="114" r="7"/><circle class="c47-dot c47-dotfuture" cx="492" cy="24" r="7"/><path class="c47-disp c47-dispfuture" d="M300 62 L300 172"/><path class="c47-disp c47-dispfuture" d="M370 122 L370 172"/><path class="c47-disp c47-dispfuture" d="M546 32 L546 172"/><text class="txt" x="92" y="194" text-anchor="end">thread</text><rect class="c47-wait c47-hot" x="104" y="174" width="162" height="34" rx="6"/><text class="lbl c47-mono" x="185" y="196" text-anchor="middle">epoll_wait</text><rect class="c47-seg" x="266" y="174" width="70" height="34" rx="6"/><text class="lbl c47-mono" x="301" y="196" text-anchor="middle">fd 5</text><rect class="c47-seg" x="336" y="174" width="70" height="34" rx="6"/><text class="lbl c47-mono" x="371" y="196" text-anchor="middle">fd 7</text><rect class="c47-wait" x="406" y="174" width="90" height="34" rx="6"/><text class="lbl c47-mono" x="451" y="196" text-anchor="middle">epoll_wait</text><rect class="c47-seg" x="496" y="174" width="100" height="34" rx="6"/><text class="lbl c47-mono" x="546" y="196" text-anchor="middle">accept_new</text><rect class="c47-wait" x="596" y="174" width="116" height="34" rx="6"/><text class="lbl c47-mono" x="654" y="196" text-anchor="middle">epoll_wait</text><text class="lbl" x="712" y="228" text-anchor="end">time →</text></svg><p class="ds-deck__stepnote">Data arrives on fd 5 and fd 7. <code>epoll_wait</code> returns 2: only those two descriptors. fd 6 stays idle and costs nothing.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 236" role="img" aria-label="Timeline of an event loop: one thread waits in epoll_wait, services the ready descriptors one after another, and waits again" style="max-width:700px"><text class="lbl c47-mono" x="92" y="28" text-anchor="end">listener</text><path class="grid" d="M104 24 L712 24"/><text class="lbl c47-mono" x="92" y="58" text-anchor="end">fd 5</text><path class="grid" d="M104 54 L712 54"/><text class="lbl c47-mono" x="92" y="88" text-anchor="end">fd 6</text><path class="grid" d="M104 84 L712 84"/><text class="lbl c47-mono" x="92" y="118" text-anchor="end">fd 7</text><path class="grid" d="M104 114 L712 114"/><text class="lbl c47-mono" x="92" y="148" text-anchor="end">wake[0]</text><path class="grid" d="M104 144 L712 144"/><circle class="c47-dot c47-dothot" cx="262" cy="54" r="7"/><circle class="c47-dot" cx="262" cy="114" r="7"/><circle class="c47-dot c47-dotfuture" cx="492" cy="24" r="7"/><path class="c47-disp c47-disphot" d="M300 62 L300 172"/><path class="c47-disp c47-dispfuture" d="M370 122 L370 172"/><path class="c47-disp c47-dispfuture" d="M546 32 L546 172"/><text class="txt" x="92" y="194" text-anchor="end">thread</text><rect class="c47-wait" x="104" y="174" width="162" height="34" rx="6"/><text class="lbl c47-mono" x="185" y="196" text-anchor="middle">epoll_wait</text><rect class="c47-seg c47-hot" x="266" y="174" width="70" height="34" rx="6"/><text class="lbl c47-mono" x="301" y="196" text-anchor="middle">fd 5</text><rect class="c47-seg" x="336" y="174" width="70" height="34" rx="6"/><text class="lbl c47-mono" x="371" y="196" text-anchor="middle">fd 7</text><rect class="c47-wait" x="406" y="174" width="90" height="34" rx="6"/><text class="lbl c47-mono" x="451" y="196" text-anchor="middle">epoll_wait</text><rect class="c47-seg" x="496" y="174" width="100" height="34" rx="6"/><text class="lbl c47-mono" x="546" y="196" text-anchor="middle">accept_new</text><rect class="c47-wait" x="596" y="174" width="116" height="34" rx="6"/><text class="lbl c47-mono" x="654" y="196" text-anchor="middle">epoll_wait</text><text class="lbl" x="712" y="228" text-anchor="end">time →</text></svg><p class="ds-deck__stepnote">The loop services fd 5: read until <code>EAGAIN</code>, queue the replies. It never blocks.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 236" role="img" aria-label="Timeline of an event loop: one thread waits in epoll_wait, services the ready descriptors one after another, and waits again" style="max-width:700px"><text class="lbl c47-mono" x="92" y="28" text-anchor="end">listener</text><path class="grid" d="M104 24 L712 24"/><text class="lbl c47-mono" x="92" y="58" text-anchor="end">fd 5</text><path class="grid" d="M104 54 L712 54"/><text class="lbl c47-mono" x="92" y="88" text-anchor="end">fd 6</text><path class="grid" d="M104 84 L712 84"/><text class="lbl c47-mono" x="92" y="118" text-anchor="end">fd 7</text><path class="grid" d="M104 114 L712 114"/><text class="lbl c47-mono" x="92" y="148" text-anchor="end">wake[0]</text><path class="grid" d="M104 144 L712 144"/><circle class="c47-dot" cx="262" cy="54" r="7"/><circle class="c47-dot c47-dothot" cx="262" cy="114" r="7"/><circle class="c47-dot c47-dotfuture" cx="492" cy="24" r="7"/><path class="c47-disp" d="M300 62 L300 172"/><path class="c47-disp c47-disphot" d="M370 122 L370 172"/><path class="c47-disp c47-dispfuture" d="M546 32 L546 172"/><text class="txt" x="92" y="194" text-anchor="end">thread</text><rect class="c47-wait" x="104" y="174" width="162" height="34" rx="6"/><text class="lbl c47-mono" x="185" y="196" text-anchor="middle">epoll_wait</text><rect class="c47-seg" x="266" y="174" width="70" height="34" rx="6"/><text class="lbl c47-mono" x="301" y="196" text-anchor="middle">fd 5</text><rect class="c47-seg c47-hot" x="336" y="174" width="70" height="34" rx="6"/><text class="lbl c47-mono" x="371" y="196" text-anchor="middle">fd 7</text><rect class="c47-wait" x="406" y="174" width="90" height="34" rx="6"/><text class="lbl c47-mono" x="451" y="196" text-anchor="middle">epoll_wait</text><rect class="c47-seg" x="496" y="174" width="100" height="34" rx="6"/><text class="lbl c47-mono" x="546" y="196" text-anchor="middle">accept_new</text><rect class="c47-wait" x="596" y="174" width="116" height="34" rx="6"/><text class="lbl c47-mono" x="654" y="196" text-anchor="middle">epoll_wait</text><text class="lbl" x="712" y="228" text-anchor="end">time →</text></svg><p class="ds-deck__stepnote">Then fd 7, the second ready event, in the same pass.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 236" role="img" aria-label="Timeline of an event loop: one thread waits in epoll_wait, services the ready descriptors one after another, and waits again" style="max-width:700px"><text class="lbl c47-mono" x="92" y="28" text-anchor="end">listener</text><path class="grid" d="M104 24 L712 24"/><text class="lbl c47-mono" x="92" y="58" text-anchor="end">fd 5</text><path class="grid" d="M104 54 L712 54"/><text class="lbl c47-mono" x="92" y="88" text-anchor="end">fd 6</text><path class="grid" d="M104 84 L712 84"/><text class="lbl c47-mono" x="92" y="118" text-anchor="end">fd 7</text><path class="grid" d="M104 114 L712 114"/><text class="lbl c47-mono" x="92" y="148" text-anchor="end">wake[0]</text><path class="grid" d="M104 144 L712 144"/><circle class="c47-dot" cx="262" cy="54" r="7"/><circle class="c47-dot" cx="262" cy="114" r="7"/><circle class="c47-dot c47-dothot" cx="492" cy="24" r="7"/><path class="c47-disp" d="M300 62 L300 172"/><path class="c47-disp" d="M370 122 L370 172"/><path class="c47-disp c47-disphot" d="M546 32 L546 172"/><text class="txt" x="92" y="194" text-anchor="end">thread</text><rect class="c47-wait" x="104" y="174" width="162" height="34" rx="6"/><text class="lbl c47-mono" x="185" y="196" text-anchor="middle">epoll_wait</text><rect class="c47-seg" x="266" y="174" width="70" height="34" rx="6"/><text class="lbl c47-mono" x="301" y="196" text-anchor="middle">fd 5</text><rect class="c47-seg" x="336" y="174" width="70" height="34" rx="6"/><text class="lbl c47-mono" x="371" y="196" text-anchor="middle">fd 7</text><rect class="c47-wait" x="406" y="174" width="90" height="34" rx="6"/><text class="lbl c47-mono" x="451" y="196" text-anchor="middle">epoll_wait</text><rect class="c47-seg c47-hot" x="496" y="174" width="100" height="34" rx="6"/><text class="lbl c47-mono" x="546" y="196" text-anchor="middle">accept_new</text><rect class="c47-wait" x="596" y="174" width="116" height="34" rx="6"/><text class="lbl c47-mono" x="654" y="196" text-anchor="middle">epoll_wait</text><text class="lbl" x="712" y="228" text-anchor="end">time →</text></svg><p class="ds-deck__stepnote">Back in <code>epoll_wait</code>. A new client makes the listener readable; <code>accept_new</code> accepts it and registers it.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 236" role="img" aria-label="Timeline of an event loop: one thread waits in epoll_wait, services the ready descriptors one after another, and waits again" style="max-width:700px"><text class="lbl c47-mono" x="92" y="28" text-anchor="end">listener</text><path class="grid" d="M104 24 L712 24"/><text class="lbl c47-mono" x="92" y="58" text-anchor="end">fd 5</text><path class="grid" d="M104 54 L712 54"/><text class="lbl c47-mono" x="92" y="88" text-anchor="end">fd 6</text><path class="grid" d="M104 84 L712 84"/><text class="lbl c47-mono" x="92" y="118" text-anchor="end">fd 7</text><path class="grid" d="M104 114 L712 114"/><text class="lbl c47-mono" x="92" y="148" text-anchor="end">wake[0]</text><path class="grid" d="M104 144 L712 144"/><circle class="c47-dot" cx="262" cy="54" r="7"/><circle class="c47-dot" cx="262" cy="114" r="7"/><circle class="c47-dot" cx="492" cy="24" r="7"/><path class="c47-disp" d="M300 62 L300 172"/><path class="c47-disp" d="M370 122 L370 172"/><path class="c47-disp" d="M546 32 L546 172"/><text class="txt" x="92" y="194" text-anchor="end">thread</text><rect class="c47-wait" x="104" y="174" width="162" height="34" rx="6"/><text class="lbl c47-mono" x="185" y="196" text-anchor="middle">epoll_wait</text><rect class="c47-seg" x="266" y="174" width="70" height="34" rx="6"/><text class="lbl c47-mono" x="301" y="196" text-anchor="middle">fd 5</text><rect class="c47-seg" x="336" y="174" width="70" height="34" rx="6"/><text class="lbl c47-mono" x="371" y="196" text-anchor="middle">fd 7</text><rect class="c47-wait" x="406" y="174" width="90" height="34" rx="6"/><text class="lbl c47-mono" x="451" y="196" text-anchor="middle">epoll_wait</text><rect class="c47-seg" x="496" y="174" width="100" height="34" rx="6"/><text class="lbl c47-mono" x="546" y="196" text-anchor="middle">accept_new</text><rect class="c47-wait c47-hot" x="596" y="174" width="116" height="34" rx="6"/><text class="lbl c47-mono" x="654" y="196" text-anchor="middle">epoll_wait</text><text class="lbl" x="712" y="228" text-anchor="end">time →</text></svg><p class="ds-deck__stepnote">And it waits again. One thread served every event, with no locking anywhere.</p></div>
+          </div>
+        </section>
+
+        <!-- ============ NON-BLOCKING DESCRIPTORS ============ -->
+        <section class="ds-deck__slide" data-title="Making a Descriptor Non-Blocking" data-section="Non-Blocking Descriptors">
+          <p class="ds-deck__kicker">Non-Blocking Descriptors</p>
+          <h2>Making a Descriptor Non-Blocking</h2>
+<pre class="c47-big"><span class="kw">#include</span> &lt;fcntl.h&gt;
+
+<span class="kw">static</span> <span class="kw">bool</span> set_nonblocking(<span class="kw">int</span> fd)
+{
+    <span class="kw">int</span> flags = fcntl(fd, F_GETFL, 0);
+    <span class="kw">if</span> (flags &lt; 0) <span class="kw">return</span> <span class="kw">false</span>;
+    <span class="kw">return</span> fcntl(fd, F_SETFL, flags | O_NONBLOCK) == 0;
+}</pre>
+          <ul class="ds-deck__small c47-gap">
+            <li>Read the current flags, add <code>O_NONBLOCK</code>, write them back; do not overwrite the other flags.</li>
+            <li>On a non-blocking descriptor, an operation that would have waited returns −1 with <code>errno</code> set to <code>EAGAIN</code> (or the identical <code>EWOULDBLOCK</code>).</li>
+            <li>That is <strong>not an error</strong>. It means “nothing right now, ask again later”.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="The Five Cases of recv" data-section="Non-Blocking Descriptors">
+          <p class="ds-deck__kicker">Non-Blocking Descriptors</p>
+          <h2>The Five Cases of <code>recv</code></h2>
+<pre><span class="kw">ssize_t</span> n = recv(fd, buf, <span class="kw">sizeof</span> buf, 0);
+<span class="kw">if</span> (n &gt; 0)                                  { <span class="cm">/* got data */</span> }
+<span class="kw">else</span> <span class="kw">if</span> (n == 0)                            { <span class="cm">/* peer closed */</span> }
+<span class="kw">else</span> <span class="kw">if</span> (errno == EAGAIN || errno == EWOULDBLOCK) { <span class="cm">/* not ready */</span> }
+<span class="kw">else</span> <span class="kw">if</span> (errno == EINTR)                    { <span class="cm">/* retry */</span> }
+<span class="kw">else</span>                                        { <span class="cm">/* real error */</span> }</pre>
+          <div class="ds-deck__grid ds-deck__grid--3 c47-gap">
+            <div class="ds-deck__card c47-c"><strong><code>n &gt; 0</code> / <code>n == 0</code></strong>Data to process, or an orderly close by the peer.</div>
+            <div class="ds-deck__card c47-c"><strong><code>EAGAIN</code> / <code>EINTR</code></strong>Not ready: go back to the loop. Interrupted by a signal: try again.</div>
+            <div class="ds-deck__card c47-c"><strong>Anything else</strong>A real error: close the connection.</div>
+          </div>
+          <div class="ds-deck__callout">These five cases are the whole of non-blocking I/O. Treating <code>EAGAIN</code> as a failure is the most common beginner error.</div>
+        </section>
+
+        <!-- ============ THE THREE MULTIPLEXERS ============ -->
+        <section class="ds-deck__slide" data-title="select, poll, and epoll" data-section="The Three Multiplexers">
+          <p class="ds-deck__kicker">The Three Multiplexers</p>
+          <h2><code>select</code>, <code>poll</code>, and <code>epoll</code></h2>
+          <table class="ds-deck__table c47-tbl">
+            <thead><tr><th></th><th><code>select</code></th><th><code>poll</code></th><th><code>epoll</code></th></tr></thead>
+            <tbody>
+              <tr><td>Standard</td><td>POSIX, everywhere</td><td>POSIX, everywhere</td><td>Linux only</td></tr>
+              <tr><td>Descriptor limit</td><td><code>FD_SETSIZE</code>, usually 1024</td><td>none</td><td>none</td></tr>
+              <tr><td>Cost per call</td><td>O(n)</td><td>O(n)</td><td><b>O(ready)</b></td></tr>
+              <tr><td>Set rebuilt each call</td><td>yes</td><td>yes</td><td>no: kept in the kernel</td></tr>
+            </tbody>
+          </table>
+          <ul class="ds-deck__small c47-gap">
+            <li>The complexity row is the reason <code>epoll</code> exists.</li>
+            <li>Elsewhere: <code>kqueue</code> on the BSDs and macOS, IOCP on Windows. Portable code uses libevent, libuv, or libev, which wrap all of them behind one interface.</li>
+            <li>Writing directly to <code>epoll</code> once is still worth doing: it makes the libraries comprehensible.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="O(n) Against O(ready)" data-section="The Three Multiplexers">
+          <p class="ds-deck__kicker">The Three Multiplexers</p>
+          <h2>O(n) Against O(ready)</h2>
+          <div class="c47-fig"><svg class="ds-svg" viewBox="0 0 720 170" role="img" aria-label="On the left select and poll examine every descriptor on every call; on the right epoll returns only the ready descriptor" style="max-width:700px"><text class="txt" x="157" y="20" text-anchor="middle">select / poll: O(n) per call</text><rect class="c47-cell c47-scanned" x="40" y="36" width="18" height="18" rx="3"/><rect class="c47-cell c47-scanned" x="64" y="36" width="18" height="18" rx="3"/><rect class="c47-cell c47-scanned" x="88" y="36" width="18" height="18" rx="3"/><rect class="c47-cell c47-scanned" x="112" y="36" width="18" height="18" rx="3"/><rect class="c47-cell c47-scanned" x="136" y="36" width="18" height="18" rx="3"/><rect class="c47-cell c47-scanned" x="160" y="36" width="18" height="18" rx="3"/><rect class="c47-cell c47-scanned" x="184" y="36" width="18" height="18" rx="3"/><rect class="c47-cell c47-scanned" x="208" y="36" width="18" height="18" rx="3"/><rect class="c47-cell c47-scanned" x="232" y="36" width="18" height="18" rx="3"/><rect class="c47-cell c47-scanned" x="256" y="36" width="18" height="18" rx="3"/><rect class="c47-cell c47-scanned" x="40" y="60" width="18" height="18" rx="3"/><rect class="c47-cell c47-scanned" x="64" y="60" width="18" height="18" rx="3"/><rect class="c47-cell c47-scanned" x="88" y="60" width="18" height="18" rx="3"/><rect class="c47-cell c47-scanned" x="112" y="60" width="18" height="18" rx="3"/><rect class="c47-cell c47-scanned" x="136" y="60" width="18" height="18" rx="3"/><rect class="c47-cell c47-scanned" x="160" y="60" width="18" height="18" rx="3"/><rect class="c47-cell c47-scanned" x="184" y="60" width="18" height="18" rx="3"/><rect class="c47-cell c47-scanned" x="208" y="60" width="18" height="18" rx="3"/><rect class="c47-cell c47-scanned" x="232" y="60" width="18" height="18" rx="3"/><rect class="c47-cell c47-scanned" x="256" y="60" width="18" height="18" rx="3"/><rect class="c47-cell c47-scanned" x="40" y="84" width="18" height="18" rx="3"/><rect class="c47-cell c47-scanned" x="64" y="84" width="18" height="18" rx="3"/><rect class="c47-cell c47-scanned" x="88" y="84" width="18" height="18" rx="3"/><rect class="c47-cell c47-scanned" x="112" y="84" width="18" height="18" rx="3"/><rect class="c47-cell c47-scanned" x="136" y="84" width="18" height="18" rx="3"/><rect class="c47-cell c47-scanned" x="160" y="84" width="18" height="18" rx="3"/><rect class="c47-cell c47-scanned" x="184" y="84" width="18" height="18" rx="3"/><rect class="c47-cell c47-scanned" x="208" y="84" width="18" height="18" rx="3"/><rect class="c47-cell c47-scanned" x="232" y="84" width="18" height="18" rx="3"/><rect class="c47-cell c47-hot" x="256" y="84" width="18" height="18" rx="3"/><rect class="c47-cell c47-scanned" x="40" y="108" width="18" height="18" rx="3"/><rect class="c47-cell c47-scanned" x="64" y="108" width="18" height="18" rx="3"/><rect class="c47-cell c47-scanned" x="88" y="108" width="18" height="18" rx="3"/><rect class="c47-cell c47-scanned" x="112" y="108" width="18" height="18" rx="3"/><rect class="c47-cell c47-scanned" x="136" y="108" width="18" height="18" rx="3"/><rect class="c47-cell c47-scanned" x="160" y="108" width="18" height="18" rx="3"/><rect class="c47-cell c47-scanned" x="184" y="108" width="18" height="18" rx="3"/><rect class="c47-cell c47-scanned" x="208" y="108" width="18" height="18" rx="3"/><rect class="c47-cell c47-scanned" x="232" y="108" width="18" height="18" rx="3"/><rect class="c47-cell c47-scanned" x="256" y="108" width="18" height="18" rx="3"/><text class="lbl" x="157" y="160" text-anchor="middle">the kernel walks all of them</text><text class="txt" x="507" y="20" text-anchor="middle">epoll: O(ready) per call</text><rect class="c47-cell" x="390" y="36" width="18" height="18" rx="3"/><rect class="c47-cell" x="414" y="36" width="18" height="18" rx="3"/><rect class="c47-cell" x="438" y="36" width="18" height="18" rx="3"/><rect class="c47-cell" x="462" y="36" width="18" height="18" rx="3"/><rect class="c47-cell" x="486" y="36" width="18" height="18" rx="3"/><rect class="c47-cell" x="510" y="36" width="18" height="18" rx="3"/><rect class="c47-cell" x="534" y="36" width="18" height="18" rx="3"/><rect class="c47-cell" x="558" y="36" width="18" height="18" rx="3"/><rect class="c47-cell" x="582" y="36" width="18" height="18" rx="3"/><rect class="c47-cell" x="606" y="36" width="18" height="18" rx="3"/><rect class="c47-cell" x="390" y="60" width="18" height="18" rx="3"/><rect class="c47-cell" x="414" y="60" width="18" height="18" rx="3"/><rect class="c47-cell" x="438" y="60" width="18" height="18" rx="3"/><rect class="c47-cell" x="462" y="60" width="18" height="18" rx="3"/><rect class="c47-cell" x="486" y="60" width="18" height="18" rx="3"/><rect class="c47-cell" x="510" y="60" width="18" height="18" rx="3"/><rect class="c47-cell" x="534" y="60" width="18" height="18" rx="3"/><rect class="c47-cell" x="558" y="60" width="18" height="18" rx="3"/><rect class="c47-cell" x="582" y="60" width="18" height="18" rx="3"/><rect class="c47-cell" x="606" y="60" width="18" height="18" rx="3"/><rect class="c47-cell" x="390" y="84" width="18" height="18" rx="3"/><rect class="c47-cell" x="414" y="84" width="18" height="18" rx="3"/><rect class="c47-cell" x="438" y="84" width="18" height="18" rx="3"/><rect class="c47-cell" x="462" y="84" width="18" height="18" rx="3"/><rect class="c47-cell" x="486" y="84" width="18" height="18" rx="3"/><rect class="c47-cell" x="510" y="84" width="18" height="18" rx="3"/><rect class="c47-cell" x="534" y="84" width="18" height="18" rx="3"/><rect class="c47-cell" x="558" y="84" width="18" height="18" rx="3"/><rect class="c47-cell" x="582" y="84" width="18" height="18" rx="3"/><rect class="c47-cell c47-hot" x="606" y="84" width="18" height="18" rx="3"/><rect class="c47-cell" x="390" y="108" width="18" height="18" rx="3"/><rect class="c47-cell" x="414" y="108" width="18" height="18" rx="3"/><rect class="c47-cell" x="438" y="108" width="18" height="18" rx="3"/><rect class="c47-cell" x="462" y="108" width="18" height="18" rx="3"/><rect class="c47-cell" x="486" y="108" width="18" height="18" rx="3"/><rect class="c47-cell" x="510" y="108" width="18" height="18" rx="3"/><rect class="c47-cell" x="534" y="108" width="18" height="18" rx="3"/><rect class="c47-cell" x="558" y="108" width="18" height="18" rx="3"/><rect class="c47-cell" x="582" y="108" width="18" height="18" rx="3"/><rect class="c47-cell" x="606" y="108" width="18" height="18" rx="3"/><text class="lbl" x="507" y="160" text-anchor="middle">the set is registered once</text><path class="c47-sweep" d="M40 138 L268 138"/><polygon class="c47-sweepah" points="276,138 268,133.5 268,142.5"/><rect class="box" x="640" y="78" width="80" height="30" rx="8"/><text class="lbl" x="680" y="98" text-anchor="middle">ready list</text><path class="line" d="M626 93 L632 93"/><polygon class="ah" points="639,93 631,88.5 631,97.5"/></svg></div>
+          <ul class="ds-deck__small">
+            <li>With <code>select</code> or <code>poll</code>, every call passes the entire descriptor list to the kernel, which examines all of it.</li>
+            <li>A server with 10,000 idle connections and one active does 10,000 units of work per event.</li>
+            <li><code>epoll</code> registers the set once and returns only what is ready.</li>
+          </ul>
+          <p class="ds-deck__foot">The same ten thousand connections, the same single event. The difference is how much work the kernel does to tell you about it.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="The epoll Interface" data-section="The Three Multiplexers">
+          <p class="ds-deck__kicker">The Three Multiplexers</p>
+          <h2>The <code>epoll</code> Interface</h2>
+<pre class="c47-mid"><span class="kw">#include</span> &lt;sys/epoll.h&gt;
+
+<span class="kw">int</span> ep = epoll_create1(0);
+
+<span class="kw">struct</span> epoll_event ev = { .events = EPOLLIN, .data.fd = listener };
+epoll_ctl(ep, EPOLL_CTL_ADD, listener, &amp;ev);
+
+<span class="kw">struct</span> epoll_event ready[64];
+<span class="kw">int</span> n = epoll_wait(ep, ready, 64, timeout_ms);
+<span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; n; i++) {
+    handle(ready[i].data.fd, ready[i].events);
+}</pre>
+          <div class="ds-deck__grid ds-deck__grid--3 c47-gap">
+            <div class="ds-deck__card c47-c"><strong><code>epoll_create1</code></strong>Creates the kernel-side set; it is itself a descriptor.</div>
+            <div class="ds-deck__card c47-c"><strong><code>epoll_ctl</code></strong>Adds, modifies (<code>MOD</code>), or removes (<code>DEL</code>) one descriptor and the events wanted on it.</div>
+            <div class="ds-deck__card c47-c"><strong><code>epoll_wait</code></strong>Sleeps until something is ready or the timeout expires; <code>data.fd</code> says which descriptor each event is for.</div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Level-Triggered and Edge-Triggered" data-section="The Three Multiplexers">
+          <p class="ds-deck__kicker">The Three Multiplexers</p>
+          <h2>Level-Triggered and Edge-Triggered</h2>
+          <table class="ds-deck__table c47-tbl">
+            <thead><tr><th>Mode</th><th>Reports</th><th>Requires</th></tr></thead>
+            <tbody>
+              <tr><td>Level-triggered (default)</td><td>Ready <b>while</b> data remains</td><td>Nothing special; safe</td></tr>
+              <tr><td>Edge-triggered (<code>EPOLLET</code>)</td><td>Ready <b>once</b>, when the state changes</td><td>Drain until <code>EAGAIN</code>, or the rest is lost</td></tr>
+            </tbody>
+          </table>
+          <ul class="c47-gap">
+            <li>Edge-triggered mode is faster because it reports each event once.</li>
+            <li>It is also unforgiving: read half the available data and you will not be told again.</li>
+          </ul>
+          <div class="ds-deck__callout">Start level-triggered.</div>
+        </section>
+
+        <!-- ============ STRUCTURING THE LOOP ============ -->
+        <section class="ds-deck__slide" data-title="State Moves Off the Stack" data-section="Structuring the Loop">
+          <p class="ds-deck__kicker">Structuring the Loop</p>
+          <h2>State Moves Off the Stack</h2>
+<pre class="c47-mid"><span class="kw">typedef</span> <span class="kw">enum</span> { ST_READING_HEADER, ST_READING_BODY, ST_WRITING } State;
+
+<span class="kw">typedef</span> <span class="kw">struct</span> {
+    <span class="kw">int</span>     fd;
+    State   state;
+    <span class="kw">char</span>    in[4096];
+    <span class="kw">size_t</span>  in_used;
+    <span class="kw">char</span>    out[4096];
+    <span class="kw">size_t</span>  out_used, out_sent;
+    <span class="kw">time_t</span>  last_active;
+} Connection;</pre>
+          <ul class="ds-deck__small c47-gap">
+            <li>Blocking code keeps its state on the stack: the local variables of the function handling the connection.</li>
+            <li>An event loop returns to the top after each event, so every connection needs an <strong>explicit state object</strong>.</li>
+            <li>What was a local variable becomes a field; what was a sequence of statements becomes a <strong>state machine</strong>. In exchange: a thousand connections in one thread, with no locking anywhere.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Two Rules for the Loop" data-section="Structuring the Loop">
+          <p class="ds-deck__kicker">Structuring the Loop</p>
+          <h2>Two Rules That Are Easy to Get Wrong</h2>
+          <div class="ds-deck__grid ds-deck__grid--2 ds-deck__grid--roomy">
+            <div class="ds-deck__card"><span class="ds-deck__tag">Rule 1</span><strong>Never block inside the loop</strong>One blocking call (a synchronous DNS lookup, a disk read, a slow <code>malloc</code>) stalls <b>every</b> connection, not one.</div>
+            <div class="ds-deck__card"><span class="ds-deck__tag">Rule 2</span><strong>Ask for writability only when there is something to write</strong>A descriptor is almost always writable. Leave <code>EPOLLOUT</code> registered and <code>epoll_wait</code> returns immediately, forever. Add it when the output buffer is non-empty; remove it when the buffer drains.</div>
+          </div>
+          <p class="c47-lbl c47-gap">Rule 2 in <code>evserver.c</code></p>
+<pre class="c47-mid"><span class="cm">/* Ask for writability only while there is something to write. */</span>
+<span class="kw">static</span> <span class="kw">void</span> conn_update_interest(Connection *c)
+{
+    <span class="kw">struct</span> epoll_event ev = { .data.fd = c-&gt;fd, .events = EPOLLIN };
+    <span class="kw">if</span> (c-&gt;out_used &gt; c-&gt;out_sent) {
+        ev.events |= EPOLLOUT;
+    }
+    epoll_ctl(epfd, EPOLL_CTL_MOD, c-&gt;fd, &amp;ev);
+}</pre>
+        </section>
+
+        <!-- ============ TIMERS AND SIGNALS ============ -->
+        <section class="ds-deck__slide" data-title="Timers in the Loop" data-section="Timers and Signals">
+          <p class="ds-deck__kicker">Timers and Signals</p>
+          <h2>Timers in the Loop</h2>
+          <p>Timers and signals both need to be part of the loop rather than outside it.</p>
+          <div class="ds-deck__grid ds-deck__grid--2 ds-deck__grid--roomy">
+            <div class="ds-deck__card"><span class="ds-deck__tag">Simplest</span><strong>The <code>epoll_wait</code> timeout</strong>Compute the time until the nearest deadline, pass it as the timeout, and sweep for expiries when the call returns.</div>
+            <div class="ds-deck__card"><span class="ds-deck__tag">Linux</span><strong><code>timerfd_create</code></strong>Turns a timer into a descriptor, which the loop waits on like any other.</div>
+          </div>
+          <p class="ds-deck__foot">The worked example uses the first method: a one-second timeout, and an idle sweep every five seconds.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Signals: the Self-Pipe Trick" data-section="Timers and Signals">
+          <p class="ds-deck__kicker">Timers and Signals</p>
+          <h2>Signals: the Self-Pipe Trick</h2>
+          <p class="ds-deck__small">Week 39 established that a handler may do almost nothing, so the handler turns the signal into an <strong>event</strong>: one byte into a pipe.</p>
+<pre class="c47-sm"><span class="cm">/* the self-pipe trick */</span>
+<span class="kw">static</span> <span class="kw">int</span> wake[2];                      <span class="cm">/* pipe(wake) at startup */</span>
+
+<span class="kw">static</span> <span class="kw">void</span> on_signal(<span class="kw">int</span> sig)
+{
+    (<span class="kw">void</span>)sig;
+    <span class="kw">char</span> b = 1;
+    <span class="kw">ssize_t</span> r = write(wake[1], &amp;b, 1);   <span class="cm">/* write IS async-signal-safe */</span>
+    (<span class="kw">void</span>)r;
+}
+<span class="cm">/* register wake[0] with epoll; the loop now sees signals as events */</span></pre>
+          <div class="c47-fig c47-gap"><svg class="ds-svg" viewBox="0 0 720 70" role="img" aria-label="The self-pipe trick: the signal handler writes one byte to a pipe, epoll_wait reports wake[0] as ready, and the loop exits in its ordinary flow" style="max-width:700px"><rect class="box" x="2" y="6" width="124" height="56" rx="10"/><text class="txt" x="64" y="30" text-anchor="middle">Ctrl-C</text><text class="lbl c47-mono" x="64" y="50" text-anchor="middle">SIGINT</text><rect class="box" x="146" y="6" width="124" height="56" rx="10"/><text class="txt c47-mono" x="208" y="30" text-anchor="middle">on_signal</text><text class="lbl c47-mono" x="208" y="50" text-anchor="middle">write(wake[1])</text><path class="line" d="M127 34 L138 34"/><polygon class="ah" points="145,34 137,29.5 137,38.5"/><rect class="box c47-hot" x="290" y="6" width="124" height="56" rx="10"/><text class="txt" x="352" y="30" text-anchor="middle">pipe</text><text class="lbl c47-mono" x="352" y="50" text-anchor="middle">1 byte</text><path class="line" d="M271 34 L282 34"/><polygon class="ah" points="289,34 281,29.5 281,38.5"/><rect class="box" x="434" y="6" width="124" height="56" rx="10"/><text class="txt c47-mono" x="496" y="30" text-anchor="middle">epoll_wait</text><text class="lbl c47-mono" x="496" y="50" text-anchor="middle">wake[0] ready</text><path class="line" d="M415 34 L426 34"/><polygon class="ah" points="433,34 425,29.5 425,38.5"/><rect class="box" x="578" y="6" width="124" height="56" rx="10"/><text class="txt" x="640" y="30" text-anchor="middle">the loop</text><text class="lbl c47-mono" x="640" y="50" text-anchor="middle">running = false</text><path class="line" d="M559 34 L570 34"/><polygon class="ah" points="577,34 569,29.5 569,38.5"/></svg></div>
+          <p class="ds-deck__foot">Linux offers <code>signalfd</code>, which does the same without the pipe. Either way the signal is handled in the loop's ordinary flow, where the full standard library is available.</p>
+        </section>
+
+        <!-- ============ WORKED EXAMPLE ============ -->
+        <section class="ds-deck__slide" data-title="Worked Example: the Week 40 Server, Rewritten" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example</p>
+          <h2>Worked Example: the Week 40 Server, Rewritten</h2>
+          <p class="ds-deck__small"><code>evserver.c</code>: the week 40 server on one thread, with <code>epoll</code>; the framing is exactly as in week 40. Each connection receives <code>ready</code>, then <code>N: text</code> for every line, and <code>bye</code> after <code>quit</code>.</p>
+          <div class="ds-deck__grid ds-deck__grid--3">
+            <div class="ds-deck__card c47-c"><strong><code>accept_new</code></strong>Accepts until <code>EAGAIN</code>, makes each socket non-blocking, allocates a <code>Connection</code>, registers it.</div>
+            <div class="ds-deck__card c47-c"><strong><code>conn_readable</code></strong>Drains the socket with <code>recv</code> until <code>EAGAIN</code>.</div>
+            <div class="ds-deck__card c47-c"><strong><code>conn_process_input</code></strong>Framing: cuts complete lines, queues the replies.</div>
+            <div class="ds-deck__card c47-c"><strong><code>conn_writable</code></strong>Sends the queued output until <code>EAGAIN</code> or empty.</div>
+            <div class="ds-deck__card c47-c"><strong><code>conn_update_interest</code></strong><code>EPOLLOUT</code> only while output is pending.</div>
+            <div class="ds-deck__card c47-c"><strong><code>sweep_idle</code>, <code>conn_close</code></strong>Idle timeout of 30 s; <code>EPOLL_CTL_DEL</code> before <code>free</code>.</div>
+          </div>
+<pre class="sh c47-gap">gcc -std=c17 -Wall -Wextra -g -o evserver evserver.c
+./evserver 8080 &amp;</pre>
+        </section>
+
+        <section class="ds-deck__slide" data-title="The Main Loop: Waiting and Dispatching" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example · <code>main</code></p>
+          <h2>The Main Loop: Waiting and Dispatching</h2>
+          <div class="ds-deck__two c47-side">
+<pre class="c47-xs"><span class="kw">while</span> (running) {
+    <span class="kw">int</span> n = epoll_wait(epfd, events, MAX_EVENTS, 1000);
+    <span class="kw">if</span> (n &lt; 0) {
+        <span class="kw">if</span> (errno == EINTR) <span class="kw">continue</span>;
+        perror("epoll_wait");
+        <span class="kw">break</span>;
+    }
+
+    <span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; n; i++) {
+        <span class="kw">int</span> fd = events[i].data.fd;
+
+        <span class="kw">if</span> (fd == listener) {
+            accept_new(listener);
+            <span class="kw">continue</span>;
+        }
+        <span class="kw">if</span> (fd == wake[0]) {           <span class="cm">/* a signal arrived */</span>
+            <span class="kw">char</span> drain[64];
+            <span class="kw">while</span> (read(wake[0], drain, <span class="kw">sizeof</span> drain) &gt; 0) { }
+            running = <span class="kw">false</span>;
+            <span class="kw">continue</span>;
+        }
+        <span class="cm">/* ... a client connection: next slide ... */</span></pre>
+            <ul class="ds-deck__small">
+              <li>A timeout of 1000 ms: the loop wakes at least once a second, even with no traffic, so the idle sweep can run.</li>
+              <li>Three kinds of descriptor come back: the <b>listener</b>, the <b>wake pipe</b>, and <b>client connections</b>.</li>
+              <li>The signal path ends the loop by clearing <code>running</code>; cleanup then happens in ordinary code.</li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="The Main Loop: Client Events" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example · <code>main</code></p>
+          <h2>The Main Loop: Client Events</h2>
+          <div class="ds-deck__two c47-side">
+<pre class="c47-xs">        Connection *c = conns[fd];
+        <span class="kw">if</span> (c == NULL) <span class="kw">continue</span>;
+
+        <span class="kw">if</span> (events[i].events &amp; (EPOLLHUP | EPOLLERR)) {
+            conn_close(c);
+            <span class="kw">continue</span>;
+        }
+        <span class="kw">if</span> (events[i].events &amp; EPOLLIN)  conn_readable(c);
+        <span class="kw">if</span> (events[i].events &amp; EPOLLOUT) conn_writable(c);
+
+        <span class="kw">if</span> (c-&gt;closing &amp;&amp; c-&gt;out_sent &gt;= c-&gt;out_used) {
+            conn_close(c);              <span class="cm">/* flush before closing */</span>
+        } <span class="kw">else</span> {
+            conn_update_interest(c);
+        }
+    }
+
+    <span class="kw">if</span> (time(NULL) - last_sweep &gt;= 5) {
+        sweep_idle();
+        last_sweep = time(NULL);
+    }
+}</pre>
+            <ul class="ds-deck__small">
+              <li><code>conns[fd]</code> maps a descriptor to its state object: the descriptor number is the index.</li>
+              <li>A closing connection is closed only <b>after</b> its output has drained, so the last reply (<code>bye</code>) is not lost.</li>
+              <li>Otherwise the interest set is recomputed after every event.</li>
+              <li>Every five seconds the idle sweep closes connections silent for more than 30 s.</li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Reading: Drain Until EAGAIN" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example · <code>conn_readable</code></p>
+          <h2>Reading: Drain Until <code>EAGAIN</code></h2>
+<pre class="c47-xs"><span class="kw">static</span> <span class="kw">void</span> conn_readable(Connection *c)
+{
+    <span class="kw">for</span> (;;) {
+        <span class="kw">if</span> (c-&gt;in_used == BUF_SIZE) <span class="kw">break</span>;
+
+        <span class="kw">ssize_t</span> n = recv(c-&gt;fd, c-&gt;in + c-&gt;in_used,
+                         BUF_SIZE - c-&gt;in_used, 0);
+        <span class="kw">if</span> (n &gt; 0) {
+            c-&gt;in_used += (<span class="kw">size_t</span>)n;
+            c-&gt;last_active = time(NULL);
+            conn_process_input(c);
+            <span class="kw">if</span> (c-&gt;closing) <span class="kw">break</span>;
+            <span class="kw">continue</span>;                      <span class="cm">/* drain: there may be more */</span>
+        }
+        <span class="kw">if</span> (n == 0) {                      <span class="cm">/* orderly close */</span>
+            c-&gt;closing = <span class="kw">true</span>;
+            c-&gt;out_used = c-&gt;out_sent;     <span class="cm">/* nothing left to deliver */</span>
+            <span class="kw">break</span>;
+        }
+        <span class="kw">if</span> (errno == EAGAIN || errno == EWOULDBLOCK) <span class="kw">break</span>;   <span class="cm">/* normal */</span>
+        <span class="kw">if</span> (errno == EINTR) <span class="kw">continue</span>;
+        c-&gt;closing = <span class="kw">true</span>;                 <span class="cm">/* a real error */</span>
+        <span class="kw">break</span>;
+    }
+}</pre>
+          <p class="ds-deck__foot">The five cases of <code>recv</code>, now as a loop. <code>EAGAIN</code> is the <b>normal</b> way out: the socket is empty for now. The loop makes edge-triggered mode safe and level-triggered mode efficient.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Tracing the Framing Code" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example · Step through the code</p>
+          <h2>Code Trace: <code>conn_process_input</code></h2>
+          <div class="ds-trace ds-trace--top c47-trace">
+            <div class="ds-deck__steps">
+              <div class="ds-deck__step" data-line="3,4" data-vars="in=&quot;a\nb\nqu&quot;; in_used=6; start=in+0; lines=0; out=&quot;&quot;" data-stack="main() | conn_readable(c) | conn_process_input(c)"><p class="ds-deck__stepnote">A stream has no message boundaries: the client sent <code>a\nb\nquit\n</code>, but the first <code>recv</code> delivered only <code>a\nb\nqu</code>. <code>start</code> points at the beginning.</p></div>
+              <div class="ds-deck__step" data-line="5,6" data-vars="in=&quot;a\nb\nqu&quot;; in_used=6; start=in+0; nl=in+1; lines=0; out=&quot;&quot;" data-stack="main() | conn_readable(c) | conn_process_input(c)"><p class="ds-deck__stepnote"><code>memchr</code> searches the 6 unprocessed bytes and finds <code>'\n'</code> at offset 1.</p></div>
+              <div class="ds-deck__step" data-line="7,8,9" data-vars="in=&quot;a\nb\nqu&quot;; in_used=6; start=in+0; nl=in+1; len=1; lines=1; out=&quot;&quot;" data-stack="main() | conn_readable(c) | conn_process_input(c)"><p class="ds-deck__stepnote">The line is <code>a</code>, one byte long; <code>lines</code> becomes 1. It is not <code>quit</code>.</p></div>
+              <div class="ds-deck__step" data-line="15,16,17,18" data-vars="in=&quot;a\nb\nqu&quot;; in_used=6; start=in+2; nl=in+1; len=1; lines=1; out=&quot;1: a\n&quot;" data-stack="main() | conn_readable(c) | conn_process_input(c)"><p class="ds-deck__stepnote">The reply <code>1: a\n</code> is queued in <code>out</code>, and <code>start</code> moves past the newline.</p></div>
+              <div class="ds-deck__step" data-line="5,6,7,8,15,16,17,18" data-vars="in=&quot;a\nb\nqu&quot;; in_used=6; start=in+4; nl=in+3; len=1; lines=2; out=&quot;1: a\n2: b\n&quot;" data-stack="main() | conn_readable(c) | conn_process_input(c)"><p class="ds-deck__stepnote">Second line, <code>b</code>: <code>lines</code> = 2, reply <code>2: b\n</code>, <code>start</code> = offset 4.</p></div>
+              <div class="ds-deck__step" data-line="5,6" data-vars="in=&quot;a\nb\nqu&quot;; in_used=6; start=in+4; nl=NULL; lines=2; out=&quot;1: a\n2: b\n&quot;" data-stack="main() | conn_readable(c) | conn_process_input(c)"><p class="ds-deck__stepnote">Only <code>qu</code> is left and it holds no newline: <code>memchr</code> returns <code>NULL</code> and the loop ends.</p></div>
+              <div class="ds-deck__step" data-line="20,21,22" data-vars="in=&quot;qu&quot;; in_used=2; lines=2; out=&quot;1: a\n2: b\n&quot;" data-stack="main() | conn_readable(c) | conn_process_input(c)"><p class="ds-deck__stepnote">The incomplete line is moved to the front: <code>leftover</code> = 2. It waits for the rest.</p></div>
+              <div class="ds-deck__step" data-line="3,4,5,6" data-vars="in=&quot;quit\n&quot;; in_used=5; start=in+0; nl=in+4; lines=2; out=&quot;1: a\n2: b\n&quot;" data-stack="main() | conn_readable(c) | conn_process_input(c)"><p class="ds-deck__stepnote">Second call: the next <code>recv</code> appended <code>it\n</code>. Now a newline is found at offset 4.</p></div>
+              <div class="ds-deck__step" data-line="7,8,9,10,11,12" data-vars="in=&quot;quit\n&quot;; in_used=5; start=in+0; nl=in+4; len=4; lines=3; closing=true; out=&quot;1: a\n2: b\nbye\n&quot;" data-stack="main() | conn_readable(c) | conn_process_input(c)"><p class="ds-deck__stepnote">The line is <code>quit</code>: <code>bye\n</code> is queued, <code>closing</code> is set, and the loop is left with <code>break</code>.</p></div>
+              <div class="ds-deck__step" data-line="20,21,22" data-vars="in=&quot;quit\n&quot;; in_used=5; lines=3; closing=true; out=&quot;1: a\n2: b\nbye\n&quot;" data-stack="main() | conn_readable(c) | conn_process_input(c)"><p class="ds-deck__stepnote"><code>start</code> did not move, so all 5 bytes stay. It no longer matters: the connection is closed once <code>out</code> has been sent.</p></div>
+            </div>
+<pre class="ds-trace__code"><span class="kw">static</span> <span class="kw">void</span> conn_process_input(Connection *c)
+{
+    <span class="kw">char</span> *start = c-&gt;in;
+    <span class="kw">char</span> *nl;
+    <span class="kw">while</span> ((nl = memchr(start, '\n',
+                        (<span class="kw">size_t</span>)(c-&gt;in + c-&gt;in_used - start)))) {
+        <span class="kw">size_t</span> len = (<span class="kw">size_t</span>)(nl - start);
+        c-&gt;lines++;
+        <span class="kw">if</span> (len == 4 &amp;&amp; memcmp(start, "quit", 4) == 0) {
+            conn_queue(c, "bye\n", 4);
+            c-&gt;closing = <span class="kw">true</span>;
+            <span class="kw">break</span>;
+        }
+        <span class="kw">char</span> reply[BUF_SIZE];
+        <span class="kw">int</span> n = snprintf(reply, <span class="kw">sizeof</span> reply, "%ld: %.*s\n",
+                         c-&gt;lines, (<span class="kw">int</span>)len, start);
+        <span class="kw">if</span> (n &gt; 0) conn_queue(c, reply, (<span class="kw">size_t</span>)n);
+        start = nl + 1;
+    }
+    <span class="kw">size_t</span> leftover = (<span class="kw">size_t</span>)(c-&gt;in + c-&gt;in_used - start);
+    memmove(c-&gt;in, start, leftover);
+    c-&gt;in_used = leftover;
+    <span class="cm">/* ... line-too-long check, as in the full listing ... */</span>
+}</pre>
+            <div class="ds-trace__col">
+              <div class="ds-trace__vars"></div><div class="ds-trace__stack"></div>
+            </div>
+          </div>
+          <p class="ds-deck__foot">Blank lines removed, <code>while</code> condition wrapped. States checked by running the function from <code>evserver.c</code> on the same two chunks.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Writing: Send What Was Queued" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example · <code>conn_writable</code></p>
+          <h2>Writing: Send What Was Queued</h2>
+          <pre class="c47-xs"><span class="kw">static</span> <span class="kw">void</span> conn_writable(Connection *c)
+{
+    <span class="kw">while</span> (c-&gt;out_sent &lt; c-&gt;out_used) {
+        <span class="kw">ssize_t</span> n = send(c-&gt;fd, c-&gt;out + c-&gt;out_sent,
+                         c-&gt;out_used - c-&gt;out_sent, MSG_NOSIGNAL);
+        <span class="kw">if</span> (n &gt; 0) {
+            c-&gt;out_sent += (<span class="kw">size_t</span>)n;
+            c-&gt;last_active = time(NULL);
+            <span class="kw">continue</span>;
+        }
+        <span class="kw">if</span> (n &lt; 0 &amp;&amp; (errno == EAGAIN || errno == EWOULDBLOCK)) <span class="kw">return</span>;
+        <span class="kw">if</span> (n &lt; 0 &amp;&amp; errno == EINTR) <span class="kw">continue</span>;
+        c-&gt;closing = <span class="kw">true</span>;
+        <span class="kw">return</span>;
+    }
+    c-&gt;out_used = c-&gt;out_sent = 0;         <span class="cm">/* buffer drained */</span>
+}</pre>
+          <ul class="ds-deck__small c47-gap">
+            <li><code>send</code> may accept only part of the buffer; <code>out_sent</code> remembers how far it got.</li>
+            <li><code>MSG_NOSIGNAL</code> (and <code>SIGPIPE</code> ignored in <code>main</code>): writing to a closed peer gives an error, not a signal.</li>
+            <li><code>conn_queue</code> refuses to grow past <code>BUF_SIZE</code> and marks the client closing: a slow reader cannot exhaust memory.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Compare the Two Servers Under Load" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example · Experiments</p>
+          <h2>Compare the Two Servers Under Load</h2>
+<pre class="sh c47-sm"># the week 40 forking server
+./echoserver 8081 &amp;
+
+# 500 concurrent clients; then the same loop against 8080
+time (<span class="kw">for</span> i in $(seq 500); do
+        printf 'a\nb\nquit\n' | nc -q1 localhost 8081 &gt;/dev/null &amp;
+      done; wait)
+ps --no-headers -C echoserver | wc -l     # hundreds
+ps --no-headers -C evserver   | wc -l     # exactly 1</pre>
+          <ul class="ds-deck__small c47-gap">
+            <li>The forking server creates five hundred processes; the event loop stays at <b>one thread</b> and about 8 KB per connection.</li>
+            <li>At five thousand clients the forking server typically hits a resource limit while the event loop is still comfortable.</li>
+          </ul>
+<pre class="sh c47-sm c47-gap"><span class="kw">for</span> i in $(seq 1000); do (sleep 60 | nc localhost 8080 &gt;/dev/null) &amp; done
+ps -o rss= -C evserver          # resident memory, in kilobytes</pre>
+          <p class="ds-deck__small">A thousand idle connections cost the event loop a few megabytes. A thread-per-connection server would reserve eight gigabytes of stack address space for the same thing.</p>
+          <p class="ds-deck__foot">Linux only (<code>nc</code>, <code>ps -C</code>); the results are those reported in the lecture notes.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="The Two Bugs This Design Invites" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example · Experiments</p>
+          <h2>The Two Bugs This Design Invites</h2>
+          <div class="ds-deck__grid ds-deck__grid--2">
+            <div class="ds-deck__card"><span class="ds-deck__tag">Forgetting to drain</span><strong>Call <code>recv</code> once instead of looping</strong>Level-triggered: still works, since you are told again next time, but throughput drops. With <code>EPOLLET</code> it breaks outright: data sits in the socket and you are never notified again.</div>
+            <div class="ds-deck__card"><span class="ds-deck__tag">Leaving <code>EPOLLOUT</code> registered</span><strong>Always request <code>EPOLLOUT</code></strong>One connection pins a core at 100% (<code>top -p $(pgrep evserver)</code>). The socket is writable, so <code>epoll_wait</code> returns immediately, forever. It looks like a mysterious performance problem, not a logic error.</div>
+          </div>
+          <div class="ds-deck__callout"><b>Verify the signal path:</b> press Ctrl-C. The handler writes one byte, the loop sees <code>wake[0]</code> readable, drains it, closes every connection, and prints <code>served N connections, peak concurrent M</code>. Week 39's rule is honored by construction rather than by care.</div>
+        </section>
+
+        <!-- ============ EVENT LOOP OR THREAD POOL ============ -->
+        <section class="ds-deck__slide" data-title="Event Loop or Thread Pool?" data-section="Event Loop or Thread Pool?">
+          <p class="ds-deck__kicker">Event Loop or Thread Pool?</p>
+          <h2>Event Loop or Thread Pool?</h2>
+          <table class="ds-deck__table">
+            <thead><tr><th>Event loop</th><th>Thread pool</th></tr></thead>
+            <tbody>
+              <tr><td>Many connections, little work each</td><td>Fewer connections, heavy work each</td></tr>
+              <tr><td>I/O bound</td><td>CPU bound</td></tr>
+              <tr><td>No locking; one thread</td><td>Uses every core</td></tr>
+              <tr><td>State machines instead of straight-line code</td><td>Straight-line code, plus locks</td></tr>
+              <tr><td>One blocking call stalls everything</td><td>A blocking call stalls one worker</td></tr>
+            </tbody>
+          </table>
+          <ul class="ds-deck__small c47-gap">
+            <li>Real servers combine them: an event loop per core, plus a pool for genuinely blocking work (disk I/O, password hashing). nginx, Redis, and Node.js are variations on that shape.</li>
+            <li>The <b>C10K problem</b>, ten thousand concurrent connections, was open around 2000 because thread-per-connection could not reach it. <code>epoll</code> and <code>kqueue</code> were the answer; the same techniques now carry C10M.</li>
+          </ul>
+        </section>
+
+        <!-- ============ COMMON MISTAKES ============ -->
+        <section class="ds-deck__slide" data-title="Common Mistakes" data-section="Common Mistakes">
+          <p class="ds-deck__kicker">Common Mistakes</p>
+          <h2>Common Mistakes</h2>
+          <table class="ds-deck__table ds-deck__small">
+            <thead><tr><th>Mistake</th><th>What happens</th><th>Fix</th></tr></thead>
+            <tbody>
+              <tr><td>Treating <code>EAGAIN</code> as an error</td><td>Connections dropped for no reason</td><td>It means “not ready”; try again later.</td></tr>
+              <tr><td><code>EPOLLOUT</code> always registered</td><td>100% CPU on an idle server</td><td>Register it only when output is pending.</td></tr>
+              <tr><td>Not draining under <code>EPOLLET</code></td><td>Data never delivered; the connection hangs</td><td>Loop until <code>EAGAIN</code>.</td></tr>
+              <tr><td>A blocking call inside the loop</td><td>Every connection stalls</td><td>Move it to a worker thread.</td></tr>
+              <tr><td>Doing work in a signal handler</td><td>Undefined behavior</td><td>Self-pipe or <code>signalfd</code>.</td></tr>
+              <tr><td>Freeing a connection still registered</td><td>Use after free on the next event</td><td><code>EPOLL_CTL_DEL</code> before <code>free</code>.</td></tr>
+              <tr><td>No idle timeout</td><td>Dead connections accumulate</td><td>Sweep periodically.</td></tr>
+              <tr><td>Closing before the output drains</td><td>The last reply is lost</td><td>Close once <code>out_sent == out_used</code>.</td></tr>
+              <tr><td>Unbounded output buffering</td><td>A slow client exhausts memory</td><td>Cap it and disconnect.</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Wrong and Right: Closing a Connection" data-section="Common Mistakes">
+          <p class="ds-deck__kicker">Common Mistakes</p>
+          <h2>Wrong and Right: Closing a Connection</h2>
+          <div class="ds-deck__two">
+            <div>
+              <p class="c47-lbl"><span class="c47-no">Wrong</span>: free first</p>
+<pre><span class="kw">static</span> <span class="kw">void</span> conn_close(Connection *c)
+{
+    close(c-&gt;fd);
+    free(c);
+    <span class="cm">/* conns[fd] still points here */</span>
+}</pre>
+            </div>
+            <div>
+              <p class="c47-lbl"><span class="c47-ok">Right</span>: from <code>evserver.c</code></p>
+<pre><span class="kw">static</span> <span class="kw">void</span> conn_close(Connection *c)
+{
+    epoll_ctl(epfd, EPOLL_CTL_DEL, c-&gt;fd, NULL);
+    close(c-&gt;fd);
+    conns[c-&gt;fd] = NULL;
+    free(c);
+    live--;
+}</pre>
+            </div>
+          </div>
+          <ul class="ds-deck__small c47-gap">
+            <li>A pointer left in <code>conns[fd]</code> is a dangling pointer; the next event with that number uses freed memory (weeks 19–20).</li>
+            <li>Remove the descriptor from the kernel's set, clear the table entry, and only then <code>free</code>. The main loop's <code>if (c == NULL) continue;</code> depends on that cleared entry.</li>
+          </ul>
+        </section>
+
+        <!-- ============ TRY IT ============ -->
+        <section class="ds-deck__slide" data-title="Try It: Framing" data-section="Try It">
+          <p class="ds-deck__kicker">Try It</p>
+          <h2>Try It: What Does the Client Receive?</h2>
+          <p class="ds-deck__small">A fresh connection (<code>lines</code> = 0, empty buffers). Two <code>recv</code> calls deliver these chunks, and <code>conn_process_input</code> runs after each:</p>
+<pre class="c47-con c47-big">chunk 1:  one\ntwo\nthr
+chunk 2:  ee\nquit\nfour\n</pre>
+          <ol class="ds-deck__small">
+            <li>What is in <code>out</code> after chunk 1, and what is left in <code>in</code>?</li>
+            <li>What is in <code>out</code> after chunk 2? What is the final value of <code>lines</code>?</li>
+            <li>Does the client get a reply to <code>four</code>? Why?</li>
+          </ol>
+          <details class="ds-deck__answers">
+            <summary>Show answers</summary>
+            <ol>
+              <li><code>out</code> = <code>1: one\n2: two\n</code>; <code>in</code> holds <code>thr</code> (<code>in_used</code> = 3).</li>
+              <li><code>1: one\n2: two\n3: three\nbye\n</code>, and <code>lines</code> = 4: the counter is incremented before the <code>quit</code> test.</li>
+              <li>No. <code>quit</code> sets <code>closing</code> and leaves the loop with <code>break</code>, so <code>four</code> is never framed; <code>conn_readable</code> stops too, and the connection is closed once <code>bye</code> has been sent.</li>
+            </ol>
+          </details>
+          <p class="ds-deck__foot">Checked by running the function from <code>evserver.c</code> on these two chunks.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Try It: What Should the Loop Do?" data-section="Try It">
+          <p class="ds-deck__kicker">Try It</p>
+          <h2>Try It: What Does <code>conn_readable</code> Do?</h2>
+          <p class="ds-deck__small">For each result of <code>recv</code> on a non-blocking socket, say what <code>conn_readable</code> does next.</p>
+          <ol class="ds-deck__small" type="a">
+            <li><code>n = 12</code></li>
+            <li><code>n = 0</code></li>
+            <li><code>n = -1</code>, <code>errno == EAGAIN</code></li>
+            <li><code>n = -1</code>, <code>errno == EINTR</code></li>
+            <li><code>n = -1</code>, <code>errno == ECONNRESET</code></li>
+          </ol>
+          <details class="ds-deck__answers">
+            <summary>Show answers</summary>
+            <ol type="a">
+              <li>Appends 12 bytes to <code>in</code>, updates <code>last_active</code>, runs the framing code, and calls <code>recv</code> again (<code>continue</code>): there may be more.</li>
+              <li>The peer closed: sets <code>closing</code>, discards pending output (<code>out_used = out_sent</code>), and leaves the loop.</li>
+              <li>The socket is empty for now: leaves the loop normally. The connection stays open.</li>
+              <li>Interrupted by a signal: calls <code>recv</code> again.</li>
+              <li>A real error: sets <code>closing</code> and leaves; <code>main</code> then closes the connection.</li>
+            </ol>
+          </details>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Try It: Concepts" data-section="Try It">
+          <p class="ds-deck__kicker">Try It</p>
+          <h2>Try It: Concepts</h2>
+          <ol class="ds-deck__small">
+            <li>Why is <code>epoll</code> O(ready) while <code>poll</code> is O(n)?</li>
+            <li>Why must you drain a descriptor under edge-triggered mode?</li>
+            <li>Why does leaving <code>EPOLLOUT</code> registered burn a whole core?</li>
+            <li>When is a thread pool the better choice?</li>
+          </ol>
+          <details class="ds-deck__answers">
+            <summary>Show answers</summary>
+            <ol>
+              <li><code>poll</code> passes the whole list on every call and the kernel examines each one. <code>epoll</code> keeps the set in the kernel and maintains a ready list as events occur, so a call returns only the ready descriptors, however many are watched.</li>
+              <li>Edge-triggered mode reports a transition, not a state: you are told once. Read only part of the data and the rest sits in the socket with no further notification. Read until <code>EAGAIN</code>.</li>
+              <li>A socket is writable almost all the time, so <code>epoll_wait</code> returns at once on every call with nothing useful to do, and the loop spins at full speed.</li>
+              <li>When the work per connection is CPU-bound, or must genuinely block (disk reads, password hashing, a synchronous third-party call). An event loop is one thread: one core, and one blocking call stalls everything.</li>
+            </ol>
+          </details>
+        </section>
+
+        <!-- ============ SUMMARY ============ -->
+        <section class="ds-deck__slide" data-title="Summary" data-section="Summary">
+          <p class="ds-deck__kicker">Summary</p>
+          <h2>Summary</h2>
+          <ul>
+            <li>Blocking I/O with a thread or process per connection stops scaling at thousands of clients.</li>
+            <li>An event loop asks the kernel which descriptors are ready and services only those, on one thread.</li>
+            <li>On a non-blocking descriptor, <code>EAGAIN</code> means “not ready”, never “failed”.</li>
+            <li><code>select</code> and <code>poll</code> cost O(n) per call; <code>epoll</code> keeps the set in the kernel and costs O(ready).</li>
+            <li>Per-connection state lives in a struct; the code becomes a state machine. Never block in the loop.</li>
+            <li>Request <code>EPOLLOUT</code> only while output is pending; drain until <code>EAGAIN</code>, especially under <code>EPOLLET</code>.</li>
+            <li>Timers use the <code>epoll_wait</code> timeout; signals become events through a self-pipe or <code>signalfd</code>.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Sources" data-section="Summary">
+          <p class="ds-deck__kicker">Summary</p>
+          <h2>Sources</h2>
+          <ul>
+            <li>ISO/IEC 9899:2018, <em>Programming languages — C</em> (C17).</li>
+            <li>B. W. Kernighan and D. M. Ritchie, <em>The C Programming Language</em>, 2nd ed., Prentice Hall, 1988.</li>
+            <li>K. N. King, <em>C Programming: A Modern Approach</em>, 2nd ed., W. W. Norton, 2008.</li>
+            <li>M. Kerrisk, <em>The Linux Programming Interface</em>, No Starch Press, 2010 (Chapter 63, “Alternative I/O Models”).</li>
+            <li>Linux manual pages: <code>epoll(7)</code>, <code>epoll_wait(2)</code>, <code>fcntl(2)</code>, <code>signalfd(2)</code>.</li>
+            <li>D. Kegel, “The C10K problem”, 1999–2014.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide ds-deck__slide--title" data-title="The End" data-section="">
+          <h1>The End</h1>
+          <div class="ds-deck__subtitle">Week 47: Event-Driven and Scalable I/O</div>
+          <small>Next deck: <a href="Week_48_Fuzzing_and_Security_Testing.html">Week 48: Fuzzing and Security Testing</a> · <a href="../Week_47_Event_Driven_and_Scalable_IO.html">Lecture notes</a> · <a href="../Dictionary.html">Glossary</a> · <a href="https://github.com/sercankulcu/programming-with-c/tree/main/week47_event_driven_and_scalable_i_o">Code for this week</a></small>
+        </section>
+
+      </div>
+
+      <div class="ds-deck__bar">
+        <button class="ds-deck__button" type="button" id="ds-deck-prev" aria-label="Previous slide">←</button>
+        <span class="ds-deck__counter" id="ds-deck-counter">1 / 1</span>
+        <button class="ds-deck__button" type="button" id="ds-deck-next" aria-label="Next slide">→</button>
+        <span class="ds-deck__section" id="ds-deck-section">Sercan KÜLCÜ. All rights reserved.</span>
+        <select class="ds-deck__select" id="ds-deck-jump" aria-label="Go to slide"></select>
+        <button class="ds-deck__button" type="button" id="ds-deck-full" aria-label="Full screen">⛶</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="deck/deck.js"></script>

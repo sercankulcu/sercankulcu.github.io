@@ -193,7 +193,7 @@ Her düzey için bir sunum; çoktan seçmeli, çıktı ve klasik sorular ile yan
 
 **Çözümlü örnek:** sayı okuyan, hatalı biçimli girdiyi reddeden, girdi tamponunu temizleyen ve bozuk veride asla sonsuz döngüye girmeyen etkileşimli bir istem.
 
-[📖 Ders notu](/files/c/Hafta_08_Bicimli_Girdi_ve_Cikti.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week08_formatted_input_and_output)
+[🖼️ Sunum](/files/c/sunumlar/Hafta_08_Bicimli_Girdi_ve_Cikti.html) · [📖 Ders notu](/files/c/Hafta_08_Bicimli_Girdi_ve_Cikti.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week08_formatted_input_and_output)
 
 ---
 
@@ -206,7 +206,7 @@ Her düzey için bir sunum; çoktan seçmeli, çıktı ve klasik sorular ile yan
 
 **Çözümlü örnek:** bir kez `if`/`else if` zinciriyle, bir kez de `switch` ile iki kez yazılan bir sınıflandırıcı; her birinin artıları ve eksileri açıkça ortaya konur.
 
-[📖 Ders notu](/files/c/Hafta_09_Kosul_Deyimleri.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week09_conditional_statements)
+[🖼️ Sunum](/files/c/sunumlar/Hafta_09_Kosul_Deyimleri.html) · [📖 Ders notu](/files/c/Hafta_09_Kosul_Deyimleri.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week09_conditional_statements)
 
 ---
 
@@ -219,7 +219,7 @@ Her düzey için bir sunum; çoktan seçmeli, çıktı ve klasik sorular ile yan
 
 **Çözümlü örnek:** bir asal eleği ve biçimlendirilmiş bir çarpım tablosu; her birinin döngü değişmezi açıkça belirtilir ve bütün sınır durumları sınanır.
 
-[📖 Ders notu](/files/c/Hafta_10_Donguler_ve_Akis_Denetimi.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week10_loops_and_flow_control)
+[🖼️ Sunum](/files/c/sunumlar/Hafta_10_Donguler_ve_Akis_Denetimi.html) · [📖 Ders notu](/files/c/Hafta_10_Donguler_ve_Akis_Denetimi.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week10_loops_and_flow_control)
 
 ---
 
@@ -232,7 +232,7 @@ Her düzey için bir sunum; çoktan seçmeli, çıktı ve klasik sorular ile yan
 
 **Çözümlü örnek:** tek parça bir program adlandırılmış fonksiyonlara bölünür; sonunda çalışmayan bir yer değiştirme fonksiyonu ve bunun neden henüz çalışamayacağına ilk bakış gelir.
 
-[📖 Ders notu](/files/c/Hafta_11_Fonksiyonlar.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week11_functions)
+[🖼️ Sunum](/files/c/sunumlar/Hafta_11_Fonksiyonlar.html) · [📖 Ders notu](/files/c/Hafta_11_Fonksiyonlar.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week11_functions)
 
 ---
 
@@ -286,7 +286,7 @@ Her düzey için bir sunum; çoktan seçmeli, çıktı ve klasik sorular ile yan
 
 **Çözümlü örnek:** indeksle yazılmış bir dizi dolaşımı işaretçiyle yürümeye çevrilir; iki sürümün okunabilirliği ve ürettiği kod karşılaştırılır.
 
-[📖 Ders notu](/files/c/Hafta_15_Isaretci_Aritmetigi_ve_Diziler.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week15_pointer_arithmetic_and_arrays)
+[🖼️ Sunum](/files/c/sunumlar/Hafta_15_Isaretci_Aritmetigi_ve_Diziler.html) · [📖 Ders notu](/files/c/Hafta_15_Isaretci_Aritmetigi_ve_Diziler.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week15_pointer_arithmetic_and_arrays)
 
 ---
 
@@ -300,7 +300,7 @@ Her düzey için bir sunum; çoktan seçmeli, çıktı ve klasik sorular ile yan
 
 **Çözümlü örnek:** bir durum kodu döndüren ve sonucunu bir çıktı parametresiyle yazan ayrıştırma fonksiyonu; ayrıca zor bir dizi bildirim, her seferinde bir niteleyici çözülerek okunur.
 
-[📖 Ders notu](/files/c/Hafta_16_Parametre_Olarak_Isaretciler.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week16_pointers_as_function_parameters)
+[🖼️ Sunum](/files/c/sunumlar/Hafta_16_Parametre_Olarak_Isaretciler.html) · [📖 Ders notu](/files/c/Hafta_16_Parametre_Olarak_Isaretciler.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week16_pointers_as_function_parameters)
 
 ---
 
@@ -314,7 +314,7 @@ Her düzey için bir sunum; çoktan seçmeli, çıktı ve klasik sorular ile yan
 
 **Çözümlü örnek:** bir yerel değişkenin, bir `static` değişkenin, bir genel değişkenin, bir dizgi sabitinin ve bir heap bloğunun adresini yazdıran program; tek bir çalıştırmada sürecin bütün bellek haritasını gösterir.
 
-[📖 Ders notu](/files/c/Hafta_17_Kapsam_ve_Bellek_Duzeni.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week17_scope_lifetime_and_program_memory_layout)
+[🖼️ Sunum](/files/c/sunumlar/Hafta_17_Kapsam_ve_Bellek_Duzeni.html) · [📖 Ders notu](/files/c/Hafta_17_Kapsam_ve_Bellek_Duzeni.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week17_scope_lifetime_and_program_memory_layout)
 
 ---
 
@@ -327,7 +327,7 @@ Her düzey için bir sunum; çoktan seçmeli, çıktı ve klasik sorular ile yan
 
 **Çözümlü örnek:** Hanoi Kuleleri ve özyinelemeli ikili arama bir hata ayıklayıcıda adım adım izlenir; 17. haftadaki yığın çerçevelerinin büyüyüp çözülüşü gözlenir.
 
-[📖 Ders notu](/files/c/Hafta_18_Ozyineleme.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week18_recursion)
+[🖼️ Sunum](/files/c/sunumlar/Hafta_18_Ozyineleme.html) · [📖 Ders notu](/files/c/Hafta_18_Ozyineleme.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week18_recursion)
 
 ---
 
@@ -340,7 +340,7 @@ Her düzey için bir sunum; çoktan seçmeli, çıktı ve klasik sorular ile yan
 
 **Çözümlü örnek:** kapasitesini `realloc` ile ikiye katlayan ve temiz biçimde serbest bırakılan büyüyebilen bir dizi; dersin geri kalanında sürekli dönülen veri yapısı budur.
 
-[📖 Ders notu](/files/c/Hafta_19_Dinamik_Bellek_Ayirma.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week19_dynamic_memory_allocation)
+[🖼️ Sunum](/files/c/sunumlar/Hafta_19_Dinamik_Bellek_Ayirma.html) · [📖 Ders notu](/files/c/Hafta_19_Dinamik_Bellek_Ayirma.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week19_dynamic_memory_allocation)
 
 ---
 
@@ -353,7 +353,7 @@ Her düzey için bir sunum; çoktan seçmeli, çıktı ve klasik sorular ile yan
 
 **Çözümlü örnek:** bir sızıntı, bir serbest bıraktıktan sonra kullanma ve bir baytlık bir taşma ekilmiş 19. hafta dizisi; her biri farklı bir araçla bulunup düzeltilir.
 
-[📖 Ders notu](/files/c/Hafta_20_Bellek_Hatalari.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week20_memory_errors_and_their_diagnosis)
+[🖼️ Sunum](/files/c/sunumlar/Hafta_20_Bellek_Hatalari.html) · [📖 Ders notu](/files/c/Hafta_20_Bellek_Hatalari.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week20_memory_errors_and_their_diagnosis)
 
 ---
 
@@ -366,7 +366,7 @@ Her düzey için bir sunum; çoktan seçmeli, çıktı ve klasik sorular ile yan
 
 **Çözümlü örnek:** bir kayıt dizisinde tutulan bir kayıt türü, hem değerle hem işaretçiyle aktarılır; her birinin kopyalama bedeli ölçülür.
 
-[📖 Ders notu](/files/c/Hafta_21_Yapilar.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week21_structures)
+[🖼️ Sunum](/files/c/sunumlar/Hafta_21_Yapilar.html) · [📖 Ders notu](/files/c/Hafta_21_Yapilar.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week21_structures)
 
 ---
 
@@ -379,7 +379,7 @@ Her düzey için bir sunum; çoktan seçmeli, çıktı ve klasik sorular ile yan
 
 **Çözümlü örnek:** tamsayı, double ya da dizgi tutabilen etiketli bir birleşim; ayrıca yapı üyelerinin sırasını değiştirmenin `sizeof` değerini nasıl etkilediğinin gösterimi.
 
-[📖 Ders notu](/files/c/Hafta_22_Birlesimler_ve_Numaralandirmalar.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week22_unions_enumerations_and_type_aliases)
+[🖼️ Sunum](/files/c/sunumlar/Hafta_22_Birlesimler_ve_Numaralandirmalar.html) · [📖 Ders notu](/files/c/Hafta_22_Birlesimler_ve_Numaralandirmalar.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week22_unions_enumerations_and_type_aliases)
 
 ---
 
@@ -392,7 +392,7 @@ Her düzey için bir sunum; çoktan seçmeli, çıktı ve klasik sorular ile yan
 
 **Çözümlü örnek:** parametrelerini argüman olarak alan, hepsini doğrulayan ve verisini standart girdiden okuyan bir sayısal süzgeç.
 
-[📖 Ders notu](/files/c/Hafta_23_Program_Argumanlari_ve_Girdi.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week23_program_arguments_and_input)
+[🖼️ Sunum](/files/c/sunumlar/Hafta_23_Program_Argumanlari_ve_Girdi.html) · [📖 Ders notu](/files/c/Hafta_23_Program_Argumanlari_ve_Girdi.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week23_program_arguments_and_input)
 
 ---
 
@@ -405,7 +405,7 @@ Her düzey için bir sunum; çoktan seçmeli, çıktı ve klasik sorular ile yan
 
 **Çözümlü örnek:** rastgele bir veri kümesi üreten, üzerinde istatistik hesaplayan ve hesabın ne kadar sürdüğünü bildiren program.
 
-[📖 Ders notu](/files/c/Hafta_24_Standart_Kutuphane.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week24_the_standard_library_toolbox)
+[🖼️ Sunum](/files/c/sunumlar/Hafta_24_Standart_Kutuphane.html) · [📖 Ders notu](/files/c/Hafta_24_Standart_Kutuphane.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week24_the_standard_library_toolbox)
 
 ---
 
@@ -418,7 +418,7 @@ Her düzey için bir sunum; çoktan seçmeli, çıktı ve klasik sorular ile yan
 
 **Çözümlü örnek:** bir izin bayrağı sistemi ve bir bit sayma (popcount) yordamı; birkaç gerçekleştirim açıklık ve hız bakımından karşılaştırılır.
 
-[📖 Ders notu](/files/c/Hafta_25_Bit_Duzeyinde_Islemler.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week25_bit_level_operations)
+[🖼️ Sunum](/files/c/sunumlar/Hafta_25_Bit_Duzeyinde_Islemler.html) · [📖 Ders notu](/files/c/Hafta_25_Bit_Duzeyinde_Islemler.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week25_bit_level_operations)
 
 ---
 
@@ -432,7 +432,7 @@ Her düzey için bir sunum; çoktan seçmeli, çıktı ve klasik sorular ile yan
 
 **Çözümlü örnek:** sınırlayıcılı bir metin dosyasını satır satır okuyan bir program ve aynı veriyi sabit boyutlu ikili kayıtlar olarak saklayıp herhangi birine doğrudan atlayan ikinci bir program.
 
-[📖 Ders notu](/files/c/Hafta_26_Dosyalar_ve_Akislar.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week26_files_and_streams)
+[🖼️ Sunum](/files/c/sunumlar/Hafta_26_Dosyalar_ve_Akislar.html) · [📖 Ders notu](/files/c/Hafta_26_Dosyalar_ve_Akislar.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week26_files_and_streams)
 
 ---
 
@@ -445,7 +445,7 @@ Her düzey için bir sunum; çoktan seçmeli, çıktı ve klasik sorular ile yan
 
 **Çözümlü örnek:** 26. haftadaki dosya okuyucu tek bir hata sözleşmesi ve tek bir temizlik yolu etrafında yeniden yazılır; hiçbir hata yolunda bir tanıtıcı sızdırmaz.
 
-[📖 Ders notu](/files/c/Hafta_27_Hata_Yonetimi.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week27_error_handling_strategies)
+[🖼️ Sunum](/files/c/sunumlar/Hafta_27_Hata_Yonetimi.html) · [📖 Ders notu](/files/c/Hafta_27_Hata_Yonetimi.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week27_error_handling_strategies)
 
 ---
 
@@ -459,7 +459,7 @@ Her düzey için bir sunum; çoktan seçmeli, çıktı ve klasik sorular ile yan
 
 **Çözümlü örnek:** 19. haftanın büyüyebilen dizisi, genel bir başlığı, gizli bir gerçekleştirimi ve önişlemcinin tümüyle kapatabildiği hata ayıklama günlüğü olan yeniden kullanılabilir bir modüle dönüştürülür.
 
-[📖 Ders notu](/files/c/Hafta_28_Onislemci_ve_Moduler_Programlama.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week28_the_preprocessor_and_modular_programming)
+[🖼️ Sunum](/files/c/sunumlar/Hafta_28_Onislemci_ve_Moduler_Programlama.html) · [📖 Ders notu](/files/c/Hafta_28_Onislemci_ve_Moduler_Programlama.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week28_the_preprocessor_and_modular_programming)
 
 ---
 
@@ -475,7 +475,7 @@ Her düzey için bir sunum; çoktan seçmeli, çıktı ve klasik sorular ile yan
 
 **Çözümlü örnek:** 28. haftanın modülü hem statik hem paylaşımlı kütüphane olarak derlenir; önce bir Makefile, sonra eşdeğer bir CMake yapılandırması kullanılır.
 
-[📖 Ders notu](/files/c/Hafta_29_Program_ve_Kutuphane_Derleme.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week29_building_programs_and_libraries)
+[🖼️ Sunum](/files/c/sunumlar/Hafta_29_Program_ve_Kutuphane_Derleme.html) · [📖 Ders notu](/files/c/Hafta_29_Program_ve_Kutuphane_Derleme.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week29_building_programs_and_libraries)
 
 ---
 
@@ -489,7 +489,7 @@ Her düzey için bir sunum; çoktan seçmeli, çıktı ve klasik sorular ile yan
 
 **Çözümlü örnek:** 19. haftanın dizisi, `void *` ve bir karşılaştırma geri çağırması ile herhangi bir eleman türünü tutacak biçimde genelleştirilir, sonra `qsort` ile sıralanır.
 
-[📖 Ders notu](/files/c/Hafta_30_Fonksiyon_Isaretcileri.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week30_function_pointers_callbacks_and_generic_programming)
+[🖼️ Sunum](/files/c/sunumlar/Hafta_30_Fonksiyon_Isaretcileri.html) · [📖 Ders notu](/files/c/Hafta_30_Fonksiyon_Isaretcileri.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week30_function_pointers_callbacks_and_generic_programming)
 
 ---
 
@@ -502,7 +502,7 @@ Her düzey için bir sunum; çoktan seçmeli, çıktı ve klasik sorular ile yan
 
 **Çözümlü örnek:** kısa ve uzun seçenekleri, bir `--help` ekranı, dosya ve ortamdan katmanlanan yapılandırması ve bir kabuk betiğinin işleyebileceği çıkış kodları olan bir süzgeç aracı.
 
-[📖 Ders notu](/files/c/Hafta_31_Komut_Satiri_ve_Ortam.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week31_command_line_interfaces_and_the_environment)
+[🖼️ Sunum](/files/c/sunumlar/Hafta_31_Komut_Satiri_ve_Ortam.html) · [📖 Ders notu](/files/c/Hafta_31_Komut_Satiri_ve_Ortam.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week31_command_line_interfaces_and_the_environment)
 
 ---
 
@@ -515,7 +515,7 @@ Her düzey için bir sunum; çoktan seçmeli, çıktı ve klasik sorular ile yan
 
 **Çözümlü örnek:** tek bir düğüm türü üzerine kurulu çift yönlü bir liste ve bir kuyruk; ortaya ekleme için 19. haftanın dizisiyle başarım karşılaştırması yapılır.
 
-[📖 Ders notu](/files/c/Hafta_32_Bagli_Veri_Yapilari.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week32_linked_data_structures)
+[🖼️ Sunum](/files/c/sunumlar/Hafta_32_Bagli_Veri_Yapilari.html) · [📖 Ders notu](/files/c/Hafta_32_Bagli_Veri_Yapilari.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week32_linked_data_structures)
 
 ---
 
@@ -528,7 +528,7 @@ Her düzey için bir sunum; çoktan seçmeli, çıktı ve klasik sorular ile yan
 
 **Çözümlü örnek:** bir hash tablosu ve bir ikili arama ağacı aynı opak arayüzün ardına konur; veri kümesi büyüdükçe arama maliyetleri birbirine karşı ölçülür.
 
-[📖 Ders notu](/files/c/Hafta_33_Agaclar_ve_Hash_Tablolari.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week33_trees_hash_tables_and_abstract_data_types)
+[🖼️ Sunum](/files/c/sunumlar/Hafta_33_Agaclar_ve_Hash_Tablolari.html) · [📖 Ders notu](/files/c/Hafta_33_Agaclar_ve_Hash_Tablolari.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week33_trees_hash_tables_and_abstract_data_types)
 
 ---
 
@@ -542,7 +542,7 @@ Her düzey için bir sunum; çoktan seçmeli, çıktı ve klasik sorular ile yan
 
 **Çözümlü örnek:** önbelleğe düşman bir matris döngüsü yerellik gözetilerek yeniden yazılır; hız artışı ölçülür ve iki sürümün ürettiği assembly yan yana okunur.
 
-[📖 Ders notu](/files/c/Hafta_34_Basarim_ve_Bellek_Duzeni.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week34_performance_and_memory_layout)
+[🖼️ Sunum](/files/c/sunumlar/Hafta_34_Basarim_ve_Bellek_Duzeni.html) · [📖 Ders notu](/files/c/Hafta_34_Basarim_ve_Bellek_Duzeni.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week34_performance_and_memory_layout)
 
 ---
 
@@ -556,7 +556,7 @@ Her düzey için bir sunum; çoktan seçmeli, çıktı ve klasik sorular ile yan
 
 **Çözümlü örnek:** 33. haftanın soyut veri türü için bir test takımı; sanitizerler altında çalıştırılır ve bir sürekli tümleştirme yapılandırmasında kapsam raporu üretir.
 
-[📖 Ders notu](/files/c/Hafta_35_Hata_Ayiklama_ve_Test.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week35_debugging_testing_and_analysis)
+[🖼️ Sunum](/files/c/sunumlar/Hafta_35_Hata_Ayiklama_ve_Test.html) · [📖 Ders notu](/files/c/Hafta_35_Hata_Ayiklama_ve_Test.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week35_debugging_testing_and_analysis)
 
 ---
 
@@ -570,7 +570,7 @@ Her düzey için bir sunum; çoktan seçmeli, çıktı ve klasik sorular ile yan
 
 **Çözümlü örnek:** tanımsız davranış yüzünden `-O0` ile doğru, `-O2` ile yanlış davranan bir program; bir sanitizeryle tanılanır ve düzeltilir.
 
-[📖 Ders notu](/files/c/Hafta_36_Tanimsiz_Davranis_ve_Guvenli_Kodlama.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week36_undefined_behavior_and_secure_coding)
+[🖼️ Sunum](/files/c/sunumlar/Hafta_36_Tanimsiz_Davranis_ve_Guvenli_Kodlama.html) · [📖 Ders notu](/files/c/Hafta_36_Tanimsiz_Davranis_ve_Guvenli_Kodlama.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week36_undefined_behavior_and_secure_coding)
 
 ---
 
@@ -584,7 +584,7 @@ Her düzey için bir sunum; çoktan seçmeli, çıktı ve klasik sorular ile yan
 
 **Çözümlü örnek:** bir makinede yazılan ikili kayıt biçimi, ters bayt sıralı ve farklı hizalama kurallı bir makinede doğru okunur.
 
-[📖 Ders notu](/files/c/Hafta_37_Tasinabilirlik.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week37_portability_and_the_machine_model)
+[🖼️ Sunum](/files/c/sunumlar/Hafta_37_Tasinabilirlik.html) · [📖 Ders notu](/files/c/Hafta_37_Tasinabilirlik.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week37_portability_and_the_machine_model)
 
 ---
 
@@ -597,7 +597,7 @@ Her düzey için bir sunum; çoktan seçmeli, çıktı ve klasik sorular ile yan
 
 **Çözümlü örnek:** `restrict` ile ve onsuz derlenen sık çalışan bir döngü, aradaki fark doğrudan üretilen assembly'den okunur; ayrıca bir bileşik sabit olarak kurulmuş bir arama tablosu.
 
-[📖 Ders notu](/files/c/Hafta_38_Tur_Niteleyicileri_ve_Modern_C.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week38_type_qualifiers_inlining_and_modern_c)
+[🖼️ Sunum](/files/c/sunumlar/Hafta_38_Tur_Niteleyicileri_ve_Modern_C.html) · [📖 Ders notu](/files/c/Hafta_38_Tur_Niteleyicileri_ve_Modern_C.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week38_type_qualifiers_inlining_and_modern_c)
 
 ---
 
@@ -610,7 +610,7 @@ Her düzey için bir sunum; çoktan seçmeli, çıktı ve klasik sorular ile yan
 
 **Çözümlü örnek:** çatallanan, bir komutu çalıştıran, iki komutu bir boruyla bağlayan ve geride zombi süreç bırakmadan bir kesmeyi işleyen minik bir kabuk.
 
-[📖 Ders notu](/files/c/Hafta_39_Surecler_ve_Sinyaller.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week39_processes_signals_and_low_level_i_o)
+[🖼️ Sunum](/files/c/sunumlar/Hafta_39_Surecler_ve_Sinyaller.html) · [📖 Ders notu](/files/c/Hafta_39_Surecler_ve_Sinyaller.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week39_processes_signals_and_low_level_i_o)
 
 ---
 
@@ -623,7 +623,7 @@ Her düzey için bir sunum; çoktan seçmeli, çıktı ve klasik sorular ile yan
 
 **Çözümlü örnek:** satır tabanlı bir TCP sunucusu ve ona uygun bir istemci, gerçek bir soket üzerinden konuşur; kısmi okuma ve yazmalar doğru biçimde ele alınır.
 
-[📖 Ders notu](/files/c/Hafta_40_Ag_Programlama.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week40_network_programming_with_sockets)
+[🖼️ Sunum](/files/c/sunumlar/Hafta_40_Ag_Programlama.html) · [📖 Ders notu](/files/c/Hafta_40_Ag_Programlama.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week40_network_programming_with_sockets)
 
 ---
 
@@ -637,7 +637,7 @@ Her düzey için bir sunum; çoktan seçmeli, çıktı ve klasik sorular ile yan
 
 **Çözümlü örnek:** bir muteks ve bir koşul değişkeniyle korunan üretici-tüketici boru hattı; gerçek bir veri yarışı önce bir iş parçacığı sanitizersiyle ortaya çıkarılır, sonra giderilir.
 
-[📖 Ders notu](/files/c/Hafta_41_Eszamanlilik.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week41_concurrency_and_the_c_memory_model)
+[🖼️ Sunum](/files/c/sunumlar/Hafta_41_Eszamanlilik.html) · [📖 Ders notu](/files/c/Hafta_41_Eszamanlilik.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week41_concurrency_and_the_c_memory_model)
 
 ---
 
@@ -650,7 +650,7 @@ Her düzey için bir sunum; çoktan seçmeli, çıktı ve klasik sorular ile yan
 
 **Çözümlü örnek:** saygın bir açık kaynak C projesinden kendi içinde bütün bir modül baştan sona okunur; belleğin sahiplik kuralları yalnızca koddan yeniden kurulur.
 
-[📖 Ders notu](/files/c/Hafta_42_Usta_Isi_C_Kodu.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week42_reading_excellent_c)
+[🖼️ Sunum](/files/c/sunumlar/Hafta_42_Usta_Isi_C_Kodu.html) · [📖 Ders notu](/files/c/Hafta_42_Usta_Isi_C_Kodu.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week42_reading_excellent_c)
 
 ---
 
@@ -665,7 +665,7 @@ Her düzey için bir sunum; çoktan seçmeli, çıktı ve klasik sorular ile yan
 
 **Çözümlü örnek:** tanıdık olmayan bir açık kaynak C projesinde gerçek bir hatanın yeri bulunup giderilir; değişiklik, düzeltmenin elverdiği kadar küçük tutulur.
 
-[📖 Ders notu](/files/c/Hafta_43_Var_Olan_Kod_Tabani.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week43_working_in_an_existing_codebase)
+[🖼️ Sunum](/files/c/sunumlar/Hafta_43_Var_Olan_Kod_Tabani.html) · [📖 Ders notu](/files/c/Hafta_43_Var_Olan_Kod_Tabani.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week43_working_in_an_existing_codebase)
 
 ---
 
@@ -678,7 +678,7 @@ Her düzey için bir sunum; çoktan seçmeli, çıktı ve klasik sorular ile yan
 
 **Çözümlü örnek:** bir gerileme testiyle çekme isteği olarak sunulan bir değişiklik ve başkasının C yamasına bir bellek güvenliği denetim listesine göre yazılmış bir inceleme.
 
-[📖 Ders notu](/files/c/Hafta_44_Ortak_Gelistirme_ve_Kod_Incelemesi.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week44_collaborative_development_and_code_review)
+[🖼️ Sunum](/files/c/sunumlar/Hafta_44_Ortak_Gelistirme_ve_Kod_Incelemesi.html) · [📖 Ders notu](/files/c/Hafta_44_Ortak_Gelistirme_ve_Kod_Incelemesi.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week44_collaborative_development_and_code_review)
 
 ---
 
@@ -691,7 +691,7 @@ Her düzey için bir sunum; çoktan seçmeli, çıktı ve klasik sorular ile yan
 
 **Çözümlü örnek:** 29. haftanın kütüphanesine bir sürüm numarası, bir `pkg-config` dosyası ve bir kurulum hedefi verilir; sonra yalnızca genel başlığı gören ayrı bir projeden kullanılır.
 
-[📖 Ders notu](/files/c/Hafta_45_Kutuphane_Paketleme.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week45_packaging_and_distributing_c_libraries)
+[🖼️ Sunum](/files/c/sunumlar/Hafta_45_Kutuphane_Paketleme.html) · [📖 Ders notu](/files/c/Hafta_45_Kutuphane_Paketleme.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week45_packaging_and_distributing_c_libraries)
 
 ---
 
@@ -704,7 +704,7 @@ Her düzey için bir sunum; çoktan seçmeli, çıktı ve klasik sorular ile yan
 
 **Çözümlü örnek:** 45. haftanın kütüphanesi Python'dan ve C++'tan çağrılır; her ayırmanın sahipliği sınırda açıkça belirlenir.
 
-[📖 Ders notu](/files/c/Hafta_46_ABI_ve_Diller_Arasi_Calisma.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week46_abi_and_interfacing_with_other_languages)
+[🖼️ Sunum](/files/c/sunumlar/Hafta_46_ABI_ve_Diller_Arasi_Calisma.html) · [📖 Ders notu](/files/c/Hafta_46_ABI_ve_Diller_Arasi_Calisma.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week46_abi_and_interfacing_with_other_languages)
 
 ---
 
@@ -717,7 +717,7 @@ Her düzey için bir sunum; çoktan seçmeli, çıktı ve klasik sorular ile yan
 
 **Çözümlü örnek:** 40. haftanın sunucusu, binlerce eşzamanlı bağlantıya hizmet veren tek iş parçacıklı bir olay döngüsü olarak yeniden yazılır; sonra çatallanan sürümle karşılaştırılarak ölçülür.
 
-[📖 Ders notu](/files/c/Hafta_47_Olay_Gudumlu_GC.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week47_event_driven_and_scalable_i_o)
+[🖼️ Sunum](/files/c/sunumlar/Hafta_47_Olay_Gudumlu_GC.html) · [📖 Ders notu](/files/c/Hafta_47_Olay_Gudumlu_GC.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week47_event_driven_and_scalable_i_o)
 
 ---
 
@@ -730,7 +730,7 @@ Her düzey için bir sunum; çoktan seçmeli, çıktı ve klasik sorular ile yan
 
 **Çözümlü örnek:** 23. haftanın girdi ayrıştırıcısı için bir fuzz hedefi, bir çökme üretene dek çalıştırılır; başarısız girdi küçültülür ve hata giderilir.
 
-[📖 Ders notu](/files/c/Hafta_48_Fuzzing_ve_Guvenlik_Testi.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week48_fuzzing_and_security_testing)
+[🖼️ Sunum](/files/c/sunumlar/Hafta_48_Fuzzing_ve_Guvenlik_Testi.html) · [📖 Ders notu](/files/c/Hafta_48_Fuzzing_ve_Guvenlik_Testi.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week48_fuzzing_and_security_testing)
 
 ---
 
@@ -743,7 +743,7 @@ Her düzey için bir sunum; çoktan seçmeli, çıktı ve klasik sorular ile yan
 
 **Çözümlü örnek:** bir ARM Cortex-M hedefi için çapraz derlenen, `qemu-system-arm` altında çalıştırılan ve sıfırlama vektöründen `main`'in ilk satırına kadar izlenen yanıp sönen LED programı.
 
-[📖 Ders notu](/files/c/Hafta_49_Gomulu_C_ve_Capraz_Derleme.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week49_embedded_c_and_cross_compilation)
+[🖼️ Sunum](/files/c/sunumlar/Hafta_49_Gomulu_C_ve_Capraz_Derleme.html) · [📖 Ders notu](/files/c/Hafta_49_Gomulu_C_ve_Capraz_Derleme.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week49_embedded_c_and_cross_compilation)
 
 ---
 
@@ -756,7 +756,7 @@ Her düzey için bir sunum; çoktan seçmeli, çıktı ve klasik sorular ile yan
 
 **Çözümlü örnek:** öykünülen makinenin donanım yazmaçlarına doğrudan yazılmış bir UART sürücüsü ve `volatile` kaldırılır kaldırılmaz aynı sürücünün bozulması.
 
-[📖 Ders notu](/files/c/Hafta_50_Donanim_Yazmaclari.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week50_memory_mapped_i_o_and_hardware_registers)
+[🖼️ Sunum](/files/c/sunumlar/Hafta_50_Donanim_Yazmaclari.html) · [📖 Ders notu](/files/c/Hafta_50_Donanim_Yazmaclari.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week50_memory_mapped_i_o_and_hardware_registers)
 
 ---
 
@@ -769,7 +769,7 @@ Her düzey için bir sunum; çoktan seçmeli, çıktı ve klasik sorular ile yan
 
 **Çözümlü örnek:** önce yoklamayla, sonra kesmeyle gerçekleştirilen bir düğme işleyicisi; her birinin yanıt gecikmesi benzetim çevrimleriyle ölçülür.
 
-[📖 Ders notu](/files/c/Hafta_51_Kesmeler_ve_Gercek_Zaman.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week51_interrupts_and_real_time_behavior)
+[🖼️ Sunum](/files/c/sunumlar/Hafta_51_Kesmeler_ve_Gercek_Zaman.html) · [📖 Ders notu](/files/c/Hafta_51_Kesmeler_ve_Gercek_Zaman.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week51_interrupts_and_real_time_behavior)
 
 ---
 
@@ -782,7 +782,7 @@ Her düzey için bir sunum; çoktan seçmeli, çıktı ve klasik sorular ile yan
 
 **Çözümlü örnek:** bir ürün yazılımı imajı bölüm bölüm ayrıştırılır, harita dosyası okunur ve bir değişken bilerek farklı bir bellek bölgesine taşınır.
 
-[📖 Ders notu](/files/c/Hafta_52_Baglayici_Betikleri.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week52_linker_scripts_and_firmware_memory_layout)
+[🖼️ Sunum](/files/c/sunumlar/Hafta_52_Baglayici_Betikleri.html) · [📖 Ders notu](/files/c/Hafta_52_Baglayici_Betikleri.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week52_linker_scripts_and_firmware_memory_layout)
 
 ---
 
@@ -795,7 +795,7 @@ Her düzey için bir sunum; çoktan seçmeli, çıktı ve klasik sorular ile yan
 
 **Çözümlü örnek:** hiç heap kullanmadan çalışan sabit boyutlu bir bellek havuzu ve sabit noktalı bir süzgeç; her tasarım seçiminin kod boyutu bedeli ölçülür.
 
-[📖 Ders notu](/files/c/Hafta_53_Kisitli_Kaynaklarla_Programlama.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week53_constrained_resource_programming)
+[🖼️ Sunum](/files/c/sunumlar/Hafta_53_Kisitli_Kaynaklarla_Programlama.html) · [📖 Ders notu](/files/c/Hafta_53_Kisitli_Kaynaklarla_Programlama.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week53_constrained_resource_programming)
 
 ---
 
@@ -808,7 +808,7 @@ Her düzey için bir sunum; çoktan seçmeli, çıktı ve klasik sorular ile yan
 
 **Çözümlü örnek:** aynı cihaz yazılımı önce bir süper döngü olarak, sonra bir dizi FreeRTOS görevi olarak yazılır; ikisi de `qemu-system-arm` altında çalıştırılır ve zamanlama davranışları karşılaştırılır. Depo süper döngü sürümünü doğrudan derler; FreeRTOS sürümü için notlarda anlatıldığı gibi ayrıca indirilmesi gereken FreeRTOS çekirdeği gerekir, çünkü depoya dahil değildir.
 
-[📖 Ders notu](/files/c/Hafta_54_Gercek_Zamanli_Isletim_Sistemleri.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week54_real_time_operating_systems)
+[🖼️ Sunum](/files/c/sunumlar/Hafta_54_Gercek_Zamanli_Isletim_Sistemleri.html) · [📖 Ders notu](/files/c/Hafta_54_Gercek_Zamanli_Isletim_Sistemleri.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week54_real_time_operating_systems)
 
 ---
 
@@ -821,7 +821,7 @@ Her düzey için bir sunum; çoktan seçmeli, çıktı ve klasik sorular ile yan
 
 **Çözümlü örnek:** 50. haftanın sürücüsü bir donanım soyutlama katmanının ardına alınır, ana makinede birim testinden geçirilir ve sonra simülatörün içinde GDB altında adım adım izlenir.
 
-[📖 Ders notu](/files/c/Hafta_55_Gomulu_Hata_Ayiklama.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week55_embedded_debugging_and_testing)
+[🖼️ Sunum](/files/c/sunumlar/Hafta_55_Gomulu_Hata_Ayiklama.html) · [📖 Ders notu](/files/c/Hafta_55_Gomulu_Hata_Ayiklama.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week55_embedded_debugging_and_testing)
 
 ---
 
@@ -834,7 +834,7 @@ Her düzey için bir sunum; çoktan seçmeli, çıktı ve klasik sorular ile yan
 
 **Çözümlü örnek:** eski bir C kodu karakterizasyon testlerinin altına alınır, sonra yeniden düzenlenip modern bir standarda taşınır; davranışın hiç değişmediğini testler kanıtlar.
 
-[📖 Ders notu](/files/c/Hafta_56_Uzun_Omurlu_Kod_Tabanlari.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week56_maintaining_long_lived_c_codebases)
+[🖼️ Sunum](/files/c/sunumlar/Hafta_56_Uzun_Omurlu_Kod_Tabanlari.html) · [📖 Ders notu](/files/c/Hafta_56_Uzun_Omurlu_Kod_Tabanlari.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week56_maintaining_long_lived_c_codebases)
 
 </div>
 
@@ -1009,7 +1009,7 @@ One deck per level, with multiple-choice, output and classic questions and their
 
 **Worked example:** an interactive prompt that reads numbers, rejects malformed input, clears the input buffer, and never spins forever on bad data.
 
-[📖 Notes](/files/c/Week_08_Input_and_Output.html) · [💻 Code (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week08_formatted_input_and_output)
+[🖼️ Slides](/files/c/slides/Week_08_Input_and_Output.html) · [📖 Notes](/files/c/Week_08_Input_and_Output.html) · [💻 Code (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week08_formatted_input_and_output)
 
 ---
 
@@ -1022,7 +1022,7 @@ One deck per level, with multiple-choice, output and classic questions and their
 
 **Worked example:** a classifier written twice, once as an `if`/`else if` chain and once as a `switch`, with the trade-offs of each made explicit.
 
-[📖 Notes](/files/c/Week_09_Conditional_Statements.html) · [💻 Code (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week09_conditional_statements)
+[🖼️ Slides](/files/c/slides/Week_09_Conditional_Statements.html) · [📖 Notes](/files/c/Week_09_Conditional_Statements.html) · [💻 Code (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week09_conditional_statements)
 
 ---
 
@@ -1035,7 +1035,7 @@ One deck per level, with multiple-choice, output and classic questions and their
 
 **Worked example:** a prime sieve and a formatted multiplication table, with the loop invariant of each stated explicitly and every boundary case checked.
 
-[📖 Notes](/files/c/Week_10_Loops_and_Flow_Control.html) · [💻 Code (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week10_loops_and_flow_control)
+[🖼️ Slides](/files/c/slides/Week_10_Loops_and_Flow_Control.html) · [📖 Notes](/files/c/Week_10_Loops_and_Flow_Control.html) · [💻 Code (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week10_loops_and_flow_control)
 
 ---
 
@@ -1048,7 +1048,7 @@ One deck per level, with multiple-choice, output and classic questions and their
 
 **Worked example:** a monolithic program decomposed into named functions, ending with a swap function that fails and a first look at why it cannot work yet.
 
-[📖 Notes](/files/c/Week_11_Functions.html) · [💻 Code (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week11_functions)
+[🖼️ Slides](/files/c/slides/Week_11_Functions.html) · [📖 Notes](/files/c/Week_11_Functions.html) · [💻 Code (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week11_functions)
 
 ---
 
@@ -1102,7 +1102,7 @@ One deck per level, with multiple-choice, output and classic questions and their
 
 **Worked example:** an array traversal rewritten from indexing to pointer walking, with the readability and the generated code of both versions compared.
 
-[📖 Notes](/files/c/Week_15_Pointer_Arithmetic_and_Arrays.html) · [💻 Code (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week15_pointer_arithmetic_and_arrays)
+[🖼️ Slides](/files/c/slides/Week_15_Pointer_Arithmetic_and_Arrays.html) · [📖 Notes](/files/c/Week_15_Pointer_Arithmetic_and_Arrays.html) · [💻 Code (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week15_pointer_arithmetic_and_arrays)
 
 ---
 
@@ -1116,7 +1116,7 @@ One deck per level, with multiple-choice, output and classic questions and their
 
 **Worked example:** a parse function that returns a status code and writes its result through an output parameter, plus a set of hairy declarations decoded one qualifier at a time.
 
-[📖 Notes](/files/c/Week_16_Pointers_as_Parameters.html) · [💻 Code (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week16_pointers_as_function_parameters)
+[🖼️ Slides](/files/c/slides/Week_16_Pointers_as_Parameters.html) · [📖 Notes](/files/c/Week_16_Pointers_as_Parameters.html) · [💻 Code (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week16_pointers_as_function_parameters)
 
 ---
 
@@ -1130,7 +1130,7 @@ One deck per level, with multiple-choice, output and classic questions and their
 
 **Worked example:** a program that prints the address of a local, a `static`, a global, a string literal, and a heap block, revealing the whole memory map of the process in a single run.
 
-[📖 Notes](/files/c/Week_17_Scope_and_Program_Memory_Layout.html) · [💻 Code (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week17_scope_lifetime_and_program_memory_layout)
+[🖼️ Slides](/files/c/slides/Week_17_Scope_and_Program_Memory_Layout.html) · [📖 Notes](/files/c/Week_17_Scope_and_Program_Memory_Layout.html) · [💻 Code (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week17_scope_lifetime_and_program_memory_layout)
 
 ---
 
@@ -1143,7 +1143,7 @@ One deck per level, with multiple-choice, output and classic questions and their
 
 **Worked example:** Towers of Hanoi and a recursive binary search stepped through in a debugger, watching the stack frames from week 17 grow and unwind.
 
-[📖 Notes](/files/c/Week_18_Recursion.html) · [💻 Code (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week18_recursion)
+[🖼️ Slides](/files/c/slides/Week_18_Recursion.html) · [📖 Notes](/files/c/Week_18_Recursion.html) · [💻 Code (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week18_recursion)
 
 ---
 
@@ -1156,7 +1156,7 @@ One deck per level, with multiple-choice, output and classic questions and their
 
 **Worked example:** a growable array that doubles its capacity with `realloc` and frees cleanly — the data structure the rest of the course keeps coming back to.
 
-[📖 Notes](/files/c/Week_19_Dynamic_Memory_Allocation.html) · [💻 Code (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week19_dynamic_memory_allocation)
+[🖼️ Slides](/files/c/slides/Week_19_Dynamic_Memory_Allocation.html) · [📖 Notes](/files/c/Week_19_Dynamic_Memory_Allocation.html) · [💻 Code (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week19_dynamic_memory_allocation)
 
 ---
 
@@ -1169,7 +1169,7 @@ One deck per level, with multiple-choice, output and classic questions and their
 
 **Worked example:** the week 19 array seeded with a leak, a use-after-free, and a one-byte overrun, each found and fixed with a different tool.
 
-[📖 Notes](/files/c/Week_20_Memory_Errors.html) · [💻 Code (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week20_memory_errors_and_their_diagnosis)
+[🖼️ Slides](/files/c/slides/Week_20_Memory_Errors.html) · [📖 Notes](/files/c/Week_20_Memory_Errors.html) · [💻 Code (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week20_memory_errors_and_their_diagnosis)
 
 ---
 
@@ -1182,7 +1182,7 @@ One deck per level, with multiple-choice, output and classic questions and their
 
 **Worked example:** a record type held in an array of records, passed both by value and by pointer, with the copying cost of each measured.
 
-[📖 Notes](/files/c/Week_21_Structures.html) · [💻 Code (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week21_structures)
+[🖼️ Slides](/files/c/slides/Week_21_Structures.html) · [📖 Notes](/files/c/Week_21_Structures.html) · [💻 Code (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week21_structures)
 
 ---
 
@@ -1195,7 +1195,7 @@ One deck per level, with multiple-choice, output and classic questions and their
 
 **Worked example:** a tagged union that holds an integer, a double, or a string, and a demonstration of how reordering struct members changes `sizeof`.
 
-[📖 Notes](/files/c/Week_22_Unions_Enums_and_Typedef.html) · [💻 Code (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week22_unions_enumerations_and_type_aliases)
+[🖼️ Slides](/files/c/slides/Week_22_Unions_Enums_and_Typedef.html) · [📖 Notes](/files/c/Week_22_Unions_Enums_and_Typedef.html) · [💻 Code (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week22_unions_enumerations_and_type_aliases)
 
 ---
 
@@ -1208,7 +1208,7 @@ One deck per level, with multiple-choice, output and classic questions and their
 
 **Worked example:** a numeric filter that takes its parameters as arguments, validates every one of them, and reads its data from standard input.
 
-[📖 Notes](/files/c/Week_23_Program_Arguments_and_Input.html) · [💻 Code (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week23_program_arguments_and_input)
+[🖼️ Slides](/files/c/slides/Week_23_Program_Arguments_and_Input.html) · [📖 Notes](/files/c/Week_23_Program_Arguments_and_Input.html) · [💻 Code (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week23_program_arguments_and_input)
 
 ---
 
@@ -1221,7 +1221,7 @@ One deck per level, with multiple-choice, output and classic questions and their
 
 **Worked example:** a program that generates a random data set, computes statistics over it, and reports how long the computation took.
 
-[📖 Notes](/files/c/Week_24_Standard_Library_Toolbox.html) · [💻 Code (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week24_the_standard_library_toolbox)
+[🖼️ Slides](/files/c/slides/Week_24_Standard_Library_Toolbox.html) · [📖 Notes](/files/c/Week_24_Standard_Library_Toolbox.html) · [💻 Code (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week24_the_standard_library_toolbox)
 
 ---
 
@@ -1234,7 +1234,7 @@ One deck per level, with multiple-choice, output and classic questions and their
 
 **Worked example:** a permission-flag system and a population-count routine, with several implementations compared for clarity and for speed.
 
-[📖 Notes](/files/c/Week_25_Bit_Level_Operations.html) · [💻 Code (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week25_bit_level_operations)
+[🖼️ Slides](/files/c/slides/Week_25_Bit_Level_Operations.html) · [📖 Notes](/files/c/Week_25_Bit_Level_Operations.html) · [💻 Code (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week25_bit_level_operations)
 
 ---
 
@@ -1248,7 +1248,7 @@ One deck per level, with multiple-choice, output and classic questions and their
 
 **Worked example:** a program that reads a delimited text file line by line, and a second that stores the same data as fixed-size binary records and seeks directly to any one of them.
 
-[📖 Notes](/files/c/Week_26_Files_and_Streams.html) · [💻 Code (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week26_files_and_streams)
+[🖼️ Slides](/files/c/slides/Week_26_Files_and_Streams.html) · [📖 Notes](/files/c/Week_26_Files_and_Streams.html) · [💻 Code (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week26_files_and_streams)
 
 ---
 
@@ -1261,7 +1261,7 @@ One deck per level, with multiple-choice, output and classic questions and their
 
 **Worked example:** the file reader from week 26 rewritten around a single error contract with one cleanup path, leaking no handle on any failure route.
 
-[📖 Notes](/files/c/Week_27_Error_Handling.html) · [💻 Code (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week27_error_handling_strategies)
+[🖼️ Slides](/files/c/slides/Week_27_Error_Handling.html) · [📖 Notes](/files/c/Week_27_Error_Handling.html) · [💻 Code (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week27_error_handling_strategies)
 
 ---
 
@@ -1275,7 +1275,7 @@ One deck per level, with multiple-choice, output and classic questions and their
 
 **Worked example:** the growable array of week 19 turned into a reusable module with a public header, a hidden implementation, and debug logging the preprocessor can switch off entirely.
 
-[📖 Notes](/files/c/Week_28_Preprocessor_and_Modular_Programming.html) · [💻 Code (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week28_the_preprocessor_and_modular_programming)
+[🖼️ Slides](/files/c/slides/Week_28_Preprocessor_and_Modular_Programming.html) · [📖 Notes](/files/c/Week_28_Preprocessor_and_Modular_Programming.html) · [💻 Code (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week28_the_preprocessor_and_modular_programming)
 
 ---
 
@@ -1291,7 +1291,7 @@ One deck per level, with multiple-choice, output and classic questions and their
 
 **Worked example:** the week 28 module built as both a static and a shared library, driven first by a Makefile and then by an equivalent CMake configuration.
 
-[📖 Notes](/files/c/Week_29_Building_and_Libraries.html) · [💻 Code (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week29_building_programs_and_libraries)
+[🖼️ Slides](/files/c/slides/Week_29_Building_and_Libraries.html) · [📖 Notes](/files/c/Week_29_Building_and_Libraries.html) · [💻 Code (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week29_building_programs_and_libraries)
 
 ---
 
@@ -1305,7 +1305,7 @@ One deck per level, with multiple-choice, output and classic questions and their
 
 **Worked example:** the week 19 array generalized to hold any element type through `void *` and a comparison callback, then sorted with `qsort`.
 
-[📖 Notes](/files/c/Week_30_Function_Pointers_and_Generic_Programming.html) · [💻 Code (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week30_function_pointers_callbacks_and_generic_programming)
+[🖼️ Slides](/files/c/slides/Week_30_Function_Pointers_and_Generic_Programming.html) · [📖 Notes](/files/c/Week_30_Function_Pointers_and_Generic_Programming.html) · [💻 Code (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week30_function_pointers_callbacks_and_generic_programming)
 
 ---
 
@@ -1318,7 +1318,7 @@ One deck per level, with multiple-choice, output and classic questions and their
 
 **Worked example:** a filter tool with short and long options, a `--help` screen, configuration layered from file and environment, and exit codes a shell script can act on.
 
-[📖 Notes](/files/c/Week_31_Command_Line_Interfaces_and_Environment.html) · [💻 Code (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week31_command_line_interfaces_and_the_environment)
+[🖼️ Slides](/files/c/slides/Week_31_Command_Line_Interfaces_and_Environment.html) · [📖 Notes](/files/c/Week_31_Command_Line_Interfaces_and_Environment.html) · [💻 Code (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week31_command_line_interfaces_and_the_environment)
 
 ---
 
@@ -1331,7 +1331,7 @@ One deck per level, with multiple-choice, output and classic questions and their
 
 **Worked example:** a doubly linked list and a queue built on one node type, benchmarked against the week 19 array for insertion in the middle.
 
-[📖 Notes](/files/c/Week_32_Linked_Data_Structures.html) · [💻 Code (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week32_linked_data_structures)
+[🖼️ Slides](/files/c/slides/Week_32_Linked_Data_Structures.html) · [📖 Notes](/files/c/Week_32_Linked_Data_Structures.html) · [💻 Code (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week32_linked_data_structures)
 
 ---
 
@@ -1344,7 +1344,7 @@ One deck per level, with multiple-choice, output and classic questions and their
 
 **Worked example:** a hash table and a binary search tree placed behind the same opaque interface, with lookup cost measured against each other as the data set grows.
 
-[📖 Notes](/files/c/Week_33_Trees_Hash_Tables_and_ADTs.html) · [💻 Code (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week33_trees_hash_tables_and_abstract_data_types)
+[🖼️ Slides](/files/c/slides/Week_33_Trees_Hash_Tables_and_ADTs.html) · [📖 Notes](/files/c/Week_33_Trees_Hash_Tables_and_ADTs.html) · [💻 Code (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week33_trees_hash_tables_and_abstract_data_types)
 
 ---
 
@@ -1358,7 +1358,7 @@ One deck per level, with multiple-choice, output and classic questions and their
 
 **Worked example:** a cache-hostile matrix loop rewritten for locality, with the speedup measured and the generated assembly of both versions read side by side.
 
-[📖 Notes](/files/c/Week_34_Performance_and_Memory_Layout.html) · [💻 Code (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week34_performance_and_memory_layout)
+[🖼️ Slides](/files/c/slides/Week_34_Performance_and_Memory_Layout.html) · [📖 Notes](/files/c/Week_34_Performance_and_Memory_Layout.html) · [💻 Code (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week34_performance_and_memory_layout)
 
 ---
 
@@ -1372,7 +1372,7 @@ One deck per level, with multiple-choice, output and classic questions and their
 
 **Worked example:** a test suite for the week 33 abstract data type, run under sanitizers with coverage reporting in a continuous integration configuration.
 
-[📖 Notes](/files/c/Week_35_Debugging_and_Testing.html) · [💻 Code (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week35_debugging_testing_and_analysis)
+[🖼️ Slides](/files/c/slides/Week_35_Debugging_and_Testing.html) · [📖 Notes](/files/c/Week_35_Debugging_and_Testing.html) · [💻 Code (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week35_debugging_testing_and_analysis)
 
 ---
 
@@ -1386,7 +1386,7 @@ One deck per level, with multiple-choice, output and classic questions and their
 
 **Worked example:** a program that behaves correctly at `-O0` and incorrectly at `-O2` because of undefined behavior, diagnosed with a sanitizer and then corrected.
 
-[📖 Notes](/files/c/Week_36_Undefined_Behavior_and_Secure_Coding.html) · [💻 Code (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week36_undefined_behavior_and_secure_coding)
+[🖼️ Slides](/files/c/slides/Week_36_Undefined_Behavior_and_Secure_Coding.html) · [📖 Notes](/files/c/Week_36_Undefined_Behavior_and_Secure_Coding.html) · [💻 Code (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week36_undefined_behavior_and_secure_coding)
 
 ---
 
@@ -1400,7 +1400,7 @@ One deck per level, with multiple-choice, output and classic questions and their
 
 **Worked example:** a binary record format written on one machine and read back correctly on a machine with the opposite byte order and different alignment rules.
 
-[📖 Notes](/files/c/Week_37_Portability_and_Machine_Model.html) · [💻 Code (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week37_portability_and_the_machine_model)
+[🖼️ Slides](/files/c/slides/Week_37_Portability_and_Machine_Model.html) · [📖 Notes](/files/c/Week_37_Portability_and_Machine_Model.html) · [💻 Code (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week37_portability_and_the_machine_model)
 
 ---
 
@@ -1413,7 +1413,7 @@ One deck per level, with multiple-choice, output and classic questions and their
 
 **Worked example:** a hot loop compiled with and without `restrict`, the difference read straight from the generated assembly, and a lookup table built as a compound literal.
 
-[📖 Notes](/files/c/Week_38_Type_Qualifiers_and_Modern_C.html) · [💻 Code (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week38_type_qualifiers_inlining_and_modern_c)
+[🖼️ Slides](/files/c/slides/Week_38_Type_Qualifiers_and_Modern_C.html) · [📖 Notes](/files/c/Week_38_Type_Qualifiers_and_Modern_C.html) · [💻 Code (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week38_type_qualifiers_inlining_and_modern_c)
 
 ---
 
@@ -1426,7 +1426,7 @@ One deck per level, with multiple-choice, output and classic questions and their
 
 **Worked example:** a miniature shell that forks, executes a command, connects two commands with a pipe, and handles an interrupt without leaving zombies behind.
 
-[📖 Notes](/files/c/Week_39_Processes_Signals_and_Low_Level_IO.html) · [💻 Code (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week39_processes_signals_and_low_level_i_o)
+[🖼️ Slides](/files/c/slides/Week_39_Processes_Signals_and_Low_Level_IO.html) · [📖 Notes](/files/c/Week_39_Processes_Signals_and_Low_Level_IO.html) · [💻 Code (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week39_processes_signals_and_low_level_i_o)
 
 ---
 
@@ -1439,7 +1439,7 @@ One deck per level, with multiple-choice, output and classic questions and their
 
 **Worked example:** a line-based TCP server and a matching client talking to each other over a real socket, with partial reads and writes handled correctly.
 
-[📖 Notes](/files/c/Week_40_Network_Programming_with_Sockets.html) · [💻 Code (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week40_network_programming_with_sockets)
+[🖼️ Slides](/files/c/slides/Week_40_Network_Programming_with_Sockets.html) · [📖 Notes](/files/c/Week_40_Network_Programming_with_Sockets.html) · [💻 Code (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week40_network_programming_with_sockets)
 
 ---
 
@@ -1453,7 +1453,7 @@ One deck per level, with multiple-choice, output and classic questions and their
 
 **Worked example:** a producer–consumer pipeline guarded by a mutex and a condition variable, with a real data race first exposed by a thread sanitizer and then eliminated.
 
-[📖 Notes](/files/c/Week_41_Concurrency_and_Memory_Model.html) · [💻 Code (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week41_concurrency_and_the_c_memory_model)
+[🖼️ Slides](/files/c/slides/Week_41_Concurrency_and_Memory_Model.html) · [📖 Notes](/files/c/Week_41_Concurrency_and_Memory_Model.html) · [💻 Code (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week41_concurrency_and_the_c_memory_model)
 
 ---
 
@@ -1466,7 +1466,7 @@ One deck per level, with multiple-choice, output and classic questions and their
 
 **Worked example:** one self-contained module from a well-regarded open-source C project read end to end, with its memory-ownership rules reconstructed from the code alone.
 
-[📖 Notes](/files/c/Week_42_Reading_Excellent_C.html) · [💻 Code (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week42_reading_excellent_c)
+[🖼️ Slides](/files/c/slides/Week_42_Reading_Excellent_C.html) · [📖 Notes](/files/c/Week_42_Reading_Excellent_C.html) · [💻 Code (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week42_reading_excellent_c)
 
 ---
 
@@ -1481,7 +1481,7 @@ One deck per level, with multiple-choice, output and classic questions and their
 
 **Worked example:** a real defect located and fixed in an unfamiliar open-source C project, with the change kept as small as the fix allows.
 
-[📖 Notes](/files/c/Week_43_Working_in_an_Existing_Codebase.html) · [💻 Code (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week43_working_in_an_existing_codebase)
+[🖼️ Slides](/files/c/slides/Week_43_Working_in_an_Existing_Codebase.html) · [📖 Notes](/files/c/Week_43_Working_in_an_Existing_Codebase.html) · [💻 Code (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week43_working_in_an_existing_codebase)
 
 ---
 
@@ -1494,7 +1494,7 @@ One deck per level, with multiple-choice, output and classic questions and their
 
 **Worked example:** a change submitted as a pull request with a regression test, and a review written on someone else's C patch against a memory-safety checklist.
 
-[📖 Notes](/files/c/Week_44_Collaborative_Development_and_Code_Review.html) · [💻 Code (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week44_collaborative_development_and_code_review)
+[🖼️ Slides](/files/c/slides/Week_44_Collaborative_Development_and_Code_Review.html) · [📖 Notes](/files/c/Week_44_Collaborative_Development_and_Code_Review.html) · [💻 Code (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week44_collaborative_development_and_code_review)
 
 ---
 
@@ -1507,7 +1507,7 @@ One deck per level, with multiple-choice, output and classic questions and their
 
 **Worked example:** the week 29 library given a version number, a `pkg-config` file, and an install target, then consumed from a separate project that sees only the public header.
 
-[📖 Notes](/files/c/Week_45_Packaging_and_Distributing_Libraries.html) · [💻 Code (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week45_packaging_and_distributing_c_libraries)
+[🖼️ Slides](/files/c/slides/Week_45_Packaging_and_Distributing_Libraries.html) · [📖 Notes](/files/c/Week_45_Packaging_and_Distributing_Libraries.html) · [💻 Code (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week45_packaging_and_distributing_c_libraries)
 
 ---
 
@@ -1520,7 +1520,7 @@ One deck per level, with multiple-choice, output and classic questions and their
 
 **Worked example:** the week 45 library called from Python and from C++, with ownership of every allocation made explicit at the boundary.
 
-[📖 Notes](/files/c/Week_46_ABI_and_Language_Interoperability.html) · [💻 Code (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week46_abi_and_interfacing_with_other_languages)
+[🖼️ Slides](/files/c/slides/Week_46_ABI_and_Language_Interoperability.html) · [📖 Notes](/files/c/Week_46_ABI_and_Language_Interoperability.html) · [💻 Code (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week46_abi_and_interfacing_with_other_languages)
 
 ---
 
@@ -1533,7 +1533,7 @@ One deck per level, with multiple-choice, output and classic questions and their
 
 **Worked example:** the week 40 server rewritten as a single-threaded event loop serving thousands of simultaneous connections, then measured against the forking version.
 
-[📖 Notes](/files/c/Week_47_Event_Driven_and_Scalable_IO.html) · [💻 Code (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week47_event_driven_and_scalable_i_o)
+[🖼️ Slides](/files/c/slides/Week_47_Event_Driven_and_Scalable_IO.html) · [📖 Notes](/files/c/Week_47_Event_Driven_and_Scalable_IO.html) · [💻 Code (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week47_event_driven_and_scalable_i_o)
 
 ---
 
@@ -1546,7 +1546,7 @@ One deck per level, with multiple-choice, output and classic questions and their
 
 **Worked example:** a fuzz target for the input parser of week 23, run until it produces a crash, with the failing input minimized and the defect fixed.
 
-[📖 Notes](/files/c/Week_48_Fuzzing_and_Security_Testing.html) · [💻 Code (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week48_fuzzing_and_security_testing)
+[🖼️ Slides](/files/c/slides/Week_48_Fuzzing_and_Security_Testing.html) · [📖 Notes](/files/c/Week_48_Fuzzing_and_Security_Testing.html) · [💻 Code (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week48_fuzzing_and_security_testing)
 
 ---
 
@@ -1559,7 +1559,7 @@ One deck per level, with multiple-choice, output and classic questions and their
 
 **Worked example:** a blinking-LED program cross-compiled for an ARM Cortex-M target, run under `qemu-system-arm`, and traced from the reset vector to the first line of `main`.
 
-[📖 Notes](/files/c/Week_49_Embedded_C_and_Cross_Compilation.html) · [💻 Code (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week49_embedded_c_and_cross_compilation)
+[🖼️ Slides](/files/c/slides/Week_49_Embedded_C_and_Cross_Compilation.html) · [📖 Notes](/files/c/Week_49_Embedded_C_and_Cross_Compilation.html) · [💻 Code (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week49_embedded_c_and_cross_compilation)
 
 ---
 
@@ -1572,7 +1572,7 @@ One deck per level, with multiple-choice, output and classic questions and their
 
 **Worked example:** a UART driver written directly against the emulated machine's hardware registers, and the same driver breaking as soon as `volatile` is removed.
 
-[📖 Notes](/files/c/Week_50_Memory_Mapped_IO_and_Registers.html) · [💻 Code (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week50_memory_mapped_i_o_and_hardware_registers)
+[🖼️ Slides](/files/c/slides/Week_50_Memory_Mapped_IO_and_Registers.html) · [📖 Notes](/files/c/Week_50_Memory_Mapped_IO_and_Registers.html) · [💻 Code (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week50_memory_mapped_i_o_and_hardware_registers)
 
 ---
 
@@ -1585,7 +1585,7 @@ One deck per level, with multiple-choice, output and classic questions and their
 
 **Worked example:** a button handler implemented first by polling and then by interrupt, with the response latency of each measured in simulated cycles.
 
-[📖 Notes](/files/c/Week_51_Interrupts_and_Real_Time_Behavior.html) · [💻 Code (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week51_interrupts_and_real_time_behavior)
+[🖼️ Slides](/files/c/slides/Week_51_Interrupts_and_Real_Time_Behavior.html) · [📖 Notes](/files/c/Week_51_Interrupts_and_Real_Time_Behavior.html) · [💻 Code (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week51_interrupts_and_real_time_behavior)
 
 ---
 
@@ -1598,7 +1598,7 @@ One deck per level, with multiple-choice, output and classic questions and their
 
 **Worked example:** a firmware image taken apart section by section, its map file read, and a variable deliberately relocated into a different memory region.
 
-[📖 Notes](/files/c/Week_52_Linker_Scripts_and_Firmware_Layout.html) · [💻 Code (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week52_linker_scripts_and_firmware_memory_layout)
+[🖼️ Slides](/files/c/slides/Week_52_Linker_Scripts_and_Firmware_Layout.html) · [📖 Notes](/files/c/Week_52_Linker_Scripts_and_Firmware_Layout.html) · [💻 Code (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week52_linker_scripts_and_firmware_memory_layout)
 
 ---
 
@@ -1611,7 +1611,7 @@ One deck per level, with multiple-choice, output and classic questions and their
 
 **Worked example:** a fixed-size memory pool and a fixed-point filter running with no heap at all, with the code-size cost of each design choice measured.
 
-[📖 Notes](/files/c/Week_53_Constrained_Resource_Programming.html) · [💻 Code (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week53_constrained_resource_programming)
+[🖼️ Slides](/files/c/slides/Week_53_Constrained_Resource_Programming.html) · [📖 Notes](/files/c/Week_53_Constrained_Resource_Programming.html) · [💻 Code (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week53_constrained_resource_programming)
 
 ---
 
@@ -1624,7 +1624,7 @@ One deck per level, with multiple-choice, output and classic questions and their
 
 **Worked example:** the same device firmware written first as a superloop and then as a set of FreeRTOS tasks, both run under `qemu-system-arm`, with the timing behavior of both compared. The repository builds the superloop version directly; the FreeRTOS version needs the FreeRTOS kernel, which is not included and is fetched separately as the notes describe.
 
-[📖 Notes](/files/c/Week_54_Real_Time_Operating_Systems.html) · [💻 Code (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week54_real_time_operating_systems)
+[🖼️ Slides](/files/c/slides/Week_54_Real_Time_Operating_Systems.html) · [📖 Notes](/files/c/Week_54_Real_Time_Operating_Systems.html) · [💻 Code (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week54_real_time_operating_systems)
 
 ---
 
@@ -1637,7 +1637,7 @@ One deck per level, with multiple-choice, output and classic questions and their
 
 **Worked example:** the week 50 driver refactored behind a hardware abstraction layer, unit-tested on the host, and then stepped through inside the simulator under GDB.
 
-[📖 Notes](/files/c/Week_55_Embedded_Debugging_and_Testing.html) · [💻 Code (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week55_embedded_debugging_and_testing)
+[🖼️ Slides](/files/c/slides/Week_55_Embedded_Debugging_and_Testing.html) · [📖 Notes](/files/c/Week_55_Embedded_Debugging_and_Testing.html) · [💻 Code (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week55_embedded_debugging_and_testing)
 
 ---
 
@@ -1650,6 +1650,6 @@ One deck per level, with multiple-choice, output and classic questions and their
 
 **Worked example:** a piece of legacy C brought under characterization tests, then refactored and migrated to a modern standard with the tests proving the behavior never changed.
 
-[📖 Notes](/files/c/Week_56_Maintaining_Long_Lived_Codebases.html) · [💻 Code (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week56_maintaining_long_lived_c_codebases)
+[🖼️ Slides](/files/c/slides/Week_56_Maintaining_Long_Lived_Codebases.html) · [📖 Notes](/files/c/Week_56_Maintaining_Long_Lived_Codebases.html) · [💻 Code (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week56_maintaining_long_lived_c_codebases)
 
 </div>

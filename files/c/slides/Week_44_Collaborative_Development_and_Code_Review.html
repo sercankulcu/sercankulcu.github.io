@@ -1,0 +1,861 @@
+---
+layout: without-sidebar
+title: "Week 44: Collaborative Development and Code Review"
+permalink: /files/c/slides/Week_44_Collaborative_Development_and_Code_Review.html
+excerpt: "Programming with C, Week 44 slides: branches, merge and rebase, pull requests, a memory-safety checklist for reviewing C, review comments, semantic versioning, and a full review of a C patch."
+lang: en
+hreflang:
+  tr: /files/c/sunumlar/Hafta_44_Ortak_Gelistirme_ve_Kod_Incelemesi.html
+  en: /files/c/slides/Week_44_Collaborative_Development_and_Code_Review.html
+seo_title: "Week 44: Collaborative Development and Code Review · Programming with C Slides"
+og_image: https://sercankulcu.github.io/courses-pdfs/covers/programming-with-c.jpg
+resource: "Presentation"
+course:
+  name: "Programming with C"
+  url: "/teaching/programming-with-c/?lang=en"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="deck/deck.css">
+<style>
+.ds-deck .c44-mono, .ds-deck .ds-svg .c44-mono { font-family: ui-monospace, Consolas, monospace; }
+.ds-deck .ds-svg .c44-new { fill: var(--ds-hot); stroke: var(--ds-accent); stroke-width: 2.5; }
+.ds-deck .ds-svg .c44-old { stroke: var(--ds-muted); stroke-dasharray: 5 4; }
+.ds-deck .ds-svg .c44-oldn { fill: none; stroke: var(--ds-muted); stroke-width: 1.5; stroke-dasharray: 4 3; }
+.ds-deck .ds-svg .c44-tag { fill: var(--ds-surface-strong); stroke: var(--ds-link); stroke-width: 1.2; }
+.ds-deck .ds-svg .c44-tagt { fill: var(--ds-text); font: 600 12.5px ui-monospace, Consolas, monospace; }
+.ds-deck .ds-svg .c44-badbox { fill: color-mix(in srgb, var(--ds-bad) 25%, var(--ds-bg)); stroke: var(--ds-bad); stroke-width: 2; }
+.ds-deck .ds-svg .c44-cut { stroke: var(--ds-accent); stroke-width: 2; stroke-dasharray: 6 4; fill: none; }
+.ds-deck .ds-svg .c44-acc { fill: var(--ds-accent); font: 700 13px system-ui, sans-serif; }
+.ds-deck .ds-deck__slide pre.c44-con { border-style: dashed; background: var(--ds-surface-strong); font-size: 13px; line-height: 1.4; white-space: pre-wrap; }
+.ds-deck .c44-con mark, .ds-deck pre.c44-msg mark { padding: 0 2px; border-radius: 4px; background: var(--ds-hot); color: var(--ds-text); }
+.ds-deck .ds-deck__slide pre.c44-msg { margin: 4px 0; font-size: 12.5px; line-height: 1.38; }
+.ds-deck .c44-lbl { margin: 0 0 3px; color: var(--ds-muted); font-size: 12.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.ds-deck .c44-lbl code { text-transform: none; letter-spacing: 0; }
+.ds-deck .c44-gap { margin-top: 10px; }
+.ds-deck .c44-fig { display: flex; justify-content: center; margin: 6px 0 4px; }
+.ds-deck .c44-fig svg { width: 100%; height: auto; }
+.ds-deck .c44-steps .ds-deck__step { text-align: center; }
+.ds-deck .c44-steps .ds-deck__step svg { display: block; margin: 0 auto; width: 100%; height: auto; }
+.ds-deck .ds-deck__slide pre.c44-sm { font-size: 13px; line-height: 1.4; }
+.ds-deck .ds-deck__slide pre.c44-xs { font-size: 12.5px; line-height: 1.38; }
+.ds-deck .ds-deck__card.c44-c { padding: 9px 12px; font-size: 15px; }
+.ds-deck .ds-deck__card.c44-c ul { margin: 4px 0 0; padding-left: 18px; }
+.ds-deck .ds-deck__card.c44-c li { margin: 2px 0; font-size: 14.5px; }
+.ds-deck .c44-two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.ds-deck .c44-tbl td, .ds-deck .c44-tbl th { padding-top: 5px; padding-bottom: 5px; }
+.ds-deck .c44-tbl { font-size: 15px; }
+.ds-deck .c44-ok { color: var(--ds-good); font-weight: 700; }
+.ds-deck .c44-no { color: var(--ds-bad); font-weight: 700; }
+.ds-deck .c44-add { color: var(--ds-good); }
+.ds-deck .c44-del { color: var(--ds-bad); }
+.ds-deck .c44-plus { color: var(--ds-good); font-weight: 700; }
+.ds-deck .c44-rev { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); }
+.ds-deck .c44-rev > pre.ds-trace__code { font-size: 12px; }
+.ds-deck .c44-rev > .ds-deck__steps { grid-column: 2; grid-row: 1; }
+.ds-deck .c44-rev > pre.ds-trace__code { grid-column: 1; grid-row: 1; }
+.ds-deck .ds-deck__slide pre.ds-trace__code.c44-l40 { counter-reset: ln 39; }
+.ds-deck .ds-deck__slide pre.ds-trace__code.c44-l53 { counter-reset: ln 52; }
+.ds-deck .c44-cmt { padding: 9px 12px; border: 1.5px solid var(--ds-border); border-left: 5px solid var(--ds-link); border-radius: 10px; background: var(--ds-bg); font-size: 14.5px; line-height: 1.42; text-align: left; }
+.ds-deck .c44-cmt.c44-blocking { border-left-color: var(--ds-bad); }
+.ds-deck .c44-cmt.c44-question { border-left-color: var(--ds-link); }
+.ds-deck .c44-cmt.c44-suggestion { border-left-color: var(--ds-good); }
+.ds-deck .c44-cmt.c44-nit { border-left-color: var(--ds-muted); }
+.ds-deck .c44-cmt b.c44-sev { display: inline-block; margin-right: 6px; padding: 0 7px; border-radius: 999px; background: var(--ds-surface-strong); font-size: 12.5px; letter-spacing: .03em; }
+.ds-deck .c44-cmt pre { margin-top: 6px; padding: 5px 8px; font-size: 11.5px; }
+.ds-deck .c44-trace { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+.ds-deck .c44-trace pre.ds-trace__code { font-size: 12.5px; }
+.ds-deck .c44-cmt pre { white-space: pre-wrap; }
+.ds-deck .c44-kt { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
+.ds-deck .c44-kt > pre.ds-trace__code { grid-column: 1; grid-row: 1 / span 2; font-size: 12px; line-height: 1.4; }
+.ds-deck .c44-kt > .ds-deck__steps { grid-column: 2; grid-row: 1; }
+.ds-deck .c44-kt > .ds-trace__col { grid-column: 2; grid-row: 2; }
+.ds-deck .c44-kt .ds-deck__stepnote { min-height: 66px; }
+.ds-deck .c44-rev.c44-rev2 { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
+.ds-deck .ds-svg .c44-f13 { font-size: 13px; }
+</style>
+
+<div class="ds-deck" id="ds-deck" lang="en">
+  <div class="ds-deck__screen" id="ds-deck-screen" tabindex="0" aria-roledescription="slide deck" aria-label="Week 44: Collaborative Development and Code Review slides">
+    <div class="ds-deck__stage" id="ds-deck-stage">
+      <div class="ds-deck__progress" aria-hidden="true"><span id="ds-deck-progress"></span></div>
+
+      <div class="ds-deck__viewport" aria-live="polite">
+
+        <!-- ============ TITLE ============ -->
+        <section class="ds-deck__slide ds-deck__slide--title" data-title="Week 44: Collaborative Development and Code Review" data-section="">
+          <h1>Week 44: Collaborative Development and Code Review</h1>
+          <div class="ds-deck__subtitle">Programming with C</div>
+          <div class="ds-deck__agenda" aria-label="Contents of the week">
+            <span>Branching</span><span>Merge or rebase</span><span>Submitting a change</span>
+            <span>Reviewing C</span><span>Review comments</span><span>Versions and changelogs</span><span>A review, in full</span>
+          </div>
+          <small>Sercan KÜLCÜ · Giresun University</small>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Learning Outcomes" data-section="Introduction">
+          <p class="ds-deck__kicker">Introduction</p>
+          <h2>Learning Outcomes</h2>
+          <div class="ds-deck__grid ds-deck__grid--2">
+            <div class="ds-deck__card"><strong>Branches</strong><p>Work on a branch, keep it current, and choose between merge and rebase.</p></div>
+            <div class="ds-deck__card"><strong>Submitting</strong><p>Submit a change a reviewer can evaluate without reconstructing your reasoning.</p></div>
+            <div class="ds-deck__card"><strong>Reviewing</strong><p>Review C for memory safety, ownership, and undefined behavior systematically.</p></div>
+            <div class="ds-deck__card"><strong>Versions</strong><p>Write commit messages and version numbers that mean something.</p></div>
+            <div class="ds-deck__card"><strong>Bug reports</strong><p>File a bug report someone can act on.</p></div>
+            <div class="ds-deck__card"><strong>Code</strong><p>The change under review, before and after: the <a href="https://github.com/sercankulcu/programming-with-c/tree/main/week44_collaborative_development_and_code_review">week44 folder</a> (with a Makefile).</p></div>
+          </div>
+          <div class="ds-deck__callout">Reviewing C is a different job. The compiler catches less, the runtime catches nothing, and the defects that matter (ownership, lifetime, bounds) are invisible in a diff unless you know to look.</div>
+        </section>
+
+        <!-- ============ BRANCHING ============ -->
+        <section class="ds-deck__slide" data-title="One Branch per Change" data-section="Branching">
+          <p class="ds-deck__kicker">Branching</p>
+          <h2>One Branch per Change</h2>
+<pre class="c44-sm">git switch -c fix-config-leak      # branch and switch (modern spelling)
+# … work, commit …
+git push -u origin fix-config-leak</pre>
+          <ul class="c44-gap">
+            <li>One branch per change, <strong>named after the change</strong>.</li>
+            <li>Keep it <strong>short-lived</strong>: a branch open for three weeks diverges until merging it is its own project.</li>
+            <li>Keeping it current means bringing in what happened on <code>main</code> meanwhile, by merge or by rebase:</li>
+          </ul>
+<pre class="c44-sm">git switch fix-config-leak
+git fetch origin
+git merge origin/main             # preserves history; adds a merge commit
+# or
+git rebase origin/main            # replays your commits; linear history</pre>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Branch, Merge, Rebase" data-section="Branching">
+          <p class="ds-deck__kicker">Branching · Step by step</p>
+          <h2>Branch, Merge, Rebase: The Commit Graph</h2>
+          <p class="ds-deck__small">A small repository built for this slide; the hashes are from that run.</p>
+          <div class="ds-deck__steps c44-steps">
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 186" role="img" aria-label="Commit graph: the main branch and the fix-config-leak branch; merge and rebase" style="max-width:680px"><path class="line" d="M60 122 L165 122"/><circle class="box" cx="60" cy="122" r="13"/><circle class="box c44-new" cx="165" cy="122" r="13"/><text class="lbl c44-mono" x="60" y="156" text-anchor="middle">4726881</text><text class="lbl c44-mono" x="165" y="156" text-anchor="middle">1356259</text><rect class="c44-tag" x="142" y="162" width="46" height="20" rx="10"/><text class="c44-tagt" x="165" y="176" text-anchor="middle">main</text></svg><p class="ds-deck__stepnote"><code>main</code> has two commits: "Add config module" and "Add index module".</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 186" role="img" aria-label="Commit graph: the main branch and the fix-config-leak branch; merge and rebase" style="max-width:680px"><path class="line" d="M60 122 L165 122"/><path class="line" d="M165 122 C220 122 220 52 275 52"/><path class="line" d="M275 52 L385 52"/><circle class="box" cx="60" cy="122" r="13"/><circle class="box" cx="165" cy="122" r="13"/><circle class="box c44-new" cx="275" cy="52" r="13"/><circle class="box c44-new" cx="385" cy="52" r="13"/><text class="lbl c44-mono" x="60" y="156" text-anchor="middle">4726881</text><text class="lbl c44-mono" x="165" y="156" text-anchor="middle">1356259</text><text class="lbl c44-mono" x="275" y="30" text-anchor="middle">94fd27b</text><text class="lbl c44-mono" x="385" y="30" text-anchor="middle">000b0b4</text><rect class="c44-tag" x="142" y="162" width="46" height="20" rx="10"/><text class="c44-tagt" x="165" y="176" text-anchor="middle">main</text><rect class="c44-tag" x="413" y="40" width="134" height="20" rx="10"/><text class="c44-tagt" x="480" y="54" text-anchor="middle">fix-config-leak</text></svg><p class="ds-deck__stepnote"><code>git switch -c fix-config-leak</code>, then two commits: "Validate config before swapping" and "Add reload regression test".</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 186" role="img" aria-label="Commit graph: the main branch and the fix-config-leak branch; merge and rebase" style="max-width:680px"><path class="line" d="M60 122 L165 122"/><path class="line" d="M165 122 C220 122 220 52 275 52"/><path class="line" d="M275 52 L385 52"/><path class="line" d="M165 122 L330 122"/><circle class="box" cx="60" cy="122" r="13"/><circle class="box" cx="165" cy="122" r="13"/><circle class="box" cx="275" cy="52" r="13"/><circle class="box" cx="385" cy="52" r="13"/><circle class="box c44-new" cx="330" cy="122" r="13"/><text class="lbl c44-mono" x="60" y="156" text-anchor="middle">4726881</text><text class="lbl c44-mono" x="165" y="156" text-anchor="middle">1356259</text><text class="lbl c44-mono" x="275" y="30" text-anchor="middle">94fd27b</text><text class="lbl c44-mono" x="385" y="30" text-anchor="middle">000b0b4</text><text class="lbl c44-mono" x="330" y="156" text-anchor="middle">6827e76</text><rect class="c44-tag" x="307" y="162" width="46" height="20" rx="10"/><text class="c44-tagt" x="330" y="176" text-anchor="middle">main</text><rect class="c44-tag" x="413" y="40" width="134" height="20" rx="10"/><text class="c44-tagt" x="480" y="54" text-anchor="middle">fix-config-leak</text></svg><p class="ds-deck__stepnote">Meanwhile <code>main</code> moves on: "Log index statistics". The two lines of history have diverged.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 186" role="img" aria-label="Commit graph: the main branch and the fix-config-leak branch; merge and rebase" style="max-width:680px"><path class="line" d="M60 122 L165 122"/><path class="line" d="M165 122 C220 122 220 52 275 52"/><path class="line" d="M275 52 L385 52"/><path class="line" d="M165 122 L330 122"/><path class="line" d="M385 52 L510 52"/><path class="line" d="M330 122 C420 122 420 52 510 52"/><circle class="box" cx="60" cy="122" r="13"/><circle class="box" cx="165" cy="122" r="13"/><circle class="box" cx="275" cy="52" r="13"/><circle class="box" cx="385" cy="52" r="13"/><circle class="box" cx="330" cy="122" r="13"/><circle class="box c44-new" cx="510" cy="52" r="13"/><text class="lbl c44-mono" x="60" y="156" text-anchor="middle">4726881</text><text class="lbl c44-mono" x="165" y="156" text-anchor="middle">1356259</text><text class="lbl c44-mono" x="275" y="30" text-anchor="middle">94fd27b</text><text class="lbl c44-mono" x="385" y="30" text-anchor="middle">000b0b4</text><text class="lbl c44-mono" x="330" y="156" text-anchor="middle">6827e76</text><text class="lbl c44-mono" x="510" y="30" text-anchor="middle">a684693</text><rect class="c44-tag" x="307" y="162" width="46" height="20" rx="10"/><text class="c44-tagt" x="330" y="176" text-anchor="middle">main</text><rect class="c44-tag" x="538" y="40" width="134" height="20" rx="10"/><text class="c44-tagt" x="605" y="54" text-anchor="middle">fix-config-leak</text></svg><p class="ds-deck__stepnote"><b>Merge</b>: <code>git merge main</code> on the branch adds a merge commit with two parents. Nothing existing changes.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 186" role="img" aria-label="Commit graph: the main branch and the fix-config-leak branch; merge and rebase" style="max-width:680px"><path class="line" d="M60 122 L165 122"/><path class="line c44-old" d="M165 122 C220 122 220 52 275 52"/><path class="line c44-old" d="M275 52 L385 52"/><path class="line" d="M165 122 L330 122"/><path class="line" d="M330 122 L450 122"/><path class="line" d="M450 122 L570 122"/><circle class="box" cx="60" cy="122" r="13"/><circle class="box" cx="165" cy="122" r="13"/><circle class="c44-oldn" cx="275" cy="52" r="13"/><circle class="c44-oldn" cx="385" cy="52" r="13"/><circle class="box" cx="330" cy="122" r="13"/><circle class="box c44-new" cx="450" cy="122" r="13"/><circle class="box c44-new" cx="570" cy="122" r="13"/><text class="lbl c44-mono" x="60" y="156" text-anchor="middle">4726881</text><text class="lbl c44-mono" x="165" y="156" text-anchor="middle">1356259</text><text class="lbl c44-mono" x="275" y="30" text-anchor="middle">94fd27b</text><text class="lbl c44-mono" x="385" y="30" text-anchor="middle">000b0b4</text><text class="lbl c44-mono" x="330" y="156" text-anchor="middle">6827e76</text><text class="lbl c44-mono" x="450" y="156" text-anchor="middle">6b52384</text><text class="lbl c44-mono" x="570" y="156" text-anchor="middle">c842b22</text><rect class="c44-tag" x="307" y="162" width="46" height="20" rx="10"/><text class="c44-tagt" x="330" y="176" text-anchor="middle">main</text><rect class="c44-tag" x="528" y="74" width="134" height="20" rx="10"/><text class="c44-tagt" x="595" y="88" text-anchor="middle">fix-config-leak</text></svg><p class="ds-deck__stepnote"><b>Rebase</b> instead: <code>git rebase main</code> replays the two commits on top of <code>main</code> as <b>new</b> commits with new hashes. The dashed originals are what a collaborator who pulled still has.</p></div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="The Graph in git log" data-section="Branching">
+          <p class="ds-deck__kicker">Branching</p>
+          <h2>The Same Graph in <code>git log --graph</code></h2>
+          <div class="ds-deck__two c44-two">
+            <div>
+              <p class="c44-lbl">Own run: after <code>git merge main</code></p>
+<pre class="c44-con">*   a684693 Merge branch 'main' into fix-config-leak
+|\
+| * 6827e76 Log index statistics
+* | 000b0b4 Add reload regression test
+* | 94fd27b Validate config before swapping
+|/
+* 1356259 Add index module
+* 4726881 Add config module</pre>
+            </div>
+            <div>
+              <p class="c44-lbl">Own run: after <code>git rebase main</code> instead</p>
+<pre class="c44-con">* <mark>c842b22</mark> Add reload regression test
+* <mark>6b52384</mark> Validate config before swapping
+* 6827e76 Log index statistics
+* 1356259 Add index module
+* 4726881 Add config module</pre>
+              <ul class="ds-deck__small c44-gap">
+                <li>Same changes, new identities: <code>94fd27b</code> became <code>6b52384</code>.</li>
+              </ul>
+            </div>
+          </div>
+          <p class="ds-deck__foot">Run locally with <code>main</code> in place of <code>origin/main</code>; there was no remote.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Merge or Rebase" data-section="Branching">
+          <p class="ds-deck__kicker">Branching</p>
+          <h2>Merge or Rebase</h2>
+          <table class="ds-deck__table c44-tbl">
+            <thead><tr><th>Merge</th><th>Rebase</th></tr></thead>
+            <tbody>
+              <tr><td>True history, including the messy parts</td><td>Linear, readable history</td></tr>
+              <tr><td>Safe on a shared branch</td><td><b>Never on a shared branch</b>: it rewrites commits</td></tr>
+              <tr><td>Conflicts resolved once</td><td>Conflicts possibly once per commit</td></tr>
+              <tr><td>Bisection sees the merge</td><td>Bisection is cleaner</td></tr>
+            </tbody>
+          </table>
+          <div class="ds-deck__callout">The workable rule: <b>rebase your own unpushed work, merge everything else.</b></div>
+          <p class="c44-lbl c44-gap">Before submitting, tidy your own branch</p>
+<pre class="c44-sm">git rebase -i origin/main         # squash "fix typo" into its parent
+git log --oneline origin/main..   # review what you are about to submit</pre>
+          <p class="ds-deck__foot">Nobody needs to see "wip", "fix typo", and "actually fix it". They need one coherent commit per idea.</p>
+        </section>
+
+        <!-- ============ SUBMITTING A CHANGE ============ -->
+        <section class="ds-deck__slide" data-title="Anatomy of a Pull Request" data-section="Submitting a Change">
+          <p class="ds-deck__kicker">Submitting a Change · Step by step</p>
+          <h2>A Pull Request: Title, Description, Diff</h2>
+          <div class="ds-deck__steps">
+            <div class="ds-deck__step"><pre class="c44-msg"><mark>Title:  Fix use-after-free when config reload fails</mark>
+
+What
+  parse_config() freed the old configuration before validating the
+  new one. A malformed file left the global pointer dangling and the
+  next request dereferenced freed memory.
+
+Why this fix
+  Validate into a temporary, then swap and free. The alternative —
+  copying the old config first — doubles peak memory for a case that
+  should be rare.
+
+Testing
+  New test reloads with a syntax error and checks the old config is
+  still served. Full suite passes under ASan and UBSan.
+
+Risk
+  The swap is not atomic; a concurrent reader could observe either
+  version. That was already true and is out of scope here (#1240).</pre><p class="ds-deck__stepnote"><b>Title:</b> read first. Most of a review's quality is decided before the diff.</p></div>
+            <div class="ds-deck__step"><pre class="c44-msg">Title:  Fix use-after-free when config reload fails
+
+<mark>What</mark>
+<mark>  parse_config() freed the old configuration before validating the</mark>
+<mark>  new one. A malformed file left the global pointer dangling and the</mark>
+<mark>  next request dereferenced freed memory.</mark>
+
+Why this fix
+  Validate into a temporary, then swap and free. The alternative —
+  copying the old config first — doubles peak memory for a case that
+  should be rare.
+
+Testing
+  New test reloads with a syntax error and checks the old config is
+  still served. Full suite passes under ASan and UBSan.
+
+Risk
+  The swap is not atomic; a concurrent reader could observe either
+  version. That was already true and is out of scope here (#1240).</pre><p class="ds-deck__stepnote"><b>What:</b> the defect and its consequence.</p></div>
+            <div class="ds-deck__step"><pre class="c44-msg">Title:  Fix use-after-free when config reload fails
+
+What
+  parse_config() freed the old configuration before validating the
+  new one. A malformed file left the global pointer dangling and the
+  next request dereferenced freed memory.
+
+<mark>Why this fix</mark>
+<mark>  Validate into a temporary, then swap and free. The alternative —</mark>
+<mark>  copying the old config first — doubles peak memory for a case that</mark>
+<mark>  should be rare.</mark>
+
+Testing
+  New test reloads with a syntax error and checks the old config is
+  still served. Full suite passes under ASan and UBSan.
+
+Risk
+  The swap is not atomic; a concurrent reader could observe either
+  version. That was already true and is out of scope here (#1240).</pre><p class="ds-deck__stepnote"><b>Why this fix:</b> the approach, and the alternative that was rejected, with the reason.</p></div>
+            <div class="ds-deck__step"><pre class="c44-msg">Title:  Fix use-after-free when config reload fails
+
+What
+  parse_config() freed the old configuration before validating the
+  new one. A malformed file left the global pointer dangling and the
+  next request dereferenced freed memory.
+
+Why this fix
+  Validate into a temporary, then swap and free. The alternative —
+  copying the old config first — doubles peak memory for a case that
+  should be rare.
+
+<mark>Testing</mark>
+<mark>  New test reloads with a syntax error and checks the old config is</mark>
+<mark>  still served. Full suite passes under ASan and UBSan.</mark>
+
+Risk
+  The swap is not atomic; a concurrent reader could observe either
+  version. That was already true and is out of scope here (#1240).</pre><p class="ds-deck__stepnote"><b>Testing:</b> the new test, and the sanitizers the suite passed under.</p></div>
+            <div class="ds-deck__step"><pre class="c44-msg">Title:  Fix use-after-free when config reload fails
+
+What
+  parse_config() freed the old configuration before validating the
+  new one. A malformed file left the global pointer dangling and the
+  next request dereferenced freed memory.
+
+Why this fix
+  Validate into a temporary, then swap and free. The alternative —
+  copying the old config first — doubles peak memory for a case that
+  should be rare.
+
+Testing
+  New test reloads with a syntax error and checks the old config is
+  still served. Full suite passes under ASan and UBSan.
+
+<mark>Risk</mark>
+<mark>  The swap is not atomic; a concurrent reader could observe either</mark>
+<mark>  version. That was already true and is out of scope here (#1240).</mark></pre><p class="ds-deck__stepnote"><b>Risk:</b> the section people omit and reviewers value most. Stating what you did not fix keeps the review from rediscovering it.</p></div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Do and Do Not" data-section="Submitting a Change">
+          <p class="ds-deck__kicker">Submitting a Change</p>
+          <h2>Do and Do Not</h2>
+          <table class="ds-deck__table c44-tbl">
+            <thead><tr><th>Do</th><th>Do not</th></tr></thead>
+            <tbody>
+              <tr><td><span class="c44-ok">One logical change per request</span></td><td><span class="c44-no">Bundle a fix with a refactor</span></td></tr>
+              <tr><td><span class="c44-ok">Under about 400 lines</span></td><td><span class="c44-no">Submit 2000 and expect a real review</span></td></tr>
+              <tr><td><span class="c44-ok">Say how you tested it</span></td><td><span class="c44-no">Leave the reviewer to guess</span></td></tr>
+              <tr><td><span class="c44-ok">Answer every comment</span></td><td><span class="c44-no">Silently push a change instead of replying</span></td></tr>
+              <tr><td><span class="c44-ok">Push fixes as new commits during review</span></td><td><span class="c44-no">Force-push mid-review; the reviewer loses their place</span></td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <!-- ============ REVIEWING C ============ -->
+        <section class="ds-deck__slide" data-title="Checklist: Memory and Bounds" data-section="Reviewing C">
+          <p class="ds-deck__kicker">Reviewing C</p>
+          <h2>The Checklist: Memory and Bounds</h2>
+          <p class="ds-deck__small">Read the diff twice: once for what it does, once against this list, in order; the early items cause the expensive failures.</p>
+          <div class="ds-deck__grid ds-deck__grid--2">
+            <div class="ds-deck__card c44-c"><strong>Memory</strong><ul>
+              <li>Every allocation checked for <code>NULL</code>?</li>
+              <li>Every path, including every early return, frees what it allocated?</li>
+              <li>Any pointer used after <code>free</code>? Set to <code>NULL</code> afterwards?</li>
+              <li><code>realloc</code> assigned to a temporary, not to the original pointer?</li>
+              <li>Ownership stated: who frees the result, and is it documented?</li></ul></div>
+            <div class="ds-deck__card c44-c"><strong>Bounds</strong><ul>
+              <li>Every array index provably within range?</li>
+              <li>Every buffer write bounded, with the size passed alongside the pointer?</li>
+              <li><code>strcpy</code>, <code>strcat</code>, <code>sprintf</code>, or <code>gets</code> anywhere? Each is a finding.</li>
+              <li>Room for the terminator: length + 1?</li>
+              <li>Loop bounds <code>&lt;</code> rather than <code>&lt;=</code>?</li></ul></div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Checklist: Integers and Errors" data-section="Reviewing C">
+          <p class="ds-deck__kicker">Reviewing C</p>
+          <h2>The Checklist: Integers, Errors, Threads</h2>
+          <div class="ds-deck__grid ds-deck__grid--2">
+            <div class="ds-deck__card c44-c"><strong>Integers and undefined behavior</strong><ul>
+              <li>Signed and unsigned compared or mixed in arithmetic?</li>
+              <li>A size computed by multiplication that could overflow?</li>
+              <li>An overflow check performed <em>after</em> the operation?</li>
+              <li>Shift counts bounded by the type's width?</li>
+              <li>Any variable read before it is written?</li></ul></div>
+            <div class="ds-deck__card c44-c"><strong>Errors and concurrency</strong><ul>
+              <li>Every return value that can fail actually checked?</li>
+              <li><code>errno</code> saved before any intervening call?</li>
+              <li>Shared state accessed without a lock? Locks taken in a consistent order?</li>
+              <li>Any non-reentrant function (<code>strtok</code>, <code>localtime</code>) in threaded code?</li></ul></div>
+          </div>
+          <div class="ds-deck__callout">Every item is a topic from earlier in the course: allocation (week 19), memory errors (20), strings (14), error handling (27), threads (41).</div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Review the Deleted Lines" data-section="Reviewing C">
+          <p class="ds-deck__kicker">Reviewing C</p>
+          <h2>Review the Deleted Lines Too</h2>
+          <ul>
+            <li>A diff draws the eye to additions.</li>
+            <li>Removing a bounds check, a <code>free</code>, or a <code>NULL</code> guard is a defect that appears <strong>only in the red half</strong>.</li>
+          </ul>
+<pre class="c44-sm c44-gap"> <span class="kw">int</span> item_at(<span class="kw">const</span> <span class="kw">int</span> *v, size_t n, size_t i)
+ {
+<span class="c44-del">-    if (i &gt;= n)</span>
+<span class="c44-del">-        return -1;</span>
+     <span class="kw">return</span> v[i];
+ }</pre>
+          <p class="ds-deck__small">Nothing was added, so a reader who skims the green lines sees nothing to review. The function can now read past the end of <code>v</code>.</p>
+          <div class="ds-deck__callout">Read what left as carefully as what arrived.</div>
+        </section>
+
+        <!-- ============ REVIEW COMMENTS ============ -->
+        <section class="ds-deck__slide" data-title="Writing a Review Comment" data-section="Review Comments">
+          <p class="ds-deck__kicker">Review Comments</p>
+          <h2>How to Write a Review Comment</h2>
+          <p class="ds-deck__small">Review the code, never the person. Two formulations of the same finding:</p>
+<pre class="c44-sm"><span class="c44-no">Poor:</span>  You forgot to free buf on the error path.
+
+<span class="c44-ok">Good:</span>  Line 47: if parse() fails we return without freeing buf.
+       A goto cleanup here would match the pattern used in
+       load_index() and cover both exits.</pre>
+          <div class="ds-deck__grid ds-deck__grid--4 c44-gap">
+            <div class="ds-deck__card c44-c"><strong>Location</strong>Line 47.</div>
+            <div class="ds-deck__card c44-c"><strong>Consequence</strong>Returns without freeing <code>buf</code>.</div>
+            <div class="ds-deck__card c44-c"><strong>Fix</strong>A <code>goto cleanup</code>.</div>
+            <div class="ds-deck__card c44-c"><strong>Precedent</strong><code>load_index()</code> does it.</div>
+          </div>
+          <p class="ds-deck__foot">The second formulation is also shorter to act on.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Severity Labels" data-section="Review Comments">
+          <p class="ds-deck__kicker">Review Comments</p>
+          <h2>Mark the Severity</h2>
+          <table class="ds-deck__table c44-tbl">
+            <thead><tr><th>Prefix</th><th>Means</th></tr></thead>
+            <tbody>
+              <tr><td><b>blocking</b></td><td>A defect. Must change before merge.</td></tr>
+              <tr><td><b>question</b></td><td>I do not understand; explain or clarify.</td></tr>
+              <tr><td><b>suggestion</b></td><td>Would improve it; your call.</td></tr>
+              <tr><td><b>nit</b></td><td>Style or typo; ignore if you disagree.</td></tr>
+            </tbody>
+          </table>
+          <ul class="ds-deck__small c44-gap">
+            <li>Without labels, a typo comment and a use-after-free comment look identical, and the author has to guess which blocks the merge.</li>
+            <li><strong>Approve when it is good enough</strong>, not perfect: a review that demands perfection stalls everything.</li>
+            <li><strong>Say what you liked</strong>: a review of only complaints teaches nothing about what to repeat.</li>
+          </ul>
+        </section>
+
+        <!-- ============ VERSIONS AND CHANGELOGS ============ -->
+        <section class="ds-deck__slide" data-title="Semantic Versioning" data-section="Versions and Changelogs">
+          <p class="ds-deck__kicker">Versions and Changelogs</p>
+          <h2>Semantic Versioning: <code>MAJOR.MINOR.PATCH</code></h2>
+          <p class="ds-deck__small">The number states what a consumer must do.</p>
+          <table class="ds-deck__table c44-tbl">
+            <thead><tr><th>Bump</th><th>When</th><th>Consumer must</th></tr></thead>
+            <tbody>
+              <tr><td>PATCH</td><td>A bug fix, no interface change</td><td>Nothing</td></tr>
+              <tr><td>MINOR</td><td>New functionality, backwards compatible</td><td>Nothing</td></tr>
+              <tr><td>MAJOR</td><td>A breaking change</td><td>Change their code</td></tr>
+            </tbody>
+          </table>
+          <div class="ds-deck__grid ds-deck__grid--2 c44-gap">
+            <div class="ds-deck__card c44-c"><strong>API compatibility</strong>Existing <b>source</b> still compiles.</div>
+            <div class="ds-deck__card c44-c"><strong>ABI compatibility</strong>An already <b>compiled</b> program still links and runs.</div>
+          </div>
+          <p class="ds-deck__foot">For a C library the rule is stricter than in most languages, because compatibility has these two levels.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="An ABI Break" data-section="Versions and Changelogs">
+          <p class="ds-deck__kicker">Versions and Changelogs</p>
+          <h2>"I Just Added a Field" Can Be MAJOR</h2>
+<pre class="c44-sm"><span class="kw">struct</span> config { <span class="kw">int</span> timeout; <span class="kw">char</span> name[32]; };                 <span class="cm">/* 1.x */</span>
+<span class="kw">struct</span> config { <span class="kw">int</span> timeout; <span class="kw">char</span> name[32]; <span class="kw">int</span> retries; };  <span class="cm">/* 2.0 */</span></pre>
+          <div class="c44-fig"><svg class="ds-svg" viewBox="0 0 720 166" role="img" aria-label="Struct layout: 36 bytes in version 1.x, 40 bytes with the retries member in 2.0; retries falls past the end of the old object" style="max-width:700px"><text class="txt" x="108" y="39" text-anchor="end">1.x: 36 bytes</text><rect class="box" x="120" y="14" width="56" height="38" rx="4"/><text class="txt c44-mono c44-f13" x="148" y="38" text-anchor="middle">timeout</text><rect class="box" x="176" y="14" width="448" height="38" rx="4"/><text class="txt c44-mono c44-f13" x="400" y="38" text-anchor="middle">name[32]</text><text class="lbl c44-mono" x="120" y="66" text-anchor="middle">0</text><text class="lbl c44-mono" x="176" y="66" text-anchor="middle">4</text><text class="lbl c44-mono" x="624" y="66" text-anchor="middle">36</text><text class="txt" x="108" y="99" text-anchor="end">2.0: 40 bytes</text><rect class="box" x="120" y="74" width="56" height="38" rx="4"/><text class="txt c44-mono c44-f13" x="148" y="98" text-anchor="middle">timeout</text><rect class="box" x="176" y="74" width="448" height="38" rx="4"/><text class="txt c44-mono c44-f13" x="400" y="98" text-anchor="middle">name[32]</text><rect class="c44-badbox" x="624" y="74" width="56" height="38" rx="4"/><text class="txt c44-mono c44-f13" x="652" y="98" text-anchor="middle">retries</text><text class="lbl c44-mono" x="120" y="126" text-anchor="middle">0</text><text class="lbl c44-mono" x="176" y="126" text-anchor="middle">4</text><text class="lbl c44-mono" x="624" y="126" text-anchor="middle">36</text><text class="lbl c44-mono" x="680" y="126" text-anchor="middle">40</text><path class="c44-cut" d="M624 4 L624 56 M624 72 L624 116"/><text class="c44-acc" x="618" y="140" text-anchor="end">the old program allocated 36 bytes</text><text class="c44-acc" x="652" y="160" text-anchor="middle">outside the object</text></svg></div>
+          <ul class="ds-deck__small">
+            <li>A caller compiled against 1.x allocated 36 bytes. A 2.0 library writing <code>retries</code> at offset 36 writes past the end of that object.</li>
+            <li>The source still compiles, so the API is compatible; the ABI is not. Reordering enumerators breaks it the same way. Week 45 covers the mechanics.</li>
+          </ul>
+          <p class="ds-deck__foot">Sizes and offset from our own run with <code>sizeof</code> and <code>offsetof</code> (x86-64).</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="A Changelog" data-section="Versions and Changelogs">
+          <p class="ds-deck__kicker">Versions and Changelogs</p>
+          <h2>A Changelog Is Written for Users</h2>
+          <pre class="c44-xs">## 2.3.0 — 2026-09-20
+
+### Added
+- `config_reload()` for reloading without a restart
+
+### Fixed
+- Use-after-free when a config reload failed (#1234)
+- Memory leak in the error path of `index_open()` (#1251)
+
+### Changed
+- `parse_line()` now rejects trailing whitespace. Previously it was
+  silently ignored; scripts relying on that will need updating.</pre>
+            <ul class="ds-deck__small c44-gap">
+              <li>Not a copy of <code>git log</code>: it is written for the people who <strong>use</strong> the library.</li>
+              <li>Grouped by what a user cares about: added, fixed, changed.</li>
+              <li>A behavior change says what users relying on the old behavior must do.</li>
+              <li>A new function makes this a MINOR release: 2.3.0.</li>
+            </ul>
+        </section>
+
+        <!-- ============ WORKED EXAMPLE ============ -->
+        <section class="ds-deck__slide" data-title="Worked Example: The Patch" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example · A review, in full</p>
+          <h2>A Patch as Submitted</h2>
+          <p><code>config_reload()</code>: 28 added lines in <code>src/config.c</code>, hunk <code>@@ -39,0 +40,28 @@</code>. The next two slides walk through it, comment by comment. Try to find the problems first.</p>
+          <div class="ds-deck__two c44-two">
+            <div>
+              <p class="c44-lbl">Own run: the patch with <code>-std=c17 -Wall -Wextra</code></p>
+<pre class="c44-con">$ python -m ziglang cc -std=c17 -Wall -Wextra -c patch.c
+$ echo $?
+0</pre>
+              <p class="ds-deck__small c44-gap">No warnings at all. Every defect below compiles silently.</p>
+            </div>
+            <div>
+              <p class="c44-lbl">What to look for, in order</p>
+              <ol class="ds-deck__small">
+                <li>Allocations and frees on every path</li>
+                <li>Buffer sizes and terminators</li>
+                <li>Integers and undefined behavior</li>
+                <li>Return values and threads</li>
+              </ol>
+            </div>
+          </div>
+          <p class="ds-deck__foot"><code>patch.c</code> is the patch's function with the includes and a <code>Config</code> struct around it, compiled for Windows and for Linux (x86-64): no diagnostics either way.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="The Review, Part 1" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example · Step by step</p>
+          <h2>The Review, Lines 40–52</h2>
+          <div class="ds-trace c44-rev">
+            <div class="ds-deck__steps">
+              <div class="ds-deck__step" data-line="1"><div class="c44-cmt c44-nit"><b class="c44-sev">nit</b> Line 40: the comment says what the function does; the interesting part is the ownership. State that the caller does not own the result and that the previous config is freed.</div></div>
+              <div class="ds-deck__step" data-line="7"><div class="c44-cmt c44-blocking"><b class="c44-sev">blocking</b> Line 46: unchecked allocation. <code>malloc(8192)</code> is not checked and <code>fread</code> writes to <code>buf</code> immediately. On failure this is a null dereference.</div></div>
+              <div class="ds-deck__step" data-line="8"><div class="c44-cmt c44-blocking"><b class="c44-sev">blocking</b> Line 47: <code>buf</code> is not null-terminated. The count <code>fread</code> returns is ignored, so <code>strtok</code> reads past the end. Capture it and terminate:<pre>size_t n = fread(buf, 1, 8191, f);
+buf[n] = '\0';</pre></div></div>
+              <div class="ds-deck__step" data-line="10"><div class="c44-cmt c44-blocking"><b class="c44-sev">blocking</b> Line 49: the old config is freed before the new one is valid, the very defect this change was meant to avoid. Build the new one in a local, then swap:<pre>Config *fresh = calloc(1, sizeof *fresh);
+/* … parse into fresh, returning on error … */
+Config *old = global_config;
+global_config = fresh;
+free(old);</pre></div></div>
+              <div class="ds-deck__step" data-line="11"><div class="c44-cmt c44-blocking"><b class="c44-sev">blocking</b> Line 50: the same unchecked allocation, for the <code>Config</code>.</div></div>
+              <div class="ds-deck__step" data-line="5"><div class="c44-cmt c44-blocking"><b class="c44-sev">blocking?</b> Line 44: is <code>f</code> leaked on the early return? No: that return happens when <code>fopen</code> failed. But once the <code>malloc</code> check is added, that new path must close <code>f</code>. This is why week 27 prefers one cleanup label over scattered returns.</div></div>
+            </div>
+<pre class="ds-trace__code c44-l40"><span class="c44-plus">+</span><span class="cm">/* Load a configuration file and install it. */</span>
+<span class="c44-plus">+</span><span class="kw">int</span> config_reload(<span class="kw">const</span> <span class="kw">char</span> *path)
+<span class="c44-plus">+</span>{
+<span class="c44-plus">+</span>    FILE *f = fopen(path, "r");
+<span class="c44-plus">+</span>    <span class="kw">if</span> (!f) <span class="kw">return</span> -1;
+<span class="c44-plus">+</span>
+<span class="c44-plus">+</span>    <span class="kw">char</span> *buf = malloc(8192);
+<span class="c44-plus">+</span>    fread(buf, 1, 8192, f);
+<span class="c44-plus">+</span>
+<span class="c44-plus">+</span>    free(global_config);
+<span class="c44-plus">+</span>    global_config = malloc(<span class="kw">sizeof</span>(Config));
+<span class="c44-plus">+</span>
+<span class="c44-plus">+</span>    <span class="kw">char</span> *line = strtok(buf, "\n");</pre>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="The Review, Part 2" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example · Step by step</p>
+          <h2>The Review, Lines 53–67</h2>
+          <div class="ds-trace c44-rev c44-rev2">
+            <div class="ds-deck__steps">
+              <div class="ds-deck__step" data-line="3"><div class="c44-cmt c44-blocking"><b class="c44-sev">blocking</b> Line 55: unbounded <code>sscanf</code>. <code>%s</code> into <code>char key[32]</code> with no width is a stack buffer overflow from a config file. Use <code>%31s</code> and <code>%63s</code>, and check the return value: a malformed line leaves both buffers uninitialized, and they are used anyway.</div></div>
+              <div class="ds-deck__step" data-line="5"><div class="c44-cmt c44-blocking"><b class="c44-sev">blocking</b> Line 57: <code>strcmp</code> used backwards. <code>if (strcmp(key, "timeout"))</code> is true when the strings <em>differ</em>: every non-timeout key sets the timeout. Week 14's trap, and the compiler cannot help.</div></div>
+              <div class="ds-deck__step" data-line="6"><div class="c44-cmt c44-suggestion"><b class="c44-sev">suggestion</b> Line 58: <code>atoi</code> cannot report failure; a malformed timeout silently becomes 0. <code>strtol</code> with <code>endptr</code>, as in <code>parse_port()</code> two files over.</div></div>
+              <div class="ds-deck__step" data-line="8"><div class="c44-cmt c44-blocking"><b class="c44-sev">blocking</b> Line 60: <code>strcpy</code> into a fixed buffer, an unbounded copy of attacker-controlled text. Use <code>snprintf(global_config-&gt;name, sizeof global_config-&gt;name, "%s", value)</code>.</div></div>
+              <div class="ds-deck__step" data-line="1,10"><div class="c44-cmt c44-question"><b class="c44-sev">question</b> Is this called from more than one thread? <code>strtok</code> keeps hidden static state, and <code>global_config</code> is swapped without synchronization. If reloads can run concurrently with requests, both are races. <code>strtok_r</code> at minimum.</div></div>
+              <div class="ds-deck__step" data-line="13,14"><div class="c44-cmt c44-blocking"><b class="c44-sev">blocking</b> <code>buf</code> is leaked: allocated on line 46, never freed on any path.</div></div>
+            </div>
+<pre class="ds-trace__code c44-l53"><span class="c44-plus">+</span>    <span class="kw">while</span> (line) {
+<span class="c44-plus">+</span>        <span class="kw">char</span> key[32], value[64];
+<span class="c44-plus">+</span>        sscanf(line, "%s = %s", key, value);
+<span class="c44-plus">+</span>
+<span class="c44-plus">+</span>        <span class="kw">if</span> (strcmp(key, "timeout")) {
+<span class="c44-plus">+</span>            global_config-&gt;timeout = atoi(value);
+<span class="c44-plus">+</span>        } <span class="kw">else</span> <span class="kw">if</span> (strcmp(key, "name") == 0) {
+<span class="c44-plus">+</span>            strcpy(global_config-&gt;name, value);
+<span class="c44-plus">+</span>        }
+<span class="c44-plus">+</span>        line = strtok(NULL, "\n");
+<span class="c44-plus">+</span>    }
+<span class="c44-plus">+</span>
+<span class="c44-plus">+</span>    fclose(f);
+<span class="c44-plus">+</span>    <span class="kw">return</span> 0;
+<span class="c44-plus">+</span>}</pre>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Tracing the strcmp Trap" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example · Step through the code</p>
+          <h2>Code Trace: The Inverted <code>strcmp</code></h2>
+          <div class="ds-trace c44-kt">
+            <div class="ds-deck__steps">
+              <div class="ds-deck__step" data-line="9,10" data-vars="timeout=-1; name=&quot;&quot;" data-out=""><p class="ds-deck__stepnote">A short program with the patch's two branches and two config lines. <code>timeout</code> starts at −1.</p></div>
+              <div class="ds-deck__step" data-line="12" data-vars="timeout=-1; name=&quot;&quot;; i=0" data-out=""><p class="ds-deck__stepnote">First line: <code>"timeout = 30"</code>.</p></div>
+              <div class="ds-deck__step" data-line="14" data-vars="timeout=-1; name=&quot;&quot;; i=0; key=&quot;timeout&quot;; value=&quot;30&quot;" data-out=""><p class="ds-deck__stepnote"><code>sscanf</code> splits it: <code>key</code> = "timeout", <code>value</code> = "30".</p></div>
+              <div class="ds-deck__step" data-line="15" data-vars="timeout=-1; name=&quot;&quot;; i=0; key=&quot;timeout&quot;; value=&quot;30&quot;" data-out=""><p class="ds-deck__stepnote">The strings are equal, so <code>strcmp</code> returns 0: the condition is <b>false</b>.</p></div>
+              <div class="ds-deck__step" data-line="17" data-vars="timeout=-1; name=&quot;&quot;; i=0; key=&quot;timeout&quot;; value=&quot;30&quot;" data-out=""><p class="ds-deck__stepnote">"timeout" is not "name" either. The timeout line is <b>ignored</b>.</p></div>
+              <div class="ds-deck__step" data-line="12" data-vars="timeout=-1; name=&quot;&quot;; i=1" data-out=""><p class="ds-deck__stepnote">Second line: <code>"name = demo"</code>.</p></div>
+              <div class="ds-deck__step" data-line="14" data-vars="timeout=-1; name=&quot;&quot;; i=1; key=&quot;name&quot;; value=&quot;demo&quot;" data-out=""><p class="ds-deck__stepnote"><code>key</code> = "name", <code>value</code> = "demo".</p></div>
+              <div class="ds-deck__step" data-line="15" data-vars="timeout=-1; name=&quot;&quot;; i=1; key=&quot;name&quot;; value=&quot;demo&quot;" data-out=""><p class="ds-deck__stepnote">"name" differs from "timeout": <code>strcmp</code> is non-zero, so the condition is <b>true</b>.</p></div>
+              <div class="ds-deck__step" data-line="16" data-vars="timeout=0; name=&quot;&quot;; i=1; key=&quot;name&quot;; value=&quot;demo&quot;" data-out=""><p class="ds-deck__stepnote"><code>atoi("demo")</code> is 0, silently. The name sets the timeout; the name branch never runs.</p></div>
+              <div class="ds-deck__step" data-line="21" data-vars="timeout=0; name=&quot;&quot;" data-out="timeout 0 name &quot;&quot;\n"><p class="ds-deck__stepnote">Own run printed this line: both settings are wrong.</p></div>
+            </div>
+<pre class="ds-trace__code"><span class="kw">#include</span> &lt;stdio.h&gt;
+<span class="kw">#include</span> &lt;stdlib.h&gt;
+<span class="kw">#include</span> &lt;string.h&gt;
+
+<span class="kw">int</span> main(<span class="kw">void</span>)
+{
+    <span class="kw">const</span> <span class="kw">char</span> *lines[] = { "timeout = 30",
+                            "name = demo" };
+    <span class="kw">int</span> timeout = -1;
+    <span class="kw">char</span> name[64] = "";
+
+    <span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; 2; i++) {
+        <span class="kw">char</span> key[32], value[64];
+        sscanf(lines[i], "%31s = %63s", key, value);
+        <span class="kw">if</span> (strcmp(key, "timeout")) {
+            timeout = atoi(value);
+        } <span class="kw">else</span> <span class="kw">if</span> (strcmp(key, "name") == 0) {
+            snprintf(name, <span class="kw">sizeof</span> name, "%s", value);
+        }
+    }
+    printf("timeout %d name \"%s\"\n", timeout, name);
+    <span class="kw">return</span> 0;
+}</pre>
+            <div class="ds-trace__col">
+              <div class="ds-trace__vars"></div><div class="ds-trace__out"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Revised: Opening and Allocating" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example · The revised version (1/4)</p>
+          <h2>A Stated Contract, One Status, Checked Calls</h2>
+<pre class="c44-xs"><span class="cm">/* Load a configuration file and install it as the active config.</span>
+<span class="cm"> * On failure the previous configuration remains installed and is</span>
+<span class="cm"> * unchanged. The caller does not own the result.</span>
+<span class="cm"> * Returns 0 on success, -1 on failure with errno set where possible. */</span>
+<span class="kw">int</span> config_reload(<span class="kw">const</span> <span class="kw">char</span> *path)
+{
+    <span class="kw">int</span>      status = -1;
+    FILE    *f      = NULL;
+    <span class="kw">char</span>    *buf    = NULL;
+    Config  *fresh  = NULL;
+
+    f = fopen(path, "r");
+    <span class="kw">if</span> (f == NULL) {
+        <span class="kw">goto</span> cleanup;
+    }
+
+    buf = malloc(CONFIG_MAX + 1);
+    <span class="kw">if</span> (buf == NULL) {
+        <span class="kw">goto</span> cleanup;
+    }</pre>
+          <p class="ds-deck__foot">The comment now states the ownership (the nit). Every resource starts as <code>NULL</code>, so a single cleanup label can release whatever was acquired.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Revised: Reading and Parsing" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example · The revised version (2/4)</p>
+          <h2>Terminate the Buffer, Parse Without Hidden State</h2>
+<pre class="c44-xs">    size_t n = fread(buf, 1, CONFIG_MAX, f);
+    <span class="kw">if</span> (ferror(f)) {
+        <span class="kw">goto</span> cleanup;
+    }
+    buf[n] = '\0';                       <span class="cm">/* fread does not terminate */</span>
+
+    fresh = calloc(1, <span class="kw">sizeof</span> *fresh);    <span class="cm">/* calloc: every field defined */</span>
+    <span class="kw">if</span> (fresh == NULL) {
+        <span class="kw">goto</span> cleanup;
+    }
+
+    <span class="kw">char</span> *save = NULL;                   <span class="cm">/* strtok_r: no hidden state */</span>
+    <span class="kw">for</span> (<span class="kw">char</span> *line = strtok_r(buf, "\n", &amp;save);
+         line != NULL;
+         line = strtok_r(NULL, "\n", &amp;save)) {
+
+        <span class="kw">char</span> key[32], value[64];
+        <span class="kw">if</span> (sscanf(line, "%31s = %63s", key, value) != 2) {
+            <span class="kw">continue</span>;                    <span class="cm">/* skip malformed lines */</span>
+        }</pre>
+          <p class="ds-deck__foot">One byte is allocated beyond <code>CONFIG_MAX</code> for the terminator. <code>calloc</code> leaves every field defined, and a malformed line is skipped instead of being used.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Revised: Validate, Then Swap" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example · The revised version (3/4)</p>
+          <h2>Validate, Then Swap</h2>
+<pre class="c44-xs">        <span class="kw">if</span> (strcmp(key, "timeout") == 0) {
+            <span class="kw">long</span> v;
+            <span class="kw">if</span> (!parse_long(value, &amp;v) || v &lt; 0) {
+                <span class="kw">goto</span> cleanup;            <span class="cm">/* refuse rather than default to 0 */</span>
+            }
+            fresh-&gt;timeout = (<span class="kw">int</span>)v;
+        } <span class="kw">else</span> <span class="kw">if</span> (strcmp(key, "name") == 0) {
+            snprintf(fresh-&gt;name, <span class="kw">sizeof</span> fresh-&gt;name, "%s", value);
+        }
+    }
+
+    <span class="cm">/* Only now is the old configuration replaced. */</span>
+    Config *old = global_config;
+    global_config = fresh;
+    fresh = NULL;                        <span class="cm">/* ownership transferred */</span>
+    free(old);
+    status = 0;</pre>
+          <p class="ds-deck__foot">The old configuration is replaced only after the whole file has parsed. <code>fresh = NULL</code> records that ownership moved to <code>global_config</code>.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Revised: Cleanup" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example · The revised version (4/4)</p>
+          <h2>One Cleanup Label for Every Exit</h2>
+<pre class="c44-xs">cleanup:
+    free(fresh);                         <span class="cm">/* NULL unless we failed */</span>
+    free(buf);
+    <span class="kw">if</span> (f != NULL) {
+        fclose(f);
+    }
+    <span class="kw">return</span> status;
+}</pre>
+          <p class="c44-lbl c44-gap">Own run: compiled with a small test <code>config.h</code> and <code>main</code></p>
+<pre class="c44-con">$ cat good.conf                $ cat bad.conf
+timeout = 30                   timeout = abc
+name = demo
+$ ./revised good.conf          $ ./revised bad.conf
+status 0 timeout 30 name demo  status -1</pre>
+          <p class="ds-deck__foot">The test <code>config.h</code> supplies <code>Config</code>, <code>CONFIG_MAX</code> (8191) and a <code>strtol</code>-based <code>parse_long</code>. On the bad file the reload refuses and the previous configuration (none here) stays installed. No warnings with <code>-Wall -Wextra</code>.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="What Changed and Where It Came From" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example</p>
+          <h2>What Changed, and Which Week It Came From</h2>
+          <table class="ds-deck__table c44-tbl">
+            <thead><tr><th>Fix</th><th>From</th></tr></thead>
+            <tbody>
+              <tr><td>Every allocation checked</td><td>Week 19</td></tr>
+              <tr><td>One cleanup label, no leaks on any path</td><td>Week 27</td></tr>
+              <tr><td>Validate before replacing the old config</td><td>Week 20: use after free</td></tr>
+              <tr><td><code>%31s</code>, <code>snprintf</code> instead of <code>strcpy</code></td><td>Weeks 8, 14</td></tr>
+              <tr><td><code>strcmp(...) == 0</code></td><td>Week 14</td></tr>
+              <tr><td><code>strtol</code> instead of <code>atoi</code></td><td>Week 23</td></tr>
+              <tr><td><code>strtok_r</code></td><td>Week 41</td></tr>
+              <tr><td><code>fread</code> return value used; buffer terminated</td><td>Week 26</td></tr>
+            </tbody>
+          </table>
+          <div class="ds-deck__callout">Eight blocking findings in twenty-eight lines, none exotic. A reviewer working from memory misses two or three of them on a Friday afternoon; that is what the checklist is for.</div>
+        </section>
+
+        <!-- ============ COMMON MISTAKES ============ -->
+        <section class="ds-deck__slide" data-title="Common Mistakes" data-section="Common Mistakes">
+          <p class="ds-deck__kicker">Common Mistakes</p>
+          <h2>Common Mistakes</h2>
+          <table class="ds-deck__table c44-tbl">
+            <thead><tr><th>Mistake</th><th>What happens</th><th>Fix</th></tr></thead>
+            <tbody>
+              <tr><td>Rebasing a shared branch</td><td>Rewrites history others have</td><td>Rebase only unpushed work.</td></tr>
+              <tr><td>A 2000-line pull request</td><td>Approved without being read</td><td>Split it.</td></tr>
+              <tr><td>Bundling a fix with a refactor</td><td>Cannot be reviewed, reverted, or backported</td><td>Separate requests.</td></tr>
+              <tr><td>Reviewing only added lines</td><td>A deleted bounds check slips through</td><td>Read the red half too.</td></tr>
+              <tr><td>Unlabeled review comments</td><td>A typo looks like a defect</td><td>blocking / question / suggestion / nit</td></tr>
+              <tr><td>Reviewing the person</td><td>Defensiveness; worse outcomes</td><td>Name the line and the consequence.</td></tr>
+              <tr><td>Force-pushing mid-review</td><td>Reviewer loses their place</td><td>Add commits; squash at the end.</td></tr>
+              <tr><td>Bumping MINOR for an ABI break</td><td>Installed programs crash</td><td>An ABI break is MAJOR.</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <!-- ============ TRY IT ============ -->
+        <section class="ds-deck__slide" data-title="Try It: Review a Diff" data-section="Try It">
+          <p class="ds-deck__kicker">Try It</p>
+          <h2>Try It: Review This Diff</h2>
+<pre class="c44-sm"> <span class="kw">char</span> *dup_name(<span class="kw">const</span> <span class="kw">char</span> *s)
+ {
+<span class="c44-del">-    char *p = malloc(strlen(s) + 1);</span>
+<span class="c44-add">+    char *p = malloc(strlen(s));</span>
+<span class="c44-del">-    if (p == NULL) return NULL;</span>
+     strcpy(p, s);
+     <span class="kw">return</span> p;
+ }</pre>
+          <p class="ds-deck__small c44-gap">Write each finding as a labeled comment: location, consequence, fix.</p>
+          <details class="ds-deck__answers">
+            <summary>Show answers</summary>
+            <ol>
+              <li><b>blocking</b>, the added <code>malloc</code> line: no room for the terminator; <code>strcpy</code> writes <code>strlen(s) + 1</code> bytes into <code>strlen(s)</code>, a heap overflow by one. Restore <code>+ 1</code>.</li>
+              <li><b>blocking</b>, the deleted <code>if (p == NULL)</code> line: the check is gone, so an allocation failure becomes a null dereference in <code>strcpy</code>. It appears only in the red half.</li>
+              <li><b>question</b>: the caller owns the result and must <code>free</code> it; is that documented?</li>
+            </ol>
+          </details>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Try It: Which Version?" data-section="Try It">
+          <p class="ds-deck__kicker">Try It</p>
+          <h2>Try It: Which Version Number?</h2>
+          <p class="ds-deck__small">A C library is at 2.3.0. What is the next version after each change, on its own?</p>
+          <ol type="a" class="ds-deck__small">
+            <li>The memory leak in <code>index_open()</code>'s error path is fixed.</li>
+            <li>A new function <code>config_dump()</code> is added to the public header.</li>
+            <li>A member is added to a struct the caller can see in the public header.</li>
+            <li>Two enumerators in a public <code>enum</code> are swapped.</li>
+          </ol>
+          <details class="ds-deck__answers">
+            <summary>Show answers</summary>
+            <ol type="a">
+              <li>2.3.1 (PATCH): a bug fix, no interface change.</li>
+              <li>2.4.0 (MINOR): new functionality, backwards compatible.</li>
+              <li>3.0.0 (MAJOR): the struct's size and offsets change, so programs compiled against 2.x break: an ABI break, even though the source still compiles.</li>
+              <li>3.0.0 (MAJOR): compiled programs keep the old numbers, so each value now means the other enumerator.</li>
+            </ol>
+          </details>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Try It: Concepts" data-section="Try It">
+          <p class="ds-deck__kicker">Try It</p>
+          <h2>Try It: Concepts</h2>
+          <ol class="ds-deck__small">
+            <li>When is rebasing dangerous?</li>
+            <li>Why label review comments by severity?</li>
+            <li>Which review finding in the worked example would a compiler have caught?</li>
+            <li>Practice: find an open pull request in a C project and review it against the checklist before reading the real reviews. What does the gap tell you?</li>
+          </ol>
+          <details class="ds-deck__answers">
+            <summary>Show answers</summary>
+            <ol>
+              <li>On any branch someone else has pulled. Rebasing creates new commits with new identities, so collaborators' history no longer matches and their next pull produces duplicates or conflicts.</li>
+              <li>A typo and a use-after-free look identical as comments, so the author cannot tell which blocks the merge. Labels also let a reviewer raise minor points without making them conditions.</li>
+              <li>None of the blocking ones. In our run, <code>-Wall -Wextra</code> printed nothing at all for the patch; the inverted <code>strcmp</code>, the unbounded <code>%s</code>, the premature <code>free</code> and the leak all compile silently.</li>
+              <li>The difference between your list and theirs is the most direct feedback available on how you read C.</li>
+            </ol>
+          </details>
+        </section>
+
+        <!-- ============ SUMMARY ============ -->
+        <section class="ds-deck__slide" data-title="Summary" data-section="Summary">
+          <p class="ds-deck__kicker">Summary</p>
+          <h2>Summary</h2>
+          <ul>
+            <li>One short-lived branch per change. <strong>Rebase your own unpushed work, merge everything else.</strong></li>
+            <li>A pull request: a title, a description with What, Why, Testing, and Risk, and a diff under about 400 lines.</li>
+            <li>Review C against a checklist: memory, bounds, integers and undefined behavior, errors and threads; read the deleted lines too.</li>
+            <li>A comment names the line, the consequence, and a fix, and carries a label: blocking, question, suggestion, nit.</li>
+            <li><code>MAJOR.MINOR.PATCH</code>; for C, an ABI break such as a new struct member is MAJOR.</li>
+            <li>A changelog is written for users, not copied from <code>git log</code>.</li>
+            <li>The compiler caught none of the worked example's eight blocking defects.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Sources" data-section="Summary">
+          <p class="ds-deck__kicker">Summary</p>
+          <h2>Sources</h2>
+          <ul>
+            <li>ISO/IEC 9899:2018, <em>Programming languages — C</em> (C17).</li>
+            <li>B. W. Kernighan and D. M. Ritchie, <em>The C Programming Language</em>, 2nd ed., Prentice Hall, 1988.</li>
+            <li>K. N. King, <em>C Programming: A Modern Approach</em>, 2nd ed., W. W. Norton, 2008.</li>
+            <li>cppreference.com, C reference.</li>
+            <li>S. Chacon and B. Straub, <em>Pro Git</em>, 2nd ed., Apress, 2014 (Chapter 3, "Git Branching": merging and rebasing).</li>
+            <li>T. Preston-Werner, <em>Semantic Versioning 2.0.0</em>, semver.org.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide ds-deck__slide--title" data-title="The End" data-section="">
+          <h1>The End</h1>
+          <div class="ds-deck__subtitle">Week 44: Collaborative Development and Code Review</div>
+          <small>Next deck: <a href="Week_45_Packaging_and_Distributing_Libraries.html">Week 45: Packaging and Distributing C Libraries</a> · <a href="../Week_44_Collaborative_Development_and_Code_Review.html">Lecture notes</a> · <a href="../Dictionary.html">Glossary</a> · <a href="https://github.com/sercankulcu/programming-with-c/tree/main/week44_collaborative_development_and_code_review">Code for this week</a></small>
+        </section>
+
+      </div>
+
+      <div class="ds-deck__bar">
+        <button class="ds-deck__button" type="button" id="ds-deck-prev" aria-label="Previous slide">←</button>
+        <span class="ds-deck__counter" id="ds-deck-counter">1 / 1</span>
+        <button class="ds-deck__button" type="button" id="ds-deck-next" aria-label="Next slide">→</button>
+        <span class="ds-deck__section" id="ds-deck-section">Sercan KÜLCÜ. All rights reserved.</span>
+        <select class="ds-deck__select" id="ds-deck-jump" aria-label="Go to slide"></select>
+        <button class="ds-deck__button" type="button" id="ds-deck-full" aria-label="Full screen">⛶</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="deck/deck.js"></script>

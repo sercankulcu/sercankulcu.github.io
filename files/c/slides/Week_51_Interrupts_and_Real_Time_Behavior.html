@@ -1,0 +1,722 @@
+---
+layout: without-sidebar
+title: "Week 51: Interrupts and Real-Time Behavior"
+permalink: /files/c/slides/Week_51_Interrupts_and_Real_Time_Behavior.html
+excerpt: "Programming with C, Week 51 slides: what the processor does on an interrupt, the vector table, priority and latency, sharing data with an ISR, critical sections, ring buffers, and polling."
+lang: en
+hreflang:
+  tr: /files/c/sunumlar/Hafta_51_Kesmeler_ve_Gercek_Zaman.html
+  en: /files/c/slides/Week_51_Interrupts_and_Real_Time_Behavior.html
+seo_title: "Week 51: Interrupts and Real-Time Behavior · Programming with C Slides"
+og_image: https://sercankulcu.github.io/courses-pdfs/covers/programming-with-c.jpg
+resource: "Presentation"
+course:
+  name: "Programming with C"
+  url: "/teaching/programming-with-c/?lang=en"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="deck/deck.css">
+<style>
+.ds-deck .c51-mono { font-family: ui-monospace, Consolas, monospace; }
+.ds-deck .ds-svg .c51-t { font-size: 13px; }
+.ds-deck .ds-svg .c51-mono { font-family: ui-monospace, Consolas, monospace; font-size: 14px; }
+.ds-deck .ds-svg .c51-acc { fill: var(--ds-accent); font-weight: 700; }
+.ds-deck .ds-svg .c51-bad { fill: var(--ds-bad); font-weight: 700; }
+.ds-deck .ds-svg .c51-axh { fill: var(--ds-muted); }
+.ds-deck .ds-svg .c51-ev { stroke: var(--ds-accent); stroke-width: 1.5; stroke-dasharray: 4 4; fill: none; }
+.ds-deck .ds-svg .c51-evt { fill: var(--ds-accent); font-weight: 700; }
+.ds-deck .ds-svg .c51-brk { stroke: var(--ds-muted); stroke-width: 1.5; fill: none; }
+.ds-deck .ds-svg .c51-wave { stroke: var(--ds-accent); stroke-width: 2.2; fill: none; }
+.ds-deck .ds-svg rect.c51-hot { fill: var(--ds-hot); stroke: var(--ds-accent); stroke-width: 2.5; }
+.ds-deck .c51-at-1 rect.c51-s1, .ds-deck .c51-at-2 rect.c51-s2, .ds-deck .c51-at-3 rect.c51-s3,
+.ds-deck .c51-at-4 rect.c51-s4, .ds-deck .c51-at-5 rect.c51-s5, .ds-deck .c51-at-6 rect.c51-s6 { fill: var(--ds-hot); stroke: var(--ds-accent); stroke-width: 2.5; }
+.ds-deck .c51-fig { display: flex; justify-content: center; margin: 6px 0 4px; }
+.ds-deck .c51-fig svg { width: 100%; height: auto; }
+.ds-deck .c51-narrow svg { max-width: 470px; }
+.ds-deck .c51-steps .ds-deck__step { text-align: center; }
+.ds-deck .c51-steps .ds-deck__step svg { display: block; margin: 0 auto; width: 100%; height: auto; }
+.ds-deck .ds-deck__slide pre.c51-small { font-size: 12.5px; line-height: 1.45; }
+.ds-deck .ds-deck__slide pre.c51-con { border-style: dashed; background: var(--ds-surface-strong); font-size: 12.5px; line-height: 1.4; }
+.ds-deck .c51-lbl { margin: 0 0 3px; color: var(--ds-muted); font-size: 12.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.ds-deck .c51-lbl code { text-transform: none; letter-spacing: 0; }
+.ds-deck .c51-gap { margin-top: 10px; }
+.ds-deck .c51-n { color: var(--ds-muted); }
+.ds-deck .c51-ok { color: var(--ds-good); font-weight: 700; }
+.ds-deck .c51-no { color: var(--ds-bad); font-weight: 700; }
+.ds-deck .ds-deck__card.c51-c { padding: 9px 12px; font-size: 15px; }
+.ds-deck .c51-two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.ds-deck .c51-two2 { grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); }
+.ds-deck .c51-vt { grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr); }
+.ds-deck .c51-crit { grid-template-columns: minmax(0, 1.3fr) minmax(0, .7fr); }
+.ds-deck .c51-trace { grid-template-columns: minmax(0, 2.3fr) minmax(0, 1fr); }
+.ds-deck .ds-deck__slide .c51-trace pre.ds-trace__code { font-size: 12px; }
+.ds-deck .c51-trace .ds-deck__stepnote { text-align: center; }
+</style>
+
+<div class="ds-deck" id="ds-deck" lang="en">
+  <div class="ds-deck__screen" id="ds-deck-screen" tabindex="0" aria-roledescription="slide deck" aria-label="Week 51: Interrupts and Real-Time Behavior slides">
+    <div class="ds-deck__stage" id="ds-deck-stage">
+      <div class="ds-deck__progress" aria-hidden="true"><span id="ds-deck-progress"></span></div>
+
+      <div class="ds-deck__viewport" aria-live="polite">
+
+        <section class="ds-deck__slide ds-deck__slide--title" data-title="Week 51: Interrupts and Real-Time Behavior" data-section="">
+          <h1>Week 51: Interrupts and Real-Time Behavior</h1>
+          <div class="ds-deck__subtitle">Programming with C</div>
+          <div class="ds-deck__agenda" aria-label="Contents of the week">
+            <span>What happens on an interrupt</span><span>The vector table</span><span>Priority and latency</span><span>volatile and atomicity</span><span>Critical sections</span><span>Ring buffer</span><span>Polling or interrupts?</span>
+          </div>
+          <small>Sercan KÜLCÜ · Giresun University</small>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Learning Outcomes" data-section="Introduction">
+          <p class="ds-deck__kicker">Introduction</p>
+          <h2>Learning Outcomes</h2>
+          <div class="ds-deck__grid ds-deck__grid--2">
+            <div class="ds-deck__card"><strong>Handlers</strong><p>Install an interrupt handler and explain what the processor does on entry.</p></div>
+            <div class="ds-deck__card"><strong>Priority</strong><p>Reason about priorities, nesting, and latency.</p></div>
+            <div class="ds-deck__card"><strong>Shared data</strong><p>Share data with an ISR correctly, and say why <code>volatile</code> alone is not enough.</p></div>
+            <div class="ds-deck__card"><strong>Choice</strong><p>Choose between polling and interrupts with a reason.</p></div>
+            <div class="ds-deck__card"><strong>Response time</strong><p>Measure and bound worst-case response time.</p></div>
+            <div class="ds-deck__card"><strong>Code</strong><p>This week's programs and experiments: the <a href="https://github.com/sercankulcu/programming-with-c/tree/main/week51_interrupts_and_real_time_behavior">week51 folder</a> (with a Makefile).</p></div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Timeline of an Interrupt" data-section="What Happens on an Interrupt">
+          <p class="ds-deck__kicker">What Happens on an Interrupt · Step by step</p>
+          <h2>Timeline of an Interrupt</h2>
+          <p class="ds-deck__small">Polling burns the processor waiting. An interrupt inverts it: the hardware calls you.</p>
+          <div class="ds-deck__steps c51-steps">
+            <div class="ds-deck__step"><svg class="ds-svg c51-hl c51-at-1" viewBox="0 0 790 184" role="img" aria-label="Timeline: main code runs, the event arrives, the instruction finishes, hardware pushes registers and fetches the vector, the ISR runs, hardware restores the registers and main continues" style="max-width:770px"><text class="lbl" x="80" y="45" text-anchor="end">main</text><text class="lbl" x="80" y="93" text-anchor="end">hardware</text><text class="lbl" x="80" y="141" text-anchor="end">ISR</text><rect class="box c51-s1" x="90" y="24" width="200" height="32" rx="6"/><text class="txt c51-t" x="190" y="45" text-anchor="middle">main code</text><rect class="box c51-s2" x="290" y="24" width="60" height="32" rx="6"/><text class="txt c51-t" x="320" y="45" text-anchor="middle">finish</text><rect class="box c51-s3" x="350" y="72" width="100" height="32" rx="6"/><text class="txt c51-t" x="400" y="93" text-anchor="middle">push 8 regs</text><rect class="box c51-s4" x="450" y="72" width="60" height="32" rx="6"/><text class="txt c51-t" x="480" y="93" text-anchor="middle">vector</text><rect class="box c51-s5" x="510" y="120" width="130" height="32" rx="6"/><text class="txt c51-t" x="575" y="141" text-anchor="middle">ISR runs</text><rect class="box c51-s6" x="640" y="72" width="70" height="32" rx="6"/><text class="txt c51-t" x="675" y="93" text-anchor="middle">restore</text><rect class="box c51-s6" x="710" y="24" width="70" height="32" rx="6"/><text class="txt c51-t" x="745" y="45" text-anchor="middle">main</text><path class="c51-ev" d="M290 6 L290 160"/><text class="lbl c51-evt" x="296" y="14">event</text><path class="axis" d="M350 56 L350 72 M510 104 L510 120 M640 120 L640 104 M710 72 L710 56"/><path class="axis" d="M90 172 L776 172"/><polygon class="c51-axh" points="784,172 776,168 776,176"/><text class="lbl" x="780" y="166" text-anchor="end">time</text></svg><p class="ds-deck__stepnote">Main code runs. It has no idea that an interrupt can arrive at any instruction.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg c51-hl c51-at-2" viewBox="0 0 790 184" role="img" aria-label="Timeline: main code runs, the event arrives, the instruction finishes, hardware pushes registers and fetches the vector, the ISR runs, hardware restores the registers and main continues" style="max-width:770px"><text class="lbl" x="80" y="45" text-anchor="end">main</text><text class="lbl" x="80" y="93" text-anchor="end">hardware</text><text class="lbl" x="80" y="141" text-anchor="end">ISR</text><rect class="box c51-s1" x="90" y="24" width="200" height="32" rx="6"/><text class="txt c51-t" x="190" y="45" text-anchor="middle">main code</text><rect class="box c51-s2" x="290" y="24" width="60" height="32" rx="6"/><text class="txt c51-t" x="320" y="45" text-anchor="middle">finish</text><rect class="box c51-s3" x="350" y="72" width="100" height="32" rx="6"/><text class="txt c51-t" x="400" y="93" text-anchor="middle">push 8 regs</text><rect class="box c51-s4" x="450" y="72" width="60" height="32" rx="6"/><text class="txt c51-t" x="480" y="93" text-anchor="middle">vector</text><rect class="box c51-s5" x="510" y="120" width="130" height="32" rx="6"/><text class="txt c51-t" x="575" y="141" text-anchor="middle">ISR runs</text><rect class="box c51-s6" x="640" y="72" width="70" height="32" rx="6"/><text class="txt c51-t" x="675" y="93" text-anchor="middle">restore</text><rect class="box c51-s6" x="710" y="24" width="70" height="32" rx="6"/><text class="txt c51-t" x="745" y="45" text-anchor="middle">main</text><path class="c51-ev" d="M290 6 L290 160"/><text class="lbl c51-evt" x="296" y="14">event</text><path class="axis" d="M350 56 L350 72 M510 104 L510 120 M640 120 L640 104 M710 72 L710 56"/><path class="axis" d="M90 172 L776 172"/><polygon class="c51-axh" points="784,172 776,168 776,176"/><text class="lbl" x="780" y="166" text-anchor="end">time</text></svg><p class="ds-deck__stepnote">A peripheral raises an interrupt. The processor first finishes the instruction it is in the middle of.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg c51-hl c51-at-3" viewBox="0 0 790 184" role="img" aria-label="Timeline: main code runs, the event arrives, the instruction finishes, hardware pushes registers and fetches the vector, the ISR runs, hardware restores the registers and main continues" style="max-width:770px"><text class="lbl" x="80" y="45" text-anchor="end">main</text><text class="lbl" x="80" y="93" text-anchor="end">hardware</text><text class="lbl" x="80" y="141" text-anchor="end">ISR</text><rect class="box c51-s1" x="90" y="24" width="200" height="32" rx="6"/><text class="txt c51-t" x="190" y="45" text-anchor="middle">main code</text><rect class="box c51-s2" x="290" y="24" width="60" height="32" rx="6"/><text class="txt c51-t" x="320" y="45" text-anchor="middle">finish</text><rect class="box c51-s3" x="350" y="72" width="100" height="32" rx="6"/><text class="txt c51-t" x="400" y="93" text-anchor="middle">push 8 regs</text><rect class="box c51-s4" x="450" y="72" width="60" height="32" rx="6"/><text class="txt c51-t" x="480" y="93" text-anchor="middle">vector</text><rect class="box c51-s5" x="510" y="120" width="130" height="32" rx="6"/><text class="txt c51-t" x="575" y="141" text-anchor="middle">ISR runs</text><rect class="box c51-s6" x="640" y="72" width="70" height="32" rx="6"/><text class="txt c51-t" x="675" y="93" text-anchor="middle">restore</text><rect class="box c51-s6" x="710" y="24" width="70" height="32" rx="6"/><text class="txt c51-t" x="745" y="45" text-anchor="middle">main</text><path class="c51-ev" d="M290 6 L290 160"/><text class="lbl c51-evt" x="296" y="14">event</text><path class="axis" d="M350 56 L350 72 M510 104 L510 120 M640 120 L640 104 M710 72 L710 56"/><path class="axis" d="M90 172 L776 172"/><polygon class="c51-axh" points="784,172 776,168 776,176"/><text class="lbl" x="780" y="166" text-anchor="end">time</text></svg><p class="ds-deck__stepnote">In hardware, it pushes enough state to resume: on Cortex-M, eight registers.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg c51-hl c51-at-4" viewBox="0 0 790 184" role="img" aria-label="Timeline: main code runs, the event arrives, the instruction finishes, hardware pushes registers and fetches the vector, the ISR runs, hardware restores the registers and main continues" style="max-width:770px"><text class="lbl" x="80" y="45" text-anchor="end">main</text><text class="lbl" x="80" y="93" text-anchor="end">hardware</text><text class="lbl" x="80" y="141" text-anchor="end">ISR</text><rect class="box c51-s1" x="90" y="24" width="200" height="32" rx="6"/><text class="txt c51-t" x="190" y="45" text-anchor="middle">main code</text><rect class="box c51-s2" x="290" y="24" width="60" height="32" rx="6"/><text class="txt c51-t" x="320" y="45" text-anchor="middle">finish</text><rect class="box c51-s3" x="350" y="72" width="100" height="32" rx="6"/><text class="txt c51-t" x="400" y="93" text-anchor="middle">push 8 regs</text><rect class="box c51-s4" x="450" y="72" width="60" height="32" rx="6"/><text class="txt c51-t" x="480" y="93" text-anchor="middle">vector</text><rect class="box c51-s5" x="510" y="120" width="130" height="32" rx="6"/><text class="txt c51-t" x="575" y="141" text-anchor="middle">ISR runs</text><rect class="box c51-s6" x="640" y="72" width="70" height="32" rx="6"/><text class="txt c51-t" x="675" y="93" text-anchor="middle">restore</text><rect class="box c51-s6" x="710" y="24" width="70" height="32" rx="6"/><text class="txt c51-t" x="745" y="45" text-anchor="middle">main</text><path class="c51-ev" d="M290 6 L290 160"/><text class="lbl c51-evt" x="296" y="14">event</text><path class="axis" d="M350 56 L350 72 M510 104 L510 120 M640 120 L640 104 M710 72 L710 56"/><path class="axis" d="M90 172 L776 172"/><polygon class="c51-axh" points="784,172 776,168 776,176"/><text class="lbl" x="780" y="166" text-anchor="end">time</text></svg><p class="ds-deck__stepnote">It looks up the handler address in the vector table and branches to it.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg c51-hl c51-at-5" viewBox="0 0 790 184" role="img" aria-label="Timeline: main code runs, the event arrives, the instruction finishes, hardware pushes registers and fetches the vector, the ISR runs, hardware restores the registers and main continues" style="max-width:770px"><text class="lbl" x="80" y="45" text-anchor="end">main</text><text class="lbl" x="80" y="93" text-anchor="end">hardware</text><text class="lbl" x="80" y="141" text-anchor="end">ISR</text><rect class="box c51-s1" x="90" y="24" width="200" height="32" rx="6"/><text class="txt c51-t" x="190" y="45" text-anchor="middle">main code</text><rect class="box c51-s2" x="290" y="24" width="60" height="32" rx="6"/><text class="txt c51-t" x="320" y="45" text-anchor="middle">finish</text><rect class="box c51-s3" x="350" y="72" width="100" height="32" rx="6"/><text class="txt c51-t" x="400" y="93" text-anchor="middle">push 8 regs</text><rect class="box c51-s4" x="450" y="72" width="60" height="32" rx="6"/><text class="txt c51-t" x="480" y="93" text-anchor="middle">vector</text><rect class="box c51-s5" x="510" y="120" width="130" height="32" rx="6"/><text class="txt c51-t" x="575" y="141" text-anchor="middle">ISR runs</text><rect class="box c51-s6" x="640" y="72" width="70" height="32" rx="6"/><text class="txt c51-t" x="675" y="93" text-anchor="middle">restore</text><rect class="box c51-s6" x="710" y="24" width="70" height="32" rx="6"/><text class="txt c51-t" x="745" y="45" text-anchor="middle">main</text><path class="c51-ev" d="M290 6 L290 160"/><text class="lbl c51-evt" x="296" y="14">event</text><path class="axis" d="M350 56 L350 72 M510 104 L510 120 M640 120 L640 104 M710 72 L710 56"/><path class="axis" d="M90 172 L776 172"/><polygon class="c51-axh" points="784,172 776,168 776,176"/><text class="lbl" x="780" y="166" text-anchor="end">time</text></svg><p class="ds-deck__stepnote">Your handler runs. On Cortex-M it is an ordinary C function taking no arguments and returning <code>void</code>.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg c51-hl c51-at-6" viewBox="0 0 790 184" role="img" aria-label="Timeline: main code runs, the event arrives, the instruction finishes, hardware pushes registers and fetches the vector, the ISR runs, hardware restores the registers and main continues" style="max-width:770px"><text class="lbl" x="80" y="45" text-anchor="end">main</text><text class="lbl" x="80" y="93" text-anchor="end">hardware</text><text class="lbl" x="80" y="141" text-anchor="end">ISR</text><rect class="box c51-s1" x="90" y="24" width="200" height="32" rx="6"/><text class="txt c51-t" x="190" y="45" text-anchor="middle">main code</text><rect class="box c51-s2" x="290" y="24" width="60" height="32" rx="6"/><text class="txt c51-t" x="320" y="45" text-anchor="middle">finish</text><rect class="box c51-s3" x="350" y="72" width="100" height="32" rx="6"/><text class="txt c51-t" x="400" y="93" text-anchor="middle">push 8 regs</text><rect class="box c51-s4" x="450" y="72" width="60" height="32" rx="6"/><text class="txt c51-t" x="480" y="93" text-anchor="middle">vector</text><rect class="box c51-s5" x="510" y="120" width="130" height="32" rx="6"/><text class="txt c51-t" x="575" y="141" text-anchor="middle">ISR runs</text><rect class="box c51-s6" x="640" y="72" width="70" height="32" rx="6"/><text class="txt c51-t" x="675" y="93" text-anchor="middle">restore</text><rect class="box c51-s6" x="710" y="24" width="70" height="32" rx="6"/><text class="txt c51-t" x="745" y="45" text-anchor="middle">main</text><path class="c51-ev" d="M290 6 L290 160"/><text class="lbl c51-evt" x="296" y="14">event</text><path class="axis" d="M350 56 L350 72 M510 104 L510 120 M640 120 L640 104 M710 72 L710 56"/><path class="axis" d="M90 172 L776 172"/><polygon class="c51-axh" points="784,172 776,168 776,176"/><text class="lbl" x="780" y="166" text-anchor="end">time</text></svg><p class="ds-deck__stepnote">The handler returns and the hardware restores the state. The interrupted code continues without knowing anything happened.</p></div>
+          </div>
+          <div class="ds-deck__callout">An ISR can interrupt <b>any instruction</b>, and there is no mutex to take. Week 41's concurrency problems come back in their sharpest form.</div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="The Vector Table" data-section="What Happens on an Interrupt">
+          <p class="ds-deck__kicker">What Happens on an Interrupt</p>
+          <h2>The Vector Table</h2>
+          <div class="ds-deck__two c51-vt">
+<pre class="c51-small"><span class="kw">__attribute__</span>((section(".vectors"), used))
+<span class="kw">void</span> (* <span class="kw">const</span> vector_table[])(<span class="kw">void</span>) = {
+    (<span class="kw">void</span> (*)(<span class="kw">void</span>))&amp;_stack_top,   <span class="cm">/*  0 initial SP        */</span>
+    reset_handler,                 <span class="cm">/*  1 reset             */</span>
+    default_handler,               <span class="cm">/*  2 NMI               */</span>
+    hard_fault_handler,            <span class="cm">/*  3 hard fault        */</span>
+    default_handler,               <span class="cm">/*  4 memory management */</span>
+    default_handler,               <span class="cm">/*  5 bus fault         */</span>
+    default_handler,               <span class="cm">/*  6 usage fault       */</span>
+    0, 0, 0, 0,                    <span class="cm">/*  7-10 reserved       */</span>
+    default_handler,               <span class="cm">/* 11 SVCall            */</span>
+    default_handler,               <span class="cm">/* 12 debug monitor     */</span>
+    0,                             <span class="cm">/* 13 reserved          */</span>
+    default_handler,               <span class="cm">/* 14 PendSV            */</span>
+    systick_handler,               <span class="cm">/* 15 SysTick           */</span>
+    <span class="cm">/* 16 onwards: device peripherals, IRQ n at 16 + n */</span>
+    gpio_a_handler,                <span class="cm">/* 16 IRQ 0  GPIO A     */</span>
+    default_handler,               <span class="cm">/* 17 IRQ 1  GPIO B     */</span>
+    default_handler,               <span class="cm">/* 18 IRQ 2  GPIO C     */</span>
+    default_handler,               <span class="cm">/* 19 IRQ 3  GPIO D     */</span>
+    default_handler,               <span class="cm">/* 20 IRQ 4  GPIO E     */</span>
+    uart0_handler,                 <span class="cm">/* 21 IRQ 5  UART0      */</span>
+};</pre>
+            <ul class="ds-deck__small">
+              <li>Week 49's table grows past the first four entries. Device interrupts start at 16: IRQ <i>n</i> sits at index <b>16 + <i>n</i></b>.</li>
+              <li>An entry left at zero sends an unhandled interrupt to <b>address 0</b>, which holds the stack pointer value: an immediate hard fault.</li>
+              <li>Fill every slot with a default handler; only the architecturally reserved entries stay zero.</li>
+              <li>The table must be long enough: an interrupt whose entry lies past its end is dispatched through whatever code follows.</li>
+              <li>On Cortex-M an ISR is an ordinary <code>void f(void)</code> function. Other architectures need an attribute such as <code>__attribute__((interrupt))</code>.</li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Priorities and Nesting" data-section="Priorities and Latency">
+          <p class="ds-deck__kicker">Priorities and Latency</p>
+          <h2>Priorities and Nesting</h2>
+<pre class="c51-small"><span class="kw">#define</span> NVIC_ISER0  (*(<span class="kw">volatile</span> uint32_t *)0xE000E100u)
+<span class="kw">#define</span> NVIC_IPR(n) (*(<span class="kw">volatile</span> uint8_t  *)(0xE000E400u + (n)))
+
+NVIC_IPR(5) = 0x40;            <span class="cm">/* set a priority for IRQ 5 */</span>
+NVIC_ISER0  = (1u &lt;&lt; 5);       <span class="cm">/* enable it */</span></pre>
+          <ul class="ds-deck__small">
+            <li>A higher-priority interrupt preempts a lower one.</li>
+            <li>On Cortex-M, <b>lower numbers mean higher priority</b>: 0 preempts 1. That is the opposite of most people's expectation.</li>
+          </ul>
+          <div class="c51-fig"><svg class="ds-svg c51-hl c51-at-1" viewBox="0 0 790 184" role="img" aria-label="Nesting: while the priority 1 handler runs, the priority 0 handler preempts it; when it finishes the priority 1 handler resumes, then main continues" style="max-width:770px"><text class="lbl" x="80" y="45" text-anchor="end">main</text><text class="lbl" x="80" y="93" text-anchor="end">priority 1</text><text class="lbl" x="80" y="141" text-anchor="end">priority 0</text><rect class="box " x="90" y="24" width="140" height="32" rx="6"/><text class="txt c51-t" x="160" y="45" text-anchor="middle">main</text><rect class="box " x="230" y="72" width="130" height="32" rx="6"/><text class="txt c51-t" x="295" y="93" text-anchor="middle">ISR (priority 1)</text><rect class="box c51-s1" x="360" y="120" width="160" height="32" rx="6"/><text class="txt c51-t" x="440" y="141" text-anchor="middle">ISR (priority 0)</text><rect class="box " x="520" y="72" width="90" height="32" rx="6"/><text class="txt c51-t" x="565" y="93" text-anchor="middle">resumes</text><rect class="box " x="610" y="24" width="170" height="32" rx="6"/><text class="txt c51-t" x="695" y="45" text-anchor="middle">main</text><path class="axis" d="M230 56 L230 72 M360 104 L360 120 M520 120 L520 104 M610 72 L610 56"/><text class="lbl" x="530" y="141">priority 0 preempts priority 1</text><path class="axis" d="M90 172 L776 172"/><polygon class="c51-axh" points="784,172 776,168 776,176"/><text class="lbl" x="780" y="166" text-anchor="end">time</text></svg></div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="What Latency Is Made Of" data-section="Priorities and Latency">
+          <p class="ds-deck__kicker">Priorities and Latency · Step by step</p>
+          <h2>What Latency Is Made Of</h2>
+          <p class="ds-deck__small"><b>Latency</b> is the time from the hardware event to the first instruction of your handler.</p>
+          <div class="ds-deck__steps c51-steps">
+            <div class="ds-deck__step"><svg class="ds-svg c51-hl c51-at-1" viewBox="0 0 660 176" role="img" aria-label="Latency: finishing the current instruction, hardware entry and waiting for a higher-priority ISR; the sum is the latency" style="max-width:640px"><path class="axis" d="M60 60 L60 122"/><text class="lbl" x="60" y="52" text-anchor="middle">event</text><rect class="box c51-s1" x="60" y="76" width="90" height="30" rx="5"/><text class="txt c51-t" x="105" y="96" text-anchor="middle">finish current</text><text class="lbl" x="105" y="124" text-anchor="middle">1–30 cycles</text></svg><p class="ds-deck__stepnote">The event arrives. The processor cannot abandon the instruction it is in the middle of, so the first cost is finishing it: long for a division or a multi-register move.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg c51-hl c51-at-2" viewBox="0 0 660 176" role="img" aria-label="Latency: finishing the current instruction, hardware entry and waiting for a higher-priority ISR; the sum is the latency" style="max-width:640px"><path class="axis" d="M60 60 L60 122"/><text class="lbl" x="60" y="52" text-anchor="middle">event</text><rect class="box c51-s1" x="60" y="76" width="90" height="30" rx="5"/><text class="txt c51-t" x="105" y="96" text-anchor="middle">finish current</text><text class="lbl" x="105" y="124" text-anchor="middle">1–30 cycles</text><rect class="box c51-s2" x="150" y="76" width="180" height="30" rx="5"/><text class="txt c51-t" x="240" y="96" text-anchor="middle">hardware entry</text><text class="lbl" x="240" y="124" text-anchor="middle">~12 cycles</text></svg><p class="ds-deck__stepnote">Then the hardware entry: push the registers, fetch the vector, jump. Fixed, and out of your hands.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg c51-hl c51-at-3" viewBox="0 0 660 176" role="img" aria-label="Latency: finishing the current instruction, hardware entry and waiting for a higher-priority ISR; the sum is the latency" style="max-width:640px"><path class="axis" d="M60 60 L60 122"/><text class="lbl" x="60" y="52" text-anchor="middle">event</text><rect class="box c51-s1" x="60" y="76" width="90" height="30" rx="5"/><text class="txt c51-t" x="105" y="96" text-anchor="middle">finish current</text><text class="lbl" x="105" y="124" text-anchor="middle">1–30 cycles</text><rect class="box c51-s2" x="150" y="76" width="180" height="30" rx="5"/><text class="txt c51-t" x="240" y="96" text-anchor="middle">hardware entry</text><text class="lbl" x="240" y="124" text-anchor="middle">~12 cycles</text><rect class="box c51-s3" x="330" y="76" width="140" height="30" rx="5"/><text class="txt c51-t" x="400" y="96" text-anchor="middle">higher-priority ISR</text><text class="lbl" x="400" y="124" text-anchor="middle">if one is active</text></svg><p class="ds-deck__stepnote">If a higher-priority interrupt is active, yours waits for it.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg c51-hl c51-at-4" viewBox="0 0 660 176" role="img" aria-label="Latency: finishing the current instruction, hardware entry and waiting for a higher-priority ISR; the sum is the latency" style="max-width:640px"><path class="axis" d="M60 60 L60 122"/><text class="lbl" x="60" y="52" text-anchor="middle">event</text><rect class="box c51-s1" x="60" y="76" width="90" height="30" rx="5"/><text class="txt c51-t" x="105" y="96" text-anchor="middle">finish current</text><text class="lbl" x="105" y="124" text-anchor="middle">1–30 cycles</text><rect class="box c51-s2" x="150" y="76" width="180" height="30" rx="5"/><text class="txt c51-t" x="240" y="96" text-anchor="middle">hardware entry</text><text class="lbl" x="240" y="124" text-anchor="middle">~12 cycles</text><rect class="box c51-s3" x="330" y="76" width="140" height="30" rx="5"/><text class="txt c51-t" x="400" y="96" text-anchor="middle">higher-priority ISR</text><text class="lbl" x="400" y="124" text-anchor="middle">if one is active</text><path class="axis" d="M470 60 L470 122"/><text class="txt c51-acc" x="482" y="96">your handler</text><path class="c51-brk" d="M60 142 L60 150 L470 150 L470 142"/><text class="lbl" x="265" y="168" text-anchor="middle">latency: the sum, not any one part</text></svg><p class="ds-deck__stepnote">Only now does your handler's first instruction run. Latency is the whole bracket.</p></div>
+          </div>
+          <p class="ds-deck__foot">A long handler is not just slow in itself: it is the third bar in somebody else's picture.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Worst-Case Latency" data-section="Priorities and Latency">
+          <p class="ds-deck__kicker">Priorities and Latency</p>
+          <h2>Worst-Case Latency</h2>
+          <table class="ds-deck__table">
+            <thead><tr><th>Contribution</th><th>Typical</th><th>Controlled by</th></tr></thead>
+            <tbody>
+              <tr><td>Hardware entry (stacking, vector fetch)</td><td>~12 cycles on Cortex-M</td><td>Fixed</td></tr>
+              <tr><td>Finishing the current instruction</td><td>1–30 cycles</td><td>Avoid long instructions in critical code</td></tr>
+              <tr><td>Waiting for a higher or equal priority ISR</td><td><b>unbounded</b></td><td>You: keep handlers short</td></tr>
+              <tr><td>Waiting for a critical section</td><td><b>unbounded</b></td><td>You: keep them shorter still</td></tr>
+            </tbody>
+          </table>
+          <ul class="ds-deck__small c51-gap">
+            <li>The last two rows are the whole of real-time engineering. Worst-case latency is not the average: it is what happens when every other handler and every critical section conspire.</li>
+            <li>If the deadline was a requirement, a system that meets it 99.99% of the time has missed it.</li>
+          </ul>
+          <div class="ds-deck__callout"><b>The rule for ISRs: do the minimum and return.</b> Read the byte, set a flag, enqueue the work. Week 39's signal-handler pattern, with harder consequences.</div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="volatile: Necessary" data-section="Sharing Data with an ISR">
+          <p class="ds-deck__kicker">Sharing Data with an ISR</p>
+          <h2><code>volatile</code>: Necessary, Not Sufficient</h2>
+          <p>An ISR and the main loop share memory with no scheduler, no mutex, and no way for the main loop to know when it will be interrupted.</p>
+<pre class="c51-small"><span class="kw">static</span> <span class="kw">volatile</span> <span class="kw">bool</span> button_pressed = <span class="kw">false</span>;
+
+<span class="kw">void</span> gpio_a_handler(<span class="kw">void</span>) { button_pressed = <span class="kw">true</span>; }
+
+<span class="cm">/* main */</span>
+<span class="kw">while</span> (!button_pressed) { }          <span class="cm">/* volatile keeps the load in the loop */</span></pre>
+          <ul class="ds-deck__small c51-gap">
+            <li>Without <code>volatile</code> the main loop caches the value and never sees the change: week 50's hoisting in a different disguise.</li>
+            <li>With it, a single-word flag works.</li>
+          </ul>
+          <p class="c51-lbl c51-gap">Three mechanisms, in increasing strength</p>
+          <div class="ds-deck__grid ds-deck__grid--3">
+            <div class="ds-deck__card c51-c"><span class="ds-deck__tag">1</span><strong><code>volatile</code></strong>Every load really goes to memory.</div>
+            <div class="ds-deck__card c51-c"><span class="ds-deck__tag">2</span><strong>Critical section</strong>Interrupts off for a few instructions.</div>
+            <div class="ds-deck__card c51-c"><span class="ds-deck__tag">3</span><strong>Lock-free ring</strong>Each index has one writer.</div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Atomicity: A Torn Read" data-section="Sharing Data with an ISR">
+          <p class="ds-deck__kicker">Sharing Data with an ISR · Step by step</p>
+          <h2>Atomicity: <code>volatile</code> Does Not Provide It</h2>
+<pre class="c51-small"><span class="kw">static</span> <span class="kw">volatile</span> uint64_t micros;             <span class="cm">/* 64-bit: NOT atomic         */</span>
+uint64_t now = micros;     <span class="cm">/* two loads; an ISR can run between them */</span></pre>
+          <div class="ds-deck__steps c51-steps">
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 170" role="img" aria-label="Torn read: main loads the low half, the ISR updates the value, main loads the high half; the result is a value that never existed" style="max-width:680px"><text class="lbl" x="20" y="22">micros (in memory)</text><text class="lbl" x="82" y="44" text-anchor="middle">high 32 bits</text><text class="lbl" x="206" y="44" text-anchor="middle">low 32 bits</text><rect class="box" x="20" y="52" width="124" height="36" rx="5"/><text class="txt c51-mono" x="82" y="76" text-anchor="middle">00000000</text><rect class="box c51-hot" x="144" y="52" width="124" height="36" rx="5"/><text class="txt c51-mono" x="206" y="76" text-anchor="middle">FFFFFED8</text><text class="lbl" x="440" y="22">what main loaded</text><text class="lbl" x="502" y="44" text-anchor="middle">hi</text><text class="lbl" x="626" y="44" text-anchor="middle">lo</text><rect class="box" x="440" y="52" width="124" height="36" rx="5"/><text class="txt c51-mono" x="502" y="76" text-anchor="middle">?</text><rect class="box c51-hot" x="564" y="52" width="124" height="36" rx="5"/><text class="txt c51-mono" x="626" y="76" text-anchor="middle">FFFFFED8</text><path class="line" d="M272 70 L428 70"/><polygon class="ah" points="436,70 428,65.5 428,74.5"/><text class="lbl" x="352" y="60" text-anchor="middle">load 1: low half</text><text class="lbl" x="360" y="141" text-anchor="middle">now = ?</text></svg><p class="ds-deck__stepnote"><code>micros</code> is 4294967000 (<code>0xFFFFFED8</code>). On a 32-bit core <code>uint64_t now = micros;</code> is two loads; the first reads the low half.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 170" role="img" aria-label="Torn read: main loads the low half, the ISR updates the value, main loads the high half; the result is a value that never existed" style="max-width:680px"><text class="lbl" x="20" y="22">micros (in memory)</text><text class="lbl" x="82" y="44" text-anchor="middle">high 32 bits</text><text class="lbl" x="206" y="44" text-anchor="middle">low 32 bits</text><rect class="box c51-hot" x="20" y="52" width="124" height="36" rx="5"/><text class="txt c51-mono" x="82" y="76" text-anchor="middle">00000001</text><rect class="box c51-hot" x="144" y="52" width="124" height="36" rx="5"/><text class="txt c51-mono" x="206" y="76" text-anchor="middle">000002C0</text><text class="lbl" x="440" y="22">what main loaded</text><text class="lbl" x="502" y="44" text-anchor="middle">hi</text><text class="lbl" x="626" y="44" text-anchor="middle">lo</text><rect class="box" x="440" y="52" width="124" height="36" rx="5"/><text class="txt c51-mono" x="502" y="76" text-anchor="middle">?</text><rect class="box" x="564" y="52" width="124" height="36" rx="5"/><text class="txt c51-mono" x="626" y="76" text-anchor="middle">FFFFFED8</text><text class="txt c51-acc" x="352" y="76" text-anchor="middle">SysTick ISR: micros += 1000</text><text class="lbl" x="360" y="141" text-anchor="middle">now = ?</text></svg><p class="ds-deck__stepnote">Right between the two instructions the SysTick interrupt fires: <code>micros</code> becomes 4294968000, and the high half becomes 1.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 170" role="img" aria-label="Torn read: main loads the low half, the ISR updates the value, main loads the high half; the result is a value that never existed" style="max-width:680px"><text class="lbl" x="20" y="22">micros (in memory)</text><text class="lbl" x="82" y="44" text-anchor="middle">high 32 bits</text><text class="lbl" x="206" y="44" text-anchor="middle">low 32 bits</text><rect class="box c51-hot" x="20" y="52" width="124" height="36" rx="5"/><text class="txt c51-mono" x="82" y="76" text-anchor="middle">00000001</text><rect class="box" x="144" y="52" width="124" height="36" rx="5"/><text class="txt c51-mono" x="206" y="76" text-anchor="middle">000002C0</text><text class="lbl" x="440" y="22">what main loaded</text><text class="lbl" x="502" y="44" text-anchor="middle">hi</text><text class="lbl" x="626" y="44" text-anchor="middle">lo</text><rect class="box c51-hot" x="440" y="52" width="124" height="36" rx="5"/><text class="txt c51-mono" x="502" y="76" text-anchor="middle">00000001</text><rect class="box" x="564" y="52" width="124" height="36" rx="5"/><text class="txt c51-mono" x="626" y="76" text-anchor="middle">FFFFFED8</text><path class="line" d="M272 70 L428 70"/><polygon class="ah" points="436,70 428,65.5 428,74.5"/><text class="lbl" x="352" y="60" text-anchor="middle">load 2: high half</text><text class="lbl" x="360" y="141" text-anchor="middle">now = ?</text></svg><p class="ds-deck__stepnote">The second load reads the high half: now 1.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 170" role="img" aria-label="Torn read: main loads the low half, the ISR updates the value, main loads the high half; the result is a value that never existed" style="max-width:680px"><text class="lbl" x="20" y="22">micros (in memory)</text><text class="lbl" x="82" y="44" text-anchor="middle">high 32 bits</text><text class="lbl" x="206" y="44" text-anchor="middle">low 32 bits</text><rect class="box" x="20" y="52" width="124" height="36" rx="5"/><text class="txt c51-mono" x="82" y="76" text-anchor="middle">00000001</text><rect class="box" x="144" y="52" width="124" height="36" rx="5"/><text class="txt c51-mono" x="206" y="76" text-anchor="middle">000002C0</text><text class="lbl" x="440" y="22">what main loaded</text><text class="lbl" x="502" y="44" text-anchor="middle">hi</text><text class="lbl" x="626" y="44" text-anchor="middle">lo</text><rect class="box" x="440" y="52" width="124" height="36" rx="5"/><text class="txt c51-mono" x="502" y="76" text-anchor="middle">00000001</text><rect class="box" x="564" y="52" width="124" height="36" rx="5"/><text class="txt c51-mono" x="626" y="76" text-anchor="middle">FFFFFED8</text><rect class="box c51-hot" x="150" y="116" width="420" height="38" rx="6"/><text class="txt c51-mono" x="360" y="141" text-anchor="middle">now = 0x00000001FFFFFED8 = 8589934296</text></svg><p class="ds-deck__stepnote"><code>now</code> combines the low half of one value with the high half of another: 8589934296, a number that was never correct.</p></div>
+          </div>
+          <p class="ds-deck__foot">The values were checked by replaying the same order (low half first) in a hosted C program. Week 41's data race, with no thread library in sight.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Critical Sections" data-section="Sharing Data with an ISR">
+          <p class="ds-deck__kicker">Sharing Data with an ISR</p>
+          <h2>Critical Sections</h2>
+          <p class="ds-deck__small">Two fixes: use <code>&lt;stdatomic.h&gt;</code> where the toolchain supports it, or disable interrupts for the two instructions.</p>
+<pre class="c51-small"><span class="kw">static</span> <span class="kw">inline</span> uint32_t enter_critical(<span class="kw">void</span>)
+{
+    uint32_t primask;
+    <span class="kw">__asm__</span> <span class="kw">volatile</span> ("mrs %0, primask" : "=r"(primask));
+    <span class="kw">__asm__</span> <span class="kw">volatile</span> ("cpsid i" ::: "memory");     <span class="cm">/* disable interrupts */</span>
+    <span class="kw">return</span> primask;                                 <span class="cm">/* save the old state */</span>
+}
+
+<span class="kw">static</span> <span class="kw">inline</span> <span class="kw">void</span> exit_critical(uint32_t primask)
+{
+    <span class="kw">if</span> ((primask &amp; 1u) == 0) {
+        <span class="kw">__asm__</span> <span class="kw">volatile</span> ("cpsie i" ::: "memory"); <span class="cm">/* restore only if it</span>
+<span class="cm">                                                      was enabled before */</span>
+    }
+}
+
+uint32_t state = enter_critical();
+uint64_t now = micros;                 <span class="cm">/* now indivisible */</span>
+exit_critical(state);</pre>
+        </section>
+
+        <section class="ds-deck__slide" data-title="How a Critical Section Closes the Race" data-section="Sharing Data with an ISR">
+          <p class="ds-deck__kicker">Sharing Data with an ISR · Step by step</p>
+          <h2>How a Critical Section Closes the Race</h2>
+          <div class="ds-deck__steps c51-steps">
+            <div class="ds-deck__step"><svg class="ds-svg c51-hl c51-at-1" viewBox="0 0 790 172" role="img" aria-label="Critical section: the interrupt waits until the critical section ends, then the ISR runs" style="max-width:770px"><text class="lbl" x="80" y="45" text-anchor="end">main</text><text class="lbl" x="80" y="93" text-anchor="end">ISR</text><rect class="box " x="90" y="24" width="90" height="32" rx="6"/><text class="txt c51-t" x="135" y="45" text-anchor="middle">main</text><rect class="box c51-s1" x="180" y="24" width="220" height="32" rx="6"/><text class="txt c51-t" x="290" y="45" text-anchor="middle">critical: 2 loads</text><path class="axis" d="M90 160 L776 160"/><polygon class="c51-axh" points="784,160 776,156 776,164"/><text class="lbl" x="780" y="154" text-anchor="end">time</text></svg><p class="ds-deck__stepnote"><code>enter_critical()</code> saves the old PRIMASK and disables interrupts with <code>cpsid i</code>. The two loads begin.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg c51-hl c51-at-2" viewBox="0 0 790 172" role="img" aria-label="Critical section: the interrupt waits until the critical section ends, then the ISR runs" style="max-width:770px"><text class="lbl" x="80" y="45" text-anchor="end">main</text><text class="lbl" x="80" y="93" text-anchor="end">ISR</text><rect class="box " x="90" y="24" width="90" height="32" rx="6"/><text class="txt c51-t" x="135" y="45" text-anchor="middle">main</text><rect class="box c51-s1" x="180" y="24" width="220" height="32" rx="6"/><text class="txt c51-t" x="290" y="45" text-anchor="middle">critical: 2 loads</text><rect class="box-empty c51-s2" x="250" y="72" width="150" height="32" rx="6"/><text class="txt c51-t" x="325" y="93" text-anchor="middle">pending</text><path class="c51-ev" d="M250 6 L250 120"/><text class="lbl c51-evt" x="256" y="14">SysTick event</text><path class="axis" d="M90 160 L776 160"/><polygon class="c51-axh" points="784,160 776,156 776,164"/><text class="lbl" x="780" y="154" text-anchor="end">time</text></svg><p class="ds-deck__stepnote">The SysTick event arrives right now. The interrupt is not lost; it <b>waits</b>.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg c51-hl c51-at-3" viewBox="0 0 790 172" role="img" aria-label="Critical section: the interrupt waits until the critical section ends, then the ISR runs" style="max-width:770px"><text class="lbl" x="80" y="45" text-anchor="end">main</text><text class="lbl" x="80" y="93" text-anchor="end">ISR</text><rect class="box " x="90" y="24" width="90" height="32" rx="6"/><text class="txt c51-t" x="135" y="45" text-anchor="middle">main</text><rect class="box c51-s1" x="180" y="24" width="220" height="32" rx="6"/><text class="txt c51-t" x="290" y="45" text-anchor="middle">critical: 2 loads</text><rect class="box-empty c51-s2" x="250" y="72" width="150" height="32" rx="6"/><text class="txt c51-t" x="325" y="93" text-anchor="middle">pending</text><rect class="box c51-s3" x="400" y="72" width="120" height="32" rx="6"/><text class="txt c51-t" x="460" y="93" text-anchor="middle">ISR</text><rect class="box " x="520" y="24" width="260" height="32" rx="6"/><text class="txt c51-t" x="650" y="45" text-anchor="middle">main: now is consistent</text><path class="c51-ev" d="M250 6 L250 120"/><text class="lbl c51-evt" x="256" y="14">SysTick event</text><path class="axis" d="M400 56 L400 72 M520 72 L520 56"/><path class="axis" d="M90 160 L776 160"/><polygon class="c51-axh" points="784,160 776,156 776,164"/><text class="lbl" x="780" y="154" text-anchor="end">time</text></svg><p class="ds-deck__stepnote"><code>exit_critical(state)</code> re-enables interrupts and the pending ISR runs at once. <code>now</code> holds both halves of one value.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg c51-hl c51-at-4" viewBox="0 0 790 172" role="img" aria-label="Critical section: the interrupt waits until the critical section ends, then the ISR runs" style="max-width:770px"><text class="lbl" x="80" y="45" text-anchor="end">main</text><text class="lbl" x="80" y="93" text-anchor="end">ISR</text><rect class="box " x="90" y="24" width="90" height="32" rx="6"/><text class="txt c51-t" x="135" y="45" text-anchor="middle">main</text><rect class="box c51-s1" x="180" y="24" width="220" height="32" rx="6"/><text class="txt c51-t" x="290" y="45" text-anchor="middle">critical: 2 loads</text><rect class="box-empty c51-s2" x="250" y="72" width="150" height="32" rx="6"/><text class="txt c51-t" x="325" y="93" text-anchor="middle">pending</text><rect class="box c51-s3" x="400" y="72" width="120" height="32" rx="6"/><text class="txt c51-t" x="460" y="93" text-anchor="middle">ISR</text><rect class="box " x="520" y="24" width="260" height="32" rx="6"/><text class="txt c51-t" x="650" y="45" text-anchor="middle">main: now is consistent</text><path class="c51-ev" d="M250 6 L250 120"/><text class="lbl c51-evt" x="256" y="14">SysTick event</text><path class="axis" d="M400 56 L400 72 M520 72 L520 56"/><path class="c51-brk" d="M250 112 L250 120 L400 120 L400 112"/><text class="lbl" x="325" y="138" text-anchor="middle">extra latency</text><path class="axis" d="M90 160 L776 160"/><polygon class="c51-axh" points="784,160 776,156 776,164"/><text class="lbl" x="780" y="154" text-anchor="end">time</text></svg><p class="ds-deck__stepnote">The price: the ISR started late by the rest of the critical section. Keep critical sections to a handful of instructions.</p></div>
+          </div>
+          <ul class="ds-deck__small c51-gap">
+            <li>Saving and restoring the previous state matters: an unconditional re-enable inside a function called from an ISR would enable interrupts in the middle of a handler.</li>
+            <li>The <code>"memory"</code> clobber prevents the compiler moving accesses across the boundary of the critical section.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="The Lock-Free Alternative: A Ring Buffer" data-section="Sharing Data with an ISR">
+          <p class="ds-deck__kicker">Sharing Data with an ISR</p>
+          <h2>The Lock-Free Alternative: A Ring Buffer</h2>
+          <p class="ds-deck__small">A single-producer, single-consumer ring buffer needs no critical section at all, because each index is written by exactly one side.</p>
+          <div class="c51-fig"><svg class="ds-svg" viewBox="0 0 700 124" role="img" aria-label="Ring buffer: rx_tail points at cell 1, rx_head at cell 4; cells 1 to 3 hold bytes waiting to be read; after 63 it wraps to 0" style="max-width:660px"><rect class="box" x="40" y="30" width="70" height="40"/><text class="txt c51-mono" x="75" y="56" text-anchor="middle"></text><text class="lbl" x="75" y="22" text-anchor="middle">0</text><rect class="box c51-hot" x="110" y="30" width="70" height="40"/><text class="txt c51-mono" x="145" y="56" text-anchor="middle">'a'</text><text class="lbl" x="145" y="22" text-anchor="middle">1</text><rect class="box c51-hot" x="180" y="30" width="70" height="40"/><text class="txt c51-mono" x="215" y="56" text-anchor="middle">'b'</text><text class="lbl" x="215" y="22" text-anchor="middle">2</text><rect class="box c51-hot" x="250" y="30" width="70" height="40"/><text class="txt c51-mono" x="285" y="56" text-anchor="middle">'c'</text><text class="lbl" x="285" y="22" text-anchor="middle">3</text><rect class="box" x="320" y="30" width="70" height="40"/><text class="txt c51-mono" x="355" y="56" text-anchor="middle"></text><text class="lbl" x="355" y="22" text-anchor="middle">4</text><rect class="box" x="390" y="30" width="70" height="40"/><text class="txt c51-mono" x="425" y="56" text-anchor="middle"></text><text class="lbl" x="425" y="22" text-anchor="middle">5</text><text class="txt" x="495" y="56" text-anchor="middle">…</text><rect class="box" x="530" y="30" width="70" height="40"/><text class="lbl" x="565" y="22" text-anchor="middle">63</text><path class="c51-brk" d="M600 50 L640 50 L640 120 L20 120 L20 50 L32 50"/><polygon class="ah" points="40,50 32,45.5 32,54.5"/><path class="line" d="M145 100 L145 80"/><polygon class="ah" points="145,72 140.5,80 149.5,80"/><text class="lbl" x="152" y="104">rx_tail = 1 (written only by main)</text><path class="line" d="M355 100 L355 80"/><polygon class="ah" points="355,72 350.5,80 359.5,80"/><text class="lbl" x="362" y="104">rx_head = 4 (written only by the ISR)</text></svg></div>
+          <ul class="ds-deck__small">
+            <li>No value is modified by both sides, so there is no read-modify-write to be interrupted.</li>
+            <li>Ordering matters: the data is stored <b>before</b> the index that makes it visible. With <code>volatile</code> the compiler keeps the order; a weakly ordered processor would also need a barrier.</li>
+            <li>This is the standard way to get data out of an ISR; week 54's RTOS queue is the general version.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Ring Buffer: Code Trace" data-section="Sharing Data with an ISR">
+          <p class="ds-deck__kicker">Sharing Data with an ISR · Step through the code</p>
+          <h2>Tracing the Ring Buffer</h2>
+          <div class="ds-trace ds-trace--top c51-trace">
+            <div class="ds-deck__steps">
+              <div class="ds-deck__step" data-line="2" data-vars="byte='h'; next=1; rx_head=0; rx_tail=0; rx_buf[0]=?; rx_buf[1]=?; *out=—" data-stack="main() | uart0_handler()"><p class="ds-deck__stepnote">'h' arrives and the ISR interrupts main. <code>next</code> = (0 + 1) % 64 = 1.</p></div>
+              <div class="ds-deck__step" data-line="3" data-vars="byte='h'; next=1; rx_head=0; rx_tail=0; rx_buf[0]=?; rx_buf[1]=?; *out=—" data-stack="main() | uart0_handler()"><p class="ds-deck__stepnote"><code>next</code> (1) differs from <code>rx_tail</code> (0): the buffer is not full.</p></div>
+              <div class="ds-deck__step" data-line="6" data-vars="byte='h'; next=1; rx_head=0; rx_tail=0; rx_buf[0]='h'; rx_buf[1]=?; *out=—" data-stack="main() | uart0_handler()"><p class="ds-deck__stepnote">The data is stored first: <code>rx_buf[0]</code> = 'h'.</p></div>
+              <div class="ds-deck__step" data-line="7" data-vars="byte='h'; next=1; rx_head=1; rx_tail=0; rx_buf[0]='h'; rx_buf[1]=?; *out=—" data-stack="main() | uart0_handler()"><p class="ds-deck__stepnote">Only now is the index published: <code>rx_head</code> = 1. From here on main can see the byte.</p></div>
+              <div class="ds-deck__step" data-line="2,3" data-vars="byte='i'; next=2; rx_head=1; rx_tail=0; rx_buf[0]='h'; rx_buf[1]=?; *out=—" data-stack="main() | uart0_handler()"><p class="ds-deck__stepnote">The drain loop finds 'i' in the FIFO: <code>next</code> = 2, again not equal to <code>rx_tail</code>.</p></div>
+              <div class="ds-deck__step" data-line="6,7" data-vars="byte='i'; next=2; rx_head=2; rx_tail=0; rx_buf[0]='h'; rx_buf[1]='i'; *out=—" data-stack="main() | uart0_handler()"><p class="ds-deck__stepnote"><code>rx_buf[1]</code> = 'i', then <code>rx_head</code> = 2. The ISR returns.</p></div>
+              <div class="ds-deck__step" data-line="13" data-vars="byte=—; next=—; rx_head=2; rx_tail=0; rx_buf[0]='h'; rx_buf[1]='i'; *out=—" data-stack="main() | rx_get()"><p class="ds-deck__stepnote">main calls <code>rx_get</code>: <code>rx_tail</code> (0) ≠ <code>rx_head</code> (2), not empty.</p></div>
+              <div class="ds-deck__step" data-line="14" data-vars="byte=—; next=—; rx_head=2; rx_tail=0; rx_buf[0]='h'; rx_buf[1]='i'; *out='h'" data-stack="main() | rx_get()"><p class="ds-deck__stepnote"><code>*out</code> = <code>rx_buf[0]</code> = 'h'.</p></div>
+              <div class="ds-deck__step" data-line="15,16" data-vars="byte=—; next=—; rx_head=2; rx_tail=1; rx_buf[0]='h'; rx_buf[1]='i'; *out='h'" data-stack="main() | rx_get()"><p class="ds-deck__stepnote"><code>rx_tail</code> = 1; returns <code>true</code>. Only main ever writes <code>rx_tail</code>.</p></div>
+              <div class="ds-deck__step" data-line="14,15" data-vars="byte=—; next=—; rx_head=2; rx_tail=2; rx_buf[0]='h'; rx_buf[1]='i'; *out='i'" data-stack="main() | rx_get()"><p class="ds-deck__stepnote">Second call: <code>*out</code> = 'i', <code>rx_tail</code> = 2.</p></div>
+              <div class="ds-deck__step" data-line="13" data-vars="byte=—; next=—; rx_head=2; rx_tail=2; rx_buf[0]='h'; rx_buf[1]='i'; *out='i'" data-stack="main() | rx_get()"><p class="ds-deck__stepnote">Third call: <code>rx_tail</code> == <code>rx_head</code>; empty, returns <code>false</code>.</p></div>
+            </div>
+<pre class="ds-trace__code"><span class="cm">/* ISR side, in uart0_handler */</span>
+uint8_t next = (uint8_t)((rx_head + 1u) % RX_SIZE);
+<span class="kw">if</span> (next == rx_tail) {
+    rx_dropped++;                          <span class="cm">/* buffer full */</span>
+} <span class="kw">else</span> {
+    rx_buf[rx_head] = byte;
+    rx_head = next;                        <span class="cm">/* publish after the data */</span>
+}
+
+<span class="cm">/* main side */</span>
+<span class="kw">static</span> <span class="kw">bool</span> rx_get(uint8_t *out)
+{
+    <span class="kw">if</span> (rx_tail == rx_head) <span class="kw">return</span> <span class="kw">false</span>;          <span class="cm">/* empty */</span>
+    *out = rx_buf[rx_tail];
+    rx_tail = (uint8_t)((rx_tail + 1u) % RX_SIZE);
+    <span class="kw">return</span> <span class="kw">true</span>;
+}</pre>
+            <div class="ds-trace__col">
+              <div class="ds-trace__vars"></div><div class="ds-trace__stack"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Polling or Interrupts?" data-section="Polling or Interrupts?">
+          <p class="ds-deck__kicker">Polling or Interrupts?</p>
+          <h2>Polling or Interrupts?</h2>
+          <table class="ds-deck__table">
+            <thead><tr><th>Polling</th><th>Interrupts</th></tr></thead>
+            <tbody>
+              <tr><td>Simple; no concurrency</td><td>Concurrent with everything</td></tr>
+              <tr><td>Deterministic timing</td><td>Latency varies with system load</td></tr>
+              <tr><td>Wastes the processor while waiting</td><td>The core can sleep</td></tr>
+              <tr><td>Fine for a fast, predictable device</td><td>Necessary for rare or urgent events</td></tr>
+              <tr><td>Response bounded by the loop period</td><td>Response in microseconds</td></tr>
+            </tbody>
+          </table>
+          <div class="ds-deck__callout">Polling is not primitive: a tight loop reading a sensor at a known rate is often the right design, and far easier to reason about. Interrupts earn their complexity when events are rare, urgent, or when the processor should sleep between them.</div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Debouncing" data-section="Polling or Interrupts?">
+          <p class="ds-deck__kicker">Polling or Interrupts?</p>
+          <h2>Debouncing</h2>
+          <p class="ds-deck__small">A mechanical switch does not close once; it bounces for several milliseconds, generating dozens of edges. An interrupt per edge means dozens of events for one press.</p>
+          <div class="c51-fig c51-narrow"><svg class="ds-svg" viewBox="0 0 520 150" role="img" aria-label="A bouncing switch: one press produces many edges; only the first counts, the ones inside the bounce window are ignored" style="max-width:500px"><path class="c51-wave" d="M10 30 L100 30 L100 90 L112 90 L112 30 L120 30 L120 90 L136 90 L136 30 L142 30 L142 90 L168 90 L168 40 L172 40 L172 90 L510 90"/><text class="lbl" x="10" y="22">switch</text><text class="txt c51-acc" x="100" y="112" text-anchor="middle">✓</text><text class="lbl c51-bad" x="112" y="112" text-anchor="middle">×</text><text class="lbl c51-bad" x="120" y="112" text-anchor="middle">×</text><text class="lbl c51-bad" x="136" y="112" text-anchor="middle">×</text><text class="lbl c51-bad" x="142" y="112" text-anchor="middle">×</text><text class="lbl c51-bad" x="168" y="112" text-anchor="middle">×</text><text class="lbl c51-bad" x="172" y="112" text-anchor="middle">×</text><path class="c51-brk" d="M100 122 L100 130 L300 130 L300 122"/><text class="lbl" x="200" y="146" text-anchor="middle">DEBOUNCE_TICKS</text><text class="lbl" x="320" y="58">✓ counted: button_events++</text><text class="lbl" x="320" y="76">× inside the window: ignored</text></svg></div>
+<pre class="c51-small"><span class="cm">/* In the ISR: ignore anything within the bounce window. */</span>
+<span class="kw">void</span> gpio_a_handler(<span class="kw">void</span>)
+{
+    uint32_t now = tick_count;
+    <span class="kw">if</span> (now - last_press &gt;= DEBOUNCE_TICKS) {
+        last_press = now;
+        button_events++;
+    }
+    GPIO_ICR = PIN_MASK;           <span class="cm">/* W1C: acknowledge — week 50 */</span>
+}</pre>
+          <p class="ds-deck__foot">Forgetting that last line is the classic interrupt bug: the peripheral keeps the request asserted, the handler re-enters immediately, and the system appears to hang.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Worked Example: Shared State" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example</p>
+          <h2>Worked Example: Polling Against Interrupts</h2>
+          <p class="ds-deck__small">Continuing week 49's QEMU target (<code>lm3s6965evb</code>, a Cortex-M3). <code>interrupts.c</code> has four phases: polling, interrupts, the 64-bit read, statistics. Each shared variable carries the reason it is declared the way it is.</p>
+<pre class="c51-small"><span class="cm">/* ---------- shared state ---------- */</span>
+
+<span class="cm">/* 32-bit and volatile: a single load or store on this machine. */</span>
+<span class="kw">static</span> <span class="kw">volatile</span> uint32_t tick_count = 0;
+
+<span class="cm">/* 64-bit: NOT atomic on a 32-bit core. Needs a critical section. */</span>
+<span class="kw">static</span> <span class="kw">volatile</span> uint64_t micros = 0;
+
+<span class="cm">/* Single-producer single-consumer ring: no critical section needed. */</span>
+<span class="kw">#define</span> RX_SIZE 64
+<span class="kw">static</span> <span class="kw">volatile</span> uint8_t rx_buf[RX_SIZE];
+<span class="kw">static</span> <span class="kw">volatile</span> uint8_t rx_head = 0;      <span class="cm">/* ISR writes  */</span>
+<span class="kw">static</span> <span class="kw">volatile</span> uint8_t rx_tail = 0;      <span class="cm">/* main writes */</span>
+
+<span class="kw">static</span> <span class="kw">volatile</span> uint32_t isr_entries = 0;
+<span class="kw">static</span> <span class="kw">volatile</span> uint32_t rx_dropped  = 0;</pre>
+          <div class="ds-deck__grid ds-deck__grid--2 c51-gap">
+            <div class="ds-deck__card c51-c"><strong>SysTick</strong>Periodic interrupt at 1 kHz: each tick advances <code>tick_count</code> and <code>micros</code>.</div>
+            <div class="ds-deck__card c51-c"><strong>UART0</strong>Asynchronous interrupt: when a byte arrives the ISR puts it in the ring.</div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="The SysTick Handler" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example</p>
+          <h2>The Handlers: SysTick</h2>
+<pre class="c51-small"><span class="cm">/* ---------- handlers: short, and they acknowledge ---------- */</span>
+
+<span class="kw">void</span> systick_handler(<span class="kw">void</span>)
+{
+    tick_count++;
+    micros += 1000;          <span class="cm">/* read-modify-write of a 64-bit value,</span>
+<span class="cm">                                but only this ISR touches it */</span>
+}</pre>
+          <ul class="ds-deck__small c51-gap">
+            <li>The handlers are short: increment a counter and return. All real work happens in the main loop.</li>
+            <li>The 64-bit read-modify-write of <code>micros</code> is safe here because only this ISR writes it. The problem is <code>main</code> reading it (phase 3).</li>
+            <li>SysTick is a core exception (entry 15) and needs no NVIC enable. <code>systick_init(12500)</code> sets it up: 1 kHz at QEMU's 12.5 MHz.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="The UART Handler" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example</p>
+          <h2>The Handlers: UART0</h2>
+<pre class="c51-small"><span class="kw">void</span> uart0_handler(<span class="kw">void</span>)
+{
+    isr_entries++;
+
+    <span class="kw">while</span> ((UART0-&gt;FR &amp; FR_RXFE) == 0) {          <span class="cm">/* drain the FIFO */</span>
+        uint8_t byte = (uint8_t)(UART0-&gt;DR &amp; 0xFFu);
+
+        uint8_t next = (uint8_t)((rx_head + 1u) % RX_SIZE);
+        <span class="kw">if</span> (next == rx_tail) {
+            rx_dropped++;                          <span class="cm">/* buffer full */</span>
+        } <span class="kw">else</span> {
+            rx_buf[rx_head] = byte;
+            rx_head = next;                        <span class="cm">/* publish after the data */</span>
+        }
+    }
+
+    UART0-&gt;ICR = ICR_RXIC;    <span class="cm">/* acknowledge, or we re-enter forever */</span>
+}</pre>
+          <ul class="ds-deck__small c51-gap">
+            <li>Every byte is put in the ring until the FIFO is empty; if the ring is full the byte is dropped and counted in <code>rx_dropped</code>.</li>
+            <li>The last line <b>acknowledges</b> the interrupt. Without it the handler re-enters forever.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Phase 1: Polling" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example</p>
+          <h2>Phase 1: Polling</h2>
+<pre class="c51-small"><span class="cm">/* --- 1. polling: the processor is fully occupied --- */</span>
+puts_raw("\npolling <span class="kw">for</span> a character (type one):\n");
+uint32_t spins = 0;
+<span class="kw">while</span> (UART0-&gt;FR &amp; FR_RXFE) {
+    spins++;                       <span class="cm">/* every cycle wasted */</span>
+}
+uint8_t first = (uint8_t)(UART0-&gt;DR &amp; 0xFFu);
+puts_raw("  got '"); putc_raw((<span class="kw">char</span>)first);
+puts_raw("' after "); put_uint(spins); puts_raw(" wasted iterations\n");</pre>
+          <ul class="ds-deck__small c51-gap">
+            <li>Until a character arrives the whole processor is busy with <code>spins++</code>, asking “is it here yet” on every cycle.</li>
+            <li>According to the notes this phase reports <b>millions</b> of wasted iterations for one character. Every one of those cycles was available for other work.</li>
+            <li>Before phase 2, <code>systick_init(12500)</code> and <code>uart_irq_init()</code> are called: the UART receive interrupt (<code>IM_RXIM</code>) is enabled, anything pending is cleared, and IRQ 5 is enabled in the NVIC.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Phase 2: Interrupts" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example</p>
+          <h2>Phase 2: The Loop Does Other Work</h2>
+<pre class="c51-small">uint32_t loop_iterations = 0;
+uint32_t received = 0;
+<span class="kw">bool</span>     done = <span class="kw">false</span>;
+
+<span class="kw">while</span> (!done) {
+    loop_iterations++;             <span class="cm">/* real work would go here */</span>
+
+    uint8_t byte;
+    <span class="kw">while</span> (rx_get(&amp;byte)) {
+        received++;
+        <span class="kw">if</span> (byte == 'q') { done = <span class="kw">true</span>; <span class="kw">break</span>; }
+        puts_raw("  rx '"); putc_raw((<span class="kw">char</span>)byte);
+        puts_raw("' at tick "); put_uint(tick_count); puts_raw("\n");
+    }
+
+    <span class="kw">if</span> (tick_count % 5000 == 0 &amp;&amp; tick_count &gt; 0) {
+        puts_raw("  ... 5000 ticks, loop still running\n");
+        <span class="kw">while</span> (tick_count % 5000 == 0) { }   <span class="cm">/* print once */</span>
+    }
+}</pre>
+          <p class="ds-deck__foot"><code>loop_iterations++</code> stands for real work; the loop never waits for a byte. Arrived bytes are taken with <code>rx_get</code>, and 'q' ends the loop. The inner <code>while</code> stops the 5000-tick line printing twice in the same tick.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Phase 3: The 64-Bit Read" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example</p>
+          <h2>Phase 3: The 64-Bit Read Needs Protection</h2>
+<pre class="c51-small"><span class="cm">/* --- 3. the 64-bit read needs protection --- */</span>
+puts_raw("\nreading a 64-bit counter:\n");
+
+uint64_t unsafe = micros;                    <span class="cm">/* two loads, interruptible */</span>
+puts_raw("  without a critical section: "); put_u64(unsafe);
+puts_raw("\n");
+
+uint32_t state = enter_critical();
+uint64_t safe = micros;                      <span class="cm">/* indivisible */</span>
+exit_critical(state);
+puts_raw("  with one                  : "); put_u64(safe);
+puts_raw("\n  on a 32-bit core the first is two loads; an ISR\n");
+puts_raw("  between them yields a value that never existed\n");</pre>
+          <ul class="ds-deck__small c51-gap">
+            <li>The first read is two loads and can be interrupted: a SysTick in between yields a value that never existed.</li>
+            <li>The second read is inside a critical section and is indivisible.</li>
+            <li>Phase 4 prints what it cost: ticks, UART interrupts, bytes received and dropped, loop iterations. The loop kept running the whole time.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Building and Running" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example</p>
+          <h2>Building and Running</h2>
+<pre class="c51-small">arm-none-eabi-gcc -mcpu=cortex-m3 -mthumb \
+    -ffreestanding -nostdlib -O2 -Wall -Wextra -g \
+    -T firmware.ld -o firmware.elf startup.c interrupts.c -lgcc
+
+qemu-system-arm -M lm3s6965evb -nographic -kernel firmware.elf</pre>
+          <div class="c51-fig"><svg class="ds-svg c51-hl c51-at-1 c51-at-2" viewBox="0 0 790 184" role="img" aria-label="Interrupt phase: the main loop runs continuously; SysTick cuts in every millisecond and UART0 whenever a byte arrives" style="max-width:770px"><text class="lbl" x="80" y="45" text-anchor="end">main</text><text class="lbl" x="80" y="93" text-anchor="end">SysTick</text><text class="lbl" x="80" y="141" text-anchor="end">UART0</text><rect class="box " x="90" y="24" width="690" height="32" rx="6"/><text class="txt c51-t" x="435" y="45" text-anchor="middle">main loop: loop_iterations++ …</text><rect class="box c51-s1" x="136" y="72" width="28" height="32" rx="6"/><rect class="box c51-s1" x="286" y="72" width="28" height="32" rx="6"/><rect class="box c51-s1" x="436" y="72" width="28" height="32" rx="6"/><rect class="box c51-s1" x="586" y="72" width="28" height="32" rx="6"/><rect class="box c51-s1" x="736" y="72" width="28" height="32" rx="6"/><rect class="box c51-s2" x="200" y="120" width="60" height="32" rx="6"/><text class="txt c51-t" x="230" y="141" text-anchor="middle">rx</text><rect class="box c51-s2" x="490" y="120" width="60" height="32" rx="6"/><text class="txt c51-t" x="520" y="141" text-anchor="middle">rx</text><path class="c51-brk" d="M600 108 L600 114 L750 114 L750 108"/><text class="lbl" x="675" y="130" text-anchor="middle">1 ms</text><path class="axis" d="M90 172 L776 172"/><polygon class="c51-axh" points="784,172 776,168 776,176"/><text class="lbl" x="780" y="166" text-anchor="end">time</text></svg></div>
+          <p class="ds-deck__foot">From the notes: in the interrupt phase the loop counter keeps climbing, the tick counter advances, and bytes appear; three things happen without any of them waiting for the others. Phase 4 prints those counters. <code>startup.c</code> is week 49's with the table grown to 22 entries; left at four, the program stops dead once interrupts are enabled.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Experiment: Forget to Acknowledge" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example · Step by step</p>
+          <h2>Experiment: Forget to Acknowledge</h2>
+          <div class="ds-deck__steps c51-steps">
+            <div class="ds-deck__step"><svg class="ds-svg c51-hl c51-at-1" viewBox="0 0 790 172" role="img" aria-label="Unacknowledged interrupt: the ISR returns and is entered again at once; main never runs again" style="max-width:770px"><text class="lbl" x="80" y="45" text-anchor="end">main</text><text class="lbl" x="80" y="93" text-anchor="end">ISR</text><rect class="box " x="90" y="24" width="170" height="32" rx="6"/><text class="txt c51-t" x="175" y="45" text-anchor="middle">main</text><rect class="box c51-s1" x="260" y="72" width="100" height="32" rx="6"/><text class="txt c51-t" x="310" y="93" text-anchor="middle">ISR</text><path class="c51-ev" d="M260 6 L260 72"/><text class="lbl c51-evt" x="266" y="14">byte</text><path class="axis" d="M90 160 L776 160"/><polygon class="c51-axh" points="784,160 776,156 776,164"/><text class="lbl" x="780" y="154" text-anchor="end">time</text></svg><p class="ds-deck__stepnote"><code>UART0-&gt;ICR = ICR_RXIC;</code> is commented out. A byte arrives and the ISR runs.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg c51-hl c51-at-2" viewBox="0 0 790 172" role="img" aria-label="Unacknowledged interrupt: the ISR returns and is entered again at once; main never runs again" style="max-width:770px"><text class="lbl" x="80" y="45" text-anchor="end">main</text><text class="lbl" x="80" y="93" text-anchor="end">ISR</text><rect class="box " x="90" y="24" width="170" height="32" rx="6"/><text class="txt c51-t" x="175" y="45" text-anchor="middle">main</text><rect class="box c51-s1" x="260" y="72" width="100" height="32" rx="6"/><text class="txt c51-t" x="310" y="93" text-anchor="middle">ISR</text><rect class="box c51-s2" x="366" y="72" width="100" height="32" rx="6"/><text class="txt c51-t" x="416" y="93" text-anchor="middle">ISR</text><path class="c51-ev" d="M260 6 L260 72"/><text class="lbl c51-evt" x="266" y="14">byte</text><text class="lbl" x="363" y="126" text-anchor="middle">↺</text><path class="axis" d="M90 160 L776 160"/><polygon class="c51-axh" points="784,160 776,156 776,164"/><text class="lbl" x="780" y="154" text-anchor="end">time</text></svg><p class="ds-deck__stepnote">The ISR returns, but the peripheral still asserts the request. The processor takes the interrupt again immediately.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg c51-hl c51-at-3" viewBox="0 0 790 172" role="img" aria-label="Unacknowledged interrupt: the ISR returns and is entered again at once; main never runs again" style="max-width:770px"><text class="lbl" x="80" y="45" text-anchor="end">main</text><text class="lbl" x="80" y="93" text-anchor="end">ISR</text><rect class="box " x="90" y="24" width="170" height="32" rx="6"/><text class="txt c51-t" x="175" y="45" text-anchor="middle">main</text><rect class="box c51-s1" x="260" y="72" width="100" height="32" rx="6"/><text class="txt c51-t" x="310" y="93" text-anchor="middle">ISR</text><rect class="box c51-s2" x="366" y="72" width="100" height="32" rx="6"/><text class="txt c51-t" x="416" y="93" text-anchor="middle">ISR</text><rect class="box c51-s3" x="472" y="72" width="100" height="32" rx="6"/><text class="txt c51-t" x="522" y="93" text-anchor="middle">ISR</text><rect class="box c51-s3" x="578" y="72" width="100" height="32" rx="6"/><text class="txt c51-t" x="628" y="93" text-anchor="middle">ISR</text><rect class="box c51-s3" x="684" y="72" width="96" height="32" rx="6"/><text class="txt c51-t" x="732" y="93" text-anchor="middle">…</text><rect class="box-empty c51-s3" x="360" y="24" width="420" height="32" rx="6"/><text class="txt c51-t" x="570" y="45" text-anchor="middle">main never runs again</text><path class="c51-ev" d="M260 6 L260 72"/><text class="lbl c51-evt" x="266" y="14">byte</text><text class="lbl" x="363" y="126" text-anchor="middle">↺</text><path class="axis" d="M90 160 L776 160"/><polygon class="c51-axh" points="784,160 776,156 776,164"/><text class="lbl" x="780" y="154" text-anchor="end">time</text></svg><p class="ds-deck__stepnote">Forever: the main loop never runs again. The symptom is a hang with no crash; a GDB watchpoint on <code>isr_entries</code> shows it climbing at millions per second.</p></div>
+          </div>
+          <div class="ds-deck__callout">This is the most common interrupt bug, and the symptom gives no clue to the cause.</div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Experiment: Remove volatile" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example</p>
+          <h2>Experiment: Remove <code>volatile</code> from <code>tick_count</code></h2>
+<pre class="c51-small"><span class="kw">static</span> uint32_t tick_count = 0;         <span class="cm">/* no volatile */</span>
+…
+<span class="kw">while</span> (tick_count &lt; 100) { }            <span class="cm">/* in main */</span></pre>
+          <div class="ds-deck__two c51-gap">
+            <div>
+              <p class="c51-lbl">No <code>volatile</code>, <code>-O2</code></p>
+<pre class="c51-con">wait:
+	movw	r0, &#58;lower16&#58;tick_count
+	movt	r0, &#58;upper16&#58;tick_count
+	ldr	r0, [r0]
+	cmp	r0, #99
+	it	hi
+	bxhi	lr
+.LBB1_1:
+	b	.LBB1_1</pre>
+            </div>
+            <div>
+              <p class="c51-lbl">With <code>volatile</code>, <code>-Os</code> (compact loop)</p>
+<pre class="c51-con">wait:
+	movw	r0, &#58;lower16&#58;tick_count
+	movt	r0, &#58;upper16&#58;tick_count
+.LBB1_1:
+	ldr	r1, [r0]
+	cmp	r1, #100
+	blo	.LBB1_1
+	bx	lr</pre>
+            </div>
+          </div>
+          <p class="ds-deck__foot">For this slide the loop was put in a <code>wait()</code> function and compiled for Cortex-M3 with zig cc (Clang); directives removed. On the left the value is loaded once and <code>b .LBB1_1</code> branches to itself forever: no interrupt can change a value held in a register. At <code>-O0</code> it works. On the right every iteration reloads memory with <code>ldr</code>.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Experiment: Response Time and Overflow" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example</p>
+          <h2>Experiment: Response Time and Ring Overflow</h2>
+<pre class="c51-small"><span class="cm">/* in the ISR */</span>
+uint32_t entry_cycle = SYST_CVR;     <span class="cm">/* SysTick counts down */</span></pre>
+          <ul class="ds-deck__small">
+            <li>SysTick's current-value register is a cycle-resolution timer. Compare the value at ISR entry with one captured just before the event; the difference is the latency in cycles.</li>
+            <li>Under QEMU the absolute numbers are not those of real silicon, but the relative effect is faithful: add a long critical section to the main loop and the worst case grows.</li>
+          </ul>
+<pre class="c51-small">uint32_t s = enter_critical();
+<span class="kw">for</span> (<span class="kw">volatile</span> <span class="kw">int</span> i = 0; i &lt; 10000; i++) { }  <span class="cm">/* a terrible idea */</span>
+exit_critical(s);</pre>
+<pre class="c51-small c51-gap">printf 'aaaa<span class="c51-n">…(72 a)…</span>q' \
+    | qemu-system-arm -M lm3s6965evb -nographic -kernel firmware.elf</pre>
+          <ul class="ds-deck__small">
+            <li>The command sends 72 <code>a</code>s and a <code>q</code>. The buffer is 64 bytes and main consumes slowly, so the ISR has to discard: <code>rx_dropped</code> becomes non-zero.</li>
+            <li>Dropping is deliberate: blocking in the ISR is never acceptable, and an unbounded buffer is not available. Drop and report; never overwrite silently.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Common Mistakes: Handlers" data-section="Common Mistakes">
+          <p class="ds-deck__kicker">Common Mistakes</p>
+          <h2>Common Mistakes: Handlers and Timing</h2>
+          <div class="ds-deck__grid ds-deck__grid--3">
+            <div class="ds-deck__card c51-c"><strong>Not acknowledging the interrupt</strong>The handler re-enters forever; the system hangs. Clear the source before returning.</div>
+            <div class="ds-deck__card c51-c"><strong>A long ISR</strong>Every other interrupt is delayed. Set a flag; do the work in the loop.</div>
+            <div class="ds-deck__card c51-c"><strong>An empty vector table slot</strong>An unhandled interrupt jumps to address 0. Fill every entry with a default handler.</div>
+            <div class="ds-deck__card c51-c"><strong>No debouncing</strong>Dozens of events per button press. Ignore edges within the bounce window.</div>
+            <div class="ds-deck__card c51-c"><strong><code>printf</code> or <code>malloc</code> in an ISR</strong>Re-entrancy corruption. Same rule as week 39's signal handlers.</div>
+            <div class="ds-deck__card c51-c"><strong>A long critical section</strong>Worst-case latency grows for everything. A handful of instructions only.</div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Common Mistakes: Shared State" data-section="Common Mistakes">
+          <p class="ds-deck__kicker">Common Mistakes</p>
+          <h2>Common Mistakes: Shared State</h2>
+          <p class="c51-lbl"><span class="c51-no">Wrong: unconditional re-enable</span></p>
+<pre class="c51-small"><span class="kw">__asm__</span> <span class="kw">volatile</span> ("cpsid i" ::: "memory");
+uint64_t now = micros;
+<span class="kw">__asm__</span> <span class="kw">volatile</span> ("cpsie i" ::: "memory");  <span class="cm">/* even inside an ISR */</span></pre>
+          <p class="c51-lbl c51-gap"><span class="c51-ok">Right: save and restore the previous state</span></p>
+<pre class="c51-small">uint32_t state = enter_critical();
+uint64_t now = micros;                 <span class="cm">/* now indivisible */</span>
+exit_critical(state);</pre>
+          <ul class="ds-deck__small c51-gap">
+            <li><b>Missing <code>volatile</code> on shared state:</b> the main loop never sees the ISR's write. Make everything shared <code>volatile</code>.</li>
+            <li><b>Assuming <code>volatile</code> gives atomicity:</b> torn 64-bit reads. Use a critical section or an atomic type.</li>
+            <li><b>Unconditionally re-enabling interrupts:</b> called from inside a handler, it enables them in the middle of that handler.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Try It: A Torn Read" data-section="Try It">
+          <p class="ds-deck__kicker">Try It</p>
+          <h2>Try It: Which Value Is Read?</h2>
+          <p class="ds-deck__small">On a 32-bit core, <code>micros</code> is 4294967000 (<code>0x00000000FFFFFED8</code>). While main executes this line, the SysTick ISR runs once between the two loads (<code>micros += 1000</code>).</p>
+<pre class="c51-small">uint64_t now = micros;     <span class="cm">/* two loads; an ISR can run between them */</span></pre>
+          <ol class="ds-deck__small">
+            <li>What is <code>micros</code> after the ISR?</li>
+            <li>If the compiler loads the low half first, what is <code>now</code>?</li>
+            <li>If it loads the high half first? Which value is correct?</li>
+          </ol>
+          <details class="ds-deck__answers">
+            <summary>Show answers</summary>
+            <ol>
+              <li>4294968000, that is <code>0x00000001000002C0</code>: the low half overflows and the high half becomes 1.</li>
+              <li>Low half from the old value (<code>FFFFFED8</code>), high half from the new one (1): <code>0x00000001FFFFFED8</code> = 8589934296, about 4295 seconds too large.</li>
+              <li>High half from the old value (0), low half from the new one (<code>2C0</code>): 704. Both are wrong; the right answer would be 4294967000 or 4294968000. A critical section guarantees one of them.</li>
+            </ol>
+          </details>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Try It: Debounce and Ring" data-section="Try It">
+          <p class="ds-deck__kicker">Try It</p>
+          <h2>Try It: Debouncing and the Ring</h2>
+          <ol class="ds-deck__small">
+            <li>In the debouncing handler <code>DEBOUNCE_TICKS</code> is 20 and <code>last_press</code> is 0. Edges arrive at ticks 1000, 1001, 1003, 1006, 1012, 1019, 1500, 1502, 1505. What is <code>button_events</code>?</li>
+            <li>Same edges, but <code>DEBOUNCE_TICKS</code> is 5?</li>
+            <li><code>RX_SIZE</code> is 64 and 70 bytes arrive while main reads nothing. How many bytes are stored, and what is <code>rx_dropped</code>?</li>
+          </ol>
+          <details class="ds-deck__answers">
+            <summary>Show answers</summary>
+            <ol>
+              <li>2: the edges at 1000 and 1500 count; everything between them is inside the window.</li>
+              <li>6: 1000, 1006, 1012, 1019, 1500 and 1505 (each at least 5 ticks after the last counted one).</li>
+              <li>63 bytes are stored and <code>rx_dropped</code> is 7. The <code>next == rx_tail</code> check always leaves one cell empty; otherwise a full ring and an empty one would look the same.</li>
+            </ol>
+          </details>
+          <p class="ds-deck__foot">The answers were checked by running the handler code on a desktop with a simulated ISR.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Try It: Concepts" data-section="Try It">
+          <p class="ds-deck__kicker">Try It</p>
+          <h2>Try It: Concepts</h2>
+          <ol class="ds-deck__small">
+            <li>Why must an ISR acknowledge the interrupt source?</li>
+            <li>Why does a long critical section hurt the whole system?</li>
+            <li>Why does a single-producer single-consumer ring buffer need no lock?</li>
+            <li>When is polling the better choice?</li>
+          </ol>
+          <details class="ds-deck__answers">
+            <summary>Show answers</summary>
+            <ol>
+              <li>The peripheral keeps its request asserted until told the event has been handled. Return without clearing it and the processor takes the interrupt again at once; main never runs.</li>
+              <li>Disabling interrupts blocks every one of them, not just the one you protect against. Every subsystem's worst-case latency grows by the longest critical section.</li>
+              <li>Each index has one writer: the ISR advances the head, main the tail, and each only reads the other's. There is no read-modify-write to interrupt; only ordering remains: data first, then the index.</li>
+              <li>When the event is frequent and predictable, when timing must be deterministic, or when simplicity is worth more than the wasted cycles.</li>
+            </ol>
+          </details>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Summary" data-section="Summary">
+          <p class="ds-deck__kicker">Summary</p>
+          <h2>Summary</h2>
+          <ul>
+            <li>On an interrupt the processor finishes the instruction, pushes registers, and branches through the <strong>vector table</strong>; on return it restores the state.</li>
+            <li>Fill every slot; IRQ <i>n</i> sits at 16 + <i>n</i>. On Cortex-M, <strong>lower number means higher priority</strong>.</li>
+            <li><strong>Latency</strong> is a sum; long ISRs and critical sections make it unbounded. An ISR does the minimum and returns.</li>
+            <li><code>volatile</code> on shared data is <strong>necessary, not sufficient</strong>: a 64-bit read on a 32-bit core can tear.</li>
+            <li>A critical section saves and restores the previous state and stays a few instructions long; a ring buffer needs no lock at all.</li>
+            <li><strong>Acknowledge</strong> the source, or the handler re-enters forever.</li>
+            <li>Polling is simple and deterministic; interrupts pay off for rare, urgent events and a sleeping core.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Sources" data-section="Summary">
+          <p class="ds-deck__kicker">Summary</p>
+          <h2>Sources</h2>
+          <ul>
+            <li>ISO/IEC 9899:2018, <em>Programming languages — C</em> (C17), 6.7.3 (<code>volatile</code>) and 7.17 (<code>&lt;stdatomic.h&gt;</code>).</li>
+            <li>B. W. Kernighan and D. M. Ritchie, <em>The C Programming Language</em>, 2nd ed., Prentice Hall, 1988.</li>
+            <li>K. N. King, <em>C Programming: A Modern Approach</em>, 2nd ed., W. W. Norton, 2008.</li>
+            <li>cppreference.com, “volatile type qualifier” and “Atomic operations library”.</li>
+            <li>Arm, <em>ARMv7-M Architecture Reference Manual</em> (exception entry, NVIC, SysTick, PRIMASK).</li>
+            <li>J. Yiu, <em>The Definitive Guide to ARM Cortex-M3 and Cortex-M4 Processors</em>, 3rd ed., Newnes, 2014.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide ds-deck__slide--title" data-title="The End" data-section="">
+          <h1>The End</h1>
+          <div class="ds-deck__subtitle">Week 51: Interrupts and Real-Time Behavior</div>
+          <small>Next deck: <a href="Week_52_Linker_Scripts_and_Firmware_Layout.html">Week 52: Linker Scripts and Firmware Memory Layout</a> · <a href="../Week_51_Interrupts_and_Real_Time_Behavior.html">Lecture notes</a> · <a href="../Dictionary.html">Glossary</a> · <a href="https://github.com/sercankulcu/programming-with-c/tree/main/week51_interrupts_and_real_time_behavior">Code for this week</a></small>
+        </section>
+
+      </div>
+
+      <div class="ds-deck__bar">
+        <button class="ds-deck__button" type="button" id="ds-deck-prev" aria-label="Previous slide">←</button>
+        <span class="ds-deck__counter" id="ds-deck-counter">1 / 1</span>
+        <button class="ds-deck__button" type="button" id="ds-deck-next" aria-label="Next slide">→</button>
+        <span class="ds-deck__section" id="ds-deck-section">Sercan KÜLCÜ. All rights reserved.</span>
+        <select class="ds-deck__select" id="ds-deck-jump" aria-label="Go to slide"></select>
+        <button class="ds-deck__button" type="button" id="ds-deck-full" aria-label="Full screen">⛶</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="deck/deck.js"></script>

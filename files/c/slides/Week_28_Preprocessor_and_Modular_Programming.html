@@ -1,0 +1,863 @@
+---
+layout: without-sidebar
+title: "Week 28: The Preprocessor and Modular Programming"
+permalink: /files/c/slides/Week_28_Preprocessor_and_Modular_Programming.html
+excerpt: "Programming with C, Week 28 slides: macros and their pitfalls, conditional compilation, include guards, internal and external linkage, opaque pointers, and the growable array as a module."
+lang: en
+hreflang:
+  tr: /files/c/sunumlar/Hafta_28_Onislemci_ve_Moduler_Programlama.html
+  en: /files/c/slides/Week_28_Preprocessor_and_Modular_Programming.html
+seo_title: "Week 28: The Preprocessor and Modular Programming · Programming with C Slides"
+og_image: https://sercankulcu.github.io/courses-pdfs/covers/programming-with-c.jpg
+resource: "Presentation"
+course:
+  name: "Programming with C"
+  url: "/teaching/programming-with-c/?lang=en"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="deck/deck.css">
+<style>
+.ds-deck .c28-mono { font-family: ui-monospace, Consolas, monospace; }
+.ds-deck .ds-svg .c28-hot { fill: var(--ds-hot); stroke: var(--ds-accent); stroke-width: 2.5; }
+.ds-deck .ds-svg .c28-bad { stroke: var(--ds-bad); stroke-width: 2.5; }
+.ds-deck .ds-svg .c28-done { opacity: .55; }
+.ds-deck .ds-svg .c28-dim { opacity: .5; stroke-dasharray: 4 3; }
+.ds-deck .ds-svg .c28-dash { stroke-dasharray: 5 4; }
+.ds-deck .ds-deck__slide pre.c28-con { border-style: dashed; background: var(--ds-surface-strong); font-size: 13px; line-height: 1.4; white-space: pre-wrap; }
+.ds-deck .ds-deck__slide pre.c28-sm { font-size: 12.5px; line-height: 1.38; }
+.ds-deck .ds-deck__slide pre.c28-big { font-size: 15px; line-height: 1.5; }
+.ds-deck .c28-con mark, .ds-deck pre mark { padding: 0 2px; border-radius: 4px; background: var(--ds-hot); color: var(--ds-text); }
+.ds-deck .c28-e { color: var(--ds-bad); font-weight: 700; }
+.ds-deck .c28-w { padding: 0 3px; border-radius: 4px; background: var(--ds-hot); font-weight: 700; }
+.ds-deck .c28-n { color: var(--ds-muted); font-weight: 700; }
+.ds-deck .c28-ok { color: var(--ds-good); font-weight: 700; }
+.ds-deck .c28-no { color: var(--ds-bad); font-weight: 700; }
+.ds-deck .c28-lbl { margin: 0 0 3px; color: var(--ds-muted); font-size: 12.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.ds-deck .c28-lbl code { text-transform: none; letter-spacing: 0; }
+.ds-deck .c28-gap { margin-top: 10px; }
+.ds-deck .c28-fig { display: flex; justify-content: center; margin: 6px 0 4px; }
+.ds-deck .c28-fig svg { width: 100%; height: auto; }
+.ds-deck .c28-steps .ds-deck__step { text-align: center; }
+.ds-deck .c28-steps .ds-deck__step svg { display: block; margin: 0 auto; width: 100%; height: auto; }
+.ds-deck .c28-steps .ds-deck__step pre { text-align: left; }
+.ds-deck .ds-deck__card.c28-c { padding: 9px 12px; font-size: 15px; }
+.ds-deck .c28-two { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
+.ds-deck .c28-two3 { grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); }
+.ds-deck .ds-deck__slide pre.c28-xs { font-size: 12px; line-height: 1.38; }
+.ds-deck .c28-two2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.ds-deck .c28-trace pre.ds-trace__code { font-size: 13.5px; }
+.ds-deck .c28-trace .ds-deck__step svg { width: 100%; height: auto; }
+.ds-deck .c28-trace .ds-deck__stepnote { text-align: center; }
+.ds-deck .c28-side { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); }
+.ds-deck .c28-side pre.ds-trace__code { font-size: 12px; }
+.ds-deck .c28-tight pre.ds-trace__code { font-size: 11.5px; }
+.ds-deck .c28-side .ds-deck__step svg { display: block; width: 100%; height: auto; }
+.ds-deck .c28-side .ds-deck__stepnote { text-align: left; font-size: 14.5px; }
+.ds-deck .ds-svg .c28-val { fill: var(--ds-text); font-weight: 700; }
+.ds-deck .c28-tbl td:first-child { white-space: nowrap; }
+.ds-deck .c28-tbl { font-size: 14.5px; }
+</style>
+
+<div class="ds-deck" id="ds-deck" lang="en">
+  <div class="ds-deck__screen" id="ds-deck-screen" tabindex="0" aria-roledescription="slide deck" aria-label="Week 28: The Preprocessor and Modular Programming slides">
+    <div class="ds-deck__stage" id="ds-deck-stage">
+      <div class="ds-deck__progress" aria-hidden="true"><span id="ds-deck-progress"></span></div>
+
+      <div class="ds-deck__viewport" aria-live="polite">
+
+        <!-- ============ TITLE ============ -->
+        <section class="ds-deck__slide ds-deck__slide--title" data-title="Week 28: The Preprocessor and Modular Programming" data-section="">
+          <h1>Week 28: The Preprocessor and Modular Programming</h1>
+          <div class="ds-deck__subtitle">Programming with C</div>
+          <div class="ds-deck__agenda" aria-label="Contents of the week">
+            <span>Macros and their pitfalls</span><span>Conditional compilation</span><span>Include guards</span>
+            <span>Linkage</span><span>Opaque pointers</span><span>A module in three files</span>
+          </div>
+          <small>Sercan KÜLCÜ · Giresun University</small>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Learning Outcomes" data-section="Introduction">
+          <p class="ds-deck__kicker">Introduction</p>
+          <h2>Learning Outcomes</h2>
+          <div class="ds-deck__grid ds-deck__grid--2">
+            <div class="ds-deck__card"><strong>Macros</strong><p>Write macros that behave correctly under every argument, and say when to use a function instead.</p></div>
+            <div class="ds-deck__card"><strong>Conditional compilation</strong><p>Use conditional compilation and include guards.</p></div>
+            <div class="ds-deck__card"><strong>Linkage</strong><p>Explain internal and external linkage, and fix a multiple-definition error.</p></div>
+            <div class="ds-deck__card"><strong>Modules</strong><p>Split a program into header and source files with a deliberate public interface.</p></div>
+            <div class="ds-deck__card"><strong>Information hiding</strong><p>Hide an implementation completely behind an opaque pointer.</p></div>
+            <div class="ds-deck__card"><strong>Code</strong><p>This week's programs and experiments: the <a href="https://github.com/sercankulcu/programming-with-c/tree/main/week28_the_preprocessor_and_modular_programming">week28 folder</a> (with a Makefile).</p></div>
+          </div>
+        </section>
+
+        <!-- ============ PREPROCESSOR ============ -->
+        <section class="ds-deck__slide" data-title="The Preprocessor Is a Text Tool" data-section="The Preprocessor">
+          <p class="ds-deck__kicker">The Preprocessor</p>
+          <h2>The Preprocessor Is a Text Tool</h2>
+          <ul>
+            <li>It runs <strong>before</strong> the compiler and knows nothing about C (week 2).</li>
+            <li>It obeys the <code>#</code> directives and hands the result on <strong>as text</strong>.</li>
+          </ul>
+<pre class="c28-big c28-gap"><span class="kw">#define</span> MAX_ITEMS 100          <span class="cm">/* object-like macro */</span>
+<span class="kw">#define</span> SQUARE(x) ((x) * (x))  <span class="cm">/* function-like macro */</span>
+<span class="kw">#include</span> &lt;stdio.h&gt;             <span class="cm">/* paste in a file */</span>
+<span class="kw">#ifdef</span> DEBUG … #endif          <span class="cm">/* conditional compilation */</span></pre>
+          <div class="ds-deck__callout">Everything so far has lived in one file. This week splits a program across several, which raises the two questions that define C's module system: <b>what does a header expose, and what stays invisible?</b></div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Macro Expansion Step by Step" data-section="The Preprocessor">
+          <p class="ds-deck__kicker">The Preprocessor · Step by step</p>
+          <h2>Macro Expansion: <code>SQUARE(2 + 3)</code></h2>
+          <p class="ds-deck__small">Parenthesize everything, twice: the whole body, and every use of a parameter. Here is why.</p>
+          <div class="ds-deck__steps c28-steps">
+            <div class="ds-deck__step"><pre class="c28-big"><span class="kw">#define</span> SQUARE(x) x * x            <span class="cm">/* broken */</span>
+
+<mark>SQUARE(2 + 3)</mark></pre><p class="ds-deck__stepnote">The parameter <code>x</code> receives the <b>text</b> <code>2 + 3</code>, not the value 5.</p></div>
+            <div class="ds-deck__step"><pre class="c28-big"><span class="kw">#define</span> SQUARE(x) x * x            <span class="cm">/* broken */</span>
+
+SQUARE(2 + 3)   -&gt;  <mark>2 + 3 * 2 + 3</mark></pre><p class="ds-deck__stepnote">The text is pasted in place of each <code>x</code>. No parentheses appear.</p></div>
+            <div class="ds-deck__step"><pre class="c28-big"><span class="kw">#define</span> SQUARE(x) x * x            <span class="cm">/* broken */</span>
+
+SQUARE(2 + 3)   -&gt;  2 + 3 * 2 + 3  -&gt;  <mark>11</mark></pre><p class="ds-deck__stepnote">The compiler applies the usual precedence: <code>3 * 2</code> first, so the result is 11.</p></div>
+            <div class="ds-deck__step"><pre class="c28-big"><span class="kw">#define</span> SQUARE(x) ((x) * (x))      <span class="cm">/* correct */</span>
+
+SQUARE(2 + 3)   -&gt;  <mark>((2 + 3) * (2 + 3))</mark>  -&gt;  <mark>25</mark></pre><p class="ds-deck__stepnote">Parentheses around each use of <code>x</code> and around the whole body keep the meaning intact.</p></div>
+          </div>
+          <p class="ds-deck__foot"><code>gcc -E</code> runs the preprocessor alone and shows exactly the text the compiler receives; the worked example uses it.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Double Evaluation" data-section="The Preprocessor">
+          <p class="ds-deck__kicker">The Preprocessor</p>
+          <h2>Double Evaluation</h2>
+          <p class="ds-deck__small">A parameter that appears twice in the body is evaluated twice.</p>
+<pre class="c28-big"><span class="kw">#define</span> MAX(a, b) ((a) &gt; (b) ? (a) : (b))
+
+MAX(i++, j)     <span class="cm">/* i is incremented once or twice, depending on the comparison */</span>
+MAX(f(), g())   <span class="cm">/* one of the calls happens twice */</span></pre>
+          <ul class="ds-deck__small c28-gap">
+            <li>There is no general fix in standard C. This is the strongest argument for a <strong>function</strong>: it evaluates each argument exactly once, and any compiler inlines a small one at <code>-O2</code>.</li>
+          </ul>
+          <div class="ds-deck__grid ds-deck__grid--3 c28-gap">
+            <div class="ds-deck__card c28-c"><strong>A constant</strong><code>const</code> or an <code>enum</code> (week 5).</div>
+            <div class="ds-deck__card c28-c"><strong>A small operation</strong>A <code>static inline</code> function (week 38).</div>
+            <div class="ds-deck__card c28-c"><strong>Still macros</strong>Conditional compilation, header guards, stringification, type-generic code (week 30).</div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Stringify, Paste, Predefined Macros" data-section="The Preprocessor">
+          <p class="ds-deck__kicker">The Preprocessor</p>
+          <h2>Stringify, Paste, and Predefined Macros</h2>
+          <div>
+            <div>
+<pre class="c28-sm"><span class="kw">#define</span> STRINGIFY(x) #x
+<span class="kw">#define</span> CONCAT(a, b) a ## b
+
+STRINGIFY(hello)     <span class="cm">/* becomes "hello" */</span>
+CONCAT(my_, var)     <span class="cm">/* becomes my_var  */</span></pre>
+              <p class="c28-lbl c28-gap">A debug macro that reports its expression</p>
+<pre class="c28-sm"><span class="kw">#define</span> TRACE(expr) \
+    fprintf(stderr, "%s:%d: %s = %d\n", __FILE__, __LINE__, #expr, (expr))</pre>
+            </div>
+            <table class="ds-deck__table c28-tbl c28-gap">
+              <thead><tr><th>Predefined</th><th>Expands to</th></tr></thead>
+              <tbody>
+                <tr><td><code>__FILE__</code></td><td>Current source file name</td></tr>
+                <tr><td><code>__LINE__</code></td><td>Current line number</td></tr>
+                <tr><td><code>__func__</code></td><td>Enclosing function name (C99; an identifier, not a macro)</td></tr>
+                <tr><td><code>__DATE__</code>, <code>__TIME__</code></td><td>Compilation date and time</td></tr>
+                <tr><td><code>__STDC_VERSION__</code></td><td><code>201710L</code> for C17, <code>202311L</code> for C23</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ============ CONDITIONAL ============ -->
+        <section class="ds-deck__slide" data-title="Conditional Compilation" data-section="Conditional Compilation">
+          <p class="ds-deck__kicker">Conditional Compilation</p>
+          <h2>Conditional Compilation</h2>
+          <div class="ds-deck__two c28-two">
+<pre class="c28-sm"><span class="kw">#ifdef</span> DEBUG
+    fprintf(stderr, "state = %d\n", state);
+<span class="kw">#endif</span>
+
+<span class="kw">#if</span> defined(__linux__)
+    …
+<span class="kw">#elif</span> defined(_WIN32)
+    …
+<span class="kw">#else</span>
+<span class="kw">#   error</span> "unsupported platform"
+<span class="kw">#endif</span></pre>
+            <ul class="ds-deck__small">
+              <li>Enable from the command line with <code>-DDEBUG</code> or <code>-DDEBUG=1</code>.</li>
+              <li>This is how a debug build differs from a release build without two copies of the source.</li>
+            </ul>
+          </div>
+          <div class="ds-deck__callout"><b>Only one configuration is compiled at a time.</b> A block inside <code>#ifdef _WIN32</code> can contain syntax errors that a Linux build never reports. Keep conditional regions small, and prefer a runtime <code>if (debug_enabled)</code> when the cost allows: it is type-checked in every build.</div>
+        </section>
+
+        <!-- ============ HEADERS ============ -->
+        <section class="ds-deck__slide" data-title="Include Guards: Code Trace" data-section="Headers and Include Guards">
+          <p class="ds-deck__kicker">Headers and Include Guards · Step through the code</p>
+          <h2>Include Guards: <code>point.h</code> Included Twice</h2>
+          <div class="ds-trace c28-trace c28-side">
+<pre class="ds-trace__code"><span class="cm">/* from line 1 of main.c: #include "point.h" */</span>
+<span class="kw">#ifndef</span> POINT_H
+<span class="kw">#define</span> POINT_H
+<span class="kw">struct</span> Point { <span class="kw">int</span> x, y; };
+<span class="kw">#endif</span> <span class="cm">/* POINT_H */</span>
+<span class="cm">/* from line 2 of main.c: #include "point.h" */</span>
+<span class="kw">#ifndef</span> POINT_H
+<span class="kw">#define</span> POINT_H
+<span class="kw">struct</span> Point { <span class="kw">int</span> x, y; };
+<span class="kw">#endif</span> <span class="cm">/* POINT_H */</span>
+<span class="kw">int</span> main(<span class="kw">void</span>)
+{
+    <span class="kw">struct</span> Point p = { 1, 2 };
+    <span class="kw">return</span> p.x - 1;
+}</pre>
+            <div class="ds-trace__col">
+              <div class="ds-trace__vars"></div>
+              <div class="ds-deck__steps">
+                <div class="ds-deck__step" data-line="1,2" data-vars="POINT_H=not defined; Point=not seen"><p class="ds-deck__stepnote">The first <code>#include</code> pastes the header. <code>POINT_H</code> is not defined, so the body is kept.</p></div>
+                <div class="ds-deck__step" data-line="3" data-vars="POINT_H=defined; Point=not seen"><p class="ds-deck__stepnote">The first inclusion defines <code>POINT_H</code>.</p></div>
+                <div class="ds-deck__step" data-line="4,5" data-vars="POINT_H=defined; Point=defined once"><p class="ds-deck__stepnote">The structure definition passes through to the compiler.</p></div>
+                <div class="ds-deck__step" data-line="6,7" data-vars="POINT_H=defined; Point=defined once"><p class="ds-deck__stepnote">The second <code>#include</code> pastes the same text. Now <code>POINT_H</code> <b>is</b> defined, so <code>#ifndef</code> is false.</p></div>
+                <div class="ds-deck__step" data-line="8,9,10" data-vars="POINT_H=defined; Point=defined once"><p class="ds-deck__stepnote">Everything up to the matching <code>#endif</code> is skipped; the compiler never sees it.</p></div>
+                <div class="ds-deck__step" data-line="11,12,13,14,15" data-vars="POINT_H=defined; Point=defined once"><p class="ds-deck__stepnote">The compiler receives one definition of <code>struct Point</code>, and <code>main</code> compiles.</p></div>
+              </div>
+            </div>
+          </div>
+          <p class="ds-deck__foot">Without the guard, Clang stops with <code>error: redefinition of 'Point'</code> and adds a note: <code>unguarded header; consider using #ifdef guards or #pragma once</code>. <code>#pragma once</code> does the same in one line; it is not in the standard, but every mainstream compiler supports it.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="What Belongs in a Header" data-section="Headers and Include Guards">
+          <p class="ds-deck__kicker">Headers and Include Guards</p>
+          <h2>What Belongs in a Header</h2>
+          <table class="ds-deck__table">
+            <thead><tr><th>Header (<code>.h</code>)</th><th>Source (<code>.c</code>)</th></tr></thead>
+            <tbody>
+              <tr><td>Function declarations</td><td>Function definitions</td></tr>
+              <tr><td><code>typedef</code>s and struct definitions callers need</td><td>Structs only the implementation uses</td></tr>
+              <tr><td><code>#define</code>d constants that are part of the interface</td><td>Internal constants</td></tr>
+              <tr><td><code>extern</code> declarations of shared variables</td><td>The one definition of each</td></tr>
+              <tr><td>Documentation of the contract</td><td><code>static</code> helper functions</td></tr>
+            </tbody>
+          </table>
+          <p class="ds-deck__foot">A header includes only what its own declarations require; a source file includes what it uses. Headers that include others “just in case” create build-time coupling that is painful to unpick.</p>
+        </section>
+
+        <!-- ============ LINKAGE ============ -->
+        <section class="ds-deck__slide" data-title="Linkage" data-section="Linkage">
+          <p class="ds-deck__kicker">Linkage</p>
+          <h2>Linkage: Who Can See a Name</h2>
+          <table class="ds-deck__table c28-tbl">
+            <thead><tr><th>Declaration</th><th>Linkage</th><th>Visible to</th></tr></thead>
+            <tbody>
+              <tr><td><code>int counter;</code> at file scope</td><td>External</td><td>Every translation unit</td></tr>
+              <tr><td><code>static int counter;</code> at file scope</td><td>Internal</td><td>This file only</td></tr>
+              <tr><td><code>extern int counter;</code></td><td>External: a declaration, not a definition</td><td>Refers to a definition elsewhere</td></tr>
+              <tr><td><code>void f(void)</code></td><td>External</td><td>Every translation unit</td></tr>
+              <tr><td><code>static void f(void)</code></td><td>Internal</td><td>This file only</td></tr>
+              <tr><td>Anything inside a function</td><td>None</td><td>That block</td></tr>
+            </tbody>
+          </table>
+          <p class="ds-deck__foot">Mark everything <code>static</code> that is not part of the interface. A source file whose only non-static names are the ones in its header is a well-formed module.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Translation Units Linked Together" data-section="Linkage">
+          <p class="ds-deck__kicker">Linkage · Step by step</p>
+          <h2>Translation Units Linked Together</h2>
+          <div class="ds-deck__steps c28-steps">
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 196" role="img" aria-label="intarray.c and main.c are compiled as separate translation units; the linker joins the two object files into app" style="max-width:700px"><rect class="box c28-hot" x="0" y="10" width="110" height="44" rx="9"/><text class="txt c28-mono" x="55" y="37" text-anchor="middle">intarray.c</text><rect class="box c28-hot" x="0" y="142" width="110" height="44" rx="9"/><text class="txt c28-mono" x="55" y="169" text-anchor="middle">main.c</text><rect class="box" x="150" y="81" width="150" height="34" rx="9"/><text class="txt c28-mono" x="225" y="103" text-anchor="middle">intarray.h</text><rect class="box" x="150" y="10" width="150" height="44" rx="9"/><text class="txt" x="225" y="30" text-anchor="middle">translation unit</text><text class="lbl" x="225" y="47" text-anchor="middle">intarray.c + .h</text><rect class="box" x="150" y="142" width="150" height="44" rx="9"/><text class="txt" x="225" y="162" text-anchor="middle">translation unit</text><text class="lbl" x="225" y="179" text-anchor="middle">main.c + .h</text><rect class="box" x="350" y="10" width="120" height="44" rx="9"/><text class="txt c28-mono" x="410" y="37" text-anchor="middle">intarray.o</text><rect class="box" x="350" y="142" width="120" height="44" rx="9"/><text class="txt c28-mono" x="410" y="169" text-anchor="middle">main.o</text><rect class="box" x="510" y="76" width="100" height="44" rx="9"/><text class="txt" x="560" y="103" text-anchor="middle">linker</text><rect class="box" x="640" y="76" width="80" height="44" rx="9"/><text class="txt c28-mono" x="680" y="96" text-anchor="middle">app</text><text class="lbl" x="680" y="113" text-anchor="middle">executable</text><path class="line" d="M112 32 L141.0 32.0"/><polygon class="ah" points="148,32 140.0,36.5 140.0,27.5"/><path class="line" d="M112 164 L141.0 164.0"/><polygon class="ah" points="148,164 140.0,168.5 140.0,159.5"/><path class="line c28-dash" d="M225 80 L225.0 63.0"/><polygon class="ah c28-dash" points="225,56 229.5,64.0 220.5,64.0"/><path class="line c28-dash" d="M225 116 L225.0 133.0"/><polygon class="ah c28-dash" points="225,140 220.5,132.0 229.5,132.0"/><text class="lbl c28-mono" x="232" y="134">#include</text><path class="line" d="M302 32 L341.0 32.0"/><polygon class="ah" points="348,32 340.0,36.5 340.0,27.5"/><path class="line" d="M302 164 L341.0 164.0"/><polygon class="ah" points="348,164 340.0,168.5 340.0,159.5"/><text class="lbl c28-mono" x="325" y="24" text-anchor="middle">-c</text><text class="lbl c28-mono" x="325" y="156" text-anchor="middle">-c</text><path class="line" d="M472 40 L510.6 71.6"/><polygon class="ah" points="516,76 507.0,74.4 512.7,67.5"/><path class="line" d="M472 156 L510.6 124.4"/><polygon class="ah" points="516,120 512.7,128.5 507.0,121.6"/><path class="line" d="M612 98 L631.0 98.0"/><polygon class="ah" points="638,98 630.0,102.5 630.0,93.5"/></svg><p class="ds-deck__stepnote">Two source files. Each is compiled <b>on its own</b>; neither compilation sees the other file.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 196" role="img" aria-label="intarray.c and main.c are compiled as separate translation units; the linker joins the two object files into app" style="max-width:700px"><rect class="box" x="0" y="10" width="110" height="44" rx="9"/><text class="txt c28-mono" x="55" y="37" text-anchor="middle">intarray.c</text><rect class="box" x="0" y="142" width="110" height="44" rx="9"/><text class="txt c28-mono" x="55" y="169" text-anchor="middle">main.c</text><rect class="box c28-hot" x="150" y="81" width="150" height="34" rx="9"/><text class="txt c28-mono" x="225" y="103" text-anchor="middle">intarray.h</text><rect class="box c28-hot" x="150" y="10" width="150" height="44" rx="9"/><text class="txt" x="225" y="30" text-anchor="middle">translation unit</text><text class="lbl" x="225" y="47" text-anchor="middle">intarray.c + .h</text><rect class="box c28-hot" x="150" y="142" width="150" height="44" rx="9"/><text class="txt" x="225" y="162" text-anchor="middle">translation unit</text><text class="lbl" x="225" y="179" text-anchor="middle">main.c + .h</text><rect class="box" x="350" y="10" width="120" height="44" rx="9"/><text class="txt c28-mono" x="410" y="37" text-anchor="middle">intarray.o</text><rect class="box" x="350" y="142" width="120" height="44" rx="9"/><text class="txt c28-mono" x="410" y="169" text-anchor="middle">main.o</text><rect class="box" x="510" y="76" width="100" height="44" rx="9"/><text class="txt" x="560" y="103" text-anchor="middle">linker</text><rect class="box" x="640" y="76" width="80" height="44" rx="9"/><text class="txt c28-mono" x="680" y="96" text-anchor="middle">app</text><text class="lbl" x="680" y="113" text-anchor="middle">executable</text><path class="line" d="M112 32 L141.0 32.0"/><polygon class="ah" points="148,32 140.0,36.5 140.0,27.5"/><path class="line" d="M112 164 L141.0 164.0"/><polygon class="ah" points="148,164 140.0,168.5 140.0,159.5"/><path class="line c28-dash" d="M225 80 L225.0 63.0"/><polygon class="ah c28-dash" points="225,56 229.5,64.0 220.5,64.0"/><path class="line c28-dash" d="M225 116 L225.0 133.0"/><polygon class="ah c28-dash" points="225,140 220.5,132.0 229.5,132.0"/><text class="lbl c28-mono" x="232" y="134">#include</text><path class="line" d="M302 32 L341.0 32.0"/><polygon class="ah" points="348,32 340.0,36.5 340.0,27.5"/><path class="line" d="M302 164 L341.0 164.0"/><polygon class="ah" points="348,164 340.0,168.5 340.0,159.5"/><text class="lbl c28-mono" x="325" y="24" text-anchor="middle">-c</text><text class="lbl c28-mono" x="325" y="156" text-anchor="middle">-c</text><path class="line" d="M472 40 L510.6 71.6"/><polygon class="ah" points="516,76 507.0,74.4 512.7,67.5"/><path class="line" d="M472 156 L510.6 124.4"/><polygon class="ah" points="516,120 512.7,128.5 507.0,121.6"/><path class="line" d="M612 98 L631.0 98.0"/><polygon class="ah" points="638,98 630.0,102.5 630.0,93.5"/></svg><p class="ds-deck__stepnote">The preprocessor pastes <code>intarray.h</code> into <b>both</b>. A source file plus everything it includes is a <b>translation unit</b>.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 196" role="img" aria-label="intarray.c and main.c are compiled as separate translation units; the linker joins the two object files into app" style="max-width:700px"><rect class="box" x="0" y="10" width="110" height="44" rx="9"/><text class="txt c28-mono" x="55" y="37" text-anchor="middle">intarray.c</text><rect class="box" x="0" y="142" width="110" height="44" rx="9"/><text class="txt c28-mono" x="55" y="169" text-anchor="middle">main.c</text><rect class="box" x="150" y="81" width="150" height="34" rx="9"/><text class="txt c28-mono" x="225" y="103" text-anchor="middle">intarray.h</text><rect class="box c28-hot" x="150" y="10" width="150" height="44" rx="9"/><text class="txt" x="225" y="30" text-anchor="middle">translation unit</text><text class="lbl" x="225" y="47" text-anchor="middle">intarray.c + .h</text><rect class="box" x="150" y="142" width="150" height="44" rx="9"/><text class="txt" x="225" y="162" text-anchor="middle">translation unit</text><text class="lbl" x="225" y="179" text-anchor="middle">main.c + .h</text><rect class="box c28-hot" x="350" y="10" width="120" height="44" rx="9"/><text class="txt c28-mono" x="410" y="37" text-anchor="middle">intarray.o</text><rect class="box" x="350" y="142" width="120" height="44" rx="9"/><text class="txt c28-mono" x="410" y="169" text-anchor="middle">main.o</text><rect class="box" x="510" y="76" width="100" height="44" rx="9"/><text class="txt" x="560" y="103" text-anchor="middle">linker</text><rect class="box" x="640" y="76" width="80" height="44" rx="9"/><text class="txt c28-mono" x="680" y="96" text-anchor="middle">app</text><text class="lbl" x="680" y="113" text-anchor="middle">executable</text><path class="line" d="M112 32 L141.0 32.0"/><polygon class="ah" points="148,32 140.0,36.5 140.0,27.5"/><path class="line" d="M112 164 L141.0 164.0"/><polygon class="ah" points="148,164 140.0,168.5 140.0,159.5"/><path class="line c28-dash" d="M225 80 L225.0 63.0"/><polygon class="ah c28-dash" points="225,56 229.5,64.0 220.5,64.0"/><path class="line c28-dash" d="M225 116 L225.0 133.0"/><polygon class="ah c28-dash" points="225,140 220.5,132.0 229.5,132.0"/><text class="lbl c28-mono" x="232" y="134">#include</text><path class="line" d="M302 32 L341.0 32.0"/><polygon class="ah" points="348,32 340.0,36.5 340.0,27.5"/><path class="line" d="M302 164 L341.0 164.0"/><polygon class="ah" points="348,164 340.0,168.5 340.0,159.5"/><text class="lbl c28-mono" x="325" y="24" text-anchor="middle">-c</text><text class="lbl c28-mono" x="325" y="156" text-anchor="middle">-c</text><path class="line" d="M472 40 L510.6 71.6"/><polygon class="ah" points="516,76 507.0,74.4 512.7,67.5"/><path class="line" d="M472 156 L510.6 124.4"/><polygon class="ah" points="516,120 512.7,128.5 507.0,121.6"/><path class="line" d="M612 98 L631.0 98.0"/><polygon class="ah" points="638,98 630.0,102.5 630.0,93.5"/></svg><p class="ds-deck__stepnote"><code>gcc -c intarray.c</code>: the definitions of <code>intarray_push</code> and the rest end up in <code>intarray.o</code>.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 196" role="img" aria-label="intarray.c and main.c are compiled as separate translation units; the linker joins the two object files into app" style="max-width:700px"><rect class="box" x="0" y="10" width="110" height="44" rx="9"/><text class="txt c28-mono" x="55" y="37" text-anchor="middle">intarray.c</text><rect class="box" x="0" y="142" width="110" height="44" rx="9"/><text class="txt c28-mono" x="55" y="169" text-anchor="middle">main.c</text><rect class="box" x="150" y="81" width="150" height="34" rx="9"/><text class="txt c28-mono" x="225" y="103" text-anchor="middle">intarray.h</text><rect class="box" x="150" y="10" width="150" height="44" rx="9"/><text class="txt" x="225" y="30" text-anchor="middle">translation unit</text><text class="lbl" x="225" y="47" text-anchor="middle">intarray.c + .h</text><rect class="box c28-hot" x="150" y="142" width="150" height="44" rx="9"/><text class="txt" x="225" y="162" text-anchor="middle">translation unit</text><text class="lbl" x="225" y="179" text-anchor="middle">main.c + .h</text><rect class="box" x="350" y="10" width="120" height="44" rx="9"/><text class="txt c28-mono" x="410" y="37" text-anchor="middle">intarray.o</text><rect class="box c28-hot" x="350" y="142" width="120" height="44" rx="9"/><text class="txt c28-mono" x="410" y="169" text-anchor="middle">main.o</text><rect class="box" x="510" y="76" width="100" height="44" rx="9"/><text class="txt" x="560" y="103" text-anchor="middle">linker</text><rect class="box" x="640" y="76" width="80" height="44" rx="9"/><text class="txt c28-mono" x="680" y="96" text-anchor="middle">app</text><text class="lbl" x="680" y="113" text-anchor="middle">executable</text><path class="line" d="M112 32 L141.0 32.0"/><polygon class="ah" points="148,32 140.0,36.5 140.0,27.5"/><path class="line" d="M112 164 L141.0 164.0"/><polygon class="ah" points="148,164 140.0,168.5 140.0,159.5"/><path class="line c28-dash" d="M225 80 L225.0 63.0"/><polygon class="ah c28-dash" points="225,56 229.5,64.0 220.5,64.0"/><path class="line c28-dash" d="M225 116 L225.0 133.0"/><polygon class="ah c28-dash" points="225,140 220.5,132.0 229.5,132.0"/><text class="lbl c28-mono" x="232" y="134">#include</text><path class="line" d="M302 32 L341.0 32.0"/><polygon class="ah" points="348,32 340.0,36.5 340.0,27.5"/><path class="line" d="M302 164 L341.0 164.0"/><polygon class="ah" points="348,164 340.0,168.5 340.0,159.5"/><text class="lbl c28-mono" x="325" y="24" text-anchor="middle">-c</text><text class="lbl c28-mono" x="325" y="156" text-anchor="middle">-c</text><path class="line" d="M472 40 L510.6 71.6"/><polygon class="ah" points="516,76 507.0,74.4 512.7,67.5"/><path class="line" d="M472 156 L510.6 124.4"/><polygon class="ah" points="516,120 512.7,128.5 507.0,121.6"/><path class="line" d="M612 98 L631.0 98.0"/><polygon class="ah" points="638,98 630.0,102.5 630.0,93.5"/></svg><p class="ds-deck__stepnote"><code>gcc -c main.c</code>: <code>main.o</code> calls <code>intarray_push</code> but contains only a reference to it, still unresolved.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 196" role="img" aria-label="intarray.c and main.c are compiled as separate translation units; the linker joins the two object files into app" style="max-width:700px"><rect class="box" x="0" y="10" width="110" height="44" rx="9"/><text class="txt c28-mono" x="55" y="37" text-anchor="middle">intarray.c</text><rect class="box" x="0" y="142" width="110" height="44" rx="9"/><text class="txt c28-mono" x="55" y="169" text-anchor="middle">main.c</text><rect class="box" x="150" y="81" width="150" height="34" rx="9"/><text class="txt c28-mono" x="225" y="103" text-anchor="middle">intarray.h</text><rect class="box" x="150" y="10" width="150" height="44" rx="9"/><text class="txt" x="225" y="30" text-anchor="middle">translation unit</text><text class="lbl" x="225" y="47" text-anchor="middle">intarray.c + .h</text><rect class="box" x="150" y="142" width="150" height="44" rx="9"/><text class="txt" x="225" y="162" text-anchor="middle">translation unit</text><text class="lbl" x="225" y="179" text-anchor="middle">main.c + .h</text><rect class="box c28-hot" x="350" y="10" width="120" height="44" rx="9"/><text class="txt c28-mono" x="410" y="37" text-anchor="middle">intarray.o</text><rect class="box c28-hot" x="350" y="142" width="120" height="44" rx="9"/><text class="txt c28-mono" x="410" y="169" text-anchor="middle">main.o</text><rect class="box c28-hot" x="510" y="76" width="100" height="44" rx="9"/><text class="txt" x="560" y="103" text-anchor="middle">linker</text><rect class="box" x="640" y="76" width="80" height="44" rx="9"/><text class="txt c28-mono" x="680" y="96" text-anchor="middle">app</text><text class="lbl" x="680" y="113" text-anchor="middle">executable</text><path class="line" d="M112 32 L141.0 32.0"/><polygon class="ah" points="148,32 140.0,36.5 140.0,27.5"/><path class="line" d="M112 164 L141.0 164.0"/><polygon class="ah" points="148,164 140.0,168.5 140.0,159.5"/><path class="line c28-dash" d="M225 80 L225.0 63.0"/><polygon class="ah c28-dash" points="225,56 229.5,64.0 220.5,64.0"/><path class="line c28-dash" d="M225 116 L225.0 133.0"/><polygon class="ah c28-dash" points="225,140 220.5,132.0 229.5,132.0"/><text class="lbl c28-mono" x="232" y="134">#include</text><path class="line" d="M302 32 L341.0 32.0"/><polygon class="ah" points="348,32 340.0,36.5 340.0,27.5"/><path class="line" d="M302 164 L341.0 164.0"/><polygon class="ah" points="348,164 340.0,168.5 340.0,159.5"/><text class="lbl c28-mono" x="325" y="24" text-anchor="middle">-c</text><text class="lbl c28-mono" x="325" y="156" text-anchor="middle">-c</text><path class="line" d="M472 40 L510.6 71.6"/><polygon class="ah" points="516,76 507.0,74.4 512.7,67.5"/><path class="line" d="M472 156 L510.6 124.4"/><polygon class="ah" points="516,120 512.7,128.5 507.0,121.6"/><path class="line" d="M612 98 L631.0 98.0"/><polygon class="ah" points="638,98 630.0,102.5 630.0,93.5"/></svg><p class="ds-deck__stepnote">The linker matches each reference to the <b>one</b> definition with external linkage. <code>static</code> names never take part.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 196" role="img" aria-label="intarray.c and main.c are compiled as separate translation units; the linker joins the two object files into app" style="max-width:700px"><rect class="box" x="0" y="10" width="110" height="44" rx="9"/><text class="txt c28-mono" x="55" y="37" text-anchor="middle">intarray.c</text><rect class="box" x="0" y="142" width="110" height="44" rx="9"/><text class="txt c28-mono" x="55" y="169" text-anchor="middle">main.c</text><rect class="box" x="150" y="81" width="150" height="34" rx="9"/><text class="txt c28-mono" x="225" y="103" text-anchor="middle">intarray.h</text><rect class="box" x="150" y="10" width="150" height="44" rx="9"/><text class="txt" x="225" y="30" text-anchor="middle">translation unit</text><text class="lbl" x="225" y="47" text-anchor="middle">intarray.c + .h</text><rect class="box" x="150" y="142" width="150" height="44" rx="9"/><text class="txt" x="225" y="162" text-anchor="middle">translation unit</text><text class="lbl" x="225" y="179" text-anchor="middle">main.c + .h</text><rect class="box" x="350" y="10" width="120" height="44" rx="9"/><text class="txt c28-mono" x="410" y="37" text-anchor="middle">intarray.o</text><rect class="box" x="350" y="142" width="120" height="44" rx="9"/><text class="txt c28-mono" x="410" y="169" text-anchor="middle">main.o</text><rect class="box" x="510" y="76" width="100" height="44" rx="9"/><text class="txt" x="560" y="103" text-anchor="middle">linker</text><rect class="box c28-hot" x="640" y="76" width="80" height="44" rx="9"/><text class="txt c28-mono" x="680" y="96" text-anchor="middle">app</text><text class="lbl" x="680" y="113" text-anchor="middle">executable</text><path class="line" d="M112 32 L141.0 32.0"/><polygon class="ah" points="148,32 140.0,36.5 140.0,27.5"/><path class="line" d="M112 164 L141.0 164.0"/><polygon class="ah" points="148,164 140.0,168.5 140.0,159.5"/><path class="line c28-dash" d="M225 80 L225.0 63.0"/><polygon class="ah c28-dash" points="225,56 229.5,64.0 220.5,64.0"/><path class="line c28-dash" d="M225 116 L225.0 133.0"/><polygon class="ah c28-dash" points="225,140 220.5,132.0 229.5,132.0"/><text class="lbl c28-mono" x="232" y="134">#include</text><path class="line" d="M302 32 L341.0 32.0"/><polygon class="ah" points="348,32 340.0,36.5 340.0,27.5"/><path class="line" d="M302 164 L341.0 164.0"/><polygon class="ah" points="348,164 340.0,168.5 340.0,159.5"/><text class="lbl c28-mono" x="325" y="24" text-anchor="middle">-c</text><text class="lbl c28-mono" x="325" y="156" text-anchor="middle">-c</text><path class="line" d="M472 40 L510.6 71.6"/><polygon class="ah" points="516,76 507.0,74.4 512.7,67.5"/><path class="line" d="M472 156 L510.6 124.4"/><polygon class="ah" points="516,120 512.7,128.5 507.0,121.6"/><path class="line" d="M612 98 L631.0 98.0"/><polygon class="ah" points="638,98 630.0,102.5 630.0,93.5"/></svg><p class="ds-deck__stepnote">The result is <code>app</code>. Change only <code>main.c</code> and only <code>main.o</code> is rebuilt before the link.</p></div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="The Classic Multiple-Definition Error" data-section="Linkage">
+          <p class="ds-deck__kicker">Linkage</p>
+          <h2>The Classic Multiple-Definition Error</h2>
+          <div>
+            <div>
+              <p class="c28-lbl"><span class="c28-no">Wrong</span>: a definition in a header</p>
+<pre class="c28-sm"><span class="cm">/* config.h — WRONG */</span>
+<span class="kw">int</span> verbose = 0;            <span class="cm">/* a DEFINITION in a header */</span></pre>
+<pre class="c28-con">/usr/bin/ld: multiple definition of `verbose'</pre>
+            </div>
+            <div>
+              <p class="c28-lbl"><span class="c28-ok">Right</span>: declare in the header, define once</p>
+<pre class="c28-sm"><span class="cm">/* config.h */</span>
+<span class="kw">extern</span> <span class="kw">int</span> verbose;         <span class="cm">/* declaration: this exists somewhere */</span>
+
+<span class="cm">/* config.c */</span>
+<span class="kw">int</span> verbose = 0;            <span class="cm">/* the single definition */</span></pre>
+            </div>
+          </div>
+          <ul class="ds-deck__small c28-gap">
+            <li>Every source file that includes the header gets its own definition, and the linker finds several of one external name.</li>
+            <li><strong>Headers declare; exactly one source file defines.</strong></li>
+          </ul>
+        </section>
+
+        <!-- ============ OPAQUE ============ -->
+        <section class="ds-deck__slide" data-title="Opaque Pointers" data-section="Information Hiding">
+          <p class="ds-deck__kicker">Information Hiding</p>
+          <h2>Opaque Pointers: A Name Without a Layout</h2>
+          <div>
+<pre class="c28-sm"><span class="cm">/* buffer.h — the caller sees a name, not a layout */</span>
+<span class="kw">#include</span> &lt;stddef.h&gt;
+<span class="kw">#include</span> &lt;stdbool.h&gt;
+
+<span class="kw">typedef</span> <span class="kw">struct</span> Buffer Buffer;      <span class="cm">/* incomplete type */</span>
+
+Buffer *buffer_create(<span class="kw">size_t</span> capacity);
+<span class="kw">void</span>    buffer_destroy(Buffer *b);
+<span class="kw">bool</span>    buffer_append(Buffer *b, <span class="kw">int</span> value);
+<span class="kw">size_t</span>  buffer_count(<span class="kw">const</span> Buffer *b);</pre>
+<pre class="c28-sm"><span class="cm">/* buffer.c — the definition lives here and nowhere else */</span>
+<span class="kw">struct</span> Buffer {
+    <span class="kw">int</span>    *data;
+    <span class="kw">size_t</span>  count;
+    <span class="kw">size_t</span>  capacity;
+};</pre>
+          </div>
+          <ul class="ds-deck__small c28-gap">
+            <li>A header that exposes a struct lets callers reach inside, and once they do, the layout can never change.</li>
+            <li>With an <strong>incomplete type</strong>, callers can hold a <code>Buffer *</code> and pass it around, but cannot declare a <code>Buffer</code>, see the members, or depend on the size.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="The Header Is the Boundary" data-section="Information Hiding">
+          <p class="ds-deck__kicker">Information Hiding</p>
+          <h2>The Header Is the Boundary</h2>
+          <div class="c28-fig">
+<svg class="ds-svg" viewBox="0 0 640 176" role="img" aria-label="The header shows callers a name; the structure definition stays in the source file" style="max-width:600px">
+<path class="axis c28-dash" d="M320 8 L320 150"/>
+<text class="txt" x="160" y="20" text-anchor="middle">what the caller sees</text>
+<text class="txt" x="480" y="20" text-anchor="middle">what the library knows</text>
+<rect class="box" x="40" y="34" width="240" height="34" rx="6"/>
+<text class="lbl c28-mono" x="160" y="56" text-anchor="middle">typedef struct Buffer Buffer;</text>
+<text class="lbl" x="160" y="86" text-anchor="middle">a name, no layout</text>
+<text class="lbl c28-mono" x="160" y="108" text-anchor="middle">buffer_create(...)</text>
+<text class="lbl c28-mono" x="160" y="124" text-anchor="middle">buffer_append(...)</text>
+<text class="lbl c28-mono" x="160" y="140" text-anchor="middle">buffer_destroy(...)</text>
+<rect class="box" x="360" y="34" width="240" height="92" rx="6"/>
+<text class="lbl c28-mono" x="480" y="54" text-anchor="middle">struct Buffer {</text>
+<text class="lbl c28-mono" x="480" y="72" text-anchor="middle">int *data;</text>
+<text class="lbl c28-mono" x="480" y="89" text-anchor="middle">size_t count;</text>
+<text class="lbl c28-mono" x="480" y="106" text-anchor="middle">size_t capacity;</text>
+<text class="lbl c28-mono" x="480" y="121" text-anchor="middle">};</text>
+<text class="lbl" x="480" y="146" text-anchor="middle">change it freely: nobody can depend on it</text>
+<text class="lbl c28-mono" x="320" y="170" text-anchor="middle">buffer.h</text>
+</svg>
+          </div>
+          <table class="ds-deck__table c28-tbl">
+            <thead><tr><th>Exposed struct</th><th>Opaque pointer</th></tr></thead>
+            <tbody>
+              <tr><td>Caller can allocate on the stack</td><td>Must call <code>create</code></td></tr>
+              <tr><td>Direct member access; fast</td><td>Accessor functions</td></tr>
+              <tr><td>Layout is frozen forever; any change recompiles all callers</td><td>Free to change; callers unaffected</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <!-- ============ WORKED EXAMPLE ============ -->
+        <section class="ds-deck__slide" data-title="Worked Example: intarray.h" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example · The growable array as a module</p>
+          <h2><code>intarray.h</code>: The Public Interface</h2>
+          <pre class="c28-sm"><span class="kw">#ifndef</span> INTARRAY_H
+<span class="kw">#define</span> INTARRAY_H
+
+<span class="kw">#include</span> &lt;stddef.h&gt;
+<span class="kw">#include</span> &lt;stdbool.h&gt;
+
+<span class="kw">typedef</span> <span class="kw">struct</span> IntArray IntArray;     <span class="cm">/* opaque: no layout exposed */</span>
+
+IntArray *intarray_create(<span class="kw">size_t</span> initial_capacity);
+<span class="kw">void</span>      intarray_destroy(IntArray *a);
+
+<span class="kw">bool</span>      intarray_push(IntArray *a, <span class="kw">int</span> value);
+<span class="kw">bool</span>      intarray_get(<span class="kw">const</span> IntArray *a, <span class="kw">size_t</span> index, <span class="kw">int</span> *out);
+<span class="kw">size_t</span>    intarray_count(<span class="kw">const</span> IntArray *a);
+<span class="kw">size_t</span>    intarray_capacity(<span class="kw">const</span> IntArray *a);
+<span class="kw">void</span>      intarray_clear(IntArray *a);
+
+<span class="kw">#endif</span> <span class="cm">/* INTARRAY_H */</span></pre>
+            <div>
+              <p class="c28-lbl">The comment above the guard states</p>
+              <ul class="ds-deck__small c28-gap">
+                <li><b>Error contract:</b> functions returning <code>bool</code> give <code>true</code> on success; on failure the array is unchanged and usable.</li>
+                <li><b>Ownership:</b> the handle from <code>intarray_create</code> goes to <code>intarray_destroy</code> exactly once; no other function frees anything.</li>
+                <li>Three files: this header, <code>intarray.c</code>, and <code>main.c</code>. Week 29 compiles the same structure into a library.</li>
+              </ul>
+            </div>
+          
+        </section>
+
+        <section class="ds-deck__slide" data-title="intarray.c: Hidden State" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example</p>
+          <h2><code>intarray.c</code>: Hidden State and a Static Helper</h2>
+          <pre class="c28-sm"><span class="kw">#define</span> DEFAULT_CAPACITY 4          <span class="cm">/* internal: not in the header */</span>
+
+<span class="kw">struct</span> IntArray {                   <span class="cm">/* the definition lives only here */</span>
+    <span class="kw">int</span>    *data;
+    <span class="kw">size_t</span>  count;
+    <span class="kw">size_t</span>  capacity;
+};
+
+<span class="cm">/* static: invisible outside this file, no link-time collisions */</span>
+<span class="kw">static</span> <span class="kw">bool</span> grow(IntArray *a)
+{
+    <span class="kw">size_t</span> bigger = a-&gt;capacity * 2;
+    <span class="kw">int</span> *moved = realloc(a-&gt;data, bigger * <span class="kw">sizeof</span> *moved);
+    <span class="kw">if</span> (moved == NULL) {
+        <span class="kw">return</span> false;               <span class="cm">/* a-&gt;data still valid */</span>
+    }
+    a-&gt;data = moved;
+    a-&gt;capacity = bigger;
+    <span class="kw">return</span> true;
+}</pre>
+            <ul class="ds-deck__small c28-gap">
+              <li>The file's first line (above, not shown) includes its own header, which proves the header compiles on its own.</li>
+              <li><code>DEFAULT_CAPACITY</code> and the struct definition are internal: they exist only here.</li>
+              <li><code>grow</code> is <code>static</code>: invisible outside this file, so it cannot collide at link time.</li>
+              <li>If <code>realloc</code> fails, <code>a-&gt;data</code> is still valid and the array is unchanged, as the contract promises.</li>
+            </ul>
+          
+        </section>
+
+        <section class="ds-deck__slide" data-title="intarray.c: Creating" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example</p>
+          <h2><code>intarray.c</code>: Creating an Array</h2>
+          <pre class="c28-sm">IntArray *intarray_create(<span class="kw">size_t</span> initial_capacity)
+{
+    <span class="kw">if</span> (initial_capacity == 0) {
+        initial_capacity = DEFAULT_CAPACITY;
+    }
+
+    IntArray *a = malloc(<span class="kw">sizeof</span> *a);
+    <span class="kw">if</span> (a == NULL) {
+        <span class="kw">return</span> NULL;
+    }
+    a-&gt;data = malloc(initial_capacity * <span class="kw">sizeof</span> *a-&gt;data);
+    <span class="kw">if</span> (a-&gt;data == NULL) {
+        free(a);                    <span class="cm">/* release what we got */</span>
+        <span class="kw">return</span> NULL;
+    }
+    a-&gt;count = 0;
+    a-&gt;capacity = initial_capacity;
+    <span class="kw">return</span> a;
+}</pre>
+            <ul class="ds-deck__small c28-gap">
+              <li>Two acquisitions: the struct, then its data.</li>
+              <li>If the second fails, the first is released before returning: last week's rule, <strong>release exactly what you got</strong>.</li>
+              <li>The caller receives either a fully built array or <code>NULL</code>, never something half-made.</li>
+            </ul>
+          
+        </section>
+
+        <section class="ds-deck__slide" data-title="intarray.c: The Rest" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example</p>
+          <h2><code>intarray.c</code>: Destroying and Reading</h2>
+          <pre class="c28-sm"><span class="kw">void</span> intarray_destroy(IntArray *a)
+{
+    <span class="kw">if</span> (a == NULL) {
+        <span class="kw">return</span>;                     <span class="cm">/* destroy(NULL) is safe, like free */</span>
+    }
+    free(a-&gt;data);
+    free(a);
+}
+
+<span class="kw">bool</span> intarray_get(<span class="kw">const</span> IntArray *a, <span class="kw">size_t</span> index, <span class="kw">int</span> *out)
+{
+    assert(a != NULL &amp;&amp; out != NULL);
+    <span class="kw">if</span> (index &gt;= a-&gt;count) {
+        <span class="kw">return</span> false;
+    }
+    *out = a-&gt;data[index];
+    <span class="kw">return</span> true;
+}
+
+<span class="kw">size_t</span> intarray_count(<span class="kw">const</span> IntArray *a)    { assert(a); <span class="kw">return</span> a-&gt;count; }
+<span class="kw">size_t</span> intarray_capacity(<span class="kw">const</span> IntArray *a) { assert(a); <span class="kw">return</span> a-&gt;capacity; }
+<span class="kw">void</span>   intarray_clear(IntArray *a)          { assert(a); a-&gt;count = 0; }</pre>
+            <ul class="ds-deck__small c28-gap">
+              <li><code>intarray_destroy(NULL)</code> is safe, like <code>free(NULL)</code>.</li>
+              <li><code>intarray_get</code> refuses an index out of range and writes <code>*out</code> only on success.</li>
+              <li>Null handles are asserted: passing one is a programmer error.</li>
+              <li>The accessors are the only way callers can learn <code>count</code> and <code>capacity</code>.</li>
+            </ul>
+          
+        </section>
+
+        <section class="ds-deck__slide" data-title="Code Trace: Pushing Nine Squares" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example · Step through the code</p>
+          <h2>Code Trace: Pushing Nine Squares</h2>
+          <div class="ds-trace c28-trace c28-side c28-tight">
+            
+<pre class="ds-trace__code"><span class="kw">static</span> <span class="kw">bool</span> grow(IntArray *a)
+{
+    <span class="kw">size_t</span> bigger = a-&gt;capacity * 2;
+    <span class="kw">int</span> *moved = realloc(a-&gt;data, bigger * <span class="kw">sizeof</span> *moved);
+    <span class="kw">if</span> (moved == NULL) {
+        <span class="kw">return</span> false;               <span class="cm">/* a-&gt;data still valid */</span>
+    }
+    a-&gt;data = moved;
+    a-&gt;capacity = bigger;
+    <span class="kw">return</span> true;
+}
+
+<span class="kw">bool</span> intarray_push(IntArray *a, <span class="kw">int</span> value)
+{
+    assert(a != NULL);
+    <span class="kw">if</span> (a-&gt;count == a-&gt;capacity &amp;&amp; !grow(a)) {
+        <span class="kw">return</span> false;
+    }
+    a-&gt;data[a-&gt;count++] = value;
+    <span class="kw">return</span> true;
+}</pre>
+            <div class="ds-trace__col">
+              <div class="ds-trace__vars"></div><div class="ds-trace__stack"></div>
+              <div class="ds-deck__steps">
+              <div class="ds-deck__step" data-line="13,15" data-vars="value=1; a-&gt;count=0; a-&gt;capacity=2" data-stack="main() | intarray_push(a, 1)"><svg class="ds-svg" viewBox="0 0 290 96" role="img" aria-label="One slot per unit of capacity, with the values written so far" style="max-width:290px"><text class="lbl" x="4" y="13">count = 0 · capacity = 2</text><rect class="box-empty" x="4" y="22" width="34" height="28"/><rect class="box-empty" x="38" y="22" width="34" height="28"/></svg><p class="ds-deck__stepnote"><code>intarray_create(2)</code> gave two slots. The loop calls <code>intarray_push(a, 1)</code>.</p></div>
+              <div class="ds-deck__step" data-line="16" data-vars="value=1; a-&gt;count=0; a-&gt;capacity=2" data-stack="main() | intarray_push(a, 1)"><svg class="ds-svg" viewBox="0 0 290 96" role="img" aria-label="One slot per unit of capacity, with the values written so far" style="max-width:290px"><text class="lbl" x="4" y="13">count = 0 · capacity = 2</text><rect class="box-empty" x="4" y="22" width="34" height="28"/><rect class="box-empty" x="38" y="22" width="34" height="28"/></svg><p class="ds-deck__stepnote"><code>count == capacity</code> is <code>0 == 2</code>: false, so <code>grow</code> is not called.</p></div>
+              <div class="ds-deck__step" data-line="19,20" data-vars="value=1; a-&gt;count=1; a-&gt;capacity=2" data-stack="main() | intarray_push(a, 1)"><svg class="ds-svg" viewBox="0 0 290 96" role="img" aria-label="One slot per unit of capacity, with the values written so far" style="max-width:290px"><text class="lbl" x="4" y="13">count = 1 · capacity = 2</text><rect class="box c28-hot" x="4" y="22" width="34" height="28"/><text class="lbl c28-mono c28-val" x="21" y="41" text-anchor="middle">1</text><rect class="box-empty" x="38" y="22" width="34" height="28"/></svg><p class="ds-deck__stepnote"><code>a-&gt;data[0] = 1</code>, then <code>count</code> becomes 1.</p></div>
+              <div class="ds-deck__step" data-line="19,20" data-vars="value=4; a-&gt;count=2; a-&gt;capacity=2" data-stack="main() | intarray_push(a, 4)"><svg class="ds-svg" viewBox="0 0 290 96" role="img" aria-label="One slot per unit of capacity, with the values written so far" style="max-width:290px"><text class="lbl" x="4" y="13">count = 2 · capacity = 2</text><rect class="box" x="4" y="22" width="34" height="28"/><text class="lbl c28-mono c28-val" x="21" y="41" text-anchor="middle">1</text><rect class="box c28-hot" x="38" y="22" width="34" height="28"/><text class="lbl c28-mono c28-val" x="55" y="41" text-anchor="middle">4</text></svg><p class="ds-deck__stepnote">The same path for 4: <code>data[1] = 4</code>. The array is now full.</p></div>
+              <div class="ds-deck__step" data-line="16" data-vars="value=9; a-&gt;count=2; a-&gt;capacity=2" data-stack="main() | intarray_push(a, 9) | grow(a)"><svg class="ds-svg" viewBox="0 0 290 96" role="img" aria-label="One slot per unit of capacity, with the values written so far" style="max-width:290px"><text class="lbl" x="4" y="13">count = 2 · capacity = 2</text><rect class="box" x="4" y="22" width="34" height="28"/><text class="lbl c28-mono c28-val" x="21" y="41" text-anchor="middle">1</text><rect class="box" x="38" y="22" width="34" height="28"/><text class="lbl c28-mono c28-val" x="55" y="41" text-anchor="middle">4</text></svg><p class="ds-deck__stepnote">Pushing 9: <code>2 == 2</code>, so <code>grow(a)</code> is called.</p></div>
+              <div class="ds-deck__step" data-line="3,4" data-vars="value=9; a-&gt;count=2; a-&gt;capacity=2; bigger=4" data-stack="main() | intarray_push(a, 9) | grow(a)"><svg class="ds-svg" viewBox="0 0 290 96" role="img" aria-label="One slot per unit of capacity, with the values written so far" style="max-width:290px"><text class="lbl" x="4" y="13">count = 2 · capacity = 4</text><rect class="box" x="4" y="22" width="34" height="28"/><text class="lbl c28-mono c28-val" x="21" y="41" text-anchor="middle">1</text><rect class="box" x="38" y="22" width="34" height="28"/><text class="lbl c28-mono c28-val" x="55" y="41" text-anchor="middle">4</text><rect class="box-empty" x="72" y="22" width="34" height="28"/><rect class="box-empty" x="106" y="22" width="34" height="28"/></svg><p class="ds-deck__stepnote"><code>bigger = 4</code>; <code>realloc</code> returns a block of four ints, with 1 and 4 copied over.</p></div>
+              <div class="ds-deck__step" data-line="8,9,10" data-vars="value=9; a-&gt;count=2; a-&gt;capacity=4; bigger=4" data-stack="main() | intarray_push(a, 9) | grow(a)"><svg class="ds-svg" viewBox="0 0 290 96" role="img" aria-label="One slot per unit of capacity, with the values written so far" style="max-width:290px"><text class="lbl" x="4" y="13">count = 2 · capacity = 4</text><rect class="box" x="4" y="22" width="34" height="28"/><text class="lbl c28-mono c28-val" x="21" y="41" text-anchor="middle">1</text><rect class="box" x="38" y="22" width="34" height="28"/><text class="lbl c28-mono c28-val" x="55" y="41" text-anchor="middle">4</text><rect class="box-empty" x="72" y="22" width="34" height="28"/><rect class="box-empty" x="106" y="22" width="34" height="28"/></svg><p class="ds-deck__stepnote">Only now, after success, are <code>data</code> and <code>capacity</code> updated. <code>grow</code> returns <code>true</code>.</p></div>
+              <div class="ds-deck__step" data-line="19,20" data-vars="value=9; a-&gt;count=3; a-&gt;capacity=4" data-stack="main() | intarray_push(a, 9)"><svg class="ds-svg" viewBox="0 0 290 96" role="img" aria-label="One slot per unit of capacity, with the values written so far" style="max-width:290px"><text class="lbl" x="4" y="13">count = 3 · capacity = 4</text><rect class="box" x="4" y="22" width="34" height="28"/><text class="lbl c28-mono c28-val" x="21" y="41" text-anchor="middle">1</text><rect class="box" x="38" y="22" width="34" height="28"/><text class="lbl c28-mono c28-val" x="55" y="41" text-anchor="middle">4</text><rect class="box c28-hot" x="72" y="22" width="34" height="28"/><text class="lbl c28-mono c28-val" x="89" y="41" text-anchor="middle">9</text><rect class="box-empty" x="106" y="22" width="34" height="28"/></svg><p class="ds-deck__stepnote">Back in <code>intarray_push</code>: <code>data[2] = 9</code>, <code>count</code> becomes 3.</p></div>
+              <div class="ds-deck__step" data-line="19,20" data-vars="value=16; a-&gt;count=4; a-&gt;capacity=4" data-stack="main() | intarray_push(a, 16)"><svg class="ds-svg" viewBox="0 0 290 96" role="img" aria-label="One slot per unit of capacity, with the values written so far" style="max-width:290px"><text class="lbl" x="4" y="13">count = 4 · capacity = 4</text><rect class="box" x="4" y="22" width="34" height="28"/><text class="lbl c28-mono c28-val" x="21" y="41" text-anchor="middle">1</text><rect class="box" x="38" y="22" width="34" height="28"/><text class="lbl c28-mono c28-val" x="55" y="41" text-anchor="middle">4</text><rect class="box" x="72" y="22" width="34" height="28"/><text class="lbl c28-mono c28-val" x="89" y="41" text-anchor="middle">9</text><rect class="box c28-hot" x="106" y="22" width="34" height="28"/><text class="lbl c28-mono c28-val" x="123" y="41" text-anchor="middle">16</text></svg><p class="ds-deck__stepnote">16 fits without growing. Full again.</p></div>
+              <div class="ds-deck__step" data-line="9,19" data-vars="value=25; a-&gt;count=5; a-&gt;capacity=8" data-stack="main() | intarray_push(a, 25)"><svg class="ds-svg" viewBox="0 0 290 96" role="img" aria-label="One slot per unit of capacity, with the values written so far" style="max-width:290px"><text class="lbl" x="4" y="13">count = 5 · capacity = 8</text><rect class="box" x="4" y="22" width="34" height="28"/><text class="lbl c28-mono c28-val" x="21" y="41" text-anchor="middle">1</text><rect class="box" x="38" y="22" width="34" height="28"/><text class="lbl c28-mono c28-val" x="55" y="41" text-anchor="middle">4</text><rect class="box" x="72" y="22" width="34" height="28"/><text class="lbl c28-mono c28-val" x="89" y="41" text-anchor="middle">9</text><rect class="box" x="106" y="22" width="34" height="28"/><text class="lbl c28-mono c28-val" x="123" y="41" text-anchor="middle">16</text><rect class="box c28-hot" x="140" y="22" width="34" height="28"/><text class="lbl c28-mono c28-val" x="157" y="41" text-anchor="middle">25</text><rect class="box-empty" x="174" y="22" width="34" height="28"/><rect class="box-empty" x="208" y="22" width="34" height="28"/><rect class="box-empty" x="242" y="22" width="34" height="28"/></svg><p class="ds-deck__stepnote">25: <code>4 == 4</code>, <code>grow</code> doubles the capacity to 8, then <code>data[4] = 25</code>.</p></div>
+              <div class="ds-deck__step" data-line="19,20" data-vars="value=64; a-&gt;count=8; a-&gt;capacity=8" data-stack="main() | intarray_push(a, 64)"><svg class="ds-svg" viewBox="0 0 290 96" role="img" aria-label="One slot per unit of capacity, with the values written so far" style="max-width:290px"><text class="lbl" x="4" y="13">count = 8 · capacity = 8</text><rect class="box" x="4" y="22" width="34" height="28"/><text class="lbl c28-mono c28-val" x="21" y="41" text-anchor="middle">1</text><rect class="box" x="38" y="22" width="34" height="28"/><text class="lbl c28-mono c28-val" x="55" y="41" text-anchor="middle">4</text><rect class="box" x="72" y="22" width="34" height="28"/><text class="lbl c28-mono c28-val" x="89" y="41" text-anchor="middle">9</text><rect class="box" x="106" y="22" width="34" height="28"/><text class="lbl c28-mono c28-val" x="123" y="41" text-anchor="middle">16</text><rect class="box" x="140" y="22" width="34" height="28"/><text class="lbl c28-mono c28-val" x="157" y="41" text-anchor="middle">25</text><rect class="box" x="174" y="22" width="34" height="28"/><text class="lbl c28-mono c28-val" x="191" y="41" text-anchor="middle">36</text><rect class="box" x="208" y="22" width="34" height="28"/><text class="lbl c28-mono c28-val" x="225" y="41" text-anchor="middle">49</text><rect class="box c28-hot" x="242" y="22" width="34" height="28"/><text class="lbl c28-mono c28-val" x="259" y="41" text-anchor="middle">64</text></svg><p class="ds-deck__stepnote">36, 49 and 64 fit without growing.</p></div>
+              <div class="ds-deck__step" data-line="9,19" data-vars="value=81; a-&gt;count=9; a-&gt;capacity=16" data-stack="main() | intarray_push(a, 81)"><svg class="ds-svg" viewBox="0 0 290 96" role="img" aria-label="One slot per unit of capacity, with the values written so far" style="max-width:290px"><text class="lbl" x="4" y="13">count = 9 · capacity = 16</text><rect class="box" x="4" y="22" width="34" height="28"/><text class="lbl c28-mono c28-val" x="21" y="41" text-anchor="middle">1</text><rect class="box" x="38" y="22" width="34" height="28"/><text class="lbl c28-mono c28-val" x="55" y="41" text-anchor="middle">4</text><rect class="box" x="72" y="22" width="34" height="28"/><text class="lbl c28-mono c28-val" x="89" y="41" text-anchor="middle">9</text><rect class="box" x="106" y="22" width="34" height="28"/><text class="lbl c28-mono c28-val" x="123" y="41" text-anchor="middle">16</text><rect class="box" x="140" y="22" width="34" height="28"/><text class="lbl c28-mono c28-val" x="157" y="41" text-anchor="middle">25</text><rect class="box" x="174" y="22" width="34" height="28"/><text class="lbl c28-mono c28-val" x="191" y="41" text-anchor="middle">36</text><rect class="box" x="208" y="22" width="34" height="28"/><text class="lbl c28-mono c28-val" x="225" y="41" text-anchor="middle">49</text><rect class="box" x="242" y="22" width="34" height="28"/><text class="lbl c28-mono c28-val" x="259" y="41" text-anchor="middle">64</text><rect class="box c28-hot" x="4" y="58" width="34" height="28"/><text class="lbl c28-mono c28-val" x="21" y="77" text-anchor="middle">81</text><rect class="box-empty" x="38" y="58" width="34" height="28"/><rect class="box-empty" x="72" y="58" width="34" height="28"/><rect class="box-empty" x="106" y="58" width="34" height="28"/><rect class="box-empty" x="140" y="58" width="34" height="28"/><rect class="box-empty" x="174" y="58" width="34" height="28"/><rect class="box-empty" x="208" y="58" width="34" height="28"/><rect class="box-empty" x="242" y="58" width="34" height="28"/></svg><p class="ds-deck__stepnote">81: <code>8 == 8</code>, capacity 16. Final state: <code>count = 9, capacity = 16</code>, exactly what the program prints.</p></div>
+            </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="main.c: A Caller That Cannot See Inside" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example</p>
+          <h2><code>main.c</code>: A Caller That Cannot See Inside</h2>
+<pre class="c28-sm"><span class="kw">#include</span> "intarray.h"
+<span class="kw">#include</span> &lt;stdio.h&gt;
+<span class="kw">#include</span> &lt;stdlib.h&gt;
+<span class="cm">/* A debug macro that reports the expression it evaluated. */</span>
+<span class="kw">#define</span> TRACE(expr) \
+    fprintf(stderr, "%s:%d: %s = %zu\n", __FILE__, __LINE__, #expr, (<span class="kw">size_t</span>)(expr))
+<span class="kw">int</span> main(<span class="kw">void</span>)
+{
+    printf("compiled against C standard %ld\n", __STDC_VERSION__);
+    IntArray *a = intarray_create(2);
+    <span class="kw">if</span> (a == NULL) {
+        fprintf(stderr, "out of memory\n");
+        <span class="kw">return</span> EXIT_FAILURE;
+    }
+    <span class="kw">for</span> (<span class="kw">int</span> i = 1; i &lt;= 9; i++) {
+        <span class="kw">if</span> (!intarray_push(a, i * i)) {
+            fprintf(stderr, "push failed\n");
+            intarray_destroy(a);
+            <span class="kw">return</span> EXIT_FAILURE;
+        }
+    }</pre>
+          <p class="ds-deck__foot">Shown without blank lines. <code>TRACE</code> uses <code>#expr</code>, <code>__FILE__</code>, and <code>__LINE__</code>, introduced with stringification.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="main.c: Reading Back" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example</p>
+          <h2><code>main.c</code>: Reading Back Through the Interface</h2>
+          <div>
+<pre class="c28-sm">    printf("count = %zu, capacity = %zu\n",
+           intarray_count(a), intarray_capacity(a));
+    printf("contents:");
+    <span class="kw">for</span> (<span class="kw">size_t</span> i = 0; i &lt; intarray_count(a); i++) {
+        <span class="kw">int</span> value;
+        <span class="kw">if</span> (intarray_get(a, i, &amp;value)) {
+            printf(" %d", value);
+        }
+    }
+    putchar('\n');
+    <span class="kw">int</span> value;
+    printf("index 99 -&gt; %s\n",
+           intarray_get(a, 99, &amp;value) ? "value" : "refused");
+    TRACE(intarray_count(a));
+    intarray_destroy(a);
+    intarray_destroy(NULL);        <span class="cm">/* documented as safe */</span>
+    <span class="kw">return</span> EXIT_SUCCESS;
+}</pre>
+          <div class="ds-deck__two c28-two c28-gap">
+            <div>
+              <p class="c28-lbl">Output</p>
+<pre class="c28-con">compiled against C standard 201710
+count = 9, capacity = 16
+contents: 1 4 9 16 25 36 49 64 81
+index 99 -&gt; refused
+main.c:44: intarray_count(a) = 9</pre>
+            </div>
+            <ul class="ds-deck__small">
+                <li>Index 99 is refused, not read out of bounds.</li>
+                <li>The last line comes from <code>TRACE</code> on <code>stderr</code>.</li>
+              </ul>
+          </div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Building It" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example</p>
+          <h2>Building It: Two Compilations, One Link</h2>
+<pre class="c28-big">gcc -std=c17 -Wall -Wextra -g -fsanitize=address -c intarray.c -o intarray.o
+gcc -std=c17 -Wall -Wextra -g -fsanitize=address -c main.c     -o main.o
+gcc -fsanitize=address intarray.o main.o -o app
+./app</pre>
+          <ul class="c28-gap">
+            <li>Week 2's model, now with something to link.</li>
+            <li>Change only <code>main.c</code> and you recompile <strong>one file</strong> instead of the whole program. That is the practical reason projects are split at all.</li>
+            <li>Change the implementation (a linked structure, a new field) and rebuild <code>intarray.c</code> only: <code>main.o</code> does not even need recompiling.</li>
+            <li>Week 29 automates this with a Makefile.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Proving the Encapsulation" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example · Experiment</p>
+          <h2>Proving the Encapsulation</h2>
+          <p class="ds-deck__small">Add either commented-out line to <code>main.c</code>, after the <code>TRACE</code> call:</p>
+          <div class="ds-deck__two">
+            <div>
+<pre class="c28-sm">    IntArray local;</pre>
+<pre class="c28-con">main.c:45:14: <span class="c28-e">error</span>: variable has incomplete type 'IntArray' (aka 'struct IntArray')
+   45 |     IntArray local;
+      |              ^</pre>
+            </div>
+            <div>
+<pre class="c28-sm">    printf("%zu", a-&gt;count);</pre>
+<pre class="c28-con">main.c:45:20: <span class="c28-e">error</span>: incomplete definition of type 'IntArray' (aka 'struct IntArray')
+   45 |     printf("%zu", a-&gt;count);
+      |                   ~^</pre>
+            </div>
+          </div>
+          <p class="ds-deck__small c28-gap">Both are followed by <code><span class="c28-n">note</span>: forward declaration of 'struct IntArray'</code>, pointing into <code>intarray.h</code>. The caller genuinely cannot reach inside.</p>
+          <p class="ds-deck__foot">GCC: <code>error: storage size of 'local' isn't known</code> and <code>error: invalid use of incomplete typedef 'IntArray'</code>.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Provoking a Multiple Definition" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example · Experiment</p>
+          <h2>Provoking the Multiple-Definition Error</h2>
+          <p>Add <code>int shared_counter = 0;</code> to <code>intarray.h</code>, then compile both files and link:</p>
+<pre class="c28-con">lld-link: <span class="c28-e">error</span>: duplicate symbol: shared_counter
+&gt;&gt;&gt; defined at intarray.o
+&gt;&gt;&gt; defined at main.o</pre>
+          <ul class="c28-gap">
+            <li>Both translation units included the header, and both defined the variable. Both compilations succeed; only the <strong>linker</strong> sees the clash.</li>
+            <li>The fix: <code>extern int shared_counter;</code> in the header and <code>int shared_counter = 0;</code> in <code>intarray.c</code>. One declaration everywhere, one definition in exactly one place.</li>
+          </ul>
+          <p class="ds-deck__foot">GNU ld: <code>multiple definition of `shared_counter'; intarray.o:(.bss+0x0): first defined here</code>.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Seeing the Macro Pitfall" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example · Experiment</p>
+          <h2>Seeing the Macro Pitfall</h2>
+<pre class="c28-sm"><span class="kw">#define</span> SQUARE_BAD(x)  x * x
+<span class="kw">#define</span> SQUARE_OK(x)  ((x) * (x))
+<span class="kw">int</span> main(<span class="kw">void</span>)
+{
+    printf("bad:  %d\n", SQUARE_BAD(2 + 3));   <span class="cm">/* 11 */</span>
+    printf("good: %d\n", SQUARE_OK(2 + 3));    <span class="cm">/* 25 */</span>
+    <span class="kw">int</span> i = 3;
+    printf("%d\n", SQUARE_OK(i++));            <span class="cm">/* undefined: i modified twice, unsequenced */</span>
+    printf("i is now %d\n", i);                <span class="cm">/* often 5, but the behavior is undefined */</span></pre>
+          <div class="ds-deck__two c28-two c28-gap">
+            <div>
+              <p class="c28-lbl"><code>gcc -E</code>: what the compiler received</p>
+<pre class="c28-con">    printf("bad:  %d\n", 2 + 3 * 2 + 3);
+    printf("good: %d\n", ((2 + 3) * (2 + 3)));
+    printf("%d\n", ((i++) * (i++)));</pre>
+            </div>
+            <div>
+              <p class="c28-lbl">Output</p>
+<pre class="c28-con">bad:  11
+good: 25
+12
+i is now 5</pre>
+            </div>
+          </div>
+          <p class="ds-deck__foot">Clang warns: <code>multiple unsequenced modifications to 'i' [-Wunsequenced]</code>. Here it printed 12 and 5, but the behavior is undefined.</p>
+        </section>
+
+        <!-- ============ COMMON MISTAKES ============ -->
+        <section class="ds-deck__slide" data-title="Common Mistakes" data-section="Common Mistakes">
+          <p class="ds-deck__kicker">Common Mistakes</p>
+          <h2>Common Mistakes</h2>
+          <table class="ds-deck__table c28-tbl">
+            <thead><tr><th>Mistake</th><th>What happens</th><th>Fix</th></tr></thead>
+            <tbody>
+              <tr><td>Unparenthesized macro body or parameter</td><td>Precedence changes the meaning</td><td>Parenthesize both; prefer a function</td></tr>
+              <tr><td>A macro parameter used twice</td><td>Side effects happen twice</td><td>A <code>static inline</code> function</td></tr>
+              <tr><td>A definition in a header</td><td><code>multiple definition</code> at link time</td><td><code>extern</code> in the header, definition in one <code>.c</code></td></tr>
+              <tr><td>Missing include guard</td><td>Redefinition errors</td><td><code>#ifndef</code>/<code>#define</code>/<code>#endif</code>, or <code>#pragma once</code></td></tr>
+              <tr><td>No <code>static</code> on helpers</td><td>Names leak; collisions across files</td><td>Anything not in the header is <code>static</code></td></tr>
+              <tr><td>Exposing a struct callers depend on</td><td>Layout frozen; every change recompiles everything</td><td>Opaque pointer</td></tr>
+              <tr><td>Semicolon after a macro definition</td><td>It becomes part of the expansion</td><td><code>#define N 10</code>, not <code>#define N 10;</code></td></tr>
+              <tr><td>Large <code>#ifdef</code> blocks</td><td>Unbuilt branches never compile-checked</td><td>Keep them small; prefer a runtime <code>if</code></td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <!-- ============ TRY IT ============ -->
+        <section class="ds-deck__slide" data-title="Try It: Expand the Macros" data-section="Try It">
+          <p class="ds-deck__kicker">Try It</p>
+          <h2>Try It: Expand the Macros</h2>
+          <div class="ds-deck__two c28-two">
+<pre class="c28-sm"><span class="kw">#define</span> DOUBLE_BAD(x)  x + x
+<span class="kw">#define</span> DOUBLE_OK(x)   ((x) + (x))
+<span class="kw">#define</span> STR(x)         #x
+
+<span class="kw">int</span> main(<span class="kw">void</span>)
+{
+    printf("%d\n", 3 * DOUBLE_BAD(2));
+    printf("%d\n", 3 * DOUBLE_OK(2));
+    printf("%d\n", DOUBLE_BAD(1 + 1) * 2);
+    printf("%s\n", STR(1 + 2));
+    <span class="kw">return</span> 0;
+}</pre>
+            <ol class="ds-deck__small">
+              <li>Expand each macro by hand, as the preprocessor would.</li>
+              <li>What does the program print, line by line?</li>
+              <li>Which macro definition would you change, and how?</li>
+            </ol>
+          </div>
+          <details class="ds-deck__answers">
+            <summary>Show answers</summary>
+            <ol>
+              <li><code>3 * 2 + 2</code>, <code>3 * ((2) + (2))</code>, <code>1 + 1 + 1 + 1 * 2</code>, <code>"1 + 2"</code>.</li>
+              <li><code>8</code>, <code>12</code>, <code>5</code>, <code>1 + 2</code> (the last is a string: <code>#x</code> does not evaluate).</li>
+              <li><code>DOUBLE_BAD</code>: parenthesize the body and each parameter, as in <code>DOUBLE_OK</code>, or write a function.</li>
+            </ol>
+          </details>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Try It: Will It Link?" data-section="Try It">
+          <p class="ds-deck__kicker">Try It</p>
+          <h2>Try It: Will It Link?</h2>
+          <div>
+            <div>
+              <p class="c28-lbl"><code>a.c</code></p>
+<pre class="c28-sm"><span class="kw">int</span> count = 0;
+<span class="kw">static</span> <span class="kw">int</span> hidden = 1;
+<span class="kw">static</span> <span class="kw">void</span> helper(<span class="kw">void</span>) { hidden++; }
+<span class="kw">void</span> a_run(<span class="kw">void</span>) { helper(); count += hidden; }</pre>
+              <p class="c28-lbl c28-gap"><code>b.c</code></p>
+<pre class="c28-sm"><span class="kw">#include</span> &lt;stdio.h&gt;
+<span class="kw">extern</span> <span class="kw">int</span> count;
+<span class="kw">static</span> <span class="kw">int</span> hidden = 2;
+<span class="kw">void</span> helper(<span class="kw">void</span>) { hidden++; }
+<span class="kw">void</span> a_run(<span class="kw">void</span>);
+<span class="kw">int</span> main(<span class="kw">void</span>) { a_run(); helper(); printf("%d %d\n", count, hidden); <span class="kw">return</span> 0; }</pre>
+            </div>
+            <ol class="ds-deck__small">
+              <li>Both files define <code>hidden</code>, and both define a function <code>helper</code>. Does <code>gcc a.c b.c</code> link?</li>
+              <li>If it does, what does it print?</li>
+              <li>What happens if <code>extern int count;</code> in <code>b.c</code> is changed to <code>int count = 5;</code>?</li>
+            </ol>
+          </div>
+          <details class="ds-deck__answers">
+            <summary>Show answers</summary>
+            <ol>
+              <li>Yes. Both <code>hidden</code>s are <code>static</code>, and <code>a.c</code>'s <code>helper</code> is <code>static</code>: internal names never meet. <code>count</code> has exactly one definition.</li>
+              <li><code>2 3</code>: <code>a_run</code> raises <code>a.c</code>'s <code>hidden</code> to 2 and adds it to <code>count</code>; <code>b.c</code>'s <code>helper</code> raises its own <code>hidden</code> to 3.</li>
+              <li>Two definitions of the external name <code>count</code>: the linker fails with <code>duplicate symbol: count</code> (GNU ld: <code>multiple definition</code>).</li>
+            </ol>
+          </details>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Try It: Concepts" data-section="Try It">
+          <p class="ds-deck__kicker">Try It</p>
+          <h2>Try It: Concepts</h2>
+          <ol class="ds-deck__small">
+            <li>Why is <code>#define SQUARE(x) ((x) * (x))</code> still not equivalent to a function?</li>
+            <li>Why does <code>int verbose = 0;</code> in a header cause a link error?</li>
+            <li>What does <code>static</code> do to a file-scope function, and why use it?</li>
+            <li>What does an opaque pointer buy you, and what does it cost?</li>
+          </ol>
+          <details class="ds-deck__answers">
+            <summary>Show answers</summary>
+            <ol>
+              <li>The parameter appears twice, so a side effect in the argument happens twice: <code>SQUARE(i++)</code> modifies <code>i</code> twice, unsequenced, which is undefined behavior. Parentheses fix precedence, not evaluation count.</li>
+              <li>The header is pasted into every source file that includes it, so each translation unit defines its own <code>verbose</code>. Use <code>extern int verbose;</code> in the header and define it in one <code>.c</code> file.</li>
+              <li>It gives the name internal linkage: no other translation unit can refer to it. That prevents link-time collisions, documents an implementation detail, and lets the compiler optimize, since it sees every call.</li>
+              <li>The layout is hidden, so callers cannot depend on it and the implementation can change without recompiling them. The cost: allocation only through <code>create</code>, and every access through a function.</li>
+            </ol>
+          </details>
+        </section>
+
+        <!-- ============ SUMMARY ============ -->
+        <section class="ds-deck__slide" data-title="Summary" data-section="Summary">
+          <p class="ds-deck__kicker">Summary</p>
+          <h2>Summary</h2>
+          <ul>
+            <li>The preprocessor works on <strong>text</strong>: parenthesize macro bodies and parameters, and remember that a parameter used twice is evaluated twice.</li>
+            <li>Prefer <code>const</code>, <code>enum</code>, and <code>static inline</code>; keep macros for guards, conditional compilation, and stringification.</li>
+            <li>Include guards make a header safe to include twice; keep <code>#ifdef</code> regions small.</li>
+            <li>Headers <strong>declare</strong>, one source file <strong>defines</strong>; everything not in the header is <code>static</code>.</li>
+            <li>An opaque pointer hides the layout: callers compile against a name, and the implementation stays free to change.</li>
+            <li>This completes the <strong>Intermediate level</strong>: a module with a public header, a hidden implementation, an error contract, and no leaks. Week 29 opens the Advanced level by building it as a library.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Sources" data-section="Summary">
+          <p class="ds-deck__kicker">Summary</p>
+          <h2>Sources</h2>
+          <ul>
+            <li>ISO/IEC 9899:2018, <em>Programming languages — C</em> (C17), 6.2.2 “Linkages of identifiers”, 6.10 “Preprocessing directives”.</li>
+            <li>B. W. Kernighan and D. M. Ritchie, <em>The C Programming Language</em>, 2nd ed., Prentice Hall, 1988 (Sections 4.4–4.11).</li>
+            <li>K. N. King, <em>C Programming: A Modern Approach</em>, 2nd ed., W. W. Norton, 2008 (Chapters 14–15, 19).</li>
+            <li>cppreference.com, “Preprocessor” and “Storage-class specifiers”.</li>
+            <li>GCC documentation, <em>The C Preprocessor</em> (“Macro Pitfalls”, “Once-Only Headers”).</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide ds-deck__slide--title" data-title="The End" data-section="">
+          <h1>The End</h1>
+          <div class="ds-deck__subtitle">Week 28: The Preprocessor and Modular Programming</div>
+          <small>Next deck: <a href="Week_29_Building_and_Libraries.html">Week 29: Building Programs and Libraries</a> · <a href="../Week_28_Preprocessor_and_Modular_Programming.html">Lecture notes</a> · <a href="../Dictionary.html">Glossary</a> · <a href="https://github.com/sercankulcu/programming-with-c/tree/main/week28_the_preprocessor_and_modular_programming">Code for this week</a></small>
+        </section>
+
+      </div>
+
+      <div class="ds-deck__bar">
+        <button class="ds-deck__button" type="button" id="ds-deck-prev" aria-label="Previous slide">←</button>
+        <span class="ds-deck__counter" id="ds-deck-counter">1 / 1</span>
+        <button class="ds-deck__button" type="button" id="ds-deck-next" aria-label="Next slide">→</button>
+        <span class="ds-deck__section" id="ds-deck-section">Sercan KÜLCÜ. All rights reserved.</span>
+        <select class="ds-deck__select" id="ds-deck-jump" aria-label="Go to slide"></select>
+        <button class="ds-deck__button" type="button" id="ds-deck-full" aria-label="Full screen">⛶</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="deck/deck.js"></script>

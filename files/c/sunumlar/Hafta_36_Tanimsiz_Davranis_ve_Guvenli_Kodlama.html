@@ -1,0 +1,796 @@
+---
+layout: without-sidebar
+title: "Hafta 36: Tanımsız Davranış ve Güvenli Kodlama"
+permalink: /files/c/sunumlar/Hafta_36_Tanimsiz_Davranis_ve_Guvenli_Kodlama.html
+excerpt: "C ile Programlama dersi Hafta 36 sunumu: tanımsız davranış, optimize edicinin sildiği denetimler, katı takma ad ve restrict, tampon taşması ve güvenli kodlama önlemleri."
+lang: tr
+hreflang:
+  tr: /files/c/sunumlar/Hafta_36_Tanimsiz_Davranis_ve_Guvenli_Kodlama.html
+  en: /files/c/slides/Week_36_Undefined_Behavior_and_Secure_Coding.html
+seo_title: "Hafta 36: Tanımsız Davranış ve Güvenli Kodlama · C ile Programlama Sunumu"
+og_image: https://sercankulcu.github.io/courses-pdfs/covers/programming-with-c.jpg
+resource: "Presentation"
+course:
+  name: "C ile Programlama"
+  url: "/teaching/programming-with-c/?lang=tr"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="../slides/deck/deck.css">
+<style>
+.ds-deck .c36-mono { font-family: ui-monospace, Consolas, monospace; }
+.ds-deck .ds-deck__slide pre.c36-con { border-style: dashed; background: var(--ds-surface-strong); font-size: 13px; line-height: 1.4; white-space: pre-wrap; }
+.ds-deck .ds-deck__slide pre mark { padding: 0 2px; border-radius: 4px; background: var(--ds-hot); color: var(--ds-text); }
+.ds-deck .c36-con mark { padding: 0 2px; border-radius: 4px; background: var(--ds-hot); color: var(--ds-text); }
+.ds-deck .ds-deck__slide pre.c36-gdb { margin: 4px 0 2px; font-size: 14px; line-height: 1.45; text-align: left; min-height: 150px; }
+.ds-deck .c36-e { color: var(--ds-bad); font-weight: 700; }
+.ds-deck .c36-w { padding: 0 3px; border-radius: 4px; background: var(--ds-hot); font-weight: 700; }
+.ds-deck .c36-n { color: var(--ds-muted); font-weight: 700; }
+.ds-deck .c36-ok { color: var(--ds-good); font-weight: 700; }
+.ds-deck .c36-no { color: var(--ds-bad); font-weight: 700; }
+.ds-deck .c36-lbl { margin: 0 0 3px; color: var(--ds-muted); font-size: 12.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.ds-deck .c36-lbl code { text-transform: none; letter-spacing: 0; }
+.ds-deck .c36-gap { margin-top: 10px; }
+.ds-deck .c36-fig { display: flex; justify-content: center; margin: 6px 0 4px; }
+.ds-deck .c36-fig svg { width: 100%; height: auto; }
+.ds-deck .c36-steps .ds-deck__step { text-align: center; }
+.ds-deck .c36-steps .ds-deck__step svg { display: block; margin: 0 auto; width: 100%; height: auto; }
+.ds-deck .ds-deck__card.c36-c { padding: 9px 12px; font-size: 15px; }
+.ds-deck .ds-deck__card.c36-c pre { margin-top: 6px; padding: 6px 8px; font-size: 13px; }
+.ds-deck .c36-two { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); }
+.ds-deck .c36-half { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.ds-deck .c36-two3 { grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); }
+.ds-deck .ds-deck__table.c36-tight th, .ds-deck .ds-deck__table.c36-tight td { padding-top: 3px; padding-bottom: 3px; }
+.ds-deck .ds-trace.c36-trace { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
+.ds-deck .c36-two2 { grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); }
+.ds-deck .c36-trace pre.ds-trace__code { font-size: 15px; }
+.ds-deck .c36-trace .ds-deck__stepnote { text-align: center; }
+.ds-deck .c36-tbl td:first-child { white-space: nowrap; }
+.ds-deck .ds-deck__table.c36-sm { font-size: 14.5px; }
+.ds-deck .ds-deck__slide pre.c36-big { font-size: 15px; line-height: 1.55; }
+.ds-deck .ds-deck__slide pre.c36-small { font-size: 13px; line-height: 1.4; }
+.ds-deck .ds-svg .c36-hot { fill: var(--ds-hot); stroke: var(--ds-accent); stroke-width: 2.5; }
+.ds-deck .ds-svg .c36-node { fill: var(--ds-node); stroke: var(--ds-link); stroke-width: 1.5; }
+.ds-deck .ds-svg .c36-badbox { fill: var(--ds-hot); stroke: var(--ds-bad); stroke-width: 2.5; }
+.ds-deck .ds-svg .c36-bad { fill: none; stroke: var(--ds-bad); stroke-width: 2.5; stroke-dasharray: 6 4; }
+.ds-deck .ds-svg .c36-badah { fill: var(--ds-bad); }
+.ds-deck .ds-svg .c36-badtxt { fill: var(--ds-bad); font-weight: 700; }
+.ds-deck .ds-svg .c36-goodtxt { fill: var(--ds-good); font-weight: 700; }
+.ds-deck .ds-svg .c36-acc { fill: var(--ds-accent); font-weight: 700; }
+</style>
+
+<div class="ds-deck" id="ds-deck" lang="tr">
+  <div class="ds-deck__screen" id="ds-deck-screen" tabindex="0" aria-roledescription="sunum" aria-label="Hafta 36: Tanımsız Davranış ve Güvenli Kodlama sunumu">
+    <div class="ds-deck__stage" id="ds-deck-stage">
+      <div class="ds-deck__progress" aria-hidden="true"><span id="ds-deck-progress"></span></div>
+
+      <div class="ds-deck__viewport" aria-live="polite">
+
+        <!-- ============ BAŞLIK ============ -->
+        <section class="ds-deck__slide ds-deck__slide--title" data-title="Hafta 36: Tanımsız Davranış ve Güvenli Kodlama" data-section="">
+          <h1>Hafta 36: Tanımsız Davranış ve Güvenli Kodlama</h1>
+          <div class="ds-deck__subtitle">C ile Programlama</div>
+          <div class="ds-deck__agenda" aria-label="Hafta içeriği">
+            <span>Üç kategori</span><span>Optimize edici ve tanımsız davranış</span><span>Yaygın kaynaklar</span>
+            <span>Katı takma ad ve restrict</span><span>Zafiyetler</span><span>Savunmalar</span><span>-O0 ile -O2</span>
+          </div>
+          <small>Sercan KÜLCÜ · Giresun Üniversitesi</small>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Öğrenme Çıktıları" data-section="Giriş">
+          <p class="ds-deck__kicker">Giriş</p>
+          <h2>Öğrenme Çıktıları</h2>
+          <div class="ds-deck__grid ds-deck__grid--2">
+            <div class="ds-deck__card"><strong>Tanım</strong><p>Tanımsız davranışı kesin biçimde tanımlamak ve onu komşu iki kategoriden ayırt etmek.</p></div>
+            <div class="ds-deck__card"><strong>Optimize edici</strong><p>Bir optimize edicinin tanımsız davranışı içeren kodu nasıl sildiğini açıklamak.</p></div>
+            <div class="ds-deck__card"><strong>Takma ad</strong><p>Bir katı takma ad ihlalini tanımak ve <code>restrict</code>'in neyi vaat ettiğini söylemek.</p></div>
+            <div class="ds-deck__card"><strong>Zafiyetler</strong><p>C'nin bellek modelinden doğan zafiyet sınıflarını adlandırmak.</p></div>
+            <div class="ds-deck__card"><strong>Güvenli denetimler</strong><p>Kendileri optimize edilerek silinemeyen denetimler yazmak.</p></div>
+            <div class="ds-deck__card"><strong>Kod</strong><p>Bu haftanın programları ve deneyleri: <a href="https://github.com/sercankulcu/programming-with-c/tree/main/week36_undefined_behavior_and_secure_coding">week36 klasörü</a> (Makefile ile).</p></div>
+          </div>
+        </section>
+
+        <!-- ============ ÜÇ KATEGORİ ============ -->
+        <section class="ds-deck__slide" data-title="Birbirine Karıştırılan Üç Kategori" data-section="Üç Kategori">
+          <p class="ds-deck__kicker">Üç Kategori</p>
+          <h2>Birbirine Karıştırılan Üç Kategori</h2>
+          <table class="ds-deck__table c36-sm">
+            <thead><tr><th>Kategori</th><th>Standart ne der</th><th>Örnek</th></tr></thead>
+            <tbody>
+              <tr><td><b>Belirtilmemiş</b></td><td>Birkaç davranışa izin verilir; hangisinin seçildiği belgelenmez</td><td>Fonksiyon argümanlarının değerlendirilme sırası</td></tr>
+              <tr><td><b>Gerçekleme tanımlı</b></td><td>Gerçeklemenin seçip belgelediği tek bir davranış</td><td>Düz <code>char</code>'ın işaretli olup olmadığı; <code>sizeof(int)</code></td></tr>
+              <tr><td><b class="c36-no">Tanımsız</b></td><td>Hiçbir gereksinim konmaz</td><td>İşaretli taşma, sınır dışı erişim, null işaretçiye erişim</td></tr>
+            </tbody>
+          </table>
+          <ul class="ds-deck__small c36-gap">
+            <li>İlk ikisiyle yaşanabilir: belirtilmemiş seçimlere bağımlı kalınmaz, gerçekleme tanımlı davranışlar belgelerden öğrenilir.</li>
+            <li>Üçüncüsü nitelik bakımından farklıdır: ne işleme, ne çevresindeki koda, ne de daha önce olmuş herhangi bir şeye gereksinim konur.</li>
+          </ul>
+          <div class="ds-deck__callout">Tanımsız davranış, o noktada yanlış bir değer elde edileceği anlamına gelmez. Derleyici onun <b>hiç oluşmadığını varsayabilir</b> ve bütün fonksiyonu bu varsayıma göre optimize edebilir.</div>
+        </section>
+
+        <!-- ============ OPTİMİZE EDİCİ ============ -->
+        <section class="ds-deck__slide" data-title="Kaybolan Null Denetimi" data-section="Optimize Edicinin Tanımsız Davranışı Kullanması">
+          <p class="ds-deck__kicker">Optimize Edici ve Tanımsız Davranış · Adım adım çıkarım</p>
+          <h2>Kaybolan Null Denetimi</h2>
+          <div class="ds-trace ds-trace--top c36-trace">
+            <div class="ds-deck__steps">
+              <div class="ds-deck__step" data-line="1" data-vars="p=herhangi bir işaretçi"><p class="ds-deck__stepnote">Derleyici yalnızca bu fonksiyonu görür. <code>p</code>, <code>NULL</code> dahil herhangi bir değer olabilir.</p></div>
+              <div class="ds-deck__step" data-line="3" data-vars="p=herhangi bir işaretçi; value=*p"><p class="ds-deck__stepnote"><code>*p</code> okunur. Null bir işaretçinin içeriğine erişmek tanımsız davranıştır.</p></div>
+              <div class="ds-deck__step" data-line="3" data-vars="p=NULL değil (varsayım); value=*p"><p class="ds-deck__stepnote">Dolayısıyla tanımlı davranış gösteren her yürütmede <code>p</code> bu satırdan sonra null değildir. Derleyici bu bilgiyi kaydeder.</p></div>
+              <div class="ds-deck__step" data-line="4" data-vars="p=NULL değil (varsayım); value=*p; sınama=her zaman yanlış"><p class="ds-deck__stepnote">Bu bilgiyle sınama hiçbir zaman doğru olamaz. Çıkarım geçerlidir.</p></div>
+              <div class="ds-deck__step" data-line="4,5,6" data-vars="p=NULL değil (varsayım); value=*p; 4–6. satırlar=ölü kod"><p class="ds-deck__stepnote">Dal silinir. <code>-O0</code>'da hâlâ yerindeydi.</p></div>
+              <div class="ds-deck__step" data-line="3,7" data-vars="kalan=return *p"><p class="ds-deck__stepnote">Geriye kalan: <code>*p</code>'yi yükleyip döndürmek. <code>NULL</code> ile çağrılırsa fonksiyon doğrudan çöker.</p></div>
+            </div>
+<pre class="ds-trace__code"><span class="kw">int</span> check(<span class="kw">int</span> *p)
+{
+    <span class="kw">int</span> value = *p;
+    <span class="kw">if</span> (p == NULL) {
+        <span class="kw">return</span> -1;
+    }
+    <span class="kw">return</span> value;
+}</pre>
+            <div class="ds-trace__col">
+              <div class="ds-trace__vars"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="-O0 ve -O2'de Makine Kodu" data-section="Optimize Edicinin Tanımsız Davranışı Kullanması">
+          <p class="ds-deck__kicker">Optimize Edici ve Tanımsız Davranış</p>
+          <h2><code>-O0</code> ve <code>-O2</code>'de Makine Kodu</h2>
+          <div class="ds-deck__two c36-half">
+            <div>
+              <p class="c36-lbl"><code>deref_then_check</code>, -O0</p>
+<pre class="c36-con">mov  qword ptr [rsp - 16], rdi
+mov  rax, qword ptr [rsp - 16]
+mov  eax, dword ptr [rax]    <span class="cm">; *p</span>
+mov  dword ptr [rsp - 20], eax
+<mark>cmp  qword ptr [rsp - 16], 0</mark> <span class="cm">; NULL?</span>
+<mark>jne  .LBB1_2</mark>
+mov  dword ptr [rsp - 4], -1
+jmp  .LBB1_3
+.LBB1_2:
+mov  eax, dword ptr [rsp - 20]
+mov  dword ptr [rsp - 4], eax
+.LBB1_3:
+mov  eax, dword ptr [rsp - 4]
+ret</pre>
+            </div>
+            <div>
+              <p class="c36-lbl"><code>deref_then_check</code>, -O2</p>
+<pre class="c36-con">mov  eax, dword ptr [rdi]    <span class="cm">; *p</span>
+ret</pre>
+              <ul class="ds-deck__small c36-gap">
+                <li><code>-O0</code>'da 0 ile karşılaştırma yerindedir.</li>
+                <li><code>-O2</code>'de yalnızca yükleme kalır: <strong>karşılaştırma da <code>-1</code> de yoktur</strong>.</li>
+                <li>Null denetimi silinmiştir ve hiçbir uyarı verilmemiştir.</li>
+              </ul>
+            </div>
+          </div>
+          <p class="ds-deck__foot"><code>zig cc</code> (Clang) ile <code>-S -masm=intel -target x86_64-linux-musl -fno-sanitize=undefined</code> kullanılarak alınan gerçek çıktı; yönergeler çıkarıldı, <code>;</code> sonrasındaki açıklamalar eklendi.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="İşe Yaramayan Taşma Denetimi" data-section="Optimize Edicinin Tanımsız Davranışı Kullanması">
+          <p class="ds-deck__kicker">Optimize Edici ve Tanımsız Davranış</p>
+          <h2>İşe Yaramayan Taşma Denetimi</h2>
+          <div class="ds-deck__two c36-half">
+            <div>
+              <p class="c36-lbl c36-no">İşlemden sonra: silinebilir</p>
+<pre class="c36-small"><span class="cm">/* A check that cannot work */</span>
+<span class="kw">if</span> (a + b &lt; a) {      <span class="cm">/* assumes wrapping */</span>
+    <span class="kw">return</span> ERROR_OVERFLOW;
+}</pre>
+              <ul class="ds-deck__small c36-gap">
+                <li>İşaretli taşma tanımsızdır; derleyici <code>a + b</code>'nin taşmadığını varsayar.</li>
+                <li>Bu durumda <code>b</code> negatif olmadığı sürece <code>a + b &lt; a</code> yanlıştır: ölü kod.</li>
+              </ul>
+            </div>
+            <div>
+              <p class="c36-lbl c36-ok">İşlemden önce: her zaman çalışır</p>
+<pre class="c36-small"><span class="cm">/* A check that works */</span>
+<span class="kw">if</span> (b &gt; 0 &amp;&amp; a &gt; INT_MAX - b) {
+    <span class="kw">return</span> ERROR_OVERFLOW;
+}
+<span class="kw">if</span> (b &lt; 0 &amp;&amp; a &lt; INT_MIN - b) {
+    <span class="kw">return</span> ERROR_OVERFLOW;
+}
+<span class="kw">int</span> sum = a + b;   <span class="cm">/* provably safe */</span></pre>
+              <ul class="ds-deck__small c36-gap">
+                <li><code>b &gt; 0</code> iken <code>INT_MAX - b</code>, <code>b &lt; 0</code> iken <code>INT_MIN - b</code> taşamaz.</li>
+              </ul>
+            </div>
+          </div>
+          <p class="ds-deck__foot">Açıklama satırları ders notundakilerden kısaltılmıştır.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Aynı Kaynak, Farklı Sonuç" data-section="Optimize Edicinin Tanımsız Davranışı Kullanması">
+          <p class="ds-deck__kicker">Optimize Edici ve Tanımsız Davranış · Gerçek çalıştırmalar</p>
+          <h2>Aynı Kaynak, Farklı Sonuç</h2>
+          <div class="ds-deck__two c36-two2">
+<pre class="c36-small"><span class="kw">#include</span> &lt;stdio.h&gt;
+<span class="kw">#include</span> &lt;limits.h&gt;
+<span class="kw">#include</span> &lt;stdbool.h&gt;
+
+__attribute__((noinline))
+<span class="kw">static bool</span> add_checked_broken(<span class="kw">int</span> a, <span class="kw">int</span> b,
+                               <span class="kw">int</span> *out)
+{
+    <span class="kw">int</span> sum = a + b;   <span class="cm">/* UB on overflow */</span>
+    <span class="kw">if</span> (sum &lt; a) {
+        <span class="kw">return</span> false;
+    }
+    *out = sum;
+    <span class="kw">return</span> true;
+}
+
+<span class="kw">int</span> main(<span class="kw">void</span>)
+{
+    <span class="kw">volatile int</span> big = INT_MAX; <span class="cm">/* hidden */</span>
+    <span class="kw">int</span> result = 0;
+    <span class="kw">bool</span> ok = add_checked_broken(big, 1, &amp;result);
+    printf("INT_MAX + 1: %s, result = %d\n",
+           ok ? "ACCEPTED (wrong)" : "rejected", result);
+}</pre>
+            <div>
+<pre class="c36-con">$ cc -O0 overflow.c &amp;&amp; ./a.out
+INT_MAX + 1: <span class="c36-ok">rejected</span>, result = 0
+$ cc -O1 overflow.c &amp;&amp; ./a.out
+INT_MAX + 1: <span class="c36-no">ACCEPTED (wrong)</span>, result = -2147483648
+$ cc -O2 overflow.c &amp;&amp; ./a.out
+INT_MAX + 1: <span class="c36-no">ACCEPTED (wrong)</span>, result = -2147483648</pre>
+              <p class="c36-lbl c36-gap">-O2: fonksiyondan geriye kalan</p>
+<pre class="c36-con">add  edi, 1                 <span class="cm">; a + 1</span>
+mov  dword ptr [rsi], edi   <span class="cm">; *out = sum</span>
+mov  al, 1                  <span class="cm">; return true</span>
+ret</pre>
+            </div>
+          </div>
+          <p class="ds-deck__foot"><code>zig cc -std=c17 -Wall -Wextra -fno-sanitize=undefined</code> (Clang) ile gerçek çalıştırmalar ve <code>-S</code> çıktısı. <code>volatile</code> ve <code>noinline</code>, derleyicinin çağrıyı bir sabite indirgemesini engeller. <code>-O2</code>'de Clang <code>b = 1</code> değerini fonksiyona aktarmış ve taşma olmadığını varsayarak <code>sum &lt; a</code>'nın hiçbir zaman doğru olmayacağına karar vermiştir: karşılaştırma kalmamıştır.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Önce Denetim, Sonra İşlem" data-section="Optimize Edicinin Tanımsız Davranışı Kullanması">
+          <p class="ds-deck__kicker">Optimize Edici ve Tanımsız Davranış</p>
+          <h2>Önce Denetim, Sonra İşlem</h2>
+          <div class="ds-deck__grid ds-deck__grid--2 ds-deck__grid--roomy">
+            <div class="ds-deck__card"><span class="ds-deck__tag">Kural</span><strong>Ön koşullar önce sınanır</strong>Tanımsız davranışı oluştuktan sonra algılamaya çalışan bir denetim yazılmaz. İşlenenler işlemden önce denetlenir; böylece işlemin tanımlı olduğu kanıtlanabilir. Başka türlü yazılmış bir denetim, en gerekli olduğu anda optimize edilerek silinebilir.</div>
+            <div class="ds-deck__card"><span class="ds-deck__tag">Gerçek bir örnek</span><strong>Linux çekirdeği, 2009</strong>Bir zafiyet tam olarak bu örüntüden doğmuştur: bir işaretçinin içeriğine erişilmiş, ardından null olup olmadığı sınanmıştır. Derleyici sınamayı kaldırmış ve kaynağı doğru görünen kodda istismar edilebilir bir açık oluşmuştur.</div>
+          </div>
+          <div class="ds-deck__callout"><code>check_then_deref</code>: <code>if (p == NULL) return -1; return *p;</code> çalışan tek sıradır. Taşma için de durum aynıdır: önce <code>INT_MAX - b</code> ile karşılaştırılır, sonra toplanır.</div>
+        </section>
+
+        <!-- ============ YAYGIN KAYNAKLAR ============ -->
+        <section class="ds-deck__slide" data-title="Yaygın Kaynaklar" data-section="Yaygın Kaynaklar">
+          <p class="ds-deck__kicker">Yaygın Kaynaklar</p>
+          <h2>Tanımsız Davranışın Yaygın Kaynakları</h2>
+          <table class="ds-deck__table c36-sm c36-tight">
+            <thead><tr><th>Tanımsız davranış</th><th>İlk karşılaşılan hafta</th></tr></thead>
+            <tbody>
+              <tr><td>İşaretli tam sayı taşması</td><td>4. hafta</td></tr>
+              <tr><td>Dizi erişiminin sınır dışına çıkması</td><td>12. hafta</td></tr>
+              <tr><td>Null, sarkan veya ilkellenmemiş işaretçinin içeriğine erişmek</td><td>13. ve 20. haftalar</td></tr>
+              <tr><td>İlkellenmemiş bir değişkeni okumak</td><td>5. hafta</td></tr>
+              <tr><td>Serbest sonrası kullanım, çifte serbest bırakma</td><td>20. hafta</td></tr>
+              <tr><td>Türün genişliği kadar ya da daha fazla kaydırmak</td><td>25. hafta</td></tr>
+              <tr><td>Bir nesne üzerinde, sıra noktası olmadan iki yan etki</td><td>6. hafta</td></tr>
+              <tr><td>Bir dizgi sabitini değiştirmek</td><td>14. hafta</td></tr>
+              <tr><td>Argümanıyla uyuşmayan bir <code>printf</code> belirteci</td><td>8. hafta</td></tr>
+              <tr><td>Katı takma ad ihlali</td><td>Bu hafta</td></tr>
+            </tbody>
+          </table>
+          <p class="ds-deck__foot">Standartta iki yüzden fazla tanımsız davranış vardır. Bu on tanesi pratikte karşılaşılanların hemen hepsini kapsar.</p>
+        </section>
+
+        <!-- ============ KATI TAKMA AD VE RESTRICT ============ -->
+        <section class="ds-deck__slide" data-title="Katı Takma Ad Kuralı" data-section="Katı Takma Ad ve restrict">
+          <p class="ds-deck__kicker">Katı Takma Ad ve restrict</p>
+          <h2>Katı Takma Ad Kuralı (Strict Aliasing)</h2>
+          <ul>
+            <li>Bir nesneye yalnızca <strong>uyumlu türden</strong> bir sol değer (lvalue) üzerinden erişilebilir; <code>char</code> her yerde geçerli istisnadır.</li>
+            <li>Derleyici buna dayanır: bir <code>int *</code> üzerinden yazma bir <code>float</code>'ı bozamaz; değerler yazma boyunca yazmaçlarda tutulabilir.</li>
+          </ul>
+<pre class="c36-big"><span class="cm">/* Violation: reading a float's bytes through an int pointer */</span>
+<span class="kw">float</span> f = 1.0f;
+<span class="kw">int</span> bits = *(<span class="kw">int</span> *)&amp;f;              <span class="cm">/* undefined behavior */</span></pre>
+          <div class="ds-deck__callout">Bu kod çoğunlukla çalışıyor gibi görünür; eski kodda yaşamaya devam etmesinin nedeni budur. Optimize edici, yükleme ile yazmanın aynı nesneye başvuramayacağı sonucuna varıp sıralarını değiştirdiğinde kod bozulur.</div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="İki Doğru Yol" data-section="Katı Takma Ad ve restrict">
+          <p class="ds-deck__kicker">Katı Takma Ad ve restrict</p>
+          <h2>Baytları Yeniden Yorumlamanın İki Doğru Yolu</h2>
+          <div class="ds-deck__two c36-two2">
+            <div>
+<pre class="c36-small"><span class="cm">/* 1. memcpy: the standard idiom */</span>
+<span class="kw">int</span> bits;
+memcpy(&amp;bits, &amp;f, <span class="kw">sizeof</span> bits);
+
+<span class="cm">/* 2. a union: permitted in C */</span>
+<span class="kw">union</span> { <span class="kw">float</span> f; <span class="kw">int</span> bits; } u = { .f = 1.0f };
+<span class="kw">int</span> bits = u.bits;</pre>
+              <p class="ds-deck__small c36-gap">Birleşim (union) C'de açıkça izinlidir (C++'ta değildir). <code>memcpy</code> verimsiz görünür, ama öyle değildir.</p>
+            </div>
+            <div>
+              <p class="c36-lbl">-O2: <code>bits_memcpy</code></p>
+<pre class="c36-con">movd  eax, xmm0
+ret</pre>
+              <p class="c36-lbl c36-gap">-O2: <code>bits_violating</code> (tür dönüşümü)</p>
+<pre class="c36-con">movd  eax, xmm0
+ret</pre>
+              <p class="ds-deck__small c36-gap">Aynı tek yazmaç taşıması. <code>memcpy</code> sürümü doğrudur ve ek maliyeti yoktur; tür dönüşümü tanımsızdır ve <strong>daha hızlı da değildir</strong>.</p>
+            </div>
+          </div>
+          <p class="ds-deck__foot">Çözümlü örnekteki iki fonksiyonun, notta önerildiği gibi static olmaktan çıkarılarak alınan gerçek <code>zig cc -O2 -S</code> çıktısı (x86-64 Linux hedefi). Üç sürüm de 1.0f için <code>0x3F800000</code> yazdı.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="restrict" data-section="Katı Takma Ad ve restrict">
+          <p class="ds-deck__kicker">Katı Takma Ad ve restrict</p>
+          <h2><code>restrict</code>: Öbür Yönde Bir Güvence</h2>
+<pre class="c36-big"><span class="kw">void</span> add_arrays(<span class="kw">int</span> *<span class="kw">restrict</span> dst, <span class="kw">const int</span> *<span class="kw">restrict</span> a,
+                <span class="kw">const int</span> *<span class="kw">restrict</span> b, size_t n)
+{
+    <span class="kw">for</span> (size_t i = 0; i &lt; n; i++) {
+        dst[i] = a[i] + b[i];
+    }
+}</pre>
+          <div class="ds-deck__grid ds-deck__grid--3 c36-gap">
+            <div class="ds-deck__card c36-c"><strong>Güvence</strong>Bu kapsamda, bu işaretçi üzerinden erişilen nesneye başka hiçbir işaretçiden erişilmez.</div>
+            <div class="ds-deck__card c36-c"><strong>Kazanç</strong><code>restrict</code> yoksa <code>dst</code>'ye yazma <code>a</code>'yı değiştirebilir: her yinelemede yeniden yükleme, vektörleştirme yok. Varsa döngü vektörleştirilebilir.</div>
+            <div class="ds-deck__card c36-c"><strong>Denetlenmez</strong>Çakışan işaretçiler tanımsız davranıştır ve tanı üretilmez. <code>memcpy</code>'nin parametreleri <code>restrict</code>'tir, <code>memmove</code>'unkiler değildir (14. hafta).</div>
+          </div>
+        </section>
+
+        <!-- ============ TANIMSIZ DAVRANIŞTAN ZAFİYETE ============ -->
+        <section class="ds-deck__slide" data-title="Zafiyet Sınıfları" data-section="Tanımsız Davranıştan Zafiyete">
+          <p class="ds-deck__kicker">Tanımsız Davranıştan Zafiyete</p>
+          <h2>Zafiyet Sınıfları</h2>
+          <table class="ds-deck__table c36-sm">
+            <thead><tr><th>Sınıf</th><th>Düzenek</th><th>Savunma</th></tr></thead>
+            <tbody>
+              <tr><td>Tampon taşması</td><td>Dizinin ötesine yazmak dönüş adresinin ya da bir fonksiyon işaretçisinin üzerine yazar</td><td>Sınırlı kopyalar; <code>snprintf</code>; uzunluk denetimi</td></tr>
+              <tr><td>Biçim dizgisi</td><td><code>printf(user_input)</code>, <code>%n</code>'in belleğe yazmasına izin verir</td><td><code>printf("%s", user_input)</code></td></tr>
+              <tr><td>Tam sayı taşması</td><td>Boyut hesabı taşar; büyük bir kopya için küçük bir tampon ayrılır</td><td><code>calloc</code>; çarpmadan önce denetim</td></tr>
+              <tr><td>Serbest sonrası kullanım</td><td>Saldırgan, serbest bırakılan bloğun kendi seçtiği içerikle yeniden ayrılmasını sağlar</td><td><code>free</code> sonrası <code>NULL</code>; açık sahiplik</td></tr>
+              <tr><td>Bir fark hatası</td><td>Tamponun bir bayt ötesi komşu bir uzunluğun ya da işaretçinin üzerine yazar</td><td>Yarı açık aralıklar; sanitizer'lar</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Yığında Tampon Taşması" data-section="Tanımsız Davranıştan Zafiyete">
+          <p class="ds-deck__kicker">Tanımsız Davranıştan Zafiyete · Adım adım</p>
+          <h2>Yığında Bir Tampon Taşması</h2>
+          <div class="ds-deck__two c36-two3">
+<pre class="c36-small"><span class="kw">void</span> greet(<span class="kw">const char</span> *input)
+{
+    <span class="kw">char</span> buf[16];
+    strcpy(buf, input);
+    printf("hello, %s\n", buf);
+}</pre>
+            <ul class="ds-deck__small">
+              <li><code>strcpy</code>, <code>'\0'</code> bulana kadar kopyalar. <code>buf</code>'ın büyüklüğünü bilmez.</li>
+              <li>Yığın çerçevesinde <code>buf</code>'ın üstünde kaydedilmiş çerçeve işaretçisi ve <strong>dönüş adresi</strong> bulunur.</li>
+            </ul>
+          </div>
+          <div class="ds-deck__steps c36-steps c36-gap">
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 600 166" role="img" aria-label="Yığın çerçevesi: buf[16], kaydedilmiş çerçeve işaretçisi ve dönüş adresi; strcpy buf'ın ötesine yazınca dönüş adresinin üzerine yazar" style="max-width:560px"><rect class="box" x="170" y="14" width="230" height="30" rx="5"/><text class="lbl" x="160" y="34" text-anchor="end">dönüş adresi</text><text class="txt c36-mono" x="285" y="35" text-anchor="middle">0x401196</text><rect class="box" x="170" y="48" width="230" height="30" rx="5"/><text class="lbl" x="160" y="68" text-anchor="end">kaydedilmiş rbp</text><text class="txt c36-mono" x="285" y="69" text-anchor="middle">0x7ffe…</text><rect class="box" x="170" y="82" width="230" height="30" rx="5"/><text class="lbl c36-mono" x="160" y="102" text-anchor="end">buf[8..15]</text><rect class="c36-hot" x="170" y="116" width="230" height="30" rx="5"/><text class="lbl c36-mono" x="160" y="136" text-anchor="end">buf[0..7]</text><text class="txt c36-mono" x="285" y="137" text-anchor="middle">Alice\0</text><text class="lbl" x="420" y="28" text-anchor="start">yüksek adresler</text><text class="lbl" x="420" y="144" text-anchor="start">düşük adresler</text><path class="axis" d="M434 120 L434 44"/><polygon class="ah" points="434,36 429.5,44 438.5,44"/><text class="lbl" x="446" y="86" text-anchor="start">strcpy bu yönde yazar</text></svg><p class="ds-deck__stepnote"><b>Kısa girdi</b> <code>"Alice"</code>: altı bayt, <code>buf</code>'ın içinde kalır.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 600 166" role="img" aria-label="Yığın çerçevesi: buf[16], kaydedilmiş çerçeve işaretçisi ve dönüş adresi; strcpy buf'ın ötesine yazınca dönüş adresinin üzerine yazar" style="max-width:560px"><rect class="box" x="170" y="14" width="230" height="30" rx="5"/><text class="lbl" x="160" y="34" text-anchor="end">dönüş adresi</text><text class="txt c36-mono" x="285" y="35" text-anchor="middle">0x401196</text><rect class="box" x="170" y="48" width="230" height="30" rx="5"/><text class="lbl" x="160" y="68" text-anchor="end">kaydedilmiş rbp</text><text class="txt c36-mono" x="285" y="69" text-anchor="middle">0x7ffe…</text><rect class="c36-hot" x="170" y="82" width="230" height="30" rx="5"/><text class="lbl c36-mono" x="160" y="102" text-anchor="end">buf[8..15]</text><text class="txt c36-mono" x="285" y="103" text-anchor="middle">AAAAAAAA</text><rect class="c36-hot" x="170" y="116" width="230" height="30" rx="5"/><text class="lbl c36-mono" x="160" y="136" text-anchor="end">buf[0..7]</text><text class="txt c36-mono" x="285" y="137" text-anchor="middle">AAAAAAAA</text><text class="lbl" x="420" y="28" text-anchor="start">yüksek adresler</text><text class="lbl" x="420" y="144" text-anchor="start">düşük adresler</text><path class="axis" d="M434 120 L434 44"/><polygon class="ah" points="434,36 429.5,44 438.5,44"/><text class="lbl" x="446" y="86" text-anchor="start">strcpy bu yönde yazar</text></svg><p class="ds-deck__stepnote"><b>16 bayt</b> <code>buf</code>'ı doldurur; sondaki <code>'\0'</code> zaten bir bayt dışarıdadır.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 600 166" role="img" aria-label="Yığın çerçevesi: buf[16], kaydedilmiş çerçeve işaretçisi ve dönüş adresi; strcpy buf'ın ötesine yazınca dönüş adresinin üzerine yazar" style="max-width:560px"><rect class="box" x="170" y="14" width="230" height="30" rx="5"/><text class="lbl" x="160" y="34" text-anchor="end">dönüş adresi</text><text class="txt c36-mono" x="285" y="35" text-anchor="middle">0x401196</text><rect class="c36-badbox" x="170" y="48" width="230" height="30" rx="5"/><text class="lbl" x="160" y="68" text-anchor="end">kaydedilmiş rbp</text><text class="txt c36-mono c36-badtxt" x="285" y="69" text-anchor="middle">AAAAAAAA</text><rect class="c36-hot" x="170" y="82" width="230" height="30" rx="5"/><text class="lbl c36-mono" x="160" y="102" text-anchor="end">buf[8..15]</text><text class="txt c36-mono" x="285" y="103" text-anchor="middle">AAAAAAAA</text><rect class="c36-hot" x="170" y="116" width="230" height="30" rx="5"/><text class="lbl c36-mono" x="160" y="136" text-anchor="end">buf[0..7]</text><text class="txt c36-mono" x="285" y="137" text-anchor="middle">AAAAAAAA</text><text class="lbl" x="420" y="28" text-anchor="start">yüksek adresler</text><text class="lbl" x="420" y="144" text-anchor="start">düşük adresler</text><path class="axis" d="M434 120 L434 44"/><polygon class="ah" points="434,36 429.5,44 438.5,44"/><text class="lbl" x="446" y="86" text-anchor="start">strcpy bu yönde yazar</text></svg><p class="ds-deck__stepnote"><b>24 bayt</b>: kaydedilmiş çerçeve işaretçisinin üzerine yazılır.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 600 166" role="img" aria-label="Yığın çerçevesi: buf[16], kaydedilmiş çerçeve işaretçisi ve dönüş adresi; strcpy buf'ın ötesine yazınca dönüş adresinin üzerine yazar" style="max-width:560px"><rect class="c36-badbox" x="170" y="14" width="230" height="30" rx="5"/><text class="lbl" x="160" y="34" text-anchor="end">dönüş adresi</text><text class="txt c36-mono c36-badtxt" x="285" y="35" text-anchor="middle">0x4141414141414141</text><rect class="c36-badbox" x="170" y="48" width="230" height="30" rx="5"/><text class="lbl" x="160" y="68" text-anchor="end">kaydedilmiş rbp</text><text class="txt c36-mono c36-badtxt" x="285" y="69" text-anchor="middle">AAAAAAAA</text><rect class="c36-hot" x="170" y="82" width="230" height="30" rx="5"/><text class="lbl c36-mono" x="160" y="102" text-anchor="end">buf[8..15]</text><text class="txt c36-mono" x="285" y="103" text-anchor="middle">AAAAAAAA</text><rect class="c36-hot" x="170" y="116" width="230" height="30" rx="5"/><text class="lbl c36-mono" x="160" y="136" text-anchor="end">buf[0..7]</text><text class="txt c36-mono" x="285" y="137" text-anchor="middle">AAAAAAAA</text><text class="lbl" x="420" y="28" text-anchor="start">yüksek adresler</text><text class="lbl" x="420" y="144" text-anchor="start">düşük adresler</text><path class="axis" d="M434 120 L434 44"/><polygon class="ah" points="434,36 429.5,44 438.5,44"/><text class="lbl" x="446" y="86" text-anchor="start">strcpy bu yönde yazar</text></svg><p class="ds-deck__stepnote"><b>32 bayt</b>: dönüş adresi artık girdiden gelen baytları tutar. <code>ret</code> komutunda işlemci saldırganın seçtiği adrese atlar.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 600 200" role="img" aria-label="Yığın çerçevesi: buf[16], kaydedilmiş çerçeve işaretçisi ve dönüş adresi; strcpy buf'ın ötesine yazınca dönüş adresinin üzerine yazar" style="max-width:560px"><rect class="box" x="170" y="14" width="230" height="30" rx="5"/><text class="lbl" x="160" y="34" text-anchor="end">dönüş adresi</text><text class="txt c36-mono" x="285" y="35" text-anchor="middle">0x401196</text><rect class="box" x="170" y="48" width="230" height="30" rx="5"/><text class="lbl" x="160" y="68" text-anchor="end">kaydedilmiş rbp</text><text class="txt c36-mono" x="285" y="69" text-anchor="middle">0x7ffe…</text><rect class="c36-badbox" x="170" y="82" width="230" height="30" rx="5"/><text class="lbl" x="160" y="102" text-anchor="end">kanarya</text><text class="txt c36-mono c36-badtxt" x="285" y="103" text-anchor="middle">AAAAAAAA</text><rect class="c36-hot" x="170" y="116" width="230" height="30" rx="5"/><text class="lbl c36-mono" x="160" y="136" text-anchor="end">buf[8..15]</text><text class="txt c36-mono" x="285" y="137" text-anchor="middle">AAAAAAAA</text><rect class="c36-hot" x="170" y="150" width="230" height="30" rx="5"/><text class="lbl c36-mono" x="160" y="170" text-anchor="end">buf[0..7]</text><text class="txt c36-mono" x="285" y="171" text-anchor="middle">AAAAAAAA</text><text class="lbl" x="420" y="28" text-anchor="start">yüksek adresler</text><text class="lbl" x="420" y="178" text-anchor="start">düşük adresler</text><path class="axis" d="M434 154 L434 44"/><polygon class="ah" points="434,36 429.5,44 438.5,44"/><text class="lbl" x="446" y="103" text-anchor="start">strcpy bu yönde yazar</text></svg><p class="ds-deck__stepnote"><code>-fstack-protector-strong</code>, kaydedilmiş verilerin altına bir <b>kanarya</b> değeri koyar. Değer <code>ret</code>'ten önce denetlenir; değişmişse program durdurulur.</p></div>
+          </div>
+          <p class="ds-deck__foot">Basitleştirilmiş tipik bir x86-64 yerleşimi; kesin yerleşime derleyici karar verir. <code>buf</code>'ın ötesine yazmak her yerleşimde tanımsız davranıştır.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Sınırlı Karşılıklar" data-section="Tanımsız Davranıştan Zafiyete">
+          <p class="ds-deck__kicker">Tanımsız Davranıştan Zafiyete</p>
+          <h2>Riskli Çağrıların Sınırlı Karşılıkları</h2>
+          <div class="ds-deck__two c36-two3">
+            <table class="ds-deck__table c36-sm c36-tbl">
+              <thead><tr><th>Riskli</th><th>Sınırlı</th></tr></thead>
+              <tbody>
+                <tr><td><code>gets(buf)</code></td><td><code>fgets(buf, sizeof buf, stdin)</code></td></tr>
+                <tr><td><code>strcpy(dst, src)</code></td><td><code>snprintf(dst, sizeof dst, "%s", src)</code></td></tr>
+                <tr><td><code>sprintf(buf, …)</code></td><td><code>snprintf(buf, sizeof buf, …)</code></td></tr>
+                <tr><td><code>scanf("%s", buf)</code></td><td><code>buf[16]</code> için <code>scanf("%15s", buf)</code></td></tr>
+                <tr><td><code>printf(user)</code></td><td><code>printf("%s", user)</code></td></tr>
+                <tr><td><code>malloc(n * size)</code></td><td><code>calloc(n, size)</code></td></tr>
+              </tbody>
+            </table>
+            <div>
+<pre class="c36-small"><span class="kw">const char</span> *input = "a very long user name";
+<span class="kw">char</span> name[8];
+<span class="kw">int</span> n = snprintf(name, <span class="kw">sizeof</span> name, "%s", input);
+printf("name = \"%s\", needed %d bytes\n",
+       name, n + 1);
+<span class="kw">if</span> ((size_t)n &gt;= <span class="kw">sizeof</span> name) {
+    puts("truncated: refuse or grow the buffer");
+}</pre>
+<pre class="c36-con">name = "a very ", needed 22 bytes
+truncated: refuse or grow the buffer</pre>
+              <p class="ds-deck__small c36-gap"><code>snprintf</code> verilen boyuttan fazlasını hiç yazmaz, dizgiyi her zaman sonlandırır ve <b>yazmak istediği</b> uzunluğu döndürür.</p>
+            </div>
+          </div>
+          <p class="ds-deck__foot"><code>gets</code> C11'de dilden çıkarıldı. <code>sizeof buf</code> boyutu yalnızca dizi için verir, işaretçi parametresi için vermez. Kesit, çıktısı doğrulanmış tam bir programdan alınmıştır.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Taşan Bellek Ayırma Boyutu" data-section="Tanımsız Davranıştan Zafiyete">
+          <p class="ds-deck__kicker">Tanımsız Davranıştan Zafiyete</p>
+          <h2>Tam Sayı Taşmasından Doğan Bellek Ayırma Hatası</h2>
+<pre><span class="cm">/* count comes from the network */</span>
+size_t bytes = count * <span class="kw">sizeof</span>(Record);      <span class="cm">/* can wrap */</span>
+Record *r = malloc(bytes);                  <span class="cm">/* far too small */</span>
+<span class="kw">for</span> (size_t i = 0; i &lt; count; i++) {
+    r[i] = read_record();                   <span class="cm">/* writes way past the end */</span>
+}</pre>
+          <div class="c36-fig"><svg class="ds-svg" viewBox="0 0 680 150" role="img" aria-label="count çarpı 48, 2 üzeri 64'ü 80 bayt aşar; size_t bu fazlalığı tutamaz ve sonuç 80 bayta sarar" style="max-width:660px"><text class="lbl" x="30" y="20" text-anchor="start">gereken: 384 307 168 202 282 327 × 48 bayt</text><rect class="c36-node" x="30" y="28" width="560" height="30" rx="4"/><rect class="c36-badbox" x="590" y="28" width="26" height="30" rx="4"/><text class="lbl c36-badtxt" x="603" y="48" text-anchor="middle">+80</text><path class="axis" d="M590 22 L590 70"/><text class="lbl" x="584" y="84" text-anchor="end">2⁶⁴ (size_t'nin sınırı)</text><path class="c36-bad" d="M603 60 L603 140 L35 140 L35 134"/><polygon class="c36-badah" points="35,127 30.5,135 39.5,135"/><rect class="c36-badbox" x="30" y="98" width="10" height="26" rx="2"/><text class="c36-badtxt" x="50" y="117" text-anchor="start">malloc'a giden: 80 bayt</text></svg></div>
+          <ul class="ds-deck__small">
+            <li><code>sizeof(Record)</code> 48, <code>count</code> da <code>SIZE_MAX / 48</code>'e yakın olduğunda çarpım taşar ve küçük bir sayıya dönüşür. <code>malloc</code> başarılı olur; döngü, içeriğini saldırganın belirlediği gigabaytlarca veri yazar.</li>
+            <li>Çözüm: taşmayı algılamak zorunda olan <code>calloc(count, sizeof(Record))</code> ya da önce <code>count &gt; SIZE_MAX / sizeof(Record)</code> denetimi.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Biçim Dizgisi Hatası" data-section="Tanımsız Davranıştan Zafiyete">
+          <p class="ds-deck__kicker">Tanımsız Davranıştan Zafiyete</p>
+          <h2>Biçim Dizgisi Hatası</h2>
+<pre class="c36-big">printf(user_input);              <span class="cm">/* catastrophic */</span>
+printf("%s", user_input);        <span class="cm">/* correct */</span></pre>
+          <ul class="c36-gap">
+            <li>Girdi <code>%s</code> içeriyorsa <code>printf</code> hiç geçirilmemiş bir argümanı okur.</li>
+            <li><code>%n</code> içeriyorsa <code>printf</code>, yığından aldığı bir adrese <strong>yazar</strong>. 1990'lardan beri bilinen bir uzaktan kod çalıştırma yolu.</li>
+          </ul>
+          <p class="c36-lbl c36-gap">Clang, <code>-Wformat-security</code>, çözümlü örnekteki <code>print_broken</code> için</p>
+<pre class="c36-con">ub.c:86:12: <span class="c36-w">warning</span>: format string is not a string literal (potentially insecure) [-Wformat-security]
+   86 |     printf(user);                  /* -Wformat-security warns */
+      |            ^~~~
+ub.c:86:12: <span class="c36-n">note</span>: treat the string as an argument to avoid this</pre>
+          <p class="ds-deck__foot">GCC: <code>ub.c:86:5: warning: format not a string literal and no format arguments [-Wformat-security]</code>. GCC'de bu seçenek <code>-Wall</code> ya da <code>-Wextra</code> içinde yer almaz; 29. haftadaki uyarı profiline eklenmelidir.</p>
+        </section>
+
+        <!-- ============ SAVUNMALAR ============ -->
+        <section class="ds-deck__slide" data-title="Etkili Savunmalar" data-section="Savunmalar">
+          <p class="ds-deck__kicker">Savunmalar</p>
+          <h2>Etkili Savunmalar</h2>
+          <table class="ds-deck__table c36-sm c36-tbl">
+            <thead><tr><th>Önlem</th><th>Yakaladığı</th></tr></thead>
+            <tbody>
+              <tr><td><code>-fsanitize=undefined</code></td><td>Taşma, hatalı kaydırma, hizalama bozukluğu; çalışma zamanında</td></tr>
+              <tr><td><code>-fsanitize=address</code></td><td>Taşmalar, serbest bıraktıktan sonra kullanma</td></tr>
+              <tr><td><code>-D_FORTIFY_SOURCE=2 -O2</code></td><td>Kütüphane çağrılarındaki bazı taşmalar; düşük maliyetle</td></tr>
+              <tr><td><code>-fstack-protector-strong</code></td><td>Yığın ezme (stack smashing); bir kanarya değeriyle</td></tr>
+              <tr><td><code>-Wformat-security</code></td><td>Sabit olmayan biçim dizgileri</td></tr>
+              <tr><td><code>-fno-strict-aliasing</code></td><td>Varsayımı kapatır; kalıcı çözüm değil, geçici önlemdir</td></tr>
+              <tr><td><code>-ftrapv</code></td><td>İşaretli taşmada varsayımda bulunmak yerine programı durdurur</td></tr>
+            </tbody>
+          </table>
+          <div class="ds-deck__callout">Uygulamalar: her girdi sınırda doğrulanır, her kopya sınırlanır, güvenilmeyen sayılar için <code>calloc</code> kullanılır, <code>snprintf</code> tercih edilir, serbest bırakılan işaretçiler <code>NULL</code> yapılır ve her uyarı bir kusur olarak ele alınır.</div>
+        </section>
+
+        <!-- ============ ÇÖZÜMLÜ ÖRNEK ============ -->
+        <section class="ds-deck__slide" data-title="Çözümlü Örnek: Altı Deney" data-section="Çözümlü Örnek">
+          <p class="ds-deck__kicker">Çözümlü Örnek · -O0'da Doğru, -O2'de Bozuk</p>
+          <h2>Bir Program, Altı Deney</h2>
+          <div class="ds-deck__grid ds-deck__grid--3">
+            <div class="ds-deck__card c36-c"><span class="ds-deck__tag">1</span><strong>İşaretli taşma</strong><code>add_checked_broken</code> ile <code>add_checked</code>.</div>
+            <div class="ds-deck__card c36-c"><span class="ds-deck__tag">2</span><strong>Null denetimleri</strong><code>deref_then_check</code> ile <code>check_then_deref</code>.</div>
+            <div class="ds-deck__card c36-c"><span class="ds-deck__tag">3</span><strong>Katı takma ad</strong>Tür dönüşümü, <code>memcpy</code> ve birleşim.</div>
+            <div class="ds-deck__card c36-c"><span class="ds-deck__tag">4</span><strong>Bellek ayırma boyutu</strong><code>malloc(count * size)</code> ile denetimli <code>calloc</code>.</div>
+            <div class="ds-deck__card c36-c"><span class="ds-deck__tag">5</span><strong>Biçim dizgileri</strong><code>printf(user)</code> ile <code>printf("%s\n", user)</code>.</div>
+            <div class="ds-deck__card c36-c"><span class="ds-deck__tag">6</span><strong>Fazla kaydırma</strong>32 bitlik türde <code>1u &lt;&lt; 32</code> ve koruma koşulu.</div>
+          </div>
+<pre class="c36-gap">gcc -std=c17 -Wall -Wextra -Wformat-security -O0 -o ub0 ub.c
+gcc -std=c17 -Wall -Wextra -Wformat-security -O2 -o ub2 ub.c
+./ub0 &gt; out0.txt
+./ub2 &gt; out2.txt
+diff out0.txt out2.txt</pre>
+        </section>
+
+        <section class="ds-deck__slide" data-title="add_checked: Kod İzleme" data-section="Çözümlü Örnek">
+          <p class="ds-deck__kicker">Çözümlü Örnek · Adım adım kod izleme</p>
+          <h2><code>add_checked</code>: Kod İzleme</h2>
+          <div class="ds-trace ds-trace--top c36-trace">
+            <div class="ds-deck__steps">
+              <div class="ds-deck__step" data-line="11" data-vars="result=0" data-stack="main()" data-out=""><p class="ds-deck__stepnote"><code>result</code> 0 ile başlar.</p></div>
+              <div class="ds-deck__step" data-line="3" data-vars="a=2147483647; b=1; INT_MAX - b=2147483646" data-stack="main() | add_checked(INT_MAX, 1, &amp;result)" data-out=""><p class="ds-deck__stepnote"><code>b &gt; 0</code> ve <code>a</code> &gt; 2147483646: toplam sığmaz. Toplama yapılmadan <b>önce</b> false döndürülür.</p></div>
+              <div class="ds-deck__step" data-line="12" data-vars="result=0; ok1=false" data-stack="main()" data-out=""><p class="ds-deck__stepnote"><code>ok1</code> false'tur ve <code>result</code> değişmemiştir.</p></div>
+              <div class="ds-deck__step" data-line="3" data-vars="a=100; b=200; INT_MAX - b=2147483447" data-stack="main() | add_checked(100, 200, &amp;result)" data-out=""><p class="ds-deck__stepnote">100, 2147483447'nin çok altındadır: yukarı doğru taşma yok.</p></div>
+              <div class="ds-deck__step" data-line="4" data-vars="a=100; b=200" data-stack="main() | add_checked(100, 200, &amp;result)" data-out=""><p class="ds-deck__stepnote"><code>b &lt; 0</code> yanlıştır: aşağı doğru da taşma yok.</p></div>
+              <div class="ds-deck__step" data-line="5" data-vars="a=100; b=200; *out=300" data-stack="main() | add_checked(100, 200, &amp;result)" data-out=""><p class="ds-deck__stepnote">Toplama ancak şimdi yapılır ve tanımlı olduğu kanıtlanmıştır.</p></div>
+              <div class="ds-deck__step" data-line="13" data-vars="result=300; ok1=false; ok2=true" data-stack="main()" data-out=""><p class="ds-deck__stepnote"><code>ok2</code> true'dur; <code>result</code> 300'ü tutar.</p></div>
+              <div class="ds-deck__step" data-line="14" data-vars="result=300; ok1=false; ok2=true" data-stack="main()" data-out="0 1 300\n"><p class="ds-deck__stepnote"><code>bool</code> değerler 0 ve 1 olarak yazdırılır.</p></div>
+            </div>
+<pre class="ds-trace__code"><span class="kw">static bool</span> add_checked(<span class="kw">int</span> a, <span class="kw">int</span> b, <span class="kw">int</span> *out)
+{
+    <span class="kw">if</span> (b &gt; 0 &amp;&amp; a &gt; INT_MAX - b) <span class="kw">return</span> false;
+    <span class="kw">if</span> (b &lt; 0 &amp;&amp; a &lt; INT_MIN - b) <span class="kw">return</span> false;
+    *out = a + b;
+    <span class="kw">return</span> true;
+}
+
+<span class="kw">int</span> main(<span class="kw">void</span>)
+{
+    <span class="kw">int</span> result = 0;
+    <span class="kw">bool</span> ok1 = add_checked(INT_MAX, 1, &amp;result);
+    <span class="kw">bool</span> ok2 = add_checked(100, 200, &amp;result);
+    printf("%d %d %d\n", ok1, ok2, result);
+    <span class="kw">return</span> 0;
+}</pre>
+            <div class="ds-trace__col">
+              <div class="ds-trace__vars"></div><div class="ds-trace__stack"></div><div class="ds-trace__out"></div>
+            </div>
+          </div>
+          <p class="ds-deck__foot">Tam bir programdan kesit (<code>&lt;stdio.h&gt;</code>, <code>&lt;limits.h&gt;</code>, <code>&lt;stdbool.h&gt;</code> ile); çıktısı <code>0 1 300</code> olarak doğrulandı. <code>add_checked</code>, çözümlü örnekteki fonksiyondur.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="İki Düzeyde Çalıştırma" data-section="Çözümlü Örnek">
+          <p class="ds-deck__kicker">Çözümlü Örnek · Gerçek çalıştırmalar</p>
+          <h2>Programın İki Düzeyde Çalıştırılması</h2>
+          <div class="ds-deck__two c36-two">
+<pre class="c36-con">built at optimization level: optimized
+
+== 1. signed overflow ==
+  broken check, INT_MAX + 1 : rejected
+  correct check, INT_MAX + 1: rejected
+  correct check, 100 + 200  : accepted (300)
+  compile at -O2 and compare: the broken check may vanish
+
+== 2. null checks ==
+  check_then_deref(&amp;value) = 42
+  check_then_deref(NULL)   = -1
+  deref_then_check(NULL) is NOT called here: at -O2 the test
+  may be gone and it would simply crash
+
+== 3. strict aliasing ==
+  memcpy : 0x3F800000
+  union  : 0x3F800000
+  cast   : 0x3F800000  &lt;-- undefined behavior, works by luck
+  all three agree today; only two are guaranteed to</pre>
+            <ul class="ds-deck__small">
+              <li><code>./ub2</code> çıktısı (ilk üç bölüm). <code>./ub0</code> ile <code>diff</code> yalnızca ilk satırı gösterir.</li>
+              <li>Ders notu: birçok <strong>GCC</strong> sürümünde “broken check” satırı farklıdır; <code>-O2</code>'de sınama kaldırılır.</li>
+              <li><strong>Clang</strong> ile iki derleme de “rejected” yazar: iki sabitle yapılan çağrı satır içine açılır ve derleme zamanında hesaplanır.</li>
+              <li>Değer derleyiciden gizlenirse (<code>volatile</code>, <code>noinline</code>) Clang da denetimi siler: 7. slayt.</li>
+            </ul>
+          </div>
+          <p class="ds-deck__foot"><code>zig cc -std=c17 -Wall -Wextra -Wformat-security</code> ile <code>-O0</code>'da (zig orada UBSan'ı varsayılan olarak açtığı için <code>-fno-sanitize=undefined</code> ile) ve <code>-O2</code>'de alınan gerçek çıktı.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Hatayı Sanitizer Adlandırsın" data-section="Çözümlü Örnek">
+          <p class="ds-deck__kicker">Çözümlü Örnek</p>
+          <h2>Hatanın Sanitizer ile Adlandırılması</h2>
+<pre>gcc -std=c17 -Wall -Wextra -g -fsanitize=undefined -o ubsan ub.c
+./ubsan</pre>
+          <p class="c36-lbl c36-gap">Linux'ta GCC / Clang (ders notundan)</p>
+<pre class="c36-con c36-big">ub.c:12:15: <span class="c36-e">runtime error</span>: signed integer overflow: 2147483647 + 1
+            cannot be represented in type 'int'</pre>
+          <p class="c36-lbl c36-gap">Windows'ta zig cc (gerçek çalıştırma, yol kısaltıldı)</p>
+<pre class="c36-con">thread 26604 panic: signed integer overflow: 2147483647 + 1 cannot be represented in type 'int'
+…\ub.c:12: 0x7ff7a2b014c8 in add_checked_broken (ub.obj)
+    int sum = a + b;               /* UB on overflow */</pre>
+          <ul class="ds-deck__small c36-gap">
+            <li>Dosya, satır, işlem ve değerler. Program kendiliğinden çökmez; yalnızca yanlış sonuç verir.</li>
+            <li>Başka hiçbir araç bildirmediği için bu hata sınıfını bulmanın tek uygulanabilir yolu UBSan'dır.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="4–6. Bölümler: Gerçek Çıktı" data-section="Çözümlü Örnek">
+          <p class="ds-deck__kicker">Çözümlü Örnek · Gerçek çalıştırmalar</p>
+          <h2>4–6. Bölümler: Gerçek Çıktı</h2>
+          <div class="ds-deck__two c36-two">
+<pre class="c36-con">== 4. allocation size overflow ==
+  requesting 384307168202282327 records of 48 bytes
+  count * sizeof wraps to 80 bytes
+  malloc(wrapped) : <span class="c36-no">SUCCEEDED</span>  &lt;-- a tiny buffer for a huge count
+  checked version : <span class="c36-ok">refused</span>
+
+== 5. format strings ==
+a normal message
+%s %s %s %n
+  the same string passed to printf() directly would read
+  arguments that were never pushed, and %n would WRITE
+
+== 6. shifting too far ==
+  1u &lt;&lt; 32 on a 32-bit type is undefined
+  guarded: refused, as it must be</pre>
+            <ul class="ds-deck__small">
+              <li><strong>4.</strong> <code>SIZE_MAX / 48 + 2</code> kayıt: çarpım 2<sup>64</sup> + 80'dir ve 2<sup>64</sup> modunda <strong>80 bayt</strong> olarak kalır. <code>malloc</code> 80 baytı memnuniyetle verir.</li>
+              <li>Standart, <code>calloc</code>'un bunu algılayıp <code>NULL</code> döndürmesini şart koşar: dışarıdan gelen her sayı için doğru bellek ayırıcı odur.</li>
+              <li><strong>5.</strong> <code>"%s\n"</code> üzerinden veri olarak verilen <code>"%s %s %s %n"</code> zararsızdır.</li>
+              <li><strong>6.</strong> <code>shift_by &lt; 32</code> koruması kaydırmayı tanımlı kılar.</li>
+            </ul>
+          </div>
+          <p class="ds-deck__foot">64 bitlik bir sistemde <code>./ub2</code>'nin gerçek çıktısı (<code>zig cc -O2</code>).</p>
+        </section>
+
+        <!-- ============ SIK YAPILAN HATALAR ============ -->
+        <section class="ds-deck__slide" data-title="Sık Yapılan Hatalar: Denetimler" data-section="Sık Yapılan Hatalar">
+          <p class="ds-deck__kicker">Sık Yapılan Hatalar</p>
+          <h2>Sık Yapılan Hatalar: Denetimler ve Tür Dönüşümleri</h2>
+          <table class="ds-deck__table c36-sm">
+            <thead><tr><th>Hata</th><th>Ne olur</th><th>Çözüm</th></tr></thead>
+            <tbody>
+              <tr><td>Taşmayı <code>if (a + b &lt; a)</code> ile algılamak</td><td>Optimize edici siler</td><td>Önce <code>INT_MAX - b</code> ile denetlenir.</td></tr>
+              <tr><td>Erişimden sonra null denetimi</td><td>Optimize edici siler</td><td>Denetim erişimden önce yapılır.</td></tr>
+              <tr><td><code>*(int *)&amp;float_value</code></td><td>Katı takma ad ihlali</td><td><code>memcpy</code> ya da birleşim.</td></tr>
+              <tr><td>Çözüm olarak <code>-fno-strict-aliasing</code></td><td>Hatayı gizler; başarımı düşürür</td><td>Takma ad ihlali düzeltilir.</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Sık Yapılan Hatalar: Güvenlik" data-section="Sık Yapılan Hatalar">
+          <p class="ds-deck__kicker">Sık Yapılan Hatalar</p>
+          <h2>Sık Yapılan Hatalar: Boyutlar, Dizgiler, Güvenceler</h2>
+          <table class="ds-deck__table c36-sm">
+            <thead><tr><th>Hata</th><th>Ne olur</th><th>Çözüm</th></tr></thead>
+            <tbody>
+              <tr><td>Güvenilmeyen <code>count</code> ile <code>malloc(count * size)</code></td><td>Taşar; yetersiz boyutlu tampon</td><td><code>calloc</code> ya da bölme ile sınır denetimi.</td></tr>
+              <tr><td><code>printf(user_string)</code></td><td>Bilgi sızması ya da belleğe yazma</td><td><code>printf("%s", …)</code>.</td></tr>
+              <tr><td>Çakışabilecek işaretçilerde <code>restrict</code></td><td>Tanımsız; sessizce yanlış çıktı</td><td>Yalnızca garanti edilebilen durumda kullanılır.</td></tr>
+              <tr><td>“Çalışıyor, o hâlde doğru”</td><td>Bir sonraki derleyici sürümünde bozulur</td><td>Doğruluk ölçütü standardın güvencesidir.</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <!-- ============ KENDİN DENE ============ -->
+        <section class="ds-deck__slide" data-title="Kendin Dene: Hangi Kategori?" data-section="Kendin Dene">
+          <p class="ds-deck__kicker">Kendin Dene</p>
+          <h2>Kendin Dene: Hangi Kategori?</h2>
+          <p class="ds-deck__small">Belirtilmemiş, gerçekleme tanımlı ya da tanımsız? (<code>int</code> 32 bittir; <code>f</code> ve <code>g</code> çıktı yazar.)</p>
+          <ol type="a" class="ds-deck__small">
+            <li><code>printf("%d %d\n", f(), g());</code>: <code>f</code> ile <code>g</code>'den hangisinin önce çalıştığı</li>
+            <li><code>sizeof(long)</code>'un değeri</li>
+            <li><code>int x = INT_MAX; x++;</code></li>
+            <li><code>-1 &gt;&gt; 1</code>'in değeri</li>
+            <li><code>int a[4]; a[4] = 0;</code></li>
+            <li><code>i = i++ + 1;</code></li>
+          </ol>
+          <details class="ds-deck__answers">
+            <summary>Cevapları göster</summary>
+            <ol type="a">
+              <li>Belirtilmemiş: iki sıraya da izin verilir ve derleyicinin hangisini seçtiğini belgelemesi gerekmez.</li>
+              <li>Gerçekleme tanımlı: 64 bitlik Linux'ta 8, 64 bitlik Windows'ta 4; her biri belgeler.</li>
+              <li>Tanımsız: işaretli taşma.</li>
+              <li>Gerçekleme tanımlı: negatif bir değeri sağa kaydırmak (genellikle −1; aritmetik kaydırma).</li>
+              <li>Tanımsız: <code>a[4]</code> son elemanın bir ötesidir.</li>
+              <li>Tanımsız: <code>i</code> üzerinde sıralanmamış iki değişiklik.</li>
+            </ol>
+          </details>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Kendin Dene: -O0 mı, -O2 mi?" data-section="Kendin Dene">
+          <p class="ds-deck__kicker">Kendin Dene</p>
+          <h2>Kendin Dene: <code>-O0</code> ve <code>-O2</code>'de Ne Yazar?</h2>
+          <div class="ds-deck__two c36-two2">
+<pre class="c36-small"><span class="kw">#include</span> &lt;stdio.h&gt;
+<span class="kw">#include</span> &lt;limits.h&gt;
+
+__attribute__((noinline))
+<span class="kw">static int</span> will_wrap(<span class="kw">int</span> x) { <span class="kw">return</span> x + 1 &lt; x; }
+
+__attribute__((noinline))
+<span class="kw">static int</span> at_limit(<span class="kw">int</span> x) { <span class="kw">return</span> x == INT_MAX; }
+
+<span class="kw">int</span> main(<span class="kw">void</span>)
+{
+    <span class="kw">volatile int</span> v = INT_MAX;
+    printf("%d %d\n", will_wrap(v), at_limit(v));
+    <span class="kw">return</span> 0;
+}</pre>
+            <div>
+              <ol class="ds-deck__small">
+                <li>Her derlemenin çıktısı nedir (Clang)?</li>
+                <li>“<code>x + 1</code> taşar mı?” sorusunu iki fonksiyondan hangisi doğru biçimde sorar?</li>
+              </ol>
+              <details class="ds-deck__answers">
+                <summary>Cevapları göster</summary>
+                <ol>
+                  <li><code>-O0</code>: <code>1 1</code>. <code>-O2</code>: <code>0 1</code>. <code>-O0</code>'da toplama rastlantıyla sarar; <code>-O2</code>'de derleyici <code>x + 1 &lt; x</code>'in hiçbir zaman doğru olmadığını varsayar ve 0 döndürür.</li>
+                  <li><code>at_limit</code>: aritmetikten önce karşılaştırır; cevabı optimizasyon düzeyine bağlı değildir.</li>
+                </ol>
+              </details>
+            </div>
+          </div>
+          <p class="ds-deck__foot"><code>zig cc -std=c17 -Wall -Wextra -fno-sanitize=undefined</code> ile <code>-O0</code> ve <code>-O2</code>'de doğrulandı.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Kendin Dene: Kodu Düzeltmek" data-section="Kendin Dene">
+          <p class="ds-deck__kicker">Kendin Dene</p>
+          <h2>Kendin Dene: Üç Kusur</h2>
+          <div class="ds-deck__two c36-two">
+<pre class="c36-small"><span class="kw">void</span> save_name(<span class="kw">const char</span> *input)
+{
+    <span class="kw">char</span> name[16];
+    strcpy(name, input);
+    printf(name);
+    putchar('\n');
+}
+
+<span class="kw">int</span> *read_ids(size_t count)
+{
+    <span class="kw">int</span> *ids = malloc(count * <span class="kw">sizeof</span>(<span class="kw">int</span>));
+    <span class="kw">return</span> ids;
+}</pre>
+            <div>
+              <p class="ds-deck__small"><code>input</code> ve <code>count</code> programın dışından gelir. Üç kusur nedir ve her biri nasıl düzeltilir?</p>
+              <details class="ds-deck__answers">
+                <summary>Cevapları göster</summary>
+                <ol>
+                  <li>16 bayta <code>strcpy</code>: uzun girdide tampon taşması. <code>snprintf(name, sizeof name, "%s", input);</code> kullanılır.</li>
+                  <li><code>printf(name)</code>: biçim dizgisi hatası. <code>printf("%s\n", name);</code> kullanılır.</li>
+                  <li><code>count * sizeof(int)</code> taşabilir. <code>calloc(count, sizeof(int))</code> kullanılır.</li>
+                </ol>
+              </details>
+            </div>
+          </div>
+          <p class="ds-deck__foot">Clang <code>-Wformat-security</code> ile <code>printf(name)</code> satırını işaretler; öbür ikisi sessizce derlenir.</p>
+        </section>
+
+        <!-- ============ ÖZET ============ -->
+        <section class="ds-deck__slide" data-title="Özet" data-section="Özet">
+          <p class="ds-deck__kicker">Özet</p>
+          <h2>Özet</h2>
+          <ul>
+            <li>Belirtilmemiş: birkaç seçenek; gerçekleme tanımlı: belgelenmiş tek seçenek; tanımsız: <strong>hiçbir gereksinim yok</strong>.</li>
+            <li>Derleyici tanımsız davranışın hiç oluşmadığını varsayabilir ve ona dayanan denetimleri siler.</li>
+            <li>Denetim işlemden <strong>önce</strong> yapılır: <code>a &gt; INT_MAX - b</code>; <code>*p</code>'den önce <code>p == NULL</code>.</li>
+            <li>Katı takma ad: baytlar <code>memcpy</code> ya da birleşimle yeniden yorumlanır; <code>restrict</code> denetlenmeyen bir güvencedir.</li>
+            <li>Tampon taşması, biçim dizgisi, tam sayı taşması, serbest sonrası kullanım ve bir fark hatası bellek modelinden doğar.</li>
+            <li>Sınırlı kopyalar, <code>snprintf</code>, güvenilmeyen sayılar için <code>calloc</code>, <code>printf("%s", …)</code>.</li>
+            <li>UBSan ve ASan programın bildirmediğini bulur; <code>-Wformat-security</code> ve yığın koruması birer seçenektir.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Kaynaklar" data-section="Özet">
+          <p class="ds-deck__kicker">Özet</p>
+          <h2>Kaynaklar</h2>
+          <ul>
+            <li>ISO/IEC 9899:2018, <em>Programming languages — C</em> (C17): §3.4 (davranış kategorileri), §6.5 ¶7 (takma ad), Ek J.2 (tanımsız davranış).</li>
+            <li>B. W. Kernighan ve D. M. Ritchie, <em>The C Programming Language</em>, 2. baskı, Prentice Hall, 1988.</li>
+            <li>K. N. King, <em>C Programming: A Modern Approach</em>, 2. baskı, W. W. Norton, 2008.</li>
+            <li>cppreference.com, “Undefined behavior” (C dili).</li>
+            <li>C. Lattner, “What Every C Programmer Should Know About Undefined Behavior”, LLVM Project Blog, 2011.</li>
+            <li>SEI CERT C Coding Standard, Carnegie Mellon University.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide ds-deck__slide--title" data-title="Son" data-section="">
+          <h1>Son</h1>
+          <div class="ds-deck__subtitle">Hafta 36: Tanımsız Davranış ve Güvenli Kodlama</div>
+          <small>Sonraki sunum: <a href="Hafta_37_Tasinabilirlik.html">Hafta 37: Taşınabilirlik ve Makine Modeli</a> · <a href="../Hafta_36_Tanimsiz_Davranis_ve_Guvenli_Kodlama.html">Ders notu</a> · <a href="../Sozluk.html">Terim sözlüğü</a> · <a href="https://github.com/sercankulcu/programming-with-c/tree/main/week36_undefined_behavior_and_secure_coding">Haftanın kodu</a></small>
+        </section>
+
+      </div>
+
+      <div class="ds-deck__bar">
+        <button class="ds-deck__button" type="button" id="ds-deck-prev" aria-label="Önceki slayt">←</button>
+        <span class="ds-deck__counter" id="ds-deck-counter">1 / 1</span>
+        <button class="ds-deck__button" type="button" id="ds-deck-next" aria-label="Sonraki slayt">→</button>
+        <span class="ds-deck__section" id="ds-deck-section">Sercan KÜLCÜ, Tüm hakları saklıdır.</span>
+        <select class="ds-deck__select" id="ds-deck-jump" aria-label="Slayta git"></select>
+        <button class="ds-deck__button" type="button" id="ds-deck-full" aria-label="Tam ekran">⛶</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../slides/deck/deck.js"></script>

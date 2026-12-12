@@ -1,0 +1,789 @@
+---
+layout: without-sidebar
+title: "Week 30: Function Pointers, Callbacks, and Generic Programming"
+permalink: /files/c/slides/Week_30_Function_Pointers_and_Generic_Programming.html
+excerpt: "Programming with C, Week 30 slides: function pointers, comparators for qsort and bsearch, dispatch tables, generic containers with void *, variadic functions, and _Generic."
+lang: en
+hreflang:
+  tr: /files/c/sunumlar/Hafta_30_Fonksiyon_Isaretcileri.html
+  en: /files/c/slides/Week_30_Function_Pointers_and_Generic_Programming.html
+seo_title: "Week 30: Function Pointers, Callbacks, and Generic Programming · Programming with C Slides"
+og_image: https://sercankulcu.github.io/courses-pdfs/covers/programming-with-c.jpg
+resource: "Presentation"
+course:
+  name: "Programming with C"
+  url: "/teaching/programming-with-c/?lang=en"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="deck/deck.css">
+<style>
+.ds-deck .c30-mono { font-family: ui-monospace, Consolas, monospace; }
+.ds-deck .ds-svg .c30-hot { fill: var(--ds-hot); stroke: var(--ds-accent); stroke-width: 2.5; }
+.ds-deck .ds-svg .c30-chg { fill: var(--ds-hot); stroke: var(--ds-bad); stroke-width: 2.5; stroke-dasharray: 6 3; }
+.ds-deck .ds-svg .c30-dim { opacity: .5; stroke-dasharray: 4 3; }
+.ds-deck .ds-svg .c30-dash { stroke-dasharray: 5 4; }
+.ds-deck .ds-svg .c30-acc { fill: var(--ds-accent); }
+.ds-deck .ds-svg path.c30-acc2 { stroke: var(--ds-accent); stroke-width: 3; }
+.ds-deck .ds-svg polygon.c30-acc2 { fill: var(--ds-accent); }
+.ds-deck .ds-svg .c30-dot { fill: var(--ds-link); }
+.ds-deck .ds-svg .c30-okt { fill: var(--ds-good); }
+.ds-deck .ds-svg .c30-badt { fill: var(--ds-bad); }
+.ds-deck .ds-deck__slide pre.c30-con { border-style: dashed; background: var(--ds-surface-strong); font-size: 13px; line-height: 1.4; white-space: pre-wrap; }
+.ds-deck .ds-deck__slide pre.c30-sm { font-size: 12.5px; line-height: 1.38; }
+.ds-deck .ds-deck__slide pre.c30-big { font-size: 15px; line-height: 1.5; }
+.ds-deck .ds-deck__slide pre { tab-size: 8; }
+.ds-deck .c30-con mark, .ds-deck pre mark { padding: 0 2px; border-radius: 4px; background: var(--ds-hot); color: var(--ds-text); }
+.ds-deck .c30-e { color: var(--ds-bad); font-weight: 700; }
+.ds-deck .c30-w { padding: 0 3px; border-radius: 4px; background: var(--ds-hot); font-weight: 700; }
+.ds-deck .c30-ok { color: var(--ds-good); font-weight: 700; }
+.ds-deck .c30-no { color: var(--ds-bad); font-weight: 700; }
+.ds-deck .c30-lbl { margin: 0 0 3px; color: var(--ds-muted); font-size: 12.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.ds-deck .c30-lbl code { text-transform: none; letter-spacing: 0; }
+.ds-deck .c30-gap { margin-top: 10px; }
+.ds-deck .c30-fig { display: flex; justify-content: center; margin: 6px 0 4px; }
+.ds-deck .c30-fig svg { width: 100%; height: auto; }
+.ds-deck .c30-steps .ds-deck__step { text-align: center; }
+.ds-deck .c30-steps .ds-deck__step svg { display: block; margin: 0 auto; width: 100%; height: auto; }
+.ds-deck .c30-steps .ds-deck__step pre { text-align: left; }
+.ds-deck .ds-deck__card.c30-c { padding: 9px 12px; font-size: 15px; }
+.ds-deck .c30-two { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
+.ds-deck .c30-two2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.ds-deck .c30-two3 { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); }
+.ds-deck .c30-trace pre.ds-trace__code { font-size: 13.5px; }
+.ds-deck .ds-trace.c30-tw { grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr); }
+.ds-deck .c30-tw pre.ds-trace__code { font-size: 12px; }
+.ds-deck .c30-trace .ds-deck__step svg { width: 100%; height: auto; }
+.ds-deck .c30-trace .ds-deck__stepnote { text-align: center; }
+.ds-deck .c30-tbl td:first-child { white-space: nowrap; }
+.ds-deck .c30-tbl { font-size: 14.5px; }
+</style>
+
+<div class="ds-deck" id="ds-deck" lang="en">
+  <div class="ds-deck__screen" id="ds-deck-screen" tabindex="0" aria-roledescription="slide deck" aria-label="Week 30: Function Pointers, Callbacks, and Generic Programming slides">
+    <div class="ds-deck__stage" id="ds-deck-stage">
+      <div class="ds-deck__progress" aria-hidden="true"><span id="ds-deck-progress"></span></div>
+
+      <div class="ds-deck__viewport" aria-live="polite">
+
+        <!-- ============ TITLE ============ -->
+        <section class="ds-deck__slide ds-deck__slide--title" data-title="Week 30: Function Pointers, Callbacks, and Generic Programming" data-section="">
+          <h1>Week 30: Function Pointers, Callbacks, and Generic Programming</h1>
+          <div class="ds-deck__subtitle">Programming with C</div>
+          <div class="ds-deck__agenda" aria-label="Contents of the week">
+            <span>Function pointers</span><span>qsort and bsearch</span><span>Dispatch tables</span>
+            <span>Polymorphism</span><span>Generic containers</span><span>Variadic functions</span><span>_Generic</span>
+          </div>
+          <small>Sercan KÜLCÜ · Giresun University</small>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Learning Outcomes" data-section="Introduction">
+          <p class="ds-deck__kicker">Introduction</p>
+          <h2>Learning Outcomes</h2>
+          <div class="ds-deck__grid ds-deck__grid--2">
+            <div class="ds-deck__card"><strong>Function pointers</strong><p>Declare, assign, and call a function pointer, and read its declaration.</p></div>
+            <div class="ds-deck__card"><strong>Callbacks</strong><p>Use <code>qsort</code> and <code>bsearch</code> with comparators you write.</p></div>
+            <div class="ds-deck__card"><strong>Dispatch</strong><p>Build a dispatch table and simulate polymorphic behavior.</p></div>
+            <div class="ds-deck__card"><strong>Generic code</strong><p>Write a container that works over any element type through <code>void *</code>.</p></div>
+            <div class="ds-deck__card"><strong>Variadic functions</strong><p>Write a variadic function, and explain why it cannot check its arguments.</p></div>
+            <div class="ds-deck__card"><strong>Code</strong><p>This week's programs, with a Makefile and the experiments: the <a href="https://github.com/sercankulcu/programming-with-c/tree/main/week30_function_pointers_callbacks_and_generic_programming">week30 folder</a>.</p></div>
+          </div>
+          <div class="ds-deck__callout">C has no templates, no interfaces, and no overloading. Function pointers and <code>void *</code> are enough to build what those features provide, with the mechanism left visible.</div>
+        </section>
+
+        <!-- ============ FUNCTION POINTERS ============ -->
+        <section class="ds-deck__slide" data-title="A Function Has an Address" data-section="Function Pointers">
+          <p class="ds-deck__kicker">Function Pointers</p>
+          <h2>A Function Has an Address</h2>
+<pre class="c30-big"><span class="kw">int</span> add(<span class="kw">int</span> a, <span class="kw">int</span> b) { <span class="kw">return</span> a + b; }
+
+<span class="kw">int</span> (*operation)(<span class="kw">int</span>, <span class="kw">int</span>) = add;      <span class="cm">/* declare and assign */</span>
+<span class="kw">int</span> result = operation(3, 4);          <span class="cm">/* call through it    */</span></pre>
+          <ul class="ds-deck__small c30-gap">
+            <li>A pointer can hold the address of a function, and the function can be called through it.</li>
+            <li>The <code>&amp;</code> and <code>*</code> are optional in both directions: <code>operation = &amp;add</code> and <code>(*operation)(3, 4)</code> mean the same as the shorter forms. Most code omits them.</li>
+          </ul>
+          <p class="c30-lbl c30-gap">A typedef makes the type usable</p>
+<pre class="c30-big"><span class="kw">typedef</span> <span class="kw">int</span> (*BinaryOp)(<span class="kw">int</span>, <span class="kw">int</span>);
+
+BinaryOp operation = add;
+<span class="kw">void</span> apply_all(<span class="kw">const</span> <span class="kw">int</span> *v, <span class="kw">size_t</span> n, BinaryOp op);</pre>
+          <p class="ds-deck__foot">This is the one case where hiding a pointer behind a typedef is standard practice, because the raw declaration is genuinely hard to read.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Reading the Declaration" data-section="Function Pointers">
+          <p class="ds-deck__kicker">Function Pointers · Step by step</p>
+          <h2>Reading <code>int (*operation)(int, int)</code></h2>
+          <p class="ds-deck__small">Week 16's right-left rule: start at the name, and let the parentheses decide the direction.</p>
+          <div class="ds-deck__steps c30-steps">
+            <div class="ds-deck__step"><pre class="c30-big ds-deck__center"><span class="kw">int</span> (*<mark>operation</mark>)(<span class="kw">int</span>, <span class="kw">int</span>)</pre><p class="ds-deck__stepnote">Start at the name: <code>operation</code> is …</p></div>
+            <div class="ds-deck__step"><pre class="c30-big ds-deck__center"><span class="kw">int</span> (<mark>*</mark>operation)(<span class="kw">int</span>, <span class="kw">int</span>)</pre><p class="ds-deck__stepnote">The parentheses force left first, to <code>*</code>: … <b>a pointer to</b> …</p></div>
+            <div class="ds-deck__step"><pre class="c30-big ds-deck__center"><span class="kw">int</span> (*operation)<mark>(<span class="kw">int</span>, <span class="kw">int</span>)</mark></pre><p class="ds-deck__stepnote">Then right, to the parameter list: … <b>a function taking two ints</b> …</p></div>
+            <div class="ds-deck__step"><pre class="c30-big ds-deck__center"><mark><span class="kw">int</span></mark> (*operation)(<span class="kw">int</span>, <span class="kw">int</span>)</pre><p class="ds-deck__stepnote">Then left again: … <b>returning int</b>.</p></div>
+            <div class="ds-deck__step"><pre class="c30-big ds-deck__center"><span class="kw">int</span> <mark>*operation(<span class="kw">int</span>, <span class="kw">int</span>)</mark></pre><p class="ds-deck__stepnote">Without the parentheses, the name binds to <code>(int, int)</code> first: a <b>function returning <code>int *</code></b>. The parentheses are essential.</p></div>
+          </div>
+        </section>
+
+        <!-- ============ CALLBACKS AND QSORT ============ -->
+        <section class="ds-deck__slide" data-title="Callbacks: qsort" data-section="Callbacks and qsort">
+          <p class="ds-deck__kicker">Callbacks and qsort</p>
+          <h2>Callbacks: <code>qsort</code></h2>
+          <p class="ds-deck__small">A <strong>callback</strong> is a function you pass to another function so it can call you back. The standard library's sort is the canonical example.</p>
+<pre class="c30-big"><span class="kw">void</span> qsort(<span class="kw">void</span> *base, <span class="kw">size_t</span> count, <span class="kw">size_t</span> size,
+           <span class="kw">int</span> (*compare)(<span class="kw">const</span> <span class="kw">void</span> *, <span class="kw">const</span> <span class="kw">void</span> *));</pre>
+          <div class="ds-deck__grid ds-deck__grid--2 c30-gap">
+            <div class="ds-deck__card c30-c"><strong><code>base</code>, <code>count</code></strong>Where the array starts and how many elements it has.</div>
+            <div class="ds-deck__card c30-c"><strong><code>size</code></strong>The size of one element, so <code>qsort</code> can compute addresses and swap bytes.</div>
+            <div class="ds-deck__card c30-c"><strong><code>compare</code></strong>A function that can order any two elements.</div>
+            <div class="ds-deck__card c30-c"><strong>Element type</strong><code>qsort</code> knows nothing about it. Everything type-specific lives in the comparator.</div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Writing a Comparator" data-section="Callbacks and qsort">
+          <p class="ds-deck__kicker">Callbacks and qsort</p>
+          <h2>Writing a Comparator</h2>
+          <div class="ds-deck__two c30-two">
+<pre class="c30-big"><span class="kw">static</span> <span class="kw">int</span> compare_int(<span class="kw">const</span> <span class="kw">void</span> *a, <span class="kw">const</span> <span class="kw">void</span> *b)
+{
+    <span class="kw">int</span> x = *(<span class="kw">const</span> <span class="kw">int</span> *)a;
+    <span class="kw">int</span> y = *(<span class="kw">const</span> <span class="kw">int</span> *)b;
+    <span class="kw">return</span> (x &gt; y) - (x &lt; y);      <span class="cm">/* -1, 0, or 1 without overflow */</span>
+}
+
+qsort(values, n, <span class="kw">sizeof</span> values[0], compare_int);</pre>
+            <ul class="ds-deck__small">
+              <li>The arguments arrive as <code>const void *</code>; the comparator casts them back to the real type.</li>
+              <li>It returns a negative value, zero, or a positive value: <code>a</code> before, equal to, or after <code>b</code>.</li>
+              <li><code>(x &gt; y) - (x &lt; y)</code> is branch-free, cannot overflow, and yields exactly −1, 0, or 1.</li>
+            </ul>
+          </div>
+          <div class="ds-deck__callout"><b>Do not write <code>return x - y;</code></b> It is the textbook comparator and it overflows: with <code>x = INT_MAX</code> and <code>y = -1</code> the subtraction is undefined behavior, the sign can come out wrong, and the sort silently produces a wrong order.</div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Trace: qsort Calls the Comparator" data-section="Callbacks and qsort">
+          <p class="ds-deck__kicker">Callbacks and qsort · Step through the code</p>
+          <h2>Code Trace: <code>qsort</code> Calls Back</h2>
+          <div class="ds-trace c30-trace c30-tw">
+<pre class="ds-trace__code"><span class="kw">#include</span> &lt;stdio.h&gt;
+<span class="kw">#include</span> &lt;stdlib.h&gt;
+
+<span class="kw">static</span> <span class="kw">int</span> compare_int(<span class="kw">const</span> <span class="kw">void</span> *a, <span class="kw">const</span> <span class="kw">void</span> *b)
+{
+    <span class="kw">int</span> x = *(<span class="kw">const</span> <span class="kw">int</span> *)a;
+    <span class="kw">int</span> y = *(<span class="kw">const</span> <span class="kw">int</span> *)b;
+    <span class="kw">int</span> r = (x &gt; y) - (x &lt; y);
+    printf("cmp(%d, %d) = %d\n", x, y, r);
+    <span class="kw">return</span> r;
+}
+
+<span class="kw">int</span> main(<span class="kw">void</span>)
+{
+    <span class="kw">int</span> values[] = { 42, 7, 99 };
+    qsort(values, 3, <span class="kw">sizeof</span> values[0], compare_int);
+    printf("%d %d %d\n", values[0], values[1], values[2]);
+    <span class="kw">return</span> 0;
+}</pre>
+            <div class="ds-trace__col">
+              <div class="ds-trace__vars"></div><div class="ds-trace__stack"></div>
+              <div class="ds-deck__steps">
+                <div class="ds-deck__step" data-line="15" data-vars="values={42, 7, 99}" data-stack="main()"><p class="ds-deck__stepnote">An array of three <code>int</code>s, in no particular order.</p></div>
+                <div class="ds-deck__step" data-line="16" data-vars="values={42, 7, 99}" data-stack="main() | qsort()"><p class="ds-deck__stepnote"><code>main</code> passes the base address, 3, <code>sizeof values[0]</code> and the address of <code>compare_int</code>.</p></div>
+                <div class="ds-deck__step" data-line="6,7" data-vars="x=7; y=42" data-stack="main() | qsort() | compare_int()"><p class="ds-deck__stepnote"><code>qsort</code> calls back with two element addresses. The casts recover the values: 7 and 42.</p></div>
+                <div class="ds-deck__step" data-line="8,9" data-vars="x=7; y=42; r=-1" data-stack="main() | qsort() | compare_int()" data-out="cmp(7, 42) = -1\n"><p class="ds-deck__stepnote"><code>(7 &gt; 42) - (7 &lt; 42)</code> is <code>0 - 1</code>: −1, so 7 goes before 42.</p></div>
+                <div class="ds-deck__step" data-line="10" data-vars="x=7; y=42; r=-1" data-stack="main() | qsort() | compare_int()" data-out="cmp(7, 42) = -1\n"><p class="ds-deck__stepnote">The comparator returns −1. <code>qsort</code> moves the bytes itself; it never needs to know they are <code>int</code>s.</p></div>
+                <div class="ds-deck__step" data-line="6,7,8,9" data-vars="x=99; y=42; r=1" data-stack="main() | qsort() | compare_int()" data-out="cmp(7, 42) = -1\ncmp(99, 42) = 1\n"><p class="ds-deck__stepnote">Second call: 99 against 42 gives 1, so 99 goes after 42.</p></div>
+                <div class="ds-deck__step" data-line="6,7,8,9" data-vars="x=7; y=42; r=-1" data-stack="main() | qsort() | compare_int()" data-out="cmp(7, 42) = -1\ncmp(99, 42) = 1\ncmp(7, 42) = -1\n"><p class="ds-deck__stepnote">Third call: the library compares 7 and 42 once more before it is done.</p></div>
+                <div class="ds-deck__step" data-line="17" data-vars="values={7, 42, 99}" data-stack="main()" data-out="cmp(7, 42) = -1\ncmp(99, 42) = 1\ncmp(7, 42) = -1\n7 42 99\n"><p class="ds-deck__stepnote"><code>qsort</code> has returned and the array is sorted in place.</p></div>
+              </div>
+              <div class="ds-trace__out"></div>
+            </div>
+          </div>
+          <p class="ds-deck__foot">The calls are those of the verification run (<code>zig cc</code>, MinGW C library). Which pairs <code>qsort</code> compares, and in what order, is up to the library; another one may make different calls, with the same sorted result.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="bsearch" data-section="Callbacks and qsort">
+          <p class="ds-deck__kicker">Callbacks and qsort</p>
+          <h2>Searching with <code>bsearch</code></h2>
+<pre class="c30-big"><span class="kw">int</span> key = 42;
+<span class="kw">int</span> *found = bsearch(&amp;key, values, n, <span class="kw">sizeof</span> values[0], compare_int);</pre>
+          <p class="ds-deck__small c30-gap"><code>bsearch</code> has the same shape as <code>qsort</code> and searches a sorted array with the same comparator. It returns a pointer to the element found, or <code>NULL</code>.</p>
+          <div class="ds-deck__grid ds-deck__grid--2 c30-gap">
+            <div class="ds-deck__card"><span class="ds-deck__tag">Requirement 1</span><strong>Sorted by the same comparator</strong>On an unsorted array the results are silently wrong.</div>
+            <div class="ds-deck__card"><span class="ds-deck__tag">Requirement 2</span><strong>The key by address</strong><code>&amp;key</code>, because the comparator takes <code>const void *</code>.</div>
+          </div>
+        </section>
+
+        <!-- ============ DISPATCH TABLES ============ -->
+        <section class="ds-deck__slide" data-title="Dispatch Tables" data-section="Dispatch Tables">
+          <p class="ds-deck__kicker">Dispatch Tables</p>
+          <h2>A Table Instead of a <code>switch</code></h2>
+          <div class="ds-deck__two c30-two">
+<pre class="c30-big"><span class="kw">typedef</span> <span class="kw">struct</span> {
+    <span class="kw">const</span> <span class="kw">char</span> *name;
+    <span class="kw">int</span> (*handler)(<span class="kw">int</span>, <span class="kw">int</span>);
+} Command;
+
+<span class="kw">static</span> <span class="kw">const</span> Command commands[] = {
+    { "add", add }, { "sub", sub }, { "mul", mul }
+};
+
+<span class="kw">for</span> (<span class="kw">size_t</span> i = 0; i &lt; COUNT; i++) {
+    <span class="kw">if</span> (strcmp(input, commands[i].name) == 0) {
+        <span class="kw">return</span> commands[i].handler(a, b);
+    }
+}</pre>
+            <ul class="ds-deck__small">
+              <li>An array of function pointers replaces a long <code>switch</code> with a lookup.</li>
+              <li>The advantage is not speed: a <code>switch</code> over small integers compiles to a jump table anyway.</li>
+              <li>The table is <strong>data</strong>: adding a command is one line in one place.</li>
+              <li>It can be iterated to produce a help listing, and a plugin can extend it at run time.</li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Dispatch Table Lookup Step by Step" data-section="Dispatch Tables">
+          <p class="ds-deck__kicker">Dispatch Tables · Step by step</p>
+          <h2>Looking Up <code>"sub"</code></h2>
+          <div class="ds-deck__steps c30-steps">
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 660 176" role="img" aria-label="Dispatch table: each row holds a command name and the address of the function that carries it out" style="max-width:620px"><rect class="box" x="0" y="66" width="130" height="42" rx="9"/><text class="txt c30-mono" x="65" y="84" text-anchor="middle">input</text><text class="lbl c30-mono" x="65" y="101" text-anchor="middle">"sub"</text><text class="lbl" x="260" y="14" text-anchor="middle">name</text><text class="lbl" x="375" y="14" text-anchor="middle">handler</text><text class="lbl c30-mono" x="192" y="14" text-anchor="end">commands[]</text><rect class="box c30-hot" x="200" y="22" width="120" height="40"/><text class="txt c30-mono" x="260" y="47" text-anchor="middle">"add"</text><rect class="box" x="320" y="22" width="110" height="40"/><circle class="c30-dot" cx="375" cy="42" r="5"/><text class="lbl c30-mono" x="192" y="47" text-anchor="end">[0]</text><rect class="box" x="520" y="24" width="130" height="36" rx="9"/><text class="txt c30-mono" x="585" y="47" text-anchor="middle">add()</text><path class="line" d="M380 42 L511.0 42.0"/><polygon class="ah" points="518,42 510.0,46.5 510.0,37.5"/><rect class="box" x="200" y="68" width="120" height="40"/><text class="txt c30-mono" x="260" y="93" text-anchor="middle">"sub"</text><rect class="box" x="320" y="68" width="110" height="40"/><circle class="c30-dot" cx="375" cy="88" r="5"/><text class="lbl c30-mono" x="192" y="93" text-anchor="end">[1]</text><rect class="box" x="520" y="70" width="130" height="36" rx="9"/><text class="txt c30-mono" x="585" y="93" text-anchor="middle">sub()</text><path class="line" d="M380 88 L511.0 88.0"/><polygon class="ah" points="518,88 510.0,92.5 510.0,83.5"/><rect class="box" x="200" y="114" width="120" height="40"/><text class="txt c30-mono" x="260" y="139" text-anchor="middle">"mul"</text><rect class="box" x="320" y="114" width="110" height="40"/><circle class="c30-dot" cx="375" cy="134" r="5"/><text class="lbl c30-mono" x="192" y="139" text-anchor="end">[2]</text><rect class="box" x="520" y="116" width="130" height="36" rx="9"/><text class="txt c30-mono" x="585" y="139" text-anchor="middle">mul()</text><path class="line" d="M380 134 L511.0 134.0"/><polygon class="ah" points="518,134 510.0,138.5 510.0,129.5"/><text class="lbl" x="65" y="128" text-anchor="middle">"sub" ≠ "add"</text></svg><p class="ds-deck__stepnote"><code>i = 0</code>: <code>strcmp(input, "add")</code> is not 0. Each row holds a name and a <b>function address</b>.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 660 176" role="img" aria-label="Dispatch table: each row holds a command name and the address of the function that carries it out" style="max-width:620px"><rect class="box" x="0" y="66" width="130" height="42" rx="9"/><text class="txt c30-mono" x="65" y="84" text-anchor="middle">input</text><text class="lbl c30-mono" x="65" y="101" text-anchor="middle">"sub"</text><text class="lbl" x="260" y="14" text-anchor="middle">name</text><text class="lbl" x="375" y="14" text-anchor="middle">handler</text><text class="lbl c30-mono" x="192" y="14" text-anchor="end">commands[]</text><rect class="box" x="200" y="22" width="120" height="40"/><text class="txt c30-mono" x="260" y="47" text-anchor="middle">"add"</text><rect class="box" x="320" y="22" width="110" height="40"/><circle class="c30-dot" cx="375" cy="42" r="5"/><text class="lbl c30-mono" x="192" y="47" text-anchor="end">[0]</text><rect class="box" x="520" y="24" width="130" height="36" rx="9"/><text class="txt c30-mono" x="585" y="47" text-anchor="middle">add()</text><path class="line" d="M380 42 L511.0 42.0"/><polygon class="ah" points="518,42 510.0,46.5 510.0,37.5"/><rect class="box c30-hot" x="200" y="68" width="120" height="40"/><text class="txt c30-mono" x="260" y="93" text-anchor="middle">"sub"</text><rect class="box" x="320" y="68" width="110" height="40"/><circle class="c30-dot" cx="375" cy="88" r="5"/><text class="lbl c30-mono" x="192" y="93" text-anchor="end">[1]</text><rect class="box" x="520" y="70" width="130" height="36" rx="9"/><text class="txt c30-mono" x="585" y="93" text-anchor="middle">sub()</text><path class="line" d="M380 88 L511.0 88.0"/><polygon class="ah" points="518,88 510.0,92.5 510.0,83.5"/><rect class="box" x="200" y="114" width="120" height="40"/><text class="txt c30-mono" x="260" y="139" text-anchor="middle">"mul"</text><rect class="box" x="320" y="114" width="110" height="40"/><circle class="c30-dot" cx="375" cy="134" r="5"/><text class="lbl c30-mono" x="192" y="139" text-anchor="end">[2]</text><rect class="box" x="520" y="116" width="130" height="36" rx="9"/><text class="txt c30-mono" x="585" y="139" text-anchor="middle">mul()</text><path class="line" d="M380 134 L511.0 134.0"/><polygon class="ah" points="518,134 510.0,138.5 510.0,129.5"/><text class="lbl" x="65" y="128" text-anchor="middle">strcmp(…) == 0</text></svg><p class="ds-deck__stepnote"><code>i = 1</code>: the names match.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 660 176" role="img" aria-label="Dispatch table: each row holds a command name and the address of the function that carries it out" style="max-width:620px"><rect class="box" x="0" y="66" width="130" height="42" rx="9"/><text class="txt c30-mono" x="65" y="84" text-anchor="middle">input</text><text class="lbl c30-mono" x="65" y="101" text-anchor="middle">"sub"</text><text class="lbl" x="260" y="14" text-anchor="middle">name</text><text class="lbl" x="375" y="14" text-anchor="middle">handler</text><text class="lbl c30-mono" x="192" y="14" text-anchor="end">commands[]</text><rect class="box" x="200" y="22" width="120" height="40"/><text class="txt c30-mono" x="260" y="47" text-anchor="middle">"add"</text><rect class="box" x="320" y="22" width="110" height="40"/><circle class="c30-dot" cx="375" cy="42" r="5"/><text class="lbl c30-mono" x="192" y="47" text-anchor="end">[0]</text><rect class="box" x="520" y="24" width="130" height="36" rx="9"/><text class="txt c30-mono" x="585" y="47" text-anchor="middle">add()</text><path class="line" d="M380 42 L511.0 42.0"/><polygon class="ah" points="518,42 510.0,46.5 510.0,37.5"/><rect class="box c30-hot" x="200" y="68" width="120" height="40"/><text class="txt c30-mono" x="260" y="93" text-anchor="middle">"sub"</text><rect class="box c30-hot" x="320" y="68" width="110" height="40"/><circle class="c30-dot" cx="375" cy="88" r="5"/><text class="lbl c30-mono" x="192" y="93" text-anchor="end">[1]</text><rect class="box c30-hot" x="520" y="70" width="130" height="36" rx="9"/><text class="txt c30-mono" x="585" y="93" text-anchor="middle">sub()</text><path class="line c30-acc2" d="M380 88 L511.0 88.0"/><polygon class="ah c30-acc2" points="518,88 510.0,92.5 510.0,83.5"/><rect class="box" x="200" y="114" width="120" height="40"/><text class="txt c30-mono" x="260" y="139" text-anchor="middle">"mul"</text><rect class="box" x="320" y="114" width="110" height="40"/><circle class="c30-dot" cx="375" cy="134" r="5"/><text class="lbl c30-mono" x="192" y="139" text-anchor="end">[2]</text><rect class="box" x="520" y="116" width="130" height="36" rx="9"/><text class="txt c30-mono" x="585" y="139" text-anchor="middle">mul()</text><path class="line" d="M380 134 L511.0 134.0"/><polygon class="ah" points="518,134 510.0,138.5 510.0,129.5"/><text class="txt c30-mono" x="585" y="166" text-anchor="middle">sub(10, 3) → 7</text></svg><p class="ds-deck__stepnote"><code>commands[1].handler(10, 3)</code> calls through the stored address: <code>sub(10, 3)</code> returns 7.</p></div>
+          </div>
+          <p class="ds-deck__foot">The <code>switch</code> becomes data: one row per command, and the row carries the code to run.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Polymorphism" data-section="Dispatch Tables">
+          <p class="ds-deck__kicker">Dispatch Tables · Polymorphism</p>
+          <h2>Function Pointers in a Structure</h2>
+          <div class="ds-deck__two c30-two">
+<pre class="c30-sm"><span class="kw">typedef</span> <span class="kw">struct</span> Shape {
+    <span class="kw">const</span> <span class="kw">char</span> *name;
+    <span class="kw">double</span> (*area)(<span class="kw">const</span> <span class="kw">struct</span> Shape *);
+    <span class="kw">double</span> (*perimeter)(<span class="kw">const</span> <span class="kw">struct</span> Shape *);
+} Shape;
+
+<span class="kw">typedef</span> <span class="kw">struct</span> {
+    Shape base;            <span class="cm">/* must be first: layout matters */</span>
+    <span class="kw">double</span> radius;
+} Circle;
+
+<span class="kw">static</span> <span class="kw">double</span> circle_area(<span class="kw">const</span> Shape *s)
+{
+    <span class="kw">const</span> Circle *c = (<span class="kw">const</span> Circle *)s;      <span class="cm">/* safe: base is first */</span>
+    <span class="kw">return</span> 3.14159265358979 * c-&gt;radius * c-&gt;radius;
+}</pre>
+            <ul class="ds-deck__small">
+              <li>Put function pointers inside a structure and you have <strong>virtual methods</strong>.</li>
+              <li><code>Circle</code> embeds a <code>Shape</code> as its <strong>first</strong> member.</li>
+              <li><code>circle_area</code> receives a <code>Shape *</code> and converts it back to the <code>Circle</code> it really is.</li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Why the Base Comes First" data-section="Dispatch Tables">
+          <p class="ds-deck__kicker">Dispatch Tables · Polymorphism</p>
+          <h2>Why the Base Must Come First</h2>
+          <div class="c30-fig"><svg class="ds-svg" viewBox="0 0 640 150" role="img" aria-label="Memory layout of a Circle: the first member is Shape base, so a Circle * and a Shape * hold the same address" style="max-width:600px"><rect class="box c30-hot" x="150" y="70" width="300" height="44"/><line class="axis" x1="300" y1="70" x2="300" y2="114"/><text class="txt c30-mono" x="225" y="97" text-anchor="middle">name</text><text class="txt c30-mono" x="375" y="97" text-anchor="middle">area</text><rect class="box" x="450" y="70" width="150" height="44"/><text class="txt c30-mono" x="525" y="97" text-anchor="middle">radius</text><path class="axis" d="M154 122 L154 130 L446 130 L446 122"/><text class="lbl c30-mono" x="300" y="146" text-anchor="middle">Shape base</text><text class="lbl c30-mono" x="525" y="146" text-anchor="middle">double</text><text class="txt c30-mono" x="20" y="24">Circle *c</text><text class="txt c30-mono" x="20" y="54">Shape *s</text><path class="line" d="M104 19 L147.1 63.0"/><polygon class="ah" points="152,68 143.2,65.4 149.6,59.1"/><path class="line" d="M98 49 L145.6 69.3"/><polygon class="ah" points="152,72 142.9,73.0 146.4,64.7"/></svg></div>
+          <ul class="c30-gap">
+            <li>Because <code>base</code> is the first member, a <code>Circle *</code> and a <code>Shape *</code> point at the <strong>same address</strong>, so the cast is well defined.</li>
+            <li>Put another member first and the upcast silently points at the wrong bytes.</li>
+            <li>This is precisely how C++ implements single inheritance, and how the Linux kernel's device model works: the mechanism is the same, only written out.</li>
+          </ul>
+        </section>
+
+        <!-- ============ GENERIC CONTAINERS ============ -->
+        <section class="ds-deck__slide" data-title="Generic Containers with void *" data-section="Generic Containers">
+          <p class="ds-deck__kicker">Generic Containers</p>
+          <h2>A Container for Any Element Type</h2>
+<pre class="c30-sm"><span class="kw">typedef</span> <span class="kw">struct</span> {
+    <span class="kw">void</span>   *data;          <span class="cm">/* raw bytes             */</span>
+    <span class="kw">size_t</span>  count;
+    <span class="kw">size_t</span>  capacity;
+    <span class="kw">size_t</span>  element_size;  <span class="cm">/* supplied at creation  */</span>
+} Vector;
+
+<span class="kw">static</span> <span class="kw">void</span> *element_at(<span class="kw">const</span> Vector *v, <span class="kw">size_t</span> i)
+{
+    <span class="kw">return</span> (<span class="kw">char</span> *)v-&gt;data + i * v-&gt;element_size;   <span class="cm">/* char *: byte arithmetic */</span>
+}</pre>
+          <div class="c30-fig"><svg class="ds-svg" viewBox="0 0 640 128" role="img" aria-label="The data field of a Vector is raw bytes; element i is at data + i * element_size" style="max-width:560px"><text class="txt c30-mono" x="0" y="70">data</text><text class="lbl c30-mono" x="640" y="120" text-anchor="end">count = 6 · capacity = 8</text><path class="line" d="M42 64 L53.0 64.0"/><polygon class="ah" points="60,64 52.0,68.5 52.0,59.5"/><rect class="box" x="62" y="48" width="17" height="32"/><rect class="box" x="79" y="48" width="17" height="32"/><rect class="box" x="96" y="48" width="17" height="32"/><rect class="box" x="113" y="48" width="17" height="32"/><text class="txt c30-mono" x="96" y="38" text-anchor="middle">42</text><text class="lbl c30-mono" x="64" y="96">0</text><rect class="box" x="130" y="48" width="17" height="32"/><rect class="box" x="147" y="48" width="17" height="32"/><rect class="box" x="164" y="48" width="17" height="32"/><rect class="box" x="181" y="48" width="17" height="32"/><text class="txt c30-mono" x="164" y="38" text-anchor="middle">7</text><text class="lbl c30-mono" x="132" y="96">4</text><rect class="box c30-hot" x="198" y="48" width="17" height="32"/><rect class="box c30-hot" x="215" y="48" width="17" height="32"/><rect class="box c30-hot" x="232" y="48" width="17" height="32"/><rect class="box c30-hot" x="249" y="48" width="17" height="32"/><text class="txt c30-mono" x="232" y="38" text-anchor="middle">99</text><text class="lbl c30-mono" x="200" y="96">8</text><rect class="box" x="266" y="48" width="17" height="32"/><rect class="box" x="283" y="48" width="17" height="32"/><rect class="box" x="300" y="48" width="17" height="32"/><rect class="box" x="317" y="48" width="17" height="32"/><text class="txt c30-mono" x="300" y="38" text-anchor="middle">13</text><text class="lbl c30-mono" x="268" y="96">12</text><rect class="box" x="334" y="48" width="17" height="32"/><rect class="box" x="351" y="48" width="17" height="32"/><rect class="box" x="368" y="48" width="17" height="32"/><rect class="box" x="385" y="48" width="17" height="32"/><text class="txt c30-mono" x="368" y="38" text-anchor="middle">5</text><text class="lbl c30-mono" x="336" y="96">16</text><rect class="box" x="402" y="48" width="17" height="32"/><rect class="box" x="419" y="48" width="17" height="32"/><rect class="box" x="436" y="48" width="17" height="32"/><rect class="box" x="453" y="48" width="17" height="32"/><text class="txt c30-mono" x="436" y="38" text-anchor="middle">77</text><text class="lbl c30-mono" x="404" y="96">20</text><rect class="box-empty c30-dim" x="470" y="48" width="17" height="32"/><rect class="box-empty c30-dim" x="487" y="48" width="17" height="32"/><rect class="box-empty c30-dim" x="504" y="48" width="17" height="32"/><rect class="box-empty c30-dim" x="521" y="48" width="17" height="32"/><text class="lbl c30-mono" x="472" y="96">24</text><rect class="box-empty c30-dim" x="538" y="48" width="17" height="32"/><rect class="box-empty c30-dim" x="555" y="48" width="17" height="32"/><rect class="box-empty c30-dim" x="572" y="48" width="17" height="32"/><rect class="box-empty c30-dim" x="589" y="48" width="17" height="32"/><text class="lbl c30-mono" x="540" y="96">28</text><text class="lbl c30-mono" x="232" y="120" text-anchor="middle">data + 2 * 4</text></svg></div>
+          <ul class="ds-deck__small">
+            <li>A container of unknown type must know where an element is, how large it is, and how to operate on it.</li>
+            <li>The cast to <code>char *</code> is essential. Arithmetic on <code>void *</code> is not standard C; GCC allows it as an extension, but portable code uses <code>char *</code>, whose element size is 1 by definition.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Gains and Costs of void *" data-section="Generic Containers">
+          <p class="ds-deck__kicker">Generic Containers</p>
+          <h2>Gains and Costs of <code>void *</code></h2>
+          <table class="ds-deck__table">
+            <thead><tr><th>Gain</th><th>Cost</th></tr></thead>
+            <tbody>
+              <tr><td>One implementation for every type</td><td>No type checking at all</td></tr>
+              <tr><td>Works with any element size</td><td>Every access needs a cast</td></tr>
+              <tr><td>Standard, portable</td><td><code>memcpy</code> per element instead of assignment</td></tr>
+            </tbody>
+          </table>
+          <div class="ds-deck__callout c30-gap"><b>The alternative</b> is a macro that generates a typed container per element type: type-safe and fast, at the cost of unreadable macros and duplicated code. Both approaches are used in real projects; <code>void *</code> is the simpler one to get right.</div>
+        </section>
+
+        <!-- ============ VARIADIC FUNCTIONS ============ -->
+        <section class="ds-deck__slide" data-title="Variadic Functions" data-section="Variadic Functions">
+          <p class="ds-deck__kicker">Variadic Functions</p>
+          <h2>Variadic Functions</h2>
+          <div class="ds-deck__two c30-two">
+<pre class="c30-sm"><span class="kw">#include</span> &lt;stdarg.h&gt;
+
+<span class="kw">int</span> sum_all(<span class="kw">int</span> count, ...)
+{
+    <span class="kw">va_list</span> args;
+    va_start(args, count);          <span class="cm">/* last NAMED parameter */</span>
+
+    <span class="kw">int</span> total = 0;
+    <span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; count; i++) {
+        total += va_arg(args, <span class="kw">int</span>); <span class="cm">/* you state the type */</span>
+    }
+
+    va_end(args);
+    <span class="kw">return</span> total;
+}</pre>
+            <div>
+              <p class="c30-lbl">Three rules</p>
+              <ol class="ds-deck__small">
+                <li>Before C23 there must be at least one <strong>named</strong> parameter, and <code>va_start</code> names it.</li>
+                <li>You state each argument's <strong>type</strong> in <code>va_arg</code>, because nothing at run time records it.</li>
+                <li><code>va_end</code> must be called before returning.</li>
+              </ol>
+            </div>
+          </div>
+          <div class="ds-deck__callout">The function cannot know how many arguments it received. The count arrives some other way: an explicit count, a <strong>sentinel</strong> such as <code>NULL</code>, or a format string. <code>printf</code> uses the last, which explains week 8's warning: a wrong specifier reads the wrong bytes as the wrong type, and nothing can detect it.</div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Promotions and v-Variants" data-section="Variadic Functions">
+          <p class="ds-deck__kicker">Variadic Functions</p>
+          <h2>Default Promotions and the <code>v</code> Variants</h2>
+          <ul>
+            <li>Extra arguments undergo <strong>default promotions</strong>: <code>float</code> becomes <code>double</code>, types narrower than <code>int</code> become <code>int</code>.</li>
+            <li>So <code>va_arg(args, float)</code> is always wrong: use <code>double</code>. Likewise <code>va_arg(args, char)</code>: use <code>int</code>.</li>
+          </ul>
+          <p class="c30-lbl c30-gap">Wrapping a <code>printf</code>-like function</p>
+<pre class="c30-big"><span class="kw">void</span> log_message(<span class="kw">const</span> <span class="kw">char</span> *fmt, ...)
+{
+    <span class="kw">va_list</span> args;
+    va_start(args, fmt);
+    vfprintf(stderr, fmt, args);    <span class="cm">/* vfprintf, not fprintf */</span>
+    va_end(args);
+}</pre>
+          <p class="ds-deck__foot">A function that has already called <code>va_start</code> cannot pass <code>...</code> on; it passes the <code>va_list</code> to <code>vfprintf</code>, <code>vprintf</code> or <code>vsnprintf</code>.</p>
+        </section>
+
+        <!-- ============ _GENERIC ============ -->
+        <section class="ds-deck__slide" data-title="_Generic" data-section="_Generic">
+          <p class="ds-deck__kicker">_Generic</p>
+          <h2>Type-Based Selection with <code>_Generic</code></h2>
+<pre class="c30-sm"><span class="kw">#define</span> type_name(x) <span class="kw">_Generic</span>((x),        \
+    <span class="kw">int</span>:         "int",                   \
+    <span class="kw">double</span>:      "double",                \
+    <span class="kw">char</span> *:      "char *",                \
+    <span class="kw">const</span> <span class="kw">char</span> *: "const char *",         \
+    <span class="kw">default</span>:     "something else")
+
+<span class="kw">#define</span> absolute(x) <span class="kw">_Generic</span>((x), \
+    <span class="kw">int</span>:    abs,                  \
+    <span class="kw">long</span>:   labs,                 \
+    <span class="kw">double</span>: fabs)(x)</pre>
+          <ul class="ds-deck__small c30-gap">
+            <li>C11's <code>_Generic</code> selects an expression by the <strong>type</strong> of a controlling expression, at <strong>compile time</strong>: no run-time cost.</li>
+            <li>It is how <code>&lt;tgmath.h&gt;</code> provides type-generic mathematics, and the closest C comes to overloading.</li>
+            <li>Limits: it selects on type only, every branch must be a valid expression, and the syntax becomes unreadable past a handful of cases. Use it for thin wrappers.</li>
+          </ul>
+        </section>
+
+        <!-- ============ WORKED EXAMPLE ============ -->
+        <section class="ds-deck__slide" data-title="Worked Example: The Week 19 Array, Made Generic" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example</p>
+          <h2>The Week 19 Array, Made Generic</h2>
+          <p class="ds-deck__small">One program, <code>generic.c</code>, uses every mechanism of the week.</p>
+          <div class="ds-deck__grid ds-deck__grid--3">
+            <div class="ds-deck__card c30-c"><span class="ds-deck__tag">Vector</span><strong>Generic container</strong><code>void *data</code> plus <code>element_size</code>; <code>memcpy</code> per element.</div>
+            <div class="ds-deck__card c30-c"><span class="ds-deck__tag">Callbacks</span><strong>Visitors and sorting</strong><code>vector_each</code> with a context pointer; <code>vector_sort</code> over <code>qsort</code>.</div>
+            <div class="ds-deck__card c30-c"><span class="ds-deck__tag">Comparators</span><strong>Three element types</strong><code>int</code>, <code>double</code>, and a <code>Student</code> structure.</div>
+            <div class="ds-deck__card c30-c"><span class="ds-deck__tag">Table</span><strong>Dispatch table</strong>Commands with a name, a handler and a help text.</div>
+            <div class="ds-deck__card c30-c"><span class="ds-deck__tag">Shapes</span><strong>Polymorphism</strong><code>Circle</code> and <code>Rect</code> behind a <code>Shape *</code>.</div>
+            <div class="ds-deck__card c30-c"><span class="ds-deck__tag">Variadic</span><strong>Count, sentinel, format</strong><code>sum_all</code>, <code>print_all</code>, <code>log_message</code>, and <code>_Generic</code>.</div>
+          </div>
+<pre class="c30-big c30-gap">gcc -std=c17 -Wall -Wextra -g -fsanitize=address -o generic generic.c -lm
+./generic</pre>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Trace: Pushing into a Vector" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example · Step through the code</p>
+          <h2>Code Trace: Pushing into a <code>Vector</code></h2>
+          <div class="ds-trace ds-trace--top ds-trace--stack c30-trace">
+            <div class="ds-deck__steps">
+              <div class="ds-deck__step" data-line="1,2,3"><svg class="ds-svg" viewBox="0 0 640 128" role="img" aria-label="The data field of a Vector is raw bytes; element i is at data + i * element_size" style="max-width:560px"><text class="txt c30-mono" x="0" y="70">data</text><text class="lbl c30-mono" x="640" y="120" text-anchor="end">count = 0 · capacity = 4</text><path class="line" d="M42 64 L53.0 64.0"/><polygon class="ah" points="60,64 52.0,68.5 52.0,59.5"/><rect class="box-empty c30-dim" x="62" y="48" width="17" height="32"/><rect class="box-empty c30-dim" x="79" y="48" width="17" height="32"/><rect class="box-empty c30-dim" x="96" y="48" width="17" height="32"/><rect class="box-empty c30-dim" x="113" y="48" width="17" height="32"/><text class="lbl c30-mono" x="64" y="96">0</text><rect class="box-empty c30-dim" x="130" y="48" width="17" height="32"/><rect class="box-empty c30-dim" x="147" y="48" width="17" height="32"/><rect class="box-empty c30-dim" x="164" y="48" width="17" height="32"/><rect class="box-empty c30-dim" x="181" y="48" width="17" height="32"/><text class="lbl c30-mono" x="132" y="96">4</text><rect class="box-empty c30-dim" x="198" y="48" width="17" height="32"/><rect class="box-empty c30-dim" x="215" y="48" width="17" height="32"/><rect class="box-empty c30-dim" x="232" y="48" width="17" height="32"/><rect class="box-empty c30-dim" x="249" y="48" width="17" height="32"/><text class="lbl c30-mono" x="200" y="96">8</text><rect class="box-empty c30-dim" x="266" y="48" width="17" height="32"/><rect class="box-empty c30-dim" x="283" y="48" width="17" height="32"/><rect class="box-empty c30-dim" x="300" y="48" width="17" height="32"/><rect class="box-empty c30-dim" x="317" y="48" width="17" height="32"/><text class="lbl c30-mono" x="268" y="96">12</text></svg><p class="ds-deck__stepnote"><code>vector_init(&amp;ints, sizeof(int), 4)</code> gave room for four elements of 4 bytes. Pushing 42: <code>0 == 4</code> is false.</p></div>
+              <div class="ds-deck__step" data-line="10"><svg class="ds-svg" viewBox="0 0 640 128" role="img" aria-label="The data field of a Vector is raw bytes; element i is at data + i * element_size" style="max-width:560px"><text class="txt c30-mono" x="0" y="70">data</text><text class="lbl c30-mono" x="640" y="120" text-anchor="end">count = 1 · capacity = 4</text><path class="line" d="M42 64 L53.0 64.0"/><polygon class="ah" points="60,64 52.0,68.5 52.0,59.5"/><rect class="box c30-hot" x="62" y="48" width="17" height="32"/><rect class="box c30-hot" x="79" y="48" width="17" height="32"/><rect class="box c30-hot" x="96" y="48" width="17" height="32"/><rect class="box c30-hot" x="113" y="48" width="17" height="32"/><text class="txt c30-mono" x="96" y="38" text-anchor="middle">42</text><text class="lbl c30-mono" x="64" y="96">0</text><rect class="box-empty c30-dim" x="130" y="48" width="17" height="32"/><rect class="box-empty c30-dim" x="147" y="48" width="17" height="32"/><rect class="box-empty c30-dim" x="164" y="48" width="17" height="32"/><rect class="box-empty c30-dim" x="181" y="48" width="17" height="32"/><text class="lbl c30-mono" x="132" y="96">4</text><rect class="box-empty c30-dim" x="198" y="48" width="17" height="32"/><rect class="box-empty c30-dim" x="215" y="48" width="17" height="32"/><rect class="box-empty c30-dim" x="232" y="48" width="17" height="32"/><rect class="box-empty c30-dim" x="249" y="48" width="17" height="32"/><text class="lbl c30-mono" x="200" y="96">8</text><rect class="box-empty c30-dim" x="266" y="48" width="17" height="32"/><rect class="box-empty c30-dim" x="283" y="48" width="17" height="32"/><rect class="box-empty c30-dim" x="300" y="48" width="17" height="32"/><rect class="box-empty c30-dim" x="317" y="48" width="17" height="32"/><text class="lbl c30-mono" x="268" y="96">12</text><text class="lbl c30-mono" x="96" y="120" text-anchor="middle">data + 0 * 4</text></svg><p class="ds-deck__stepnote"><code>vector_at(v, 0)</code> computes byte offset <code>0 * 4</code> on a <code>char *</code>; <code>memcpy</code> copies 4 bytes from <code>&amp;sample[0]</code>.</p></div>
+              <div class="ds-deck__step" data-line="11,12"><svg class="ds-svg" viewBox="0 0 640 128" role="img" aria-label="The data field of a Vector is raw bytes; element i is at data + i * element_size" style="max-width:560px"><text class="txt c30-mono" x="0" y="70">data</text><text class="lbl c30-mono" x="640" y="120" text-anchor="end">count = 1 · capacity = 4</text><path class="line" d="M42 64 L53.0 64.0"/><polygon class="ah" points="60,64 52.0,68.5 52.0,59.5"/><rect class="box c30-hot" x="62" y="48" width="17" height="32"/><rect class="box c30-hot" x="79" y="48" width="17" height="32"/><rect class="box c30-hot" x="96" y="48" width="17" height="32"/><rect class="box c30-hot" x="113" y="48" width="17" height="32"/><text class="txt c30-mono" x="96" y="38" text-anchor="middle">42</text><text class="lbl c30-mono" x="64" y="96">0</text><rect class="box-empty c30-dim" x="130" y="48" width="17" height="32"/><rect class="box-empty c30-dim" x="147" y="48" width="17" height="32"/><rect class="box-empty c30-dim" x="164" y="48" width="17" height="32"/><rect class="box-empty c30-dim" x="181" y="48" width="17" height="32"/><text class="lbl c30-mono" x="132" y="96">4</text><rect class="box-empty c30-dim" x="198" y="48" width="17" height="32"/><rect class="box-empty c30-dim" x="215" y="48" width="17" height="32"/><rect class="box-empty c30-dim" x="232" y="48" width="17" height="32"/><rect class="box-empty c30-dim" x="249" y="48" width="17" height="32"/><text class="lbl c30-mono" x="200" y="96">8</text><rect class="box-empty c30-dim" x="266" y="48" width="17" height="32"/><rect class="box-empty c30-dim" x="283" y="48" width="17" height="32"/><rect class="box-empty c30-dim" x="300" y="48" width="17" height="32"/><rect class="box-empty c30-dim" x="317" y="48" width="17" height="32"/><text class="lbl c30-mono" x="268" y="96">12</text><text class="lbl c30-mono" x="96" y="120" text-anchor="middle">data + 0 * 4</text></svg><p class="ds-deck__stepnote"><code>count</code> becomes 1, and <code>vector_push</code> reports success.</p></div>
+              <div class="ds-deck__step" data-line="10,11"><svg class="ds-svg" viewBox="0 0 640 128" role="img" aria-label="The data field of a Vector is raw bytes; element i is at data + i * element_size" style="max-width:560px"><text class="txt c30-mono" x="0" y="70">data</text><text class="lbl c30-mono" x="640" y="120" text-anchor="end">count = 4 · capacity = 4</text><path class="line" d="M42 64 L53.0 64.0"/><polygon class="ah" points="60,64 52.0,68.5 52.0,59.5"/><rect class="box" x="62" y="48" width="17" height="32"/><rect class="box" x="79" y="48" width="17" height="32"/><rect class="box" x="96" y="48" width="17" height="32"/><rect class="box" x="113" y="48" width="17" height="32"/><text class="txt c30-mono" x="96" y="38" text-anchor="middle">42</text><text class="lbl c30-mono" x="64" y="96">0</text><rect class="box" x="130" y="48" width="17" height="32"/><rect class="box" x="147" y="48" width="17" height="32"/><rect class="box" x="164" y="48" width="17" height="32"/><rect class="box" x="181" y="48" width="17" height="32"/><text class="txt c30-mono" x="164" y="38" text-anchor="middle">7</text><text class="lbl c30-mono" x="132" y="96">4</text><rect class="box" x="198" y="48" width="17" height="32"/><rect class="box" x="215" y="48" width="17" height="32"/><rect class="box" x="232" y="48" width="17" height="32"/><rect class="box" x="249" y="48" width="17" height="32"/><text class="txt c30-mono" x="232" y="38" text-anchor="middle">99</text><text class="lbl c30-mono" x="200" y="96">8</text><rect class="box c30-hot" x="266" y="48" width="17" height="32"/><rect class="box c30-hot" x="283" y="48" width="17" height="32"/><rect class="box c30-hot" x="300" y="48" width="17" height="32"/><rect class="box c30-hot" x="317" y="48" width="17" height="32"/><text class="txt c30-mono" x="300" y="38" text-anchor="middle">13</text><text class="lbl c30-mono" x="268" y="96">12</text><text class="lbl c30-mono" x="300" y="120" text-anchor="middle">data + 3 * 4</text></svg><p class="ds-deck__stepnote">7, 99 and 13 take the same path. The vector is full.</p></div>
+              <div class="ds-deck__step" data-line="3,4,5"><svg class="ds-svg" viewBox="0 0 640 128" role="img" aria-label="The data field of a Vector is raw bytes; element i is at data + i * element_size" style="max-width:560px"><text class="txt c30-mono" x="0" y="70">data</text><text class="lbl c30-mono" x="640" y="120" text-anchor="end">count = 4 · capacity = 4</text><path class="line" d="M42 64 L53.0 64.0"/><polygon class="ah" points="60,64 52.0,68.5 52.0,59.5"/><rect class="box" x="62" y="48" width="17" height="32"/><rect class="box" x="79" y="48" width="17" height="32"/><rect class="box" x="96" y="48" width="17" height="32"/><rect class="box" x="113" y="48" width="17" height="32"/><text class="txt c30-mono" x="96" y="38" text-anchor="middle">42</text><text class="lbl c30-mono" x="64" y="96">0</text><rect class="box" x="130" y="48" width="17" height="32"/><rect class="box" x="147" y="48" width="17" height="32"/><rect class="box" x="164" y="48" width="17" height="32"/><rect class="box" x="181" y="48" width="17" height="32"/><text class="txt c30-mono" x="164" y="38" text-anchor="middle">7</text><text class="lbl c30-mono" x="132" y="96">4</text><rect class="box" x="198" y="48" width="17" height="32"/><rect class="box" x="215" y="48" width="17" height="32"/><rect class="box" x="232" y="48" width="17" height="32"/><rect class="box" x="249" y="48" width="17" height="32"/><text class="txt c30-mono" x="232" y="38" text-anchor="middle">99</text><text class="lbl c30-mono" x="200" y="96">8</text><rect class="box" x="266" y="48" width="17" height="32"/><rect class="box" x="283" y="48" width="17" height="32"/><rect class="box" x="300" y="48" width="17" height="32"/><rect class="box" x="317" y="48" width="17" height="32"/><text class="txt c30-mono" x="300" y="38" text-anchor="middle">13</text><text class="lbl c30-mono" x="268" y="96">12</text></svg><p class="ds-deck__stepnote">Pushing 5: <code>4 == 4</code>. <code>bigger</code> is 8, and <code>realloc</code> asks for <code>8 * 4</code> bytes; the four elements are carried over.</p></div>
+              <div class="ds-deck__step" data-line="6,7,8"><svg class="ds-svg" viewBox="0 0 640 128" role="img" aria-label="The data field of a Vector is raw bytes; element i is at data + i * element_size" style="max-width:560px"><text class="txt c30-mono" x="0" y="70">data</text><text class="lbl c30-mono" x="640" y="120" text-anchor="end">count = 4 · capacity = 8</text><path class="line" d="M42 64 L53.0 64.0"/><polygon class="ah" points="60,64 52.0,68.5 52.0,59.5"/><rect class="box" x="62" y="48" width="17" height="32"/><rect class="box" x="79" y="48" width="17" height="32"/><rect class="box" x="96" y="48" width="17" height="32"/><rect class="box" x="113" y="48" width="17" height="32"/><text class="txt c30-mono" x="96" y="38" text-anchor="middle">42</text><text class="lbl c30-mono" x="64" y="96">0</text><rect class="box" x="130" y="48" width="17" height="32"/><rect class="box" x="147" y="48" width="17" height="32"/><rect class="box" x="164" y="48" width="17" height="32"/><rect class="box" x="181" y="48" width="17" height="32"/><text class="txt c30-mono" x="164" y="38" text-anchor="middle">7</text><text class="lbl c30-mono" x="132" y="96">4</text><rect class="box" x="198" y="48" width="17" height="32"/><rect class="box" x="215" y="48" width="17" height="32"/><rect class="box" x="232" y="48" width="17" height="32"/><rect class="box" x="249" y="48" width="17" height="32"/><text class="txt c30-mono" x="232" y="38" text-anchor="middle">99</text><text class="lbl c30-mono" x="200" y="96">8</text><rect class="box" x="266" y="48" width="17" height="32"/><rect class="box" x="283" y="48" width="17" height="32"/><rect class="box" x="300" y="48" width="17" height="32"/><rect class="box" x="317" y="48" width="17" height="32"/><text class="txt c30-mono" x="300" y="38" text-anchor="middle">13</text><text class="lbl c30-mono" x="268" y="96">12</text><rect class="box-empty c30-dim" x="334" y="48" width="17" height="32"/><rect class="box-empty c30-dim" x="351" y="48" width="17" height="32"/><rect class="box-empty c30-dim" x="368" y="48" width="17" height="32"/><rect class="box-empty c30-dim" x="385" y="48" width="17" height="32"/><text class="lbl c30-mono" x="336" y="96">16</text><rect class="box-empty c30-dim" x="402" y="48" width="17" height="32"/><rect class="box-empty c30-dim" x="419" y="48" width="17" height="32"/><rect class="box-empty c30-dim" x="436" y="48" width="17" height="32"/><rect class="box-empty c30-dim" x="453" y="48" width="17" height="32"/><text class="lbl c30-mono" x="404" y="96">20</text><rect class="box-empty c30-dim" x="470" y="48" width="17" height="32"/><rect class="box-empty c30-dim" x="487" y="48" width="17" height="32"/><rect class="box-empty c30-dim" x="504" y="48" width="17" height="32"/><rect class="box-empty c30-dim" x="521" y="48" width="17" height="32"/><text class="lbl c30-mono" x="472" y="96">24</text><rect class="box-empty c30-dim" x="538" y="48" width="17" height="32"/><rect class="box-empty c30-dim" x="555" y="48" width="17" height="32"/><rect class="box-empty c30-dim" x="572" y="48" width="17" height="32"/><rect class="box-empty c30-dim" x="589" y="48" width="17" height="32"/><text class="lbl c30-mono" x="540" y="96">28</text></svg><p class="ds-deck__stepnote">Only after success are <code>data</code> and <code>capacity</code> updated.</p></div>
+              <div class="ds-deck__step" data-line="10,11"><svg class="ds-svg" viewBox="0 0 640 128" role="img" aria-label="The data field of a Vector is raw bytes; element i is at data + i * element_size" style="max-width:560px"><text class="txt c30-mono" x="0" y="70">data</text><text class="lbl c30-mono" x="640" y="120" text-anchor="end">count = 5 · capacity = 8</text><path class="line" d="M42 64 L53.0 64.0"/><polygon class="ah" points="60,64 52.0,68.5 52.0,59.5"/><rect class="box" x="62" y="48" width="17" height="32"/><rect class="box" x="79" y="48" width="17" height="32"/><rect class="box" x="96" y="48" width="17" height="32"/><rect class="box" x="113" y="48" width="17" height="32"/><text class="txt c30-mono" x="96" y="38" text-anchor="middle">42</text><text class="lbl c30-mono" x="64" y="96">0</text><rect class="box" x="130" y="48" width="17" height="32"/><rect class="box" x="147" y="48" width="17" height="32"/><rect class="box" x="164" y="48" width="17" height="32"/><rect class="box" x="181" y="48" width="17" height="32"/><text class="txt c30-mono" x="164" y="38" text-anchor="middle">7</text><text class="lbl c30-mono" x="132" y="96">4</text><rect class="box" x="198" y="48" width="17" height="32"/><rect class="box" x="215" y="48" width="17" height="32"/><rect class="box" x="232" y="48" width="17" height="32"/><rect class="box" x="249" y="48" width="17" height="32"/><text class="txt c30-mono" x="232" y="38" text-anchor="middle">99</text><text class="lbl c30-mono" x="200" y="96">8</text><rect class="box" x="266" y="48" width="17" height="32"/><rect class="box" x="283" y="48" width="17" height="32"/><rect class="box" x="300" y="48" width="17" height="32"/><rect class="box" x="317" y="48" width="17" height="32"/><text class="txt c30-mono" x="300" y="38" text-anchor="middle">13</text><text class="lbl c30-mono" x="268" y="96">12</text><rect class="box c30-hot" x="334" y="48" width="17" height="32"/><rect class="box c30-hot" x="351" y="48" width="17" height="32"/><rect class="box c30-hot" x="368" y="48" width="17" height="32"/><rect class="box c30-hot" x="385" y="48" width="17" height="32"/><text class="txt c30-mono" x="368" y="38" text-anchor="middle">5</text><text class="lbl c30-mono" x="336" y="96">16</text><rect class="box-empty c30-dim" x="402" y="48" width="17" height="32"/><rect class="box-empty c30-dim" x="419" y="48" width="17" height="32"/><rect class="box-empty c30-dim" x="436" y="48" width="17" height="32"/><rect class="box-empty c30-dim" x="453" y="48" width="17" height="32"/><text class="lbl c30-mono" x="404" y="96">20</text><rect class="box-empty c30-dim" x="470" y="48" width="17" height="32"/><rect class="box-empty c30-dim" x="487" y="48" width="17" height="32"/><rect class="box-empty c30-dim" x="504" y="48" width="17" height="32"/><rect class="box-empty c30-dim" x="521" y="48" width="17" height="32"/><text class="lbl c30-mono" x="472" y="96">24</text><rect class="box-empty c30-dim" x="538" y="48" width="17" height="32"/><rect class="box-empty c30-dim" x="555" y="48" width="17" height="32"/><rect class="box-empty c30-dim" x="572" y="48" width="17" height="32"/><rect class="box-empty c30-dim" x="589" y="48" width="17" height="32"/><text class="lbl c30-mono" x="540" y="96">28</text><text class="lbl c30-mono" x="368" y="120" text-anchor="middle">data + 4 * 4</text></svg><p class="ds-deck__stepnote"><code>vector_at(v, 4)</code> is byte 16; the 5 is copied there and <code>count</code> becomes 5.</p></div>
+              <div class="ds-deck__step" data-line="10,11,12"><svg class="ds-svg" viewBox="0 0 640 128" role="img" aria-label="The data field of a Vector is raw bytes; element i is at data + i * element_size" style="max-width:560px"><text class="txt c30-mono" x="0" y="70">data</text><text class="lbl c30-mono" x="640" y="120" text-anchor="end">count = 6 · capacity = 8</text><path class="line" d="M42 64 L53.0 64.0"/><polygon class="ah" points="60,64 52.0,68.5 52.0,59.5"/><rect class="box" x="62" y="48" width="17" height="32"/><rect class="box" x="79" y="48" width="17" height="32"/><rect class="box" x="96" y="48" width="17" height="32"/><rect class="box" x="113" y="48" width="17" height="32"/><text class="txt c30-mono" x="96" y="38" text-anchor="middle">42</text><text class="lbl c30-mono" x="64" y="96">0</text><rect class="box" x="130" y="48" width="17" height="32"/><rect class="box" x="147" y="48" width="17" height="32"/><rect class="box" x="164" y="48" width="17" height="32"/><rect class="box" x="181" y="48" width="17" height="32"/><text class="txt c30-mono" x="164" y="38" text-anchor="middle">7</text><text class="lbl c30-mono" x="132" y="96">4</text><rect class="box" x="198" y="48" width="17" height="32"/><rect class="box" x="215" y="48" width="17" height="32"/><rect class="box" x="232" y="48" width="17" height="32"/><rect class="box" x="249" y="48" width="17" height="32"/><text class="txt c30-mono" x="232" y="38" text-anchor="middle">99</text><text class="lbl c30-mono" x="200" y="96">8</text><rect class="box" x="266" y="48" width="17" height="32"/><rect class="box" x="283" y="48" width="17" height="32"/><rect class="box" x="300" y="48" width="17" height="32"/><rect class="box" x="317" y="48" width="17" height="32"/><text class="txt c30-mono" x="300" y="38" text-anchor="middle">13</text><text class="lbl c30-mono" x="268" y="96">12</text><rect class="box" x="334" y="48" width="17" height="32"/><rect class="box" x="351" y="48" width="17" height="32"/><rect class="box" x="368" y="48" width="17" height="32"/><rect class="box" x="385" y="48" width="17" height="32"/><text class="txt c30-mono" x="368" y="38" text-anchor="middle">5</text><text class="lbl c30-mono" x="336" y="96">16</text><rect class="box c30-hot" x="402" y="48" width="17" height="32"/><rect class="box c30-hot" x="419" y="48" width="17" height="32"/><rect class="box c30-hot" x="436" y="48" width="17" height="32"/><rect class="box c30-hot" x="453" y="48" width="17" height="32"/><text class="txt c30-mono" x="436" y="38" text-anchor="middle">77</text><text class="lbl c30-mono" x="404" y="96">20</text><rect class="box-empty c30-dim" x="470" y="48" width="17" height="32"/><rect class="box-empty c30-dim" x="487" y="48" width="17" height="32"/><rect class="box-empty c30-dim" x="504" y="48" width="17" height="32"/><rect class="box-empty c30-dim" x="521" y="48" width="17" height="32"/><text class="lbl c30-mono" x="472" y="96">24</text><rect class="box-empty c30-dim" x="538" y="48" width="17" height="32"/><rect class="box-empty c30-dim" x="555" y="48" width="17" height="32"/><rect class="box-empty c30-dim" x="572" y="48" width="17" height="32"/><rect class="box-empty c30-dim" x="589" y="48" width="17" height="32"/><text class="lbl c30-mono" x="540" y="96">28</text><text class="lbl c30-mono" x="436" y="120" text-anchor="middle">data + 5 * 4</text></svg><p class="ds-deck__stepnote">77 fits without growing. Nothing in this function knows the elements are <code>int</code>s.</p></div>
+            </div>
+<pre class="ds-trace__code"><span class="kw">static</span> <span class="kw">bool</span> vector_push(Vector *v, <span class="kw">const</span> <span class="kw">void</span> *element)
+{
+    <span class="kw">if</span> (v-&gt;count == v-&gt;capacity) {
+        <span class="kw">size_t</span> bigger = v-&gt;capacity * 2;
+        <span class="kw">void</span> *moved = realloc(v-&gt;data, bigger * v-&gt;element_size);
+        <span class="kw">if</span> (moved == NULL) <span class="kw">return</span> false;
+        v-&gt;data = moved;
+        v-&gt;capacity = bigger;
+    }
+    memcpy(vector_at(v, v-&gt;count), element, v-&gt;element_size);
+    v-&gt;count++;
+    <span class="kw">return</span> true;
+}</pre>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Visitors and Sorting" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example</p>
+          <h2>Visitors and Sorting</h2>
+<pre class="c30-sm"><span class="cm">/* A callback applied to every element: the visitor pattern in C. */</span>
+<span class="kw">static</span> <span class="kw">void</span> vector_each(<span class="kw">const</span> Vector *v, <span class="kw">void</span> (*visit)(<span class="kw">const</span> <span class="kw">void</span> *, <span class="kw">void</span> *),
+                        <span class="kw">void</span> *context)
+{
+    <span class="kw">for</span> (<span class="kw">size_t</span> i = 0; i &lt; v-&gt;count; i++) {
+        visit(vector_at(v, i), context);
+    }
+}
+
+<span class="kw">static</span> <span class="kw">void</span> vector_sort(Vector *v, <span class="kw">int</span> (*cmp)(<span class="kw">const</span> <span class="kw">void</span> *, <span class="kw">const</span> <span class="kw">void</span> *))
+{
+    qsort(v-&gt;data, v-&gt;count, v-&gt;element_size, cmp);
+}</pre>
+          <ul class="ds-deck__small c30-gap">
+            <li><code>vector_each</code> calls <code>visit</code> on every element: the <strong>visitor</strong> pattern in C.</li>
+            <li>The <code>context</code> pointer carries state into the callback. <code>sum_int</code> adds each element to a <code>long</code> through it: <code>*(long *)ctx += *(const int *)e;</code></li>
+            <li><code>vector_sort</code> hands its own fields to <code>qsort</code>: the container already knows the base, the count, and the element size.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="One Container, Students" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example</p>
+          <h2>The Same Sort on Structures</h2>
+<pre class="c30-sm"><span class="kw">typedef</span> <span class="kw">struct</span> { <span class="kw">char</span> name[16]; <span class="kw">int</span> score; } Student;
+
+<span class="kw">static</span> <span class="kw">int</span> cmp_student_score(<span class="kw">const</span> <span class="kw">void</span> *a, <span class="kw">const</span> <span class="kw">void</span> *b)
+{
+    <span class="kw">const</span> Student *x = a, *y = b;
+    <span class="kw">return</span> (y-&gt;score &gt; x-&gt;score) - (y-&gt;score &lt; x-&gt;score);   <span class="cm">/* descending */</span>
+}
+
+<span class="kw">static</span> <span class="kw">int</span> cmp_student_name(<span class="kw">const</span> <span class="kw">void</span> *a, <span class="kw">const</span> <span class="kw">void</span> *b)
+{
+    <span class="kw">return</span> strcmp(((<span class="kw">const</span> Student *)a)-&gt;name, ((<span class="kw">const</span> Student *)b)-&gt;name);
+}</pre>
+          <div class="ds-deck__two c30-two2 c30-gap">
+<pre class="c30-con">  students by score:          students by name:
+    Ada         95              Ada         95
+    Ken         91              Dennis      88
+    Dennis      88              Grace       78
+    Grace       78              Ken         91</pre>
+            <ul class="ds-deck__small">
+              <li><code>cmp_student_score</code> swaps the roles of <code>x</code> and <code>y</code>: a <strong>descending</strong> order.</li>
+              <li>Swapping the comparator changes the order; the container and <code>qsort</code> stay the same.</li>
+            </ul>
+          </div>
+          <p class="ds-deck__foot">Output shown in two columns to save space; the program prints the two lists one after the other.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Running the Program" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example</p>
+          <h2>Running <code>generic</code></h2>
+          <div class="ds-deck__two c30-two2">
+<pre class="c30-con c30-sm">== one implementation, three element types ==
+  unsorted: 42 7 99 13 5 77
+  sorted:   5 7 13 42 77 99
+  sum via a visitor with context: 243
+  bsearch 99: found
+  doubles sorted: 1 2.5 3.75
+  students by score:
+    Ada         95
+    Ken         91
+    Dennis      88
+    Grace       78
+  students by name:
+    Ada         95
+    Dennis      88
+    Grace       78
+    Ken         91
+  the same sort and the same container, three element types</pre>
+<pre class="c30-con c30-sm">
+== dispatch table ==
+  add  (a + b): 13
+  sub  (a - b): 7
+  mul  (a * b): 30
+
+== polymorphism through a function pointer ==
+  circle  area = 12.5664
+  rect    area = 12.0000
+
+== variadic functions ==
+  sum_all(3, 1,2,3)       = 6
+  sum_all(5, 10,20,30,40,50) = 150
+  sentinel-terminated: [alpha] [beta] [gamma]
+log: a wrapped printf, value = 42
+
+== _Generic ==
+  1     is int
+  1.0   is double
+  "x"   is const char *</pre>
+          </div>
+          <p class="ds-deck__foot">Real output (<code>zig cc -std=c17 -Wall -Wextra</code>). The <code>log:</code> line goes to <code>stderr</code>; on a terminal it appears where shown.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Experiment: The Comparator Overflow" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example · Experiment</p>
+          <h2>Experiment: The Comparator Overflow</h2>
+<pre class="c30-sm"><span class="kw">static</span> <span class="kw">int</span> cmp_int_broken(<span class="kw">const</span> <span class="kw">void</span> *a, <span class="kw">const</span> <span class="kw">void</span> *b)
+{
+    <span class="kw">return</span> *(<span class="kw">const</span> <span class="kw">int</span> *)a - *(<span class="kw">const</span> <span class="kw">int</span> *)b;     <span class="cm">/* overflows */</span>
+}
+
+<span class="kw">int</span> hostile[] = { INT_MAX, -1, 0, INT_MIN, 5 };
+qsort(hostile, 5, <span class="kw">sizeof</span> hostile[0], cmp_int_broken);</pre>
+          <div class="ds-deck__two c30-two3 c30-gap">
+            <div>
+              <p class="c30-lbl">Printed after the sort</p>
+<pre class="c30-con">-1 0 5 2147483647 -2147483648</pre>
+            </div>
+            <div>
+              <p class="c30-lbl">With <code>-fsanitize=undefined</code></p>
+<pre class="c30-con"><span class="c30-e">signed integer overflow</span>: -2147483648 - 2147483647 cannot be represented in type 'int'</pre>
+            </div>
+          </div>
+          <ul class="ds-deck__small c30-gap">
+            <li><code>INT_MIN</code> ends up <strong>last</strong>: an overflowing subtraction gave the wrong sign. With <code>(x &gt; y) - (x &lt; y)</code> the same array sorts correctly: <code>-2147483648 -1 0 5 2147483647</code>.</li>
+            <li>One of the most widespread bugs in C code that otherwise looks textbook-perfect.</li>
+          </ul>
+          <p class="ds-deck__foot">Output of the verification run (<code>zig cc</code>, MinGW C library). The notes show GCC with glibc, which overflows on another pair: <code>2147483647 - -1 cannot be represented in type 'int'</code>.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Experiment: The Type System Is Gone" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example · Experiment</p>
+          <h2>Experiment: The Type System Is Gone</h2>
+<pre class="c30-big"><span class="kw">double</span> wrong = 3.14;
+vector_push(&amp;ints, &amp;wrong);      <span class="cm">/* compiles without a murmur */</span></pre>
+          <ul class="c30-gap">
+            <li>It compiles without a murmur: <code>vector_push</code> takes a <code>const void *</code>, and any object pointer converts to it.</li>
+            <li>The vector copies <code>sizeof(int)</code> bytes out of a <code>double</code> and stores them as an integer. In the verification run the new element printed as <code>1374389535</code>.</li>
+            <li>No warning, no error: the price of <code>void *</code>. A C++ template or a Rust generic performs exactly this check; the macro-based alternative buys it back.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Experiment: The Promotion Rule" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example · Experiment</p>
+          <h2>Experiment: The Variadic Promotion Rule</h2>
+<pre class="c30-sm"><span class="kw">static</span> <span class="kw">double</span> average(<span class="kw">int</span> count, ...)
+{
+    <span class="kw">va_list</span> args;
+    va_start(args, count);
+    <span class="kw">double</span> total = 0;
+    <span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; count; i++) {
+        total += va_arg(args, <span class="kw">float</span>);    <span class="cm">/* WRONG: always promoted to double */</span>
+    }
+    va_end(args);
+    <span class="kw">return</span> total / count;
+}</pre>
+<pre class="c30-con c30-gap">avg.c:10:31: <span class="c30-w">warning</span>: second argument to 'va_arg' is of promotable type 'float'; this va_arg has undefined behavior because arguments will be promoted to 'double' [-Wvarargs]</pre>
+          <ul class="ds-deck__small c30-gap">
+            <li><code>average(2, 1.5f, 2.5f)</code> is undefined behavior: the arguments arrive as <code>double</code>, while <code>va_arg</code> asks for <code>float</code>.</li>
+            <li>Built with Clang the program printed <code>0</code>. GCC also warns, and compiles the call into a trap, so the program aborts. Change <code>float</code> to <code>double</code> and it is correct.</li>
+          </ul>
+          <p class="ds-deck__foot"><code>avg.c</code> is this function plus a <code>main</code> that prints <code>average(2, 1.5f, 2.5f)</code>.</p>
+        </section>
+
+        <!-- ============ COMMON MISTAKES ============ -->
+        <section class="ds-deck__slide" data-title="Common Mistakes" data-section="Common Mistakes">
+          <p class="ds-deck__kicker">Common Mistakes</p>
+          <h2>Common Mistakes</h2>
+          <table class="ds-deck__table c30-tbl">
+            <thead><tr><th>Mistake</th><th>What happens</th><th>Fix</th></tr></thead>
+            <tbody>
+              <tr><td><code>return x - y;</code> in a comparator</td><td>Overflow; wrong sort order</td><td><code>(x &gt; y) - (x &lt; y)</code></td></tr>
+              <tr><td><code>int *f(void)</code> for a function pointer</td><td>Declares a function returning a pointer</td><td><code>int (*f)(void)</code>: parentheses</td></tr>
+              <tr><td>The key by value to <code>bsearch</code></td><td>Compile error or wrong results</td><td>Pass its address</td></tr>
+              <tr><td><code>bsearch</code> on an unsorted array</td><td>Silently wrong results</td><td>Sort with the same comparator first</td></tr>
+              <tr><td>Pointer arithmetic on <code>void *</code></td><td>Not standard C</td><td>Cast to <code>char *</code></td></tr>
+              <tr><td><code>va_arg(args, float)</code></td><td>Reads four bytes of an eight-byte value</td><td><code>double</code>; likewise <code>int</code> for <code>char</code></td></tr>
+              <tr><td>Missing <code>va_end</code></td><td>Undefined behavior on some ABIs</td><td>Always call it before returning</td></tr>
+              <tr><td>Base struct not first in a “derived” type</td><td>The upcast points at the wrong member</td><td>Put it first</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <!-- ============ TRY IT ============ -->
+        <section class="ds-deck__slide" data-title="Try It: Read the Declarations" data-section="Try It">
+          <p class="ds-deck__kicker">Try It</p>
+          <h2>Try It: Read the Declarations</h2>
+<pre class="c30-big"><span class="kw">int</span> *f(<span class="kw">int</span>);
+<span class="kw">int</span> (*g)(<span class="kw">int</span>);
+<span class="kw">void</span> (*h[3])(<span class="kw">void</span>);
+<span class="kw">int</span> (*cmp)(<span class="kw">const</span> <span class="kw">void</span> *, <span class="kw">const</span> <span class="kw">void</span> *);</pre>
+          <p class="ds-deck__small c30-gap">Say in words what each line declares. Which of them can be assigned the address of <code>int twice(int x)</code>?</p>
+          <details class="ds-deck__answers">
+            <summary>Show answers</summary>
+            <ol>
+              <li><code>f</code>: a function taking an <code>int</code> and returning <code>int *</code>. Not a pointer at all.</li>
+              <li><code>g</code>: a pointer to a function taking an <code>int</code> and returning <code>int</code>. <code>g = twice;</code> is valid.</li>
+              <li><code>h</code>: an array of three pointers to functions taking nothing and returning <code>void</code>: a small dispatch table.</li>
+              <li><code>cmp</code>: a pointer to a function with the comparator signature of <code>qsort</code>.</li>
+            </ol>
+          </details>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Try It: An Array of Functions" data-section="Try It">
+          <p class="ds-deck__kicker">Try It</p>
+          <h2>Try It: An Array of Functions</h2>
+          <div class="ds-deck__two c30-two">
+<pre class="c30-sm"><span class="kw">#include</span> &lt;stdio.h&gt;
+
+<span class="kw">static</span> <span class="kw">int</span> twice(<span class="kw">int</span> x)  { <span class="kw">return</span> 2 * x; }
+<span class="kw">static</span> <span class="kw">int</span> square(<span class="kw">int</span> x) { <span class="kw">return</span> x * x; }
+<span class="kw">static</span> <span class="kw">int</span> negate(<span class="kw">int</span> x) { <span class="kw">return</span> -x; }
+
+<span class="kw">int</span> main(<span class="kw">void</span>)
+{
+    <span class="kw">int</span> (*steps[])(<span class="kw">int</span>) = { twice, square, negate };
+    <span class="kw">int</span> v = 3;
+    <span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; 3; i++) {
+        v = steps[i](v);
+        printf("%d ", v);
+    }
+    putchar('\n');
+    <span class="kw">return</span> 0;
+}</pre>
+            <ol class="ds-deck__small">
+              <li>What does the program print?</li>
+              <li>What does it print if the initializer is <code>{ negate, square, twice }</code>?</li>
+              <li>What is the type of <code>steps[0]</code>?</li>
+            </ol>
+          </div>
+          <details class="ds-deck__answers">
+            <summary>Show answers</summary>
+            <ol>
+              <li><code>6 36 -36</code>: 3 doubled, then squared, then negated; each result feeds the next call.</li>
+              <li><code>-3 9 18</code>.</li>
+              <li><code>int (*)(int)</code>: a pointer to a function taking an <code>int</code> and returning <code>int</code>.</li>
+            </ol>
+          </details>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Try It: Sorting Strings" data-section="Try It">
+          <p class="ds-deck__kicker">Try It</p>
+          <h2>Try It: Sorting Strings</h2>
+<pre class="c30-big"><span class="kw">const</span> <span class="kw">char</span> *names[] = { "Ken", "Ada", "Grace" };
+qsort(names, 3, <span class="kw">sizeof</span> names[0], cmp_name);</pre>
+          <p class="ds-deck__small c30-gap">Write <code>cmp_name</code> so that the array ends up as <code>Ada Grace Ken</code>. Careful: what do <code>a</code> and <code>b</code> point at?</p>
+          <details class="ds-deck__answers">
+            <summary>Show answers</summary>
+<pre class="c30-sm"><span class="kw">static</span> <span class="kw">int</span> cmp_name(<span class="kw">const</span> <span class="kw">void</span> *a, <span class="kw">const</span> <span class="kw">void</span> *b)
+{
+    <span class="kw">const</span> <span class="kw">char</span> *x = *(<span class="kw">const</span> <span class="kw">char</span> *<span class="kw">const</span> *)a;
+    <span class="kw">const</span> <span class="kw">char</span> *y = *(<span class="kw">const</span> <span class="kw">char</span> *<span class="kw">const</span> *)b;
+    <span class="kw">return</span> strcmp(x, y);
+}</pre>
+            <p>The elements are <code>const char *</code>, so <code>a</code> and <code>b</code> point at <em>pointers</em>. Casting them straight to <code>const char *</code> compares the bytes of the pointers, not the names; in the verification run the order then stayed <code>Ken Ada Grace</code>.</p>
+          </details>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Try It: Concepts" data-section="Try It">
+          <p class="ds-deck__kicker">Try It</p>
+          <h2>Try It: Concepts</h2>
+          <ol class="ds-deck__small">
+            <li>How does <code>qsort</code> sort elements of a type it knows nothing about?</li>
+            <li>Why cast to <code>char *</code> before doing arithmetic on a <code>void *</code>?</li>
+            <li>Why can a variadic function not check its arguments?</li>
+            <li>Why must the base structure be the first member when simulating inheritance?</li>
+          </ol>
+          <details class="ds-deck__answers">
+            <summary>Show answers</summary>
+            <ol>
+              <li>It is given the base address, the count, the size of one element (to compute addresses and swap bytes), and a comparator. All type-specific knowledge lives in the comparator, which casts the <code>const void *</code> arguments back.</li>
+              <li>Arithmetic on <code>void *</code> is not standard C, because the element size is unknown. <code>char *</code> has element size 1 by definition, which makes byte arithmetic explicit and portable.</li>
+              <li>Nothing about the extra arguments survives to run time, neither count nor types. <code>va_arg</code> reads as many bytes as the type you name; a wrong type reads the wrong bytes.</li>
+              <li>A pointer to a structure, suitably converted, points to its first member. With the base first, <code>Circle *</code> and <code>Shape *</code> hold the same address and the cast is well defined.</li>
+            </ol>
+          </details>
+        </section>
+
+        <!-- ============ SUMMARY ============ -->
+        <section class="ds-deck__slide" data-title="Summary" data-section="Summary">
+          <p class="ds-deck__kicker">Summary</p>
+          <h2>Summary</h2>
+          <ul>
+            <li><code>int (*op)(int, int)</code> is a pointer to a function; without the parentheses it declares a function returning <code>int *</code>.</li>
+            <li>A <strong>callback</strong> carries the type-specific part: <code>qsort</code> and <code>bsearch</code> know only bytes, sizes and a comparator.</li>
+            <li>Comparators return <code>(x &gt; y) - (x &lt; y)</code>, never <code>x - y</code>.</li>
+            <li>A <strong>dispatch table</strong> turns a <code>switch</code> into data; function pointers in a structure give polymorphism, with the base first.</li>
+            <li><code>void *</code> plus an element size gives generic containers, with <code>char *</code> arithmetic and no type checking.</li>
+            <li>Variadic functions get no count and no types; promotions turn <code>float</code> into <code>double</code>.</li>
+            <li><code>_Generic</code> selects by type at compile time: good for thin wrappers.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Sources" data-section="Summary">
+          <p class="ds-deck__kicker">Summary</p>
+          <h2>Sources</h2>
+          <ul>
+            <li>ISO/IEC 9899:2018, <em>Programming languages — C</em> (C17): 6.5.1.1 “Generic selection”, 7.16 “Variable arguments”, 7.22.5 “Searching and sorting utilities”.</li>
+            <li>B. W. Kernighan and D. M. Ritchie, <em>The C Programming Language</em>, 2nd ed., Prentice Hall, 1988 (Sections 5.11–5.12, 7.3).</li>
+            <li>K. N. King, <em>C Programming: A Modern Approach</em>, 2nd ed., W. W. Norton, 2008 (Chapters 17 and 26).</li>
+            <li>cppreference.com, “qsort”, “bsearch”, “Variadic arguments”, “Generic selection”.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide ds-deck__slide--title" data-title="The End" data-section="">
+          <h1>The End</h1>
+          <div class="ds-deck__subtitle">Week 30: Function Pointers, Callbacks, and Generic Programming</div>
+          <small>Next deck: <a href="Week_31_Command_Line_Interfaces_and_Environment.html">Week 31: Command-Line Interfaces and the Environment</a> · <a href="../Week_30_Function_Pointers_and_Generic_Programming.html">Lecture notes</a> · <a href="../Dictionary.html">Glossary</a> · <a href="https://github.com/sercankulcu/programming-with-c/tree/main/week30_function_pointers_callbacks_and_generic_programming">Code for this week</a></small>
+        </section>
+
+      </div>
+
+      <div class="ds-deck__bar">
+        <button class="ds-deck__button" type="button" id="ds-deck-prev" aria-label="Previous slide">←</button>
+        <span class="ds-deck__counter" id="ds-deck-counter">1 / 1</span>
+        <button class="ds-deck__button" type="button" id="ds-deck-next" aria-label="Next slide">→</button>
+        <span class="ds-deck__section" id="ds-deck-section">Sercan KÜLCÜ. All rights reserved.</span>
+        <select class="ds-deck__select" id="ds-deck-jump" aria-label="Go to slide"></select>
+        <button class="ds-deck__button" type="button" id="ds-deck-full" aria-label="Full screen">⛶</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="deck/deck.js"></script>

@@ -1,0 +1,742 @@
+---
+layout: without-sidebar
+title: "Hafta 40: Soketlerle Ağ Programlama"
+permalink: /files/c/sunumlar/Hafta_40_Ag_Programlama.html
+excerpt: "C ile Programlama dersi Hafta 40 sunumu: istemci ve sunucu çağrı dizileri, getaddrinfo, bayt sırası, ileti çerçeveleme, kısmi aktarımlar, zaman aşımları ve fork eden bir satır sunucusu."
+lang: tr
+hreflang:
+  tr: /files/c/sunumlar/Hafta_40_Ag_Programlama.html
+  en: /files/c/slides/Week_40_Network_Programming_with_Sockets.html
+seo_title: "Hafta 40: Soketlerle Ağ Programlama · C ile Programlama Sunumu"
+og_image: https://sercankulcu.github.io/courses-pdfs/covers/programming-with-c.jpg
+resource: "Presentation"
+course:
+  name: "C ile Programlama"
+  url: "/teaching/programming-with-c/?lang=tr"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="../slides/deck/deck.css">
+<style>
+.ds-deck .c40-mono { font-family: ui-monospace, Consolas, monospace; }
+.ds-deck .ds-svg .c40-hot { fill: var(--ds-hot); stroke: var(--ds-accent); stroke-width: 2.5; }
+.ds-deck .ds-svg .c40-dash { stroke-dasharray: 6 4; }
+.ds-deck .ds-svg .c40-faint { opacity: .4; }
+.ds-deck .ds-svg .c40-acc { fill: var(--ds-accent); font-weight: 700; }
+.ds-deck .ds-svg .c40-accline { stroke: var(--ds-accent); stroke-width: 2.6; }
+.ds-deck .ds-svg polygon.c40-accline, .ds-deck .ds-svg .c40-accfill { fill: var(--ds-accent); stroke: none; }
+.ds-deck .ds-svg .c40-warn { stroke: var(--ds-bad); stroke-dasharray: 6 4; }
+.ds-deck .ds-svg polygon.c40-warn { fill: var(--ds-bad); stroke: none; }
+.ds-deck .ds-svg .c40-badtxt { fill: var(--ds-bad); }
+.ds-deck .ds-svg .c40-bolt { fill: var(--ds-bad); }
+.ds-deck .ds-svg .c40-pipe { fill: var(--ds-surface-strong); }
+.ds-deck .ds-svg .c40-nl { fill: var(--ds-accent); }
+.ds-deck .ds-deck__slide pre.c40-con { border-style: dashed; background: var(--ds-surface-strong); font-size: 13px; line-height: 1.4; white-space: pre-wrap; }
+.ds-deck .c40-e { color: var(--ds-bad); font-weight: 700; }
+.ds-deck .c40-n { color: var(--ds-muted); font-weight: 700; }
+.ds-deck .c40-ok { color: var(--ds-good); font-weight: 700; }
+.ds-deck .c40-no { color: var(--ds-bad); font-weight: 700; }
+.ds-deck .c40-lbl { margin: 0 0 3px; color: var(--ds-muted); font-size: 12.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.ds-deck .c40-lbl code { text-transform: none; letter-spacing: 0; }
+.ds-deck .c40-gap { margin-top: 10px; }
+.ds-deck .c40-fig { display: flex; justify-content: center; margin: 6px 0 4px; }
+.ds-deck .c40-fig svg { width: 100%; height: auto; }
+.ds-deck .c40-steps .ds-deck__step { text-align: center; }
+.ds-deck .c40-steps .ds-deck__step svg { display: block; margin: 0 auto; width: 100%; height: auto; }
+.ds-deck .ds-deck__card.c40-c { padding: 9px 12px; font-size: 15px; }
+.ds-deck .ds-deck__card.c40-c pre { margin-top: 6px; padding: 6px 8px; font-size: 13px; }
+.ds-deck .c40-two { grid-template-columns: minmax(0, 1.3fr) minmax(0, .7fr); }
+.ds-deck .ds-deck__slide pre.c40-sm { font-size: 12px; line-height: 1.4; }
+.ds-deck .ds-trace.c40-trace { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); }
+.ds-deck .ds-deck__slide .c40-trace pre.ds-trace__code { font-size: 12px; line-height: 1.45; }
+.ds-deck .c40-trace .ds-trace__out pre { font-size: 12px; }
+.ds-deck .c40-trace .ds-trace__var { font-size: 12.5px; }
+.ds-deck .c40-cols { columns: 2; column-gap: 28px; }
+.ds-deck .c40-cols li { break-inside: avoid; }
+.ds-deck .c40-trace .ds-deck__stepnote { text-align: center; }
+.ds-deck .c40-tbl td:first-child { white-space: nowrap; }
+.ds-deck .c40-tbl td, .ds-deck .c40-tbl th { padding-top: 5px; padding-bottom: 5px; }
+.ds-deck .c40-two2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); align-items: center; }
+.ds-deck .c40-rows { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.ds-deck .ds-trace.c40-side { grid-template-columns: minmax(0, 1.62fr) minmax(0, 1fr); column-gap: 12px; row-gap: 6px; }
+.ds-deck .c40-side > pre.ds-trace__code { grid-column: 1; grid-row: 1 / span 2; }
+.ds-deck .c40-side > .ds-deck__steps { grid-column: 2; grid-row: 1; }
+.ds-deck .c40-side > .ds-trace__col { grid-column: 2; grid-row: 2; }
+.ds-deck .c40-side .ds-deck__stepnote { font-size: 13.5px; text-align: left; min-height: 58px; }
+.ds-deck .c40-side .ds-deck__step svg { display: block; width: 100%; height: auto; }
+.ds-deck .ds-deck__slide .c40-side pre.ds-trace__code { font-size: 11.5px; line-height: 1.42; }
+.ds-deck .ds-deck__slide p.c40-tfoot { font-size: 12px; margin-top: 4px; }
+</style>
+
+<div class="ds-deck" id="ds-deck" lang="tr">
+  <div class="ds-deck__screen" id="ds-deck-screen" tabindex="0" aria-roledescription="sunum" aria-label="Hafta 40: Soketlerle Ağ Programlama sunumu">
+    <div class="ds-deck__stage" id="ds-deck-stage">
+      <div class="ds-deck__progress" aria-hidden="true"><span id="ds-deck-progress"></span></div>
+
+      <div class="ds-deck__viewport" aria-live="polite">
+
+        <!-- ============ BAŞLIK ============ -->
+        <section class="ds-deck__slide ds-deck__slide--title" data-title="Hafta 40: Soketlerle Ağ Programlama" data-section="">
+          <h1>Hafta 40: Soketlerle Ağ Programlama</h1>
+          <div class="ds-deck__subtitle">C ile Programlama</div>
+          <div class="ds-deck__agenda" aria-label="Hafta içeriği">
+            <span>İstemci ve sunucu</span><span>TCP ve UDP</span><span>Adresler</span>
+            <span>Çerçeveleme</span><span>Kısmi aktarımlar</span><span>Zaman aşımları</span><span>Satır sunucusu</span>
+          </div>
+          <small>Sercan KÜLCÜ · Giresun Üniversitesi</small>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Öğrenme Çıktıları" data-section="Giriş">
+          <p class="ds-deck__kicker">Giriş</p>
+          <h2>Öğrenme Çıktıları</h2>
+          <div class="ds-deck__grid ds-deck__grid--2">
+            <div class="ds-deck__card"><strong>Çağrı dizileri</strong><p>İstemci ve sunucu çağrı dizilerini ve her adımın ne yaptığını açıklamak.</p></div>
+            <div class="ds-deck__card"><strong>Adresler</strong><p>Bir ana makineyi ve portu, koda gömülü yapılar yerine <code>getaddrinfo</code> ile çözmek.</p></div>
+            <div class="ds-deck__card"><strong>İstemci ve sunucu</strong><p>Gerçek ağ koşullarına dayanan bir TCP istemcisi ve fork eden bir sunucu yazmak.</p></div>
+            <div class="ds-deck__card"><strong>Çerçeveleme</strong><p>İleti sınırı olmayan bir akış üzerinde iletileri çerçevelemek.</p></div>
+            <div class="ds-deck__card"><strong>Dayanıklılık</strong><p>Kısmi aktarımları, zaman aşımlarını ve ortadan kaybolan bir karşı ucu ele almak.</p></div>
+            <div class="ds-deck__card"><strong>Kod</strong><p>Bu haftanın programları ve deneyleri: <a href="https://github.com/sercankulcu/programming-with-c/tree/main/week40_network_programming_with_sockets">week40 klasörü</a> (Makefile ile). Programlar POSIX soketleri gerektirir: Linux, macOS ya da WSL.</p></div>
+          </div>
+        </section>
+
+        <!-- ============ MODEL ============ -->
+        <section class="ds-deck__slide" data-title="İstemci ve Sunucu Çağrı Dizileri" data-section="Model">
+          <p class="ds-deck__kicker">Model · Adım adım</p>
+          <h2>İstemci ve Sunucu Çağrı Dizileri</h2>
+          <div class="ds-deck__steps c40-steps">
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 322" role="img" aria-label="İstemci ve sunucu çağrı dizileri: sunucu socket, bind, listen ve accept; istemci socket ve connect; ardından iki yönlü send ve recv, en sonda close" style="max-width:640px"><text class="txt" x="170" y="20" text-anchor="middle">istemci</text><text class="txt" x="550" y="20" text-anchor="middle">sunucu</text><path class="axis c40-dash" d="M170 28 L170 312 M550 28 L550 312"/><rect class="box c40-hot" x="450" y="34" width="200" height="34" rx="8"/><text class="txt c40-mono" x="550" y="56" text-anchor="middle">socket()</text><rect class="box c40-hot" x="450" y="82" width="200" height="34" rx="8"/><text class="txt c40-mono" x="550" y="104" text-anchor="middle">bind() + listen()</text><rect class="box" x="450" y="130" width="200" height="34" rx="8"/><text class="txt c40-mono" x="550" y="152" text-anchor="middle">accept() — bekler</text><rect class="box" x="450" y="226" width="200" height="34" rx="8"/><text class="txt c40-mono" x="550" y="248" text-anchor="middle">send() / recv()</text><rect class="box" x="450" y="274" width="200" height="34" rx="8"/><text class="txt c40-mono" x="550" y="296" text-anchor="middle">close()</text><rect class="box" x="70" y="130" width="200" height="34" rx="8"/><text class="txt c40-mono" x="170" y="152" text-anchor="middle">socket()</text><rect class="box" x="70" y="178" width="200" height="34" rx="8"/><text class="txt c40-mono" x="170" y="200" text-anchor="middle">connect()</text><rect class="box" x="70" y="226" width="200" height="34" rx="8"/><text class="txt c40-mono" x="170" y="248" text-anchor="middle">send() / recv()</text><rect class="box" x="70" y="274" width="200" height="34" rx="8"/><text class="txt c40-mono" x="170" y="296" text-anchor="middle">close()</text><path class="line" d="M270 195 L441.2 152.7"/><polygon class="ah" points="448,151 441.3,157.3 439.2,148.6"/><text class="lbl" x="360" y="192" text-anchor="middle">bağlantı isteği</text><path class="line" d="M280 243 L441.0 243.0"/><polygon class="ah" points="448,243 440.0,247.5 440.0,238.5"/><path class="line" d="M440 243 L279.0 243.0"/><polygon class="ah" points="272,243 280.0,238.5 280.0,247.5"/><text class="lbl" x="360" y="236" text-anchor="middle">veri, iki yönlü</text></svg><p class="ds-deck__stepnote">Sunucu bir soket açar, onu bir adrese ve porta bağlar (<code>bind</code>) ve dinlemeye başlar (<code>listen</code>).</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 322" role="img" aria-label="İstemci ve sunucu çağrı dizileri: sunucu socket, bind, listen ve accept; istemci socket ve connect; ardından iki yönlü send ve recv, en sonda close" style="max-width:640px"><text class="txt" x="170" y="20" text-anchor="middle">istemci</text><text class="txt" x="550" y="20" text-anchor="middle">sunucu</text><path class="axis c40-dash" d="M170 28 L170 312 M550 28 L550 312"/><rect class="box" x="450" y="34" width="200" height="34" rx="8"/><text class="txt c40-mono" x="550" y="56" text-anchor="middle">socket()</text><rect class="box" x="450" y="82" width="200" height="34" rx="8"/><text class="txt c40-mono" x="550" y="104" text-anchor="middle">bind() + listen()</text><rect class="box c40-hot" x="450" y="130" width="200" height="34" rx="8"/><text class="txt c40-mono" x="550" y="152" text-anchor="middle">accept() — bekler</text><rect class="box" x="450" y="226" width="200" height="34" rx="8"/><text class="txt c40-mono" x="550" y="248" text-anchor="middle">send() / recv()</text><rect class="box" x="450" y="274" width="200" height="34" rx="8"/><text class="txt c40-mono" x="550" y="296" text-anchor="middle">close()</text><rect class="box" x="70" y="130" width="200" height="34" rx="8"/><text class="txt c40-mono" x="170" y="152" text-anchor="middle">socket()</text><rect class="box" x="70" y="178" width="200" height="34" rx="8"/><text class="txt c40-mono" x="170" y="200" text-anchor="middle">connect()</text><rect class="box" x="70" y="226" width="200" height="34" rx="8"/><text class="txt c40-mono" x="170" y="248" text-anchor="middle">send() / recv()</text><rect class="box" x="70" y="274" width="200" height="34" rx="8"/><text class="txt c40-mono" x="170" y="296" text-anchor="middle">close()</text><path class="line" d="M270 195 L441.2 152.7"/><polygon class="ah" points="448,151 441.3,157.3 439.2,148.6"/><text class="lbl" x="360" y="192" text-anchor="middle">bağlantı isteği</text><path class="line" d="M280 243 L441.0 243.0"/><polygon class="ah" points="448,243 440.0,247.5 440.0,238.5"/><path class="line" d="M440 243 L279.0 243.0"/><polygon class="ah" points="272,243 280.0,238.5 280.0,247.5"/><text class="lbl" x="360" y="236" text-anchor="middle">veri, iki yönlü</text></svg><p class="ds-deck__stepnote"><code>accept</code> bir bağlantı gelene kadar <b>bekler</b>.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 322" role="img" aria-label="İstemci ve sunucu çağrı dizileri: sunucu socket, bind, listen ve accept; istemci socket ve connect; ardından iki yönlü send ve recv, en sonda close" style="max-width:640px"><text class="txt" x="170" y="20" text-anchor="middle">istemci</text><text class="txt" x="550" y="20" text-anchor="middle">sunucu</text><path class="axis c40-dash" d="M170 28 L170 312 M550 28 L550 312"/><rect class="box" x="450" y="34" width="200" height="34" rx="8"/><text class="txt c40-mono" x="550" y="56" text-anchor="middle">socket()</text><rect class="box" x="450" y="82" width="200" height="34" rx="8"/><text class="txt c40-mono" x="550" y="104" text-anchor="middle">bind() + listen()</text><rect class="box" x="450" y="130" width="200" height="34" rx="8"/><text class="txt c40-mono" x="550" y="152" text-anchor="middle">accept() — bekler</text><rect class="box" x="450" y="226" width="200" height="34" rx="8"/><text class="txt c40-mono" x="550" y="248" text-anchor="middle">send() / recv()</text><rect class="box" x="450" y="274" width="200" height="34" rx="8"/><text class="txt c40-mono" x="550" y="296" text-anchor="middle">close()</text><rect class="box c40-hot" x="70" y="130" width="200" height="34" rx="8"/><text class="txt c40-mono" x="170" y="152" text-anchor="middle">socket()</text><rect class="box" x="70" y="178" width="200" height="34" rx="8"/><text class="txt c40-mono" x="170" y="200" text-anchor="middle">connect()</text><rect class="box" x="70" y="226" width="200" height="34" rx="8"/><text class="txt c40-mono" x="170" y="248" text-anchor="middle">send() / recv()</text><rect class="box" x="70" y="274" width="200" height="34" rx="8"/><text class="txt c40-mono" x="170" y="296" text-anchor="middle">close()</text><path class="line" d="M270 195 L441.2 152.7"/><polygon class="ah" points="448,151 441.3,157.3 439.2,148.6"/><text class="lbl" x="360" y="192" text-anchor="middle">bağlantı isteği</text><path class="line" d="M280 243 L441.0 243.0"/><polygon class="ah" points="448,243 440.0,247.5 440.0,238.5"/><path class="line" d="M440 243 L279.0 243.0"/><polygon class="ah" points="272,243 280.0,238.5 280.0,247.5"/><text class="lbl" x="360" y="236" text-anchor="middle">veri, iki yönlü</text></svg><p class="ds-deck__stepnote">İstemci kendi soketini açar. Soket de bir dosya tanımlayıcısıdır: 39. haftanın kuralları burada da geçerlidir.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 322" role="img" aria-label="İstemci ve sunucu çağrı dizileri: sunucu socket, bind, listen ve accept; istemci socket ve connect; ardından iki yönlü send ve recv, en sonda close" style="max-width:640px"><text class="txt" x="170" y="20" text-anchor="middle">istemci</text><text class="txt" x="550" y="20" text-anchor="middle">sunucu</text><path class="axis c40-dash" d="M170 28 L170 312 M550 28 L550 312"/><rect class="box" x="450" y="34" width="200" height="34" rx="8"/><text class="txt c40-mono" x="550" y="56" text-anchor="middle">socket()</text><rect class="box" x="450" y="82" width="200" height="34" rx="8"/><text class="txt c40-mono" x="550" y="104" text-anchor="middle">bind() + listen()</text><rect class="box c40-hot" x="450" y="130" width="200" height="34" rx="8"/><text class="txt c40-mono" x="550" y="152" text-anchor="middle">accept() — bekler</text><rect class="box" x="450" y="226" width="200" height="34" rx="8"/><text class="txt c40-mono" x="550" y="248" text-anchor="middle">send() / recv()</text><rect class="box" x="450" y="274" width="200" height="34" rx="8"/><text class="txt c40-mono" x="550" y="296" text-anchor="middle">close()</text><rect class="box" x="70" y="130" width="200" height="34" rx="8"/><text class="txt c40-mono" x="170" y="152" text-anchor="middle">socket()</text><rect class="box c40-hot" x="70" y="178" width="200" height="34" rx="8"/><text class="txt c40-mono" x="170" y="200" text-anchor="middle">connect()</text><rect class="box" x="70" y="226" width="200" height="34" rx="8"/><text class="txt c40-mono" x="170" y="248" text-anchor="middle">send() / recv()</text><rect class="box" x="70" y="274" width="200" height="34" rx="8"/><text class="txt c40-mono" x="170" y="296" text-anchor="middle">close()</text><path class="line c40-accline" d="M270 195 L441.2 152.7"/><polygon class="ah c40-accline" points="448,151 441.3,157.3 439.2,148.6"/><text class="lbl c40-acc" x="360" y="192" text-anchor="middle">bağlantı isteği</text><path class="line" d="M280 243 L441.0 243.0"/><polygon class="ah" points="448,243 440.0,247.5 440.0,238.5"/><path class="line" d="M440 243 L279.0 243.0"/><polygon class="ah" points="272,243 280.0,238.5 280.0,247.5"/><text class="lbl" x="360" y="236" text-anchor="middle">veri, iki yönlü</text></svg><p class="ds-deck__stepnote"><code>connect</code> bağlantı isteğini gönderir. <code>accept</code> bu bağlantı için <b>yeni bir tanımlayıcı</b> döndürür; dinleyen soket bir sonraki bağlantı için açık kalır.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 322" role="img" aria-label="İstemci ve sunucu çağrı dizileri: sunucu socket, bind, listen ve accept; istemci socket ve connect; ardından iki yönlü send ve recv, en sonda close" style="max-width:640px"><text class="txt" x="170" y="20" text-anchor="middle">istemci</text><text class="txt" x="550" y="20" text-anchor="middle">sunucu</text><path class="axis c40-dash" d="M170 28 L170 312 M550 28 L550 312"/><rect class="box" x="450" y="34" width="200" height="34" rx="8"/><text class="txt c40-mono" x="550" y="56" text-anchor="middle">socket()</text><rect class="box" x="450" y="82" width="200" height="34" rx="8"/><text class="txt c40-mono" x="550" y="104" text-anchor="middle">bind() + listen()</text><rect class="box" x="450" y="130" width="200" height="34" rx="8"/><text class="txt c40-mono" x="550" y="152" text-anchor="middle">accept() — bekler</text><rect class="box c40-hot" x="450" y="226" width="200" height="34" rx="8"/><text class="txt c40-mono" x="550" y="248" text-anchor="middle">send() / recv()</text><rect class="box" x="450" y="274" width="200" height="34" rx="8"/><text class="txt c40-mono" x="550" y="296" text-anchor="middle">close()</text><rect class="box" x="70" y="130" width="200" height="34" rx="8"/><text class="txt c40-mono" x="170" y="152" text-anchor="middle">socket()</text><rect class="box" x="70" y="178" width="200" height="34" rx="8"/><text class="txt c40-mono" x="170" y="200" text-anchor="middle">connect()</text><rect class="box c40-hot" x="70" y="226" width="200" height="34" rx="8"/><text class="txt c40-mono" x="170" y="248" text-anchor="middle">send() / recv()</text><rect class="box" x="70" y="274" width="200" height="34" rx="8"/><text class="txt c40-mono" x="170" y="296" text-anchor="middle">close()</text><path class="line" d="M270 195 L441.2 152.7"/><polygon class="ah" points="448,151 441.3,157.3 439.2,148.6"/><text class="lbl" x="360" y="192" text-anchor="middle">bağlantı isteği</text><path class="line c40-accline" d="M280 243 L441.0 243.0"/><polygon class="ah c40-accline" points="448,243 440.0,247.5 440.0,238.5"/><path class="line c40-accline" d="M440 243 L279.0 243.0"/><polygon class="ah c40-accline" points="272,243 280.0,238.5 280.0,247.5"/><text class="lbl c40-acc" x="360" y="236" text-anchor="middle">veri, iki yönlü</text></svg><p class="ds-deck__stepnote">Veri iki yönde akar: <code>send</code> ve <code>recv</code>, ya da aynı tanımlayıcı üzerinde <code>write</code> ve <code>read</code>.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 322" role="img" aria-label="İstemci ve sunucu çağrı dizileri: sunucu socket, bind, listen ve accept; istemci socket ve connect; ardından iki yönlü send ve recv, en sonda close" style="max-width:640px"><text class="txt" x="170" y="20" text-anchor="middle">istemci</text><text class="txt" x="550" y="20" text-anchor="middle">sunucu</text><path class="axis c40-dash" d="M170 28 L170 312 M550 28 L550 312"/><rect class="box" x="450" y="34" width="200" height="34" rx="8"/><text class="txt c40-mono" x="550" y="56" text-anchor="middle">socket()</text><rect class="box" x="450" y="82" width="200" height="34" rx="8"/><text class="txt c40-mono" x="550" y="104" text-anchor="middle">bind() + listen()</text><rect class="box" x="450" y="130" width="200" height="34" rx="8"/><text class="txt c40-mono" x="550" y="152" text-anchor="middle">accept() — bekler</text><rect class="box" x="450" y="226" width="200" height="34" rx="8"/><text class="txt c40-mono" x="550" y="248" text-anchor="middle">send() / recv()</text><rect class="box c40-hot" x="450" y="274" width="200" height="34" rx="8"/><text class="txt c40-mono" x="550" y="296" text-anchor="middle">close()</text><rect class="box" x="70" y="130" width="200" height="34" rx="8"/><text class="txt c40-mono" x="170" y="152" text-anchor="middle">socket()</text><rect class="box" x="70" y="178" width="200" height="34" rx="8"/><text class="txt c40-mono" x="170" y="200" text-anchor="middle">connect()</text><rect class="box" x="70" y="226" width="200" height="34" rx="8"/><text class="txt c40-mono" x="170" y="248" text-anchor="middle">send() / recv()</text><rect class="box c40-hot" x="70" y="274" width="200" height="34" rx="8"/><text class="txt c40-mono" x="170" y="296" text-anchor="middle">close()</text><path class="line" d="M270 195 L441.2 152.7"/><polygon class="ah" points="448,151 441.3,157.3 439.2,148.6"/><text class="lbl" x="360" y="192" text-anchor="middle">bağlantı isteği</text><path class="line" d="M280 243 L441.0 243.0"/><polygon class="ah" points="448,243 440.0,247.5 440.0,238.5"/><path class="line" d="M440 243 L279.0 243.0"/><polygon class="ah" points="272,243 280.0,238.5 280.0,247.5"/><text class="lbl" x="360" y="236" text-anchor="middle">veri, iki yönlü</text></svg><p class="ds-deck__stepnote">İki uç da işi bitince <code>close</code> çağırır. Karşı tarafın <code>recv</code>'i bunu 0 dönüşüyle görür.</p></div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="TCP ve UDP" data-section="Model">
+          <p class="ds-deck__kicker">Model</p>
+          <h2>TCP ve UDP</h2>
+          <table class="ds-deck__table c40-tbl">
+            <thead><tr><th></th><th>TCP (<code>SOCK_STREAM</code>)</th><th>UDP (<code>SOCK_DGRAM</code>)</th></tr></thead>
+            <tbody>
+              <tr><td>Bağlantı</td><td>Önce kurulur</td><td>Yok</td></tr>
+              <tr><td>Teslim</td><td>Güvenilir, sıralı</td><td>En iyi çaba; kaybolabilir, çoğalabilir, sırası bozulabilir</td></tr>
+              <tr><td><b>Sınırlar</b></td><td><b>Yok: bir bayt akışı</b></td><td>Her veri birimi için korunur</td></tr>
+              <tr><td>Kullanım alanı</td><td>HTTP, SSH, veri tabanları</td><td>DNS, video, oyunlar</td></tr>
+            </tbody>
+          </table>
+          <div class="ds-deck__callout c40-gap">Çoğu kişiyi en çok şaşırtan üçüncü satırdır: TCP, gönderilen iletilerin sınırlarını korumaz. Bu sunumun <b>Çerçeveleme</b> bölümü yalnızca bu konuyu ele alır.</div>
+          <p class="ds-deck__foot">Bu hafta yalnızca TCP kullanılır. Soket yeni bir şey değildir: üzerinde <code>read</code>, <code>write</code> ve <code>close</code> çalışır; yeni olan, karşı ucun başka bir makine olmasıdır.</p>
+        </section>
+
+        <!-- ============ ADRESLER ============ -->
+        <section class="ds-deck__slide" data-title="getaddrinfo" data-section="Adresler">
+          <p class="ds-deck__kicker">Adresler</p>
+          <h2>Adres Çözmek: <code>getaddrinfo</code></h2>
+<pre class="c40-sm"><span class="kw">struct</span> addrinfo hints;
+memset(&amp;hints, 0, <span class="kw">sizeof</span> hints);
+hints.ai_family   = AF_UNSPEC;      <span class="cm">/* IPv4 or IPv6, whichever resolves */</span>
+hints.ai_socktype = SOCK_STREAM;    <span class="cm">/* TCP */</span>
+
+<span class="kw">struct</span> addrinfo *list;
+<span class="kw">int</span> rc = getaddrinfo("example.com", "8080", &amp;hints, &amp;list);
+<span class="kw">if</span> (rc != 0) {
+    fprintf(stderr, "%s\n", gai_strerror(rc));   <span class="cm">/* not perror */</span>
+    <span class="kw">return</span> -1;
+}
+
+<span class="kw">for</span> (<span class="kw">struct</span> addrinfo *ai = list; ai != NULL; ai = ai-&gt;ai_next) {
+    <span class="kw">int</span> fd = socket(ai-&gt;ai_family, ai-&gt;ai_socktype, ai-&gt;ai_protocol);
+    <span class="kw">if</span> (fd &lt; 0) <span class="kw">continue</span>;
+    <span class="kw">if</span> (connect(fd, ai-&gt;ai_addr, ai-&gt;ai_addrlen) == 0) <span class="kw">break</span>;   <span class="cm">/* success */</span>
+    close(fd);
+}
+freeaddrinfo(list);                  <span class="cm">/* the list is allocated */</span></pre>
+          <p class="ds-deck__foot"><code>struct sockaddr_in</code> elle doldurulmaz: <code>getaddrinfo</code> ana makineyi ve hizmeti çözer, IPv4 ile IPv6'yı aynı biçimde ele alır ve hazır yapılar döndürür. Başlıklar: <code>&lt;sys/socket.h&gt;</code>, <code>&lt;netdb.h&gt;</code>.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Adres Listesi ve Bayt Sırası" data-section="Adresler">
+          <p class="ds-deck__kicker">Adresler</p>
+          <h2>Adres Listesi ve Bayt Sırası</h2>
+          <ul>
+            <li><code>getaddrinfo</code> kendi hata kodlarını döndürür: <code>perror</code> yerine <code>gai_strerror</code>.</li>
+            <li>Liste ayrılmış bellektir: <code>freeaddrinfo</code> ile bırakılır (19. haftadaki sahiplik kuralı).</li>
+            <li>Adresler <strong>sırayla</strong> denenir: hem IPv6 hem IPv4 adresi olan bir makineye yalnızca biriyle ulaşılabiliyor olabilir.</li>
+            <li>Port ve adresler <strong>ağ bayt sırasıyla</strong> (big-endian) taşınır (37. hafta). <code>getaddrinfo</code> kendi yapılarında bunu halleder; iletiye konan her tam sayı ise dönüştürülür:</li>
+          </ul>
+          <div class="ds-deck__two c40-two2">
+<pre>uint32_t on_wire = htonl(value);
+uint32_t local   = ntohl(on_wire);</pre>
+            <div class="c40-fig"><svg class="ds-svg" viewBox="0 0 560 128" role="img" aria-label="0x0A0B0C0D değerinin baytları: ağ bayt sırasında 0A 0B 0C 0D, x86 belleğinde 0D 0C 0B 0A" style="max-width:520px"><text class="lbl" x="214" y="39" text-anchor="end">ağ (big-endian)</text><rect class="box c40-hot" x="226" y="14" width="56" height="38" rx="0"/><text class="txt c40-mono" x="254" y="39" text-anchor="middle">0A</text><rect class="box" x="282" y="14" width="56" height="38" rx="0"/><text class="txt c40-mono" x="310" y="39" text-anchor="middle">0B</text><rect class="box" x="338" y="14" width="56" height="38" rx="0"/><text class="txt c40-mono" x="366" y="39" text-anchor="middle">0C</text><rect class="box" x="394" y="14" width="56" height="38" rx="0"/><text class="txt c40-mono" x="422" y="39" text-anchor="middle">0D</text><text class="lbl" x="214" y="99" text-anchor="end">x86 belleği (little-endian)</text><rect class="box" x="226" y="74" width="56" height="38" rx="0"/><text class="txt c40-mono" x="254" y="99" text-anchor="middle">0D</text><rect class="box" x="282" y="74" width="56" height="38" rx="0"/><text class="txt c40-mono" x="310" y="99" text-anchor="middle">0C</text><rect class="box" x="338" y="74" width="56" height="38" rx="0"/><text class="txt c40-mono" x="366" y="99" text-anchor="middle">0B</text><rect class="box c40-hot" x="394" y="74" width="56" height="38" rx="0"/><text class="txt c40-mono" x="422" y="99" text-anchor="middle">0A</text><text class="lbl c40-mono c40-acc" x="480" y="70" text-anchor="start">htonl / ntohl</text></svg></div>
+          </div>
+        </section>
+
+        <!-- ============ SUNUCU DİZİSİ ============ -->
+        <section class="ds-deck__slide" data-title="Sunucu Dizisi" data-section="Sunucu Dizisi">
+          <p class="ds-deck__kicker">Sunucu Dizisi</p>
+          <h2>Sunucu Dizisi</h2>
+          <div>
+<pre class="c40-sm"><span class="kw">int</span> listener = socket(AF_INET6, SOCK_STREAM, 0);
+<span class="kw">int</span> yes = 1;
+setsockopt(listener, SOL_SOCKET, SO_REUSEADDR, &amp;yes, <span class="kw">sizeof</span> yes);
+bind(listener, addr, addrlen);
+listen(listener, 16);                        <span class="cm">/* backlog */</span>
+
+<span class="kw">for</span> (;;) {
+    <span class="kw">int</span> conn = accept(listener, NULL, NULL); <span class="cm">/* a NEW descriptor */</span>
+    handle(conn);
+    close(conn);
+}</pre>
+            <ul class="ds-deck__small c40-gap">
+              <li><code>SO_REUSEADDR</code> uygulamada <strong>zorunludur</strong>. Sunucu çıktıktan sonra çekirdek adresi iki dakikaya kadar <code>TIME_WAIT</code> durumunda tutar; ikinci çalıştırmada <code>bind</code> “Address already in use” hatası verir.</li>
+              <li><strong>Backlog</strong>: <code>accept</code>'i bekleyen tamamlanmış bağlantıların kuyruğu. Kuyruk dolunca yeni bağlantılar, sisteme göre, bekletilir ya da reddedilir.</li>
+              <li><code>accept</code> her bağlantı için <strong>yeni</strong> bir tanımlayıcı döndürür; işi biten bağlantı kapatılır, dinleyen soket açık kalır.</li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- ============ ÇERÇEVELEME ============ -->
+        <section class="ds-deck__slide" data-title="Akışta İleti Sınırı Yok" data-section="Çerçeveleme">
+          <p class="ds-deck__kicker">Çerçeveleme · Adım adım</p>
+          <h2>Akışta İleti Sınırı Yok</h2>
+          <div class="ds-deck__steps c40-steps">
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 176" role="img" aria-label="Üç send çağrısının baytları alıcı tarafta farklı parçalara bölünebilir; sınırları uygulama koyar" style="max-width:680px"><text class="lbl" x="110" y="36" text-anchor="end">gönderilen</text><rect class="box" x="120" y="14" width="180" height="36" rx="6"/><text class="txt" x="210" y="37" text-anchor="middle">ileti 1</text><rect class="box" x="307" y="14" width="180" height="36" rx="6"/><text class="txt" x="397" y="37" text-anchor="middle">ileti 2</text><rect class="box" x="494" y="14" width="180" height="36" rx="6"/><text class="txt" x="584" y="37" text-anchor="middle">ileti 3</text><text class="lbl" x="400" y="68" text-anchor="middle">on baytlık üç send çağrısı</text><text class="lbl c40-acc" x="400" y="92" text-anchor="middle">TCP sırayı korur — başka bir şeyi değil</text><text class="lbl c40-mono" x="110" y="128" text-anchor="end">recv</text><rect class="box-empty c40-dash" x="120" y="106" width="180" height="36" rx="6"/><rect class="box-empty c40-dash" x="307" y="106" width="180" height="36" rx="6"/><rect class="box-empty c40-dash" x="494" y="106" width="180" height="36" rx="6"/><text class="lbl" x="400" y="166" text-anchor="middle">sizin olacağını sandığınız</text></svg><p class="ds-deck__stepnote">Üç ileti gönderildiğinde üç ayrı varış beklenebilir; ancak TCP bunu hiçbir zaman garanti etmez.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 176" role="img" aria-label="Üç send çağrısının baytları alıcı tarafta farklı parçalara bölünebilir; sınırları uygulama koyar" style="max-width:680px"><text class="lbl" x="110" y="36" text-anchor="end">gönderilen</text><rect class="box" x="120" y="14" width="180" height="36" rx="6"/><text class="txt" x="210" y="37" text-anchor="middle">ileti 1</text><rect class="box" x="307" y="14" width="180" height="36" rx="6"/><text class="txt" x="397" y="37" text-anchor="middle">ileti 2</text><rect class="box" x="494" y="14" width="180" height="36" rx="6"/><text class="txt" x="584" y="37" text-anchor="middle">ileti 3</text><text class="lbl" x="400" y="68" text-anchor="middle">on baytlık üç send çağrısı</text><text class="lbl c40-acc" x="400" y="92" text-anchor="middle">TCP sırayı korur — başka bir şeyi değil</text><text class="lbl c40-mono" x="110" y="128" text-anchor="end">recv</text><rect class="box c40-hot" x="120" y="106" width="554" height="36" rx="6"/><text class="lbl" x="400" y="166" text-anchor="middle">tek recv, otuz bayt</text></svg><p class="ds-deck__stepnote">Üç ileti otuz baytlık tek bir <code>recv</code> olarak ulaşabilir. Hata yoktur, veri kaybolmamıştır: TCP yalnızca bayt sırasını garanti eder.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 176" role="img" aria-label="Üç send çağrısının baytları alıcı tarafta farklı parçalara bölünebilir; sınırları uygulama koyar" style="max-width:680px"><text class="lbl" x="110" y="36" text-anchor="end">gönderilen</text><rect class="box" x="120" y="14" width="180" height="36" rx="6"/><text class="txt" x="210" y="37" text-anchor="middle">ileti 1</text><rect class="box" x="307" y="14" width="180" height="36" rx="6"/><text class="txt" x="397" y="37" text-anchor="middle">ileti 2</text><rect class="box" x="494" y="14" width="180" height="36" rx="6"/><text class="txt" x="584" y="37" text-anchor="middle">ileti 3</text><text class="lbl" x="400" y="68" text-anchor="middle">on baytlık üç send çağrısı</text><text class="lbl c40-acc" x="400" y="92" text-anchor="middle">TCP sırayı korur — başka bir şeyi değil</text><text class="lbl c40-mono" x="110" y="128" text-anchor="end">recv</text><rect class="box c40-hot" x="120.00" y="106" width="16.47" height="36" rx="2"/><rect class="box c40-hot" x="138.47" y="106" width="16.47" height="36" rx="2"/><rect class="box c40-hot" x="156.93" y="106" width="16.47" height="36" rx="2"/><rect class="box c40-hot" x="175.40" y="106" width="16.47" height="36" rx="2"/><rect class="box c40-hot" x="193.87" y="106" width="16.47" height="36" rx="2"/><rect class="box c40-hot" x="212.33" y="106" width="16.47" height="36" rx="2"/><rect class="box c40-hot" x="230.80" y="106" width="16.47" height="36" rx="2"/><rect class="box c40-hot" x="249.27" y="106" width="16.47" height="36" rx="2"/><rect class="box c40-hot" x="267.73" y="106" width="16.47" height="36" rx="2"/><rect class="box c40-hot" x="286.20" y="106" width="16.47" height="36" rx="2"/><rect class="box c40-hot" x="304.67" y="106" width="16.47" height="36" rx="2"/><rect class="box c40-hot" x="323.13" y="106" width="16.47" height="36" rx="2"/><rect class="box c40-hot" x="341.60" y="106" width="16.47" height="36" rx="2"/><rect class="box c40-hot" x="360.07" y="106" width="16.47" height="36" rx="2"/><rect class="box c40-hot" x="378.53" y="106" width="16.47" height="36" rx="2"/><rect class="box c40-hot" x="397.00" y="106" width="16.47" height="36" rx="2"/><rect class="box c40-hot" x="415.47" y="106" width="16.47" height="36" rx="2"/><rect class="box c40-hot" x="433.93" y="106" width="16.47" height="36" rx="2"/><rect class="box c40-hot" x="452.40" y="106" width="16.47" height="36" rx="2"/><rect class="box c40-hot" x="470.87" y="106" width="16.47" height="36" rx="2"/><rect class="box c40-hot" x="489.33" y="106" width="16.47" height="36" rx="2"/><rect class="box c40-hot" x="507.80" y="106" width="16.47" height="36" rx="2"/><rect class="box c40-hot" x="526.27" y="106" width="16.47" height="36" rx="2"/><rect class="box c40-hot" x="544.73" y="106" width="16.47" height="36" rx="2"/><rect class="box c40-hot" x="563.20" y="106" width="16.47" height="36" rx="2"/><rect class="box c40-hot" x="581.67" y="106" width="16.47" height="36" rx="2"/><rect class="box c40-hot" x="600.13" y="106" width="16.47" height="36" rx="2"/><rect class="box c40-hot" x="618.60" y="106" width="16.47" height="36" rx="2"/><rect class="box c40-hot" x="637.07" y="106" width="16.47" height="36" rx="2"/><rect class="box c40-hot" x="655.53" y="106" width="16.47" height="36" rx="2"/><text class="lbl" x="400" y="166" text-anchor="middle">otuz recv, her biri bir bayt — aynı akış</text></svg><p class="ds-deck__stepnote">Aynı baytlar birer baytlık otuz <code>recv</code> ile de gelebilir. Her <code>send</code> için bir <code>recv</code> varsayan kod, ancak yük altında ortaya çıkan bir biçimde bozulur.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 176" role="img" aria-label="Üç send çağrısının baytları alıcı tarafta farklı parçalara bölünebilir; sınırları uygulama koyar" style="max-width:680px"><text class="lbl" x="110" y="36" text-anchor="end">gönderilen</text><rect class="box" x="120" y="14" width="180" height="36" rx="6"/><text class="txt" x="210" y="37" text-anchor="middle">ileti 1</text><rect class="box" x="307" y="14" width="180" height="36" rx="6"/><text class="txt" x="397" y="37" text-anchor="middle">ileti 2</text><rect class="box" x="494" y="14" width="180" height="36" rx="6"/><text class="txt" x="584" y="37" text-anchor="middle">ileti 3</text><text class="lbl" x="400" y="68" text-anchor="middle">on baytlık üç send çağrısı</text><text class="lbl c40-acc" x="400" y="92" text-anchor="middle">TCP sırayı korur — başka bir şeyi değil</text><text class="lbl c40-mono" x="110" y="128" text-anchor="end">recv</text><rect class="box c40-hot" x="120" y="106" width="40" height="36" rx="4"/><text class="lbl c40-mono" x="140" y="129" text-anchor="middle">uzn</text><rect class="box" x="162" y="106" width="136" height="36" rx="4"/><text class="lbl" x="230" y="129" text-anchor="middle">yük</text><rect class="box c40-hot" x="307" y="106" width="40" height="36" rx="4"/><text class="lbl c40-mono" x="327" y="129" text-anchor="middle">uzn</text><rect class="box" x="349" y="106" width="136" height="36" rx="4"/><text class="lbl" x="417" y="129" text-anchor="middle">yük</text><rect class="box c40-hot" x="494" y="106" width="40" height="36" rx="4"/><text class="lbl c40-mono" x="514" y="129" text-anchor="middle">uzn</text><rect class="box" x="536" y="106" width="136" height="36" rx="4"/><text class="lbl" x="604" y="129" text-anchor="middle">yük</text><text class="lbl" x="400" y="166" text-anchor="middle">sınırı siz koyarsınız; uzunluk her iletinin nerede bittiğini söyler</text></svg><p class="ds-deck__stepnote">Yapıyı uygulama kurar. Her yükün önündeki dört baytlık uzunluk, baytlar nasıl gelirse gelsin iletinin sonunu bulmayı sağlar. Uzunluk ayrıca sınırlandırılır; yoksa ayırma boyutunu saldırgan belirler.</p></div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Çerçeveleme Yöntemleri" data-section="Çerçeveleme">
+          <p class="ds-deck__kicker">Çerçeveleme</p>
+          <h2>Çerçeveleme Yöntemleri</h2>
+          <table class="ds-deck__table c40-tbl">
+            <thead><tr><th>Yöntem</th><th>Nasıl</th><th>Ödünleşim</th></tr></thead>
+            <tbody>
+              <tr><td>Ayraç</td><td>İletiler <code>\n</code> ile biter</td><td>Basit; ayraç veride geçemez</td></tr>
+              <tr><td>Uzunluk öneki</td><td>4 baytlık big-endian uzunluk, ardından yük</td><td>İkili veriyle güvenli; uzunluk sınırlandırılmalı</td></tr>
+              <tr><td>Sabit boyut</td><td>Her ileti aynı boyutta</td><td>Çok kolay; savurgan ve esnek değil</td></tr>
+            </tbody>
+          </table>
+          <div class="ds-deck__callout c40-gap"><b>Bildirilen uzunluk sınırlandırılır.</b> Öneke olduğu gibi güvenen bir protokol saldırgana <code>malloc(0xFFFFFFFF)</code> çağırtır; ya da bir tam sayı taşmasından sonra küçük bir tampon ayrılır ve ardından çok büyük bir kopyalama yapılır. Uzunluk, ayırmadan önce bir üst sınırla karşılaştırılır: 36. haftadaki ayırma taşması hatasının ağdan gelen biçimi.</div>
+          <p class="ds-deck__foot">Bu haftanın sunucusu ayraç kullanır: her ileti bir satırdır.</p>
+        </section>
+
+        <!-- ============ KISMİ AKTARIMLAR VE HATALAR ============ -->
+        <section class="ds-deck__slide" data-title="send_all" data-section="Kısmi Aktarımlar ve Hatalar">
+          <p class="ds-deck__kicker">Kısmi Aktarımlar ve Hatalar</p>
+          <h2>Kısa <code>send</code>: <code>send_all</code></h2>
+          <div>
+<pre class="c40-sm"><span class="kw">static</span> ssize_t send_all(<span class="kw">int</span> fd, <span class="kw">const</span> <span class="kw">void</span> *data, size_t n)
+{
+    <span class="kw">const</span> <span class="kw">char</span> *p = data;
+    size_t sent = 0;
+    <span class="kw">while</span> (sent &lt; n) {
+        ssize_t s = send(fd, p + sent, n - sent, MSG_NOSIGNAL);
+        <span class="kw">if</span> (s &lt; 0) {
+            <span class="kw">if</span> (errno == EINTR) <span class="kw">continue</span>;
+            <span class="kw">return</span> -1;
+        }
+        sent += (size_t)s;
+    }
+    <span class="kw">return</span> (ssize_t)sent;
+}</pre>
+            <ul class="ds-deck__small c40-gap">
+              <li><code>send</code> ve <code>recv</code> istenenden azını aktarabilir; ağ yavaş olduğu ve tamponlar dolduğu için bu, yerel dosyalardan <strong>daha sık</strong> olur.</li>
+              <li>39. haftadaki <code>write_all</code> döngüsü burada zorunludur.</li>
+              <li><code>MSG_NOSIGNAL</code>: kapalı bir bağlantıya yazmak <code>SIGPIPE</code> yerine <code>EPIPE</code> hatası üretir.</li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="recv Dönüşleri ve Hatalar" data-section="Kısmi Aktarımlar ve Hatalar">
+          <p class="ds-deck__kicker">Kısmi Aktarımlar ve Hatalar</p>
+          <h2><code>recv</code> Dönüşleri ve Hatalar</h2>
+          <table class="ds-deck__table c40-tbl">
+            <thead><tr><th>Durum</th><th>Anlamı</th></tr></thead>
+            <tbody>
+              <tr><td><code>recv</code> 0 döndürür</td><td>Karşı uç bağlantıyı düzenli biçimde kapattı; okuma tamamlandı</td></tr>
+              <tr><td><code>ECONNRESET</code></td><td>Karşı uç aniden ortadan kayboldu</td></tr>
+              <tr><td><code>EPIPE</code> + <code>SIGPIPE</code></td><td>Kapalı bir bağlantıya yazıldı</td></tr>
+              <tr><td><code>ETIMEDOUT</code></td><td>Sınır içinde yanıt gelmedi</td></tr>
+              <tr><td><code>EINTR</code></td><td>Bir sinyal geldi; yeniden denenir</td></tr>
+            </tbody>
+          </table>
+          <div class="ds-deck__callout c40-gap"><code>recv</code>'in 0 döndürmesi <b>hata değildir</b>, kısa okuma da değildir: karşı uç işini bitirmiştir.</div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="SIGPIPE ve Zaman Aşımları" data-section="Kısmi Aktarımlar ve Hatalar">
+          <p class="ds-deck__kicker">Kısmi Aktarımlar ve Hatalar</p>
+          <h2><code>SIGPIPE</code> ve Zaman Aşımları</h2>
+          <div class="ds-deck__grid c40-rows">
+            <div class="ds-deck__card"><span class="ds-deck__tag">SIGPIPE</span><strong>Bağlantıyı kesen istemci sunucuyu öldürebilir</strong>Varsayılan olarak, karşı ucun kapattığı bir bağlantıya yazmak süreci sonlandırır. <code>send</code>'e <code>MSG_NOSIGNAL</code> verilir ya da sinyal başlangıçta bir kez yok sayılır:
+<pre>signal(SIGPIPE, SIG_IGN);</pre></div>
+            <div class="ds-deck__card"><span class="ds-deck__tag">Zaman aşımı</span><strong>Sessiz bir karşı uç sonsuza dek bekletir</strong>Zaman aşımı yoksa yanıt vermeyi bırakan bir karşı uç programı sonsuza dek bloke eder.
+<pre><span class="kw">struct</span> timeval tv = { .tv_sec = 5, .tv_usec = 0 };
+setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, &amp;tv, <span class="kw">sizeof</span> tv);</pre></div>
+          </div>
+          <p class="ds-deck__foot">Zaman aşımı içermeyen bir ağ programı tamamlanmış sayılmaz.</p>
+        </section>
+
+        <!-- ============ ÇÖZÜMLÜ ÖRNEK ============ -->
+        <section class="ds-deck__slide" data-title="Çözümlü Örnek: Satır Sunucusu" data-section="Çözümlü Örnek">
+          <p class="ds-deck__kicker">Çözümlü Örnek</p>
+          <h2>Çözümlü Örnek: Bir Satır Sunucusu ve İstemcisi</h2>
+          <div class="c40-fig"><svg class="ds-svg" viewBox="0 0 720 200" role="img" aria-label="Fork eden sunucu: ebeveyn dinleyen soketi tutar ve accept döngüsünde bekler; her bağlantı için bir çocuk süreç serve_connection çalıştırır" style="max-width:660px"><rect class="box c40-hot" x="10" y="70" width="210" height="62" rx="10"/><text class="txt" x="115" y="95" text-anchor="middle">echoserver (ebeveyn)</text><text class="lbl c40-mono" x="115" y="117" text-anchor="middle">listener · accept()</text><rect class="box" x="290" y="14" width="220" height="62" rx="10"/><text class="txt" x="400" y="39" text-anchor="middle">çocuk 1</text><text class="lbl c40-mono" x="400" y="61" text-anchor="middle">serve_connection(conn)</text><rect class="box" x="590" y="24" width="120" height="42" rx="8"/><text class="txt c40-mono" x="650" y="50" text-anchor="middle">echoclient</text><path class="line" d="M220 89 L282.1 48.8"/><polygon class="ah" points="288,45 283.7,53.1 278.8,45.6"/><path class="line" d="M512 45 L581.0 45.0"/><polygon class="ah" points="588,45 580.0,49.5 580.0,40.5"/><path class="line" d="M586 45 L521.0 45.0"/><polygon class="ah" points="514,45 522.0,40.5 522.0,49.5"/><text class="lbl c40-mono" x="550" y="38" text-anchor="middle">conn</text><rect class="box" x="290" y="124" width="220" height="62" rx="10"/><text class="txt" x="400" y="149" text-anchor="middle">çocuk 2</text><text class="lbl c40-mono" x="400" y="171" text-anchor="middle">serve_connection(conn)</text><rect class="box" x="590" y="134" width="120" height="42" rx="8"/><text class="txt c40-mono" x="650" y="160" text-anchor="middle">nc</text><path class="line" d="M220 113 L282.0 151.3"/><polygon class="ah" points="288,155 278.8,154.6 283.6,147.0"/><path class="line" d="M512 155 L581.0 155.0"/><polygon class="ah" points="588,155 580.0,159.5 580.0,150.5"/><path class="line" d="M586 155 L521.0 155.0"/><polygon class="ah" points="514,155 522.0,150.5 522.0,159.5"/><text class="lbl c40-mono" x="550" y="148" text-anchor="middle">conn</text><text class="lbl c40-mono" x="252" y="100" text-anchor="middle">fork</text></svg></div>
+          <ul class="ds-deck__small">
+            <li><code>echoserver.c</code>: her bağlantı için bir çocuk süreç (<code>fork</code>); çocuk gelen her satırı numarasıyla geri gönderir, <code>quit</code> satırında <code>bye</code> der.</li>
+            <li><code>echoclient.c</code>: klavyeden okuduğunu gönderir, sunucudan geleni ekrana yazar; iki kaynağı <code>poll</code> ile birlikte bekler.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Sunucu: Sinyaller" data-section="Çözümlü Örnek">
+          <p class="ds-deck__kicker">Çözümlü Örnek</p>
+          <h2>Sunucu: Sinyaller</h2>
+          <p class="c40-lbl"><code>main</code>'in başı</p>
+<pre class="c40-sm"><span class="kw">struct</span> sigaction sa;
+memset(&amp;sa, 0, <span class="kw">sizeof</span> sa);
+sa.sa_handler = on_signal;
+sigaction(SIGINT,  &amp;sa, NULL);
+sigaction(SIGTERM, &amp;sa, NULL);
+
+memset(&amp;sa, 0, <span class="kw">sizeof</span> sa);
+sa.sa_handler = on_child;
+sa.sa_flags   = SA_RESTART | SA_NOCLDSTOP;
+sigaction(SIGCHLD, &amp;sa, NULL);
+
+signal(SIGPIPE, SIG_IGN);               <span class="cm">/* a closed peer must not kill us */</span></pre>
+          <p class="c40-lbl c40-gap"><code>on_child</code>: çocukları toplar (39. hafta)</p>
+<pre class="c40-sm"><span class="kw">int</span> saved = errno;                      <span class="cm">/* waitpid may change errno */</span>
+<span class="kw">while</span> (waitpid(-1, NULL, WNOHANG) &gt; 0) { }
+errno = saved;</pre>
+          <ul class="ds-deck__small c40-gap">
+            <li><code>on_signal</code> yalnızca <code>stop</code> bayrağını koyar. <code>WNOHANG</code>: bekleyen çocuk kalmayınca döngü hemen biter, işleyici bloke olmaz.</li>
+            <li><code>errno</code> saklanıp geri yüklenir: işleyici, ana akışın tam o anda okuduğu <code>errno</code>'yu bozmamalıdır.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Sunucu: Adresleri Denemek" data-section="Çözümlü Örnek">
+          <p class="ds-deck__kicker">Çözümlü Örnek</p>
+          <h2>Sunucu: Adresleri Sırayla Denemek</h2>
+<pre class="c40-sm"><span class="kw">int</span> listener = -1;
+<span class="kw">for</span> (<span class="kw">struct</span> addrinfo *ai = list; ai != NULL; ai = ai-&gt;ai_next) {
+    listener = socket(ai-&gt;ai_family, ai-&gt;ai_socktype, ai-&gt;ai_protocol);
+    <span class="kw">if</span> (listener &lt; 0) <span class="kw">continue</span>;
+
+    <span class="kw">int</span> yes = 1;
+    setsockopt(listener, SOL_SOCKET, SO_REUSEADDR, &amp;yes, <span class="kw">sizeof</span> yes);
+
+    <span class="kw">if</span> (bind(listener, ai-&gt;ai_addr, ai-&gt;ai_addrlen) == 0) <span class="kw">break</span>;
+    close(listener);
+    listener = -1;
+}
+freeaddrinfo(list);</pre>
+          <ul class="ds-deck__small c40-gap">
+            <li><code>hints.ai_flags = AI_PASSIVE</code> ve ana makine <code>NULL</code>: liste, bütün yerel adreslerde dinlemeye uygun adresler içerir.</li>
+            <li>Her aday için soket açılır, <code>SO_REUSEADDR</code> <strong><code>bind</code>'dan önce</strong> ayarlanır; bağlanamayan soket kapatılıp sonraki aday denenir.</li>
+            <li>Hiçbiri olmazsa <code>listener</code> −1 kalır: <code>perror("bind")</code> ve çıkış. Ardından <code>listen(listener, BACKLOG)</code>.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Sunucu: accept ve fork" data-section="Çözümlü Örnek">
+          <p class="ds-deck__kicker">Çözümlü Örnek</p>
+          <h2>Sunucu: <code>accept</code> ve <code>fork</code></h2>
+          <div>
+<pre class="c40-sm"><span class="kw">while</span> (!stop) {
+    <span class="kw">int</span> conn = accept(listener, NULL, NULL);
+    <span class="kw">if</span> (conn &lt; 0) {
+        <span class="kw">if</span> (errno == EINTR) <span class="kw">continue</span>;   <span class="cm">/* a signal, not a failure */</span>
+        perror("accept");
+        <span class="kw">break</span>;
+    }
+
+    pid_t pid = fork();
+    <span class="kw">if</span> (pid == 0) {
+        close(listener);                <span class="cm">/* the child does not need it */</span>
+        serve_connection(conn);
+        close(conn);
+        _exit(0);                       <span class="cm">/* _exit in a child */</span>
+    }
+    close(conn);                        <span class="cm">/* the parent does not need it */</span>
+    <span class="kw">if</span> (pid &lt; 0) perror("fork");
+}</pre>
+            <ul class="ds-deck__small c40-gap c40-cols">
+              <li>Her süreç <strong>kullanmadığı tanımlayıcıyı kapatır</strong>: çocuk dinleyen soketi, ebeveyn bağlantıyı. 39. haftadaki boru kuralının aynısı.</li>
+              <li><code>accept</code>'in <code>EINTR</code> ile dönmesi olağandır: bir çocuk bitince <code>SIGCHLD</code> gelir.</li>
+              <li>Çocuk <code>_exit</code> ile çıkar; ebeveynin tamponları iki kez boşaltılmaz.</li>
+              <li>Ctrl-C <code>stop</code> bayrağını koyar; döngü biter ve sunucu <code>stopped</code> yazar.</li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Bağlantıya Hizmet: Hazırlık" data-section="Çözümlü Örnek">
+          <p class="ds-deck__kicker">Çözümlü Örnek</p>
+          <h2><code>serve_connection</code>: Hazırlık ve <code>recv</code></h2>
+          <div class="ds-deck__two c40-two">
+<pre class="c40-sm"><span class="kw">char</span>    buffer[MAX_LINE];
+size_t  used = 0;
+<span class="kw">long</span>    lines = 0;
+
+<span class="kw">struct</span> timeval tv = { .tv_sec = 30, .tv_usec = 0 };
+setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, &amp;tv, <span class="kw">sizeof</span> tv);
+
+<span class="kw">const</span> <span class="kw">char</span> *greeting = "ready\n";
+<span class="kw">if</span> (send_all(fd, greeting, strlen(greeting)) &lt; 0) <span class="kw">return</span>;</pre>
+            <ul class="ds-deck__small">
+              <li><code>used</code>: tamponda bekleyen bayt sayısı.</li>
+              <li>30 saniyelik alma zaman aşımı.</li>
+              <li>Sunucu önce konuşur: <code>ready</code>.</li>
+            </ul>
+          </div>
+<pre class="c40-sm c40-gap"><span class="kw">for</span> (;;) {
+    ssize_t r = recv(fd, buffer + used, <span class="kw">sizeof</span> buffer - used, 0);
+
+    <span class="kw">if</span> (r == 0) {
+        <span class="kw">break</span>;                          <span class="cm">/* orderly close: not an error */</span>
+    }
+    <span class="kw">if</span> (r &lt; 0) {
+        <span class="kw">if</span> (errno == EINTR) <span class="kw">continue</span>;
+        <span class="kw">if</span> (errno == EAGAIN || errno == EWOULDBLOCK) {
+            send_all(fd, "timeout\n", 8);
+        }
+        <span class="kw">break</span>;
+    }
+    used += (size_t)r;</pre>
+          <p class="ds-deck__foot">Yeni baytlar <code>buffer + used</code> adresine, eskilerin arkasına yazılır. Zaman aşımında <code>recv</code> <code>EAGAIN</code> ile döner ve istemciye <code>timeout</code> gönderilir.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Kod İzleme: Çerçeveleme Döngüsü" data-section="Çözümlü Örnek">
+          <p class="ds-deck__kicker">Çözümlü Örnek · Adım adım kod izleme</p>
+          <h2>Kod İzleme: Üç Parçada Gelen İki Satır</h2>
+          <div class="ds-trace c40-trace c40-side">
+            <div class="ds-deck__steps">
+              <div class="ds-deck__step" data-line="1" data-vars="r=2; used=0; lines=0" data-out="ready\n"><svg class="ds-svg" viewBox="0 0 316 86" role="img" aria-label="Sunucunun buffer dizisindeki baytlar ve start ile nl işaretçileri" style="max-width:300px"><text class="lbl" x="17" y="11" text-anchor="middle">0</text><rect class="box c40-hot" x="4" y="16" width="26" height="32"/><text class="txt c40-mono" x="17" y="37" text-anchor="middle">h</text><text class="lbl" x="43" y="11" text-anchor="middle">1</text><rect class="box c40-hot" x="30" y="16" width="26" height="32"/><text class="txt c40-mono" x="43" y="37" text-anchor="middle">e</text><text class="lbl" x="69" y="11" text-anchor="middle">2</text><rect class="box-empty c40-faint" x="56" y="16" width="26" height="32"/><text class="lbl" x="95" y="11" text-anchor="middle">3</text><rect class="box-empty c40-faint" x="82" y="16" width="26" height="32"/><text class="lbl" x="121" y="11" text-anchor="middle">4</text><rect class="box-empty c40-faint" x="108" y="16" width="26" height="32"/><text class="lbl" x="147" y="11" text-anchor="middle">5</text><rect class="box-empty c40-faint" x="134" y="16" width="26" height="32"/><text class="lbl" x="173" y="11" text-anchor="middle">6</text><rect class="box-empty c40-faint" x="160" y="16" width="26" height="32"/><text class="lbl" x="199" y="11" text-anchor="middle">7</text><rect class="box-empty c40-faint" x="186" y="16" width="26" height="32"/><text class="lbl" x="225" y="11" text-anchor="middle">8</text><rect class="box-empty c40-faint" x="212" y="16" width="26" height="32"/><text class="lbl" x="251" y="11" text-anchor="middle">9</text><rect class="box-empty c40-faint" x="238" y="16" width="26" height="32"/><text class="lbl" x="277" y="11" text-anchor="middle">10</text><rect class="box-empty c40-faint" x="264" y="16" width="26" height="32"/><text class="lbl" x="303" y="11" text-anchor="middle">11</text><rect class="box-empty c40-faint" x="290" y="16" width="26" height="32"/></svg><p class="ds-deck__stepnote">Selamlama <code>ready</code> döngüden önce gönderildi. İlk <code>recv</code> yalnızca iki bayt getirir: <code>he</code>.</p></div>
+              <div class="ds-deck__step" data-line="2" data-vars="r=2; used=2; lines=0" data-out="ready\n"><svg class="ds-svg" viewBox="0 0 316 86" role="img" aria-label="Sunucunun buffer dizisindeki baytlar ve start ile nl işaretçileri" style="max-width:300px"><text class="lbl" x="17" y="11" text-anchor="middle">0</text><rect class="box" x="4" y="16" width="26" height="32"/><text class="txt c40-mono" x="17" y="37" text-anchor="middle">h</text><text class="lbl" x="43" y="11" text-anchor="middle">1</text><rect class="box" x="30" y="16" width="26" height="32"/><text class="txt c40-mono" x="43" y="37" text-anchor="middle">e</text><text class="lbl" x="69" y="11" text-anchor="middle">2</text><rect class="box-empty c40-faint" x="56" y="16" width="26" height="32"/><text class="lbl" x="95" y="11" text-anchor="middle">3</text><rect class="box-empty c40-faint" x="82" y="16" width="26" height="32"/><text class="lbl" x="121" y="11" text-anchor="middle">4</text><rect class="box-empty c40-faint" x="108" y="16" width="26" height="32"/><text class="lbl" x="147" y="11" text-anchor="middle">5</text><rect class="box-empty c40-faint" x="134" y="16" width="26" height="32"/><text class="lbl" x="173" y="11" text-anchor="middle">6</text><rect class="box-empty c40-faint" x="160" y="16" width="26" height="32"/><text class="lbl" x="199" y="11" text-anchor="middle">7</text><rect class="box-empty c40-faint" x="186" y="16" width="26" height="32"/><text class="lbl" x="225" y="11" text-anchor="middle">8</text><rect class="box-empty c40-faint" x="212" y="16" width="26" height="32"/><text class="lbl" x="251" y="11" text-anchor="middle">9</text><rect class="box-empty c40-faint" x="238" y="16" width="26" height="32"/><text class="lbl" x="277" y="11" text-anchor="middle">10</text><rect class="box-empty c40-faint" x="264" y="16" width="26" height="32"/><text class="lbl" x="303" y="11" text-anchor="middle">11</text><rect class="box-empty c40-faint" x="290" y="16" width="26" height="32"/></svg><p class="ds-deck__stepnote"><code>used</code> 2 olur: tamponda iki geçerli bayt var.</p></div>
+              <div class="ds-deck__step" data-line="3,4,5" data-vars="r=2; used=2; lines=0; start=buffer+0; nl=NULL" data-out="ready\n"><svg class="ds-svg" viewBox="0 0 316 86" role="img" aria-label="Sunucunun buffer dizisindeki baytlar ve start ile nl işaretçileri" style="max-width:300px"><text class="lbl" x="17" y="11" text-anchor="middle">0</text><rect class="box" x="4" y="16" width="26" height="32"/><text class="txt c40-mono" x="17" y="37" text-anchor="middle">h</text><text class="lbl" x="43" y="11" text-anchor="middle">1</text><rect class="box" x="30" y="16" width="26" height="32"/><text class="txt c40-mono" x="43" y="37" text-anchor="middle">e</text><text class="lbl" x="69" y="11" text-anchor="middle">2</text><rect class="box-empty c40-faint" x="56" y="16" width="26" height="32"/><text class="lbl" x="95" y="11" text-anchor="middle">3</text><rect class="box-empty c40-faint" x="82" y="16" width="26" height="32"/><text class="lbl" x="121" y="11" text-anchor="middle">4</text><rect class="box-empty c40-faint" x="108" y="16" width="26" height="32"/><text class="lbl" x="147" y="11" text-anchor="middle">5</text><rect class="box-empty c40-faint" x="134" y="16" width="26" height="32"/><text class="lbl" x="173" y="11" text-anchor="middle">6</text><rect class="box-empty c40-faint" x="160" y="16" width="26" height="32"/><text class="lbl" x="199" y="11" text-anchor="middle">7</text><rect class="box-empty c40-faint" x="186" y="16" width="26" height="32"/><text class="lbl" x="225" y="11" text-anchor="middle">8</text><rect class="box-empty c40-faint" x="212" y="16" width="26" height="32"/><text class="lbl" x="251" y="11" text-anchor="middle">9</text><rect class="box-empty c40-faint" x="238" y="16" width="26" height="32"/><text class="lbl" x="277" y="11" text-anchor="middle">10</text><rect class="box-empty c40-faint" x="264" y="16" width="26" height="32"/><text class="lbl" x="303" y="11" text-anchor="middle">11</text><rect class="box-empty c40-faint" x="290" y="16" width="26" height="32"/><path class="line" d="M17 68 L17.0 59.0"/><polygon class="ah" points="17,52 21.5,60.0 12.5,60.0"/><text class="lbl c40-mono" x="17" y="82" text-anchor="middle">start</text></svg><p class="ds-deck__stepnote"><code>memchr</code> iki baytta <code>\n</code> bulamaz; iç döngü hiç çalışmaz.</p></div>
+              <div class="ds-deck__step" data-line="18,19,20" data-vars="r=2; used=2; lines=0; start=buffer+0; leftover=2" data-out="ready\n"><svg class="ds-svg" viewBox="0 0 316 86" role="img" aria-label="Sunucunun buffer dizisindeki baytlar ve start ile nl işaretçileri" style="max-width:300px"><text class="lbl" x="17" y="11" text-anchor="middle">0</text><rect class="box" x="4" y="16" width="26" height="32"/><text class="txt c40-mono" x="17" y="37" text-anchor="middle">h</text><text class="lbl" x="43" y="11" text-anchor="middle">1</text><rect class="box" x="30" y="16" width="26" height="32"/><text class="txt c40-mono" x="43" y="37" text-anchor="middle">e</text><text class="lbl" x="69" y="11" text-anchor="middle">2</text><rect class="box-empty c40-faint" x="56" y="16" width="26" height="32"/><text class="lbl" x="95" y="11" text-anchor="middle">3</text><rect class="box-empty c40-faint" x="82" y="16" width="26" height="32"/><text class="lbl" x="121" y="11" text-anchor="middle">4</text><rect class="box-empty c40-faint" x="108" y="16" width="26" height="32"/><text class="lbl" x="147" y="11" text-anchor="middle">5</text><rect class="box-empty c40-faint" x="134" y="16" width="26" height="32"/><text class="lbl" x="173" y="11" text-anchor="middle">6</text><rect class="box-empty c40-faint" x="160" y="16" width="26" height="32"/><text class="lbl" x="199" y="11" text-anchor="middle">7</text><rect class="box-empty c40-faint" x="186" y="16" width="26" height="32"/><text class="lbl" x="225" y="11" text-anchor="middle">8</text><rect class="box-empty c40-faint" x="212" y="16" width="26" height="32"/><text class="lbl" x="251" y="11" text-anchor="middle">9</text><rect class="box-empty c40-faint" x="238" y="16" width="26" height="32"/><text class="lbl" x="277" y="11" text-anchor="middle">10</text><rect class="box-empty c40-faint" x="264" y="16" width="26" height="32"/><text class="lbl" x="303" y="11" text-anchor="middle">11</text><rect class="box-empty c40-faint" x="290" y="16" width="26" height="32"/><path class="line" d="M17 68 L17.0 59.0"/><polygon class="ah" points="17,52 21.5,60.0 12.5,60.0"/><text class="lbl c40-mono" x="17" y="82" text-anchor="middle">start</text></svg><p class="ds-deck__stepnote">Kalan iki bayt yerinde kalır (<code>memmove</code> hiçbir şey taşımaz). Yarım satır bir sonraki <code>recv</code>'i bekler.</p></div>
+              <div class="ds-deck__step" data-line="1" data-vars="r=7; used=2; lines=0" data-out="ready\n"><svg class="ds-svg" viewBox="0 0 316 86" role="img" aria-label="Sunucunun buffer dizisindeki baytlar ve start ile nl işaretçileri" style="max-width:300px"><text class="lbl" x="17" y="11" text-anchor="middle">0</text><rect class="box" x="4" y="16" width="26" height="32"/><text class="txt c40-mono" x="17" y="37" text-anchor="middle">h</text><text class="lbl" x="43" y="11" text-anchor="middle">1</text><rect class="box" x="30" y="16" width="26" height="32"/><text class="txt c40-mono" x="43" y="37" text-anchor="middle">e</text><text class="lbl" x="69" y="11" text-anchor="middle">2</text><rect class="box c40-hot" x="56" y="16" width="26" height="32"/><text class="txt c40-mono" x="69" y="37" text-anchor="middle">l</text><text class="lbl" x="95" y="11" text-anchor="middle">3</text><rect class="box c40-hot" x="82" y="16" width="26" height="32"/><text class="txt c40-mono" x="95" y="37" text-anchor="middle">l</text><text class="lbl" x="121" y="11" text-anchor="middle">4</text><rect class="box c40-hot" x="108" y="16" width="26" height="32"/><text class="txt c40-mono" x="121" y="37" text-anchor="middle">o</text><text class="lbl" x="147" y="11" text-anchor="middle">5</text><rect class="box c40-hot" x="134" y="16" width="26" height="32"/><text class="txt c40-mono c40-nl" x="147" y="37" text-anchor="middle">\n</text><text class="lbl" x="173" y="11" text-anchor="middle">6</text><rect class="box c40-hot" x="160" y="16" width="26" height="32"/><text class="txt c40-mono" x="173" y="37" text-anchor="middle">w</text><text class="lbl" x="199" y="11" text-anchor="middle">7</text><rect class="box c40-hot" x="186" y="16" width="26" height="32"/><text class="txt c40-mono" x="199" y="37" text-anchor="middle">o</text><text class="lbl" x="225" y="11" text-anchor="middle">8</text><rect class="box c40-hot" x="212" y="16" width="26" height="32"/><text class="txt c40-mono" x="225" y="37" text-anchor="middle">r</text><text class="lbl" x="251" y="11" text-anchor="middle">9</text><rect class="box-empty c40-faint" x="238" y="16" width="26" height="32"/><text class="lbl" x="277" y="11" text-anchor="middle">10</text><rect class="box-empty c40-faint" x="264" y="16" width="26" height="32"/><text class="lbl" x="303" y="11" text-anchor="middle">11</text><rect class="box-empty c40-faint" x="290" y="16" width="26" height="32"/></svg><p class="ds-deck__stepnote">İkinci parça <code>llo\nwor</code>, <code>buffer + used</code> adresine, yani eski baytların arkasına yazılır.</p></div>
+              <div class="ds-deck__step" data-line="2" data-vars="r=7; used=9; lines=0" data-out="ready\n"><svg class="ds-svg" viewBox="0 0 316 86" role="img" aria-label="Sunucunun buffer dizisindeki baytlar ve start ile nl işaretçileri" style="max-width:300px"><text class="lbl" x="17" y="11" text-anchor="middle">0</text><rect class="box" x="4" y="16" width="26" height="32"/><text class="txt c40-mono" x="17" y="37" text-anchor="middle">h</text><text class="lbl" x="43" y="11" text-anchor="middle">1</text><rect class="box" x="30" y="16" width="26" height="32"/><text class="txt c40-mono" x="43" y="37" text-anchor="middle">e</text><text class="lbl" x="69" y="11" text-anchor="middle">2</text><rect class="box" x="56" y="16" width="26" height="32"/><text class="txt c40-mono" x="69" y="37" text-anchor="middle">l</text><text class="lbl" x="95" y="11" text-anchor="middle">3</text><rect class="box" x="82" y="16" width="26" height="32"/><text class="txt c40-mono" x="95" y="37" text-anchor="middle">l</text><text class="lbl" x="121" y="11" text-anchor="middle">4</text><rect class="box" x="108" y="16" width="26" height="32"/><text class="txt c40-mono" x="121" y="37" text-anchor="middle">o</text><text class="lbl" x="147" y="11" text-anchor="middle">5</text><rect class="box" x="134" y="16" width="26" height="32"/><text class="txt c40-mono c40-nl" x="147" y="37" text-anchor="middle">\n</text><text class="lbl" x="173" y="11" text-anchor="middle">6</text><rect class="box" x="160" y="16" width="26" height="32"/><text class="txt c40-mono" x="173" y="37" text-anchor="middle">w</text><text class="lbl" x="199" y="11" text-anchor="middle">7</text><rect class="box" x="186" y="16" width="26" height="32"/><text class="txt c40-mono" x="199" y="37" text-anchor="middle">o</text><text class="lbl" x="225" y="11" text-anchor="middle">8</text><rect class="box" x="212" y="16" width="26" height="32"/><text class="txt c40-mono" x="225" y="37" text-anchor="middle">r</text><text class="lbl" x="251" y="11" text-anchor="middle">9</text><rect class="box-empty c40-faint" x="238" y="16" width="26" height="32"/><text class="lbl" x="277" y="11" text-anchor="middle">10</text><rect class="box-empty c40-faint" x="264" y="16" width="26" height="32"/><text class="lbl" x="303" y="11" text-anchor="middle">11</text><rect class="box-empty c40-faint" x="290" y="16" width="26" height="32"/></svg><p class="ds-deck__stepnote"><code>used</code> 9 olur.</p></div>
+              <div class="ds-deck__step" data-line="3,4,5" data-vars="r=7; used=9; lines=0; start=buffer+0; nl=buffer+5" data-out="ready\n"><svg class="ds-svg" viewBox="0 0 316 86" role="img" aria-label="Sunucunun buffer dizisindeki baytlar ve start ile nl işaretçileri" style="max-width:300px"><text class="lbl" x="17" y="11" text-anchor="middle">0</text><rect class="box" x="4" y="16" width="26" height="32"/><text class="txt c40-mono" x="17" y="37" text-anchor="middle">h</text><text class="lbl" x="43" y="11" text-anchor="middle">1</text><rect class="box" x="30" y="16" width="26" height="32"/><text class="txt c40-mono" x="43" y="37" text-anchor="middle">e</text><text class="lbl" x="69" y="11" text-anchor="middle">2</text><rect class="box" x="56" y="16" width="26" height="32"/><text class="txt c40-mono" x="69" y="37" text-anchor="middle">l</text><text class="lbl" x="95" y="11" text-anchor="middle">3</text><rect class="box" x="82" y="16" width="26" height="32"/><text class="txt c40-mono" x="95" y="37" text-anchor="middle">l</text><text class="lbl" x="121" y="11" text-anchor="middle">4</text><rect class="box" x="108" y="16" width="26" height="32"/><text class="txt c40-mono" x="121" y="37" text-anchor="middle">o</text><text class="lbl" x="147" y="11" text-anchor="middle">5</text><rect class="box" x="134" y="16" width="26" height="32"/><text class="txt c40-mono c40-nl" x="147" y="37" text-anchor="middle">\n</text><text class="lbl" x="173" y="11" text-anchor="middle">6</text><rect class="box" x="160" y="16" width="26" height="32"/><text class="txt c40-mono" x="173" y="37" text-anchor="middle">w</text><text class="lbl" x="199" y="11" text-anchor="middle">7</text><rect class="box" x="186" y="16" width="26" height="32"/><text class="txt c40-mono" x="199" y="37" text-anchor="middle">o</text><text class="lbl" x="225" y="11" text-anchor="middle">8</text><rect class="box" x="212" y="16" width="26" height="32"/><text class="txt c40-mono" x="225" y="37" text-anchor="middle">r</text><text class="lbl" x="251" y="11" text-anchor="middle">9</text><rect class="box-empty c40-faint" x="238" y="16" width="26" height="32"/><text class="lbl" x="277" y="11" text-anchor="middle">10</text><rect class="box-empty c40-faint" x="264" y="16" width="26" height="32"/><text class="lbl" x="303" y="11" text-anchor="middle">11</text><rect class="box-empty c40-faint" x="290" y="16" width="26" height="32"/><path class="line" d="M17 68 L17.0 59.0"/><polygon class="ah" points="17,52 21.5,60.0 12.5,60.0"/><text class="lbl c40-mono" x="17" y="82" text-anchor="middle">start</text><path class="line c40-accline" d="M147 68 L147.0 59.0"/><polygon class="ah c40-accline" points="147,52 151.5,60.0 142.5,60.0"/><text class="lbl c40-mono c40-acc" x="147" y="82" text-anchor="middle">nl</text></svg><p class="ds-deck__stepnote"><code>memchr</code> 5. baytta bir <code>\n</code> bulur: tam bir satır var.</p></div>
+              <div class="ds-deck__step" data-line="6,7" data-vars="r=7; used=9; lines=1; start=buffer+0; nl=buffer+5; len=5" data-out="ready\n"><svg class="ds-svg" viewBox="0 0 316 86" role="img" aria-label="Sunucunun buffer dizisindeki baytlar ve start ile nl işaretçileri" style="max-width:300px"><text class="lbl" x="17" y="11" text-anchor="middle">0</text><rect class="box" x="4" y="16" width="26" height="32"/><text class="txt c40-mono" x="17" y="37" text-anchor="middle">h</text><text class="lbl" x="43" y="11" text-anchor="middle">1</text><rect class="box" x="30" y="16" width="26" height="32"/><text class="txt c40-mono" x="43" y="37" text-anchor="middle">e</text><text class="lbl" x="69" y="11" text-anchor="middle">2</text><rect class="box" x="56" y="16" width="26" height="32"/><text class="txt c40-mono" x="69" y="37" text-anchor="middle">l</text><text class="lbl" x="95" y="11" text-anchor="middle">3</text><rect class="box" x="82" y="16" width="26" height="32"/><text class="txt c40-mono" x="95" y="37" text-anchor="middle">l</text><text class="lbl" x="121" y="11" text-anchor="middle">4</text><rect class="box" x="108" y="16" width="26" height="32"/><text class="txt c40-mono" x="121" y="37" text-anchor="middle">o</text><text class="lbl" x="147" y="11" text-anchor="middle">5</text><rect class="box" x="134" y="16" width="26" height="32"/><text class="txt c40-mono c40-nl" x="147" y="37" text-anchor="middle">\n</text><text class="lbl" x="173" y="11" text-anchor="middle">6</text><rect class="box" x="160" y="16" width="26" height="32"/><text class="txt c40-mono" x="173" y="37" text-anchor="middle">w</text><text class="lbl" x="199" y="11" text-anchor="middle">7</text><rect class="box" x="186" y="16" width="26" height="32"/><text class="txt c40-mono" x="199" y="37" text-anchor="middle">o</text><text class="lbl" x="225" y="11" text-anchor="middle">8</text><rect class="box" x="212" y="16" width="26" height="32"/><text class="txt c40-mono" x="225" y="37" text-anchor="middle">r</text><text class="lbl" x="251" y="11" text-anchor="middle">9</text><rect class="box-empty c40-faint" x="238" y="16" width="26" height="32"/><text class="lbl" x="277" y="11" text-anchor="middle">10</text><rect class="box-empty c40-faint" x="264" y="16" width="26" height="32"/><text class="lbl" x="303" y="11" text-anchor="middle">11</text><rect class="box-empty c40-faint" x="290" y="16" width="26" height="32"/><path class="line" d="M17 68 L17.0 59.0"/><polygon class="ah" points="17,52 21.5,60.0 12.5,60.0"/><text class="lbl c40-mono" x="17" y="82" text-anchor="middle">start</text><path class="line c40-accline" d="M147 68 L147.0 59.0"/><polygon class="ah c40-accline" points="147,52 151.5,60.0 142.5,60.0"/><text class="lbl c40-mono c40-acc" x="147" y="82" text-anchor="middle">nl</text></svg><p class="ds-deck__stepnote">Satırın uzunluğu 5, satır sayacı 1.</p></div>
+              <div class="ds-deck__step" data-line="8" data-vars="r=7; used=9; lines=1; start=buffer+0; nl=buffer+5; len=5" data-out="ready\n"><svg class="ds-svg" viewBox="0 0 316 86" role="img" aria-label="Sunucunun buffer dizisindeki baytlar ve start ile nl işaretçileri" style="max-width:300px"><text class="lbl" x="17" y="11" text-anchor="middle">0</text><rect class="box" x="4" y="16" width="26" height="32"/><text class="txt c40-mono" x="17" y="37" text-anchor="middle">h</text><text class="lbl" x="43" y="11" text-anchor="middle">1</text><rect class="box" x="30" y="16" width="26" height="32"/><text class="txt c40-mono" x="43" y="37" text-anchor="middle">e</text><text class="lbl" x="69" y="11" text-anchor="middle">2</text><rect class="box" x="56" y="16" width="26" height="32"/><text class="txt c40-mono" x="69" y="37" text-anchor="middle">l</text><text class="lbl" x="95" y="11" text-anchor="middle">3</text><rect class="box" x="82" y="16" width="26" height="32"/><text class="txt c40-mono" x="95" y="37" text-anchor="middle">l</text><text class="lbl" x="121" y="11" text-anchor="middle">4</text><rect class="box" x="108" y="16" width="26" height="32"/><text class="txt c40-mono" x="121" y="37" text-anchor="middle">o</text><text class="lbl" x="147" y="11" text-anchor="middle">5</text><rect class="box" x="134" y="16" width="26" height="32"/><text class="txt c40-mono c40-nl" x="147" y="37" text-anchor="middle">\n</text><text class="lbl" x="173" y="11" text-anchor="middle">6</text><rect class="box" x="160" y="16" width="26" height="32"/><text class="txt c40-mono" x="173" y="37" text-anchor="middle">w</text><text class="lbl" x="199" y="11" text-anchor="middle">7</text><rect class="box" x="186" y="16" width="26" height="32"/><text class="txt c40-mono" x="199" y="37" text-anchor="middle">o</text><text class="lbl" x="225" y="11" text-anchor="middle">8</text><rect class="box" x="212" y="16" width="26" height="32"/><text class="txt c40-mono" x="225" y="37" text-anchor="middle">r</text><text class="lbl" x="251" y="11" text-anchor="middle">9</text><rect class="box-empty c40-faint" x="238" y="16" width="26" height="32"/><text class="lbl" x="277" y="11" text-anchor="middle">10</text><rect class="box-empty c40-faint" x="264" y="16" width="26" height="32"/><text class="lbl" x="303" y="11" text-anchor="middle">11</text><rect class="box-empty c40-faint" x="290" y="16" width="26" height="32"/><path class="line" d="M17 68 L17.0 59.0"/><polygon class="ah" points="17,52 21.5,60.0 12.5,60.0"/><text class="lbl c40-mono" x="17" y="82" text-anchor="middle">start</text><path class="line c40-accline" d="M147 68 L147.0 59.0"/><polygon class="ah c40-accline" points="147,52 151.5,60.0 142.5,60.0"/><text class="lbl c40-mono c40-acc" x="147" y="82" text-anchor="middle">nl</text></svg><p class="ds-deck__stepnote">Uzunluk 4 değil: bu satır <code>quit</code> olamaz.</p></div>
+              <div class="ds-deck__step" data-line="13,14,15" data-vars="r=7; used=9; lines=1; start=buffer+0; nl=buffer+5; len=5" data-out="ready\n1: hello\n"><svg class="ds-svg" viewBox="0 0 316 86" role="img" aria-label="Sunucunun buffer dizisindeki baytlar ve start ile nl işaretçileri" style="max-width:300px"><text class="lbl" x="17" y="11" text-anchor="middle">0</text><rect class="box" x="4" y="16" width="26" height="32"/><text class="txt c40-mono" x="17" y="37" text-anchor="middle">h</text><text class="lbl" x="43" y="11" text-anchor="middle">1</text><rect class="box" x="30" y="16" width="26" height="32"/><text class="txt c40-mono" x="43" y="37" text-anchor="middle">e</text><text class="lbl" x="69" y="11" text-anchor="middle">2</text><rect class="box" x="56" y="16" width="26" height="32"/><text class="txt c40-mono" x="69" y="37" text-anchor="middle">l</text><text class="lbl" x="95" y="11" text-anchor="middle">3</text><rect class="box" x="82" y="16" width="26" height="32"/><text class="txt c40-mono" x="95" y="37" text-anchor="middle">l</text><text class="lbl" x="121" y="11" text-anchor="middle">4</text><rect class="box" x="108" y="16" width="26" height="32"/><text class="txt c40-mono" x="121" y="37" text-anchor="middle">o</text><text class="lbl" x="147" y="11" text-anchor="middle">5</text><rect class="box" x="134" y="16" width="26" height="32"/><text class="txt c40-mono c40-nl" x="147" y="37" text-anchor="middle">\n</text><text class="lbl" x="173" y="11" text-anchor="middle">6</text><rect class="box" x="160" y="16" width="26" height="32"/><text class="txt c40-mono" x="173" y="37" text-anchor="middle">w</text><text class="lbl" x="199" y="11" text-anchor="middle">7</text><rect class="box" x="186" y="16" width="26" height="32"/><text class="txt c40-mono" x="199" y="37" text-anchor="middle">o</text><text class="lbl" x="225" y="11" text-anchor="middle">8</text><rect class="box" x="212" y="16" width="26" height="32"/><text class="txt c40-mono" x="225" y="37" text-anchor="middle">r</text><text class="lbl" x="251" y="11" text-anchor="middle">9</text><rect class="box-empty c40-faint" x="238" y="16" width="26" height="32"/><text class="lbl" x="277" y="11" text-anchor="middle">10</text><rect class="box-empty c40-faint" x="264" y="16" width="26" height="32"/><text class="lbl" x="303" y="11" text-anchor="middle">11</text><rect class="box-empty c40-faint" x="290" y="16" width="26" height="32"/><path class="line" d="M17 68 L17.0 59.0"/><polygon class="ah" points="17,52 21.5,60.0 12.5,60.0"/><text class="lbl c40-mono" x="17" y="82" text-anchor="middle">start</text><path class="line c40-accline" d="M147 68 L147.0 59.0"/><polygon class="ah c40-accline" points="147,52 151.5,60.0 142.5,60.0"/><text class="lbl c40-mono c40-acc" x="147" y="82" text-anchor="middle">nl</text></svg><p class="ds-deck__stepnote"><code>%.*s</code> yalnızca <code>len</code> baytı basar; yanıt <code>1: hello</code> gönderilir.</p></div>
+              <div class="ds-deck__step" data-line="16" data-vars="r=7; used=9; lines=1; start=buffer+6; nl=buffer+5; len=5" data-out="ready\n1: hello\n"><svg class="ds-svg" viewBox="0 0 316 86" role="img" aria-label="Sunucunun buffer dizisindeki baytlar ve start ile nl işaretçileri" style="max-width:300px"><text class="lbl" x="17" y="11" text-anchor="middle">0</text><rect class="box" x="4" y="16" width="26" height="32"/><text class="txt c40-mono" x="17" y="37" text-anchor="middle">h</text><text class="lbl" x="43" y="11" text-anchor="middle">1</text><rect class="box" x="30" y="16" width="26" height="32"/><text class="txt c40-mono" x="43" y="37" text-anchor="middle">e</text><text class="lbl" x="69" y="11" text-anchor="middle">2</text><rect class="box" x="56" y="16" width="26" height="32"/><text class="txt c40-mono" x="69" y="37" text-anchor="middle">l</text><text class="lbl" x="95" y="11" text-anchor="middle">3</text><rect class="box" x="82" y="16" width="26" height="32"/><text class="txt c40-mono" x="95" y="37" text-anchor="middle">l</text><text class="lbl" x="121" y="11" text-anchor="middle">4</text><rect class="box" x="108" y="16" width="26" height="32"/><text class="txt c40-mono" x="121" y="37" text-anchor="middle">o</text><text class="lbl" x="147" y="11" text-anchor="middle">5</text><rect class="box" x="134" y="16" width="26" height="32"/><text class="txt c40-mono c40-nl" x="147" y="37" text-anchor="middle">\n</text><text class="lbl" x="173" y="11" text-anchor="middle">6</text><rect class="box" x="160" y="16" width="26" height="32"/><text class="txt c40-mono" x="173" y="37" text-anchor="middle">w</text><text class="lbl" x="199" y="11" text-anchor="middle">7</text><rect class="box" x="186" y="16" width="26" height="32"/><text class="txt c40-mono" x="199" y="37" text-anchor="middle">o</text><text class="lbl" x="225" y="11" text-anchor="middle">8</text><rect class="box" x="212" y="16" width="26" height="32"/><text class="txt c40-mono" x="225" y="37" text-anchor="middle">r</text><text class="lbl" x="251" y="11" text-anchor="middle">9</text><rect class="box-empty c40-faint" x="238" y="16" width="26" height="32"/><text class="lbl" x="277" y="11" text-anchor="middle">10</text><rect class="box-empty c40-faint" x="264" y="16" width="26" height="32"/><text class="lbl" x="303" y="11" text-anchor="middle">11</text><rect class="box-empty c40-faint" x="290" y="16" width="26" height="32"/><path class="line" d="M173 68 L173.0 59.0"/><polygon class="ah" points="173,52 177.5,60.0 168.5,60.0"/><text class="lbl c40-mono" x="173" y="82" text-anchor="middle">start</text></svg><p class="ds-deck__stepnote"><code>start</code> satır sonunun bir ötesine, 6. bayta geçer.</p></div>
+              <div class="ds-deck__step" data-line="5" data-vars="r=7; used=9; lines=1; start=buffer+6; nl=NULL" data-out="ready\n1: hello\n"><svg class="ds-svg" viewBox="0 0 316 86" role="img" aria-label="Sunucunun buffer dizisindeki baytlar ve start ile nl işaretçileri" style="max-width:300px"><text class="lbl" x="17" y="11" text-anchor="middle">0</text><rect class="box" x="4" y="16" width="26" height="32"/><text class="txt c40-mono" x="17" y="37" text-anchor="middle">h</text><text class="lbl" x="43" y="11" text-anchor="middle">1</text><rect class="box" x="30" y="16" width="26" height="32"/><text class="txt c40-mono" x="43" y="37" text-anchor="middle">e</text><text class="lbl" x="69" y="11" text-anchor="middle">2</text><rect class="box" x="56" y="16" width="26" height="32"/><text class="txt c40-mono" x="69" y="37" text-anchor="middle">l</text><text class="lbl" x="95" y="11" text-anchor="middle">3</text><rect class="box" x="82" y="16" width="26" height="32"/><text class="txt c40-mono" x="95" y="37" text-anchor="middle">l</text><text class="lbl" x="121" y="11" text-anchor="middle">4</text><rect class="box" x="108" y="16" width="26" height="32"/><text class="txt c40-mono" x="121" y="37" text-anchor="middle">o</text><text class="lbl" x="147" y="11" text-anchor="middle">5</text><rect class="box" x="134" y="16" width="26" height="32"/><text class="txt c40-mono c40-nl" x="147" y="37" text-anchor="middle">\n</text><text class="lbl" x="173" y="11" text-anchor="middle">6</text><rect class="box" x="160" y="16" width="26" height="32"/><text class="txt c40-mono" x="173" y="37" text-anchor="middle">w</text><text class="lbl" x="199" y="11" text-anchor="middle">7</text><rect class="box" x="186" y="16" width="26" height="32"/><text class="txt c40-mono" x="199" y="37" text-anchor="middle">o</text><text class="lbl" x="225" y="11" text-anchor="middle">8</text><rect class="box" x="212" y="16" width="26" height="32"/><text class="txt c40-mono" x="225" y="37" text-anchor="middle">r</text><text class="lbl" x="251" y="11" text-anchor="middle">9</text><rect class="box-empty c40-faint" x="238" y="16" width="26" height="32"/><text class="lbl" x="277" y="11" text-anchor="middle">10</text><rect class="box-empty c40-faint" x="264" y="16" width="26" height="32"/><text class="lbl" x="303" y="11" text-anchor="middle">11</text><rect class="box-empty c40-faint" x="290" y="16" width="26" height="32"/><path class="line" d="M173 68 L173.0 59.0"/><polygon class="ah" points="173,52 177.5,60.0 168.5,60.0"/><text class="lbl c40-mono" x="173" y="82" text-anchor="middle">start</text></svg><p class="ds-deck__stepnote">Kalan üç baytta (<code>wor</code>) <code>\n</code> yok: iç döngü biter.</p></div>
+              <div class="ds-deck__step" data-line="18,19,20" data-vars="r=7; used=3; lines=1; start=buffer+6; leftover=3" data-out="ready\n1: hello\n"><svg class="ds-svg" viewBox="0 0 316 86" role="img" aria-label="Sunucunun buffer dizisindeki baytlar ve start ile nl işaretçileri" style="max-width:300px"><text class="lbl" x="17" y="11" text-anchor="middle">0</text><rect class="box c40-hot" x="4" y="16" width="26" height="32"/><text class="txt c40-mono" x="17" y="37" text-anchor="middle">w</text><text class="lbl" x="43" y="11" text-anchor="middle">1</text><rect class="box c40-hot" x="30" y="16" width="26" height="32"/><text class="txt c40-mono" x="43" y="37" text-anchor="middle">o</text><text class="lbl" x="69" y="11" text-anchor="middle">2</text><rect class="box c40-hot" x="56" y="16" width="26" height="32"/><text class="txt c40-mono" x="69" y="37" text-anchor="middle">r</text><text class="lbl" x="95" y="11" text-anchor="middle">3</text><rect class="box-empty c40-faint" x="82" y="16" width="26" height="32"/><text class="lbl" x="121" y="11" text-anchor="middle">4</text><rect class="box-empty c40-faint" x="108" y="16" width="26" height="32"/><text class="lbl" x="147" y="11" text-anchor="middle">5</text><rect class="box-empty c40-faint" x="134" y="16" width="26" height="32"/><text class="lbl" x="173" y="11" text-anchor="middle">6</text><rect class="box-empty c40-faint" x="160" y="16" width="26" height="32"/><text class="lbl" x="199" y="11" text-anchor="middle">7</text><rect class="box-empty c40-faint" x="186" y="16" width="26" height="32"/><text class="lbl" x="225" y="11" text-anchor="middle">8</text><rect class="box-empty c40-faint" x="212" y="16" width="26" height="32"/><text class="lbl" x="251" y="11" text-anchor="middle">9</text><rect class="box-empty c40-faint" x="238" y="16" width="26" height="32"/><text class="lbl" x="277" y="11" text-anchor="middle">10</text><rect class="box-empty c40-faint" x="264" y="16" width="26" height="32"/><text class="lbl" x="303" y="11" text-anchor="middle">11</text><rect class="box-empty c40-faint" x="290" y="16" width="26" height="32"/><path class="line" d="M17 68 L17.0 59.0"/><polygon class="ah" points="17,52 21.5,60.0 12.5,60.0"/><text class="lbl c40-mono" x="17" y="82" text-anchor="middle">start</text></svg><p class="ds-deck__stepnote">Yarım satır <code>wor</code> tamponun başına taşınır ve <code>used</code> 3 olur. <code>memmove</code> silinirse bu baytlar kaybolur.</p></div>
+              <div class="ds-deck__step" data-line="1" data-vars="r=8; used=3; lines=1" data-out="ready\n1: hello\n"><svg class="ds-svg" viewBox="0 0 316 86" role="img" aria-label="Sunucunun buffer dizisindeki baytlar ve start ile nl işaretçileri" style="max-width:300px"><text class="lbl" x="17" y="11" text-anchor="middle">0</text><rect class="box" x="4" y="16" width="26" height="32"/><text class="txt c40-mono" x="17" y="37" text-anchor="middle">w</text><text class="lbl" x="43" y="11" text-anchor="middle">1</text><rect class="box" x="30" y="16" width="26" height="32"/><text class="txt c40-mono" x="43" y="37" text-anchor="middle">o</text><text class="lbl" x="69" y="11" text-anchor="middle">2</text><rect class="box" x="56" y="16" width="26" height="32"/><text class="txt c40-mono" x="69" y="37" text-anchor="middle">r</text><text class="lbl" x="95" y="11" text-anchor="middle">3</text><rect class="box c40-hot" x="82" y="16" width="26" height="32"/><text class="txt c40-mono" x="95" y="37" text-anchor="middle">l</text><text class="lbl" x="121" y="11" text-anchor="middle">4</text><rect class="box c40-hot" x="108" y="16" width="26" height="32"/><text class="txt c40-mono" x="121" y="37" text-anchor="middle">d</text><text class="lbl" x="147" y="11" text-anchor="middle">5</text><rect class="box c40-hot" x="134" y="16" width="26" height="32"/><text class="txt c40-mono c40-nl" x="147" y="37" text-anchor="middle">\n</text><text class="lbl" x="173" y="11" text-anchor="middle">6</text><rect class="box c40-hot" x="160" y="16" width="26" height="32"/><text class="txt c40-mono" x="173" y="37" text-anchor="middle">q</text><text class="lbl" x="199" y="11" text-anchor="middle">7</text><rect class="box c40-hot" x="186" y="16" width="26" height="32"/><text class="txt c40-mono" x="199" y="37" text-anchor="middle">u</text><text class="lbl" x="225" y="11" text-anchor="middle">8</text><rect class="box c40-hot" x="212" y="16" width="26" height="32"/><text class="txt c40-mono" x="225" y="37" text-anchor="middle">i</text><text class="lbl" x="251" y="11" text-anchor="middle">9</text><rect class="box c40-hot" x="238" y="16" width="26" height="32"/><text class="txt c40-mono" x="251" y="37" text-anchor="middle">t</text><text class="lbl" x="277" y="11" text-anchor="middle">10</text><rect class="box c40-hot" x="264" y="16" width="26" height="32"/><text class="txt c40-mono c40-nl" x="277" y="37" text-anchor="middle">\n</text><text class="lbl" x="303" y="11" text-anchor="middle">11</text><rect class="box-empty c40-faint" x="290" y="16" width="26" height="32"/></svg><p class="ds-deck__stepnote">Üçüncü parça <code>ld\nquit\n</code> gelir ve <code>wor</code>'un arkasına eklenir.</p></div>
+              <div class="ds-deck__step" data-line="2" data-vars="r=8; used=11; lines=1" data-out="ready\n1: hello\n"><svg class="ds-svg" viewBox="0 0 316 86" role="img" aria-label="Sunucunun buffer dizisindeki baytlar ve start ile nl işaretçileri" style="max-width:300px"><text class="lbl" x="17" y="11" text-anchor="middle">0</text><rect class="box" x="4" y="16" width="26" height="32"/><text class="txt c40-mono" x="17" y="37" text-anchor="middle">w</text><text class="lbl" x="43" y="11" text-anchor="middle">1</text><rect class="box" x="30" y="16" width="26" height="32"/><text class="txt c40-mono" x="43" y="37" text-anchor="middle">o</text><text class="lbl" x="69" y="11" text-anchor="middle">2</text><rect class="box" x="56" y="16" width="26" height="32"/><text class="txt c40-mono" x="69" y="37" text-anchor="middle">r</text><text class="lbl" x="95" y="11" text-anchor="middle">3</text><rect class="box" x="82" y="16" width="26" height="32"/><text class="txt c40-mono" x="95" y="37" text-anchor="middle">l</text><text class="lbl" x="121" y="11" text-anchor="middle">4</text><rect class="box" x="108" y="16" width="26" height="32"/><text class="txt c40-mono" x="121" y="37" text-anchor="middle">d</text><text class="lbl" x="147" y="11" text-anchor="middle">5</text><rect class="box" x="134" y="16" width="26" height="32"/><text class="txt c40-mono c40-nl" x="147" y="37" text-anchor="middle">\n</text><text class="lbl" x="173" y="11" text-anchor="middle">6</text><rect class="box" x="160" y="16" width="26" height="32"/><text class="txt c40-mono" x="173" y="37" text-anchor="middle">q</text><text class="lbl" x="199" y="11" text-anchor="middle">7</text><rect class="box" x="186" y="16" width="26" height="32"/><text class="txt c40-mono" x="199" y="37" text-anchor="middle">u</text><text class="lbl" x="225" y="11" text-anchor="middle">8</text><rect class="box" x="212" y="16" width="26" height="32"/><text class="txt c40-mono" x="225" y="37" text-anchor="middle">i</text><text class="lbl" x="251" y="11" text-anchor="middle">9</text><rect class="box" x="238" y="16" width="26" height="32"/><text class="txt c40-mono" x="251" y="37" text-anchor="middle">t</text><text class="lbl" x="277" y="11" text-anchor="middle">10</text><rect class="box" x="264" y="16" width="26" height="32"/><text class="txt c40-mono c40-nl" x="277" y="37" text-anchor="middle">\n</text><text class="lbl" x="303" y="11" text-anchor="middle">11</text><rect class="box-empty c40-faint" x="290" y="16" width="26" height="32"/></svg><p class="ds-deck__stepnote"><code>used</code> 11 olur: tek bir <code>recv</code>'de iki tam satır var.</p></div>
+              <div class="ds-deck__step" data-line="3,4,5,6,7" data-vars="r=8; used=11; lines=2; start=buffer+0; nl=buffer+5; len=5" data-out="ready\n1: hello\n"><svg class="ds-svg" viewBox="0 0 316 86" role="img" aria-label="Sunucunun buffer dizisindeki baytlar ve start ile nl işaretçileri" style="max-width:300px"><text class="lbl" x="17" y="11" text-anchor="middle">0</text><rect class="box" x="4" y="16" width="26" height="32"/><text class="txt c40-mono" x="17" y="37" text-anchor="middle">w</text><text class="lbl" x="43" y="11" text-anchor="middle">1</text><rect class="box" x="30" y="16" width="26" height="32"/><text class="txt c40-mono" x="43" y="37" text-anchor="middle">o</text><text class="lbl" x="69" y="11" text-anchor="middle">2</text><rect class="box" x="56" y="16" width="26" height="32"/><text class="txt c40-mono" x="69" y="37" text-anchor="middle">r</text><text class="lbl" x="95" y="11" text-anchor="middle">3</text><rect class="box" x="82" y="16" width="26" height="32"/><text class="txt c40-mono" x="95" y="37" text-anchor="middle">l</text><text class="lbl" x="121" y="11" text-anchor="middle">4</text><rect class="box" x="108" y="16" width="26" height="32"/><text class="txt c40-mono" x="121" y="37" text-anchor="middle">d</text><text class="lbl" x="147" y="11" text-anchor="middle">5</text><rect class="box" x="134" y="16" width="26" height="32"/><text class="txt c40-mono c40-nl" x="147" y="37" text-anchor="middle">\n</text><text class="lbl" x="173" y="11" text-anchor="middle">6</text><rect class="box" x="160" y="16" width="26" height="32"/><text class="txt c40-mono" x="173" y="37" text-anchor="middle">q</text><text class="lbl" x="199" y="11" text-anchor="middle">7</text><rect class="box" x="186" y="16" width="26" height="32"/><text class="txt c40-mono" x="199" y="37" text-anchor="middle">u</text><text class="lbl" x="225" y="11" text-anchor="middle">8</text><rect class="box" x="212" y="16" width="26" height="32"/><text class="txt c40-mono" x="225" y="37" text-anchor="middle">i</text><text class="lbl" x="251" y="11" text-anchor="middle">9</text><rect class="box" x="238" y="16" width="26" height="32"/><text class="txt c40-mono" x="251" y="37" text-anchor="middle">t</text><text class="lbl" x="277" y="11" text-anchor="middle">10</text><rect class="box" x="264" y="16" width="26" height="32"/><text class="txt c40-mono c40-nl" x="277" y="37" text-anchor="middle">\n</text><text class="lbl" x="303" y="11" text-anchor="middle">11</text><rect class="box-empty c40-faint" x="290" y="16" width="26" height="32"/><path class="line" d="M17 68 L17.0 59.0"/><polygon class="ah" points="17,52 21.5,60.0 12.5,60.0"/><text class="lbl c40-mono" x="17" y="82" text-anchor="middle">start</text><path class="line c40-accline" d="M147 68 L147.0 59.0"/><polygon class="ah c40-accline" points="147,52 151.5,60.0 142.5,60.0"/><text class="lbl c40-mono c40-acc" x="147" y="82" text-anchor="middle">nl</text></svg><p class="ds-deck__stepnote">İlk satır bulunur: <code>world</code>, uzunluk 5, satır 2.</p></div>
+              <div class="ds-deck__step" data-line="13,14,15" data-vars="r=8; used=11; lines=2; start=buffer+0; nl=buffer+5; len=5" data-out="ready\n1: hello\n2: world\n"><svg class="ds-svg" viewBox="0 0 316 86" role="img" aria-label="Sunucunun buffer dizisindeki baytlar ve start ile nl işaretçileri" style="max-width:300px"><text class="lbl" x="17" y="11" text-anchor="middle">0</text><rect class="box" x="4" y="16" width="26" height="32"/><text class="txt c40-mono" x="17" y="37" text-anchor="middle">w</text><text class="lbl" x="43" y="11" text-anchor="middle">1</text><rect class="box" x="30" y="16" width="26" height="32"/><text class="txt c40-mono" x="43" y="37" text-anchor="middle">o</text><text class="lbl" x="69" y="11" text-anchor="middle">2</text><rect class="box" x="56" y="16" width="26" height="32"/><text class="txt c40-mono" x="69" y="37" text-anchor="middle">r</text><text class="lbl" x="95" y="11" text-anchor="middle">3</text><rect class="box" x="82" y="16" width="26" height="32"/><text class="txt c40-mono" x="95" y="37" text-anchor="middle">l</text><text class="lbl" x="121" y="11" text-anchor="middle">4</text><rect class="box" x="108" y="16" width="26" height="32"/><text class="txt c40-mono" x="121" y="37" text-anchor="middle">d</text><text class="lbl" x="147" y="11" text-anchor="middle">5</text><rect class="box" x="134" y="16" width="26" height="32"/><text class="txt c40-mono c40-nl" x="147" y="37" text-anchor="middle">\n</text><text class="lbl" x="173" y="11" text-anchor="middle">6</text><rect class="box" x="160" y="16" width="26" height="32"/><text class="txt c40-mono" x="173" y="37" text-anchor="middle">q</text><text class="lbl" x="199" y="11" text-anchor="middle">7</text><rect class="box" x="186" y="16" width="26" height="32"/><text class="txt c40-mono" x="199" y="37" text-anchor="middle">u</text><text class="lbl" x="225" y="11" text-anchor="middle">8</text><rect class="box" x="212" y="16" width="26" height="32"/><text class="txt c40-mono" x="225" y="37" text-anchor="middle">i</text><text class="lbl" x="251" y="11" text-anchor="middle">9</text><rect class="box" x="238" y="16" width="26" height="32"/><text class="txt c40-mono" x="251" y="37" text-anchor="middle">t</text><text class="lbl" x="277" y="11" text-anchor="middle">10</text><rect class="box" x="264" y="16" width="26" height="32"/><text class="txt c40-mono c40-nl" x="277" y="37" text-anchor="middle">\n</text><text class="lbl" x="303" y="11" text-anchor="middle">11</text><rect class="box-empty c40-faint" x="290" y="16" width="26" height="32"/><path class="line" d="M17 68 L17.0 59.0"/><polygon class="ah" points="17,52 21.5,60.0 12.5,60.0"/><text class="lbl c40-mono" x="17" y="82" text-anchor="middle">start</text><path class="line c40-accline" d="M147 68 L147.0 59.0"/><polygon class="ah c40-accline" points="147,52 151.5,60.0 142.5,60.0"/><text class="lbl c40-mono c40-acc" x="147" y="82" text-anchor="middle">nl</text></svg><p class="ds-deck__stepnote">Yanıt <code>2: world</code> gönderilir.</p></div>
+              <div class="ds-deck__step" data-line="16,5" data-vars="r=8; used=11; lines=2; start=buffer+6; nl=buffer+10; len=5" data-out="ready\n1: hello\n2: world\n"><svg class="ds-svg" viewBox="0 0 316 86" role="img" aria-label="Sunucunun buffer dizisindeki baytlar ve start ile nl işaretçileri" style="max-width:300px"><text class="lbl" x="17" y="11" text-anchor="middle">0</text><rect class="box" x="4" y="16" width="26" height="32"/><text class="txt c40-mono" x="17" y="37" text-anchor="middle">w</text><text class="lbl" x="43" y="11" text-anchor="middle">1</text><rect class="box" x="30" y="16" width="26" height="32"/><text class="txt c40-mono" x="43" y="37" text-anchor="middle">o</text><text class="lbl" x="69" y="11" text-anchor="middle">2</text><rect class="box" x="56" y="16" width="26" height="32"/><text class="txt c40-mono" x="69" y="37" text-anchor="middle">r</text><text class="lbl" x="95" y="11" text-anchor="middle">3</text><rect class="box" x="82" y="16" width="26" height="32"/><text class="txt c40-mono" x="95" y="37" text-anchor="middle">l</text><text class="lbl" x="121" y="11" text-anchor="middle">4</text><rect class="box" x="108" y="16" width="26" height="32"/><text class="txt c40-mono" x="121" y="37" text-anchor="middle">d</text><text class="lbl" x="147" y="11" text-anchor="middle">5</text><rect class="box" x="134" y="16" width="26" height="32"/><text class="txt c40-mono c40-nl" x="147" y="37" text-anchor="middle">\n</text><text class="lbl" x="173" y="11" text-anchor="middle">6</text><rect class="box" x="160" y="16" width="26" height="32"/><text class="txt c40-mono" x="173" y="37" text-anchor="middle">q</text><text class="lbl" x="199" y="11" text-anchor="middle">7</text><rect class="box" x="186" y="16" width="26" height="32"/><text class="txt c40-mono" x="199" y="37" text-anchor="middle">u</text><text class="lbl" x="225" y="11" text-anchor="middle">8</text><rect class="box" x="212" y="16" width="26" height="32"/><text class="txt c40-mono" x="225" y="37" text-anchor="middle">i</text><text class="lbl" x="251" y="11" text-anchor="middle">9</text><rect class="box" x="238" y="16" width="26" height="32"/><text class="txt c40-mono" x="251" y="37" text-anchor="middle">t</text><text class="lbl" x="277" y="11" text-anchor="middle">10</text><rect class="box" x="264" y="16" width="26" height="32"/><text class="txt c40-mono c40-nl" x="277" y="37" text-anchor="middle">\n</text><text class="lbl" x="303" y="11" text-anchor="middle">11</text><rect class="box-empty c40-faint" x="290" y="16" width="26" height="32"/><path class="line" d="M173 68 L173.0 59.0"/><polygon class="ah" points="173,52 177.5,60.0 168.5,60.0"/><text class="lbl c40-mono" x="173" y="82" text-anchor="middle">start</text><path class="line c40-accline" d="M277 68 L277.0 59.0"/><polygon class="ah c40-accline" points="277,52 281.5,60.0 272.5,60.0"/><text class="lbl c40-mono c40-acc" x="277" y="82" text-anchor="middle">nl</text></svg><p class="ds-deck__stepnote">İç döngü yeniden döner: aynı <code>recv</code>'in içinde ikinci bir <code>\n</code> vardır.</p></div>
+              <div class="ds-deck__step" data-line="6,7,8" data-vars="r=8; used=11; lines=3; start=buffer+6; nl=buffer+10; len=4" data-out="ready\n1: hello\n2: world\n"><svg class="ds-svg" viewBox="0 0 316 86" role="img" aria-label="Sunucunun buffer dizisindeki baytlar ve start ile nl işaretçileri" style="max-width:300px"><text class="lbl" x="17" y="11" text-anchor="middle">0</text><rect class="box" x="4" y="16" width="26" height="32"/><text class="txt c40-mono" x="17" y="37" text-anchor="middle">w</text><text class="lbl" x="43" y="11" text-anchor="middle">1</text><rect class="box" x="30" y="16" width="26" height="32"/><text class="txt c40-mono" x="43" y="37" text-anchor="middle">o</text><text class="lbl" x="69" y="11" text-anchor="middle">2</text><rect class="box" x="56" y="16" width="26" height="32"/><text class="txt c40-mono" x="69" y="37" text-anchor="middle">r</text><text class="lbl" x="95" y="11" text-anchor="middle">3</text><rect class="box" x="82" y="16" width="26" height="32"/><text class="txt c40-mono" x="95" y="37" text-anchor="middle">l</text><text class="lbl" x="121" y="11" text-anchor="middle">4</text><rect class="box" x="108" y="16" width="26" height="32"/><text class="txt c40-mono" x="121" y="37" text-anchor="middle">d</text><text class="lbl" x="147" y="11" text-anchor="middle">5</text><rect class="box" x="134" y="16" width="26" height="32"/><text class="txt c40-mono c40-nl" x="147" y="37" text-anchor="middle">\n</text><text class="lbl" x="173" y="11" text-anchor="middle">6</text><rect class="box" x="160" y="16" width="26" height="32"/><text class="txt c40-mono" x="173" y="37" text-anchor="middle">q</text><text class="lbl" x="199" y="11" text-anchor="middle">7</text><rect class="box" x="186" y="16" width="26" height="32"/><text class="txt c40-mono" x="199" y="37" text-anchor="middle">u</text><text class="lbl" x="225" y="11" text-anchor="middle">8</text><rect class="box" x="212" y="16" width="26" height="32"/><text class="txt c40-mono" x="225" y="37" text-anchor="middle">i</text><text class="lbl" x="251" y="11" text-anchor="middle">9</text><rect class="box" x="238" y="16" width="26" height="32"/><text class="txt c40-mono" x="251" y="37" text-anchor="middle">t</text><text class="lbl" x="277" y="11" text-anchor="middle">10</text><rect class="box" x="264" y="16" width="26" height="32"/><text class="txt c40-mono c40-nl" x="277" y="37" text-anchor="middle">\n</text><text class="lbl" x="303" y="11" text-anchor="middle">11</text><rect class="box-empty c40-faint" x="290" y="16" width="26" height="32"/><path class="line" d="M173 68 L173.0 59.0"/><polygon class="ah" points="173,52 177.5,60.0 168.5,60.0"/><text class="lbl c40-mono" x="173" y="82" text-anchor="middle">start</text><path class="line c40-accline" d="M277 68 L277.0 59.0"/><polygon class="ah c40-accline" points="277,52 281.5,60.0 272.5,60.0"/><text class="lbl c40-mono c40-acc" x="277" y="82" text-anchor="middle">nl</text></svg><p class="ds-deck__stepnote">Uzunluk 4 ve baytlar <code>quit</code>: koşul doğru.</p></div>
+              <div class="ds-deck__step" data-line="9,10" data-vars="r=8; used=11; lines=3; start=buffer+6; nl=buffer+10; len=4" data-out="ready\n1: hello\n2: world\nbye\n"><svg class="ds-svg" viewBox="0 0 316 86" role="img" aria-label="Sunucunun buffer dizisindeki baytlar ve start ile nl işaretçileri" style="max-width:300px"><text class="lbl" x="17" y="11" text-anchor="middle">0</text><rect class="box" x="4" y="16" width="26" height="32"/><text class="txt c40-mono" x="17" y="37" text-anchor="middle">w</text><text class="lbl" x="43" y="11" text-anchor="middle">1</text><rect class="box" x="30" y="16" width="26" height="32"/><text class="txt c40-mono" x="43" y="37" text-anchor="middle">o</text><text class="lbl" x="69" y="11" text-anchor="middle">2</text><rect class="box" x="56" y="16" width="26" height="32"/><text class="txt c40-mono" x="69" y="37" text-anchor="middle">r</text><text class="lbl" x="95" y="11" text-anchor="middle">3</text><rect class="box" x="82" y="16" width="26" height="32"/><text class="txt c40-mono" x="95" y="37" text-anchor="middle">l</text><text class="lbl" x="121" y="11" text-anchor="middle">4</text><rect class="box" x="108" y="16" width="26" height="32"/><text class="txt c40-mono" x="121" y="37" text-anchor="middle">d</text><text class="lbl" x="147" y="11" text-anchor="middle">5</text><rect class="box" x="134" y="16" width="26" height="32"/><text class="txt c40-mono c40-nl" x="147" y="37" text-anchor="middle">\n</text><text class="lbl" x="173" y="11" text-anchor="middle">6</text><rect class="box" x="160" y="16" width="26" height="32"/><text class="txt c40-mono" x="173" y="37" text-anchor="middle">q</text><text class="lbl" x="199" y="11" text-anchor="middle">7</text><rect class="box" x="186" y="16" width="26" height="32"/><text class="txt c40-mono" x="199" y="37" text-anchor="middle">u</text><text class="lbl" x="225" y="11" text-anchor="middle">8</text><rect class="box" x="212" y="16" width="26" height="32"/><text class="txt c40-mono" x="225" y="37" text-anchor="middle">i</text><text class="lbl" x="251" y="11" text-anchor="middle">9</text><rect class="box" x="238" y="16" width="26" height="32"/><text class="txt c40-mono" x="251" y="37" text-anchor="middle">t</text><text class="lbl" x="277" y="11" text-anchor="middle">10</text><rect class="box" x="264" y="16" width="26" height="32"/><text class="txt c40-mono c40-nl" x="277" y="37" text-anchor="middle">\n</text><text class="lbl" x="303" y="11" text-anchor="middle">11</text><rect class="box-empty c40-faint" x="290" y="16" width="26" height="32"/><path class="line" d="M173 68 L173.0 59.0"/><polygon class="ah" points="173,52 177.5,60.0 168.5,60.0"/><text class="lbl c40-mono" x="173" y="82" text-anchor="middle">start</text><path class="line c40-accline" d="M277 68 L277.0 59.0"/><polygon class="ah c40-accline" points="277,52 281.5,60.0 272.5,60.0"/><text class="lbl c40-mono c40-acc" x="277" y="82" text-anchor="middle">nl</text></svg><p class="ds-deck__stepnote"><code>bye</code> gönderilir ve fonksiyon döner. Sunucu tam iki numaralı satır bildirdi.</p></div>
+            </div>
+<pre class="ds-trace__code">ssize_t r = recv(fd, buffer + used, <span class="kw">sizeof</span> buffer - used, 0);
+used += (size_t)r;
+<span class="kw">char</span> *start = buffer;
+<span class="kw">char</span> *nl;
+<span class="kw">while</span> ((nl = memchr(start, '\n', (size_t)(buffer + used - start)))) {
+    size_t len = (size_t)(nl - start);
+    lines++;
+    <span class="kw">if</span> (len == 4 &amp;&amp; memcmp(start, "quit", 4) == 0) {
+        send_all(fd, "bye\n", 4);
+        <span class="kw">return</span>;
+    }
+    <span class="kw">char</span> out[MAX_LINE + 32];
+    <span class="kw">int</span> n = snprintf(out, <span class="kw">sizeof</span> out, "%ld: %.*s\n",
+                     lines, (<span class="kw">int</span>)len, start);
+    <span class="kw">if</span> (n &gt; 0 &amp;&amp; send_all(fd, out, (size_t)n) &lt; 0) <span class="kw">return</span>;
+    start = nl + 1;
+}
+size_t leftover = (size_t)(buffer + used - start);
+memmove(buffer, start, leftover);
+used = leftover;</pre>
+            <div class="ds-trace__col">
+              <div class="ds-trace__vars"></div><div class="ds-trace__out"></div>
+            </div>
+          </div>
+          <p class="ds-deck__foot c40-tfoot">Girdi, notun <code>nc</code> deneyindeki üç parçadır: <code>he</code>, <code>llo\nwor</code>, <code>ld\nquit\n</code>. Kod, <code>for (;;)</code> gövdesinin kısaltılmış hâlidir (boş satırlar, yorumlar ve hata dalları çıkarıldı). Çıktı, istemcinin gördüğü metindir; döngü Windows'ta sahte bir <code>recv</code> ile çalıştırılarak doğrulandı.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Tampondan Uzun Satır" data-section="Çözümlü Örnek">
+          <p class="ds-deck__kicker">Çözümlü Örnek</p>
+          <h2>Tampondan Uzun Bir Satır</h2>
+<pre class="c40-sm"><span class="kw">if</span> (used == <span class="kw">sizeof</span> buffer) {        <span class="cm">/* a line longer than the buffer */</span>
+    send_all(fd, "line too long\n", 14);
+    <span class="cm">/* Closing while the client is still sending makes TCP reset the</span>
+<span class="cm">       connection, and a reset can discard the reply before it is read.</span>
+<span class="cm">       Stop sending, drain the rest (the 30 s timeout bounds this), then close. */</span>
+    shutdown(fd, SHUT_WR);
+    <span class="kw">while</span> (recv(fd, buffer, <span class="kw">sizeof</span> buffer, 0) &gt; 0) { }
+    <span class="kw">return</span>;
+}</pre>
+          <ul class="c40-gap">
+            <li>4096 bayt dolmuş ama hâlâ <code>\n</code> yoksa satır tampona sığmıyordur: taşma yerine bir hata satırı gönderilir.</li>
+            <li>Hemen <code>close</code> çağrılırsa, istemci hâlâ gönderirken TCP bağlantıyı sıfırlar ve yanıt okunmadan kaybolabilir.</li>
+            <li>Bu yüzden önce yazma yönü kapatılır (<code>shutdown</code>), kalan veri boşaltılır, sonra dönülür.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="İstemci: poll ile İki Kaynak" data-section="Çözümlü Örnek">
+          <p class="ds-deck__kicker">Çözümlü Örnek</p>
+          <h2>İstemci: <code>poll</code> ile İki Kaynak</h2>
+<pre class="c40-sm"><span class="kw">struct</span> pollfd fds[2] = {
+    { .fd = fd,           .events = POLLIN },
+    { .fd = STDIN_FILENO, .events = POLLIN },
+};
+nfds_t watched = 2;          <span class="cm">/* stop watching stdin once it is done */</span>
+<span class="kw">bool</span>   input_ended = false;  <span class="cm">/* stdin reached end of file */</span></pre>
+          <p class="c40-lbl c40-gap">Döngünün klavye kolu</p>
+<pre class="c40-sm"><span class="kw">if</span> (watched == 2 &amp;&amp; (fds[1].revents &amp; (POLLIN | POLLHUP))) {  <span class="cm">/* stdin */</span>
+    ssize_t n = read(STDIN_FILENO, buf, <span class="kw">sizeof</span> buf);
+    <span class="kw">if</span> (n &lt; 0 &amp;&amp; errno == EINTR) <span class="kw">continue</span>;
+    <span class="kw">if</span> (n &lt;= 0) {                <span class="cm">/* end of input: tell the server */</span>
+        input_ended = true;
+        watched = 1;
+        shutdown(fd, SHUT_WR);
+    } <span class="kw">else</span> <span class="kw">if</span> (send_all(fd, buf, (size_t)n) &lt; 0) {
+        watched = 1;             <span class="cm">/* keep reading what the server sent */</span>
+    }
+}</pre>
+          <p class="ds-deck__foot">Sunucu önce konuşur ve bir <code>recv</code>'de birkaç satır yanıtlayabilir; “bir satır gönder, bir yanıt oku” düzeni bu yüzden kayar. <code>poll</code> soket ve klavyeden hangisi hazırsa onu bildirir. Girdi bitince yalnızca yazma yönü kapatılır (<code>shutdown</code>).</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Çalıştırmak" data-section="Çözümlü Örnek">
+          <p class="ds-deck__kicker">Çözümlü Örnek</p>
+          <h2>Derlemek ve Çalıştırmak</h2>
+<pre class="c40-sm">gcc -std=c17 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -g -o echoserver echoserver.c
+gcc -std=c17 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -g -o echoclient echoclient.c
+./echoserver 8080 &amp;
+printf 'hello\nworld\nquit\n' | ./echoclient localhost 8080</pre>
+          <div class="ds-deck__two c40-gap">
+            <div>
+              <p class="c40-lbl">Çıktı</p>
+<pre class="c40-con">ready
+1: hello
+2: world
+bye</pre>
+            </div>
+            <div>
+              <p class="c40-lbl">Akışın sınırı olmadığını kanıtlamak</p>
+<pre class="c40-sm">{ printf 'he'; sleep 0.3; printf 'llo\nwor'; sleep 0.3; printf 'ld\nquit\n'; } \
+    | nc localhost 8080</pre>
+              <p class="ds-deck__small">Baytlar satırlarla örtüşmeyen üç parçada gelir; sunucu yine tam iki numaralı satır bildirir. Tersine, hızla gönderilen bin kısa satırın birkaçı tek bir <code>recv</code>'de gelir.</p>
+            </div>
+          </div>
+          <p class="ds-deck__foot">Linux çıktısı, ders notundan alındı. Programlar POSIX soketleri kullandığı için Windows'ta çalıştırılamadı; Linux başlıklarıyla <code>zig cc -target x86_64-linux-gnu</code> üzerinden uyarısız derlendi.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Başarısızlık Durumları" data-section="Çözümlü Örnek">
+          <p class="ds-deck__kicker">Çözümlü Örnek</p>
+          <h2>Başarısızlık Durumlarını Sınamak</h2>
+<pre class="c40-sm">./echoclient localhost 9999            # nothing listening
+./echoclient no.such.host.invalid 8080 # resolution fails
+nc localhost 8080                      # connect with netcat, type, Ctrl-C
+head -c 1000000 /dev/zero | tr '\0' 'x' | ./echoclient localhost 8080</pre>
+          <table class="ds-deck__table ds-deck__small c40-tbl c40-gap">
+            <thead><tr><th>Sınama</th><th>Beklenen</th></tr></thead>
+            <tbody>
+              <tr><td>Dinleyen yok</td><td><code>connect: Connection refused</code></td></tr>
+              <tr><td>Hatalı ana makine adı</td><td>Ad çözümleme iletisiyle birlikte <code>getaddrinfo:</code></td></tr>
+              <tr><td>İstemci oturum ortasında öldürülür</td><td>Sunucunun çocuk süreci çıkar; ebeveyn hizmeti sürdürür</td></tr>
+              <tr><td>Tampondan uzun bir satır</td><td><code>line too long</code>, bağlantı kapanır; taşma olmaz</td></tr>
+              <tr><td>Aynı anda iki istemci</td><td>İkisine de hizmet verilir; her biri için bir çocuk</td></tr>
+              <tr><td>Otuz saniye sessizlik</td><td><code>timeout</code>, bağlantı kapanır</td></tr>
+            </tbody>
+          </table>
+          <p class="ds-deck__foot">Beklenen sonuçlar ders notundaki Linux sınamalarından alındı.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Sunucuyu Ayakta Tutan Üç Önlem" data-section="Çözümlü Örnek">
+          <p class="ds-deck__kicker">Çözümlü Örnek</p>
+          <h2>Sunucuyu Ayakta Tutan Üç Önlem</h2>
+          <div class="ds-deck__grid ds-deck__grid--3">
+            <div class="ds-deck__card"><span class="ds-deck__tag">1</span><strong><code>SIGPIPE</code> yok sayılır</strong><code>signal(SIGPIPE, SIG_IGN)</code> kaldırılıp sunucu yanıt verirken <code>nc</code> istemcisi öldürülürse sunucu süreci sonlanır.</div>
+            <div class="ds-deck__card"><span class="ds-deck__tag">2</span><strong><code>SIGCHLD</code> toplanır</strong>İşleyici kaldırılıp bir döngüde yüz bağlantı açılırsa <code>ps -el | grep defunct</code> hepsini hâlâ listeler.</div>
+            <div class="ds-deck__card"><span class="ds-deck__tag">3</span><strong><code>SO_REUSEADDR</code></strong>Satır kaldırılıp sunucu durdurulur ve hemen yeniden başlatılırsa iki dakikaya kadar <code>bind: Address already in use</code> alınır.</div>
+          </div>
+          <p class="c40-lbl c40-gap">Baytları izlemek</p>
+<pre class="c40-sm">sudo tcpdump -i lo -A 'port 8080'</pre>
+          <p class="ds-deck__small">TCP'de bir iletinin nerede bittiğini işaretleyen tek şey, uygulamanın koyduğu satır sonu karakteridir.</p>
+        </section>
+
+        <!-- ============ SIK YAPILAN HATALAR ============ -->
+        <section class="ds-deck__slide" data-title="Sık Yapılan Hatalar" data-section="Sık Yapılan Hatalar">
+          <p class="ds-deck__kicker">Sık Yapılan Hatalar</p>
+          <h2>Sık Yapılan Hatalar</h2>
+          <table class="ds-deck__table ds-deck__small c40-tbl">
+            <thead><tr><th>Hata</th><th>Ne olur</th><th>Çözüm</th></tr></thead>
+            <tbody>
+              <tr><td>Bir <code>send</code>'in bir <code>recv</code>'e eşit olduğunu varsaymak</td><td>İletiler bölünür ya da birleşir</td><td>Açıkça çerçevelenir ve biriktirilir</td></tr>
+              <tr><td>Kısa kalan <code>send</code>'i yok saymak</td><td>Sessizce kesilme</td><td><code>send_all</code> döngüsü</td></tr>
+              <tr><td><code>recv == 0</code> durumunu hata saymak</td><td>Düzenli kapanış yanlış bildirilir</td><td>Sıfır, karşı ucun bitirdiğini söyler</td></tr>
+              <tr><td><code>SO_REUSEADDR</code> yok</td><td>Yeniden başlatmada <code>Address already in use</code></td><td><code>bind</code>'dan önce ayarlanır</td></tr>
+              <tr><td><code>SIGPIPE</code> yok sayılmıyor</td><td>Bağlantıyı kesen istemci sunucuyu öldürür</td><td><code>SIG_IGN</code> ya da <code>MSG_NOSIGNAL</code></td></tr>
+              <tr><td>Çocukları toplamamak</td><td>Zombiler birikir</td><td><code>WNOHANG</code> ile <code>SIGCHLD</code> işleyicisi</td></tr>
+              <tr><td>Uzunluk önekine güvenmek</td><td>Devasa ayırma ya da taşma</td><td>Ayırmadan önce sınırlandırılır</td></tr>
+              <tr><td>Zaman aşımı olmaması</td><td>Sessiz karşı uç sonsuza dek bekletir</td><td><code>SO_RCVTIMEO</code>, <code>SO_SNDTIMEO</code></td></tr>
+              <tr><td>Tam sayıları dönüştürmeden göndermek</td><td>Yalnızca özdeş makineler arasında çalışır</td><td><code>htonl</code>/<code>ntohl</code></td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Bir recv, Bir İleti Varsayımı" data-section="Sık Yapılan Hatalar">
+          <p class="ds-deck__kicker">Sık Yapılan Hatalar</p>
+          <h2>“Bir <code>recv</code>, Bir İleti” Varsayımı</h2>
+          <div class="ds-deck__two">
+            <div>
+              <p class="c40-lbl"><span class="c40-no">Yanlış</span></p>
+<pre class="c40-sm"><span class="kw">char</span> line[128];
+ssize_t r = recv(fd, line, <span class="kw">sizeof</span> line - 1, 0);
+<span class="kw">if</span> (r &lt;= 0) {
+    perror("recv");            <span class="cm">/* wrong when r == 0 */</span>
+    <span class="kw">return</span>;
+}
+line[r] = '\0';
+handle_line(line);             <span class="cm">/* assumes one whole line */</span></pre>
+            </div>
+            <div>
+              <p class="c40-lbl"><span class="c40-ok">Doğru</span></p>
+              <ul class="ds-deck__small">
+                <li><code>r == 0</code> ayrı ele alınır: karşı uç işini bitirdi, <code>perror</code> çağrılmaz.</li>
+                <li>Baytlar bir tampona <strong>biriktirilir</strong> (<code>buffer + used</code>).</li>
+                <li>Tamponda bulunan her tam satır <code>memchr</code> ile ayıklanır; tek bir <code>recv</code> sıfır, bir ya da birkaç satır içerebilir.</li>
+                <li>Yarım kalan satır <code>memmove</code> ile başa taşınır ve sonraki <code>recv</code>'i bekler.</li>
+              </ul>
+            </div>
+          </div>
+          <p class="ds-deck__foot">Yerel testte her <code>recv</code> çoğunlukla tam bir satır getirir; bu kod ancak yük altında ya da yavaş bir ağda bozulur. Hatanın geç fark edilmesinin nedeni budur.</p>
+        </section>
+
+        <!-- ============ KENDİN DENE ============ -->
+        <section class="ds-deck__slide" data-title="Kendin Dene: Çerçeveleme" data-section="Kendin Dene">
+          <p class="ds-deck__kicker">Kendin Dene</p>
+          <h2>Kendin Dene: Sunucu Ne Yanıtlar?</h2>
+          <p>Bir istemci <code>echoserver</code>'a bağlanır. Sunucunun <code>recv</code> çağrıları baytları şu iki parçada alır:</p>
+<pre class="c40-sm">"one\ntw"        "o\n\nquit\n"</pre>
+          <ol class="ds-deck__small c40-gap">
+            <li>İstemci ekranda tam olarak hangi satırları görür?</li>
+            <li>Birinci <code>recv</code>'den sonra <code>used</code> kaçtır, tamponun başında ne vardır?</li>
+            <li>Boş satır neden numara alır?</li>
+          </ol>
+          <details class="ds-deck__answers">
+            <summary>Cevapları göster</summary>
+            <ol>
+              <li><code>ready</code>, <code>1: one</code>, <code>2: two</code>, <code>3: </code> (iki noktadan sonra boşluk ve boş metin), <code>bye</code>.</li>
+              <li><code>used</code> 2'dir; tamponun başında yarım satır <code>tw</code> durur.</li>
+              <li>Boş satır da <code>\n</code> ile biten bir satırdır: <code>len</code> 0 olur, <code>lines</code> yine artar. <code>quit</code> bu yüzden 4. satırdır.</li>
+            </ol>
+            <p class="ds-deck__small">Doğrulama: döngü, bu iki parçayı veren sahte bir <code>recv</code> ile çalıştırıldı.</p>
+          </details>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Kendin Dene: Uzunluk Öneki" data-section="Kendin Dene">
+          <p class="ds-deck__kicker">Kendin Dene</p>
+          <h2>Kendin Dene: Uzunluk Öneki</h2>
+          <p>Uzunluk önekli bir protokolde bir iletinin ilk dört baytı telde şöyledir (onaltılık):</p>
+<pre class="c40-sm">00 00 01 2C</pre>
+          <ol class="ds-deck__small c40-gap">
+            <li>Yükün uzunluğu kaç bayttır?</li>
+            <li>Bu dört bayt bir <code>uint32_t</code>'ye kopyalanıp dönüştürülmeden x86'da kullanılırsa hangi değer elde edilir?</li>
+            <li>Uzunluğu okuduktan sonra, <code>malloc</code> çağırmadan önce ne yapılmalıdır?</li>
+          </ol>
+          <details class="ds-deck__answers">
+            <summary>Cevapları göster</summary>
+            <ol>
+              <li>0x0000012C = <b>300</b> bayt (ağ bayt sırası: en anlamlı bayt önce).</li>
+              <li>x86 little-endian'dır: dört bayt 0x2C010000 olarak okunur, yani 738 263 040. <code>ntohl</code> unutulursa bu değer ayırma boyutu olur.</li>
+              <li>Değer bir üst sınırla karşılaştırılır (örneğin <code>if (len &gt; MAX_MSG)</code>); sınırı aşan ileti reddedilir ve bağlantı kapatılır.</li>
+            </ol>
+          </details>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Kendin Dene: Kavramlar" data-section="Kendin Dene">
+          <p class="ds-deck__kicker">Kendin Dene</p>
+          <h2>Kendin Dene: Kavramlar</h2>
+          <ol class="ds-deck__small">
+            <li>Bir TCP protokolü neden kendi ileti sınırlarını tanımlamak zorundadır?</li>
+            <li><code>recv</code>'in 0 döndürmesi neyi anlatır? Negatif dönüşten farkı nedir?</li>
+            <li><code>SO_REUSEADDR</code> bir sunucuda neden fiilen zorunludur?</li>
+            <li>Bağlantıyı kesen bir istemci, hatasız bir sunucuyu nasıl sonlandırabilir?</li>
+          </ol>
+          <details class="ds-deck__answers">
+            <summary>Cevapları göster</summary>
+            <ol>
+              <li>TCP kayıt değil, bayt akışı teslim eder. Birkaç <code>send</code> tek <code>recv</code>'de, tek <code>send</code> birçok parçada gelebilir; uygulama bir ayraç, uzunluk öneki ya da sabit boyut koymalı ve tam ileti oluşana dek biriktirmelidir.</li>
+              <li>0: karşı uç düzenli biçimde kapattı, normaldir. Negatif: hata; nedeni <code>errno</code>'da (<code>ECONNRESET</code>, zaman aşımında <code>EAGAIN</code>, yeniden denenecek <code>EINTR</code>).</li>
+              <li>Kapanan bağlantının adresi iki dakikaya kadar <code>TIME_WAIT</code>'te kalır ve bu sürede <code>bind</code> başarısız olur. Seçenek yeniden bağlanmaya izin verir.</li>
+              <li>Kapalı bağlantıya yazmak <code>SIGPIPE</code> üretir; varsayılan eylem süreci sonlandırmaktır. Sinyal yok sayılır ya da <code>MSG_NOSIGNAL</code> verilir; hata <code>EPIPE</code> olarak gelir.</li>
+            </ol>
+          </details>
+        </section>
+
+        <!-- ============ ÖZET ============ -->
+        <section class="ds-deck__slide" data-title="Özet" data-section="Özet">
+          <p class="ds-deck__kicker">Özet</p>
+          <h2>Özet</h2>
+          <ul>
+            <li>Soket bir dosya tanımlayıcısıdır: kısa aktarım, <code>EINTR</code> ve <code>close</code> kuralları aynen geçerlidir.</li>
+            <li>Sunucu: <code>socket</code>, <code>bind</code>, <code>listen</code>, <code>accept</code>; istemci: <code>socket</code>, <code>connect</code>. <code>accept</code> her bağlantı için yeni tanımlayıcı verir.</li>
+            <li>Adresler <code>getaddrinfo</code> ile çözülür ve sırayla denenir; iletideki tam sayılar <code>htonl</code>/<code>ntohl</code> ile dönüştürülür.</li>
+            <li>TCP bir bayt akışıdır: ileti sınırlarını uygulama koyar ve tam ileti oluşana dek biriktirir.</li>
+            <li><code>recv == 0</code> düzenli kapanıştır; <code>SIGPIPE</code> yok sayılır, çocuklar toplanır, <code>SO_REUSEADDR</code> ayarlanır.</li>
+            <li>Her ağ programında zaman aşımı ve sınırlandırılmış uzunluk bulunur.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Kaynaklar" data-section="Özet">
+          <p class="ds-deck__kicker">Özet</p>
+          <h2>Kaynaklar</h2>
+          <ul>
+            <li>ISO/IEC 9899:2018, <em>Programming languages — C</em> (C17).</li>
+            <li>IEEE Std 1003.1-2017 (POSIX.1): <code>socket</code>, <code>bind</code>, <code>listen</code>, <code>accept</code>, <code>connect</code>, <code>getaddrinfo</code>, <code>poll</code>.</li>
+            <li>B. W. Kernighan ve D. M. Ritchie, <em>The C Programming Language</em>, 2. baskı, Prentice Hall, 1988.</li>
+            <li>K. N. King, <em>C Programming: A Modern Approach</em>, 2. baskı, W. W. Norton, 2008.</li>
+            <li>W. R. Stevens, B. Fenner ve A. M. Rudoff, <em>UNIX Network Programming, Volume 1</em>, 3. baskı, Addison-Wesley, 2004.</li>
+            <li>M. Kerrisk, <em>The Linux Programming Interface</em>, No Starch Press, 2010 (Bölüm 56–61).</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide ds-deck__slide--title" data-title="Son" data-section="">
+          <h1>Son</h1>
+          <div class="ds-deck__subtitle">Hafta 40: Soketlerle Ağ Programlama</div>
+          <small>Sonraki sunum: <a href="Hafta_41_Eszamanlilik.html">Hafta 41: Eşzamanlılık ve C Bellek Modeli</a> · <a href="../Hafta_40_Ag_Programlama.html">Ders notu</a> · <a href="../Sozluk.html">Terim sözlüğü</a> · <a href="https://github.com/sercankulcu/programming-with-c/tree/main/week40_network_programming_with_sockets">Haftanın kodu</a></small>
+        </section>
+
+      </div>
+
+      <div class="ds-deck__bar">
+        <button class="ds-deck__button" type="button" id="ds-deck-prev" aria-label="Önceki slayt">←</button>
+        <span class="ds-deck__counter" id="ds-deck-counter">1 / 1</span>
+        <button class="ds-deck__button" type="button" id="ds-deck-next" aria-label="Sonraki slayt">→</button>
+        <span class="ds-deck__section" id="ds-deck-section">Sercan KÜLCÜ, Tüm hakları saklıdır.</span>
+        <select class="ds-deck__select" id="ds-deck-jump" aria-label="Slayta git"></select>
+        <button class="ds-deck__button" type="button" id="ds-deck-full" aria-label="Tam ekran">⛶</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../slides/deck/deck.js"></script>

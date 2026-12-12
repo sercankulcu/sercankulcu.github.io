@@ -1,0 +1,770 @@
+---
+layout: without-sidebar
+title: "Week 56: Maintaining Long-Lived C Codebases"
+permalink: /files/c/slides/Week_56_Maintaining_Long_Lived_Codebases.html
+excerpt: "Programming with C, Week 56 slides: reading old C, characterization tests, refactoring safely, migrating standards and compilers, technical debt, and the end of the course."
+lang: en
+hreflang:
+  tr: /files/c/sunumlar/Hafta_56_Uzun_Omurlu_Kod_Tabanlari.html
+  en: /files/c/slides/Week_56_Maintaining_Long_Lived_Codebases.html
+seo_title: "Week 56: Maintaining Long-Lived C Codebases · Programming with C Slides"
+og_image: https://sercankulcu.github.io/courses-pdfs/covers/programming-with-c.jpg
+resource: "Presentation"
+course:
+  name: "Programming with C"
+  url: "/teaching/programming-with-c/?lang=en"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="deck/deck.css">
+<style>
+.ds-deck .c56-mono { font-family: ui-monospace, Consolas, monospace; }
+.ds-deck .c56-hl rect { transition: fill .2s ease; }
+.ds-deck .c56-at-1 rect.c56-s1, .ds-deck .c56-at-2 rect.c56-s2, .ds-deck .c56-at-3 rect.c56-s3,
+.ds-deck .c56-at-4 rect.c56-s4, .ds-deck .c56-at-5 rect.c56-s5, .ds-deck .c56-at-6 rect.c56-s6 { fill: var(--ds-hot); stroke: var(--ds-accent); stroke-width: 2.5; }
+.ds-deck .c56-at-4 path.c56-s4 { stroke: var(--ds-accent); stroke-width: 3.5; }
+.ds-deck .ds-svg .c56-bar { fill: var(--ds-node); stroke: var(--ds-link); stroke-width: 1.5; }
+.ds-deck .ds-svg .c56-barhot, .ds-deck .ds-svg .c56-hot { fill: var(--ds-hot); stroke: var(--ds-accent); stroke-width: 1.5; }
+.ds-deck .ds-svg .c56-read { fill: var(--ds-surface-strong); stroke: var(--ds-border); stroke-width: 1; }
+.ds-deck .ds-svg .c56-win { fill: var(--ds-hot); opacity: .7; }
+.ds-deck .ds-svg .c56-now { stroke: var(--ds-accent); stroke-width: 2.5; }
+.ds-deck .ds-svg .c56-bound { fill: var(--ds-surface-strong); stroke: var(--ds-accent); stroke-width: 2; stroke-dasharray: 6 4; }
+.ds-deck .ds-svg .c56-wave { fill: none; stroke: var(--ds-link); stroke-width: 2.5; }
+.ds-deck .ds-svg .c56-wave2 { stroke: var(--ds-accent); }
+.ds-deck .ds-svg .c56-dim { stroke: var(--ds-accent); stroke-width: 1.5; fill: none; }
+.ds-deck .ds-svg .c56-dimh { fill: var(--ds-accent); }
+.ds-deck .ds-svg .c56-acc { fill: var(--ds-accent); font-weight: 700; }
+.ds-deck .ds-svg .c56-nul { fill: var(--ds-bad); font: 700 11px ui-monospace, Consolas, monospace; }
+.ds-deck .ds-svg .c56-idx { fill: var(--ds-muted); font: 10px system-ui, sans-serif; }
+.ds-deck .ds-deck__slide pre.c56-con { border-style: dashed; background: var(--ds-surface-strong); font-size: 13px; line-height: 1.4; white-space: pre-wrap; }
+.ds-deck .c56-e { color: var(--ds-bad); font-weight: 700; }
+.ds-deck .c56-w { padding: 0 3px; border-radius: 4px; background: var(--ds-hot); font-weight: 700; }
+.ds-deck .c56-n { color: var(--ds-muted); font-weight: 700; }
+.ds-deck .c56-ok { color: var(--ds-good); font-weight: 700; }
+.ds-deck .c56-no { color: var(--ds-bad); font-weight: 700; }
+.ds-deck .c56-lbl { margin: 0 0 3px; color: var(--ds-muted); font-size: 12.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.ds-deck .c56-lbl code { text-transform: none; letter-spacing: 0; }
+.ds-deck .c56-gap { margin-top: 10px; }
+.ds-deck .c56-fig { display: flex; justify-content: center; margin: 6px 0 4px; }
+.ds-deck .c56-fig svg { width: 100%; height: auto; }
+.ds-deck .c56-steps .ds-deck__step { text-align: center; }
+.ds-deck .c56-steps .ds-deck__step svg { display: block; margin: 0 auto; width: 100%; height: auto; }
+.ds-deck .c56-steps .ds-deck__stepnote { text-align: center; }
+.ds-deck .ds-deck__card.c56-c { padding: 9px 12px; font-size: 15px; }
+.ds-deck .ds-deck__card.c56-c pre { margin-top: 6px; padding: 6px 8px; font-size: 12.5px; }
+.ds-deck .c56-two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.ds-deck .c56-twoL { grid-template-columns: minmax(0, 1.35fr) minmax(0, .65fr); }
+.ds-deck .c56-fz { grid-template-columns: 250px minmax(0, 1fr); }
+.ds-deck .c56-twoR { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); }
+.ds-deck .c56-cols { columns: 2; column-gap: 28px; margin: 4px 0 0; }
+.ds-deck .c56-cols li { break-inside: avoid; }
+.ds-deck .c56-steps2 .ds-deck__step pre { margin: 4px 0 2px; }
+.ds-deck .c56-steps2 .ds-deck__stepnote { margin: 0 0 2px; font-size: 14.5px; }
+.ds-deck .ds-deck__slide pre.c56-sm { font-size: 12.5px; line-height: 1.4; }
+.ds-deck .ds-deck__slide pre.c56-xs { font-size: 11.5px; line-height: 1.35; }
+.ds-deck .ds-deck__slide pre.c56-wrap { white-space: pre-wrap; }
+.ds-deck .c56-tbl td:first-child { white-space: nowrap; }
+.ds-deck .ds-deck__table.c56-tight td, .ds-deck .ds-deck__table.c56-tight th { padding-top: 4px; padding-bottom: 4px; font-size: 14.5px; }
+.ds-deck .ds-trace.c56-wide { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); row-gap: 6px; }
+.ds-deck .c56-wide > pre.ds-trace__code { grid-column: 1 / -1; grid-row: 1; font-size: 12px; line-height: 1.26; padding: 4px 0; }
+.ds-deck .c56-wide > .ds-deck__steps { grid-column: 1; grid-row: 2; }
+.ds-deck .c56-wide > .ds-trace__col { grid-column: 2; grid-row: 2; }
+.ds-deck .c56-wide .ds-deck__stepnote, .ds-deck .c56-side .ds-deck__stepnote { font-size: 14.5px; min-height: 40px; }
+.ds-deck .ds-trace.c56-side { grid-template-columns: minmax(0, 446px) minmax(0, 1fr); column-gap: 12px; row-gap: 6px; }
+.ds-deck .c56-side > .ds-deck__steps { grid-column: 2; grid-row: 1; }
+.ds-deck .c56-side > pre.ds-trace__code { position: relative; grid-column: 1; grid-row: 1 / span 2; font-size: 12px; line-height: 1.36; max-height: 424px; }
+.ds-deck .c56-sp, .ds-deck .c56-side .ds-trace__var b { white-space: pre; }
+.ds-deck .c56-side > .ds-trace__col { grid-column: 2; grid-row: 2; }
+.ds-deck .c56-side .ds-deck__step svg { display: block; margin: 0 auto; width: 100%; height: auto; }
+.ds-deck .ds-trace__out pre { font-size: 11px; line-height: 1.3; }
+.ds-deck.is-fluid .c56-wide > *, .ds-deck.is-fluid .c56-side > * { grid-column: auto; grid-row: auto; }
+</style>
+
+<div class="ds-deck" id="ds-deck" lang="en">
+  <div class="ds-deck__screen" id="ds-deck-screen" tabindex="0" aria-roledescription="slide deck" aria-label="Week 56: Maintaining Long-Lived C Codebases slides">
+    <div class="ds-deck__stage" id="ds-deck-stage">
+      <div class="ds-deck__progress" aria-hidden="true"><span id="ds-deck-progress"></span></div>
+
+      <div class="ds-deck__viewport" aria-live="polite">
+        <!-- ============ TITLE ============ -->
+        <section class="ds-deck__slide ds-deck__slide--title" data-title="Week 56: Maintaining Long-Lived C Codebases" data-section="">
+          <h1>Week 56: Maintaining Long-Lived C Codebases</h1>
+          <div class="ds-deck__subtitle">Programming with C</div>
+          <div class="ds-deck__agenda" aria-label="Contents of the week">
+            <span>Reading old C</span><span>Characterization tests</span><span>Refactoring safely</span>
+            <span>Migrating standards</span><span>Technical debt</span><span>Modernizing a 1990s function</span><span>The end of the course</span>
+          </div>
+          <small>Sercan KÜLCÜ · Giresun University</small>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Learning Outcomes" data-section="Introduction">
+          <p class="ds-deck__kicker">Introduction</p>
+          <h2>Learning Outcomes</h2>
+          <div class="ds-deck__grid ds-deck__grid--2">
+            <div class="ds-deck__card"><strong>Old C</strong><p>Read K&amp;R-era C and recognize the constructs that no longer belong in new code.</p></div>
+            <div class="ds-deck__card"><strong>Characterization</strong><p>Put untested code under characterization tests before touching it.</p></div>
+            <div class="ds-deck__card"><strong>Refactoring</strong><p>Refactor incrementally with the behavior pinned at every step.</p></div>
+            <div class="ds-deck__card"><strong>Migration</strong><p>Migrate a codebase across standards and compilers safely.</p></div>
+            <div class="ds-deck__card"><strong>Technical debt</strong><p>Argue for or against paying down a specific piece of technical debt.</p></div>
+            <div class="ds-deck__card"><strong>Code</strong><p>This week's programs: the <a href="https://github.com/sercankulcu/programming-with-c/tree/main/week56_maintaining_long_lived_c_codebases">week56 folder</a> (with a Makefile).</p></div>
+          </div>
+        </section>
+
+        <!-- ============ READING OLD C ============ -->
+        <section class="ds-deck__slide" data-title="Constructs from Before C89" data-section="Reading Old C">
+          <p class="ds-deck__kicker">Reading Old C</p>
+          <h2>Constructs from Before C89</h2>
+<pre class="c56-sm"><span class="cm">/* K&amp;R parameter declarations: no type checking at the call site */</span>
+<span class="kw">int</span> add(a, b)
+    <span class="kw">int</span> a;
+    <span class="kw">int</span> b;
+{
+    <span class="kw">return</span> a + b;
+}
+
+<span class="cm">/* implicit int: gone in C99 */</span>
+<span class="kw">static</span> count;                    <span class="cm">/* means: static int count */</span>
+foo(<span class="kw">void</span>) { }                    <span class="cm">/* means: int foo(void)    */</span>
+
+<span class="cm">/* empty parameter list: "unspecified", not "none" */</span>
+<span class="kw">int</span> process();                   <span class="cm">/* any arguments accepted, unchecked */</span></pre>
+          <ul class="ds-deck__small c56-gap">
+            <li>They are not errors (they still compile on old settings), but they mean something subtly different.</li>
+            <li>Knowing which is which is the first skill: code written in 1985 still runs in production.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Old Forms and Their Replacements" data-section="Reading Old C">
+          <p class="ds-deck__kicker">Reading Old C</p>
+          <h2>Old Forms and Their Replacements</h2>
+          <table class="ds-deck__table c56-tight">
+            <thead><tr><th>Old form</th><th>Replacement</th><th>Why it matters</th></tr></thead>
+            <tbody>
+              <tr><td>K&amp;R parameter lists</td><td>Prototypes</td><td>Calls are type-checked. Removed in C23.</td></tr>
+              <tr><td>Implicit <code>int</code></td><td>Explicit types</td><td>Invalid since C99.</td></tr>
+              <tr><td><code>int f()</code></td><td><code>int f(void)</code></td><td>Week 11: the first disables checking.</td></tr>
+              <tr><td>Casting <code>malloc</code>'s result</td><td>No cast</td><td>Could hide a missing <code>&lt;stdlib.h&gt;</code>.</td></tr>
+              <tr><td><code>char *</code> for a literal</td><td><code>const char *</code></td><td>Week 14: writing through it crashes.</td></tr>
+              <tr><td><code>register</code>, old <code>auto</code></td><td>Delete them</td><td>No effect on any modern compiler.</td></tr>
+              <tr><td><code>gets</code>, <code>strcpy</code>, <code>sprintf</code></td><td><code>fgets</code>, <code>snprintf</code></td><td>Week 14: unbounded writes.</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Auditing with Warnings" data-section="Reading Old C">
+          <p class="ds-deck__kicker">Reading Old C</p>
+          <h2>Three Flags Make the Audit Mechanical</h2>
+<pre class="c56-sm">gcc -Wstrict-prototypes -Wold-style-definition -Wmissing-prototypes …</pre>
+          <p class="c56-lbl c56-gap">Clang on this week's <code>legacy.c</code> (<code>-std=c89 -Wstrict-prototypes -Wmissing-prototypes</code>, shortened)</p>
+<pre class="c56-con">legacy.c:9:1: <span class="c56-w">warning</span>: no previous prototype for function 'parse_record' [-Wmissing-prototypes]
+legacy.c:9:1: <span class="c56-w">warning</span>: a function definition without a prototype is deprecated in all versions of C and is not supported in C23 [-Wdeprecated-non-prototype]</pre>
+          <div class="ds-deck__callout"><b>Old is not the same as wrong.</b> A cast that looks redundant may silence a warning on a compiler you do not have; a strange loop may work around a bug on a target you do not build for. Run <code>git log -S</code> first (week 43); silence in the history is a reason for caution, not permission.</div>
+          <p class="ds-deck__foot"><code>-Wold-style-definition</code> comes from GCC; Clang accepts the flag and reports the construct as <code>-Wdeprecated-non-prototype</code>.</p>
+        </section>
+
+        <!-- ============ CHARACTERIZATION TESTS ============ -->
+        <section class="ds-deck__slide" data-title="Characterization Tests" data-section="Characterization Tests">
+          <p class="ds-deck__kicker">Characterization Tests · Step by step</p>
+          <h2>Characterization Tests</h2>
+          <p><b>The rule is unconditional:</b> do not refactor untested code. Without tests you cannot tell a refactoring from a rewrite that happens to compile.</p>
+          <p class="ds-deck__small">Legacy code has no tests, and correct ones need the intended behavior, which is exactly what is missing. The way out: record what the code <b>currently</b> does, correct or not.</p>
+          <div class="ds-deck__steps c56-steps">
+            <div class="ds-deck__step"><svg class="ds-svg c56-hl c56-at-1" viewBox="0 0 720 70" role="img" aria-label="The four steps of a characterization test: call with many inputs, record the output, turn the records into assertions, refactor"><rect class="box c56-s1" x="0" y="4" width="162" height="60" rx="10"/><text class="txt" x="81" y="31" text-anchor="middle">Call</text><text class="lbl" x="81" y="49" text-anchor="middle">a wide range of inputs</text><rect class="box c56-s2" x="185" y="4" width="162" height="60" rx="10"/><text class="txt" x="266" y="31" text-anchor="middle">Record</text><text class="lbl" x="266" y="49" text-anchor="middle">whatever comes out</text><path class="line" d="M164 34 L176 34"/><polygon class="ah" points="183,34 175,29.5 175,38.5"/><rect class="box c56-s3" x="370" y="4" width="162" height="60" rx="10"/><text class="txt" x="451" y="31" text-anchor="middle">Assert</text><text class="lbl c56-mono" x="451" y="49" text-anchor="middle">pinned.h</text><path class="line" d="M349 34 L361 34"/><polygon class="ah" points="368,34 360,29.5 360,38.5"/><rect class="box c56-s4" x="555" y="4" width="162" height="60" rx="10"/><text class="txt" x="636" y="31" text-anchor="middle">Refactor</text><text class="lbl" x="636" y="49" text-anchor="middle">tests after every step</text><path class="line" d="M534 34 L546 34"/><polygon class="ah" points="553,34 545,29.5 545,38.5"/></svg><p class="ds-deck__stepnote">Call the function with a wide range of inputs.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg c56-hl c56-at-2" viewBox="0 0 720 70" role="img" aria-label="The four steps of a characterization test: call with many inputs, record the output, turn the records into assertions, refactor"><rect class="box c56-s1" x="0" y="4" width="162" height="60" rx="10"/><text class="txt" x="81" y="31" text-anchor="middle">Call</text><text class="lbl" x="81" y="49" text-anchor="middle">a wide range of inputs</text><rect class="box c56-s2" x="185" y="4" width="162" height="60" rx="10"/><text class="txt" x="266" y="31" text-anchor="middle">Record</text><text class="lbl" x="266" y="49" text-anchor="middle">whatever comes out</text><path class="line" d="M164 34 L176 34"/><polygon class="ah" points="183,34 175,29.5 175,38.5"/><rect class="box c56-s3" x="370" y="4" width="162" height="60" rx="10"/><text class="txt" x="451" y="31" text-anchor="middle">Assert</text><text class="lbl c56-mono" x="451" y="49" text-anchor="middle">pinned.h</text><path class="line" d="M349 34 L361 34"/><polygon class="ah" points="368,34 360,29.5 360,38.5"/><rect class="box c56-s4" x="555" y="4" width="162" height="60" rx="10"/><text class="txt" x="636" y="31" text-anchor="middle">Refactor</text><text class="lbl" x="636" y="49" text-anchor="middle">tests after every step</text><path class="line" d="M534 34 L546 34"/><polygon class="ah" points="553,34 545,29.5 545,38.5"/></svg><p class="ds-deck__stepnote">Record the outputs, whatever they are.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg c56-hl c56-at-3" viewBox="0 0 720 70" role="img" aria-label="The four steps of a characterization test: call with many inputs, record the output, turn the records into assertions, refactor"><rect class="box c56-s1" x="0" y="4" width="162" height="60" rx="10"/><text class="txt" x="81" y="31" text-anchor="middle">Call</text><text class="lbl" x="81" y="49" text-anchor="middle">a wide range of inputs</text><rect class="box c56-s2" x="185" y="4" width="162" height="60" rx="10"/><text class="txt" x="266" y="31" text-anchor="middle">Record</text><text class="lbl" x="266" y="49" text-anchor="middle">whatever comes out</text><path class="line" d="M164 34 L176 34"/><polygon class="ah" points="183,34 175,29.5 175,38.5"/><rect class="box c56-s3" x="370" y="4" width="162" height="60" rx="10"/><text class="txt" x="451" y="31" text-anchor="middle">Assert</text><text class="lbl c56-mono" x="451" y="49" text-anchor="middle">pinned.h</text><path class="line" d="M349 34 L361 34"/><polygon class="ah" points="368,34 360,29.5 360,38.5"/><rect class="box c56-s4" x="555" y="4" width="162" height="60" rx="10"/><text class="txt" x="636" y="31" text-anchor="middle">Refactor</text><text class="lbl" x="636" y="49" text-anchor="middle">tests after every step</text><path class="line" d="M534 34 L546 34"/><polygon class="ah" points="553,34 545,29.5 545,38.5"/></svg><p class="ds-deck__stepnote">Turn those recordings into assertions.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg c56-hl c56-at-4" viewBox="0 0 720 70" role="img" aria-label="The four steps of a characterization test: call with many inputs, record the output, turn the records into assertions, refactor"><rect class="box c56-s1" x="0" y="4" width="162" height="60" rx="10"/><text class="txt" x="81" y="31" text-anchor="middle">Call</text><text class="lbl" x="81" y="49" text-anchor="middle">a wide range of inputs</text><rect class="box c56-s2" x="185" y="4" width="162" height="60" rx="10"/><text class="txt" x="266" y="31" text-anchor="middle">Record</text><text class="lbl" x="266" y="49" text-anchor="middle">whatever comes out</text><path class="line" d="M164 34 L176 34"/><polygon class="ah" points="183,34 175,29.5 175,38.5"/><rect class="box c56-s3" x="370" y="4" width="162" height="60" rx="10"/><text class="txt" x="451" y="31" text-anchor="middle">Assert</text><text class="lbl c56-mono" x="451" y="49" text-anchor="middle">pinned.h</text><path class="line" d="M349 34 L361 34"/><polygon class="ah" points="368,34 360,29.5 360,38.5"/><rect class="box c56-s4" x="555" y="4" width="162" height="60" rx="10"/><text class="txt" x="636" y="31" text-anchor="middle">Refactor</text><text class="lbl" x="636" y="49" text-anchor="middle">tests after every step</text><path class="line" d="M534 34 L546 34"/><polygon class="ah" points="553,34 545,29.5 545,38.5"/></svg><p class="ds-deck__stepnote">Refactor. Any change in behavior now fails a test.</p></div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Pinning What the Code Does" data-section="Characterization Tests">
+          <p class="ds-deck__kicker">Characterization Tests</p>
+          <h2>Pinning What the Code Does</h2>
+<pre class="c56-sm"><span class="cm">/* Generated from the current implementation, not from the specification. */</span>
+CHECK(legacy_parse("42")      == 42);
+CHECK(legacy_parse("  42  ")  == 42);
+CHECK(legacy_parse("42abc")   == 42);     <span class="cm">/* questionable, but current */</span>
+CHECK(legacy_parse("abc")     == 0);      <span class="cm">/* indistinguishable from "0" */</span>
+CHECK(legacy_parse("")        == 0);
+CHECK(legacy_parse("99999999999") == -1); <span class="cm">/* whatever it actually returns */</span></pre>
+          <ul class="ds-deck__small c56-gap">
+            <li>If step 2 reveals something wrong, <b>resist fixing it</b>. Pin the current behavior, finish the refactoring, then fix the bug as a separate change (week 43's minimal change).</li>
+            <li>Doing both at once means a failing test cannot tell you which change caused it.</li>
+            <li><b>Coverage</b> says when there are enough cases: run under <code>--coverage</code> (week 35) until the function is covered. An uncovered branch is behavior no test protects.</li>
+          </ul>
+        </section>
+
+        <!-- ============ REFACTORING SAFELY ============ -->
+        <section class="ds-deck__slide" data-title="Small Steps" data-section="Refactoring Safely">
+          <p class="ds-deck__kicker">Refactoring Safely</p>
+          <h2>Small Steps, Tests After Each One</h2>
+          <table class="ds-deck__table c56-tight">
+            <thead><tr><th>Step</th><th>Effect</th></tr></thead>
+            <tbody>
+              <tr><td>Add missing prototypes</td><td>The compiler starts checking calls</td></tr>
+              <tr><td>Turn on warnings, one flag at a time</td><td>Fix the fallout before adding the next</td></tr>
+              <tr><td>Add <code>const</code> where nothing is modified</td><td>Documents and enforces (week 16)</td></tr>
+              <tr><td>Mark file-local functions <code>static</code></td><td>Shrinks the interface (week 28)</td></tr>
+              <tr><td>A variable for a repeated expression</td><td>Names a concept; no behavior change</td></tr>
+              <tr><td>Extract a block into a function</td><td>Makes it testable in isolation</td></tr>
+              <tr><td>Replace an unbounded call with a bounded one</td><td>Removes a defect class (week 14)</td></tr>
+              <tr><td>Replace a magic number with a named constant</td><td>Explains it</td></tr>
+            </tbody>
+          </table>
+          <p class="ds-deck__foot">Every step is small enough to be obviously correct. That is the entire technique.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="A Proof by Assembly" data-section="Refactoring Safely">
+          <p class="ds-deck__kicker">Refactoring Safely</p>
+          <h2>A Proof by Assembly</h2>
+          <p class="ds-deck__small">For a pure function, compare the compiled output before and after:</p>
+<pre>gcc -O2 -S old.c -o old.s
+gcc -O2 -S new.c -o new.s
+diff old.s new.s        <span class="cm"># identical means the behavior cannot have changed</span></pre>
+          <div class="ds-deck__grid ds-deck__grid--2 c56-gap">
+            <div class="ds-deck__card c56-c"><strong><span class="c56-ok">Works for</span></strong>Renaming, extracting a constant, adding <code>const</code>, converting a K&amp;R definition to a prototype.</div>
+            <div class="ds-deck__card c56-c"><strong><span class="c56-no">Does not survive</span></strong>Extracting a function. That is fine: the tests cover that step.</div>
+          </div>
+          <div class="ds-deck__callout">Unchanged assembly means the observable behavior <b>cannot</b> have changed: a stronger guarantee than any test suite.</div>
+        </section>
+
+        <!-- ============ MIGRATING ============ -->
+        <section class="ds-deck__slide" data-title="One Standard at a Time" data-section="Migrating Standards">
+          <p class="ds-deck__kicker">Migrating Standards and Compilers · Step by step</p>
+          <h2>One Standard at a Time</h2>
+          <p class="ds-deck__small">Move one step, then run the full test suite. Each step below shows what Clang 21 says about this week's <code>legacy.c</code>.</p>
+          <div class="ds-deck__steps c56-steps">
+            <div class="ds-deck__step"><svg class="ds-svg c56-hl c56-at-1" viewBox="0 0 720 112" role="img" aria-label="One standard at a time: C89, C99, C11, C17, C23 and what each one removes"><rect class="box c56-s1" x="0" y="4" width="132" height="100" rx="10"/><text class="txt" x="66" y="44" text-anchor="middle">C89</text><text class="lbl" x="66" y="62" text-anchor="middle">where old code</text><text class="lbl" x="66" y="78" text-anchor="middle">still compiles</text><rect class="box c56-s2" x="147" y="4" width="132" height="100" rx="10"/><text class="txt" x="213" y="44" text-anchor="middle">C99</text><text class="lbl" x="213" y="62" text-anchor="middle">no implicit int</text><text class="lbl" x="213" y="78" text-anchor="middle">no implicit decls</text><path class="line" d="M133 54 L139 54"/><polygon class="ah" points="146,54 138,49.5 138,58.5"/><rect class="box c56-s3" x="294" y="4" width="132" height="100" rx="10"/><text class="txt" x="360" y="44" text-anchor="middle">C11</text><text class="lbl" x="360" y="62" text-anchor="middle">gets removed</text><text class="lbl" x="360" y="78" text-anchor="middle">VLAs optional</text><path class="line" d="M280 54 L286 54"/><polygon class="ah" points="293,54 285,49.5 285,58.5"/><rect class="box c56-s4" x="441" y="4" width="132" height="100" rx="10"/><text class="txt" x="507" y="44" text-anchor="middle">C17</text><text class="lbl" x="507" y="62" text-anchor="middle">defect fixes</text><text class="lbl" x="507" y="78" text-anchor="middle">(no removals)</text><path class="line" d="M427 54 L433 54"/><polygon class="ah" points="440,54 432,49.5 432,58.5"/><rect class="box c56-s5" x="588" y="4" width="132" height="100" rx="10"/><text class="txt" x="654" y="44" text-anchor="middle">C23</text><text class="lbl" x="654" y="62" text-anchor="middle">no K&amp;R definitions</text><text class="lbl" x="654" y="78" text-anchor="middle">bool is a keyword</text><path class="line" d="M574 54 L580 54"/><polygon class="ah" points="587,54 579,49.5 579,58.5"/></svg><p class="ds-deck__stepnote"><code>-std=c89</code>: one warning, the K&amp;R definition is deprecated. It still builds.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg c56-hl c56-at-2" viewBox="0 0 720 112" role="img" aria-label="One standard at a time: C89, C99, C11, C17, C23 and what each one removes"><rect class="box c56-s1" x="0" y="4" width="132" height="100" rx="10"/><text class="txt" x="66" y="44" text-anchor="middle">C89</text><text class="lbl" x="66" y="62" text-anchor="middle">where old code</text><text class="lbl" x="66" y="78" text-anchor="middle">still compiles</text><rect class="box c56-s2" x="147" y="4" width="132" height="100" rx="10"/><text class="txt" x="213" y="44" text-anchor="middle">C99</text><text class="lbl" x="213" y="62" text-anchor="middle">no implicit int</text><text class="lbl" x="213" y="78" text-anchor="middle">no implicit decls</text><path class="line" d="M133 54 L139 54"/><polygon class="ah" points="146,54 138,49.5 138,58.5"/><rect class="box c56-s3" x="294" y="4" width="132" height="100" rx="10"/><text class="txt" x="360" y="44" text-anchor="middle">C11</text><text class="lbl" x="360" y="62" text-anchor="middle">gets removed</text><text class="lbl" x="360" y="78" text-anchor="middle">VLAs optional</text><path class="line" d="M280 54 L286 54"/><polygon class="ah" points="293,54 285,49.5 285,58.5"/><rect class="box c56-s4" x="441" y="4" width="132" height="100" rx="10"/><text class="txt" x="507" y="44" text-anchor="middle">C17</text><text class="lbl" x="507" y="62" text-anchor="middle">defect fixes</text><text class="lbl" x="507" y="78" text-anchor="middle">(no removals)</text><path class="line" d="M427 54 L433 54"/><polygon class="ah" points="440,54 432,49.5 432,58.5"/><rect class="box c56-s5" x="588" y="4" width="132" height="100" rx="10"/><text class="txt" x="654" y="44" text-anchor="middle">C23</text><text class="lbl" x="654" y="62" text-anchor="middle">no K&amp;R definitions</text><text class="lbl" x="654" y="78" text-anchor="middle">bool is a keyword</text><path class="line" d="M574 54 L580 54"/><polygon class="ah" points="587,54 579,49.5 579,58.5"/></svg><p class="ds-deck__stepnote"><code>-std=c99</code>: <span class="c56-e">error</span>, <code>type specifier missing, defaults to 'int'</code>. Implicit <code>int</code> is gone.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg c56-hl c56-at-3" viewBox="0 0 720 112" role="img" aria-label="One standard at a time: C89, C99, C11, C17, C23 and what each one removes"><rect class="box c56-s1" x="0" y="4" width="132" height="100" rx="10"/><text class="txt" x="66" y="44" text-anchor="middle">C89</text><text class="lbl" x="66" y="62" text-anchor="middle">where old code</text><text class="lbl" x="66" y="78" text-anchor="middle">still compiles</text><rect class="box c56-s2" x="147" y="4" width="132" height="100" rx="10"/><text class="txt" x="213" y="44" text-anchor="middle">C99</text><text class="lbl" x="213" y="62" text-anchor="middle">no implicit int</text><text class="lbl" x="213" y="78" text-anchor="middle">no implicit decls</text><path class="line" d="M133 54 L139 54"/><polygon class="ah" points="146,54 138,49.5 138,58.5"/><rect class="box c56-s3" x="294" y="4" width="132" height="100" rx="10"/><text class="txt" x="360" y="44" text-anchor="middle">C11</text><text class="lbl" x="360" y="62" text-anchor="middle">gets removed</text><text class="lbl" x="360" y="78" text-anchor="middle">VLAs optional</text><path class="line" d="M280 54 L286 54"/><polygon class="ah" points="293,54 285,49.5 285,58.5"/><rect class="box c56-s4" x="441" y="4" width="132" height="100" rx="10"/><text class="txt" x="507" y="44" text-anchor="middle">C17</text><text class="lbl" x="507" y="62" text-anchor="middle">defect fixes</text><text class="lbl" x="507" y="78" text-anchor="middle">(no removals)</text><path class="line" d="M427 54 L433 54"/><polygon class="ah" points="440,54 432,49.5 432,58.5"/><rect class="box c56-s5" x="588" y="4" width="132" height="100" rx="10"/><text class="txt" x="654" y="44" text-anchor="middle">C23</text><text class="lbl" x="654" y="62" text-anchor="middle">no K&amp;R definitions</text><text class="lbl" x="654" y="78" text-anchor="middle">bool is a keyword</text><path class="line" d="M574 54 L580 54"/><polygon class="ah" points="587,54 579,49.5 579,58.5"/></svg><p class="ds-deck__stepnote"><code>-std=c11</code>: the same error. <code>gets</code> is removed too, but this file does not call it.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg c56-hl c56-at-4" viewBox="0 0 720 112" role="img" aria-label="One standard at a time: C89, C99, C11, C17, C23 and what each one removes"><rect class="box c56-s1" x="0" y="4" width="132" height="100" rx="10"/><text class="txt" x="66" y="44" text-anchor="middle">C89</text><text class="lbl" x="66" y="62" text-anchor="middle">where old code</text><text class="lbl" x="66" y="78" text-anchor="middle">still compiles</text><rect class="box c56-s2" x="147" y="4" width="132" height="100" rx="10"/><text class="txt" x="213" y="44" text-anchor="middle">C99</text><text class="lbl" x="213" y="62" text-anchor="middle">no implicit int</text><text class="lbl" x="213" y="78" text-anchor="middle">no implicit decls</text><path class="line" d="M133 54 L139 54"/><polygon class="ah" points="146,54 138,49.5 138,58.5"/><rect class="box c56-s3" x="294" y="4" width="132" height="100" rx="10"/><text class="txt" x="360" y="44" text-anchor="middle">C11</text><text class="lbl" x="360" y="62" text-anchor="middle">gets removed</text><text class="lbl" x="360" y="78" text-anchor="middle">VLAs optional</text><path class="line" d="M280 54 L286 54"/><polygon class="ah" points="293,54 285,49.5 285,58.5"/><rect class="box c56-s4" x="441" y="4" width="132" height="100" rx="10"/><text class="txt" x="507" y="44" text-anchor="middle">C17</text><text class="lbl" x="507" y="62" text-anchor="middle">defect fixes</text><text class="lbl" x="507" y="78" text-anchor="middle">(no removals)</text><path class="line" d="M427 54 L433 54"/><polygon class="ah" points="440,54 432,49.5 432,58.5"/><rect class="box c56-s5" x="588" y="4" width="132" height="100" rx="10"/><text class="txt" x="654" y="44" text-anchor="middle">C23</text><text class="lbl" x="654" y="62" text-anchor="middle">no K&amp;R definitions</text><text class="lbl" x="654" y="78" text-anchor="middle">bool is a keyword</text><path class="line" d="M574 54 L580 54"/><polygon class="ah" points="587,54 579,49.5 579,58.5"/></svg><p class="ds-deck__stepnote"><code>-std=c17</code>: the same error. C17 removes nothing; it collects defect fixes.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg c56-hl c56-at-5" viewBox="0 0 720 112" role="img" aria-label="One standard at a time: C89, C99, C11, C17, C23 and what each one removes"><rect class="box c56-s1" x="0" y="4" width="132" height="100" rx="10"/><text class="txt" x="66" y="44" text-anchor="middle">C89</text><text class="lbl" x="66" y="62" text-anchor="middle">where old code</text><text class="lbl" x="66" y="78" text-anchor="middle">still compiles</text><rect class="box c56-s2" x="147" y="4" width="132" height="100" rx="10"/><text class="txt" x="213" y="44" text-anchor="middle">C99</text><text class="lbl" x="213" y="62" text-anchor="middle">no implicit int</text><text class="lbl" x="213" y="78" text-anchor="middle">no implicit decls</text><path class="line" d="M133 54 L139 54"/><polygon class="ah" points="146,54 138,49.5 138,58.5"/><rect class="box c56-s3" x="294" y="4" width="132" height="100" rx="10"/><text class="txt" x="360" y="44" text-anchor="middle">C11</text><text class="lbl" x="360" y="62" text-anchor="middle">gets removed</text><text class="lbl" x="360" y="78" text-anchor="middle">VLAs optional</text><path class="line" d="M280 54 L286 54"/><polygon class="ah" points="293,54 285,49.5 285,58.5"/><rect class="box c56-s4" x="441" y="4" width="132" height="100" rx="10"/><text class="txt" x="507" y="44" text-anchor="middle">C17</text><text class="lbl" x="507" y="62" text-anchor="middle">defect fixes</text><text class="lbl" x="507" y="78" text-anchor="middle">(no removals)</text><path class="line" d="M427 54 L433 54"/><polygon class="ah" points="440,54 432,49.5 432,58.5"/><rect class="box c56-s5" x="588" y="4" width="132" height="100" rx="10"/><text class="txt" x="654" y="44" text-anchor="middle">C23</text><text class="lbl" x="654" y="62" text-anchor="middle">no K&amp;R definitions</text><text class="lbl" x="654" y="78" text-anchor="middle">bool is a keyword</text><path class="line" d="M574 54 L580 54"/><polygon class="ah" points="587,54 579,49.5 579,58.5"/></svg><p class="ds-deck__stepnote"><code>-std=c23</code>: six errors, starting with <code>unknown type name 'line'</code>. K&amp;R definitions are gone.</p></div>
+          </div>
+          <div class="ds-deck__callout">Each revision removes something different. Jump several at once and the failures pile up with no way to attribute them; one step with the full suite between makes each failure traceable.</div>
+          <p class="ds-deck__foot">The refactored <code>parser.c</code> compiles without a single diagnostic at all five levels (same compiler, <code>-Wall -Wextra</code>).</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="A New Compiler" data-section="Migrating Standards">
+          <p class="ds-deck__kicker">Migrating Standards and Compilers</p>
+          <h2>A New Compiler Is a Separate Migration</h2>
+          <ul class="ds-deck__small">
+            <li>Often more revealing than a new standard: it optimizes differently, so latent undefined behavior surfaces.</li>
+            <li>Week 36's lesson arrives as a build that works with GCC 9 and fails with GCC 14.</li>
+          </ul>
+<pre class="c56-gap">gcc -std=c17 -O2 -fsanitize=undefined …      <span class="cm"># run the suite under UBSan</span>
+clang -std=c17 -O2 …                          <span class="cm"># a second opinion</span>
+gcc -fanalyzer …                              <span class="cm"># week 35's static analysis</span></pre>
+          <div class="ds-deck__callout">Run the tests under sanitizers <b>before</b> the migration. A suite that passes at <code>-O0</code> on the old compiler and fails at <code>-O2</code> on the new one is usually reporting a bug that was always present.</div>
+        </section>
+
+        <!-- ============ TECHNICAL DEBT ============ -->
+        <section class="ds-deck__slide" data-title="Which Debt to Pay" data-section="Technical Debt">
+          <p class="ds-deck__kicker">Technical Debt</p>
+          <h2>Which Debt to Pay Down</h2>
+          <p class="ds-deck__small">Not all debt is worth repaying. The decision is an engineering judgment with four inputs:</p>
+          <table class="ds-deck__table">
+            <thead><tr><th>Ask</th><th>Pay it down when</th></tr></thead>
+            <tbody>
+              <tr><td>How often is this code changed?</td><td>Often. Untouched code costs nothing to leave.</td></tr>
+              <tr><td>How dangerous is it?</td><td>Memory safety and input handling first.</td></tr>
+              <tr><td>What does it block?</td><td>It is preventing work you need to do.</td></tr>
+              <tr><td>What does the fix risk?</td><td>The risk is lower than the status quo.</td></tr>
+            </tbody>
+          </table>
+          <div class="ds-deck__grid ds-deck__grid--2 c56-gap">
+            <div class="ds-deck__card c56-c"><strong><span class="c56-ok">Leave it</span></strong>A gnarly function nobody has edited in eight years, with no known defects.</div>
+            <div class="ds-deck__card c56-c"><strong><span class="c56-no">Fix it</span></strong>A <code>strcpy</code> on network input, even in code that is otherwise pristine.</div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="How to Pay It" data-section="Technical Debt">
+          <p class="ds-deck__kicker">Technical Debt</p>
+          <h2>How to Pay It</h2>
+          <div class="ds-deck__grid ds-deck__grid--2">
+            <div class="ds-deck__card"><span class="ds-deck__tag">sustainable</span><strong>The boy scout rule</strong>Improve slightly whatever you touch, as part of the work you were doing.</div>
+            <div class="ds-deck__card"><span class="ds-deck__tag">risky</span><strong>A rewrite as its own project</strong>Competes with features and usually loses; when it wins, it discards years of bug fixes for code that has never met a user.</div>
+          </div>
+          <p class="c56-lbl c56-gap">Record what you decide not to do, with the reason</p>
+          <div class="ds-deck__two c56-two">
+            <div><p class="ds-deck__small"><span class="c56-no">Noise</span></p>
+<pre class="c56-sm"><span class="cm">/* TODO: fix this */</span></pre></div>
+            <div><p class="ds-deck__small"><span class="c56-ok">Documentation</span></p>
+<pre class="c56-sm c56-wrap"><span class="cm">/* TODO: unbounded copy, but input is validated by the caller at parse.c:88; fix if that ever changes */</span></pre></div>
+          </div>
+        </section>
+
+        <!-- ============ WORKED EXAMPLE ============ -->
+        <section class="ds-deck__slide" data-title="Worked Example: As Found" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example · Modernizing a 1990s function</p>
+          <h2>The Code as Found</h2>
+          <div class="ds-deck__two c56-twoR">
+            <div>
+<pre class="c56-sm"><span class="cm">/* legacy.c — as found */</span>
+<span class="kw">#include</span> &lt;stdio.h&gt;
+<span class="kw">#include</span> &lt;stdlib.h&gt;
+<span class="kw">#include</span> &lt;string.h&gt;
+
+<span class="kw">char</span> buf[256];
+<span class="kw">int</span> count;
+</pre>
+              <p class="ds-deck__small c56-gap">It works, ships, and has no tests. The function itself follows on the next slide.</p>
+            </div>
+            <div class="ds-deck__grid ds-deck__grid--2">
+              <div class="ds-deck__card c56-c"><strong>K&amp;R definition</strong>No prototype; calls are not checked (week 11).</div>
+              <div class="ds-deck__card c56-c"><strong>Implicit <code>int</code></strong>The return type is not written.</div>
+              <div class="ds-deck__card c56-c"><strong>Two <code>strcpy</code> calls</strong>Unbounded copies (week 14).</div>
+              <div class="ds-deck__card c56-c"><strong>Global <code>buf</code></strong>Makes it non-reentrant (week 41).</div>
+              <div class="ds-deck__card c56-c"><strong><code>atoi</code></strong>Cannot report failure.</div>
+              <div class="ds-deck__card c56-c"><strong>Global <code>count</code></strong>A counter nobody asked for.</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="parse_record: Code Trace" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example · Step through the code · legacy.c, lines 9–38</p>
+          <h2><code class="c56-sp">parse_record("  name = 42  ", …)</code></h2>
+          <div class="ds-trace c56-side">
+            <div class="ds-deck__steps">
+<div class="ds-deck__step" data-line="1" data-vars="line=&quot;  name = 42  &quot;; count=0"><svg class="ds-svg c56-hl" viewBox="0 0 270 96" role="img" aria-label="The bytes of buf and where the pointers p and q point" style="max-width:270px"><text class="lbl c56-mono" x="0" y="12">buf</text><rect class="box-empty" x="5" y="18" width="20" height="26" rx="2"/><rect class="box-empty" x="25" y="18" width="20" height="26" rx="2"/><rect class="box-empty" x="45" y="18" width="20" height="26" rx="2"/><rect class="box-empty" x="65" y="18" width="20" height="26" rx="2"/><rect class="box-empty" x="85" y="18" width="20" height="26" rx="2"/><rect class="box-empty" x="105" y="18" width="20" height="26" rx="2"/><rect class="box-empty" x="125" y="18" width="20" height="26" rx="2"/><rect class="box-empty" x="145" y="18" width="20" height="26" rx="2"/><rect class="box-empty" x="165" y="18" width="20" height="26" rx="2"/><rect class="box-empty" x="185" y="18" width="20" height="26" rx="2"/><rect class="box-empty" x="205" y="18" width="20" height="26" rx="2"/><rect class="box-empty" x="225" y="18" width="20" height="26" rx="2"/><rect class="box-empty" x="245" y="18" width="20" height="26" rx="2"/><text class="c56-idx" x="15.0" y="56" text-anchor="middle">0</text><text class="c56-idx" x="135.0" y="56" text-anchor="middle">6</text><text class="c56-idx" x="255.0" y="56" text-anchor="middle">12</text></svg><p class="ds-deck__stepnote">The call: <code>line</code> points to the caller's copy of <code class="c56-sp">"  name = 42  "</code>.</p></div>
+<div class="ds-deck__step" data-line="9" data-vars="line=&quot;  name = 42  &quot;; count=0"><svg class="ds-svg c56-hl" viewBox="0 0 270 96" role="img" aria-label="The bytes of buf and where the pointers p and q point" style="max-width:270px"><text class="lbl c56-mono" x="0" y="12">buf</text><rect class="c56-hot" x="5" y="18" width="20" height="26" rx="2"/><text class="lbl" x="15.0" y="35" text-anchor="middle">·</text><rect class="c56-hot" x="25" y="18" width="20" height="26" rx="2"/><text class="lbl" x="35.0" y="35" text-anchor="middle">·</text><rect class="c56-hot" x="45" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="55.0" y="36" text-anchor="middle">n</text><rect class="c56-hot" x="65" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="75.0" y="36" text-anchor="middle">a</text><rect class="c56-hot" x="85" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="95.0" y="36" text-anchor="middle">m</text><rect class="c56-hot" x="105" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="115.0" y="36" text-anchor="middle">e</text><rect class="c56-hot" x="125" y="18" width="20" height="26" rx="2"/><text class="lbl" x="135.0" y="35" text-anchor="middle">·</text><rect class="c56-hot" x="145" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="155.0" y="36" text-anchor="middle">=</text><rect class="c56-hot" x="165" y="18" width="20" height="26" rx="2"/><text class="lbl" x="175.0" y="35" text-anchor="middle">·</text><rect class="c56-hot" x="185" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="195.0" y="36" text-anchor="middle">4</text><rect class="c56-hot" x="205" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="215.0" y="36" text-anchor="middle">2</text><rect class="c56-hot" x="225" y="18" width="20" height="26" rx="2"/><text class="lbl" x="235.0" y="35" text-anchor="middle">·</text><rect class="c56-hot" x="245" y="18" width="20" height="26" rx="2"/><text class="lbl" x="255.0" y="35" text-anchor="middle">·</text><text class="c56-idx" x="15.0" y="56" text-anchor="middle">0</text><text class="c56-idx" x="135.0" y="56" text-anchor="middle">6</text><text class="c56-idx" x="255.0" y="56" text-anchor="middle">12</text></svg><p class="ds-deck__stepnote"><code>strcpy</code> copies the line into the global <code>buf</code>, with no bound.</p></div>
+<div class="ds-deck__step" data-line="11" data-vars="p=buf+0; count=0"><svg class="ds-svg c56-hl" viewBox="0 0 270 96" role="img" aria-label="The bytes of buf and where the pointers p and q point" style="max-width:270px"><text class="lbl c56-mono" x="0" y="12">buf</text><rect class="box" x="5" y="18" width="20" height="26" rx="2"/><text class="lbl" x="15.0" y="35" text-anchor="middle">·</text><rect class="box" x="25" y="18" width="20" height="26" rx="2"/><text class="lbl" x="35.0" y="35" text-anchor="middle">·</text><rect class="box" x="45" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="55.0" y="36" text-anchor="middle">n</text><rect class="box" x="65" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="75.0" y="36" text-anchor="middle">a</text><rect class="box" x="85" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="95.0" y="36" text-anchor="middle">m</text><rect class="box" x="105" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="115.0" y="36" text-anchor="middle">e</text><rect class="box" x="125" y="18" width="20" height="26" rx="2"/><text class="lbl" x="135.0" y="35" text-anchor="middle">·</text><rect class="box" x="145" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="155.0" y="36" text-anchor="middle">=</text><rect class="box" x="165" y="18" width="20" height="26" rx="2"/><text class="lbl" x="175.0" y="35" text-anchor="middle">·</text><rect class="box" x="185" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="195.0" y="36" text-anchor="middle">4</text><rect class="box" x="205" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="215.0" y="36" text-anchor="middle">2</text><rect class="box" x="225" y="18" width="20" height="26" rx="2"/><text class="lbl" x="235.0" y="35" text-anchor="middle">·</text><rect class="box" x="245" y="18" width="20" height="26" rx="2"/><text class="lbl" x="255.0" y="35" text-anchor="middle">·</text><text class="c56-idx" x="15.0" y="56" text-anchor="middle">0</text><text class="c56-idx" x="135.0" y="56" text-anchor="middle">6</text><text class="c56-idx" x="255.0" y="56" text-anchor="middle">12</text><path class="line" d="M15 76 L15 67"/><polygon class="ah" points="15,60 10.5,68 19.5,68"/><text class="txt c56-mono c56-acc" x="15.0" y="92" text-anchor="middle">p</text></svg><p class="ds-deck__stepnote"><code>p</code> starts at the first byte of <code>buf</code>.</p></div>
+<div class="ds-deck__step" data-line="12" data-vars="p=buf+2; count=0"><svg class="ds-svg c56-hl" viewBox="0 0 270 96" role="img" aria-label="The bytes of buf and where the pointers p and q point" style="max-width:270px"><text class="lbl c56-mono" x="0" y="12">buf</text><rect class="c56-hot" x="5" y="18" width="20" height="26" rx="2"/><text class="lbl" x="15.0" y="35" text-anchor="middle">·</text><rect class="c56-hot" x="25" y="18" width="20" height="26" rx="2"/><text class="lbl" x="35.0" y="35" text-anchor="middle">·</text><rect class="box" x="45" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="55.0" y="36" text-anchor="middle">n</text><rect class="box" x="65" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="75.0" y="36" text-anchor="middle">a</text><rect class="box" x="85" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="95.0" y="36" text-anchor="middle">m</text><rect class="box" x="105" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="115.0" y="36" text-anchor="middle">e</text><rect class="box" x="125" y="18" width="20" height="26" rx="2"/><text class="lbl" x="135.0" y="35" text-anchor="middle">·</text><rect class="box" x="145" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="155.0" y="36" text-anchor="middle">=</text><rect class="box" x="165" y="18" width="20" height="26" rx="2"/><text class="lbl" x="175.0" y="35" text-anchor="middle">·</text><rect class="box" x="185" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="195.0" y="36" text-anchor="middle">4</text><rect class="box" x="205" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="215.0" y="36" text-anchor="middle">2</text><rect class="box" x="225" y="18" width="20" height="26" rx="2"/><text class="lbl" x="235.0" y="35" text-anchor="middle">·</text><rect class="box" x="245" y="18" width="20" height="26" rx="2"/><text class="lbl" x="255.0" y="35" text-anchor="middle">·</text><text class="c56-idx" x="15.0" y="56" text-anchor="middle">0</text><text class="c56-idx" x="135.0" y="56" text-anchor="middle">6</text><text class="c56-idx" x="255.0" y="56" text-anchor="middle">12</text><path class="line" d="M55 76 L55 67"/><polygon class="ah" points="55,60 50.5,68 59.5,68"/><text class="txt c56-mono c56-acc" x="55.0" y="92" text-anchor="middle">p</text></svg><p class="ds-deck__stepnote">Leading spaces are skipped: <code>p</code> now points to <code>n</code>.</p></div>
+<div class="ds-deck__step" data-line="14" data-vars="p=buf+2; q=buf+2; count=0"><svg class="ds-svg c56-hl" viewBox="0 0 270 96" role="img" aria-label="The bytes of buf and where the pointers p and q point" style="max-width:270px"><text class="lbl c56-mono" x="0" y="12">buf</text><rect class="box" x="5" y="18" width="20" height="26" rx="2"/><text class="lbl" x="15.0" y="35" text-anchor="middle">·</text><rect class="box" x="25" y="18" width="20" height="26" rx="2"/><text class="lbl" x="35.0" y="35" text-anchor="middle">·</text><rect class="box" x="45" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="55.0" y="36" text-anchor="middle">n</text><rect class="box" x="65" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="75.0" y="36" text-anchor="middle">a</text><rect class="box" x="85" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="95.0" y="36" text-anchor="middle">m</text><rect class="box" x="105" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="115.0" y="36" text-anchor="middle">e</text><rect class="box" x="125" y="18" width="20" height="26" rx="2"/><text class="lbl" x="135.0" y="35" text-anchor="middle">·</text><rect class="box" x="145" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="155.0" y="36" text-anchor="middle">=</text><rect class="box" x="165" y="18" width="20" height="26" rx="2"/><text class="lbl" x="175.0" y="35" text-anchor="middle">·</text><rect class="box" x="185" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="195.0" y="36" text-anchor="middle">4</text><rect class="box" x="205" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="215.0" y="36" text-anchor="middle">2</text><rect class="box" x="225" y="18" width="20" height="26" rx="2"/><text class="lbl" x="235.0" y="35" text-anchor="middle">·</text><rect class="box" x="245" y="18" width="20" height="26" rx="2"/><text class="lbl" x="255.0" y="35" text-anchor="middle">·</text><text class="c56-idx" x="15.0" y="56" text-anchor="middle">0</text><text class="c56-idx" x="135.0" y="56" text-anchor="middle">6</text><text class="c56-idx" x="255.0" y="56" text-anchor="middle">12</text><path class="line" d="M55 76 L55 67"/><polygon class="ah" points="55,60 50.5,68 59.5,68"/><text class="txt c56-mono c56-acc" x="55.0" y="92" text-anchor="middle">p q</text></svg><p class="ds-deck__stepnote"><code>q</code> starts where the name starts.</p></div>
+<div class="ds-deck__step" data-line="15" data-vars="p=buf+2; q=buf+7; count=0"><svg class="ds-svg c56-hl" viewBox="0 0 270 96" role="img" aria-label="The bytes of buf and where the pointers p and q point" style="max-width:270px"><text class="lbl c56-mono" x="0" y="12">buf</text><rect class="box" x="5" y="18" width="20" height="26" rx="2"/><text class="lbl" x="15.0" y="35" text-anchor="middle">·</text><rect class="box" x="25" y="18" width="20" height="26" rx="2"/><text class="lbl" x="35.0" y="35" text-anchor="middle">·</text><rect class="box" x="45" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="55.0" y="36" text-anchor="middle">n</text><rect class="box" x="65" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="75.0" y="36" text-anchor="middle">a</text><rect class="box" x="85" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="95.0" y="36" text-anchor="middle">m</text><rect class="box" x="105" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="115.0" y="36" text-anchor="middle">e</text><rect class="box" x="125" y="18" width="20" height="26" rx="2"/><text class="lbl" x="135.0" y="35" text-anchor="middle">·</text><rect class="c56-hot" x="145" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="155.0" y="36" text-anchor="middle">=</text><rect class="box" x="165" y="18" width="20" height="26" rx="2"/><text class="lbl" x="175.0" y="35" text-anchor="middle">·</text><rect class="box" x="185" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="195.0" y="36" text-anchor="middle">4</text><rect class="box" x="205" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="215.0" y="36" text-anchor="middle">2</text><rect class="box" x="225" y="18" width="20" height="26" rx="2"/><text class="lbl" x="235.0" y="35" text-anchor="middle">·</text><rect class="box" x="245" y="18" width="20" height="26" rx="2"/><text class="lbl" x="255.0" y="35" text-anchor="middle">·</text><text class="c56-idx" x="15.0" y="56" text-anchor="middle">0</text><text class="c56-idx" x="135.0" y="56" text-anchor="middle">6</text><text class="c56-idx" x="255.0" y="56" text-anchor="middle">12</text><path class="line" d="M55 76 L55 67"/><polygon class="ah" points="55,60 50.5,68 59.5,68"/><text class="txt c56-mono c56-acc" x="55.0" y="92" text-anchor="middle">p</text><path class="line" d="M155 76 L155 67"/><polygon class="ah" points="155,60 150.5,68 159.5,68"/><text class="txt c56-mono c56-acc" x="155.0" y="92" text-anchor="middle">q</text></svg><p class="ds-deck__stepnote"><code>q</code> walks to the <code>'='</code>, at index 7.</p></div>
+<div class="ds-deck__step" data-line="16" data-vars="p=buf+2; q=buf+7; count=0"><svg class="ds-svg c56-hl" viewBox="0 0 270 96" role="img" aria-label="The bytes of buf and where the pointers p and q point" style="max-width:270px"><text class="lbl c56-mono" x="0" y="12">buf</text><rect class="box" x="5" y="18" width="20" height="26" rx="2"/><text class="lbl" x="15.0" y="35" text-anchor="middle">·</text><rect class="box" x="25" y="18" width="20" height="26" rx="2"/><text class="lbl" x="35.0" y="35" text-anchor="middle">·</text><rect class="box" x="45" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="55.0" y="36" text-anchor="middle">n</text><rect class="box" x="65" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="75.0" y="36" text-anchor="middle">a</text><rect class="box" x="85" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="95.0" y="36" text-anchor="middle">m</text><rect class="box" x="105" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="115.0" y="36" text-anchor="middle">e</text><rect class="box" x="125" y="18" width="20" height="26" rx="2"/><text class="lbl" x="135.0" y="35" text-anchor="middle">·</text><rect class="c56-hot" x="145" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="155.0" y="36" text-anchor="middle">=</text><rect class="box" x="165" y="18" width="20" height="26" rx="2"/><text class="lbl" x="175.0" y="35" text-anchor="middle">·</text><rect class="box" x="185" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="195.0" y="36" text-anchor="middle">4</text><rect class="box" x="205" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="215.0" y="36" text-anchor="middle">2</text><rect class="box" x="225" y="18" width="20" height="26" rx="2"/><text class="lbl" x="235.0" y="35" text-anchor="middle">·</text><rect class="box" x="245" y="18" width="20" height="26" rx="2"/><text class="lbl" x="255.0" y="35" text-anchor="middle">·</text><text class="c56-idx" x="15.0" y="56" text-anchor="middle">0</text><text class="c56-idx" x="135.0" y="56" text-anchor="middle">6</text><text class="c56-idx" x="255.0" y="56" text-anchor="middle">12</text><path class="line" d="M55 76 L55 67"/><polygon class="ah" points="55,60 50.5,68 59.5,68"/><text class="txt c56-mono c56-acc" x="55.0" y="92" text-anchor="middle">p</text><path class="line" d="M155 76 L155 67"/><polygon class="ah" points="155,60 150.5,68 159.5,68"/><text class="txt c56-mono c56-acc" x="155.0" y="92" text-anchor="middle">q</text></svg><p class="ds-deck__stepnote"><code>*q</code> is not <code>0</code>, so an <code>'='</code> was found: no early return.</p></div>
+<div class="ds-deck__step" data-line="18" data-vars="p=buf+2; q=buf+7; count=0"><svg class="ds-svg c56-hl" viewBox="0 0 270 96" role="img" aria-label="The bytes of buf and where the pointers p and q point" style="max-width:270px"><text class="lbl c56-mono" x="0" y="12">buf</text><rect class="box" x="5" y="18" width="20" height="26" rx="2"/><text class="lbl" x="15.0" y="35" text-anchor="middle">·</text><rect class="box" x="25" y="18" width="20" height="26" rx="2"/><text class="lbl" x="35.0" y="35" text-anchor="middle">·</text><rect class="box" x="45" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="55.0" y="36" text-anchor="middle">n</text><rect class="box" x="65" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="75.0" y="36" text-anchor="middle">a</text><rect class="box" x="85" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="95.0" y="36" text-anchor="middle">m</text><rect class="box" x="105" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="115.0" y="36" text-anchor="middle">e</text><rect class="box" x="125" y="18" width="20" height="26" rx="2"/><text class="lbl" x="135.0" y="35" text-anchor="middle">·</text><rect class="c56-hot" x="145" y="18" width="20" height="26" rx="2"/><text class="c56-nul" x="155.0" y="35" text-anchor="middle">\0</text><rect class="box" x="165" y="18" width="20" height="26" rx="2"/><text class="lbl" x="175.0" y="35" text-anchor="middle">·</text><rect class="box" x="185" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="195.0" y="36" text-anchor="middle">4</text><rect class="box" x="205" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="215.0" y="36" text-anchor="middle">2</text><rect class="box" x="225" y="18" width="20" height="26" rx="2"/><text class="lbl" x="235.0" y="35" text-anchor="middle">·</text><rect class="box" x="245" y="18" width="20" height="26" rx="2"/><text class="lbl" x="255.0" y="35" text-anchor="middle">·</text><text class="c56-idx" x="15.0" y="56" text-anchor="middle">0</text><text class="c56-idx" x="135.0" y="56" text-anchor="middle">6</text><text class="c56-idx" x="255.0" y="56" text-anchor="middle">12</text><path class="line" d="M55 76 L55 67"/><polygon class="ah" points="55,60 50.5,68 59.5,68"/><text class="txt c56-mono c56-acc" x="55.0" y="92" text-anchor="middle">p</text><path class="line" d="M155 76 L155 67"/><polygon class="ah" points="155,60 150.5,68 159.5,68"/><text class="txt c56-mono c56-acc" x="155.0" y="92" text-anchor="middle">q</text></svg><p class="ds-deck__stepnote">The <code>'='</code> is overwritten with <code>0</code>. From <code>p</code>, the string is now <code>"name "</code>.</p></div>
+<div class="ds-deck__step" data-line="19" data-vars="p=buf+2; q=buf+7; i=5; count=0"><svg class="ds-svg c56-hl" viewBox="0 0 270 96" role="img" aria-label="The bytes of buf and where the pointers p and q point" style="max-width:270px"><text class="lbl c56-mono" x="0" y="12">buf</text><rect class="box" x="5" y="18" width="20" height="26" rx="2"/><text class="lbl" x="15.0" y="35" text-anchor="middle">·</text><rect class="box" x="25" y="18" width="20" height="26" rx="2"/><text class="lbl" x="35.0" y="35" text-anchor="middle">·</text><rect class="c56-hot" x="45" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="55.0" y="36" text-anchor="middle">n</text><rect class="c56-hot" x="65" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="75.0" y="36" text-anchor="middle">a</text><rect class="c56-hot" x="85" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="95.0" y="36" text-anchor="middle">m</text><rect class="c56-hot" x="105" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="115.0" y="36" text-anchor="middle">e</text><rect class="c56-hot" x="125" y="18" width="20" height="26" rx="2"/><text class="lbl" x="135.0" y="35" text-anchor="middle">·</text><rect class="box" x="145" y="18" width="20" height="26" rx="2"/><text class="c56-nul" x="155.0" y="35" text-anchor="middle">\0</text><rect class="box" x="165" y="18" width="20" height="26" rx="2"/><text class="lbl" x="175.0" y="35" text-anchor="middle">·</text><rect class="box" x="185" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="195.0" y="36" text-anchor="middle">4</text><rect class="box" x="205" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="215.0" y="36" text-anchor="middle">2</text><rect class="box" x="225" y="18" width="20" height="26" rx="2"/><text class="lbl" x="235.0" y="35" text-anchor="middle">·</text><rect class="box" x="245" y="18" width="20" height="26" rx="2"/><text class="lbl" x="255.0" y="35" text-anchor="middle">·</text><text class="c56-idx" x="15.0" y="56" text-anchor="middle">0</text><text class="c56-idx" x="135.0" y="56" text-anchor="middle">6</text><text class="c56-idx" x="255.0" y="56" text-anchor="middle">12</text><path class="line" d="M55 76 L55 67"/><polygon class="ah" points="55,60 50.5,68 59.5,68"/><text class="txt c56-mono c56-acc" x="55.0" y="92" text-anchor="middle">p</text><path class="line" d="M155 76 L155 67"/><polygon class="ah" points="155,60 150.5,68 159.5,68"/><text class="txt c56-mono c56-acc" x="155.0" y="92" text-anchor="middle">q</text></svg><p class="ds-deck__stepnote"><code>i</code> = 5: the length of <code>"name "</code>.</p></div>
+<div class="ds-deck__step" data-line="20" data-vars="p=buf+2; q=buf+7; i=4; count=0"><svg class="ds-svg c56-hl" viewBox="0 0 270 96" role="img" aria-label="The bytes of buf and where the pointers p and q point" style="max-width:270px"><text class="lbl c56-mono" x="0" y="12">buf</text><rect class="box" x="5" y="18" width="20" height="26" rx="2"/><text class="lbl" x="15.0" y="35" text-anchor="middle">·</text><rect class="box" x="25" y="18" width="20" height="26" rx="2"/><text class="lbl" x="35.0" y="35" text-anchor="middle">·</text><rect class="box" x="45" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="55.0" y="36" text-anchor="middle">n</text><rect class="box" x="65" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="75.0" y="36" text-anchor="middle">a</text><rect class="box" x="85" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="95.0" y="36" text-anchor="middle">m</text><rect class="box" x="105" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="115.0" y="36" text-anchor="middle">e</text><rect class="c56-hot" x="125" y="18" width="20" height="26" rx="2"/><text class="c56-nul" x="135.0" y="35" text-anchor="middle">\0</text><rect class="box" x="145" y="18" width="20" height="26" rx="2"/><text class="c56-nul" x="155.0" y="35" text-anchor="middle">\0</text><rect class="box" x="165" y="18" width="20" height="26" rx="2"/><text class="lbl" x="175.0" y="35" text-anchor="middle">·</text><rect class="box" x="185" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="195.0" y="36" text-anchor="middle">4</text><rect class="box" x="205" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="215.0" y="36" text-anchor="middle">2</text><rect class="box" x="225" y="18" width="20" height="26" rx="2"/><text class="lbl" x="235.0" y="35" text-anchor="middle">·</text><rect class="box" x="245" y="18" width="20" height="26" rx="2"/><text class="lbl" x="255.0" y="35" text-anchor="middle">·</text><text class="c56-idx" x="15.0" y="56" text-anchor="middle">0</text><text class="c56-idx" x="135.0" y="56" text-anchor="middle">6</text><text class="c56-idx" x="255.0" y="56" text-anchor="middle">12</text><path class="line" d="M55 76 L55 67"/><polygon class="ah" points="55,60 50.5,68 59.5,68"/><text class="txt c56-mono c56-acc" x="55.0" y="92" text-anchor="middle">p</text><path class="line" d="M155 76 L155 67"/><polygon class="ah" points="155,60 150.5,68 159.5,68"/><text class="txt c56-mono c56-acc" x="155.0" y="92" text-anchor="middle">q</text></svg><p class="ds-deck__stepnote">The trailing space becomes <code>0</code>; <code>i</code> = 4.</p></div>
+<div class="ds-deck__step" data-line="22" data-vars="p=buf+2; q=buf+7; i=4; out_name=&quot;name&quot;; count=0"><svg class="ds-svg c56-hl" viewBox="0 0 270 96" role="img" aria-label="The bytes of buf and where the pointers p and q point" style="max-width:270px"><text class="lbl c56-mono" x="0" y="12">buf</text><rect class="box" x="5" y="18" width="20" height="26" rx="2"/><text class="lbl" x="15.0" y="35" text-anchor="middle">·</text><rect class="box" x="25" y="18" width="20" height="26" rx="2"/><text class="lbl" x="35.0" y="35" text-anchor="middle">·</text><rect class="c56-hot" x="45" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="55.0" y="36" text-anchor="middle">n</text><rect class="c56-hot" x="65" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="75.0" y="36" text-anchor="middle">a</text><rect class="c56-hot" x="85" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="95.0" y="36" text-anchor="middle">m</text><rect class="c56-hot" x="105" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="115.0" y="36" text-anchor="middle">e</text><rect class="box" x="125" y="18" width="20" height="26" rx="2"/><text class="c56-nul" x="135.0" y="35" text-anchor="middle">\0</text><rect class="box" x="145" y="18" width="20" height="26" rx="2"/><text class="c56-nul" x="155.0" y="35" text-anchor="middle">\0</text><rect class="box" x="165" y="18" width="20" height="26" rx="2"/><text class="lbl" x="175.0" y="35" text-anchor="middle">·</text><rect class="box" x="185" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="195.0" y="36" text-anchor="middle">4</text><rect class="box" x="205" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="215.0" y="36" text-anchor="middle">2</text><rect class="box" x="225" y="18" width="20" height="26" rx="2"/><text class="lbl" x="235.0" y="35" text-anchor="middle">·</text><rect class="box" x="245" y="18" width="20" height="26" rx="2"/><text class="lbl" x="255.0" y="35" text-anchor="middle">·</text><text class="c56-idx" x="15.0" y="56" text-anchor="middle">0</text><text class="c56-idx" x="135.0" y="56" text-anchor="middle">6</text><text class="c56-idx" x="255.0" y="56" text-anchor="middle">12</text><path class="line" d="M55 76 L55 67"/><polygon class="ah" points="55,60 50.5,68 59.5,68"/><text class="txt c56-mono c56-acc" x="55.0" y="92" text-anchor="middle">p</text><path class="line" d="M155 76 L155 67"/><polygon class="ah" points="155,60 150.5,68 159.5,68"/><text class="txt c56-mono c56-acc" x="155.0" y="92" text-anchor="middle">q</text></svg><p class="ds-deck__stepnote"><code>strcpy</code> copies <code>"name"</code> to the caller, again with no bound.</p></div>
+<div class="ds-deck__step" data-line="24" data-vars="p=buf+2; q=buf+8; i=4; out_name=&quot;name&quot;; count=0"><svg class="ds-svg c56-hl" viewBox="0 0 270 96" role="img" aria-label="The bytes of buf and where the pointers p and q point" style="max-width:270px"><text class="lbl c56-mono" x="0" y="12">buf</text><rect class="box" x="5" y="18" width="20" height="26" rx="2"/><text class="lbl" x="15.0" y="35" text-anchor="middle">·</text><rect class="box" x="25" y="18" width="20" height="26" rx="2"/><text class="lbl" x="35.0" y="35" text-anchor="middle">·</text><rect class="box" x="45" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="55.0" y="36" text-anchor="middle">n</text><rect class="box" x="65" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="75.0" y="36" text-anchor="middle">a</text><rect class="box" x="85" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="95.0" y="36" text-anchor="middle">m</text><rect class="box" x="105" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="115.0" y="36" text-anchor="middle">e</text><rect class="box" x="125" y="18" width="20" height="26" rx="2"/><text class="c56-nul" x="135.0" y="35" text-anchor="middle">\0</text><rect class="box" x="145" y="18" width="20" height="26" rx="2"/><text class="c56-nul" x="155.0" y="35" text-anchor="middle">\0</text><rect class="box" x="165" y="18" width="20" height="26" rx="2"/><text class="lbl" x="175.0" y="35" text-anchor="middle">·</text><rect class="box" x="185" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="195.0" y="36" text-anchor="middle">4</text><rect class="box" x="205" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="215.0" y="36" text-anchor="middle">2</text><rect class="box" x="225" y="18" width="20" height="26" rx="2"/><text class="lbl" x="235.0" y="35" text-anchor="middle">·</text><rect class="box" x="245" y="18" width="20" height="26" rx="2"/><text class="lbl" x="255.0" y="35" text-anchor="middle">·</text><text class="c56-idx" x="15.0" y="56" text-anchor="middle">0</text><text class="c56-idx" x="135.0" y="56" text-anchor="middle">6</text><text class="c56-idx" x="255.0" y="56" text-anchor="middle">12</text><path class="line" d="M55 76 L55 67"/><polygon class="ah" points="55,60 50.5,68 59.5,68"/><text class="txt c56-mono c56-acc" x="55.0" y="92" text-anchor="middle">p</text><path class="line" d="M175 76 L175 67"/><polygon class="ah" points="175,60 170.5,68 179.5,68"/><text class="txt c56-mono c56-acc" x="175.0" y="92" text-anchor="middle">q</text></svg><p class="ds-deck__stepnote"><code>q</code> steps past the old <code>'='</code>.</p></div>
+<div class="ds-deck__step" data-line="25" data-vars="p=buf+2; q=buf+9; i=4; out_name=&quot;name&quot;; count=0"><svg class="ds-svg c56-hl" viewBox="0 0 270 96" role="img" aria-label="The bytes of buf and where the pointers p and q point" style="max-width:270px"><text class="lbl c56-mono" x="0" y="12">buf</text><rect class="box" x="5" y="18" width="20" height="26" rx="2"/><text class="lbl" x="15.0" y="35" text-anchor="middle">·</text><rect class="box" x="25" y="18" width="20" height="26" rx="2"/><text class="lbl" x="35.0" y="35" text-anchor="middle">·</text><rect class="box" x="45" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="55.0" y="36" text-anchor="middle">n</text><rect class="box" x="65" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="75.0" y="36" text-anchor="middle">a</text><rect class="box" x="85" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="95.0" y="36" text-anchor="middle">m</text><rect class="box" x="105" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="115.0" y="36" text-anchor="middle">e</text><rect class="box" x="125" y="18" width="20" height="26" rx="2"/><text class="c56-nul" x="135.0" y="35" text-anchor="middle">\0</text><rect class="box" x="145" y="18" width="20" height="26" rx="2"/><text class="c56-nul" x="155.0" y="35" text-anchor="middle">\0</text><rect class="c56-hot" x="165" y="18" width="20" height="26" rx="2"/><text class="lbl" x="175.0" y="35" text-anchor="middle">·</text><rect class="box" x="185" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="195.0" y="36" text-anchor="middle">4</text><rect class="box" x="205" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="215.0" y="36" text-anchor="middle">2</text><rect class="box" x="225" y="18" width="20" height="26" rx="2"/><text class="lbl" x="235.0" y="35" text-anchor="middle">·</text><rect class="box" x="245" y="18" width="20" height="26" rx="2"/><text class="lbl" x="255.0" y="35" text-anchor="middle">·</text><text class="c56-idx" x="15.0" y="56" text-anchor="middle">0</text><text class="c56-idx" x="135.0" y="56" text-anchor="middle">6</text><text class="c56-idx" x="255.0" y="56" text-anchor="middle">12</text><path class="line" d="M55 76 L55 67"/><polygon class="ah" points="55,60 50.5,68 59.5,68"/><text class="txt c56-mono c56-acc" x="55.0" y="92" text-anchor="middle">p</text><path class="line" d="M195 76 L195 67"/><polygon class="ah" points="195,60 190.5,68 199.5,68"/><text class="txt c56-mono c56-acc" x="195.0" y="92" text-anchor="middle">q</text></svg><p class="ds-deck__stepnote">Spaces are skipped: <code>q</code> points to <code>'4'</code>.</p></div>
+<div class="ds-deck__step" data-line="26" data-vars="p=buf+2; q=buf+9; i=4; out_name=&quot;name&quot;; *out_value=42; count=0"><svg class="ds-svg c56-hl" viewBox="0 0 270 96" role="img" aria-label="The bytes of buf and where the pointers p and q point" style="max-width:270px"><text class="lbl c56-mono" x="0" y="12">buf</text><rect class="box" x="5" y="18" width="20" height="26" rx="2"/><text class="lbl" x="15.0" y="35" text-anchor="middle">·</text><rect class="box" x="25" y="18" width="20" height="26" rx="2"/><text class="lbl" x="35.0" y="35" text-anchor="middle">·</text><rect class="box" x="45" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="55.0" y="36" text-anchor="middle">n</text><rect class="box" x="65" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="75.0" y="36" text-anchor="middle">a</text><rect class="box" x="85" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="95.0" y="36" text-anchor="middle">m</text><rect class="box" x="105" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="115.0" y="36" text-anchor="middle">e</text><rect class="box" x="125" y="18" width="20" height="26" rx="2"/><text class="c56-nul" x="135.0" y="35" text-anchor="middle">\0</text><rect class="box" x="145" y="18" width="20" height="26" rx="2"/><text class="c56-nul" x="155.0" y="35" text-anchor="middle">\0</text><rect class="box" x="165" y="18" width="20" height="26" rx="2"/><text class="lbl" x="175.0" y="35" text-anchor="middle">·</text><rect class="c56-hot" x="185" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="195.0" y="36" text-anchor="middle">4</text><rect class="c56-hot" x="205" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="215.0" y="36" text-anchor="middle">2</text><rect class="box" x="225" y="18" width="20" height="26" rx="2"/><text class="lbl" x="235.0" y="35" text-anchor="middle">·</text><rect class="box" x="245" y="18" width="20" height="26" rx="2"/><text class="lbl" x="255.0" y="35" text-anchor="middle">·</text><text class="c56-idx" x="15.0" y="56" text-anchor="middle">0</text><text class="c56-idx" x="135.0" y="56" text-anchor="middle">6</text><text class="c56-idx" x="255.0" y="56" text-anchor="middle">12</text><path class="line" d="M55 76 L55 67"/><polygon class="ah" points="55,60 50.5,68 59.5,68"/><text class="txt c56-mono c56-acc" x="55.0" y="92" text-anchor="middle">p</text><path class="line" d="M195 76 L195 67"/><polygon class="ah" points="195,60 190.5,68 199.5,68"/><text class="txt c56-mono c56-acc" x="195.0" y="92" text-anchor="middle">q</text></svg><p class="ds-deck__stepnote"><code>atoi("42  ")</code> = 42. For <code>"abc"</code> it would also return quietly: 0.</p></div>
+<div class="ds-deck__step" data-line="28" data-vars="p=buf+2; q=buf+9; i=4; out_name=&quot;name&quot;; *out_value=42; count=1"><svg class="ds-svg c56-hl" viewBox="0 0 270 96" role="img" aria-label="The bytes of buf and where the pointers p and q point" style="max-width:270px"><text class="lbl c56-mono" x="0" y="12">buf</text><rect class="box" x="5" y="18" width="20" height="26" rx="2"/><text class="lbl" x="15.0" y="35" text-anchor="middle">·</text><rect class="box" x="25" y="18" width="20" height="26" rx="2"/><text class="lbl" x="35.0" y="35" text-anchor="middle">·</text><rect class="box" x="45" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="55.0" y="36" text-anchor="middle">n</text><rect class="box" x="65" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="75.0" y="36" text-anchor="middle">a</text><rect class="box" x="85" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="95.0" y="36" text-anchor="middle">m</text><rect class="box" x="105" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="115.0" y="36" text-anchor="middle">e</text><rect class="box" x="125" y="18" width="20" height="26" rx="2"/><text class="c56-nul" x="135.0" y="35" text-anchor="middle">\0</text><rect class="box" x="145" y="18" width="20" height="26" rx="2"/><text class="c56-nul" x="155.0" y="35" text-anchor="middle">\0</text><rect class="box" x="165" y="18" width="20" height="26" rx="2"/><text class="lbl" x="175.0" y="35" text-anchor="middle">·</text><rect class="box" x="185" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="195.0" y="36" text-anchor="middle">4</text><rect class="box" x="205" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="215.0" y="36" text-anchor="middle">2</text><rect class="box" x="225" y="18" width="20" height="26" rx="2"/><text class="lbl" x="235.0" y="35" text-anchor="middle">·</text><rect class="box" x="245" y="18" width="20" height="26" rx="2"/><text class="lbl" x="255.0" y="35" text-anchor="middle">·</text><text class="c56-idx" x="15.0" y="56" text-anchor="middle">0</text><text class="c56-idx" x="135.0" y="56" text-anchor="middle">6</text><text class="c56-idx" x="255.0" y="56" text-anchor="middle">12</text><path class="line" d="M55 76 L55 67"/><polygon class="ah" points="55,60 50.5,68 59.5,68"/><text class="txt c56-mono c56-acc" x="55.0" y="92" text-anchor="middle">p</text><path class="line" d="M195 76 L195 67"/><polygon class="ah" points="195,60 190.5,68 199.5,68"/><text class="txt c56-mono c56-acc" x="195.0" y="92" text-anchor="middle">q</text></svg><p class="ds-deck__stepnote">The global counter goes up. Nobody asked for it.</p></div>
+<div class="ds-deck__step" data-line="29" data-vars="out_name=&quot;name&quot;; *out_value=42; count=1; return=1"><svg class="ds-svg c56-hl" viewBox="0 0 270 96" role="img" aria-label="The bytes of buf and where the pointers p and q point" style="max-width:270px"><text class="lbl c56-mono" x="0" y="12">buf</text><rect class="box" x="5" y="18" width="20" height="26" rx="2"/><text class="lbl" x="15.0" y="35" text-anchor="middle">·</text><rect class="box" x="25" y="18" width="20" height="26" rx="2"/><text class="lbl" x="35.0" y="35" text-anchor="middle">·</text><rect class="box" x="45" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="55.0" y="36" text-anchor="middle">n</text><rect class="box" x="65" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="75.0" y="36" text-anchor="middle">a</text><rect class="box" x="85" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="95.0" y="36" text-anchor="middle">m</text><rect class="box" x="105" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="115.0" y="36" text-anchor="middle">e</text><rect class="box" x="125" y="18" width="20" height="26" rx="2"/><text class="c56-nul" x="135.0" y="35" text-anchor="middle">\0</text><rect class="box" x="145" y="18" width="20" height="26" rx="2"/><text class="c56-nul" x="155.0" y="35" text-anchor="middle">\0</text><rect class="box" x="165" y="18" width="20" height="26" rx="2"/><text class="lbl" x="175.0" y="35" text-anchor="middle">·</text><rect class="box" x="185" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="195.0" y="36" text-anchor="middle">4</text><rect class="box" x="205" y="18" width="20" height="26" rx="2"/><text class="txt c56-mono" x="215.0" y="36" text-anchor="middle">2</text><rect class="box" x="225" y="18" width="20" height="26" rx="2"/><text class="lbl" x="235.0" y="35" text-anchor="middle">·</text><rect class="box" x="245" y="18" width="20" height="26" rx="2"/><text class="lbl" x="255.0" y="35" text-anchor="middle">·</text><text class="c56-idx" x="15.0" y="56" text-anchor="middle">0</text><text class="c56-idx" x="135.0" y="56" text-anchor="middle">6</text><text class="c56-idx" x="255.0" y="56" text-anchor="middle">12</text></svg><p class="ds-deck__stepnote">It returns 1. The value pinned for this input: <code>1, "name", 42</code>.</p></div>
+            </div>
+<pre class="ds-trace__code">parse_record(line, out_name, out_value)
+<span class="kw">char</span> *line;
+<span class="kw">char</span> *out_name;
+<span class="kw">int</span> *out_value;
+{
+    <span class="kw">char</span> *p, *q;
+    <span class="kw">int</span> i;
+
+    strcpy(buf, line);
+
+    p = buf;
+    <span class="kw">while</span> (*p == ' ' || *p == '\t') p++;
+
+    q = p;
+    <span class="kw">while</span> (*q != '=' &amp;&amp; *q != 0) q++;
+    <span class="kw">if</span> (*q == 0) <span class="kw">return</span> 0;
+
+    *q = 0;
+    i = strlen(p);
+    <span class="kw">while</span> (i &gt; 0 &amp;&amp; (p[i-1] == ' ' || p[i-1] == '\t')) { p[i-1] = 0; i--; }
+
+    strcpy(out_name, p);
+
+    q++;
+    <span class="kw">while</span> (*q == ' ' || *q == '\t') q++;
+    *out_value = atoi(q);
+
+    count++;
+    <span class="kw">return</span> 1;
+}</pre>
+            <div class="ds-trace__col">
+              <div class="ds-trace__vars"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Step 1: Find Out What It Does" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example · Step 1</p>
+          <h2>Step 1: Find Out What It Does</h2>
+          <div class="ds-deck__two c56-twoL">
+<pre class="c56-xs"><span class="cm">/* characterize.c — generates the assertions */</span>
+<span class="kw">#include</span> &lt;stdio.h&gt;
+<span class="kw">#include</span> &lt;string.h&gt;
+
+<span class="kw">int</span> parse_record();                 <span class="cm">/* no prototype exists yet */</span>
+
+<span class="kw">int</span> main(<span class="kw">void</span>)
+{
+    <span class="kw">const</span> <span class="kw">char</span> *inputs[] = {
+        "timeout = 30", "  name = 42  ", "key=7", "noequals",
+        "= 5", "empty =", "x = abc", "x = 99999999999", ""
+    };
+
+    <span class="kw">for</span> (<span class="kw">size_t</span> i = 0; i &lt; <span class="kw">sizeof</span> inputs / <span class="kw">sizeof</span> inputs[0]; i++) {
+        <span class="kw">char</span> name[256] = { 0 };
+        <span class="kw">int</span>  value = -999;
+        <span class="kw">char</span> copy[256];
+        snprintf(copy, <span class="kw">sizeof</span> copy, "%s", inputs[i]);
+
+        <span class="kw">int</span> rc = parse_record(copy, name, &amp;value);
+        printf("CHECK_PARSE(\"%s\", %d, \"%s\", %d);\n",
+               inputs[i], rc, name, value);
+    }
+    <span class="kw">return</span> 0;
+}</pre>
+            <ul class="ds-deck__small">
+              <li>Nine inputs, chosen to reach every branch: spaces, no <code>'='</code>, an empty name, no value, a non-number, an overflow, an empty line.</li>
+              <li>The program does not judge the results. It prints them <b>as C source</b>: the assertions write themselves.</li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Step 1: The Pinned Behavior" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example · Step 1</p>
+          <h2>Step 1: The Pinned Behavior</h2>
+<pre class="c56-sm">gcc -w -o characterize characterize.c legacy.c &amp;&amp; ./characterize &gt; pinned.h</pre>
+          <p class="c56-lbl c56-gap">pinned.h</p>
+<pre class="c56-con">CHECK_PARSE("timeout = 30", 1, "timeout", 30);
+CHECK_PARSE("  name = 42  ", 1, "name", 42);
+CHECK_PARSE("key=7", 1, "key", 7);
+CHECK_PARSE("noequals", 0, "", -999);
+CHECK_PARSE("= 5", 1, "", 5);            <span class="cm">/* an empty name is accepted */</span>
+CHECK_PARSE("empty =", 1, "empty", 0);   <span class="cm">/* missing value becomes 0 */</span>
+CHECK_PARSE("x = abc", 1, "x", 0);       <span class="cm">/* atoi cannot say "not a number" */</span>
+CHECK_PARSE("x = 99999999999", 1, "x", …);
+CHECK_PARSE("", 0, "", -999);</pre>
+          <ul class="ds-deck__small c56-gap">
+            <li>Three of those are wrong. <b>Pin them anyway:</b> the goal now is a refactoring, and mixing in behavior changes destroys the ability to attribute a failure.</li>
+          </ul>
+          <p class="ds-deck__foot">Real output (comments as in the notes). The <code>…</code> depends on the C library: <code>atoi</code> on a value out of range is undefined; this Windows run printed 2147483647.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Step 2: A Prototype and a Harness" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example · Step 2</p>
+          <h2>Step 2: A Prototype and a Test Harness</h2>
+          <p class="c56-lbl">legacy.h</p>
+<pre class="c56-sm"><span class="cm">/* legacy.h */</span>
+<span class="kw">#ifndef</span> LEGACY_H
+<span class="kw">#define</span> LEGACY_H
+<span class="kw">int</span> parse_record(<span class="kw">char</span> *line, <span class="kw">char</span> *out_name, <span class="kw">int</span> *out_value);
+<span class="kw">#endif</span></pre>
+          <p class="c56-lbl c56-gap">test_legacy.c: main</p>
+<pre class="c56-sm"><span class="kw">int</span> main(<span class="kw">void</span>)
+{
+    <span class="kw">#include</span> "pinned.h"
+    printf("%d checks, %d failed\n", checks, failures);
+    <span class="kw">return</span> failures == 0 ? EXIT_SUCCESS : EXIT_FAILURE;
+}</pre>
+          <ul class="ds-deck__small c56-gap">
+            <li><code>CHECK_PARSE</code> is a macro: it calls <code>parse_record</code> on a copy of the input, compares the return value, the name and the number, and prints a <code>FAIL</code> line on a mismatch.</li>
+            <li><code>#include "pinned.h"</code> inside <code>main</code> pastes the nine generated calls there.</li>
+            <li>Against the legacy code: <code>9 checks, 0 failed</code>. The harness itself is now tested.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Step 3: One Change at a Time" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example · Step 3 · Step by step</p>
+          <h2>Step 3: Modernize, One Change at a Time</h2>
+          <p class="ds-deck__small">Run the tests after every single step.</p>
+          <div class="ds-deck__steps c56-steps2">
+            <div class="ds-deck__step"><pre class="c56-sm"><span class="cm">/* 1. a prototype-style definition — behavior identical */</span>
+<span class="kw">int</span> parse_record(<span class="kw">char</span> *line, <span class="kw">char</span> *out_name, <span class="kw">int</span> *out_value)</pre><p class="ds-deck__stepnote">Behavior identical; the compiler can now check every call.</p></div>
+            <div class="ds-deck__step"><pre class="c56-sm"><span class="cm">/* 2. mark file-local helpers static, remove the unused global counter */</span></pre><p class="ds-deck__stepnote">File-local helpers become <code>static</code>; the unused counter goes.</p></div>
+            <div class="ds-deck__step"><pre class="c56-sm"><span class="cm">/* 3. bound the copies: the first real defect fixed */</span>
+snprintf(buf, <span class="kw">sizeof</span> buf, "%s", line);</pre><p class="ds-deck__stepnote">The first real defect fixed: the copy cannot run past <code>buf</code>.</p></div>
+            <div class="ds-deck__step"><pre class="c56-sm"><span class="cm">/* 4. remove the global buffer — the function becomes reentrant.</span>
+<span class="cm">      This changes the SIGNATURE, so callers must be updated. */</span>
+<span class="kw">int</span> parse_record(<span class="kw">const</span> <span class="kw">char</span> *line, <span class="kw">char</span> *out_name, <span class="kw">size_t</span> name_size,
+                 <span class="kw">int</span> *out_value);</pre><p class="ds-deck__stepnote">Reentrant now. The <b>signature</b> changes, so the callers change in this step.</p></div>
+            <div class="ds-deck__step"><pre class="c56-sm c56-wrap"><span class="cm">/* 5. replace atoi with strtol, but KEEP the pinned behavior for now:</span>
+<span class="cm">      report 0 on failure exactly as before, and record the intent */</span>
+<span class="kw">long</span> v;
+*out_value = parse_long(value_start, &amp;v) ? (<span class="kw">int</span>)v : 0;   <span class="cm">/* TODO: reject */</span></pre><p class="ds-deck__stepnote"><code>strtol</code> could reject a bad value, but 0 is what the tests pin: changing it is a separate commit.</p></div>
+          </div>
+          <div class="ds-deck__callout">Step 5 is the discipline in miniature: the tool that could fix the bug is already in place, but the fix waits for its own commit and its own review.</div>
+          <p class="ds-deck__foot">Order: prototype → <code>static</code> → bounded copy → no global buffer → <code>strtol</code>. The tests run after each one.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="The Result" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example · The result</p>
+          <h2>The Result: <code>parser.h</code> and <code>parser.c</code></h2>
+          <p class="c56-lbl">parser.h: writing down the prototype is most of the change</p>
+<pre class="c56-sm"><span class="cm">/* Parse "name=value" out of line. Writes at most name_size bytes to out_name</span>
+<span class="cm">   (always terminated) and the number to out_value. Returns false and leaves</span>
+<span class="cm">   the outputs untouched if the line does not parse. */</span>
+<span class="kw">bool</span> parse_record(<span class="kw">const</span> <span class="kw">char</span> *line, <span class="kw">char</span> *out_name, <span class="kw">size_t</span> name_size,
+                  <span class="kw">int</span> *out_value);</pre>
+          <div class="ds-deck__two c56-two c56-gap">
+            <div>
+              <p class="c56-lbl">parser.c: too long is refused, not truncated</p>
+<pre class="c56-xs c56-wrap">    <span class="kw">char</span> work[LINE_MAX_LEN];
+    <span class="kw">if</span> ((<span class="kw">size_t</span>)snprintf(work, <span class="kw">sizeof</span> work, "%s", line) &gt;= <span class="kw">sizeof</span> work) {
+        <span class="kw">return</span> <span class="kw">false</span>;                       <span class="cm">/* too long: refuse, not truncate */</span>
+    }</pre>
+            </div>
+            <div>
+              <p class="c56-lbl">parser.c: the pinned behavior, recorded</p>
+<pre class="c56-xs c56-wrap">    <span class="kw">long</span> v;
+    <span class="cm">/* TODO(#412): pinned legacy behavior — a malformed value yields 0.</span>
+<span class="cm">       Changing this to a rejection is a separate, reviewed change. */</span>
+    *out_value = parse_long(value_text, &amp;v) ? (<span class="kw">int</span>)v : 0;</pre>
+            </div>
+          </div>
+          <p class="ds-deck__foot">Also new: <code>static</code> helpers <code>skip_space</code>, <code>trim_trailing</code>, <code>parse_long</code> (<code>strtol</code> with <code>errno</code>); no globals, so it is safe to call from two threads.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="The Same Assertions" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example · The result</p>
+          <h2>The Same Assertions, a New Parser</h2>
+          <p class="ds-deck__small"><code>pinned.h</code> is <b>not</b> regenerated: it still records what the legacy code did. Only one line of the macro changes:</p>
+          <p class="c56-lbl">test_legacy.c</p>
+<pre class="c56-xs">    <span class="kw">int</span> rc = parse_record(line, name, &amp;value);                         \</pre>
+          <p class="c56-lbl c56-gap">test_parser.c</p>
+<pre class="c56-xs">    <span class="kw">int</span> rc = parse_record(line, name, <span class="kw">sizeof</span> name, &amp;value) ? 1 : 0;     \</pre>
+<pre class="c56-sm c56-gap">gcc -std=c17 -Wall -Wextra -Wstrict-prototypes -Wold-style-definition \
+    -g -fsanitize=address,undefined -o test_parser test_parser.c parser.c
+./test_parser</pre>
+          <p class="c56-lbl c56-gap">Output (from the notes, Linux)</p>
+<pre class="c56-con">9 checks, 0 failed</pre>
+          <p class="ds-deck__foot">On Windows, where <code>long</code> is 32 bits, this run reports one failure: <code>"x = 99999999999"</code> was pinned at 2147483647 but now gives 0, because <code>strtol</code> reports <code>ERANGE</code>. The input whose result was undefined is the one that differs.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Step 4: Fix the Behavior Separately" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example · Step 4</p>
+          <h2>Step 4: Now Fix the Behavior, Separately</h2>
+          <div class="c56-fig"><svg class="ds-svg c56-hl" viewBox="0 0 720 92" role="img" aria-label="Two commits: first a behavior-preserving modernization, then a single behavior change" style="max-width:700px"><rect class="box" x="0" y="8" width="170" height="76" rx="10"/><text class="txt c56-mono" x="85" y="43" text-anchor="middle">legacy.c</text><text class="lbl" x="85" y="61" text-anchor="middle">untested, 1990s</text><path class="line" d="M172 46 L221 46"/><polygon class="ah" points="228,46 220,41.5 220,50.5"/><rect class="box" x="230" y="8" width="220" height="76" rx="10"/><text class="txt c56-mono" x="340" y="36" text-anchor="middle">commit 1</text><text class="lbl" x="340" y="54" text-anchor="middle">modernize</text><text class="lbl" x="340" y="70" text-anchor="middle">same behavior: 9/9</text><path class="line" d="M452 46 L491 46"/><polygon class="ah" points="498,46 490,41.5 490,50.5"/><rect class="box" x="500" y="8" width="220" height="76" rx="10"/><text class="txt c56-mono" x="610" y="36" text-anchor="middle">commit 2</text><text class="lbl" x="610" y="54" text-anchor="middle">reject bad values</text><text class="lbl" x="610" y="70" text-anchor="middle">2 assertions updated</text></svg></div>
+<pre class="c56-sm c56-gap">git commit -m "Modernize parse_record without changing behavior"
+git commit -m "Reject malformed values instead of returning 0
+
+parse_record() returned 0 for 'x = abc', indistinguishable from
+'x = 0'. Callers cannot detect the difference. Now returns false.
+
+Updates the two pinned tests that encoded the old behavior, and the
+three call sites that relied on it. Closes <span class="cm">#412."</span></pre>
+          <ul class="ds-deck__small c56-gap">
+            <li>The first commit is provably behavior-preserving and can be reviewed quickly.</li>
+            <li>The second changes exactly one thing, names the affected callers, and can be reverted alone.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Prove a Step Changed Nothing" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example · Prove a step changed nothing</p>
+          <h2>Prove a Step Changed Nothing</h2>
+<pre>gcc -O2 -S before.c -o before.s
+gcc -O2 -S after.c  -o after.s
+diff before.s after.s &amp;&amp; echo "identical machine code"</pre>
+          <ul class="ds-deck__small c56-gap">
+            <li>Step 1, converting the K&amp;R definition to a prototype, typically leaves the assembly identical.</li>
+            <li>Tried here: <code>before.c</code> is <code>legacy.c</code>, <code>after.c</code> has <code>int parse_record(char *line, char *out_name, int *out_value)</code>.</li>
+          </ul>
+          <p class="c56-lbl c56-gap">diff before.s after.s (clang 21, <code>-std=c89 -O2 -g0</code>; shortened)</p>
+<pre class="c56-con">7c7
+&lt; 	.file	"before.c"
+---
+&gt; 	.file	"after.c"</pre>
+          <p class="ds-deck__foot">Only the file name differs (and the temporary object name in a later directive); not one instruction changed.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Then Migrate the Standard" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example · Then migrate the standard</p>
+          <h2>Then Migrate the Standard</h2>
+<pre class="c56-sm">for std in c89 c99 c11 c17 c23; do
+    printf "%-5s " $std
+    gcc -std=$std -Wall -Wextra -o /tmp/t test_parser.c parser.c 2&gt;&amp;1 \
+        | head -1 || true
+    /tmp/t &gt;/dev/null &amp;&amp; echo "pass" || echo "FAIL"
+done</pre>
+          <table class="ds-deck__table c56-tight c56-gap">
+            <thead><tr><th><code>-std</code></th><th><code>legacy.c</code> (as found)</th><th><code>parser.c</code> (refactored)</th></tr></thead>
+            <tbody>
+              <tr><td>c89</td><td><span class="c56-w">warning</span>: K&amp;R definition deprecated</td><td><span class="c56-ok">clean</span></td></tr>
+              <tr><td>c99 · c11 · c17</td><td><span class="c56-e">error</span>: implicit <code>int</code></td><td><span class="c56-ok">clean</span></td></tr>
+              <tr><td>c23</td><td><span class="c56-e">6 errors</span>: <code>unknown type name 'line'</code> …</td><td><span class="c56-ok">clean</span></td></tr>
+            </tbody>
+          </table>
+          <p class="ds-deck__foot">Compiled with Clang 21. The refactored version passing the tests at every level is the practical measure of having modernized it.</p>
+        </section>
+
+        <!-- ============ COMMON MISTAKES ============ -->
+        <section class="ds-deck__slide" data-title="Common Mistakes: Several Standards at Once" data-section="Common Mistakes">
+          <p class="ds-deck__kicker">Common Mistakes</p>
+          <h2>Migrating Several Standards at Once</h2>
+          <div class="ds-deck__two c56-two">
+            <div>
+              <p class="c56-lbl"><span class="c56-no">Wrong</span>: <code>-std=c89</code> straight to <code>-std=c23</code></p>
+<pre class="c56-con c56-xs">legacy.c:9:14: <span class="c56-e">error</span>: unknown type name 'line'
+legacy.c:9:20: <span class="c56-e">error</span>: unknown type name 'out_name'
+legacy.c:9:30: <span class="c56-e">error</span>: unknown type name 'out_value'
+legacy.c:9:1: <span class="c56-e">error</span>: a type specifier is required for all declarations
+legacy.c:9:40: <span class="c56-e">error</span>: expected ';' after top level declarator
+legacy.c:13:1: <span class="c56-e">error</span>: expected identifier or '('
+6 errors generated.</pre>
+            </div>
+            <div>
+              <p class="c56-lbl"><span class="c56-ok">Fix</span>: one step, <code>-std=c99</code></p>
+<pre class="c56-con c56-xs">legacy.c:9:1: <span class="c56-e">error</span>: type specifier missing, defaults to 'int'; ISO C99 and later do not support implicit int [-Wimplicit-int]
+    9 | parse_record(line, out_name, out_value)
+      | ^
+      | int</pre>
+            </div>
+          </div>
+          <ul class="ds-deck__small c56-gap">
+            <li>Six errors that name neither cause: the parser no longer knows what a K&amp;R definition is.</li>
+            <li>One step: one error, the cause in its text, and the fix under the caret.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Common Mistakes" data-section="Common Mistakes">
+          <p class="ds-deck__kicker">Common Mistakes</p>
+          <h2>More Common Mistakes</h2>
+          <table class="ds-deck__table c56-tight">
+            <thead><tr><th>Mistake</th><th>What happens</th><th>Fix</th></tr></thead>
+            <tbody>
+              <tr><td>Refactoring without tests</td><td>You cannot tell a refactor from a rewrite</td><td>Characterize first.</td></tr>
+              <tr><td>Fixing bugs while refactoring</td><td>A failing test names no cause</td><td>Pin, refactor, then fix.</td></tr>
+              <tr><td>A rewrite instead of incremental change</td><td>Years of fixes discarded</td><td>Refactor in place.</td></tr>
+              <tr><td>Deleting code you do not understand</td><td>Reintroduces an old defect</td><td><code>git log -S</code> (week 43).</td></tr>
+              <tr><td>No sanitizers before migrating</td><td>A new compiler surfaces old UB</td><td>UBSan on the old compiler first.</td></tr>
+              <tr><td>Modernizing code nobody touches</td><td>Risk with no return</td><td>Prioritize by change frequency and danger.</td></tr>
+              <tr><td>A TODO with no reason</td><td>Noise nobody can act on</td><td>State the condition and the constraint.</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <!-- ============ TRY IT ============ -->
+        <section class="ds-deck__slide" data-title="Try It: Characterize" data-section="Try It">
+          <p class="ds-deck__kicker">Try It</p>
+          <h2>Try It: Characterize Four More Inputs</h2>
+<pre class="c56-xs"><span class="kw">#include</span> &lt;stdio.h&gt;
+<span class="kw">int</span> parse_record();                 <span class="cm">/* no prototype exists yet */</span>
+
+<span class="kw">int</span> main(<span class="kw">void</span>)
+{
+    <span class="kw">const</span> <span class="kw">char</span> *inputs[] = { "a = 5 = 6", "\tk\t=\t-3", "  =", "n = 7x" };
+    <span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; 4; i++) {
+        <span class="kw">char</span> line[256], name[256] = { 0 };
+        <span class="kw">int</span> value = -999;
+        snprintf(line, <span class="kw">sizeof</span> line, "%s", inputs[i]);
+        <span class="kw">int</span> rc = parse_record(line, name, &amp;value);
+        printf("%d [%s] %d\n", rc, name, value);
+    }
+    <span class="kw">return</span> 0;
+}</pre>
+          <ol class="ds-deck__small c56-gap">
+            <li>What does the program print, linked with the legacy <code>parse_record</code>?</li>
+            <li>Which lines would you pin with a “questionable” comment?</li>
+          </ol>
+          <details class="ds-deck__answers">
+            <summary>Show answers</summary>
+            <ol>
+              <li><code>1 [a] 5</code>, <code>1 [k] -3</code>, <code>1 [] 0</code>, <code>1 [n] 7</code> (compiled and run).</li>
+              <li><code>"  ="</code> (empty name, value 0), <code>"n = 7x"</code> and <code>"a = 5 = 6"</code> (the rest is silently ignored).</li>
+            </ol>
+          </details>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Try It: Debt and Migration" data-section="Try It">
+          <p class="ds-deck__kicker">Try It</p>
+          <h2>Try It: Debt and Migration</h2>
+          <ol class="ds-deck__small">
+            <li>Two candidates, one afternoon: a 300-line function untouched since 2017, or an <code>sprintf</code> into a fixed buffer on a request header. Which one?</li>
+            <li>At which <code>-std</code> step does each break: <code>gets(line)</code>, <code>static count;</code>, <code>int add(a, b) int a; int b; { … }</code>?</li>
+            <li>A refactoring step extracts a block into a new function. Can you prove it with <code>diff before.s after.s</code>?</li>
+            <li>Why is a rewrite usually worse than refactoring in place?</li>
+          </ol>
+          <details class="ds-deck__answers">
+            <summary>Show answers</summary>
+            <ol>
+              <li>The <code>sprintf</code>: dangerous, on input. The old function changes rarely and has no known defect: leaving it costs nothing.</li>
+              <li><code>gets</code>: C11 (removed). Implicit <code>int</code>: C99. The K&amp;R definition: C23.</li>
+              <li>No: extracting a function changes the assembly. That step relies on the tests.</li>
+              <li>The old code encodes years of fixes, edge cases and workarounds nobody documented. A rewrite throws them away and starts with code that has never met a user.</li>
+            </ol>
+          </details>
+        </section>
+
+        <!-- ============ THE END OF THE COURSE ============ -->
+        <section class="ds-deck__slide" data-title="The End of the Course" data-section="The End of the Course">
+          <p class="ds-deck__kicker">The End of the Course</p>
+          <h2>Fifty-Six Weeks</h2>
+          <div class="c56-fig"><svg class="ds-svg c56-hl" viewBox="0 0 720 92" role="img" aria-label="The four levels of the course: Basic 1-14, Intermediate 15-28, Advanced 29-42, Professional 43-56; week 56 is the last" style="max-width:700px"><rect class="box" x="0" y="6" width="174" height="54" rx="10"/><text class="txt" x="87.0" y="30" text-anchor="middle">Basic</text><text class="lbl" x="87.0" y="48" text-anchor="middle">weeks 1–14</text><rect class="box" x="182" y="6" width="174" height="54" rx="10"/><text class="txt" x="269.0" y="30" text-anchor="middle">Intermediate</text><text class="lbl" x="269.0" y="48" text-anchor="middle">weeks 15–28</text><rect class="box" x="364" y="6" width="174" height="54" rx="10"/><text class="txt" x="451.0" y="30" text-anchor="middle">Advanced</text><text class="lbl" x="451.0" y="48" text-anchor="middle">weeks 29–42</text><rect class="c56-hot" x="546" y="6" width="174" height="54" rx="10"/><text class="txt" x="633.0" y="30" text-anchor="middle">Professional</text><text class="lbl" x="633.0" y="48" text-anchor="middle">weeks 43–56</text><path class="line" d="M708 62 L708 72"/><text class="lbl c56-acc" x="720" y="88" text-anchor="end">week 56: the end</text></svg></div>
+          <p class="ds-deck__small">Syntax was weeks 1 to 14. What distinguishes a professional C programmer is the set of habits the rest of the course was actually teaching:</p>
+          <ul class="c56-cols ds-deck__small">
+            <li>Compile with warnings on, and fix every one.</li>
+            <li>Run under sanitizers by default.</li>
+            <li>Check every return value that can fail.</li>
+            <li>Say who owns every allocation, in the interface.</li>
+            <li>Bound every copy; validate input at the boundary.</li>
+            <li>Test the empty case, the boundary, the error path.</li>
+            <li>Know what works from what is guaranteed.</li>
+            <li>Measure before optimizing.</li>
+            <li>Leave the next reader code they can change safely.</li>
+          </ul>
+          <p class="ds-deck__foot">C will not enforce any of these. That is what makes it difficult, and what makes the discipline worth having.</p>
+        </section>
+
+        <!-- ============ SUMMARY ============ -->
+        <section class="ds-deck__slide" data-title="Summary" data-section="Summary">
+          <p class="ds-deck__kicker">Summary</p>
+          <h2>Summary</h2>
+          <ul>
+            <li>Old C is not wrong C: K&amp;R definitions, implicit <code>int</code> and <code>int f()</code> still compile on old settings but check less. Look at the history first.</li>
+            <li><strong>Characterization tests</strong> pin what the code does now, wrong behavior included.</li>
+            <li>Refactor in small steps, tests after each; an unchanged assembly listing is the strongest proof.</li>
+            <li>Migrate <strong>one standard at a time</strong>, sanitizers before a new compiler.</li>
+            <li>Pay down debt that is changed often, dangerous or blocking; use the boy scout rule; give every TODO a reason.</li>
+            <li>Two commits: one that changes nothing, one that changes one thing.</li>
+            <li>That closes the four levels: Basic, Intermediate, Advanced, Professional. Next: read real codebases, contribute a fix, pick a domain.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Sources" data-section="Summary">
+          <p class="ds-deck__kicker">Summary</p>
+          <h2>Sources</h2>
+          <ul>
+            <li>ISO/IEC 9899:2018 (C17) and ISO/IEC 9899:2024 (C23), <em>Programming languages — C</em>.</li>
+            <li>B. W. Kernighan and D. M. Ritchie, <em>The C Programming Language</em>, 2nd ed., Prentice Hall, 1988.</li>
+            <li>K. N. King, <em>C Programming: A Modern Approach</em>, 2nd ed., W. W. Norton, 2008.</li>
+            <li>M. Feathers, <em>Working Effectively with Legacy Code</em>, Prentice Hall, 2004.</li>
+            <li>M. Fowler, <em>Refactoring</em>, 2nd ed., Addison-Wesley, 2018.</li>
+            <li>GCC and Clang documentation, warning options (<code>-Wstrict-prototypes</code>, <code>-Wold-style-definition</code>); cppreference.com.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide ds-deck__slide--title" data-title="The End" data-section="">
+          <h1>The End</h1>
+          <div class="ds-deck__subtitle">Week 56: Maintaining Long-Lived C Codebases</div>
+          <small>The last week of the course · <a href="/teaching/programming-with-c/?lang=en">Course page</a> · <a href="../Week_56_Maintaining_Long_Lived_Codebases.html">Lecture notes</a> · <a href="../Dictionary.html">Glossary</a> · <a href="https://github.com/sercankulcu/programming-with-c/tree/main/week56_maintaining_long_lived_c_codebases">Code for this week</a></small>
+        </section>
+
+      </div>
+
+      <div class="ds-deck__bar">
+        <button class="ds-deck__button" type="button" id="ds-deck-prev" aria-label="Previous slide">←</button>
+        <span class="ds-deck__counter" id="ds-deck-counter">1 / 1</span>
+        <button class="ds-deck__button" type="button" id="ds-deck-next" aria-label="Next slide">→</button>
+        <span class="ds-deck__section" id="ds-deck-section">Sercan KÜLCÜ. All rights reserved.</span>
+        <select class="ds-deck__select" id="ds-deck-jump" aria-label="Go to slide"></select>
+        <button class="ds-deck__button" type="button" id="ds-deck-full" aria-label="Full screen">⛶</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="deck/deck.js"></script>

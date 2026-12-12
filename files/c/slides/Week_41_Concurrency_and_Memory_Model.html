@@ -1,0 +1,773 @@
+---
+layout: without-sidebar
+title: "Week 41: Concurrency and the C Memory Model"
+permalink: /files/c/slides/Week_41_Concurrency_and_Memory_Model.html
+excerpt: "Programming with C, Week 41 slides: threads, data races, mutexes and deadlock, condition variables, atomics and the memory model, and reentrant library functions."
+lang: en
+hreflang:
+  tr: /files/c/sunumlar/Hafta_41_Eszamanlilik.html
+  en: /files/c/slides/Week_41_Concurrency_and_Memory_Model.html
+seo_title: "Week 41: Concurrency and the C Memory Model · Programming with C Slides"
+og_image: https://sercankulcu.github.io/courses-pdfs/covers/programming-with-c.jpg
+resource: "Presentation"
+course:
+  name: "Programming with C"
+  url: "/teaching/programming-with-c/?lang=en"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="deck/deck.css">
+<style>
+.ds-deck .c41-mono { font-family: ui-monospace, Consolas, monospace; }
+.ds-deck .ds-svg .c41-hot { fill: var(--ds-hot); stroke: var(--ds-accent); stroke-width: 2.5; }
+.ds-deck .ds-svg .c41-off { fill: none; stroke: var(--ds-border); stroke-width: 1.2; stroke-dasharray: 4 3; }
+.ds-deck .ds-svg .c41-mut { fill: var(--ds-muted); }
+.ds-deck .ds-svg .c41-big { fill: var(--ds-text); font: 700 26px ui-monospace, Consolas, monospace; }
+.ds-deck .ds-svg .c41-badt { fill: var(--ds-bad); font-weight: 700; }
+.ds-deck .ds-svg .c41-goodt { fill: var(--ds-good); font-weight: 700; }
+.ds-deck .ds-svg .c41-badl { stroke: var(--ds-bad); stroke-width: 2; fill: none; stroke-dasharray: 6 4; }
+.ds-deck .ds-svg .c41-bada { fill: var(--ds-bad); }
+.ds-deck .ds-svg .c41-dot { fill: var(--ds-link); }
+.ds-deck .ds-svg .c41-dotbad { fill: var(--ds-bad); }
+.ds-deck .ds-svg .c41-bar { fill: var(--ds-node); stroke: var(--ds-link); stroke-width: 1.5; }
+.ds-deck .ds-svg .c41-sel { fill: none; stroke: var(--ds-accent); stroke-width: 3; }
+.ds-deck .ds-svg .c41-band { fill: var(--ds-surface-strong); stroke: none; }
+.ds-deck .ds-deck__slide pre.c41-con { border-style: dashed; background: var(--ds-surface-strong); font-size: 13px; line-height: 1.4; white-space: pre-wrap; }
+.ds-deck .c41-e { color: var(--ds-bad); font-weight: 700; }
+.ds-deck .c41-w { padding: 0 3px; border-radius: 4px; background: var(--ds-hot); font-weight: 700; }
+.ds-deck .c41-ok { color: var(--ds-good); font-weight: 700; }
+.ds-deck .c41-no { color: var(--ds-bad); font-weight: 700; }
+.ds-deck .c41-lbl { margin: 0 0 3px; color: var(--ds-muted); font-size: 12.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.ds-deck .c41-lbl code { text-transform: none; letter-spacing: 0; }
+.ds-deck .c41-gap { margin-top: 10px; }
+.ds-deck .c41-fig { display: flex; justify-content: center; margin: 6px 0 4px; }
+.ds-deck .c41-fig svg { width: 100%; height: auto; }
+.ds-deck .c41-steps .ds-deck__step { text-align: center; }
+.ds-deck .c41-steps .ds-deck__step svg { display: block; margin: 0 auto; width: 100%; height: auto; }
+.ds-deck .ds-deck__card.c41-c { padding: 9px 12px; font-size: 15px; }
+.ds-deck .ds-deck__card.c41-c pre { margin-top: 6px; padding: 6px 8px; font-size: 13px; }
+.ds-deck .c41-two { grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); }
+.ds-deck .c41-wl { grid-template-columns: minmax(0, 1.4fr) minmax(0, .6fr); }
+.ds-deck .c41-two2 { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); }
+.ds-deck .c41-trace pre.ds-trace__code { font-size: 12.5px; }
+.ds-deck .ds-trace.c41-wide { grid-template-columns: minmax(0, 1.8fr) minmax(0, .7fr); }
+.ds-deck .c41-wide pre.ds-trace__code { font-size: 11.5px; }
+.ds-deck .c41-trace .ds-deck__stepnote { text-align: center; }
+.ds-deck .c41-tbl td:first-child { white-space: nowrap; }
+.ds-deck .c41-tbl td, .ds-deck .c41-tbl th { padding-top: 5px; padding-bottom: 5px; }
+.ds-deck .ds-deck__slide pre.c41-big { font-size: 15px; line-height: 1.5; }
+.ds-deck .ds-deck__slide pre.c41-sm { font-size: 12.5px; line-height: 1.4; }
+</style>
+
+<div class="ds-deck" id="ds-deck" lang="en">
+  <div class="ds-deck__screen" id="ds-deck-screen" tabindex="0" aria-roledescription="slide deck" aria-label="Week 41: Concurrency and the C Memory Model slides">
+    <div class="ds-deck__stage" id="ds-deck-stage">
+      <div class="ds-deck__progress" aria-hidden="true"><span id="ds-deck-progress"></span></div>
+
+      <div class="ds-deck__viewport" aria-live="polite">
+
+        <!-- ============ TITLE ============ -->
+        <section class="ds-deck__slide ds-deck__slide--title" data-title="Week 41: Concurrency and the C Memory Model" data-section="">
+          <h1>Week 41: Concurrency and the C Memory Model</h1>
+          <div class="ds-deck__subtitle">Programming with C</div>
+          <div class="ds-deck__agenda" aria-label="Contents of the week">
+            <span>Threads</span><span>Data races</span><span>Mutexes and deadlock</span>
+            <span>Condition variables</span><span>Atomics and the memory model</span><span>Reentrancy</span><span>Producer-consumer</span>
+          </div>
+          <small>Sercan KÜLCÜ · Giresun University</small>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Learning Outcomes" data-section="Introduction">
+          <p class="ds-deck__kicker">Introduction</p>
+          <h2>Learning Outcomes</h2>
+          <div class="ds-deck__grid ds-deck__grid--2">
+            <div class="ds-deck__card"><strong>Threads</strong><p>Create and join threads with both the C11 and the POSIX interfaces.</p></div>
+            <div class="ds-deck__card"><strong>Data races</strong><p>Recognize a data race and explain why it is undefined behavior rather than merely wrong.</p></div>
+            <div class="ds-deck__card"><strong>Mutexes and condition variables</strong><p>Protect shared state with a mutex, and coordinate with a condition variable.</p></div>
+            <div class="ds-deck__card"><strong>Atomics</strong><p>Use atomics, and say what the memory model guarantees.</p></div>
+            <div class="ds-deck__card"><strong>Reentrancy</strong><p>Identify non-reentrant library functions and avoid deadlock.</p></div>
+            <div class="ds-deck__card"><strong>Code</strong><p>This week's programs and experiments: the <a href="https://github.com/sercankulcu/programming-with-c/tree/main/week41_concurrency_and_the_c_memory_model">week41 folder</a> (with a Makefile).</p></div>
+          </div>
+        </section>
+
+        <!-- ============ THREADS ============ -->
+        <section class="ds-deck__slide" data-title="Creating a Thread" data-section="Threads">
+          <p class="ds-deck__kicker">Threads</p>
+          <h2>Creating and Joining a Thread</h2>
+          <div class="ds-deck__two c41-wl">
+            <div>
+              <p class="c41-lbl">POSIX</p>
+<pre class="c41-big"><span class="cm">/* POSIX */</span>
+<span class="kw">#include</span> &lt;pthread.h&gt;
+
+<span class="kw">static</span> <span class="kw">void</span> *worker(<span class="kw">void</span> *arg)
+{
+    <span class="kw">int</span> id = *(<span class="kw">int</span> *)arg;
+    printf("thread %d\n", id);
+    <span class="kw">return</span> NULL;
+}
+
+pthread_t t;
+<span class="kw">int</span> id = 1;
+pthread_create(&amp;t, NULL, worker, &amp;id);
+pthread_join(t, NULL);  <span class="cm">/* wait for it to finish */</span></pre>
+              <p class="c41-lbl c41-gap">Output</p>
+<pre class="c41-con">thread 1</pre>
+            </div>
+            <div>
+              <ul class="ds-deck__small">
+                <li>C11 added <code>&lt;threads.h&gt;</code>; POSIX has had pthreads <strong>since 1995</strong>.</li>
+                <li>The C11 interface is cleaner but less widely implemented: absent from glibc until recently, and still absent from macOS.</li>
+                <li>So <strong>pthreads</strong> remains what production code uses.</li>
+                <li><code>pthread_create</code> starts <code>worker(&amp;id)</code> in a new thread; <code>pthread_join</code> waits for it to finish.</li>
+              </ul>
+            </div>
+          </div>
+          <p class="ds-deck__foot">Output from the fragment placed in a <code>main</code> and built with <code>zig cc</code> (Clang, Windows, winpthreads). That compiler ships no <code>&lt;threads.h&gt;</code>, so the C11 version was not run.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Shared and Private" data-section="Threads">
+          <p class="ds-deck__kicker">Threads</p>
+          <h2>What Threads Share, and What They Do Not</h2>
+          <div class="c41-fig">
+<svg class="ds-svg" viewBox="0 0 720 222" role="img" aria-label="Threads share the code, globals, heap and file descriptors; each has its own stack" style="max-width:680px"><rect class="box-empty" x="6" y="6" width="708" height="210" rx="14"/><text class="lbl" x="360" y="28" text-anchor="middle">one process, one address space</text><text class="txt" x="190" y="54" text-anchor="middle">shared by all threads</text><rect class="box" x="40" y="66" width="300" height="30" rx="6"/><text class="lbl" x="190" y="86" text-anchor="middle">code</text><rect class="box" x="40" y="102" width="300" height="30" rx="6"/><text class="lbl" x="190" y="122" text-anchor="middle">globals</text><rect class="box" x="40" y="138" width="300" height="30" rx="6"/><text class="lbl" x="190" y="158" text-anchor="middle">heap</text><rect class="box" x="40" y="174" width="300" height="30" rx="6"/><text class="lbl" x="190" y="194" text-anchor="middle">file descriptors</text><text class="txt" x="540" y="54" text-anchor="middle">one stack per thread</text><rect class="c41-hot" x="400" y="66" width="92" height="102" rx="8"/><text class="lbl" x="446" y="112" text-anchor="middle">stack</text><text class="txt c41-mono" x="446" y="134" text-anchor="middle">T1</text><text class="lbl" x="446" y="198" text-anchor="middle">locals</text><path class="line" d="M446.0 186.0 L446.0 177.0"/><polygon class="ah" points="446.0,170.0 450.8,179.0 441.2,179.0"/><rect class="c41-hot" x="504" y="66" width="92" height="102" rx="8"/><text class="lbl" x="550" y="112" text-anchor="middle">stack</text><text class="txt c41-mono" x="550" y="134" text-anchor="middle">T2</text><text class="lbl" x="550" y="198" text-anchor="middle">locals</text><path class="line" d="M550.0 186.0 L550.0 177.0"/><polygon class="ah" points="550.0,170.0 554.8,179.0 545.2,179.0"/><rect class="c41-hot" x="608" y="66" width="92" height="102" rx="8"/><text class="lbl" x="654" y="112" text-anchor="middle">stack</text><text class="txt c41-mono" x="654" y="134" text-anchor="middle">T3</text><text class="lbl" x="654" y="198" text-anchor="middle">locals</text><path class="line" d="M654.0 186.0 L654.0 177.0"/><polygon class="ah" points="654.0,170.0 658.8,179.0 649.2,179.0"/></svg>
+          </div>
+          <ul class="ds-deck__small">
+            <li>All threads <strong>share</strong> the heap, globals, and file descriptors. Each has <strong>its own stack</strong>, so locals are private.</li>
+            <li>That asymmetry is the whole subject: anything reachable from more than one thread needs protection.</li>
+          </ul>
+          <div class="ds-deck__callout"><b>The address of a loop variable:</b> <code>pthread_create(&amp;t[i], NULL, worker, &amp;i)</code> passes the address of a variable that keeps changing. Every thread reads whatever <code>i</code> holds when it happens to run. Give each thread its own object: an element of an array, or a small allocated structure.</div>
+        </section>
+
+        <!-- ============ DATA RACES ============ -->
+        <section class="ds-deck__slide" data-title="counter++ Is Three Operations" data-section="Data Races">
+          <p class="ds-deck__kicker">Data Races</p>
+          <h2><code>counter++</code> Is Three Operations</h2>
+          <div class="ds-deck__two c41-two">
+<pre class="c41-big"><span class="kw">int</span> counter = 0;  <span class="cm">/* shared */</span>
+
+<span class="kw">void</span> *increment(<span class="kw">void</span> *arg)
+{
+    <span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; 1000000; i++) {
+        counter++;  <span class="cm">/* a data race */</span>
+    }
+    <span class="kw">return</span> NULL;
+}</pre>
+            <ul class="ds-deck__small">
+              <li>Run this on four threads and the result is <strong>not 4,000,000</strong>.</li>
+              <li><code>counter++</code> is three operations: <strong>load</strong>, <strong>add</strong>, <strong>store</strong>.</li>
+              <li>Two threads interleaving them lose updates.</li>
+            </ul>
+          </div>
+          <div class="ds-deck__callout"><b>Data race:</b> two threads access the same object without synchronization, and at least one of them writes. In C this is <b>undefined behavior</b>.</div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="A Lost Update" data-section="Data Races">
+          <p class="ds-deck__kicker">Data Races · Step by step</p>
+          <h2>A Lost Update</h2>
+          <div class="ds-deck__steps c41-steps">
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 190" role="img" aria-label="Two threads interleave counter++: both read 0, both store 1, and one increment is lost" style="max-width:690px"><rect class="box" x="20" y="14" width="200" height="74" rx="10"/><text class="txt" x="120" y="42" text-anchor="middle">thread A</text><text class="txt c41-mono" x="120" y="72" text-anchor="middle">—</text><rect class="box" x="500" y="14" width="200" height="74" rx="10"/><text class="txt" x="600" y="42" text-anchor="middle">thread B</text><text class="txt c41-mono" x="600" y="72" text-anchor="middle">—</text><rect class="box" x="270" y="14" width="180" height="74" rx="10"/><text class="lbl" x="360" y="36" text-anchor="middle">counter (shared)</text><text class="c41-big" x="360" y="74" text-anchor="middle">0</text><text class="lbl" x="20" y="124" text-anchor="start">time →</text><rect class="c41-off" x="20" y="134" width="128" height="40" rx="8"/><text class="lbl c41-mono" x="84" y="159" text-anchor="middle">A: load</text><rect class="c41-off" x="158" y="134" width="128" height="40" rx="8"/><text class="lbl c41-mono" x="222" y="159" text-anchor="middle">B: load</text><rect class="c41-off" x="296" y="134" width="128" height="40" rx="8"/><text class="lbl c41-mono" x="360" y="159" text-anchor="middle">A, B: add</text><rect class="c41-off" x="434" y="134" width="128" height="40" rx="8"/><text class="lbl c41-mono" x="498" y="159" text-anchor="middle">A: store</text><rect class="c41-off" x="572" y="134" width="128" height="40" rx="8"/><text class="lbl c41-mono" x="636" y="159" text-anchor="middle">B: store</text></svg><p class="ds-deck__stepnote"><code>counter</code> is 0. Both threads are about to run <code>counter++</code>.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 190" role="img" aria-label="Two threads interleave counter++: both read 0, both store 1, and one increment is lost" style="max-width:690px"><rect class="c41-hot" x="20" y="14" width="200" height="74" rx="10"/><text class="txt" x="120" y="42" text-anchor="middle">thread A</text><text class="txt c41-mono" x="120" y="72" text-anchor="middle">reg = 0</text><rect class="box" x="500" y="14" width="200" height="74" rx="10"/><text class="txt" x="600" y="42" text-anchor="middle">thread B</text><text class="txt c41-mono" x="600" y="72" text-anchor="middle">—</text><rect class="box" x="270" y="14" width="180" height="74" rx="10"/><text class="lbl" x="360" y="36" text-anchor="middle">counter (shared)</text><text class="c41-big" x="360" y="74" text-anchor="middle">0</text><path class="line" d="M270.0 51.0 L229.0 51.0"/><polygon class="ah" points="222.0,51.0 231.0,46.2 231.0,55.8"/><text class="lbl" x="20" y="124" text-anchor="start">time →</text><rect class="c41-hot" x="20" y="134" width="128" height="40" rx="8"/><text class="txt c41-mono" x="84" y="159" text-anchor="middle">A: load</text><rect class="c41-off" x="158" y="134" width="128" height="40" rx="8"/><text class="lbl c41-mono" x="222" y="159" text-anchor="middle">B: load</text><rect class="c41-off" x="296" y="134" width="128" height="40" rx="8"/><text class="lbl c41-mono" x="360" y="159" text-anchor="middle">A, B: add</text><rect class="c41-off" x="434" y="134" width="128" height="40" rx="8"/><text class="lbl c41-mono" x="498" y="159" text-anchor="middle">A: store</text><rect class="c41-off" x="572" y="134" width="128" height="40" rx="8"/><text class="lbl c41-mono" x="636" y="159" text-anchor="middle">B: store</text></svg><p class="ds-deck__stepnote"><code>counter++</code> is not one operation but three. Thread A <b>loads</b> 0 into a register.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 190" role="img" aria-label="Two threads interleave counter++: both read 0, both store 1, and one increment is lost" style="max-width:690px"><rect class="box" x="20" y="14" width="200" height="74" rx="10"/><text class="txt" x="120" y="42" text-anchor="middle">thread A</text><text class="txt c41-mono" x="120" y="72" text-anchor="middle">reg = 0</text><rect class="c41-hot" x="500" y="14" width="200" height="74" rx="10"/><text class="txt" x="600" y="42" text-anchor="middle">thread B</text><text class="txt c41-mono" x="600" y="72" text-anchor="middle">reg = 0</text><rect class="box" x="270" y="14" width="180" height="74" rx="10"/><text class="lbl" x="360" y="36" text-anchor="middle">counter (shared)</text><text class="c41-big" x="360" y="74" text-anchor="middle">0</text><path class="line" d="M450.0 51.0 L491.0 51.0"/><polygon class="ah" points="498.0,51.0 489.0,55.8 489.0,46.2"/><text class="lbl" x="20" y="124" text-anchor="start">time →</text><rect class="box" x="20" y="134" width="128" height="40" rx="8"/><text class="txt c41-mono" x="84" y="159" text-anchor="middle">A: load</text><rect class="c41-hot" x="158" y="134" width="128" height="40" rx="8"/><text class="txt c41-mono" x="222" y="159" text-anchor="middle">B: load</text><rect class="c41-off" x="296" y="134" width="128" height="40" rx="8"/><text class="lbl c41-mono" x="360" y="159" text-anchor="middle">A, B: add</text><rect class="c41-off" x="434" y="134" width="128" height="40" rx="8"/><text class="lbl c41-mono" x="498" y="159" text-anchor="middle">A: store</text><rect class="c41-off" x="572" y="134" width="128" height="40" rx="8"/><text class="lbl c41-mono" x="636" y="159" text-anchor="middle">B: store</text></svg><p class="ds-deck__stepnote">Before A gets any further, thread B loads, and reads <b>0</b> as well, because A has not stored anything yet.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 190" role="img" aria-label="Two threads interleave counter++: both read 0, both store 1, and one increment is lost" style="max-width:690px"><rect class="c41-hot" x="20" y="14" width="200" height="74" rx="10"/><text class="txt" x="120" y="42" text-anchor="middle">thread A</text><text class="txt c41-mono" x="120" y="72" text-anchor="middle">reg = 1</text><rect class="c41-hot" x="500" y="14" width="200" height="74" rx="10"/><text class="txt" x="600" y="42" text-anchor="middle">thread B</text><text class="txt c41-mono" x="600" y="72" text-anchor="middle">reg = 1</text><rect class="box" x="270" y="14" width="180" height="74" rx="10"/><text class="lbl" x="360" y="36" text-anchor="middle">counter (shared)</text><text class="c41-big" x="360" y="74" text-anchor="middle">0</text><text class="lbl" x="20" y="124" text-anchor="start">time →</text><rect class="box" x="20" y="134" width="128" height="40" rx="8"/><text class="txt c41-mono" x="84" y="159" text-anchor="middle">A: load</text><rect class="box" x="158" y="134" width="128" height="40" rx="8"/><text class="txt c41-mono" x="222" y="159" text-anchor="middle">B: load</text><rect class="c41-hot" x="296" y="134" width="128" height="40" rx="8"/><text class="txt c41-mono" x="360" y="159" text-anchor="middle">A, B: add</text><rect class="c41-off" x="434" y="134" width="128" height="40" rx="8"/><text class="lbl c41-mono" x="498" y="159" text-anchor="middle">A: store</text><rect class="c41-off" x="572" y="134" width="128" height="40" rx="8"/><text class="lbl c41-mono" x="636" y="159" text-anchor="middle">B: store</text></svg><p class="ds-deck__stepnote">Each thread adds one to its own copy. Neither can see the other.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 190" role="img" aria-label="Two threads interleave counter++: both read 0, both store 1, and one increment is lost" style="max-width:690px"><rect class="c41-hot" x="20" y="14" width="200" height="74" rx="10"/><text class="txt" x="120" y="42" text-anchor="middle">thread A</text><text class="txt c41-mono" x="120" y="72" text-anchor="middle">reg = 1</text><rect class="box" x="500" y="14" width="200" height="74" rx="10"/><text class="txt" x="600" y="42" text-anchor="middle">thread B</text><text class="txt c41-mono" x="600" y="72" text-anchor="middle">reg = 1</text><rect class="c41-hot" x="270" y="14" width="180" height="74" rx="10"/><text class="lbl" x="360" y="36" text-anchor="middle">counter (shared)</text><text class="c41-big" x="360" y="74" text-anchor="middle">1</text><path class="line" d="M222.0 51.0 L263.0 51.0"/><polygon class="ah" points="270.0,51.0 261.0,55.8 261.0,46.2"/><text class="lbl" x="20" y="124" text-anchor="start">time →</text><rect class="box" x="20" y="134" width="128" height="40" rx="8"/><text class="txt c41-mono" x="84" y="159" text-anchor="middle">A: load</text><rect class="box" x="158" y="134" width="128" height="40" rx="8"/><text class="txt c41-mono" x="222" y="159" text-anchor="middle">B: load</text><rect class="box" x="296" y="134" width="128" height="40" rx="8"/><text class="txt c41-mono" x="360" y="159" text-anchor="middle">A, B: add</text><rect class="c41-hot" x="434" y="134" width="128" height="40" rx="8"/><text class="txt c41-mono" x="498" y="159" text-anchor="middle">A: store</text><rect class="c41-off" x="572" y="134" width="128" height="40" rx="8"/><text class="lbl c41-mono" x="636" y="159" text-anchor="middle">B: store</text></svg><p class="ds-deck__stepnote">A stores its result. <code>counter</code> is 1, which is correct so far.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 190" role="img" aria-label="Two threads interleave counter++: both read 0, both store 1, and one increment is lost" style="max-width:690px"><rect class="box" x="20" y="14" width="200" height="74" rx="10"/><text class="txt" x="120" y="42" text-anchor="middle">thread A</text><text class="txt c41-mono" x="120" y="72" text-anchor="middle">reg = 1</text><rect class="c41-hot" x="500" y="14" width="200" height="74" rx="10"/><text class="txt" x="600" y="42" text-anchor="middle">thread B</text><text class="txt c41-mono" x="600" y="72" text-anchor="middle">reg = 1</text><rect class="c41-hot" x="270" y="14" width="180" height="74" rx="10"/><text class="lbl" x="360" y="36" text-anchor="middle">counter (shared)</text><text class="c41-big" x="360" y="74" text-anchor="middle">1</text><text class="lbl c41-badt" x="360" y="106" text-anchor="middle">should be 2</text><path class="line" d="M498.0 51.0 L457.0 51.0"/><polygon class="ah" points="450.0,51.0 459.0,46.2 459.0,55.8"/><text class="lbl" x="20" y="124" text-anchor="start">time →</text><rect class="box" x="20" y="134" width="128" height="40" rx="8"/><text class="txt c41-mono" x="84" y="159" text-anchor="middle">A: load</text><rect class="box" x="158" y="134" width="128" height="40" rx="8"/><text class="txt c41-mono" x="222" y="159" text-anchor="middle">B: load</text><rect class="box" x="296" y="134" width="128" height="40" rx="8"/><text class="txt c41-mono" x="360" y="159" text-anchor="middle">A, B: add</text><rect class="box" x="434" y="134" width="128" height="40" rx="8"/><text class="txt c41-mono" x="498" y="159" text-anchor="middle">A: store</text><rect class="c41-hot" x="572" y="134" width="128" height="40" rx="8"/><text class="txt c41-mono" x="636" y="159" text-anchor="middle">B: store</text></svg><p class="ds-deck__stepnote">B stores its result over the top. <code>counter</code> is still 1: two increments happened and <b>one was lost</b>.</p></div>
+          </div>
+          <p class="ds-deck__foot">Run this four million times and the total is not four million.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Why Undefined Behavior?" data-section="Data Races">
+          <p class="ds-deck__kicker">Data Races</p>
+          <h2>Stronger Than “a Wrong Number”</h2>
+          <p>The standard does not promise a wrong number: a data race is <strong>undefined behavior</strong>.</p>
+          <div class="ds-deck__grid ds-deck__grid--3 ds-deck__grid--roomy">
+            <div class="ds-deck__card"><span class="ds-deck__tag">Register</span><strong>The variable may not be in memory</strong>The compiler may keep <code>counter</code> in a register for the whole loop; the other thread never sees it.</div>
+            <div class="ds-deck__card"><span class="ds-deck__tag">Order</span><strong>The accesses may be reordered</strong>Compiler and processor may make any reordering that leaves a single thread's result unchanged.</div>
+            <div class="ds-deck__card"><span class="ds-deck__tag">Assumption</span><strong>The race is assumed away</strong>The optimizer may assume the race cannot happen. Reasoning about which interleaving you got is already the wrong question.</div>
+          </div>
+          <div class="ds-deck__callout">As week 38 said: <code>volatile</code> does <b>not</b> fix this. It forces the accesses to happen; it makes nothing atomic.</div>
+        </section>
+
+        <!-- ============ MUTEXES ============ -->
+        <section class="ds-deck__slide" data-title="Mutex and Critical Section" data-section="Mutexes">
+          <p class="ds-deck__kicker">Mutexes</p>
+          <h2>A Mutex and a Critical Section</h2>
+<pre class="c41-big">pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
+
+pthread_mutex_lock(&amp;lock);
+counter++;                  <span class="cm">/* the critical section */</span>
+pthread_mutex_unlock(&amp;lock);</pre>
+          <p class="ds-deck__small c41-gap">A mutex guarantees that <strong>only one</strong> thread is inside the critical section at a time, and, equally important, establishes the <strong>ordering</strong> that makes one thread's writes visible to the next.</p>
+          <table class="ds-deck__table c41-tbl">
+            <thead><tr><th>Rule</th><th>Why</th></tr></thead>
+            <tbody>
+              <tr><td>Keep critical sections short</td><td>Every other thread is waiting</td></tr>
+              <tr><td>Never return while holding the lock</td><td>It stays locked forever</td></tr>
+              <tr><td>Always lock multiple mutexes in the same order</td><td>Otherwise: deadlock</td></tr>
+              <tr><td>Do not call unknown code while holding a lock</td><td>It may take the same lock</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section class="ds-deck__slide" data-title="A Mutex Step by Step" data-section="Mutexes">
+          <p class="ds-deck__kicker">Mutexes · Step by step</p>
+          <h2>The Same Increment, Locked</h2>
+          <div class="ds-deck__steps c41-steps">
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 130" role="img" aria-label="Mutex: A takes the lock, B waits, B takes it when A releases it; counter is 2 after two increments" style="max-width:690px"><rect class="c41-hot" x="20" y="14" width="200" height="96" rx="10"/><text class="txt" x="120" y="40" text-anchor="middle">thread A</text><text class="lbl" x="120" y="68" text-anchor="middle">lock() → acquired</text><text class="lbl" x="120" y="90" text-anchor="middle">in critical section</text><rect class="box" x="500" y="14" width="200" height="96" rx="10"/><text class="txt" x="600" y="40" text-anchor="middle">thread B</text><text class="lbl" x="600" y="68" text-anchor="middle">running</text><text class="lbl" x="600" y="90" text-anchor="middle"></text><rect class="box" x="270" y="14" width="180" height="96" rx="10"/><text class="txt" x="360" y="38" text-anchor="middle">mutex: held by A</text><text class="lbl c41-mono" x="360" y="62" text-anchor="middle">counter</text><text class="c41-big" x="360" y="96" text-anchor="middle">1</text><path class="line" d="M270.0 62.0 L229.0 62.0"/><polygon class="ah" points="222.0,62.0 231.0,57.2 231.0,66.8"/></svg><p class="ds-deck__stepnote">A calls <code>pthread_mutex_lock</code>; the mutex is free, so A takes it at once and enters the critical section.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 130" role="img" aria-label="Mutex: A takes the lock, B waits, B takes it when A releases it; counter is 2 after two increments" style="max-width:690px"><rect class="c41-hot" x="20" y="14" width="200" height="96" rx="10"/><text class="txt" x="120" y="40" text-anchor="middle">thread A</text><text class="lbl" x="120" y="68" text-anchor="middle">in critical section</text><text class="lbl" x="120" y="90" text-anchor="middle">counter++</text><rect class="c41-off" x="500" y="14" width="200" height="96" rx="10"/><text class="txt" x="600" y="40" text-anchor="middle">thread B</text><text class="lbl c41-badt" x="600" y="68" text-anchor="middle">blocked</text><text class="lbl c41-badt" x="600" y="90" text-anchor="middle">inside lock()</text><rect class="box" x="270" y="14" width="180" height="96" rx="10"/><text class="txt" x="360" y="38" text-anchor="middle">mutex: held by A</text><text class="lbl c41-mono" x="360" y="62" text-anchor="middle">counter</text><text class="c41-big" x="360" y="96" text-anchor="middle">1</text><path class="line" d="M270.0 62.0 L229.0 62.0"/><polygon class="ah" points="222.0,62.0 231.0,57.2 231.0,66.8"/></svg><p class="ds-deck__stepnote">B calls <code>pthread_mutex_lock</code> too. A holds the mutex, so B <b>blocks</b> inside <code>lock()</code> and cannot touch <code>counter</code>.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 130" role="img" aria-label="Mutex: A takes the lock, B waits, B takes it when A releases it; counter is 2 after two increments" style="max-width:690px"><rect class="box" x="20" y="14" width="200" height="96" rx="10"/><text class="txt" x="120" y="40" text-anchor="middle">thread A</text><text class="lbl" x="120" y="68" text-anchor="middle">unlock()</text><text class="lbl" x="120" y="90" text-anchor="middle">left</text><rect class="c41-hot" x="500" y="14" width="200" height="96" rx="10"/><text class="txt" x="600" y="40" text-anchor="middle">thread B</text><text class="lbl" x="600" y="68" text-anchor="middle">acquired the lock</text><text class="lbl" x="600" y="90" text-anchor="middle">in critical section</text><rect class="box" x="270" y="14" width="180" height="96" rx="10"/><text class="txt" x="360" y="38" text-anchor="middle">mutex: held by B</text><text class="lbl c41-mono" x="360" y="62" text-anchor="middle">counter</text><text class="c41-big" x="360" y="96" text-anchor="middle">2</text><path class="line" d="M450.0 62.0 L491.0 62.0"/><polygon class="ah" points="498.0,62.0 489.0,66.8 489.0,57.2"/></svg><p class="ds-deck__stepnote">A calls <code>unlock()</code>. B gets the lock and <b>sees</b> the 1 that A stored; its increment makes 2.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 130" role="img" aria-label="Mutex: A takes the lock, B waits, B takes it when A releases it; counter is 2 after two increments" style="max-width:690px"><rect class="box" x="20" y="14" width="200" height="96" rx="10"/><text class="txt" x="120" y="40" text-anchor="middle">thread A</text><text class="lbl" x="120" y="68" text-anchor="middle">running</text><text class="lbl" x="120" y="90" text-anchor="middle"></text><rect class="box" x="500" y="14" width="200" height="96" rx="10"/><text class="txt" x="600" y="40" text-anchor="middle">thread B</text><text class="lbl" x="600" y="68" text-anchor="middle">unlock()</text><text class="lbl" x="600" y="90" text-anchor="middle">left</text><rect class="box" x="270" y="14" width="180" height="96" rx="10"/><text class="txt" x="360" y="38" text-anchor="middle">mutex: free</text><text class="lbl c41-mono" x="360" y="62" text-anchor="middle">counter</text><text class="c41-big" x="360" y="96" text-anchor="middle">2</text></svg><p class="ds-deck__stepnote">B releases the lock. Two increments, two results: no update was lost.</p></div>
+          </div>
+          <div class="ds-deck__callout">A mutex gives two things: <b>mutual exclusion</b> (one thread at a time) and <b>visibility</b> (what A wrote before unlocking is visible to B, which locks afterwards).</div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Deadlock" data-section="Mutexes">
+          <p class="ds-deck__kicker">Mutexes</p>
+          <h2>Deadlock</h2>
+<pre class="c41-big"><span class="cm">/* thread 1 */</span>            <span class="cm">/* thread 2 */</span>
+lock(A);                  lock(B);
+lock(B);   <span class="cm">/* waits */</span>    lock(A);   <span class="cm">/* waits */</span></pre>
+          <div class="ds-deck__two c41-two2 c41-gap">
+            <ul class="ds-deck__small">
+              <li>Each holds what the other needs.</li>
+              <li><strong>Nothing times out</strong>; the program simply stops.</li>
+            </ul>
+            <div class="c41-fig">
+<svg class="ds-svg" viewBox="0 0 600 176" role="img" aria-label="Deadlock: thread 1 holds A and waits for B, thread 2 holds B and waits for A; a cycle" style="max-width:520px"><rect class="box" x="10" y="64" width="160" height="48" rx="10"/><text class="txt" x="90" y="94" text-anchor="middle">thread 1</text><rect class="box" x="430" y="64" width="160" height="48" rx="10"/><text class="txt" x="510" y="94" text-anchor="middle">thread 2</text><rect class="c41-hot" x="240" y="8" width="120" height="40" rx="8"/><text class="txt c41-mono" x="300" y="34" text-anchor="middle">mutex A</text><rect class="c41-hot" x="240" y="128" width="120" height="40" rx="8"/><text class="txt c41-mono" x="300" y="154" text-anchor="middle">mutex B</text><path class="line" d="M240.0 30.0 L116.8 60.3"/><polygon class="ah" points="110.0,62.0 117.6,55.2 119.9,64.5"/><text class="lbl" x="152" y="36" text-anchor="middle">holds</text><path class="c41-badl" d="M110.0 114.0 L233.2 144.3"/><polygon class="c41-bada" points="240.0,146.0 230.1,148.5 232.4,139.2"/><text class="lbl c41-badt" x="150" y="148" text-anchor="middle">waits for</text><path class="line" d="M360.0 146.0 L483.2 115.7"/><polygon class="ah" points="490.0,114.0 482.4,120.8 480.1,111.5"/><text class="lbl" x="450" y="148" text-anchor="middle">holds</text><path class="c41-badl" d="M490.0 62.0 L366.8 31.7"/><polygon class="c41-bada" points="360.0,30.0 369.9,27.5 367.6,36.8"/><text class="lbl c41-badt" x="448" y="36" text-anchor="middle">waits for</text></svg>
+            </div>
+          </div>
+          <div class="ds-deck__callout"><b>Lock ordering:</b> assign every mutex a rank and always acquire in increasing rank. If every thread obeys it, a cycle is impossible.</div>
+        </section>
+
+        <!-- ============ CONDITION VARIABLES ============ -->
+        <section class="ds-deck__slide" data-title="Waiting on a Condition Variable" data-section="Condition Variables">
+          <p class="ds-deck__kicker">Condition Variables</p>
+          <h2>Waiting on a Condition Variable</h2>
+          <p class="ds-deck__small">A mutex protects data. A condition variable lets a thread wait for the data to reach a state, <strong>without spinning</strong>.</p>
+<pre class="c41-big">pthread_mutex_lock(&amp;lock);
+<span class="kw">while</span> (queue_is_empty(&amp;q)) {           <span class="cm">/* while, not if */</span>
+    pthread_cond_wait(&amp;not_empty, &amp;lock);
+}
+item = queue_pop(&amp;q);
+pthread_mutex_unlock(&amp;lock);</pre>
+          <ul class="ds-deck__small c41-gap">
+            <li><code>pthread_cond_wait</code> <strong>atomically</strong> releases the mutex and sleeps; on waking it reacquires the mutex before returning.</li>
+            <li>Without that atomicity, a signal arriving between the test and the sleep would be missed.</li>
+            <li><strong>The loop is mandatory:</strong> a waiting thread can wake without the condition being true.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Why while?" data-section="Condition Variables">
+          <p class="ds-deck__kicker">Condition Variables · Step by step</p>
+          <h2>Why <code>while</code> and Not <code>if</code>?</h2>
+          <div class="ds-deck__steps c41-steps">
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 120" role="img" aria-label="Spurious wakeup scenario: consumer 1 wakes, but consumer 2 takes the item first, so the woken consumer finds the queue empty" style="max-width:690px"><rect class="c41-hot" x="8" y="10" width="166" height="96" rx="10"/><text class="txt" x="91" y="36" text-anchor="middle">consumer 1</text><text class="lbl c41-mono" x="91" y="64" text-anchor="middle">queue empty</text><text class="lbl c41-mono" x="91" y="86" text-anchor="middle">cond_wait: asleep</text><rect class="c41-off" x="186" y="10" width="166" height="96" rx="10"/><text class="lbl" x="269" y="36" text-anchor="middle">producer</text><text class="lbl c41-mono" x="269" y="64" text-anchor="middle"></text><text class="lbl c41-mono" x="269" y="86" text-anchor="middle"></text><rect class="c41-off" x="364" y="10" width="166" height="96" rx="10"/><text class="lbl" x="447" y="36" text-anchor="middle">consumer 2</text><text class="lbl c41-mono" x="447" y="64" text-anchor="middle"></text><text class="lbl c41-mono" x="447" y="86" text-anchor="middle"></text><rect class="box" x="548" y="10" width="164" height="96" rx="10"/><text class="txt" x="630" y="36" text-anchor="middle">queue</text><text class="txt c41-mono" x="630" y="82" text-anchor="middle">count = 0</text></svg><p class="ds-deck__stepnote">Consumer 1 finds the queue empty and calls <code>pthread_cond_wait</code>: the lock is released and the thread sleeps.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 120" role="img" aria-label="Spurious wakeup scenario: consumer 1 wakes, but consumer 2 takes the item first, so the woken consumer finds the queue empty" style="max-width:690px"><rect class="box" x="8" y="10" width="166" height="96" rx="10"/><text class="txt" x="91" y="36" text-anchor="middle">consumer 1</text><text class="lbl c41-mono" x="91" y="64" text-anchor="middle">woken;</text><text class="lbl c41-mono" x="91" y="86" text-anchor="middle">waiting for the lock</text><rect class="c41-hot" x="186" y="10" width="166" height="96" rx="10"/><text class="txt" x="269" y="36" text-anchor="middle">producer</text><text class="lbl c41-mono" x="269" y="64" text-anchor="middle">push, count = 1</text><text class="lbl c41-mono" x="269" y="86" text-anchor="middle">signal(not_empty)</text><rect class="c41-off" x="364" y="10" width="166" height="96" rx="10"/><text class="lbl" x="447" y="36" text-anchor="middle">consumer 2</text><text class="lbl c41-mono" x="447" y="64" text-anchor="middle"></text><text class="lbl c41-mono" x="447" y="86" text-anchor="middle"></text><rect class="box" x="548" y="10" width="164" height="96" rx="10"/><text class="txt" x="630" y="36" text-anchor="middle">queue</text><text class="txt c41-mono" x="630" y="82" text-anchor="middle">count = 1</text></svg><p class="ds-deck__stepnote">The producer adds an item and signals <code>not_empty</code>. Consumer 1 wakes, but must reacquire the lock before it can return.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 120" role="img" aria-label="Spurious wakeup scenario: consumer 1 wakes, but consumer 2 takes the item first, so the woken consumer finds the queue empty" style="max-width:690px"><rect class="box" x="8" y="10" width="166" height="96" rx="10"/><text class="txt" x="91" y="36" text-anchor="middle">consumer 1</text><text class="lbl c41-mono" x="91" y="64" text-anchor="middle">still waiting</text><text class="lbl c41-mono" x="91" y="86" text-anchor="middle">for the lock</text><rect class="c41-off" x="186" y="10" width="166" height="96" rx="10"/><text class="lbl" x="269" y="36" text-anchor="middle">producer</text><text class="lbl c41-mono" x="269" y="64" text-anchor="middle"></text><text class="lbl c41-mono" x="269" y="86" text-anchor="middle"></text><rect class="c41-hot" x="364" y="10" width="166" height="96" rx="10"/><text class="txt" x="447" y="36" text-anchor="middle">consumer 2</text><text class="lbl c41-mono" x="447" y="64" text-anchor="middle">gets the lock first</text><text class="lbl c41-mono" x="447" y="86" text-anchor="middle">pop, count = 0</text><rect class="box" x="548" y="10" width="164" height="96" rx="10"/><text class="txt" x="630" y="36" text-anchor="middle">queue</text><text class="txt c41-mono" x="630" y="82" text-anchor="middle">count = 0</text></svg><p class="ds-deck__stepnote"><b>Consumer 2</b> gets the lock first and takes the item. The queue is empty again.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 120" role="img" aria-label="Spurious wakeup scenario: consumer 1 wakes, but consumer 2 takes the item first, so the woken consumer finds the queue empty" style="max-width:690px"><rect class="c41-hot" x="8" y="10" width="166" height="96" rx="10"/><text class="txt" x="91" y="36" text-anchor="middle">consumer 1</text><text class="lbl c41-mono" x="91" y="64" text-anchor="middle">has the lock:</text><text class="lbl c41-mono" x="91" y="86" text-anchor="middle">count == 0</text><rect class="c41-off" x="186" y="10" width="166" height="96" rx="10"/><text class="lbl" x="269" y="36" text-anchor="middle">producer</text><text class="lbl c41-mono" x="269" y="64" text-anchor="middle"></text><text class="lbl c41-mono" x="269" y="86" text-anchor="middle"></text><rect class="c41-off" x="364" y="10" width="166" height="96" rx="10"/><text class="lbl" x="447" y="36" text-anchor="middle">consumer 2</text><text class="lbl c41-mono" x="447" y="64" text-anchor="middle"></text><text class="lbl c41-mono" x="447" y="86" text-anchor="middle"></text><rect class="box" x="548" y="10" width="164" height="96" rx="10"/><text class="txt" x="630" y="36" text-anchor="middle">queue</text><text class="txt c41-mono" x="630" y="82" text-anchor="middle">count = 0</text></svg><p class="ds-deck__stepnote">Consumer 1 gets the lock and finds the queue empty. <code>while</code> tests again and goes back to sleep; <code>if</code> would pop from an empty queue.</p></div>
+          </div>
+          <p class="ds-deck__foot">The standard also permits a wake with no signal at all: a <b>spurious wakeup</b>. <code>if</code> instead of <code>while</code> produces a bug that appears once a month under load.</p>
+        </section>
+
+        <!-- ============ ATOMICS ============ -->
+        <section class="ds-deck__slide" data-title="Atomic Types" data-section="Atomics and the Memory Model">
+          <p class="ds-deck__kicker">Atomics and the Memory Model</p>
+          <h2>Atomic Types</h2>
+<pre class="c41-big"><span class="kw">#include</span> &lt;stdatomic.h&gt;
+
+atomic_int counter = 0;
+atomic_fetch_add(&amp;counter, 1);         <span class="cm">/* indivisible */</span>
+counter++;                             <span class="cm">/* also atomic for an atomic type */</span></pre>
+          <div class="ds-deck__grid ds-deck__grid--2 c41-gap">
+            <div class="ds-deck__card"><span class="ds-deck__tag">One counter</span><strong>An atomic is faster than a mutex</strong>One instruction rather than a system call in the contended case.</div>
+            <div class="ds-deck__card"><span class="ds-deck__tag">Two related values</span><strong>A mutex is required</strong>Two atomic operations are not one atomic operation; another thread can act between them.</div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Memory Ordering and _Thread_local" data-section="Atomics and the Memory Model">
+          <p class="ds-deck__kicker">Atomics and the Memory Model</p>
+          <h2>Memory Ordering</h2>
+          <p class="ds-deck__small">Modern processors and compilers reorder memory operations. The C memory model defines what one thread is guaranteed to observe of another.</p>
+          <table class="ds-deck__table c41-tbl">
+            <thead><tr><th>Order</th><th>Guarantees</th><th>Cost</th></tr></thead>
+            <tbody>
+              <tr><td><code>memory_order_seq_cst</code></td><td>A single total order, visible to all; the <b>default</b></td><td>Highest</td></tr>
+              <tr><td><code>memory_order_acquire</code> / <code>release</code></td><td>Orders everything before a release with everything after the matching acquire</td><td>Moderate</td></tr>
+              <tr><td><code>memory_order_relaxed</code></td><td>Atomicity only; no ordering at all</td><td>Lowest</td></tr>
+            </tbody>
+          </table>
+          <p class="ds-deck__small c41-gap">Use the default. A wrong choice produces a bug that appears on one processor architecture and not another.</p>
+<pre class="c41-gap"><span class="kw">_Thread_local</span> <span class="kw">int</span> per_thread_errors = 0;  <span class="cm">/* one instance per thread */</span></pre>
+            <p class="ds-deck__small c41-gap"><code>_Thread_local</code>: each thread gets its own copy, so no synchronization is needed. This is how <code>errno</code> is implemented on a threaded system.</p>
+        </section>
+
+        <!-- ============ REENTRANCY ============ -->
+        <section class="ds-deck__slide" data-title="Reentrant Functions" data-section="Reentrancy">
+          <p class="ds-deck__kicker">Reentrancy</p>
+          <h2>Library Functions with Static State</h2>
+          <p class="ds-deck__small">Several standard library functions keep static state and cannot be called from two threads at once. Week 14's <code>strtok</code> was the first example.</p>
+          <table class="ds-deck__table c41-tbl">
+            <thead><tr><th>Not thread-safe</th><th>Use instead</th></tr></thead>
+            <tbody>
+              <tr><td><code>strtok</code></td><td><code>strtok_r</code></td></tr>
+              <tr><td><code>localtime</code>, <code>gmtime</code></td><td><code>localtime_r</code>, <code>gmtime_r</code></td></tr>
+              <tr><td><code>asctime</code>, <code>ctime</code></td><td><code>asctime_r</code>, <code>ctime_r</code></td></tr>
+              <tr><td><code>rand</code></td><td><code>rand_r</code>, or a per-thread generator</td></tr>
+              <tr><td><code>strerror</code></td><td><code>strerror_r</code></td></tr>
+              <tr><td><code>getenv</code> with concurrent <code>setenv</code></td><td>Read the environment once at startup</td></tr>
+            </tbody>
+          </table>
+          <div class="ds-deck__callout">The <code>_r</code> suffix means <b>reentrant</b>: the caller supplies the buffer, so there is no shared state. <code>errno</code> itself is thread-local on every modern system.</div>
+        </section>
+
+        <!-- ============ WORKED EXAMPLE ============ -->
+        <section class="ds-deck__slide" data-title="Worked Example: Producer-Consumer" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example</p>
+          <h2>Worked Example: A Producer-Consumer Pipeline</h2>
+          <p class="ds-deck__small"><code>concurrent.c</code> puts every tool of the week into one program.</p>
+          <div class="ds-deck__grid ds-deck__grid--3">
+            <div class="ds-deck__card c41-c"><span class="ds-deck__tag">1</span><strong>The race, demonstrated</strong>Four threads bump three counters: unprotected, atomic, and mutex-protected.</div>
+            <div class="ds-deck__card c41-c"><span class="ds-deck__tag">2</span><strong>A bounded queue</strong>3 producers and 2 consumers; a queue of capacity 8 guarded by a mutex and two condition variables.</div>
+            <div class="ds-deck__card c41-c"><span class="ds-deck__tag">3</span><strong>Reentrancy</strong><code>localtime_r</code> and <code>strtok_r</code> with buffers the caller supplies.</div>
+          </div>
+<pre class="c41-big c41-gap">gcc -std=c17 -Wall -Wextra -g -pthread -o concurrent concurrent.c
+./concurrent</pre>
+          <p class="ds-deck__small c41-gap"><code>-pthread</code> rather than <code>-lpthread</code>: it sets the required preprocessor definitions as well as linking the library.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Part 1: Three Counters" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example · Part 1</p>
+          <h2>Three Counters, One Loop, Four Threads</h2>
+<pre class="c41-big"><span class="kw">#define</span> BUMPS 200000
+
+<span class="kw">static</span> <span class="kw">void</span> *bump_all(<span class="kw">void</span> *arg)
+{
+    (<span class="kw">void</span>)arg;
+    <span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; BUMPS; i++) {
+        racy_counter++;                         <span class="cm">/* DATA RACE */</span>
+        atomic_fetch_add(&amp;atomic_counter, 1);   <span class="cm">/* atomic     */</span>
+        pthread_mutex_lock(&amp;guard);
+        guarded_counter++;                      <span class="cm">/* protected  */</span>
+        pthread_mutex_unlock(&amp;guard);
+    }
+    <span class="kw">return</span> NULL;
+}</pre>
+          <p class="c41-lbl c41-gap">First part of the output</p>
+<pre class="c41-con">== 1. three counters, one loop, four threads ==
+  expected          : 800000
+  racy (unprotected): 799734  &lt;-- updates lost
+  atomic            : 800000
+  mutex-protected   : 800000</pre>
+          <p class="ds-deck__foot">The counters are a <code>long</code>, an <code>atomic_long</code>, and a <code>long</code>. The atomic and the mutex-protected counter give 800000 on every run; the racy one differs from run to run.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="A Bounded Queue" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example · Part 2</p>
+          <h2>A Bounded Blocking Queue</h2>
+          <div class="ds-deck__two c41-two">
+<pre class="c41-big"><span class="kw">typedef</span> <span class="kw">struct</span> {
+    <span class="kw">int</span>             items[QUEUE_CAPACITY];
+    size_t          head, tail, count;
+    <span class="kw">bool</span>            closed;
+    pthread_mutex_t lock;
+    pthread_cond_t  not_empty;
+    pthread_cond_t  not_full;
+} Queue;</pre>
+            <ul class="ds-deck__small">
+              <li>Items live in a circular array: <code>head</code> is the next slot to take, <code>tail</code> the next slot to fill.</li>
+              <li>One <code>lock</code> guards every field.</li>
+              <li><code>not_empty</code>: consumers wait on it. <code>not_full</code>: producers wait on it.</li>
+              <li><code>closed</code>: no more items will arrive.</li>
+            </ul>
+          </div>
+          <div class="c41-fig c41-gap">
+<svg class="ds-svg" viewBox="0 0 720 132" role="img" aria-label="Circular queue of capacity 8: head 6, tail 1, count 3" style="max-width:680px"><text class="lbl c41-mono" x="14" y="50" text-anchor="start">items[ ]</text><rect class="box" x="90" y="30" width="76" height="36"/><text class="lbl c41-mono" x="128" y="22" text-anchor="middle">0</text><text class="lbl c41-mono" x="128" y="53" text-anchor="middle">4</text><rect class="box-empty" x="166" y="30" width="76" height="36"/><text class="lbl c41-mono" x="204" y="22" text-anchor="middle">1</text><rect class="box-empty" x="242" y="30" width="76" height="36"/><text class="lbl c41-mono" x="280" y="22" text-anchor="middle">2</text><rect class="box-empty" x="318" y="30" width="76" height="36"/><text class="lbl c41-mono" x="356" y="22" text-anchor="middle">3</text><rect class="box-empty" x="394" y="30" width="76" height="36"/><text class="lbl c41-mono" x="432" y="22" text-anchor="middle">4</text><rect class="box-empty" x="470" y="30" width="76" height="36"/><text class="lbl c41-mono" x="508" y="22" text-anchor="middle">5</text><rect class="box" x="546" y="30" width="76" height="36"/><text class="lbl c41-mono" x="584" y="22" text-anchor="middle">6</text><text class="lbl c41-mono" x="584" y="53" text-anchor="middle">1000003</text><rect class="box" x="622" y="30" width="76" height="36"/><text class="lbl c41-mono" x="660" y="22" text-anchor="middle">7</text><text class="lbl c41-mono" x="660" y="53" text-anchor="middle">2000001</text><path class="line" d="M584.0 100.0 L584.0 77.0"/><polygon class="ah" points="584.0,70.0 588.8,79.0 579.2,79.0"/><text class="txt c41-mono" x="584" y="116" text-anchor="middle">head = 6</text><path class="line" d="M204.0 100.0 L204.0 77.0"/><polygon class="ah" points="204.0,70.0 208.8,79.0 199.2,79.0"/><text class="txt c41-mono" x="204" y="116" text-anchor="middle">tail = 1</text><text class="txt c41-mono" x="360" y="112" text-anchor="middle">count = 3</text></svg>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="queue_push and queue_close" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example · Part 2</p>
+          <h2><code>queue_push</code> and <code>queue_close</code></h2>
+<pre class="c41-big"><span class="kw">static</span> <span class="kw">void</span> queue_push(Queue *q, <span class="kw">int</span> value)
+{
+    pthread_mutex_lock(&amp;q-&gt;lock);
+    <span class="kw">while</span> (q-&gt;count == QUEUE_CAPACITY &amp;&amp; !q-&gt;closed) {
+        pthread_cond_wait(&amp;q-&gt;not_full, &amp;q-&gt;lock);  <span class="cm">/* while, not if */</span>
+    }
+    <span class="kw">if</span> (!q-&gt;closed) {
+        q-&gt;items[q-&gt;tail] = value;
+        q-&gt;tail = (q-&gt;tail + 1) % QUEUE_CAPACITY;
+        q-&gt;count++;
+        pthread_cond_signal(&amp;q-&gt;not_empty);
+    }
+    pthread_mutex_unlock(&amp;q-&gt;lock);
+}</pre>
+          <ul class="ds-deck__small c41-gap">
+            <li>On a full queue a producer waits on <code>not_full</code>; that is why producers block whenever consumers fall behind.</li>
+            <li><code>queue_close</code> sets <code>closed = true</code> under the lock and wakes <strong>every</strong> waiter with <code>pthread_cond_broadcast</code>.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="queue_pop: Code Trace" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example · Step-by-step code trace</p>
+          <h2><code>queue_pop</code>: Code Trace</h2>
+          <div class="ds-trace c41-trace">
+            <div class="ds-deck__steps">
+              <div class="ds-deck__step" data-line="3" data-stack="consumer() | queue_pop()" data-vars="q->count=0; q->head=7; q->closed=false; lock=consumer; *out=?"><p class="ds-deck__stepnote">The queue is empty. The consumer takes the lock.</p></div>
+              <div class="ds-deck__step" data-line="4" data-stack="consumer() | queue_pop()" data-vars="q->count=0; q->head=7; q->closed=false; lock=consumer; *out=?"><p class="ds-deck__stepnote"><code>count == 0</code> and the queue is not closed: enter the loop.</p></div>
+              <div class="ds-deck__step" data-line="5" data-stack="consumer() | queue_pop() | pthread_cond_wait()" data-vars="q->count=0; q->head=7; q->closed=false; lock=free; *out=?"><p class="ds-deck__stepnote"><code>pthread_cond_wait</code> releases the lock and sleeps. A producer can now take the lock.</p></div>
+              <div class="ds-deck__step" data-line="5" data-stack="consumer() | queue_pop() | pthread_cond_wait()" data-vars="q->count=1; q->head=7; q->closed=false; lock=consumer; *out=?"><p class="ds-deck__stepnote">A producer stored 1000005 in <code>items[7]</code> and signalled. The consumer wakes and returns holding the lock again.</p></div>
+              <div class="ds-deck__step" data-line="4" data-stack="consumer() | queue_pop()" data-vars="q->count=1; q->head=7; q->closed=false; lock=consumer; *out=?"><p class="ds-deck__stepnote">The condition is <b>tested again</b>: <code>count</code> is 1, so the loop ends.</p></div>
+              <div class="ds-deck__step" data-line="7" data-stack="consumer() | queue_pop()" data-vars="q->count=1; q->head=7; q->closed=false; lock=consumer; *out=?"><p class="ds-deck__stepnote">The queue is not empty; the closed path is skipped.</p></div>
+              <div class="ds-deck__step" data-line="11" data-stack="consumer() | queue_pop()" data-vars="q->count=1; q->head=7; q->closed=false; lock=consumer; *out=1000005"><p class="ds-deck__stepnote">The item is copied from <code>items[7]</code> into the caller's variable.</p></div>
+              <div class="ds-deck__step" data-line="12" data-stack="consumer() | queue_pop()" data-vars="q->count=1; q->head=0; q->closed=false; lock=consumer; *out=1000005"><p class="ds-deck__stepnote"><code>head = (7 + 1) % 8 = 0</code>: it wraps from the end of the array to the start.</p></div>
+              <div class="ds-deck__step" data-line="13" data-stack="consumer() | queue_pop()" data-vars="q->count=0; q->head=0; q->closed=false; lock=consumer; *out=1000005"><p class="ds-deck__stepnote"><code>count</code> goes down by one.</p></div>
+              <div class="ds-deck__step" data-line="14" data-stack="consumer() | queue_pop()" data-vars="q->count=0; q->head=0; q->closed=false; lock=consumer; *out=1000005"><p class="ds-deck__stepnote">A slot is free: a producer waiting on <code>not_full</code>, if any, is woken.</p></div>
+              <div class="ds-deck__step" data-line="15,16" data-stack="consumer()" data-vars="q->count=0; q->head=0; q->closed=false; lock=free; *out=1000005"><p class="ds-deck__stepnote">The lock is released and <code>true</code> returned. Every path through the function unlocks.</p></div>
+            </div>
+<pre class="ds-trace__code"><span class="kw">static</span> <span class="kw">bool</span> queue_pop(Queue *q, <span class="kw">int</span> *out)
+{
+    pthread_mutex_lock(&amp;q-&gt;lock);
+    <span class="kw">while</span> (q-&gt;count == 0 &amp;&amp; !q-&gt;closed) {
+        pthread_cond_wait(&amp;q-&gt;not_empty, &amp;q-&gt;lock);
+    }
+    <span class="kw">if</span> (q-&gt;count == 0) {  <span class="cm">/* closed and drained */</span>
+        pthread_mutex_unlock(&amp;q-&gt;lock);
+        <span class="kw">return</span> false;
+    }
+    *out = q-&gt;items[q-&gt;head];
+    q-&gt;head = (q-&gt;head + 1) % QUEUE_CAPACITY;
+    q-&gt;count--;
+    pthread_cond_signal(&amp;q-&gt;not_full);
+    pthread_mutex_unlock(&amp;q-&gt;lock);
+    <span class="kw">return</span> true;
+}</pre>
+            <div class="ds-trace__col">
+              <div class="ds-trace__vars"></div><div class="ds-trace__stack"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Consumer and Shutdown" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example · Part 2</p>
+          <h2>The Consumer, and a Clean Shutdown</h2>
+<pre class="c41-big"><span class="kw">static</span> <span class="kw">void</span> *consumer(<span class="kw">void</span> *arg)
+{
+    Worker *w = arg;
+    <span class="kw">int</span> value;
+    <span class="kw">while</span> (queue_pop(w-&gt;q, &amp;value)) {
+        atomic_fetch_add(&amp;consumed, 1);
+        atomic_fetch_add(&amp;checksum, value % 97);
+        my_items++;
+    }
+    printf("  consumer %d finished, %ld items\n", w-&gt;id, my_items);
+    <span class="kw">return</span> NULL;
+}
+
+<span class="cm">/* in main */</span>
+<span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; PRODUCERS; i++) pthread_join(pt[i], NULL);
+queue_close(&amp;q);  <span class="cm">/* now the consumers end */</span>
+<span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; CONSUMERS; i++) pthread_join(ct[i], NULL);</pre>
+          <ul class="ds-deck__small c41-gap">
+            <li>Each thread gets its own <code>Worker</code> object, <code>cw[i]</code> or <code>pw[i]</code>; no loop variable's address is passed.</li>
+            <li><code>_Thread_local long my_items</code>: a private count per thread. The totals are <code>atomic_long</code>.</li>
+            <li>The queue is closed after the producers have finished; consumers drain it, get <code>false</code>, and return.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="The Output" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example</p>
+          <h2>The Output</h2>
+<pre class="c41-con c41-sm">== 1. three counters, one loop, four threads ==
+  expected          : 800000
+  racy (unprotected): 799734  &lt;-- updates lost
+  atomic            : 800000
+  mutex-protected   : 800000
+  the racy result varies between runs; that is what UB looks like
+
+== 2. producer-consumer with a bounded queue ==
+  producer 1 finished, 2000 items (thread-local count)
+  producer 2 finished, 2000 items (thread-local count)
+  producer 0 finished, 2000 items (thread-local count)
+  consumer 1 finished, 3162 items
+  consumer 0 finished, 2838 items
+  produced 6000, consumed 6000, checksum 287881, 0.034 s
+  queue capacity was 8, so producers blocked whenever
+  consumers fell behind — that is back-pressure, for free
+
+== 3. reentrancy ==
+  localtime_r : 23&#58;45&#58;17
+  localtime() returns a pointer to a shared static buffer;
+  two threads calling it would overwrite each other's result
+  strtok_r    : [alpha] [beta] [gamma]
+  the save pointer replaces strtok's hidden static state</pre>
+          <p class="ds-deck__foot">Real output (<code>zig cc</code>, Windows, winpthreads). Fixed on every run: 6000, 6000, and 287881. Variable: the racy counter, the order in which threads finish, the consumers' split, and the time.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="ThreadSanitizer Names the Race" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example · Experiment</p>
+          <h2>Let the Sanitizer Name the Race</h2>
+<pre>gcc -std=c17 -Wall -Wextra -g -pthread -fsanitize=thread -o concurrent_tsan concurrent.c
+./concurrent_tsan</pre>
+<pre class="c41-con c41-gap">WARNING: ThreadSanitizer: data race (pid=12345)
+  Write of size 8 at 0x55a... by thread T2:
+    #0 bump_all concurrent.c:29
+
+  Previous write of size 8 at 0x55a... by thread T1:
+    #0 bump_all concurrent.c:29
+
+  Location is global 'racy_counter' of size 8</pre>
+          <ul class="ds-deck__small c41-gap">
+            <li>It names the variable, both threads, and the line.</li>
+            <li>It reports races that did not manifest on this run: it reasons about <strong>the synchronization</strong>, not about what happened to interleave.</li>
+            <li>A five- to fifteen-fold slowdown. It cannot be combined with AddressSanitizer; run them in separate builds.</li>
+          </ul>
+          <p class="ds-deck__foot">Report taken from the lecture notes (Linux, GCC). ThreadSanitizer is not available in the Windows compiler used to check these slides.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="The Racy Counter Ten Times" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example · Experiment</p>
+          <h2>Run the Racy Counter Ten Times</h2>
+<pre>for i in $(seq 10); do ./concurrent | grep 'racy'; done</pre>
+          <div class="c41-fig c41-gap">
+<svg class="ds-svg" viewBox="0 0 720 236" role="img" aria-label="The racy counter over ten runs; every value is below the expected 800,000" style="max-width:640px"><path class="grid" d="M200.0 8 L200.0 196"/><text class="lbl" x="200" y="214" text-anchor="middle">760,000</text><path class="grid" d="M320.0 8 L320.0 196"/><text class="lbl" x="320" y="214" text-anchor="middle">770,000</text><path class="grid" d="M440.0 8 L440.0 196"/><text class="lbl" x="440" y="214" text-anchor="middle">780,000</text><path class="grid" d="M560.0 8 L560.0 196"/><text class="lbl" x="560" y="214" text-anchor="middle">790,000</text><path class="grid" d="M680.0 8 L680.0 196"/><text class="lbl" x="680" y="214" text-anchor="middle">800,000</text><text class="lbl" x="40" y="22" text-anchor="end">1</text><text class="lbl c41-mono" x="150" y="22" text-anchor="end">798,866</text><path class="axis" d="M200 18 L666.4 18"/><circle class="c41-dotbad" cx="666.4" cy="18" r="5"/><text class="lbl" x="40" y="40" text-anchor="end">2</text><text class="lbl c41-mono" x="150" y="40" text-anchor="end">799,409</text><path class="axis" d="M200 36 L672.9 36"/><circle class="c41-dotbad" cx="672.9" cy="36" r="5"/><text class="lbl" x="40" y="58" text-anchor="end">3</text><text class="lbl c41-mono" x="150" y="58" text-anchor="end">799,881</text><path class="axis" d="M200 54 L678.6 54"/><circle class="c41-dotbad" cx="678.6" cy="54" r="5"/><text class="lbl" x="40" y="76" text-anchor="end">4</text><text class="lbl c41-mono" x="150" y="76" text-anchor="end">799,493</text><path class="axis" d="M200 72 L673.9 72"/><circle class="c41-dotbad" cx="673.9" cy="72" r="5"/><text class="lbl" x="40" y="94" text-anchor="end">5</text><text class="lbl c41-mono" x="150" y="94" text-anchor="end">799,378</text><path class="axis" d="M200 90 L672.5 90"/><circle class="c41-dotbad" cx="672.5" cy="90" r="5"/><text class="lbl" x="40" y="112" text-anchor="end">6</text><text class="lbl c41-mono" x="150" y="112" text-anchor="end">796,208</text><path class="axis" d="M200 108 L634.5 108"/><circle class="c41-dotbad" cx="634.5" cy="108" r="5"/><text class="lbl" x="40" y="130" text-anchor="end">7</text><text class="lbl c41-mono" x="150" y="130" text-anchor="end">799,961</text><path class="axis" d="M200 126 L679.5 126"/><circle class="c41-dotbad" cx="679.5" cy="126" r="5"/><text class="lbl" x="40" y="148" text-anchor="end">8</text><text class="lbl c41-mono" x="150" y="148" text-anchor="end">799,526</text><path class="axis" d="M200 144 L674.3 144"/><circle class="c41-dotbad" cx="674.3" cy="144" r="5"/><text class="lbl" x="40" y="166" text-anchor="end">9</text><text class="lbl c41-mono" x="150" y="166" text-anchor="end">799,796</text><path class="axis" d="M200 162 L677.6 162"/><circle class="c41-dotbad" cx="677.6" cy="162" r="5"/><text class="lbl" x="40" y="184" text-anchor="end">10</text><text class="lbl c41-mono" x="150" y="184" text-anchor="end">770,238</text><path class="axis" d="M200 180 L322.9 180"/><circle class="c41-dotbad" cx="322.9" cy="180" r="5"/><path class="line" d="M680 6 L680 198"/><text class="lbl c41-goodt" x="680" y="232" text-anchor="middle">expected 800,000</text></svg>
+          </div>
+          <ul class="ds-deck__small">
+            <li>Ten different numbers, all below 800,000. Every lost update is one thread's store overwriting another's.</li>
+            <li>At low contention the racy counter is sometimes <strong>exactly right</strong>, which is precisely why these bugs reach production.</li>
+          </ul>
+          <p class="ds-deck__foot">Values from ten runs of the program built with <code>zig cc</code> on a 12-core Windows machine for these slides.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Experiment: Deadlock and if" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example · Experiment</p>
+          <h2>Breaking It on Purpose: Deadlock and <code>if</code></h2>
+          <p class="c41-lbl">Two functions that lock in opposite orders</p>
+<pre class="c41-sm"><span class="kw">static</span> pthread_mutex_t a = PTHREAD_MUTEX_INITIALIZER;
+<span class="kw">static</span> pthread_mutex_t b = PTHREAD_MUTEX_INITIALIZER;
+
+<span class="kw">static</span> <span class="kw">void</span> *ab(<span class="kw">void</span> *_) { (<span class="kw">void</span>)_;
+    pthread_mutex_lock(&amp;a); sleep(1); pthread_mutex_lock(&amp;b);
+    pthread_mutex_unlock(&amp;b); pthread_mutex_unlock(&amp;a); <span class="kw">return</span> NULL; }
+
+<span class="kw">static</span> <span class="kw">void</span> *ba(<span class="kw">void</span> *_) { (<span class="kw">void</span>)_;
+    pthread_mutex_lock(&amp;b); sleep(1); pthread_mutex_lock(&amp;a);
+    pthread_mutex_unlock(&amp;a); pthread_mutex_unlock(&amp;b); <span class="kw">return</span> NULL; }</pre>
+          <div class="ds-deck__two c41-two2 c41-gap">
+<pre class="c41-sm">gdb -p $(pgrep concurrent)
+(gdb) thread apply all bt</pre>
+            <ul class="ds-deck__small">
+              <li>The program hangs with no message; <code>gdb</code> shows both threads inside <code>pthread_mutex_lock</code>.</li>
+              <li>Make both functions lock <code>a</code> then <code>b</code>, the same order, and the deadlock becomes impossible.</li>
+            </ul>
+          </div>
+          <p class="ds-deck__small c41-gap">Change the <code>while</code> in <code>queue_pop</code> to <code>if</code>. The program usually still works; occasionally a consumer finds the queue empty, takes that for the closed signal, and quits early. If both do, the producers block forever on a full queue.</p>
+          <div class="ds-deck__callout">This is the shape of a concurrency bug: correct almost always, wrong rarely, and impossible to reproduce on demand. That is why the rules are followed <b>unconditionally</b> rather than tested.</div>
+        </section>
+
+        <!-- ============ COMMON MISTAKES ============ -->
+        <section class="ds-deck__slide" data-title="Common Mistakes" data-section="Common Mistakes">
+          <p class="ds-deck__kicker">Common Mistakes</p>
+          <h2>Common Mistakes</h2>
+          <table class="ds-deck__table c41-tbl ds-deck__small">
+            <thead><tr><th>Mistake</th><th>What happens</th><th>Fix</th></tr></thead>
+            <tbody>
+              <tr><td>Sharing a variable without a lock</td><td>Data race; undefined behavior</td><td>Mutex, or an atomic type</td></tr>
+              <tr><td><code>volatile</code> as synchronization</td><td>Still a race</td><td><code>&lt;stdatomic.h&gt;</code> or a mutex</td></tr>
+              <tr><td><code>if</code> around <code>cond_wait</code></td><td>Proceeds on a spurious wakeup</td><td>Loop on the predicate</td></tr>
+              <tr><td>Locking two mutexes in different orders</td><td>Deadlock, silent</td><td>A global lock ordering</td></tr>
+              <tr><td>Returning while holding a lock</td><td>Permanently locked</td><td>One exit, or unlock on every path</td></tr>
+              <tr><td>Passing <code>&amp;i</code> from a loop</td><td>Every thread sees the same changing value</td><td>Give each its own object</td></tr>
+              <tr><td><code>strtok</code>, <code>localtime</code> from threads</td><td>Threads corrupt each other's state</td><td>The <code>_r</code> variants</td></tr>
+              <tr><td>Relaxed memory order without a reason</td><td>Works on x86, fails on ARM</td><td>Sequential consistency (default)</td></tr>
+              <tr><td>Not joining or detaching a thread</td><td>Resource leak</td><td><code>pthread_join</code> / <code>pthread_detach</code></td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <!-- ============ TRY IT ============ -->
+        <section class="ds-deck__slide" data-title="Try It: A Locked Total" data-section="Try It">
+          <p class="ds-deck__kicker">Try It</p>
+          <h2>Try It: A Locked Total</h2>
+          <div class="ds-deck__two c41-two">
+<pre class="c41-sm"><span class="kw">static</span> <span class="kw">long</span> total = 0;
+<span class="kw">static</span> pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
+
+<span class="kw">static</span> <span class="kw">void</span> *add(<span class="kw">void</span> *arg)
+{
+    <span class="kw">int</span> n = *(<span class="kw">int</span> *)arg;
+    <span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; n; i++) {
+        pthread_mutex_lock(&amp;lock);
+        total++;
+        pthread_mutex_unlock(&amp;lock);
+    }
+    <span class="kw">return</span> NULL;
+}
+
+<span class="kw">int</span> main(<span class="kw">void</span>)
+{
+    pthread_t t[3];
+    <span class="kw">int</span> counts[3] = { 1000, 2000, 3000 };
+    <span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; 3; i++)
+        pthread_create(&amp;t[i], NULL, add, &amp;counts[i]);
+    <span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; 3; i++)
+        pthread_join(t[i], NULL);
+    printf("total = %ld\n", total);
+    <span class="kw">return</span> 0;
+}</pre>
+            <div>
+            <ol class="ds-deck__small">
+              <li>What does the program print? The same on every run?</li>
+              <li>What can be said if the two lock lines are deleted?</li>
+              <li>Why is passing <code>&amp;counts[i]</code> right here, and <code>&amp;i</code> wrong?</li>
+            </ol>
+              <details class="ds-deck__answers">
+                <summary>Show answers</summary>
+                <ol>
+                  <li><code>total = 6000</code>, on every run. Every increment happens under the lock, so no update is lost.</li>
+                  <li>It becomes a data race, so undefined behavior. The result is usually below 6000 and sometimes exactly 6000; nothing is guaranteed.</li>
+                  <li><code>counts[i]</code> is a separate object per thread and lives until <code>main</code> has joined. <code>i</code> keeps changing; by the time a thread reads it, the loop may have moved on.</li>
+                </ol>
+              </details>
+            </div>
+          </div>
+          <p class="ds-deck__foot">The program (with <code>#include &lt;stdio.h&gt;</code> and <code>&lt;pthread.h&gt;</code> at the top) was compiled with <code>zig cc -std=c17 -Wall -Wextra -pthread</code> and run.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Try It: _Thread_local" data-section="Try It">
+          <p class="ds-deck__kicker">Try It</p>
+          <h2>Try It: Whose Copy?</h2>
+          <div class="ds-deck__two c41-two">
+<pre class="c41-sm"><span class="kw">#include</span> &lt;stdio.h&gt;
+<span class="kw">#include</span> &lt;pthread.h&gt;
+
+<span class="kw">_Thread_local</span> <span class="kw">int</span> calls = 0;
+
+<span class="kw">static</span> <span class="kw">void</span> *work(<span class="kw">void</span> *arg)
+{
+    <span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; *(<span class="kw">int</span> *)arg; i++)
+        calls++;
+    printf("worker: calls = %d\n", calls);
+    <span class="kw">return</span> NULL;
+}
+
+<span class="kw">int</span> main(<span class="kw">void</span>)
+{
+    <span class="kw">int</span> n = 5;
+    pthread_t t;
+    calls = 100;
+    pthread_create(&amp;t, NULL, work, &amp;n);
+    pthread_join(t, NULL);
+    printf("main:   calls = %d\n", calls);
+    <span class="kw">return</span> 0;
+}</pre>
+            <div>
+            <ol class="ds-deck__small">
+              <li>Which two lines does the program print?</li>
+              <li>What is printed if <code>_Thread_local</code> is deleted?</li>
+              <li>In the second case, why is <code>calls++</code> still safe?</li>
+            </ol>
+              <details class="ds-deck__answers">
+                <summary>Show answers</summary>
+                <ol>
+                  <li><code>worker: calls = 5</code> and <code>main:   calls = 100</code>. The thread starts with its own copy, initialized to 0; <code>main</code>'s copy stays at 100.</li>
+                  <li>There is one shared variable: <code>worker: calls = 105</code> and <code>main:   calls = 105</code>.</li>
+                  <li>Only one thread touches it at a time: <code>main</code> writes before <code>pthread_create</code> and reads after <code>pthread_join</code>. Creating and joining are synchronization points that establish the ordering.</li>
+                </ol>
+              </details>
+            </div>
+          </div>
+          <p class="ds-deck__foot">Both versions were compiled with <code>zig cc</code> and run.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Try It: Concepts" data-section="Try It">
+          <p class="ds-deck__kicker">Try It</p>
+          <h2>Try It: Concepts</h2>
+          <ol class="ds-deck__small">
+            <li>Why does <code>volatile</code> not make <code>counter++</code> thread-safe?</li>
+            <li>Three threads lock (A, B), (B, C), and (C, A), in that order. Can they deadlock? How is it prevented?</li>
+            <li>Two related fields, <code>head</code> and <code>count</code>, are updated by two separate atomic operations. What goes wrong?</li>
+            <li>What does the <code>_r</code> suffix mean, and why do those functions exist?</li>
+          </ol>
+          <details class="ds-deck__answers">
+            <summary>Show answers</summary>
+            <ol>
+              <li>It only forces each read and write to touch memory. The increment is still load, add, store, and another thread can act between them.</li>
+              <li>Yes: if each has taken its first lock, the waits form the cycle A → B → C → A. The prevention is a global order: the third thread must also take A before C.</li>
+              <li>Between the two operations another thread can see an inconsistent state: <code>head</code> already advanced, <code>count</code> not yet decremented. Two atomic operations are not one atomic operation; a mutex is required.</li>
+              <li>Reentrant: the caller supplies the buffer or the state. The originals return pointers to shared static storage, so two threads overwrite each other's results.</li>
+            </ol>
+          </details>
+        </section>
+
+        <!-- ============ SUMMARY ============ -->
+        <section class="ds-deck__slide" data-title="Summary" data-section="Summary">
+          <p class="ds-deck__kicker">Summary</p>
+          <h2>Summary</h2>
+          <ul>
+            <li>Threads share the heap, globals, and file descriptors; each has <strong>its own stack</strong>.</li>
+            <li>Unsynchronized access where at least one thread writes is a <strong>data race</strong>: undefined behavior. <code>volatile</code> does not fix it.</li>
+            <li>A <strong>mutex</strong> gives mutual exclusion and visibility; always lock mutexes in the same order.</li>
+            <li>Call <code>pthread_cond_wait</code> inside a <strong><code>while</code></strong> loop, always.</li>
+            <li>An <strong>atomic</strong> is enough for a single counter; related values need a mutex. Use the default memory order.</li>
+            <li><code>_Thread_local</code> gives each thread a copy; replace functions with static state by their <code>_r</code> variants.</li>
+            <li><strong>ThreadSanitizer</strong> finds races; testing is not enough, because the bug appears rarely.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Sources" data-section="Summary">
+          <p class="ds-deck__kicker">Summary</p>
+          <h2>Sources</h2>
+          <ul>
+            <li>ISO/IEC 9899:2018, <em>Programming languages — C</em> (C17): 5.1.2.4 “Multi-threaded executions and data races”, 7.17 <code>&lt;stdatomic.h&gt;</code>, 7.26 <code>&lt;threads.h&gt;</code>.</li>
+            <li>B. W. Kernighan and D. M. Ritchie, <em>The C Programming Language</em>, 2nd ed., Prentice Hall, 1988.</li>
+            <li>K. N. King, <em>C Programming: A Modern Approach</em>, 2nd ed., W. W. Norton, 2008.</li>
+            <li>cppreference.com, “Concurrency support library” and “Memory model”.</li>
+            <li>The Open Group Base Specifications (POSIX.1-2017), <code>pthread_create</code>, <code>pthread_mutex_lock</code>, <code>pthread_cond_wait</code>.</li>
+            <li>R. E. Bryant and D. R. O'Hallaron, <em>Computer Systems: A Programmer's Perspective</em>, 3rd ed., Pearson, 2016 (Chapter 12).</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide ds-deck__slide--title" data-title="The End" data-section="">
+          <h1>The End</h1>
+          <div class="ds-deck__subtitle">Week 41: Concurrency and the C Memory Model</div>
+          <small>Next deck: <a href="Week_42_Reading_Excellent_C.html">Week 42: Reading Excellent C</a> · <a href="../Week_41_Concurrency_and_Memory_Model.html">Lecture notes</a> · <a href="../Dictionary.html">Glossary</a> · <a href="https://github.com/sercankulcu/programming-with-c/tree/main/week41_concurrency_and_the_c_memory_model">Code for this week</a></small>
+        </section>
+
+      </div>
+
+      <div class="ds-deck__bar">
+        <button class="ds-deck__button" type="button" id="ds-deck-prev" aria-label="Previous slide">←</button>
+        <span class="ds-deck__counter" id="ds-deck-counter">1 / 1</span>
+        <button class="ds-deck__button" type="button" id="ds-deck-next" aria-label="Next slide">→</button>
+        <span class="ds-deck__section" id="ds-deck-section">Sercan KÜLCÜ. All rights reserved.</span>
+        <select class="ds-deck__select" id="ds-deck-jump" aria-label="Go to slide"></select>
+        <button class="ds-deck__button" type="button" id="ds-deck-full" aria-label="Full screen">⛶</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="deck/deck.js"></script>

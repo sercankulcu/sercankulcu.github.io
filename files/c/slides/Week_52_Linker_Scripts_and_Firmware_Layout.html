@@ -1,0 +1,714 @@
+---
+layout: without-sidebar
+title: "Week 52: Linker Scripts and Firmware Memory Layout"
+permalink: /files/c/slides/Week_52_Linker_Scripts_and_Firmware_Layout.html
+excerpt: "Programming with C, Week 52 slides: sections, load and virtual addresses, writing a linker script, linker symbols in C, stack painting, and reading the map file."
+lang: en
+hreflang:
+  tr: /files/c/sunumlar/Hafta_52_Baglayici_Betikleri.html
+  en: /files/c/slides/Week_52_Linker_Scripts_and_Firmware_Layout.html
+seo_title: "Week 52: Linker Scripts and Firmware Memory Layout · Programming with C Slides"
+og_image: https://sercankulcu.github.io/courses-pdfs/covers/programming-with-c.jpg
+resource: "Presentation"
+course:
+  name: "Programming with C"
+  url: "/teaching/programming-with-c/?lang=en"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="deck/deck.css">
+<style>
+.ds-deck .c52-mono { font-family: ui-monospace, Consolas, monospace; }
+.ds-deck .ds-svg .c52-t { font-size: 13px; }
+.ds-deck .ds-svg .c52-mono { font-family: ui-monospace, Consolas, monospace; font-size: 13px; }
+.ds-deck .ds-svg .c52-acc { fill: var(--ds-accent); font-weight: 700; }
+.ds-deck .ds-svg .c52-brk { stroke: var(--ds-muted); stroke-width: 1.5; fill: none; }
+.ds-deck .ds-svg .c52-acc2 { stroke: var(--ds-accent); }
+.ds-deck .ds-svg rect.c52-hot { fill: var(--ds-hot); stroke: var(--ds-accent); stroke-width: 2.5; }
+.ds-deck .ds-svg rect.c52-scan { fill: var(--ds-surface-strong); stroke: var(--ds-good); stroke-width: 2; }
+.ds-deck .c52-fig { display: flex; justify-content: center; margin: 6px 0 4px; }
+.ds-deck .c52-fig svg { width: 100%; height: auto; }
+.ds-deck .c52-steps .ds-deck__step { text-align: center; }
+.ds-deck .c52-steps .ds-deck__step svg { display: block; margin: 0 auto; width: 100%; height: auto; }
+.ds-deck .c52-steps .ds-deck__step pre { text-align: left; }
+.ds-deck .ds-deck__slide pre.c52-small { font-size: 12.5px; line-height: 1.45; }
+.ds-deck .ds-deck__slide pre.c52-con { border-style: dashed; background: var(--ds-surface-strong); font-size: 12.5px; line-height: 1.4; }
+.ds-deck .c52-con mark { padding: 0 2px; border-radius: 4px; background: var(--ds-hot); color: var(--ds-text); }
+.ds-deck .ds-deck__slide pre.c52-obj { font-size: 14px; }
+.ds-deck .c52-e { color: var(--ds-bad); font-weight: 700; }
+.ds-deck .c52-lbl { margin: 0 0 3px; color: var(--ds-muted); font-size: 12.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.ds-deck .c52-lbl code { text-transform: none; letter-spacing: 0; }
+.ds-deck .c52-gap { margin-top: 10px; }
+.ds-deck .c52-tbl td:first-child { white-space: nowrap; }
+.ds-deck .ds-deck__card.c52-c { padding: 9px 12px; font-size: 14.5px; }
+.ds-deck .c52-g4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.ds-deck .c52-cols { columns: 2; column-gap: 28px; }
+.ds-deck .c52-cols li { break-inside: avoid; }
+.ds-deck .c52-two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.ds-deck .ds-deck__slide pre.c52-out { font-size: 10.5px; line-height: 1.35; padding: 8px 10px; }
+.ds-deck .c52-two2 { grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); }
+.ds-deck .c52-sc { grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); }
+.ds-deck .c52-pt { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); align-items: start; }
+.ds-deck .c52-trace { grid-template-columns: minmax(0, 2.3fr) minmax(0, 1fr); }
+.ds-deck .ds-deck__slide .c52-trace pre.ds-trace__code { font-size: 12px; }
+.ds-deck .c52-trace .ds-deck__stepnote { text-align: center; }
+</style>
+
+<div class="ds-deck" id="ds-deck" lang="en">
+  <div class="ds-deck__screen" id="ds-deck-screen" tabindex="0" aria-roledescription="slide deck" aria-label="Week 52: Linker Scripts and Firmware Memory Layout slides">
+    <div class="ds-deck__stage" id="ds-deck-stage">
+      <div class="ds-deck__progress" aria-hidden="true"><span id="ds-deck-progress"></span></div>
+
+      <div class="ds-deck__viewport" aria-live="polite">
+
+        <section class="ds-deck__slide ds-deck__slide--title" data-title="Week 52: Linker Scripts and Firmware Memory Layout" data-section="">
+          <h1>Week 52: Linker Scripts and Firmware Memory Layout</h1>
+          <div class="ds-deck__subtitle">Programming with C</div>
+          <div class="ds-deck__agenda" aria-label="Contents of the week">
+            <span>Sections</span><span>LMA and VMA</span><span>The startup copy</span><span>The linker script</span><span>Linker symbols</span><span>Stack and overflow</span><span>The map file</span>
+          </div>
+          <small>Sercan KÜLCÜ · Giresun University</small>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Learning Outcomes" data-section="Introduction">
+          <p class="ds-deck__kicker">Introduction</p>
+          <h2>Learning Outcomes</h2>
+          <div class="ds-deck__grid ds-deck__grid--2">
+            <div class="ds-deck__card"><strong>Script</strong><p>Write a linker script defining memory regions and section placement.</p></div>
+            <div class="ds-deck__card"><strong>LMA and VMA</strong><p>Explain load address versus virtual address, and why <code>.data</code> has both.</p></div>
+            <div class="ds-deck__card"><strong>Symbols</strong><p>Define and use symbols that C code can read.</p></div>
+            <div class="ds-deck__card"><strong>Stack</strong><p>Place the stack, and detect an overflow before it corrupts anything.</p></div>
+            <div class="ds-deck__card"><strong>Map file</strong><p>Read a map file and account for every byte of an image.</p></div>
+            <div class="ds-deck__card"><strong>Code</strong><p>This week's programs and experiments: the <a href="https://github.com/sercankulcu/programming-with-c/tree/main/week52_linker_scripts_and_firmware_memory_layout">week52 folder</a> (with a Makefile).</p></div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Sections" data-section="Sections">
+          <p class="ds-deck__kicker">Sections</p>
+          <h2>Sections</h2>
+          <p>The compiler does not emit a flat stream of bytes. It sorts everything into named <em>sections</em>, and the linker gathers matching sections from every object file and places each group at an address.</p>
+          <table class="ds-deck__table">
+            <thead><tr><th>Section</th><th>Contains</th><th>Lives in</th><th>In the image?</th></tr></thead>
+            <tbody>
+              <tr><td><code>.text</code></td><td>Machine code</td><td>Flash</td><td>Yes</td></tr>
+              <tr><td><code>.rodata</code></td><td><code>const</code> data, string literals</td><td>Flash</td><td>Yes</td></tr>
+              <tr><td><code>.data</code></td><td>Initialized globals</td><td>RAM</td><td><b>Yes: the initial values</b></td></tr>
+              <tr><td><code>.bss</code></td><td>Zero-initialized globals</td><td>RAM</td><td>No: only its size</td></tr>
+              <tr><td>Stack</td><td>Locals, call frames</td><td>RAM</td><td>No</td></tr>
+              <tr><td>Heap</td><td><code>malloc</code>, if used at all</td><td>RAM</td><td>No</td></tr>
+            </tbody>
+          </table>
+          <p class="ds-deck__foot">Week 17 met these on a hosted system, where the loader handles them. On bare metal the same sections exist and nothing handles them for you.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="The Memory Map" data-section="Sections">
+          <p class="ds-deck__kicker">Sections</p>
+          <h2>Where the Sections Land</h2>
+          <div class="c52-fig"><svg class="ds-svg" viewBox="0 0 720 250" role="img" aria-label="Memory map: flash starts at 0x00000000 and holds the vector table, .text, .rodata and the initial values of .data; RAM starts at 0x20000000 and holds .data, .bss and the stack; the initial values of .data are copied to RAM at startup" style="max-width:680px"><text class="txt" x="150" y="18" text-anchor="middle">FLASH (rx) 256K</text><text class="txt" x="570" y="18" text-anchor="middle">RAM (rwx) 64K</text><rect class="box " x="80" y="28" width="140" height="26"/><text class="txt c52-t" x="150" y="46" text-anchor="middle">.vectors</text><rect class="box " x="80" y="54" width="140" height="54"/><text class="txt c52-t" x="150" y="86" text-anchor="middle">.text</text><rect class="box " x="80" y="108" width="140" height="34"/><text class="txt c52-t" x="150" y="130" text-anchor="middle">.rodata</text><rect class="box c52-hot" x="80" y="142" width="140" height="30"/><text class="txt c52-t" x="150" y="162" text-anchor="middle">.data initial values</text><rect class="box-empty" x="80" y="172" width="140" height="60"/><text class="lbl" x="150" y="207" text-anchor="middle">free</text><rect class="box c52-hot" x="500" y="28" width="140" height="30"/><text class="txt c52-t" x="570" y="48" text-anchor="middle">.data</text><rect class="box " x="500" y="58" width="140" height="46"/><text class="txt c52-t" x="570" y="86" text-anchor="middle">.bss</text><rect class="box " x="500" y="104" width="140" height="50"/><text class="txt c52-t" x="570" y="134" text-anchor="middle">stack ↓</text><rect class="box-empty" x="500" y="154" width="140" height="78"/><text class="lbl" x="570" y="198" text-anchor="middle">free</text><text class="lbl c52-mono" x="74" y="34" text-anchor="end">0x00000000</text><text class="lbl c52-mono" x="74" y="236" text-anchor="end">0x00040000</text><text class="lbl c52-mono" x="646" y="34">0x20000000</text><text class="lbl c52-mono" x="646" y="236">0x20010000</text><path class="line" d="M222 157 C 330 157, 380 43, 488 43"/><polygon class="ah" points="496,43 488,38.5 488,47.5"/><text class="lbl" x="380" y="150" text-anchor="middle">copied by the reset handler</text><text class="lbl" x="360" y="248" text-anchor="middle">LMA = where it is stored · VMA = where it is addressed</text></svg></div>
+          <ul class="ds-deck__small">
+            <li>Code and constants stay in flash and execute from there. At power-on RAM is empty: nothing in it means anything.</li>
+            <li><code>.data</code> lives in two places: its initial values are stored in flash, its variables are addressed in RAM. Week 49's reset handler does the copy in between.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="LMA and VMA" data-section="Load Address and Virtual Address">
+          <p class="ds-deck__kicker">Load Address and Virtual Address</p>
+          <h2>LMA and VMA</h2>
+          <p>This is the idea the whole script turns on. Most sections live where they are stored. <code>.data</code> does not.</p>
+          <div class="ds-deck__grid ds-deck__grid--2">
+            <div class="ds-deck__card"><span class="ds-deck__tag">VMA</span><strong>Virtual memory address</strong>Where the code expects the section to be. For <code>.data</code>, RAM.</div>
+            <div class="ds-deck__card"><span class="ds-deck__tag">LMA</span><strong>Load memory address</strong>Where it is actually stored in the image. For <code>.data</code>, flash.</div>
+          </div>
+          <table class="ds-deck__table c52-gap c52-tbl">
+            <thead><tr><th>Section</th><th>VMA</th><th>LMA</th><th></th></tr></thead>
+            <tbody>
+              <tr><td><code>.text</code></td><td><code>0x00000000</code></td><td><code>0x00000000</code></td><td>same: code executes from flash</td></tr>
+              <tr><td><code>.data</code></td><td><code>0x20000000</code></td><td><code>0x00000660</code></td><td><b>different: the startup copy closes the gap</b></td></tr>
+              <tr><td><code>.bss</code></td><td><code>0x20000008</code></td><td><code>0x20000008</code></td><td>same; no contents stored</td></tr>
+            </tbody>
+          </table>
+          <p class="ds-deck__foot">Addresses from the <code>arm-none-eabi-objdump -h</code> output in the notes (the worked example's image).</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="The Startup Copy" data-section="Load Address and Virtual Address">
+          <p class="ds-deck__kicker">Load Address and Virtual Address · Step by step</p>
+          <h2>What Happens at Startup</h2>
+          <div class="ds-deck__steps c52-steps">
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 200" role="img" aria-label="Startup: the .data initial values in flash are copied to RAM, .bss is zeroed, the stack is painted, then main is called" style="max-width:680px"><text class="txt" x="150" y="18" text-anchor="middle">FLASH</text><text class="txt" x="530" y="18" text-anchor="middle">RAM</text><rect class="box" x="80" y="28" width="140" height="70"/><text class="txt c52-t" x="150" y="68" text-anchor="middle">.vectors .text .rodata</text><rect class="box" x="80" y="98" width="140" height="34"/><text class="txt c52-t" x="150" y="120" text-anchor="middle">.data init</text><rect class="box" x="460" y="28" width="140" height="34"/><text class="lbl" x="452" y="50" text-anchor="end">.data</text><text class="txt c52-mono" x="530" y="50" text-anchor="middle">?</text><rect class="box" x="460" y="62" width="140" height="40"/><text class="lbl" x="452" y="87" text-anchor="end">.bss</text><text class="txt c52-mono" x="530" y="87" text-anchor="middle">?</text><rect class="box" x="460" y="102" width="140" height="50"/><text class="lbl" x="452" y="132" text-anchor="end">stack</text><text class="txt c52-mono" x="530" y="132" text-anchor="middle">?</text><text class="txt c52-acc" x="360" y="186" text-anchor="middle">power-on: RAM holds garbage</text></svg><p class="ds-deck__stepnote">At power-on flash holds the image and RAM holds garbage. C code with globals cannot be allowed to run yet.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 200" role="img" aria-label="Startup: the .data initial values in flash are copied to RAM, .bss is zeroed, the stack is painted, then main is called" style="max-width:680px"><text class="txt" x="150" y="18" text-anchor="middle">FLASH</text><text class="txt" x="530" y="18" text-anchor="middle">RAM</text><rect class="box" x="80" y="28" width="140" height="70"/><text class="txt c52-t" x="150" y="68" text-anchor="middle">.vectors .text .rodata</text><rect class="box c52-hot" x="80" y="98" width="140" height="34"/><text class="txt c52-t" x="150" y="120" text-anchor="middle">.data init</text><rect class="box c52-hot" x="460" y="28" width="140" height="34"/><text class="lbl" x="452" y="50" text-anchor="end">.data</text><text class="txt c52-mono" x="530" y="50" text-anchor="middle">A5A5A5A5 …</text><rect class="box" x="460" y="62" width="140" height="40"/><text class="lbl" x="452" y="87" text-anchor="end">.bss</text><text class="txt c52-mono" x="530" y="87" text-anchor="middle">?</text><rect class="box" x="460" y="102" width="140" height="50"/><text class="lbl" x="452" y="132" text-anchor="end">stack</text><text class="txt c52-mono" x="530" y="132" text-anchor="middle">?</text><path class="line" d="M222 115 C 320 115, 360 45, 448 45"/><polygon class="ah" points="456,45 448,40.5 448,49.5"/><text class="txt c52-acc" x="360" y="186" text-anchor="middle">1. copy .data</text></svg><p class="ds-deck__stepnote">The reset handler copies the initial values of <code>.data</code> word by word from the LMA (flash) to the VMA (RAM).</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 200" role="img" aria-label="Startup: the .data initial values in flash are copied to RAM, .bss is zeroed, the stack is painted, then main is called" style="max-width:680px"><text class="txt" x="150" y="18" text-anchor="middle">FLASH</text><text class="txt" x="530" y="18" text-anchor="middle">RAM</text><rect class="box" x="80" y="28" width="140" height="70"/><text class="txt c52-t" x="150" y="68" text-anchor="middle">.vectors .text .rodata</text><rect class="box" x="80" y="98" width="140" height="34"/><text class="txt c52-t" x="150" y="120" text-anchor="middle">.data init</text><rect class="box" x="460" y="28" width="140" height="34"/><text class="lbl" x="452" y="50" text-anchor="end">.data</text><text class="txt c52-mono" x="530" y="50" text-anchor="middle">A5A5A5A5 …</text><rect class="box c52-hot" x="460" y="62" width="140" height="40"/><text class="lbl" x="452" y="87" text-anchor="end">.bss</text><text class="txt c52-mono" x="530" y="87" text-anchor="middle">0 0 0 …</text><rect class="box" x="460" y="102" width="140" height="50"/><text class="lbl" x="452" y="132" text-anchor="end">stack</text><text class="txt c52-mono" x="530" y="132" text-anchor="middle">?</text><text class="txt c52-acc" x="360" y="186" text-anchor="middle">2. zero .bss</text></svg><p class="ds-deck__stepnote">Then it zeroes <code>.bss</code>. There is nothing to store, so the image records only its size.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 200" role="img" aria-label="Startup: the .data initial values in flash are copied to RAM, .bss is zeroed, the stack is painted, then main is called" style="max-width:680px"><text class="txt" x="150" y="18" text-anchor="middle">FLASH</text><text class="txt" x="530" y="18" text-anchor="middle">RAM</text><rect class="box" x="80" y="28" width="140" height="70"/><text class="txt c52-t" x="150" y="68" text-anchor="middle">.vectors .text .rodata</text><rect class="box" x="80" y="98" width="140" height="34"/><text class="txt c52-t" x="150" y="120" text-anchor="middle">.data init</text><rect class="box" x="460" y="28" width="140" height="34"/><text class="lbl" x="452" y="50" text-anchor="end">.data</text><text class="txt c52-mono" x="530" y="50" text-anchor="middle">A5A5A5A5 …</text><rect class="box" x="460" y="62" width="140" height="40"/><text class="lbl" x="452" y="87" text-anchor="end">.bss</text><text class="txt c52-mono" x="530" y="87" text-anchor="middle">0 0 0 …</text><rect class="box c52-hot" x="460" y="102" width="140" height="50"/><text class="lbl" x="452" y="132" text-anchor="end">stack</text><text class="txt c52-mono" x="530" y="132" text-anchor="middle">C0DEC0DE …</text><text class="txt c52-acc" x="360" y="186" text-anchor="middle">paint_stack()</text></svg><p class="ds-deck__stepnote">This week the reset handler paints the stack with a known pattern immediately after zeroing <code>.bss</code>.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 200" role="img" aria-label="Startup: the .data initial values in flash are copied to RAM, .bss is zeroed, the stack is painted, then main is called" style="max-width:680px"><text class="txt" x="150" y="18" text-anchor="middle">FLASH</text><text class="txt" x="530" y="18" text-anchor="middle">RAM</text><rect class="box" x="80" y="28" width="140" height="70"/><text class="txt c52-t" x="150" y="68" text-anchor="middle">.vectors .text .rodata</text><rect class="box" x="80" y="98" width="140" height="34"/><text class="txt c52-t" x="150" y="120" text-anchor="middle">.data init</text><rect class="box" x="460" y="28" width="140" height="34"/><text class="lbl" x="452" y="50" text-anchor="end">.data</text><text class="txt c52-mono" x="530" y="50" text-anchor="middle">A5A5A5A5 …</text><rect class="box" x="460" y="62" width="140" height="40"/><text class="lbl" x="452" y="87" text-anchor="end">.bss</text><text class="txt c52-mono" x="530" y="87" text-anchor="middle">0 0 0 …</text><rect class="box c52-hot" x="460" y="102" width="140" height="50"/><text class="lbl" x="452" y="132" text-anchor="end">stack</text><text class="txt c52-mono" x="530" y="132" text-anchor="middle">main's frame</text><text class="txt c52-acc" x="360" y="186" text-anchor="middle">3. call main()</text></svg><p class="ds-deck__stepnote">Only now is <code>main</code> called: C code with globals can run safely.</p></div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="reset_handler: Code Trace" data-section="Load Address and Virtual Address">
+          <p class="ds-deck__kicker">Load Address and Virtual Address · Step through the code</p>
+          <h2>Tracing <code>reset_handler</code></h2>
+          <div class="ds-trace ds-trace--top c52-trace">
+            <div class="ds-deck__steps">
+              <div class="ds-deck__step" data-line="4" data-vars="src=0x00000660; dst=—; p=—; RAM[0x20000000]=?; RAM[0x20000004]=?; counter=?" data-stack="reset_handler()"><p class="ds-deck__stepnote"><code>src</code> points at the LMA of <code>.data</code>: <code>0x660</code> in flash. RAM still holds garbage.</p></div>
+              <div class="ds-deck__step" data-line="5" data-vars="src=0x00000660; dst=0x20000000; p=—; RAM[0x20000000]=?; RAM[0x20000004]=?; counter=?" data-stack="reset_handler()"><p class="ds-deck__stepnote"><code>dst</code> starts at the VMA: <code>0x20000000</code> &lt; <code>_data_end</code> (<code>0x20000008</code>), so the loop runs.</p></div>
+              <div class="ds-deck__step" data-line="6" data-vars="src=0x00000664; dst=0x20000004; p=—; RAM[0x20000000]=0xA5A5A5A5; RAM[0x20000004]=?; counter=?" data-stack="reset_handler()"><p class="ds-deck__stepnote">The first word is copied: the initial value of <code>marker</code>. Both pointers advance 4 bytes.</p></div>
+              <div class="ds-deck__step" data-line="6" data-vars="src=0x00000668; dst=0x20000008; p=—; RAM[0x20000000]=0xA5A5A5A5; RAM[0x20000004]=0x0000002A; counter=?" data-stack="reset_handler()"><p class="ds-deck__stepnote">The second word: <code>revision</code> (42) and two padding bytes.</p></div>
+              <div class="ds-deck__step" data-line="5" data-vars="src=0x00000668; dst=0x20000008; p=—; RAM[0x20000000]=0xA5A5A5A5; RAM[0x20000004]=0x0000002A; counter=?" data-stack="reset_handler()"><p class="ds-deck__stepnote"><code>dst</code> == <code>_data_end</code>: eight bytes, two words, copied.</p></div>
+              <div class="ds-deck__step" data-line="10" data-vars="src=0x00000668; dst=0x20000008; p=0x20000008; RAM[0x20000000]=0xA5A5A5A5; RAM[0x20000004]=0x0000002A; counter=?" data-stack="reset_handler()"><p class="ds-deck__stepnote"><code>p</code> = <code>_bss_start</code>. <code>.bss</code> is <code>0x404</code> bytes: 257 words.</p></div>
+              <div class="ds-deck__step" data-line="11" data-vars="src=0x00000668; dst=0x20000008; p=0x2000040C; RAM[0x20000000]=0xA5A5A5A5; RAM[0x20000004]=0x0000002A; counter=0" data-stack="reset_handler()"><p class="ds-deck__stepnote">After 257 iterations <code>p</code> = <code>_bss_end</code> (<code>0x2000040C</code>); <code>scratch</code> and <code>counter</code> are zero.</p></div>
+              <div class="ds-deck__step" data-line="14" data-vars="src=0x00000668; dst=0x20000008; p=0x2000040C; RAM[0x20000000]=0xA5A5A5A5; RAM[0x20000004]=0x0000002A; counter=0" data-stack="reset_handler() | paint_stack()"><p class="ds-deck__stepnote">The stack is painted with <code>0xC0DEC0DE</code> up to the current frame.</p></div>
+              <div class="ds-deck__step" data-line="17" data-vars="src=0x00000668; dst=0x20000008; p=0x2000040C; RAM[0x20000000]=0xA5A5A5A5; RAM[0x20000004]=0x0000002A; counter=0" data-stack="reset_handler() | main()"><p class="ds-deck__stepnote"><code>main</code> runs and finds <code>marker</code> = <code>0xA5A5A5A5</code> and <code>counter</code> = 0: startup did its job.</p></div>
+            </div>
+<pre class="ds-trace__code"><span class="kw">void</span> reset_handler(<span class="kw">void</span>)
+{
+    <span class="cm">/* 1. copy .data from flash to RAM */</span>
+    uint32_t *src = &amp;_data_load;
+    <span class="kw">for</span> (uint32_t *dst = &amp;_data_start; dst &lt; &amp;_data_end; ) {
+        *dst++ = *src++;
+    }
+
+    <span class="cm">/* 2. zero .bss */</span>
+    <span class="kw">for</span> (uint32_t *p = &amp;_bss_start; p &lt; &amp;_bss_end; ) {
+        *p++ = 0;
+    }
+
+    paint_stack();
+
+    <span class="cm">/* 3. only now may C code with globals run */</span>
+    main();
+
+    <span class="kw">for</span> (;;) { }                 <span class="cm">/* main must never return */</span>
+}</pre>
+            <div class="ds-trace__col">
+              <div class="ds-trace__vars"></div><div class="ds-trace__stack"></div>
+            </div>
+          </div>
+          <p class="ds-deck__foot">Week 49's <code>startup.c</code> with this week's <code>paint_stack()</code> call. Addresses from the objdump output in the notes; the order inside <code>.data</code> from the ld.lld map file.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Script: MEMORY" data-section="The Script">
+          <p class="ds-deck__kicker">The Script</p>
+          <h2>The Script: Memory Regions</h2>
+<pre class="c52-small">ENTRY(reset_handler)                 <span class="cm">/* the entry symbol, for debuggers */</span>
+
+MEMORY
+{
+    FLASH (rx)  : ORIGIN = 0x00000000, LENGTH = 256K
+    RAM   (rwx) : ORIGIN = 0x20000000, LENGTH = 64K
+}
+
+_stack_size = 4K;
+_heap_size  = 0;                     <span class="cm">/* no heap: week 53 */</span></pre>
+          <ul class="ds-deck__small c52-cols c52-gap">
+            <li><code>ENTRY</code> names the entry symbol, for debuggers; the processor still starts from the reset vector.</li>
+            <li><code>MEMORY</code> names the physical regions and their sizes: 256K of flash (<code>rx</code>), 64K of RAM (<code>rwx</code>).</li>
+            <li><code>_stack_size</code> and <code>_heap_size</code> are symbols defined in the script; there is no heap (week 53).</li>
+            <li>The region names (<code>FLASH</code>, <code>RAM</code>) exist only inside the script; sections are placed by those names.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Script: .text" data-section="The Script">
+          <p class="ds-deck__kicker">The Script</p>
+          <h2>The Script: The <code>.text</code> Section</h2>
+<pre class="c52-small">SECTIONS
+{
+    .text : {
+        KEEP(*(.vectors))            <span class="cm">/* must be first, and never discarded */</span>
+        *(.text*)
+        *(.rodata*)
+        . = ALIGN(4);
+        _etext = .;
+    } &gt; FLASH</pre>
+          <ul class="ds-deck__small c52-cols c52-gap">
+            <li><code>&gt; FLASH</code>: place this section in that region. <code>.text</code> gathers code and constants (<code>.rodata</code>) together.</li>
+            <li><code>.</code> is the location counter; <code>_etext = .;</code> records the current address in a symbol C can see.</li>
+          </ul>
+          <div class="ds-deck__callout"><b><code>KEEP</code> is not optional.</b> <code>--gc-sections</code> discards anything unreferenced, and nothing in C refers to the vector table: the processor reads it directly. Without <code>KEEP</code> it disappears and the device does not boot. It must also come first.</div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Script: .data and .bss" data-section="The Script">
+          <p class="ds-deck__kicker">The Script</p>
+          <h2>The Script: <code>.data</code> and <code>.bss</code></h2>
+<pre class="c52-small">    .data : {
+        . = ALIGN(4);
+        _data_start = .;
+        *(.data*)
+        . = ALIGN(4);
+        _data_end = .;
+    } &gt; RAM AT&gt; FLASH                <span class="cm">/* VMA in RAM, LMA in FLASH */</span>
+
+    _data_load = LOADADDR(.data);    <span class="cm">/* where the startup code reads from */</span>
+
+    .bss (NOLOAD) : {
+        . = ALIGN(4);
+        _bss_start = .;
+        *(.bss*)
+        *(COMMON)
+        . = ALIGN(4);
+        _bss_end = .;
+    } &gt; RAM</pre>
+          <ul class="ds-deck__small c52-cols c52-gap">
+            <li><code>&gt; RAM AT&gt; FLASH</code>: VMA in RAM, LMA in flash. This is the line that expresses the two-places problem.</li>
+            <li><code>_data_start</code> and <code>_data_end</code> are RAM addresses; <code>LOADADDR(.data)</code> is the flash address. The startup code reads from <code>_data_load</code>.</li>
+            <li><code>.bss (NOLOAD)</code>: reserve the space, store nothing in the image. <code>_bss_start</code>/<code>_bss_end</code> give the range to clear.</li>
+            <li><code>ALIGN(4)</code> keeps the word-by-word copy and clear loops on aligned addresses.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Script: Stack and ASSERT" data-section="The Script">
+          <p class="ds-deck__kicker">The Script</p>
+          <h2>The Script: The Stack and <code>ASSERT</code></h2>
+<pre class="c52-small">    .stack (NOLOAD) : {
+        . = ALIGN(8);                <span class="cm">/* ARM requires 8-byte stack alignment */</span>
+        _stack_bottom = .;
+        . = . + _stack_size;
+        _stack_top = .;
+    } &gt; RAM
+
+    <span class="cm">/* Fail the build rather than the device. */</span>
+    ASSERT(_stack_top &lt;= ORIGIN(RAM) + LENGTH(RAM), "RAM overflow")
+}</pre>
+          <ul class="ds-deck__small c52-cols c52-gap">
+            <li>The stack is its own section in RAM: 4K between <code>_stack_bottom</code> and <code>_stack_top</code>.</li>
+            <li><code>ALIGN(8)</code>: ARM requires 8-byte stack alignment.</li>
+            <li>The first vector table entry is <code>&amp;_stack_top</code>: the processor loads SP from it at reset.</li>
+            <li><code>ASSERT</code> fails the link if the condition is false.</li>
+          </ul>
+          <div class="ds-deck__callout">The <code>ASSERT</code> is the difference between a link error and a device that runs until the stack meets <code>.bss</code>. Every embedded project should have one.</div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Script Constructs" data-section="The Script">
+          <p class="ds-deck__kicker">The Script</p>
+          <h2>Script Constructs at a Glance</h2>
+          <table class="ds-deck__table c52-tbl">
+            <thead><tr><th>Construct</th><th>Means</th></tr></thead>
+            <tbody>
+              <tr><td><code>MEMORY</code></td><td>Names the physical regions and their sizes</td></tr>
+              <tr><td><code>&gt; FLASH</code></td><td>Place this section in that region</td></tr>
+              <tr><td><code>AT&gt; FLASH</code></td><td>…but store it in this one: sets the LMA</td></tr>
+              <tr><td><code>.</code></td><td>The location counter, assignable</td></tr>
+              <tr><td><code>KEEP(...)</code></td><td>Do not discard even if nothing references it</td></tr>
+              <tr><td><code>NOLOAD</code></td><td>Reserve the space; store nothing in the image</td></tr>
+              <tr><td><code>_symbol = .;</code></td><td>Define a symbol C can refer to</td></tr>
+              <tr><td><code>ASSERT(...)</code></td><td>Fail the link if the condition is false</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section class="ds-deck__slide" data-title="A Symbol's Value Is Its Address" data-section="Linker Symbols in C">
+          <p class="ds-deck__kicker">Linker Symbols in C</p>
+          <h2>A Symbol's Value Is Its Address</h2>
+          <p>A symbol defined in the script has no storage: the linker records only an <em>address</em>. That makes the C declaration counter-intuitive:</p>
+<pre class="c52-small"><span class="kw">extern</span> uint32_t _data_start;      <span class="cm">/* declares a variable AT that address */</span>
+
+uint32_t *p = &amp;_data_start;       <span class="cm">/* CORRECT: take its address */</span>
+uint32_t  v = _data_start;        <span class="cm">/* WRONG: reads whatever is stored there */</span></pre>
+          <p class="ds-deck__small c52-gap">Some projects avoid the trap by declaring them as arrays, where the name already decays to an address:</p>
+<pre class="c52-small"><span class="kw">extern</span> uint32_t _data_start[];    <span class="cm">/* now _data_start is the address */</span>
+uint32_t *p = _data_start;        <span class="cm">/* no &amp; needed, and no way to misuse it */</span></pre>
+          <div class="ds-deck__callout"><code>layout.c</code> declares every symbol as an array; week 49's <code>startup.c</code> uses <code>&amp;</code>. Both are correct.</div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="The Symbols Along RAM" data-section="Linker Symbols in C">
+          <p class="ds-deck__kicker">Linker Symbols in C</p>
+          <h2>Where the Symbols Point</h2>
+          <div class="c52-fig"><svg class="ds-svg" viewBox="0 0 720 150" role="img" aria-label="Symbols along RAM: _data_start 0x20000000, _data_end and _bss_start 0x20000008, _bss_end 0x2000040C, _stack_bottom 0x20000410, _stack_top 0x20001410" style="max-width:690px"><rect class="box c52-hot" x="20" y="50" width="70" height="40"/><text class="txt c52-t" x="55" y="75" text-anchor="middle">.data</text><rect class="box " x="90" y="50" width="210" height="40"/><text class="txt c52-t" x="195" y="75" text-anchor="middle">.bss (1028)</text><rect class="box-empty" x="300" y="50" width="12" height="40"/><rect class="box " x="312" y="50" width="328" height="40"/><text class="txt c52-t" x="476" y="75" text-anchor="middle">stack (4096)</text><rect class="box-empty" x="640" y="50" width="60" height="40"/><path class="axis" d="M20 50 L20 30"/><text class="lbl c52-mono" x="20" y="14" text-anchor="start">_data_start</text><text class="lbl c52-mono" x="20" y="28" text-anchor="start">0x20000000</text><path class="axis" d="M90 90 L90 110"/><text class="lbl c52-mono" x="90" y="124" text-anchor="middle">_data_end = _bss_start</text><text class="lbl c52-mono" x="90" y="140" text-anchor="middle">0x20000008</text><path class="axis" d="M300 50 L300 30"/><text class="lbl c52-mono" x="300" y="14" text-anchor="end">_bss_end</text><text class="lbl c52-mono" x="300" y="28" text-anchor="end">0x2000040C</text><path class="axis" d="M312 90 L312 110"/><text class="lbl c52-mono" x="312" y="124" text-anchor="start">_stack_bottom</text><text class="lbl c52-mono" x="312" y="140" text-anchor="start">0x20000410</text><path class="axis" d="M640 50 L640 30"/><text class="lbl c52-mono" x="640" y="14" text-anchor="end">_stack_top</text><text class="lbl c52-mono" x="640" y="28" text-anchor="end">0x20001410</text></svg></div>
+          <ul class="ds-deck__small">
+            <li>Each symbol is a boundary, not a variable. <code>_data_end</code> and <code>_bss_start</code> are the same address.</li>
+            <li>Sizes are differences of two symbols: <code>layout.c</code> computes them in bytes through a <code>(uint8_t *)</code> cast.</li>
+            <li>Between <code>.bss</code> and the stack there are only the 4 bytes left by 8-byte alignment: an overflowing stack writes straight into <code>.bss</code>.</li>
+          </ul>
+          <p class="ds-deck__foot">Addresses from the map file of the worked example linked with ld.lld; the RAM addresses match the GCC image in the notes.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="The Stack Grows Down" data-section="Stack Placement and Overflow">
+          <p class="ds-deck__kicker">Stack Placement and Overflow</p>
+          <h2>The Stack Grows Down</h2>
+          <ul>
+            <li>The stack grows downward from its top. Placed at the end of RAM it grows toward <code>.bss</code>; in this script it sits right above <code>.bss</code>.</li>
+            <li>There is no guard page and no fault: week 49's point about the absent MMU.</li>
+          </ul>
+          <p class="c52-lbl c52-gap">Three defenses, in increasing cost</p>
+          <div class="ds-deck__grid ds-deck__grid--3">
+            <div class="ds-deck__card"><span class="ds-deck__tag">1</span><strong>A painted region</strong>Fill the stack with a pattern at startup, then check how far down it has been disturbed. Measures the high-water mark.</div>
+            <div class="ds-deck__card"><span class="ds-deck__tag">2</span><strong>A canary</strong>Set a word at the bottom of the stack to a known value and check it periodically. Cheap; detects an overflow after the fact.</div>
+            <div class="ds-deck__card"><span class="ds-deck__tag">3</span><strong>Hardware (MPU)</strong>An MPU region marked no-access below the stack turns an overflow into a fault the moment it happens.</div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Painting the Stack" data-section="Stack Placement and Overflow">
+          <p class="ds-deck__kicker">Stack Placement and Overflow · Step by step</p>
+          <h2>Painting and Measuring the Stack</h2>
+          <div class="ds-deck__steps c52-steps">
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 150" role="img" aria-label="Stack painting: the region is filled with the pattern, the program uses the top part, the scan moves up from the bottom to the first disturbed word, and the distance is the high-water mark" style="max-width:680px"><rect class="box c52-hot" x="60" y="40" width="75" height="40"/><text class="txt c52-mono" x="97" y="65" text-anchor="middle">C0DEC0DE</text><rect class="box c52-hot" x="135" y="40" width="75" height="40"/><text class="txt c52-mono" x="172" y="65" text-anchor="middle">C0DEC0DE</text><rect class="box c52-hot" x="210" y="40" width="75" height="40"/><text class="txt c52-mono" x="247" y="65" text-anchor="middle">C0DEC0DE</text><rect class="box c52-hot" x="285" y="40" width="75" height="40"/><text class="txt c52-mono" x="322" y="65" text-anchor="middle">C0DEC0DE</text><rect class="box c52-hot" x="360" y="40" width="75" height="40"/><text class="txt c52-mono" x="397" y="65" text-anchor="middle">C0DEC0DE</text><rect class="box c52-hot" x="435" y="40" width="75" height="40"/><text class="txt c52-mono" x="472" y="65" text-anchor="middle">C0DEC0DE</text><rect class="box c52-hot" x="510" y="40" width="75" height="40"/><text class="txt c52-mono" x="547" y="65" text-anchor="middle">C0DEC0DE</text><rect class="box c52-hot" x="585" y="40" width="75" height="40"/><text class="txt c52-mono" x="622" y="65" text-anchor="middle">C0DEC0DE</text><text class="lbl c52-mono" x="60" y="30" text-anchor="middle">_stack_bottom</text><text class="lbl c52-mono" x="660" y="30" text-anchor="middle">_stack_top</text></svg><p class="ds-deck__stepnote"><code>paint_stack()</code> writes <code>0xC0DEC0DE</code> into every word from the bottom up to the current frame.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 150" role="img" aria-label="Stack painting: the region is filled with the pattern, the program uses the top part, the scan moves up from the bottom to the first disturbed word, and the distance is the high-water mark" style="max-width:680px"><rect class="box c52-hot" x="60" y="40" width="75" height="40"/><text class="txt c52-mono" x="97" y="65" text-anchor="middle">C0DEC0DE</text><rect class="box c52-hot" x="135" y="40" width="75" height="40"/><text class="txt c52-mono" x="172" y="65" text-anchor="middle">C0DEC0DE</text><rect class="box c52-hot" x="210" y="40" width="75" height="40"/><text class="txt c52-mono" x="247" y="65" text-anchor="middle">C0DEC0DE</text><rect class="box c52-hot" x="285" y="40" width="75" height="40"/><text class="txt c52-mono" x="322" y="65" text-anchor="middle">C0DEC0DE</text><rect class="box c52-hot" x="360" y="40" width="75" height="40"/><text class="txt c52-mono" x="397" y="65" text-anchor="middle">C0DEC0DE</text><rect class="box" x="435" y="40" width="75" height="40"/><text class="txt c52-mono" x="472" y="65" text-anchor="middle">data</text><rect class="box" x="510" y="40" width="75" height="40"/><text class="txt c52-mono" x="547" y="65" text-anchor="middle">data</text><rect class="box" x="585" y="40" width="75" height="40"/><text class="txt c52-mono" x="622" y="65" text-anchor="middle">data</text><text class="lbl c52-mono" x="60" y="30" text-anchor="middle">_stack_bottom</text><text class="lbl c52-mono" x="660" y="30" text-anchor="middle">_stack_top</text><path class="line" d="M650 96 L440 96"/><polygon class="ah" points="432,96 440,91.5 440,100.5"/><text class="lbl" x="545" y="112" text-anchor="middle">the stack grew down</text></svg><p class="ds-deck__stepnote">The program runs. The deepest call overwrites the words at the top of the stack.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 150" role="img" aria-label="Stack painting: the region is filled with the pattern, the program uses the top part, the scan moves up from the bottom to the first disturbed word, and the distance is the high-water mark" style="max-width:680px"><rect class="box c52-scan" x="60" y="40" width="75" height="40"/><text class="txt c52-mono" x="97" y="65" text-anchor="middle">C0DEC0DE</text><rect class="box c52-scan" x="135" y="40" width="75" height="40"/><text class="txt c52-mono" x="172" y="65" text-anchor="middle">C0DEC0DE</text><rect class="box c52-scan" x="210" y="40" width="75" height="40"/><text class="txt c52-mono" x="247" y="65" text-anchor="middle">C0DEC0DE</text><rect class="box c52-scan" x="285" y="40" width="75" height="40"/><text class="txt c52-mono" x="322" y="65" text-anchor="middle">C0DEC0DE</text><rect class="box c52-scan" x="360" y="40" width="75" height="40"/><text class="txt c52-mono" x="397" y="65" text-anchor="middle">C0DEC0DE</text><rect class="box" x="435" y="40" width="75" height="40"/><text class="txt c52-mono" x="472" y="65" text-anchor="middle">data</text><rect class="box" x="510" y="40" width="75" height="40"/><text class="txt c52-mono" x="547" y="65" text-anchor="middle">data</text><rect class="box" x="585" y="40" width="75" height="40"/><text class="txt c52-mono" x="622" y="65" text-anchor="middle">data</text><text class="lbl c52-mono" x="60" y="30" text-anchor="middle">_stack_bottom</text><text class="lbl c52-mono" x="660" y="30" text-anchor="middle">_stack_top</text><path class="line" d="M650 96 L440 96"/><polygon class="ah" points="432,96 440,91.5 440,100.5"/><text class="lbl" x="545" y="112" text-anchor="middle">the stack grew down</text><path class="line" d="M435 100 L435 86"/><polygon class="ah" points="435,82 430.5,90 439.5,90"/><text class="txt c52-acc c52-mono" x="420" y="112" text-anchor="end">p</text><path class="c52-brk" d="M65 118 L65 124 L430 124 L430 118"/><text class="lbl" x="248" y="140" text-anchor="middle">p++ : still C0DEC0DE</text></svg><p class="ds-deck__stepnote"><code>stack_used_bytes()</code> starts at the bottom and advances <code>p</code> while the pattern holds; it stops at the first disturbed word.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 150" role="img" aria-label="Stack painting: the region is filled with the pattern, the program uses the top part, the scan moves up from the bottom to the first disturbed word, and the distance is the high-water mark" style="max-width:680px"><rect class="box c52-hot" x="60" y="40" width="75" height="40"/><text class="txt c52-mono" x="97" y="65" text-anchor="middle">C0DEC0DE</text><rect class="box c52-hot" x="135" y="40" width="75" height="40"/><text class="txt c52-mono" x="172" y="65" text-anchor="middle">C0DEC0DE</text><rect class="box c52-hot" x="210" y="40" width="75" height="40"/><text class="txt c52-mono" x="247" y="65" text-anchor="middle">C0DEC0DE</text><rect class="box c52-hot" x="285" y="40" width="75" height="40"/><text class="txt c52-mono" x="322" y="65" text-anchor="middle">C0DEC0DE</text><rect class="box c52-hot" x="360" y="40" width="75" height="40"/><text class="txt c52-mono" x="397" y="65" text-anchor="middle">C0DEC0DE</text><rect class="box" x="435" y="40" width="75" height="40"/><text class="txt c52-mono" x="472" y="65" text-anchor="middle">data</text><rect class="box" x="510" y="40" width="75" height="40"/><text class="txt c52-mono" x="547" y="65" text-anchor="middle">data</text><rect class="box" x="585" y="40" width="75" height="40"/><text class="txt c52-mono" x="622" y="65" text-anchor="middle">data</text><text class="lbl c52-mono" x="60" y="30" text-anchor="middle">_stack_bottom</text><text class="lbl c52-mono" x="660" y="30" text-anchor="middle">_stack_top</text><path class="line" d="M650 96 L440 96"/><polygon class="ah" points="432,96 440,91.5 440,100.5"/><text class="lbl" x="545" y="112" text-anchor="middle">the stack grew down</text><path class="line" d="M435 100 L435 86"/><polygon class="ah" points="435,82 430.5,90 439.5,90"/><text class="txt c52-acc c52-mono" x="420" y="112" text-anchor="end">p</text><path class="c52-brk" d="M65 118 L65 124 L430 124 L430 118"/><text class="lbl" x="248" y="140" text-anchor="middle">p++ : still C0DEC0DE</text><path class="c52-brk c52-acc2" d="M435 18 L435 12 L660 12 L660 18"/><text class="txt c52-acc" x="548" y="8" text-anchor="middle">high-water mark</text></svg><p class="ds-deck__stepnote"><code>_stack_top - p</code> is the most stack ever used. A measurement, not an estimate.</p></div>
+          </div>
+<pre class="c52-small c52-gap"><span class="kw">static</span> uint32_t stack_used_bytes(<span class="kw">void</span>)
+{
+    uint32_t *p = _stack_bottom;
+    <span class="kw">while</span> (p &lt; _stack_top &amp;&amp; *p == PAINT) p++;
+    <span class="kw">return</span> (uint32_t)((uint8_t *)_stack_top - (uint8_t *)p);
+}</pre>
+        </section>
+
+        <section class="ds-deck__slide" data-title="layout.c: Every Section Populated" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example</p>
+          <h2>Worked Example: Taking an Image Apart</h2>
+<pre class="c52-small"><span class="cm">/* layout.c — every section populated deliberately */</span>
+<span class="kw">#include</span> &lt;stdint.h&gt;
+
+<span class="cm">/* Linker symbols, declared as arrays so no &amp; is needed. */</span>
+<span class="kw">extern</span> uint32_t _etext[], _data_start[], _data_end[], _data_load[];
+<span class="kw">extern</span> uint32_t _bss_start[], _bss_end[];
+<span class="kw">extern</span> uint32_t _stack_bottom[], _stack_top[];
+
+<span class="cm">/* .rodata — stays in flash, costs no RAM */</span>
+<span class="kw">static</span> <span class="kw">const</span> <span class="kw">char</span> banner[]      = "firmware layout demo";
+<span class="kw">static</span> <span class="kw">const</span> uint32_t table[16] = { 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16 };
+
+<span class="cm">/* .data — initial values in flash, variable in RAM */</span>
+<span class="kw">static</span> <span class="kw">volatile</span> uint32_t marker   = 0xA5A5A5A5u;
+<span class="kw">static</span> <span class="kw">volatile</span> uint16_t revision = 42;
+
+<span class="cm">/* .bss — no flash cost at all */</span>
+<span class="kw">static</span> <span class="kw">volatile</span> uint32_t counter;
+<span class="kw">static</span> <span class="kw">volatile</span> uint8_t  scratch[1024];</pre>
+          <ul class="ds-deck__small c52-cols c52-gap">
+            <li>The symbols are declared as arrays: no <code>&amp;</code> needed.</li>
+            <li><code>banner</code> and <code>table</code> are in <code>.rodata</code>: they stay in flash and cost no RAM.</li>
+            <li><code>marker</code> and <code>revision</code> are in <code>.data</code>: initial values in flash, variables in RAM.</li>
+            <li><code>counter</code> and the 1 KB <code>scratch</code> are in <code>.bss</code>: no flash cost. All four are <code>volatile</code>; otherwise they would be folded into constants and vanish from the image.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Painting and consume" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example</p>
+          <h2>Consuming Stack on Demand</h2>
+<pre class="c52-small"><span class="kw">void</span> paint_stack(<span class="kw">void</span>)
+{
+    uint32_t here;
+    <span class="kw">for</span> (uint32_t *p = _stack_bottom; p &lt; &amp;here; p++) {
+        *p = PAINT;
+    }
+}</pre>
+<pre class="c52-small c52-gap"><span class="cm">/* Recursion to consume stack on demand. */</span>
+<span class="kw">static</span> uint32_t consume(uint32_t depth)
+{
+    <span class="kw">volatile</span> uint8_t frame[64];
+    frame[0] = (uint8_t)depth;
+    <span class="kw">if</span> (depth == 0) <span class="kw">return</span> frame[0];
+    <span class="kw">return</span> consume(depth - 1) + frame[0];
+}</pre>
+          <ul class="ds-deck__small c52-gap">
+            <li><code>paint_stack()</code> is called from the reset handler, immediately after zeroing <code>.bss</code> and before calling <code>main</code>. <code>&amp;here</code> is the address of the current frame.</li>
+            <li><code>consume(n)</code> opens <i>n</i> + 1 frames, each with a 64-byte local array. <code>main</code> calls it with depth 8, then 40, and prints the high-water mark each time.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="main: Printing the Boundaries" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example</p>
+          <h2><code>main</code>: Sizes and the Startup Check</h2>
+<pre class="c52-small">puts_raw("\nsizes\n");
+puts_raw("  .data : ");
+put_uint((uint32_t)((uint8_t *)_data_end - (uint8_t *)_data_start));
+puts_raw(" bytes  (also occupies that much FLASH)\n");
+puts_raw("  .bss  : ");
+put_uint((uint32_t)((uint8_t *)_bss_end - (uint8_t *)_bss_start));
+puts_raw(" bytes  (zero FLASH)\n");
+puts_raw("  stack : ");
+put_uint((uint32_t)((uint8_t *)_stack_top - (uint8_t *)_stack_bottom));
+puts_raw(" bytes reserved\n");
+
+puts_raw("\nstartup did its job\n");
+puts_raw("  marker   = "); put_hex(marker);
+puts_raw(marker == 0xA5A5A5A5u ? "  .data copied\n" : "  NOT COPIED\n");
+puts_raw("  revision = "); put_uint(revision); puts_raw("\n");
+puts_raw("  counter  = "); put_uint(counter);
+puts_raw(counter == 0 ? "  .bss zeroed\n" : "  NOT ZEROED\n");</pre>
+          <ul class="ds-deck__small c52-gap">
+            <li>Sizes are differences of symbols; the <code>(uint8_t *)</code> cast gives the difference in bytes.</li>
+            <li>The last six lines test the startup code: they say so if <code>marker</code> was not copied or <code>counter</code> not zeroed.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="What the Program Prints" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example</p>
+          <h2>What the Program Prints</h2>
+          <div class="ds-deck__two c52-two">
+<pre class="c52-con c52-out">=== firmware layout ===
+
+FLASH
+  .text + .rodata end : 0x000008A4
+  banner (rodata)     : 0x0000084C
+  table  (rodata)     : 0x00000864
+  .data initial values: 0x000008EC   &lt;-- LMA, in flash
+
+RAM
+  .data  0x20000000 .. 0x20000008   &lt;-- VMA, in RAM
+  .bss   0x20000008 .. 0x2000040C
+  scratch 0x20000008   &lt;-- 1 KB of it, no FLASH
+  stack  0x20000410 .. 0x20001410
+
+sizes
+  .data : 8 bytes  (also occupies that much FLASH)
+  .bss  : 1028 bytes  (zero FLASH)</pre>
+<pre class="c52-con c52-out">  stack : 4096 bytes reserved
+
+startup did its job
+  marker   = 0xA5A5A5A5  .data copied
+  revision = 42
+  counter  = 0  .bss zeroed
+
+stack high-water mark
+  at entry        : 68 bytes
+  after 8 frames  : 188 bytes
+  after 40 frames : 700 bytes
+  headroom        : 3396 of 4096 bytes
+
+  this is a measurement, not an estimate — which is what
+  lets you size the stack with evidence</pre>
+          </div>
+          <p class="ds-deck__foot">This output was produced for these slides: the same <code>startup.c</code>, <code>layout.c</code> and <code>firmware.ld</code>, built with zig cc (Clang) <code>-Os</code> and ld.lld and run in the Unicorn emulator instead of QEMU. Flash addresses and stack figures depend on the compiler and differ in the notes' GCC image; RAM addresses and sizes are the same.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="The size Output" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example</p>
+          <h2>Compare with the Tools: <code>size</code></h2>
+<pre class="c52-small">arm-none-eabi-gcc -mcpu=cortex-m3 -mthumb \
+    -ffreestanding -nostdlib -O2 -Wall -Wextra -g \
+    -T firmware.ld -Wl,-Map=firmware.map \
+    -o firmware.elf startup.c layout.c -lgcc
+
+arm-none-eabi-size firmware.elf</pre>
+<pre class="c52-con">   text    data     bss     dec     hex filename
+   1632       8    1028    2668     a6c firmware.elf</pre>
+          <p class="c52-lbl">The GCC image from the notes</p>
+          <ul class="ds-deck__small">
+            <li><code>data</code> = 8: the <code>uint32_t</code> and the <code>uint16_t</code> with padding. That figure appears in <b>both</b> flash and RAM.</li>
+            <li><code>bss</code> = 1028: the 1024-byte <code>scratch</code> plus <code>counter</code>. RAM only.</li>
+            <li>Add <code>= {1}</code> to <code>scratch</code> and <code>data</code> grows by a kilobyte as it moves into <code>.data</code>.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="objdump -h" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example · Step by step</p>
+          <h2>Section Headers: <code>objdump -h</code></h2>
+<pre class="c52-small">arm-none-eabi-objdump -h firmware.elf</pre>
+          <div class="ds-deck__steps c52-steps">
+            <div class="ds-deck__step"><pre class="c52-con c52-obj">Idx Name      Size      VMA       LMA       File off  Algn
+<mark>  0 .text     00000660  00000000  00000000  00010000  2**2</mark>
+  1 .data     00000008  20000000  00000660  00020000  2**2
+  2 .bss      00000404  20000008  20000008  00020008  2**2</pre><p class="ds-deck__stepnote"><code>.text</code>: VMA equals LMA. Code runs from the flash address where it is stored.</p></div>
+            <div class="ds-deck__step"><pre class="c52-con c52-obj">Idx Name      Size      VMA       LMA       File off  Algn
+  0 .text     00000660  00000000  00000000  00010000  2**2
+<mark>  1 .data     00000008  20000000  00000660  00020000  2**2</mark>
+  2 .bss      00000404  20000008  20000008  00020008  2**2</pre><p class="ds-deck__stepnote"><code>.data</code>: VMA <code>0x20000000</code> in RAM, LMA <code>0x00000660</code> in flash, right after the end of <code>.text</code>. That one row is the entire content of the LMA/VMA idea.</p></div>
+            <div class="ds-deck__step"><pre class="c52-con c52-obj">Idx Name      Size      VMA       LMA       File off  Algn
+  0 .text     00000660  00000000  00000000  00010000  2**2
+  1 .data     00000008  20000000  00000660  00020000  2**2
+<mark>  2 .bss      00000404  20000008  20000008  00020008  2**2</mark></pre><p class="ds-deck__stepnote"><code>.bss</code>: <code>0x404</code> = 1028 bytes, right after <code>.data</code>. No contents in the image.</p></div>
+          </div>
+          <p class="ds-deck__foot">Output taken from the GCC image in the notes.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="The Map File" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example</p>
+          <h2>Reading the Map File</h2>
+          <p class="ds-deck__small">The map file accounts for every byte: which object file contributed what to which section, at which address. Below, the RAM part of the map ld.lld produced for these slides (shortened; GNU ld's layout differs):</p>
+<pre class="c52-con">     VMA      LMA     Size Align Out     In      Symbol
+20000000      8ec        8     4 .data
+20000000      8ec        4     1                 marker
+20000004      8f0        2     1                 revision
+20000008      8f4        0     1         _data_end = .
+20000008      8f4        0     1 _data_load = LOADADDR(.data)
+20000008 20000008      404     4 .bss
+20000008 20000008      400     1                 scratch
+20000408 20000408        4     1                 counter
+2000040c 2000040c        0     1         _bss_end = .
+2000040c 2000040c     1004     1 .stack
+20000410 20000410        0     1         _stack_bottom = .
+20001410 20001410        0     1         _stack_top = .</pre>
+<pre class="c52-small c52-gap">grep -A20 'Memory Configuration' firmware.map
+grep -E '^\s+\.(text|data|bss)' firmware.map | head -20
+arm-none-eabi-nm --size-sort -S firmware.elf | tail -10</pre>
+          <p class="ds-deck__small">With the GNU tools from the notes, <code>grep</code> reaches the same information and <code>nm --size-sort</code> lists the biggest symbols. When an image is unexpectedly large, the cause is usually one function, or a library pulled in by a single call to <code>printf</code>.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Experiment: Into Flash, ASSERT" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example</p>
+          <h2>Experiments: Move to Flash, Let the Linker Catch It</h2>
+<pre class="c52-small"><span class="kw">__attribute__</span>((section(".rodata"))) <span class="kw">static</span> <span class="kw">const</span> uint32_t big_table[256] = { … };</pre>
+          <p class="ds-deck__small">Rebuild and compare <code>size</code>: <code>text</code> grows by a kilobyte and RAM is untouched. On a part with 8 KB of RAM that is often the difference between fitting and not. Then set <code>_stack_size = 128K;</code> in the script:</p>
+          <div class="ds-deck__two c52-gap">
+            <div>
+              <p class="c52-lbl">GNU ld (from the notes)</p>
+<pre class="c52-con">arm-none-eabi-ld: RAM overflow
+collect2: error: ld returned 1 exit status</pre>
+            </div>
+            <div>
+              <p class="c52-lbl">ld.lld (run for these slides)</p>
+<pre class="c52-con">ld.lld: <span class="c52-e">error</span>: RAM overflow
+ld.lld: <span class="c52-e">error</span>: section '.stack' will not fit
+  in region 'RAM': overflowed by 66576 bytes</pre>
+            </div>
+          </div>
+          <p class="ds-deck__foot">The <code>ASSERT</code> turned a device that would have corrupted itself into a build failure. Because the stack is its own section here, the linker also reports the region overflow; the <code>ASSERT</code> earns its place when the stack top is a symbol (such as the end of RAM) rather than a section.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Experiment: Into the Danger Zone" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example</p>
+          <h2>Experiment: Watch the Stack Approach the Limit</h2>
+<pre class="c52-small">(<span class="kw">void</span>)consume(50);   <span class="cm">/* 50 frames of 64 bytes plus overhead */</span></pre>
+          <ul class="ds-deck__small c52-gap">
+            <li>As the depth grows the reported headroom shrinks toward zero. Push past it and variables in <code>.bss</code> start changing, silently.</li>
+            <li>Here is why measuring matters: in the Clang <code>-Os</code> build used for these slides, after <code>consume(50)</code> the mark was 860 bytes with 3236 bytes of headroom. Clang kept only the <code>frame[0]</code> byte that is actually used, so each frame shrank to 16 bytes.</li>
+            <li>A guess from the source (64 bytes × 50) could not see that; the same source uses a very different stack under another compiler.</li>
+          </ul>
+          <div class="ds-deck__callout">Embedded projects size the stack from a measurement, not a guess: painting measures, and the <code>ASSERT</code> checks at build time that it fits.</div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Common Mistakes" data-section="Common Mistakes">
+          <p class="ds-deck__kicker">Common Mistakes</p>
+          <h2>Common Mistakes</h2>
+          <div class="ds-deck__grid ds-deck__grid--4 c52-g4">
+            <div class="ds-deck__card c52-c"><strong>No <code>KEEP</code> on the vector table</strong>Discarded by <code>--gc-sections</code>; the device will not boot. <code>KEEP(*(.vectors))</code>.</div>
+            <div class="ds-deck__card c52-c"><strong>Vector table not first</strong>The processor reads the wrong initial SP. Place it at the start of <code>.text</code>.</div>
+            <div class="ds-deck__card c52-c"><strong>Omitting <code>AT&gt; FLASH</code> on <code>.data</code></strong>The initial values are never stored in the image. Set the LMA explicitly.</div>
+            <div class="ds-deck__card c52-c"><strong>Reading a linker symbol's value</strong>Reads the memory at that address. Take its address, or declare it as an array.</div>
+            <div class="ds-deck__card c52-c"><strong>No RAM-overflow <code>ASSERT</code></strong>The stack silently overlaps <code>.bss</code>. Add the check to the script.</div>
+            <div class="ds-deck__card c52-c"><strong>Guessing the stack size</strong>Either wasted RAM or an overflow in the field. Paint it and measure.</div>
+            <div class="ds-deck__card c52-c"><strong>Forgetting <code>ALIGN</code></strong>Unaligned access faults (week 37). Align sections to 4, the stack to 8.</div>
+            <div class="ds-deck__card c52-c"><strong>Large tables without <code>const</code></strong>They occupy RAM as well as flash. <code>const</code> keeps them in <code>.rodata</code>.</div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Try It: Sizes" data-section="Try It">
+          <p class="ds-deck__kicker">Try It</p>
+          <h2>Try It: Accounting for Bytes</h2>
+<pre class="c52-con">   text    data     bss     dec     hex filename
+   1632       8    1028    2668     a6c firmware.elf</pre>
+          <ol class="ds-deck__small">
+            <li>How many bytes of flash does this image occupy?</li>
+            <li>How much RAM is used, not counting the stack? With the script's 4K stack?</li>
+            <li>If <code>= {1}</code> is added to <code>scratch</code>, what are the <code>data</code> and <code>bss</code> columns? How much does flash use grow?</li>
+          </ol>
+          <details class="ds-deck__answers">
+            <summary>Show answers</summary>
+            <ol>
+              <li>1640 bytes: <code>text</code> + <code>data</code> (1632 + 8). The initial values of <code>.data</code> are stored in flash too.</li>
+              <li>1036 bytes (8 + 1028); 5132 bytes with the stack.</li>
+              <li><code>data</code> becomes 1032 and <code>bss</code> 4 (just <code>counter</code>). Flash grows by 1024 bytes; RAM use stays the same.</li>
+            </ol>
+          </details>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Try It: Symbols" data-section="Try It">
+          <p class="ds-deck__kicker">Try It</p>
+          <h2>Try It: Arithmetic on Symbols</h2>
+<pre class="c52-small"><span class="kw">extern</span> uint32_t _data_start[], _data_end[];</pre>
+          <p class="ds-deck__small">In the notes' image, <code>_data_start</code> = <code>0x20000000</code> and <code>_data_end</code> = <code>0x20000008</code>.</p>
+          <ol class="ds-deck__small">
+            <li>What is <code>_data_end - _data_start</code>?</li>
+            <li>What is <code>(uint8_t *)_data_end - (uint8_t *)_data_start</code>? Why does <code>layout.c</code> use this form?</li>
+            <li>With the declaration <code>extern uint32_t _data_start;</code>, what would <code>uint32_t v = _data_start;</code> read after startup?</li>
+          </ol>
+          <details class="ds-deck__answers">
+            <summary>Show answers</summary>
+            <ol>
+              <li>2: the difference of two <code>uint32_t</code> pointers counts elements, not bytes.</li>
+              <li>8: a <code>uint8_t *</code> difference is in bytes. The sizes are meant to be printed in bytes, hence the cast.</li>
+              <li>The word stored at <code>0x20000000</code>, the value of the first <code>.data</code> variable, not the address. In this image that is <code>marker</code>: <code>0xA5A5A5A5</code>.</li>
+            </ol>
+          </details>
+          <p class="ds-deck__foot">Answers 1 and 2 were checked with a desktop program that uses an array in place of the symbols; the order in answer 3 comes from the ld.lld map file.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Try It: Stack and Concepts" data-section="Try It">
+          <p class="ds-deck__kicker">Try It</p>
+          <h2>Try It: Stack Measurement and Concepts</h2>
+          <ol class="ds-deck__small">
+            <li>The reserved stack is 256 bytes (64 words), all painted with <code>0xC0DEC0DE</code>. The deepest call overwrote the top 40 words. What does <code>stack_used_bytes()</code> return, and what is the headroom?</li>
+            <li>Why does <code>.bss</code> occupy no space in the image?</li>
+            <li>Why must the vector table be wrapped in <code>KEEP</code>? If <code>KEEP</code> is forgotten, does the link fail?</li>
+          </ol>
+          <details class="ds-deck__answers">
+            <summary>Show answers</summary>
+            <ol>
+              <li>160 bytes (40 × 4); the headroom is 96 bytes.</li>
+              <li>Every byte is zero, so there is nothing to store: only the size is recorded, and the startup code clears that much RAM. Give a variable a non-zero initializer and it moves to <code>.data</code>.</li>
+              <li>Nothing in the C code references it; the processor reads it directly from address 0, so section garbage collection discards it as unused. The link <b>succeeds</b> and the device fails to boot, which is what makes the mistake so unhelpful.</li>
+            </ol>
+          </details>
+          <p class="ds-deck__foot">Answer 1 was checked by running <code>stack_used_bytes</code> on an array on a desktop.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Summary" data-section="Summary">
+          <p class="ds-deck__kicker">Summary</p>
+          <h2>Summary</h2>
+          <ul>
+            <li>The compiler sorts output into <strong>sections</strong>; the linker script decides which region each one lands in.</li>
+            <li><code>.text</code> and <code>.rodata</code> stay in flash; <code>.data</code> has its <strong>LMA in flash and VMA in RAM</strong>; <code>.bss</code> is only a size in the image.</li>
+            <li>The reset handler copies <code>.data</code> and zeroes <code>.bss</code>; only then may <code>main</code> run.</li>
+            <li>A linker symbol's value <strong>is its address</strong>: use <code>&amp;sym</code>, or declare it as an array.</li>
+            <li><code>KEEP</code> protects the vector table; <code>ASSERT</code> turns running out of memory into a link error.</li>
+            <li>The stack has no guard page: <strong>paint it and measure</strong>, do not guess.</li>
+            <li><code>size</code>, <code>objdump -h</code> and the map file account for every byte of the image.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Sources" data-section="Summary">
+          <p class="ds-deck__kicker">Summary</p>
+          <h2>Sources</h2>
+          <ul>
+            <li>ISO/IEC 9899:2018, <em>Programming languages — C</em> (C17).</li>
+            <li>B. W. Kernighan and D. M. Ritchie, <em>The C Programming Language</em>, 2nd ed., Prentice Hall, 1988.</li>
+            <li>K. N. King, <em>C Programming: A Modern Approach</em>, 2nd ed., W. W. Norton, 2008.</li>
+            <li>cppreference.com, “Storage-class specifiers” and “Static storage duration”.</li>
+            <li>GNU <code>ld</code> manual, “Linker Scripts” (<code>MEMORY</code>, <code>SECTIONS</code>, <code>AT&gt;</code>, <code>KEEP</code>, <code>ASSERT</code>).</li>
+            <li>J. R. Levine, <em>Linkers and Loaders</em>, Morgan Kaufmann, 2000.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide ds-deck__slide--title" data-title="The End" data-section="">
+          <h1>The End</h1>
+          <div class="ds-deck__subtitle">Week 52: Linker Scripts and Firmware Memory Layout</div>
+          <small>Next deck: <a href="Week_53_Constrained_Resource_Programming.html">Week 53: Constrained-Resource Programming</a> · <a href="../Week_52_Linker_Scripts_and_Firmware_Layout.html">Lecture notes</a> · <a href="../Dictionary.html">Glossary</a> · <a href="https://github.com/sercankulcu/programming-with-c/tree/main/week52_linker_scripts_and_firmware_memory_layout">Code for this week</a></small>
+        </section>
+
+      </div>
+
+      <div class="ds-deck__bar">
+        <button class="ds-deck__button" type="button" id="ds-deck-prev" aria-label="Previous slide">←</button>
+        <span class="ds-deck__counter" id="ds-deck-counter">1 / 1</span>
+        <button class="ds-deck__button" type="button" id="ds-deck-next" aria-label="Next slide">→</button>
+        <span class="ds-deck__section" id="ds-deck-section">Sercan KÜLCÜ. All rights reserved.</span>
+        <select class="ds-deck__select" id="ds-deck-jump" aria-label="Go to slide"></select>
+        <button class="ds-deck__button" type="button" id="ds-deck-full" aria-label="Full screen">⛶</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="deck/deck.js"></script>

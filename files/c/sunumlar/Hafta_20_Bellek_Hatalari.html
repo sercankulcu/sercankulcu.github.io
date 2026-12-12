@@ -1,0 +1,692 @@
+---
+layout: without-sidebar
+title: "Hafta 20: Bellek Hataları ve Tanılanması"
+permalink: /files/c/sunumlar/Hafta_20_Bellek_Hatalari.html
+excerpt: "C ile Programlama dersi Hafta 20 sunumu: sızıntı, serbest bıraktıktan sonra kullanma, çifte free, taşma ve geçersiz free; AddressSanitizer ve Valgrind; rapor okumak ve beş hatayı bulmak."
+lang: tr
+hreflang:
+  tr: /files/c/sunumlar/Hafta_20_Bellek_Hatalari.html
+  en: /files/c/slides/Week_20_Memory_Errors.html
+seo_title: "Hafta 20: Bellek Hataları ve Tanılanması · C ile Programlama Sunumu"
+og_image: https://sercankulcu.github.io/courses-pdfs/covers/programming-with-c.jpg
+resource: "Presentation"
+course:
+  name: "C ile Programlama"
+  url: "/teaching/programming-with-c/?lang=tr"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="../slides/deck/deck.css">
+<style>
+.ds-deck .c20-mono { font-family: ui-monospace, Consolas, monospace; }
+.ds-deck .ds-svg .c20-hot { fill: var(--ds-hot); stroke: var(--ds-accent); stroke-width: 2.5; }
+.ds-deck .ds-svg .c20-ghost { fill: none; stroke: var(--ds-muted); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.ds-deck .ds-svg .c20-bad { fill: color-mix(in srgb, var(--ds-bad) 14%, var(--ds-bg)); stroke: var(--ds-bad); stroke-width: 2; }
+.ds-deck .ds-svg .c20-baddash { fill: color-mix(in srgb, var(--ds-bad) 10%, var(--ds-bg)); stroke: var(--ds-bad); stroke-width: 2; stroke-dasharray: 5 4; }
+.ds-deck .ds-svg .c20-good { fill: color-mix(in srgb, var(--ds-good) 16%, var(--ds-bg)); stroke: var(--ds-good); stroke-width: 1.5; }
+.ds-deck .ds-svg .c20-meta { fill: var(--ds-surface-strong); stroke: var(--ds-muted); stroke-width: 1.5; }
+.ds-deck .ds-svg .c20-frame { fill: none; stroke: var(--ds-muted); stroke-width: 1.2; stroke-dasharray: 4 4; }
+.ds-deck .ds-svg .c20-badt { fill: var(--ds-bad); font-weight: 700; }
+.ds-deck .ds-svg .c20-goodt { fill: var(--ds-good); font-weight: 700; }
+.ds-deck .ds-svg .c20-acc { fill: var(--ds-accent); font-weight: 700; }
+.ds-deck .ds-svg .c20-badline { stroke: var(--ds-bad); stroke-width: 2; fill: none; stroke-dasharray: 5 4; }
+.ds-deck .ds-svg .c20-badah { fill: var(--ds-bad); }
+.ds-deck .ds-svg .c20-dot { fill: var(--ds-text); }
+.ds-deck .ds-svg .c20-faint { opacity: .35; }
+.ds-deck .ds-deck__slide pre.c20-con { border-style: dashed; background: var(--ds-surface-strong); font-size: 13px; line-height: 1.4; white-space: pre-wrap; }
+.ds-deck .c20-con mark { padding: 0 2px; border-radius: 4px; background: var(--ds-hot); color: var(--ds-text); }
+.ds-deck .c20-e { color: var(--ds-bad); font-weight: 700; }
+.ds-deck .c20-w { padding: 0 3px; border-radius: 4px; background: var(--ds-hot); font-weight: 700; }
+.ds-deck .c20-ok { color: var(--ds-good); font-weight: 700; }
+.ds-deck .c20-no { color: var(--ds-bad); font-weight: 700; }
+.ds-deck .c20-lbl { margin: 0 0 3px; color: var(--ds-muted); font-size: 12.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.ds-deck .c20-lbl code { text-transform: none; letter-spacing: 0; }
+.ds-deck .c20-gap { margin-top: 10px; }
+.ds-deck .c20-fig { display: flex; justify-content: center; margin: 6px 0 4px; }
+.ds-deck .c20-fig svg { width: 100%; height: auto; }
+.ds-deck .c20-steps .ds-deck__step { text-align: center; }
+.ds-deck .c20-steps .ds-deck__step svg { display: block; margin: 0 auto; width: 100%; height: auto; }
+.ds-deck .c20-steps .ds-deck__stepnote { text-align: center; }
+.ds-deck .ds-deck__card.c20-c { padding: 9px 12px; font-size: 15px; }
+.ds-deck .ds-deck__card.c20-c pre { margin-top: 6px; padding: 6px 8px; font-size: 13px; }
+.ds-deck .ds-deck__card.c20-s { padding: 8px 12px; font-size: 14px; }
+.ds-deck .c20-two { grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); }
+.ds-deck .c20-two2 { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); }
+.ds-deck .c20-two3 { grid-template-columns: minmax(0, 1.3fr) minmax(0, .7fr); }
+.ds-deck .c20-tbl { font-size: 14.5px; }
+.ds-deck .c20-tbl td:first-child { white-space: nowrap; }
+.ds-deck .c20-tblw td:first-child { white-space: normal; }
+.ds-deck .ds-deck__slide pre.c20-wrap { white-space: pre-wrap; }
+.ds-deck .ds-deck__slide pre.c20-sm { font-size: 12.5px; line-height: 1.42; }
+.ds-deck .ds-deck__slide pre.c20-xs { font-size: 11.5px; line-height: 1.38; }
+.ds-deck .ds-deck__slide pre.c20-big { font-size: 15px; line-height: 1.55; }
+.ds-deck .c20-trace { grid-template-columns: minmax(0, 316px) minmax(0, 1fr); }
+.ds-deck .c20-trace pre.ds-trace__code { font-size: 11.5px; line-height: 1.42; }
+.ds-deck .c20-w420 { grid-template-columns: minmax(0, 440px) minmax(0, 1fr); }
+.ds-deck .c20-w500 { grid-template-columns: minmax(0, 500px) minmax(0, 1fr); }
+.ds-deck .c20-w530 { grid-template-columns: minmax(0, 530px) minmax(0, 1fr); }
+.ds-deck .c20-trace .ds-deck__step svg { width: 100%; height: auto; }
+.ds-deck .c20-trace .ds-deck__stepnote { text-align: center; }
+.ds-deck .c20-trace .ds-trace__out pre { font-size: 11px; white-space: pre; overflow-x: auto; }
+.ds-deck .ds-deck__slide pre.c20-anat { margin: 6px 0 2px; padding: 12px 14px; font-size: 13.5px; line-height: 1.45; }
+</style>
+
+<div class="ds-deck" id="ds-deck" lang="tr">
+  <div class="ds-deck__screen" id="ds-deck-screen" tabindex="0" aria-roledescription="sunum" aria-label="Hafta 20: Bellek Hataları ve Tanılanması sunumu">
+    <div class="ds-deck__stage" id="ds-deck-stage">
+      <div class="ds-deck__progress" aria-hidden="true"><span id="ds-deck-progress"></span></div>
+
+      <div class="ds-deck__viewport" aria-live="polite">
+
+        <!-- ============ BAŞLIK ============ -->
+        <section class="ds-deck__slide ds-deck__slide--title" data-title="Hafta 20: Bellek Hataları ve Tanılanması" data-section="">
+          <h1>Hafta 20: Bellek Hataları ve Tanılanması</h1>
+          <div class="ds-deck__subtitle">C ile Programlama</div>
+          <div class="ds-deck__agenda" aria-label="Hafta içeriği">
+            <span>Beş hata sınıfı</span><span>Sızıntılar</span><span>Serbest bıraktıktan sonra kullanma</span><span>Çifte ve geçersiz free</span>
+            <span>Taşmalar</span><span>AddressSanitizer ve Valgrind</span><span>Rapor okumak</span>
+          </div>
+          <small>Sercan KÜLCÜ · Giresun Üniversitesi</small>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Öğrenme Çıktıları" data-section="Giriş">
+          <p class="ds-deck__kicker">Giriş</p>
+          <h2>Öğrenme Çıktıları</h2>
+          <div class="ds-deck__grid ds-deck__grid--2">
+            <div class="ds-deck__card"><strong>Beş sınıf</strong><p>Beş bellek hatası sınıfını ve her birinin ürettiği belirtiyi tanımak.</p></div>
+            <div class="ds-deck__card"><strong>AddressSanitizer</strong><p>Bir AddressSanitizer raporunu okuyup kusurun yerini bulmak.</p></div>
+            <div class="ds-deck__card"><strong>Valgrind</strong><p>Yeniden derlemenin mümkün olmadığı durumlarda Valgrind kullanmak.</p></div>
+            <div class="ds-deck__card"><strong>Uzaktan etki</strong><p>Bir bellek hatasının belirtisinin neden genellikle nedeninden uzakta ortaya çıktığını açıklamak.</p></div>
+            <div class="ds-deck__card"><strong>Alışkanlıklar</strong><p>Her sınıfı sonradan saptamak yerine onu önleyen alışkanlıkları edinmek.</p></div>
+            <div class="ds-deck__card"><strong>Kod</strong><p>Bu haftanın programları ve deneyleri: <a href="https://github.com/sercankulcu/programming-with-c/tree/main/week20_memory_errors_and_their_diagnosis">week20 klasörü</a> (Makefile ile).</p></div>
+          </div>
+        </section>
+
+        <!-- ============ BEŞ SINIF ============ -->
+        <section class="ds-deck__slide" data-title="Beş Sınıf" data-section="Beş Sınıf">
+          <p class="ds-deck__kicker">Beş Sınıf</p>
+          <h2>Beş Bellek Hatası Sınıfı</h2>
+          <table class="ds-deck__table c20-tbl">
+            <thead><tr><th>Hata</th><th>Nedir</th><th>Tipik belirti</th></tr></thead>
+            <tbody>
+              <tr><td>Sızıntı</td><td>Ayrılmış, hiç serbest bırakılmamış</td><td>Bellek saatler içinde büyür; sonunda başarısızlık</td></tr>
+              <tr><td>Serbest bıraktıktan sonra kullanma</td><td><code>free</code> sonrasında işaretçi üzerinden erişim</td><td>Bozuk veri ya da çok sonra gelen bir çökme</td></tr>
+              <tr><td>Çifte free</td><td>Bir blok için <code>free</code>'nin iki kez çağrılması</td><td>Bellek ayırıcının programı sonlandırması ya da heap bozulması</td></tr>
+              <tr><td>Taşma</td><td>Bloğun sonunun ötesinde okuma ya da yazma</td><td>Komşu bir değer sessizce değişir</td></tr>
+              <tr><td>Geçersiz free</td><td>Yığındaki bir adrese ya da bloğun ortasını gösteren işaretçiye <code>free</code></td><td>Anında sonlanma</td></tr>
+            </tbody>
+          </table>
+          <p class="ds-deck__foot">C bu hataların hiçbirini engellemez ve hiçbiri, hatanın yapıldığı noktada güvenilir biçimde çökmeye yol açmaz.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Uzaktan Etki" data-section="Beş Sınıf">
+          <p class="ds-deck__kicker">Beş Sınıf</p>
+          <h2>Uzaktan Etki</h2>
+          <div class="c20-fig"><svg class="ds-svg" viewBox="0 0 680 130" role="img" aria-label="Zarar veren yazma erkenden olur ve belirti vermez; çok sonra ilgisiz bir çağrı çöker" style="max-width:660px"><path class="axis" d="M30 96 L660 96"/><polygon class="ah" points="668,96 660,91.5 660,100.5"/><text class="lbl" x="668" y="86" text-anchor="end">zaman →</text><rect class="c20-bad" x="40" y="30" width="190" height="38" rx="8"/><text class="txt c20-mono" x="135" y="54" text-anchor="middle">a.data[8] = 999;</text><path class="axis" d="M135 68 L135 96"/><text class="lbl c20-badt" x="135" y="118" text-anchor="middle">zarar: belirti yok</text><rect class="box" x="430" y="30" width="220" height="38" rx="8"/><text class="txt c20-mono" x="540" y="54" text-anchor="middle">free(other);  /* crash */</text><path class="axis" d="M540 68 L540 96"/><text class="lbl" x="540" y="118" text-anchor="middle">belirti: hatasız bir kodda</text><path class="c20-badline" d="M232 40 C 300 4, 360 4, 422 38"/><polygon class="c20-badah" points="429,42 420,40.5 424.5,33"/><path class="grid" d="M260 96 L260 90 M300 96 L300 90 M340 96 L340 90 M380 96 L380 90"/></svg></div>
+          <ul>
+            <li>Zarara yol açan satır ile başarısızlığın görüldüğü satır genellikle <strong>birbirinden uzaktır</strong> ve çoğu kez ilgisiz kodlarda bulunur.</li>
+            <li>Bir program, ayırma örüntüsü biraz değişip bozulma kritik bir yere denk gelene kadar aylarca bir tamponun ötesine yazabilir.</li>
+            <li>Bellek hatalarını kodu okuyarak ve <code>printf</code> ekleyerek bulmak bu nedenle verimsizdir; bu haftanın araçları isteğe bağlı değildir.</li>
+          </ul>
+        </section>
+
+        <!-- ============ SINIFLARIN AYRINTISI ============ -->
+        <section class="ds-deck__slide" data-title="Sızıntı" data-section="Sınıfların Ayrıntısı">
+          <p class="ds-deck__kicker">Sınıfların Ayrıntısı</p>
+          <h2>Sızıntı: Ayrılmış, Serbest Bırakılmamış</h2>
+          <div class="ds-deck__two c20-w420">
+<pre class="c20-sm"><span class="kw">void</span> process(<span class="kw">void</span>)
+{
+    <span class="kw">char</span> *buffer = malloc(1024);
+    <span class="kw">if</span> (something_failed()) {
+        <span class="kw">return</span>;   <span class="cm">/* leaked: early return skips the free */</span>
+    }
+    free(buffer);
+}</pre>
+            <ul class="ds-deck__small">
+              <li>En yaygın sızıntı türü <strong>hata yolundaki</strong> sızıntılardır: sorunsuz yol sınanır, hata yolu sınanmaz.</li>
+              <li>27. haftadaki <code>goto</code> ile temizlik deyimi her yola tek bir çıkış verir.</li>
+            </ul>
+          </div>
+          <div class="c20-fig c20-gap"><svg class="ds-svg" viewBox="0 0 640 130" role="img" aria-label="process döndükten sonra çerçevesi ve yerel buffer işaretçisi yok olur; 1024 baytlık blok ise ayrılmış kalır ve onu gösteren bir işaretçi yoktur" style="max-width:620px"><rect class="c20-frame" x="10" y="20" width="210" height="96" rx="10"/><text class="lbl" x="115" y="40" text-anchor="middle">process() çerçevesi, dönüşte yok olur</text><g class="c20-faint"><rect class="box" x="76" y="54" width="78" height="34" rx="8"/><circle class="c20-dot" cx="115" cy="71" r="3.5"/><text class="lbl c20-mono" x="115" y="104" text-anchor="middle" font-weight="700">buffer</text></g><path class="line c20-faint" d="M115 71 L311.0 71.0"/><polygon class="ah c20-faint" points="318,71 309.0,66.5 309.0,75.5"/><rect class="c20-baddash" x="320" y="54" width="300" height="34" rx="6"/><text class="txt" x="470" y="76" text-anchor="middle">1024 bayt</text><text class="lbl c20-badt" x="470" y="110" text-anchor="middle">hâlâ ayrılmış, işaretçisi kalmadı</text></svg></div>
+          <p class="ds-deck__foot">Kısa ömürlü bir program sızıntıyla çalışabilir, çünkü işletim sistemi çıkışta her şeyi geri alır. Bir sunucu ya da uzun süre çalışan bir araç çalışamaz.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Serbest Bıraktıktan Sonra Kullanma" data-section="Sınıfların Ayrıntısı">
+          <p class="ds-deck__kicker">Sınıfların Ayrıntısı</p>
+          <h2>Serbest Bıraktıktan Sonra Kullanma</h2>
+<pre class="c20-big">free(node);
+printf("%d\n", node-&gt;value);       <span class="cm">/* the block may already be reused */</span></pre>
+          <ul class="c20-gap">
+            <li><code>free</code> sonrasında blok <strong>bellek ayırıcıya</strong> aittir; ayırıcı onu bir sonraki <code>malloc</code>'a verebilir.</li>
+            <li>Okumak eski ya da yabancı veri verir; yazmak orada artık ne varsa onu bozar.</li>
+            <li>Program çoğu zaman <strong>doğru çalışıyor gibi görünür</strong>, çünkü ayırıcı bloğu henüz yeniden kullanmamıştır. Hata testlerde bu yüzden fark edilmez.</li>
+          </ul>
+          <div class="ds-deck__callout"><b>Korunma yöntemi bir alışkanlıktır:</b> serbest bıraktıktan hemen sonra işaretçi <code>NULL</code> yapılır. Sonraki bir kullanım bellekte bir şeyi bozmak yerine hemen hatalı satırda çöker.</div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Serbest Bıraktıktan Sonra Kullanma, Adım Adım" data-section="Sınıfların Ayrıntısı">
+          <p class="ds-deck__kicker">Sınıfların Ayrıntısı · Adım adım</p>
+          <h2>Serbest Bıraktıktan Sonra Kullanma, Olduğu Andan İtibaren</h2>
+          <div class="ds-deck__steps c20-steps">
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 560 136" role="img" aria-label="node, kırk iki değerini tutan canlı bir bloğu gösteriyor" style="max-width:540px"><rect class="box" x="250" y="56" width="210" height="40" rx="8"/><path class="axis" d="M370 56 L370 96"/><text class="txt c20-mono" x="310" y="81" text-anchor="middle">42</text><text class="lbl c20-mono" x="415" y="81" text-anchor="middle">next</text><text class="lbl" x="355" y="46" text-anchor="middle">programdaki Node nesnesi</text><rect class="box" x="34" y="59" width="86" height="34" rx="8"/><circle class="c20-dot" cx="77" cy="76" r="3.5"/><text class="lbl c20-mono" x="77" y="109" text-anchor="middle" font-weight="700">node</text><path class="line" d="M77 76 L240.0 76.0"/><polygon class="ah" points="247,76 238.0,71.5 238.0,80.5"/></svg><p class="ds-deck__stepnote">Heap'te geçerli bir <code>Node</code> bulunuyor ve <code>node</code> onun adresini tutuyor.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 560 136" role="img" aria-label="blok serbest bırakıldı ama node hâlâ adresini tutuyor" style="max-width:540px"><g class="c20-faint"><rect class="box" x="250" y="56" width="210" height="40" rx="8" style="stroke-dasharray:5 4"/></g><path class="axis c20-faint" d="M370 56 L370 96"/><text class="txt c20-mono" x="310" y="81" text-anchor="middle">42</text><text class="lbl c20-mono" x="415" y="81" text-anchor="middle">next</text><text class="lbl" x="355" y="46" text-anchor="middle">bellek ayırıcıya ait</text><rect class="box" x="34" y="59" width="86" height="34" rx="8"/><circle class="c20-dot" cx="77" cy="76" r="3.5"/><text class="lbl c20-mono" x="77" y="109" text-anchor="middle" font-weight="700">node</text><path class="c20-badline" d="M77 76 L240.0 76.0"/><polygon class="c20-badah" points="247,76 238.0,71.5 238.0,80.5"/></svg><p class="ds-deck__stepnote"><code>free(node)</code> çağrısından sonra blok bellek ayırıcıya aittir; ancak <code>node</code> değişmediği için adresi hâlâ tutar. Bu artık <b>sarkan</b> bir işaretçidir.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 560 136" role="img" aria-label="sarkan işaretçi üzerinden okumak hâlâ kırk iki döndürüyor" style="max-width:540px"><g class="c20-faint"><rect class="box" x="250" y="56" width="210" height="40" rx="8" style="stroke-dasharray:5 4"/></g><path class="axis c20-faint" d="M370 56 L370 96"/><text class="txt c20-mono" x="310" y="81" text-anchor="middle">42</text><text class="lbl c20-mono" x="415" y="81" text-anchor="middle">next</text><text class="lbl" x="355" y="46" text-anchor="middle">bellek ayırıcıya ait</text><rect class="box" x="34" y="59" width="86" height="34" rx="8"/><circle class="c20-dot" cx="77" cy="76" r="3.5"/><text class="lbl c20-mono" x="77" y="109" text-anchor="middle" font-weight="700">node</text><path class="c20-badline" d="M77 76 L240.0 76.0"/><polygon class="c20-badah" points="247,76 238.0,71.5 238.0,80.5"/><text class="lbl c20-badt" x="355" y="124" text-anchor="middle">42 okunuyor; hata fark edilmiyor</text></svg><p class="ds-deck__stepnote"><code>node-&gt;value</code> 42 değerini okur ve program doğru çalışıyor gibi görünür, çünkü bellek ayırıcı bloğu henüz başkasına vermemiştir. Hatanın testlerde fark edilmemesinin nedeni budur.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 560 136" role="img" aria-label="bellek ayırıcı bloğu yeniden kullandı ve okuma yabancı veri döndürüyor" style="max-width:540px"><rect class="c20-bad" x="250" y="56" width="210" height="40" rx="8"/><path class="axis" d="M370 56 L370 96"/><text class="txt c20-mono" x="310" y="81" text-anchor="middle">0x5f3a</text><text class="lbl c20-mono" x="415" y="81" text-anchor="middle">…</text><text class="lbl" x="355" y="46" text-anchor="middle">başka bir nesne</text><rect class="box" x="34" y="59" width="86" height="34" rx="8"/><circle class="c20-dot" cx="77" cy="76" r="3.5"/><text class="lbl c20-mono" x="77" y="109" text-anchor="middle" font-weight="700">node</text><path class="c20-badline" d="M77 76 L240.0 76.0"/><polygon class="c20-badah" points="247,76 238.0,71.5 238.0,80.5"/><text class="lbl c20-badt" x="355" y="124" text-anchor="middle">0x5f3a okunuyor</text></svg><p class="ds-deck__stepnote">Daha sonraki bir <code>malloc</code> aynı bloğu başka bir amaçla verir. Artık okuma başka bir nesnenin verisini döndürür, yazma ise onu bozar; etkisi de hatalı satırdan uzakta görülür.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 560 136" role="img" aria-label="node null yapıldı, böylece sonraki bir kullanım hemen başarısız olur" style="max-width:540px"><rect class="box" x="250" y="56" width="210" height="40" rx="8"/><path class="axis" d="M370 56 L370 96"/><text class="txt c20-mono" x="310" y="81" text-anchor="middle">0x5f3a</text><text class="lbl c20-mono" x="415" y="81" text-anchor="middle">…</text><text class="lbl" x="355" y="46" text-anchor="middle">bir başkasının nesnesi</text><rect class="box" x="34" y="59" width="86" height="34" rx="8"/><text class="txt c20-mono" x="77" y="81" text-anchor="middle">NULL</text><text class="lbl c20-mono" x="77" y="109" text-anchor="middle" font-weight="700">node</text><text class="lbl c20-badt" x="355" y="124" text-anchor="middle">sonraki kullanım bu satırda çöker</text></svg><p class="ds-deck__stepnote">Bu sorunları önleyen alışkanlık, <code>free</code>'den hemen sonra <code>node = NULL;</code> yazmaktır. Sonraki bir kullanım hemen, hatalı satırda çöker.</p></div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Çifte free" data-section="Sınıfların Ayrıntısı">
+          <p class="ds-deck__kicker">Sınıfların Ayrıntısı</p>
+          <h2>Çifte free</h2>
+<pre class="c20-big">free(p);
+…
+free(p);                           <span class="cm">/* corrupts the allocator's bookkeeping */</span></pre>
+          <ul class="c20-gap">
+            <li>Genellikle iki kod parçasının her biri bloğun <strong>sahibi</strong> olduğunu varsaydığında ortaya çıkar: 19. haftadaki sahiplik sorusu yanıtsız kalmıştır.</li>
+            <li>Modern bellek ayırıcılar basit durumu algılar ve bir iletiyle programı sonlandırır; karmaşık durumlar heap'i sessizce bozar.</li>
+            <li><code>NULL</code> atama alışkanlığı bunu da önler, çünkü <code>free(NULL)</code> çağrısının hiçbir şey yapmaması tanımlıdır:</li>
+          </ul>
+<pre class="c20-big">free(p);
+p = NULL;
+…
+free(p);                           <span class="cm">/* free(NULL): harmless */</span></pre>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Taşma" data-section="Sınıfların Ayrıntısı">
+          <p class="ds-deck__kicker">Sınıfların Ayrıntısı</p>
+          <h2>Taşma: Bloğun Sonunun Ötesi</h2>
+<pre class="c20-big"><span class="kw">int</span> *a = malloc(10 * <span class="kw">sizeof</span> *a);
+a[10] = 0;                         <span class="cm">/* one past the end */</span></pre>
+          <div class="c20-fig"><svg class="ds-svg" viewBox="0 0 670 146" role="img" aria-label="a[0]'dan a[9]'a on tamsayılık bir blok; a[10] bloğun sonunun ötesindedir ve orada bellek ayırıcı bir sonraki bloğun başlığını tutar" style="max-width:650px"><rect class="box" x="10" y="40" width="50" height="34" rx="8"/><circle class="c20-dot" cx="35" cy="57" r="3.5"/><text class="lbl c20-mono" x="35" y="90" text-anchor="middle" font-weight="700">a</text><path class="line" d="M35 57 L71.0 57.0"/><polygon class="ah" points="78,57 69.0,52.5 69.0,61.5"/><rect class="box" x="80" y="40" width="38" height="34"/><rect class="box" x="118" y="40" width="38" height="34"/><rect class="box" x="156" y="40" width="38" height="34"/><rect class="box" x="194" y="40" width="38" height="34"/><rect class="box" x="232" y="40" width="38" height="34"/><rect class="box" x="270" y="40" width="38" height="34"/><rect class="box" x="308" y="40" width="38" height="34"/><rect class="box" x="346" y="40" width="38" height="34"/><rect class="box" x="384" y="40" width="38" height="34"/><rect class="box" x="422" y="40" width="38" height="34"/><text class="lbl c20-mono" x="99" y="32" text-anchor="middle">[0]</text><text class="lbl c20-mono" x="137" y="32" text-anchor="middle">[1]</text><text class="lbl c20-mono" x="175" y="32" text-anchor="middle">[2]</text><text class="lbl c20-mono" x="213" y="32" text-anchor="middle">[3]</text><text class="lbl c20-mono" x="251" y="32" text-anchor="middle">[4]</text><text class="lbl c20-mono" x="289" y="32" text-anchor="middle">[5]</text><text class="lbl c20-mono" x="327" y="32" text-anchor="middle">[6]</text><text class="lbl c20-mono" x="365" y="32" text-anchor="middle">[7]</text><text class="lbl c20-mono" x="403" y="32" text-anchor="middle">[8]</text><text class="lbl c20-mono" x="441" y="32" text-anchor="middle">[9]</text><rect class="c20-bad" x="462" y="40" width="190" height="34" rx="4"/><text class="txt" x="557" y="62" text-anchor="middle">sonraki bloğun başlığı</text><text class="lbl" x="557" y="92" text-anchor="middle">(bellek ayırıcının üst verisi)</text><text class="lbl c20-badt" x="481" y="32" text-anchor="middle">[10]</text><path class="c20-badline" d="M400 128 L472.1 81.8"/><polygon class="c20-badah" points="478,78 468.0,79.1 472.9,86.6"/><text class="lbl c20-mono c20-badt" x="398" y="134" text-anchor="end">a[10] = 0;  sonun bir ötesi</text></svg></div>
+          <ul class="ds-deck__small">
+            <li>Özünde 12. haftadaki dizi taşmasıyla aynıdır; ancak heap'te komşu bellek çoğunlukla bellek ayırıcının kendi <strong>üst verisidir</strong>: boyutları ve bağlantıları tutan blok başlığı.</li>
+            <li>Bu veri bozulursa <em>bir sonraki</em> ilgisiz <code>malloc</code> ya da <code>free</code> çağrısı çöker ve geri izleme hatasız bir koda işaret eder.</li>
+          </ul>
+          <p class="ds-deck__foot">Şekil, genel amaçlı bir bellek ayırıcının tipik düzenini gösterir; ayrıntılar C kütüphanesine göre değişir.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Geçersiz free" data-section="Sınıfların Ayrıntısı">
+          <p class="ds-deck__kicker">Sınıfların Ayrıntısı</p>
+          <h2>Geçersiz free</h2>
+          <div class="ds-deck__two c20-w420">
+<pre class="c20-sm"><span class="kw">int</span> local = 5;
+free(&amp;local);         <span class="cm">/* not from malloc */</span>
+
+<span class="kw">char</span> *p = malloc(100);
+free(p + 10);         <span class="cm">/* not the start of the block */</span></pre>
+            <ul class="ds-deck__small">
+              <li>Yalnızca <code>malloc</code>, <code>calloc</code> ya da <code>realloc</code> tarafından döndürülen bir işaretçi serbest bırakılabilir;</li>
+              <li>bu işaretçinin değeri de <strong>hiç değiştirilmeden</strong> kullanılır.</li>
+              <li>Asıl işaretçi saklanır; blokta gezinmek için bir kopya kullanılır.</li>
+            </ul>
+          </div>
+          <div class="c20-fig c20-gap"><svg class="ds-svg" viewBox="0 0 660 164" role="img" aria-label="Yalnızca malloc'un döndürdüğü işaretçinin kendisi serbest bırakılabilir; bloğun ortasını gösteren işaretçi ya da yerel bir değişkenin adresi serbest bırakılamaz" style="max-width:640px"><text class="lbl" x="80" y="16" text-anchor="middle" font-weight="700">yığın</text><text class="lbl" x="450" y="16" text-anchor="middle" font-weight="700">heap</text><path class="grid" d="M200 8 L200 164"/><rect class="box" x="40" y="30" width="80" height="34" rx="6"/><text class="txt c20-mono" x="80" y="52" text-anchor="middle">5</text><text class="lbl c20-mono" x="30" y="52" text-anchor="end">local</text><text class="lbl c20-mono c20-badt" x="130" y="52" text-anchor="start" font-size="12">free(&amp;local): malloc'tan değil</text><rect class="box" x="40" y="100" width="80" height="34" rx="8"/><circle class="c20-dot" cx="80" cy="117" r="3.5"/><text class="lbl c20-mono" x="80" y="150" text-anchor="middle" font-weight="700">p</text><rect class="box" x="260" y="100" width="380" height="34" rx="4"/><path class="axis c20-faint" d="M298 100 L298 134"/><path class="axis c20-faint" d="M336 100 L336 134"/><path class="axis c20-faint" d="M374 100 L374 134"/><path class="axis c20-faint" d="M412 100 L412 134"/><path class="axis c20-faint" d="M450 100 L450 134"/><path class="axis c20-faint" d="M488 100 L488 134"/><path class="axis c20-faint" d="M526 100 L526 134"/><path class="axis c20-faint" d="M564 100 L564 134"/><path class="axis c20-faint" d="M602 100 L602 134"/><text class="lbl" x="640" y="152" text-anchor="end">malloc'tan 100 bayt</text><path class="line" d="M80 117 L251.0 117.0"/><polygon class="ah" points="258,117 249.0,112.5 249.0,121.5"/><text class="lbl c20-mono c20-goodt" x="262" y="152" text-anchor="start" font-size="12">free(p): geçerli</text><path class="c20-badline" d="M298 68 L298.0 90.0"/><polygon class="c20-badah" points="298,97 302.5,88.0 293.5,88.0"/><text class="lbl c20-mono c20-badt" x="308" y="84" text-anchor="start" font-size="12">free(p + 10): başlangıç değil</text></svg></div>
+        </section>
+
+        <!-- ============ ARAÇLAR ============ -->
+        <section class="ds-deck__slide" data-title="AddressSanitizer" data-section="Araçlar">
+          <p class="ds-deck__kicker">Araçlar</p>
+          <h2>AddressSanitizer</h2>
+<pre class="c20-big">gcc -std=c17 -Wall -Wextra -g -fsanitize=address -o prog prog.c
+./prog</pre>
+          <ul class="c20-gap">
+            <li><strong>Her bellek erişimini denetleyen</strong> bir derleyici araçlandırmasıdır.</li>
+            <li>Taşmaları, serbest bıraktıktan sonra kullanmayı, çifte free'yi, geçersiz free'yi ve (Linux'ta varsayılan olarak açık olan LeakSanitizer ile) çıkıştaki sızıntıları yakalar.</li>
+            <li>Programı yaklaşık 2 kat yavaşlatır ve yaklaşık 3 kat bellek kullanır; geliştirme sırasında bu maliyet önemsizdir.</li>
+          </ul>
+          <div class="ds-deck__callout">Kod yazılırken her derlemede kullanılır. Bu derste en yararlı tek bayrak budur.</div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Valgrind" data-section="Araçlar">
+          <p class="ds-deck__kicker">Araçlar</p>
+          <h2>Valgrind</h2>
+<pre class="c20-big">valgrind --leak-check=full --track-origins=yes ./prog</pre>
+          <ul class="c20-gap">
+            <li><strong>Değiştirilmemiş bir ikili dosyayı</strong> öykünüm altında çalıştırır; yeniden derleme gerekmez. Program başkası tarafından derlendiyse bu önemlidir.</li>
+            <li>AddressSanitizer'ın yakalayamadığı <strong>ilklendirilmemiş</strong> okumaları da algılar.</li>
+            <li><code>--track-origins=yes</code> seçeneği ilklendirilmemiş değerin nereden geldiğini bildirir.</li>
+            <li>Maliyeti 10–50 kat yavaşlamadır.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Birbirini Tamamlayan İki Araç" data-section="Araçlar">
+          <p class="ds-deck__kicker">Araçlar</p>
+          <h2>Birbirini Tamamlayan İki Araç</h2>
+          <table class="ds-deck__table c20-tbl">
+            <thead><tr><th></th><th>AddressSanitizer</th><th>Valgrind</th></tr></thead>
+            <tbody>
+              <tr><td>Yeniden derleme</td><td>Gerekli</td><td>Gerekmez</td></tr>
+              <tr><td>Yavaşlama</td><td>~2 kat</td><td>10–50 kat</td></tr>
+              <tr><td>Taşmalar, serbest bıraktıktan sonra kullanma</td><td>Evet</td><td>Evet</td></tr>
+              <tr><td>Sızıntılar</td><td>Evet</td><td>Evet, daha ayrıntılı</td></tr>
+              <tr><td>İlklendirilmemiş okumalar</td><td>Hayır (MemorySanitizer kullanılır)</td><td>Evet</td></tr>
+              <tr><td>Yığın hataları</td><td>Evet</td><td>Sınırlı</td></tr>
+            </tbody>
+          </table>
+          <ul class="ds-deck__small c20-gap">
+            <li>Geliştirme AddressSanitizer altında yapılır; Valgrind yayından önce ve yeniden derlenemeyen bir ikili dosya için çalıştırılır.</li>
+            <li><code>-fsanitize=address</code> ile <code>-fsanitize=memory</code> birlikte kullanılamaz. <code>-fsanitize=address,undefined</code> çalışır ve iyi bir varsayılandır: 4. ve 7. haftalardaki işaretli taşma ve kaydırma hatalarını da yakalar.</li>
+          </ul>
+        </section>
+
+        <!-- ============ RAPOR OKUMAK ============ -->
+        <section class="ds-deck__slide" data-title="Rapor Okumak" data-section="Rapor Okumak">
+          <p class="ds-deck__kicker">Rapor Okumak · Adım adım</p>
+          <h2>Bir AddressSanitizer Raporunu Okumak</h2>
+          <div class="ds-deck__steps">
+            <div class="ds-deck__step"><pre class="c20-con c20-anat">==12345==ERROR: AddressSanitizer: <mark>heap-use-after-free</mark> on address 0x602000000010
+READ of size 4 at 0x602000000010 thread T0
+    #0 0x55e in main leaky.c:42                     &lt;- where it was USED
+    #1 0x7f2 in __libc_start_main
+
+0x602000000010 is located 0 bytes inside of 40-byte region
+freed by thread T0 here:
+    #0 0x7f8 in free
+    #1 0x55d in main leaky.c:40                     &lt;- where it was FREED
+
+previously allocated by thread T0 here:
+    #0 0x7f9 in malloc
+    #1 0x55c in main leaky.c:36                     &lt;- where it was ALLOCATED</pre><p class="ds-deck__stepnote"><b>Hata türü.</b> <code>heap-use-after-free</code>, <code>heap-buffer-overflow</code>, <code>stack-buffer-overflow</code> ve <code>double-free</code> gibi adlar beş sınıftan birini belirtir.</p></div>
+            <div class="ds-deck__step"><pre class="c20-con c20-anat">==12345==ERROR: AddressSanitizer: heap-use-after-free on address 0x602000000010
+<mark>READ of size 4</mark> at 0x602000000010 thread T0
+    #0 0x55e in main leaky.c:42                     &lt;- where it was USED
+    #1 0x7f2 in __libc_start_main
+
+0x602000000010 is located 0 bytes inside of 40-byte region
+freed by thread T0 here:
+    #0 0x7f8 in free
+    #1 0x55d in main leaky.c:40                     &lt;- where it was FREED
+
+previously allocated by thread T0 here:
+    #0 0x7f9 in malloc
+    #1 0x55c in main leaky.c:36                     &lt;- where it was ALLOCATED</pre><p class="ds-deck__stepnote"><b>Erişim.</b> <code>READ of size 4</code>, programın o sırada ne yaptığını bildirir: bir <code>int</code> okuyordu.</p></div>
+            <div class="ds-deck__step"><pre class="c20-con c20-anat">==12345==ERROR: AddressSanitizer: heap-use-after-free on address 0x602000000010
+READ of size 4 at 0x602000000010 thread T0
+<mark>    #0 0x55e in main leaky.c:42                     &lt;- where it was USED</mark>
+    #1 0x7f2 in __libc_start_main
+
+0x602000000010 is located 0 bytes inside of 40-byte region
+freed by thread T0 here:
+    #0 0x7f8 in free
+<mark>    #1 0x55d in main leaky.c:40                     &lt;- where it was FREED</mark>
+
+previously allocated by thread T0 here:
+    #0 0x7f9 in malloc
+<mark>    #1 0x55c in main leaky.c:36                     &lt;- where it was ALLOCATED</mark></pre><p class="ds-deck__stepnote"><b>Üç yığın izi.</b> Bloğun nerede kullanıldığı, nerede serbest bırakıldığı ve nerede ayrıldığı. Bu üç satır çoğunlukla tanı için yeterlidir.</p></div>
+            <div class="ds-deck__step"><pre class="c20-con c20-anat">==12345==ERROR: AddressSanitizer: heap-use-after-free on address 0x602000000010
+READ of size 4 at 0x602000000010 thread T0
+    #0 0x55e in main leaky.c:42                     &lt;- where it was USED
+    #1 0x7f2 in __libc_start_main
+
+0x602000000010 is located <mark>0 bytes inside of 40-byte region</mark>
+freed by thread T0 here:
+    #0 0x7f8 in free
+    #1 0x55d in main leaky.c:40                     &lt;- where it was FREED
+
+previously allocated by thread T0 here:
+    #0 0x7f9 in malloc
+    #1 0x55c in main leaky.c:36                     &lt;- where it was ALLOCATED</pre><p class="ds-deck__stepnote"><b>Ofset.</b> <code>0 bytes inside of 40-byte region</code> ya da <code>4 bytes to the right of</code> gibi ifadeler bir birim kaymasını (off-by-one) hemen belli eder.</p></div>
+          </div>
+          <p class="ds-deck__foot">Ders notundaki örnek rapor (Linux); <code>&lt;-</code> açıklamaları elle eklenmiştir.</p>
+        </section>
+
+        <!-- ============ ÇÖZÜMLÜ ÖRNEK ============ -->
+        <section class="ds-deck__slide" data-title="Çözümlü Örnek: Beş Hata" data-section="Çözümlü Örnek">
+          <p class="ds-deck__kicker">Çözümlü Örnek · Beş hata, yerleştirilip bulundu</p>
+          <h2>Tek Program, Seçilebilen Beş Hata</h2>
+          <div class="ds-deck__two c20-w500">
+<pre class="c20-xs"><span class="cm">/* Build with -DBUG=1 .. -DBUG=5 to enable one defect at a time.
+   Build with no -DBUG for the clean version. */</span>
+<span class="kw">#ifndef</span> BUG
+<span class="kw">#define</span> BUG 0
+<span class="kw">#endif</span>
+
+<span class="kw">typedef struct</span> {
+    <span class="kw">int</span>    *data;
+    size_t  count;
+    size_t  capacity;
+} IntArray;</pre>
+            <ul class="ds-deck__small">
+              <li>19. haftanın büyüyebilen dizisi: <code>array_init</code>, <code>array_destroy</code> ve <code>array_push</code> (<code>realloc</code> ile iki katına çıkarma).</li>
+              <li><code>main</code> 4 kapasiteyle başlar ve 10, 20, …, 60 değerlerini ekler; tek bir <code>realloc</code> bloğu 8 tamsayıya (32 bayt) büyütür.</li>
+              <li>Ardından derleme zamanında <code>#if BUG == …</code> ile seçilen tek bir kusur çalışır.</li>
+            </ul>
+          </div>
+<pre class="c20-sm c20-gap"><span class="kw">static void</span> array_destroy(IntArray *a)
+{
+    free(a-&gt;data);
+    a-&gt;data = NULL;            <span class="cm">/* the habit that prevents bugs 2 and 3 */</span>
+    a-&gt;count = a-&gt;capacity = 0;
+}</pre>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Beş Kusur" data-section="Çözümlü Örnek">
+          <p class="ds-deck__kicker">Çözümlü Örnek · Beş hata, yerleştirilip bulundu</p>
+          <h2>Beş Kusur</h2>
+          <div class="ds-deck__grid ds-deck__grid--2">
+            <div class="ds-deck__card c20-c"><span class="ds-deck__tag">BUG=1</span><strong>Sızıntı</strong>
+<pre class="c20-xs c20-wrap"><span class="kw">char</span> *forgotten = malloc(64);
+strcpy(forgotten, "nobody will free me");
+<span class="cm">/* no free */</span></pre></div>
+            <div class="ds-deck__card c20-c"><span class="ds-deck__tag">BUG=2</span><strong>Serbest bıraktıktan sonra kullanma</strong>
+<pre class="c20-xs c20-wrap">free(a.data);
+printf("after free, a.data[0] = %d\n", a.data[0]);</pre></div>
+            <div class="ds-deck__card c20-c"><span class="ds-deck__tag">BUG=3</span><strong>Çifte free</strong>
+<pre class="c20-xs">free(a.data);
+free(a.data);</pre></div>
+            <div class="ds-deck__card c20-c"><span class="ds-deck__tag">BUG=4</span><strong>Heap taşması</strong>
+<pre class="c20-xs">a.data[a.capacity] = 999;</pre></div>
+            <div class="ds-deck__card c20-c"><span class="ds-deck__tag">BUG=5</span><strong>Geçersiz free</strong>
+<pre class="c20-xs">free(a.data + 1);</pre></div>
+            <div class="ds-deck__card c20-c"><span class="ds-deck__tag">BUG=0</span><strong>Temiz</strong>Kusur yok: <code>array_destroy(&amp;a)</code> bloğu bir kez serbest bırakır ve program <code>finished</code> yazar.</div>
+          </div>
+          <p class="ds-deck__foot">Her dalın temel satırları; <code>bugs.c</code> dosyasının tamamı haftanın klasöründedir. 2, 3 ve 5. dallar <code>a.data = NULL;</code> ile biter; böylece <code>array_destroy</code> bloğu yeniden serbest bırakmaz.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="BUG=2: Kod İzleme" data-section="Çözümlü Örnek">
+          <p class="ds-deck__kicker">Çözümlü Örnek · Adım adım kod izleme</p>
+          <h2>Kod İzleme: <code>-DBUG=2</code> ile Derlenen <code>main</code></h2>
+          <div class="ds-trace ds-trace--top c20-trace">
+            <div class="ds-deck__steps">
+              <div class="ds-deck__step" data-line="1,2" data-vars="a.data=16 baytlık blok; a.count=0; a.capacity=4" data-out="built with BUG=2\n\n"><svg class="ds-svg" viewBox="0 0 590 110" role="img" aria-label="Serbest bıraktıktan sonra kullanma programında a dizisi ve heap bloğu" style="max-width:580px"><text class="lbl c20-mono" x="12" y="17" text-anchor="start" font-weight="700">a</text><rect class="box" x="10" y="24" width="246" height="36" rx="6"/><path class="axis" d="M84 24 L84 60 M166 24 L166 60"/><text class="lbl c20-mono" x="47" y="78" text-anchor="middle">data</text><text class="lbl c20-mono" x="125" y="78" text-anchor="middle">count</text><text class="lbl c20-mono" x="211" y="78" text-anchor="middle">capacity</text><text class="txt c20-mono" x="125" y="47" text-anchor="middle">0</text><text class="txt c20-mono" x="211" y="47" text-anchor="middle">4</text><circle class="c20-dot" cx="47" cy="42" r="3.5"/><rect class="box-empty" x="290" y="24" width="34" height="36"/><rect class="box-empty" x="324" y="24" width="34" height="36"/><rect class="box-empty" x="358" y="24" width="34" height="36"/><rect class="box-empty" x="392" y="24" width="34" height="36"/><path class="line" d="M47 42 L47 8 L270 8 L270 42 L281 42"/><polygon class="ah" points="288,42 280,37.5 280,46.5"/></svg><p class="ds-deck__stepnote"><code>array_init(&amp;a, 4)</code>: dört tamsayılık bir blok. Kod, <code>main</code> fonksiyonunun <code>-DBUG=2</code> ile derleyicinin gördüğü hâlidir; öteki <code>#if</code> dalları yoktur.</p></div>
+              <div class="ds-deck__step" data-line="5,6" data-vars="a.data=32 baytlık blok; a.count=6; a.capacity=8" data-out="built with BUG=2\n\n"><svg class="ds-svg" viewBox="0 0 590 110" role="img" aria-label="Serbest bıraktıktan sonra kullanma programında a dizisi ve heap bloğu" style="max-width:580px"><text class="lbl c20-mono" x="12" y="17" text-anchor="start" font-weight="700">a</text><rect class="box" x="10" y="24" width="246" height="36" rx="6"/><path class="axis" d="M84 24 L84 60 M166 24 L166 60"/><text class="lbl c20-mono" x="47" y="78" text-anchor="middle">data</text><text class="lbl c20-mono" x="125" y="78" text-anchor="middle">count</text><text class="lbl c20-mono" x="211" y="78" text-anchor="middle">capacity</text><text class="txt c20-mono" x="125" y="47" text-anchor="middle">6</text><text class="txt c20-mono" x="211" y="47" text-anchor="middle">8</text><circle class="c20-dot" cx="47" cy="42" r="3.5"/><rect class="box" x="290" y="24" width="34" height="36"/><text class="lbl c20-mono" x="307" y="47" text-anchor="middle">10</text><rect class="box" x="324" y="24" width="34" height="36"/><text class="lbl c20-mono" x="341" y="47" text-anchor="middle">20</text><rect class="box" x="358" y="24" width="34" height="36"/><text class="lbl c20-mono" x="375" y="47" text-anchor="middle">30</text><rect class="box" x="392" y="24" width="34" height="36"/><text class="lbl c20-mono" x="409" y="47" text-anchor="middle">40</text><rect class="box" x="426" y="24" width="34" height="36"/><text class="lbl c20-mono" x="443" y="47" text-anchor="middle">50</text><rect class="box" x="460" y="24" width="34" height="36"/><text class="lbl c20-mono" x="477" y="47" text-anchor="middle">60</text><rect class="box-empty" x="494" y="24" width="34" height="36"/><rect class="box-empty" x="528" y="24" width="34" height="36"/><path class="line" d="M47 42 L47 8 L270 8 L270 42 L281 42"/><polygon class="ah" points="288,42 280,37.5 280,46.5"/></svg><p class="ds-deck__stepnote">Altı ekleme. Beşinci ekleme diziyi dolu bulur ve <code>realloc</code> onu sekize büyütür.</p></div>
+              <div class="ds-deck__step" data-line="8,9,10" data-vars="a.data=32 baytlık blok; a.count=6; a.capacity=8" data-out="built with BUG=2\n\narray holds 6 of 8: 10 20 30 40 50 60 \n"><svg class="ds-svg" viewBox="0 0 590 110" role="img" aria-label="Serbest bıraktıktan sonra kullanma programında a dizisi ve heap bloğu" style="max-width:580px"><text class="lbl c20-mono" x="12" y="17" text-anchor="start" font-weight="700">a</text><rect class="box" x="10" y="24" width="246" height="36" rx="6"/><path class="axis" d="M84 24 L84 60 M166 24 L166 60"/><text class="lbl c20-mono" x="47" y="78" text-anchor="middle">data</text><text class="lbl c20-mono" x="125" y="78" text-anchor="middle">count</text><text class="lbl c20-mono" x="211" y="78" text-anchor="middle">capacity</text><text class="txt c20-mono" x="125" y="47" text-anchor="middle">6</text><text class="txt c20-mono" x="211" y="47" text-anchor="middle">8</text><circle class="c20-dot" cx="47" cy="42" r="3.5"/><rect class="box" x="290" y="24" width="34" height="36"/><text class="lbl c20-mono" x="307" y="47" text-anchor="middle">10</text><rect class="box" x="324" y="24" width="34" height="36"/><text class="lbl c20-mono" x="341" y="47" text-anchor="middle">20</text><rect class="box" x="358" y="24" width="34" height="36"/><text class="lbl c20-mono" x="375" y="47" text-anchor="middle">30</text><rect class="box" x="392" y="24" width="34" height="36"/><text class="lbl c20-mono" x="409" y="47" text-anchor="middle">40</text><rect class="box" x="426" y="24" width="34" height="36"/><text class="lbl c20-mono" x="443" y="47" text-anchor="middle">50</text><rect class="box" x="460" y="24" width="34" height="36"/><text class="lbl c20-mono" x="477" y="47" text-anchor="middle">60</text><rect class="box-empty" x="494" y="24" width="34" height="36"/><rect class="box-empty" x="528" y="24" width="34" height="36"/><path class="line" d="M47 42 L47 8 L270 8 L270 42 L281 42"/><polygon class="ah" points="288,42 280,37.5 280,46.5"/></svg><p class="ds-deck__stepnote">İçerik yazdırılır. Buraya kadar program doğrudur.</p></div>
+              <div class="ds-deck__step" data-line="13" data-vars="a.data=sarkan; a.count=6; a.capacity=8" data-out="built with BUG=2\n\narray holds 6 of 8: 10 20 30 40 50 60 \n"><svg class="ds-svg" viewBox="0 0 590 110" role="img" aria-label="Serbest bıraktıktan sonra kullanma programında a dizisi ve heap bloğu" style="max-width:580px"><text class="lbl c20-mono" x="12" y="17" text-anchor="start" font-weight="700">a</text><rect class="box" x="10" y="24" width="246" height="36" rx="6"/><path class="axis" d="M84 24 L84 60 M166 24 L166 60"/><text class="lbl c20-mono" x="47" y="78" text-anchor="middle">data</text><text class="lbl c20-mono" x="125" y="78" text-anchor="middle">count</text><text class="lbl c20-mono" x="211" y="78" text-anchor="middle">capacity</text><text class="txt c20-mono" x="125" y="47" text-anchor="middle">6</text><text class="txt c20-mono" x="211" y="47" text-anchor="middle">8</text><circle class="c20-dot" cx="47" cy="42" r="3.5"/><g class="c20-faint"><rect class="c20-ghost" x="290" y="24" width="34" height="36"/><text class="lbl c20-mono" x="307" y="47" text-anchor="middle">10</text><rect class="c20-ghost" x="324" y="24" width="34" height="36"/><text class="lbl c20-mono" x="341" y="47" text-anchor="middle">20</text><rect class="c20-ghost" x="358" y="24" width="34" height="36"/><text class="lbl c20-mono" x="375" y="47" text-anchor="middle">30</text><rect class="c20-ghost" x="392" y="24" width="34" height="36"/><text class="lbl c20-mono" x="409" y="47" text-anchor="middle">40</text><rect class="c20-ghost" x="426" y="24" width="34" height="36"/><text class="lbl c20-mono" x="443" y="47" text-anchor="middle">50</text><rect class="c20-ghost" x="460" y="24" width="34" height="36"/><text class="lbl c20-mono" x="477" y="47" text-anchor="middle">60</text><rect class="c20-ghost" x="494" y="24" width="34" height="36"/><rect class="c20-ghost" x="528" y="24" width="34" height="36"/></g><path class="c20-badline" d="M47 42 L47 8 L270 8 L270 42 L281 42"/><polygon class="c20-badah" points="288,42 280,37.5 280,46.5"/><text class="lbl" x="426" y="80" text-anchor="middle">serbest: bellek ayırıcıya ait</text><text class="lbl c20-badt" x="426" y="100" text-anchor="middle">a.data adresi hâlâ tutuyor</text></svg><p class="ds-deck__stepnote">Blok bellek ayırıcıya geri verilir, ama <code>a.data</code> adresini hâlâ tutar.</p></div>
+              <div class="ds-deck__step" data-line="14" data-vars="a.data=sarkan; a.count=6; a.capacity=8" data-out="built with BUG=2\n\narray holds 6 of 8: 10 20 30 40 50 60 \nafter free, a.data[0] = 10\n"><svg class="ds-svg" viewBox="0 0 590 110" role="img" aria-label="Serbest bıraktıktan sonra kullanma programında a dizisi ve heap bloğu" style="max-width:580px"><text class="lbl c20-mono" x="12" y="17" text-anchor="start" font-weight="700">a</text><rect class="box" x="10" y="24" width="246" height="36" rx="6"/><path class="axis" d="M84 24 L84 60 M166 24 L166 60"/><text class="lbl c20-mono" x="47" y="78" text-anchor="middle">data</text><text class="lbl c20-mono" x="125" y="78" text-anchor="middle">count</text><text class="lbl c20-mono" x="211" y="78" text-anchor="middle">capacity</text><text class="txt c20-mono" x="125" y="47" text-anchor="middle">6</text><text class="txt c20-mono" x="211" y="47" text-anchor="middle">8</text><circle class="c20-dot" cx="47" cy="42" r="3.5"/><g class="c20-faint"><rect class="c20-ghost" x="290" y="24" width="34" height="36"/><text class="lbl c20-mono" x="307" y="47" text-anchor="middle">10</text><rect class="c20-ghost" x="324" y="24" width="34" height="36"/><text class="lbl c20-mono" x="341" y="47" text-anchor="middle">20</text><rect class="c20-ghost" x="358" y="24" width="34" height="36"/><text class="lbl c20-mono" x="375" y="47" text-anchor="middle">30</text><rect class="c20-ghost" x="392" y="24" width="34" height="36"/><text class="lbl c20-mono" x="409" y="47" text-anchor="middle">40</text><rect class="c20-ghost" x="426" y="24" width="34" height="36"/><text class="lbl c20-mono" x="443" y="47" text-anchor="middle">50</text><rect class="c20-ghost" x="460" y="24" width="34" height="36"/><text class="lbl c20-mono" x="477" y="47" text-anchor="middle">60</text><rect class="c20-ghost" x="494" y="24" width="34" height="36"/><rect class="c20-ghost" x="528" y="24" width="34" height="36"/></g><rect class="c20-hot" x="290" y="24" width="34" height="36"/><text class="lbl c20-mono" x="307" y="47" text-anchor="middle">10</text><path class="c20-badline" d="M47 42 L47 8 L270 8 L270 42 L281 42"/><polygon class="c20-badah" points="288,42 280,37.5 280,46.5"/><text class="lbl" x="426" y="80" text-anchor="middle">serbest: bellek ayırıcıya ait</text><text class="lbl c20-badt" x="426" y="100" text-anchor="middle">a.data[0] yine de okunuyor</text></svg><p class="ds-deck__stepnote">Hata burada. Sanitizer olmadan bu derleme 10 yazdı ve devam etti; glibc'de değer çoğu zaman 10 bile değildir. AddressSanitizer programı bu satırda durdurur.</p></div>
+              <div class="ds-deck__step" data-line="15" data-vars="a.data=NULL; a.count=6; a.capacity=8" data-out="built with BUG=2\n\narray holds 6 of 8: 10 20 30 40 50 60 \nafter free, a.data[0] = 10\n"><svg class="ds-svg" viewBox="0 0 590 110" role="img" aria-label="Serbest bıraktıktan sonra kullanma programında a dizisi ve heap bloğu" style="max-width:580px"><text class="lbl c20-mono" x="12" y="17" text-anchor="start" font-weight="700">a</text><rect class="box" x="10" y="24" width="246" height="36" rx="6"/><path class="axis" d="M84 24 L84 60 M166 24 L166 60"/><text class="lbl c20-mono" x="47" y="78" text-anchor="middle">data</text><text class="lbl c20-mono" x="125" y="78" text-anchor="middle">count</text><text class="lbl c20-mono" x="211" y="78" text-anchor="middle">capacity</text><text class="txt c20-mono" x="125" y="47" text-anchor="middle">6</text><text class="txt c20-mono" x="211" y="47" text-anchor="middle">8</text><text class="txt c20-mono" x="47" y="47" text-anchor="middle">NULL</text><g class="c20-faint"><rect class="c20-ghost" x="290" y="24" width="34" height="36"/><text class="lbl c20-mono" x="307" y="47" text-anchor="middle">10</text><rect class="c20-ghost" x="324" y="24" width="34" height="36"/><text class="lbl c20-mono" x="341" y="47" text-anchor="middle">20</text><rect class="c20-ghost" x="358" y="24" width="34" height="36"/><text class="lbl c20-mono" x="375" y="47" text-anchor="middle">30</text><rect class="c20-ghost" x="392" y="24" width="34" height="36"/><text class="lbl c20-mono" x="409" y="47" text-anchor="middle">40</text><rect class="c20-ghost" x="426" y="24" width="34" height="36"/><text class="lbl c20-mono" x="443" y="47" text-anchor="middle">50</text><rect class="c20-ghost" x="460" y="24" width="34" height="36"/><text class="lbl c20-mono" x="477" y="47" text-anchor="middle">60</text><rect class="c20-ghost" x="494" y="24" width="34" height="36"/><rect class="c20-ghost" x="528" y="24" width="34" height="36"/></g><text class="lbl" x="426" y="80" text-anchor="middle">serbest</text><text class="lbl" x="426" y="100" text-anchor="middle">a.data = NULL: erişilecek bir şey yok</text></svg><p class="ds-deck__stepnote"><code>a.data = NULL</code>; böylece aşağıdaki temizlik bloğu ikinci kez serbest bırakmaz.</p></div>
+              <div class="ds-deck__step" data-line="17" data-vars="a.data=NULL; a.count=0; a.capacity=0" data-out="built with BUG=2\n\narray holds 6 of 8: 10 20 30 40 50 60 \nafter free, a.data[0] = 10\n"><svg class="ds-svg" viewBox="0 0 590 110" role="img" aria-label="Serbest bıraktıktan sonra kullanma programında a dizisi ve heap bloğu" style="max-width:580px"><text class="lbl c20-mono" x="12" y="17" text-anchor="start" font-weight="700">a</text><rect class="box" x="10" y="24" width="246" height="36" rx="6"/><path class="axis" d="M84 24 L84 60 M166 24 L166 60"/><text class="lbl c20-mono" x="47" y="78" text-anchor="middle">data</text><text class="lbl c20-mono" x="125" y="78" text-anchor="middle">count</text><text class="lbl c20-mono" x="211" y="78" text-anchor="middle">capacity</text><text class="txt c20-mono" x="125" y="47" text-anchor="middle">0</text><text class="txt c20-mono" x="211" y="47" text-anchor="middle">0</text><text class="txt c20-mono" x="47" y="47" text-anchor="middle">NULL</text><g class="c20-faint"><rect class="c20-ghost" x="290" y="24" width="34" height="36"/><text class="lbl c20-mono" x="307" y="47" text-anchor="middle">10</text><rect class="c20-ghost" x="324" y="24" width="34" height="36"/><text class="lbl c20-mono" x="341" y="47" text-anchor="middle">20</text><rect class="c20-ghost" x="358" y="24" width="34" height="36"/><text class="lbl c20-mono" x="375" y="47" text-anchor="middle">30</text><rect class="c20-ghost" x="392" y="24" width="34" height="36"/><text class="lbl c20-mono" x="409" y="47" text-anchor="middle">40</text><rect class="c20-ghost" x="426" y="24" width="34" height="36"/><text class="lbl c20-mono" x="443" y="47" text-anchor="middle">50</text><rect class="c20-ghost" x="460" y="24" width="34" height="36"/><text class="lbl c20-mono" x="477" y="47" text-anchor="middle">60</text><rect class="c20-ghost" x="494" y="24" width="34" height="36"/><rect class="c20-ghost" x="528" y="24" width="34" height="36"/></g><text class="lbl" x="426" y="80" text-anchor="middle">serbest</text><text class="lbl" x="426" y="100" text-anchor="middle">free(NULL) hiçbir şey yapmaz</text></svg><p class="ds-deck__stepnote"><code>array_destroy</code> hiçbir şey yapmayan <code>free(NULL)</code> çağrısını yapar ve yapıyı boşaltır.</p></div>
+              <div class="ds-deck__step" data-line="18" data-vars="a.data=NULL; a.count=0; a.capacity=0" data-out="built with BUG=2\n\narray holds 6 of 8: 10 20 30 40 50 60 \nafter free, a.data[0] = 10\nfinished\n"><svg class="ds-svg" viewBox="0 0 590 110" role="img" aria-label="Serbest bıraktıktan sonra kullanma programında a dizisi ve heap bloğu" style="max-width:580px"><text class="lbl c20-mono" x="12" y="17" text-anchor="start" font-weight="700">a</text><rect class="box" x="10" y="24" width="246" height="36" rx="6"/><path class="axis" d="M84 24 L84 60 M166 24 L166 60"/><text class="lbl c20-mono" x="47" y="78" text-anchor="middle">data</text><text class="lbl c20-mono" x="125" y="78" text-anchor="middle">count</text><text class="lbl c20-mono" x="211" y="78" text-anchor="middle">capacity</text><text class="txt c20-mono" x="125" y="47" text-anchor="middle">0</text><text class="txt c20-mono" x="211" y="47" text-anchor="middle">0</text><text class="txt c20-mono" x="47" y="47" text-anchor="middle">NULL</text><g class="c20-faint"><rect class="c20-ghost" x="290" y="24" width="34" height="36"/><text class="lbl c20-mono" x="307" y="47" text-anchor="middle">10</text><rect class="c20-ghost" x="324" y="24" width="34" height="36"/><text class="lbl c20-mono" x="341" y="47" text-anchor="middle">20</text><rect class="c20-ghost" x="358" y="24" width="34" height="36"/><text class="lbl c20-mono" x="375" y="47" text-anchor="middle">30</text><rect class="c20-ghost" x="392" y="24" width="34" height="36"/><text class="lbl c20-mono" x="409" y="47" text-anchor="middle">40</text><rect class="c20-ghost" x="426" y="24" width="34" height="36"/><text class="lbl c20-mono" x="443" y="47" text-anchor="middle">50</text><rect class="c20-ghost" x="460" y="24" width="34" height="36"/><text class="lbl c20-mono" x="477" y="47" text-anchor="middle">60</text><rect class="c20-ghost" x="494" y="24" width="34" height="36"/><rect class="c20-ghost" x="528" y="24" width="34" height="36"/></g><text class="lbl" x="426" y="80" text-anchor="middle">serbest</text><text class="lbl" x="426" y="100" text-anchor="middle">free(NULL) hiçbir şey yapmaz</text></svg><p class="ds-deck__stepnote"><code>finished</code>, çıkış durumu 0. Çıktıda bir şeylerin ters gittiğini gösteren hiçbir şey yok.</p></div>
+            </div>
+<pre class="ds-trace__code">IntArray a;
+<span class="kw">if</span> (!array_init(&amp;a, 4)) {
+    <span class="kw">return</span> EXIT_FAILURE;
+}
+<span class="kw">for</span> (<span class="kw">int</span> i = 1; i &lt;= 6; i++) {
+    array_push(&amp;a, i * 10);
+}
+printf("array holds %zu of %zu: ", a.count, a.capacity);
+<span class="kw">for</span> (size_t i = 0; i &lt; a.count; i++) printf("%d ", a.data[i]);
+putchar('\n');
+
+<span class="cm">/* USE AFTER FREE. */</span>
+free(a.data);
+printf("after free, a.data[0] = %d\n", a.data[0]);
+a.data = NULL;
+
+array_destroy(&amp;a);
+puts("finished");</pre>
+            <div class="ds-trace__col">
+              <div class="ds-trace__vars"></div><div class="ds-trace__out"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Her Birini Çalıştırmak" data-section="Çözümlü Örnek">
+          <p class="ds-deck__kicker">Çözümlü Örnek</p>
+          <h2>Her Birini Derlemek ve Çalıştırmak</h2>
+<pre class="c20-sm"><span class="kw">for</span> b <span class="kw">in</span> 0 1 2 3 4 5; <span class="kw">do</span>
+  gcc -std=c17 -Wall -Wextra -g -fsanitize=address -DBUG=$b -o bug$b bugs.c
+<span class="kw">done</span>
+
+./bug0     <span class="cm"># clean</span>
+./bug1     <span class="cm"># leak</span>
+./bug2     <span class="cm"># use after free</span>
+./bug3     <span class="cm"># double free</span>
+./bug4     <span class="cm"># overrun</span>
+./bug5     <span class="cm"># invalid free</span></pre>
+          <p class="c20-lbl c20-gap"><code>-fsanitize</code> olmadan derlenen aynı program (Windows, doğrulama derlemesi)</p>
+          <table class="ds-deck__table c20-tbl">
+            <thead><tr><th>Derleme</th><th>Ne oldu</th></tr></thead>
+            <tbody>
+              <tr><td>BUG=0, 1, 4</td><td><code>finished</code> yazdı, çıkış durumu 0. Sızıntı ve taşma fark edilmedi.</td></tr>
+              <tr><td>BUG=2</td><td><code>after free, a.data[0] = 10</code> ve <code>finished</code> yazdı, çıkış durumu 0.</td></tr>
+              <tr><td>BUG=3, 5</td><td><code>0xC0000374</code> (heap bozulması) durumuyla sonlandırıldı; yer hakkında hiçbir ipucu yok.</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section class="ds-deck__slide" data-title="BUG=1: Sızıntı" data-section="Çözümlü Örnek">
+          <p class="ds-deck__kicker">Çözümlü Örnek · Araçların bildirdikleri</p>
+          <h2><code>BUG=1</code>: Sızıntı</h2>
+          <p>Program normal biçimde biter, ardından şu çıkar:</p>
+<pre class="c20-con c20-big">==1234==ERROR: LeakSanitizer: detected memory leaks
+Direct leak of <mark>64 byte(s)</mark> in 1 object(s) allocated from:
+    #1 0x... in main <mark>bugs.c:68</mark>
+SUMMARY: AddressSanitizer: 64 byte(s) leaked in 1 allocation(s).</pre>
+          <ul class="c20-gap">
+            <li>68. satır <code>char *forgotten = malloc(64);</code> satırıdır: hiç serbest bırakılmayan ayırmanın boyutu ve yeri.</li>
+            <li>Çıktı yalnızca <strong>çıkışta</strong> görünür ve çıkış durumu sıfırdan farklı olur.</li>
+            <li>35. haftadaki sürekli tümleştirmede bir sızıntı derlemeyi bu yolla başarısız kılar.</li>
+          </ul>
+          <p class="ds-deck__foot">Bu ve sonraki slaytlardaki raporlar ders notundan alınmıştır (Linux): AddressSanitizer, bu slaytları doğrulamak için kullanılan Windows derleyicisinde yoktur. Satır numaraları <code>bugs.c</code> ile örtüşür.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="BUG=2 ve BUG=3" data-section="Çözümlü Örnek">
+          <p class="ds-deck__kicker">Çözümlü Örnek · Araçların bildirdikleri</p>
+          <h2><code>BUG=2</code> ve <code>BUG=3</code></h2>
+          <div class="ds-deck__grid ds-deck__grid--2 ds-deck__grid--roomy">
+            <div class="ds-deck__card"><span class="ds-deck__tag">BUG=2</span><strong>Serbest bıraktıktan sonra kullanma</strong>Üç iz: 76. satırda <b>kullanıldı</b>, 75. satırda <b>serbest bırakıldı</b>, 40. satırda <b>ayrıldı</b> (<code>array_push</code> içindeki <code>realloc</code>).<br><br>Sanitizer olmadan program hata vermeden bir değer yazdırır; bu değer çoğu zaman <code>10</code> bile değildir, çünkü bellek ayırıcı kendi kayıtlarını serbest bırakılmış bloğun ilk baytlarında tutar.</div>
+            <div class="ds-deck__card"><span class="ds-deck__tag">BUG=3</span><strong>Çifte free</strong><code>attempting double-free on 0x...</code> iletisi; ikinci free çağrısının yeri de asıl ayırmanın yeri de belirtilir.<br><br>Sanitizer olmadan glibc <code>free(): double free detected in tcache 2</code> yazar ve programı sonlandırır: yararlıdır, ama hatanın yerini göstermez.</div>
+          </div>
+          <div class="ds-deck__callout">Neden <code>array_init</code> değil de 40. satır? Hata ortaya çıktığında kullanılan blok, beşinci ekleme diziyi büyütürken <code>realloc</code> çağrısının döndürdüğü bloktur.</div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="BUG=4: Taşma" data-section="Çözümlü Örnek">
+          <p class="ds-deck__kicker">Çözümlü Örnek · Araçların bildirdikleri</p>
+          <h2><code>BUG=4</code>: Taşma</h2>
+<pre class="c20-con">==1234==ERROR: AddressSanitizer: <mark>heap-buffer-overflow</mark>
+<mark>WRITE of size 4</mark> at 0x602000000030 thread T0
+    #0 0x... in main bugs.c:88
+0x602000000030 is located <mark>0 bytes to the right of 32-byte region</mark>
+allocated by thread T0 here:
+    #1 0x... in array_push bugs.c:40</pre>
+          <div class="c20-fig c20-gap"><svg class="ds-svg" viewBox="0 0 680 118" role="img" aria-label="Kapasitesi 8 olan 32 baytlık blok; a.data[8]'e yazma bloğun 0 bayt sağına düşer" style="max-width:660px"><rect class="box" x="40" y="40" width="50" height="36"/><text class="txt c20-mono" x="65" y="63" text-anchor="middle">10</text><rect class="box" x="90" y="40" width="50" height="36"/><text class="txt c20-mono" x="115" y="63" text-anchor="middle">20</text><rect class="box" x="140" y="40" width="50" height="36"/><text class="txt c20-mono" x="165" y="63" text-anchor="middle">30</text><rect class="box" x="190" y="40" width="50" height="36"/><text class="txt c20-mono" x="215" y="63" text-anchor="middle">40</text><rect class="box" x="240" y="40" width="50" height="36"/><text class="txt c20-mono" x="265" y="63" text-anchor="middle">50</text><rect class="box" x="290" y="40" width="50" height="36"/><text class="txt c20-mono" x="315" y="63" text-anchor="middle">60</text><rect class="box-empty" x="340" y="40" width="50" height="36"/><rect class="box-empty" x="390" y="40" width="50" height="36"/><text class="lbl c20-mono" x="65" y="32" text-anchor="middle">[0]</text><text class="lbl c20-mono" x="115" y="32" text-anchor="middle">[1]</text><text class="lbl c20-mono" x="165" y="32" text-anchor="middle">[2]</text><text class="lbl c20-mono" x="215" y="32" text-anchor="middle">[3]</text><text class="lbl c20-mono" x="265" y="32" text-anchor="middle">[4]</text><text class="lbl c20-mono" x="315" y="32" text-anchor="middle">[5]</text><text class="lbl c20-mono" x="365" y="32" text-anchor="middle">[6]</text><text class="lbl c20-mono" x="415" y="32" text-anchor="middle">[7]</text><path class="axis" d="M43 84 L43 90 L437 90 L437 84"/><text class="lbl" x="240" y="108" text-anchor="middle">32 baytlık bölge (kapasite 8 × 4 bayt)</text><rect class="c20-baddash" x="440" y="40" width="50" height="36"/><text class="txt c20-mono c20-badt" x="465" y="63" text-anchor="middle">999</text><text class="lbl c20-mono c20-badt" x="465" y="32" text-anchor="middle">[8]</text><text class="lbl c20-mono c20-badt" x="500" y="56" text-anchor="start">a.data[8] = 999</text><text class="lbl c20-badt" x="500" y="74" text-anchor="start">0 bayt sağında</text></svg></div>
+          <ul class="ds-deck__small">
+            <li>"0 bytes to the right of a 32-byte region" bir birim kaymasını açıkça gösterir: 0–7 indisleri bloğun içindedir, 8. indis bloktan sonraki ilk bayttan başlar.</li>
+            <li>Sanitizer'sız derleme, bellek ayırıcının üst verisini bozmuş olmasına rağmen <code>finished</code> yazıp başarıyla çıkar.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="BUG=5 ve Valgrind" data-section="Çözümlü Örnek">
+          <p class="ds-deck__kicker">Çözümlü Örnek · Araçların bildirdikleri</p>
+          <h2><code>BUG=5</code> ve Aynı Hatalar Valgrind Altında</h2>
+          <p class="ds-deck__small"><b>BUG=5:</b> <code>attempting free on address which was not malloc()-ed</code> iletisi; ayrıca gerçek bloğun ayrıldığı yer de bildirilir.</p>
+<pre class="c20-sm">gcc -std=c17 -Wall -Wextra -g -DBUG=2 -o bug2_plain bugs.c
+valgrind --leak-check=full ./bug2_plain</pre>
+<pre class="c20-con">==9876== <mark>Invalid read of size 4</mark>
+==9876==    at 0x...: main (<mark>bugs.c:76</mark>)
+==9876==  Address 0x4a4b040 is 0 bytes inside a block of size 32 free'd
+==9876==    at 0x...: free
+==9876==    by 0x...: main (<mark>bugs.c:75</mark>)
+==9876==  Block was alloc'd at
+==9876==    by 0x...: array_push (<mark>bugs.c:40</mark>)</pre>
+          <p class="ds-deck__small c20-gap">Aynı üç bilgi farklı sözcüklerle verilir ve özel bir bayrakla yeniden derleme yapılmadan elde edilir. Valgrind'i başkasının derlediği ikili dosyalarda değerli kılan budur.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Yalnızca Valgrind'in Yakaladığı" data-section="Çözümlü Örnek">
+          <p class="ds-deck__kicker">Çözümlü Örnek</p>
+          <h2>Valgrind'in Yakalayıp AddressSanitizer'ın Yakalayamadığı Hata</h2>
+<pre class="c20-big"><span class="kw">int</span> *p = malloc(4 * <span class="kw">sizeof</span> *p);
+printf("%d\n", p[0]);          <span class="cm">/* reading uninitialized heap memory */</span>
+free(p);</pre>
+<pre class="c20-con">==9876== Conditional jump or move depends on uninitialised value(s)
+==9876==  Uninitialised value was created by a heap allocation
+==9876==    at 0x...: malloc</pre>
+          <ul class="c20-gap">
+            <li>AddressSanitizer burada hiçbir şey bildirmez: bellek meşru biçimde ayrılmıştır, yalnızca henüz yazılmamıştır.</li>
+            <li>İki araç bu nedenle birbirinin alternatifi değil tamamlayıcısıdır;</li>
+            <li>her baytın yazılacağı garanti edilemiyorsa <code>calloc</code> kullanmak da bu nedenle yararlıdır.</li>
+          </ul>
+        </section>
+
+        <!-- ============ ALIŞKANLIKLAR ============ -->
+        <section class="ds-deck__slide" data-title="Önleyen Alışkanlıklar" data-section="Önleme">
+          <p class="ds-deck__kicker">Önleme</p>
+          <h2>Saptamak Yerine Önleyen Alışkanlıklar</h2>
+          <table class="ds-deck__table c20-tbl c20-tblw">
+            <thead><tr><th>Alışkanlık</th><th>Neyi önler</th></tr></thead>
+            <tbody>
+              <tr><td><code>free</code>'den hemen sonra işaretçiyi <code>NULL</code> yapmak</td><td>Serbest bıraktıktan sonra kullanma, çifte free</td></tr>
+              <tr><td><code>malloc</code>'u yazdıktan hemen sonra <code>free</code>'yi yazmak</td><td>Sızıntılar</td></tr>
+              <tr><td>Her fonksiyonda <code>goto cleanup</code> ile tek çıkış yolu</td><td>Hata yollarındaki sızıntılar (27. hafta)</td></tr>
+              <tr><td>Eşli <code>create</code>/<code>destroy</code> fonksiyonları</td><td>Belirsiz sahiplik, çifte free</td></tr>
+              <tr><td><code>malloc</code>'tan alınmamış bir işaretçiyi hiçbir zaman <code>free</code> etmemek</td><td>Geçersiz free</td></tr>
+              <tr><td>Her bayt yazılmayacaksa <code>calloc</code> kullanmak</td><td>İlklendirilmemiş okumalar</td></tr>
+              <tr><td>Varsayılan olarak <code>-fsanitize=address,undefined</code> ile derlemek</td><td>Yukarıdakilerin hepsi; hatalar yazıldıkları gün saptanır</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <!-- ============ SIK YAPILAN HATALAR ============ -->
+        <section class="ds-deck__slide" data-title="Sık Yapılan Hatalar" data-section="Sık Yapılan Hatalar">
+          <p class="ds-deck__kicker">Sık Yapılan Hatalar</p>
+          <h2>Sık Yapılan Hatalar</h2>
+          <table class="ds-deck__table c20-tbl c20-tblw">
+            <thead><tr><th>Hata</th><th>Ne olur</th><th>Çözüm</th></tr></thead>
+            <tbody>
+              <tr><td><code>free</code>'den önce erken <code>return</code></td><td>Yalnızca hata yolunda sızıntı</td><td>Tek temizlik yolu (27. hafta)</td></tr>
+              <tr><td>İşaretçiyi serbest bıraktıktan sonra kullanmak</td><td>Eski veri ya da bozulma</td><td><code>free</code>'den hemen sonra <code>NULL</code> atamak</td></tr>
+              <tr><td>Bir bloğun iki sahibi olması</td><td>Çifte free</td><td>Sahipliği bir kez belirleyip belgelemek</td></tr>
+              <tr><td>Bloğun ortasını gösteren işaretçiyi serbest bırakmak</td><td>Anında sonlanma</td><td>Asıl işaretçiyi saklamak, kopyayla gezinmek</td></tr>
+              <tr><td>Çökme yoksa hata da yok saymak</td><td>Bozulma üretim ortamına kadar fark edilmez</td><td>Önce bir sanitizer altında çalıştırmak</td></tr>
+              <tr><td>Yalnızca sorunsuz yolu sınamak</td><td>Hata yolundaki sızıntılar hiç çalışmaz</td><td>Hata enjeksiyonu (35. hafta)</td></tr>
+              <tr><td><code>realloc</code> sonrasında bloğun içini gösteren işaretçiyi kullanmak</td><td>Sarkan işaretçi; blok taşınmış olabilir</td><td>Yeni tabandan yeniden hesaplamak</td></tr>
+              <tr><td>Valgrind altında hiç çalıştırılmamış bir sürümü yayımlamak</td><td>Sızıntıları kullanıcılar bulur</td><td>Yayın kontrol listesine eklemek</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <!-- ============ KENDİN DENE ============ -->
+        <section class="ds-deck__slide" data-title="Kendin Dene: Hatanın Adı" data-section="Kendin Dene">
+          <p class="ds-deck__kicker">Kendin Dene</p>
+          <h2>Kendin Dene: Hatanın Adı</h2>
+          <p class="ds-deck__small">Her kod parçası beş sınıftan hangisine girer? AddressSanitizer onu hangi adla bildirir?</p>
+<pre class="c20-sm">(a) <span class="kw">char</span> *s = malloc(8);  strcpy(s, "overflow");
+(b) <span class="kw">int</span> *v = malloc(4 * <span class="kw">sizeof</span> *v);  v++;  free(v);
+(c) <span class="kw">char</span> *line = malloc(80);  <span class="kw">if</span> (!read_line(line)) <span class="kw">return</span> -1;  free(line);
+(d) Node *next = n-&gt;next;  free(n);  free(n-&gt;next);
+(e) <span class="kw">int</span> *q = p;  free(p);  p = NULL;  printf("%d\n", *q);</pre>
+          <details class="ds-deck__answers">
+            <summary>Cevapları göster</summary>
+            <ol type="a">
+              <li>Taşma: <code>"overflow"</code> sonlandırıcısıyla 9 bayt ister. <code>heap-buffer-overflow</code>, 8 baytlık bölgenin 0 bayt sağında.</li>
+              <li>Geçersiz free: <code>v</code> artık <code>malloc</code>'un döndürdüğü değeri tutmuyor. <code>attempting free on address which was not malloc()-ed</code>.</li>
+              <li>Hata yolunda sızıntı: erken <code>return</code>, <code>free</code>'yi atlar. Çıkışta LeakSanitizer: 80 bayt.</li>
+              <li>Serbest bıraktıktan sonra kullanma: <code>n-&gt;next</code>, <code>free(n)</code> sonrasında okunur. <code>heap-use-after-free</code>. Düzeltme, bunun için saklanmış olan <code>next</code> değerini serbest bırakmaktır.</li>
+              <li>Bir <strong>kopya</strong> üzerinden serbest bıraktıktan sonra kullanma: <code>p</code>'yi <code>NULL</code> yapmak <code>q</code>'yu değiştirmez. <code>heap-use-after-free</code>.</li>
+            </ol>
+          </details>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Kendin Dene: Tahmin" data-section="Kendin Dene">
+          <p class="ds-deck__kicker">Kendin Dene</p>
+          <h2>Kendin Dene: Çıktıyı Tahmin Etmek</h2>
+          <ol class="ds-deck__small">
+            <li><code>bugs.c</code>, <code>-DBUG</code> olmadan derleniyor. Ne yazdırır?</li>
+            <li><code>-DBUG=4</code> ile hangi elemana yazılır, blok kaç bayttır ve AddressSanitizer hangi ofseti bildirir?</li>
+            <li><code>main</code> yalnızca dört değer ekleseydi <code>BUG=4</code> raporu ne derdi?</li>
+            <li>Bir rapor "4 bytes to the right of 40-byte region" diyor. Ne olmuştur?</li>
+          </ol>
+          <details class="ds-deck__answers">
+            <summary>Cevapları göster</summary>
+            <ol>
+              <li><code>built with BUG=0</code>, boş bir satır, <code>array holds 6 of 8: 10 20 30 40 50 60 </code> ve ardından <code>finished</code>.</li>
+              <li><code>a.data[8]</code> (program <code>writing a.data[8] with capacity 8</code> yazar); blok 8 × 4 = 32 bayttır; "0 bytes to the right of 32-byte region".</li>
+              <li><code>realloc</code> hiç çağrılmazdı: kapasite 4 kalır, yazma <code>a.data[4]</code>'e yapılır ve rapor, <code>array_init</code> içinde ayrılan blok için "0 bytes to the right of 16-byte region" der.</li>
+              <li>40 baytlık bir bloğun sonundan bir <code>int</code> daha ötesine erişilmiştir; örneğin on <code>int</code>'lik bir dizide <code>a[11]</code>: fazla büyük bir döngü sınırı.</li>
+            </ol>
+          </details>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Kendin Dene: Kavramlar" data-section="Kendin Dene">
+          <p class="ds-deck__kicker">Kendin Dene</p>
+          <h2>Kendin Dene: Kavramlar</h2>
+          <ol class="ds-deck__small">
+            <li>Bir bellek hatasının belirtisi neden genellikle nedeninden uzakta ortaya çıkar?</li>
+            <li><code>free</code>'den sonra işaretçiyi <code>NULL</code> yapmanın yararı nedir?</li>
+            <li>AddressSanitizer yerine ne zaman Valgrind kullanılır?</li>
+            <li>Kısa ömürlü bir komut satırı aracındaki sızıntı neden bir sunucudakinden daha az acildir?</li>
+          </ol>
+          <details class="ds-deck__answers">
+            <summary>Cevapları göster</summary>
+            <ol>
+              <li>Zarar veren işlem makine düzeyinde geçerlidir ve hemen bir başarısızlık üretmez. Taşma bir komşuyu ya da bellek ayırıcının üst verisini sessizce değiştirir; serbest bıraktıktan sonra kullanma henüz yeniden kullanılmamış bir bloğu okur. Başarısızlık ancak başka bir kod bozulmuş duruma eriştiğinde görülür.</li>
+              <li>İki sessiz hatayı hemen görünür kılar: sonraki bir kullanım <code>NULL</code>'a dolaylı erişip hatalı satırda çöker, sonraki bir <code>free</code> ise hiçbir şey yapmayan <code>free(NULL)</code> olur. Maliyeti tek bir atamadır.</li>
+              <li>İkili dosya yeniden derlenemediğinde ve ilklendirilmemiş belleğin okunmasını saptamak gerektiğinde. Ödünleşim, yaklaşık 2 kat yerine 10–50 kat yavaşlamadır.</li>
+              <li>İşletim sistemi bir süreç sonlandığında bütün adres uzayını geri alır. Bir sunucu ise haftalarca çalışır ve sızıntı yapan yolu milyonlarca kez yineler; aynı kusur, ayırma başarısız olana dek büyür.</li>
+            </ol>
+          </details>
+        </section>
+
+        <!-- ============ ÖZET ============ -->
+        <section class="ds-deck__slide" data-title="Özet" data-section="Özet">
+          <p class="ds-deck__kicker">Özet</p>
+          <h2>Özet</h2>
+          <ul>
+            <li>Beş sınıf: sızıntı, serbest bıraktıktan sonra kullanma, çifte free, taşma, geçersiz free.</li>
+            <li>Belirtileri <strong>nedenden uzakta</strong> görülür ya da hiç görülmez; "çökmedi" bir şey kanıtlamaz.</li>
+            <li>AddressSanitizer her erişimi yaklaşık 2 kat maliyetle denetler: her geliştirme derlemesinde kullanılır.</li>
+            <li>Valgrind yeniden derleme gerektirmez ve ilklendirilmemiş okumaları da bulur; maliyeti 10–50 kattır.</li>
+            <li>Bir rapor hata türünü, erişimi, üç yığın izini ve ofseti verir.</li>
+            <li><code>free</code>'den sonra <code>NULL</code>, tek temizlik yolu, <code>create</code>/<code>destroy</code> çiftleri ve <code>calloc</code> bu hataların çoğunu önler.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Kaynaklar" data-section="Özet">
+          <p class="ds-deck__kicker">Özet</p>
+          <h2>Kaynaklar</h2>
+          <ul>
+            <li>ISO/IEC 9899:2018, <em>Programming languages — C</em> (C17), 7.22.3 “Memory management functions”.</li>
+            <li>B. W. Kernighan ve D. M. Ritchie, <em>The C Programming Language</em>, 2. baskı, Prentice Hall, 1988 (Bölüm 8.7).</li>
+            <li>K. N. King, <em>C Programming: A Modern Approach</em>, 2. baskı, W. W. Norton, 2008 (Bölüm 17).</li>
+            <li>cppreference.com, “Dynamic memory management”.</li>
+            <li>Clang belgeleri, “AddressSanitizer”, “LeakSanitizer” ve “MemorySanitizer”.</li>
+            <li>Valgrind kullanım kılavuzu, “Memcheck: a memory error detector”.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide ds-deck__slide--title" data-title="Son" data-section="">
+          <h1>Son</h1>
+          <div class="ds-deck__subtitle">Hafta 20: Bellek Hataları ve Tanılanması</div>
+          <small>Sonraki sunum: <a href="Hafta_21_Yapilar.html">Hafta 21: Yapılar</a> · <a href="../Hafta_20_Bellek_Hatalari.html">Ders notu</a> · <a href="../Sozluk.html">Terim sözlüğü</a> · <a href="https://github.com/sercankulcu/programming-with-c/tree/main/week20_memory_errors_and_their_diagnosis">Haftanın kodu</a></small>
+        </section>
+
+      </div>
+
+      <div class="ds-deck__bar">
+        <button class="ds-deck__button" type="button" id="ds-deck-prev" aria-label="Önceki slayt">←</button>
+        <span class="ds-deck__counter" id="ds-deck-counter">1 / 1</span>
+        <button class="ds-deck__button" type="button" id="ds-deck-next" aria-label="Sonraki slayt">→</button>
+        <span class="ds-deck__section" id="ds-deck-section">Sercan KÜLCÜ, Tüm hakları saklıdır.</span>
+        <select class="ds-deck__select" id="ds-deck-jump" aria-label="Slayta git"></select>
+        <button class="ds-deck__button" type="button" id="ds-deck-full" aria-label="Tam ekran">⛶</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../slides/deck/deck.js"></script>

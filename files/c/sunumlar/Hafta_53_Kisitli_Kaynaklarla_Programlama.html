@@ -1,0 +1,735 @@
+---
+layout: without-sidebar
+title: "Hafta 53: Kısıtlı Kaynaklarla Programlama"
+permalink: /files/c/sunumlar/Hafta_53_Kisitli_Kaynaklarla_Programlama.html
+excerpt: "C ile Programlama dersi Hafta 53 sunumu: malloc yerine statik ayırma, sabit bloklu havuz ve halka tampon; Q16.16 sabit nokta; kod boyutunu ölçmek; watchdog ve hata işleyicisi."
+lang: tr
+hreflang:
+  tr: /files/c/sunumlar/Hafta_53_Kisitli_Kaynaklarla_Programlama.html
+  en: /files/c/slides/Week_53_Constrained_Resource_Programming.html
+seo_title: "Hafta 53: Kısıtlı Kaynaklarla Programlama · C ile Programlama Sunumu"
+og_image: https://sercankulcu.github.io/courses-pdfs/covers/programming-with-c.jpg
+resource: "Presentation"
+course:
+  name: "C ile Programlama"
+  url: "/teaching/programming-with-c/?lang=tr"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="../slides/deck/deck.css">
+<style>
+.ds-deck .c53-mono { font-family: ui-monospace, Consolas, monospace; }
+.ds-deck .ds-svg .c53-use { fill: var(--ds-hot); stroke: var(--ds-accent); stroke-width: 2; }
+.ds-deck .ds-svg .c53-gap { fill: none; stroke: var(--ds-bad); stroke-width: 2; stroke-dasharray: 5 4; }
+.ds-deck .ds-svg .c53-pt { stroke: var(--ds-accent); stroke-width: 3; fill: none; }
+.ds-deck .ds-svg .c53-acc { fill: var(--ds-accent); font-weight: 700; }
+.ds-deck .ds-svg .c53-bar { fill: var(--ds-node); stroke: var(--ds-link); stroke-width: 1.5; }
+.ds-deck .ds-svg .c53-barhot { fill: var(--ds-hot); stroke: var(--ds-accent); stroke-width: 1.5; }
+.ds-deck .ds-svg .c53-s { fill: var(--ds-hot); stroke: var(--ds-accent); stroke-width: 1.5; }
+.ds-deck .ds-svg .c53-log { fill: var(--ds-surface-strong); stroke: var(--ds-muted); stroke-width: 1.5; }
+.ds-deck .ds-svg .c53-dash { fill: none; stroke: var(--ds-muted); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.ds-deck .ds-svg .c53-dashhot { fill: none; stroke: var(--ds-bad); stroke-width: 2.5; stroke-dasharray: 5 4; }
+.ds-deck .ds-svg .c53-want { stroke: var(--ds-muted); stroke-width: 1; stroke-dasharray: 2 3; fill: none; }
+.ds-deck .ds-svg .c53-now { stroke: var(--ds-accent); stroke-width: 2.5; fill: none; }
+.ds-deck .ds-svg .c53-sm { font-size: 13px; }
+.ds-deck .ds-deck__slide pre.c53-con { border-style: dashed; background: var(--ds-surface-strong); font-size: 13px; line-height: 1.4; white-space: pre-wrap; }
+.ds-deck .ds-deck__slide pre.c53-sm { font-size: 12.5px; line-height: 1.38; }
+.ds-deck .ds-deck__slide pre.c53-wrap { white-space: pre-wrap; }
+.ds-deck .ds-deck__slide pre.c53-xs { font-size: 11.5px; line-height: 1.32; }
+.ds-deck .c53-lbl { margin: 0 0 3px; color: var(--ds-muted); font-size: 12.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.ds-deck .c53-lbl code { text-transform: none; letter-spacing: 0; }
+.ds-deck .c53-gap { margin-top: 10px; }
+.ds-deck .c53-fig { display: flex; justify-content: center; margin: 6px 0 4px; }
+.ds-deck .c53-fig svg { width: 100%; height: auto; }
+.ds-deck .c53-steps .ds-deck__step { text-align: center; }
+.ds-deck .c53-steps .ds-deck__step svg { display: block; margin: 0 auto; width: 100%; height: auto; }
+.ds-deck .ds-deck__card.c53-c { padding: 9px 12px; font-size: 15px; }
+.ds-deck .ds-deck__card.c53-c pre { margin-top: 6px; padding: 6px 8px; font-size: 13px; }
+.ds-deck .c53-two { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+.ds-deck .c53-two2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.ds-deck .c53-tbl td:first-child { white-space: nowrap; }
+.ds-deck .c53-tbl { font-size: 15px; }
+.ds-deck .c53-ok { color: var(--ds-good); font-weight: 700; }
+.ds-deck .c53-no { color: var(--ds-bad); font-weight: 700; }
+.ds-deck .ds-trace.c53-side { grid-template-columns: minmax(0, var(--c53-cw, 505px)) minmax(0, 1fr); column-gap: 12px; row-gap: 8px; }
+.ds-deck .c53-side > .ds-deck__steps { grid-column: 2; grid-row: 1; }
+.ds-deck .c53-side > pre.ds-trace__code { grid-column: 1; grid-row: 1 / span 2; font-size: 12px; }
+.ds-deck .c53-side > .c53-colR { grid-column: 2; grid-row: 2; }
+.ds-deck .c53-side .ds-deck__step svg { display: block; margin: 0 auto; width: 100%; height: auto; }
+.ds-deck .c53-side .ds-deck__stepnote { font-size: 14.5px; min-height: 66px; }
+.ds-deck.is-fluid .c53-side > * { grid-column: auto; grid-row: auto; }
+.ds-deck .ds-trace.c53-wide { grid-template-columns: minmax(0, 1fr) 148px; row-gap: 6px; }
+.ds-deck .c53-wide > .ds-deck__steps .ds-deck__step.is-on { display: flex; align-items: center; gap: 12px; text-align: left; }
+.ds-deck .c53-wide > .ds-deck__steps .ds-deck__step svg { flex: none; width: 270px; height: auto; margin: 0; }
+.ds-deck .c53-wide .ds-deck__stepnote { text-align: left; font-size: 14.5px; min-height: 0; margin: 0; }
+.ds-deck .c53-wide pre.ds-trace__code { font-size: 11.5px; line-height: 1.35; }
+.ds-deck .c53-wide .ds-trace__var { font-size: 12.5px; }
+</style>
+
+<div class="ds-deck" id="ds-deck" lang="tr">
+  <div class="ds-deck__screen" id="ds-deck-screen" tabindex="0" aria-roledescription="sunum" aria-label="Hafta 53: Kısıtlı Kaynaklarla Programlama sunumu">
+    <div class="ds-deck__stage" id="ds-deck-stage">
+      <div class="ds-deck__progress" aria-hidden="true"><span id="ds-deck-progress"></span></div>
+
+      <div class="ds-deck__viewport" aria-live="polite">
+
+        <!-- ============ BAŞLIK ============ -->
+        <section class="ds-deck__slide ds-deck__slide--title" data-title="Hafta 53: Kısıtlı Kaynaklarla Programlama" data-section="">
+          <h1>Hafta 53: Kısıtlı Kaynaklarla Programlama</h1>
+          <div class="ds-deck__subtitle">C ile Programlama</div>
+          <div class="ds-deck__agenda" aria-label="Hafta içeriği">
+            <span>malloc neden yasaktır</span><span>Statik ayırma ve havuzlar</span><span>Halka tampon</span>
+            <span>Sabit nokta</span><span>Kod boyutu</span><span>Watchdog ve hata işleyicileri</span>
+          </div>
+          <small>Sercan KÜLCÜ · Giresun Üniversitesi</small>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Öğrenme Çıktıları" data-section="Giriş">
+          <p class="ds-deck__kicker">Giriş</p>
+          <h2>Öğrenme Çıktıları</h2>
+          <p class="ds-deck__small">Sekiz kilobayt RAM, altmış dört kilobayt flash ve pille bir yıl yeniden başlatılmadan çalışması gereken bir aygıt. Bu haftanın her tekniği esnekliği öngörülebilirlik karşılığında feda eder.</p>
+          <div class="ds-deck__grid ds-deck__grid--2">
+            <div class="ds-deck__card"><strong>malloc'suz</strong><p><code>malloc</code>'un çoğu gömülü standartta neden yasaklandığını ve yerine neyin geçtiğini söylemek.</p></div>
+            <div class="ds-deck__card"><strong>Havuzlar</strong><p>Zamanlaması belirli (deterministik) sabit bloklu bir havuz ayırıcı gerçekleştirmek.</p></div>
+            <div class="ds-deck__card"><strong>Sabit nokta</strong><p>Sabit noktalı aritmetikle işlem yapmak ve ne zaman kayan noktaya tercih edileceğini bilmek.</p></div>
+            <div class="ds-deck__card"><strong>Kod boyutu</strong><p>Kod boyutunu bilinçli olarak küçültmek ve sonucu ölçmek.</p></div>
+            <div class="ds-deck__card"><strong>Hata</strong><p>Bir watchdog kullanmak ve bir çökmeden yararlı biçimde sağ çıkan bir hata işleyicisi yazmak.</p></div>
+            <div class="ds-deck__card"><strong>Kod</strong><p>Bu haftanın programları ve deneyleri: <a href="https://github.com/sercankulcu/programming-with-c/tree/main/week53_constrained_resource_programming">week53 klasörü</a> (Makefile ile).</p></div>
+          </div>
+        </section>
+
+        <!-- ============ MALLOC NEDEN YASAKTIR ============ -->
+        <section class="ds-deck__slide" data-title="Dört Neden" data-section="malloc Neden Yasaktır">
+          <p class="ds-deck__kicker">malloc Neden Yasaktır</p>
+          <h2>Dört Neden</h2>
+          <p class="ds-deck__small">MISRA C, JPL'nin uçuş kuralları ve otomotiv ile tıp alanındaki çoğu standart, ilk kurulumdan sonra dinamik bellek ayırmayı yasaklar. 19. haftadaki masaüstü ayırıcı bu sorunları sorunsuz karşılar, gömülü bir ayırıcı karşılayamaz.</p>
+          <table class="ds-deck__table c53-tbl">
+            <thead><tr><th>Sorun</th><th>Masaüstünde</th><th>Mikrodenetleyicide</th></tr></thead>
+            <tbody>
+              <tr><td>Parçalanma</td><td>Gigabaytlarca bellek tolere eder</td><td>8 KB tolere edemez; 3 KB boşken 100 baytlık istek başarısız olabilir</td></tr>
+              <tr><td>Belirsizlik</td><td>Ara sıra yavaş bir <code>malloc</code> sorun olmaz</td><td>50 mikrosaniyelik bir sapma son tarihi kaçırtır</td></tr>
+              <tr><td>Hata yönetimi</td><td>Raporlanır, program sonlanır</td><td>Sonlanılacak bir yer yoktur</td></tr>
+              <tr><td>Kanıt</td><td>Sınanır ve dağıtılır</td><td>Belleğin tükenemeyeceği gösterilmeli; genel bir heap ile olanaksız</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Parçalanma" data-section="malloc Neden Yasaktır">
+          <p class="ds-deck__kicker">malloc Neden Yasaktır</p>
+          <h2>Belirleyici Neden: Parçalanma</h2>
+          <div class="c53-fig"><svg class="ds-svg" viewBox="0 0 774.8 126" role="img" aria-label="Parçalanmış 8 KB'lık bir heap: toplam boş bellek yaklaşık 3 KB, ama hiçbir parça 96 bayttan büyük değil; 100 baytlık istek başarısız olur" style="max-width:700px"><text class="lbl" x="20" y="18" text-anchor="start">8 KB heap</text><rect class="box" x="20" y="26" width="46.2" height="40" rx="0"/><rect class="c53-use" x="66.2" y="26" width="22" height="40" rx="0"/><rect class="box" x="88.2" y="26" width="30.8" height="40" rx="0"/><rect class="c53-use" x="119" y="26" width="22" height="40" rx="0"/><rect class="box" x="141" y="26" width="57.2" height="40" rx="0"/><rect class="c53-use" x="198.2" y="26" width="22" height="40" rx="0"/><rect class="box" x="220.2" y="26" width="19.8" height="40" rx="0"/><rect class="c53-use" x="240" y="26" width="22" height="40" rx="0"/><rect class="box" x="262" y="26" width="39.6" height="40" rx="0"/><rect class="c53-use" x="301.6" y="26" width="22" height="40" rx="0"/><rect class="box" x="323.6" y="26" width="50.6" height="40" rx="0"/><rect class="c53-use" x="374.2" y="26" width="22" height="40" rx="0"/><rect class="box" x="396.2" y="26" width="26.4" height="40" rx="0"/><rect class="c53-use" x="422.6" y="26" width="22" height="40" rx="0"/><rect class="box" x="444.6" y="26" width="44" height="40" rx="0"/><rect class="c53-use" x="488.6" y="26" width="22" height="40" rx="0"/><rect class="box" x="510.6" y="26" width="35.2" height="40" rx="0"/><rect class="c53-use" x="545.8" y="26" width="22" height="40" rx="0"/><rect class="box" x="567.8" y="26" width="55" height="40" rx="0"/><rect class="c53-use" x="622.8" y="26" width="22" height="40" rx="0"/><rect class="box" x="644.8" y="26" width="24.2" height="40" rx="0"/><rect class="c53-use" x="669" y="26" width="22" height="40" rx="0"/><rect class="box" x="691" y="26" width="41.8" height="40" rx="0"/><rect class="c53-use" x="732.8" y="26" width="22" height="40" rx="0"/><rect class="box" x="20" y="78" width="14" height="12" rx="2"/><text class="lbl" x="40" y="88" text-anchor="start">kullanımda</text><rect class="c53-use" x="150" y="78" width="14" height="12" rx="2"/><text class="lbl" x="170" y="88" text-anchor="start">boş parça, en çok 96 bayt</text><text class="txt c53-mono c53-acc" x="387.4" y="116" text-anchor="middle">toplam boş: yaklaşık 3 KB · malloc(100) → NULL</text></svg></div>
+          <ul>
+            <li>Farklı boyutlarda bellek ayırıp serbest bırakan, uzun süre çalışan bir aygıtta toplam boş bellek yeterli olur, ancak boş parçalar <strong>kullanılamayacak kadar küçük</strong> kalır.</li>
+            <li>Masaüstünde süreç yeniden başlatılabilir; sahadaki bir aygıt yeniden başlatılmaz.</li>
+          </ul>
+          <div class="ds-deck__callout"><b>Çözüm:</b> her şey başlangıçta ayrılır ve hiç serbest bırakılmaz ya da yapısı gereği parçalanmanın oluşmadığı <b>sabit boyutlu havuzlar</b> kullanılır.</div>
+        </section>
+
+        <!-- ============ STATİK AYIRMA VE HAVUZLAR ============ -->
+        <section class="ds-deck__slide" data-title="Statik Ayırma" data-section="Statik Ayırma ve Havuzlar">
+          <p class="ds-deck__kicker">Statik Ayırma ve Havuzlar</p>
+          <h2>Statik Ayırma</h2>
+<pre><span class="kw">#define</span> MAX_SENSORS 8
+<span class="kw">static</span> Sensor sensors[MAX_SENSORS];     <span class="cm">/* .bss: exists from power-on */</span>
+<span class="kw">static</span> <span class="kw">size_t</span> sensor_count = 0;</pre>
+          <ul class="c53-gap">
+            <li><strong>Basittir</strong> ve bellek kullanımının <strong>sınırlı olduğu kanıtlanabilir</strong>: dizi, açılıştan itibaren <code>.bss</code> içinde vardır.</li>
+            <li>Kullanım 52. haftadaki <code>size</code> çıktısında görülür; heap içinde gizli bir şey yoktur.</li>
+            <li>Sınır, üzerinde akıl yürütülebilen bir <strong>derleme zamanı sabiti</strong> olur; standartların aradığı özellik de budur.</li>
+          </ul>
+          <p class="ds-deck__foot">Nesneler çalışma zamanında oluşup yok oluyorsa yalnızca statik dizi yetmez. Sonraki araç havuzdur.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Sabit Bloklu Havuz" data-section="Statik Ayırma ve Havuzlar">
+          <p class="ds-deck__kicker">Statik Ayırma ve Havuzlar · Adım adım</p>
+          <h2>Sabit Bloklu Havuz</h2>
+          <p class="ds-deck__small">Her blok aynı boyuttadır, dolayısıyla her boş blok her isteği karşılar.</p>
+          <div class="ds-deck__steps c53-steps">
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 640 154" role="img" aria-label="Dört eşit bloktan oluşan bir havuz; boş liste boş blokları baştan başlayarak bağlar" style="max-width:600px"><rect class="box" x="30" y="10" width="130" height="56" rx="8"/><text class="txt" x="95" y="34" text-anchor="middle">blok 0</text><text class="lbl" x="95" y="54" text-anchor="middle">boş</text><rect class="box" x="180" y="10" width="130" height="56" rx="8"/><text class="txt" x="245" y="34" text-anchor="middle">blok 1</text><text class="lbl" x="245" y="54" text-anchor="middle">boş</text><rect class="box" x="330" y="10" width="130" height="56" rx="8"/><text class="txt" x="395" y="34" text-anchor="middle">blok 2</text><text class="lbl" x="395" y="54" text-anchor="middle">boş</text><rect class="box" x="480" y="10" width="130" height="56" rx="8"/><text class="txt" x="545" y="34" text-anchor="middle">blok 3</text><text class="lbl" x="545" y="54" text-anchor="middle">boş</text><rect class="box" x="30" y="86" width="92" height="32" rx="6"/><text class="txt c53-mono" x="76" y="107" text-anchor="middle">free_list</text><path class="line" d="M124 102 L144.0 102.0"/><polygon class="ah" points="152,102 144.0,106.5 144.0,97.5"/><rect class="box-empty" x="154" y="86" width="40" height="32" rx="6"/><text class="txt c53-mono" x="174" y="107" text-anchor="middle">3</text><path class="line" d="M196 102 L216.0 102.0"/><polygon class="ah" points="224,102 216.0,106.5 216.0,97.5"/><rect class="box-empty" x="226" y="86" width="40" height="32" rx="6"/><text class="txt c53-mono" x="246" y="107" text-anchor="middle">2</text><path class="line" d="M268 102 L288.0 102.0"/><polygon class="ah" points="296,102 288.0,106.5 288.0,97.5"/><rect class="box-empty" x="298" y="86" width="40" height="32" rx="6"/><text class="txt c53-mono" x="318" y="107" text-anchor="middle">1</text><path class="line" d="M340 102 L360.0 102.0"/><polygon class="ah" points="368,102 360.0,106.5 360.0,97.5"/><rect class="box-empty" x="370" y="86" width="40" height="32" rx="6"/><text class="txt c53-mono" x="390" y="107" text-anchor="middle">0</text><path class="line" d="M412 102 L432.0 102.0"/><polygon class="ah" points="440,102 432.0,106.5 432.0,97.5"/><text class="txt c53-mono" x="446" y="107" text-anchor="start">NULL</text><text class="lbl" x="320" y="146" text-anchor="middle">4 boş, 0 kullanımda</text></svg><p class="ds-deck__stepnote"><code>pool_init</code> her bloğu bir boş listeye dizer; bağlantıyı tutmak için her bloğun ilk baytlarını kullanır. Ek bir kayıt belleği gerekmez.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 640 154" role="img" aria-label="Dört eşit bloktan oluşan bir havuz; boş liste boş blokları baştan başlayarak bağlar" style="max-width:600px"><rect class="box" x="30" y="10" width="130" height="56" rx="8"/><text class="txt" x="95" y="34" text-anchor="middle">blok 0</text><text class="lbl" x="95" y="54" text-anchor="middle">boş</text><rect class="box" x="180" y="10" width="130" height="56" rx="8"/><text class="txt" x="245" y="34" text-anchor="middle">blok 1</text><text class="lbl" x="245" y="54" text-anchor="middle">boş</text><rect class="box" x="330" y="10" width="130" height="56" rx="8"/><text class="txt" x="395" y="34" text-anchor="middle">blok 2</text><text class="lbl" x="395" y="54" text-anchor="middle">boş</text><rect class="c53-use" x="480" y="10" width="130" height="56" rx="8"/><text class="txt" x="545" y="34" text-anchor="middle">blok 3</text><text class="lbl" x="545" y="54" text-anchor="middle">kullanımda</text><rect class="box" x="30" y="86" width="92" height="32" rx="6"/><text class="txt c53-mono" x="76" y="107" text-anchor="middle">free_list</text><path class="line" d="M124 102 L144.0 102.0"/><polygon class="ah" points="152,102 144.0,106.5 144.0,97.5"/><rect class="box-empty" x="154" y="86" width="40" height="32" rx="6"/><text class="txt c53-mono" x="174" y="107" text-anchor="middle">2</text><path class="line" d="M196 102 L216.0 102.0"/><polygon class="ah" points="224,102 216.0,106.5 216.0,97.5"/><rect class="box-empty" x="226" y="86" width="40" height="32" rx="6"/><text class="txt c53-mono" x="246" y="107" text-anchor="middle">1</text><path class="line" d="M268 102 L288.0 102.0"/><polygon class="ah" points="296,102 288.0,106.5 288.0,97.5"/><rect class="box-empty" x="298" y="86" width="40" height="32" rx="6"/><text class="txt c53-mono" x="318" y="107" text-anchor="middle">0</text><path class="line" d="M340 102 L360.0 102.0"/><polygon class="ah" points="368,102 360.0,106.5 360.0,97.5"/><text class="txt c53-mono" x="374" y="107" text-anchor="start">NULL</text><text class="lbl" x="320" y="146" text-anchor="middle">3 boş, 1 kullanımda</text></svg><p class="ds-deck__stepnote"><code>pool_alloc</code> listenin başındaki bloğu çıkarıp döndürür. İşlem her zaman sabit sürelidir; arama yapılmaz, çünkü her blok her isteğe uyar.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 640 154" role="img" aria-label="Dört eşit bloktan oluşan bir havuz; boş liste boş blokları baştan başlayarak bağlar" style="max-width:600px"><rect class="box" x="30" y="10" width="130" height="56" rx="8"/><text class="txt" x="95" y="34" text-anchor="middle">blok 0</text><text class="lbl" x="95" y="54" text-anchor="middle">boş</text><rect class="box" x="180" y="10" width="130" height="56" rx="8"/><text class="txt" x="245" y="34" text-anchor="middle">blok 1</text><text class="lbl" x="245" y="54" text-anchor="middle">boş</text><rect class="c53-use" x="330" y="10" width="130" height="56" rx="8"/><text class="txt" x="395" y="34" text-anchor="middle">blok 2</text><text class="lbl" x="395" y="54" text-anchor="middle">kullanımda</text><rect class="c53-use" x="480" y="10" width="130" height="56" rx="8"/><text class="txt" x="545" y="34" text-anchor="middle">blok 3</text><text class="lbl" x="545" y="54" text-anchor="middle">kullanımda</text><rect class="box" x="30" y="86" width="92" height="32" rx="6"/><text class="txt c53-mono" x="76" y="107" text-anchor="middle">free_list</text><path class="line" d="M124 102 L144.0 102.0"/><polygon class="ah" points="152,102 144.0,106.5 144.0,97.5"/><rect class="box-empty" x="154" y="86" width="40" height="32" rx="6"/><text class="txt c53-mono" x="174" y="107" text-anchor="middle">1</text><path class="line" d="M196 102 L216.0 102.0"/><polygon class="ah" points="224,102 216.0,106.5 216.0,97.5"/><rect class="box-empty" x="226" y="86" width="40" height="32" rx="6"/><text class="txt c53-mono" x="246" y="107" text-anchor="middle">0</text><path class="line" d="M268 102 L288.0 102.0"/><polygon class="ah" points="296,102 288.0,106.5 288.0,97.5"/><text class="txt c53-mono" x="302" y="107" text-anchor="start">NULL</text><text class="lbl" x="320" y="146" text-anchor="middle">2 boş, 2 kullanımda</text></svg><p class="ds-deck__stepnote">Bir sonraki ayırma bir sonraki bloğu çıkarır. Farklı boyutların arada kullanılamaz bir boşluk bırakması söz konusu olamaz.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 640 154" role="img" aria-label="Dört eşit bloktan oluşan bir havuz; boş liste boş blokları baştan başlayarak bağlar" style="max-width:600px"><rect class="box" x="30" y="10" width="130" height="56" rx="8"/><text class="txt" x="95" y="34" text-anchor="middle">blok 0</text><text class="lbl" x="95" y="54" text-anchor="middle">boş</text><rect class="box" x="180" y="10" width="130" height="56" rx="8"/><text class="txt" x="245" y="34" text-anchor="middle">blok 1</text><text class="lbl" x="245" y="54" text-anchor="middle">boş</text><rect class="c53-use" x="330" y="10" width="130" height="56" rx="8"/><text class="txt" x="395" y="34" text-anchor="middle">blok 2</text><text class="lbl" x="395" y="54" text-anchor="middle">kullanımda</text><rect class="box" x="480" y="10" width="130" height="56" rx="8"/><text class="txt" x="545" y="34" text-anchor="middle">blok 3</text><text class="lbl" x="545" y="54" text-anchor="middle">boş</text><rect class="box" x="30" y="86" width="92" height="32" rx="6"/><text class="txt c53-mono" x="76" y="107" text-anchor="middle">free_list</text><path class="line" d="M124 102 L144.0 102.0"/><polygon class="ah" points="152,102 144.0,106.5 144.0,97.5"/><rect class="box-empty" x="154" y="86" width="40" height="32" rx="6"/><text class="txt c53-mono" x="174" y="107" text-anchor="middle">3</text><path class="line" d="M196 102 L216.0 102.0"/><polygon class="ah" points="224,102 216.0,106.5 216.0,97.5"/><rect class="box-empty" x="226" y="86" width="40" height="32" rx="6"/><text class="txt c53-mono" x="246" y="107" text-anchor="middle">1</text><path class="line" d="M268 102 L288.0 102.0"/><polygon class="ah" points="296,102 288.0,106.5 288.0,97.5"/><rect class="box-empty" x="298" y="86" width="40" height="32" rx="6"/><text class="txt c53-mono" x="318" y="107" text-anchor="middle">0</text><path class="line" d="M340 102 L360.0 102.0"/><polygon class="ah" points="368,102 360.0,106.5 360.0,97.5"/><text class="txt c53-mono" x="374" y="107" text-anchor="start">NULL</text><text class="lbl" x="320" y="146" text-anchor="middle">3 boş, 1 kullanımda</text></svg><p class="ds-deck__stepnote"><code>pool_free</code> bloğu listenin başına geri koyar. Bloğun hangisi olduğunun ya da dizide nerede durduğunun önemi yoktur.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 640 154" role="img" aria-label="Dört eşit bloktan oluşan bir havuz; boş liste boş blokları baştan başlayarak bağlar" style="max-width:600px"><rect class="c53-use" x="30" y="10" width="130" height="56" rx="8"/><text class="txt" x="95" y="34" text-anchor="middle">blok 0</text><text class="lbl" x="95" y="54" text-anchor="middle">kullanımda</text><rect class="c53-use" x="180" y="10" width="130" height="56" rx="8"/><text class="txt" x="245" y="34" text-anchor="middle">blok 1</text><text class="lbl" x="245" y="54" text-anchor="middle">kullanımda</text><rect class="c53-use" x="330" y="10" width="130" height="56" rx="8"/><text class="txt" x="395" y="34" text-anchor="middle">blok 2</text><text class="lbl" x="395" y="54" text-anchor="middle">kullanımda</text><rect class="c53-use" x="480" y="10" width="130" height="56" rx="8"/><text class="txt" x="545" y="34" text-anchor="middle">blok 3</text><text class="lbl" x="545" y="54" text-anchor="middle">kullanımda</text><rect class="box" x="30" y="86" width="92" height="32" rx="6"/><text class="txt c53-mono" x="76" y="107" text-anchor="middle">free_list</text><path class="line" d="M124 102 L144.0 102.0"/><polygon class="ah" points="152,102 144.0,106.5 144.0,97.5"/><text class="txt c53-mono" x="158" y="107" text-anchor="start">NULL</text><text class="lbl" x="320" y="146" text-anchor="middle">0 boş, 4 kullanımda</text></svg><p class="ds-deck__stepnote">Havuzun tek hata kipi tükenmedir ve açıkça bildirilir: <code>pool_alloc</code> <code>NULL</code> döndürür, çağıran bunu ele alır. Hiçbir şey parçalanmış değildir.</p></div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Havuz Kodu: Kurulum" data-section="Statik Ayırma ve Havuzlar">
+          <p class="ds-deck__kicker">Statik Ayırma ve Havuzlar</p>
+          <h2>Havuz Kodu: Boş Liste</h2>
+<pre class="c53-sm"><span class="kw">typedef</span> <span class="kw">struct</span> Block { <span class="kw">struct</span> Block *next; } Block;
+
+<span class="kw">static</span> <span class="kw">uint8_t</span>  pool_storage[POOL_BLOCKS * POOL_BLOCK_SIZE];
+<span class="kw">static</span> Block   *free_list = <span class="kw">NULL</span>;
+
+<span class="kw">void</span> pool_init(<span class="kw">void</span>)
+{
+    free_list = <span class="kw">NULL</span>;
+    <span class="kw">for</span> (<span class="kw">size_t</span> i = 0; i &lt; POOL_BLOCKS; i++) {
+        Block *b = (Block *)&amp;pool_storage[i * POOL_BLOCK_SIZE];
+        b-&gt;next = free_list;                 <span class="cm">/* push onto the free list */</span>
+        free_list = b;
+    }
+}</pre>
+            <ul class="ds-deck__small c53-gap">
+              <li>Depolama tek bir statik bayt dizisidir: <code>POOL_BLOCK_SIZE</code> baytlık <code>POOL_BLOCKS</code> blok.</li>
+              <li>Boş liste <strong>boş blokların içinde</strong> tutulur: bir blok ya kullanımdadır ya da bir <code>next</code> işaretçisi tutar, ikisi aynı anda geçerli olmaz.</li>
+              <li>Bu yöntem ek bellek gerektirmez ve yaygın olarak kullanılır.</li>
+            </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Havuz Kodu: Ayırma ve Serbest Bırakma" data-section="Statik Ayırma ve Havuzlar">
+          <p class="ds-deck__kicker">Statik Ayırma ve Havuzlar</p>
+          <h2>Havuz Kodu: Ayırma ve Serbest Bırakma</h2>
+<pre class="c53-sm"><span class="kw">void</span> *pool_alloc(<span class="kw">void</span>)                       <span class="cm">/* O(1), always */</span>
+{
+    <span class="kw">if</span> (free_list == <span class="kw">NULL</span>) <span class="kw">return</span> <span class="kw">NULL</span>;
+    Block *b = free_list;
+    free_list = b-&gt;next;
+    <span class="kw">return</span> b;
+}
+
+<span class="kw">void</span> pool_free(<span class="kw">void</span> *p)                      <span class="cm">/* O(1), always */</span>
+{
+    Block *b = p;
+    b-&gt;next = free_list;
+    free_list = b;
+}</pre>
+            <ul class="ds-deck__small c53-gap">
+              <li>İki işlem de <strong>döngüsüz</strong> birkaç komuttan oluşur, dolayısıyla süre her çağrıda aynıdır.</li>
+              <li>Bu belirlilik, parçalanmanın olmaması kadar önemlidir.</li>
+              <li>Bedeli: değişken boyutlu nesneler için her boyut sınıfına ayrı bir havuz gerekir.</li>
+            </ul>
+          <div class="ds-deck__callout">Bir kesme bellek ayırabiliyorsa liste işlemi 51. haftadaki <b>kritik bölgeyle</b> korunmalıdır; çünkü paylaşılan bir işaretçi üzerinde oku-değiştir-yaz işlemi yapılır.</div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Halka Tampon" data-section="Statik Ayırma ve Havuzlar">
+          <p class="ds-deck__kicker">Statik Ayırma ve Havuzlar · Adım adım</p>
+          <h2>Halka Tampon</h2>
+          <p class="ds-deck__small">Nesneler yerine akışlar için kullanılan halka tampon bellek ayırma gerektirmez; 51. haftada ISR ile ana döngü arasında kullanılmıştı. Adımlar çalışılmış örneği izler: <code>RING_SIZE</code> 16, 1'den 20'ye kadar değerler eklenir.</p>
+          <div class="ds-deck__steps c53-steps">
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 680 148" role="img" aria-label="16 baytlık bir halka tampon; head ve tail indisleri" style="max-width:680px"><text class="lbl c53-mono" x="40" y="16" text-anchor="middle">0</text><rect class="box-empty" x="20" y="24" width="40" height="40" rx="0"/><text class="lbl c53-mono" x="80" y="16" text-anchor="middle">1</text><rect class="box-empty" x="60" y="24" width="40" height="40" rx="0"/><text class="lbl c53-mono" x="120" y="16" text-anchor="middle">2</text><rect class="box-empty" x="100" y="24" width="40" height="40" rx="0"/><text class="lbl c53-mono" x="160" y="16" text-anchor="middle">3</text><rect class="box-empty" x="140" y="24" width="40" height="40" rx="0"/><text class="lbl c53-mono" x="200" y="16" text-anchor="middle">4</text><rect class="box-empty" x="180" y="24" width="40" height="40" rx="0"/><text class="lbl c53-mono" x="240" y="16" text-anchor="middle">5</text><rect class="box-empty" x="220" y="24" width="40" height="40" rx="0"/><text class="lbl c53-mono" x="280" y="16" text-anchor="middle">6</text><rect class="box-empty" x="260" y="24" width="40" height="40" rx="0"/><text class="lbl c53-mono" x="320" y="16" text-anchor="middle">7</text><rect class="box-empty" x="300" y="24" width="40" height="40" rx="0"/><text class="lbl c53-mono" x="360" y="16" text-anchor="middle">8</text><rect class="box-empty" x="340" y="24" width="40" height="40" rx="0"/><text class="lbl c53-mono" x="400" y="16" text-anchor="middle">9</text><rect class="box-empty" x="380" y="24" width="40" height="40" rx="0"/><text class="lbl c53-mono" x="440" y="16" text-anchor="middle">10</text><rect class="box-empty" x="420" y="24" width="40" height="40" rx="0"/><text class="lbl c53-mono" x="480" y="16" text-anchor="middle">11</text><rect class="box-empty" x="460" y="24" width="40" height="40" rx="0"/><text class="lbl c53-mono" x="520" y="16" text-anchor="middle">12</text><rect class="box-empty" x="500" y="24" width="40" height="40" rx="0"/><text class="lbl c53-mono" x="560" y="16" text-anchor="middle">13</text><rect class="box-empty" x="540" y="24" width="40" height="40" rx="0"/><text class="lbl c53-mono" x="600" y="16" text-anchor="middle">14</text><rect class="box-empty" x="580" y="24" width="40" height="40" rx="0"/><text class="lbl c53-mono" x="640" y="16" text-anchor="middle">15</text><rect class="box-empty" x="620" y="24" width="40" height="40" rx="0"/><path class="line" d="M40 92 L40.0 78.0"/><polygon class="ah" points="40,70 44.5,78.0 35.5,78.0"/><text class="txt c53-mono" x="40" y="106" text-anchor="middle">head = tail</text><text class="lbl" x="340" y="140" text-anchor="middle">boş: head == tail</text></svg><p class="ds-deck__stepnote">Başlangıçta <code>head</code> ve <code>tail</code> 0'dır. İndislerin eşit olması tamponun boş olduğu anlamına gelir.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 680 148" role="img" aria-label="16 baytlık bir halka tampon; head ve tail indisleri" style="max-width:680px"><text class="lbl c53-mono" x="40" y="16" text-anchor="middle">0</text><rect class="c53-use" x="20" y="24" width="40" height="40" rx="0"/><text class="txt c53-mono" x="40" y="50" text-anchor="middle">1</text><text class="lbl c53-mono" x="80" y="16" text-anchor="middle">1</text><rect class="c53-use" x="60" y="24" width="40" height="40" rx="0"/><text class="txt c53-mono" x="80" y="50" text-anchor="middle">2</text><text class="lbl c53-mono" x="120" y="16" text-anchor="middle">2</text><rect class="c53-use" x="100" y="24" width="40" height="40" rx="0"/><text class="txt c53-mono" x="120" y="50" text-anchor="middle">3</text><text class="lbl c53-mono" x="160" y="16" text-anchor="middle">3</text><rect class="box-empty" x="140" y="24" width="40" height="40" rx="0"/><text class="lbl c53-mono" x="200" y="16" text-anchor="middle">4</text><rect class="box-empty" x="180" y="24" width="40" height="40" rx="0"/><text class="lbl c53-mono" x="240" y="16" text-anchor="middle">5</text><rect class="box-empty" x="220" y="24" width="40" height="40" rx="0"/><text class="lbl c53-mono" x="280" y="16" text-anchor="middle">6</text><rect class="box-empty" x="260" y="24" width="40" height="40" rx="0"/><text class="lbl c53-mono" x="320" y="16" text-anchor="middle">7</text><rect class="box-empty" x="300" y="24" width="40" height="40" rx="0"/><text class="lbl c53-mono" x="360" y="16" text-anchor="middle">8</text><rect class="box-empty" x="340" y="24" width="40" height="40" rx="0"/><text class="lbl c53-mono" x="400" y="16" text-anchor="middle">9</text><rect class="box-empty" x="380" y="24" width="40" height="40" rx="0"/><text class="lbl c53-mono" x="440" y="16" text-anchor="middle">10</text><rect class="box-empty" x="420" y="24" width="40" height="40" rx="0"/><text class="lbl c53-mono" x="480" y="16" text-anchor="middle">11</text><rect class="box-empty" x="460" y="24" width="40" height="40" rx="0"/><text class="lbl c53-mono" x="520" y="16" text-anchor="middle">12</text><rect class="box-empty" x="500" y="24" width="40" height="40" rx="0"/><text class="lbl c53-mono" x="560" y="16" text-anchor="middle">13</text><rect class="box-empty" x="540" y="24" width="40" height="40" rx="0"/><text class="lbl c53-mono" x="600" y="16" text-anchor="middle">14</text><rect class="box-empty" x="580" y="24" width="40" height="40" rx="0"/><text class="lbl c53-mono" x="640" y="16" text-anchor="middle">15</text><rect class="box-empty" x="620" y="24" width="40" height="40" rx="0"/><path class="line" d="M160 92 L160.0 78.0"/><polygon class="ah" points="160,70 164.5,78.0 155.5,78.0"/><text class="txt c53-mono" x="160" y="106" text-anchor="middle">head</text><path class="line" d="M40 92 L40.0 78.0"/><polygon class="ah" points="40,70 44.5,78.0 35.5,78.0"/><text class="txt c53-mono" x="40" y="106" text-anchor="middle">tail</text></svg><p class="ds-deck__stepnote"><code>ring_push</code> değeri <code>head</code> konumuna yazar ve <code>head</code>'i ilerletir. 1, 2, 3 eklendikten sonra <code>head</code> 3'tür.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 680 148" role="img" aria-label="16 baytlık bir halka tampon; head ve tail indisleri" style="max-width:680px"><text class="lbl c53-mono" x="40" y="16" text-anchor="middle">0</text><rect class="box" x="20" y="24" width="40" height="40" rx="0"/><text class="txt c53-mono" x="40" y="50" text-anchor="middle">1</text><text class="lbl c53-mono" x="80" y="16" text-anchor="middle">1</text><rect class="box" x="60" y="24" width="40" height="40" rx="0"/><text class="txt c53-mono" x="80" y="50" text-anchor="middle">2</text><text class="lbl c53-mono" x="120" y="16" text-anchor="middle">2</text><rect class="box" x="100" y="24" width="40" height="40" rx="0"/><text class="txt c53-mono" x="120" y="50" text-anchor="middle">3</text><text class="lbl c53-mono" x="160" y="16" text-anchor="middle">3</text><rect class="c53-use" x="140" y="24" width="40" height="40" rx="0"/><text class="txt c53-mono" x="160" y="50" text-anchor="middle">4</text><text class="lbl c53-mono" x="200" y="16" text-anchor="middle">4</text><rect class="c53-use" x="180" y="24" width="40" height="40" rx="0"/><text class="txt c53-mono" x="200" y="50" text-anchor="middle">5</text><text class="lbl c53-mono" x="240" y="16" text-anchor="middle">5</text><rect class="c53-use" x="220" y="24" width="40" height="40" rx="0"/><text class="txt c53-mono" x="240" y="50" text-anchor="middle">6</text><text class="lbl c53-mono" x="280" y="16" text-anchor="middle">6</text><rect class="c53-use" x="260" y="24" width="40" height="40" rx="0"/><text class="txt c53-mono" x="280" y="50" text-anchor="middle">7</text><text class="lbl c53-mono" x="320" y="16" text-anchor="middle">7</text><rect class="c53-use" x="300" y="24" width="40" height="40" rx="0"/><text class="txt c53-mono" x="320" y="50" text-anchor="middle">8</text><text class="lbl c53-mono" x="360" y="16" text-anchor="middle">8</text><rect class="c53-use" x="340" y="24" width="40" height="40" rx="0"/><text class="txt c53-mono" x="360" y="50" text-anchor="middle">9</text><text class="lbl c53-mono" x="400" y="16" text-anchor="middle">9</text><rect class="c53-use" x="380" y="24" width="40" height="40" rx="0"/><text class="txt c53-mono" x="400" y="50" text-anchor="middle">10</text><text class="lbl c53-mono" x="440" y="16" text-anchor="middle">10</text><rect class="c53-use" x="420" y="24" width="40" height="40" rx="0"/><text class="txt c53-mono" x="440" y="50" text-anchor="middle">11</text><text class="lbl c53-mono" x="480" y="16" text-anchor="middle">11</text><rect class="c53-use" x="460" y="24" width="40" height="40" rx="0"/><text class="txt c53-mono" x="480" y="50" text-anchor="middle">12</text><text class="lbl c53-mono" x="520" y="16" text-anchor="middle">12</text><rect class="c53-use" x="500" y="24" width="40" height="40" rx="0"/><text class="txt c53-mono" x="520" y="50" text-anchor="middle">13</text><text class="lbl c53-mono" x="560" y="16" text-anchor="middle">13</text><rect class="c53-use" x="540" y="24" width="40" height="40" rx="0"/><text class="txt c53-mono" x="560" y="50" text-anchor="middle">14</text><text class="lbl c53-mono" x="600" y="16" text-anchor="middle">14</text><rect class="c53-use" x="580" y="24" width="40" height="40" rx="0"/><text class="txt c53-mono" x="600" y="50" text-anchor="middle">15</text><text class="lbl c53-mono" x="640" y="16" text-anchor="middle">15</text><rect class="box-empty" x="620" y="24" width="40" height="40" rx="0"/><path class="line" d="M640 92 L640.0 78.0"/><polygon class="ah" points="640,70 644.5,78.0 635.5,78.0"/><text class="txt c53-mono" x="640" y="106" text-anchor="middle">head</text><path class="line" d="M40 92 L40.0 78.0"/><polygon class="ah" points="40,70 44.5,78.0 35.5,78.0"/><text class="txt c53-mono" x="40" y="106" text-anchor="middle">tail</text></svg><p class="ds-deck__stepnote">15 eklemeden sonra <code>head</code> 15'tir. Sonraki indis (15 + 1) % 16 = 0 olur; bu da <code>tail</code>'dir.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 680 148" role="img" aria-label="16 baytlık bir halka tampon; head ve tail indisleri" style="max-width:680px"><text class="lbl c53-mono" x="40" y="16" text-anchor="middle">0</text><rect class="box" x="20" y="24" width="40" height="40" rx="0"/><text class="txt c53-mono" x="40" y="50" text-anchor="middle">1</text><text class="lbl c53-mono" x="80" y="16" text-anchor="middle">1</text><rect class="box" x="60" y="24" width="40" height="40" rx="0"/><text class="txt c53-mono" x="80" y="50" text-anchor="middle">2</text><text class="lbl c53-mono" x="120" y="16" text-anchor="middle">2</text><rect class="box" x="100" y="24" width="40" height="40" rx="0"/><text class="txt c53-mono" x="120" y="50" text-anchor="middle">3</text><text class="lbl c53-mono" x="160" y="16" text-anchor="middle">3</text><rect class="box" x="140" y="24" width="40" height="40" rx="0"/><text class="txt c53-mono" x="160" y="50" text-anchor="middle">4</text><text class="lbl c53-mono" x="200" y="16" text-anchor="middle">4</text><rect class="box" x="180" y="24" width="40" height="40" rx="0"/><text class="txt c53-mono" x="200" y="50" text-anchor="middle">5</text><text class="lbl c53-mono" x="240" y="16" text-anchor="middle">5</text><rect class="box" x="220" y="24" width="40" height="40" rx="0"/><text class="txt c53-mono" x="240" y="50" text-anchor="middle">6</text><text class="lbl c53-mono" x="280" y="16" text-anchor="middle">6</text><rect class="box" x="260" y="24" width="40" height="40" rx="0"/><text class="txt c53-mono" x="280" y="50" text-anchor="middle">7</text><text class="lbl c53-mono" x="320" y="16" text-anchor="middle">7</text><rect class="box" x="300" y="24" width="40" height="40" rx="0"/><text class="txt c53-mono" x="320" y="50" text-anchor="middle">8</text><text class="lbl c53-mono" x="360" y="16" text-anchor="middle">8</text><rect class="box" x="340" y="24" width="40" height="40" rx="0"/><text class="txt c53-mono" x="360" y="50" text-anchor="middle">9</text><text class="lbl c53-mono" x="400" y="16" text-anchor="middle">9</text><rect class="box" x="380" y="24" width="40" height="40" rx="0"/><text class="txt c53-mono" x="400" y="50" text-anchor="middle">10</text><text class="lbl c53-mono" x="440" y="16" text-anchor="middle">10</text><rect class="box" x="420" y="24" width="40" height="40" rx="0"/><text class="txt c53-mono" x="440" y="50" text-anchor="middle">11</text><text class="lbl c53-mono" x="480" y="16" text-anchor="middle">11</text><rect class="box" x="460" y="24" width="40" height="40" rx="0"/><text class="txt c53-mono" x="480" y="50" text-anchor="middle">12</text><text class="lbl c53-mono" x="520" y="16" text-anchor="middle">12</text><rect class="box" x="500" y="24" width="40" height="40" rx="0"/><text class="txt c53-mono" x="520" y="50" text-anchor="middle">13</text><text class="lbl c53-mono" x="560" y="16" text-anchor="middle">13</text><rect class="box" x="540" y="24" width="40" height="40" rx="0"/><text class="txt c53-mono" x="560" y="50" text-anchor="middle">14</text><text class="lbl c53-mono" x="600" y="16" text-anchor="middle">14</text><rect class="box" x="580" y="24" width="40" height="40" rx="0"/><text class="txt c53-mono" x="600" y="50" text-anchor="middle">15</text><text class="lbl c53-mono" x="640" y="16" text-anchor="middle">15</text><rect class="c53-gap" x="620" y="24" width="40" height="40" rx="0"/><path class="line" d="M640 92 L640.0 78.0"/><polygon class="ah" points="640,70 644.5,78.0 635.5,78.0"/><text class="txt c53-mono" x="640" y="106" text-anchor="middle">head</text><path class="line" d="M40 92 L40.0 78.0"/><polygon class="ah" points="40,70 44.5,78.0 35.5,78.0"/><text class="txt c53-mono" x="40" y="106" text-anchor="middle">tail</text><text class="lbl" x="340" y="140" text-anchor="middle">next == tail: reddedilir</text></svg><p class="ds-deck__stepnote">Bu yüzden 16 değeri <b>reddedilir</b>: bir yuva her zaman boş kalır, yoksa dolu ve boş durumları aynı görünürdü. Kapasite 15'tir; 16–20 arası değerler de reddedilir.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 680 148" role="img" aria-label="16 baytlık bir halka tampon; head ve tail indisleri" style="max-width:680px"><text class="lbl c53-mono" x="40" y="16" text-anchor="middle">0</text><rect class="box-empty" x="20" y="24" width="40" height="40" rx="0"/><text class="lbl c53-mono" x="80" y="16" text-anchor="middle">1</text><rect class="box-empty" x="60" y="24" width="40" height="40" rx="0"/><text class="lbl c53-mono" x="120" y="16" text-anchor="middle">2</text><rect class="box-empty" x="100" y="24" width="40" height="40" rx="0"/><text class="lbl c53-mono" x="160" y="16" text-anchor="middle">3</text><rect class="box-empty" x="140" y="24" width="40" height="40" rx="0"/><text class="lbl c53-mono" x="200" y="16" text-anchor="middle">4</text><rect class="box-empty" x="180" y="24" width="40" height="40" rx="0"/><text class="lbl c53-mono" x="240" y="16" text-anchor="middle">5</text><rect class="box-empty" x="220" y="24" width="40" height="40" rx="0"/><text class="lbl c53-mono" x="280" y="16" text-anchor="middle">6</text><rect class="box-empty" x="260" y="24" width="40" height="40" rx="0"/><text class="lbl c53-mono" x="320" y="16" text-anchor="middle">7</text><rect class="box-empty" x="300" y="24" width="40" height="40" rx="0"/><text class="lbl c53-mono" x="360" y="16" text-anchor="middle">8</text><rect class="box-empty" x="340" y="24" width="40" height="40" rx="0"/><text class="lbl c53-mono" x="400" y="16" text-anchor="middle">9</text><rect class="box-empty" x="380" y="24" width="40" height="40" rx="0"/><text class="lbl c53-mono" x="440" y="16" text-anchor="middle">10</text><rect class="box-empty" x="420" y="24" width="40" height="40" rx="0"/><text class="lbl c53-mono" x="480" y="16" text-anchor="middle">11</text><rect class="box-empty" x="460" y="24" width="40" height="40" rx="0"/><text class="lbl c53-mono" x="520" y="16" text-anchor="middle">12</text><rect class="box-empty" x="500" y="24" width="40" height="40" rx="0"/><text class="lbl c53-mono" x="560" y="16" text-anchor="middle">13</text><rect class="box-empty" x="540" y="24" width="40" height="40" rx="0"/><text class="lbl c53-mono" x="600" y="16" text-anchor="middle">14</text><rect class="box-empty" x="580" y="24" width="40" height="40" rx="0"/><text class="lbl c53-mono" x="640" y="16" text-anchor="middle">15</text><rect class="box-empty" x="620" y="24" width="40" height="40" rx="0"/><path class="line" d="M640 92 L640.0 78.0"/><polygon class="ah" points="640,70 644.5,78.0 635.5,78.0"/><text class="txt c53-mono" x="640" y="106" text-anchor="middle">head = tail</text><text class="lbl" x="340" y="140" text-anchor="middle">boş: head == tail</text></svg><p class="ds-deck__stepnote"><code>ring_pop</code> <code>tail</code> konumundan okur ve <code>tail</code>'i ilerletir. 15 çıkarmadan sonra <code>tail</code> <code>head</code>'e ulaşır: tampon yeniden boştur.</p></div>
+          </div>
+        </section>
+
+        <!-- ============ SABİT NOKTALI ARİTMETİK ============ -->
+        <section class="ds-deck__slide" data-title="Q16.16" data-section="Sabit Noktalı Aritmetik">
+          <p class="ds-deck__kicker">Sabit Noktalı Aritmetik</p>
+          <h2>Tam Sayı Olarak Saklanan Kesir</h2>
+          <ul>
+            <li>Birçok mikrodenetleyicide <strong>kayan nokta birimi (FPU) yoktur</strong>. Tek bir <code>float</code> çarpması yaklaşık yüz çevrimlik bir kütüphane çağrısına ve birkaç kilobaytlık bağlanmış koda dönüşür.</li>
+            <li>Sabit nokta, bir kesri <strong>örtük ikili noktası</strong> olan bir tam sayı olarak gösterir. Q16.16 biçimi 32 bit kullanır: 16'sı tam sayı kısmı, 16'sı kesir kısmı için.</li>
+          </ul>
+          <div class="c53-fig"><svg class="ds-svg" viewBox="0 0 680 136" role="img" aria-label="Q16.16 düzeni: 3,25 değeri 212992 tam sayısı olarak saklanır" style="max-width:640px"><rect class="box" x="60" y="30" width="280" height="44" rx="0"/><rect class="c53-use" x="340" y="30" width="280" height="44" rx="0"/><text class="txt c53-mono" x="200" y="58" text-anchor="middle">0000 0000 0000 0011</text><text class="txt c53-mono" x="480" y="58" text-anchor="middle">0100 0000 0000 0000</text><text class="lbl" x="200" y="20" text-anchor="middle">tam sayı kısmı: 16 bit</text><text class="lbl" x="480" y="20" text-anchor="middle">kesir kısmı: 16 bit</text><path class="c53-pt" d="M340 22 L340 82"/><text class="txt c53-acc" x="200" y="98" text-anchor="middle">3</text><text class="txt c53-acc" x="480" y="98" text-anchor="middle">0,25</text><text class="txt c53-mono" x="340" y="126" text-anchor="middle">3,25 × 65536 = 212992 = 0x00034000</text></svg></div>
+          <p class="ds-deck__foot">Saklanan tam sayı, değerin 2<sup>16</sup> = 65536 ile çarpımıdır. Çözünürlük her yerde 1/65536'dır.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Q16.16 Makroları" data-section="Sabit Noktalı Aritmetik">
+          <p class="ds-deck__kicker">Sabit Noktalı Aritmetik</p>
+          <h2>Dönüşümler ve Toplama</h2>
+<pre><span class="kw">typedef</span> <span class="kw">int32_t</span> q16_t;
+
+<span class="kw">#define</span> Q16_SHIFT 16
+<span class="kw">#define</span> Q16_ONE   (1 &lt;&lt; Q16_SHIFT)
+
+<span class="kw">#define</span> INT_TO_Q16(n)   ((q16_t)((n) * Q16_ONE))
+<span class="kw">#define</span> Q16_TO_INT(q)   ((<span class="kw">int32_t</span>)((q) &gt;&gt; Q16_SHIFT))
+<span class="kw">#define</span> FLOAT_TO_Q16(f) ((q16_t)((f) * Q16_ONE))     <span class="cm">/* compile time only */</span>
+
+<span class="kw">static</span> <span class="kw">inline</span> q16_t q16_add(q16_t a, q16_t b) { <span class="kw">return</span> a + b; }</pre>
+          <ul class="c53-gap">
+            <li>Toplama ve çıkarma <strong>sıradan tam sayı işlemleridir</strong>: iki işlenen de aynı ölçeği taşır.</li>
+            <li><code>FLOAT_TO_Q16</code>, derleyicinin derleme sırasında hesapladığı sabitler içindir; çalışma zamanında kullanılırsa kaçınılan float kütüphanesini programa katar.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Çarpma için 64 Bit" data-section="Sabit Noktalı Aritmetik">
+          <p class="ds-deck__kicker">Sabit Noktalı Aritmetik</p>
+          <h2>Çarpma 64 Bitlik Ara Değer Gerektirir</h2>
+<pre><span class="kw">static</span> <span class="kw">inline</span> q16_t q16_mul(q16_t a, q16_t b)
+{
+    <span class="kw">return</span> (q16_t)(((<span class="kw">int64_t</span>)a * b) &gt;&gt; Q16_SHIFT);   <span class="cm">/* 64-bit intermediate */</span>
+}
+
+<span class="kw">static</span> <span class="kw">inline</span> q16_t q16_div(q16_t a, q16_t b)
+{
+    <span class="kw">return</span> (q16_t)((((<span class="kw">int64_t</span>)a) &lt;&lt; Q16_SHIFT) / b);
+}</pre>
+          <div class="c53-fig"><svg class="ds-svg" viewBox="0 0 680 126" role="img" aria-label="İki Q16.16 değerin çarpımı 64 bitlik bir Q32.32 değerdir; 16 bit sağa kaydırılıp 32 bit alınınca Q16.16 elde edilir" style="max-width:660px"><text class="txt c53-mono" x="200" y="20" text-anchor="middle">a = 3 → 196608</text><text class="txt c53-mono" x="480" y="20" text-anchor="middle">b = 0,25 → 16384</text><text class="txt c53-mono c53-acc" x="340" y="46" text-anchor="middle">196608 × 16384 = 3221225472  &gt;  INT32_MAX = 2147483647</text><rect class="box-empty" x="80" y="64" width="520" height="34" rx="0"/><path class="axis" d="M210 64 L210 98"/><path class="axis" d="M340 64 L340 98"/><path class="axis" d="M470 64 L470 98"/><rect class="c53-use" x="210" y="64" width="260" height="34" rx="0"/><text class="txt" x="340" y="86" text-anchor="middle">bu 32 bit Q16.16 sonuçtur</text><text class="lbl" x="145" y="86" text-anchor="middle">dönüşümde atılır</text><text class="txt c53-mono" x="535" y="86" text-anchor="middle">&gt;&gt; 16</text><text class="lbl" x="340" y="118" text-anchor="middle">64 bitlik çarpım, Q32.32</text></svg></div>
+          <p class="ds-deck__small">İki Q16.16 değerin çarpımı Q32.32 olur; kaydırma onu Q16.16'ya geri getirir. Tür dönüşümü yapılmazsa gerçek çarpım 0,5'e ulaştığında, yani işlenenler yaklaşık 0,7'nin üzerindeyse çarpım 32 bitten taşar. Yukarıdaki <code>3 * 0.25</code> örneğinde ham çarpım zaten fazla büyüktür.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Sabit Nokta mı Float mı" data-section="Sabit Noktalı Aritmetik">
+          <p class="ds-deck__kicker">Sabit Noktalı Aritmetik</p>
+          <h2>Sabit Nokta ve Float Karşılaştırması</h2>
+          <table class="ds-deck__table c53-tbl">
+            <thead><tr><th></th><th>Sabit nokta</th><th>FPU olmadan <code>float</code></th></tr></thead>
+            <tbody>
+              <tr><td>Çarpma</td><td>~3 çevrim</td><td>~100 çevrim</td></tr>
+              <tr><td>Kod boyutu</td><td>Ek bir şey yok</td><td>2–6 KB kütüphane</td></tr>
+              <tr><td>Süre</td><td>Sabit</td><td>İşlenenlere göre değişir</td></tr>
+              <tr><td>Aralık</td><td>Sabit; taşma uyarı vermeden olur</td><td>Çok geniş</td></tr>
+              <tr><td>Duyarlık</td><td>Düzgün: her yerde 1/65536</td><td>Bağıl: sıfıra yakınken daha iyi</td></tr>
+            </tbody>
+          </table>
+          <div class="ds-deck__callout">Değerlerin <b>aralığı biliniyorsa</b> (sensör okumaları, yüzdeler, PID katsayıları) sabit nokta, bilinmiyorsa kayan nokta kullanılır. Bir Q16.16 değeri 1000'de de 0,001'de de aynı mutlak çözünürlüğe sahiptir; bir <code>float</code> için bu geçerli değildir.</div>
+        </section>
+
+        <!-- ============ KOD BOYUTU ============ -->
+        <section class="ds-deck__slide" data-title="Boyut Seçenekleri" data-section="Kod Boyutu">
+          <p class="ds-deck__kicker">Kod Boyutu</p>
+          <h2>Derleyici ve Bağlayıcı Seçenekleri</h2>
+<pre>-Os                      # optimize for size instead of speed
+-ffunction-sections -fdata-sections
+-Wl,--gc-sections        # discard anything unreferenced
+-flto                    # link-time optimization, across files</pre>
+          <ul class="c53-gap">
+            <li>Bölüm seçenekleri göründüğünden daha önemlidir. Bunlar olmadan bağlayıcı en küçük birim olarak <strong>nesne dosyasının tamamını</strong> alır.</li>
+            <li>Bu durumda kullanılan tek bir fonksiyon, o dosyadaki bütün öteki fonksiyonları da programa dahil eder.</li>
+            <li>Her fonksiyon kendi bölümünde olunca <code>--gc-sections</code> kullanılmayan her fonksiyonu ayrı ayrı atabilir.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Maliyeti Yüksek Olanlar" data-section="Kod Boyutu">
+          <p class="ds-deck__kicker">Kod Boyutu</p>
+          <h2>Maliyeti Yüksek Olanlar</h2>
+          <table class="ds-deck__table c53-tbl">
+            <thead><tr><th>Maliyeti yüksek olan</th><th>Daha ucuz seçenek</th></tr></thead>
+            <tbody>
+              <tr><td>Kayan noktalı <code>printf</code></td><td>Yalnızca tam sayı biçimlendiren bir fonksiyon ya da kendi yazılan</td></tr>
+              <tr><td><code>malloc</code> ve heap</td><td>Statik ayırma</td></tr>
+              <tr><td><code>double</code> aritmetiği</td><td><code>float</code> ya da sabit nokta</td></tr>
+              <tr><td>Çalışma zamanında <code>sin</code> hesaplamak</td><td>Flash'ta bir <code>const</code> arama tablosu</td></tr>
+              <tr><td><code>const</code> olmayan tablolar</td><td><code>const</code>: tabloları RAM'in dışında tutar</td></tr>
+            </tbody>
+          </table>
+          <ul class="ds-deck__small c53-gap">
+            <li>Flash'ı RAM ve çevrim ile takas etmek gömülü sistemlerde yaygın bir yöntemdir: 256 girişli bir sinüs tablosu 512 bayt flash kullanır ve bir kütüphane çağrısının yerine bir dizi indisi koyar.</li>
+            <li>Tahmin yerine ölçüm gerekir: 52. haftadaki harita dosyası ve <code>nm --size-sort</code> çoğunlukla boyutu bir ya da iki sembolün belirlediğini gösterir.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Ölçüm: Sabit Nokta ve Float" data-section="Kod Boyutu">
+          <p class="ds-deck__kicker">Kod Boyutu · Ölçüm</p>
+          <h2>Ölçüm: Sabit Nokta ve Float</h2>
+          <p class="ds-deck__small">Haftanın <code>pid_step</code> döngüsü Cortex-M3 için <code>-Os</code> ve bölüm çöp toplamayla iki kez derlendi: bir kez Q16.16 ile, bir kez <code>float</code> ile.</p>
+          <div class="c53-fig"><svg class="ds-svg" viewBox="0 0 640 88" role="img" aria-label="PID döngüsünün bağlanmış imaj boyutu: sabit noktada 98 bayt, float ve yazılımsal kayan nokta yordamlarıyla 1492 bayt" style="max-width:640px"><text class="txt" x="180" y="29" text-anchor="end">Q16.16</text><rect class="c53-bar" x="190" y="12" width="22.3324" height="26" rx="4"/><text class="lbl" x="220.332" y="30" text-anchor="start">98 B</text><text class="txt" x="180" y="67" text-anchor="end">float (yazılımsal)</text><rect class="c53-barhot" x="190" y="50" width="340" height="26" rx="4"/><text class="lbl" x="538" y="68" text-anchor="start">1 492 B</text></svg></div>
+          <div class="ds-deck__two c53-two2">
+            <div>
+              <p class="c53-lbl">Float derlemesindeki en büyük semboller</p>
+<pre class="c53-con">392  __aeabi_fdiv
+328  __aeabi_fadd
+316  __aeabi_fsub
+276  __aeabi_fmul
+128  main</pre>
+            </div>
+            <ul class="ds-deck__small">
+              <li>Cortex-M3'te FPU yoktur; bu yüzden bir <code>float</code> üzerindeki her <code>+</code>, <code>-</code>, <code>*</code> ve <code>/</code> <strong>yazılımsal kayan nokta</strong> yordamlarına bir çağrıya dönüşür.</li>
+              <li>Sabit noktalı döngü bunların hiçbirini gerektirmez: toplam 98 bayt.</li>
+            </ul>
+          </div>
+          <p class="ds-deck__foot"><code>zig cc</code> (Clang 21) ile <code>thumbv7m</code> için derlendi, Zig'in compiler-rt kütüphanesiyle bağlandı. GCC'nin libgcc yordamları daha büyüktür; ders notu <code>arm-none-eabi-gcc</code> ile 2–6 KB ölçer.</p>
+        </section>
+
+        <!-- ============ HATADAN SONRA ÇALIŞMAYI SÜRDÜRMEK ============ -->
+        <section class="ds-deck__slide" data-title="Düşük Güç ve Watchdog" data-section="Hatadan Sonra Çalışmayı Sürdürmek">
+          <p class="ds-deck__kicker">Hatadan Sonra Çalışmayı Sürdürmek</p>
+          <h2>Düşük Güç ve Watchdog</h2>
+<pre class="c53-sm"><span class="kw">for</span> (;;) {
+    <span class="kw">if</span> (work_pending) { do_work(); }
+    <span class="kw">else</span>              { __asm__ <span class="kw">volatile</span> ("wfi"); }   <span class="cm">/* wait for interrupt */</span>
+}</pre>
+          <p class="ds-deck__small c53-gap"><code>wfi</code>, bir kesme gelene kadar çekirdeği durdurur. Meşgul bekleme döngüsü hiçbir iş yapmadan tam akım çeker; pille çalışan bir aygıtta fark, haftalar ile yıllar arasındadır.</p>
+<pre class="c53-sm c53-gap">watchdog_enable(2000);              <span class="cm">/* reset if not fed within 2 s */</span>
+
+<span class="kw">for</span> (;;) {
+    do_work();
+    watchdog_feed();                <span class="cm">/* only on the healthy path */</span>
+}</pre>
+          <p class="ds-deck__small c53-gap">Watchdog, yazılım düzenli aralıklarla engellemedikçe aygıtı sıfırlayan bir donanım zamanlayıcısıdır.</p>
+          <div class="ds-deck__callout"><b>Watchdog bir zamanlayıcı kesmesinden beslenmez.</b> Ana döngü kilitlenmişken bile kesme onu beslemeyi sürdürür: aygıt çalışıyor görünür, ama hiçbir iş yapmaz. Ana döngüden, asıl iş bittikten sonra beslenmelidir.</div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Hata İşleyicileri" data-section="Hatadan Sonra Çalışmayı Sürdürmek">
+          <p class="ds-deck__kicker">Hatadan Sonra Çalışmayı Sürdürmek</p>
+          <h2>Kayıt Tutan Hata İşleyicisi</h2>
+<pre class="c53-sm c53-wrap"><span class="kw">void</span> hard_fault_handler(<span class="kw">void</span>)
+{
+    <span class="cm">/* The processor stacked eight registers; recover the PC. */</span>
+    <span class="kw">uint32_t</span> *frame;
+    __asm__ <span class="kw">volatile</span> ("mrs %0, msp" : "=r"(frame)); <span class="cm">/* only valid if nothing was pushed yet; real code uses a naked asm stub */</span>
+
+    crash_log.magic    = CRASH_MAGIC;
+    crash_log.pc       = frame[6];      <span class="cm">/* where it faulted */</span>
+    crash_log.lr       = frame[5];      <span class="cm">/* who called it */</span>
+    crash_log.psr      = frame[7];
+    crash_log.count++;
+
+    system_reset();
+}</pre>
+          <ul class="ds-deck__small c53-gap">
+            <li>49. haftadaki varsayılan işleyici sonsuz bir döngüydü. Sahadaki bir aygıta hata ayıklayıcı bağlanamaz; bu yüzden işleyici <strong>ne olduğunu kaydetmelidir</strong>.</li>
+            <li><code>crash_log</code>, bağlayıcı betiğinde <code>NOLOAD</code> olarak işaretlenmiş ve başlangıç kodunun temizlemediği bir bölgeye konursa sıfırlamadan sonra da korunur.</li>
+            <li>Bir sonraki açılışta program hatanın oluştuğu adresi bildirir; hatanın yerini harita dosyasından bulmak için çoğu zaman bu adres yeterlidir.</li>
+          </ul>
+        </section>
+
+        <!-- ============ ÇALIŞILMIŞ ÖRNEK ============ -->
+        <section class="ds-deck__slide" data-title="Çalışılmış Örnek: constrained.c" data-section="Çalışılmış Örnek">
+          <p class="ds-deck__kicker">Çalışılmış Örnek</p>
+          <h2>Çalışılmış Örnek: Havuz, Sabit Nokta ve Ölçüm</h2>
+          <p class="ds-deck__small">QEMU'nun öykündüğü Cortex-M3 kartı (49–52. haftalar) için tek bir çıplak donanım programı: <code>constrained.c</code>. Hiçbir kütüphane kullanmaz.</p>
+          <div class="ds-deck__grid ds-deck__grid--3">
+            <div class="ds-deck__card c53-c"><span class="ds-deck__tag">UART</span><strong><code>putc_raw</code>, <code>put_int</code>, <code>put_q16</code></strong>Çıktı UART yazmaçlarına yazılır; sayılar elle biçimlendirilir, <code>printf</code> yoktur.</div>
+            <div class="ds-deck__card c53-c"><span class="ds-deck__tag">Havuz</span><strong>32 baytlık 8 blok</strong>On istek, ikisi reddedilir; en yüksek kullanım sayılır.</div>
+            <div class="ds-deck__card c53-c"><span class="ds-deck__tag">Halka</span><strong>16 bayt</strong>Yirmi ekleme; fazlası reddedilir.</div>
+            <div class="ds-deck__card c53-c"><span class="ds-deck__tag">Q16.16</span><strong>3 ve 0,25</strong>Kayan nokta olmadan <code>*</code>, <code>/</code> ve <code>+</code>.</div>
+            <div class="ds-deck__card c53-c"><span class="ds-deck__tag">Tablo</span><strong>Flash'ta sinüs</strong>Çeyrek tur için 17 <code>const</code> giriş.</div>
+            <div class="ds-deck__card c53-c"><span class="ds-deck__tag">PID</span><strong>Bir denetleyici</strong>Tamamı sabit noktada altı adım.</div>
+          </div>
+<pre class="c53-sm c53-gap">arm-none-eabi-gcc -mcpu=cortex-m3 -mthumb \
+    -ffreestanding -nostdlib -Os -Wall -Wextra -g \
+    -ffunction-sections -fdata-sections -Wl,--gc-sections \
+    -T firmware.ld -Wl,-Map=firmware.map \
+    -o firmware.elf startup.c constrained.c -lgcc
+
+arm-none-eabi-size firmware.elf
+qemu-system-arm -M lm3s6965evb -nographic -kernel firmware.elf</pre>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Havuzu Tüketme" data-section="Çalışılmış Örnek">
+          <p class="ds-deck__kicker">Çalışılmış Örnek</p>
+          <h2>Havuzu Bilerek Tüketme</h2>
+<pre class="c53-sm">    pool_init();
+    <span class="kw">void</span> *held[POOL_BLOCKS + 2];
+    <span class="kw">size_t</span> got = 0;
+
+    <span class="kw">for</span> (<span class="kw">size_t</span> i = 0; i &lt; POOL_BLOCKS + 2; i++) {
+        held[i] = pool_alloc();
+        puts_raw("  alloc "); put_int((<span class="kw">int32_t</span>)i);
+        puts_raw(held[i] ? " -&gt; ok\n" : " -&gt; refused (pool exhausted)\n");
+        <span class="kw">if</span> (held[i]) got++;
+    }
+
+    puts_raw("  succeeded: "); put_int((<span class="kw">int32_t</span>)got);
+    puts_raw(", peak in use: "); put_int((<span class="kw">int32_t</span>)pool_peak); puts_raw("\n");
+
+    <span class="kw">for</span> (<span class="kw">size_t</span> i = 0; i &lt; POOL_BLOCKS + 2; i++) pool_free(held[i]);
+    puts_raw("  after freeing all, in use: ");
+    put_int((<span class="kw">int32_t</span>)pool_in_use); puts_raw("\n");</pre>
+          <p class="c53-lbl c53-gap">Çıktı (kısaltılmış)</p>
+<pre class="c53-con">  alloc 0 -&gt; ok
+  ⋮
+  alloc 7 -&gt; ok
+  alloc 8 -&gt; refused (pool exhausted)
+  alloc 9 -&gt; refused (pool exhausted)
+  succeeded: 8, peak in use: 8
+  after freeing all, in use: 0</pre>
+        </section>
+
+        <section class="ds-deck__slide" data-title="pool_alloc ve pool_free İzleme" data-section="Çalışılmış Örnek">
+          <p class="ds-deck__kicker">Çalışılmış Örnek · Adım adım kod izleme</p>
+          <h2>Kod İzleme: <code>pool_alloc</code> ve <code>pool_free</code></h2>
+          <div class="ds-trace ds-trace--top c53-wide">
+            <div class="ds-deck__steps">
+              <div class="ds-deck__step" data-line="1,3" data-stack="main() | pool_alloc()" data-vars="free_list=blok 7; pool_in_use=0; pool_peak=0"><svg class="ds-svg" viewBox="0 0 380 92" role="img" aria-label="Havuzun sekiz bloğu; kullanımdakiler işaretli, free_list listenin başını gösterir" style="max-width:380px"><rect class="box" x="10" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="31" y="44" text-anchor="middle">0</text><rect class="box" x="56" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="77" y="44" text-anchor="middle">1</text><rect class="box" x="102" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="123" y="44" text-anchor="middle">2</text><rect class="box" x="148" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="169" y="44" text-anchor="middle">3</text><rect class="box" x="194" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="215" y="44" text-anchor="middle">4</text><rect class="box" x="240" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="261" y="44" text-anchor="middle">5</text><rect class="box" x="286" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="307" y="44" text-anchor="middle">6</text><rect class="box" x="332" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="353" y="44" text-anchor="middle">7</text><text class="txt c53-mono" x="10" y="84" text-anchor="start">free_list</text><path class="line" d="M96 79 L341.0 60.6"/><polygon class="ah" points="349,60 341.4,65.1 340.7,56.1"/></svg><p class="ds-deck__stepnote">İlk istek. <code>pool_init</code> blokları 0'dan 7'ye sırayla eklediği için <b>listenin başı blok 7</b>'dir. Liste boş değildir.</p></div>
+              <div class="ds-deck__step" data-line="4" data-stack="main() | pool_alloc()" data-vars="free_list=blok 7; b=blok 7; pool_in_use=0; pool_peak=0"><svg class="ds-svg" viewBox="0 0 380 92" role="img" aria-label="Havuzun sekiz bloğu; kullanımdakiler işaretli, free_list listenin başını gösterir" style="max-width:380px"><rect class="box" x="10" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="31" y="44" text-anchor="middle">0</text><rect class="box" x="56" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="77" y="44" text-anchor="middle">1</text><rect class="box" x="102" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="123" y="44" text-anchor="middle">2</text><rect class="box" x="148" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="169" y="44" text-anchor="middle">3</text><rect class="box" x="194" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="215" y="44" text-anchor="middle">4</text><rect class="box" x="240" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="261" y="44" text-anchor="middle">5</text><rect class="box" x="286" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="307" y="44" text-anchor="middle">6</text><rect class="box" x="332" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="353" y="44" text-anchor="middle">7</text><text class="txt c53-mono c53-acc" x="353" y="14" text-anchor="middle">b</text><text class="txt c53-mono" x="10" y="84" text-anchor="start">free_list</text><path class="line" d="M96 79 L341.0 60.6"/><polygon class="ah" points="349,60 341.4,65.1 340.7,56.1"/></svg><p class="ds-deck__stepnote"><code>b</code> listenin başını alır.</p></div>
+              <div class="ds-deck__step" data-line="5" data-stack="main() | pool_alloc()" data-vars="free_list=blok 6; b=blok 7; pool_in_use=0; pool_peak=0"><svg class="ds-svg" viewBox="0 0 380 92" role="img" aria-label="Havuzun sekiz bloğu; kullanımdakiler işaretli, free_list listenin başını gösterir" style="max-width:380px"><rect class="box" x="10" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="31" y="44" text-anchor="middle">0</text><rect class="box" x="56" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="77" y="44" text-anchor="middle">1</text><rect class="box" x="102" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="123" y="44" text-anchor="middle">2</text><rect class="box" x="148" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="169" y="44" text-anchor="middle">3</text><rect class="box" x="194" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="215" y="44" text-anchor="middle">4</text><rect class="box" x="240" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="261" y="44" text-anchor="middle">5</text><rect class="box" x="286" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="307" y="44" text-anchor="middle">6</text><rect class="box" x="332" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="353" y="44" text-anchor="middle">7</text><text class="txt c53-mono c53-acc" x="353" y="14" text-anchor="middle">b</text><text class="txt c53-mono" x="10" y="84" text-anchor="start">free_list</text><path class="line" d="M96 79 L295.0 60.7"/><polygon class="ah" points="303,60 295.4,65.2 294.6,56.3"/></svg><p class="ds-deck__stepnote">Listenin başı, blok 7'nin içinde saklanan bağlantıya geçer: blok 6.</p></div>
+              <div class="ds-deck__step" data-line="6,7" data-stack="main() | pool_alloc()" data-vars="free_list=blok 6; b=blok 7; pool_in_use=1; pool_peak=1"><svg class="ds-svg" viewBox="0 0 380 92" role="img" aria-label="Havuzun sekiz bloğu; kullanımdakiler işaretli, free_list listenin başını gösterir" style="max-width:380px"><rect class="box" x="10" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="31" y="44" text-anchor="middle">0</text><rect class="box" x="56" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="77" y="44" text-anchor="middle">1</text><rect class="box" x="102" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="123" y="44" text-anchor="middle">2</text><rect class="box" x="148" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="169" y="44" text-anchor="middle">3</text><rect class="box" x="194" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="215" y="44" text-anchor="middle">4</text><rect class="box" x="240" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="261" y="44" text-anchor="middle">5</text><rect class="box" x="286" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="307" y="44" text-anchor="middle">6</text><rect class="box" x="332" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="353" y="44" text-anchor="middle">7</text><text class="txt c53-mono c53-acc" x="353" y="14" text-anchor="middle">b</text><text class="txt c53-mono" x="10" y="84" text-anchor="start">free_list</text><path class="line" d="M96 79 L295.0 60.7"/><polygon class="ah" points="303,60 295.4,65.2 294.6,56.3"/></svg><p class="ds-deck__stepnote">Sayaçlar bir bloğun kullanımda olduğunu kaydeder; en yüksek değer de güncellenir.</p></div>
+              <div class="ds-deck__step" data-line="8" data-stack="main() | pool_alloc()" data-vars="free_list=blok 6; b=blok 7; pool_in_use=1; pool_peak=1"><svg class="ds-svg" viewBox="0 0 380 92" role="img" aria-label="Havuzun sekiz bloğu; kullanımdakiler işaretli, free_list listenin başını gösterir" style="max-width:380px"><rect class="box" x="10" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="31" y="44" text-anchor="middle">0</text><rect class="box" x="56" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="77" y="44" text-anchor="middle">1</text><rect class="box" x="102" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="123" y="44" text-anchor="middle">2</text><rect class="box" x="148" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="169" y="44" text-anchor="middle">3</text><rect class="box" x="194" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="215" y="44" text-anchor="middle">4</text><rect class="box" x="240" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="261" y="44" text-anchor="middle">5</text><rect class="box" x="286" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="307" y="44" text-anchor="middle">6</text><rect class="c53-use" x="332" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="353" y="44" text-anchor="middle">7</text><text class="txt c53-mono c53-acc" x="353" y="14" text-anchor="middle">b</text><text class="txt c53-mono" x="10" y="84" text-anchor="start">free_list</text><path class="line" d="M96 79 L295.0 60.7"/><polygon class="ah" points="303,60 295.4,65.2 294.6,56.3"/></svg><p class="ds-deck__stepnote">Blok 7, <code>main</code>'e <code>held[0]</code> olarak döner. Hiç döngü çalışmadı.</p></div>
+              <div class="ds-deck__step" data-line="3" data-stack="main() | pool_alloc()" data-vars="free_list=NULL; pool_in_use=8; pool_peak=8"><svg class="ds-svg" viewBox="0 0 380 92" role="img" aria-label="Havuzun sekiz bloğu; kullanımdakiler işaretli, free_list listenin başını gösterir" style="max-width:380px"><rect class="c53-use" x="10" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="31" y="44" text-anchor="middle">0</text><rect class="c53-use" x="56" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="77" y="44" text-anchor="middle">1</text><rect class="c53-use" x="102" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="123" y="44" text-anchor="middle">2</text><rect class="c53-use" x="148" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="169" y="44" text-anchor="middle">3</text><rect class="c53-use" x="194" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="215" y="44" text-anchor="middle">4</text><rect class="c53-use" x="240" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="261" y="44" text-anchor="middle">5</text><rect class="c53-use" x="286" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="307" y="44" text-anchor="middle">6</text><rect class="c53-use" x="332" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="353" y="44" text-anchor="middle">7</text><text class="txt c53-mono" x="10" y="84" text-anchor="start">free_list = NULL</text></svg><p class="ds-deck__stepnote">Dokuzuncu istek: sekiz bloğun hepsi kullanımdadır ve <code>free_list</code> <code>NULL</code>'dır. Fonksiyon hemen <code>NULL</code> döndürür.</p></div>
+              <div class="ds-deck__step" data-line="13,14" data-stack="main() | pool_free()" data-vars="free_list=NULL; b=blok 7; pool_in_use=8; pool_peak=8"><svg class="ds-svg" viewBox="0 0 380 92" role="img" aria-label="Havuzun sekiz bloğu; kullanımdakiler işaretli, free_list listenin başını gösterir" style="max-width:380px"><rect class="c53-use" x="10" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="31" y="44" text-anchor="middle">0</text><rect class="c53-use" x="56" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="77" y="44" text-anchor="middle">1</text><rect class="c53-use" x="102" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="123" y="44" text-anchor="middle">2</text><rect class="c53-use" x="148" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="169" y="44" text-anchor="middle">3</text><rect class="c53-use" x="194" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="215" y="44" text-anchor="middle">4</text><rect class="c53-use" x="240" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="261" y="44" text-anchor="middle">5</text><rect class="c53-use" x="286" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="307" y="44" text-anchor="middle">6</text><rect class="c53-use" x="332" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="353" y="44" text-anchor="middle">7</text><text class="txt c53-mono c53-acc" x="353" y="14" text-anchor="middle">b</text><text class="txt c53-mono" x="10" y="84" text-anchor="start">free_list = NULL</text></svg><p class="ds-deck__stepnote">Serbest bırakma döngüsü <code>held[0]</code> ile, yani blok 7 ile başlar. Bu işaretçi <code>NULL</code> değildir.</p></div>
+              <div class="ds-deck__step" data-line="15" data-stack="main() | pool_free()" data-vars="free_list=NULL; b=blok 7; pool_in_use=8; pool_peak=8"><svg class="ds-svg" viewBox="0 0 380 92" role="img" aria-label="Havuzun sekiz bloğu; kullanımdakiler işaretli, free_list listenin başını gösterir" style="max-width:380px"><rect class="c53-use" x="10" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="31" y="44" text-anchor="middle">0</text><rect class="c53-use" x="56" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="77" y="44" text-anchor="middle">1</text><rect class="c53-use" x="102" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="123" y="44" text-anchor="middle">2</text><rect class="c53-use" x="148" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="169" y="44" text-anchor="middle">3</text><rect class="c53-use" x="194" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="215" y="44" text-anchor="middle">4</text><rect class="c53-use" x="240" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="261" y="44" text-anchor="middle">5</text><rect class="c53-use" x="286" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="307" y="44" text-anchor="middle">6</text><rect class="c53-use" x="332" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="353" y="44" text-anchor="middle">7</text><text class="txt c53-mono c53-acc" x="353" y="14" text-anchor="middle">b</text><text class="txt c53-mono" x="10" y="84" text-anchor="start">free_list = NULL</text></svg><p class="ds-deck__stepnote">Bloğun ilk baytları artık listenin eski başını, <code>NULL</code>'ı tutar.</p></div>
+              <div class="ds-deck__step" data-line="16,17" data-stack="main() | pool_free()" data-vars="free_list=blok 7; b=blok 7; pool_in_use=7; pool_peak=8"><svg class="ds-svg" viewBox="0 0 380 92" role="img" aria-label="Havuzun sekiz bloğu; kullanımdakiler işaretli, free_list listenin başını gösterir" style="max-width:380px"><rect class="c53-use" x="10" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="31" y="44" text-anchor="middle">0</text><rect class="c53-use" x="56" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="77" y="44" text-anchor="middle">1</text><rect class="c53-use" x="102" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="123" y="44" text-anchor="middle">2</text><rect class="c53-use" x="148" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="169" y="44" text-anchor="middle">3</text><rect class="c53-use" x="194" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="215" y="44" text-anchor="middle">4</text><rect class="c53-use" x="240" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="261" y="44" text-anchor="middle">5</text><rect class="c53-use" x="286" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="307" y="44" text-anchor="middle">6</text><rect class="box" x="332" y="22" width="42" height="34" rx="5"/><text class="txt c53-mono" x="353" y="44" text-anchor="middle">7</text><text class="txt c53-mono c53-acc" x="353" y="14" text-anchor="middle">b</text><text class="txt c53-mono" x="10" y="84" text-anchor="start">free_list</text><path class="line" d="M96 79 L341.0 60.6"/><polygon class="ah" points="349,60 341.4,65.1 340.7,56.1"/></svg><p class="ds-deck__stepnote">Listenin yeni başı blok 7'dir; yedi blok kullanımda kalır. Reddedilen iki istek için <code>pool_free(NULL)</code> 13. satırda döner.</p></div>
+            </div>
+<pre class="ds-trace__code"><span class="kw">static</span> <span class="kw">void</span> *pool_alloc(<span class="kw">void</span>)
+{
+    <span class="kw">if</span> (free_list == <span class="kw">NULL</span>) <span class="kw">return</span> <span class="kw">NULL</span>;        <span class="cm">/* exhausted, not undefined */</span>
+    Block *b = free_list;
+    free_list = b-&gt;next;
+    pool_in_use++;
+    <span class="kw">if</span> (pool_in_use &gt; pool_peak) pool_peak = pool_in_use;
+    <span class="kw">return</span> b;
+}
+
+<span class="kw">static</span> <span class="kw">void</span> pool_free(<span class="kw">void</span> *p)
+{
+    <span class="kw">if</span> (p == <span class="kw">NULL</span>) <span class="kw">return</span>;
+    Block *b = p;
+    b-&gt;next = free_list;
+    free_list = b;
+    pool_in_use--;
+}</pre>
+            <div class="ds-trace__col">
+              <div class="ds-trace__vars"></div><div class="ds-trace__stack"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Halka Tampon ve Sabit Nokta Çıktısı" data-section="Çalışılmış Örnek">
+          <p class="ds-deck__kicker">Çalışılmış Örnek</p>
+          <h2><code>printf</code> Olmadan Q16.16 Yazdırmak</h2>
+<pre class="c53-sm"><span class="cm">/* Print a Q16.16 with three decimal places, no floating point. */</span>
+<span class="kw">static</span> <span class="kw">void</span> put_q16(q16_t q)
+{
+    <span class="kw">if</span> (q &lt; 0) { putc_raw('-'); q = -q; }
+    put_int(q &gt;&gt; Q16_SHIFT);
+    putc_raw('.');
+    <span class="kw">uint32_t</span> frac = (<span class="kw">uint32_t</span>)(q &amp; 0xFFFFu);
+    frac = (frac * 1000u) &gt;&gt; Q16_SHIFT;          <span class="cm">/* to thousandths */</span>
+    <span class="kw">if</span> (frac &lt; 100) putc_raw('0');
+    <span class="kw">if</span> (frac &lt; 10)  putc_raw('0');
+    put_int((<span class="kw">int32_t</span>)frac);
+}</pre>
+          <div class="ds-deck__two c53-two c53-gap">
+            <div>
+              <p class="c53-lbl">Halka tampon bölümü</p>
+<pre class="c53-con">ring buffer of 16 bytes, allocating nothing
+  pushed 15 of 20; the rest were refused
+  drained: 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15</pre>
+            </div>
+            <div>
+              <p class="c53-lbl">Sabit nokta bölümü</p>
+<pre class="c53-con">  a        = 3.000
+  b        = 0.250
+  a * b    = 0.750
+  a / b    = 12.000
+  a + b    = 3.250</pre>
+            </div>
+          </div>
+          <p class="ds-deck__foot"><code>b</code> = 16384 için kesir bitleri 0x4000'dır; 16384 × 1000 &gt;&gt; 16 = 250 olduğundan <code>0.250</code> yazılır. Çıktı, <code>putc_raw</code>'un <code>putchar</code>'a yazdığı bir ana bilgisayar derlemesinden alındı; aritmetik aynıdır.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Sinüs Tablosu ve PID" data-section="Çalışılmış Örnek">
+          <p class="ds-deck__kicker">Çalışılmış Örnek</p>
+          <h2>Sabit Noktada Bir PID Adımı</h2>
+<pre class="c53-sm"><span class="kw">static</span> q16_t pid_step(Pid *p, q16_t setpoint, q16_t measured)
+{
+    q16_t error = setpoint - measured;
+    p-&gt;integral += error;
+
+    q16_t derivative = error - p-&gt;previous;
+    p-&gt;previous = error;
+
+    <span class="kw">return</span> q16_mul(p-&gt;kp, error)
+         + q16_mul(p-&gt;ki, p-&gt;integral)
+         + q16_mul(p-&gt;kd, derivative);
+}</pre>
+          <div class="ds-deck__two c53-two2 c53-gap">
+            <div>
+              <p class="c53-lbl">kp = 1, ki = 0,1, kd = 0,05, hedef 100</p>
+<pre class="c53-con">  step 0: output 114.997, measured 11.499
+  step 1: output 106.773, measured 22.177
+  step 2: output 103.918, measured 32.569
+  ⋮
+  step 5: output 91.213, measured 61.320</pre>
+            </div>
+            <div>
+              <p class="c53-lbl">Flash tablosundan sinüs</p>
+<pre class="c53-con">  sin(0 deg) = 0.000
+  sin(45 deg) = 0.707
+  sin(90 deg) = 1.000
+  17 entries = 68 bytes of flash, zero RAM</pre>
+            </div>
+          </div>
+          <p class="ds-deck__foot">Döngünün her adımı <code>measured</code>'a <code>out / 10</code> ekler (kaba bir sistem modeli). FPU yok, yazılımsal kayan nokta kütüphanesi yok, süre sabit. Çıktı ana bilgisayar derlemesinden, kısaltılmış.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Ölçüm: Eniyileme Düzeyi" data-section="Çalışılmış Örnek">
+          <p class="ds-deck__kicker">Çalışılmış Örnek · Ölçüm</p>
+          <h2>Ölçüm: Eniyileme Düzeyi</h2>
+<pre class="c53-sm">for opt in -O0 -O1 -O2 -O3 -Os; do
+    arm-none-eabi-gcc -mcpu=cortex-m3 -mthumb -ffreestanding -nostdlib \
+        $opt -ffunction-sections -fdata-sections -Wl,--gc-sections \
+        -T firmware.ld -o /tmp/f.elf startup.c constrained.c -lgcc
+    printf "%-4s " $opt; arm-none-eabi-size /tmp/f.elf | tail -1
+done</pre>
+          <div class="c53-fig"><svg class="ds-svg" viewBox="0 0 600 126" role="img" aria-label="constrained.c imaj boyutu eniyileme düzeyine göre: -O0 4390 bayt, -O2 10782 bayt, -Os 2104 bayt" style="max-width:600px"><text class="txt" x="70" y="29" text-anchor="end">-O0</text><rect class="c53-bar" x="80" y="12" width="166.936" height="26" rx="4"/><text class="lbl" x="254.936" y="30" text-anchor="start">4 390 B</text><text class="txt" x="70" y="67" text-anchor="end">-O2</text><rect class="c53-barhot" x="80" y="50" width="410" height="26" rx="4"/><text class="lbl" x="498" y="68" text-anchor="start">10 782 B</text><text class="txt" x="70" y="105" text-anchor="end">-Os</text><rect class="c53-bar" x="80" y="88" width="80.0074" height="26" rx="4"/><text class="lbl" x="168.007" y="106" text-anchor="start">2 104 B</text></svg></div>
+          <ul class="ds-deck__small">
+            <li>En küçük imajı <code>-Os</code> verir. <code>-O2</code> burada beş kat büyüktür: yalnızca <code>main</code> 8,7 KB'a çıkar; çünkü derleyici <code>puts_raw</code> ve <code>put_int</code>'i çağrıldıkları her yere kopyalar (satır içine alma).</li>
+            <li>Masaüstünde bu fark önemsizdir; burada ürün yazılımının sığıp sığmayacağını belirler.</li>
+          </ul>
+          <p class="ds-deck__foot">Bağlanmış <code>constrained.c</code> (text + rodata), <code>zig cc</code> (Clang 21) ile <code>thumbv7m</code> için. Zig, <code>-O1</code> ve <code>-O3</code>'ü <code>-O2</code> olarak iletir; bu yüzden üç düzey gösterildi. Ders notundaki deney <code>arm-none-eabi-gcc</code> kullanır; orada en büyük imajı genellikle <code>-O3</code> verir.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Sabit Nokta Taşması" data-section="Çalışılmış Örnek">
+          <p class="ds-deck__kicker">Çalışılmış Örnek · Deney</p>
+          <h2>Sabit Nokta Taşması Uyarı Vermez</h2>
+<pre>q16_t big = INT_TO_Q16(200);
+puts_raw("200 * 200 = "); put_q16(q16_mul(big, big));</pre>
+<pre class="c53-con c53-gap">200 * 200 = -25536.000</pre>
+          <ul class="ds-deck__small c53-gap">
+            <li>40.000, 16 bitlik tam sayı kısmına sığmaz; sonuç uyarı verilmeden yanlış çıkar. Biçim seçilmeden önce değer aralığı bilinmelidir; denge farklıysa Q8.24 ya da Q24.8 düşünülebilir.</li>
+            <li><code>q16_mul</code>'daki <code>(int64_t)</code> dönüşümü kaldırılıp <code>3 * 0.25</code> yeniden denenirse 32 bitlik çarpım kaydırmadan önce taşar. Eniyilemesiz derlemede sonuç <code>-0.250</code> oldu.</li>
+            <li>İşaretli taşma tanımsız davranıştır (36. hafta): <code>-O2</code>'de derleyici sabitleri önceden hesapladı ve <code>0.750</code> yazdı. İki derleme de doğru kod sayılmaz.</li>
+          </ul>
+        </section>
+
+        <!-- ============ SIK YAPILAN HATALAR ============ -->
+        <section class="ds-deck__slide" data-title="Sık Yapılan Hatalar" data-section="Sık Yapılan Hatalar">
+          <p class="ds-deck__kicker">Sık Yapılan Hatalar</p>
+          <h2>Sık Yapılan Hatalar</h2>
+          <table class="ds-deck__table c53-tbl">
+            <thead><tr><th>Hata</th><th>Ne olur</th><th>Çözüm</th></tr></thead>
+            <tbody>
+              <tr><td>Uzun süre çalışan aygıtta <code>malloc</code></td><td>Parçalanma; ayırma er geç başarısız olur</td><td>Statik ayırma ya da sabit boyutlu havuzlar</td></tr>
+              <tr><td>Kritik bölgesiz havuz</td><td>ISR bellek ayırırsa boş liste bozulur</td><td>Liste korunur (51. hafta)</td></tr>
+              <tr><td>64 bitlik ara değer yok</td><td>Küçük değerlerde de sessiz taşma</td><td>Kaydırmadan önce <code>int64_t</code>'ye dönüştürme</td></tr>
+              <tr><td>Sabit nokta aralığını yok saymak</td><td>Değer uyarısız başa sarar</td><td>Q biçimi bilinen aralığa göre seçilir</td></tr>
+              <tr><td><code>const</code> olmayan arama tabloları</td><td>Başlangıçta RAM'e kopyalanır</td><td><code>const</code> onları flash'ta tutar</td></tr>
+              <tr><td>Watchdog'u zamanlayıcı ISR'sinden beslemek</td><td>Mekanizma işlevini yitirir</td><td>Ana döngüden, asıl işten sonra</td></tr>
+              <tr><td><code>wfi</code> yerine meşgul bekleme</td><td>İş yapmadan tam akım çeker</td><td>Kesmeler arasında uyumak</td></tr>
+              <tr><td>Yalnızca dönen hata işleyicisi</td><td>Sahadan tanı konamaz</td><td>Hata adresi korunan RAM'e yazılır</td></tr>
+              <tr><td>Ölçmeden boyut eniyilemesi</td><td>Çaba yanlış sembole gider</td><td><code>nm --size-sort</code> ve harita dosyası</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <!-- ============ KENDİN DENE ============ -->
+        <section class="ds-deck__slide" data-title="Kendin Dene: Halka Tampon" data-section="Kendin Dene">
+          <p class="ds-deck__kicker">Kendin Dene</p>
+          <h2>Kendin Dene: Halka Tampon</h2>
+          <p class="ds-deck__small">Haftanın <code>ring_push</code> ve <code>ring_pop</code> fonksiyonları, <code>RING_SIZE</code> 8 olarak, <code>main</code> içinde:</p>
+<pre class="c53-sm">    Ring r = { .head = 0, .tail = 0 };
+    <span class="kw">uint8_t</span> v;
+    <span class="kw">for</span> (<span class="kw">uint8_t</span> i = 1; i &lt;= 5; i++) ring_push(&amp;r, i);
+    ring_pop(&amp;r, &amp;v);
+    ring_pop(&amp;r, &amp;v);
+    <span class="kw">int</span> pushed = 0;
+    <span class="kw">for</span> (<span class="kw">uint8_t</span> i = 6; i &lt;= 12; i++) {
+        <span class="kw">if</span> (ring_push(&amp;r, i)) pushed++;
+    }
+    printf("pushed %d, head %u, tail %u\n", pushed, r.head, r.tail);
+    <span class="kw">while</span> (ring_pop(&amp;r, &amp;v)) printf("%u ", v);
+    printf("\n");</pre>
+          <ol class="ds-deck__small c53-gap">
+            <li>6'dan 12'ye kadar olan değerlerden kaçı kabul edilir? <code>head</code> ve <code>tail</code> o zaman kaçtır?</li>
+            <li>Son döngü ne yazdırır?</li>
+          </ol>
+          <details class="ds-deck__answers">
+            <summary>Cevapları göster</summary>
+            <ol>
+              <li>Kapasite 7'dir (bir yuva boş kalır) ve içeride hâlâ 3 değer vardır; bu yüzden 4 değer kabul edilir: 6, 7, 8, 9. <code>head</code> 5'ten başa sararak 1 olur; <code>tail</code> 2'dir. Çıktı: <code>pushed 4, head 1, tail 2</code>.</li>
+              <li><code>3 4 5 6 7 8 9</code>: değerler en eskisinden başlayarak sırayla.</li>
+            </ol>
+          </details>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Kendin Dene: Q16.16" data-section="Kendin Dene">
+          <p class="ds-deck__kicker">Kendin Dene</p>
+          <h2>Kendin Dene: Elle Q16.16</h2>
+          <p class="ds-deck__small">Haftanın makroları, <code>q16_mul</code>, <code>q16_div</code> ve <code>put_q16</code> ile:</p>
+<pre>    q16_t x = INT_TO_Q16(5);
+    q16_t h = Q16_ONE / 2;
+    put_q16(q16_mul(x, h));          puts_raw("\n");
+    put_q16(x + h);                  puts_raw("\n");
+    put_q16(q16_div(INT_TO_Q16(1), INT_TO_Q16(3))); puts_raw("\n");
+    put_q16(h - x);                  puts_raw("\n");</pre>
+          <ol class="ds-deck__small c53-gap">
+            <li><code>x</code> ve <code>h</code> içinde hangi tam sayılar saklanır?</li>
+            <li>Çıktının dört satırı nedir?</li>
+            <li>1/3 tam olarak saklanamaz. Hangi tam sayı saklanır ve hata ne kadardır?</li>
+          </ol>
+          <details class="ds-deck__answers">
+            <summary>Cevapları göster</summary>
+            <ol>
+              <li><code>x</code> = 5 × 65536 = 327680; <code>h</code> = 32768 (0,5).</li>
+              <li><code>2.500</code>, <code>5.500</code>, <code>0.333</code>, <code>-4.500</code>.</li>
+              <li>65536 / 3 = 21845 (kesilerek). Hata 1/65536'dan küçüktür ve her büyüklükte aynıdır.</li>
+            </ol>
+          </details>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Kendin Dene: Kavramlar" data-section="Kendin Dene">
+          <p class="ds-deck__kicker">Kendin Dene</p>
+          <h2>Kendin Dene: Kavramlar</h2>
+          <ol class="ds-deck__small">
+            <li>Sabit bloklu bir havuz neden parçalanamaz?</li>
+            <li>Bir çalışma arkadaşı watchdog'u "hiç unutulmasın diye" 1 ms'lik SysTick kesmesinden besliyor. Sorun nedir?</li>
+            <li>1 KB'lık bir arama tablosu <code>static q16_t table[256] = { … };</code> olarak bildirilmiş. RAM'de neye mal olur, çözüm nedir?</li>
+            <li><code>hard_fault_handler</code>'daki sıfırlamadan sağ çıkması için <code>crash_log</code> nerede durmalıdır?</li>
+          </ol>
+          <details class="ds-deck__answers">
+            <summary>Cevapları göster</summary>
+            <ol>
+              <li>Her blok aynı boyuttadır, dolayısıyla her boş blok her isteği karşılar: kullanılamayacak kadar küçük boşluk oluşmaz, birleştirme ya da arama gerekmez.</li>
+              <li>Ana döngü kilitlense de kesme tetiklenmeye devam eder; hiçbir iş yapmayan aygıt hiç sıfırlanmaz. Watchdog ana döngüden, iş bittikten sonra beslenmelidir.</li>
+              <li><code>const</code> olmadan tablo <code>.data</code>'ya gider: 1 KB RAM, ayrıca ilk değerler için 1 KB flash; başlangıçta kopyalanır. <code>static const</code> onu yalnızca flash'ta tutar.</li>
+              <li>Bağlayıcı betiğinde <code>NOLOAD</code> olarak işaretlenmiş ve başlangıç kodunun sıfırlamadığı bir bölgede.</li>
+            </ol>
+          </details>
+        </section>
+
+        <!-- ============ ÖZET ============ -->
+        <section class="ds-deck__slide" data-title="Özet" data-section="Özet">
+          <p class="ds-deck__kicker">Özet</p>
+          <h2>Özet</h2>
+          <ul>
+            <li>Gömülü standartlar başlangıçtan sonra <code>malloc</code>'u yasaklar: parçalanma, sınırsız süre, hatanın bildirilecek yeri yok, kanıt yok.</li>
+            <li><strong>Statik diziler</strong> ve <strong>sabit bloklu havuzlar</strong> derleme zamanında sınırlıdır; havuzun boş listesi boş blokların içinde tutulur ve her işlem O(1)'dir.</li>
+            <li><strong>Halka tampon</strong> bir akışı bellek ayırmadan kuyruğa alır; bir yuva boş kalır.</li>
+            <li><strong>Q16.16</strong>, 65536 ile ölçeklenmiş bir tam sayıdır: doğrudan toplanır, 64 bit üzerinden çarpılır, aralığa dikkat edilir.</li>
+            <li>Boyut ölçülür: <code>-Os</code>, bölüm çöp toplama, <code>const</code> tablolar; FPU'suz bir parçada float kilobaytlara mal olur.</li>
+            <li><code>wfi</code> ile uyunur; watchdog yalnızca sağlıklı yoldan beslenir; hata işleyicisi PC'yi kaydeder.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Kaynaklar" data-section="Özet">
+          <p class="ds-deck__kicker">Özet</p>
+          <h2>Kaynaklar</h2>
+          <ul>
+            <li>ISO/IEC 9899:2018, <em>Programming languages — C</em> (C17).</li>
+            <li>K. N. King, <em>C Programming: A Modern Approach</em>, 2. baskı, W. W. Norton, 2008.</li>
+            <li>MISRA, <em>MISRA C:2012 Guidelines for the Use of the C Language in Critical Systems</em> (dinamik bellek kuralları).</li>
+            <li>JPL, <em>JPL Institutional Coding Standard for the C Programming Language</em>, 2009.</li>
+            <li>Arm, <em>ARMv7-M Architecture Reference Manual</em> (istisna yığın çerçevesi, <code>WFI</code>).</li>
+            <li>GCC belgeleri, “Options That Control Optimization” (<code>-Os</code>, <code>-ffunction-sections</code>).</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide ds-deck__slide--title" data-title="Son" data-section="">
+          <h1>Son</h1>
+          <div class="ds-deck__subtitle">Hafta 53: Kısıtlı Kaynaklarla Programlama</div>
+          <small>Sonraki sunum: <a href="Hafta_54_Gercek_Zamanli_Isletim_Sistemleri.html">Hafta 54: Gerçek Zamanlı İşletim Sistemleri</a> · <a href="../Hafta_53_Kisitli_Kaynaklarla_Programlama.html">Ders notu</a> · <a href="../Sozluk.html">Terim sözlüğü</a> · <a href="https://github.com/sercankulcu/programming-with-c/tree/main/week53_constrained_resource_programming">Haftanın kodu</a></small>
+        </section>
+
+      </div>
+
+      <div class="ds-deck__bar">
+        <button class="ds-deck__button" type="button" id="ds-deck-prev" aria-label="Önceki slayt">←</button>
+        <span class="ds-deck__counter" id="ds-deck-counter">1 / 1</span>
+        <button class="ds-deck__button" type="button" id="ds-deck-next" aria-label="Sonraki slayt">→</button>
+        <span class="ds-deck__section" id="ds-deck-section">Sercan KÜLCÜ, Tüm hakları saklıdır.</span>
+        <select class="ds-deck__select" id="ds-deck-jump" aria-label="Slayta git"></select>
+        <button class="ds-deck__button" type="button" id="ds-deck-full" aria-label="Tam ekran">⛶</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../slides/deck/deck.js"></script>

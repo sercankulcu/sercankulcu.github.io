@@ -1,0 +1,770 @@
+---
+layout: without-sidebar
+title: "Hafta 46: ABI ve Başka Dillerle Birlikte Çalışma"
+permalink: /files/c/sunumlar/Hafta_46_ABI_ve_Diller_Arasi_Calisma.html
+excerpt: "C ile Programlama dersi Hafta 46 sunumu: çağrı kuralı, ad bozma ve extern \"C\", yabancı çağıranlar için API tasarımı, bir kütüphaneyi Python, Rust ve C++'tan çağırmak, satır içi assembly ve intrinsic'ler."
+lang: tr
+hreflang:
+  tr: /files/c/sunumlar/Hafta_46_ABI_ve_Diller_Arasi_Calisma.html
+  en: /files/c/slides/Week_46_ABI_and_Language_Interoperability.html
+seo_title: "Hafta 46: ABI ve Başka Dillerle Birlikte Çalışma · C ile Programlama Sunumu"
+og_image: https://sercankulcu.github.io/courses-pdfs/covers/programming-with-c.jpg
+resource: "Presentation"
+course:
+  name: "C ile Programlama"
+  url: "/teaching/programming-with-c/?lang=tr"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="../slides/deck/deck.css">
+<style>
+.ds-deck .c46-mono { font-family: ui-monospace, Consolas, monospace; }
+.ds-deck .ds-svg .c46-mono { font-family: ui-monospace, Consolas, monospace; }
+.ds-deck .ds-svg .c46-big { font-size: 16px; }
+.ds-deck .ds-svg .c46-huge { font-size: 24px; }
+.ds-deck .ds-svg .c46-sm { font-size: 14px; }
+.ds-deck .c46-hl rect, .ds-deck .c46-hl circle { transition: fill .2s ease; }
+.ds-deck .c46-at-1 .c46-s1, .ds-deck .c46-at-2 .c46-s2, .ds-deck .c46-at-3 .c46-s3, .ds-deck .c46-at-4 .c46-s4, .ds-deck .c46-at-5 .c46-s5, .ds-deck .c46-at-6 .c46-s6, .ds-deck .c46-at-7 .c46-s7, .ds-deck .c46-at-8 .c46-s8 { fill: var(--ds-hot); stroke: var(--ds-accent); stroke-width: 2.5; }
+.ds-deck .c46-at-1 .c46-a1, .ds-deck .c46-at-2 .c46-a2, .ds-deck .c46-at-3 .c46-a3, .ds-deck .c46-at-4 .c46-a4, .ds-deck .c46-at-5 .c46-a5, .ds-deck .c46-at-6 .c46-a6, .ds-deck .c46-at-7 .c46-a7, .ds-deck .c46-at-8 .c46-a8 { fill: var(--ds-accent); }
+.ds-deck .ds-svg .c46-on { fill: var(--ds-hot); stroke: var(--ds-accent); stroke-width: 2.5; }
+.ds-deck .ds-svg .c46-ok { fill: color-mix(in srgb, var(--ds-good) 22%, var(--ds-bg)); stroke: var(--ds-good); stroke-width: 2; }
+.ds-deck .ds-svg .c46-bad, .ds-deck .ds-svg .c46-badf { fill: color-mix(in srgb, var(--ds-bad) 22%, var(--ds-bg)); stroke: var(--ds-bad); stroke-width: 2; }
+.ds-deck .ds-svg .c46-dash { stroke-dasharray: 6 4; }
+.ds-deck .ds-svg .c46-dash2 { stroke-dasharray: 6 4; stroke: var(--ds-accent); }
+.ds-deck .ds-svg .c46-faint { opacity: .75; }
+.ds-deck .ds-svg .c46-acc { fill: var(--ds-accent); font-weight: 700; }
+.ds-deck .ds-svg .c46-okt { fill: var(--ds-good); font-weight: 700; }
+.ds-deck .ds-svg .c46-badt { fill: var(--ds-bad); font-weight: 700; }
+.ds-deck .ds-svg .c46-okl { stroke: var(--ds-good); }
+.ds-deck .ds-svg polygon.c46-okl { fill: var(--ds-good); }
+.ds-deck .ds-svg .c46-badl { stroke: var(--ds-bad); stroke-width: 3; }
+.ds-deck .ds-svg .c46-read { fill: none; stroke: var(--ds-accent); stroke-width: 2; stroke-dasharray: 4 3; }
+.ds-deck .ds-deck__slide pre.c46-con { border-style: dashed; background: var(--ds-surface-strong); font-size: 13px; line-height: 1.4; white-space: pre-wrap; }
+.ds-deck .c46-con mark { padding: 0 2px; border-radius: 4px; background: var(--ds-hot); color: var(--ds-text); }
+.ds-deck .ds-deck__slide pre.c46-anat { margin: 6px 0 2px; padding: 14px 16px; font-size: 17px; line-height: 1.6; }
+.ds-deck .c46-w { padding: 0 3px; border-radius: 4px; background: var(--ds-hot); font-weight: 700; }
+.ds-deck .c46-n { color: var(--ds-muted); font-weight: 700; }
+.ds-deck .c46-ok { color: var(--ds-good); font-weight: 700; }
+.ds-deck .c46-no { color: var(--ds-bad); font-weight: 700; }
+.ds-deck .c46-lbl { margin: 0 0 3px; color: var(--ds-muted); font-size: 12.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.ds-deck .c46-lbl code { text-transform: none; letter-spacing: 0; }
+.ds-deck .c46-gap { margin-top: 10px; }
+.ds-deck .c46-fig { display: flex; justify-content: center; margin: 6px 0 4px; }
+.ds-deck .c46-fig svg { width: 100%; height: auto; }
+.ds-deck .c46-steps .ds-deck__step { text-align: center; }
+.ds-deck .c46-steps .ds-deck__step svg { display: block; margin: 0 auto; width: 100%; height: auto; }
+.ds-deck .c46-steps .ds-deck__step pre { text-align: left; }
+.ds-deck .ds-deck__slide pre.c46-sm { font-size: 13px; line-height: 1.4; }
+.ds-deck .ds-deck__slide pre.c46-xs { font-size: 12px; line-height: 1.36; }
+.ds-deck .ds-deck__slide pre { tab-size: 4; }
+.ds-deck .ds-deck__card.c46-c { padding: 9px 12px; font-size: 15px; }
+.ds-deck .ds-deck__card.c46-c pre { margin-top: 6px; padding: 6px 8px; font-size: 13px; }
+.ds-deck .c46-two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.ds-deck .c46-twoL { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
+.ds-deck .c46-twoR { grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); }
+.ds-deck .c46-tbl { font-size: 14.5px; }
+.ds-deck .c46-tbl td, .ds-deck .c46-tbl th { padding: 5px 9px; }
+.ds-deck .c46-tbl td:first-child { white-space: nowrap; }
+.ds-deck .c46-tbl.c46-wrap td:first-child { white-space: normal; }
+.ds-deck .c46-tbl .c46-brk { color: var(--ds-bad); font-weight: 700; }
+.ds-deck .c46-tbl .c46-safe { color: var(--ds-good); font-weight: 700; }
+.ds-deck .c46-trace { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+.ds-deck .ds-deck__slide .c46-trace pre.ds-trace__code { font-size: 12px; }
+.ds-deck .c46-trace .ds-deck__stepnote { text-align: center; min-height: 42px; }
+.ds-deck .c46-trace .ds-trace__out pre { font-size: 12.5px; }
+</style>
+
+<div class="ds-deck" id="ds-deck" lang="tr">
+  <div class="ds-deck__screen" id="ds-deck-screen" tabindex="0" aria-roledescription="sunum" aria-label="Hafta 46: ABI ve Başka Dillerle Birlikte Çalışma sunumu">
+    <div class="ds-deck__stage" id="ds-deck-stage">
+      <div class="ds-deck__progress" aria-hidden="true"><span id="ds-deck-progress"></span></div>
+
+      <div class="ds-deck__viewport" aria-live="polite">
+
+        <!-- ============ BAŞLIK ============ -->
+        <section class="ds-deck__slide ds-deck__slide--title" data-title="Hafta 46: ABI ve Başka Dillerle Birlikte Çalışma" data-section="">
+          <h1>Hafta 46: ABI ve Başka Dillerle Birlikte Çalışma</h1>
+          <div class="ds-deck__subtitle">C ile Programlama</div>
+          <div class="ds-deck__agenda" aria-label="Hafta içeriği">
+            <span>Çağrı kuralı</span><span>Ad bozma</span><span><code>extern "C"</code></span>
+            <span>Yabancı çağıranlar için tasarım</span><span>Sahiplik</span><span>Bir kütüphane, üç çağıran</span><span>Satır içi assembly ve intrinsic'ler</span>
+          </div>
+          <small>Sercan KÜLCÜ · Giresun Üniversitesi</small>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Öğrenme Çıktıları" data-section="Giriş">
+          <p class="ds-deck__kicker">Giriş</p>
+          <h2>Öğrenme Çıktıları</h2>
+          <div class="ds-deck__grid ds-deck__grid--2">
+            <div class="ds-deck__card"><strong>Çağrı kuralı</strong><p>Argümanların ve dönüş değerlerinin gerçekte nasıl aktarıldığını anlatmak.</p></div>
+            <div class="ds-deck__card"><strong>Ad bozma</strong><p>Ad bozmayı (name mangling) ve <code>extern "C"</code> ifadesinin ne yaptığını açıklamak.</p></div>
+            <div class="ds-deck__card"><strong>Üç çağıran</strong><p>Bir C kütüphanesini Python, Rust ve C++'tan çağırmak.</p></div>
+            <div class="ds-deck__card"><strong>Yabancı çağıranlar</strong><p>Yabancı bir çağıranın bellek modelinde ayakta kalan bir arayüz tasarlamak.</p></div>
+            <div class="ds-deck__card"><strong>Satır içi assembly</strong><p>Satır içi assembly okumak ve intrinsic kullanmanın ne zaman daha iyi olduğunu bilmek.</p></div>
+            <div class="ds-deck__card"><strong>Kod</strong><p>Bu haftanın programları ve deneyleri: <a href="https://github.com/sercankulcu/programming-with-c/tree/main/week46_abi_and_interfacing_with_other_languages">week46 klasörü</a> (Makefile ile).</p></div>
+          </div>
+          <div class="ds-deck__callout">C bugün en çok, başka dillerin çağırdığı bir katman olarak kullanılır. Python, Rust, Java, Go ve Ruby, işletim sisteminin kullandığı C çağrı kuralına uyar.</div>
+        </section>
+
+        <!-- ============ ÇAĞRI KURALI ============ -->
+        <section class="ds-deck__slide" data-title="ABI Neyi Belirler?" data-section="Çağrı Kuralı">
+          <p class="ds-deck__kicker">Çağrı Kuralı</p>
+          <h2>ABI Neyi Belirler?</h2>
+          <p>ABI, kaynak dilin belirtmediği ayrıntıları belirler. <strong>Platform başına</strong> sabittir; farklı derleyicilerin ve farklı dillerin kodunun birbirine bağlanabilmesi bu sayede mümkün olur.</p>
+          <div class="ds-deck__grid ds-deck__grid--2 ds-deck__grid--roomy">
+            <div class="ds-deck__card"><strong>Argümanlar</strong>Hangi yazmaçların taşıdığı ve yığının ne zaman devreye girdiği.</div>
+            <div class="ds-deck__card"><strong>Saklanan yazmaçlar</strong>Hangi yazmaçları çağıranın kaybedebileceği, hangilerini çağrılanın geri yüklemesi gerektiği.</div>
+            <div class="ds-deck__card"><strong>Yığın</strong>Her çağrıda nasıl hizalanacağı.</div>
+            <div class="ds-deck__card"><strong>Dönüş değerleri</strong>Bir sayının nerede döndüğü ve döndürülen bir yapının nasıl teslim edildiği.</div>
+          </div>
+          <p class="ds-deck__foot">Bunların hiçbiri C kaynağında yer almaz. Bunları ABI belirler ve C'yi çağıran her dil ona uyar.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Yazmaçlarla Argüman Aktarımı" data-section="Çağrı Kuralı">
+          <p class="ds-deck__kicker">Çağrı Kuralı · Adım adım</p>
+          <h2>Yazmaçlarla Argüman Aktarımı (x86-64 System V)</h2>
+          <div class="ds-deck__steps c46-steps">
+            <div class="ds-deck__step"><svg class="ds-svg c46-hl c46-at-1" viewBox="0 0 680 192" role="img" aria-label="f(a, b, c, d, e, f, g, h) çağrısı: ilk altı tamsayı argüman rdi, rsi, rdx, rcx, r8, r9 yazmaçlarına, yedinci ve sekizinci yığına gider; dönüş değeri rax'tadır" style="max-width:660px"><text class="txt c46-mono c46-call" x="14" y="26">f(<tspan class="c46-a1">a</tspan>, <tspan class="c46-a2">b</tspan>, <tspan class="c46-a3">c</tspan>, <tspan class="c46-a4">d</tspan>, <tspan class="c46-a5">e</tspan>, <tspan class="c46-a6">f</tspan>, <tspan class="c46-a7">g</tspan>, <tspan class="c46-a7">h</tspan>)</text><text class="lbl" x="62" y="56" text-anchor="middle">arg. 1</text><rect class="box c46-s1" x="14" y="64" width="96" height="40" rx="8"/><text class="txt c46-mono" x="62" y="90" text-anchor="middle">rdi</text><text class="lbl" x="172" y="56" text-anchor="middle">arg. 2</text><rect class="box c46-s2" x="124" y="64" width="96" height="40" rx="8"/><text class="txt c46-mono" x="172" y="90" text-anchor="middle">rsi</text><text class="lbl" x="282" y="56" text-anchor="middle">arg. 3</text><rect class="box c46-s3" x="234" y="64" width="96" height="40" rx="8"/><text class="txt c46-mono" x="282" y="90" text-anchor="middle">rdx</text><text class="lbl" x="392" y="56" text-anchor="middle">arg. 4</text><rect class="box c46-s4" x="344" y="64" width="96" height="40" rx="8"/><text class="txt c46-mono" x="392" y="90" text-anchor="middle">rcx</text><text class="lbl" x="502" y="56" text-anchor="middle">arg. 5</text><rect class="box c46-s5" x="454" y="64" width="96" height="40" rx="8"/><text class="txt c46-mono" x="502" y="90" text-anchor="middle">r8</text><text class="lbl" x="612" y="56" text-anchor="middle">arg. 6</text><rect class="box c46-s6" x="564" y="64" width="96" height="40" rx="8"/><text class="txt c46-mono" x="612" y="90" text-anchor="middle">r9</text><text class="lbl" x="14" y="136" text-anchor="start">7. ve 8. argüman</text><rect class="box c46-s7 c46-dash" x="14" y="146" width="200" height="38" rx="8"/><text class="txt" x="114" y="170" text-anchor="middle">yığında</text><text class="lbl" x="400" y="136" text-anchor="middle">dönüş değeri</text><rect class="box c46-s8" x="325" y="146" width="150" height="38" rx="8"/><text class="txt c46-mono" x="400" y="170" text-anchor="middle">rax</text></svg><p class="ds-deck__stepnote">İlk tamsayı ya da işaretçi argüman <code>rdi</code>'ye gider.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg c46-hl c46-at-2" viewBox="0 0 680 192" role="img" aria-label="f(a, b, c, d, e, f, g, h) çağrısı: ilk altı tamsayı argüman rdi, rsi, rdx, rcx, r8, r9 yazmaçlarına, yedinci ve sekizinci yığına gider; dönüş değeri rax'tadır" style="max-width:660px"><text class="txt c46-mono c46-call" x="14" y="26">f(<tspan class="c46-a1">a</tspan>, <tspan class="c46-a2">b</tspan>, <tspan class="c46-a3">c</tspan>, <tspan class="c46-a4">d</tspan>, <tspan class="c46-a5">e</tspan>, <tspan class="c46-a6">f</tspan>, <tspan class="c46-a7">g</tspan>, <tspan class="c46-a7">h</tspan>)</text><text class="lbl" x="62" y="56" text-anchor="middle">arg. 1</text><rect class="box c46-s1" x="14" y="64" width="96" height="40" rx="8"/><text class="txt c46-mono" x="62" y="90" text-anchor="middle">rdi</text><text class="lbl" x="172" y="56" text-anchor="middle">arg. 2</text><rect class="box c46-s2" x="124" y="64" width="96" height="40" rx="8"/><text class="txt c46-mono" x="172" y="90" text-anchor="middle">rsi</text><text class="lbl" x="282" y="56" text-anchor="middle">arg. 3</text><rect class="box c46-s3" x="234" y="64" width="96" height="40" rx="8"/><text class="txt c46-mono" x="282" y="90" text-anchor="middle">rdx</text><text class="lbl" x="392" y="56" text-anchor="middle">arg. 4</text><rect class="box c46-s4" x="344" y="64" width="96" height="40" rx="8"/><text class="txt c46-mono" x="392" y="90" text-anchor="middle">rcx</text><text class="lbl" x="502" y="56" text-anchor="middle">arg. 5</text><rect class="box c46-s5" x="454" y="64" width="96" height="40" rx="8"/><text class="txt c46-mono" x="502" y="90" text-anchor="middle">r8</text><text class="lbl" x="612" y="56" text-anchor="middle">arg. 6</text><rect class="box c46-s6" x="564" y="64" width="96" height="40" rx="8"/><text class="txt c46-mono" x="612" y="90" text-anchor="middle">r9</text><text class="lbl" x="14" y="136" text-anchor="start">7. ve 8. argüman</text><rect class="box c46-s7 c46-dash" x="14" y="146" width="200" height="38" rx="8"/><text class="txt" x="114" y="170" text-anchor="middle">yığında</text><text class="lbl" x="400" y="136" text-anchor="middle">dönüş değeri</text><rect class="box c46-s8" x="325" y="146" width="150" height="38" rx="8"/><text class="txt c46-mono" x="400" y="170" text-anchor="middle">rax</text></svg><p class="ds-deck__stepnote">İkincisi <code>rsi</code>'ye.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg c46-hl c46-at-3" viewBox="0 0 680 192" role="img" aria-label="f(a, b, c, d, e, f, g, h) çağrısı: ilk altı tamsayı argüman rdi, rsi, rdx, rcx, r8, r9 yazmaçlarına, yedinci ve sekizinci yığına gider; dönüş değeri rax'tadır" style="max-width:660px"><text class="txt c46-mono c46-call" x="14" y="26">f(<tspan class="c46-a1">a</tspan>, <tspan class="c46-a2">b</tspan>, <tspan class="c46-a3">c</tspan>, <tspan class="c46-a4">d</tspan>, <tspan class="c46-a5">e</tspan>, <tspan class="c46-a6">f</tspan>, <tspan class="c46-a7">g</tspan>, <tspan class="c46-a7">h</tspan>)</text><text class="lbl" x="62" y="56" text-anchor="middle">arg. 1</text><rect class="box c46-s1" x="14" y="64" width="96" height="40" rx="8"/><text class="txt c46-mono" x="62" y="90" text-anchor="middle">rdi</text><text class="lbl" x="172" y="56" text-anchor="middle">arg. 2</text><rect class="box c46-s2" x="124" y="64" width="96" height="40" rx="8"/><text class="txt c46-mono" x="172" y="90" text-anchor="middle">rsi</text><text class="lbl" x="282" y="56" text-anchor="middle">arg. 3</text><rect class="box c46-s3" x="234" y="64" width="96" height="40" rx="8"/><text class="txt c46-mono" x="282" y="90" text-anchor="middle">rdx</text><text class="lbl" x="392" y="56" text-anchor="middle">arg. 4</text><rect class="box c46-s4" x="344" y="64" width="96" height="40" rx="8"/><text class="txt c46-mono" x="392" y="90" text-anchor="middle">rcx</text><text class="lbl" x="502" y="56" text-anchor="middle">arg. 5</text><rect class="box c46-s5" x="454" y="64" width="96" height="40" rx="8"/><text class="txt c46-mono" x="502" y="90" text-anchor="middle">r8</text><text class="lbl" x="612" y="56" text-anchor="middle">arg. 6</text><rect class="box c46-s6" x="564" y="64" width="96" height="40" rx="8"/><text class="txt c46-mono" x="612" y="90" text-anchor="middle">r9</text><text class="lbl" x="14" y="136" text-anchor="start">7. ve 8. argüman</text><rect class="box c46-s7 c46-dash" x="14" y="146" width="200" height="38" rx="8"/><text class="txt" x="114" y="170" text-anchor="middle">yığında</text><text class="lbl" x="400" y="136" text-anchor="middle">dönüş değeri</text><rect class="box c46-s8" x="325" y="146" width="150" height="38" rx="8"/><text class="txt c46-mono" x="400" y="170" text-anchor="middle">rax</text></svg><p class="ds-deck__stepnote">Üçüncüsü <code>rdx</code>'e.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg c46-hl c46-at-4" viewBox="0 0 680 192" role="img" aria-label="f(a, b, c, d, e, f, g, h) çağrısı: ilk altı tamsayı argüman rdi, rsi, rdx, rcx, r8, r9 yazmaçlarına, yedinci ve sekizinci yığına gider; dönüş değeri rax'tadır" style="max-width:660px"><text class="txt c46-mono c46-call" x="14" y="26">f(<tspan class="c46-a1">a</tspan>, <tspan class="c46-a2">b</tspan>, <tspan class="c46-a3">c</tspan>, <tspan class="c46-a4">d</tspan>, <tspan class="c46-a5">e</tspan>, <tspan class="c46-a6">f</tspan>, <tspan class="c46-a7">g</tspan>, <tspan class="c46-a7">h</tspan>)</text><text class="lbl" x="62" y="56" text-anchor="middle">arg. 1</text><rect class="box c46-s1" x="14" y="64" width="96" height="40" rx="8"/><text class="txt c46-mono" x="62" y="90" text-anchor="middle">rdi</text><text class="lbl" x="172" y="56" text-anchor="middle">arg. 2</text><rect class="box c46-s2" x="124" y="64" width="96" height="40" rx="8"/><text class="txt c46-mono" x="172" y="90" text-anchor="middle">rsi</text><text class="lbl" x="282" y="56" text-anchor="middle">arg. 3</text><rect class="box c46-s3" x="234" y="64" width="96" height="40" rx="8"/><text class="txt c46-mono" x="282" y="90" text-anchor="middle">rdx</text><text class="lbl" x="392" y="56" text-anchor="middle">arg. 4</text><rect class="box c46-s4" x="344" y="64" width="96" height="40" rx="8"/><text class="txt c46-mono" x="392" y="90" text-anchor="middle">rcx</text><text class="lbl" x="502" y="56" text-anchor="middle">arg. 5</text><rect class="box c46-s5" x="454" y="64" width="96" height="40" rx="8"/><text class="txt c46-mono" x="502" y="90" text-anchor="middle">r8</text><text class="lbl" x="612" y="56" text-anchor="middle">arg. 6</text><rect class="box c46-s6" x="564" y="64" width="96" height="40" rx="8"/><text class="txt c46-mono" x="612" y="90" text-anchor="middle">r9</text><text class="lbl" x="14" y="136" text-anchor="start">7. ve 8. argüman</text><rect class="box c46-s7 c46-dash" x="14" y="146" width="200" height="38" rx="8"/><text class="txt" x="114" y="170" text-anchor="middle">yığında</text><text class="lbl" x="400" y="136" text-anchor="middle">dönüş değeri</text><rect class="box c46-s8" x="325" y="146" width="150" height="38" rx="8"/><text class="txt c46-mono" x="400" y="170" text-anchor="middle">rax</text></svg><p class="ds-deck__stepnote">Dördüncüsü <code>rcx</code>'e.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg c46-hl c46-at-5" viewBox="0 0 680 192" role="img" aria-label="f(a, b, c, d, e, f, g, h) çağrısı: ilk altı tamsayı argüman rdi, rsi, rdx, rcx, r8, r9 yazmaçlarına, yedinci ve sekizinci yığına gider; dönüş değeri rax'tadır" style="max-width:660px"><text class="txt c46-mono c46-call" x="14" y="26">f(<tspan class="c46-a1">a</tspan>, <tspan class="c46-a2">b</tspan>, <tspan class="c46-a3">c</tspan>, <tspan class="c46-a4">d</tspan>, <tspan class="c46-a5">e</tspan>, <tspan class="c46-a6">f</tspan>, <tspan class="c46-a7">g</tspan>, <tspan class="c46-a7">h</tspan>)</text><text class="lbl" x="62" y="56" text-anchor="middle">arg. 1</text><rect class="box c46-s1" x="14" y="64" width="96" height="40" rx="8"/><text class="txt c46-mono" x="62" y="90" text-anchor="middle">rdi</text><text class="lbl" x="172" y="56" text-anchor="middle">arg. 2</text><rect class="box c46-s2" x="124" y="64" width="96" height="40" rx="8"/><text class="txt c46-mono" x="172" y="90" text-anchor="middle">rsi</text><text class="lbl" x="282" y="56" text-anchor="middle">arg. 3</text><rect class="box c46-s3" x="234" y="64" width="96" height="40" rx="8"/><text class="txt c46-mono" x="282" y="90" text-anchor="middle">rdx</text><text class="lbl" x="392" y="56" text-anchor="middle">arg. 4</text><rect class="box c46-s4" x="344" y="64" width="96" height="40" rx="8"/><text class="txt c46-mono" x="392" y="90" text-anchor="middle">rcx</text><text class="lbl" x="502" y="56" text-anchor="middle">arg. 5</text><rect class="box c46-s5" x="454" y="64" width="96" height="40" rx="8"/><text class="txt c46-mono" x="502" y="90" text-anchor="middle">r8</text><text class="lbl" x="612" y="56" text-anchor="middle">arg. 6</text><rect class="box c46-s6" x="564" y="64" width="96" height="40" rx="8"/><text class="txt c46-mono" x="612" y="90" text-anchor="middle">r9</text><text class="lbl" x="14" y="136" text-anchor="start">7. ve 8. argüman</text><rect class="box c46-s7 c46-dash" x="14" y="146" width="200" height="38" rx="8"/><text class="txt" x="114" y="170" text-anchor="middle">yığında</text><text class="lbl" x="400" y="136" text-anchor="middle">dönüş değeri</text><rect class="box c46-s8" x="325" y="146" width="150" height="38" rx="8"/><text class="txt c46-mono" x="400" y="170" text-anchor="middle">rax</text></svg><p class="ds-deck__stepnote">Beşincisi <code>r8</code>'e.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg c46-hl c46-at-6" viewBox="0 0 680 192" role="img" aria-label="f(a, b, c, d, e, f, g, h) çağrısı: ilk altı tamsayı argüman rdi, rsi, rdx, rcx, r8, r9 yazmaçlarına, yedinci ve sekizinci yığına gider; dönüş değeri rax'tadır" style="max-width:660px"><text class="txt c46-mono c46-call" x="14" y="26">f(<tspan class="c46-a1">a</tspan>, <tspan class="c46-a2">b</tspan>, <tspan class="c46-a3">c</tspan>, <tspan class="c46-a4">d</tspan>, <tspan class="c46-a5">e</tspan>, <tspan class="c46-a6">f</tspan>, <tspan class="c46-a7">g</tspan>, <tspan class="c46-a7">h</tspan>)</text><text class="lbl" x="62" y="56" text-anchor="middle">arg. 1</text><rect class="box c46-s1" x="14" y="64" width="96" height="40" rx="8"/><text class="txt c46-mono" x="62" y="90" text-anchor="middle">rdi</text><text class="lbl" x="172" y="56" text-anchor="middle">arg. 2</text><rect class="box c46-s2" x="124" y="64" width="96" height="40" rx="8"/><text class="txt c46-mono" x="172" y="90" text-anchor="middle">rsi</text><text class="lbl" x="282" y="56" text-anchor="middle">arg. 3</text><rect class="box c46-s3" x="234" y="64" width="96" height="40" rx="8"/><text class="txt c46-mono" x="282" y="90" text-anchor="middle">rdx</text><text class="lbl" x="392" y="56" text-anchor="middle">arg. 4</text><rect class="box c46-s4" x="344" y="64" width="96" height="40" rx="8"/><text class="txt c46-mono" x="392" y="90" text-anchor="middle">rcx</text><text class="lbl" x="502" y="56" text-anchor="middle">arg. 5</text><rect class="box c46-s5" x="454" y="64" width="96" height="40" rx="8"/><text class="txt c46-mono" x="502" y="90" text-anchor="middle">r8</text><text class="lbl" x="612" y="56" text-anchor="middle">arg. 6</text><rect class="box c46-s6" x="564" y="64" width="96" height="40" rx="8"/><text class="txt c46-mono" x="612" y="90" text-anchor="middle">r9</text><text class="lbl" x="14" y="136" text-anchor="start">7. ve 8. argüman</text><rect class="box c46-s7 c46-dash" x="14" y="146" width="200" height="38" rx="8"/><text class="txt" x="114" y="170" text-anchor="middle">yığında</text><text class="lbl" x="400" y="136" text-anchor="middle">dönüş değeri</text><rect class="box c46-s8" x="325" y="146" width="150" height="38" rx="8"/><text class="txt c46-mono" x="400" y="170" text-anchor="middle">rax</text></svg><p class="ds-deck__stepnote">Altıncısı <code>r9</code>'a. Argümanlar için son tamsayı yazmacı budur.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg c46-hl c46-at-7" viewBox="0 0 680 192" role="img" aria-label="f(a, b, c, d, e, f, g, h) çağrısı: ilk altı tamsayı argüman rdi, rsi, rdx, rcx, r8, r9 yazmaçlarına, yedinci ve sekizinci yığına gider; dönüş değeri rax'tadır" style="max-width:660px"><text class="txt c46-mono c46-call" x="14" y="26">f(<tspan class="c46-a1">a</tspan>, <tspan class="c46-a2">b</tspan>, <tspan class="c46-a3">c</tspan>, <tspan class="c46-a4">d</tspan>, <tspan class="c46-a5">e</tspan>, <tspan class="c46-a6">f</tspan>, <tspan class="c46-a7">g</tspan>, <tspan class="c46-a7">h</tspan>)</text><text class="lbl" x="62" y="56" text-anchor="middle">arg. 1</text><rect class="box c46-s1" x="14" y="64" width="96" height="40" rx="8"/><text class="txt c46-mono" x="62" y="90" text-anchor="middle">rdi</text><text class="lbl" x="172" y="56" text-anchor="middle">arg. 2</text><rect class="box c46-s2" x="124" y="64" width="96" height="40" rx="8"/><text class="txt c46-mono" x="172" y="90" text-anchor="middle">rsi</text><text class="lbl" x="282" y="56" text-anchor="middle">arg. 3</text><rect class="box c46-s3" x="234" y="64" width="96" height="40" rx="8"/><text class="txt c46-mono" x="282" y="90" text-anchor="middle">rdx</text><text class="lbl" x="392" y="56" text-anchor="middle">arg. 4</text><rect class="box c46-s4" x="344" y="64" width="96" height="40" rx="8"/><text class="txt c46-mono" x="392" y="90" text-anchor="middle">rcx</text><text class="lbl" x="502" y="56" text-anchor="middle">arg. 5</text><rect class="box c46-s5" x="454" y="64" width="96" height="40" rx="8"/><text class="txt c46-mono" x="502" y="90" text-anchor="middle">r8</text><text class="lbl" x="612" y="56" text-anchor="middle">arg. 6</text><rect class="box c46-s6" x="564" y="64" width="96" height="40" rx="8"/><text class="txt c46-mono" x="612" y="90" text-anchor="middle">r9</text><text class="lbl" x="14" y="136" text-anchor="start">7. ve 8. argüman</text><rect class="box c46-s7 c46-dash" x="14" y="146" width="200" height="38" rx="8"/><text class="txt" x="114" y="170" text-anchor="middle">yığında</text><text class="lbl" x="400" y="136" text-anchor="middle">dönüş değeri</text><rect class="box c46-s8" x="325" y="146" width="150" height="38" rx="8"/><text class="txt c46-mono" x="400" y="170" text-anchor="middle">rax</text></svg><p class="ds-deck__stepnote">7. ve 8. argüman sağdan sola <b>yığına</b> konur.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg c46-hl c46-at-8" viewBox="0 0 680 192" role="img" aria-label="f(a, b, c, d, e, f, g, h) çağrısı: ilk altı tamsayı argüman rdi, rsi, rdx, rcx, r8, r9 yazmaçlarına, yedinci ve sekizinci yığına gider; dönüş değeri rax'tadır" style="max-width:660px"><text class="txt c46-mono c46-call" x="14" y="26">f(<tspan class="c46-a1">a</tspan>, <tspan class="c46-a2">b</tspan>, <tspan class="c46-a3">c</tspan>, <tspan class="c46-a4">d</tspan>, <tspan class="c46-a5">e</tspan>, <tspan class="c46-a6">f</tspan>, <tspan class="c46-a7">g</tspan>, <tspan class="c46-a7">h</tspan>)</text><text class="lbl" x="62" y="56" text-anchor="middle">arg. 1</text><rect class="box c46-s1" x="14" y="64" width="96" height="40" rx="8"/><text class="txt c46-mono" x="62" y="90" text-anchor="middle">rdi</text><text class="lbl" x="172" y="56" text-anchor="middle">arg. 2</text><rect class="box c46-s2" x="124" y="64" width="96" height="40" rx="8"/><text class="txt c46-mono" x="172" y="90" text-anchor="middle">rsi</text><text class="lbl" x="282" y="56" text-anchor="middle">arg. 3</text><rect class="box c46-s3" x="234" y="64" width="96" height="40" rx="8"/><text class="txt c46-mono" x="282" y="90" text-anchor="middle">rdx</text><text class="lbl" x="392" y="56" text-anchor="middle">arg. 4</text><rect class="box c46-s4" x="344" y="64" width="96" height="40" rx="8"/><text class="txt c46-mono" x="392" y="90" text-anchor="middle">rcx</text><text class="lbl" x="502" y="56" text-anchor="middle">arg. 5</text><rect class="box c46-s5" x="454" y="64" width="96" height="40" rx="8"/><text class="txt c46-mono" x="502" y="90" text-anchor="middle">r8</text><text class="lbl" x="612" y="56" text-anchor="middle">arg. 6</text><rect class="box c46-s6" x="564" y="64" width="96" height="40" rx="8"/><text class="txt c46-mono" x="612" y="90" text-anchor="middle">r9</text><text class="lbl" x="14" y="136" text-anchor="start">7. ve 8. argüman</text><rect class="box c46-s7 c46-dash" x="14" y="146" width="200" height="38" rx="8"/><text class="txt" x="114" y="170" text-anchor="middle">yığında</text><text class="lbl" x="400" y="136" text-anchor="middle">dönüş değeri</text><rect class="box c46-s8" x="325" y="146" width="150" height="38" rx="8"/><text class="txt c46-mono" x="400" y="170" text-anchor="middle">rax</text></svg><p class="ds-deck__stepnote">Tamsayı sonuç <code>rax</code>'ta döner.</p></div>
+          </div>
+          <p class="ds-deck__foot">Platform başına sabittir; Python, Rust ve C++ bu fonksiyonu yalnızca bu sayede çağırabilir.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Tablonun Tamamı" data-section="Çağrı Kuralı">
+          <p class="ds-deck__kicker">Çağrı Kuralı</p>
+          <h2>x86-64 System V: Linux, macOS, BSD'ler</h2>
+          <table class="ds-deck__table c46-tbl">
+            <thead><tr><th>Öğe</th><th>Nerede</th></tr></thead>
+            <tbody>
+              <tr><td>1–6. tamsayı ve işaretçi argümanları</td><td><code>rdi rsi rdx rcx r8 r9</code></td></tr>
+              <tr><td>1–8. kayan noktalı argümanlar</td><td><code>xmm0</code>–<code>xmm7</code></td></tr>
+              <tr><td>Sonraki argümanlar</td><td>Yığında, sağdan sola</td></tr>
+              <tr><td>Tamsayı dönüşü</td><td><code>rax</code> (128 bit için <code>rdx</code> de)</td></tr>
+              <tr><td>Kayan noktalı dönüş</td><td><code>xmm0</code></td></tr>
+              <tr><td>Büyük bir döndürülen yapı</td><td>Çağıran, <code>rdi</code> içinde gizli bir işaretçi geçirir</td></tr>
+              <tr><td>Çağrılan tarafından saklanan</td><td><code>rbx rbp r12 r13 r14 r15</code></td></tr>
+            </tbody>
+          </table>
+          <div class="ds-deck__callout c46-gap"><b>Windows x64</b> argümanları farklı yazmaçlara atar (<code>rcx rdx r8 r9</code>); bu nedenle bunlardan birine göre derlenmiş bir kütüphane ötekine bağlanamaz.</div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Tamsayılar ve Kayan Noktalılar Ayrı Sayılır" data-section="Çağrı Kuralı">
+          <p class="ds-deck__kicker">Çağrı Kuralı</p>
+          <h2>Tamsayılar ve Kayan Noktalılar Ayrı Sayılır</h2>
+          <div class="c46-fig"><svg class="ds-svg " viewBox="0 0 680 136" role="img" aria-label="ml_scale(in, out, count, factor): in rdi'de, out rsi'de, count rdx'te, factor xmm0'da; dönüş değeri rax'ta" style="max-width:660px"><text class="lbl c46-mono" x="340" y="16" text-anchor="middle">MlStatus ml_scale(const double *in, double *out, size_t count, double factor)</text><rect class="box-empty" x="14" y="28" width="120" height="34" rx="8"/><text class="txt c46-mono" x="74" y="50" text-anchor="middle">in</text><path class="line" d="M74 64 L74 85"/><polygon class="ah" points="74,92 69.5,83 78.5,83"/><rect class="box" x="14" y="94" width="120" height="36" rx="8"/><text class="txt c46-mono" x="74" y="117" text-anchor="middle">rdi</text><rect class="box-empty" x="146" y="28" width="120" height="34" rx="8"/><text class="txt c46-mono" x="206" y="50" text-anchor="middle">out</text><path class="line" d="M206 64 L206 85"/><polygon class="ah" points="206,92 201.5,83 210.5,83"/><rect class="box" x="146" y="94" width="120" height="36" rx="8"/><text class="txt c46-mono" x="206" y="117" text-anchor="middle">rsi</text><rect class="box-empty" x="278" y="28" width="120" height="34" rx="8"/><text class="txt c46-mono" x="338" y="50" text-anchor="middle">count</text><path class="line" d="M338 64 L338 85"/><polygon class="ah" points="338,92 333.5,83 342.5,83"/><rect class="box" x="278" y="94" width="120" height="36" rx="8"/><text class="txt c46-mono" x="338" y="117" text-anchor="middle">rdx</text><rect class="box-empty" x="410" y="28" width="120" height="34" rx="8"/><text class="txt c46-mono" x="470" y="50" text-anchor="middle">factor</text><path class="line" d="M470 64 L470 85"/><polygon class="ah" points="470,92 465.5,83 474.5,83"/><rect class="box c46-on" x="410" y="94" width="120" height="36" rx="8"/><text class="txt c46-mono" x="470" y="117" text-anchor="middle">xmm0</text><rect class="box-empty" x="542" y="28" width="120" height="34" rx="8"/><text class="txt" x="602" y="50" text-anchor="middle">dönüş</text><path class="line" d="M602 64 L602 85"/><polygon class="ah" points="602,92 597.5,83 606.5,83"/><rect class="box" x="542" y="94" width="120" height="36" rx="8"/><text class="txt c46-mono" x="602" y="117" text-anchor="middle">rax</text></svg></div>
+          <p class="ds-deck__small c46-gap"><code>factor</code> dördüncü argümandır ama <strong>ilk kayan noktalı</strong> argümandır; bu yüzden <code>rcx</code>'e değil <code>xmm0</code>'a gider.</p>
+          <div class="ds-deck__two c46-two c46-gap">
+            <div>
+              <p class="c46-lbl">Kendiniz görmek için (34. hafta)</p>
+<pre class="c46-xs">gcc -O2 -S -masm=intel mathlib.c -o mathlib.s</pre>
+            </div>
+            <div>
+              <p class="c46-lbl"><code>-O2</code> ile <code>ml_add</code></p>
+<pre class="c46-con">.text
+ml_add:
+        lea     eax, [rdi + rsi]
+        ret</pre>
+            </div>
+          </div>
+          <p class="ds-deck__foot">Clang 21 (<code>zig cc -target x86_64-linux-gnu -O2 -S -masm=intel</code>), yönergeler çıkarıldı. <code>a</code> <code>edi</code>'de, <code>b</code> <code>esi</code>'de gelir; toplam <code>eax</code>'ta bırakılır. <code>ml_scale</code>'in yazmaç listesi aynı derleyicinin hata ayıklama çıktısından alınmıştır.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Yapının Boyutu ABI'nin Parçasıdır" data-section="Çağrı Kuralı">
+          <p class="ds-deck__kicker">Çağrı Kuralı</p>
+          <h2>Yapının Boyutu ABI'nin Parçasıdır</h2>
+          <div class="c46-fig"><svg class="ds-svg " viewBox="0 0 680 166" role="img" aria-label="16 baytlık yapı xmm0 ve xmm1 yazmaçlarında döner; 24 baytlık yapı, rdi'deki gizli işaretçinin gösterdiği belleğe yazılır" style="max-width:660px"><text class="lbl c46-acc" x="130" y="18" text-anchor="middle">struct P2 · 16 bayt</text><text class="lbl c46-acc" x="500" y="18" text-anchor="middle">struct P3 · 24 bayt</text><rect class="box" x="40" y="30" width="90" height="36"/><text class="txt c46-mono" x="85" y="54" text-anchor="middle">x</text><path class="line" d="M85 68 L85 93"/><polygon class="ah" points="85,100 80.5,91 89.5,91"/><rect class="box c46-on" x="45" y="102" width="80" height="34" rx="8"/><text class="txt c46-mono" x="85" y="124" text-anchor="middle">xmm0</text><rect class="box" x="130" y="30" width="90" height="36"/><text class="txt c46-mono" x="175" y="54" text-anchor="middle">y</text><path class="line" d="M175 68 L175 93"/><polygon class="ah" points="175,100 170.5,91 179.5,91"/><rect class="box c46-on" x="135" y="102" width="80" height="34" rx="8"/><text class="txt c46-mono" x="175" y="124" text-anchor="middle">xmm1</text><text class="lbl" x="130" y="156" text-anchor="middle">yazmaçlarda döner</text><path class="axis" d="M300 24 L300 150"/><rect class="box" x="365" y="30" width="90" height="36"/><text class="txt c46-mono" x="410" y="54" text-anchor="middle">x</text><rect class="box" x="455" y="30" width="90" height="36"/><text class="txt c46-mono" x="500" y="54" text-anchor="middle">y</text><rect class="box" x="545" y="30" width="90" height="36"/><text class="txt c46-mono" x="590" y="54" text-anchor="middle">z</text><path class="line" d="M500 68 L500 93"/><polygon class="ah" points="500,100 495.5,91 504.5,91"/><rect class="box-empty c46-dash2" x="365" y="102" width="270" height="34" rx="8"/><text class="txt" x="500" y="124" text-anchor="middle">çağıranın belleği</text><text class="lbl" x="500" y="156" text-anchor="middle">adresi rdi'de (gizli işaretçi)</text></svg></div>
+          <div class="ds-deck__two c46-two c46-gap">
+            <div>
+<pre class="c46-xs">make2:
+        movaps  xmm1, xmm0
+        ret</pre>
+            </div>
+            <div>
+<pre class="c46-xs">make3:
+        mov     rax, rdi
+        movsd   qword ptr [rdi], xmm0
+        movsd   qword ptr [rdi + 8], xmm0
+        movsd   qword ptr [rdi + 16], xmm0
+        ret</pre>
+            </div>
+          </div>
+          <p class="ds-deck__small c46-gap"><code>make2</code> ve <code>make3</code>, alanları <code>v</code> ile doldurulmuş bir yapı döndürür. Bir yapıyı 16 bayttan 24 bayta çıkarmak, onu alan ya da döndüren her fonksiyonun çağrılış biçimini değiştirir: 45. haftadaki ABI kırılmasının en az fark edilen biçimi.</p>
+          <p class="ds-deck__foot">x86-64 Linux için Clang 21, <code>-O2</code>, yönergeler çıkarıldı.</p>
+        </section>
+
+        <!-- ============ AD BOZMA ============ -->
+        <section class="ds-deck__slide" data-title="Ad Bozma" data-section="Ad Bozma">
+          <p class="ds-deck__kicker">Ad Bozma · Adım adım</p>
+          <h2>Ad Bozma</h2>
+          <p class="ds-deck__small">C bir fonksiyonu kendi adıyla dışa aktarır. C++ fonksiyon aşırı yüklemeye izin verdiği için parametre türlerini sembol adının içine kodlar.</p>
+<pre class="c46-sm">/* C */    int add(int, int);   →  symbol: add
+/* C++ */  int add(int, int);   →  symbol: _Z3addii</pre>
+          <div class="ds-deck__steps c46-steps c46-gap">
+            <div class="ds-deck__step"><svg class="ds-svg c46-hl c46-at-1" viewBox="0 0 600 104" role="img" aria-label="_Z3addii adının parçaları: _Z öneki, 3add adı, i ve i parametre türleri" style="max-width:520px"><rect class="box c46-s1" x="184.0" y="10" width="52" height="48" rx="8"/><text class="txt c46-mono c46-huge" x="210" y="42" text-anchor="middle">_Z</text><rect class="box c46-s2" x="244.0" y="10" width="82" height="48" rx="8"/><text class="txt c46-mono c46-huge" x="285" y="42" text-anchor="middle">3add</text><rect class="box c46-s3" x="334.0" y="10" width="37" height="48" rx="8"/><text class="txt c46-mono c46-huge" x="352.5" y="42" text-anchor="middle">i</text><rect class="box c46-s4" x="379.0" y="10" width="37" height="48" rx="8"/><text class="txt c46-mono c46-huge" x="397.5" y="42" text-anchor="middle">i</text></svg><p class="ds-deck__stepnote"><code>_Z</code>: “bu, bozulmuş bir C++ adıdır”.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg c46-hl c46-at-2" viewBox="0 0 600 104" role="img" aria-label="_Z3addii adının parçaları: _Z öneki, 3add adı, i ve i parametre türleri" style="max-width:520px"><rect class="box c46-s1" x="184.0" y="10" width="52" height="48" rx="8"/><text class="txt c46-mono c46-huge" x="210" y="42" text-anchor="middle">_Z</text><rect class="box c46-s2" x="244.0" y="10" width="82" height="48" rx="8"/><text class="txt c46-mono c46-huge" x="285" y="42" text-anchor="middle">3add</text><rect class="box c46-s3" x="334.0" y="10" width="37" height="48" rx="8"/><text class="txt c46-mono c46-huge" x="352.5" y="42" text-anchor="middle">i</text><rect class="box c46-s4" x="379.0" y="10" width="37" height="48" rx="8"/><text class="txt c46-mono c46-huge" x="397.5" y="42" text-anchor="middle">i</text></svg><p class="ds-deck__stepnote"><code>3add</code>: önünde uzunluğu yazılı ad.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg c46-hl c46-at-3" viewBox="0 0 600 104" role="img" aria-label="_Z3addii adının parçaları: _Z öneki, 3add adı, i ve i parametre türleri" style="max-width:520px"><rect class="box c46-s1" x="184.0" y="10" width="52" height="48" rx="8"/><text class="txt c46-mono c46-huge" x="210" y="42" text-anchor="middle">_Z</text><rect class="box c46-s2" x="244.0" y="10" width="82" height="48" rx="8"/><text class="txt c46-mono c46-huge" x="285" y="42" text-anchor="middle">3add</text><rect class="box c46-s3" x="334.0" y="10" width="37" height="48" rx="8"/><text class="txt c46-mono c46-huge" x="352.5" y="42" text-anchor="middle">i</text><rect class="box c46-s4" x="379.0" y="10" width="37" height="48" rx="8"/><text class="txt c46-mono c46-huge" x="397.5" y="42" text-anchor="middle">i</text></svg><p class="ds-deck__stepnote"><code>i</code>: ilk parametre <code>int</code>'tir.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg c46-hl c46-at-4" viewBox="0 0 600 104" role="img" aria-label="_Z3addii adının parçaları: _Z öneki, 3add adı, i ve i parametre türleri" style="max-width:520px"><rect class="box c46-s1" x="184.0" y="10" width="52" height="48" rx="8"/><text class="txt c46-mono c46-huge" x="210" y="42" text-anchor="middle">_Z</text><rect class="box c46-s2" x="244.0" y="10" width="82" height="48" rx="8"/><text class="txt c46-mono c46-huge" x="285" y="42" text-anchor="middle">3add</text><rect class="box c46-s3" x="334.0" y="10" width="37" height="48" rx="8"/><text class="txt c46-mono c46-huge" x="352.5" y="42" text-anchor="middle">i</text><rect class="box c46-s4" x="379.0" y="10" width="37" height="48" rx="8"/><text class="txt c46-mono c46-huge" x="397.5" y="42" text-anchor="middle">i</text></svg><p class="ds-deck__stepnote"><code>i</code>: ikincisi de. Dönüş türü kodlanmaz.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg c46-hl c46-at-5" viewBox="0 0 600 104" role="img" aria-label="_Z3addii adının parçaları: _Z öneki, 3add adı, i ve i parametre türleri" style="max-width:520px"><rect class="box c46-s1" x="184.0" y="10" width="52" height="48" rx="8"/><text class="txt c46-mono c46-huge" x="210" y="42" text-anchor="middle">_Z</text><rect class="box c46-s2" x="244.0" y="10" width="82" height="48" rx="8"/><text class="txt c46-mono c46-huge" x="285" y="42" text-anchor="middle">3add</text><rect class="box c46-s3" x="334.0" y="10" width="37" height="48" rx="8"/><text class="txt c46-mono c46-huge" x="352.5" y="42" text-anchor="middle">i</text><rect class="box c46-s4" x="379.0" y="10" width="37" height="48" rx="8"/><text class="txt c46-mono c46-huge" x="397.5" y="42" text-anchor="middle">i</text><text class="txt c46-mono" x="300" y="92" text-anchor="middle">c++filt → add(int, int)</text></svg><p class="ds-deck__stepnote"><code>c++filt</code> adı geri çözer: <code>nm -D libfoo.so | c++filt</code>.</p></div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="extern C Koruması" data-section="Ad Bozma">
+          <p class="ds-deck__kicker">Ad Bozma</p>
+          <h2><code>extern "C"</code> Koruması</h2>
+          <div class="ds-deck__two c46-twoR">
+<pre class="c46-sm"><span class="kw">#ifdef</span> __cplusplus
+<span class="kw">extern</span> "C" {
+<span class="kw">#endif</span>
+    <span class="cm">/* declarations */</span>
+<span class="kw">#ifdef</span> __cplusplus
+}
+<span class="kw">#endif</span></pre>
+            <ul class="ds-deck__small">
+              <li><code>extern "C"</code> C++ derleyicisine <strong>C bağlanımını</strong> kullanmasını bildirir: ad bozma yapılmaz, C çağrı kuralı uygulanır.</li>
+              <li><code>__cplusplus</code> sınaması gereklidir, çünkü <code>extern "C"</code> geçerli bir C sözdizimi değildir.</li>
+              <li>Bu koruma sayesinde tek bir başlık iki dilde de kullanılır.</li>
+            </ul>
+          </div>
+          <div class="ds-deck__callout c46-gap">Koruma yoksa kütüphaneyi bağlayan bir C++ programı, var olmayan bozulmuş adlar için <b>tanımsız başvuru</b> hatası alır: kütüphane <code>add</code> adını dışa aktarırken bağlayıcı <code>_Z3addii</code> adını arar. Bu koruma her genel C başlığında bulunmalıdır.</div>
+        </section>
+
+        <!-- ============ YABANCI ÇAĞIRANLAR ============ -->
+        <section class="ds-deck__slide" data-title="Kaçınılacaklar" data-section="Yabancı Çağıranlar İçin Tasarım">
+          <p class="ds-deck__kicker">Yabancı Çağıranlar İçin Tasarım</p>
+          <h2>Yabancı Bir Dilin Kaldıramadıkları</h2>
+          <table class="ds-deck__table c46-tbl c46-wrap">
+            <thead><tr><th>Kaçının</th><th>Çünkü</th><th>Bunun yerine</th></tr></thead>
+            <tbody>
+              <tr><td>Değerle geçirilen yapılar</td><td>Yerleşim ve dolgu birebir kopyalanmalıdır</td><td>Opak işaretçiler</td></tr>
+              <tr><td>Fonksiyon benzeri makrolar</td><td>C dışında görünmezler</td><td>Gerçek fonksiyonlar</td></tr>
+              <tr><td>Değişken argümanlı fonksiyonlar</td><td>Çoğu FFI bunları taşınabilir biçimde çağıramaz</td><td>Bir dizi ve bir sayı</td></tr>
+              <tr><td>Statik veriye işaretçi döndürmek</td><td>Ömrü belirsizdir; iş parçacığı güvenli değildir</td><td>Çağıranın verdiği tampon</td></tr>
+              <tr><td>Hatalar için <code>errno</code></td><td>İş parçacığına özeldir; FFI üzerinden okunması zordur</td><td>Açık bir dönüş kodu</td></tr>
+              <tr><td>Ömrü belirsiz geri çağırmalar</td><td>Çöp toplayıcı hedefi taşıyabilir ya da serbest bırakabilir</td><td>Açıkça kaydetmek ve kaydı silmek</td></tr>
+            </tbody>
+          </table>
+          <div class="ds-deck__callout c46-gap">İyi bir FFI yüzeyi <b>dar, opak ve açık</b> olmalıdır: yapılar yerine tanıtıcılar (handle), <code>errno</code> yerine dönüş kodları ve bellek ayıran her fonksiyon için bir serbest bırakma fonksiyonu.</div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Sınır Boyunca Sahiplik" data-section="Yabancı Çağıranlar İçin Tasarım">
+          <p class="ds-deck__kicker">Yabancı Çağıranlar İçin Tasarım</p>
+          <h2>Sınır Boyunca Sahiplik</h2>
+          <p class="ds-deck__small">Gerçek programlardaki hatalar çoğunlukla burada çıkar. Python'un çöp toplayıcısı, C kodu hâlâ işaretçiyi tutarken bir tamponu serbest bırakabilir; Rust'ın ödünç alma denetleyicisi C'nin içini göremez; bir Java dizisi bir çağrı sırasında <em>taşınabilir</em>.</p>
+          <div class="ds-deck__grid ds-deck__grid--3 ds-deck__grid--roomy">
+            <div class="ds-deck__card"><span class="ds-deck__tag">1</span><strong>C ayırır, C serbest bırakır</strong>Her zaman eşleşen bir serbest bırakma fonksiyonu dışa aktarılır: çağıranın <code>free()</code>'si değil, <code>intarray_destroy</code>. Çağıranın bellek ayırıcısı kütüphaneninkiyle aynı olmayabilir.</div>
+            <div class="ds-deck__card"><span class="ds-deck__tag">2</span><strong>Çağıran ayırır, çağıran serbest bırakır</strong>Fonksiyon bir tampon ve bir boyut alır. En basit ve en güvenli yol budur.</div>
+            <div class="ds-deck__card"><span class="ds-deck__tag">3</span><strong>Yabancı belleğe güvenmemek</strong>Öbür dilin sahip olduğu belleğe bir işaretçi döndürüp onun geçerli kalması beklenmez.</div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="İki Çalışma Zamanı, İki Heap" data-section="Yabancı Çağıranlar İçin Tasarım">
+          <p class="ds-deck__kicker">Yabancı Çağıranlar İçin Tasarım · Adım adım</p>
+          <h2>İki Çalışma Zamanı, İki Heap</h2>
+          <div class="ds-deck__steps c46-steps">
+            <div class="ds-deck__step"><svg class="ds-svg " viewBox="0 0 690 170" role="img" aria-label="İki C çalışma zamanı, iki heap: ml_make_range bloğu kütüphanenin heap'inde ayırır; ml_free onu aynı heap'e geri verir; çağıranın free'si başka bir heap'e verir" style="max-width:660px"><rect class="box-empty" x="10" y="10" width="300" height="150" rx="12"/><text class="txt c46-mono" x="160" y="34" text-anchor="middle">mathlib.dll</text><text class="lbl" x="160" y="54" text-anchor="middle">kendi C çalışma zamanı · heap A</text><rect class="box-empty" x="390" y="10" width="290" height="150" rx="12"/><text class="txt" x="535" y="34" text-anchor="middle">çağıran (python.exe)</text><text class="lbl" x="535" y="54" text-anchor="middle">başka bir C çalışma zamanı · heap B</text><rect class="box c46-on" x="80" y="80" width="160" height="40" rx="6"/><text class="txt" x="160" y="105" text-anchor="middle">6 double</text><rect class="box" x="470" y="80" width="130" height="40" rx="6"/><text class="txt c46-mono" x="535" y="105" text-anchor="middle">p</text><path class="line" d="M242 100 L461 100"/><polygon class="ah" points="468,100 459,104.5 459,95.5"/><text class="lbl c46-mono" x="355" y="92" text-anchor="middle">ml_make_range</text></svg><p class="ds-deck__stepnote"><code>ml_make_range</code>, <code>malloc</code>'u kütüphanenin içinde çağırır; blok kütüphanenin çalışma zamanına, yani heap A'ya aittir.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg " viewBox="0 0 690 170" role="img" aria-label="İki C çalışma zamanı, iki heap: ml_make_range bloğu kütüphanenin heap'inde ayırır; ml_free onu aynı heap'e geri verir; çağıranın free'si başka bir heap'e verir" style="max-width:660px"><rect class="box-empty" x="10" y="10" width="300" height="150" rx="12"/><text class="txt c46-mono" x="160" y="34" text-anchor="middle">mathlib.dll</text><text class="lbl" x="160" y="54" text-anchor="middle">kendi C çalışma zamanı · heap A</text><rect class="box-empty" x="390" y="10" width="290" height="150" rx="12"/><text class="txt" x="535" y="34" text-anchor="middle">çağıran (python.exe)</text><text class="lbl" x="535" y="54" text-anchor="middle">başka bir C çalışma zamanı · heap B</text><rect class="box c46-ok" x="80" y="80" width="160" height="40" rx="6"/><text class="txt" x="160" y="105" text-anchor="middle">6 double</text><rect class="box" x="470" y="80" width="130" height="40" rx="6"/><text class="txt c46-mono" x="535" y="105" text-anchor="middle">p</text><path class="line c46-okl" d="M468 100 L249 100"/><polygon class="ah c46-okl" points="242,100 251,95.5 251,104.5"/><text class="lbl c46-mono" x="355" y="92" text-anchor="middle">ml_free(p)</text><text class="lbl c46-okt" x="160" y="146" text-anchor="middle">✓ doğru heap</text></svg><p class="ds-deck__stepnote"><code>ml_free(p)</code> de kütüphanenin içinde çalışır ve bloğu heap A'ya geri verir. Ayırma ve serbest bırakma aynı çalışma zamanında kalır.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg " viewBox="0 0 690 170" role="img" aria-label="İki C çalışma zamanı, iki heap: ml_make_range bloğu kütüphanenin heap'inde ayırır; ml_free onu aynı heap'e geri verir; çağıranın free'si başka bir heap'e verir" style="max-width:660px"><rect class="box-empty" x="10" y="10" width="300" height="150" rx="12"/><text class="txt c46-mono" x="160" y="34" text-anchor="middle">mathlib.dll</text><text class="lbl" x="160" y="54" text-anchor="middle">kendi C çalışma zamanı · heap A</text><rect class="box-empty" x="390" y="10" width="290" height="150" rx="12"/><text class="txt" x="535" y="34" text-anchor="middle">çağıran (python.exe)</text><text class="lbl" x="535" y="54" text-anchor="middle">başka bir C çalışma zamanı · heap B</text><rect class="box c46-badf" x="80" y="80" width="160" height="40" rx="6"/><text class="txt" x="160" y="105" text-anchor="middle">6 double</text><rect class="box" x="470" y="80" width="130" height="40" rx="6"/><text class="txt c46-mono" x="535" y="105" text-anchor="middle">p</text><path class="line c46-badl" d="M535 122 L535 140"/><text class="lbl c46-mono" x="355" y="92" text-anchor="middle">free(p)</text><text class="lbl c46-badt" x="535" y="152" text-anchor="middle">✗ heap B bu bloğun sahibi değil</text></svg><p class="ds-deck__stepnote">Çağıran kendi <code>free(p)</code>'sini çağırırsa, hiç ayırmadığı bir bloğu başka bir çalışma zamanı alır. İki heap de bozulabilir.</p></div>
+          </div>
+          <div class="ds-deck__callout c46-gap">Windows'ta bir kütüphane ile onu çağıran program, ayrı heap'lere sahip <b>farklı C çalışma zamanlarına</b> bağlanmış olabilir. İyi tasarlanmış C kütüphaneleri bu yüzden kendi serbest bırakma fonksiyonlarını dışa aktarır.</div>
+        </section>
+
+        <!-- ============ ÇÖZÜMLÜ ÖRNEK ============ -->
+        <section class="ds-deck__slide" data-title="C Tarafı: Başlık, 1. Kısım" data-section="Çözümlü Örnek">
+          <p class="ds-deck__kicker">Çözümlü Örnek · Bir kütüphane, üç çağıran</p>
+          <h2><code>mathlib.h</code>: Durum, Sayılar, Tamponlar</h2>
+<pre class="c46-xs"><span class="kw">typedef</span> <span class="kw">enum</span> {
+    ML_OK = 0,
+    ML_ERR_NULL     = 1,
+    ML_ERR_EMPTY    = 2,
+    ML_ERR_NOMEM    = 3
+} MlStatus;
+
+<span class="cm">/* Scalars: the easiest thing to call from anywhere. */</span>
+<span class="kw">int</span>    ml_add(<span class="kw">int</span> a, <span class="kw">int</span> b);
+<span class="kw">double</span> ml_mean(<span class="kw">const</span> <span class="kw">double</span> *values, size_t count, MlStatus *status);
+
+<span class="cm">/* A caller-supplied buffer: no ownership question at all. */</span>
+MlStatus ml_scale(<span class="kw">const</span> <span class="kw">double</span> *in, <span class="kw">double</span> *out, size_t count, <span class="kw">double</span> factor);
+
+<span class="cm">/* C allocates, C frees — the pair must be used together. */</span>
+<span class="kw">double</span>  *ml_make_range(<span class="kw">double</span> start, <span class="kw">double</span> step, size_t count);
+<span class="kw">void</span>     ml_free(<span class="kw">double</span> *p);</pre>
+          <ul class="ds-deck__small c46-gap">
+            <li>Her hata açık bir <code>MlStatus</code> değeridir; <code>errno</code> kullanılmaz.</li>
+            <li>Sayı alan ve döndüren fonksiyonlar her yerden en kolay çağrılanlardır. Çağıranın verdiği tamponla sahiplik sorunu hiç doğmaz.</li>
+            <li><code>ml_make_range</code> bellek ayırır; bloğu eşi olan <code>ml_free</code> serbest bırakmalıdır.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="C Tarafı: Başlık, 2. Kısım" data-section="Çözümlü Örnek">
+          <p class="ds-deck__kicker">Çözümlü Örnek</p>
+          <h2><code>mathlib.h</code>: Tanıtıcı, Geri Çağırma, İletiler</h2>
+<pre class="c46-xs"><span class="cm">/* An opaque handle: a foreign caller never needs the layout. */</span>
+<span class="kw">typedef</span> <span class="kw">struct</span> MlAccumulator MlAccumulator;
+
+MlAccumulator *ml_acc_create(<span class="kw">void</span>);
+<span class="kw">void</span>           ml_acc_destroy(MlAccumulator *acc);
+MlStatus       ml_acc_add(MlAccumulator *acc, <span class="kw">double</span> value);
+<span class="kw">double</span>         ml_acc_mean(<span class="kw">const</span> MlAccumulator *acc);
+size_t         ml_acc_count(<span class="kw">const</span> MlAccumulator *acc);
+
+<span class="cm">/* A callback: explicit context, no hidden state. */</span>
+<span class="kw">typedef</span> <span class="kw">int</span> (*MlVisitor)(<span class="kw">double</span> value, <span class="kw">void</span> *context);
+MlStatus ml_each(<span class="kw">const</span> <span class="kw">double</span> *values, size_t count,
+                 MlVisitor visit, <span class="kw">void</span> *context);
+
+<span class="kw">const</span> <span class="kw">char</span> *ml_status_string(MlStatus s);</pre>
+          <ul class="ds-deck__small c46-gap">
+            <li>Yabancı bir çağıranın toplayıcının yerleşimini bilmesi gerekmez: <code>struct MlAccumulator</code> yalnızca <code>mathlib.c</code>'de tanımlıdır (<code>double total; size_t count;</code>).</li>
+            <li>Geri çağırma açık bir <code>void *context</code> alır: gizli durum yoktur ve her dil kendi işaretçisini içinden geçirebilir.</li>
+            <li><code>ml_status_string</code> bir durumu çağıranın hata iletileri için metne çevirir.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="C Tarafı: Gerçekleştirim" data-section="Çözümlü Örnek">
+          <p class="ds-deck__kicker">Çözümlü Örnek</p>
+          <h2><code>mathlib.c</code>: Seçilmiş Fonksiyonlar</h2>
+<pre class="c46-xs"><span class="kw">double</span> *ml_make_range(<span class="kw">double</span> start, <span class="kw">double</span> step, size_t count)
+{
+    <span class="kw">if</span> (count == 0) <span class="kw">return</span> NULL;
+    <span class="kw">double</span> *v = malloc(count * <span class="kw">sizeof</span> *v);
+    <span class="kw">if</span> (v == NULL) <span class="kw">return</span> NULL;
+    <span class="kw">for</span> (size_t i = 0; i &lt; count; i++) v[i] = start + (<span class="kw">double</span>)i * step;
+    <span class="kw">return</span> v;                      <span class="cm">/* caller must call ml_free */</span>
+}
+
+<span class="kw">void</span> ml_free(<span class="kw">double</span> *p) { free(p); }</pre>
+<pre class="c46-xs c46-gap">MlStatus ml_each(<span class="kw">const</span> <span class="kw">double</span> *values, size_t count,
+                 MlVisitor visit, <span class="kw">void</span> *context)
+{
+    <span class="kw">if</span> (values == NULL || visit == NULL) <span class="kw">return</span> ML_ERR_NULL;
+    <span class="kw">for</span> (size_t i = 0; i &lt; count; i++) {
+        <span class="kw">if</span> (visit(values[i], context) != 0) <span class="kw">break</span>;   <span class="cm">/* non-zero stops */</span>
+    }
+    <span class="kw">return</span> ML_OK;
+}</pre>
+          <p class="c46-lbl c46-gap">Paylaşılan kütüphaneyi derlemek</p>
+<pre class="c46-xs">gcc -std=c17 -Wall -Wextra -O2 -fPIC -shared -o libmathlib.so mathlib.c</pre>
+        </section>
+
+        <section class="ds-deck__slide" data-title="1. Çağıran: Python, Bildirimler" data-section="Çözümlü Örnek">
+          <p class="ds-deck__kicker">Çözümlü Örnek · 1. çağıran</p>
+          <h2><code>ctypes</code> ile Python: Bildirimler</h2>
+<pre class="c46-xs"><span class="cm"># app.py</span>
+<span class="kw">import</span> ctypes, os
+
+lib = ctypes.CDLL(os.path.abspath("libmathlib.so"))
+
+<span class="cm"># Declare every signature. ctypes assumes int otherwise, and a wrong</span>
+<span class="cm"># assumption about a double is silent corruption, not an error.</span>
+lib.ml_add.argtypes = [ctypes.c_int, ctypes.c_int]
+lib.ml_add.restype  = ctypes.c_int
+
+lib.ml_mean.argtypes = [ctypes.POINTER(ctypes.c_double), ctypes.c_size_t,
+                        ctypes.POINTER(ctypes.c_int)]
+lib.ml_mean.restype  = ctypes.c_double
+
+lib.ml_make_range.argtypes = [ctypes.c_double, ctypes.c_double, ctypes.c_size_t]
+lib.ml_make_range.restype  = ctypes.POINTER(ctypes.c_double)
+lib.ml_free.argtypes = [ctypes.POINTER(ctypes.c_double)]</pre>
+          <ul class="ds-deck__small c46-gap">
+            <li><code>argtypes</code> ve <code>restype</code>, C prototipini Python'da yineler; ctypes başlığı okuyamaz.</li>
+            <li>Bunlar yazılmazsa ctypes her yerde <code>int</code> varsayar. Bir <code>double</code> o zaman yanlış yazmaçta taşınır (<code>xmm0</code> yerine <code>rax</code>): hata değil, sessiz bozulma.</li>
+            <li>Tanıtıcı fonksiyonları <code>ctypes.c_void_p</code> ile bildirilir: Python toplayıcıyı yalnızca bir adres olarak tutar.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="1. Çağıran: Python, Çağrılar" data-section="Çözümlü Örnek">
+          <p class="ds-deck__kicker">Çözümlü Örnek · 1. çağıran</p>
+          <h2><code>ctypes</code> ile Python: Çağrılar</h2>
+<pre class="c46-xs">print("ml_add(3, 4) =", lib.ml_add(3, 4))
+
+data = (ctypes.c_double * 5)(1.0, 2.0, 3.0, 4.0, 5.0)
+status = ctypes.c_int()
+print("ml_mean =", lib.ml_mean(data, 5, ctypes.byref(status)),
+      "status", status.value)
+
+<span class="cm"># C allocated it, so C must free it.</span>
+p = lib.ml_make_range(0.0, 0.5, 6)
+print("range =", [p[i] <span class="kw">for</span> i <span class="kw">in</span> range(6)])
+lib.ml_free(p)
+…</pre>
+          <p class="c46-lbl c46-gap"><code>python3 app.py</code></p>
+<pre class="c46-con c46-xs">ml_add(3, 4) = 7
+ml_mean = 3.0 status 0
+range = [0.0, 0.5, 1.0, 1.5, 2.0, 2.5]
+accumulator mean = 20.0
+visited total = 15.0</pre>
+          <p class="ds-deck__foot">Windows'ta <code>libmathlib.so</code> yerine <code>zig cc</code> ile derlenmiş <code>mathlib.dll</code> kullanılarak çalıştırıldı. Son iki satır betiğin toplayıcı ve geri çağırma kısımlarından gelir.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="2. Çağıran: Rust" data-section="Çözümlü Örnek">
+          <p class="ds-deck__kicker">Çözümlü Örnek · 2. çağıran</p>
+          <h2>Rust</h2>
+<pre class="c46-xs"><span class="kw">use</span> std::os<i></i>::raw<i></i>::{c_double, c_int, c_void};
+
+#[link(name = "mathlib")]
+<span class="kw">extern</span> "C" {
+    <span class="kw">fn</span> ml_add(a: c_int, b: c_int) -&gt; c_int;
+    <span class="kw">fn</span> ml_mean(values: *const c_double, count: usize,
+               status: *<span class="kw">mut</span> c_int) -&gt; c_double;
+    …
+}</pre>
+<pre class="c46-xs c46-gap"><span class="kw">fn</span> main() {
+    <span class="cm">// Every call is unsafe: Rust cannot verify C's contracts.</span>
+    <span class="kw">unsafe</span> {
+        println!("ml_add(3, 4) = {}", ml_add(3, 4));
+
+        <span class="kw">let</span> data = [1.0_f64, 2.0, 3.0, 4.0, 5.0];
+        <span class="kw">let</span> <span class="kw">mut</span> status: c_int = 0;
+        <span class="kw">let</span> mean = ml_mean(data.as_ptr(), data.len(), &amp;<span class="kw">mut</span> status);
+        println!("ml_mean = {mean} status {status}");
+        …
+    }
+}</pre>
+          <p class="ds-deck__foot"><code>extern "C"</code> bloğu prototiplerin Rust'taki kopyasıdır; <code>#[link]</code> kütüphaneyi adlandırır. Her çağrı <code>unsafe</code>'tir: Rust C'nin sözleşmelerini doğrulayamaz. Derleme: <code>rustc -L . main.rs -o rustapp</code>, çalıştırma <code>LD_LIBRARY_PATH=.</code> ile.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="3. Çağıran: C++" data-section="Çözümlü Örnek">
+          <p class="ds-deck__kicker">Çözümlü Örnek · 3. çağıran</p>
+          <h2>C++</h2>
+<pre class="c46-xs"><span class="kw">int</span> main()
+{
+    std::cout &lt;&lt; "ml_add(3, 4) = " &lt;&lt; ml_add(3, 4) &lt;&lt; '\n';
+
+    std::vector&lt;<span class="kw">double</span>&gt; data{ 1.0, 2.0, 3.0, 4.0, 5.0 };
+    MlStatus status;
+    <span class="kw">double</span> mean = ml_mean(data.data(), data.size(), &amp;status);
+    std::cout &lt;&lt; "ml_mean = " &lt;&lt; mean
+              &lt;&lt; " (" &lt;&lt; ml_status_string(status) &lt;&lt; ")\n";
+
+    <span class="cm">// Wrap the C handle so the destructor cannot be forgotten.</span>
+    <span class="kw">auto</span> acc = std::unique_ptr&lt;MlAccumulator, decltype(&amp;ml_acc_destroy)&gt;(
+                   ml_acc_create(), &amp;ml_acc_destroy);
+    <span class="kw">for</span> (<span class="kw">double</span> v : { 10.0, 20.0, 30.0 }) {
+        ml_acc_add(acc.get(), v);
+    }
+    std::cout &lt;&lt; "accumulator mean = " &lt;&lt; ml_acc_mean(acc.get()) &lt;&lt; '\n';
+
+    <span class="kw">return</span> 0;</pre>
+          <div class="ds-deck__two c46-twoL c46-gap">
+<pre class="c46-xs">g++ -std=c++17 app.cpp -L. -lmathlib -o cppapp
+LD_LIBRARY_PATH=. ./cppapp</pre>
+<pre class="c46-con c46-xs">ml_add(3, 4) = 7
+ml_mean = 3 (ok)
+accumulator mean = 20</pre>
+          </div>
+          <p class="ds-deck__foot"><code>app.cpp</code>, <code>"mathlib.h"</code>'yi ekler; işi başlıktaki koruma yapar. Silici olarak <code>ml_acc_destroy</code> verilen <code>std::unique_ptr</code>, tanıtıcının unutulmasını önler. Çıktı Windows'ta <code>zig c++</code> ile alındı.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="4. Çağıran: Geri Çağırmalı C" data-section="Çözümlü Örnek">
+          <p class="ds-deck__kicker">Çözümlü Örnek · Adım adım kod izleme</p>
+          <h2>4. Çağıran: Geri Çağırma Üzerinden C</h2>
+          <div class="ds-trace ds-trace--top c46-trace">
+            <div class="ds-deck__steps">
+              <div class="ds-deck__step" data-line="14,15" data-stack="main()" data-vars="seen=0" data-out=""><p class="ds-deck__stepnote">Beş değer ve bir sayaç. <code>seen</code>, <code>main</code>'in çerçevesinde durur.</p></div>
+              <div class="ds-deck__step" data-line="16" data-stack="main() | ml_each()" data-vars="seen=0" data-out=""><p class="ds-deck__stepnote"><code>ml_each</code> diziyi, sayıyı, <code>show</code>'a bir işaretçiyi ve bağlam olarak <code>&amp;seen</code>'i alır.</p></div>
+              <div class="ds-deck__step" data-line="6,7" data-stack="main() | ml_each() | show()" data-vars="seen=1; value=1" data-out=""><p class="ds-deck__stepnote"><code>ml_each</code>, <code>show(1.0, context)</code>'i çağırır. <code>show</code>, bağlam işaretçisi üzerinden <code>main</code>'deki <code>seen</code>'i artırır.</p></div>
+              <div class="ds-deck__step" data-line="8,9" data-stack="main() | ml_each() | show()" data-vars="seen=1; value=1" data-out="visit 1\n"><p class="ds-deck__stepnote">Değeri yazdırır ve 0 döndürür; <code>ml_each</code> devam eder.</p></div>
+              <div class="ds-deck__step" data-line="7,8,9" data-stack="main() | ml_each() | show()" data-vars="seen=2; value=2" data-out="visit 1\nvisit 2\n"><p class="ds-deck__stepnote">İkinci değer: aynı adımlar; <code>seen</code> 2 olur.</p></div>
+              <div class="ds-deck__step" data-line="7,8,9" data-stack="main() | ml_each() | show()" data-vars="seen=3; value=3" data-out="visit 1\nvisit 2\nvisit 3\n"><p class="ds-deck__stepnote">Üçüncü değer: <code>3.0 &gt;= 3.0</code> doğrudur; <code>show</code> 1 döndürür ve <code>ml_each</code> döngüden çıkar.</p></div>
+              <div class="ds-deck__step" data-line="16" data-stack="main()" data-vars="seen=3; s=ML_OK" data-out="visit 1\nvisit 2\nvisit 3\n"><p class="ds-deck__stepnote">Erken durmak bir hata değildir: durum <code>ML_OK</code>'tur. 4 ve 5 değerleri hiç ziyaret edilmedi.</p></div>
+              <div class="ds-deck__step" data-line="17,18" data-stack="main()" data-vars="seen=3; s=ML_OK" data-out="visit 1\nvisit 2\nvisit 3\nok, seen 3\n"><p class="ds-deck__stepnote"><code>ml_status_string</code> <code>"ok"</code> verir; <code>main</code> 0 döndürür.</p></div>
+            </div>
+<pre class="ds-trace__code"><span class="kw">#include</span> "mathlib.h"
+<span class="kw">#include</span> &lt;stdio.h&gt;
+
+<span class="kw">static</span> <span class="kw">int</span> show(<span class="kw">double</span> value, <span class="kw">void</span> *context)
+{
+    <span class="kw">int</span> *seen = context;
+    (*seen)++;
+    printf("visit %g\n", value);
+    <span class="kw">return</span> value &gt;= 3.0;      <span class="cm">/* non-zero stops */</span>
+}
+
+<span class="kw">int</span> main(<span class="kw">void</span>)
+{
+    <span class="kw">double</span> data[] = { 1.0, 2.0, 3.0, 4.0, 5.0 };
+    <span class="kw">int</span> seen = 0;
+    MlStatus s = ml_each(data, 5, show, &amp;seen);
+    printf("%s, seen %d\n", ml_status_string(s), seen);
+    <span class="kw">return</span> 0;
+}</pre>
+            <div class="ds-trace__col">
+              <div class="ds-trace__vars"></div><div class="ds-trace__stack"></div><div class="ds-trace__out"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Ad Bozmayı Kanıtlamak" data-section="Çözümlü Örnek">
+          <p class="ds-deck__kicker">Çözümlü Örnek</p>
+          <h2>Ad Bozmayı Kanıtlamak</h2>
+          <p class="c46-lbl"><code>nm -D libmathlib.so | grep ' T ' | head</code></p>
+<pre class="c46-con c46-xs">0000000000001130 T ml_acc_add
+0000000000001100 T ml_acc_create
+…
+0000000000001110 T ml_add</pre>
+          <p class="ds-deck__small c46-gap">Adlar bozulmamıştır. Şimdi aynı kaynak koruma olmadan C++ olarak derlenir:</p>
+<pre class="c46-xs">mkdir bare &amp;&amp; sed '/^#ifdef __cplusplus/,/^#endif/d' mathlib.h &gt; bare/mathlib.h
+cp mathlib.c bare/
+g++ -fpermissive -fPIC -shared -x c++ bare/mathlib.c -o libmangled.so 2&gt;/dev/null
+nm -D libmangled.so | grep ' T ' | head -3
+nm -D libmangled.so | grep ' T ' | head -3 | c++filt</pre>
+          <div class="ds-deck__two c46-two c46-gap">
+            <div><p class="c46-lbl">Bozulmuş semboller (seçme)</p><pre class="c46-con c46-xs">_Z6ml_addii
+_Z7ml_freePd
+_Z8ml_scalePKdPdmd
+_Z13ml_acc_createv</pre></div>
+            <div><p class="c46-lbl"><code>c++filt</code> sonrası</p><pre class="c46-con c46-xs">ml_add(int, int)
+ml_free(double*)
+ml_scale(double const*, double*, unsigned long, double)
+ml_acc_create()</pre></div>
+          </div>
+          <p class="ds-deck__foot">İlk çıktı ders notundan alınmıştır. Bozulmuş adlar korumasız kaynağın x86-64 Linux için Clang ile C++ olarak derlenmesinden alındı (Clang, <code>-fpermissive</code>'in izin verdiğini kabul etmediği için iki tür dönüşümü eklendi). Hiçbir FFI <code>_Z6ml_addii</code> adını bulamaz.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Sahiplik Kuralını Bilerek Bozmak" data-section="Çözümlü Örnek">
+          <p class="ds-deck__kicker">Çözümlü Örnek</p>
+          <h2>Sahiplik Kuralını Bilerek Bozmak</h2>
+<pre class="c46-xs">total = [0.0]
+<span class="kw">def</span> on_value(value, _ctx):
+    total[0] += value
+    <span class="kw">return</span> 0
+callback = VISITOR(on_value)          <span class="cm"># keep this name bound</span>
+lib.ml_each(data, 5, callback, None)
+print("visited total =", total[0])</pre>
+          <div class="ds-deck__grid ds-deck__grid--2 c46-gap">
+            <div class="ds-deck__card c46-c"><strong><code>ml_free</code> atlanırsa ya da Python tarafında serbest bırakılırsa</strong><code>lib.ml_free(p)</code> satırı silinip program bir sızıntı denetleyicisiyle çalıştırılır. Ardından C'nin işaretçisi Python tarafında serbest bırakılır: tek bir paylaşılan libc bulunan Linux'ta çalışıyor gibi görünebilir; farklı çalışma zamanlarının bulunduğu Windows'ta heap bozulur.</div>
+            <div class="ds-deck__card c46-c"><strong><code>VISITOR(on_value)</code> doğrudan geçirilirse</strong>Bu çağrı yine çalışır: ctypes argümanı çağrı dönene kadar canlı tutar. İşaretçiyi <em>saklayıp</em> sonradan çağıran bir C kütüphanesi ise serbest bırakılmış belleğe atlardı: 13. haftadaki sarkan işaretçinin dil sınırındaki karşılığı.</div>
+          </div>
+        </section>
+
+        <!-- ============ SATIR İÇİ ASSEMBLY ============ -->
+        <section class="ds-deck__slide" data-title="Satır İçi Assembly" data-section="Satır İçi Assembly ve Intrinsic'ler">
+          <p class="ds-deck__kicker">Satır İçi Assembly ve Intrinsic'ler · Adım adım</p>
+          <h2>Satır İçi Assembly</h2>
+          <p class="ds-deck__small">Bazen gereken işlem için bir C ifadesi bulunmaz: belirli bir makine komutu, bir denetim yazmacı ya da derleyicinin sunmadığı bir atomik ilkel.</p>
+<pre class="c46-sm"><span class="cm">/* GCC extended asm */</span>
+<span class="kw">static</span> <span class="kw">inline</span> uint64_t read_timestamp(<span class="kw">void</span>)
+{
+    uint32_t low, high;
+    __asm__ <span class="kw">volatile</span> ("rdtsc" : "=a"(low), "=d"(high));
+    <span class="kw">return</span> ((uint64_t)high &lt;&lt; 32) | low;
+}</pre>
+          <div class="ds-deck__steps c46-steps c46-gap">
+            <div class="ds-deck__step"><pre class="c46-con c46-anat"><mark>__asm__</mark> volatile ("rdtsc" : "=a"(low), "=d"(high));
+<mark>__asm__</mark> volatile (template : outputs : inputs : clobbers);</pre><p class="ds-deck__stepnote"><code>__asm__</code>: GCC'nin genişletilmiş assembly deyimi (Clang da kabul eder).</p></div>
+            <div class="ds-deck__step"><pre class="c46-con c46-anat">__asm__ <mark>volatile</mark> ("rdtsc" : "=a"(low), "=d"(high));
+__asm__ <mark>volatile</mark> (template : outputs : inputs : clobbers);</pre><p class="ds-deck__stepnote"><code>volatile</code>, derleyicinin bu deyimi taşımasını ya da silmesini engeller.</p></div>
+            <div class="ds-deck__step"><pre class="c46-con c46-anat">__asm__ volatile (<mark>"rdtsc"</mark> : "=a"(low), "=d"(high));
+__asm__ volatile (<mark>template</mark> : outputs : inputs : clobbers);</pre><p class="ds-deck__stepnote">Komutlar: burada zaman damgası sayacını okuyan tek bir <code>rdtsc</code> komutu.</p></div>
+            <div class="ds-deck__step"><pre class="c46-con c46-anat">__asm__ volatile ("rdtsc" : <mark>"=a"(low), "=d"(high)</mark>);
+__asm__ volatile (template : <mark>outputs</mark> : inputs : clobbers);</pre><p class="ds-deck__stepnote">Çıktılar: <code>"=a"(low)</code> “komuttan sonra <code>eax</code>, <code>low</code>'u tutar” demektir; <code>"=d"</code> <code>edx</code>'tir.</p></div>
+            <div class="ds-deck__step"><pre class="c46-con c46-anat">__asm__ volatile ("rdtsc" : "=a"(low), "=d"(high)<mark></mark>);
+__asm__ volatile (template : outputs : <mark>inputs : clobbers</mark>);</pre><p class="ds-deck__stepnote">Ardından girdiler ve clobber listesi (kodun değiştirdiği yazmaçlar ya da bellek) gelir. Bu deyimde ikisine de gerek yoktur, yazılmamışlardır.</p></div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Intrinsic Tercih Etmek" data-section="Satır İçi Assembly ve Intrinsic'ler">
+          <p class="ds-deck__kicker">Satır İçi Assembly ve Intrinsic'ler</p>
+          <h2>Mümkünse Intrinsic</h2>
+          <p>Derleyici intrinsic'leri aynı komutları sıradan fonksiyonlar olarak sunar; böylece en iyileyici (optimizer) çevresindeki kodu yine sıralayabilir ve satır içine alabilir.</p>
+<pre class="c46-sm c46-gap"><span class="kw">#include</span> &lt;immintrin.h&gt;
+uint64_t t = __rdtsc();                      <span class="cm">/* same instruction */</span>
+
+<span class="kw">int</span> bits = __builtin_popcount(x);            <span class="cm">/* week 25, in one instruction */</span>
+<span class="kw">if</span> (__builtin_add_overflow(a, b, &amp;sum)) { }  <span class="cm">/* week 36's check, correctly */</span></pre>
+          <ul class="ds-deck__small c46-gap">
+            <li><code>__builtin_add_overflow</code> toplamayı yapar ve taşmayı tanımsız davranışa yol açmadan bildirir; 36. hafta bir bölümü bu soruna ayırmıştı. C23 eşdeğerlerini <code>&lt;stdckdint.h&gt;</code> içinde standartlaştırır.</li>
+            <li>Satır içi assembly mimariler, hatta derleyiciler arasında taşınabilir değildir, en iyilemeyi engeller ve kısıtları kolayca yanlış yazılır. Yalnızca uygun bir intrinsic yoksa kullanılır.</li>
+          </ul>
+        </section>
+
+        <!-- ============ SIK YAPILAN HATALAR ============ -->
+        <section class="ds-deck__slide" data-title="Sık Yapılan Hatalar" data-section="Sık Yapılan Hatalar">
+          <p class="ds-deck__kicker">Sık Yapılan Hatalar</p>
+          <h2>Sık Yapılan Hatalar</h2>
+          <table class="ds-deck__table c46-tbl c46-wrap">
+            <thead><tr><th>Hata</th><th>Ne olur</th><th>Çözüm</th></tr></thead>
+            <tbody>
+              <tr><td>Genel başlıkta <code>extern "C"</code> olmaması</td><td>C++ çağıranlar tanımsız başvuru alır</td><td>Korumayı eklemek</td></tr>
+              <tr><td>Yabancı bir ayırıcının işaretçisini serbest bırakmak</td><td>Özellikle Windows'ta heap bozulması</td><td>Kendi serbest bırakma fonksiyonunu dışa aktarmak</td></tr>
+              <tr><td>ctypes'ta <code>argtypes</code> bildirmemek</td><td>Double değerler sessizce int olarak geçirilir</td><td>Her imzayı bildirmek</td></tr>
+              <tr><td>Geri çağırma nesnesinin toplanmasına izin vermek</td><td>C, serbest bırakılmış belleği çağırır</td><td>Çağrı süresince bir başvuru tutmak</td></tr>
+              <tr><td>FFI üzerinden değerle yapı geçirmek</td><td>Dolgu birebir kopyalanmalıdır</td><td>Opak tanıtıcılar</td></tr>
+              <tr><td>FFI yüzeyinde değişken argümanlı fonksiyonlar</td><td>Çoğu bağlama bunları çağıramaz</td><td>Dizi ve sayı</td></tr>
+              <tr><td>Hata kanalı olarak <code>errno</code></td><td>Dil sınırı boyunca okunması zordur</td><td>Açık bir durum dönüşü</td></tr>
+              <tr><td>Intrinsic varken satır içi assembly</td><td>En iyilemeyi engeller; taşınabilir değildir</td><td>Intrinsic kullanmak</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <!-- ============ KENDİN DENE ============ -->
+        <section class="ds-deck__slide" data-title="Kendin Dene: Hangi Yazmaç?" data-section="Kendin Dene">
+          <p class="ds-deck__kicker">Kendin Dene</p>
+          <h2>Kendin Dene: Hangi Yazmaç?</h2>
+          <p class="ds-deck__small">x86-64 System V'de her argüman nereden geçer, sonuç nerede döner?</p>
+<pre class="c46-sm">double  ml_mean(const double *values, size_t count, MlStatus *status);
+double *ml_make_range(double start, double step, size_t count);</pre>
+          <ol class="ds-deck__small c46-gap">
+            <li><code>ml_mean</code>'in üç argümanı ve sonucu.</li>
+            <li><code>ml_make_range</code>'in üç argümanı ve sonucu.</li>
+            <li><code>ml_make_range</code>'de <code>count</code> üçüncü argümandır. Neden <code>rdx</code>'te değildir?</li>
+          </ol>
+          <details class="ds-deck__answers">
+            <summary>Cevapları göster</summary>
+            <ol>
+              <li><code>values</code> <code>rdi</code>'de, <code>count</code> <code>rsi</code>'de, <code>status</code> <code>rdx</code>'te; <code>double</code> sonuç <code>xmm0</code>'da.</li>
+              <li><code>start</code> <code>xmm0</code>'da, <code>step</code> <code>xmm1</code>'de, <code>count</code> <code>rdi</code>'de; işaretçi sonuç <code>rax</code>'ta.</li>
+              <li>Tamsayı ve kayan noktalı argümanlar ayrı sayılır. <code>count</code> <em>ilk</em> tamsayı argümandır, bu yüzden <code>rdi</code>'yi alır. (İki fonksiyon için de Clang'in hata ayıklama çıktısıyla denetlendi.)</li>
+            </ol>
+          </details>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Kendin Dene: Sembolleri Okumak" data-section="Kendin Dene">
+          <p class="ds-deck__kicker">Kendin Dene</p>
+          <h2>Kendin Dene: Sembolleri Okumak</h2>
+          <ol class="ds-deck__small">
+            <li><code>_Z7ml_freePd</code> adını çözün. (İpucu: <code>P</code> “işaretçi”, <code>d</code> <code>double</code> demektir.)</li>
+            <li>Bir C++ programı, koruması silinmiş bir <code>mathlib.h</code> kopyasını ekleyip <code>ml_add(3, 4)</code>'ü çağırıyor. Kütüphane C olarak derlenmiş. Bağlayıcı hangi sembolü arar, kütüphane hangisini dışa aktarır ve hata nedir?</li>
+            <li>Koruma neden <code>extern "C"</code>'yi koşulsuz yazmak yerine <code>__cplusplus</code>'ı sınar?</li>
+          </ol>
+          <details class="ds-deck__answers">
+            <summary>Cevapları göster</summary>
+            <ol>
+              <li><code>ml_free(double*)</code>: 7 karakterlik bir ad ve <code>double</code>'a işaretçi türünde tek parametre.</li>
+              <li>Bağlayıcı <code>_Z6ml_addii</code>'yi arar; kütüphane <code>ml_add</code>'i dışa aktarır. Bağlama, <code>ml_add(int, int)</code> için tanımsız başvuru hatasıyla başarısız olur.</li>
+              <li><code>extern "C"</code> geçerli bir C sözdizimi değildir. Sınama onu C derleyicilerinden gizler; tek başlık iki dile de hizmet eder.</li>
+            </ol>
+          </details>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Kendin Dene: Çıktıyı Bul" data-section="Kendin Dene">
+          <p class="ds-deck__kicker">Kendin Dene</p>
+          <h2>Kendin Dene: Çıktıyı Bul</h2>
+          <p class="ds-deck__small">İzlemedeki 4. çağıran ele alınır (<code>show</code>, <code>value &gt;= 3.0</code> olunca durur) ve her seferinde tek bir değişiklik yapılır.</p>
+          <ol class="ds-deck__small">
+            <li>Koşul <code>return value &gt;= 2.0;</code> olursa ne yazdırılır?</li>
+            <li>Özgün program, ama çağrı <code>ml_each(NULL, 5, show, &amp;seen)</code> olursa ne yazdırılır?</li>
+            <li>(2)'de <code>seen</code> neden değerini korur?</li>
+          </ol>
+          <details class="ds-deck__answers">
+            <summary>Cevapları göster</summary>
+            <ol>
+              <li><code>visit 1</code>, <code>visit 2</code>, <code>ok, seen 2</code>.</li>
+              <li><code>null pointer, seen 0</code>. <code>ml_each</code> önce <code>values</code>'u denetler ve <code>ML_ERR_NULL</code> döndürür. (Clang ayrıca <code>data</code>'nın artık kullanılmadığını uyarır.)</li>
+              <li><code>show</code> hiç çağrılmaz; bu yüzden <code>seen</code>'i bağlam işaretçisi üzerinden artıran kimse yoktur. İki çıktı da programlar çalıştırılarak alındı.</li>
+            </ol>
+          </details>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Kendin Dene: Denetimli Toplama" data-section="Kendin Dene">
+          <p class="ds-deck__kicker">Kendin Dene</p>
+          <h2>Kendin Dene: Denetimli Toplama</h2>
+          <div class="ds-deck__two c46-twoL">
+<pre class="c46-xs"><span class="kw">#include</span> &lt;limits.h&gt;
+<span class="kw">#include</span> &lt;stdio.h&gt;
+
+<span class="kw">int</span> main(<span class="kw">void</span>)
+{
+    <span class="kw">int</span> sum;
+    <span class="kw">int</span> a = INT_MAX - 1;
+
+    <span class="kw">for</span> (<span class="kw">int</span> b = 0; b &lt; 3; b++) {
+        <span class="kw">if</span> (__builtin_add_overflow(a, b, &amp;sum))
+            printf("%d + %d overflows\n", a, b);
+        <span class="kw">else</span>
+            printf("%d + %d = %d\n", a, b, sum);
+    }
+    <span class="kw">return</span> 0;
+}</pre>
+            <ol class="ds-deck__small">
+              <li>Çıktının üç satırı nedir? (<code>INT_MAX</code> 2147483647'dir.)</li>
+              <li>Yerleşik fonksiyon yerine <code>a + b &lt; a</code> sınaması neden güvenilir değildir?</li>
+            </ol>
+          </div>
+          <details class="ds-deck__answers">
+            <summary>Cevapları göster</summary>
+            <ol>
+              <li><code>2147483646 + 0 = 2147483646</code>, <code>2147483646 + 1 = 2147483647</code>, <code>2147483646 + 2 overflows</code> (çalıştırılarak doğrulandı).</li>
+              <li>İşaretli taşma tanımsızdır; derleyici böyle bir sınamayı silebilir (36. hafta). Yerleşik fonksiyon tanımsız toplamayı hiç yapmaz.</li>
+            </ol>
+          </details>
+        </section>
+
+        <!-- ============ ÖZET ============ -->
+        <section class="ds-deck__slide" data-title="Özet" data-section="Özet">
+          <p class="ds-deck__kicker">Özet</p>
+          <h2>Özet</h2>
+          <ul>
+            <li>ABI; yazmaçları, saklanan yazmaçları, yığın hizalamasını ve yapı dönüşünü platform başına sabitler. x86-64 System V'de tamsayılar <code>rdi rsi rdx rcx r8 r9</code>'a, kayan noktalılar <code>xmm0</code>–<code>xmm7</code>'ye gider.</li>
+            <li>Bir yapının boyutu onun yazmaçlarla mı bellekle mi taşınacağını belirler; bu yüzden ABI'nin parçasıdır.</li>
+            <li>C++ adları bozar (<code>_Z3addii</code>); <code>extern "C"</code> koruması C bağlanımı verir ve her genel başlıkta bulunmalıdır.</li>
+            <li>İyi bir FFI yüzeyi dar, opak ve açıktır: tanıtıcılar, durum kodları, her ayırıcıya bir serbest bırakma fonksiyonu.</li>
+            <li>Ayırma ve serbest bırakma aynı çalışma zamanında kalır; geri çağırmalar, C onları çağırabildiği sürece canlı tutulur.</li>
+            <li>Satır içi assembly yerine intrinsic tercih edilir; <code>__builtin_add_overflow</code> taşmayı tanımsız davranış olmadan denetler.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Kaynaklar" data-section="Özet">
+          <p class="ds-deck__kicker">Özet</p>
+          <h2>Kaynaklar</h2>
+          <ul>
+            <li>ISO/IEC 9899:2018, <em>Programming languages — C</em> (C17); <code>&lt;stdckdint.h&gt;</code> için C23.</li>
+            <li>B. W. Kernighan ve D. M. Ritchie, <em>The C Programming Language</em>, 2. baskı, Prentice Hall, 1988.</li>
+            <li>K. N. King, <em>C Programming: A Modern Approach</em>, 2. baskı, W. W. Norton, 2008.</li>
+            <li><em>System V Application Binary Interface, AMD64 Architecture Processor Supplement</em>; Itanium C++ ABI (ad bozma).</li>
+            <li>R. E. Bryant ve D. R. O'Hallaron, <em>Computer Systems: A Programmer's Perspective</em>, 3. baskı, Pearson, 2016 (Bölüm 3).</li>
+            <li>Python <code>ctypes</code> belgeleri; GCC kılavuzu, “Extended Asm” ve “Integer Overflow Builtins”; cppreference.com.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide ds-deck__slide--title" data-title="Son" data-section="">
+          <h1>Son</h1>
+          <div class="ds-deck__subtitle">Hafta 46: ABI ve Başka Dillerle Birlikte Çalışma</div>
+          <small>Sonraki sunum: <a href="Hafta_47_Olay_Gudumlu_GC.html">Hafta 47: Olay Güdümlü ve Ölçeklenebilir G/Ç</a> · <a href="../Hafta_46_ABI_ve_Diller_Arasi_Calisma.html">Ders notu</a> · <a href="../Sozluk.html">Terim sözlüğü</a> · <a href="https://github.com/sercankulcu/programming-with-c/tree/main/week46_abi_and_interfacing_with_other_languages">Haftanın kodu</a></small>
+        </section>
+
+      </div>
+
+      <div class="ds-deck__bar">
+        <button class="ds-deck__button" type="button" id="ds-deck-prev" aria-label="Önceki slayt">←</button>
+        <span class="ds-deck__counter" id="ds-deck-counter">1 / 1</span>
+        <button class="ds-deck__button" type="button" id="ds-deck-next" aria-label="Sonraki slayt">→</button>
+        <span class="ds-deck__section" id="ds-deck-section">Sercan KÜLCÜ, Tüm hakları saklıdır.</span>
+        <select class="ds-deck__select" id="ds-deck-jump" aria-label="Slayta git"></select>
+        <button class="ds-deck__button" type="button" id="ds-deck-full" aria-label="Tam ekran">⛶</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../slides/deck/deck.js"></script>

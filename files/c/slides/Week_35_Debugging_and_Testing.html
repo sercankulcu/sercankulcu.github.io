@@ -1,0 +1,773 @@
+---
+layout: without-sidebar
+title: "Week 35: Debugging, Testing, and Analysis"
+permalink: /files/c/slides/Week_35_Debugging_and_Testing.html
+excerpt: "Programming with C, Week 35 slides: GDB breakpoints, stepping and watchpoints; static analysis; unit tests and coverage in C; reducing a failure; and a CI gate."
+lang: en
+hreflang:
+  tr: /files/c/sunumlar/Hafta_35_Hata_Ayiklama_ve_Test.html
+  en: /files/c/slides/Week_35_Debugging_and_Testing.html
+seo_title: "Week 35: Debugging, Testing, and Analysis · Programming with C Slides"
+og_image: https://sercankulcu.github.io/courses-pdfs/covers/programming-with-c.jpg
+resource: "Presentation"
+course:
+  name: "Programming with C"
+  url: "/teaching/programming-with-c/?lang=en"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="deck/deck.css">
+<style>
+.ds-deck .c35-mono { font-family: ui-monospace, Consolas, monospace; }
+.ds-deck .ds-deck__slide pre.c35-con { border-style: dashed; background: var(--ds-surface-strong); font-size: 13px; line-height: 1.4; white-space: pre-wrap; }
+.ds-deck .ds-deck__slide pre mark { padding: 0 2px; border-radius: 4px; background: var(--ds-hot); color: var(--ds-text); }
+.ds-deck .c35-con mark { padding: 0 2px; border-radius: 4px; background: var(--ds-hot); color: var(--ds-text); }
+.ds-deck .ds-deck__slide pre.c35-gdb { margin: 4px 0 2px; font-size: 14px; line-height: 1.45; text-align: left; min-height: 150px; }
+.ds-deck .c35-e { color: var(--ds-bad); font-weight: 700; }
+.ds-deck .c35-w { padding: 0 3px; border-radius: 4px; background: var(--ds-hot); font-weight: 700; }
+.ds-deck .c35-n { color: var(--ds-muted); font-weight: 700; }
+.ds-deck .c35-ok { color: var(--ds-good); font-weight: 700; }
+.ds-deck .c35-no { color: var(--ds-bad); font-weight: 700; }
+.ds-deck .c35-lbl { margin: 0 0 3px; color: var(--ds-muted); font-size: 12.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.ds-deck .c35-lbl code { text-transform: none; letter-spacing: 0; }
+.ds-deck .c35-gap { margin-top: 10px; }
+.ds-deck .c35-fig { display: flex; justify-content: center; margin: 6px 0 4px; }
+.ds-deck .c35-fig svg { width: 100%; height: auto; }
+.ds-deck .c35-steps .ds-deck__step { text-align: center; }
+.ds-deck .c35-steps .ds-deck__step svg { display: block; margin: 0 auto; width: 100%; height: auto; }
+.ds-deck .ds-deck__card.c35-c { padding: 9px 12px; font-size: 15px; }
+.ds-deck .ds-deck__card.c35-c pre { margin-top: 6px; padding: 6px 8px; font-size: 13px; }
+.ds-deck .c35-two { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); }
+.ds-deck .c35-half { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.ds-deck .c35-two3 { grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); }
+.ds-deck .ds-deck__table.c35-tight th, .ds-deck .ds-deck__table.c35-tight td { padding-top: 3px; padding-bottom: 3px; }
+.ds-deck .ds-trace.c35-trace { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
+.ds-deck .c35-two2 { grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); }
+.ds-deck .c35-trace pre.ds-trace__code { font-size: 15px; }
+.ds-deck .c35-trace .ds-deck__stepnote { text-align: center; }
+.ds-deck .c35-tbl td:first-child { white-space: nowrap; }
+.ds-deck .ds-deck__table.c35-sm { font-size: 14.5px; }
+.ds-deck .ds-deck__slide pre.c35-big { font-size: 15px; line-height: 1.55; }
+.ds-deck .ds-deck__slide pre.c35-small { font-size: 13px; line-height: 1.4; }
+.ds-deck .ds-svg .c35-hot { fill: var(--ds-hot); stroke: var(--ds-accent); stroke-width: 2.5; }
+.ds-deck .ds-svg .c35-node { fill: var(--ds-node); stroke: var(--ds-link); stroke-width: 1.5; }
+.ds-deck .ds-svg .c35-badbox { fill: var(--ds-hot); stroke: var(--ds-bad); stroke-width: 2.5; }
+.ds-deck .ds-svg .c35-bad { fill: none; stroke: var(--ds-bad); stroke-width: 2.5; stroke-dasharray: 6 4; }
+.ds-deck .ds-svg .c35-badah { fill: var(--ds-bad); }
+.ds-deck .ds-svg .c35-badtxt { fill: var(--ds-bad); font-weight: 700; }
+.ds-deck .ds-svg .c35-goodtxt { fill: var(--ds-good); font-weight: 700; }
+.ds-deck .ds-svg .c35-acc { fill: var(--ds-accent); font-weight: 700; }
+</style>
+
+<div class="ds-deck" id="ds-deck" lang="en">
+  <div class="ds-deck__screen" id="ds-deck-screen" tabindex="0" aria-roledescription="slide deck" aria-label="Week 35: Debugging, Testing, and Analysis slides">
+    <div class="ds-deck__stage" id="ds-deck-stage">
+      <div class="ds-deck__progress" aria-hidden="true"><span id="ds-deck-progress"></span></div>
+
+      <div class="ds-deck__viewport" aria-live="polite">
+
+        <!-- ============ TITLE ============ -->
+        <section class="ds-deck__slide ds-deck__slide--title" data-title="Week 35: Debugging, Testing, and Analysis" data-section="">
+          <h1>Week 35: Debugging, Testing, and Analysis</h1>
+          <div class="ds-deck__subtitle">Programming with C</div>
+          <div class="ds-deck__agenda" aria-label="Contents of the week">
+            <span>The order of tools</span><span>GDB</span><span>Static analysis</span>
+            <span>Unit tests</span><span>Coverage</span><span>Reducing a failure</span><span>Continuous integration</span>
+          </div>
+          <small>Sercan KÜLCÜ · Giresun University</small>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Learning Outcomes" data-section="Introduction">
+          <p class="ds-deck__kicker">Introduction</p>
+          <h2>Learning Outcomes</h2>
+          <div class="ds-deck__grid ds-deck__grid--2">
+            <div class="ds-deck__card"><strong>GDB</strong><p>Drive the debugger: breakpoints, stepping, inspection, watchpoints, and backtraces.</p></div>
+            <div class="ds-deck__card"><strong>Core dumps</strong><p>Read a core dump from a crash that happened without you.</p></div>
+            <div class="ds-deck__card"><strong>Unit tests</strong><p>Write unit tests in C and measure which lines they actually exercise.</p></div>
+            <div class="ds-deck__card"><strong>Reduction</strong><p>Reduce a failing input to the smallest case that still fails.</p></div>
+            <div class="ds-deck__card"><strong>A build that fails</strong><p>Configure a build that fails on a warning, a test failure, or a sanitizer report.</p></div>
+            <div class="ds-deck__card"><strong>Code</strong><p>This week's programs and experiments: the <a href="https://github.com/sercankulcu/programming-with-c/tree/main/week35_debugging_testing_and_analysis">week35 folder</a> (with a Makefile).</p></div>
+          </div>
+        </section>
+
+        <!-- ============ THE ORDER OF TOOLS ============ -->
+        <section class="ds-deck__slide" data-title="Cheapest First" data-section="The Order of Tools">
+          <p class="ds-deck__kicker">The Order of Tools</p>
+          <h2>Cheapest First</h2>
+          <p class="ds-deck__small">C will not tell you what is wrong on its own. Each tool below covers what the one before it misses.</p>
+          <table class="ds-deck__table c35-tbl c35-sm">
+            <thead><tr><th>Stage</th><th>Tool</th><th>Catches</th></tr></thead>
+            <tbody>
+              <tr><td>Typing</td><td>Compiler warnings</td><td>Type errors, obvious mistakes; free</td></tr>
+              <tr><td>Before running</td><td>Static analysis</td><td>Null dereferences, leaks on some paths</td></tr>
+              <tr><td>While running</td><td>Sanitizers</td><td>Memory errors, undefined behavior</td></tr>
+              <tr><td>Repeatedly</td><td>Unit tests</td><td>Logic errors; regressions</td></tr>
+              <tr><td>When something fails</td><td>GDB</td><td>Everything else</td></tr>
+              <tr><td>Continuously</td><td>CI</td><td>All of the above, on every change</td></tr>
+            </tbody>
+          </table>
+          <div class="ds-deck__callout">A warning costs nothing and arrives instantly; a debugging session costs an hour. Most of what a beginner debugs with <code>printf</code> would have been a warning under <code>-Wall -Wextra</code>.</div>
+        </section>
+
+        <!-- ============ GDB ============ -->
+        <section class="ds-deck__slide" data-title="GDB: Running and Stopping" data-section="GDB">
+          <p class="ds-deck__kicker">GDB</p>
+          <h2>GDB: Running and Stopping</h2>
+<pre>gcc -std=c17 -Wall -Wextra <b>-g -O0</b> prog.c -o prog
+gdb ./prog</pre>
+          <table class="ds-deck__table c35-tbl c35-sm c35-gap">
+            <thead><tr><th>Command</th><th>Does</th></tr></thead>
+            <tbody>
+              <tr><td><code>run</code> / <code>r</code></td><td>Start, optionally with arguments</td></tr>
+              <tr><td><code>break f</code> / <code>b f</code></td><td>Break at a function, a line, or <code>file.c:42</code></td></tr>
+              <tr><td><code>break f if x &gt; 100</code></td><td>Conditional breakpoint</td></tr>
+              <tr><td><code>next</code> / <code>n</code></td><td>One line, stepping <b>over</b> calls</td></tr>
+              <tr><td><code>step</code> / <code>s</code></td><td>One line, stepping <b>into</b> calls</td></tr>
+              <tr><td><code>finish</code></td><td>Run until the current function returns</td></tr>
+              <tr><td><code>continue</code> / <code>c</code></td><td>Run to the next breakpoint</td></tr>
+            </tbody>
+          </table>
+          <p class="ds-deck__foot"><code>-g</code> keeps source lines and variable names; <code>-O0</code> keeps the machine code in step with the source, line by line.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="GDB: Looking Inside" data-section="GDB">
+          <p class="ds-deck__kicker">GDB</p>
+          <h2>GDB: Looking Inside</h2>
+          <table class="ds-deck__table c35-tbl">
+            <thead><tr><th>Command</th><th>Does</th></tr></thead>
+            <tbody>
+              <tr><td><code>print x</code> / <code>p *p</code></td><td>Evaluate an expression</td></tr>
+              <tr><td><code>p arr[3]@5</code></td><td>Print five elements starting at index 3</td></tr>
+              <tr><td><code>backtrace</code> / <code>bt</code></td><td>The call stack</td></tr>
+              <tr><td><code>frame 2</code></td><td>Move to a caller's frame</td></tr>
+              <tr><td><code>watch x</code></td><td>Stop when <code>x</code> changes</td></tr>
+              <tr><td><code>info locals</code></td><td>Every local in this frame</td></tr>
+              <tr><td><code>layout src</code></td><td>Split view with source</td></tr>
+            </tbody>
+          </table>
+          <div class="ds-deck__callout">An expression in <code>print</code> is ordinary C: <code>p m-&gt;count</code>, <code>p *e</code>, <code>p key[0]</code>. The debugger evaluates it in the selected frame.</div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="The Watchpoint" data-section="GDB">
+          <p class="ds-deck__kicker">GDB</p>
+          <h2>The Watchpoint: Who Changed This Variable?</h2>
+          <div class="ds-deck__two c35-two">
+            <div>
+              <p class="c35-lbl">GDB session</p>
+<pre class="c35-con c35-big">(gdb) watch total
+Hardware watchpoint 2: total
+(gdb) continue
+Hardware watchpoint 2: total
+<mark>Old value = 100</mark>
+<mark>New value = 0</mark>
+update_totals (…) at report.c:88</pre>
+            </div>
+            <ul class="ds-deck__small">
+              <li>A breakpoint needs to know <strong>where</strong>; a watchpoint needs to know only <strong>what</strong>.</li>
+              <li>The debugger stops at the exact instruction that modified the value and shows the stack.</li>
+              <li>For a variable corrupted by unrelated code, such as week 12's out-of-range write, this is often the only practical approach.</li>
+            </ul>
+          </div>
+          <p class="ds-deck__foot">The session is taken from the lecture notes.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Core Dumps" data-section="GDB">
+          <p class="ds-deck__kicker">GDB</p>
+          <h2>Core Dumps: A Crash Nobody Watched</h2>
+<pre class="c35-big">ulimit -c unlimited        <span class="cm"># enable core dumps for this shell</span>
+./prog                     <span class="cm"># crashes</span>
+gdb ./prog core            <span class="cm"># examine the corpse</span>
+(gdb) bt
+(gdb) info locals</pre>
+          <ul class="c35-gap">
+            <li>When a program crashes, the kernel can write its memory image to a file: the <strong>core dump</strong>.</li>
+            <li>The backtrace shows exactly where it died and with what values, <strong>without reproducing anything</strong>.</li>
+            <li>On systemd systems the file is managed by <code>coredumpctl</code>.</li>
+          </ul>
+        </section>
+
+        <!-- ============ STATIC ANALYSIS ============ -->
+        <section class="ds-deck__slide" data-title="Analysis Without Running" data-section="Static Analysis">
+          <p class="ds-deck__kicker">Static Analysis</p>
+          <h2>Analysis Without Running</h2>
+<pre>gcc -fanalyzer -Wall -Wextra -c prog.c      <span class="cm"># GCC 10+, built in</span>
+clang --analyze prog.c
+cppcheck --enable=all --std=c17 prog.c
+scan-build make                              <span class="cm"># clang, whole project</span></pre>
+          <div class="ds-deck__grid ds-deck__grid--2 c35-gap">
+            <div class="ds-deck__card"><strong><code>-fanalyzer</code>: the easiest win</strong>Ships with GCC and needs no extra tool. Finds double frees, use-after-free, null dereferences, and leaks along specific paths, and reports the <b>path it followed</b>, which makes the report actionable.</div>
+            <div class="ds-deck__card"><strong>Expect false positives</strong>The analyzer reasons about all paths, including ones your invariants exclude but the code does not state. Triage them, suppress the verified ones, and keep the report at <b>zero</b> so that a new entry means something.</div>
+          </div>
+          <p class="ds-deck__foot">It reaches paths your tests never take, because it does not need to run the program.</p>
+        </section>
+
+        <!-- ============ UNIT TESTS ============ -->
+        <section class="ds-deck__slide" data-title="A Test Harness in Ten Lines" data-section="Unit Tests">
+          <p class="ds-deck__kicker">Unit Tests</p>
+          <h2>A Test Harness in Ten Lines</h2>
+          <p class="ds-deck__small">The standard library has no test framework. Unity, Check, Criterion, and µnit exist, but a usable harness is short.</p>
+<pre>static int tests_run = 0, tests_failed = 0;
+
+#define CHECK(cond) do {                                        \
+    tests_run++;                                                \
+    if (!(cond)) {                                              \
+        tests_failed++;                                         \
+        fprintf(stderr, "FAIL %s:%d: %s\n",                     \
+                __FILE__, __LINE__, <mark>#cond</mark>);                     \
+    }                                                           \
+} <mark>while (0)</mark></pre>
+          <div class="ds-deck__grid ds-deck__grid--2 c35-gap">
+            <div class="ds-deck__card c35-c"><strong><code>#cond</code></strong>Stringifies the expression, so the report shows what was tested (week 28).</div>
+            <div class="ds-deck__card c35-c"><strong><code>do { … } while (0)</code></strong>Makes the macro a single statement, so <code>if (x) CHECK(y); else …</code> parses correctly.</div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Why do-while(0)" data-section="Unit Tests">
+          <p class="ds-deck__kicker">Unit Tests</p>
+          <h2>Why <code>do { … } while (0)</code>?</h2>
+          <div class="ds-deck__two c35-half">
+            <div>
+              <p class="c35-lbl">Plain braces</p>
+<pre class="c35-small">#define CHECK(cond) {             \
+    tests_run++;                  \
+    if (!(cond)) {                \
+        tests_failed++;           \
+        puts("FAIL " #cond);      \
+    }                             \
+}
+
+    if (x)
+        CHECK(y == 2);   <span class="cm">/* { … };  */</span>
+    else
+        puts("x is zero");</pre>
+<pre class="c35-con">macro.c:18:5: <span class="c35-e">error</span>: expected expression
+   18 |     else
+      |     ^
+1 error generated.</pre>
+            </div>
+            <div>
+              <p class="c35-lbl">With <code>do … while (0)</code></p>
+<pre class="c35-small">#define CHECK(cond) do {          \
+    tests_run++;                  \
+    if (!(cond)) {                \
+        tests_failed++;           \
+        puts("FAIL " #cond);      \
+    }                             \
+} while (0)
+
+    if (x)
+        CHECK(y == 2);   <span class="cm">/* one statement */</span>
+    else
+        puts("x is zero");</pre>
+<pre class="c35-con">1 run, 0 failed</pre>
+            </div>
+          </div>
+          <p class="ds-deck__small c35-gap">With plain braces, <code>CHECK(y == 2);</code> becomes a block followed by an empty statement <code>;</code>. The <code>if</code> ends there, and the <code>else</code> has nothing to attach to.</p>
+          <p class="ds-deck__foot">Real Clang output (<code>zig cc -std=c17 -Wall -Wextra</code>). GCC: <code>error: 'else' without a previous 'if'</code>.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="What to Test" data-section="Unit Tests">
+          <p class="ds-deck__kicker">Unit Tests</p>
+          <h2>What to Test</h2>
+          <table class="ds-deck__table c35-tbl">
+            <thead><tr><th>Case</th><th>Why</th></tr></thead>
+            <tbody>
+              <tr><td>The empty input</td><td>Zero elements is where most off-by-ones live</td></tr>
+              <tr><td>One element</td><td>Loops that assume at least two</td></tr>
+              <tr><td>The boundaries</td><td>First, last, and one past; week 10's checklist</td></tr>
+              <tr><td>Failure paths</td><td>Allocation failure, malformed input; untested by default</td></tr>
+              <tr><td>Every bug you fix</td><td>A regression test stops it returning</td></tr>
+            </tbody>
+          </table>
+          <div class="ds-deck__callout">A happy-path test exercises the code the author already thought about. The cases above go where the author did not look.</div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Coverage" data-section="Unit Tests">
+          <p class="ds-deck__kicker">Unit Tests</p>
+          <h2>Coverage: Which Lines Ran?</h2>
+<pre>gcc --coverage -O0 -o tests tests.c lib.c
+./tests
+gcov lib.c
+<span class="cm"># or, readable:</span>
+lcov --capture --directory . --output-file cov.info
+genhtml cov.info --output-directory report</pre>
+          <div class="ds-deck__grid ds-deck__grid--2 c35-gap">
+            <div class="ds-deck__card"><span class="ds-deck__tag">Useful</span><strong>It exposes untested paths</strong>Coverage shows which lines ran, so the error paths nobody tested stand out. A <b>low</b> number is a definite problem.</div>
+            <div class="ds-deck__card"><span class="ds-deck__tag">Not a score</span><strong>It does not judge the tests</strong>A suite with no assertions can reach 100%. A <b>high</b> number is no evidence either way.</div>
+          </div>
+        </section>
+
+        <!-- ============ REDUCING A FAILURE ============ -->
+        <section class="ds-deck__slide" data-title="Halve Until It Passes" data-section="Reducing a Failure">
+          <p class="ds-deck__kicker">Reducing a Failure</p>
+          <h2>Halve Until It Passes</h2>
+          <p class="ds-deck__small">A crash on a 50 MB input is nearly impossible to reason about; a crash on eleven bytes is nearly impossible to misunderstand.</p>
+          <div class="c35-fig"><svg class="ds-svg" viewBox="0 0 680 200" role="img" aria-label="Reducing a failing input by halving: the half that still fails is kept, the other dropped; about 22 halvings take 50 MB to eleven bytes" style="max-width:660px"><text class="lbl" x="80" y="31" text-anchor="end">50 MB</text><rect class="c35-badbox" x="90" y="10" width="480" height="30" rx="5"/><text class="c35-badtxt" x="580" y="31" text-anchor="start">✗</text><text class="lbl" x="80" y="73" text-anchor="end">25 MB</text><rect class="box-empty" x="90" y="52" width="236.0" height="30" rx="5"/><text class="c35-goodtxt" x="210" y="72" text-anchor="middle">passes: drop</text><rect class="c35-badbox" x="330.0" y="52" width="240.0" height="30" rx="5"/><text class="c35-badtxt" x="450" y="72" text-anchor="middle">fails: keep</text><text class="lbl" x="80" y="115" text-anchor="end">12.5 MB</text><rect class="c35-badbox" x="330.0" y="94" width="116.0" height="30" rx="5"/><text class="c35-badtxt" x="390" y="114" text-anchor="middle">fails: keep</text><rect class="box-empty" x="450.0" y="94" width="120.0" height="30" rx="5"/><text class="c35-goodtxt" x="510" y="114" text-anchor="middle">passes: drop</text><text class="lbl" x="330" y="146" text-anchor="middle">… about 22 halvings …</text><text class="lbl" x="80" y="181" text-anchor="end">11 bytes</text><rect class="c35-badbox" x="330.0" y="160" width="8" height="30" rx="2"/><text class="c35-badtxt" x="348" y="181" text-anchor="start">✗</text></svg></div>
+          <ol class="ds-deck__small">
+            <li>Confirm it <strong>reproduces reliably</strong>. An intermittent failure is usually uninitialized memory or a race; fix that first.</li>
+            <li><strong>Halve</strong> the input. Still fails? Keep the failing half; otherwise keep the other.</li>
+            <li>Repeat until removing anything makes it pass. Remove options and features the same way.</li>
+          </ol>
+          <p class="ds-deck__foot"><code>creduce</code> and <code>halfempty</code> automate this, given a script that reports whether the input still fails. Week 48's fuzzer produces such inputs by the thousand.</p>
+        </section>
+
+        <!-- ============ CONTINUOUS INTEGRATION ============ -->
+        <section class="ds-deck__slide" data-title="Every Tool on Every Change" data-section="Continuous Integration">
+          <p class="ds-deck__kicker">Continuous Integration</p>
+          <h2>Every Tool on Every Change</h2>
+          <p>Every tool above is worthless if it runs only when someone remembers. CI runs them on every change and fails the build when they complain.</p>
+          <div class="c35-fig"><svg class="ds-svg" viewBox="0 0 720 120" role="img" aria-label="CI pipeline: strict build, sanitizers, static analysis, Valgrind and coverage; if any step fails the change is blocked" style="max-width:700px"><rect class="box" x="2" y="10" width="128" height="58" rx="10"/><text class="txt" x="66" y="35" text-anchor="middle">strict build</text><text class="lbl c35-mono" x="66" y="56" text-anchor="middle">-Werror</text><rect class="box" x="150" y="10" width="128" height="58" rx="10"/><text class="txt" x="214" y="35" text-anchor="middle">sanitizers</text><text class="lbl c35-mono" x="214" y="56" text-anchor="middle">ASan + UBSan</text><path class="line" d="M131 39 L142 39"/><polygon class="ah" points="149,39 141,34.5 141,43.5"/><rect class="box" x="298" y="10" width="128" height="58" rx="10"/><text class="txt" x="362" y="35" text-anchor="middle">static analysis</text><text class="lbl c35-mono" x="362" y="56" text-anchor="middle">-fanalyzer</text><path class="line" d="M279 39 L290 39"/><polygon class="ah" points="297,39 289,34.5 289,43.5"/><rect class="box" x="446" y="10" width="128" height="58" rx="10"/><text class="txt" x="510" y="35" text-anchor="middle">Valgrind</text><text class="lbl c35-mono" x="510" y="56" text-anchor="middle">--error-exitcode=1</text><path class="line" d="M427 39 L438 39"/><polygon class="ah" points="445,39 437,34.5 437,43.5"/><rect class="box" x="594" y="10" width="128" height="58" rx="10"/><text class="txt" x="658" y="35" text-anchor="middle">coverage</text><text class="lbl c35-mono" x="658" y="56" text-anchor="middle">gcov</text><path class="line" d="M575 39 L586 39"/><polygon class="ah" points="593,39 585,34.5 585,43.5"/><path class="axis" d="M66 74 L66 90 L654 90 L654 74"/><text class="c35-badtxt" x="360" y="112" text-anchor="middle">if any step fails, the build turns red and the change is not merged</text></svg></div>
+          <div class="ds-deck__grid ds-deck__grid--2 c35-gap">
+            <div class="ds-deck__card c35-c"><strong><code>-Werror</code></strong>Turns a warning into a failed build.</div>
+            <div class="ds-deck__card c35-c"><strong><code>--error-exitcode=1</code></strong>Makes Valgrind's findings fail the step. Without it, Valgrind prints its report, exits successfully, and nobody reads it.</div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="The Workflow File" data-section="Continuous Integration">
+          <p class="ds-deck__kicker">Continuous Integration</p>
+          <h2>The Workflow File (Excerpt)</h2>
+<pre class="c35-small">name: build and test
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: strict build
+        run: make clean &amp;&amp; make CFLAGS="-std=c17 -Wall -Wextra <mark>-Werror</mark> -O2"
+      - name: sanitizers
+        run: make clean &amp;&amp; make test CFLAGS="-std=c17 -Wall -Wextra -g -O1
+             -fsanitize=address,undefined"
+      - name: valgrind
+        run: |
+          sudo apt-get install -y valgrind
+          make clean &amp;&amp; make
+          valgrind <mark>--error-exitcode=1</mark> --leak-check=full ./tests</pre>
+          <ul class="ds-deck__small c35-gap">
+            <li>The full file in the notes also has a static-analysis step (<code>-fanalyzer</code>) and a coverage step (<code>--coverage</code>, <code>gcov</code>).</li>
+            <li>AddressSanitizer exits non-zero on a finding; UndefinedBehaviorSanitizer only with <code>-fno-sanitize-recover=undefined</code>. Where leak detection is off by default, set <code>ASAN_OPTIONS=detect_leaks=1</code>.</li>
+          </ul>
+          <p class="ds-deck__foot">Blank lines are removed and one long <code>run</code> line is wrapped to fit the slide; in the file it is one line.</p>
+        </section>
+
+        <!-- ============ WORKED EXAMPLE ============ -->
+        <section class="ds-deck__slide" data-title="Worked Example: The Unit Under Test" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example · Testing the Week 33 Map</p>
+          <h2>The Unit Under Test: A Small String Map</h2>
+          <div class="ds-deck__two c35-two">
+<pre class="c35-small">typedef struct Entry {
+    char         *key;
+    int           value;
+    struct Entry *next;
+} Entry;
+
+typedef struct {
+    Entry **buckets;
+    size_t  bucket_count;
+    size_t  count;
+} Map;</pre>
+            <ul class="ds-deck__small">
+              <li>A hash table with chaining: each bucket holds a linked list of entries.</li>
+              <li><code>map_create</code>, <code>map_put</code>, <code>map_get</code>, <code>map_remove</code>, <code>map_destroy</code>.</li>
+              <li><code>map_put</code> inserts a new entry at the <strong>head</strong> of its chain, or replaces the value of an existing key.</li>
+              <li><code>count</code> must always equal the number of entries.</li>
+            </ul>
+          </div>
+          <p class="c35-lbl c35-gap"><code>map_create(1)</code> after putting "a", "b", "c"</p>
+          <div class="c35-fig"><svg class="ds-svg" viewBox="0 0 680 124" role="img" aria-label="One-bucket map: buckets[0] chains c, b, a in that order; removal links the predecessor to the successor" style="max-width:640px"><rect class="box" x="4" y="40" width="118" height="44" rx="8"/><text class="txt c35-mono" x="63" y="67" text-anchor="middle">buckets[0]</text><rect class="box" x="170" y="40" width="100" height="44" rx="8"/><text class="txt c35-mono" x="208" y="68" text-anchor="middle">"c"</text><text class="lbl c35-mono" x="246" y="68" text-anchor="middle">2</text><path class="axis" d="M228 48 L228 76"/><text class="lbl" x="220" y="104" text-anchor="middle">head</text><rect class="box" x="315" y="40" width="100" height="44" rx="8"/><text class="txt c35-mono" x="353" y="68" text-anchor="middle">"b"</text><text class="lbl c35-mono" x="391" y="68" text-anchor="middle">1</text><path class="axis" d="M373 48 L373 76"/><text class="lbl" x="365" y="104" text-anchor="middle">middle</text><rect class="box" x="460" y="40" width="100" height="44" rx="8"/><text class="txt c35-mono" x="498" y="68" text-anchor="middle">"a"</text><text class="lbl c35-mono" x="536" y="68" text-anchor="middle">0</text><path class="axis" d="M518 48 L518 76"/><text class="lbl" x="510" y="104" text-anchor="middle">tail</text><path class="line" d="M124 62.0 L161 62.0"/><polygon class="ah" points="168,62.0 160,57.5 160,66.5"/><path class="line" d="M272 62.0 L306 62.0"/><polygon class="ah" points="313,62.0 305,57.5 305,66.5"/><path class="line" d="M417 62.0 L451 62.0"/><polygon class="ah" points="458,62.0 450,57.5 450,66.5"/><path class="line" d="M562 62.0 L581 62.0"/><polygon class="ah" points="588,62.0 580,57.5 580,66.5"/><text class="lbl c35-mono" x="625" y="67" text-anchor="middle">NULL</text></svg></div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="The Harness: SUITE and CHECK_EQ_INT" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example</p>
+          <h2>The Harness: <code>SUITE</code> and <code>CHECK_EQ_INT</code></h2>
+<pre class="c35-small">#define SUITE(name) do { current_suite = (name); \
+    printf("\n-- %s\n", current_suite); } while (0)
+
+#define CHECK_EQ_INT(actual, expected) do {                         \
+    tests_run++;                                                    \
+    long a_ = (long)(actual), e_ = (long)(expected);                \
+    if (a_ == e_) {                                                 \
+        printf("  ok   %s == %ld\n", #actual, e_);                  \
+    } else {                                                        \
+        tests_failed++;                                             \
+        printf("  FAIL %s:%d: %s was %ld, expected %ld\n",          \
+               __FILE__, __LINE__, #actual, a_, e_);                \
+    }                                                               \
+} while (0)</pre>
+          <ul class="ds-deck__small c35-gap">
+            <li><code>CHECK</code> in the example prints <code>ok</code> as well as <code>FAIL</code>, so the output reads as a list of everything tested.</li>
+            <li><code>CHECK_EQ_INT</code> evaluates each argument <strong>once</strong> into <code>a_</code> and <code>e_</code>, and on failure reports both values.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Trace: test_replace" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example · Step through the code</p>
+          <h2>Code Trace: <code>test_replace</code></h2>
+          <div class="ds-trace ds-trace--top c35-trace">
+            <div class="ds-deck__steps">
+              <div class="ds-deck__step" data-line="3" data-vars="" data-stack="main() | test_replace()" data-out="…\n\n-- replacing a value\n"><svg class="ds-svg" viewBox="0 0 460 60" role="img" aria-label="State of the map: the count field and the entry with key k" style="max-width:430px;max-height:62px"><rect class="box" x="4" y="8" width="150" height="40" rx="8"/><text class="txt c35-mono" x="79" y="33" text-anchor="middle">count = —</text><text class="lbl" x="300" y="33" text-anchor="middle">no entry</text></svg><p class="ds-deck__stepnote"><code>SUITE</code> prints the heading of this group of checks.</p></div>
+              <div class="ds-deck__step" data-line="4" data-vars="m-&gt;count=0" data-stack="main() | test_replace()" data-out="…\n\n-- replacing a value\n"><svg class="ds-svg" viewBox="0 0 460 60" role="img" aria-label="State of the map: the count field and the entry with key k" style="max-width:430px;max-height:62px"><rect class="box" x="4" y="8" width="150" height="40" rx="8"/><text class="txt c35-mono" x="79" y="33" text-anchor="middle">count = 0</text><text class="lbl" x="300" y="33" text-anchor="middle">no entry</text></svg><p class="ds-deck__stepnote">An empty map with 8 buckets.</p></div>
+              <div class="ds-deck__step" data-line="5" data-vars="m-&gt;count=0; v=0" data-stack="main() | test_replace()" data-out="…\n\n-- replacing a value\n"><svg class="ds-svg" viewBox="0 0 460 60" role="img" aria-label="State of the map: the count field and the entry with key k" style="max-width:430px;max-height:62px"><rect class="box" x="4" y="8" width="150" height="40" rx="8"/><text class="txt c35-mono" x="79" y="33" text-anchor="middle">count = 0</text><text class="lbl" x="300" y="33" text-anchor="middle">no entry</text></svg><p class="ds-deck__stepnote"><code>v</code> starts at 0.</p></div>
+              <div class="ds-deck__step" data-line="6" data-vars="m-&gt;count=1; v=0" data-stack="main() | test_replace()" data-out="…\n\n-- replacing a value\n"><svg class="ds-svg" viewBox="0 0 460 60" role="img" aria-label="State of the map: the count field and the entry with key k" style="max-width:430px;max-height:62px"><rect class="box" x="4" y="8" width="150" height="40" rx="8"/><text class="txt c35-mono" x="79" y="33" text-anchor="middle">count = 1</text><rect class="c35-hot" x="230" y="8" width="150" height="40" rx="8"/><text class="txt c35-mono" x="305" y="33" text-anchor="middle">"k" → 1</text><path class="line" d="M156 28 L221 28"/><polygon class="ah" points="228,28 220,23.5 220,32.5"/></svg><p class="ds-deck__stepnote">A new key: a new entry, and <code>count</code> becomes 1. This setup line is not a check.</p></div>
+              <div class="ds-deck__step" data-line="7" data-vars="m-&gt;count=1; v=0" data-stack="main() | test_replace()" data-out="…\n\n-- replacing a value\n  ok   map_put(m, &quot;k&quot;, 2)\n"><svg class="ds-svg" viewBox="0 0 460 60" role="img" aria-label="State of the map: the count field and the entry with key k" style="max-width:430px;max-height:62px"><rect class="box" x="4" y="8" width="150" height="40" rx="8"/><text class="txt c35-mono" x="79" y="33" text-anchor="middle">count = 1</text><rect class="c35-hot" x="230" y="8" width="150" height="40" rx="8"/><text class="txt c35-mono" x="305" y="33" text-anchor="middle">"k" → 2</text><path class="line" d="M156 28 L221 28"/><polygon class="ah" points="228,28 220,23.5 220,32.5"/></svg><p class="ds-deck__stepnote">The key exists: the value is replaced and <code>map_put</code> returns true.</p></div>
+              <div class="ds-deck__step" data-line="8" data-vars="m-&gt;count=1; v=0" data-stack="main() | test_replace()" data-out="…\n\n-- replacing a value\n  ok   map_put(m, &quot;k&quot;, 2)\n  ok   m-&gt;count == 1\n"><svg class="ds-svg" viewBox="0 0 460 60" role="img" aria-label="State of the map: the count field and the entry with key k" style="max-width:430px;max-height:62px"><rect class="box" x="4" y="8" width="150" height="40" rx="8"/><text class="txt c35-mono" x="79" y="33" text-anchor="middle">count = 1</text><rect class="box" x="230" y="8" width="150" height="40" rx="8"/><text class="txt c35-mono" x="305" y="33" text-anchor="middle">"k" → 2</text><path class="line" d="M156 28 L221 28"/><polygon class="ah" points="228,28 220,23.5 220,32.5"/></svg><p class="ds-deck__stepnote">The point of the test: <code>count</code> is still 1, not 2.</p></div>
+              <div class="ds-deck__step" data-line="9" data-vars="m-&gt;count=1; v=2" data-stack="main() | test_replace()" data-out="…\n\n-- replacing a value\n  ok   map_put(m, &quot;k&quot;, 2)\n  ok   m-&gt;count == 1\n"><svg class="ds-svg" viewBox="0 0 460 60" role="img" aria-label="State of the map: the count field and the entry with key k" style="max-width:430px;max-height:62px"><rect class="box" x="4" y="8" width="150" height="40" rx="8"/><text class="txt c35-mono" x="79" y="33" text-anchor="middle">count = 1</text><rect class="c35-hot" x="230" y="8" width="150" height="40" rx="8"/><text class="txt c35-mono" x="305" y="33" text-anchor="middle">"k" → 2</text><path class="line" d="M156 28 L221 28"/><polygon class="ah" points="228,28 220,23.5 220,32.5"/></svg><p class="ds-deck__stepnote"><code>map_get</code> copies the value into <code>v</code>.</p></div>
+              <div class="ds-deck__step" data-line="10" data-vars="m-&gt;count=1; v=2" data-stack="main() | test_replace()" data-out="…\n\n-- replacing a value\n  ok   map_put(m, &quot;k&quot;, 2)\n  ok   m-&gt;count == 1\n  ok   v == 2\n"><svg class="ds-svg" viewBox="0 0 460 60" role="img" aria-label="State of the map: the count field and the entry with key k" style="max-width:430px;max-height:62px"><rect class="box" x="4" y="8" width="150" height="40" rx="8"/><text class="txt c35-mono" x="79" y="33" text-anchor="middle">count = 1</text><rect class="box" x="230" y="8" width="150" height="40" rx="8"/><text class="txt c35-mono" x="305" y="33" text-anchor="middle">"k" → 2</text><path class="line" d="M156 28 L221 28"/><polygon class="ah" points="228,28 220,23.5 220,32.5"/></svg><p class="ds-deck__stepnote">The new value was stored.</p></div>
+              <div class="ds-deck__step" data-line="11" data-vars="m=freed; v=2" data-stack="main() | test_replace()" data-out="…\n\n-- replacing a value\n  ok   map_put(m, &quot;k&quot;, 2)\n  ok   m-&gt;count == 1\n  ok   v == 2\n"><svg class="ds-svg" viewBox="0 0 460 60" role="img" aria-label="State of the map: the count field and the entry with key k" style="max-width:430px;max-height:62px"><rect class="box" x="4" y="8" width="150" height="40" rx="8"/><text class="txt c35-mono" x="79" y="33" text-anchor="middle">count = —</text><rect class="box-empty" x="230" y="8" width="150" height="40" rx="8"/><text class="lbl c35-mono" x="305" y="33" text-anchor="middle">free()</text></svg><p class="ds-deck__stepnote"><code>map_destroy</code> frees the entry, the key, the buckets, and the map. The test leaks nothing.</p></div>
+            </div>
+<pre class="ds-trace__code"><span class="kw">static void</span> test_replace(<span class="kw">void</span>)
+{
+    SUITE("replacing a value");
+    Map *m = map_create(8);
+    <span class="kw">int</span> v = 0;
+    map_put(m, "k", 1);
+    CHECK(map_put(m, "k", 2));
+    CHECK_EQ_INT(m-&gt;count, 1);  <span class="cm">/* not 2 */</span>
+    map_get(m, "k", &amp;v);
+    CHECK_EQ_INT(v, 2);
+    map_destroy(m);
+}</pre>
+            <div class="ds-trace__col">
+              <div class="ds-trace__vars"></div><div class="ds-trace__out"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="The Test Runner's Output" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example</p>
+          <h2>The Test Runner's Output</h2>
+          <div class="ds-deck__two c35-two">
+            <div>
+              <p class="c35-lbl">Build and run</p>
+<pre class="c35-small">gcc -std=c17 -Wall -Wextra -g -O1 \
+    -fsanitize=address,undefined \
+    -o tests tests.c
+./tests ; echo "exit status $?"</pre>
+              <ul class="ds-deck__small c35-gap">
+                <li>Six suites, <strong>45 checks</strong>; every check prints a line.</li>
+                <li>The last line is the summary; the <strong>exit status</strong> is what <code>make test</code> and CI actually look at.</li>
+                <li><code>main</code> returns <code>EXIT_FAILURE</code> if anything failed.</li>
+              </ul>
+            </div>
+            <div>
+              <p class="c35-lbl">Output (shortened)</p>
+<pre class="c35-con">running tests
+
+-- an empty map
+  <span class="c35-ok">ok</span>   m != NULL
+  <span class="c35-ok">ok</span>   m-&gt;count == 0
+  <span class="c35-ok">ok</span>   !map_get(m, "absent", &amp;v)
+  <span class="c35-ok">ok</span>   v == -1
+  <span class="c35-ok">ok</span>   !map_remove(m, "absent")
+…
+-- removal from every chain position
+  <span class="c35-ok">ok</span>   map_remove(m, keys[victim])
+  <span class="c35-ok">ok</span>   m-&gt;count == 2
+…
+
+<mark>45 checks, 0 failed</mark>
+exit status 0</pre>
+            </div>
+          </div>
+          <p class="ds-deck__foot">Real output, compiled with <code>zig cc -std=c17 -Wall -Wextra -g</code> on Windows, where the address sanitizer is not available; the checks and their results are the same.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Why These Tests" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example · Step by step</p>
+          <h2>Removal from Every Chain Position</h2>
+          <p class="ds-deck__small"><code>map_create(1)</code> forces every key into one chain, so the chain-walking code runs on purpose, not by luck.</p>
+          <div class="ds-deck__steps c35-steps">
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 680 124" role="img" aria-label="One-bucket map: buckets[0] chains c, b, a in that order; removal links the predecessor to the successor" style="max-width:640px"><rect class="box" x="4" y="40" width="118" height="44" rx="8"/><text class="txt c35-mono" x="63" y="67" text-anchor="middle">buckets[0]</text><rect class="c35-badbox" x="170" y="40" width="100" height="44" rx="8"/><text class="txt c35-mono" x="208" y="68" text-anchor="middle">"c"</text><text class="lbl c35-mono" x="246" y="68" text-anchor="middle">2</text><path class="axis" d="M228 48 L228 76"/><text class="c35-acc" x="220" y="104" text-anchor="middle">head</text><rect class="box" x="315" y="40" width="100" height="44" rx="8"/><text class="txt c35-mono" x="353" y="68" text-anchor="middle">"b"</text><text class="lbl c35-mono" x="391" y="68" text-anchor="middle">1</text><path class="axis" d="M373 48 L373 76"/><text class="lbl" x="365" y="104" text-anchor="middle">middle</text><rect class="box" x="460" y="40" width="100" height="44" rx="8"/><text class="txt c35-mono" x="498" y="68" text-anchor="middle">"a"</text><text class="lbl c35-mono" x="536" y="68" text-anchor="middle">0</text><path class="axis" d="M518 48 L518 76"/><text class="lbl" x="510" y="104" text-anchor="middle">tail</text><path class="line" d="M124 62.0 L161 62.0"/><polygon class="ah" points="168,62.0 160,57.5 160,66.5"/><path class="line" d="M272 62.0 L306 62.0"/><polygon class="ah" points="313,62.0 305,57.5 305,66.5"/><path class="line" d="M417 62.0 L451 62.0"/><polygon class="ah" points="458,62.0 450,57.5 450,66.5"/><path class="line" d="M562 62.0 L581 62.0"/><polygon class="ah" points="588,62.0 580,57.5 580,66.5"/><text class="lbl c35-mono" x="625" y="67" text-anchor="middle">NULL</text><path class="c35-bad" d="M112 38 C132 6, 301 6, 321 36"/><polygon class="c35-badah" points="321,39 313,31 322,29"/></svg><p class="ds-deck__stepnote"><b>Head:</b> removing "c" changes <code>buckets[0]</code> itself.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 680 124" role="img" aria-label="One-bucket map: buckets[0] chains c, b, a in that order; removal links the predecessor to the successor" style="max-width:640px"><rect class="box" x="4" y="40" width="118" height="44" rx="8"/><text class="txt c35-mono" x="63" y="67" text-anchor="middle">buckets[0]</text><rect class="box" x="170" y="40" width="100" height="44" rx="8"/><text class="txt c35-mono" x="208" y="68" text-anchor="middle">"c"</text><text class="lbl c35-mono" x="246" y="68" text-anchor="middle">2</text><path class="axis" d="M228 48 L228 76"/><text class="lbl" x="220" y="104" text-anchor="middle">head</text><rect class="c35-badbox" x="315" y="40" width="100" height="44" rx="8"/><text class="txt c35-mono" x="353" y="68" text-anchor="middle">"b"</text><text class="lbl c35-mono" x="391" y="68" text-anchor="middle">1</text><path class="axis" d="M373 48 L373 76"/><text class="c35-acc" x="365" y="104" text-anchor="middle">middle</text><rect class="box" x="460" y="40" width="100" height="44" rx="8"/><text class="txt c35-mono" x="498" y="68" text-anchor="middle">"a"</text><text class="lbl c35-mono" x="536" y="68" text-anchor="middle">0</text><path class="axis" d="M518 48 L518 76"/><text class="lbl" x="510" y="104" text-anchor="middle">tail</text><path class="line" d="M124 62.0 L161 62.0"/><polygon class="ah" points="168,62.0 160,57.5 160,66.5"/><path class="line" d="M272 62.0 L306 62.0"/><polygon class="ah" points="313,62.0 305,57.5 305,66.5"/><path class="line" d="M417 62.0 L451 62.0"/><polygon class="ah" points="458,62.0 450,57.5 450,66.5"/><path class="line" d="M562 62.0 L581 62.0"/><polygon class="ah" points="588,62.0 580,57.5 580,66.5"/><text class="lbl c35-mono" x="625" y="67" text-anchor="middle">NULL</text><path class="c35-bad" d="M260 38 C280 6, 446 6, 466 36"/><polygon class="c35-badah" points="466,39 458,31 467,29"/></svg><p class="ds-deck__stepnote"><b>Middle:</b> removing "b" links "c" to "a".</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 680 124" role="img" aria-label="One-bucket map: buckets[0] chains c, b, a in that order; removal links the predecessor to the successor" style="max-width:640px"><rect class="box" x="4" y="40" width="118" height="44" rx="8"/><text class="txt c35-mono" x="63" y="67" text-anchor="middle">buckets[0]</text><rect class="box" x="170" y="40" width="100" height="44" rx="8"/><text class="txt c35-mono" x="208" y="68" text-anchor="middle">"c"</text><text class="lbl c35-mono" x="246" y="68" text-anchor="middle">2</text><path class="axis" d="M228 48 L228 76"/><text class="lbl" x="220" y="104" text-anchor="middle">head</text><rect class="box" x="315" y="40" width="100" height="44" rx="8"/><text class="txt c35-mono" x="353" y="68" text-anchor="middle">"b"</text><text class="lbl c35-mono" x="391" y="68" text-anchor="middle">1</text><path class="axis" d="M373 48 L373 76"/><text class="lbl" x="365" y="104" text-anchor="middle">middle</text><rect class="c35-badbox" x="460" y="40" width="100" height="44" rx="8"/><text class="txt c35-mono" x="498" y="68" text-anchor="middle">"a"</text><text class="lbl c35-mono" x="536" y="68" text-anchor="middle">0</text><path class="axis" d="M518 48 L518 76"/><text class="c35-acc" x="510" y="104" text-anchor="middle">tail</text><path class="line" d="M124 62.0 L161 62.0"/><polygon class="ah" points="168,62.0 160,57.5 160,66.5"/><path class="line" d="M272 62.0 L306 62.0"/><polygon class="ah" points="313,62.0 305,57.5 305,66.5"/><path class="line" d="M417 62.0 L451 62.0"/><polygon class="ah" points="458,62.0 450,57.5 450,66.5"/><path class="line" d="M562 62.0 L581 62.0"/><polygon class="ah" points="588,62.0 580,57.5 580,66.5"/><text class="lbl c35-mono" x="625" y="67" text-anchor="middle">NULL</text><path class="c35-bad" d="M405 38 C425 6, 576 6, 596 36"/><polygon class="c35-badah" points="596,39 588,31 597,29"/></svg><p class="ds-deck__stepnote"><b>Tail:</b> removing "a" sets the <code>next</code> of "b" to <code>NULL</code>. Testing only one case tests a third of the function.</p></div>
+          </div>
+          <div class="ds-deck__grid ds-deck__grid--3 c35-gap">
+            <div class="ds-deck__card c35-c"><strong>Empty map first</strong>Zero elements: the case a happy-path test never reaches.</div>
+            <div class="ds-deck__card c35-c"><strong>Awkward keys</strong>The empty string, a 511-byte key, and multibyte UTF-8.</div>
+            <div class="ds-deck__card c35-c"><strong>The exit status</strong>A test program that always exits 0 cannot gate anything.</div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="A Real Bug: The Missing Decrement" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example · Practice on a real bug</p>
+          <h2>A Real Bug: The Missing Decrement</h2>
+          <div class="ds-deck__two c35-two2">
+            <div>
+              <p class="c35-lbl"><code>map_remove</code>, line 117 disabled</p>
+<pre class="c35-small">        if (strcmp((*link)-&gt;key, key) == 0) {
+            Entry *dead = *link;
+            *link = dead-&gt;next;
+            free(dead-&gt;key); free(dead);
+            <mark>/* m-&gt;count--; */</mark>
+            <span class="kw">return</span> true;
+        }</pre>
+            </div>
+            <div>
+              <p class="c35-lbl">./tests (only the failures and the summary)</p>
+<pre class="c35-con">  <span class="c35-e">FAIL</span> tests.c:180: m-&gt;count was 20, expected 19
+  <span class="c35-e">FAIL</span> tests.c:211: m-&gt;count was 3, expected 2
+  <span class="c35-e">FAIL</span> tests.c:211: m-&gt;count was 3, expected 2
+  <span class="c35-e">FAIL</span> tests.c:211: m-&gt;count was 3, expected 2
+
+45 checks, 4 failed
+exit status 1</pre>
+            </div>
+          </div>
+          <ul class="ds-deck__small c35-gap">
+            <li>Line 180 is in <code>test_collisions</code>, line 211 in <code>test_remove_order</code>: <strong>two tests</strong> see the same bug.</li>
+            <li>The exit status is now 1, so <code>make test</code> and CI fail. The next step: find the bug without reading the diff.</li>
+          </ul>
+          <p class="ds-deck__foot">Real output of the modified program (<code>zig cc</code>, <code>-g -O0</code>).</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Finding It with GDB" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example · Step by step</p>
+          <h2>Finding It with GDB</h2>
+          <div class="ds-deck__steps">
+            <div class="ds-deck__step"><pre class="c35-con c35-gdb">$ gdb ./tests
+(gdb) <mark>break map_remove</mark>
+Breakpoint 1 at 0x…: file tests.c, line 111.</pre><p class="ds-deck__stepnote"><b>break:</b> stop whenever the suspect function is entered. The program was built with <code>-g -O0</code>.</p></div>
+            <div class="ds-deck__step"><pre class="c35-con c35-gdb">(gdb) <mark>run</mark>
+Starting program: …/tests
+running tests
+…
+Breakpoint 1, map_remove (m=0x…, key=0x… "absent") at tests.c:111
+111	    size_t i = hash_string(key) % m-&gt;bucket_count;</pre><p class="ds-deck__stepnote"><b>run:</b> the first call comes from <code>test_empty</code>, removing a key that is not there. Not the interesting one.</p></div>
+            <div class="ds-deck__step"><pre class="c35-con c35-gdb">(gdb) <mark>continue</mark>
+Continuing.
+…
+Breakpoint 1, map_remove (m=0x…, key=0x… "k10") at tests.c:111
+111	    size_t i = hash_string(key) % m-&gt;bucket_count;</pre><p class="ds-deck__stepnote"><b>continue:</b> run to the next stop. Now the key is <code>"k10"</code>, which really is in the map.</p></div>
+            <div class="ds-deck__step"><pre class="c35-con c35-gdb">(gdb) <mark>backtrace</mark>
+#0  map_remove (m=0x…, key=0x… "k10") at tests.c:111
+#1  0x… in test_collisions () at tests.c:178
+#2  0x… in main () at tests.c:227</pre><p class="ds-deck__stepnote"><b>backtrace:</b> who called whom. Frame #1 is the check on line 178 of <code>test_collisions</code>.</p></div>
+            <div class="ds-deck__step"><pre class="c35-con c35-gdb">(gdb) <mark>next</mark>
+112	    for (Entry **link = &amp;m-&gt;buckets[i]; *link != NULL; link = &amp;(*link)-&gt;next) {
+(gdb) <mark>print i</mark>
+$1 = 0</pre><p class="ds-deck__stepnote"><b>next</b> runs line 111 without entering <code>hash_string</code> (<b>step</b> would go inside). With one bucket, <code>i</code> is 0.</p></div>
+            <div class="ds-deck__step"><pre class="c35-con c35-gdb">(gdb) <mark>print m-&gt;count</mark>
+$2 = 20</pre><p class="ds-deck__stepnote"><b>print:</b> 20 entries before the removal.</p></div>
+            <div class="ds-deck__step"><pre class="c35-con c35-gdb">(gdb) <mark>finish</mark>
+Run till exit from #0  map_remove (m=0x…, key=0x… "k10") at tests.c:112
+0x… in test_collisions () at tests.c:178
+178	    CHECK(map_remove(m, "k10"));
+Value returned is $3 = true</pre><p class="ds-deck__stepnote"><b>finish:</b> run until <code>map_remove</code> returns. It reports success: something was removed.</p></div>
+            <div class="ds-deck__step"><pre class="c35-con c35-gdb">(gdb) <mark>print m-&gt;count</mark>
+$4 = <span class="c35-e">20</span></pre><p class="ds-deck__stepnote">An entry was removed, yet <code>count</code> is still 20. The decrement is missing from <code>map_remove</code>.</p></div>
+          </div>
+          <p class="ds-deck__foot">GDB does not run on the Windows machine used to check these slides. The commands follow the notes; addresses are shown as <code>0x…</code>, and the values (0, 20, true) were confirmed by running the program.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="The Watchpoint Approach" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example</p>
+          <h2>The Watchpoint Approach</h2>
+          <div class="ds-deck__two c35-two">
+            <div>
+              <p class="c35-lbl">Without knowing where to look</p>
+<pre class="c35-big">(gdb) break test_remove_order
+(gdb) run
+(gdb) next 4
+(gdb) watch m-&gt;count
+(gdb) continue</pre>
+            </div>
+            <ul class="ds-deck__small">
+              <li><code>next 4</code> steps past <code>map_create(1)</code>, so <code>m</code> points to the new map.</li>
+              <li>The watchpoint then reports <strong>every change</strong> to the field: 0 → 1, 1 → 2, 2 → 3, each one inside <code>map_put</code>.</li>
+              <li>Then <code>map_remove</code> runs and <strong>no report appears</strong>. The missing decrement has identified itself.</li>
+            </ul>
+          </div>
+          <div class="ds-deck__grid ds-deck__grid--2 c35-gap">
+            <div class="ds-deck__card c35-c"><strong>Coverage on the example</strong><code>gcc --coverage -O0</code>, run, <code>gcov tests.c</code>. The allocation-failure branches in <code>map_put</code> are never reached: <code>malloc</code> does not fail on demand. Reaching them needs a failure-injecting allocator.</div>
+            <div class="ds-deck__card c35-c"><strong>The analyzer on the example</strong><code>gcc -fanalyzer -Wall -Wextra -c tests.c -o /dev/null</code> is quiet. Delete <code>free(e-&gt;key)</code> in <code>map_destroy</code> and it reports the leak, with its path, before the program has run once.</div>
+          </div>
+        </section>
+
+        <!-- ============ COMMON MISTAKES ============ -->
+        <section class="ds-deck__slide" data-title="Common Mistakes: Debugging" data-section="Common Mistakes">
+          <p class="ds-deck__kicker">Common Mistakes</p>
+          <h2>Common Mistakes: Debugging</h2>
+          <table class="ds-deck__table c35-tbl">
+            <thead><tr><th>Mistake</th><th>What happens</th><th>Fix</th></tr></thead>
+            <tbody>
+              <tr><td>Debugging an optimized build</td><td>Variables "optimized out"; lines jump</td><td>Debug at <code>-O0 -g</code>.</td></tr>
+              <tr><td>Forgetting <code>-g</code></td><td>No source lines or variable names</td><td>Always build development binaries with it.</td></tr>
+              <tr><td>Debugging a huge input</td><td>Too much state to reason about</td><td>Reduce it first.</td></tr>
+              <tr><td>Ignoring static-analysis output</td><td>Real findings buried in false positives</td><td>Triage to zero and keep it there.</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Common Mistakes: Testing" data-section="Common Mistakes">
+          <p class="ds-deck__kicker">Common Mistakes</p>
+          <h2>Common Mistakes: Testing and CI</h2>
+          <table class="ds-deck__table c35-tbl">
+            <thead><tr><th>Mistake</th><th>What happens</th><th>Fix</th></tr></thead>
+            <tbody>
+              <tr><td>Testing only the happy path</td><td>Error paths ship untested</td><td>Test empty, boundary, and failure cases.</td></tr>
+              <tr><td>A suite that always exits 0</td><td>CI cannot detect a failure</td><td>Return non-zero when anything failed.</td></tr>
+              <tr><td>Coverage as a quality score</td><td>Tests with no assertions reach 100%</td><td>Use it to find untested paths only.</td></tr>
+              <tr><td>Valgrind without <code>--error-exitcode</code></td><td>Reports findings and exits 0</td><td>Set it so the step fails.</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <!-- ============ TRY IT ============ -->
+        <section class="ds-deck__slide" data-title="Try It: A Failing Test" data-section="Try It">
+          <p class="ds-deck__kicker">Try It</p>
+          <h2>Try It: Read the Test Output</h2>
+          <div class="ds-deck__two c35-two2">
+<pre class="c35-small"><span class="kw">#include</span> &lt;stdio.h&gt;
+<span class="kw">static int</span> run = 0, failed = 0;
+<span class="kw">#define</span> CHECK(cond) do { run++;              \
+    if (!(cond)) { failed++;                 \
+        printf("FAIL line %d: %s\n",         \
+               __LINE__, #cond); } } while (0)
+
+<span class="kw">static int</span> max3(<span class="kw">int</span> a, <span class="kw">int</span> b, <span class="kw">int</span> c)
+{
+    <span class="kw">int</span> m = a;
+    <span class="kw">if</span> (b &gt; m) m = b;
+    <span class="kw">if</span> (c &gt; a) m = c;
+    <span class="kw">return</span> m;
+}
+
+<span class="kw">int</span> main(<span class="kw">void</span>)
+{
+    CHECK(max3(1, 2, 3) == 3);
+    CHECK(max3(3, 2, 1) == 3);
+    CHECK(max3(1, 3, 2) == 3);
+    printf("%d checks, %d failed\n", run, failed);
+    <span class="kw">return</span> failed != 0;
+}</pre>
+            <div>
+            <ol class="ds-deck__small">
+              <li>What exactly does the program print?</li>
+              <li>What is its exit status?</li>
+              <li>Fix the bug. Which of the three checks would have missed it on its own?</li>
+            </ol>
+            <details class="ds-deck__answers">
+              <summary>Show answers</summary>
+              <ol>
+                <li><code>FAIL line 20: max3(1, 3, 2) == 3</code>, then <code>3 checks, 1 failed</code>. For (1, 3, 2): <code>m</code> becomes 3, then <code>c &gt; a</code> (2 &gt; 1) overwrites it with 2.</li>
+                <li>1, because <code>failed != 0</code>.</li>
+                <li>Compare with <code>m</code>: <code>if (c &gt; m) m = c;</code>. Then the output is <code>3 checks, 0 failed</code> and the status 0. The first two checks pass even with the bug; only the case where the maximum is in the middle finds it.</li>
+              </ol>
+            </details>
+            </div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Try It: Which GDB Command?" data-section="Try It">
+          <p class="ds-deck__kicker">Try It</p>
+          <h2>Try It: Which GDB Command?</h2>
+          <ol class="ds-deck__small">
+            <li>A global <code>total</code> is set to 0 somewhere, and you do not know where.</li>
+            <li>A loop misbehaves only when <code>i</code> exceeds 1000.</li>
+            <li>The program stopped deep in a library function; you want to know which of your functions called it.</li>
+            <li>You are inside a function you already trust and want to get back to its caller.</li>
+            <li>You want to see elements 3 to 7 of <code>arr</code>.</li>
+          </ol>
+          <details class="ds-deck__answers">
+            <summary>Show answers</summary>
+            <ol>
+              <li><code>watch total</code>, then <code>continue</code>.</li>
+              <li>A conditional breakpoint: <code>break</code> on the loop line with <code>if i &gt; 1000</code>.</li>
+              <li><code>backtrace</code> (and <code>frame N</code> to move into your function).</li>
+              <li><code>finish</code>.</li>
+              <li><code>p arr[3]@5</code>.</li>
+            </ol>
+          </details>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Try It: Concepts" data-section="Try It">
+          <p class="ds-deck__kicker">Try It</p>
+          <h2>Try It: Concepts</h2>
+          <ol class="ds-deck__small">
+            <li>Why debug at <code>-O0</code> rather than <code>-O2</code>?</li>
+            <li>Why is 100% coverage not evidence that the tests are good?</li>
+            <li>Why must a test program return a non-zero exit status on failure?</li>
+            <li>Roughly how many halvings take a 50 MB failing input down to about a dozen bytes?</li>
+          </ol>
+          <details class="ds-deck__answers">
+            <summary>Show answers</summary>
+            <ol>
+              <li>Optimization removes variables, merges and reorders lines, and inlines functions, so the debugger reports "optimized out" and the execution point jumps. At <code>-O0</code> the machine code follows the source line by line.</li>
+              <li>Coverage records which lines ran, not whether anything was checked. A suite that calls every function and asserts nothing reaches full coverage.</li>
+              <li>The exit status is the only thing <code>make</code>, a shell script, or CI can see. A suite that prints "FAIL" and exits 0 blocks nothing.</li>
+              <li>About 22: 50 000 000 / 2<sup>22</sup> ≈ 12. Each halving is one run of the program.</li>
+            </ol>
+          </details>
+        </section>
+
+        <!-- ============ SUMMARY ============ -->
+        <section class="ds-deck__slide" data-title="Summary" data-section="Summary">
+          <p class="ds-deck__kicker">Summary</p>
+          <h2>Summary</h2>
+          <ul>
+            <li>Cheapest first: warnings, static analysis, sanitizers, tests, the debugger, and CI to run them all.</li>
+            <li>GDB: <code>break</code>, <code>next</code>/<code>step</code>, <code>print</code>, <code>backtrace</code>, <code>finish</code>; debug at <code>-O0 -g</code>.</li>
+            <li>A <strong>watchpoint</strong> finds who changed a variable; a <strong>core dump</strong> shows a crash nobody watched.</li>
+            <li>A test harness is a few macros: <code>#cond</code> for the report, <code>do { } while (0)</code> for a single statement.</li>
+            <li>Test the empty input, one element, the boundaries, failure paths, and every bug you fix.</li>
+            <li>Coverage finds untested paths; it does not grade tests. Reduce a failure by halving.</li>
+            <li>A suite and a CI step must <strong>fail</strong> on failure: non-zero exit status, <code>-Werror</code>, <code>--error-exitcode=1</code>.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Sources" data-section="Summary">
+          <p class="ds-deck__kicker">Summary</p>
+          <h2>Sources</h2>
+          <ul>
+            <li>ISO/IEC 9899:2018, <em>Programming languages — C</em> (C17).</li>
+            <li>B. W. Kernighan and D. M. Ritchie, <em>The C Programming Language</em>, 2nd ed., Prentice Hall, 1988.</li>
+            <li>K. N. King, <em>C Programming: A Modern Approach</em>, 2nd ed., W. W. Norton, 2008.</li>
+            <li>R. Stallman, R. Pesch, S. Shebs et al., <em>Debugging with GDB</em>, Free Software Foundation.</li>
+            <li>GCC documentation, “Options That Control Static Analysis” (<code>-fanalyzer</code>) and “gcov — a Test Coverage Program”.</li>
+            <li>A. Zeller, <em>Why Programs Fail: A Guide to Systematic Debugging</em>, 2nd ed., Morgan Kaufmann, 2009.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide ds-deck__slide--title" data-title="The End" data-section="">
+          <h1>The End</h1>
+          <div class="ds-deck__subtitle">Week 35: Debugging, Testing, and Analysis</div>
+          <small>Next deck: <a href="Week_36_Undefined_Behavior_and_Secure_Coding.html">Week 36: Undefined Behavior and Secure Coding</a> · <a href="../Week_35_Debugging_and_Testing.html">Lecture notes</a> · <a href="../Dictionary.html">Glossary</a> · <a href="https://github.com/sercankulcu/programming-with-c/tree/main/week35_debugging_testing_and_analysis">Code for this week</a></small>
+        </section>
+
+      </div>
+
+      <div class="ds-deck__bar">
+        <button class="ds-deck__button" type="button" id="ds-deck-prev" aria-label="Previous slide">←</button>
+        <span class="ds-deck__counter" id="ds-deck-counter">1 / 1</span>
+        <button class="ds-deck__button" type="button" id="ds-deck-next" aria-label="Next slide">→</button>
+        <span class="ds-deck__section" id="ds-deck-section">Sercan KÜLCÜ. All rights reserved.</span>
+        <select class="ds-deck__select" id="ds-deck-jump" aria-label="Go to slide"></select>
+        <button class="ds-deck__button" type="button" id="ds-deck-full" aria-label="Full screen">⛶</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="deck/deck.js"></script>

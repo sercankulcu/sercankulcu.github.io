@@ -1,0 +1,674 @@
+---
+layout: without-sidebar
+title: "Hafta 29: Program ve Kütüphane Derlemek"
+permalink: /files/c/sunumlar/Hafta_29_Program_ve_Kutuphane_Derleme.html
+excerpt: "C ile Programlama dersi Hafta 29 sunumu: Makefile ve CMake, uyarı profilleri, ar ile statik ve paylaşımlı kütüphaneler, bağlama sırası, nm ve objdump ile sembolleri incelemek."
+lang: tr
+hreflang:
+  tr: /files/c/sunumlar/Hafta_29_Program_ve_Kutuphane_Derleme.html
+  en: /files/c/slides/Week_29_Building_and_Libraries.html
+seo_title: "Hafta 29: Program ve Kütüphane Derlemek · C ile Programlama Sunumu"
+og_image: https://sercankulcu.github.io/courses-pdfs/covers/programming-with-c.jpg
+resource: "Presentation"
+course:
+  name: "C ile Programlama"
+  url: "/teaching/programming-with-c/?lang=tr"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="../slides/deck/deck.css">
+<style>
+.ds-deck .c29-mono { font-family: ui-monospace, Consolas, monospace; }
+.ds-deck .ds-svg .c29-hot { fill: var(--ds-hot); stroke: var(--ds-accent); stroke-width: 2.5; }
+.ds-deck .ds-svg .c29-chg { fill: var(--ds-hot); stroke: var(--ds-bad); stroke-width: 2.5; stroke-dasharray: 6 3; }
+.ds-deck .ds-svg .c29-dim { opacity: .5; stroke-dasharray: 4 3; }
+.ds-deck .ds-svg .c29-dash { stroke-dasharray: 5 4; }
+.ds-deck .ds-svg .c29-acc { fill: var(--ds-accent); }
+.ds-deck .ds-svg path.c29-acc2 { stroke: var(--ds-accent); stroke-width: 3; }
+.ds-deck .ds-svg polygon.c29-acc2 { fill: var(--ds-accent); }
+.ds-deck .ds-svg .c29-dot { fill: var(--ds-link); }
+.ds-deck .ds-svg .c29-okt { fill: var(--ds-good); }
+.ds-deck .ds-svg .c29-badt { fill: var(--ds-bad); }
+.ds-deck .ds-deck__slide pre.c29-con { border-style: dashed; background: var(--ds-surface-strong); font-size: 13px; line-height: 1.4; white-space: pre-wrap; }
+.ds-deck .ds-deck__slide pre.c29-sm { font-size: 12.5px; line-height: 1.38; }
+.ds-deck .ds-deck__slide pre.c29-big { font-size: 15px; line-height: 1.5; }
+.ds-deck .ds-deck__slide pre { tab-size: 8; }
+.ds-deck .c29-con mark, .ds-deck pre mark { padding: 0 2px; border-radius: 4px; background: var(--ds-hot); color: var(--ds-text); }
+.ds-deck .c29-e { color: var(--ds-bad); font-weight: 700; }
+.ds-deck .c29-w { padding: 0 3px; border-radius: 4px; background: var(--ds-hot); font-weight: 700; }
+.ds-deck .c29-ok { color: var(--ds-good); font-weight: 700; }
+.ds-deck .c29-no { color: var(--ds-bad); font-weight: 700; }
+.ds-deck .c29-lbl { margin: 0 0 3px; color: var(--ds-muted); font-size: 12.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.ds-deck .c29-lbl code { text-transform: none; letter-spacing: 0; }
+.ds-deck .c29-gap { margin-top: 10px; }
+.ds-deck .c29-fig { display: flex; justify-content: center; margin: 6px 0 4px; }
+.ds-deck .c29-fig svg { width: 100%; height: auto; }
+.ds-deck .c29-steps .ds-deck__step { text-align: center; }
+.ds-deck .c29-steps .ds-deck__step svg { display: block; margin: 0 auto; width: 100%; height: auto; }
+.ds-deck .c29-steps .ds-deck__step pre { text-align: left; }
+.ds-deck .ds-deck__card.c29-c { padding: 9px 12px; font-size: 15px; }
+.ds-deck .c29-two { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
+.ds-deck .c29-two2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.ds-deck .c29-two3 { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); }
+.ds-deck .c29-trace pre.ds-trace__code { font-size: 13.5px; }
+.ds-deck .ds-trace.c29-tw { grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr); }
+.ds-deck .c29-tw pre.ds-trace__code { font-size: 12px; }
+.ds-deck .c29-trace .ds-deck__step svg { width: 100%; height: auto; }
+.ds-deck .c29-trace .ds-deck__stepnote { text-align: center; }
+.ds-deck .c29-tbl td:first-child { white-space: nowrap; }
+.ds-deck .c29-tbl { font-size: 14.5px; }
+</style>
+
+<div class="ds-deck" id="ds-deck" lang="tr">
+  <div class="ds-deck__screen" id="ds-deck-screen" tabindex="0" aria-roledescription="sunum" aria-label="Hafta 29: Program ve Kütüphane Derlemek sunumu">
+    <div class="ds-deck__stage" id="ds-deck-stage">
+      <div class="ds-deck__progress" aria-hidden="true"><span id="ds-deck-progress"></span></div>
+
+      <div class="ds-deck__viewport" aria-live="polite">
+
+        <!-- ============ BAŞLIK ============ -->
+        <section class="ds-deck__slide ds-deck__slide--title" data-title="Hafta 29: Program ve Kütüphane Derlemek" data-section="">
+          <h1>Hafta 29: Program ve Kütüphane Derlemek</h1>
+          <div class="ds-deck__subtitle">C ile Programlama</div>
+          <div class="ds-deck__agenda" aria-label="Hafta içeriği">
+            <span>Make</span><span>Uyarı profilleri</span><span>CMake</span>
+            <span>Statik kütüphaneler</span><span>Paylaşımlı kütüphaneler</span><span>Bağlama sırası</span><span>nm ve objdump</span>
+          </div>
+          <small>Sercan KÜLCÜ · Giresun Üniversitesi</small>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Öğrenme Çıktıları" data-section="Giriş">
+          <p class="ds-deck__kicker">Giriş · İleri düzey</p>
+          <h2>Öğrenme Çıktıları</h2>
+          <div class="ds-deck__grid ds-deck__grid--2">
+            <div class="ds-deck__card"><strong>Make</strong><p>Bağımlılıkları otomatik izleyen ve birden çok yapılandırması olan bir Makefile yazmak.</p></div>
+            <div class="ds-deck__card"><strong>CMake</strong><p>Eşdeğer bir CMake yapılandırması yazmak ve hangi aracın hangi durumda daha uygun olduğunu belirtmek.</p></div>
+            <div class="ds-deck__card"><strong>Kütüphaneler</strong><p>Hem statik hem paylaşımlı bir kütüphane derleyip bağlamak.</p></div>
+            <div class="ds-deck__card"><strong>Bağlama</strong><p>Bağlama sırasının neden önemli olduğunu açıklamak ve çözülemeyen bir sembolü teşhis etmek.</p></div>
+            <div class="ds-deck__card"><strong>Semboller</strong><p>Bir nesne dosyasını <code>nm</code> ve <code>objdump</code> ile incelemek.</p></div>
+            <div class="ds-deck__card"><strong>Kod</strong><p>Makefile, CMake dosyaları ve deneyler: <a href="https://github.com/sercankulcu/programming-with-c/tree/main/week29_building_programs_and_libraries">week29 klasörü</a>.</p></div>
+          </div>
+          <div class="ds-deck__callout">Hafta 29 ile <b>İleri</b> düzey (hafta 29–42) başlar. Derleyici komutlarını elle yazmak, dosya sayısı üçü geçtiğinde pratik olmaktan çıkar; bundan sonra bu işi bir derleme sistemi yapar.</div>
+        </section>
+
+        <!-- ============ MAKE ============ -->
+        <section class="ds-deck__slide" data-title="Makefile Bir Kurallar Kümesidir" data-section="Make">
+          <p class="ds-deck__kicker">Make</p>
+          <h2>Makefile Bir Kurallar Kümesidir</h2>
+<pre class="c29-big ds-deck__center">target: prerequisites
+&lt;TAB&gt;command</pre>
+          <ul>
+            <li>Her kural bir <strong>hedeften</strong>, hedefin bağımlı olduğu <strong>önkoşullardan</strong> ve hedefi yeniden üreten <strong>komutlardan</strong> (tarif) oluşur.</li>
+            <li>Make bir hedefi <strong>yalnızca önkoşullarından biri hedeften daha yeniyse</strong> yeniden üretir.</li>
+            <li>Tarif satırı gerçek bir <strong>sekme</strong> (tab) karakteriyle başlamalıdır.</li>
+          </ul>
+<pre class="c29-con">Makefile:4: *** missing separator. Stop.</pre>
+          <p class="ds-deck__foot">Sekme yerine boşluk kullanılırsa bu ileti alınır. Make'te en sık karşılaşılan hatadır ve çoğu düzenleyicide sekme ile boşluk ayırt edilemez. Düzenleyiciyi Makefile'larda gerçek sekmeleri koruyacak biçimde ayarlayın.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Kullanışlı Bir Makefile: Değişkenler ve Kurallar" data-section="Make">
+          <p class="ds-deck__kicker">Make</p>
+          <h2>Kullanışlı Bir Makefile: Değişkenler ve Kurallar</h2>
+          <div class="ds-deck__two c29-two">
+<pre class="c29-sm">CC      := gcc
+CFLAGS  := -std=c17 -Wall -Wextra -g -MMD -MP
+LDFLAGS :=
+LDLIBS  :=
+
+SRCS := main.c intarray.c
+OBJS := $(SRCS:.c=.o)
+DEPS := $(OBJS:.o=.d)
+TARGET := app
+
+.PHONY: all clean debug release asan test
+
+all: $(TARGET)
+
+$(TARGET): $(OBJS)
+	$(CC) $(LDFLAGS) $^ -o $@ $(LDLIBS)
+
+%.o: %.c
+	$(CC) $(CFLAGS) -c $&lt; -o $@</pre>
+            <div>
+              <table class="ds-deck__table c29-tbl">
+                <thead><tr><th>Simge</th><th>Anlamı</th></tr></thead>
+                <tbody>
+                  <tr><td><code>$@</code></td><td>Hedef</td></tr>
+                  <tr><td><code>$&lt;</code></td><td>İlk önkoşul</td></tr>
+                  <tr><td><code>$^</code></td><td>Tüm önkoşullar</td></tr>
+                  <tr><td><code>:=</code></td><td>Anında atama (<code>=</code> yerine tercih edin)</td></tr>
+                  <tr><td><code>.PHONY</code></td><td>Bu hedefler dosya değildir</td></tr>
+                </tbody>
+              </table>
+              <p class="ds-deck__small c29-gap"><code>%.o: %.c</code> bir kalıp kuralıdır: bütün nesne dosyaları için tek bir tarif.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Kullanışlı Bir Makefile: Yapılandırmalar" data-section="Make">
+          <p class="ds-deck__kicker">Make</p>
+          <h2>Kullanışlı Bir Makefile: Yapılandırmalar</h2>
+          <div class="ds-deck__two c29-two">
+<pre class="c29-sm">debug:   CFLAGS += -O0 -DDEBUG
+debug:   $(TARGET)
+
+release: CFLAGS += -O2 -DNDEBUG
+release: $(TARGET)
+
+asan:    CFLAGS  += -fsanitize=address,undefined -O1
+asan:    LDFLAGS += -fsanitize=address,undefined
+asan:    $(TARGET)
+
+test: asan
+	./$(TARGET)
+
+clean:
+	rm -f $(OBJS) $(DEPS) $(TARGET)
+
+-include $(DEPS)</pre>
+            <ul class="ds-deck__small">
+              <li><code>debug</code>, <code>release</code> ve <code>asan</code> <strong>hedefe özgü</strong> ayarlardır: her biri seçenek ekler, sonra <code>$(TARGET)</code> hedefini derler.</li>
+              <li>Sanitizer seçenekleri hem derleme hem bağlama adımına <strong>birlikte</strong> verilir.</li>
+              <li><code>test</code>, araçlandırılmış programı derler ve çalıştırır.</li>
+              <li><code>-include $(DEPS)</code> <code>.d</code> dosyalarını okur; baştaki <code>-</code>, henüz var olmayanları yok sayar.</li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Bağımlılık Grafiği" data-section="Make">
+          <p class="ds-deck__kicker">Make · Adım adım</p>
+          <h2>Make'in İzlediği Bağımlılık Grafiği</h2>
+          <div class="ds-deck__steps c29-steps">
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 640 222" role="img" aria-label="Makefile bağımlılık grafiği: app, main.o ve intarray.o dosyalarından; main.o, main.c ve intarray.h dosyalarından; intarray.o, intarray.c ve intarray.h dosyalarından üretilir" style="max-width:600px"><path class="line" d="M70 170 L148.6 134.9"/><polygon class="ah" points="155,132 149.5,139.4 145.9,131.2"/><path class="line" d="M570 170 L491.4 134.9"/><polygon class="ah" points="485,132 494.1,131.2 490.5,139.4"/><path class="line" d="M155 86 L313.1 53.4"/><polygon class="ah" points="320,52 313.1,58.0 311.3,49.2"/><path class="line" d="M485 86 L326.9 53.4"/><polygon class="ah" points="320,52 328.7,49.2 326.9,58.0"/><path class="line c29-dash" d="M320 170 L161.8 133.6"/><polygon class="ah c29-dash" points="155,132 163.8,129.4 161.8,138.2"/><path class="line c29-dash" d="M320 170 L478.2 133.6"/><polygon class="ah c29-dash" points="485,132 478.2,138.2 476.2,129.4"/><rect class="box" x="260" y="8" width="120" height="42" rx="9"/><text class="txt c29-mono" x="320" y="34" text-anchor="middle">app</text><rect class="box" x="90" y="88" width="130" height="42" rx="9"/><text class="txt c29-mono" x="155" y="114" text-anchor="middle">main.o</text><rect class="box" x="420" y="88" width="130" height="42" rx="9"/><text class="txt c29-mono" x="485" y="114" text-anchor="middle">intarray.o</text><rect class="box" x="10" y="172" width="120" height="38" rx="9"/><text class="txt c29-mono" x="70" y="196" text-anchor="middle">main.c</text><rect class="box" x="260" y="172" width="120" height="38" rx="9"/><text class="txt c29-mono" x="320" y="196" text-anchor="middle">intarray.h</text><rect class="box" x="510" y="172" width="120" height="38" rx="9"/><text class="txt c29-mono" x="570" y="196" text-anchor="middle">intarray.c</text><text class="lbl" x="320" y="146" text-anchor="middle">.d dosyalarından</text></svg><p class="ds-deck__stepnote">Makefile bir grafik tanımlar: <code>app</code> iki nesne dosyasından bağlanır, her nesne dosyası da kendi <code>.c</code> dosyasından derlenir.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 640 222" role="img" aria-label="Makefile bağımlılık grafiği: app, main.o ve intarray.o dosyalarından; main.o, main.c ve intarray.h dosyalarından; intarray.o, intarray.c ve intarray.h dosyalarından üretilir" style="max-width:600px"><path class="line" d="M70 170 L148.6 134.9"/><polygon class="ah" points="155,132 149.5,139.4 145.9,131.2"/><path class="line" d="M570 170 L491.4 134.9"/><polygon class="ah" points="485,132 494.1,131.2 490.5,139.4"/><path class="line" d="M155 86 L313.1 53.4"/><polygon class="ah" points="320,52 313.1,58.0 311.3,49.2"/><path class="line" d="M485 86 L326.9 53.4"/><polygon class="ah" points="320,52 328.7,49.2 326.9,58.0"/><path class="line c29-dash" d="M320 170 L161.8 133.6"/><polygon class="ah c29-dash" points="155,132 163.8,129.4 161.8,138.2"/><path class="line c29-dash" d="M320 170 L478.2 133.6"/><polygon class="ah c29-dash" points="485,132 478.2,138.2 476.2,129.4"/><rect class="box c29-hot" x="260" y="8" width="120" height="42" rx="9"/><text class="txt c29-mono" x="320" y="34" text-anchor="middle">app</text><rect class="box c29-hot" x="90" y="88" width="130" height="42" rx="9"/><text class="txt c29-mono" x="155" y="114" text-anchor="middle">main.o</text><rect class="box" x="420" y="88" width="130" height="42" rx="9"/><text class="txt c29-mono" x="485" y="114" text-anchor="middle">intarray.o</text><rect class="box c29-chg" x="10" y="172" width="120" height="38" rx="9"/><text class="txt c29-mono" x="70" y="196" text-anchor="middle">main.c</text><rect class="box" x="260" y="172" width="120" height="38" rx="9"/><text class="txt c29-mono" x="320" y="196" text-anchor="middle">intarray.h</text><rect class="box" x="510" y="172" width="120" height="38" rx="9"/><text class="txt c29-mono" x="570" y="196" text-anchor="middle">intarray.c</text><text class="lbl" x="320" y="146" text-anchor="middle">.d dosyalarından</text></svg><p class="ds-deck__stepnote"><code>touch main.c</code> sonrasında yalnızca <code>main.c</code> üzerindeki yol güncel değildir: <code>main.o</code> yeniden derlenir, <code>app</code> yeniden bağlanır.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 640 222" role="img" aria-label="Makefile bağımlılık grafiği: app, main.o ve intarray.o dosyalarından; main.o, main.c ve intarray.h dosyalarından; intarray.o, intarray.c ve intarray.h dosyalarından üretilir" style="max-width:600px"><path class="line" d="M70 170 L148.6 134.9"/><polygon class="ah" points="155,132 149.5,139.4 145.9,131.2"/><path class="line" d="M570 170 L491.4 134.9"/><polygon class="ah" points="485,132 494.1,131.2 490.5,139.4"/><path class="line" d="M155 86 L313.1 53.4"/><polygon class="ah" points="320,52 313.1,58.0 311.3,49.2"/><path class="line" d="M485 86 L326.9 53.4"/><polygon class="ah" points="320,52 328.7,49.2 326.9,58.0"/><path class="line c29-dash" d="M320 170 L161.8 133.6"/><polygon class="ah c29-dash" points="155,132 163.8,129.4 161.8,138.2"/><path class="line c29-dash" d="M320 170 L478.2 133.6"/><polygon class="ah c29-dash" points="485,132 478.2,138.2 476.2,129.4"/><rect class="box c29-hot" x="260" y="8" width="120" height="42" rx="9"/><text class="txt c29-mono" x="320" y="34" text-anchor="middle">app</text><rect class="box c29-hot" x="90" y="88" width="130" height="42" rx="9"/><text class="txt c29-mono" x="155" y="114" text-anchor="middle">main.o</text><rect class="box c29-hot" x="420" y="88" width="130" height="42" rx="9"/><text class="txt c29-mono" x="485" y="114" text-anchor="middle">intarray.o</text><rect class="box" x="10" y="172" width="120" height="38" rx="9"/><text class="txt c29-mono" x="70" y="196" text-anchor="middle">main.c</text><rect class="box c29-chg" x="260" y="172" width="120" height="38" rx="9"/><text class="txt c29-mono" x="320" y="196" text-anchor="middle">intarray.h</text><rect class="box" x="510" y="172" width="120" height="38" rx="9"/><text class="txt c29-mono" x="570" y="196" text-anchor="middle">intarray.c</text><text class="lbl" x="320" y="146" text-anchor="middle">.d dosyalarından</text></svg><p class="ds-deck__stepnote"><code>touch intarray.h</code> sonrasında iki nesne dosyası da kesikli kenarlar üzerinden başlığa bağlıdır; ikisi de yeniden derlenir.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 640 222" role="img" aria-label="Makefile bağımlılık grafiği: app, main.o ve intarray.o dosyalarından; main.o, main.c ve intarray.h dosyalarından; intarray.o, intarray.c ve intarray.h dosyalarından üretilir" style="max-width:600px"><path class="line" d="M70 170 L148.6 134.9"/><polygon class="ah" points="155,132 149.5,139.4 145.9,131.2"/><path class="line" d="M570 170 L491.4 134.9"/><polygon class="ah" points="485,132 494.1,131.2 490.5,139.4"/><path class="line" d="M155 86 L313.1 53.4"/><polygon class="ah" points="320,52 313.1,58.0 311.3,49.2"/><path class="line" d="M485 86 L326.9 53.4"/><polygon class="ah" points="320,52 328.7,49.2 326.9,58.0"/><rect class="box" x="260" y="8" width="120" height="42" rx="9"/><text class="txt c29-mono" x="320" y="34" text-anchor="middle">app</text><rect class="box" x="90" y="88" width="130" height="42" rx="9"/><text class="txt c29-mono" x="155" y="114" text-anchor="middle">main.o</text><rect class="box" x="420" y="88" width="130" height="42" rx="9"/><text class="txt c29-mono" x="485" y="114" text-anchor="middle">intarray.o</text><rect class="box" x="10" y="172" width="120" height="38" rx="9"/><text class="txt c29-mono" x="70" y="196" text-anchor="middle">main.c</text><rect class="box c29-chg" x="260" y="172" width="120" height="38" rx="9"/><text class="txt c29-mono" x="320" y="196" text-anchor="middle">intarray.h</text><rect class="box" x="510" y="172" width="120" height="38" rx="9"/><text class="txt c29-mono" x="570" y="196" text-anchor="middle">intarray.c</text></svg><p class="ds-deck__stepnote"><code>.d</code> dosyaları yoksa kesikli kenarlar da yoktur. Make başlık dosyasından habersizdir ve hiçbir şey yeniden derlenmez.</p></div>
+          </div>
+          <p class="ds-deck__foot">Ok, “üretiminde kullanılır” anlamındadır. Make her ok boyunca değiştirilme zamanlarını aşağıdan yukarıya karşılaştırır.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="-MMD -MP ve .PHONY" data-section="Make">
+          <p class="ds-deck__kicker">Make</p>
+          <h2>Bağımlılık İzleme ve Sahte Hedefler</h2>
+          <div class="ds-deck__two c29-two3">
+            <div>
+              <p class="c29-lbl">Derleyicinin yazdığı <code>main.d</code></p>
+<pre class="c29-big">main.o: main.c intarray.h
+intarray.h:</pre>
+              <ul class="ds-deck__small c29-gap">
+                <li><code>-MMD -MP</code>: derleyici, her kaynağın dâhil ettiği başlıkları listeler.</li>
+                <li><code>-include $(DEPS)</code> bu listeleri ek kurallar olarak içeri alır.</li>
+                <li><code>.PHONY</code>: <code>clean</code> bir dosya değildir. Bu bildirim yoksa <code>clean</code> adlı bir dosya, <code>make clean</code> komutunu etkisiz bırakır.</li>
+              </ul>
+            </div>
+            <div>
+              <p class="c29-lbl">Günlük komutlar</p>
+<pre class="c29-sm">make            <span class="cm"># build</span>
+make -j8        <span class="cm"># build with eight parallel jobs</span>
+make asan       <span class="cm"># build instrumented</span>
+make clean      <span class="cm"># remove products</span>
+make -n         <span class="cm"># show the commands without running them</span></pre>
+            </div>
+          </div>
+          <div class="ds-deck__callout">Bağımlılık üretimi olmadan başlıkta yapılan bir değişiklik fark edilmez ve eski nesne dosyalarından <b>tutarsız bir ikili dosya</b> üretilir. Bu, tanılaması en zor derleme hatalarından biridir.</div>
+          <p class="ds-deck__foot"><code>main.d</code>, Clang ile üretilmiştir (<code>-MM -MP main.c</code>); GCC aynı iki kuralı yazar.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Uyarı Profilleri" data-section="Make">
+          <p class="ds-deck__kicker">Make</p>
+          <h2>Uyarı Profilleri</h2>
+          <p class="ds-deck__small"><code>-Wall -Wextra</code> uyarıların üst sınırı değil, başlangıç düzeyidir. Bir proje hangi uyarı kümesini kullanacağına bir kez karar verir.</p>
+<pre class="c29-sm"><span class="cm"># beyond -Wall -Wextra, each of these is worth its noise</span>
+-Wpedantic            strict conformance to the chosen standard
+-Wshadow              a local hiding an outer name
+-Wconversion          implicit narrowing conversions
+-Wsign-conversion     signed and unsigned conversions
+-Wcast-qual           casting away const
+-Wstrict-prototypes   () where (void) was meant
+-Wwrite-strings       string literals typed as char *
+-Wmissing-prototypes  a public function with no declaration</pre>
+          <ul class="ds-deck__small c29-gap">
+            <li><code>-Wshadow</code> hafta 17'de gerçek bir hatayı yakalamıştı; <code>-Wconversion</code> hafta 7'deki sessiz daralmaları yakalar; <code>-Wstrict-prototypes</code> hafta 11'deki <code>(void)</code> kuralını zorunlu kılar.</li>
+            <li>Yeni projede baştan açılır. Var olan projede birer birer eklenir; her birinin uyarıları giderildikten sonra sonrakine geçilir.</li>
+          </ul>
+          <div class="ds-deck__callout">Uyarılar <code>release: CFLAGS += -Werror</code> ile hataya dönüştürülür. Kimsenin düzeltmediği uyarı, sonraki gerçek uyarıyı gizler. Bu ayar günlük geliştirme derlemesinde değil, hafta 35'teki sürekli tümleştirmede uygulanır.</div>
+        </section>
+
+        <!-- ============ CMAKE ============ -->
+        <section class="ds-deck__slide" data-title="CMake" data-section="CMake">
+          <p class="ds-deck__kicker">CMake</p>
+          <h2>CMake Derleme Dosyaları Üretir</h2>
+          <div class="ds-deck__two c29-two">
+<pre class="c29-sm">cmake_minimum_required(VERSION 3.16)
+project(intarray_demo C)
+
+set(CMAKE_C_STANDARD 17)
+set(CMAKE_C_STANDARD_REQUIRED ON)
+
+add_compile_options(-Wall -Wextra)
+
+add_library(intarray STATIC intarray.c)
+target_include_directories(intarray PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+
+add_executable(app main.c)
+target_link_libraries(app PRIVATE intarray)
+
+option(ENABLE_ASAN "Build with AddressSanitizer" OFF)
+if(ENABLE_ASAN)
+    target_compile_options(app PRIVATE -fsanitize=address,undefined)
+    target_link_options(app    PRIVATE -fsanitize=address,undefined)
+endif()</pre>
+            <div>
+              <p class="ds-deck__small">CMake doğrudan derleme yapmaz. Tek bir yapılandırmadan Linux'ta Makefile'lar ya da Ninja dosyaları, Windows'ta Visual Studio projeleri üretilir.</p>
+              <p class="c29-lbl c29-gap">Önce yapılandırma, sonra derleme</p>
+<pre class="c29-sm">cmake -S . -B build
+cmake --build build -j8
+cmake -S . -B build-asan -DENABLE_ASAN=ON
+cmake --build build-asan</pre>
+              <p class="ds-deck__small c29-gap">Her derleme dizininin kendi yapılandırması vardır: <code>build</code> ve <code>build-asan</code> yan yana durur.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Make mi, CMake mi?" data-section="CMake">
+          <p class="ds-deck__kicker">CMake</p>
+          <h2>Make mi, CMake mi?</h2>
+          <table class="ds-deck__table">
+            <thead><tr><th>Make</th><th>CMake</th></tr></thead>
+            <tbody>
+              <tr><td>Doğrudan, ek araç yok</td><td>Birkaç derleme sistemi için üretir</td></tr>
+              <tr><td>Unix merkezli</td><td>Visual Studio dâhil, çok platformlu</td></tr>
+              <tr><td>Bağımlılık işlemeyi siz yazarsınız</td><td>Sizin yerinize halledilir</td></tr>
+              <tr><td>Küçük bir proje için yeterli</td><td>Bağımlılığı olan her şey için standart</td></tr>
+            </tbody>
+          </table>
+          <div class="ds-deck__callout c29-gap"><b>Önce Make öğrenilmelidir:</b> bir derlemenin gerçekte hangi adımlardan oluştuğunu gösterir ve CMake de çoğu zaman Make dosyaları üretir. Birden çok platformda derlenmesi ya da üçüncü taraf kütüphaneler kullanması gereken projelerde CMake tercih edilir.</div>
+        </section>
+
+        <!-- ============ STATİK KÜTÜPHANELER ============ -->
+        <section class="ds-deck__slide" data-title="Statik Kütüphaneler" data-section="Statik Kütüphaneler">
+          <p class="ds-deck__kicker">Statik Kütüphaneler</p>
+          <h2>Statik Kütüphane Bir Arşivdir</h2>
+<pre class="c29-big">gcc -std=c17 -Wall -Wextra -c intarray.c -o intarray.o
+ar rcs libintarray.a intarray.o          <span class="cm"># r=insert c=create s=index</span>
+
+gcc main.c -L. -lintarray -o app         <span class="cm"># -L where, -l which</span>
+./app                                    <span class="cm"># no runtime dependency</span></pre>
+          <ul class="c29-gap">
+            <li><code>ar</code> nesne dosyalarını tek bir arşivde toplar. Bağlayıcı arşivden yalnızca programın <strong>gerçekten kullandığı</strong> üyeleri kopyalar.</li>
+            <li><code>-lintarray</code>, <code>libintarray.a</code> ya da <code>libintarray.so</code> dosyasının aranmasını ister; <code>lib</code> öneki ve uzantı bağlayıcı tarafından eklenir. <code>-L.</code> geçerli dizini arama yoluna ekler.</li>
+            <li>Çalıştırılabilir dosya <strong>bağımsızdır</strong>: programı çalıştırmak için <code>.a</code> dosyası artık gerekmez.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Statik Bağlama Adım Adım" data-section="Statik Kütüphaneler">
+          <p class="ds-deck__kicker">Statik Kütüphaneler · Adım adım</p>
+          <h2>Statik Bağlama Adım Adım</h2>
+          <div class="ds-deck__steps c29-steps">
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 176" role="img" aria-label="Statik kütüphanenin derlenip bağlanma adımları" style="max-width:700px"><rect class="box c29-hot" x="0" y="16" width="110" height="40" rx="9"/><text class="txt c29-mono" x="55" y="41" text-anchor="middle">intarray.c</text><rect class="box c29-hot" x="160" y="16" width="120" height="40" rx="9"/><text class="txt c29-mono" x="220" y="41" text-anchor="middle">intarray.o</text><rect class="box" x="330" y="16" width="150" height="40" rx="9"/><text class="txt c29-mono" x="405" y="41" text-anchor="middle">libintarray.a</text><rect class="box" x="0" y="112" width="110" height="40" rx="9"/><text class="txt c29-mono" x="55" y="137" text-anchor="middle">main.c</text><rect class="box" x="160" y="112" width="120" height="40" rx="9"/><text class="txt c29-mono" x="220" y="137" text-anchor="middle">main.o</text><path class="line" d="M112 36 L151.0 36.0"/><polygon class="ah" points="158,36 150.0,40.5 150.0,31.5"/><path class="line" d="M112 132 L151.0 132.0"/><polygon class="ah" points="158,132 150.0,136.5 150.0,127.5"/><text class="lbl c29-mono" x="135" y="12" text-anchor="middle">-c</text><text class="lbl c29-mono" x="135" y="108" text-anchor="middle">-c</text><path class="line" d="M282 36 L321.0 36.0"/><polygon class="ah" points="328,36 320.0,40.5 320.0,31.5"/><text class="lbl c29-mono" x="305" y="12" text-anchor="middle">ar rcs</text><rect class="box" x="520" y="50" width="196" height="100" rx="10"/><text class="txt c29-mono" x="618.0" y="68" text-anchor="middle">app</text><rect class="box-empty" x="530" y="80" width="84" height="56" rx="6"/><text class="lbl c29-mono" x="572" y="112" text-anchor="middle">main.o</text><rect class="box-empty" x="622" y="80" width="84" height="56" rx="6"/><text class="lbl c29-mono" x="664" y="105" text-anchor="middle">intarray.o</text><text class="lbl" x="664" y="122" text-anchor="middle">kopya</text><path class="line" d="M482 40 L513.1 71.1"/><polygon class="ah" points="518,76 509.2,73.5 515.5,67.2"/><path class="line" d="M282 132 L511.0 126.2"/><polygon class="ah" points="518,126 510.1,130.7 509.9,121.7"/><text class="lbl c29-mono" x="410" y="148" text-anchor="middle">-L. -lintarray</text></svg><p class="ds-deck__stepnote"><code>gcc -c intarray.c</code>, modülü <code>intarray.o</code> nesne dosyasına derler.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 176" role="img" aria-label="Statik kütüphanenin derlenip bağlanma adımları" style="max-width:700px"><rect class="box" x="0" y="16" width="110" height="40" rx="9"/><text class="txt c29-mono" x="55" y="41" text-anchor="middle">intarray.c</text><rect class="box" x="160" y="16" width="120" height="40" rx="9"/><text class="txt c29-mono" x="220" y="41" text-anchor="middle">intarray.o</text><rect class="box c29-hot" x="330" y="16" width="150" height="40" rx="9"/><text class="txt c29-mono" x="405" y="41" text-anchor="middle">libintarray.a</text><rect class="box" x="0" y="112" width="110" height="40" rx="9"/><text class="txt c29-mono" x="55" y="137" text-anchor="middle">main.c</text><rect class="box" x="160" y="112" width="120" height="40" rx="9"/><text class="txt c29-mono" x="220" y="137" text-anchor="middle">main.o</text><path class="line" d="M112 36 L151.0 36.0"/><polygon class="ah" points="158,36 150.0,40.5 150.0,31.5"/><path class="line" d="M112 132 L151.0 132.0"/><polygon class="ah" points="158,132 150.0,136.5 150.0,127.5"/><text class="lbl c29-mono" x="135" y="12" text-anchor="middle">-c</text><text class="lbl c29-mono" x="135" y="108" text-anchor="middle">-c</text><path class="line" d="M282 36 L321.0 36.0"/><polygon class="ah" points="328,36 320.0,40.5 320.0,31.5"/><text class="lbl c29-mono" x="305" y="12" text-anchor="middle">ar rcs</text><rect class="box" x="520" y="50" width="196" height="100" rx="10"/><text class="txt c29-mono" x="618.0" y="68" text-anchor="middle">app</text><rect class="box-empty" x="530" y="80" width="84" height="56" rx="6"/><text class="lbl c29-mono" x="572" y="112" text-anchor="middle">main.o</text><rect class="box-empty" x="622" y="80" width="84" height="56" rx="6"/><text class="lbl c29-mono" x="664" y="105" text-anchor="middle">intarray.o</text><text class="lbl" x="664" y="122" text-anchor="middle">kopya</text><path class="line" d="M482 40 L513.1 71.1"/><polygon class="ah" points="518,76 509.2,73.5 515.5,67.2"/><path class="line" d="M282 132 L511.0 126.2"/><polygon class="ah" points="518,126 510.1,130.7 509.9,121.7"/><text class="lbl c29-mono" x="410" y="148" text-anchor="middle">-L. -lintarray</text></svg><p class="ds-deck__stepnote"><code>ar rcs</code> onu <code>libintarray.a</code> arşivine koyar: <code>r</code> ekler, <code>c</code> oluşturur, <code>s</code> bir dizin yazar.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 176" role="img" aria-label="Statik kütüphanenin derlenip bağlanma adımları" style="max-width:700px"><rect class="box" x="0" y="16" width="110" height="40" rx="9"/><text class="txt c29-mono" x="55" y="41" text-anchor="middle">intarray.c</text><rect class="box" x="160" y="16" width="120" height="40" rx="9"/><text class="txt c29-mono" x="220" y="41" text-anchor="middle">intarray.o</text><rect class="box" x="330" y="16" width="150" height="40" rx="9"/><text class="txt c29-mono" x="405" y="41" text-anchor="middle">libintarray.a</text><rect class="box c29-hot" x="0" y="112" width="110" height="40" rx="9"/><text class="txt c29-mono" x="55" y="137" text-anchor="middle">main.c</text><rect class="box c29-hot" x="160" y="112" width="120" height="40" rx="9"/><text class="txt c29-mono" x="220" y="137" text-anchor="middle">main.o</text><path class="line" d="M112 36 L151.0 36.0"/><polygon class="ah" points="158,36 150.0,40.5 150.0,31.5"/><path class="line" d="M112 132 L151.0 132.0"/><polygon class="ah" points="158,132 150.0,136.5 150.0,127.5"/><text class="lbl c29-mono" x="135" y="12" text-anchor="middle">-c</text><text class="lbl c29-mono" x="135" y="108" text-anchor="middle">-c</text><path class="line" d="M282 36 L321.0 36.0"/><polygon class="ah" points="328,36 320.0,40.5 320.0,31.5"/><text class="lbl c29-mono" x="305" y="12" text-anchor="middle">ar rcs</text><rect class="box c29-hot" x="520" y="50" width="196" height="100" rx="10"/><text class="txt c29-mono" x="618.0" y="68" text-anchor="middle">app</text><rect class="box-empty" x="530" y="80" width="84" height="56" rx="6"/><text class="lbl c29-mono" x="572" y="112" text-anchor="middle">main.o</text><rect class="box-empty" x="622" y="80" width="84" height="56" rx="6"/><text class="lbl c29-mono" x="664" y="105" text-anchor="middle">intarray.o</text><text class="lbl" x="664" y="122" text-anchor="middle">kopya</text><path class="line" d="M482 40 L513.1 71.1"/><polygon class="ah" points="518,76 509.2,73.5 515.5,67.2"/><path class="line" d="M282 132 L511.0 126.2"/><polygon class="ah" points="518,126 510.1,130.7 509.9,121.7"/><text class="lbl c29-mono" x="410" y="148" text-anchor="middle">-L. -lintarray</text></svg><p class="ds-deck__stepnote">Bağlama adımı <code>main.c</code> dosyasını derler, arşivi <code>-L. -lintarray</code> ile bulur ve <code>intarray.o</code> üyesini <code>app</code> içine <b>kopyalar</b>.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 176" role="img" aria-label="Statik kütüphanenin derlenip bağlanma adımları" style="max-width:700px"><rect class="box" x="0" y="16" width="110" height="40" rx="9"/><text class="txt c29-mono" x="55" y="41" text-anchor="middle">intarray.c</text><rect class="box" x="160" y="16" width="120" height="40" rx="9"/><text class="txt c29-mono" x="220" y="41" text-anchor="middle">intarray.o</text><rect class="box" x="330" y="16" width="150" height="40" rx="9"/><text class="txt c29-mono" x="405" y="41" text-anchor="middle">libintarray.a</text><rect class="box" x="0" y="112" width="110" height="40" rx="9"/><text class="txt c29-mono" x="55" y="137" text-anchor="middle">main.c</text><rect class="box" x="160" y="112" width="120" height="40" rx="9"/><text class="txt c29-mono" x="220" y="137" text-anchor="middle">main.o</text><path class="line" d="M112 36 L151.0 36.0"/><polygon class="ah" points="158,36 150.0,40.5 150.0,31.5"/><path class="line" d="M112 132 L151.0 132.0"/><polygon class="ah" points="158,132 150.0,136.5 150.0,127.5"/><text class="lbl c29-mono" x="135" y="12" text-anchor="middle">-c</text><text class="lbl c29-mono" x="135" y="108" text-anchor="middle">-c</text><path class="line" d="M282 36 L321.0 36.0"/><polygon class="ah" points="328,36 320.0,40.5 320.0,31.5"/><text class="lbl c29-mono" x="305" y="12" text-anchor="middle">ar rcs</text><rect class="box c29-hot" x="520" y="50" width="196" height="100" rx="10"/><text class="txt c29-mono" x="618.0" y="68" text-anchor="middle">app</text><rect class="box-empty" x="530" y="80" width="84" height="56" rx="6"/><text class="lbl c29-mono" x="572" y="112" text-anchor="middle">main.o</text><rect class="box-empty" x="622" y="80" width="84" height="56" rx="6"/><text class="lbl c29-mono" x="664" y="105" text-anchor="middle">intarray.o</text><text class="lbl" x="664" y="122" text-anchor="middle">kopya</text><path class="line" d="M482 40 L513.1 71.1"/><polygon class="ah" points="518,76 509.2,73.5 515.5,67.2"/><path class="line" d="M282 132 L511.0 126.2"/><polygon class="ah" points="518,126 510.1,130.7 509.9,121.7"/><text class="lbl c29-mono" x="410" y="148" text-anchor="middle">-L. -lintarray</text></svg><p class="ds-deck__stepnote"><code>./app</code> tek başına çalışır. Kütüphanede düzeltilen bir hata <code>app</code> dosyasına ancak yeniden bağlamayla ulaşır.</p></div>
+          </div>
+        </section>
+
+        <!-- ============ PAYLAŞIMLI KÜTÜPHANELER ============ -->
+        <section class="ds-deck__slide" data-title="Paylaşımlı Kütüphaneler" data-section="Paylaşımlı Kütüphaneler">
+          <p class="ds-deck__kicker">Paylaşımlı Kütüphaneler</p>
+          <h2>Paylaşımlı Kütüphaneler</h2>
+<pre class="c29-big">gcc -std=c17 -Wall -Wextra -fPIC -c intarray.c -o intarray.o
+gcc -shared intarray.o -o libintarray.so
+
+gcc main.c -L. -lintarray -o app
+LD_LIBRARY_PATH=. ./app                  <span class="cm"># must be findable at run time</span></pre>
+          <div class="ds-deck__grid ds-deck__grid--2 c29-gap">
+            <div class="ds-deck__card"><strong><code>-fPIC</code></strong>Konumdan bağımsız kod. Paylaşımlı kütüphane <b>herhangi bir adrese</b> yüklenebilir, bu yüzden kodunda mutlak adres bulunmamalıdır. Bu seçenek kullanılmazsa bağlama, yer değiştirme (relocation) hatasıyla başarısız olur.</div>
+            <div class="ds-deck__card"><strong><code>LD_LIBRARY_PATH</code></strong>Yükleyici kütüphaneyi derlemenin yapıldığı dizinde değil, standart dizinlerde arar. Bu yöntem geliştirme sırasında kolaylık sağlar; düzgün kurulum ve arama yolunun gömülmesi hafta 45'te ele alınır.</div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Paylaşımlı Bağlama Adım Adım" data-section="Paylaşımlı Kütüphaneler">
+          <p class="ds-deck__kicker">Paylaşımlı Kütüphaneler · Adım adım</p>
+          <h2>Paylaşımlı Bağlama Adım Adım</h2>
+          <div class="ds-deck__steps c29-steps">
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 238" role="img" aria-label="Paylaşımlı kütüphanenin derlenip bağlanma ve yüklenme adımları" style="max-width:700px"><rect class="box c29-hot" x="0" y="16" width="110" height="40" rx="9"/><text class="txt c29-mono" x="55" y="41" text-anchor="middle">intarray.c</text><rect class="box c29-hot" x="160" y="16" width="120" height="40" rx="9"/><text class="txt c29-mono" x="220" y="41" text-anchor="middle">intarray.o</text><rect class="box" x="330" y="16" width="150" height="40" rx="9"/><text class="txt c29-mono" x="405" y="41" text-anchor="middle">libintarray.so</text><rect class="box" x="0" y="112" width="110" height="40" rx="9"/><text class="txt c29-mono" x="55" y="137" text-anchor="middle">main.c</text><rect class="box" x="160" y="112" width="120" height="40" rx="9"/><text class="txt c29-mono" x="220" y="137" text-anchor="middle">main.o</text><path class="line" d="M112 36 L151.0 36.0"/><polygon class="ah" points="158,36 150.0,40.5 150.0,31.5"/><path class="line" d="M112 132 L151.0 132.0"/><polygon class="ah" points="158,132 150.0,136.5 150.0,127.5"/><text class="lbl c29-mono" x="135" y="12" text-anchor="middle">-fPIC -c</text><text class="lbl c29-mono" x="135" y="108" text-anchor="middle">-c</text><path class="line" d="M282 36 L321.0 36.0"/><polygon class="ah" points="328,36 320.0,40.5 320.0,31.5"/><text class="lbl c29-mono" x="305" y="12" text-anchor="middle">-shared</text><rect class="box" x="520" y="50" width="196" height="100" rx="10"/><text class="txt c29-mono" x="618.0" y="68" text-anchor="middle">app</text><rect class="box-empty" x="530" y="80" width="84" height="56" rx="6"/><text class="lbl c29-mono" x="572" y="112" text-anchor="middle">main.o</text><rect class="box-empty c29-dim" x="622" y="80" width="84" height="56" rx="6"/><text class="lbl" x="664" y="105" text-anchor="middle">başvuru</text><text class="lbl c29-mono" x="664" y="122" text-anchor="middle">.so</text><path class="line" d="M482 40 L513.1 71.1"/><polygon class="ah" points="518,76 509.2,73.5 515.5,67.2"/><path class="line" d="M282 132 L511.0 126.2"/><polygon class="ah" points="518,126 510.1,130.7 509.9,121.7"/><text class="lbl c29-mono" x="410" y="148" text-anchor="middle">-L. -lintarray</text><line class="axis c29-dash" x1="0" y1="172" x2="720" y2="172"/><text class="lbl" x="4" y="190">çalışma zamanı</text><rect class="box" x="330" y="190" width="150" height="40" rx="9"/><text class="txt" x="405" y="215" text-anchor="middle">yükleyici</text><rect class="box" x="520" y="190" width="196" height="40" rx="9"/><text class="txt c29-mono" x="618" y="215" text-anchor="middle">libintarray.so</text><path class="line" d="M482 210 L511.0 210.0"/><polygon class="ah" points="518,210 510.0,214.5 510.0,205.5"/><path class="line" d="M405 188 L553.2 153.6"/><polygon class="ah" points="560,152 553.2,158.2 551.2,149.4"/><text class="lbl c29-mono" x="160" y="215">LD_LIBRARY_PATH=.</text></svg><p class="ds-deck__stepnote"><code>-fPIC -c</code>, <code>intarray.c</code> dosyasını konumdan bağımsız kod olarak derler.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 238" role="img" aria-label="Paylaşımlı kütüphanenin derlenip bağlanma ve yüklenme adımları" style="max-width:700px"><rect class="box" x="0" y="16" width="110" height="40" rx="9"/><text class="txt c29-mono" x="55" y="41" text-anchor="middle">intarray.c</text><rect class="box" x="160" y="16" width="120" height="40" rx="9"/><text class="txt c29-mono" x="220" y="41" text-anchor="middle">intarray.o</text><rect class="box c29-hot" x="330" y="16" width="150" height="40" rx="9"/><text class="txt c29-mono" x="405" y="41" text-anchor="middle">libintarray.so</text><rect class="box" x="0" y="112" width="110" height="40" rx="9"/><text class="txt c29-mono" x="55" y="137" text-anchor="middle">main.c</text><rect class="box" x="160" y="112" width="120" height="40" rx="9"/><text class="txt c29-mono" x="220" y="137" text-anchor="middle">main.o</text><path class="line" d="M112 36 L151.0 36.0"/><polygon class="ah" points="158,36 150.0,40.5 150.0,31.5"/><path class="line" d="M112 132 L151.0 132.0"/><polygon class="ah" points="158,132 150.0,136.5 150.0,127.5"/><text class="lbl c29-mono" x="135" y="12" text-anchor="middle">-fPIC -c</text><text class="lbl c29-mono" x="135" y="108" text-anchor="middle">-c</text><path class="line" d="M282 36 L321.0 36.0"/><polygon class="ah" points="328,36 320.0,40.5 320.0,31.5"/><text class="lbl c29-mono" x="305" y="12" text-anchor="middle">-shared</text><rect class="box" x="520" y="50" width="196" height="100" rx="10"/><text class="txt c29-mono" x="618.0" y="68" text-anchor="middle">app</text><rect class="box-empty" x="530" y="80" width="84" height="56" rx="6"/><text class="lbl c29-mono" x="572" y="112" text-anchor="middle">main.o</text><rect class="box-empty c29-dim" x="622" y="80" width="84" height="56" rx="6"/><text class="lbl" x="664" y="105" text-anchor="middle">başvuru</text><text class="lbl c29-mono" x="664" y="122" text-anchor="middle">.so</text><path class="line" d="M482 40 L513.1 71.1"/><polygon class="ah" points="518,76 509.2,73.5 515.5,67.2"/><path class="line" d="M282 132 L511.0 126.2"/><polygon class="ah" points="518,126 510.1,130.7 509.9,121.7"/><text class="lbl c29-mono" x="410" y="148" text-anchor="middle">-L. -lintarray</text><line class="axis c29-dash" x1="0" y1="172" x2="720" y2="172"/><text class="lbl" x="4" y="190">çalışma zamanı</text><rect class="box" x="330" y="190" width="150" height="40" rx="9"/><text class="txt" x="405" y="215" text-anchor="middle">yükleyici</text><rect class="box" x="520" y="190" width="196" height="40" rx="9"/><text class="txt c29-mono" x="618" y="215" text-anchor="middle">libintarray.so</text><path class="line" d="M482 210 L511.0 210.0"/><polygon class="ah" points="518,210 510.0,214.5 510.0,205.5"/><path class="line" d="M405 188 L553.2 153.6"/><polygon class="ah" points="560,152 553.2,158.2 551.2,149.4"/><text class="lbl c29-mono" x="160" y="215">LD_LIBRARY_PATH=.</text></svg><p class="ds-deck__stepnote"><code>gcc -shared</code> nesne dosyasından <code>libintarray.so</code> üretir.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 238" role="img" aria-label="Paylaşımlı kütüphanenin derlenip bağlanma ve yüklenme adımları" style="max-width:700px"><rect class="box" x="0" y="16" width="110" height="40" rx="9"/><text class="txt c29-mono" x="55" y="41" text-anchor="middle">intarray.c</text><rect class="box" x="160" y="16" width="120" height="40" rx="9"/><text class="txt c29-mono" x="220" y="41" text-anchor="middle">intarray.o</text><rect class="box" x="330" y="16" width="150" height="40" rx="9"/><text class="txt c29-mono" x="405" y="41" text-anchor="middle">libintarray.so</text><rect class="box c29-hot" x="0" y="112" width="110" height="40" rx="9"/><text class="txt c29-mono" x="55" y="137" text-anchor="middle">main.c</text><rect class="box c29-hot" x="160" y="112" width="120" height="40" rx="9"/><text class="txt c29-mono" x="220" y="137" text-anchor="middle">main.o</text><path class="line" d="M112 36 L151.0 36.0"/><polygon class="ah" points="158,36 150.0,40.5 150.0,31.5"/><path class="line" d="M112 132 L151.0 132.0"/><polygon class="ah" points="158,132 150.0,136.5 150.0,127.5"/><text class="lbl c29-mono" x="135" y="12" text-anchor="middle">-fPIC -c</text><text class="lbl c29-mono" x="135" y="108" text-anchor="middle">-c</text><path class="line" d="M282 36 L321.0 36.0"/><polygon class="ah" points="328,36 320.0,40.5 320.0,31.5"/><text class="lbl c29-mono" x="305" y="12" text-anchor="middle">-shared</text><rect class="box c29-hot" x="520" y="50" width="196" height="100" rx="10"/><text class="txt c29-mono" x="618.0" y="68" text-anchor="middle">app</text><rect class="box-empty" x="530" y="80" width="84" height="56" rx="6"/><text class="lbl c29-mono" x="572" y="112" text-anchor="middle">main.o</text><rect class="box-empty c29-dim" x="622" y="80" width="84" height="56" rx="6"/><text class="lbl" x="664" y="105" text-anchor="middle">başvuru</text><text class="lbl c29-mono" x="664" y="122" text-anchor="middle">.so</text><path class="line" d="M482 40 L513.1 71.1"/><polygon class="ah" points="518,76 509.2,73.5 515.5,67.2"/><path class="line" d="M282 132 L511.0 126.2"/><polygon class="ah" points="518,126 510.1,130.7 509.9,121.7"/><text class="lbl c29-mono" x="410" y="148" text-anchor="middle">-L. -lintarray</text><line class="axis c29-dash" x1="0" y1="172" x2="720" y2="172"/><text class="lbl" x="4" y="190">çalışma zamanı</text><rect class="box" x="330" y="190" width="150" height="40" rx="9"/><text class="txt" x="405" y="215" text-anchor="middle">yükleyici</text><rect class="box" x="520" y="190" width="196" height="40" rx="9"/><text class="txt c29-mono" x="618" y="215" text-anchor="middle">libintarray.so</text><path class="line" d="M482 210 L511.0 210.0"/><polygon class="ah" points="518,210 510.0,214.5 510.0,205.5"/><path class="line" d="M405 188 L553.2 153.6"/><polygon class="ah" points="560,152 553.2,158.2 551.2,149.4"/><text class="lbl c29-mono" x="160" y="215">LD_LIBRARY_PATH=.</text></svg><p class="ds-deck__stepnote">Bağlama adımı her sembolün bulunduğunu denetler, ancak <code>app</code> içine <code>libintarray.so</code> dosyasına yalnızca bir <b>başvuru</b> koyar.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 238" role="img" aria-label="Paylaşımlı kütüphanenin derlenip bağlanma ve yüklenme adımları" style="max-width:700px"><rect class="box" x="0" y="16" width="110" height="40" rx="9"/><text class="txt c29-mono" x="55" y="41" text-anchor="middle">intarray.c</text><rect class="box" x="160" y="16" width="120" height="40" rx="9"/><text class="txt c29-mono" x="220" y="41" text-anchor="middle">intarray.o</text><rect class="box" x="330" y="16" width="150" height="40" rx="9"/><text class="txt c29-mono" x="405" y="41" text-anchor="middle">libintarray.so</text><rect class="box" x="0" y="112" width="110" height="40" rx="9"/><text class="txt c29-mono" x="55" y="137" text-anchor="middle">main.c</text><rect class="box" x="160" y="112" width="120" height="40" rx="9"/><text class="txt c29-mono" x="220" y="137" text-anchor="middle">main.o</text><path class="line" d="M112 36 L151.0 36.0"/><polygon class="ah" points="158,36 150.0,40.5 150.0,31.5"/><path class="line" d="M112 132 L151.0 132.0"/><polygon class="ah" points="158,132 150.0,136.5 150.0,127.5"/><text class="lbl c29-mono" x="135" y="12" text-anchor="middle">-fPIC -c</text><text class="lbl c29-mono" x="135" y="108" text-anchor="middle">-c</text><path class="line" d="M282 36 L321.0 36.0"/><polygon class="ah" points="328,36 320.0,40.5 320.0,31.5"/><text class="lbl c29-mono" x="305" y="12" text-anchor="middle">-shared</text><rect class="box c29-hot" x="520" y="50" width="196" height="100" rx="10"/><text class="txt c29-mono" x="618.0" y="68" text-anchor="middle">app</text><rect class="box-empty" x="530" y="80" width="84" height="56" rx="6"/><text class="lbl c29-mono" x="572" y="112" text-anchor="middle">main.o</text><rect class="box-empty c29-dim" x="622" y="80" width="84" height="56" rx="6"/><text class="lbl" x="664" y="105" text-anchor="middle">başvuru</text><text class="lbl c29-mono" x="664" y="122" text-anchor="middle">.so</text><path class="line" d="M482 40 L513.1 71.1"/><polygon class="ah" points="518,76 509.2,73.5 515.5,67.2"/><path class="line" d="M282 132 L511.0 126.2"/><polygon class="ah" points="518,126 510.1,130.7 509.9,121.7"/><text class="lbl c29-mono" x="410" y="148" text-anchor="middle">-L. -lintarray</text><line class="axis c29-dash" x1="0" y1="172" x2="720" y2="172"/><text class="lbl" x="4" y="190">çalışma zamanı</text><rect class="box c29-hot" x="330" y="190" width="150" height="40" rx="9"/><text class="txt" x="405" y="215" text-anchor="middle">yükleyici</text><rect class="box c29-hot" x="520" y="190" width="196" height="40" rx="9"/><text class="txt c29-mono" x="618" y="215" text-anchor="middle">libintarray.so</text><path class="line" d="M482 210 L511.0 210.0"/><polygon class="ah" points="518,210 510.0,214.5 510.0,205.5"/><path class="line" d="M405 188 L553.2 153.6"/><polygon class="ah" points="560,152 553.2,158.2 551.2,149.4"/><text class="lbl c29-mono" x="160" y="215">LD_LIBRARY_PATH=.</text></svg><p class="ds-deck__stepnote">Çalışma zamanında <b>yükleyici</b> <code>libintarray.so</code> dosyasını bulup belleğe eşlemelidir. Yol verilmezse: <code>cannot open shared object file</code>.</p></div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Statik mi, Paylaşımlı mı?" data-section="Paylaşımlı Kütüphaneler">
+          <p class="ds-deck__kicker">Paylaşımlı Kütüphaneler</p>
+          <h2>Statik mi, Paylaşımlı mı?</h2>
+          <table class="ds-deck__table c29-tbl">
+            <thead><tr><th></th><th>Statik (<code>.a</code>)</th><th>Paylaşımlı (<code>.so</code>, <code>.dll</code>, <code>.dylib</code>)</th></tr></thead>
+            <tbody>
+              <tr><td>Kod nerede durur</td><td>Çalıştırılabilir dosyanın içinde</td><td>Ayrı bir dosyada</td></tr>
+              <tr><td>Çalıştırılabilir dosya boyutu</td><td>Daha büyük</td><td>Daha küçük</td></tr>
+              <tr><td>Dağıtım</td><td>Tek dosya</td><td>Kütüphane bulunmalı</td></tr>
+              <tr><td>Bir kütüphane hatasını düzeltmek</td><td>Her programı yeniden bağlamak</td><td>Tek dosyayı değiştirmek</td></tr>
+              <tr><td>Çok sayıda kullanıcıyla bellek</td><td>Her birinde bir kopya</td><td>Süreçler arasında paylaşılır</td></tr>
+              <tr><td>Başlangıç</td><td>Anında</td><td>Dinamik bağlama maliyeti</td></tr>
+            </tbody>
+          </table>
+          <p class="ds-deck__foot">Aynı kod iki yerde tutulabilir. Seçim, çalışma zamanında hangi dosyaların hazır bulunması ve kütüphane değiştiğinde hangi programların yeniden bağlanması gerektiğine bağlıdır.</p>
+        </section>
+
+        <!-- ============ BAĞLAMA SIRASI ============ -->
+        <section class="ds-deck__slide" data-title="Bağlama Sırası" data-section="Bağlama Sırası">
+          <p class="ds-deck__kicker">Bağlama Sırası</p>
+          <h2>Bağlama Sırasının Önemi</h2>
+<pre class="c29-big">gcc -lintarray main.c -o app     <span class="cm"># FAILS</span>
+gcc main.c -lintarray -o app     <span class="cm"># works</span></pre>
+          <ul class="c29-gap">
+            <li>Geleneksel Unix bağlayıcısı argümanlarını <strong>soldan sağa</strong> işler ve henüz tanımsız olan sembollerin bir listesini tutar.</li>
+            <li>Bir kütüphaneye geldiğinde yalnızca <strong>o anda listede bulunan</strong> bir sembolü çözen üyeleri alır ve sonraki argümana geçer.</li>
+            <li>Kütüphaneler, onları kullanan nesne dosyalarından <strong>sonra</strong> yazılır. Birbirine bağımlı kütüphanelerde birinin iki kez yazılması gerekebilir.</li>
+            <li><code>-lm</code> seçeneğinin komut satırının sonunda yer almasının nedeni de budur (hafta 24).</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="İki Sıra, Adım Adım" data-section="Bağlama Sırası">
+          <p class="ds-deck__kicker">Bağlama Sırası · Adım adım</p>
+          <h2>İki Sıra, Adım Adım</h2>
+          <div class="ds-deck__steps c29-steps">
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 660 160" role="img" aria-label="Bağlayıcı argümanları soldan sağa işler ve tanımsız sembollerin listesini tutar" style="max-width:620px"><rect class="box c29-hot" x="30" y="22" width="180" height="42" rx="9"/><text class="txt c29-mono" x="120" y="48" text-anchor="middle">-lintarray</text><text class="lbl" x="120" y="84" text-anchor="middle">hiçbir şey alınmaz</text><rect class="box-empty c29-dim" x="240" y="22" width="180" height="42" rx="9"/><text class="txt c29-mono" x="330" y="48" text-anchor="middle">main.o</text><path class="line" d="M212 43 L229.0 43.0"/><polygon class="ah" points="236,43 228.0,47.5 228.0,38.5"/><rect class="box-empty c29-dim" x="450" y="22" width="180" height="42" rx="9"/><text class="txt" x="540" y="48" text-anchor="middle">C kütüphanesi</text><path class="line" d="M422 43 L439.0 43.0"/><polygon class="ah" points="446,43 438.0,47.5 438.0,38.5"/><polygon class="c29-acc" points="120,18 113,6 127,6"/><text class="lbl" x="30" y="118">tanımsız:</text><text class="txt c29-mono" x="120" y="118">(yok)</text></svg><p class="ds-deck__stepnote"><code>gcc -lintarray main.c</code>: kütüphane önce gelir. Henüz tanımsız sembol yoktur, bu yüzden <b>hiçbir şey alınmaz</b>.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 660 160" role="img" aria-label="Bağlayıcı argümanları soldan sağa işler ve tanımsız sembollerin listesini tutar" style="max-width:620px"><rect class="box" x="30" y="22" width="180" height="42" rx="9"/><text class="txt c29-mono" x="120" y="48" text-anchor="middle">-lintarray</text><text class="lbl" x="120" y="84" text-anchor="middle">hiçbir şey alınmaz</text><rect class="box c29-hot" x="240" y="22" width="180" height="42" rx="9"/><text class="txt c29-mono" x="330" y="48" text-anchor="middle">main.o</text><text class="lbl" x="330" y="84" text-anchor="middle">gereksinim ekler</text><path class="line" d="M212 43 L229.0 43.0"/><polygon class="ah" points="236,43 228.0,47.5 228.0,38.5"/><rect class="box-empty c29-dim" x="450" y="22" width="180" height="42" rx="9"/><text class="txt" x="540" y="48" text-anchor="middle">C kütüphanesi</text><path class="line" d="M422 43 L439.0 43.0"/><polygon class="ah" points="446,43 438.0,47.5 438.0,38.5"/><polygon class="c29-acc" points="330,18 323,6 337,6"/><text class="lbl" x="30" y="118">tanımsız:</text><text class="txt c29-mono" x="120" y="118">intarray_create · intarray_push · … · printf</text></svg><p class="ds-deck__stepnote"><code>main.o</code> gereksinimlerini bildirir: <code>intarray_create</code> ve ötekiler. Kütüphane ise geride kalmıştır.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 660 160" role="img" aria-label="Bağlayıcı argümanları soldan sağa işler ve tanımsız sembollerin listesini tutar" style="max-width:620px"><rect class="box" x="30" y="22" width="180" height="42" rx="9"/><text class="txt c29-mono" x="120" y="48" text-anchor="middle">-lintarray</text><text class="lbl" x="120" y="84" text-anchor="middle">hiçbir şey alınmaz</text><rect class="box" x="240" y="22" width="180" height="42" rx="9"/><text class="txt c29-mono" x="330" y="48" text-anchor="middle">main.o</text><text class="lbl" x="330" y="84" text-anchor="middle">gereksinim ekler</text><path class="line" d="M212 43 L229.0 43.0"/><polygon class="ah" points="236,43 228.0,47.5 228.0,38.5"/><rect class="box c29-hot" x="450" y="22" width="180" height="42" rx="9"/><text class="txt" x="540" y="48" text-anchor="middle">C kütüphanesi</text><text class="lbl" x="540" y="84" text-anchor="middle">printf çözülür</text><path class="line" d="M422 43 L439.0 43.0"/><polygon class="ah" points="446,43 438.0,47.5 438.0,38.5"/><polygon class="c29-acc" points="540,18 533,6 547,6"/><text class="lbl" x="30" y="118">tanımsız:</text><text class="txt c29-mono" x="120" y="118">intarray_create · intarray_push · …</text><text class="txt c29-badt" x="330" y="150" text-anchor="middle">undefined reference: hata</text></svg><p class="ds-deck__stepnote">C kütüphanesi <code>printf</code> sembolünü karşılar, ancak <code>intarray_*</code> sembolleri açık kalır: <code>undefined reference</code>.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 660 160" role="img" aria-label="Bağlayıcı argümanları soldan sağa işler ve tanımsız sembollerin listesini tutar" style="max-width:620px"><rect class="box c29-hot" x="30" y="22" width="180" height="42" rx="9"/><text class="txt c29-mono" x="120" y="48" text-anchor="middle">main.o</text><text class="lbl" x="120" y="84" text-anchor="middle">gereksinim ekler</text><rect class="box-empty c29-dim" x="240" y="22" width="180" height="42" rx="9"/><text class="txt c29-mono" x="330" y="48" text-anchor="middle">-lintarray</text><path class="line" d="M212 43 L229.0 43.0"/><polygon class="ah" points="236,43 228.0,47.5 228.0,38.5"/><rect class="box-empty c29-dim" x="450" y="22" width="180" height="42" rx="9"/><text class="txt" x="540" y="48" text-anchor="middle">C kütüphanesi</text><path class="line" d="M422 43 L439.0 43.0"/><polygon class="ah" points="446,43 438.0,47.5 438.0,38.5"/><polygon class="c29-acc" points="120,18 113,6 127,6"/><text class="lbl" x="30" y="118">tanımsız:</text><text class="txt c29-mono" x="120" y="118">intarray_create · intarray_push · … · printf</text></svg><p class="ds-deck__stepnote"><code>gcc main.c -lintarray</code>: önce <code>main.o</code> gelir ve gereksinimleri listeye girer.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 660 160" role="img" aria-label="Bağlayıcı argümanları soldan sağa işler ve tanımsız sembollerin listesini tutar" style="max-width:620px"><rect class="box" x="30" y="22" width="180" height="42" rx="9"/><text class="txt c29-mono" x="120" y="48" text-anchor="middle">main.o</text><text class="lbl" x="120" y="84" text-anchor="middle">gereksinim ekler</text><rect class="box c29-hot" x="240" y="22" width="180" height="42" rx="9"/><text class="txt c29-mono" x="330" y="48" text-anchor="middle">-lintarray</text><text class="lbl" x="330" y="84" text-anchor="middle">intarray.o alınır</text><path class="line" d="M212 43 L229.0 43.0"/><polygon class="ah" points="236,43 228.0,47.5 228.0,38.5"/><rect class="box-empty c29-dim" x="450" y="22" width="180" height="42" rx="9"/><text class="txt" x="540" y="48" text-anchor="middle">C kütüphanesi</text><path class="line" d="M422 43 L439.0 43.0"/><polygon class="ah" points="446,43 438.0,47.5 438.0,38.5"/><polygon class="c29-acc" points="330,18 323,6 337,6"/><text class="lbl" x="30" y="118">tanımsız:</text><text class="txt c29-mono" x="120" y="118">printf · malloc · realloc · free</text></svg><p class="ds-deck__stepnote">Kütüphanedeki <code>intarray.o</code> üyesi bu sembolleri çözer ve alınır; kendi gereksinimlerini ekler: <code>malloc</code>, <code>realloc</code>, <code>free</code>.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 660 160" role="img" aria-label="Bağlayıcı argümanları soldan sağa işler ve tanımsız sembollerin listesini tutar" style="max-width:620px"><rect class="box" x="30" y="22" width="180" height="42" rx="9"/><text class="txt c29-mono" x="120" y="48" text-anchor="middle">main.o</text><text class="lbl" x="120" y="84" text-anchor="middle">gereksinim ekler</text><rect class="box" x="240" y="22" width="180" height="42" rx="9"/><text class="txt c29-mono" x="330" y="48" text-anchor="middle">-lintarray</text><text class="lbl" x="330" y="84" text-anchor="middle">intarray.o alınır</text><path class="line" d="M212 43 L229.0 43.0"/><polygon class="ah" points="236,43 228.0,47.5 228.0,38.5"/><rect class="box c29-hot" x="450" y="22" width="180" height="42" rx="9"/><text class="txt" x="540" y="48" text-anchor="middle">C kütüphanesi</text><text class="lbl" x="540" y="84" text-anchor="middle">malloc… çözülür</text><path class="line" d="M422 43 L439.0 43.0"/><polygon class="ah" points="446,43 438.0,47.5 438.0,38.5"/><polygon class="c29-acc" points="540,18 533,6 547,6"/><text class="lbl" x="30" y="118">tanımsız:</text><text class="txt c29-mono" x="120" y="118">(yok)</text><text class="txt c29-okt" x="330" y="150" text-anchor="middle">app bağlandı</text></svg><p class="ds-deck__stepnote">Varsayılan olarak en sonda aranan C kütüphanesi kalanları çözer. Liste boşalır ve <code>app</code> yazılır.</p></div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="nm ile Sembolleri İncelemek" data-section="Bağlama Sırası">
+          <p class="ds-deck__kicker">Bağlama Sırası</p>
+          <h2><code>nm</code> ile Sembolleri İncelemek</h2>
+          <div class="ds-deck__two c29-two2">
+            <div>
+              <p class="c29-lbl"><code>nm intarray.o</code></p>
+<pre class="c29-big">0000000000000000 t grow
+0000000000000030 T intarray_create
+0000000000000120 T intarray_destroy
+                 U malloc
+                 U realloc</pre>
+              <p class="ds-deck__small c29-gap"><code>grow</code> küçük harfli <code>t</code> ile görünür: hafta 28'deki <code>static</code> anahtar sözcüğünün etkisi nesne dosyasında da görülür. Başka çeviri birimleri bu fonksiyona bağlanamaz; amaçlanan da budur.</p>
+            </div>
+            <table class="ds-deck__table c29-tbl">
+              <thead><tr><th>Harf</th><th>Anlamı</th></tr></thead>
+              <tbody>
+                <tr><td><code>T</code></td><td>Burada tanımlı, dış (<code>.text</code> içinde)</td></tr>
+                <tr><td><code>t</code></td><td>Burada tanımlı, <code>static</code>: küçük harf yerel demektir</td></tr>
+                <tr><td><code>U</code></td><td>Tanımsız: başka yerden gerekli</td></tr>
+                <tr><td><code>D</code> / <code>B</code></td><td>İlklendirilmiş / sıfırla ilklendirilmiş veri</td></tr>
+                <tr><td><code>R</code></td><td>Salt okunur veri</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="ds-deck__foot"><code>nm</code> çıktısı ders notundakidir (Linux, x86-64, GNU binutils); adresler derleyiciye ve seçeneklere göre değişir.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Başka İnceleme Araçları" data-section="Bağlama Sırası">
+          <p class="ds-deck__kicker">Bağlama Sırası</p>
+          <h2>Başka İnceleme Araçları</h2>
+<pre class="c29-big">nm -D libintarray.so | grep ' T '      <span class="cm"># the exported interface</span>
+nm -u main.o                           <span class="cm"># what main.o still needs</span>
+objdump -d intarray.o | head -30       <span class="cm"># disassemble</span>
+ldd app                                <span class="cm"># shared libraries an executable needs</span></pre>
+          <div class="ds-deck__grid ds-deck__grid--2 c29-gap">
+            <div class="ds-deck__card c29-c"><strong><code>nm -D</code></strong>Paylaşımlı kütüphanenin dinamik sembol tablosu: dışa açtığı arayüz.</div>
+            <div class="ds-deck__card c29-c"><strong><code>nm -u</code></strong>Yalnızca tanımsız semboller: bağlayıcının bu nesne dosyası için bulması gerekenler.</div>
+            <div class="ds-deck__card c29-c"><strong><code>objdump -d</code></strong>Nesne dosyasındaki makine kodunu çevirerek assembly olarak gösterir.</div>
+            <div class="ds-deck__card c29-c"><strong><code>ldd</code></strong>Çalıştırılabilir dosyanın gerek duyduğu paylaşımlı kütüphaneleri ve yükleyicinin onları bulduğu yerleri listeler.</div>
+          </div>
+        </section>
+
+        <!-- ============ ÇÖZÜMLÜ ÖRNEK ============ -->
+        <section class="ds-deck__slide" data-title="Çözümlü Örnek: Dört Derleme" data-section="Çözümlü Örnek">
+          <p class="ds-deck__kicker">Çözümlü Örnek · Tek modül, dört derleme</p>
+          <h2>Tek Modül, Dört Derleme</h2>
+          <p class="ds-deck__small">Hafta 28'deki <code>intarray.h</code>, <code>intarray.c</code> ve <code>main.c</code> dosyaları kullanılır.</p>
+<pre class="c29-sm"><span class="cm"># 1. by hand, to remember what the tools automate</span>
+gcc -std=c17 -Wall -Wextra -g -c intarray.c -o intarray.o
+gcc -std=c17 -Wall -Wextra -g -c main.c     -o main.o
+gcc intarray.o main.o -o app_manual
+
+<span class="cm"># 2. as a static library</span>
+ar rcs libintarray.a intarray.o
+gcc -std=c17 -Wall -Wextra -g main.c -L. -lintarray -o app_static
+
+<span class="cm"># 3. as a shared library</span>
+gcc -std=c17 -Wall -Wextra -g -fPIC -c intarray.c -o intarray_pic.o
+gcc -shared intarray_pic.o -o libintarray.so
+gcc -std=c17 -Wall -Wextra -g main.c -L. -lintarray -o app_shared
+
+<span class="cm"># 4. with the Makefile</span>
+make clean &amp;&amp; make asan</pre>
+          <p class="ds-deck__foot">Ardından <code>ls -l app_manual app_static app_shared</code>: statik bağlanan dosya, kütüphane kodu kadar daha büyüktür; paylaşımlı olan daha küçüktür, ancak <code>libintarray.so</code> yükleyicinin arama yolunda değilse çalışmaz.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Artımlı Derleme: Kod İzleme" data-section="Çözümlü Örnek">
+          <p class="ds-deck__kicker">Çözümlü Örnek · Komutları adım adım izleme</p>
+          <h2>Artımlı Derlemenin Çalışması ve Başarısız Olması</h2>
+          <div class="ds-trace c29-trace">
+<pre class="ds-trace__code">make clean &amp;&amp; make
+touch main.c &amp;&amp; make
+touch intarray.h &amp;&amp; make
+<span class="cm"># now delete -MMD -MP and the -include line</span>
+make clean &amp;&amp; make
+touch intarray.h &amp;&amp; make</pre>
+            <div class="ds-trace__col">
+              <div class="ds-trace__vars"></div>
+              <div class="ds-deck__steps">
+                <div class="ds-deck__step" data-line="1" data-vars="main.o=derlendi; intarray.o=derlendi; app=bağlandı"><p class="ds-deck__stepnote">Temiz derleme iki kaynağı da derler ve <code>app</code> dosyasını bağlar. Derleyici ayrıca <code>main.d</code> ve <code>intarray.d</code> dosyalarını yazar.</p></div>
+                <div class="ds-deck__step" data-line="2" data-vars="main.o=yeniden derlendi; intarray.o=güncel; app=yeniden bağlandı"><p class="ds-deck__stepnote"><code>main.c</code> artık <code>main.o</code> dosyasından yenidir: yalnızca <code>main.o</code> yeniden derlenir, sonra <code>app</code> yeniden bağlanır.</p></div>
+                <div class="ds-deck__step" data-line="3" data-vars="main.o=yeniden derlendi; intarray.o=yeniden derlendi; app=yeniden bağlandı"><p class="ds-deck__stepnote">Başlık, <code>.d</code> dosyaları aracılığıyla iki nesne dosyasının da önkoşuludur. İkisi de yeniden derlenir.</p></div>
+                <div class="ds-deck__step" data-line="4,5" data-vars="main.o=derlendi; intarray.o=derlendi; app=bağlandı"><p class="ds-deck__stepnote"><code>-MMD -MP</code> ve <code>-include $(DEPS)</code> kaldırılır, sonra yeniden temiz derleme yapılır.</p></div>
+                <div class="ds-deck__step" data-line="6" data-vars="main.o=bayat; intarray.o=bayat; app=bayat" data-out="make: 'app' is up to date.\n"><p class="ds-deck__stepnote">Make başlık dosyasından habersizdir. Başlıktaki bir <code>struct</code> değiştirilirse iki yarı yapının düzeni konusunda anlaşamaz: sonuç derleme hatası değil, bellek bozulmasıdır.</p></div>
+              </div>
+              <div class="ds-trace__out"></div>
+            </div>
+          </div>
+          <p class="ds-deck__foot">Windows'taki deneme makinesinde GNU Make bulunmadığından ileti ders notundan alınmıştır.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Bağlama Sırası Hatasını Yeniden Oluşturmak" data-section="Çözümlü Örnek">
+          <p class="ds-deck__kicker">Çözümlü Örnek · Deney</p>
+          <h2>Bağlama Sırası Hatasını Yeniden Oluşturmak</h2>
+<pre class="c29-big">gcc -std=c17 main.c -L. -lintarray -o ok
+gcc -std=c17 -L. -lintarray main.c -o broken</pre>
+          <p class="c29-lbl c29-gap">İkinci komut, GNU ld</p>
+<pre class="c29-con">/usr/bin/ld: /tmp/ccXXXX.o: in function `main':
+main.c:(.text+0x1f): <span class="c29-e">undefined reference</span> to `intarray_create'
+collect2: <span class="c29-e">error</span>: ld returned 1 exit status</pre>
+          <ul class="ds-deck__small c29-gap">
+            <li>Girdiler aynıdır, ancak sıra farklı olduğu için sonuç da farklıdır. Bağlayıcı iletisinde satır ve sütun yoktur; ileti bir sembolün adını verir.</li>
+            <li>Kütüphanenin sembolü gerçekten içerdiği doğrulanabilir: <code>nm libintarray.a | grep intarray_create</code> onu <code>T</code> olarak gösterir.</li>
+          </ul>
+          <p class="ds-deck__foot">İleti ders notundan alınmıştır (Linux'ta GCC ve GNU ld). Clang ve <code>zig cc</code> ile kullanılan LLD bağlayıcısı sıraya bağlı değildir ve iki komutu da bağlar.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Sembol Tablosunu İncelemek" data-section="Çözümlü Örnek">
+          <p class="ds-deck__kicker">Çözümlü Örnek · Deney</p>
+          <h2>Sembol Tablosunu İncelemek</h2>
+<pre class="c29-big">nm intarray.o | sort -k3
+nm -u main.o
+nm -D libintarray.so | grep ' T '</pre>
+          <div class="ds-deck__grid ds-deck__grid--3 c29-gap">
+            <div class="ds-deck__card c29-c"><span class="ds-deck__tag">1</span><strong>Her <code>intarray_*</code> <code>T</code></strong>Ortak arayüz dışa açıktır.</div>
+            <div class="ds-deck__card c29-c"><span class="ds-deck__tag">2</span><strong><code>grow</code> <code>t</code></strong><code>static</code> olduğu için yereldir.</div>
+            <div class="ds-deck__card c29-c"><span class="ds-deck__tag">3</span><strong><code>main.o</code> <code>U</code> listeler</strong>Çağırdığı <code>intarray_*</code> fonksiyonlarını: bağlayıcının karşılaması gereken küme.</div>
+          </div>
+          <div class="ds-deck__callout"><code>grow</code> fonksiyonundan <code>static</code> sözcüğü kaldırılıp yeniden derlendikten sonra <code>nm</code> yeniden çalıştırılırsa sembol <code>T</code> olur: kütüphaneden dışa açılır ve <code>grow</code> adlı bir fonksiyon tanımlayan başka bir çeviri birimiyle çakışır.</div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Yapılandırmaları Karşılaştırmak" data-section="Çözümlü Örnek">
+          <p class="ds-deck__kicker">Çözümlü Örnek · Deney</p>
+          <h2>Yapılandırmaları Karşılaştırmak</h2>
+<pre class="c29-big">make clean &amp;&amp; make release &amp;&amp; ls -l app &amp;&amp; mv app app_release
+make clean &amp;&amp; make debug   &amp;&amp; ls -l app &amp;&amp; mv app app_debug
+make clean &amp;&amp; make asan    &amp;&amp; ls -l app</pre>
+          <div class="ds-deck__grid ds-deck__grid--3 c29-gap">
+            <div class="ds-deck__card c29-c"><span class="ds-deck__tag">release</span><strong>En küçük</strong><code>-O2 -DNDEBUG</code>: doğrulamalar (assertion) derleme dışıdır.</div>
+            <div class="ds-deck__card c29-c"><span class="ds-deck__tag">debug</span><strong>En iyilemesiz</strong><code>-O0 -DDEBUG</code>. Üçünde de semboller bulunur, çünkü <code>CFLAGS</code> zaten <code>-g</code> içerir.</div>
+            <div class="ds-deck__card c29-c"><span class="ds-deck__tag">asan</span><strong>Birkaç kat büyük</strong>Sanitizer araçlandırması nedeniyle.</div>
+          </div>
+          <p class="ds-deck__foot">Üç yapılandırma adlandırılmış hedefler olunca birinden ötekine tek sözcükle geçilir. Araçlandırılmış derlemenin istisna olmaktan çıkıp olağan bir adım olması bu sayede kolaylaşır.</p>
+        </section>
+
+        <!-- ============ SIK YAPILAN HATALAR ============ -->
+        <section class="ds-deck__slide" data-title="Sık Yapılan Hatalar" data-section="Sık Yapılan Hatalar">
+          <p class="ds-deck__kicker">Sık Yapılan Hatalar</p>
+          <h2>Sık Yapılan Hatalar</h2>
+          <table class="ds-deck__table c29-tbl">
+            <thead><tr><th>Hata</th><th>Ne olur</th><th>Çözüm</th></tr></thead>
+            <tbody>
+              <tr><td>Tarifte sekme yerine boşluk</td><td><code>missing separator</code></td><td>Gerçek bir sekme kullanın.</td></tr>
+              <tr><td>Başlık bağımlılığı izlenmiyor</td><td>Bayat nesneler; tutarsız ikili dosya</td><td><code>-MMD -MP</code> ile <code>-include $(DEPS)</code>.</td></tr>
+              <tr><td>Kütüphane, onu kullanan nesnelerden önce</td><td><code>undefined reference</code></td><td>Kütüphaneler en sona.</td></tr>
+              <tr><td><code>-fPIC</code> olmadan paylaşımlı kütüphane</td><td>Bağlamada yer değiştirme hatası</td><td>Konumdan bağımsız derleyin.</td></tr>
+              <tr><td>Paylaşımlı derlemeyi yol olmadan çalıştırmak</td><td><code>cannot open shared object file</code></td><td><code>LD_LIBRARY_PATH</code> ya da kurulum (hafta 45).</td></tr>
+              <tr><td><code>.PHONY</code> yok</td><td><code>clean</code> adlı bir dosya hedefi durdurur</td><td>Sahte hedefleri bildirin.</td></tr>
+              <tr><td><code>:=</code> yerine özyinelemeli <code>=</code></td><td>Her kullanımda yeniden değerlendirilir; yavaş ve beklenmedik</td><td><code>:=</code> tercih edin.</td></tr>
+              <tr><td>Sanitizer seçenekleri yalnızca derleme adımında</td><td>Eksik çalışma zamanı kütüphanesi nedeniyle bağlama hataları</td><td>Bağlama adımına da verin.</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <!-- ============ KENDİN DENE ============ -->
+        <section class="ds-deck__slide" data-title="Kendin Dene: Ne Yeniden Derlenir?" data-section="Kendin Dene">
+          <p class="ds-deck__kicker">Kendin Dene</p>
+          <h2>Kendin Dene: Ne Yeniden Derlenir?</h2>
+          <p class="ds-deck__small">Bu haftanın Makefile'ı (<code>-MMD -MP</code> ve <code>-include $(DEPS)</code> ile) tam bir derlemeden sonra kullanılıyor. <code>main.c</code> ve <code>intarray.c</code> dosyalarının ikisi de <code>intarray.h</code> dosyasını dâhil ediyor. Her durumda <code>make</code> ne yapar?</p>
+          <ol class="ds-deck__small">
+            <li><code>touch intarray.c &amp;&amp; make</code></li>
+            <li>Arada hiçbir şey değiştirmeden art arda iki kez <code>make</code>.</li>
+            <li><code>touch intarray.h &amp;&amp; make</code></li>
+            <li>Biri <code>.PHONY</code> satırını silip <code>clean</code> adlı boş bir dosya oluşturuyor. Ardından <code>make clean</code>.</li>
+          </ol>
+          <details class="ds-deck__answers">
+            <summary>Cevapları göster</summary>
+            <ol>
+              <li>Yalnızca <code>intarray.o</code> yeniden derlenir, sonra <code>app</code> yeniden bağlanır. <code>main.o</code> dosyasına dokunulmaz.</li>
+              <li>İkinci çalıştırma hiçbir şey yapmaz: her hedef önkoşullarından daha yenidir.</li>
+              <li>İki nesne dosyası da yeniden derlenir (<code>.d</code> dosyaları başlığı ikisi için de listeler), sonra <code>app</code> yeniden bağlanır.</li>
+              <li>Hiçbir şey silinmez. Make, önkoşulu olmayan <code>clean</code> adlı bir dosya görür, onu güncel sayar ve tarifi çalıştırmaz.</li>
+            </ol>
+          </details>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Kendin Dene: nm Çıktısını Okumak" data-section="Kendin Dene">
+          <p class="ds-deck__kicker">Kendin Dene</p>
+          <h2>Kendin Dene: <code>nm</code> Çıktısını Okumak</h2>
+<pre class="c29-big">0000000000000000 t grow
+0000000000000030 T intarray_create
+0000000000000120 T intarray_destroy
+                 U malloc
+                 U realloc</pre>
+          <ol class="ds-deck__small c29-gap">
+            <li>Bu fonksiyonlardan hangileri başka bir <code>.c</code> dosyasından çağrılabilir?</li>
+            <li>Bu nesne dosyasıyla bir program bağlanırken bağlayıcının başka bir yerde bulması gereken semboller hangileridir?</li>
+            <li><code>grow</code> fonksiyonundan <code>static</code> kaldırılırsa bu çıktıda ne değişir ve bu durum bağlamayı neden bozabilir?</li>
+          </ol>
+          <details class="ds-deck__answers">
+            <summary>Cevapları göster</summary>
+            <ol>
+              <li><code>intarray_create</code> ve <code>intarray_destroy</code> (büyük harf <code>T</code>: dış bağlantı). <code>grow</code> ise <code>t</code>, yani bu dosyaya yereldir.</li>
+              <li><code>malloc</code> ve <code>realloc</code> (<code>U</code>); bunları C kütüphanesi sağlar.</li>
+              <li><code>grow</code> <code>T</code> olur. Ad artık geneldir; kendi <code>grow</code> fonksiyonunu tanımlayan başka bir çeviri birimi çoklu tanım hatasına yol açar.</li>
+            </ol>
+          </details>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Kendin Dene: Kavramlar" data-section="Kendin Dene">
+          <p class="ds-deck__kicker">Kendin Dene</p>
+          <h2>Kendin Dene: Kavramlar</h2>
+          <ol class="ds-deck__small">
+            <li><code>gcc -lfoo main.c</code> neden başarısız olur da <code>gcc main.c -lfoo</code> çalışır?</li>
+            <li>Paylaşımlı kütüphane için <code>-fPIC</code> neden gereklidir?</li>
+            <li>Statik kütüphane paylaşımlı olana ne zaman tercih edilir?</li>
+            <li><code>make asan</code> ile derlenen bir program, eksik sanitizer fonksiyonları nedeniyle bağlama hatası veriyor. Sorun nedir?</li>
+          </ol>
+          <details class="ds-deck__answers">
+            <summary>Cevapları göster</summary>
+            <ol>
+              <li>Bağlayıcı soldan sağa çalışır ve bir kütüphaneden yalnızca o ana kadar tanımsız kalmış sembolleri çözen üyeleri alır. İlk sırada yazılan kütüphane, <code>main.o</code> henüz bir gereksinim bildirmeden incelenir; gereksinim ortaya çıktığında kütüphane geride kalmıştır.</li>
+              <li>Paylaşımlı kütüphane her süreçte farklı bir adrese yüklenebilir, bu yüzden kodu mutlak adres içeremez; konumdan bağımsız kod, program sayacına göre ya da bir dolaylı adresleme tablosu üzerinden erişir.</li>
+              <li>Tek dosya olarak dağıtım, boyuttan daha önemli olduğunda: tek başına dağıtılan bir araç ya da kütüphane kurulamayan sistemlerde çalışacak bir program.</li>
+              <li>Sanitizer seçenekleri yalnızca derleme adımına verilmiştir. <code>-fsanitize=…</code> <code>LDFLAGS</code> içinde de bulunmalıdır ki bağlama sanitizer çalışma zamanı kütüphanesini eklesin.</li>
+            </ol>
+          </details>
+        </section>
+
+        <!-- ============ ÖZET ============ -->
+        <section class="ds-deck__slide" data-title="Özet" data-section="Özet">
+          <p class="ds-deck__kicker">Özet</p>
+          <h2>Özet</h2>
+          <ul>
+            <li>Makefile kurallardan oluşur: hedef, önkoşullar ve sekmeyle başlayan tarif. Make yalnızca önkoşullarından <strong>eski</strong> olanı yeniden üretir.</li>
+            <li><code>-MMD -MP</code> ve <code>-include $(DEPS)</code> başlıkları grafiğe katar; bunlar olmadan başlık değişikliği <strong>bayat bir ikili dosya</strong> bırakır.</li>
+            <li>Adlandırılmış yapılandırmalar (<code>debug</code>, <code>release</code>, <code>asan</code>) araçlandırılmış derlemeyi olağanlaştırır; <code>-Werror</code> sürekli tümleştirmeye aittir.</li>
+            <li>CMake birden çok platform için derleme dosyaları üretir; önce Make öğrenilir.</li>
+            <li>Statik kütüphane programın <strong>içine kopyalanır</strong>; paylaşımlı kütüphane <strong>çalışma zamanında bulunur</strong> ve <code>-fPIC</code> gerektirir.</li>
+            <li>Bağlayıcı soldan sağa okur: <strong>kütüphaneler en sona</strong>.</li>
+            <li><code>nm</code>, <code>T</code>, <code>t</code> ve <code>U</code> ile bir dosyanın dışa açtığını, gizlediğini ve gereksindiğini gösterir.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Kaynaklar" data-section="Özet">
+          <p class="ds-deck__kicker">Özet</p>
+          <h2>Kaynaklar</h2>
+          <ul>
+            <li>ISO/IEC 9899:2018, <em>Programming languages — C</em> (C17), 6.2.2 “Linkages of identifiers”.</li>
+            <li>B. W. Kernighan ve D. M. Ritchie, <em>The C Programming Language</em>, 2. baskı, Prentice Hall, 1988.</li>
+            <li>K. N. King, <em>C Programming: A Modern Approach</em>, 2. baskı, W. W. Norton, 2008 (Bölüm 15: “Writing Large Programs”).</li>
+            <li>R. M. Stallman, R. McGrath ve P. D. Smith, <em>GNU Make Manual</em>, Free Software Foundation.</li>
+            <li>CMake belgeleri, Kitware (<code>cmake-buildsystem</code>).</li>
+            <li>R. E. Bryant ve D. R. O'Hallaron, <em>Computer Systems: A Programmer's Perspective</em>, 3. baskı, Pearson, 2016 (Bölüm 7: “Linking”).</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide ds-deck__slide--title" data-title="Son" data-section="">
+          <h1>Son</h1>
+          <div class="ds-deck__subtitle">Hafta 29: Program ve Kütüphane Derlemek</div>
+          <small>Sonraki sunum: <a href="Hafta_30_Fonksiyon_Isaretcileri.html">Hafta 30: Fonksiyon İşaretçileri, Geri Çağırma ve Genel Programlama</a> · <a href="../Hafta_29_Program_ve_Kutuphane_Derleme.html">Ders notu</a> · <a href="../Sozluk.html">Terim sözlüğü</a> · <a href="https://github.com/sercankulcu/programming-with-c/tree/main/week29_building_programs_and_libraries">Haftanın kodu</a></small>
+        </section>
+
+      </div>
+
+      <div class="ds-deck__bar">
+        <button class="ds-deck__button" type="button" id="ds-deck-prev" aria-label="Önceki slayt">←</button>
+        <span class="ds-deck__counter" id="ds-deck-counter">1 / 1</span>
+        <button class="ds-deck__button" type="button" id="ds-deck-next" aria-label="Sonraki slayt">→</button>
+        <span class="ds-deck__section" id="ds-deck-section">Sercan KÜLCÜ, Tüm hakları saklıdır.</span>
+        <select class="ds-deck__select" id="ds-deck-jump" aria-label="Slayta git"></select>
+        <button class="ds-deck__button" type="button" id="ds-deck-full" aria-label="Tam ekran">⛶</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../slides/deck/deck.js"></script>

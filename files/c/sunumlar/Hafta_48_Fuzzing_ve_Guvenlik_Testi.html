@@ -1,0 +1,710 @@
+---
+layout: without-sidebar
+title: "Hafta 48: Fuzzing ve Güvenlik Testi"
+permalink: /files/c/sunumlar/Hafta_48_Fuzzing_ve_Guvenlik_Testi.html
+excerpt: "C ile Programlama dersi Hafta 48 sunumu: libFuzzer ile kapsama güdümlü fuzzing, fuzz hedefi ve girdi kümesi, sanitizer'lar, çökmeleri küçültmek, tehdit modelleme ve bir ayrıştırıcıyı fuzzlamak."
+lang: tr
+hreflang:
+  tr: /files/c/sunumlar/Hafta_48_Fuzzing_ve_Guvenlik_Testi.html
+  en: /files/c/slides/Week_48_Fuzzing_and_Security_Testing.html
+seo_title: "Hafta 48: Fuzzing ve Güvenlik Testi · C ile Programlama Sunumu"
+og_image: https://sercankulcu.github.io/courses-pdfs/covers/programming-with-c.jpg
+resource: "Presentation"
+course:
+  name: "C ile Programlama"
+  url: "/teaching/programming-with-c/?lang=tr"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="../slides/deck/deck.css">
+<style>
+.ds-deck .c48-mono { font-family: ui-monospace, Consolas, monospace; }
+.ds-deck .ds-svg .c48-hot { fill: var(--ds-hot); stroke: var(--ds-accent); stroke-width: 2.5; }
+.ds-deck .ds-svg .c48-bad { fill: var(--ds-hot); stroke: var(--ds-bad); stroke-width: 2.5; }
+.ds-deck .ds-svg .c48-dim { opacity: .45; }
+.ds-deck .ds-svg .c48-dimline { opacity: .35; }
+.ds-deck .ds-svg path.c48-ahot { stroke: var(--ds-accent); stroke-width: 3; }
+.ds-deck .ds-svg polygon.c48-ahot { fill: var(--ds-accent); }
+.ds-deck .ds-svg .c48-acc { fill: var(--ds-accent); font-weight: 700; }
+.ds-deck .ds-svg .c48-badtxt { fill: var(--ds-bad); font-weight: 700; }
+.ds-deck .ds-svg .c48-wall { stroke: var(--ds-accent); stroke-width: 3; stroke-dasharray: 6 4; fill: none; }
+.ds-deck .ds-deck__slide pre.c48-con { border-style: dashed; background: var(--ds-surface-strong); font-size: 12.5px; line-height: 1.4; white-space: pre-wrap; }
+.ds-deck .c48-lbl { margin: 0 0 3px; color: var(--ds-muted); font-size: 12.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.ds-deck .c48-lbl code { text-transform: none; letter-spacing: 0; }
+.ds-deck .c48-gap { margin-top: 10px; }
+.ds-deck .c48-fig { display: flex; justify-content: center; margin: 6px 0 4px; }
+.ds-deck .c48-fig svg { width: 100%; height: auto; }
+.ds-deck .c48-steps .ds-deck__step { text-align: center; }
+.ds-deck .c48-steps .ds-deck__step svg { display: block; margin: 0 auto; width: 100%; height: auto; }
+.ds-deck .ds-deck__slide pre.c48-sm { font-size: 12.5px; line-height: 1.38; }
+.ds-deck .ds-deck__slide pre.c48-big { font-size: 15px; line-height: 1.5; }
+.ds-deck .ds-deck__slide pre.c48-xs { font-size: 11.5px; line-height: 1.34; }
+.ds-deck .ds-deck__slide pre.c48-mid { font-size: 13px; line-height: 1.42; }
+.ds-deck .ds-deck__two.c48-side { grid-template-columns: minmax(0, 1fr) 215px; }
+.ds-deck .c48-tbl td:first-child { white-space: nowrap; }
+.ds-deck .ds-trace.c48-trace { grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); }
+.ds-deck .ds-deck__slide .c48-trace pre.ds-trace__code { font-size: 11.5px; line-height: 1.34; max-height: 330px; }
+.ds-deck .ds-deck__card.c48-c { padding: 9px 12px; font-size: 15px; }
+.ds-deck .ds-deck__card.c48-c pre { margin-top: 6px; padding: 6px 8px; font-size: 11.5px; }
+.ds-deck .c48-ok { color: var(--ds-good); font-weight: 700; }
+.ds-deck .c48-no { color: var(--ds-bad); font-weight: 700; }
+</style>
+
+<div class="ds-deck" id="ds-deck" lang="tr">
+  <div class="ds-deck__screen" id="ds-deck-screen" tabindex="0" aria-roledescription="sunum" aria-label="Hafta 48: Fuzzing ve Güvenlik Testi sunumu">
+    <div class="ds-deck__stage" id="ds-deck-stage">
+      <div class="ds-deck__progress" aria-hidden="true"><span id="ds-deck-progress"></span></div>
+
+      <div class="ds-deck__viewport" aria-live="polite">
+
+        <!-- ============ BAŞLIK ============ -->
+        <section class="ds-deck__slide ds-deck__slide--title" data-title="Hafta 48: Fuzzing ve Güvenlik Testi" data-section="">
+          <h1>Hafta 48: Fuzzing ve Güvenlik Testi</h1>
+          <div class="ds-deck__subtitle">C ile Programlama</div>
+          <div class="ds-deck__agenda" aria-label="Haftanın içeriği">
+            <span>Fuzzing neden işe yarar</span><span>Hedef yazmak</span><span>Sanitizer'lar</span>
+            <span>Ayıklama ve küçültme</span><span>Tehdit modelleme</span><span>23. hafta ayrıştırıcısını fuzzlamak</span>
+          </div>
+          <small>Sercan KÜLCÜ · Giresun Üniversitesi</small>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Öğrenme Çıktıları" data-section="Giriş">
+          <p class="ds-deck__kicker">Giriş</p>
+          <h2>Öğrenme Çıktıları</h2>
+          <div class="ds-deck__grid ds-deck__grid--2">
+            <div class="ds-deck__card"><strong>Fuzz hedefi</strong><p>Bir libFuzzer hedefi yazmak ve kendi ayrıştırıcısına karşı çalıştırmak.</p></div>
+            <div class="ds-deck__card"><strong>Kapsama güdümü</strong><p>Kapsama güdümünün fuzzing'i rastgele girdi üretmekten neden daha etkili kıldığını açıklamak.</p></div>
+            <div class="ds-deck__card"><strong>Sanitizer'lar</strong><p>Hatalar fark edilmeden geçmesin, saptansın diye fuzzer'ı sanitizer'larla birleştirmek.</p></div>
+            <div class="ds-deck__card"><strong>Ayıklama</strong><p>Bir çökmeyi ayıklamak ve ona yol açan girdiyi küçültmek.</p></div>
+            <div class="ds-deck__card"><strong>Tehdit modelleme</strong><p>Bir C programı için tehdit modeli çıkarmak ve programı ortaya çıkan listeye göre gözden geçirmek.</p></div>
+            <div class="ds-deck__card"><strong>Kod</strong><p>Bu haftanın programları ve deneyleri: <a href="https://github.com/sercankulcu/programming-with-c/tree/main/week48_fuzzing_and_security_testing">week48 klasörü</a> (Makefile ile).</p></div>
+          </div>
+          <p class="ds-deck__foot">Slaytlardaki libFuzzer, AFL++ ve AddressSanitizer raporları ders notundan alınmıştır (Linux, Clang). Ayrıştırıcının kendisi derlenip çalıştırılarak gösterilen her değer denetlendi.</p>
+        </section>
+
+        <!-- ============ FUZZING NEDEN İŞE YARAR ============ -->
+        <section class="ds-deck__slide" data-title="Rastgele Girdi Yetmez" data-section="Fuzzing Neden İşe Yarar">
+          <p class="ds-deck__kicker">Fuzzing Neden İşe Yarar</p>
+          <h2>Rastgele Girdi Yetmez</h2>
+          <ul>
+            <li>Yazılan testler, akla gelen girdileri denetler. Fuzzer ise akla gelmeyen milyonlarca girdi üretir.</li>
+            <li><strong>Yalnızca rastgele girdi üretmek neredeyse işe yaramaz</strong>: geçerli bir dosya başlığının rastgele üretilme olasılığı ihmal edilebilecek kadar küçüktür; saf bir fuzzer'ın girdilerinin neredeyse tamamı ilk denetimde reddedilir.</li>
+            <li><strong>Kapsama güdümlü fuzzing</strong>: program, fuzzer bir girdinin hangi dallara ulaştığını görebilsin diye araçlandırılır. Yeni koda ulaşan girdi saklanır ve daha fazla değiştirilir; ulaşamayan girdi atılır.</li>
+            <li>Sonuçta fuzzer, girdi biçimi kendisine söylenmeden bu biçimi öğrenen bir arama yapar.</li>
+          </ul>
+          <div class="ds-deck__callout">Fuzzing, kapsamlı test takımları bulunan OpenSSL'de, SQLite'ta ve Linux çekirdeğinde bu nedenle binlerce hata bulmuştur. Testler yazarın beklediği durumları kodlar; fuzzer ise yazarın beklemediği durumları araştırır.</div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Fuzzing Döngüsü" data-section="Fuzzing Neden İşe Yarar">
+          <p class="ds-deck__kicker">Fuzzing Neden İşe Yarar · Adım adım</p>
+          <h2>Fuzzing Döngüsü</h2>
+          <div class="ds-deck__steps c48-steps">
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 210" role="img" aria-label="Kapsama güdümlü fuzzing döngüsü: girdi kümesinden bir girdi seçilir, değiştirilir, araçlandırılmış hedefte çalıştırılır; yeni kapsama getiren girdi kümeye eklenir, getirmeyen atılır, çökme bir dosyaya yazılır" style="max-width:700px"><rect class="box c48-hot" x="10" y="60" width="150" height="60" rx="10"/><text class="txt" x="85" y="86" text-anchor="middle">girdi kümesi</text><text class="lbl c48-mono" x="85" y="106" text-anchor="middle">corpus/</text><rect class="box" x="190" y="60" width="150" height="60" rx="10"/><text class="txt" x="265" y="86" text-anchor="middle">seç + değiştir</text><text class="lbl c48-mono" x="265" y="106" text-anchor="middle">mutasyon</text><rect class="box" x="370" y="60" width="150" height="60" rx="10"/><text class="txt" x="445" y="86" text-anchor="middle">hedefi çalıştır</text><text class="lbl c48-mono" x="445" y="106" text-anchor="middle">ASan + UBSan</text><rect class="box" x="550" y="60" width="150" height="60" rx="10"/><text class="txt" x="625" y="86" text-anchor="middle">yeni kapsama?</text><text class="lbl c48-mono" x="625" y="106" text-anchor="middle">dal sayaçları</text><path class="line c48-a" d="M161 90 L182 90"/><polygon class="ah c48-a" points="189,90 181,85.5 181,94.5"/><path class="line c48-a" d="M341 90 L362 90"/><polygon class="ah c48-a" points="369,90 361,85.5 361,94.5"/><path class="line c48-a" d="M521 90 L542 90"/><polygon class="ah c48-a" points="549,90 541,85.5 541,94.5"/><path class="line c48-a" d="M625 121 L625 150 L85 150 L85 128"/><polygon class="ah c48-a" points="85,121 80.5,129 89.5,129"/><text class="lbl" x="355" y="143" text-anchor="middle">evet: sakla</text><path class="line c48-a" d="M625 59 L625 30"/><polygon class="ah c48-a" points="625,22 620.5,31 629.5,31"/><text class="lbl" x="636" y="30">hayır: at</text><path class="line c48-a" d="M445 121 L445 165"/><polygon class="ah c48-a" points="445,172 440.5,164 449.5,164"/><rect class="box" x="380" y="172" width="130" height="34" rx="8"/><text class="lbl c48-mono" x="445" y="194" text-anchor="middle">crash-&lt;hash&gt;</text><text class="lbl" x="520" y="194">çökme</text></svg><p class="ds-deck__stepnote"><b>Girdi kümesi</b> başlangıç girdileriyle, yani geçerli örneklerle ya da boş olarak başlar.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 210" role="img" aria-label="Kapsama güdümlü fuzzing döngüsü: girdi kümesinden bir girdi seçilir, değiştirilir, araçlandırılmış hedefte çalıştırılır; yeni kapsama getiren girdi kümeye eklenir, getirmeyen atılır, çökme bir dosyaya yazılır" style="max-width:700px"><rect class="box" x="10" y="60" width="150" height="60" rx="10"/><text class="txt" x="85" y="86" text-anchor="middle">girdi kümesi</text><text class="lbl c48-mono" x="85" y="106" text-anchor="middle">corpus/</text><rect class="box c48-hot" x="190" y="60" width="150" height="60" rx="10"/><text class="txt" x="265" y="86" text-anchor="middle">seç + değiştir</text><text class="lbl c48-mono" x="265" y="106" text-anchor="middle">mutasyon</text><rect class="box" x="370" y="60" width="150" height="60" rx="10"/><text class="txt" x="445" y="86" text-anchor="middle">hedefi çalıştır</text><text class="lbl c48-mono" x="445" y="106" text-anchor="middle">ASan + UBSan</text><rect class="box" x="550" y="60" width="150" height="60" rx="10"/><text class="txt" x="625" y="86" text-anchor="middle">yeni kapsama?</text><text class="lbl c48-mono" x="625" y="106" text-anchor="middle">dal sayaçları</text><path class="line c48-a c48-ahot" d="M161 90 L182 90"/><polygon class="ah c48-a c48-ahot" points="189,90 181,85.5 181,94.5"/><path class="line c48-a" d="M341 90 L362 90"/><polygon class="ah c48-a" points="369,90 361,85.5 361,94.5"/><path class="line c48-a" d="M521 90 L542 90"/><polygon class="ah c48-a" points="549,90 541,85.5 541,94.5"/><path class="line c48-a" d="M625 121 L625 150 L85 150 L85 128"/><polygon class="ah c48-a" points="85,121 80.5,129 89.5,129"/><text class="lbl" x="355" y="143" text-anchor="middle">evet: sakla</text><path class="line c48-a" d="M625 59 L625 30"/><polygon class="ah c48-a" points="625,22 620.5,31 629.5,31"/><text class="lbl" x="636" y="30">hayır: at</text><path class="line c48-a" d="M445 121 L445 165"/><polygon class="ah c48-a" points="445,172 440.5,164 449.5,164"/><rect class="box" x="380" y="172" width="130" height="34" rx="8"/><text class="lbl c48-mono" x="445" y="194" text-anchor="middle">crash-&lt;hash&gt;</text><text class="lbl" x="520" y="194">çökme</text></svg><p class="ds-deck__stepnote">Bir girdi seçilir ve <b>mutasyona</b> uğratılır: baytlar değiştirilir, eklenir, silinir ya da başka bir girdiyle birleştirilir.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 210" role="img" aria-label="Kapsama güdümlü fuzzing döngüsü: girdi kümesinden bir girdi seçilir, değiştirilir, araçlandırılmış hedefte çalıştırılır; yeni kapsama getiren girdi kümeye eklenir, getirmeyen atılır, çökme bir dosyaya yazılır" style="max-width:700px"><rect class="box" x="10" y="60" width="150" height="60" rx="10"/><text class="txt" x="85" y="86" text-anchor="middle">girdi kümesi</text><text class="lbl c48-mono" x="85" y="106" text-anchor="middle">corpus/</text><rect class="box" x="190" y="60" width="150" height="60" rx="10"/><text class="txt" x="265" y="86" text-anchor="middle">seç + değiştir</text><text class="lbl c48-mono" x="265" y="106" text-anchor="middle">mutasyon</text><rect class="box c48-hot" x="370" y="60" width="150" height="60" rx="10"/><text class="txt" x="445" y="86" text-anchor="middle">hedefi çalıştır</text><text class="lbl c48-mono" x="445" y="106" text-anchor="middle">ASan + UBSan</text><rect class="box" x="550" y="60" width="150" height="60" rx="10"/><text class="txt" x="625" y="86" text-anchor="middle">yeni kapsama?</text><text class="lbl c48-mono" x="625" y="106" text-anchor="middle">dal sayaçları</text><path class="line c48-a" d="M161 90 L182 90"/><polygon class="ah c48-a" points="189,90 181,85.5 181,94.5"/><path class="line c48-a c48-ahot" d="M341 90 L362 90"/><polygon class="ah c48-a c48-ahot" points="369,90 361,85.5 361,94.5"/><path class="line c48-a" d="M521 90 L542 90"/><polygon class="ah c48-a" points="549,90 541,85.5 541,94.5"/><path class="line c48-a" d="M625 121 L625 150 L85 150 L85 128"/><polygon class="ah c48-a" points="85,121 80.5,129 89.5,129"/><text class="lbl" x="355" y="143" text-anchor="middle">evet: sakla</text><path class="line c48-a" d="M625 59 L625 30"/><polygon class="ah c48-a" points="625,22 620.5,31 629.5,31"/><text class="lbl" x="636" y="30">hayır: at</text><path class="line c48-a" d="M445 121 L445 165"/><polygon class="ah c48-a" points="445,172 440.5,164 449.5,164"/><rect class="box" x="380" y="172" width="130" height="34" rx="8"/><text class="lbl c48-mono" x="445" y="194" text-anchor="middle">crash-&lt;hash&gt;</text><text class="lbl" x="520" y="194">çökme</text></svg><p class="ds-deck__stepnote">Hedef yeni girdiyle çalıştırılır. Hedef, kapsama araçlandırması ve sanitizer'larla derlenmiştir.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 210" role="img" aria-label="Kapsama güdümlü fuzzing döngüsü: girdi kümesinden bir girdi seçilir, değiştirilir, araçlandırılmış hedefte çalıştırılır; yeni kapsama getiren girdi kümeye eklenir, getirmeyen atılır, çökme bir dosyaya yazılır" style="max-width:700px"><rect class="box" x="10" y="60" width="150" height="60" rx="10"/><text class="txt" x="85" y="86" text-anchor="middle">girdi kümesi</text><text class="lbl c48-mono" x="85" y="106" text-anchor="middle">corpus/</text><rect class="box" x="190" y="60" width="150" height="60" rx="10"/><text class="txt" x="265" y="86" text-anchor="middle">seç + değiştir</text><text class="lbl c48-mono" x="265" y="106" text-anchor="middle">mutasyon</text><rect class="box" x="370" y="60" width="150" height="60" rx="10"/><text class="txt" x="445" y="86" text-anchor="middle">hedefi çalıştır</text><text class="lbl c48-mono" x="445" y="106" text-anchor="middle">ASan + UBSan</text><rect class="box c48-hot" x="550" y="60" width="150" height="60" rx="10"/><text class="txt" x="625" y="86" text-anchor="middle">yeni kapsama?</text><text class="lbl c48-mono" x="625" y="106" text-anchor="middle">dal sayaçları</text><path class="line c48-a" d="M161 90 L182 90"/><polygon class="ah c48-a" points="189,90 181,85.5 181,94.5"/><path class="line c48-a" d="M341 90 L362 90"/><polygon class="ah c48-a" points="369,90 361,85.5 361,94.5"/><path class="line c48-a c48-ahot" d="M521 90 L542 90"/><polygon class="ah c48-a c48-ahot" points="549,90 541,85.5 541,94.5"/><path class="line c48-a c48-ahot" d="M625 121 L625 150 L85 150 L85 128"/><polygon class="ah c48-a c48-ahot" points="85,121 80.5,129 89.5,129"/><text class="lbl c48-acc" x="355" y="143" text-anchor="middle">evet: sakla</text><path class="line c48-a" d="M625 59 L625 30"/><polygon class="ah c48-a" points="625,22 620.5,31 629.5,31"/><text class="lbl" x="636" y="30">hayır: at</text><path class="line c48-a" d="M445 121 L445 165"/><polygon class="ah c48-a" points="445,172 440.5,164 449.5,164"/><rect class="box" x="380" y="172" width="130" height="34" rx="8"/><text class="lbl c48-mono" x="445" y="194" text-anchor="middle">crash-&lt;hash&gt;</text><text class="lbl" x="520" y="194">çökme</text></svg><p class="ds-deck__stepnote">Dal sayaçları önceki hiçbir girdinin ulaşmadığı bir kodu gösterir: girdi kümeye <b>eklenir</b> ve daha sonra yeniden değiştirilir.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 210" role="img" aria-label="Kapsama güdümlü fuzzing döngüsü: girdi kümesinden bir girdi seçilir, değiştirilir, araçlandırılmış hedefte çalıştırılır; yeni kapsama getiren girdi kümeye eklenir, getirmeyen atılır, çökme bir dosyaya yazılır" style="max-width:700px"><rect class="box" x="10" y="60" width="150" height="60" rx="10"/><text class="txt" x="85" y="86" text-anchor="middle">girdi kümesi</text><text class="lbl c48-mono" x="85" y="106" text-anchor="middle">corpus/</text><rect class="box" x="190" y="60" width="150" height="60" rx="10"/><text class="txt" x="265" y="86" text-anchor="middle">seç + değiştir</text><text class="lbl c48-mono" x="265" y="106" text-anchor="middle">mutasyon</text><rect class="box" x="370" y="60" width="150" height="60" rx="10"/><text class="txt" x="445" y="86" text-anchor="middle">hedefi çalıştır</text><text class="lbl c48-mono" x="445" y="106" text-anchor="middle">ASan + UBSan</text><rect class="box c48-hot" x="550" y="60" width="150" height="60" rx="10"/><text class="txt" x="625" y="86" text-anchor="middle">yeni kapsama?</text><text class="lbl c48-mono" x="625" y="106" text-anchor="middle">dal sayaçları</text><path class="line c48-a" d="M161 90 L182 90"/><polygon class="ah c48-a" points="189,90 181,85.5 181,94.5"/><path class="line c48-a" d="M341 90 L362 90"/><polygon class="ah c48-a" points="369,90 361,85.5 361,94.5"/><path class="line c48-a c48-ahot" d="M521 90 L542 90"/><polygon class="ah c48-a c48-ahot" points="549,90 541,85.5 541,94.5"/><path class="line c48-a" d="M625 121 L625 150 L85 150 L85 128"/><polygon class="ah c48-a" points="85,121 80.5,129 89.5,129"/><text class="lbl" x="355" y="143" text-anchor="middle">evet: sakla</text><path class="line c48-a c48-ahot" d="M625 59 L625 30"/><polygon class="ah c48-a c48-ahot" points="625,22 620.5,31 629.5,31"/><text class="lbl c48-acc" x="636" y="30">hayır: at</text><path class="line c48-a" d="M445 121 L445 165"/><polygon class="ah c48-a" points="445,172 440.5,164 449.5,164"/><rect class="box" x="380" y="172" width="130" height="34" rx="8"/><text class="lbl c48-mono" x="445" y="194" text-anchor="middle">crash-&lt;hash&gt;</text><text class="lbl" x="520" y="194">çökme</text></svg><p class="ds-deck__stepnote">Yeni bir koda ulaşılmadıysa girdi <b>atılır</b>. Yinelemelerin çoğu burada, saniyede binlerce kez biter.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 210" role="img" aria-label="Kapsama güdümlü fuzzing döngüsü: girdi kümesinden bir girdi seçilir, değiştirilir, araçlandırılmış hedefte çalıştırılır; yeni kapsama getiren girdi kümeye eklenir, getirmeyen atılır, çökme bir dosyaya yazılır" style="max-width:700px"><rect class="box" x="10" y="60" width="150" height="60" rx="10"/><text class="txt" x="85" y="86" text-anchor="middle">girdi kümesi</text><text class="lbl c48-mono" x="85" y="106" text-anchor="middle">corpus/</text><rect class="box" x="190" y="60" width="150" height="60" rx="10"/><text class="txt" x="265" y="86" text-anchor="middle">seç + değiştir</text><text class="lbl c48-mono" x="265" y="106" text-anchor="middle">mutasyon</text><rect class="box" x="370" y="60" width="150" height="60" rx="10"/><text class="txt" x="445" y="86" text-anchor="middle">hedefi çalıştır</text><text class="lbl c48-mono" x="445" y="106" text-anchor="middle">ASan + UBSan</text><rect class="box" x="550" y="60" width="150" height="60" rx="10"/><text class="txt" x="625" y="86" text-anchor="middle">yeni kapsama?</text><text class="lbl c48-mono" x="625" y="106" text-anchor="middle">dal sayaçları</text><path class="line c48-a" d="M161 90 L182 90"/><polygon class="ah c48-a" points="189,90 181,85.5 181,94.5"/><path class="line c48-a" d="M341 90 L362 90"/><polygon class="ah c48-a" points="369,90 361,85.5 361,94.5"/><path class="line c48-a" d="M521 90 L542 90"/><polygon class="ah c48-a" points="549,90 541,85.5 541,94.5"/><path class="line c48-a" d="M625 121 L625 150 L85 150 L85 128"/><polygon class="ah c48-a" points="85,121 80.5,129 89.5,129"/><text class="lbl" x="355" y="143" text-anchor="middle">evet: sakla</text><path class="line c48-a" d="M625 59 L625 30"/><polygon class="ah c48-a" points="625,22 620.5,31 629.5,31"/><text class="lbl" x="636" y="30">hayır: at</text><path class="line c48-a c48-ahot" d="M445 121 L445 165"/><polygon class="ah c48-a c48-ahot" points="445,172 440.5,164 449.5,164"/><rect class="box c48-bad" x="380" y="172" width="130" height="34" rx="8"/><text class="lbl c48-mono" x="445" y="194" text-anchor="middle">crash-&lt;hash&gt;</text><text class="lbl c48-acc" x="520" y="194">çökme</text></svg><p class="ds-deck__stepnote">Bir çökme, takılma ya da sanitizer raporu: girdi incelenmek üzere <code>crash-&lt;hash&gt;</code> dosyasına yazılır.</p></div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Biçimi Öğrenmek" data-section="Fuzzing Neden İşe Yarar">
+          <p class="ds-deck__kicker">Fuzzing Neden İşe Yarar · Adım adım</p>
+          <h2>Biçimi Kendisine Söylenmeden Öğrenmek</h2>
+          <p class="ds-deck__small">Sırasıyla sihirli sayıyı, başlığı ve gövdeyi denetleyen bir ayrıştırıcı.</p>
+          <div class="ds-deck__steps c48-steps">
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 150" role="img" aria-label="Ayrıştırıcının denetim basamakları: sihirli sayı, başlık, gövde, hata; girdinin ulaştığı basamaklar işaretlidir" style="max-width:700px"><text class="lbl" x="10" y="20">girdi</text><text class="txt c48-mono" x="10" y="42">"AAAA"</text><rect class="box c48-hot" x="10" y="62" width="100" height="40" rx="8"/><text class="txt" x="60" y="87" text-anchor="middle">sihirli sayı?</text><rect class="box c48-dim" x="132" y="62" width="100" height="40" rx="8"/><text class="txt" x="182" y="87" text-anchor="middle">başlık?</text><path class="line c48-dimline" d="M111 82 L124 82"/><polygon class="ah c48-dimline" points="131,82 123,77.5 123,86.5"/><rect class="box c48-dim" x="254" y="62" width="100" height="40" rx="8"/><text class="txt" x="304" y="87" text-anchor="middle">gövde?</text><path class="line c48-dimline" d="M233 82 L246 82"/><polygon class="ah c48-dimline" points="253,82 245,77.5 245,86.5"/><rect class="box c48-dim" x="376" y="62" width="100" height="40" rx="8"/><text class="txt" x="426" y="87" text-anchor="middle">hata</text><path class="line c48-dimline" d="M355 82 L368 82"/><polygon class="ah c48-dimline" points="375,82 367,77.5 367,86.5"/><text class="lbl " x="10" y="130">ilk denetimde reddedildi: atıldı</text><rect class="box-empty" x="520" y="10" width="190" height="130" rx="10"/><text class="lbl" x="615" y="30" text-anchor="middle">girdi kümesi</text><text class="lbl" x="615" y="80" text-anchor="middle">boş</text></svg><p class="ds-deck__stepnote">Rastgele baytlar ilk denetimde reddedilir. Yalnızca rastgele girdi üreten bir fuzzer'ın girdileri burada elenir.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 150" role="img" aria-label="Ayrıştırıcının denetim basamakları: sihirli sayı, başlık, gövde, hata; girdinin ulaştığı basamaklar işaretlidir" style="max-width:700px"><text class="lbl" x="10" y="20">girdi</text><text class="txt c48-mono" x="10" y="42">"CREC"</text><rect class="box c48-hot" x="10" y="62" width="100" height="40" rx="8"/><text class="txt" x="60" y="87" text-anchor="middle">sihirli sayı?</text><rect class="box c48-hot" x="132" y="62" width="100" height="40" rx="8"/><text class="txt" x="182" y="87" text-anchor="middle">başlık?</text><path class="line" d="M111 82 L124 82"/><polygon class="ah" points="131,82 123,77.5 123,86.5"/><rect class="box c48-dim" x="254" y="62" width="100" height="40" rx="8"/><text class="txt" x="304" y="87" text-anchor="middle">gövde?</text><path class="line c48-dimline" d="M233 82 L246 82"/><polygon class="ah c48-dimline" points="253,82 245,77.5 245,86.5"/><rect class="box c48-dim" x="376" y="62" width="100" height="40" rx="8"/><text class="txt" x="426" y="87" text-anchor="middle">hata</text><path class="line c48-dimline" d="M355 82 L368 82"/><polygon class="ah c48-dimline" points="375,82 367,77.5 367,86.5"/><text class="lbl c48-acc" x="10" y="130">yeni koda ulaştı: saklandı</text><rect class="box-empty" x="520" y="10" width="190" height="130" rx="10"/><text class="lbl" x="615" y="30" text-anchor="middle">girdi kümesi</text><text class="txt c48-mono c48-acc" x="615" y="60" text-anchor="middle">CREC</text></svg><p class="ds-deck__stepnote">Bu girdi, önceki hiçbir girdinin ulaşmadığı bir dala ulaştığı için saklanır. Saklanma nedeni, fuzzer'a geçerli başlığın söylenmesi değil, kapsama sayacının değişmesidir.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 150" role="img" aria-label="Ayrıştırıcının denetim basamakları: sihirli sayı, başlık, gövde, hata; girdinin ulaştığı basamaklar işaretlidir" style="max-width:700px"><text class="lbl" x="10" y="20">girdi</text><text class="txt c48-mono" x="10" y="42">"CREC\x01"</text><rect class="box c48-hot" x="10" y="62" width="100" height="40" rx="8"/><text class="txt" x="60" y="87" text-anchor="middle">sihirli sayı?</text><rect class="box c48-hot" x="132" y="62" width="100" height="40" rx="8"/><text class="txt" x="182" y="87" text-anchor="middle">başlık?</text><path class="line" d="M111 82 L124 82"/><polygon class="ah" points="131,82 123,77.5 123,86.5"/><rect class="box c48-hot" x="254" y="62" width="100" height="40" rx="8"/><text class="txt" x="304" y="87" text-anchor="middle">gövde?</text><path class="line" d="M233 82 L246 82"/><polygon class="ah" points="253,82 245,77.5 245,86.5"/><rect class="box c48-dim" x="376" y="62" width="100" height="40" rx="8"/><text class="txt" x="426" y="87" text-anchor="middle">hata</text><path class="line c48-dimline" d="M355 82 L368 82"/><polygon class="ah c48-dimline" points="375,82 367,77.5 367,86.5"/><text class="lbl c48-acc" x="10" y="130">yeni koda ulaştı: saklandı</text><rect class="box-empty" x="520" y="10" width="190" height="130" rx="10"/><text class="lbl" x="615" y="30" text-anchor="middle">girdi kümesi</text><text class="txt c48-mono" x="615" y="60" text-anchor="middle">CREC</text><text class="txt c48-mono c48-acc" x="615" y="86" text-anchor="middle">CREC\x01</text></svg><p class="ds-deck__stepnote">Saklanan girdinin bir mutasyonu başlık denetimini geçer, yeni koda ulaşır ve o da saklanır.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 150" role="img" aria-label="Ayrıştırıcının denetim basamakları: sihirli sayı, başlık, gövde, hata; girdinin ulaştığı basamaklar işaretlidir" style="max-width:700px"><text class="lbl" x="10" y="20">girdi</text><text class="txt c48-mono" x="10" y="42">"CREC\x01\xff\xff\xff\xff"</text><rect class="box c48-hot" x="10" y="62" width="100" height="40" rx="8"/><text class="txt" x="60" y="87" text-anchor="middle">sihirli sayı?</text><rect class="box c48-hot" x="132" y="62" width="100" height="40" rx="8"/><text class="txt" x="182" y="87" text-anchor="middle">başlık?</text><path class="line" d="M111 82 L124 82"/><polygon class="ah" points="131,82 123,77.5 123,86.5"/><rect class="box c48-hot" x="254" y="62" width="100" height="40" rx="8"/><text class="txt" x="304" y="87" text-anchor="middle">gövde?</text><path class="line" d="M233 82 L246 82"/><polygon class="ah" points="253,82 245,77.5 245,86.5"/><rect class="box c48-bad" x="376" y="62" width="100" height="40" rx="8"/><text class="txt" x="426" y="87" text-anchor="middle">hata</text><path class="line" d="M355 82 L368 82"/><polygon class="ah" points="375,82 367,77.5 367,86.5"/><text class="lbl c48-badtxt" x="10" y="130">tahsis taşması: ÇÖKME</text><rect class="box-empty" x="520" y="10" width="190" height="130" rx="10"/><text class="lbl" x="615" y="30" text-anchor="middle">girdi kümesi</text><text class="txt c48-mono" x="615" y="60" text-anchor="middle">CREC</text><text class="txt c48-mono" x="615" y="86" text-anchor="middle">CREC\x01</text></svg><p class="ds-deck__stepnote">Birkaç mutasyon sonra uzunluk alanına ulaşılır ve çok büyük bir uzunluk bellek ayırmayı taşırır: çökme. Her adım, işe yaramış bir girdinin küçük bir mutasyonudur.</p></div>
+          </div>
+          <p class="ds-deck__foot">Fuzzer, bir insanın belirtmesi bir öğleden sonra süren bir dosya biçimini dakikalar içinde keşfedebilir; sonra biçimin uç durumlarını bir insandan çok daha sabırla sınar.</p>
+        </section>
+
+        <!-- ============ HEDEF YAZMAK ============ -->
+        <section class="ds-deck__slide" data-title="libFuzzer Hedefi" data-section="Hedef Yazmak">
+          <p class="ds-deck__kicker">Hedef Yazmak</p>
+          <h2>libFuzzer Hedefi</h2>
+          <p class="ds-deck__small">libFuzzer, Clang ile birlikte gelir ve tek bir fonksiyona ihtiyaç duyar:</p>
+<pre class="c48-big"><span class="kw">#include</span> &lt;stdint.h&gt;
+<span class="kw">#include</span> &lt;stddef.h&gt;
+
+<span class="kw">int</span> LLVMFuzzerTestOneInput(<span class="kw">const</span> <span class="kw">uint8_t</span> *data, <span class="kw">size_t</span> size)
+{
+    parse_thing(data, size);      <span class="cm">/* the code under test */</span>
+    <span class="kw">return</span> 0;                     <span class="cm">/* non-zero is reserved */</span>
+}</pre>
+<pre class="sh c48-gap">clang -g -O1 -fsanitize=fuzzer,address,undefined \
+      -o fuzz_parser fuzz_parser.c parser.c
+./fuzz_parser corpus/ -max_len=4096</pre>
+          <ul class="ds-deck__small c48-gap">
+            <li>Bu tek komut programı araçlandırmayla derler, fuzzing motorunu bağlar ve çalıştırır. Hedefte <strong><code>main</code> bulunmaz</strong>: motor hedefi her girdi için bir kez çağırır.</li>
+            <li><code>data</code> NUL ile sonlanmaz; tek sınır <code>size</code> değeridir.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="İyi Bir Hedefin Özellikleri" data-section="Hedef Yazmak">
+          <p class="ds-deck__kicker">Hedef Yazmak</p>
+          <h2>İyi Bir Hedefin Özellikleri</h2>
+          <table class="ds-deck__table c48-tbl">
+            <thead><tr><th>İyi bir hedef</th><th>Neden</th></tr></thead>
+            <tbody>
+              <tr><td>Belirlenimcidir</td><td>Aynı girdi aynı sonucu vermelidir, yoksa çökmeler yeniden üretilemez</td></tr>
+              <tr><td>Hızlıdır</td><td>Verim çok önemlidir; saniyede binlerce çalıştırma hedeflenmelidir</td></tr>
+              <tr><td>Genel duruma dokunmaz</td><td>Bir yineleme sonrakini etkilememelidir</td></tr>
+              <tr><td>Ayırdığını serbest bırakır</td><td>Aksi hâlde sızıntı algılayıcısı her girdide tetiklenir</td></tr>
+              <tr><td>Tek bir giriş noktasını çalıştırır</td><td>Birkaç hedef, dallanan tek bir hedeften iyidir</td></tr>
+            </tbody>
+          </table>
+          <div class="ds-deck__callout">Hedefin içinde zamandan, rastgelelikten, ağdan ve dosya sisteminden kaçınılır. Sınanan kod bunlara ihtiyaç duyuyorsa fuzz derlemesinde yerlerine taslak (stub) konur.</div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Başlangıç Girdi Kümesi ve Sözlük" data-section="Hedef Yazmak">
+          <p class="ds-deck__kicker">Hedef Yazmak</p>
+          <h2>Başlangıç Girdi Kümesi ve Sözlük</h2>
+          <p class="ds-deck__small">Fuzzer boş bir girdi kümesiyle değil, geçerli örneklerle başlatılır:</p>
+<pre class="sh">mkdir corpus
+printf 'timeout = 30\nname = server\n' &gt; corpus/valid.conf
+printf '# comment only\n'              &gt; corpus/comment.conf
+printf ''                              &gt; corpus/empty.conf</pre>
+          <ul class="ds-deck__small c48-gap">
+            <li>Başlangıç girdileri, fuzzer'ın biçimi baştan keşfetmesini gereksiz kılar.</li>
+            <li>Bilinen uç durumlar da eklenir: boş girdi, en büyük boyut, her isteğe bağlı alanın hem var hem yok olduğu girdiler.</li>
+            <li>Bir sözlük, mutasyon yapan bileşene denenecek anahtar sözcükleri verir:</li>
+          </ul>
+<pre class="sh">kw1="timeout"
+kw2="name"
+kw3="="
+./fuzz_parser corpus/ -dict=parser.dict</pre>
+          <p class="ds-deck__foot">İlk üç satır <code>parser.dict</code> dosyasının içeriğidir.</p>
+        </section>
+
+        <!-- ============ SANITIZER'LAR ============ -->
+        <section class="ds-deck__slide" data-title="Sanitizer Olmadan Fuzzing" data-section="Sanitizer'lar">
+          <p class="ds-deck__kicker">Sanitizer'lar</p>
+          <h2>Sanitizer Olmadan Fuzzing Neredeyse Hiçbir Şey Bulmaz</h2>
+          <ul class="ds-deck__small">
+            <li>Fuzzer çökmeleri, takılmaları ve onaylama hatalarını saptar. C'deki bellek hatalarının çoğu bunların hiçbirine yol açmaz: 20. haftadaki sessiz bozulma, yanlış bir sonuç üreterek sonuna kadar çalışır.</li>
+            <li>Sanitizer'lar bu sessiz kusurları anında görülebilen hatalara dönüştürür:</li>
+          </ul>
+          <table class="ds-deck__table c48-tbl">
+            <thead><tr><th>Bayrak</th><th>Çökmeye dönüştürdüğü</th></tr></thead>
+            <tbody>
+              <tr><td><code>-fsanitize=address</code></td><td>Taşmalar, serbest bırakıldıktan sonra kullanım, çift serbest bırakma, sızıntılar</td></tr>
+              <tr><td><code>-fsanitize=undefined</code></td><td>İşaretli taşma, hatalı kaydırmalar, hizasız erişim</td></tr>
+              <tr><td><code>-fsanitize=memory</code></td><td>Başlatılmamış okumalar (ayrı derleme)</td></tr>
+            </tbody>
+          </table>
+          <div class="ds-deck__callout">Girdileri fuzzer üretir, hataları sanitizer'lar saptar; ikisi de tek başına yeterli değildir. Bir değişmezi ifade eden <code>assert</code> da bir mantık hatasını bulunabilir hâle getirir; fuzz hedefinin <code>NDEBUG</code> tanımlanmadan derlenmesinin nedeni budur.</div>
+        </section>
+
+        <!-- ============ AYIKLAMA VE KÜÇÜLTME ============ -->
+        <section class="ds-deck__slide" data-title="Yeniden Üretmek, Küçültmek, Saklamak" data-section="Ayıklama ve Küçültme">
+          <p class="ds-deck__kicker">Ayıklama ve Küçültme</p>
+          <h2>Yeniden Üretmek, Küçültmek, Saklamak</h2>
+          <div class="ds-deck__grid ds-deck__grid--3">
+            <div class="ds-deck__card c48-c"><span class="ds-deck__tag">1</span><strong>Yeniden üretmek</strong>libFuzzer girdiyi <code>crash-&lt;hash&gt;</code> dosyasına yazar. Dosya verilince yalnızca o girdi yeniden çalıştırılır.</div>
+            <div class="ds-deck__card c48-c"><span class="ds-deck__tag">2</span><strong>Küçültmek</strong>4000 baytlık girdi nedeni göstermez. Çökme sürdükçe baytlar çıkarılır.</div>
+            <div class="ds-deck__card c48-c"><span class="ds-deck__tag">3</span><strong>Saklamak</strong>Girdi kalıcı bir teste dönüştürülür; test takımı dizindeki her dosyayı yeniden oynatır.</div>
+          </div>
+<pre class="sh c48-sm c48-gap">./fuzz_parser crash-a1b2c3d4              # replays that one input
+xxd crash-a1b2c3d4 | head
+
+./fuzz_parser -minimize_crash=1 -runs=100000 crash-a1b2c3d4
+
+cp crash-a1b2c3d4 tests/regressions/overflow-in-length-field
+# the test suite replays every file in that directory</pre>
+          <ul class="ds-deck__small c48-gap">
+            <li>Küçültme, 43. haftadaki ikili aramanın sürüm geçmişine değil girdi verisine uygulanmasıdır. Dört bin bayt genellikle birkaç düzine bayta iner ve kusur çoğunlukla açıkça görülür.</li>
+            <li>Fuzzer'ın aynı hatayı ikinci kez bulması makine zamanının boşa harcanmasıdır. Geçmiş çökmelerin girdi kümesi, onları düzelten kod kadar değerlidir.</li>
+          </ul>
+        </section>
+
+        <!-- ============ TEHDİT MODELLEME ============ -->
+        <section class="ds-deck__slide" data-title="Dört Soru" data-section="Tehdit Modelleme">
+          <p class="ds-deck__kicker">Tehdit Modelleme</p>
+          <h2>Kod Yazılmadan Önce Yanıtlanacak Dört Soru</h2>
+          <p class="ds-deck__small">Fuzzing bellek güvenliği hatalarını bulur, ancak saldırganın neyi hedeflediğini göstermez.</p>
+          <div class="ds-deck__grid ds-deck__grid--2">
+            <div class="ds-deck__card"><span class="ds-deck__tag">1</span><strong>Neyi korumak gerekir?</strong>Kimlik bilgileri, kullanıcı verisi, kod yürütme yeteneği, erişilebilirlik.</div>
+            <div class="ds-deck__card"><span class="ds-deck__tag">2</span><strong>Güvenilmeyen girdi nereden girer?</strong>Komut satırı argümanları, dosyalar, ağ ve 31. haftanın belirttiği gibi ortam.</div>
+            <div class="ds-deck__card"><span class="ds-deck__tag">3</span><strong>Ne ters gidebilir?</strong>Özellikle C için: bellek bozulması, tamsayı taşması, enjeksiyon, kaynak tükenmesi.</div>
+            <div class="ds-deck__card"><span class="ds-deck__tag">4</span><strong>Bunu ne durdurur?</strong>Sınırda doğrulama, sınırlı kopyalar, denetlenen aritmetik, bellek ayırmada üst sınırlar.</div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Güven Sınırı" data-section="Tehdit Modelleme">
+          <p class="ds-deck__kicker">Tehdit Modelleme</p>
+          <h2>Güven Sınırı</h2>
+          <div class="c48-fig"><svg class="ds-svg" viewBox="0 0 720 170" role="img" aria-label="Güven sınırı: dışarıdan gelen argümanlar, dosyalar, ağ ve ortam sınırda bir kez doğrulanır; içerideki kod verinin iyi biçimli olduğunu varsayar" style="max-width:680px"><text class="lbl" x="90" y="16" text-anchor="middle">güvenilmeyen</text><rect class="box" x="10" y="26" width="160" height="28" rx="7"/><text class="lbl" x="90" y="45" text-anchor="middle">argümanlar</text><path class="line" d="M171 40 L282 84"/><rect class="box" x="10" y="62" width="160" height="28" rx="7"/><text class="lbl" x="90" y="81" text-anchor="middle">dosyalar</text><path class="line" d="M171 76 L282 84"/><rect class="box" x="10" y="98" width="160" height="28" rx="7"/><text class="lbl" x="90" y="117" text-anchor="middle">ağ</text><path class="line" d="M171 112 L282 84"/><rect class="box" x="10" y="134" width="160" height="28" rx="7"/><text class="lbl" x="90" y="153" text-anchor="middle">ortam</text><path class="line" d="M171 148 L282 84"/><path class="c48-wall" d="M300 6 L300 164"/><rect class="box c48-hot" x="240" y="56" width="120" height="56" rx="10"/><text class="txt" x="300" y="80" text-anchor="middle">sınırda</text><text class="lbl" x="300" y="100" text-anchor="middle">bir kez doğrula</text><path class="line" d="M361 84 L423 84"/><polygon class="ah" points="430,84 422,79.5 422,88.5"/><rect class="box" x="432" y="40" width="280" height="88" rx="12"/><text class="txt" x="572" y="70" text-anchor="middle">içeride: veri iyi biçimli</text><text class="lbl c48-mono" x="572" y="94" text-anchor="middle">config_parse sonrası</text><text class="lbl" x="572" y="114" text-anchor="middle">kod denetimi tekrarlamaz</text></svg></div>
+          <ul class="c48-gap">
+            <li>Sınırı geçen veri <strong>geçiş anında tam olarak bir kez</strong> doğrulanır.</li>
+            <li>Sınırın içindeki kod verinin iyi biçimli olduğunu varsayabilir.</li>
+            <li>Her yerde tekrar tekrar doğrulama yapmak, denetimin zaten yapılıp yapılmadığının belirsiz kaldığı bir kod ortaya çıkarır.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="C'ye Özgü Tehditler" data-section="Tehdit Modelleme">
+          <p class="ds-deck__kicker">Tehdit Modelleme</p>
+          <h2>C'ye Özgü Tehditler ve Savunmaları</h2>
+          <table class="ds-deck__table c48-tbl">
+            <thead><tr><th>C'ye özgü tehdit</th><th>Savunma</th><th>Hafta</th></tr></thead>
+            <tbody>
+              <tr><td>Tampon taşması</td><td>Sınırlı kopyalar, <code>snprintf</code>, ASan</td><td>14, 20</td></tr>
+              <tr><td>Bir boyutta tamsayı taşması</td><td><code>calloc</code>, açık aralık denetimi</td><td>36</td></tr>
+              <tr><td>Biçim dizgisi</td><td><code>printf("%s", user)</code>, <code>-Wformat-security</code></td><td>36</td></tr>
+              <tr><td>Serbest bıraktıktan sonra kullanım</td><td><code>free</code> sonrası <code>NULL</code>, açık sahiplik</td><td>19, 20</td></tr>
+              <tr><td>Sınırsız bellek ayırma</td><td>Güvenilmeyen kaynaktan gelen boyuta üst sınır</td><td>40</td></tr>
+              <tr><td>Yol aşma (path traversal)</td><td>Kanonikleştirmek, sonra öneki doğrulamak</td><td>—</td></tr>
+              <tr><td>Hash çakışmasıyla hizmet reddi</td><td>Rastgele hash tohumu</td><td>33</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <!-- ============ ÇÖZÜMLÜ ÖRNEK ============ -->
+        <section class="ds-deck__slide" data-title="Çözümlü Örnek: Arayüz" data-section="Çözümlü Örnek">
+          <p class="ds-deck__kicker">Çözümlü Örnek · 23. hafta ayrıştırıcısını fuzzlamak</p>
+          <h2>Çözümlü Örnek: Arayüz</h2>
+          <p class="ds-deck__small">Yapılandırma ayrıştırıcısı fuzzer ile sınanır. <code>Config</code> opak olduğu için fuzzer bu koda ancak gerçek bir çağıranın kullanacağı giriş noktasından ulaşabilir (28. haftanın yöntemi; burada fuzzer'ın yalnızca gerçek arayüz üzerinden çalışmasını sağlar).</p>
+<pre class="c48-mid"><span class="cm">/* parser.h */</span>
+<span class="kw">#ifndef</span> PARSER_H
+<span class="kw">#define</span> PARSER_H
+
+<span class="kw">#include</span> &lt;stdint.h&gt;
+<span class="kw">#include</span> &lt;stddef.h&gt;
+
+<span class="kw">typedef</span> <span class="kw">struct</span> Config Config;
+
+<span class="cm">/* Parse size bytes of configuration text. Returns NULL on allocation</span>
+<span class="cm">   failure. The result must be released with config_free. */</span>
+Config *config_parse(<span class="kw">const</span> <span class="kw">uint8_t</span> *data, <span class="kw">size_t</span> size);
+
+<span class="kw">void</span> config_free(Config *c);
+
+<span class="kw">#endif</span> <span class="cm">/* PARSER_H */</span></pre>
+        </section>
+
+        <section class="ds-deck__slide" data-title="parser.c: Hazırlık" data-section="Çözümlü Örnek">
+          <p class="ds-deck__kicker">Çözümlü Örnek · <code>parser.c</code></p>
+          <h2><code>parser.c</code>: Hazırlık</h2>
+          <div class="ds-deck__two c48-side">
+<pre class="c48-xs"><span class="cm">/* parser.c — with three planted defects */</span>
+<span class="kw">#include</span> "parser.h"
+<span class="kw">#include</span> &lt;stdlib.h&gt;
+<span class="kw">#include</span> &lt;string.h&gt;
+<span class="kw">#include</span> &lt;stdio.h&gt;
+<span class="kw">#include</span> &lt;ctype.h&gt;
+
+<span class="kw">#define</span> MAX_NAME 32
+
+<span class="kw">struct</span> Config {
+    <span class="kw">int</span>    timeout;
+    <span class="kw">int</span>    retries;
+    <span class="kw">char</span>   name[MAX_NAME];
+    <span class="kw">int</span>   *values;
+    <span class="kw">size_t</span> value_count;
+};
+
+Config *config_parse(<span class="kw">const</span> <span class="kw">uint8_t</span> *data, <span class="kw">size_t</span> size)
+{
+    Config *c = calloc(1, <span class="kw">sizeof</span> *c);
+    <span class="kw">if</span> (c == NULL) <span class="kw">return</span> NULL;
+
+    <span class="kw">char</span> *text = malloc(size + 1);
+    <span class="kw">if</span> (text == NULL) { free(c); <span class="kw">return</span> NULL; }
+    memcpy(text, data, size);
+    text[size] = '\0';</pre>
+            <ul class="ds-deck__small">
+              <li>Fuzzer'ın baytları kopyalanır ve NUL ile sonlandırılır; böylece dizgi fonksiyonları kullanılabilir.</li>
+              <li>64 bitlik bir sistemde <code>sizeof(Config)</code> 56'dır: <code>name</code> 8–39., <code>values</code> işaretçisi 40–47., <code>value_count</code> 48–55. baytları kaplar.</li>
+              <li>Her satır <code>key=value</code> biçimindedir; döngü sonraki slayttadır.</li>
+            </ul>
+          </div>
+          <p class="ds-deck__foot">Yerleşim x86-64 üzerinde <code>offsetof</code> ile denetlendi.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="parser.c: Bilerek Konmuş Üç Kusur" data-section="Çözümlü Örnek">
+          <p class="ds-deck__kicker">Çözümlü Örnek · <code>parser.c</code></p>
+          <h2><code>parser.c</code>: Bilerek Konmuş Üç Kusur</h2>
+<pre class="c48-xs">    <span class="kw">char</span> *save = NULL;
+    <span class="kw">for</span> (<span class="kw">char</span> *line = strtok_r(text, "\n", &amp;save);
+         line != NULL;
+         line = strtok_r(NULL, "\n", &amp;save)) {
+
+        <span class="kw">if</span> (line[0] == '#' || line[0] == '\0') <span class="kw">continue</span>;
+
+        <span class="kw">char</span> *eq = strchr(line, '=');
+        <span class="kw">if</span> (eq == NULL) <span class="kw">continue</span>;
+        *eq = '\0';
+        <span class="kw">char</span> *key   = line;
+        <span class="kw">char</span> *value = eq + 1;
+
+        <span class="kw">while</span> (*key == ' ')   key++;
+        <span class="kw">while</span> (*value == ' ') value++;
+
+        <span class="kw">if</span> (strcmp(key, "timeout") == 0) {
+            c-&gt;timeout = atoi(value);                 <span class="cm">/* DEFECT 1 */</span>
+        } <span class="kw">else</span> <span class="kw">if</span> (strcmp(key, "name") == 0) {
+            strcpy(c-&gt;name, value);                   <span class="cm">/* DEFECT 2 */</span>
+        } <span class="kw">else</span> <span class="kw">if</span> (strcmp(key, "values") == 0) {
+            <span class="kw">size_t</span> n = (<span class="kw">size_t</span>)atoi(value);
+            c-&gt;values = malloc(n * <span class="kw">sizeof</span> *c-&gt;values); <span class="cm">/* DEFECT 3 */</span>
+            c-&gt;value_count = n;
+            <span class="kw">for</span> (<span class="kw">size_t</span> i = 0; i &lt; n; i++) c-&gt;values[i] = 0;
+        }
+    }
+
+    free(text);
+    <span class="kw">return</span> c;
+}</pre>
+          <p class="ds-deck__foot">Her kusur gerçek programlarda görülen bir kalıptır. <code>config_free</code> önce <code>values</code> dizisini, sonra <code>Config</code> yapısını serbest bırakır.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Fazla Uzun Bir Satırı İzlemek" data-section="Çözümlü Örnek">
+          <p class="ds-deck__kicker">Çözümlü Örnek · Adım adım kod izleme</p>
+          <h2>Kod İzleme: Fazla Uzun Bir Ad</h2>
+          <div class="ds-trace ds-trace--top c48-trace">
+            <div class="ds-deck__steps">
+              <div class="ds-deck__step" data-line="1" data-vars="line=&quot;timeout=30&quot;; c-&gt;timeout=0; c-&gt;name=&quot;&quot;" data-stack="LLVMFuzzerTestOneInput() | config_parse(data, 64)"><p class="ds-deck__stepnote">Girdi <code>timeout=30\n</code>, ardından <code>name=</code> ve 48 tane <code>A</code> (64 bayt). İlk satır bir yorum değildir.</p></div>
+              <div class="ds-deck__step" data-line="2,3" data-vars="line=&quot;timeout=30&quot;; eq=line+7; c-&gt;timeout=0; c-&gt;name=&quot;&quot;" data-stack="LLVMFuzzerTestOneInput() | config_parse(data, 64)"><p class="ds-deck__stepnote"><code>strchr</code>, <code>=</code> karakterini 7. konumda bulur.</p></div>
+              <div class="ds-deck__step" data-line="4,5,6,7,8" data-vars="line=&quot;timeout&quot;; key=&quot;timeout&quot;; value=&quot;30&quot;; c-&gt;timeout=0; c-&gt;name=&quot;&quot;" data-stack="LLVMFuzzerTestOneInput() | config_parse(data, 64)"><p class="ds-deck__stepnote"><code>=</code> yerine <code>'\0'</code> yazılması satırı yerinde ikiye böler. Atlanacak boşluk yoktur.</p></div>
+              <div class="ds-deck__step" data-line="9,10" data-vars="key=&quot;timeout&quot;; value=&quot;30&quot;; c-&gt;timeout=30; c-&gt;name=&quot;&quot;" data-stack="LLVMFuzzerTestOneInput() | config_parse(data, 64) | atoi(value)"><p class="ds-deck__stepnote"><code>atoi("30")</code> 30 verir. 1. kusur burada sessizdir: <code>atoi</code> hatalı bir sayıyı bildiremez.</p></div>
+              <div class="ds-deck__step" data-line="1,2,3" data-vars="line=&quot;name=A…A (48)&quot;; eq=line+4; c-&gt;timeout=30; c-&gt;name=&quot;&quot;" data-stack="LLVMFuzzerTestOneInput() | config_parse(data, 64)"><p class="ds-deck__stepnote">İkinci satır: <code>=</code> 4. konumdadır.</p></div>
+              <div class="ds-deck__step" data-line="4,5,6,7,8" data-vars="line=&quot;name&quot;; key=&quot;name&quot;; value=&quot;A…A (48)&quot;; c-&gt;timeout=30; c-&gt;name=&quot;&quot;" data-stack="LLVMFuzzerTestOneInput() | config_parse(data, 64)"><p class="ds-deck__stepnote"><code>key</code> değeri <code>name</code>, <code>value</code> ise 48 bayt uzunluğundadır.</p></div>
+              <div class="ds-deck__step" data-line="9,11" data-vars="key=&quot;name&quot;; value=&quot;A…A (48)&quot;; c-&gt;timeout=30; c-&gt;name=&quot;&quot;" data-stack="LLVMFuzzerTestOneInput() | config_parse(data, 64)"><p class="ds-deck__stepnote">Anahtar <code>timeout</code> değil, <code>name</code>'dir.</p></div>
+              <div class="ds-deck__step" data-line="12" data-vars="key=&quot;name&quot;; value=&quot;A…A (48)&quot;; c-&gt;timeout=30; c-&gt;name=&quot;A…A (32+)&quot;; yazılan bayt=49" data-stack="LLVMFuzzerTestOneInput() | config_parse(data, 64) | strcpy(c-&gt;name, value)"><p class="ds-deck__stepnote"><b>2. kusur:</b> <code>strcpy</code>, <code>name[32]</code> dizisine 49 bayt (48 + <code>'\0'</code>) yazar. 56 baytlık bloğun 40–56. baytları taşar: <code>values</code> işaretçisi, <code>value_count</code> ve bloğun sonundan bir bayt ötesi. ASan burada durur.</p></div>
+            </div>
+<pre class="ds-trace__code"><span class="kw">if</span> (line[0] == '#' || line[0] == '\0') <span class="kw">continue</span>;
+<span class="kw">char</span> *eq = strchr(line, '=');
+<span class="kw">if</span> (eq == NULL) <span class="kw">continue</span>;
+*eq = '\0';
+<span class="kw">char</span> *key   = line;
+<span class="kw">char</span> *value = eq + 1;
+<span class="kw">while</span> (*key == ' ')   key++;
+<span class="kw">while</span> (*value == ' ') value++;
+<span class="kw">if</span> (strcmp(key, "timeout") == 0) {
+    c-&gt;timeout = atoi(value);                 <span class="cm">/* DEFECT 1 */</span>
+} <span class="kw">else</span> <span class="kw">if</span> (strcmp(key, "name") == 0) {
+    strcpy(c-&gt;name, value);                   <span class="cm">/* DEFECT 2 */</span>
+} <span class="kw">else</span> <span class="kw">if</span> (strcmp(key, "values") == 0) {
+    <span class="kw">size_t</span> n = (<span class="kw">size_t</span>)atoi(value);
+    c-&gt;values = malloc(n * <span class="kw">sizeof</span> *c-&gt;values); <span class="cm">/* DEFECT 3 */</span>
+    c-&gt;value_count = n;
+    <span class="kw">for</span> (<span class="kw">size_t</span> i = 0; i &lt; n; i++) c-&gt;values[i] = 0;
+}</pre>
+            <div class="ds-trace__col">
+              <div class="ds-trace__vars"></div><div class="ds-trace__stack"></div>
+            </div>
+          </div>
+          <p class="ds-deck__foot"><code>for</code> döngüsünün gövdesi, girintisi azaltılmış ve boş satırları çıkarılmış olarak. İlk satırın değerleri ayrıştırıcı çalıştırılarak, yerleşim <code>offsetof</code> ile denetlendi.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Fuzz Hedefi" data-section="Çözümlü Örnek">
+          <p class="ds-deck__kicker">Çözümlü Örnek</p>
+          <h2>Fuzz Hedefi</h2>
+<pre class="c48-mid"><span class="cm">/* fuzz_parser.c */</span>
+<span class="kw">#include</span> "parser.h"
+<span class="kw">#include</span> &lt;stdint.h&gt;
+<span class="kw">#include</span> &lt;stddef.h&gt;
+
+<span class="kw">int</span> LLVMFuzzerTestOneInput(<span class="kw">const</span> <span class="kw">uint8_t</span> *data, <span class="kw">size_t</span> size)
+{
+    <span class="kw">if</span> (size &gt; 4096) <span class="kw">return</span> 0;              <span class="cm">/* keep iterations fast */</span>
+
+    Config *c = config_parse(data, size);
+    config_free(c);                          <span class="cm">/* free, or the leak checker fires */</span>
+    <span class="kw">return</span> 0;
+}</pre>
+<pre class="sh c48-sm c48-gap">clang -g -O1 -fsanitize=fuzzer,address,undefined \
+      -o fuzz_parser fuzz_parser.c parser.c
+
+mkdir -p corpus
+printf 'timeout = 30\nname = server\n' &gt; corpus/valid
+printf '# comment\n'                   &gt; corpus/comment
+printf 'values = 4\n'                  &gt; corpus/values
+
+./fuzz_parser corpus/ -max_len=4096 -print_final_stats=1</pre>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Saniyeler İçinde: Ad Alanında Taşma" data-section="Çözümlü Örnek">
+          <p class="ds-deck__kicker">Çözümlü Örnek · Fuzzer neleri buluyor</p>
+          <h2>Saniyeler İçinde: Ad Alanında Taşma</h2>
+<pre class="c48-con">==12345==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x602…
+WRITE of size 49 at 0x602… thread T0
+    #0 0x… in strcpy
+    #1 0x… in config_parse parser.c:47
+
+0x602… is located 0 bytes after 56-byte region [0x602…,0x602…)
+allocated by thread T0 here:
+    #0 0x… in calloc
+    #1 0x… in config_parse parser.c:20
+artifact_written: crash-3f2a1b…</pre>
+          <ul class="ds-deck__small c48-gap">
+            <li>Kusur, <code>char name[32]</code> dizisine sınırsız <code>strcpy</code> yapılmasıdır: 14. haftada anlatılan kusur, fuzzer uzun bir satır üretir üretmez bulunur.</li>
+            <li><code>parser.c</code> dosyasının 47. satırı <code>strcpy</code>, 20. satırı 56 baytlık <code>Config</code> için yapılan <code>calloc</code> çağrısıdır.</li>
+            <li>Klasik bir heap taşması: üzerine yazılan sonraki alan <code>values</code> işaretçisidir ve <code>config_free</code> bu işaretçiyi daha sonra <code>free</code> fonksiyonuna geçirir.</li>
+          </ul>
+          <p class="ds-deck__foot">Rapor ders notundan alınmıştır (Linux, Clang). ASan, sunumun doğrulandığı Windows derleyicisinde bulunmaz.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Bellek Ayırma Taşması ve Sessiz Kusur" data-section="Çözümlü Örnek">
+          <p class="ds-deck__kicker">Çözümlü Örnek · Fuzzer neleri buluyor</p>
+          <h2>Bellek Ayırma Taşması ve Sessiz Kusur</h2>
+          <p class="c48-lbl">Bir dakika içinde: bellek ayırma boyutunda taşma</p>
+<pre class="c48-con">==12346==ERROR: AddressSanitizer: requested allocation size 0x…
+exceeds maximum supported size</pre>
+          <p class="ds-deck__small">Bazı platformlarda daha kötüsü olur, hiç hata bildirilmez: <code>atoi</code> negatif bir sayı döndürür, <code>size_t</code> türüne dönüşüm onu çok büyük bir değere çevirir, çarpma sarar, <code>malloc</code> küçük bir blokla başarılı olur ve döngü bu bloğun ötesine yazar. 36. haftadaki tamsayı taşmasından heap taşmasına giden zincir kendiliğinden bulunur.</p>
+          <p class="c48-lbl c48-gap">Sessiz kusur</p>
+          <p class="ds-deck__small"><code>atoi</code> başarısızlığı bildiremez; bu yüzden <code>timeout=abc</code> değeri 0 olur. Çökme olmadığı için fuzzer bunu fark edemez; bu, fuzzing'in bilinmesi gereken bir sınırlamasıdır. Bir onaylama eklenirse aralık dışı değerler saptanabilir (<code>abc</code> → 0 yine de onaylamayı geçer):</p>
+<pre>assert(c-&gt;timeout &gt;= 0 &amp;&amp; c-&gt;timeout &lt;= 3600);</pre>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Küçültmek, Sonra Saklamak" data-section="Çözümlü Örnek">
+          <p class="ds-deck__kicker">Çözümlü Örnek · Ayıklama</p>
+          <h2>Her Çökmeyi Küçültmek ve Saklamak</h2>
+<pre class="sh">./fuzz_parser -minimize_crash=1 -runs=100000 crash-3f2a1b…
+xxd minimized-from-3f2a1b…</pre>
+          <p class="ds-deck__small">Küçültülmüş girdi birkaç düzine bayttır: <code>name</code> anahtarı, bir <code>=</code> ve uzun bir <code>A</code> dizisi. Kusur yalnızca girdiye bakılarak bile açıkça anlaşılır.</p>
+<pre class="sh c48-gap">mkdir -p tests/regressions
+cp minimized-* tests/regressions/
+# and in CI:
+<span class="kw">for</span> f in tests/regressions/*; do ./fuzz_parser "$f" || exit 1; done</pre>
+          <ul class="ds-deck__small c48-gap">
+            <li>Her geçmiş çökme, her derlemede milisaniyeler içinde yeniden oynatılır.</li>
+            <li>Bu, bir fuzzing oturumunun en değerli çıktısıdır, düzeltmenin kendisinden bile değerlidir: düzeltme geri alınabilir, ama test varsa bu geri alma fark edilir.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Düzeltilmiş Ayrıştırıcı" data-section="Çözümlü Örnek">
+          <p class="ds-deck__kicker">Çözümlü Örnek</p>
+          <h2>Düzeltilmiş Ayrıştırıcı</h2>
+<pre class="c48-xs"><span class="kw">if</span> (strcmp(key, "timeout") == 0) {
+    <span class="kw">long</span> v;
+    <span class="kw">if</span> (!parse_long(value, &amp;v) || v &lt; 0 || v &gt; 3600) {
+        <span class="kw">goto</span> invalid;                          <span class="cm">/* refuse, do not default */</span>
+    }
+    c-&gt;timeout = (<span class="kw">int</span>)v;
+
+} <span class="kw">else</span> <span class="kw">if</span> (strcmp(key, "name") == 0) {
+    <span class="kw">int</span> n = snprintf(c-&gt;name, <span class="kw">sizeof</span> c-&gt;name, "%s", value);
+    <span class="kw">if</span> (n &lt; 0 || (<span class="kw">size_t</span>)n &gt;= <span class="kw">sizeof</span> c-&gt;name) {
+        <span class="kw">goto</span> invalid;                          <span class="cm">/* reject, do not truncate */</span>
+    }
+
+} <span class="kw">else</span> <span class="kw">if</span> (strcmp(key, "values") == 0) {
+    <span class="kw">long</span> n;
+    <span class="kw">if</span> (!parse_long(value, &amp;n) || n &lt; 0 || n &gt; MAX_VALUES) {
+        <span class="kw">goto</span> invalid;                          <span class="cm">/* bound it BEFORE allocating */</span>
+    }
+    c-&gt;values = calloc((<span class="kw">size_t</span>)n, <span class="kw">sizeof</span> *c-&gt;values);   <span class="cm">/* checks overflow */</span>
+    <span class="kw">if</span> (c-&gt;values == NULL &amp;&amp; n &gt; 0) <span class="kw">goto</span> invalid;
+    c-&gt;value_count = (<span class="kw">size_t</span>)n;
+}</pre>
+          <p class="ds-deck__foot">Üç değişikliğin her biri önceki bir haftanın konusudur: <code>parse_long</code> içinde aralık denetimli <code>strtol</code> (23), kesilmeyi saptayan <code>snprintf</code> (14) ve <code>calloc</code> öncesinde bir üst sınır (36). Program yeniden derlenip fuzzer on dakika daha çalıştırıldığında hiçbir hata bulunmamalıdır.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Sürekli Çalıştırmak" data-section="Çözümlü Örnek">
+          <p class="ds-deck__kicker">Çözümlü Örnek</p>
+          <h2>Sürekli Çalıştırmak</h2>
+<pre class="sh c48-sm"># overnight, with a persistent corpus
+./fuzz_parser corpus/ -max_total_time=28800 -jobs=8 -workers=8
+
+# AFL++, a different mutation strategy — worth running both
+afl-clang-fast -fsanitize=address -o parser_afl parser_afl.c parser.c
+afl-fuzz -i corpus -o findings -- ./parser_afl</pre>
+          <ul class="c48-gap">
+            <li>Fuzzing tek seferlik bir çalışma değildir; yeni kod yeni yollar getirir.</li>
+            <li>Aylar içinde büyümüş bir girdi kümesi, dakikalar içinde büyümüş olandan çok daha derine ulaşır.</li>
+            <li>OSS-Fuzz, yüzlerce açık kaynaklı C projesi için tam olarak bunu sürekli yapar.</li>
+          </ul>
+        </section>
+
+        <!-- ============ SIK YAPILAN HATALAR ============ -->
+        <section class="ds-deck__slide" data-title="Sık Yapılan Hatalar" data-section="Sık Yapılan Hatalar">
+          <p class="ds-deck__kicker">Sık Yapılan Hatalar</p>
+          <h2>Sık Yapılan Hatalar</h2>
+          <table class="ds-deck__table ds-deck__small">
+            <thead><tr><th>Hata</th><th>Ne olur</th><th>Çözüm</th></tr></thead>
+            <tbody>
+              <tr><td>Sanitizer olmadan fuzzing</td><td>Sessiz bozulma saptanmaz</td><td>Her zaman <code>-fsanitize=address,undefined</code>.</td></tr>
+              <tr><td>Yavaş bir hedef</td><td>Binlerce yerine saniyede yüzlerce çalıştırma</td><td>G/Ç kaldırılır, girdi boyutu sınırlanır.</td></tr>
+              <tr><td>Belirlenimci olmayan hedef</td><td>Çökmeler yeniden üretilemez</td><td>Zaman, rastgelelik ve ağ kullanılmaz.</td></tr>
+              <tr><td>Hedefte sızıntı</td><td>Her girdi bir sızıntı bildirir</td><td>Her yinelemede her şey serbest bırakılır.</td></tr>
+              <tr><td>Başlangıç girdi kümesi yok</td><td>İlk denetim hiç geçilemez</td><td>Geçerli örnekler ve bir sözlük.</td></tr>
+              <tr><td>Çökmeyi küçültmemek</td><td>Okunacak 4000 bayt ilgisiz veri</td><td><code>-minimize_crash=1</code>.</td></tr>
+              <tr><td>Düzeltmeden sonra çökme girdilerini atmak</td><td>Hata fark edilmeden geri döner</td><td>Regresyon testi olarak saklanır.</td></tr>
+              <tr><td>Sürümden önce bir kez fuzzlamak</td><td>Yeni kod hiç taranmaz</td><td>Sürekli çalıştırılır.</td></tr>
+              <tr><td>Mantık hatalarının bulunmasını beklemek</td><td>Yanlış yanıt bir çökme değildir</td><td>Değişmezlere onaylama eklenir.</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Yanlış ve Doğru: Hedef" data-section="Sık Yapılan Hatalar">
+          <p class="ds-deck__kicker">Sık Yapılan Hatalar</p>
+          <h2>Yanlış ve Doğru: Hedef</h2>
+          <div class="ds-deck__two">
+            <div>
+              <p class="c48-lbl"><span class="c48-no">Yanlış</span></p>
+<pre class="c48-sm"><span class="kw">int</span> LLVMFuzzerTestOneInput(
+        <span class="kw">const</span> <span class="kw">uint8_t</span> *data, <span class="kw">size_t</span> size)
+{
+    <span class="cm">/* depends on the clock */</span>
+    <span class="kw">if</span> (time(NULL) % 2) <span class="kw">return</span> 0;
+    Config *c = config_parse(data, size);
+    (<span class="kw">void</span>)c;          <span class="cm">/* never freed */</span>
+    <span class="kw">return</span> 0;
+}</pre>
+            </div>
+            <div>
+              <p class="c48-lbl"><span class="c48-ok">Doğru</span>: <code>fuzz_parser.c</code></p>
+<pre class="c48-sm"><span class="kw">int</span> LLVMFuzzerTestOneInput(
+        <span class="kw">const</span> <span class="kw">uint8_t</span> *data, <span class="kw">size_t</span> size)
+{
+    <span class="kw">if</span> (size &gt; 4096) <span class="kw">return</span> 0;
+    Config *c = config_parse(data, size);
+    config_free(c);
+    <span class="kw">return</span> 0;
+}</pre>
+            </div>
+          </div>
+          <ul class="ds-deck__small c48-gap">
+            <li>Soldaki hedef saate bağlı olarak girdilerin yarısını atlar; bir kez bulunan çökme yeniden üretilemeyebilir. Ayrıca ayrıştırılan her girdide sızıntı algılayıcısı tetiklenir.</li>
+            <li>Sağdaki hedef belirlenimcidir, girdi boyutunu sınırlar ve her ayırmayı bir sonraki yinelemeden önce serbest bırakır.</li>
+          </ul>
+        </section>
+
+        <!-- ============ KENDİN DENE ============ -->
+        <section class="ds-deck__slide" data-title="Kendin Dene: Dallara Ulaşmayan Girdi" data-section="Kendin Dene">
+          <p class="ds-deck__kicker">Kendin Dene</p>
+          <h2>Kendin Dene: Hangi Girdi Dallara Ulaşır?</h2>
+          <p class="ds-deck__small">Kusurlu ayrıştırıcı her girdiyle çalıştırılıyor. Sonrasında <code>timeout</code> ve <code>name</code> değerleri nedir?</p>
+<pre class="c48-con c48-big">(a)  timeout = 30\nname = server\n
+(b)  timeout=30\nname=server\n</pre>
+          <ol class="ds-deck__small">
+            <li>(a) ve (b) için iki değeri verin.</li>
+            <li>Aradaki farkı ayrıştırma döngüsüne bakarak açıklayın.</li>
+            <li>Bu durum, ders notundaki başlangıç girdi kümesi için ne anlama gelir?</li>
+          </ol>
+          <details class="ds-deck__answers">
+            <summary>Cevapları göster</summary>
+            <ol>
+              <li>(a) <code>timeout</code> = 0 ve <code>name</code> = <code>""</code>. (b) <code>timeout</code> = 30 ve <code>name</code> = <code>"server"</code>.</li>
+              <li><code>*eq = '\0'</code> anahtarı sonunda boşluk kalmış biçimde, <code>"timeout "</code> olarak bırakır. Döngü yalnızca <b>baştaki</b> boşlukları atlar; bu yüzden <code>strcmp</code> hiç eşleşmez ve iki satır da yok sayılır.</li>
+              <li><code>=</code> çevresinde boşluk bulunan başlangıç girdileri üç dalın hiçbirine ulaşmaz. Fuzzer oraya yine çabuk ulaşır, çünkü bayt silmek temel mutasyonlarından biridir; ancak (b) gibi bir girdi fuzzer'ı kusurların hemen yanından başlatır.</li>
+            </ol>
+          </details>
+          <p class="ds-deck__foot"><code>parser.c</code> küçük bir sürücü programla derlenip iki girdiyle çalıştırılarak denetlendi.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Kendin Dene: Saran Çarpma" data-section="Kendin Dene">
+          <p class="ds-deck__kicker">Kendin Dene</p>
+          <h2>Kendin Dene: Saran Çarpma</h2>
+          <p class="ds-deck__small">3. kusura <code>values=-1073741823</code> satırı geliyor. <code>sizeof(int)</code> 4'tür.</p>
+<pre><span class="kw">size_t</span> n = (<span class="kw">size_t</span>)atoi(value);
+c-&gt;values = malloc(n * <span class="kw">sizeof</span> *c-&gt;values); <span class="cm">/* DEFECT 3 */</span></pre>
+          <ol class="ds-deck__small">
+            <li><code>size_t</code> 32 bit ise <code>n</code> ve <code>malloc</code> çağrısına geçirilen boyut nedir? Ardından döngü ne yapar?</li>
+            <li><code>size_t</code> 64 bit ise bunun yerine ne olur?</li>
+            <li>Düzeltilmiş ayrıştırıcı iki durumu nasıl engeller?</li>
+          </ol>
+          <details class="ds-deck__answers">
+            <summary>Cevapları göster</summary>
+            <ol>
+              <li><code>n</code> = 3221225473 olur ve <code>n * 4</code> sararak <b>4</b>'e iner. <code>malloc(4)</code> başarılı olur, döngü 4 baytlık bloğa üç milyar <code>int</code> yazar: heap taşması.</li>
+              <li><code>n</code> = 18446744072635809793, istenen boyut 18446744069414584324 bayttır. <code>malloc</code> başarısız olur (ASan: “requested allocation size … exceeds maximum supported size”); sonuç denetlenmediği için döngü boş işaretçi üzerinden yazar.</li>
+              <li><code>parse_long</code> ile birlikte <code>n &lt; 0 || n &gt; MAX_VALUES</code> denetimi değeri bellek ayrılmadan önce reddeder; <code>calloc</code> da çarpmayı kendisi denetler.</li>
+            </ol>
+          </details>
+          <p class="ds-deck__foot">Sayılar, <code>uint32_t</code> ve <code>uint64_t</code> aritmetiği kullanan bir deneme programıyla hesaplandı.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Kendin Dene: Kavramlar" data-section="Kendin Dene">
+          <p class="ds-deck__kicker">Kendin Dene</p>
+          <h2>Kendin Dene: Kavramlar</h2>
+          <ol class="ds-deck__small">
+            <li>Kapsama güdümlü fuzzing'i rastgele girdiden daha etkili kılan nedir?</li>
+            <li>C'de sanitizer olmadan fuzzing neden neredeyse işe yaramaz?</li>
+            <li>Bir fuzz hedefinin sahip olması gereken üç özellik nedir?</li>
+            <li>Hata düzeltildikten sonra çöken girdiler neden saklanır?</li>
+          </ol>
+          <details class="ds-deck__answers">
+            <summary>Cevapları göster</summary>
+            <ol>
+              <li>Geri bildirim. Fuzzer her girdinin hangi dallara ulaştığını görür; yeni koda ulaşan girdiler saklanıp daha fazla değiştirilir. Başarı olasılığı çok düşük bir arama, adım adım ilerleyen bir aramaya dönüşür.</li>
+              <li>Fuzzer yalnızca çökmeleri, takılmaları ve abort'ları gözlemler; C bellek hatalarının çoğu bunların hiçbirine yol açmaz, bir taşma komşu belleği sessizce bozar. Sanitizer'lar bu kusurları anında hatalara dönüştürür.</li>
+              <li>Belirlenimci olmalıdır, böylece çökme yeniden üretilebilir; hızlı olmalıdır, çünkü taranan alanı verim belirler; yinelemeler arasında taşınan durumdan (sızıntılar dahil) arınmış olmalıdır.</li>
+              <li>Milisaniyeler içinde yeniden oynatılabilen ve düzeltmenin yerinde kaldığını doğrulayan hazır regresyon testleridir. Bunlar olmazsa sonraki bir yeniden düzenleme kusuru sessizce geri getirebilir.</li>
+            </ol>
+          </details>
+        </section>
+
+        <!-- ============ ÖZET ============ -->
+        <section class="ds-deck__slide" data-title="Özet" data-section="Özet">
+          <p class="ds-deck__kicker">Özet</p>
+          <h2>Özet</h2>
+          <ul>
+            <li>Kapsama güdümü yeni koda ulaşan girdileri saklar; fuzzer girdi biçimini kendisine söylenmeden öğrenir.</li>
+            <li>Bir libFuzzer hedefi tek bir fonksiyondur, <code>LLVMFuzzerTestOneInput</code>: belirlenimci, hızlı, durumsuz ve sızıntısız.</li>
+            <li>Başlangıç girdileri ve bir sözlük, fuzzer'ın ilk denetimleri geçmesini sağlar.</li>
+            <li>Girdileri fuzzer üretir, hataları sanitizer'lar saptar; onaylamalar mantık hatalarını bulunabilir kılar.</li>
+            <li>Her çökme yeniden üretilir, küçültülür ve regresyon testi olarak saklanır; fuzzer sürekli çalıştırılır.</li>
+            <li>Tehdit modelleme: neyin korunacağı, güvenilmeyen girdinin nereden girdiği, ne ters gidebileceği, bunu neyin durduracağı. Doğrulama güven sınırında bir kez yapılır.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Kaynaklar" data-section="Özet">
+          <p class="ds-deck__kicker">Özet</p>
+          <h2>Kaynaklar</h2>
+          <ul>
+            <li>ISO/IEC 9899:2018, <em>Programming languages — C</em> (C17).</li>
+            <li>B. W. Kernighan ve D. M. Ritchie, <em>The C Programming Language</em>, 2. baskı, Prentice Hall, 1988.</li>
+            <li>K. N. King, <em>C Programming: A Modern Approach</em>, 2. baskı, W. W. Norton, 2008.</li>
+            <li>LLVM belgeleri, “libFuzzer – a library for coverage-guided fuzz testing”, ve Clang AddressSanitizer belgeleri.</li>
+            <li>AFL++ belgeleri; Google OSS-Fuzz belgeleri.</li>
+            <li>A. Shostack, <em>Threat Modeling: Designing for Security</em>, Wiley, 2014.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide ds-deck__slide--title" data-title="Son" data-section="">
+          <h1>Son</h1>
+          <div class="ds-deck__subtitle">Hafta 48: Fuzzing ve Güvenlik Testi</div>
+          <small>Sonraki sunum: <a href="Hafta_49_Gomulu_C_ve_Capraz_Derleme.html">Hafta 49: Gömülü C ve Çapraz Derleme</a> · <a href="../Hafta_48_Fuzzing_ve_Guvenlik_Testi.html">Ders notu</a> · <a href="../Sozluk.html">Terim sözlüğü</a> · <a href="https://github.com/sercankulcu/programming-with-c/tree/main/week48_fuzzing_and_security_testing">Haftanın kodu</a></small>
+        </section>
+
+      </div>
+
+      <div class="ds-deck__bar">
+        <button class="ds-deck__button" type="button" id="ds-deck-prev" aria-label="Önceki slayt">←</button>
+        <span class="ds-deck__counter" id="ds-deck-counter">1 / 1</span>
+        <button class="ds-deck__button" type="button" id="ds-deck-next" aria-label="Sonraki slayt">→</button>
+        <span class="ds-deck__section" id="ds-deck-section">Sercan KÜLCÜ, Tüm hakları saklıdır.</span>
+        <select class="ds-deck__select" id="ds-deck-jump" aria-label="Slayta git"></select>
+        <button class="ds-deck__button" type="button" id="ds-deck-full" aria-label="Tam ekran">⛶</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../slides/deck/deck.js"></script>

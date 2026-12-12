@@ -1,0 +1,710 @@
+---
+layout: without-sidebar
+title: "Week 48: Fuzzing and Security Testing"
+permalink: /files/c/slides/Week_48_Fuzzing_and_Security_Testing.html
+excerpt: "Programming with C, Week 48 slides: coverage-guided fuzzing with libFuzzer, fuzz targets and seed corpora, fuzzing with sanitizers, minimizing crashes, threat modeling, and fuzzing a configuration parser."
+lang: en
+hreflang:
+  tr: /files/c/sunumlar/Hafta_48_Fuzzing_ve_Guvenlik_Testi.html
+  en: /files/c/slides/Week_48_Fuzzing_and_Security_Testing.html
+seo_title: "Week 48: Fuzzing and Security Testing · Programming with C Slides"
+og_image: https://sercankulcu.github.io/courses-pdfs/covers/programming-with-c.jpg
+resource: "Presentation"
+course:
+  name: "Programming with C"
+  url: "/teaching/programming-with-c/?lang=en"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="deck/deck.css">
+<style>
+.ds-deck .c48-mono { font-family: ui-monospace, Consolas, monospace; }
+.ds-deck .ds-svg .c48-hot { fill: var(--ds-hot); stroke: var(--ds-accent); stroke-width: 2.5; }
+.ds-deck .ds-svg .c48-bad { fill: var(--ds-hot); stroke: var(--ds-bad); stroke-width: 2.5; }
+.ds-deck .ds-svg .c48-dim { opacity: .45; }
+.ds-deck .ds-svg .c48-dimline { opacity: .35; }
+.ds-deck .ds-svg path.c48-ahot { stroke: var(--ds-accent); stroke-width: 3; }
+.ds-deck .ds-svg polygon.c48-ahot { fill: var(--ds-accent); }
+.ds-deck .ds-svg .c48-acc { fill: var(--ds-accent); font-weight: 700; }
+.ds-deck .ds-svg .c48-badtxt { fill: var(--ds-bad); font-weight: 700; }
+.ds-deck .ds-svg .c48-wall { stroke: var(--ds-accent); stroke-width: 3; stroke-dasharray: 6 4; fill: none; }
+.ds-deck .ds-deck__slide pre.c48-con { border-style: dashed; background: var(--ds-surface-strong); font-size: 12.5px; line-height: 1.4; white-space: pre-wrap; }
+.ds-deck .c48-lbl { margin: 0 0 3px; color: var(--ds-muted); font-size: 12.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.ds-deck .c48-lbl code { text-transform: none; letter-spacing: 0; }
+.ds-deck .c48-gap { margin-top: 10px; }
+.ds-deck .c48-fig { display: flex; justify-content: center; margin: 6px 0 4px; }
+.ds-deck .c48-fig svg { width: 100%; height: auto; }
+.ds-deck .c48-steps .ds-deck__step { text-align: center; }
+.ds-deck .c48-steps .ds-deck__step svg { display: block; margin: 0 auto; width: 100%; height: auto; }
+.ds-deck .ds-deck__slide pre.c48-sm { font-size: 12.5px; line-height: 1.38; }
+.ds-deck .ds-deck__slide pre.c48-big { font-size: 15px; line-height: 1.5; }
+.ds-deck .ds-deck__slide pre.c48-xs { font-size: 11.5px; line-height: 1.34; }
+.ds-deck .ds-deck__slide pre.c48-mid { font-size: 13px; line-height: 1.42; }
+.ds-deck .ds-deck__two.c48-side { grid-template-columns: minmax(0, 1fr) 215px; }
+.ds-deck .c48-tbl td:first-child { white-space: nowrap; }
+.ds-deck .ds-trace.c48-trace { grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); }
+.ds-deck .ds-deck__slide .c48-trace pre.ds-trace__code { font-size: 11.5px; line-height: 1.34; max-height: 330px; }
+.ds-deck .ds-deck__card.c48-c { padding: 9px 12px; font-size: 15px; }
+.ds-deck .ds-deck__card.c48-c pre { margin-top: 6px; padding: 6px 8px; font-size: 11.5px; }
+.ds-deck .c48-ok { color: var(--ds-good); font-weight: 700; }
+.ds-deck .c48-no { color: var(--ds-bad); font-weight: 700; }
+</style>
+
+<div class="ds-deck" id="ds-deck" lang="en">
+  <div class="ds-deck__screen" id="ds-deck-screen" tabindex="0" aria-roledescription="slide deck" aria-label="Week 48: Fuzzing and Security Testing slides">
+    <div class="ds-deck__stage" id="ds-deck-stage">
+      <div class="ds-deck__progress" aria-hidden="true"><span id="ds-deck-progress"></span></div>
+
+      <div class="ds-deck__viewport" aria-live="polite">
+
+        <!-- ============ TITLE ============ -->
+        <section class="ds-deck__slide ds-deck__slide--title" data-title="Week 48: Fuzzing and Security Testing" data-section="">
+          <h1>Week 48: Fuzzing and Security Testing</h1>
+          <div class="ds-deck__subtitle">Programming with C</div>
+          <div class="ds-deck__agenda" aria-label="Contents of the week">
+            <span>Why fuzzing works</span><span>Writing a target</span><span>Sanitizers</span>
+            <span>Triage and minimization</span><span>Threat modeling</span><span>Fuzzing the week 23 parser</span>
+          </div>
+          <small>Sercan KÜLCÜ · Giresun University</small>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Learning Outcomes" data-section="Introduction">
+          <p class="ds-deck__kicker">Introduction</p>
+          <h2>Learning Outcomes</h2>
+          <div class="ds-deck__grid ds-deck__grid--2">
+            <div class="ds-deck__card"><strong>A fuzz target</strong><p>Write a libFuzzer target and run it against your own parser.</p></div>
+            <div class="ds-deck__card"><strong>Coverage guidance</strong><p>Explain why coverage guidance makes fuzzing effective rather than random.</p></div>
+            <div class="ds-deck__card"><strong>Sanitizers</strong><p>Combine a fuzzer with sanitizers so failures are detected, not merely survived.</p></div>
+            <div class="ds-deck__card"><strong>Triage</strong><p>Triage a crash and minimize the input that causes it.</p></div>
+            <div class="ds-deck__card"><strong>Threat modeling</strong><p>Threat-model a C program and review it against the resulting list.</p></div>
+            <div class="ds-deck__card"><strong>Code</strong><p>This week's programs and experiments: the <a href="https://github.com/sercankulcu/programming-with-c/tree/main/week48_fuzzing_and_security_testing">week48 folder</a> (with a Makefile).</p></div>
+          </div>
+          <p class="ds-deck__foot">libFuzzer, AFL++, and AddressSanitizer reports on these slides are taken from the lecture notes (Linux, Clang). The parser itself was compiled and run to check every value shown.</p>
+        </section>
+
+        <!-- ============ WHY FUZZING WORKS ============ -->
+        <section class="ds-deck__slide" data-title="Random Input Is Not Enough" data-section="Why Fuzzing Works">
+          <p class="ds-deck__kicker">Why Fuzzing Works</p>
+          <h2>Random Input Is Not Enough</h2>
+          <ul>
+            <li>Your tests check the inputs you thought of. A fuzzer generates millions you did not.</li>
+            <li><strong>Random input alone is nearly useless</strong>: the chance of generating a valid file header by accident is negligible, so a naive fuzzer spends its life being rejected at the first check.</li>
+            <li><strong>Coverage-guided fuzzing</strong>: the program is instrumented so the fuzzer can see which branches an input reached. An input that reaches new code is kept and mutated further; one that does not is discarded.</li>
+            <li>The result is a search that learns the input format without being told it.</li>
+          </ul>
+          <div class="ds-deck__callout">This is why fuzzing found thousands of bugs in OpenSSL, SQLite, and the Linux kernel, all of which had extensive test suites. Tests encode what the author expected; a fuzzer explores what the author did not.</div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="The Fuzzing Loop" data-section="Why Fuzzing Works">
+          <p class="ds-deck__kicker">Why Fuzzing Works · Step by step</p>
+          <h2>The Fuzzing Loop</h2>
+          <div class="ds-deck__steps c48-steps">
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 210" role="img" aria-label="The coverage-guided fuzzing loop: an input is taken from the corpus, mutated and run on the instrumented target; an input that reaches new coverage is added to the corpus, others are discarded, and a crash is written to a file" style="max-width:700px"><rect class="box c48-hot" x="10" y="60" width="150" height="60" rx="10"/><text class="txt" x="85" y="86" text-anchor="middle">corpus</text><text class="lbl c48-mono" x="85" y="106" text-anchor="middle">corpus/</text><rect class="box" x="190" y="60" width="150" height="60" rx="10"/><text class="txt" x="265" y="86" text-anchor="middle">pick + mutate</text><text class="lbl c48-mono" x="265" y="106" text-anchor="middle">mutation</text><rect class="box" x="370" y="60" width="150" height="60" rx="10"/><text class="txt" x="445" y="86" text-anchor="middle">run the target</text><text class="lbl c48-mono" x="445" y="106" text-anchor="middle">ASan + UBSan</text><rect class="box" x="550" y="60" width="150" height="60" rx="10"/><text class="txt" x="625" y="86" text-anchor="middle">new coverage?</text><text class="lbl c48-mono" x="625" y="106" text-anchor="middle">branch counters</text><path class="line c48-a" d="M161 90 L182 90"/><polygon class="ah c48-a" points="189,90 181,85.5 181,94.5"/><path class="line c48-a" d="M341 90 L362 90"/><polygon class="ah c48-a" points="369,90 361,85.5 361,94.5"/><path class="line c48-a" d="M521 90 L542 90"/><polygon class="ah c48-a" points="549,90 541,85.5 541,94.5"/><path class="line c48-a" d="M625 121 L625 150 L85 150 L85 128"/><polygon class="ah c48-a" points="85,121 80.5,129 89.5,129"/><text class="lbl" x="355" y="143" text-anchor="middle">yes: keep</text><path class="line c48-a" d="M625 59 L625 30"/><polygon class="ah c48-a" points="625,22 620.5,31 629.5,31"/><text class="lbl" x="636" y="30">no: discard</text><path class="line c48-a" d="M445 121 L445 165"/><polygon class="ah c48-a" points="445,172 440.5,164 449.5,164"/><rect class="box" x="380" y="172" width="130" height="34" rx="8"/><text class="lbl c48-mono" x="445" y="194" text-anchor="middle">crash-&lt;hash&gt;</text><text class="lbl" x="520" y="194">crash</text></svg><p class="ds-deck__stepnote">The <b>corpus</b> starts with the seed inputs: valid examples, or even nothing.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 210" role="img" aria-label="The coverage-guided fuzzing loop: an input is taken from the corpus, mutated and run on the instrumented target; an input that reaches new coverage is added to the corpus, others are discarded, and a crash is written to a file" style="max-width:700px"><rect class="box" x="10" y="60" width="150" height="60" rx="10"/><text class="txt" x="85" y="86" text-anchor="middle">corpus</text><text class="lbl c48-mono" x="85" y="106" text-anchor="middle">corpus/</text><rect class="box c48-hot" x="190" y="60" width="150" height="60" rx="10"/><text class="txt" x="265" y="86" text-anchor="middle">pick + mutate</text><text class="lbl c48-mono" x="265" y="106" text-anchor="middle">mutation</text><rect class="box" x="370" y="60" width="150" height="60" rx="10"/><text class="txt" x="445" y="86" text-anchor="middle">run the target</text><text class="lbl c48-mono" x="445" y="106" text-anchor="middle">ASan + UBSan</text><rect class="box" x="550" y="60" width="150" height="60" rx="10"/><text class="txt" x="625" y="86" text-anchor="middle">new coverage?</text><text class="lbl c48-mono" x="625" y="106" text-anchor="middle">branch counters</text><path class="line c48-a c48-ahot" d="M161 90 L182 90"/><polygon class="ah c48-a c48-ahot" points="189,90 181,85.5 181,94.5"/><path class="line c48-a" d="M341 90 L362 90"/><polygon class="ah c48-a" points="369,90 361,85.5 361,94.5"/><path class="line c48-a" d="M521 90 L542 90"/><polygon class="ah c48-a" points="549,90 541,85.5 541,94.5"/><path class="line c48-a" d="M625 121 L625 150 L85 150 L85 128"/><polygon class="ah c48-a" points="85,121 80.5,129 89.5,129"/><text class="lbl" x="355" y="143" text-anchor="middle">yes: keep</text><path class="line c48-a" d="M625 59 L625 30"/><polygon class="ah c48-a" points="625,22 620.5,31 629.5,31"/><text class="lbl" x="636" y="30">no: discard</text><path class="line c48-a" d="M445 121 L445 165"/><polygon class="ah c48-a" points="445,172 440.5,164 449.5,164"/><rect class="box" x="380" y="172" width="130" height="34" rx="8"/><text class="lbl c48-mono" x="445" y="194" text-anchor="middle">crash-&lt;hash&gt;</text><text class="lbl" x="520" y="194">crash</text></svg><p class="ds-deck__stepnote">An input is picked and <b>mutated</b>: bytes flipped, inserted, removed, or spliced from another input.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 210" role="img" aria-label="The coverage-guided fuzzing loop: an input is taken from the corpus, mutated and run on the instrumented target; an input that reaches new coverage is added to the corpus, others are discarded, and a crash is written to a file" style="max-width:700px"><rect class="box" x="10" y="60" width="150" height="60" rx="10"/><text class="txt" x="85" y="86" text-anchor="middle">corpus</text><text class="lbl c48-mono" x="85" y="106" text-anchor="middle">corpus/</text><rect class="box" x="190" y="60" width="150" height="60" rx="10"/><text class="txt" x="265" y="86" text-anchor="middle">pick + mutate</text><text class="lbl c48-mono" x="265" y="106" text-anchor="middle">mutation</text><rect class="box c48-hot" x="370" y="60" width="150" height="60" rx="10"/><text class="txt" x="445" y="86" text-anchor="middle">run the target</text><text class="lbl c48-mono" x="445" y="106" text-anchor="middle">ASan + UBSan</text><rect class="box" x="550" y="60" width="150" height="60" rx="10"/><text class="txt" x="625" y="86" text-anchor="middle">new coverage?</text><text class="lbl c48-mono" x="625" y="106" text-anchor="middle">branch counters</text><path class="line c48-a" d="M161 90 L182 90"/><polygon class="ah c48-a" points="189,90 181,85.5 181,94.5"/><path class="line c48-a c48-ahot" d="M341 90 L362 90"/><polygon class="ah c48-a c48-ahot" points="369,90 361,85.5 361,94.5"/><path class="line c48-a" d="M521 90 L542 90"/><polygon class="ah c48-a" points="549,90 541,85.5 541,94.5"/><path class="line c48-a" d="M625 121 L625 150 L85 150 L85 128"/><polygon class="ah c48-a" points="85,121 80.5,129 89.5,129"/><text class="lbl" x="355" y="143" text-anchor="middle">yes: keep</text><path class="line c48-a" d="M625 59 L625 30"/><polygon class="ah c48-a" points="625,22 620.5,31 629.5,31"/><text class="lbl" x="636" y="30">no: discard</text><path class="line c48-a" d="M445 121 L445 165"/><polygon class="ah c48-a" points="445,172 440.5,164 449.5,164"/><rect class="box" x="380" y="172" width="130" height="34" rx="8"/><text class="lbl c48-mono" x="445" y="194" text-anchor="middle">crash-&lt;hash&gt;</text><text class="lbl" x="520" y="194">crash</text></svg><p class="ds-deck__stepnote">The target runs on the new input. It was compiled with coverage instrumentation and sanitizers.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 210" role="img" aria-label="The coverage-guided fuzzing loop: an input is taken from the corpus, mutated and run on the instrumented target; an input that reaches new coverage is added to the corpus, others are discarded, and a crash is written to a file" style="max-width:700px"><rect class="box" x="10" y="60" width="150" height="60" rx="10"/><text class="txt" x="85" y="86" text-anchor="middle">corpus</text><text class="lbl c48-mono" x="85" y="106" text-anchor="middle">corpus/</text><rect class="box" x="190" y="60" width="150" height="60" rx="10"/><text class="txt" x="265" y="86" text-anchor="middle">pick + mutate</text><text class="lbl c48-mono" x="265" y="106" text-anchor="middle">mutation</text><rect class="box" x="370" y="60" width="150" height="60" rx="10"/><text class="txt" x="445" y="86" text-anchor="middle">run the target</text><text class="lbl c48-mono" x="445" y="106" text-anchor="middle">ASan + UBSan</text><rect class="box c48-hot" x="550" y="60" width="150" height="60" rx="10"/><text class="txt" x="625" y="86" text-anchor="middle">new coverage?</text><text class="lbl c48-mono" x="625" y="106" text-anchor="middle">branch counters</text><path class="line c48-a" d="M161 90 L182 90"/><polygon class="ah c48-a" points="189,90 181,85.5 181,94.5"/><path class="line c48-a" d="M341 90 L362 90"/><polygon class="ah c48-a" points="369,90 361,85.5 361,94.5"/><path class="line c48-a c48-ahot" d="M521 90 L542 90"/><polygon class="ah c48-a c48-ahot" points="549,90 541,85.5 541,94.5"/><path class="line c48-a c48-ahot" d="M625 121 L625 150 L85 150 L85 128"/><polygon class="ah c48-a c48-ahot" points="85,121 80.5,129 89.5,129"/><text class="lbl c48-acc" x="355" y="143" text-anchor="middle">yes: keep</text><path class="line c48-a" d="M625 59 L625 30"/><polygon class="ah c48-a" points="625,22 620.5,31 629.5,31"/><text class="lbl" x="636" y="30">no: discard</text><path class="line c48-a" d="M445 121 L445 165"/><polygon class="ah c48-a" points="445,172 440.5,164 449.5,164"/><rect class="box" x="380" y="172" width="130" height="34" rx="8"/><text class="lbl c48-mono" x="445" y="194" text-anchor="middle">crash-&lt;hash&gt;</text><text class="lbl" x="520" y="194">crash</text></svg><p class="ds-deck__stepnote">The branch counters show code no earlier input reached: the input is <b>kept</b> in the corpus and mutated further later.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 210" role="img" aria-label="The coverage-guided fuzzing loop: an input is taken from the corpus, mutated and run on the instrumented target; an input that reaches new coverage is added to the corpus, others are discarded, and a crash is written to a file" style="max-width:700px"><rect class="box" x="10" y="60" width="150" height="60" rx="10"/><text class="txt" x="85" y="86" text-anchor="middle">corpus</text><text class="lbl c48-mono" x="85" y="106" text-anchor="middle">corpus/</text><rect class="box" x="190" y="60" width="150" height="60" rx="10"/><text class="txt" x="265" y="86" text-anchor="middle">pick + mutate</text><text class="lbl c48-mono" x="265" y="106" text-anchor="middle">mutation</text><rect class="box" x="370" y="60" width="150" height="60" rx="10"/><text class="txt" x="445" y="86" text-anchor="middle">run the target</text><text class="lbl c48-mono" x="445" y="106" text-anchor="middle">ASan + UBSan</text><rect class="box c48-hot" x="550" y="60" width="150" height="60" rx="10"/><text class="txt" x="625" y="86" text-anchor="middle">new coverage?</text><text class="lbl c48-mono" x="625" y="106" text-anchor="middle">branch counters</text><path class="line c48-a" d="M161 90 L182 90"/><polygon class="ah c48-a" points="189,90 181,85.5 181,94.5"/><path class="line c48-a" d="M341 90 L362 90"/><polygon class="ah c48-a" points="369,90 361,85.5 361,94.5"/><path class="line c48-a c48-ahot" d="M521 90 L542 90"/><polygon class="ah c48-a c48-ahot" points="549,90 541,85.5 541,94.5"/><path class="line c48-a" d="M625 121 L625 150 L85 150 L85 128"/><polygon class="ah c48-a" points="85,121 80.5,129 89.5,129"/><text class="lbl" x="355" y="143" text-anchor="middle">yes: keep</text><path class="line c48-a c48-ahot" d="M625 59 L625 30"/><polygon class="ah c48-a c48-ahot" points="625,22 620.5,31 629.5,31"/><text class="lbl c48-acc" x="636" y="30">no: discard</text><path class="line c48-a" d="M445 121 L445 165"/><polygon class="ah c48-a" points="445,172 440.5,164 449.5,164"/><rect class="box" x="380" y="172" width="130" height="34" rx="8"/><text class="lbl c48-mono" x="445" y="194" text-anchor="middle">crash-&lt;hash&gt;</text><text class="lbl" x="520" y="194">crash</text></svg><p class="ds-deck__stepnote">Nothing new was reached: the input is <b>discarded</b>. Most iterations end here, thousands of times per second.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 210" role="img" aria-label="The coverage-guided fuzzing loop: an input is taken from the corpus, mutated and run on the instrumented target; an input that reaches new coverage is added to the corpus, others are discarded, and a crash is written to a file" style="max-width:700px"><rect class="box" x="10" y="60" width="150" height="60" rx="10"/><text class="txt" x="85" y="86" text-anchor="middle">corpus</text><text class="lbl c48-mono" x="85" y="106" text-anchor="middle">corpus/</text><rect class="box" x="190" y="60" width="150" height="60" rx="10"/><text class="txt" x="265" y="86" text-anchor="middle">pick + mutate</text><text class="lbl c48-mono" x="265" y="106" text-anchor="middle">mutation</text><rect class="box" x="370" y="60" width="150" height="60" rx="10"/><text class="txt" x="445" y="86" text-anchor="middle">run the target</text><text class="lbl c48-mono" x="445" y="106" text-anchor="middle">ASan + UBSan</text><rect class="box" x="550" y="60" width="150" height="60" rx="10"/><text class="txt" x="625" y="86" text-anchor="middle">new coverage?</text><text class="lbl c48-mono" x="625" y="106" text-anchor="middle">branch counters</text><path class="line c48-a" d="M161 90 L182 90"/><polygon class="ah c48-a" points="189,90 181,85.5 181,94.5"/><path class="line c48-a" d="M341 90 L362 90"/><polygon class="ah c48-a" points="369,90 361,85.5 361,94.5"/><path class="line c48-a" d="M521 90 L542 90"/><polygon class="ah c48-a" points="549,90 541,85.5 541,94.5"/><path class="line c48-a" d="M625 121 L625 150 L85 150 L85 128"/><polygon class="ah c48-a" points="85,121 80.5,129 89.5,129"/><text class="lbl" x="355" y="143" text-anchor="middle">yes: keep</text><path class="line c48-a" d="M625 59 L625 30"/><polygon class="ah c48-a" points="625,22 620.5,31 629.5,31"/><text class="lbl" x="636" y="30">no: discard</text><path class="line c48-a c48-ahot" d="M445 121 L445 165"/><polygon class="ah c48-a c48-ahot" points="445,172 440.5,164 449.5,164"/><rect class="box c48-bad" x="380" y="172" width="130" height="34" rx="8"/><text class="lbl c48-mono" x="445" y="194" text-anchor="middle">crash-&lt;hash&gt;</text><text class="lbl c48-acc" x="520" y="194">crash</text></svg><p class="ds-deck__stepnote">A crash, a hang, or a sanitizer report: the input is written to <code>crash-&lt;hash&gt;</code> for triage.</p></div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Learning the Format" data-section="Why Fuzzing Works">
+          <p class="ds-deck__kicker">Why Fuzzing Works · Step by step</p>
+          <h2>Learning the Format Without Being Told</h2>
+          <p class="ds-deck__small">A parser that checks a magic value, a header, and a body, in that order.</p>
+          <div class="ds-deck__steps c48-steps">
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 150" role="img" aria-label="The parser's checks in order: magic, header, body, bug; the checks the input reached are marked" style="max-width:700px"><text class="lbl" x="10" y="20">input</text><text class="txt c48-mono" x="10" y="42">"AAAA"</text><rect class="box c48-hot" x="10" y="62" width="100" height="40" rx="8"/><text class="txt" x="60" y="87" text-anchor="middle">magic?</text><rect class="box c48-dim" x="132" y="62" width="100" height="40" rx="8"/><text class="txt" x="182" y="87" text-anchor="middle">header?</text><path class="line c48-dimline" d="M111 82 L124 82"/><polygon class="ah c48-dimline" points="131,82 123,77.5 123,86.5"/><rect class="box c48-dim" x="254" y="62" width="100" height="40" rx="8"/><text class="txt" x="304" y="87" text-anchor="middle">body?</text><path class="line c48-dimline" d="M233 82 L246 82"/><polygon class="ah c48-dimline" points="253,82 245,77.5 245,86.5"/><rect class="box c48-dim" x="376" y="62" width="100" height="40" rx="8"/><text class="txt" x="426" y="87" text-anchor="middle">bug</text><path class="line c48-dimline" d="M355 82 L368 82"/><polygon class="ah c48-dimline" points="375,82 367,77.5 367,86.5"/><text class="lbl " x="10" y="130">rejected at the first check: discarded</text><rect class="box-empty" x="520" y="10" width="190" height="130" rx="10"/><text class="lbl" x="615" y="30" text-anchor="middle">corpus</text><text class="lbl" x="615" y="80" text-anchor="middle">empty</text></svg><p class="ds-deck__stepnote">Random bytes die at the first check. A fuzzer that only generated random input would spend its life here.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 150" role="img" aria-label="The parser's checks in order: magic, header, body, bug; the checks the input reached are marked" style="max-width:700px"><text class="lbl" x="10" y="20">input</text><text class="txt c48-mono" x="10" y="42">"CREC"</text><rect class="box c48-hot" x="10" y="62" width="100" height="40" rx="8"/><text class="txt" x="60" y="87" text-anchor="middle">magic?</text><rect class="box c48-hot" x="132" y="62" width="100" height="40" rx="8"/><text class="txt" x="182" y="87" text-anchor="middle">header?</text><path class="line" d="M111 82 L124 82"/><polygon class="ah" points="131,82 123,77.5 123,86.5"/><rect class="box c48-dim" x="254" y="62" width="100" height="40" rx="8"/><text class="txt" x="304" y="87" text-anchor="middle">body?</text><path class="line c48-dimline" d="M233 82 L246 82"/><polygon class="ah c48-dimline" points="253,82 245,77.5 245,86.5"/><rect class="box c48-dim" x="376" y="62" width="100" height="40" rx="8"/><text class="txt" x="426" y="87" text-anchor="middle">bug</text><path class="line c48-dimline" d="M355 82 L368 82"/><polygon class="ah c48-dimline" points="375,82 367,77.5 367,86.5"/><text class="lbl c48-acc" x="10" y="130">reached new code: kept</text><rect class="box-empty" x="520" y="10" width="190" height="130" rx="10"/><text class="lbl" x="615" y="30" text-anchor="middle">corpus</text><text class="txt c48-mono c48-acc" x="615" y="60" text-anchor="middle">CREC</text></svg><p class="ds-deck__stepnote">This input reached a branch no earlier input reached, so it is kept: not because anyone told the fuzzer what a valid header is, but because the coverage counter moved.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 150" role="img" aria-label="The parser's checks in order: magic, header, body, bug; the checks the input reached are marked" style="max-width:700px"><text class="lbl" x="10" y="20">input</text><text class="txt c48-mono" x="10" y="42">"CREC\x01"</text><rect class="box c48-hot" x="10" y="62" width="100" height="40" rx="8"/><text class="txt" x="60" y="87" text-anchor="middle">magic?</text><rect class="box c48-hot" x="132" y="62" width="100" height="40" rx="8"/><text class="txt" x="182" y="87" text-anchor="middle">header?</text><path class="line" d="M111 82 L124 82"/><polygon class="ah" points="131,82 123,77.5 123,86.5"/><rect class="box c48-hot" x="254" y="62" width="100" height="40" rx="8"/><text class="txt" x="304" y="87" text-anchor="middle">body?</text><path class="line" d="M233 82 L246 82"/><polygon class="ah" points="253,82 245,77.5 245,86.5"/><rect class="box c48-dim" x="376" y="62" width="100" height="40" rx="8"/><text class="txt" x="426" y="87" text-anchor="middle">bug</text><path class="line c48-dimline" d="M355 82 L368 82"/><polygon class="ah c48-dimline" points="375,82 367,77.5 367,86.5"/><text class="lbl c48-acc" x="10" y="130">reached new code: kept</text><rect class="box-empty" x="520" y="10" width="190" height="130" rx="10"/><text class="lbl" x="615" y="30" text-anchor="middle">corpus</text><text class="txt c48-mono" x="615" y="60" text-anchor="middle">CREC</text><text class="txt c48-mono c48-acc" x="615" y="86" text-anchor="middle">CREC\x01</text></svg><p class="ds-deck__stepnote">A mutation of the kept input gets past the header check, reaches new code again, and is kept in turn.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 150" role="img" aria-label="The parser's checks in order: magic, header, body, bug; the checks the input reached are marked" style="max-width:700px"><text class="lbl" x="10" y="20">input</text><text class="txt c48-mono" x="10" y="42">"CREC\x01\xff\xff\xff\xff"</text><rect class="box c48-hot" x="10" y="62" width="100" height="40" rx="8"/><text class="txt" x="60" y="87" text-anchor="middle">magic?</text><rect class="box c48-hot" x="132" y="62" width="100" height="40" rx="8"/><text class="txt" x="182" y="87" text-anchor="middle">header?</text><path class="line" d="M111 82 L124 82"/><polygon class="ah" points="131,82 123,77.5 123,86.5"/><rect class="box c48-hot" x="254" y="62" width="100" height="40" rx="8"/><text class="txt" x="304" y="87" text-anchor="middle">body?</text><path class="line" d="M233 82 L246 82"/><polygon class="ah" points="253,82 245,77.5 245,86.5"/><rect class="box c48-bad" x="376" y="62" width="100" height="40" rx="8"/><text class="txt" x="426" y="87" text-anchor="middle">bug</text><path class="line" d="M355 82 L368 82"/><polygon class="ah" points="375,82 367,77.5 367,86.5"/><text class="lbl c48-badtxt" x="10" y="130">allocation overflow: CRASH</text><rect class="box-empty" x="520" y="10" width="190" height="130" rx="10"/><text class="lbl" x="615" y="30" text-anchor="middle">corpus</text><text class="txt c48-mono" x="615" y="60" text-anchor="middle">CREC</text><text class="txt c48-mono" x="615" y="86" text-anchor="middle">CREC\x01</text></svg><p class="ds-deck__stepnote">A few more mutations reach the length field, and an enormous length overflows the allocation: a crash. Each step was a small mutation of something that worked.</p></div>
+          </div>
+          <p class="ds-deck__foot">Within minutes a fuzzer can discover a file format that took a person an afternoon to specify, and then explore its edges far more patiently than any person would.</p>
+        </section>
+
+        <!-- ============ WRITING A TARGET ============ -->
+        <section class="ds-deck__slide" data-title="A libFuzzer Target" data-section="Writing a Target">
+          <p class="ds-deck__kicker">Writing a Target</p>
+          <h2>A libFuzzer Target</h2>
+          <p class="ds-deck__small">libFuzzer ships with Clang and needs one function:</p>
+<pre class="c48-big"><span class="kw">#include</span> &lt;stdint.h&gt;
+<span class="kw">#include</span> &lt;stddef.h&gt;
+
+<span class="kw">int</span> LLVMFuzzerTestOneInput(<span class="kw">const</span> <span class="kw">uint8_t</span> *data, <span class="kw">size_t</span> size)
+{
+    parse_thing(data, size);      <span class="cm">/* the code under test */</span>
+    <span class="kw">return</span> 0;                     <span class="cm">/* non-zero is reserved */</span>
+}</pre>
+<pre class="sh c48-gap">clang -g -O1 -fsanitize=fuzzer,address,undefined \
+      -o fuzz_parser fuzz_parser.c parser.c
+./fuzz_parser corpus/ -max_len=4096</pre>
+          <ul class="ds-deck__small c48-gap">
+            <li>That single command compiles with instrumentation, links the fuzzing engine, and runs. There is <strong>no <code>main</code></strong>: the engine calls the target once per input.</li>
+            <li><code>data</code> is not NUL-terminated; <code>size</code> is the only bound.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="What Makes a Good Target" data-section="Writing a Target">
+          <p class="ds-deck__kicker">Writing a Target</p>
+          <h2>What Makes a Good Target</h2>
+          <table class="ds-deck__table c48-tbl">
+            <thead><tr><th>A good target</th><th>Why</th></tr></thead>
+            <tbody>
+              <tr><td>Is deterministic</td><td>The same input must produce the same result, or crashes cannot be reproduced</td></tr>
+              <tr><td>Is fast</td><td>Throughput is everything; aim for thousands of executions per second</td></tr>
+              <tr><td>Touches no global state</td><td>One iteration must not affect the next</td></tr>
+              <tr><td>Frees what it allocates</td><td>Otherwise the leak detector fires on every input</td></tr>
+              <tr><td>Exercises one entry point</td><td>Several targets beat one that branches</td></tr>
+            </tbody>
+          </table>
+          <div class="ds-deck__callout">Avoid time, randomness, the network, and the filesystem inside the target. If the code under test needs them, stub them out for the fuzz build.</div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="The Seed Corpus and a Dictionary" data-section="Writing a Target">
+          <p class="ds-deck__kicker">Writing a Target</p>
+          <h2>The Seed Corpus and a Dictionary</h2>
+          <p class="ds-deck__small">Start the fuzzer with valid examples rather than nothing:</p>
+<pre class="sh">mkdir corpus
+printf 'timeout = 30\nname = server\n' &gt; corpus/valid.conf
+printf '# comment only\n'              &gt; corpus/comment.conf
+printf ''                              &gt; corpus/empty.conf</pre>
+          <ul class="ds-deck__small c48-gap">
+            <li>Seeds save the fuzzer from rediscovering the format.</li>
+            <li>Include the edge cases you already know: empty, maximum size, each optional field present and absent.</li>
+            <li>A dictionary gives the mutator the keywords to try:</li>
+          </ul>
+<pre class="sh">kw1="timeout"
+kw2="name"
+kw3="="
+./fuzz_parser corpus/ -dict=parser.dict</pre>
+          <p class="ds-deck__foot">The first three lines are the file <code>parser.dict</code>.</p>
+        </section>
+
+        <!-- ============ SANITIZERS ============ -->
+        <section class="ds-deck__slide" data-title="Fuzzing Finds Nothing Without Sanitizers" data-section="Sanitizers">
+          <p class="ds-deck__kicker">Sanitizers</p>
+          <h2>Fuzzing Finds Nothing Without Sanitizers</h2>
+          <ul class="ds-deck__small">
+            <li>A fuzzer detects crashes, hangs, and assertion failures. Most C memory bugs produce none of those: week 20's silent corruption runs to completion with a wrong answer.</li>
+            <li>Sanitizers convert those silent defects into immediate, loud failures:</li>
+          </ul>
+          <table class="ds-deck__table c48-tbl">
+            <thead><tr><th>Flag</th><th>Turns into a crash</th></tr></thead>
+            <tbody>
+              <tr><td><code>-fsanitize=address</code></td><td>Overruns, use-after-free, double free, leaks</td></tr>
+              <tr><td><code>-fsanitize=undefined</code></td><td>Signed overflow, bad shifts, misaligned access</td></tr>
+              <tr><td><code>-fsanitize=memory</code></td><td>Uninitialized reads (separate build)</td></tr>
+            </tbody>
+          </table>
+          <div class="ds-deck__callout">The fuzzer supplies the inputs; the sanitizers supply the detection. Neither is useful alone. An <code>assert</code> stating an invariant also turns a logic error into something findable, which is an argument for building the fuzz target without <code>NDEBUG</code>.</div>
+        </section>
+
+        <!-- ============ TRIAGE AND MINIMIZATION ============ -->
+        <section class="ds-deck__slide" data-title="Reproduce, Minimize, Keep" data-section="Triage and Minimization">
+          <p class="ds-deck__kicker">Triage and Minimization</p>
+          <h2>Reproduce, Minimize, Keep</h2>
+          <div class="ds-deck__grid ds-deck__grid--3">
+            <div class="ds-deck__card c48-c"><span class="ds-deck__tag">1</span><strong>Reproduce</strong>libFuzzer writes the input to <code>crash-&lt;hash&gt;</code>. Passing the file replays that one input.</div>
+            <div class="ds-deck__card c48-c"><span class="ds-deck__tag">2</span><strong>Minimize</strong>A 4000-byte input tells you nothing. Remove bytes while the crash still occurs.</div>
+            <div class="ds-deck__card c48-c"><span class="ds-deck__tag">3</span><strong>Keep</strong>Make it a permanent test; the suite replays every file in the directory.</div>
+          </div>
+<pre class="sh c48-sm c48-gap">./fuzz_parser crash-a1b2c3d4              # replays that one input
+xxd crash-a1b2c3d4 | head
+
+./fuzz_parser -minimize_crash=1 -runs=100000 crash-a1b2c3d4
+
+cp crash-a1b2c3d4 tests/regressions/overflow-in-length-field
+# the test suite replays every file in that directory</pre>
+          <ul class="ds-deck__small c48-gap">
+            <li>Minimizing is week 43's bisection applied to data rather than history. Four thousand bytes typically reduce to a few dozen, and the defect is usually obvious once they do.</li>
+            <li>A fuzzer finding the same bug twice is wasted machine time. The corpus of past crashes is as valuable as the code that fixed them.</li>
+          </ul>
+        </section>
+
+        <!-- ============ THREAT MODELING ============ -->
+        <section class="ds-deck__slide" data-title="Four Questions" data-section="Threat Modeling">
+          <p class="ds-deck__kicker">Threat Modeling</p>
+          <h2>Four Questions, Answered Before Writing the Code</h2>
+          <p class="ds-deck__small">Fuzzing finds memory-safety bugs. It does not tell you what an attacker wants.</p>
+          <div class="ds-deck__grid ds-deck__grid--2">
+            <div class="ds-deck__card"><span class="ds-deck__tag">1</span><strong>What is worth protecting?</strong>Credentials, user data, the ability to execute code, availability.</div>
+            <div class="ds-deck__card"><span class="ds-deck__tag">2</span><strong>Where does untrusted input enter?</strong>Command-line arguments, files, the network, and (week 31) the environment.</div>
+            <div class="ds-deck__card"><span class="ds-deck__tag">3</span><strong>What can go wrong?</strong>For C specifically: memory corruption, integer overflow, injection, resource exhaustion.</div>
+            <div class="ds-deck__card"><span class="ds-deck__tag">4</span><strong>What stops it?</strong>Validation at the boundary, bounded copies, checked arithmetic, limits on allocation.</div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="The Trust Boundary" data-section="Threat Modeling">
+          <p class="ds-deck__kicker">Threat Modeling</p>
+          <h2>The Trust Boundary</h2>
+          <div class="c48-fig"><svg class="ds-svg" viewBox="0 0 720 170" role="img" aria-label="The trust boundary: arguments, files, the network and the environment are validated once at the boundary; code inside assumes the data is well-formed" style="max-width:680px"><text class="lbl" x="90" y="16" text-anchor="middle">untrusted</text><rect class="box" x="10" y="26" width="160" height="28" rx="7"/><text class="lbl" x="90" y="45" text-anchor="middle">arguments</text><path class="line" d="M171 40 L282 84"/><rect class="box" x="10" y="62" width="160" height="28" rx="7"/><text class="lbl" x="90" y="81" text-anchor="middle">files</text><path class="line" d="M171 76 L282 84"/><rect class="box" x="10" y="98" width="160" height="28" rx="7"/><text class="lbl" x="90" y="117" text-anchor="middle">network</text><path class="line" d="M171 112 L282 84"/><rect class="box" x="10" y="134" width="160" height="28" rx="7"/><text class="lbl" x="90" y="153" text-anchor="middle">environment</text><path class="line" d="M171 148 L282 84"/><path class="c48-wall" d="M300 6 L300 164"/><rect class="box c48-hot" x="240" y="56" width="120" height="56" rx="10"/><text class="txt" x="300" y="80" text-anchor="middle">at the boundary</text><text class="lbl" x="300" y="100" text-anchor="middle">validate once</text><path class="line" d="M361 84 L423 84"/><polygon class="ah" points="430,84 422,79.5 422,88.5"/><rect class="box" x="432" y="40" width="280" height="88" rx="12"/><text class="txt" x="572" y="70" text-anchor="middle">inside: data is well-formed</text><text class="lbl c48-mono" x="572" y="94" text-anchor="middle">after config_parse</text><text class="lbl" x="572" y="114" text-anchor="middle">code does not re-check</text></svg></div>
+          <ul class="c48-gap">
+            <li>Data crossing the boundary is validated <strong>exactly once, at the crossing</strong>.</li>
+            <li>Everything inside may then assume it is well-formed.</li>
+            <li>Validating repeatedly everywhere produces code where nobody is sure whether the check already happened.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="C-Specific Threats" data-section="Threat Modeling">
+          <p class="ds-deck__kicker">Threat Modeling</p>
+          <h2>C-Specific Threats and Their Defenses</h2>
+          <table class="ds-deck__table c48-tbl">
+            <thead><tr><th>C-specific threat</th><th>Defense</th><th>Week</th></tr></thead>
+            <tbody>
+              <tr><td>Buffer overflow</td><td>Bounded copies, <code>snprintf</code>, ASan</td><td>14, 20</td></tr>
+              <tr><td>Integer overflow in a size</td><td><code>calloc</code>, explicit range check</td><td>36</td></tr>
+              <tr><td>Format string</td><td><code>printf("%s", user)</code>, <code>-Wformat-security</code></td><td>36</td></tr>
+              <tr><td>Use after free</td><td><code>NULL</code> after <code>free</code>, clear ownership</td><td>19, 20</td></tr>
+              <tr><td>Unbounded allocation</td><td>Cap sizes from untrusted sources</td><td>40</td></tr>
+              <tr><td>Path traversal</td><td>Canonicalize, then verify the prefix</td><td>—</td></tr>
+              <tr><td>Hash collision denial of service</td><td>Randomized hash seed</td><td>33</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <!-- ============ WORKED EXAMPLE ============ -->
+        <section class="ds-deck__slide" data-title="Worked Example: the Interface" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example · Fuzzing the week 23 parser</p>
+          <h2>Worked Example: the Interface</h2>
+          <p class="ds-deck__small">Take the configuration parser and attack it. <code>Config</code> is opaque, so the fuzzer can reach the code only through the door a real caller would use (week 28's technique, here to keep the fuzzer honest).</p>
+<pre class="c48-mid"><span class="cm">/* parser.h */</span>
+<span class="kw">#ifndef</span> PARSER_H
+<span class="kw">#define</span> PARSER_H
+
+<span class="kw">#include</span> &lt;stdint.h&gt;
+<span class="kw">#include</span> &lt;stddef.h&gt;
+
+<span class="kw">typedef</span> <span class="kw">struct</span> Config Config;
+
+<span class="cm">/* Parse size bytes of configuration text. Returns NULL on allocation</span>
+<span class="cm">   failure. The result must be released with config_free. */</span>
+Config *config_parse(<span class="kw">const</span> <span class="kw">uint8_t</span> *data, <span class="kw">size_t</span> size);
+
+<span class="kw">void</span> config_free(Config *c);
+
+<span class="kw">#endif</span> <span class="cm">/* PARSER_H */</span></pre>
+        </section>
+
+        <section class="ds-deck__slide" data-title="parser.c: Setting Up" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example · <code>parser.c</code></p>
+          <h2><code>parser.c</code>: Setting Up</h2>
+          <div class="ds-deck__two c48-side">
+<pre class="c48-xs"><span class="cm">/* parser.c — with three planted defects */</span>
+<span class="kw">#include</span> "parser.h"
+<span class="kw">#include</span> &lt;stdlib.h&gt;
+<span class="kw">#include</span> &lt;string.h&gt;
+<span class="kw">#include</span> &lt;stdio.h&gt;
+<span class="kw">#include</span> &lt;ctype.h&gt;
+
+<span class="kw">#define</span> MAX_NAME 32
+
+<span class="kw">struct</span> Config {
+    <span class="kw">int</span>    timeout;
+    <span class="kw">int</span>    retries;
+    <span class="kw">char</span>   name[MAX_NAME];
+    <span class="kw">int</span>   *values;
+    <span class="kw">size_t</span> value_count;
+};
+
+Config *config_parse(<span class="kw">const</span> <span class="kw">uint8_t</span> *data, <span class="kw">size_t</span> size)
+{
+    Config *c = calloc(1, <span class="kw">sizeof</span> *c);
+    <span class="kw">if</span> (c == NULL) <span class="kw">return</span> NULL;
+
+    <span class="kw">char</span> *text = malloc(size + 1);
+    <span class="kw">if</span> (text == NULL) { free(c); <span class="kw">return</span> NULL; }
+    memcpy(text, data, size);
+    text[size] = '\0';</pre>
+            <ul class="ds-deck__small">
+              <li>The fuzzer's bytes are copied and NUL-terminated, so the string functions can be used.</li>
+              <li>On a 64-bit system <code>sizeof(Config)</code> is 56: <code>name</code> occupies bytes 8–39, the <code>values</code> pointer 40–47, <code>value_count</code> 48–55.</li>
+              <li>Each line has the form <code>key=value</code>; the loop is on the next slide.</li>
+            </ul>
+          </div>
+          <p class="ds-deck__foot">Layout checked with <code>offsetof</code> on x86-64.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="parser.c: Three Planted Defects" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example · <code>parser.c</code></p>
+          <h2><code>parser.c</code>: Three Planted Defects</h2>
+<pre class="c48-xs">    <span class="kw">char</span> *save = NULL;
+    <span class="kw">for</span> (<span class="kw">char</span> *line = strtok_r(text, "\n", &amp;save);
+         line != NULL;
+         line = strtok_r(NULL, "\n", &amp;save)) {
+
+        <span class="kw">if</span> (line[0] == '#' || line[0] == '\0') <span class="kw">continue</span>;
+
+        <span class="kw">char</span> *eq = strchr(line, '=');
+        <span class="kw">if</span> (eq == NULL) <span class="kw">continue</span>;
+        *eq = '\0';
+        <span class="kw">char</span> *key   = line;
+        <span class="kw">char</span> *value = eq + 1;
+
+        <span class="kw">while</span> (*key == ' ')   key++;
+        <span class="kw">while</span> (*value == ' ') value++;
+
+        <span class="kw">if</span> (strcmp(key, "timeout") == 0) {
+            c-&gt;timeout = atoi(value);                 <span class="cm">/* DEFECT 1 */</span>
+        } <span class="kw">else</span> <span class="kw">if</span> (strcmp(key, "name") == 0) {
+            strcpy(c-&gt;name, value);                   <span class="cm">/* DEFECT 2 */</span>
+        } <span class="kw">else</span> <span class="kw">if</span> (strcmp(key, "values") == 0) {
+            <span class="kw">size_t</span> n = (<span class="kw">size_t</span>)atoi(value);
+            c-&gt;values = malloc(n * <span class="kw">sizeof</span> *c-&gt;values); <span class="cm">/* DEFECT 3 */</span>
+            c-&gt;value_count = n;
+            <span class="kw">for</span> (<span class="kw">size_t</span> i = 0; i &lt; n; i++) c-&gt;values[i] = 0;
+        }
+    }
+
+    free(text);
+    <span class="kw">return</span> c;
+}</pre>
+          <p class="ds-deck__foot">Each defect is plausible and each is a real pattern. <code>config_free</code> frees <code>values</code> and then the <code>Config</code>.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Tracing One Line Too Long" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example · Step through the code</p>
+          <h2>Code Trace: a Name Too Long</h2>
+          <div class="ds-trace ds-trace--top c48-trace">
+            <div class="ds-deck__steps">
+              <div class="ds-deck__step" data-line="1" data-vars="line=&quot;timeout=30&quot;; c-&gt;timeout=0; c-&gt;name=&quot;&quot;" data-stack="LLVMFuzzerTestOneInput() | config_parse(data, 64)"><p class="ds-deck__stepnote">The input is <code>timeout=30\n</code> followed by <code>name=</code> and 48 <code>A</code>s (64 bytes). First line: not a comment.</p></div>
+              <div class="ds-deck__step" data-line="2,3" data-vars="line=&quot;timeout=30&quot;; eq=line+7; c-&gt;timeout=0; c-&gt;name=&quot;&quot;" data-stack="LLVMFuzzerTestOneInput() | config_parse(data, 64)"><p class="ds-deck__stepnote"><code>strchr</code> finds <code>=</code> at offset 7.</p></div>
+              <div class="ds-deck__step" data-line="4,5,6,7,8" data-vars="line=&quot;timeout&quot;; key=&quot;timeout&quot;; value=&quot;30&quot;; c-&gt;timeout=0; c-&gt;name=&quot;&quot;" data-stack="LLVMFuzzerTestOneInput() | config_parse(data, 64)"><p class="ds-deck__stepnote">Writing <code>'\0'</code> over <code>=</code> splits the line in place. There are no spaces to skip.</p></div>
+              <div class="ds-deck__step" data-line="9,10" data-vars="key=&quot;timeout&quot;; value=&quot;30&quot;; c-&gt;timeout=30; c-&gt;name=&quot;&quot;" data-stack="LLVMFuzzerTestOneInput() | config_parse(data, 64) | atoi(value)"><p class="ds-deck__stepnote"><code>atoi("30")</code> is 30. Defect 1 is silent here: <code>atoi</code> cannot report a bad number.</p></div>
+              <div class="ds-deck__step" data-line="1,2,3" data-vars="line=&quot;name=A…A (48)&quot;; eq=line+4; c-&gt;timeout=30; c-&gt;name=&quot;&quot;" data-stack="LLVMFuzzerTestOneInput() | config_parse(data, 64)"><p class="ds-deck__stepnote">Second line: <code>=</code> is at offset 4.</p></div>
+              <div class="ds-deck__step" data-line="4,5,6,7,8" data-vars="line=&quot;name&quot;; key=&quot;name&quot;; value=&quot;A…A (48)&quot;; c-&gt;timeout=30; c-&gt;name=&quot;&quot;" data-stack="LLVMFuzzerTestOneInput() | config_parse(data, 64)"><p class="ds-deck__stepnote"><code>key</code> is <code>name</code>; <code>value</code> is 48 bytes long.</p></div>
+              <div class="ds-deck__step" data-line="9,11" data-vars="key=&quot;name&quot;; value=&quot;A…A (48)&quot;; c-&gt;timeout=30; c-&gt;name=&quot;&quot;" data-stack="LLVMFuzzerTestOneInput() | config_parse(data, 64)"><p class="ds-deck__stepnote">Not <code>timeout</code>; it is <code>name</code>.</p></div>
+              <div class="ds-deck__step" data-line="12" data-vars="key=&quot;name&quot;; value=&quot;A…A (48)&quot;; c-&gt;timeout=30; c-&gt;name=&quot;A…A (32+)&quot;; bytes written=49" data-stack="LLVMFuzzerTestOneInput() | config_parse(data, 64) | strcpy(c-&gt;name, value)"><p class="ds-deck__stepnote"><b>Defect 2:</b> <code>strcpy</code> writes 49 bytes (48 + <code>'\0'</code>) into <code>name[32]</code>. Bytes 40–56 of the 56-byte block are overrun: the <code>values</code> pointer, <code>value_count</code>, and one byte past the end. ASan stops here.</p></div>
+            </div>
+<pre class="ds-trace__code"><span class="kw">if</span> (line[0] == '#' || line[0] == '\0') <span class="kw">continue</span>;
+<span class="kw">char</span> *eq = strchr(line, '=');
+<span class="kw">if</span> (eq == NULL) <span class="kw">continue</span>;
+*eq = '\0';
+<span class="kw">char</span> *key   = line;
+<span class="kw">char</span> *value = eq + 1;
+<span class="kw">while</span> (*key == ' ')   key++;
+<span class="kw">while</span> (*value == ' ') value++;
+<span class="kw">if</span> (strcmp(key, "timeout") == 0) {
+    c-&gt;timeout = atoi(value);                 <span class="cm">/* DEFECT 1 */</span>
+} <span class="kw">else</span> <span class="kw">if</span> (strcmp(key, "name") == 0) {
+    strcpy(c-&gt;name, value);                   <span class="cm">/* DEFECT 2 */</span>
+} <span class="kw">else</span> <span class="kw">if</span> (strcmp(key, "values") == 0) {
+    <span class="kw">size_t</span> n = (<span class="kw">size_t</span>)atoi(value);
+    c-&gt;values = malloc(n * <span class="kw">sizeof</span> *c-&gt;values); <span class="cm">/* DEFECT 3 */</span>
+    c-&gt;value_count = n;
+    <span class="kw">for</span> (<span class="kw">size_t</span> i = 0; i &lt; n; i++) c-&gt;values[i] = 0;
+}</pre>
+            <div class="ds-trace__col">
+              <div class="ds-trace__vars"></div><div class="ds-trace__stack"></div>
+            </div>
+          </div>
+          <p class="ds-deck__foot">The body of the <code>for</code> loop, unindented, blank lines removed. The first line's values were checked by running the parser; the layout by <code>offsetof</code>.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="The Fuzz Target" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example</p>
+          <h2>The Fuzz Target</h2>
+<pre class="c48-mid"><span class="cm">/* fuzz_parser.c */</span>
+<span class="kw">#include</span> "parser.h"
+<span class="kw">#include</span> &lt;stdint.h&gt;
+<span class="kw">#include</span> &lt;stddef.h&gt;
+
+<span class="kw">int</span> LLVMFuzzerTestOneInput(<span class="kw">const</span> <span class="kw">uint8_t</span> *data, <span class="kw">size_t</span> size)
+{
+    <span class="kw">if</span> (size &gt; 4096) <span class="kw">return</span> 0;              <span class="cm">/* keep iterations fast */</span>
+
+    Config *c = config_parse(data, size);
+    config_free(c);                          <span class="cm">/* free, or the leak checker fires */</span>
+    <span class="kw">return</span> 0;
+}</pre>
+<pre class="sh c48-sm c48-gap">clang -g -O1 -fsanitize=fuzzer,address,undefined \
+      -o fuzz_parser fuzz_parser.c parser.c
+
+mkdir -p corpus
+printf 'timeout = 30\nname = server\n' &gt; corpus/valid
+printf '# comment\n'                   &gt; corpus/comment
+printf 'values = 4\n'                  &gt; corpus/values
+
+./fuzz_parser corpus/ -max_len=4096 -print_final_stats=1</pre>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Within Seconds: the Name Overflow" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example · What it finds</p>
+          <h2>Within Seconds: the Name Overflow</h2>
+<pre class="c48-con">==12345==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x602…
+WRITE of size 49 at 0x602… thread T0
+    #0 0x… in strcpy
+    #1 0x… in config_parse parser.c:47
+
+0x602… is located 0 bytes after 56-byte region [0x602…,0x602…)
+allocated by thread T0 here:
+    #0 0x… in calloc
+    #1 0x… in config_parse parser.c:20
+artifact_written: crash-3f2a1b…</pre>
+          <ul class="ds-deck__small c48-gap">
+            <li><code>strcpy</code> into <code>char name[32]</code> with no bound: week 14's defect, found in the time it takes to generate a long line.</li>
+            <li>Line 47 of <code>parser.c</code> is the <code>strcpy</code>; line 20 is the <code>calloc</code> of the 56-byte <code>Config</code>.</li>
+            <li>A classic heap overflow: the next thing overwritten is the <code>values</code> pointer, which <code>config_free</code> then passes to <code>free</code>.</li>
+          </ul>
+          <p class="ds-deck__foot">Report from the lecture notes (Linux, Clang). ASan is not available in the Windows compiler used to check these slides.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="The Allocation Overflow and the Silent One" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example · What it finds</p>
+          <h2>The Allocation Overflow and the Silent One</h2>
+          <p class="c48-lbl">Within a minute: the allocation overflow</p>
+<pre class="c48-con">==12346==ERROR: AddressSanitizer: requested allocation size 0x…
+exceeds maximum supported size</pre>
+          <p class="ds-deck__small">Worse on some platforms, no error at all: <code>atoi</code> returns a negative number, the conversion to <code>size_t</code> makes it enormous, the multiplication wraps, <code>malloc</code> succeeds with a tiny block, and the loop writes past it. Week 36's integer-overflow-to-heap-overflow chain, found automatically.</p>
+          <p class="c48-lbl c48-gap">The silent one</p>
+          <p class="ds-deck__small"><code>atoi</code> cannot report failure, so <code>timeout=abc</code> becomes 0. No crash, so the fuzzer is blind to it: the limitation worth naming. An assertion makes out-of-range values findable (though <code>abc</code> → 0 still passes it):</p>
+<pre>assert(c-&gt;timeout &gt;= 0 &amp;&amp; c-&gt;timeout &lt;= 3600);</pre>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Minimize, Then Keep" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example · Triage</p>
+          <h2>Minimize Each Crash, Then Keep It</h2>
+<pre class="sh">./fuzz_parser -minimize_crash=1 -runs=100000 crash-3f2a1b…
+xxd minimized-from-3f2a1b…</pre>
+          <p class="ds-deck__small">The minimized input is a few dozen bytes: the key <code>name</code>, an <code>=</code>, and a long run of <code>A</code>s. The defect is unmistakable from the input alone.</p>
+<pre class="sh c48-gap">mkdir -p tests/regressions
+cp minimized-* tests/regressions/
+# and in CI:
+<span class="kw">for</span> f in tests/regressions/*; do ./fuzz_parser "$f" || exit 1; done</pre>
+          <ul class="ds-deck__small c48-gap">
+            <li>Every past crash replays on every build, in milliseconds.</li>
+            <li>This is the highest-value output of a fuzzing session, higher than the fix: the fix can be undone, and the test cannot be undone quietly.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="The Fixed Parser" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example</p>
+          <h2>The Fixed Parser</h2>
+<pre class="c48-xs"><span class="kw">if</span> (strcmp(key, "timeout") == 0) {
+    <span class="kw">long</span> v;
+    <span class="kw">if</span> (!parse_long(value, &amp;v) || v &lt; 0 || v &gt; 3600) {
+        <span class="kw">goto</span> invalid;                          <span class="cm">/* refuse, do not default */</span>
+    }
+    c-&gt;timeout = (<span class="kw">int</span>)v;
+
+} <span class="kw">else</span> <span class="kw">if</span> (strcmp(key, "name") == 0) {
+    <span class="kw">int</span> n = snprintf(c-&gt;name, <span class="kw">sizeof</span> c-&gt;name, "%s", value);
+    <span class="kw">if</span> (n &lt; 0 || (<span class="kw">size_t</span>)n &gt;= <span class="kw">sizeof</span> c-&gt;name) {
+        <span class="kw">goto</span> invalid;                          <span class="cm">/* reject, do not truncate */</span>
+    }
+
+} <span class="kw">else</span> <span class="kw">if</span> (strcmp(key, "values") == 0) {
+    <span class="kw">long</span> n;
+    <span class="kw">if</span> (!parse_long(value, &amp;n) || n &lt; 0 || n &gt; MAX_VALUES) {
+        <span class="kw">goto</span> invalid;                          <span class="cm">/* bound it BEFORE allocating */</span>
+    }
+    c-&gt;values = calloc((<span class="kw">size_t</span>)n, <span class="kw">sizeof</span> *c-&gt;values);   <span class="cm">/* checks overflow */</span>
+    <span class="kw">if</span> (c-&gt;values == NULL &amp;&amp; n &gt; 0) <span class="kw">goto</span> invalid;
+    c-&gt;value_count = (<span class="kw">size_t</span>)n;
+}</pre>
+          <p class="ds-deck__foot">Three changes, each from an earlier week: <code>strtol</code> with a range check behind <code>parse_long</code> (23), <code>snprintf</code> with truncation detected (14), and a bound before <code>calloc</code> (36). Rebuild and fuzz again for ten minutes: it should find nothing.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Run It Continuously" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example</p>
+          <h2>Run It Continuously</h2>
+<pre class="sh c48-sm"># overnight, with a persistent corpus
+./fuzz_parser corpus/ -max_total_time=28800 -jobs=8 -workers=8
+
+# AFL++, a different mutation strategy — worth running both
+afl-clang-fast -fsanitize=address -o parser_afl parser_afl.c parser.c
+afl-fuzz -i corpus -o findings -- ./parser_afl</pre>
+          <ul class="c48-gap">
+            <li>Fuzzing is not a one-off. New code introduces new paths.</li>
+            <li>A corpus grown over months explores far deeper than one grown over minutes.</li>
+            <li>OSS-Fuzz does exactly this, continuously, for hundreds of open-source C projects.</li>
+          </ul>
+        </section>
+
+        <!-- ============ COMMON MISTAKES ============ -->
+        <section class="ds-deck__slide" data-title="Common Mistakes" data-section="Common Mistakes">
+          <p class="ds-deck__kicker">Common Mistakes</p>
+          <h2>Common Mistakes</h2>
+          <table class="ds-deck__table ds-deck__small">
+            <thead><tr><th>Mistake</th><th>What happens</th><th>Fix</th></tr></thead>
+            <tbody>
+              <tr><td>Fuzzing without sanitizers</td><td>Silent corruption goes undetected</td><td>Always <code>-fsanitize=address,undefined</code>.</td></tr>
+              <tr><td>A slow target</td><td>Hundreds of executions per second instead of thousands</td><td>Remove I/O, cap the input size.</td></tr>
+              <tr><td>Non-deterministic target</td><td>Crashes cannot be reproduced</td><td>No time, randomness, or network.</td></tr>
+              <tr><td>Leaking in the target</td><td>Every input reports a leak</td><td>Free everything each iteration.</td></tr>
+              <tr><td>No seed corpus</td><td>Never gets past the first check</td><td>Valid examples and a dictionary.</td></tr>
+              <tr><td>Not minimizing a crash</td><td>4000 bytes of noise to read</td><td><code>-minimize_crash=1</code>.</td></tr>
+              <tr><td>Discarding crash inputs after fixing</td><td>The bug returns unnoticed</td><td>Keep them as regression tests.</td></tr>
+              <tr><td>Fuzzing once before release</td><td>New code is never explored</td><td>Run continuously.</td></tr>
+              <tr><td>Expecting logic errors to be found</td><td>A wrong answer is not a crash</td><td>Assertions on invariants.</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Wrong and Right: the Target" data-section="Common Mistakes">
+          <p class="ds-deck__kicker">Common Mistakes</p>
+          <h2>Wrong and Right: the Target</h2>
+          <div class="ds-deck__two">
+            <div>
+              <p class="c48-lbl"><span class="c48-no">Wrong</span></p>
+<pre class="c48-sm"><span class="kw">int</span> LLVMFuzzerTestOneInput(
+        <span class="kw">const</span> <span class="kw">uint8_t</span> *data, <span class="kw">size_t</span> size)
+{
+    <span class="cm">/* depends on the clock */</span>
+    <span class="kw">if</span> (time(NULL) % 2) <span class="kw">return</span> 0;
+    Config *c = config_parse(data, size);
+    (<span class="kw">void</span>)c;          <span class="cm">/* never freed */</span>
+    <span class="kw">return</span> 0;
+}</pre>
+            </div>
+            <div>
+              <p class="c48-lbl"><span class="c48-ok">Right</span>: <code>fuzz_parser.c</code></p>
+<pre class="c48-sm"><span class="kw">int</span> LLVMFuzzerTestOneInput(
+        <span class="kw">const</span> <span class="kw">uint8_t</span> *data, <span class="kw">size_t</span> size)
+{
+    <span class="kw">if</span> (size &gt; 4096) <span class="kw">return</span> 0;
+    Config *c = config_parse(data, size);
+    config_free(c);
+    <span class="kw">return</span> 0;
+}</pre>
+            </div>
+          </div>
+          <ul class="ds-deck__small c48-gap">
+            <li>On the left, half the inputs are skipped depending on the clock, so a crash found once may not repeat; and the leak detector fires on every input that is parsed.</li>
+            <li>On the right: deterministic, bounded in size, and every allocation is released before the next iteration.</li>
+          </ul>
+        </section>
+
+        <!-- ============ TRY IT ============ -->
+        <section class="ds-deck__slide" data-title="Try It: A Seed That Misses" data-section="Try It">
+          <p class="ds-deck__kicker">Try It</p>
+          <h2>Try It: Which Seed Reaches the Branches?</h2>
+          <p class="ds-deck__small">Run the planted-defect parser on each input. What are <code>timeout</code> and <code>name</code> afterwards?</p>
+<pre class="c48-con c48-big">(a)  timeout = 30\nname = server\n
+(b)  timeout=30\nname=server\n</pre>
+          <ol class="ds-deck__small">
+            <li>Give both values for (a) and (b).</li>
+            <li>Explain the difference using the parsing loop.</li>
+            <li>What does this mean for the seed corpus in the notes?</li>
+          </ol>
+          <details class="ds-deck__answers">
+            <summary>Show answers</summary>
+            <ol>
+              <li>(a) <code>timeout</code> = 0 and <code>name</code> = <code>""</code>. (b) <code>timeout</code> = 30 and <code>name</code> = <code>"server"</code>.</li>
+              <li><code>*eq = '\0'</code> leaves the key as <code>"timeout "</code>, with a trailing space. The loop skips <b>leading</b> spaces only, so <code>strcmp</code> never matches and both lines are ignored.</li>
+              <li>Seeds written with spaces around <code>=</code> reach none of the three branches. The fuzzer still gets there quickly, because deleting a byte is one of its basic mutations, but a seed like (b) starts it next to the bugs.</li>
+            </ol>
+          </details>
+          <p class="ds-deck__foot">Checked by compiling <code>parser.c</code> into a small driver and running it on both inputs.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Try It: The Wrapping Multiplication" data-section="Try It">
+          <p class="ds-deck__kicker">Try It</p>
+          <h2>Try It: The Wrapping Multiplication</h2>
+          <p class="ds-deck__small">Defect 3 receives the line <code>values=-1073741823</code>. <code>sizeof(int)</code> is 4.</p>
+<pre><span class="kw">size_t</span> n = (<span class="kw">size_t</span>)atoi(value);
+c-&gt;values = malloc(n * <span class="kw">sizeof</span> *c-&gt;values); <span class="cm">/* DEFECT 3 */</span></pre>
+          <ol class="ds-deck__small">
+            <li>With a 32-bit <code>size_t</code>, what are <code>n</code> and the size passed to <code>malloc</code>? What does the loop then do?</li>
+            <li>With a 64-bit <code>size_t</code>, what happens instead?</li>
+            <li>How does the fixed parser stop both?</li>
+          </ol>
+          <details class="ds-deck__answers">
+            <summary>Show answers</summary>
+            <ol>
+              <li><code>n</code> = 3221225473 and <code>n * 4</code> wraps to <b>4</b>. <code>malloc(4)</code> succeeds, and the loop writes three billion <code>int</code>s into a 4-byte block: a heap overflow.</li>
+              <li><code>n</code> = 18446744072635809793 and the request is 18446744069414584324 bytes. <code>malloc</code> fails (ASan: “requested allocation size … exceeds maximum supported size”); the result is not checked, so the loop writes through a null pointer.</li>
+              <li><code>parse_long</code> plus <code>n &lt; 0 || n &gt; MAX_VALUES</code> rejects the value before any allocation, and <code>calloc</code> checks the multiplication itself.</li>
+            </ol>
+          </details>
+          <p class="ds-deck__foot">The numbers were computed by a test program using <code>uint32_t</code> and <code>uint64_t</code> arithmetic.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Try It: Concepts" data-section="Try It">
+          <p class="ds-deck__kicker">Try It</p>
+          <h2>Try It: Concepts</h2>
+          <ol class="ds-deck__small">
+            <li>What makes coverage-guided fuzzing more effective than random input?</li>
+            <li>Why is fuzzing without sanitizers close to useless in C?</li>
+            <li>What three properties must a fuzz target have?</li>
+            <li>Why keep the crashing inputs after fixing the bug?</li>
+          </ol>
+          <details class="ds-deck__answers">
+            <summary>Show answers</summary>
+            <ol>
+              <li>Feedback. The fuzzer sees which branches each input reached; inputs that reach new code are kept and mutated further. An astronomically unlikely search becomes an incremental one.</li>
+              <li>A fuzzer observes only crashes, hangs, and aborts, and most C memory bugs produce none of them: an overrun quietly corrupts a neighbor. Sanitizers turn those into immediate failures.</li>
+              <li>Deterministic, so a crash can be reproduced; fast, because throughput decides how much is explored; and free of state carried between iterations, leaks included.</li>
+              <li>They are ready-made regression tests that replay in milliseconds and prove the fix stays. Without them a refactor can silently bring the defect back.</li>
+            </ol>
+          </details>
+        </section>
+
+        <!-- ============ SUMMARY ============ -->
+        <section class="ds-deck__slide" data-title="Summary" data-section="Summary">
+          <p class="ds-deck__kicker">Summary</p>
+          <h2>Summary</h2>
+          <ul>
+            <li>Coverage guidance keeps inputs that reach new code, so the fuzzer learns the input format without being told.</li>
+            <li>A libFuzzer target is one function, <code>LLVMFuzzerTestOneInput</code>: deterministic, fast, stateless, leak-free.</li>
+            <li>Seeds and a dictionary get the fuzzer past the first checks.</li>
+            <li>The fuzzer supplies inputs, the sanitizers supply detection; assertions make logic errors findable.</li>
+            <li>Reproduce, minimize, and keep every crash as a regression test; run the fuzzer continuously.</li>
+            <li>Threat modeling: what to protect, where untrusted input enters, what can go wrong, what stops it. Validate once, at the trust boundary.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Sources" data-section="Summary">
+          <p class="ds-deck__kicker">Summary</p>
+          <h2>Sources</h2>
+          <ul>
+            <li>ISO/IEC 9899:2018, <em>Programming languages — C</em> (C17).</li>
+            <li>B. W. Kernighan and D. M. Ritchie, <em>The C Programming Language</em>, 2nd ed., Prentice Hall, 1988.</li>
+            <li>K. N. King, <em>C Programming: A Modern Approach</em>, 2nd ed., W. W. Norton, 2008.</li>
+            <li>LLVM documentation, “libFuzzer – a library for coverage-guided fuzz testing”, and Clang's AddressSanitizer documentation.</li>
+            <li>AFL++ documentation; Google OSS-Fuzz documentation.</li>
+            <li>A. Shostack, <em>Threat Modeling: Designing for Security</em>, Wiley, 2014.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide ds-deck__slide--title" data-title="The End" data-section="">
+          <h1>The End</h1>
+          <div class="ds-deck__subtitle">Week 48: Fuzzing and Security Testing</div>
+          <small>Next deck: <a href="Week_49_Embedded_C_and_Cross_Compilation.html">Week 49: Embedded C and Cross-Compilation</a> · <a href="../Week_48_Fuzzing_and_Security_Testing.html">Lecture notes</a> · <a href="../Dictionary.html">Glossary</a> · <a href="https://github.com/sercankulcu/programming-with-c/tree/main/week48_fuzzing_and_security_testing">Code for this week</a></small>
+        </section>
+
+      </div>
+
+      <div class="ds-deck__bar">
+        <button class="ds-deck__button" type="button" id="ds-deck-prev" aria-label="Previous slide">←</button>
+        <span class="ds-deck__counter" id="ds-deck-counter">1 / 1</span>
+        <button class="ds-deck__button" type="button" id="ds-deck-next" aria-label="Next slide">→</button>
+        <span class="ds-deck__section" id="ds-deck-section">Sercan KÜLCÜ. All rights reserved.</span>
+        <select class="ds-deck__select" id="ds-deck-jump" aria-label="Go to slide"></select>
+        <button class="ds-deck__button" type="button" id="ds-deck-full" aria-label="Full screen">⛶</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="deck/deck.js"></script>

@@ -1,0 +1,736 @@
+---
+layout: without-sidebar
+title: "Hafta 39: Süreçler, Sinyaller ve Alt Düzey G/Ç"
+permalink: /files/c/sunumlar/Hafta_39_Surecler_ve_Sinyaller.html
+excerpt: "C ile Programlama dersi Hafta 39 sunumu: dosya tanımlayıcıları, fork ve exec, çocuk süreci bekleme ve zombiler, sinyaller ve sinyal-güvenli fonksiyonlar, borular ve yönlendirme."
+lang: tr
+hreflang:
+  tr: /files/c/sunumlar/Hafta_39_Surecler_ve_Sinyaller.html
+  en: /files/c/slides/Week_39_Processes_Signals_and_Low_Level_IO.html
+seo_title: "Hafta 39: Süreçler, Sinyaller ve Alt Düzey G/Ç · C ile Programlama Sunumu"
+og_image: https://sercankulcu.github.io/courses-pdfs/covers/programming-with-c.jpg
+resource: "Presentation"
+course:
+  name: "C ile Programlama"
+  url: "/teaching/programming-with-c/?lang=tr"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="../slides/deck/deck.css">
+<style>
+.ds-deck .c39-mono { font-family: ui-monospace, Consolas, monospace; }
+.ds-deck .ds-svg .c39-hot { fill: var(--ds-hot); stroke: var(--ds-accent); stroke-width: 2.5; }
+.ds-deck .ds-svg .c39-dash { stroke-dasharray: 6 4; }
+.ds-deck .ds-svg .c39-faint { opacity: .4; }
+.ds-deck .ds-svg .c39-acc { fill: var(--ds-accent); font-weight: 700; }
+.ds-deck .ds-svg .c39-accline { stroke: var(--ds-accent); stroke-width: 2.6; }
+.ds-deck .ds-svg polygon.c39-accline, .ds-deck .ds-svg .c39-accfill { fill: var(--ds-accent); stroke: none; }
+.ds-deck .ds-svg .c39-warn { stroke: var(--ds-bad); stroke-dasharray: 6 4; }
+.ds-deck .ds-svg polygon.c39-warn { fill: var(--ds-bad); stroke: none; }
+.ds-deck .ds-svg .c39-badtxt { fill: var(--ds-bad); }
+.ds-deck .ds-svg .c39-bolt { fill: var(--ds-bad); }
+.ds-deck .ds-svg .c39-pipe { fill: var(--ds-surface-strong); }
+.ds-deck .ds-svg .c39-nl { fill: var(--ds-accent); }
+.ds-deck .ds-deck__slide pre.c39-con { border-style: dashed; background: var(--ds-surface-strong); font-size: 13px; line-height: 1.4; white-space: pre-wrap; }
+.ds-deck .c39-e { color: var(--ds-bad); font-weight: 700; }
+.ds-deck .c39-n { color: var(--ds-muted); font-weight: 700; }
+.ds-deck .c39-ok { color: var(--ds-good); font-weight: 700; }
+.ds-deck .c39-no { color: var(--ds-bad); font-weight: 700; }
+.ds-deck .c39-lbl { margin: 0 0 3px; color: var(--ds-muted); font-size: 12.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.ds-deck .c39-lbl code { text-transform: none; letter-spacing: 0; }
+.ds-deck .c39-gap { margin-top: 10px; }
+.ds-deck .c39-fig { display: flex; justify-content: center; margin: 6px 0 4px; }
+.ds-deck .c39-fig svg { width: 100%; height: auto; }
+.ds-deck .c39-steps .ds-deck__step { text-align: center; }
+.ds-deck .c39-steps .ds-deck__step svg { display: block; margin: 0 auto; width: 100%; height: auto; }
+.ds-deck .ds-deck__card.c39-c { padding: 9px 12px; font-size: 15px; }
+.ds-deck .ds-deck__card.c39-c pre { margin-top: 6px; padding: 6px 8px; font-size: 13px; }
+.ds-deck .c39-two { grid-template-columns: minmax(0, 1.3fr) minmax(0, .7fr); }
+.ds-deck .ds-deck__slide pre.c39-sm { font-size: 12px; line-height: 1.4; }
+.ds-deck .ds-trace.c39-trace { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); }
+.ds-deck .ds-deck__slide .c39-trace pre.ds-trace__code { font-size: 12px; line-height: 1.45; }
+.ds-deck .c39-trace .ds-trace__out pre { font-size: 12px; }
+.ds-deck .c39-trace .ds-trace__var { font-size: 12.5px; }
+.ds-deck .c39-cols { columns: 2; column-gap: 28px; }
+.ds-deck .c39-cols li { break-inside: avoid; }
+.ds-deck .c39-trace .ds-deck__stepnote { text-align: center; }
+.ds-deck .c39-tbl td:first-child { white-space: nowrap; }
+.ds-deck .c39-tbl td, .ds-deck .c39-tbl th { padding-top: 5px; padding-bottom: 5px; }
+</style>
+
+<div class="ds-deck" id="ds-deck" lang="tr">
+  <div class="ds-deck__screen" id="ds-deck-screen" tabindex="0" aria-roledescription="sunum" aria-label="Hafta 39: Süreçler, Sinyaller ve Alt Düzey G/Ç sunumu">
+    <div class="ds-deck__stage" id="ds-deck-stage">
+      <div class="ds-deck__progress" aria-hidden="true"><span id="ds-deck-progress"></span></div>
+
+      <div class="ds-deck__viewport" aria-live="polite">
+
+        <!-- ============ BAŞLIK ============ -->
+        <section class="ds-deck__slide ds-deck__slide--title" data-title="Hafta 39: Süreçler, Sinyaller ve Alt Düzey G/Ç" data-section="">
+          <h1>Hafta 39: Süreçler, Sinyaller ve Alt Düzey G/Ç</h1>
+          <div class="ds-deck__subtitle">C ile Programlama</div>
+          <div class="ds-deck__agenda" aria-label="Hafta içeriği">
+            <span>Dosya tanımlayıcıları</span><span>fork</span><span>exec ve bekleme</span>
+            <span>Zombiler</span><span>Sinyaller</span><span>Borular ve yönlendirme</span><span>Minyatür kabuk</span>
+          </div>
+          <small>Sercan KÜLCÜ · Giresun Üniversitesi</small>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Öğrenme Çıktıları" data-section="Giriş">
+          <p class="ds-deck__kicker">Giriş</p>
+          <h2>Öğrenme Çıktıları</h2>
+          <div class="ds-deck__grid ds-deck__grid--2">
+            <div class="ds-deck__card"><strong>Tanımlayıcılar</strong><p>Dosya tanımlayıcılarını doğrudan kullanmak ve bunların <code>FILE *</code> ile ilişkisini açıklamak.</p></div>
+            <div class="ds-deck__card"><strong>Süreç yaratma</strong><p><code>fork</code> ile bir süreç yaratmak, onu <code>exec</code> ile değiştirmek ve durumunu toplamak.</p></div>
+            <div class="ds-deck__card"><strong>Zombiler</strong><p>Zombi sürecin ne olduğunu açıklamak ve zombi oluşmasını önlemek.</p></div>
+            <div class="ds-deck__card"><strong>Sinyaller</strong><p>Bir sinyal işleyicisi kurmak ve işleyicinin içinde nelerin yapılabileceğini söylemek.</p></div>
+            <div class="ds-deck__card"><strong>Borular</strong><p>İki süreci bir boru (pipe) ile bağlamak ve bir tanımlayıcıyı yönlendirmek.</p></div>
+            <div class="ds-deck__card"><strong>Kod</strong><p>Bu haftanın programları ve deneyleri: <a href="https://github.com/sercankulcu/programming-with-c/tree/main/week39_processes_signals_and_low_level_i_o">week39 klasörü</a> (Makefile ile). Programlar POSIX gerektirir: Linux, macOS ya da WSL.</p></div>
+          </div>
+        </section>
+
+        <!-- ============ DOSYA TANIMLAYICILARI ============ -->
+        <section class="ds-deck__slide" data-title="Dosya Tanımlayıcısı" data-section="Dosya Tanımlayıcıları">
+          <p class="ds-deck__kicker">Dosya Tanımlayıcıları</p>
+          <h2>Dosya Tanımlayıcısı</h2>
+          <p>Dosya tanımlayıcısı (file descriptor), <strong>süreç başına</strong> tutulan açık dosyalar tablosunu indisleyen, negatif olmayan küçük bir tam sayıdır.</p>
+          <div class="ds-deck__two">
+            <table class="ds-deck__table c39-tbl">
+              <thead><tr><th>Tanımlayıcı</th><th>Ad</th><th>Akış</th></tr></thead>
+              <tbody>
+                <tr><td><code>0</code></td><td><code>STDIN_FILENO</code></td><td><code>stdin</code></td></tr>
+                <tr><td><code>1</code></td><td><code>STDOUT_FILENO</code></td><td><code>stdout</code></td></tr>
+                <tr><td><code>2</code></td><td><code>STDERR_FILENO</code></td><td><code>stderr</code></td></tr>
+              </tbody>
+            </table>
+            <div class="c39-fig">
+<svg class="ds-svg" viewBox="0 0 400 192" role="img" aria-label="Sürecin tanımlayıcı tablosu: 0, 1 ve 2 terminale, open ile açılan 3 numaralı tanımlayıcı data.txt dosyasına başvurur" style="max-width:400px"><text class="lbl" x="70" y="14" text-anchor="middle">tanımlayıcı tablosu</text><rect class="box" x="30" y="22" width="80" height="36"/><text class="txt c39-mono" x="70" y="46" text-anchor="middle">0</text><rect class="box" x="30" y="58" width="80" height="36"/><text class="txt c39-mono" x="70" y="82" text-anchor="middle">1</text><rect class="box" x="30" y="94" width="80" height="36"/><text class="txt c39-mono" x="70" y="118" text-anchor="middle">2</text><rect class="box c39-hot" x="30" y="130" width="80" height="36"/><text class="txt c39-mono" x="70" y="154" text-anchor="middle">3</text><rect class="box" x="250" y="56" width="140" height="40" rx="8"/><text class="txt" x="320" y="81" text-anchor="middle">terminal</text><rect class="box" x="250" y="128" width="140" height="40" rx="8"/><text class="txt c39-mono" x="320" y="153" text-anchor="middle">data.txt</text><path class="line" d="M110 40 L241.1 66.6"/><polygon class="ah" points="248,68 239.3,70.8 241.1,62.0"/><path class="line" d="M110 76 L241.0 76.0"/><polygon class="ah" points="248,76 240.0,80.5 240.0,71.5"/><path class="line" d="M110 112 L241.1 85.4"/><polygon class="ah" points="248,84 241.1,90.0 239.3,81.2"/><path class="line" d="M110 148 L241.0 148.0"/><polygon class="ah" points="248,148 240.0,152.5 240.0,143.5"/><text class="lbl c39-mono" x="180" y="186" text-anchor="middle">open("data.txt", O_RDONLY)</text></svg>
+            </div>
+          </div>
+          <p class="ds-deck__foot"><code>open</code>, tablodaki en küçük boş numarayı döndürür; program başladığında bu genellikle 3'tür.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="open, read, close" data-section="Dosya Tanımlayıcıları">
+          <p class="ds-deck__kicker">Dosya Tanımlayıcıları</p>
+          <h2><code>open</code>, <code>read</code>, <code>close</code></h2>
+          <div class="ds-deck__two c39-two">
+<pre class="c39-sm"><span class="kw">#include</span> &lt;fcntl.h&gt;
+<span class="kw">#include</span> &lt;unistd.h&gt;
+
+<span class="kw">int</span> fd = open("data.txt", O_RDONLY);
+<span class="kw">if</span> (fd &lt; 0) { perror("open"); <span class="kw">return</span> EXIT_FAILURE; }
+
+<span class="kw">char</span> buffer[4096];
+ssize_t n = read(fd, buffer, <span class="kw">sizeof</span> buffer);
+<span class="kw">if</span> (n &lt; 0) { perror("read"); }
+
+close(fd);</pre>
+            <table class="ds-deck__table ds-deck__small">
+              <thead><tr><th><code>FILE *</code> (C standardı)</th><th>Tanımlayıcı (POSIX)</th></tr></thead>
+              <tbody>
+                <tr><td>Tamponlu</td><td>Tamponsuz: her çağrı bir sistem çağrısı</td></tr>
+                <tr><td>Her C gerçekleştirimine taşınabilir</td><td>Yalnızca POSIX</td></tr>
+                <tr><td>Biçimli G/Ç</td><td>Yalnızca bayt</td></tr>
+                <tr><td><code>exec</code> sonrasında yaşamaz</td><td><code>fork</code> ve <code>exec</code> boyunca miras alınır</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <ul class="ds-deck__small c39-gap">
+            <li>Dönüşüm: <code>fileno(FILE *)</code> ve <code>fdopen(int, mode)</code>.</li>
+            <li>Aynı dosyaya tamponlu ve tamponsuz erişim, tampon boşaltılmadan <strong>karıştırılmaz</strong>: iki katman dosya konumunu ayrı ayrı izler.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Kısa Okuma ve Kısa Yazma" data-section="Dosya Tanımlayıcıları">
+          <p class="ds-deck__kicker">Dosya Tanımlayıcıları</p>
+          <h2>Kısa Okuma ve Kısa Yazma</h2>
+          <div>
+<pre class="c39-sm"><span class="cm">/* read and write may transfer less than requested; loop. */</span>
+<span class="kw">static</span> ssize_t write_all(<span class="kw">int</span> fd, <span class="kw">const</span> <span class="kw">void</span> *data, size_t n)
+{
+    <span class="kw">const</span> <span class="kw">char</span> *p = data;
+    size_t written = 0;
+    <span class="kw">while</span> (written &lt; n) {
+        ssize_t w = write(fd, p + written, n - written);
+        <span class="kw">if</span> (w &lt; 0) {
+            <span class="kw">if</span> (errno == EINTR) <span class="kw">continue</span>;      <span class="cm">/* retry, not an error */</span>
+            <span class="kw">return</span> -1;
+        }
+        written += (size_t)w;
+    }
+    <span class="kw">return</span> (ssize_t)written;
+}</pre>
+            <ul class="ds-deck__small c39-gap c39-cols">
+              <li><code>read</code> ve <code>write</code> istenenden <strong>azını</strong> aktarabilir.</li>
+              <li>Kısa okuma dosya sonunda, boruda ya da sokette olağandır; kısa yazma boru dolduğunda olağandır.</li>
+              <li>Tam miktarı varsayan kod <strong>sessizce veri kaybeder</strong>.</li>
+              <li>Toplam karşılanana ya da bir hata oluşana kadar döngü kurulur.</li>
+              <li><code>EINTR</code> (sinyalle kesilme) hata değildir: işlem yeniden denenir.</li>
+            </ul>
+          </div>
+          <p class="ds-deck__foot">Bu fonksiyon haftanın çalışılmış örneğinden alınmıştır; 40. haftada aynı döngü <code>send_all</code> olarak geri gelir.</p>
+        </section>
+
+        <!-- ============ FORK ============ -->
+        <section class="ds-deck__slide" data-title="fork: Bir Çağrı, İki Dönüş" data-section="fork">
+          <p class="ds-deck__kicker">fork</p>
+          <h2><code>fork</code>: Bir Çağrı, İki Dönüş</h2>
+          <div class="ds-deck__two c39-two">
+<pre class="c39-sm"><span class="kw">#include</span> &lt;unistd.h&gt;
+
+pid_t pid = fork();
+
+<span class="kw">if</span> (pid &lt; 0) {
+    perror("fork");                 <span class="cm">/* failed */</span>
+} <span class="kw">else</span> <span class="kw">if</span> (pid == 0) {
+    <span class="cm">/* child: fork returned 0 */</span>
+} <span class="kw">else</span> {
+    <span class="cm">/* parent: fork returned the child's process id */</span>
+}</pre>
+            <ul class="ds-deck__small">
+              <li><code>fork</code> çağıran süreci <strong>çoğaltır</strong>. İki süreç de aynı noktadan, aynı bellek içeriği, aynı açık tanımlayıcılar ve aynı değişken değerleriyle devam eder.</li>
+              <li>İkisini ayıran tek şey <strong>dönüş değeridir</strong>: çocukta 0, ebeveynde çocuğun süreç kimliği (pid), başarısızlıkta negatif.</li>
+              <li>Bellek <strong>tembel</strong> kopyalanır: sayfalar, süreçlerden biri yazana kadar paylaşılır. Bu yüzden <code>fork</code> ucuzdur.</li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="fork, exec, wait" data-section="fork">
+          <p class="ds-deck__kicker">fork · Adım adım</p>
+          <h2>Süreç Ağacı: <code>fork</code>, <code>exec</code>, <code>wait</code></h2>
+          <div class="ds-deck__steps c39-steps">
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 226" role="img" aria-label="fork, exec ve wait: tek süreç fork ile ikiye ayrılır, çocuk execvp ile ls programına dönüşür, ebeveyn wait ile çıkış durumunu toplar" style="max-width:660px"><rect class="box c39-hot" x="250" y="60" width="220" height="70" rx="10"/><text class="txt" x="360" y="90" text-anchor="middle">tek süreç</text><text class="lbl c39-mono" x="360" y="114" text-anchor="middle">pid_t pid = fork();</text></svg><p class="ds-deck__stepnote">Süreç henüz tek bir tanedir ve <code>fork</code> çağırmak üzeredir.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 226" role="img" aria-label="fork, exec ve wait: tek süreç fork ile ikiye ayrılır, çocuk execvp ile ls programına dönüşür, ebeveyn wait ile çıkış durumunu toplar" style="max-width:660px"><rect class="box" x="300" y="8" width="120" height="40" rx="10"/><text class="txt c39-mono" x="360" y="33" text-anchor="middle">fork()</text><path class="line" d="M320 48 L196.4 101.2"/><polygon class="ah" points="190,104 195.6,96.7 199.1,105.0"/><path class="line" d="M400 48 L523.6 101.2"/><polygon class="ah" points="530,104 520.9,105.0 524.4,96.7"/><rect class="box c39-hot" x="60" y="106" width="260" height="76" rx="10"/><text class="txt" x="190" y="132" text-anchor="middle">ebeveyn</text><text class="lbl c39-mono" x="190" y="152" text-anchor="middle">pid = 4711</text><rect class="box c39-hot" x="400" y="106" width="260" height="76" rx="10"/><text class="txt" x="530" y="132" text-anchor="middle">çocuk</text><text class="lbl c39-mono" x="530" y="152" text-anchor="middle">pid = 0</text></svg><p class="ds-deck__stepnote">Çağrı <b>iki kez döner</b>, her süreçte bir kez. Kod, bellek içeriği ve açık tanımlayıcılar aynıdır; tek fark döndürülen değerdir: ebeveynde çocuğun pid'i, çocukta 0.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 226" role="img" aria-label="fork, exec ve wait: tek süreç fork ile ikiye ayrılır, çocuk execvp ile ls programına dönüşür, ebeveyn wait ile çıkış durumunu toplar" style="max-width:660px"><rect class="box" x="300" y="8" width="120" height="40" rx="10"/><text class="txt c39-mono" x="360" y="33" text-anchor="middle">fork()</text><path class="line" d="M320 48 L196.4 101.2"/><polygon class="ah" points="190,104 195.6,96.7 199.1,105.0"/><path class="line" d="M400 48 L523.6 101.2"/><polygon class="ah" points="530,104 520.9,105.0 524.4,96.7"/><rect class="box" x="60" y="106" width="260" height="76" rx="10"/><text class="txt" x="190" y="132" text-anchor="middle">ebeveyn</text><text class="lbl c39-mono" x="190" y="152" text-anchor="middle">pid = 4711</text><rect class="box" x="400" y="106" width="260" height="76" rx="10"/><text class="txt" x="530" y="132" text-anchor="middle">çocuk</text><text class="lbl c39-mono" x="530" y="152" text-anchor="middle">pid = 0</text><text class="lbl c39-acc" x="190" y="172" text-anchor="middle">else dalını izler</text><text class="lbl c39-acc" x="530" y="172" text-anchor="middle">if dalını izler</text></svg><p class="ds-deck__stepnote">Dönüş değeri, izlenecek dalı belirler. İki süreç de aynı <code>if</code> deyimini çalıştırır, ancak karşıt dalları izler.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 226" role="img" aria-label="fork, exec ve wait: tek süreç fork ile ikiye ayrılır, çocuk execvp ile ls programına dönüşür, ebeveyn wait ile çıkış durumunu toplar" style="max-width:660px"><rect class="box" x="300" y="8" width="120" height="40" rx="10"/><text class="txt c39-mono" x="360" y="33" text-anchor="middle">fork()</text><path class="line" d="M320 48 L196.4 101.2"/><polygon class="ah" points="190,104 195.6,96.7 199.1,105.0"/><path class="line" d="M400 48 L523.6 101.2"/><polygon class="ah" points="530,104 520.9,105.0 524.4,96.7"/><rect class="box" x="60" y="106" width="260" height="76" rx="10"/><text class="txt" x="190" y="132" text-anchor="middle">ebeveyn</text><text class="lbl c39-mono" x="190" y="152" text-anchor="middle">pid = 4711</text><rect class="box c39-hot" x="400" y="106" width="260" height="76" rx="10"/><text class="txt c39-mono" x="530" y="132" text-anchor="middle">ls</text><text class="lbl" x="530" y="152" text-anchor="middle">aynı pid, yeni program</text><text class="lbl" x="190" y="172" text-anchor="middle">else dalını izler</text><text class="lbl c39-acc" x="530" y="172" text-anchor="middle">execvp görüntüyü değiştirdi</text></svg><p class="ds-deck__stepnote"><code>execvp</code>, çocukta çalışan programı değiştirir. Süreç, pid ve tanımlayıcılar aynı kalır; program tamamen farklıdır. <code>fork</code> ve <code>exec</code>'in iki ayrı çağrı olmasının nedeni budur.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 226" role="img" aria-label="fork, exec ve wait: tek süreç fork ile ikiye ayrılır, çocuk execvp ile ls programına dönüşür, ebeveyn wait ile çıkış durumunu toplar" style="max-width:660px"><rect class="box" x="300" y="8" width="120" height="40" rx="10"/><text class="txt c39-mono" x="360" y="33" text-anchor="middle">fork()</text><path class="line" d="M320 48 L196.4 101.2"/><polygon class="ah" points="190,104 195.6,96.7 199.1,105.0"/><path class="line" d="M400 48 L523.6 101.2"/><polygon class="ah" points="530,104 520.9,105.0 524.4,96.7"/><rect class="box c39-hot" x="60" y="106" width="260" height="76" rx="10"/><text class="txt" x="190" y="132" text-anchor="middle">ebeveyn</text><text class="lbl c39-mono" x="190" y="152" text-anchor="middle">pid = 4711</text><rect class="box c39-dash" x="400" y="106" width="260" height="76" rx="10"/><text class="txt c39-mono" x="530" y="132" text-anchor="middle">ls</text><text class="lbl" x="530" y="152" text-anchor="middle">aynı pid, yeni program</text><text class="lbl" x="190" y="172" text-anchor="middle">else dalını izler</text><text class="lbl" x="530" y="172" text-anchor="middle">execvp görüntüyü değiştirdi</text><path class="line c39-accline" d="M530 184 L530 204 L190 204 L190 191"/><polygon class="ah c39-accfill" points="190,184 185.5,193 194.5,193"/><text class="lbl c39-acc" x="360" y="222" text-anchor="middle">çıkış durumu · wait() çocuğu toplar</text></svg><p class="ds-deck__stepnote">Ebeveyn <code>wait</code> çağırır ve çıkış durumunu toplar. Bu çağrı yapılmazsa çocuk <b>zombi</b> olarak kalır: işi bitmiştir, ama durumu okunana kadar bir yer tutar.</p></div>
+          </div>
+          <p class="ds-deck__foot">pid değeri 4711 yalnızca örnektir; gerçek değer her çalıştırmada değişir.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Bellek Kopyalanır, Tanımlayıcılar Paylaşılır" data-section="fork">
+          <p class="ds-deck__kicker">fork</p>
+          <h2>Bellek Kopyalanır, Tanımlayıcılar Paylaşılır</h2>
+          <div class="c39-fig"><svg class="ds-svg" viewBox="0 0 640 132" role="img" aria-label="Ebeveyn ve çocuk ayrı shared değişkenleri tutar; ikisinin 1 numaralı tanımlayıcısı aynı terminale başvurur" style="max-width:560px"><rect class="box" x="10" y="8" width="230" height="66" rx="10"/><text class="txt" x="125" y="32" text-anchor="middle">ebeveyn</text><text class="txt c39-mono" x="125" y="58" text-anchor="middle">shared = 100</text><rect class="box" x="245" y="92" width="150" height="36" rx="8"/><text class="txt" x="320" y="115" text-anchor="middle">terminal</text><path class="line" d="M125 74 L243.1 98.6"/><polygon class="ah" points="250,100 241.3,102.8 243.1,94.0"/><text class="lbl c39-mono" x="170" y="100" text-anchor="middle">fd 1</text><rect class="box c39-hot" x="400" y="8" width="230" height="66" rx="10"/><text class="txt" x="515" y="32" text-anchor="middle">çocuk</text><text class="txt c39-mono" x="515" y="58" text-anchor="middle">shared = 999</text><path class="line" d="M515 74 L396.9 98.6"/><polygon class="ah" points="390,100 396.9,94.0 398.7,102.8"/><text class="lbl c39-mono" x="470" y="100" text-anchor="middle">fd 1</text></svg></div>
+          <div class="ds-deck__grid ds-deck__grid--2 c39-gap">
+            <div class="ds-deck__card"><strong>Bellek: ayrı</strong>Çocukta değiştirilen bir değişken ebeveynde değişmez. Fork sonrasında iki adres uzayı tamamen bağımsızdır; birindeki yazma ötekinde görünmez.</div>
+            <div class="ds-deck__card"><strong>Tanımlayıcılar: ortak</strong>İki süreç de, dosya konumu dahil, <b>aynı açık dosya tanımına</b> başvurur. İkisi de aynı terminale yazar. Boruların çalışması bu paylaşıma dayanır.</div>
+          </div>
+        </section>
+
+        <!-- ============ EXEC VE BEKLEME ============ -->
+        <section class="ds-deck__slide" data-title="exec Programı Değiştirir" data-section="exec ve Bekleme">
+          <p class="ds-deck__kicker">exec ve Bekleme</p>
+          <h2><code>exec</code> Programı Değiştirir</h2>
+<pre>execlp("ls", "ls", "-l", (<span class="kw">char</span> *)NULL);      <span class="cm">/* searches PATH */</span>
+perror("execlp");                             <span class="cm">/* only reached on failure */</span>
+_exit(127);                                   <span class="cm">/* note _exit, not exit */</span></pre>
+          <ul class="c39-gap">
+            <li><code>exec</code>, geçerli süreç görüntüsünü başka bir programla değiştirir. Başarılı olursa <strong>geri dönmez</strong>: dönülecek program kalmamıştır.</li>
+            <li>Bu yüzden <code>exec</code>'ten sonraki satıra yalnızca <strong>başarısızlıkta</strong> gelinir.</li>
+            <li><code>_exit</code> önemlidir: başarısız <code>exec</code> sonrasında <code>exit</code> çağrılırsa, ebeveynden kopyalanan <code>atexit</code> işleyicileri çalışır ve ebeveynin tamponlu çıktısı <strong>ikinci kez</strong> boşaltılır; metin iki kez görünür.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Çocuğu Beklemek" data-section="exec ve Bekleme">
+          <p class="ds-deck__kicker">exec ve Bekleme</p>
+          <h2>Çocuğu Beklemek: <code>waitpid</code></h2>
+          <div class="ds-deck__two c39-two">
+<pre class="c39-sm"><span class="kw">#include</span> &lt;sys/wait.h&gt;
+
+<span class="kw">int</span> status;
+pid_t done = waitpid(pid, &amp;status, 0);
+
+<span class="kw">if</span> (WIFEXITED(status)) {
+    printf("exited with %d\n", WEXITSTATUS(status));
+} <span class="kw">else</span> <span class="kw">if</span> (WIFSIGNALED(status)) {
+    printf("killed by signal %d\n", WTERMSIG(status));
+}</pre>
+            <table class="ds-deck__table ds-deck__small c39-tbl">
+              <thead><tr><th>Makro</th><th>Anlamı</th></tr></thead>
+              <tbody>
+                <tr><td><code>WIFEXITED</code></td><td>Çocuk olağan biçimde çıktı mı?</td></tr>
+                <tr><td><code>WEXITSTATUS</code></td><td>Çıkış kodu (<code>exit</code> ya da <code>_exit</code> değeri)</td></tr>
+                <tr><td><code>WIFSIGNALED</code></td><td>Çocuğu bir sinyal mi sonlandırdı?</td></tr>
+                <tr><td><code>WTERMSIG</code></td><td>Sonlandıran sinyalin numarası</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="ds-deck__foot"><code>status</code> ham bir tam sayıdır; içinden çıkış kodunu yalnızca bu makrolar güvenilir biçimde çıkarır.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Zombiler" data-section="exec ve Bekleme">
+          <p class="ds-deck__kicker">exec ve Bekleme</p>
+          <h2>Zombiler</h2>
+          <ul>
+            <li>Bir çocuk çıktığında çekirdek, ebeveyn onu toplayana kadar <strong>çıkış durumunu saklar</strong>.</li>
+            <li>O zamana kadar çocuk bir <strong>zombidir</strong>: ne bellek ne kod taşır, yalnızca bir süreç tablosu girdisidir.</li>
+            <li>Hiç beklemeyen bir ebeveyn, süreç tablosu dolana kadar zombi biriktirir.</li>
+          </ul>
+          <div class="ds-deck__grid ds-deck__grid--3 c39-gap">
+            <div class="ds-deck__card"><span class="ds-deck__tag">1</span><strong>Her çocuğu beklemek</strong>Her çocuk için <code>waitpid</code> çağrılır.</div>
+            <div class="ds-deck__card"><span class="ds-deck__tag">2</span><strong>SIGCHLD işleyicisi</strong>Çocuklar bir <code>SIGCHLD</code> işleyicisinde toplanır (40. haftadaki sunucu böyle yapar).</div>
+            <div class="ds-deck__card"><span class="ds-deck__tag">3</span><strong><code>SIG_IGN</code></strong><code>SIGCHLD</code> sinyali <code>SIG_IGN</code> yapılır: çekirdeğe durumun hiç sorulmayacağı bildirilir.</div>
+          </div>
+        </section>
+
+        <!-- ============ SİNYALLER ============ -->
+        <section class="ds-deck__slide" data-title="Sinyaller" data-section="Sinyaller">
+          <p class="ds-deck__kicker">Sinyaller</p>
+          <h2>Sinyaller ve Varsayılan Eylemler</h2>
+          <p>Sinyal, eşzamansız bir bildirimdir. İşleyici, programın o anda yaptığı işin <strong>herhangi bir noktasında</strong> devreye girebilir.</p>
+          <table class="ds-deck__table c39-tbl">
+            <thead><tr><th>Sinyal</th><th>Neden</th><th>Varsayılan</th></tr></thead>
+            <tbody>
+              <tr><td><code>SIGINT</code></td><td>Ctrl-C</td><td>Sonlandırır</td></tr>
+              <tr><td><code>SIGTERM</code></td><td><code>kill</code></td><td>Sonlandırır</td></tr>
+              <tr><td><code>SIGSEGV</code></td><td>Geçersiz bellek erişimi</td><td>Bellek dökümüyle (core dump) sonlandırır</td></tr>
+              <tr><td><code>SIGCHLD</code></td><td>Bir çocuğun durumu değişti</td><td>Yok sayılır</td></tr>
+              <tr><td><code>SIGPIPE</code></td><td>Okuyucusu olmayan bir boruya yazıldı</td><td>Sonlandırır</td></tr>
+              <tr><td><code>SIGKILL</code>, <code>SIGSTOP</code></td><td>—</td><td>Yakalanamaz</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Bir Sinyalin Gelişi" data-section="Sinyaller">
+          <p class="ds-deck__kicker">Sinyaller · Adım adım</p>
+          <h2>Bir Sinyalin Gelişi</h2>
+          <div class="ds-deck__steps c39-steps">
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 168" role="img" aria-label="Bir sinyalin gelişi: ana döngü çalışırken SIGINT gelir, işleyici bayrağı koyar ve döner, döngü bayrağı görüp çıkar" style="max-width:680px"><path class="line" d="M20 122 L693.0 122.0"/><polygon class="ah" points="700,122 692.0,126.5 692.0,117.5"/><text class="lbl" x="360" y="110" text-anchor="middle">program kendi işini yapıyor</text><text class="lbl c39-mono" x="20" y="158" text-anchor="start">ana döngü: while (!interrupted)</text></svg><p class="ds-deck__stepnote">Program ana döngüsünde çalışır ve her turda <code>interrupted</code> bayrağına bakar.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 168" role="img" aria-label="Bir sinyalin gelişi: ana döngü çalışırken SIGINT gelir, işleyici bayrağı koyar ve döner, döngü bayrağı görüp çıkar" style="max-width:680px"><path class="line" d="M20 122 L300 122"/><path class="line c39-dash c39-faint" d="M300 122 L590 122"/><text class="lbl" x="445" y="142" text-anchor="middle">kesildi</text><path class="c39-bolt" d="M306 66 L292 96 L304 96 L294 120 L316 88 L304 88 L314 66 Z"/><text class="txt c39-badtxt" x="300" y="56" text-anchor="middle">SIGINT (Ctrl-C)</text><text class="lbl c39-mono" x="20" y="158" text-anchor="start">ana döngü: while (!interrupted)</text></svg><p class="ds-deck__stepnote">Kullanıcı Ctrl-C'ye basar ve çekirdek sürece <code>SIGINT</code> gönderir. Program <b>hangi komutta olursa olsun</b> durdurulur; bu, <code>malloc</code> ya da <code>printf</code>'in ortası da olabilir.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 168" role="img" aria-label="Bir sinyalin gelişi: ana döngü çalışırken SIGINT gelir, işleyici bayrağı koyar ve döner, döngü bayrağı görüp çıkar" style="max-width:680px"><path class="line" d="M20 122 L300 122"/><path class="line c39-dash c39-faint" d="M300 122 L590 122"/><text class="lbl" x="445" y="142" text-anchor="middle">kesildi</text><path class="c39-bolt" d="M306 66 L292 96 L304 96 L294 120 L316 88 L304 88 L314 66 Z"/><text class="txt c39-badtxt" x="300" y="56" text-anchor="middle">SIGINT (Ctrl-C)</text><rect class="box c39-hot" x="360" y="6" width="220" height="62" rx="10"/><text class="txt" x="470" y="28" text-anchor="middle">işleyici: on_sigint</text><text class="lbl c39-mono" x="470" y="52" text-anchor="middle">interrupted = 1;</text><path class="line" d="M316 104 L356.9 64.8"/><polygon class="ah" points="362,60 359.3,68.8 353.1,62.3"/><path class="line" d="M578 60 L597.6 113.4"/><polygon class="ah" points="600,120 593.0,114.0 601.5,110.9"/><text class="lbl c39-mono" x="20" y="158" text-anchor="start">ana döngü: while (!interrupted)</text></svg><p class="ds-deck__stepnote">Çekirdek işleyiciyi çalıştırır. İşleyici yalnızca bayrağı koyar ve döner.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 168" role="img" aria-label="Bir sinyalin gelişi: ana döngü çalışırken SIGINT gelir, işleyici bayrağı koyar ve döner, döngü bayrağı görüp çıkar" style="max-width:680px"><path class="line" d="M20 122 L300 122"/><path class="line c39-dash c39-faint" d="M300 122 L590 122"/><text class="lbl" x="445" y="142" text-anchor="middle">kesildi</text><path class="c39-bolt" d="M306 66 L292 96 L304 96 L294 120 L316 88 L304 88 L314 66 Z"/><text class="txt c39-badtxt" x="300" y="56" text-anchor="middle">SIGINT (Ctrl-C)</text><rect class="box" x="360" y="6" width="220" height="62" rx="10"/><text class="txt" x="470" y="28" text-anchor="middle">işleyici: on_sigint</text><text class="lbl c39-mono" x="470" y="52" text-anchor="middle">interrupted = 1;</text><path class="line" d="M316 104 L356.9 64.8"/><polygon class="ah" points="362,60 359.3,68.8 353.1,62.3"/><path class="line" d="M578 60 L597.6 113.4"/><polygon class="ah" points="600,120 593.0,114.0 601.5,110.9"/><path class="line" d="M600 122 L633.0 122.0"/><polygon class="ah" points="640,122 632.0,126.5 632.0,117.5"/><rect class="box c39-hot" x="640" y="102" width="74" height="40" rx="8"/><text class="txt c39-mono" x="677" y="127" text-anchor="middle">puts</text><text class="lbl c39-acc" x="560" y="158" text-anchor="middle">döngü bayrağı görür</text><text class="lbl c39-mono" x="20" y="158" text-anchor="start">ana döngü: while (!interrupted)</text></svg><p class="ds-deck__stepnote">Program kaldığı yerden devam eder. Döngü bayrağı görür ve çıkar; raporlama, <code>printf</code>'in güvenle çağrılabildiği ana akışta yapılır.</p></div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="sigaction ile İşleyici Kurmak" data-section="Sinyaller">
+          <p class="ds-deck__kicker">Sinyaller</p>
+          <h2><code>sigaction</code> ile İşleyici Kurmak</h2>
+          <div>
+<pre class="c39-sm"><span class="kw">#include</span> &lt;signal.h&gt;
+
+<span class="kw">static</span> <span class="kw">volatile</span> sig_atomic_t should_stop = 0;
+
+<span class="kw">static</span> <span class="kw">void</span> on_interrupt(<span class="kw">int</span> sig)
+{
+    (<span class="kw">void</span>)sig;
+    should_stop = 1;              <span class="cm">/* the only safe thing to do */</span>
+}
+
+<span class="kw">struct</span> sigaction sa = { 0 };
+sa.sa_handler = on_interrupt;
+sigemptyset(&amp;sa.sa_mask);
+sa.sa_flags = SA_RESTART;          <span class="cm">/* restart interrupted system calls */</span>
+sigaction(SIGINT, &amp;sa, NULL);</pre>
+            <ul class="ds-deck__small c39-gap c39-cols">
+              <li><code>signal</code> yerine <code>sigaction</code> kullanılır: eski arayüzün davranışı sistemden sisteme değişir.</li>
+              <li><code>sa_mask</code>: işleyici çalışırken engellenecek sinyaller.</li>
+              <li><code>SA_RESTART</code>: sinyalin kestiği sistem çağrıları yeniden başlatılır.</li>
+              <li><code>volatile</code>: döngü bayrağı gerçekten yeniden okur (38. haftadaki ilk meşru kullanım).</li>
+              <li><code>sig_atomic_t</code>: bir sinyale göre atomik okunup yazılması garanti edilen tek tür.</li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Sinyal-Güvenli Fonksiyonlar" data-section="Sinyaller">
+          <p class="ds-deck__kicker">Sinyaller</p>
+          <h2>Sinyal-Güvenli Fonksiyonlar</h2>
+          <ul>
+            <li>İşleyici programı <strong>her yerde</strong> kesebilir; <code>malloc</code> kendi veri yapılarını güncellerken bile. İşleyiciden <code>malloc</code> çağırmak o anda heap'i bozar.</li>
+            <li>Aynısı kendi kilitleri ve tamponları olan <code>printf</code> için geçerlidir.</li>
+            <li>Yalnızca standardın <strong>sinyal-güvenli</strong> (async-signal-safe) saydığı fonksiyonlar çağrılabilir: <code>write</code>, <code>_exit</code>, <code>signal</code>, <code>kill</code> ve birkaç düzine daha. <code>printf</code>, <code>malloc</code>, <code>free</code> bunlardan değildir.</li>
+          </ul>
+          <p class="c39-lbl c39-gap">Uygulamadaki yöntem: bayrak koy ve dön</p>
+<pre><span class="kw">static</span> <span class="kw">volatile</span> sig_atomic_t should_stop = 0;
+
+<span class="kw">while</span> (!should_stop) {
+    do_work();                    <span class="cm">/* the real work happens here */</span>
+}
+puts("shutting down cleanly");    <span class="cm">/* printf is safe out here */</span></pre>
+        </section>
+
+        <!-- ============ BORULAR VE YÖNLENDİRME ============ -->
+        <section class="ds-deck__slide" data-title="Boru ve dup2" data-section="Borular ve Yönlendirme">
+          <p class="ds-deck__kicker">Borular ve Yönlendirme</p>
+          <h2>Boru ve <code>dup2</code></h2>
+          <div>
+            <div>
+              <p class="c39-lbl">Boru</p>
+<pre class="c39-sm"><span class="kw">int</span> fds[2];
+pipe(fds);            <span class="cm">/* fds[0] to read, fds[1] to write */</span></pre>
+              <ul class="ds-deck__small c39-gap">
+                <li>Boru, iki tanımlayıcı arasında <strong>tek yönlü</strong> bir kanaldır.</li>
+                <li><code>fork</code> sonrasında iki süreç de iki ucu da tutar; her biri <strong>kullanmadığı ucu kapatmalıdır</strong>.</li>
+                <li>Aksi hâlde okuyucu dosya sonunu hiç görmez: kendi sürecinde bir yazma ucu hâlâ açıktır.</li>
+              </ul>
+            </div>
+            <div class="c39-gap">
+              <p class="c39-lbl">Yönlendirme</p>
+<pre class="c39-sm">dup2(fds[1], STDOUT_FILENO);      <span class="cm">/* the child's stdout becomes the pipe */</span>
+close(fds[1]);</pre>
+              <ul class="ds-deck__small c39-gap">
+                <li><code>dup2</code> bir tanımlayıcıyı başka birinin kopyası yapar.</li>
+                <li>Bundan sonra çocuğun <code>printf</code> çağrısı, hiçbir şeyin değiştiğini bilmeden boruya yazar.</li>
+                <li>Kabuk <code>ls | grep foo</code> komutunu böyle çalıştırır. İşletim sisteminin birimi <code>FILE *</code> değil, tanımlayıcı numarasıdır.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Boru Hattında Tanımlayıcılar" data-section="Borular ve Yönlendirme">
+          <p class="ds-deck__kicker">Borular ve Yönlendirme · Adım adım</p>
+          <h2>Boru Hattında Tanımlayıcılar: <code>seq 1 20 | grep 1</code></h2>
+          <div class="ds-deck__steps c39-steps">
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 236" role="img" aria-label="seq 1 20 | grep 1 boru hattında tanımlayıcılar: pipe, iki fork, kullanılmayan uçların kapatılması ve dup2" style="max-width:680px"><rect class="box c39-pipe" x="290" y="118" width="140" height="40" rx="18"/><text class="txt" x="360" y="143" text-anchor="middle">boru</text><text class="lbl" x="290" y="176" text-anchor="middle">yazma ucu</text><text class="lbl" x="430" y="176" text-anchor="middle">okuma ucu</text><rect class="box c39-hot" x="270" y="6" width="180" height="56" rx="10"/><text class="txt" x="360" y="29" text-anchor="middle">ebeveyn</text><text class="lbl c39-mono" x="360" y="50" text-anchor="middle">fds[0]=3  fds[1]=4</text><path class="line" d="M330 62 L303.4 109.9"/><polygon class="ah" points="300,116 300.0,106.8 307.8,111.2"/><text class="lbl c39-mono" x="302" y="90" text-anchor="middle">4</text><path class="line" d="M390 62 L416.6 109.9"/><polygon class="ah" points="420,116 412.2,111.2 420.0,106.8"/><text class="lbl c39-mono" x="418" y="90" text-anchor="middle">3</text></svg><p class="ds-deck__stepnote"><code>pipe(fds)</code>: ebeveyn borunun iki ucunu tutar; okuma ucu <code>fds[0]</code>, yazma ucu <code>fds[1]</code>. Program başında 3 ve 4 numaraları boştur.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 236" role="img" aria-label="seq 1 20 | grep 1 boru hattında tanımlayıcılar: pipe, iki fork, kullanılmayan uçların kapatılması ve dup2" style="max-width:680px"><rect class="box c39-pipe" x="290" y="118" width="140" height="40" rx="18"/><text class="txt" x="360" y="143" text-anchor="middle">boru</text><text class="lbl" x="290" y="176" text-anchor="middle">yazma ucu</text><text class="lbl" x="430" y="176" text-anchor="middle">okuma ucu</text><rect class="box" x="270" y="6" width="180" height="56" rx="10"/><text class="txt" x="360" y="29" text-anchor="middle">ebeveyn</text><text class="lbl c39-mono" x="360" y="50" text-anchor="middle">fds[0]=3  fds[1]=4</text><path class="line" d="M330 62 L303.4 109.9"/><polygon class="ah" points="300,116 300.0,106.8 307.8,111.2"/><text class="lbl c39-mono" x="302" y="90" text-anchor="middle">4</text><path class="line" d="M390 62 L416.6 109.9"/><polygon class="ah" points="420,116 412.2,111.2 420.0,106.8"/><text class="lbl c39-mono" x="418" y="90" text-anchor="middle">3</text><rect class="box" x="10" y="110" width="180" height="58" rx="10"/><text class="txt c39-mono" x="100" y="134" text-anchor="middle">seq 1 20</text><text class="lbl" x="100" y="156" text-anchor="middle">3 ve 4 (kopyalar)</text><rect class="box" x="530" y="110" width="180" height="58" rx="10"/><text class="txt c39-mono" x="620" y="134" text-anchor="middle">grep 1</text><text class="lbl" x="620" y="156" text-anchor="middle">3 ve 4 (kopyalar)</text><path class="line" d="M190 128 L281.0 128.0"/><polygon class="ah" points="288,128 280.0,132.5 280.0,123.5"/><path class="line" d="M190 160 Q360 232 428 160"/><path class="line" d="M530 128 L439.0 128.0"/><polygon class="ah" points="432,128 440.0,123.5 440.0,132.5"/><path class="line" d="M530 160 Q360 232 292 160"/></svg><p class="ds-deck__stepnote">İki <code>fork</code> sonrasında her çocuk iki ucun da <b>kopyasını</b> miras alır. Şimdi borunun üç yazma ucu, üç okuma ucu vardır.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 236" role="img" aria-label="seq 1 20 | grep 1 boru hattında tanımlayıcılar: pipe, iki fork, kullanılmayan uçların kapatılması ve dup2" style="max-width:680px"><rect class="box c39-pipe" x="290" y="118" width="140" height="40" rx="18"/><text class="txt" x="360" y="143" text-anchor="middle">boru</text><text class="lbl" x="290" y="176" text-anchor="middle">yazma ucu</text><text class="lbl" x="430" y="176" text-anchor="middle">okuma ucu</text><rect class="box" x="270" y="6" width="180" height="56" rx="10"/><text class="txt" x="360" y="29" text-anchor="middle">ebeveyn</text><text class="lbl c39-mono" x="360" y="50" text-anchor="middle">fds[0]=3  fds[1]=4</text><path class="line c39-warn" d="M330 62 L303.4 109.9"/><polygon class="ah c39-warn" points="300,116 300.0,106.8 307.8,111.2"/><text class="lbl c39-mono" x="302" y="90" text-anchor="middle">4</text><path class="line c39-warn" d="M390 62 L416.6 109.9"/><polygon class="ah c39-warn" points="420,116 412.2,111.2 420.0,106.8"/><text class="lbl c39-mono" x="418" y="90" text-anchor="middle">3</text><rect class="box c39-hot" x="10" y="110" width="180" height="58" rx="10"/><text class="txt c39-mono" x="100" y="134" text-anchor="middle">seq 1 20</text><text class="lbl" x="100" y="156" text-anchor="middle">1 → yazma ucu</text><rect class="box c39-hot" x="530" y="110" width="180" height="58" rx="10"/><text class="txt c39-mono" x="620" y="134" text-anchor="middle">grep 1</text><text class="lbl" x="620" y="156" text-anchor="middle">0 → okuma ucu</text><path class="line" d="M190 138 L281.0 138.0"/><polygon class="ah" points="288,138 280.0,142.5 280.0,133.5"/><path class="line" d="M432 138 L521.0 138.0"/><polygon class="ah" points="528,138 520.0,142.5 520.0,133.5"/></svg><p class="ds-deck__stepnote">Her çocuk kullanmadığı ucu kapatır ve <code>dup2</code> ile kendi ucunu 1'e ya da 0'a taşır. Ebeveyn ise hâlâ iki ucu da tutuyor: <code>grep</code> bu durumda dosya sonunu <b>hiç görmez</b>.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 236" role="img" aria-label="seq 1 20 | grep 1 boru hattında tanımlayıcılar: pipe, iki fork, kullanılmayan uçların kapatılması ve dup2" style="max-width:680px"><rect class="box c39-pipe" x="290" y="118" width="140" height="40" rx="18"/><text class="txt" x="360" y="143" text-anchor="middle">boru</text><text class="lbl" x="290" y="176" text-anchor="middle">yazma ucu</text><text class="lbl" x="430" y="176" text-anchor="middle">okuma ucu</text><rect class="box c39-hot" x="270" y="6" width="180" height="56" rx="10"/><text class="txt" x="360" y="29" text-anchor="middle">ebeveyn</text><text class="lbl c39-acc" x="360" y="50" text-anchor="middle">ikisi de kapalı</text><rect class="box" x="10" y="110" width="180" height="58" rx="10"/><text class="txt c39-mono" x="100" y="134" text-anchor="middle">seq 1 20</text><text class="lbl" x="100" y="156" text-anchor="middle">1 → yazma ucu</text><rect class="box" x="530" y="110" width="180" height="58" rx="10"/><text class="txt c39-mono" x="620" y="134" text-anchor="middle">grep 1</text><text class="lbl" x="620" y="156" text-anchor="middle">0 → okuma ucu</text><path class="line c39-accline" d="M190 138 L281.0 138.0"/><polygon class="ah c39-accline" points="288,138 280.0,142.5 280.0,133.5"/><path class="line c39-accline" d="M432 138 L521.0 138.0"/><polygon class="ah c39-accline" points="528,138 520.0,142.5 520.0,133.5"/></svg><p class="ds-deck__stepnote">Ebeveyn <code>close(fds[0]); close(fds[1]);</code> çağırır. Artık tek yazma ucu <code>seq</code>'tedir; <code>seq</code> bitince <code>grep</code> dosya sonunu görür ve sonlanır.</p></div>
+          </div>
+        </section>
+
+        <!-- ============ ÇALIŞILMIŞ ÖRNEK ============ -->
+        <section class="ds-deck__slide" data-title="Çalışılmış Örnek: Minyatür Kabuk" data-section="Çalışılmış Örnek">
+          <p class="ds-deck__kicker">Çalışılmış Örnek</p>
+          <h2>Çalışılmış Örnek: Minyatür Bir Kabuk</h2>
+          <p class="ds-deck__small"><code>minishell.c</code> haftanın bütün parçalarını dokuz bölümde sırayla gösterir.</p>
+          <div class="ds-deck__grid ds-deck__grid--3">
+            <div class="ds-deck__card c39-c"><span class="ds-deck__tag">1–2</span><strong><code>fork</code></strong>İki süreç, tek program; bellek kopyalanır, tanımlayıcılar paylaşılır.</div>
+            <div class="ds-deck__card c39-c"><span class="ds-deck__tag">3–4</span><strong><code>exec</code></strong><code>echo</code> çalıştırılır; var olmayan bir komut 127 ile döner.</div>
+            <div class="ds-deck__card c39-c"><span class="ds-deck__tag">5–6</span><strong>Yönlendirme ve boru</strong><code>date</code> çıktısı dosyaya; <code>seq 1 20 | grep 1</code>.</div>
+            <div class="ds-deck__card c39-c"><span class="ds-deck__tag">7</span><strong>Alt düzey yazma</strong><code>write_all</code> ile döngülü <code>write</code>.</div>
+            <div class="ds-deck__card c39-c"><span class="ds-deck__tag">8</span><strong>Sinyaller</strong>Üç saniye içinde Ctrl-C; işleyici yalnızca bayrak koyar.</div>
+            <div class="ds-deck__card c39-c"><span class="ds-deck__tag">9</span><strong>Zombiler</strong>Çocuk çıkar, bir saniye toplanmaz, sonra <code>waitpid</code>.</div>
+          </div>
+<pre class="c39-gap">gcc -std=c17 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -g -o minishell minishell.c
+./minishell</pre>
+          <p class="ds-deck__foot"><code>-D_POSIX_C_SOURCE=200809L</code> gereklidir: <code>-std=c17</code> katı standart C ister ve POSIX bildirimlerini gizler (bkz. Sık Yapılan Hatalar).</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Bir Komut Çalıştırmak" data-section="Çalışılmış Örnek">
+          <p class="ds-deck__kicker">Çalışılmış Örnek</p>
+          <h2>Bir Komut Çalıştırmak ve Çıktıyı Yönlendirmek</h2>
+          <div class="ds-deck__two c39-two">
+            <div>
+              <p class="c39-lbl"><code>run_command</code></p>
+<pre class="c39-sm"><span class="kw">static</span> <span class="kw">int</span> run_command(<span class="kw">char</span> *<span class="kw">const</span> argv[])
+{
+    pid_t pid = fork();
+    <span class="kw">if</span> (pid &lt; 0) {
+        perror("fork");
+        <span class="kw">return</span> -1;
+    }
+    <span class="kw">if</span> (pid == 0) {                      <span class="cm">/* child */</span>
+        execvp(argv[0], argv);
+        perror(argv[0]);                 <span class="cm">/* only on failure */</span>
+        _exit(127);                      <span class="cm">/* _exit, not exit */</span>
+    }
+
+    <span class="kw">int</span> status;
+    <span class="kw">while</span> (waitpid(pid, &amp;status, 0) &lt; 0) {
+        <span class="kw">if</span> (errno != EINTR) { perror("waitpid"); <span class="kw">return</span> -1; }
+    }
+    <span class="kw">return</span> status;
+}</pre>
+            </div>
+            <div>
+              <p class="c39-lbl"><code>run_redirected</code>: çocuğun kolu</p>
+              <ol class="ds-deck__small">
+                <li>Dosya açılır: <code>open(path, O_WRONLY | O_CREAT | O_TRUNC, 0644)</code>.</li>
+                <li><code>dup2(fd, STDOUT_FILENO)</code>: 1 numaralı tanımlayıcı artık dosyadır.</li>
+                <li><code>close(fd)</code>: kopya 1'de kalır.</li>
+                <li><code>execvp</code>: yeni program, farkında olmadan dosyaya yazar.</li>
+              </ol>
+              <ul class="ds-deck__small c39-gap">
+                <li><code>waitpid</code> bir sinyalle kesilirse (<code>EINTR</code>) yeniden çağrılır.</li>
+                <li>Yönlendirme <code>exec</code>'ten <strong>önce</strong>, çocukta yapılır; ebeveynin çıktısı etkilenmez. Açma ya da <code>dup2</code> başarısız olursa çocuk <code>_exit(126)</code> ile çıkar.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Kod İzleme: Bellek Kopyalanır" data-section="Çalışılmış Örnek">
+          <p class="ds-deck__kicker">Çalışılmış Örnek · Adım adım kod izleme</p>
+          <h2>Kod İzleme: 2. Bölüm, Bellek Kopyalanır</h2>
+          <div class="ds-trace ds-trace--top c39-trace">
+            <div class="ds-deck__steps">
+              <div class="ds-deck__step" data-line="1" data-vars="" data-out="\n== 2. memory is copied, descriptors are shared ==\n"><p class="ds-deck__stepnote">Başlık yazılır; <code>puts</code>'un dizgisi <code>\n</code> ile başladığı için önce boş bir satır çıkar.</p></div>
+              <div class="ds-deck__step" data-line="2" data-vars="shared (ebeveyn)=100" data-out="\n== 2. memory is copied, descriptors are shared ==\n"><p class="ds-deck__stepnote">Henüz tek süreç vardır: <code>shared</code> 100 olur.</p></div>
+              <div class="ds-deck__step" data-line="3" data-vars="shared (ebeveyn)=100; pid (ebeveyn)=çocuğun pid'i; shared (çocuk)=100; pid (çocuk)=0" data-out="\n== 2. memory is copied, descriptors are shared ==\n"><p class="ds-deck__stepnote"><code>fork</code> döner, iki kez: çocukta <code>shared</code>'ın kopyası da 100'dür. Ebeveynde <code>pid</code> çocuğun pid'i, çocukta 0'dır.</p></div>
+              <div class="ds-deck__step" data-line="4,5" data-vars="shared (ebeveyn)=100; pid (ebeveyn)=çocuğun pid'i; shared (çocuk)=999; pid (çocuk)=0" data-out="\n== 2. memory is copied, descriptors are shared ==\n"><p class="ds-deck__stepnote">Çocukta koşul doğrudur ve <code>shared = 999</code> yalnızca çocuğun kopyasını değiştirir. Ebeveynde koşul yanlıştır; ebeveyn 9. satırdaki <code>waitpid</code>'de bekler.</p></div>
+              <div class="ds-deck__step" data-line="6" data-vars="shared (ebeveyn)=100; pid (ebeveyn)=çocuğun pid'i; shared (çocuk)=999; pid (çocuk)=0" data-out="\n== 2. memory is copied, descriptors are shared ==\n  child  sees shared = 999\n"><p class="ds-deck__stepnote">Çocuk kendi değerini yazar. Ortak 1 numaralı tanımlayıcı sayesinde satır aynı terminalde görünür.</p></div>
+              <div class="ds-deck__step" data-line="7" data-vars="shared (ebeveyn)=100; pid (ebeveyn)=çocuğun pid'i" data-out="\n== 2. memory is copied, descriptors are shared ==\n  child  sees shared = 999\n"><p class="ds-deck__stepnote"><code>_exit(0)</code>: çocuk sonlanır; bellek kopyası onunla birlikte yok olur.</p></div>
+              <div class="ds-deck__step" data-line="9" data-vars="shared (ebeveyn)=100; pid (ebeveyn)=çocuğun pid'i" data-out="\n== 2. memory is copied, descriptors are shared ==\n  child  sees shared = 999\n"><p class="ds-deck__stepnote"><code>waitpid</code> döner ve çocuğu toplar; zombi kalmaz.</p></div>
+              <div class="ds-deck__step" data-line="10,11" data-vars="shared (ebeveyn)=100; pid (ebeveyn)=çocuğun pid'i" data-out="\n== 2. memory is copied, descriptors are shared ==\n  child  sees shared = 999\n  parent sees shared = 100  (the child's change did not reach us)\n"><p class="ds-deck__stepnote">Ebeveyn hâlâ 100 görür: adres uzayları ayrıdır.</p></div>
+            </div>
+<pre class="ds-trace__code">puts("\n== 2. memory is copied, descriptors are shared ==");
+<span class="kw">int</span> shared = 100;
+pid = fork();
+<span class="kw">if</span> (pid == 0) {
+    shared = 999;
+    printf("  child  sees shared = %d\n", shared);
+    _exit(0);
+}
+waitpid(pid, NULL, 0);
+printf("  parent sees shared = %d  (the child's change did not reach us)\n",
+       shared);</pre>
+            <div class="ds-trace__col">
+              <div class="ds-trace__vars"></div><div class="ds-trace__out"></div>
+            </div>
+          </div>
+          <p class="ds-deck__foot">Yalnızca Linux/macOS: bu çıktı Windows'ta üretilemedi. Satırlar koddaki biçim dizgilerinden ve notun verdiği değerlerden (999 ve 100) oluşur; terminalde çalıştırıldığında beklenen Linux çıktısıdır.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Boru Hattını Kurmak" data-section="Çalışılmış Örnek">
+          <p class="ds-deck__kicker">Çalışılmış Örnek</p>
+          <h2><code>run_pipeline</code>: Kim Hangi Ucu Kapatır?</h2>
+          <div class="ds-deck__two c39-two">
+            <div>
+              <p class="c39-lbl">Birinci çocuk: <code>seq</code></p>
+<pre class="c39-sm"><span class="kw">if</span> (first == 0) {
+    close(fds[0]);                    <span class="cm">/* not reading */</span>
+    dup2(fds[1], STDOUT_FILENO);
+    close(fds[1]);
+    execvp(left[0], left);
+    perror(left[0]);
+    _exit(127);
+}</pre>
+            </div>
+            <div>
+              <p class="c39-lbl">İkinci çocuk: <code>grep</code></p>
+              <ul class="ds-deck__small">
+                <li>Birincinin simetriğidir: önce yazma ucu kapatılır, <code>close(fds[1])</code>.</li>
+                <li>Okuma ucu standart girdiye taşınır, <code>dup2(fds[0], STDIN_FILENO)</code>, sonra <code>close(fds[0])</code>.</li>
+                <li><code>dup2</code>'den sonra özgün numara da kapatılır: kopyası artık 0'da ya da 1'de durur.</li>
+              </ul>
+            </div>
+          </div>
+          <p class="c39-lbl c39-gap">Ebeveyn</p>
+<pre class="c39-sm"><span class="cm">/* The parent must close BOTH ends, or the reader never sees EOF. */</span>
+close(fds[0]);
+close(fds[1]);
+
+<span class="kw">int</span> s1, s2;
+waitpid(first,  &amp;s1, 0);
+waitpid(second, &amp;s2, 0);</pre>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Çıktının Gösterdiği Dört Nokta" data-section="Çalışılmış Örnek">
+          <p class="ds-deck__kicker">Çalışılmış Örnek</p>
+          <h2>Çıktının Gösterdiği Dört Nokta</h2>
+          <div class="ds-deck__grid ds-deck__grid--2">
+            <div class="ds-deck__card"><span class="ds-deck__tag">1</span><strong>Bellek kopyalanır, tanımlayıcılar paylaşılır</strong>Çocuk <code>shared</code>'ı 999 yapar, ebeveyn hâlâ 100 görür. Buna karşın ikisi de aynı terminale yazar.</div>
+            <div class="ds-deck__card"><span class="ds-deck__tag">2</span><strong>Ebeveyn iki ucu da kapatmalıdır</strong>Ebeveyndeki <code>close(fds[1])</code> yorum satırı yapılırsa <code>grep</code> hiç sonlanmaz. En sık görülen boru hatası budur.</div>
+            <div class="ds-deck__card"><span class="ds-deck__tag">3</span><strong>Çıkış kodu 127</strong>Başarısız <code>execvp</code> sonrasında çocuk <code>_exit(127)</code> çağırır: kabukların geleneksel “komut bulunamadı” kodu (31. hafta).</div>
+            <div class="ds-deck__card"><span class="ds-deck__tag">4</span><strong>İşleyici neredeyse hiçbir şey yapmaz</strong>Tek bir <code>volatile sig_atomic_t</code> bayrağı koyar ve döner. Bütün raporlama ana döngüde yapılır.</div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Deneyler" data-section="Çalışılmış Örnek">
+          <p class="ds-deck__kicker">Çalışılmış Örnek</p>
+          <h2>Deneyler: Bozuk İşleyici, Zombi, Kısa Yazma</h2>
+          <p class="c39-lbl">İşleyiciyi bilerek bozmak</p>
+<pre class="c39-sm"><span class="kw">static</span> <span class="kw">void</span> on_sigint(<span class="kw">int</span> sig)
+{
+    (<span class="kw">void</span>)sig;
+    printf("caught it\n");         <span class="cm">/* NOT async-signal-safe */</span>
+    <span class="kw">char</span> *p = malloc(100);         <span class="cm">/* definitely not safe */</span>
+    free(p);
+    interrupted = 1;
+}</pre>
+          <div class="ds-deck__grid ds-deck__grid--3 c39-gap">
+            <div class="ds-deck__card c39-c"><strong>Neden tehlikeli?</strong>Çoğunlukla çalışıyor gibi görünür; kural bu yüzden sık çiğnenir. Program <code>malloc</code> içindeyken Ctrl-C'ye tekrar tekrar basılırsa heap bozulabilir ve çökme sonradan ilgisiz bir yerde olur (20. hafta).</div>
+            <div class="ds-deck__card c39-c"><strong>Zombiyi izlemek</strong>Program <code>sleep(1)</code> içindeyken başka bir terminalde:
+<pre>ps -el | grep defunct</pre>Girdi <code>Z</code> durumundadır.</div>
+            <div class="ds-deck__card c39-c"><strong>Kısa yazma</strong>Boru engellemesiz (<code>O_NONBLOCK</code>) yapılır ve okuyucu yavaşken megabaytlarca yazılır: tampon dolunca, genellikle 64 KB sonra, <code>write</code> kısmi bir değerle döner.</div>
+          </div>
+        </section>
+
+        <!-- ============ SIK YAPILAN HATALAR ============ -->
+        <section class="ds-deck__slide" data-title="Sık Yapılan Hatalar" data-section="Sık Yapılan Hatalar">
+          <p class="ds-deck__kicker">Sık Yapılan Hatalar</p>
+          <h2>Sık Yapılan Hatalar</h2>
+          <table class="ds-deck__table ds-deck__small c39-tbl">
+            <thead><tr><th>Hata</th><th>Ne olur</th><th>Çözüm</th></tr></thead>
+            <tbody>
+              <tr><td>Kullanılmayan boru uçlarını kapatmamak</td><td>Okuyucu dosya sonunu hiç görmez</td><td>Her süreçte kullanılmayan uçlar kapatılır</td></tr>
+              <tr><td><code>waitpid</code>'i hiç çağırmamak</td><td>Zombiler birikir</td><td>Her çocuk toplanır ya da <code>SIGCHLD</code> yok sayılır</td></tr>
+              <tr><td>İşleyicide <code>printf</code> ya da <code>malloc</code></td><td>Heap bozulur; kilitlenme</td><td>Bayrak koyup dönülür</td></tr>
+              <tr><td>Çocukta <code>_exit</code> yerine <code>exit</code></td><td>Ebeveynin tamponları iki kez boşaltılır</td><td>Başarısız <code>exec</code> sonrasında <code>_exit</code></td></tr>
+              <tr><td><code>read</code>/<code>write</code>'ın her şeyi aktardığını varsaymak</td><td>Sessiz veri kaybı</td><td>Tamamlanana kadar döngü</td></tr>
+              <tr><td><code>EINTR</code>'yi yok saymak</td><td>Sinyallerle birlikte sahte başarısızlıklar</td><td>Yeniden denenir ya da <code>SA_RESTART</code></td></tr>
+              <tr><td><code>sigaction</code> yerine <code>signal</code></td><td>Davranış sistemden sisteme değişir</td><td><code>sigaction</code></td></tr>
+              <tr><td><code>FILE *</code> ile ham tanımlayıcıyı karıştırmak</td><td>Çıktı karışır ya da kaybolur</td><td>Katman değiştirmeden önce tampon boşaltılır</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section class="ds-deck__slide" data-title="POSIX Makrosunu Unutmak" data-section="Sık Yapılan Hatalar">
+          <p class="ds-deck__kicker">Sık Yapılan Hatalar</p>
+          <h2><code>-D_POSIX_C_SOURCE</code> Olmadan Derlemek</h2>
+<pre class="c39-sm">gcc -std=c17 -Wall -Wextra -c minishell.c</pre>
+          <p class="c39-lbl c39-gap">Derleyici çıktısı (kısaltılmış)</p>
+<pre class="c39-con">minishell.c:136:22: <span class="c39-e">error</span>: variable has incomplete type 'struct sigaction'
+  136 |     struct sigaction sa;
+      |                      ^
+minishell.c:139:5: <span class="c39-e">error</span>: call to undeclared function 'sigemptyset'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]
+minishell.c:140:19: <span class="c39-e">error</span>: use of undeclared identifier 'SA_RESTART'
+minishell.c:141:9: <span class="c39-e">error</span>: call to undeclared function 'sigaction'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]
+minishell.c:196:9: <span class="c39-e">error</span>: call to undeclared function 'nanosleep'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]
+5 errors generated.</pre>
+          <ul class="ds-deck__small c39-gap">
+            <li><code>-std=c17</code> katı standart C ister; başlıklar POSIX bildirimlerini <strong>gizler</strong>. <code>struct sigaction</code> eksik tür olarak kalır.</li>
+            <li>11. haftadaki örtük bildirim tanısı, beklenmedik bir yönden gelir. Çözüm: <code>-D_POSIX_C_SOURCE=200809L</code>.</li>
+          </ul>
+          <p class="ds-deck__foot">Gerçek Clang çıktısı: <code>zig cc -target x86_64-linux-gnu</code> ile Linux başlıklarına karşı alındı. GCC: <code>implicit declaration of function 'sigemptyset'</code> ve <code>storage size of 'sa' isn't known</code>.</p>
+        </section>
+
+        <!-- ============ KENDİN DENE ============ -->
+        <section class="ds-deck__slide" data-title="Kendin Dene: fork" data-section="Kendin Dene">
+          <p class="ds-deck__kicker">Kendin Dene</p>
+          <h2>Kendin Dene: <code>fork</code> Sonrası</h2>
+          <div class="ds-deck__two c39-two">
+<pre><span class="kw">int</span> x = 1;
+pid_t pid = fork();
+<span class="kw">if</span> (pid == 0) {
+    x = 2;
+    _exit(0);
+}
+waitpid(pid, NULL, 0);
+<span class="cm">/* (a) x here? */</span>
+
+fork();
+fork();
+<span class="cm">/* (b) how many processes now? */</span></pre>
+            <ol type="a" class="ds-deck__small">
+              <li>Ebeveyn <code>waitpid</code>'den sonra <code>x</code>'in değeri olarak ne görür?</li>
+              <li>(b) noktasına kaç süreç ulaşır? (Başarısızlık yok sayılsın.)</li>
+              <li>Çocuk <code>x = 2</code> satırından sonra hangi pid ile çalışır: <code>fork</code>'tan önceki sürecinkiyle mi, yeni bir pid ile mi?</li>
+            </ol>
+          </div>
+          <details class="ds-deck__answers">
+            <summary>Cevapları göster</summary>
+            <ol type="a">
+              <li><code>1</code>. Çocuk kendi kopyasını değiştirdi; fork sonrasında adres uzayları bağımsızdır.</li>
+              <li>Dört süreç: ilk <code>fork</code> iki süreç yapar, ikisi de ikinci <code>fork</code>'u çağırır ve her biri ikiye çıkar.</li>
+              <li>Yeni bir pid ile: çocuk yeni bir süreçtir. Aynı pid'i koruyan <code>exec</code>'tir, <code>fork</code> değil.</li>
+            </ol>
+          </details>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Kendin Dene: Boru" data-section="Kendin Dene">
+          <p class="ds-deck__kicker">Kendin Dene</p>
+          <h2>Kendin Dene: Boru Hattı Neden Bitmiyor?</h2>
+          <div class="ds-deck__two c39-two">
+<pre class="c39-sm"><span class="cm">/* parent, after both forks */</span>
+close(fds[0]);
+<span class="cm">/* close(fds[1]); */</span>
+
+<span class="kw">int</span> s1, s2;
+waitpid(first,  &amp;s1, 0);
+waitpid(second, &amp;s2, 0);</pre>
+            <ol class="ds-deck__small">
+              <li>Bu ebeveynle <code>seq 1 20 | grep 1</code> çalıştırıldığında ne olur?</li>
+              <li>Hangi süreç bekler ve neyi bekler?</li>
+              <li><code>seq</code> çıktısı yine ekranda görünür mü?</li>
+            </ol>
+          </div>
+          <details class="ds-deck__answers">
+            <summary>Cevapları göster</summary>
+            <ol>
+              <li>Program takılır: <code>grep</code> hiç sonlanmaz, ebeveyn de onu sonsuza dek bekler.</li>
+              <li><code>grep</code>, borudan dosya sonu bekler. Dosya sonu ancak <b>her</b> yazma ucu kapanınca gelir; ebeveynde bir yazma ucu açık kalmıştır. Ebeveyn ise ikinci <code>waitpid</code>'de <code>grep</code>'i bekler.</li>
+              <li>Evet: <code>grep</code> gelen satırları işleyip yazar (1, 10, 11, …, 19); yalnızca sonlanmaz. <code>seq</code> çıkmış ve toplanmıştır.</li>
+            </ol>
+          </details>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Kendin Dene: İşleyici" data-section="Kendin Dene">
+          <p class="ds-deck__kicker">Kendin Dene</p>
+          <h2>Kendin Dene: İşleyicide Ne Yapılabilir?</h2>
+          <ol class="ds-deck__small">
+            <li>Aşağıdakilerden hangileri bir sinyal işleyicisinin içinde güvenle çağrılabilir? <code>write</code>, <code>printf</code>, <code>_exit</code>, <code>malloc</code>, <code>kill</code>, <code>free</code></li>
+            <li>Bayrak neden <code>int</code> değil de <code>volatile sig_atomic_t</code> olarak bildirilir? İki niteleyicinin her biri ne sağlar?</li>
+            <li>Başarısız bir <code>exec</code> sonrasında çocuk neden <code>exit</code> yerine <code>_exit</code> çağırır?</li>
+            <li>Zombi süreç nedir? Ondan kaçınmanın üç yolu nedir?</li>
+          </ol>
+          <details class="ds-deck__answers">
+            <summary>Cevapları göster</summary>
+            <ol>
+              <li><code>write</code>, <code>_exit</code> ve <code>kill</code> sinyal-güvenlidir. <code>printf</code>, <code>malloc</code> ve <code>free</code> değildir: işleyici onları iç durumları tutarsızken kesmiş olabilir.</li>
+              <li><code>volatile</code>: döngü bayrağı her turda bellekten yeniden okur. <code>sig_atomic_t</code>: bir sinyale göre atomik okunup yazılması garanti edilen tek türdür.</li>
+              <li>Çocuk ebeveynin tamponlu çıktısının ve <code>atexit</code> işleyicilerinin kopyasını taşır; <code>exit</code> bunları ikinci kez boşaltır ve çalıştırır. <code>_exit</code> hemen sonlanır.</li>
+              <li>Sonlanmış ama çıkış durumu toplanmamış çocuk. Her çocuk için <code>waitpid</code>, bir <code>SIGCHLD</code> işleyicisinde toplama ya da <code>SIGCHLD</code>'yi <code>SIG_IGN</code> yapmak.</li>
+            </ol>
+          </details>
+        </section>
+
+        <!-- ============ ÖZET ============ -->
+        <section class="ds-deck__slide" data-title="Özet" data-section="Özet">
+          <p class="ds-deck__kicker">Özet</p>
+          <h2>Özet</h2>
+          <ul>
+            <li>Dosya tanımlayıcısı, süreç başına tablonun bir indisidir; 0, 1, 2 açık gelir. <code>FILE *</code> onun üstündeki tamponlu katmandır.</li>
+            <li><code>read</code>/<code>write</code> kısa aktarım yapabilir: döngü kurulur, <code>EINTR</code> yeniden denenir.</li>
+            <li><code>fork</code> iki kez döner; bellek kopyalanır, tanımlayıcılar paylaşılır. <code>exec</code> programı değiştirir, pid'i değiştirmez.</li>
+            <li>Her çocuk <code>waitpid</code> ile toplanır; toplanmayan çocuk zombidir. Başarısız <code>exec</code> sonrası <code>_exit</code>.</li>
+            <li>İşleyici yalnızca <code>volatile sig_atomic_t</code> bir bayrak koyar; kurulum <code>sigaction</code> ile yapılır.</li>
+            <li>Boru uçlarından kullanılmayanlar <strong>her süreçte</strong> kapatılır; yönlendirme <code>dup2</code> ile yapılır.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Kaynaklar" data-section="Özet">
+          <p class="ds-deck__kicker">Özet</p>
+          <h2>Kaynaklar</h2>
+          <ul>
+            <li>ISO/IEC 9899:2018, <em>Programming languages — C</em> (C17): <code>signal.h</code>, <code>sig_atomic_t</code>.</li>
+            <li>IEEE Std 1003.1-2017 (POSIX.1): <code>fork</code>, <code>exec</code>, <code>waitpid</code>, <code>sigaction</code>, <code>pipe</code>, <code>dup2</code> ve sinyal-güvenli fonksiyonlar listesi.</li>
+            <li>B. W. Kernighan ve D. M. Ritchie, <em>The C Programming Language</em>, 2. baskı, Prentice Hall, 1988 (Bölüm 8: “The UNIX System Interface”).</li>
+            <li>K. N. King, <em>C Programming: A Modern Approach</em>, 2. baskı, W. W. Norton, 2008.</li>
+            <li>M. Kerrisk, <em>The Linux Programming Interface</em>, No Starch Press, 2010 (Bölüm 4, 20–21, 24–27, 44).</li>
+            <li>cppreference.com, “Signal handling” ve <code>sig_atomic_t</code>.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide ds-deck__slide--title" data-title="Son" data-section="">
+          <h1>Son</h1>
+          <div class="ds-deck__subtitle">Hafta 39: Süreçler, Sinyaller ve Alt Düzey G/Ç</div>
+          <small>Sonraki sunum: <a href="Hafta_40_Ag_Programlama.html">Hafta 40: Soketlerle Ağ Programlama</a> · <a href="../Hafta_39_Surecler_ve_Sinyaller.html">Ders notu</a> · <a href="../Sozluk.html">Terim sözlüğü</a> · <a href="https://github.com/sercankulcu/programming-with-c/tree/main/week39_processes_signals_and_low_level_i_o">Haftanın kodu</a></small>
+        </section>
+
+      </div>
+
+      <div class="ds-deck__bar">
+        <button class="ds-deck__button" type="button" id="ds-deck-prev" aria-label="Önceki slayt">←</button>
+        <span class="ds-deck__counter" id="ds-deck-counter">1 / 1</span>
+        <button class="ds-deck__button" type="button" id="ds-deck-next" aria-label="Sonraki slayt">→</button>
+        <span class="ds-deck__section" id="ds-deck-section">Sercan KÜLCÜ, Tüm hakları saklıdır.</span>
+        <select class="ds-deck__select" id="ds-deck-jump" aria-label="Slayta git"></select>
+        <button class="ds-deck__button" type="button" id="ds-deck-full" aria-label="Tam ekran">⛶</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../slides/deck/deck.js"></script>

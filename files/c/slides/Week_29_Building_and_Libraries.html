@@ -1,0 +1,674 @@
+---
+layout: without-sidebar
+title: "Week 29: Building Programs and Libraries"
+permalink: /files/c/slides/Week_29_Building_and_Libraries.html
+excerpt: "Programming with C, Week 29 slides: Makefiles and CMake, warning profiles, static libraries with ar and shared libraries, linking order, and inspecting symbols with nm and objdump."
+lang: en
+hreflang:
+  tr: /files/c/sunumlar/Hafta_29_Program_ve_Kutuphane_Derleme.html
+  en: /files/c/slides/Week_29_Building_and_Libraries.html
+seo_title: "Week 29: Building Programs and Libraries · Programming with C Slides"
+og_image: https://sercankulcu.github.io/courses-pdfs/covers/programming-with-c.jpg
+resource: "Presentation"
+course:
+  name: "Programming with C"
+  url: "/teaching/programming-with-c/?lang=en"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="deck/deck.css">
+<style>
+.ds-deck .c29-mono { font-family: ui-monospace, Consolas, monospace; }
+.ds-deck .ds-svg .c29-hot { fill: var(--ds-hot); stroke: var(--ds-accent); stroke-width: 2.5; }
+.ds-deck .ds-svg .c29-chg { fill: var(--ds-hot); stroke: var(--ds-bad); stroke-width: 2.5; stroke-dasharray: 6 3; }
+.ds-deck .ds-svg .c29-dim { opacity: .5; stroke-dasharray: 4 3; }
+.ds-deck .ds-svg .c29-dash { stroke-dasharray: 5 4; }
+.ds-deck .ds-svg .c29-acc { fill: var(--ds-accent); }
+.ds-deck .ds-svg path.c29-acc2 { stroke: var(--ds-accent); stroke-width: 3; }
+.ds-deck .ds-svg polygon.c29-acc2 { fill: var(--ds-accent); }
+.ds-deck .ds-svg .c29-dot { fill: var(--ds-link); }
+.ds-deck .ds-svg .c29-okt { fill: var(--ds-good); }
+.ds-deck .ds-svg .c29-badt { fill: var(--ds-bad); }
+.ds-deck .ds-deck__slide pre.c29-con { border-style: dashed; background: var(--ds-surface-strong); font-size: 13px; line-height: 1.4; white-space: pre-wrap; }
+.ds-deck .ds-deck__slide pre.c29-sm { font-size: 12.5px; line-height: 1.38; }
+.ds-deck .ds-deck__slide pre.c29-big { font-size: 15px; line-height: 1.5; }
+.ds-deck .ds-deck__slide pre { tab-size: 8; }
+.ds-deck .c29-con mark, .ds-deck pre mark { padding: 0 2px; border-radius: 4px; background: var(--ds-hot); color: var(--ds-text); }
+.ds-deck .c29-e { color: var(--ds-bad); font-weight: 700; }
+.ds-deck .c29-w { padding: 0 3px; border-radius: 4px; background: var(--ds-hot); font-weight: 700; }
+.ds-deck .c29-ok { color: var(--ds-good); font-weight: 700; }
+.ds-deck .c29-no { color: var(--ds-bad); font-weight: 700; }
+.ds-deck .c29-lbl { margin: 0 0 3px; color: var(--ds-muted); font-size: 12.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.ds-deck .c29-lbl code { text-transform: none; letter-spacing: 0; }
+.ds-deck .c29-gap { margin-top: 10px; }
+.ds-deck .c29-fig { display: flex; justify-content: center; margin: 6px 0 4px; }
+.ds-deck .c29-fig svg { width: 100%; height: auto; }
+.ds-deck .c29-steps .ds-deck__step { text-align: center; }
+.ds-deck .c29-steps .ds-deck__step svg { display: block; margin: 0 auto; width: 100%; height: auto; }
+.ds-deck .c29-steps .ds-deck__step pre { text-align: left; }
+.ds-deck .ds-deck__card.c29-c { padding: 9px 12px; font-size: 15px; }
+.ds-deck .c29-two { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
+.ds-deck .c29-two2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.ds-deck .c29-two3 { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); }
+.ds-deck .c29-trace pre.ds-trace__code { font-size: 13.5px; }
+.ds-deck .ds-trace.c29-tw { grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr); }
+.ds-deck .c29-tw pre.ds-trace__code { font-size: 12px; }
+.ds-deck .c29-trace .ds-deck__step svg { width: 100%; height: auto; }
+.ds-deck .c29-trace .ds-deck__stepnote { text-align: center; }
+.ds-deck .c29-tbl td:first-child { white-space: nowrap; }
+.ds-deck .c29-tbl { font-size: 14.5px; }
+</style>
+
+<div class="ds-deck" id="ds-deck" lang="en">
+  <div class="ds-deck__screen" id="ds-deck-screen" tabindex="0" aria-roledescription="slide deck" aria-label="Week 29: Building Programs and Libraries slides">
+    <div class="ds-deck__stage" id="ds-deck-stage">
+      <div class="ds-deck__progress" aria-hidden="true"><span id="ds-deck-progress"></span></div>
+
+      <div class="ds-deck__viewport" aria-live="polite">
+
+        <!-- ============ TITLE ============ -->
+        <section class="ds-deck__slide ds-deck__slide--title" data-title="Week 29: Building Programs and Libraries" data-section="">
+          <h1>Week 29: Building Programs and Libraries</h1>
+          <div class="ds-deck__subtitle">Programming with C</div>
+          <div class="ds-deck__agenda" aria-label="Contents of the week">
+            <span>Make</span><span>Warning profiles</span><span>CMake</span>
+            <span>Static libraries</span><span>Shared libraries</span><span>Linking order</span><span>nm and objdump</span>
+          </div>
+          <small>Sercan KÜLCÜ · Giresun University</small>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Learning Outcomes" data-section="Introduction">
+          <p class="ds-deck__kicker">Introduction · Advanced level</p>
+          <h2>Learning Outcomes</h2>
+          <div class="ds-deck__grid ds-deck__grid--2">
+            <div class="ds-deck__card"><strong>Make</strong><p>Write a Makefile with automatic dependency tracking and multiple configurations.</p></div>
+            <div class="ds-deck__card"><strong>CMake</strong><p>Write an equivalent CMake configuration and say when each tool is the better choice.</p></div>
+            <div class="ds-deck__card"><strong>Libraries</strong><p>Build and link both a static and a shared library.</p></div>
+            <div class="ds-deck__card"><strong>Linking</strong><p>Explain why linking order matters and diagnose an unresolved symbol.</p></div>
+            <div class="ds-deck__card"><strong>Symbols</strong><p>Inspect an object file with <code>nm</code> and <code>objdump</code>.</p></div>
+            <div class="ds-deck__card"><strong>Code</strong><p>The Makefile, the CMake files and the experiments: the <a href="https://github.com/sercankulcu/programming-with-c/tree/main/week29_building_programs_and_libraries">week29 folder</a>.</p></div>
+          </div>
+          <div class="ds-deck__callout">Week 29 opens the <b>Advanced</b> level (weeks 29–42). Typing compiler commands by hand stops working at about three files; from here on, a build system does it.</div>
+        </section>
+
+        <!-- ============ MAKE ============ -->
+        <section class="ds-deck__slide" data-title="A Makefile Is a Set of Rules" data-section="Make">
+          <p class="ds-deck__kicker">Make</p>
+          <h2>A Makefile Is a Set of Rules</h2>
+<pre class="c29-big ds-deck__center">target: prerequisites
+&lt;TAB&gt;command</pre>
+          <ul>
+            <li>A rule has a <strong>target</strong>, the <strong>prerequisites</strong> it depends on, and the <strong>commands</strong> (the recipe) that rebuild it.</li>
+            <li>Make rebuilds a target <strong>only when a prerequisite is newer</strong> than the target.</li>
+            <li>The recipe line must begin with a literal <strong>tab</strong>.</li>
+          </ul>
+<pre class="c29-con">Makefile:4: *** missing separator. Stop.</pre>
+          <p class="ds-deck__foot">Spaces instead of the tab give this message: the most common Make error, and invisible in most editors. Configure your editor to keep real tabs in Makefiles.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="A Usable Makefile: Variables and Rules" data-section="Make">
+          <p class="ds-deck__kicker">Make</p>
+          <h2>A Usable Makefile: Variables and Rules</h2>
+          <div class="ds-deck__two c29-two">
+<pre class="c29-sm">CC      := gcc
+CFLAGS  := -std=c17 -Wall -Wextra -g -MMD -MP
+LDFLAGS :=
+LDLIBS  :=
+
+SRCS := main.c intarray.c
+OBJS := $(SRCS:.c=.o)
+DEPS := $(OBJS:.o=.d)
+TARGET := app
+
+.PHONY: all clean debug release asan test
+
+all: $(TARGET)
+
+$(TARGET): $(OBJS)
+	$(CC) $(LDFLAGS) $^ -o $@ $(LDLIBS)
+
+%.o: %.c
+	$(CC) $(CFLAGS) -c $&lt; -o $@</pre>
+            <div>
+              <table class="ds-deck__table c29-tbl">
+                <thead><tr><th>Symbol</th><th>Means</th></tr></thead>
+                <tbody>
+                  <tr><td><code>$@</code></td><td>The target</td></tr>
+                  <tr><td><code>$&lt;</code></td><td>The first prerequisite</td></tr>
+                  <tr><td><code>$^</code></td><td>All prerequisites</td></tr>
+                  <tr><td><code>:=</code></td><td>Immediate assignment (prefer over <code>=</code>)</td></tr>
+                  <tr><td><code>.PHONY</code></td><td>These targets are not files</td></tr>
+                </tbody>
+              </table>
+              <p class="ds-deck__small c29-gap"><code>%.o: %.c</code> is a pattern rule: one recipe for every object file.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="A Usable Makefile: Configurations" data-section="Make">
+          <p class="ds-deck__kicker">Make</p>
+          <h2>A Usable Makefile: Configurations</h2>
+          <div class="ds-deck__two c29-two">
+<pre class="c29-sm">debug:   CFLAGS += -O0 -DDEBUG
+debug:   $(TARGET)
+
+release: CFLAGS += -O2 -DNDEBUG
+release: $(TARGET)
+
+asan:    CFLAGS  += -fsanitize=address,undefined -O1
+asan:    LDFLAGS += -fsanitize=address,undefined
+asan:    $(TARGET)
+
+test: asan
+	./$(TARGET)
+
+clean:
+	rm -f $(OBJS) $(DEPS) $(TARGET)
+
+-include $(DEPS)</pre>
+            <ul class="ds-deck__small">
+              <li><code>debug</code>, <code>release</code> and <code>asan</code> are <strong>target-specific</strong> settings: each adds flags, then builds <code>$(TARGET)</code>.</li>
+              <li>The sanitizer flags go to <strong>both</strong> the compile and the link step.</li>
+              <li><code>test</code> builds the instrumented program and runs it.</li>
+              <li><code>-include $(DEPS)</code> reads the <code>.d</code> files; the leading <code>-</code> ignores the ones that do not exist yet.</li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="The Dependency Graph" data-section="Make">
+          <p class="ds-deck__kicker">Make · Step by step</p>
+          <h2>The Dependency Graph Make Walks</h2>
+          <div class="ds-deck__steps c29-steps">
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 640 222" role="img" aria-label="Makefile dependency graph: app is built from main.o and intarray.o; main.o from main.c and intarray.h; intarray.o from intarray.c and intarray.h" style="max-width:600px"><path class="line" d="M70 170 L148.6 134.9"/><polygon class="ah" points="155,132 149.5,139.4 145.9,131.2"/><path class="line" d="M570 170 L491.4 134.9"/><polygon class="ah" points="485,132 494.1,131.2 490.5,139.4"/><path class="line" d="M155 86 L313.1 53.4"/><polygon class="ah" points="320,52 313.1,58.0 311.3,49.2"/><path class="line" d="M485 86 L326.9 53.4"/><polygon class="ah" points="320,52 328.7,49.2 326.9,58.0"/><path class="line c29-dash" d="M320 170 L161.8 133.6"/><polygon class="ah c29-dash" points="155,132 163.8,129.4 161.8,138.2"/><path class="line c29-dash" d="M320 170 L478.2 133.6"/><polygon class="ah c29-dash" points="485,132 478.2,138.2 476.2,129.4"/><rect class="box" x="260" y="8" width="120" height="42" rx="9"/><text class="txt c29-mono" x="320" y="34" text-anchor="middle">app</text><rect class="box" x="90" y="88" width="130" height="42" rx="9"/><text class="txt c29-mono" x="155" y="114" text-anchor="middle">main.o</text><rect class="box" x="420" y="88" width="130" height="42" rx="9"/><text class="txt c29-mono" x="485" y="114" text-anchor="middle">intarray.o</text><rect class="box" x="10" y="172" width="120" height="38" rx="9"/><text class="txt c29-mono" x="70" y="196" text-anchor="middle">main.c</text><rect class="box" x="260" y="172" width="120" height="38" rx="9"/><text class="txt c29-mono" x="320" y="196" text-anchor="middle">intarray.h</text><rect class="box" x="510" y="172" width="120" height="38" rx="9"/><text class="txt c29-mono" x="570" y="196" text-anchor="middle">intarray.c</text><text class="lbl" x="320" y="146" text-anchor="middle">from the .d files</text></svg><p class="ds-deck__stepnote">The Makefile describes a graph: <code>app</code> is linked from two objects, and each object is compiled from its <code>.c</code> file.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 640 222" role="img" aria-label="Makefile dependency graph: app is built from main.o and intarray.o; main.o from main.c and intarray.h; intarray.o from intarray.c and intarray.h" style="max-width:600px"><path class="line" d="M70 170 L148.6 134.9"/><polygon class="ah" points="155,132 149.5,139.4 145.9,131.2"/><path class="line" d="M570 170 L491.4 134.9"/><polygon class="ah" points="485,132 494.1,131.2 490.5,139.4"/><path class="line" d="M155 86 L313.1 53.4"/><polygon class="ah" points="320,52 313.1,58.0 311.3,49.2"/><path class="line" d="M485 86 L326.9 53.4"/><polygon class="ah" points="320,52 328.7,49.2 326.9,58.0"/><path class="line c29-dash" d="M320 170 L161.8 133.6"/><polygon class="ah c29-dash" points="155,132 163.8,129.4 161.8,138.2"/><path class="line c29-dash" d="M320 170 L478.2 133.6"/><polygon class="ah c29-dash" points="485,132 478.2,138.2 476.2,129.4"/><rect class="box c29-hot" x="260" y="8" width="120" height="42" rx="9"/><text class="txt c29-mono" x="320" y="34" text-anchor="middle">app</text><rect class="box c29-hot" x="90" y="88" width="130" height="42" rx="9"/><text class="txt c29-mono" x="155" y="114" text-anchor="middle">main.o</text><rect class="box" x="420" y="88" width="130" height="42" rx="9"/><text class="txt c29-mono" x="485" y="114" text-anchor="middle">intarray.o</text><rect class="box c29-chg" x="10" y="172" width="120" height="38" rx="9"/><text class="txt c29-mono" x="70" y="196" text-anchor="middle">main.c</text><rect class="box" x="260" y="172" width="120" height="38" rx="9"/><text class="txt c29-mono" x="320" y="196" text-anchor="middle">intarray.h</text><rect class="box" x="510" y="172" width="120" height="38" rx="9"/><text class="txt c29-mono" x="570" y="196" text-anchor="middle">intarray.c</text><text class="lbl" x="320" y="146" text-anchor="middle">from the .d files</text></svg><p class="ds-deck__stepnote">After <code>touch main.c</code>, only the path above <code>main.c</code> is out of date: <code>main.o</code> is recompiled and <code>app</code> relinked.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 640 222" role="img" aria-label="Makefile dependency graph: app is built from main.o and intarray.o; main.o from main.c and intarray.h; intarray.o from intarray.c and intarray.h" style="max-width:600px"><path class="line" d="M70 170 L148.6 134.9"/><polygon class="ah" points="155,132 149.5,139.4 145.9,131.2"/><path class="line" d="M570 170 L491.4 134.9"/><polygon class="ah" points="485,132 494.1,131.2 490.5,139.4"/><path class="line" d="M155 86 L313.1 53.4"/><polygon class="ah" points="320,52 313.1,58.0 311.3,49.2"/><path class="line" d="M485 86 L326.9 53.4"/><polygon class="ah" points="320,52 328.7,49.2 326.9,58.0"/><path class="line c29-dash" d="M320 170 L161.8 133.6"/><polygon class="ah c29-dash" points="155,132 163.8,129.4 161.8,138.2"/><path class="line c29-dash" d="M320 170 L478.2 133.6"/><polygon class="ah c29-dash" points="485,132 478.2,138.2 476.2,129.4"/><rect class="box c29-hot" x="260" y="8" width="120" height="42" rx="9"/><text class="txt c29-mono" x="320" y="34" text-anchor="middle">app</text><rect class="box c29-hot" x="90" y="88" width="130" height="42" rx="9"/><text class="txt c29-mono" x="155" y="114" text-anchor="middle">main.o</text><rect class="box c29-hot" x="420" y="88" width="130" height="42" rx="9"/><text class="txt c29-mono" x="485" y="114" text-anchor="middle">intarray.o</text><rect class="box" x="10" y="172" width="120" height="38" rx="9"/><text class="txt c29-mono" x="70" y="196" text-anchor="middle">main.c</text><rect class="box c29-chg" x="260" y="172" width="120" height="38" rx="9"/><text class="txt c29-mono" x="320" y="196" text-anchor="middle">intarray.h</text><rect class="box" x="510" y="172" width="120" height="38" rx="9"/><text class="txt c29-mono" x="570" y="196" text-anchor="middle">intarray.c</text><text class="lbl" x="320" y="146" text-anchor="middle">from the .d files</text></svg><p class="ds-deck__stepnote">After <code>touch intarray.h</code>, both objects depend on it through the dashed edges, so both are recompiled.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 640 222" role="img" aria-label="Makefile dependency graph: app is built from main.o and intarray.o; main.o from main.c and intarray.h; intarray.o from intarray.c and intarray.h" style="max-width:600px"><path class="line" d="M70 170 L148.6 134.9"/><polygon class="ah" points="155,132 149.5,139.4 145.9,131.2"/><path class="line" d="M570 170 L491.4 134.9"/><polygon class="ah" points="485,132 494.1,131.2 490.5,139.4"/><path class="line" d="M155 86 L313.1 53.4"/><polygon class="ah" points="320,52 313.1,58.0 311.3,49.2"/><path class="line" d="M485 86 L326.9 53.4"/><polygon class="ah" points="320,52 328.7,49.2 326.9,58.0"/><rect class="box" x="260" y="8" width="120" height="42" rx="9"/><text class="txt c29-mono" x="320" y="34" text-anchor="middle">app</text><rect class="box" x="90" y="88" width="130" height="42" rx="9"/><text class="txt c29-mono" x="155" y="114" text-anchor="middle">main.o</text><rect class="box" x="420" y="88" width="130" height="42" rx="9"/><text class="txt c29-mono" x="485" y="114" text-anchor="middle">intarray.o</text><rect class="box" x="10" y="172" width="120" height="38" rx="9"/><text class="txt c29-mono" x="70" y="196" text-anchor="middle">main.c</text><rect class="box c29-chg" x="260" y="172" width="120" height="38" rx="9"/><text class="txt c29-mono" x="320" y="196" text-anchor="middle">intarray.h</text><rect class="box" x="510" y="172" width="120" height="38" rx="9"/><text class="txt c29-mono" x="570" y="196" text-anchor="middle">intarray.c</text></svg><p class="ds-deck__stepnote">Without the <code>.d</code> files the dashed edges do not exist. Make never learns about the header, and nothing is rebuilt.</p></div>
+          </div>
+          <p class="ds-deck__foot">An arrow means “is used to build”. Make compares modification times along each arrow, from the bottom up.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="-MMD -MP and .PHONY" data-section="Make">
+          <p class="ds-deck__kicker">Make</p>
+          <h2>The Two Lines That Matter Most</h2>
+          <div class="ds-deck__two c29-two3">
+            <div>
+              <p class="c29-lbl"><code>main.d</code>, written by the compiler</p>
+<pre class="c29-big">main.o: main.c intarray.h
+intarray.h:</pre>
+              <ul class="ds-deck__small c29-gap">
+                <li><code>-MMD -MP</code>: the compiler lists every header each source includes.</li>
+                <li><code>-include $(DEPS)</code> pulls those lists in as extra rules.</li>
+                <li><code>.PHONY</code>: <code>clean</code> is not a file. Without it, a file named <code>clean</code> would make <code>make clean</code> do nothing.</li>
+              </ul>
+            </div>
+            <div>
+              <p class="c29-lbl">Everyday commands</p>
+<pre class="c29-sm">make            <span class="cm"># build</span>
+make -j8        <span class="cm"># build with eight parallel jobs</span>
+make asan       <span class="cm"># build instrumented</span>
+make clean      <span class="cm"># remove products</span>
+make -n         <span class="cm"># show the commands without running them</span></pre>
+            </div>
+          </div>
+          <div class="ds-deck__callout">Without dependency generation, a header change silently produces a <b>stale, inconsistent binary</b>: the most confusing class of build bug there is.</div>
+          <p class="ds-deck__foot"><code>main.d</code> as produced by Clang (<code>-MM -MP main.c</code>); GCC writes the same two rules.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Warning Profiles" data-section="Make">
+          <p class="ds-deck__kicker">Make</p>
+          <h2>Warning Profiles</h2>
+          <p class="ds-deck__small"><code>-Wall -Wextra</code> is a floor, not a ceiling. A project decides once which set it holds itself to.</p>
+<pre class="c29-sm"><span class="cm"># beyond -Wall -Wextra, each of these is worth its noise</span>
+-Wpedantic            strict conformance to the chosen standard
+-Wshadow              a local hiding an outer name
+-Wconversion          implicit narrowing conversions
+-Wsign-conversion     signed and unsigned conversions
+-Wcast-qual           casting away const
+-Wstrict-prototypes   () where (void) was meant
+-Wwrite-strings       string literals typed as char *
+-Wmissing-prototypes  a public function with no declaration</pre>
+          <ul class="ds-deck__small c29-gap">
+            <li><code>-Wshadow</code> caught a real bug in week 17; <code>-Wconversion</code> catches week 7's silent narrowing; <code>-Wstrict-prototypes</code> enforces week 11's <code>(void)</code> rule.</li>
+            <li>New project: turn them on early. Existing project: add one at a time and fix the fallout first.</li>
+          </ul>
+          <div class="ds-deck__callout">Make warnings fatal with <code>release: CFLAGS += -Werror</code>. A warning nobody fixes is noise that hides the next real one. Apply it in continuous integration (week 35), not in the everyday developer build.</div>
+        </section>
+
+        <!-- ============ CMAKE ============ -->
+        <section class="ds-deck__slide" data-title="CMake" data-section="CMake">
+          <p class="ds-deck__kicker">CMake</p>
+          <h2>CMake Generates the Build</h2>
+          <div class="ds-deck__two c29-two">
+<pre class="c29-sm">cmake_minimum_required(VERSION 3.16)
+project(intarray_demo C)
+
+set(CMAKE_C_STANDARD 17)
+set(CMAKE_C_STANDARD_REQUIRED ON)
+
+add_compile_options(-Wall -Wextra)
+
+add_library(intarray STATIC intarray.c)
+target_include_directories(intarray PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+
+add_executable(app main.c)
+target_link_libraries(app PRIVATE intarray)
+
+option(ENABLE_ASAN "Build with AddressSanitizer" OFF)
+if(ENABLE_ASAN)
+    target_compile_options(app PRIVATE -fsanitize=address,undefined)
+    target_link_options(app    PRIVATE -fsanitize=address,undefined)
+endif()</pre>
+            <div>
+              <p class="ds-deck__small">CMake does not build directly. One configuration produces Makefiles on Linux, Ninja builds, or Visual Studio projects on Windows.</p>
+              <p class="c29-lbl c29-gap">Configure, then build</p>
+<pre class="c29-sm">cmake -S . -B build
+cmake --build build -j8
+cmake -S . -B build-asan -DENABLE_ASAN=ON
+cmake --build build-asan</pre>
+              <p class="ds-deck__small c29-gap">Each build directory has its own configuration: <code>build</code> and <code>build-asan</code> side by side.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Make or CMake?" data-section="CMake">
+          <p class="ds-deck__kicker">CMake</p>
+          <h2>Make or CMake?</h2>
+          <table class="ds-deck__table">
+            <thead><tr><th>Make</th><th>CMake</th></tr></thead>
+            <tbody>
+              <tr><td>Direct, no extra tool</td><td>Generates for several build systems</td></tr>
+              <tr><td>Unix-centric</td><td>Cross-platform, including Visual Studio</td></tr>
+              <tr><td>You write dependency handling</td><td>Handled for you</td></tr>
+              <tr><td>Fine for a small project</td><td>Standard for anything with dependencies</td></tr>
+            </tbody>
+          </table>
+          <div class="ds-deck__callout c29-gap"><b>Learn Make first:</b> it exposes what a build actually is, and CMake ultimately emits one. Use CMake for anything that must build on more than one platform or consume third-party libraries.</div>
+        </section>
+
+        <!-- ============ STATIC LIBRARIES ============ -->
+        <section class="ds-deck__slide" data-title="Static Libraries" data-section="Static Libraries">
+          <p class="ds-deck__kicker">Static Libraries</p>
+          <h2>A Static Library Is an Archive</h2>
+<pre class="c29-big">gcc -std=c17 -Wall -Wextra -c intarray.c -o intarray.o
+ar rcs libintarray.a intarray.o          <span class="cm"># r=insert c=create s=index</span>
+
+gcc main.c -L. -lintarray -o app         <span class="cm"># -L where, -l which</span>
+./app                                    <span class="cm"># no runtime dependency</span></pre>
+          <ul class="c29-gap">
+            <li><code>ar</code> packs object files into one archive. The linker copies in only the members you <strong>actually use</strong>.</li>
+            <li><code>-lintarray</code> means “find <code>libintarray.a</code> or <code>libintarray.so</code>”: the <code>lib</code> prefix and the extension are added for you. <code>-L.</code> adds the current directory to the search path.</li>
+            <li>The executable is <strong>self-contained</strong>: the <code>.a</code> file is no longer needed to run it.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Static Linking Step by Step" data-section="Static Libraries">
+          <p class="ds-deck__kicker">Static Libraries · Step by step</p>
+          <h2>Static Linking Step by Step</h2>
+          <div class="ds-deck__steps c29-steps">
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 176" role="img" aria-label="Steps to build and link a static library" style="max-width:700px"><rect class="box c29-hot" x="0" y="16" width="110" height="40" rx="9"/><text class="txt c29-mono" x="55" y="41" text-anchor="middle">intarray.c</text><rect class="box c29-hot" x="160" y="16" width="120" height="40" rx="9"/><text class="txt c29-mono" x="220" y="41" text-anchor="middle">intarray.o</text><rect class="box" x="330" y="16" width="150" height="40" rx="9"/><text class="txt c29-mono" x="405" y="41" text-anchor="middle">libintarray.a</text><rect class="box" x="0" y="112" width="110" height="40" rx="9"/><text class="txt c29-mono" x="55" y="137" text-anchor="middle">main.c</text><rect class="box" x="160" y="112" width="120" height="40" rx="9"/><text class="txt c29-mono" x="220" y="137" text-anchor="middle">main.o</text><path class="line" d="M112 36 L151.0 36.0"/><polygon class="ah" points="158,36 150.0,40.5 150.0,31.5"/><path class="line" d="M112 132 L151.0 132.0"/><polygon class="ah" points="158,132 150.0,136.5 150.0,127.5"/><text class="lbl c29-mono" x="135" y="12" text-anchor="middle">-c</text><text class="lbl c29-mono" x="135" y="108" text-anchor="middle">-c</text><path class="line" d="M282 36 L321.0 36.0"/><polygon class="ah" points="328,36 320.0,40.5 320.0,31.5"/><text class="lbl c29-mono" x="305" y="12" text-anchor="middle">ar rcs</text><rect class="box" x="520" y="50" width="196" height="100" rx="10"/><text class="txt c29-mono" x="618.0" y="68" text-anchor="middle">app</text><rect class="box-empty" x="530" y="80" width="84" height="56" rx="6"/><text class="lbl c29-mono" x="572" y="112" text-anchor="middle">main.o</text><rect class="box-empty" x="622" y="80" width="84" height="56" rx="6"/><text class="lbl c29-mono" x="664" y="105" text-anchor="middle">intarray.o</text><text class="lbl" x="664" y="122" text-anchor="middle">copy</text><path class="line" d="M482 40 L513.1 71.1"/><polygon class="ah" points="518,76 509.2,73.5 515.5,67.2"/><path class="line" d="M282 132 L511.0 126.2"/><polygon class="ah" points="518,126 510.1,130.7 509.9,121.7"/><text class="lbl c29-mono" x="410" y="148" text-anchor="middle">-L. -lintarray</text></svg><p class="ds-deck__stepnote"><code>gcc -c intarray.c</code> compiles the module into the object file <code>intarray.o</code>.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 176" role="img" aria-label="Steps to build and link a static library" style="max-width:700px"><rect class="box" x="0" y="16" width="110" height="40" rx="9"/><text class="txt c29-mono" x="55" y="41" text-anchor="middle">intarray.c</text><rect class="box" x="160" y="16" width="120" height="40" rx="9"/><text class="txt c29-mono" x="220" y="41" text-anchor="middle">intarray.o</text><rect class="box c29-hot" x="330" y="16" width="150" height="40" rx="9"/><text class="txt c29-mono" x="405" y="41" text-anchor="middle">libintarray.a</text><rect class="box" x="0" y="112" width="110" height="40" rx="9"/><text class="txt c29-mono" x="55" y="137" text-anchor="middle">main.c</text><rect class="box" x="160" y="112" width="120" height="40" rx="9"/><text class="txt c29-mono" x="220" y="137" text-anchor="middle">main.o</text><path class="line" d="M112 36 L151.0 36.0"/><polygon class="ah" points="158,36 150.0,40.5 150.0,31.5"/><path class="line" d="M112 132 L151.0 132.0"/><polygon class="ah" points="158,132 150.0,136.5 150.0,127.5"/><text class="lbl c29-mono" x="135" y="12" text-anchor="middle">-c</text><text class="lbl c29-mono" x="135" y="108" text-anchor="middle">-c</text><path class="line" d="M282 36 L321.0 36.0"/><polygon class="ah" points="328,36 320.0,40.5 320.0,31.5"/><text class="lbl c29-mono" x="305" y="12" text-anchor="middle">ar rcs</text><rect class="box" x="520" y="50" width="196" height="100" rx="10"/><text class="txt c29-mono" x="618.0" y="68" text-anchor="middle">app</text><rect class="box-empty" x="530" y="80" width="84" height="56" rx="6"/><text class="lbl c29-mono" x="572" y="112" text-anchor="middle">main.o</text><rect class="box-empty" x="622" y="80" width="84" height="56" rx="6"/><text class="lbl c29-mono" x="664" y="105" text-anchor="middle">intarray.o</text><text class="lbl" x="664" y="122" text-anchor="middle">copy</text><path class="line" d="M482 40 L513.1 71.1"/><polygon class="ah" points="518,76 509.2,73.5 515.5,67.2"/><path class="line" d="M282 132 L511.0 126.2"/><polygon class="ah" points="518,126 510.1,130.7 509.9,121.7"/><text class="lbl c29-mono" x="410" y="148" text-anchor="middle">-L. -lintarray</text></svg><p class="ds-deck__stepnote"><code>ar rcs</code> packs it into <code>libintarray.a</code>: <code>r</code> inserts, <code>c</code> creates, <code>s</code> writes an index.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 176" role="img" aria-label="Steps to build and link a static library" style="max-width:700px"><rect class="box" x="0" y="16" width="110" height="40" rx="9"/><text class="txt c29-mono" x="55" y="41" text-anchor="middle">intarray.c</text><rect class="box" x="160" y="16" width="120" height="40" rx="9"/><text class="txt c29-mono" x="220" y="41" text-anchor="middle">intarray.o</text><rect class="box" x="330" y="16" width="150" height="40" rx="9"/><text class="txt c29-mono" x="405" y="41" text-anchor="middle">libintarray.a</text><rect class="box c29-hot" x="0" y="112" width="110" height="40" rx="9"/><text class="txt c29-mono" x="55" y="137" text-anchor="middle">main.c</text><rect class="box c29-hot" x="160" y="112" width="120" height="40" rx="9"/><text class="txt c29-mono" x="220" y="137" text-anchor="middle">main.o</text><path class="line" d="M112 36 L151.0 36.0"/><polygon class="ah" points="158,36 150.0,40.5 150.0,31.5"/><path class="line" d="M112 132 L151.0 132.0"/><polygon class="ah" points="158,132 150.0,136.5 150.0,127.5"/><text class="lbl c29-mono" x="135" y="12" text-anchor="middle">-c</text><text class="lbl c29-mono" x="135" y="108" text-anchor="middle">-c</text><path class="line" d="M282 36 L321.0 36.0"/><polygon class="ah" points="328,36 320.0,40.5 320.0,31.5"/><text class="lbl c29-mono" x="305" y="12" text-anchor="middle">ar rcs</text><rect class="box c29-hot" x="520" y="50" width="196" height="100" rx="10"/><text class="txt c29-mono" x="618.0" y="68" text-anchor="middle">app</text><rect class="box-empty" x="530" y="80" width="84" height="56" rx="6"/><text class="lbl c29-mono" x="572" y="112" text-anchor="middle">main.o</text><rect class="box-empty" x="622" y="80" width="84" height="56" rx="6"/><text class="lbl c29-mono" x="664" y="105" text-anchor="middle">intarray.o</text><text class="lbl" x="664" y="122" text-anchor="middle">copy</text><path class="line" d="M482 40 L513.1 71.1"/><polygon class="ah" points="518,76 509.2,73.5 515.5,67.2"/><path class="line" d="M282 132 L511.0 126.2"/><polygon class="ah" points="518,126 510.1,130.7 509.9,121.7"/><text class="lbl c29-mono" x="410" y="148" text-anchor="middle">-L. -lintarray</text></svg><p class="ds-deck__stepnote">The link step compiles <code>main.c</code>, finds the archive through <code>-L. -lintarray</code>, and <b>copies</b> <code>intarray.o</code> into <code>app</code>.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 176" role="img" aria-label="Steps to build and link a static library" style="max-width:700px"><rect class="box" x="0" y="16" width="110" height="40" rx="9"/><text class="txt c29-mono" x="55" y="41" text-anchor="middle">intarray.c</text><rect class="box" x="160" y="16" width="120" height="40" rx="9"/><text class="txt c29-mono" x="220" y="41" text-anchor="middle">intarray.o</text><rect class="box" x="330" y="16" width="150" height="40" rx="9"/><text class="txt c29-mono" x="405" y="41" text-anchor="middle">libintarray.a</text><rect class="box" x="0" y="112" width="110" height="40" rx="9"/><text class="txt c29-mono" x="55" y="137" text-anchor="middle">main.c</text><rect class="box" x="160" y="112" width="120" height="40" rx="9"/><text class="txt c29-mono" x="220" y="137" text-anchor="middle">main.o</text><path class="line" d="M112 36 L151.0 36.0"/><polygon class="ah" points="158,36 150.0,40.5 150.0,31.5"/><path class="line" d="M112 132 L151.0 132.0"/><polygon class="ah" points="158,132 150.0,136.5 150.0,127.5"/><text class="lbl c29-mono" x="135" y="12" text-anchor="middle">-c</text><text class="lbl c29-mono" x="135" y="108" text-anchor="middle">-c</text><path class="line" d="M282 36 L321.0 36.0"/><polygon class="ah" points="328,36 320.0,40.5 320.0,31.5"/><text class="lbl c29-mono" x="305" y="12" text-anchor="middle">ar rcs</text><rect class="box c29-hot" x="520" y="50" width="196" height="100" rx="10"/><text class="txt c29-mono" x="618.0" y="68" text-anchor="middle">app</text><rect class="box-empty" x="530" y="80" width="84" height="56" rx="6"/><text class="lbl c29-mono" x="572" y="112" text-anchor="middle">main.o</text><rect class="box-empty" x="622" y="80" width="84" height="56" rx="6"/><text class="lbl c29-mono" x="664" y="105" text-anchor="middle">intarray.o</text><text class="lbl" x="664" y="122" text-anchor="middle">copy</text><path class="line" d="M482 40 L513.1 71.1"/><polygon class="ah" points="518,76 509.2,73.5 515.5,67.2"/><path class="line" d="M282 132 L511.0 126.2"/><polygon class="ah" points="518,126 510.1,130.7 509.9,121.7"/><text class="lbl c29-mono" x="410" y="148" text-anchor="middle">-L. -lintarray</text></svg><p class="ds-deck__stepnote"><code>./app</code> runs on its own. A bug fixed in the library reaches <code>app</code> only after a relink.</p></div>
+          </div>
+        </section>
+
+        <!-- ============ SHARED LIBRARIES ============ -->
+        <section class="ds-deck__slide" data-title="Shared Libraries" data-section="Shared Libraries">
+          <p class="ds-deck__kicker">Shared Libraries</p>
+          <h2>Shared Libraries</h2>
+<pre class="c29-big">gcc -std=c17 -Wall -Wextra -fPIC -c intarray.c -o intarray.o
+gcc -shared intarray.o -o libintarray.so
+
+gcc main.c -L. -lintarray -o app
+LD_LIBRARY_PATH=. ./app                  <span class="cm"># must be findable at run time</span></pre>
+          <div class="ds-deck__grid ds-deck__grid--2 c29-gap">
+            <div class="ds-deck__card"><strong><code>-fPIC</code></strong>Position-independent code. A shared library can be loaded at <b>any address</b>, so it must not contain absolute addresses. Omit it and the link fails with a relocation error.</div>
+            <div class="ds-deck__card"><strong><code>LD_LIBRARY_PATH</code></strong>The loader searches standard directories, not the one you built in. This is a development convenience; week 45 covers installing properly and embedding a search path.</div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Shared Linking Step by Step" data-section="Shared Libraries">
+          <p class="ds-deck__kicker">Shared Libraries · Step by step</p>
+          <h2>Shared Linking Step by Step</h2>
+          <div class="ds-deck__steps c29-steps">
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 238" role="img" aria-label="Steps to build, link and load a shared library" style="max-width:700px"><rect class="box c29-hot" x="0" y="16" width="110" height="40" rx="9"/><text class="txt c29-mono" x="55" y="41" text-anchor="middle">intarray.c</text><rect class="box c29-hot" x="160" y="16" width="120" height="40" rx="9"/><text class="txt c29-mono" x="220" y="41" text-anchor="middle">intarray.o</text><rect class="box" x="330" y="16" width="150" height="40" rx="9"/><text class="txt c29-mono" x="405" y="41" text-anchor="middle">libintarray.so</text><rect class="box" x="0" y="112" width="110" height="40" rx="9"/><text class="txt c29-mono" x="55" y="137" text-anchor="middle">main.c</text><rect class="box" x="160" y="112" width="120" height="40" rx="9"/><text class="txt c29-mono" x="220" y="137" text-anchor="middle">main.o</text><path class="line" d="M112 36 L151.0 36.0"/><polygon class="ah" points="158,36 150.0,40.5 150.0,31.5"/><path class="line" d="M112 132 L151.0 132.0"/><polygon class="ah" points="158,132 150.0,136.5 150.0,127.5"/><text class="lbl c29-mono" x="135" y="12" text-anchor="middle">-fPIC -c</text><text class="lbl c29-mono" x="135" y="108" text-anchor="middle">-c</text><path class="line" d="M282 36 L321.0 36.0"/><polygon class="ah" points="328,36 320.0,40.5 320.0,31.5"/><text class="lbl c29-mono" x="305" y="12" text-anchor="middle">-shared</text><rect class="box" x="520" y="50" width="196" height="100" rx="10"/><text class="txt c29-mono" x="618.0" y="68" text-anchor="middle">app</text><rect class="box-empty" x="530" y="80" width="84" height="56" rx="6"/><text class="lbl c29-mono" x="572" y="112" text-anchor="middle">main.o</text><rect class="box-empty c29-dim" x="622" y="80" width="84" height="56" rx="6"/><text class="lbl" x="664" y="105" text-anchor="middle">reference</text><text class="lbl c29-mono" x="664" y="122" text-anchor="middle">.so</text><path class="line" d="M482 40 L513.1 71.1"/><polygon class="ah" points="518,76 509.2,73.5 515.5,67.2"/><path class="line" d="M282 132 L511.0 126.2"/><polygon class="ah" points="518,126 510.1,130.7 509.9,121.7"/><text class="lbl c29-mono" x="410" y="148" text-anchor="middle">-L. -lintarray</text><line class="axis c29-dash" x1="0" y1="172" x2="720" y2="172"/><text class="lbl" x="4" y="190">run time</text><rect class="box" x="330" y="190" width="150" height="40" rx="9"/><text class="txt" x="405" y="215" text-anchor="middle">loader</text><rect class="box" x="520" y="190" width="196" height="40" rx="9"/><text class="txt c29-mono" x="618" y="215" text-anchor="middle">libintarray.so</text><path class="line" d="M482 210 L511.0 210.0"/><polygon class="ah" points="518,210 510.0,214.5 510.0,205.5"/><path class="line" d="M405 188 L553.2 153.6"/><polygon class="ah" points="560,152 553.2,158.2 551.2,149.4"/><text class="lbl c29-mono" x="160" y="215">LD_LIBRARY_PATH=.</text></svg><p class="ds-deck__stepnote"><code>-fPIC -c</code> compiles <code>intarray.c</code> as position-independent code.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 238" role="img" aria-label="Steps to build, link and load a shared library" style="max-width:700px"><rect class="box" x="0" y="16" width="110" height="40" rx="9"/><text class="txt c29-mono" x="55" y="41" text-anchor="middle">intarray.c</text><rect class="box" x="160" y="16" width="120" height="40" rx="9"/><text class="txt c29-mono" x="220" y="41" text-anchor="middle">intarray.o</text><rect class="box c29-hot" x="330" y="16" width="150" height="40" rx="9"/><text class="txt c29-mono" x="405" y="41" text-anchor="middle">libintarray.so</text><rect class="box" x="0" y="112" width="110" height="40" rx="9"/><text class="txt c29-mono" x="55" y="137" text-anchor="middle">main.c</text><rect class="box" x="160" y="112" width="120" height="40" rx="9"/><text class="txt c29-mono" x="220" y="137" text-anchor="middle">main.o</text><path class="line" d="M112 36 L151.0 36.0"/><polygon class="ah" points="158,36 150.0,40.5 150.0,31.5"/><path class="line" d="M112 132 L151.0 132.0"/><polygon class="ah" points="158,132 150.0,136.5 150.0,127.5"/><text class="lbl c29-mono" x="135" y="12" text-anchor="middle">-fPIC -c</text><text class="lbl c29-mono" x="135" y="108" text-anchor="middle">-c</text><path class="line" d="M282 36 L321.0 36.0"/><polygon class="ah" points="328,36 320.0,40.5 320.0,31.5"/><text class="lbl c29-mono" x="305" y="12" text-anchor="middle">-shared</text><rect class="box" x="520" y="50" width="196" height="100" rx="10"/><text class="txt c29-mono" x="618.0" y="68" text-anchor="middle">app</text><rect class="box-empty" x="530" y="80" width="84" height="56" rx="6"/><text class="lbl c29-mono" x="572" y="112" text-anchor="middle">main.o</text><rect class="box-empty c29-dim" x="622" y="80" width="84" height="56" rx="6"/><text class="lbl" x="664" y="105" text-anchor="middle">reference</text><text class="lbl c29-mono" x="664" y="122" text-anchor="middle">.so</text><path class="line" d="M482 40 L513.1 71.1"/><polygon class="ah" points="518,76 509.2,73.5 515.5,67.2"/><path class="line" d="M282 132 L511.0 126.2"/><polygon class="ah" points="518,126 510.1,130.7 509.9,121.7"/><text class="lbl c29-mono" x="410" y="148" text-anchor="middle">-L. -lintarray</text><line class="axis c29-dash" x1="0" y1="172" x2="720" y2="172"/><text class="lbl" x="4" y="190">run time</text><rect class="box" x="330" y="190" width="150" height="40" rx="9"/><text class="txt" x="405" y="215" text-anchor="middle">loader</text><rect class="box" x="520" y="190" width="196" height="40" rx="9"/><text class="txt c29-mono" x="618" y="215" text-anchor="middle">libintarray.so</text><path class="line" d="M482 210 L511.0 210.0"/><polygon class="ah" points="518,210 510.0,214.5 510.0,205.5"/><path class="line" d="M405 188 L553.2 153.6"/><polygon class="ah" points="560,152 553.2,158.2 551.2,149.4"/><text class="lbl c29-mono" x="160" y="215">LD_LIBRARY_PATH=.</text></svg><p class="ds-deck__stepnote"><code>gcc -shared</code> turns the object into <code>libintarray.so</code>.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 238" role="img" aria-label="Steps to build, link and load a shared library" style="max-width:700px"><rect class="box" x="0" y="16" width="110" height="40" rx="9"/><text class="txt c29-mono" x="55" y="41" text-anchor="middle">intarray.c</text><rect class="box" x="160" y="16" width="120" height="40" rx="9"/><text class="txt c29-mono" x="220" y="41" text-anchor="middle">intarray.o</text><rect class="box" x="330" y="16" width="150" height="40" rx="9"/><text class="txt c29-mono" x="405" y="41" text-anchor="middle">libintarray.so</text><rect class="box c29-hot" x="0" y="112" width="110" height="40" rx="9"/><text class="txt c29-mono" x="55" y="137" text-anchor="middle">main.c</text><rect class="box c29-hot" x="160" y="112" width="120" height="40" rx="9"/><text class="txt c29-mono" x="220" y="137" text-anchor="middle">main.o</text><path class="line" d="M112 36 L151.0 36.0"/><polygon class="ah" points="158,36 150.0,40.5 150.0,31.5"/><path class="line" d="M112 132 L151.0 132.0"/><polygon class="ah" points="158,132 150.0,136.5 150.0,127.5"/><text class="lbl c29-mono" x="135" y="12" text-anchor="middle">-fPIC -c</text><text class="lbl c29-mono" x="135" y="108" text-anchor="middle">-c</text><path class="line" d="M282 36 L321.0 36.0"/><polygon class="ah" points="328,36 320.0,40.5 320.0,31.5"/><text class="lbl c29-mono" x="305" y="12" text-anchor="middle">-shared</text><rect class="box c29-hot" x="520" y="50" width="196" height="100" rx="10"/><text class="txt c29-mono" x="618.0" y="68" text-anchor="middle">app</text><rect class="box-empty" x="530" y="80" width="84" height="56" rx="6"/><text class="lbl c29-mono" x="572" y="112" text-anchor="middle">main.o</text><rect class="box-empty c29-dim" x="622" y="80" width="84" height="56" rx="6"/><text class="lbl" x="664" y="105" text-anchor="middle">reference</text><text class="lbl c29-mono" x="664" y="122" text-anchor="middle">.so</text><path class="line" d="M482 40 L513.1 71.1"/><polygon class="ah" points="518,76 509.2,73.5 515.5,67.2"/><path class="line" d="M282 132 L511.0 126.2"/><polygon class="ah" points="518,126 510.1,130.7 509.9,121.7"/><text class="lbl c29-mono" x="410" y="148" text-anchor="middle">-L. -lintarray</text><line class="axis c29-dash" x1="0" y1="172" x2="720" y2="172"/><text class="lbl" x="4" y="190">run time</text><rect class="box" x="330" y="190" width="150" height="40" rx="9"/><text class="txt" x="405" y="215" text-anchor="middle">loader</text><rect class="box" x="520" y="190" width="196" height="40" rx="9"/><text class="txt c29-mono" x="618" y="215" text-anchor="middle">libintarray.so</text><path class="line" d="M482 210 L511.0 210.0"/><polygon class="ah" points="518,210 510.0,214.5 510.0,205.5"/><path class="line" d="M405 188 L553.2 153.6"/><polygon class="ah" points="560,152 553.2,158.2 551.2,149.4"/><text class="lbl c29-mono" x="160" y="215">LD_LIBRARY_PATH=.</text></svg><p class="ds-deck__stepnote">The link step checks that every symbol is available, but puts only a <b>reference</b> to <code>libintarray.so</code> into <code>app</code>.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 238" role="img" aria-label="Steps to build, link and load a shared library" style="max-width:700px"><rect class="box" x="0" y="16" width="110" height="40" rx="9"/><text class="txt c29-mono" x="55" y="41" text-anchor="middle">intarray.c</text><rect class="box" x="160" y="16" width="120" height="40" rx="9"/><text class="txt c29-mono" x="220" y="41" text-anchor="middle">intarray.o</text><rect class="box" x="330" y="16" width="150" height="40" rx="9"/><text class="txt c29-mono" x="405" y="41" text-anchor="middle">libintarray.so</text><rect class="box" x="0" y="112" width="110" height="40" rx="9"/><text class="txt c29-mono" x="55" y="137" text-anchor="middle">main.c</text><rect class="box" x="160" y="112" width="120" height="40" rx="9"/><text class="txt c29-mono" x="220" y="137" text-anchor="middle">main.o</text><path class="line" d="M112 36 L151.0 36.0"/><polygon class="ah" points="158,36 150.0,40.5 150.0,31.5"/><path class="line" d="M112 132 L151.0 132.0"/><polygon class="ah" points="158,132 150.0,136.5 150.0,127.5"/><text class="lbl c29-mono" x="135" y="12" text-anchor="middle">-fPIC -c</text><text class="lbl c29-mono" x="135" y="108" text-anchor="middle">-c</text><path class="line" d="M282 36 L321.0 36.0"/><polygon class="ah" points="328,36 320.0,40.5 320.0,31.5"/><text class="lbl c29-mono" x="305" y="12" text-anchor="middle">-shared</text><rect class="box c29-hot" x="520" y="50" width="196" height="100" rx="10"/><text class="txt c29-mono" x="618.0" y="68" text-anchor="middle">app</text><rect class="box-empty" x="530" y="80" width="84" height="56" rx="6"/><text class="lbl c29-mono" x="572" y="112" text-anchor="middle">main.o</text><rect class="box-empty c29-dim" x="622" y="80" width="84" height="56" rx="6"/><text class="lbl" x="664" y="105" text-anchor="middle">reference</text><text class="lbl c29-mono" x="664" y="122" text-anchor="middle">.so</text><path class="line" d="M482 40 L513.1 71.1"/><polygon class="ah" points="518,76 509.2,73.5 515.5,67.2"/><path class="line" d="M282 132 L511.0 126.2"/><polygon class="ah" points="518,126 510.1,130.7 509.9,121.7"/><text class="lbl c29-mono" x="410" y="148" text-anchor="middle">-L. -lintarray</text><line class="axis c29-dash" x1="0" y1="172" x2="720" y2="172"/><text class="lbl" x="4" y="190">run time</text><rect class="box c29-hot" x="330" y="190" width="150" height="40" rx="9"/><text class="txt" x="405" y="215" text-anchor="middle">loader</text><rect class="box c29-hot" x="520" y="190" width="196" height="40" rx="9"/><text class="txt c29-mono" x="618" y="215" text-anchor="middle">libintarray.so</text><path class="line" d="M482 210 L511.0 210.0"/><polygon class="ah" points="518,210 510.0,214.5 510.0,205.5"/><path class="line" d="M405 188 L553.2 153.6"/><polygon class="ah" points="560,152 553.2,158.2 551.2,149.4"/><text class="lbl c29-mono" x="160" y="215">LD_LIBRARY_PATH=.</text></svg><p class="ds-deck__stepnote">At run time the <b>loader</b> must find <code>libintarray.so</code> and map it in. Without the path: <code>cannot open shared object file</code>.</p></div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Static or Shared?" data-section="Shared Libraries">
+          <p class="ds-deck__kicker">Shared Libraries</p>
+          <h2>Static or Shared?</h2>
+          <table class="ds-deck__table c29-tbl">
+            <thead><tr><th></th><th>Static (<code>.a</code>)</th><th>Shared (<code>.so</code>, <code>.dll</code>, <code>.dylib</code>)</th></tr></thead>
+            <tbody>
+              <tr><td>Code lives</td><td>In the executable</td><td>In a separate file</td></tr>
+              <tr><td>Executable size</td><td>Larger</td><td>Smaller</td></tr>
+              <tr><td>Deployment</td><td>One file</td><td>Library must be present</td></tr>
+              <tr><td>Fixing a library bug</td><td>Relink every program</td><td>Replace one file</td></tr>
+              <tr><td>Memory with many users</td><td>One copy each</td><td>Shared between processes</td></tr>
+              <tr><td>Startup</td><td>Immediate</td><td>Dynamic linking cost</td></tr>
+            </tbody>
+          </table>
+          <p class="ds-deck__foot">The same code, two places to keep it. The choice is about who has to be present at run time and who has to relink when the library changes.</p>
+        </section>
+
+        <!-- ============ LINKING ORDER ============ -->
+        <section class="ds-deck__slide" data-title="Linking Order" data-section="Linking Order">
+          <p class="ds-deck__kicker">Linking Order</p>
+          <h2>Linking Order Matters</h2>
+<pre class="c29-big">gcc -lintarray main.c -o app     <span class="cm"># FAILS</span>
+gcc main.c -lintarray -o app     <span class="cm"># works</span></pre>
+          <ul class="c29-gap">
+            <li>The traditional Unix linker processes its arguments <strong>left to right</strong>, keeping a list of symbols still undefined.</li>
+            <li>At a library it takes only the members that resolve something <strong>currently outstanding</strong>, and then moves on.</li>
+            <li>Libraries go <strong>after</strong> the objects that use them. Mutually dependent libraries may need to be listed twice.</li>
+            <li>This is also why <code>-lm</code> belongs at the end of the command line (week 24).</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Two Orders, Step by Step" data-section="Linking Order">
+          <p class="ds-deck__kicker">Linking Order · Step by step</p>
+          <h2>Two Orders, Step by Step</h2>
+          <div class="ds-deck__steps c29-steps">
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 660 160" role="img" aria-label="The linker processes its arguments left to right, keeping a list of undefined symbols" style="max-width:620px"><rect class="box c29-hot" x="30" y="22" width="180" height="42" rx="9"/><text class="txt c29-mono" x="120" y="48" text-anchor="middle">-lintarray</text><text class="lbl" x="120" y="84" text-anchor="middle">takes nothing</text><rect class="box-empty c29-dim" x="240" y="22" width="180" height="42" rx="9"/><text class="txt c29-mono" x="330" y="48" text-anchor="middle">main.o</text><path class="line" d="M212 43 L229.0 43.0"/><polygon class="ah" points="236,43 228.0,47.5 228.0,38.5"/><rect class="box-empty c29-dim" x="450" y="22" width="180" height="42" rx="9"/><text class="txt" x="540" y="48" text-anchor="middle">C library</text><path class="line" d="M422 43 L439.0 43.0"/><polygon class="ah" points="446,43 438.0,47.5 438.0,38.5"/><polygon class="c29-acc" points="120,18 113,6 127,6"/><text class="lbl" x="30" y="118">undefined:</text><text class="txt c29-mono" x="120" y="118">(none)</text></svg><p class="ds-deck__stepnote"><code>gcc -lintarray main.c</code>: the library comes first. Nothing is undefined yet, so <b>nothing is taken</b>.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 660 160" role="img" aria-label="The linker processes its arguments left to right, keeping a list of undefined symbols" style="max-width:620px"><rect class="box" x="30" y="22" width="180" height="42" rx="9"/><text class="txt c29-mono" x="120" y="48" text-anchor="middle">-lintarray</text><text class="lbl" x="120" y="84" text-anchor="middle">takes nothing</text><rect class="box c29-hot" x="240" y="22" width="180" height="42" rx="9"/><text class="txt c29-mono" x="330" y="48" text-anchor="middle">main.o</text><text class="lbl" x="330" y="84" text-anchor="middle">adds needs</text><path class="line" d="M212 43 L229.0 43.0"/><polygon class="ah" points="236,43 228.0,47.5 228.0,38.5"/><rect class="box-empty c29-dim" x="450" y="22" width="180" height="42" rx="9"/><text class="txt" x="540" y="48" text-anchor="middle">C library</text><path class="line" d="M422 43 L439.0 43.0"/><polygon class="ah" points="446,43 438.0,47.5 438.0,38.5"/><polygon class="c29-acc" points="330,18 323,6 337,6"/><text class="lbl" x="30" y="118">undefined:</text><text class="txt c29-mono" x="120" y="118">intarray_create · intarray_push · … · printf</text></svg><p class="ds-deck__stepnote"><code>main.o</code> now introduces its needs: <code>intarray_create</code> and the rest. The library has already been passed.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 660 160" role="img" aria-label="The linker processes its arguments left to right, keeping a list of undefined symbols" style="max-width:620px"><rect class="box" x="30" y="22" width="180" height="42" rx="9"/><text class="txt c29-mono" x="120" y="48" text-anchor="middle">-lintarray</text><text class="lbl" x="120" y="84" text-anchor="middle">takes nothing</text><rect class="box" x="240" y="22" width="180" height="42" rx="9"/><text class="txt c29-mono" x="330" y="48" text-anchor="middle">main.o</text><text class="lbl" x="330" y="84" text-anchor="middle">adds needs</text><path class="line" d="M212 43 L229.0 43.0"/><polygon class="ah" points="236,43 228.0,47.5 228.0,38.5"/><rect class="box c29-hot" x="450" y="22" width="180" height="42" rx="9"/><text class="txt" x="540" y="48" text-anchor="middle">C library</text><text class="lbl" x="540" y="84" text-anchor="middle">resolves printf</text><path class="line" d="M422 43 L439.0 43.0"/><polygon class="ah" points="446,43 438.0,47.5 438.0,38.5"/><polygon class="c29-acc" points="540,18 533,6 547,6"/><text class="lbl" x="30" y="118">undefined:</text><text class="txt c29-mono" x="120" y="118">intarray_create · intarray_push · …</text><text class="txt c29-badt" x="330" y="150" text-anchor="middle">undefined reference: error</text></svg><p class="ds-deck__stepnote">The C library supplies <code>printf</code>, but the <code>intarray_*</code> symbols are still open: <code>undefined reference</code>.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 660 160" role="img" aria-label="The linker processes its arguments left to right, keeping a list of undefined symbols" style="max-width:620px"><rect class="box c29-hot" x="30" y="22" width="180" height="42" rx="9"/><text class="txt c29-mono" x="120" y="48" text-anchor="middle">main.o</text><text class="lbl" x="120" y="84" text-anchor="middle">adds needs</text><rect class="box-empty c29-dim" x="240" y="22" width="180" height="42" rx="9"/><text class="txt c29-mono" x="330" y="48" text-anchor="middle">-lintarray</text><path class="line" d="M212 43 L229.0 43.0"/><polygon class="ah" points="236,43 228.0,47.5 228.0,38.5"/><rect class="box-empty c29-dim" x="450" y="22" width="180" height="42" rx="9"/><text class="txt" x="540" y="48" text-anchor="middle">C library</text><path class="line" d="M422 43 L439.0 43.0"/><polygon class="ah" points="446,43 438.0,47.5 438.0,38.5"/><polygon class="c29-acc" points="120,18 113,6 127,6"/><text class="lbl" x="30" y="118">undefined:</text><text class="txt c29-mono" x="120" y="118">intarray_create · intarray_push · … · printf</text></svg><p class="ds-deck__stepnote"><code>gcc main.c -lintarray</code>: <code>main.o</code> first, so its needs are on the list.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 660 160" role="img" aria-label="The linker processes its arguments left to right, keeping a list of undefined symbols" style="max-width:620px"><rect class="box" x="30" y="22" width="180" height="42" rx="9"/><text class="txt c29-mono" x="120" y="48" text-anchor="middle">main.o</text><text class="lbl" x="120" y="84" text-anchor="middle">adds needs</text><rect class="box c29-hot" x="240" y="22" width="180" height="42" rx="9"/><text class="txt c29-mono" x="330" y="48" text-anchor="middle">-lintarray</text><text class="lbl" x="330" y="84" text-anchor="middle">takes intarray.o</text><path class="line" d="M212 43 L229.0 43.0"/><polygon class="ah" points="236,43 228.0,47.5 228.0,38.5"/><rect class="box-empty c29-dim" x="450" y="22" width="180" height="42" rx="9"/><text class="txt" x="540" y="48" text-anchor="middle">C library</text><path class="line" d="M422 43 L439.0 43.0"/><polygon class="ah" points="446,43 438.0,47.5 438.0,38.5"/><polygon class="c29-acc" points="330,18 323,6 337,6"/><text class="lbl" x="30" y="118">undefined:</text><text class="txt c29-mono" x="120" y="118">printf · malloc · realloc · free</text></svg><p class="ds-deck__stepnote">The library member <code>intarray.o</code> resolves them and is taken; it adds its own needs: <code>malloc</code>, <code>realloc</code>, <code>free</code>.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 660 160" role="img" aria-label="The linker processes its arguments left to right, keeping a list of undefined symbols" style="max-width:620px"><rect class="box" x="30" y="22" width="180" height="42" rx="9"/><text class="txt c29-mono" x="120" y="48" text-anchor="middle">main.o</text><text class="lbl" x="120" y="84" text-anchor="middle">adds needs</text><rect class="box" x="240" y="22" width="180" height="42" rx="9"/><text class="txt c29-mono" x="330" y="48" text-anchor="middle">-lintarray</text><text class="lbl" x="330" y="84" text-anchor="middle">takes intarray.o</text><path class="line" d="M212 43 L229.0 43.0"/><polygon class="ah" points="236,43 228.0,47.5 228.0,38.5"/><rect class="box c29-hot" x="450" y="22" width="180" height="42" rx="9"/><text class="txt" x="540" y="48" text-anchor="middle">C library</text><text class="lbl" x="540" y="84" text-anchor="middle">resolves malloc…</text><path class="line" d="M422 43 L439.0 43.0"/><polygon class="ah" points="446,43 438.0,47.5 438.0,38.5"/><polygon class="c29-acc" points="540,18 533,6 547,6"/><text class="lbl" x="30" y="118">undefined:</text><text class="txt c29-mono" x="120" y="118">(none)</text><text class="txt c29-okt" x="330" y="150" text-anchor="middle">app linked</text></svg><p class="ds-deck__stepnote">The C library, searched last by default, resolves the rest. The list is empty and <code>app</code> is written.</p></div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Inspecting Symbols with nm" data-section="Linking Order">
+          <p class="ds-deck__kicker">Linking Order</p>
+          <h2>Inspecting Symbols with <code>nm</code></h2>
+          <div class="ds-deck__two c29-two2">
+            <div>
+              <p class="c29-lbl"><code>nm intarray.o</code></p>
+<pre class="c29-big">0000000000000000 t grow
+0000000000000030 T intarray_create
+0000000000000120 T intarray_destroy
+                 U malloc
+                 U realloc</pre>
+              <p class="ds-deck__small c29-gap"><code>grow</code> appears as lowercase <code>t</code>: week 28's <code>static</code> keyword, visible in the object file. Other translation units cannot link against it, which is exactly what was intended.</p>
+            </div>
+            <table class="ds-deck__table c29-tbl">
+              <thead><tr><th>Letter</th><th>Meaning</th></tr></thead>
+              <tbody>
+                <tr><td><code>T</code></td><td>Defined here, external (in <code>.text</code>)</td></tr>
+                <tr><td><code>t</code></td><td>Defined here, <code>static</code>: lowercase means local</td></tr>
+                <tr><td><code>U</code></td><td>Undefined: needed from elsewhere</td></tr>
+                <tr><td><code>D</code> / <code>B</code></td><td>Initialized / zero-initialized data</td></tr>
+                <tr><td><code>R</code></td><td>Read-only data</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="ds-deck__foot">The <code>nm</code> output is the one in the lecture notes (GNU binutils on Linux, x86-64); the addresses depend on the compiler and options.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="More Inspection Tools" data-section="Linking Order">
+          <p class="ds-deck__kicker">Linking Order</p>
+          <h2>More Inspection Tools</h2>
+<pre class="c29-big">nm -D libintarray.so | grep ' T '      <span class="cm"># the exported interface</span>
+nm -u main.o                           <span class="cm"># what main.o still needs</span>
+objdump -d intarray.o | head -30       <span class="cm"># disassemble</span>
+ldd app                                <span class="cm"># shared libraries an executable needs</span></pre>
+          <div class="ds-deck__grid ds-deck__grid--2 c29-gap">
+            <div class="ds-deck__card c29-c"><strong><code>nm -D</code></strong>The dynamic symbol table of a shared library: its exported interface.</div>
+            <div class="ds-deck__card c29-c"><strong><code>nm -u</code></strong>Only the undefined symbols: exactly what the linker must find for this object.</div>
+            <div class="ds-deck__card c29-c"><strong><code>objdump -d</code></strong>Disassembles the machine code of an object file.</div>
+            <div class="ds-deck__card c29-c"><strong><code>ldd</code></strong>Lists the shared libraries an executable needs, and where the loader finds them.</div>
+          </div>
+        </section>
+
+        <!-- ============ WORKED EXAMPLE ============ -->
+        <section class="ds-deck__slide" data-title="Worked Example: Four Builds" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example · One module, four builds</p>
+          <h2>One Module, Four Builds</h2>
+          <p class="ds-deck__small">Using <code>intarray.h</code>, <code>intarray.c</code> and <code>main.c</code> from week 28.</p>
+<pre class="c29-sm"><span class="cm"># 1. by hand, to remember what the tools automate</span>
+gcc -std=c17 -Wall -Wextra -g -c intarray.c -o intarray.o
+gcc -std=c17 -Wall -Wextra -g -c main.c     -o main.o
+gcc intarray.o main.o -o app_manual
+
+<span class="cm"># 2. as a static library</span>
+ar rcs libintarray.a intarray.o
+gcc -std=c17 -Wall -Wextra -g main.c -L. -lintarray -o app_static
+
+<span class="cm"># 3. as a shared library</span>
+gcc -std=c17 -Wall -Wextra -g -fPIC -c intarray.c -o intarray_pic.o
+gcc -shared intarray_pic.o -o libintarray.so
+gcc -std=c17 -Wall -Wextra -g main.c -L. -lintarray -o app_shared
+
+<span class="cm"># 4. with the Makefile</span>
+make clean &amp;&amp; make asan</pre>
+          <p class="ds-deck__foot">Then <code>ls -l app_manual app_static app_shared</code>: the static executable is larger by roughly the library's code; the shared one is smaller but will not run without <code>libintarray.so</code> on the loader's path.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Incremental Rebuilding: Trace" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example · Step through the commands</p>
+          <h2>Watch Incremental Rebuilding Work, Then Fail</h2>
+          <div class="ds-trace c29-trace">
+<pre class="ds-trace__code">make clean &amp;&amp; make
+touch main.c &amp;&amp; make
+touch intarray.h &amp;&amp; make
+<span class="cm"># now delete -MMD -MP and the -include line</span>
+make clean &amp;&amp; make
+touch intarray.h &amp;&amp; make</pre>
+            <div class="ds-trace__col">
+              <div class="ds-trace__vars"></div>
+              <div class="ds-deck__steps">
+                <div class="ds-deck__step" data-line="1" data-vars="main.o=compiled; intarray.o=compiled; app=linked"><p class="ds-deck__stepnote">A clean build compiles both sources and links <code>app</code>. The compiler also writes <code>main.d</code> and <code>intarray.d</code>.</p></div>
+                <div class="ds-deck__step" data-line="2" data-vars="main.o=recompiled; intarray.o=up to date; app=relinked"><p class="ds-deck__stepnote"><code>main.c</code> is now newer than <code>main.o</code>: only <code>main.o</code> is rebuilt, then <code>app</code> is relinked.</p></div>
+                <div class="ds-deck__step" data-line="3" data-vars="main.o=recompiled; intarray.o=recompiled; app=relinked"><p class="ds-deck__stepnote">The header is a prerequisite of both objects, through the <code>.d</code> files. Both are rebuilt.</p></div>
+                <div class="ds-deck__step" data-line="4,5" data-vars="main.o=compiled; intarray.o=compiled; app=linked"><p class="ds-deck__stepnote">Remove <code>-MMD -MP</code> and <code>-include $(DEPS)</code>, then build from clean again.</p></div>
+                <div class="ds-deck__step" data-line="6" data-vars="main.o=stale; intarray.o=stale; app=stale" data-out="make: 'app' is up to date.\n"><p class="ds-deck__stepnote">Make does not know the header exists. Change a <code>struct</code> in it and the two halves disagree about its layout: memory corruption, not a build error.</p></div>
+              </div>
+              <div class="ds-trace__out"></div>
+            </div>
+          </div>
+          <p class="ds-deck__foot">GNU Make was not available on the Windows test machine; the message is taken from the lecture notes.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Reproduce the Linking-Order Failure" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example · Experiment</p>
+          <h2>Reproduce the Linking-Order Failure</h2>
+<pre class="c29-big">gcc -std=c17 main.c -L. -lintarray -o ok
+gcc -std=c17 -L. -lintarray main.c -o broken</pre>
+          <p class="c29-lbl c29-gap">Second command, GNU ld</p>
+<pre class="c29-con">/usr/bin/ld: /tmp/ccXXXX.o: in function `main':
+main.c:(.text+0x1f): <span class="c29-e">undefined reference</span> to `intarray_create'
+collect2: <span class="c29-e">error</span>: ld returned 1 exit status</pre>
+          <ul class="ds-deck__small c29-gap">
+            <li>Identical inputs, different order, different outcome. A linker message has no line or column: it names a symbol.</li>
+            <li>Confirm the library does contain the symbol: <code>nm libintarray.a | grep intarray_create</code> shows it as <code>T</code>.</li>
+          </ul>
+          <p class="ds-deck__foot">Message from the lecture notes (GCC with GNU ld on Linux). LLD, the linker behind Clang and <code>zig cc</code>, does not depend on the order and links both commands.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Inspect the Symbol Table" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example · Experiment</p>
+          <h2>Inspect the Symbol Table</h2>
+<pre class="c29-big">nm intarray.o | sort -k3
+nm -u main.o
+nm -D libintarray.so | grep ' T '</pre>
+          <div class="ds-deck__grid ds-deck__grid--3 c29-gap">
+            <div class="ds-deck__card c29-c"><span class="ds-deck__tag">1</span><strong>Every <code>intarray_*</code> is <code>T</code></strong>The public interface is exported.</div>
+            <div class="ds-deck__card c29-c"><span class="ds-deck__tag">2</span><strong><code>grow</code> is <code>t</code></strong>Local, because it is <code>static</code>.</div>
+            <div class="ds-deck__card c29-c"><span class="ds-deck__tag">3</span><strong><code>main.o</code> lists <code>U</code></strong>Exactly the <code>intarray_*</code> functions it calls: the set the linker must satisfy.</div>
+          </div>
+          <div class="ds-deck__callout">Remove <code>static</code> from <code>grow</code>, rebuild and run <code>nm</code> again: it becomes <code>T</code>, exported from the library, and now collides with any other translation unit that defines a function called <code>grow</code>.</div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Compare Configurations" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example · Experiment</p>
+          <h2>Compare Configurations</h2>
+<pre class="c29-big">make clean &amp;&amp; make release &amp;&amp; ls -l app &amp;&amp; mv app app_release
+make clean &amp;&amp; make debug   &amp;&amp; ls -l app &amp;&amp; mv app app_debug
+make clean &amp;&amp; make asan    &amp;&amp; ls -l app</pre>
+          <div class="ds-deck__grid ds-deck__grid--3 c29-gap">
+            <div class="ds-deck__card c29-c"><span class="ds-deck__tag">release</span><strong>Smallest</strong><code>-O2 -DNDEBUG</code>: assertions compiled out.</div>
+            <div class="ds-deck__card c29-c"><span class="ds-deck__tag">debug</span><strong>Unoptimized</strong><code>-O0 -DDEBUG</code>. All three carry symbols, because <code>CFLAGS</code> already has <code>-g</code>.</div>
+            <div class="ds-deck__card c29-c"><span class="ds-deck__tag">asan</span><strong>Several times larger</strong>Because of the sanitizer instrumentation.</div>
+          </div>
+          <p class="ds-deck__foot">With all three as named targets, switching costs one word. That is what makes running the instrumented build routine rather than exceptional.</p>
+        </section>
+
+        <!-- ============ COMMON MISTAKES ============ -->
+        <section class="ds-deck__slide" data-title="Common Mistakes" data-section="Common Mistakes">
+          <p class="ds-deck__kicker">Common Mistakes</p>
+          <h2>Common Mistakes</h2>
+          <table class="ds-deck__table c29-tbl">
+            <thead><tr><th>Mistake</th><th>What happens</th><th>Fix</th></tr></thead>
+            <tbody>
+              <tr><td>Spaces instead of a tab in a recipe</td><td><code>missing separator</code></td><td>Use a real tab.</td></tr>
+              <tr><td>No header dependency tracking</td><td>Stale objects; inconsistent binary</td><td><code>-MMD -MP</code> plus <code>-include $(DEPS)</code>.</td></tr>
+              <tr><td>Library before the objects that use it</td><td><code>undefined reference</code></td><td>Libraries last.</td></tr>
+              <tr><td>Shared library without <code>-fPIC</code></td><td>Relocation error at link time</td><td>Compile position-independent.</td></tr>
+              <tr><td>Running a shared build without the path</td><td><code>cannot open shared object file</code></td><td><code>LD_LIBRARY_PATH</code>, or install it (week 45).</td></tr>
+              <tr><td>No <code>.PHONY</code></td><td>A file named <code>clean</code> stops the target working</td><td>Declare phony targets.</td></tr>
+              <tr><td>Recursive <code>=</code> where <code>:=</code> was meant</td><td>Re-evaluated on each use; slow and surprising</td><td>Prefer <code>:=</code>.</td></tr>
+              <tr><td>Sanitizer flags only at compile time</td><td>Link errors about the missing runtime</td><td>Pass them to the link step too.</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <!-- ============ TRY IT ============ -->
+        <section class="ds-deck__slide" data-title="Try It: What Gets Rebuilt?" data-section="Try It">
+          <p class="ds-deck__kicker">Try It</p>
+          <h2>Try It: What Gets Rebuilt?</h2>
+          <p class="ds-deck__small">The Makefile of this week, with <code>-MMD -MP</code> and <code>-include $(DEPS)</code>, after a complete build. Both <code>main.c</code> and <code>intarray.c</code> include <code>intarray.h</code>. What does <code>make</code> do in each case?</p>
+          <ol class="ds-deck__small">
+            <li><code>touch intarray.c &amp;&amp; make</code></li>
+            <li><code>make</code> twice in a row, changing nothing in between.</li>
+            <li><code>touch intarray.h &amp;&amp; make</code></li>
+            <li>Someone deletes the <code>.PHONY</code> line and creates an empty file called <code>clean</code>. Then <code>make clean</code>.</li>
+          </ol>
+          <details class="ds-deck__answers">
+            <summary>Show answers</summary>
+            <ol>
+              <li>Only <code>intarray.o</code> is recompiled, then <code>app</code> is relinked. <code>main.o</code> is not touched.</li>
+              <li>The second run does nothing: every target is newer than its prerequisites.</li>
+              <li>Both objects are recompiled (the <code>.d</code> files list the header for each), then <code>app</code> is relinked.</li>
+              <li>Nothing is removed. Make sees a file named <code>clean</code> with no prerequisites, considers it up to date, and runs no recipe.</li>
+            </ol>
+          </details>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Try It: Reading nm" data-section="Try It">
+          <p class="ds-deck__kicker">Try It</p>
+          <h2>Try It: Reading <code>nm</code></h2>
+<pre class="c29-big">0000000000000000 t grow
+0000000000000030 T intarray_create
+0000000000000120 T intarray_destroy
+                 U malloc
+                 U realloc</pre>
+          <ol class="ds-deck__small c29-gap">
+            <li>Which of these functions can another <code>.c</code> file call?</li>
+            <li>Which symbols must the linker find somewhere else when it links a program with this object?</li>
+            <li>What changes in this output if <code>static</code> is removed from <code>grow</code>, and why can that break a link?</li>
+          </ol>
+          <details class="ds-deck__answers">
+            <summary>Show answers</summary>
+            <ol>
+              <li><code>intarray_create</code> and <code>intarray_destroy</code> (uppercase <code>T</code>: external linkage). <code>grow</code> is <code>t</code>, local to this file.</li>
+              <li><code>malloc</code> and <code>realloc</code> (<code>U</code>); the C library supplies them.</li>
+              <li><code>grow</code> becomes <code>T</code>. The name is now global, so another translation unit that defines its own <code>grow</code> causes a multiple-definition error.</li>
+            </ol>
+          </details>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Try It: Concepts" data-section="Try It">
+          <p class="ds-deck__kicker">Try It</p>
+          <h2>Try It: Concepts</h2>
+          <ol class="ds-deck__small">
+            <li>Why does <code>gcc -lfoo main.c</code> fail where <code>gcc main.c -lfoo</code> works?</li>
+            <li>Why is <code>-fPIC</code> required for a shared library?</li>
+            <li>When would you choose a static library over a shared one?</li>
+            <li>A program built with <code>make asan</code> links with errors about missing sanitizer functions. What is wrong?</li>
+          </ol>
+          <details class="ds-deck__answers">
+            <summary>Show answers</summary>
+            <ol>
+              <li>The linker works left to right and takes from a library only members that resolve symbols already undefined. Listed first, the library is examined before <code>main.o</code> needs anything, and it is behind by the time the need appears.</li>
+              <li>A shared library may be loaded at a different address in every process, so its code cannot contain absolute addresses; position-independent code addresses through the program counter or an indirection table.</li>
+              <li>When single-file deployment matters more than size: a tool distributed on its own, or a program for systems where you cannot install libraries.</li>
+              <li>The sanitizer flags were given only to the compile step. <code>-fsanitize=…</code> must also be in <code>LDFLAGS</code>, so the link pulls in the sanitizer runtime.</li>
+            </ol>
+          </details>
+        </section>
+
+        <!-- ============ SUMMARY ============ -->
+        <section class="ds-deck__slide" data-title="Summary" data-section="Summary">
+          <p class="ds-deck__kicker">Summary</p>
+          <h2>Summary</h2>
+          <ul>
+            <li>A Makefile is rules: target, prerequisites, a tab-indented recipe; Make rebuilds only what is <strong>older</strong> than its prerequisites.</li>
+            <li><code>-MMD -MP</code> and <code>-include $(DEPS)</code> make headers part of the graph; without them a header change leaves a <strong>stale binary</strong>.</li>
+            <li>Named configurations (<code>debug</code>, <code>release</code>, <code>asan</code>) make the instrumented build routine; <code>-Werror</code> belongs in CI.</li>
+            <li>CMake generates builds for several platforms; learn Make first.</li>
+            <li>A static library is <strong>copied in</strong>; a shared library is <strong>found at run time</strong> and needs <code>-fPIC</code>.</li>
+            <li>The linker reads left to right: <strong>libraries last</strong>.</li>
+            <li><code>nm</code> shows <code>T</code>, <code>t</code> and <code>U</code>: what a file exports, hides and needs.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Sources" data-section="Summary">
+          <p class="ds-deck__kicker">Summary</p>
+          <h2>Sources</h2>
+          <ul>
+            <li>ISO/IEC 9899:2018, <em>Programming languages — C</em> (C17), 6.2.2 “Linkages of identifiers”.</li>
+            <li>B. W. Kernighan and D. M. Ritchie, <em>The C Programming Language</em>, 2nd ed., Prentice Hall, 1988.</li>
+            <li>K. N. King, <em>C Programming: A Modern Approach</em>, 2nd ed., W. W. Norton, 2008 (Chapter 15, “Writing Large Programs”).</li>
+            <li>R. M. Stallman, R. McGrath and P. D. Smith, <em>GNU Make Manual</em>, Free Software Foundation.</li>
+            <li>CMake documentation, Kitware (<code>cmake-buildsystem</code>).</li>
+            <li>R. E. Bryant and D. R. O'Hallaron, <em>Computer Systems: A Programmer's Perspective</em>, 3rd ed., Pearson, 2016 (Chapter 7, “Linking”).</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide ds-deck__slide--title" data-title="The End" data-section="">
+          <h1>The End</h1>
+          <div class="ds-deck__subtitle">Week 29: Building Programs and Libraries</div>
+          <small>Next deck: <a href="Week_30_Function_Pointers_and_Generic_Programming.html">Week 30: Function Pointers, Callbacks, and Generic Programming</a> · <a href="../Week_29_Building_and_Libraries.html">Lecture notes</a> · <a href="../Dictionary.html">Glossary</a> · <a href="https://github.com/sercankulcu/programming-with-c/tree/main/week29_building_programs_and_libraries">Code for this week</a></small>
+        </section>
+
+      </div>
+
+      <div class="ds-deck__bar">
+        <button class="ds-deck__button" type="button" id="ds-deck-prev" aria-label="Previous slide">←</button>
+        <span class="ds-deck__counter" id="ds-deck-counter">1 / 1</span>
+        <button class="ds-deck__button" type="button" id="ds-deck-next" aria-label="Next slide">→</button>
+        <span class="ds-deck__section" id="ds-deck-section">Sercan KÜLCÜ. All rights reserved.</span>
+        <select class="ds-deck__select" id="ds-deck-jump" aria-label="Go to slide"></select>
+        <button class="ds-deck__button" type="button" id="ds-deck-full" aria-label="Full screen">⛶</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="deck/deck.js"></script>

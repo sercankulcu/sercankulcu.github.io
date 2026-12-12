@@ -1,0 +1,807 @@
+---
+layout: without-sidebar
+title: "Hafta 50: Belleğe Eşlemli G/Ç ve Donanım Yazmaçları"
+permalink: /files/c/sunumlar/Hafta_50_Donanim_Yazmaclari.html
+excerpt: "C ile Programlama dersi Hafta 50 sunumu: bellek haritası, volatile'ın neden zorunlu olduğu, makro ve yapı bindirmesiyle yazmaç tanımları, yazmaç tablosu okuma, oku-değiştir-yaz ve UART sürücüsü."
+lang: tr
+hreflang:
+  tr: /files/c/sunumlar/Hafta_50_Donanim_Yazmaclari.html
+  en: /files/c/slides/Week_50_Memory_Mapped_IO_and_Registers.html
+seo_title: "Hafta 50: Belleğe Eşlemli G/Ç ve Donanım Yazmaçları · C ile Programlama Sunumu"
+og_image: https://sercankulcu.github.io/courses-pdfs/covers/programming-with-c.jpg
+resource: "Presentation"
+course:
+  name: "C ile Programlama"
+  url: "/teaching/programming-with-c/?lang=tr"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="../slides/deck/deck.css">
+<style>
+.ds-deck .c50-mono { font-family: ui-monospace, Consolas, monospace; }
+.ds-deck .c50-at-1 .c50-s1, .ds-deck .c50-at-2 .c50-s2, .ds-deck .c50-at-3 .c50-s3, .ds-deck .c50-at-4 .c50-s4,
+.ds-deck .c50-at-5 .c50-s5, .ds-deck .c50-at-6 .c50-s6, .ds-deck .c50-at-7 .c50-s7, .ds-deck .c50-at-8 .c50-s8 { fill: var(--ds-hot); stroke: var(--ds-accent); stroke-width: 2.5; }
+.ds-deck .ds-svg .c50-hot { fill: var(--ds-hot); stroke: var(--ds-accent); stroke-width: 2; }
+.ds-deck .ds-svg .c50-dash { stroke: var(--ds-muted); stroke-width: 1.2; stroke-dasharray: 4 4; fill: none; }
+.ds-deck .ds-svg .c50-acc { fill: var(--ds-accent); font-weight: 700; }
+.ds-deck .ds-svg .c50-sm { font-size: 11.5px; }
+.ds-deck .ds-deck__slide pre.c50-con { border-style: dashed; background: var(--ds-surface-strong); font-size: 13px; line-height: 1.4; white-space: pre-wrap; }
+.ds-deck .c50-con mark { padding: 0 2px; border-radius: 4px; background: var(--ds-hot); color: var(--ds-text); }
+.ds-deck .c50-e { color: var(--ds-bad); font-weight: 700; }
+.ds-deck .c50-w { padding: 0 3px; border-radius: 4px; background: var(--ds-hot); font-weight: 700; }
+.ds-deck .c50-n { color: var(--ds-muted); font-weight: 700; }
+.ds-deck .c50-ok { color: var(--ds-good); font-weight: 700; }
+.ds-deck .c50-no { color: var(--ds-bad); font-weight: 700; }
+.ds-deck .c50-lbl { margin: 0 0 3px; color: var(--ds-muted); font-size: 12.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.ds-deck .c50-lbl code, .ds-deck .ds-deck__kicker code { text-transform: none; letter-spacing: 0; }
+.ds-deck .c50-gap { margin-top: 10px; }
+.ds-deck .c50-fig { display: flex; justify-content: center; margin: 6px 0 4px; }
+.ds-deck .c50-fig svg { width: 100%; height: auto; }
+.ds-deck .c50-steps .ds-deck__step { text-align: center; }
+.ds-deck .c50-steps .ds-deck__step svg { display: block; margin: 0 auto; width: 100%; height: auto; }
+.ds-deck .ds-deck__card.c50-c { padding: 9px 12px; font-size: 15px; }
+.ds-deck .ds-deck__card.c50-c pre { margin-top: 6px; padding: 6px 8px; font-size: 13px; }
+.ds-deck .c50-two { grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); }
+.ds-deck .c50-two2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.ds-deck .c50-two3 { grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); }
+.ds-deck .ds-deck__slide pre.c50-sm { font-size: 12.5px; line-height: 1.4; }
+.ds-deck .ds-deck__slide pre.c50-xs { font-size: 11.5px; line-height: 1.36; }
+.ds-deck .ds-deck__slide pre.c50-big { font-size: 15px; line-height: 1.5; }
+.ds-deck .c50-tbl { font-size: 14px; }
+.ds-deck .c50-tbl td, .ds-deck .c50-tbl th { padding-top: 4px; padding-bottom: 4px; }
+.ds-deck .c50-tbl td:first-child { white-space: nowrap; }
+.ds-deck .c50-tbl2 td:first-child { white-space: normal; }
+.ds-deck .c50-trace { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
+.ds-deck .c50-trace pre.ds-trace__code { font-size: 13px; }
+.ds-deck .c50-trace .ds-deck__step svg { width: 100%; height: auto; }
+.ds-deck .c50-trace .ds-deck__stepnote { text-align: center; }
+.ds-deck .ds-deck__small li { margin-bottom: 2px; }
+</style><style>.ds-deck .c50-asm mark { padding: 0 2px; border-radius: 4px; background: var(--ds-hot); color: var(--ds-text); }
+.ds-deck .ds-deck__slide pre.c50-wrap { white-space: pre-wrap; }
+.ds-deck .c50-two4 { grid-template-columns: minmax(0, 1fr) 210px; }
+.ds-deck .c50-two5 { grid-template-columns: minmax(0, 1fr) 230px; }
+.ds-deck .c50-trace pre.ds-trace__code { font-size: 12.5px; }</style>
+
+<div class="ds-deck" id="ds-deck" lang="tr">
+  <div class="ds-deck__screen" id="ds-deck-screen" tabindex="0" aria-roledescription="sunum" aria-label="Hafta 50: Belleğe Eşlemli G/Ç ve Donanım Yazmaçları sunumu">
+    <div class="ds-deck__stage" id="ds-deck-stage">
+      <div class="ds-deck__progress" aria-hidden="true"><span id="ds-deck-progress"></span></div>
+
+      <div class="ds-deck__viewport" aria-live="polite">
+
+        <!-- ============ BAŞLIK ============ -->
+        <section class="ds-deck__slide ds-deck__slide--title" data-title="Hafta 50: Belleğe Eşlemli G/Ç ve Donanım Yazmaçları" data-section="">
+          <h1>Hafta 50: Belleğe Eşlemli G/Ç ve Donanım Yazmaçları</h1>
+          <div class="ds-deck__subtitle">C ile Programlama</div>
+          <div class="ds-deck__agenda" aria-label="Hafta içeriği">
+            <span>Bellek haritası</span><span>Yazmaç ve değişken</span><span>Neden volatile</span>
+            <span>Makro ve yapı bindirmesi</span><span>Yazmaç tablosu okuma</span><span>Oku-değiştir-yaz</span><span>UART sürücüsü</span>
+          </div>
+          <small>Sercan KÜLCÜ · Giresun Üniversitesi</small>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Öğrenme Çıktıları" data-section="Giriş">
+          <p class="ds-deck__kicker">Giriş</p>
+          <h2>Öğrenme Çıktıları</h2>
+          <div class="ds-deck__grid ds-deck__grid--2">
+            <div class="ds-deck__card"><strong>Yazmaç tabloları</strong><p>Bir başvuru kılavuzunun yazmaç tablosunu okuyup doğru C koduna dönüştürmek.</p></div>
+            <div class="ds-deck__card"><strong><code>volatile</code></strong><p><code>volatile</code> olmadan derleyicinin yazmaç erişimine tam olarak ne yaptığını açıklamak.</p></div>
+            <div class="ds-deck__card"><strong>Tanım biçimleri</strong><p>Yazmaç tanımları için makro ve yapı bindirmesi (struct overlay) biçimleri arasında seçim yapmak.</p></div>
+            <div class="ds-deck__card"><strong>Oku-değiştir-yaz</strong><p>Oku-değiştir-yaz dizisini doğru yazmak.</p></div>
+            <div class="ds-deck__card"><strong>Sürücü</strong><p>Öykünülmüş bir çevre birimi için çalışan bir UART sürücüsü gerçeklemek.</p></div>
+            <div class="ds-deck__card"><strong>Kod</strong><p>Bu haftanın programları ve deneyleri: <a href="https://github.com/sercankulcu/programming-with-c/tree/main/week50_memory_mapped_i_o_and_hardware_registers">week50 klasörü</a> (Makefile ile).</p></div>
+          </div>
+        </section>
+
+        <!-- ============ BELLEK HARİTASI ============ -->
+        <section class="ds-deck__slide" data-title="Flash, RAM ve Çevre Birimleri" data-section="Bellek Haritası">
+          <p class="ds-deck__kicker">Bellek Haritası</p>
+          <h2>Flash, RAM ve Çevre Birimleri</h2>
+          <p class="ds-deck__small">Bir mikrodenetleyicinin adres uzayı flash, RAM ve <em>çevre birimleri</em> arasında bölüşülür. Bir çevre birimi, bitleri bellek hücrelerine değil donanıma bağlı olan bir adres bloğu kaplar.</p>
+          <div class="c50-fig"><svg class="ds-svg" viewBox="0 0 720 234" role="img" aria-label="Bir mikrodenetleyicinin adres uzayı: flash, RAM, çevre birimleri ve çekirdek çevre birimleri; 0x4000C000'daki UART0 bloğu, yazmaçları ve ofsetleriyle büyütülmüş" style="max-width:700px"><text class="lbl" x="135" y="16" text-anchor="middle">adres uzayı</text><rect class="box" x="10" y="28" width="250" height="44" rx="6"/><text class="txt" x="20" y="47" style="font-size:14px">Flash</text><text class="lbl c50-mono" x="250" y="47" text-anchor="end">0x00000000</text><text class="lbl" x="20" y="65" style="font-size:12px">kod ve sabitler</text><rect class="box" x="10" y="80" width="250" height="44" rx="6"/><text class="txt" x="20" y="99" style="font-size:14px">RAM</text><text class="lbl c50-mono" x="250" y="99" text-anchor="end">0x20000000</text><text class="lbl" x="20" y="117" style="font-size:12px">değişkenler, yığın</text><rect class="box c50-hot" x="10" y="132" width="250" height="44" rx="6"/><text class="txt" x="20" y="151" style="font-size:14px">Çevre birimleri</text><text class="lbl c50-mono" x="250" y="151" text-anchor="end">0x40000000</text><text class="lbl" x="20" y="169" style="font-size:12px">UART, GPIO, zamanlayıcılar, ADC</text><rect class="box" x="10" y="184" width="250" height="44" rx="6"/><text class="txt" x="20" y="203" style="font-size:14px">Çekirdek çevre b.</text><text class="lbl c50-mono" x="250" y="203" text-anchor="end">0xE0000000</text><text class="lbl" x="20" y="221" style="font-size:12px">kesme denetleyicisi, systick</text><path class="c50-dash" d="M260 132 L340 30 M260 160 L340 222"/><text class="txt" x="525" y="20" text-anchor="middle">UART0 · 0x4000C000</text><rect class="box" x="340" y="30" width="370" height="28" rx="4"/><text class="lbl c50-mono" x="352" y="49">+0x000</text><text class="txt c50-mono" x="418" y="49" style="font-size:14px">DR</text><text class="lbl" x="476" y="49">veri</text><rect class="box" x="340" y="62" width="370" height="28" rx="4"/><text class="lbl c50-mono" x="352" y="81">+0x018</text><text class="txt c50-mono" x="418" y="81" style="font-size:14px">FR</text><text class="lbl" x="476" y="81">bayraklar</text><rect class="box" x="340" y="94" width="370" height="28" rx="4"/><text class="lbl c50-mono" x="352" y="113">+0x024</text><text class="txt c50-mono" x="418" y="113" style="font-size:14px">IBRD</text><text class="lbl" x="476" y="113">baud, tamsayı kısmı</text><rect class="box" x="340" y="126" width="370" height="28" rx="4"/><text class="lbl c50-mono" x="352" y="145">+0x02C</text><text class="txt c50-mono" x="418" y="145" style="font-size:14px">LCRH</text><text class="lbl" x="476" y="145">hat denetimi</text><rect class="box" x="340" y="158" width="370" height="28" rx="4"/><text class="lbl c50-mono" x="352" y="177">+0x030</text><text class="txt c50-mono" x="418" y="177" style="font-size:14px">CTL</text><text class="lbl" x="476" y="177">denetim</text><rect class="box" x="340" y="190" width="370" height="28" rx="4"/><text class="lbl c50-mono" x="352" y="209">+0x044</text><text class="txt c50-mono" x="418" y="209" style="font-size:14px">ICR</text><text class="lbl" x="476" y="209">kesme silme (W1C)</text></svg></div>
+          <p class="ds-deck__foot">Bir mikrodenetleyicide donanıma bir adres üzerinden erişilir: <code>0x4000C000</code>'a yazmak bir karakter gönderir, oradan okumak bir karakter alır. Arayüz bundan ibarettir.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Yazmaç ile Değişken Arasındaki Fark" data-section="Bellek Haritası">
+          <p class="ds-deck__kicker">Bellek Haritası</p>
+          <h2>Yazmaç ile Değişken Arasındaki Fark</h2>
+          <p>Bir yazmacı bir değişkenden üç özellik ayırır ve bunların her birinin C açısından bir sonucu vardır.</p>
+          <div class="ds-deck__grid ds-deck__grid--3 ds-deck__grid--roomy">
+            <div class="ds-deck__card"><span class="ds-deck__tag">1</span><strong>Kendiliğinden değişebilir</strong>Alınan bir bayt görünür olur; bir zamanlayıcı sayar. Kodunuz hiçbir şey yazmamıştır ve derleyici bunu bilemez.</div>
+            <div class="ds-deck__card"><span class="ds-deck__tag">2</span><strong>Okumanın etkisi olabilir</strong>Birçok UART'ta veri yazmacını okumak, baytı alma FIFO'sundan çıkarır. “Gereksiz” görünen bir okuma aslında gereklidir.</div>
+            <div class="ds-deck__card"><span class="ds-deck__tag">3</span><strong>Yazma, saklamanın ötesine geçebilir</strong>Bir bit bire yazarak silinen (W1C) türden olabilir ya da bir yazma bir iletimi başlatabilir.</div>
+          </div>
+          <div class="ds-deck__callout c50-gap">Bu özelliklerin her biri, en iyileyicinin başka durumlarda yapabildiği bir varsayımı geçersiz kılar.</div>
+        </section>
+
+        <!-- ============ NEDEN VOLATILE ============ -->
+        <section class="ds-deck__slide" data-title="Eksik volatile" data-section="volatile Neden Zorunlu">
+          <p class="ds-deck__kicker"><code>volatile</code> Neden Zorunludur</p>
+          <h2>Eksik <code>volatile</code></h2>
+<pre class="c50-sm"><span class="kw">#define</span> UART_FR (*(<span class="kw">uint32_t</span> *)0x4000C018)      <span class="cm">/* MISSING volatile */</span>
+
+<span class="kw">while</span> (UART_FR &amp; (1u &lt;&lt; 5)) { }                <span class="cm">/* wait while FIFO full */</span></pre>
+          <ul class="ds-deck__small c50-gap">
+            <li>Derleyici şu sonuca varır: döngü gövdesi boştur, içinde <code>UART_FR</code>'ı değiştiren hiçbir şey yoktur, dolayısıyla değer değişemez.</li>
+            <li>Donanım yazmacını <strong>bir kez</strong> bir CPU yazmacına yükler ve o kopyayı sonsuza dek sınar.</li>
+            <li><code>-O0</code>'da bu çoğu zaman tesadüfen çalışır; <code>-O2</code>'de program FIFO'nun ilk dolduğu anda takılır ve bir daha çıkamaz.</li>
+          </ul>
+<pre class="c50-sm c50-gap"><span class="kw">#define</span> UART_FR (*(<span class="kw">volatile</span> <span class="kw">uint32_t</span> *)0x4000C018)   <span class="cm">/* correct */</span></pre>
+          <p class="ds-deck__small c50-gap"><code>volatile</code> ile kaynaktaki her okuma belleğin okunması, her yazma bir yazma olur ve sıraları korunur. 38. haftada <code>volatile</code>'ın neyi sağlayıp neyi sağlamadığı da aynı biçimde anlatılmıştı.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Derleyicinin Yapabilecekleri" data-section="volatile Neden Zorunlu">
+          <p class="ds-deck__kicker"><code>volatile</code> Neden Zorunludur</p>
+          <h2>Derleyicinin Yapabilecekleri</h2>
+          <table class="ds-deck__table c50-tbl">
+            <thead><tr><th><code>volatile</code> olmadan derleyici şunları yapabilir</th><th>Sonuç</th></tr></thead>
+            <tbody>
+              <tr><td>Bir okumayı döngünün dışına taşır</td><td>Yoklama (polling) hiç bitmez</td></tr>
+              <tr><td>Değerinin üzerine yazılan bir yazmayı siler</td><td>Bir komut aygıta hiç ulaşmaz</td></tr>
+              <tr><td>İki okumayı tek okumada birleştirir</td><td>Bir FIFO'dan yalnızca bir bayt alınır</td></tr>
+              <tr><td>Farklı yazmaçlara erişimlerin sırasını değiştirir</td><td>Etkinleştirme, kullanımdan sonra gerçekleşir</td></tr>
+            </tbody>
+          </table>
+          <div class="ds-deck__callout c50-gap"><b><code>volatile</code> gereklidir, ancak yeterli değildir.</b> Erişimleri derleyicinin gördüğü biçimde sıralar; <em>işlemcinin</em> onları yeniden sıralamasını engellemez. Bu durum, yazma tamponu olan ya da sıra dışı yürütme yapan bir yongada önem kazanır. Cortex-M çoğunlukla sıkı sıralıdır; yine de bir çevre biriminin bir sonraki erişimden önce yazmanın tamamlanmasını istediği yerde ayrıca bir bellek bariyeri, <code>__DSB()</code>, gerekir.</div>
+        </section>
+
+        <!-- ============ İKİ BİÇİM ============ -->
+        <section class="ds-deck__slide" data-title="Birinci Biçim: Makrolar" data-section="İki Tanım Biçimi">
+          <p class="ds-deck__kicker">Yazmaç Tanımının İki Biçimi</p>
+          <h2>Birinci Biçim: Makrolar</h2>
+<pre class="c50-big"><span class="kw">#define</span> UART0_BASE 0x4000C000u
+<span class="kw">#define</span> UART_DR    (*(<span class="kw">volatile</span> <span class="kw">uint32_t</span> *)(UART0_BASE + 0x000))
+<span class="kw">#define</span> UART_FR    (*(<span class="kw">volatile</span> <span class="kw">uint32_t</span> *)(UART0_BASE + 0x018))
+<span class="kw">#define</span> UART_CTL   (*(<span class="kw">volatile</span> <span class="kw">uint32_t</span> *)(UART0_BASE + 0x030))
+
+<span class="kw">#define</span> UART_FR_RXFE (1u &lt;&lt; 4)      <span class="cm">/* receive FIFO empty */</span>
+<span class="kw">#define</span> UART_FR_TXFF (1u &lt;&lt; 5)      <span class="cm">/* transmit FIFO full */</span></pre>
+          <ul class="ds-deck__small c50-gap">
+            <li>Basittir ve satıcı başlıklarının çoğu bu biçimi kullanır.</li>
+            <li>Her makro, bir adresten elde edilen <code>volatile uint32_t *</code> işaretçisinin gösterdiği yere başvurur; bu yüzden <code>UART_FR</code> bir değişken gibi okunur.</li>
+            <li>Sakıncaları 28. haftada anlatılanlardır: tür denetimi yoktur, kapsam yoktur ve makrolar hata ayıklayıcıda görünmez.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="İkinci Biçim: Yapı Bindirmesi" data-section="İki Tanım Biçimi">
+          <p class="ds-deck__kicker">Yazmaç Tanımının İki Biçimi</p>
+          <h2>İkinci Biçim: Yapı Bindirmesi</h2>
+<pre class="c50-sm"><span class="kw">typedef</span> <span class="kw">struct</span> {
+    <span class="kw">volatile</span> <span class="kw">uint32_t</span> DR;        <span class="cm">/* 0x000 data          */</span>
+    <span class="kw">volatile</span> <span class="kw">uint32_t</span> RSR;       <span class="cm">/* 0x004 receive status*/</span>
+    <span class="kw">uint32_t</span> reserved0[4];       <span class="cm">/* 0x008-0x014 gap     */</span>
+    <span class="kw">volatile</span> <span class="kw">uint32_t</span> FR;        <span class="cm">/* 0x018 flags         */</span>
+    <span class="kw">uint32_t</span> reserved1;          <span class="cm">/* 0x01C               */</span>
+    <span class="kw">volatile</span> <span class="kw">uint32_t</span> ILPR;      <span class="cm">/* 0x020               */</span>
+    <span class="kw">volatile</span> <span class="kw">uint32_t</span> IBRD;      <span class="cm">/* 0x024 baud integer  */</span>
+    <span class="kw">volatile</span> <span class="kw">uint32_t</span> FBRD;      <span class="cm">/* 0x028 baud fraction */</span>
+    <span class="kw">volatile</span> <span class="kw">uint32_t</span> LCRH;      <span class="cm">/* 0x02C line control  */</span>
+    <span class="kw">volatile</span> <span class="kw">uint32_t</span> CTL;       <span class="cm">/* 0x030 control       */</span>
+} UART_Type;
+
+<span class="kw">#define</span> UART0 ((UART_Type *)0x4000C000u)
+
+UART0-&gt;DR = 'A';
+<span class="kw">while</span> (UART0-&gt;FR &amp; UART_FR_TXFF) { }</pre>
+          <ul class="ds-deck__small c50-gap">
+            <li>CMSIS ve her modern satıcı başlığı bu biçimi kullanır: türü denetlenir, ilgili yazmaçları bir arada toplar ve hata ayıklayıcıda alanları incelenebilen bir yapı olarak görünür.</li>
+            <li><code>volatile</code> işaretçiye değil her üyeye konur. <code>volatile UART_Type *</code> da işe yarardı, ancak üyeleri işaretlemek her birinin donanım olduğunu belgeler.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Üyelerin Yerleştiği Ofsetler" data-section="İki Tanım Biçimi">
+          <p class="ds-deck__kicker">Yazmaç Tanımının İki Biçimi · Adım adım</p>
+          <h2>Üyelerin Yerleştiği Ofsetler</h2>
+          <p class="ds-deck__small"><code>reserved</code> üyeleri yük taşır: her yazmacı kılavuzun belirttiği ofsete yerleştirirler.</p>
+          <div class="ds-deck__steps c50-steps">
+            <div class="ds-deck__step"><svg class="ds-svg c50-at-1" viewBox="0 0 720 150" role="img" aria-label="UART_Type üyelerinin UART yazmaçları üzerine bindirilmesi: 0x000'da DR, 0x004'te RSR, dört ayrılmış sözcük, 0x018'de FR, bir ayrılmış sözcük, ardından ILPR, IBRD, FBRD, LCRH ve 0x030'da CTL" style="max-width:700px"><text class="lbl c50-mono" x="360" y="14" text-anchor="middle">UART0 = (UART_Type *)0x4000C000u</text><rect class="box c50-s1" x="22" y="50" width="52" height="42"/><text class="txt c50-mono" x="48.0" y="76" text-anchor="middle" style="font-size:13px">DR</text><text class="lbl c50-mono" x="48.0" y="110" text-anchor="middle" style="font-size:11px">0x000</text><rect class="box" x="74" y="50" width="52" height="42"/><text class="txt c50-mono" x="100.0" y="76" text-anchor="middle" style="font-size:13px">RSR</text><text class="lbl c50-mono" x="100.0" y="110" text-anchor="middle" style="font-size:11px">0x004</text><rect class="box-empty c50-s2" x="126" y="50" width="52" height="42"/><text class="lbl c50-mono" x="152.0" y="76" text-anchor="middle" style="font-size:13px">—</text><text class="lbl c50-mono" x="152.0" y="110" text-anchor="middle" style="font-size:11px">0x008</text><rect class="box-empty c50-s2" x="178" y="50" width="52" height="42"/><text class="lbl c50-mono" x="204.0" y="76" text-anchor="middle" style="font-size:13px">—</text><text class="lbl c50-mono" x="204.0" y="110" text-anchor="middle" style="font-size:11px">0x00C</text><rect class="box-empty c50-s2" x="230" y="50" width="52" height="42"/><text class="lbl c50-mono" x="256.0" y="76" text-anchor="middle" style="font-size:13px">—</text><text class="lbl c50-mono" x="256.0" y="110" text-anchor="middle" style="font-size:11px">0x010</text><rect class="box-empty c50-s2" x="282" y="50" width="52" height="42"/><text class="lbl c50-mono" x="308.0" y="76" text-anchor="middle" style="font-size:13px">—</text><text class="lbl c50-mono" x="308.0" y="110" text-anchor="middle" style="font-size:11px">0x014</text><rect class="box c50-s3" x="334" y="50" width="52" height="42"/><text class="txt c50-mono" x="360.0" y="76" text-anchor="middle" style="font-size:13px">FR</text><text class="lbl c50-mono" x="360.0" y="110" text-anchor="middle" style="font-size:11px">0x018</text><rect class="box-empty c50-s4" x="386" y="50" width="52" height="42"/><text class="lbl c50-mono" x="412.0" y="76" text-anchor="middle" style="font-size:13px">—</text><text class="lbl c50-mono" x="412.0" y="110" text-anchor="middle" style="font-size:11px">0x01C</text><rect class="box" x="438" y="50" width="52" height="42"/><text class="txt c50-mono" x="464.0" y="76" text-anchor="middle" style="font-size:13px">ILPR</text><text class="lbl c50-mono" x="464.0" y="110" text-anchor="middle" style="font-size:11px">0x020</text><rect class="box" x="490" y="50" width="52" height="42"/><text class="txt c50-mono" x="516.0" y="76" text-anchor="middle" style="font-size:13px">IBRD</text><text class="lbl c50-mono" x="516.0" y="110" text-anchor="middle" style="font-size:11px">0x024</text><rect class="box" x="542" y="50" width="52" height="42"/><text class="txt c50-mono" x="568.0" y="76" text-anchor="middle" style="font-size:13px">FBRD</text><text class="lbl c50-mono" x="568.0" y="110" text-anchor="middle" style="font-size:11px">0x028</text><rect class="box" x="594" y="50" width="52" height="42"/><text class="txt c50-mono" x="620.0" y="76" text-anchor="middle" style="font-size:13px">LCRH</text><text class="lbl c50-mono" x="620.0" y="110" text-anchor="middle" style="font-size:11px">0x02C</text><rect class="box c50-s4" x="646" y="50" width="52" height="42"/><text class="txt c50-mono" x="672.0" y="76" text-anchor="middle" style="font-size:13px">CTL</text><text class="lbl c50-mono" x="672.0" y="110" text-anchor="middle" style="font-size:11px">0x030</text><path class="axis" d="M129 44 L129 36 L331 36 L331 44"/><text class="lbl c50-mono" x="230.0" y="30" text-anchor="middle" style="font-size:12px">reserved0[4]</text><path class="axis" d="M389 44 L389 36 L435 36 L435 44"/><text class="lbl c50-mono" x="412.0" y="30" text-anchor="middle" style="font-size:12px">reserved1</text><text class="lbl" x="360" y="138" text-anchor="middle">her üye 4 baytlık bir uint32_t'dir; k. üye 4k ofsetinde durur</text></svg><p class="ds-deck__stepnote"><code>DR</code> ilk üyedir; bu yüzden <code>UART0-&gt;DR</code>, <code>0x4000C000</code> adresidir.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg c50-at-2" viewBox="0 0 720 150" role="img" aria-label="UART_Type üyelerinin UART yazmaçları üzerine bindirilmesi: 0x000'da DR, 0x004'te RSR, dört ayrılmış sözcük, 0x018'de FR, bir ayrılmış sözcük, ardından ILPR, IBRD, FBRD, LCRH ve 0x030'da CTL" style="max-width:700px"><text class="lbl c50-mono" x="360" y="14" text-anchor="middle">UART0 = (UART_Type *)0x4000C000u</text><rect class="box c50-s1" x="22" y="50" width="52" height="42"/><text class="txt c50-mono" x="48.0" y="76" text-anchor="middle" style="font-size:13px">DR</text><text class="lbl c50-mono" x="48.0" y="110" text-anchor="middle" style="font-size:11px">0x000</text><rect class="box" x="74" y="50" width="52" height="42"/><text class="txt c50-mono" x="100.0" y="76" text-anchor="middle" style="font-size:13px">RSR</text><text class="lbl c50-mono" x="100.0" y="110" text-anchor="middle" style="font-size:11px">0x004</text><rect class="box-empty c50-s2" x="126" y="50" width="52" height="42"/><text class="lbl c50-mono" x="152.0" y="76" text-anchor="middle" style="font-size:13px">—</text><text class="lbl c50-mono" x="152.0" y="110" text-anchor="middle" style="font-size:11px">0x008</text><rect class="box-empty c50-s2" x="178" y="50" width="52" height="42"/><text class="lbl c50-mono" x="204.0" y="76" text-anchor="middle" style="font-size:13px">—</text><text class="lbl c50-mono" x="204.0" y="110" text-anchor="middle" style="font-size:11px">0x00C</text><rect class="box-empty c50-s2" x="230" y="50" width="52" height="42"/><text class="lbl c50-mono" x="256.0" y="76" text-anchor="middle" style="font-size:13px">—</text><text class="lbl c50-mono" x="256.0" y="110" text-anchor="middle" style="font-size:11px">0x010</text><rect class="box-empty c50-s2" x="282" y="50" width="52" height="42"/><text class="lbl c50-mono" x="308.0" y="76" text-anchor="middle" style="font-size:13px">—</text><text class="lbl c50-mono" x="308.0" y="110" text-anchor="middle" style="font-size:11px">0x014</text><rect class="box c50-s3" x="334" y="50" width="52" height="42"/><text class="txt c50-mono" x="360.0" y="76" text-anchor="middle" style="font-size:13px">FR</text><text class="lbl c50-mono" x="360.0" y="110" text-anchor="middle" style="font-size:11px">0x018</text><rect class="box-empty c50-s4" x="386" y="50" width="52" height="42"/><text class="lbl c50-mono" x="412.0" y="76" text-anchor="middle" style="font-size:13px">—</text><text class="lbl c50-mono" x="412.0" y="110" text-anchor="middle" style="font-size:11px">0x01C</text><rect class="box" x="438" y="50" width="52" height="42"/><text class="txt c50-mono" x="464.0" y="76" text-anchor="middle" style="font-size:13px">ILPR</text><text class="lbl c50-mono" x="464.0" y="110" text-anchor="middle" style="font-size:11px">0x020</text><rect class="box" x="490" y="50" width="52" height="42"/><text class="txt c50-mono" x="516.0" y="76" text-anchor="middle" style="font-size:13px">IBRD</text><text class="lbl c50-mono" x="516.0" y="110" text-anchor="middle" style="font-size:11px">0x024</text><rect class="box" x="542" y="50" width="52" height="42"/><text class="txt c50-mono" x="568.0" y="76" text-anchor="middle" style="font-size:13px">FBRD</text><text class="lbl c50-mono" x="568.0" y="110" text-anchor="middle" style="font-size:11px">0x028</text><rect class="box" x="594" y="50" width="52" height="42"/><text class="txt c50-mono" x="620.0" y="76" text-anchor="middle" style="font-size:13px">LCRH</text><text class="lbl c50-mono" x="620.0" y="110" text-anchor="middle" style="font-size:11px">0x02C</text><rect class="box c50-s4" x="646" y="50" width="52" height="42"/><text class="txt c50-mono" x="672.0" y="76" text-anchor="middle" style="font-size:13px">CTL</text><text class="lbl c50-mono" x="672.0" y="110" text-anchor="middle" style="font-size:11px">0x030</text><path class="axis" d="M129 44 L129 36 L331 36 L331 44"/><text class="lbl c50-mono" x="230.0" y="30" text-anchor="middle" style="font-size:12px">reserved0[4]</text><path class="axis" d="M389 44 L389 36 L435 36 L435 44"/><text class="lbl c50-mono" x="412.0" y="30" text-anchor="middle" style="font-size:12px">reserved1</text><text class="lbl" x="360" y="138" text-anchor="middle">her üye 4 baytlık bir uint32_t'dir; k. üye 4k ofsetinde durur</text></svg><p class="ds-deck__stepnote">Kılavuz <code>0x008</code>–<code>0x014</code> aralığını bu amaçla kullanmaz: <code>reserved0[4]</code> bu dört sözcüğü doldurur.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg c50-at-3" viewBox="0 0 720 150" role="img" aria-label="UART_Type üyelerinin UART yazmaçları üzerine bindirilmesi: 0x000'da DR, 0x004'te RSR, dört ayrılmış sözcük, 0x018'de FR, bir ayrılmış sözcük, ardından ILPR, IBRD, FBRD, LCRH ve 0x030'da CTL" style="max-width:700px"><text class="lbl c50-mono" x="360" y="14" text-anchor="middle">UART0 = (UART_Type *)0x4000C000u</text><rect class="box c50-s1" x="22" y="50" width="52" height="42"/><text class="txt c50-mono" x="48.0" y="76" text-anchor="middle" style="font-size:13px">DR</text><text class="lbl c50-mono" x="48.0" y="110" text-anchor="middle" style="font-size:11px">0x000</text><rect class="box" x="74" y="50" width="52" height="42"/><text class="txt c50-mono" x="100.0" y="76" text-anchor="middle" style="font-size:13px">RSR</text><text class="lbl c50-mono" x="100.0" y="110" text-anchor="middle" style="font-size:11px">0x004</text><rect class="box-empty c50-s2" x="126" y="50" width="52" height="42"/><text class="lbl c50-mono" x="152.0" y="76" text-anchor="middle" style="font-size:13px">—</text><text class="lbl c50-mono" x="152.0" y="110" text-anchor="middle" style="font-size:11px">0x008</text><rect class="box-empty c50-s2" x="178" y="50" width="52" height="42"/><text class="lbl c50-mono" x="204.0" y="76" text-anchor="middle" style="font-size:13px">—</text><text class="lbl c50-mono" x="204.0" y="110" text-anchor="middle" style="font-size:11px">0x00C</text><rect class="box-empty c50-s2" x="230" y="50" width="52" height="42"/><text class="lbl c50-mono" x="256.0" y="76" text-anchor="middle" style="font-size:13px">—</text><text class="lbl c50-mono" x="256.0" y="110" text-anchor="middle" style="font-size:11px">0x010</text><rect class="box-empty c50-s2" x="282" y="50" width="52" height="42"/><text class="lbl c50-mono" x="308.0" y="76" text-anchor="middle" style="font-size:13px">—</text><text class="lbl c50-mono" x="308.0" y="110" text-anchor="middle" style="font-size:11px">0x014</text><rect class="box c50-s3" x="334" y="50" width="52" height="42"/><text class="txt c50-mono" x="360.0" y="76" text-anchor="middle" style="font-size:13px">FR</text><text class="lbl c50-mono" x="360.0" y="110" text-anchor="middle" style="font-size:11px">0x018</text><rect class="box-empty c50-s4" x="386" y="50" width="52" height="42"/><text class="lbl c50-mono" x="412.0" y="76" text-anchor="middle" style="font-size:13px">—</text><text class="lbl c50-mono" x="412.0" y="110" text-anchor="middle" style="font-size:11px">0x01C</text><rect class="box" x="438" y="50" width="52" height="42"/><text class="txt c50-mono" x="464.0" y="76" text-anchor="middle" style="font-size:13px">ILPR</text><text class="lbl c50-mono" x="464.0" y="110" text-anchor="middle" style="font-size:11px">0x020</text><rect class="box" x="490" y="50" width="52" height="42"/><text class="txt c50-mono" x="516.0" y="76" text-anchor="middle" style="font-size:13px">IBRD</text><text class="lbl c50-mono" x="516.0" y="110" text-anchor="middle" style="font-size:11px">0x024</text><rect class="box" x="542" y="50" width="52" height="42"/><text class="txt c50-mono" x="568.0" y="76" text-anchor="middle" style="font-size:13px">FBRD</text><text class="lbl c50-mono" x="568.0" y="110" text-anchor="middle" style="font-size:11px">0x028</text><rect class="box" x="594" y="50" width="52" height="42"/><text class="txt c50-mono" x="620.0" y="76" text-anchor="middle" style="font-size:13px">LCRH</text><text class="lbl c50-mono" x="620.0" y="110" text-anchor="middle" style="font-size:11px">0x02C</text><rect class="box c50-s4" x="646" y="50" width="52" height="42"/><text class="txt c50-mono" x="672.0" y="76" text-anchor="middle" style="font-size:13px">CTL</text><text class="lbl c50-mono" x="672.0" y="110" text-anchor="middle" style="font-size:11px">0x030</text><path class="axis" d="M129 44 L129 36 L331 36 L331 44"/><text class="lbl c50-mono" x="230.0" y="30" text-anchor="middle" style="font-size:12px">reserved0[4]</text><path class="axis" d="M389 44 L389 36 L435 36 L435 44"/><text class="lbl c50-mono" x="412.0" y="30" text-anchor="middle" style="font-size:12px">reserved1</text><text class="lbl" x="360" y="138" text-anchor="middle">her üye 4 baytlık bir uint32_t'dir; k. üye 4k ofsetinde durur</text></svg><p class="ds-deck__stepnote">Böylece <code>FR</code>, kılavuzun belirttiği yere, <code>0x018</code>'e düşer.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg c50-at-4" viewBox="0 0 720 150" role="img" aria-label="UART_Type üyelerinin UART yazmaçları üzerine bindirilmesi: 0x000'da DR, 0x004'te RSR, dört ayrılmış sözcük, 0x018'de FR, bir ayrılmış sözcük, ardından ILPR, IBRD, FBRD, LCRH ve 0x030'da CTL" style="max-width:700px"><text class="lbl c50-mono" x="360" y="14" text-anchor="middle">UART0 = (UART_Type *)0x4000C000u</text><rect class="box c50-s1" x="22" y="50" width="52" height="42"/><text class="txt c50-mono" x="48.0" y="76" text-anchor="middle" style="font-size:13px">DR</text><text class="lbl c50-mono" x="48.0" y="110" text-anchor="middle" style="font-size:11px">0x000</text><rect class="box" x="74" y="50" width="52" height="42"/><text class="txt c50-mono" x="100.0" y="76" text-anchor="middle" style="font-size:13px">RSR</text><text class="lbl c50-mono" x="100.0" y="110" text-anchor="middle" style="font-size:11px">0x004</text><rect class="box-empty c50-s2" x="126" y="50" width="52" height="42"/><text class="lbl c50-mono" x="152.0" y="76" text-anchor="middle" style="font-size:13px">—</text><text class="lbl c50-mono" x="152.0" y="110" text-anchor="middle" style="font-size:11px">0x008</text><rect class="box-empty c50-s2" x="178" y="50" width="52" height="42"/><text class="lbl c50-mono" x="204.0" y="76" text-anchor="middle" style="font-size:13px">—</text><text class="lbl c50-mono" x="204.0" y="110" text-anchor="middle" style="font-size:11px">0x00C</text><rect class="box-empty c50-s2" x="230" y="50" width="52" height="42"/><text class="lbl c50-mono" x="256.0" y="76" text-anchor="middle" style="font-size:13px">—</text><text class="lbl c50-mono" x="256.0" y="110" text-anchor="middle" style="font-size:11px">0x010</text><rect class="box-empty c50-s2" x="282" y="50" width="52" height="42"/><text class="lbl c50-mono" x="308.0" y="76" text-anchor="middle" style="font-size:13px">—</text><text class="lbl c50-mono" x="308.0" y="110" text-anchor="middle" style="font-size:11px">0x014</text><rect class="box c50-s3" x="334" y="50" width="52" height="42"/><text class="txt c50-mono" x="360.0" y="76" text-anchor="middle" style="font-size:13px">FR</text><text class="lbl c50-mono" x="360.0" y="110" text-anchor="middle" style="font-size:11px">0x018</text><rect class="box-empty c50-s4" x="386" y="50" width="52" height="42"/><text class="lbl c50-mono" x="412.0" y="76" text-anchor="middle" style="font-size:13px">—</text><text class="lbl c50-mono" x="412.0" y="110" text-anchor="middle" style="font-size:11px">0x01C</text><rect class="box" x="438" y="50" width="52" height="42"/><text class="txt c50-mono" x="464.0" y="76" text-anchor="middle" style="font-size:13px">ILPR</text><text class="lbl c50-mono" x="464.0" y="110" text-anchor="middle" style="font-size:11px">0x020</text><rect class="box" x="490" y="50" width="52" height="42"/><text class="txt c50-mono" x="516.0" y="76" text-anchor="middle" style="font-size:13px">IBRD</text><text class="lbl c50-mono" x="516.0" y="110" text-anchor="middle" style="font-size:11px">0x024</text><rect class="box" x="542" y="50" width="52" height="42"/><text class="txt c50-mono" x="568.0" y="76" text-anchor="middle" style="font-size:13px">FBRD</text><text class="lbl c50-mono" x="568.0" y="110" text-anchor="middle" style="font-size:11px">0x028</text><rect class="box" x="594" y="50" width="52" height="42"/><text class="txt c50-mono" x="620.0" y="76" text-anchor="middle" style="font-size:13px">LCRH</text><text class="lbl c50-mono" x="620.0" y="110" text-anchor="middle" style="font-size:11px">0x02C</text><rect class="box c50-s4" x="646" y="50" width="52" height="42"/><text class="txt c50-mono" x="672.0" y="76" text-anchor="middle" style="font-size:13px">CTL</text><text class="lbl c50-mono" x="672.0" y="110" text-anchor="middle" style="font-size:11px">0x030</text><path class="axis" d="M129 44 L129 36 L331 36 L331 44"/><text class="lbl c50-mono" x="230.0" y="30" text-anchor="middle" style="font-size:12px">reserved0[4]</text><path class="axis" d="M389 44 L389 36 L435 36 L435 44"/><text class="lbl c50-mono" x="412.0" y="30" text-anchor="middle" style="font-size:12px">reserved1</text><text class="lbl" x="360" y="138" text-anchor="middle">her üye 4 baytlık bir uint32_t'dir; k. üye 4k ofsetinde durur</text></svg><p class="ds-deck__stepnote"><code>reserved1</code>, <code>0x01C</code>'yi atlar; saymayı sürdürünce <code>CTL</code> <code>0x030</code>'dadır. Bir ayrılmış sözcük eksik olursa ondan sonraki her yazmaç yanlış olur.</p></div>
+          </div>
+          <p class="ds-deck__foot">Derleyici 22. haftadaki dolgu kurallarını uyguladığı için boşlukların varsayılmak yerine açıkça yazılması gerekir.</p>
+        </section>
+
+        <!-- ============ BAŞVURU KILAVUZU ============ -->
+        <section class="ds-deck__slide" data-title="Bit Alanlarından Oluşan Yazmaç" data-section="Başvuru Kılavuzunu Okumak">
+          <p class="ds-deck__kicker">Başvuru Kılavuzunu Okumak · Adım adım</p>
+          <h2>Bit Alanlarından Oluşan Yazmaç</h2>
+          <p class="ds-deck__small">Bir yazmaç, bit alanlarından oluşan bir tablo olarak belgelenir. Kılavuzdaki bayrak yazmacı tablosu:</p>
+<pre class="c50-xs">UARTFR — UART Flag Register        offset 0x018, reset 0x90
+
+ Bit  Name   Type  Reset  Description
+   7  TXFE   RO      1    Transmit FIFO empty
+   6  RXFF   RO      0    Receive FIFO full
+   5  TXFF   RO      0    Transmit FIFO full
+   4  RXFE   RO      1    Receive FIFO empty
+   3  BUSY   RO      0    UART busy
+ 2:0  —      RO      0    Reserved</pre>
+          <div class="ds-deck__steps c50-steps c50-gap">
+            <div class="ds-deck__step"><svg class="ds-svg c50-at-1" viewBox="0 0 720 150" role="img" aria-label="0x018 ofsetindeki UART bayrak yazmacı UARTFR'nin bit alanları: bit 7 TXFE, bit 6 RXFF, bit 5 TXFF, bit 4 RXFE, bit 3 BUSY, bit 2-0 ayrılmış; reset değeri 0x90" style="max-width:700px"><text class="txt" x="360" y="16" text-anchor="middle" style="font-size:14px">UARTFR · ofset 0x018 · bütün bitler RO · reset 0x90</text><text class="lbl c50-mono" x="80.0" y="38" text-anchor="middle">7</text><rect class="box c50-s1" x="40" y="44" width="80" height="40"/><text class="txt c50-mono" x="80.0" y="69" text-anchor="middle" style="font-size:14px">TXFE</text><text class="txt c50-mono" x="80.0" y="108" text-anchor="middle">1</text><text class="lbl c50-mono" x="160.0" y="38" text-anchor="middle">6</text><rect class="box" x="120" y="44" width="80" height="40"/><text class="txt c50-mono" x="160.0" y="69" text-anchor="middle" style="font-size:14px">RXFF</text><text class="txt c50-mono" x="160.0" y="108" text-anchor="middle">0</text><text class="lbl c50-mono" x="240.0" y="38" text-anchor="middle">5</text><rect class="box c50-s2" x="200" y="44" width="80" height="40"/><text class="txt c50-mono" x="240.0" y="69" text-anchor="middle" style="font-size:14px">TXFF</text><text class="txt c50-mono" x="240.0" y="108" text-anchor="middle">0</text><text class="lbl c50-mono" x="320.0" y="38" text-anchor="middle">4</text><rect class="box c50-s3" x="280" y="44" width="80" height="40"/><text class="txt c50-mono" x="320.0" y="69" text-anchor="middle" style="font-size:14px">RXFE</text><text class="txt c50-mono" x="320.0" y="108" text-anchor="middle">1</text><text class="lbl c50-mono" x="400.0" y="38" text-anchor="middle">3</text><rect class="box c50-s4" x="360" y="44" width="80" height="40"/><text class="txt c50-mono" x="400.0" y="69" text-anchor="middle" style="font-size:14px">BUSY</text><text class="txt c50-mono" x="400.0" y="108" text-anchor="middle">0</text><text class="lbl c50-mono" x="560.0" y="38" text-anchor="middle">2:0</text><rect class="box-empty" x="440" y="44" width="240" height="40"/><text class="txt c50-mono" x="560.0" y="69" text-anchor="middle" style="font-size:14px">ayrılmış</text><text class="txt c50-mono" x="560.0" y="108" text-anchor="middle">000</text><text class="lbl" x="34" y="108" text-anchor="end">reset</text><text class="lbl" x="360" y="138" text-anchor="middle">1001 0000 = 0x90: reset sonrasında iki FIFO da boş</text></svg><p class="ds-deck__stepnote"><b>TXFE</b>, bit 7: gönderme FIFO'su boş. Reset değeri 1.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg c50-at-2" viewBox="0 0 720 150" role="img" aria-label="0x018 ofsetindeki UART bayrak yazmacı UARTFR'nin bit alanları: bit 7 TXFE, bit 6 RXFF, bit 5 TXFF, bit 4 RXFE, bit 3 BUSY, bit 2-0 ayrılmış; reset değeri 0x90" style="max-width:700px"><text class="txt" x="360" y="16" text-anchor="middle" style="font-size:14px">UARTFR · ofset 0x018 · bütün bitler RO · reset 0x90</text><text class="lbl c50-mono" x="80.0" y="38" text-anchor="middle">7</text><rect class="box c50-s1" x="40" y="44" width="80" height="40"/><text class="txt c50-mono" x="80.0" y="69" text-anchor="middle" style="font-size:14px">TXFE</text><text class="txt c50-mono" x="80.0" y="108" text-anchor="middle">1</text><text class="lbl c50-mono" x="160.0" y="38" text-anchor="middle">6</text><rect class="box" x="120" y="44" width="80" height="40"/><text class="txt c50-mono" x="160.0" y="69" text-anchor="middle" style="font-size:14px">RXFF</text><text class="txt c50-mono" x="160.0" y="108" text-anchor="middle">0</text><text class="lbl c50-mono" x="240.0" y="38" text-anchor="middle">5</text><rect class="box c50-s2" x="200" y="44" width="80" height="40"/><text class="txt c50-mono" x="240.0" y="69" text-anchor="middle" style="font-size:14px">TXFF</text><text class="txt c50-mono" x="240.0" y="108" text-anchor="middle">0</text><text class="lbl c50-mono" x="320.0" y="38" text-anchor="middle">4</text><rect class="box c50-s3" x="280" y="44" width="80" height="40"/><text class="txt c50-mono" x="320.0" y="69" text-anchor="middle" style="font-size:14px">RXFE</text><text class="txt c50-mono" x="320.0" y="108" text-anchor="middle">1</text><text class="lbl c50-mono" x="400.0" y="38" text-anchor="middle">3</text><rect class="box c50-s4" x="360" y="44" width="80" height="40"/><text class="txt c50-mono" x="400.0" y="69" text-anchor="middle" style="font-size:14px">BUSY</text><text class="txt c50-mono" x="400.0" y="108" text-anchor="middle">0</text><text class="lbl c50-mono" x="560.0" y="38" text-anchor="middle">2:0</text><rect class="box-empty" x="440" y="44" width="240" height="40"/><text class="txt c50-mono" x="560.0" y="69" text-anchor="middle" style="font-size:14px">ayrılmış</text><text class="txt c50-mono" x="560.0" y="108" text-anchor="middle">000</text><text class="lbl" x="34" y="108" text-anchor="end">reset</text><text class="lbl" x="360" y="138" text-anchor="middle">1001 0000 = 0x90: reset sonrasında iki FIFO da boş</text></svg><p class="ds-deck__stepnote"><b>TXFF</b>, bit 5: gönderme FIFO'su dolu. <code>uart_putc</code> bu bit 1 olduğu sürece bekler.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg c50-at-3" viewBox="0 0 720 150" role="img" aria-label="0x018 ofsetindeki UART bayrak yazmacı UARTFR'nin bit alanları: bit 7 TXFE, bit 6 RXFF, bit 5 TXFF, bit 4 RXFE, bit 3 BUSY, bit 2-0 ayrılmış; reset değeri 0x90" style="max-width:700px"><text class="txt" x="360" y="16" text-anchor="middle" style="font-size:14px">UARTFR · ofset 0x018 · bütün bitler RO · reset 0x90</text><text class="lbl c50-mono" x="80.0" y="38" text-anchor="middle">7</text><rect class="box c50-s1" x="40" y="44" width="80" height="40"/><text class="txt c50-mono" x="80.0" y="69" text-anchor="middle" style="font-size:14px">TXFE</text><text class="txt c50-mono" x="80.0" y="108" text-anchor="middle">1</text><text class="lbl c50-mono" x="160.0" y="38" text-anchor="middle">6</text><rect class="box" x="120" y="44" width="80" height="40"/><text class="txt c50-mono" x="160.0" y="69" text-anchor="middle" style="font-size:14px">RXFF</text><text class="txt c50-mono" x="160.0" y="108" text-anchor="middle">0</text><text class="lbl c50-mono" x="240.0" y="38" text-anchor="middle">5</text><rect class="box c50-s2" x="200" y="44" width="80" height="40"/><text class="txt c50-mono" x="240.0" y="69" text-anchor="middle" style="font-size:14px">TXFF</text><text class="txt c50-mono" x="240.0" y="108" text-anchor="middle">0</text><text class="lbl c50-mono" x="320.0" y="38" text-anchor="middle">4</text><rect class="box c50-s3" x="280" y="44" width="80" height="40"/><text class="txt c50-mono" x="320.0" y="69" text-anchor="middle" style="font-size:14px">RXFE</text><text class="txt c50-mono" x="320.0" y="108" text-anchor="middle">1</text><text class="lbl c50-mono" x="400.0" y="38" text-anchor="middle">3</text><rect class="box c50-s4" x="360" y="44" width="80" height="40"/><text class="txt c50-mono" x="400.0" y="69" text-anchor="middle" style="font-size:14px">BUSY</text><text class="txt c50-mono" x="400.0" y="108" text-anchor="middle">0</text><text class="lbl c50-mono" x="560.0" y="38" text-anchor="middle">2:0</text><rect class="box-empty" x="440" y="44" width="240" height="40"/><text class="txt c50-mono" x="560.0" y="69" text-anchor="middle" style="font-size:14px">ayrılmış</text><text class="txt c50-mono" x="560.0" y="108" text-anchor="middle">000</text><text class="lbl" x="34" y="108" text-anchor="end">reset</text><text class="lbl" x="360" y="138" text-anchor="middle">1001 0000 = 0x90: reset sonrasında iki FIFO da boş</text></svg><p class="ds-deck__stepnote"><b>RXFE</b>, bit 4: alma FIFO'su boş. Bu bit 1 olduğu sürece <code>uart_getc</code> false döndürür.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg c50-at-4" viewBox="0 0 720 150" role="img" aria-label="0x018 ofsetindeki UART bayrak yazmacı UARTFR'nin bit alanları: bit 7 TXFE, bit 6 RXFF, bit 5 TXFF, bit 4 RXFE, bit 3 BUSY, bit 2-0 ayrılmış; reset değeri 0x90" style="max-width:700px"><text class="txt" x="360" y="16" text-anchor="middle" style="font-size:14px">UARTFR · ofset 0x018 · bütün bitler RO · reset 0x90</text><text class="lbl c50-mono" x="80.0" y="38" text-anchor="middle">7</text><rect class="box c50-s1" x="40" y="44" width="80" height="40"/><text class="txt c50-mono" x="80.0" y="69" text-anchor="middle" style="font-size:14px">TXFE</text><text class="txt c50-mono" x="80.0" y="108" text-anchor="middle">1</text><text class="lbl c50-mono" x="160.0" y="38" text-anchor="middle">6</text><rect class="box" x="120" y="44" width="80" height="40"/><text class="txt c50-mono" x="160.0" y="69" text-anchor="middle" style="font-size:14px">RXFF</text><text class="txt c50-mono" x="160.0" y="108" text-anchor="middle">0</text><text class="lbl c50-mono" x="240.0" y="38" text-anchor="middle">5</text><rect class="box c50-s2" x="200" y="44" width="80" height="40"/><text class="txt c50-mono" x="240.0" y="69" text-anchor="middle" style="font-size:14px">TXFF</text><text class="txt c50-mono" x="240.0" y="108" text-anchor="middle">0</text><text class="lbl c50-mono" x="320.0" y="38" text-anchor="middle">4</text><rect class="box c50-s3" x="280" y="44" width="80" height="40"/><text class="txt c50-mono" x="320.0" y="69" text-anchor="middle" style="font-size:14px">RXFE</text><text class="txt c50-mono" x="320.0" y="108" text-anchor="middle">1</text><text class="lbl c50-mono" x="400.0" y="38" text-anchor="middle">3</text><rect class="box c50-s4" x="360" y="44" width="80" height="40"/><text class="txt c50-mono" x="400.0" y="69" text-anchor="middle" style="font-size:14px">BUSY</text><text class="txt c50-mono" x="400.0" y="108" text-anchor="middle">0</text><text class="lbl c50-mono" x="560.0" y="38" text-anchor="middle">2:0</text><rect class="box-empty" x="440" y="44" width="240" height="40"/><text class="txt c50-mono" x="560.0" y="69" text-anchor="middle" style="font-size:14px">ayrılmış</text><text class="txt c50-mono" x="560.0" y="108" text-anchor="middle">000</text><text class="lbl" x="34" y="108" text-anchor="end">reset</text><text class="lbl" x="360" y="138" text-anchor="middle">1001 0000 = 0x90: reset sonrasında iki FIFO da boş</text></svg><p class="ds-deck__stepnote"><b>BUSY</b>, bit 3: UART bitleri hâlâ dışarı kaydırıyor. <code>uart_flush</code> bu bit 1 olduğu sürece bekler.</p></div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Erişim Türleri" data-section="Başvuru Kılavuzunu Okumak">
+          <p class="ds-deck__kicker">Başvuru Kılavuzunu Okumak</p>
+          <h2>Erişim Türleri</h2>
+          <table class="ds-deck__table c50-tbl">
+            <thead><tr><th>Tür</th><th>Anlamı</th></tr></thead>
+            <tbody>
+              <tr><td>RO</td><td>Salt okunur; yazmalar yok sayılır</td></tr>
+              <tr><td>WO</td><td>Salt yazılır; okumalar tanımsızdır</td></tr>
+              <tr><td>RW</td><td>Okunur ve yazılır</td></tr>
+              <tr><td>W1C</td><td>Bire yazarak silme: 0 yazmak hiçbir şey yapmaz</td></tr>
+              <tr><td>RC</td><td>Okunarak silinir</td></tr>
+            </tbody>
+          </table>
+          <div class="ds-deck__grid ds-deck__grid--2 c50-gap">
+            <div class="ds-deck__card c50-c"><strong>W1C özel dikkat ister</strong>Bir bayrağı silmek için ona 1 yazılır. Olağan oku-değiştir-yaz kalıbı, yan etki olarak bekleyen diğer bütün bayrakları da silerdi.</div>
+            <div class="ds-deck__card c50-c"><strong>Ayrılmış bitler</strong>Genellikle korunmalıdır. Onlara sıfır yazmak belgelenmemiş davranışı değiştirebilir; oku-değiştir-yazın kullanılmasının öteki nedeni budur.</div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Oku-Değiştir-Yaz ve W1C" data-section="Başvuru Kılavuzunu Okumak">
+          <p class="ds-deck__kicker">Başvuru Kılavuzunu Okumak</p>
+          <h2>Oku-Değiştir-Yaz ve Kullanılmadığı Yer</h2>
+<pre class="c50-sm c50-wrap"><span class="cm">/* Read-modify-write: change one field, preserve the rest. */</span>
+<span class="kw">uint32_t</span> v = UART0-&gt;LCRH;       <span class="cm">/* read  */</span>
+v &amp;= ~LCRH_WLEN_MASK;           <span class="cm">/* clear the field */</span>
+v |= LCRH_WLEN_8;               <span class="cm">/* set the new value */</span>
+UART0-&gt;LCRH = v;                <span class="cm">/* write */</span>
+
+<span class="cm">/* Write-one-to-clear: do NOT read-modify-write. */</span>
+UART0-&gt;ICR = ICR_RXIC;          <span class="cm">/* clears only this flag; ICR (0x044) is past the members shown above */</span></pre>
+          <div class="ds-deck__grid ds-deck__grid--2 c50-gap">
+            <div class="ds-deck__card c50-c"><strong>Olağan yazmaç</strong>Bir kez okunur, alan <code>&amp; ~mask</code> ile silinir, yeni değer <code>|</code> ile konur, bir kez yazılır. Diğer her bit olduğu gibi geri yazılır.</div>
+            <div class="ds-deck__card c50-c"><strong>W1C yazmaç</strong>Yalnızca silinmek istenen bit yazılır. Diğer her konumdaki 0, o bayraklara dokunmaz.</div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Oku-Değiştir-Yaz: Kod İzleme" data-section="Başvuru Kılavuzunu Okumak">
+          <p class="ds-deck__kicker">Başvuru Kılavuzunu Okumak · Adım adım kod izleme</p>
+          <h2>Oku-Değiştir-Yaz: Kod İzleme</h2>
+          <div class="ds-trace ds-trace--top c50-trace">
+            <div class="ds-deck__steps">
+              <div class="ds-deck__step" data-line="10" data-vars="LCRH=0x22; lcrh=0x22" data-out=""><svg class="ds-svg" viewBox="0 0 600 92" role="img" aria-label="LCRH değerinin bitleri ve SPS, WLEN, FEN, STP2, EPS, PEN, BRK alan adları; değişen bitler vurgulanmış" style="max-width:540px"><text class="lbl c50-mono" x="107.0" y="12" text-anchor="middle" style="font-size:11px">7</text><rect class="box" x="80" y="18" width="54" height="34"/><text class="txt c50-mono" x="107.0" y="41" text-anchor="middle">0</text><text class="lbl c50-mono" x="161.0" y="12" text-anchor="middle" style="font-size:11px">6</text><rect class="box" x="134" y="18" width="54" height="34"/><text class="txt c50-mono" x="161.0" y="41" text-anchor="middle">0</text><text class="lbl c50-mono" x="215.0" y="12" text-anchor="middle" style="font-size:11px">5</text><rect class="box" x="188" y="18" width="54" height="34"/><text class="txt c50-mono" x="215.0" y="41" text-anchor="middle">1</text><text class="lbl c50-mono" x="269.0" y="12" text-anchor="middle" style="font-size:11px">4</text><rect class="box" x="242" y="18" width="54" height="34"/><text class="txt c50-mono" x="269.0" y="41" text-anchor="middle">0</text><text class="lbl c50-mono" x="323.0" y="12" text-anchor="middle" style="font-size:11px">3</text><rect class="box" x="296" y="18" width="54" height="34"/><text class="txt c50-mono" x="323.0" y="41" text-anchor="middle">0</text><text class="lbl c50-mono" x="377.0" y="12" text-anchor="middle" style="font-size:11px">2</text><rect class="box" x="350" y="18" width="54" height="34"/><text class="txt c50-mono" x="377.0" y="41" text-anchor="middle">0</text><text class="lbl c50-mono" x="431.0" y="12" text-anchor="middle" style="font-size:11px">1</text><rect class="box" x="404" y="18" width="54" height="34"/><text class="txt c50-mono" x="431.0" y="41" text-anchor="middle">1</text><text class="lbl c50-mono" x="485.0" y="12" text-anchor="middle" style="font-size:11px">0</text><rect class="box" x="458" y="18" width="54" height="34"/><text class="txt c50-mono" x="485.0" y="41" text-anchor="middle">0</text><text class="lbl c50-mono" x="107.0" y="72" text-anchor="middle" style="font-size:12px">SPS</text><text class="lbl c50-mono" x="188.0" y="72" text-anchor="middle" style="font-size:12px">WLEN</text><path class="axis" d="M138 58 L138 62 L238 62 L238 58"/><text class="lbl c50-mono" x="269.0" y="72" text-anchor="middle" style="font-size:12px">FEN</text><text class="lbl c50-mono" x="323.0" y="72" text-anchor="middle" style="font-size:12px">STP2</text><text class="lbl c50-mono" x="377.0" y="72" text-anchor="middle" style="font-size:12px">EPS</text><text class="lbl c50-mono" x="431.0" y="72" text-anchor="middle" style="font-size:12px">PEN</text><text class="lbl c50-mono" x="485.0" y="72" text-anchor="middle" style="font-size:12px">BRK</text><text class="txt c50-mono" x="72" y="41" text-anchor="end" style="font-size:14px">lcrh</text><text class="txt c50-mono" x="520" y="41" style="font-size:14px">0x22</text><text class="lbl" x="300" y="89" text-anchor="middle" style="font-size:11.5px">WLEN: 00 = 5 bit, 01 = 6, 10 = 7, 11 = 8 veri biti</text></svg><p class="ds-deck__stepnote">Yazmaç bir kez okunup yerel değişkene alınır. 0x22: WLEN = 01 (6 veri biti) ve PEN (eşlik) bitleri 1.</p></div>
+              <div class="ds-deck__step" data-line="11" data-vars="LCRH=0x22; lcrh=0x22" data-out="read  : 0x22\n"><svg class="ds-svg" viewBox="0 0 600 92" role="img" aria-label="LCRH değerinin bitleri ve SPS, WLEN, FEN, STP2, EPS, PEN, BRK alan adları; değişen bitler vurgulanmış" style="max-width:540px"><text class="lbl c50-mono" x="107.0" y="12" text-anchor="middle" style="font-size:11px">7</text><rect class="box" x="80" y="18" width="54" height="34"/><text class="txt c50-mono" x="107.0" y="41" text-anchor="middle">0</text><text class="lbl c50-mono" x="161.0" y="12" text-anchor="middle" style="font-size:11px">6</text><rect class="box" x="134" y="18" width="54" height="34"/><text class="txt c50-mono" x="161.0" y="41" text-anchor="middle">0</text><text class="lbl c50-mono" x="215.0" y="12" text-anchor="middle" style="font-size:11px">5</text><rect class="box" x="188" y="18" width="54" height="34"/><text class="txt c50-mono" x="215.0" y="41" text-anchor="middle">1</text><text class="lbl c50-mono" x="269.0" y="12" text-anchor="middle" style="font-size:11px">4</text><rect class="box" x="242" y="18" width="54" height="34"/><text class="txt c50-mono" x="269.0" y="41" text-anchor="middle">0</text><text class="lbl c50-mono" x="323.0" y="12" text-anchor="middle" style="font-size:11px">3</text><rect class="box" x="296" y="18" width="54" height="34"/><text class="txt c50-mono" x="323.0" y="41" text-anchor="middle">0</text><text class="lbl c50-mono" x="377.0" y="12" text-anchor="middle" style="font-size:11px">2</text><rect class="box" x="350" y="18" width="54" height="34"/><text class="txt c50-mono" x="377.0" y="41" text-anchor="middle">0</text><text class="lbl c50-mono" x="431.0" y="12" text-anchor="middle" style="font-size:11px">1</text><rect class="box" x="404" y="18" width="54" height="34"/><text class="txt c50-mono" x="431.0" y="41" text-anchor="middle">1</text><text class="lbl c50-mono" x="485.0" y="12" text-anchor="middle" style="font-size:11px">0</text><rect class="box" x="458" y="18" width="54" height="34"/><text class="txt c50-mono" x="485.0" y="41" text-anchor="middle">0</text><text class="lbl c50-mono" x="107.0" y="72" text-anchor="middle" style="font-size:12px">SPS</text><text class="lbl c50-mono" x="188.0" y="72" text-anchor="middle" style="font-size:12px">WLEN</text><path class="axis" d="M138 58 L138 62 L238 62 L238 58"/><text class="lbl c50-mono" x="269.0" y="72" text-anchor="middle" style="font-size:12px">FEN</text><text class="lbl c50-mono" x="323.0" y="72" text-anchor="middle" style="font-size:12px">STP2</text><text class="lbl c50-mono" x="377.0" y="72" text-anchor="middle" style="font-size:12px">EPS</text><text class="lbl c50-mono" x="431.0" y="72" text-anchor="middle" style="font-size:12px">PEN</text><text class="lbl c50-mono" x="485.0" y="72" text-anchor="middle" style="font-size:12px">BRK</text><text class="txt c50-mono" x="72" y="41" text-anchor="end" style="font-size:14px">lcrh</text><text class="txt c50-mono" x="520" y="41" style="font-size:14px">0x22</text><text class="lbl" x="300" y="89" text-anchor="middle" style="font-size:11.5px">WLEN: 00 = 5 bit, 01 = 6, 10 = 7, 11 = 8 veri biti</text></svg><p class="ds-deck__stepnote">Okunan değer yazdırılır.</p></div>
+              <div class="ds-deck__step" data-line="12" data-vars="LCRH=0x22; lcrh=0x02" data-out="read  : 0x22\n"><svg class="ds-svg" viewBox="0 0 600 92" role="img" aria-label="LCRH değerinin bitleri ve SPS, WLEN, FEN, STP2, EPS, PEN, BRK alan adları; değişen bitler vurgulanmış" style="max-width:540px"><text class="lbl c50-mono" x="107.0" y="12" text-anchor="middle" style="font-size:11px">7</text><rect class="box" x="80" y="18" width="54" height="34"/><text class="txt c50-mono" x="107.0" y="41" text-anchor="middle">0</text><text class="lbl c50-mono" x="161.0" y="12" text-anchor="middle" style="font-size:11px">6</text><rect class="box" x="134" y="18" width="54" height="34"/><text class="txt c50-mono" x="161.0" y="41" text-anchor="middle">0</text><text class="lbl c50-mono" x="215.0" y="12" text-anchor="middle" style="font-size:11px">5</text><rect class="box c50-hot" x="188" y="18" width="54" height="34"/><text class="txt c50-mono" x="215.0" y="41" text-anchor="middle">0</text><text class="lbl c50-mono" x="269.0" y="12" text-anchor="middle" style="font-size:11px">4</text><rect class="box" x="242" y="18" width="54" height="34"/><text class="txt c50-mono" x="269.0" y="41" text-anchor="middle">0</text><text class="lbl c50-mono" x="323.0" y="12" text-anchor="middle" style="font-size:11px">3</text><rect class="box" x="296" y="18" width="54" height="34"/><text class="txt c50-mono" x="323.0" y="41" text-anchor="middle">0</text><text class="lbl c50-mono" x="377.0" y="12" text-anchor="middle" style="font-size:11px">2</text><rect class="box" x="350" y="18" width="54" height="34"/><text class="txt c50-mono" x="377.0" y="41" text-anchor="middle">0</text><text class="lbl c50-mono" x="431.0" y="12" text-anchor="middle" style="font-size:11px">1</text><rect class="box" x="404" y="18" width="54" height="34"/><text class="txt c50-mono" x="431.0" y="41" text-anchor="middle">1</text><text class="lbl c50-mono" x="485.0" y="12" text-anchor="middle" style="font-size:11px">0</text><rect class="box" x="458" y="18" width="54" height="34"/><text class="txt c50-mono" x="485.0" y="41" text-anchor="middle">0</text><text class="lbl c50-mono" x="107.0" y="72" text-anchor="middle" style="font-size:12px">SPS</text><text class="lbl c50-mono" x="188.0" y="72" text-anchor="middle" style="font-size:12px">WLEN</text><path class="axis" d="M138 58 L138 62 L238 62 L238 58"/><text class="lbl c50-mono" x="269.0" y="72" text-anchor="middle" style="font-size:12px">FEN</text><text class="lbl c50-mono" x="323.0" y="72" text-anchor="middle" style="font-size:12px">STP2</text><text class="lbl c50-mono" x="377.0" y="72" text-anchor="middle" style="font-size:12px">EPS</text><text class="lbl c50-mono" x="431.0" y="72" text-anchor="middle" style="font-size:12px">PEN</text><text class="lbl c50-mono" x="485.0" y="72" text-anchor="middle" style="font-size:12px">BRK</text><text class="txt c50-mono" x="72" y="41" text-anchor="end" style="font-size:14px">lcrh</text><text class="txt c50-mono" x="520" y="41" style="font-size:14px">0x02</text><text class="lbl" x="300" y="89" text-anchor="middle" style="font-size:11.5px">WLEN: 00 = 5 bit, 01 = 6, 10 = 7, 11 = 8 veri biti</text></svg><p class="ds-deck__stepnote"><code>&amp;= ~LCRH_WLEN_MASK</code> yalnızca 6:5 bitlerini siler. Bit 1 (PEN) olduğu gibi kalır.</p></div>
+              <div class="ds-deck__step" data-line="13" data-vars="LCRH=0x22; lcrh=0x02" data-out="read  : 0x22\nclear : 0x02\n"><svg class="ds-svg" viewBox="0 0 600 92" role="img" aria-label="LCRH değerinin bitleri ve SPS, WLEN, FEN, STP2, EPS, PEN, BRK alan adları; değişen bitler vurgulanmış" style="max-width:540px"><text class="lbl c50-mono" x="107.0" y="12" text-anchor="middle" style="font-size:11px">7</text><rect class="box" x="80" y="18" width="54" height="34"/><text class="txt c50-mono" x="107.0" y="41" text-anchor="middle">0</text><text class="lbl c50-mono" x="161.0" y="12" text-anchor="middle" style="font-size:11px">6</text><rect class="box" x="134" y="18" width="54" height="34"/><text class="txt c50-mono" x="161.0" y="41" text-anchor="middle">0</text><text class="lbl c50-mono" x="215.0" y="12" text-anchor="middle" style="font-size:11px">5</text><rect class="box" x="188" y="18" width="54" height="34"/><text class="txt c50-mono" x="215.0" y="41" text-anchor="middle">0</text><text class="lbl c50-mono" x="269.0" y="12" text-anchor="middle" style="font-size:11px">4</text><rect class="box" x="242" y="18" width="54" height="34"/><text class="txt c50-mono" x="269.0" y="41" text-anchor="middle">0</text><text class="lbl c50-mono" x="323.0" y="12" text-anchor="middle" style="font-size:11px">3</text><rect class="box" x="296" y="18" width="54" height="34"/><text class="txt c50-mono" x="323.0" y="41" text-anchor="middle">0</text><text class="lbl c50-mono" x="377.0" y="12" text-anchor="middle" style="font-size:11px">2</text><rect class="box" x="350" y="18" width="54" height="34"/><text class="txt c50-mono" x="377.0" y="41" text-anchor="middle">0</text><text class="lbl c50-mono" x="431.0" y="12" text-anchor="middle" style="font-size:11px">1</text><rect class="box" x="404" y="18" width="54" height="34"/><text class="txt c50-mono" x="431.0" y="41" text-anchor="middle">1</text><text class="lbl c50-mono" x="485.0" y="12" text-anchor="middle" style="font-size:11px">0</text><rect class="box" x="458" y="18" width="54" height="34"/><text class="txt c50-mono" x="485.0" y="41" text-anchor="middle">0</text><text class="lbl c50-mono" x="107.0" y="72" text-anchor="middle" style="font-size:12px">SPS</text><text class="lbl c50-mono" x="188.0" y="72" text-anchor="middle" style="font-size:12px">WLEN</text><path class="axis" d="M138 58 L138 62 L238 62 L238 58"/><text class="lbl c50-mono" x="269.0" y="72" text-anchor="middle" style="font-size:12px">FEN</text><text class="lbl c50-mono" x="323.0" y="72" text-anchor="middle" style="font-size:12px">STP2</text><text class="lbl c50-mono" x="377.0" y="72" text-anchor="middle" style="font-size:12px">EPS</text><text class="lbl c50-mono" x="431.0" y="72" text-anchor="middle" style="font-size:12px">PEN</text><text class="lbl c50-mono" x="485.0" y="72" text-anchor="middle" style="font-size:12px">BRK</text><text class="txt c50-mono" x="72" y="41" text-anchor="end" style="font-size:14px">lcrh</text><text class="txt c50-mono" x="520" y="41" style="font-size:14px">0x02</text><text class="lbl" x="300" y="89" text-anchor="middle" style="font-size:11.5px">WLEN: 00 = 5 bit, 01 = 6, 10 = 7, 11 = 8 veri biti</text></svg><p class="ds-deck__stepnote">Alan artık 00'dır. Yazmacın kendisi henüz değişmedi.</p></div>
+              <div class="ds-deck__step" data-line="14" data-vars="LCRH=0x22; lcrh=0x72" data-out="read  : 0x22\nclear : 0x02\n"><svg class="ds-svg" viewBox="0 0 600 92" role="img" aria-label="LCRH değerinin bitleri ve SPS, WLEN, FEN, STP2, EPS, PEN, BRK alan adları; değişen bitler vurgulanmış" style="max-width:540px"><text class="lbl c50-mono" x="107.0" y="12" text-anchor="middle" style="font-size:11px">7</text><rect class="box" x="80" y="18" width="54" height="34"/><text class="txt c50-mono" x="107.0" y="41" text-anchor="middle">0</text><text class="lbl c50-mono" x="161.0" y="12" text-anchor="middle" style="font-size:11px">6</text><rect class="box c50-hot" x="134" y="18" width="54" height="34"/><text class="txt c50-mono" x="161.0" y="41" text-anchor="middle">1</text><text class="lbl c50-mono" x="215.0" y="12" text-anchor="middle" style="font-size:11px">5</text><rect class="box c50-hot" x="188" y="18" width="54" height="34"/><text class="txt c50-mono" x="215.0" y="41" text-anchor="middle">1</text><text class="lbl c50-mono" x="269.0" y="12" text-anchor="middle" style="font-size:11px">4</text><rect class="box c50-hot" x="242" y="18" width="54" height="34"/><text class="txt c50-mono" x="269.0" y="41" text-anchor="middle">1</text><text class="lbl c50-mono" x="323.0" y="12" text-anchor="middle" style="font-size:11px">3</text><rect class="box" x="296" y="18" width="54" height="34"/><text class="txt c50-mono" x="323.0" y="41" text-anchor="middle">0</text><text class="lbl c50-mono" x="377.0" y="12" text-anchor="middle" style="font-size:11px">2</text><rect class="box" x="350" y="18" width="54" height="34"/><text class="txt c50-mono" x="377.0" y="41" text-anchor="middle">0</text><text class="lbl c50-mono" x="431.0" y="12" text-anchor="middle" style="font-size:11px">1</text><rect class="box" x="404" y="18" width="54" height="34"/><text class="txt c50-mono" x="431.0" y="41" text-anchor="middle">1</text><text class="lbl c50-mono" x="485.0" y="12" text-anchor="middle" style="font-size:11px">0</text><rect class="box" x="458" y="18" width="54" height="34"/><text class="txt c50-mono" x="485.0" y="41" text-anchor="middle">0</text><text class="lbl c50-mono" x="107.0" y="72" text-anchor="middle" style="font-size:12px">SPS</text><text class="lbl c50-mono" x="188.0" y="72" text-anchor="middle" style="font-size:12px">WLEN</text><path class="axis" d="M138 58 L138 62 L238 62 L238 58"/><text class="lbl c50-mono" x="269.0" y="72" text-anchor="middle" style="font-size:12px">FEN</text><text class="lbl c50-mono" x="323.0" y="72" text-anchor="middle" style="font-size:12px">STP2</text><text class="lbl c50-mono" x="377.0" y="72" text-anchor="middle" style="font-size:12px">EPS</text><text class="lbl c50-mono" x="431.0" y="72" text-anchor="middle" style="font-size:12px">PEN</text><text class="lbl c50-mono" x="485.0" y="72" text-anchor="middle" style="font-size:12px">BRK</text><text class="txt c50-mono" x="72" y="41" text-anchor="end" style="font-size:14px">lcrh</text><text class="txt c50-mono" x="520" y="41" style="font-size:14px">0x72</text><text class="lbl" x="300" y="89" text-anchor="middle" style="font-size:11.5px">WLEN: 00 = 5 bit, 01 = 6, 10 = 7, 11 = 8 veri biti</text></svg><p class="ds-deck__stepnote"><code>|=</code> WLEN'i 11 yapar (8 veri biti) ve FEN'i (FIFO'lar) açar.</p></div>
+              <div class="ds-deck__step" data-line="15" data-vars="LCRH=0x22; lcrh=0x72" data-out="read  : 0x22\nclear : 0x02\nset   : 0x72\n"><svg class="ds-svg" viewBox="0 0 600 92" role="img" aria-label="LCRH değerinin bitleri ve SPS, WLEN, FEN, STP2, EPS, PEN, BRK alan adları; değişen bitler vurgulanmış" style="max-width:540px"><text class="lbl c50-mono" x="107.0" y="12" text-anchor="middle" style="font-size:11px">7</text><rect class="box" x="80" y="18" width="54" height="34"/><text class="txt c50-mono" x="107.0" y="41" text-anchor="middle">0</text><text class="lbl c50-mono" x="161.0" y="12" text-anchor="middle" style="font-size:11px">6</text><rect class="box" x="134" y="18" width="54" height="34"/><text class="txt c50-mono" x="161.0" y="41" text-anchor="middle">1</text><text class="lbl c50-mono" x="215.0" y="12" text-anchor="middle" style="font-size:11px">5</text><rect class="box" x="188" y="18" width="54" height="34"/><text class="txt c50-mono" x="215.0" y="41" text-anchor="middle">1</text><text class="lbl c50-mono" x="269.0" y="12" text-anchor="middle" style="font-size:11px">4</text><rect class="box" x="242" y="18" width="54" height="34"/><text class="txt c50-mono" x="269.0" y="41" text-anchor="middle">1</text><text class="lbl c50-mono" x="323.0" y="12" text-anchor="middle" style="font-size:11px">3</text><rect class="box" x="296" y="18" width="54" height="34"/><text class="txt c50-mono" x="323.0" y="41" text-anchor="middle">0</text><text class="lbl c50-mono" x="377.0" y="12" text-anchor="middle" style="font-size:11px">2</text><rect class="box" x="350" y="18" width="54" height="34"/><text class="txt c50-mono" x="377.0" y="41" text-anchor="middle">0</text><text class="lbl c50-mono" x="431.0" y="12" text-anchor="middle" style="font-size:11px">1</text><rect class="box" x="404" y="18" width="54" height="34"/><text class="txt c50-mono" x="431.0" y="41" text-anchor="middle">1</text><text class="lbl c50-mono" x="485.0" y="12" text-anchor="middle" style="font-size:11px">0</text><rect class="box" x="458" y="18" width="54" height="34"/><text class="txt c50-mono" x="485.0" y="41" text-anchor="middle">0</text><text class="lbl c50-mono" x="107.0" y="72" text-anchor="middle" style="font-size:12px">SPS</text><text class="lbl c50-mono" x="188.0" y="72" text-anchor="middle" style="font-size:12px">WLEN</text><path class="axis" d="M138 58 L138 62 L238 62 L238 58"/><text class="lbl c50-mono" x="269.0" y="72" text-anchor="middle" style="font-size:12px">FEN</text><text class="lbl c50-mono" x="323.0" y="72" text-anchor="middle" style="font-size:12px">STP2</text><text class="lbl c50-mono" x="377.0" y="72" text-anchor="middle" style="font-size:12px">EPS</text><text class="lbl c50-mono" x="431.0" y="72" text-anchor="middle" style="font-size:12px">PEN</text><text class="lbl c50-mono" x="485.0" y="72" text-anchor="middle" style="font-size:12px">BRK</text><text class="txt c50-mono" x="72" y="41" text-anchor="end" style="font-size:14px">lcrh</text><text class="txt c50-mono" x="520" y="41" style="font-size:14px">0x72</text><text class="lbl" x="300" y="89" text-anchor="middle" style="font-size:11.5px">WLEN: 00 = 5 bit, 01 = 6, 10 = 7, 11 = 8 veri biti</text></svg><p class="ds-deck__stepnote">Bütün değişiklikler yerel kopyada yapıldı.</p></div>
+              <div class="ds-deck__step" data-line="16" data-vars="LCRH=0x72; lcrh=0x72" data-out="read  : 0x22\nclear : 0x02\nset   : 0x72\n"><svg class="ds-svg" viewBox="0 0 600 92" role="img" aria-label="LCRH değerinin bitleri ve SPS, WLEN, FEN, STP2, EPS, PEN, BRK alan adları; değişen bitler vurgulanmış" style="max-width:540px"><text class="lbl c50-mono" x="107.0" y="12" text-anchor="middle" style="font-size:11px">7</text><rect class="box" x="80" y="18" width="54" height="34"/><text class="txt c50-mono" x="107.0" y="41" text-anchor="middle">0</text><text class="lbl c50-mono" x="161.0" y="12" text-anchor="middle" style="font-size:11px">6</text><rect class="box c50-hot" x="134" y="18" width="54" height="34"/><text class="txt c50-mono" x="161.0" y="41" text-anchor="middle">1</text><text class="lbl c50-mono" x="215.0" y="12" text-anchor="middle" style="font-size:11px">5</text><rect class="box" x="188" y="18" width="54" height="34"/><text class="txt c50-mono" x="215.0" y="41" text-anchor="middle">1</text><text class="lbl c50-mono" x="269.0" y="12" text-anchor="middle" style="font-size:11px">4</text><rect class="box c50-hot" x="242" y="18" width="54" height="34"/><text class="txt c50-mono" x="269.0" y="41" text-anchor="middle">1</text><text class="lbl c50-mono" x="323.0" y="12" text-anchor="middle" style="font-size:11px">3</text><rect class="box" x="296" y="18" width="54" height="34"/><text class="txt c50-mono" x="323.0" y="41" text-anchor="middle">0</text><text class="lbl c50-mono" x="377.0" y="12" text-anchor="middle" style="font-size:11px">2</text><rect class="box" x="350" y="18" width="54" height="34"/><text class="txt c50-mono" x="377.0" y="41" text-anchor="middle">0</text><text class="lbl c50-mono" x="431.0" y="12" text-anchor="middle" style="font-size:11px">1</text><rect class="box" x="404" y="18" width="54" height="34"/><text class="txt c50-mono" x="431.0" y="41" text-anchor="middle">1</text><text class="lbl c50-mono" x="485.0" y="12" text-anchor="middle" style="font-size:11px">0</text><rect class="box" x="458" y="18" width="54" height="34"/><text class="txt c50-mono" x="485.0" y="41" text-anchor="middle">0</text><text class="lbl c50-mono" x="107.0" y="72" text-anchor="middle" style="font-size:12px">SPS</text><text class="lbl c50-mono" x="188.0" y="72" text-anchor="middle" style="font-size:12px">WLEN</text><path class="axis" d="M138 58 L138 62 L238 62 L238 58"/><text class="lbl c50-mono" x="269.0" y="72" text-anchor="middle" style="font-size:12px">FEN</text><text class="lbl c50-mono" x="323.0" y="72" text-anchor="middle" style="font-size:12px">STP2</text><text class="lbl c50-mono" x="377.0" y="72" text-anchor="middle" style="font-size:12px">EPS</text><text class="lbl c50-mono" x="431.0" y="72" text-anchor="middle" style="font-size:12px">PEN</text><text class="lbl c50-mono" x="485.0" y="72" text-anchor="middle" style="font-size:12px">BRK</text><text class="txt c50-mono" x="72" y="41" text-anchor="end" style="font-size:14px">LCRH</text><text class="txt c50-mono" x="520" y="41" style="font-size:14px">0x72</text><text class="lbl" x="300" y="89" text-anchor="middle" style="font-size:11.5px">WLEN: 00 = 5 bit, 01 = 6, 10 = 7, 11 = 8 veri biti</text></svg><p class="ds-deck__stepnote">Yazmaca tek bir yazma yapılır. 0x22 ile karşılaştırıldığında yalnızca WLEN ve FEN değişti; PEN korundu.</p></div>
+              <div class="ds-deck__step" data-line="17" data-vars="LCRH=0x72; lcrh=0x72" data-out="read  : 0x22\nclear : 0x02\nset   : 0x72\nLCRH  : 0x72\n"><svg class="ds-svg" viewBox="0 0 600 92" role="img" aria-label="LCRH değerinin bitleri ve SPS, WLEN, FEN, STP2, EPS, PEN, BRK alan adları; değişen bitler vurgulanmış" style="max-width:540px"><text class="lbl c50-mono" x="107.0" y="12" text-anchor="middle" style="font-size:11px">7</text><rect class="box" x="80" y="18" width="54" height="34"/><text class="txt c50-mono" x="107.0" y="41" text-anchor="middle">0</text><text class="lbl c50-mono" x="161.0" y="12" text-anchor="middle" style="font-size:11px">6</text><rect class="box" x="134" y="18" width="54" height="34"/><text class="txt c50-mono" x="161.0" y="41" text-anchor="middle">1</text><text class="lbl c50-mono" x="215.0" y="12" text-anchor="middle" style="font-size:11px">5</text><rect class="box" x="188" y="18" width="54" height="34"/><text class="txt c50-mono" x="215.0" y="41" text-anchor="middle">1</text><text class="lbl c50-mono" x="269.0" y="12" text-anchor="middle" style="font-size:11px">4</text><rect class="box" x="242" y="18" width="54" height="34"/><text class="txt c50-mono" x="269.0" y="41" text-anchor="middle">1</text><text class="lbl c50-mono" x="323.0" y="12" text-anchor="middle" style="font-size:11px">3</text><rect class="box" x="296" y="18" width="54" height="34"/><text class="txt c50-mono" x="323.0" y="41" text-anchor="middle">0</text><text class="lbl c50-mono" x="377.0" y="12" text-anchor="middle" style="font-size:11px">2</text><rect class="box" x="350" y="18" width="54" height="34"/><text class="txt c50-mono" x="377.0" y="41" text-anchor="middle">0</text><text class="lbl c50-mono" x="431.0" y="12" text-anchor="middle" style="font-size:11px">1</text><rect class="box" x="404" y="18" width="54" height="34"/><text class="txt c50-mono" x="431.0" y="41" text-anchor="middle">1</text><text class="lbl c50-mono" x="485.0" y="12" text-anchor="middle" style="font-size:11px">0</text><rect class="box" x="458" y="18" width="54" height="34"/><text class="txt c50-mono" x="485.0" y="41" text-anchor="middle">0</text><text class="lbl c50-mono" x="107.0" y="72" text-anchor="middle" style="font-size:12px">SPS</text><text class="lbl c50-mono" x="188.0" y="72" text-anchor="middle" style="font-size:12px">WLEN</text><path class="axis" d="M138 58 L138 62 L238 62 L238 58"/><text class="lbl c50-mono" x="269.0" y="72" text-anchor="middle" style="font-size:12px">FEN</text><text class="lbl c50-mono" x="323.0" y="72" text-anchor="middle" style="font-size:12px">STP2</text><text class="lbl c50-mono" x="377.0" y="72" text-anchor="middle" style="font-size:12px">EPS</text><text class="lbl c50-mono" x="431.0" y="72" text-anchor="middle" style="font-size:12px">PEN</text><text class="lbl c50-mono" x="485.0" y="72" text-anchor="middle" style="font-size:12px">BRK</text><text class="txt c50-mono" x="72" y="41" text-anchor="end" style="font-size:14px">LCRH</text><text class="txt c50-mono" x="520" y="41" style="font-size:14px">0x72</text><text class="lbl" x="300" y="89" text-anchor="middle" style="font-size:11.5px">WLEN: 00 = 5 bit, 01 = 6, 10 = 7, 11 = 8 veri biti</text></svg><p class="ds-deck__stepnote">Yazmaç yeniden okunduğunda yeni değer görülür.</p></div>
+            </div>
+<pre class="ds-trace__code"><span class="kw">#include</span> &lt;stdio.h&gt;
+<span class="kw">#include</span> &lt;stdint.h&gt;
+<span class="kw">#define</span> LCRH_FEN        (1u &lt;&lt; 4)
+<span class="kw">#define</span> LCRH_WLEN_MASK  (3u &lt;&lt; 5)
+<span class="kw">#define</span> LCRH_WLEN_8     (3u &lt;&lt; 5)
+<span class="kw">static</span> <span class="kw">volatile</span> <span class="kw">uint32_t</span> LCRH = 0x22;   <span class="cm">/* plays UART0-&gt;LCRH */</span>
+
+<span class="kw">int</span> main(<span class="kw">void</span>)
+{
+    <span class="kw">uint32_t</span> lcrh = LCRH;               <span class="cm">/* read */</span>
+    printf("read  : 0x%02X\n", (<span class="kw">unsigned</span>)lcrh);
+    lcrh &amp;= ~LCRH_WLEN_MASK;            <span class="cm">/* clear the field */</span>
+    printf("clear : 0x%02X\n", (<span class="kw">unsigned</span>)lcrh);
+    lcrh |= LCRH_WLEN_8 | LCRH_FEN;     <span class="cm">/* set the new value */</span>
+    printf("set   : 0x%02X\n", (<span class="kw">unsigned</span>)lcrh);
+    LCRH = lcrh;                        <span class="cm">/* write */</span>
+    printf("LCRH  : 0x%02X\n", (<span class="kw">unsigned</span>)LCRH);
+    <span class="kw">return</span> 0;
+}</pre>
+            <div class="ds-trace__col">
+              <div class="ds-trace__vars"></div><div class="ds-trace__out"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ ÇALIŞILMIŞ ÖRNEK ============ -->
+        <section class="ds-deck__slide" data-title="uart.c: Bindirme" data-section="Çalışılmış Örnek">
+          <p class="ds-deck__kicker">Çalışılmış Örnek: UART Sürücüsü</p>
+          <h2><code>uart.c</code>: Yazmaç Bindirmesi</h2>
+          <p class="ds-deck__small">49. haftanın QEMU düzeneği üzerine kuruludur: bağlayıcı betiği ve başlangıç kodu aynıdır; <code>uart.c</code> yeni bir dosyadır, <code>main.c</code> baştan yazılmıştır.</p>
+<pre class="c50-xs"><span class="cm">/* ---------- register overlay ---------- */</span>
+
+<span class="kw">typedef</span> <span class="kw">struct</span> {
+    <span class="kw">volatile</span> <span class="kw">uint32_t</span> DR;          <span class="cm">/* 0x000 data                */</span>
+    <span class="kw">volatile</span> <span class="kw">uint32_t</span> RSR_ECR;     <span class="cm">/* 0x004 receive status      */</span>
+    <span class="kw">uint32_t</span> reserved0[4];
+    <span class="kw">volatile</span> <span class="kw">uint32_t</span> FR;          <span class="cm">/* 0x018 flags               */</span>
+    <span class="kw">uint32_t</span> reserved1;
+    <span class="kw">volatile</span> <span class="kw">uint32_t</span> ILPR;        <span class="cm">/* 0x020                     */</span>
+    <span class="kw">volatile</span> <span class="kw">uint32_t</span> IBRD;        <span class="cm">/* 0x024 baud, integer part  */</span>
+    <span class="kw">volatile</span> <span class="kw">uint32_t</span> FBRD;        <span class="cm">/* 0x028 baud, fraction      */</span>
+    <span class="kw">volatile</span> <span class="kw">uint32_t</span> LCRH;        <span class="cm">/* 0x02C line control        */</span>
+    <span class="kw">volatile</span> <span class="kw">uint32_t</span> CTL;         <span class="cm">/* 0x030 control             */</span>
+    <span class="kw">volatile</span> <span class="kw">uint32_t</span> IFLS;        <span class="cm">/* 0x034                     */</span>
+    <span class="kw">volatile</span> <span class="kw">uint32_t</span> IM;          <span class="cm">/* 0x038 interrupt mask      */</span>
+    <span class="kw">volatile</span> <span class="kw">uint32_t</span> RIS;         <span class="cm">/* 0x03C raw interrupt status*/</span>
+    <span class="kw">volatile</span> <span class="kw">uint32_t</span> MIS;         <span class="cm">/* 0x040 masked status       */</span>
+    <span class="kw">volatile</span> <span class="kw">uint32_t</span> ICR;         <span class="cm">/* 0x044 interrupt clear W1C */</span>
+} UART_Type;
+
+<span class="kw">#define</span> UART0 ((UART_Type *)0x4000C000u)</pre>
+          <p class="ds-deck__foot">Bindirme artık <code>0x044</code>'teki, bire yazarak silinen kesme yazmacı <code>ICR</code>'ye kadar uzanır.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="uart.c: Bit Tanımları" data-section="Çalışılmış Örnek">
+          <p class="ds-deck__kicker">Çalışılmış Örnek: UART Sürücüsü</p>
+          <h2><code>uart.c</code>: Bit Tanımları</h2>
+<pre class="c50-sm"><span class="cm">/* Flag register bits, from the manual's table. */</span>
+<span class="kw">#define</span> FR_BUSY  (1u &lt;&lt; 3)
+<span class="kw">#define</span> FR_RXFE  (1u &lt;&lt; 4)     <span class="cm">/* receive FIFO empty  */</span>
+<span class="kw">#define</span> FR_TXFF  (1u &lt;&lt; 5)     <span class="cm">/* transmit FIFO full  */</span>
+
+<span class="cm">/* Line control bits. */</span>
+<span class="kw">#define</span> LCRH_FEN        (1u &lt;&lt; 4)
+<span class="kw">#define</span> LCRH_WLEN_MASK  (3u &lt;&lt; 5)
+<span class="kw">#define</span> LCRH_WLEN_8     (3u &lt;&lt; 5)
+
+<span class="cm">/* Control bits. */</span>
+<span class="kw">#define</span> CTL_UARTEN (1u &lt;&lt; 0)
+<span class="kw">#define</span> CTL_TXE    (1u &lt;&lt; 8)
+<span class="kw">#define</span> CTL_RXE    (1u &lt;&lt; 9)</pre>
+          <ul class="ds-deck__small c50-gap">
+            <li>Her bit doğrudan kılavuzun tablosundan gelir: bir konuma verilmiş bir <strong>ad</strong>.</li>
+            <li>Bir bitten geniş bir alan bir <strong>maske</strong> (<code>3u &lt;&lt; 5</code>, 6:5 bitlerini kapsar) ve adlandırılmış <strong>değerler</strong> alır.</li>
+            <li>Burada maske ile 8 bitlik değer rastlantıyla eşittir: 2 bitlik alanda 8 veri biti <code>11</code> ile gösterilir.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="uart_init" data-section="Çalışılmış Örnek">
+          <p class="ds-deck__kicker">Çalışılmış Örnek: UART Sürücüsü</p>
+          <h2><code>uart_init</code>: Devre Dışı Bırak, Yapılandır, Etkinleştir</h2>
+<pre class="c50-big"><span class="kw">void</span> uart_init(<span class="kw">void</span>)
+{
+    UART0-&gt;CTL = 0;                     <span class="cm">/* disable before configuring */</span>
+
+    UART0-&gt;IBRD = 10;                   <span class="cm">/* 115200 baud at 20 MHz  */</span>
+    UART0-&gt;FBRD = 54;
+
+    <span class="cm">/* Read-modify-write: set the word length, preserve everything else. */</span>
+    <span class="kw">uint32_t</span> lcrh = UART0-&gt;LCRH;
+    lcrh &amp;= ~LCRH_WLEN_MASK;
+    lcrh |= LCRH_WLEN_8 | LCRH_FEN;
+    UART0-&gt;LCRH = lcrh;
+
+    UART0-&gt;CTL = CTL_UARTEN | CTL_TXE | CTL_RXE;   <span class="cm">/* enable last */</span>
+}</pre>
+          <ul class="ds-deck__small c50-gap">
+            <li>Etkin bir çevre birimini yapılandırmak onu eski ayarlarla çalışır durumda bırakır: önce devre dışı bırakılır, en son etkinleştirilir.</li>
+            <li>Baud böleni tümüyle yazılır; hat denetim yazmacına ise yukarıda izlenen oku-değiştir-yaz uygulanır.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Yoklama ve Yıkıcı Okuma" data-section="Çalışılmış Örnek">
+          <p class="ds-deck__kicker">Çalışılmış Örnek: UART Sürücüsü</p>
+          <h2>Yoklama ve Yıkıcı Okuma</h2>
+<pre class="c50-sm"><span class="kw">void</span> uart_putc(<span class="kw">char</span> c)
+{
+    <span class="kw">while</span> (UART0-&gt;FR &amp; FR_TXFF) { }     <span class="cm">/* poll: needs volatile */</span>
+    UART0-&gt;DR = (<span class="kw">uint32_t</span>)(<span class="kw">unsigned</span> <span class="kw">char</span>)c;
+}
+
+<span class="kw">bool</span> uart_getc(<span class="kw">char</span> *out)
+{
+    <span class="kw">if</span> (UART0-&gt;FR &amp; FR_RXFE) {
+        <span class="kw">return</span> <span class="kw">false</span>;                   <span class="cm">/* nothing waiting */</span>
+    }
+    *out = (<span class="kw">char</span>)(UART0-&gt;DR &amp; 0xFFu);   <span class="cm">/* reading REMOVES it from the FIFO */</span>
+    <span class="kw">return</span> <span class="kw">true</span>;
+}
+
+<span class="kw">void</span> uart_flush(<span class="kw">void</span>)
+{
+    <span class="kw">while</span> (UART0-&gt;FR &amp; FR_BUSY) { }     <span class="cm">/* wait for the shift register */</span>
+}</pre>
+          <ul class="ds-deck__small c50-gap">
+            <li><code>uart_putc</code> ve <code>uart_flush</code> bir bayrağı döngüde yoklar: <code>volatile</code> olmadan bu döngüler takılır.</li>
+            <li><code>uart_getc</code> önce <code>RXFE</code>'ye bakar ve <code>DR</code>'yi yalnızca bir kez okur: bu okuma baytı FIFO'dan çıkarır.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="main.c: Bilerek Yapılan Hata" data-section="Çalışılmış Örnek">
+          <p class="ds-deck__kicker">Çalışılmış Örnek: UART Sürücüsü</p>
+          <h2><code>main.c</code>: Bilerek Yapılan Hata</h2>
+          <p class="c50-lbl"><code>main.c</code>, beş uart fonksiyonunun bildiriminden sonra</p>
+<pre class="c50-xs"><span class="kw">static</span> <span class="kw">void</span> put_hex(<span class="kw">uint32_t</span> v)
+{
+    <span class="kw">static</span> <span class="kw">const</span> <span class="kw">char</span> d[] = "0123456789ABCDEF";
+    uart_puts("0x");
+    <span class="kw">for</span> (<span class="kw">int</span> s = 28; s &gt;= 0; s -= 4) uart_putc(d[(v &gt;&gt; s) &amp; 0xFu]);
+}
+
+<span class="cm">/* Deliberately WITHOUT volatile, to be inspected in the disassembly. */</span>
+<span class="kw">#define</span> UART_FR_UNSAFE (*(<span class="kw">uint32_t</span> *)0x4000C018u)
+
+<span class="kw">static</span> __attribute__((noinline)) <span class="kw">void</span> demonstrate_without_volatile(<span class="kw">void</span>)
+{
+    uart_puts("reading FR without volatile three times:\n");
+    <span class="kw">uint32_t</span> a = UART_FR_UNSAFE;
+    <span class="kw">uint32_t</span> b = UART_FR_UNSAFE;
+    <span class="kw">uint32_t</span> c = UART_FR_UNSAFE;
+    uart_puts("  "); put_hex(a);
+    uart_puts(" ");  put_hex(b);
+    uart_puts(" ");  put_hex(c);
+    uart_puts("\n  disassemble this function: at -O2 there is likely\n");
+    uart_puts("  ONE load, not three\n");
+}</pre>
+          <p class="ds-deck__foot"><code>noinline</code> fonksiyonu ayrı tutar; böylece makine kodu, tersine çevrilmiş kodda (disassembly) bulunup okunabilir.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="main: Rapor" data-section="Çalışılmış Örnek">
+          <p class="ds-deck__kicker">Çalışılmış Örnek: UART Sürücüsü</p>
+          <h2><code>main</code>: Rapor</h2>
+<pre class="c50-sm"><span class="kw">int</span> main(<span class="kw">void</span>)
+{
+    uart_init();
+
+    uart_puts("\n=== memory-mapped I/O ===\n");
+
+    uart_puts("UART base    : "); put_hex(0x4000C000u); uart_puts("\n");
+    uart_puts("FR offset    : 0x018\n");
+    uart_puts("FR value     : "); put_hex(*(<span class="kw">volatile</span> <span class="kw">uint32_t</span> *)0x4000C018u);
+    uart_puts("\n  bit 4 RXFE set means the receive FIFO is empty\n");
+    uart_puts("  bit 7 TXFE set means the transmit FIFO is empty\n\n");
+
+    demonstrate_without_volatile();
+
+    uart_puts("\ntype characters; they are echoed. 'q' quits to the loop.\n");</pre>
+          <p class="c50-lbl c50-gap">Derleme ve çalıştırma</p>
+<pre class="c50-sm">arm-none-eabi-gcc -mcpu=cortex-m3 -mthumb \
+    -ffreestanding -nostdlib -O2 -Wall -Wextra -g \
+    -T firmware.ld -o firmware.elf startup.c uart.c main.c -lgcc
+
+qemu-system-arm -M lm3s6965evb -nographic -kernel firmware.elf</pre>
+          <p class="ds-deck__foot">FR değeri, o anda oluşturulan bir <code>volatile</code> işaretçi üzerinden okunur: o an yapılan tek bir okuma.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="main: Yankı Döngüsü" data-section="Çalışılmış Örnek">
+          <p class="ds-deck__kicker">Çalışılmış Örnek: UART Sürücüsü</p>
+          <h2><code>main</code>: Yankı Döngüsü</h2>
+          <div class="ds-deck__two c50-two2">
+<pre class="c50-xs">    <span class="kw">for</span> (;;) {
+        <span class="kw">char</span> c;
+        <span class="kw">if</span> (uart_getc(&amp;c)) {
+            <span class="kw">if</span> (c == 'q') {
+                uart_puts("\nbye\n");
+                <span class="kw">break</span>;
+            }
+            uart_puts("got '");
+            uart_putc(c);
+            uart_puts("' = ");
+            put_hex((<span class="kw">uint32_t</span>)(<span class="kw">unsigned</span> <span class="kw">char</span>)c);
+            uart_puts("\n");
+        }
+    }
+
+    uart_flush();
+    <span class="kw">for</span> (;;) { }
+}</pre>
+            <div>
+              <p class="c50-lbl">Çıktı; <code>h</code>, <code>i</code>, <code>q</code> yazıldığında</p>
+<pre class="c50-con c50-xs">=== memory-mapped I/O ===
+UART base    : 0x4000C000
+FR offset    : 0x018
+FR value     : 0x00000090
+  bit 4 RXFE set means the receive FIFO is empty
+  bit 7 TXFE set means the transmit FIFO is empty
+
+reading FR without volatile three times:
+  0x00000090 0x00000090 0x00000090
+  disassemble this function: at -O2 there is likely
+  ONE load, not three
+
+type characters; they are echoed. 'q' quits to the loop.
+got 'h' = 0x00000068
+got 'i' = 0x00000069
+
+bye</pre>
+            </div>
+          </div>
+          <p class="ds-deck__foot">Ders notu bu programı QEMU altında çalıştırır. Yukarıdaki çıktı, aynı kaynakların <code>zig cc -O2</code> ile derlenip UART'ın <code>DR</code> ve <code>FR</code> yazmaçlarının bir modeliyle birlikte bir işlemci öykünücüsünde (Unicorn) çalıştırılmasıyla elde edildi. <code>0x90</code> reset değeridir: iki FIFO da boştur.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Kanıt: Üç Okuma, Bir Yükleme" data-section="Çalışılmış Örnek">
+          <p class="ds-deck__kicker">Çalışılmış Örnek · Burada denendi</p>
+          <h2>Kanıt: Üç Okuma, Bir Yükleme</h2>
+          <div class="ds-deck__two c50-two5">
+            <div>
+              <p class="c50-lbl">reads.c</p>
+<pre class="c50-xs"><span class="kw">#define</span> FR_PLAIN (*(<span class="kw">uint32_t</span> *)0x4000C018u)
+<span class="kw">#define</span> FR_VOL   (*(<span class="kw">volatile</span> <span class="kw">uint32_t</span> *)0x4000C018u)
+
+<span class="kw">uint32_t</span> three_plain(<span class="kw">void</span>)
+{
+    <span class="kw">uint32_t</span> a = FR_PLAIN;
+    <span class="kw">uint32_t</span> b = FR_PLAIN;
+    <span class="kw">uint32_t</span> c = FR_PLAIN;
+    <span class="kw">return</span> a + b + c;
+}
+
+<span class="kw">uint32_t</span> three_volatile(<span class="kw">void</span>)
+{
+    <span class="kw">uint32_t</span> a = FR_VOL;
+    <span class="kw">uint32_t</span> b = FR_VOL;
+    <span class="kw">uint32_t</span> c = FR_VOL;
+    <span class="kw">return</span> a + b + c;
+}</pre>
+            </div>
+            <div>
+              <p class="c50-lbl"><code>zig cc -target thumb-freestanding-eabi -mcpu=cortex_m3 -O2 -S</code></p>
+<pre class="c50-xs c50-asm">three_plain:
+    movw    r0, #49176
+    movt    r0, #16384
+<mark>    ldr     r0, [r0]</mark>
+    add.w   r0, r0, r0, lsl #1
+    bx      lr</pre>
+<pre class="c50-xs c50-asm c50-gap">three_volatile:
+    movw    r0, #49176
+    movt    r0, #16384
+<mark>    ldr     r1, [r0]</mark>
+<mark>    ldr     r2, [r0]</mark>
+<mark>    ldr     r0, [r0]</mark>
+    add     r1, r2
+    add     r0, r1
+    bx      lr</pre>
+            </div>
+          </div>
+          <ul class="ds-deck__small c50-gap">
+            <li><code>volatile</code> olmadan: <strong>tek</strong> bir <code>ldr</code>; <code>a + b + c</code> de <code>r0 + 2·r0</code> olarak hesaplanır. Derleyici, nesnenin okumalar arasında değişemeyeceği sonucuna kendi kuralları içinde doğru olarak varmıştır.</li>
+            <li><code>volatile</code> ile: sırasıyla üç yükleme. Donanım yazılımındaki <code>demonstrate_without_volatile</code> da tek bir <code>ldr</code> içerir ve sonucu üç kez kullanır.</li>
+          </ul>
+          <p class="ds-deck__foot">#49176 ve #16384, <code>0xC018</code> ve <code>0x4000</code>'dır: <code>0x4000C018</code> adresinin iki yarısı. Derleyici yönergeleri çıkarıldı; <code>-fomit-frame-pointer</code> ile derlendi. Hedef için: <code>arm-none-eabi-objdump -d firmware.elf</code>.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Yoklama Döngüsünü Bozmak" data-section="Çalışılmış Örnek">
+          <p class="ds-deck__kicker">Çalışılmış Örnek · Burada denendi</p>
+          <h2>Yoklama Döngüsünü Bozmak</h2>
+          <div class="ds-deck__two c50-two4">
+            <div>
+              <p class="c50-lbl">Düzenlenmiş <code>uart_putc</code></p>
+<pre class="c50-xs"><span class="kw">void</span> uart_putc(<span class="kw">char</span> c)
+{
+    <span class="kw">uint32_t</span> *fr = (<span class="kw">uint32_t</span> *)0x4000C018u;     <span class="cm">/* no volatile */</span>
+    <span class="kw">while</span> (*fr &amp; FR_TXFF) { }
+    UART0-&gt;DR = (<span class="kw">uint32_t</span>)(<span class="kw">unsigned</span> <span class="kw">char</span>)c;
+}</pre>
+            </div>
+            <div>
+              <p class="c50-lbl">Derlenmiş, <code>-O2</code></p>
+<pre class="c50-xs c50-asm">uart_putc:
+    movw    r1, #49152
+    movt    r1, #16384
+<mark>    ldrb    r2, [r1, #24]</mark>
+    lsls    r2, r2, #26
+    itt     pl
+    strpl   r0, [r1]
+    bxpl    lr
+<mark>.LBB1_1:</mark>
+<mark>    b       .LBB1_1</mark></pre>
+            </div>
+          </div>
+          <ul class="ds-deck__small c50-gap">
+            <li>FR <strong>bir kez</strong> yüklenir. <code>TXFF</code> 0 ise karakter yazılır; değilse kod, kendisine dallanan bir etikete atlar ve orada sonsuza dek kalır.</li>
+            <li>Özgün, <code>volatile</code> döngü yüklemeyi içeride tutar: <code>.LBB1_1: ldr r2, [r1, #24]</code> … <code>bmi .LBB1_1</code> (<code>-Os</code> ile).</li>
+            <li><code>-O0</code>'da bozuk sürüm bile FR'yi her geçişte yeniden okur; hata görünmez. Hata ayıklama derlemesi sorunsuz çalıştığı için bu, gömülü sistemlerde en sık görülen hatadır.</li>
+          </ul>
+          <p class="ds-deck__foot">Seçenekler önceki slayttakiyle aynıdır. Ders notuna göre <code>-O0</code>'da program “usually still works”; <code>-O2</code>'de “hangs on real hardware; QEMU may not show it”.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Hata Ayıklayıcıda Çevre Birimi" data-section="Çalışılmış Örnek">
+          <p class="ds-deck__kicker">Çalışılmış Örnek: UART Sürücüsü</p>
+          <h2>Hata Ayıklayıcıda Çevre Birimi</h2>
+<pre class="c50-sm"><span class="cm"># terminal 1</span>
+qemu-system-arm -M lm3s6965evb -nographic -kernel firmware.elf -S -s
+
+<span class="cm"># terminal 2</span>
+gdb-multiarch firmware.elf
+(gdb) target remote :1234
+(gdb) break uart_putc
+(gdb) continue
+(gdb) print/x *(UART_Type *)0x4000C000<span class="cm">      # the whole peripheral</span>
+(gdb) print/x ((UART_Type *)0x4000C000)-&gt;FR
+(gdb) print/t ((UART_Type *)0x4000C000)-&gt;FR<span class="cm">                     # binary: read the bits</span>
+(gdb) set var ((UART_Type *)0x4000C000)-&gt;DR = 0x41<span class="cm">              # write 'A' by hand</span></pre>
+          <ul class="ds-deck__small c50-gap">
+            <li>Yapı bindirmesinin yararı burada görülür: GDB çevre birimini bir hex bloğu olarak değil, alanları adlandırılmış bir yapı olarak yazdırır.</li>
+            <li><code>print/t</code> yazmacı ikili tabanda gösterir; bitleri kılavuzun tablosuyla karşılaştırılarak okunur.</li>
+            <li><code>DR</code>'yi hata ayıklayıcıdan ayarlamak bir karakter gönderir: donanım, yazmanın kaynağı ne olursa olsun yanıt verir. Yazmaç sıradan bir değişken değildir.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Ofsetleri Denetlemek" data-section="Çalışılmış Örnek">
+          <p class="ds-deck__kicker">Çalışılmış Örnek · Burada denendi</p>
+          <h2>Ofsetleri Denetlemek</h2>
+          <p class="ds-deck__small">Yanlış <code>reserved</code> dizisi olan bir bindirme sessizce yanlış yazmaçlara erişir. Aynı <code>UART_Type</code>, ana makinede <code>offsetof</code> ve <code>static_assert</code> ile denetlendi:</p>
+<pre class="c50-sm">static_assert(offsetof(UART_Type, FR)  == 0x018, "FR offset");
+static_assert(offsetof(UART_Type, CTL) == 0x030, "CTL offset");</pre>
+          <div class="ds-deck__two c50-two3 c50-gap">
+            <div>
+              <p class="c50-lbl">Çıktı</p>
+<pre class="c50-con c50-sm">offsetof FR  : 0x018
+offsetof CTL : 0x030
+offsetof ICR : 0x044
+sizeof       : 0x048</pre>
+            </div>
+            <div>
+              <p class="c50-lbl">Yanlışlıkla <code>reserved0[3]</code> yazılınca (kısaltılmış)</p>
+<pre class="c50-con c50-xs">offsets_bad.c:24:15: <span class="c50-e">error</span>: static assertion failed due to requirement '__builtin_offsetof(UART_Type, FR) == 24': FR offset
+offsets_bad.c:24:40: <span class="c50-n">note</span>: expression evaluates to '20 == 24'
+offsets_bad.c:25:15: <span class="c50-e">error</span>: static assertion failed … CTL offset
+3 errors generated.</pre>
+            </div>
+          </div>
+          <p class="ds-deck__foot">22. haftadaki <code>offsetof</code> bir doğruluk denetimi olarak, 27. haftadaki <code>static_assert</code> ile birlikte kullanılır: artık derleyici bindirmeyi her derlemede denetler.</p>
+        </section>
+
+        <!-- ============ SIK YAPILAN HATALAR ============ -->
+        <section class="ds-deck__slide" data-title="Sık Yapılan Hatalar" data-section="Sık Yapılan Hatalar">
+          <p class="ds-deck__kicker">Sık Yapılan Hatalar</p>
+          <h2>Sık Yapılan Hatalar</h2>
+          <table class="ds-deck__table c50-tbl c50-tbl2">
+            <thead><tr><th>Hata</th><th>Ne olur</th><th>Çözüm</th></tr></thead>
+            <tbody>
+              <tr><td><code>volatile</code>'ı atlamak</td><td>Okumalar döngü dışına taşınır; yoklama <code>-O2</code>'de takılır</td><td>Her yazmaç erişimi <code>volatile</code> olmalı.</td></tr>
+              <tr><td>W1C yazmaçta oku-değiştir-yaz</td><td>Bekleyen diğer bütün bayrakları siler</td><td>Yalnızca kastedilen biti yazmak.</td></tr>
+              <tr><td>Ayrılmış bitlere sıfır yazmak</td><td>Belgelenmemiş davranış değişir</td><td>Onları korumak: oku-değiştir-yaz.</td></tr>
+              <tr><td>Bindirmede yanlış <code>reserved</code> dolgusu</td><td>Boşluktan sonraki her yazmaç yanlış olur</td><td><code>offsetof</code> ve <code>static_assert</code> ile doğrulamak.</td></tr>
+              <tr><td>Veri yazmacını iki kez okumak</td><td>Bir bayt kaybolur; okuma yıkıcıdır</td><td>Bir değişkene bir kez okumak.</td></tr>
+              <tr><td>Etkinleştirdikten sonra yapılandırmak</td><td>Çevre birimi eski ayarlarla çalışır</td><td>Devre dışı bırak, yapılandır, etkinleştir.</td></tr>
+              <tr><td>Yalnızca <code>-O0</code>'da sınamak</td><td>Hata, yayın derlemesinde ortaya çıkar</td><td>Sunulan en iyileme düzeyinde sınamak.</td></tr>
+              <tr><td><code>volatile</code>'ın donanım sırasını sağladığını varsaymak</td><td>İşlemci yeniden sıralar</td><td>Kılavuzun istediği yerde bariyer.</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <!-- ============ KENDİN DENE ============ -->
+        <section class="ds-deck__slide" data-title="Kendin Dene: Bayrak Silmek" data-section="Kendin Dene">
+          <p class="ds-deck__kicker">Kendin Dene</p>
+          <h2>Kendin Dene: Bayrak Silmek</h2>
+          <div class="ds-deck__two c50-two5">
+<pre class="c50-xs"><span class="kw">#include</span> &lt;stdio.h&gt;
+<span class="kw">#include</span> &lt;stdint.h&gt;
+
+<span class="kw">#define</span> ICR_RXIC (1u &lt;&lt; 4)
+<span class="kw">#define</span> ICR_RTIC (1u &lt;&lt; 6)
+
+<span class="cm">/* A simulated W1C register: writing 1 to a bit clears that flag. */</span>
+<span class="kw">static</span> <span class="kw">uint32_t</span> pending = ICR_RXIC | ICR_RTIC;
+
+<span class="kw">static</span> <span class="kw">uint32_t</span> icr_read(<span class="kw">void</span>)        { <span class="kw">return</span> pending; }
+<span class="kw">static</span> <span class="kw">void</span> icr_write(<span class="kw">uint32_t</span> value) { pending &amp;= ~value; }
+
+<span class="kw">int</span> main(<span class="kw">void</span>)
+{
+    icr_write(icr_read() | ICR_RXIC);      <span class="cm">/* read-modify-write */</span>
+    printf("after RMW   : 0x%02X\n", (<span class="kw">unsigned</span>)pending);
+
+    pending = ICR_RXIC | ICR_RTIC;
+    icr_write(ICR_RXIC);                   <span class="cm">/* write the bit alone */</span>
+    printf("after write : 0x%02X\n", (<span class="kw">unsigned</span>)pending);
+    <span class="kw">return</span> 0;
+}</pre>
+            <ol class="ds-deck__small">
+              <li>İki kesme bayrağı bekliyor. Program ne yazdırır?</li>
+              <li>Hata hangi satırda ve ne yaptı?</li>
+            </ol>
+          </div>
+          <details class="ds-deck__answers">
+            <summary>Cevapları göster</summary>
+            <ol>
+              <li><code>after RMW   : 0x00</code> ve <code>after write : 0x40</code>.</li>
+              <li>Oku-değiştir-yaz satırında: okuma iki bayrağı da döndürür (<code>0x50</code>); bu değeri geri yazmak <code>RTIC</code>'e de 1 yazar ve kimsenin işlemediği bir kesmeyi onaylar. Yalnızca <code>ICR_RXIC</code> yazmak yalnızca o bayrağı siler.</li>
+            </ol>
+          </details>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Kendin Dene: FR'yi Okumak" data-section="Kendin Dene">
+          <p class="ds-deck__kicker">Kendin Dene</p>
+          <h2>Kendin Dene: <code>FR</code>'yi Okumak</h2>
+          <p class="ds-deck__small">Bitler: 7 TXFE, 6 RXFF, 5 TXFF, 4 RXFE, 3 BUSY. <code>UART0-&gt;FR</code>'nin her değeri için: <code>uart_putc</code> bekler mi? <code>uart_getc</code> bir bayt döndürür mü? <code>uart_flush</code> bekler mi?</p>
+<pre class="c50-con c50-big">(a) 0x90     (b) 0x80     (c) 0x28     (d) 0x48</pre>
+          <details class="ds-deck__answers">
+            <summary>Cevapları göster</summary>
+            <ol type="a">
+              <li><code>1001 0000</code>: TXFE, RXFE. Beklemez; bayt yok (alma FIFO'su boş); beklemez. Reset durumu.</li>
+              <li><code>1000 0000</code>: yalnızca TXFE. Beklemez; <span class="c50-ok">bekleyen bir bayt var</span>; beklemez.</li>
+              <li><code>0010 1000</code>: TXFF, BUSY. <span class="c50-no"><code>uart_putc</code> bekler</span>; bekleyen bir bayt var (RXFE 0); <span class="c50-no"><code>uart_flush</code> bekler</span>.</li>
+              <li><code>0100 1000</code>: RXFF, BUSY. Beklemez; bekleyen bayt var ve alma FIFO'su dolu; <span class="c50-no"><code>uart_flush</code> bekler</span>.</li>
+            </ol>
+          </details>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Kendin Dene: Kavramlar" data-section="Kendin Dene">
+          <p class="ds-deck__kicker">Kendin Dene</p>
+          <h2>Kendin Dene: Kavramlar</h2>
+          <ol class="ds-deck__small">
+            <li><code>volatile</code> olmayan bir yoklama döngüsü neden <code>-O2</code>'de takılır ama <code>-O0</code>'da çalışır?</li>
+            <li>Bir yazmaç bindirmesindeki <code>reserved</code> üyeleri ne işe yarar?</li>
+            <li>Bir yazmacı iki kez okumak neden hata olabilir?</li>
+            <li><code>volatile</code> donanım sırasını güvence altına almaya yeter mi?</li>
+          </ol>
+          <details class="ds-deck__answers">
+            <summary>Cevapları göster</summary>
+            <ol>
+              <li><code>-O0</code>'da her erişim zaten belleğe gider. <code>-O2</code>'de derleyici boş döngü gövdesinde nesneyi değiştiren hiçbir şey olmadığını görür, yüklemeyi döngünün dışına taşır ve önbelleğe alınmış kopyayı sonsuza dek sınar. <code>volatile</code> yüklemeyi döngünün içinde tutar.</li>
+              <li>Sonraki her yazmacı kılavuzun belirttiği bayt ofsetine yerleştirmeye. Birinin yanlış olması ondan sonraki her yazmacı sessizce kaydırır; doğruluğu <code>offsetof</code> ve <code>static_assert</code> ile kanıtlanır.</li>
+              <li>Okumaların yan etkisi olabilir: bir UART'ın veri yazmacını okumak alma FIFO'sundan bir bayt çıkarır; ikinci okuma başka bir baytı tüketir ya da çöp değer döndürür. Bir yerel değişkene bir kez okunmalıdır.</li>
+              <li>Hayır. Bu niteleyici derleyiciyi kısıtlar, işlemciyi kısıtlamaz. Kılavuzun bir sonraki erişimden önce yazmanın tamamlanmasını istediği yerde ayrıca <code>__DSB()</code> gibi bir bariyer gerekir.</li>
+            </ol>
+          </details>
+        </section>
+
+        <!-- ============ ÖZET ============ -->
+        <section class="ds-deck__slide" data-title="Özet" data-section="Özet">
+          <p class="ds-deck__kicker">Özet</p>
+          <h2>Özet</h2>
+          <ul>
+            <li>Çevre birimleri <strong>adreslerdir</strong>: bir yazmaç kendiliğinden değişebilir; okuma ve yazmaların etkisi olabilir.</li>
+            <li>Her yazmaç erişimi <strong><code>volatile</code></strong> olmalıdır; aksi hâlde okumalar birleştirilir ya da döngü dışına taşınır ve yoklama döngüleri <code>-O2</code>'de takılır.</li>
+            <li><code>volatile</code> derleyiciyi kısıtlar, işlemciyi kısıtlamaz: kılavuzun istediği yerde bir <strong>bariyer</strong> eklenir.</li>
+            <li><strong>Yapı bindirmesi</strong> tür denetimi sağlar ve hata ayıklayıcıda görünür; <code>reserved</code> üyeleri <code>offsetof</code> ve <code>static_assert</code> ile doğrulanmalıdır.</li>
+            <li>Bir alan <strong>oku-değiştir-yaz</strong> ile değiştirilir; <strong>W1C</strong> yazmacına yalnızca kastedilen bit yazılır.</li>
+            <li>Devre dışı bırak, yapılandır, etkinleştir; veri yazmacını bir kez oku; sunulan en iyileme düzeyinde sına.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Kaynaklar" data-section="Özet">
+          <p class="ds-deck__kicker">Özet</p>
+          <h2>Kaynaklar</h2>
+          <ul>
+            <li>ISO/IEC 9899:2018, <em>Programming languages — C</em> (C17), 6.7.3 (tür niteleyicileri, <code>volatile</code>) ve 5.1.2.3 (programın yürütülmesi).</li>
+            <li>B. W. Kernighan ve D. M. Ritchie, <em>The C Programming Language</em>, 2. baskı, Prentice Hall, 1988.</li>
+            <li>K. N. King, <em>C Programming: A Modern Approach</em>, 2. baskı, W. W. Norton, 2008 (Bölüm 20, alt düzey programlama).</li>
+            <li>cppreference.com, “volatile type qualifier” ve “offsetof”.</li>
+            <li>Arm, <em>PrimeCell UART (PL011) Technical Reference Manual</em> (QEMU'nun <code>lm3s6965evb</code> için öykündüğü UART); Arm CMSIS-Core belgeleri.</li>
+            <li>J. Yiu, <em>The Definitive Guide to ARM Cortex-M3 and Cortex-M4 Processors</em>, 3. baskı, Newnes, 2014.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide ds-deck__slide--title" data-title="Son" data-section="">
+          <h1>Son</h1>
+          <div class="ds-deck__subtitle">Hafta 50: Belleğe Eşlemli G/Ç ve Donanım Yazmaçları</div>
+          <small>Sonraki sunum: <a href="Hafta_51_Kesmeler_ve_Gercek_Zaman.html">Hafta 51: Kesmeler ve Gerçek Zamanlı Davranış</a> · <a href="../Hafta_50_Donanim_Yazmaclari.html">Ders notu</a> · <a href="../Sozluk.html">Terim sözlüğü</a> · <a href="https://github.com/sercankulcu/programming-with-c/tree/main/week50_memory_mapped_i_o_and_hardware_registers">Haftanın kodu</a></small>
+        </section>
+
+      </div>
+
+      <div class="ds-deck__bar">
+        <button class="ds-deck__button" type="button" id="ds-deck-prev" aria-label="Önceki slayt">←</button>
+        <span class="ds-deck__counter" id="ds-deck-counter">1 / 1</span>
+        <button class="ds-deck__button" type="button" id="ds-deck-next" aria-label="Sonraki slayt">→</button>
+        <span class="ds-deck__section" id="ds-deck-section">Sercan KÜLCÜ, Tüm hakları saklıdır.</span>
+        <select class="ds-deck__select" id="ds-deck-jump" aria-label="Slayta git"></select>
+        <button class="ds-deck__button" type="button" id="ds-deck-full" aria-label="Tam ekran">⛶</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../slides/deck/deck.js"></script>

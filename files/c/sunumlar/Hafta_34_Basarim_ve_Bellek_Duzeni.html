@@ -1,0 +1,681 @@
+---
+layout: without-sidebar
+title: "Hafta 34: Başarım ve Bellek Düzeni"
+permalink: /files/c/sunumlar/Hafta_34_Basarim_ve_Bellek_Duzeni.html
+excerpt: "C ile Programlama dersi Hafta 34 sunumu: bellek hiyerarşisi ve önbellek satırları, döngü sırası ve dizilerin yapısı, optimizasyon düzeyleri, üretilen assembly kodu ve optimize etmeden önce profilleme."
+lang: tr
+hreflang:
+  tr: /files/c/sunumlar/Hafta_34_Basarim_ve_Bellek_Duzeni.html
+  en: /files/c/slides/Week_34_Performance_and_Memory_Layout.html
+seo_title: "Hafta 34: Başarım ve Bellek Düzeni · C ile Programlama Sunumu"
+og_image: https://sercankulcu.github.io/courses-pdfs/covers/programming-with-c.jpg
+resource: "Presentation"
+course:
+  name: "C ile Programlama"
+  url: "/teaching/programming-with-c/?lang=tr"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="../slides/deck/deck.css">
+<style>
+.ds-deck .c34-mono { font-family: ui-monospace, Consolas, monospace; }
+.ds-deck .ds-svg .c34-hot { fill: var(--ds-hot); stroke: var(--ds-accent); stroke-width: 2.5; }
+.ds-deck .ds-svg .c34-seen { fill: var(--ds-surface-strong); stroke: var(--ds-accent); stroke-width: 1.5; }
+.ds-deck .ds-svg .c34-dash { stroke-dasharray: 5 4; }
+.ds-deck .ds-svg .c34-small { fill: var(--ds-text); font: 600 11.5px ui-monospace, Consolas, monospace; }
+.ds-deck .ds-svg .c34-faded { opacity: .3; }
+.ds-deck .ds-svg .c34-arc { stroke-width: 1.4; opacity: .7; }
+.ds-deck .ds-deck__slide pre.c34-con { border-style: dashed; background: var(--ds-surface-strong); font-size: 13px; line-height: 1.4; white-space: pre-wrap; }
+.ds-deck .ds-deck__slide pre.c34-big { font-size: 14px; line-height: 1.45; }
+.ds-deck .c34-e { color: var(--ds-bad); font-weight: 700; }
+.ds-deck .c34-n { color: var(--ds-muted); font-weight: 700; }
+.ds-deck .c34-lbl { margin: 0 0 3px; color: var(--ds-muted); font-size: 12.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.ds-deck .c34-lbl code { text-transform: none; letter-spacing: 0; }
+.ds-deck .c34-gap { margin-top: 10px; }
+.ds-deck .c34-fig { display: flex; justify-content: center; margin: 6px 0 4px; }
+.ds-deck .c34-fig svg { width: 100%; height: auto; }
+.ds-deck .c34-steps .ds-deck__step { text-align: center; }
+.ds-deck .c34-steps .ds-deck__step svg { display: block; margin: 0 auto; width: 100%; height: auto; }
+.ds-deck .ds-deck__card.c34-c { padding: 9px 12px; font-size: 15px; }
+.ds-deck .c34-two { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-items: center; }
+.ds-deck .c34-two2 { grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr); }
+.ds-deck .c34-two3 { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); align-items: center; }
+.ds-deck .c34-two4 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; }
+.ds-deck .c34-tbl td:first-child { white-space: nowrap; }
+.ds-deck .c34-tbl td, .ds-deck .c34-tbl th { padding-top: 5px; padding-bottom: 5px; }
+.ds-deck .c34-trace { grid-template-columns: minmax(0, 2.1fr) minmax(0, 1fr); }
+.ds-deck .c34-trace pre.ds-trace__code { font-size: 12.5px; }
+.ds-deck .c34-side > .ds-deck__steps .ds-deck__step.is-on { display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 14px; align-items: center; text-align: left; }
+.ds-deck .c34-side > .ds-deck__steps .ds-deck__step.is-on svg { width: 100%; height: auto; }
+.ds-deck .c34-side .ds-deck__stepnote { text-align: left; min-height: 0; }
+.ds-deck .ds-deck__slide pre.c34-code13 { font-size: 12.5px; line-height: 1.35; }
+.ds-deck .c34-cx td, .ds-deck .c34-cx th { font-size: 14px; }
+
+.ds-deck .ds-deck__tag.c34-ok { color: var(--ds-good); }
+.ds-deck .ds-deck__tag.c34-no { color: var(--ds-bad); }
+.ds-deck .c34-two5 { grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); }
+.ds-deck .ds-deck__slide pre.c34-asm { font-size: 12px; line-height: 1.3; tab-size: 4; }
+.ds-deck .c34-num td:not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; }
+.ds-deck .ds-svg .c34-bar { fill: var(--ds-node); stroke: var(--ds-link); stroke-width: 1.5; }
+.ds-deck .ds-svg .c34-barhot { fill: var(--ds-hot); stroke: var(--ds-accent); stroke-width: 1.5; }
+.ds-deck .ds-svg .c34-got { fill: var(--ds-node); stroke: var(--ds-link); stroke-width: 1; }
+.ds-deck .ds-svg .c34-line { fill: none; stroke: var(--ds-muted); stroke-width: 1.2; stroke-dasharray: 4 3; }
+.ds-deck .ds-svg .c34-l0, .ds-deck .ds-svg .c34-l2 { fill: var(--ds-node); stroke: var(--ds-link); stroke-width: 1; }
+.ds-deck .ds-svg .c34-l1 { fill: var(--ds-surface-strong); stroke: var(--ds-link); stroke-width: 1; }
+.ds-deck .ds-svg .c34-brk-hot { fill: none; stroke: var(--ds-accent); stroke-width: 2.5; }
+.ds-deck .ds-svg .c34-waste { fill: var(--ds-surface-strong); stroke: var(--ds-border); stroke-width: 1; }
+.ds-deck .ds-svg .c34-pad { fill: none; stroke: var(--ds-border); stroke-width: 1; stroke-dasharray: 2 2; }
+</style>
+
+<div class="ds-deck" id="ds-deck" lang="tr">
+  <div class="ds-deck__screen" id="ds-deck-screen" tabindex="0" aria-roledescription="sunum" aria-label="Hafta 34: Başarım ve Bellek Düzeni sunumu">
+    <div class="ds-deck__stage" id="ds-deck-stage">
+      <div class="ds-deck__progress" aria-hidden="true"><span id="ds-deck-progress"></span></div>
+
+      <div class="ds-deck__viewport" aria-live="polite">
+
+        <!-- ============ BAŞLIK ============ -->
+        <section class="ds-deck__slide ds-deck__slide--title" data-title="Hafta 34: Başarım ve Bellek Düzeni" data-section="">
+          <h1>Hafta 34: Başarım ve Bellek Düzeni</h1>
+          <div class="ds-deck__subtitle">C ile Programlama</div>
+          <div class="ds-deck__agenda" aria-label="Hafta içeriği">
+            <span>Bellek hiyerarşisi</span><span>Önbellek satırları</span><span>Döngü sırası</span>
+            <span>Dizilerin yapısı</span><span>Optimizasyon düzeyleri</span><span>Assembly okumak</span><span>Profilleme</span>
+          </div>
+          <small>Sercan KÜLCÜ · Giresun Üniversitesi</small>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Öğrenme Çıktıları" data-section="Giriş">
+          <p class="ds-deck__kicker">Giriş</p>
+          <h2>Öğrenme Çıktıları</h2>
+          <p class="ds-deck__small">32. ve 33. haftalarda karmaşıklık aynı olduğu hâlde süre birkaç kat farklı çıktı. Bunun nedeni bellek hiyerarşisidir; C'de başarım çalışmalarının çoğu akıllıca yazılmış koddan çok veri düzeniyle ilgilidir.</p>
+          <div class="ds-deck__grid ds-deck__grid--2">
+            <div class="ds-deck__card"><strong>Önbellek ıskalaması</strong><p>Iskalamanın maliyetini ve yerelliğin neden aritmetikten daha belirleyici olduğunu açıklamak.</p></div>
+            <div class="ds-deck__card"><strong>Veri düzeni</strong><p>Verileri, döngünün belleğe ardışık erişeceği biçimde yeniden düzenlemek.</p></div>
+            <div class="ds-deck__card"><strong>Assembly</strong><p>Derleyicinin ürettiği assembly kodunu okuyup nelerin optimize edildiğini görmek.</p></div>
+            <div class="ds-deck__card"><strong>Profilleme</strong><p>Bir programı tahmine dayanmadan perf veya gprof ile profillemek.</p></div>
+            <div class="ds-deck__card"><strong>Ne zaman durmalı</strong><p>Optimizasyonu ne zaman bırakmak gerektiğini ve okunabilirliğin neden çoğu zaman önemli olduğunu söylemek.</p></div>
+            <div class="ds-deck__card"><strong>Kod</strong><p>Bu haftanın programları: <a href="https://github.com/sercankulcu/programming-with-c/tree/main/week34_performance_and_memory_layout">week34 klasörü</a> (Makefile ile birlikte).</p></div>
+          </div>
+        </section>
+
+        <!-- ============ BELLEK HİYERARŞİSİ ============ -->
+        <section class="ds-deck__slide" data-title="Bellek Hiyerarşisi" data-section="Bellek Hiyerarşisi">
+          <p class="ds-deck__kicker">Bellek Hiyerarşisi</p>
+          <h2>Bellek Hiyerarşisi</h2>
+          <div class="c34-fig"><svg class="ds-svg" viewBox="0 0 720 230" role="img" aria-label="Bellek hiyerarşisinde gecikme, logaritmik ölçekte: yazmaçtan SSD’ye her düzey daha yavaştır" style="max-width:700px"><path class="grid" d="M150 6 L150 194 M242 6 L242 194 M334 6 L334 194 M426 6 L426 194 M518 6 L518 194 M610 6 L610 194"/><text class="txt" x="140" y="28" text-anchor="end">Yazmaç</text><rect class="c34-bar" x="150" y="10" width="6.0" height="24" rx="4"/><text class="lbl" x="164.0" y="27">0 çevrim</text><text class="txt" x="140" y="59" text-anchor="end">L1 önbellek</text><rect class="c34-bar" x="150" y="41" width="55.4" height="24" rx="4"/><text class="lbl" x="213.4" y="58">~4</text><text class="txt" x="140" y="90" text-anchor="end">L2 önbellek</text><rect class="c34-bar" x="150" y="72" width="99.3" height="24" rx="4"/><text class="lbl" x="257.3" y="89">~12</text><text class="txt" x="140" y="121" text-anchor="end">L3 önbellek</text><rect class="c34-bar" x="150" y="103" width="147.4" height="24" rx="4"/><text class="lbl" x="305.4" y="120">~40</text><text class="txt" x="140" y="152" text-anchor="end">Ana bellek</text><rect class="c34-barhot" x="150" y="134" width="211.7" height="24" rx="4"/><text class="lbl" x="369.7" y="151">~200</text><text class="txt" x="140" y="183" text-anchor="end">SSD</text><rect class="c34-bar" x="150" y="165" width="460.0" height="24" rx="4"/><text class="lbl" x="618.0" y="182">~100.000</text><path class="axis" d="M150 196 L610 196"/><text class="lbl" x="150" y="212" text-anchor="middle">1</text><text class="lbl" x="242" y="212" text-anchor="middle">10</text><text class="lbl" x="334" y="212" text-anchor="middle">100</text><text class="lbl" x="426" y="212" text-anchor="middle">1000</text><text class="lbl" x="518" y="212" text-anchor="middle">10.000</text><text class="lbl" x="610" y="212" text-anchor="middle">100.000</text><text class="lbl" x="380" y="228" text-anchor="middle">göreli gecikme, logaritmik ölçek (çevrim)</text></svg></div>
+          <table class="ds-deck__table c34-tbl c34-cx">
+            <thead><tr><th>Düzey</th><th>Yazmaç</th><th>L1</th><th>L2</th><th>L3</th><th>Ana bellek</th><th>SSD</th></tr></thead>
+            <tbody><tr><td>Tipik boyut</td><td>birkaç yüz bayt</td><td>32–64 KB</td><td>256 KB – 1 MB</td><td>8–32 MB</td><td>8–64 GB</td><td>terabaytlar</td></tr></tbody>
+          </table>
+          <p class="ds-deck__foot">Ana belleğe bir erişim yaklaşık iki yüz çevrim sürer; bu süre birkaç yüz aritmetik komutu çalıştırmaya yeter. Başarımı çoğunlukla kaç işlem yapıldığı değil, belleğin ne sıklıkla beklendiği belirler.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Önbellek Satırları" data-section="Bellek Hiyerarşisi">
+          <p class="ds-deck__kicker">Bellek Hiyerarşisi</p>
+          <h2>Önbellek Satırları</h2>
+          <ul class="ds-deck__small">
+            <li>Bellek bayt bayt getirilmez. Donanım, hemen her yerde <strong>64 bayt</strong> olan bir <strong>önbellek satırının</strong> (cache line) tamamını taşır.</li>
+            <li>Bir <code>int</code> okunduğunda çevresindeki on beş <code>int</code> de ek maliyet olmadan gelir.</li>
+          </ul>
+          <div class="c34-fig"><svg class="ds-svg" viewBox="0 0 720 168" role="img" aria-label="Bir önbellek satırı 64 bayttır ve 16 int taşır; dizide bir ıskalama 16 elemana yeter, bağlı listede her düğüm ayrı bir satırdadır" style="max-width:700px"><text class="lbl" x="10" y="16">dizi: tek satır = 64 bayt = 16 int</text><rect class="c34-hot" x="10" y="24" width="38" height="30" rx="3"/><text class="lbl c34-mono" x="29" y="44" text-anchor="middle">a[0]</text><rect class="c34-got" x="50" y="24" width="38" height="30" rx="3"/><text class="lbl c34-mono" x="69" y="44" text-anchor="middle">a[1]</text><rect class="c34-got" x="90" y="24" width="38" height="30" rx="3"/><text class="lbl c34-mono" x="109" y="44" text-anchor="middle">a[2]</text><rect class="c34-got" x="130" y="24" width="38" height="30" rx="3"/><text class="lbl c34-mono" x="149" y="44" text-anchor="middle">a[3]</text><rect class="c34-got" x="170" y="24" width="38" height="30" rx="3"/><text class="lbl c34-mono" x="189" y="44" text-anchor="middle">a[4]</text><rect class="c34-got" x="210" y="24" width="38" height="30" rx="3"/><text class="lbl c34-mono" x="229" y="44" text-anchor="middle">a[5]</text><rect class="c34-got" x="250" y="24" width="38" height="30" rx="3"/><text class="lbl c34-mono" x="269" y="44" text-anchor="middle">a[6]</text><rect class="c34-got" x="290" y="24" width="38" height="30" rx="3"/><text class="lbl c34-mono" x="309" y="44" text-anchor="middle">a[7]</text><rect class="c34-got" x="330" y="24" width="38" height="30" rx="3"/><text class="lbl c34-mono" x="349" y="44" text-anchor="middle">a[8]</text><rect class="c34-got" x="370" y="24" width="38" height="30" rx="3"/><text class="lbl c34-mono" x="389" y="44" text-anchor="middle">a[9]</text><rect class="c34-got" x="410" y="24" width="38" height="30" rx="3"/><text class="lbl c34-mono" x="429" y="44" text-anchor="middle">a[10]</text><rect class="c34-got" x="450" y="24" width="38" height="30" rx="3"/><text class="lbl c34-mono" x="469" y="44" text-anchor="middle">a[11]</text><rect class="c34-got" x="490" y="24" width="38" height="30" rx="3"/><text class="lbl c34-mono" x="509" y="44" text-anchor="middle">a[12]</text><rect class="c34-got" x="530" y="24" width="38" height="30" rx="3"/><text class="lbl c34-mono" x="549" y="44" text-anchor="middle">a[13]</text><rect class="c34-got" x="570" y="24" width="38" height="30" rx="3"/><text class="lbl c34-mono" x="589" y="44" text-anchor="middle">a[14]</text><rect class="c34-got" x="610" y="24" width="38" height="30" rx="3"/><text class="lbl c34-mono" x="629" y="44" text-anchor="middle">a[15]</text><text class="lbl" x="10" y="72">ilk okuma ıskalar; kalan 15 eleman satırla birlikte gelir</text><text class="lbl" x="10" y="104">bağlı liste: her düğüm ayrı bir ayırma, çoğu zaman ayrı bir satır</text><rect class="c34-line" x="10" y="112" width="160" height="36" rx="4"/><rect class="c34-hot" x="40" y="117" width="44" height="26" rx="3"/><text class="lbl c34-mono" x="62" y="135" text-anchor="middle">node</text><rect class="c34-line" x="190" y="112" width="160" height="36" rx="4"/><rect class="c34-hot" x="243" y="117" width="44" height="26" rx="3"/><text class="lbl c34-mono" x="265" y="135" text-anchor="middle">node</text><path class="line" d="M84 130 C124 162, 200 162, 241 136"/><rect class="c34-line" x="370" y="112" width="160" height="36" rx="4"/><rect class="c34-hot" x="446" y="117" width="44" height="26" rx="3"/><text class="lbl c34-mono" x="468" y="135" text-anchor="middle">node</text><path class="line" d="M287 130 C327 162, 380 162, 444 136"/><rect class="c34-line" x="550" y="112" width="160" height="36" rx="4"/><rect class="c34-hot" x="649" y="117" width="44" height="26" rx="3"/><text class="lbl c34-mono" x="671" y="135" text-anchor="middle">node</text><path class="line" d="M490 130 C530 162, 560 162, 647 136"/><text class="lbl" x="360" y="164" text-anchor="middle">her adım yeni bir ıskalama; düğüm başına bir satır</text></svg></div>
+          <p class="ds-deck__foot">32. haftanın sonucu bu olguyla açıklanır: dizide tek bir ıskalama on altı elemana yeter, bağlı listede ise hemen her adım yeni bir ıskalamadır. Aynı aritmetik için bellek trafiği on altı kat artar.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Önden Getirme" data-section="Bellek Hiyerarşisi">
+          <p class="ds-deck__kicker">Bellek Hiyerarşisi</p>
+          <h2>Önden Getirme</h2>
+          <p>Donanım ayrıca <strong>önden getirme</strong> (prefetching) yapar: ardışık bir erişim örüntüsü fark ettiğinde veriyi istenmeden önce getirir.</p>
+          <div class="ds-deck__grid ds-deck__grid--3 ds-deck__grid--roomy">
+            <div class="ds-deck__card"><span class="ds-deck__tag c34-ok">tanınır</span><strong>İleri adım</strong><code>a[0], a[1], a[2], …</code> Olağan durum; sonraki satırlar önceden yola çıkmıştır.</div>
+            <div class="ds-deck__card"><span class="ds-deck__tag c34-ok">tanınır</span><strong>Geri adım</strong><code>a[n-1], a[n-2], …</code> Diziyi tersten gezmek de aynı ölçüde ucuzdur.</div>
+            <div class="ds-deck__card"><span class="ds-deck__tag c34-no">kestirilemez</span><strong>İşaretçi takibi</strong><code>p = p-&gt;next</code> Sonraki adres ancak geçerli düğüm geldikten sonra bilinir.</div>
+          </div>
+          <div class="ds-deck__callout">Aynı O(n) dolaşımın dizide ucuz, listede ve ağaçta pahalı olmasının nedeni budur: önden getirici birine yardım edebilir, ötekine edemez.</div>
+        </section>
+
+        <!-- ============ VERİ DÜZENİ ============ -->
+        <section class="ds-deck__slide" data-title="Döngü Sırası" data-section="Veri Düzeni">
+          <p class="ds-deck__kicker">Veri Düzeni</p>
+          <h2>Döngü Sırası</h2>
+          <div class="ds-deck__two">
+<pre><span class="cm">/* fast: sequential in memory */</span>
+<span class="kw">for</span> (size_t r = 0; r &lt; ROWS; r++)
+    <span class="kw">for</span> (size_t c = 0; c &lt; COLS; c++)
+        sum += m[r][c];</pre>
+<pre><span class="cm">/* slow: strides a whole row per step */</span>
+<span class="kw">for</span> (size_t c = 0; c &lt; COLS; c++)
+    <span class="kw">for</span> (size_t r = 0; r &lt; ROWS; r++)
+        sum += m[r][c];</pre>
+          </div>
+          <ul class="c34-gap">
+            <li>Sonuçlar, işlem sayıları ve büyük-O aynıdır.</li>
+            <li>12. haftada anlatılan <strong>satır öncelikli</strong> (row-major) düzende <code>m[r][c]</code> ile <code>m[r][c+1]</code> bellekte komşudur; <code>m[r+1][c]</code> ise bir satır ötededir.</li>
+            <li>Büyük bir matriste fark çoğunlukla <strong>beş ila on kattır</strong>.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Döngü Sırası ve Önbellek Satırları" data-section="Veri Düzeni">
+          <p class="ds-deck__kicker">Veri Düzeni · Adım adım</p>
+          <h2>Döngü Sırası ve Önbellek Satırları</h2>
+          <div class="ds-deck__steps c34-steps">
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 214" role="img" aria-label="4×6 int matris satır satır bellekte; sekizer int’lik üç önbellek satırı" style="max-width:700px"><text class="lbl" x="20" y="12">m[4][6]</text><rect class="c34-l0" x="20" y="20" width="28" height="28" rx="3"/><rect class="c34-l0" x="50" y="20" width="28" height="28" rx="3"/><rect class="c34-l0" x="80" y="20" width="28" height="28" rx="3"/><rect class="c34-l0" x="110" y="20" width="28" height="28" rx="3"/><rect class="c34-l0" x="140" y="20" width="28" height="28" rx="3"/><rect class="c34-l0" x="170" y="20" width="28" height="28" rx="3"/><rect class="c34-l0" x="20" y="50" width="28" height="28" rx="3"/><rect class="c34-l0" x="50" y="50" width="28" height="28" rx="3"/><rect class="c34-l1" x="80" y="50" width="28" height="28" rx="3"/><rect class="c34-l1" x="110" y="50" width="28" height="28" rx="3"/><rect class="c34-l1" x="140" y="50" width="28" height="28" rx="3"/><rect class="c34-l1" x="170" y="50" width="28" height="28" rx="3"/><rect class="c34-l1" x="20" y="80" width="28" height="28" rx="3"/><rect class="c34-l1" x="50" y="80" width="28" height="28" rx="3"/><rect class="c34-l1" x="80" y="80" width="28" height="28" rx="3"/><rect class="c34-l1" x="110" y="80" width="28" height="28" rx="3"/><rect class="c34-l2" x="140" y="80" width="28" height="28" rx="3"/><rect class="c34-l2" x="170" y="80" width="28" height="28" rx="3"/><rect class="c34-l2" x="20" y="110" width="28" height="28" rx="3"/><rect class="c34-l2" x="50" y="110" width="28" height="28" rx="3"/><rect class="c34-l2" x="80" y="110" width="28" height="28" rx="3"/><rect class="c34-l2" x="110" y="110" width="28" height="28" rx="3"/><rect class="c34-l2" x="140" y="110" width="28" height="28" rx="3"/><rect class="c34-l2" x="170" y="110" width="28" height="28" rx="3"/><text class="lbl" x="230" y="34">bellekteki matris, satır satır</text><rect class="c34-l0" x="230" y="60" width="17" height="30" rx="2"/><text class="lbl" x="238.5" y="54" text-anchor="middle">r0</text><rect class="c34-l0" x="249" y="60" width="17" height="30" rx="2"/><rect class="c34-l0" x="268" y="60" width="17" height="30" rx="2"/><rect class="c34-l0" x="287" y="60" width="17" height="30" rx="2"/><rect class="c34-l0" x="306" y="60" width="17" height="30" rx="2"/><rect class="c34-l0" x="325" y="60" width="17" height="30" rx="2"/><rect class="c34-l0" x="344" y="60" width="17" height="30" rx="2"/><text class="lbl" x="352.5" y="54" text-anchor="middle">r1</text><rect class="c34-l0" x="363" y="60" width="17" height="30" rx="2"/><rect class="c34-l1" x="388" y="60" width="17" height="30" rx="2"/><rect class="c34-l1" x="407" y="60" width="17" height="30" rx="2"/><rect class="c34-l1" x="426" y="60" width="17" height="30" rx="2"/><rect class="c34-l1" x="445" y="60" width="17" height="30" rx="2"/><rect class="c34-l1" x="464" y="60" width="17" height="30" rx="2"/><text class="lbl" x="472.5" y="54" text-anchor="middle">r2</text><rect class="c34-l1" x="483" y="60" width="17" height="30" rx="2"/><rect class="c34-l1" x="502" y="60" width="17" height="30" rx="2"/><rect class="c34-l1" x="521" y="60" width="17" height="30" rx="2"/><rect class="c34-l2" x="546" y="60" width="17" height="30" rx="2"/><rect class="c34-l2" x="565" y="60" width="17" height="30" rx="2"/><rect class="c34-l2" x="584" y="60" width="17" height="30" rx="2"/><text class="lbl" x="592.5" y="54" text-anchor="middle">r3</text><rect class="c34-l2" x="603" y="60" width="17" height="30" rx="2"/><rect class="c34-l2" x="622" y="60" width="17" height="30" rx="2"/><rect class="c34-l2" x="641" y="60" width="17" height="30" rx="2"/><rect class="c34-l2" x="660" y="60" width="17" height="30" rx="2"/><rect class="c34-l2" x="679" y="60" width="17" height="30" rx="2"/><path class="axis" d="M230 96 L230 102 L380 102 L380 96"/><text class="lbl" x="305" y="118" text-anchor="middle">önbellek satırı 0</text><path class="axis" d="M388 96 L388 102 L538 102 L538 96"/><text class="lbl" x="463" y="118" text-anchor="middle">önbellek satırı 1</text><path class="axis" d="M546 96 L546 102 L696 102 L696 96"/><text class="lbl" x="621" y="118" text-anchor="middle">önbellek satırı 2</text><text class="txt" x="462" y="156" text-anchor="middle">donanım tek int değil, bütün satırı getirir</text><text class="lbl" x="20" y="158">satır öncelikli: m[r][c] → r·6 + c</text></svg><p class="ds-deck__stepnote">4×6'lık matris, satır satır saklanan tek bir bitişik bloktur. Donanım satırın tamamını getirir: tipik bir makinede on altı int, burada sekizi çizilmiştir.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 214" role="img" aria-label="4×6 int matris satır satır bellekte; sekizer int’lik üç önbellek satırı" style="max-width:700px"><text class="lbl" x="20" y="12">m[4][6]</text><rect class="c34-hot" x="20" y="20" width="28" height="28" rx="3"/><text class="txt" x="34" y="39" text-anchor="middle">1</text><rect class="c34-hot" x="50" y="20" width="28" height="28" rx="3"/><text class="txt" x="64" y="39" text-anchor="middle">2</text><rect class="c34-hot" x="80" y="20" width="28" height="28" rx="3"/><text class="txt" x="94" y="39" text-anchor="middle">3</text><rect class="c34-hot" x="110" y="20" width="28" height="28" rx="3"/><text class="txt" x="124" y="39" text-anchor="middle">4</text><rect class="c34-hot" x="140" y="20" width="28" height="28" rx="3"/><text class="txt" x="154" y="39" text-anchor="middle">5</text><rect class="c34-hot" x="170" y="20" width="28" height="28" rx="3"/><text class="txt" x="184" y="39" text-anchor="middle">6</text><rect class="c34-l0" x="20" y="50" width="28" height="28" rx="3"/><rect class="c34-l0" x="50" y="50" width="28" height="28" rx="3"/><rect class="c34-l1" x="80" y="50" width="28" height="28" rx="3"/><rect class="c34-l1" x="110" y="50" width="28" height="28" rx="3"/><rect class="c34-l1" x="140" y="50" width="28" height="28" rx="3"/><rect class="c34-l1" x="170" y="50" width="28" height="28" rx="3"/><rect class="c34-l1" x="20" y="80" width="28" height="28" rx="3"/><rect class="c34-l1" x="50" y="80" width="28" height="28" rx="3"/><rect class="c34-l1" x="80" y="80" width="28" height="28" rx="3"/><rect class="c34-l1" x="110" y="80" width="28" height="28" rx="3"/><rect class="c34-l2" x="140" y="80" width="28" height="28" rx="3"/><rect class="c34-l2" x="170" y="80" width="28" height="28" rx="3"/><rect class="c34-l2" x="20" y="110" width="28" height="28" rx="3"/><rect class="c34-l2" x="50" y="110" width="28" height="28" rx="3"/><rect class="c34-l2" x="80" y="110" width="28" height="28" rx="3"/><rect class="c34-l2" x="110" y="110" width="28" height="28" rx="3"/><rect class="c34-l2" x="140" y="110" width="28" height="28" rx="3"/><rect class="c34-l2" x="170" y="110" width="28" height="28" rx="3"/><text class="lbl" x="230" y="34">bellekteki matris, satır satır</text><rect class="c34-hot" x="230" y="60" width="17" height="30" rx="2"/><text class="c34-small" x="238.5" y="80" text-anchor="middle">1</text><text class="lbl" x="238.5" y="54" text-anchor="middle">r0</text><rect class="c34-hot" x="249" y="60" width="17" height="30" rx="2"/><text class="c34-small" x="257.5" y="80" text-anchor="middle">2</text><rect class="c34-hot" x="268" y="60" width="17" height="30" rx="2"/><text class="c34-small" x="276.5" y="80" text-anchor="middle">3</text><rect class="c34-hot" x="287" y="60" width="17" height="30" rx="2"/><text class="c34-small" x="295.5" y="80" text-anchor="middle">4</text><rect class="c34-hot" x="306" y="60" width="17" height="30" rx="2"/><text class="c34-small" x="314.5" y="80" text-anchor="middle">5</text><rect class="c34-hot" x="325" y="60" width="17" height="30" rx="2"/><text class="c34-small" x="333.5" y="80" text-anchor="middle">6</text><rect class="c34-l0" x="344" y="60" width="17" height="30" rx="2"/><text class="lbl" x="352.5" y="54" text-anchor="middle">r1</text><rect class="c34-l0" x="363" y="60" width="17" height="30" rx="2"/><rect class="c34-l1" x="388" y="60" width="17" height="30" rx="2"/><rect class="c34-l1" x="407" y="60" width="17" height="30" rx="2"/><rect class="c34-l1" x="426" y="60" width="17" height="30" rx="2"/><rect class="c34-l1" x="445" y="60" width="17" height="30" rx="2"/><rect class="c34-l1" x="464" y="60" width="17" height="30" rx="2"/><text class="lbl" x="472.5" y="54" text-anchor="middle">r2</text><rect class="c34-l1" x="483" y="60" width="17" height="30" rx="2"/><rect class="c34-l1" x="502" y="60" width="17" height="30" rx="2"/><rect class="c34-l1" x="521" y="60" width="17" height="30" rx="2"/><rect class="c34-l2" x="546" y="60" width="17" height="30" rx="2"/><rect class="c34-l2" x="565" y="60" width="17" height="30" rx="2"/><rect class="c34-l2" x="584" y="60" width="17" height="30" rx="2"/><text class="lbl" x="592.5" y="54" text-anchor="middle">r3</text><rect class="c34-l2" x="603" y="60" width="17" height="30" rx="2"/><rect class="c34-l2" x="622" y="60" width="17" height="30" rx="2"/><rect class="c34-l2" x="641" y="60" width="17" height="30" rx="2"/><rect class="c34-l2" x="660" y="60" width="17" height="30" rx="2"/><rect class="c34-l2" x="679" y="60" width="17" height="30" rx="2"/><path class="c34-brk-hot" d="M230 96 L230 102 L380 102 L380 96"/><text class="lbl" x="305" y="118" text-anchor="middle">önbellek satırı 0</text><path class="axis" d="M388 96 L388 102 L538 102 L538 96"/><text class="lbl" x="463" y="118" text-anchor="middle">önbellek satırı 1</text><path class="axis" d="M546 96 L546 102 L696 102 L696 96"/><text class="lbl" x="621" y="118" text-anchor="middle">önbellek satırı 2</text><text class="txt" x="462" y="156" text-anchor="middle">altı erişim, bir satır getirildi</text><text class="lbl" x="20" y="158">satır öncelikli: m[r][c] → r·6 + c</text></svg><p class="ds-deck__stepnote">Satırlar dış, sütunlar iç döngüde: erişim blok boyunca ardışık ilerler. İlk erişim ıskalar ve bir satır getirir; sonraki beşinin verisi zaten oradadır.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 214" role="img" aria-label="4×6 int matris satır satır bellekte; sekizer int’lik üç önbellek satırı" style="max-width:700px"><text class="lbl" x="20" y="12">m[4][6]</text><rect class="c34-hot" x="20" y="20" width="28" height="28" rx="3"/><text class="txt" x="34" y="39" text-anchor="middle">1</text><rect class="c34-l0" x="50" y="20" width="28" height="28" rx="3"/><rect class="c34-l0" x="80" y="20" width="28" height="28" rx="3"/><rect class="c34-l0" x="110" y="20" width="28" height="28" rx="3"/><rect class="c34-l0" x="140" y="20" width="28" height="28" rx="3"/><rect class="c34-l0" x="170" y="20" width="28" height="28" rx="3"/><rect class="c34-hot" x="20" y="50" width="28" height="28" rx="3"/><text class="txt" x="34" y="69" text-anchor="middle">2</text><rect class="c34-l0" x="50" y="50" width="28" height="28" rx="3"/><rect class="c34-l1" x="80" y="50" width="28" height="28" rx="3"/><rect class="c34-l1" x="110" y="50" width="28" height="28" rx="3"/><rect class="c34-l1" x="140" y="50" width="28" height="28" rx="3"/><rect class="c34-l1" x="170" y="50" width="28" height="28" rx="3"/><rect class="c34-hot" x="20" y="80" width="28" height="28" rx="3"/><text class="txt" x="34" y="99" text-anchor="middle">3</text><rect class="c34-l1" x="50" y="80" width="28" height="28" rx="3"/><rect class="c34-l1" x="80" y="80" width="28" height="28" rx="3"/><rect class="c34-l1" x="110" y="80" width="28" height="28" rx="3"/><rect class="c34-l2" x="140" y="80" width="28" height="28" rx="3"/><rect class="c34-l2" x="170" y="80" width="28" height="28" rx="3"/><rect class="c34-hot" x="20" y="110" width="28" height="28" rx="3"/><text class="txt" x="34" y="129" text-anchor="middle">4</text><rect class="c34-l2" x="50" y="110" width="28" height="28" rx="3"/><rect class="c34-l2" x="80" y="110" width="28" height="28" rx="3"/><rect class="c34-l2" x="110" y="110" width="28" height="28" rx="3"/><rect class="c34-l2" x="140" y="110" width="28" height="28" rx="3"/><rect class="c34-l2" x="170" y="110" width="28" height="28" rx="3"/><text class="lbl" x="230" y="34">bellekteki matris, satır satır</text><rect class="c34-hot" x="230" y="60" width="17" height="30" rx="2"/><text class="c34-small" x="238.5" y="80" text-anchor="middle">1</text><text class="lbl" x="238.5" y="54" text-anchor="middle">r0</text><rect class="c34-l0" x="249" y="60" width="17" height="30" rx="2"/><rect class="c34-l0" x="268" y="60" width="17" height="30" rx="2"/><rect class="c34-l0" x="287" y="60" width="17" height="30" rx="2"/><rect class="c34-l0" x="306" y="60" width="17" height="30" rx="2"/><rect class="c34-l0" x="325" y="60" width="17" height="30" rx="2"/><rect class="c34-hot" x="344" y="60" width="17" height="30" rx="2"/><text class="c34-small" x="352.5" y="80" text-anchor="middle">2</text><text class="lbl" x="352.5" y="54" text-anchor="middle">r1</text><rect class="c34-l0" x="363" y="60" width="17" height="30" rx="2"/><rect class="c34-l1" x="388" y="60" width="17" height="30" rx="2"/><rect class="c34-l1" x="407" y="60" width="17" height="30" rx="2"/><rect class="c34-l1" x="426" y="60" width="17" height="30" rx="2"/><rect class="c34-l1" x="445" y="60" width="17" height="30" rx="2"/><rect class="c34-hot" x="464" y="60" width="17" height="30" rx="2"/><text class="c34-small" x="472.5" y="80" text-anchor="middle">3</text><text class="lbl" x="472.5" y="54" text-anchor="middle">r2</text><rect class="c34-l1" x="483" y="60" width="17" height="30" rx="2"/><rect class="c34-l1" x="502" y="60" width="17" height="30" rx="2"/><rect class="c34-l1" x="521" y="60" width="17" height="30" rx="2"/><rect class="c34-l2" x="546" y="60" width="17" height="30" rx="2"/><rect class="c34-l2" x="565" y="60" width="17" height="30" rx="2"/><rect class="c34-hot" x="584" y="60" width="17" height="30" rx="2"/><text class="c34-small" x="592.5" y="80" text-anchor="middle">4</text><text class="lbl" x="592.5" y="54" text-anchor="middle">r3</text><rect class="c34-l2" x="603" y="60" width="17" height="30" rx="2"/><rect class="c34-l2" x="622" y="60" width="17" height="30" rx="2"/><rect class="c34-l2" x="641" y="60" width="17" height="30" rx="2"/><rect class="c34-l2" x="660" y="60" width="17" height="30" rx="2"/><rect class="c34-l2" x="679" y="60" width="17" height="30" rx="2"/><path class="c34-brk-hot" d="M230 96 L230 102 L380 102 L380 96"/><text class="lbl" x="305" y="118" text-anchor="middle">önbellek satırı 0</text><path class="c34-brk-hot" d="M388 96 L388 102 L538 102 L538 96"/><text class="lbl" x="463" y="118" text-anchor="middle">önbellek satırı 1</text><path class="c34-brk-hot" d="M546 96 L546 102 L696 102 L696 96"/><text class="lbl" x="621" y="118" text-anchor="middle">önbellek satırı 2</text><text class="txt" x="462" y="156" text-anchor="middle">dört erişim, üç satır getirildi</text><text class="lbl" x="20" y="158">satır öncelikli: m[r][c] → r·6 + c</text></svg><p class="ds-deck__stepnote">Döngüler yer değiştirirse her adım bir satırın tamamını atlar: dört erişim, üç farklı önbellek satırı. Gerçek bir matriste hemen her erişim yeni bir satır ister ve önden getirici işe yaramaz.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 214" role="img" aria-label="4×6 int matris satır satır bellekte; sekizer int’lik üç önbellek satırı" style="max-width:700px"><text class="lbl" x="20" y="12">m[4][6]</text><rect class="c34-l0" x="20" y="20" width="28" height="28" rx="3"/><rect class="c34-l0" x="50" y="20" width="28" height="28" rx="3"/><rect class="c34-l0" x="80" y="20" width="28" height="28" rx="3"/><rect class="c34-l0" x="110" y="20" width="28" height="28" rx="3"/><rect class="c34-l0" x="140" y="20" width="28" height="28" rx="3"/><rect class="c34-l0" x="170" y="20" width="28" height="28" rx="3"/><rect class="c34-l0" x="20" y="50" width="28" height="28" rx="3"/><rect class="c34-l0" x="50" y="50" width="28" height="28" rx="3"/><rect class="c34-l1" x="80" y="50" width="28" height="28" rx="3"/><rect class="c34-l1" x="110" y="50" width="28" height="28" rx="3"/><rect class="c34-l1" x="140" y="50" width="28" height="28" rx="3"/><rect class="c34-l1" x="170" y="50" width="28" height="28" rx="3"/><rect class="c34-l1" x="20" y="80" width="28" height="28" rx="3"/><rect class="c34-l1" x="50" y="80" width="28" height="28" rx="3"/><rect class="c34-l1" x="80" y="80" width="28" height="28" rx="3"/><rect class="c34-l1" x="110" y="80" width="28" height="28" rx="3"/><rect class="c34-l2" x="140" y="80" width="28" height="28" rx="3"/><rect class="c34-l2" x="170" y="80" width="28" height="28" rx="3"/><rect class="c34-l2" x="20" y="110" width="28" height="28" rx="3"/><rect class="c34-l2" x="50" y="110" width="28" height="28" rx="3"/><rect class="c34-l2" x="80" y="110" width="28" height="28" rx="3"/><rect class="c34-l2" x="110" y="110" width="28" height="28" rx="3"/><rect class="c34-l2" x="140" y="110" width="28" height="28" rx="3"/><rect class="c34-l2" x="170" y="110" width="28" height="28" rx="3"/><text class="lbl" x="230" y="34">bellekteki matris, satır satır</text><rect class="c34-l0" x="230" y="60" width="17" height="30" rx="2"/><text class="lbl" x="238.5" y="54" text-anchor="middle">r0</text><rect class="c34-l0" x="249" y="60" width="17" height="30" rx="2"/><rect class="c34-l0" x="268" y="60" width="17" height="30" rx="2"/><rect class="c34-l0" x="287" y="60" width="17" height="30" rx="2"/><rect class="c34-l0" x="306" y="60" width="17" height="30" rx="2"/><rect class="c34-l0" x="325" y="60" width="17" height="30" rx="2"/><rect class="c34-l0" x="344" y="60" width="17" height="30" rx="2"/><text class="lbl" x="352.5" y="54" text-anchor="middle">r1</text><rect class="c34-l0" x="363" y="60" width="17" height="30" rx="2"/><rect class="c34-l1" x="388" y="60" width="17" height="30" rx="2"/><rect class="c34-l1" x="407" y="60" width="17" height="30" rx="2"/><rect class="c34-l1" x="426" y="60" width="17" height="30" rx="2"/><rect class="c34-l1" x="445" y="60" width="17" height="30" rx="2"/><rect class="c34-l1" x="464" y="60" width="17" height="30" rx="2"/><text class="lbl" x="472.5" y="54" text-anchor="middle">r2</text><rect class="c34-l1" x="483" y="60" width="17" height="30" rx="2"/><rect class="c34-l1" x="502" y="60" width="17" height="30" rx="2"/><rect class="c34-l1" x="521" y="60" width="17" height="30" rx="2"/><rect class="c34-l2" x="546" y="60" width="17" height="30" rx="2"/><rect class="c34-l2" x="565" y="60" width="17" height="30" rx="2"/><rect class="c34-l2" x="584" y="60" width="17" height="30" rx="2"/><text class="lbl" x="592.5" y="54" text-anchor="middle">r3</text><rect class="c34-l2" x="603" y="60" width="17" height="30" rx="2"/><rect class="c34-l2" x="622" y="60" width="17" height="30" rx="2"/><rect class="c34-l2" x="641" y="60" width="17" height="30" rx="2"/><rect class="c34-l2" x="660" y="60" width="17" height="30" rx="2"/><rect class="c34-l2" x="679" y="60" width="17" height="30" rx="2"/><path class="axis" d="M230 96 L230 102 L380 102 L380 96"/><text class="lbl" x="305" y="118" text-anchor="middle">önbellek satırı 0</text><path class="axis" d="M388 96 L388 102 L538 102 L538 96"/><text class="lbl" x="463" y="118" text-anchor="middle">önbellek satırı 1</text><path class="axis" d="M546 96 L546 102 L696 102 L696 96"/><text class="lbl" x="621" y="118" text-anchor="middle">önbellek satırı 2</text><text class="txt" x="462" y="156" text-anchor="middle">aynı işlemler, aynı sonuç; fark yalnızca bellek beklemesi</text><text class="lbl" x="20" y="158">satır öncelikli: m[r][c] → r·6 + c</text></svg><p class="ds-deck__stepnote">Sonuç ve işlem sayısı aynıdır. Tek fark, belleğin ne sıklıkla beklendiğidir.</p></div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Kod İzleme: Önce Sütunlar" data-section="Veri Düzeni">
+          <p class="ds-deck__kicker">Veri Düzeni · Adım adım kod izleme</p>
+          <h2>Kod İzleme: Hangi Elemanlar, Hangi Sırayla?</h2>
+          <div class="ds-trace ds-trace--top c34-trace c34-side">
+            <div class="ds-deck__steps">
+              <div class="ds-deck__step" data-line="8" data-vars="c=0" data-out=""><svg class="ds-svg" viewBox="0 0 330 120" role="img" aria-label="2×3 matris sütun sütun geziliyor; bellekte erişim sırası 0, 3, 1, 4, 2, 5"><rect class="box" x="10" y="20" width="31" height="31" rx="3"/><text class="lbl" x="25" y="40" text-anchor="middle">0</text><rect class="box" x="44" y="20" width="31" height="31" rx="3"/><text class="lbl" x="59" y="40" text-anchor="middle">1</text><rect class="box" x="78" y="20" width="31" height="31" rx="3"/><text class="lbl" x="93" y="40" text-anchor="middle">2</text><rect class="box" x="10" y="54" width="31" height="31" rx="3"/><text class="lbl" x="25" y="74" text-anchor="middle">3</text><rect class="box" x="44" y="54" width="31" height="31" rx="3"/><text class="lbl" x="59" y="74" text-anchor="middle">4</text><rect class="box" x="78" y="54" width="31" height="31" rx="3"/><text class="lbl" x="93" y="74" text-anchor="middle">5</text><text class="lbl" x="10" y="12">m[2][3]</text><rect class="box" x="140" y="36" width="28" height="30" rx="3"/><text class="lbl" x="154" y="56" text-anchor="middle">0</text><rect class="box" x="170" y="36" width="28" height="30" rx="3"/><text class="lbl" x="184" y="56" text-anchor="middle">1</text><rect class="box" x="200" y="36" width="28" height="30" rx="3"/><text class="lbl" x="214" y="56" text-anchor="middle">2</text><rect class="box" x="230" y="36" width="28" height="30" rx="3"/><text class="lbl" x="244" y="56" text-anchor="middle">3</text><rect class="box" x="260" y="36" width="28" height="30" rx="3"/><text class="lbl" x="274" y="56" text-anchor="middle">4</text><rect class="box" x="290" y="36" width="28" height="30" rx="3"/><text class="lbl" x="304" y="56" text-anchor="middle">5</text><text class="lbl" x="140" y="26">bellek</text></svg><p class="ds-deck__stepnote">Dış döngü <b>sütunlar</b> üzerinde döner. Program, eriştiği her elemanın <code>r * COLS + c</code> konumunu yazdırır.</p></div>
+              <div class="ds-deck__step" data-line="9,10" data-vars="c=0; r=0; r*COLS+c=0" data-out="0 "><svg class="ds-svg" viewBox="0 0 330 120" role="img" aria-label="2×3 matris sütun sütun geziliyor; bellekte erişim sırası 0, 3, 1, 4, 2, 5"><rect class="c34-hot" x="10" y="20" width="31" height="31" rx="3"/><text class="lbl" x="25" y="40" text-anchor="middle">0</text><rect class="box" x="44" y="20" width="31" height="31" rx="3"/><text class="lbl" x="59" y="40" text-anchor="middle">1</text><rect class="box" x="78" y="20" width="31" height="31" rx="3"/><text class="lbl" x="93" y="40" text-anchor="middle">2</text><rect class="box" x="10" y="54" width="31" height="31" rx="3"/><text class="lbl" x="25" y="74" text-anchor="middle">3</text><rect class="box" x="44" y="54" width="31" height="31" rx="3"/><text class="lbl" x="59" y="74" text-anchor="middle">4</text><rect class="box" x="78" y="54" width="31" height="31" rx="3"/><text class="lbl" x="93" y="74" text-anchor="middle">5</text><text class="lbl" x="10" y="12">m[2][3]</text><rect class="c34-hot" x="140" y="36" width="28" height="30" rx="3"/><text class="lbl" x="154" y="56" text-anchor="middle">0</text><rect class="box" x="170" y="36" width="28" height="30" rx="3"/><text class="lbl" x="184" y="56" text-anchor="middle">1</text><rect class="box" x="200" y="36" width="28" height="30" rx="3"/><text class="lbl" x="214" y="56" text-anchor="middle">2</text><rect class="box" x="230" y="36" width="28" height="30" rx="3"/><text class="lbl" x="244" y="56" text-anchor="middle">3</text><rect class="box" x="260" y="36" width="28" height="30" rx="3"/><text class="lbl" x="274" y="56" text-anchor="middle">4</text><rect class="box" x="290" y="36" width="28" height="30" rx="3"/><text class="lbl" x="304" y="56" text-anchor="middle">5</text><text class="lbl" x="140" y="26">bellek</text></svg><p class="ds-deck__stepnote">İlk eleman: konum 0.</p></div>
+              <div class="ds-deck__step" data-line="9,10" data-vars="c=0; r=1; r*COLS+c=3" data-out="0 3 "><svg class="ds-svg" viewBox="0 0 330 120" role="img" aria-label="2×3 matris sütun sütun geziliyor; bellekte erişim sırası 0, 3, 1, 4, 2, 5"><rect class="c34-seen" x="10" y="20" width="31" height="31" rx="3"/><text class="lbl" x="25" y="40" text-anchor="middle">0</text><rect class="box" x="44" y="20" width="31" height="31" rx="3"/><text class="lbl" x="59" y="40" text-anchor="middle">1</text><rect class="box" x="78" y="20" width="31" height="31" rx="3"/><text class="lbl" x="93" y="40" text-anchor="middle">2</text><rect class="c34-hot" x="10" y="54" width="31" height="31" rx="3"/><text class="lbl" x="25" y="74" text-anchor="middle">3</text><rect class="box" x="44" y="54" width="31" height="31" rx="3"/><text class="lbl" x="59" y="74" text-anchor="middle">4</text><rect class="box" x="78" y="54" width="31" height="31" rx="3"/><text class="lbl" x="93" y="74" text-anchor="middle">5</text><text class="lbl" x="10" y="12">m[2][3]</text><rect class="c34-seen" x="140" y="36" width="28" height="30" rx="3"/><text class="lbl" x="154" y="56" text-anchor="middle">0</text><rect class="box" x="170" y="36" width="28" height="30" rx="3"/><text class="lbl" x="184" y="56" text-anchor="middle">1</text><rect class="box" x="200" y="36" width="28" height="30" rx="3"/><text class="lbl" x="214" y="56" text-anchor="middle">2</text><rect class="c34-hot" x="230" y="36" width="28" height="30" rx="3"/><text class="lbl" x="244" y="56" text-anchor="middle">3</text><rect class="box" x="260" y="36" width="28" height="30" rx="3"/><text class="lbl" x="274" y="56" text-anchor="middle">4</text><rect class="box" x="290" y="36" width="28" height="30" rx="3"/><text class="lbl" x="304" y="56" text-anchor="middle">5</text><text class="lbl" x="140" y="26">bellek</text><path class="line c34-arc" d="M154 70 Q199 98 244 70"/></svg><p class="ds-deck__stepnote">Sonraki satır, aynı sütun: konum 3. Erişim bir satırın tamamını atladı.</p></div>
+              <div class="ds-deck__step" data-line="8,9,10" data-vars="c=1; r=0; r*COLS+c=1" data-out="0 3 1 "><svg class="ds-svg" viewBox="0 0 330 120" role="img" aria-label="2×3 matris sütun sütun geziliyor; bellekte erişim sırası 0, 3, 1, 4, 2, 5"><rect class="c34-seen" x="10" y="20" width="31" height="31" rx="3"/><text class="lbl" x="25" y="40" text-anchor="middle">0</text><rect class="c34-hot" x="44" y="20" width="31" height="31" rx="3"/><text class="lbl" x="59" y="40" text-anchor="middle">1</text><rect class="box" x="78" y="20" width="31" height="31" rx="3"/><text class="lbl" x="93" y="40" text-anchor="middle">2</text><rect class="c34-seen" x="10" y="54" width="31" height="31" rx="3"/><text class="lbl" x="25" y="74" text-anchor="middle">3</text><rect class="box" x="44" y="54" width="31" height="31" rx="3"/><text class="lbl" x="59" y="74" text-anchor="middle">4</text><rect class="box" x="78" y="54" width="31" height="31" rx="3"/><text class="lbl" x="93" y="74" text-anchor="middle">5</text><text class="lbl" x="10" y="12">m[2][3]</text><rect class="c34-seen" x="140" y="36" width="28" height="30" rx="3"/><text class="lbl" x="154" y="56" text-anchor="middle">0</text><rect class="c34-hot" x="170" y="36" width="28" height="30" rx="3"/><text class="lbl" x="184" y="56" text-anchor="middle">1</text><rect class="box" x="200" y="36" width="28" height="30" rx="3"/><text class="lbl" x="214" y="56" text-anchor="middle">2</text><rect class="c34-seen" x="230" y="36" width="28" height="30" rx="3"/><text class="lbl" x="244" y="56" text-anchor="middle">3</text><rect class="box" x="260" y="36" width="28" height="30" rx="3"/><text class="lbl" x="274" y="56" text-anchor="middle">4</text><rect class="box" x="290" y="36" width="28" height="30" rx="3"/><text class="lbl" x="304" y="56" text-anchor="middle">5</text><text class="lbl" x="140" y="26">bellek</text><path class="line c34-arc" d="M154 70 Q199 98 244 70"/><path class="line c34-arc" d="M244 70 Q214 108 184 70"/></svg><p class="ds-deck__stepnote">1. sütun yeniden baştan başlar: konum 1'e geri dönülür.</p></div>
+              <div class="ds-deck__step" data-line="9,10" data-vars="c=1; r=1; r*COLS+c=4" data-out="0 3 1 4 "><svg class="ds-svg" viewBox="0 0 330 120" role="img" aria-label="2×3 matris sütun sütun geziliyor; bellekte erişim sırası 0, 3, 1, 4, 2, 5"><rect class="c34-seen" x="10" y="20" width="31" height="31" rx="3"/><text class="lbl" x="25" y="40" text-anchor="middle">0</text><rect class="c34-seen" x="44" y="20" width="31" height="31" rx="3"/><text class="lbl" x="59" y="40" text-anchor="middle">1</text><rect class="box" x="78" y="20" width="31" height="31" rx="3"/><text class="lbl" x="93" y="40" text-anchor="middle">2</text><rect class="c34-seen" x="10" y="54" width="31" height="31" rx="3"/><text class="lbl" x="25" y="74" text-anchor="middle">3</text><rect class="c34-hot" x="44" y="54" width="31" height="31" rx="3"/><text class="lbl" x="59" y="74" text-anchor="middle">4</text><rect class="box" x="78" y="54" width="31" height="31" rx="3"/><text class="lbl" x="93" y="74" text-anchor="middle">5</text><text class="lbl" x="10" y="12">m[2][3]</text><rect class="c34-seen" x="140" y="36" width="28" height="30" rx="3"/><text class="lbl" x="154" y="56" text-anchor="middle">0</text><rect class="c34-seen" x="170" y="36" width="28" height="30" rx="3"/><text class="lbl" x="184" y="56" text-anchor="middle">1</text><rect class="box" x="200" y="36" width="28" height="30" rx="3"/><text class="lbl" x="214" y="56" text-anchor="middle">2</text><rect class="c34-seen" x="230" y="36" width="28" height="30" rx="3"/><text class="lbl" x="244" y="56" text-anchor="middle">3</text><rect class="c34-hot" x="260" y="36" width="28" height="30" rx="3"/><text class="lbl" x="274" y="56" text-anchor="middle">4</text><rect class="box" x="290" y="36" width="28" height="30" rx="3"/><text class="lbl" x="304" y="56" text-anchor="middle">5</text><text class="lbl" x="140" y="26">bellek</text><path class="line c34-arc" d="M154 70 Q199 98 244 70"/><path class="line c34-arc" d="M244 70 Q214 108 184 70"/><path class="line c34-arc" d="M184 70 Q229 98 274 70"/></svg><p class="ds-deck__stepnote">Üç ileri, iki geri, üç ileri: adresler zikzak çizer.</p></div>
+              <div class="ds-deck__step" data-line="8,9,10" data-vars="c=2; r=0; r*COLS+c=2" data-out="0 3 1 4 2 "><svg class="ds-svg" viewBox="0 0 330 120" role="img" aria-label="2×3 matris sütun sütun geziliyor; bellekte erişim sırası 0, 3, 1, 4, 2, 5"><rect class="c34-seen" x="10" y="20" width="31" height="31" rx="3"/><text class="lbl" x="25" y="40" text-anchor="middle">0</text><rect class="c34-seen" x="44" y="20" width="31" height="31" rx="3"/><text class="lbl" x="59" y="40" text-anchor="middle">1</text><rect class="c34-hot" x="78" y="20" width="31" height="31" rx="3"/><text class="lbl" x="93" y="40" text-anchor="middle">2</text><rect class="c34-seen" x="10" y="54" width="31" height="31" rx="3"/><text class="lbl" x="25" y="74" text-anchor="middle">3</text><rect class="c34-seen" x="44" y="54" width="31" height="31" rx="3"/><text class="lbl" x="59" y="74" text-anchor="middle">4</text><rect class="box" x="78" y="54" width="31" height="31" rx="3"/><text class="lbl" x="93" y="74" text-anchor="middle">5</text><text class="lbl" x="10" y="12">m[2][3]</text><rect class="c34-seen" x="140" y="36" width="28" height="30" rx="3"/><text class="lbl" x="154" y="56" text-anchor="middle">0</text><rect class="c34-seen" x="170" y="36" width="28" height="30" rx="3"/><text class="lbl" x="184" y="56" text-anchor="middle">1</text><rect class="c34-hot" x="200" y="36" width="28" height="30" rx="3"/><text class="lbl" x="214" y="56" text-anchor="middle">2</text><rect class="c34-seen" x="230" y="36" width="28" height="30" rx="3"/><text class="lbl" x="244" y="56" text-anchor="middle">3</text><rect class="c34-seen" x="260" y="36" width="28" height="30" rx="3"/><text class="lbl" x="274" y="56" text-anchor="middle">4</text><rect class="box" x="290" y="36" width="28" height="30" rx="3"/><text class="lbl" x="304" y="56" text-anchor="middle">5</text><text class="lbl" x="140" y="26">bellek</text><path class="line c34-arc" d="M154 70 Q199 98 244 70"/><path class="line c34-arc" d="M244 70 Q214 108 184 70"/><path class="line c34-arc" d="M184 70 Q229 98 274 70"/><path class="line c34-arc" d="M274 70 Q244 108 214 70"/></svg><p class="ds-deck__stepnote">2. sütun, 0. satır: konum 2.</p></div>
+              <div class="ds-deck__step" data-line="9,10" data-vars="c=2; r=1; r*COLS+c=5" data-out="0 3 1 4 2 5 "><svg class="ds-svg" viewBox="0 0 330 120" role="img" aria-label="2×3 matris sütun sütun geziliyor; bellekte erişim sırası 0, 3, 1, 4, 2, 5"><rect class="c34-seen" x="10" y="20" width="31" height="31" rx="3"/><text class="lbl" x="25" y="40" text-anchor="middle">0</text><rect class="c34-seen" x="44" y="20" width="31" height="31" rx="3"/><text class="lbl" x="59" y="40" text-anchor="middle">1</text><rect class="c34-seen" x="78" y="20" width="31" height="31" rx="3"/><text class="lbl" x="93" y="40" text-anchor="middle">2</text><rect class="c34-seen" x="10" y="54" width="31" height="31" rx="3"/><text class="lbl" x="25" y="74" text-anchor="middle">3</text><rect class="c34-seen" x="44" y="54" width="31" height="31" rx="3"/><text class="lbl" x="59" y="74" text-anchor="middle">4</text><rect class="c34-hot" x="78" y="54" width="31" height="31" rx="3"/><text class="lbl" x="93" y="74" text-anchor="middle">5</text><text class="lbl" x="10" y="12">m[2][3]</text><rect class="c34-seen" x="140" y="36" width="28" height="30" rx="3"/><text class="lbl" x="154" y="56" text-anchor="middle">0</text><rect class="c34-seen" x="170" y="36" width="28" height="30" rx="3"/><text class="lbl" x="184" y="56" text-anchor="middle">1</text><rect class="c34-seen" x="200" y="36" width="28" height="30" rx="3"/><text class="lbl" x="214" y="56" text-anchor="middle">2</text><rect class="c34-seen" x="230" y="36" width="28" height="30" rx="3"/><text class="lbl" x="244" y="56" text-anchor="middle">3</text><rect class="c34-seen" x="260" y="36" width="28" height="30" rx="3"/><text class="lbl" x="274" y="56" text-anchor="middle">4</text><rect class="c34-hot" x="290" y="36" width="28" height="30" rx="3"/><text class="lbl" x="304" y="56" text-anchor="middle">5</text><text class="lbl" x="140" y="26">bellek</text><path class="line c34-arc" d="M154 70 Q199 98 244 70"/><path class="line c34-arc" d="M244 70 Q214 108 184 70"/><path class="line c34-arc" d="M184 70 Q229 98 274 70"/><path class="line c34-arc" d="M274 70 Q244 108 214 70"/><path class="line c34-arc" d="M214 70 Q259 98 304 70"/></svg><p class="ds-deck__stepnote">Her elemana bir kez erişildi, ama hiçbir zaman iki komşuya art arda erişilmedi. 1024 sütunlu bir <code>double</code> matrisinde her sıçrama 8 KB olurdu.</p></div>
+              <div class="ds-deck__step" data-line="11,12" data-vars="" data-out="0 3 1 4 2 5 \n"><svg class="ds-svg" viewBox="0 0 330 120" role="img" aria-label="2×3 matris sütun sütun geziliyor; bellekte erişim sırası 0, 3, 1, 4, 2, 5"><rect class="c34-seen" x="10" y="20" width="31" height="31" rx="3"/><text class="lbl" x="25" y="40" text-anchor="middle">0</text><rect class="c34-seen" x="44" y="20" width="31" height="31" rx="3"/><text class="lbl" x="59" y="40" text-anchor="middle">1</text><rect class="c34-seen" x="78" y="20" width="31" height="31" rx="3"/><text class="lbl" x="93" y="40" text-anchor="middle">2</text><rect class="c34-seen" x="10" y="54" width="31" height="31" rx="3"/><text class="lbl" x="25" y="74" text-anchor="middle">3</text><rect class="c34-seen" x="44" y="54" width="31" height="31" rx="3"/><text class="lbl" x="59" y="74" text-anchor="middle">4</text><rect class="c34-hot" x="78" y="54" width="31" height="31" rx="3"/><text class="lbl" x="93" y="74" text-anchor="middle">5</text><text class="lbl" x="10" y="12">m[2][3]</text><rect class="c34-seen" x="140" y="36" width="28" height="30" rx="3"/><text class="lbl" x="154" y="56" text-anchor="middle">0</text><rect class="c34-seen" x="170" y="36" width="28" height="30" rx="3"/><text class="lbl" x="184" y="56" text-anchor="middle">1</text><rect class="c34-seen" x="200" y="36" width="28" height="30" rx="3"/><text class="lbl" x="214" y="56" text-anchor="middle">2</text><rect class="c34-seen" x="230" y="36" width="28" height="30" rx="3"/><text class="lbl" x="244" y="56" text-anchor="middle">3</text><rect class="c34-seen" x="260" y="36" width="28" height="30" rx="3"/><text class="lbl" x="274" y="56" text-anchor="middle">4</text><rect class="c34-hot" x="290" y="36" width="28" height="30" rx="3"/><text class="lbl" x="304" y="56" text-anchor="middle">5</text><text class="lbl" x="140" y="26">bellek</text><path class="line c34-arc" d="M154 70 Q199 98 244 70"/><path class="line c34-arc" d="M244 70 Q214 108 184 70"/><path class="line c34-arc" d="M184 70 Q229 98 274 70"/><path class="line c34-arc" d="M274 70 Q244 108 214 70"/><path class="line c34-arc" d="M214 70 Q259 98 304 70"/></svg><p class="ds-deck__stepnote">Program biter. İki <code>for</code> satırının yeri değiştirilirse çıktı <code>0 1 2 3 4 5</code> olur.</p></div>
+            </div>
+<pre class="ds-trace__code"><span class="kw">#include</span> &lt;stdio.h&gt;
+
+<span class="kw">#define</span> ROWS 2
+<span class="kw">#define</span> COLS 3
+
+<span class="kw">int</span> main(<span class="kw">void</span>)
+{
+    <span class="kw">for</span> (size_t c = 0; c &lt; COLS; c++)
+        <span class="kw">for</span> (size_t r = 0; r &lt; ROWS; r++)
+            printf("%zu ", r * COLS + c);
+    printf("\n");
+    <span class="kw">return</span> 0;
+}</pre>
+            <div class="ds-trace__col">
+              <div class="ds-trace__vars"></div><div class="ds-trace__out"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Dizilerin Yapısı" data-section="Veri Düzeni">
+          <p class="ds-deck__kicker">Veri Düzeni</p>
+          <h2>Yapı Dizisi ve Dizilerin Yapısı</h2>
+<pre><span class="cm">/* array of structures — the conventional layout */</span>
+<span class="kw">typedef struct</span> { <span class="kw">int</span> id; <span class="kw">char</span> name[32]; <span class="kw">double</span> score; } Student;
+Student students[N];
+<span class="kw">for</span> (size_t i = 0; i &lt; N; i++) total += students[i].score;
+<span class="cm">/* each 48-byte record carries one score and 40 bytes you did not want */</span>
+
+<span class="cm">/* structure of arrays — one array per field */</span>
+<span class="kw">typedef struct</span> {
+    <span class="kw">int</span>    *id;
+    <span class="kw">char</span>  (*name)[32];
+    <span class="kw">double</span> *score;
+} Students;
+<span class="kw">for</span> (size_t i = 0; i &lt; N; i++) total += s.score[i];
+<span class="cm">/* each line carries eight scores */</span></pre>
+          <p class="ds-deck__foot">Bir döngü çok sayıda kaydın yalnızca tek bir alanına eriştiğinde, diğer alanlar da önbellek satırlarında yer kaplar.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Önbellek Satırının Taşıdıkları" data-section="Veri Düzeni">
+          <p class="ds-deck__kicker">Veri Düzeni</p>
+          <h2>Bir Önbellek Satırı Ne Taşır?</h2>
+          <div class="c34-fig"><svg class="ds-svg" viewBox="0 0 720 196" role="img" aria-label="İki önbellek satırı (128 bayt): yapı dizisinde yalnızca iki score, dizilerin yapısında on altı score taşır" style="max-width:700px"><text class="lbl" x="52" y="18">yapı dizisi: Record = id 4 + name 32 + dolgu 4 + score 8 = 48 bayt</text><rect class="c34-line" x="52.0" y="24" width="294.4" height="38" rx="4"/><rect class="c34-line" x="346.4" y="24" width="294.4" height="38" rx="4"/><rect class="c34-waste" x="52.0" y="28" width="17.4" height="30" rx="2"/><rect class="c34-waste" x="70.4" y="28" width="146.2" height="30" rx="2"/><text class="c34-small c34-mono" x="144.0" y="47" text-anchor="middle">name</text><rect class="c34-pad" x="217.6" y="28" width="17.4" height="30" rx="2"/><rect class="c34-hot" x="236.0" y="28" width="35.8" height="30" rx="2"/><text class="c34-small c34-mono" x="254.4" y="47" text-anchor="middle">score</text><rect class="c34-waste" x="272.8" y="28" width="17.4" height="30" rx="2"/><rect class="c34-waste" x="291.2" y="28" width="146.2" height="30" rx="2"/><text class="c34-small c34-mono" x="364.8" y="47" text-anchor="middle">name</text><rect class="c34-pad" x="438.4" y="28" width="17.4" height="30" rx="2"/><rect class="c34-hot" x="456.8" y="28" width="35.8" height="30" rx="2"/><text class="c34-small c34-mono" x="475.2" y="47" text-anchor="middle">score</text><rect class="c34-waste" x="493.6" y="28" width="17.4" height="30" rx="2"/><rect class="c34-waste" x="512.0" y="28" width="127.8" height="30" rx="2"/><text class="c34-small c34-mono" x="576.4" y="47" text-anchor="middle">name</text><text class="lbl" x="646.8" y="47">2 score</text><text class="lbl" x="52" y="102">dizilerin yapısı: score dizisi, her eleman 8 bayt</text><rect class="c34-line" x="52.0" y="108" width="294.4" height="38" rx="4"/><rect class="c34-line" x="346.4" y="108" width="294.4" height="38" rx="4"/><rect class="c34-hot" x="52.0" y="112" width="35.8" height="30" rx="2"/><text class="c34-small c34-mono" x="70.4" y="131" text-anchor="middle">s0</text><rect class="c34-hot" x="88.8" y="112" width="35.8" height="30" rx="2"/><text class="c34-small c34-mono" x="107.2" y="131" text-anchor="middle">s1</text><rect class="c34-hot" x="125.6" y="112" width="35.8" height="30" rx="2"/><text class="c34-small c34-mono" x="144.0" y="131" text-anchor="middle">s2</text><rect class="c34-hot" x="162.4" y="112" width="35.8" height="30" rx="2"/><text class="c34-small c34-mono" x="180.8" y="131" text-anchor="middle">s3</text><rect class="c34-hot" x="199.2" y="112" width="35.8" height="30" rx="2"/><text class="c34-small c34-mono" x="217.6" y="131" text-anchor="middle">s4</text><rect class="c34-hot" x="236.0" y="112" width="35.8" height="30" rx="2"/><text class="c34-small c34-mono" x="254.4" y="131" text-anchor="middle">s5</text><rect class="c34-hot" x="272.8" y="112" width="35.8" height="30" rx="2"/><text class="c34-small c34-mono" x="291.2" y="131" text-anchor="middle">s6</text><rect class="c34-hot" x="309.6" y="112" width="35.8" height="30" rx="2"/><text class="c34-small c34-mono" x="328.0" y="131" text-anchor="middle">s7</text><rect class="c34-hot" x="346.4" y="112" width="35.8" height="30" rx="2"/><text class="c34-small c34-mono" x="364.8" y="131" text-anchor="middle">s8</text><rect class="c34-hot" x="383.2" y="112" width="35.8" height="30" rx="2"/><text class="c34-small c34-mono" x="401.6" y="131" text-anchor="middle">s9</text><rect class="c34-hot" x="420.0" y="112" width="35.8" height="30" rx="2"/><text class="c34-small c34-mono" x="438.4" y="131" text-anchor="middle">s10</text><rect class="c34-hot" x="456.8" y="112" width="35.8" height="30" rx="2"/><text class="c34-small c34-mono" x="475.2" y="131" text-anchor="middle">s11</text><rect class="c34-hot" x="493.6" y="112" width="35.8" height="30" rx="2"/><text class="c34-small c34-mono" x="512.0" y="131" text-anchor="middle">s12</text><rect class="c34-hot" x="530.4" y="112" width="35.8" height="30" rx="2"/><text class="c34-small c34-mono" x="548.8" y="131" text-anchor="middle">s13</text><rect class="c34-hot" x="567.2" y="112" width="35.8" height="30" rx="2"/><text class="c34-small c34-mono" x="585.6" y="131" text-anchor="middle">s14</text><rect class="c34-hot" x="604.0" y="112" width="35.8" height="30" rx="2"/><text class="c34-small c34-mono" x="622.4" y="131" text-anchor="middle">s15</text><text class="lbl" x="646.8" y="131">16 score</text><text class="lbl" x="199.2" y="170" text-anchor="middle">64 baytlık satır 0</text><text class="lbl" x="493.6" y="170" text-anchor="middle">64 baytlık satır 1</text></svg></div>
+          <ul class="ds-deck__small">
+            <li>Döngü yalnızca <code>score</code> alanına ihtiyaç duyar. Kayıtlarla her 64 baytlık satır 64 / 48 ≈ <strong>1,3</strong> score getirir; ayrı bir diziyle <strong>8</strong>.</li>
+            <li>Sayısal hesaplama ve oyun kodlarında sık kullanılan bir dönüşümdür.</li>
+            <li>Kodu daha az okunaklı ve bakımı daha zor hâle getirir: her yere değil, <strong>profilleyicinin</strong> önemli olduğunu gösterdiği yerlere uygulanmalıdır.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Alan Sıralaması" data-section="Veri Düzeni">
+          <p class="ds-deck__kicker">Veri Düzeni</p>
+          <h2>Alan Sıralaması</h2>
+          <p class="ds-deck__small">22. haftada üyeleri en büyükten başlayarak bildirmenin dolgu baytlarını kaldırdığı gösterilmişti. Yapı küçüldükçe bir önbellek satırına daha çok kayıt sığar.</p>
+          <div class="ds-deck__two">
+<pre><span class="kw">struct</span> loose { <span class="kw">char</span> a; <span class="kw">double</span> b; <span class="kw">char</span> c; };
+<span class="kw">struct</span> tight { <span class="kw">double</span> b; <span class="kw">char</span> a; <span class="kw">char</span> c; };
+
+printf("loose: %zu bytes, %.1f per 64-byte line\n",
+       <span class="kw">sizeof</span>(<span class="kw">struct</span> loose), 64.0 / <span class="kw">sizeof</span>(<span class="kw">struct</span> loose));
+printf("tight: %zu bytes, %.1f per 64-byte line\n",
+       <span class="kw">sizeof</span>(<span class="kw">struct</span> tight), 64.0 / <span class="kw">sizeof</span>(<span class="kw">struct</span> tight));</pre>
+            <div>
+              <p class="c34-lbl">Çıktı (x86-64)</p>
+<pre class="c34-con c34-big">loose: 24 bytes, 2.7 per 64-byte line
+tight: 16 bytes, 4.0 per 64-byte line</pre>
+              <ul class="ds-deck__small c34-gap">
+                <li><code>loose</code>: 1 + 7 dolgu + 8 + 1 + 7 dolgu.</li>
+                <li><code>tight</code>: 8 + 1 + 1 + sonda 6 dolgu.</li>
+                <li>Aynı alanlar, üçte bir daha az bellek trafiği.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ OPTİMİZASYON DÜZEYLERİ ============ -->
+        <section class="ds-deck__slide" data-title="Optimizasyon Düzeyleri" data-section="Optimizasyon Düzeyleri">
+          <p class="ds-deck__kicker">Optimizasyon Düzeyleri</p>
+          <h2>Optimizasyon Düzeyleri</h2>
+          <table class="ds-deck__table c34-tbl">
+            <thead><tr><th>Seçenek</th><th>Etki</th></tr></thead>
+            <tbody>
+              <tr><td><code>-O0</code></td><td>Optimizasyon yok. Derleme hızlı, hata ayıklama öngörülebilir. Varsayılan seçenek.</td></tr>
+              <tr><td><code>-O1</code></td><td>Düşük maliyetli optimizasyonlar; hata ayıklama hâlâ makul.</td></tr>
+              <tr><td><code>-O2</code></td><td>Olağan yayın ayarı. Satır içi açma, vektörleştirme, döngü dönüşümleri.</td></tr>
+              <tr><td><code>-O3</code></td><td>Daha kapsamlı; kod büyümesi yüzünden bazen daha yavaş. Ölçülmeli.</td></tr>
+              <tr><td><code>-Os</code></td><td>Kod boyutunu küçültür; 53. haftada gömülü hedeflerin varsayılanı.</td></tr>
+              <tr><td><code>-march=native</code></td><td>Derlemenin yapıldığı makinenin komut kümesi. Başka işlemcilere taşınamaz.</td></tr>
+            </tbody>
+          </table>
+          <div class="ds-deck__callout c34-gap">Optimize edilmemiş bir derleme <code>-O2</code> derlemesinden çoğunlukla üç ila on kat yavaştır. <b><code>-O0</code> ile kıyas ölçümü yapılmamalıdır</b>: böyle bir ölçüm programı değil, derleyicinin hata ayıklama çıktısını ölçer.</div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Optimizasyon ve Tanımsız Davranış" data-section="Optimizasyon Düzeyleri">
+          <p class="ds-deck__kicker">Optimizasyon Düzeyleri</p>
+          <h2>Optimizasyon Tanımsız Davranışı Görünür Kılar</h2>
+          <ul>
+            <li><strong>İşaretli taşmaya</strong>, <strong>katı takma ad</strong> (strict aliasing) ihlaline ya da <strong>ilkellenmemiş okumaya</strong> dayanan bir program <code>-O0</code>'da çalışıp <code>-O2</code>'de bozulabilir.</li>
+            <li>Optimize edici, tanımsız davranışın hiç oluşmayacağını varsayarak çıkarım yapar ve standardın izin verdiği sonuçlara ulaşır.</li>
+            <li>Hata baştan beri programdadır; yalnızca bir düzeyde görünür hâle gelir. 36. haftada bunu gösteren bir program yazılır.</li>
+          </ul>
+          <div class="ds-deck__callout">Bu haftanın çözümlü örneği de bir platformda böyle bir hata içerir: çıktı slaytına bakın.</div>
+        </section>
+
+        <!-- ============ ASSEMBLY ============ -->
+        <section class="ds-deck__slide" data-title="Üretilen Assembly Kodunu Okumak" data-section="Assembly Kodunu Okumak">
+          <p class="ds-deck__kicker">Assembly Kodunu Okumak</p>
+          <h2>Üretilen Assembly Kodunu Okumak</h2>
+          <p class="ds-deck__small">Assembly okumaktan yarar sağlamak için assembly yazmak gerekmez. Çoğu zaman sorulan tek şey, derleyicinin beklenen dönüşümü yapıp yapmadığıdır.</p>
+<pre>gcc -O2 -S -masm=intel prog.c -o prog.s     <span class="cm"># generate assembly</span>
+objdump -d --demangle prog.o | less          <span class="cm"># disassemble an object file</span></pre>
+          <table class="ds-deck__table c34-tbl c34-gap">
+            <thead><tr><th>Aranacak şey</th><th>Anlamı</th></tr></thead>
+            <tbody>
+              <tr><td>Küçük fonksiyonunuza <code>call</code> yok</td><td>Satır içine açılmış</td></tr>
+              <tr><td>Aritmetik yazdığınız yerde bir sabitin <code>mov</code> ile yüklenmesi</td><td>Derleme zamanında hesaplanmış</td></tr>
+              <tr><td><code>addpd</code>, <code>addps</code>, <code>vpaddd</code> gibi paketli komutlar</td><td>Döngü vektörleştirilmiş</td></tr>
+              <tr><td>Döngü gövdesinin birkaç kez görünmesi</td><td>Döngü açılmış (unrolled)</td></tr>
+            </tbody>
+          </table>
+          <p class="ds-deck__foot">Ders kaynaklarında bağlantısı verilen Compiler Explorer, kaynak kodla assembly'yi yan yana gösterir ve karşılık gelen satırları renklerle eşleştirir.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="-O0 ve -O2 ile sum_to" data-section="Assembly Kodunu Okumak">
+          <p class="ds-deck__kicker">Assembly Kodunu Okumak</p>
+          <h2><code>-O0</code> ve <code>-O2</code> ile <code>sum_to</code></h2>
+          <div class="ds-deck__two c34-two5">
+            <div>
+<pre class="c34-code13"><span class="kw">__attribute__</span>((noinline)) <span class="kw">static long</span> sum_to(<span class="kw">long</span> n)
+{
+    <span class="kw">long</span> total = 0;
+    <span class="kw">for</span> (<span class="kw">long</span> i = 1; i &lt;= n; i++) total += i;
+    <span class="kw">return</span> total;
+}</pre>
+              <p class="c34-lbl c34-gap"><code>-O2</code></p>
+<pre class="c34-con c34-asm">sum_to:
+	movabs	rax, 5000000050000000
+	ret</pre>
+              <ul class="ds-deck__small c34-gap">
+                <li>Hiç döngü yok: sonucun tamamı bir sabittir.</li>
+                <li>Tek çağrı 100000000 değerini verdiği için derleyici toplamı bu argüman için hesaplamıştır.</li>
+              </ul>
+            </div>
+            <div>
+              <p class="c34-lbl"><code>-O0</code>: birebir döngü, her şey bellekte</p>
+<pre class="c34-con c34-asm">sum_to:
+	mov	qword ptr [rsp - 8], rdi
+	mov	qword ptr [rsp - 16], 0
+	mov	qword ptr [rsp - 24], 1
+.LBB6_1:
+	mov	rax, qword ptr [rsp - 24]
+	cmp	rax, qword ptr [rsp - 8]
+	jg	.LBB6_4
+	mov	rax, qword ptr [rsp - 24]
+	add	rax, qword ptr [rsp - 16]
+	mov	qword ptr [rsp - 16], rax
+	mov	rax, qword ptr [rsp - 24]
+	add	rax, 1
+	mov	qword ptr [rsp - 24], rax
+	jmp	.LBB6_1
+.LBB6_4:
+	mov	rax, qword ptr [rsp - 16]
+	ret</pre>
+            </div>
+          </div>
+          <p class="ds-deck__foot">Clang 21 (<code>zig cc</code>), hedef x86-64 Linux, <code>-S -masm=intel</code>; assembler yönergeleri çıkarılmıştır. GCC sürüme bağlı olarak bunun yerine kapalı biçimi, n(n+1)/2'yi üretebilir.</p>
+        </section>
+
+        <!-- ============ PROFİLLEME ============ -->
+        <section class="ds-deck__slide" data-title="Profilleme Araçları" data-section="Profilleme">
+          <p class="ds-deck__kicker">Profilleme</p>
+          <h2>Profilleme: Tahmin Değil Ölçüm</h2>
+          <p class="ds-deck__small">Programcılar zamanın nereye harcandığını sık sık yanlış tahmin eder.</p>
+<pre><span class="cm"># perf — Linux, sampling, no recompilation, very low overhead</span>
+perf stat ./prog
+perf record -g ./prog &amp;&amp; perf report
+
+<span class="cm"># gprof — portable, needs instrumentation</span>
+gcc -pg -O2 prog.c -o prog &amp;&amp; ./prog &amp;&amp; gprof ./prog gmon.out | head -30
+
+<span class="cm"># callgrind — exact instruction counts, ~50x slower</span>
+valgrind --tool=callgrind ./prog &amp;&amp; callgrind_annotate callgrind.out.*</pre>
+          <div class="ds-deck__callout c34-gap">İlk çalıştırılacak komut <code>perf stat</code>'tır. Geçen sürenin yanı sıra <b>önbellek ıskalamalarını</b> ve <b>çevrim başına komut</b> sayısını verir; bu iki sayı sorunun hesaplamada mı bellekte mi olduğunu çoğunlukla gösterir.</div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Süreyi Doğru Ölçmek" data-section="Profilleme">
+          <p class="ds-deck__kicker">Profilleme</p>
+          <h2>Süreyi Doğru Ölçmek</h2>
+<pre><span class="kw">struct</span> timespec t0, t1;
+clock_gettime(CLOCK_MONOTONIC, &amp;t0);
+work();
+clock_gettime(CLOCK_MONOTONIC, &amp;t1);
+<span class="kw">double</span> secs = (<span class="kw">double</span>)(t1.tv_sec - t0.tv_sec)
+            + (<span class="kw">double</span>)(t1.tv_nsec - t0.tv_nsec) / 1e9;</pre>
+          <div class="ds-deck__grid ds-deck__grid--3 c34-gap">
+            <div class="ds-deck__card c34-c"><strong><code>CLOCK_MONOTONIC</code></strong>Duvar saati değil: duvar saati ayarlandığında geriye gidebilir.</div>
+            <div class="ds-deck__card c34-c"><strong>En küçük değer</strong>Her ölçüm birkaç kez yapılır. En küçük değer diğer etkinliklerden en az etkilenen çalıştırmadır ve ortalamadan daha kararlıdır.</div>
+            <div class="ds-deck__card c34-c"><strong>Sonucu kullanmak</strong>Kullanılmayan bir sonucun hesabını derleyici tümüyle silebilir. Sonuç yazdırılmalı ya da bir <code>volatile</code> değişkende biriktirilmelidir.</div>
+          </div>
+        </section>
+
+        <!-- ============ ÇÖZÜMLÜ ÖRNEK ============ -->
+        <section class="ds-deck__slide" data-title="Çözümlü Örnek: perf.c" data-section="Çözümlü Örnek">
+          <p class="ds-deck__kicker">Çözümlü Örnek</p>
+          <h2>Çözümlü Örnek: Aynı Döngüyü Hızlandırmak</h2>
+          <p class="ds-deck__small">Tek bir program, <code>perf.c</code>; <code>CLOCK_MONOTONIC</code> üzerine kurulu <code>now()</code> yardımcısıyla süresi ölçülen üç deney:</p>
+          <div class="ds-deck__grid ds-deck__grid--3 ds-deck__grid--roomy">
+            <div class="ds-deck__card"><span class="ds-deck__tag">1</span><strong>Döngü sırası</strong>1024 × 1024'lük bir <code>double</code> matrisi (8 MB) 20 kez toplanır; önce satırlar, sonra sütunlar önde.</div>
+            <div class="ds-deck__card"><span class="ds-deck__tag">2</span><strong>Yapı dizisi ve dizilerin yapısı</strong>2.000.000 kaydın <code>score</code> alanı 20 kez toplanır; 48 baytlık yapılar ve ayrı bir dizi olarak.</div>
+            <div class="ds-deck__card"><span class="ds-deck__tag">3</span><strong>Optimize edici</strong><code>noinline</code> bir fonksiyonda 1..100.000.000 toplanır ve derleyicinin bundan ne ürettiğine bakılır.</div>
+          </div>
+<pre class="c34-gap">gcc -std=c17 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -O2 -o perf perf.c
+./perf</pre>
+          <p class="ds-deck__foot"><code>-D_POSIX_C_SOURCE=200809L</code>, <code>-std=c17</code> altında <code>clock_gettime</code> fonksiyonunu görünür kılar.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Ölçülen Fonksiyonlar" data-section="Çözümlü Örnek">
+          <p class="ds-deck__kicker">Çözümlü Örnek</p>
+          <h2>Ölçülen Fonksiyonlar</h2>
+          <div class="ds-deck__two">
+<pre class="c34-code13"><span class="kw">static double</span> sum_row_major(<span class="kw">const double</span> *m)
+{
+    <span class="kw">double</span> total = 0.0;
+    <span class="kw">for</span> (<span class="kw">int</span> rep = 0; rep &lt; REPS; rep++)
+        <span class="kw">for</span> (size_t r = 0; r &lt; SIZE; r++)
+            <span class="kw">for</span> (size_t c = 0; c &lt; SIZE; c++)
+                total += m[r * SIZE + c];
+    <span class="kw">return</span> total;
+}
+
+<span class="kw">static double</span> sum_column_major(<span class="kw">const double</span> *m)
+{
+    <span class="kw">double</span> total = 0.0;
+    <span class="kw">for</span> (<span class="kw">int</span> rep = 0; rep &lt; REPS; rep++)
+        <span class="kw">for</span> (size_t c = 0; c &lt; SIZE; c++)
+            <span class="kw">for</span> (size_t r = 0; r &lt; SIZE; r++)
+                total += m[r * SIZE + c];
+    <span class="kw">return</span> total;
+}</pre>
+<pre class="c34-code13"><span class="kw">typedef struct</span> {
+    <span class="kw">int</span>    id;
+    <span class="kw">char</span>   name[32];
+    <span class="kw">double</span> score;
+} Record;
+
+<span class="kw">static double</span> sum_aos(<span class="kw">const</span> Record *r, size_t n)
+{
+    <span class="kw">double</span> total = 0.0;
+    <span class="kw">for</span> (<span class="kw">int</span> rep = 0; rep &lt; 20; rep++)
+        <span class="kw">for</span> (size_t i = 0; i &lt; n; i++)
+            total += r[i].score;
+    <span class="kw">return</span> total;
+}
+
+<span class="kw">static double</span> sum_soa(<span class="kw">const</span> Columns *c, size_t n)
+{
+    <span class="kw">double</span> total = 0.0;
+    <span class="kw">for</span> (<span class="kw">int</span> rep = 0; rep &lt; 20; rep++)
+        <span class="kw">for</span> (size_t i = 0; i &lt; n; i++)
+            total += c-&gt;score[i];
+    <span class="kw">return</span> total;
+}</pre>
+          </div>
+          <p class="ds-deck__foot">Listedeki satır sonu yorumları gösterilmemiştir. <code>Columns</code>, dizilerin yapısı slaytındaki gibi <code>id</code>, <code>name</code> ve <code>score</code> işaretçilerini tutar.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Bir Çalıştırmanın Çıktısı" data-section="Çözümlü Örnek">
+          <p class="ds-deck__kicker">Çözümlü Örnek</p>
+          <h2>Bir Çalıştırmanın Çıktısı</h2>
+<pre class="c34-con c34-big">== 1. loop order ==
+  matrix is 8 MB, cache lines hold 8 doubles
+  row-major    : 0.0171 s  (sum 20971520)
+  column-major : 0.2101 s  (sum 20971520)
+  same result, same operation count, 12.3x difference
+
+== 2. array of structures versus structure of arrays ==
+  sizeof(Record) = 48, so a 64-byte line holds 1.3 scores
+  array of structures : 0.1262 s  (sum 40000000)
+  structure of arrays : 0.0322 s  (sum 40000000)
+  3.9x, purely from how much of each line is useful
+
+== 3. what the optimizer does ==
+  sum 1..100000000 = 987459712 in 0.0000 s
+  compile at -O2 and inspect the assembly:
+    gcc -O2 -S perf.c -o perf.s &amp;&amp; grep -A20 'sum_to:' perf.s
+  the loop may have become a closed-form multiplication</pre>
+          <p class="ds-deck__foot">Intel Core i5-12450H, Windows 11, <code>zig cc</code> (Clang 21) <code>-O2</code>. Yanlış toplam bir taşınabilirlik hatasıdır: Windows'ta <code>long</code> 32 bittir, toplam taşar ve bu tanımsız davranıştır. 64 bitlik Linux'ta <code>long</code> 64 bittir ve toplam, assembly'deki sabit olan 5000000050000000'dır.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Süreler Grafikte" data-section="Çözümlü Örnek">
+          <p class="ds-deck__kicker">Çözümlü Örnek</p>
+          <h2>Aynı Çalıştırma Grafikte</h2>
+          <div class="c34-fig"><svg class="ds-svg" viewBox="0 0 720 176" role="img" aria-label="Bir -O2 çalıştırmasının süreleri: satır öncelikli 0,0171 s, sütun öncelikli 0,2101 s, yapı dizisi 0,1262 s, dizilerin yapısı 0,0322 s" style="max-width:680px"><text class="txt" x="180" y="27" text-anchor="end">satır öncelikli</text><rect class="c34-bar" x="190" y="8" width="37.6" height="26" rx="4"/><text class="lbl" x="235.6" y="26">0,0171 s</text><text class="txt" x="180" y="65" text-anchor="end">sütun öncelikli</text><rect class="c34-barhot" x="190" y="46" width="462.2" height="26" rx="4"/><text class="lbl" x="660.2" y="64">0,2101 s</text><text class="txt" x="180" y="113" text-anchor="end">yapı dizisi</text><rect class="c34-barhot" x="190" y="94" width="277.6" height="26" rx="4"/><text class="lbl" x="475.6" y="112">0,1262 s</text><text class="txt" x="180" y="151" text-anchor="end">dizilerin yapısı</text><rect class="c34-bar" x="190" y="132" width="70.8" height="26" rx="4"/><text class="lbl" x="268.8" y="150">0,0322 s</text><path class="axis" d="M190 4 L190 168"/></svg></div>
+          <table class="ds-deck__table c34-tbl">
+            <thead><tr><th>Karşılaştırma</th><th>Tipik oran (ders notu)</th><th>Neden</th></tr></thead>
+            <tbody>
+              <tr><td>Sütun öncelikli ve satır öncelikli</td><td>4–10×</td><td>Erişim başına sekiz yerine bir önbellek satırı kullanılır</td></tr>
+              <tr><td>Yapı dizisi ve sütunlar</td><td>2–4×</td><td>48 baytlık kayıtlar; her 48 baytın 40'ı boşa gider</td></tr>
+              <tr><td><code>-O0</code> ve <code>-O2</code></td><td>3–10×</td><td>Satır içi açma ve vektörleştirme yok, her şey bellekte</td></tr>
+            </tbody>
+          </table>
+          <p class="ds-deck__foot">Bu makinede, başka programların yükü altında yinelenen çalıştırmalarda döngü sırası oranı yaklaşık 3 ile 13 kat, veri düzeni oranı yaklaşık 2,7 ile 4 kat arasında değişti.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="-O0 ve -O2 Karşılaştırması" data-section="Çözümlü Örnek">
+          <p class="ds-deck__kicker">Çözümlü Örnek</p>
+          <h2>Aynı Program <code>-O0</code> ile</h2>
+          <table class="ds-deck__table c34-tbl c34-num">
+            <thead><tr><th>Aşama</th><th><code>-O2</code></th><th><code>-O0</code></th><th><code>-O0</code> / <code>-O2</code></th></tr></thead>
+            <tbody>
+              <tr><td>satır öncelikli</td><td>0,0325 s</td><td>0,1160 s</td><td>3,6×</td></tr>
+              <tr><td>sütun öncelikli</td><td>0,1053 s</td><td>0,1339 s</td><td>1,3×</td></tr>
+              <tr><td>yapı dizisi</td><td>0,1513 s</td><td>0,2709 s</td><td>1,8×</td></tr>
+              <tr><td>dizilerin yapısı</td><td>0,0569 s</td><td>0,2165 s</td><td>3,8×</td></tr>
+              <tr><td><code>sum_to</code></td><td>0,0000 s</td><td>0,1086 s</td><td>—</td></tr>
+            </tbody>
+          </table>
+          <ul class="ds-deck__small c34-gap">
+            <li><code>-O2</code>'de döngü sırası 3,2 kat, veri düzeni 2,7 kat fark yaratır. <code>-O0</code>'da aynı değişiklikler yalnızca 1,2 ve 1,25 kat kazandırır: komut yükü bellek etkisini gizler.</li>
+            <li><code>-O0</code> sayılarından çıkarılan bir sonuç (“veri düzeni pek önemli değil”) dağıtılacak program için yanlış olurdu.</li>
+          </ul>
+          <p class="ds-deck__foot">İki derleme sırayla çalıştırılmış, her biri için yedi çalıştırmanın en küçüğü alınmıştır; makine öncekiyle aynı. <code>zig cc</code> optimize edilmemiş derlemelere taşma denetimi eklediği için <code>-O0</code> derlemesinde <code>-fno-sanitize=all</code> kullanılmıştır.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Doğrulamak ve Profillemek" data-section="Çözümlü Örnek">
+          <p class="ds-deck__kicker">Çözümlü Örnek</p>
+          <h2>Nedeni Doğrulamak, Sonra Profillemek</h2>
+<pre>perf stat -e cache-misses,cache-references,instructions,cycles ./perf
+perf record -g ./perf
+perf report --stdio | head -20</pre>
+          <ul class="ds-deck__small c34-gap">
+            <li>Sütun öncelikli aşama, hemen hemen aynı komut sayısında, satır öncelikli aşamadan bir büyüklük mertebesi daha yüksek ıskalama oranı gösterir. Farkın açıklaması iki sayıyla görülür.</li>
+            <li><code>perf report</code> fonksiyonları örnek paylarına göre sıralar. En üstteki girdi optimize edilir; altındakilerin etkisi çok küçüktür.</li>
+          </ul>
+          <p class="c34-lbl c34-gap">Amdahl yasası: bir fonksiyonu iki kat hızlandırmak</p>
+          <div class="c34-fig"><svg class="ds-svg" viewBox="0 0 720 120" role="img" aria-label="Amdahl yasası: yüzde 5’lik bir fonksiyonu iki kat hızlandırmak toplamı yüzde 2,5 kısaltır; yüzde 60’lık bir fonksiyonu iki kat hızlandırmak yüzde 30 kısaltır" style="max-width:680px"><text class="txt" x="170" y="28" text-anchor="end">%5’lik fonksiyon</text><rect class="c34-bar" x="180" y="10" width="475.0" height="26" rx="3"/><rect class="c34-barhot" x="655.0" y="10" width="12.5" height="26" rx="3"/><rect class="box-empty c34-dash" x="667.5" y="10" width="12.5" height="26" rx="3"/><text class="lbl" x="667.5" y="52" text-anchor="middle">%2,5 kazanç</text><text class="txt" x="170" y="82" text-anchor="end">%60’lık fonksiyon</text><rect class="c34-bar" x="180" y="64" width="200.0" height="26" rx="3"/><rect class="c34-barhot" x="380.0" y="64" width="150.0" height="26" rx="3"/><rect class="box-empty c34-dash" x="530.0" y="64" width="150.0" height="26" rx="3"/><text class="lbl" x="530.0" y="106" text-anchor="middle">%30 kazanç</text></svg></div>
+          <p class="ds-deck__foot">perf Linux'ta çalışır; bu slaytlardaki ölçümler Windows'ta alındığı için perf çıktısı içermez.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Ne Zaman Durmalı" data-section="Çözümlü Örnek">
+          <p class="ds-deck__kicker">Çözümlü Örnek</p>
+          <h2>Optimizasyona Ne Zaman Son Verilmeli</h2>
+          <p>Sırasıyla dört soru:</p>
+          <div class="ds-deck__grid ds-deck__grid--2">
+            <div class="ds-deck__card"><span class="ds-deck__tag">1</span><strong>Gerçekten çok mu yavaş?</strong>Bir izlenime göre değil, bir gereksinime göre ölçüldüğünde.</div>
+            <div class="ds-deck__card"><span class="ds-deck__tag">2</span><strong>Profilleyici tahminle uyuşuyor mu?</strong>Zamanın nereye harcandığına ilişkin tahmin denetlenir.</div>
+            <div class="ds-deck__card"><span class="ds-deck__tag">3</span><strong>Daha iyi bir algoritma var mı?</strong>Mikro optimizasyonların çoğundan daha fazla kazandırır.</div>
+            <div class="ds-deck__card"><span class="ds-deck__tag">4</span><strong>Okunabilirlik kaybına değer mi?</strong>Kodun bakımı yıllarca sürecektir.</div>
+          </div>
+          <div class="ds-deck__callout c34-gap">C kodunun çoğu yalın yazıldığında ve makul bir veri düzeniyle <code>-O2</code> ile derlendiğinde yeterince hızlıdır. Veri düzeni önceden düşünülmelidir, çünkü sonradan değiştirilmesi en zor kısımdır.</div>
+        </section>
+
+        <!-- ============ SIK YAPILAN HATALAR ============ -->
+        <section class="ds-deck__slide" data-title="Sık Yapılan Hatalar" data-section="Sık Yapılan Hatalar">
+          <p class="ds-deck__kicker">Sık Yapılan Hatalar</p>
+          <h2>Sık Yapılan Hatalar</h2>
+          <table class="ds-deck__table c34-tbl">
+            <thead><tr><th>Hata</th><th>Ne olur</th><th>Çözüm</th></tr></thead>
+            <tbody>
+              <tr><td><code>-O0</code> ile kıyas ölçümü</td><td>Hata ayıklama derlemesi ölçülür</td><td><code>-O2</code> ile ölçmek.</td></tr>
+              <tr><td>Profillemeden optimize etmek</td><td>Çaba sürenin %2'sine harcanır</td><td>Önce <code>perf record</code>.</td></tr>
+              <tr><td>Matrisi önce sütunlarla gezmek</td><td>Aynı iş birkaç kat yavaş</td><td>Satırlar dış döngüde.</td></tr>
+              <tr><td>Kıyas ölçümünün sonucunu atmak</td><td>Derleyici döngüyü siler</td><td>Yazdırmak ya da <code>volatile</code>.</td></tr>
+              <tr><td>Süreyi duvar saatiyle ölçmek</td><td>Saat ayarlamaları ölçümü bozar</td><td><code>CLOCK_MONOTONIC</code>.</td></tr>
+              <tr><td>Tek ölçüm</td><td>Gürültü gerçek değişimden ayırt edilemez</td><td>Tekrarlamak; en küçüğü almak.</td></tr>
+              <tr><td>Algoritmadan önce mikro optimizasyon</td><td>İkinci dereceden döngüde sabit çarpan kazancı</td><td>Algoritma, veri düzeni, en son komutlar.</td></tr>
+              <tr><td>Dağıtılan ikili dosyada <code>-march=native</code></td><td>Eski işlemcilerde çöker</td><td>Yalnızca denetlenen makinelerde.</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <!-- ============ KENDİN DENE ============ -->
+        <section class="ds-deck__slide" data-title="Kendin Dene: Erişim Sırası" data-section="Kendin Dene">
+          <p class="ds-deck__kicker">Kendin Dene</p>
+          <h2>Kendin Dene: Erişim Sırası</h2>
+          <p>İzlenen programda iki tanım <code>ROWS 3</code> ve <code>COLS 2</code> olarak değiştiriliyor; döngüler olduğu gibi kalıyor.</p>
+          <ol class="ds-deck__small">
+            <li>Program ne yazdırır?</li>
+            <li>Konumların artan sırada yazdırılması için hangi döngü dışta olmalıdır?</li>
+            <li>1024 sütunlu bir <code>double</code> matrisinde, önce sütunları gezen döngüde art arda iki erişim kaç bayt uzaktadır? Önce satırları gezen döngüde?</li>
+          </ol>
+          <details class="ds-deck__answers">
+            <summary>Cevapları göster</summary>
+            <ol>
+              <li><code>0 2 4 1 3 5</code>: 0. sütunda 0, 2, 4; 1. sütunda 1, 3, 5 konumları vardır.</li>
+              <li><code>r</code> üzerindeki döngü: satırlar dışta, sütunlar içte.</li>
+              <li>1024 · 8 = 8192 bayt (8 KB, her seferinde yeni bir satır) ve 8 bayt (64 baytlık satır başına sekiz erişim).</li>
+            </ol>
+          </details>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Kendin Dene: Düzen ve Amdahl" data-section="Kendin Dene">
+          <p class="ds-deck__kicker">Kendin Dene</p>
+          <h2>Kendin Dene: Veri Düzeni ve Amdahl Yasası</h2>
+          <ol class="ds-deck__small">
+            <li>x86-64'te <code>struct { char a; int b; char c; }</code> için <code>sizeof</code> kaçtır? Üyeleri yeniden sıralayarak yapıyı küçültün. Önce ve sonra 64 baytlık bir satıra kaç tane sığar?</li>
+            <li>Bir fonksiyon çalışma süresinin %40'ını alıyor ve dört kat hızlandırılıyor. Programın tamamı ne kadar hızlanır?</li>
+            <li>Başka bir fonksiyon sürenin %5'ini alıyor ve tümüyle kaldırılıyor. Program şimdi ne kadar hızlanır?</li>
+          </ol>
+          <details class="ds-deck__answers">
+            <summary>Cevapları göster</summary>
+            <ol>
+              <li>12 bayt (1 + 3 dolgu + 4 + 1 + 3 dolgu). <code>{ int b; char a; char c; }</code> 8 bayttır. Satır başına 5,3 ve 8.</li>
+              <li>Yeni süre eskisinin 0,60 + 0,40 / 4 = 0,70'idir: yaklaşık 1,43 kat hızlanma.</li>
+              <li>Yeni süre 0,95: yaklaşık 1,05 kat. Neredeyse hiç çalışmayan bir işi kaldırmak neredeyse hiç kazandırmaz.</li>
+            </ol>
+          </details>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Kendin Dene: Kavramlar" data-section="Kendin Dene">
+          <p class="ds-deck__kicker">Kendin Dene</p>
+          <h2>Kendin Dene: Kavramlar</h2>
+          <ol class="ds-deck__small">
+            <li>Aynı karmaşıklığa sahip iki döngü neden on kat farklı olabilir?</li>
+            <li><code>-O0</code> ile kıyas ölçümü yapmak neden anlamsızdır?</li>
+            <li>Çözümlü örnek yüz milyon toplama için <code>in 0.0000 s</code> yazdı. Saat mi bozuk?</li>
+            <li>Bir program neden <code>-O0</code>'da çalışıp <code>-O2</code>'de başarısız olabilir?</li>
+          </ol>
+          <details class="ds-deck__answers">
+            <summary>Cevapları göster</summary>
+            <ol>
+              <li>Karmaşıklık işlemleri sayar, verinin nerede olduğunu hesaba katmaz. Bellek 64 baytlık satırlarla gelir; ardışık bir döngü satırın tamamını kullanır, adımlı ya da işaretçi izleyen bir döngü yalnızca 8 baytını kullanabilir ve bir ıskalama yaklaşık iki yüz çevrim sürer.</li>
+              <li>Optimize edilmemiş derleme her değişkeni bellekte tutar, satır içi açma ve vektörleştirme yapmaz; darboğazları farklıdır. <code>-O0</code> tablosunda veri düzeni etkisinin neredeyse kaybolduğu görüldü.</li>
+              <li>Hayır. <code>-O2</code>'de döngünün yerine bir sabit konmuştur (<code>movabs rax, 5000000050000000</code>); ölçülecek bir iş kalmamıştır.</li>
+              <li>Optimize edici, programda tanımsız davranış olmadığını varsayıp buna dayanarak çıkarım yapabilir. İşaretli taşmaya, takma ad ihlaline ya da ilkellenmemiş okumaya dayanan kod birebir çeviride çalışır, bu çıkarımlar altında bozulur.</li>
+            </ol>
+          </details>
+        </section>
+
+        <!-- ============ ÖZET ============ -->
+        <section class="ds-deck__slide" data-title="Özet" data-section="Özet">
+          <p class="ds-deck__kicker">Özet</p>
+          <h2>Özet</h2>
+          <ul>
+            <li>Ana belleğe bir erişim yaklaşık <strong>200 çevrim</strong> sürer; belleğin ne sıklıkla beklendiği, işlem sayısından daha önemlidir.</li>
+            <li>Bellek <strong>64 baytlık önbellek satırları</strong> hâlinde taşınır; önden getirici ardışık adımları izler, işaretçileri izleyemez.</li>
+            <li>Satırlar dış döngüde; çok kayıttan tek alan okunuyorsa <strong>dizilerin yapısı</strong>; üyeler en büyükten başlayarak sıralanır.</li>
+            <li>Kıyas ölçümü <code>-O2</code> ile yapılır; <code>-O0</code> hata ayıklama derlemesini ölçer ve veri düzeni etkisini gizler.</li>
+            <li>Assembly okunarak satır içi açma, sabitler, vektörleştirme ve döngü açma görülür.</li>
+            <li>Önce <code>perf stat</code>, sonra <code>perf record</code>; süre <code>CLOCK_MONOTONIC</code> ile ölçülür ve en küçük değer alınır.</li>
+            <li>Önce algoritma, sonra veri düzeni, en son komutlar.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Kaynaklar" data-section="Özet">
+          <p class="ds-deck__kicker">Özet</p>
+          <h2>Kaynaklar</h2>
+          <ul>
+            <li>R. E. Bryant ve D. R. O'Hallaron, <em>Computer Systems: A Programmer's Perspective</em>, 3. baskı, Pearson, 2016 (Bölüm 5 “Optimizing Program Performance” ve Bölüm 6 “The Memory Hierarchy”).</li>
+            <li>U. Drepper, <em>What Every Programmer Should Know About Memory</em>, Red Hat, 2007.</li>
+            <li>K. N. King, <em>C Programming: A Modern Approach</em>, 2. baskı, W. W. Norton, 2008.</li>
+            <li>ISO/IEC 9899:2018, <em>Programming languages — C</em> (C17).</li>
+            <li>GCC belgeleri, “Options That Control Optimization”; Linux <code>perf</code> wiki, “Tutorial”.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide ds-deck__slide--title" data-title="Son" data-section="">
+          <h1>Son</h1>
+          <div class="ds-deck__subtitle">Hafta 34: Başarım ve Bellek Düzeni</div>
+          <small>Sonraki sunum: <a href="Hafta_35_Hata_Ayiklama_ve_Test.html">Hafta 35: Hata Ayıklama, Test ve Analiz</a> · <a href="../Hafta_34_Basarim_ve_Bellek_Duzeni.html">Ders notu</a> · <a href="../Sozluk.html">Terim sözlüğü</a> · <a href="https://github.com/sercankulcu/programming-with-c/tree/main/week34_performance_and_memory_layout">Haftanın kodu</a></small>
+        </section>
+
+      </div>
+
+      <div class="ds-deck__bar">
+        <button class="ds-deck__button" type="button" id="ds-deck-prev" aria-label="Önceki slayt">←</button>
+        <span class="ds-deck__counter" id="ds-deck-counter">1 / 1</span>
+        <button class="ds-deck__button" type="button" id="ds-deck-next" aria-label="Sonraki slayt">→</button>
+        <span class="ds-deck__section" id="ds-deck-section">Sercan KÜLCÜ, Tüm hakları saklıdır.</span>
+        <select class="ds-deck__select" id="ds-deck-jump" aria-label="Slayta git"></select>
+        <button class="ds-deck__button" type="button" id="ds-deck-full" aria-label="Tam ekran">⛶</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../slides/deck/deck.js"></script>

@@ -1,0 +1,770 @@
+---
+layout: without-sidebar
+title: "Week 46: ABI and Interfacing with Other Languages"
+permalink: /files/c/slides/Week_46_ABI_and_Language_Interoperability.html
+excerpt: "Programming with C, Week 46 slides: the calling convention, name mangling and extern \"C\", designing a C API for foreign callers, one library called from Python, Rust and C++, inline assembly and intrinsics."
+lang: en
+hreflang:
+  tr: /files/c/sunumlar/Hafta_46_ABI_ve_Diller_Arasi_Calisma.html
+  en: /files/c/slides/Week_46_ABI_and_Language_Interoperability.html
+seo_title: "Week 46: ABI and Interfacing with Other Languages · Programming with C Slides"
+og_image: https://sercankulcu.github.io/courses-pdfs/covers/programming-with-c.jpg
+resource: "Presentation"
+course:
+  name: "Programming with C"
+  url: "/teaching/programming-with-c/?lang=en"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="deck/deck.css">
+<style>
+.ds-deck .c46-mono { font-family: ui-monospace, Consolas, monospace; }
+.ds-deck .ds-svg .c46-mono { font-family: ui-monospace, Consolas, monospace; }
+.ds-deck .ds-svg .c46-big { font-size: 16px; }
+.ds-deck .ds-svg .c46-huge { font-size: 24px; }
+.ds-deck .ds-svg .c46-sm { font-size: 14px; }
+.ds-deck .c46-hl rect, .ds-deck .c46-hl circle { transition: fill .2s ease; }
+.ds-deck .c46-at-1 .c46-s1, .ds-deck .c46-at-2 .c46-s2, .ds-deck .c46-at-3 .c46-s3, .ds-deck .c46-at-4 .c46-s4, .ds-deck .c46-at-5 .c46-s5, .ds-deck .c46-at-6 .c46-s6, .ds-deck .c46-at-7 .c46-s7, .ds-deck .c46-at-8 .c46-s8 { fill: var(--ds-hot); stroke: var(--ds-accent); stroke-width: 2.5; }
+.ds-deck .c46-at-1 .c46-a1, .ds-deck .c46-at-2 .c46-a2, .ds-deck .c46-at-3 .c46-a3, .ds-deck .c46-at-4 .c46-a4, .ds-deck .c46-at-5 .c46-a5, .ds-deck .c46-at-6 .c46-a6, .ds-deck .c46-at-7 .c46-a7, .ds-deck .c46-at-8 .c46-a8 { fill: var(--ds-accent); }
+.ds-deck .ds-svg .c46-on { fill: var(--ds-hot); stroke: var(--ds-accent); stroke-width: 2.5; }
+.ds-deck .ds-svg .c46-ok { fill: color-mix(in srgb, var(--ds-good) 22%, var(--ds-bg)); stroke: var(--ds-good); stroke-width: 2; }
+.ds-deck .ds-svg .c46-bad, .ds-deck .ds-svg .c46-badf { fill: color-mix(in srgb, var(--ds-bad) 22%, var(--ds-bg)); stroke: var(--ds-bad); stroke-width: 2; }
+.ds-deck .ds-svg .c46-dash { stroke-dasharray: 6 4; }
+.ds-deck .ds-svg .c46-dash2 { stroke-dasharray: 6 4; stroke: var(--ds-accent); }
+.ds-deck .ds-svg .c46-faint { opacity: .75; }
+.ds-deck .ds-svg .c46-acc { fill: var(--ds-accent); font-weight: 700; }
+.ds-deck .ds-svg .c46-okt { fill: var(--ds-good); font-weight: 700; }
+.ds-deck .ds-svg .c46-badt { fill: var(--ds-bad); font-weight: 700; }
+.ds-deck .ds-svg .c46-okl { stroke: var(--ds-good); }
+.ds-deck .ds-svg polygon.c46-okl { fill: var(--ds-good); }
+.ds-deck .ds-svg .c46-badl { stroke: var(--ds-bad); stroke-width: 3; }
+.ds-deck .ds-svg .c46-read { fill: none; stroke: var(--ds-accent); stroke-width: 2; stroke-dasharray: 4 3; }
+.ds-deck .ds-deck__slide pre.c46-con { border-style: dashed; background: var(--ds-surface-strong); font-size: 13px; line-height: 1.4; white-space: pre-wrap; }
+.ds-deck .c46-con mark { padding: 0 2px; border-radius: 4px; background: var(--ds-hot); color: var(--ds-text); }
+.ds-deck .ds-deck__slide pre.c46-anat { margin: 6px 0 2px; padding: 14px 16px; font-size: 17px; line-height: 1.6; }
+.ds-deck .c46-w { padding: 0 3px; border-radius: 4px; background: var(--ds-hot); font-weight: 700; }
+.ds-deck .c46-n { color: var(--ds-muted); font-weight: 700; }
+.ds-deck .c46-ok { color: var(--ds-good); font-weight: 700; }
+.ds-deck .c46-no { color: var(--ds-bad); font-weight: 700; }
+.ds-deck .c46-lbl { margin: 0 0 3px; color: var(--ds-muted); font-size: 12.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.ds-deck .c46-lbl code { text-transform: none; letter-spacing: 0; }
+.ds-deck .c46-gap { margin-top: 10px; }
+.ds-deck .c46-fig { display: flex; justify-content: center; margin: 6px 0 4px; }
+.ds-deck .c46-fig svg { width: 100%; height: auto; }
+.ds-deck .c46-steps .ds-deck__step { text-align: center; }
+.ds-deck .c46-steps .ds-deck__step svg { display: block; margin: 0 auto; width: 100%; height: auto; }
+.ds-deck .c46-steps .ds-deck__step pre { text-align: left; }
+.ds-deck .ds-deck__slide pre.c46-sm { font-size: 13px; line-height: 1.4; }
+.ds-deck .ds-deck__slide pre.c46-xs { font-size: 12px; line-height: 1.36; }
+.ds-deck .ds-deck__slide pre { tab-size: 4; }
+.ds-deck .ds-deck__card.c46-c { padding: 9px 12px; font-size: 15px; }
+.ds-deck .ds-deck__card.c46-c pre { margin-top: 6px; padding: 6px 8px; font-size: 13px; }
+.ds-deck .c46-two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.ds-deck .c46-twoL { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
+.ds-deck .c46-twoR { grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); }
+.ds-deck .c46-tbl { font-size: 14.5px; }
+.ds-deck .c46-tbl td, .ds-deck .c46-tbl th { padding: 5px 9px; }
+.ds-deck .c46-tbl td:first-child { white-space: nowrap; }
+.ds-deck .c46-tbl.c46-wrap td:first-child { white-space: normal; }
+.ds-deck .c46-tbl .c46-brk { color: var(--ds-bad); font-weight: 700; }
+.ds-deck .c46-tbl .c46-safe { color: var(--ds-good); font-weight: 700; }
+.ds-deck .c46-trace { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+.ds-deck .ds-deck__slide .c46-trace pre.ds-trace__code { font-size: 12px; }
+.ds-deck .c46-trace .ds-deck__stepnote { text-align: center; min-height: 42px; }
+.ds-deck .c46-trace .ds-trace__out pre { font-size: 12.5px; }
+</style>
+
+<div class="ds-deck" id="ds-deck" lang="en">
+  <div class="ds-deck__screen" id="ds-deck-screen" tabindex="0" aria-roledescription="slide deck" aria-label="Week 46: ABI and Interfacing with Other Languages slides">
+    <div class="ds-deck__stage" id="ds-deck-stage">
+      <div class="ds-deck__progress" aria-hidden="true"><span id="ds-deck-progress"></span></div>
+
+      <div class="ds-deck__viewport" aria-live="polite">
+
+        <!-- ============ TITLE ============ -->
+        <section class="ds-deck__slide ds-deck__slide--title" data-title="Week 46: ABI and Interfacing with Other Languages" data-section="">
+          <h1>Week 46: ABI and Interfacing with Other Languages</h1>
+          <div class="ds-deck__subtitle">Programming with C</div>
+          <div class="ds-deck__agenda" aria-label="Contents of the week">
+            <span>The calling convention</span><span>Name mangling</span><span><code>extern "C"</code></span>
+            <span>Designing for foreign callers</span><span>Ownership</span><span>One library, three callers</span><span>Inline assembly and intrinsics</span>
+          </div>
+          <small>Sercan KÜLCÜ · Giresun University</small>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Learning Outcomes" data-section="Introduction">
+          <p class="ds-deck__kicker">Introduction</p>
+          <h2>Learning Outcomes</h2>
+          <div class="ds-deck__grid ds-deck__grid--2">
+            <div class="ds-deck__card"><strong>Calling convention</strong><p>Describe how arguments and return values are actually passed.</p></div>
+            <div class="ds-deck__card"><strong>Name mangling</strong><p>Explain name mangling and what <code>extern "C"</code> does.</p></div>
+            <div class="ds-deck__card"><strong>Three callers</strong><p>Call a C library from Python, Rust, and C++.</p></div>
+            <div class="ds-deck__card"><strong>Foreign callers</strong><p>Design an interface that survives a foreign caller's memory model.</p></div>
+            <div class="ds-deck__card"><strong>Inline assembly</strong><p>Read inline assembly and know when an intrinsic is the better tool.</p></div>
+            <div class="ds-deck__card"><strong>Code</strong><p>This week's programs and experiments: <a href="https://github.com/sercankulcu/programming-with-c/tree/main/week46_abi_and_interfacing_with_other_languages">week46 folder</a> (with a Makefile).</p></div>
+          </div>
+          <div class="ds-deck__callout">C's most common role today is the layer everything else calls. Python, Rust, Java, Go and Ruby all speak C's calling convention because it is the one the operating system speaks.</div>
+        </section>
+
+        <!-- ============ THE CALLING CONVENTION ============ -->
+        <section class="ds-deck__slide" data-title="What an ABI Specifies" data-section="The Calling Convention">
+          <p class="ds-deck__kicker">The Calling Convention</p>
+          <h2>What an ABI Specifies</h2>
+          <p>An ABI fixes what the source language leaves open. It is fixed <strong>per platform</strong>, which is what lets code from different compilers and different languages link together.</p>
+          <div class="ds-deck__grid ds-deck__grid--2 ds-deck__grid--roomy">
+            <div class="ds-deck__card"><strong>Arguments</strong>Which registers carry them, and when the stack takes over.</div>
+            <div class="ds-deck__card"><strong>Saved registers</strong>Which registers the caller may lose and which the callee must restore.</div>
+            <div class="ds-deck__card"><strong>The stack</strong>How it is aligned at every call.</div>
+            <div class="ds-deck__card"><strong>Returned values</strong>Where a scalar comes back, and how a returned structure is delivered.</div>
+          </div>
+          <p class="ds-deck__foot">Nothing in the C source says any of this. The ABI does, and every language that calls C obeys it.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Arguments in Registers" data-section="The Calling Convention">
+          <p class="ds-deck__kicker">The Calling Convention · Step by step</p>
+          <h2>Arguments in Registers (x86-64 System V)</h2>
+          <div class="ds-deck__steps c46-steps">
+            <div class="ds-deck__step"><svg class="ds-svg c46-hl c46-at-1" viewBox="0 0 680 192" role="img" aria-label="The call f(a, b, c, d, e, f, g, h): the first six integer arguments go to rdi, rsi, rdx, rcx, r8, r9, the seventh and eighth on the stack; the return value is in rax" style="max-width:660px"><text class="txt c46-mono c46-call" x="14" y="26">f(<tspan class="c46-a1">a</tspan>, <tspan class="c46-a2">b</tspan>, <tspan class="c46-a3">c</tspan>, <tspan class="c46-a4">d</tspan>, <tspan class="c46-a5">e</tspan>, <tspan class="c46-a6">f</tspan>, <tspan class="c46-a7">g</tspan>, <tspan class="c46-a7">h</tspan>)</text><text class="lbl" x="62" y="56" text-anchor="middle">arg 1</text><rect class="box c46-s1" x="14" y="64" width="96" height="40" rx="8"/><text class="txt c46-mono" x="62" y="90" text-anchor="middle">rdi</text><text class="lbl" x="172" y="56" text-anchor="middle">arg 2</text><rect class="box c46-s2" x="124" y="64" width="96" height="40" rx="8"/><text class="txt c46-mono" x="172" y="90" text-anchor="middle">rsi</text><text class="lbl" x="282" y="56" text-anchor="middle">arg 3</text><rect class="box c46-s3" x="234" y="64" width="96" height="40" rx="8"/><text class="txt c46-mono" x="282" y="90" text-anchor="middle">rdx</text><text class="lbl" x="392" y="56" text-anchor="middle">arg 4</text><rect class="box c46-s4" x="344" y="64" width="96" height="40" rx="8"/><text class="txt c46-mono" x="392" y="90" text-anchor="middle">rcx</text><text class="lbl" x="502" y="56" text-anchor="middle">arg 5</text><rect class="box c46-s5" x="454" y="64" width="96" height="40" rx="8"/><text class="txt c46-mono" x="502" y="90" text-anchor="middle">r8</text><text class="lbl" x="612" y="56" text-anchor="middle">arg 6</text><rect class="box c46-s6" x="564" y="64" width="96" height="40" rx="8"/><text class="txt c46-mono" x="612" y="90" text-anchor="middle">r9</text><text class="lbl" x="14" y="136" text-anchor="start">arguments 7 and 8</text><rect class="box c46-s7 c46-dash" x="14" y="146" width="200" height="38" rx="8"/><text class="txt" x="114" y="170" text-anchor="middle">on the stack</text><text class="lbl" x="400" y="136" text-anchor="middle">return value</text><rect class="box c46-s8" x="325" y="146" width="150" height="38" rx="8"/><text class="txt c46-mono" x="400" y="170" text-anchor="middle">rax</text></svg><p class="ds-deck__stepnote">The first integer or pointer argument goes in <code>rdi</code>.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg c46-hl c46-at-2" viewBox="0 0 680 192" role="img" aria-label="The call f(a, b, c, d, e, f, g, h): the first six integer arguments go to rdi, rsi, rdx, rcx, r8, r9, the seventh and eighth on the stack; the return value is in rax" style="max-width:660px"><text class="txt c46-mono c46-call" x="14" y="26">f(<tspan class="c46-a1">a</tspan>, <tspan class="c46-a2">b</tspan>, <tspan class="c46-a3">c</tspan>, <tspan class="c46-a4">d</tspan>, <tspan class="c46-a5">e</tspan>, <tspan class="c46-a6">f</tspan>, <tspan class="c46-a7">g</tspan>, <tspan class="c46-a7">h</tspan>)</text><text class="lbl" x="62" y="56" text-anchor="middle">arg 1</text><rect class="box c46-s1" x="14" y="64" width="96" height="40" rx="8"/><text class="txt c46-mono" x="62" y="90" text-anchor="middle">rdi</text><text class="lbl" x="172" y="56" text-anchor="middle">arg 2</text><rect class="box c46-s2" x="124" y="64" width="96" height="40" rx="8"/><text class="txt c46-mono" x="172" y="90" text-anchor="middle">rsi</text><text class="lbl" x="282" y="56" text-anchor="middle">arg 3</text><rect class="box c46-s3" x="234" y="64" width="96" height="40" rx="8"/><text class="txt c46-mono" x="282" y="90" text-anchor="middle">rdx</text><text class="lbl" x="392" y="56" text-anchor="middle">arg 4</text><rect class="box c46-s4" x="344" y="64" width="96" height="40" rx="8"/><text class="txt c46-mono" x="392" y="90" text-anchor="middle">rcx</text><text class="lbl" x="502" y="56" text-anchor="middle">arg 5</text><rect class="box c46-s5" x="454" y="64" width="96" height="40" rx="8"/><text class="txt c46-mono" x="502" y="90" text-anchor="middle">r8</text><text class="lbl" x="612" y="56" text-anchor="middle">arg 6</text><rect class="box c46-s6" x="564" y="64" width="96" height="40" rx="8"/><text class="txt c46-mono" x="612" y="90" text-anchor="middle">r9</text><text class="lbl" x="14" y="136" text-anchor="start">arguments 7 and 8</text><rect class="box c46-s7 c46-dash" x="14" y="146" width="200" height="38" rx="8"/><text class="txt" x="114" y="170" text-anchor="middle">on the stack</text><text class="lbl" x="400" y="136" text-anchor="middle">return value</text><rect class="box c46-s8" x="325" y="146" width="150" height="38" rx="8"/><text class="txt c46-mono" x="400" y="170" text-anchor="middle">rax</text></svg><p class="ds-deck__stepnote">The second in <code>rsi</code>.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg c46-hl c46-at-3" viewBox="0 0 680 192" role="img" aria-label="The call f(a, b, c, d, e, f, g, h): the first six integer arguments go to rdi, rsi, rdx, rcx, r8, r9, the seventh and eighth on the stack; the return value is in rax" style="max-width:660px"><text class="txt c46-mono c46-call" x="14" y="26">f(<tspan class="c46-a1">a</tspan>, <tspan class="c46-a2">b</tspan>, <tspan class="c46-a3">c</tspan>, <tspan class="c46-a4">d</tspan>, <tspan class="c46-a5">e</tspan>, <tspan class="c46-a6">f</tspan>, <tspan class="c46-a7">g</tspan>, <tspan class="c46-a7">h</tspan>)</text><text class="lbl" x="62" y="56" text-anchor="middle">arg 1</text><rect class="box c46-s1" x="14" y="64" width="96" height="40" rx="8"/><text class="txt c46-mono" x="62" y="90" text-anchor="middle">rdi</text><text class="lbl" x="172" y="56" text-anchor="middle">arg 2</text><rect class="box c46-s2" x="124" y="64" width="96" height="40" rx="8"/><text class="txt c46-mono" x="172" y="90" text-anchor="middle">rsi</text><text class="lbl" x="282" y="56" text-anchor="middle">arg 3</text><rect class="box c46-s3" x="234" y="64" width="96" height="40" rx="8"/><text class="txt c46-mono" x="282" y="90" text-anchor="middle">rdx</text><text class="lbl" x="392" y="56" text-anchor="middle">arg 4</text><rect class="box c46-s4" x="344" y="64" width="96" height="40" rx="8"/><text class="txt c46-mono" x="392" y="90" text-anchor="middle">rcx</text><text class="lbl" x="502" y="56" text-anchor="middle">arg 5</text><rect class="box c46-s5" x="454" y="64" width="96" height="40" rx="8"/><text class="txt c46-mono" x="502" y="90" text-anchor="middle">r8</text><text class="lbl" x="612" y="56" text-anchor="middle">arg 6</text><rect class="box c46-s6" x="564" y="64" width="96" height="40" rx="8"/><text class="txt c46-mono" x="612" y="90" text-anchor="middle">r9</text><text class="lbl" x="14" y="136" text-anchor="start">arguments 7 and 8</text><rect class="box c46-s7 c46-dash" x="14" y="146" width="200" height="38" rx="8"/><text class="txt" x="114" y="170" text-anchor="middle">on the stack</text><text class="lbl" x="400" y="136" text-anchor="middle">return value</text><rect class="box c46-s8" x="325" y="146" width="150" height="38" rx="8"/><text class="txt c46-mono" x="400" y="170" text-anchor="middle">rax</text></svg><p class="ds-deck__stepnote">The third in <code>rdx</code>.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg c46-hl c46-at-4" viewBox="0 0 680 192" role="img" aria-label="The call f(a, b, c, d, e, f, g, h): the first six integer arguments go to rdi, rsi, rdx, rcx, r8, r9, the seventh and eighth on the stack; the return value is in rax" style="max-width:660px"><text class="txt c46-mono c46-call" x="14" y="26">f(<tspan class="c46-a1">a</tspan>, <tspan class="c46-a2">b</tspan>, <tspan class="c46-a3">c</tspan>, <tspan class="c46-a4">d</tspan>, <tspan class="c46-a5">e</tspan>, <tspan class="c46-a6">f</tspan>, <tspan class="c46-a7">g</tspan>, <tspan class="c46-a7">h</tspan>)</text><text class="lbl" x="62" y="56" text-anchor="middle">arg 1</text><rect class="box c46-s1" x="14" y="64" width="96" height="40" rx="8"/><text class="txt c46-mono" x="62" y="90" text-anchor="middle">rdi</text><text class="lbl" x="172" y="56" text-anchor="middle">arg 2</text><rect class="box c46-s2" x="124" y="64" width="96" height="40" rx="8"/><text class="txt c46-mono" x="172" y="90" text-anchor="middle">rsi</text><text class="lbl" x="282" y="56" text-anchor="middle">arg 3</text><rect class="box c46-s3" x="234" y="64" width="96" height="40" rx="8"/><text class="txt c46-mono" x="282" y="90" text-anchor="middle">rdx</text><text class="lbl" x="392" y="56" text-anchor="middle">arg 4</text><rect class="box c46-s4" x="344" y="64" width="96" height="40" rx="8"/><text class="txt c46-mono" x="392" y="90" text-anchor="middle">rcx</text><text class="lbl" x="502" y="56" text-anchor="middle">arg 5</text><rect class="box c46-s5" x="454" y="64" width="96" height="40" rx="8"/><text class="txt c46-mono" x="502" y="90" text-anchor="middle">r8</text><text class="lbl" x="612" y="56" text-anchor="middle">arg 6</text><rect class="box c46-s6" x="564" y="64" width="96" height="40" rx="8"/><text class="txt c46-mono" x="612" y="90" text-anchor="middle">r9</text><text class="lbl" x="14" y="136" text-anchor="start">arguments 7 and 8</text><rect class="box c46-s7 c46-dash" x="14" y="146" width="200" height="38" rx="8"/><text class="txt" x="114" y="170" text-anchor="middle">on the stack</text><text class="lbl" x="400" y="136" text-anchor="middle">return value</text><rect class="box c46-s8" x="325" y="146" width="150" height="38" rx="8"/><text class="txt c46-mono" x="400" y="170" text-anchor="middle">rax</text></svg><p class="ds-deck__stepnote">The fourth in <code>rcx</code>.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg c46-hl c46-at-5" viewBox="0 0 680 192" role="img" aria-label="The call f(a, b, c, d, e, f, g, h): the first six integer arguments go to rdi, rsi, rdx, rcx, r8, r9, the seventh and eighth on the stack; the return value is in rax" style="max-width:660px"><text class="txt c46-mono c46-call" x="14" y="26">f(<tspan class="c46-a1">a</tspan>, <tspan class="c46-a2">b</tspan>, <tspan class="c46-a3">c</tspan>, <tspan class="c46-a4">d</tspan>, <tspan class="c46-a5">e</tspan>, <tspan class="c46-a6">f</tspan>, <tspan class="c46-a7">g</tspan>, <tspan class="c46-a7">h</tspan>)</text><text class="lbl" x="62" y="56" text-anchor="middle">arg 1</text><rect class="box c46-s1" x="14" y="64" width="96" height="40" rx="8"/><text class="txt c46-mono" x="62" y="90" text-anchor="middle">rdi</text><text class="lbl" x="172" y="56" text-anchor="middle">arg 2</text><rect class="box c46-s2" x="124" y="64" width="96" height="40" rx="8"/><text class="txt c46-mono" x="172" y="90" text-anchor="middle">rsi</text><text class="lbl" x="282" y="56" text-anchor="middle">arg 3</text><rect class="box c46-s3" x="234" y="64" width="96" height="40" rx="8"/><text class="txt c46-mono" x="282" y="90" text-anchor="middle">rdx</text><text class="lbl" x="392" y="56" text-anchor="middle">arg 4</text><rect class="box c46-s4" x="344" y="64" width="96" height="40" rx="8"/><text class="txt c46-mono" x="392" y="90" text-anchor="middle">rcx</text><text class="lbl" x="502" y="56" text-anchor="middle">arg 5</text><rect class="box c46-s5" x="454" y="64" width="96" height="40" rx="8"/><text class="txt c46-mono" x="502" y="90" text-anchor="middle">r8</text><text class="lbl" x="612" y="56" text-anchor="middle">arg 6</text><rect class="box c46-s6" x="564" y="64" width="96" height="40" rx="8"/><text class="txt c46-mono" x="612" y="90" text-anchor="middle">r9</text><text class="lbl" x="14" y="136" text-anchor="start">arguments 7 and 8</text><rect class="box c46-s7 c46-dash" x="14" y="146" width="200" height="38" rx="8"/><text class="txt" x="114" y="170" text-anchor="middle">on the stack</text><text class="lbl" x="400" y="136" text-anchor="middle">return value</text><rect class="box c46-s8" x="325" y="146" width="150" height="38" rx="8"/><text class="txt c46-mono" x="400" y="170" text-anchor="middle">rax</text></svg><p class="ds-deck__stepnote">The fifth in <code>r8</code>.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg c46-hl c46-at-6" viewBox="0 0 680 192" role="img" aria-label="The call f(a, b, c, d, e, f, g, h): the first six integer arguments go to rdi, rsi, rdx, rcx, r8, r9, the seventh and eighth on the stack; the return value is in rax" style="max-width:660px"><text class="txt c46-mono c46-call" x="14" y="26">f(<tspan class="c46-a1">a</tspan>, <tspan class="c46-a2">b</tspan>, <tspan class="c46-a3">c</tspan>, <tspan class="c46-a4">d</tspan>, <tspan class="c46-a5">e</tspan>, <tspan class="c46-a6">f</tspan>, <tspan class="c46-a7">g</tspan>, <tspan class="c46-a7">h</tspan>)</text><text class="lbl" x="62" y="56" text-anchor="middle">arg 1</text><rect class="box c46-s1" x="14" y="64" width="96" height="40" rx="8"/><text class="txt c46-mono" x="62" y="90" text-anchor="middle">rdi</text><text class="lbl" x="172" y="56" text-anchor="middle">arg 2</text><rect class="box c46-s2" x="124" y="64" width="96" height="40" rx="8"/><text class="txt c46-mono" x="172" y="90" text-anchor="middle">rsi</text><text class="lbl" x="282" y="56" text-anchor="middle">arg 3</text><rect class="box c46-s3" x="234" y="64" width="96" height="40" rx="8"/><text class="txt c46-mono" x="282" y="90" text-anchor="middle">rdx</text><text class="lbl" x="392" y="56" text-anchor="middle">arg 4</text><rect class="box c46-s4" x="344" y="64" width="96" height="40" rx="8"/><text class="txt c46-mono" x="392" y="90" text-anchor="middle">rcx</text><text class="lbl" x="502" y="56" text-anchor="middle">arg 5</text><rect class="box c46-s5" x="454" y="64" width="96" height="40" rx="8"/><text class="txt c46-mono" x="502" y="90" text-anchor="middle">r8</text><text class="lbl" x="612" y="56" text-anchor="middle">arg 6</text><rect class="box c46-s6" x="564" y="64" width="96" height="40" rx="8"/><text class="txt c46-mono" x="612" y="90" text-anchor="middle">r9</text><text class="lbl" x="14" y="136" text-anchor="start">arguments 7 and 8</text><rect class="box c46-s7 c46-dash" x="14" y="146" width="200" height="38" rx="8"/><text class="txt" x="114" y="170" text-anchor="middle">on the stack</text><text class="lbl" x="400" y="136" text-anchor="middle">return value</text><rect class="box c46-s8" x="325" y="146" width="150" height="38" rx="8"/><text class="txt c46-mono" x="400" y="170" text-anchor="middle">rax</text></svg><p class="ds-deck__stepnote">The sixth in <code>r9</code>. That is the last integer register for arguments.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg c46-hl c46-at-7" viewBox="0 0 680 192" role="img" aria-label="The call f(a, b, c, d, e, f, g, h): the first six integer arguments go to rdi, rsi, rdx, rcx, r8, r9, the seventh and eighth on the stack; the return value is in rax" style="max-width:660px"><text class="txt c46-mono c46-call" x="14" y="26">f(<tspan class="c46-a1">a</tspan>, <tspan class="c46-a2">b</tspan>, <tspan class="c46-a3">c</tspan>, <tspan class="c46-a4">d</tspan>, <tspan class="c46-a5">e</tspan>, <tspan class="c46-a6">f</tspan>, <tspan class="c46-a7">g</tspan>, <tspan class="c46-a7">h</tspan>)</text><text class="lbl" x="62" y="56" text-anchor="middle">arg 1</text><rect class="box c46-s1" x="14" y="64" width="96" height="40" rx="8"/><text class="txt c46-mono" x="62" y="90" text-anchor="middle">rdi</text><text class="lbl" x="172" y="56" text-anchor="middle">arg 2</text><rect class="box c46-s2" x="124" y="64" width="96" height="40" rx="8"/><text class="txt c46-mono" x="172" y="90" text-anchor="middle">rsi</text><text class="lbl" x="282" y="56" text-anchor="middle">arg 3</text><rect class="box c46-s3" x="234" y="64" width="96" height="40" rx="8"/><text class="txt c46-mono" x="282" y="90" text-anchor="middle">rdx</text><text class="lbl" x="392" y="56" text-anchor="middle">arg 4</text><rect class="box c46-s4" x="344" y="64" width="96" height="40" rx="8"/><text class="txt c46-mono" x="392" y="90" text-anchor="middle">rcx</text><text class="lbl" x="502" y="56" text-anchor="middle">arg 5</text><rect class="box c46-s5" x="454" y="64" width="96" height="40" rx="8"/><text class="txt c46-mono" x="502" y="90" text-anchor="middle">r8</text><text class="lbl" x="612" y="56" text-anchor="middle">arg 6</text><rect class="box c46-s6" x="564" y="64" width="96" height="40" rx="8"/><text class="txt c46-mono" x="612" y="90" text-anchor="middle">r9</text><text class="lbl" x="14" y="136" text-anchor="start">arguments 7 and 8</text><rect class="box c46-s7 c46-dash" x="14" y="146" width="200" height="38" rx="8"/><text class="txt" x="114" y="170" text-anchor="middle">on the stack</text><text class="lbl" x="400" y="136" text-anchor="middle">return value</text><rect class="box c46-s8" x="325" y="146" width="150" height="38" rx="8"/><text class="txt c46-mono" x="400" y="170" text-anchor="middle">rax</text></svg><p class="ds-deck__stepnote">Arguments 7 and 8 go <b>on the stack</b>, pushed right to left.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg c46-hl c46-at-8" viewBox="0 0 680 192" role="img" aria-label="The call f(a, b, c, d, e, f, g, h): the first six integer arguments go to rdi, rsi, rdx, rcx, r8, r9, the seventh and eighth on the stack; the return value is in rax" style="max-width:660px"><text class="txt c46-mono c46-call" x="14" y="26">f(<tspan class="c46-a1">a</tspan>, <tspan class="c46-a2">b</tspan>, <tspan class="c46-a3">c</tspan>, <tspan class="c46-a4">d</tspan>, <tspan class="c46-a5">e</tspan>, <tspan class="c46-a6">f</tspan>, <tspan class="c46-a7">g</tspan>, <tspan class="c46-a7">h</tspan>)</text><text class="lbl" x="62" y="56" text-anchor="middle">arg 1</text><rect class="box c46-s1" x="14" y="64" width="96" height="40" rx="8"/><text class="txt c46-mono" x="62" y="90" text-anchor="middle">rdi</text><text class="lbl" x="172" y="56" text-anchor="middle">arg 2</text><rect class="box c46-s2" x="124" y="64" width="96" height="40" rx="8"/><text class="txt c46-mono" x="172" y="90" text-anchor="middle">rsi</text><text class="lbl" x="282" y="56" text-anchor="middle">arg 3</text><rect class="box c46-s3" x="234" y="64" width="96" height="40" rx="8"/><text class="txt c46-mono" x="282" y="90" text-anchor="middle">rdx</text><text class="lbl" x="392" y="56" text-anchor="middle">arg 4</text><rect class="box c46-s4" x="344" y="64" width="96" height="40" rx="8"/><text class="txt c46-mono" x="392" y="90" text-anchor="middle">rcx</text><text class="lbl" x="502" y="56" text-anchor="middle">arg 5</text><rect class="box c46-s5" x="454" y="64" width="96" height="40" rx="8"/><text class="txt c46-mono" x="502" y="90" text-anchor="middle">r8</text><text class="lbl" x="612" y="56" text-anchor="middle">arg 6</text><rect class="box c46-s6" x="564" y="64" width="96" height="40" rx="8"/><text class="txt c46-mono" x="612" y="90" text-anchor="middle">r9</text><text class="lbl" x="14" y="136" text-anchor="start">arguments 7 and 8</text><rect class="box c46-s7 c46-dash" x="14" y="146" width="200" height="38" rx="8"/><text class="txt" x="114" y="170" text-anchor="middle">on the stack</text><text class="lbl" x="400" y="136" text-anchor="middle">return value</text><rect class="box c46-s8" x="325" y="146" width="150" height="38" rx="8"/><text class="txt c46-mono" x="400" y="170" text-anchor="middle">rax</text></svg><p class="ds-deck__stepnote">An integer result comes back in <code>rax</code>.</p></div>
+          </div>
+          <p class="ds-deck__foot">Fixed per platform: that is the only reason Python, Rust and C++ can call this function at all.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="The Full Table" data-section="The Calling Convention">
+          <p class="ds-deck__kicker">The Calling Convention</p>
+          <h2>x86-64 System V: Linux, macOS, the BSDs</h2>
+          <table class="ds-deck__table c46-tbl">
+            <thead><tr><th>Item</th><th>Where</th></tr></thead>
+            <tbody>
+              <tr><td>Integer and pointer arguments 1–6</td><td><code>rdi rsi rdx rcx r8 r9</code></td></tr>
+              <tr><td>Floating-point arguments 1–8</td><td><code>xmm0</code>–<code>xmm7</code></td></tr>
+              <tr><td>Further arguments</td><td>On the stack, right to left</td></tr>
+              <tr><td>Integer return</td><td><code>rax</code> (and <code>rdx</code> for 128 bits)</td></tr>
+              <tr><td>Floating-point return</td><td><code>xmm0</code></td></tr>
+              <tr><td>A large returned struct</td><td>The caller passes a hidden pointer in <code>rdi</code></td></tr>
+              <tr><td>Callee-saved</td><td><code>rbx rbp r12 r13 r14 r15</code></td></tr>
+            </tbody>
+          </table>
+          <div class="ds-deck__callout c46-gap"><b>Windows x64</b> uses different registers, <code>rcx rdx r8 r9</code>, which is why a library compiled for one does not link against the other.</div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Integers and Floats Counted Separately" data-section="The Calling Convention">
+          <p class="ds-deck__kicker">The Calling Convention</p>
+          <h2>Integers and Floats Are Counted Separately</h2>
+          <div class="c46-fig"><svg class="ds-svg " viewBox="0 0 680 136" role="img" aria-label="ml_scale(in, out, count, factor): in goes to rdi, out to rsi, count to rdx, factor to xmm0; the return value is in rax" style="max-width:660px"><text class="lbl c46-mono" x="340" y="16" text-anchor="middle">MlStatus ml_scale(const double *in, double *out, size_t count, double factor)</text><rect class="box-empty" x="14" y="28" width="120" height="34" rx="8"/><text class="txt c46-mono" x="74" y="50" text-anchor="middle">in</text><path class="line" d="M74 64 L74 85"/><polygon class="ah" points="74,92 69.5,83 78.5,83"/><rect class="box" x="14" y="94" width="120" height="36" rx="8"/><text class="txt c46-mono" x="74" y="117" text-anchor="middle">rdi</text><rect class="box-empty" x="146" y="28" width="120" height="34" rx="8"/><text class="txt c46-mono" x="206" y="50" text-anchor="middle">out</text><path class="line" d="M206 64 L206 85"/><polygon class="ah" points="206,92 201.5,83 210.5,83"/><rect class="box" x="146" y="94" width="120" height="36" rx="8"/><text class="txt c46-mono" x="206" y="117" text-anchor="middle">rsi</text><rect class="box-empty" x="278" y="28" width="120" height="34" rx="8"/><text class="txt c46-mono" x="338" y="50" text-anchor="middle">count</text><path class="line" d="M338 64 L338 85"/><polygon class="ah" points="338,92 333.5,83 342.5,83"/><rect class="box" x="278" y="94" width="120" height="36" rx="8"/><text class="txt c46-mono" x="338" y="117" text-anchor="middle">rdx</text><rect class="box-empty" x="410" y="28" width="120" height="34" rx="8"/><text class="txt c46-mono" x="470" y="50" text-anchor="middle">factor</text><path class="line" d="M470 64 L470 85"/><polygon class="ah" points="470,92 465.5,83 474.5,83"/><rect class="box c46-on" x="410" y="94" width="120" height="36" rx="8"/><text class="txt c46-mono" x="470" y="117" text-anchor="middle">xmm0</text><rect class="box-empty" x="542" y="28" width="120" height="34" rx="8"/><text class="txt" x="602" y="50" text-anchor="middle">return</text><path class="line" d="M602 64 L602 85"/><polygon class="ah" points="602,92 597.5,83 606.5,83"/><rect class="box" x="542" y="94" width="120" height="36" rx="8"/><text class="txt c46-mono" x="602" y="117" text-anchor="middle">rax</text></svg></div>
+          <p class="ds-deck__small c46-gap"><code>factor</code> is the fourth argument but the <strong>first floating-point</strong> one, so it goes in <code>xmm0</code>, not <code>rcx</code>.</p>
+          <div class="ds-deck__two c46-two c46-gap">
+            <div>
+              <p class="c46-lbl">Read it yourself (week 34)</p>
+<pre class="c46-xs">gcc -O2 -S -masm=intel mathlib.c -o mathlib.s</pre>
+            </div>
+            <div>
+              <p class="c46-lbl"><code>ml_add</code> at <code>-O2</code></p>
+<pre class="c46-con">.text
+ml_add:
+        lea     eax, [rdi + rsi]
+        ret</pre>
+            </div>
+          </div>
+          <p class="ds-deck__foot">Clang 21 (<code>zig cc -target x86_64-linux-gnu -O2 -S -masm=intel</code>), directives removed. <code>a</code> arrives in <code>edi</code>, <code>b</code> in <code>esi</code>; the sum is left in <code>eax</code>. The register list for <code>ml_scale</code> comes from the same compiler's debug output.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Struct Size Is Part of the ABI" data-section="The Calling Convention">
+          <p class="ds-deck__kicker">The Calling Convention</p>
+          <h2>A Struct's Size Is Part of the ABI</h2>
+          <div class="c46-fig"><svg class="ds-svg " viewBox="0 0 680 166" role="img" aria-label="A 16-byte struct is returned in xmm0 and xmm1; a 24-byte struct is written to memory through a hidden pointer in rdi" style="max-width:660px"><text class="lbl c46-acc" x="130" y="18" text-anchor="middle">struct P2 · 16 bytes</text><text class="lbl c46-acc" x="500" y="18" text-anchor="middle">struct P3 · 24 bytes</text><rect class="box" x="40" y="30" width="90" height="36"/><text class="txt c46-mono" x="85" y="54" text-anchor="middle">x</text><path class="line" d="M85 68 L85 93"/><polygon class="ah" points="85,100 80.5,91 89.5,91"/><rect class="box c46-on" x="45" y="102" width="80" height="34" rx="8"/><text class="txt c46-mono" x="85" y="124" text-anchor="middle">xmm0</text><rect class="box" x="130" y="30" width="90" height="36"/><text class="txt c46-mono" x="175" y="54" text-anchor="middle">y</text><path class="line" d="M175 68 L175 93"/><polygon class="ah" points="175,100 170.5,91 179.5,91"/><rect class="box c46-on" x="135" y="102" width="80" height="34" rx="8"/><text class="txt c46-mono" x="175" y="124" text-anchor="middle">xmm1</text><text class="lbl" x="130" y="156" text-anchor="middle">returned in registers</text><path class="axis" d="M300 24 L300 150"/><rect class="box" x="365" y="30" width="90" height="36"/><text class="txt c46-mono" x="410" y="54" text-anchor="middle">x</text><rect class="box" x="455" y="30" width="90" height="36"/><text class="txt c46-mono" x="500" y="54" text-anchor="middle">y</text><rect class="box" x="545" y="30" width="90" height="36"/><text class="txt c46-mono" x="590" y="54" text-anchor="middle">z</text><path class="line" d="M500 68 L500 93"/><polygon class="ah" points="500,100 495.5,91 504.5,91"/><rect class="box-empty c46-dash2" x="365" y="102" width="270" height="34" rx="8"/><text class="txt" x="500" y="124" text-anchor="middle">the caller's memory</text><text class="lbl" x="500" y="156" text-anchor="middle">address in rdi (hidden pointer)</text></svg></div>
+          <div class="ds-deck__two c46-two c46-gap">
+            <div>
+<pre class="c46-xs">make2:
+        movaps  xmm1, xmm0
+        ret</pre>
+            </div>
+            <div>
+<pre class="c46-xs">make3:
+        mov     rax, rdi
+        movsd   qword ptr [rdi], xmm0
+        movsd   qword ptr [rdi + 8], xmm0
+        movsd   qword ptr [rdi + 16], xmm0
+        ret</pre>
+            </div>
+          </div>
+          <p class="ds-deck__small c46-gap"><code>make2</code> and <code>make3</code> each return a struct filled with <code>v</code>. Growing a struct from 16 to 24 bytes changes how every function taking or returning it is called: week 45's ABI break in its least obvious form.</p>
+          <p class="ds-deck__foot">Clang 21 for x86-64 Linux, <code>-O2</code>, directives removed.</p>
+        </section>
+
+        <!-- ============ NAME MANGLING ============ -->
+        <section class="ds-deck__slide" data-title="Name Mangling" data-section="Name Mangling">
+          <p class="ds-deck__kicker">Name Mangling · Step by step</p>
+          <h2>Name Mangling</h2>
+          <p class="ds-deck__small">C exports a function under its own name. C++ permits overloading, so it encodes the parameter types into the symbol.</p>
+<pre class="c46-sm">/* C */    int add(int, int);   →  symbol: add
+/* C++ */  int add(int, int);   →  symbol: _Z3addii</pre>
+          <div class="ds-deck__steps c46-steps c46-gap">
+            <div class="ds-deck__step"><svg class="ds-svg c46-hl c46-at-1" viewBox="0 0 600 104" role="img" aria-label="The parts of the name _Z3addii: the _Z prefix, the name 3add, and the parameter types i and i" style="max-width:520px"><rect class="box c46-s1" x="184.0" y="10" width="52" height="48" rx="8"/><text class="txt c46-mono c46-huge" x="210" y="42" text-anchor="middle">_Z</text><rect class="box c46-s2" x="244.0" y="10" width="82" height="48" rx="8"/><text class="txt c46-mono c46-huge" x="285" y="42" text-anchor="middle">3add</text><rect class="box c46-s3" x="334.0" y="10" width="37" height="48" rx="8"/><text class="txt c46-mono c46-huge" x="352.5" y="42" text-anchor="middle">i</text><rect class="box c46-s4" x="379.0" y="10" width="37" height="48" rx="8"/><text class="txt c46-mono c46-huge" x="397.5" y="42" text-anchor="middle">i</text></svg><p class="ds-deck__stepnote"><code>_Z</code>: “this is a mangled C++ name”.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg c46-hl c46-at-2" viewBox="0 0 600 104" role="img" aria-label="The parts of the name _Z3addii: the _Z prefix, the name 3add, and the parameter types i and i" style="max-width:520px"><rect class="box c46-s1" x="184.0" y="10" width="52" height="48" rx="8"/><text class="txt c46-mono c46-huge" x="210" y="42" text-anchor="middle">_Z</text><rect class="box c46-s2" x="244.0" y="10" width="82" height="48" rx="8"/><text class="txt c46-mono c46-huge" x="285" y="42" text-anchor="middle">3add</text><rect class="box c46-s3" x="334.0" y="10" width="37" height="48" rx="8"/><text class="txt c46-mono c46-huge" x="352.5" y="42" text-anchor="middle">i</text><rect class="box c46-s4" x="379.0" y="10" width="37" height="48" rx="8"/><text class="txt c46-mono c46-huge" x="397.5" y="42" text-anchor="middle">i</text></svg><p class="ds-deck__stepnote"><code>3add</code>: the name, preceded by its length.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg c46-hl c46-at-3" viewBox="0 0 600 104" role="img" aria-label="The parts of the name _Z3addii: the _Z prefix, the name 3add, and the parameter types i and i" style="max-width:520px"><rect class="box c46-s1" x="184.0" y="10" width="52" height="48" rx="8"/><text class="txt c46-mono c46-huge" x="210" y="42" text-anchor="middle">_Z</text><rect class="box c46-s2" x="244.0" y="10" width="82" height="48" rx="8"/><text class="txt c46-mono c46-huge" x="285" y="42" text-anchor="middle">3add</text><rect class="box c46-s3" x="334.0" y="10" width="37" height="48" rx="8"/><text class="txt c46-mono c46-huge" x="352.5" y="42" text-anchor="middle">i</text><rect class="box c46-s4" x="379.0" y="10" width="37" height="48" rx="8"/><text class="txt c46-mono c46-huge" x="397.5" y="42" text-anchor="middle">i</text></svg><p class="ds-deck__stepnote"><code>i</code>: the first parameter is an <code>int</code>.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg c46-hl c46-at-4" viewBox="0 0 600 104" role="img" aria-label="The parts of the name _Z3addii: the _Z prefix, the name 3add, and the parameter types i and i" style="max-width:520px"><rect class="box c46-s1" x="184.0" y="10" width="52" height="48" rx="8"/><text class="txt c46-mono c46-huge" x="210" y="42" text-anchor="middle">_Z</text><rect class="box c46-s2" x="244.0" y="10" width="82" height="48" rx="8"/><text class="txt c46-mono c46-huge" x="285" y="42" text-anchor="middle">3add</text><rect class="box c46-s3" x="334.0" y="10" width="37" height="48" rx="8"/><text class="txt c46-mono c46-huge" x="352.5" y="42" text-anchor="middle">i</text><rect class="box c46-s4" x="379.0" y="10" width="37" height="48" rx="8"/><text class="txt c46-mono c46-huge" x="397.5" y="42" text-anchor="middle">i</text></svg><p class="ds-deck__stepnote"><code>i</code>: so is the second. The return type is not encoded.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg c46-hl c46-at-5" viewBox="0 0 600 104" role="img" aria-label="The parts of the name _Z3addii: the _Z prefix, the name 3add, and the parameter types i and i" style="max-width:520px"><rect class="box c46-s1" x="184.0" y="10" width="52" height="48" rx="8"/><text class="txt c46-mono c46-huge" x="210" y="42" text-anchor="middle">_Z</text><rect class="box c46-s2" x="244.0" y="10" width="82" height="48" rx="8"/><text class="txt c46-mono c46-huge" x="285" y="42" text-anchor="middle">3add</text><rect class="box c46-s3" x="334.0" y="10" width="37" height="48" rx="8"/><text class="txt c46-mono c46-huge" x="352.5" y="42" text-anchor="middle">i</text><rect class="box c46-s4" x="379.0" y="10" width="37" height="48" rx="8"/><text class="txt c46-mono c46-huge" x="397.5" y="42" text-anchor="middle">i</text><text class="txt c46-mono" x="300" y="92" text-anchor="middle">c++filt → add(int, int)</text></svg><p class="ds-deck__stepnote"><code>c++filt</code> decodes it back: <code>nm -D libfoo.so | c++filt</code>.</p></div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="The extern C Guard" data-section="Name Mangling">
+          <p class="ds-deck__kicker">Name Mangling</p>
+          <h2>The <code>extern "C"</code> Guard</h2>
+          <div class="ds-deck__two c46-twoR">
+<pre class="c46-sm"><span class="kw">#ifdef</span> __cplusplus
+<span class="kw">extern</span> "C" {
+<span class="kw">#endif</span>
+    <span class="cm">/* declarations */</span>
+<span class="kw">#ifdef</span> __cplusplus
+}
+<span class="kw">#endif</span></pre>
+            <ul class="ds-deck__small">
+              <li><code>extern "C"</code> tells a C++ compiler to use <strong>C linkage</strong>: no mangling, C calling convention.</li>
+              <li>The <code>__cplusplus</code> test is required because <code>extern "C"</code> is not valid C.</li>
+              <li>With the guard, one header serves both languages.</li>
+            </ul>
+          </div>
+          <div class="ds-deck__callout c46-gap">Without it, a C++ program linking your library gets <b>undefined references</b> to mangled names that do not exist: the linker looks for <code>_Z3addii</code> while the library exports <code>add</code>. The guard belongs in every public C header.</div>
+        </section>
+
+        <!-- ============ DESIGNING FOR FOREIGN CALLERS ============ -->
+        <section class="ds-deck__slide" data-title="What to Avoid" data-section="Designing for Foreign Callers">
+          <p class="ds-deck__kicker">Designing for Foreign Callers</p>
+          <h2>What a Foreign Language Cannot Handle</h2>
+          <table class="ds-deck__table c46-tbl c46-wrap">
+            <thead><tr><th>Avoid</th><th>Because</th><th>Instead</th></tr></thead>
+            <tbody>
+              <tr><td>Structs passed by value</td><td>Layout and padding must be replicated exactly</td><td>Opaque pointers</td></tr>
+              <tr><td>Function-like macros</td><td>Invisible outside C</td><td>Real functions</td></tr>
+              <tr><td>Variadic functions</td><td>Most FFIs cannot call them portably</td><td>An array plus a count</td></tr>
+              <tr><td>Returning a pointer to static data</td><td>Unclear lifetime; not thread-safe</td><td>Caller-supplied buffer</td></tr>
+              <tr><td><code>errno</code> for errors</td><td>Thread-local and awkward to read across an FFI</td><td>An explicit return code</td></tr>
+              <tr><td>Callbacks with unclear lifetime</td><td>The garbage collector may move or free the target</td><td>Register and unregister explicitly</td></tr>
+            </tbody>
+          </table>
+          <div class="ds-deck__callout c46-gap">A good FFI surface is <b>narrow, opaque and explicit</b>: handles rather than structs, return codes rather than <code>errno</code>, and one <code>free</code> function per allocating function.</div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Ownership Across the Boundary" data-section="Designing for Foreign Callers">
+          <p class="ds-deck__kicker">Designing for Foreign Callers</p>
+          <h2>Ownership Across the Boundary</h2>
+          <p class="ds-deck__small">This is where real programs break. Python's garbage collector may free a buffer C still points to; Rust's borrow checker cannot see into C; a Java array may be <em>moved</em> during a call.</p>
+          <div class="ds-deck__grid ds-deck__grid--3 ds-deck__grid--roomy">
+            <div class="ds-deck__card"><span class="ds-deck__tag">1</span><strong>C allocates, C frees</strong>Always export a matching <code>free</code>: <code>intarray_destroy</code>, not the caller's <code>free()</code>. The caller's allocator is not necessarily yours.</div>
+            <div class="ds-deck__card"><span class="ds-deck__tag">2</span><strong>Caller allocates, caller frees</strong>Take a buffer and a size. Simplest and safest.</div>
+            <div class="ds-deck__card"><span class="ds-deck__tag">3</span><strong>Never borrow foreign memory</strong>Never return a pointer into memory the other language owns and expect it to stay valid.</div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Two Runtimes, Two Heaps" data-section="Designing for Foreign Callers">
+          <p class="ds-deck__kicker">Designing for Foreign Callers · Step by step</p>
+          <h2>Two Runtimes, Two Heaps</h2>
+          <div class="ds-deck__steps c46-steps">
+            <div class="ds-deck__step"><svg class="ds-svg " viewBox="0 0 690 170" role="img" aria-label="Two C runtimes, two heaps: ml_make_range allocates the block in the library's heap; ml_free returns it to the same heap; the caller's free hands it to a different heap" style="max-width:660px"><rect class="box-empty" x="10" y="10" width="300" height="150" rx="12"/><text class="txt c46-mono" x="160" y="34" text-anchor="middle">mathlib.dll</text><text class="lbl" x="160" y="54" text-anchor="middle">its own C runtime · heap A</text><rect class="box-empty" x="390" y="10" width="290" height="150" rx="12"/><text class="txt" x="535" y="34" text-anchor="middle">the caller (python.exe)</text><text class="lbl" x="535" y="54" text-anchor="middle">another C runtime · heap B</text><rect class="box c46-on" x="80" y="80" width="160" height="40" rx="6"/><text class="txt" x="160" y="105" text-anchor="middle">6 doubles</text><rect class="box" x="470" y="80" width="130" height="40" rx="6"/><text class="txt c46-mono" x="535" y="105" text-anchor="middle">p</text><path class="line" d="M242 100 L461 100"/><polygon class="ah" points="468,100 459,104.5 459,95.5"/><text class="lbl c46-mono" x="355" y="92" text-anchor="middle">ml_make_range</text></svg><p class="ds-deck__stepnote"><code>ml_make_range</code> calls <code>malloc</code> inside the library, so the block belongs to the library's runtime: heap A.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg " viewBox="0 0 690 170" role="img" aria-label="Two C runtimes, two heaps: ml_make_range allocates the block in the library's heap; ml_free returns it to the same heap; the caller's free hands it to a different heap" style="max-width:660px"><rect class="box-empty" x="10" y="10" width="300" height="150" rx="12"/><text class="txt c46-mono" x="160" y="34" text-anchor="middle">mathlib.dll</text><text class="lbl" x="160" y="54" text-anchor="middle">its own C runtime · heap A</text><rect class="box-empty" x="390" y="10" width="290" height="150" rx="12"/><text class="txt" x="535" y="34" text-anchor="middle">the caller (python.exe)</text><text class="lbl" x="535" y="54" text-anchor="middle">another C runtime · heap B</text><rect class="box c46-ok" x="80" y="80" width="160" height="40" rx="6"/><text class="txt" x="160" y="105" text-anchor="middle">6 doubles</text><rect class="box" x="470" y="80" width="130" height="40" rx="6"/><text class="txt c46-mono" x="535" y="105" text-anchor="middle">p</text><path class="line c46-okl" d="M468 100 L249 100"/><polygon class="ah c46-okl" points="242,100 251,95.5 251,104.5"/><text class="lbl c46-mono" x="355" y="92" text-anchor="middle">ml_free(p)</text><text class="lbl c46-okt" x="160" y="146" text-anchor="middle">✓ same heap</text></svg><p class="ds-deck__stepnote"><code>ml_free(p)</code> runs inside the library too and returns the block to heap A. Allocation and deallocation stay in one runtime.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg " viewBox="0 0 690 170" role="img" aria-label="Two C runtimes, two heaps: ml_make_range allocates the block in the library's heap; ml_free returns it to the same heap; the caller's free hands it to a different heap" style="max-width:660px"><rect class="box-empty" x="10" y="10" width="300" height="150" rx="12"/><text class="txt c46-mono" x="160" y="34" text-anchor="middle">mathlib.dll</text><text class="lbl" x="160" y="54" text-anchor="middle">its own C runtime · heap A</text><rect class="box-empty" x="390" y="10" width="290" height="150" rx="12"/><text class="txt" x="535" y="34" text-anchor="middle">the caller (python.exe)</text><text class="lbl" x="535" y="54" text-anchor="middle">another C runtime · heap B</text><rect class="box c46-badf" x="80" y="80" width="160" height="40" rx="6"/><text class="txt" x="160" y="105" text-anchor="middle">6 doubles</text><rect class="box" x="470" y="80" width="130" height="40" rx="6"/><text class="txt c46-mono" x="535" y="105" text-anchor="middle">p</text><path class="line c46-badl" d="M535 122 L535 140"/><text class="lbl c46-mono" x="355" y="92" text-anchor="middle">free(p)</text><text class="lbl c46-badt" x="535" y="152" text-anchor="middle">✗ heap B does not own this block</text></svg><p class="ds-deck__stepnote">If the caller calls its own <code>free(p)</code>, a different runtime receives a block it never allocated. Both heaps can be corrupted.</p></div>
+          </div>
+          <div class="ds-deck__callout c46-gap">On Windows a library and its caller can be linked against <b>different C runtimes</b> with separate heaps. This is why well-designed C libraries always export their own deallocation function.</div>
+        </section>
+
+        <!-- ============ WORKED EXAMPLE ============ -->
+        <section class="ds-deck__slide" data-title="The C Side: Header, Part 1" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example · One library, three callers</p>
+          <h2><code>mathlib.h</code>: Status, Scalars, Buffers</h2>
+<pre class="c46-xs"><span class="kw">typedef</span> <span class="kw">enum</span> {
+    ML_OK = 0,
+    ML_ERR_NULL     = 1,
+    ML_ERR_EMPTY    = 2,
+    ML_ERR_NOMEM    = 3
+} MlStatus;
+
+<span class="cm">/* Scalars: the easiest thing to call from anywhere. */</span>
+<span class="kw">int</span>    ml_add(<span class="kw">int</span> a, <span class="kw">int</span> b);
+<span class="kw">double</span> ml_mean(<span class="kw">const</span> <span class="kw">double</span> *values, size_t count, MlStatus *status);
+
+<span class="cm">/* A caller-supplied buffer: no ownership question at all. */</span>
+MlStatus ml_scale(<span class="kw">const</span> <span class="kw">double</span> *in, <span class="kw">double</span> *out, size_t count, <span class="kw">double</span> factor);
+
+<span class="cm">/* C allocates, C frees — the pair must be used together. */</span>
+<span class="kw">double</span>  *ml_make_range(<span class="kw">double</span> start, <span class="kw">double</span> step, size_t count);
+<span class="kw">void</span>     ml_free(<span class="kw">double</span> *p);</pre>
+          <ul class="ds-deck__small c46-gap">
+            <li>Every failure is an explicit <code>MlStatus</code> value, never <code>errno</code>.</li>
+            <li>Scalars are the easiest thing to call from anywhere. With a caller-supplied buffer there is no ownership question at all.</li>
+            <li><code>ml_make_range</code> allocates; its partner <code>ml_free</code> must release the block.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="The C Side: Header, Part 2" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example</p>
+          <h2><code>mathlib.h</code>: Handle, Callback, Messages</h2>
+<pre class="c46-xs"><span class="cm">/* An opaque handle: a foreign caller never needs the layout. */</span>
+<span class="kw">typedef</span> <span class="kw">struct</span> MlAccumulator MlAccumulator;
+
+MlAccumulator *ml_acc_create(<span class="kw">void</span>);
+<span class="kw">void</span>           ml_acc_destroy(MlAccumulator *acc);
+MlStatus       ml_acc_add(MlAccumulator *acc, <span class="kw">double</span> value);
+<span class="kw">double</span>         ml_acc_mean(<span class="kw">const</span> MlAccumulator *acc);
+size_t         ml_acc_count(<span class="kw">const</span> MlAccumulator *acc);
+
+<span class="cm">/* A callback: explicit context, no hidden state. */</span>
+<span class="kw">typedef</span> <span class="kw">int</span> (*MlVisitor)(<span class="kw">double</span> value, <span class="kw">void</span> *context);
+MlStatus ml_each(<span class="kw">const</span> <span class="kw">double</span> *values, size_t count,
+                 MlVisitor visit, <span class="kw">void</span> *context);
+
+<span class="kw">const</span> <span class="kw">char</span> *ml_status_string(MlStatus s);</pre>
+          <ul class="ds-deck__small c46-gap">
+            <li>A foreign caller never needs the accumulator's layout: <code>struct MlAccumulator</code> is defined only in <code>mathlib.c</code> (<code>double total; size_t count;</code>).</li>
+            <li>The callback receives an explicit <code>void *context</code>: no hidden state, and any language can pass its own pointer through.</li>
+            <li><code>ml_status_string</code> turns a status into text for the caller's error messages.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="The C Side: Implementation" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example</p>
+          <h2><code>mathlib.c</code>: Selected Functions</h2>
+<pre class="c46-xs"><span class="kw">double</span> *ml_make_range(<span class="kw">double</span> start, <span class="kw">double</span> step, size_t count)
+{
+    <span class="kw">if</span> (count == 0) <span class="kw">return</span> NULL;
+    <span class="kw">double</span> *v = malloc(count * <span class="kw">sizeof</span> *v);
+    <span class="kw">if</span> (v == NULL) <span class="kw">return</span> NULL;
+    <span class="kw">for</span> (size_t i = 0; i &lt; count; i++) v[i] = start + (<span class="kw">double</span>)i * step;
+    <span class="kw">return</span> v;                      <span class="cm">/* caller must call ml_free */</span>
+}
+
+<span class="kw">void</span> ml_free(<span class="kw">double</span> *p) { free(p); }</pre>
+<pre class="c46-xs c46-gap">MlStatus ml_each(<span class="kw">const</span> <span class="kw">double</span> *values, size_t count,
+                 MlVisitor visit, <span class="kw">void</span> *context)
+{
+    <span class="kw">if</span> (values == NULL || visit == NULL) <span class="kw">return</span> ML_ERR_NULL;
+    <span class="kw">for</span> (size_t i = 0; i &lt; count; i++) {
+        <span class="kw">if</span> (visit(values[i], context) != 0) <span class="kw">break</span>;   <span class="cm">/* non-zero stops */</span>
+    }
+    <span class="kw">return</span> ML_OK;
+}</pre>
+          <p class="c46-lbl c46-gap">Build the shared library</p>
+<pre class="c46-xs">gcc -std=c17 -Wall -Wextra -O2 -fPIC -shared -o libmathlib.so mathlib.c</pre>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Caller 1: Python, Declarations" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example · Caller 1</p>
+          <h2>Python with <code>ctypes</code>: Declarations</h2>
+<pre class="c46-xs"><span class="cm"># app.py</span>
+<span class="kw">import</span> ctypes, os
+
+lib = ctypes.CDLL(os.path.abspath("libmathlib.so"))
+
+<span class="cm"># Declare every signature. ctypes assumes int otherwise, and a wrong</span>
+<span class="cm"># assumption about a double is silent corruption, not an error.</span>
+lib.ml_add.argtypes = [ctypes.c_int, ctypes.c_int]
+lib.ml_add.restype  = ctypes.c_int
+
+lib.ml_mean.argtypes = [ctypes.POINTER(ctypes.c_double), ctypes.c_size_t,
+                        ctypes.POINTER(ctypes.c_int)]
+lib.ml_mean.restype  = ctypes.c_double
+
+lib.ml_make_range.argtypes = [ctypes.c_double, ctypes.c_double, ctypes.c_size_t]
+lib.ml_make_range.restype  = ctypes.POINTER(ctypes.c_double)
+lib.ml_free.argtypes = [ctypes.POINTER(ctypes.c_double)]</pre>
+          <ul class="ds-deck__small c46-gap">
+            <li><code>argtypes</code> and <code>restype</code> repeat the C prototype in Python. ctypes cannot read the header.</li>
+            <li>Without them, ctypes assumes <code>int</code> everywhere. A <code>double</code> then travels in the wrong register (<code>xmm0</code> versus <code>rax</code>): silent corruption, not an error.</li>
+            <li>The handle functions are declared with <code>ctypes.c_void_p</code>: Python holds the accumulator only as an address.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Caller 1: Python, Calls" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example · Caller 1</p>
+          <h2>Python with <code>ctypes</code>: Calls</h2>
+<pre class="c46-xs">print("ml_add(3, 4) =", lib.ml_add(3, 4))
+
+data = (ctypes.c_double * 5)(1.0, 2.0, 3.0, 4.0, 5.0)
+status = ctypes.c_int()
+print("ml_mean =", lib.ml_mean(data, 5, ctypes.byref(status)),
+      "status", status.value)
+
+<span class="cm"># C allocated it, so C must free it.</span>
+p = lib.ml_make_range(0.0, 0.5, 6)
+print("range =", [p[i] <span class="kw">for</span> i <span class="kw">in</span> range(6)])
+lib.ml_free(p)
+…</pre>
+          <p class="c46-lbl c46-gap"><code>python3 app.py</code></p>
+<pre class="c46-con c46-xs">ml_add(3, 4) = 7
+ml_mean = 3.0 status 0
+range = [0.0, 0.5, 1.0, 1.5, 2.0, 2.5]
+accumulator mean = 20.0
+visited total = 15.0</pre>
+          <p class="ds-deck__foot">Run on Windows with <code>mathlib.dll</code> (built by <code>zig cc</code>) in place of <code>libmathlib.so</code>. The last two lines come from the accumulator and callback parts of the script.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Caller 2: Rust" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example · Caller 2</p>
+          <h2>Rust</h2>
+<pre class="c46-xs"><span class="kw">use</span> std::os<i></i>::raw<i></i>::{c_double, c_int, c_void};
+
+#[link(name = "mathlib")]
+<span class="kw">extern</span> "C" {
+    <span class="kw">fn</span> ml_add(a: c_int, b: c_int) -&gt; c_int;
+    <span class="kw">fn</span> ml_mean(values: *const c_double, count: usize,
+               status: *<span class="kw">mut</span> c_int) -&gt; c_double;
+    …
+}</pre>
+<pre class="c46-xs c46-gap"><span class="kw">fn</span> main() {
+    <span class="cm">// Every call is unsafe: Rust cannot verify C's contracts.</span>
+    <span class="kw">unsafe</span> {
+        println!("ml_add(3, 4) = {}", ml_add(3, 4));
+
+        <span class="kw">let</span> data = [1.0_f64, 2.0, 3.0, 4.0, 5.0];
+        <span class="kw">let</span> <span class="kw">mut</span> status: c_int = 0;
+        <span class="kw">let</span> mean = ml_mean(data.as_ptr(), data.len(), &amp;<span class="kw">mut</span> status);
+        println!("ml_mean = {mean} status {status}");
+        …
+    }
+}</pre>
+          <p class="ds-deck__foot">The <code>extern "C"</code> block is Rust's copy of the prototypes; <code>#[link]</code> names the library. Every call is <code>unsafe</code>: Rust cannot verify C's contracts. Build: <code>rustc -L . main.rs -o rustapp</code>, run with <code>LD_LIBRARY_PATH=.</code></p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Caller 3: C++" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example · Caller 3</p>
+          <h2>C++</h2>
+<pre class="c46-xs"><span class="kw">int</span> main()
+{
+    std::cout &lt;&lt; "ml_add(3, 4) = " &lt;&lt; ml_add(3, 4) &lt;&lt; '\n';
+
+    std::vector&lt;<span class="kw">double</span>&gt; data{ 1.0, 2.0, 3.0, 4.0, 5.0 };
+    MlStatus status;
+    <span class="kw">double</span> mean = ml_mean(data.data(), data.size(), &amp;status);
+    std::cout &lt;&lt; "ml_mean = " &lt;&lt; mean
+              &lt;&lt; " (" &lt;&lt; ml_status_string(status) &lt;&lt; ")\n";
+
+    <span class="cm">// Wrap the C handle so the destructor cannot be forgotten.</span>
+    <span class="kw">auto</span> acc = std::unique_ptr&lt;MlAccumulator, decltype(&amp;ml_acc_destroy)&gt;(
+                   ml_acc_create(), &amp;ml_acc_destroy);
+    <span class="kw">for</span> (<span class="kw">double</span> v : { 10.0, 20.0, 30.0 }) {
+        ml_acc_add(acc.get(), v);
+    }
+    std::cout &lt;&lt; "accumulator mean = " &lt;&lt; ml_acc_mean(acc.get()) &lt;&lt; '\n';
+
+    <span class="kw">return</span> 0;</pre>
+          <div class="ds-deck__two c46-twoL c46-gap">
+<pre class="c46-xs">g++ -std=c++17 app.cpp -L. -lmathlib -o cppapp
+LD_LIBRARY_PATH=. ./cppapp</pre>
+<pre class="c46-con c46-xs">ml_add(3, 4) = 7
+ml_mean = 3 (ok)
+accumulator mean = 20</pre>
+          </div>
+          <p class="ds-deck__foot"><code>app.cpp</code> includes <code>"mathlib.h"</code>; the header's guard does the work. <code>std::unique_ptr</code> with <code>ml_acc_destroy</code> as its deleter means the handle cannot be leaked. Output from <code>zig c++</code> on Windows.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="A Fourth Caller: C with a Callback" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example · Step-by-step code trace</p>
+          <h2>A Fourth Caller: C, Through a Callback</h2>
+          <div class="ds-trace ds-trace--top c46-trace">
+            <div class="ds-deck__steps">
+              <div class="ds-deck__step" data-line="14,15" data-stack="main()" data-vars="seen=0" data-out=""><p class="ds-deck__stepnote">Five values and a counter. <code>seen</code> lives in <code>main</code>'s frame.</p></div>
+              <div class="ds-deck__step" data-line="16" data-stack="main() | ml_each()" data-vars="seen=0" data-out=""><p class="ds-deck__stepnote"><code>ml_each</code> receives the array, the count, a pointer to <code>show</code> and <code>&amp;seen</code> as the context.</p></div>
+              <div class="ds-deck__step" data-line="6,7" data-stack="main() | ml_each() | show()" data-vars="seen=1; value=1" data-out=""><p class="ds-deck__stepnote"><code>ml_each</code> calls <code>show(1.0, context)</code>. Through the context pointer, <code>show</code> increments <code>main</code>'s <code>seen</code>.</p></div>
+              <div class="ds-deck__step" data-line="8,9" data-stack="main() | ml_each() | show()" data-vars="seen=1; value=1" data-out="visit 1\n"><p class="ds-deck__stepnote">It prints the value and returns 0, so <code>ml_each</code> goes on.</p></div>
+              <div class="ds-deck__step" data-line="7,8,9" data-stack="main() | ml_each() | show()" data-vars="seen=2; value=2" data-out="visit 1\nvisit 2\n"><p class="ds-deck__stepnote">Second value: the same, <code>seen</code> becomes 2.</p></div>
+              <div class="ds-deck__step" data-line="7,8,9" data-stack="main() | ml_each() | show()" data-vars="seen=3; value=3" data-out="visit 1\nvisit 2\nvisit 3\n"><p class="ds-deck__stepnote">Third value: <code>3.0 &gt;= 3.0</code> is true, so <code>show</code> returns 1 and <code>ml_each</code> breaks out of its loop.</p></div>
+              <div class="ds-deck__step" data-line="16" data-stack="main()" data-vars="seen=3; s=ML_OK" data-out="visit 1\nvisit 2\nvisit 3\n"><p class="ds-deck__stepnote">Stopping early is not an error: the status is <code>ML_OK</code>. Values 4 and 5 were never visited.</p></div>
+              <div class="ds-deck__step" data-line="17,18" data-stack="main()" data-vars="seen=3; s=ML_OK" data-out="visit 1\nvisit 2\nvisit 3\nok, seen 3\n"><p class="ds-deck__stepnote"><code>ml_status_string</code> gives <code>"ok"</code>; <code>main</code> returns 0.</p></div>
+            </div>
+<pre class="ds-trace__code"><span class="kw">#include</span> "mathlib.h"
+<span class="kw">#include</span> &lt;stdio.h&gt;
+
+<span class="kw">static</span> <span class="kw">int</span> show(<span class="kw">double</span> value, <span class="kw">void</span> *context)
+{
+    <span class="kw">int</span> *seen = context;
+    (*seen)++;
+    printf("visit %g\n", value);
+    <span class="kw">return</span> value &gt;= 3.0;      <span class="cm">/* non-zero stops */</span>
+}
+
+<span class="kw">int</span> main(<span class="kw">void</span>)
+{
+    <span class="kw">double</span> data[] = { 1.0, 2.0, 3.0, 4.0, 5.0 };
+    <span class="kw">int</span> seen = 0;
+    MlStatus s = ml_each(data, 5, show, &amp;seen);
+    printf("%s, seen %d\n", ml_status_string(s), seen);
+    <span class="kw">return</span> 0;
+}</pre>
+            <div class="ds-trace__col">
+              <div class="ds-trace__vars"></div><div class="ds-trace__stack"></div><div class="ds-trace__out"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Prove the Mangling" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example</p>
+          <h2>Prove the Mangling</h2>
+          <p class="c46-lbl"><code>nm -D libmathlib.so | grep ' T ' | head</code></p>
+<pre class="c46-con c46-xs">0000000000001130 T ml_acc_add
+0000000000001100 T ml_acc_create
+…
+0000000000001110 T ml_add</pre>
+          <p class="ds-deck__small c46-gap">Plain names. Now compile the same source as C++ without the guard:</p>
+<pre class="c46-xs">mkdir bare &amp;&amp; sed '/^#ifdef __cplusplus/,/^#endif/d' mathlib.h &gt; bare/mathlib.h
+cp mathlib.c bare/
+g++ -fpermissive -fPIC -shared -x c++ bare/mathlib.c -o libmangled.so 2&gt;/dev/null
+nm -D libmangled.so | grep ' T ' | head -3
+nm -D libmangled.so | grep ' T ' | head -3 | c++filt</pre>
+          <div class="ds-deck__two c46-two c46-gap">
+            <div><p class="c46-lbl">Mangled symbols (selection)</p><pre class="c46-con c46-xs">_Z6ml_addii
+_Z7ml_freePd
+_Z8ml_scalePKdPdmd
+_Z13ml_acc_createv</pre></div>
+            <div><p class="c46-lbl">After <code>c++filt</code></p><pre class="c46-con c46-xs">ml_add(int, int)
+ml_free(double*)
+ml_scale(double const*, double*, unsigned long, double)
+ml_acc_create()</pre></div>
+          </div>
+          <p class="ds-deck__foot">First output from the lecture notes. Mangled names from a guard-less Clang C++ build for x86-64 Linux (two casts added, since Clang rejects what <code>-fpermissive</code> allows). No FFI would find <code>_Z6ml_addii</code>.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Break the Ownership Rule on Purpose" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example</p>
+          <h2>Break the Ownership Rule on Purpose</h2>
+<pre class="c46-xs">total = [0.0]
+<span class="kw">def</span> on_value(value, _ctx):
+    total[0] += value
+    <span class="kw">return</span> 0
+callback = VISITOR(on_value)          <span class="cm"># keep this name bound</span>
+lib.ml_each(data, 5, callback, None)
+print("visited total =", total[0])</pre>
+          <div class="ds-deck__grid ds-deck__grid--2 c46-gap">
+            <div class="ds-deck__card c46-c"><strong>Skip <code>ml_free</code>, or free from Python</strong>Delete <code>lib.ml_free(p)</code> and run under a leak checker. Then free C's pointer from Python's side: with one shared libc on Linux it may appear to work; on Windows, with different runtimes, it corrupts the heap.</div>
+            <div class="ds-deck__card c46-c"><strong>Pass <code>VISITOR(on_value)</code> inline</strong>This call still works: ctypes keeps the argument alive until the call returns. A C library that <em>stored</em> the pointer and called it later would jump into freed memory: week 13's dangling pointer across a language boundary.</div>
+          </div>
+        </section>
+
+        <!-- ============ INLINE ASSEMBLY ============ -->
+        <section class="ds-deck__slide" data-title="Inline Assembly" data-section="Inline Assembly and Intrinsics">
+          <p class="ds-deck__kicker">Inline Assembly and Intrinsics · Step by step</p>
+          <h2>Inline Assembly</h2>
+          <p class="ds-deck__small">Occasionally there is no C expression for what you need: a specific instruction, a control register, an atomic primitive the compiler does not expose.</p>
+<pre class="c46-sm"><span class="cm">/* GCC extended asm */</span>
+<span class="kw">static</span> <span class="kw">inline</span> uint64_t read_timestamp(<span class="kw">void</span>)
+{
+    uint32_t low, high;
+    __asm__ <span class="kw">volatile</span> ("rdtsc" : "=a"(low), "=d"(high));
+    <span class="kw">return</span> ((uint64_t)high &lt;&lt; 32) | low;
+}</pre>
+          <div class="ds-deck__steps c46-steps c46-gap">
+            <div class="ds-deck__step"><pre class="c46-con c46-anat"><mark>__asm__</mark> volatile ("rdtsc" : "=a"(low), "=d"(high));
+<mark>__asm__</mark> volatile (template : outputs : inputs : clobbers);</pre><p class="ds-deck__stepnote"><code>__asm__</code>: GCC's extended assembly statement (Clang accepts it too).</p></div>
+            <div class="ds-deck__step"><pre class="c46-con c46-anat">__asm__ <mark>volatile</mark> ("rdtsc" : "=a"(low), "=d"(high));
+__asm__ <mark>volatile</mark> (template : outputs : inputs : clobbers);</pre><p class="ds-deck__stepnote"><code>volatile</code> prevents the compiler from moving or eliding it.</p></div>
+            <div class="ds-deck__step"><pre class="c46-con c46-anat">__asm__ volatile (<mark>"rdtsc"</mark> : "=a"(low), "=d"(high));
+__asm__ volatile (<mark>template</mark> : outputs : inputs : clobbers);</pre><p class="ds-deck__stepnote">The instructions: here the single instruction <code>rdtsc</code>, which reads the time-stamp counter.</p></div>
+            <div class="ds-deck__step"><pre class="c46-con c46-anat">__asm__ volatile ("rdtsc" : <mark>"=a"(low), "=d"(high)</mark>);
+__asm__ volatile (template : <mark>outputs</mark> : inputs : clobbers);</pre><p class="ds-deck__stepnote">Outputs: <code>"=a"(low)</code> means “after the instruction, <code>eax</code> holds <code>low</code>”; <code>"=d"</code> is <code>edx</code>.</p></div>
+            <div class="ds-deck__step"><pre class="c46-con c46-anat">__asm__ volatile ("rdtsc" : "=a"(low), "=d"(high)<mark></mark>);
+__asm__ volatile (template : outputs : <mark>inputs : clobbers</mark>);</pre><p class="ds-deck__stepnote">Inputs, then clobbers (registers or memory the code changes). This statement needs neither, so they are left out.</p></div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Prefer an Intrinsic" data-section="Inline Assembly and Intrinsics">
+          <p class="ds-deck__kicker">Inline Assembly and Intrinsics</p>
+          <h2>Prefer an Intrinsic</h2>
+          <p>Compiler intrinsics expose the same instructions as ordinary functions, so the optimizer can still schedule and inline around them.</p>
+<pre class="c46-sm c46-gap"><span class="kw">#include</span> &lt;immintrin.h&gt;
+uint64_t t = __rdtsc();                      <span class="cm">/* same instruction */</span>
+
+<span class="kw">int</span> bits = __builtin_popcount(x);            <span class="cm">/* week 25, in one instruction */</span>
+<span class="kw">if</span> (__builtin_add_overflow(a, b, &amp;sum)) { }  <span class="cm">/* week 36's check, correctly */</span></pre>
+          <ul class="ds-deck__small c46-gap">
+            <li><code>__builtin_add_overflow</code> performs the addition and reports overflow without ever invoking undefined behavior, the problem week 36 spent a section on. C23 standardizes equivalents in <code>&lt;stdckdint.h&gt;</code>.</li>
+            <li>Inline assembly is not portable across architectures or even compilers, it blocks optimization, and its constraints are easy to get wrong. Reach for it only when no intrinsic exists.</li>
+          </ul>
+        </section>
+
+        <!-- ============ COMMON MISTAKES ============ -->
+        <section class="ds-deck__slide" data-title="Common Mistakes" data-section="Common Mistakes">
+          <p class="ds-deck__kicker">Common Mistakes</p>
+          <h2>Common Mistakes</h2>
+          <table class="ds-deck__table c46-tbl c46-wrap">
+            <thead><tr><th>Mistake</th><th>What happens</th><th>Fix</th></tr></thead>
+            <tbody>
+              <tr><td>No <code>extern "C"</code> in a public header</td><td>C++ callers get undefined references</td><td>Add the guard</td></tr>
+              <tr><td>Freeing a foreign allocator's pointer</td><td>Heap corruption, especially on Windows</td><td>Export your own <code>free</code></td></tr>
+              <tr><td>Not declaring <code>argtypes</code> in ctypes</td><td>Doubles passed as ints, silently</td><td>Declare every signature</td></tr>
+              <tr><td>Letting a callback object be collected</td><td>C calls into freed memory</td><td>Keep a reference for the call's duration</td></tr>
+              <tr><td>Structs by value across an FFI</td><td>Padding must be replicated exactly</td><td>Opaque handles</td></tr>
+              <tr><td>Variadic functions in an FFI surface</td><td>Most bindings cannot call them</td><td>Array plus count</td></tr>
+              <tr><td><code>errno</code> as the error channel</td><td>Hard to read across a boundary</td><td>An explicit status return</td></tr>
+              <tr><td>Inline assembly where an intrinsic exists</td><td>Blocks optimization; not portable</td><td>Use the intrinsic</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <!-- ============ TRY IT ============ -->
+        <section class="ds-deck__slide" data-title="Try It: Which Register?" data-section="Try It">
+          <p class="ds-deck__kicker">Try It</p>
+          <h2>Try It: Which Register?</h2>
+          <p class="ds-deck__small">On x86-64 System V, where does each argument travel, and where does the result come back?</p>
+<pre class="c46-sm">double  ml_mean(const double *values, size_t count, MlStatus *status);
+double *ml_make_range(double start, double step, size_t count);</pre>
+          <ol class="ds-deck__small c46-gap">
+            <li>The three arguments of <code>ml_mean</code> and its result.</li>
+            <li>The three arguments of <code>ml_make_range</code> and its result.</li>
+            <li>In <code>ml_make_range</code>, <code>count</code> is the third argument. Why is it not in <code>rdx</code>?</li>
+          </ol>
+          <details class="ds-deck__answers">
+            <summary>Show answers</summary>
+            <ol>
+              <li><code>values</code> in <code>rdi</code>, <code>count</code> in <code>rsi</code>, <code>status</code> in <code>rdx</code>; the <code>double</code> result in <code>xmm0</code>.</li>
+              <li><code>start</code> in <code>xmm0</code>, <code>step</code> in <code>xmm1</code>, <code>count</code> in <code>rdi</code>; the pointer result in <code>rax</code>.</li>
+              <li>Integer and floating-point arguments are counted separately. <code>count</code> is the <em>first</em> integer argument, so it gets <code>rdi</code>. (Checked against Clang's debug output for both functions.)</li>
+            </ol>
+          </details>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Try It: Read the Symbols" data-section="Try It">
+          <p class="ds-deck__kicker">Try It</p>
+          <h2>Try It: Read the Symbols</h2>
+          <ol class="ds-deck__small">
+            <li>Decode <code>_Z7ml_freePd</code>. (Hint: <code>P</code> means “pointer to”, <code>d</code> is <code>double</code>.)</li>
+            <li>A C++ program includes a copy of <code>mathlib.h</code> with the guard removed and calls <code>ml_add(3, 4)</code>. The library was compiled as C. Which symbol does the linker look for, which does the library export, and what is the error?</li>
+            <li>Why does the guard test <code>__cplusplus</code> instead of writing <code>extern "C"</code> unconditionally?</li>
+          </ol>
+          <details class="ds-deck__answers">
+            <summary>Show answers</summary>
+            <ol>
+              <li><code>ml_free(double*)</code>: a name of 7 characters, one parameter of type pointer to <code>double</code>.</li>
+              <li>It looks for <code>_Z6ml_addii</code>; the library exports <code>ml_add</code>. The link fails with an undefined reference to <code>ml_add(int, int)</code>.</li>
+              <li><code>extern "C"</code> is not valid C. The test hides it from C compilers, so one header serves both languages.</li>
+            </ol>
+          </details>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Try It: Predict the Output" data-section="Try It">
+          <p class="ds-deck__kicker">Try It</p>
+          <h2>Try It: Predict the Output</h2>
+          <p class="ds-deck__small">Take the fourth caller from the trace (<code>show</code> stops at <code>value &gt;= 3.0</code>) and make one change at a time.</p>
+          <ol class="ds-deck__small">
+            <li>The condition becomes <code>return value &gt;= 2.0;</code>. What is printed?</li>
+            <li>The original program, but <code>ml_each(NULL, 5, show, &amp;seen)</code>. What is printed?</li>
+            <li>In (2), why does <code>seen</code> keep its value?</li>
+          </ol>
+          <details class="ds-deck__answers">
+            <summary>Show answers</summary>
+            <ol>
+              <li><code>visit 1</code>, <code>visit 2</code>, <code>ok, seen 2</code>.</li>
+              <li><code>null pointer, seen 0</code>. <code>ml_each</code> checks <code>values</code> first and returns <code>ML_ERR_NULL</code>. (Clang also warns that <code>data</code> is now unused.)</li>
+              <li><code>show</code> is never called, so nothing increments <code>seen</code> through the context pointer. Both outputs were produced by running the programs.</li>
+            </ol>
+          </details>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Try It: Checked Addition" data-section="Try It">
+          <p class="ds-deck__kicker">Try It</p>
+          <h2>Try It: Checked Addition</h2>
+          <div class="ds-deck__two c46-twoL">
+<pre class="c46-xs"><span class="kw">#include</span> &lt;limits.h&gt;
+<span class="kw">#include</span> &lt;stdio.h&gt;
+
+<span class="kw">int</span> main(<span class="kw">void</span>)
+{
+    <span class="kw">int</span> sum;
+    <span class="kw">int</span> a = INT_MAX - 1;
+
+    <span class="kw">for</span> (<span class="kw">int</span> b = 0; b &lt; 3; b++) {
+        <span class="kw">if</span> (__builtin_add_overflow(a, b, &amp;sum))
+            printf("%d + %d overflows\n", a, b);
+        <span class="kw">else</span>
+            printf("%d + %d = %d\n", a, b, sum);
+    }
+    <span class="kw">return</span> 0;
+}</pre>
+            <ol class="ds-deck__small">
+              <li>What are the three lines of output? (<code>INT_MAX</code> is 2147483647.)</li>
+              <li>Why is <code>a + b &lt; a</code> not a reliable test in place of the builtin?</li>
+            </ol>
+          </div>
+          <details class="ds-deck__answers">
+            <summary>Show answers</summary>
+            <ol>
+              <li><code>2147483646 + 0 = 2147483646</code>, <code>2147483646 + 1 = 2147483647</code>, <code>2147483646 + 2 overflows</code> (verified by running it).</li>
+              <li>Signed overflow is undefined, so the compiler may delete such a test (week 36). The builtin never performs the undefined addition.</li>
+            </ol>
+          </details>
+        </section>
+
+        <!-- ============ SUMMARY ============ -->
+        <section class="ds-deck__slide" data-title="Summary" data-section="Summary">
+          <p class="ds-deck__kicker">Summary</p>
+          <h2>Summary</h2>
+          <ul>
+            <li>The ABI fixes registers, saved registers, stack alignment and struct returns per platform; on x86-64 System V integers go in <code>rdi rsi rdx rcx r8 r9</code>, floats in <code>xmm0</code>–<code>xmm7</code>.</li>
+            <li>A struct's size decides whether it travels in registers or through memory, so it is part of the ABI.</li>
+            <li>C++ mangles names (<code>_Z3addii</code>); the <code>extern "C"</code> guard gives C linkage and belongs in every public header.</li>
+            <li>A good FFI surface is narrow, opaque and explicit: handles, status codes, one <code>free</code> per allocator.</li>
+            <li>Allocation and deallocation stay in one runtime; callbacks must be kept alive as long as C may call them.</li>
+            <li>Prefer intrinsics to inline assembly; <code>__builtin_add_overflow</code> checks overflow without undefined behavior.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Sources" data-section="Summary">
+          <p class="ds-deck__kicker">Summary</p>
+          <h2>Sources</h2>
+          <ul>
+            <li>ISO/IEC 9899:2018, <em>Programming languages — C</em> (C17); C23 for <code>&lt;stdckdint.h&gt;</code>.</li>
+            <li>B. W. Kernighan and D. M. Ritchie, <em>The C Programming Language</em>, 2nd ed., Prentice Hall, 1988.</li>
+            <li>K. N. King, <em>C Programming: A Modern Approach</em>, 2nd ed., W. W. Norton, 2008.</li>
+            <li><em>System V Application Binary Interface, AMD64 Architecture Processor Supplement</em>; Itanium C++ ABI (name mangling).</li>
+            <li>R. E. Bryant and D. R. O'Hallaron, <em>Computer Systems: A Programmer's Perspective</em>, 3rd ed., Pearson, 2016 (ch. 3).</li>
+            <li>Python <code>ctypes</code> documentation; GCC manual, “Extended Asm” and “Integer Overflow Builtins”; cppreference.com.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide ds-deck__slide--title" data-title="The End" data-section="">
+          <h1>The End</h1>
+          <div class="ds-deck__subtitle">Week 46: ABI and Interfacing with Other Languages</div>
+          <small>Next deck: <a href="Week_47_Event_Driven_and_Scalable_IO.html">Week 47: Event-Driven and Scalable I/O</a> · <a href="../Week_46_ABI_and_Language_Interoperability.html">Lecture notes</a> · <a href="../Dictionary.html">Glossary</a> · <a href="https://github.com/sercankulcu/programming-with-c/tree/main/week46_abi_and_interfacing_with_other_languages">Code for this week</a></small>
+        </section>
+
+      </div>
+
+      <div class="ds-deck__bar">
+        <button class="ds-deck__button" type="button" id="ds-deck-prev" aria-label="Previous slide">←</button>
+        <span class="ds-deck__counter" id="ds-deck-counter">1 / 1</span>
+        <button class="ds-deck__button" type="button" id="ds-deck-next" aria-label="Next slide">→</button>
+        <span class="ds-deck__section" id="ds-deck-section">Sercan KÜLCÜ. All rights reserved.</span>
+        <select class="ds-deck__select" id="ds-deck-jump" aria-label="Go to slide"></select>
+        <button class="ds-deck__button" type="button" id="ds-deck-full" aria-label="Full screen">⛶</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="deck/deck.js"></script>

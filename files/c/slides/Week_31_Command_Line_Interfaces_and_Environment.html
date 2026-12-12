@@ -1,0 +1,820 @@
+---
+layout: without-sidebar
+title: "Week 31: Command-Line Interfaces and the Environment"
+permalink: /files/c/slides/Week_31_Command_Line_Interfaces_and_Environment.html
+excerpt: "Programming with C, Week 31 slides: option conventions, getopt, exit, _Exit and atexit, exit codes, environment variables, layered configuration, and a filter a shell script can rely on."
+lang: en
+hreflang:
+  tr: /files/c/sunumlar/Hafta_31_Komut_Satiri_ve_Ortam.html
+  en: /files/c/slides/Week_31_Command_Line_Interfaces_and_Environment.html
+seo_title: "Week 31: Command-Line Interfaces and the Environment · Programming with C Slides"
+og_image: https://sercankulcu.github.io/courses-pdfs/covers/programming-with-c.jpg
+resource: "Presentation"
+course:
+  name: "Programming with C"
+  url: "/teaching/programming-with-c/?lang=en"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="deck/deck.css">
+<style>
+.ds-deck .c31-mono { font-family: ui-monospace, Consolas, monospace; }
+.ds-deck .ds-svg .c31-b { font-weight: 700; fill: var(--ds-text); }
+.ds-deck .ds-svg .c31-sm { font-size: 11.5px; }
+.ds-deck .ds-svg .c31-acc { fill: var(--ds-accent); }
+.ds-deck .ds-svg .c31-hot { fill: var(--ds-hot); stroke: var(--ds-accent); stroke-width: 2.2; }
+.ds-deck .ds-svg .c31-dim { opacity: .35; }
+.ds-deck .ds-svg path.c31-hl { stroke: var(--ds-accent); stroke-width: 2.6; }
+.ds-deck .ds-svg polygon.c31-hl, .ds-deck .ds-svg circle.c31-hl { fill: var(--ds-accent); }
+.ds-deck .ds-deck__slide pre.c31-con { border-style: dashed; background: var(--ds-surface-strong); font-size: 12.5px; line-height: 1.38; white-space: pre-wrap; }
+.ds-deck .ds-deck__slide pre.c31-cmd { font-size: 13px; line-height: 1.4; }
+.ds-deck .c31-lbl { margin: 0 0 3px; color: var(--ds-muted); font-size: 12.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.ds-deck .c31-lbl code { text-transform: none; letter-spacing: 0; }
+.ds-deck .c31-gap { margin-top: 10px; }
+.ds-deck .c31-fig { display: flex; justify-content: center; margin: 4px 0; }
+.ds-deck .c31-fig svg { width: 100%; height: auto; }
+.ds-deck .c31-steps .ds-deck__step { text-align: center; }
+.ds-deck .c31-steps .ds-deck__step svg { display: block; margin: 0 auto; width: 100%; height: auto; }
+.ds-deck .ds-deck__card.c31-c2 { padding: 9px 12px; font-size: 15px; }
+.ds-deck .c31-two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.ds-deck .c31-two2 { grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); }
+.ds-deck .c31-two3 { grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); }
+.ds-deck .c31-two4 { grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); }
+.ds-deck .c31-w200 { grid-template-columns: minmax(0, 200px) minmax(0, 1fr); }
+.ds-deck .c31-w380 { grid-template-columns: minmax(0, 380px) minmax(0, 1fr); }
+.ds-deck .c31-w430 { grid-template-columns: minmax(0, 430px) minmax(0, 1fr); }
+.ds-deck .c31-w470 { grid-template-columns: minmax(0, 470px) minmax(0, 1fr); }
+.ds-deck .c31-w520 { grid-template-columns: minmax(0, 520px) minmax(0, 1fr); }
+.ds-deck .c31-sw420 .ds-deck__step svg { max-width: 420px !important; }
+.ds-deck .c31-sw460 .ds-deck__step svg { max-width: 460px !important; }
+.ds-deck .c31-sw500 .ds-deck__step svg { max-width: 500px !important; }
+.ds-deck .c31-fw420 svg { max-width: 420px !important; }
+.ds-deck .c31-tbl td:first-child { white-space: nowrap; }
+.ds-deck .c31-ok { color: var(--ds-good); font-weight: 700; }
+.ds-deck .c31-no { color: var(--ds-bad); font-weight: 700; }
+.ds-deck .c31-e { color: var(--ds-bad); font-weight: 700; }
+.ds-deck .ds-deck__tag.c31-tag-ok { background: var(--ds-good); color: var(--ds-bg); }
+.ds-deck .ds-deck__tag.c31-tag-no { background: var(--ds-bad); color: var(--ds-bg); }
+.ds-deck .ds-deck__slide pre.c31-big { font-size: 15px; line-height: 1.5; }
+.ds-deck .c31-side { grid-template-columns: minmax(0, 388px) minmax(0, 1fr); }
+.ds-deck .c31-side pre.ds-trace__code { font-size: 11px; line-height: 1.45; }
+.ds-deck .c31-side .ds-deck__step svg { display: block; width: 100%; height: auto; }
+.ds-deck .c31-side .ds-deck__stepnote { text-align: center; min-height: 44px; font-size: 14.5px; }
+.ds-deck .c31-trace-top { grid-template-columns: minmax(0, 530px) minmax(0, 1fr); }
+.ds-deck .c31-trace-top pre.ds-trace__code { font-size: 11.5px; line-height: 1.42; }
+.ds-deck .c31-trace-top .ds-deck__step svg { width: 100%; height: auto; }
+.ds-deck .ds-svg .c31-k1 { fill: var(--ds-node); }
+.ds-deck .ds-svg .c31-k2 { fill: var(--ds-hot); }
+.ds-deck .ds-svg .c31-k3 { fill: var(--ds-surface-strong); stroke-dasharray: 4 3; }
+.ds-deck .ds-svg .c31-k4 { fill: color-mix(in srgb, var(--ds-good) 18%, var(--ds-bg)); }
+.ds-deck .ds-svg .c31-cur { fill: var(--ds-hot); stroke: var(--ds-accent); stroke-width: 1.5; }
+.ds-deck .ds-svg .c31-drop { fill: none; stroke: var(--ds-bad); stroke-dasharray: 4 3; }
+.ds-deck .ds-svg path.c31-x { stroke: var(--ds-bad); stroke-width: 2; }
+.ds-deck .ds-svg .c31-res { fill: var(--ds-hot); stroke: var(--ds-accent); stroke-width: 2; }
+.ds-deck .c31-side { grid-template-columns: minmax(0, 460px) minmax(0, 1fr); }
+.ds-deck .c31-w560 { grid-template-columns: minmax(0, 560px) minmax(0, 1fr); }
+.ds-deck .c31-w300 { grid-template-columns: minmax(0, 300px) minmax(0, 1fr); }
+.ds-deck .ds-deck__slide pre.c31-con12 { font-size: 12px; }
+.ds-deck .c31-side .ds-deck__step svg { max-width: 272px !important; margin: 0 auto; }
+.ds-deck .c31-map { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+.ds-deck .c31-sw580 .ds-deck__step svg { max-width: 580px !important; }
+.ds-deck .ds-deck__table.c31-tsm { font-size: 13px; }
+.ds-deck .ds-deck__table.c31-tsm td { padding-top: 4px; padding-bottom: 4px; }
+.ds-deck .ds-deck__slide pre.c31-small { font-size: 11.5px; line-height: 1.36; }
+.ds-deck .c31-w { padding: 0 3px; border-radius: 4px; background: var(--ds-hot); font-weight: 700; }
+</style>
+
+<div class="ds-deck" id="ds-deck" lang="en">
+  <div class="ds-deck__screen" id="ds-deck-screen" tabindex="0" aria-roledescription="slide deck" aria-label="Week 31: Command-Line Interfaces and the Environment slides">
+    <div class="ds-deck__stage" id="ds-deck-stage">
+      <div class="ds-deck__progress" aria-hidden="true"><span id="ds-deck-progress"></span></div>
+
+      <div class="ds-deck__viewport" aria-live="polite">
+
+        <!-- ============ TITLE ============ -->
+        <section class="ds-deck__slide ds-deck__slide--title" data-title="Week 31: Command-Line Interfaces and the Environment" data-section="">
+          <h1>Week 31: Command-Line Interfaces and the Environment</h1>
+          <div class="ds-deck__subtitle">Programming with C</div>
+          <div class="ds-deck__agenda" aria-label="Contents of the week">
+            <span>Option conventions</span><span>getopt</span><span>Termination and exit codes</span><span>Environment variables</span><span>Layered configuration</span><span>Worked example: filter</span>
+          </div>
+          <small>Sercan KÜLCÜ · Giresun University</small>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Learning Outcomes" data-section="Introduction">
+          <p class="ds-deck__kicker">Introduction</p>
+          <h2>Learning Outcomes</h2>
+          <div class="ds-deck__grid ds-deck__grid--2">
+            <div class="ds-deck__card"><strong>Options</strong><p>Parse short and long options, by hand and with <code>getopt</code>.</p></div>
+            <div class="ds-deck__card"><strong>Termination</strong><p>Use <code>exit</code>, <code>_Exit</code>, and <code>atexit</code>, and say how each differs from returning from <code>main</code>.</p></div>
+            <div class="ds-deck__card"><strong>Environment</strong><p>Read and set environment variables safely.</p></div>
+            <div class="ds-deck__card"><strong>Configuration</strong><p>Layer settings from defaults, a file, the environment, and the command line.</p></div>
+            <div class="ds-deck__card"><strong>Scriptable tools</strong><p>Design a tool that behaves correctly when driven by a script.</p></div>
+            <div class="ds-deck__card"><strong>Code</strong><p>This week's programs: the <a href="https://github.com/sercankulcu/programming-with-c/tree/main/week31_command_line_interfaces_and_the_environment">week31 folder</a> (with a Makefile).</p></div>
+          </div>
+        </section>
+
+        <!-- ============ CONVENTIONS ============ -->
+        <section class="ds-deck__slide" data-title="Option Syntax" data-section="Conventions">
+          <p class="ds-deck__kicker">Conventions</p>
+          <h2>Option Syntax</h2>
+          <p class="ds-deck__small">Unix option syntax is not a standard, but it is so consistent that departing from it makes a tool feel broken.</p>
+          <table class="ds-deck__table c31-tbl">
+            <thead><tr><th>Form</th><th>Meaning</th></tr></thead>
+            <tbody>
+              <tr><td><code>-v</code></td><td>A short flag</td></tr>
+              <tr><td><code>-vqn</code></td><td>Several short flags combined</td></tr>
+              <tr><td><code>-o file</code> or <code>-ofile</code></td><td>A short option with an argument</td></tr>
+              <tr><td><code>--verbose</code></td><td>A long flag</td></tr>
+              <tr><td><code>--output=file</code> or <code>--output file</code></td><td>A long option with an argument</td></tr>
+              <tr><td><code>--</code></td><td>End of options; everything after is an operand</td></tr>
+              <tr><td><code>-</code></td><td>By convention, standard input or output</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section class="ds-deck__slide" data-title="The Separator and Two Required Options" data-section="Conventions">
+          <p class="ds-deck__kicker">Conventions</p>
+          <h2>The Separator and Two Required Options</h2>
+          <div class="c31-fig"><svg class="ds-svg" viewBox="0 0 640 104" role="img" aria-label="The parts of the command line ./filter -v -o out.txt -- -report.txt: program name, flag, option with argument, end of options and operand" style="max-width:620px"><rect class="box " x="14" y="12" width="96" height="36" rx="7"/><text class="txt c31-mono" x="62" y="36" text-anchor="middle">./filter</text><path class="axis" d="M62.0 52 L62.0 62"/><text class="lbl" x="62" y="76" text-anchor="middle">program name</text><rect class="box c31-k1" x="124" y="12" width="56" height="36" rx="7"/><text class="txt c31-mono" x="152" y="36" text-anchor="middle">-v</text><path class="axis" d="M152.0 52 L152.0 80"/><text class="lbl" x="152" y="94" text-anchor="middle">flag</text><rect class="box c31-k2" x="194" y="12" width="116" height="36" rx="7"/><text class="txt c31-mono" x="252" y="36" text-anchor="middle">-o out.txt</text><path class="axis" d="M252.0 52 L252.0 62"/><text class="lbl" x="252" y="76" text-anchor="middle">option + argument</text><rect class="box c31-k3" x="324" y="12" width="48" height="36" rx="7"/><text class="txt c31-mono" x="348" y="36" text-anchor="middle">--</text><path class="axis" d="M348.0 52 L348.0 80"/><text class="lbl" x="348" y="94" text-anchor="middle">end of options</text><rect class="box c31-k4" x="386" y="12" width="130" height="36" rx="7"/><text class="txt c31-mono" x="451" y="36" text-anchor="middle">-report.txt</text><path class="axis" d="M451.0 52 L451.0 62"/><text class="lbl" x="451" y="76" text-anchor="middle">operand</text></svg></div>
+          <ul class="ds-deck__small c31-gap">
+            <li><code>--</code> matters more than it looks: it is the standard way to pass a filename that begins with a dash. The other is a path such as <code>./-report.txt</code>.</li>
+            <li>A tool that does not honor it cannot open a file called <code>-report.txt</code>.</li>
+          </ul>
+          <div class="ds-deck__grid ds-deck__grid--2 c31-gap">
+            <div class="ds-deck__card c31-c2"><strong><code>--help</code></strong>Prints usage and exits <b>successfully</b>.</div>
+            <div class="ds-deck__card c31-c2"><strong><code>--version</code></strong>Prints the version. These two are what a person tries first.</div>
+          </div>
+        </section>
+
+        <!-- ============ GETOPT ============ -->
+        <section class="ds-deck__slide" data-title="The getopt Loop" data-section="getopt">
+          <p class="ds-deck__kicker">getopt</p>
+          <h2>The <code>getopt</code> Loop</h2>
+          <p class="ds-deck__small">POSIX provides a parser. It is not in the C standard, but it is available on Linux, macOS, and the BSDs, and it handles combined flags and attached arguments correctly.</p>
+<pre class="ds-deck__code c31-c is-tight c31-small"><span class="kw">#include</span> &lt;unistd.h&gt;
+
+<span class="kw">int</span> opt;
+<span class="kw">while</span> ((opt = getopt(argc, argv, "vo&#58;n:h")) != -1) {
+    <span class="kw">switch</span> (opt) {
+    <span class="kw">case</span> 'v': verbose = true;            <span class="kw">break</span>;
+    <span class="kw">case</span> 'o': output_path = optarg;      <span class="kw">break</span>;   <span class="cm">/* : means takes an argument */</span>
+    <span class="kw">case</span> 'n': count_text  = optarg;      <span class="kw">break</span>;
+    <span class="kw">case</span> 'h': usage(); <span class="kw">return</span> EXIT_SUCCESS;
+    <span class="kw">case</span> '?': usage(); <span class="kw">return</span> EXIT_FAILURE;       <span class="cm">/* unknown or missing arg */</span>
+    }
+}
+
+<span class="cm">/* optind now indexes the first operand */</span>
+<span class="kw">for</span> (<span class="kw">int</span> i = optind; i &lt; argc; i++) {
+    process_file(argv[i]);
+}</pre>
+          <table class="ds-deck__table c31-tbl c31-tsm c31-gap">
+            <tbody>
+              <tr><td><code>optarg</code></td><td>The argument of the option just returned</td><td><code>opterr</code></td><td>Set to 0 to suppress <code>getopt</code>'s own messages</td></tr>
+              <tr><td><code>optind</code></td><td>Index of the next argument; after the loop, the first operand</td><td><code>optopt</code></td><td>The offending character when <code>'?'</code> is returned</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section class="ds-deck__slide" data-title="getopt: Code Trace" data-section="getopt">
+          <p class="ds-deck__kicker">getopt · Step-by-step code trace</p>
+          <h2><code>./opts -vn 2 -p# notes.txt</code></h2>
+          <div class="ds-trace c31-side">
+<pre class="ds-trace__code"><span class="kw">#include</span> &lt;stdio.h&gt;
+<span class="kw">#include</span> &lt;stdbool.h&gt;
+<span class="kw">#include</span> &lt;unistd.h&gt;
+
+<span class="kw">int</span> main(<span class="kw">int</span> argc, <span class="kw">char</span> *argv[])
+{
+    <span class="kw">bool</span> verbose = false;
+    <span class="kw">const</span> <span class="kw">char</span> *count = "0", *prefix = "";
+    <span class="kw">int</span> opt;
+    <span class="kw">while</span> ((opt = getopt(argc, argv, "vn&#58;p:")) != -1) {
+        <span class="kw">switch</span> (opt) {
+        <span class="kw">case</span> 'v': verbose = true;  <span class="kw">break</span>;
+        <span class="kw">case</span> 'n': count  = optarg; <span class="kw">break</span>;
+        <span class="kw">case</span> 'p': prefix = optarg; <span class="kw">break</span>;
+        <span class="kw">default</span>:  <span class="kw">return</span> 2;
+        }
+    }
+    printf("verbose=%d n=%s prefix=%s\n", verbose, count, prefix);
+    <span class="kw">for</span> (<span class="kw">int</span> i = optind; i &lt; argc; i++)
+        printf("operand: %s\n", argv[i]);
+    <span class="kw">return</span> 0;
+}</pre>
+            <div class="ds-trace__col">
+              <div class="ds-deck__steps">
+                <div class="ds-deck__step" data-line="7,8,9" data-vars="verbose=false; count=&quot;0&quot;; prefix=&quot;&quot;; opt=—; optarg=NULL; optind=1" data-out=""><svg class="ds-svg" viewBox="0 0 310 176" role="img" aria-label="The argv array and optind: each getopt call returns the next option and advances optind" style="max-width:310px"><rect class="box" x="70" y="8" width="120" height="27"/><text class="lbl c31-mono" x="64" y="26" text-anchor="end">argv[0]</text><text class="txt c31-mono c31-ch" x="86.8" y="26" text-anchor="middle">.</text><text class="txt c31-mono c31-ch" x="96.4" y="26" text-anchor="middle">/</text><text class="txt c31-mono c31-ch" x="106" y="26" text-anchor="middle">o</text><text class="txt c31-mono c31-ch" x="115.6" y="26" text-anchor="middle">p</text><text class="txt c31-mono c31-ch" x="125.2" y="26" text-anchor="middle">t</text><text class="txt c31-mono c31-ch" x="134.8" y="26" text-anchor="middle">s</text><rect class="box" x="70" y="35" width="120" height="27"/><text class="lbl c31-mono" x="64" y="53" text-anchor="end">argv[1]</text><text class="txt c31-mono c31-ch" x="86.8" y="53" text-anchor="middle">-</text><text class="txt c31-mono c31-ch" x="96.4" y="53" text-anchor="middle">v</text><text class="txt c31-mono c31-ch" x="106" y="53" text-anchor="middle">n</text><rect class="box" x="70" y="62" width="120" height="27"/><text class="lbl c31-mono" x="64" y="80" text-anchor="end">argv[2]</text><text class="txt c31-mono c31-ch" x="86.8" y="80" text-anchor="middle">2</text><rect class="box" x="70" y="89" width="120" height="27"/><text class="lbl c31-mono" x="64" y="107" text-anchor="end">argv[3]</text><text class="txt c31-mono c31-ch" x="86.8" y="107" text-anchor="middle">-</text><text class="txt c31-mono c31-ch" x="96.4" y="107" text-anchor="middle">p</text><text class="txt c31-mono c31-ch" x="106" y="107" text-anchor="middle">#</text><rect class="box" x="70" y="116" width="120" height="27"/><text class="lbl c31-mono" x="64" y="134" text-anchor="end">argv[4]</text><text class="txt c31-mono c31-ch" x="86.8" y="134" text-anchor="middle">n</text><text class="txt c31-mono c31-ch" x="96.4" y="134" text-anchor="middle">o</text><text class="txt c31-mono c31-ch" x="106" y="134" text-anchor="middle">t</text><text class="txt c31-mono c31-ch" x="115.6" y="134" text-anchor="middle">e</text><text class="txt c31-mono c31-ch" x="125.2" y="134" text-anchor="middle">s</text><text class="txt c31-mono c31-ch" x="134.8" y="134" text-anchor="middle">.</text><text class="txt c31-mono c31-ch" x="144.4" y="134" text-anchor="middle">t</text><text class="txt c31-mono c31-ch" x="154" y="134" text-anchor="middle">x</text><text class="txt c31-mono c31-ch" x="163.6" y="134" text-anchor="middle">t</text><rect class="box-empty" x="70" y="143" width="120" height="27"/><text class="lbl c31-mono" x="64" y="161" text-anchor="end">argv[5]</text><text class="lbl c31-mono" x="130" y="161" text-anchor="middle">NULL</text><text class="lbl c31-mono c31-b" x="230" y="53.5" text-anchor="start">optind</text><path class="line c31-hl" d="M226 48.5 L200 48.5"/><polygon class="ah c31-hl" points="193,48.5 201,44 201,53"/></svg><p class="ds-deck__stepnote">Defaults are set. <code>optind</code> starts at 1: <code>argv[0]</code> is the program name.</p></div>
+                <div class="ds-deck__step" data-line="10" data-vars="verbose=false; count=&quot;0&quot;; prefix=&quot;&quot;; opt='v'; optarg=NULL; optind=1" data-out=""><svg class="ds-svg" viewBox="0 0 310 176" role="img" aria-label="The argv array and optind: each getopt call returns the next option and advances optind" style="max-width:310px"><rect class="box" x="70" y="8" width="120" height="27"/><text class="lbl c31-mono" x="64" y="26" text-anchor="end">argv[0]</text><text class="txt c31-mono c31-ch" x="86.8" y="26" text-anchor="middle">.</text><text class="txt c31-mono c31-ch" x="96.4" y="26" text-anchor="middle">/</text><text class="txt c31-mono c31-ch" x="106" y="26" text-anchor="middle">o</text><text class="txt c31-mono c31-ch" x="115.6" y="26" text-anchor="middle">p</text><text class="txt c31-mono c31-ch" x="125.2" y="26" text-anchor="middle">t</text><text class="txt c31-mono c31-ch" x="134.8" y="26" text-anchor="middle">s</text><rect class="box" x="70" y="35" width="120" height="27"/><text class="lbl c31-mono" x="64" y="53" text-anchor="end">argv[1]</text><text class="txt c31-mono c31-ch" x="86.8" y="53" text-anchor="middle">-</text><rect class="c31-cur" x="90.6" y="39" width="11.6" height="19" rx="2"/><text class="txt c31-mono c31-ch" x="96.4" y="53" text-anchor="middle">v</text><text class="txt c31-mono c31-ch" x="106" y="53" text-anchor="middle">n</text><rect class="box" x="70" y="62" width="120" height="27"/><text class="lbl c31-mono" x="64" y="80" text-anchor="end">argv[2]</text><text class="txt c31-mono c31-ch" x="86.8" y="80" text-anchor="middle">2</text><rect class="box" x="70" y="89" width="120" height="27"/><text class="lbl c31-mono" x="64" y="107" text-anchor="end">argv[3]</text><text class="txt c31-mono c31-ch" x="86.8" y="107" text-anchor="middle">-</text><text class="txt c31-mono c31-ch" x="96.4" y="107" text-anchor="middle">p</text><text class="txt c31-mono c31-ch" x="106" y="107" text-anchor="middle">#</text><rect class="box" x="70" y="116" width="120" height="27"/><text class="lbl c31-mono" x="64" y="134" text-anchor="end">argv[4]</text><text class="txt c31-mono c31-ch" x="86.8" y="134" text-anchor="middle">n</text><text class="txt c31-mono c31-ch" x="96.4" y="134" text-anchor="middle">o</text><text class="txt c31-mono c31-ch" x="106" y="134" text-anchor="middle">t</text><text class="txt c31-mono c31-ch" x="115.6" y="134" text-anchor="middle">e</text><text class="txt c31-mono c31-ch" x="125.2" y="134" text-anchor="middle">s</text><text class="txt c31-mono c31-ch" x="134.8" y="134" text-anchor="middle">.</text><text class="txt c31-mono c31-ch" x="144.4" y="134" text-anchor="middle">t</text><text class="txt c31-mono c31-ch" x="154" y="134" text-anchor="middle">x</text><text class="txt c31-mono c31-ch" x="163.6" y="134" text-anchor="middle">t</text><rect class="box-empty" x="70" y="143" width="120" height="27"/><text class="lbl c31-mono" x="64" y="161" text-anchor="end">argv[5]</text><text class="lbl c31-mono" x="130" y="161" text-anchor="middle">NULL</text><text class="lbl c31-mono c31-b" x="230" y="53.5" text-anchor="start">optind</text><path class="line c31-hl" d="M226 48.5 L200 48.5"/><polygon class="ah c31-hl" points="193,48.5 201,44 201,53"/></svg><p class="ds-deck__stepnote">The first letter in <code>-vn</code>: <code>'v'</code>. The element is not finished, so <code>optind</code> is still 1.</p></div>
+                <div class="ds-deck__step" data-line="12" data-vars="verbose=true; count=&quot;0&quot;; prefix=&quot;&quot;; opt='v'; optarg=NULL; optind=1" data-out=""><svg class="ds-svg" viewBox="0 0 310 176" role="img" aria-label="The argv array and optind: each getopt call returns the next option and advances optind" style="max-width:310px"><rect class="box" x="70" y="8" width="120" height="27"/><text class="lbl c31-mono" x="64" y="26" text-anchor="end">argv[0]</text><text class="txt c31-mono c31-ch" x="86.8" y="26" text-anchor="middle">.</text><text class="txt c31-mono c31-ch" x="96.4" y="26" text-anchor="middle">/</text><text class="txt c31-mono c31-ch" x="106" y="26" text-anchor="middle">o</text><text class="txt c31-mono c31-ch" x="115.6" y="26" text-anchor="middle">p</text><text class="txt c31-mono c31-ch" x="125.2" y="26" text-anchor="middle">t</text><text class="txt c31-mono c31-ch" x="134.8" y="26" text-anchor="middle">s</text><rect class="box" x="70" y="35" width="120" height="27"/><text class="lbl c31-mono" x="64" y="53" text-anchor="end">argv[1]</text><text class="txt c31-mono c31-ch" x="86.8" y="53" text-anchor="middle">-</text><rect class="c31-cur" x="90.6" y="39" width="11.6" height="19" rx="2"/><text class="txt c31-mono c31-ch" x="96.4" y="53" text-anchor="middle">v</text><text class="txt c31-mono c31-ch" x="106" y="53" text-anchor="middle">n</text><rect class="box" x="70" y="62" width="120" height="27"/><text class="lbl c31-mono" x="64" y="80" text-anchor="end">argv[2]</text><text class="txt c31-mono c31-ch" x="86.8" y="80" text-anchor="middle">2</text><rect class="box" x="70" y="89" width="120" height="27"/><text class="lbl c31-mono" x="64" y="107" text-anchor="end">argv[3]</text><text class="txt c31-mono c31-ch" x="86.8" y="107" text-anchor="middle">-</text><text class="txt c31-mono c31-ch" x="96.4" y="107" text-anchor="middle">p</text><text class="txt c31-mono c31-ch" x="106" y="107" text-anchor="middle">#</text><rect class="box" x="70" y="116" width="120" height="27"/><text class="lbl c31-mono" x="64" y="134" text-anchor="end">argv[4]</text><text class="txt c31-mono c31-ch" x="86.8" y="134" text-anchor="middle">n</text><text class="txt c31-mono c31-ch" x="96.4" y="134" text-anchor="middle">o</text><text class="txt c31-mono c31-ch" x="106" y="134" text-anchor="middle">t</text><text class="txt c31-mono c31-ch" x="115.6" y="134" text-anchor="middle">e</text><text class="txt c31-mono c31-ch" x="125.2" y="134" text-anchor="middle">s</text><text class="txt c31-mono c31-ch" x="134.8" y="134" text-anchor="middle">.</text><text class="txt c31-mono c31-ch" x="144.4" y="134" text-anchor="middle">t</text><text class="txt c31-mono c31-ch" x="154" y="134" text-anchor="middle">x</text><text class="txt c31-mono c31-ch" x="163.6" y="134" text-anchor="middle">t</text><rect class="box-empty" x="70" y="143" width="120" height="27"/><text class="lbl c31-mono" x="64" y="161" text-anchor="end">argv[5]</text><text class="lbl c31-mono" x="130" y="161" text-anchor="middle">NULL</text><text class="lbl c31-mono c31-b" x="230" y="53.5" text-anchor="start">optind</text><path class="line c31-hl" d="M226 48.5 L200 48.5"/><polygon class="ah c31-hl" points="193,48.5 201,44 201,53"/></svg><p class="ds-deck__stepnote"><code>verbose = true</code>.</p></div>
+                <div class="ds-deck__step" data-line="10" data-vars="verbose=true; count=&quot;0&quot;; prefix=&quot;&quot;; opt='n'; optarg=&quot;2&quot;; optind=3" data-out=""><svg class="ds-svg" viewBox="0 0 310 176" role="img" aria-label="The argv array and optind: each getopt call returns the next option and advances optind" style="max-width:310px"><rect class="box" x="70" y="8" width="120" height="27"/><text class="lbl c31-mono" x="64" y="26" text-anchor="end">argv[0]</text><text class="txt c31-mono c31-ch" x="86.8" y="26" text-anchor="middle">.</text><text class="txt c31-mono c31-ch" x="96.4" y="26" text-anchor="middle">/</text><text class="txt c31-mono c31-ch" x="106" y="26" text-anchor="middle">o</text><text class="txt c31-mono c31-ch" x="115.6" y="26" text-anchor="middle">p</text><text class="txt c31-mono c31-ch" x="125.2" y="26" text-anchor="middle">t</text><text class="txt c31-mono c31-ch" x="134.8" y="26" text-anchor="middle">s</text><rect class="box" x="70" y="35" width="120" height="27"/><text class="lbl c31-mono" x="64" y="53" text-anchor="end">argv[1]</text><text class="txt c31-mono c31-ch" x="86.8" y="53" text-anchor="middle">-</text><text class="txt c31-mono c31-ch" x="96.4" y="53" text-anchor="middle">v</text><rect class="c31-cur" x="100.2" y="39" width="11.6" height="19" rx="2"/><text class="txt c31-mono c31-ch" x="106" y="53" text-anchor="middle">n</text><rect class="box" x="70" y="62" width="120" height="27"/><text class="lbl c31-mono" x="64" y="80" text-anchor="end">argv[2]</text><text class="txt c31-mono c31-ch" x="86.8" y="80" text-anchor="middle">2</text><rect class="box" x="70" y="89" width="120" height="27"/><text class="lbl c31-mono" x="64" y="107" text-anchor="end">argv[3]</text><text class="txt c31-mono c31-ch" x="86.8" y="107" text-anchor="middle">-</text><text class="txt c31-mono c31-ch" x="96.4" y="107" text-anchor="middle">p</text><text class="txt c31-mono c31-ch" x="106" y="107" text-anchor="middle">#</text><rect class="box" x="70" y="116" width="120" height="27"/><text class="lbl c31-mono" x="64" y="134" text-anchor="end">argv[4]</text><text class="txt c31-mono c31-ch" x="86.8" y="134" text-anchor="middle">n</text><text class="txt c31-mono c31-ch" x="96.4" y="134" text-anchor="middle">o</text><text class="txt c31-mono c31-ch" x="106" y="134" text-anchor="middle">t</text><text class="txt c31-mono c31-ch" x="115.6" y="134" text-anchor="middle">e</text><text class="txt c31-mono c31-ch" x="125.2" y="134" text-anchor="middle">s</text><text class="txt c31-mono c31-ch" x="134.8" y="134" text-anchor="middle">.</text><text class="txt c31-mono c31-ch" x="144.4" y="134" text-anchor="middle">t</text><text class="txt c31-mono c31-ch" x="154" y="134" text-anchor="middle">x</text><text class="txt c31-mono c31-ch" x="163.6" y="134" text-anchor="middle">t</text><rect class="box-empty" x="70" y="143" width="120" height="27"/><text class="lbl c31-mono" x="64" y="161" text-anchor="end">argv[5]</text><text class="lbl c31-mono" x="130" y="161" text-anchor="middle">NULL</text><text class="lbl c31-mono c31-b" x="230" y="107.5" text-anchor="start">optind</text><path class="line c31-hl" d="M226 102.5 L200 102.5"/><polygon class="ah c31-hl" points="193,102.5 201,98 201,107"/><text class="lbl c31-mono c31-b" x="230" y="80.5" text-anchor="start">optarg</text><path class="line" d="M226 75.5 L200 75.5"/><polygon class="ah" points="193,75.5 201,71 201,80"/><path class="line c31-hl" d="M82 85.5 L91.6 85.5"/></svg><p class="ds-deck__stepnote"><code>'n'</code> takes an argument and no letters are left, so the argument is the next element. <code>optarg</code> points at “2”; <code>optind</code> becomes 3.</p></div>
+                <div class="ds-deck__step" data-line="13" data-vars="verbose=true; count=&quot;2&quot;; prefix=&quot;&quot;; opt='n'; optarg=&quot;2&quot;; optind=3" data-out=""><svg class="ds-svg" viewBox="0 0 310 176" role="img" aria-label="The argv array and optind: each getopt call returns the next option and advances optind" style="max-width:310px"><rect class="box" x="70" y="8" width="120" height="27"/><text class="lbl c31-mono" x="64" y="26" text-anchor="end">argv[0]</text><text class="txt c31-mono c31-ch" x="86.8" y="26" text-anchor="middle">.</text><text class="txt c31-mono c31-ch" x="96.4" y="26" text-anchor="middle">/</text><text class="txt c31-mono c31-ch" x="106" y="26" text-anchor="middle">o</text><text class="txt c31-mono c31-ch" x="115.6" y="26" text-anchor="middle">p</text><text class="txt c31-mono c31-ch" x="125.2" y="26" text-anchor="middle">t</text><text class="txt c31-mono c31-ch" x="134.8" y="26" text-anchor="middle">s</text><rect class="box" x="70" y="35" width="120" height="27"/><text class="lbl c31-mono" x="64" y="53" text-anchor="end">argv[1]</text><text class="txt c31-mono c31-ch" x="86.8" y="53" text-anchor="middle">-</text><text class="txt c31-mono c31-ch" x="96.4" y="53" text-anchor="middle">v</text><rect class="c31-cur" x="100.2" y="39" width="11.6" height="19" rx="2"/><text class="txt c31-mono c31-ch" x="106" y="53" text-anchor="middle">n</text><rect class="box" x="70" y="62" width="120" height="27"/><text class="lbl c31-mono" x="64" y="80" text-anchor="end">argv[2]</text><text class="txt c31-mono c31-ch" x="86.8" y="80" text-anchor="middle">2</text><rect class="box" x="70" y="89" width="120" height="27"/><text class="lbl c31-mono" x="64" y="107" text-anchor="end">argv[3]</text><text class="txt c31-mono c31-ch" x="86.8" y="107" text-anchor="middle">-</text><text class="txt c31-mono c31-ch" x="96.4" y="107" text-anchor="middle">p</text><text class="txt c31-mono c31-ch" x="106" y="107" text-anchor="middle">#</text><rect class="box" x="70" y="116" width="120" height="27"/><text class="lbl c31-mono" x="64" y="134" text-anchor="end">argv[4]</text><text class="txt c31-mono c31-ch" x="86.8" y="134" text-anchor="middle">n</text><text class="txt c31-mono c31-ch" x="96.4" y="134" text-anchor="middle">o</text><text class="txt c31-mono c31-ch" x="106" y="134" text-anchor="middle">t</text><text class="txt c31-mono c31-ch" x="115.6" y="134" text-anchor="middle">e</text><text class="txt c31-mono c31-ch" x="125.2" y="134" text-anchor="middle">s</text><text class="txt c31-mono c31-ch" x="134.8" y="134" text-anchor="middle">.</text><text class="txt c31-mono c31-ch" x="144.4" y="134" text-anchor="middle">t</text><text class="txt c31-mono c31-ch" x="154" y="134" text-anchor="middle">x</text><text class="txt c31-mono c31-ch" x="163.6" y="134" text-anchor="middle">t</text><rect class="box-empty" x="70" y="143" width="120" height="27"/><text class="lbl c31-mono" x="64" y="161" text-anchor="end">argv[5]</text><text class="lbl c31-mono" x="130" y="161" text-anchor="middle">NULL</text><text class="lbl c31-mono c31-b" x="230" y="107.5" text-anchor="start">optind</text><path class="line c31-hl" d="M226 102.5 L200 102.5"/><polygon class="ah c31-hl" points="193,102.5 201,98 201,107"/><text class="lbl c31-mono c31-b" x="230" y="80.5" text-anchor="start">optarg</text><path class="line" d="M226 75.5 L200 75.5"/><polygon class="ah" points="193,75.5 201,71 201,80"/><path class="line c31-hl" d="M82 85.5 L91.6 85.5"/></svg><p class="ds-deck__stepnote"><code>count = optarg</code>: not a copy, a pointer into <code>argv</code>.</p></div>
+                <div class="ds-deck__step" data-line="10" data-vars="verbose=true; count=&quot;2&quot;; prefix=&quot;&quot;; opt='p'; optarg=&quot;#&quot;; optind=4" data-out=""><svg class="ds-svg" viewBox="0 0 310 176" role="img" aria-label="The argv array and optind: each getopt call returns the next option and advances optind" style="max-width:310px"><rect class="box" x="70" y="8" width="120" height="27"/><text class="lbl c31-mono" x="64" y="26" text-anchor="end">argv[0]</text><text class="txt c31-mono c31-ch" x="86.8" y="26" text-anchor="middle">.</text><text class="txt c31-mono c31-ch" x="96.4" y="26" text-anchor="middle">/</text><text class="txt c31-mono c31-ch" x="106" y="26" text-anchor="middle">o</text><text class="txt c31-mono c31-ch" x="115.6" y="26" text-anchor="middle">p</text><text class="txt c31-mono c31-ch" x="125.2" y="26" text-anchor="middle">t</text><text class="txt c31-mono c31-ch" x="134.8" y="26" text-anchor="middle">s</text><rect class="box" x="70" y="35" width="120" height="27"/><text class="lbl c31-mono" x="64" y="53" text-anchor="end">argv[1]</text><text class="txt c31-mono c31-ch" x="86.8" y="53" text-anchor="middle">-</text><text class="txt c31-mono c31-ch" x="96.4" y="53" text-anchor="middle">v</text><text class="txt c31-mono c31-ch" x="106" y="53" text-anchor="middle">n</text><rect class="box" x="70" y="62" width="120" height="27"/><text class="lbl c31-mono" x="64" y="80" text-anchor="end">argv[2]</text><text class="txt c31-mono c31-ch" x="86.8" y="80" text-anchor="middle">2</text><rect class="box" x="70" y="89" width="120" height="27"/><text class="lbl c31-mono" x="64" y="107" text-anchor="end">argv[3]</text><text class="txt c31-mono c31-ch" x="86.8" y="107" text-anchor="middle">-</text><rect class="c31-cur" x="90.6" y="93" width="11.6" height="19" rx="2"/><text class="txt c31-mono c31-ch" x="96.4" y="107" text-anchor="middle">p</text><text class="txt c31-mono c31-ch" x="106" y="107" text-anchor="middle">#</text><rect class="box" x="70" y="116" width="120" height="27"/><text class="lbl c31-mono" x="64" y="134" text-anchor="end">argv[4]</text><text class="txt c31-mono c31-ch" x="86.8" y="134" text-anchor="middle">n</text><text class="txt c31-mono c31-ch" x="96.4" y="134" text-anchor="middle">o</text><text class="txt c31-mono c31-ch" x="106" y="134" text-anchor="middle">t</text><text class="txt c31-mono c31-ch" x="115.6" y="134" text-anchor="middle">e</text><text class="txt c31-mono c31-ch" x="125.2" y="134" text-anchor="middle">s</text><text class="txt c31-mono c31-ch" x="134.8" y="134" text-anchor="middle">.</text><text class="txt c31-mono c31-ch" x="144.4" y="134" text-anchor="middle">t</text><text class="txt c31-mono c31-ch" x="154" y="134" text-anchor="middle">x</text><text class="txt c31-mono c31-ch" x="163.6" y="134" text-anchor="middle">t</text><rect class="box-empty" x="70" y="143" width="120" height="27"/><text class="lbl c31-mono" x="64" y="161" text-anchor="end">argv[5]</text><text class="lbl c31-mono" x="130" y="161" text-anchor="middle">NULL</text><text class="lbl c31-mono c31-b" x="230" y="134.5" text-anchor="start">optind</text><path class="line c31-hl" d="M226 129.5 L200 129.5"/><polygon class="ah c31-hl" points="193,129.5 201,125 201,134"/><text class="lbl c31-mono c31-b" x="230" y="107.5" text-anchor="start">optarg</text><path class="line" d="M226 102.5 L200 102.5"/><polygon class="ah" points="193,102.5 201,98 201,107"/><path class="line c31-hl" d="M101.2 112.5 L110.8 112.5"/></svg><p class="ds-deck__stepnote"><code>-p#</code>: the argument is attached; <code>optarg</code> points at the “#” inside the same element. <code>optind</code> is 4.</p></div>
+                <div class="ds-deck__step" data-line="14" data-vars="verbose=true; count=&quot;2&quot;; prefix=&quot;#&quot;; opt='p'; optarg=&quot;#&quot;; optind=4" data-out=""><svg class="ds-svg" viewBox="0 0 310 176" role="img" aria-label="The argv array and optind: each getopt call returns the next option and advances optind" style="max-width:310px"><rect class="box" x="70" y="8" width="120" height="27"/><text class="lbl c31-mono" x="64" y="26" text-anchor="end">argv[0]</text><text class="txt c31-mono c31-ch" x="86.8" y="26" text-anchor="middle">.</text><text class="txt c31-mono c31-ch" x="96.4" y="26" text-anchor="middle">/</text><text class="txt c31-mono c31-ch" x="106" y="26" text-anchor="middle">o</text><text class="txt c31-mono c31-ch" x="115.6" y="26" text-anchor="middle">p</text><text class="txt c31-mono c31-ch" x="125.2" y="26" text-anchor="middle">t</text><text class="txt c31-mono c31-ch" x="134.8" y="26" text-anchor="middle">s</text><rect class="box" x="70" y="35" width="120" height="27"/><text class="lbl c31-mono" x="64" y="53" text-anchor="end">argv[1]</text><text class="txt c31-mono c31-ch" x="86.8" y="53" text-anchor="middle">-</text><text class="txt c31-mono c31-ch" x="96.4" y="53" text-anchor="middle">v</text><text class="txt c31-mono c31-ch" x="106" y="53" text-anchor="middle">n</text><rect class="box" x="70" y="62" width="120" height="27"/><text class="lbl c31-mono" x="64" y="80" text-anchor="end">argv[2]</text><text class="txt c31-mono c31-ch" x="86.8" y="80" text-anchor="middle">2</text><rect class="box" x="70" y="89" width="120" height="27"/><text class="lbl c31-mono" x="64" y="107" text-anchor="end">argv[3]</text><text class="txt c31-mono c31-ch" x="86.8" y="107" text-anchor="middle">-</text><rect class="c31-cur" x="90.6" y="93" width="11.6" height="19" rx="2"/><text class="txt c31-mono c31-ch" x="96.4" y="107" text-anchor="middle">p</text><text class="txt c31-mono c31-ch" x="106" y="107" text-anchor="middle">#</text><rect class="box" x="70" y="116" width="120" height="27"/><text class="lbl c31-mono" x="64" y="134" text-anchor="end">argv[4]</text><text class="txt c31-mono c31-ch" x="86.8" y="134" text-anchor="middle">n</text><text class="txt c31-mono c31-ch" x="96.4" y="134" text-anchor="middle">o</text><text class="txt c31-mono c31-ch" x="106" y="134" text-anchor="middle">t</text><text class="txt c31-mono c31-ch" x="115.6" y="134" text-anchor="middle">e</text><text class="txt c31-mono c31-ch" x="125.2" y="134" text-anchor="middle">s</text><text class="txt c31-mono c31-ch" x="134.8" y="134" text-anchor="middle">.</text><text class="txt c31-mono c31-ch" x="144.4" y="134" text-anchor="middle">t</text><text class="txt c31-mono c31-ch" x="154" y="134" text-anchor="middle">x</text><text class="txt c31-mono c31-ch" x="163.6" y="134" text-anchor="middle">t</text><rect class="box-empty" x="70" y="143" width="120" height="27"/><text class="lbl c31-mono" x="64" y="161" text-anchor="end">argv[5]</text><text class="lbl c31-mono" x="130" y="161" text-anchor="middle">NULL</text><text class="lbl c31-mono c31-b" x="230" y="134.5" text-anchor="start">optind</text><path class="line c31-hl" d="M226 129.5 L200 129.5"/><polygon class="ah c31-hl" points="193,129.5 201,125 201,134"/><text class="lbl c31-mono c31-b" x="230" y="107.5" text-anchor="start">optarg</text><path class="line" d="M226 102.5 L200 102.5"/><polygon class="ah" points="193,102.5 201,98 201,107"/><path class="line c31-hl" d="M101.2 112.5 L110.8 112.5"/></svg><p class="ds-deck__stepnote"><code>prefix = optarg</code>.</p></div>
+                <div class="ds-deck__step" data-line="10" data-vars="verbose=true; count=&quot;2&quot;; prefix=&quot;#&quot;; opt=-1; optarg=NULL; optind=4" data-out=""><svg class="ds-svg" viewBox="0 0 310 176" role="img" aria-label="The argv array and optind: each getopt call returns the next option and advances optind" style="max-width:310px"><rect class="box" x="70" y="8" width="120" height="27"/><text class="lbl c31-mono" x="64" y="26" text-anchor="end">argv[0]</text><text class="txt c31-mono c31-ch" x="86.8" y="26" text-anchor="middle">.</text><text class="txt c31-mono c31-ch" x="96.4" y="26" text-anchor="middle">/</text><text class="txt c31-mono c31-ch" x="106" y="26" text-anchor="middle">o</text><text class="txt c31-mono c31-ch" x="115.6" y="26" text-anchor="middle">p</text><text class="txt c31-mono c31-ch" x="125.2" y="26" text-anchor="middle">t</text><text class="txt c31-mono c31-ch" x="134.8" y="26" text-anchor="middle">s</text><rect class="box" x="70" y="35" width="120" height="27"/><text class="lbl c31-mono" x="64" y="53" text-anchor="end">argv[1]</text><text class="txt c31-mono c31-ch" x="86.8" y="53" text-anchor="middle">-</text><text class="txt c31-mono c31-ch" x="96.4" y="53" text-anchor="middle">v</text><text class="txt c31-mono c31-ch" x="106" y="53" text-anchor="middle">n</text><rect class="box" x="70" y="62" width="120" height="27"/><text class="lbl c31-mono" x="64" y="80" text-anchor="end">argv[2]</text><text class="txt c31-mono c31-ch" x="86.8" y="80" text-anchor="middle">2</text><rect class="box" x="70" y="89" width="120" height="27"/><text class="lbl c31-mono" x="64" y="107" text-anchor="end">argv[3]</text><text class="txt c31-mono c31-ch" x="86.8" y="107" text-anchor="middle">-</text><text class="txt c31-mono c31-ch" x="96.4" y="107" text-anchor="middle">p</text><text class="txt c31-mono c31-ch" x="106" y="107" text-anchor="middle">#</text><rect class="box c31-hot" x="70" y="116" width="120" height="27"/><text class="lbl c31-mono" x="64" y="134" text-anchor="end">argv[4]</text><text class="txt c31-mono c31-ch" x="86.8" y="134" text-anchor="middle">n</text><text class="txt c31-mono c31-ch" x="96.4" y="134" text-anchor="middle">o</text><text class="txt c31-mono c31-ch" x="106" y="134" text-anchor="middle">t</text><text class="txt c31-mono c31-ch" x="115.6" y="134" text-anchor="middle">e</text><text class="txt c31-mono c31-ch" x="125.2" y="134" text-anchor="middle">s</text><text class="txt c31-mono c31-ch" x="134.8" y="134" text-anchor="middle">.</text><text class="txt c31-mono c31-ch" x="144.4" y="134" text-anchor="middle">t</text><text class="txt c31-mono c31-ch" x="154" y="134" text-anchor="middle">x</text><text class="txt c31-mono c31-ch" x="163.6" y="134" text-anchor="middle">t</text><rect class="box-empty" x="70" y="143" width="120" height="27"/><text class="lbl c31-mono" x="64" y="161" text-anchor="end">argv[5]</text><text class="lbl c31-mono" x="130" y="161" text-anchor="middle">NULL</text><text class="lbl c31-mono c31-b" x="230" y="134.5" text-anchor="start">optind</text><path class="line c31-hl" d="M226 129.5 L200 129.5"/><polygon class="ah c31-hl" points="193,129.5 201,125 201,134"/></svg><p class="ds-deck__stepnote"><code>notes.txt</code> does not start with a dash: options are over and <code>getopt</code> returns −1. <code>optind</code> indexes the first operand.</p></div>
+                <div class="ds-deck__step" data-line="18" data-vars="verbose=true; count=&quot;2&quot;; prefix=&quot;#&quot;; opt=-1; optarg=NULL; optind=4" data-out="verbose=1 n=2 prefix=#\n"><svg class="ds-svg" viewBox="0 0 310 176" role="img" aria-label="The argv array and optind: each getopt call returns the next option and advances optind" style="max-width:310px"><rect class="box" x="70" y="8" width="120" height="27"/><text class="lbl c31-mono" x="64" y="26" text-anchor="end">argv[0]</text><text class="txt c31-mono c31-ch" x="86.8" y="26" text-anchor="middle">.</text><text class="txt c31-mono c31-ch" x="96.4" y="26" text-anchor="middle">/</text><text class="txt c31-mono c31-ch" x="106" y="26" text-anchor="middle">o</text><text class="txt c31-mono c31-ch" x="115.6" y="26" text-anchor="middle">p</text><text class="txt c31-mono c31-ch" x="125.2" y="26" text-anchor="middle">t</text><text class="txt c31-mono c31-ch" x="134.8" y="26" text-anchor="middle">s</text><rect class="box" x="70" y="35" width="120" height="27"/><text class="lbl c31-mono" x="64" y="53" text-anchor="end">argv[1]</text><text class="txt c31-mono c31-ch" x="86.8" y="53" text-anchor="middle">-</text><text class="txt c31-mono c31-ch" x="96.4" y="53" text-anchor="middle">v</text><text class="txt c31-mono c31-ch" x="106" y="53" text-anchor="middle">n</text><rect class="box" x="70" y="62" width="120" height="27"/><text class="lbl c31-mono" x="64" y="80" text-anchor="end">argv[2]</text><text class="txt c31-mono c31-ch" x="86.8" y="80" text-anchor="middle">2</text><rect class="box" x="70" y="89" width="120" height="27"/><text class="lbl c31-mono" x="64" y="107" text-anchor="end">argv[3]</text><text class="txt c31-mono c31-ch" x="86.8" y="107" text-anchor="middle">-</text><text class="txt c31-mono c31-ch" x="96.4" y="107" text-anchor="middle">p</text><text class="txt c31-mono c31-ch" x="106" y="107" text-anchor="middle">#</text><rect class="box c31-hot" x="70" y="116" width="120" height="27"/><text class="lbl c31-mono" x="64" y="134" text-anchor="end">argv[4]</text><text class="txt c31-mono c31-ch" x="86.8" y="134" text-anchor="middle">n</text><text class="txt c31-mono c31-ch" x="96.4" y="134" text-anchor="middle">o</text><text class="txt c31-mono c31-ch" x="106" y="134" text-anchor="middle">t</text><text class="txt c31-mono c31-ch" x="115.6" y="134" text-anchor="middle">e</text><text class="txt c31-mono c31-ch" x="125.2" y="134" text-anchor="middle">s</text><text class="txt c31-mono c31-ch" x="134.8" y="134" text-anchor="middle">.</text><text class="txt c31-mono c31-ch" x="144.4" y="134" text-anchor="middle">t</text><text class="txt c31-mono c31-ch" x="154" y="134" text-anchor="middle">x</text><text class="txt c31-mono c31-ch" x="163.6" y="134" text-anchor="middle">t</text><rect class="box-empty" x="70" y="143" width="120" height="27"/><text class="lbl c31-mono" x="64" y="161" text-anchor="end">argv[5]</text><text class="lbl c31-mono" x="130" y="161" text-anchor="middle">NULL</text><text class="lbl c31-mono c31-b" x="230" y="134.5" text-anchor="start">optind</text><path class="line c31-hl" d="M226 129.5 L200 129.5"/><polygon class="ah c31-hl" points="193,129.5 201,125 201,134"/></svg><p class="ds-deck__stepnote">The collected settings are printed.</p></div>
+                <div class="ds-deck__step" data-line="19,20" data-vars="verbose=true; count=&quot;2&quot;; prefix=&quot;#&quot;; opt=-1; optarg=NULL; optind=4; i=4" data-out="verbose=1 n=2 prefix=#\noperand: notes.txt\n"><svg class="ds-svg" viewBox="0 0 310 176" role="img" aria-label="The argv array and optind: each getopt call returns the next option and advances optind" style="max-width:310px"><rect class="box" x="70" y="8" width="120" height="27"/><text class="lbl c31-mono" x="64" y="26" text-anchor="end">argv[0]</text><text class="txt c31-mono c31-ch" x="86.8" y="26" text-anchor="middle">.</text><text class="txt c31-mono c31-ch" x="96.4" y="26" text-anchor="middle">/</text><text class="txt c31-mono c31-ch" x="106" y="26" text-anchor="middle">o</text><text class="txt c31-mono c31-ch" x="115.6" y="26" text-anchor="middle">p</text><text class="txt c31-mono c31-ch" x="125.2" y="26" text-anchor="middle">t</text><text class="txt c31-mono c31-ch" x="134.8" y="26" text-anchor="middle">s</text><rect class="box" x="70" y="35" width="120" height="27"/><text class="lbl c31-mono" x="64" y="53" text-anchor="end">argv[1]</text><text class="txt c31-mono c31-ch" x="86.8" y="53" text-anchor="middle">-</text><text class="txt c31-mono c31-ch" x="96.4" y="53" text-anchor="middle">v</text><text class="txt c31-mono c31-ch" x="106" y="53" text-anchor="middle">n</text><rect class="box" x="70" y="62" width="120" height="27"/><text class="lbl c31-mono" x="64" y="80" text-anchor="end">argv[2]</text><text class="txt c31-mono c31-ch" x="86.8" y="80" text-anchor="middle">2</text><rect class="box" x="70" y="89" width="120" height="27"/><text class="lbl c31-mono" x="64" y="107" text-anchor="end">argv[3]</text><text class="txt c31-mono c31-ch" x="86.8" y="107" text-anchor="middle">-</text><text class="txt c31-mono c31-ch" x="96.4" y="107" text-anchor="middle">p</text><text class="txt c31-mono c31-ch" x="106" y="107" text-anchor="middle">#</text><rect class="box c31-hot" x="70" y="116" width="120" height="27"/><text class="lbl c31-mono" x="64" y="134" text-anchor="end">argv[4]</text><text class="txt c31-mono c31-ch" x="86.8" y="134" text-anchor="middle">n</text><text class="txt c31-mono c31-ch" x="96.4" y="134" text-anchor="middle">o</text><text class="txt c31-mono c31-ch" x="106" y="134" text-anchor="middle">t</text><text class="txt c31-mono c31-ch" x="115.6" y="134" text-anchor="middle">e</text><text class="txt c31-mono c31-ch" x="125.2" y="134" text-anchor="middle">s</text><text class="txt c31-mono c31-ch" x="134.8" y="134" text-anchor="middle">.</text><text class="txt c31-mono c31-ch" x="144.4" y="134" text-anchor="middle">t</text><text class="txt c31-mono c31-ch" x="154" y="134" text-anchor="middle">x</text><text class="txt c31-mono c31-ch" x="163.6" y="134" text-anchor="middle">t</text><rect class="box-empty" x="70" y="143" width="120" height="27"/><text class="lbl c31-mono" x="64" y="161" text-anchor="end">argv[5]</text><text class="lbl c31-mono" x="130" y="161" text-anchor="middle">NULL</text><text class="lbl c31-mono c31-b" x="230" y="134.5" text-anchor="start">optind</text><path class="line c31-hl" d="M226 129.5 L200 129.5"/><polygon class="ah c31-hl" points="193,129.5 201,125 201,134"/></svg><p class="ds-deck__stepnote">The operand loop starts at <code>optind</code>.</p></div>
+                <div class="ds-deck__step" data-line="21" data-vars="verbose=true; count=&quot;2&quot;; prefix=&quot;#&quot;; opt=-1; optarg=NULL; optind=4; i=4" data-out="verbose=1 n=2 prefix=#\noperand: notes.txt\n"><svg class="ds-svg" viewBox="0 0 310 176" role="img" aria-label="The argv array and optind: each getopt call returns the next option and advances optind" style="max-width:310px"><rect class="box" x="70" y="8" width="120" height="27"/><text class="lbl c31-mono" x="64" y="26" text-anchor="end">argv[0]</text><text class="txt c31-mono c31-ch" x="86.8" y="26" text-anchor="middle">.</text><text class="txt c31-mono c31-ch" x="96.4" y="26" text-anchor="middle">/</text><text class="txt c31-mono c31-ch" x="106" y="26" text-anchor="middle">o</text><text class="txt c31-mono c31-ch" x="115.6" y="26" text-anchor="middle">p</text><text class="txt c31-mono c31-ch" x="125.2" y="26" text-anchor="middle">t</text><text class="txt c31-mono c31-ch" x="134.8" y="26" text-anchor="middle">s</text><rect class="box" x="70" y="35" width="120" height="27"/><text class="lbl c31-mono" x="64" y="53" text-anchor="end">argv[1]</text><text class="txt c31-mono c31-ch" x="86.8" y="53" text-anchor="middle">-</text><text class="txt c31-mono c31-ch" x="96.4" y="53" text-anchor="middle">v</text><text class="txt c31-mono c31-ch" x="106" y="53" text-anchor="middle">n</text><rect class="box" x="70" y="62" width="120" height="27"/><text class="lbl c31-mono" x="64" y="80" text-anchor="end">argv[2]</text><text class="txt c31-mono c31-ch" x="86.8" y="80" text-anchor="middle">2</text><rect class="box" x="70" y="89" width="120" height="27"/><text class="lbl c31-mono" x="64" y="107" text-anchor="end">argv[3]</text><text class="txt c31-mono c31-ch" x="86.8" y="107" text-anchor="middle">-</text><text class="txt c31-mono c31-ch" x="96.4" y="107" text-anchor="middle">p</text><text class="txt c31-mono c31-ch" x="106" y="107" text-anchor="middle">#</text><rect class="box c31-hot" x="70" y="116" width="120" height="27"/><text class="lbl c31-mono" x="64" y="134" text-anchor="end">argv[4]</text><text class="txt c31-mono c31-ch" x="86.8" y="134" text-anchor="middle">n</text><text class="txt c31-mono c31-ch" x="96.4" y="134" text-anchor="middle">o</text><text class="txt c31-mono c31-ch" x="106" y="134" text-anchor="middle">t</text><text class="txt c31-mono c31-ch" x="115.6" y="134" text-anchor="middle">e</text><text class="txt c31-mono c31-ch" x="125.2" y="134" text-anchor="middle">s</text><text class="txt c31-mono c31-ch" x="134.8" y="134" text-anchor="middle">.</text><text class="txt c31-mono c31-ch" x="144.4" y="134" text-anchor="middle">t</text><text class="txt c31-mono c31-ch" x="154" y="134" text-anchor="middle">x</text><text class="txt c31-mono c31-ch" x="163.6" y="134" text-anchor="middle">t</text><rect class="box-empty" x="70" y="143" width="120" height="27"/><text class="lbl c31-mono" x="64" y="161" text-anchor="end">argv[5]</text><text class="lbl c31-mono" x="130" y="161" text-anchor="middle">NULL</text><text class="lbl c31-mono c31-b" x="230" y="134.5" text-anchor="start">optind</text><path class="line c31-hl" d="M226 129.5 L200 129.5"/><polygon class="ah c31-hl" points="193,129.5 201,125 201,134"/></svg><p class="ds-deck__stepnote">Status 0.</p></div>
+              </div>
+              <div class="ds-trace__vars"></div>
+              <div class="ds-trace__out"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="The Leading Colon and getopt_long" data-section="getopt">
+          <p class="ds-deck__kicker">getopt</p>
+          <h2>The Leading Colon and <code>getopt_long</code></h2>
+          <ul class="ds-deck__small">
+            <li>A leading <code>:</code> in the option string, such as <code>"&#58;vn&#58;p:"</code>, makes a missing argument return <code>':'</code> rather than <code>'?'</code>.</li>
+            <li>That separates “unknown option” from “option needs a value”. Combined with <code>opterr = 0</code>, the program writes every message itself.</li>
+          </ul>
+          <table class="ds-deck__table c31-tbl c31-gap">
+            <thead><tr><th>Command (<code>"&#58;vn&#58;p:"</code>, <code>opterr = 0</code>)</th><th><code>getopt</code> returns</th><th><code>optopt</code></th></tr></thead>
+            <tbody>
+              <tr><td><code>./opts -n</code></td><td><code>':'</code> (missing argument)</td><td><code>'n'</code></td></tr>
+              <tr><td><code>./opts -x a</code></td><td><code>'?'</code> (unknown option)</td><td><code>'x'</code></td></tr>
+              <tr><td><code>./opts -v -- -weird.txt</code></td><td><code>'v'</code>, then −1; <code>optind</code> = 3</td><td>—</td></tr>
+            </tbody>
+          </table>
+          <div class="ds-deck__callout">For long options, GNU provides <code>getopt_long</code> in <code>&lt;getopt.h&gt;</code>. It is not POSIX, so portable code either hand-parses the long forms or accepts the dependency.</div>
+          <p class="ds-deck__foot">The return values and <code>optind</code> in the table come from running a small test program with the option string <code>"&#58;vn&#58;p:"</code>.</p>
+        </section>
+
+        <!-- ============ TERMINATION ============ -->
+        <section class="ds-deck__slide" data-title="Ways Out" data-section="Termination">
+          <p class="ds-deck__kicker">Termination</p>
+          <h2>Ways Out of a Program</h2>
+          <table class="ds-deck__table c31-tbl">
+            <thead><tr><th>Way out</th><th><code>atexit</code> handlers</th><th>Flushes streams</th></tr></thead>
+            <tbody>
+              <tr><td><code>return</code> from <code>main</code></td><td class="c31-ok">Run</td><td class="c31-ok">Yes</td></tr>
+              <tr><td><code>exit(status)</code></td><td class="c31-ok">Run</td><td class="c31-ok">Yes</td></tr>
+              <tr><td><code>_Exit(status)</code></td><td class="c31-no">Skipped</td><td class="c31-no">No</td></tr>
+              <tr><td><code>abort()</code></td><td class="c31-no">Skipped</td><td class="c31-no">No; raises <code>SIGABRT</code></td></tr>
+            </tbody>
+          </table>
+          <ul class="ds-deck__small c31-gap">
+            <li><code>exit</code> is what you call from deep inside a call chain when there is no sensible way to propagate the failure.</li>
+            <li>In a library that is almost always the wrong choice: a library must let its caller decide whether the program ends.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="atexit" data-section="Termination">
+          <p class="ds-deck__kicker">Termination</p>
+          <h2><code>atexit</code>: Cleanup on Normal Termination</h2>
+<pre class="ds-deck__code c31-c"><span class="kw">#include</span> &lt;stdlib.h&gt;
+
+<span class="kw">static</span> <span class="kw">void</span> cleanup(<span class="kw">void</span>)
+{
+    remove(temp_path);
+}
+
+atexit(cleanup);        <span class="cm">/* registered handlers run in reverse order */</span></pre>
+          <ul class="ds-deck__small c31-gap">
+            <li>Registered handlers run in <strong>reverse order</strong>: the last one registered runs first.</li>
+            <li>They run on <strong>normal termination</strong> only: returning from <code>main</code> or calling <code>exit</code>.</li>
+          </ul>
+          <div class="ds-deck__callout c31-gap"><b>Where they do not run:</b> on <code>_Exit</code>, on <code>abort</code>, and on a fatal signal. So <code>atexit</code> is not a substitute for real cleanup on the error path, and a temporary file can survive a crash. Week 39 covers signal handling.</div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Exit Codes" data-section="Termination">
+          <p class="ds-deck__kicker">Termination</p>
+          <h2>Exit Codes</h2>
+          <div class="ds-deck__two c31-two">
+            <table class="ds-deck__table c31-tbl">
+              <thead><tr><th>Code</th><th>Conventional meaning</th></tr></thead>
+              <tbody>
+                <tr><td>0</td><td>Success</td></tr>
+                <tr><td>1</td><td>General failure</td></tr>
+                <tr><td>2</td><td>Misuse: bad options or arguments</td></tr>
+                <tr><td>&gt;128</td><td>Killed by signal (128 + signal number)</td></tr>
+              </tbody>
+            </table>
+            <ul class="ds-deck__small">
+              <li>Zero for success, non-zero for failure.</li>
+              <li>A script branches on it: <code>if ./filter …; then</code> or <code>$?</code>.</li>
+            </ul>
+          </div>
+          <div class="c31-fig c31-gap"><svg class="ds-svg" viewBox="0 0 560 104" role="img" aria-label="exit(256): only the low eight bits reach the shell, so the status seen is 0" style="max-width:540px"><text class="txt c31-mono" x="70" y="36" text-anchor="end">256 =</text><rect class="box c31-drop" x="84" y="14" width="30" height="32" rx="4"/><text class="txt c31-mono" x="99" y="36" text-anchor="middle">1</text><rect class="box c31-hot" x="118" y="14" width="30" height="32" rx="4"/><text class="txt c31-mono" x="133" y="36" text-anchor="middle">0</text><rect class="box c31-hot" x="152" y="14" width="30" height="32" rx="4"/><text class="txt c31-mono" x="167" y="36" text-anchor="middle">0</text><rect class="box c31-hot" x="186" y="14" width="30" height="32" rx="4"/><text class="txt c31-mono" x="201" y="36" text-anchor="middle">0</text><rect class="box c31-hot" x="220" y="14" width="30" height="32" rx="4"/><text class="txt c31-mono" x="235" y="36" text-anchor="middle">0</text><rect class="box c31-hot" x="254" y="14" width="30" height="32" rx="4"/><text class="txt c31-mono" x="269" y="36" text-anchor="middle">0</text><rect class="box c31-hot" x="288" y="14" width="30" height="32" rx="4"/><text class="txt c31-mono" x="303" y="36" text-anchor="middle">0</text><rect class="box c31-hot" x="322" y="14" width="30" height="32" rx="4"/><text class="txt c31-mono" x="337" y="36" text-anchor="middle">0</text><rect class="box c31-hot" x="356" y="14" width="30" height="32" rx="4"/><text class="txt c31-mono" x="371" y="36" text-anchor="middle">0</text><path class="axis" d="M118 52 L118 58 L384 58 L384 52"/><text class="txt c31-mono" x="251" y="76" text-anchor="middle">&amp; 0xFF  →  0</text><text class="lbl" x="251" y="96" text-anchor="middle">status the shell sees: 0</text><path class="line c31-x" d="M86 18 L112 42 M112 18 L86 42"/></svg></div>
+          <p class="ds-deck__small">Only the low eight bits reach the shell, so <code>exit(256)</code> is seen as 0. Keep codes in <strong>0–125</strong>.</p>
+        </section>
+
+        <!-- ============ THE ENVIRONMENT ============ -->
+        <section class="ds-deck__slide" data-title="getenv" data-section="The Environment">
+          <p class="ds-deck__kicker">The Environment</p>
+          <h2>Reading the Environment: <code>getenv</code></h2>
+<pre class="ds-deck__code c31-c c31-big"><span class="kw">#include</span> &lt;stdlib.h&gt;
+
+<span class="kw">const</span> <span class="kw">char</span> *home = getenv("HOME");        <span class="cm">/* NULL if not set */</span>
+<span class="kw">if</span> (home == NULL) {
+    home = "/tmp";                        <span class="cm">/* a default */</span>
+}</pre>
+          <div class="ds-deck__grid ds-deck__grid--3 c31-gap">
+            <div class="ds-deck__card c31-c2"><span class="ds-deck__tag">1</span><strong>Always have a default</strong><code>getenv</code> returns <code>NULL</code> for an unset variable.</div>
+            <div class="ds-deck__card c31-c2"><span class="ds-deck__tag">2</span><strong>Copy it if you keep it</strong>The pointer points into the environment block; a later <code>setenv</code> or <code>putenv</code> may invalidate it.</div>
+            <div class="ds-deck__card c31-c2"><span class="ds-deck__tag">3</span><strong>Validate it</strong>The value is entirely under the user's control; treat it like command-line input.</div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="setenv and Untrusted Input" data-section="The Environment">
+          <p class="ds-deck__kicker">The Environment</p>
+          <h2>Setting It, and Not Trusting It</h2>
+          <p><code>setenv</code> and <code>unsetenv</code> are POSIX rather than standard C:</p>
+<pre class="ds-deck__code c31-c c31-big">setenv("LANG", "C", 1);       <span class="cm">/* 1 = overwrite if already set */</span>
+unsetenv("LANG");</pre>
+          <div class="ds-deck__callout c31-gap"><b>Environment variables are untrusted input.</b> A <code>PATH</code> or a config path taken from the environment and used without validation is a classic privilege-escalation vector, which is why setuid programs are required to scrub their environment. Validate environment values with the same care as <code>argv</code>.</div>
+          <p class="ds-deck__foot">The Windows C library has no <code>setenv</code>; its counterpart is <code>_putenv_s</code>.</p>
+        </section>
+
+        <!-- ============ LAYERED CONFIGURATION ============ -->
+        <section class="ds-deck__slide" data-title="Four Layers" data-section="Layered Configuration">
+          <p class="ds-deck__kicker">Layered Configuration · Step by step</p>
+          <h2>Four Layers, the Most Specific Wins</h2>
+          <p class="ds-deck__small">A setting can come from four places. Apply them in this order, each overriding the last. Example: <code>FILTER_PREFIX='env: ' ./filter -p 'flag: '</code></p>
+          <div class="ds-deck__steps c31-steps c31-sw580">
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 640 196" role="img" aria-label="Four configuration layers: defaults, file, environment, command line; each overrides the one before" style="max-width:620px"><rect class="box c31-hot" x="14" y="150" width="430" height="36" rx="7"/><text class="txt c31-mono" x="30" y="173" text-anchor="start">1</text><text class="txt" x="52" y="173" text-anchor="start">Built-in defaults</text><text class="lbl c31-mono" x="300" y="173" text-anchor="middle">config_defaults</text><text class="lbl c31-mono" x="410" y="173" text-anchor="middle">""</text><rect class="box-empty c31-dim" x="14" y="106" width="430" height="36" rx="7"/><text class="txt c31-mono" x="30" y="129" text-anchor="start">2</text><text class="txt" x="52" y="129" text-anchor="start">Configuration file</text><text class="lbl c31-mono" x="300" y="129" text-anchor="middle">not in filter</text><text class="lbl c31-mono" x="410" y="129" text-anchor="middle">—</text><rect class="box-empty c31-dim" x="14" y="62" width="430" height="36" rx="7"/><text class="txt c31-mono" x="30" y="85" text-anchor="start">3</text><text class="txt" x="52" y="85" text-anchor="start">Environment</text><text class="lbl c31-mono" x="300" y="85" text-anchor="middle">FILTER_PREFIX</text><text class="lbl c31-mono" x="410" y="85" text-anchor="middle">"env: "</text><rect class="box-empty c31-dim" x="14" y="18" width="430" height="36" rx="7"/><text class="txt c31-mono" x="30" y="41" text-anchor="start">4</text><text class="txt" x="52" y="41" text-anchor="start">Command line</text><text class="lbl c31-mono" x="300" y="41" text-anchor="middle">-p</text><text class="lbl c31-mono" x="410" y="41" text-anchor="middle">"flag: "</text><rect class="box c31-res" x="496" y="70" width="130" height="44" rx="8"/><text class="lbl c31-mono c31-b" x="561" y="62" text-anchor="middle">cfg.prefix</text><text class="txt c31-mono" x="561" y="98" text-anchor="middle">""</text><path class="line c31-hl" d="M446 168 L490.262 97.9184"/><polygon class="ah c31-hl" points="494,92 493.533,101.167 485.923,96.3609"/></svg><p class="ds-deck__stepnote"><b>Built-in defaults:</b> the program works with no configuration at all. The prefix is empty.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 640 196" role="img" aria-label="Four configuration layers: defaults, file, environment, command line; each overrides the one before" style="max-width:620px"><rect class="box" x="14" y="150" width="430" height="36" rx="7"/><text class="txt c31-mono" x="30" y="173" text-anchor="start">1</text><text class="txt" x="52" y="173" text-anchor="start">Built-in defaults</text><text class="lbl c31-mono" x="300" y="173" text-anchor="middle">config_defaults</text><text class="lbl c31-mono" x="410" y="173" text-anchor="middle">""</text><rect class="box c31-hot" x="14" y="106" width="430" height="36" rx="7"/><text class="txt c31-mono" x="30" y="129" text-anchor="start">2</text><text class="txt" x="52" y="129" text-anchor="start">Configuration file</text><text class="lbl c31-mono" x="300" y="129" text-anchor="middle">not in filter</text><text class="lbl c31-mono" x="410" y="129" text-anchor="middle">—</text><rect class="box-empty c31-dim" x="14" y="62" width="430" height="36" rx="7"/><text class="txt c31-mono" x="30" y="85" text-anchor="start">3</text><text class="txt" x="52" y="85" text-anchor="start">Environment</text><text class="lbl c31-mono" x="300" y="85" text-anchor="middle">FILTER_PREFIX</text><text class="lbl c31-mono" x="410" y="85" text-anchor="middle">"env: "</text><rect class="box-empty c31-dim" x="14" y="18" width="430" height="36" rx="7"/><text class="txt c31-mono" x="30" y="41" text-anchor="start">4</text><text class="txt" x="52" y="41" text-anchor="start">Command line</text><text class="lbl c31-mono" x="300" y="41" text-anchor="middle">-p</text><text class="lbl c31-mono" x="410" y="41" text-anchor="middle">"flag: "</text><rect class="box c31-res" x="496" y="70" width="130" height="44" rx="8"/><text class="lbl c31-mono c31-b" x="561" y="62" text-anchor="middle">cfg.prefix</text><text class="txt c31-mono" x="561" y="98" text-anchor="middle">""</text><path class="line c31-hl" d="M446 124 L488.176 95.8829"/><polygon class="ah c31-hl" points="494,92 489.84,100.182 484.847,92.6934"/></svg><p class="ds-deck__stepnote"><b>A configuration file:</b> system-wide, then per-user. The week's example skips this layer.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 640 196" role="img" aria-label="Four configuration layers: defaults, file, environment, command line; each overrides the one before" style="max-width:620px"><rect class="box" x="14" y="150" width="430" height="36" rx="7"/><text class="txt c31-mono" x="30" y="173" text-anchor="start">1</text><text class="txt" x="52" y="173" text-anchor="start">Built-in defaults</text><text class="lbl c31-mono" x="300" y="173" text-anchor="middle">config_defaults</text><text class="lbl c31-mono" x="410" y="173" text-anchor="middle">""</text><rect class="box" x="14" y="106" width="430" height="36" rx="7"/><text class="txt c31-mono" x="30" y="129" text-anchor="start">2</text><text class="txt" x="52" y="129" text-anchor="start">Configuration file</text><text class="lbl c31-mono" x="300" y="129" text-anchor="middle">not in filter</text><text class="lbl c31-mono" x="410" y="129" text-anchor="middle">—</text><rect class="box c31-hot" x="14" y="62" width="430" height="36" rx="7"/><text class="txt c31-mono" x="30" y="85" text-anchor="start">3</text><text class="txt" x="52" y="85" text-anchor="start">Environment</text><text class="lbl c31-mono" x="300" y="85" text-anchor="middle">FILTER_PREFIX</text><text class="lbl c31-mono" x="410" y="85" text-anchor="middle">"env: "</text><rect class="box-empty c31-dim" x="14" y="18" width="430" height="36" rx="7"/><text class="txt c31-mono" x="30" y="41" text-anchor="start">4</text><text class="txt" x="52" y="41" text-anchor="start">Command line</text><text class="lbl c31-mono" x="300" y="41" text-anchor="middle">-p</text><text class="lbl c31-mono" x="410" y="41" text-anchor="middle">"flag: "</text><rect class="box c31-res" x="496" y="70" width="130" height="44" rx="8"/><text class="lbl c31-mono c31-b" x="561" y="62" text-anchor="middle">cfg.prefix</text><text class="txt c31-mono" x="561" y="98" text-anchor="middle">"env: "</text><path class="line c31-hl" d="M446 80 L487.209 90.3023"/><polygon class="ah c31-hl" points="494,92 485.147,94.4254 487.33,85.6941"/></svg><p class="ds-deck__stepnote"><b>Environment:</b> the change is scoped to one shell session.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 640 196" role="img" aria-label="Four configuration layers: defaults, file, environment, command line; each overrides the one before" style="max-width:620px"><rect class="box" x="14" y="150" width="430" height="36" rx="7"/><text class="txt c31-mono" x="30" y="173" text-anchor="start">1</text><text class="txt" x="52" y="173" text-anchor="start">Built-in defaults</text><text class="lbl c31-mono" x="300" y="173" text-anchor="middle">config_defaults</text><text class="lbl c31-mono" x="410" y="173" text-anchor="middle">""</text><rect class="box" x="14" y="106" width="430" height="36" rx="7"/><text class="txt c31-mono" x="30" y="129" text-anchor="start">2</text><text class="txt" x="52" y="129" text-anchor="start">Configuration file</text><text class="lbl c31-mono" x="300" y="129" text-anchor="middle">not in filter</text><text class="lbl c31-mono" x="410" y="129" text-anchor="middle">—</text><rect class="box" x="14" y="62" width="430" height="36" rx="7"/><text class="txt c31-mono" x="30" y="85" text-anchor="start">3</text><text class="txt" x="52" y="85" text-anchor="start">Environment</text><text class="lbl c31-mono" x="300" y="85" text-anchor="middle">FILTER_PREFIX</text><text class="lbl c31-mono" x="410" y="85" text-anchor="middle">"env: "</text><rect class="box c31-hot" x="14" y="18" width="430" height="36" rx="7"/><text class="txt c31-mono" x="30" y="41" text-anchor="start">4</text><text class="txt" x="52" y="41" text-anchor="start">Command line</text><text class="lbl c31-mono" x="300" y="41" text-anchor="middle">-p</text><text class="lbl c31-mono" x="410" y="41" text-anchor="middle">"flag: "</text><rect class="box c31-res" x="496" y="70" width="130" height="44" rx="8"/><text class="lbl c31-mono c31-b" x="561" y="62" text-anchor="middle">cfg.prefix</text><text class="txt c31-mono" x="561" y="98" text-anchor="middle">"flag: "</text><path class="line c31-hl" d="M446 36 L489.444 86.6852"/><polygon class="ah c31-hl" points="494,92 485.377,88.8545 492.21,82.9974"/></svg><p class="ds-deck__stepnote"><b>Command line:</b> this invocation only, highest priority. The output is <code>flag: x</code>.</p></div>
+          </div>
+          <p class="ds-deck__foot">The ordering is the whole design: a user changes a setting at the narrowest scope that suits them, without editing anything more permanent.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Layers in Code" data-section="Layered Configuration">
+          <p class="ds-deck__kicker">Layered Configuration</p>
+          <h2>Layers in Code</h2>
+<pre class="ds-deck__code c31-c c31-big">Config cfg;
+config_set_defaults(&amp;cfg);                 <span class="cm">/* 1 */</span>
+config_load_file(&amp;cfg, "/etc/tool.conf");  <span class="cm">/* 2 */</span>
+config_load_file(&amp;cfg, user_config_path);  <span class="cm">/* 2 */</span>
+config_load_env(&amp;cfg);                     <span class="cm">/* 3 */</span>
+config_apply_options(&amp;cfg, argc, argv);    <span class="cm">/* 4 */</span></pre>
+          <ul class="ds-deck__small c31-gap">
+            <li>Each function writes over the same struct; whatever runs later wins.</li>
+            <li>Give the tool a way to show the result, such as <code>--show-config</code>, so a user can find out which layer won.</li>
+            <li>Without it, debugging a setting that “does not take effect” is miserable.</li>
+          </ul>
+        </section>
+
+        <!-- ============ WORKED EXAMPLE ============ -->
+        <section class="ds-deck__slide" data-title="Worked Example: filter" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example · filter.c</p>
+          <h2>Worked Example: a Properly Optioned Filter</h2>
+          <div class="ds-deck__two c31-two">
+<pre class="ds-deck__code c31-c is-tight"><span class="kw">typedef</span> <span class="kw">struct</span> {
+    <span class="kw">bool</span>        verbose;
+    <span class="kw">long</span>        maximum;
+    <span class="kw">const</span> <span class="kw">char</span> *output_path;
+    <span class="kw">const</span> <span class="kw">char</span> *prefix;
+} Config;
+
+<span class="cm">/* Layer 1: built-in defaults. */</span>
+<span class="kw">static</span> <span class="kw">void</span> config_defaults(Config *c)
+{
+    c-&gt;verbose     = false;
+    c-&gt;maximum     = 0;
+    c-&gt;output_path = NULL;
+    c-&gt;prefix      = "";
+}</pre>
+            <div class="ds-deck__grid c31-map">
+              <div class="ds-deck__card c31-c2"><strong><code>usage(FILE *to)</code></strong>The help text; the stream is a parameter.</div>
+              <div class="ds-deck__card c31-c2"><strong><code>parse_long</code></strong>Validates a number completely.</div>
+              <div class="ds-deck__card c31-c2"><strong><code>config_defaults</code> · <code>config_from_env</code></strong>Layers 1 and 3.</div>
+              <div class="ds-deck__card c31-c2"><strong><code>process_stream</code></strong>Writes a stream's lines with the prefix.</div>
+              <div class="ds-deck__card c31-c2"><strong><code>main</code></strong>Layer 4 (<code>getopt</code>), operands, exit status.</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Validating a Number" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example</p>
+          <h2>Validating a Number: <code>parse_long</code></h2>
+<pre class="ds-deck__code c31-c"><span class="kw">static</span> <span class="kw">bool</span> parse_long(<span class="kw">const</span> <span class="kw">char</span> *text, <span class="kw">long</span> *out)
+{
+    <span class="kw">if</span> (text == NULL || *text == '\0') <span class="kw">return</span> false;
+    errno = 0;
+    <span class="kw">char</span> *end;
+    <span class="kw">long</span> value = strtol(text, &amp;end, 10);
+    <span class="kw">if</span> (end == text || *end != '\0' || errno == ERANGE) <span class="kw">return</span> false;
+    *out = value;
+    <span class="kw">return</span> true;
+}</pre>
+          <ul class="ds-deck__small c31-gap">
+            <li><code>end == text</code>: no digits were read. <code>*end != '\0'</code>: something follows the number (<code>"12x"</code>).</li>
+            <li><code>errno == ERANGE</code>: it does not fit in a <code>long</code>. <code>errno</code> is cleared before the call.</li>
+            <li>The same function validates both the <code>-n</code> option and the <code>FILTER_MAX</code> variable.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="The Environment Layer" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example</p>
+          <h2>The Environment Layer: <code>config_from_env</code></h2>
+<pre class="ds-deck__code c31-c is-tight"><span class="cm">/* Layer 3: the environment, overriding defaults. */</span>
+<span class="kw">static</span> <span class="kw">bool</span> config_from_env(Config *c)
+{
+    <span class="kw">const</span> <span class="kw">char</span> *prefix = getenv("FILTER_PREFIX");
+    <span class="kw">if</span> (prefix != NULL) {
+        c-&gt;prefix = prefix;
+    }
+
+    <span class="kw">const</span> <span class="kw">char</span> *max_text = getenv("FILTER_MAX");
+    <span class="kw">if</span> (max_text != NULL) {
+        <span class="kw">long</span> value;
+        <span class="kw">if</span> (!parse_long(max_text, &amp;value) || value &lt; 0) {
+            fprintf(stderr, "%s: FILTER_MAX is not a valid count: \"%s\"\n",
+                    program_name, max_text);
+            <span class="kw">return</span> false;          <span class="cm">/* environment input is validated too */</span>
+        }
+        c-&gt;maximum = value;
+    }
+    <span class="kw">return</span> true;
+}</pre>
+          <ul class="ds-deck__small c31-gap">
+            <li>An unset variable leaves the default alone.</li>
+            <li>A number from the environment is validated too; if it is bad, the message names the variable and the value, and <code>main</code> exits with status 2.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Processing Lines" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example</p>
+          <h2>Processing Lines: <code>process_stream</code></h2>
+<pre class="ds-deck__code c31-c is-tight c31-small">    <span class="kw">while</span> (fgets(line, <span class="kw">sizeof</span> line, in) != NULL) {
+        <span class="kw">if</span> (c-&gt;maximum &gt; 0 &amp;&amp; *emitted &gt;= c-&gt;maximum) {
+            <span class="kw">break</span>;
+        }
+        <span class="kw">if</span> (strchr(line, '\n') == NULL &amp;&amp; !feof(in)) {
+            fprintf(stderr, "%s: %s: line too long, truncating\n",
+                    program_name, label);
+            <span class="kw">int</span> ch;
+            <span class="kw">while</span> ((ch = fgetc(in)) != '\n' &amp;&amp; ch != EOF) { }
+        }
+        line[strcspn(line, "\n")] = '\0';
+
+        <span class="kw">if</span> (fprintf(out, "%s%s\n", c-&gt;prefix, line) &lt; 0) {
+            perror("write");
+            <span class="kw">return</span> false;
+        }
+        count++;
+        (*emitted)++;
+    }</pre>
+          <ul class="ds-deck__small c31-gap">
+            <li><code>emitted</code> counts across all files: <code>-n</code> limits the total number of lines.</li>
+            <li>A line longer than 512 bytes is truncated, the rest is skipped, and the event is reported on <code>stderr</code>. Write errors are checked too.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="main: Options" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example</p>
+          <h2><code>main</code>: Layer 4, the Options</h2>
+<pre class="ds-deck__code c31-c is-tight c31-small">    <span class="cm">/* Layer 4: command-line options, highest priority. */</span>
+    opterr = 0;                                  <span class="cm">/* our messages, not getopt's */</span>
+    <span class="kw">int</span> opt;
+    <span class="kw">while</span> ((opt = getopt(argc, argv, "&#58;vn&#58;o&#58;p:hV")) != -1) {
+        <span class="kw">switch</span> (opt) {
+        <span class="kw">case</span> 'v':
+            cfg.verbose = true;
+            <span class="kw">break</span>;
+        <span class="kw">case</span> 'n':
+            <span class="kw">if</span> (!parse_long(optarg, &amp;cfg.maximum) || cfg.maximum &lt; 0) {
+                fprintf(stderr, "%s: -n needs a non-negative number, got \"%s\"\n",
+                        program_name, optarg);
+                <span class="kw">return</span> EXIT_USAGE;
+            }
+            <span class="kw">break</span>;
+        <span class="kw">case</span> 'o':
+            cfg.output_path = optarg;
+            <span class="kw">break</span>;
+        <span class="kw">case</span> 'p':
+            cfg.prefix = optarg;
+            <span class="kw">break</span>;</pre>
+          <ul class="ds-deck__small c31-gap">
+            <li>Layers 1 and 3 are applied first (<code>config_defaults</code>, <code>config_from_env</code>); options come last and win.</li>
+            <li><code>getopt</code> untangles combined forms such as <code>-vp '# '</code>.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="main: Help and Errors" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example</p>
+          <h2><code>main</code>: Help and Usage Errors</h2>
+<pre class="ds-deck__code c31-c is-tight">        <span class="kw">case</span> 'h':
+            usage(stdout);                       <span class="cm">/* help goes to stdout */</span>
+            <span class="kw">return</span> EXIT_SUCCESS;
+        <span class="kw">case</span> 'V':
+            printf("%s %s\n", program_name, VERSION);
+            <span class="kw">return</span> EXIT_SUCCESS;
+        <span class="kw">case</span> ':':
+            fprintf(stderr, "%s: option -%c requires an argument\n",
+                    program_name, optopt);
+            usage(stderr);                       <span class="cm">/* errors go to stderr */</span>
+            <span class="kw">return</span> EXIT_USAGE;
+        <span class="kw">case</span> '?':
+        <span class="kw">default</span>:
+            fprintf(stderr, "%s: unknown option -%c\n", program_name, optopt);
+            usage(stderr);
+            <span class="kw">return</span> EXIT_USAGE;
+        }
+    }</pre>
+          <ul class="ds-deck__small c31-gap">
+            <li><code>-h</code> and <code>-V</code>: requested output, on <code>stdout</code>, status 0.</li>
+            <li><code>':'</code> and <code>'?'</code>: a diagnostic and the usage on <code>stderr</code>, status 2 (<code>EXIT_USAGE</code>).</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="main: Operands" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example</p>
+          <h2><code>main</code>: the Operands</h2>
+          <div class="ds-deck__two c31-w560">
+<pre class="ds-deck__code c31-c is-tight c31-small">    <span class="kw">if</span> (optind == argc) {
+        <span class="cm">/* No operands: read standard input, as a filter should. */</span>
+        <span class="kw">if</span> (!process_stream(stdin, out, &amp;cfg, "-", &amp;emitted)) {
+            status = EXIT_FAILURE;
+        }
+    } <span class="kw">else</span> {
+        <span class="kw">for</span> (<span class="kw">int</span> i = optind; i &lt; argc; i++) {
+            <span class="kw">if</span> (strcmp(argv[i], "-") == 0) {
+                <span class="kw">if</span> (!process_stream(stdin, out, &amp;cfg, "-", &amp;emitted)) {
+                    status = EXIT_FAILURE;
+                }
+                <span class="kw">continue</span>;
+            }
+            <span class="kw">FILE</span> *in = fopen(argv[i], "r");
+            <span class="kw">if</span> (in == NULL) {
+                fprintf(stderr, "%s: %s: %s\n",
+                        program_name, argv[i], strerror(errno));
+                status = EXIT_FAILURE;
+                <span class="kw">continue</span>;                        <span class="cm">/* keep going, like grep */</span>
+            }
+            <span class="kw">if</span> (!process_stream(in, out, &amp;cfg, argv[i], &amp;emitted)) {
+                status = EXIT_FAILURE;
+            }
+            fclose(in);
+        }
+    }</pre>
+            <ul class="ds-deck__small">
+              <li>No operands: read standard input, as a filter should.</li>
+              <li><code>-</code> also means standard input.</li>
+              <li>A file that cannot be opened is reported by name and the tool <strong>keeps going</strong>, like <code>grep</code>; the final status is 1.</li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Exercise Every Path" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example</p>
+          <h2>Exercise Every Path</h2>
+<pre class="c31-cmd">gcc -std=c17 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -g -fsanitize=address -o filter filter.c</pre>
+          <table class="ds-deck__table c31-tbl c31-tsm c31-gap">
+            <thead><tr><th>Command</th><th>Output</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td><code>printf 'a\nb\nc\n' | ./filter -p '&gt; '</code></td><td>Three lines: <code>&gt; a</code>, <code>&gt; b</code>, <code>&gt; c</code></td><td>0</td></tr>
+              <tr><td><code>printf 'a\nb\nc\n' | ./filter -n 2</code></td><td>Two lines: <code>a</code>, <code>b</code></td><td>0</td></tr>
+              <tr><td><code>./filter -x</code></td><td><code>./filter: unknown option -x</code> + usage (stderr)</td><td>2</td></tr>
+              <tr><td><code>./filter -n</code></td><td><code>./filter: option -n requires an argument</code> + usage</td><td>2</td></tr>
+              <tr><td><code>./filter -n abc</code></td><td><code>./filter: -n needs a non-negative number, got "abc"</code></td><td>2</td></tr>
+              <tr><td><code>./filter no_such_file</code></td><td><code>./filter: no_such_file: No such file or directory</code></td><td>1</td></tr>
+              <tr><td><code>printf 'x\n' | FILTER_PREFIX='env: ' ./filter</code></td><td><code>env: x</code></td><td>0</td></tr>
+            </tbody>
+          </table>
+          <p class="ds-deck__foot">This is the program's real output (run on Windows with MinGW's <code>getopt</code>); the program name is written as <code>./filter</code>, as on Linux. <code>-D_POSIX_C_SOURCE</code> is needed: strict <code>-std=c17</code> hides <code>getopt</code> without it.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Help to stdout, Errors to stderr" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example</p>
+          <h2>Help to <code>stdout</code>, Errors to <code>stderr</code></h2>
+          <div class="c31-fig"><svg class="ds-svg" viewBox="0 0 680 150" role="img" aria-label="Help goes to stdout and can be piped; an error message goes to stderr and is redirected separately" style="max-width:660px"><rect class="box" x="14" y="14" width="140" height="44" rx="8"/><text class="txt c31-mono" x="84" y="41" text-anchor="middle">./filter -h</text><path class="line" d="M84 60 L84 91"/><polygon class="ah" points="84,98 79.5,90 88.5,90"/><text class="lbl c31-mono c31-b" x="94" y="84" text-anchor="start">stdout</text><rect class="box c31-k1" x="10" y="100" width="300" height="36" rx="8"/><text class="txt c31-mono" x="160" y="123" text-anchor="middle">pager / head</text><text class="lbl" x="174" y="41" text-anchor="start">usage text</text><rect class="box" x="354" y="14" width="140" height="44" rx="8"/><text class="txt c31-mono" x="424" y="41" text-anchor="middle">./filter -x</text><path class="line" d="M424 60 L424 91"/><polygon class="ah" points="424,98 419.5,90 428.5,90"/><text class="lbl c31-mono c31-b" x="434" y="84" text-anchor="start">stderr</text><rect class="box c31-k4" x="350" y="100" width="300" height="36" rx="8"/><text class="txt c31-mono" x="500" y="123" text-anchor="middle">terminal / 2&gt; errors.txt</text><text class="lbl" x="514" y="41" text-anchor="start">message + usage</text></svg></div>
+          <div class="ds-deck__two c31-two c31-gap">
+<pre class="c31-con">$ ./filter -h | head -3
+usage: ./filter [options] [file...]
+
+  -v            verbose diagnostics on stderr</pre>
+<pre class="c31-con">$ ./filter -x 2&gt; errors.txt
+$ echo $?
+2</pre>
+          </div>
+          <ul class="ds-deck__small c31-gap">
+            <li>A user who typed <code>--help</code> asked for that text: it is the program's output and belongs where it can be piped to a pager.</li>
+            <li>A user who mistyped an option asked for nothing: the message is a diagnostic. Getting this backwards is one of the most common flaws in homemade tools.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="The Separator and Composition" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example</p>
+          <h2>The Separator, and Confirming It Composes</h2>
+          <div class="ds-deck__two c31-w300">
+            <div>
+              <p class="c31-lbl">The <code>--</code> separator</p>
+<pre class="c31-con">$ ./filter -weird.txt
+./filter: unknown option -w
+usage: ./filter [options] [file...]
+...
+$ ./filter -- -weird.txt
+hi</pre>
+              <p class="ds-deck__small c31-gap"><code>getopt</code> handles <code>--</code> itself and leaves <code>optind</code> at the operand. Hand-written parsers usually forget it.</p>
+            </div>
+            <div>
+              <p class="c31-lbl">In a pipeline</p>
+<pre class="c31-con c31-con12">$ seq 1 10 | ./filter -p 'n=' -n 3 | wc -l
+3
+$ seq 1 10 | ./filter -v -n 3 2&gt;/dev/null | wc -l
+3
+$ ./filter missing1 missing2 2&gt;/dev/null; echo $?
+1</pre>
+              <p class="ds-deck__small c31-gap">The last is deliberate: like <code>grep</code> and <code>cat</code>, the tool reports each failure, continues, and exits non-zero. Stopping at the first missing file is defensible too, but it must be a decision, and it must be documented.</p>
+            </div>
+          </div>
+          <p class="ds-deck__foot">The file <code>-weird.txt</code> holds the single line “hi”. The rest of the usage text is shortened to “...”.</p>
+        </section>
+
+        <!-- ============ COMMON MISTAKES ============ -->
+        <section class="ds-deck__slide" data-title="Common Mistakes: Streams and Operands" data-section="Common Mistakes">
+          <p class="ds-deck__kicker">Common Mistakes</p>
+          <h2>Streams, the Separator, and <code>optind</code></h2>
+          <div class="ds-deck__grid ds-deck__grid--3">
+            <div class="ds-deck__card c31-c2"><strong>Help printed to <code>stderr</code></strong>Cannot be piped to a pager. <code>--help</code> goes to <code>stdout</code>, errors to <code>stderr</code>.</div>
+            <div class="ds-deck__card c31-c2"><strong>Not honoring <code>--</code></strong>A file starting with a dash cannot be processed. Use <code>getopt</code>, which handles it.</div>
+            <div class="ds-deck__card c31-c2"><strong>Ignoring <code>optind</code></strong>Operands are missed or options reprocessed. Start the operand loop at <code>optind</code>.</div>
+          </div>
+          <div class="ds-deck__two c31-two c31-gap">
+            <div>
+              <p class="c31-lbl"><span class="c31-no">Wrong</span></p>
+<pre class="ds-deck__code c31-c is-tight"><span class="kw">for</span> (<span class="kw">int</span> i = 1; i &lt; argc; i++) {
+    process_file(argv[i]);
+}</pre>
+            </div>
+            <div>
+              <p class="c31-lbl"><span class="c31-ok">Right</span></p>
+<pre class="ds-deck__code c31-c is-tight"><span class="kw">for</span> (<span class="kw">int</span> i = optind; i &lt; argc; i++) {
+    process_file(argv[i]);
+}</pre>
+            </div>
+          </div>
+          <p class="ds-deck__small c31-gap">The wrong loop treats options such as <code>-n</code> and <code>2</code> as filenames too.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Common Mistakes: Environment and Exit" data-section="Common Mistakes">
+          <p class="ds-deck__kicker">Common Mistakes</p>
+          <h2>Environment, Cleanup, and Exit</h2>
+          <div class="ds-deck__grid ds-deck__grid--3">
+            <div class="ds-deck__card c31-c2"><strong>Trusting an environment variable</strong>Injection or a crash on bad input. Validate it exactly as you would <code>argv</code>.</div>
+            <div class="ds-deck__card c31-c2"><strong>Keeping the <code>getenv</code> pointer</strong>Invalidated by a later <code>setenv</code>. Copy the value if you retain it.</div>
+            <div class="ds-deck__card c31-c2"><strong>Relying on <code>atexit</code> for cleanup</strong>It does not run on a crash or signal. Clean up explicitly; week 27's single exit path.</div>
+            <div class="ds-deck__card c31-c2"><strong><code>exit</code> from a library</strong>The caller can no longer recover. Return a status; only <code>main</code> decides to exit.</div>
+            <div class="ds-deck__card c31-c2"><strong>Exit codes above 255</strong>Truncated to the low eight bits. Stay within 0–125.</div>
+            <div class="ds-deck__card c31-c2"><strong><code>atoi</code> without validation</strong><code>"abc"</code> silently becomes 0. Use <code>strtol</code> and check <code>end</code> and <code>errno</code>.</div>
+          </div>
+        </section>
+
+        <!-- ============ TRY IT ============ -->
+        <section class="ds-deck__slide" data-title="Try It: getopt" data-section="Try It">
+          <p class="ds-deck__kicker">Try It</p>
+          <h2>Try It: What Does <code>getopt</code> Return?</h2>
+<pre class="ds-deck__code c31-c">opterr = 0;
+<span class="kw">while</span> ((opt = getopt(argc, argv, "&#58;vn&#58;p:")) != -1) { ... }</pre>
+          <p class="ds-deck__small c31-gap">For each command, list what <code>getopt</code> returns in order, and the value of <code>optind</code> after the loop.</p>
+          <ol class="ds-deck__small">
+            <li><code>./prog -vn 2 '-p&gt;' notes.txt</code></li>
+            <li><code>./prog -n</code></li>
+            <li><code>./prog -x a</code></li>
+            <li><code>./prog -v -- -weird.txt</code></li>
+          </ol>
+          <details class="ds-deck__answers">
+            <summary>Show answers</summary>
+            <ol>
+              <li><code>'v'</code>, <code>'n'</code> (<code>optarg</code> “2”), <code>'p'</code> (<code>optarg</code> “&gt;”), −1. <code>optind</code> = 4: <code>notes.txt</code>.</li>
+              <li><code>':'</code> with <code>optopt</code> = <code>'n'</code>: the leading colon reports a missing argument. <code>optind</code> = 2.</li>
+              <li><code>'?'</code> with <code>optopt</code> = <code>'x'</code>. <code>optind</code> = 2: the operand is <code>a</code>.</li>
+              <li><code>'v'</code>, then −1. <code>optind</code> = 3: <code>--</code> is skipped and the operand is <code>-weird.txt</code>.</li>
+            </ol>
+          </details>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Try It: atexit" data-section="Try It">
+          <p class="ds-deck__kicker">Try It</p>
+          <h2>Try It: Which Handlers Run?</h2>
+          <div class="ds-deck__two c31-two">
+<pre class="ds-deck__code c31-c is-tight"><span class="kw">#include</span> &lt;stdio.h&gt;
+<span class="kw">#include</span> &lt;stdlib.h&gt;
+
+<span class="kw">static</span> <span class="kw">void</span> first(<span class="kw">void</span>)  { puts("first"); }
+<span class="kw">static</span> <span class="kw">void</span> second(<span class="kw">void</span>) { puts("second"); }
+
+<span class="kw">int</span> main(<span class="kw">int</span> argc, <span class="kw">char</span> *argv[])
+{
+    (<span class="kw">void</span>)argv;
+    atexit(first);
+    atexit(second);
+    printf("main ends\n");
+    <span class="kw">if</span> (argc &gt; 1) {
+        _Exit(3);
+    }
+    <span class="kw">return</span> 0;
+}</pre>
+            <ol class="ds-deck__small">
+              <li>What does <code>./ax</code> print on the terminal? What does <code>echo $?</code> show?</li>
+              <li>The same questions for <code>./ax x</code>.</li>
+              <li>With <code>exit(3)</code> in place of <code>_Exit(3)</code>, what would the second run print?</li>
+            </ol>
+          </div>
+          <details class="ds-deck__answers">
+            <summary>Show answers</summary>
+            <ol>
+              <li><code>main ends</code>, <code>second</code>, <code>first</code>; status 0. Handlers run in reverse order of registration.</li>
+              <li>Only <code>main ends</code>; status 3. <code>_Exit</code> skips the handlers.</li>
+              <li><code>main ends</code>, <code>second</code>, <code>first</code>; status 3. <code>exit</code> is normal termination.</li>
+            </ol>
+          </details>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Try It: Layers" data-section="Try It">
+          <p class="ds-deck__kicker">Try It</p>
+          <h2>Try It: Which Layer Wins?</h2>
+          <p class="ds-deck__small">With the week's <code>filter</code> program:</p>
+          <ol class="ds-deck__small">
+            <li>How many lines does <code>seq 1 5 | FILTER_MAX=2 ./filter -n 4</code> print?</li>
+            <li>How many lines does <code>seq 1 5 | FILTER_MAX=2 ./filter</code> print?</li>
+            <li>What does <code>printf 'x\n' | FILTER_MAX=abc ./filter</code> do? Which stream gets the message, and what is the status?</li>
+            <li>Why is <code>./filter -n -3</code> rejected, although <code>strtol</code> reads “-3” happily?</li>
+          </ol>
+          <details class="ds-deck__answers">
+            <summary>Show answers</summary>
+            <ol>
+              <li>Four lines: 1, 2, 3, 4. Layer 4 (the option) overrides layer 3 (the environment).</li>
+              <li>Two lines: 1, 2. No option; the environment overrides the default (unlimited).</li>
+              <li>It prints no lines. <code>stderr</code> gets <code>./filter: FILTER_MAX is not a valid count: "abc"</code>; status 2. Environment input is validated too.</li>
+              <li><code>parse_long</code> succeeds, but <code>main</code> also checks <code>cfg.maximum &lt; 0</code>: <code>-n needs a non-negative number, got "-3"</code>, status 2.</li>
+            </ol>
+          </details>
+        </section>
+
+        <!-- ============ SUMMARY ============ -->
+        <section class="ds-deck__slide" data-title="Summary" data-section="Summary">
+          <p class="ds-deck__kicker">Summary</p>
+          <h2>Summary</h2>
+          <ul>
+            <li>Conventions: combined short flags, options with arguments, <code>--</code>, <code>-</code>, <code>--help</code>, <code>--version</code>.</li>
+            <li><code>getopt</code> parses them correctly; operands start at <code>optind</code>. A leading <code>:</code> separates a missing argument.</li>
+            <li><code>return</code> and <code>exit</code> run the handlers; <code>_Exit</code> and <code>abort</code> do not. <code>atexit</code> is a convenience, not a guarantee.</li>
+            <li>Exit status 0 is success, 1 general failure, 2 misuse; stay within 0–125.</li>
+            <li><code>getenv</code>: have a default, copy what you keep, validate.</li>
+            <li>Layers: defaults → file → environment → command line; the most specific wins.</li>
+            <li>Help to <code>stdout</code>, diagnostics to <code>stderr</code>; the tool behaves in a pipeline.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Sources" data-section="Summary">
+          <p class="ds-deck__kicker">Summary</p>
+          <h2>Sources</h2>
+          <ul>
+            <li>ISO/IEC 9899:2018, <em>Programming languages — C</em> (C17), 7.22.4 (<code>exit</code>, <code>_Exit</code>, <code>atexit</code>, <code>abort</code>, <code>getenv</code>).</li>
+            <li>IEEE Std 1003.1 (POSIX), <code>getopt</code>, <code>setenv</code>, <code>unsetenv</code>; Base Definitions 12.2, “Utility Syntax Guidelines”.</li>
+            <li>B. W. Kernighan and D. M. Ritchie, <em>The C Programming Language</em>, 2nd ed., Prentice Hall, 1988 (Section 5.10: command-line arguments).</li>
+            <li>K. N. King, <em>C Programming: A Modern Approach</em>, 2nd ed., W. W. Norton, 2008 (Sections 13.7 and 26.2).</li>
+            <li>The GNU C Library Reference Manual, “Parsing Program Arguments” (<code>getopt_long</code>).</li>
+            <li>cppreference.com, “exit”, “atexit”, “getenv”.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide ds-deck__slide--title" data-title="The End" data-section="">
+          <h1>The End</h1>
+          <div class="ds-deck__subtitle">Week 31: Command-Line Interfaces and the Environment</div>
+          <small>Next deck: <a href="Week_32_Linked_Data_Structures.html">Week 32: Linked Data Structures</a> · <a href="../Week_31_Command_Line_Interfaces_and_Environment.html">Lecture notes</a> · <a href="../Dictionary.html">Glossary</a> · <a href="https://github.com/sercankulcu/programming-with-c/tree/main/week31_command_line_interfaces_and_the_environment">This week's code</a></small>
+        </section>
+
+      </div>
+
+      <div class="ds-deck__bar">
+        <button class="ds-deck__button" type="button" id="ds-deck-prev" aria-label="Previous slide">←</button>
+        <span class="ds-deck__counter" id="ds-deck-counter">1 / 1</span>
+        <button class="ds-deck__button" type="button" id="ds-deck-next" aria-label="Next slide">→</button>
+        <span class="ds-deck__section" id="ds-deck-section">Sercan KÜLCÜ. All rights reserved.</span>
+        <select class="ds-deck__select" id="ds-deck-jump" aria-label="Go to slide"></select>
+        <button class="ds-deck__button" type="button" id="ds-deck-full" aria-label="Full screen">⛶</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="deck/deck.js"></script>

@@ -1,0 +1,773 @@
+---
+layout: without-sidebar
+title: "Hafta 41: Eşzamanlılık ve C Bellek Modeli"
+permalink: /files/c/sunumlar/Hafta_41_Eszamanlilik.html
+excerpt: "C ile Programlama dersi Hafta 41 sunumu: iş parçacıkları, veri yarışları, mutex ve kilitlenme, koşul değişkenleri, atomikler ve bellek modeli, yeniden girişli fonksiyonlar."
+lang: tr
+hreflang:
+  tr: /files/c/sunumlar/Hafta_41_Eszamanlilik.html
+  en: /files/c/slides/Week_41_Concurrency_and_Memory_Model.html
+seo_title: "Hafta 41: Eşzamanlılık ve C Bellek Modeli · C ile Programlama Sunumu"
+og_image: https://sercankulcu.github.io/courses-pdfs/covers/programming-with-c.jpg
+resource: "Presentation"
+course:
+  name: "C ile Programlama"
+  url: "/teaching/programming-with-c/?lang=tr"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="../slides/deck/deck.css">
+<style>
+.ds-deck .c41-mono { font-family: ui-monospace, Consolas, monospace; }
+.ds-deck .ds-svg .c41-hot { fill: var(--ds-hot); stroke: var(--ds-accent); stroke-width: 2.5; }
+.ds-deck .ds-svg .c41-off { fill: none; stroke: var(--ds-border); stroke-width: 1.2; stroke-dasharray: 4 3; }
+.ds-deck .ds-svg .c41-mut { fill: var(--ds-muted); }
+.ds-deck .ds-svg .c41-big { fill: var(--ds-text); font: 700 26px ui-monospace, Consolas, monospace; }
+.ds-deck .ds-svg .c41-badt { fill: var(--ds-bad); font-weight: 700; }
+.ds-deck .ds-svg .c41-goodt { fill: var(--ds-good); font-weight: 700; }
+.ds-deck .ds-svg .c41-badl { stroke: var(--ds-bad); stroke-width: 2; fill: none; stroke-dasharray: 6 4; }
+.ds-deck .ds-svg .c41-bada { fill: var(--ds-bad); }
+.ds-deck .ds-svg .c41-dot { fill: var(--ds-link); }
+.ds-deck .ds-svg .c41-dotbad { fill: var(--ds-bad); }
+.ds-deck .ds-svg .c41-bar { fill: var(--ds-node); stroke: var(--ds-link); stroke-width: 1.5; }
+.ds-deck .ds-svg .c41-sel { fill: none; stroke: var(--ds-accent); stroke-width: 3; }
+.ds-deck .ds-svg .c41-band { fill: var(--ds-surface-strong); stroke: none; }
+.ds-deck .ds-deck__slide pre.c41-con { border-style: dashed; background: var(--ds-surface-strong); font-size: 13px; line-height: 1.4; white-space: pre-wrap; }
+.ds-deck .c41-e { color: var(--ds-bad); font-weight: 700; }
+.ds-deck .c41-w { padding: 0 3px; border-radius: 4px; background: var(--ds-hot); font-weight: 700; }
+.ds-deck .c41-ok { color: var(--ds-good); font-weight: 700; }
+.ds-deck .c41-no { color: var(--ds-bad); font-weight: 700; }
+.ds-deck .c41-lbl { margin: 0 0 3px; color: var(--ds-muted); font-size: 12.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.ds-deck .c41-lbl code { text-transform: none; letter-spacing: 0; }
+.ds-deck .c41-gap { margin-top: 10px; }
+.ds-deck .c41-fig { display: flex; justify-content: center; margin: 6px 0 4px; }
+.ds-deck .c41-fig svg { width: 100%; height: auto; }
+.ds-deck .c41-steps .ds-deck__step { text-align: center; }
+.ds-deck .c41-steps .ds-deck__step svg { display: block; margin: 0 auto; width: 100%; height: auto; }
+.ds-deck .ds-deck__card.c41-c { padding: 9px 12px; font-size: 15px; }
+.ds-deck .ds-deck__card.c41-c pre { margin-top: 6px; padding: 6px 8px; font-size: 13px; }
+.ds-deck .c41-two { grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); }
+.ds-deck .c41-wl { grid-template-columns: minmax(0, 1.4fr) minmax(0, .6fr); }
+.ds-deck .c41-two2 { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); }
+.ds-deck .c41-trace pre.ds-trace__code { font-size: 12.5px; }
+.ds-deck .ds-trace.c41-wide { grid-template-columns: minmax(0, 1.8fr) minmax(0, .7fr); }
+.ds-deck .c41-wide pre.ds-trace__code { font-size: 11.5px; }
+.ds-deck .c41-trace .ds-deck__stepnote { text-align: center; }
+.ds-deck .c41-tbl td:first-child { white-space: nowrap; }
+.ds-deck .c41-tbl td, .ds-deck .c41-tbl th { padding-top: 5px; padding-bottom: 5px; }
+.ds-deck .ds-deck__slide pre.c41-big { font-size: 15px; line-height: 1.5; }
+.ds-deck .ds-deck__slide pre.c41-sm { font-size: 12.5px; line-height: 1.4; }
+</style>
+
+<div class="ds-deck" id="ds-deck" lang="tr">
+  <div class="ds-deck__screen" id="ds-deck-screen" tabindex="0" aria-roledescription="sunum" aria-label="Hafta 41: Eşzamanlılık ve C Bellek Modeli sunumu">
+    <div class="ds-deck__stage" id="ds-deck-stage">
+      <div class="ds-deck__progress" aria-hidden="true"><span id="ds-deck-progress"></span></div>
+
+      <div class="ds-deck__viewport" aria-live="polite">
+
+        <!-- ============ BAŞLIK ============ -->
+        <section class="ds-deck__slide ds-deck__slide--title" data-title="Hafta 41: Eşzamanlılık ve C Bellek Modeli" data-section="">
+          <h1>Hafta 41: Eşzamanlılık ve C Bellek Modeli</h1>
+          <div class="ds-deck__subtitle">C ile Programlama</div>
+          <div class="ds-deck__agenda" aria-label="Hafta içeriği">
+            <span>İş parçacıkları</span><span>Veri yarışları</span><span>Mutex ve kilitlenme</span>
+            <span>Koşul değişkenleri</span><span>Atomikler ve bellek modeli</span><span>Yeniden girişlilik</span><span>Üretici-tüketici</span>
+          </div>
+          <small>Sercan KÜLCÜ · Giresun Üniversitesi</small>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Öğrenme Çıktıları" data-section="Giriş">
+          <p class="ds-deck__kicker">Giriş</p>
+          <h2>Öğrenme Çıktıları</h2>
+          <div class="ds-deck__grid ds-deck__grid--2">
+            <div class="ds-deck__card"><strong>İş parçacıkları</strong><p>Hem C11 hem POSIX arayüzleriyle iş parçacığı oluşturmak ve beklemek (join).</p></div>
+            <div class="ds-deck__card"><strong>Veri yarışı</strong><p>Bir veri yarışını tanımak ve bunun neden yalnızca yanlış bir sonuç değil, tanımsız davranış olduğunu açıklamak.</p></div>
+            <div class="ds-deck__card"><strong>Mutex ve koşul değişkeni</strong><p>Paylaşılan durumu bir mutex ile korumak ve bir koşul değişkeniyle eşgüdüm sağlamak.</p></div>
+            <div class="ds-deck__card"><strong>Atomikler</strong><p>Atomikleri kullanmak ve bellek modelinin neyi garanti ettiğini belirtmek.</p></div>
+            <div class="ds-deck__card"><strong>Yeniden girişlilik</strong><p>Yeniden girişli olmayan kütüphane fonksiyonlarını belirlemek ve kilitlenmeden kaçınmak.</p></div>
+            <div class="ds-deck__card"><strong>Kod</strong><p>Bu haftanın programları ve deneyleri: <a href="https://github.com/sercankulcu/programming-with-c/tree/main/week41_concurrency_and_the_c_memory_model">week41 klasörü</a> (Makefile ile).</p></div>
+          </div>
+        </section>
+
+        <!-- ============ İŞ PARÇACIKLARI ============ -->
+        <section class="ds-deck__slide" data-title="İş Parçacığı Oluşturmak" data-section="İş Parçacıkları">
+          <p class="ds-deck__kicker">İş Parçacıkları</p>
+          <h2>İş Parçacığı Oluşturmak ve Beklemek</h2>
+          <div class="ds-deck__two c41-wl">
+            <div>
+              <p class="c41-lbl">POSIX</p>
+<pre class="c41-big"><span class="cm">/* POSIX */</span>
+<span class="kw">#include</span> &lt;pthread.h&gt;
+
+<span class="kw">static</span> <span class="kw">void</span> *worker(<span class="kw">void</span> *arg)
+{
+    <span class="kw">int</span> id = *(<span class="kw">int</span> *)arg;
+    printf("thread %d\n", id);
+    <span class="kw">return</span> NULL;
+}
+
+pthread_t t;
+<span class="kw">int</span> id = 1;
+pthread_create(&amp;t, NULL, worker, &amp;id);
+pthread_join(t, NULL);  <span class="cm">/* wait for it to finish */</span></pre>
+              <p class="c41-lbl c41-gap">Çıktı</p>
+<pre class="c41-con">thread 1</pre>
+            </div>
+            <div>
+              <ul class="ds-deck__small">
+                <li>C11 <code>&lt;threads.h&gt;</code> başlığını getirmiştir; POSIX ise <strong>1995'ten beri</strong> pthread arayüzünü sunar.</li>
+                <li>C11 arayüzü daha sadedir, ancak daha az yaygın gerçeklenmiştir: glibc'de yakın zamana kadar yoktu, macOS'ta hâlâ yoktur.</li>
+                <li>Bu nedenle üretim kodunda kullanılan arayüz <strong>pthread</strong> olmaya devam eder.</li>
+                <li><code>pthread_create</code> yeni iş parçacığında <code>worker(&amp;id)</code> çağrısını başlatır; <code>pthread_join</code> onun bitmesini bekler.</li>
+              </ul>
+            </div>
+          </div>
+          <p class="ds-deck__foot">Çıktı, parça bir <code>main</code> içine konup <code>zig cc</code> (Clang, Windows, winpthreads) ile derlenerek alındı. Bu derleyicide <code>&lt;threads.h&gt;</code> bulunmadığı için C11 sürümü çalıştırılmadı.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Paylaşılan ve Özel Olan" data-section="İş Parçacıkları">
+          <p class="ds-deck__kicker">İş Parçacıkları</p>
+          <h2>Paylaşılan ve Özel Olan</h2>
+          <div class="c41-fig">
+<svg class="ds-svg" viewBox="0 0 720 222" role="img" aria-label="İş parçacıkları kodu, global değişkenleri, heap'i ve dosya tanımlayıcılarını paylaşır; her birinin kendi yığını vardır" style="max-width:680px"><rect class="box-empty" x="6" y="6" width="708" height="210" rx="14"/><text class="lbl" x="360" y="28" text-anchor="middle">tek süreç, tek adres uzayı</text><text class="txt" x="190" y="54" text-anchor="middle">bütün iş parçacıkları paylaşır</text><rect class="box" x="40" y="66" width="300" height="30" rx="6"/><text class="lbl" x="190" y="86" text-anchor="middle">kod</text><rect class="box" x="40" y="102" width="300" height="30" rx="6"/><text class="lbl" x="190" y="122" text-anchor="middle">global değişkenler</text><rect class="box" x="40" y="138" width="300" height="30" rx="6"/><text class="lbl" x="190" y="158" text-anchor="middle">heap</text><rect class="box" x="40" y="174" width="300" height="30" rx="6"/><text class="lbl" x="190" y="194" text-anchor="middle">dosya tanımlayıcıları</text><text class="txt" x="540" y="54" text-anchor="middle">her iş parçacığının kendi yığını</text><rect class="c41-hot" x="400" y="66" width="92" height="102" rx="8"/><text class="lbl" x="446" y="112" text-anchor="middle">yığın</text><text class="txt c41-mono" x="446" y="134" text-anchor="middle">T1</text><text class="lbl" x="446" y="198" text-anchor="middle">yerel</text><path class="line" d="M446.0 186.0 L446.0 177.0"/><polygon class="ah" points="446.0,170.0 450.8,179.0 441.2,179.0"/><rect class="c41-hot" x="504" y="66" width="92" height="102" rx="8"/><text class="lbl" x="550" y="112" text-anchor="middle">yığın</text><text class="txt c41-mono" x="550" y="134" text-anchor="middle">T2</text><text class="lbl" x="550" y="198" text-anchor="middle">yerel</text><path class="line" d="M550.0 186.0 L550.0 177.0"/><polygon class="ah" points="550.0,170.0 554.8,179.0 545.2,179.0"/><rect class="c41-hot" x="608" y="66" width="92" height="102" rx="8"/><text class="lbl" x="654" y="112" text-anchor="middle">yığın</text><text class="txt c41-mono" x="654" y="134" text-anchor="middle">T3</text><text class="lbl" x="654" y="198" text-anchor="middle">yerel</text><path class="line" d="M654.0 186.0 L654.0 177.0"/><polygon class="ah" points="654.0,170.0 658.8,179.0 649.2,179.0"/></svg>
+          </div>
+          <ul class="ds-deck__small">
+            <li>Bütün iş parçacıkları heap'i, global değişkenleri ve dosya tanımlayıcılarını <strong>paylaşır</strong>. Her birinin <strong>kendi yığını</strong> vardır; yerel değişkenler iş parçacığına özeldir.</li>
+            <li>Eşzamanlılıktaki temel sorun bu farktan doğar: birden çok iş parçacığından erişilebilen her şeyin korunması gerekir.</li>
+          </ul>
+          <div class="ds-deck__callout"><b>Döngü değişkeninin adresi:</b> <code>pthread_create(&amp;t[i], NULL, worker, &amp;i)</code> sürekli değişen bir değişkenin adresini geçirir. Her iş parçacığı, çalışmaya başladığı andaki <code>i</code> değerini okur. Her iş parçacığına kendi nesnesi verilmelidir: bir dizi elemanı ya da küçük, dinamik ayrılmış bir yapı.</div>
+        </section>
+
+        <!-- ============ VERİ YARIŞLARI ============ -->
+        <section class="ds-deck__slide" data-title="counter++ Üç İşlemdir" data-section="Veri Yarışları">
+          <p class="ds-deck__kicker">Veri Yarışları</p>
+          <h2><code>counter++</code> Üç İşlemdir</h2>
+          <div class="ds-deck__two c41-two">
+<pre class="c41-big"><span class="kw">int</span> counter = 0;  <span class="cm">/* shared */</span>
+
+<span class="kw">void</span> *increment(<span class="kw">void</span> *arg)
+{
+    <span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; 1000000; i++) {
+        counter++;  <span class="cm">/* a data race */</span>
+    }
+    <span class="kw">return</span> NULL;
+}</pre>
+            <ul class="ds-deck__small">
+              <li>Bu fonksiyon dört iş parçacığıyla çalıştırıldığında sonuç <strong>4.000.000 çıkmaz</strong>.</li>
+              <li><code>counter++</code> üç işlemden oluşur: <strong>yükle</strong>, <strong>topla</strong>, <strong>depola</strong>.</li>
+              <li>İki iş parçacığı bu işlemleri iç içe geçirdiğinde güncellemeler kaybolur.</li>
+            </ul>
+          </div>
+          <div class="ds-deck__callout"><b>Veri yarışı:</b> iki iş parçacığının eşzamanlama olmadan aynı nesneye erişmesi ve bunlardan en az birinin yazması. C standardına göre bu <b>tanımsız davranıştır</b>.</div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Kaybolan Güncelleme" data-section="Veri Yarışları">
+          <p class="ds-deck__kicker">Veri Yarışları · Adım adım</p>
+          <h2>Kaybolan Güncelleme</h2>
+          <div class="ds-deck__steps c41-steps">
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 190" role="img" aria-label="İki iş parçacığı counter++ işlemini iç içe geçiriyor: ikisi de 0 okur, ikisi de 1 depolar, bir artırım kaybolur" style="max-width:690px"><rect class="box" x="20" y="14" width="200" height="74" rx="10"/><text class="txt" x="120" y="42" text-anchor="middle">iş parçacığı A</text><text class="txt c41-mono" x="120" y="72" text-anchor="middle">—</text><rect class="box" x="500" y="14" width="200" height="74" rx="10"/><text class="txt" x="600" y="42" text-anchor="middle">iş parçacığı B</text><text class="txt c41-mono" x="600" y="72" text-anchor="middle">—</text><rect class="box" x="270" y="14" width="180" height="74" rx="10"/><text class="lbl" x="360" y="36" text-anchor="middle">counter (paylaşılan)</text><text class="c41-big" x="360" y="74" text-anchor="middle">0</text><text class="lbl" x="20" y="124" text-anchor="start">zaman →</text><rect class="c41-off" x="20" y="134" width="128" height="40" rx="8"/><text class="lbl c41-mono" x="84" y="159" text-anchor="middle">A: yükle</text><rect class="c41-off" x="158" y="134" width="128" height="40" rx="8"/><text class="lbl c41-mono" x="222" y="159" text-anchor="middle">B: yükle</text><rect class="c41-off" x="296" y="134" width="128" height="40" rx="8"/><text class="lbl c41-mono" x="360" y="159" text-anchor="middle">A, B: topla</text><rect class="c41-off" x="434" y="134" width="128" height="40" rx="8"/><text class="lbl c41-mono" x="498" y="159" text-anchor="middle">A: depola</text><rect class="c41-off" x="572" y="134" width="128" height="40" rx="8"/><text class="lbl c41-mono" x="636" y="159" text-anchor="middle">B: depola</text></svg><p class="ds-deck__stepnote"><code>counter</code> 0'dır. İki iş parçacığı da <code>counter++</code> işlemini çalıştırmak üzeredir.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 190" role="img" aria-label="İki iş parçacığı counter++ işlemini iç içe geçiriyor: ikisi de 0 okur, ikisi de 1 depolar, bir artırım kaybolur" style="max-width:690px"><rect class="c41-hot" x="20" y="14" width="200" height="74" rx="10"/><text class="txt" x="120" y="42" text-anchor="middle">iş parçacığı A</text><text class="txt c41-mono" x="120" y="72" text-anchor="middle">reg = 0</text><rect class="box" x="500" y="14" width="200" height="74" rx="10"/><text class="txt" x="600" y="42" text-anchor="middle">iş parçacığı B</text><text class="txt c41-mono" x="600" y="72" text-anchor="middle">—</text><rect class="box" x="270" y="14" width="180" height="74" rx="10"/><text class="lbl" x="360" y="36" text-anchor="middle">counter (paylaşılan)</text><text class="c41-big" x="360" y="74" text-anchor="middle">0</text><path class="line" d="M270.0 51.0 L229.0 51.0"/><polygon class="ah" points="222.0,51.0 231.0,46.2 231.0,55.8"/><text class="lbl" x="20" y="124" text-anchor="start">zaman →</text><rect class="c41-hot" x="20" y="134" width="128" height="40" rx="8"/><text class="txt c41-mono" x="84" y="159" text-anchor="middle">A: yükle</text><rect class="c41-off" x="158" y="134" width="128" height="40" rx="8"/><text class="lbl c41-mono" x="222" y="159" text-anchor="middle">B: yükle</text><rect class="c41-off" x="296" y="134" width="128" height="40" rx="8"/><text class="lbl c41-mono" x="360" y="159" text-anchor="middle">A, B: topla</text><rect class="c41-off" x="434" y="134" width="128" height="40" rx="8"/><text class="lbl c41-mono" x="498" y="159" text-anchor="middle">A: depola</text><rect class="c41-off" x="572" y="134" width="128" height="40" rx="8"/><text class="lbl c41-mono" x="636" y="159" text-anchor="middle">B: depola</text></svg><p class="ds-deck__stepnote"><code>counter++</code> tek bir işlem değil, üç işlemdir. A iş parçacığı 0'ı bir yazmaca <b>yükler</b>.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 190" role="img" aria-label="İki iş parçacığı counter++ işlemini iç içe geçiriyor: ikisi de 0 okur, ikisi de 1 depolar, bir artırım kaybolur" style="max-width:690px"><rect class="box" x="20" y="14" width="200" height="74" rx="10"/><text class="txt" x="120" y="42" text-anchor="middle">iş parçacığı A</text><text class="txt c41-mono" x="120" y="72" text-anchor="middle">reg = 0</text><rect class="c41-hot" x="500" y="14" width="200" height="74" rx="10"/><text class="txt" x="600" y="42" text-anchor="middle">iş parçacığı B</text><text class="txt c41-mono" x="600" y="72" text-anchor="middle">reg = 0</text><rect class="box" x="270" y="14" width="180" height="74" rx="10"/><text class="lbl" x="360" y="36" text-anchor="middle">counter (paylaşılan)</text><text class="c41-big" x="360" y="74" text-anchor="middle">0</text><path class="line" d="M450.0 51.0 L491.0 51.0"/><polygon class="ah" points="498.0,51.0 489.0,55.8 489.0,46.2"/><text class="lbl" x="20" y="124" text-anchor="start">zaman →</text><rect class="box" x="20" y="134" width="128" height="40" rx="8"/><text class="txt c41-mono" x="84" y="159" text-anchor="middle">A: yükle</text><rect class="c41-hot" x="158" y="134" width="128" height="40" rx="8"/><text class="txt c41-mono" x="222" y="159" text-anchor="middle">B: yükle</text><rect class="c41-off" x="296" y="134" width="128" height="40" rx="8"/><text class="lbl c41-mono" x="360" y="159" text-anchor="middle">A, B: topla</text><rect class="c41-off" x="434" y="134" width="128" height="40" rx="8"/><text class="lbl c41-mono" x="498" y="159" text-anchor="middle">A: depola</text><rect class="c41-off" x="572" y="134" width="128" height="40" rx="8"/><text class="lbl c41-mono" x="636" y="159" text-anchor="middle">B: depola</text></svg><p class="ds-deck__stepnote">A daha ilerlemeden B iş parçacığı yükler ve o da <b>0</b> okur, çünkü A henüz bir şey depolamamıştır.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 190" role="img" aria-label="İki iş parçacığı counter++ işlemini iç içe geçiriyor: ikisi de 0 okur, ikisi de 1 depolar, bir artırım kaybolur" style="max-width:690px"><rect class="c41-hot" x="20" y="14" width="200" height="74" rx="10"/><text class="txt" x="120" y="42" text-anchor="middle">iş parçacığı A</text><text class="txt c41-mono" x="120" y="72" text-anchor="middle">reg = 1</text><rect class="c41-hot" x="500" y="14" width="200" height="74" rx="10"/><text class="txt" x="600" y="42" text-anchor="middle">iş parçacığı B</text><text class="txt c41-mono" x="600" y="72" text-anchor="middle">reg = 1</text><rect class="box" x="270" y="14" width="180" height="74" rx="10"/><text class="lbl" x="360" y="36" text-anchor="middle">counter (paylaşılan)</text><text class="c41-big" x="360" y="74" text-anchor="middle">0</text><text class="lbl" x="20" y="124" text-anchor="start">zaman →</text><rect class="box" x="20" y="134" width="128" height="40" rx="8"/><text class="txt c41-mono" x="84" y="159" text-anchor="middle">A: yükle</text><rect class="box" x="158" y="134" width="128" height="40" rx="8"/><text class="txt c41-mono" x="222" y="159" text-anchor="middle">B: yükle</text><rect class="c41-hot" x="296" y="134" width="128" height="40" rx="8"/><text class="txt c41-mono" x="360" y="159" text-anchor="middle">A, B: topla</text><rect class="c41-off" x="434" y="134" width="128" height="40" rx="8"/><text class="lbl c41-mono" x="498" y="159" text-anchor="middle">A: depola</text><rect class="c41-off" x="572" y="134" width="128" height="40" rx="8"/><text class="lbl c41-mono" x="636" y="159" text-anchor="middle">B: depola</text></svg><p class="ds-deck__stepnote">Her iş parçacığı kendi kopyasına bir ekler; hiçbiri diğerinin kopyasını göremez.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 190" role="img" aria-label="İki iş parçacığı counter++ işlemini iç içe geçiriyor: ikisi de 0 okur, ikisi de 1 depolar, bir artırım kaybolur" style="max-width:690px"><rect class="c41-hot" x="20" y="14" width="200" height="74" rx="10"/><text class="txt" x="120" y="42" text-anchor="middle">iş parçacığı A</text><text class="txt c41-mono" x="120" y="72" text-anchor="middle">reg = 1</text><rect class="box" x="500" y="14" width="200" height="74" rx="10"/><text class="txt" x="600" y="42" text-anchor="middle">iş parçacığı B</text><text class="txt c41-mono" x="600" y="72" text-anchor="middle">reg = 1</text><rect class="c41-hot" x="270" y="14" width="180" height="74" rx="10"/><text class="lbl" x="360" y="36" text-anchor="middle">counter (paylaşılan)</text><text class="c41-big" x="360" y="74" text-anchor="middle">1</text><path class="line" d="M222.0 51.0 L263.0 51.0"/><polygon class="ah" points="270.0,51.0 261.0,55.8 261.0,46.2"/><text class="lbl" x="20" y="124" text-anchor="start">zaman →</text><rect class="box" x="20" y="134" width="128" height="40" rx="8"/><text class="txt c41-mono" x="84" y="159" text-anchor="middle">A: yükle</text><rect class="box" x="158" y="134" width="128" height="40" rx="8"/><text class="txt c41-mono" x="222" y="159" text-anchor="middle">B: yükle</text><rect class="box" x="296" y="134" width="128" height="40" rx="8"/><text class="txt c41-mono" x="360" y="159" text-anchor="middle">A, B: topla</text><rect class="c41-hot" x="434" y="134" width="128" height="40" rx="8"/><text class="txt c41-mono" x="498" y="159" text-anchor="middle">A: depola</text><rect class="c41-off" x="572" y="134" width="128" height="40" rx="8"/><text class="lbl c41-mono" x="636" y="159" text-anchor="middle">B: depola</text></svg><p class="ds-deck__stepnote">A sonucunu depolar ve <code>counter</code> 1 olur; bu noktaya kadar sonuç doğrudur.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 190" role="img" aria-label="İki iş parçacığı counter++ işlemini iç içe geçiriyor: ikisi de 0 okur, ikisi de 1 depolar, bir artırım kaybolur" style="max-width:690px"><rect class="box" x="20" y="14" width="200" height="74" rx="10"/><text class="txt" x="120" y="42" text-anchor="middle">iş parçacığı A</text><text class="txt c41-mono" x="120" y="72" text-anchor="middle">reg = 1</text><rect class="c41-hot" x="500" y="14" width="200" height="74" rx="10"/><text class="txt" x="600" y="42" text-anchor="middle">iş parçacığı B</text><text class="txt c41-mono" x="600" y="72" text-anchor="middle">reg = 1</text><rect class="c41-hot" x="270" y="14" width="180" height="74" rx="10"/><text class="lbl" x="360" y="36" text-anchor="middle">counter (paylaşılan)</text><text class="c41-big" x="360" y="74" text-anchor="middle">1</text><text class="lbl c41-badt" x="360" y="106" text-anchor="middle">2 olmalıydı</text><path class="line" d="M498.0 51.0 L457.0 51.0"/><polygon class="ah" points="450.0,51.0 459.0,46.2 459.0,55.8"/><text class="lbl" x="20" y="124" text-anchor="start">zaman →</text><rect class="box" x="20" y="134" width="128" height="40" rx="8"/><text class="txt c41-mono" x="84" y="159" text-anchor="middle">A: yükle</text><rect class="box" x="158" y="134" width="128" height="40" rx="8"/><text class="txt c41-mono" x="222" y="159" text-anchor="middle">B: yükle</text><rect class="box" x="296" y="134" width="128" height="40" rx="8"/><text class="txt c41-mono" x="360" y="159" text-anchor="middle">A, B: topla</text><rect class="box" x="434" y="134" width="128" height="40" rx="8"/><text class="txt c41-mono" x="498" y="159" text-anchor="middle">A: depola</text><rect class="c41-hot" x="572" y="134" width="128" height="40" rx="8"/><text class="txt c41-mono" x="636" y="159" text-anchor="middle">B: depola</text></svg><p class="ds-deck__stepnote">B sonucunu üstüne yazar. <code>counter</code> hâlâ 1'dir: iki artırım yapılmış, <b>biri kaybolmuştur</b>.</p></div>
+          </div>
+          <p class="ds-deck__foot">Bu dört milyon kez tekrarlandığında toplam dört milyon olmaz.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Neden Tanımsız Davranış?" data-section="Veri Yarışları">
+          <p class="ds-deck__kicker">Veri Yarışları</p>
+          <h2>Yanlış Sayıdan Daha Güçlü Bir Hüküm</h2>
+          <p>C standardı yalnızca yanlış bir sayı elde edileceğini söylemekle kalmaz: veri yarışı <strong>tanımsız davranıştır</strong>.</p>
+          <div class="ds-deck__grid ds-deck__grid--3 ds-deck__grid--roomy">
+            <div class="ds-deck__card"><span class="ds-deck__tag">Yazmaç</span><strong>Değişken bellekte olmayabilir</strong>Derleyici <code>counter</code>'ı döngü boyunca bir yazmaçta tutabilir; öteki iş parçacığı onu hiç görmez.</div>
+            <div class="ds-deck__card"><span class="ds-deck__tag">Sıra</span><strong>Erişimlerin sırası değişebilir</strong>Derleyici ve işlemci, aynı iş parçacığı için sonucu değiştirmeyen her yeniden sıralamayı yapabilir.</div>
+            <div class="ds-deck__card"><span class="ds-deck__tag">Varsayım</span><strong>Yarış olmadığı varsayılır</strong>En iyileyici yarışın olamayacağını varsayar. Hangi iç içe geçişin gerçekleştiğini sorgulamak bu yüzden anlamlı değildir.</div>
+          </div>
+          <div class="ds-deck__callout">38. haftada belirtildiği gibi <code>volatile</code> bunu <b>düzeltmez</b>: erişimlerin gerçekten yapılmasını sağlar, ancak hiçbir işlemi atomik yapmaz.</div>
+        </section>
+
+        <!-- ============ MUTEX'LER ============ -->
+        <section class="ds-deck__slide" data-title="Mutex ve Kritik Bölge" data-section="Mutex'ler">
+          <p class="ds-deck__kicker">Mutex'ler</p>
+          <h2>Mutex ve Kritik Bölge</h2>
+<pre class="c41-big">pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
+
+pthread_mutex_lock(&amp;lock);
+counter++;                  <span class="cm">/* the critical section */</span>
+pthread_mutex_unlock(&amp;lock);</pre>
+          <p class="ds-deck__small c41-gap">Mutex, kritik bölgede aynı anda <strong>yalnızca bir</strong> iş parçacığının bulunmasını garanti eder. Ayrıca bir iş parçacığının yazdıklarını bir sonrakine <strong>görünür kılan sıralamayı</strong> da kurar.</p>
+          <table class="ds-deck__table c41-tbl">
+            <thead><tr><th>Kural</th><th>Neden</th></tr></thead>
+            <tbody>
+              <tr><td>Kritik bölgeleri kısa tutun</td><td>Diğer bütün iş parçacıkları beklemektedir</td></tr>
+              <tr><td>Kilidi tutarken fonksiyondan dönmeyin</td><td>Sonsuza dek kilitli kalır</td></tr>
+              <tr><td>Birden çok mutex'i her zaman aynı sırayla kilitleyin</td><td>Aksi hâlde kilitlenme oluşur</td></tr>
+              <tr><td>Kilit tutarken bilmediğiniz kodu çağırmayın</td><td>Aynı kilidi almaya çalışabilir</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Mutex Adım Adım" data-section="Mutex'ler">
+          <p class="ds-deck__kicker">Mutex'ler · Adım adım</p>
+          <h2>Aynı Artırım, Bu Kez Kilitle</h2>
+          <div class="ds-deck__steps c41-steps">
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 130" role="img" aria-label="Mutex: A kilidi alır, B bekler, A bırakınca B alır; counter iki artırımdan sonra 2 olur" style="max-width:690px"><rect class="c41-hot" x="20" y="14" width="200" height="96" rx="10"/><text class="txt" x="120" y="40" text-anchor="middle">iş parçacığı A</text><text class="lbl" x="120" y="68" text-anchor="middle">lock() → aldı</text><text class="lbl" x="120" y="90" text-anchor="middle">kritik bölgede</text><rect class="box" x="500" y="14" width="200" height="96" rx="10"/><text class="txt" x="600" y="40" text-anchor="middle">iş parçacığı B</text><text class="lbl" x="600" y="68" text-anchor="middle">çalışıyor</text><text class="lbl" x="600" y="90" text-anchor="middle"></text><rect class="box" x="270" y="14" width="180" height="96" rx="10"/><text class="txt" x="360" y="38" text-anchor="middle">mutex: A tutuyor</text><text class="lbl c41-mono" x="360" y="62" text-anchor="middle">counter</text><text class="c41-big" x="360" y="96" text-anchor="middle">1</text><path class="line" d="M270.0 62.0 L229.0 62.0"/><polygon class="ah" points="222.0,62.0 231.0,57.2 231.0,66.8"/></svg><p class="ds-deck__stepnote">A <code>pthread_mutex_lock</code> çağırır; mutex boş olduğu için hemen alır ve kritik bölgeye girer.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 130" role="img" aria-label="Mutex: A kilidi alır, B bekler, A bırakınca B alır; counter iki artırımdan sonra 2 olur" style="max-width:690px"><rect class="c41-hot" x="20" y="14" width="200" height="96" rx="10"/><text class="txt" x="120" y="40" text-anchor="middle">iş parçacığı A</text><text class="lbl" x="120" y="68" text-anchor="middle">kritik bölgede</text><text class="lbl" x="120" y="90" text-anchor="middle">counter++</text><rect class="c41-off" x="500" y="14" width="200" height="96" rx="10"/><text class="txt" x="600" y="40" text-anchor="middle">iş parçacığı B</text><text class="lbl c41-badt" x="600" y="68" text-anchor="middle">lock() içinde</text><text class="lbl c41-badt" x="600" y="90" text-anchor="middle">bekliyor</text><rect class="box" x="270" y="14" width="180" height="96" rx="10"/><text class="txt" x="360" y="38" text-anchor="middle">mutex: A tutuyor</text><text class="lbl c41-mono" x="360" y="62" text-anchor="middle">counter</text><text class="c41-big" x="360" y="96" text-anchor="middle">1</text><path class="line" d="M270.0 62.0 L229.0 62.0"/><polygon class="ah" points="222.0,62.0 231.0,57.2 231.0,66.8"/></svg><p class="ds-deck__stepnote">B de <code>pthread_mutex_lock</code> çağırır. Mutex A'da olduğu için B, <code>lock()</code> içinde <b>bekler</b>; <code>counter</code>'a dokunamaz.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 130" role="img" aria-label="Mutex: A kilidi alır, B bekler, A bırakınca B alır; counter iki artırımdan sonra 2 olur" style="max-width:690px"><rect class="box" x="20" y="14" width="200" height="96" rx="10"/><text class="txt" x="120" y="40" text-anchor="middle">iş parçacığı A</text><text class="lbl" x="120" y="68" text-anchor="middle">unlock()</text><text class="lbl" x="120" y="90" text-anchor="middle">çıktı</text><rect class="c41-hot" x="500" y="14" width="200" height="96" rx="10"/><text class="txt" x="600" y="40" text-anchor="middle">iş parçacığı B</text><text class="lbl" x="600" y="68" text-anchor="middle">kilidi aldı</text><text class="lbl" x="600" y="90" text-anchor="middle">kritik bölgede</text><rect class="box" x="270" y="14" width="180" height="96" rx="10"/><text class="txt" x="360" y="38" text-anchor="middle">mutex: B tutuyor</text><text class="lbl c41-mono" x="360" y="62" text-anchor="middle">counter</text><text class="c41-big" x="360" y="96" text-anchor="middle">2</text><path class="line" d="M450.0 62.0 L491.0 62.0"/><polygon class="ah" points="498.0,62.0 489.0,66.8 489.0,57.2"/></svg><p class="ds-deck__stepnote">A <code>unlock()</code> çağırır. B kilidi alır ve A'nın depoladığı 1 değerini <b>görür</b>; artırınca 2 olur.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 130" role="img" aria-label="Mutex: A kilidi alır, B bekler, A bırakınca B alır; counter iki artırımdan sonra 2 olur" style="max-width:690px"><rect class="box" x="20" y="14" width="200" height="96" rx="10"/><text class="txt" x="120" y="40" text-anchor="middle">iş parçacığı A</text><text class="lbl" x="120" y="68" text-anchor="middle">çalışıyor</text><text class="lbl" x="120" y="90" text-anchor="middle"></text><rect class="box" x="500" y="14" width="200" height="96" rx="10"/><text class="txt" x="600" y="40" text-anchor="middle">iş parçacığı B</text><text class="lbl" x="600" y="68" text-anchor="middle">unlock()</text><text class="lbl" x="600" y="90" text-anchor="middle">çıktı</text><rect class="box" x="270" y="14" width="180" height="96" rx="10"/><text class="txt" x="360" y="38" text-anchor="middle">mutex: boş</text><text class="lbl c41-mono" x="360" y="62" text-anchor="middle">counter</text><text class="c41-big" x="360" y="96" text-anchor="middle">2</text></svg><p class="ds-deck__stepnote">B kilidi bırakır. İki artırım, iki sonuç: hiçbir güncelleme kaybolmadı.</p></div>
+          </div>
+          <div class="ds-deck__callout">Mutex iki şey sağlar: <b>karşılıklı dışlama</b> (aynı anda tek iş parçacığı) ve <b>görünürlük</b> (A'nın kilidi bırakmadan önce yazdıkları, kilidi sonra alan B'ye görünür).</div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Kilitlenme" data-section="Mutex'ler">
+          <p class="ds-deck__kicker">Mutex'ler</p>
+          <h2>Kilitlenme</h2>
+<pre class="c41-big"><span class="cm">/* thread 1 */</span>            <span class="cm">/* thread 2 */</span>
+lock(A);                  lock(B);
+lock(B);   <span class="cm">/* waits */</span>    lock(A);   <span class="cm">/* waits */</span></pre>
+          <div class="ds-deck__two c41-two2 c41-gap">
+            <ul class="ds-deck__small">
+              <li>Her iş parçacığı, diğerinin ihtiyaç duyduğu kilidi tutar.</li>
+              <li><strong>Zaman aşımı olmaz</strong>; program yalnızca durur.</li>
+            </ul>
+            <div class="c41-fig">
+<svg class="ds-svg" viewBox="0 0 600 176" role="img" aria-label="Kilitlenme: iş parçacığı 1 A'yı tutar ve B'yi bekler, iş parçacığı 2 B'yi tutar ve A'yı bekler; bekleme döngüsü" style="max-width:520px"><rect class="box" x="10" y="64" width="160" height="48" rx="10"/><text class="txt" x="90" y="94" text-anchor="middle">iş parçacığı 1</text><rect class="box" x="430" y="64" width="160" height="48" rx="10"/><text class="txt" x="510" y="94" text-anchor="middle">iş parçacığı 2</text><rect class="c41-hot" x="240" y="8" width="120" height="40" rx="8"/><text class="txt c41-mono" x="300" y="34" text-anchor="middle">mutex A</text><rect class="c41-hot" x="240" y="128" width="120" height="40" rx="8"/><text class="txt c41-mono" x="300" y="154" text-anchor="middle">mutex B</text><path class="line" d="M240.0 30.0 L116.8 60.3"/><polygon class="ah" points="110.0,62.0 117.6,55.2 119.9,64.5"/><text class="lbl" x="152" y="36" text-anchor="middle">tutuyor</text><path class="c41-badl" d="M110.0 114.0 L233.2 144.3"/><polygon class="c41-bada" points="240.0,146.0 230.1,148.5 232.4,139.2"/><text class="lbl c41-badt" x="150" y="148" text-anchor="middle">bekliyor</text><path class="line" d="M360.0 146.0 L483.2 115.7"/><polygon class="ah" points="490.0,114.0 482.4,120.8 480.1,111.5"/><text class="lbl" x="450" y="148" text-anchor="middle">tutuyor</text><path class="c41-badl" d="M490.0 62.0 L366.8 31.7"/><polygon class="c41-bada" points="360.0,30.0 369.9,27.5 367.6,36.8"/><text class="lbl c41-badt" x="448" y="36" text-anchor="middle">bekliyor</text></svg>
+            </div>
+          </div>
+          <div class="ds-deck__callout"><b>Kilit sıralaması:</b> her mutex'e bir sıra numarası verilir ve kilitler her zaman artan sırayla alınır. Her iş parçacığı buna uyarsa bekleme döngüsünün oluşması imkânsızdır.</div>
+        </section>
+
+        <!-- ============ KOŞUL DEĞİŞKENLERİ ============ -->
+        <section class="ds-deck__slide" data-title="Koşul Değişkeniyle Beklemek" data-section="Koşul Değişkenleri">
+          <p class="ds-deck__kicker">Koşul Değişkenleri</p>
+          <h2>Koşul Değişkeniyle Beklemek</h2>
+          <p class="ds-deck__small">Mutex veriyi korur. Koşul değişkeni ise bir iş parçacığının, verinin belirli bir duruma gelmesini <strong>sürekli yoklama yapmadan</strong> beklemesini sağlar.</p>
+<pre class="c41-big">pthread_mutex_lock(&amp;lock);
+<span class="kw">while</span> (queue_is_empty(&amp;q)) {           <span class="cm">/* while, not if */</span>
+    pthread_cond_wait(&amp;not_empty, &amp;lock);
+}
+item = queue_pop(&amp;q);
+pthread_mutex_unlock(&amp;lock);</pre>
+          <ul class="ds-deck__small c41-gap">
+            <li><code>pthread_cond_wait</code> mutex'i <strong>atomik olarak</strong> bırakır ve uyur; uyandığında dönmeden önce mutex'i yeniden alır.</li>
+            <li>Atomik olmasaydı, sınama ile uyku arasında gelen bir sinyal kaçırılırdı.</li>
+            <li><strong>Döngü zorunludur:</strong> bekleyen iş parçacığı koşul doğru olmadan da uyanabilir.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Neden while?" data-section="Koşul Değişkenleri">
+          <p class="ds-deck__kicker">Koşul Değişkenleri · Adım adım</p>
+          <h2>Neden <code>if</code> Değil de <code>while</code>?</h2>
+          <div class="ds-deck__steps c41-steps">
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 120" role="img" aria-label="Sahte uyanma senaryosu: tüketici 1 uyanır, ama öğeyi tüketici 2 önce alır; uyanan tüketici boş kuyruk bulur" style="max-width:690px"><rect class="c41-hot" x="8" y="10" width="166" height="96" rx="10"/><text class="txt" x="91" y="36" text-anchor="middle">tüketici 1</text><text class="lbl c41-mono" x="91" y="64" text-anchor="middle">kuyruk boş</text><text class="lbl c41-mono" x="91" y="86" text-anchor="middle">cond_wait: uyuyor</text><rect class="c41-off" x="186" y="10" width="166" height="96" rx="10"/><text class="lbl" x="269" y="36" text-anchor="middle">üretici</text><text class="lbl c41-mono" x="269" y="64" text-anchor="middle"></text><text class="lbl c41-mono" x="269" y="86" text-anchor="middle"></text><rect class="c41-off" x="364" y="10" width="166" height="96" rx="10"/><text class="lbl" x="447" y="36" text-anchor="middle">tüketici 2</text><text class="lbl c41-mono" x="447" y="64" text-anchor="middle"></text><text class="lbl c41-mono" x="447" y="86" text-anchor="middle"></text><rect class="box" x="548" y="10" width="164" height="96" rx="10"/><text class="txt" x="630" y="36" text-anchor="middle">kuyruk</text><text class="txt c41-mono" x="630" y="82" text-anchor="middle">count = 0</text></svg><p class="ds-deck__stepnote">Tüketici 1 kuyruğu boş bulur ve <code>pthread_cond_wait</code> çağırır: kilit bırakılır, iş parçacığı uyur.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 120" role="img" aria-label="Sahte uyanma senaryosu: tüketici 1 uyanır, ama öğeyi tüketici 2 önce alır; uyanan tüketici boş kuyruk bulur" style="max-width:690px"><rect class="box" x="8" y="10" width="166" height="96" rx="10"/><text class="txt" x="91" y="36" text-anchor="middle">tüketici 1</text><text class="lbl c41-mono" x="91" y="64" text-anchor="middle">uyandı;</text><text class="lbl c41-mono" x="91" y="86" text-anchor="middle">kilidi bekliyor</text><rect class="c41-hot" x="186" y="10" width="166" height="96" rx="10"/><text class="txt" x="269" y="36" text-anchor="middle">üretici</text><text class="lbl c41-mono" x="269" y="64" text-anchor="middle">push, count = 1</text><text class="lbl c41-mono" x="269" y="86" text-anchor="middle">signal(not_empty)</text><rect class="c41-off" x="364" y="10" width="166" height="96" rx="10"/><text class="lbl" x="447" y="36" text-anchor="middle">tüketici 2</text><text class="lbl c41-mono" x="447" y="64" text-anchor="middle"></text><text class="lbl c41-mono" x="447" y="86" text-anchor="middle"></text><rect class="box" x="548" y="10" width="164" height="96" rx="10"/><text class="txt" x="630" y="36" text-anchor="middle">kuyruk</text><text class="txt c41-mono" x="630" y="82" text-anchor="middle">count = 1</text></svg><p class="ds-deck__stepnote">Üretici bir öğe ekler ve <code>not_empty</code> ile sinyal verir. Tüketici 1 uyanır, ama dönebilmek için önce kilidi yeniden alması gerekir.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 120" role="img" aria-label="Sahte uyanma senaryosu: tüketici 1 uyanır, ama öğeyi tüketici 2 önce alır; uyanan tüketici boş kuyruk bulur" style="max-width:690px"><rect class="box" x="8" y="10" width="166" height="96" rx="10"/><text class="txt" x="91" y="36" text-anchor="middle">tüketici 1</text><text class="lbl c41-mono" x="91" y="64" text-anchor="middle">hâlâ kilidi</text><text class="lbl c41-mono" x="91" y="86" text-anchor="middle">bekliyor</text><rect class="c41-off" x="186" y="10" width="166" height="96" rx="10"/><text class="lbl" x="269" y="36" text-anchor="middle">üretici</text><text class="lbl c41-mono" x="269" y="64" text-anchor="middle"></text><text class="lbl c41-mono" x="269" y="86" text-anchor="middle"></text><rect class="c41-hot" x="364" y="10" width="166" height="96" rx="10"/><text class="txt" x="447" y="36" text-anchor="middle">tüketici 2</text><text class="lbl c41-mono" x="447" y="64" text-anchor="middle">kilidi önce aldı</text><text class="lbl c41-mono" x="447" y="86" text-anchor="middle">pop, count = 0</text><rect class="box" x="548" y="10" width="164" height="96" rx="10"/><text class="txt" x="630" y="36" text-anchor="middle">kuyruk</text><text class="txt c41-mono" x="630" y="82" text-anchor="middle">count = 0</text></svg><p class="ds-deck__stepnote">Kilidi <b>tüketici 2</b> önce alır ve öğeyi tüketir. Kuyruk yeniden boştur.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 120" role="img" aria-label="Sahte uyanma senaryosu: tüketici 1 uyanır, ama öğeyi tüketici 2 önce alır; uyanan tüketici boş kuyruk bulur" style="max-width:690px"><rect class="c41-hot" x="8" y="10" width="166" height="96" rx="10"/><text class="txt" x="91" y="36" text-anchor="middle">tüketici 1</text><text class="lbl c41-mono" x="91" y="64" text-anchor="middle">kilidi aldı:</text><text class="lbl c41-mono" x="91" y="86" text-anchor="middle">count == 0</text><rect class="c41-off" x="186" y="10" width="166" height="96" rx="10"/><text class="lbl" x="269" y="36" text-anchor="middle">üretici</text><text class="lbl c41-mono" x="269" y="64" text-anchor="middle"></text><text class="lbl c41-mono" x="269" y="86" text-anchor="middle"></text><rect class="c41-off" x="364" y="10" width="166" height="96" rx="10"/><text class="lbl" x="447" y="36" text-anchor="middle">tüketici 2</text><text class="lbl c41-mono" x="447" y="64" text-anchor="middle"></text><text class="lbl c41-mono" x="447" y="86" text-anchor="middle"></text><rect class="box" x="548" y="10" width="164" height="96" rx="10"/><text class="txt" x="630" y="36" text-anchor="middle">kuyruk</text><text class="txt c41-mono" x="630" y="82" text-anchor="middle">count = 0</text></svg><p class="ds-deck__stepnote">Tüketici 1 kilidi alır ve kuyruğu boş bulur. <code>while</code> koşulu yeniden sınar ve tekrar bekler; <code>if</code> ise boş kuyruktan almaya kalkar.</p></div>
+          </div>
+          <p class="ds-deck__foot">Standart ayrıca hiçbir sinyal olmadan uyanmaya da izin verir: <b>sahte uyanma</b> (spurious wakeup). <code>while</code> yerine <code>if</code> yalnızca yük altında ve seyrek ortaya çıkan bir hata üretir.</p>
+        </section>
+
+        <!-- ============ ATOMİKLER ============ -->
+        <section class="ds-deck__slide" data-title="Atomik Türler" data-section="Atomikler ve Bellek Modeli">
+          <p class="ds-deck__kicker">Atomikler ve Bellek Modeli</p>
+          <h2>Atomik Türler</h2>
+<pre class="c41-big"><span class="kw">#include</span> &lt;stdatomic.h&gt;
+
+atomic_int counter = 0;
+atomic_fetch_add(&amp;counter, 1);         <span class="cm">/* indivisible */</span>
+counter++;                             <span class="cm">/* also atomic for an atomic type */</span></pre>
+          <div class="ds-deck__grid ds-deck__grid--2 c41-gap">
+            <div class="ds-deck__card"><span class="ds-deck__tag">Tek sayaç</span><strong>Atomik tür mutex'ten hızlıdır</strong>Çekişme olduğunda da sistem çağrısı yerine tek bir komut yeterlidir.</div>
+            <div class="ds-deck__card"><span class="ds-deck__tag">İki ilişkili değer</span><strong>Mutex gerekir</strong>İki atomik işlemin art arda yapılması tek bir atomik işlem oluşturmaz; arada başka bir iş parçacığı araya girebilir.</div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Bellek Sıralaması ve _Thread_local" data-section="Atomikler ve Bellek Modeli">
+          <p class="ds-deck__kicker">Atomikler ve Bellek Modeli</p>
+          <h2>Bellek Sıralaması</h2>
+          <p class="ds-deck__small">Modern işlemciler ve derleyiciler bellek işlemlerinin sırasını değiştirir. C bellek modeli, bir iş parçacığının diğeri hakkında neyi gözlemleyeceğinin garanti edildiğini tanımlar.</p>
+          <table class="ds-deck__table c41-tbl">
+            <thead><tr><th>Sıralama</th><th>Garanti ettiği</th><th>Maliyet</th></tr></thead>
+            <tbody>
+              <tr><td><code>memory_order_seq_cst</code></td><td>Bütün iş parçacıklarının gördüğü tek bir toplam sıra; <b>varsayılan</b></td><td>En yüksek</td></tr>
+              <tr><td><code>memory_order_acquire</code> / <code>release</code></td><td>Release öncesindeki her şeyi eşleşen acquire sonrasındaki her şeyle sıralar</td><td>Orta</td></tr>
+              <tr><td><code>memory_order_relaxed</code></td><td>Yalnızca atomiklik; sıralama garantisi yok</td><td>En düşük</td></tr>
+            </tbody>
+          </table>
+          <p class="ds-deck__small c41-gap">Varsayılan sıralama kullanılmalıdır. Yanlış bir seçim, bir mimaride ortaya çıkıp bir başkasında çıkmayan bir hataya yol açar.</p>
+<pre class="c41-gap"><span class="kw">_Thread_local</span> <span class="kw">int</span> per_thread_errors = 0;  <span class="cm">/* one instance per thread */</span></pre>
+            <p class="ds-deck__small c41-gap"><code>_Thread_local</code>: her iş parçacığı kendi kopyasını alır, eşzamanlama gerekmez. İş parçacıklı sistemlerde <code>errno</code> bu biçimde gerçeklenir.</p>
+        </section>
+
+        <!-- ============ YENİDEN GİRİŞLİLİK ============ -->
+        <section class="ds-deck__slide" data-title="Yeniden Girişli Fonksiyonlar" data-section="Yeniden Girişlilik">
+          <p class="ds-deck__kicker">Yeniden Girişlilik</p>
+          <h2>Statik Durum Tutan Kütüphane Fonksiyonları</h2>
+          <p class="ds-deck__small">Birçok standart kütüphane fonksiyonu statik durum tutar ve iki iş parçacığından aynı anda çağrılamaz. 14. haftadaki <code>strtok</code> bunun ilk örneğidir.</p>
+          <table class="ds-deck__table c41-tbl">
+            <thead><tr><th>İş parçacığı güvenli değil</th><th>Bunun yerine</th></tr></thead>
+            <tbody>
+              <tr><td><code>strtok</code></td><td><code>strtok_r</code></td></tr>
+              <tr><td><code>localtime</code>, <code>gmtime</code></td><td><code>localtime_r</code>, <code>gmtime_r</code></td></tr>
+              <tr><td><code>asctime</code>, <code>ctime</code></td><td><code>asctime_r</code>, <code>ctime_r</code></td></tr>
+              <tr><td><code>rand</code></td><td><code>rand_r</code> ya da iş parçacığı başına bir üreteç</td></tr>
+              <tr><td><code>strerror</code></td><td><code>strerror_r</code></td></tr>
+              <tr><td>Eşzamanlı <code>setenv</code> ile birlikte <code>getenv</code></td><td>Ortamı başlangıçta bir kez okumak</td></tr>
+            </tbody>
+          </table>
+          <div class="ds-deck__callout"><code>_r</code> soneki <b>yeniden girişli</b> (reentrant) anlamına gelir: tamponu çağıran verir, bu nedenle paylaşılan durum yoktur. <code>errno</code> bütün modern sistemlerde iş parçacığına özeldir.</div>
+        </section>
+
+        <!-- ============ ÇÖZÜMLÜ ÖRNEK ============ -->
+        <section class="ds-deck__slide" data-title="Çözümlü Örnek: Üretici-Tüketici" data-section="Çözümlü Örnek">
+          <p class="ds-deck__kicker">Çözümlü Örnek</p>
+          <h2>Çözümlü Örnek: Üretici-Tüketici Boru Hattı</h2>
+          <p class="ds-deck__small"><code>concurrent.c</code> haftanın bütün araçlarını tek programda bir araya getirir.</p>
+          <div class="ds-deck__grid ds-deck__grid--3">
+            <div class="ds-deck__card c41-c"><span class="ds-deck__tag">1</span><strong>Yarışın gösterimi</strong>Dört iş parçacığı üç sayacı artırır: korumasız, atomik ve mutex korumalı.</div>
+            <div class="ds-deck__card c41-c"><span class="ds-deck__tag">2</span><strong>Sınırlı kuyruk</strong>3 üretici ve 2 tüketici; kapasitesi 8 olan, mutex ve iki koşul değişkeniyle korunan bir kuyruk.</div>
+            <div class="ds-deck__card c41-c"><span class="ds-deck__tag">3</span><strong>Yeniden girişlilik</strong><code>localtime_r</code> ve <code>strtok_r</code>, çağıranın verdiği tamponla.</div>
+          </div>
+<pre class="c41-big c41-gap">gcc -std=c17 -Wall -Wextra -g -pthread -o concurrent concurrent.c
+./concurrent</pre>
+          <p class="ds-deck__small c41-gap"><code>-lpthread</code> yerine <code>-pthread</code> tercih edilir, çünkü bu seçenek kütüphaneyi bağlamanın yanı sıra gerekli önişlemci tanımlarını da ayarlar.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Bölüm 1: Üç Sayaç" data-section="Çözümlü Örnek">
+          <p class="ds-deck__kicker">Çözümlü Örnek · Bölüm 1</p>
+          <h2>Üç Sayaç, Bir Döngü, Dört İş Parçacığı</h2>
+<pre class="c41-big"><span class="kw">#define</span> BUMPS 200000
+
+<span class="kw">static</span> <span class="kw">void</span> *bump_all(<span class="kw">void</span> *arg)
+{
+    (<span class="kw">void</span>)arg;
+    <span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; BUMPS; i++) {
+        racy_counter++;                         <span class="cm">/* DATA RACE */</span>
+        atomic_fetch_add(&amp;atomic_counter, 1);   <span class="cm">/* atomic     */</span>
+        pthread_mutex_lock(&amp;guard);
+        guarded_counter++;                      <span class="cm">/* protected  */</span>
+        pthread_mutex_unlock(&amp;guard);
+    }
+    <span class="kw">return</span> NULL;
+}</pre>
+          <p class="c41-lbl c41-gap">Çıktının ilk bölümü</p>
+<pre class="c41-con">== 1. three counters, one loop, four threads ==
+  expected          : 800000
+  racy (unprotected): 799734  &lt;-- updates lost
+  atomic            : 800000
+  mutex-protected   : 800000</pre>
+          <p class="ds-deck__foot">Sayaçlar <code>long</code>, <code>atomic_long</code> ve <code>long</code> türündedir. Atomik ve mutex korumalı sayaçlar her çalıştırmada 800000 verir; yarışlı sayaç her çalıştırmada farklıdır.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Sınırlı Kuyruk" data-section="Çözümlü Örnek">
+          <p class="ds-deck__kicker">Çözümlü Örnek · Bölüm 2</p>
+          <h2>Sınırlı, Engelleyen Bir Kuyruk</h2>
+          <div class="ds-deck__two c41-two">
+<pre class="c41-big"><span class="kw">typedef</span> <span class="kw">struct</span> {
+    <span class="kw">int</span>             items[QUEUE_CAPACITY];
+    size_t          head, tail, count;
+    <span class="kw">bool</span>            closed;
+    pthread_mutex_t lock;
+    pthread_cond_t  not_empty;
+    pthread_cond_t  not_full;
+} Queue;</pre>
+            <ul class="ds-deck__small">
+              <li>Öğeler dairesel bir dizide durur: <code>head</code> alınacak, <code>tail</code> yazılacak gözdür.</li>
+              <li>Tek bir <code>lock</code> bütün alanları korur.</li>
+              <li><code>not_empty</code>: tüketiciler bekler. <code>not_full</code>: üreticiler bekler.</li>
+              <li><code>closed</code>: artık öğe gelmeyeceğini bildirir.</li>
+            </ul>
+          </div>
+          <div class="c41-fig c41-gap">
+<svg class="ds-svg" viewBox="0 0 720 132" role="img" aria-label="Kapasitesi 8 olan dairesel kuyruk: head 6, tail 1, count 3" style="max-width:680px"><text class="lbl c41-mono" x="14" y="50" text-anchor="start">items[ ]</text><rect class="box" x="90" y="30" width="76" height="36"/><text class="lbl c41-mono" x="128" y="22" text-anchor="middle">0</text><text class="lbl c41-mono" x="128" y="53" text-anchor="middle">4</text><rect class="box-empty" x="166" y="30" width="76" height="36"/><text class="lbl c41-mono" x="204" y="22" text-anchor="middle">1</text><rect class="box-empty" x="242" y="30" width="76" height="36"/><text class="lbl c41-mono" x="280" y="22" text-anchor="middle">2</text><rect class="box-empty" x="318" y="30" width="76" height="36"/><text class="lbl c41-mono" x="356" y="22" text-anchor="middle">3</text><rect class="box-empty" x="394" y="30" width="76" height="36"/><text class="lbl c41-mono" x="432" y="22" text-anchor="middle">4</text><rect class="box-empty" x="470" y="30" width="76" height="36"/><text class="lbl c41-mono" x="508" y="22" text-anchor="middle">5</text><rect class="box" x="546" y="30" width="76" height="36"/><text class="lbl c41-mono" x="584" y="22" text-anchor="middle">6</text><text class="lbl c41-mono" x="584" y="53" text-anchor="middle">1000003</text><rect class="box" x="622" y="30" width="76" height="36"/><text class="lbl c41-mono" x="660" y="22" text-anchor="middle">7</text><text class="lbl c41-mono" x="660" y="53" text-anchor="middle">2000001</text><path class="line" d="M584.0 100.0 L584.0 77.0"/><polygon class="ah" points="584.0,70.0 588.8,79.0 579.2,79.0"/><text class="txt c41-mono" x="584" y="116" text-anchor="middle">head = 6</text><path class="line" d="M204.0 100.0 L204.0 77.0"/><polygon class="ah" points="204.0,70.0 208.8,79.0 199.2,79.0"/><text class="txt c41-mono" x="204" y="116" text-anchor="middle">tail = 1</text><text class="txt c41-mono" x="360" y="112" text-anchor="middle">count = 3</text></svg>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="queue_push ve queue_close" data-section="Çözümlü Örnek">
+          <p class="ds-deck__kicker">Çözümlü Örnek · Bölüm 2</p>
+          <h2><code>queue_push</code> ve <code>queue_close</code></h2>
+<pre class="c41-big"><span class="kw">static</span> <span class="kw">void</span> queue_push(Queue *q, <span class="kw">int</span> value)
+{
+    pthread_mutex_lock(&amp;q-&gt;lock);
+    <span class="kw">while</span> (q-&gt;count == QUEUE_CAPACITY &amp;&amp; !q-&gt;closed) {
+        pthread_cond_wait(&amp;q-&gt;not_full, &amp;q-&gt;lock);  <span class="cm">/* while, not if */</span>
+    }
+    <span class="kw">if</span> (!q-&gt;closed) {
+        q-&gt;items[q-&gt;tail] = value;
+        q-&gt;tail = (q-&gt;tail + 1) % QUEUE_CAPACITY;
+        q-&gt;count++;
+        pthread_cond_signal(&amp;q-&gt;not_empty);
+    }
+    pthread_mutex_unlock(&amp;q-&gt;lock);
+}</pre>
+          <ul class="ds-deck__small c41-gap">
+            <li>Kuyruk doluysa üretici <code>not_full</code> üzerinde bekler; tüketiciler geride kaldığında üreticiler bu yüzden bloke olur.</li>
+            <li><code>queue_close</code> kilit altında <code>closed = true</code> yapar ve <code>pthread_cond_broadcast</code> ile <strong>bütün</strong> bekleyenleri uyandırır.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="queue_pop: Kod İzleme" data-section="Çözümlü Örnek">
+          <p class="ds-deck__kicker">Çözümlü Örnek · Adım adım kod izleme</p>
+          <h2><code>queue_pop</code>: Kod İzleme</h2>
+          <div class="ds-trace c41-trace">
+            <div class="ds-deck__steps">
+              <div class="ds-deck__step" data-line="3" data-stack="consumer() | queue_pop()" data-vars="q->count=0; q->head=7; q->closed=false; kilit=tüketicide; *out=?"><p class="ds-deck__stepnote">Kuyruk boştur. Tüketici kilidi alır.</p></div>
+              <div class="ds-deck__step" data-line="4" data-stack="consumer() | queue_pop()" data-vars="q->count=0; q->head=7; q->closed=false; kilit=tüketicide; *out=?"><p class="ds-deck__stepnote"><code>count == 0</code> ve kuyruk kapalı değil: döngüye girilir.</p></div>
+              <div class="ds-deck__step" data-line="5" data-stack="consumer() | queue_pop() | pthread_cond_wait()" data-vars="q->count=0; q->head=7; q->closed=false; kilit=boş; *out=?"><p class="ds-deck__stepnote"><code>pthread_cond_wait</code> kilidi bırakır ve uyur. Üretici artık kilidi alabilir.</p></div>
+              <div class="ds-deck__step" data-line="5" data-stack="consumer() | queue_pop() | pthread_cond_wait()" data-vars="q->count=1; q->head=7; q->closed=false; kilit=tüketicide; *out=?"><p class="ds-deck__stepnote">Üretici 1000005 değerini <code>items[7]</code>'ye yazdı ve sinyal verdi. Tüketici uyanır ve kilidi yeniden alarak döner.</p></div>
+              <div class="ds-deck__step" data-line="4" data-stack="consumer() | queue_pop()" data-vars="q->count=1; q->head=7; q->closed=false; kilit=tüketicide; *out=?"><p class="ds-deck__stepnote">Koşul <b>yeniden sınanır</b>: <code>count</code> 1'dir, döngüden çıkılır.</p></div>
+              <div class="ds-deck__step" data-line="7" data-stack="consumer() | queue_pop()" data-vars="q->count=1; q->head=7; q->closed=false; kilit=tüketicide; *out=?"><p class="ds-deck__stepnote">Kuyruk boş değil; kapanma yolu atlanır.</p></div>
+              <div class="ds-deck__step" data-line="11" data-stack="consumer() | queue_pop()" data-vars="q->count=1; q->head=7; q->closed=false; kilit=tüketicide; *out=1000005"><p class="ds-deck__stepnote">Öğe <code>items[7]</code>'den çağıranın değişkenine kopyalanır.</p></div>
+              <div class="ds-deck__step" data-line="12" data-stack="consumer() | queue_pop()" data-vars="q->count=1; q->head=0; q->closed=false; kilit=tüketicide; *out=1000005"><p class="ds-deck__stepnote"><code>head = (7 + 1) % 8 = 0</code>: dizinin sonundan başına sarılır.</p></div>
+              <div class="ds-deck__step" data-line="13" data-stack="consumer() | queue_pop()" data-vars="q->count=0; q->head=0; q->closed=false; kilit=tüketicide; *out=1000005"><p class="ds-deck__stepnote"><code>count</code> bir azalır.</p></div>
+              <div class="ds-deck__step" data-line="14" data-stack="consumer() | queue_pop()" data-vars="q->count=0; q->head=0; q->closed=false; kilit=tüketicide; *out=1000005"><p class="ds-deck__stepnote">Bir göz boşaldı: <code>not_full</code> üzerinde bekleyen bir üretici varsa uyandırılır.</p></div>
+              <div class="ds-deck__step" data-line="15,16" data-stack="consumer()" data-vars="q->count=0; q->head=0; q->closed=false; kilit=boş; *out=1000005"><p class="ds-deck__stepnote">Kilit bırakılır ve <code>true</code> döndürülür. Fonksiyonun her yolu kilidi açar.</p></div>
+            </div>
+<pre class="ds-trace__code"><span class="kw">static</span> <span class="kw">bool</span> queue_pop(Queue *q, <span class="kw">int</span> *out)
+{
+    pthread_mutex_lock(&amp;q-&gt;lock);
+    <span class="kw">while</span> (q-&gt;count == 0 &amp;&amp; !q-&gt;closed) {
+        pthread_cond_wait(&amp;q-&gt;not_empty, &amp;q-&gt;lock);
+    }
+    <span class="kw">if</span> (q-&gt;count == 0) {  <span class="cm">/* closed and drained */</span>
+        pthread_mutex_unlock(&amp;q-&gt;lock);
+        <span class="kw">return</span> false;
+    }
+    *out = q-&gt;items[q-&gt;head];
+    q-&gt;head = (q-&gt;head + 1) % QUEUE_CAPACITY;
+    q-&gt;count--;
+    pthread_cond_signal(&amp;q-&gt;not_full);
+    pthread_mutex_unlock(&amp;q-&gt;lock);
+    <span class="kw">return</span> true;
+}</pre>
+            <div class="ds-trace__col">
+              <div class="ds-trace__vars"></div><div class="ds-trace__stack"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Tüketici ve Kapanış" data-section="Çözümlü Örnek">
+          <p class="ds-deck__kicker">Çözümlü Örnek · Bölüm 2</p>
+          <h2>Tüketici ve Düzgün Kapanış</h2>
+<pre class="c41-big"><span class="kw">static</span> <span class="kw">void</span> *consumer(<span class="kw">void</span> *arg)
+{
+    Worker *w = arg;
+    <span class="kw">int</span> value;
+    <span class="kw">while</span> (queue_pop(w-&gt;q, &amp;value)) {
+        atomic_fetch_add(&amp;consumed, 1);
+        atomic_fetch_add(&amp;checksum, value % 97);
+        my_items++;
+    }
+    printf("  consumer %d finished, %ld items\n", w-&gt;id, my_items);
+    <span class="kw">return</span> NULL;
+}
+
+<span class="cm">/* in main */</span>
+<span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; PRODUCERS; i++) pthread_join(pt[i], NULL);
+queue_close(&amp;q);  <span class="cm">/* now the consumers end */</span>
+<span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; CONSUMERS; i++) pthread_join(ct[i], NULL);</pre>
+          <ul class="ds-deck__small c41-gap">
+            <li>Her iş parçacığı kendi <code>Worker</code> nesnesini alır: <code>cw[i]</code>, <code>pw[i]</code>; döngü değişkeninin adresi geçirilmez.</li>
+            <li><code>_Thread_local long my_items</code>: her iş parçacığının kendi sayacı. Toplamlar ise <code>atomic_long</code>.</li>
+            <li>Kuyruk, üreticiler bittikten sonra kapatılır; tüketiciler kuyruğu boşaltınca <code>false</code> alıp çıkar.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Programın Çıktısı" data-section="Çözümlü Örnek">
+          <p class="ds-deck__kicker">Çözümlü Örnek</p>
+          <h2>Programın Çıktısı</h2>
+<pre class="c41-con c41-sm">== 1. three counters, one loop, four threads ==
+  expected          : 800000
+  racy (unprotected): 799734  &lt;-- updates lost
+  atomic            : 800000
+  mutex-protected   : 800000
+  the racy result varies between runs; that is what UB looks like
+
+== 2. producer-consumer with a bounded queue ==
+  producer 1 finished, 2000 items (thread-local count)
+  producer 2 finished, 2000 items (thread-local count)
+  producer 0 finished, 2000 items (thread-local count)
+  consumer 1 finished, 3162 items
+  consumer 0 finished, 2838 items
+  produced 6000, consumed 6000, checksum 287881, 0.034 s
+  queue capacity was 8, so producers blocked whenever
+  consumers fell behind — that is back-pressure, for free
+
+== 3. reentrancy ==
+  localtime_r : 23&#58;45&#58;17
+  localtime() returns a pointer to a shared static buffer;
+  two threads calling it would overwrite each other's result
+  strtok_r    : [alpha] [beta] [gamma]
+  the save pointer replaces strtok's hidden static state</pre>
+          <p class="ds-deck__foot">Gerçek çıktı (<code>zig cc</code>, Windows, winpthreads). Her çalıştırmada aynı kalanlar: 6000, 6000 ve 287881. Değişenler: yarışlı sayaç, iş parçacıklarının bitiş sırası, tüketicilerin paylaşımı ve süre.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Yarışı ThreadSanitizer Bulur" data-section="Çözümlü Örnek">
+          <p class="ds-deck__kicker">Çözümlü Örnek · Deney</p>
+          <h2>Yarışı ThreadSanitizer ile Bulmak</h2>
+<pre>gcc -std=c17 -Wall -Wextra -g -pthread -fsanitize=thread -o concurrent_tsan concurrent.c
+./concurrent_tsan</pre>
+<pre class="c41-con c41-gap">WARNING: ThreadSanitizer: data race (pid=12345)
+  Write of size 8 at 0x55a... by thread T2:
+    #0 bump_all concurrent.c:29
+
+  Previous write of size 8 at 0x55a... by thread T1:
+    #0 bump_all concurrent.c:29
+
+  Location is global 'racy_counter' of size 8</pre>
+          <ul class="ds-deck__small c41-gap">
+            <li>Rapor değişkeni, iki iş parçacığını ve satırı belirtir.</li>
+            <li>O çalıştırmada kendini göstermemiş yarışları da bildirir; rastlantısal iç içe geçişe değil, <strong>eşzamanlamanın bulunup bulunmadığına</strong> bakar.</li>
+            <li>5 ila 15 kat yavaşlatır. AddressSanitizer ile birlikte kullanılamaz; ikisi ayrı derlemelerde çalıştırılır.</li>
+          </ul>
+          <p class="ds-deck__foot">Rapor ders notundan alınmıştır (Linux, GCC). ThreadSanitizer, sunumun doğrulandığı Windows derleyicisinde bulunmaz.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Yarışlı Sayaç On Kez" data-section="Çözümlü Örnek">
+          <p class="ds-deck__kicker">Çözümlü Örnek · Deney</p>
+          <h2>Yarışlı Sayacı On Kez Çalıştırmak</h2>
+<pre>for i in $(seq 10); do ./concurrent | grep 'racy'; done</pre>
+          <div class="c41-fig c41-gap">
+<svg class="ds-svg" viewBox="0 0 720 236" role="img" aria-label="Yarışlı sayacın on çalıştırmadaki değeri; hepsi beklenen 800.000'in altında" style="max-width:640px"><path class="grid" d="M200.0 8 L200.0 196"/><text class="lbl" x="200" y="214" text-anchor="middle">760.000</text><path class="grid" d="M320.0 8 L320.0 196"/><text class="lbl" x="320" y="214" text-anchor="middle">770.000</text><path class="grid" d="M440.0 8 L440.0 196"/><text class="lbl" x="440" y="214" text-anchor="middle">780.000</text><path class="grid" d="M560.0 8 L560.0 196"/><text class="lbl" x="560" y="214" text-anchor="middle">790.000</text><path class="grid" d="M680.0 8 L680.0 196"/><text class="lbl" x="680" y="214" text-anchor="middle">800.000</text><text class="lbl" x="40" y="22" text-anchor="end">1</text><text class="lbl c41-mono" x="150" y="22" text-anchor="end">798.866</text><path class="axis" d="M200 18 L666.4 18"/><circle class="c41-dotbad" cx="666.4" cy="18" r="5"/><text class="lbl" x="40" y="40" text-anchor="end">2</text><text class="lbl c41-mono" x="150" y="40" text-anchor="end">799.409</text><path class="axis" d="M200 36 L672.9 36"/><circle class="c41-dotbad" cx="672.9" cy="36" r="5"/><text class="lbl" x="40" y="58" text-anchor="end">3</text><text class="lbl c41-mono" x="150" y="58" text-anchor="end">799.881</text><path class="axis" d="M200 54 L678.6 54"/><circle class="c41-dotbad" cx="678.6" cy="54" r="5"/><text class="lbl" x="40" y="76" text-anchor="end">4</text><text class="lbl c41-mono" x="150" y="76" text-anchor="end">799.493</text><path class="axis" d="M200 72 L673.9 72"/><circle class="c41-dotbad" cx="673.9" cy="72" r="5"/><text class="lbl" x="40" y="94" text-anchor="end">5</text><text class="lbl c41-mono" x="150" y="94" text-anchor="end">799.378</text><path class="axis" d="M200 90 L672.5 90"/><circle class="c41-dotbad" cx="672.5" cy="90" r="5"/><text class="lbl" x="40" y="112" text-anchor="end">6</text><text class="lbl c41-mono" x="150" y="112" text-anchor="end">796.208</text><path class="axis" d="M200 108 L634.5 108"/><circle class="c41-dotbad" cx="634.5" cy="108" r="5"/><text class="lbl" x="40" y="130" text-anchor="end">7</text><text class="lbl c41-mono" x="150" y="130" text-anchor="end">799.961</text><path class="axis" d="M200 126 L679.5 126"/><circle class="c41-dotbad" cx="679.5" cy="126" r="5"/><text class="lbl" x="40" y="148" text-anchor="end">8</text><text class="lbl c41-mono" x="150" y="148" text-anchor="end">799.526</text><path class="axis" d="M200 144 L674.3 144"/><circle class="c41-dotbad" cx="674.3" cy="144" r="5"/><text class="lbl" x="40" y="166" text-anchor="end">9</text><text class="lbl c41-mono" x="150" y="166" text-anchor="end">799.796</text><path class="axis" d="M200 162 L677.6 162"/><circle class="c41-dotbad" cx="677.6" cy="162" r="5"/><text class="lbl" x="40" y="184" text-anchor="end">10</text><text class="lbl c41-mono" x="150" y="184" text-anchor="end">770.238</text><path class="axis" d="M200 180 L322.9 180"/><circle class="c41-dotbad" cx="322.9" cy="180" r="5"/><path class="line" d="M680 6 L680 198"/><text class="lbl c41-goodt" x="680" y="232" text-anchor="middle">beklenen 800.000</text></svg>
+          </div>
+          <ul class="ds-deck__small">
+            <li>On farklı sayı, hepsi 800.000'in altında. Her kayıp güncelleme, bir iş parçacığının depolamasının bir başkasınınkinin üzerine yazmasıdır.</li>
+            <li>Düşük çekişmede yarışlı sayaç bazen <strong>tam doğru</strong> sonuç verir; bu tür hataların üretime ulaşmasının nedeni budur.</li>
+          </ul>
+          <p class="ds-deck__foot">Değerler bu sunum için 12 çekirdekli bir Windows makinesinde <code>zig cc</code> ile derlenen programın on çalıştırmasından alındı.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Deney: Kilitlenme ve if" data-section="Çözümlü Örnek">
+          <p class="ds-deck__kicker">Çözümlü Örnek · Deney</p>
+          <h2>Bilerek Bozmak: Kilitlenme ve <code>if</code></h2>
+          <p class="c41-lbl">Ters sırayla kilitleyen iki fonksiyon</p>
+<pre class="c41-sm"><span class="kw">static</span> pthread_mutex_t a = PTHREAD_MUTEX_INITIALIZER;
+<span class="kw">static</span> pthread_mutex_t b = PTHREAD_MUTEX_INITIALIZER;
+
+<span class="kw">static</span> <span class="kw">void</span> *ab(<span class="kw">void</span> *_) { (<span class="kw">void</span>)_;
+    pthread_mutex_lock(&amp;a); sleep(1); pthread_mutex_lock(&amp;b);
+    pthread_mutex_unlock(&amp;b); pthread_mutex_unlock(&amp;a); <span class="kw">return</span> NULL; }
+
+<span class="kw">static</span> <span class="kw">void</span> *ba(<span class="kw">void</span> *_) { (<span class="kw">void</span>)_;
+    pthread_mutex_lock(&amp;b); sleep(1); pthread_mutex_lock(&amp;a);
+    pthread_mutex_unlock(&amp;a); pthread_mutex_unlock(&amp;b); <span class="kw">return</span> NULL; }</pre>
+          <div class="ds-deck__two c41-two2 c41-gap">
+<pre class="c41-sm">gdb -p $(pgrep concurrent)
+(gdb) thread apply all bt</pre>
+            <ul class="ds-deck__small">
+              <li>Program hiçbir ileti vermeden takılır; <code>gdb</code> iki iş parçacığını da <code>pthread_mutex_lock</code> içinde gösterir.</li>
+              <li>İki fonksiyon da önce <code>a</code>'yı, sonra <code>b</code>'yi kilitlerse kilitlenme imkânsız hâle gelir.</li>
+            </ul>
+          </div>
+          <p class="ds-deck__small c41-gap"><code>queue_pop</code>'taki <code>while</code>, <code>if</code> yapılırsa program çoğunlukla yine çalışır; ara sıra bir tüketici boş kuyruğu kapanma sanıp erken çıkar. İkisi de çıkarsa üreticiler dolu kuyrukta sonsuza dek bloke olur.</p>
+          <div class="ds-deck__callout">Eşzamanlılık hataları böyledir: neredeyse her zaman doğru çalışır, nadiren yanlış sonuç verir ve istendiğinde yeniden üretilemez. Kurallar bu yüzden sınanmak yerine <b>koşulsuz</b> uygulanır.</div>
+        </section>
+
+        <!-- ============ SIK YAPILAN HATALAR ============ -->
+        <section class="ds-deck__slide" data-title="Sık Yapılan Hatalar" data-section="Sık Yapılan Hatalar">
+          <p class="ds-deck__kicker">Sık Yapılan Hatalar</p>
+          <h2>Sık Yapılan Hatalar</h2>
+          <table class="ds-deck__table c41-tbl ds-deck__small">
+            <thead><tr><th>Hata</th><th>Ne olur</th><th>Çözüm</th></tr></thead>
+            <tbody>
+              <tr><td>Bir değişkeni kilitsiz paylaşmak</td><td>Veri yarışı; tanımsız davranış</td><td>Mutex ya da atomik bir tür</td></tr>
+              <tr><td>Eşzamanlama olarak <code>volatile</code></td><td>Hâlâ bir yarış</td><td><code>&lt;stdatomic.h&gt;</code> ya da mutex</td></tr>
+              <tr><td><code>cond_wait</code> çevresinde <code>if</code></td><td>Sahte uyanmada ilerler</td><td>Koşul üzerinde döngü</td></tr>
+              <tr><td>İki mutex'i farklı sıralarla kilitlemek</td><td>Sessiz kilitlenme</td><td>Genel bir kilit sıralaması</td></tr>
+              <tr><td>Kilit tutarken dönmek</td><td>Kalıcı olarak kilitli kalır</td><td>Tek çıkış ya da her yolda açmak</td></tr>
+              <tr><td>Döngüden <code>&amp;i</code> geçirmek</td><td>Her iş parçacığı aynı değişen değeri görür</td><td>Her birine kendi nesnesi</td></tr>
+              <tr><td>İş parçacıklarından <code>strtok</code>, <code>localtime</code></td><td>Birbirinin durumunu bozar</td><td><code>_r</code> türevleri</td></tr>
+              <tr><td>Nedensiz gevşek bellek sıralaması</td><td>x86'da çalışır, ARM'da bozulur</td><td>Ardışık tutarlılık (varsayılan)</td></tr>
+              <tr><td>Beklememek (join) ya da ayırmamak (detach)</td><td>Kaynak sızıntısı</td><td><code>pthread_join</code> / <code>pthread_detach</code></td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <!-- ============ KENDİN DENE ============ -->
+        <section class="ds-deck__slide" data-title="Kendin Dene: Kilitli Toplam" data-section="Kendin Dene">
+          <p class="ds-deck__kicker">Kendin Dene</p>
+          <h2>Kendin Dene: Kilitli Toplam</h2>
+          <div class="ds-deck__two c41-two">
+<pre class="c41-sm"><span class="kw">static</span> <span class="kw">long</span> total = 0;
+<span class="kw">static</span> pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
+
+<span class="kw">static</span> <span class="kw">void</span> *add(<span class="kw">void</span> *arg)
+{
+    <span class="kw">int</span> n = *(<span class="kw">int</span> *)arg;
+    <span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; n; i++) {
+        pthread_mutex_lock(&amp;lock);
+        total++;
+        pthread_mutex_unlock(&amp;lock);
+    }
+    <span class="kw">return</span> NULL;
+}
+
+<span class="kw">int</span> main(<span class="kw">void</span>)
+{
+    pthread_t t[3];
+    <span class="kw">int</span> counts[3] = { 1000, 2000, 3000 };
+    <span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; 3; i++)
+        pthread_create(&amp;t[i], NULL, add, &amp;counts[i]);
+    <span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; 3; i++)
+        pthread_join(t[i], NULL);
+    printf("total = %ld\n", total);
+    <span class="kw">return</span> 0;
+}</pre>
+            <div>
+            <ol class="ds-deck__small">
+              <li>Program ne yazar? Her çalıştırmada aynı mı?</li>
+              <li>Kilit satırları silinirse ne söylenebilir?</li>
+              <li>Burada <code>&amp;counts[i]</code> geçirmek neden doğru, <code>&amp;i</code> geçirmek neden yanlış?</li>
+            </ol>
+              <details class="ds-deck__answers">
+                <summary>Cevapları göster</summary>
+                <ol>
+                  <li><code>total = 6000</code>, her çalıştırmada. Her artırım kilit altında yapılır; hiçbir güncelleme kaybolmaz.</li>
+                  <li>Veri yarışı olur, yani tanımsız davranış. Sonuç çoğunlukla 6000'den küçük çıkar, bazen de tam 6000; bir sonuç garanti edilmez.</li>
+                  <li><code>counts[i]</code> her iş parçacığına ait ayrı bir nesnedir ve <code>main</code> bekleyene kadar yaşar. <code>i</code> ise sürekli değişir; iş parçacığı onu okuduğunda değer çoktan ilerlemiş olabilir.</li>
+                </ol>
+              </details>
+            </div>
+          </div>
+          <p class="ds-deck__foot">Program (başında <code>#include &lt;stdio.h&gt;</code> ve <code>&lt;pthread.h&gt;</code> ile) <code>zig cc -std=c17 -Wall -Wextra -pthread</code> ile derlenip çalıştırıldı.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Kendin Dene: _Thread_local" data-section="Kendin Dene">
+          <p class="ds-deck__kicker">Kendin Dene</p>
+          <h2>Kendin Dene: Kimin Kopyası?</h2>
+          <div class="ds-deck__two c41-two">
+<pre class="c41-sm"><span class="kw">#include</span> &lt;stdio.h&gt;
+<span class="kw">#include</span> &lt;pthread.h&gt;
+
+<span class="kw">_Thread_local</span> <span class="kw">int</span> calls = 0;
+
+<span class="kw">static</span> <span class="kw">void</span> *work(<span class="kw">void</span> *arg)
+{
+    <span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; *(<span class="kw">int</span> *)arg; i++)
+        calls++;
+    printf("worker: calls = %d\n", calls);
+    <span class="kw">return</span> NULL;
+}
+
+<span class="kw">int</span> main(<span class="kw">void</span>)
+{
+    <span class="kw">int</span> n = 5;
+    pthread_t t;
+    calls = 100;
+    pthread_create(&amp;t, NULL, work, &amp;n);
+    pthread_join(t, NULL);
+    printf("main:   calls = %d\n", calls);
+    <span class="kw">return</span> 0;
+}</pre>
+            <div>
+            <ol class="ds-deck__small">
+              <li>Program hangi iki satırı yazar?</li>
+              <li><code>_Thread_local</code> silinirse çıktı ne olur?</li>
+              <li>İkinci durumda <code>calls++</code> neden yine de güvenlidir?</li>
+            </ol>
+              <details class="ds-deck__answers">
+                <summary>Cevapları göster</summary>
+                <ol>
+                  <li><code>worker: calls = 5</code> ve <code>main:   calls = 100</code>. İş parçacığı kendi kopyasıyla başlar (başlangıç değeri 0); <code>main</code>'in kopyası 100'de kalır.</li>
+                  <li>Tek bir paylaşılan değişken olur: <code>worker: calls = 105</code> ve <code>main:   calls = 105</code>.</li>
+                  <li>Aynı anda yalnızca bir iş parçacığı erişir: <code>main</code> yazmasını <code>pthread_create</code>'ten önce yapar ve okumasını <code>pthread_join</code>'den sonra yapar. Oluşturma ve bekleme de sıralamayı kuran eşzamanlama noktalarıdır.</li>
+                </ol>
+              </details>
+            </div>
+          </div>
+          <p class="ds-deck__foot">İki sürüm de <code>zig cc</code> ile derlenip çalıştırıldı.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Kendin Dene: Kavramlar" data-section="Kendin Dene">
+          <p class="ds-deck__kicker">Kendin Dene</p>
+          <h2>Kendin Dene: Kavramlar</h2>
+          <ol class="ds-deck__small">
+            <li><code>volatile</code> neden <code>counter++</code> işlemini iş parçacığı güvenli yapmaz?</li>
+            <li>Üç iş parçacığı sırasıyla (A, B), (B, C) ve (C, A) kilitlerini alıyor. Kilitlenme olabilir mi? Nasıl önlenir?</li>
+            <li>İki ilişkili sayaç (<code>head</code> ve <code>count</code>) iki ayrı atomik işlemle güncellenirse sorun ne olur?</li>
+            <li><code>_r</code> soneki ne anlama gelir ve bu fonksiyonlar neden vardır?</li>
+          </ol>
+          <details class="ds-deck__answers">
+            <summary>Cevapları göster</summary>
+            <ol>
+              <li>Yalnızca her okuma ve yazmanın belleğe dokunmasını zorlar. Artırım hâlâ yükle, topla, depola adımlarından oluşur ve başka bir iş parçacığı bunların arasına girebilir.</li>
+              <li>Evet: üçü de ilk kilidi aldıysa A → B → C → A biçiminde bir bekleme döngüsü oluşur. Önlem genel sıralamadır: üçüncü iş parçacığı da önce A'yı, sonra C'yi almalıdır.</li>
+              <li>İki işlemin arasında başka bir iş parçacığı tutarsız bir durum görebilir: <code>head</code> ilerlemiş, <code>count</code> henüz azalmamış. İki atomik işlem tek bir atomik işlem değildir; mutex gerekir.</li>
+              <li>Yeniden girişli: tamponu ya da durumu çağıran verir. Asıllar paylaşılan statik depolamaya işaretçi döndürür; iki iş parçacığı birbirinin sonucunun üzerine yazar.</li>
+            </ol>
+          </details>
+        </section>
+
+        <!-- ============ ÖZET ============ -->
+        <section class="ds-deck__slide" data-title="Özet" data-section="Özet">
+          <p class="ds-deck__kicker">Özet</p>
+          <h2>Özet</h2>
+          <ul>
+            <li>İş parçacıkları heap'i, global değişkenleri ve dosya tanımlayıcılarını paylaşır; her birinin <strong>kendi yığını</strong> vardır.</li>
+            <li>Eşzamanlamasız ortak erişim, en az biri yazıyorsa <strong>veri yarışıdır</strong>: tanımsız davranış. <code>volatile</code> bunu düzeltmez.</li>
+            <li><strong>Mutex</strong> karşılıklı dışlama ve görünürlük sağlar; kilitler her zaman aynı sırayla alınır.</li>
+            <li><code>pthread_cond_wait</code> her zaman bir <strong><code>while</code></strong> döngüsü içinde çağrılır.</li>
+            <li>Tek bir sayaç için <strong>atomik</strong> tür yeterlidir; ilişkili değerler için mutex gerekir. Varsayılan bellek sıralaması kullanılır.</li>
+            <li><code>_Thread_local</code> her iş parçacığına kopya verir; statik durum tutan fonksiyonların yerine <code>_r</code> türevleri kullanılır.</li>
+            <li>Yarışları <strong>ThreadSanitizer</strong> bulur; sınamak yetmez, çünkü hata seyrek görünür.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Kaynaklar" data-section="Özet">
+          <p class="ds-deck__kicker">Özet</p>
+          <h2>Kaynaklar</h2>
+          <ul>
+            <li>ISO/IEC 9899:2018, <em>Programming languages — C</em> (C17): 5.1.2.4 “Multi-threaded executions and data races”, 7.17 <code>&lt;stdatomic.h&gt;</code>, 7.26 <code>&lt;threads.h&gt;</code>.</li>
+            <li>B. W. Kernighan ve D. M. Ritchie, <em>The C Programming Language</em>, 2. baskı, Prentice Hall, 1988.</li>
+            <li>K. N. King, <em>C Programming: A Modern Approach</em>, 2. baskı, W. W. Norton, 2008.</li>
+            <li>cppreference.com, “Concurrency support library” ve “Memory model” sayfaları.</li>
+            <li>The Open Group Base Specifications (POSIX.1-2017), <code>pthread_create</code>, <code>pthread_mutex_lock</code>, <code>pthread_cond_wait</code>.</li>
+            <li>R. E. Bryant ve D. R. O'Hallaron, <em>Computer Systems: A Programmer's Perspective</em>, 3. baskı, Pearson, 2016 (Bölüm 12).</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide ds-deck__slide--title" data-title="Son" data-section="">
+          <h1>Son</h1>
+          <div class="ds-deck__subtitle">Hafta 41: Eşzamanlılık ve C Bellek Modeli</div>
+          <small>Sonraki sunum: <a href="Hafta_42_Usta_Isi_C_Kodu.html">Hafta 42: Usta İşi C Kodunu Okumak</a> · <a href="../Hafta_41_Eszamanlilik.html">Ders notu</a> · <a href="../Sozluk.html">Terim sözlüğü</a> · <a href="https://github.com/sercankulcu/programming-with-c/tree/main/week41_concurrency_and_the_c_memory_model">Haftanın kodu</a></small>
+        </section>
+
+      </div>
+
+      <div class="ds-deck__bar">
+        <button class="ds-deck__button" type="button" id="ds-deck-prev" aria-label="Önceki slayt">←</button>
+        <span class="ds-deck__counter" id="ds-deck-counter">1 / 1</span>
+        <button class="ds-deck__button" type="button" id="ds-deck-next" aria-label="Sonraki slayt">→</button>
+        <span class="ds-deck__section" id="ds-deck-section">Sercan KÜLCÜ, Tüm hakları saklıdır.</span>
+        <select class="ds-deck__select" id="ds-deck-jump" aria-label="Slayta git"></select>
+        <button class="ds-deck__button" type="button" id="ds-deck-full" aria-label="Tam ekran">⛶</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../slides/deck/deck.js"></script>

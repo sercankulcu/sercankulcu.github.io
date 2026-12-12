@@ -1,0 +1,705 @@
+---
+layout: without-sidebar
+title: "Week 54: Real-Time Operating Systems"
+permalink: /files/c/slides/Week_54_Real_Time_Operating_Systems.html
+excerpt: "Programming with C, Week 54 slides: the limit of the superloop, tasks and preemptive priority scheduling, queues, semaphores and mutexes, priority inversion and inheritance."
+lang: en
+hreflang:
+  tr: /files/c/sunumlar/Hafta_54_Gercek_Zamanli_Isletim_Sistemleri.html
+  en: /files/c/slides/Week_54_Real_Time_Operating_Systems.html
+seo_title: "Week 54: Real-Time Operating Systems · Programming with C Slides"
+og_image: https://sercankulcu.github.io/courses-pdfs/covers/programming-with-c.jpg
+resource: "Presentation"
+course:
+  name: "Programming with C"
+  url: "/teaching/programming-with-c/?lang=en"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="deck/deck.css">
+<style>
+.ds-deck .c54-mono { font-family: ui-monospace, Consolas, monospace; }
+.ds-deck .ds-svg .c54-use { fill: var(--ds-hot); stroke: var(--ds-accent); stroke-width: 2; }
+.ds-deck .ds-svg .c54-gap { fill: none; stroke: var(--ds-bad); stroke-width: 2; stroke-dasharray: 5 4; }
+.ds-deck .ds-svg .c54-pt { stroke: var(--ds-accent); stroke-width: 3; fill: none; }
+.ds-deck .ds-svg .c54-acc { fill: var(--ds-accent); font-weight: 700; }
+.ds-deck .ds-svg .c54-bar { fill: var(--ds-node); stroke: var(--ds-link); stroke-width: 1.5; }
+.ds-deck .ds-svg .c54-barhot { fill: var(--ds-hot); stroke: var(--ds-accent); stroke-width: 1.5; }
+.ds-deck .ds-svg .c54-s { fill: var(--ds-hot); stroke: var(--ds-accent); stroke-width: 1.5; }
+.ds-deck .ds-svg .c54-log { fill: var(--ds-surface-strong); stroke: var(--ds-muted); stroke-width: 1.5; }
+.ds-deck .ds-svg .c54-dash { fill: none; stroke: var(--ds-muted); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.ds-deck .ds-svg .c54-dashhot { fill: none; stroke: var(--ds-bad); stroke-width: 2.5; stroke-dasharray: 5 4; }
+.ds-deck .ds-svg .c54-want { stroke: var(--ds-muted); stroke-width: 1; stroke-dasharray: 2 3; fill: none; }
+.ds-deck .ds-svg .c54-now { stroke: var(--ds-accent); stroke-width: 2.5; fill: none; }
+.ds-deck .ds-svg .c54-sm { font-size: 13px; }
+.ds-deck .ds-deck__slide pre.c54-con { border-style: dashed; background: var(--ds-surface-strong); font-size: 13px; line-height: 1.4; white-space: pre-wrap; }
+.ds-deck .ds-deck__slide pre.c54-sm { font-size: 12.5px; line-height: 1.38; }
+.ds-deck .ds-deck__slide pre.c54-wrap { white-space: pre-wrap; }
+.ds-deck .ds-deck__slide pre.c54-xs { font-size: 11.5px; line-height: 1.32; }
+.ds-deck .c54-lbl { margin: 0 0 3px; color: var(--ds-muted); font-size: 12.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.ds-deck .c54-lbl code { text-transform: none; letter-spacing: 0; }
+.ds-deck .c54-gap { margin-top: 10px; }
+.ds-deck .c54-fig { display: flex; justify-content: center; margin: 6px 0 4px; }
+.ds-deck .c54-fig svg { width: 100%; height: auto; }
+.ds-deck .c54-steps .ds-deck__step { text-align: center; }
+.ds-deck .c54-steps .ds-deck__step svg { display: block; margin: 0 auto; width: 100%; height: auto; }
+.ds-deck .ds-deck__card.c54-c { padding: 9px 12px; font-size: 15px; }
+.ds-deck .ds-deck__card.c54-c pre { margin-top: 6px; padding: 6px 8px; font-size: 13px; }
+.ds-deck .c54-two { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+.ds-deck .c54-two2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.ds-deck .c54-tbl td:first-child { white-space: nowrap; }
+.ds-deck .c54-tbl { font-size: 15px; }
+.ds-deck .c54-ok { color: var(--ds-good); font-weight: 700; }
+.ds-deck .c54-no { color: var(--ds-bad); font-weight: 700; }
+.ds-deck .ds-trace.c54-side { grid-template-columns: minmax(0, var(--c54-cw, 505px)) minmax(0, 1fr); column-gap: 12px; row-gap: 8px; }
+.ds-deck .c54-side > .ds-deck__steps { grid-column: 2; grid-row: 1; }
+.ds-deck .c54-side > pre.ds-trace__code { grid-column: 1; grid-row: 1 / span 2; font-size: 12px; }
+.ds-deck .c54-side > .c54-colR { grid-column: 2; grid-row: 2; }
+.ds-deck .c54-side .ds-deck__step svg { display: block; margin: 0 auto; width: 100%; height: auto; }
+.ds-deck .c54-side .ds-deck__stepnote { font-size: 14.5px; min-height: 66px; }
+.ds-deck.is-fluid .c54-side > * { grid-column: auto; grid-row: auto; }
+.ds-deck .ds-trace.c54-wide { grid-template-columns: minmax(0, 1fr) 148px; row-gap: 6px; }
+.ds-deck .c54-wide > .ds-deck__steps .ds-deck__step.is-on { display: flex; align-items: center; gap: 12px; text-align: left; }
+.ds-deck .c54-wide > .ds-deck__steps .ds-deck__step svg { flex: none; width: 270px; height: auto; margin: 0; }
+.ds-deck .c54-wide .ds-deck__stepnote { text-align: left; font-size: 14.5px; min-height: 0; margin: 0; }
+.ds-deck .c54-wide pre.ds-trace__code { font-size: 11.5px; line-height: 1.35; }
+.ds-deck .c54-wide .ds-trace__var { font-size: 12.5px; }
+</style>
+
+<div class="ds-deck" id="ds-deck" lang="en">
+  <div class="ds-deck__screen" id="ds-deck-screen" tabindex="0" aria-roledescription="slide deck" aria-label="Week 54: Real-Time Operating Systems slides">
+    <div class="ds-deck__stage" id="ds-deck-stage">
+      <div class="ds-deck__progress" aria-hidden="true"><span id="ds-deck-progress"></span></div>
+
+      <div class="ds-deck__viewport" aria-live="polite">
+
+        <!-- ============ TITLE ============ -->
+        <section class="ds-deck__slide ds-deck__slide--title" data-title="Week 54: Real-Time Operating Systems" data-section="">
+          <h1>Week 54: Real-Time Operating Systems</h1>
+          <div class="ds-deck__subtitle">Programming with C</div>
+          <div class="ds-deck__agenda" aria-label="Contents of the week">
+            <span>The superloop</span><span>Tasks</span><span>Scheduling</span>
+            <span>Queues and mutexes</span><span>Priority inversion</span><span>Choosing a design</span>
+          </div>
+          <small>Sercan KÜLCÜ · Giresun University</small>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Learning Outcomes" data-section="Introduction">
+          <p class="ds-deck__kicker">Introduction</p>
+          <h2>Learning Outcomes</h2>
+          <p class="ds-deck__small">An RTOS gives each job its own stack and lets a scheduler decide. That solves the superloop's problem and brings back every concurrency hazard of week 41, on a machine with no memory protection.</p>
+          <div class="ds-deck__grid ds-deck__grid--2">
+            <div class="ds-deck__card"><strong>Superloop</strong><p>Say what a superloop guarantees and where it fails.</p></div>
+            <div class="ds-deck__card"><strong>Tasks</strong><p>Create tasks and reason about preemptive priority scheduling.</p></div>
+            <div class="ds-deck__card"><strong>Communication</strong><p>Communicate between tasks with queues and semaphores rather than shared globals.</p></div>
+            <div class="ds-deck__card"><strong>Inversion</strong><p>Recognize priority inversion and explain how inheritance fixes it.</p></div>
+            <div class="ds-deck__card"><strong>Choice</strong><p>Choose between a superloop, an RTOS, and an event loop with a reason.</p></div>
+            <div class="ds-deck__card"><strong>Code</strong><p>This week's programs and experiments: the <a href="https://github.com/sercankulcu/programming-with-c/tree/main/week54_real_time_operating_systems">week54 folder</a> (with a Makefile).</p></div>
+          </div>
+        </section>
+
+        <!-- ============ THE SUPERLOOP ============ -->
+        <section class="ds-deck__slide" data-title="The Superloop" data-section="The Superloop">
+          <p class="ds-deck__kicker">The Superloop</p>
+          <h2>The Superloop</h2>
+<pre><span class="kw">int</span> main(<span class="kw">void</span>)
+{
+    init();
+    <span class="kw">for</span> (;;) {
+        read_sensors();       <span class="cm">/*  2 ms */</span>
+        update_control();     <span class="cm">/*  1 ms */</span>
+        log_to_flash();       <span class="cm">/* 50 ms — the problem */</span>
+        handle_ui();          <span class="cm">/*  1 ms */</span>
+    }
+}</pre>
+          <ul class="c54-gap">
+            <li>Everything runs in <strong>one sequence at one priority</strong>.</li>
+            <li>Trivially easy to reason about: no races, no stack per task, no scheduler.</li>
+            <li>It is the right design for most small devices.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="The Limit of the Superloop" data-section="The Superloop">
+          <p class="ds-deck__kicker">The Superloop</p>
+          <h2>Its Limit: Response Time</h2>
+          <div class="c54-fig"><svg class="ds-svg" viewBox="0 0 700 144" role="img" aria-label="Superloop timeline: read 2 ms, control 1 ms, log 50 ms, UI 1 ms; the sensor is read every 54 ms although it should be read every 10 ms" style="max-width:700px"><rect class="c54-s" x="20" y="40" width="11.2" height="34" rx="2"/><rect class="box" x="31.2" y="40" width="5.6" height="34" rx="2"/><rect class="c54-log" x="36.8" y="40" width="280" height="34" rx="2"/><text class="lbl c54-mono" x="176.8" y="62" text-anchor="middle">log_to_flash() 50 ms</text><rect class="box" x="316.8" y="40" width="5.6" height="34" rx="2"/><rect class="c54-s" x="322.4" y="40" width="11.2" height="34" rx="2"/><rect class="box" x="333.6" y="40" width="5.6" height="34" rx="2"/><rect class="c54-log" x="339.2" y="40" width="280" height="34" rx="2"/><text class="lbl c54-mono" x="479.2" y="62" text-anchor="middle">log_to_flash() 50 ms</text><rect class="box" x="619.2" y="40" width="5.6" height="34" rx="2"/><rect class="c54-s" x="624.8" y="40" width="11.2" height="34" rx="2"/><path class="c54-want" d="M20 30 L20 84"/><path class="c54-want" d="M76 30 L76 84"/><path class="c54-want" d="M132 30 L132 84"/><path class="c54-want" d="M188 30 L188 84"/><path class="c54-want" d="M244 30 L244 84"/><path class="c54-want" d="M300 30 L300 84"/><path class="c54-want" d="M356 30 L356 84"/><path class="c54-want" d="M412 30 L412 84"/><path class="c54-want" d="M468 30 L468 84"/><path class="c54-want" d="M524 30 L524 84"/><path class="c54-want" d="M580 30 L580 84"/><path class="c54-want" d="M636 30 L636 84"/><text class="lbl" x="20" y="22" text-anchor="start">wanted: every 10 ms</text><text class="lbl c54-mono" x="25" y="100" text-anchor="middle">0</text><text class="lbl c54-mono" x="327.4" y="100" text-anchor="middle">54</text><text class="lbl c54-mono" x="629.8" y="100" text-anchor="middle">108</text><path class="axis" d="M26 112 L26 118 L328.4 118 L328.4 112"/><text class="txt c54-acc" x="177.2" y="136" text-anchor="middle">54 ms between reads</text></svg></div>
+          <p class="ds-deck__small"><code>read_sensors</code> runs once every 54 ms, not every 10, because the flash write is in front of it. The response time of every task is the <strong>sum of all the others</strong>; one slow function degrades the whole system.</p>
+          <div class="ds-deck__grid ds-deck__grid--2 c54-gap">
+            <div class="ds-deck__card c54-c"><span class="ds-deck__tag">Way out 1</span><strong>A state machine</strong>Break the long operation into steps that yield each iteration: week 47's technique, on a microcontroller.</div>
+            <div class="ds-deck__card c54-c"><span class="ds-deck__tag">Way out 2</span><strong>An interrupt</strong>Move the work into an interrupt; this only works when the work is short.</div>
+          </div>
+          <p class="ds-deck__foot">When neither is enough, a scheduler is the answer.</p>
+        </section>
+
+        <!-- ============ TASKS ============ -->
+        <section class="ds-deck__slide" data-title="A Task" data-section="Tasks">
+          <p class="ds-deck__kicker">Tasks</p>
+          <h2>A Task: Its Own Stack, Its Own Loop</h2>
+<pre class="c54-sm"><span class="kw">void</span> sensor_task(<span class="kw">void</span> *arg)
+{
+    <span class="kw">for</span> (;;) {                                  <span class="cm">/* a task never returns */</span>
+        read_sensors();
+        vTaskDelay(pdMS_TO_TICKS(10));          <span class="cm">/* yields the processor */</span>
+    }
+}
+
+xTaskCreate(sensor_task, "sensor", 256, <span class="kw">NULL</span>, 3, <span class="kw">NULL</span>);
+<span class="cm">/*                        name    stack  arg  priority  handle */</span>
+vTaskStartScheduler();                          <span class="cm">/* never returns */</span></pre>
+          <ul class="ds-deck__small c54-gap">
+            <li>A preemptive scheduler interrupts a running task the instant a higher-priority one becomes ready.</li>
+            <li>FreeRTOS is used here: the most widely deployed, and it runs under QEMU. Zephyr, ThreadX and RT-Thread differ in spelling, not in concept.</li>
+            <li>Every task needs its own stack. Ten tasks with 512-byte stacks use <strong>5 KB</strong> before doing anything. Too small, and a task overflows into its neighbor <strong>silently</strong>: there is no MMU.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Task States" data-section="Tasks">
+          <p class="ds-deck__kicker">Tasks</p>
+          <h2>Task States</h2>
+          <div class="c54-fig"><svg class="ds-svg" viewBox="0 0 730 220" role="img" aria-label="FreeRTOS task states: Ready, Running, Blocked and Suspended, with the transitions between them" style="max-width:700px"><rect class="box" x="20" y="30" width="150" height="48" rx="10"/><text class="txt" x="95" y="60" text-anchor="middle">Ready</text><rect class="c54-s" x="290" y="30" width="150" height="48" rx="10"/><text class="txt" x="365" y="60" text-anchor="middle">Running</text><rect class="box" x="560" y="30" width="150" height="48" rx="10"/><text class="txt" x="635" y="60" text-anchor="middle">Blocked</text><rect class="box-empty" x="290" y="168" width="150" height="44" rx="10"/><text class="txt" x="365" y="196" text-anchor="middle">Suspended</text><path class="line" d="M172 44 L280.0 44.0"/><polygon class="ah" points="288,44 280.0,48.5 280.0,39.5"/><text class="lbl" x="230" y="36" text-anchor="middle">scheduled</text><path class="line" d="M288 66 L180.0 66.0"/><polygon class="ah" points="172,66 180.0,61.5 180.0,70.5"/><text class="lbl" x="230" y="84" text-anchor="middle">preempted</text><path class="line" d="M442 54 L550.0 54.0"/><polygon class="ah" points="558,54 550.0,58.5 550.0,49.5"/><text class="lbl" x="500" y="22" text-anchor="middle">waits: queue, semaphore, delay</text><path class="line" d="M635 80 L635 128 L95 128 L95 88"/><polygon class="ah" points="95,80 90.5,89 99.5,89"/><text class="lbl" x="530" y="146" text-anchor="middle">event or timeout</text><path class="line" d="M400 80 L400.0 158.0"/><polygon class="ah" points="400,166 395.5,158.0 404.5,158.0"/><text class="lbl c54-mono" x="408" y="108" text-anchor="start">vTaskSuspend</text><path class="line" d="M288 196 L60 196 L60 88"/><polygon class="ah" points="60,80 55.5,89 64.5,89"/><text class="lbl c54-mono" x="180" y="188" text-anchor="middle">vTaskResume</text></svg></div>
+          <table class="ds-deck__table c54-tbl">
+            <tbody>
+              <tr><td>Running</td><td>Executing now; one per core</td></tr>
+              <tr><td>Ready</td><td>Could run; a task of higher or equal priority is running</td></tr>
+              <tr><td>Blocked</td><td>Waiting for a queue, a semaphore, or a delay</td></tr>
+              <tr><td>Suspended</td><td>Explicitly stopped</td></tr>
+            </tbody>
+          </table>
+          <div class="ds-deck__callout">A <b>blocked task costs nothing</b>: it is not scheduled and uses no cycles, which lets the processor sleep. A task that polls in a loop instead of blocking defeats the design.</div>
+        </section>
+
+        <!-- ============ SCHEDULING ============ -->
+        <section class="ds-deck__slide" data-title="Scheduling Policies" data-section="Scheduling">
+          <p class="ds-deck__kicker">Scheduling</p>
+          <h2>Scheduling Policies</h2>
+          <table class="ds-deck__table c54-tbl">
+            <thead><tr><th>Policy</th><th>Behavior</th></tr></thead>
+            <tbody>
+              <tr><td>Preemptive priority</td><td>The highest-priority ready task runs. The default, and what “real-time” means.</td></tr>
+              <tr><td>Round robin</td><td>Equal-priority tasks share time slices.</td></tr>
+              <tr><td>Cooperative</td><td>A task runs until it yields. Predictable; one bad task hangs everything.</td></tr>
+            </tbody>
+          </table>
+          <div class="ds-deck__callout c54-gap"><b>“Real-time” means predictable, not fast.</b> A system that responds within 10 ms every single time is real-time. One that usually responds in 1 ms and occasionally takes 50 is not.</div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="A Preemptive Schedule" data-section="Scheduling">
+          <p class="ds-deck__kicker">Scheduling · Step by step</p>
+          <h2>A Preemptive Priority Schedule</h2>
+          <p class="ds-deck__small">The worked example's three tasks: <code>sensor</code> (priority 4, every 10 ticks, 2 ticks of work), <code>control</code> (3, 1 tick), <code>log</code> (1, a 50-tick write).</p>
+          <div class="ds-deck__steps c54-steps">
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 152" role="img" aria-label="Preemptive priority schedule of the sensor, control and log tasks over 30 ticks" style="max-width:700px"><text class="txt c54-mono" x="110" y="46" text-anchor="end">sensor (4)</text><path class="grid" d="M120 41 L690 41"/><text class="txt c54-mono" x="110" y="86" text-anchor="end">control (3)</text><path class="grid" d="M120 81 L690 81"/><text class="txt c54-mono" x="110" y="126" text-anchor="end">log (1)</text><path class="grid" d="M120 121 L690 121"/><rect class="c54-s" x="120" y="28" width="38" height="26" rx="3"/><text class="lbl c54-mono" x="120" y="16" text-anchor="middle">0</text><path class="c54-want" d="M120 22 L120 146"/><text class="lbl c54-mono" x="310" y="16" text-anchor="middle">10</text><path class="c54-want" d="M310 22 L310 146"/><text class="lbl c54-mono" x="500" y="16" text-anchor="middle">20</text><path class="c54-want" d="M500 22 L500 146"/><text class="lbl c54-mono" x="690" y="16" text-anchor="middle">30</text><path class="c54-want" d="M690 22 L690 146"/><path class="c54-now" d="M158 20 L158 148"/><text class="lbl" x="698" y="16" text-anchor="start">tick</text></svg><p class="ds-deck__stepnote">Tick 0: <code>control</code> and <code>log</code> are blocked on empty queues. <code>sensor</code> runs, sends a <code>Reading</code> to the queue and works for 2 ticks.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 152" role="img" aria-label="Preemptive priority schedule of the sensor, control and log tasks over 30 ticks" style="max-width:700px"><text class="txt c54-mono" x="110" y="46" text-anchor="end">sensor (4)</text><path class="grid" d="M120 41 L690 41"/><text class="txt c54-mono" x="110" y="86" text-anchor="end">control (3)</text><path class="grid" d="M120 81 L690 81"/><text class="txt c54-mono" x="110" y="126" text-anchor="end">log (1)</text><path class="grid" d="M120 121 L690 121"/><rect class="c54-s" x="120" y="28" width="38" height="26" rx="3"/><rect class="box" x="158" y="68" width="19" height="26" rx="3"/><text class="lbl c54-mono" x="120" y="16" text-anchor="middle">0</text><path class="c54-want" d="M120 22 L120 146"/><text class="lbl c54-mono" x="310" y="16" text-anchor="middle">10</text><path class="c54-want" d="M310 22 L310 146"/><text class="lbl c54-mono" x="500" y="16" text-anchor="middle">20</text><path class="c54-want" d="M500 22 L500 146"/><text class="lbl c54-mono" x="690" y="16" text-anchor="middle">30</text><path class="c54-want" d="M690 22 L690 146"/><path class="c54-now" d="M177 20 L177 148"/><text class="lbl" x="698" y="16" text-anchor="start">tick</text></svg><p class="ds-deck__stepnote"><code>sensor</code> blocks in <code>vTaskDelayUntil</code>. The queue unblocked <code>control</code>: it runs for 1 tick and passes the reading to the log queue.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 152" role="img" aria-label="Preemptive priority schedule of the sensor, control and log tasks over 30 ticks" style="max-width:700px"><text class="txt c54-mono" x="110" y="46" text-anchor="end">sensor (4)</text><path class="grid" d="M120 41 L690 41"/><text class="txt c54-mono" x="110" y="86" text-anchor="end">control (3)</text><path class="grid" d="M120 81 L690 81"/><text class="txt c54-mono" x="110" y="126" text-anchor="end">log (1)</text><path class="grid" d="M120 121 L690 121"/><rect class="c54-s" x="120" y="28" width="38" height="26" rx="3"/><rect class="box" x="158" y="68" width="19" height="26" rx="3"/><rect class="c54-log" x="177" y="108" width="133" height="26" rx="3"/><text class="lbl c54-mono" x="120" y="16" text-anchor="middle">0</text><path class="c54-want" d="M120 22 L120 146"/><text class="lbl c54-mono" x="310" y="16" text-anchor="middle">10</text><path class="c54-want" d="M310 22 L310 146"/><text class="lbl c54-mono" x="500" y="16" text-anchor="middle">20</text><path class="c54-want" d="M500 22 L500 146"/><text class="lbl c54-mono" x="690" y="16" text-anchor="middle">30</text><path class="c54-want" d="M690 22 L690 146"/><path class="c54-now" d="M310 20 L310 148"/><text class="lbl" x="698" y="16" text-anchor="start">tick</text></svg><p class="ds-deck__stepnote"><code>control</code> blocks on its empty queue. <code>log</code>, the only ready task, starts its long write.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 152" role="img" aria-label="Preemptive priority schedule of the sensor, control and log tasks over 30 ticks" style="max-width:700px"><text class="txt c54-mono" x="110" y="46" text-anchor="end">sensor (4)</text><path class="grid" d="M120 41 L690 41"/><text class="txt c54-mono" x="110" y="86" text-anchor="end">control (3)</text><path class="grid" d="M120 81 L690 81"/><text class="txt c54-mono" x="110" y="126" text-anchor="end">log (1)</text><path class="grid" d="M120 121 L690 121"/><rect class="c54-s" x="120" y="28" width="38" height="26" rx="3"/><rect class="box" x="158" y="68" width="19" height="26" rx="3"/><rect class="c54-log" x="177" y="108" width="133" height="26" rx="3"/><rect class="c54-s" x="310" y="28" width="38" height="26" rx="3"/><rect class="box" x="348" y="68" width="19" height="26" rx="3"/><text class="lbl c54-mono" x="120" y="16" text-anchor="middle">0</text><path class="c54-want" d="M120 22 L120 146"/><text class="lbl c54-mono" x="310" y="16" text-anchor="middle">10</text><path class="c54-want" d="M310 22 L310 146"/><text class="lbl c54-mono" x="500" y="16" text-anchor="middle">20</text><path class="c54-want" d="M500 22 L500 146"/><text class="lbl c54-mono" x="690" y="16" text-anchor="middle">30</text><path class="c54-want" d="M690 22 L690 146"/><path class="c54-now" d="M367 20 L367 148"/><text class="lbl" x="698" y="16" text-anchor="start">tick</text></svg><p class="ds-deck__stepnote">Tick 10: the sensor's period expires and it <b>preempts</b> <code>log</code> at once; then <code>control</code> runs. Samples are exactly 10 ticks apart.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 152" role="img" aria-label="Preemptive priority schedule of the sensor, control and log tasks over 30 ticks" style="max-width:700px"><text class="txt c54-mono" x="110" y="46" text-anchor="end">sensor (4)</text><path class="grid" d="M120 41 L690 41"/><text class="txt c54-mono" x="110" y="86" text-anchor="end">control (3)</text><path class="grid" d="M120 81 L690 81"/><text class="txt c54-mono" x="110" y="126" text-anchor="end">log (1)</text><path class="grid" d="M120 121 L690 121"/><rect class="c54-s" x="120" y="28" width="38" height="26" rx="3"/><rect class="box" x="158" y="68" width="19" height="26" rx="3"/><rect class="c54-log" x="177" y="108" width="133" height="26" rx="3"/><rect class="c54-s" x="310" y="28" width="38" height="26" rx="3"/><rect class="box" x="348" y="68" width="19" height="26" rx="3"/><rect class="c54-log" x="367" y="108" width="133" height="26" rx="3"/><rect class="c54-s" x="500" y="28" width="38" height="26" rx="3"/><rect class="box" x="538" y="68" width="19" height="26" rx="3"/><rect class="c54-log" x="557" y="108" width="133" height="26" rx="3"/><text class="lbl c54-mono" x="120" y="16" text-anchor="middle">0</text><path class="c54-want" d="M120 22 L120 146"/><text class="lbl c54-mono" x="310" y="16" text-anchor="middle">10</text><path class="c54-want" d="M310 22 L310 146"/><text class="lbl c54-mono" x="500" y="16" text-anchor="middle">20</text><path class="c54-want" d="M500 22 L500 146"/><text class="lbl c54-mono" x="690" y="16" text-anchor="middle">30</text><path class="c54-want" d="M690 22 L690 146"/><path class="c54-now" d="M690 20 L690 148"/><text class="lbl" x="698" y="16" text-anchor="start">tick</text></svg><p class="ds-deck__stepnote"><code>log</code> does its work in the gaps. The sensor never waits for it, so the worst gap stays 10 ticks.</p></div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Priorities and Starvation" data-section="Scheduling">
+          <p class="ds-deck__kicker">Scheduling</p>
+          <h2>Assigning Priorities</h2>
+          <div class="ds-deck__grid ds-deck__grid--2 ds-deck__grid--roomy">
+            <div class="ds-deck__card"><span class="ds-deck__tag">Rule</span><strong>By deadline, not by importance</strong>A task that must respond in 1 ms outranks one that must respond in 100 ms, even if the second does something more valuable. This is deadline-monotonic scheduling (rate-monotonic when each deadline equals the period), provably optimal for fixed priorities.</div>
+            <div class="ds-deck__card"><span class="ds-deck__tag">Failure</span><strong>Starvation</strong>A high-priority task that never blocks prevents every lower one from running at all. Every task must block on something: a delay, a queue, a semaphore.</div>
+          </div>
+        </section>
+
+        <!-- ============ COMMUNICATION ============ -->
+        <section class="ds-deck__slide" data-title="Queues" data-section="Communication">
+          <p class="ds-deck__kicker">Communication</p>
+          <h2>Queues Instead of Shared Globals</h2>
+<pre>QueueHandle_t q = xQueueCreate(10, <span class="kw">sizeof</span>(Reading));
+
+xQueueSend(q, &amp;reading, portMAX_DELAY);        <span class="cm">/* blocks if full  */</span>
+xQueueReceive(q, &amp;reading, portMAX_DELAY);     <span class="cm">/* blocks if empty */</span>
+
+xQueueSendFromISR(q, &amp;reading, &amp;woken);        <span class="cm">/* the ISR variant */</span></pre>
+          <ul class="ds-deck__small c54-gap">
+            <li>A shared global between tasks is week 41's data race, with no thread sanitizer available.</li>
+            <li>A queue <strong>copies</strong> the data, so ownership never crosses: the sender may reuse its buffer at once. It also lets the receiver block and sleep.</li>
+            <li>This is week 41's producer-consumer, with the mutex and condition variable inside the primitive.</li>
+          </ul>
+          <div class="ds-deck__callout">The <code>FromISR</code> suffix is not optional: the ordinary functions may block, and blocking inside an interrupt handler deadlocks the system.</div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Semaphores and Mutexes" data-section="Communication">
+          <p class="ds-deck__kicker">Communication</p>
+          <h2>Semaphores and Mutexes</h2>
+          <table class="ds-deck__table c54-tbl">
+            <thead><tr><th>Primitive</th><th>For</th></tr></thead>
+            <tbody>
+              <tr><td>Binary semaphore</td><td>Signaling: an ISR tells a task something happened</td></tr>
+              <tr><td>Counting semaphore</td><td>Managing N identical resources</td></tr>
+              <tr><td>Mutex</td><td>Protecting shared data; it has priority inheritance</td></tr>
+            </tbody>
+          </table>
+          <ul class="c54-gap">
+            <li>A mutex is not merely a binary semaphore with a different name.</li>
+            <li>It <strong>records its owner</strong>, which enables the inheritance mechanism of the next section.</li>
+            <li>It must be released by the task that took it.</li>
+          </ul>
+        </section>
+
+        <!-- ============ PRIORITY INVERSION ============ -->
+        <section class="ds-deck__slide" data-title="Priority Inversion" data-section="Priority Inversion">
+          <p class="ds-deck__kicker">Priority Inversion</p>
+          <h2>Priority Inversion</h2>
+          <p class="ds-deck__small">The classic real-time failure, and the one that famously reset the Mars Pathfinder lander repeatedly in 1997.</p>
+<pre>Low  priority: takes mutex M, starts working
+Mid  priority: becomes ready, preempts Low  ← Low never finishes
+High priority: becomes ready, needs M, blocks ← waits for Low
+                                               which waits for Mid</pre>
+          <ul class="c54-gap">
+            <li>The high-priority task is blocked behind a medium-priority task it does not interact with, for an <strong>unbounded</strong> time.</li>
+            <li>The priorities have, in effect, inverted.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Inversion Step by Step" data-section="Priority Inversion">
+          <p class="ds-deck__kicker">Priority Inversion · Step by step</p>
+          <h2>How It Happens, and the Fix</h2>
+          <div class="ds-deck__steps c54-steps">
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 680 182" role="img" aria-label="Priority inversion timeline for a high, a medium and a low priority task" style="max-width:680px"><text class="txt" x="86" y="48" text-anchor="end">High</text><path class="grid" d="M100 43 L660 43"/><text class="txt" x="86" y="90" text-anchor="end">Mid</text><path class="grid" d="M100 85 L660 85"/><text class="txt" x="86" y="132" text-anchor="end">Low</text><path class="grid" d="M100 127 L660 127"/><path class="axis" d="M100 20 L100 160"/><text class="lbl" x="104" y="14" text-anchor="start">time</text><rect class="box" x="100" y="114" width="160" height="26" rx="5"/><text class="txt c54-sm" x="180" y="131.5" text-anchor="middle">holds M</text></svg><p class="ds-deck__stepnote">The low-priority task takes mutex <code>M</code> and starts working. Nothing is wrong yet.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 680 182" role="img" aria-label="Priority inversion timeline for a high, a medium and a low priority task" style="max-width:680px"><text class="txt" x="86" y="48" text-anchor="end">High</text><path class="grid" d="M100 43 L660 43"/><text class="txt" x="86" y="90" text-anchor="end">Mid</text><path class="grid" d="M100 85 L660 85"/><text class="txt" x="86" y="132" text-anchor="end">Low</text><path class="grid" d="M100 127 L660 127"/><path class="axis" d="M100 20 L100 160"/><text class="lbl" x="104" y="14" text-anchor="start">time</text><rect class="box" x="100" y="114" width="280" height="26" rx="5"/><text class="txt c54-sm" x="240" y="131.5" text-anchor="middle">holds M</text><rect class="c54-dash" x="260" y="30" width="120" height="26" rx="5"/><text class="lbl" x="320" y="47.5" text-anchor="middle">blocked on M</text></svg><p class="ds-deck__stepnote">The high-priority task becomes ready and needs <code>M</code>. It blocks. Still reasonable: it waits for a resource, and the owner is running.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 680 182" role="img" aria-label="Priority inversion timeline for a high, a medium and a low priority task" style="max-width:680px"><text class="txt" x="86" y="48" text-anchor="end">High</text><path class="grid" d="M100 43 L660 43"/><text class="txt" x="86" y="90" text-anchor="end">Mid</text><path class="grid" d="M100 85 L660 85"/><text class="txt" x="86" y="132" text-anchor="end">Low</text><path class="grid" d="M100 127 L660 127"/><path class="axis" d="M100 20 L100 160"/><text class="lbl" x="104" y="14" text-anchor="start">time</text><rect class="box" x="100" y="114" width="280" height="26" rx="5"/><text class="txt c54-sm" x="240" y="131.5" text-anchor="middle">holds M</text><rect class="c54-dash" x="380" y="114" width="240" height="26" rx="5"/><text class="lbl" x="500" y="131.5" text-anchor="middle">preempted</text><rect class="box" x="380" y="72" width="240" height="26" rx="5"/><text class="txt c54-sm" x="500" y="89.5" text-anchor="middle">runs</text><rect class="c54-dash" x="260" y="30" width="360" height="26" rx="5"/><text class="lbl" x="440" y="47.5" text-anchor="middle">blocked on M</text></svg><p class="ds-deck__stepnote">Now the medium-priority task becomes ready. It outranks Low, so it preempts it. Low stops running while still holding <code>M</code>.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 680 182" role="img" aria-label="Priority inversion timeline for a high, a medium and a low priority task" style="max-width:680px"><text class="txt" x="86" y="48" text-anchor="end">High</text><path class="grid" d="M100 43 L660 43"/><text class="txt" x="86" y="90" text-anchor="end">Mid</text><path class="grid" d="M100 85 L660 85"/><text class="txt" x="86" y="132" text-anchor="end">Low</text><path class="grid" d="M100 127 L660 127"/><path class="axis" d="M100 20 L100 160"/><text class="lbl" x="104" y="14" text-anchor="start">time</text><rect class="box" x="100" y="114" width="280" height="26" rx="5"/><text class="txt c54-sm" x="240" y="131.5" text-anchor="middle">holds M</text><rect class="c54-dash" x="380" y="114" width="240" height="26" rx="5"/><text class="lbl" x="500" y="131.5" text-anchor="middle">preempted</text><rect class="c54-s" x="380" y="72" width="240" height="26" rx="5"/><text class="txt c54-sm" x="500" y="89.5" text-anchor="middle">runs</text><rect class="c54-dashhot" x="260" y="30" width="360" height="26" rx="5"/><text class="lbl" x="440" y="47.5" text-anchor="middle">blocked on M</text><text class="txt c54-acc" x="380" y="172" text-anchor="middle">High waits behind Mid, which never touches M</text></svg><p class="ds-deck__stepnote"><b>This is the inversion.</b> The highest-priority task waits on the lowest, which cannot run because of a task that has nothing to do with the mutex. More medium work means more waiting.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 680 182" role="img" aria-label="Priority inversion timeline for a high, a medium and a low priority task" style="max-width:680px"><text class="txt" x="86" y="48" text-anchor="end">High</text><path class="grid" d="M100 43 L660 43"/><text class="txt" x="86" y="90" text-anchor="end">Mid</text><path class="grid" d="M100 85 L660 85"/><text class="txt" x="86" y="132" text-anchor="end">Low</text><path class="grid" d="M100 127 L660 127"/><path class="axis" d="M100 20 L100 160"/><text class="lbl" x="104" y="14" text-anchor="start">time</text><rect class="box" x="100" y="114" width="160" height="26" rx="5"/><text class="txt c54-sm" x="180" y="131.5" text-anchor="middle">holds M</text><rect class="c54-s" x="260" y="114" width="120" height="26" rx="5"/><text class="txt c54-sm" x="320" y="131.5" text-anchor="middle">inherits High</text><rect class="c54-dash" x="260" y="30" width="120" height="26" rx="5"/><text class="lbl" x="320" y="47.5" text-anchor="middle">waiting</text><rect class="box" x="380" y="30" width="160" height="26" rx="5"/><text class="txt c54-sm" x="460" y="47.5" text-anchor="middle">runs</text><rect class="c54-dash" x="300" y="72" width="240" height="26" rx="5"/><text class="lbl" x="420" y="89.5" text-anchor="middle">ready</text><rect class="box" x="540" y="72" width="100" height="26" rx="5"/><text class="txt c54-sm" x="590" y="89.5" text-anchor="middle">runs</text><path class="c54-now" d="M380 22 L380 160"/><text class="txt c54-acc" x="380" y="176" text-anchor="middle">M released</text></svg><p class="ds-deck__stepnote"><b>Priority inheritance.</b> While High waits on <code>M</code>, its owner runs at High's priority, so Mid cannot preempt it. Low finishes, releases <code>M</code>, High proceeds, and Mid runs last.</p></div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Priority Inheritance" data-section="Priority Inversion">
+          <p class="ds-deck__kicker">Priority Inversion</p>
+          <h2>Priority Inheritance</h2>
+          <ul>
+            <li>While a high-priority task waits on a mutex, the owner <strong>temporarily inherits</strong> that priority. The medium task cannot preempt it, and it finishes promptly.</li>
+            <li>FreeRTOS mutexes do this; binary semaphores do not.</li>
+          </ul>
+          <div class="ds-deck__grid ds-deck__grid--2 c54-gap">
+            <div class="ds-deck__card"><span class="ds-deck__tag">Mutual exclusion</span><strong>Use a mutex</strong>It has an owner, so it can lend that owner a priority.</div>
+            <div class="ds-deck__card"><span class="ds-deck__tag">Signaling</span><strong>Use a semaphore</strong>No owner, no inheritance: fine for “something happened”.</div>
+          </div>
+          <p class="ds-deck__foot">The remaining rules are week 41's, unchanged: a consistent lock order to prevent deadlock, and critical sections as short as possible.</p>
+        </section>
+
+        <!-- ============ WORKED EXAMPLE ============ -->
+        <section class="ds-deck__slide" data-title="Worked Example: The Superloop" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example</p>
+          <h2>Worked Example: The Same Device, Two Ways</h2>
+          <p class="ds-deck__small">A device samples a sensor every 10 ms, updates a control loop, writes a slow log, and responds to input. First as a superloop (<code>superloop.c</code>):</p>
+<pre class="c54-sm"><span class="kw">static</span> <span class="kw">void</span> read_sensors(<span class="kw">void</span>)
+{
+    <span class="kw">uint32_t</span> now = tick_count;
+    <span class="kw">uint32_t</span> gap = now - last_sensor_tick;
+    <span class="kw">if</span> (gap &gt; sensor_worst_gap) sensor_worst_gap = gap;
+    last_sensor_tick = now;
+    sensor_runs++;
+    busy_wait(2);
+}
+
+<span class="kw">static</span> <span class="kw">void</span> update_control(<span class="kw">void</span>) { control_runs++; busy_wait(1); }
+<span class="kw">static</span> <span class="kw">void</span> write_log(<span class="kw">void</span>)      { log_runs++;     busy_wait(LOG_COST_TICKS); }
+<span class="kw">static</span> <span class="kw">void</span> handle_ui(<span class="kw">void</span>)      { ui_runs++;      busy_wait(1); }</pre>
+          <ul class="ds-deck__small c54-gap">
+            <li><code>busy_wait</code> spins until <code>tick_count</code>, advanced by the 1 ms SysTick interrupt, has moved on by the given number of ticks: real work, simulated.</li>
+            <li><code>read_sensors</code> records the largest gap between two of its own runs.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Superloop: Main and Output" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example</p>
+          <h2>The Superloop Runs for 2000 Ticks</h2>
+<pre class="c54-sm"><span class="kw">int</span> main(<span class="kw">void</span>)
+{
+    board_init();
+    uart_puts("\n=== superloop ===\n");
+
+    <span class="kw">uint32_t</span> started = tick_count;
+    <span class="kw">while</span> (tick_count - started &lt; 2000) {     <span class="cm">/* 2 seconds */</span>
+        read_sensors();
+        update_control();
+        write_log();
+        handle_ui();
+    }</pre>
+          <div class="ds-deck__two c54-two2 c54-gap">
+            <div>
+              <p class="c54-lbl">Output under QEMU (from the notes)</p>
+<pre class="c54-con">in 2000 ticks:
+  sensor runs      : 37
+  control runs     : 37
+  log runs         : 37
+  WORST sensor gap : 54 ticks  (wanted 10)</pre>
+            </div>
+            <p class="ds-deck__small">Thirty-seven samples where two hundred were wanted, and a worst gap of 54 ticks: the sum of every task in the loop. No tuning fixes this; the structure causes it.</p>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Tracing the Superloop" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example · Step through the code</p>
+          <h2>Code Trace: Two Passes of the Superloop</h2>
+          <div class="ds-trace c54-side">
+            <div class="ds-deck__steps">
+              <div class="ds-deck__step" data-line="11" data-stack="main()" data-vars="tick_count=0; started=0; last_sensor_tick=0; sensor_worst_gap=0; sensor_runs=0"><svg class="ds-svg" viewBox="0 0 330 72" role="img" aria-label="Ticks used so far by the superloop: read, control, log, UI" style="max-width:330px"><path class="grid" d="M10 30 L311.6 30"/><path class="c54-now" d="M10 8 L10 52"/><text class="lbl c54-mono" x="10" y="66" text-anchor="start">tick_count = 0</text></svg><p class="ds-deck__stepnote">For the trace, assume <code>tick_count</code> is 0 when the loop starts.</p></div>
+              <div class="ds-deck__step" data-line="12,13" data-stack="main() | read_sensors()" data-vars="tick_count=0; started=0; last_sensor_tick=0; sensor_worst_gap=0; sensor_runs=0"><svg class="ds-svg" viewBox="0 0 330 72" role="img" aria-label="Ticks used so far by the superloop: read, control, log, UI" style="max-width:330px"><path class="grid" d="M10 30 L311.6 30"/><path class="c54-now" d="M10 8 L10 52"/><text class="lbl c54-mono" x="10" y="66" text-anchor="start">tick_count = 0</text></svg><p class="ds-deck__stepnote">0 − 0 &lt; 2000: the first pass begins with <code>read_sensors</code>.</p></div>
+              <div class="ds-deck__step" data-line="3,4" data-stack="main() | read_sensors()" data-vars="tick_count=0; started=0; now=0; gap=0; last_sensor_tick=0; sensor_worst_gap=0; sensor_runs=0"><svg class="ds-svg" viewBox="0 0 330 72" role="img" aria-label="Ticks used so far by the superloop: read, control, log, UI" style="max-width:330px"><path class="grid" d="M10 30 L311.6 30"/><path class="c54-now" d="M10 8 L10 52"/><text class="lbl c54-mono" x="10" y="66" text-anchor="start">tick_count = 0</text></svg><p class="ds-deck__stepnote"><code>now</code> is 0; the gap from <code>last_sensor_tick</code> is 0.</p></div>
+              <div class="ds-deck__step" data-line="5,6,7" data-stack="main() | read_sensors()" data-vars="tick_count=0; started=0; now=0; gap=0; last_sensor_tick=0; sensor_worst_gap=0; sensor_runs=1"><svg class="ds-svg" viewBox="0 0 330 72" role="img" aria-label="Ticks used so far by the superloop: read, control, log, UI" style="max-width:330px"><path class="grid" d="M10 30 L311.6 30"/><path class="c54-now" d="M10 8 L10 52"/><text class="lbl c54-mono" x="10" y="66" text-anchor="start">tick_count = 0</text></svg><p class="ds-deck__stepnote">0 is not larger than the worst gap. The sample is counted.</p></div>
+              <div class="ds-deck__step" data-line="8" data-stack="main() | read_sensors() | busy_wait()" data-vars="tick_count=2; started=0; now=0; gap=0; last_sensor_tick=0; sensor_worst_gap=0; sensor_runs=1"><svg class="ds-svg" viewBox="0 0 330 72" role="img" aria-label="Ticks used so far by the superloop: read, control, log, UI" style="max-width:330px"><path class="grid" d="M10 30 L311.6 30"/><rect class="c54-s" x="10" y="16" width="10.4" height="28" rx="2"/><path class="c54-now" d="M20.4 8 L20.4 52"/><text class="lbl c54-mono" x="20.4" y="66" text-anchor="start">tick_count = 2</text></svg><p class="ds-deck__stepnote">The read itself takes 2 ticks.</p></div>
+              <div class="ds-deck__step" data-line="14" data-stack="main() | update_control()" data-vars="tick_count=3; started=0; last_sensor_tick=0; sensor_worst_gap=0; sensor_runs=1"><svg class="ds-svg" viewBox="0 0 330 72" role="img" aria-label="Ticks used so far by the superloop: read, control, log, UI" style="max-width:330px"><path class="grid" d="M10 30 L311.6 30"/><rect class="c54-s" x="10" y="16" width="10.4" height="28" rx="2"/><rect class="box" x="20.4" y="16" width="5.2" height="28" rx="2"/><path class="c54-now" d="M25.6 8 L25.6 52"/><text class="lbl c54-mono" x="25.6" y="66" text-anchor="start">tick_count = 3</text></svg><p class="ds-deck__stepnote">The control update: 1 tick.</p></div>
+              <div class="ds-deck__step" data-line="15" data-stack="main() | write_log()" data-vars="tick_count=53; started=0; last_sensor_tick=0; sensor_worst_gap=0; sensor_runs=1"><svg class="ds-svg" viewBox="0 0 330 72" role="img" aria-label="Ticks used so far by the superloop: read, control, log, UI" style="max-width:330px"><path class="grid" d="M10 30 L311.6 30"/><rect class="c54-s" x="10" y="16" width="10.4" height="28" rx="2"/><rect class="box" x="20.4" y="16" width="5.2" height="28" rx="2"/><rect class="c54-log" x="25.6" y="16" width="260" height="28" rx="2"/><text class="lbl" x="155.6" y="35" text-anchor="middle">log</text><path class="c54-now" d="M285.6 8 L285.6 52"/><text class="lbl c54-mono" x="285.6" y="66" text-anchor="end">tick_count = 53</text></svg><p class="ds-deck__stepnote">The log write: 50 ticks, during which nothing else runs.</p></div>
+              <div class="ds-deck__step" data-line="16" data-stack="main() | handle_ui()" data-vars="tick_count=54; started=0; last_sensor_tick=0; sensor_worst_gap=0; sensor_runs=1"><svg class="ds-svg" viewBox="0 0 330 72" role="img" aria-label="Ticks used so far by the superloop: read, control, log, UI" style="max-width:330px"><path class="grid" d="M10 30 L311.6 30"/><rect class="c54-s" x="10" y="16" width="10.4" height="28" rx="2"/><rect class="box" x="20.4" y="16" width="5.2" height="28" rx="2"/><rect class="c54-log" x="25.6" y="16" width="260" height="28" rx="2"/><text class="lbl" x="155.6" y="35" text-anchor="middle">log</text><rect class="box" x="285.6" y="16" width="5.2" height="28" rx="2"/><path class="c54-now" d="M290.8 8 L290.8 52"/><text class="lbl c54-mono" x="290.8" y="66" text-anchor="end">tick_count = 54</text></svg><p class="ds-deck__stepnote">The UI: 1 tick. One pass has cost 2 + 1 + 50 + 1 = 54 ticks.</p></div>
+              <div class="ds-deck__step" data-line="12,13" data-stack="main() | read_sensors()" data-vars="tick_count=54; started=0; last_sensor_tick=0; sensor_worst_gap=0; sensor_runs=1"><svg class="ds-svg" viewBox="0 0 330 72" role="img" aria-label="Ticks used so far by the superloop: read, control, log, UI" style="max-width:330px"><path class="grid" d="M10 30 L311.6 30"/><rect class="c54-s" x="10" y="16" width="10.4" height="28" rx="2"/><rect class="box" x="20.4" y="16" width="5.2" height="28" rx="2"/><rect class="c54-log" x="25.6" y="16" width="260" height="28" rx="2"/><text class="lbl" x="155.6" y="35" text-anchor="middle">log</text><rect class="box" x="285.6" y="16" width="5.2" height="28" rx="2"/><path class="c54-now" d="M290.8 8 L290.8 52"/><text class="lbl c54-mono" x="290.8" y="66" text-anchor="end">tick_count = 54</text></svg><p class="ds-deck__stepnote">54 &lt; 2000: the second pass, and only now the second sample.</p></div>
+              <div class="ds-deck__step" data-line="3,4" data-stack="main() | read_sensors()" data-vars="tick_count=54; started=0; now=54; gap=54; last_sensor_tick=0; sensor_worst_gap=0; sensor_runs=1"><svg class="ds-svg" viewBox="0 0 330 72" role="img" aria-label="Ticks used so far by the superloop: read, control, log, UI" style="max-width:330px"><path class="grid" d="M10 30 L311.6 30"/><rect class="c54-s" x="10" y="16" width="10.4" height="28" rx="2"/><rect class="box" x="20.4" y="16" width="5.2" height="28" rx="2"/><rect class="c54-log" x="25.6" y="16" width="260" height="28" rx="2"/><text class="lbl" x="155.6" y="35" text-anchor="middle">log</text><rect class="box" x="285.6" y="16" width="5.2" height="28" rx="2"/><path class="c54-now" d="M290.8 8 L290.8 52"/><text class="lbl c54-mono" x="290.8" y="66" text-anchor="end">tick_count = 54</text></svg><p class="ds-deck__stepnote">The gap is 54 ticks; the sensor wanted 10.</p></div>
+              <div class="ds-deck__step" data-line="5,6,7" data-stack="main() | read_sensors()" data-vars="tick_count=54; started=0; now=54; gap=54; last_sensor_tick=54; sensor_worst_gap=54; sensor_runs=2"><svg class="ds-svg" viewBox="0 0 330 72" role="img" aria-label="Ticks used so far by the superloop: read, control, log, UI" style="max-width:330px"><path class="grid" d="M10 30 L311.6 30"/><rect class="c54-s" x="10" y="16" width="10.4" height="28" rx="2"/><rect class="box" x="20.4" y="16" width="5.2" height="28" rx="2"/><rect class="c54-log" x="25.6" y="16" width="260" height="28" rx="2"/><text class="lbl" x="155.6" y="35" text-anchor="middle">log</text><rect class="box" x="285.6" y="16" width="5.2" height="28" rx="2"/><path class="c54-now" d="M290.8 8 L290.8 52"/><text class="lbl c54-mono" x="290.8" y="66" text-anchor="end">tick_count = 54</text></svg><p class="ds-deck__stepnote">The worst gap becomes 54, and every later pass repeats it.</p></div>
+              <div class="ds-deck__step" data-line="8" data-stack="main() | read_sensors() | busy_wait()" data-vars="tick_count=56; started=0; now=54; gap=54; last_sensor_tick=54; sensor_worst_gap=54; sensor_runs=2"><svg class="ds-svg" viewBox="0 0 330 72" role="img" aria-label="Ticks used so far by the superloop: read, control, log, UI" style="max-width:330px"><path class="grid" d="M10 30 L311.6 30"/><rect class="c54-s" x="10" y="16" width="10.4" height="28" rx="2"/><rect class="box" x="20.4" y="16" width="5.2" height="28" rx="2"/><rect class="c54-log" x="25.6" y="16" width="260" height="28" rx="2"/><text class="lbl" x="155.6" y="35" text-anchor="middle">log</text><rect class="box" x="285.6" y="16" width="5.2" height="28" rx="2"/><rect class="c54-s" x="290.8" y="16" width="10.4" height="28" rx="2"/><path class="c54-now" d="M301.2 8 L301.2 52"/><text class="lbl c54-mono" x="301.2" y="66" text-anchor="end">tick_count = 56</text></svg><p class="ds-deck__stepnote">2000 / 54 ≈ 37 passes: QEMU reports 37 sensor runs and a worst gap of 54.</p></div>
+            </div>
+<pre class="ds-trace__code"><span class="kw">static</span> <span class="kw">void</span> read_sensors(<span class="kw">void</span>)
+{
+    <span class="kw">uint32_t</span> now = tick_count;
+    <span class="kw">uint32_t</span> gap = now - last_sensor_tick;
+    <span class="kw">if</span> (gap &gt; sensor_worst_gap) sensor_worst_gap = gap;
+    last_sensor_tick = now;
+    sensor_runs++;
+    busy_wait(2);
+}
+
+    <span class="kw">uint32_t</span> started = tick_count;
+    <span class="kw">while</span> (tick_count - started &lt; 2000) {     <span class="cm">/* 2 seconds */</span>
+        read_sensors();
+        update_control();
+        write_log();
+        handle_ui();
+    }</pre>
+            <div class="ds-trace__col c54-colR">
+              <div class="ds-trace__vars"></div><div class="ds-trace__stack"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="rtos.c: Priorities and Objects" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example</p>
+          <h2>With FreeRTOS: Priorities and Kernel Objects</h2>
+<pre class="c54-sm"><span class="kw">#define</span> PRIO_SENSOR  4      <span class="cm">/* 10 ms deadline: highest */</span>
+<span class="kw">#define</span> PRIO_CONTROL 3
+<span class="kw">#define</span> PRIO_UI      2
+<span class="kw">#define</span> PRIO_LOG     1      <span class="cm">/* no deadline: lowest     */</span>
+
+<span class="kw">typedef</span> <span class="kw">struct</span> { <span class="kw">uint32_t</span> tick; <span class="kw">int32_t</span> value; } Reading;
+
+<span class="kw">static</span> QueueHandle_t     readings;      <span class="cm">/* sensor  → control */</span>
+<span class="kw">static</span> QueueHandle_t     log_queue;     <span class="cm">/* control → log     */</span>
+<span class="kw">static</span> SemaphoreHandle_t stats_mutex;   <span class="cm">/* a MUTEX: inheritance */</span>
+
+<span class="kw">static</span> <span class="kw">uint32_t</span> sensor_runs, control_runs, log_runs;
+<span class="kw">static</span> <span class="kw">uint32_t</span> sensor_worst_gap, last_sensor_tick;</pre>
+          <ul class="ds-deck__small c54-gap">
+            <li>Priorities follow the <strong>deadlines</strong>: the sensor's 10 ms is the shortest, the log has none.</li>
+            <li>Two queues carry <code>Reading</code> values from sensor to control and from control to log.</li>
+            <li>The statistics are guarded by a <strong>mutex</strong>, chosen for its inheritance.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="The Sensor Task" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example</p>
+          <h2>The Sensor Task: A Hard 10 ms Period</h2>
+<pre class="c54-sm c54-xs"><span class="cm">/* --- highest priority: a hard 10 ms period --- */</span>
+<span class="kw">static</span> <span class="kw">void</span> sensor_task(<span class="kw">void</span> *arg)
+{
+    (<span class="kw">void</span>)arg;
+    TickType_t last_wake = xTaskGetTickCount();
+
+    <span class="kw">for</span> (;;) {
+        <span class="kw">uint32_t</span> now = (<span class="kw">uint32_t</span>)xTaskGetTickCount();
+        <span class="kw">uint32_t</span> gap = now - last_sensor_tick;
+
+        <span class="kw">if</span> (xSemaphoreTake(stats_mutex, pdMS_TO_TICKS(5)) == pdTRUE) {
+            <span class="kw">if</span> (last_sensor_tick != 0 &amp;&amp; gap &gt; sensor_worst_gap) {
+                sensor_worst_gap = gap;
+            }
+            sensor_runs++;
+            xSemaphoreGive(stats_mutex);
+        }
+        last_sensor_tick = now;
+
+        Reading r = { .tick = now, .value = (<span class="kw">int32_t</span>)(now % 100) };
+        xQueueSend(readings, &amp;r, 0);          <span class="cm">/* never block the sensor */</span>
+
+        busy_wait(2);
+        vTaskDelayUntil(&amp;last_wake, pdMS_TO_TICKS(10));   <span class="cm">/* exact period */</span>
+    }
+}</pre>
+          <p class="ds-deck__foot"><code>xQueueSend(…, 0)</code> never blocks the sensor; <code>vTaskDelayUntil</code> wakes it at exact multiples of 10 ticks, whatever the work took.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Control and Log Tasks" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example</p>
+          <h2>Control and Log: Blocked Until There Is Work</h2>
+<pre class="c54-sm"><span class="cm">/* --- blocks on the queue: costs nothing while waiting --- */</span>
+<span class="kw">static</span> <span class="kw">void</span> control_task(<span class="kw">void</span> *arg)
+{
+    (<span class="kw">void</span>)arg;
+    Reading r;
+    <span class="kw">for</span> (;;) {
+        <span class="kw">if</span> (xQueueReceive(readings, &amp;r, portMAX_DELAY) == pdTRUE) {
+            <span class="kw">if</span> (xSemaphoreTake(stats_mutex, portMAX_DELAY) == pdTRUE) {
+                control_runs++;
+                xSemaphoreGive(stats_mutex);
+            }
+            busy_wait(1);
+            xQueueSend(log_queue, &amp;r, 0);     <span class="cm">/* drop if the log is behind */</span>
+        }
+    }
+}</pre>
+          <ul class="ds-deck__small c54-gap">
+            <li><code>control_task</code> blocks on the queue; it costs nothing while waiting. If the log is behind, a reading is dropped, not waited for.</li>
+            <li><code>log_task</code> has the same shape: it receives from <code>log_queue</code> and calls <code>busy_wait(50)</code> at priority 1. It is preempted constantly, and that is correct.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="RTOS: Main and Output" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example</p>
+          <h2>Starting the Scheduler</h2>
+<pre class="c54-sm"><span class="kw">int</span> main(<span class="kw">void</span>)
+{
+    board_init();
+
+    readings    = xQueueCreate(8, <span class="kw">sizeof</span>(Reading));
+    log_queue   = xQueueCreate(8, <span class="kw">sizeof</span>(Reading));
+    stats_mutex = xSemaphoreCreateMutex();      <span class="cm">/* MUTEX, not a semaphore */</span>
+
+    xTaskCreate(sensor_task,  "sensor",  256, <span class="kw">NULL</span>, PRIO_SENSOR,  <span class="kw">NULL</span>);
+    xTaskCreate(control_task, "control", 256, <span class="kw">NULL</span>, PRIO_CONTROL, <span class="kw">NULL</span>);
+    xTaskCreate(log_task,     "log",     256, <span class="kw">NULL</span>, PRIO_LOG,     <span class="kw">NULL</span>);
+    xTaskCreate(report_task,  "report",  256, <span class="kw">NULL</span>, PRIO_UI,      <span class="kw">NULL</span>);
+
+    vTaskStartScheduler();                       <span class="cm">/* never returns */</span>
+    <span class="kw">for</span> (;;) { }
+}</pre>
+          <div class="ds-deck__two c54-two2 c54-gap">
+            <div>
+              <p class="c54-lbl">Output under QEMU (from the notes)</p>
+<pre class="c54-con">=== FreeRTOS, same work ===
+in 2000 ticks:
+  sensor runs      : 199
+  control runs     : 199
+  log runs         : 38
+  WORST sensor gap : 10 ticks  (wanted 10)</pre>
+            </div>
+            <p class="ds-deck__small"><code>report_task</code> (priority 2) sleeps 2000 ticks and prints the counters. The sensor now meets its deadline every time.</p>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="What the Numbers Say" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example</p>
+          <h2>What the Numbers Say</h2>
+          <div class="ds-deck__two c54-two2">
+            <div>
+              <p class="c54-lbl">Sensor samples in 2000 ticks</p>
+              <div class="c54-fig"><svg class="ds-svg" viewBox="0 0 360 88" role="img" aria-label="Superloop against FreeRTOS: sensor samples 37 against 199, worst sensor gap 54 against 10 ticks" style="max-width:360px"><text class="txt" x="90" y="29" text-anchor="end">superloop</text><rect class="c54-barhot" x="100" y="12" width="27.8894" height="26" rx="4"/><text class="lbl" x="135.889" y="30" text-anchor="start">37 </text><text class="txt" x="90" y="67" text-anchor="end">RTOS</text><rect class="c54-bar" x="100" y="50" width="150" height="26" rx="4"/><text class="lbl" x="258" y="68" text-anchor="start">199 </text></svg></div>
+            </div>
+            <div>
+              <p class="c54-lbl">Worst sensor gap (ticks)</p>
+              <div class="c54-fig"><svg class="ds-svg" viewBox="0 0 360 88" role="img" aria-label="Superloop against FreeRTOS: sensor samples 37 against 199, worst sensor gap 54 against 10 ticks" style="max-width:360px"><text class="txt" x="90" y="29" text-anchor="end">superloop</text><rect class="c54-barhot" x="100" y="12" width="150" height="26" rx="4"/><text class="lbl" x="258" y="30" text-anchor="start">54 </text><text class="txt" x="90" y="67" text-anchor="end">RTOS</text><rect class="c54-bar" x="100" y="50" width="27.7778" height="26" rx="4"/><text class="lbl" x="135.778" y="68" text-anchor="start">10 </text></svg></div>
+            </div>
+          </div>
+          <table class="ds-deck__table c54-tbl c54-gap">
+            <thead><tr><th></th><th>Superloop</th><th>RTOS</th></tr></thead>
+            <tbody>
+              <tr><td>Log writes</td><td>37</td><td>38</td></tr>
+              <tr><td>RAM overhead</td><td>0</td><td>~5.5 KB of stacks and kernel objects</td></tr>
+              <tr><td>Flash overhead</td><td>0</td><td>~13 KB</td></tr>
+            </tbody>
+          </table>
+          <p class="ds-deck__foot">The log does the same work, in the gaps. Measured in the notes: about 14 KB of <code>.text</code> against the superloop's 1 KB, at <code>-Os</code> with FreeRTOS V11.3.3, assertions and stack checking on; QEMU reports <code>free heap: 10880 bytes</code> of 16 KB.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Experiment: Priority Inversion" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example · Experiment</p>
+          <h2>Experiment: Cause Priority Inversion</h2>
+<pre class="c54-sm">stats_mutex = xSemaphoreCreateBinary();          <span class="cm">/* NO inheritance */</span>
+xSemaphoreGive(stats_mutex);
+
+<span class="kw">static</span> <span class="kw">void</span> greedy_task(<span class="kw">void</span> *arg)
+{
+    (<span class="kw">void</span>)arg;
+    <span class="kw">for</span> (;;) { busy_wait(30); vTaskDelay(1); }    <span class="cm">/* mid priority */</span>
+}
+xTaskCreate(greedy_task, "greedy", 256, <span class="kw">NULL</span>, PRIO_CONTROL, <span class="kw">NULL</span>);</pre>
+          <ul class="ds-deck__small c54-gap">
+            <li>Replace the mutex with a binary semaphore and add a medium-priority task that is almost never blocked (30 ticks of work, then a 1-tick delay). The sensor now waits for the log task, which <code>greedy_task</code> keeps from running.</li>
+            <li>As written, <code>sensor_task</code> takes the semaphore with a 5 ms timeout and records the gap only on success, so the report stays near 10. Take it with <code>portMAX_DELAY</code> and the gap jumps to 40 or more.</li>
+            <li>Change one line back, <code>xSemaphoreCreateMutex()</code>, and the gap returns to 10.</li>
+          </ul>
+          <p class="ds-deck__foot">Results as reported in the notes (QEMU, FreeRTOS V11.3.3).</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Build and Measure the Stacks" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example</p>
+          <h2>Building It and Measuring the Stacks</h2>
+<pre class="c54-sm">git clone --depth 1 --branch V11.3.3 https://github.com/FreeRTOS/FreeRTOS-Kernel
+make rtos.elf FREERTOS=$PWD/FreeRTOS-Kernel
+make run-rtos FREERTOS=$PWD/FreeRTOS-Kernel</pre>
+          <ul class="ds-deck__small c54-gap">
+            <li>The Makefile links <code>rtos.c</code> with the kernel, the Cortex-M3 port and <code>heap_4.c</code>. Its <code>FreeRTOSConfig.h</code> sets a 1 ms tick from QEMU's 12.5 MHz clock and maps the port's handlers to the vector table.</li>
+          </ul>
+<pre class="c54-sm c54-gap">uxTaskGetStackHighWaterMark(handle)   <span class="cm">/* words still unused, ever */</span></pre>
+          <ul class="ds-deck__small c54-gap">
+            <li>Run the worst-case load and check each task. Near zero: about to overflow into a neighbor with no fault. Large: RAM wasted. Week 52's stack painting, done by the kernel.</li>
+            <li><code>configCHECK_FOR_STACK_OVERFLOW 2</code> and <code>vApplicationStackOverflowHook</code> make the kernel report an overflow (the task's name on the UART) instead of corrupting memory silently.</li>
+          </ul>
+        </section>
+
+        <!-- ============ CHOOSING ============ -->
+        <section class="ds-deck__slide" data-title="Choosing a Design" data-section="Choosing">
+          <p class="ds-deck__kicker">Choosing</p>
+          <h2>Superloop, RTOS, or Event Loop?</h2>
+          <table class="ds-deck__table c54-tbl">
+            <thead><tr><th>Superloop</th><th>RTOS</th><th>Event loop</th></tr></thead>
+            <tbody>
+              <tr><td>Everything is short</td><td>Mixed deadlines, some long work</td><td>Many I/O sources, one core</td></tr>
+              <tr><td>No concurrency bugs possible</td><td>Every week-41 hazard returns</td><td>No locking; state machines</td></tr>
+              <tr><td>Zero overhead</td><td>~10–15 KB and a stack per task</td><td>Small</td></tr>
+              <tr><td>Trivial to reason about</td><td>Needs priority analysis</td><td>Needs explicit state</td></tr>
+              <tr><td>Most small devices</td><td>Motor control, protocol stacks</td><td>Network servers (week 47)</td></tr>
+            </tbody>
+          </table>
+          <div class="ds-deck__callout c54-gap"><b>Start with a superloop.</b> Move to an RTOS when you can name a deadline the superloop demonstrably misses, as this week's measurement did, and not before.</div>
+        </section>
+
+        <!-- ============ COMMON MISTAKES ============ -->
+        <section class="ds-deck__slide" data-title="Common Mistakes" data-section="Common Mistakes">
+          <p class="ds-deck__kicker">Common Mistakes</p>
+          <h2>Common Mistakes</h2>
+          <table class="ds-deck__table c54-tbl">
+            <thead><tr><th>Mistake</th><th>What happens</th><th>Fix</th></tr></thead>
+            <tbody>
+              <tr><td>Binary semaphore for mutual exclusion</td><td>No inheritance; inversion</td><td>Use a mutex</td></tr>
+              <tr><td>A high-priority task that never blocks</td><td>Everything below it starves</td><td>Every task blocks on something</td></tr>
+              <tr><td>Stack too small</td><td>Silent corruption of a neighbor</td><td>High-water marks, overflow hook</td></tr>
+              <tr><td>Blocking calls inside an ISR</td><td>Deadlock</td><td>The <code>FromISR</code> variants</td></tr>
+              <tr><td>A shared global instead of a queue</td><td>Data race, no sanitizer</td><td>Queues copy; use them</td></tr>
+              <tr><td>Two mutexes taken in different orders</td><td>Deadlock (week 41)</td><td>A consistent lock order</td></tr>
+              <tr><td><code>vTaskDelay</code> for a periodic task</td><td>Period drifts by the execution time</td><td><code>vTaskDelayUntil</code></td></tr>
+              <tr><td>Priorities by importance</td><td>Deadlines missed</td><td>By deadline: shortest gets highest</td></tr>
+              <tr><td>An RTOS by default</td><td>10–15 KB and a class of bugs, for nothing</td><td>Measure the superloop first</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <!-- ============ TRY IT ============ -->
+        <section class="ds-deck__slide" data-title="Try It: Schedule by Hand" data-section="Try It">
+          <p class="ds-deck__kicker">Try It</p>
+          <h2>Try It: Schedule by Hand</h2>
+          <p class="ds-deck__small">Preemptive priority scheduling, one tick at a time. All three tasks are ready at tick 0.</p>
+          <table class="ds-deck__table c54-tbl">
+            <thead><tr><th>Task</th><th>Priority</th><th>Released</th><th>Work per release</th></tr></thead>
+            <tbody>
+              <tr><td>A</td><td>3</td><td>every 10 ticks</td><td>3 ticks</td></tr>
+              <tr><td>B</td><td>2</td><td>every 20 ticks</td><td>4 ticks</td></tr>
+              <tr><td>C</td><td>1</td><td>always ready</td><td>never blocks</td></tr>
+            </tbody>
+          </table>
+          <ol class="ds-deck__small c54-gap">
+            <li>Which task runs in each tick from 0 to 20?</li>
+            <li>When does B finish its first job?</li>
+            <li>Swap the priorities of A and B. When does A finish its first job now? Which assignment follows the deadline rule?</li>
+          </ol>
+          <details class="ds-deck__answers">
+            <summary>Show answers</summary>
+            <ol>
+              <li>A 0–3, B 3–7, C 7–10, A 10–13, C 13–20. C, the lowest, still gets the gaps, because A and B block when their work is done.</li>
+              <li>At tick 7.</li>
+              <li>B 0–4, A 4–7: A finishes at 7, still inside its 10-tick period, but its response time grew from 3 to 7. A has the shorter deadline, so A should have the higher priority.</li>
+            </ol>
+          </details>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Try It: Concepts" data-section="Try It">
+          <p class="ds-deck__kicker">Try It</p>
+          <h2>Try It: Concepts</h2>
+          <ol class="ds-deck__small">
+            <li>Which primitive fits each job: (a) a UART ISR tells a task that a line has arrived; (b) three tasks update one statistics struct; (c) three identical DMA channels are shared?</li>
+            <li>A periodic task works for 2 ticks and then calls <code>vTaskDelay(10)</code>. What is its real period, and what is the fix?</li>
+            <li>An ISR calls <code>xQueueSend(q, &amp;r, portMAX_DELAY)</code>. What can go wrong?</li>
+            <li>In the superloop's split version, <code>log_to_flash</code> becomes a state machine that writes 5 ms per pass. What is the worst sensor gap now?</li>
+          </ol>
+          <details class="ds-deck__answers">
+            <summary>Show answers</summary>
+            <ol>
+              <li>(a) A binary semaphore (signaling). (b) A mutex (shared data, with inheritance). (c) A counting semaphore with a count of 3.</li>
+              <li>About 12 ticks: the delay starts after the work, so the period drifts by the execution time. Use <code>vTaskDelayUntil</code>.</li>
+              <li>If the queue is full, the call blocks inside an interrupt handler and the system deadlocks. Use <code>xQueueSendFromISR</code>.</li>
+              <li>2 + 1 + 5 + 1 = 9 ms, inside the 10 ms deadline, with no scheduler.</li>
+            </ol>
+          </details>
+        </section>
+
+        <!-- ============ SUMMARY ============ -->
+        <section class="ds-deck__slide" data-title="Summary" data-section="Summary">
+          <p class="ds-deck__kicker">Summary</p>
+          <h2>Summary</h2>
+          <ul>
+            <li>A superloop's response time is the sum of every task; one slow job delays all the others.</li>
+            <li>An RTOS gives each task a stack; the <strong>highest-priority ready task</strong> runs, and a blocked task costs nothing.</li>
+            <li>Real-time means <strong>predictable</strong>. Assign priorities by deadline; every task must block on something.</li>
+            <li>Tasks communicate through <strong>queues</strong> (which copy) and semaphores; ISRs use the <code>FromISR</code> calls.</li>
+            <li><strong>Priority inversion</strong> is unbounded waiting behind an unrelated task; a mutex's inheritance fixes it; a binary semaphore has none.</li>
+            <li>Start with a superloop; adopt an RTOS when a measured deadline is missed.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Sources" data-section="Summary">
+          <p class="ds-deck__kicker">Summary</p>
+          <h2>Sources</h2>
+          <ul>
+            <li>R. Barry, <em>Mastering the FreeRTOS Real Time Kernel: A Hands-On Tutorial Guide</em>, FreeRTOS.org.</li>
+            <li>FreeRTOS Kernel V11.3.3 API reference (<code>xTaskCreate</code>, <code>xQueueSend</code>, <code>xSemaphoreCreateMutex</code>).</li>
+            <li>C. L. Liu and J. W. Layland, “Scheduling Algorithms for Multiprogramming in a Hard-Real-Time Environment,” <em>Journal of the ACM</em> 20(1), 1973.</li>
+            <li>L. Sha, R. Rajkumar and J. P. Lehoczky, “Priority Inheritance Protocols: An Approach to Real-Time Synchronization,” <em>IEEE Transactions on Computers</em> 39(9), 1990.</li>
+            <li>G. Reeves, “What Really Happened on Mars?”, account of the Mars Pathfinder resets, 1997.</li>
+            <li>ISO/IEC 9899:2018, <em>Programming languages — C</em> (C17).</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide ds-deck__slide--title" data-title="The End" data-section="">
+          <h1>The End</h1>
+          <div class="ds-deck__subtitle">Week 54: Real-Time Operating Systems</div>
+          <small>Next deck: <a href="Week_55_Embedded_Debugging_and_Testing.html">Week 55: Embedded Debugging and Testing</a> · <a href="../Week_54_Real_Time_Operating_Systems.html">Lecture notes</a> · <a href="../Dictionary.html">Glossary</a> · <a href="https://github.com/sercankulcu/programming-with-c/tree/main/week54_real_time_operating_systems">Code for this week</a></small>
+        </section>
+
+      </div>
+
+      <div class="ds-deck__bar">
+        <button class="ds-deck__button" type="button" id="ds-deck-prev" aria-label="Previous slide">←</button>
+        <span class="ds-deck__counter" id="ds-deck-counter">1 / 1</span>
+        <button class="ds-deck__button" type="button" id="ds-deck-next" aria-label="Next slide">→</button>
+        <span class="ds-deck__section" id="ds-deck-section">Sercan KÜLCÜ. All rights reserved.</span>
+        <select class="ds-deck__select" id="ds-deck-jump" aria-label="Go to slide"></select>
+        <button class="ds-deck__button" type="button" id="ds-deck-full" aria-label="Full screen">⛶</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="deck/deck.js"></script>

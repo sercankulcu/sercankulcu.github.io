@@ -1,0 +1,747 @@
+---
+layout: without-sidebar
+title: "Week 45: Packaging and Distributing C Libraries"
+permalink: /files/c/slides/Week_45_Packaging_and_Distributing_Libraries.html
+excerpt: "Programming with C, Week 45 slides: the public header, API versus ABI, soname and symbol visibility, install layout and pkg-config, deprecation, and breaking the ABI on purpose."
+lang: en
+hreflang:
+  tr: /files/c/sunumlar/Hafta_45_Kutuphane_Paketleme.html
+  en: /files/c/slides/Week_45_Packaging_and_Distributing_Libraries.html
+seo_title: "Week 45: Packaging and Distributing C Libraries · Programming with C Slides"
+og_image: https://sercankulcu.github.io/courses-pdfs/covers/programming-with-c.jpg
+resource: "Presentation"
+course:
+  name: "Programming with C"
+  url: "/teaching/programming-with-c/?lang=en"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="deck/deck.css">
+<style>
+.ds-deck .c45-mono { font-family: ui-monospace, Consolas, monospace; }
+.ds-deck .ds-svg .c45-mono { font-family: ui-monospace, Consolas, monospace; }
+.ds-deck .ds-svg .c45-big { font-size: 16px; }
+.ds-deck .ds-svg .c45-huge { font-size: 24px; }
+.ds-deck .ds-svg .c45-sm { font-size: 14px; }
+.ds-deck .c45-hl rect, .ds-deck .c45-hl circle { transition: fill .2s ease; }
+.ds-deck .c45-at-1 .c45-s1, .ds-deck .c45-at-2 .c45-s2, .ds-deck .c45-at-3 .c45-s3, .ds-deck .c45-at-4 .c45-s4, .ds-deck .c45-at-5 .c45-s5, .ds-deck .c45-at-6 .c45-s6, .ds-deck .c45-at-7 .c45-s7, .ds-deck .c45-at-8 .c45-s8 { fill: var(--ds-hot); stroke: var(--ds-accent); stroke-width: 2.5; }
+.ds-deck .c45-at-1 .c45-a1, .ds-deck .c45-at-2 .c45-a2, .ds-deck .c45-at-3 .c45-a3, .ds-deck .c45-at-4 .c45-a4, .ds-deck .c45-at-5 .c45-a5, .ds-deck .c45-at-6 .c45-a6, .ds-deck .c45-at-7 .c45-a7, .ds-deck .c45-at-8 .c45-a8 { fill: var(--ds-accent); }
+.ds-deck .ds-svg .c45-on { fill: var(--ds-hot); stroke: var(--ds-accent); stroke-width: 2.5; }
+.ds-deck .ds-svg .c45-ok { fill: color-mix(in srgb, var(--ds-good) 22%, var(--ds-bg)); stroke: var(--ds-good); stroke-width: 2; }
+.ds-deck .ds-svg .c45-bad, .ds-deck .ds-svg .c45-badf { fill: color-mix(in srgb, var(--ds-bad) 22%, var(--ds-bg)); stroke: var(--ds-bad); stroke-width: 2; }
+.ds-deck .ds-svg .c45-dash { stroke-dasharray: 6 4; }
+.ds-deck .ds-svg .c45-dash2 { stroke-dasharray: 6 4; stroke: var(--ds-accent); }
+.ds-deck .ds-svg .c45-faint { opacity: .75; }
+.ds-deck .ds-svg .c45-acc { fill: var(--ds-accent); font-weight: 700; }
+.ds-deck .ds-svg .c45-okt { fill: var(--ds-good); font-weight: 700; }
+.ds-deck .ds-svg .c45-badt { fill: var(--ds-bad); font-weight: 700; }
+.ds-deck .ds-svg .c45-okl { stroke: var(--ds-good); }
+.ds-deck .ds-svg polygon.c45-okl { fill: var(--ds-good); }
+.ds-deck .ds-svg .c45-badl { stroke: var(--ds-bad); stroke-width: 3; }
+.ds-deck .ds-svg .c45-read { fill: none; stroke: var(--ds-accent); stroke-width: 2; stroke-dasharray: 4 3; }
+.ds-deck .ds-deck__slide pre.c45-con { border-style: dashed; background: var(--ds-surface-strong); font-size: 13px; line-height: 1.4; white-space: pre-wrap; }
+.ds-deck .c45-con mark { padding: 0 2px; border-radius: 4px; background: var(--ds-hot); color: var(--ds-text); }
+.ds-deck .ds-deck__slide pre.c45-anat { margin: 6px 0 2px; padding: 14px 16px; font-size: 17px; line-height: 1.6; }
+.ds-deck .c45-w { padding: 0 3px; border-radius: 4px; background: var(--ds-hot); font-weight: 700; }
+.ds-deck .c45-n { color: var(--ds-muted); font-weight: 700; }
+.ds-deck .c45-ok { color: var(--ds-good); font-weight: 700; }
+.ds-deck .c45-no { color: var(--ds-bad); font-weight: 700; }
+.ds-deck .c45-lbl { margin: 0 0 3px; color: var(--ds-muted); font-size: 12.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.ds-deck .c45-lbl code { text-transform: none; letter-spacing: 0; }
+.ds-deck .c45-gap { margin-top: 10px; }
+.ds-deck .c45-fig { display: flex; justify-content: center; margin: 6px 0 4px; }
+.ds-deck .c45-fig svg { width: 100%; height: auto; }
+.ds-deck .c45-steps .ds-deck__step { text-align: center; }
+.ds-deck .c45-steps .ds-deck__step svg { display: block; margin: 0 auto; width: 100%; height: auto; }
+.ds-deck .c45-steps .ds-deck__step pre { text-align: left; }
+.ds-deck .ds-deck__slide pre.c45-sm { font-size: 13px; line-height: 1.4; }
+.ds-deck .ds-deck__slide pre.c45-xs { font-size: 12px; line-height: 1.36; }
+.ds-deck .ds-deck__slide pre { tab-size: 4; }
+.ds-deck .ds-deck__card.c45-c { padding: 9px 12px; font-size: 15px; }
+.ds-deck .ds-deck__card.c45-c pre { margin-top: 6px; padding: 6px 8px; font-size: 13px; }
+.ds-deck .c45-two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.ds-deck .c45-twoL { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
+.ds-deck .c45-twoR { grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); }
+.ds-deck .c45-tbl { font-size: 14.5px; }
+.ds-deck .c45-tbl td, .ds-deck .c45-tbl th { padding: 5px 9px; }
+.ds-deck .c45-tbl td:first-child { white-space: nowrap; }
+.ds-deck .c45-tbl.c45-wrap td:first-child { white-space: normal; }
+.ds-deck .c45-tbl .c45-brk { color: var(--ds-bad); font-weight: 700; }
+.ds-deck .c45-tbl .c45-safe { color: var(--ds-good); font-weight: 700; }
+.ds-deck .c45-trace { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+.ds-deck .ds-deck__slide .c45-trace pre.ds-trace__code { font-size: 12px; }
+.ds-deck .c45-trace .ds-deck__stepnote { text-align: center; min-height: 42px; }
+.ds-deck .c45-trace .ds-trace__out pre { font-size: 12.5px; }
+</style>
+
+<div class="ds-deck" id="ds-deck" lang="en">
+  <div class="ds-deck__screen" id="ds-deck-screen" tabindex="0" aria-roledescription="slide deck" aria-label="Week 45: Packaging and Distributing C Libraries slides">
+    <div class="ds-deck__stage" id="ds-deck-stage">
+      <div class="ds-deck__progress" aria-hidden="true"><span id="ds-deck-progress"></span></div>
+
+      <div class="ds-deck__viewport" aria-live="polite">
+
+        <!-- ============ TITLE ============ -->
+        <section class="ds-deck__slide ds-deck__slide--title" data-title="Week 45: Packaging and Distributing C Libraries" data-section="">
+          <h1>Week 45: Packaging and Distributing C Libraries</h1>
+          <div class="ds-deck__subtitle">Programming with C</div>
+          <div class="ds-deck__agenda" aria-label="Contents of the week">
+            <span>The public header</span><span>API versus ABI</span><span>soname</span><span>Symbol visibility</span>
+            <span>Installing and pkg-config</span><span>Deprecating</span><span>Breaking the ABI on purpose</span>
+          </div>
+          <small>Sercan KÜLCÜ · Giresun University</small>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Learning Outcomes" data-section="Introduction">
+          <p class="ds-deck__kicker">Introduction</p>
+          <h2>Learning Outcomes</h2>
+          <div class="ds-deck__grid ds-deck__grid--2">
+            <div class="ds-deck__card"><strong>Public header</strong><p>Design a public header that does not constrain your implementation.</p></div>
+            <div class="ds-deck__card"><strong>API and ABI</strong><p>Distinguish API from ABI compatibility and classify a change correctly.</p></div>
+            <div class="ds-deck__card"><strong>soname and symbols</strong><p>Set a <code>soname</code> and control which symbols are exported.</p></div>
+            <div class="ds-deck__card"><strong>Installing</strong><p>Install to the conventional layout and supply a <code>pkg-config</code> file.</p></div>
+            <div class="ds-deck__card"><strong>Deprecating</strong><p>Deprecate and remove functionality without breaking existing users.</p></div>
+            <div class="ds-deck__card"><strong>Code</strong><p>This week's programs and experiments: <a href="https://github.com/sercankulcu/programming-with-c/tree/main/week45_packaging_and_distributing_c_libraries">week45 folder</a> (with a Makefile).</p></div>
+          </div>
+          <div class="ds-deck__callout">A library that only you can build is a directory of source files. Keeping it installable across versions, without breaking programs already compiled against it, is a separate problem, and most of the difficulty is <b>ABI compatibility</b>.</div>
+        </section>
+
+        <!-- ============ THE PUBLIC HEADER ============ -->
+        <section class="ds-deck__slide" data-title="The Public Header: Prologue" data-section="The Public Header">
+          <p class="ds-deck__kicker">The Public Header</p>
+          <h2>The Public Header: Prologue</h2>
+          <p class="ds-deck__small">Everything in an installed header is a promise. The smaller the header, the more freedom you keep.</p>
+<pre class="c45-sm"><span class="kw">#ifndef</span> INTARRAY_H
+<span class="kw">#define</span> INTARRAY_H
+
+<span class="kw">#include</span> &lt;stddef.h&gt;
+<span class="kw">#include</span> &lt;stdbool.h&gt;
+
+<span class="kw">#ifdef</span> __cplusplus
+<span class="kw">extern</span> "C" {                          <span class="cm">/* week 46: C++ callers */</span>
+<span class="kw">#endif</span>
+
+<span class="kw">#define</span> INTARRAY_VERSION_MAJOR 2
+<span class="kw">#define</span> INTARRAY_VERSION_MINOR 3
+<span class="kw">#define</span> INTARRAY_VERSION_PATCH 0</pre>
+            <ul class="ds-deck__small c45-gap">
+              <li>Only <code>&lt;stddef.h&gt;</code> and <code>&lt;stdbool.h&gt;</code>: the header includes what <em>it</em> needs (<code>size_t</code>, <code>bool</code>) and nothing more.</li>
+              <li>The <code>extern "C"</code> guard costs six lines and makes the library usable from C++ (week 46).</li>
+              <li>Three version macros: the version the caller <strong>compiled against</strong>.</li>
+            </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Exported Declarations" data-section="The Public Header">
+          <p class="ds-deck__kicker">The Public Header</p>
+          <h2>Exported Declarations</h2>
+<pre class="c45-sm"><span class="kw">#if</span> defined(INTARRAY_BUILD) &amp;&amp; defined(__GNUC__)
+<span class="kw">#define</span> INTARRAY_API __attribute__((visibility("default")))
+<span class="kw">#else</span>
+<span class="kw">#define</span> INTARRAY_API
+<span class="kw">#endif</span>
+
+<span class="kw">typedef</span> <span class="kw">struct</span> IntArray IntArray;     <span class="cm">/* opaque: no layout promised */</span>
+
+INTARRAY_API IntArray *intarray_create(size_t initial_capacity);
+INTARRAY_API <span class="kw">void</span>      intarray_destroy(IntArray *a);
+INTARRAY_API <span class="kw">bool</span>      intarray_push(IntArray *a, <span class="kw">int</span> value);
+INTARRAY_API size_t    intarray_count(<span class="kw">const</span> IntArray *a);
+
+INTARRAY_API <span class="kw">const</span> <span class="kw">char</span> *intarray_version_string(<span class="kw">void</span>);</pre>
+          <ul class="ds-deck__small c45-gap">
+            <li>The library is built with <code>-fvisibility=hidden -DINTARRAY_BUILD</code>, so each public declaration marks itself visible. Users of the header see an <strong>empty</strong> <code>INTARRAY_API</code>.</li>
+            <li><code>typedef struct IntArray IntArray;</code> declares the type without its members: an <strong>opaque</strong> type, so no layout is promised.</li>
+            <li>The header's own comment says the same three things; it is left out here.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Rules for a Public Header" data-section="The Public Header">
+          <p class="ds-deck__kicker">The Public Header</p>
+          <h2>Rules for a Public Header</h2>
+          <table class="ds-deck__table c45-tbl c45-wrap">
+            <thead><tr><th>Rule</th><th>Why</th></tr></thead>
+            <tbody>
+              <tr><td>Prefix every public name</td><td>C has no namespaces; <code>intarray_</code> is the substitute.</td></tr>
+              <tr><td>Opaque types wherever possible</td><td>The layout stays yours (week 28).</td></tr>
+              <tr><td>Include only what the header itself needs</td><td>Pulling in <code>&lt;stdio.h&gt;</code> imposes it on every user.</td></tr>
+              <tr><td>No <code>static</code> or <code>inline</code> definitions</td><td>They become part of the ABI once a caller compiles them in.</td></tr>
+              <tr><td>Version macros <em>and</em> a run-time accessor</td><td>The macro says what you compiled against; the function says what is loaded.</td></tr>
+              <tr><td><code>extern "C"</code> guard</td><td>Six lines; the library becomes usable from C++.</td></tr>
+            </tbody>
+          </table>
+          <div class="ds-deck__callout c45-gap"><code>INTARRAY_VERSION_MINOR</code> is baked into the caller at compile time; <code>intarray_version_string()</code> reports the shared library actually loaded. When they disagree you have a deployment problem, and without both you cannot detect it.</div>
+        </section>
+
+        <!-- ============ API VERSUS ABI ============ -->
+        <section class="ds-deck__slide" data-title="API versus ABI" data-section="API versus ABI">
+          <p class="ds-deck__kicker">API versus ABI</p>
+          <h2>API versus ABI</h2>
+          <table class="ds-deck__table c45-tbl">
+            <thead><tr><th></th><th>API</th><th>ABI</th></tr></thead>
+            <tbody>
+              <tr><td>Compatible means</td><td>Existing source still compiles</td><td>Existing <em>binaries</em> still run</td></tr>
+              <tr><td>Broken by</td><td>Removing a function, changing a signature</td><td>Anything that changes layout, size, or calling convention</td></tr>
+              <tr><td>Detected</td><td>At compile time, loudly</td><td>At run time, as corruption</td></tr>
+            </tbody>
+          </table>
+          <p class="c45-gap">ABI is the harder discipline because the breakages are <strong>invisible in the header's text</strong>.</p>
+          <div class="ds-deck__callout"><b>An ABI break with no API break is the dangerous one.</b> The user's code still compiles, so nothing warns. Their existing binary loads the new library, allocates the old size, and writes past the end of every object. The symptom is memory corruption in code that was not recompiled and did not change.</div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Classifying a Change" data-section="API versus ABI">
+          <p class="ds-deck__kicker">API versus ABI</p>
+          <h2>Classifying a Change</h2>
+          <table class="ds-deck__table c45-tbl">
+            <thead><tr><th>Change</th><th>API</th><th>ABI</th></tr></thead>
+            <tbody>
+              <tr><td>Add a new function</td><td class="c45-safe">safe</td><td class="c45-safe">safe</td></tr>
+              <tr><td>Add a member to an <em>opaque</em> struct</td><td class="c45-safe">safe</td><td class="c45-safe">safe</td></tr>
+              <tr><td>Add a member to a struct in the header</td><td class="c45-safe">safe</td><td><span class="c45-brk">BREAKS</span>: size changes</td></tr>
+              <tr><td>Reorder members of a visible struct</td><td class="c45-safe">safe</td><td><span class="c45-brk">BREAKS</span>: offsets change</td></tr>
+              <tr><td>Insert an enumerator in the middle</td><td class="c45-safe">safe</td><td><span class="c45-brk">BREAKS</span>: values shift</td></tr>
+              <tr><td>Change a parameter from <code>int</code> to <code>long</code></td><td>usually safe</td><td class="c45-brk">BREAKS</td></tr>
+              <tr><td>Add a parameter</td><td class="c45-brk">BREAKS</td><td class="c45-brk">BREAKS</td></tr>
+              <tr><td>Change <code>int</code> to <code>size_t</code> in a returned struct</td><td class="c45-safe">safe</td><td class="c45-brk">BREAKS</td></tr>
+              <tr><td>Rename a function</td><td class="c45-brk">BREAKS</td><td class="c45-brk">BREAKS</td></tr>
+              <tr><td>Make a function <code>static</code></td><td class="c45-brk">BREAKS</td><td class="c45-brk">BREAKS</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Why Opaque Types Help" data-section="API versus ABI">
+          <p class="ds-deck__kicker">API versus ABI</p>
+          <h2>Why Opaque Types Help</h2>
+          <div class="c45-fig"><svg class="ds-svg " viewBox="0 0 700 150" role="img" aria-label="With a visible struct the caller's binary contains the offset and the size; with an opaque type it holds only a pointer" style="max-width:680px"><text class="lbl c45-acc" x="170" y="18" text-anchor="middle">visible struct</text><text class="lbl c45-acc" x="530" y="18" text-anchor="middle">opaque type</text><rect class="box" x="20" y="30" width="140" height="92" rx="9"/><text class="txt c45-sm" x="90" y="52" text-anchor="middle">app binary</text><text class="lbl c45-mono" x="90" y="78" text-anchor="middle">sizeof = 24</text><text class="lbl c45-mono" x="90" y="100" text-anchor="middle">count → offset 8</text><rect class="box" x="200" y="30" width="140" height="92" rx="9"/><text class="txt c45-sm" x="270" y="52" text-anchor="middle">library</text><text class="lbl c45-mono" x="270" y="78" text-anchor="middle">struct IntArray</text><text class="lbl c45-mono" x="270" y="100" text-anchor="middle">data · count · cap</text><path class="c45-read" d="M162 76 L198 76"/><rect class="box" x="380" y="30" width="140" height="92" rx="9"/><text class="txt c45-sm" x="450" y="52" text-anchor="middle">app binary</text><text class="lbl" x="450" y="82" text-anchor="middle">only an IntArray *</text><rect class="box" x="560" y="30" width="130" height="92" rx="9"/><text class="txt c45-sm" x="625" y="52" text-anchor="middle">library</text><text class="lbl c45-mono" x="625" y="78" text-anchor="middle">struct IntArray</text><text class="lbl c45-mono" x="625" y="100" text-anchor="middle">(private)</text><path class="line" d="M522 76 L551 76"/><polygon class="ah" points="558,76 549,80.5 549,71.5"/><text class="lbl c45-mono" x="540" y="140" text-anchor="middle">intarray_count(a)</text><path class="axis" d="M360 26 L360 130"/></svg></div>
+          <ul class="c45-gap">
+            <li>With the definition visible, the caller's compiled code contains the struct's <strong>size</strong> and every <strong>offset</strong> it uses. Those numbers are now part of the ABI.</li>
+            <li>With an opaque type the caller never allocates the struct and never computes an offset; everything goes through the library's functions.</li>
+            <li>So you may add, remove and reorder members forever. Rows two and three of the table are the whole argument for opaque types.</li>
+          </ul>
+        </section>
+
+        <!-- ============ SONAME AND SYMBOL VISIBILITY ============ -->
+        <section class="ds-deck__slide" data-title="Three Names, Three Jobs" data-section="soname and Visibility">
+          <p class="ds-deck__kicker">soname and Visibility · Step by step</p>
+          <h2>Three Names, Three Jobs</h2>
+<pre class="c45-sm">gcc -shared -Wl,-soname,libintarray.so.2 \
+    -o libintarray.so.2.3.0 intarray.o
+
+ln -sf libintarray.so.2.3.0 libintarray.so.2      <span class="cm"># runtime link</span>
+ln -sf libintarray.so.2     libintarray.so        <span class="cm"># build-time link</span></pre>
+          <div class="ds-deck__steps c45-steps c45-gap">
+            <div class="ds-deck__step"><svg class="ds-svg c45-hl c45-at-1" viewBox="0 0 700 150" role="img" aria-label="Three names linked in a chain: libintarray.so points to libintarray.so.2, which points to the actual file libintarray.so.2.3.0" style="max-width:680px"><rect class="box c45-s1 c45-dash" x="10" y="46" width="200" height="44" rx="9"/><text class="txt c45-mono" x="110" y="74" text-anchor="middle">libintarray.so</text><text class="lbl c45-mono" x="110" y="34" text-anchor="middle">-lintarray</text><text class="lbl" x="110" y="112" text-anchor="middle">the linker, at build time</text><rect class="box c45-s2 c45-dash" x="250" y="46" width="200" height="44" rx="9"/><text class="txt c45-mono" x="350" y="74" text-anchor="middle">libintarray.so.2</text><text class="lbl" x="350" y="34" text-anchor="middle">the soname</text><text class="lbl" x="350" y="112" text-anchor="middle">the dynamic loader, at run time</text><path class="line" d="M212 68 L241 68"/><polygon class="ah" points="248,68 239,72.5 239,63.5"/><rect class="box c45-s3" x="490" y="46" width="200" height="44" rx="9"/><text class="txt c45-mono" x="590" y="74" text-anchor="middle">libintarray.so.2.3.0</text><text class="lbl" x="590" y="34" text-anchor="middle">the actual file</text><text class="lbl" x="590" y="112" text-anchor="middle">the file system</text><path class="line" d="M452 68 L481 68"/><polygon class="ah" points="488,68 479,72.5 479,63.5"/><text class="lbl c45-faint" x="230" y="140" text-anchor="middle">symbolic link</text><text class="lbl c45-faint" x="470" y="140" text-anchor="middle">symbolic link</text></svg><p class="ds-deck__stepnote"><code>libintarray.so</code>: the <b>linker</b> looks for it at build time when it sees <code>-lintarray</code>.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg c45-hl c45-at-2" viewBox="0 0 700 150" role="img" aria-label="Three names linked in a chain: libintarray.so points to libintarray.so.2, which points to the actual file libintarray.so.2.3.0" style="max-width:680px"><rect class="box c45-s1 c45-dash" x="10" y="46" width="200" height="44" rx="9"/><text class="txt c45-mono" x="110" y="74" text-anchor="middle">libintarray.so</text><text class="lbl c45-mono" x="110" y="34" text-anchor="middle">-lintarray</text><text class="lbl" x="110" y="112" text-anchor="middle">the linker, at build time</text><rect class="box c45-s2 c45-dash" x="250" y="46" width="200" height="44" rx="9"/><text class="txt c45-mono" x="350" y="74" text-anchor="middle">libintarray.so.2</text><text class="lbl" x="350" y="34" text-anchor="middle">the soname</text><text class="lbl" x="350" y="112" text-anchor="middle">the dynamic loader, at run time</text><path class="line" d="M212 68 L241 68"/><polygon class="ah" points="248,68 239,72.5 239,63.5"/><rect class="box c45-s3" x="490" y="46" width="200" height="44" rx="9"/><text class="txt c45-mono" x="590" y="74" text-anchor="middle">libintarray.so.2.3.0</text><text class="lbl" x="590" y="34" text-anchor="middle">the actual file</text><text class="lbl" x="590" y="112" text-anchor="middle">the file system</text><path class="line" d="M452 68 L481 68"/><polygon class="ah" points="488,68 479,72.5 479,63.5"/><text class="lbl c45-faint" x="230" y="140" text-anchor="middle">symbolic link</text><text class="lbl c45-faint" x="470" y="140" text-anchor="middle">symbolic link</text></svg><p class="ds-deck__stepnote"><code>libintarray.so.2</code>: the <b>soname</b>. It is recorded inside every linked program; the dynamic loader opens it at run time.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg c45-hl c45-at-3" viewBox="0 0 700 150" role="img" aria-label="Three names linked in a chain: libintarray.so points to libintarray.so.2, which points to the actual file libintarray.so.2.3.0" style="max-width:680px"><rect class="box c45-s1 c45-dash" x="10" y="46" width="200" height="44" rx="9"/><text class="txt c45-mono" x="110" y="74" text-anchor="middle">libintarray.so</text><text class="lbl c45-mono" x="110" y="34" text-anchor="middle">-lintarray</text><text class="lbl" x="110" y="112" text-anchor="middle">the linker, at build time</text><rect class="box c45-s2 c45-dash" x="250" y="46" width="200" height="44" rx="9"/><text class="txt c45-mono" x="350" y="74" text-anchor="middle">libintarray.so.2</text><text class="lbl" x="350" y="34" text-anchor="middle">the soname</text><text class="lbl" x="350" y="112" text-anchor="middle">the dynamic loader, at run time</text><path class="line" d="M212 68 L241 68"/><polygon class="ah" points="248,68 239,72.5 239,63.5"/><rect class="box c45-s3" x="490" y="46" width="200" height="44" rx="9"/><text class="txt c45-mono" x="590" y="74" text-anchor="middle">libintarray.so.2.3.0</text><text class="lbl" x="590" y="34" text-anchor="middle">the actual file</text><text class="lbl" x="590" y="112" text-anchor="middle">the file system</text><path class="line" d="M452 68 L481 68"/><polygon class="ah" points="488,68 479,72.5 479,63.5"/><text class="lbl c45-faint" x="230" y="140" text-anchor="middle">symbolic link</text><text class="lbl c45-faint" x="470" y="140" text-anchor="middle">symbolic link</text></svg><p class="ds-deck__stepnote"><code>libintarray.so.2.3.0</code>: the <b>actual file</b>. The other two are symbolic links; each tool follows the chain only as far as it needs.</p></div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Only the Major Version" data-section="soname and Visibility">
+          <p class="ds-deck__kicker">soname and Visibility · Step by step</p>
+          <h2>The soname Holds Only the Major Version</h2>
+          <div class="ds-deck__steps c45-steps">
+            <div class="ds-deck__step"><svg class="ds-svg " viewBox="0 0 700 190" role="img" aria-label="Upgrading with a soname: 2.4.0 replaces 2.3.0; 3.0.0 has its own soname and installs alongside" style="max-width:680px"><text class="lbl" x="85" y="20" text-anchor="middle">recorded in the program</text><text class="lbl" x="345" y="20" text-anchor="middle">soname (link)</text><text class="lbl" x="605" y="20" text-anchor="middle">actual file</text><rect class="box" x="10" y="36" width="150" height="56" rx="9"/><text class="txt" x="85" y="60" text-anchor="middle">app (old)</text><text class="lbl c45-mono" x="85" y="80" text-anchor="middle">lib….so.2</text><rect class="box c45-dash" x="250" y="44" width="190" height="40" rx="9"/><text class="txt c45-mono" x="345" y="69" text-anchor="middle">libintarray.so.2</text><rect class="box" x="520" y="44" width="170" height="40" rx="9"/><text class="txt c45-mono" x="605" y="69" text-anchor="middle">libintarray.so.2.3.0</text><path class="line" d="M162 64 L241 64"/><polygon class="ah" points="248,64 239,68.5 239,59.5"/><path class="line" d="M442 64 L511 64"/><polygon class="ah" points="518,64 509,68.5 509,59.5"/></svg><p class="ds-deck__stepnote">The program was linked against 2.3.0. What it recorded is <code>libintarray.so.2</code>, not the full version.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg " viewBox="0 0 700 190" role="img" aria-label="Upgrading with a soname: 2.4.0 replaces 2.3.0; 3.0.0 has its own soname and installs alongside" style="max-width:680px"><text class="lbl" x="85" y="20" text-anchor="middle">recorded in the program</text><text class="lbl" x="345" y="20" text-anchor="middle">soname (link)</text><text class="lbl" x="605" y="20" text-anchor="middle">actual file</text><rect class="box" x="10" y="36" width="150" height="56" rx="9"/><text class="txt" x="85" y="60" text-anchor="middle">app (old)</text><text class="lbl c45-mono" x="85" y="80" text-anchor="middle">lib….so.2</text><rect class="box c45-dash" x="250" y="44" width="190" height="40" rx="9"/><text class="txt c45-mono" x="345" y="69" text-anchor="middle">libintarray.so.2</text><rect class="box c45-on" x="520" y="44" width="170" height="40" rx="9"/><text class="txt c45-mono" x="605" y="69" text-anchor="middle">libintarray.so.2.4.0</text><path class="line" d="M162 64 L241 64"/><polygon class="ah" points="248,64 239,68.5 239,59.5"/><path class="line" d="M442 64 L511 64"/><polygon class="ah" points="518,64 509,68.5 509,59.5"/><text class="lbl c45-acc" x="605" y="112" text-anchor="middle">2.3.0 → 2.4.0</text></svg><p class="ds-deck__stepnote">Installing <b>2.4.0</b> moves the <code>.so.2</code> link to the new file. Existing programs pick it up automatically, without relinking.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg " viewBox="0 0 700 190" role="img" aria-label="Upgrading with a soname: 2.4.0 replaces 2.3.0; 3.0.0 has its own soname and installs alongside" style="max-width:680px"><text class="lbl" x="85" y="20" text-anchor="middle">recorded in the program</text><text class="lbl" x="345" y="20" text-anchor="middle">soname (link)</text><text class="lbl" x="605" y="20" text-anchor="middle">actual file</text><rect class="box" x="10" y="36" width="150" height="56" rx="9"/><text class="txt" x="85" y="60" text-anchor="middle">app (old)</text><text class="lbl c45-mono" x="85" y="80" text-anchor="middle">lib….so.2</text><rect class="box c45-dash" x="250" y="44" width="190" height="40" rx="9"/><text class="txt c45-mono" x="345" y="69" text-anchor="middle">libintarray.so.2</text><rect class="box" x="520" y="44" width="170" height="40" rx="9"/><text class="txt c45-mono" x="605" y="69" text-anchor="middle">libintarray.so.2.4.0</text><path class="line" d="M162 64 L241 64"/><polygon class="ah" points="248,64 239,68.5 239,59.5"/><path class="line" d="M442 64 L511 64"/><polygon class="ah" points="518,64 509,68.5 509,59.5"/><rect class="box" x="10" y="126" width="150" height="56" rx="9"/><text class="txt" x="85" y="150" text-anchor="middle">app (new)</text><text class="lbl c45-mono" x="85" y="170" text-anchor="middle">lib….so.3</text><rect class="box c45-dash" x="250" y="134" width="190" height="40" rx="9"/><text class="txt c45-mono" x="345" y="159" text-anchor="middle">libintarray.so.3</text><rect class="box c45-on" x="520" y="134" width="170" height="40" rx="9"/><text class="txt c45-mono" x="605" y="159" text-anchor="middle">libintarray.so.3.0.0</text><path class="line" d="M162 154 L241 154"/><polygon class="ah" points="248,154 239,158.5 239,149.5"/><path class="line" d="M442 154 L511 154"/><polygon class="ah" points="518,154 509,158.5 509,149.5"/></svg><p class="ds-deck__stepnote"><b>3.0.0</b> has soname <code>libintarray.so.3</code>. It installs <b>alongside</b> version 2 instead of replacing it; old and new programs each find their own.</p></div>
+          </div>
+          <div class="ds-deck__callout c45-gap">That is how one system holds two incompatible versions at once, and why an ABI break must change the major version.</div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Exporting Only What You Mean To" data-section="soname and Visibility">
+          <p class="ds-deck__kicker">soname and Visibility</p>
+          <h2>Exporting Only What You Mean To</h2>
+          <p>By default every non-<code>static</code> symbol is exported. Internal helpers then become part of your ABI whether you intended it or not.</p>
+          <p class="c45-lbl c45-gap">Hide by default</p>
+<pre class="c45-sm">gcc -fvisibility=hidden -fPIC -c intarray.c       <span class="cm"># hide by default</span></pre>
+          <p class="c45-lbl c45-gap">Mark the public interface</p>
+<pre class="c45-sm"><span class="kw">#define</span> INTARRAY_API __attribute__((visibility("default")))
+
+INTARRAY_API IntArray *intarray_create(size_t capacity);</pre>
+          <p class="ds-deck__foot">Week 29's <code>static</code> keyword and this flag are the two mechanisms that keep the export list short.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="A Version Script" data-section="soname and Visibility">
+          <p class="ds-deck__kicker">soname and Visibility</p>
+          <h2>Or List Them: a Version Script</h2>
+          <div class="ds-deck__two c45-twoR">
+<pre class="c45-sm"><span class="cm">/* intarray.map */</span>
+INTARRAY_2 {
+    global:
+        intarray_create;
+        intarray_destroy;
+        intarray_push;
+        intarray_count;
+        intarray_version_string;
+    local:
+        *;
+};</pre>
+            <ul class="ds-deck__small">
+              <li><code>global:</code> the five public functions.</li>
+              <li><code>local: *;</code> everything else is hidden.</li>
+              <li>A list works across compilers: it does not depend on an attribute in the source.</li>
+              <li><code>INTARRAY_2</code> names the symbol version that goes with major version 2.</li>
+            </ul>
+          </div>
+<pre class="c45-sm c45-gap">gcc -shared -Wl,--version-script=intarray.map -o libintarray.so.2.3.0 …</pre>
+          <p class="c45-lbl c45-gap">Verify the result rather than assuming it</p>
+<pre class="c45-sm">nm -D --defined-only libintarray.so.2.3.0 | grep ' T '</pre>
+          <p class="ds-deck__foot">Anything in that list is a promise. The output of this check is on the worked example's <code>make check</code> slide.</p>
+        </section>
+
+        <!-- ============ INSTALLING ============ -->
+        <section class="ds-deck__slide" data-title="The Install Layout" data-section="Installing">
+          <p class="ds-deck__kicker">Installing</p>
+          <h2>The Install Layout</h2>
+          <table class="ds-deck__table c45-tbl">
+            <thead><tr><th>Goes to</th><th>What</th></tr></thead>
+            <tbody>
+              <tr><td><code>$(prefix)/include/</code></td><td>Public headers</td></tr>
+              <tr><td><code>$(prefix)/lib/</code></td><td><code>.so</code>, <code>.a</code>, and the symlinks</td></tr>
+              <tr><td><code>$(prefix)/lib/pkgconfig/</code></td><td>The <code>.pc</code> file</td></tr>
+              <tr><td><code>$(prefix)/share/doc/</code></td><td>README, license, changelog</td></tr>
+            </tbody>
+          </table>
+          <div class="c45-fig c45-gap"><svg class="ds-svg " viewBox="0 0 700 102" role="img" aria-label="An install path has four parts: DESTDIR, prefix, the lib directory and the file name" style="max-width:680px"><rect class="box c45-on" x="146.0" y="26" width="114.0" height="38" rx="4"/><text class="txt c45-mono c45-big" x="203" y="51" text-anchor="middle">/tmp/stage</text><rect class="box" x="260.0" y="26" width="56.4" height="38" rx="4"/><text class="txt c45-mono c45-big" x="288.2" y="51" text-anchor="middle">/usr</text><rect class="box" x="316.4" y="26" width="56.4" height="38" rx="4"/><text class="txt c45-mono c45-big" x="344.6" y="51" text-anchor="middle">/lib</text><rect class="box" x="372.8" y="26" width="181.2" height="38" rx="4"/><text class="txt c45-mono c45-big" x="463.4" y="51" text-anchor="middle">/libintarray.so.2</text><path class="axis" d="M149.0 22 L149.0 16 L257.0 16 L257.0 22"/><text class="lbl" x="203" y="10" text-anchor="middle">DESTDIR (packaging only)</text><path class="axis" d="M263.0 70 L263.0 78 L369.8 78 L369.8 70"/><text class="lbl" x="316.4" y="96" text-anchor="middle">libdir = $(prefix)/lib</text><path class="axis" d="M375.8 22 L375.8 16 L551.0 16 L551.0 22"/><text class="lbl" x="463.4" y="10" text-anchor="middle">file</text></svg></div>
+          <ul class="ds-deck__small">
+            <li><code>prefix</code> defaults to <code>/usr/local</code>; distributions override it to <code>/usr</code>.</li>
+            <li>Packagers require two things: honor <code>DESTDIR</code>, which stages the install into a temporary root, and never write outside <code>$(DESTDIR)$(prefix)</code>.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="A pkg-config File" data-section="Installing">
+          <p class="ds-deck__kicker">Installing</p>
+          <h2>A <code>pkg-config</code> File</h2>
+          <div class="ds-deck__two c45-two">
+            <div>
+              <p class="c45-lbl"><code>$(prefix)/lib/pkgconfig/intarray.pc</code></p>
+<pre class="c45-xs">prefix=/usr/local
+exec_prefix=${prefix}
+libdir=${exec_prefix}/lib
+includedir=${prefix}/include
+
+Name: intarray
+Description: A growable integer array
+Version: 2.3.0
+URL: https://example.org/intarray
+Libs: -L${libdir} -lintarray
+Cflags: -I${includedir}</pre>
+            </div>
+            <div>
+              <ul class="ds-deck__small">
+                <li>The consumer never hard-codes a path: <code>--cflags</code> gives <code>-I…</code>, <code>--libs</code> gives <code>-L… -lintarray</code>.</li>
+                <li><code>--modversion</code> prints the installed version; <code>--atleast-version</code> tests it.</li>
+                <li><code>${prefix}</code> and <code>${libdir}</code> are variables inside the file; the Makefile fills in <code>prefix</code> at build time.</li>
+              </ul>
+            </div>
+          </div>
+          <p class="c45-lbl c45-gap">The consumer's side</p>
+<pre class="c45-sm">gcc app.c $(pkg-config --cflags --libs intarray) -o app
+pkg-config --modversion intarray
+pkg-config --atleast-version=2.1 intarray &amp;&amp; echo "new enough"</pre>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Requires and Libs.private" data-section="Installing">
+          <p class="ds-deck__kicker">Installing</p>
+          <h2>Two Fields Beyond the Obvious</h2>
+          <div class="ds-deck__grid ds-deck__grid--2 ds-deck__grid--roomy">
+            <div class="ds-deck__card"><span class="ds-deck__tag">Requires:</span><strong>Other .pc packages you depend on</strong>Their flags propagate automatically: a consumer of <code>intarray</code> also gets the flags of every package it requires.</div>
+            <div class="ds-deck__card"><span class="ds-deck__tag">Libs.private:</span><strong>Libraries needed only for static linking</strong>A shared library already records its dependencies; a static <code>.a</code> does not. Omitting this field is why some static links fail with undefined references to <code>-lm</code> or <code>-lpthread</code>.</div>
+          </div>
+        </section>
+
+        <!-- ============ DEPRECATING ============ -->
+        <section class="ds-deck__slide" data-title="Deprecating in Five Steps" data-section="Deprecating">
+          <p class="ds-deck__kicker">Deprecating · Step by step</p>
+          <h2>Removing a Function Without Breaking Users</h2>
+          <p class="ds-deck__small">Removing a function immediately breaks every user. This sequence does not.</p>
+          <div class="ds-deck__steps c45-steps">
+            <div class="ds-deck__step"><svg class="ds-svg c45-hl c45-at-1" viewBox="0 0 700 120" role="img" aria-label="Deprecation sequence: add the replacement, mark the old one, document, wait, remove in a major release" style="max-width:680px"><path class="axis" d="M70 50 L630 50"/><rect class="box c45-s1" x="54" y="34" width="32" height="32" rx="16"/><text class="txt" x="70" y="55" text-anchor="middle">1</text><text class="lbl c45-mono" x="70" y="22" text-anchor="middle">MINOR</text><text class="txt c45-sm" x="70" y="90" text-anchor="middle">add replacement</text><text class="lbl" x="70" y="110" text-anchor="middle">intarray_create_ex</text><rect class="box c45-s2" x="194" y="34" width="32" height="32" rx="16"/><text class="txt" x="210" y="55" text-anchor="middle">2</text><text class="lbl c45-mono" x="210" y="22" text-anchor="middle">MINOR</text><text class="txt c45-sm" x="210" y="90" text-anchor="middle">mark deprecated</text><text class="lbl" x="210" y="110" text-anchor="middle">compiler warning</text><rect class="box c45-s3" x="334" y="34" width="32" height="32" rx="16"/><text class="txt" x="350" y="55" text-anchor="middle">3</text><text class="txt c45-sm" x="350" y="90" text-anchor="middle">document</text><text class="lbl" x="350" y="110" text-anchor="middle">changelog</text><rect class="box c45-s4" x="474" y="34" width="32" height="32" rx="16"/><text class="txt" x="490" y="55" text-anchor="middle">4</text><text class="txt c45-sm" x="490" y="90" text-anchor="middle">wait</text><text class="lbl" x="490" y="110" text-anchor="middle">≥ one major cycle</text><rect class="box c45-s5" x="614" y="34" width="32" height="32" rx="16"/><text class="txt" x="630" y="55" text-anchor="middle">5</text><text class="lbl c45-mono" x="630" y="22" text-anchor="middle">MAJOR</text><text class="txt c45-sm" x="630" y="90" text-anchor="middle">remove</text><text class="lbl" x="630" y="110" text-anchor="middle">prominently</text></svg><p class="ds-deck__stepnote"><b>Add the replacement.</b> Both work; nothing breaks.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg c45-hl c45-at-2" viewBox="0 0 700 120" role="img" aria-label="Deprecation sequence: add the replacement, mark the old one, document, wait, remove in a major release" style="max-width:680px"><path class="axis" d="M70 50 L630 50"/><rect class="box c45-s1" x="54" y="34" width="32" height="32" rx="16"/><text class="txt" x="70" y="55" text-anchor="middle">1</text><text class="lbl c45-mono" x="70" y="22" text-anchor="middle">MINOR</text><text class="txt c45-sm" x="70" y="90" text-anchor="middle">add replacement</text><text class="lbl" x="70" y="110" text-anchor="middle">intarray_create_ex</text><rect class="box c45-s2" x="194" y="34" width="32" height="32" rx="16"/><text class="txt" x="210" y="55" text-anchor="middle">2</text><text class="lbl c45-mono" x="210" y="22" text-anchor="middle">MINOR</text><text class="txt c45-sm" x="210" y="90" text-anchor="middle">mark deprecated</text><text class="lbl" x="210" y="110" text-anchor="middle">compiler warning</text><rect class="box c45-s3" x="334" y="34" width="32" height="32" rx="16"/><text class="txt" x="350" y="55" text-anchor="middle">3</text><text class="txt c45-sm" x="350" y="90" text-anchor="middle">document</text><text class="lbl" x="350" y="110" text-anchor="middle">changelog</text><rect class="box c45-s4" x="474" y="34" width="32" height="32" rx="16"/><text class="txt" x="490" y="55" text-anchor="middle">4</text><text class="txt c45-sm" x="490" y="90" text-anchor="middle">wait</text><text class="lbl" x="490" y="110" text-anchor="middle">≥ one major cycle</text><rect class="box c45-s5" x="614" y="34" width="32" height="32" rx="16"/><text class="txt" x="630" y="55" text-anchor="middle">5</text><text class="lbl c45-mono" x="630" y="22" text-anchor="middle">MAJOR</text><text class="txt c45-sm" x="630" y="90" text-anchor="middle">remove</text><text class="lbl" x="630" y="110" text-anchor="middle">prominently</text></svg><p class="ds-deck__stepnote"><b>Mark the old one deprecated.</b> Users get a compiler warning naming the replacement.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg c45-hl c45-at-3" viewBox="0 0 700 120" role="img" aria-label="Deprecation sequence: add the replacement, mark the old one, document, wait, remove in a major release" style="max-width:680px"><path class="axis" d="M70 50 L630 50"/><rect class="box c45-s1" x="54" y="34" width="32" height="32" rx="16"/><text class="txt" x="70" y="55" text-anchor="middle">1</text><text class="lbl c45-mono" x="70" y="22" text-anchor="middle">MINOR</text><text class="txt c45-sm" x="70" y="90" text-anchor="middle">add replacement</text><text class="lbl" x="70" y="110" text-anchor="middle">intarray_create_ex</text><rect class="box c45-s2" x="194" y="34" width="32" height="32" rx="16"/><text class="txt" x="210" y="55" text-anchor="middle">2</text><text class="lbl c45-mono" x="210" y="22" text-anchor="middle">MINOR</text><text class="txt c45-sm" x="210" y="90" text-anchor="middle">mark deprecated</text><text class="lbl" x="210" y="110" text-anchor="middle">compiler warning</text><rect class="box c45-s3" x="334" y="34" width="32" height="32" rx="16"/><text class="txt" x="350" y="55" text-anchor="middle">3</text><text class="txt c45-sm" x="350" y="90" text-anchor="middle">document</text><text class="lbl" x="350" y="110" text-anchor="middle">changelog</text><rect class="box c45-s4" x="474" y="34" width="32" height="32" rx="16"/><text class="txt" x="490" y="55" text-anchor="middle">4</text><text class="txt c45-sm" x="490" y="90" text-anchor="middle">wait</text><text class="lbl" x="490" y="110" text-anchor="middle">≥ one major cycle</text><rect class="box c45-s5" x="614" y="34" width="32" height="32" rx="16"/><text class="txt" x="630" y="55" text-anchor="middle">5</text><text class="lbl c45-mono" x="630" y="22" text-anchor="middle">MAJOR</text><text class="txt c45-sm" x="630" y="90" text-anchor="middle">remove</text><text class="lbl" x="630" y="110" text-anchor="middle">prominently</text></svg><p class="ds-deck__stepnote"><b>Document it in the changelog</b>, with the version in which it will be removed.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg c45-hl c45-at-4" viewBox="0 0 700 120" role="img" aria-label="Deprecation sequence: add the replacement, mark the old one, document, wait, remove in a major release" style="max-width:680px"><path class="axis" d="M70 50 L630 50"/><rect class="box c45-s1" x="54" y="34" width="32" height="32" rx="16"/><text class="txt" x="70" y="55" text-anchor="middle">1</text><text class="lbl c45-mono" x="70" y="22" text-anchor="middle">MINOR</text><text class="txt c45-sm" x="70" y="90" text-anchor="middle">add replacement</text><text class="lbl" x="70" y="110" text-anchor="middle">intarray_create_ex</text><rect class="box c45-s2" x="194" y="34" width="32" height="32" rx="16"/><text class="txt" x="210" y="55" text-anchor="middle">2</text><text class="lbl c45-mono" x="210" y="22" text-anchor="middle">MINOR</text><text class="txt c45-sm" x="210" y="90" text-anchor="middle">mark deprecated</text><text class="lbl" x="210" y="110" text-anchor="middle">compiler warning</text><rect class="box c45-s3" x="334" y="34" width="32" height="32" rx="16"/><text class="txt" x="350" y="55" text-anchor="middle">3</text><text class="txt c45-sm" x="350" y="90" text-anchor="middle">document</text><text class="lbl" x="350" y="110" text-anchor="middle">changelog</text><rect class="box c45-s4" x="474" y="34" width="32" height="32" rx="16"/><text class="txt" x="490" y="55" text-anchor="middle">4</text><text class="txt c45-sm" x="490" y="90" text-anchor="middle">wait</text><text class="lbl" x="490" y="110" text-anchor="middle">≥ one major cycle</text><rect class="box c45-s5" x="614" y="34" width="32" height="32" rx="16"/><text class="txt" x="630" y="55" text-anchor="middle">5</text><text class="lbl c45-mono" x="630" y="22" text-anchor="middle">MAJOR</text><text class="txt c45-sm" x="630" y="90" text-anchor="middle">remove</text><text class="lbl" x="630" y="110" text-anchor="middle">prominently</text></svg><p class="ds-deck__stepnote"><b>Wait at least one major cycle.</b></p></div>
+            <div class="ds-deck__step"><svg class="ds-svg c45-hl c45-at-5" viewBox="0 0 700 120" role="img" aria-label="Deprecation sequence: add the replacement, mark the old one, document, wait, remove in a major release" style="max-width:680px"><path class="axis" d="M70 50 L630 50"/><rect class="box c45-s1" x="54" y="34" width="32" height="32" rx="16"/><text class="txt" x="70" y="55" text-anchor="middle">1</text><text class="lbl c45-mono" x="70" y="22" text-anchor="middle">MINOR</text><text class="txt c45-sm" x="70" y="90" text-anchor="middle">add replacement</text><text class="lbl" x="70" y="110" text-anchor="middle">intarray_create_ex</text><rect class="box c45-s2" x="194" y="34" width="32" height="32" rx="16"/><text class="txt" x="210" y="55" text-anchor="middle">2</text><text class="lbl c45-mono" x="210" y="22" text-anchor="middle">MINOR</text><text class="txt c45-sm" x="210" y="90" text-anchor="middle">mark deprecated</text><text class="lbl" x="210" y="110" text-anchor="middle">compiler warning</text><rect class="box c45-s3" x="334" y="34" width="32" height="32" rx="16"/><text class="txt" x="350" y="55" text-anchor="middle">3</text><text class="txt c45-sm" x="350" y="90" text-anchor="middle">document</text><text class="lbl" x="350" y="110" text-anchor="middle">changelog</text><rect class="box c45-s4" x="474" y="34" width="32" height="32" rx="16"/><text class="txt" x="490" y="55" text-anchor="middle">4</text><text class="txt c45-sm" x="490" y="90" text-anchor="middle">wait</text><text class="lbl" x="490" y="110" text-anchor="middle">≥ one major cycle</text><rect class="box c45-s5" x="614" y="34" width="32" height="32" rx="16"/><text class="txt" x="630" y="55" text-anchor="middle">5</text><text class="lbl c45-mono" x="630" y="22" text-anchor="middle">MAJOR</text><text class="txt c45-sm" x="630" y="90" text-anchor="middle">remove</text><text class="lbl" x="630" y="110" text-anchor="middle">prominently</text></svg><p class="ds-deck__stepnote"><b>Remove it in a major release</b>, and say so prominently.</p></div>
+          </div>
+          <div class="ds-deck__callout c45-gap">To change <em>behavior</em> rather than a name, add a new entry point: <code>intarray_create_ex</code> beside <code>intarray_create</code>. It is inelegant, and it is why <code>*_ex</code> and <code>*2</code> suffixes are so common in long-lived C libraries. The alternative is breaking programs you cannot recompile.</div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Marking a Function Deprecated" data-section="Deprecating">
+          <p class="ds-deck__kicker">Deprecating</p>
+          <h2>Marking a Function Deprecated</h2>
+<pre class="c45-sm"><span class="kw">#if</span> defined(__GNUC__) || defined(__clang__)
+<span class="kw">#  define</span> INTARRAY_DEPRECATED(msg) __attribute__((deprecated(msg)))
+<span class="kw">#elif</span> defined(_MSC_VER)
+<span class="kw">#  define</span> INTARRAY_DEPRECATED(msg) __declspec(deprecated(msg))
+<span class="kw">#else</span>
+<span class="kw">#  define</span> INTARRAY_DEPRECATED(msg)
+<span class="kw">#endif</span>
+
+INTARRAY_DEPRECATED("use intarray_create_ex() instead")
+IntArray *intarray_create(size_t capacity);</pre>
+          <p class="c45-lbl c45-gap">A caller's compile (Clang, shortened)</p>
+<pre class="c45-con">app.c:18<i></i>:19<i></i>: warning: 'intarray_create' is deprecated: use intarray_create_ex() instead [-Wdeprecated-declarations]
+   18 |     IntArray *a = intarray_create(4);
+      |                   ^
+app.c:13<i></i>:1<i></i>: note: 'intarray_create' has been explicitly marked deprecated here</pre>
+          <p class="ds-deck__small c45-gap">A <span class="c45-w">warning</span>, not an error: the program still builds, and the message names the replacement. C23 standardizes the attribute as <code>[[deprecated("message")]]</code>.</p>
+          <p class="ds-deck__foot">GCC: <code>warning: 'intarray_create' is deprecated: use intarray_create_ex() instead [-Wdeprecated-declarations]</code></p>
+        </section>
+
+        <!-- ============ WORKED EXAMPLE ============ -->
+        <section class="ds-deck__slide" data-title="Worked Example: the Makefile Variables" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example · Shipping the week 29 library</p>
+          <h2>The Makefile: Variables</h2>
+<pre class="c45-xs">NAME     := intarray
+MAJOR    := 2
+MINOR    := 3
+PATCH    := 0
+VERSION  := $(MAJOR).$(MINOR).$(PATCH)
+
+prefix   ?= /usr/local
+libdir   ?= $(prefix)/lib
+includedir ?= $(prefix)/include
+pcdir    ?= $(libdir)/pkgconfig
+
+CC       := gcc
+CFLAGS   := -std=c17 -Wall -Wextra -O2 -fPIC -fvisibility=hidden \
+            -DINTARRAY_BUILD
+LDFLAGS  :=
+
+SONAME   := lib$(NAME).so.$(MAJOR)
+SOFILE   := lib$(NAME).so.$(VERSION)
+ARFILE   := lib$(NAME).a</pre>
+            <ul class="ds-deck__small c45-gap">
+              <li>The version is written once; the soname uses only <code>$(MAJOR)</code>, the file name the full <code>$(VERSION)</code>.</li>
+              <li><code>?=</code> lets the command line override the directories (<code>prefix=/usr</code>); <code>-fvisibility=hidden -DINTARRAY_BUILD</code> works with the header's <code>INTARRAY_API</code>.</li>
+            </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="The Makefile: Library and Install" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example</p>
+          <h2>The Makefile: Library and <code>install</code></h2>
+          <p class="c45-lbl">The shared library and its two links</p>
+<pre class="c45-xs">$(SOFILE): $(NAME).o $(NAME).map
+	$(CC) -shared -Wl,-soname,$(SONAME) \
+	      -Wl,--version-script=$(NAME).map \
+	      -o $@ $&lt; $(LDFLAGS)
+	ln -sf $(SOFILE) $(SONAME)
+	ln -sf $(SONAME) lib$(NAME).so</pre>
+          <p class="c45-lbl c45-gap">The install target</p>
+<pre class="c45-xs">install: all
+	install -d $(DESTDIR)$(includedir) $(DESTDIR)$(libdir) $(DESTDIR)$(pcdir)
+	install -m 644 $(NAME).h  $(DESTDIR)$(includedir)/
+	install -m 755 $(SOFILE)  $(DESTDIR)$(libdir)/
+	install -m 644 $(ARFILE)  $(DESTDIR)$(libdir)/
+	ln -sf $(SOFILE) $(DESTDIR)$(libdir)/$(SONAME)
+	ln -sf $(SONAME) $(DESTDIR)$(libdir)/lib$(NAME).so
+	install -m 644 $(NAME).pc $(DESTDIR)$(pcdir)/</pre>
+          <p class="ds-deck__foot">Every install path starts with <code>$(DESTDIR)</code>. The full Makefile also builds <code>libintarray.a</code>, generates <code>intarray.pc</code> from <code>intarray.pc.in</code> with <code>sed</code>, and has <code>uninstall</code> and <code>clean</code>.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Build and Inspect" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example</p>
+          <h2>Build and Inspect</h2>
+          <p class="c45-lbl">The check target</p>
+<pre class="c45-xs">check: $(SOFILE)
+	@echo "-- exported symbols --"
+	@nm -D --defined-only $(SOFILE) | grep ' T ' || true
+	@echo "-- recorded soname --"
+	@objdump -p $(SOFILE) | grep SONAME</pre>
+          <div class="ds-deck__two c45-twoR c45-gap">
+            <div>
+              <p class="c45-lbl">Run</p>
+<pre class="c45-sm">make
+make check</pre>
+            </div>
+            <div>
+              <p class="c45-lbl">Output</p>
+<pre class="c45-con c45-xs">-- exported symbols --
+0000000000001180 T intarray_count
+0000000000001120 T intarray_create
+0000000000001160 T intarray_destroy
+0000000000001140 T intarray_push
+00000000000011a0 T intarray_version_string
+-- recorded soname --
+  SONAME               libintarray.so.2</pre>
+            </div>
+          </div>
+          <ul class="ds-deck__small c45-gap">
+            <li><strong>Exactly five symbols</strong>, and the soname records only the major version.</li>
+            <li>Run the same check before adding <code>-fvisibility=hidden</code> and the version script: every internal helper appears, and each one is a symbol someone can come to depend on.</li>
+          </ul>
+          <p class="ds-deck__foot">Linux output from the lecture notes. On a Clang-built x86-64 Linux <code>.so</code> the same check listed five names with the flags, and an internal helper too without them.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Install into a Staging Root" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example</p>
+          <h2>Install into a Staging Root</h2>
+<pre class="c45-sm">make install DESTDIR=/tmp/stage prefix=/usr
+find /tmp/stage -type f -o -type l | sort</pre>
+<pre class="c45-con c45-sm c45-gap">/tmp/stage/usr/include/intarray.h
+/tmp/stage/usr/lib/libintarray.a
+/tmp/stage/usr/lib/libintarray.so
+/tmp/stage/usr/lib/libintarray.so.2
+/tmp/stage/usr/lib/libintarray.so.2.3.0
+/tmp/stage/usr/lib/pkgconfig/intarray.pc</pre>
+          <ul class="ds-deck__small c45-gap">
+            <li>Nothing outside the staging root, and both symlinks present: this is what a distribution packager needs.</li>
+          </ul>
+          <p class="c45-lbl c45-gap">A separate project uses it</p>
+<pre class="c45-xs">
+export PKG_CONFIG_PATH=/tmp/stage/usr/lib/pkgconfig
+pkg-config --cflags --libs intarray
+gcc app.c $(pkg-config --cflags --libs intarray) -o app
+LD_LIBRARY_PATH=/tmp/stage/usr/lib ./app</pre>
+          <p class="ds-deck__foot">The consumer's compile line names no paths. <code>find</code> output from the lecture notes.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="The Consumer: Code Trace" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example · Step-by-step code trace</p>
+          <h2>The Consumer: <code>app.c</code></h2>
+          <div class="ds-trace ds-trace--top c45-trace">
+            <div class="ds-deck__steps">
+              <div class="ds-deck__step" data-line="4,5" data-stack="main()" data-vars="" data-out=""><p class="ds-deck__stepnote">The program sees only <code>intarray.h</code>: the macros and five function declarations.</p></div>
+              <div class="ds-deck__step" data-line="6,7,8" data-stack="main()" data-vars="" data-out="compiled against 2.3.0, running 2.3.0\n"><p class="ds-deck__stepnote">The macros were fixed at compile time (2.3.0); <code>intarray_version_string()</code> answers from the library loaded <em>now</em>.</p></div>
+              <div class="ds-deck__step" data-line="10" data-stack="main() | intarray_create()" data-vars="a=handle" data-out="compiled against 2.3.0, running 2.3.0\n"><p class="ds-deck__stepnote">The library allocates the struct and returns a handle. The consumer cannot see inside it.</p></div>
+              <div class="ds-deck__step" data-line="11" data-stack="main()" data-vars="a=handle" data-out="compiled against 2.3.0, running 2.3.0\n"><p class="ds-deck__stepnote"><code>a</code> is not <code>NULL</code>, so the program goes on.</p></div>
+              <div class="ds-deck__step" data-line="12" data-stack="main() | intarray_push()" data-vars="a=handle; i=0; i * i=0" data-out="compiled against 2.3.0, running 2.3.0\n"><p class="ds-deck__stepnote">First push: the value 0. Growing the storage is the library's business.</p></div>
+              <div class="ds-deck__step" data-line="12" data-stack="main() | intarray_push()" data-vars="a=handle; i=1; i * i=1" data-out="compiled against 2.3.0, running 2.3.0\n"><p class="ds-deck__stepnote">Second push: 1. Then 4, 9, …, 64.</p></div>
+              <div class="ds-deck__step" data-line="12" data-stack="main() | intarray_push()" data-vars="a=handle; i=9; i * i=81" data-out="compiled against 2.3.0, running 2.3.0\n"><p class="ds-deck__stepnote">Tenth and last push: 81. The initial capacity was 4, so the library has grown the array on the way.</p></div>
+              <div class="ds-deck__step" data-line="13" data-stack="main() | intarray_count()" data-vars="a=handle" data-out="compiled against 2.3.0, running 2.3.0\ncount 10\n"><p class="ds-deck__stepnote">The count comes from a function, not from <code>a-&gt;count</code>: the consumer does not know the offset.</p></div>
+              <div class="ds-deck__step" data-line="14,15" data-stack="main()" data-vars="a=freed" data-out="compiled against 2.3.0, running 2.3.0\ncount 10\n"><p class="ds-deck__stepnote">The library frees its own memory; <code>main</code> returns 0.</p></div>
+            </div>
+<pre class="ds-trace__code"><span class="kw">#include</span> &lt;intarray.h&gt;
+<span class="kw">#include</span> &lt;stdio.h&gt;
+
+<span class="kw">int</span> main(<span class="kw">void</span>)
+{
+    printf("compiled against %d.%d.%d, running %s\n",
+           INTARRAY_VERSION_MAJOR, INTARRAY_VERSION_MINOR,
+           INTARRAY_VERSION_PATCH, intarray_version_string());
+
+    IntArray *a = intarray_create(4);
+    <span class="kw">if</span> (a == NULL) <span class="kw">return</span> 1;
+    <span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; 10; i++) intarray_push(a, i * i);
+    printf("count %zu\n", intarray_count(a));
+    intarray_destroy(a);
+    <span class="kw">return</span> 0;
+}</pre>
+            <div class="ds-trace__col">
+              <div class="ds-trace__vars"></div><div class="ds-trace__stack"></div><div class="ds-trace__out"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Break the ABI on Purpose: Setup" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example · Breaking the ABI on purpose</p>
+          <h2>Break the ABI on Purpose: Setup</h2>
+          <p class="c45-lbl">1. Expose the struct; the consumer reads <code>a-&gt;count</code> directly and is rebuilt</p>
+<pre class="c45-xs"><span class="cm">/* intarray.h — do NOT do this in a real library */</span>
+<span class="kw">typedef</span> <span class="kw">struct</span> IntArray {
+    <span class="kw">int</span>    *data;
+    size_t  count;
+    size_t  capacity;
+} IntArray;</pre>
+          <p class="c45-lbl c45-gap">2. Insert a field, bump only PATCH, rebuild the library only</p>
+<pre class="c45-xs"><span class="kw">typedef</span> <span class="kw">struct</span> IntArray {
+    <span class="kw">int</span>    *data;
+    size_t  generation;        <span class="cm">/* new member, inserted */</span>
+    size_t  count;
+    size_t  capacity;
+} IntArray;</pre>
+          <p class="c45-lbl c45-gap">3. Run the old consumer binary</p>
+<pre class="c45-xs c45-gap">make &amp;&amp; make install DESTDIR=/tmp/stage prefix=/usr
+cd /tmp/consumer &amp;&amp; LD_LIBRARY_PATH=/tmp/stage/usr/lib ./app</pre>
+          <p class="ds-deck__foot">This experiment is worth doing because the failure mode is otherwise hard to believe.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Break the ABI on Purpose: Result" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example · Step by step</p>
+          <h2>What the Old Binary Reads</h2>
+          <div class="ds-deck__steps c45-steps">
+            <div class="ds-deck__step"><svg class="ds-svg " viewBox="0 0 700 196" role="img" aria-label="Struct layout: in the old layout count is at byte 8; in the new layout generation takes byte 8 and count moves to byte 16" style="max-width:680px"><text class="lbl" x="158" y="56" text-anchor="end">2.3.0 header</text><rect class="box" x="170" y="30" width="120" height="40"/><text class="txt c45-mono" x="230" y="56" text-anchor="middle">data</text><rect class="box c45-on" x="290" y="30" width="120" height="40"/><text class="txt c45-mono" x="350" y="56" text-anchor="middle">count</text><rect class="box" x="410" y="30" width="120" height="40"/><text class="txt c45-mono" x="470" y="56" text-anchor="middle">capacity</text><text class="lbl c45-mono" x="170" y="86" text-anchor="middle">0</text><text class="lbl c45-mono" x="290" y="86" text-anchor="middle">8</text><text class="lbl c45-mono" x="410" y="86" text-anchor="middle">16</text><text class="lbl c45-mono" x="530" y="86" text-anchor="middle">24</text><path class="c45-read" d="M290 18 L290 74 M410 18 L410 74"/><text class="lbl c45-acc" x="350" y="12" text-anchor="middle">old app: a->count = [a + 8]</text></svg><p class="ds-deck__stepnote">The consumer was compiled against the 2.3.0 header: <code>a-&gt;count</code> became “load 8 bytes at offset 8”. Output: <code>count 10</code>.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg " viewBox="0 0 700 196" role="img" aria-label="Struct layout: in the old layout count is at byte 8; in the new layout generation takes byte 8 and count moves to byte 16" style="max-width:680px"><text class="lbl" x="158" y="56" text-anchor="end">2.3.0 header</text><rect class="box" x="170" y="30" width="120" height="40"/><text class="txt c45-mono" x="230" y="56" text-anchor="middle">data</text><rect class="box" x="290" y="30" width="120" height="40"/><text class="txt c45-mono" x="350" y="56" text-anchor="middle">count</text><rect class="box" x="410" y="30" width="120" height="40"/><text class="txt c45-mono" x="470" y="56" text-anchor="middle">capacity</text><text class="lbl c45-mono" x="170" y="86" text-anchor="middle">0</text><text class="lbl c45-mono" x="290" y="86" text-anchor="middle">8</text><text class="lbl c45-mono" x="410" y="86" text-anchor="middle">16</text><text class="lbl c45-mono" x="530" y="86" text-anchor="middle">24</text><text class="lbl" x="158" y="138" text-anchor="end">2.3.1 library</text><rect class="box" x="170" y="112" width="120" height="40"/><text class="txt c45-mono" x="230" y="138" text-anchor="middle">data</text><rect class="box c45-on" x="290" y="112" width="120" height="40"/><text class="txt c45-mono" x="350" y="138" text-anchor="middle">generation</text><rect class="box" x="410" y="112" width="120" height="40"/><text class="txt c45-mono" x="470" y="138" text-anchor="middle">count</text><rect class="box" x="530" y="112" width="120" height="40"/><text class="txt c45-mono" x="590" y="138" text-anchor="middle">capacity</text><text class="lbl c45-mono" x="170" y="168" text-anchor="middle">0</text><text class="lbl c45-mono" x="290" y="168" text-anchor="middle">8</text><text class="lbl c45-mono" x="410" y="168" text-anchor="middle">16</text><text class="lbl c45-mono" x="530" y="168" text-anchor="middle">24</text><text class="lbl c45-mono" x="650" y="168" text-anchor="middle">32</text><path class="c45-read" d="M290 18 L290 74 M410 18 L410 74"/><path class="c45-read" d="M290 104 L290 156 M410 104 L410 156"/><text class="lbl c45-acc" x="350" y="12" text-anchor="middle">old app: a->count = [a + 8]</text></svg><p class="ds-deck__stepnote">The 2.3.1 library inserts <code>generation</code> at offset 8. Its own code is recompiled: <code>count</code> is now at offset 16.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg " viewBox="0 0 700 196" role="img" aria-label="Struct layout: in the old layout count is at byte 8; in the new layout generation takes byte 8 and count moves to byte 16" style="max-width:680px"><text class="lbl" x="158" y="56" text-anchor="end">2.3.0 header</text><rect class="box" x="170" y="30" width="120" height="40"/><text class="txt c45-mono" x="230" y="56" text-anchor="middle">data</text><rect class="box" x="290" y="30" width="120" height="40"/><text class="txt c45-mono" x="350" y="56" text-anchor="middle">count</text><rect class="box" x="410" y="30" width="120" height="40"/><text class="txt c45-mono" x="470" y="56" text-anchor="middle">capacity</text><text class="lbl c45-mono" x="170" y="86" text-anchor="middle">0</text><text class="lbl c45-mono" x="290" y="86" text-anchor="middle">8</text><text class="lbl c45-mono" x="410" y="86" text-anchor="middle">16</text><text class="lbl c45-mono" x="530" y="86" text-anchor="middle">24</text><text class="lbl" x="158" y="138" text-anchor="end">2.3.1 library</text><rect class="box" x="170" y="112" width="120" height="40"/><text class="txt c45-mono" x="230" y="138" text-anchor="middle">data</text><rect class="box c45-bad" x="290" y="112" width="120" height="40"/><text class="txt c45-mono" x="350" y="138" text-anchor="middle">generation</text><rect class="box" x="410" y="112" width="120" height="40"/><text class="txt c45-mono" x="470" y="138" text-anchor="middle">count</text><rect class="box" x="530" y="112" width="120" height="40"/><text class="txt c45-mono" x="590" y="138" text-anchor="middle">capacity</text><text class="lbl c45-mono" x="170" y="168" text-anchor="middle">0</text><text class="lbl c45-mono" x="290" y="168" text-anchor="middle">8</text><text class="lbl c45-mono" x="410" y="168" text-anchor="middle">16</text><text class="lbl c45-mono" x="530" y="168" text-anchor="middle">24</text><text class="lbl c45-mono" x="650" y="168" text-anchor="middle">32</text><path class="c45-read" d="M290 18 L290 74 M410 18 L410 74"/><path class="c45-read" d="M290 104 L290 156 M410 104 L410 156"/><text class="lbl c45-acc" x="350" y="12" text-anchor="middle">old app: a->count = [a + 8]</text><text class="lbl c45-badt" x="420" y="186" text-anchor="start">→ reads 0: “count 0”</text></svg><p class="ds-deck__stepnote">The old binary still reads offset 8 and gets <code>generation</code>. No recompilation, no warning, and the version claimed a patch release.</p></div>
+          </div>
+          <div class="ds-deck__two c45-two c45-gap">
+            <div><p class="c45-lbl">Old binary, 2.3.0 library</p><pre class="c45-con">compiled against 2.3.0, running 2.3.0
+count 10</pre></div>
+            <div><p class="c45-lbl">Same binary, 2.3.1 library</p><pre class="c45-con">compiled against 2.3.0, running 2.3.1
+count 0</pre></div>
+          </div>
+          <p class="ds-deck__foot">Run on Windows with <code>zig cc</code> and a DLL in place of the <code>.so</code>; <code>generation</code> is 0 because the library allocates with <code>calloc</code>. With other values the result is nonsense or a crash.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Opaque Again, and abidiff" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example</p>
+          <h2>Opaque Again, and <code>abidiff</code></h2>
+          <div class="ds-deck__two c45-two">
+            <div>
+              <p class="c45-lbl">Opaque header, same inserted field, same old binary</p>
+<pre class="c45-con">compiled against 2.3.0, running 2.3.1
+count 10</pre>
+              <p class="ds-deck__small c45-gap">Nothing changes: the consumer never knew the layout, and <code>intarray_count</code> was recompiled with the library.</p>
+            </div>
+            <div>
+              <p class="c45-lbl">Check for breaks automatically</p>
+              <ul class="ds-deck__small">
+                <li><code>abidiff</code> (libabigail) compares the debug information of two builds and reports every ABI-relevant difference.</li>
+                <li>Running it in CI against the previous release turns “we think this is safe” into a check.</li>
+              </ul>
+            </div>
+          </div>
+<pre class="c45-sm c45-gap">abidiff old/libintarray.so.2.3.0 new/libintarray.so.2.4.0</pre>
+        </section>
+
+        <!-- ============ COMMON MISTAKES ============ -->
+        <section class="ds-deck__slide" data-title="Common Mistakes" data-section="Common Mistakes">
+          <p class="ds-deck__kicker">Common Mistakes</p>
+          <h2>Common Mistakes</h2>
+          <table class="ds-deck__table c45-tbl c45-wrap">
+            <thead><tr><th>Mistake</th><th>What happens</th><th>Fix</th></tr></thead>
+            <tbody>
+              <tr><td>Exposing a struct in a public header</td><td>Layout frozen; every field change is a major version</td><td>Opaque handle plus accessors</td></tr>
+              <tr><td>No <code>soname</code></td><td>Incompatible versions cannot coexist</td><td><code>-Wl,-soname,lib…so.MAJOR</code></td></tr>
+              <tr><td>Exporting every non-<code>static</code> symbol</td><td>Internals become part of the ABI</td><td><code>-fvisibility=hidden</code> plus a version script</td></tr>
+              <tr><td>Ignoring <code>DESTDIR</code></td><td>Cannot be packaged</td><td>Prefix every install path with it</td></tr>
+              <tr><td>Hard-coding <code>/usr/local</code></td><td>Distributions cannot relocate it</td><td>Honor <code>prefix</code></td></tr>
+              <tr><td>No <code>pkg-config</code> file</td><td>Users hard-code paths</td><td>Ship a <code>.pc</code></td></tr>
+              <tr><td>Omitting <code>Libs.private</code></td><td>Static linking fails with undefined references</td><td>List the private dependencies</td></tr>
+              <tr><td>Removing a function without deprecating</td><td>Every user breaks at once</td><td>Deprecate, wait a cycle, remove in a major release</td></tr>
+              <tr><td>Bumping PATCH for an ABI change</td><td>Installed programs corrupt memory</td><td>An ABI break is a MAJOR bump</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <!-- ============ TRY IT ============ -->
+        <section class="ds-deck__slide" data-title="Try It: Classify the Change" data-section="Try It">
+          <p class="ds-deck__kicker">Try It</p>
+          <h2>Try It: API, ABI, Both, or Neither?</h2>
+          <p class="ds-deck__small">For each change to a library whose header exposes <code>struct Point { int x; int y; };</code> and declares <code>int area(int w, int h);</code>:</p>
+          <ol class="ds-deck__small">
+            <li>Add a function <code>int perimeter(int w, int h);</code></li>
+            <li>Add a member <code>int z;</code> at the end of <code>struct Point</code>.</li>
+            <li>Change <code>area</code> to <code>long area(long w, long h);</code></li>
+            <li>Rename <code>area</code> to <code>rect_area</code>.</li>
+            <li>Make <code>struct Point</code> opaque from now on, with accessors.</li>
+          </ol>
+          <details class="ds-deck__answers">
+            <summary>Show answers</summary>
+            <ol>
+              <li>Neither breaks: adding a function is safe for API and ABI.</li>
+              <li>ABI only: source still compiles, but the size changes, so old binaries allocate too little.</li>
+              <li>ABI (the API is usually fine): calls compiled for <code>int</code> pass and read the wrong widths.</li>
+              <li>Both: old source and old binaries refer to a name that no longer exists.</li>
+              <li>Both, once: code that used <code>p.x</code> no longer compiles. Do it in a major release; afterwards the layout is free.</li>
+            </ol>
+          </details>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Try It: Version Numbers" data-section="Try It">
+          <p class="ds-deck__kicker">Try It</p>
+          <h2>Try It: Which Number Moves?</h2>
+          <p class="ds-deck__small">The library is at 2.3.0 with soname <code>libintarray.so.2</code>. Give the next version and its soname for each change, made separately.</p>
+          <ol class="ds-deck__small">
+            <li>A bug fix inside <code>intarray_push</code>; no declaration changes.</li>
+            <li>A new function <code>intarray_clear</code>.</li>
+            <li>A new member in the opaque <code>struct IntArray</code>.</li>
+            <li>Removing the deprecated <code>intarray_create</code>.</li>
+          </ol>
+          <details class="ds-deck__answers">
+            <summary>Show answers</summary>
+            <ol>
+              <li>2.3.1, soname <code>libintarray.so.2</code>.</li>
+              <li>2.4.0, soname <code>libintarray.so.2</code>: existing binaries keep working and pick it up.</li>
+              <li>2.3.1 (or 2.4.0): the layout is private, so nothing outside the library changes; soname <code>libintarray.so.2</code>.</li>
+              <li>3.0.0, soname <code>libintarray.so.3</code>: it installs alongside version 2, and old programs keep using <code>.so.2</code>.</li>
+            </ol>
+          </details>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Try It: Predict the Output" data-section="Try It">
+          <p class="ds-deck__kicker">Try It</p>
+          <h2>Try It: What Does the Old Binary Print?</h2>
+          <p class="ds-deck__small">The consumer was built against the exposed three-member struct and prints <code>a-&gt;count</code> after ten pushes. The library is rebuilt with <code>generation</code> inserted after <code>data</code> and allocates with <code>calloc</code>; the consumer is not rebuilt.</p>
+          <ol class="ds-deck__small">
+            <li>At what offset does the old binary read <code>count</code>? Which member is there now?</li>
+            <li>What does the second line of output say?</li>
+            <li>Where is the real count stored now, and what would a rebuilt consumer print?</li>
+          </ol>
+          <details class="ds-deck__answers">
+            <summary>Show answers</summary>
+            <ol>
+              <li>Offset 8 (after the 8-byte <code>data</code> pointer on x86-64). That is now <code>generation</code>.</li>
+              <li><code>count 0</code>: <code>generation</code> was zeroed by <code>calloc</code> and the library never changes it. (Verified: see the worked example.)</li>
+              <li>At offset 16. A consumer rebuilt against the new header reads offset 16 and prints <code>count 10</code>.</li>
+            </ol>
+          </details>
+        </section>
+
+        <!-- ============ SUMMARY ============ -->
+        <section class="ds-deck__slide" data-title="Summary" data-section="Summary">
+          <p class="ds-deck__kicker">Summary</p>
+          <h2>Summary</h2>
+          <ul>
+            <li>Every installed declaration is a <strong>promise</strong>: prefix names, use opaque types, keep the header small, add the <code>extern "C"</code> guard.</li>
+            <li><strong>API</strong> compatibility: old source compiles. <strong>ABI</strong> compatibility: old binaries run. An ABI break without an API break is silent.</li>
+            <li>Three names: <code>libX.so</code> for the linker, the <strong>soname</strong> <code>libX.so.MAJOR</code> for the loader, the real file <code>libX.so.M.m.p</code>.</li>
+            <li>Hide symbols by default (<code>-fvisibility=hidden</code>, a version script) and verify with <code>nm -D</code>.</li>
+            <li>Install under <code>$(DESTDIR)$(prefix)</code> and ship a <code>.pc</code> file; consumers use <code>pkg-config</code>.</li>
+            <li>Deprecate, wait a major cycle, then remove; an ABI break is always a MAJOR bump. <code>abidiff</code> checks it.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Sources" data-section="Summary">
+          <p class="ds-deck__kicker">Summary</p>
+          <h2>Sources</h2>
+          <ul>
+            <li>ISO/IEC 9899:2018, <em>Programming languages — C</em> (C17); C23 for <code>[[deprecated]]</code>.</li>
+            <li>B. W. Kernighan and D. M. Ritchie, <em>The C Programming Language</em>, 2nd ed., Prentice Hall, 1988.</li>
+            <li>K. N. King, <em>C Programming: A Modern Approach</em>, 2nd ed., W. W. Norton, 2008.</li>
+            <li>U. Drepper, <em>How To Write Shared Libraries</em>, 2011 (soname, visibility, version scripts).</li>
+            <li>pkg-config guide (freedesktop.org) and the libabigail manual (<code>abidiff</code>).</li>
+            <li>cppreference.com, C attribute <code>deprecated</code>.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide ds-deck__slide--title" data-title="The End" data-section="">
+          <h1>The End</h1>
+          <div class="ds-deck__subtitle">Week 45: Packaging and Distributing C Libraries</div>
+          <small>Next deck: <a href="Week_46_ABI_and_Language_Interoperability.html">Week 46: ABI and Interfacing with Other Languages</a> · <a href="../Week_45_Packaging_and_Distributing_Libraries.html">Lecture notes</a> · <a href="../Dictionary.html">Glossary</a> · <a href="https://github.com/sercankulcu/programming-with-c/tree/main/week45_packaging_and_distributing_c_libraries">Code for this week</a></small>
+        </section>
+
+      </div>
+
+      <div class="ds-deck__bar">
+        <button class="ds-deck__button" type="button" id="ds-deck-prev" aria-label="Previous slide">←</button>
+        <span class="ds-deck__counter" id="ds-deck-counter">1 / 1</span>
+        <button class="ds-deck__button" type="button" id="ds-deck-next" aria-label="Next slide">→</button>
+        <span class="ds-deck__section" id="ds-deck-section">Sercan KÜLCÜ. All rights reserved.</span>
+        <select class="ds-deck__select" id="ds-deck-jump" aria-label="Go to slide"></select>
+        <button class="ds-deck__button" type="button" id="ds-deck-full" aria-label="Full screen">⛶</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="deck/deck.js"></script>

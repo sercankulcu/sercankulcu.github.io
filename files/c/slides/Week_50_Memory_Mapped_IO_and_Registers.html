@@ -1,0 +1,807 @@
+---
+layout: without-sidebar
+title: "Week 50: Memory-Mapped I/O and Hardware Registers"
+permalink: /files/c/slides/Week_50_Memory_Mapped_IO_and_Registers.html
+excerpt: "Programming with C, Week 50 slides: the memory map, why volatile is mandatory, macro and struct-overlay register definitions, reading a register table, read-modify-write, and a UART driver."
+lang: en
+hreflang:
+  tr: /files/c/sunumlar/Hafta_50_Donanim_Yazmaclari.html
+  en: /files/c/slides/Week_50_Memory_Mapped_IO_and_Registers.html
+seo_title: "Week 50: Memory-Mapped I/O and Hardware Registers · Programming with C Slides"
+og_image: https://sercankulcu.github.io/courses-pdfs/covers/programming-with-c.jpg
+resource: "Presentation"
+course:
+  name: "Programming with C"
+  url: "/teaching/programming-with-c/?lang=en"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="deck/deck.css">
+<style>
+.ds-deck .c50-mono { font-family: ui-monospace, Consolas, monospace; }
+.ds-deck .c50-at-1 .c50-s1, .ds-deck .c50-at-2 .c50-s2, .ds-deck .c50-at-3 .c50-s3, .ds-deck .c50-at-4 .c50-s4,
+.ds-deck .c50-at-5 .c50-s5, .ds-deck .c50-at-6 .c50-s6, .ds-deck .c50-at-7 .c50-s7, .ds-deck .c50-at-8 .c50-s8 { fill: var(--ds-hot); stroke: var(--ds-accent); stroke-width: 2.5; }
+.ds-deck .ds-svg .c50-hot { fill: var(--ds-hot); stroke: var(--ds-accent); stroke-width: 2; }
+.ds-deck .ds-svg .c50-dash { stroke: var(--ds-muted); stroke-width: 1.2; stroke-dasharray: 4 4; fill: none; }
+.ds-deck .ds-svg .c50-acc { fill: var(--ds-accent); font-weight: 700; }
+.ds-deck .ds-svg .c50-sm { font-size: 11.5px; }
+.ds-deck .ds-deck__slide pre.c50-con { border-style: dashed; background: var(--ds-surface-strong); font-size: 13px; line-height: 1.4; white-space: pre-wrap; }
+.ds-deck .c50-con mark { padding: 0 2px; border-radius: 4px; background: var(--ds-hot); color: var(--ds-text); }
+.ds-deck .c50-e { color: var(--ds-bad); font-weight: 700; }
+.ds-deck .c50-w { padding: 0 3px; border-radius: 4px; background: var(--ds-hot); font-weight: 700; }
+.ds-deck .c50-n { color: var(--ds-muted); font-weight: 700; }
+.ds-deck .c50-ok { color: var(--ds-good); font-weight: 700; }
+.ds-deck .c50-no { color: var(--ds-bad); font-weight: 700; }
+.ds-deck .c50-lbl { margin: 0 0 3px; color: var(--ds-muted); font-size: 12.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.ds-deck .c50-lbl code, .ds-deck .ds-deck__kicker code { text-transform: none; letter-spacing: 0; }
+.ds-deck .c50-gap { margin-top: 10px; }
+.ds-deck .c50-fig { display: flex; justify-content: center; margin: 6px 0 4px; }
+.ds-deck .c50-fig svg { width: 100%; height: auto; }
+.ds-deck .c50-steps .ds-deck__step { text-align: center; }
+.ds-deck .c50-steps .ds-deck__step svg { display: block; margin: 0 auto; width: 100%; height: auto; }
+.ds-deck .ds-deck__card.c50-c { padding: 9px 12px; font-size: 15px; }
+.ds-deck .ds-deck__card.c50-c pre { margin-top: 6px; padding: 6px 8px; font-size: 13px; }
+.ds-deck .c50-two { grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); }
+.ds-deck .c50-two2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.ds-deck .c50-two3 { grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); }
+.ds-deck .ds-deck__slide pre.c50-sm { font-size: 12.5px; line-height: 1.4; }
+.ds-deck .ds-deck__slide pre.c50-xs { font-size: 11.5px; line-height: 1.36; }
+.ds-deck .ds-deck__slide pre.c50-big { font-size: 15px; line-height: 1.5; }
+.ds-deck .c50-tbl { font-size: 14px; }
+.ds-deck .c50-tbl td, .ds-deck .c50-tbl th { padding-top: 4px; padding-bottom: 4px; }
+.ds-deck .c50-tbl td:first-child { white-space: nowrap; }
+.ds-deck .c50-tbl2 td:first-child { white-space: normal; }
+.ds-deck .c50-trace { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
+.ds-deck .c50-trace pre.ds-trace__code { font-size: 13px; }
+.ds-deck .c50-trace .ds-deck__step svg { width: 100%; height: auto; }
+.ds-deck .c50-trace .ds-deck__stepnote { text-align: center; }
+.ds-deck .ds-deck__small li { margin-bottom: 2px; }
+</style><style>.ds-deck .c50-asm mark { padding: 0 2px; border-radius: 4px; background: var(--ds-hot); color: var(--ds-text); }
+.ds-deck .ds-deck__slide pre.c50-wrap { white-space: pre-wrap; }
+.ds-deck .c50-two4 { grid-template-columns: minmax(0, 1fr) 210px; }
+.ds-deck .c50-two5 { grid-template-columns: minmax(0, 1fr) 230px; }
+.ds-deck .c50-trace pre.ds-trace__code { font-size: 12.5px; }</style>
+
+<div class="ds-deck" id="ds-deck" lang="en">
+  <div class="ds-deck__screen" id="ds-deck-screen" tabindex="0" aria-roledescription="slide deck" aria-label="Week 50: Memory-Mapped I/O and Hardware Registers slides">
+    <div class="ds-deck__stage" id="ds-deck-stage">
+      <div class="ds-deck__progress" aria-hidden="true"><span id="ds-deck-progress"></span></div>
+
+      <div class="ds-deck__viewport" aria-live="polite">
+
+        <!-- ============ TITLE ============ -->
+        <section class="ds-deck__slide ds-deck__slide--title" data-title="Week 50: Memory-Mapped I/O and Hardware Registers" data-section="">
+          <h1>Week 50: Memory-Mapped I/O and Hardware Registers</h1>
+          <div class="ds-deck__subtitle">Programming with C</div>
+          <div class="ds-deck__agenda" aria-label="Contents of the week">
+            <span>The memory map</span><span>Registers are not variables</span><span>Why volatile</span>
+            <span>Macros and struct overlays</span><span>Reading a register table</span><span>Read-modify-write</span><span>A UART driver</span>
+          </div>
+          <small>Sercan KÜLCÜ · Giresun University</small>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Learning Outcomes" data-section="Introduction">
+          <p class="ds-deck__kicker">Introduction</p>
+          <h2>Learning Outcomes</h2>
+          <div class="ds-deck__grid ds-deck__grid--2">
+            <div class="ds-deck__card"><strong>Register tables</strong><p>Read a reference manual's register table and turn it into correct C.</p></div>
+            <div class="ds-deck__card"><strong><code>volatile</code></strong><p>Explain precisely what the compiler does to register access without <code>volatile</code>.</p></div>
+            <div class="ds-deck__card"><strong>Definitions</strong><p>Choose between macro and struct-overlay styles for register definitions.</p></div>
+            <div class="ds-deck__card"><strong>Read-modify-write</strong><p>Write the read-modify-write sequence correctly.</p></div>
+            <div class="ds-deck__card"><strong>A driver</strong><p>Implement a working UART driver against an emulated peripheral.</p></div>
+            <div class="ds-deck__card"><strong>Code</strong><p>This week's programs and experiments: the <a href="https://github.com/sercankulcu/programming-with-c/tree/main/week50_memory_mapped_i_o_and_hardware_registers">week50 folder</a> (with a Makefile).</p></div>
+          </div>
+        </section>
+
+        <!-- ============ THE MEMORY MAP ============ -->
+        <section class="ds-deck__slide" data-title="Flash, RAM and Peripherals" data-section="The Memory Map">
+          <p class="ds-deck__kicker">The Memory Map</p>
+          <h2>Flash, RAM and Peripherals</h2>
+          <p class="ds-deck__small">A microcontroller's address space is divided between flash, RAM and <em>peripherals</em>. A peripheral occupies a block of addresses whose bits are wired to hardware rather than to memory cells.</p>
+          <div class="c50-fig"><svg class="ds-svg" viewBox="0 0 720 234" role="img" aria-label="The address space of a microcontroller: flash, RAM, peripherals and core peripherals, with the UART0 block at 0x4000C000 enlarged to show its registers and their offsets" style="max-width:700px"><text class="lbl" x="135" y="16" text-anchor="middle">address space</text><rect class="box" x="10" y="28" width="250" height="44" rx="6"/><text class="txt" x="20" y="47" style="font-size:14px">Flash</text><text class="lbl c50-mono" x="250" y="47" text-anchor="end">0x00000000</text><text class="lbl" x="20" y="65" style="font-size:12px">code and constants</text><rect class="box" x="10" y="80" width="250" height="44" rx="6"/><text class="txt" x="20" y="99" style="font-size:14px">RAM</text><text class="lbl c50-mono" x="250" y="99" text-anchor="end">0x20000000</text><text class="lbl" x="20" y="117" style="font-size:12px">variables, stack</text><rect class="box c50-hot" x="10" y="132" width="250" height="44" rx="6"/><text class="txt" x="20" y="151" style="font-size:14px">Peripherals</text><text class="lbl c50-mono" x="250" y="151" text-anchor="end">0x40000000</text><text class="lbl" x="20" y="169" style="font-size:12px">UART, GPIO, timers, ADC</text><rect class="box" x="10" y="184" width="250" height="44" rx="6"/><text class="txt" x="20" y="203" style="font-size:14px">Core peripherals</text><text class="lbl c50-mono" x="250" y="203" text-anchor="end">0xE0000000</text><text class="lbl" x="20" y="221" style="font-size:12px">interrupt controller, systick</text><path class="c50-dash" d="M260 132 L340 30 M260 160 L340 222"/><text class="txt" x="525" y="20" text-anchor="middle">UART0 · 0x4000C000</text><rect class="box" x="340" y="30" width="370" height="28" rx="4"/><text class="lbl c50-mono" x="352" y="49">+0x000</text><text class="txt c50-mono" x="418" y="49" style="font-size:14px">DR</text><text class="lbl" x="476" y="49">data</text><rect class="box" x="340" y="62" width="370" height="28" rx="4"/><text class="lbl c50-mono" x="352" y="81">+0x018</text><text class="txt c50-mono" x="418" y="81" style="font-size:14px">FR</text><text class="lbl" x="476" y="81">flags</text><rect class="box" x="340" y="94" width="370" height="28" rx="4"/><text class="lbl c50-mono" x="352" y="113">+0x024</text><text class="txt c50-mono" x="418" y="113" style="font-size:14px">IBRD</text><text class="lbl" x="476" y="113">baud, integer part</text><rect class="box" x="340" y="126" width="370" height="28" rx="4"/><text class="lbl c50-mono" x="352" y="145">+0x02C</text><text class="txt c50-mono" x="418" y="145" style="font-size:14px">LCRH</text><text class="lbl" x="476" y="145">line control</text><rect class="box" x="340" y="158" width="370" height="28" rx="4"/><text class="lbl c50-mono" x="352" y="177">+0x030</text><text class="txt c50-mono" x="418" y="177" style="font-size:14px">CTL</text><text class="lbl" x="476" y="177">control</text><rect class="box" x="340" y="190" width="370" height="28" rx="4"/><text class="lbl c50-mono" x="352" y="209">+0x044</text><text class="txt c50-mono" x="418" y="209" style="font-size:14px">ICR</text><text class="lbl" x="476" y="209">interrupt clear (W1C)</text></svg></div>
+          <p class="ds-deck__foot">On a microcontroller, hardware is an address: writing to <code>0x4000C000</code> transmits a character; reading it receives one. That is the entire interface.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="A Register Is Not a Variable" data-section="The Memory Map">
+          <p class="ds-deck__kicker">The Memory Map</p>
+          <h2>A Register Is Not a Variable</h2>
+          <p>Three properties distinguish a register from a variable, and each has a consequence in C.</p>
+          <div class="ds-deck__grid ds-deck__grid--3 ds-deck__grid--roomy">
+            <div class="ds-deck__card"><span class="ds-deck__tag">1</span><strong>It changes on its own</strong>A received byte appears; a timer counts. Your code wrote nothing, and the compiler cannot know.</div>
+            <div class="ds-deck__card"><span class="ds-deck__tag">2</span><strong>Reading has an effect</strong>On many UARTs, reading the data register removes the byte from the receive FIFO. A “redundant” read is not redundant.</div>
+            <div class="ds-deck__card"><span class="ds-deck__tag">3</span><strong>Writing does more than store</strong>A bit may be write-one-to-clear, or a write may start a transmission.</div>
+          </div>
+          <div class="ds-deck__callout c50-gap">Every one of these violates an assumption the optimizer is otherwise entitled to make.</div>
+        </section>
+
+        <!-- ============ WHY VOLATILE ============ -->
+        <section class="ds-deck__slide" data-title="The Missing volatile" data-section="Why volatile">
+          <p class="ds-deck__kicker">Why <code>volatile</code> Is Mandatory</p>
+          <h2>The Missing <code>volatile</code></h2>
+<pre class="c50-sm"><span class="kw">#define</span> UART_FR (*(<span class="kw">uint32_t</span> *)0x4000C018)      <span class="cm">/* MISSING volatile */</span>
+
+<span class="kw">while</span> (UART_FR &amp; (1u &lt;&lt; 5)) { }                <span class="cm">/* wait while FIFO full */</span></pre>
+          <ul class="ds-deck__small c50-gap">
+            <li>The compiler reasons: the loop body is empty, nothing in it modifies <code>UART_FR</code>, so the value cannot change.</li>
+            <li>It loads the hardware register <strong>once</strong> into a CPU register and tests that copy forever.</li>
+            <li>At <code>-O0</code> this often works by accident; at <code>-O2</code> the program hangs on the first full FIFO and never recovers.</li>
+          </ul>
+<pre class="c50-sm c50-gap"><span class="kw">#define</span> UART_FR (*(<span class="kw">volatile</span> <span class="kw">uint32_t</span> *)0x4000C018)   <span class="cm">/* correct */</span></pre>
+          <p class="ds-deck__small c50-gap">With <code>volatile</code>, every read in the source is a read of memory, every write is a write, and their order is preserved: exactly what week 38 said <code>volatile</code> does and does not provide.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="What the Compiler May Do" data-section="Why volatile">
+          <p class="ds-deck__kicker">Why <code>volatile</code> Is Mandatory</p>
+          <h2>What the Compiler May Do</h2>
+          <table class="ds-deck__table c50-tbl">
+            <thead><tr><th>Without <code>volatile</code>, the compiler may</th><th>Consequence</th></tr></thead>
+            <tbody>
+              <tr><td>Hoist a read out of a loop</td><td>Polling never terminates</td></tr>
+              <tr><td>Delete a write whose value is overwritten</td><td>A command never reaches the device</td></tr>
+              <tr><td>Merge two reads into one</td><td>Only one byte is taken from a FIFO</td></tr>
+              <tr><td>Reorder accesses to different registers</td><td>Enable happens after use</td></tr>
+            </tbody>
+          </table>
+          <div class="ds-deck__callout c50-gap"><b><code>volatile</code> is necessary, not sufficient.</b> It orders accesses as the compiler sees them; it does not stop the <em>processor</em> reordering them, which matters on a chip with a write buffer or out-of-order execution. Cortex-M is mostly strongly ordered, but where a peripheral needs a completed write before the next access, a memory barrier, <code>__DSB()</code>, is required as well.</div>
+        </section>
+
+        <!-- ============ TWO STYLES ============ -->
+        <section class="ds-deck__slide" data-title="Style 1: Macros" data-section="Two Styles">
+          <p class="ds-deck__kicker">Two Styles of Register Definition</p>
+          <h2>Style 1: Macros</h2>
+<pre class="c50-big"><span class="kw">#define</span> UART0_BASE 0x4000C000u
+<span class="kw">#define</span> UART_DR    (*(<span class="kw">volatile</span> <span class="kw">uint32_t</span> *)(UART0_BASE + 0x000))
+<span class="kw">#define</span> UART_FR    (*(<span class="kw">volatile</span> <span class="kw">uint32_t</span> *)(UART0_BASE + 0x018))
+<span class="kw">#define</span> UART_CTL   (*(<span class="kw">volatile</span> <span class="kw">uint32_t</span> *)(UART0_BASE + 0x030))
+
+<span class="kw">#define</span> UART_FR_RXFE (1u &lt;&lt; 4)      <span class="cm">/* receive FIFO empty */</span>
+<span class="kw">#define</span> UART_FR_TXFF (1u &lt;&lt; 5)      <span class="cm">/* transmit FIFO full */</span></pre>
+          <ul class="ds-deck__small c50-gap">
+            <li>Simple, and what most vendor headers use.</li>
+            <li>Each macro dereferences a <code>volatile uint32_t *</code> made from an address, so <code>UART_FR</code> reads like a variable.</li>
+            <li>The drawbacks are week 28's: no type checking, no scope, and invisible in a debugger.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Style 2: Struct Overlay" data-section="Two Styles">
+          <p class="ds-deck__kicker">Two Styles of Register Definition</p>
+          <h2>Style 2: Struct Overlay</h2>
+<pre class="c50-sm"><span class="kw">typedef</span> <span class="kw">struct</span> {
+    <span class="kw">volatile</span> <span class="kw">uint32_t</span> DR;        <span class="cm">/* 0x000 data          */</span>
+    <span class="kw">volatile</span> <span class="kw">uint32_t</span> RSR;       <span class="cm">/* 0x004 receive status*/</span>
+    <span class="kw">uint32_t</span> reserved0[4];       <span class="cm">/* 0x008-0x014 gap     */</span>
+    <span class="kw">volatile</span> <span class="kw">uint32_t</span> FR;        <span class="cm">/* 0x018 flags         */</span>
+    <span class="kw">uint32_t</span> reserved1;          <span class="cm">/* 0x01C               */</span>
+    <span class="kw">volatile</span> <span class="kw">uint32_t</span> ILPR;      <span class="cm">/* 0x020               */</span>
+    <span class="kw">volatile</span> <span class="kw">uint32_t</span> IBRD;      <span class="cm">/* 0x024 baud integer  */</span>
+    <span class="kw">volatile</span> <span class="kw">uint32_t</span> FBRD;      <span class="cm">/* 0x028 baud fraction */</span>
+    <span class="kw">volatile</span> <span class="kw">uint32_t</span> LCRH;      <span class="cm">/* 0x02C line control  */</span>
+    <span class="kw">volatile</span> <span class="kw">uint32_t</span> CTL;       <span class="cm">/* 0x030 control       */</span>
+} UART_Type;
+
+<span class="kw">#define</span> UART0 ((UART_Type *)0x4000C000u)
+
+UART0-&gt;DR = 'A';
+<span class="kw">while</span> (UART0-&gt;FR &amp; UART_FR_TXFF) { }</pre>
+          <ul class="ds-deck__small c50-gap">
+            <li>What CMSIS and every modern vendor header do: type-checked, groups related registers, and a debugger shows a structure whose fields you can inspect.</li>
+            <li><code>volatile</code> goes on each member, not on the pointer. <code>volatile UART_Type *</code> would also work, but marking the members documents that every one is hardware.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Where Each Member Lands" data-section="Two Styles">
+          <p class="ds-deck__kicker">Two Styles of Register Definition · Step by step</p>
+          <h2>Where Each Member Lands</h2>
+          <p class="ds-deck__small">The <code>reserved</code> members are load-bearing: they place each register at the offset the manual specifies.</p>
+          <div class="ds-deck__steps c50-steps">
+            <div class="ds-deck__step"><svg class="ds-svg c50-at-1" viewBox="0 0 720 150" role="img" aria-label="The members of UART_Type laid over the UART registers: DR at 0x000, RSR at 0x004, four reserved words, FR at 0x018, one reserved word, then ILPR, IBRD, FBRD, LCRH and CTL at 0x030" style="max-width:700px"><text class="lbl c50-mono" x="360" y="14" text-anchor="middle">UART0 = (UART_Type *)0x4000C000u</text><rect class="box c50-s1" x="22" y="50" width="52" height="42"/><text class="txt c50-mono" x="48.0" y="76" text-anchor="middle" style="font-size:13px">DR</text><text class="lbl c50-mono" x="48.0" y="110" text-anchor="middle" style="font-size:11px">0x000</text><rect class="box" x="74" y="50" width="52" height="42"/><text class="txt c50-mono" x="100.0" y="76" text-anchor="middle" style="font-size:13px">RSR</text><text class="lbl c50-mono" x="100.0" y="110" text-anchor="middle" style="font-size:11px">0x004</text><rect class="box-empty c50-s2" x="126" y="50" width="52" height="42"/><text class="lbl c50-mono" x="152.0" y="76" text-anchor="middle" style="font-size:13px">—</text><text class="lbl c50-mono" x="152.0" y="110" text-anchor="middle" style="font-size:11px">0x008</text><rect class="box-empty c50-s2" x="178" y="50" width="52" height="42"/><text class="lbl c50-mono" x="204.0" y="76" text-anchor="middle" style="font-size:13px">—</text><text class="lbl c50-mono" x="204.0" y="110" text-anchor="middle" style="font-size:11px">0x00C</text><rect class="box-empty c50-s2" x="230" y="50" width="52" height="42"/><text class="lbl c50-mono" x="256.0" y="76" text-anchor="middle" style="font-size:13px">—</text><text class="lbl c50-mono" x="256.0" y="110" text-anchor="middle" style="font-size:11px">0x010</text><rect class="box-empty c50-s2" x="282" y="50" width="52" height="42"/><text class="lbl c50-mono" x="308.0" y="76" text-anchor="middle" style="font-size:13px">—</text><text class="lbl c50-mono" x="308.0" y="110" text-anchor="middle" style="font-size:11px">0x014</text><rect class="box c50-s3" x="334" y="50" width="52" height="42"/><text class="txt c50-mono" x="360.0" y="76" text-anchor="middle" style="font-size:13px">FR</text><text class="lbl c50-mono" x="360.0" y="110" text-anchor="middle" style="font-size:11px">0x018</text><rect class="box-empty c50-s4" x="386" y="50" width="52" height="42"/><text class="lbl c50-mono" x="412.0" y="76" text-anchor="middle" style="font-size:13px">—</text><text class="lbl c50-mono" x="412.0" y="110" text-anchor="middle" style="font-size:11px">0x01C</text><rect class="box" x="438" y="50" width="52" height="42"/><text class="txt c50-mono" x="464.0" y="76" text-anchor="middle" style="font-size:13px">ILPR</text><text class="lbl c50-mono" x="464.0" y="110" text-anchor="middle" style="font-size:11px">0x020</text><rect class="box" x="490" y="50" width="52" height="42"/><text class="txt c50-mono" x="516.0" y="76" text-anchor="middle" style="font-size:13px">IBRD</text><text class="lbl c50-mono" x="516.0" y="110" text-anchor="middle" style="font-size:11px">0x024</text><rect class="box" x="542" y="50" width="52" height="42"/><text class="txt c50-mono" x="568.0" y="76" text-anchor="middle" style="font-size:13px">FBRD</text><text class="lbl c50-mono" x="568.0" y="110" text-anchor="middle" style="font-size:11px">0x028</text><rect class="box" x="594" y="50" width="52" height="42"/><text class="txt c50-mono" x="620.0" y="76" text-anchor="middle" style="font-size:13px">LCRH</text><text class="lbl c50-mono" x="620.0" y="110" text-anchor="middle" style="font-size:11px">0x02C</text><rect class="box c50-s4" x="646" y="50" width="52" height="42"/><text class="txt c50-mono" x="672.0" y="76" text-anchor="middle" style="font-size:13px">CTL</text><text class="lbl c50-mono" x="672.0" y="110" text-anchor="middle" style="font-size:11px">0x030</text><path class="axis" d="M129 44 L129 36 L331 36 L331 44"/><text class="lbl c50-mono" x="230.0" y="30" text-anchor="middle" style="font-size:12px">reserved0[4]</text><path class="axis" d="M389 44 L389 36 L435 36 L435 44"/><text class="lbl c50-mono" x="412.0" y="30" text-anchor="middle" style="font-size:12px">reserved1</text><text class="lbl" x="360" y="138" text-anchor="middle">every member is a 4-byte uint32_t, so member k sits at offset 4k</text></svg><p class="ds-deck__stepnote"><code>DR</code> is the first member, so <code>UART0-&gt;DR</code> is address <code>0x4000C000</code>.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg c50-at-2" viewBox="0 0 720 150" role="img" aria-label="The members of UART_Type laid over the UART registers: DR at 0x000, RSR at 0x004, four reserved words, FR at 0x018, one reserved word, then ILPR, IBRD, FBRD, LCRH and CTL at 0x030" style="max-width:700px"><text class="lbl c50-mono" x="360" y="14" text-anchor="middle">UART0 = (UART_Type *)0x4000C000u</text><rect class="box c50-s1" x="22" y="50" width="52" height="42"/><text class="txt c50-mono" x="48.0" y="76" text-anchor="middle" style="font-size:13px">DR</text><text class="lbl c50-mono" x="48.0" y="110" text-anchor="middle" style="font-size:11px">0x000</text><rect class="box" x="74" y="50" width="52" height="42"/><text class="txt c50-mono" x="100.0" y="76" text-anchor="middle" style="font-size:13px">RSR</text><text class="lbl c50-mono" x="100.0" y="110" text-anchor="middle" style="font-size:11px">0x004</text><rect class="box-empty c50-s2" x="126" y="50" width="52" height="42"/><text class="lbl c50-mono" x="152.0" y="76" text-anchor="middle" style="font-size:13px">—</text><text class="lbl c50-mono" x="152.0" y="110" text-anchor="middle" style="font-size:11px">0x008</text><rect class="box-empty c50-s2" x="178" y="50" width="52" height="42"/><text class="lbl c50-mono" x="204.0" y="76" text-anchor="middle" style="font-size:13px">—</text><text class="lbl c50-mono" x="204.0" y="110" text-anchor="middle" style="font-size:11px">0x00C</text><rect class="box-empty c50-s2" x="230" y="50" width="52" height="42"/><text class="lbl c50-mono" x="256.0" y="76" text-anchor="middle" style="font-size:13px">—</text><text class="lbl c50-mono" x="256.0" y="110" text-anchor="middle" style="font-size:11px">0x010</text><rect class="box-empty c50-s2" x="282" y="50" width="52" height="42"/><text class="lbl c50-mono" x="308.0" y="76" text-anchor="middle" style="font-size:13px">—</text><text class="lbl c50-mono" x="308.0" y="110" text-anchor="middle" style="font-size:11px">0x014</text><rect class="box c50-s3" x="334" y="50" width="52" height="42"/><text class="txt c50-mono" x="360.0" y="76" text-anchor="middle" style="font-size:13px">FR</text><text class="lbl c50-mono" x="360.0" y="110" text-anchor="middle" style="font-size:11px">0x018</text><rect class="box-empty c50-s4" x="386" y="50" width="52" height="42"/><text class="lbl c50-mono" x="412.0" y="76" text-anchor="middle" style="font-size:13px">—</text><text class="lbl c50-mono" x="412.0" y="110" text-anchor="middle" style="font-size:11px">0x01C</text><rect class="box" x="438" y="50" width="52" height="42"/><text class="txt c50-mono" x="464.0" y="76" text-anchor="middle" style="font-size:13px">ILPR</text><text class="lbl c50-mono" x="464.0" y="110" text-anchor="middle" style="font-size:11px">0x020</text><rect class="box" x="490" y="50" width="52" height="42"/><text class="txt c50-mono" x="516.0" y="76" text-anchor="middle" style="font-size:13px">IBRD</text><text class="lbl c50-mono" x="516.0" y="110" text-anchor="middle" style="font-size:11px">0x024</text><rect class="box" x="542" y="50" width="52" height="42"/><text class="txt c50-mono" x="568.0" y="76" text-anchor="middle" style="font-size:13px">FBRD</text><text class="lbl c50-mono" x="568.0" y="110" text-anchor="middle" style="font-size:11px">0x028</text><rect class="box" x="594" y="50" width="52" height="42"/><text class="txt c50-mono" x="620.0" y="76" text-anchor="middle" style="font-size:13px">LCRH</text><text class="lbl c50-mono" x="620.0" y="110" text-anchor="middle" style="font-size:11px">0x02C</text><rect class="box c50-s4" x="646" y="50" width="52" height="42"/><text class="txt c50-mono" x="672.0" y="76" text-anchor="middle" style="font-size:13px">CTL</text><text class="lbl c50-mono" x="672.0" y="110" text-anchor="middle" style="font-size:11px">0x030</text><path class="axis" d="M129 44 L129 36 L331 36 L331 44"/><text class="lbl c50-mono" x="230.0" y="30" text-anchor="middle" style="font-size:12px">reserved0[4]</text><path class="axis" d="M389 44 L389 36 L435 36 L435 44"/><text class="lbl c50-mono" x="412.0" y="30" text-anchor="middle" style="font-size:12px">reserved1</text><text class="lbl" x="360" y="138" text-anchor="middle">every member is a 4-byte uint32_t, so member k sits at offset 4k</text></svg><p class="ds-deck__stepnote">The manual leaves <code>0x008</code>–<code>0x014</code> unused for this purpose: <code>reserved0[4]</code> fills those four words.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg c50-at-3" viewBox="0 0 720 150" role="img" aria-label="The members of UART_Type laid over the UART registers: DR at 0x000, RSR at 0x004, four reserved words, FR at 0x018, one reserved word, then ILPR, IBRD, FBRD, LCRH and CTL at 0x030" style="max-width:700px"><text class="lbl c50-mono" x="360" y="14" text-anchor="middle">UART0 = (UART_Type *)0x4000C000u</text><rect class="box c50-s1" x="22" y="50" width="52" height="42"/><text class="txt c50-mono" x="48.0" y="76" text-anchor="middle" style="font-size:13px">DR</text><text class="lbl c50-mono" x="48.0" y="110" text-anchor="middle" style="font-size:11px">0x000</text><rect class="box" x="74" y="50" width="52" height="42"/><text class="txt c50-mono" x="100.0" y="76" text-anchor="middle" style="font-size:13px">RSR</text><text class="lbl c50-mono" x="100.0" y="110" text-anchor="middle" style="font-size:11px">0x004</text><rect class="box-empty c50-s2" x="126" y="50" width="52" height="42"/><text class="lbl c50-mono" x="152.0" y="76" text-anchor="middle" style="font-size:13px">—</text><text class="lbl c50-mono" x="152.0" y="110" text-anchor="middle" style="font-size:11px">0x008</text><rect class="box-empty c50-s2" x="178" y="50" width="52" height="42"/><text class="lbl c50-mono" x="204.0" y="76" text-anchor="middle" style="font-size:13px">—</text><text class="lbl c50-mono" x="204.0" y="110" text-anchor="middle" style="font-size:11px">0x00C</text><rect class="box-empty c50-s2" x="230" y="50" width="52" height="42"/><text class="lbl c50-mono" x="256.0" y="76" text-anchor="middle" style="font-size:13px">—</text><text class="lbl c50-mono" x="256.0" y="110" text-anchor="middle" style="font-size:11px">0x010</text><rect class="box-empty c50-s2" x="282" y="50" width="52" height="42"/><text class="lbl c50-mono" x="308.0" y="76" text-anchor="middle" style="font-size:13px">—</text><text class="lbl c50-mono" x="308.0" y="110" text-anchor="middle" style="font-size:11px">0x014</text><rect class="box c50-s3" x="334" y="50" width="52" height="42"/><text class="txt c50-mono" x="360.0" y="76" text-anchor="middle" style="font-size:13px">FR</text><text class="lbl c50-mono" x="360.0" y="110" text-anchor="middle" style="font-size:11px">0x018</text><rect class="box-empty c50-s4" x="386" y="50" width="52" height="42"/><text class="lbl c50-mono" x="412.0" y="76" text-anchor="middle" style="font-size:13px">—</text><text class="lbl c50-mono" x="412.0" y="110" text-anchor="middle" style="font-size:11px">0x01C</text><rect class="box" x="438" y="50" width="52" height="42"/><text class="txt c50-mono" x="464.0" y="76" text-anchor="middle" style="font-size:13px">ILPR</text><text class="lbl c50-mono" x="464.0" y="110" text-anchor="middle" style="font-size:11px">0x020</text><rect class="box" x="490" y="50" width="52" height="42"/><text class="txt c50-mono" x="516.0" y="76" text-anchor="middle" style="font-size:13px">IBRD</text><text class="lbl c50-mono" x="516.0" y="110" text-anchor="middle" style="font-size:11px">0x024</text><rect class="box" x="542" y="50" width="52" height="42"/><text class="txt c50-mono" x="568.0" y="76" text-anchor="middle" style="font-size:13px">FBRD</text><text class="lbl c50-mono" x="568.0" y="110" text-anchor="middle" style="font-size:11px">0x028</text><rect class="box" x="594" y="50" width="52" height="42"/><text class="txt c50-mono" x="620.0" y="76" text-anchor="middle" style="font-size:13px">LCRH</text><text class="lbl c50-mono" x="620.0" y="110" text-anchor="middle" style="font-size:11px">0x02C</text><rect class="box c50-s4" x="646" y="50" width="52" height="42"/><text class="txt c50-mono" x="672.0" y="76" text-anchor="middle" style="font-size:13px">CTL</text><text class="lbl c50-mono" x="672.0" y="110" text-anchor="middle" style="font-size:11px">0x030</text><path class="axis" d="M129 44 L129 36 L331 36 L331 44"/><text class="lbl c50-mono" x="230.0" y="30" text-anchor="middle" style="font-size:12px">reserved0[4]</text><path class="axis" d="M389 44 L389 36 L435 36 L435 44"/><text class="lbl c50-mono" x="412.0" y="30" text-anchor="middle" style="font-size:12px">reserved1</text><text class="lbl" x="360" y="138" text-anchor="middle">every member is a 4-byte uint32_t, so member k sits at offset 4k</text></svg><p class="ds-deck__stepnote">So <code>FR</code> lands at <code>0x018</code>, exactly where the manual puts it.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg c50-at-4" viewBox="0 0 720 150" role="img" aria-label="The members of UART_Type laid over the UART registers: DR at 0x000, RSR at 0x004, four reserved words, FR at 0x018, one reserved word, then ILPR, IBRD, FBRD, LCRH and CTL at 0x030" style="max-width:700px"><text class="lbl c50-mono" x="360" y="14" text-anchor="middle">UART0 = (UART_Type *)0x4000C000u</text><rect class="box c50-s1" x="22" y="50" width="52" height="42"/><text class="txt c50-mono" x="48.0" y="76" text-anchor="middle" style="font-size:13px">DR</text><text class="lbl c50-mono" x="48.0" y="110" text-anchor="middle" style="font-size:11px">0x000</text><rect class="box" x="74" y="50" width="52" height="42"/><text class="txt c50-mono" x="100.0" y="76" text-anchor="middle" style="font-size:13px">RSR</text><text class="lbl c50-mono" x="100.0" y="110" text-anchor="middle" style="font-size:11px">0x004</text><rect class="box-empty c50-s2" x="126" y="50" width="52" height="42"/><text class="lbl c50-mono" x="152.0" y="76" text-anchor="middle" style="font-size:13px">—</text><text class="lbl c50-mono" x="152.0" y="110" text-anchor="middle" style="font-size:11px">0x008</text><rect class="box-empty c50-s2" x="178" y="50" width="52" height="42"/><text class="lbl c50-mono" x="204.0" y="76" text-anchor="middle" style="font-size:13px">—</text><text class="lbl c50-mono" x="204.0" y="110" text-anchor="middle" style="font-size:11px">0x00C</text><rect class="box-empty c50-s2" x="230" y="50" width="52" height="42"/><text class="lbl c50-mono" x="256.0" y="76" text-anchor="middle" style="font-size:13px">—</text><text class="lbl c50-mono" x="256.0" y="110" text-anchor="middle" style="font-size:11px">0x010</text><rect class="box-empty c50-s2" x="282" y="50" width="52" height="42"/><text class="lbl c50-mono" x="308.0" y="76" text-anchor="middle" style="font-size:13px">—</text><text class="lbl c50-mono" x="308.0" y="110" text-anchor="middle" style="font-size:11px">0x014</text><rect class="box c50-s3" x="334" y="50" width="52" height="42"/><text class="txt c50-mono" x="360.0" y="76" text-anchor="middle" style="font-size:13px">FR</text><text class="lbl c50-mono" x="360.0" y="110" text-anchor="middle" style="font-size:11px">0x018</text><rect class="box-empty c50-s4" x="386" y="50" width="52" height="42"/><text class="lbl c50-mono" x="412.0" y="76" text-anchor="middle" style="font-size:13px">—</text><text class="lbl c50-mono" x="412.0" y="110" text-anchor="middle" style="font-size:11px">0x01C</text><rect class="box" x="438" y="50" width="52" height="42"/><text class="txt c50-mono" x="464.0" y="76" text-anchor="middle" style="font-size:13px">ILPR</text><text class="lbl c50-mono" x="464.0" y="110" text-anchor="middle" style="font-size:11px">0x020</text><rect class="box" x="490" y="50" width="52" height="42"/><text class="txt c50-mono" x="516.0" y="76" text-anchor="middle" style="font-size:13px">IBRD</text><text class="lbl c50-mono" x="516.0" y="110" text-anchor="middle" style="font-size:11px">0x024</text><rect class="box" x="542" y="50" width="52" height="42"/><text class="txt c50-mono" x="568.0" y="76" text-anchor="middle" style="font-size:13px">FBRD</text><text class="lbl c50-mono" x="568.0" y="110" text-anchor="middle" style="font-size:11px">0x028</text><rect class="box" x="594" y="50" width="52" height="42"/><text class="txt c50-mono" x="620.0" y="76" text-anchor="middle" style="font-size:13px">LCRH</text><text class="lbl c50-mono" x="620.0" y="110" text-anchor="middle" style="font-size:11px">0x02C</text><rect class="box c50-s4" x="646" y="50" width="52" height="42"/><text class="txt c50-mono" x="672.0" y="76" text-anchor="middle" style="font-size:13px">CTL</text><text class="lbl c50-mono" x="672.0" y="110" text-anchor="middle" style="font-size:11px">0x030</text><path class="axis" d="M129 44 L129 36 L331 36 L331 44"/><text class="lbl c50-mono" x="230.0" y="30" text-anchor="middle" style="font-size:12px">reserved0[4]</text><path class="axis" d="M389 44 L389 36 L435 36 L435 44"/><text class="lbl c50-mono" x="412.0" y="30" text-anchor="middle" style="font-size:12px">reserved1</text><text class="lbl" x="360" y="138" text-anchor="middle">every member is a 4-byte uint32_t, so member k sits at offset 4k</text></svg><p class="ds-deck__stepnote"><code>reserved1</code> skips <code>0x01C</code>; counting on, <code>CTL</code> is at <code>0x030</code>. Drop one reserved word and every register after it is wrong.</p></div>
+          </div>
+          <p class="ds-deck__foot">Week 22's padding rules are why gaps must be written out explicitly rather than assumed.</p>
+        </section>
+
+        <!-- ============ REFERENCE MANUAL ============ -->
+        <section class="ds-deck__slide" data-title="A Register Is a Set of Fields" data-section="Reading a Reference Manual">
+          <p class="ds-deck__kicker">Reading a Reference Manual · Step by step</p>
+          <h2>A Register Is a Set of Fields</h2>
+          <p class="ds-deck__small">A register is documented as a table of bit fields. The manual's table for the flag register:</p>
+<pre class="c50-xs">UARTFR — UART Flag Register        offset 0x018, reset 0x90
+
+ Bit  Name   Type  Reset  Description
+   7  TXFE   RO      1    Transmit FIFO empty
+   6  RXFF   RO      0    Receive FIFO full
+   5  TXFF   RO      0    Transmit FIFO full
+   4  RXFE   RO      1    Receive FIFO empty
+   3  BUSY   RO      0    UART busy
+ 2:0  —      RO      0    Reserved</pre>
+          <div class="ds-deck__steps c50-steps c50-gap">
+            <div class="ds-deck__step"><svg class="ds-svg c50-at-1" viewBox="0 0 720 150" role="img" aria-label="The UART flag register UARTFR at offset 0x018 drawn as bit fields: TXFE bit 7, RXFF bit 6, TXFF bit 5, RXFE bit 4, BUSY bit 3, bits 2 to 0 reserved; reset value 0x90" style="max-width:700px"><text class="txt" x="360" y="16" text-anchor="middle" style="font-size:14px">UARTFR · offset 0x018 · all bits RO · reset 0x90</text><text class="lbl c50-mono" x="80.0" y="38" text-anchor="middle">7</text><rect class="box c50-s1" x="40" y="44" width="80" height="40"/><text class="txt c50-mono" x="80.0" y="69" text-anchor="middle" style="font-size:14px">TXFE</text><text class="txt c50-mono" x="80.0" y="108" text-anchor="middle">1</text><text class="lbl c50-mono" x="160.0" y="38" text-anchor="middle">6</text><rect class="box" x="120" y="44" width="80" height="40"/><text class="txt c50-mono" x="160.0" y="69" text-anchor="middle" style="font-size:14px">RXFF</text><text class="txt c50-mono" x="160.0" y="108" text-anchor="middle">0</text><text class="lbl c50-mono" x="240.0" y="38" text-anchor="middle">5</text><rect class="box c50-s2" x="200" y="44" width="80" height="40"/><text class="txt c50-mono" x="240.0" y="69" text-anchor="middle" style="font-size:14px">TXFF</text><text class="txt c50-mono" x="240.0" y="108" text-anchor="middle">0</text><text class="lbl c50-mono" x="320.0" y="38" text-anchor="middle">4</text><rect class="box c50-s3" x="280" y="44" width="80" height="40"/><text class="txt c50-mono" x="320.0" y="69" text-anchor="middle" style="font-size:14px">RXFE</text><text class="txt c50-mono" x="320.0" y="108" text-anchor="middle">1</text><text class="lbl c50-mono" x="400.0" y="38" text-anchor="middle">3</text><rect class="box c50-s4" x="360" y="44" width="80" height="40"/><text class="txt c50-mono" x="400.0" y="69" text-anchor="middle" style="font-size:14px">BUSY</text><text class="txt c50-mono" x="400.0" y="108" text-anchor="middle">0</text><text class="lbl c50-mono" x="560.0" y="38" text-anchor="middle">2:0</text><rect class="box-empty" x="440" y="44" width="240" height="40"/><text class="txt c50-mono" x="560.0" y="69" text-anchor="middle" style="font-size:14px">reserved</text><text class="txt c50-mono" x="560.0" y="108" text-anchor="middle">000</text><text class="lbl" x="34" y="108" text-anchor="end">reset</text><text class="lbl" x="360" y="138" text-anchor="middle">1001 0000 = 0x90: both FIFOs empty after reset</text></svg><p class="ds-deck__stepnote"><b>TXFE</b>, bit 7: the transmit FIFO is empty. 1 at reset.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg c50-at-2" viewBox="0 0 720 150" role="img" aria-label="The UART flag register UARTFR at offset 0x018 drawn as bit fields: TXFE bit 7, RXFF bit 6, TXFF bit 5, RXFE bit 4, BUSY bit 3, bits 2 to 0 reserved; reset value 0x90" style="max-width:700px"><text class="txt" x="360" y="16" text-anchor="middle" style="font-size:14px">UARTFR · offset 0x018 · all bits RO · reset 0x90</text><text class="lbl c50-mono" x="80.0" y="38" text-anchor="middle">7</text><rect class="box c50-s1" x="40" y="44" width="80" height="40"/><text class="txt c50-mono" x="80.0" y="69" text-anchor="middle" style="font-size:14px">TXFE</text><text class="txt c50-mono" x="80.0" y="108" text-anchor="middle">1</text><text class="lbl c50-mono" x="160.0" y="38" text-anchor="middle">6</text><rect class="box" x="120" y="44" width="80" height="40"/><text class="txt c50-mono" x="160.0" y="69" text-anchor="middle" style="font-size:14px">RXFF</text><text class="txt c50-mono" x="160.0" y="108" text-anchor="middle">0</text><text class="lbl c50-mono" x="240.0" y="38" text-anchor="middle">5</text><rect class="box c50-s2" x="200" y="44" width="80" height="40"/><text class="txt c50-mono" x="240.0" y="69" text-anchor="middle" style="font-size:14px">TXFF</text><text class="txt c50-mono" x="240.0" y="108" text-anchor="middle">0</text><text class="lbl c50-mono" x="320.0" y="38" text-anchor="middle">4</text><rect class="box c50-s3" x="280" y="44" width="80" height="40"/><text class="txt c50-mono" x="320.0" y="69" text-anchor="middle" style="font-size:14px">RXFE</text><text class="txt c50-mono" x="320.0" y="108" text-anchor="middle">1</text><text class="lbl c50-mono" x="400.0" y="38" text-anchor="middle">3</text><rect class="box c50-s4" x="360" y="44" width="80" height="40"/><text class="txt c50-mono" x="400.0" y="69" text-anchor="middle" style="font-size:14px">BUSY</text><text class="txt c50-mono" x="400.0" y="108" text-anchor="middle">0</text><text class="lbl c50-mono" x="560.0" y="38" text-anchor="middle">2:0</text><rect class="box-empty" x="440" y="44" width="240" height="40"/><text class="txt c50-mono" x="560.0" y="69" text-anchor="middle" style="font-size:14px">reserved</text><text class="txt c50-mono" x="560.0" y="108" text-anchor="middle">000</text><text class="lbl" x="34" y="108" text-anchor="end">reset</text><text class="lbl" x="360" y="138" text-anchor="middle">1001 0000 = 0x90: both FIFOs empty after reset</text></svg><p class="ds-deck__stepnote"><b>TXFF</b>, bit 5: the transmit FIFO is full. <code>uart_putc</code> waits while it is 1.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg c50-at-3" viewBox="0 0 720 150" role="img" aria-label="The UART flag register UARTFR at offset 0x018 drawn as bit fields: TXFE bit 7, RXFF bit 6, TXFF bit 5, RXFE bit 4, BUSY bit 3, bits 2 to 0 reserved; reset value 0x90" style="max-width:700px"><text class="txt" x="360" y="16" text-anchor="middle" style="font-size:14px">UARTFR · offset 0x018 · all bits RO · reset 0x90</text><text class="lbl c50-mono" x="80.0" y="38" text-anchor="middle">7</text><rect class="box c50-s1" x="40" y="44" width="80" height="40"/><text class="txt c50-mono" x="80.0" y="69" text-anchor="middle" style="font-size:14px">TXFE</text><text class="txt c50-mono" x="80.0" y="108" text-anchor="middle">1</text><text class="lbl c50-mono" x="160.0" y="38" text-anchor="middle">6</text><rect class="box" x="120" y="44" width="80" height="40"/><text class="txt c50-mono" x="160.0" y="69" text-anchor="middle" style="font-size:14px">RXFF</text><text class="txt c50-mono" x="160.0" y="108" text-anchor="middle">0</text><text class="lbl c50-mono" x="240.0" y="38" text-anchor="middle">5</text><rect class="box c50-s2" x="200" y="44" width="80" height="40"/><text class="txt c50-mono" x="240.0" y="69" text-anchor="middle" style="font-size:14px">TXFF</text><text class="txt c50-mono" x="240.0" y="108" text-anchor="middle">0</text><text class="lbl c50-mono" x="320.0" y="38" text-anchor="middle">4</text><rect class="box c50-s3" x="280" y="44" width="80" height="40"/><text class="txt c50-mono" x="320.0" y="69" text-anchor="middle" style="font-size:14px">RXFE</text><text class="txt c50-mono" x="320.0" y="108" text-anchor="middle">1</text><text class="lbl c50-mono" x="400.0" y="38" text-anchor="middle">3</text><rect class="box c50-s4" x="360" y="44" width="80" height="40"/><text class="txt c50-mono" x="400.0" y="69" text-anchor="middle" style="font-size:14px">BUSY</text><text class="txt c50-mono" x="400.0" y="108" text-anchor="middle">0</text><text class="lbl c50-mono" x="560.0" y="38" text-anchor="middle">2:0</text><rect class="box-empty" x="440" y="44" width="240" height="40"/><text class="txt c50-mono" x="560.0" y="69" text-anchor="middle" style="font-size:14px">reserved</text><text class="txt c50-mono" x="560.0" y="108" text-anchor="middle">000</text><text class="lbl" x="34" y="108" text-anchor="end">reset</text><text class="lbl" x="360" y="138" text-anchor="middle">1001 0000 = 0x90: both FIFOs empty after reset</text></svg><p class="ds-deck__stepnote"><b>RXFE</b>, bit 4: the receive FIFO is empty. <code>uart_getc</code> returns false while it is 1.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg c50-at-4" viewBox="0 0 720 150" role="img" aria-label="The UART flag register UARTFR at offset 0x018 drawn as bit fields: TXFE bit 7, RXFF bit 6, TXFF bit 5, RXFE bit 4, BUSY bit 3, bits 2 to 0 reserved; reset value 0x90" style="max-width:700px"><text class="txt" x="360" y="16" text-anchor="middle" style="font-size:14px">UARTFR · offset 0x018 · all bits RO · reset 0x90</text><text class="lbl c50-mono" x="80.0" y="38" text-anchor="middle">7</text><rect class="box c50-s1" x="40" y="44" width="80" height="40"/><text class="txt c50-mono" x="80.0" y="69" text-anchor="middle" style="font-size:14px">TXFE</text><text class="txt c50-mono" x="80.0" y="108" text-anchor="middle">1</text><text class="lbl c50-mono" x="160.0" y="38" text-anchor="middle">6</text><rect class="box" x="120" y="44" width="80" height="40"/><text class="txt c50-mono" x="160.0" y="69" text-anchor="middle" style="font-size:14px">RXFF</text><text class="txt c50-mono" x="160.0" y="108" text-anchor="middle">0</text><text class="lbl c50-mono" x="240.0" y="38" text-anchor="middle">5</text><rect class="box c50-s2" x="200" y="44" width="80" height="40"/><text class="txt c50-mono" x="240.0" y="69" text-anchor="middle" style="font-size:14px">TXFF</text><text class="txt c50-mono" x="240.0" y="108" text-anchor="middle">0</text><text class="lbl c50-mono" x="320.0" y="38" text-anchor="middle">4</text><rect class="box c50-s3" x="280" y="44" width="80" height="40"/><text class="txt c50-mono" x="320.0" y="69" text-anchor="middle" style="font-size:14px">RXFE</text><text class="txt c50-mono" x="320.0" y="108" text-anchor="middle">1</text><text class="lbl c50-mono" x="400.0" y="38" text-anchor="middle">3</text><rect class="box c50-s4" x="360" y="44" width="80" height="40"/><text class="txt c50-mono" x="400.0" y="69" text-anchor="middle" style="font-size:14px">BUSY</text><text class="txt c50-mono" x="400.0" y="108" text-anchor="middle">0</text><text class="lbl c50-mono" x="560.0" y="38" text-anchor="middle">2:0</text><rect class="box-empty" x="440" y="44" width="240" height="40"/><text class="txt c50-mono" x="560.0" y="69" text-anchor="middle" style="font-size:14px">reserved</text><text class="txt c50-mono" x="560.0" y="108" text-anchor="middle">000</text><text class="lbl" x="34" y="108" text-anchor="end">reset</text><text class="lbl" x="360" y="138" text-anchor="middle">1001 0000 = 0x90: both FIFOs empty after reset</text></svg><p class="ds-deck__stepnote"><b>BUSY</b>, bit 3: the UART is still shifting bits out. <code>uart_flush</code> waits while it is 1.</p></div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Access Types" data-section="Reading a Reference Manual">
+          <p class="ds-deck__kicker">Reading a Reference Manual</p>
+          <h2>Access Types</h2>
+          <table class="ds-deck__table c50-tbl">
+            <thead><tr><th>Type</th><th>Means</th></tr></thead>
+            <tbody>
+              <tr><td>RO</td><td>Read only; writes ignored</td></tr>
+              <tr><td>WO</td><td>Write only; reads undefined</td></tr>
+              <tr><td>RW</td><td>Read and write</td></tr>
+              <tr><td>W1C</td><td>Write one to clear: writing 0 does nothing</td></tr>
+              <tr><td>RC</td><td>Cleared by reading</td></tr>
+            </tbody>
+          </table>
+          <div class="ds-deck__grid ds-deck__grid--2 c50-gap">
+            <div class="ds-deck__card c50-c"><strong>W1C deserves care</strong>To clear a flag you write a 1 to it. The usual read-modify-write would clear every other pending flag as a side effect.</div>
+            <div class="ds-deck__card c50-c"><strong>Reserved bits</strong>Must usually be preserved. Writing zeros to them can change undocumented behavior; that is the other reason read-modify-write exists.</div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Read-Modify-Write and W1C" data-section="Reading a Reference Manual">
+          <p class="ds-deck__kicker">Reading a Reference Manual</p>
+          <h2>Read-Modify-Write, and When Not To</h2>
+<pre class="c50-sm c50-wrap"><span class="cm">/* Read-modify-write: change one field, preserve the rest. */</span>
+<span class="kw">uint32_t</span> v = UART0-&gt;LCRH;       <span class="cm">/* read  */</span>
+v &amp;= ~LCRH_WLEN_MASK;           <span class="cm">/* clear the field */</span>
+v |= LCRH_WLEN_8;               <span class="cm">/* set the new value */</span>
+UART0-&gt;LCRH = v;                <span class="cm">/* write */</span>
+
+<span class="cm">/* Write-one-to-clear: do NOT read-modify-write. */</span>
+UART0-&gt;ICR = ICR_RXIC;          <span class="cm">/* clears only this flag; ICR (0x044) is past the members shown above */</span></pre>
+          <div class="ds-deck__grid ds-deck__grid--2 c50-gap">
+            <div class="ds-deck__card c50-c"><strong>Ordinary register</strong>Read once, clear the field with <code>&amp; ~mask</code>, set the new value with <code>|</code>, write once. Every other bit is written back as it was.</div>
+            <div class="ds-deck__card c50-c"><strong>W1C register</strong>Write only the bit you mean. A 0 in every other position leaves those flags alone.</div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Tracing Read-Modify-Write" data-section="Reading a Reference Manual">
+          <p class="ds-deck__kicker">Reading a Reference Manual · Step through the code</p>
+          <h2>Code Trace: Read-Modify-Write</h2>
+          <div class="ds-trace ds-trace--top c50-trace">
+            <div class="ds-deck__steps">
+              <div class="ds-deck__step" data-line="10" data-vars="LCRH=0x22; lcrh=0x22" data-out=""><svg class="ds-svg" viewBox="0 0 600 92" role="img" aria-label="The bits of the LCRH value with field names SPS, WLEN, FEN, STP2, EPS, PEN and BRK; changed bits are highlighted" style="max-width:540px"><text class="lbl c50-mono" x="107.0" y="12" text-anchor="middle" style="font-size:11px">7</text><rect class="box" x="80" y="18" width="54" height="34"/><text class="txt c50-mono" x="107.0" y="41" text-anchor="middle">0</text><text class="lbl c50-mono" x="161.0" y="12" text-anchor="middle" style="font-size:11px">6</text><rect class="box" x="134" y="18" width="54" height="34"/><text class="txt c50-mono" x="161.0" y="41" text-anchor="middle">0</text><text class="lbl c50-mono" x="215.0" y="12" text-anchor="middle" style="font-size:11px">5</text><rect class="box" x="188" y="18" width="54" height="34"/><text class="txt c50-mono" x="215.0" y="41" text-anchor="middle">1</text><text class="lbl c50-mono" x="269.0" y="12" text-anchor="middle" style="font-size:11px">4</text><rect class="box" x="242" y="18" width="54" height="34"/><text class="txt c50-mono" x="269.0" y="41" text-anchor="middle">0</text><text class="lbl c50-mono" x="323.0" y="12" text-anchor="middle" style="font-size:11px">3</text><rect class="box" x="296" y="18" width="54" height="34"/><text class="txt c50-mono" x="323.0" y="41" text-anchor="middle">0</text><text class="lbl c50-mono" x="377.0" y="12" text-anchor="middle" style="font-size:11px">2</text><rect class="box" x="350" y="18" width="54" height="34"/><text class="txt c50-mono" x="377.0" y="41" text-anchor="middle">0</text><text class="lbl c50-mono" x="431.0" y="12" text-anchor="middle" style="font-size:11px">1</text><rect class="box" x="404" y="18" width="54" height="34"/><text class="txt c50-mono" x="431.0" y="41" text-anchor="middle">1</text><text class="lbl c50-mono" x="485.0" y="12" text-anchor="middle" style="font-size:11px">0</text><rect class="box" x="458" y="18" width="54" height="34"/><text class="txt c50-mono" x="485.0" y="41" text-anchor="middle">0</text><text class="lbl c50-mono" x="107.0" y="72" text-anchor="middle" style="font-size:12px">SPS</text><text class="lbl c50-mono" x="188.0" y="72" text-anchor="middle" style="font-size:12px">WLEN</text><path class="axis" d="M138 58 L138 62 L238 62 L238 58"/><text class="lbl c50-mono" x="269.0" y="72" text-anchor="middle" style="font-size:12px">FEN</text><text class="lbl c50-mono" x="323.0" y="72" text-anchor="middle" style="font-size:12px">STP2</text><text class="lbl c50-mono" x="377.0" y="72" text-anchor="middle" style="font-size:12px">EPS</text><text class="lbl c50-mono" x="431.0" y="72" text-anchor="middle" style="font-size:12px">PEN</text><text class="lbl c50-mono" x="485.0" y="72" text-anchor="middle" style="font-size:12px">BRK</text><text class="txt c50-mono" x="72" y="41" text-anchor="end" style="font-size:14px">lcrh</text><text class="txt c50-mono" x="520" y="41" style="font-size:14px">0x22</text><text class="lbl" x="300" y="89" text-anchor="middle" style="font-size:11.5px">WLEN: 00 = 5 bits, 01 = 6, 10 = 7, 11 = 8 data bits</text></svg><p class="ds-deck__stepnote">One read of the register into a local. 0x22: WLEN = 01 (6 data bits) and PEN (parity) set.</p></div>
+              <div class="ds-deck__step" data-line="11" data-vars="LCRH=0x22; lcrh=0x22" data-out="read  : 0x22\n"><svg class="ds-svg" viewBox="0 0 600 92" role="img" aria-label="The bits of the LCRH value with field names SPS, WLEN, FEN, STP2, EPS, PEN and BRK; changed bits are highlighted" style="max-width:540px"><text class="lbl c50-mono" x="107.0" y="12" text-anchor="middle" style="font-size:11px">7</text><rect class="box" x="80" y="18" width="54" height="34"/><text class="txt c50-mono" x="107.0" y="41" text-anchor="middle">0</text><text class="lbl c50-mono" x="161.0" y="12" text-anchor="middle" style="font-size:11px">6</text><rect class="box" x="134" y="18" width="54" height="34"/><text class="txt c50-mono" x="161.0" y="41" text-anchor="middle">0</text><text class="lbl c50-mono" x="215.0" y="12" text-anchor="middle" style="font-size:11px">5</text><rect class="box" x="188" y="18" width="54" height="34"/><text class="txt c50-mono" x="215.0" y="41" text-anchor="middle">1</text><text class="lbl c50-mono" x="269.0" y="12" text-anchor="middle" style="font-size:11px">4</text><rect class="box" x="242" y="18" width="54" height="34"/><text class="txt c50-mono" x="269.0" y="41" text-anchor="middle">0</text><text class="lbl c50-mono" x="323.0" y="12" text-anchor="middle" style="font-size:11px">3</text><rect class="box" x="296" y="18" width="54" height="34"/><text class="txt c50-mono" x="323.0" y="41" text-anchor="middle">0</text><text class="lbl c50-mono" x="377.0" y="12" text-anchor="middle" style="font-size:11px">2</text><rect class="box" x="350" y="18" width="54" height="34"/><text class="txt c50-mono" x="377.0" y="41" text-anchor="middle">0</text><text class="lbl c50-mono" x="431.0" y="12" text-anchor="middle" style="font-size:11px">1</text><rect class="box" x="404" y="18" width="54" height="34"/><text class="txt c50-mono" x="431.0" y="41" text-anchor="middle">1</text><text class="lbl c50-mono" x="485.0" y="12" text-anchor="middle" style="font-size:11px">0</text><rect class="box" x="458" y="18" width="54" height="34"/><text class="txt c50-mono" x="485.0" y="41" text-anchor="middle">0</text><text class="lbl c50-mono" x="107.0" y="72" text-anchor="middle" style="font-size:12px">SPS</text><text class="lbl c50-mono" x="188.0" y="72" text-anchor="middle" style="font-size:12px">WLEN</text><path class="axis" d="M138 58 L138 62 L238 62 L238 58"/><text class="lbl c50-mono" x="269.0" y="72" text-anchor="middle" style="font-size:12px">FEN</text><text class="lbl c50-mono" x="323.0" y="72" text-anchor="middle" style="font-size:12px">STP2</text><text class="lbl c50-mono" x="377.0" y="72" text-anchor="middle" style="font-size:12px">EPS</text><text class="lbl c50-mono" x="431.0" y="72" text-anchor="middle" style="font-size:12px">PEN</text><text class="lbl c50-mono" x="485.0" y="72" text-anchor="middle" style="font-size:12px">BRK</text><text class="txt c50-mono" x="72" y="41" text-anchor="end" style="font-size:14px">lcrh</text><text class="txt c50-mono" x="520" y="41" style="font-size:14px">0x22</text><text class="lbl" x="300" y="89" text-anchor="middle" style="font-size:11.5px">WLEN: 00 = 5 bits, 01 = 6, 10 = 7, 11 = 8 data bits</text></svg><p class="ds-deck__stepnote">The value read is printed.</p></div>
+              <div class="ds-deck__step" data-line="12" data-vars="LCRH=0x22; lcrh=0x02" data-out="read  : 0x22\n"><svg class="ds-svg" viewBox="0 0 600 92" role="img" aria-label="The bits of the LCRH value with field names SPS, WLEN, FEN, STP2, EPS, PEN and BRK; changed bits are highlighted" style="max-width:540px"><text class="lbl c50-mono" x="107.0" y="12" text-anchor="middle" style="font-size:11px">7</text><rect class="box" x="80" y="18" width="54" height="34"/><text class="txt c50-mono" x="107.0" y="41" text-anchor="middle">0</text><text class="lbl c50-mono" x="161.0" y="12" text-anchor="middle" style="font-size:11px">6</text><rect class="box" x="134" y="18" width="54" height="34"/><text class="txt c50-mono" x="161.0" y="41" text-anchor="middle">0</text><text class="lbl c50-mono" x="215.0" y="12" text-anchor="middle" style="font-size:11px">5</text><rect class="box c50-hot" x="188" y="18" width="54" height="34"/><text class="txt c50-mono" x="215.0" y="41" text-anchor="middle">0</text><text class="lbl c50-mono" x="269.0" y="12" text-anchor="middle" style="font-size:11px">4</text><rect class="box" x="242" y="18" width="54" height="34"/><text class="txt c50-mono" x="269.0" y="41" text-anchor="middle">0</text><text class="lbl c50-mono" x="323.0" y="12" text-anchor="middle" style="font-size:11px">3</text><rect class="box" x="296" y="18" width="54" height="34"/><text class="txt c50-mono" x="323.0" y="41" text-anchor="middle">0</text><text class="lbl c50-mono" x="377.0" y="12" text-anchor="middle" style="font-size:11px">2</text><rect class="box" x="350" y="18" width="54" height="34"/><text class="txt c50-mono" x="377.0" y="41" text-anchor="middle">0</text><text class="lbl c50-mono" x="431.0" y="12" text-anchor="middle" style="font-size:11px">1</text><rect class="box" x="404" y="18" width="54" height="34"/><text class="txt c50-mono" x="431.0" y="41" text-anchor="middle">1</text><text class="lbl c50-mono" x="485.0" y="12" text-anchor="middle" style="font-size:11px">0</text><rect class="box" x="458" y="18" width="54" height="34"/><text class="txt c50-mono" x="485.0" y="41" text-anchor="middle">0</text><text class="lbl c50-mono" x="107.0" y="72" text-anchor="middle" style="font-size:12px">SPS</text><text class="lbl c50-mono" x="188.0" y="72" text-anchor="middle" style="font-size:12px">WLEN</text><path class="axis" d="M138 58 L138 62 L238 62 L238 58"/><text class="lbl c50-mono" x="269.0" y="72" text-anchor="middle" style="font-size:12px">FEN</text><text class="lbl c50-mono" x="323.0" y="72" text-anchor="middle" style="font-size:12px">STP2</text><text class="lbl c50-mono" x="377.0" y="72" text-anchor="middle" style="font-size:12px">EPS</text><text class="lbl c50-mono" x="431.0" y="72" text-anchor="middle" style="font-size:12px">PEN</text><text class="lbl c50-mono" x="485.0" y="72" text-anchor="middle" style="font-size:12px">BRK</text><text class="txt c50-mono" x="72" y="41" text-anchor="end" style="font-size:14px">lcrh</text><text class="txt c50-mono" x="520" y="41" style="font-size:14px">0x02</text><text class="lbl" x="300" y="89" text-anchor="middle" style="font-size:11.5px">WLEN: 00 = 5 bits, 01 = 6, 10 = 7, 11 = 8 data bits</text></svg><p class="ds-deck__stepnote"><code>&amp;= ~LCRH_WLEN_MASK</code> clears bits 6:5 only. Bit 1 (PEN) is untouched.</p></div>
+              <div class="ds-deck__step" data-line="13" data-vars="LCRH=0x22; lcrh=0x02" data-out="read  : 0x22\nclear : 0x02\n"><svg class="ds-svg" viewBox="0 0 600 92" role="img" aria-label="The bits of the LCRH value with field names SPS, WLEN, FEN, STP2, EPS, PEN and BRK; changed bits are highlighted" style="max-width:540px"><text class="lbl c50-mono" x="107.0" y="12" text-anchor="middle" style="font-size:11px">7</text><rect class="box" x="80" y="18" width="54" height="34"/><text class="txt c50-mono" x="107.0" y="41" text-anchor="middle">0</text><text class="lbl c50-mono" x="161.0" y="12" text-anchor="middle" style="font-size:11px">6</text><rect class="box" x="134" y="18" width="54" height="34"/><text class="txt c50-mono" x="161.0" y="41" text-anchor="middle">0</text><text class="lbl c50-mono" x="215.0" y="12" text-anchor="middle" style="font-size:11px">5</text><rect class="box" x="188" y="18" width="54" height="34"/><text class="txt c50-mono" x="215.0" y="41" text-anchor="middle">0</text><text class="lbl c50-mono" x="269.0" y="12" text-anchor="middle" style="font-size:11px">4</text><rect class="box" x="242" y="18" width="54" height="34"/><text class="txt c50-mono" x="269.0" y="41" text-anchor="middle">0</text><text class="lbl c50-mono" x="323.0" y="12" text-anchor="middle" style="font-size:11px">3</text><rect class="box" x="296" y="18" width="54" height="34"/><text class="txt c50-mono" x="323.0" y="41" text-anchor="middle">0</text><text class="lbl c50-mono" x="377.0" y="12" text-anchor="middle" style="font-size:11px">2</text><rect class="box" x="350" y="18" width="54" height="34"/><text class="txt c50-mono" x="377.0" y="41" text-anchor="middle">0</text><text class="lbl c50-mono" x="431.0" y="12" text-anchor="middle" style="font-size:11px">1</text><rect class="box" x="404" y="18" width="54" height="34"/><text class="txt c50-mono" x="431.0" y="41" text-anchor="middle">1</text><text class="lbl c50-mono" x="485.0" y="12" text-anchor="middle" style="font-size:11px">0</text><rect class="box" x="458" y="18" width="54" height="34"/><text class="txt c50-mono" x="485.0" y="41" text-anchor="middle">0</text><text class="lbl c50-mono" x="107.0" y="72" text-anchor="middle" style="font-size:12px">SPS</text><text class="lbl c50-mono" x="188.0" y="72" text-anchor="middle" style="font-size:12px">WLEN</text><path class="axis" d="M138 58 L138 62 L238 62 L238 58"/><text class="lbl c50-mono" x="269.0" y="72" text-anchor="middle" style="font-size:12px">FEN</text><text class="lbl c50-mono" x="323.0" y="72" text-anchor="middle" style="font-size:12px">STP2</text><text class="lbl c50-mono" x="377.0" y="72" text-anchor="middle" style="font-size:12px">EPS</text><text class="lbl c50-mono" x="431.0" y="72" text-anchor="middle" style="font-size:12px">PEN</text><text class="lbl c50-mono" x="485.0" y="72" text-anchor="middle" style="font-size:12px">BRK</text><text class="txt c50-mono" x="72" y="41" text-anchor="end" style="font-size:14px">lcrh</text><text class="txt c50-mono" x="520" y="41" style="font-size:14px">0x02</text><text class="lbl" x="300" y="89" text-anchor="middle" style="font-size:11.5px">WLEN: 00 = 5 bits, 01 = 6, 10 = 7, 11 = 8 data bits</text></svg><p class="ds-deck__stepnote">The field is now 00. The register itself has not changed yet.</p></div>
+              <div class="ds-deck__step" data-line="14" data-vars="LCRH=0x22; lcrh=0x72" data-out="read  : 0x22\nclear : 0x02\n"><svg class="ds-svg" viewBox="0 0 600 92" role="img" aria-label="The bits of the LCRH value with field names SPS, WLEN, FEN, STP2, EPS, PEN and BRK; changed bits are highlighted" style="max-width:540px"><text class="lbl c50-mono" x="107.0" y="12" text-anchor="middle" style="font-size:11px">7</text><rect class="box" x="80" y="18" width="54" height="34"/><text class="txt c50-mono" x="107.0" y="41" text-anchor="middle">0</text><text class="lbl c50-mono" x="161.0" y="12" text-anchor="middle" style="font-size:11px">6</text><rect class="box c50-hot" x="134" y="18" width="54" height="34"/><text class="txt c50-mono" x="161.0" y="41" text-anchor="middle">1</text><text class="lbl c50-mono" x="215.0" y="12" text-anchor="middle" style="font-size:11px">5</text><rect class="box c50-hot" x="188" y="18" width="54" height="34"/><text class="txt c50-mono" x="215.0" y="41" text-anchor="middle">1</text><text class="lbl c50-mono" x="269.0" y="12" text-anchor="middle" style="font-size:11px">4</text><rect class="box c50-hot" x="242" y="18" width="54" height="34"/><text class="txt c50-mono" x="269.0" y="41" text-anchor="middle">1</text><text class="lbl c50-mono" x="323.0" y="12" text-anchor="middle" style="font-size:11px">3</text><rect class="box" x="296" y="18" width="54" height="34"/><text class="txt c50-mono" x="323.0" y="41" text-anchor="middle">0</text><text class="lbl c50-mono" x="377.0" y="12" text-anchor="middle" style="font-size:11px">2</text><rect class="box" x="350" y="18" width="54" height="34"/><text class="txt c50-mono" x="377.0" y="41" text-anchor="middle">0</text><text class="lbl c50-mono" x="431.0" y="12" text-anchor="middle" style="font-size:11px">1</text><rect class="box" x="404" y="18" width="54" height="34"/><text class="txt c50-mono" x="431.0" y="41" text-anchor="middle">1</text><text class="lbl c50-mono" x="485.0" y="12" text-anchor="middle" style="font-size:11px">0</text><rect class="box" x="458" y="18" width="54" height="34"/><text class="txt c50-mono" x="485.0" y="41" text-anchor="middle">0</text><text class="lbl c50-mono" x="107.0" y="72" text-anchor="middle" style="font-size:12px">SPS</text><text class="lbl c50-mono" x="188.0" y="72" text-anchor="middle" style="font-size:12px">WLEN</text><path class="axis" d="M138 58 L138 62 L238 62 L238 58"/><text class="lbl c50-mono" x="269.0" y="72" text-anchor="middle" style="font-size:12px">FEN</text><text class="lbl c50-mono" x="323.0" y="72" text-anchor="middle" style="font-size:12px">STP2</text><text class="lbl c50-mono" x="377.0" y="72" text-anchor="middle" style="font-size:12px">EPS</text><text class="lbl c50-mono" x="431.0" y="72" text-anchor="middle" style="font-size:12px">PEN</text><text class="lbl c50-mono" x="485.0" y="72" text-anchor="middle" style="font-size:12px">BRK</text><text class="txt c50-mono" x="72" y="41" text-anchor="end" style="font-size:14px">lcrh</text><text class="txt c50-mono" x="520" y="41" style="font-size:14px">0x72</text><text class="lbl" x="300" y="89" text-anchor="middle" style="font-size:11.5px">WLEN: 00 = 5 bits, 01 = 6, 10 = 7, 11 = 8 data bits</text></svg><p class="ds-deck__stepnote"><code>|=</code> sets WLEN to 11 (8 data bits) and turns on FEN (the FIFOs).</p></div>
+              <div class="ds-deck__step" data-line="15" data-vars="LCRH=0x22; lcrh=0x72" data-out="read  : 0x22\nclear : 0x02\nset   : 0x72\n"><svg class="ds-svg" viewBox="0 0 600 92" role="img" aria-label="The bits of the LCRH value with field names SPS, WLEN, FEN, STP2, EPS, PEN and BRK; changed bits are highlighted" style="max-width:540px"><text class="lbl c50-mono" x="107.0" y="12" text-anchor="middle" style="font-size:11px">7</text><rect class="box" x="80" y="18" width="54" height="34"/><text class="txt c50-mono" x="107.0" y="41" text-anchor="middle">0</text><text class="lbl c50-mono" x="161.0" y="12" text-anchor="middle" style="font-size:11px">6</text><rect class="box" x="134" y="18" width="54" height="34"/><text class="txt c50-mono" x="161.0" y="41" text-anchor="middle">1</text><text class="lbl c50-mono" x="215.0" y="12" text-anchor="middle" style="font-size:11px">5</text><rect class="box" x="188" y="18" width="54" height="34"/><text class="txt c50-mono" x="215.0" y="41" text-anchor="middle">1</text><text class="lbl c50-mono" x="269.0" y="12" text-anchor="middle" style="font-size:11px">4</text><rect class="box" x="242" y="18" width="54" height="34"/><text class="txt c50-mono" x="269.0" y="41" text-anchor="middle">1</text><text class="lbl c50-mono" x="323.0" y="12" text-anchor="middle" style="font-size:11px">3</text><rect class="box" x="296" y="18" width="54" height="34"/><text class="txt c50-mono" x="323.0" y="41" text-anchor="middle">0</text><text class="lbl c50-mono" x="377.0" y="12" text-anchor="middle" style="font-size:11px">2</text><rect class="box" x="350" y="18" width="54" height="34"/><text class="txt c50-mono" x="377.0" y="41" text-anchor="middle">0</text><text class="lbl c50-mono" x="431.0" y="12" text-anchor="middle" style="font-size:11px">1</text><rect class="box" x="404" y="18" width="54" height="34"/><text class="txt c50-mono" x="431.0" y="41" text-anchor="middle">1</text><text class="lbl c50-mono" x="485.0" y="12" text-anchor="middle" style="font-size:11px">0</text><rect class="box" x="458" y="18" width="54" height="34"/><text class="txt c50-mono" x="485.0" y="41" text-anchor="middle">0</text><text class="lbl c50-mono" x="107.0" y="72" text-anchor="middle" style="font-size:12px">SPS</text><text class="lbl c50-mono" x="188.0" y="72" text-anchor="middle" style="font-size:12px">WLEN</text><path class="axis" d="M138 58 L138 62 L238 62 L238 58"/><text class="lbl c50-mono" x="269.0" y="72" text-anchor="middle" style="font-size:12px">FEN</text><text class="lbl c50-mono" x="323.0" y="72" text-anchor="middle" style="font-size:12px">STP2</text><text class="lbl c50-mono" x="377.0" y="72" text-anchor="middle" style="font-size:12px">EPS</text><text class="lbl c50-mono" x="431.0" y="72" text-anchor="middle" style="font-size:12px">PEN</text><text class="lbl c50-mono" x="485.0" y="72" text-anchor="middle" style="font-size:12px">BRK</text><text class="txt c50-mono" x="72" y="41" text-anchor="end" style="font-size:14px">lcrh</text><text class="txt c50-mono" x="520" y="41" style="font-size:14px">0x72</text><text class="lbl" x="300" y="89" text-anchor="middle" style="font-size:11.5px">WLEN: 00 = 5 bits, 01 = 6, 10 = 7, 11 = 8 data bits</text></svg><p class="ds-deck__stepnote">All changes were made in the local copy.</p></div>
+              <div class="ds-deck__step" data-line="16" data-vars="LCRH=0x72; lcrh=0x72" data-out="read  : 0x22\nclear : 0x02\nset   : 0x72\n"><svg class="ds-svg" viewBox="0 0 600 92" role="img" aria-label="The bits of the LCRH value with field names SPS, WLEN, FEN, STP2, EPS, PEN and BRK; changed bits are highlighted" style="max-width:540px"><text class="lbl c50-mono" x="107.0" y="12" text-anchor="middle" style="font-size:11px">7</text><rect class="box" x="80" y="18" width="54" height="34"/><text class="txt c50-mono" x="107.0" y="41" text-anchor="middle">0</text><text class="lbl c50-mono" x="161.0" y="12" text-anchor="middle" style="font-size:11px">6</text><rect class="box c50-hot" x="134" y="18" width="54" height="34"/><text class="txt c50-mono" x="161.0" y="41" text-anchor="middle">1</text><text class="lbl c50-mono" x="215.0" y="12" text-anchor="middle" style="font-size:11px">5</text><rect class="box" x="188" y="18" width="54" height="34"/><text class="txt c50-mono" x="215.0" y="41" text-anchor="middle">1</text><text class="lbl c50-mono" x="269.0" y="12" text-anchor="middle" style="font-size:11px">4</text><rect class="box c50-hot" x="242" y="18" width="54" height="34"/><text class="txt c50-mono" x="269.0" y="41" text-anchor="middle">1</text><text class="lbl c50-mono" x="323.0" y="12" text-anchor="middle" style="font-size:11px">3</text><rect class="box" x="296" y="18" width="54" height="34"/><text class="txt c50-mono" x="323.0" y="41" text-anchor="middle">0</text><text class="lbl c50-mono" x="377.0" y="12" text-anchor="middle" style="font-size:11px">2</text><rect class="box" x="350" y="18" width="54" height="34"/><text class="txt c50-mono" x="377.0" y="41" text-anchor="middle">0</text><text class="lbl c50-mono" x="431.0" y="12" text-anchor="middle" style="font-size:11px">1</text><rect class="box" x="404" y="18" width="54" height="34"/><text class="txt c50-mono" x="431.0" y="41" text-anchor="middle">1</text><text class="lbl c50-mono" x="485.0" y="12" text-anchor="middle" style="font-size:11px">0</text><rect class="box" x="458" y="18" width="54" height="34"/><text class="txt c50-mono" x="485.0" y="41" text-anchor="middle">0</text><text class="lbl c50-mono" x="107.0" y="72" text-anchor="middle" style="font-size:12px">SPS</text><text class="lbl c50-mono" x="188.0" y="72" text-anchor="middle" style="font-size:12px">WLEN</text><path class="axis" d="M138 58 L138 62 L238 62 L238 58"/><text class="lbl c50-mono" x="269.0" y="72" text-anchor="middle" style="font-size:12px">FEN</text><text class="lbl c50-mono" x="323.0" y="72" text-anchor="middle" style="font-size:12px">STP2</text><text class="lbl c50-mono" x="377.0" y="72" text-anchor="middle" style="font-size:12px">EPS</text><text class="lbl c50-mono" x="431.0" y="72" text-anchor="middle" style="font-size:12px">PEN</text><text class="lbl c50-mono" x="485.0" y="72" text-anchor="middle" style="font-size:12px">BRK</text><text class="txt c50-mono" x="72" y="41" text-anchor="end" style="font-size:14px">LCRH</text><text class="txt c50-mono" x="520" y="41" style="font-size:14px">0x72</text><text class="lbl" x="300" y="89" text-anchor="middle" style="font-size:11.5px">WLEN: 00 = 5 bits, 01 = 6, 10 = 7, 11 = 8 data bits</text></svg><p class="ds-deck__stepnote">One write back to the register. Compared with 0x22, only WLEN and FEN changed; PEN survived.</p></div>
+              <div class="ds-deck__step" data-line="17" data-vars="LCRH=0x72; lcrh=0x72" data-out="read  : 0x22\nclear : 0x02\nset   : 0x72\nLCRH  : 0x72\n"><svg class="ds-svg" viewBox="0 0 600 92" role="img" aria-label="The bits of the LCRH value with field names SPS, WLEN, FEN, STP2, EPS, PEN and BRK; changed bits are highlighted" style="max-width:540px"><text class="lbl c50-mono" x="107.0" y="12" text-anchor="middle" style="font-size:11px">7</text><rect class="box" x="80" y="18" width="54" height="34"/><text class="txt c50-mono" x="107.0" y="41" text-anchor="middle">0</text><text class="lbl c50-mono" x="161.0" y="12" text-anchor="middle" style="font-size:11px">6</text><rect class="box" x="134" y="18" width="54" height="34"/><text class="txt c50-mono" x="161.0" y="41" text-anchor="middle">1</text><text class="lbl c50-mono" x="215.0" y="12" text-anchor="middle" style="font-size:11px">5</text><rect class="box" x="188" y="18" width="54" height="34"/><text class="txt c50-mono" x="215.0" y="41" text-anchor="middle">1</text><text class="lbl c50-mono" x="269.0" y="12" text-anchor="middle" style="font-size:11px">4</text><rect class="box" x="242" y="18" width="54" height="34"/><text class="txt c50-mono" x="269.0" y="41" text-anchor="middle">1</text><text class="lbl c50-mono" x="323.0" y="12" text-anchor="middle" style="font-size:11px">3</text><rect class="box" x="296" y="18" width="54" height="34"/><text class="txt c50-mono" x="323.0" y="41" text-anchor="middle">0</text><text class="lbl c50-mono" x="377.0" y="12" text-anchor="middle" style="font-size:11px">2</text><rect class="box" x="350" y="18" width="54" height="34"/><text class="txt c50-mono" x="377.0" y="41" text-anchor="middle">0</text><text class="lbl c50-mono" x="431.0" y="12" text-anchor="middle" style="font-size:11px">1</text><rect class="box" x="404" y="18" width="54" height="34"/><text class="txt c50-mono" x="431.0" y="41" text-anchor="middle">1</text><text class="lbl c50-mono" x="485.0" y="12" text-anchor="middle" style="font-size:11px">0</text><rect class="box" x="458" y="18" width="54" height="34"/><text class="txt c50-mono" x="485.0" y="41" text-anchor="middle">0</text><text class="lbl c50-mono" x="107.0" y="72" text-anchor="middle" style="font-size:12px">SPS</text><text class="lbl c50-mono" x="188.0" y="72" text-anchor="middle" style="font-size:12px">WLEN</text><path class="axis" d="M138 58 L138 62 L238 62 L238 58"/><text class="lbl c50-mono" x="269.0" y="72" text-anchor="middle" style="font-size:12px">FEN</text><text class="lbl c50-mono" x="323.0" y="72" text-anchor="middle" style="font-size:12px">STP2</text><text class="lbl c50-mono" x="377.0" y="72" text-anchor="middle" style="font-size:12px">EPS</text><text class="lbl c50-mono" x="431.0" y="72" text-anchor="middle" style="font-size:12px">PEN</text><text class="lbl c50-mono" x="485.0" y="72" text-anchor="middle" style="font-size:12px">BRK</text><text class="txt c50-mono" x="72" y="41" text-anchor="end" style="font-size:14px">LCRH</text><text class="txt c50-mono" x="520" y="41" style="font-size:14px">0x72</text><text class="lbl" x="300" y="89" text-anchor="middle" style="font-size:11.5px">WLEN: 00 = 5 bits, 01 = 6, 10 = 7, 11 = 8 data bits</text></svg><p class="ds-deck__stepnote">Reading the register back confirms the new value.</p></div>
+            </div>
+<pre class="ds-trace__code"><span class="kw">#include</span> &lt;stdio.h&gt;
+<span class="kw">#include</span> &lt;stdint.h&gt;
+<span class="kw">#define</span> LCRH_FEN        (1u &lt;&lt; 4)
+<span class="kw">#define</span> LCRH_WLEN_MASK  (3u &lt;&lt; 5)
+<span class="kw">#define</span> LCRH_WLEN_8     (3u &lt;&lt; 5)
+<span class="kw">static</span> <span class="kw">volatile</span> <span class="kw">uint32_t</span> LCRH = 0x22;   <span class="cm">/* plays UART0-&gt;LCRH */</span>
+
+<span class="kw">int</span> main(<span class="kw">void</span>)
+{
+    <span class="kw">uint32_t</span> lcrh = LCRH;               <span class="cm">/* read */</span>
+    printf("read  : 0x%02X\n", (<span class="kw">unsigned</span>)lcrh);
+    lcrh &amp;= ~LCRH_WLEN_MASK;            <span class="cm">/* clear the field */</span>
+    printf("clear : 0x%02X\n", (<span class="kw">unsigned</span>)lcrh);
+    lcrh |= LCRH_WLEN_8 | LCRH_FEN;     <span class="cm">/* set the new value */</span>
+    printf("set   : 0x%02X\n", (<span class="kw">unsigned</span>)lcrh);
+    LCRH = lcrh;                        <span class="cm">/* write */</span>
+    printf("LCRH  : 0x%02X\n", (<span class="kw">unsigned</span>)LCRH);
+    <span class="kw">return</span> 0;
+}</pre>
+            <div class="ds-trace__col">
+              <div class="ds-trace__vars"></div><div class="ds-trace__out"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ WORKED EXAMPLE ============ -->
+        <section class="ds-deck__slide" data-title="uart.c: The Overlay" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example: A UART Driver</p>
+          <h2><code>uart.c</code>: The Register Overlay</h2>
+          <p class="ds-deck__small">Building on week 49's QEMU setup: same linker script and startup code; <code>uart.c</code> is new and <code>main.c</code> is rewritten.</p>
+<pre class="c50-xs"><span class="cm">/* ---------- register overlay ---------- */</span>
+
+<span class="kw">typedef</span> <span class="kw">struct</span> {
+    <span class="kw">volatile</span> <span class="kw">uint32_t</span> DR;          <span class="cm">/* 0x000 data                */</span>
+    <span class="kw">volatile</span> <span class="kw">uint32_t</span> RSR_ECR;     <span class="cm">/* 0x004 receive status      */</span>
+    <span class="kw">uint32_t</span> reserved0[4];
+    <span class="kw">volatile</span> <span class="kw">uint32_t</span> FR;          <span class="cm">/* 0x018 flags               */</span>
+    <span class="kw">uint32_t</span> reserved1;
+    <span class="kw">volatile</span> <span class="kw">uint32_t</span> ILPR;        <span class="cm">/* 0x020                     */</span>
+    <span class="kw">volatile</span> <span class="kw">uint32_t</span> IBRD;        <span class="cm">/* 0x024 baud, integer part  */</span>
+    <span class="kw">volatile</span> <span class="kw">uint32_t</span> FBRD;        <span class="cm">/* 0x028 baud, fraction      */</span>
+    <span class="kw">volatile</span> <span class="kw">uint32_t</span> LCRH;        <span class="cm">/* 0x02C line control        */</span>
+    <span class="kw">volatile</span> <span class="kw">uint32_t</span> CTL;         <span class="cm">/* 0x030 control             */</span>
+    <span class="kw">volatile</span> <span class="kw">uint32_t</span> IFLS;        <span class="cm">/* 0x034                     */</span>
+    <span class="kw">volatile</span> <span class="kw">uint32_t</span> IM;          <span class="cm">/* 0x038 interrupt mask      */</span>
+    <span class="kw">volatile</span> <span class="kw">uint32_t</span> RIS;         <span class="cm">/* 0x03C raw interrupt status*/</span>
+    <span class="kw">volatile</span> <span class="kw">uint32_t</span> MIS;         <span class="cm">/* 0x040 masked status       */</span>
+    <span class="kw">volatile</span> <span class="kw">uint32_t</span> ICR;         <span class="cm">/* 0x044 interrupt clear W1C */</span>
+} UART_Type;
+
+<span class="kw">#define</span> UART0 ((UART_Type *)0x4000C000u)</pre>
+          <p class="ds-deck__foot">The overlay now runs to <code>ICR</code> at <code>0x044</code>, the write-one-to-clear interrupt register.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="uart.c: Bit Definitions" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example: A UART Driver</p>
+          <h2><code>uart.c</code>: Bit Definitions</h2>
+<pre class="c50-sm"><span class="cm">/* Flag register bits, from the manual's table. */</span>
+<span class="kw">#define</span> FR_BUSY  (1u &lt;&lt; 3)
+<span class="kw">#define</span> FR_RXFE  (1u &lt;&lt; 4)     <span class="cm">/* receive FIFO empty  */</span>
+<span class="kw">#define</span> FR_TXFF  (1u &lt;&lt; 5)     <span class="cm">/* transmit FIFO full  */</span>
+
+<span class="cm">/* Line control bits. */</span>
+<span class="kw">#define</span> LCRH_FEN        (1u &lt;&lt; 4)
+<span class="kw">#define</span> LCRH_WLEN_MASK  (3u &lt;&lt; 5)
+<span class="kw">#define</span> LCRH_WLEN_8     (3u &lt;&lt; 5)
+
+<span class="cm">/* Control bits. */</span>
+<span class="kw">#define</span> CTL_UARTEN (1u &lt;&lt; 0)
+<span class="kw">#define</span> CTL_TXE    (1u &lt;&lt; 8)
+<span class="kw">#define</span> CTL_RXE    (1u &lt;&lt; 9)</pre>
+          <ul class="ds-deck__small c50-gap">
+            <li>Each bit comes straight from the manual's table: a <strong>name</strong> for a position.</li>
+            <li>A field wider than one bit gets a <strong>mask</strong> (<code>3u &lt;&lt; 5</code> covers bits 6:5) and named <strong>values</strong>.</li>
+            <li>Here the mask and the 8-bit value happen to be equal: 8 data bits is <code>11</code> in a 2-bit field.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="uart_init" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example: A UART Driver</p>
+          <h2><code>uart_init</code>: Disable, Configure, Enable</h2>
+<pre class="c50-big"><span class="kw">void</span> uart_init(<span class="kw">void</span>)
+{
+    UART0-&gt;CTL = 0;                     <span class="cm">/* disable before configuring */</span>
+
+    UART0-&gt;IBRD = 10;                   <span class="cm">/* 115200 baud at 20 MHz  */</span>
+    UART0-&gt;FBRD = 54;
+
+    <span class="cm">/* Read-modify-write: set the word length, preserve everything else. */</span>
+    <span class="kw">uint32_t</span> lcrh = UART0-&gt;LCRH;
+    lcrh &amp;= ~LCRH_WLEN_MASK;
+    lcrh |= LCRH_WLEN_8 | LCRH_FEN;
+    UART0-&gt;LCRH = lcrh;
+
+    UART0-&gt;CTL = CTL_UARTEN | CTL_TXE | CTL_RXE;   <span class="cm">/* enable last */</span>
+}</pre>
+          <ul class="ds-deck__small c50-gap">
+            <li>Configuring an enabled peripheral leaves it running with old settings: disable first, enable last.</li>
+            <li>The baud divisor is written whole; the line control register gets the read-modify-write traced above.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Polling and Destructive Reads" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example: A UART Driver</p>
+          <h2>Polling and Destructive Reads</h2>
+<pre class="c50-sm"><span class="kw">void</span> uart_putc(<span class="kw">char</span> c)
+{
+    <span class="kw">while</span> (UART0-&gt;FR &amp; FR_TXFF) { }     <span class="cm">/* poll: needs volatile */</span>
+    UART0-&gt;DR = (<span class="kw">uint32_t</span>)(<span class="kw">unsigned</span> <span class="kw">char</span>)c;
+}
+
+<span class="kw">bool</span> uart_getc(<span class="kw">char</span> *out)
+{
+    <span class="kw">if</span> (UART0-&gt;FR &amp; FR_RXFE) {
+        <span class="kw">return</span> <span class="kw">false</span>;                   <span class="cm">/* nothing waiting */</span>
+    }
+    *out = (<span class="kw">char</span>)(UART0-&gt;DR &amp; 0xFFu);   <span class="cm">/* reading REMOVES it from the FIFO */</span>
+    <span class="kw">return</span> <span class="kw">true</span>;
+}
+
+<span class="kw">void</span> uart_flush(<span class="kw">void</span>)
+{
+    <span class="kw">while</span> (UART0-&gt;FR &amp; FR_BUSY) { }     <span class="cm">/* wait for the shift register */</span>
+}</pre>
+          <ul class="ds-deck__small c50-gap">
+            <li><code>uart_putc</code> and <code>uart_flush</code> poll a flag in a loop: without <code>volatile</code> these loops hang.</li>
+            <li><code>uart_getc</code> checks <code>RXFE</code> first and reads <code>DR</code> exactly once: that read takes the byte out of the FIFO.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="main.c: A Deliberate Mistake" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example: A UART Driver</p>
+          <h2><code>main.c</code>: A Deliberate Mistake</h2>
+          <p class="c50-lbl">main.c, after the prototypes of the five uart functions</p>
+<pre class="c50-xs"><span class="kw">static</span> <span class="kw">void</span> put_hex(<span class="kw">uint32_t</span> v)
+{
+    <span class="kw">static</span> <span class="kw">const</span> <span class="kw">char</span> d[] = "0123456789ABCDEF";
+    uart_puts("0x");
+    <span class="kw">for</span> (<span class="kw">int</span> s = 28; s &gt;= 0; s -= 4) uart_putc(d[(v &gt;&gt; s) &amp; 0xFu]);
+}
+
+<span class="cm">/* Deliberately WITHOUT volatile, to be inspected in the disassembly. */</span>
+<span class="kw">#define</span> UART_FR_UNSAFE (*(<span class="kw">uint32_t</span> *)0x4000C018u)
+
+<span class="kw">static</span> __attribute__((noinline)) <span class="kw">void</span> demonstrate_without_volatile(<span class="kw">void</span>)
+{
+    uart_puts("reading FR without volatile three times:\n");
+    <span class="kw">uint32_t</span> a = UART_FR_UNSAFE;
+    <span class="kw">uint32_t</span> b = UART_FR_UNSAFE;
+    <span class="kw">uint32_t</span> c = UART_FR_UNSAFE;
+    uart_puts("  "); put_hex(a);
+    uart_puts(" ");  put_hex(b);
+    uart_puts(" ");  put_hex(c);
+    uart_puts("\n  disassemble this function: at -O2 there is likely\n");
+    uart_puts("  ONE load, not three\n");
+}</pre>
+          <p class="ds-deck__foot"><code>noinline</code> keeps the function separate, so its machine code can be found and read in the disassembly.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="main: The Report" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example: A UART Driver</p>
+          <h2><code>main</code>: The Report</h2>
+<pre class="c50-sm"><span class="kw">int</span> main(<span class="kw">void</span>)
+{
+    uart_init();
+
+    uart_puts("\n=== memory-mapped I/O ===\n");
+
+    uart_puts("UART base    : "); put_hex(0x4000C000u); uart_puts("\n");
+    uart_puts("FR offset    : 0x018\n");
+    uart_puts("FR value     : "); put_hex(*(<span class="kw">volatile</span> <span class="kw">uint32_t</span> *)0x4000C018u);
+    uart_puts("\n  bit 4 RXFE set means the receive FIFO is empty\n");
+    uart_puts("  bit 7 TXFE set means the transmit FIFO is empty\n\n");
+
+    demonstrate_without_volatile();
+
+    uart_puts("\ntype characters; they are echoed. 'q' quits to the loop.\n");</pre>
+          <p class="c50-lbl c50-gap">Build and run</p>
+<pre class="c50-sm">arm-none-eabi-gcc -mcpu=cortex-m3 -mthumb \
+    -ffreestanding -nostdlib -O2 -Wall -Wextra -g \
+    -T firmware.ld -o firmware.elf startup.c uart.c main.c -lgcc
+
+qemu-system-arm -M lm3s6965evb -nographic -kernel firmware.elf</pre>
+          <p class="ds-deck__foot">The FR value is read through a <code>volatile</code> pointer made on the spot: one read, at that moment.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="main: The Echo Loop" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example: A UART Driver</p>
+          <h2><code>main</code>: The Echo Loop</h2>
+          <div class="ds-deck__two c50-two2">
+<pre class="c50-xs">    <span class="kw">for</span> (;;) {
+        <span class="kw">char</span> c;
+        <span class="kw">if</span> (uart_getc(&amp;c)) {
+            <span class="kw">if</span> (c == 'q') {
+                uart_puts("\nbye\n");
+                <span class="kw">break</span>;
+            }
+            uart_puts("got '");
+            uart_putc(c);
+            uart_puts("' = ");
+            put_hex((<span class="kw">uint32_t</span>)(<span class="kw">unsigned</span> <span class="kw">char</span>)c);
+            uart_puts("\n");
+        }
+    }
+
+    uart_flush();
+    <span class="kw">for</span> (;;) { }
+}</pre>
+            <div>
+              <p class="c50-lbl">Output, typing <code>h</code>, <code>i</code>, <code>q</code></p>
+<pre class="c50-con c50-xs">=== memory-mapped I/O ===
+UART base    : 0x4000C000
+FR offset    : 0x018
+FR value     : 0x00000090
+  bit 4 RXFE set means the receive FIFO is empty
+  bit 7 TXFE set means the transmit FIFO is empty
+
+reading FR without volatile three times:
+  0x00000090 0x00000090 0x00000090
+  disassemble this function: at -O2 there is likely
+  ONE load, not three
+
+type characters; they are echoed. 'q' quits to the loop.
+got 'h' = 0x00000068
+got 'i' = 0x00000069
+
+bye</pre>
+            </div>
+          </div>
+          <p class="ds-deck__foot">The notes run this under QEMU. The output above is from the same sources built with <code>zig cc -O2</code> and run in a CPU emulator (Unicorn) with a model of the UART's <code>DR</code> and <code>FR</code>. <code>0x90</code> is the reset value: both FIFOs empty.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Proof: Three Reads, One Load" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example · Tried here</p>
+          <h2>Proof: Three Reads, One Load</h2>
+          <div class="ds-deck__two c50-two5">
+            <div>
+              <p class="c50-lbl">reads.c</p>
+<pre class="c50-xs"><span class="kw">#define</span> FR_PLAIN (*(<span class="kw">uint32_t</span> *)0x4000C018u)
+<span class="kw">#define</span> FR_VOL   (*(<span class="kw">volatile</span> <span class="kw">uint32_t</span> *)0x4000C018u)
+
+<span class="kw">uint32_t</span> three_plain(<span class="kw">void</span>)
+{
+    <span class="kw">uint32_t</span> a = FR_PLAIN;
+    <span class="kw">uint32_t</span> b = FR_PLAIN;
+    <span class="kw">uint32_t</span> c = FR_PLAIN;
+    <span class="kw">return</span> a + b + c;
+}
+
+<span class="kw">uint32_t</span> three_volatile(<span class="kw">void</span>)
+{
+    <span class="kw">uint32_t</span> a = FR_VOL;
+    <span class="kw">uint32_t</span> b = FR_VOL;
+    <span class="kw">uint32_t</span> c = FR_VOL;
+    <span class="kw">return</span> a + b + c;
+}</pre>
+            </div>
+            <div>
+              <p class="c50-lbl"><code>zig cc -target thumb-freestanding-eabi -mcpu=cortex_m3 -O2 -S</code></p>
+<pre class="c50-xs c50-asm">three_plain:
+    movw    r0, #49176
+    movt    r0, #16384
+<mark>    ldr     r0, [r0]</mark>
+    add.w   r0, r0, r0, lsl #1
+    bx      lr</pre>
+<pre class="c50-xs c50-asm c50-gap">three_volatile:
+    movw    r0, #49176
+    movt    r0, #16384
+<mark>    ldr     r1, [r0]</mark>
+<mark>    ldr     r2, [r0]</mark>
+<mark>    ldr     r0, [r0]</mark>
+    add     r1, r2
+    add     r0, r1
+    bx      lr</pre>
+            </div>
+          </div>
+          <ul class="ds-deck__small c50-gap">
+            <li>Plain: <strong>one</strong> <code>ldr</code>, then <code>a + b + c</code> computed as <code>r0 + 2·r0</code>. The compiler correctly concluded the object cannot change between reads.</li>
+            <li>With <code>volatile</code>: three loads, in order. In the firmware, <code>demonstrate_without_volatile</code> also has a single <code>ldr</code>, reused three times.</li>
+          </ul>
+          <p class="ds-deck__foot">#49176 and #16384 are <code>0xC018</code> and <code>0x4000</code>: the address <code>0x4000C018</code> in two halves. Assembler directives removed; built with <code>-fomit-frame-pointer</code>. On the target: <code>arm-none-eabi-objdump -d firmware.elf</code>.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Break the Polling Loop" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example · Tried here</p>
+          <h2>Break the Polling Loop</h2>
+          <div class="ds-deck__two c50-two4">
+            <div>
+              <p class="c50-lbl"><code>uart_putc</code>, edited</p>
+<pre class="c50-xs"><span class="kw">void</span> uart_putc(<span class="kw">char</span> c)
+{
+    <span class="kw">uint32_t</span> *fr = (<span class="kw">uint32_t</span> *)0x4000C018u;     <span class="cm">/* no volatile */</span>
+    <span class="kw">while</span> (*fr &amp; FR_TXFF) { }
+    UART0-&gt;DR = (<span class="kw">uint32_t</span>)(<span class="kw">unsigned</span> <span class="kw">char</span>)c;
+}</pre>
+            </div>
+            <div>
+              <p class="c50-lbl">Compiled, <code>-O2</code></p>
+<pre class="c50-xs c50-asm">uart_putc:
+    movw    r1, #49152
+    movt    r1, #16384
+<mark>    ldrb    r2, [r1, #24]</mark>
+    lsls    r2, r2, #26
+    itt     pl
+    strpl   r0, [r1]
+    bxpl    lr
+<mark>.LBB1_1:</mark>
+<mark>    b       .LBB1_1</mark></pre>
+            </div>
+          </div>
+          <ul class="ds-deck__small c50-gap">
+            <li>FR is loaded <strong>once</strong>. If <code>TXFF</code> is clear the character is stored; otherwise the code jumps to a label that branches to itself, forever.</li>
+            <li>The original, <code>volatile</code> loop keeps the load inside: <code>.LBB1_1: ldr r2, [r1, #24]</code> … <code>bmi .LBB1_1</code> (at <code>-Os</code>).</li>
+            <li>At <code>-O0</code> even the broken version reloads FR on every pass, so the bug is invisible. The debug build is fine: that is why this is the most common embedded bug.</li>
+          </ul>
+          <p class="ds-deck__foot">Same flags as the previous slide. The notes: at <code>-O0</code> it “usually still works”; at <code>-O2</code> it “hangs on real hardware; QEMU may not show it”.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="The Peripheral in the Debugger" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example: A UART Driver</p>
+          <h2>The Peripheral in the Debugger</h2>
+<pre class="c50-sm"><span class="cm"># terminal 1</span>
+qemu-system-arm -M lm3s6965evb -nographic -kernel firmware.elf -S -s
+
+<span class="cm"># terminal 2</span>
+gdb-multiarch firmware.elf
+(gdb) target remote :1234
+(gdb) break uart_putc
+(gdb) continue
+(gdb) print/x *(UART_Type *)0x4000C000<span class="cm">      # the whole peripheral</span>
+(gdb) print/x ((UART_Type *)0x4000C000)-&gt;FR
+(gdb) print/t ((UART_Type *)0x4000C000)-&gt;FR<span class="cm">                     # binary: read the bits</span>
+(gdb) set var ((UART_Type *)0x4000C000)-&gt;DR = 0x41<span class="cm">              # write 'A' by hand</span></pre>
+          <ul class="ds-deck__small c50-gap">
+            <li>The struct overlay pays for itself: GDB prints the peripheral as a named structure, not a block of hex.</li>
+            <li><code>print/t</code> shows the register in binary, so its bits can be read against the manual's table.</li>
+            <li>Setting <code>DR</code> from the debugger transmits a character: the hardware responds to a write from any source. A register is not a variable.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Check the Offsets" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example · Tried here</p>
+          <h2>Check the Offsets</h2>
+          <p class="ds-deck__small">An overlay with a wrong <code>reserved</code> array silently addresses the wrong registers. The same <code>UART_Type</code>, checked on the host with <code>offsetof</code> and <code>static_assert</code>:</p>
+<pre class="c50-sm">static_assert(offsetof(UART_Type, FR)  == 0x018, "FR offset");
+static_assert(offsetof(UART_Type, CTL) == 0x030, "CTL offset");</pre>
+          <div class="ds-deck__two c50-two3 c50-gap">
+            <div>
+              <p class="c50-lbl">Output</p>
+<pre class="c50-con c50-sm">offsetof FR  : 0x018
+offsetof CTL : 0x030
+offsetof ICR : 0x044
+sizeof       : 0x048</pre>
+            </div>
+            <div>
+              <p class="c50-lbl">With <code>reserved0[3]</code> by mistake (shortened)</p>
+<pre class="c50-con c50-xs">offsets_bad.c:24:15: <span class="c50-e">error</span>: static assertion failed due to requirement '__builtin_offsetof(UART_Type, FR) == 24': FR offset
+offsets_bad.c:24:40: <span class="c50-n">note</span>: expression evaluates to '20 == 24'
+offsets_bad.c:25:15: <span class="c50-e">error</span>: static assertion failed … CTL offset
+3 errors generated.</pre>
+            </div>
+          </div>
+          <p class="ds-deck__foot">Week 22's <code>offsetof</code> as a correctness check, and week 27's <code>static_assert</code>: now the compiler verifies the overlay on every build.</p>
+        </section>
+
+        <!-- ============ COMMON MISTAKES ============ -->
+        <section class="ds-deck__slide" data-title="Common Mistakes" data-section="Common Mistakes">
+          <p class="ds-deck__kicker">Common Mistakes</p>
+          <h2>Common Mistakes</h2>
+          <table class="ds-deck__table c50-tbl c50-tbl2">
+            <thead><tr><th>Mistake</th><th>What happens</th><th>Fix</th></tr></thead>
+            <tbody>
+              <tr><td>Omitting <code>volatile</code></td><td>Reads hoisted; polling hangs at <code>-O2</code></td><td>Every register access is <code>volatile</code>.</td></tr>
+              <tr><td>Read-modify-write on a W1C register</td><td>Clears every other pending flag</td><td>Write only the bit you mean.</td></tr>
+              <tr><td>Writing zeros to reserved bits</td><td>Undocumented behavior changes</td><td>Preserve them: read-modify-write.</td></tr>
+              <tr><td>Wrong <code>reserved</code> padding in an overlay</td><td>Every register after the gap is wrong</td><td>Verify with <code>offsetof</code> and <code>static_assert</code>.</td></tr>
+              <tr><td>Reading a data register twice</td><td>Loses a byte: the read is destructive</td><td>Read once into a variable.</td></tr>
+              <tr><td>Configuring after enabling</td><td>The peripheral runs with old settings</td><td>Disable, configure, enable.</td></tr>
+              <tr><td>Testing only at <code>-O0</code></td><td>The bug appears in the release build</td><td>Test at the level you ship.</td></tr>
+              <tr><td>Assuming <code>volatile</code> orders hardware</td><td>Reordering by the processor</td><td>A barrier where the manual requires one.</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <!-- ============ TRY IT ============ -->
+        <section class="ds-deck__slide" data-title="Try It: Clearing a Flag" data-section="Try It">
+          <p class="ds-deck__kicker">Try It</p>
+          <h2>Try It: Clearing a Flag</h2>
+          <div class="ds-deck__two c50-two5">
+<pre class="c50-xs"><span class="kw">#include</span> &lt;stdio.h&gt;
+<span class="kw">#include</span> &lt;stdint.h&gt;
+
+<span class="kw">#define</span> ICR_RXIC (1u &lt;&lt; 4)
+<span class="kw">#define</span> ICR_RTIC (1u &lt;&lt; 6)
+
+<span class="cm">/* A simulated W1C register: writing 1 to a bit clears that flag. */</span>
+<span class="kw">static</span> <span class="kw">uint32_t</span> pending = ICR_RXIC | ICR_RTIC;
+
+<span class="kw">static</span> <span class="kw">uint32_t</span> icr_read(<span class="kw">void</span>)        { <span class="kw">return</span> pending; }
+<span class="kw">static</span> <span class="kw">void</span> icr_write(<span class="kw">uint32_t</span> value) { pending &amp;= ~value; }
+
+<span class="kw">int</span> main(<span class="kw">void</span>)
+{
+    icr_write(icr_read() | ICR_RXIC);      <span class="cm">/* read-modify-write */</span>
+    printf("after RMW   : 0x%02X\n", (<span class="kw">unsigned</span>)pending);
+
+    pending = ICR_RXIC | ICR_RTIC;
+    icr_write(ICR_RXIC);                   <span class="cm">/* write the bit alone */</span>
+    printf("after write : 0x%02X\n", (<span class="kw">unsigned</span>)pending);
+    <span class="kw">return</span> 0;
+}</pre>
+            <ol class="ds-deck__small">
+              <li>Two interrupt flags are pending. What does the program print?</li>
+              <li>Which line is the bug, and what has it done?</li>
+            </ol>
+          </div>
+          <details class="ds-deck__answers">
+            <summary>Show answers</summary>
+            <ol>
+              <li><code>after RMW   : 0x00</code> and <code>after write : 0x40</code>.</li>
+              <li>The read-modify-write: the read returns both flags (<code>0x50</code>), so writing it back writes a 1 to <code>RTIC</code> as well and acknowledges an interrupt nobody handled. Writing <code>ICR_RXIC</code> alone clears only that flag.</li>
+            </ol>
+          </details>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Try It: Reading FR" data-section="Try It">
+          <p class="ds-deck__kicker">Try It</p>
+          <h2>Try It: Reading <code>FR</code></h2>
+          <p class="ds-deck__small">Bits: 7 TXFE, 6 RXFF, 5 TXFF, 4 RXFE, 3 BUSY. For each value of <code>UART0-&gt;FR</code>: does <code>uart_putc</code> wait? Does <code>uart_getc</code> return a byte? Does <code>uart_flush</code> wait?</p>
+<pre class="c50-con c50-big">(a) 0x90     (b) 0x80     (c) 0x28     (d) 0x48</pre>
+          <details class="ds-deck__answers">
+            <summary>Show answers</summary>
+            <ol type="a">
+              <li><code>1001 0000</code>: TXFE, RXFE. No wait; no byte (receive FIFO empty); no wait. The reset state.</li>
+              <li><code>1000 0000</code>: TXFE only. No wait; <span class="c50-ok">a byte is waiting</span>; no wait.</li>
+              <li><code>0010 1000</code>: TXFF, BUSY. <span class="c50-no"><code>uart_putc</code> waits</span>; a byte is waiting (RXFE clear); <span class="c50-no"><code>uart_flush</code> waits</span>.</li>
+              <li><code>0100 1000</code>: RXFF, BUSY. No wait; a byte is waiting, and the receive FIFO is full; <span class="c50-no"><code>uart_flush</code> waits</span>.</li>
+            </ol>
+          </details>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Try It: Concepts" data-section="Try It">
+          <p class="ds-deck__kicker">Try It</p>
+          <h2>Try It: Concepts</h2>
+          <ol class="ds-deck__small">
+            <li>Why does a polling loop without <code>volatile</code> hang at <code>-O2</code> but work at <code>-O0</code>?</li>
+            <li>What are the <code>reserved</code> members in a register overlay for?</li>
+            <li>Why can reading a register twice be a bug?</li>
+            <li>Is <code>volatile</code> enough to guarantee hardware ordering?</li>
+          </ol>
+          <details class="ds-deck__answers">
+            <summary>Show answers</summary>
+            <ol>
+              <li>At <code>-O0</code> every access goes to memory anyway. At <code>-O2</code> the compiler sees that nothing in the empty loop body modifies the object, hoists the load out and tests a cached copy forever. <code>volatile</code> keeps the load inside the loop.</li>
+              <li>To place each following register at the byte offset the manual specifies. Getting one wrong silently shifts every register after it; <code>offsetof</code> with <code>static_assert</code> proves it right.</li>
+              <li>Reads can have side effects: reading a UART's data register removes a byte from the receive FIFO, so a second read consumes another byte or returns garbage. Read once into a local.</li>
+              <li>No. It constrains the compiler, not the processor. Where the manual demands a completed write before the next access, a barrier such as <code>__DSB()</code> is needed as well.</li>
+            </ol>
+          </details>
+        </section>
+
+        <!-- ============ SUMMARY ============ -->
+        <section class="ds-deck__slide" data-title="Summary" data-section="Summary">
+          <p class="ds-deck__kicker">Summary</p>
+          <h2>Summary</h2>
+          <ul>
+            <li>Peripherals are <strong>addresses</strong>: a register can change on its own, and reads and writes can have effects.</li>
+            <li>Every register access must be <strong><code>volatile</code></strong>; without it, reads are merged or hoisted and polling loops hang at <code>-O2</code>.</li>
+            <li><code>volatile</code> constrains the compiler, not the processor: add a <strong>barrier</strong> where the manual requires one.</li>
+            <li>A <strong>struct overlay</strong> is type-checked and visible in a debugger; its <code>reserved</code> members must be verified with <code>offsetof</code> and <code>static_assert</code>.</li>
+            <li>Change a field with <strong>read-modify-write</strong>; write a <strong>W1C</strong> register with only the bit you mean.</li>
+            <li>Disable, configure, enable; read a data register once; test at the optimization level you ship.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Sources" data-section="Summary">
+          <p class="ds-deck__kicker">Summary</p>
+          <h2>Sources</h2>
+          <ul>
+            <li>ISO/IEC 9899:2018, <em>Programming languages — C</em> (C17), 6.7.3 (type qualifiers, <code>volatile</code>) and 5.1.2.3 (program execution).</li>
+            <li>B. W. Kernighan and D. M. Ritchie, <em>The C Programming Language</em>, 2nd ed., Prentice Hall, 1988.</li>
+            <li>K. N. King, <em>C Programming: A Modern Approach</em>, 2nd ed., W. W. Norton, 2008 (Chapter 20, low-level programming).</li>
+            <li>cppreference.com, “volatile type qualifier” and “offsetof”.</li>
+            <li>Arm, <em>PrimeCell UART (PL011) Technical Reference Manual</em> (the UART that QEMU's <code>lm3s6965evb</code> emulates); Arm CMSIS-Core documentation.</li>
+            <li>J. Yiu, <em>The Definitive Guide to ARM Cortex-M3 and Cortex-M4 Processors</em>, 3rd ed., Newnes, 2014.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide ds-deck__slide--title" data-title="The End" data-section="">
+          <h1>The End</h1>
+          <div class="ds-deck__subtitle">Week 50: Memory-Mapped I/O and Hardware Registers</div>
+          <small>Next deck: <a href="Week_51_Interrupts_and_Real_Time_Behavior.html">Week 51: Interrupts and Real-Time Behavior</a> · <a href="../Week_50_Memory_Mapped_IO_and_Registers.html">Lecture notes</a> · <a href="../Dictionary.html">Glossary</a> · <a href="https://github.com/sercankulcu/programming-with-c/tree/main/week50_memory_mapped_i_o_and_hardware_registers">Code for this week</a></small>
+        </section>
+
+      </div>
+
+      <div class="ds-deck__bar">
+        <button class="ds-deck__button" type="button" id="ds-deck-prev" aria-label="Previous slide">←</button>
+        <span class="ds-deck__counter" id="ds-deck-counter">1 / 1</span>
+        <button class="ds-deck__button" type="button" id="ds-deck-next" aria-label="Next slide">→</button>
+        <span class="ds-deck__section" id="ds-deck-section">Sercan KÜLCÜ. All rights reserved.</span>
+        <select class="ds-deck__select" id="ds-deck-jump" aria-label="Go to slide"></select>
+        <button class="ds-deck__button" type="button" id="ds-deck-full" aria-label="Full screen">⛶</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="deck/deck.js"></script>

@@ -1,0 +1,722 @@
+---
+layout: without-sidebar
+title: "Hafta 51: Kesmeler ve Gerçek Zamanlı Davranış"
+permalink: /files/c/sunumlar/Hafta_51_Kesmeler_ve_Gercek_Zaman.html
+excerpt: "C ile Programlama dersi Hafta 51 sunumu: kesmede işlemcinin yaptıkları, vektör tablosu, öncelik ve gecikme, ISR ile veri paylaşımı, kritik bölgeler, halka tampon ve yoklama."
+lang: tr
+hreflang:
+  tr: /files/c/sunumlar/Hafta_51_Kesmeler_ve_Gercek_Zaman.html
+  en: /files/c/slides/Week_51_Interrupts_and_Real_Time_Behavior.html
+seo_title: "Hafta 51: Kesmeler ve Gerçek Zamanlı Davranış · C ile Programlama Sunumu"
+og_image: https://sercankulcu.github.io/courses-pdfs/covers/programming-with-c.jpg
+resource: "Presentation"
+course:
+  name: "C ile Programlama"
+  url: "/teaching/programming-with-c/?lang=tr"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="../slides/deck/deck.css">
+<style>
+.ds-deck .c51-mono { font-family: ui-monospace, Consolas, monospace; }
+.ds-deck .ds-svg .c51-t { font-size: 13px; }
+.ds-deck .ds-svg .c51-mono { font-family: ui-monospace, Consolas, monospace; font-size: 14px; }
+.ds-deck .ds-svg .c51-acc { fill: var(--ds-accent); font-weight: 700; }
+.ds-deck .ds-svg .c51-bad { fill: var(--ds-bad); font-weight: 700; }
+.ds-deck .ds-svg .c51-axh { fill: var(--ds-muted); }
+.ds-deck .ds-svg .c51-ev { stroke: var(--ds-accent); stroke-width: 1.5; stroke-dasharray: 4 4; fill: none; }
+.ds-deck .ds-svg .c51-evt { fill: var(--ds-accent); font-weight: 700; }
+.ds-deck .ds-svg .c51-brk { stroke: var(--ds-muted); stroke-width: 1.5; fill: none; }
+.ds-deck .ds-svg .c51-wave { stroke: var(--ds-accent); stroke-width: 2.2; fill: none; }
+.ds-deck .ds-svg rect.c51-hot { fill: var(--ds-hot); stroke: var(--ds-accent); stroke-width: 2.5; }
+.ds-deck .c51-at-1 rect.c51-s1, .ds-deck .c51-at-2 rect.c51-s2, .ds-deck .c51-at-3 rect.c51-s3,
+.ds-deck .c51-at-4 rect.c51-s4, .ds-deck .c51-at-5 rect.c51-s5, .ds-deck .c51-at-6 rect.c51-s6 { fill: var(--ds-hot); stroke: var(--ds-accent); stroke-width: 2.5; }
+.ds-deck .c51-fig { display: flex; justify-content: center; margin: 6px 0 4px; }
+.ds-deck .c51-fig svg { width: 100%; height: auto; }
+.ds-deck .c51-narrow svg { max-width: 470px; }
+.ds-deck .c51-steps .ds-deck__step { text-align: center; }
+.ds-deck .c51-steps .ds-deck__step svg { display: block; margin: 0 auto; width: 100%; height: auto; }
+.ds-deck .ds-deck__slide pre.c51-small { font-size: 12.5px; line-height: 1.45; }
+.ds-deck .ds-deck__slide pre.c51-con { border-style: dashed; background: var(--ds-surface-strong); font-size: 12.5px; line-height: 1.4; }
+.ds-deck .c51-lbl { margin: 0 0 3px; color: var(--ds-muted); font-size: 12.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.ds-deck .c51-lbl code { text-transform: none; letter-spacing: 0; }
+.ds-deck .c51-gap { margin-top: 10px; }
+.ds-deck .c51-n { color: var(--ds-muted); }
+.ds-deck .c51-ok { color: var(--ds-good); font-weight: 700; }
+.ds-deck .c51-no { color: var(--ds-bad); font-weight: 700; }
+.ds-deck .ds-deck__card.c51-c { padding: 9px 12px; font-size: 15px; }
+.ds-deck .c51-two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.ds-deck .c51-two2 { grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); }
+.ds-deck .c51-vt { grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr); }
+.ds-deck .c51-crit { grid-template-columns: minmax(0, 1.3fr) minmax(0, .7fr); }
+.ds-deck .c51-trace { grid-template-columns: minmax(0, 2.3fr) minmax(0, 1fr); }
+.ds-deck .ds-deck__slide .c51-trace pre.ds-trace__code { font-size: 12px; }
+.ds-deck .c51-trace .ds-deck__stepnote { text-align: center; }
+</style>
+
+<div class="ds-deck" id="ds-deck" lang="tr">
+  <div class="ds-deck__screen" id="ds-deck-screen" tabindex="0" aria-roledescription="sunum" aria-label="Hafta 51: Kesmeler ve Gerçek Zamanlı Davranış sunumu">
+    <div class="ds-deck__stage" id="ds-deck-stage">
+      <div class="ds-deck__progress" aria-hidden="true"><span id="ds-deck-progress"></span></div>
+
+      <div class="ds-deck__viewport" aria-live="polite">
+
+        <section class="ds-deck__slide ds-deck__slide--title" data-title="Hafta 51: Kesmeler ve Gerçek Zamanlı Davranış" data-section="">
+          <h1>Hafta 51: Kesmeler ve Gerçek Zamanlı Davranış</h1>
+          <div class="ds-deck__subtitle">C ile Programlama</div>
+          <div class="ds-deck__agenda" aria-label="Hafta içeriği">
+            <span>Bir kesmede ne olur</span><span>Vektör tablosu</span><span>Öncelik ve gecikme</span><span>volatile ve atomiklik</span><span>Kritik bölgeler</span><span>Halka tampon</span><span>Yoklama mı, kesme mi?</span>
+          </div>
+          <small>Sercan KÜLCÜ · Giresun Üniversitesi</small>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Öğrenme Çıktıları" data-section="Giriş">
+          <p class="ds-deck__kicker">Giriş</p>
+          <h2>Öğrenme Çıktıları</h2>
+          <div class="ds-deck__grid ds-deck__grid--2">
+            <div class="ds-deck__card"><strong>İşleyici</strong><p>Bir kesme işleyicisi kurmak ve girişte işlemcinin ne yaptığını açıklamak.</p></div>
+            <div class="ds-deck__card"><strong>Öncelik</strong><p>Öncelikler, iç içe kesmeler ve gecikme üzerine akıl yürütmek.</p></div>
+            <div class="ds-deck__card"><strong>Paylaşılan veri</strong><p>Bir ISR ile veriyi doğru paylaşmak; <code>volatile</code>'ın tek başına neden yetmediğini söylemek.</p></div>
+            <div class="ds-deck__card"><strong>Seçim</strong><p>Yoklama ile kesme arasında bir gerekçeyle seçim yapmak.</p></div>
+            <div class="ds-deck__card"><strong>Yanıt süresi</strong><p>En kötü durum yanıt süresini ölçmek ve sınırlamak.</p></div>
+            <div class="ds-deck__card"><strong>Kod</strong><p>Bu haftanın programları ve deneyleri: <a href="https://github.com/sercankulcu/programming-with-c/tree/main/week51_interrupts_and_real_time_behavior">week51 klasörü</a> (Makefile ile).</p></div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Kesmenin Zaman Çizelgesi" data-section="Bir Kesmede Ne Olur">
+          <p class="ds-deck__kicker">Bir Kesmede Ne Olur · Adım adım</p>
+          <h2>Kesmenin Zaman Çizelgesi</h2>
+          <p class="ds-deck__small">Yoklamada işlemci beklemekle meşgul olur. Kesmede yön tersine döner: kodu donanım çağırır.</p>
+          <div class="ds-deck__steps c51-steps">
+            <div class="ds-deck__step"><svg class="ds-svg c51-hl c51-at-1" viewBox="0 0 790 184" role="img" aria-label="Zaman çizelgesi: ana kod çalışırken olay gelir; komut biter, donanım yazmaçları yığına koyar, vektörü getirir, ISR çalışır, donanım yazmaçları geri yükler ve ana kod devam eder" style="max-width:770px"><text class="lbl" x="80" y="45" text-anchor="end">ana kod</text><text class="lbl" x="80" y="93" text-anchor="end">donanım</text><text class="lbl" x="80" y="141" text-anchor="end">ISR</text><rect class="box c51-s1" x="90" y="24" width="200" height="32" rx="6"/><text class="txt c51-t" x="190" y="45" text-anchor="middle">ana kod</text><rect class="box c51-s2" x="290" y="24" width="60" height="32" rx="6"/><text class="txt c51-t" x="320" y="45" text-anchor="middle">bitir</text><rect class="box c51-s3" x="350" y="72" width="100" height="32" rx="6"/><text class="txt c51-t" x="400" y="93" text-anchor="middle">yığına koy</text><rect class="box c51-s4" x="450" y="72" width="60" height="32" rx="6"/><text class="txt c51-t" x="480" y="93" text-anchor="middle">vektör</text><rect class="box c51-s5" x="510" y="120" width="130" height="32" rx="6"/><text class="txt c51-t" x="575" y="141" text-anchor="middle">ISR çalışır</text><rect class="box c51-s6" x="640" y="72" width="70" height="32" rx="6"/><text class="txt c51-t" x="675" y="93" text-anchor="middle">geri yükle</text><rect class="box c51-s6" x="710" y="24" width="70" height="32" rx="6"/><text class="txt c51-t" x="745" y="45" text-anchor="middle">ana kod</text><path class="c51-ev" d="M290 6 L290 160"/><text class="lbl c51-evt" x="296" y="14">olay</text><path class="axis" d="M350 56 L350 72 M510 104 L510 120 M640 120 L640 104 M710 72 L710 56"/><path class="axis" d="M90 172 L776 172"/><polygon class="c51-axh" points="784,172 776,168 776,176"/><text class="lbl" x="780" y="166" text-anchor="end">zaman</text></svg><p class="ds-deck__stepnote">Ana kod çalışır. Herhangi bir komutta bir kesme gelebileceğinden habersizdir.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg c51-hl c51-at-2" viewBox="0 0 790 184" role="img" aria-label="Zaman çizelgesi: ana kod çalışırken olay gelir; komut biter, donanım yazmaçları yığına koyar, vektörü getirir, ISR çalışır, donanım yazmaçları geri yükler ve ana kod devam eder" style="max-width:770px"><text class="lbl" x="80" y="45" text-anchor="end">ana kod</text><text class="lbl" x="80" y="93" text-anchor="end">donanım</text><text class="lbl" x="80" y="141" text-anchor="end">ISR</text><rect class="box c51-s1" x="90" y="24" width="200" height="32" rx="6"/><text class="txt c51-t" x="190" y="45" text-anchor="middle">ana kod</text><rect class="box c51-s2" x="290" y="24" width="60" height="32" rx="6"/><text class="txt c51-t" x="320" y="45" text-anchor="middle">bitir</text><rect class="box c51-s3" x="350" y="72" width="100" height="32" rx="6"/><text class="txt c51-t" x="400" y="93" text-anchor="middle">yığına koy</text><rect class="box c51-s4" x="450" y="72" width="60" height="32" rx="6"/><text class="txt c51-t" x="480" y="93" text-anchor="middle">vektör</text><rect class="box c51-s5" x="510" y="120" width="130" height="32" rx="6"/><text class="txt c51-t" x="575" y="141" text-anchor="middle">ISR çalışır</text><rect class="box c51-s6" x="640" y="72" width="70" height="32" rx="6"/><text class="txt c51-t" x="675" y="93" text-anchor="middle">geri yükle</text><rect class="box c51-s6" x="710" y="24" width="70" height="32" rx="6"/><text class="txt c51-t" x="745" y="45" text-anchor="middle">ana kod</text><path class="c51-ev" d="M290 6 L290 160"/><text class="lbl c51-evt" x="296" y="14">olay</text><path class="axis" d="M350 56 L350 72 M510 104 L510 120 M640 120 L640 104 M710 72 L710 56"/><path class="axis" d="M90 172 L776 172"/><polygon class="c51-axh" points="784,172 776,168 776,176"/><text class="lbl" x="780" y="166" text-anchor="end">zaman</text></svg><p class="ds-deck__stepnote">Bir çevre birimi kesme isteği oluşturur. İşlemci önce yürütmekte olduğu komutu bitirir.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg c51-hl c51-at-3" viewBox="0 0 790 184" role="img" aria-label="Zaman çizelgesi: ana kod çalışırken olay gelir; komut biter, donanım yazmaçları yığına koyar, vektörü getirir, ISR çalışır, donanım yazmaçları geri yükler ve ana kod devam eder" style="max-width:770px"><text class="lbl" x="80" y="45" text-anchor="end">ana kod</text><text class="lbl" x="80" y="93" text-anchor="end">donanım</text><text class="lbl" x="80" y="141" text-anchor="end">ISR</text><rect class="box c51-s1" x="90" y="24" width="200" height="32" rx="6"/><text class="txt c51-t" x="190" y="45" text-anchor="middle">ana kod</text><rect class="box c51-s2" x="290" y="24" width="60" height="32" rx="6"/><text class="txt c51-t" x="320" y="45" text-anchor="middle">bitir</text><rect class="box c51-s3" x="350" y="72" width="100" height="32" rx="6"/><text class="txt c51-t" x="400" y="93" text-anchor="middle">yığına koy</text><rect class="box c51-s4" x="450" y="72" width="60" height="32" rx="6"/><text class="txt c51-t" x="480" y="93" text-anchor="middle">vektör</text><rect class="box c51-s5" x="510" y="120" width="130" height="32" rx="6"/><text class="txt c51-t" x="575" y="141" text-anchor="middle">ISR çalışır</text><rect class="box c51-s6" x="640" y="72" width="70" height="32" rx="6"/><text class="txt c51-t" x="675" y="93" text-anchor="middle">geri yükle</text><rect class="box c51-s6" x="710" y="24" width="70" height="32" rx="6"/><text class="txt c51-t" x="745" y="45" text-anchor="middle">ana kod</text><path class="c51-ev" d="M290 6 L290 160"/><text class="lbl c51-evt" x="296" y="14">olay</text><path class="axis" d="M350 56 L350 72 M510 104 L510 120 M640 120 L640 104 M710 72 L710 56"/><path class="axis" d="M90 172 L776 172"/><polygon class="c51-axh" points="784,172 776,168 776,176"/><text class="lbl" x="780" y="166" text-anchor="end">zaman</text></svg><p class="ds-deck__stepnote">Donanım, kaldığı yerden devam edebilmek için yeterli durumu yığına koyar; Cortex-M'de bu, sekiz yazmaçtır.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg c51-hl c51-at-4" viewBox="0 0 790 184" role="img" aria-label="Zaman çizelgesi: ana kod çalışırken olay gelir; komut biter, donanım yazmaçları yığına koyar, vektörü getirir, ISR çalışır, donanım yazmaçları geri yükler ve ana kod devam eder" style="max-width:770px"><text class="lbl" x="80" y="45" text-anchor="end">ana kod</text><text class="lbl" x="80" y="93" text-anchor="end">donanım</text><text class="lbl" x="80" y="141" text-anchor="end">ISR</text><rect class="box c51-s1" x="90" y="24" width="200" height="32" rx="6"/><text class="txt c51-t" x="190" y="45" text-anchor="middle">ana kod</text><rect class="box c51-s2" x="290" y="24" width="60" height="32" rx="6"/><text class="txt c51-t" x="320" y="45" text-anchor="middle">bitir</text><rect class="box c51-s3" x="350" y="72" width="100" height="32" rx="6"/><text class="txt c51-t" x="400" y="93" text-anchor="middle">yığına koy</text><rect class="box c51-s4" x="450" y="72" width="60" height="32" rx="6"/><text class="txt c51-t" x="480" y="93" text-anchor="middle">vektör</text><rect class="box c51-s5" x="510" y="120" width="130" height="32" rx="6"/><text class="txt c51-t" x="575" y="141" text-anchor="middle">ISR çalışır</text><rect class="box c51-s6" x="640" y="72" width="70" height="32" rx="6"/><text class="txt c51-t" x="675" y="93" text-anchor="middle">geri yükle</text><rect class="box c51-s6" x="710" y="24" width="70" height="32" rx="6"/><text class="txt c51-t" x="745" y="45" text-anchor="middle">ana kod</text><path class="c51-ev" d="M290 6 L290 160"/><text class="lbl c51-evt" x="296" y="14">olay</text><path class="axis" d="M350 56 L350 72 M510 104 L510 120 M640 120 L640 104 M710 72 L710 56"/><path class="axis" d="M90 172 L776 172"/><polygon class="c51-axh" points="784,172 776,168 776,176"/><text class="lbl" x="780" y="166" text-anchor="end">zaman</text></svg><p class="ds-deck__stepnote">İşleyicinin adresini vektör tablosundan bulur ve oraya dallanır.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg c51-hl c51-at-5" viewBox="0 0 790 184" role="img" aria-label="Zaman çizelgesi: ana kod çalışırken olay gelir; komut biter, donanım yazmaçları yığına koyar, vektörü getirir, ISR çalışır, donanım yazmaçları geri yükler ve ana kod devam eder" style="max-width:770px"><text class="lbl" x="80" y="45" text-anchor="end">ana kod</text><text class="lbl" x="80" y="93" text-anchor="end">donanım</text><text class="lbl" x="80" y="141" text-anchor="end">ISR</text><rect class="box c51-s1" x="90" y="24" width="200" height="32" rx="6"/><text class="txt c51-t" x="190" y="45" text-anchor="middle">ana kod</text><rect class="box c51-s2" x="290" y="24" width="60" height="32" rx="6"/><text class="txt c51-t" x="320" y="45" text-anchor="middle">bitir</text><rect class="box c51-s3" x="350" y="72" width="100" height="32" rx="6"/><text class="txt c51-t" x="400" y="93" text-anchor="middle">yığına koy</text><rect class="box c51-s4" x="450" y="72" width="60" height="32" rx="6"/><text class="txt c51-t" x="480" y="93" text-anchor="middle">vektör</text><rect class="box c51-s5" x="510" y="120" width="130" height="32" rx="6"/><text class="txt c51-t" x="575" y="141" text-anchor="middle">ISR çalışır</text><rect class="box c51-s6" x="640" y="72" width="70" height="32" rx="6"/><text class="txt c51-t" x="675" y="93" text-anchor="middle">geri yükle</text><rect class="box c51-s6" x="710" y="24" width="70" height="32" rx="6"/><text class="txt c51-t" x="745" y="45" text-anchor="middle">ana kod</text><path class="c51-ev" d="M290 6 L290 160"/><text class="lbl c51-evt" x="296" y="14">olay</text><path class="axis" d="M350 56 L350 72 M510 104 L510 120 M640 120 L640 104 M710 72 L710 56"/><path class="axis" d="M90 172 L776 172"/><polygon class="c51-axh" points="784,172 776,168 776,176"/><text class="lbl" x="780" y="166" text-anchor="end">zaman</text></svg><p class="ds-deck__stepnote">İşleyici çalışır. Cortex-M'de argüman almayan ve <code>void</code> döndüren sıradan bir C fonksiyonudur.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg c51-hl c51-at-6" viewBox="0 0 790 184" role="img" aria-label="Zaman çizelgesi: ana kod çalışırken olay gelir; komut biter, donanım yazmaçları yığına koyar, vektörü getirir, ISR çalışır, donanım yazmaçları geri yükler ve ana kod devam eder" style="max-width:770px"><text class="lbl" x="80" y="45" text-anchor="end">ana kod</text><text class="lbl" x="80" y="93" text-anchor="end">donanım</text><text class="lbl" x="80" y="141" text-anchor="end">ISR</text><rect class="box c51-s1" x="90" y="24" width="200" height="32" rx="6"/><text class="txt c51-t" x="190" y="45" text-anchor="middle">ana kod</text><rect class="box c51-s2" x="290" y="24" width="60" height="32" rx="6"/><text class="txt c51-t" x="320" y="45" text-anchor="middle">bitir</text><rect class="box c51-s3" x="350" y="72" width="100" height="32" rx="6"/><text class="txt c51-t" x="400" y="93" text-anchor="middle">yığına koy</text><rect class="box c51-s4" x="450" y="72" width="60" height="32" rx="6"/><text class="txt c51-t" x="480" y="93" text-anchor="middle">vektör</text><rect class="box c51-s5" x="510" y="120" width="130" height="32" rx="6"/><text class="txt c51-t" x="575" y="141" text-anchor="middle">ISR çalışır</text><rect class="box c51-s6" x="640" y="72" width="70" height="32" rx="6"/><text class="txt c51-t" x="675" y="93" text-anchor="middle">geri yükle</text><rect class="box c51-s6" x="710" y="24" width="70" height="32" rx="6"/><text class="txt c51-t" x="745" y="45" text-anchor="middle">ana kod</text><path class="c51-ev" d="M290 6 L290 160"/><text class="lbl c51-evt" x="296" y="14">olay</text><path class="axis" d="M350 56 L350 72 M510 104 L510 120 M640 120 L640 104 M710 72 L710 56"/><path class="axis" d="M90 172 L776 172"/><polygon class="c51-axh" points="784,172 776,168 776,176"/><text class="lbl" x="780" y="166" text-anchor="end">zaman</text></svg><p class="ds-deck__stepnote">İşleyici döner, donanım durumu geri yükler. Kesilen kod, kesildiğinden habersiz biçimde devam eder.</p></div>
+          </div>
+          <div class="ds-deck__callout">Bir ISR <b>herhangi bir komutu</b> kesebilir ve alınabilecek bir mutex yoktur. 41. haftadaki eşzamanlılık sorunları burada en ağır biçimiyle geri gelir.</div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Vektör Tablosu" data-section="Bir Kesmede Ne Olur">
+          <p class="ds-deck__kicker">Bir Kesmede Ne Olur</p>
+          <h2>Vektör Tablosu</h2>
+          <div class="ds-deck__two c51-vt">
+<pre class="c51-small"><span class="kw">__attribute__</span>((section(".vectors"), used))
+<span class="kw">void</span> (* <span class="kw">const</span> vector_table[])(<span class="kw">void</span>) = {
+    (<span class="kw">void</span> (*)(<span class="kw">void</span>))&amp;_stack_top,   <span class="cm">/*  0 initial SP        */</span>
+    reset_handler,                 <span class="cm">/*  1 reset             */</span>
+    default_handler,               <span class="cm">/*  2 NMI               */</span>
+    hard_fault_handler,            <span class="cm">/*  3 hard fault        */</span>
+    default_handler,               <span class="cm">/*  4 memory management */</span>
+    default_handler,               <span class="cm">/*  5 bus fault         */</span>
+    default_handler,               <span class="cm">/*  6 usage fault       */</span>
+    0, 0, 0, 0,                    <span class="cm">/*  7-10 reserved       */</span>
+    default_handler,               <span class="cm">/* 11 SVCall            */</span>
+    default_handler,               <span class="cm">/* 12 debug monitor     */</span>
+    0,                             <span class="cm">/* 13 reserved          */</span>
+    default_handler,               <span class="cm">/* 14 PendSV            */</span>
+    systick_handler,               <span class="cm">/* 15 SysTick           */</span>
+    <span class="cm">/* 16 onwards: device peripherals, IRQ n at 16 + n */</span>
+    gpio_a_handler,                <span class="cm">/* 16 IRQ 0  GPIO A     */</span>
+    default_handler,               <span class="cm">/* 17 IRQ 1  GPIO B     */</span>
+    default_handler,               <span class="cm">/* 18 IRQ 2  GPIO C     */</span>
+    default_handler,               <span class="cm">/* 19 IRQ 3  GPIO D     */</span>
+    default_handler,               <span class="cm">/* 20 IRQ 4  GPIO E     */</span>
+    uart0_handler,                 <span class="cm">/* 21 IRQ 5  UART0      */</span>
+};</pre>
+            <ul class="ds-deck__small">
+              <li>49. haftanın tablosu ilk dört girişten fazlasına büyür. Çevre birimi kesmeleri 16'dan başlar: IRQ <i>n</i>, <b>16 + <i>n</i></b> indisindedir.</li>
+              <li>Sıfır bırakılmış bir giriş, ele alınmayan bir kesmenin <b>0 adresine</b> atlaması demektir. Orada yığın göstericisinin değeri bulunur: hemen bir sert hata (hard fault).</li>
+              <li>Her yuva bir varsayılan işleyiciyle doldurulur; yalnızca mimarinin ayırdığı girişler sıfır kalır.</li>
+              <li>Tablo yeterince uzun olmalıdır: girişi tablonun sonunun ötesine düşen bir kesme, orada bulunan kod üzerinden gönderilir.</li>
+              <li>Cortex-M'de ISR sıradan bir <code>void f(void)</code> fonksiyonudur. Başka mimarilerde <code>__attribute__((interrupt))</code> gibi bir öznitelik gerekir.</li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Öncelikler ve İç İçe Kesmeler" data-section="Öncelikler ve Gecikme">
+          <p class="ds-deck__kicker">Öncelikler ve Gecikme</p>
+          <h2>Öncelikler ve İç İçe Kesmeler</h2>
+<pre class="c51-small"><span class="kw">#define</span> NVIC_ISER0  (*(<span class="kw">volatile</span> uint32_t *)0xE000E100u)
+<span class="kw">#define</span> NVIC_IPR(n) (*(<span class="kw">volatile</span> uint8_t  *)(0xE000E400u + (n)))
+
+NVIC_IPR(5) = 0x40;            <span class="cm">/* set a priority for IRQ 5 */</span>
+NVIC_ISER0  = (1u &lt;&lt; 5);       <span class="cm">/* enable it */</span></pre>
+          <ul class="ds-deck__small">
+            <li>Yüksek öncelikli bir kesme, düşük öncelikli olanı keser.</li>
+            <li>Cortex-M'de <b>küçük sayılar yüksek öncelik</b> demektir: 0, 1'i keser. Bu, çoğu kişinin beklentisinin tersidir.</li>
+          </ul>
+          <div class="c51-fig"><svg class="ds-svg c51-hl c51-at-1" viewBox="0 0 790 184" role="img" aria-label="İç içe kesme: öncelik 1 işleyicisi çalışırken öncelik 0 işleyicisi onu keser, bitince öncelik 1 işleyicisi sürer, sonra ana kod devam eder" style="max-width:770px"><text class="lbl" x="80" y="45" text-anchor="end">ana kod</text><text class="lbl" x="80" y="93" text-anchor="end">öncelik 1</text><text class="lbl" x="80" y="141" text-anchor="end">öncelik 0</text><rect class="box " x="90" y="24" width="140" height="32" rx="6"/><text class="txt c51-t" x="160" y="45" text-anchor="middle">ana kod</text><rect class="box " x="230" y="72" width="130" height="32" rx="6"/><text class="txt c51-t" x="295" y="93" text-anchor="middle">ISR (öncelik 1)</text><rect class="box c51-s1" x="360" y="120" width="160" height="32" rx="6"/><text class="txt c51-t" x="440" y="141" text-anchor="middle">ISR (öncelik 0)</text><rect class="box " x="520" y="72" width="90" height="32" rx="6"/><text class="txt c51-t" x="565" y="93" text-anchor="middle">sürer</text><rect class="box " x="610" y="24" width="170" height="32" rx="6"/><text class="txt c51-t" x="695" y="45" text-anchor="middle">ana kod</text><path class="axis" d="M230 56 L230 72 M360 104 L360 120 M520 120 L520 104 M610 72 L610 56"/><text class="lbl" x="530" y="141">öncelik 0, öncelik 1'i keser</text><path class="axis" d="M90 172 L776 172"/><polygon class="c51-axh" points="784,172 776,168 776,176"/><text class="lbl" x="780" y="166" text-anchor="end">zaman</text></svg></div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Gecikme Nelerden Oluşur?" data-section="Öncelikler ve Gecikme">
+          <p class="ds-deck__kicker">Öncelikler ve Gecikme · Adım adım</p>
+          <h2>Gecikme Nelerden Oluşur?</h2>
+          <p class="ds-deck__small"><b>Gecikme (latency)</b>, donanım olayından işleyicinin ilk komutuna kadar geçen süredir.</p>
+          <div class="ds-deck__steps c51-steps">
+            <div class="ds-deck__step"><svg class="ds-svg c51-hl c51-at-1" viewBox="0 0 660 176" role="img" aria-label="Gecikme: geçerli komutu bitirme, donanım girişi ve daha yüksek öncelikli ISR'yi bekleme; toplamı gecikmedir" style="max-width:640px"><path class="axis" d="M60 60 L60 122"/><text class="lbl" x="60" y="52" text-anchor="middle">olay</text><rect class="box c51-s1" x="60" y="76" width="90" height="30" rx="5"/><text class="txt c51-t" x="105" y="96" text-anchor="middle">komutu bitir</text><text class="lbl" x="105" y="124" text-anchor="middle">1–30 çevrim</text></svg><p class="ds-deck__stepnote">Olay gelir. İşlemci yürütmekte olduğu komutu yarıda bırakamaz; ilk maliyet o komutu bitirmektir. Bir bölme ya da çok yazmaçlı bir taşıma için bu süre uzundur.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg c51-hl c51-at-2" viewBox="0 0 660 176" role="img" aria-label="Gecikme: geçerli komutu bitirme, donanım girişi ve daha yüksek öncelikli ISR'yi bekleme; toplamı gecikmedir" style="max-width:640px"><path class="axis" d="M60 60 L60 122"/><text class="lbl" x="60" y="52" text-anchor="middle">olay</text><rect class="box c51-s1" x="60" y="76" width="90" height="30" rx="5"/><text class="txt c51-t" x="105" y="96" text-anchor="middle">komutu bitir</text><text class="lbl" x="105" y="124" text-anchor="middle">1–30 çevrim</text><rect class="box c51-s2" x="150" y="76" width="180" height="30" rx="5"/><text class="txt c51-t" x="240" y="96" text-anchor="middle">donanım girişi</text><text class="lbl" x="240" y="124" text-anchor="middle">~12 çevrim</text></svg><p class="ds-deck__stepnote">Ardından donanım girişi: yazmaçlar yığına konur, vektör getirilir, işleyiciye atlanır. Bu süre sabittir ve yazılımla değiştirilemez.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg c51-hl c51-at-3" viewBox="0 0 660 176" role="img" aria-label="Gecikme: geçerli komutu bitirme, donanım girişi ve daha yüksek öncelikli ISR'yi bekleme; toplamı gecikmedir" style="max-width:640px"><path class="axis" d="M60 60 L60 122"/><text class="lbl" x="60" y="52" text-anchor="middle">olay</text><rect class="box c51-s1" x="60" y="76" width="90" height="30" rx="5"/><text class="txt c51-t" x="105" y="96" text-anchor="middle">komutu bitir</text><text class="lbl" x="105" y="124" text-anchor="middle">1–30 çevrim</text><rect class="box c51-s2" x="150" y="76" width="180" height="30" rx="5"/><text class="txt c51-t" x="240" y="96" text-anchor="middle">donanım girişi</text><text class="lbl" x="240" y="124" text-anchor="middle">~12 çevrim</text><rect class="box c51-s3" x="330" y="76" width="140" height="30" rx="5"/><text class="txt c51-t" x="400" y="96" text-anchor="middle">yüksek öncelikli ISR</text><text class="lbl" x="400" y="124" text-anchor="middle">biri etkinse</text></svg><p class="ds-deck__stepnote">Daha yüksek öncelikli bir kesme etkinse sizinki onu bekler.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg c51-hl c51-at-4" viewBox="0 0 660 176" role="img" aria-label="Gecikme: geçerli komutu bitirme, donanım girişi ve daha yüksek öncelikli ISR'yi bekleme; toplamı gecikmedir" style="max-width:640px"><path class="axis" d="M60 60 L60 122"/><text class="lbl" x="60" y="52" text-anchor="middle">olay</text><rect class="box c51-s1" x="60" y="76" width="90" height="30" rx="5"/><text class="txt c51-t" x="105" y="96" text-anchor="middle">komutu bitir</text><text class="lbl" x="105" y="124" text-anchor="middle">1–30 çevrim</text><rect class="box c51-s2" x="150" y="76" width="180" height="30" rx="5"/><text class="txt c51-t" x="240" y="96" text-anchor="middle">donanım girişi</text><text class="lbl" x="240" y="124" text-anchor="middle">~12 çevrim</text><rect class="box c51-s3" x="330" y="76" width="140" height="30" rx="5"/><text class="txt c51-t" x="400" y="96" text-anchor="middle">yüksek öncelikli ISR</text><text class="lbl" x="400" y="124" text-anchor="middle">biri etkinse</text><path class="axis" d="M470 60 L470 122"/><text class="txt c51-acc" x="482" y="96">işleyiciniz</text><path class="c51-brk" d="M60 142 L60 150 L470 150 L470 142"/><text class="lbl" x="265" y="168" text-anchor="middle">gecikme: tek bir parça değil, toplam</text></svg><p class="ds-deck__stepnote">İşleyicinin ilk komutu ancak şimdi çalışır. Gecikme, olaydan bu ana kadar geçen sürenin tamamıdır.</p></div>
+          </div>
+          <p class="ds-deck__foot">Uzun bir işleyici yalnızca kendisi yavaş kalmaz; başka bir kesmenin gecikmesinde üçüncü bileşen olarak yer alır.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="En Kötü Durum Gecikmesi" data-section="Öncelikler ve Gecikme">
+          <p class="ds-deck__kicker">Öncelikler ve Gecikme</p>
+          <h2>En Kötü Durum Gecikmesi</h2>
+          <table class="ds-deck__table">
+            <thead><tr><th>Katkı</th><th>Tipik</th><th>Neyin denetiminde</th></tr></thead>
+            <tbody>
+              <tr><td>Donanım girişi (yığına koyma, vektörü getirme)</td><td>Cortex-M'de ~12 çevrim</td><td>Sabit</td></tr>
+              <tr><td>Geçerli komutu bitirme</td><td>1–30 çevrim</td><td>Kritik kodda uzun komutlardan kaçınmak</td></tr>
+              <tr><td>Daha yüksek ya da eşit öncelikli bir ISR'yi bekleme</td><td><b>sınırsız</b></td><td>Programcı: işleyiciler kısa tutulur</td></tr>
+              <tr><td>Bir kritik bölgeyi bekleme</td><td><b>sınırsız</b></td><td>Programcı: kritik bölgeler daha da kısa tutulur</td></tr>
+            </tbody>
+          </table>
+          <ul class="ds-deck__small c51-gap">
+            <li>Son iki satır, gerçek zamanlı mühendisliğin asıl konusudur. En kötü durum gecikmesi ortalama değildir; her öteki işleyicinin ve kritik bölgenin aynı anda katkıda bulunduğu durumdur.</li>
+            <li>Zaman sınırı (deadline) bir gereksinimse, onu yüzde 99,99 oranında tutturan bir sistem onu kaçırmış sayılır.</li>
+          </ul>
+          <div class="ds-deck__callout"><b>ISR kuralı: asgari iş yapılır ve dönülür.</b> Bayt okunur, bir bayrak ayarlanır, iş kuyruğa alınır. 39. haftadaki sinyal işleyicisiyle aynı kalıp; sonuçları daha ağır.</div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="volatile: Gerekli" data-section="Veriyi ISR ile Paylaşmak">
+          <p class="ds-deck__kicker">Veriyi ISR ile Paylaşmak</p>
+          <h2><code>volatile</code>: Gerekli, Ancak Yeterli Değil</h2>
+          <p>Bir ISR ile ana döngü belleği paylaşır; ortada çizelgeleyici ya da mutex yoktur ve ana döngü ne zaman kesileceğini bilemez.</p>
+<pre class="c51-small"><span class="kw">static</span> <span class="kw">volatile</span> <span class="kw">bool</span> button_pressed = <span class="kw">false</span>;
+
+<span class="kw">void</span> gpio_a_handler(<span class="kw">void</span>) { button_pressed = <span class="kw">true</span>; }
+
+<span class="cm">/* main */</span>
+<span class="kw">while</span> (!button_pressed) { }          <span class="cm">/* volatile keeps the load in the loop */</span></pre>
+          <ul class="ds-deck__small c51-gap">
+            <li><code>volatile</code> olmadan ana döngü değeri önbelleğe alır ve değişikliği hiç görmez: 50. haftadaki yükün döngü dışına taşınması.</li>
+            <li><code>volatile</code> ile tek sözcüklük bir bayrak doğru çalışır.</li>
+          </ul>
+          <p class="c51-lbl c51-gap">Güçleri artan sırayla üç mekanizma</p>
+          <div class="ds-deck__grid ds-deck__grid--3">
+            <div class="ds-deck__card c51-c"><span class="ds-deck__tag">1</span><strong><code>volatile</code></strong>Yük her seferinde bellekten yapılır.</div>
+            <div class="ds-deck__card c51-c"><span class="ds-deck__tag">2</span><strong>Kritik bölge</strong>Kesmeler birkaç komut boyunca kapatılır.</div>
+            <div class="ds-deck__card c51-c"><span class="ds-deck__tag">3</span><strong>Kilitsiz halka tampon</strong>Her indisi tek bir taraf yazar.</div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Atomiklik: Yırtık Okuma" data-section="Veriyi ISR ile Paylaşmak">
+          <p class="ds-deck__kicker">Veriyi ISR ile Paylaşmak · Adım adım</p>
+          <h2>Atomiklik: <code>volatile</code> Bunu Sağlamaz</h2>
+<pre class="c51-small"><span class="kw">static</span> <span class="kw">volatile</span> uint64_t micros;             <span class="cm">/* 64-bit: NOT atomic         */</span>
+uint64_t now = micros;     <span class="cm">/* two loads; an ISR can run between them */</span></pre>
+          <div class="ds-deck__steps c51-steps">
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 170" role="img" aria-label="Yırtık okuma: ana kod alt yarıyı okur, ISR değeri günceller, ana kod üst yarıyı okur; sonuç hiç var olmamış bir değerdir" style="max-width:680px"><text class="lbl" x="20" y="22">micros (bellekte)</text><text class="lbl" x="82" y="44" text-anchor="middle">üst 32 bit</text><text class="lbl" x="206" y="44" text-anchor="middle">alt 32 bit</text><rect class="box" x="20" y="52" width="124" height="36" rx="5"/><text class="txt c51-mono" x="82" y="76" text-anchor="middle">00000000</text><rect class="box c51-hot" x="144" y="52" width="124" height="36" rx="5"/><text class="txt c51-mono" x="206" y="76" text-anchor="middle">FFFFFED8</text><text class="lbl" x="440" y="22">main'in okudukları</text><text class="lbl" x="502" y="44" text-anchor="middle">hi</text><text class="lbl" x="626" y="44" text-anchor="middle">lo</text><rect class="box" x="440" y="52" width="124" height="36" rx="5"/><text class="txt c51-mono" x="502" y="76" text-anchor="middle">?</text><rect class="box c51-hot" x="564" y="52" width="124" height="36" rx="5"/><text class="txt c51-mono" x="626" y="76" text-anchor="middle">FFFFFED8</text><path class="line" d="M272 70 L428 70"/><polygon class="ah" points="436,70 428,65.5 428,74.5"/><text class="lbl" x="352" y="60" text-anchor="middle">1. yük: alt yarı</text><text class="lbl" x="360" y="141" text-anchor="middle">now = ?</text></svg><p class="ds-deck__stepnote"><code>micros</code> 4294967000'dır (<code>0xFFFFFED8</code>). 32 bit çekirdekte <code>uint64_t now = micros;</code> iki yüktür; ilki alt yarıyı okur.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 170" role="img" aria-label="Yırtık okuma: ana kod alt yarıyı okur, ISR değeri günceller, ana kod üst yarıyı okur; sonuç hiç var olmamış bir değerdir" style="max-width:680px"><text class="lbl" x="20" y="22">micros (bellekte)</text><text class="lbl" x="82" y="44" text-anchor="middle">üst 32 bit</text><text class="lbl" x="206" y="44" text-anchor="middle">alt 32 bit</text><rect class="box c51-hot" x="20" y="52" width="124" height="36" rx="5"/><text class="txt c51-mono" x="82" y="76" text-anchor="middle">00000001</text><rect class="box c51-hot" x="144" y="52" width="124" height="36" rx="5"/><text class="txt c51-mono" x="206" y="76" text-anchor="middle">000002C0</text><text class="lbl" x="440" y="22">main'in okudukları</text><text class="lbl" x="502" y="44" text-anchor="middle">hi</text><text class="lbl" x="626" y="44" text-anchor="middle">lo</text><rect class="box" x="440" y="52" width="124" height="36" rx="5"/><text class="txt c51-mono" x="502" y="76" text-anchor="middle">?</text><rect class="box" x="564" y="52" width="124" height="36" rx="5"/><text class="txt c51-mono" x="626" y="76" text-anchor="middle">FFFFFED8</text><text class="txt c51-acc" x="352" y="76" text-anchor="middle">SysTick ISR: micros += 1000</text><text class="lbl" x="360" y="141" text-anchor="middle">now = ?</text></svg><p class="ds-deck__stepnote">Tam bu iki komutun arasında SysTick kesmesi gelir: <code>micros</code> 4294968000 olur ve üst yarı 1'e geçer.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 170" role="img" aria-label="Yırtık okuma: ana kod alt yarıyı okur, ISR değeri günceller, ana kod üst yarıyı okur; sonuç hiç var olmamış bir değerdir" style="max-width:680px"><text class="lbl" x="20" y="22">micros (bellekte)</text><text class="lbl" x="82" y="44" text-anchor="middle">üst 32 bit</text><text class="lbl" x="206" y="44" text-anchor="middle">alt 32 bit</text><rect class="box c51-hot" x="20" y="52" width="124" height="36" rx="5"/><text class="txt c51-mono" x="82" y="76" text-anchor="middle">00000001</text><rect class="box" x="144" y="52" width="124" height="36" rx="5"/><text class="txt c51-mono" x="206" y="76" text-anchor="middle">000002C0</text><text class="lbl" x="440" y="22">main'in okudukları</text><text class="lbl" x="502" y="44" text-anchor="middle">hi</text><text class="lbl" x="626" y="44" text-anchor="middle">lo</text><rect class="box c51-hot" x="440" y="52" width="124" height="36" rx="5"/><text class="txt c51-mono" x="502" y="76" text-anchor="middle">00000001</text><rect class="box" x="564" y="52" width="124" height="36" rx="5"/><text class="txt c51-mono" x="626" y="76" text-anchor="middle">FFFFFED8</text><path class="line" d="M272 70 L428 70"/><polygon class="ah" points="436,70 428,65.5 428,74.5"/><text class="lbl" x="352" y="60" text-anchor="middle">2. yük: üst yarı</text><text class="lbl" x="360" y="141" text-anchor="middle">now = ?</text></svg><p class="ds-deck__stepnote">İkinci yük üst yarıyı okur: artık 1'dir.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 170" role="img" aria-label="Yırtık okuma: ana kod alt yarıyı okur, ISR değeri günceller, ana kod üst yarıyı okur; sonuç hiç var olmamış bir değerdir" style="max-width:680px"><text class="lbl" x="20" y="22">micros (bellekte)</text><text class="lbl" x="82" y="44" text-anchor="middle">üst 32 bit</text><text class="lbl" x="206" y="44" text-anchor="middle">alt 32 bit</text><rect class="box" x="20" y="52" width="124" height="36" rx="5"/><text class="txt c51-mono" x="82" y="76" text-anchor="middle">00000001</text><rect class="box" x="144" y="52" width="124" height="36" rx="5"/><text class="txt c51-mono" x="206" y="76" text-anchor="middle">000002C0</text><text class="lbl" x="440" y="22">main'in okudukları</text><text class="lbl" x="502" y="44" text-anchor="middle">hi</text><text class="lbl" x="626" y="44" text-anchor="middle">lo</text><rect class="box" x="440" y="52" width="124" height="36" rx="5"/><text class="txt c51-mono" x="502" y="76" text-anchor="middle">00000001</text><rect class="box" x="564" y="52" width="124" height="36" rx="5"/><text class="txt c51-mono" x="626" y="76" text-anchor="middle">FFFFFED8</text><rect class="box c51-hot" x="150" y="116" width="420" height="38" rx="6"/><text class="txt c51-mono" x="360" y="141" text-anchor="middle">now = 0x00000001FFFFFED8 = 8589934296</text></svg><p class="ds-deck__stepnote"><code>now</code>, bir değerin alt yarısı ile başka bir değerin üst yarısından oluşur: 8589934296. Bu sayı hiçbir zaman doğru olmamıştır.</p></div>
+          </div>
+          <p class="ds-deck__foot">Değerler, aynı sıra (önce alt yarı) masaüstünde çalışan bir C programında taklit edilerek doğrulandı. 41. haftanın veri yarışı; ortada iş parçacığı kütüphanesi yok.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Kritik Bölgeler" data-section="Veriyi ISR ile Paylaşmak">
+          <p class="ds-deck__kicker">Veriyi ISR ile Paylaşmak</p>
+          <h2>Kritik Bölgeler</h2>
+          <p class="ds-deck__small">İki çözüm vardır: araç zinciri destekliyorsa <code>&lt;stdatomic.h&gt;</code> kullanmak ya da iki komut için kesmeleri devre dışı bırakmak.</p>
+<pre class="c51-small"><span class="kw">static</span> <span class="kw">inline</span> uint32_t enter_critical(<span class="kw">void</span>)
+{
+    uint32_t primask;
+    <span class="kw">__asm__</span> <span class="kw">volatile</span> ("mrs %0, primask" : "=r"(primask));
+    <span class="kw">__asm__</span> <span class="kw">volatile</span> ("cpsid i" ::: "memory");     <span class="cm">/* disable interrupts */</span>
+    <span class="kw">return</span> primask;                                 <span class="cm">/* save the old state */</span>
+}
+
+<span class="kw">static</span> <span class="kw">inline</span> <span class="kw">void</span> exit_critical(uint32_t primask)
+{
+    <span class="kw">if</span> ((primask &amp; 1u) == 0) {
+        <span class="kw">__asm__</span> <span class="kw">volatile</span> ("cpsie i" ::: "memory"); <span class="cm">/* restore only if it</span>
+<span class="cm">                                                      was enabled before */</span>
+    }
+}
+
+uint32_t state = enter_critical();
+uint64_t now = micros;                 <span class="cm">/* now indivisible */</span>
+exit_critical(state);</pre>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Kritik Bölge Yarışı Nasıl Kapatır?" data-section="Veriyi ISR ile Paylaşmak">
+          <p class="ds-deck__kicker">Veriyi ISR ile Paylaşmak · Adım adım</p>
+          <h2>Kritik Bölge Yarışı Nasıl Kapatır?</h2>
+          <div class="ds-deck__steps c51-steps">
+            <div class="ds-deck__step"><svg class="ds-svg c51-hl c51-at-1" viewBox="0 0 790 172" role="img" aria-label="Kritik bölge: kesme, kritik bölge bitene kadar bekler, sonra ISR çalışır" style="max-width:770px"><text class="lbl" x="80" y="45" text-anchor="end">ana kod</text><text class="lbl" x="80" y="93" text-anchor="end">ISR</text><rect class="box " x="90" y="24" width="90" height="32" rx="6"/><text class="txt c51-t" x="135" y="45" text-anchor="middle">ana kod</text><rect class="box c51-s1" x="180" y="24" width="220" height="32" rx="6"/><text class="txt c51-t" x="290" y="45" text-anchor="middle">kritik bölge: 2 yük</text><path class="axis" d="M90 160 L776 160"/><polygon class="c51-axh" points="784,160 776,156 776,164"/><text class="lbl" x="780" y="154" text-anchor="end">zaman</text></svg><p class="ds-deck__stepnote"><code>enter_critical()</code> eski PRIMASK değerini kaydeder ve <code>cpsid i</code> ile kesmeleri kapatır. İki yük başlar.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg c51-hl c51-at-2" viewBox="0 0 790 172" role="img" aria-label="Kritik bölge: kesme, kritik bölge bitene kadar bekler, sonra ISR çalışır" style="max-width:770px"><text class="lbl" x="80" y="45" text-anchor="end">ana kod</text><text class="lbl" x="80" y="93" text-anchor="end">ISR</text><rect class="box " x="90" y="24" width="90" height="32" rx="6"/><text class="txt c51-t" x="135" y="45" text-anchor="middle">ana kod</text><rect class="box c51-s1" x="180" y="24" width="220" height="32" rx="6"/><text class="txt c51-t" x="290" y="45" text-anchor="middle">kritik bölge: 2 yük</text><rect class="box-empty c51-s2" x="250" y="72" width="150" height="32" rx="6"/><text class="txt c51-t" x="325" y="93" text-anchor="middle">bekliyor</text><path class="c51-ev" d="M250 6 L250 120"/><text class="lbl c51-evt" x="256" y="14">SysTick olayı</text><path class="axis" d="M90 160 L776 160"/><polygon class="c51-axh" points="784,160 776,156 776,164"/><text class="lbl" x="780" y="154" text-anchor="end">zaman</text></svg><p class="ds-deck__stepnote">SysTick olayı tam bu sırada gelir. Kesme kaybolmaz; <b>bekler</b>.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg c51-hl c51-at-3" viewBox="0 0 790 172" role="img" aria-label="Kritik bölge: kesme, kritik bölge bitene kadar bekler, sonra ISR çalışır" style="max-width:770px"><text class="lbl" x="80" y="45" text-anchor="end">ana kod</text><text class="lbl" x="80" y="93" text-anchor="end">ISR</text><rect class="box " x="90" y="24" width="90" height="32" rx="6"/><text class="txt c51-t" x="135" y="45" text-anchor="middle">ana kod</text><rect class="box c51-s1" x="180" y="24" width="220" height="32" rx="6"/><text class="txt c51-t" x="290" y="45" text-anchor="middle">kritik bölge: 2 yük</text><rect class="box-empty c51-s2" x="250" y="72" width="150" height="32" rx="6"/><text class="txt c51-t" x="325" y="93" text-anchor="middle">bekliyor</text><rect class="box c51-s3" x="400" y="72" width="120" height="32" rx="6"/><text class="txt c51-t" x="460" y="93" text-anchor="middle">ISR</text><rect class="box " x="520" y="24" width="260" height="32" rx="6"/><text class="txt c51-t" x="650" y="45" text-anchor="middle">ana kod: now tutarlı</text><path class="c51-ev" d="M250 6 L250 120"/><text class="lbl c51-evt" x="256" y="14">SysTick olayı</text><path class="axis" d="M400 56 L400 72 M520 72 L520 56"/><path class="axis" d="M90 160 L776 160"/><polygon class="c51-axh" points="784,160 776,156 776,164"/><text class="lbl" x="780" y="154" text-anchor="end">zaman</text></svg><p class="ds-deck__stepnote"><code>exit_critical(state)</code> kesmeleri yeniden açar; bekleyen ISR hemen çalışır. <code>now</code> tek bir değerin iki yarısından oluşur.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg c51-hl c51-at-4" viewBox="0 0 790 172" role="img" aria-label="Kritik bölge: kesme, kritik bölge bitene kadar bekler, sonra ISR çalışır" style="max-width:770px"><text class="lbl" x="80" y="45" text-anchor="end">ana kod</text><text class="lbl" x="80" y="93" text-anchor="end">ISR</text><rect class="box " x="90" y="24" width="90" height="32" rx="6"/><text class="txt c51-t" x="135" y="45" text-anchor="middle">ana kod</text><rect class="box c51-s1" x="180" y="24" width="220" height="32" rx="6"/><text class="txt c51-t" x="290" y="45" text-anchor="middle">kritik bölge: 2 yük</text><rect class="box-empty c51-s2" x="250" y="72" width="150" height="32" rx="6"/><text class="txt c51-t" x="325" y="93" text-anchor="middle">bekliyor</text><rect class="box c51-s3" x="400" y="72" width="120" height="32" rx="6"/><text class="txt c51-t" x="460" y="93" text-anchor="middle">ISR</text><rect class="box " x="520" y="24" width="260" height="32" rx="6"/><text class="txt c51-t" x="650" y="45" text-anchor="middle">ana kod: now tutarlı</text><path class="c51-ev" d="M250 6 L250 120"/><text class="lbl c51-evt" x="256" y="14">SysTick olayı</text><path class="axis" d="M400 56 L400 72 M520 72 L520 56"/><path class="c51-brk" d="M250 112 L250 120 L400 120 L400 112"/><text class="lbl" x="325" y="138" text-anchor="middle">ek gecikme</text><path class="axis" d="M90 160 L776 160"/><polygon class="c51-axh" points="784,160 776,156 776,164"/><text class="lbl" x="780" y="154" text-anchor="end">zaman</text></svg><p class="ds-deck__stepnote">Bedeli: ISR, kritik bölgenin kalanı kadar geç başladı. Bu yüzden kritik bölgeler birkaç komutla sınırlı tutulur.</p></div>
+          </div>
+          <ul class="ds-deck__small c51-gap">
+            <li>Önceki durum kaydedilip geri yüklenir: bir ISR'den çağrılan fonksiyonda koşulsuz yeniden etkinleştirme, işleyicinin ortasında kesmeleri açardı.</li>
+            <li><code>"memory"</code> clobber'ı, derleyicinin erişimleri kritik bölgenin sınırı ötesine taşımasını engeller.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Kilitsiz Seçenek: Halka Tampon" data-section="Veriyi ISR ile Paylaşmak">
+          <p class="ds-deck__kicker">Veriyi ISR ile Paylaşmak</p>
+          <h2>Kilitsiz Seçenek: Halka Tampon</h2>
+          <p class="ds-deck__small">Tek üreticili, tek tüketicili bir halka tampon hiçbir kritik bölgeye gerek duymaz, çünkü her indisi yalnızca tek bir taraf yazar.</p>
+          <div class="c51-fig"><svg class="ds-svg" viewBox="0 0 700 124" role="img" aria-label="Halka tampon: rx_tail 1 numaralı hücreyi, rx_head 4 numaralı hücreyi gösterir; 1 ile 3 arasındaki hücreler okunmayı bekleyen baytları tutar; 63'ten sonra 0'a dönülür" style="max-width:660px"><rect class="box" x="40" y="30" width="70" height="40"/><text class="txt c51-mono" x="75" y="56" text-anchor="middle"></text><text class="lbl" x="75" y="22" text-anchor="middle">0</text><rect class="box c51-hot" x="110" y="30" width="70" height="40"/><text class="txt c51-mono" x="145" y="56" text-anchor="middle">'a'</text><text class="lbl" x="145" y="22" text-anchor="middle">1</text><rect class="box c51-hot" x="180" y="30" width="70" height="40"/><text class="txt c51-mono" x="215" y="56" text-anchor="middle">'b'</text><text class="lbl" x="215" y="22" text-anchor="middle">2</text><rect class="box c51-hot" x="250" y="30" width="70" height="40"/><text class="txt c51-mono" x="285" y="56" text-anchor="middle">'c'</text><text class="lbl" x="285" y="22" text-anchor="middle">3</text><rect class="box" x="320" y="30" width="70" height="40"/><text class="txt c51-mono" x="355" y="56" text-anchor="middle"></text><text class="lbl" x="355" y="22" text-anchor="middle">4</text><rect class="box" x="390" y="30" width="70" height="40"/><text class="txt c51-mono" x="425" y="56" text-anchor="middle"></text><text class="lbl" x="425" y="22" text-anchor="middle">5</text><text class="txt" x="495" y="56" text-anchor="middle">…</text><rect class="box" x="530" y="30" width="70" height="40"/><text class="lbl" x="565" y="22" text-anchor="middle">63</text><path class="c51-brk" d="M600 50 L640 50 L640 120 L20 120 L20 50 L32 50"/><polygon class="ah" points="40,50 32,45.5 32,54.5"/><path class="line" d="M145 100 L145 80"/><polygon class="ah" points="145,72 140.5,80 149.5,80"/><text class="lbl" x="152" y="104">rx_tail = 1 (yalnız main yazar)</text><path class="line" d="M355 100 L355 80"/><polygon class="ah" points="355,72 350.5,80 359.5,80"/><text class="lbl" x="362" y="104">rx_head = 4 (yalnız ISR yazar)</text></svg></div>
+          <ul class="ds-deck__small">
+            <li>Hiçbir değeri iki taraf birden değiştirmez; kesilebilecek bir oku-değiştir-yaz işlemi yoktur.</li>
+            <li>Sıra önemlidir: veri, onu görünür kılan indisten <b>önce</b> saklanır. <code>volatile</code> ile derleyici sırayı korur; zayıf sıralı bir işlemcide bir bariyer de gerekirdi.</li>
+            <li>Bir ISR'den veri çıkarmanın standart yolu budur; 54. haftadaki RTOS kuyruğu bunun genel hâlidir.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Halka Tampon: Kod İzleme" data-section="Veriyi ISR ile Paylaşmak">
+          <p class="ds-deck__kicker">Veriyi ISR ile Paylaşmak · Adım adım kod izleme</p>
+          <h2>Halka Tampon: Kod İzleme</h2>
+          <div class="ds-trace ds-trace--top c51-trace">
+            <div class="ds-deck__steps">
+              <div class="ds-deck__step" data-line="2" data-vars="byte='h'; next=1; rx_head=0; rx_tail=0; rx_buf[0]=?; rx_buf[1]=?; *out=—" data-stack="main() | uart0_handler()"><p class="ds-deck__stepnote">'h' gelir; ISR ana kodu keser. <code>next</code> = (0 + 1) % 64 = 1.</p></div>
+              <div class="ds-deck__step" data-line="3" data-vars="byte='h'; next=1; rx_head=0; rx_tail=0; rx_buf[0]=?; rx_buf[1]=?; *out=—" data-stack="main() | uart0_handler()"><p class="ds-deck__stepnote"><code>next</code> (1) ile <code>rx_tail</code> (0) farklıdır: tampon dolu değil.</p></div>
+              <div class="ds-deck__step" data-line="6" data-vars="byte='h'; next=1; rx_head=0; rx_tail=0; rx_buf[0]='h'; rx_buf[1]=?; *out=—" data-stack="main() | uart0_handler()"><p class="ds-deck__stepnote">Önce veri saklanır: <code>rx_buf[0]</code> = 'h'.</p></div>
+              <div class="ds-deck__step" data-line="7" data-vars="byte='h'; next=1; rx_head=1; rx_tail=0; rx_buf[0]='h'; rx_buf[1]=?; *out=—" data-stack="main() | uart0_handler()"><p class="ds-deck__stepnote">Ancak şimdi indis yayımlanır: <code>rx_head</code> = 1. main bu baytı artık görebilir.</p></div>
+              <div class="ds-deck__step" data-line="2,3" data-vars="byte='i'; next=2; rx_head=1; rx_tail=0; rx_buf[0]='h'; rx_buf[1]=?; *out=—" data-stack="main() | uart0_handler()"><p class="ds-deck__stepnote">Boşaltma döngüsü FIFO'da 'i'yi bulur: <code>next</code> = 2, yine <code>rx_tail</code>'den farklı.</p></div>
+              <div class="ds-deck__step" data-line="6,7" data-vars="byte='i'; next=2; rx_head=2; rx_tail=0; rx_buf[0]='h'; rx_buf[1]='i'; *out=—" data-stack="main() | uart0_handler()"><p class="ds-deck__stepnote"><code>rx_buf[1]</code> = 'i', sonra <code>rx_head</code> = 2. ISR döner.</p></div>
+              <div class="ds-deck__step" data-line="13" data-vars="byte=—; next=—; rx_head=2; rx_tail=0; rx_buf[0]='h'; rx_buf[1]='i'; *out=—" data-stack="main() | rx_get()"><p class="ds-deck__stepnote">main <code>rx_get</code>'i çağırır: <code>rx_tail</code> (0) ≠ <code>rx_head</code> (2), tampon boş değil.</p></div>
+              <div class="ds-deck__step" data-line="14" data-vars="byte=—; next=—; rx_head=2; rx_tail=0; rx_buf[0]='h'; rx_buf[1]='i'; *out='h'" data-stack="main() | rx_get()"><p class="ds-deck__stepnote"><code>*out</code> = <code>rx_buf[0]</code> = 'h'.</p></div>
+              <div class="ds-deck__step" data-line="15,16" data-vars="byte=—; next=—; rx_head=2; rx_tail=1; rx_buf[0]='h'; rx_buf[1]='i'; *out='h'" data-stack="main() | rx_get()"><p class="ds-deck__stepnote"><code>rx_tail</code> = 1; <code>true</code> döner. <code>rx_tail</code>'i yalnızca main yazar.</p></div>
+              <div class="ds-deck__step" data-line="14,15" data-vars="byte=—; next=—; rx_head=2; rx_tail=2; rx_buf[0]='h'; rx_buf[1]='i'; *out='i'" data-stack="main() | rx_get()"><p class="ds-deck__stepnote">İkinci çağrı: <code>*out</code> = 'i', <code>rx_tail</code> = 2.</p></div>
+              <div class="ds-deck__step" data-line="13" data-vars="byte=—; next=—; rx_head=2; rx_tail=2; rx_buf[0]='h'; rx_buf[1]='i'; *out='i'" data-stack="main() | rx_get()"><p class="ds-deck__stepnote">Üçüncü çağrı: <code>rx_tail</code> == <code>rx_head</code>; tampon boş, <code>false</code> döner.</p></div>
+            </div>
+<pre class="ds-trace__code"><span class="cm">/* ISR side, in uart0_handler */</span>
+uint8_t next = (uint8_t)((rx_head + 1u) % RX_SIZE);
+<span class="kw">if</span> (next == rx_tail) {
+    rx_dropped++;                          <span class="cm">/* buffer full */</span>
+} <span class="kw">else</span> {
+    rx_buf[rx_head] = byte;
+    rx_head = next;                        <span class="cm">/* publish after the data */</span>
+}
+
+<span class="cm">/* main side */</span>
+<span class="kw">static</span> <span class="kw">bool</span> rx_get(uint8_t *out)
+{
+    <span class="kw">if</span> (rx_tail == rx_head) <span class="kw">return</span> <span class="kw">false</span>;          <span class="cm">/* empty */</span>
+    *out = rx_buf[rx_tail];
+    rx_tail = (uint8_t)((rx_tail + 1u) % RX_SIZE);
+    <span class="kw">return</span> <span class="kw">true</span>;
+}</pre>
+            <div class="ds-trace__col">
+              <div class="ds-trace__vars"></div><div class="ds-trace__stack"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Yoklama mı, Kesme mi?" data-section="Yoklama mı, Kesme mi?">
+          <p class="ds-deck__kicker">Yoklama mı, Kesme mi?</p>
+          <h2>Yoklama mı, Kesme mi?</h2>
+          <table class="ds-deck__table">
+            <thead><tr><th>Yoklama</th><th>Kesmeler</th></tr></thead>
+            <tbody>
+              <tr><td>Basit; eşzamanlılık yok</td><td>Her şeyle eşzamanlı</td></tr>
+              <tr><td>Belirlenimci zamanlama</td><td>Gecikme, sistem yüküne göre değişir</td></tr>
+              <tr><td>Beklerken işlemciyi boşa harcar</td><td>Çekirdek uyuyabilir</td></tr>
+              <tr><td>Hızlı, öngörülebilir bir aygıt için uygun</td><td>Seyrek ya da acil olaylar için gerekli</td></tr>
+              <tr><td>Yanıt, döngü periyoduyla sınırlı</td><td>Yanıt mikrosaniyelerle ölçülür</td></tr>
+            </tbody>
+          </table>
+          <div class="ds-deck__callout">Yoklama ilkel bir yöntem sayılmamalıdır: bir sensörü bilinen bir hızda okuyan sıkı bir döngü çoğu zaman doğru tasarımdır ve çözümlemesi çok daha kolaydır. Kesmeler, olaylar seyrek ya da acil olduğunda veya işlemcinin olaylar arasında uyuması gerektiğinde karşılığını verir.</div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Sıçrama Giderme" data-section="Yoklama mı, Kesme mi?">
+          <p class="ds-deck__kicker">Yoklama mı, Kesme mi?</p>
+          <h2>Sıçrama Giderme (Debouncing)</h2>
+          <p class="ds-deck__small">Mekanik bir anahtar tek seferde kapanmaz; birkaç milisaniye boyunca sıçrar ve onlarca kenar üretir. Kenar başına bir kesme, tek basış için onlarca olay demektir.</p>
+          <div class="c51-fig c51-narrow"><svg class="ds-svg" viewBox="0 0 520 150" role="img" aria-label="Sıçrayan anahtar: tek basışta birçok kenar oluşur; yalnızca ilki sayılır, sıçrama penceresindekiler yok sayılır" style="max-width:500px"><path class="c51-wave" d="M10 30 L100 30 L100 90 L112 90 L112 30 L120 30 L120 90 L136 90 L136 30 L142 30 L142 90 L168 90 L168 40 L172 40 L172 90 L510 90"/><text class="lbl" x="10" y="22">anahtar</text><text class="txt c51-acc" x="100" y="112" text-anchor="middle">✓</text><text class="lbl c51-bad" x="112" y="112" text-anchor="middle">×</text><text class="lbl c51-bad" x="120" y="112" text-anchor="middle">×</text><text class="lbl c51-bad" x="136" y="112" text-anchor="middle">×</text><text class="lbl c51-bad" x="142" y="112" text-anchor="middle">×</text><text class="lbl c51-bad" x="168" y="112" text-anchor="middle">×</text><text class="lbl c51-bad" x="172" y="112" text-anchor="middle">×</text><path class="c51-brk" d="M100 122 L100 130 L300 130 L300 122"/><text class="lbl" x="200" y="146" text-anchor="middle">DEBOUNCE_TICKS</text><text class="lbl" x="320" y="58">✓ sayılır: button_events++</text><text class="lbl" x="320" y="76">× pencere içinde: yok sayılır</text></svg></div>
+<pre class="c51-small"><span class="cm">/* In the ISR: ignore anything within the bounce window. */</span>
+<span class="kw">void</span> gpio_a_handler(<span class="kw">void</span>)
+{
+    uint32_t now = tick_count;
+    <span class="kw">if</span> (now - last_press &gt;= DEBOUNCE_TICKS) {
+        last_press = now;
+        button_events++;
+    }
+    GPIO_ICR = PIN_MASK;           <span class="cm">/* W1C: acknowledge — week 50 */</span>
+}</pre>
+          <p class="ds-deck__foot">Son satırın unutulması kesmelerde sık görülen bir hatadır: çevre birimi isteği etkin tutar, işleyici hemen yeniden girer ve sistem takılmış görünür.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Çalışılmış Örnek: Paylaşılan Durum" data-section="Çalışılmış Örnek">
+          <p class="ds-deck__kicker">Çalışılmış Örnek</p>
+          <h2>Çalışılmış Örnek: Yoklamaya Karşı Kesmeler</h2>
+          <p class="ds-deck__small">Bu örnekte 49. haftanın QEMU hedefi kullanılır (<code>lm3s6965evb</code>, Cortex-M3). <code>interrupts.c</code> dört aşamadan oluşur: yoklama, kesmeler, 64 bitlik okuma ve istatistik. Her paylaşılan değişkenin yanında, neden o biçimde bildirildiği yazılıdır.</p>
+<pre class="c51-small"><span class="cm">/* ---------- shared state ---------- */</span>
+
+<span class="cm">/* 32-bit and volatile: a single load or store on this machine. */</span>
+<span class="kw">static</span> <span class="kw">volatile</span> uint32_t tick_count = 0;
+
+<span class="cm">/* 64-bit: NOT atomic on a 32-bit core. Needs a critical section. */</span>
+<span class="kw">static</span> <span class="kw">volatile</span> uint64_t micros = 0;
+
+<span class="cm">/* Single-producer single-consumer ring: no critical section needed. */</span>
+<span class="kw">#define</span> RX_SIZE 64
+<span class="kw">static</span> <span class="kw">volatile</span> uint8_t rx_buf[RX_SIZE];
+<span class="kw">static</span> <span class="kw">volatile</span> uint8_t rx_head = 0;      <span class="cm">/* ISR writes  */</span>
+<span class="kw">static</span> <span class="kw">volatile</span> uint8_t rx_tail = 0;      <span class="cm">/* main writes */</span>
+
+<span class="kw">static</span> <span class="kw">volatile</span> uint32_t isr_entries = 0;
+<span class="kw">static</span> <span class="kw">volatile</span> uint32_t rx_dropped  = 0;</pre>
+          <div class="ds-deck__grid ds-deck__grid--2 c51-gap">
+            <div class="ds-deck__card c51-c"><strong>SysTick</strong>Dönemli kesme, 1 kHz: her tikte <code>tick_count</code> ve <code>micros</code> artar.</div>
+            <div class="ds-deck__card c51-c"><strong>UART0</strong>Eşzamansız kesme: bir bayt gelince ISR onu halka tampona koyar.</div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="SysTick İşleyicisi" data-section="Çalışılmış Örnek">
+          <p class="ds-deck__kicker">Çalışılmış Örnek</p>
+          <h2>İşleyiciler: SysTick</h2>
+<pre class="c51-small"><span class="cm">/* ---------- handlers: short, and they acknowledge ---------- */</span>
+
+<span class="kw">void</span> systick_handler(<span class="kw">void</span>)
+{
+    tick_count++;
+    micros += 1000;          <span class="cm">/* read-modify-write of a 64-bit value,</span>
+<span class="cm">                                but only this ISR touches it */</span>
+}</pre>
+          <ul class="ds-deck__small c51-gap">
+            <li>İşleyiciler kısadır: bir sayacı artırır ve döner. Bütün iş ana döngüde yapılır.</li>
+            <li><code>micros</code> üzerindeki 64 bitlik oku-değiştir-yaz burada güvenlidir, çünkü ona yalnızca bu ISR yazar. Sorun, <code>main</code>'in onu okumasındadır (3. aşama).</li>
+            <li>SysTick bir çekirdek istisnasıdır (15. giriş); NVIC'te ayrıca açılması gerekmez. Ayarı <code>systick_init(12500)</code> yapar: QEMU'nun 12,5 MHz saatinde 1 kHz.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="UART İşleyicisi" data-section="Çalışılmış Örnek">
+          <p class="ds-deck__kicker">Çalışılmış Örnek</p>
+          <h2>İşleyiciler: UART0</h2>
+<pre class="c51-small"><span class="kw">void</span> uart0_handler(<span class="kw">void</span>)
+{
+    isr_entries++;
+
+    <span class="kw">while</span> ((UART0-&gt;FR &amp; FR_RXFE) == 0) {          <span class="cm">/* drain the FIFO */</span>
+        uint8_t byte = (uint8_t)(UART0-&gt;DR &amp; 0xFFu);
+
+        uint8_t next = (uint8_t)((rx_head + 1u) % RX_SIZE);
+        <span class="kw">if</span> (next == rx_tail) {
+            rx_dropped++;                          <span class="cm">/* buffer full */</span>
+        } <span class="kw">else</span> {
+            rx_buf[rx_head] = byte;
+            rx_head = next;                        <span class="cm">/* publish after the data */</span>
+        }
+    }
+
+    UART0-&gt;ICR = ICR_RXIC;    <span class="cm">/* acknowledge, or we re-enter forever */</span>
+}</pre>
+          <ul class="ds-deck__small c51-gap">
+            <li>FIFO boşalana kadar her bayt halka tampona konur; tampon doluysa bayt atılır ve <code>rx_dropped</code> sayılır.</li>
+            <li>Son satır kesmeyi <b>onaylar</b>. Kaynak temizlenmezse işleyici sonsuza dek yeniden girer.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="1. Aşama: Yoklama" data-section="Çalışılmış Örnek">
+          <p class="ds-deck__kicker">Çalışılmış Örnek</p>
+          <h2>1. Aşama: Yoklama</h2>
+<pre class="c51-small"><span class="cm">/* --- 1. polling: the processor is fully occupied --- */</span>
+puts_raw("\npolling <span class="kw">for</span> a character (type one):\n");
+uint32_t spins = 0;
+<span class="kw">while</span> (UART0-&gt;FR &amp; FR_RXFE) {
+    spins++;                       <span class="cm">/* every cycle wasted */</span>
+}
+uint8_t first = (uint8_t)(UART0-&gt;DR &amp; 0xFFu);
+puts_raw("  got '"); putc_raw((<span class="kw">char</span>)first);
+puts_raw("' after "); put_uint(spins); puts_raw(" wasted iterations\n");</pre>
+          <ul class="ds-deck__small c51-gap">
+            <li>Bir karakter gelene kadar işlemcinin tamamı <code>spins++</code> ile meşguldür; her çevrimde “geldi mi” diye sorulur.</li>
+            <li>Ders notuna göre bu aşama tek bir karakter için <b>milyonlarca</b> boşa harcanmış yineleme bildirir. Bu çevrimlerin her biri başka işler için kullanılabilirdi.</li>
+            <li>2. aşamadan önce <code>systick_init(12500)</code> ve <code>uart_irq_init()</code> çağrılır: UART'ta alma kesmesi (<code>IM_RXIM</code>) açılır, bekleyenler temizlenir ve NVIC'te IRQ 5 etkinleştirilir.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="2. Aşama: Kesmeler" data-section="Çalışılmış Örnek">
+          <p class="ds-deck__kicker">Çalışılmış Örnek</p>
+          <h2>2. Aşama: Döngü Başka İş Yapar</h2>
+<pre class="c51-small">uint32_t loop_iterations = 0;
+uint32_t received = 0;
+<span class="kw">bool</span>     done = <span class="kw">false</span>;
+
+<span class="kw">while</span> (!done) {
+    loop_iterations++;             <span class="cm">/* real work would go here */</span>
+
+    uint8_t byte;
+    <span class="kw">while</span> (rx_get(&amp;byte)) {
+        received++;
+        <span class="kw">if</span> (byte == 'q') { done = <span class="kw">true</span>; <span class="kw">break</span>; }
+        puts_raw("  rx '"); putc_raw((<span class="kw">char</span>)byte);
+        puts_raw("' at tick "); put_uint(tick_count); puts_raw("\n");
+    }
+
+    <span class="kw">if</span> (tick_count % 5000 == 0 &amp;&amp; tick_count &gt; 0) {
+        puts_raw("  ... 5000 ticks, loop still running\n");
+        <span class="kw">while</span> (tick_count % 5000 == 0) { }   <span class="cm">/* print once */</span>
+    }
+}</pre>
+          <p class="ds-deck__foot"><code>loop_iterations++</code> gerçek işin yeridir; döngü hiçbir zaman bir bayt beklemez. Gelen baytlar <code>rx_get</code> ile alınır, 'q' döngüyü bitirir. İç <code>while</code>, 5000 tiklik satırın aynı tikte iki kez yazılmasını önler.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="3. Aşama: 64 Bitlik Okuma" data-section="Çalışılmış Örnek">
+          <p class="ds-deck__kicker">Çalışılmış Örnek</p>
+          <h2>3. Aşama: 64 Bitlik Okuma Koruma İster</h2>
+<pre class="c51-small"><span class="cm">/* --- 3. the 64-bit read needs protection --- */</span>
+puts_raw("\nreading a 64-bit counter:\n");
+
+uint64_t unsafe = micros;                    <span class="cm">/* two loads, interruptible */</span>
+puts_raw("  without a critical section: "); put_u64(unsafe);
+puts_raw("\n");
+
+uint32_t state = enter_critical();
+uint64_t safe = micros;                      <span class="cm">/* indivisible */</span>
+exit_critical(state);
+puts_raw("  with one                  : "); put_u64(safe);
+puts_raw("\n  on a 32-bit core the first is two loads; an ISR\n");
+puts_raw("  between them yields a value that never existed\n");</pre>
+          <ul class="ds-deck__small c51-gap">
+            <li>İlk okuma iki yüktür ve kesilebilir: arada bir SysTick gelirse hiç var olmamış bir değer okunur.</li>
+            <li>İkinci okuma kritik bölgenin içindedir; bölünemez.</li>
+            <li>4. aşama bedeli yazar: tik sayısı, UART kesmeleri, alınan ve atılan baytlar, döngü yinelemeleri. Döngü bütün süre boyunca çalışmaya devam etmiştir.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Derleme ve Çalıştırma" data-section="Çalışılmış Örnek">
+          <p class="ds-deck__kicker">Çalışılmış Örnek</p>
+          <h2>Derleme ve Çalıştırma</h2>
+<pre class="c51-small">arm-none-eabi-gcc -mcpu=cortex-m3 -mthumb \
+    -ffreestanding -nostdlib -O2 -Wall -Wextra -g \
+    -T firmware.ld -o firmware.elf startup.c interrupts.c -lgcc
+
+qemu-system-arm -M lm3s6965evb -nographic -kernel firmware.elf</pre>
+          <div class="c51-fig"><svg class="ds-svg c51-hl c51-at-1 c51-at-2" viewBox="0 0 790 184" role="img" aria-label="Kesme aşaması: ana döngü sürekli çalışır; SysTick her milisaniyede, UART bayt geldikçe kısa süre araya girer" style="max-width:770px"><text class="lbl" x="80" y="45" text-anchor="end">ana kod</text><text class="lbl" x="80" y="93" text-anchor="end">SysTick</text><text class="lbl" x="80" y="141" text-anchor="end">UART0</text><rect class="box " x="90" y="24" width="690" height="32" rx="6"/><text class="txt c51-t" x="435" y="45" text-anchor="middle">ana döngü: loop_iterations++ …</text><rect class="box c51-s1" x="136" y="72" width="28" height="32" rx="6"/><rect class="box c51-s1" x="286" y="72" width="28" height="32" rx="6"/><rect class="box c51-s1" x="436" y="72" width="28" height="32" rx="6"/><rect class="box c51-s1" x="586" y="72" width="28" height="32" rx="6"/><rect class="box c51-s1" x="736" y="72" width="28" height="32" rx="6"/><rect class="box c51-s2" x="200" y="120" width="60" height="32" rx="6"/><text class="txt c51-t" x="230" y="141" text-anchor="middle">rx</text><rect class="box c51-s2" x="490" y="120" width="60" height="32" rx="6"/><text class="txt c51-t" x="520" y="141" text-anchor="middle">rx</text><path class="c51-brk" d="M600 108 L600 114 L750 114 L750 108"/><text class="lbl" x="675" y="130" text-anchor="middle">1 ms</text><path class="axis" d="M90 172 L776 172"/><polygon class="c51-axh" points="784,172 776,168 776,176"/><text class="lbl" x="780" y="166" text-anchor="end">zaman</text></svg></div>
+          <p class="ds-deck__foot">Ders notuna göre kesme aşamasında döngü sayacı artmaya, tik sayacı ilerlemeye devam eder ve baytlar görüntülenir; üç iş birlikte yürür ve hiçbiri ötekini beklemez. 4. aşama bu sayaçları yazar. <code>startup.c</code>, tablosu 22 girişe büyütülmüş 49. hafta dosyasıdır; dört girişte kalırsa program kesmeler açıldıktan sonra durur.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Deney: Onaylamayı Unutmak" data-section="Çalışılmış Örnek">
+          <p class="ds-deck__kicker">Çalışılmış Örnek · Adım adım</p>
+          <h2>Deney: Onaylamayı Unutmak</h2>
+          <div class="ds-deck__steps c51-steps">
+            <div class="ds-deck__step"><svg class="ds-svg c51-hl c51-at-1" viewBox="0 0 790 172" role="img" aria-label="Onaylanmayan kesme: ISR döner ve hemen yeniden girilir; ana kod bir daha çalışmaz" style="max-width:770px"><text class="lbl" x="80" y="45" text-anchor="end">ana kod</text><text class="lbl" x="80" y="93" text-anchor="end">ISR</text><rect class="box " x="90" y="24" width="170" height="32" rx="6"/><text class="txt c51-t" x="175" y="45" text-anchor="middle">ana kod</text><rect class="box c51-s1" x="260" y="72" width="100" height="32" rx="6"/><text class="txt c51-t" x="310" y="93" text-anchor="middle">ISR</text><path class="c51-ev" d="M260 6 L260 72"/><text class="lbl c51-evt" x="266" y="14">bayt</text><path class="axis" d="M90 160 L776 160"/><polygon class="c51-axh" points="784,160 776,156 776,164"/><text class="lbl" x="780" y="154" text-anchor="end">zaman</text></svg><p class="ds-deck__stepnote"><code>UART0-&gt;ICR = ICR_RXIC;</code> yoruma alınmıştır. Bir bayt gelir ve ISR çalışır.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg c51-hl c51-at-2" viewBox="0 0 790 172" role="img" aria-label="Onaylanmayan kesme: ISR döner ve hemen yeniden girilir; ana kod bir daha çalışmaz" style="max-width:770px"><text class="lbl" x="80" y="45" text-anchor="end">ana kod</text><text class="lbl" x="80" y="93" text-anchor="end">ISR</text><rect class="box " x="90" y="24" width="170" height="32" rx="6"/><text class="txt c51-t" x="175" y="45" text-anchor="middle">ana kod</text><rect class="box c51-s1" x="260" y="72" width="100" height="32" rx="6"/><text class="txt c51-t" x="310" y="93" text-anchor="middle">ISR</text><rect class="box c51-s2" x="366" y="72" width="100" height="32" rx="6"/><text class="txt c51-t" x="416" y="93" text-anchor="middle">ISR</text><path class="c51-ev" d="M260 6 L260 72"/><text class="lbl c51-evt" x="266" y="14">bayt</text><text class="lbl" x="363" y="126" text-anchor="middle">↺</text><path class="axis" d="M90 160 L776 160"/><polygon class="c51-axh" points="784,160 776,156 776,164"/><text class="lbl" x="780" y="154" text-anchor="end">zaman</text></svg><p class="ds-deck__stepnote">ISR döner; ancak çevre birimi isteği hâlâ etkin tutar. İşlemci kesmeyi hemen yeniden alır.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg c51-hl c51-at-3" viewBox="0 0 790 172" role="img" aria-label="Onaylanmayan kesme: ISR döner ve hemen yeniden girilir; ana kod bir daha çalışmaz" style="max-width:770px"><text class="lbl" x="80" y="45" text-anchor="end">ana kod</text><text class="lbl" x="80" y="93" text-anchor="end">ISR</text><rect class="box " x="90" y="24" width="170" height="32" rx="6"/><text class="txt c51-t" x="175" y="45" text-anchor="middle">ana kod</text><rect class="box c51-s1" x="260" y="72" width="100" height="32" rx="6"/><text class="txt c51-t" x="310" y="93" text-anchor="middle">ISR</text><rect class="box c51-s2" x="366" y="72" width="100" height="32" rx="6"/><text class="txt c51-t" x="416" y="93" text-anchor="middle">ISR</text><rect class="box c51-s3" x="472" y="72" width="100" height="32" rx="6"/><text class="txt c51-t" x="522" y="93" text-anchor="middle">ISR</text><rect class="box c51-s3" x="578" y="72" width="100" height="32" rx="6"/><text class="txt c51-t" x="628" y="93" text-anchor="middle">ISR</text><rect class="box c51-s3" x="684" y="72" width="96" height="32" rx="6"/><text class="txt c51-t" x="732" y="93" text-anchor="middle">…</text><rect class="box-empty c51-s3" x="360" y="24" width="420" height="32" rx="6"/><text class="txt c51-t" x="570" y="45" text-anchor="middle">ana kod hiç çalışmaz</text><path class="c51-ev" d="M260 6 L260 72"/><text class="lbl c51-evt" x="266" y="14">bayt</text><text class="lbl" x="363" y="126" text-anchor="middle">↺</text><path class="axis" d="M90 160 L776 160"/><polygon class="c51-axh" points="784,160 776,156 776,164"/><text class="lbl" x="780" y="154" text-anchor="end">zaman</text></svg><p class="ds-deck__stepnote">Bu sonsuza dek sürer: ana döngü bir daha çalışmaz. Belirti, çökme olmadan takılmadır; GDB'de <code>isr_entries</code> üzerine konan bir izleme noktası sayacın saniyede milyonlarca arttığını gösterir.</p></div>
+          </div>
+          <div class="ds-deck__callout">En sık görülen kesme hatasıdır ve belirtisi nedeni hakkında hiçbir ipucu vermez.</div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Deney: volatile'ı Kaldırmak" data-section="Çalışılmış Örnek">
+          <p class="ds-deck__kicker">Çalışılmış Örnek</p>
+          <h2>Deney: <code>tick_count</code>'tan <code>volatile</code>'ı Kaldırmak</h2>
+<pre class="c51-small"><span class="kw">static</span> uint32_t tick_count = 0;         <span class="cm">/* no volatile */</span>
+…
+<span class="kw">while</span> (tick_count &lt; 100) { }            <span class="cm">/* in main */</span></pre>
+          <div class="ds-deck__two c51-gap">
+            <div>
+              <p class="c51-lbl"><code>volatile</code> yok, <code>-O2</code></p>
+<pre class="c51-con">wait:
+	movw	r0, &#58;lower16&#58;tick_count
+	movt	r0, &#58;upper16&#58;tick_count
+	ldr	r0, [r0]
+	cmp	r0, #99
+	it	hi
+	bxhi	lr
+.LBB1_1:
+	b	.LBB1_1</pre>
+            </div>
+            <div>
+              <p class="c51-lbl"><code>volatile</code> var, <code>-Os</code> (kısa döngü)</p>
+<pre class="c51-con">wait:
+	movw	r0, &#58;lower16&#58;tick_count
+	movt	r0, &#58;upper16&#58;tick_count
+.LBB1_1:
+	ldr	r1, [r0]
+	cmp	r1, #100
+	blo	.LBB1_1
+	bx	lr</pre>
+            </div>
+          </div>
+          <p class="ds-deck__foot">Bu slayt için döngü bir <code>wait()</code> fonksiyonuna konup zig cc (Clang) ile Cortex-M3'e derlendi; yönergeler çıkarıldı. Soldaki kod değeri bir kez okur ve <code>b .LBB1_1</code> ile sonsuza dek kendine dallanır: hiçbir kesme yazmaçtaki değeri değiştiremez. <code>-O0</code>'da program çalışır. Sağdaki döngü her turda <code>ldr</code> ile belleği yeniden okur.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Deney: Yanıt Süresi ve Taşma" data-section="Çalışılmış Örnek">
+          <p class="ds-deck__kicker">Çalışılmış Örnek</p>
+          <h2>Deney: Yanıt Süresi ve Tampon Taşması</h2>
+<pre class="c51-small"><span class="cm">/* in the ISR */</span>
+uint32_t entry_cycle = SYST_CVR;     <span class="cm">/* SysTick counts down */</span></pre>
+          <ul class="ds-deck__small">
+            <li>SysTick'in geçerli değer yazmacı çevrim çözünürlüklü bir zamanlayıcıdır. ISR girişindeki değer, olaydan hemen önce okunan değerle karşılaştırılır; fark, çevrim cinsinden gecikmedir.</li>
+            <li>QEMU'da mutlak sayılar gerçek yongadakilerle aynı değildir, ama göreli etki doğrudur: ana döngüye uzun bir kritik bölge eklenince en kötü durum büyür.</li>
+          </ul>
+<pre class="c51-small">uint32_t s = enter_critical();
+<span class="kw">for</span> (<span class="kw">volatile</span> <span class="kw">int</span> i = 0; i &lt; 10000; i++) { }  <span class="cm">/* a terrible idea */</span>
+exit_critical(s);</pre>
+<pre class="c51-small c51-gap">printf 'aaaa<span class="c51-n">…(72 a)…</span>q' \
+    | qemu-system-arm -M lm3s6965evb -nographic -kernel firmware.elf</pre>
+          <ul class="ds-deck__small">
+            <li>Bu komut 72 tane <code>a</code> ve bir <code>q</code> gönderir. Tampon 64 bayttır ve main yavaş tükettiği için ISR bazı baytları atar: <code>rx_dropped</code> sıfırdan farklı olur.</li>
+            <li>Atmak bilinçli bir tercihtir: ISR içinde bloke olmak hiçbir zaman kabul edilemez, sınırsız tampon ise yoktur. Doğru tasarım baytı atmak ve bunu bildirmektir; sessizce üzerine yazmak değil.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Sık Yapılan Hatalar: İşleyici" data-section="Sık Yapılan Hatalar">
+          <p class="ds-deck__kicker">Sık Yapılan Hatalar</p>
+          <h2>Sık Yapılan Hatalar: İşleyici ve Zamanlama</h2>
+          <div class="ds-deck__grid ds-deck__grid--3">
+            <div class="ds-deck__card c51-c"><strong>Kesmeyi onaylamamak</strong>İşleyici sonsuza dek yeniden girer; sistem takılır. Dönmeden önce kaynak temizlenir.</div>
+            <div class="ds-deck__card c51-c"><strong>Uzun bir ISR</strong>Her öteki kesme gecikir. Bayrak ayarlanır, iş döngüde yapılır.</div>
+            <div class="ds-deck__card c51-c"><strong>Boş bir vektör tablosu yuvası</strong>Ele alınmayan kesme 0 adresine atlar. Her giriş bir varsayılan işleyiciyle doldurulur.</div>
+            <div class="ds-deck__card c51-c"><strong>Sıçrama gidermemek</strong>Her düğme basışı için onlarca olay. Sıçrama penceresindeki kenarlar yok sayılır.</div>
+            <div class="ds-deck__card c51-c"><strong>ISR içinde <code>printf</code> ya da <code>malloc</code></strong>Yeniden girişten kaynaklanan bozulma. 39. haftadaki sinyal işleyicileriyle aynı kural.</div>
+            <div class="ds-deck__card c51-c"><strong>Uzun bir kritik bölge</strong>Her şey için en kötü durum gecikmesi büyür. Yalnızca birkaç komut.</div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Sık Yapılan Hatalar: Paylaşılan Durum" data-section="Sık Yapılan Hatalar">
+          <p class="ds-deck__kicker">Sık Yapılan Hatalar</p>
+          <h2>Sık Yapılan Hatalar: Paylaşılan Durum</h2>
+          <p class="c51-lbl"><span class="c51-no">Yanlış: koşulsuz yeniden etkinleştirme</span></p>
+<pre class="c51-small"><span class="kw">__asm__</span> <span class="kw">volatile</span> ("cpsid i" ::: "memory");
+uint64_t now = micros;
+<span class="kw">__asm__</span> <span class="kw">volatile</span> ("cpsie i" ::: "memory");  <span class="cm">/* even inside an ISR */</span></pre>
+          <p class="c51-lbl c51-gap"><span class="c51-ok">Doğru: önceki durumu kaydet ve geri yükle</span></p>
+<pre class="c51-small">uint32_t state = enter_critical();
+uint64_t now = micros;                 <span class="cm">/* now indivisible */</span>
+exit_critical(state);</pre>
+          <ul class="ds-deck__small c51-gap">
+            <li><b>Paylaşılan durumda <code>volatile</code> eksik:</b> ana döngü ISR'nin yazdığını hiç görmez. Paylaşılan her şey <code>volatile</code> olur.</li>
+            <li><b><code>volatile</code>'ın atomiklik sağladığını varsaymak:</b> yırtık 64 bit okumalar. Kritik bölge ya da atomik bir tür kullanılır.</li>
+            <li><b>Koşulsuz yeniden etkinleştirme:</b> bir işleyicinin içinden çağrılırsa kesmeleri işleyicinin ortasında açar.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Kendin Dene: Yırtık Okuma" data-section="Kendin Dene">
+          <p class="ds-deck__kicker">Kendin Dene</p>
+          <h2>Kendin Dene: Hangi Değer Okunur?</h2>
+          <p class="ds-deck__small">32 bit bir çekirdekte <code>micros</code> 4294967000'dır (<code>0x00000000FFFFFED8</code>). main şu satırı yürütürken iki yükün arasında SysTick ISR'si bir kez çalışır (<code>micros += 1000</code>).</p>
+<pre class="c51-small">uint64_t now = micros;     <span class="cm">/* two loads; an ISR can run between them */</span></pre>
+          <ol class="ds-deck__small">
+            <li>ISR'den sonra <code>micros</code> kaçtır?</li>
+            <li>Derleyici önce alt yarıyı okuyorsa <code>now</code> kaç olur?</li>
+            <li>Önce üst yarıyı okuyorsa kaç olur? Doğru değer hangisidir?</li>
+          </ol>
+          <details class="ds-deck__answers">
+            <summary>Cevapları göster</summary>
+            <ol>
+              <li>4294968000, yani <code>0x00000001000002C0</code>: alt yarı taşar, üst yarı 1 olur.</li>
+              <li>Alt yarı eski değerden (<code>FFFFFED8</code>), üst yarı yeni değerden (1): <code>0x00000001FFFFFED8</code> = 8589934296. Yaklaşık 4295 saniye fazla.</li>
+              <li>Üst yarı eski değerden (0), alt yarı yeni değerden (<code>2C0</code>): 704. İkisi de yanlıştır; doğru sonuç 4294967000 ya da 4294968000 olurdu. Kritik bölge bunlardan birini garanti eder.</li>
+            </ol>
+          </details>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Kendin Dene: Sıçrama ve Halka" data-section="Kendin Dene">
+          <p class="ds-deck__kicker">Kendin Dene</p>
+          <h2>Kendin Dene: Sıçrama Giderme ve Halka Tampon</h2>
+          <ol class="ds-deck__small">
+            <li>Sıçrama giderme işleyicisinde <code>DEBOUNCE_TICKS</code> 20, <code>last_press</code> 0'dır. Kenarlar şu tiklerde gelir: 1000, 1001, 1003, 1006, 1012, 1019, 1500, 1502, 1505. <code>button_events</code> kaç olur?</li>
+            <li>Aynı kenarlarla <code>DEBOUNCE_TICKS</code> 5 olsaydı?</li>
+            <li><code>RX_SIZE</code> 64'tür ve main hiç okumazken 70 bayt gelir. Tamponda kaç bayt kalır, <code>rx_dropped</code> kaç olur?</li>
+          </ol>
+          <details class="ds-deck__answers">
+            <summary>Cevapları göster</summary>
+            <ol>
+              <li>2: 1000 ve 1500'deki kenarlar sayılır; aradakilerin hepsi pencerenin içindedir.</li>
+              <li>6: 1000, 1006, 1012, 1019, 1500 ve 1505 (her biri son sayılandan en az 5 tik sonra).</li>
+              <li>63 bayt saklanır, <code>rx_dropped</code> 7 olur. <code>next == rx_tail</code> denetimi bir hücreyi hep boş bırakır; yoksa dolu tampon ile boş tampon ayırt edilemezdi.</li>
+            </ol>
+          </details>
+          <p class="ds-deck__foot">Cevaplar, işleyici kodu masaüstünde ISR taklidiyle çalıştırılarak doğrulandı.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Kendin Dene: Kavramlar" data-section="Kendin Dene">
+          <p class="ds-deck__kicker">Kendin Dene</p>
+          <h2>Kendin Dene: Kavramlar</h2>
+          <ol class="ds-deck__small">
+            <li>Bir ISR neden kesme kaynağını onaylamak zorundadır?</li>
+            <li>Uzun bir kritik bölge neden bütün sisteme zarar verir?</li>
+            <li>Tek üreticili, tek tüketicili bir halka tampon neden kilide gerek duymaz?</li>
+            <li>Yoklama ne zaman daha iyi seçimdir?</li>
+          </ol>
+          <details class="ds-deck__answers">
+            <summary>Cevapları göster</summary>
+            <ol>
+              <li>Çevre birimi, olayın ele alındığı bildirilene kadar isteği etkin tutar. Temizlemeden dönülürse işlemci kesmeyi hemen yeniden alır ve ana program hiç çalışmaz.</li>
+              <li>Kesmeleri kapatmak, yalnızca karşı korunulan kesmeyi değil, hepsini engeller. Her alt sistemin en kötü durum gecikmesi, en uzun kritik bölge kadar artar.</li>
+              <li>Her indisi tek bir taraf yazar: ISR başı, main sonu ilerletir ve ötekininkini yalnızca okur. Kesilebilecek bir oku-değiştir-yaz yoktur; geriye yalnızca sıra kalır: önce veri, sonra indis.</li>
+              <li>Olay sık ve öngörülebilir olduğunda, zamanlamanın belirlenimci olması gerektiğinde ya da kodun sadeliği boşa giden çevrimlerden değerli olduğunda.</li>
+            </ol>
+          </details>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Özet" data-section="Özet">
+          <p class="ds-deck__kicker">Özet</p>
+          <h2>Özet</h2>
+          <ul>
+            <li>Kesmede işlemci komutu bitirir, yazmaçları yığına koyar, <strong>vektör tablosundan</strong> işleyiciye dallanır; dönüşte durumu geri yükler.</li>
+            <li>Tablonun her yuvası doldurulur; IRQ <i>n</i>, 16 + <i>n</i> indisindedir. Cortex-M'de <strong>küçük sayı, yüksek öncelik</strong> demektir.</li>
+            <li><strong>Gecikme</strong> bileşenlerin toplamıdır; uzun ISR'ler ve kritik bölgeler onu sınırsız kılar. ISR asgari işi yapar ve döner.</li>
+            <li>Paylaşılan veride <code>volatile</code> <strong>gerekli ama yeterli değildir</strong>: 32 bit çekirdekte 64 bitlik okuma yırtılabilir.</li>
+            <li>Kritik bölge önceki durumu kaydedip geri yükler ve birkaç komutla sınırlı kalır; halka tampon hiç kilit gerektirmez.</li>
+            <li>Kesme kaynağı <strong>onaylanır</strong>; yoksa işleyici sonsuza dek yeniden girer.</li>
+            <li>Yoklama basit ve belirlenimcidir; kesmeler seyrek, acil olaylar ve uyuyan çekirdek için karşılığını verir.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Kaynaklar" data-section="Özet">
+          <p class="ds-deck__kicker">Özet</p>
+          <h2>Kaynaklar</h2>
+          <ul>
+            <li>ISO/IEC 9899:2018, <em>Programming languages — C</em> (C17), 6.7.3 (<code>volatile</code>) ve 7.17 (<code>&lt;stdatomic.h&gt;</code>).</li>
+            <li>B. W. Kernighan ve D. M. Ritchie, <em>The C Programming Language</em>, 2. baskı, Prentice Hall, 1988.</li>
+            <li>K. N. King, <em>C Programming: A Modern Approach</em>, 2. baskı, W. W. Norton, 2008.</li>
+            <li>cppreference.com, “volatile type qualifier” ve “Atomic operations library”.</li>
+            <li>Arm, <em>ARMv7-M Architecture Reference Manual</em> (istisna girişi, NVIC, SysTick, PRIMASK).</li>
+            <li>J. Yiu, <em>The Definitive Guide to ARM Cortex-M3 and Cortex-M4 Processors</em>, 3. baskı, Newnes, 2014.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide ds-deck__slide--title" data-title="Son" data-section="">
+          <h1>Son</h1>
+          <div class="ds-deck__subtitle">Hafta 51: Kesmeler ve Gerçek Zamanlı Davranış</div>
+          <small>Sonraki sunum: <a href="Hafta_52_Baglayici_Betikleri.html">Hafta 52: Bağlayıcı Betikleri ve Ürün Yazılımında Bellek Düzeni</a> · <a href="../Hafta_51_Kesmeler_ve_Gercek_Zaman.html">Ders notu</a> · <a href="../Sozluk.html">Terim sözlüğü</a> · <a href="https://github.com/sercankulcu/programming-with-c/tree/main/week51_interrupts_and_real_time_behavior">Haftanın kodu</a></small>
+        </section>
+
+      </div>
+
+      <div class="ds-deck__bar">
+        <button class="ds-deck__button" type="button" id="ds-deck-prev" aria-label="Önceki slayt">←</button>
+        <span class="ds-deck__counter" id="ds-deck-counter">1 / 1</span>
+        <button class="ds-deck__button" type="button" id="ds-deck-next" aria-label="Sonraki slayt">→</button>
+        <span class="ds-deck__section" id="ds-deck-section">Sercan KÜLCÜ, Tüm hakları saklıdır.</span>
+        <select class="ds-deck__select" id="ds-deck-jump" aria-label="Slayta git"></select>
+        <button class="ds-deck__button" type="button" id="ds-deck-full" aria-label="Tam ekran">⛶</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../slides/deck/deck.js"></script>

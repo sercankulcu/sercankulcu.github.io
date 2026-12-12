@@ -1,0 +1,789 @@
+---
+layout: without-sidebar
+title: "Week 17: Scope, Lifetime, and Program Memory Layout"
+permalink: /files/c/slides/Week_17_Scope_and_Program_Memory_Layout.html
+excerpt: "Programming with C, Week 17 slides: block and file scope, shadowing, storage duration and static locals, the six memory regions, stack frames, and a program that prints its own memory map."
+lang: en
+hreflang:
+  tr: /files/c/sunumlar/Hafta_17_Kapsam_ve_Bellek_Duzeni.html
+  en: /files/c/slides/Week_17_Scope_and_Program_Memory_Layout.html
+seo_title: "Week 17: Scope, Lifetime, and Program Memory Layout · Programming with C Slides"
+og_image: https://sercankulcu.github.io/courses-pdfs/covers/programming-with-c.jpg
+resource: "Presentation"
+course:
+  name: "Programming with C"
+  url: "/teaching/programming-with-c/?lang=en"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="deck/deck.css">
+<style>
+.ds-deck .c17-mono { font-family: ui-monospace, Consolas, monospace; }
+.ds-deck .ds-svg .c17-hot { fill: var(--ds-hot); stroke: var(--ds-accent); stroke-width: 2.5; }
+.ds-deck .ds-svg .c17-dim { opacity: .45; }
+.ds-deck .ds-svg .c17-acc { fill: var(--ds-accent); font-weight: 700; }
+.ds-deck .ds-svg .c17-top { stroke: var(--ds-accent); stroke-width: 2.5; }
+.ds-deck .ds-svg .c17-gone { fill: none; stroke: var(--ds-muted); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.ds-deck .ds-svg .c17-gonet { fill: var(--ds-muted); font-weight: 400; }
+.ds-deck .ds-svg .c17-cell { fill: var(--ds-bg); stroke: var(--ds-link); stroke-width: 1.2; }
+.ds-deck .ds-svg .c17-ah { fill: var(--ds-muted); }
+.ds-deck .ds-svg .c17-rep { stroke: var(--ds-accent); stroke-width: 2; stroke-dasharray: 4 3; }
+.ds-deck .ds-svg .c17-found { fill: var(--ds-hot); stroke: var(--ds-good); stroke-width: 3; }
+.ds-deck .ds-deck__slide pre.c17-con { border-style: dashed; background: var(--ds-surface-strong); font-size: 13px; line-height: 1.4; white-space: pre-wrap; }
+.ds-deck .ds-deck__slide pre.c17-con.c17-sm { font-size: 12px; white-space: pre; }
+.ds-deck .ds-deck__slide pre.c17-sm { font-size: 12.5px; line-height: 1.4; }
+.ds-deck .ds-deck__slide pre.c17-xs { font-size: 11.5px; line-height: 1.35; }
+.ds-deck .ds-deck__slide pre.c17-big { font-size: 15px; line-height: 1.5; }
+.ds-deck .c17-e { color: var(--ds-bad); font-weight: 700; }
+.ds-deck .c17-w { padding: 0 3px; border-radius: 4px; background: var(--ds-hot); font-weight: 700; }
+.ds-deck .c17-n { color: var(--ds-muted); font-weight: 700; }
+.ds-deck .c17-ok { color: var(--ds-good); font-weight: 700; }
+.ds-deck .c17-no { color: var(--ds-bad); font-weight: 700; }
+.ds-deck .c17-lbl { margin: 0 0 3px; color: var(--ds-muted); font-size: 12.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.ds-deck .c17-lbl code { text-transform: none; letter-spacing: 0; }
+.ds-deck .c17-gap { margin-top: 10px; }
+.ds-deck .c17-fig { display: flex; justify-content: center; margin: 6px 0 4px; }
+.ds-deck .c17-fig svg { width: 100%; height: auto; }
+.ds-deck .c17-steps .ds-deck__step { text-align: center; }
+.ds-deck .c17-steps .ds-deck__step svg { display: block; margin: 0 auto; width: 100%; height: auto; }
+.ds-deck .ds-deck__card.c17-c { padding: 9px 12px; font-size: 15px; }
+.ds-deck .ds-deck__card.c17-c pre { margin-top: 6px; padding: 6px 8px; font-size: 12.5px; }
+.ds-deck .c17-two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.ds-deck .c17-two2 { grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr); }
+.ds-deck .c17-two3 { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); }
+.ds-deck .c17-trace pre.ds-trace__code { font-size: 12px; line-height: 1.35; }
+.ds-deck .c17-side { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.ds-deck .c17-side > pre.ds-trace__code { grid-row: span 2; }
+.ds-deck .c17-tw { grid-template-columns: minmax(0, 1.45fr) minmax(0, .85fr); }
+.ds-deck .c17-wide { grid-template-columns: minmax(0, 1fr); }
+.ds-deck .c17-wide > .ds-trace__col { display: grid; grid-template-columns: minmax(0, .62fr) minmax(0, 1.38fr); align-items: start; }
+.ds-deck .c17-wide .ds-trace__out pre { font-size: 12px; }
+.ds-deck .c17-trace .ds-deck__stepnote { text-align: center; }
+.ds-deck .c17-trace .ds-deck__step svg { width: 100%; height: auto; }
+.ds-deck .c17-tbl td:first-child { white-space: nowrap; }
+.ds-deck .c17-tbl td, .ds-deck .c17-tbl th { padding-top: 5px; padding-bottom: 5px; }
+</style>
+
+<div class="ds-deck" id="ds-deck" lang="en">
+  <div class="ds-deck__screen" id="ds-deck-screen" tabindex="0" aria-roledescription="slide deck" aria-label="Week 17: Scope, Lifetime, and Program Memory Layout slides">
+    <div class="ds-deck__stage" id="ds-deck-stage">
+      <div class="ds-deck__progress" aria-hidden="true"><span id="ds-deck-progress"></span></div>
+
+      <div class="ds-deck__viewport" aria-live="polite">
+
+        <!-- ============ TITLE ============ -->
+        <section class="ds-deck__slide ds-deck__slide--title" data-title="Week 17: Scope, Lifetime, and Program Memory Layout" data-section="">
+          <h1>Week 17: Scope, Lifetime, and Program Memory Layout</h1>
+          <div class="ds-deck__subtitle">Programming with C</div>
+          <div class="ds-deck__agenda" aria-label="Contents of the week">
+            <span>Scope</span><span>Shadowing</span><span>Storage duration</span><span>static locals</span>
+            <span>The memory map</span><span>The call stack</span><span>Global state</span>
+          </div>
+          <small>Sercan KÜLCÜ · Giresun University</small>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Learning Outcomes" data-section="Introduction">
+          <p class="ds-deck__kicker">Introduction</p>
+          <h2>Learning Outcomes</h2>
+          <div class="ds-deck__grid ds-deck__grid--2">
+            <div class="ds-deck__card"><strong>Scope and duration</strong><p>Distinguish scope from storage duration and give an example where they differ.</p></div>
+            <div class="ds-deck__card"><strong>static locals</strong><p>Explain what a <code>static</code> local is and when it is the right tool.</p></div>
+            <div class="ds-deck__card"><strong>Memory regions</strong><p>Name the six regions of a running program's memory and say what lives in each.</p></div>
+            <div class="ds-deck__card"><strong>Stack frames</strong><p>Describe a stack frame and explain why locals do not survive a return.</p></div>
+            <div class="ds-deck__card"><strong>Memory map</strong><p>Write a program that prints its own memory map.</p></div>
+            <div class="ds-deck__card"><strong>Code</strong><p>This week's programs and experiments: the <a href="https://github.com/sercankulcu/programming-with-c/tree/main/week17_scope_lifetime_and_program_memory_layout">week17 folder</a> (with a Makefile).</p></div>
+          </div>
+        </section>
+
+        <!-- ============ SCOPE ============ -->
+        <section class="ds-deck__slide" data-title="Four Kinds of Scope" data-section="Scope">
+          <p class="ds-deck__kicker">Scope</p>
+          <h2>Scope: Where a Name Is Visible</h2>
+          <p>Two questions get confused constantly: where a name can be <strong>seen</strong>, and how long the object it names <strong>exists</strong>. C answers them separately. The first is <strong>scope</strong>.</p>
+          <table class="ds-deck__table c17-tbl">
+            <thead><tr><th>Scope</th><th>Extent</th><th>Introduced by</th></tr></thead>
+            <tbody>
+              <tr><td>Block</td><td>From the declaration to the closing brace</td><td>Any declaration inside <code>{ }</code></td></tr>
+              <tr><td>Function</td><td>The whole function body</td><td>Only labels, for <code>goto</code></td></tr>
+              <tr><td>File</td><td>From the declaration to the end of the file</td><td>Declarations outside any function</td></tr>
+              <tr><td>Function prototype</td><td>Within the parameter list</td><td>Parameter names in a declaration</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Block Scope in Code" data-section="Scope">
+          <p class="ds-deck__kicker">Scope</p>
+          <h2>Nested Scopes</h2>
+<pre class="c17-sm"><span class="kw">int</span> global = 1;              <span class="cm">/* file scope: visible below, in this file */</span>
+
+<span class="kw">void</span> demo(<span class="kw">void</span>)
+{
+    <span class="kw">int</span> local = 2;           <span class="cm">/* block scope: this function only */</span>
+
+    {
+        <span class="kw">int</span> inner = 3;       <span class="cm">/* block scope: these braces only  */</span>
+        printf("%d\n", inner);
+    }
+    <span class="cm">/* inner does not exist here */</span>
+}</pre>
+          <div class="ds-deck__two c17-two3 c17-gap">
+            <div class="c17-fig"><svg class="ds-svg" viewBox="0 0 380 250" role="img" aria-label="Nested scopes: the file scope contains the function block, which contains the inner block" style="max-width:380px"><rect class="box-empty" x="4" y="4" width="372" height="242" rx="12"/><text class="txt" x="18" y="26" text-anchor="start">file scope</text><text class="lbl c17-mono" x="18" y="46" text-anchor="start">global</text><rect class="box" x="28" y="62" width="334" height="170" rx="10"/><text class="txt" x="42" y="84" text-anchor="start">block scope: demo()</text><text class="lbl c17-mono" x="42" y="104" text-anchor="start">global, local</text><rect class="box c17-hot" x="52" y="120" width="296" height="96" rx="8"/><text class="txt" x="66" y="142" text-anchor="start">block scope: inner braces</text><text class="lbl c17-mono c17-acc" x="66" y="164" text-anchor="start">global, local, inner</text><text class="lbl" x="66" y="196" text-anchor="start">↑ visible here</text></svg></div>
+            <ul class="ds-deck__small">
+              <li>Each name is visible from its declaration to the end of the enclosing block or file.</li>
+              <li>Declare names in the <strong>smallest scope that works</strong>.</li>
+              <li>A variable visible only where it is used cannot be read or written by accident elsewhere, and the reader does not have to search for other uses.</li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Shadowing" data-section="Scope">
+          <p class="ds-deck__kicker">Scope</p>
+          <h2>Shadowing</h2>
+          <div class="ds-deck__two c17-two2">
+            <div>
+              <p class="c17-lbl">shadow.c, lines 3–9 (<code>main</code> calls <code>demo</code>)</p>
+<pre class="c17-sm"><span class="kw">int</span> count = 10;
+
+<span class="kw">void</span> demo(<span class="kw">void</span>)
+{
+    <span class="kw">int</span> count = 20;          <span class="cm">/* shadows the file-scope count */</span>
+    printf("%d\n", count);   <span class="cm">/* 20 - the inner one wins      */</span>
+}</pre>
+            </div>
+            <div>
+              <p class="c17-lbl">Output</p>
+<pre class="c17-con">20</pre>
+            </div>
+          </div>
+          <p class="c17-lbl c17-gap">clang -Wshadow</p>
+<pre class="c17-con">shadow.c:7:9: <span class="c17-w">warning</span>: declaration shadows a variable in the global scope [-Wshadow]
+    7 |     int count = 20;          /* shadows the file-scope count */
+      |         ^
+shadow.c:3:5: <span class="c17-n">note</span>: previous declaration is here
+    3 | int count = 10;
+      |     ^</pre>
+          <ul class="ds-deck__small c17-gap">
+            <li>An inner declaration <strong>hides</strong> an outer one of the same name. Legal, occasionally intentional, far more often an accident.</li>
+            <li><code>-Wshadow</code> is <strong>not</strong> in <code>-Wall</code> or <code>-Wextra</code>. Add it to your standard command line.</li>
+          </ul>
+          <p class="ds-deck__foot">GCC: <code>warning: declaration of 'count' shadows a global declaration [-Wshadow]</code></p>
+        </section>
+
+        <!-- ============ STORAGE DURATION ============ -->
+        <section class="ds-deck__slide" data-title="Four Storage Durations" data-section="Storage Duration">
+          <p class="ds-deck__kicker">Storage Duration</p>
+          <h2>Storage Duration: How Long an Object Lives</h2>
+          <table class="ds-deck__table c17-tbl">
+            <thead><tr><th>Duration</th><th>Lives</th><th>Declared as</th></tr></thead>
+            <tbody>
+              <tr><td>Automatic</td><td>From entry to its block until exit</td><td>A plain local variable</td></tr>
+              <tr><td>Static</td><td>The whole program run</td><td><code>static</code>, or any file-scope variable</td></tr>
+              <tr><td>Allocated</td><td>From <code>malloc</code> until <code>free</code></td><td>Week 19</td></tr>
+              <tr><td>Thread</td><td>The lifetime of one thread</td><td><code>_Thread_local</code>, week 41</td></tr>
+            </tbody>
+          </table>
+          <div class="ds-deck__callout"><b>Scope and duration are independent.</b> A <code>static</code> local has <b>block scope</b> (only its function can name it) and <b>static duration</b> (it exists for the whole run and keeps its value between calls).</div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="A static Local: Code Trace" data-section="Storage Duration">
+          <p class="ds-deck__kicker">Storage Duration · Step through the code</p>
+          <h2>A <code>static</code> Local Keeps Its Value</h2>
+          <div class="ds-trace c17-trace c17-side">
+            <div class="ds-deck__steps">
+              <div class="ds-deck__step" data-line="5" data-vars="calls=0" data-stack="" data-out=""><p class="ds-deck__stepnote">Before <code>main</code> runs, <code>calls</code> already exists and holds 0. Its initializer ran once, at program start.</p></div>
+              <div class="ds-deck__step" data-line="12,6" data-vars="calls=1" data-stack="main() | counter()" data-out=""><p class="ds-deck__stepnote">First call. Line 5 is <b>not</b> executed again; <code>calls++</code> makes it 1.</p></div>
+              <div class="ds-deck__step" data-line="7" data-vars="calls=1" data-stack="main() | counter()" data-out="call number 1\n"><p class="ds-deck__stepnote">The function returns. Its frame is gone, but <code>calls</code> was never in the frame.</p></div>
+              <div class="ds-deck__step" data-line="13,6" data-vars="calls=2" data-stack="main() | counter()" data-out="call number 1\n"><p class="ds-deck__stepnote">Second call: <code>calls</code> still holds 1 from last time and becomes 2.</p></div>
+              <div class="ds-deck__step" data-line="7" data-vars="calls=2" data-stack="main() | counter()" data-out="call number 1\ncall number 2\n"><p class="ds-deck__stepnote">An automatic local would have started from scratch on every call.</p></div>
+              <div class="ds-deck__step" data-line="14,7" data-vars="calls=3" data-stack="main() | counter()" data-out="call number 1\ncall number 2\ncall number 3\n"><p class="ds-deck__stepnote">Third call: 3. Only <code>counter</code> can name <code>calls</code>, yet it lives as long as the program.</p></div>
+              <div class="ds-deck__step" data-line="15" data-vars="calls=3" data-stack="main()" data-out="call number 1\ncall number 2\ncall number 3\n"><p class="ds-deck__stepnote"><code>main</code> returns. Block scope, static duration.</p></div>
+            </div>
+<pre class="ds-trace__code"><span class="kw">#include</span> &lt;stdio.h&gt;
+
+<span class="kw">void</span> counter(<span class="kw">void</span>)
+{
+    <span class="kw">static</span> <span class="kw">int</span> calls = 0;
+    calls++;
+    printf("call number %d\n", calls);
+}
+
+<span class="kw">int</span> main(<span class="kw">void</span>)
+{
+    counter();
+    counter();
+    counter();
+    <span class="kw">return</span> 0;
+}</pre>
+            <div class="ds-trace__col">
+              <div class="ds-trace__vars"></div><div class="ds-trace__stack"></div><div class="ds-trace__out"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Two Guarantees and a Cost" data-section="Storage Duration">
+          <p class="ds-deck__kicker">Storage Duration</p>
+          <h2>Two Guarantees and a Cost</h2>
+          <div class="ds-deck__grid ds-deck__grid--3 ds-deck__grid--roomy">
+            <div class="ds-deck__card"><span class="ds-deck__tag">Guarantee</span><strong>Initialized once, before <code>main</code></strong>A <code>static</code> variable's initializer must be a constant expression. It does not run at the first call.</div>
+            <div class="ds-deck__card"><span class="ds-deck__tag">Guarantee</span><strong>Zero without an initializer</strong>Any static object without an initializer is <b>zero-initialized</b>. An automatic variable contains garbage.</div>
+            <div class="ds-deck__card"><span class="ds-deck__tag">Cost</span><strong>No longer reentrant</strong>Two threads calling the function share the variable, and so do two nested calls. <code>strtok</code> (week 14) is the library's example.</div>
+          </div>
+          <div class="ds-deck__callout"><b>When it is right:</b> a counter or cache private to one function. File-scope visibility would expose it unnecessarily.</div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="static at File Scope" data-section="Storage Duration">
+          <p class="ds-deck__kicker">Storage Duration</p>
+          <h2><code>static</code> at File Scope Means Something Else</h2>
+<pre class="c17-big"><span class="kw">static</span> <span class="kw">int</span> helper_count;         <span class="cm">/* not visible to other .c files */</span>
+<span class="kw">static</span> <span class="kw">void</span> helper(<span class="kw">void</span>) { … }   <span class="cm">/* likewise */</span></pre>
+          <ul class="c17-gap">
+            <li>A file-scope object already has static duration; <code>static</code> cannot add to that.</li>
+            <li>Applied to a file-scope name, <code>static</code> restricts <strong>linkage</strong>: the name cannot be referenced from another translation unit.</li>
+            <li>That is week 28's subject, and it is the basis of information hiding in C.</li>
+          </ul>
+          <table class="ds-deck__table c17-tbl c17-gap">
+            <thead><tr><th>Where</th><th><code>static</code> changes</th></tr></thead>
+            <tbody>
+              <tr><td>Inside a function</td><td>Storage duration: automatic → static</td></tr>
+              <tr><td>At file scope</td><td>Linkage: visible to other files → this file only</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <!-- ============ THE MEMORY MAP ============ -->
+        <section class="ds-deck__slide" data-title="The Memory Map" data-section="The Memory Map">
+          <p class="ds-deck__kicker">The Memory Map · Step by step</p>
+          <h2>The Memory Map of a Running Program</h2>
+          <p class="ds-deck__small">When the operating system loads your executable, it lays out several distinct regions. Every object you have declared so far lives in one of them.</p>
+          <div class="ds-deck__steps c17-steps">
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 750 352" role="img" aria-label="Memory regions of a running program, from high addresses at the top to low addresses at the bottom: command line and environment, stack, unused gap, heap, .bss, .data, .rodata, .text" style="max-width:620px"><rect class="box-empty" x="120" y="6" width="360" height="28" rx="8"/><text class="lbl" x="300" y="25" text-anchor="middle">command line, environment</text><rect class="box c17-dim" x="120" y="40" width="360" height="40" rx="8"/><text class="txt c17-mono" x="134" y="65" text-anchor="start">stack ↓</text><text class="lbl" x="468" y="65" text-anchor="end">locals, parameters, return addresses</text><path class="grid" d="M120 104 L480 104"/><text class="lbl" x="300" y="100" text-anchor="middle">unused gap</text><path class="axis" d="M190.0 86 L190.0 104"/><polygon class="c17-ah" points="190.0,110 185.5,102 194.5,102"/><path class="axis" d="M410.0 122 L410.0 104"/><polygon class="c17-ah" points="410.0,98 405.5,106 414.5,106"/><rect class="box c17-dim" x="120" y="128" width="360" height="40" rx="8"/><text class="txt c17-mono" x="134" y="153" text-anchor="start">heap ↑</text><text class="lbl" x="468" y="153" text-anchor="end">blocks from malloc (week 19)</text><rect class="box c17-dim" x="120" y="172" width="360" height="40" rx="8"/><text class="txt c17-mono" x="134" y="197" text-anchor="start">.bss</text><text class="lbl" x="468" y="197" text-anchor="end">statics initialized to zero</text><rect class="box c17-dim" x="120" y="216" width="360" height="40" rx="8"/><text class="txt c17-mono" x="134" y="241" text-anchor="start">.data</text><text class="lbl" x="468" y="241" text-anchor="end">statics with a non-zero initializer</text><rect class="box c17-dim" x="120" y="260" width="360" height="40" rx="8"/><text class="txt c17-mono" x="134" y="285" text-anchor="start">.rodata</text><text class="lbl" x="468" y="285" text-anchor="end">string literals, const data</text><rect class="box c17-hot" x="120" y="304" width="360" height="40" rx="8"/><text class="txt c17-mono" x="134" y="329" text-anchor="start">.text</text><text class="lbl" x="468" y="329" text-anchor="end">machine code</text><text class="lbl c17-mono c17-acc" x="496" y="329" text-anchor="start">main(), square()</text><text class="lbl" x="10" y="22" text-anchor="start">high addresses</text><text class="lbl" x="10" y="338" text-anchor="start">low addresses</text><path class="axis" d="M50 320 L50 40"/><polygon class="c17-ah" points="50,32 45.5,40 54.5,40"/></svg><p class="ds-deck__stepnote"><b>.text</b>: the machine code of every function. Read-only; it lives for the whole run.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 750 352" role="img" aria-label="Memory regions of a running program, from high addresses at the top to low addresses at the bottom: command line and environment, stack, unused gap, heap, .bss, .data, .rodata, .text" style="max-width:620px"><rect class="box-empty" x="120" y="6" width="360" height="28" rx="8"/><text class="lbl" x="300" y="25" text-anchor="middle">command line, environment</text><rect class="box c17-dim" x="120" y="40" width="360" height="40" rx="8"/><text class="txt c17-mono" x="134" y="65" text-anchor="start">stack ↓</text><text class="lbl" x="468" y="65" text-anchor="end">locals, parameters, return addresses</text><path class="grid" d="M120 104 L480 104"/><text class="lbl" x="300" y="100" text-anchor="middle">unused gap</text><path class="axis" d="M190.0 86 L190.0 104"/><polygon class="c17-ah" points="190.0,110 185.5,102 194.5,102"/><path class="axis" d="M410.0 122 L410.0 104"/><polygon class="c17-ah" points="410.0,98 405.5,106 414.5,106"/><rect class="box c17-dim" x="120" y="128" width="360" height="40" rx="8"/><text class="txt c17-mono" x="134" y="153" text-anchor="start">heap ↑</text><text class="lbl" x="468" y="153" text-anchor="end">blocks from malloc (week 19)</text><rect class="box c17-dim" x="120" y="172" width="360" height="40" rx="8"/><text class="txt c17-mono" x="134" y="197" text-anchor="start">.bss</text><text class="lbl" x="468" y="197" text-anchor="end">statics initialized to zero</text><rect class="box c17-dim" x="120" y="216" width="360" height="40" rx="8"/><text class="txt c17-mono" x="134" y="241" text-anchor="start">.data</text><text class="lbl" x="468" y="241" text-anchor="end">statics with a non-zero initializer</text><rect class="box c17-hot" x="120" y="260" width="360" height="40" rx="8"/><text class="txt c17-mono" x="134" y="285" text-anchor="start">.rodata</text><text class="lbl" x="468" y="285" text-anchor="end">string literals, const data</text><text class="lbl c17-mono c17-acc" x="496" y="285" text-anchor="start">"hi"</text><rect class="box" x="120" y="304" width="360" height="40" rx="8"/><text class="txt c17-mono" x="134" y="329" text-anchor="start">.text</text><text class="lbl" x="468" y="329" text-anchor="end">machine code</text><text class="lbl c17-mono" x="496" y="329" text-anchor="start">main(), square()</text><text class="lbl" x="10" y="22" text-anchor="start">high addresses</text><text class="lbl" x="10" y="338" text-anchor="start">low addresses</text><path class="axis" d="M50 320 L50 40"/><polygon class="c17-ah" points="50,32 45.5,40 54.5,40"/></svg><p class="ds-deck__stepnote"><b>.rodata</b>: string literals and <code>const</code> data. The hardware marks it read-only.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 750 352" role="img" aria-label="Memory regions of a running program, from high addresses at the top to low addresses at the bottom: command line and environment, stack, unused gap, heap, .bss, .data, .rodata, .text" style="max-width:620px"><rect class="box-empty" x="120" y="6" width="360" height="28" rx="8"/><text class="lbl" x="300" y="25" text-anchor="middle">command line, environment</text><rect class="box c17-dim" x="120" y="40" width="360" height="40" rx="8"/><text class="txt c17-mono" x="134" y="65" text-anchor="start">stack ↓</text><text class="lbl" x="468" y="65" text-anchor="end">locals, parameters, return addresses</text><path class="grid" d="M120 104 L480 104"/><text class="lbl" x="300" y="100" text-anchor="middle">unused gap</text><path class="axis" d="M190.0 86 L190.0 104"/><polygon class="c17-ah" points="190.0,110 185.5,102 194.5,102"/><path class="axis" d="M410.0 122 L410.0 104"/><polygon class="c17-ah" points="410.0,98 405.5,106 414.5,106"/><rect class="box c17-dim" x="120" y="128" width="360" height="40" rx="8"/><text class="txt c17-mono" x="134" y="153" text-anchor="start">heap ↑</text><text class="lbl" x="468" y="153" text-anchor="end">blocks from malloc (week 19)</text><rect class="box c17-dim" x="120" y="172" width="360" height="40" rx="8"/><text class="txt c17-mono" x="134" y="197" text-anchor="start">.bss</text><text class="lbl" x="468" y="197" text-anchor="end">statics initialized to zero</text><rect class="box c17-hot" x="120" y="216" width="360" height="40" rx="8"/><text class="txt c17-mono" x="134" y="241" text-anchor="start">.data</text><text class="lbl" x="468" y="241" text-anchor="end">statics with a non-zero initializer</text><text class="lbl c17-mono c17-acc" x="496" y="241" text-anchor="start">int counter = 3;</text><rect class="box" x="120" y="260" width="360" height="40" rx="8"/><text class="txt c17-mono" x="134" y="285" text-anchor="start">.rodata</text><text class="lbl" x="468" y="285" text-anchor="end">string literals, const data</text><text class="lbl c17-mono" x="496" y="285" text-anchor="start">"hi"</text><rect class="box" x="120" y="304" width="360" height="40" rx="8"/><text class="txt c17-mono" x="134" y="329" text-anchor="start">.text</text><text class="lbl" x="468" y="329" text-anchor="end">machine code</text><text class="lbl c17-mono" x="496" y="329" text-anchor="start">main(), square()</text><text class="lbl" x="10" y="22" text-anchor="start">high addresses</text><text class="lbl" x="10" y="338" text-anchor="start">low addresses</text><path class="axis" d="M50 320 L50 40"/><polygon class="c17-ah" points="50,32 45.5,40 54.5,40"/></svg><p class="ds-deck__stepnote"><b>.data</b>: statics with a non-zero initializer. Writable; the initial values are stored in the executable.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 750 352" role="img" aria-label="Memory regions of a running program, from high addresses at the top to low addresses at the bottom: command line and environment, stack, unused gap, heap, .bss, .data, .rodata, .text" style="max-width:620px"><rect class="box-empty" x="120" y="6" width="360" height="28" rx="8"/><text class="lbl" x="300" y="25" text-anchor="middle">command line, environment</text><rect class="box c17-dim" x="120" y="40" width="360" height="40" rx="8"/><text class="txt c17-mono" x="134" y="65" text-anchor="start">stack ↓</text><text class="lbl" x="468" y="65" text-anchor="end">locals, parameters, return addresses</text><path class="grid" d="M120 104 L480 104"/><text class="lbl" x="300" y="100" text-anchor="middle">unused gap</text><path class="axis" d="M190.0 86 L190.0 104"/><polygon class="c17-ah" points="190.0,110 185.5,102 194.5,102"/><path class="axis" d="M410.0 122 L410.0 104"/><polygon class="c17-ah" points="410.0,98 405.5,106 414.5,106"/><rect class="box c17-dim" x="120" y="128" width="360" height="40" rx="8"/><text class="txt c17-mono" x="134" y="153" text-anchor="start">heap ↑</text><text class="lbl" x="468" y="153" text-anchor="end">blocks from malloc (week 19)</text><rect class="box c17-hot" x="120" y="172" width="360" height="40" rx="8"/><text class="txt c17-mono" x="134" y="197" text-anchor="start">.bss</text><text class="lbl" x="468" y="197" text-anchor="end">statics initialized to zero</text><text class="lbl c17-mono c17-acc" x="496" y="197" text-anchor="start">int total;  static int calls;</text><rect class="box" x="120" y="216" width="360" height="40" rx="8"/><text class="txt c17-mono" x="134" y="241" text-anchor="start">.data</text><text class="lbl" x="468" y="241" text-anchor="end">statics with a non-zero initializer</text><text class="lbl c17-mono" x="496" y="241" text-anchor="start">int counter = 3;</text><rect class="box" x="120" y="260" width="360" height="40" rx="8"/><text class="txt c17-mono" x="134" y="285" text-anchor="start">.rodata</text><text class="lbl" x="468" y="285" text-anchor="end">string literals, const data</text><text class="lbl c17-mono" x="496" y="285" text-anchor="start">"hi"</text><rect class="box" x="120" y="304" width="360" height="40" rx="8"/><text class="txt c17-mono" x="134" y="329" text-anchor="start">.text</text><text class="lbl" x="468" y="329" text-anchor="end">machine code</text><text class="lbl c17-mono" x="496" y="329" text-anchor="start">main(), square()</text><text class="lbl" x="10" y="22" text-anchor="start">high addresses</text><text class="lbl" x="10" y="338" text-anchor="start">low addresses</text><path class="axis" d="M50 320 L50 40"/><polygon class="c17-ah" points="50,32 45.5,40 54.5,40"/></svg><p class="ds-deck__stepnote"><b>.bss</b>: statics initialized to zero, including a <code>static</code> local without an initializer.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 750 352" role="img" aria-label="Memory regions of a running program, from high addresses at the top to low addresses at the bottom: command line and environment, stack, unused gap, heap, .bss, .data, .rodata, .text" style="max-width:620px"><rect class="box-empty" x="120" y="6" width="360" height="28" rx="8"/><text class="lbl" x="300" y="25" text-anchor="middle">command line, environment</text><rect class="box c17-dim" x="120" y="40" width="360" height="40" rx="8"/><text class="txt c17-mono" x="134" y="65" text-anchor="start">stack ↓</text><text class="lbl" x="468" y="65" text-anchor="end">locals, parameters, return addresses</text><path class="grid" d="M120 104 L480 104"/><text class="lbl" x="300" y="100" text-anchor="middle">unused gap</text><path class="axis" d="M190.0 86 L190.0 104"/><polygon class="c17-ah" points="190.0,110 185.5,102 194.5,102"/><path class="axis" d="M410.0 122 L410.0 104"/><polygon class="c17-ah" points="410.0,98 405.5,106 414.5,106"/><rect class="box c17-hot" x="120" y="128" width="360" height="40" rx="8"/><text class="txt c17-mono" x="134" y="153" text-anchor="start">heap ↑</text><text class="lbl" x="468" y="153" text-anchor="end">blocks from malloc (week 19)</text><text class="lbl c17-mono c17-acc" x="496" y="153" text-anchor="start">malloc(sizeof *p)</text><rect class="box" x="120" y="172" width="360" height="40" rx="8"/><text class="txt c17-mono" x="134" y="197" text-anchor="start">.bss</text><text class="lbl" x="468" y="197" text-anchor="end">statics initialized to zero</text><text class="lbl c17-mono" x="496" y="197" text-anchor="start">int total;  static int calls;</text><rect class="box" x="120" y="216" width="360" height="40" rx="8"/><text class="txt c17-mono" x="134" y="241" text-anchor="start">.data</text><text class="lbl" x="468" y="241" text-anchor="end">statics with a non-zero initializer</text><text class="lbl c17-mono" x="496" y="241" text-anchor="start">int counter = 3;</text><rect class="box" x="120" y="260" width="360" height="40" rx="8"/><text class="txt c17-mono" x="134" y="285" text-anchor="start">.rodata</text><text class="lbl" x="468" y="285" text-anchor="end">string literals, const data</text><text class="lbl c17-mono" x="496" y="285" text-anchor="start">"hi"</text><rect class="box" x="120" y="304" width="360" height="40" rx="8"/><text class="txt c17-mono" x="134" y="329" text-anchor="start">.text</text><text class="lbl" x="468" y="329" text-anchor="end">machine code</text><text class="lbl c17-mono" x="496" y="329" text-anchor="start">main(), square()</text><text class="lbl" x="10" y="22" text-anchor="start">high addresses</text><text class="lbl" x="10" y="338" text-anchor="start">low addresses</text><path class="axis" d="M50 320 L50 40"/><polygon class="c17-ah" points="50,32 45.5,40 54.5,40"/></svg><p class="ds-deck__stepnote"><b>Heap</b>: blocks from <code>malloc</code>, alive until <code>free</code>. It grows upward. Week 19.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 750 352" role="img" aria-label="Memory regions of a running program, from high addresses at the top to low addresses at the bottom: command line and environment, stack, unused gap, heap, .bss, .data, .rodata, .text" style="max-width:620px"><rect class="box-empty" x="120" y="6" width="360" height="28" rx="8"/><text class="lbl" x="300" y="25" text-anchor="middle">command line, environment</text><rect class="box c17-hot" x="120" y="40" width="360" height="40" rx="8"/><text class="txt c17-mono" x="134" y="65" text-anchor="start">stack ↓</text><text class="lbl" x="468" y="65" text-anchor="end">locals, parameters, return addresses</text><text class="lbl c17-mono c17-acc" x="496" y="65" text-anchor="start">int a = 4;  int *p;</text><path class="grid" d="M120 104 L480 104"/><text class="lbl" x="300" y="100" text-anchor="middle">unused gap</text><path class="axis" d="M190.0 86 L190.0 104"/><polygon class="c17-ah" points="190.0,110 185.5,102 194.5,102"/><path class="axis" d="M410.0 122 L410.0 104"/><polygon class="c17-ah" points="410.0,98 405.5,106 414.5,106"/><rect class="box" x="120" y="128" width="360" height="40" rx="8"/><text class="txt c17-mono" x="134" y="153" text-anchor="start">heap ↑</text><text class="lbl" x="468" y="153" text-anchor="end">blocks from malloc (week 19)</text><text class="lbl c17-mono" x="496" y="153" text-anchor="start">malloc(sizeof *p)</text><rect class="box" x="120" y="172" width="360" height="40" rx="8"/><text class="txt c17-mono" x="134" y="197" text-anchor="start">.bss</text><text class="lbl" x="468" y="197" text-anchor="end">statics initialized to zero</text><text class="lbl c17-mono" x="496" y="197" text-anchor="start">int total;  static int calls;</text><rect class="box" x="120" y="216" width="360" height="40" rx="8"/><text class="txt c17-mono" x="134" y="241" text-anchor="start">.data</text><text class="lbl" x="468" y="241" text-anchor="end">statics with a non-zero initializer</text><text class="lbl c17-mono" x="496" y="241" text-anchor="start">int counter = 3;</text><rect class="box" x="120" y="260" width="360" height="40" rx="8"/><text class="txt c17-mono" x="134" y="285" text-anchor="start">.rodata</text><text class="lbl" x="468" y="285" text-anchor="end">string literals, const data</text><text class="lbl c17-mono" x="496" y="285" text-anchor="start">"hi"</text><rect class="box" x="120" y="304" width="360" height="40" rx="8"/><text class="txt c17-mono" x="134" y="329" text-anchor="start">.text</text><text class="lbl" x="468" y="329" text-anchor="end">machine code</text><text class="lbl c17-mono" x="496" y="329" text-anchor="start">main(), square()</text><text class="lbl" x="10" y="22" text-anchor="start">high addresses</text><text class="lbl" x="10" y="338" text-anchor="start">low addresses</text><path class="axis" d="M50 320 L50 40"/><polygon class="c17-ah" points="50,32 45.5,40 54.5,40"/></svg><p class="ds-deck__stepnote"><b>Stack</b>: locals, parameters, return addresses. It grows downward, toward the heap.</p></div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Six Regions" data-section="The Memory Map">
+          <p class="ds-deck__kicker">The Memory Map</p>
+          <h2>Six Regions</h2>
+          <table class="ds-deck__table c17-tbl">
+            <thead><tr><th>Region</th><th>Holds</th><th>Writable</th><th>Lifetime</th></tr></thead>
+            <tbody>
+              <tr><td><code>.text</code></td><td>Machine code</td><td>No</td><td>Whole run</td></tr>
+              <tr><td><code>.rodata</code></td><td>String literals, <code>const</code> data</td><td>No</td><td>Whole run</td></tr>
+              <tr><td><code>.data</code></td><td>Statics with a non-zero initializer</td><td>Yes</td><td>Whole run</td></tr>
+              <tr><td><code>.bss</code></td><td>Statics initialized to zero</td><td>Yes</td><td>Whole run</td></tr>
+              <tr><td>Heap</td><td><code>malloc</code>'d blocks</td><td>Yes</td><td>Until <code>free</code></td></tr>
+              <tr><td>Stack</td><td>Locals, parameters, return addresses</td><td>Yes</td><td>Until the function returns</td></tr>
+            </tbody>
+          </table>
+          <div class="ds-deck__grid ds-deck__grid--2 c17-gap">
+            <div class="ds-deck__card c17-c"><strong><code>.bss</code> stores only a size</strong>Zeroed statics are not in the executable file. The loader zeroes that much memory at startup, so a ten-megabyte zeroed array leaves the file tiny.</div>
+            <div class="ds-deck__card c17-c"><strong>Week 14's crash, explained</strong>A string literal lives in <code>.rodata</code>. Writing there is refused by the memory management unit, not by C.</div>
+          </div>
+        </section>
+
+        <!-- ============ THE CALL STACK ============ -->
+        <section class="ds-deck__slide" data-title="Stack Frames: Code Trace" data-section="The Call Stack">
+          <p class="ds-deck__kicker">The Call Stack · Step through the code</p>
+          <h2>Each Call Pushes a Frame</h2>
+          <div class="ds-trace ds-trace--top c17-trace c17-tw">
+            <div class="ds-deck__steps">
+              <div class="ds-deck__step" data-line="17" data-stack="main()" data-out=""><svg class="ds-svg" viewBox="0 0 640 113" role="img" aria-label="Stack frames of main, outer and inner" style="max-width:560px"><rect class="box c17-top" x="64" y="77" width="570" height="28" rx="8"/><text class="txt c17-mono" x="76" y="96" text-anchor="start">main()</text><text class="lbl" x="30" y="14" text-anchor="middle">top</text><text class="lbl" x="30" y="105" text-anchor="middle">bottom</text><path class="axis" d="M30 91 L30 28"/><polygon class="c17-ah" points="30,20 25.5,28 34.5,28"/></svg><p class="ds-deck__stepnote"><code>main</code> calls <code>outer</code>.</p></div>
+              <div class="ds-deck__step" data-line="11" data-stack="main() | outer()" data-out=""><svg class="ds-svg" viewBox="0 0 640 113" role="img" aria-label="Stack frames of main, outer and inner" style="max-width:560px"><rect class="box" x="64" y="77" width="570" height="28" rx="8"/><text class="txt c17-mono" x="76" y="96" text-anchor="start">main()</text><rect class="box c17-top" x="64" y="44" width="570" height="28" rx="8"/><text class="txt c17-mono" x="76" y="63" text-anchor="start">outer()</text><rect class="c17-hot" x="214" y="48" width="118" height="20" rx="5"/><text class="lbl c17-mono" x="273" y="63" text-anchor="middle">value = 21</text><text class="lbl" x="30" y="14" text-anchor="middle">top</text><text class="lbl" x="30" y="105" text-anchor="middle">bottom</text><path class="axis" d="M30 91 L30 28"/><polygon class="c17-ah" points="30,20 25.5,28 34.5,28"/></svg><p class="ds-deck__stepnote">A frame for <code>outer</code> is pushed; <code>value</code> lives in it.</p></div>
+              <div class="ds-deck__step" data-line="12,3" data-stack="main() | outer() | inner(21)" data-out=""><svg class="ds-svg" viewBox="0 0 640 113" role="img" aria-label="Stack frames of main, outer and inner" style="max-width:560px"><rect class="box" x="64" y="77" width="570" height="28" rx="8"/><text class="txt c17-mono" x="76" y="96" text-anchor="start">main()</text><rect class="box" x="64" y="44" width="570" height="28" rx="8"/><text class="txt c17-mono" x="76" y="63" text-anchor="start">outer()</text><rect class="c17-cell" x="214" y="48" width="118" height="20" rx="5"/><text class="lbl c17-mono" x="273" y="63" text-anchor="middle">value = 21</text><rect class="box c17-top" x="64" y="11" width="570" height="28" rx="8"/><text class="txt c17-mono" x="76" y="30" text-anchor="start">inner()</text><rect class="c17-hot" x="214" y="15" width="118" height="20" rx="5"/><text class="lbl c17-mono" x="273" y="30" text-anchor="middle">x = 21</text><text class="lbl" x="30" y="14" text-anchor="middle">top</text><text class="lbl" x="30" y="105" text-anchor="middle">bottom</text><path class="axis" d="M30 91 L30 28"/><polygon class="c17-ah" points="30,20 25.5,28 34.5,28"/></svg><p class="ds-deck__stepnote"><code>inner(value)</code>: a new frame sits above <code>outer</code>'s. The parameter <code>x</code> is a copy of 21.</p></div>
+              <div class="ds-deck__step" data-line="5" data-stack="main() | outer() | inner(21)" data-out=""><svg class="ds-svg" viewBox="0 0 640 113" role="img" aria-label="Stack frames of main, outer and inner" style="max-width:560px"><rect class="box" x="64" y="77" width="570" height="28" rx="8"/><text class="txt c17-mono" x="76" y="96" text-anchor="start">main()</text><rect class="box" x="64" y="44" width="570" height="28" rx="8"/><text class="txt c17-mono" x="76" y="63" text-anchor="start">outer()</text><rect class="c17-cell" x="214" y="48" width="118" height="20" rx="5"/><text class="lbl c17-mono" x="273" y="63" text-anchor="middle">value = 21</text><rect class="box c17-top" x="64" y="11" width="570" height="28" rx="8"/><text class="txt c17-mono" x="76" y="30" text-anchor="start">inner()</text><rect class="c17-cell" x="214" y="15" width="118" height="20" rx="5"/><text class="lbl c17-mono" x="273" y="30" text-anchor="middle">x = 21</text><rect class="c17-hot" x="340" y="15" width="118" height="20" rx="5"/><text class="lbl c17-mono" x="399" y="30" text-anchor="middle">local = 42</text><text class="lbl" x="30" y="14" text-anchor="middle">top</text><text class="lbl" x="30" y="105" text-anchor="middle">bottom</text><path class="axis" d="M30 91 L30 28"/><polygon class="c17-ah" points="30,20 25.5,28 34.5,28"/></svg><p class="ds-deck__stepnote"><code>local</code> also lives in <code>inner</code>'s frame.</p></div>
+              <div class="ds-deck__step" data-line="6" data-stack="main() | outer() | inner(21)" data-out="42\n"><svg class="ds-svg" viewBox="0 0 640 113" role="img" aria-label="Stack frames of main, outer and inner" style="max-width:560px"><rect class="box" x="64" y="77" width="570" height="28" rx="8"/><text class="txt c17-mono" x="76" y="96" text-anchor="start">main()</text><rect class="box" x="64" y="44" width="570" height="28" rx="8"/><text class="txt c17-mono" x="76" y="63" text-anchor="start">outer()</text><rect class="c17-cell" x="214" y="48" width="118" height="20" rx="5"/><text class="lbl c17-mono" x="273" y="63" text-anchor="middle">value = 21</text><rect class="box c17-top" x="64" y="11" width="570" height="28" rx="8"/><text class="txt c17-mono" x="76" y="30" text-anchor="start">inner()</text><rect class="c17-cell" x="214" y="15" width="118" height="20" rx="5"/><text class="lbl c17-mono" x="273" y="30" text-anchor="middle">x = 21</text><rect class="c17-cell" x="340" y="15" width="118" height="20" rx="5"/><text class="lbl c17-mono" x="399" y="30" text-anchor="middle">local = 42</text><text class="lbl" x="30" y="14" text-anchor="middle">top</text><text class="lbl" x="30" y="105" text-anchor="middle">bottom</text><path class="axis" d="M30 91 L30 28"/><polygon class="c17-ah" points="30,20 25.5,28 34.5,28"/></svg><p class="ds-deck__stepnote"><code>printf</code> prints 42.</p></div>
+              <div class="ds-deck__step" data-line="7" data-stack="main() | outer()" data-out="42\n"><svg class="ds-svg" viewBox="0 0 640 113" role="img" aria-label="Stack frames of main, outer and inner" style="max-width:560px"><rect class="box" x="64" y="77" width="570" height="28" rx="8"/><text class="txt c17-mono" x="76" y="96" text-anchor="start">main()</text><rect class="box c17-top" x="64" y="44" width="570" height="28" rx="8"/><text class="txt c17-mono" x="76" y="63" text-anchor="start">outer()</text><rect class="c17-cell" x="214" y="48" width="118" height="20" rx="5"/><text class="lbl c17-mono" x="273" y="63" text-anchor="middle">value = 21</text><rect class="c17-gone" x="64" y="11" width="570" height="28" rx="8"/><text class="txt c17-mono c17-gonet" x="76" y="30" text-anchor="start">inner()</text><text class="lbl c17-mono c17-gonet" x="273" y="30" text-anchor="middle">x = 21</text><text class="lbl c17-mono c17-gonet" x="399" y="30" text-anchor="middle">local = 42</text><text class="lbl" x="626" y="30" text-anchor="end">popped</text><text class="lbl" x="30" y="14" text-anchor="middle">top</text><text class="lbl" x="30" y="105" text-anchor="middle">bottom</text><path class="axis" d="M30 91 L30 28"/><polygon class="c17-ah" points="30,20 25.5,28 34.5,28"/></svg><p class="ds-deck__stepnote">The closing brace: <code>inner</code>'s frame is popped. <code>x</code> and <code>local</code> no longer exist.</p></div>
+              <div class="ds-deck__step" data-line="13" data-stack="main()" data-out="42\n"><svg class="ds-svg" viewBox="0 0 640 113" role="img" aria-label="Stack frames of main, outer and inner" style="max-width:560px"><rect class="box c17-top" x="64" y="77" width="570" height="28" rx="8"/><text class="txt c17-mono" x="76" y="96" text-anchor="start">main()</text><rect class="c17-gone" x="64" y="44" width="570" height="28" rx="8"/><text class="txt c17-mono c17-gonet" x="76" y="63" text-anchor="start">outer()</text><text class="lbl c17-mono c17-gonet" x="273" y="63" text-anchor="middle">value = 21</text><text class="lbl" x="626" y="63" text-anchor="end">popped</text><text class="lbl" x="30" y="14" text-anchor="middle">top</text><text class="lbl" x="30" y="105" text-anchor="middle">bottom</text><path class="axis" d="M30 91 L30 28"/><polygon class="c17-ah" points="30,20 25.5,28 34.5,28"/></svg><p class="ds-deck__stepnote"><code>outer</code> returns; its frame is popped too.</p></div>
+              <div class="ds-deck__step" data-line="18" data-stack="main()" data-out="42\n"><svg class="ds-svg" viewBox="0 0 640 113" role="img" aria-label="Stack frames of main, outer and inner" style="max-width:560px"><rect class="box c17-top" x="64" y="77" width="570" height="28" rx="8"/><text class="txt c17-mono" x="76" y="96" text-anchor="start">main()</text><text class="lbl" x="30" y="14" text-anchor="middle">top</text><text class="lbl" x="30" y="105" text-anchor="middle">bottom</text><path class="axis" d="M30 91 L30 28"/><polygon class="c17-ah" points="30,20 25.5,28 34.5,28"/></svg><p class="ds-deck__stepnote">Frames are pushed on a call and popped on return, in strict last-in, first-out order.</p></div>
+            </div>
+<pre class="ds-trace__code"><span class="kw">#include</span> &lt;stdio.h&gt;
+
+<span class="kw">void</span> inner(<span class="kw">int</span> x)
+{
+    <span class="kw">int</span> local = x * 2;  <span class="cm">/* lives in inner's frame */</span>
+    printf("%d\n", local);
+}                       <span class="cm">/* frame popped here */</span>
+
+<span class="kw">void</span> outer(<span class="kw">void</span>)
+{
+    <span class="kw">int</span> value = 21;     <span class="cm">/* lives in outer's frame */</span>
+    inner(value);       <span class="cm">/* inner's frame on top */</span>
+}
+
+<span class="kw">int</span> main(<span class="kw">void</span>)
+{
+    outer();
+    <span class="kw">return</span> 0;
+}</pre>
+            <div class="ds-trace__col">
+              <div class="ds-trace__stack"></div><div class="ds-trace__out"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Three Consequences" data-section="The Call Stack">
+          <p class="ds-deck__kicker">The Call Stack</p>
+          <h2>Three Consequences You Have Already Met</h2>
+          <div class="ds-deck__grid ds-deck__grid--3 ds-deck__grid--roomy">
+            <div class="ds-deck__card"><span class="ds-deck__tag">1</span><strong>Locals do not survive the return</strong>Week 11's rule and week 13's dangling pointer. The memory is not erased; it belongs to the next call, which is why a use-after-return often <em>appears</em> to work.</div>
+            <div class="ds-deck__card"><span class="ds-deck__tag">2</span><strong>Recursion consumes stack</strong>Each call is another frame. Week 18 measures how many fit.</div>
+            <div class="ds-deck__card"><span class="ds-deck__tag">3</span><strong>The stack is small and fixed</strong>Typically 8 MB on Linux, 1 MB on Windows. Check your limit with <code>ulimit -s</code>.</div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Stack Overflow" data-section="The Call Stack">
+          <p class="ds-deck__kicker">The Call Stack</p>
+          <h2>A Large Local Array Can Exhaust the Stack</h2>
+<pre class="c17-big"><span class="kw">void</span> reckless(<span class="kw">void</span>)
+{
+    <span class="kw">int</span> huge[4000000];      <span class="cm">/* 16 MB on the stack — crashes */</span>
+    huge[0] = 1;
+}</pre>
+          <ul class="c17-gap">
+            <li>There is no error message for this, only a <strong>segmentation fault</strong>.</li>
+            <li>Anything large belongs on the <strong>heap</strong>, which is week 19.</li>
+          </ul>
+          <div class="ds-deck__callout"><b>Stack overflow is not reported gracefully.</b> The stack grows downward into an unmapped guard page and the program receives a fatal signal. There is no <code>NULL</code> to check and no error code. <code>-fsanitize=address</code> reports <em>stack-overflow</em>, but the language itself gives you nothing.</div>
+        </section>
+
+        <!-- ============ GLOBAL STATE ============ -->
+        <section class="ds-deck__slide" data-title="The Cost of Global State" data-section="Global State">
+          <p class="ds-deck__kicker">Global State</p>
+          <h2>The Cost of Global State</h2>
+<pre class="c17-sm"><span class="kw">int</span> total = 0;                    <span class="cm">/* everyone can read and write this */</span>
+
+<span class="kw">void</span> add(<span class="kw">int</span> n)   { total += n; }
+<span class="kw">void</span> reset(<span class="kw">void</span>)  { total = 0;  }
+<span class="kw">int</span>  report(<span class="kw">void</span>) { <span class="kw">return</span> total; }</pre>
+          <div class="ds-deck__grid ds-deck__grid--2 c17-gap">
+            <div class="ds-deck__card c17-c"><strong>Reasoning</strong>To know what <code>report</code> returns you must know every call to <code>add</code> and <code>reset</code> so far.</div>
+            <div class="ds-deck__card c17-c"><strong>Testing</strong>Tests must reset the state between cases and cannot run in parallel (week 35).</div>
+            <div class="ds-deck__card c17-c"><strong>Reuse</strong>There is exactly one <code>total</code>. Two independent sums mean rewriting all three functions.</div>
+            <div class="ds-deck__card c17-c"><strong>Threads</strong>Two threads calling <code>add</code> concurrently corrupt the value (week 41).</div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Passing State Explicitly" data-section="Global State">
+          <p class="ds-deck__kicker">Global State</p>
+          <h2>Passing State Explicitly</h2>
+<pre class="c17-big"><span class="kw">typedef</span> <span class="kw">struct</span> { <span class="kw">int</span> total; } Accumulator;
+
+<span class="kw">void</span> add(Accumulator *a, <span class="kw">int</span> n)   { a-&gt;total += n; }
+<span class="kw">void</span> reset(Accumulator *a)        { a-&gt;total = 0;  }
+<span class="kw">int</span>  report(<span class="kw">const</span> Accumulator *a) { <span class="kw">return</span> a-&gt;total; }</pre>
+          <ul class="c17-gap">
+            <li>A parameter now, a pointer to a structure from week 21 onward. Week 33 makes it an opaque handle.</li>
+            <li>Longer to write and better in every other respect: independent instances, testable in isolation, thread-safe by construction.</li>
+            <li>The <code>const</code> says which operations are read-only.</li>
+          </ul>
+          <div class="ds-deck__callout">A genuinely global resource (a log file, a configuration loaded once): make it <code>static</code> at file scope, so at least the name does not leak into other translation units.</div>
+        </section>
+
+        <!-- ============ WORKED EXAMPLE ============ -->
+        <section class="ds-deck__slide" data-title="Worked Example: layout.c" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example</p>
+          <h2>A Program That Prints Its Own Memory Map</h2>
+          <div class="ds-deck__two c17-two2">
+            <div>
+              <p class="c17-lbl">layout.c, lines 1–18</p>
+<pre class="c17-xs"><span class="kw">#include</span> &lt;stdio.h&gt;
+<span class="kw">#include</span> &lt;stdlib.h&gt;
+<span class="kw">#include</span> &lt;string.h&gt;
+
+<span class="cm">/* .data — initialized, writable, whole-run lifetime */</span>
+<span class="kw">int</span>    global_initialized = 42;
+<span class="kw">double</span> global_double      = 3.14;
+
+<span class="cm">/* .bss — zero-initialized; costs no space in the executable */</span>
+<span class="kw">int</span>    global_zero;
+<span class="kw">int</span>    big_zero_array[100000];
+
+<span class="cm">/* .rodata — read-only */</span>
+<span class="kw">const</span> <span class="kw">char</span> *<span class="kw">const</span> message = "stored in read-only memory";
+<span class="kw">const</span> <span class="kw">int</span>  lookup[4] = { 1, 2, 3, 4 };
+
+<span class="cm">/* file scope but not exported: week 28 */</span>
+<span class="kw">static</span> <span class="kw">int</span> file_private = 7;</pre>
+            </div>
+            <ul class="ds-deck__small">
+              <li>One object of each kind, with the region it should land in written beside it.</li>
+              <li><code>message</code> is a <code>const</code> pointer to a literal: both stay read-only.</li>
+              <li><code>big_zero_array</code> is 400,000 bytes of zeros. Watch what it does to the executable's size.</li>
+            </ul>
+          </div>
+<pre class="c17-sm c17-gap">gcc -std=c17 -Wall -Wextra -Wshadow -g -o layout layout.c
+./layout</pre>
+        </section>
+
+        <section class="ds-deck__slide" data-title="layout.c: main" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example</p>
+          <h2><code>main</code> Prints One Address per Region</h2>
+<pre class="c17-xs"><span class="kw">int</span> main(<span class="kw">void</span>)
+{
+    <span class="kw">int</span>    local          = 1;
+    <span class="kw">char</span>   local_array[64] = "on the stack";
+    <span class="kw">void</span>  *heap_block      = malloc(1024);
+    …
+    puts("== where things live (addresses vary between runs) ==\n");
+    printf("  %-26s %p\n", ".text  (code: main)",      (<span class="kw">void</span> *)(<span class="kw">void</span> *)main);
+    printf("  %-26s %p\n", ".rodata (string literal)", (<span class="kw">void</span> *)message);
+    printf("  %-26s %p\n", ".rodata (const array)",    (<span class="kw">void</span> *)lookup);
+    printf("  %-26s %p\n", ".data  (global = 42)",     (<span class="kw">void</span> *)&amp;global_initialized);
+    printf("  %-26s %p\n", ".data  (static file var)", (<span class="kw">void</span> *)&amp;file_private);
+    printf("  %-26s %p\n", ".bss   (global zero)",     (<span class="kw">void</span> *)&amp;global_zero);
+    printf("  %-26s %p\n", ".bss   (big zero array)",  (<span class="kw">void</span> *)big_zero_array);
+    printf("  %-26s %p\n", "heap   (malloc 1024)",     heap_block);
+    printf("  %-26s %p\n", "stack  (local int)",       (<span class="kw">void</span> *)&amp;local);
+    printf("  %-26s %p\n", "stack  (local array)",     (<span class="kw">void</span> *)local_array);</pre>
+          <ul class="ds-deck__small c17-gap">
+            <li><code>%p</code> needs a <code>void *</code>, hence the casts. <code>%-26s</code> pads the label to 26 characters.</li>
+            <li>The remaining sections of <code>main</code> call the helpers on the next slides and print what they show.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Output: Where Things Live" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example</p>
+          <h2>Output: Where Things Live</h2>
+<pre class="c17-con">== where things live (addresses vary between runs) ==
+
+  .text  (code: main)        00007FF7971F1000
+  .rodata (string literal)   00007FF79725F000
+  .rodata (const array)      00007FF79725F030
+  .data  (global = 42)       00007FF7972A2000
+  .data  (static file var)   00007FF7972A2128
+  .bss   (global zero)       00007FF7972AF3D0
+  .bss   (big zero array)    00007FF7972AF3E0
+  heap   (malloc 1024)       000001C5A009F5F0
+  stack  (local int)         00000023F95FFA1C
+  stack  (local array)       00000023F95FFA20</pre>
+          <ul class="ds-deck__small c17-gap">
+            <li>Inside the executable the order matches the map: <code>.text</code> &lt; <code>.rodata</code> &lt; <code>.data</code> &lt; <code>.bss</code>.</li>
+            <li>This run is on Windows, which places the heap and the stack <em>below</em> the executable. On Linux the classic order holds: code and constants lowest, then the writable statics, then the heap, with the stack far above.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Static Duration in the Output" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example</p>
+          <h2>Static Duration and Zero-Initialization</h2>
+          <div class="ds-deck__two">
+            <div>
+              <p class="c17-lbl">layout.c, lines 20–25</p>
+<pre class="c17-sm"><span class="cm">/* A static local: block scope, static duration. */</span>
+<span class="kw">static</span> <span class="kw">int</span> call_count(<span class="kw">void</span>)
+{
+    <span class="kw">static</span> <span class="kw">int</span> calls = 0;       <span class="cm">/* initialized once, before main */</span>
+    <span class="kw">return</span> ++calls;
+}</pre>
+            </div>
+            <div>
+              <p class="c17-lbl">Output</p>
+<pre class="c17-con">== automatic versus static duration ==
+  call_count() -&gt; 1
+  call_count() -&gt; 2
+  call_count() -&gt; 3   (the value persisted between calls)
+
+== zero-initialization ==
+  global_zero (static, no initializer) = 0  -- guaranteed 0
+  an uninitialized LOCAL would hold garbage instead</pre>
+            </div>
+          </div>
+          <ul class="ds-deck__small c17-gap">
+            <li><code>calls</code> is in <code>.bss</code>, not in a frame, so each call sees the previous value.</li>
+            <li><code>global_zero</code> has no initializer and is still guaranteed to be 0.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Frame Addresses: Code Trace" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example · Step through the code</p>
+          <h2><code>frame_depth</code>: Each Frame Sits Lower</h2>
+          <div class="ds-trace c17-trace c17-wide">
+            <div class="ds-deck__steps">
+              <div class="ds-deck__step" data-line="1" data-stack="main() | frame_depth(1)" data-out="  main's local is at      00000023F95FFA1C\n"><p class="ds-deck__stepnote"><code>main</code>'s local is at <code>…FA1C</code>. <code>main</code> calls <code>frame_depth(1)</code>.</p></div>
+              <div class="ds-deck__step" data-line="3,4" data-stack="main() | frame_depth(1)" data-out="  main's local is at      00000023F95FFA1C\n    depth 1: &amp;marker = 00000023F95FF9C4\n"><p class="ds-deck__stepnote"><code>marker</code> lives in this frame, below <code>main</code>'s local.</p></div>
+              <div class="ds-deck__step" data-line="6" data-stack="main() | frame_depth(1) | frame_depth(2)" data-out="  main's local is at      00000023F95FFA1C\n    depth 1: &amp;marker = 00000023F95FF9C4\n"><p class="ds-deck__stepnote"><code>depth &lt; 3</code>: the function calls itself. A second frame is pushed.</p></div>
+              <div class="ds-deck__step" data-line="3,4" data-stack="main() | frame_depth(1) | frame_depth(2)" data-out="  main's local is at      00000023F95FFA1C\n    depth 1: &amp;marker = 00000023F95FF9C4\n    depth 2: &amp;marker = 00000023F95FF974\n"><p class="ds-deck__stepnote">A different <code>marker</code>, 0x50 = 80 bytes lower: one frame of this function.</p></div>
+              <div class="ds-deck__step" data-line="3,4" data-stack="main() | frame_depth(1) | frame_depth(2) | frame_depth(3)" data-out="  main's local is at      00000023F95FFA1C\n    depth 1: &amp;marker = 00000023F95FF9C4\n    depth 2: &amp;marker = 00000023F95FF974\n    depth 3: &amp;marker = 00000023F95FF924\n"><p class="ds-deck__stepnote">Third frame, another 80 bytes lower. Three <code>marker</code>s exist at the same time.</p></div>
+              <div class="ds-deck__step" data-line="5,8" data-stack="main() | frame_depth(1) | frame_depth(2)" data-out="  main's local is at      00000023F95FFA1C\n    depth 1: &amp;marker = 00000023F95FF9C4\n    depth 2: &amp;marker = 00000023F95FF974\n    depth 3: &amp;marker = 00000023F95FF924\n"><p class="ds-deck__stepnote"><code>depth &lt; 3</code> is false: the deepest frame returns and is popped.</p></div>
+              <div class="ds-deck__step" data-line="8" data-stack="main()" data-out="  main's local is at      00000023F95FFA1C\n    depth 1: &amp;marker = 00000023F95FF9C4\n    depth 2: &amp;marker = 00000023F95FF974\n    depth 3: &amp;marker = 00000023F95FF924\n  each frame sits at a lower address; they are popped on return\n"><p class="ds-deck__stepnote">The others unwind in turn. The next call made from <code>main</code> reuses the same memory.</p></div>
+            </div>
+<pre class="ds-trace__code"><span class="kw">static</span> <span class="kw">void</span> frame_depth(<span class="kw">int</span> depth)
+{
+    <span class="kw">int</span> marker = depth;
+    printf("    depth %d: &amp;marker = %p\n", depth, (<span class="kw">void</span> *)&amp;marker);
+    <span class="kw">if</span> (depth &lt; 3) {
+        frame_depth(depth + 1);
+    }
+}</pre>
+            <div class="ds-trace__col">
+              <div class="ds-trace__stack"></div><div class="ds-trace__out"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="What the Compiler Adds" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example</p>
+          <h2>What the Compiler Adds: <code>-Wshadow</code></h2>
+<pre class="c17-sm"><span class="kw">static</span> <span class="kw">void</span> shadowing_demo(<span class="kw">void</span>)
+{
+    <span class="kw">int</span> file_private = 999;     <span class="cm">/* shadows the file-scope one */</span>
+    printf("  inside the function, file_private = %d\n", file_private);
+    printf("  (the file-scope one is still 7, but unreachable by name here)\n");
+}</pre>
+<pre class="c17-con c17-gap">layout.c:39:9: <span class="c17-w">warning</span>: declaration shadows a variable in the global scope [-Wshadow]
+   39 |     int file_private = 999;     /* shadows the file-scope one */
+      |         ^
+layout.c:18:12: <span class="c17-n">note</span>: previous declaration is here
+   18 | static int file_private = 7;
+      |            ^</pre>
+<pre class="c17-con c17-gap">== scope and shadowing ==
+  at file scope, file_private = 7
+  inside the function, file_private = 999
+  (the file-scope one is still 7, but unreachable by name here)</pre>
+          <p class="ds-deck__foot">GCC: <code>layout.c:39:9: warning: declaration of 'file_private' shadows a global declaration [-Wshadow]</code>. The warning is off by default and finds a real class of bug.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Sections from Outside" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example</p>
+          <h2>Confirm the Sections from Outside the Program</h2>
+          <div class="ds-deck__two">
+            <div>
+              <p class="c17-lbl">size layout (Linux)</p>
+<pre class="c17-con c17-sm">  text  data    bss    dec   hex filename
+  3521   664 400064 404249 62b19 layout</pre>
+              <ul class="ds-deck__small c17-gap">
+                <li><code>bss</code> is about 400 KB, the zeroed array, yet the file on disk is a few kilobytes.</li>
+                <li>Delete <code>big_zero_array</code>, rebuild, and watch <code>bss</code> collapse.</li>
+              </ul>
+            </div>
+            <div>
+              <p class="c17-lbl">nm: the letter is the section</p>
+<pre class="c17-sm">nm layout | grep -E ' [BbDdRrTt] ' | sort</pre>
+              <table class="ds-deck__table c17-tbl c17-gap">
+                <tbody>
+                  <tr><td><code>T</code></td><td>text</td></tr>
+                  <tr><td><code>R</code></td><td>read-only data</td></tr>
+                  <tr><td><code>D</code></td><td>data</td></tr>
+                  <tr><td><code>B</code></td><td>bss</td></tr>
+                </tbody>
+              </table>
+              <p class="ds-deck__small">Each variable lands exactly where the table of six regions predicted.</p>
+            </div>
+          </div>
+          <p class="ds-deck__foot">Output of <code>size</code> as given in the lecture notes (GNU binutils on Linux). Week 52 uses the same tools on a firmware image.</p>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Exhaust the Stack on Purpose" data-section="Worked Example">
+          <p class="ds-deck__kicker">Worked Example</p>
+          <h2>Exhaust the Stack on Purpose</h2>
+          <div class="ds-deck__two">
+<pre class="c17-big"><span class="kw">static</span> <span class="kw">void</span> recurse(<span class="kw">int</span> depth)
+{
+    <span class="kw">char</span> padding[1024];
+    padding[0] = (<span class="kw">char</span>)depth;
+    printf("\rdepth %d", depth);
+    recurse(depth + 1);
+}</pre>
+            <div>
+<pre class="c17-sm">ulimit -s       # stack limit in kilobytes
+./layout        # add a call to recurse(1)</pre>
+              <ul class="ds-deck__small c17-gap">
+                <li>It prints an increasing depth, then dies with a segmentation fault: no message, no chance to recover.</li>
+                <li>Each frame holds 1 KB plus a little overhead, so it fails a little below the limit in kilobytes.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="ds-deck__callout">Week 18 does this arithmetic deliberately: depth limit ≈ stack size ÷ frame size.</div>
+        </section>
+
+        <!-- ============ COMMON MISTAKES ============ -->
+        <section class="ds-deck__slide" data-title="Common Mistakes: Lifetime" data-section="Common Mistakes">
+          <p class="ds-deck__kicker">Common Mistakes</p>
+          <h2>Common Mistakes: Lifetime and Regions</h2>
+          <div class="ds-deck__grid ds-deck__grid--2">
+            <div class="ds-deck__card c17-c"><strong>Returning a pointer to a local</strong>The frame pops; the pointer dangles.<br><span class="c17-ok">Fix:</span> a caller-supplied buffer, a static, or the heap.</div>
+            <div class="ds-deck__card c17-c"><strong>Expecting an uninitialized local to be 0</strong>Garbage: statics are zeroed, locals are not.<br><span class="c17-ok">Fix:</span> initialize every local at its declaration.</div>
+            <div class="ds-deck__card c17-c"><strong>A large array as a local</strong>Stack overflow, with no diagnostic.<br><span class="c17-ok">Fix:</span> use the heap (week 19).</div>
+            <div class="ds-deck__card c17-c"><strong>Writing through a pointer to a literal</strong>A crash: <code>.rodata</code> is read-only.<br><span class="c17-ok">Fix:</span> declare it <code>const char *</code>.</div>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Common Mistakes: Scope and State" data-section="Common Mistakes">
+          <p class="ds-deck__kicker">Common Mistakes</p>
+          <h2>Common Mistakes: Scope and State</h2>
+          <div class="ds-deck__grid ds-deck__grid--2">
+            <div class="ds-deck__card c17-c"><strong>Shadowing a variable by accident</strong>The wrong object is modified.<br><span class="c17-ok">Fix:</span> compile with <code>-Wshadow</code>.</div>
+            <div class="ds-deck__card c17-c"><strong>Globals instead of parameters</strong>Untestable, unreusable, thread-unsafe.<br><span class="c17-ok">Fix:</span> pass state explicitly; group it in a struct.</div>
+            <div class="ds-deck__card c17-c"><strong>A static local in a function called from threads</strong>Shared state, a data race.<br><span class="c17-ok">Fix:</span> make the state a parameter (week 41).</div>
+            <div class="ds-deck__card c17-c"><strong>Assuming a static initializer runs at the first call</strong>It runs once, before <code>main</code>.<br><span class="c17-ok">Fix:</span> use a flag if you need lazy initialization.</div>
+          </div>
+        </section>
+
+        <!-- ============ TRY IT ============ -->
+        <section class="ds-deck__slide" data-title="Try It: Which Region?" data-section="Try It">
+          <p class="ds-deck__kicker">Try It</p>
+          <h2>Try It: Which Region?</h2>
+          <div class="ds-deck__two">
+<pre class="c17-sm"><span class="kw">int</span> limit = 100;
+<span class="kw">int</span> table[256];
+<span class="kw">const</span> <span class="kw">char</span> *name = "ada";
+<span class="kw">static</span> <span class="kw">int</span> hits;
+
+<span class="kw">void</span> f(<span class="kw">int</span> n)
+{
+    <span class="kw">static</span> <span class="kw">int</span> seen = 1;
+    <span class="kw">char</span> buf[64];
+    <span class="kw">int</span> *p = malloc(8);
+    …
+}</pre>
+            <p class="ds-deck__small">For each object, name the region it lives in: <code>limit</code>, <code>table</code>, <code>name</code>, the characters <code>"ada"</code>, <code>hits</code>, the code of <code>f</code>, <code>n</code>, <code>seen</code>, <code>buf</code>, <code>p</code>, and the 8 bytes <code>p</code> points to.</p>
+          </div>
+          <details class="ds-deck__answers">
+            <summary>Show answers</summary>
+            <ul>
+              <li><code>.data</code>: <code>limit</code>, <code>name</code> (the pointer itself is a writable static with an initializer), <code>seen</code>.</li>
+              <li><code>.bss</code>: <code>table</code> and <code>hits</code> (no initializer, so zero).</li>
+              <li><code>.rodata</code>: the characters <code>"ada"</code>. <code>.text</code>: the code of <code>f</code>.</li>
+              <li>Stack: <code>n</code>, <code>buf</code>, <code>p</code>. Heap: the 8-byte block, which has no name of its own.</li>
+            </ul>
+          </details>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Try It: Output" data-section="Try It">
+          <p class="ds-deck__kicker">Try It</p>
+          <h2>Try It: What Does It Print?</h2>
+          <div class="ds-deck__two">
+<pre class="c17-sm"><span class="kw">#include</span> &lt;stdio.h&gt;
+
+<span class="kw">int</span> x = 1;
+
+<span class="kw">int</span> next(<span class="kw">void</span>)
+{
+    <span class="kw">static</span> <span class="kw">int</span> n = 10;
+    <span class="kw">int</span> k = 0;
+    k++;
+    n += k;
+    <span class="kw">return</span> n;
+}</pre>
+<pre class="c17-sm"><span class="kw">int</span> main(<span class="kw">void</span>)
+{
+    <span class="kw">int</span> x = 5;
+    {
+        <span class="kw">int</span> x = 9;
+        printf("%d\n", x);
+    }
+    printf("%d\n", x);
+    printf("%d\n", next());
+    printf("%d\n", next());
+    <span class="kw">return</span> 0;
+}</pre>
+          </div>
+            <ol class="ds-deck__small c17-gap">
+              <li>What are the four lines of output?</li>
+              <li>Why does the second call of <code>next</code> not return 11 again?</li>
+              <li>How many warnings does <code>-Wshadow</code> give, and for which declarations?</li>
+            </ol>
+          <details class="ds-deck__answers">
+            <summary>Show answers</summary>
+            <ol>
+              <li><code>9</code>, <code>5</code>, <code>11</code>, <code>12</code>. The innermost <code>x</code> wins inside the braces; after them, <code>main</code>'s <code>x</code> is visible again.</li>
+              <li><code>n</code> is static: it keeps 11 between calls and becomes 12. <code>k</code> is automatic and starts from 0 every time.</li>
+              <li>Two: <code>int x = 5;</code> shadows the file-scope <code>x</code>, and <code>int x = 9;</code> shadows <code>main</code>'s local <code>x</code>.</li>
+            </ol>
+          </details>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Try It: Concepts" data-section="Try It">
+          <p class="ds-deck__kicker">Try It</p>
+          <h2>Try It: Concepts</h2>
+          <ol class="ds-deck__small">
+            <li>Give an example where scope and storage duration differ.</li>
+            <li>Why is a static variable guaranteed to be zero when an uninitialized local is not?</li>
+            <li>Why does a ten-megabyte zeroed global array barely increase the executable's size?</li>
+            <li>What happens when the stack runs out, and how would you notice?</li>
+          </ol>
+          <details class="ds-deck__answers">
+            <summary>Show answers</summary>
+            <ol>
+              <li>A <code>static</code> local: block scope (no other function can name it), static duration (it keeps its value between calls).</li>
+              <li>The loader zeroes <code>.bss</code> before <code>main</code>. A local is created by moving the stack pointer, which does not clear memory; whatever the previous call left there remains.</li>
+              <li>It goes in <code>.bss</code>, which records only a size. With a non-zero initializer it would move to <code>.data</code>, and its contents would be in the file.</li>
+              <li>A fatal signal, a segmentation fault with no message and no return code to check. Bound the depth, or move large data to the heap.</li>
+            </ol>
+          </details>
+        </section>
+
+        <!-- ============ SUMMARY ============ -->
+        <section class="ds-deck__slide" data-title="Summary" data-section="Summary">
+          <p class="ds-deck__kicker">Summary</p>
+          <h2>Summary</h2>
+          <ul>
+            <li><strong>Scope</strong> is where a name is visible; <strong>storage duration</strong> is how long the object exists. They are independent.</li>
+            <li>An inner declaration shadows an outer one; turn on <code>-Wshadow</code>.</li>
+            <li>A <code>static</code> local has block scope and static duration: initialized once, before <code>main</code>, zero by default.</li>
+            <li>At file scope, <code>static</code> restricts linkage instead.</li>
+            <li>Six regions: <code>.text</code>, <code>.rodata</code>, <code>.data</code>, <code>.bss</code>, heap, stack.</li>
+            <li>Each call pushes a frame; locals vanish on return; the stack is small and overflows silently.</li>
+            <li>Prefer passing state explicitly to global variables.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide" data-title="Sources" data-section="Summary">
+          <p class="ds-deck__kicker">Summary</p>
+          <h2>Sources</h2>
+          <ul>
+            <li>ISO/IEC 9899:2018, <em>Programming languages — C</em> (C17), 6.2.1 “Scopes of identifiers” and 6.2.4 “Storage durations of objects”.</li>
+            <li>B. W. Kernighan and D. M. Ritchie, <em>The C Programming Language</em>, 2nd ed., Prentice Hall, 1988 (Sections 4.4–4.6, 4.9).</li>
+            <li>K. N. King, <em>C Programming: A Modern Approach</em>, 2nd ed., W. W. Norton, 2008 (Chapters 10 and 18).</li>
+            <li>R. E. Bryant and D. R. O'Hallaron, <em>Computer Systems: A Programmer's Perspective</em>, 3rd ed., Pearson, 2016 (Chapters 3 and 7).</li>
+            <li>cppreference.com, “Storage-class specifiers” and “Scope”.</li>
+          </ul>
+        </section>
+
+        <section class="ds-deck__slide ds-deck__slide--title" data-title="The End" data-section="">
+          <h1>The End</h1>
+          <div class="ds-deck__subtitle">Week 17: Scope, Lifetime, and Program Memory Layout</div>
+          <p class="ds-deck__small">The lecture notes include an interactive memory map that follows a short program step by step and shows where every object lives.</p>
+          <small>Next deck: <a href="Week_18_Recursion.html">Week 18: Recursion</a> · <a href="../Week_17_Scope_and_Program_Memory_Layout.html">Lecture notes</a> · <a href="../Dictionary.html">Glossary</a> · <a href="https://github.com/sercankulcu/programming-with-c/tree/main/week17_scope_lifetime_and_program_memory_layout">Code for this week</a></small>
+        </section>
+
+      </div>
+
+      <div class="ds-deck__bar">
+        <button class="ds-deck__button" type="button" id="ds-deck-prev" aria-label="Previous slide">←</button>
+        <span class="ds-deck__counter" id="ds-deck-counter">1 / 1</span>
+        <button class="ds-deck__button" type="button" id="ds-deck-next" aria-label="Next slide">→</button>
+        <span class="ds-deck__section" id="ds-deck-section">Sercan KÜLCÜ. All rights reserved.</span>
+        <select class="ds-deck__select" id="ds-deck-jump" aria-label="Go to slide"></select>
+        <button class="ds-deck__button" type="button" id="ds-deck-full" aria-label="Full screen">⛶</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="deck/deck.js"></script>
