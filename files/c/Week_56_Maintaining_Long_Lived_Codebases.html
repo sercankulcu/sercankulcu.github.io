@@ -262,7 +262,7 @@ int main(void)
 {
     const char *inputs[] = {
         "timeout = 30", "  name = 42  ", "key=7", "noequals",
-        "= 5", "empty =", "x = abc", "x = 99999999999", ""
+        "= 5", "empty =", "x = abc", "x = 2147483647", ""
     };
 
     for (size_t i = 0; i &lt; sizeof inputs / sizeof inputs[0]; i++) {
@@ -287,10 +287,12 @@ CHECK_PARSE("noequals", 0, "", -999);
 CHECK_PARSE("= 5", 1, "", 5);            /* an empty name is accepted */
 CHECK_PARSE("empty =", 1, "empty", 0);   /* missing value becomes 0 */
 CHECK_PARSE("x = abc", 1, "x", 0);       /* atoi cannot say "not a number" */
-CHECK_PARSE("x = 99999999999", 1, "x", …);
+CHECK_PARSE("x = 2147483647", 1, "x", 2147483647);
 CHECK_PARSE("", 0, "", -999);</code></pre>
 
   <p>Three of those are wrong. Pin them anyway — the goal right now is a refactoring, and mixing in behavior changes destroys the ability to attribute a failure.</p>
+
+  <p>The largest input is 2147483647, which is <code>INT_MAX</code> on every platform this course uses, so <code>atoi</code> and <code>strtol</code> agree on it. Beyond that range the result of <code>atoi</code> is undefined. A test that pins undefined behavior only records what one C library happens to do: glibc and the Windows runtime return different numbers, so such a test fails on the other platform.</p>
 
   <h3>Step 2 — a prototype and a test harness</h3>
 

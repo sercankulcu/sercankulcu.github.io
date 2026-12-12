@@ -213,7 +213,108 @@ def check_outputs(allq):
     print('cikti sorulari denetlendi; sorunlu: %d' % bad)
 
 
+WEEKLY = os.path.join(HERE, 'weekly')
+
+
+def tr_week_files():
+    out = {}
+    for f in glob.glob(os.path.join(REPO, 'files', 'c', 'Hafta_*.html')):
+        s = io.open(f, encoding='utf-8').read()
+        n = int(os.path.basename(f)[6:8])
+        t = re.search(r'^title:\s*"Hafta \d+ — (.*?)"\s*$', s, re.M).group(1)
+        out[n] = (os.path.basename(f), t)
+    return out
+
+
+def weekly_deck(wk, W, WT, tpl_en, tpl_tr):
+    """Haftalik desteler: weekly/wNN.py -> slides/Week_NN_<Name>_Study_Questions.html,
+    weekly/wNN_tr.py -> sunumlar/Hafta_NN_<Ad>_Calisma_Sorulari.html"""
+    res = []
+    en_note, en_title = W[wk]
+    tr_note, tr_title = WT[wk]
+    en_name = en_note.replace('.html', '_Study_Questions.html')
+    tr_name = tr_note.replace('.html', '_Calisma_Sorulari.html')
+    for lang in ('en', 'tr'):
+        p = os.path.join(WEEKLY, 'w%02d%s.py' % (wk, '' if lang == 'en' else '_tr'))
+        if not os.path.exists(p):
+            continue
+        Q = runpy.run_path(p)['QUESTIONS']
+        for q in Q:
+            q['week'] = wk
+        tpl = tpl_en if lang == 'en' else tpl_tr
+        i = tpl.index('\n---', 4) + 4
+        j = tpl.index('<div class="ds-deck__viewport" aria-live="polite">') + len('<div class="ds-deck__viewport" aria-live="polite">')
+        k = tpl.index('      <div class="ds-deck__bar">')
+        if lang == 'en':
+            fname, title = en_name, 'Week %d: %s — Study Questions' % (wk, en_title)
+            head = tpl[i:j].replace('Chapter 1: Introduction: Study Questions slides', html.escape(title) + ' slides')
+            fm = ['---', 'layout: without-sidebar', 'title: "%s"' % title, 'permalink: /files/c/slides/%s' % fname,
+                  'excerpt: "Programming with C, Week %d study questions (%s): multiple-choice, output and classic '
+                  'questions with answers. Every output question was compiled and run."' % (wk, en_title),
+                  'lang: en', 'hreflang:', '  tr: /files/c/sunumlar/%s' % tr_name, '  en: /files/c/slides/%s' % fname,
+                  'seo_title: "%s · Programming with C"' % title,
+                  'og_image: https://sercankulcu.github.io/courses-pdfs/covers/programming-with-c.jpg',
+                  'resource: "Practice questions"', 'course:', '  name: "Programming with C"',
+                  '  url: "/teaching/programming-with-c/?lang=en"', '---']
+            S = ['\n        <section class="ds-deck__slide ds-deck__slide--title" data-title="%s" data-section="">\n'
+                 '          <h1>Week %d: Study Questions</h1>\n'
+                 '          <div class="ds-deck__subtitle">Programming with C · %s</div>\n'
+                 '          <small>Sercan KÜLCÜ · Giresun University · Computer Engineering</small>\n        </section>\n'
+                 % (html.escape(title), wk, html.escape(en_title))]
+            S += [slide(q, n, {wk: (None, en_title)}) for n, q in enumerate(Q, 1)]
+            out_dir = OUT
+        else:
+            fname, title = tr_name, 'Hafta %d: %s — Çalışma Soruları' % (wk, tr_title)
+            head = re.sub(r'aria-label="[^"]*Çalışma Soruları sunumu"', 'aria-label="%s sunumu"' % html.escape(title), tpl[i:j], count=1)
+            fm = ['---', 'layout: without-sidebar', 'title: "%s"' % title, 'permalink: /files/c/sunumlar/%s' % fname,
+                  'excerpt: "C ile Programlama, Hafta %d çalışma soruları (%s): cevaplarıyla çoktan seçmeli, çıktı ve '
+                  'klasik sorular. Her çıktı sorusunun programı derlenip çalıştırıldı."' % (wk, tr_title),
+                  'lang: tr', 'hreflang:', '  tr: /files/c/sunumlar/%s' % fname, '  en: /files/c/slides/%s' % en_name,
+                  'seo_title: "%s · C ile Programlama"' % title,
+                  'og_image: https://sercankulcu.github.io/courses-pdfs/covers/programming-with-c.jpg',
+                  'resource: "Practice questions"', 'course:', '  name: "C ile Programlama"',
+                  '  url: "/teaching/programming-with-c/?lang=tr"', '---']
+            S = ['\n        <section class="ds-deck__slide ds-deck__slide--title" data-title="%s" data-section="">\n'
+                 '          <h1>Hafta %d: Çalışma Soruları</h1>\n'
+                 '          <div class="ds-deck__subtitle">C ile Programlama · %s</div>\n'
+                 '          <small>Sercan KÜLCÜ · Giresun Üniversitesi · Bilgisayar Mühendisliği</small>\n        </section>\n'
+                 % (html.escape(title), wk, html.escape(tr_title))]
+            for n, q in enumerate(Q, 1):
+                s = slide(q, n, {wk: (None, tr_title)})
+                s = s.replace('data-title="Question %d: ' % n, 'data-title="Soru %d: ' % n)
+                s = s.replace('<h2>Question %d: ' % n, '<h2>Soru %d: ' % n)
+                s = s.replace('data-section="Week %d"' % wk, 'data-section="Hafta %d"' % wk)
+                s = s.replace('%s · Week %d: ' % (KIND[q['kind']], wk), '%s · Hafta %d: ' % (TR_KIND[q['kind']], wk))
+                s = s.replace('<summary>Show answer</summary>', '<summary>Cevabı göster</summary>')
+                S.append(s)
+            out_dir = TR_OUT
+        head = head.replace('</style>', CSS + '</style>', 1)
+        s = '\n'.join(fm) + head + '\n' + ''.join(S) + '\n' + tpl[k:]
+        assert '{{' not in s and '{%' not in s, fname
+        io.open(os.path.join(out_dir, fname), 'w', encoding='utf-8', newline='\n').write(s)
+        res.append((fname, Q))
+    return res
+
+
+def main_weekly(weeks):
+    W = week_titles()
+    WT = tr_week_files()
+    tpl_en = io.open(TPL, encoding='utf-8').read()
+    tpl_tr = io.open(TR_TPL, encoding='utf-8').read()
+    allq = []
+    for wk in weeks:
+        for fname, Q in weekly_deck(wk, W, WT, tpl_en, tpl_tr):
+            print(fname, len(Q))
+            allq += [(wk, q) for q in Q]
+    if '--check' in sys.argv:
+        check_outputs(allq)
+
+
 def main():
+    if '--weekly' in sys.argv:
+        rest = [a for a in sys.argv[sys.argv.index('--weekly') + 1:] if a.isdigit()]
+        weeks = [int(a) for a in rest] or sorted(int(os.path.basename(f)[1:3]) for f in glob.glob(os.path.join(WEEKLY, 'w[0-9][0-9].py')))
+        return main_weekly(weeks)
     W = week_titles()
     tpl = io.open(TPL, encoding='utf-8').read()
     allq = []

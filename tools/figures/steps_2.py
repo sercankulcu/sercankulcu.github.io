@@ -387,15 +387,16 @@ def fig_h27(uid):
 
 
 def fig_h50(uid):
-    o = [head(640, 168, 'a control register drawn as bit fields the way a reference manual does', uid)]
+    o = [head(640, 168, 'the UART control register drawn as bit fields the way a reference manual does: RXE is bit 9, TXE bit 8, UARTEN bit 0, the other bits are reserved', uid)]
     X, Y, CW, CH = 40, 60, 35, 34
     o.append(box(X, Y, CW * 16, CH, r=5))
     for i in range(1, 16):
         o.append(line(X + i * CW, Y, X + i * CW, Y + CH, '.3'))
     for i in range(16):
         o.append(txt(X + i * CW + CW / 2, Y - 10, str(15 - i), 9.5, '.5'))
-    FIELDS = [(0, 4, 'reserved', '.05'), (4, 8, 'BAUDDIV', '.14'),
-              (12, 1, 'TXE', '.14'), (13, 1, 'RXE', '.14'), (14, 2, 'reserved', '.05')]
+    # the CTL bits of uart.c (week50 repo): RXE bit 9, TXE bit 8, UARTEN bit 0
+    FIELDS = [(0, 6, 'reserved', '.05'), (6, 1, 'RXE', '.14'), (7, 1, 'TXE', '.14'),
+              (8, 7, 'reserved', '.05'), (15, 1, 'UARTEN', '.14')]
     for start, width, name, alpha in FIELDS:
         x = X + start * CW
         o.append('<rect x="%g" y="%g" width="%g" height="%g" fill="currentColor" '

@@ -311,6 +311,7 @@ Config *config_parse(<span class="kw">const</span> <span class="kw">uint8_t</spa
           <h2><code>parser.c</code>: Setting Up</h2>
           <div class="ds-deck__two c48-side">
 <pre class="c48-xs"><span class="cm">/* parser.c — with three planted defects */</span>
+<span class="kw">#define</span> _POSIX_C_SOURCE 200809L   <span class="cm">/* for strtok_r under -std=c17 */</span>
 <span class="kw">#include</span> "parser.h"
 <span class="kw">#include</span> &lt;stdlib.h&gt;
 <span class="kw">#include</span> &lt;string.h&gt;
@@ -327,17 +328,17 @@ Config *config_parse(<span class="kw">const</span> <span class="kw">uint8_t</spa
     <span class="kw">size_t</span> value_count;
 };
 
-Config *config_parse(<span class="kw">const</span> <span class="kw">uint8_t</span> *data, <span class="kw">size_t</span> size)
+<span class="cm">/* Strip leading and trailing white space, in place. */</span>
+<span class="kw">static</span> <span class="kw">char</span> *trim(<span class="kw">char</span> *s)
 {
-    Config *c = calloc(1, <span class="kw">sizeof</span> *c);
-    <span class="kw">if</span> (c == NULL) <span class="kw">return</span> NULL;
-
-    <span class="kw">char</span> *text = malloc(size + 1);
-    <span class="kw">if</span> (text == NULL) { free(c); <span class="kw">return</span> NULL; }
-    memcpy(text, data, size);
-    text[size] = '\0';</pre>
+    <span class="kw">while</span> (isspace((<span class="kw">unsigned</span> <span class="kw">char</span>)*s)) s++;
+    <span class="kw">char</span> *end = s + strlen(s);
+    <span class="kw">while</span> (end &gt; s &amp;&amp; isspace((<span class="kw">unsigned</span> <span class="kw">char</span>)end[-1])) end--;
+    *end = '\0';
+    <span class="kw">return</span> s;
+}</pre>
             <ul class="ds-deck__small">
-              <li>The fuzzer's bytes are copied and NUL-terminated, so the string functions can be used.</li>
+              <li><code>trim</code> strips white space on both sides, so <code>timeout = 30</code> and <code>timeout=30</code> parse alike.</li>
               <li>On a 64-bit system <code>sizeof(Config)</code> is 56: <code>name</code> occupies bytes 8–39, the <code>values</code> pointer 40–47, <code>value_count</code> 48–55.</li>
               <li>Each line has the form <code>key=value</code>; the loop is on the next slide.</li>
             </ul>
@@ -348,7 +349,10 @@ Config *config_parse(<span class="kw">const</span> <span class="kw">uint8_t</spa
         <section class="ds-deck__slide" data-title="parser.c: Three Planted Defects" data-section="Worked Example">
           <p class="ds-deck__kicker">Worked Example · <code>parser.c</code></p>
           <h2><code>parser.c</code>: Three Planted Defects</h2>
-<pre class="c48-xs">    <span class="kw">char</span> *save = NULL;
+<pre class="c48-xs">Config *config_parse(<span class="kw">const</span> <span class="kw">uint8_t</span> *data, <span class="kw">size_t</span> size)
+{
+    …                                 <span class="cm">/* lines 31–37: calloc, copy, NUL-terminate */</span>
+    <span class="kw">char</span> *save = NULL;
     <span class="kw">for</span> (<span class="kw">char</span> *line = strtok_r(text, "\n", &amp;save);
          line != NULL;
          line = strtok_r(NULL, "\n", &amp;save)) {
@@ -358,11 +362,8 @@ Config *config_parse(<span class="kw">const</span> <span class="kw">uint8_t</spa
         <span class="kw">char</span> *eq = strchr(line, '=');
         <span class="kw">if</span> (eq == NULL) <span class="kw">continue</span>;
         *eq = '\0';
-        <span class="kw">char</span> *key   = line;
-        <span class="kw">char</span> *value = eq + 1;
-
-        <span class="kw">while</span> (*key == ' ')   key++;
-        <span class="kw">while</span> (*value == ' ') value++;
+        <span class="kw">char</span> *key   = trim(line);
+        <span class="kw">char</span> *value = trim(eq + 1);
 
         <span class="kw">if</span> (strcmp(key, "timeout") == 0) {
             c-&gt;timeout = atoi(value);                 <span class="cm">/* DEFECT 1 */</span>
@@ -389,21 +390,19 @@ Config *config_parse(<span class="kw">const</span> <span class="kw">uint8_t</spa
             <div class="ds-deck__steps">
               <div class="ds-deck__step" data-line="1" data-vars="line=&quot;timeout=30&quot;; c-&gt;timeout=0; c-&gt;name=&quot;&quot;" data-stack="LLVMFuzzerTestOneInput() | config_parse(data, 64)"><p class="ds-deck__stepnote">The input is <code>timeout=30\n</code> followed by <code>name=</code> and 48 <code>A</code>s (64 bytes). First line: not a comment.</p></div>
               <div class="ds-deck__step" data-line="2,3" data-vars="line=&quot;timeout=30&quot;; eq=line+7; c-&gt;timeout=0; c-&gt;name=&quot;&quot;" data-stack="LLVMFuzzerTestOneInput() | config_parse(data, 64)"><p class="ds-deck__stepnote"><code>strchr</code> finds <code>=</code> at offset 7.</p></div>
-              <div class="ds-deck__step" data-line="4,5,6,7,8" data-vars="line=&quot;timeout&quot;; key=&quot;timeout&quot;; value=&quot;30&quot;; c-&gt;timeout=0; c-&gt;name=&quot;&quot;" data-stack="LLVMFuzzerTestOneInput() | config_parse(data, 64)"><p class="ds-deck__stepnote">Writing <code>'\0'</code> over <code>=</code> splits the line in place. There are no spaces to skip.</p></div>
-              <div class="ds-deck__step" data-line="9,10" data-vars="key=&quot;timeout&quot;; value=&quot;30&quot;; c-&gt;timeout=30; c-&gt;name=&quot;&quot;" data-stack="LLVMFuzzerTestOneInput() | config_parse(data, 64) | atoi(value)"><p class="ds-deck__stepnote"><code>atoi("30")</code> is 30. Defect 1 is silent here: <code>atoi</code> cannot report a bad number.</p></div>
+              <div class="ds-deck__step" data-line="4,5,6" data-vars="line=&quot;timeout&quot;; key=&quot;timeout&quot;; value=&quot;30&quot;; c-&gt;timeout=0; c-&gt;name=&quot;&quot;" data-stack="LLVMFuzzerTestOneInput() | config_parse(data, 64)"><p class="ds-deck__stepnote">Writing <code>'\0'</code> over <code>=</code> splits the line in place. <code>trim</code> finds no white space to remove.</p></div>
+              <div class="ds-deck__step" data-line="7,8" data-vars="key=&quot;timeout&quot;; value=&quot;30&quot;; c-&gt;timeout=30; c-&gt;name=&quot;&quot;" data-stack="LLVMFuzzerTestOneInput() | config_parse(data, 64) | atoi(value)"><p class="ds-deck__stepnote"><code>atoi("30")</code> is 30. Defect 1 is silent here: <code>atoi</code> cannot report a bad number.</p></div>
               <div class="ds-deck__step" data-line="1,2,3" data-vars="line=&quot;name=A…A (48)&quot;; eq=line+4; c-&gt;timeout=30; c-&gt;name=&quot;&quot;" data-stack="LLVMFuzzerTestOneInput() | config_parse(data, 64)"><p class="ds-deck__stepnote">Second line: <code>=</code> is at offset 4.</p></div>
-              <div class="ds-deck__step" data-line="4,5,6,7,8" data-vars="line=&quot;name&quot;; key=&quot;name&quot;; value=&quot;A…A (48)&quot;; c-&gt;timeout=30; c-&gt;name=&quot;&quot;" data-stack="LLVMFuzzerTestOneInput() | config_parse(data, 64)"><p class="ds-deck__stepnote"><code>key</code> is <code>name</code>; <code>value</code> is 48 bytes long.</p></div>
-              <div class="ds-deck__step" data-line="9,11" data-vars="key=&quot;name&quot;; value=&quot;A…A (48)&quot;; c-&gt;timeout=30; c-&gt;name=&quot;&quot;" data-stack="LLVMFuzzerTestOneInput() | config_parse(data, 64)"><p class="ds-deck__stepnote">Not <code>timeout</code>; it is <code>name</code>.</p></div>
-              <div class="ds-deck__step" data-line="12" data-vars="key=&quot;name&quot;; value=&quot;A…A (48)&quot;; c-&gt;timeout=30; c-&gt;name=&quot;A…A (32+)&quot;; bytes written=49" data-stack="LLVMFuzzerTestOneInput() | config_parse(data, 64) | strcpy(c-&gt;name, value)"><p class="ds-deck__stepnote"><b>Defect 2:</b> <code>strcpy</code> writes 49 bytes (48 + <code>'\0'</code>) into <code>name[32]</code>. Bytes 40–56 of the 56-byte block are overrun: the <code>values</code> pointer, <code>value_count</code>, and one byte past the end. ASan stops here.</p></div>
+              <div class="ds-deck__step" data-line="4,5,6" data-vars="line=&quot;name&quot;; key=&quot;name&quot;; value=&quot;A…A (48)&quot;; c-&gt;timeout=30; c-&gt;name=&quot;&quot;" data-stack="LLVMFuzzerTestOneInput() | config_parse(data, 64)"><p class="ds-deck__stepnote"><code>key</code> is <code>name</code>; <code>value</code> is 48 bytes long.</p></div>
+              <div class="ds-deck__step" data-line="7,9" data-vars="key=&quot;name&quot;; value=&quot;A…A (48)&quot;; c-&gt;timeout=30; c-&gt;name=&quot;&quot;" data-stack="LLVMFuzzerTestOneInput() | config_parse(data, 64)"><p class="ds-deck__stepnote">Not <code>timeout</code>; it is <code>name</code>.</p></div>
+              <div class="ds-deck__step" data-line="10" data-vars="key=&quot;name&quot;; value=&quot;A…A (48)&quot;; c-&gt;timeout=30; c-&gt;name=&quot;A…A (32+)&quot;; bytes written=49" data-stack="LLVMFuzzerTestOneInput() | config_parse(data, 64) | strcpy(c-&gt;name, value)"><p class="ds-deck__stepnote"><b>Defect 2:</b> <code>strcpy</code> writes 49 bytes (48 + <code>'\0'</code>) into <code>name[32]</code>. Bytes 40–56 of the 56-byte block are overrun: the <code>values</code> pointer, <code>value_count</code>, and one byte past the end. ASan stops here.</p></div>
             </div>
 <pre class="ds-trace__code"><span class="kw">if</span> (line[0] == '#' || line[0] == '\0') <span class="kw">continue</span>;
 <span class="kw">char</span> *eq = strchr(line, '=');
 <span class="kw">if</span> (eq == NULL) <span class="kw">continue</span>;
 *eq = '\0';
-<span class="kw">char</span> *key   = line;
-<span class="kw">char</span> *value = eq + 1;
-<span class="kw">while</span> (*key == ' ')   key++;
-<span class="kw">while</span> (*value == ' ') value++;
+<span class="kw">char</span> *key   = trim(line);
+<span class="kw">char</span> *value = trim(eq + 1);
 <span class="kw">if</span> (strcmp(key, "timeout") == 0) {
     c-&gt;timeout = atoi(value);                 <span class="cm">/* DEFECT 1 */</span>
 } <span class="kw">else</span> <span class="kw">if</span> (strcmp(key, "name") == 0) {
@@ -454,16 +453,16 @@ printf 'values = 4\n'                  &gt; corpus/values
 <pre class="c48-con">==12345==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x602…
 WRITE of size 49 at 0x602… thread T0
     #0 0x… in strcpy
-    #1 0x… in config_parse parser.c:47
+    #1 0x… in config_parse parser.c:55
 
 0x602… is located 0 bytes after 56-byte region [0x602…,0x602…)
 allocated by thread T0 here:
     #0 0x… in calloc
-    #1 0x… in config_parse parser.c:20
+    #1 0x… in config_parse parser.c:31
 artifact_written: crash-3f2a1b…</pre>
           <ul class="ds-deck__small c48-gap">
             <li><code>strcpy</code> into <code>char name[32]</code> with no bound: week 14's defect, found in the time it takes to generate a long line.</li>
-            <li>Line 47 of <code>parser.c</code> is the <code>strcpy</code>; line 20 is the <code>calloc</code> of the 56-byte <code>Config</code>.</li>
+            <li>Line 55 of <code>parser.c</code> is the <code>strcpy</code>; line 31 is the <code>calloc</code> of the 56-byte <code>Config</code>.</li>
             <li>A classic heap overflow: the next thing overwritten is the <code>values</code> pointer, which <code>config_free</code> then passes to <code>free</code>.</li>
           </ul>
           <p class="ds-deck__foot">Report from the lecture notes (Linux, Clang). ASan is not available in the Windows compiler used to check these slides.</p>
@@ -596,23 +595,23 @@ afl-fuzz -i corpus -o findings -- ./parser_afl</pre>
         </section>
 
         <!-- ============ TRY IT ============ -->
-        <section class="ds-deck__slide" data-title="Try It: A Seed That Misses" data-section="Try It">
+        <section class="ds-deck__slide" data-title="Try It: Spaces Around the Equals Sign" data-section="Try It">
           <p class="ds-deck__kicker">Try It</p>
           <h2>Try It: Which Seed Reaches the Branches?</h2>
-          <p class="ds-deck__small">Run the planted-defect parser on each input. What are <code>timeout</code> and <code>name</code> afterwards?</p>
+          <p class="ds-deck__small">Run <code>parser.c</code> on each input. What are <code>timeout</code> and <code>name</code> afterwards?</p>
 <pre class="c48-con c48-big">(a)  timeout = 30\nname = server\n
 (b)  timeout=30\nname=server\n</pre>
           <ol class="ds-deck__small">
             <li>Give both values for (a) and (b).</li>
-            <li>Explain the difference using the parsing loop.</li>
-            <li>What does this mean for the seed corpus in the notes?</li>
+            <li>Which lines of the parser make the two results equal?</li>
+            <li>Suppose the parser skipped only leading spaces (<code>while (*key == ' ') key++;</code>). What would happen to seed (a)?</li>
           </ol>
           <details class="ds-deck__answers">
             <summary>Show answers</summary>
             <ol>
-              <li>(a) <code>timeout</code> = 0 and <code>name</code> = <code>""</code>. (b) <code>timeout</code> = 30 and <code>name</code> = <code>"server"</code>.</li>
-              <li><code>*eq = '\0'</code> leaves the key as <code>"timeout "</code>, with a trailing space. The loop skips <b>leading</b> spaces only, so <code>strcmp</code> never matches and both lines are ignored.</li>
-              <li>Seeds written with spaces around <code>=</code> reach none of the three branches. The fuzzer still gets there quickly, because deleting a byte is one of its basic mutations, but a seed like (b) starts it next to the bugs.</li>
+              <li>Both give <code>timeout</code> = 30 and <code>name</code> = <code>"server"</code>.</li>
+              <li><code>*eq = '\0'</code> leaves the key as <code>"timeout "</code>, with a trailing space. <code>trim</code> (lines 49–50) removes white space on <b>both</b> sides of the key and the value, so <code>strcmp</code> matches.</li>
+              <li>The key would stay <code>"timeout "</code> and <code>strcmp</code> would never match, so seed (a) would reach none of the three branches. The fuzzer would still get there by deleting bytes, but it would start further from the bugs.</li>
             </ol>
           </details>
           <p class="ds-deck__foot">Checked by compiling <code>parser.c</code> into a small driver and running it on both inputs.</p>

@@ -413,7 +413,7 @@ gcc -fanalyzer …                              <span class="cm"># week 35's sta
 {
     <span class="kw">const</span> <span class="kw">char</span> *inputs[] = {
         "timeout = 30", "  name = 42  ", "key=7", "noequals",
-        "= 5", "empty =", "x = abc", "x = 99999999999", ""
+        "= 5", "empty =", "x = abc", "x = 2147483647", ""
     };
 
     <span class="kw">for</span> (<span class="kw">size_t</span> i = 0; i &lt; <span class="kw">sizeof</span> inputs / <span class="kw">sizeof</span> inputs[0]; i++) {
@@ -447,12 +447,12 @@ CHECK_PARSE("noequals", 0, "", -999);
 CHECK_PARSE("= 5", 1, "", 5);            <span class="cm">/* an empty name is accepted */</span>
 CHECK_PARSE("empty =", 1, "empty", 0);   <span class="cm">/* missing value becomes 0 */</span>
 CHECK_PARSE("x = abc", 1, "x", 0);       <span class="cm">/* atoi cannot say "not a number" */</span>
-CHECK_PARSE("x = 99999999999", 1, "x", …);
+CHECK_PARSE("x = 2147483647", 1, "x", 2147483647);
 CHECK_PARSE("", 0, "", -999);</pre>
           <ul class="ds-deck__small c56-gap">
             <li>Three of those are wrong. <b>Pin them anyway:</b> the goal now is a refactoring, and mixing in behavior changes destroys the ability to attribute a failure.</li>
           </ul>
-          <p class="ds-deck__foot">Real output (comments as in the notes). The <code>…</code> depends on the C library: <code>atoi</code> on a value out of range is undefined; this Windows run printed 2147483647.</p>
+          <p class="ds-deck__foot">Real output (comments as in the notes). 2147483647 is <code>INT_MAX</code>: beyond it <code>atoi</code> is undefined and C libraries disagree, so the corpus stops there.</p>
         </section>
 
         <section class="ds-deck__slide" data-title="Step 2: A Prototype and a Harness" data-section="Worked Example">
@@ -540,9 +540,9 @@ snprintf(buf, <span class="kw">sizeof</span> buf, "%s", line);</pre><p class="ds
 <pre class="c56-sm c56-gap">gcc -std=c17 -Wall -Wextra -Wstrict-prototypes -Wold-style-definition \
     -g -fsanitize=address,undefined -o test_parser test_parser.c parser.c
 ./test_parser</pre>
-          <p class="c56-lbl c56-gap">Output (from the notes, Linux)</p>
+          <p class="c56-lbl c56-gap">Output</p>
 <pre class="c56-con">9 checks, 0 failed</pre>
-          <p class="ds-deck__foot">On Windows, where <code>long</code> is 32 bits, this run reports one failure: <code>"x = 99999999999"</code> was pinned at 2147483647 but now gives 0, because <code>strtol</code> reports <code>ERANGE</code>. The input whose result was undefined is the one that differs.</p>
+          <p class="ds-deck__foot">The same on Windows, where <code>long</code> is 32 bits: 2147483647 still fits in a <code>long</code>, so <code>strtol</code> reports no <code>ERANGE</code>.</p>
         </section>
 
         <section class="ds-deck__slide" data-title="Step 4: Fix the Behavior Separately" data-section="Worked Example">

@@ -240,6 +240,7 @@ void config_free(Config *c);
 #endif /* PARSER_H */</code></pre>
 
 <pre><code>/* parser.c — with three planted defects */
+#define _POSIX_C_SOURCE 200809L   /* for strtok_r under -std=c17 */
 #include "parser.h"
 #include &lt;stdlib.h&gt;
 #include &lt;string.h&gt;
@@ -255,6 +256,16 @@ struct Config {
     int   *values;
     size_t value_count;
 };
+
+/* Strip leading and trailing white space, in place. */
+static char *trim(char *s)
+{
+    while (isspace((unsigned char)*s)) s++;
+    char *end = s + strlen(s);
+    while (end &gt; s &amp;&amp; isspace((unsigned char)end[-1])) end--;
+    *end = '\0';
+    return s;
+}
 
 Config *config_parse(const uint8_t *data, size_t size)
 {
@@ -276,11 +287,8 @@ Config *config_parse(const uint8_t *data, size_t size)
         char *eq = strchr(line, '=');
         if (eq == NULL) continue;
         *eq = '\0';
-        char *key   = line;
-        char *value = eq + 1;
-
-        while (*key == ' ')   key++;
-        while (*value == ' ') value++;
+        char *key   = trim(line);
+        char *value = trim(eq + 1);
 
         if (strcmp(key, "timeout") == 0) {
             c-&gt;timeout = atoi(value);                 /* DEFECT 1 */
@@ -338,12 +346,12 @@ printf 'values = 4\n'                  &gt; corpus/values
 <pre><code>==12345==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x602…
 WRITE of size 49 at 0x602… thread T0
     #0 0x… in strcpy
-    #1 0x… in config_parse parser.c:47
+    #1 0x… in config_parse parser.c:55
 
 0x602… is located 0 bytes after 56-byte region [0x602…,0x602…)
 allocated by thread T0 here:
     #0 0x… in calloc
-    #1 0x… in config_parse parser.c:20
+    #1 0x… in config_parse parser.c:31
 artifact_written: crash-3f2a1b…</code></pre>
 
   <p><code>strcpy</code> into <code>char name[32]</code> with no bound — week 14's defect, found in the time it takes to generate a long line. It is a classic heap overflow: the next thing overwritten is the <code>values</code> pointer, which <code>config_free</code> then passes to <code>free</code>.</p>
@@ -364,12 +372,12 @@ exceeds maximum supported size</code></pre>
 <pre><code>./fuzz_parser -minimize_crash=1 -runs=100000 crash-3f2a1b…
 xxd minimized-from-3f2a1b…</code></pre>
 
-<pre><code>00000000: 6e61 6d65 203d 2041 4141 4141 4141 4141  name = AAAAAAAAA
+<pre><code>00000000: 6e61 6d65 3d41 4141 4141 4141 4141 4141  name=AAAAAAAAAAA
 00000010: 4141 4141 4141 4141 4141 4141 4141 4141  AAAAAAAAAAAAAAAA
 00000020: 4141 4141 4141 4141 4141 4141 4141 4141  AAAAAAAAAAAAAAAA
-00000030: 4141 4141 4141 41                        AAAAAAA</code></pre>
+00000030: 4141 4141 41                             AAAAA</code></pre>
 
-  <p>Fifty-five bytes, and the defect is unmistakable from the input alone.</p>
+  <p>Fifty-three bytes, and the defect is unmistakable from the input alone.</p>
 
   <h3>The fixed parser</h3>
 

@@ -12,14 +12,14 @@ QUESTIONS = [
  'Aynı dizideki işaretçiler &gt;= işleciyle karşılaştırılamaz, yalnızca == ile karşılaştırılabilir',
  'values[0] elemanına hiç uğramaz, çünkü koşul q değeri values olur olmaz döngüyü durdurur'],
         ok=0,
-        why="A: İlk elemandan önceki adresi gösteren bir işaretçi oluşturmak, hiç içeriğine erişilmese bile tanımsız davranıştır. Güvenli biçim <code>for (q = values + n; q-- &gt; values; )</code> şeklindedir. B yanlıştır (okunan ilk eleman values[n-1]'dir), C yanlıştır (aynı dizi içinde &lt; ve &gt;= kullanılabilir) ve D yanlıştır (values[0] ziyaret edilir).",
+        why="A: İlk elemandan önceki adresi gösteren bir işaretçi oluşturmak, hiç içeriğine erişilmese bile tanımsız davranıştır. Güvenli biçim <code>q = values + n; while (q &gt; values) { q--; ... }</code> şeklindedir. B yanlıştır (okunan ilk eleman values[n-1]'dir), C yanlıştır (aynı dizi içinde &lt; ve &gt;= kullanılabilir) ve D yanlıştır (values[0] ziyaret edilir).",
     ),
     dict(
         kind='output',
         week=15,
         title='İşaretçi Çıkarma ve Adımlar',
         q='Bu program ne yazdırır?',
-        code='#include <stdio.h>\n#include <stddef.h>\n\nint main(void)\n{\n    int v[6] = { 5, 10, 15, 20, 25, 30 };\n    int *p = v + 1;\n    int *q = v + 5;\n    ptrdiff_t d = q - p;\n\n    printf("%td\\n", d);\n    printf("%d %d\\n", *(p + 2), p[3]);\n    p += 2;\n    printf("%d %td\\n", *p, p - v);\n    for (const int *r = v + 6; r-- > v; ) {\n        printf("%d ", *r);\n    }\n    putchar(\'\\n\');\n    return 0;\n}\n',
+        code='#include <stdio.h>\n#include <stddef.h>\n\nint main(void)\n{\n    int v[6] = { 5, 10, 15, 20, 25, 30 };\n    int *p = v + 1;\n    int *q = v + 5;\n    ptrdiff_t d = q - p;\n\n    printf("%td\\n", d);\n    printf("%d %d\\n", *(p + 2), p[3]);\n    p += 2;\n    printf("%d %td\\n", *p, p - v);\n    const int *r = v + 6;\n    while (r > v) {\n        r--;\n        printf("%d ", *r);\n    }\n    putchar(\'\\n\');\n    return 0;\n}\n',
         answer="<pre>4\n20 25\n20 3\n30 25 20 15 10 5 \n</pre><p>İşaretçi çıkarma bayt değil eleman sayar, bu yüzden q - p değeri 4'tür. <code>p[3]</code> ifadesi <code>*(p + 3)</code> demektir ve v[4]'e karşılık gelir. <code>p += 2</code> işleminden sonra işaretçi v[3]'tedir; değer 20, v'ye uzaklık ise 3'tür. Geri sayım döngüsü dizinin öncesinde bir adres oluşturmaz.</p>",
     ),
     dict(

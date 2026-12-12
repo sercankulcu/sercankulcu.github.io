@@ -10,7 +10,7 @@ QUESTIONS = [
                   'Pointers into the same array may not be compared with the &gt;= operator, only with ==',
                   'It never visits values[0], because the condition stops as soon as q equals values'],
          ok=0,
-         why='A: forming a pointer before the first element is undefined behavior even if it is never dereferenced. The safe shape is <code>for (q = values + n; q-- &gt; values; )</code>. Option B is false (the first element read is values[n-1]), C is false (&lt; and &gt;= are allowed within one array), and D is false (values[0] is visited).'),
+         why='A: forming a pointer before the first element is undefined behavior even if it is never dereferenced. The safe shape is <code>q = values + n; while (q &gt; values) { q--; ... }</code>. Option B is false (the first element read is values[n-1]), C is false (&lt; and &gt;= are allowed within one array), and D is false (values[0] is visited).'),
     dict(kind='output', week=15, title='Pointer Subtraction And Steps',
          q='What does this program print?',
          code='''#include <stdio.h>
@@ -27,7 +27,9 @@ int main(void)
     printf("%d %d\\n", *(p + 2), p[3]);
     p += 2;
     printf("%d %td\\n", *p, p - v);
-    for (const int *r = v + 6; r-- > v; ) {
+    const int *r = v + 6;
+    while (r > v) {
+        r--;
         printf("%d ", *r);
     }
     putchar('\\n');

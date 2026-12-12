@@ -208,3 +208,100 @@ MAPS['microprocessors'] = dict(
     caption='Oklar, bir konunun hangi konunun üzerine kurulduğunu gösterir. Mimariden assembly diline, komutlara, sistem hizmetlerine ve donanıma geçilir.',
     spine='Haritanın ana omurgası şöyle okunabilir: <strong>sayı → mimari → assembly → komut → donanım</strong>. İlk üç bölüm işlemciyi ve onu programlamanın dilini kurar. Buradan iki dal çıkar: bellek dalı adresleme ve değişkenlerle başlar, kesmelere ve aygıt kontrolüne varır; komut dalı aritmetik ve bayraklarla başlar, akış kontrolüne ve prosedürlere varır. Yığın iki dalın buluştuğu yerdir: hem CALL ile RET hem INT ile IRET onu kullanır. Komut kodlama bölümü öğrenilen komutların makine kodunda nasıl göründüğünü gösterir.',
 )
+
+# C ile Programlama: 56 hafta tek tek sigmaz; dugumler hafta kumeleri (dort duzey x dort kume).
+# Satirlar yilan bicimli: ikinci ve dorduncu satir sagdan sola okunur, boylece kume sonu ile
+# sonraki kume basi alt alta gelir.
+_C_ROWS = [[1, 2, 3, 4], [8, 7, 6, 5], [9, 10, 11, 12], [16, 15, 14, 13]]
+_C_EDGES = [(1, 2, 'ana'), (2, 3, 'ana'), (3, 4, 'ana'), (4, 5, 'ana'), (5, 6, 'ana'), (6, 7), (7, 8),
+            (8, 9), (6, 10, 'ana'), (9, 10), (10, 11), (11, 12), (12, 13), (12, 14), (11, 15), (15, 16)]
+_C_NAMES_TR = {
+    1: 'Hafta 1–3: Araç zinciri, derleme ve program yapısı',
+    2: 'Hafta 4–7: Veri gösterimi, türler, işleçler, dönüşümler',
+    3: 'Hafta 8–11: Girdi ve çıktı, koşullar, döngüler, fonksiyonlar',
+    4: 'Hafta 12–14: Diziler, işaretçiler ve dizgiler',
+    5: 'Hafta 15–18: İşaretçi aritmetiği, kapsam, bellek düzeni, özyineleme',
+    6: 'Hafta 19–20: Dinamik bellek ve bellek hataları',
+    7: 'Hafta 21–24: Yapılar, birleşimler, argümanlar, standart kütüphane',
+    8: 'Hafta 25–28: Bit işlemleri, dosyalar, hata yönetimi, modüller',
+    9: 'Hafta 29–31: Derleme, kütüphaneler, fonksiyon işaretçileri, komut satırı',
+    10: 'Hafta 32–34: Bağlı yapılar, ağaçlar, hash tabloları, başarım',
+    11: 'Hafta 35–38: Hata ayıklama, tanımsız davranış, taşınabilirlik, niteleyiciler',
+    12: 'Hafta 39–42: Süreçler, ağ, eşzamanlılık, usta işi kod',
+    13: 'Hafta 43–46: Kod tabanı, ortak geliştirme, paketleme, ABI',
+    14: 'Hafta 47–48: Olay güdümlü G/Ç, fuzzing ve güvenlik testi',
+    15: 'Hafta 49–52: Gömülü C, yazmaçlar, kesmeler, bağlayıcı betikleri',
+    16: 'Hafta 53–56: Kısıtlı kaynaklar, RTOS, gömülü hata ayıklama, uzun ömürlü kod',
+}
+_C_NAMES_EN = {
+    1: 'Weeks 1–3: Toolchain, compilation and program structure',
+    2: 'Weeks 4–7: Data representation, types, operators, conversions',
+    3: 'Weeks 8–11: Input and output, conditions, loops, functions',
+    4: 'Weeks 12–14: Arrays, pointers and strings',
+    5: 'Weeks 15–18: Pointer arithmetic, scope, memory layout, recursion',
+    6: 'Weeks 19–20: Dynamic memory and memory errors',
+    7: 'Weeks 21–24: Structures, unions, arguments, standard library',
+    8: 'Weeks 25–28: Bit operations, files, error handling, modules',
+    9: 'Weeks 29–31: Builds, libraries, function pointers, command line',
+    10: 'Weeks 32–34: Linked structures, trees, hash tables, performance',
+    11: 'Weeks 35–38: Debugging, undefined behavior, portability, qualifiers',
+    12: 'Weeks 39–42: Processes, networking, concurrency, excellent code',
+    13: 'Weeks 43–46: Codebases, collaboration, packaging, ABI',
+    14: 'Weeks 47–48: Event-driven I/O, fuzzing and security testing',
+    15: 'Weeks 49–52: Embedded C, registers, interrupts, linker scripts',
+    16: 'Weeks 53–56: Constrained resources, RTOS, embedded debugging, long-lived code',
+}
+
+MAPS['c'] = dict(
+    title='C ile Programlama', folder='c', page='programming-with-c.md', ncols=4, names=_C_NAMES_TR,
+    file='Ders_Haritasi.html', css='/files/data_structures/notlar/notlar.css', col1='Konu (haftalar)',
+    permalink='/teaching/programming-with-c/?lang=tr',
+    rows=_C_ROWS, edges=_C_EDGES, hot=[4, 6],
+    table=[
+        (1, [], 'Bir programın makinede nasıl çalıştığı, derleme aşamaları ve bir C programının iskeleti; dersin geri kalanı bu araç zinciriyle yazılır.'),
+        (2, [1], 'Bellekteki bitlerin anlamı: tamsayı ve kayan noktalı gösterim, türler, işleçler ve örtük dönüşümler.'),
+        (3, [2], 'Akışı yöneten yapılar ve fonksiyonlar; programlar artık girdi okur, karar verir ve işi parçalara böler.'),
+        (4, [2, 3], 'Bellekte yan yana duran öğeler ve onların adresleri; dizgi, sıfırla biten bir karakter dizisidir.'),
+        (5, [4], 'İşaretçiyle dizide gezinme, işaretçiyle parametre geçirme, değişkenlerin yaşam süresi ve çağrı yığını.'),
+        (6, [5], 'Yaşam süresini programcı belirler: malloc, realloc, free; sızıntı, sarkan işaretçi ve taşma hataları.'),
+        (7, [4, 6], 'Verileri bir arada tutan türler ve programın dış dünyayla bağı: argümanlar, güvenli girdi, kütüphane.'),
+        (8, [2, 7], 'Bit düzeyinde veri, dosya akışları, hataların bildirilmesi ve programın modüllere bölünmesi.'),
+        (9, [8], 'Modüllerin derlenip kütüphaneye dönüşmesi; fonksiyon işaretçileriyle genel kod ve komut satırı arayüzleri.'),
+        (10, [6, 9], 'Dinamik bellek ve işaretçiler üstüne kurulan bağlı listeler, ağaçlar ve hash tabloları; bellek düzeni ve hız.'),
+        (11, [5, 6, 10], 'Hataları bulmak ve önlemek: test, hata ayıklayıcı, tanımsız davranış, taşınabilir ve niteleyicili kod.'),
+        (12, [8, 11], 'İşletim sistemiyle konuşan C: süreçler, sinyaller, soketler, iş parçacıkları; iyi C kodunu okumak.'),
+        (13, [9, 12], 'Başkalarının yazdığı kodla çalışmak, kod incelemesi, kütüphane dağıtımı ve diller arası ABI.'),
+        (14, [11, 12], 'Ölçeklenebilir sunucular için olay döngüsü ve kodu güvenlik açısından zorlayan fuzzing.'),
+        (15, [8, 11], 'İşletim sistemi olmayan donanımda C: çapraz derleme, bellek eşlemeli yazmaçlar, kesmeler ve bellek yerleşimi.'),
+        (16, [15], 'Az bellekle program yazmak, gerçek zamanlı işletim sistemleri, donanımda hata ayıklama ve kodun uzun ömrü.'),
+    ],
+    caption='Oklar, bir konunun hangi konunun üzerine kurulduğunu gösterir. Satırlar dersin dört düzeyidir; ikinci ve dördüncü satır sağdan sola okunur.',
+    spine='Haritanın ana omurgası şöyle okunabilir: <strong>araç zinciri → türler → akış → işaretçi → dinamik bellek → veri yapıları</strong>. İlk iki düzey dili ve belleği kurar; işaretçiler ve dinamik bellek (vurgulu kutular) dersin geri kalanının dayandığı iki fikirdir. İleri düzey bu temelin üzerine sistem programlamayı, profesyonel düzey ise gerçek kod tabanlarını ve gömülü sistemleri koyar.',
+)
+
+MAPS['c_en'] = dict(
+    lang='en', title='Programming with C', folder='c', page='programming-with-c.md', ncols=4, names=_C_NAMES_EN,
+    file='Course_Map.html', css='/files/data_structures/notlar/notlar.css',
+    permalink='/teaching/programming-with-c/?lang=en',
+    rows=_C_ROWS, edges=_C_EDGES, hot=[4, 6],
+    table=[
+        (1, [], 'How a program runs on the machine, the stages of compilation and the skeleton of a C program; the rest of the course is built with this toolchain.'),
+        (2, [1], 'What bits in memory mean: integer and floating-point representation, types, operators and implicit conversions.'),
+        (3, [2], 'Control flow and functions; programs now read input, make decisions and split the work into parts.'),
+        (4, [2, 3], 'Elements stored side by side in memory and their addresses; a string is a null-terminated array of characters.'),
+        (5, [4], 'Walking arrays with pointers, passing pointers as parameters, object lifetime and the call stack.'),
+        (6, [5], 'The programmer decides lifetime: malloc, realloc, free; leaks, dangling pointers and overruns.'),
+        (7, [4, 6], 'Types that group data, and the program\'s link to the outside world: arguments, safe input, the library.'),
+        (8, [2, 7], 'Data at the bit level, file streams, reporting errors and splitting a program into modules.'),
+        (9, [8], 'Turning modules into libraries; generic code with function pointers and command-line interfaces.'),
+        (10, [6, 9], 'Linked lists, trees and hash tables built on dynamic memory and pointers; memory layout and speed.'),
+        (11, [5, 6, 10], 'Finding and preventing bugs: testing, the debugger, undefined behavior, portable and well-qualified code.'),
+        (12, [8, 11], 'C that talks to the operating system: processes, signals, sockets, threads; reading excellent C.'),
+        (13, [9, 12], 'Working in code written by others, code review, distributing libraries and the ABI across languages.'),
+        (14, [11, 12], 'Event loops for scalable servers, and fuzzing that stresses code for security bugs.'),
+        (15, [8, 11], 'C on hardware without an operating system: cross-compilation, memory-mapped registers, interrupts and memory layout.'),
+        (16, [15], 'Programming with little memory, real-time operating systems, debugging on hardware and keeping code alive for years.'),
+    ],
+    caption='Each arrow points from a topic to one that builds on it. The rows are the four levels of the course; the second and fourth rows read from right to left.',
+    spine='The backbone of the map can be read as <strong>toolchain → types → control flow → pointers → dynamic memory → data structures</strong>. The first two levels build the language and memory; pointers and dynamic memory (the highlighted boxes) are the two ideas the rest of the course rests on. The Advanced level puts systems programming on this base, and the Professional level adds real codebases and embedded systems.',
+)

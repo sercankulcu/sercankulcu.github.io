@@ -159,7 +159,7 @@ ptrdiff_t gap = end - start;     /* 3, not 12 */</code></pre>
   <p>Son elemanın bir ötesine izin verilmesinin nedeni, yukarıdaki döngünün sonlanabilmesidir: <code>q &lt; values + n</code> koşulu için <code>values + n</code>'in oluşturulabilmesi gerekir. Standart bu adresi tanır, ötesini tanımaz.</p>
 
   <div class="c-wk-trap">
-    <p><strong><code>values - 1</code> uygulamada neden önemlidir.</strong> <code>for (int *q = values + n - 1; q &gt;= values; q--)</code> biçiminde yazılmış bir ters döngü, karşılaştırma başarısız olmadan önceki son azaltmada <code>values - 1</code>'i oluşturur. Bu tanımsız davranıştır ve bölütlü ya da denetimli bir gerçeklemede gerçekten yanlış çalışabilir. Bunun yerine <code>for (int *q = values + n; q-- &gt; values; )</code> yazılmalıdır; bu, 12. haftadaki <code>size_t</code> geri sayımıyla aynı biçimdir.</p>
+    <p><strong><code>values - 1</code> uygulamada neden önemlidir.</strong> <code>for (int *q = values + n - 1; q &gt;= values; q--)</code> biçiminde yazılmış bir ters döngü, karşılaştırma başarısız olmadan önceki son azaltmada <code>values - 1</code>'i oluşturur. Bu tanımsız davranıştır ve bölütlü ya da denetimli bir gerçeklemede gerçekten yanlış çalışabilir. Azaltmayı koşula taşımak, yani <code>for (int *q = values + n; q-- &gt; values; )</code> yazmak da sorunu çözmez: <code>q == values</code> iken sonek azaltma yine <code>values - 1</code>'i hesaplar. 12. haftadaki <code>size_t</code> geri sayımı <code>i-- &gt; 0</code>, yalnızca işaretsiz aritmetik başa sardığı için güvenlidir; işaretçi aritmetiği başa sarmaz. Doğrusu önce karşılaştırmak, sonra gövdenin içinde bir geri adım atmaktır: <code>const int *q = values + n; while (q &gt; values) { q--; ... }</code>. Burada <code>q</code> yalnızca <code>values</code>'tan büyükken azaltılır; bu yüzden alabileceği en küçük adres <code>values</code>'un kendisidir.</p>
   </div>
 </section>
 
@@ -274,7 +274,9 @@ static size_t length_of(const char *s)
 /* Reverse traversal done safely: never forms values - 1. */
 static void print_backwards(const int *values, size_t n)
 {
-    for (const int *q = values + n; q-- &gt; values; ) {
+    const int *q = values + n;
+    while (q &gt; values) {
+        q--;
         printf("%d ", *q);
     }
     putchar('\n');
@@ -376,12 +378,12 @@ for (const int *q = values + n - 1; q &gt;= values; q--) {
     printf("%d ", *q);
 }</code></pre>
 
-  <p>Bu kod her yerde çalışıyor gibi görünür, ancak tanımsızdır: son yinelemede <code>q--</code>, dizinin öncesinde bir adres olan <code>values - 1</code>'i oluşturur. Sanitizer bunu bildirmez ve program çökmez; kuralı bilmenin burada testten daha önemli olmasının nedeni budur. Yukarıdaki örnekteki <code>q-- &gt; values</code> biçimi o adresi hiç oluşturmaz.</p>
+  <p>Bu kod her yerde çalışıyor gibi görünür, ancak tanımsızdır: son yinelemede <code>q--</code>, dizinin öncesinde bir adres olan <code>values - 1</code>'i oluşturur. Sanitizer bunu bildirmez ve program çökmez; kuralı bilmenin burada testten daha önemli olmasının nedeni budur. Yukarıdaki örnekteki <code>while (q &gt; values) { q--; ... }</code> biçimi o adresi hiç oluşturmaz; daha kısa olan <code>q-- &gt; values</code> koşulu ise son denetimde oluşturur.</p>
 
   <p>Şimdi sanitizer'ın yakalayacağı bir hatayı deneyelim:</p>
 <pre><code>printf("%d\n", *(values + n));    /* dereferencing one past the end */</code></pre>
 <pre><code>==1234==ERROR: AddressSanitizer: stack-buffer-overflow
-READ of size 4 at 0x7ffd... 'values' (line 64)</code></pre>
+READ of size 4 at 0x7ffd... 'values' (line 66)</code></pre>
 </section>
 
 <section>
@@ -390,7 +392,7 @@ READ of size 4 at 0x7ffd... 'values' (line 64)</code></pre>
     <thead><tr><th>Hata</th><th>Ne olur</th><th>Çözüm</th></tr></thead>
     <tbody>
       <tr><td><code>p + 1</code>'in bir bayt ilerleteceğini beklemek</td><td><code>sizeof(*p)</code> bayt ilerler</td><td>Bayt cinsinden ilerlemek gerekiyorsa <code>char *</code>'a dönüştürün.</td></tr>
-      <tr><td><code>for (q = v + n - 1; q &gt;= v; q--)</code></td><td><code>v - 1</code> oluşturulur: tanımsız</td><td><code>for (q = v + n; q-- &gt; v; )</code>.</td></tr>
+      <tr><td><code>for (q = v + n - 1; q &gt;= v; q--)</code></td><td><code>v - 1</code> oluşturulur: tanımsız</td><td><code>q = v + n; while (q &gt; v) { q--; ... }</code>.</td></tr>
       <tr><td>Son elemanın bir ötesine dolaylı erişmek</td><td>Sınır dışı okuma</td><td>Adres oluşturulabilir, ancak bu adres okunmaz.</td></tr>
       <tr><td><code>ptrdiff_t</code>'yi <code>%d</code> ile yazdırmak</td><td>64 bitte biçim uyumsuzluğu</td><td><code>%td</code>.</td></tr>
       <tr><td>Farklı dizilerdeki işaretçileri <code>&lt;</code> ile karşılaştırmak</td><td>Tanımsız davranış</td><td>Nesneler arasında yalnızca <code>==</code> ve <code>!=</code> anlamlıdır.</td></tr>

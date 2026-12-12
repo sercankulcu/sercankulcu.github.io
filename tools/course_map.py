@@ -66,10 +66,12 @@ def svg(m, names, uid):
             c = cols[ci] if cols else off + ci
             pos[n] = (6 + c * (bw + GAP_X), 6 + ri * (bh + GAP_Y), ri)
     H = 6 + len(rows) * (bh + GAP_Y) - GAP_Y + 6
-    out = ['<svg class="ds-svg" viewBox="0 0 %d %d" role="img" aria-label="Dersin bölümlerini birbirine '
-           'bağlayan kavram haritası"><defs><marker id="%s" viewBox="0 0 10 10" refX="9" refY="5" '
+    aria = ('Concept map connecting the parts of the course' if m.get('lang') == 'en'
+            else 'Dersin bölümlerini birbirine bağlayan kavram haritası')
+    out = [('<svg class="ds-svg" viewBox="0 0 %d %d" role="img" aria-label="' + aria + '"><defs><marker id="%s" viewBox="0 0 10 10" refX="9" refY="5" '
            'markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse">'
-           '<path class="ah" d="M0 0 L10 5 L0 10 z"/></marker></defs>' % (W, H, uid)]
+           '<path class="ah" d="M0 0 L10 5 L0 10 z"/></marker></defs>') % (W, H, uid)]
+
     for e in m['edges']:
         a, b = e[0], e[1]
         accent = len(e) > 2 and e[2] == 'ana'
@@ -117,12 +119,20 @@ def svg(m, names, uid):
 def page(key):
     m = MAPS[key]
     _, permalink, names = course_info(m['page'])
+    if m.get('names'):
+        names = m['names']
+    permalink = m.get('permalink', permalink)
+    if m.get('lang') == 'en':
+        return page_en(key, m, names, permalink)
     title = m['title']
     body, H = svg(m, names, 'map-' + key)
     rows = []
     for n, deps, bag in m['table']:
         d = ', '.join(names[x] for x in deps) if deps else '—'
-        rows.append('    <tr><td>%s (%d)</td><td>%s</td><td>%s</td></tr>' % (names[n], n, d, bag))
+        if m.get('names'):
+            rows.append('    <tr><td>%s</td><td>%s</td><td>%s</td></tr>' % (names[n], d, bag))
+        else:
+            rows.append('    <tr><td>%s (%d)</td><td>%s</td><td>%s</td></tr>' % (names[n], n, d, bag))
     folder = m['folder']
     out = '''---
 layout: without-sidebar
@@ -135,7 +145,7 @@ resource: "Reference"
 
 %(guard)s
 
-<link rel="stylesheet" href="notlar/notlar.css">
+<link rel="stylesheet" href="%(css)s">
 
 <article class="ds-notes" id="ds-notes" lang="tr">
 <header class="nt-head">
@@ -154,7 +164,7 @@ resource: "Reference"
 <div class="nt-tablewrap">
 <table class="nt-table nt-table--wide" id="tablo-baglar">
   <caption>Tablo 1: Haritadaki bağlar.</caption>
-  <thead><tr><th scope="col">Konu (bölüm)</th><th scope="col">Dayandığı konu</th><th scope="col">Bağ</th></tr></thead>
+  <thead><tr><th scope="col">%(col1)s</th><th scope="col">Dayandığı konu</th><th scope="col">Bağ</th></tr></thead>
   <tbody>
 %(rows)s
   </tbody>
@@ -167,12 +177,75 @@ resource: "Reference"
 </article>
 ''' % dict(title=title, folder=folder, guard=GUARD, lead=LEAD, w=W, svg=body, caption=m['caption'],
            rows='\n'.join(rows), spine=m['spine'], permalink=permalink,
-           fname=m.get('file', 'Ders_Haritasi.html'))
+           fname=m.get('file', 'Ders_Haritasi.html'), css=m.get('css', 'notlar/notlar.css'),
+           col1=m.get('col1', 'Konu (bölüm)'))
     covered = {r[0] for r in m['table']}
     assert covered == set(names), ('tabloda eksik', set(names) - covered)
     p = os.path.join(SITE, 'files', folder, m.get('file', 'Ders_Haritasi.html'))
     io.open(p, 'w', encoding='utf-8', newline='\n').write(out)
     print('%-16s %2d bolum, %d satir, yukseklik %d' % (key, len(names), len(m['rows']), H))
+
+
+LEAD_EN = ('This page puts every part of the course on one map. Each part is a node, and an arrow shows which '
+           'idea from an earlier topic the next one relies on. Read it before the course starts to see where the '
+           'topics are heading, or during the course to see where you are.')
+
+
+def page_en(key, m, names, permalink):
+    title = m['title']
+    body, H = svg(m, names, 'map-' + key)
+    rows = []
+    for n, deps, bag in m['table']:
+        d = ', '.join(names[x] for x in deps) if deps else '—'
+        rows.append('    <tr><td>%s</td><td>%s</td><td>%s</td></tr>' % (names[n], d, bag))
+    folder = m['folder']
+    out = '''---
+layout: without-sidebar
+title: "%(title)s: Course Map"
+permalink: /files/%(folder)s/%(fname)s
+excerpt: "All parts of the %(title)s course on a single map: which part each one builds on, and how they connect."
+lang: en
+resource: "Reference"
+---
+
+%(guard)s
+
+<link rel="stylesheet" href="%(css)s">
+
+<article class="ds-notes" id="ds-notes" lang="en">
+<header class="nt-head">
+  <p class="nt-kicker">%(title)s</p>
+  <h1>Course Map</h1>
+  <p class="nt-lead">%(lead)s</p>
+</header>
+
+<figure class="nt-fig nt-fig--wide" id="sekil-harita" style="--w:%(w)dpx">
+  <div class="nt-fig__box">%(svg)s</div>
+  <figcaption><b>Figure 1:</b> The course map. %(caption)s</figcaption>
+</figure>
+
+<p><a href="#sekil-harita">Figure 1</a> shows the connections between the topics. Each node is a part of the course, and an arrow indicates which idea of the earlier topic the later one relies on. Only the closest connections are drawn on the map; every part that a given part depends on is listed in <a href="#tablo-baglar">Table 1</a>.</p>
+
+<div class="nt-tablewrap">
+<table class="nt-table nt-table--wide" id="tablo-baglar">
+  <caption>Table 1: The connections on the map.</caption>
+  <thead><tr><th scope="col">Topic (weeks)</th><th scope="col">Builds on</th><th scope="col">Connection</th></tr></thead>
+  <tbody>
+%(rows)s
+  </tbody>
+</table>
+</div>
+
+<p>%(spine)s</p>
+
+<p class="nt-foot">Course page: <a href="%(permalink)s">%(title)s</a> · <a href="%(gloss)s">Glossary</a> · © Sercan Külcü. All rights reserved.</p>
+</article>
+''' % dict(title=title, folder=folder, guard=GUARD, lead=LEAD_EN, w=W, svg=body, caption=m['caption'],
+           rows='\n'.join(rows), spine=m['spine'], permalink=permalink, fname=m['file'],
+           css=m.get('css', 'notlar/notlar.css'), gloss=m.get('gloss', 'Dictionary.html'))
+    assert {r[0] for r in m['table']} == set(names)
+    io.open(os.path.join(SITE, 'files', folder, m['file']), 'w', encoding='utf-8', newline='\n').write(out)
+    print('%-16s %2d parts (EN), height %d' % (key, len(names), H))
 
 
 if __name__ == '__main__':

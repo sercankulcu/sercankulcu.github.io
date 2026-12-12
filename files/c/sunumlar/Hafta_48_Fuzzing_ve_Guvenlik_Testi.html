@@ -311,6 +311,7 @@ Config *config_parse(<span class="kw">const</span> <span class="kw">uint8_t</spa
           <h2><code>parser.c</code>: Hazırlık</h2>
           <div class="ds-deck__two c48-side">
 <pre class="c48-xs"><span class="cm">/* parser.c — with three planted defects */</span>
+<span class="kw">#define</span> _POSIX_C_SOURCE 200809L   <span class="cm">/* for strtok_r under -std=c17 */</span>
 <span class="kw">#include</span> "parser.h"
 <span class="kw">#include</span> &lt;stdlib.h&gt;
 <span class="kw">#include</span> &lt;string.h&gt;
@@ -327,17 +328,17 @@ Config *config_parse(<span class="kw">const</span> <span class="kw">uint8_t</spa
     <span class="kw">size_t</span> value_count;
 };
 
-Config *config_parse(<span class="kw">const</span> <span class="kw">uint8_t</span> *data, <span class="kw">size_t</span> size)
+<span class="cm">/* Strip leading and trailing white space, in place. */</span>
+<span class="kw">static</span> <span class="kw">char</span> *trim(<span class="kw">char</span> *s)
 {
-    Config *c = calloc(1, <span class="kw">sizeof</span> *c);
-    <span class="kw">if</span> (c == NULL) <span class="kw">return</span> NULL;
-
-    <span class="kw">char</span> *text = malloc(size + 1);
-    <span class="kw">if</span> (text == NULL) { free(c); <span class="kw">return</span> NULL; }
-    memcpy(text, data, size);
-    text[size] = '\0';</pre>
+    <span class="kw">while</span> (isspace((<span class="kw">unsigned</span> <span class="kw">char</span>)*s)) s++;
+    <span class="kw">char</span> *end = s + strlen(s);
+    <span class="kw">while</span> (end &gt; s &amp;&amp; isspace((<span class="kw">unsigned</span> <span class="kw">char</span>)end[-1])) end--;
+    *end = '\0';
+    <span class="kw">return</span> s;
+}</pre>
             <ul class="ds-deck__small">
-              <li>Fuzzer'ın baytları kopyalanır ve NUL ile sonlandırılır; böylece dizgi fonksiyonları kullanılabilir.</li>
+              <li><code>trim</code> iki yandaki boşlukları siler; böylece <code>timeout = 30</code> ile <code>timeout=30</code> aynı biçimde ayrıştırılır.</li>
               <li>64 bitlik bir sistemde <code>sizeof(Config)</code> 56'dır: <code>name</code> 8–39., <code>values</code> işaretçisi 40–47., <code>value_count</code> 48–55. baytları kaplar.</li>
               <li>Her satır <code>key=value</code> biçimindedir; döngü sonraki slayttadır.</li>
             </ul>
@@ -348,7 +349,10 @@ Config *config_parse(<span class="kw">const</span> <span class="kw">uint8_t</spa
         <section class="ds-deck__slide" data-title="parser.c: Bilerek Konmuş Üç Kusur" data-section="Çözümlü Örnek">
           <p class="ds-deck__kicker">Çözümlü Örnek · <code>parser.c</code></p>
           <h2><code>parser.c</code>: Bilerek Konmuş Üç Kusur</h2>
-<pre class="c48-xs">    <span class="kw">char</span> *save = NULL;
+<pre class="c48-xs">Config *config_parse(<span class="kw">const</span> <span class="kw">uint8_t</span> *data, <span class="kw">size_t</span> size)
+{
+    …                                 <span class="cm">/* lines 31–37: calloc, copy, NUL-terminate */</span>
+    <span class="kw">char</span> *save = NULL;
     <span class="kw">for</span> (<span class="kw">char</span> *line = strtok_r(text, "\n", &amp;save);
          line != NULL;
          line = strtok_r(NULL, "\n", &amp;save)) {
@@ -358,11 +362,8 @@ Config *config_parse(<span class="kw">const</span> <span class="kw">uint8_t</spa
         <span class="kw">char</span> *eq = strchr(line, '=');
         <span class="kw">if</span> (eq == NULL) <span class="kw">continue</span>;
         *eq = '\0';
-        <span class="kw">char</span> *key   = line;
-        <span class="kw">char</span> *value = eq + 1;
-
-        <span class="kw">while</span> (*key == ' ')   key++;
-        <span class="kw">while</span> (*value == ' ') value++;
+        <span class="kw">char</span> *key   = trim(line);
+        <span class="kw">char</span> *value = trim(eq + 1);
 
         <span class="kw">if</span> (strcmp(key, "timeout") == 0) {
             c-&gt;timeout = atoi(value);                 <span class="cm">/* DEFECT 1 */</span>
@@ -389,21 +390,19 @@ Config *config_parse(<span class="kw">const</span> <span class="kw">uint8_t</spa
             <div class="ds-deck__steps">
               <div class="ds-deck__step" data-line="1" data-vars="line=&quot;timeout=30&quot;; c-&gt;timeout=0; c-&gt;name=&quot;&quot;" data-stack="LLVMFuzzerTestOneInput() | config_parse(data, 64)"><p class="ds-deck__stepnote">Girdi <code>timeout=30\n</code>, ardından <code>name=</code> ve 48 tane <code>A</code> (64 bayt). İlk satır bir yorum değildir.</p></div>
               <div class="ds-deck__step" data-line="2,3" data-vars="line=&quot;timeout=30&quot;; eq=line+7; c-&gt;timeout=0; c-&gt;name=&quot;&quot;" data-stack="LLVMFuzzerTestOneInput() | config_parse(data, 64)"><p class="ds-deck__stepnote"><code>strchr</code>, <code>=</code> karakterini 7. konumda bulur.</p></div>
-              <div class="ds-deck__step" data-line="4,5,6,7,8" data-vars="line=&quot;timeout&quot;; key=&quot;timeout&quot;; value=&quot;30&quot;; c-&gt;timeout=0; c-&gt;name=&quot;&quot;" data-stack="LLVMFuzzerTestOneInput() | config_parse(data, 64)"><p class="ds-deck__stepnote"><code>=</code> yerine <code>'\0'</code> yazılması satırı yerinde ikiye böler. Atlanacak boşluk yoktur.</p></div>
-              <div class="ds-deck__step" data-line="9,10" data-vars="key=&quot;timeout&quot;; value=&quot;30&quot;; c-&gt;timeout=30; c-&gt;name=&quot;&quot;" data-stack="LLVMFuzzerTestOneInput() | config_parse(data, 64) | atoi(value)"><p class="ds-deck__stepnote"><code>atoi("30")</code> 30 verir. 1. kusur burada sessizdir: <code>atoi</code> hatalı bir sayıyı bildiremez.</p></div>
+              <div class="ds-deck__step" data-line="4,5,6" data-vars="line=&quot;timeout&quot;; key=&quot;timeout&quot;; value=&quot;30&quot;; c-&gt;timeout=0; c-&gt;name=&quot;&quot;" data-stack="LLVMFuzzerTestOneInput() | config_parse(data, 64)"><p class="ds-deck__stepnote"><code>=</code> yerine <code>'\0'</code> yazılması satırı yerinde ikiye böler. <code>trim</code> silinecek boşluk bulmaz.</p></div>
+              <div class="ds-deck__step" data-line="7,8" data-vars="key=&quot;timeout&quot;; value=&quot;30&quot;; c-&gt;timeout=30; c-&gt;name=&quot;&quot;" data-stack="LLVMFuzzerTestOneInput() | config_parse(data, 64) | atoi(value)"><p class="ds-deck__stepnote"><code>atoi("30")</code> 30 verir. 1. kusur burada sessizdir: <code>atoi</code> hatalı bir sayıyı bildiremez.</p></div>
               <div class="ds-deck__step" data-line="1,2,3" data-vars="line=&quot;name=A…A (48)&quot;; eq=line+4; c-&gt;timeout=30; c-&gt;name=&quot;&quot;" data-stack="LLVMFuzzerTestOneInput() | config_parse(data, 64)"><p class="ds-deck__stepnote">İkinci satır: <code>=</code> 4. konumdadır.</p></div>
-              <div class="ds-deck__step" data-line="4,5,6,7,8" data-vars="line=&quot;name&quot;; key=&quot;name&quot;; value=&quot;A…A (48)&quot;; c-&gt;timeout=30; c-&gt;name=&quot;&quot;" data-stack="LLVMFuzzerTestOneInput() | config_parse(data, 64)"><p class="ds-deck__stepnote"><code>key</code> değeri <code>name</code>, <code>value</code> ise 48 bayt uzunluğundadır.</p></div>
-              <div class="ds-deck__step" data-line="9,11" data-vars="key=&quot;name&quot;; value=&quot;A…A (48)&quot;; c-&gt;timeout=30; c-&gt;name=&quot;&quot;" data-stack="LLVMFuzzerTestOneInput() | config_parse(data, 64)"><p class="ds-deck__stepnote">Anahtar <code>timeout</code> değil, <code>name</code>'dir.</p></div>
-              <div class="ds-deck__step" data-line="12" data-vars="key=&quot;name&quot;; value=&quot;A…A (48)&quot;; c-&gt;timeout=30; c-&gt;name=&quot;A…A (32+)&quot;; yazılan bayt=49" data-stack="LLVMFuzzerTestOneInput() | config_parse(data, 64) | strcpy(c-&gt;name, value)"><p class="ds-deck__stepnote"><b>2. kusur:</b> <code>strcpy</code>, <code>name[32]</code> dizisine 49 bayt (48 + <code>'\0'</code>) yazar. 56 baytlık bloğun 40–56. baytları taşar: <code>values</code> işaretçisi, <code>value_count</code> ve bloğun sonundan bir bayt ötesi. ASan burada durur.</p></div>
+              <div class="ds-deck__step" data-line="4,5,6" data-vars="line=&quot;name&quot;; key=&quot;name&quot;; value=&quot;A…A (48)&quot;; c-&gt;timeout=30; c-&gt;name=&quot;&quot;" data-stack="LLVMFuzzerTestOneInput() | config_parse(data, 64)"><p class="ds-deck__stepnote"><code>key</code> değeri <code>name</code>, <code>value</code> ise 48 bayt uzunluğundadır.</p></div>
+              <div class="ds-deck__step" data-line="7,9" data-vars="key=&quot;name&quot;; value=&quot;A…A (48)&quot;; c-&gt;timeout=30; c-&gt;name=&quot;&quot;" data-stack="LLVMFuzzerTestOneInput() | config_parse(data, 64)"><p class="ds-deck__stepnote">Anahtar <code>timeout</code> değil, <code>name</code>'dir.</p></div>
+              <div class="ds-deck__step" data-line="10" data-vars="key=&quot;name&quot;; value=&quot;A…A (48)&quot;; c-&gt;timeout=30; c-&gt;name=&quot;A…A (32+)&quot;; yazılan bayt=49" data-stack="LLVMFuzzerTestOneInput() | config_parse(data, 64) | strcpy(c-&gt;name, value)"><p class="ds-deck__stepnote"><b>2. kusur:</b> <code>strcpy</code>, <code>name[32]</code> dizisine 49 bayt (48 + <code>'\0'</code>) yazar. 56 baytlık bloğun 40–56. baytları taşar: <code>values</code> işaretçisi, <code>value_count</code> ve bloğun sonundan bir bayt ötesi. ASan burada durur.</p></div>
             </div>
 <pre class="ds-trace__code"><span class="kw">if</span> (line[0] == '#' || line[0] == '\0') <span class="kw">continue</span>;
 <span class="kw">char</span> *eq = strchr(line, '=');
 <span class="kw">if</span> (eq == NULL) <span class="kw">continue</span>;
 *eq = '\0';
-<span class="kw">char</span> *key   = line;
-<span class="kw">char</span> *value = eq + 1;
-<span class="kw">while</span> (*key == ' ')   key++;
-<span class="kw">while</span> (*value == ' ') value++;
+<span class="kw">char</span> *key   = trim(line);
+<span class="kw">char</span> *value = trim(eq + 1);
 <span class="kw">if</span> (strcmp(key, "timeout") == 0) {
     c-&gt;timeout = atoi(value);                 <span class="cm">/* DEFECT 1 */</span>
 } <span class="kw">else</span> <span class="kw">if</span> (strcmp(key, "name") == 0) {
@@ -454,16 +453,16 @@ printf 'values = 4\n'                  &gt; corpus/values
 <pre class="c48-con">==12345==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x602…
 WRITE of size 49 at 0x602… thread T0
     #0 0x… in strcpy
-    #1 0x… in config_parse parser.c:47
+    #1 0x… in config_parse parser.c:55
 
 0x602… is located 0 bytes after 56-byte region [0x602…,0x602…)
 allocated by thread T0 here:
     #0 0x… in calloc
-    #1 0x… in config_parse parser.c:20
+    #1 0x… in config_parse parser.c:31
 artifact_written: crash-3f2a1b…</pre>
           <ul class="ds-deck__small c48-gap">
             <li>Kusur, <code>char name[32]</code> dizisine sınırsız <code>strcpy</code> yapılmasıdır: 14. haftada anlatılan kusur, fuzzer uzun bir satır üretir üretmez bulunur.</li>
-            <li><code>parser.c</code> dosyasının 47. satırı <code>strcpy</code>, 20. satırı 56 baytlık <code>Config</code> için yapılan <code>calloc</code> çağrısıdır.</li>
+            <li><code>parser.c</code> dosyasının 55. satırı <code>strcpy</code>, 31. satırı 56 baytlık <code>Config</code> için yapılan <code>calloc</code> çağrısıdır.</li>
             <li>Klasik bir heap taşması: üzerine yazılan sonraki alan <code>values</code> işaretçisidir ve <code>config_free</code> bu işaretçiyi daha sonra <code>free</code> fonksiyonuna geçirir.</li>
           </ul>
           <p class="ds-deck__foot">Rapor ders notundan alınmıştır (Linux, Clang). ASan, sunumun doğrulandığı Windows derleyicisinde bulunmaz.</p>
@@ -596,23 +595,23 @@ afl-fuzz -i corpus -o findings -- ./parser_afl</pre>
         </section>
 
         <!-- ============ KENDİN DENE ============ -->
-        <section class="ds-deck__slide" data-title="Kendin Dene: Dallara Ulaşmayan Girdi" data-section="Kendin Dene">
+        <section class="ds-deck__slide" data-title="Kendin Dene: = Çevresindeki Boşluklar" data-section="Kendin Dene">
           <p class="ds-deck__kicker">Kendin Dene</p>
           <h2>Kendin Dene: Hangi Girdi Dallara Ulaşır?</h2>
-          <p class="ds-deck__small">Kusurlu ayrıştırıcı her girdiyle çalıştırılıyor. Sonrasında <code>timeout</code> ve <code>name</code> değerleri nedir?</p>
+          <p class="ds-deck__small"><code>parser.c</code> her girdiyle çalıştırılıyor. Sonrasında <code>timeout</code> ve <code>name</code> değerleri nedir?</p>
 <pre class="c48-con c48-big">(a)  timeout = 30\nname = server\n
 (b)  timeout=30\nname=server\n</pre>
           <ol class="ds-deck__small">
             <li>(a) ve (b) için iki değeri verin.</li>
-            <li>Aradaki farkı ayrıştırma döngüsüne bakarak açıklayın.</li>
-            <li>Bu durum, ders notundaki başlangıç girdi kümesi için ne anlama gelir?</li>
+            <li>İki sonucun aynı çıkmasını ayrıştırıcının hangi satırları sağlar?</li>
+            <li>Ayrıştırıcı yalnızca baştaki boşlukları atlasaydı (<code>while (*key == ' ') key++;</code>), (a) girdisine ne olurdu?</li>
           </ol>
           <details class="ds-deck__answers">
             <summary>Cevapları göster</summary>
             <ol>
-              <li>(a) <code>timeout</code> = 0 ve <code>name</code> = <code>""</code>. (b) <code>timeout</code> = 30 ve <code>name</code> = <code>"server"</code>.</li>
-              <li><code>*eq = '\0'</code> anahtarı sonunda boşluk kalmış biçimde, <code>"timeout "</code> olarak bırakır. Döngü yalnızca <b>baştaki</b> boşlukları atlar; bu yüzden <code>strcmp</code> hiç eşleşmez ve iki satır da yok sayılır.</li>
-              <li><code>=</code> çevresinde boşluk bulunan başlangıç girdileri üç dalın hiçbirine ulaşmaz. Fuzzer oraya yine çabuk ulaşır, çünkü bayt silmek temel mutasyonlarından biridir; ancak (b) gibi bir girdi fuzzer'ı kusurların hemen yanından başlatır.</li>
+              <li>İkisinde de <code>timeout</code> = 30 ve <code>name</code> = <code>"server"</code> olur.</li>
+              <li><code>*eq = '\0'</code> anahtarı sonunda boşluk kalmış biçimde, <code>"timeout "</code> olarak bırakır. <code>trim</code> (49–50. satırlar) anahtarın ve değerin <b>iki</b> yanındaki boşlukları siler; bu yüzden <code>strcmp</code> eşleşir.</li>
+              <li>Anahtar <code>"timeout "</code> olarak kalır ve <code>strcmp</code> hiç eşleşmezdi; (a) girdisi üç dalın hiçbirine ulaşmazdı. Fuzzer bayt silerek oraya yine ulaşırdı, ama kusurlardan daha uzakta başlardı.</li>
             </ol>
           </details>
           <p class="ds-deck__foot"><code>parser.c</code> küçük bir sürücü programla derlenip iki girdiyle çalıştırılarak denetlendi.</p>

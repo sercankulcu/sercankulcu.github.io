@@ -159,7 +159,7 @@ ptrdiff_t gap = end - start;     /* 3, not 12 */</code></pre>
   <p>The one-past-the-end allowance exists precisely so the loop above can terminate: <code>q &lt; values + n</code> must be able to form <code>values + n</code>. The standard grants that address and nothing beyond it.</p>
 
   <div class="c-wk-trap">
-    <p><strong>Why <code>values - 1</code> matters in practice.</strong> A reverse loop written as <code>for (int *q = values + n - 1; q &gt;= values; q--)</code> forms <code>values - 1</code> on the final decrement, before the comparison fails. That is undefined behavior, and on a segmented or checked implementation it can genuinely misbehave. Write it as <code>for (int *q = values + n; q-- &gt; values; )</code> instead — the same shape as the <code>size_t</code> countdown from week 12.</p>
+    <p><strong>Why <code>values - 1</code> matters in practice.</strong> A reverse loop written as <code>for (int *q = values + n - 1; q &gt;= values; q--)</code> forms <code>values - 1</code> on the final decrement, before the comparison fails. That is undefined behavior, and on a segmented or checked implementation it can genuinely misbehave. Moving the decrement into the test, as in <code>for (int *q = values + n; q-- &gt; values; )</code>, does not cure it: when <code>q == values</code> the post-decrement still computes <code>values - 1</code>. The <code>size_t</code> countdown <code>i-- &gt; 0</code> from week 12 is safe only because unsigned arithmetic wraps; pointer arithmetic does not wrap. Compare first and step back inside the body instead: <code>const int *q = values + n; while (q &gt; values) { q--; ... }</code>. Here <code>q</code> is decremented only while it is still above <code>values</code>, so the lowest address it ever holds is <code>values</code> itself.</p>
   </div>
 </section>
 
@@ -274,7 +274,9 @@ static size_t length_of(const char *s)
 /* Reverse traversal done safely: never forms values - 1. */
 static void print_backwards(const int *values, size_t n)
 {
-    for (const int *q = values + n; q-- &gt; values; ) {
+    const int *q = values + n;
+    while (q &gt; values) {
+        q--;
         printf("%d ", *q);
     }
     putchar('\n');
@@ -376,12 +378,12 @@ for (const int *q = values + n - 1; q &gt;= values; q--) {
     printf("%d ", *q);
 }</code></pre>
 
-  <p>This appears to work everywhere. It is still undefined: on the final iteration <code>q--</code> forms <code>values - 1</code>, an address before the array. The sanitizer will not report it and the program will not crash — which is precisely why knowing the rule matters more here than testing does. The <code>q-- &gt; values</code> form in the example above never forms that address.</p>
+  <p>This appears to work everywhere. It is still undefined: on the final iteration <code>q--</code> forms <code>values - 1</code>, an address before the array. The sanitizer will not report it and the program will not crash — which is precisely why knowing the rule matters more here than testing does. The <code>while (q &gt; values) { q--; ... }</code> form in the example above never forms that address; the shorter <code>q-- &gt; values</code> test does, on its last check.</p>
 
   <p>Now try one the sanitizer <em>will</em> catch:</p>
 <pre><code>printf("%d\n", *(values + n));    /* dereferencing one past the end */</code></pre>
 <pre><code>==1234==ERROR: AddressSanitizer: stack-buffer-overflow
-READ of size 4 at 0x7ffd... 'values' (line 64)</code></pre>
+READ of size 4 at 0x7ffd... 'values' (line 66)</code></pre>
 </section>
 
 <section>
@@ -390,7 +392,7 @@ READ of size 4 at 0x7ffd... 'values' (line 64)</code></pre>
     <thead><tr><th>Mistake</th><th>What happens</th><th>Fix</th></tr></thead>
     <tbody>
       <tr><td>Expecting <code>p + 1</code> to advance one byte</td><td>It advances <code>sizeof(*p)</code> bytes</td><td>Cast to <code>char *</code> if you really want bytes.</td></tr>
-      <tr><td><code>for (q = v + n - 1; q &gt;= v; q--)</code></td><td>Forms <code>v - 1</code>: undefined</td><td><code>for (q = v + n; q-- &gt; v; )</code>.</td></tr>
+      <tr><td><code>for (q = v + n - 1; q &gt;= v; q--)</code></td><td>Forms <code>v - 1</code>: undefined</td><td><code>q = v + n; while (q &gt; v) { q--; ... }</code>.</td></tr>
       <tr><td>Dereferencing one past the end</td><td>Out-of-bounds read</td><td>The address may be formed but never read.</td></tr>
       <tr><td>Printing <code>ptrdiff_t</code> with <code>%d</code></td><td>Format mismatch on 64-bit</td><td><code>%td</code>.</td></tr>
       <tr><td>Comparing pointers into different arrays with <code>&lt;</code></td><td>Undefined behavior</td><td>Only <code>==</code> and <code>!=</code> are meaningful across objects.</td></tr>
