@@ -104,7 +104,7 @@ Java koleksiyon çerçevesi, nesne gruplarını saklamak ve işlemek için ortak
 
 İstisnalar, program çalışırken ortaya çıkan olağan dışı durumları normal akıştan ayırarak ele almayı sağlar. Bölümde try, catch ve finally blokları, istisna hiyerarşisi, kontrol edilen ve kontrol edilmeyen istisnalar ile Error sınıfları anlatılır. İstisna fırlatma, sık karşılaşılan çalışma zamanı istisnaları ve özel istisna sınıflarının tanımlanması örneklerle işlenir. Bir istisnanın çağrı yığını boyunca nasıl yayıldığı yığın izi üzerinden gösterilir.
 
-- [🖼️ Sunum](/files/java/sunumlar/Bolum_06_Istisnalar.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/java/pdf/Bolum_06_Istisnalar.pdf) · [📖 Ders notu](/files/java/notlar/Bolum_06_Istisnalar_Ders_Notu.html) · [📝 Sorular](/files/java/sunumlar/Bolum_06_Istisnalar_Calisma_Sorulari.html) · [💻 Kod (Java)](https://github.com/sercankulcu/object-oriented-programming-java/tree/main/Bolum06/src)
+- [🖼️ Sunum](/files/java/sunumlar/Bolum_06_Istisnalar.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/java/pdf/Bolum_06_Istisnalar.pdf) · [📖 Ders notu](/files/java/notlar/Bolum_06_Istisnalar_Ders_Notu.html) · [📝 Sorular](/files/java/sunumlar/Bolum_06_Istisnalar_Calisma_Sorulari.html) · [💻 Kod (Java)](https://github.com/sercankulcu/object-oriented-programming-java/tree/main/Bolum06/src) · [▶️ Video](https://youtu.be/CaYKjofD5_U)
 - 🕹️ **Simülatörler:** [İstisna Akışı](/files/java/sunumlar/Bolum_06_Exception-Flow.html)
 
 ---
@@ -113,7 +113,7 @@ Java koleksiyon çerçevesi, nesne gruplarını saklamak ve işlemek için ortak
 
 Test, bir programın beklenen biçimde çalıştığını sınamak; hata ayıklama ise ortaya çıkan kusurun kaynağını bulmaktır. Bölümde test türleri ve düzeyleri, JUnit 5 ile birim testleri, doğrulama metotları, parametreli testler, sınır değerleri ve iyi bir testin özellikleri ele alınır. Regresyon testi, otomatik testler ve test güdümlü geliştirme tanıtılır; hata ayıklayıcıda kesme noktaları ve adım komutlarının kullanımı gösterilir. Profil oluşturucu, kod kapsamı, statik analiz ve bellek çözümleme araçlarıyla bölüm tamamlanır.
 
-- [🖼️ Sunum](/files/java/sunumlar/Bolum_07_Test_ve_Hata_Ayiklama.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/java/pdf/Bolum_07_Test_ve_Hata_Ayiklama.pdf) · [📖 Ders notu](/files/java/notlar/Bolum_07_Test_ve_Hata_Ayiklama_Ders_Notu.html) · [📝 Sorular](/files/java/sunumlar/Bolum_07_Test_ve_Hata_Ayiklama_Calisma_Sorulari.html) · [💻 Kod (Java)](https://github.com/sercankulcu/object-oriented-programming-java/tree/main/Bolum07/src)
+- [🖼️ Sunum](/files/java/sunumlar/Bolum_07_Test_ve_Hata_Ayiklama.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/java/pdf/Bolum_07_Test_ve_Hata_Ayiklama.pdf) · [📖 Ders notu](/files/java/notlar/Bolum_07_Test_ve_Hata_Ayiklama_Ders_Notu.html) · [📝 Sorular](/files/java/sunumlar/Bolum_07_Test_ve_Hata_Ayiklama_Calisma_Sorulari.html) · [💻 Kod (Java)](https://github.com/sercankulcu/object-oriented-programming-java/tree/main/Bolum07/src) · [▶️ Video](https://youtu.be/e53YG--kbj8)
 
 ---
 
@@ -123,7 +123,7 @@ Test, bir programın beklenen biçimde çalıştığını sınamak; hata ayıkla
 
 Java'da veri okuma ve yazma işlemleri akış kavramı üzerine kuruludur. Bölümde bayt ve karakter akışları, dosya kodlamaları, dosya sistemiyle çalışma, metin dosyalarının okunup yazılması ve tamponlamanın sağladığı kazanç anlatılır. Dosya kopyalama, rastgele erişimli dosyalar ve nesnelerin serileştirilmesi örneklerle işlenir. NIO kütüphanesinin sunduğu yeni dosya ve kanal arayüzleriyle bölüm tamamlanır.
 
-- [🖼️ Sunum](/files/java/sunumlar/Bolum_08_Giris_Cikis_Islemleri.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/java/pdf/Bolum_08_Giris_Cikis_Islemleri.pdf) · [📖 Ders notu](/files/java/notlar/Bolum_08_Giris_Cikis_Islemleri_Ders_Notu.html) · [📝 Sorular](/files/java/sunumlar/Bolum_08_Giris_Cikis_Islemleri_Calisma_Sorulari.html) · [💻 Kod (Java)](https://github.com/sercankulcu/object-oriented-programming-java/tree/main/Bolum08/src)
+- [🖼️ Sunum](/files/java/sunumlar/Bolum_08_Giris_Cikis_Islemleri.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/java/pdf/Bolum_08_Giris_Cikis_Islemleri.pdf) · [📖 Ders notu](/files/java/notlar/Bolum_08_Giris_Cikis_Islemleri_Ders_Notu.html) · [📝 Sorular](/files/java/sunumlar/Bolum_08_Giris_Cikis_Islemleri_Calisma_Sorulari.html) · [💻 Kod (Java)](https://github.com/sercankulcu/object-oriented-programming-java/tree/main/Bolum08/src) · [▶️ Video](https://youtu.be/tiRdpvRCCRQ)
 
 ---
 
@@ -131,7 +131,7 @@ Java'da veri okuma ve yazma işlemleri akış kavramı üzerine kuruludur. Böl�
 
 Grafik kullanıcı arayüzü, programla kullanıcı arasındaki etkileşimi pencereler, düğmeler ve çizimler üzerinden kurar. Bölümde AWT ve Swing kütüphaneleri, JFrame ve JPanel sınıfları, paintComponent ile çizim, renk ve yazı tipleri ile FlowLayout ve BorderLayout yerleşim yöneticileri anlatılır. Fare olayları, dinleyici arayüzleri ve olay iş parçacığı basit bir çizim programıyla gösterilir. JButton, JLabel ve metin bileşenleri ise metin dönüştürücü ve para üstü hesaplama uygulamalarıyla işlenir.
 
-- [🖼️ Sunum](/files/java/sunumlar/Bolum_09_Grafikler_ve_Kullanici_Arayuzleri.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/java/pdf/Bolum_09_Grafikler_ve_Kullanici_Arayuzleri.pdf) · [📖 Ders notu](/files/java/notlar/Bolum_09_Grafikler_ve_Kullanici_Arayuzleri_Ders_Notu.html) · [📝 Sorular](/files/java/sunumlar/Bolum_09_Grafikler_ve_Kullanici_Arayuzleri_Calisma_Sorulari.html) · [💻 Kod (Java)](https://github.com/sercankulcu/object-oriented-programming-java/tree/main/Bolum09/src)
+- [🖼️ Sunum](/files/java/sunumlar/Bolum_09_Grafikler_ve_Kullanici_Arayuzleri.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/java/pdf/Bolum_09_Grafikler_ve_Kullanici_Arayuzleri.pdf) · [📖 Ders notu](/files/java/notlar/Bolum_09_Grafikler_ve_Kullanici_Arayuzleri_Ders_Notu.html) · [📝 Sorular](/files/java/sunumlar/Bolum_09_Grafikler_ve_Kullanici_Arayuzleri_Calisma_Sorulari.html) · [💻 Kod (Java)](https://github.com/sercankulcu/object-oriented-programming-java/tree/main/Bolum09/src) · [▶️ Video](https://youtu.be/QuHU6ozrvhw)
 - 🕹️ **Simülatörler:** [Swing Yerleşim Yöneticileri](/files/java/sunumlar/Bolum_09_Swing-Layouts.html)
 
 ---
@@ -140,7 +140,7 @@ Grafik kullanıcı arayüzü, programla kullanıcı arasındaki etkileşimi penc
 
 İş parçacıkları, bir programın birden çok işi eş zamanlı yürütmesini sağlar. Bölümde süreç ve iş parçacığı ayrımı, Thread sınıfı ve Runnable arayüzü, iş parçacığının yaşam döngüsü ile sleep, join ve güvenli durdurma yöntemleri anlatılır. Yarış durumu, synchronized ile karşılıklı dışlama, volatile ile görünürlük, açık kilitler, kilitlenme ve wait/notify ile üretici–tüketici problemi adım adım işlenir. CountDownLatch, Semaphore ve atomik sınıflar gibi senkronizasyon nesneleri ile iş parçacığı havuzları ve ExecutorService de ele alınır.
 
-- [🖼️ Sunum](/files/java/sunumlar/Bolum_10_Is_Parcaciklari.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/java/pdf/Bolum_10_Is_Parcaciklari.pdf) · [📖 Ders notu](/files/java/notlar/Bolum_10_Is_Parcaciklari_Ders_Notu.html) · [📝 Sorular](/files/java/sunumlar/Bolum_10_Is_Parcaciklari_Calisma_Sorulari.html) · [💻 Kod (Java)](https://github.com/sercankulcu/object-oriented-programming-java/tree/main/Bolum10/src)
+- [🖼️ Sunum](/files/java/sunumlar/Bolum_10_Is_Parcaciklari.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/java/pdf/Bolum_10_Is_Parcaciklari.pdf) · [📖 Ders notu](/files/java/notlar/Bolum_10_Is_Parcaciklari_Ders_Notu.html) · [📝 Sorular](/files/java/sunumlar/Bolum_10_Is_Parcaciklari_Calisma_Sorulari.html) · [💻 Kod (Java)](https://github.com/sercankulcu/object-oriented-programming-java/tree/main/Bolum10/src) · [▶️ Video](https://youtu.be/U0ckGBKhCLE)
 - 🕹️ **Simülatörler:** [İş Parçacığı Yarışı](/files/java/sunumlar/Bolum_10_Thread-Race.html)
 
 ---
@@ -149,7 +149,7 @@ Grafik kullanıcı arayüzü, programla kullanıcı arasındaki etkileşimi penc
 
 Veri tabanları, verinin kalıcı, tutarlı ve sorgulanabilir biçimde saklanmasını sağlar. Bölümde ilişkisel model, SQLite, temel SQL komutları, normalleştirme, yabancı anahtarlar, gruplama ve indeksler anlatılır. JDBC ile bağlantı kurma, tablo oluşturma ve kayıt ekleme, okuma, güncelleme ve silme işlemleri örnek bir kişi programı üzerinde gösterilir; SQL enjeksiyonu ve PreparedStatement ile korunma da işlenir. DAO deseni, MySQL'e geçiş, işlemler ve ACID özellikleri ile toplu işlemlerle bölüm tamamlanır.
 
-- [🖼️ Sunum](/files/java/sunumlar/Bolum_11_Veri_Tabani_Programlama.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/java/pdf/Bolum_11_Veri_Tabani_Programlama.pdf) · [📖 Ders notu](/files/java/notlar/Bolum_11_Veri_Tabani_Programlama_Ders_Notu.html) · [📝 Sorular](/files/java/sunumlar/Bolum_11_Veri_Tabani_Programlama_Calisma_Sorulari.html) · [💻 Kod (Java)](https://github.com/sercankulcu/object-oriented-programming-java/tree/main/Bolum11/src)
+- [🖼️ Sunum](/files/java/sunumlar/Bolum_11_Veri_Tabani_Programlama.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/java/pdf/Bolum_11_Veri_Tabani_Programlama.pdf) · [📖 Ders notu](/files/java/notlar/Bolum_11_Veri_Tabani_Programlama_Ders_Notu.html) · [📝 Sorular](/files/java/sunumlar/Bolum_11_Veri_Tabani_Programlama_Calisma_Sorulari.html) · [💻 Kod (Java)](https://github.com/sercankulcu/object-oriented-programming-java/tree/main/Bolum11/src) · [▶️ Video](https://youtu.be/MvH4x2BM-7c)
 - [💻 Öğrenci Yönetimi Uygulaması (GitHub)](https://github.com/sercankulcu/StudentManagement)
 
 </div>
