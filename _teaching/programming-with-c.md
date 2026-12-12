@@ -15,11 +15,7 @@ textbook:
 ---
 
 ![procedural programming with c](/images/teaching/teaching-procedural-programming-c-thumb.webp){: .align-left width="200" height="150" loading="lazy" decoding="async" style="float: left; margin-right: 10px;"}
-C is a general-purpose programming language widely used in systems programming, embedded software, operating systems, compilers, and performance-sensitive applications. It combines portable high-level constructs with low-level access to memory and hardware-related operations. C gives programmers substantial control over data representation, memory allocation, and program execution. This control can enable efficient software, but it also requires careful handling of memory, types, and undefined behavior.
-
-This is a complete course in C, designed to take a reader from no prior programming experience to competent, independent, professional C development. It is organized as 56 weekly topics in four levels. **Basic** builds the language core, early programming habits, and the first command-line programs, ending with pointers and strings. **Intermediate** covers memory, aggregate data, files, error handling, modular design, and project workflow. **Advanced** covers libraries and tooling, data structures, performance, undefined behavior, portability, low-level systems interfaces, network programming, and concurrency. **Professional** covers working in existing codebases, collaboration and review, library distribution, language interoperability, scalable I/O, security testing, embedded and bare-metal development, and long-term maintenance. Each topic assumes only what earlier topics have already established.
-
-Every week is anchored to a worked example that is built and explained in the lecture notes. The examples form a chain rather than a set of isolated exercises: the growable array of week 19 becomes the reusable module of week 28, the library of week 29, the installable package of week 45, and the target of a foreign-language binding in week 46; the socket server of week 40 becomes the event loop of week 47. The embedded material in weeks 49-55 targets an ARM Cortex-M image running under QEMU, so every example can be built and run without physical hardware.
+C is a general-purpose programming language widely used in systems programming, embedded software, operating systems, and performance-sensitive applications. It gives programmers direct control over memory, data representation, and program execution, which makes efficient software possible but demands careful handling of types, memory, and undefined behavior. This course takes students from no prior programming experience to professional C development in 56 weekly topics across four levels: the language core, pointers and strings; memory, files, and modular design; data structures, performance, systems interfaces, and concurrency; and working in real codebases, security testing, and embedded development.
 
 
 <div data-lt="tr" lang="tr" markdown="1">
@@ -41,39 +37,12 @@ Every week is anchored to a worked example that is built and explained in the le
 
 ---
 
-## Kod Deposu
-
-Ders notlarındaki her program bir depoda durur: her hafta için bir dizin, her dizinde bir Makefile ve bağlantısıyla geldiği haftaya geri götüren bir README vardır.
-
-```bash
-git clone https://github.com/sercankulcu/programming-with-c
-cd programming-with-c
-make week01
-```
-
-[💻 sercankulcu/programming-with-c](https://github.com/sercankulcu/programming-with-c)
-
-Haftaların çoğu düz standart C'dir ve Linux, macOS ve Windows'ta aynı biçimde derlenir. 31, 39-41, 47 ve 48. haftalar, Windows'un aynı dersi verecek biçimde sunmadığı POSIX arayüzlerini kullanır; bunları, 1. haftada zaten kurulumu yapılan WSL altında çalıştırın. 49-55. haftalar ARM Cortex-M için çapraz derlenir ve QEMU altında çalışır; donanım gerektirmez.
-
----
-
 ## Ders Kaynakları
 
 * **Başvuru kaynakları:** [cppreference — C](https://en.cppreference.com/w/c) · [Beej's Guide to C Programming](https://beej.us/guide/bgc/) · [comp.lang.c FAQ](https://c-faq.com/)
 * **Standartlar:** [ISO/IEC JTC1/SC22/WG14 — C standartları komitesi](https://www.open-std.org/jtc1/sc22/wg14/)
 * **Araçlar:** [GCC belgeleri](https://gcc.gnu.org/onlinedocs/) · [GDB belgeleri](https://sourceware.org/gdb/documentation/) · [Valgrind](https://valgrind.org/) · [Compiler Explorer](https://godbolt.org/)
 * **Alıştırma:** [Learn-C.org](https://www.learn-c.org/) · [Exercism C parkuru](https://exercism.org/tracks/c)
-
----
-
-## Çalışma Soruları
-
-Her düzey için bir sunum; çoktan seçmeli, çıktı ve klasik sorular ile yanıtları bulunur. Çıktı sorularındaki her program derlenip çalıştırılmıştır.
-
-* [Temel düzey (Hafta 1–14) çalışma soruları](/files/c/sunumlar/Kisim_1_Temel_Calisma_Sorulari.html)
-* [Orta düzey (Hafta 15–28) çalışma soruları](/files/c/sunumlar/Kisim_2_Orta_Calisma_Sorulari.html)
-* [İleri düzey (Hafta 29–42) çalışma soruları](/files/c/sunumlar/Kisim_3_Ileri_Calisma_Sorulari.html)
-* [Profesyonel düzey (Hafta 43–56) çalışma soruları](/files/c/sunumlar/Kisim_4_Profesyonel_Calisma_Sorulari.html)
 
 ---
 
@@ -552,39 +521,12 @@ C ile yazılmış pek çok program onlarca yıldır kullanılıyor ve bakımı y
 
 ---
 
-## Code Repository
-
-Every program in the lecture notes lives in a repository, one directory per week, each with a Makefile and a README that links back to the week it came from.
-
-```bash
-git clone https://github.com/sercankulcu/programming-with-c
-cd programming-with-c
-make week01
-```
-
-[💻 sercankulcu/programming-with-c](https://github.com/sercankulcu/programming-with-c)
-
-Most weeks are plain standard C and build the same way on Linux, macOS and Windows. Weeks 31, 39-41, 47 and 48 use POSIX interfaces that Windows does not provide in a form that would teach the same lesson, so run those under WSL — which week 1 already sets up. Weeks 49-55 cross-compile for ARM Cortex-M and run under QEMU, so they need no hardware.
-
----
-
 ## Course Resources
 
 * **References:** [cppreference — C](https://en.cppreference.com/w/c) · [Beej's Guide to C Programming](https://beej.us/guide/bgc/) · [comp.lang.c FAQ](https://c-faq.com/)
 * **Standards:** [ISO/IEC JTC1/SC22/WG14 — the C standards committee](https://www.open-std.org/jtc1/sc22/wg14/)
 * **Tools:** [GCC documentation](https://gcc.gnu.org/onlinedocs/) · [GDB documentation](https://sourceware.org/gdb/documentation/) · [Valgrind](https://valgrind.org/) · [Compiler Explorer](https://godbolt.org/)
 * **Practice:** [Learn-C.org](https://www.learn-c.org/) · [Exercism C track](https://exercism.org/tracks/c)
-
----
-
-## Study Questions
-
-One deck per level, with multiple-choice, output and classic questions and their answers. Every program in an output question was compiled and run.
-
-* [Basic level (Weeks 1–14) study questions](/files/c/slides/Part_1_Basic_Study_Questions.html)
-* [Intermediate level (Weeks 15–28) study questions](/files/c/slides/Part_2_Intermediate_Study_Questions.html)
-* [Advanced level (Weeks 29–42) study questions](/files/c/slides/Part_3_Advanced_Study_Questions.html)
-* [Professional level (Weeks 43–56) study questions](/files/c/slides/Part_4_Professional_Study_Questions.html)
 
 ---
 
