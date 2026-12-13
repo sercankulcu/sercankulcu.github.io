@@ -16,7 +16,7 @@ ICERIK = dict(
     ],
     kavramlar=[
         ('Ortak dağılım', 'Bütün değişkenlerin birlikte alabileceği değerlerin olasılığı.'),
-        ('Koşullu bağımsızlık', 'Bir değişken bilinince ötekiler birbirini etkilemez.'),
+        ('Koşullu bağımsızlık', 'Üçüncü bir değişken bilinince iki değişken artık birbirini etkilemez.'),
         ('Bayes ağı', 'Yönlü, döngüsüz çizge; her düğümde koşullu olasılık tablosu.'),
         ('Markov ağı', 'Yönsüz çizge; ilişkiler potansiyel fonksiyonlarıyla.'),
         ('Saklı Markov modeli', 'Gözlenmeyen durum zinciri ve her durumdan bir gözlem.'),
@@ -52,7 +52,7 @@ ICERIK = dict(
     veriler=['Asia (göğüs kliniği) ağı', 'ALARM ağı', 'Yağmur-fıskiye ağı', 'Insurance ağı', 'CoNLL-2003', 'TIMIT'],
     yanilgilar=[
         ('Kenar neden-sonuç ilişkisi demektir.', 'Bayes ağında kenar yalnız olasılıksal bağımlılıktır; nedensellik ayrıca varsayım ya da deney ister.'),
-        ('Bağlantı yoksa değişkenler bağımsızdır.', 'Bağımsızlık koşulludur; iki düğüm ortak bir çocukları gözlenince bağımlı hâle gelebilir.'),
+        ('Bağlantı yoksa değişkenler bağımsızdır.', 'Bağımsızlık koşulludur; iki düğüm, ortak çocukları gözlenince bağımlı hâle gelebilir.'),
         ('Çıkarım her zaman kolayca hesaplanır.', 'Genel çizgelerde kesin çıkarım NP-zordur; büyük modellerde yaklaşık yöntemler gerekir.'),
         ('Derin öğrenme bu alanı gereksiz kıldı.', 'Az veri, açıklanabilirlik ve belirsizlik ölçümü gereken yerlerde OGM hâlâ güçlüdür; ikisi birleştirilir de.'),
     ],
