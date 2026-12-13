@@ -34,6 +34,8 @@ Microprocessors execute instructions, process data, and coordinate the operation
 * [Mikroişlemciler İçin Ön Bilgiler (HTML)](/files/microprocessors/Microprocessors_Prerequisites.html)
 * [Dersin Haritası (HTML)](/files/microprocessors/Ders_Haritasi.html)
 * [Terim Sözlüğü (HTML)](/files/microprocessors/Sozluk.html)
+* [Doğrulama Raporu (HTML)](/files/microprocessors/Dogrulama.html)
+
 
 ---
 
@@ -173,6 +175,8 @@ Makrolar, tekrar eden bir kod parçasına ad verir; prosedürlerden farklı olar
 * [Prerequisites for Microprocessors (HTML)](/files/microprocessors/Prerequisites.html)
 * [Course Map (HTML)](/files/microprocessors/Course_Map.html)
 * [Dictionary of Terms (HTML)](/files/microprocessors/Dictionary.html)
+* [Validation Report (HTML)](/files/microprocessors/Validation.html)
+
 
 ---
 

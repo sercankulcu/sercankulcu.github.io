@@ -33,6 +33,8 @@ Data structures provide systematic ways to organize, store, and access data. Cho
 * [Veri Yapıları İçin Ön Bilgiler (HTML)](/files/data_structures/On_Bilgiler.html)
 * [Dersin Haritası (HTML)](/files/data_structures/Ders_Haritasi.html)
 * [Terim Sözlüğü (HTML)](/files/data_structures/Sozluk.html)
+* [Doğrulama Raporu (HTML)](/files/data_structures/Dogrulama.html)
+
 
 ---
 
@@ -184,6 +186,8 @@ Küme, birbirinden farklı öğelerin sırasız topluluğudur; tekrar eden öğe
 * [Prerequisites for Data Structures (HTML)](/files/data_structures/Prerequisites.html)
 * [Course Map (HTML)](/files/data_structures/Course_Map.html)
 * [Dictionary of Terms (HTML)](/files/data_structures/Dictionary.html)
+* [Validation Report (HTML)](/files/data_structures/Validation.html)
+
 
 ---
 

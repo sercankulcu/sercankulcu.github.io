@@ -31,6 +31,8 @@ This course is a map of the courses around artificial intelligence and data. Eac
 ## Başlangıç Kaynakları
 
 * [Terim Sözlüğü (HTML)](/files/ai_courses/Sozluk.html)
+* [Doğrulama Raporu (HTML)](/files/ai_courses/Dogrulama.html)
+
 
 ---
 
@@ -319,6 +321,8 @@ Bütün dersler yaklaşım, girdi, çıktı, başarı ölçütü, matematik yük
 ## Getting Started
 
 * [Dictionary of Terms (HTML)](/files/ai_courses/Dictionary.html)
+* [Validation Report (HTML)](/files/ai_courses/Validation.html)
+
 
 ---
 

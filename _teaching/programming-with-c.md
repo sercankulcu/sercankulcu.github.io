@@ -34,6 +34,8 @@ C is a general-purpose programming language widely used in systems programming, 
 * [C ile Programlama İçin Ön Bilgiler (HTML)](/files/c/On_Bilgiler.html)
 * [Dersin Haritası (HTML)](/files/c/Ders_Haritasi.html)
 * [Terim Sözlüğü (HTML)](/files/c/Sozluk.html)
+* [Doğrulama Raporu (HTML)](/files/c/Dogrulama.html)
+
 
 ---
 
@@ -518,6 +520,8 @@ C ile yazılmış pek çok program onlarca yıldır kullanılıyor ve bakımı y
 * [Prerequisites for Programming with C (HTML)](/files/c/C_Procedural_Programming_Prerequisites.html)
 * [Course Map (HTML)](/files/c/Course_Map.html)
 * [Dictionary of Terms (HTML)](/files/c/Dictionary.html)
+* [Validation Report (HTML)](/files/c/Validation.html)
+
 
 ---
 

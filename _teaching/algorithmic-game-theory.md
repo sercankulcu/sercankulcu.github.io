@@ -35,6 +35,8 @@ Algorithmic game theory studies strategic interaction through the lens of comput
 * [Dersin Haritası (HTML)](/files/agt/Ders_Haritasi.html)
 * [Terim Sözlüğü (HTML)](/files/agt/Sozluk.html)
 * [Canlı Sınıf Oyunları (HTML)](/files/agt/canli/)
+* [Doğrulama Raporu (HTML)](/files/agt/Dogrulama.html)
+
 
 ---
 
@@ -195,6 +197,8 @@ Alanın sınırındaki açık problemler: yapay zekâ ajanları ve algoritmik da
 * [Prerequisites for Algorithmic Game Theory (HTML)](/files/agt/Prerequisites.html)
 * [Course Map (HTML)](/files/agt/Course_Map.html)
 * [Dictionary of Terms (HTML)](/files/agt/Dictionary.html)
+* [Validation Report (HTML)](/files/agt/Validation.html)
+
 
 ---
 

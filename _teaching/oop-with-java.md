@@ -34,6 +34,8 @@ Java is one of the most popular programming languages, extensively used in vario
 * [Java ile Nesne Yönelimli Programlama İçin Ön Bilgiler (HTML)](/files/java/Java_Prerequisites.html)
 * [Dersin Haritası (HTML)](/files/java/Ders_Haritasi.html)
 * [Terim Sözlüğü (HTML)](/files/java/Sozluk.html)
+* [Doğrulama Raporu (HTML)](/files/java/Dogrulama.html)
+
 
 ---
 
@@ -170,6 +172,8 @@ Veri tabanları, verinin kalıcı, tutarlı ve sorgulanabilir biçimde saklanmas
 * [Prerequisites for Object-Oriented Programming with Java (HTML)](/files/java/Prerequisites.html)
 * [Course Map (HTML)](/files/java/Course_Map.html)
 * [Dictionary of Terms (HTML)](/files/java/Dictionary.html)
+* [Validation Report (HTML)](/files/java/Validation.html)
+
 
 ---
 

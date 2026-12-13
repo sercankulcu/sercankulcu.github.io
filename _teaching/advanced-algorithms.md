@@ -35,6 +35,8 @@ This course is the continuation of [Algorithms](/teaching/algorithms/). It studi
 * [İleri Algoritmalar İçin Ön Bilgiler (HTML)](/files/advanced_algorithms/Advanced_Algorithms_Prerequisites.html)
 * [Dersin Haritası (HTML)](/files/advanced_algorithms/Ders_Haritasi.html)
 * [Terim Sözlüğü (HTML)](/files/advanced_algorithms/Sozluk.html)
+* [Doğrulama Raporu (HTML)](/files/advanced_algorithms/Dogrulama.html)
+
 
 ---
 
@@ -136,6 +138,8 @@ Paralel algoritmalar, hesaplamayı birden çok işlem birimine bölerek çalış
 * [Prerequisites for Advanced Algorithms (HTML)](/files/advanced_algorithms/Prerequisites.html)
 * [Course Map (HTML)](/files/advanced_algorithms/Course_Map.html)
 * [Dictionary of Terms (HTML)](/files/advanced_algorithms/Dictionary.html)
+* [Validation Report (HTML)](/files/advanced_algorithms/Validation.html)
+
 
 ---
 

@@ -34,6 +34,8 @@ This course studies data structures and algorithms through their memory represen
 * [C ile Veri Yapıları İçin Ön Bilgiler (HTML)](/files/dsa_c/DSA_C_Prerequisites.html)
 * [Dersin Haritası (HTML)](/files/dsa_c/Ders_Haritasi.html)
 * [Terim Sözlüğü (HTML)](/files/dsa_c/Sozluk.html)
+* [Doğrulama Raporu (HTML)](/files/dsa_c/Dogrulama.html)
+
 
 ---
 
@@ -223,6 +225,8 @@ Hızlı sıralama bölümleme değişmezi üzerinden anlatılır; en kötü, en 
 * [Prerequisites for Data Structures and Algorithms with C (HTML)](/files/dsa_c/Prerequisites.html)
 * [Course Map (HTML)](/files/dsa_c/Course_Map.html)
 * [Dictionary of Terms (HTML)](/files/dsa_c/Dictionary.html)
+* [Validation Report (HTML)](/files/dsa_c/Validation.html)
+
 
 ---
 

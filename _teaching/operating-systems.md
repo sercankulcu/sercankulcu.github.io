@@ -34,6 +34,8 @@ Operating systems are a fundamental part of modern computing. Operating systems 
 * [İşletim Sistemleri İçin Ön Bilgiler (HTML)](/files/os/Prerequisites_for_Operating_Systems.html)
 * [Dersin Haritası (HTML)](/files/os/Ders_Haritasi.html)
 * [Terim Sözlüğü (HTML)](/files/os/Sozluk.html)
+* [Doğrulama Raporu (HTML)](/files/os/Dogrulama.html)
+
 
 ---
 
@@ -190,6 +192,8 @@ Linux, dersin kavramlarını gerçek bir sistemde bir arada gösterir. Bu bölü
 * [Prerequisites for Operating Systems (HTML)](/files/os/Prerequisites.html)
 * [Course Map (HTML)](/files/os/Course_Map.html)
 * [Dictionary of Terms (HTML)](/files/os/Dictionary.html)
+* [Validation Report (HTML)](/files/os/Validation.html)
+
 
 ---
 

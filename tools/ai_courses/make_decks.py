@@ -1170,7 +1170,11 @@ def sayfa_blogu(icerik):
     sozluk = T('Sozluk.html', 'Dictionary.html')
     if os.path.exists(os.path.join(FILES, sozluk)):
         L += ['---', '', '## %s' % T('Başlangıç Kaynakları', 'Getting Started'), '',
-              '* [%s](/files/ai_courses/%s)' % (T('Terim Sözlüğü (HTML)', 'Dictionary of Terms (HTML)'), sozluk), '']
+              '* [%s](/files/ai_courses/%s)' % (T('Terim Sözlüğü (HTML)', 'Dictionary of Terms (HTML)'), sozluk)]
+        dogr = T('Dogrulama.html', 'Validation.html')
+        if os.path.exists(os.path.join(FILES, dogr)):
+            L += ['* [%s](/files/ai_courses/%s)' % (T('Doğrulama Raporu (HTML)', 'Validation Report (HTML)'), dogr)]
+        L += ['']
     L += ['---', '', '## %s' % T('Ders Haritası', 'Course Map'), '',
          '### %s: %s' % (bolum(1), T(D.ACILIS[1], EN_ACILIS[0])), '',
          T('Bu bölümde rehberin amacı, yapay zekâ, makine öğrenmesi, yapay sinir ağları ve derin öğrenmenin iç içe ilişkisi, dersleri bölen altı kısım, '

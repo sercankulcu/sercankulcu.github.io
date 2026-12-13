@@ -34,6 +34,8 @@ Modern computing encompasses a vast ecosystem of interconnected technologies and
 * [Bilgisayar ve Programlamaya Giriş İçin Ön Bilgiler (HTML)](/files/computer/Computer_and_Programming_Prerequisites.html)
 * [Dersin Haritası (HTML)](/files/computer/Ders_Haritasi.html)
 * [Terim Sözlüğü (HTML)](/files/computer/Sozluk.html)
+* [Doğrulama Raporu (HTML)](/files/computer/Dogrulama.html)
+
 
 ---
 
@@ -176,6 +178,8 @@ Dizgiler karakter dizilerini temsil eder ve metin işlemede kullanılır. Bölü
 * [Prerequisites for Computer Fundamentals and Introduction to Programming (HTML)](/files/computer/Prerequisites.html)
 * [Course Map (HTML)](/files/computer/Course_Map.html)
 * [Dictionary of Terms (HTML)](/files/computer/Dictionary.html)
+* [Validation Report (HTML)](/files/computer/Validation.html)
+
 
 ---
 
