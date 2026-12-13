@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Hafta 55 — Gömülü Sistemlerde Hata Ayıklama ve Test"
 permalink: /files/c/Hafta_55_Gomulu_Hata_Ayiklama.html
-excerpt: "Gömülü sistemlerde konsol, sanitizer ve kullanışlı bir printf bulunmaz; hata ise bazen yalnızca soğuk bir ortamda, saatler süren çalışmadan sonra ortaya çıkar. Bu nedenle hata ayıklama başlı başına bir mühendislik alanıdır ve büyük bölümü, ürün yazılımını (firmware) cihazdan başka bir yerde…"
+excerpt: "Gömülü sistemlerde konsol, sanitizer ve kullanışlı bir printf yoktur. Hata da bazen ancak soğuk bir ortamda, saatlerce çalıştıktan sonra ortaya çıkar. Bu yüzden hata ayıklama başlı başına bir mühendislik alanıdır ve büyük kısmı, ürün yazılımını (firmware) cihazın dışında sınanabilir hâle…"
 lang: tr
 hreflang:
   tr: /files/c/Hafta_55_Gomulu_Hata_Ayiklama.html
@@ -45,20 +45,20 @@ course:
 <header class="c-wk-hero">
   <div class="c-wk-eyebrow">C ile Programlama · Profesyonel · Hafta 55</div>
   <h1>Gömülü Sistemlerde Hata Ayıklama ve Test</h1>
-  <p class="c-wk-lead">Gömülü sistemlerde konsol, sanitizer ve kullanışlı bir <code>printf</code> bulunmaz; hata ise bazen yalnızca soğuk bir ortamda, saatler süren çalışmadan sonra ortaya çıkar. Bu nedenle hata ayıklama başlı başına bir mühendislik alanıdır ve büyük bölümü, ürün yazılımını (firmware) cihazdan başka bir yerde sınanabilir hâle getirmekle ilgilidir.</p>
+  <p class="c-wk-lead">Gömülü sistemlerde konsol, sanitizer ve kullanışlı bir <code>printf</code> yoktur. Hata da bazen ancak soğuk bir ortamda, saatlerce çalıştıktan sonra ortaya çıkar. Bu yüzden hata ayıklama başlı başına bir mühendislik alanıdır ve büyük kısmı, ürün yazılımını (firmware) cihazın dışında sınanabilir hâle getirmekle ilgilidir.</p>
   <div class="c-wk-goals">
     <strong>Bu haftanın sonunda şunları yapabilirsiniz</strong>
     <ul>
       <li>Çalışan bir imajı bir gdb sunucusu üzerinden kaynak düzeyinde ayıklamak.</li>
-      <li>Ölçtüğünüz zamanlamayı bozmayan bir izleme (tracing) mekanizması seçmek.</li>
+      <li>Ölçtüğünüz zamanlamayı bozmayan bir izleme (tracing) yöntemi seçmek.</li>
       <li>Ürün yazılımını, mantığı ana bilgisayarda (host) sınanabilecek biçimde bölmek.</li>
       <li>Sahte bir donanım katmanıyla host tarafında testler yazmak.</li>
-      <li>Gerçek imajı CI içinde bir simülatör altında otomatik olarak çalıştırmak.</li>
+      <li>Gerçek imajı CI içinde, bir simülatör altında otomatik olarak çalıştırmak.</li>
     </ul>
   </div>
 </header>
 
-<p class="c-wk-code"><a href="https://github.com/sercankulcu/programming-with-c/tree/main/week55_embedded_debugging_and_testing">💻 Bu haftanın kodu GitHub'da</a> — bu haftanın programları; bir Makefile ve bu sayfadaki deneylerle birlikte.</p>
+<p class="c-wk-code"><a href="https://github.com/sercankulcu/programming-with-c/tree/main/week55_embedded_debugging_and_testing">💻 Bu haftanın kodu GitHub'da</a> — bu haftanın programları, bir Makefile ve bu sayfadaki deneyler.</p>
 
 <section>
   <h2><span class="c-wk-num">1</span>Neler eksik</h2>
@@ -67,21 +67,21 @@ course:
     <thead><tr><th>Host üzerinde</th><th>Cihaz üzerinde</th></tr></thead>
     <tbody>
       <tr><td>Her yerde <code>printf</code></td><td>Sürücüsünü yazdıysanız bir UART</td></tr>
-      <tr><td>AddressSanitizer</td><td>Hiçbir şey — MMU yok, gölge bellek yok</td></tr>
+      <tr><td>AddressSanitizer</td><td>Hiçbir şey; MMU yok, gölge bellek yok</td></tr>
       <tr><td>Valgrind</td><td>Hiçbir şey</td></tr>
-      <tr><td>Çökme size bir geri izleme (backtrace) verir</td><td>Çökme bir kilitlenme ya da sıfırlama verir</td></tr>
+      <tr><td>Çökme size bir geri izleme (backtrace) bırakır</td><td>Çökme, takılma ya da sıfırlamayla sonuçlanır</td></tr>
       <tr><td>Yeniden çalıştırarak yeniden üretilir</td><td>Belirli donanım ve saatler gerekebilir</td></tr>
-      <tr><td>Hata ayıklayıcı rahatça bağlanır</td><td>Bir prob gerekir ve zamanlamayı değiştirir</td></tr>
+      <tr><td>Hata ayıklayıcı rahatça bağlanır</td><td>Prob gerekir ve zamanlamayı değiştirir</td></tr>
     </tbody>
   </table>
 
-  <p>Bu tablodan çıkan strateji, <strong>testlerin olabildiğince çoğunu araçların bulunduğu yerde yapmaktır</strong>. Donanım üzerinde yalnızca gerçekten donanıma bağlı olan kısmın çalışması gerekir; kod doğru yapılandırılırsa bu, kodun küçük bir bölümünü oluşturur.</p>
+  <p>Bu tablodan çıkan strateji, <strong>testlerin olabildiğince çoğunu araçların bulunduğu yerde yapmaktır</strong>. Donanım üzerinde yalnızca gerçekten donanıma bağlı olan kısmın çalışması gerekir. Kod doğru yapılandırılırsa bu kısım kodun küçük bir bölümüdür.</p>
 </section>
 
 <section>
   <h2><span class="c-wk-num">2</span>Yonga üstü hata ayıklama</h2>
 
-  <p>Bir hata ayıklama probu, işlemcinin yerleşik hata ayıklama birimine JTAG ya da iki telli SWD üzerinden bağlanır ve bir gdb sunucusu sunar. QEMU aynı arayüzü <code>-s</code> seçeneğiyle sağlar; bu nedenle burada anlatılanların tümü donanım olmadan da ayıklanabilir.</p>
+  <p>Hata ayıklama probu, işlemcinin yerleşik hata ayıklama birimine JTAG ya da iki telli SWD üzerinden bağlanır ve bir gdb sunucusu sağlar. QEMU aynı arayüzü <code>-s</code> seçeneğiyle sunar, bu yüzden burada anlatılanların hepsi donanım olmadan da denenebilir.</p>
 
 <pre><code># the simulator, halted at reset
 qemu-system-arm -M lm3s6965evb -nographic -kernel firmware.elf -S -s
@@ -96,11 +96,11 @@ openocd -f interface/stlink.cfg -f target/stm32f4x.cfg</code></pre>
 (gdb) break main
 (gdb) continue</code></pre>
 
-  <p>Bundan sonrası 35. haftada anlatılan hata ayıklayıcının kullanımıdır: kesme noktaları, adım adım ilerleme, <code>backtrace</code>, <code>info locals</code>. Gömülü sistemlerde ayrıca iki noktaya dikkat etmek gerekir.</p>
+  <p>Bundan sonrası 35. haftada anlatılan hata ayıklayıcı kullanımıdır: kesme noktaları, adım adım ilerleme, <code>backtrace</code>, <code>info locals</code>. Gömülü sistemlerde ayrıca iki noktaya dikkat etmek gerekir.</p>
 
-  <p><strong>Donanım kesme noktaları sınırlıdır.</strong> Flash'taki koda yazılım kesme noktası yerleştirilemez; bu nedenle işlemcinin karşılaştırıcıları kullanılır. Cortex-M'de genellikle altı kesme noktası ve dört izleme noktası (watchpoint) bulunur. GDB yedinci kesme noktasını kabul etmez.</p>
+  <p><strong>Donanım kesme noktalarının sayısı sınırlıdır.</strong> Flash'taki koda yazılım kesme noktası konamaz, bu yüzden işlemcinin karşılaştırıcıları kullanılır. Cortex-M'de genellikle altı kesme noktası ve dört izleme noktası (watchpoint) vardır. GDB yedinci kesme noktasını kabul etmez.</p>
 
-  <p><strong>Çalışmayı durdurmak sistemin davranışını değiştirir.</strong> Çekirdeğin durdurulması bir motoru, bir zamanlayıcıyı ya da seri hattın karşı ucunu durdurmaz. Bir kesme noktasından sonra devam ettiğinizde bir UART taşmasıyla, bir watchdog sıfırlamasıyla ya da kontrolden çıkmış bir mekanizmayla karşılaşabilirsiniz. Zamanlamaya duyarlı kodda izleme, kesme noktalarına göre daha uygundur.</p>
+  <p><strong>Çalışmayı durdurmak sistemin davranışını değiştirir.</strong> Çekirdeği durdurmak bir motoru, bir zamanlayıcıyı ya da seri hattın karşı ucunu durdurmaz. Kesme noktasından sonra devam ettiğinizde bir UART taşmasıyla, bir watchdog sıfırlamasıyla ya da denetimden çıkmış bir mekanizmayla karşılaşabilirsiniz. Zamanlamaya duyarlı kodda izleme, kesme noktasından daha uygundur.</p>
 
 <pre><code>(gdb) print/x *(UART_Type *)0x4000C000     # a peripheral, as a struct
 (gdb) x/16xw 0x20000000                    # raw memory
@@ -112,7 +112,7 @@ openocd -f interface/stlink.cfg -f target/stm32f4x.cfg</code></pre>
 <section>
   <h2><span class="c-wk-num">3</span>İzleme</h2>
 
-  <p>Her izleme mekanizması ölçtüğü şeyi bir ölçüde etkiler; önemli olan etkinin ne kadar olduğudur.</p>
+  <p>Her izleme yöntemi ölçtüğü şeyi biraz etkiler; önemli olan bu etkinin ne kadar olduğudur.</p>
 
   <table>
     <thead><tr><th>Yöntem</th><th>Olay başına maliyet</th><th>Gereksinim</th></tr></thead>
@@ -121,11 +121,11 @@ openocd -f interface/stlink.cfg -f target/stm32f4x.cfg</code></pre>
       <tr><td>Semihosting</td><td>~1 ms ve çekirdeği durdurur</td><td>Bağlı bir hata ayıklayıcı</td></tr>
       <tr><td>RAM izleme tamponu</td><td><strong>~100 ns</strong></td><td>Birkaç yüz bayt</td></tr>
       <tr><td>ITM / SWO</td><td>~10 ns</td><td>Cortex-M3+ ve yetenekli bir prob</td></tr>
-      <tr><td>Durumu değiştirilen bir GPIO pini</td><td>~5 ns</td><td>Bir pin ve bir osiloskop</td></tr>
+      <tr><td>Değeri değiştirilen bir GPIO pini</td><td>~5 ns</td><td>Bir pin ve bir osiloskop</td></tr>
     </tbody>
   </table>
 
-  <p>En kullanışlı yöntem izleme tamponudur (trace buffer): zaman damgalı olaylar RAM'deki dairesel bir diziye yazılır ve sonradan hata ayıklayıcıyla okunur. Yöntem üretimde açık bırakılabilecek kadar hızlıdır. Tampon, başlangıç kodunun temizlemediği bir bölgeye (53. haftadaki korunan RAM) yerleştirilirse çökmeden sonra da içeriğini korur.</p>
+  <p>En kullanışlı yöntem izleme tamponudur (trace buffer): zaman damgalı olaylar RAM'deki dairesel bir diziye yazılır ve sonradan hata ayıklayıcıyla okunur. Bu yöntem, üretimde açık bırakılabilecek kadar hızlıdır. Tampon, başlangıç kodunun temizlemediği bir bölgeye (53. haftadaki korunan RAM) konursa çökmeden sonra da içeriğini korur.</p>
 
 <pre><code>typedef struct { uint32_t tick; uint16_t id; uint16_t value; } TraceEvent;
 
@@ -140,13 +140,13 @@ static inline void trace_log(uint16_t id, uint16_t value)
     trace[i].value = value;
 }</code></pre>
 
-  <p>Tamponun içeriği GDB'de <code>print trace</code> ile görülür ya da istek üzerine UART'tan dökülebilir. Durumu değiştirilen bir GPIO pini daha da düşük maliyetlidir ve bir osiloskop ya da mantık analizörüyle kesme gecikmesinin doğrudan ölçülmesini sağlar: pin ISR girişinde kurulur, çıkışta silinir ve darbe genişliği okunur.</p>
+  <p>Tamponun içeriği GDB'de <code>print trace</code> ile görülebilir ya da istendiğinde UART'tan dökülebilir. Değeri değiştirilen bir GPIO pini daha da ucuzdur ve osiloskop ya da mantık analizörüyle kesme gecikmesini doğrudan ölçmeyi sağlar: pin ISR girişinde kurulur, çıkışta silinir ve darbe genişliği okunur.</p>
 </section>
 
 <section>
   <h2><span class="c-wk-num">4</span>Donanım soyutlama katmanı</h2>
 
-  <p>Bu bölümün geri kalanını mümkün kılan yapısal fikir budur. Mantık ile yazmaç erişiminin iç içe olduğu, tek katmanlı bir ürün yazılımı yalnızca cihazda çalışabilir. İkisi ayrıldığında kodun büyük bölümü sıradan C kodu olur.</p>
+  <p>Bu bölümün geri kalanını mümkün kılan yapısal fikir budur. Mantığın yazmaç erişimleriyle iç içe geçtiği tek katmanlı bir ürün yazılımı yalnızca cihazda çalışabilir. İkisi birbirinden ayrıldığında kodun büyük kısmı sıradan C kodu olur.</p>
 
 <pre><code>/* hal.h — the boundary */
 typedef struct {
@@ -160,7 +160,7 @@ typedef struct {
 void protocol_init(Protocol *p, const Hal *hal);
 void protocol_poll(Protocol *p);</code></pre>
 
-  <p>Cihazda <code>Hal</code>, 50. haftadaki sürücülerle doldurulur. Bir host testinde ise bir diziden okuyan ve yazılanı kaydeden fonksiyonlarla doldurulur; hataların bulunduğu protokol mantığı da gerçek bir test çatısıyla AddressSanitizer altında çalışır.</p>
+  <p>Cihazda <code>Hal</code>, 50. haftadaki sürücülerle doldurulur. Host testinde ise bir diziden okuyan ve yazılanı kaydeden fonksiyonlarla doldurulur. Böylece hataların çıktığı protokol mantığı, gerçek bir test çatısıyla AddressSanitizer altında çalışır.</p>
 
   <table>
     <thead><tr><th>Katman</th><th>Nerede sınanır</th><th>Neyle</th></tr></thead>
@@ -171,7 +171,7 @@ void protocol_poll(Protocol *p);</code></pre>
     </tbody>
   </table>
 
-  <p>Amaç, sınamanın olabildiğince büyük bölümünü tablonun ilk satırına, yani host üzerine almaktır. Mantığın %80'inin host üzerinde sınanabildiği bir ürün yazılımı ile hiçbir bölümünün sınanamadığı bir ürün yazılımı üzerinde çalışmak, mühendislik açısından çok farklı deneyimlerdir.</p>
+  <p>Amaç, sınamanın olabildiğince büyük kısmını tablonun ilk satırına, yani host'a taşımaktır. Mantığın %80'i host'ta sınanabilen bir ürün yazılımıyla hiçbir kısmı sınanamayan bir ürün yazılımı üzerinde çalışmak, mühendislik açısından birbirinden çok farklıdır.</p>
 </section>
 
 <section>
@@ -311,7 +311,7 @@ const Hal device_hal = {
 
   <h3>Sahte katman ve testler</h3>
 
-  <p>Sahte katman kendi dosyasında durur; böylece hem birim testleri hem de aşağıdaki fuzzer onu kullanabilir.</p>
+  <p>Sahte katman kendi dosyasındadır; böylece hem birim testleri hem de aşağıdaki fuzzer onu kullanabilir.</p>
 
 <pre><code>/* fake_hal.h — a scripted hardware layer for host builds */
 #ifndef FAKE_HAL_H
@@ -471,15 +471,15 @@ int main(void)
 
   <h3>Host derlemesi ne kazandırır</h3>
 
-  <p><strong>Ürün yazılımı mantığında sanitizer'lar.</strong> Sınırı <code>p-&gt;used &gt; PROTO_MAX_LINE - 1</code> olarak değiştirin — bir birim kayması hatası (off-by-one) — ve tam 64 karakter ile bir satır sonu gönderen bir test ekleyin. Cihazda bu, yapıda <code>line</code>'dan sonra gelen her şeyi sessizce bozardı. Host üzerinde ise UBSan'ın sınır denetimi bunu bildirir (AddressSanitizer bildiremez, çünkü yazma <code>Protocol</code> nesnesinin içinde kalır):</p>
+  <p><strong>Ürün yazılımı mantığında sanitizer'lar.</strong> Sınırı <code>p-&gt;used &gt; PROTO_MAX_LINE - 1</code> olarak değiştirin (bu bir birim kayması hatasıdır, off-by-one) ve tam 64 karakter ile bir satır sonu gönderen bir test ekleyin. Cihazda bu hata, yapıda <code>line</code>'dan sonra gelen her şeyi sessizce bozardı. Host'ta ise UBSan'ın sınır denetimi hatayı bildirir. AddressSanitizer bildiremez, çünkü yazma işlemi <code>Protocol</code> nesnesinin içinde kalır:</p>
 
 <pre><code>protocol.c:29:16: runtime error: index 64 out of bounds for type 'char [64]'</code></pre>
 
-  <p>Bildirimde dosya, satır ve hatalı indeks yer alır. Hedef üzerinde bu bilgiye ulaşmak mümkün değildir.</p>
+  <p>Bildirimde dosya, satır ve hatalı indis yer alır. Hedef üzerinde bu bilgiyi elde etmek olanaksızdır.</p>
 
-  <p><strong>Zaman test tarafından denetlenir.</strong> Zaman aşımı testi <code>f.now</code>'u iki bin tik sonrasına ayarlar ve yoklama yapar. Bu yolu donanımda sınamak gerçek zamanın geçmesini beklemeyi gerektirir; burada test nanosaniyeler sürer ve belirlenimcidir.</p>
+  <p><strong>Zamanı test denetler.</strong> Zaman aşımı testi <code>f.now</code>'u iki bin tik ileri alır ve yoklama yapar. Bu yolu donanımda sınamak için gerçek zamanın geçmesini beklemek gerekir; burada ise test nanosaniyeler sürer ve belirlenimcidir.</p>
 
-  <p><strong>Girdi test tarafından denetlenir.</strong> Bölünmüş satır testi, donanımda hassas UART zamanlamasına bağlı olan bir durumu yeniden üretir. Sahte katmanla bunun için iki atama yeterlidir.</p>
+  <p><strong>Girdiyi test denetler.</strong> Bölünmüş satır testi, donanımda ancak çok belirli bir UART zamanlamasıyla oluşan bir durumu yeniden üretir. Sahte katmanla bunun için iki atama yeter.</p>
 
   <p><strong>Fuzzing.</strong> 48. haftada anlatılan yöntem doğrudan uygulanabilir, çünkü mantık artık yalnızca girdisine bağlı, saf bir fonksiyondur:</p>
 
@@ -509,11 +509,11 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
       -o fuzz_protocol fuzz_protocol.c fake_hal.c protocol.c
 ./fuzz_protocol corpus/</code></pre>
 
-  <p>Böylece ürün yazılımı üzerinde bir fuzzer çalıştırılmış olur. Bu, soyutlama katmanının sağladığı bir kazançtır; yazmaçları satır içinde okuyan kodda fuzzer kullanılamaz.</p>
+  <p>Böylece ürün yazılımı üzerinde bir fuzzer çalıştırılmış olur. Bu, soyutlama katmanının sağladığı bir kazançtır; yazmaçları satır içinde okuyan bir kodda fuzzer kullanılamaz.</p>
 
   <h3>Döngüde simülatör</h3>
 
-  <p>Host testleri sürücüyü kapsamaz. Bu nedenle gerçek imaj da QEMU altında otomatik olarak çalıştırılır:</p>
+  <p>Host testleri sürücüyü kapsamaz. Bu yüzden gerçek imaj da QEMU altında otomatik olarak çalıştırılır:</p>
 
 <pre><code>#!/bin/sh
 # run_target_test.sh — exit 0 if the firmware behaves
@@ -540,7 +540,7 @@ echo "target test passed"</code></pre>
     arm-none-eabi-size firmware.elf
     test $(arm-none-eabi-size -A firmware.elf | awk '/\.text/{print $2}') -lt 32768</code></pre>
 
-  <p>Burada üç denetim noktası vardır: sanitizer altında çalışan mantık, öykünme altında çalışan gerçek imaj ve parçada sorun çıkmadan önce derlemeyi başarısız kılan bir flash bütçesi. Bu, 35. haftadaki CI düzeninin, derleme makinesi olmayan bir hedefe uyarlanmış hâlidir.</p>
+  <p>Burada üç denetim noktası vardır: sanitizer altında çalışan mantık, öykünme altında çalışan gerçek imaj ve yongaya sığmama sorunu ortaya çıkmadan önce derlemeyi durduran bir flash bütçesi. Bu, 35. haftadaki CI düzeninin, üzerinde derleme yapılamayan bir hedefe uyarlanmış biçimidir.</p>
 
   <h3>Gerçek imajı ayıklayın</h3>
 
@@ -554,7 +554,7 @@ gdb-multiarch firmware.elf
 (gdb) watch p-&gt;used             # who changes it, and when
 (gdb) print/x *(UART_Type *)0x4000C000</code></pre>
 
-  <p>Bu, 35. haftadaki iş akışının aynısıdır; tek fark, çalışılan makinenin gerçekte var olmamasıdır. <code>-s</code> yerine OpenOCD'nin portu kullanıldığında aynı komutlar gerçek silikonu sürer; simülatörü bir ikame olmaktan çıkarıp bir prova hâline getiren de budur.</p>
+  <p>Bu, 35. haftadaki iş akışının aynısıdır; tek fark, üzerinde çalışılan makinenin gerçekte var olmamasıdır. <code>-s</code> yerine OpenOCD'nin bağlantı noktası kullanıldığında aynı komutlar gerçek yongayı sürer. Simülatörü bir yedek olmaktan çıkarıp bir prova ortamı yapan da budur.</p>
 </section>
 
 <section>
@@ -563,13 +563,13 @@ gdb-multiarch firmware.elf
     <thead><tr><th>Hata</th><th>Ne olur</th><th>Çözüm</th></tr></thead>
     <tbody>
       <tr><td>Yazmaçlara kodun her yerinden erişmek</td><td>Cihaz dışında hiçbir şey sınanamaz</td><td>Bir HAL sınırı.</td></tr>
-      <tr><td>Zamanlamaya duyarlı kodu <code>printf</code> ile ayıklamak</td><td>Hata kaybolur; çünkü zamanlama değişmiştir</td><td>RAM'de bir izleme tamponu ya da bir GPIO pini.</td></tr>
-      <tr><td>Bir ISR içinde kesme noktası koymak</td><td>Durdurulmuşken çevre birimleri taşar</td><td>Bunun yerine izleme kullanın.</td></tr>
+      <tr><td>Zamanlamaya duyarlı kodu <code>printf</code> ile ayıklamak</td><td>Zamanlama değiştiği için hata kaybolur</td><td>RAM'de bir izleme tamponu ya da bir GPIO pini.</td></tr>
+      <tr><td>Bir ISR içine kesme noktası koymak</td><td>Durdurulmuşken çevre birimleri taşar</td><td>Bunun yerine izleme kullanın.</td></tr>
       <tr><td>Yalnızca donanımda test etmek</td><td>Yavaş döngüler; sanitizer yok</td><td>Mantık için host testleri.</td></tr>
-      <tr><td>Zor durumları modellemeyen bir sahte katman</td><td>Testler geçer, cihaz başarısız olur</td><td>Kısmi okumaları, zaman aşımlarını, hataları modelleyin.</td></tr>
-      <tr><td>CI'da boyut denetimi olmaması</td><td>Flash'a yazılamayınca fark edilir</td><td>Bütçe aşılınca derlemeyi başarısız kılın.</td></tr>
-      <tr><td>Donanım kesme noktalarının tükenmesi</td><td>GDB fazladan kesme noktalarını ekleyemez ve devam ederken hata bildirir</td><td>Cortex-M'de altı tane; kullanılmayanları silin.</td></tr>
-      <tr><td>Korunan RAM'i açılışta temizlemek</td><td>Çökme günlüğü kaybolur</td><td><code>NOLOAD</code> kullanın ve başlangıç döngüsünde atlayın.</td></tr>
+      <tr><td>Zor durumları modellemeyen bir sahte katman</td><td>Testler geçer, cihaz çalışmaz</td><td>Kısmi okumaları, zaman aşımlarını ve hataları modelleyin.</td></tr>
+      <tr><td>CI'da boyut denetimi olmaması</td><td>Flash'a yazılamayınca fark edilir</td><td>Bütçe aşılınca derlemeyi durdurun.</td></tr>
+      <tr><td>Donanım kesme noktalarının tükenmesi</td><td>GDB fazladan kesme noktalarını koyamaz ve devam ederken hata verir</td><td>Cortex-M'de altı tane vardır; kullanılmayanları silin.</td></tr>
+      <tr><td>Korunan RAM'i açılışta temizlemek</td><td>Çökme günlüğü kaybolur</td><td><code>NOLOAD</code> kullanın ve başlangıç döngüsünde o bölgeyi atlayın.</td></tr>
     </tbody>
   </table>
 </section>
@@ -579,33 +579,33 @@ gdb-multiarch firmware.elf
 
   <details>
     <summary>Donanım soyutlama katmanı gömülü sistemlerde neden başka yerlerden daha önemlidir?</summary>
-    <p>Çünkü ürün yazılımı mantığını araçların bulunduğu yerde çalıştırmanın tek yolu budur. Yazmaçlara satır içinde erişildiğinde hiçbir şey cihaz dışında çalıştırılamaz; sanitizer, fuzzer ve hızlı bir test döngüsü kullanılamaz. Bir HAL sınırıyla protokol ve durum makineleri host üzerinde AddressSanitizer altında çalışan sıradan C olur ve yalnızca sürücüler hedefe ihtiyaç duyar.</p>
+    <p>Çünkü ürün yazılımı mantığını araçların bulunduğu yerde çalıştırmanın tek yolu budur. Yazmaçlara satır içinde erişildiğinde hiçbir şey cihaz dışında çalıştırılamaz; sanitizer, fuzzer ve hızlı bir test döngüsü kullanılamaz. HAL sınırı olduğunda ise protokol ve durum makineleri host'ta AddressSanitizer altında çalışan sıradan C kodu olur; hedefe yalnızca sürücüler ihtiyaç duyar.</p>
   </details>
 
   <details>
     <summary>Zamanlamaya duyarlı ürün yazılımında <code>printf</code> neden kötü bir hata ayıklama aracıdır?</summary>
-    <p>Çünkü bir UART yazması milisaniye mertebesinde sürer; bu da çoğu zaman incelenen olaydan uzundur. Gözlem yapma eylemi, zamanlamayı hatanın kaybolmasına ya da başka bir yere kaymasına yetecek kadar değiştirir. RAM'deki bir izleme tamponu olay başına yaklaşık yüz nanosaniye, durumu değiştirilen bir GPIO pini ise yaklaşık beş nanosaniye sürer.</p>
+    <p>Çünkü bir UART yazması milisaniyeler mertebesinde sürer ve bu çoğu zaman incelenen olaydan uzundur. Gözlem yapmak, zamanlamayı hatanın kaybolmasına ya da başka bir yere kaymasına yetecek kadar değiştirir. RAM'deki bir izleme tamponu olay başına yaklaşık yüz nanosaniye, değeri değiştirilen bir GPIO pini ise yaklaşık beş nanosaniye sürer.</p>
   </details>
 
   <details>
     <summary>Bir ISR içine kesme noktası koymak neden işleri daha da kötüleştirebilir?</summary>
-    <p>Çünkü çekirdeği durdurmak çevre birimlerini, motoru ya da seri hattın karşı ucunu durdurmaz. Durumu incelerken bir UART taşabilir, bir watchdog tetiklenebilir ya da bir mekanizma sınırını aşabilir; bu yüzden devam eden sistem, normal çalışmada hiç oluşmayan bir durumda olur. Kesme düzeyindeki kod için izleme, sistemi etkilemeyen alternatiftir.</p>
+    <p>Çünkü çekirdeği durdurmak çevre birimlerini, motoru ya da seri hattın karşı ucunu durdurmaz. Durum incelenirken bir UART taşabilir, bir watchdog tetiklenebilir ya da bir mekanizma sınırını aşabilir. Bu yüzden devam ettirilen sistem, normal çalışmada hiç oluşmayacak bir durumda olur. Kesme düzeyindeki kod için sistemi etkilemeyen seçenek izlemedir.</p>
   </details>
 
   <details>
     <summary>İyi bir sahte donanım katmanı neyi modellemelidir?</summary>
-    <p>Yalnızca sorunsuz yolu değil, zor davranışları da: hiçbir şey döndürmeyen okumaları, birkaç yoklamaya bölünerek gelen veriyi, keyfî ilerleyen zamanı ve hata durumlarını. Her zaman tam bir iletiyi tek çağrıda teslim eden bir sahte katman, gerçek cihazın hiç üretmediği bir durumu sınar; testler geçerken ürün yazılımı başarısız olur.</p>
+    <p>Yalnızca sorunsuz yolu değil, zor davranışları da: hiçbir şey döndürmeyen okumaları, birkaç yoklamaya bölünerek gelen veriyi, istenildiği gibi ilerleyen zamanı ve hata durumlarını. Her çağrıda tam bir ileti teslim eden bir sahte katman, gerçek cihazın hiç üretmediği bir durumu sınar; testler geçer ama ürün yazılımı cihazda başarısız olur.</p>
   </details>
 
   <details>
     <summary>Bir ürün yazılımı CI hattında hangi üç kapı olmalıdır?</summary>
-    <p>Mantığın sanitizer altında host testleri; böylece bellek hataları dosya ve satırıyla yakalanır. Gerçek imajın bir simülatör altında çalıştırılması; böylece sürücüler ve başlangıç kodu sınanır. Ve flash ile RAM bütçesine karşı bir boyut denetimi; böylece sığmayacak bir derleme programlama sırasında değil CI'da başarısız olur.</p>
+    <p>Mantık için sanitizer altında host testleri; böylece bellek hataları dosya ve satır bilgisiyle yakalanır. Gerçek imajın bir simülatör altında çalıştırılması; böylece sürücüler ve başlangıç kodu sınanır. Son olarak flash ve RAM bütçesine göre bir boyut denetimi; böylece sığmayacak bir derleme, yongaya yükleme sırasında değil CI'da başarısız olur.</p>
   </details>
 </section>
 
 <section>
   <h2><span class="c-wk-num">8</span>Bundan sonrası</h2>
-  <p>56. hafta dersi en uzun zaman ölçeğiyle kapatır: yazarlarından daha uzun yaşayan kod. Konular şunlardır: değiştirmeden önce eski C kodunu teste almak, davranışı değiştirmeden yeniden düzenlemek, standartlar ve derleyiciler arasında geçiş yapmak ve teknik borç konusunda ne yapılacağına karar vermek.</p>
+  <p>56. hafta dersi en uzun zaman ölçeğiyle kapatır: yazarlarından uzun yaşayan kod. Konular şunlardır: eski C kodunu değiştirmeden önce teste almak, davranışı değiştirmeden yeniden düzenlemek, standartlar ve derleyiciler arasında geçiş yapmak ve teknik borçla ilgili ne yapılacağına karar vermek.</p>
 </section>
 
 <div class="c-wk-next">

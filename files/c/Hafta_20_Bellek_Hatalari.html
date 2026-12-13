@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Hafta 20 — Bellek Hataları ve Tanılanması"
 permalink: /files/c/Hafta_20_Bellek_Hatalari.html
-excerpt: "C, bu hataların hiçbirini engellemez ve hiçbiri, hatanın yapıldığı noktada güvenilir biçimde çökmeye yol açmaz. Heap kullanan programları yönetilebilir kılan yalnızca dikkatli yazım değil, aynı zamanda araçlardır. Bu araçlar çok etkilidir; bu nedenle onları kullanmamak başlı başına bir hatadır."
+excerpt: "C bu hataların hiçbirini engellemez ve hiçbiri, hatanın yapıldığı yerde güvenilir biçimde çökmeye yol açmaz. Heap kullanan programları yönetilebilir kılan, dikkatli yazımın yanında araçlardır. Bu araçlar o kadar etkilidir ki onları kullanmamak başlı başına bir hata sayılır."
 lang: tr
 hreflang:
   tr: /files/c/Hafta_20_Bellek_Hatalari.html
@@ -45,20 +45,20 @@ course:
 <header class="c-wk-hero">
   <div class="c-wk-eyebrow">C ile Programlama · Orta · Hafta 20</div>
   <h1>Bellek Hataları ve Tanılanması</h1>
-  <p class="c-wk-lead">C, bu hataların hiçbirini engellemez ve hiçbiri, hatanın yapıldığı noktada güvenilir biçimde çökmeye yol açmaz. Heap kullanan programları yönetilebilir kılan yalnızca dikkatli yazım değil, aynı zamanda araçlardır. Bu araçlar çok etkilidir; bu nedenle onları kullanmamak başlı başına bir hatadır.</p>
+  <p class="c-wk-lead">C bu hataların hiçbirini engellemez ve hiçbiri, hatanın yapıldığı yerde güvenilir biçimde çökmeye yol açmaz. Heap kullanan programları yönetilebilir kılan, dikkatli yazımın yanında araçlardır. Bu araçlar o kadar etkilidir ki onları kullanmamak başlı başına bir hata sayılır.</p>
   <div class="c-wk-goals">
     <strong>Bu haftanın sonunda şunları yapabilirsiniz</strong>
     <ul>
       <li>Beş bellek hatası sınıfını ve her birinin ürettiği belirtiyi tanımak.</li>
       <li>Bir AddressSanitizer raporunu okuyup kusurun yerini bulmak.</li>
-      <li>Yeniden derlemenin mümkün olmadığı durumlarda Valgrind kullanmak.</li>
-      <li>Bir bellek hatasının belirtisinin neden genellikle nedeninden uzakta ortaya çıktığını açıklamak.</li>
-      <li>Her sınıfı sonradan saptamak yerine onu önleyen alışkanlıkları edinmek.</li>
+      <li>Yeniden derlemenin olanaksız olduğu durumlarda Valgrind kullanmak.</li>
+      <li>Bir bellek hatasının belirtisinin neden çoğunlukla nedeninden uzakta ortaya çıktığını açıklamak.</li>
+      <li>Her hata türünü sonradan yakalamak yerine baştan önleyen alışkanlıklar edinmek.</li>
     </ul>
   </div>
 </header>
 
-<p class="c-wk-code"><a href="https://github.com/sercankulcu/programming-with-c/tree/main/week20_memory_errors_and_their_diagnosis">💻 Bu haftanın kodu GitHub'da</a> — bu haftanın programları, bir Makefile ve bu sayfadaki deneyler.</p>
+<p class="c-wk-code"><a href="https://github.com/sercankulcu/programming-with-c/tree/main/week20_memory_errors_and_their_diagnosis">💻 Bu haftanın kodu GitHub'da</a> — depoda bu haftanın programları, bir Makefile ve bu sayfadaki deneyler bulunur.</p>
 
 <section>
   <h2><span class="c-wk-num">1</span>Beş sınıf</h2>
@@ -66,17 +66,17 @@ course:
   <table>
     <thead><tr><th>Hata</th><th>Nedir</th><th>Tipik belirti</th></tr></thead>
     <tbody>
-      <tr><td>Sızıntı (leak)</td><td>Ayrılmış, hiç serbest bırakılmamış</td><td>Bellek saatler içinde büyür; sonunda başarısızlık</td></tr>
-      <tr><td>Serbest bıraktıktan sonra kullanma (use after free)</td><td><code>free</code> sonrasında bir işaretçi üzerinden erişim</td><td>Bozuk veri ya da çok sonra gelen bir çökme</td></tr>
-      <tr><td>Çifte free (double free)</td><td>Tek bir blok için <code>free</code>'nin iki kez çağrılması</td><td>Bellek ayırıcının programı sonlandırması ya da heap bozulması</td></tr>
-      <tr><td>Taşma (overrun)</td><td>Bir bloğun sonunun ötesinde okuma ya da yazma</td><td>Komşu bir değer sessizce değişir</td></tr>
-      <tr><td>Geçersiz free (invalid free)</td><td>Yığındaki bir adrese ya da bloğun ortasını gösteren işaretçiye <code>free</code></td><td>Anında sonlanma</td></tr>
+      <tr><td>Sızıntı (leak)</td><td>Ayrılmış ama hiç serbest bırakılmamış</td><td>Bellek saatler içinde büyür; sonunda ayırma başarısız olur</td></tr>
+      <tr><td>Serbest bıraktıktan sonra kullanma (use after free)</td><td><code>free</code>'den sonra bir işaretçi üzerinden erişim</td><td>Bozuk veri ya da çok sonra gelen bir çökme</td></tr>
+      <tr><td>Çifte free (double free)</td><td>Aynı blok için <code>free</code>'yi iki kez çağırmak</td><td>Bellek ayırıcı programı sonlandırır ya da heap bozulur</td></tr>
+      <tr><td>Taşma (overrun)</td><td>Bloğun sonunun ötesinde okumak ya da yazmak</td><td>Komşu bir değer sessizce değişir</td></tr>
+      <tr><td>Geçersiz free (invalid free)</td><td>Yığındaki bir adresi ya da bloğun ortasını gösteren bir işaretçiyi <code>free</code> etmek</td><td>Anında sonlanma</td></tr>
     </tbody>
   </table>
 
-  <p>Bu hataların ortak özelliği <strong>uzaktan etkidir</strong>. Zarara yol açan satır ile başarısızlığın görüldüğü satır genellikle birbirinden uzaktır ve çoğu kez ilgisiz kodlarda bulunur. Bir program, ayırma örüntüsü biraz değişip bozulma kritik bir yere denk gelene kadar aylarca bir tamponun ötesine yazabilir.</p>
+  <p>Bu hataların ortak özelliği <strong>uzaktan etkidir</strong>. Zarara yol açan satır ile başarısızlığın görüldüğü satır çoğunlukla birbirinden uzaktır, çoğu kez de ilgisiz kodlardadır. Bir program, ayırma düzeni biraz değişip bozulma önemli bir yere denk gelene kadar aylarca bir tamponun ötesine yazabilir.</p>
 
-  <p>Bellek hatalarını kodu okuyarak ve <code>printf</code> ekleyerek ayıklamak bu nedenle verimsizdir; 3. bölümdeki araçlar da bu nedenle isteğe bağlı değildir.</p>
+  <p>Bu yüzden bellek hatalarını kodu okuyarak ve <code>printf</code> ekleyerek ayıklamak verimsizdir; 3. bölümdeki araçların isteğe bağlı sayılmamasının nedeni de budur.</p>
 </section>
 
 <section>
@@ -92,13 +92,13 @@ course:
     free(buffer);
 }</code></pre>
 
-  <p>En yaygın sızıntı türü hata yolundaki sızıntılardır; çünkü sorunsuz yol sınanır, hata yolu sınanmaz. Kısa ömürlü bir program sızıntıyla çalışabilir, çünkü işletim sistemi çıkışta her şeyi geri alır; ancak bir sunucu ya da uzun süre çalışan bir araç çalışamaz. 27. haftadaki <code>goto</code> ile temizlik deyimi, her yola tek bir çıkış vermek için kullanılır.</p>
+  <p>En yaygın sızıntılar hata yolundadır, çünkü sorunsuz yol sınanır, hata yolu sınanmaz. Kısa ömürlü bir program sızıntıyla yaşayabilir, çünkü işletim sistemi çıkışta her şeyi geri alır; bir sunucu ya da uzun süre çalışan bir araç ise yaşayamaz. Her yola tek bir çıkış vermek için 27. haftadaki <code>goto</code> ile temizlik deyimi kullanılır.</p>
 
   <h3>Serbest bıraktıktan sonra kullanma</h3>
 <pre><code>free(node);
 printf("%d\n", node-&gt;value);       /* the block may already be reused */</code></pre>
 
-  <p><code>free</code> sonrasında blok bellek ayırıcıya aittir ve ayırıcı onu bir sonraki <code>malloc</code>'a verebilir. Okumak eski ya da yabancı veri verir; yazmak orada artık ne varsa onu bozar. Çoğu zaman program doğru çalışıyor gibi görünür, çünkü ayırıcı bloğu henüz yeniden kullanmamıştır; hata testlerde bu yüzden fark edilmez.</p>
+  <p><code>free</code>'den sonra blok bellek ayırıcıya aittir ve ayırıcı onu bir sonraki <code>malloc</code>'a verebilir. Okuma eski ya da başkasına ait veri getirir; yazma ise orada o anda ne varsa onu bozar. Ayırıcı bloğu henüz yeniden kullanmadığı için program çoğu zaman doğru çalışıyor gibi görünür; hatanın testlerde fark edilmemesi bu yüzdendir.</p>
 
 <div class="c-wk-step" role="group" aria-label="Serbest bıraktıktan sonra kullanma, olduğu andan itibaren adım adım">
   <input type="radio" name="w20uaf" id="w20uaf-1" checked>
@@ -108,28 +108,28 @@ printf("%d\n", node-&gt;value);       /* the block may already be reused */</cod
   <input type="radio" name="w20uaf" id="w20uaf-5">
   <div class="c-wk-step-tabs"><b>Adım</b><label for="w20uaf-1">1</label><label for="w20uaf-2">2</label><label for="w20uaf-3">3</label><label for="w20uaf-4">4</label><label for="w20uaf-5">5</label></div>
   <div class="c-wk-step-panes">
-    <figure><svg viewBox="0 0 640 168" role="img" aria-label="node, kırk iki değerini tutan canlı bir bloğu gösteriyor" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w20uaf1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><rect x="250" y="56" width="210" height="40" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><line x1="370" y1="56" x2="370" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".55"/><text x="310" y="80.5" fill="currentColor" font-size="12.5" text-anchor="middle" font-family="inherit">42</text><text x="415" y="80.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".55">next</text><text x="355" y="46" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".6">programdaki Node nesnesi</text><rect x="34" y="56" width="86" height="40" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="77" y="111" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".75" font-weight="700">node</text><circle cx="77" cy="76" r="3" fill="currentColor" stroke="none"/><line x1="120" y1="76" x2="246" y2="76" stroke="currentColor" stroke-width="1.5" marker-end="url(#w20uaf1)"/></svg><figcaption>Heap'te geçerli bir <code>Node</code> bulunuyor ve <code>node</code> onun adresini tutuyor.</figcaption></figure>
-    <figure><svg viewBox="0 0 640 168" role="img" aria-label="blok serbest bırakıldı ama node hâlâ adresini tutuyor" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w20uaf2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><rect x="250" y="56" width="210" height="40" rx="8" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".3" stroke-dasharray="5 4"/><line x1="370" y1="56" x2="370" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".3"/><text x="310" y="80.5" fill="currentColor" font-size="12.5" text-anchor="middle" font-family="inherit" opacity=".3">42</text><text x="415" y="80.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".3">next</text><text x="355" y="46" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".5">bellek ayırıcıya ait</text><rect x="34" y="56" width="86" height="40" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="77" y="111" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".75" font-weight="700">node</text><circle cx="77" cy="76" r="3" fill="currentColor" stroke="none"/><line x1="120" y1="76" x2="246" y2="76" stroke="currentColor" stroke-width="1.5" marker-end="url(#w20uaf2)" opacity=".45" stroke-dasharray="4 3"/></svg><figcaption><code>free(node)</code> çağrısından sonra blok bellek ayırıcıya aittir; ancak <code>node</code> değişmediği için adresi hâlâ tutmaktadır. Bu artık sarkan bir işaretçidir.</figcaption></figure>
-    <figure><svg viewBox="0 0 640 168" role="img" aria-label="sarkan işaretçi üzerinden okumak hâlâ kırk iki döndürüyor" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w20uaf3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><rect x="250" y="56" width="210" height="40" rx="8" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".3" stroke-dasharray="5 4"/><line x1="370" y1="56" x2="370" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".3"/><text x="310" y="80.5" fill="currentColor" font-size="12.5" text-anchor="middle" font-family="inherit" opacity=".3">42</text><text x="415" y="80.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".3">next</text><text x="355" y="46" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".5">bellek ayırıcıya ait</text><rect x="34" y="56" width="86" height="40" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="77" y="111" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".75" font-weight="700">node</text><circle cx="77" cy="76" r="3" fill="currentColor" stroke="none"/><line x1="120" y1="76" x2="246" y2="76" stroke="currentColor" stroke-width="1.5" marker-end="url(#w20uaf3)" opacity=".45" stroke-dasharray="4 3"/><text x="355" y="124" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".8">42 okunuyor; hata fark edilmiyor</text></svg><figcaption><code>node-&gt;value</code> 42 değerini okur ve program doğru çalışıyor gibi görünür, çünkü bellek ayırıcı bloğu henüz başkasına vermemiştir. Hatanın testlerde fark edilmemesinin nedeni budur.</figcaption></figure>
-    <figure><svg viewBox="0 0 640 168" role="img" aria-label="bellek ayırıcı bloğu yeniden kullandı ve okuma yabancı veri döndürüyor" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w20uaf4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><rect x="250" y="56" width="210" height="40" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><line x1="370" y1="56" x2="370" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".55"/><text x="310" y="80.5" fill="currentColor" font-size="12.5" text-anchor="middle" font-family="inherit">0x5f3a</text><text x="415" y="80.5" fill="currentColor" font-size="12" text-anchor="middle" font-family="inherit" opacity=".6">&#8230;</text><text x="355" y="46" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".6">başka bir nesne</text><rect x="34" y="56" width="86" height="40" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="77" y="111" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".75" font-weight="700">node</text><circle cx="77" cy="76" r="3" fill="currentColor" stroke="none"/><line x1="120" y1="76" x2="246" y2="76" stroke="currentColor" stroke-width="1.5" marker-end="url(#w20uaf4)" opacity=".45" stroke-dasharray="4 3"/><text x="355" y="124" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".8">0x5f3a okunuyor</text></svg><figcaption>Daha sonraki bir <code>malloc</code> aynı bloğu başka bir amaçla verir. Bu durumda okuma başka bir nesnenin verisini döndürür, yazma ise onu bozar; üstelik bunun etkisi hatalı satırdan uzakta görülür.</figcaption></figure>
+    <figure><svg viewBox="0 0 640 168" role="img" aria-label="node, kırk iki değerini tutan canlı bir bloğu gösteriyor" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w20uaf1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><rect x="250" y="56" width="210" height="40" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><line x1="370" y1="56" x2="370" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".55"/><text x="310" y="80.5" fill="currentColor" font-size="12.5" text-anchor="middle" font-family="inherit">42</text><text x="415" y="80.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".55">next</text><text x="355" y="46" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".6">programdaki Node nesnesi</text><rect x="34" y="56" width="86" height="40" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="77" y="111" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".75" font-weight="700">node</text><circle cx="77" cy="76" r="3" fill="currentColor" stroke="none"/><line x1="120" y1="76" x2="246" y2="76" stroke="currentColor" stroke-width="1.5" marker-end="url(#w20uaf1)"/></svg><figcaption>Heap'te geçerli bir <code>Node</code> var ve <code>node</code> onun adresini tutuyor.</figcaption></figure>
+    <figure><svg viewBox="0 0 640 168" role="img" aria-label="blok serbest bırakıldı ama node hâlâ adresini tutuyor" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w20uaf2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><rect x="250" y="56" width="210" height="40" rx="8" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".3" stroke-dasharray="5 4"/><line x1="370" y1="56" x2="370" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".3"/><text x="310" y="80.5" fill="currentColor" font-size="12.5" text-anchor="middle" font-family="inherit" opacity=".3">42</text><text x="415" y="80.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".3">next</text><text x="355" y="46" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".5">bellek ayırıcıya ait</text><rect x="34" y="56" width="86" height="40" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="77" y="111" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".75" font-weight="700">node</text><circle cx="77" cy="76" r="3" fill="currentColor" stroke="none"/><line x1="120" y1="76" x2="246" y2="76" stroke="currentColor" stroke-width="1.5" marker-end="url(#w20uaf2)" opacity=".45" stroke-dasharray="4 3"/></svg><figcaption><code>free(node)</code> çağrısından sonra blok bellek ayırıcıya aittir; ama <code>node</code> değişmediği için adresi hâlâ tutar. Artık sarkan bir işaretçidir.</figcaption></figure>
+    <figure><svg viewBox="0 0 640 168" role="img" aria-label="sarkan işaretçi üzerinden okumak hâlâ kırk iki döndürüyor" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w20uaf3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><rect x="250" y="56" width="210" height="40" rx="8" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".3" stroke-dasharray="5 4"/><line x1="370" y1="56" x2="370" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".3"/><text x="310" y="80.5" fill="currentColor" font-size="12.5" text-anchor="middle" font-family="inherit" opacity=".3">42</text><text x="415" y="80.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".3">next</text><text x="355" y="46" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".5">bellek ayırıcıya ait</text><rect x="34" y="56" width="86" height="40" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="77" y="111" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".75" font-weight="700">node</text><circle cx="77" cy="76" r="3" fill="currentColor" stroke="none"/><line x1="120" y1="76" x2="246" y2="76" stroke="currentColor" stroke-width="1.5" marker-end="url(#w20uaf3)" opacity=".45" stroke-dasharray="4 3"/><text x="355" y="124" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".8">42 okunuyor; hata fark edilmiyor</text></svg><figcaption><code>node-&gt;value</code> 42 değerini okur ve program doğru çalışıyor gibi görünür, çünkü bellek ayırıcı bloğu henüz başkasına vermemiştir. Hatanın testlerde fark edilmemesi bundandır.</figcaption></figure>
+    <figure><svg viewBox="0 0 640 168" role="img" aria-label="bellek ayırıcı bloğu yeniden kullandı ve okuma yabancı veri döndürüyor" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w20uaf4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><rect x="250" y="56" width="210" height="40" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><line x1="370" y1="56" x2="370" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".55"/><text x="310" y="80.5" fill="currentColor" font-size="12.5" text-anchor="middle" font-family="inherit">0x5f3a</text><text x="415" y="80.5" fill="currentColor" font-size="12" text-anchor="middle" font-family="inherit" opacity=".6">&#8230;</text><text x="355" y="46" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".6">başka bir nesne</text><rect x="34" y="56" width="86" height="40" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="77" y="111" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".75" font-weight="700">node</text><circle cx="77" cy="76" r="3" fill="currentColor" stroke="none"/><line x1="120" y1="76" x2="246" y2="76" stroke="currentColor" stroke-width="1.5" marker-end="url(#w20uaf4)" opacity=".45" stroke-dasharray="4 3"/><text x="355" y="124" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".8">0x5f3a okunuyor</text></svg><figcaption>Daha sonraki bir <code>malloc</code> aynı bloğu başka bir iş için verir. Artık okuma başka bir nesnenin verisini getirir, yazma ise o nesneyi bozar; bunun etkisi de hatalı satırdan uzakta görülür.</figcaption></figure>
     <figure><svg viewBox="0 0 640 168" role="img" aria-label="node null yapıldı, böylece sonraki bir kullanım hemen başarısız olur" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w20uaf5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><rect x="250" y="56" width="210" height="40" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><line x1="370" y1="56" x2="370" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".55"/><text x="310" y="80.5" fill="currentColor" font-size="12.5" text-anchor="middle" font-family="inherit">0x5f3a</text><text x="415" y="80.5" fill="currentColor" font-size="12" text-anchor="middle" font-family="inherit" opacity=".6">&#8230;</text><text x="355" y="46" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".6">bir başkasının nesnesi</text><rect x="34" y="56" width="86" height="40" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="77" y="111" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".75" font-weight="700">node</text><text x="77" y="80.5" fill="currentColor" font-size="12" text-anchor="middle" font-family="inherit">NULL</text><text x="355" y="124" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".8">sonraki kullanım bu satırda çöker</text></svg><figcaption>Bu sorunları önleyen alışkanlık, <code>free</code>'den hemen sonra <code>node = NULL;</code> yazmaktır. Böylece sonraki bir kullanım hemen, hatalı satırda çöker.</figcaption></figure>
   </div>
 </div>
 
-  <p>Korunma yöntemi bir alışkanlıktır: <strong>serbest bıraktıktan hemen sonra işaretçi <code>NULL</code> yapılmalıdır</strong>. Sonraki bir kullanım, bellekte bir şeyi bozmak yerine hemen hatalı satırda çöker.</p>
+  <p>Korunmanın yolu bir alışkanlıktır: <strong>serbest bıraktıktan hemen sonra işaretçi <code>NULL</code> yapılmalıdır</strong>. Böylece sonraki bir kullanım bellekte bir şey bozmaz, hemen hatalı satırda çöker.</p>
 
   <h3>Çifte free</h3>
 <pre><code>free(p);
 …
 free(p);                           /* corrupts the allocator's bookkeeping */</code></pre>
 
-  <p>Genellikle iki kod parçasının her biri bloğun sahibi olduğunu varsaydığında ortaya çıkar; yani 19. haftadaki sahiplik sorusu yanıtsız bırakılmıştır. Modern bellek ayırıcılar basit durumu algılar ve bir iletiyle programı sonlandırır; daha karmaşık durumlar heap'i sessizce bozar. <code>NULL</code> atama alışkanlığı bunu da önler, çünkü <code>free(NULL)</code> çağrısının hiçbir şey yapmaması standartta tanımlıdır.</p>
+  <p>Çoğunlukla iki ayrı kod parçasının her biri bloğun sahibi olduğunu varsaydığında ortaya çıkar; yani 19. haftadaki sahiplik sorusu yanıtsız kalmıştır. Modern bellek ayırıcılar basit durumu fark eder ve bir iletiyle programı sonlandırır; daha karmaşık durumlarda heap sessizce bozulur. <code>NULL</code> atama alışkanlığı bunu da önler, çünkü standarda göre <code>free(NULL)</code> hiçbir şey yapmaz.</p>
 
   <h3>Taşma</h3>
 <pre><code>int *a = malloc(10 * sizeof *a);
 a[10] = 0;                         /* one past the end */</code></pre>
 
-  <p>Bu hata, özünde 12. haftadaki dizi taşmasıyla aynıdır; ancak heap'te komşu bellek çoğunlukla bellek ayırıcının kendi üst verisidir, yani boyutları ve bağlantıları tutan blok başlığıdır. Bu veri bozulursa <em>bir sonraki</em> ilgisiz <code>malloc</code> ya da <code>free</code> çağrısı çöker ve geri izleme hatasız bir koda işaret eder.</p>
+  <p>Bu hata özünde 12. haftadaki dizi taşmasının aynısıdır. Farkı şudur: heap'te komşu bellek çoğunlukla bellek ayırıcının kendi üst verisidir, yani boyutları ve bağlantıları tutan blok başlığıdır. Bu veri bozulursa <em>bir sonraki</em> ilgisiz <code>malloc</code> ya da <code>free</code> çağrısı çöker ve geri izleme hatasız bir kodu gösterir.</p>
 
   <h3>Geçersiz free</h3>
 <pre><code>int local = 5;
@@ -138,7 +138,7 @@ free(&amp;local);                      /* not from malloc */
 char *p = malloc(100);
 free(p + 10);                      /* not the start of the block */</code></pre>
 
-  <p>Yalnızca <code>malloc</code>, <code>calloc</code> ya da <code>realloc</code> tarafından döndürülen bir işaretçi serbest bırakılabilir ve bu işaretçinin değeri hiç değiştirilmeden kullanılmalıdır. Asıl işaretçi saklanmalı, bloğun içinde gezinmek için bir kopya kullanılmalıdır.</p>
+  <p>Yalnızca <code>malloc</code>, <code>calloc</code> ya da <code>realloc</code> tarafından döndürülen bir işaretçi serbest bırakılabilir ve bu işaretçinin değeri hiç değiştirilmemiş olmalıdır. Asıl işaretçi saklanır, blok içinde gezinmek için bir kopyası kullanılır.</p>
 </section>
 
 <section>
@@ -148,14 +148,14 @@ free(p + 10);                      /* not the start of the block */</code></pre>
 <pre><code>gcc -std=c17 -Wall -Wextra -g -fsanitize=address -o prog prog.c
 ./prog</code></pre>
 
-  <p>Her bellek erişimini denetleyen bir derleyici araçlandırmasıdır. Taşmaları, serbest bıraktıktan sonra kullanmayı, çifte free'yi, geçersiz free'yi ve Linux'ta varsayılan olarak açık olan LeakSanitizer sayesinde çıkıştaki sızıntıları yakalar. Programı yaklaşık 2 kat yavaşlatır ve yaklaşık 3 kat bellek kullanır; geliştirme sırasında bu maliyet önemli değildir.</p>
+  <p>Derleyicinin programa eklediği ve her bellek erişimini denetleyen bir araçlandırmadır. Taşmaları, serbest bıraktıktan sonra kullanmayı, çifte free'yi, geçersiz free'yi ve (Linux'ta varsayılan olarak açık olan LeakSanitizer sayesinde) çıkıştaki sızıntıları yakalar. Programı yaklaşık 2 kat yavaşlatır ve yaklaşık 3 kat bellek kullanır; geliştirme sırasında bu maliyetin önemi yoktur.</p>
 
-  <p>Kod geliştirilirken her derlemede kullanılmalıdır. Bu derste en yararlı tek bayrak budur.</p>
+  <p>Kod geliştirilirken her derlemede kullanılmalıdır. Bu dersteki en yararlı tek bayrak budur.</p>
 
   <h3>Valgrind</h3>
 <pre><code>valgrind --leak-check=full --track-origins=yes ./prog</code></pre>
 
-  <p>Değiştirilmemiş bir ikili dosyayı öykünüm altında çalıştırır; bu nedenle yeniden derleme gerekmez. Programı kendiniz derlemediyseniz bu önemlidir. AddressSanitizer'ın yakalayamadığı <em>ilklendirilmemiş</em> okumaları da algılar; <code>--track-origins=yes</code> seçeneği ilklendirilmemiş değerin nereden geldiğini bildirir. Maliyeti 10–50 kat yavaşlamadır.</p>
+  <p>Değiştirilmemiş bir ikili dosyayı öykünüm altında çalıştırır, bu yüzden yeniden derleme gerekmez. Programı kendiniz derlemediyseniz bu önemlidir. AddressSanitizer'ın yakalayamadığı <em>ilklendirilmemiş</em> okumaları da bulur; <code>--track-origins=yes</code> seçeneğiyle ilklendirilmemiş değerin nereden geldiğini de bildirir. Bedeli 10–50 kat yavaşlamadır.</p>
 
   <table>
     <thead><tr><th></th><th>AddressSanitizer</th><th>Valgrind</th></tr></thead>
@@ -169,10 +169,10 @@ free(p + 10);                      /* not the start of the block */</code></pre>
     </tbody>
   </table>
 
-  <p>Bu iki araç birbirini tamamlar. Geliştirme AddressSanitizer altında yapılmalı; Valgrind ise yayından önce ve yeniden derlenemeyen bir ikili dosyayı incelemek gerektiğinde çalıştırılmalıdır.</p>
+  <p>İki araç birbirini tamamlar. Geliştirme AddressSanitizer altında yapılır; Valgrind ise yayından önce ve yeniden derlenemeyen bir ikili dosyayı incelemek gerektiğinde çalıştırılır.</p>
 
   <div class="c-wk-note">
-    <p><strong>Sanitizer'lar her biçimde birleştirilemez.</strong> <code>-fsanitize=address</code> ile <code>-fsanitize=memory</code> birlikte kullanılamaz. <code>-fsanitize=address,undefined</code> birlikte çalışır ve iyi bir varsayılan seçimdir; tanımsız davranış sanitizer'ı 4. ve 7. haftalardaki işaretli taşma ve kaydırma hatalarını yakalar. 35. haftada ikisi de sürekli tümleştirme yapılandırmasına eklenir.</p>
+    <p><strong>Sanitizer'lar her biçimde birleştirilemez.</strong> <code>-fsanitize=address</code> ile <code>-fsanitize=memory</code> birlikte kullanılamaz. <code>-fsanitize=address,undefined</code> ise birlikte çalışır ve iyi bir varsayılandır; tanımsız davranış sanitizer'ı 4. ve 7. haftalardaki işaretli taşma ve kaydırma hatalarını yakalar. 35. haftada ikisi de sürekli tümleştirme yapılandırmasına eklenir.</p>
   </div>
 </section>
 
@@ -193,20 +193,20 @@ previously allocated by thread T0 here:
     #0 0x7f9 in malloc
     #1 0x55c in main leaky.c:36                     &lt;- where it was ALLOCATED</code></pre>
 
-  <p>Rapor dört bölümde okunur:</p>
+  <p>Rapor dört bölüm hâlinde okunur:</p>
 
   <ol>
-    <li><strong>Hata türü.</strong> <code>heap-use-after-free</code>, <code>heap-buffer-overflow</code>, <code>stack-buffer-overflow</code> ve <code>double-free</code> gibi adlar 1. bölümdeki sınıflardan birini belirtir.</li>
-    <li><strong>Erişim.</strong> <code>READ of size 4</code>, programın o sırada ne yaptığını bildirir.</li>
-    <li><strong>Üç yığın izi.</strong> Bloğun nerede kullanıldığını, nerede serbest bırakıldığını ve nerede ayrıldığını gösterir. Bu üç satır çoğunlukla hatayı tanılamak için yeterlidir.</li>
-    <li><strong>Ofset.</strong> <code>0 bytes inside of 40-byte region</code> ya da <code>4 bytes to the right of</code> gibi ifadeler, bir birim kaymasını (off-by-one) hemen belli eder.</li>
+    <li><strong>Hata türü.</strong> <code>heap-use-after-free</code>, <code>heap-buffer-overflow</code>, <code>stack-buffer-overflow</code> ve <code>double-free</code> gibi adlar, 1. bölümdeki türlerden birini gösterir.</li>
+    <li><strong>Erişim.</strong> <code>READ of size 4</code>, programın o anda ne yaptığını söyler.</li>
+    <li><strong>Üç yığın izi.</strong> Bloğun nerede kullanıldığını, nerede serbest bırakıldığını ve nerede ayrıldığını gösterir. Hatayı tanılamak için çoğu zaman bu üç satır yeter.</li>
+    <li><strong>Ofset.</strong> <code>0 bytes inside of 40-byte region</code> ya da <code>4 bytes to the right of</code> gibi ifadelerden bir birim kayması (off-by-one) hemen anlaşılır.</li>
   </ol>
 </section>
 
 <section>
   <h2><span class="c-wk-num">5</span>Çözümlü örnek: beş hata, yerleştirilip bulundu</h2>
 
-  <p>Bu örnekte 19. haftadaki büyüyebilen dizi kullanılır ve her kusur bir derleme zamanı anahtarına bağlanır; böylece yalnızca biri etkinleştirilip aracın onu nasıl bildirdiği izlenebilir.</p>
+  <p>Bu örnekte 19. haftadaki büyüyebilen dizi kullanılır ve her kusur bir derleme zamanı anahtarına bağlanır. Böylece yalnızca biri açılıp aracın onu nasıl bildirdiği izlenebilir.</p>
 
 <pre><code>#include &lt;stdio.h&gt;
 #include &lt;stdlib.h&gt;
@@ -323,18 +323,18 @@ done
 
   <h3>Araçların bildirdikleri</h3>
 
-  <p><strong>BUG=1 — sızıntı.</strong> Program normal biçimde biter, ardından şu çıkar:</p>
+  <p><strong>BUG=1 — sızıntı.</strong> Program normal biçimde biter, ardından şu çıktı gelir:</p>
 <pre><code>==1234==ERROR: LeakSanitizer: detected memory leaks
 Direct leak of 64 byte(s) in 1 object(s) allocated from:
     #1 0x... in main bugs.c:68
 SUMMARY: AddressSanitizer: 64 byte(s) leaked in 1 allocation(s).</code></pre>
-  <p>Çıktı yalnızca çıkışta görünür ve çıkış durumu sıfırdan farklıdır; 35. haftadaki sürekli tümleştirmede bir sızıntı derlemeyi bu yolla başarısız kılar.</p>
+  <p>Bu çıktı yalnızca çıkışta görünür ve çıkış durumu sıfırdan farklıdır; 35. haftadaki sürekli tümleştirmede bir sızıntı derlemeyi bu yolla başarısız kılar.</p>
 
-  <p><strong>BUG=2 — serbest bıraktıktan sonra kullanma.</strong> Üç iz: 76. satırda kullanıldı, 75. satırda serbest bırakıldı, 40. satırda ayrıldı. Sanitizer olmadan bu program herhangi bir hata vermeden bir değer yazdırır; bu değer çoğu zaman <code>10</code> bile değildir, çünkü bellek ayırıcı kendi kayıtlarını serbest bırakılmış bir bloğun ilk baytlarında tutar.</p>
+  <p><strong>BUG=2 — serbest bıraktıktan sonra kullanma.</strong> Üç iz: 76. satırda kullanıldı, 75. satırda serbest bırakıldı, 40. satırda ayrıldı. Sanitizer olmadan bu program hiçbir hata vermeden bir değer yazdırır. Bu değer çoğu zaman <code>10</code> bile değildir, çünkü bellek ayırıcı kendi kayıtlarını serbest bırakılmış bloğun ilk baytlarında tutar.</p>
 
-  <p><strong>BUG=3 — çifte free.</strong> <code>attempting double-free on 0x...</code> iletisi görülür; ikinci free çağrısının yeri de asıl ayırmanın yeri de belirtilir. Sanitizer olmadan glibc <code>free(): double free detected in tcache 2</code> yazar ve programı sonlandırır; bu ileti yararlıdır ancak hatanın yerini göstermez.</p>
+  <p><strong>BUG=3 — çifte free.</strong> <code>attempting double-free on 0x...</code> iletisi görülür; hem ikinci free çağrısının hem de asıl ayırmanın yeri belirtilir. Sanitizer olmadan glibc <code>free(): double free detected in tcache 2</code> yazıp programı sonlandırır; bu ileti işe yarar ama hatanın yerini göstermez.</p>
 
-  <p><strong>BUG=4 — taşma.</strong> Bu hatanın raporu en öğreticisidir:</p>
+  <p><strong>BUG=4 — taşma.</strong> En öğretici rapor bu hatanınkidir:</p>
 <pre><code>==1234==ERROR: AddressSanitizer: heap-buffer-overflow
 WRITE of size 4 at 0x602000000030 thread T0
     #0 0x... in main bugs.c:88
@@ -343,7 +343,7 @@ allocated by thread T0 here:
     #1 0x... in array_push bugs.c:40</code></pre>
   <p>"0 bytes to the right of a 32-byte region" ifadesi bir birim kaymasını açıkça gösterir. Bunu, bellek ayırıcının üst verisini bozmuş olmasına rağmen <code>finished</code> yazıp başarıyla çıkan sanitizer'sız derlemeyle karşılaştırmak yararlıdır.</p>
 
-  <p><strong>BUG=5 — geçersiz free.</strong> <code>attempting free on address which was not malloc()-ed</code> iletisi görülür; ayrıca gerçek bloğun ayrıldığı yer de bildirilir.</p>
+  <p><strong>BUG=5 — geçersiz free.</strong> <code>attempting free on address which was not malloc()-ed</code> iletisi görülür; gerçek bloğun nerede ayrıldığı da bildirilir.</p>
 
   <h3>Aynı hatalar Valgrind altında</h3>
 
@@ -358,7 +358,7 @@ valgrind --leak-check=full ./bug2_plain</code></pre>
 ==9876==  Block was alloc'd at
 ==9876==    by 0x...: array_push (bugs.c:40)</code></pre>
 
-  <p>Aynı üç bilgi farklı sözcüklerle verilmiştir ve bunlar özel bir bayrakla yeniden derleme yapılmadan elde edilmiştir. Valgrind'i, kendi derlemediğiniz ikili dosyalarda değerli kılan özellik budur.</p>
+  <p>Aynı üç bilgi başka sözcüklerle verilir ve bunun için özel bir bayrakla yeniden derlemeye gerek kalmaz. Valgrind'i kendi derlemediğiniz ikili dosyalarda değerli kılan da budur.</p>
 
   <h3>Valgrind'in yakalayıp AddressSanitizer'ın yakalayamadığı hata</h3>
 
@@ -370,7 +370,7 @@ free(p);</code></pre>
 ==9876==  Uninitialised value was created by a heap allocation
 ==9876==    at 0x...: malloc</code></pre>
 
-  <p>AddressSanitizer burada hiçbir şey bildirmez, çünkü bellek meşru biçimde ayrılmıştır; yalnızca henüz yazılmamıştır. İki araç bu nedenle birbirinin alternatifi değil tamamlayıcısıdır; her baytın yazılacağı garanti edilemiyorsa <code>calloc</code> kullanmak da bu nedenle yararlıdır.</p>
+  <p>AddressSanitizer burada hiçbir şey bildirmez, çünkü bellek usulüne uygun biçimde ayrılmıştır, yalnızca henüz yazılmamıştır. İki aracın birbirinin yerine geçmeyip birbirini tamamlaması bu yüzdendir. Her baytın yazılacağı garanti edilemiyorsa <code>calloc</code> kullanmanın yararı da buradan gelir.</p>
 </section>
 
 <section>
@@ -380,12 +380,12 @@ free(p);</code></pre>
     <thead><tr><th>Alışkanlık</th><th>Neyi önler</th></tr></thead>
     <tbody>
       <tr><td><code>free</code>'den hemen sonra işaretçiyi <code>NULL</code> yapmak</td><td>Serbest bıraktıktan sonra kullanma, çifte free</td></tr>
-      <tr><td><code>malloc</code>'u yazdıktan hemen sonra <code>free</code>'yi yazmak</td><td>Sızıntılar</td></tr>
+      <tr><td><code>malloc</code>'u yazar yazmaz <code>free</code>'yi de yazmak</td><td>Sızıntılar</td></tr>
       <tr><td>Her fonksiyonda <code>goto cleanup</code> ile tek çıkış yolu</td><td>Hata yollarındaki sızıntılar — 27. hafta</td></tr>
       <tr><td>Eşli <code>create</code>/<code>destroy</code> fonksiyonları</td><td>Belirsiz sahiplik, çifte free</td></tr>
-      <tr><td><code>malloc</code>'tan alınmamış bir işaretçiyi hiçbir zaman <code>free</code> etmemek</td><td>Geçersiz free</td></tr>
+      <tr><td><code>malloc</code>'tan gelmeyen bir işaretçiyi asla <code>free</code> etmemek</td><td>Geçersiz free</td></tr>
       <tr><td>Her bayt yazılmayacaksa <code>calloc</code> kullanmak</td><td>İlklendirilmemiş okumalar</td></tr>
-      <tr><td>Varsayılan olarak <code>-fsanitize=address,undefined</code> ile derlemek</td><td>Yukarıdakilerin hepsi; hatalar yazıldıkları gün saptanır</td></tr>
+      <tr><td>Varsayılan olarak <code>-fsanitize=address,undefined</code> ile derlemek</td><td>Yukarıdakilerin hepsi; hatalar yazıldıkları gün yakalanır</td></tr>
     </tbody>
   </table>
 </section>
@@ -395,14 +395,14 @@ free(p);</code></pre>
   <table>
     <thead><tr><th>Hata</th><th>Ne olur</th><th>Çözüm</th></tr></thead>
     <tbody>
-      <tr><td><code>free</code>'den önce erken <code>return</code></td><td>Yalnızca hata yolunda sızıntı</td><td>Tek temizlik yolu kullanılmalıdır (27. hafta).</td></tr>
+      <tr><td><code>free</code>'den önce erken <code>return</code></td><td>Yalnızca hata yolunda sızıntı</td><td>Tek bir temizlik yolu kullanılmalıdır (27. hafta).</td></tr>
       <tr><td>Bir işaretçiyi serbest bıraktıktan sonra kullanmak</td><td>Eski veri ya da bozulma</td><td><code>free</code>'den hemen sonra <code>NULL</code> atanmalıdır.</td></tr>
       <tr><td>Bir bloğun iki sahibi olması</td><td>Çifte free</td><td>Sahiplik bir kez belirlenmeli ve belgelenmelidir.</td></tr>
-      <tr><td>Bloğun ortasını gösteren bir işaretçiyi serbest bırakmak</td><td>Anında sonlanma</td><td>Asıl işaretçi saklanmalı, gezinmek için bir kopya kullanılmalıdır.</td></tr>
-      <tr><td>Çökme olmadığı için hata olmadığını varsaymak</td><td>Bozulma üretim ortamına kadar fark edilmez</td><td>Doğru çalıştığı kabul edilmeden önce bir sanitizer altında çalıştırılmalıdır.</td></tr>
-      <tr><td>Yalnızca sorunsuz yolu sınamak</td><td>Hata yolundaki sızıntılar hiç çalıştırılmaz</td><td>Hata enjeksiyonu sınanmalıdır (35. hafta).</td></tr>
-      <tr><td><code>realloc</code> sonrasında bloğun içini gösteren bir işaretçiyi kullanmak</td><td>Sarkan işaretçi oluşur; blok taşınmış olabilir</td><td>Yeni taban işaretçisinden yeniden hesaplanmalıdır.</td></tr>
-      <tr><td>Valgrind altında hiç çalıştırılmamış bir yayın derlemesi göndermek</td><td>Sızıntıları kullanıcılar fark eder</td><td>Yayın kontrol listesine eklenmelidir.</td></tr>
+      <tr><td>Bloğun ortasını gösteren bir işaretçiyi serbest bırakmak</td><td>Anında sonlanma</td><td>Asıl işaretçi saklanmalı, gezinmek için bir kopyası kullanılmalıdır.</td></tr>
+      <tr><td>Çökme olmadığına göre hata da olmadığını varsaymak</td><td>Bozulma üretim ortamına kadar fark edilmez</td><td>Doğru çalıştığına karar vermeden önce sanitizer altında çalıştırılmalıdır.</td></tr>
+      <tr><td>Yalnızca sorunsuz yolu sınamak</td><td>Hata yolundaki sızıntılı kod hiç çalıştırılmaz</td><td>Hata enjeksiyonuyla sınanmalıdır (35. hafta).</td></tr>
+      <tr><td><code>realloc</code> sonrasında bloğun içini gösteren bir işaretçiyi kullanmak</td><td>Blok taşınmış olabilir; işaretçi sarkar</td><td>İşaretçi yeni taban adresinden yeniden hesaplanmalıdır.</td></tr>
+      <tr><td>Valgrind altında hiç çalıştırılmamış bir yayın derlemesini dağıtmak</td><td>Sızıntıları kullanıcılar fark eder</td><td>Yayın kontrol listesine eklenmelidir.</td></tr>
     </tbody>
   </table>
 </section>
@@ -411,34 +411,34 @@ free(p);</code></pre>
   <h2><span class="c-wk-num">8</span>Kendini dene</h2>
 
   <details>
-    <summary>Bir bellek hatasının belirtisi neden genellikle nedeninden uzakta ortaya çıkar?</summary>
-    <p>Çünkü zarara yol açan işlem makine düzeyinde geçerlidir ve hemen bir başarısızlık üretmez. Bir taşma komşu bir nesneyi ya da bellek ayırıcının üst verisini sessizce değiştirir; serbest bıraktıktan sonra kullanma henüz yeniden kullanılmamış bir bloğu okur. Başarısızlık ancak başka bir kod bozulmuş duruma eriştiğinde ortaya çıkar; bu da çok sonra ve ilgisiz bir kodda olabilir.</p>
+    <summary>Bir bellek hatasının belirtisi neden çoğunlukla nedeninden uzakta ortaya çıkar?</summary>
+    <p>Çünkü zarara yol açan işlem makine düzeyinde geçerlidir ve hemen bir başarısızlık doğurmaz. Bir taşma komşu bir nesneyi ya da bellek ayırıcının üst verisini sessizce değiştirir; serbest bıraktıktan sonra kullanma ise henüz yeniden kullanılmamış bir bloğu okur. Başarısızlık ancak başka bir kod bozulmuş duruma eriştiğinde görülür; bu da çok sonra ve ilgisiz bir kodda olabilir.</p>
   </details>
 
   <details>
     <summary><code>free</code>'den sonra bir işaretçiyi <code>NULL</code> yapmanın yararı nedir?</summary>
-    <p>İki sessiz hatayı hemen görünür hâle getirir. Sonraki bir kullanım <code>NULL</code>'a dolaylı erişir ve yeniden kullanılmış bir bloğu okumak yerine hatalı satırda çöker; sonraki bir <code>free</code> ise hiçbir şey yapmadığı tanımlı olan <code>free(NULL)</code> olur. Maliyeti tek bir atamadır.</p>
+    <p>İki sessiz hatayı hemen görünür kılar. Sonraki bir kullanım <code>NULL</code> üzerinden dolaylı erişim yapar ve yeniden kullanılmış bir bloğu okumak yerine hatalı satırda çöker. Sonraki bir <code>free</code> ise standarda göre hiçbir şey yapmayan <code>free(NULL)</code> çağrısına dönüşür. Bedeli tek bir atamadır.</p>
   </details>
 
   <details>
     <summary>AddressSanitizer yerine ne zaman Valgrind kullanılır?</summary>
-    <p>İkili dosya yeniden derlenemediğinde ve ilklendirilmemiş belleğin okunmasını saptamak gerektiğinde. Bunu AddressSanitizer yakalamaz, çünkü bellek meşru biçimde ayrılmıştır. Valgrind'in <code>--track-origins=yes</code> seçeneği ilklendirilmemiş bir değerin nereden geldiğini de bildirir. Ödünleşim, yaklaşık 2 kat yerine 10–50 kat yavaşlamadır.</p>
+    <p>İkili dosya yeniden derlenemiyorsa ve ilklendirilmemiş belleğin okunmasını yakalamak gerekiyorsa. Bellek usulüne uygun biçimde ayrıldığı için AddressSanitizer bunu yakalamaz. Valgrind'in <code>--track-origins=yes</code> seçeneği ilklendirilmemiş bir değerin nereden geldiğini de bildirir. Bunun karşılığında yavaşlama yaklaşık 2 kat yerine 10–50 kattır.</p>
   </details>
 
   <details>
     <summary>Bir AddressSanitizer raporu "4 bytes to the right of a 32-byte region" diyorsa bu neyi gösterir?</summary>
-    <p>Programın 32 baytlık bir ayırmanın hemen ötesindeki belleğe eriştiğini gösterir; bunun nedeni bir birim kayması ya da fazla büyük bir döngü sınırıdır. Rapor ayrıca o bloğun nerede ayrıldığını da bildirir; böylece kod okunmadan hem dizi hem de hatalı erişim belirlenmiş olur.</p>
+    <p>Programın 32 baytlık bir ayırmanın hemen ötesindeki belleğe eriştiğini; nedeni bir birim kayması ya da fazla büyük bir döngü sınırıdır. Rapor o bloğun nerede ayrıldığını da bildirir; böylece kodu okumadan hem dizi hem de hatalı erişim bulunur.</p>
   </details>
 
   <details>
     <summary>Kısa ömürlü bir komut satırı aracındaki sızıntı neden bir sunucudakinden daha az acildir?</summary>
-    <p>Çünkü işletim sistemi bir süreç sonlandığında bütün adres uzayını geri alır; bir saniye çalışıp bir kilobayt sızdıran bir araç zarara yol açmaz. Bir sunucu ise haftalarca çalışır ve sızıntı yapan yolu milyonlarca kez yineler; aynı kusur, ayırma başarısız olana dek sınırsız büyür. Hata aynıdır, ancak sonucu farklıdır.</p>
+    <p>Çünkü süreç sonlandığında işletim sistemi bütün adres uzayını geri alır; bir saniye çalışıp bir kilobayt sızdıran bir araç zarar vermez. Bir sunucu ise haftalarca çalışır ve sızıntılı yolu milyonlarca kez işletir; aynı kusur, ayırma başarısız olana kadar durmadan büyür. Hata aynıdır, sonucu farklıdır.</p>
   </details>
 </section>
 
 <section>
   <h2><span class="c-wk-num">9</span>Bundan sonrası</h2>
-  <p>21. hafta, ilgili verileri tek bir nesnede toplamayı sağlayan yapıları konu alır. Bu, bu haftaki sorunun daha zor bir sürümünü gündeme getirir, çünkü bir yapı kendi ayırmalarına sahip olabilir. 19. haftadaki oluşturma/yok etme örüntüsü bunun standart çözümüdür; 33. haftada bu örüntü, çağıranın iç ayrıntıları göremeyeceği ve bozamayacağı bir opak tanıtıcıya dönüştürülür.</p>
+  <p>21. hafta, ilgili verileri tek bir nesnede toplamayı sağlayan yapıları ele alır. Bir yapının kendi ayırmaları olabileceği için bu, bu haftaki sorunun daha zor bir biçimini ortaya çıkarır. Bunun standart çözümü 19. haftadaki oluşturma/yok etme örüntüsüdür; 33. haftada bu örüntü, çağıranın iç ayrıntıları göremeyeceği ve bozamayacağı bir opak tanıtıcıya dönüştürülür.</p>
 </section>
 
 <div class="c-wk-next">

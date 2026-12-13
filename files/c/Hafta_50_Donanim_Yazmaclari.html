@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Hafta 50 — Belleğe Eşlemli G/Ç ve Donanım Yazmaçları"
 permalink: /files/c/Hafta_50_Donanim_Yazmaclari.html
-excerpt: "Bir mikrodenetleyicide donanıma bir adres üzerinden erişilir. 0x4000C000'a yazmak bir karakter gönderir; oradan okumak bir karakter alır. Arayüz bundan ibarettir. volatile burada, 38. haftada ele alınan bir ayrıntı olmaktan çıkar ve çalışan bir sürücü ile takılıp kalan bir sürücü arasındaki…"
+excerpt: "Mikrodenetleyicide donanıma bir adres üzerinden erişilir. 0x4000C000 adresine yazmak bir karakter gönderir, oradan okumak bir karakter alır. Arayüzün tamamı budur. 38. haftada bir ayrıntı olarak ele alınan volatile, burada çalışan bir sürücüyü takılıp kalan bir sürücüden ayıran şey olur."
 lang: tr
 hreflang:
   tr: /files/c/Hafta_50_Donanim_Yazmaclari.html
@@ -45,12 +45,12 @@ course:
 <header class="c-wk-hero">
   <div class="c-wk-eyebrow">C ile Programlama · Profesyonel · Hafta 50</div>
   <h1>Belleğe Eşlemli G/Ç ve Donanım Yazmaçları</h1>
-  <p class="c-wk-lead">Bir mikrodenetleyicide donanıma bir adres üzerinden erişilir. <code>0x4000C000</code>'a yazmak bir karakter gönderir; oradan okumak bir karakter alır. Arayüz bundan ibarettir. <code>volatile</code> burada, 38. haftada ele alınan bir ayrıntı olmaktan çıkar ve çalışan bir sürücü ile takılıp kalan bir sürücü arasındaki farkı belirler.</p>
+  <p class="c-wk-lead">Mikrodenetleyicide donanıma bir adres üzerinden erişilir. <code>0x4000C000</code> adresine yazmak bir karakter gönderir, oradan okumak bir karakter alır. Arayüzün tamamı budur. 38. haftada bir ayrıntı olarak ele alınan <code>volatile</code>, burada çalışan bir sürücüyü takılıp kalan bir sürücüden ayıran şey olur.</p>
   <div class="c-wk-goals">
     <strong>Bu haftanın sonunda şunları yapabilirsiniz</strong>
     <ul>
       <li>Bir başvuru kılavuzunun yazmaç tablosunu okuyup doğru C koduna dönüştürebilirsiniz.</li>
-      <li><code>volatile</code> olmadan derleyicinin yazmaç erişimine tam olarak ne yaptığını açıklayabilirsiniz.</li>
+      <li><code>volatile</code> kullanılmadığında derleyicinin yazmaç erişimlerine tam olarak ne yaptığını açıklayabilirsiniz.</li>
       <li>Yazmaç tanımları için makro ve yapı bindirmesi (struct overlay) biçimleri arasında seçim yapabilirsiniz.</li>
       <li>Oku-değiştir-yaz dizisini doğru yazabilirsiniz.</li>
       <li>Öykünülmüş bir çevre birimi için çalışan bir UART sürücüsü gerçekleyebilirsiniz.</li>
@@ -63,7 +63,7 @@ course:
 <section>
   <h2><span class="c-wk-num">1</span>Bellek haritası</h2>
 
-  <p>Bir mikrodenetleyicinin adres uzayı flash, RAM ve <em>çevre birimleri</em> arasında bölüşülür. Bir çevre birimi, bitleri bellek hücrelerine değil donanıma bağlı olan bir adres bloğu kaplar.</p>
+  <p>Mikrodenetleyicinin adres uzayı flash, RAM ve <em>çevre birimleri</em> arasında paylaştırılır. Bir çevre birimi bir adres bloğunu kaplar; bu adreslerdeki bitler bellek hücrelerine değil, donanıma bağlıdır.</p>
 
   <table>
     <thead><tr><th>Bölge</th><th>Tipik aralık</th><th>İçerdiği</th></tr></thead>
@@ -75,15 +75,15 @@ course:
     </tbody>
   </table>
 
-  <p>Bir yazmacı bir değişkenden üç özellik ayırır ve bunların her birinin C açısından bir sonucu vardır:</p>
+  <p>Bir yazmacı değişkenden ayıran üç özellik vardır ve her birinin C açısından bir sonucu olur:</p>
 
   <ul>
-    <li><strong>Sizin kodunuz yazmadan da değişebilir.</strong> Alınan bir bayt görünür olur; bir zamanlayıcı sayar. Derleyici bunu bilemez.</li>
-    <li><strong>Okumanın bir etkisi olabilir.</strong> Birçok UART'ta veri yazmacını okumak, baytı alma FIFO'sundan çıkarır. "Gereksiz" görünen bir okuma aslında gereklidir.</li>
-    <li><strong>Yazmanın, saklamanın ötesinde bir etkisi olabilir.</strong> Bir bit bire yazarak silinen (write-one-to-clear) türden olabilir ya da bir iletimi başlatabilir.</li>
+    <li><strong>Sizin kodunuz yazmasa da değeri değişebilir.</strong> Gelen bir bayt yazmaçta görünür, bir zamanlayıcı sayar. Derleyici bunları bilemez.</li>
+    <li><strong>Okumanın bir etkisi olabilir.</strong> Birçok UART'ta veri yazmacını okumak, baytı alma FIFO'sundan çıkarır. Gereksiz gibi görünen bir okuma aslında gerekli olabilir.</li>
+    <li><strong>Yazmanın, değeri saklamaktan başka bir etkisi olabilir.</strong> Bir bit, bire yazılarak silinen (write-one-to-clear) türden olabilir ya da bir iletimi başlatabilir.</li>
   </ul>
 
-  <p>Bu özelliklerin her biri, en iyileyicinin başka durumlarda yapabildiği bir varsayımı geçersiz kılar.</p>
+  <p>Bu özelliklerin her biri, en iyileyicinin başka durumlarda güvenle yapabildiği bir varsayımı bozar.</p>
 </section>
 
 <section>
@@ -93,24 +93,24 @@ course:
 
 while (UART_FR &amp; (1u &lt;&lt; 5)) { }                /* wait while FIFO full */</code></pre>
 
-  <p>Derleyici şu sonuca varır: döngü gövdesi boştur ve içinde <code>UART_FR</code>'ı değiştiren hiçbir şey yoktur, dolayısıyla değer değişemez. Bu nedenle donanım yazmacını bir kez bir CPU yazmacına yükler ve o kopyayı sonsuza dek sınar. <code>-O0</code>'da bu çoğu zaman tesadüfen çalışır; <code>-O2</code>'de program FIFO'nun ilk dolduğu anda takılır ve bir daha çıkamaz.</p>
+  <p>Derleyici şöyle düşünür: döngü gövdesi boştur ve içinde <code>UART_FR</code>'ı değiştiren hiçbir şey yoktur, öyleyse değer değişemez. Bu yüzden donanım yazmacını bir kez bir CPU yazmacına yükler ve sonsuza dek bu kopyayı sınar. <code>-O0</code>'da bu kod çoğu zaman rastlantıyla çalışır; <code>-O2</code>'de ise program FIFO ilk kez dolduğunda takılır ve bir daha çıkamaz.</p>
 
 <pre><code>#define UART_FR (*(volatile uint32_t *)0x4000C018)   /* correct */</code></pre>
 
-  <p><code>volatile</code> ile kaynaktaki her okuma belleğin okunması, her yazma bir yazma olur ve sıraları korunur. Donanımın gerektirdiği güvence de budur; 38. haftada <code>volatile</code>'ın neyi sağlayıp neyi sağlamadığı aynı biçimde anlatılmıştı.</p>
+  <p><code>volatile</code> kullanıldığında kaynaktaki her okuma gerçekten belleği okur, her yazma gerçekten belleğe yazar ve bunların sırası korunur. Donanımın istediği güvence budur. 38. haftada <code>volatile</code>'ın neyi sağlayıp neyi sağlamadığı aynı biçimde anlatılmıştı.</p>
 
   <table>
     <thead><tr><th><code>volatile</code> olmadan derleyici şunları yapabilir</th><th>Sonuç</th></tr></thead>
     <tbody>
       <tr><td>Bir okumayı döngünün dışına taşır</td><td>Yoklama (polling) hiç bitmez</td></tr>
       <tr><td>Değerinin üzerine yazılan bir yazmayı siler</td><td>Bir komut aygıta hiç ulaşmaz</td></tr>
-      <tr><td>İki okumayı tek okumada birleştirir</td><td>Bir FIFO'dan yalnızca bir bayt alınır</td></tr>
-      <tr><td>Farklı yazmaçlara erişimlerin sırasını değiştirir</td><td>Etkinleştirme, kullanımdan sonra gerçekleşir</td></tr>
+      <tr><td>İki okumayı tek okumada birleştirir</td><td>FIFO'dan yalnızca bir bayt alınır</td></tr>
+      <tr><td>Farklı yazmaçlara yapılan erişimlerin sırasını değiştirir</td><td>Etkinleştirme, kullanımdan sonra gerçekleşir</td></tr>
     </tbody>
   </table>
 
   <div class="c-wk-trap">
-    <p><strong><code>volatile</code> gereklidir, ancak yeterli değildir.</strong> Erişimleri derleyicinin gördüğü biçimde sıralar; <em>işlemcinin</em> onları yeniden sıralamasını engellemez. Bu durum, yazma tamponu olan ya da sıra dışı yürütme yapan bir yongada önem kazanır. Cortex-M çoğunlukla sıkı sıralıdır; yine de bir çevre biriminin bir sonraki erişimden önce yazmanın tamamlanmış olmasını istediği yerde ayrıca bir bellek bariyeri, yani <code>__DSB()</code> gerekir.</p>
+    <p><strong><code>volatile</code> gereklidir ama yeterli değildir.</strong> Bu niteleyici erişimleri derleyicinin gözünde sıraya koyar, ama <em>işlemcinin</em> onları yeniden sıralamasını engellemez. Yazma tamponu olan ya da sıra dışı yürütme yapan bir yongada bu fark önemlidir. Cortex-M çoğunlukla katı bir sırayla çalışır. Yine de bir çevre birimi, bir sonraki erişimden önce yazmanın tamamlanmasını istiyorsa ayrıca bir bellek bariyeri, yani <code>__DSB()</code> gerekir.</p>
   </div>
 </section>
 
@@ -126,7 +126,7 @@ while (UART_FR &amp; (1u &lt;&lt; 5)) { }                /* wait while FIFO full
 #define UART_FR_RXFE (1u &lt;&lt; 4)      /* receive FIFO empty */
 #define UART_FR_TXFF (1u &lt;&lt; 5)      /* transmit FIFO full */</code></pre>
 
-  <p>Bu biçim basittir ve satıcı başlıklarının çoğu onu kullanır. Sakıncaları 28. haftada anlatılanlardır: tür denetimi yoktur, kapsam yoktur ve makrolar bir hata ayıklayıcıda görünmez.</p>
+  <p>Bu biçim basittir ve satıcı başlıklarının çoğu bunu kullanır. Sakıncaları 28. haftada anlatılanlardır: tür denetimi yoktur, kapsam yoktur ve makrolar hata ayıklayıcıda görünmez.</p>
 
   <h3>Yapı bindirmesi (struct overlay)</h3>
 <pre><code>typedef struct {
@@ -147,18 +147,18 @@ while (UART_FR &amp; (1u &lt;&lt; 5)) { }                /* wait while FIFO full
 UART0-&gt;DR = 'A';
 while (UART0-&gt;FR &amp; UART_FR_TXFF) { }</code></pre>
 
-  <p>CMSIS ve her modern satıcı başlığı bu biçimi kullanır. Türü denetlenir, ilgili yazmaçları bir arada toplar ve bir hata ayıklayıcıda alanları incelenebilen bir yapı olarak görünür. <code>reserved</code> üyeleri her yazmacı kılavuzun belirttiği ofsete yerleştirir; bu üyelerin varsayılmak yerine açıkça yazılması gerekir, çünkü derleyici 22. haftadaki dolgu kurallarını uygular.</p>
+  <p>CMSIS ve bütün modern satıcı başlıkları bu biçimi kullanır. Türü denetlenir, birbiriyle ilgili yazmaçları bir arada toplar ve hata ayıklayıcıda alanlarına bakılabilen bir yapı olarak görünür. <code>reserved</code> üyeleri, her yazmacı kılavuzda belirtilen ofsete yerleştirir. Derleyici 22. haftadaki dolgu kurallarını uyguladığı için bu üyeleri varsaymak yerine açıkça yazmak gerekir.</p>
 
-  <p>Ayrıca <code>volatile</code>'ın işaretçiye değil her üyeye konduğuna dikkat edin. <code>volatile UART_Type *</code> da işe yarardı, ancak üyeleri işaretlemek her birinin donanım olduğunu belgelemiş olur.</p>
+  <p><code>volatile</code>'ın işaretçiye değil, her üyeye yazıldığına da dikkat edin. <code>volatile UART_Type *</code> da işe yarardı, ama üyeleri tek tek işaretlemek her birinin bir donanım öğesi olduğunu belgeler.</p>
 </section>
 
 <section>
   <h2><span class="c-wk-num">4</span>Başvuru kılavuzunu okumak</h2>
 
-  <p>Bir yazmaç, bit alanlarından oluşan bir tablo olarak belgelenir:</p>
+  <p>Yazmaçlar, bit alanlarından oluşan bir tabloyla belgelenir:</p>
 
 <div class="c-wk-fig" data-gen="1"><svg viewBox="0 0 640 168" role="img" aria-label="UART denetim yazmacının bir başvuru kılavuzundaki gibi bit alanları olarak çizimi: RXE 9. bit, TXE 8. bit, UARTEN 0. bittir, geri kalan bitler ayrılmıştır" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w50fig" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><rect x="40" y="60" width="560" height="34" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><line x1="75" y1="60" x2="75" y2="94" stroke="currentColor" stroke-width="1.5" opacity=".3"/><line x1="110" y1="60" x2="110" y2="94" stroke="currentColor" stroke-width="1.5" opacity=".3"/><line x1="145" y1="60" x2="145" y2="94" stroke="currentColor" stroke-width="1.5" opacity=".3"/><line x1="180" y1="60" x2="180" y2="94" stroke="currentColor" stroke-width="1.5" opacity=".3"/><line x1="215" y1="60" x2="215" y2="94" stroke="currentColor" stroke-width="1.5" opacity=".3"/><line x1="250" y1="60" x2="250" y2="94" stroke="currentColor" stroke-width="1.5" opacity=".3"/><line x1="285" y1="60" x2="285" y2="94" stroke="currentColor" stroke-width="1.5" opacity=".3"/><line x1="320" y1="60" x2="320" y2="94" stroke="currentColor" stroke-width="1.5" opacity=".3"/><line x1="355" y1="60" x2="355" y2="94" stroke="currentColor" stroke-width="1.5" opacity=".3"/><line x1="390" y1="60" x2="390" y2="94" stroke="currentColor" stroke-width="1.5" opacity=".3"/><line x1="425" y1="60" x2="425" y2="94" stroke="currentColor" stroke-width="1.5" opacity=".3"/><line x1="460" y1="60" x2="460" y2="94" stroke="currentColor" stroke-width="1.5" opacity=".3"/><line x1="495" y1="60" x2="495" y2="94" stroke="currentColor" stroke-width="1.5" opacity=".3"/><line x1="530" y1="60" x2="530" y2="94" stroke="currentColor" stroke-width="1.5" opacity=".3"/><line x1="565" y1="60" x2="565" y2="94" stroke="currentColor" stroke-width="1.5" opacity=".3"/><text x="57.5" y="50" fill="currentColor" font-size="9.5" text-anchor="middle" font-family="inherit" opacity=".5">15</text><text x="92.5" y="50" fill="currentColor" font-size="9.5" text-anchor="middle" font-family="inherit" opacity=".5">14</text><text x="127.5" y="50" fill="currentColor" font-size="9.5" text-anchor="middle" font-family="inherit" opacity=".5">13</text><text x="162.5" y="50" fill="currentColor" font-size="9.5" text-anchor="middle" font-family="inherit" opacity=".5">12</text><text x="197.5" y="50" fill="currentColor" font-size="9.5" text-anchor="middle" font-family="inherit" opacity=".5">11</text><text x="232.5" y="50" fill="currentColor" font-size="9.5" text-anchor="middle" font-family="inherit" opacity=".5">10</text><text x="267.5" y="50" fill="currentColor" font-size="9.5" text-anchor="middle" font-family="inherit" opacity=".5">9</text><text x="302.5" y="50" fill="currentColor" font-size="9.5" text-anchor="middle" font-family="inherit" opacity=".5">8</text><text x="337.5" y="50" fill="currentColor" font-size="9.5" text-anchor="middle" font-family="inherit" opacity=".5">7</text><text x="372.5" y="50" fill="currentColor" font-size="9.5" text-anchor="middle" font-family="inherit" opacity=".5">6</text><text x="407.5" y="50" fill="currentColor" font-size="9.5" text-anchor="middle" font-family="inherit" opacity=".5">5</text><text x="442.5" y="50" fill="currentColor" font-size="9.5" text-anchor="middle" font-family="inherit" opacity=".5">4</text><text x="477.5" y="50" fill="currentColor" font-size="9.5" text-anchor="middle" font-family="inherit" opacity=".5">3</text><text x="512.5" y="50" fill="currentColor" font-size="9.5" text-anchor="middle" font-family="inherit" opacity=".5">2</text><text x="547.5" y="50" fill="currentColor" font-size="9.5" text-anchor="middle" font-family="inherit" opacity=".5">1</text><text x="582.5" y="50" fill="currentColor" font-size="9.5" text-anchor="middle" font-family="inherit" opacity=".5">0</text><rect x="41" y="61" width="208" height="32" fill="currentColor" fill-opacity=".05"/><text x="145" y="112" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".45">ayrılmış</text><rect x="251" y="61" width="33" height="32" fill="currentColor" fill-opacity=".14"/><text x="267.5" y="112" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".8">RXE</text><rect x="286" y="61" width="33" height="32" fill="currentColor" fill-opacity=".14"/><text x="302.5" y="112" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".8">TXE</text><rect x="321" y="61" width="243" height="32" fill="currentColor" fill-opacity=".05"/><text x="442.5" y="112" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".45">ayrılmış</text><rect x="566" y="61" width="33" height="32" fill="currentColor" fill-opacity=".14"/><text x="582.5" y="112" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".8">UARTEN</text><text x="40" y="30" fill="currentColor" font-size="11.5" text-anchor="start" font-family="inherit" opacity=".7">UARTCTL &mdash; ofset 0x30</text><text x="40" y="140" fill="currentColor" font-size="11" text-anchor="start" font-family="inherit" opacity=".6">Ayrılmış bitleri bulduğunuz gibi geri yazın; gelecekteki bir yonga bunları tanımlayabilir.</text></svg></div>
-<p class="c-wk-cap">Bir yazmaç tek bir sayı değil, alanlar topluluğudur. Kılavuz onu bu biçimde gösterir ve başlık dosyanız da bu biçimde tanımlamalıdır.</p>
+<p class="c-wk-cap">Bir yazmaç tek bir sayı olarak düşünülmemelidir; o bir alanlar topluluğudur. Kılavuz yazmacı bu biçimde gösterir, başlık dosyanız da onu bu biçimde tanımlamalıdır.</p>
 
 <pre><code>UARTFR — UART Flag Register        offset 0x018, reset 0x90
 
@@ -173,7 +173,7 @@ while (UART0-&gt;FR &amp; UART_FR_TXFF) { }</code></pre>
   <table>
     <thead><tr><th>Tür</th><th>Anlamı</th></tr></thead>
     <tbody>
-      <tr><td>RO</td><td>Salt okunur; yazmalar yok sayılır</td></tr>
+      <tr><td>RO</td><td>Salt okunur; yazma işlemleri yok sayılır</td></tr>
       <tr><td>WO</td><td>Salt yazılır; okumalar tanımsızdır</td></tr>
       <tr><td>RW</td><td>Okunur ve yazılır</td></tr>
       <tr><td>W1C</td><td>Bire yazarak silme (write one to clear); 0 yazmak hiçbir şey yapmaz</td></tr>
@@ -181,9 +181,9 @@ while (UART0-&gt;FR &amp; UART_FR_TXFF) { }</code></pre>
     </tbody>
   </table>
 
-  <p>Bunlardan biri özel dikkat gerektirir. <strong>W1C</strong>, olağan oku-değiştir-yaz kalıbını tersine çevirir: bir bayrağı silmek için ona 1 yazılır. Aşağıdaki oku-değiştir-yaz deyimi, yan etki olarak bekleyen diğer bütün bayrakları da silerdi; bu yüzden W1C yazmaçlarına yalnızca silinmek istenen bit doğrudan yazılır.</p>
+  <p>Bunlardan biri ayrıca dikkat ister. <strong>W1C</strong> türü, alışılmış oku-değiştir-yaz kalıbını tersine çevirir: bir bayrağı silmek için ona 1 yazılır. Aşağıdaki oku-değiştir-yaz deyimi, bekleyen öteki bayrakların hepsini de istemeden silerdi. Bu yüzden W1C yazmaçlarına yalnızca silinecek bit doğrudan yazılır.</p>
 
-  <p><strong>Ayrılmış bitler (reserved bits)</strong> genellikle korunmalıdır. Onlara sıfır yazmak belgelenmemiş davranışı değiştirebilir; oku-değiştir-yazın kullanılmasının öteki nedeni de budur.</p>
+  <p><strong>Ayrılmış bitler (reserved bits)</strong> genellikle korunmalıdır. Bunlara sıfır yazmak belgelenmemiş bir davranışı değiştirebilir. Oku-değiştir-yaz kalıbının kullanılmasının öteki nedeni budur.</p>
 
 <pre><code>/* Read-modify-write: change one field, preserve the rest. */
 uint32_t v = UART0-&gt;LCRH;       /* read  */
@@ -198,7 +198,7 @@ UART0-&gt;ICR = ICR_RXIC;          /* clears only this flag; ICR (0x044) is past
 <section>
   <h2><span class="c-wk-num">5</span>Çalışılmış örnek: bir UART sürücüsü ve <code>volatile</code>'ın kaldırılması</h2>
 
-  <p>49. haftanın QEMU düzeneği üzerine kuruludur. Bağlayıcı betiği ve başlangıç kodu aynıdır; yalnızca program değişir: <code>uart.c</code> yeni bir dosyadır ve <code>main.c</code> baştan yazılmıştır.</p>
+  <p>Bu bölüm 49. haftanın QEMU düzeneğini kullanır. Bağlayıcı betiği ve başlangıç kodu aynıdır, yalnızca program değişir: <code>uart.c</code> yeni bir dosyadır, <code>main.c</code> ise baştan yazılmıştır.</p>
 
 <pre><code>/* uart.c — a driver written against the register map */
 #include &lt;stdint.h&gt;
@@ -359,22 +359,22 @@ int main(void)
 
 qemu-system-arm -M lm3s6965evb -nographic -kernel firmware.elf</code></pre>
 
-  <p>Karakterler yazın ve onların onaltılık kodlarıyla yankılandığını izleyin. <code>q</code> ile çıkın, ardından Ctrl-A X'e basın.</p>
+  <p>Birkaç karakter yazın ve her birinin onaltılık koduyla geri yazıldığını izleyin. <code>q</code> ile çıkın, ardından Ctrl-A X'e basın.</p>
 
   <h3><code>volatile</code>'ın üretilen kodu değiştirdiğini kanıtlayın</h3>
 
-  <p>Bu deney, kuralı ezberlenmiş bir bilgi olmaktan çıkarıp somut hâle getirir.</p>
+  <p>Bu deney, ezberlenmiş bir kuralı somut olarak gösterir.</p>
 
 <pre><code>arm-none-eabi-objdump -d firmware.elf \
     | sed -n '/&lt;demonstrate_without_volatile&gt;:/,/^$/p'</code></pre>
 
-  <p>Yük komutlarını sayın. Aynı adresin kaynak düzeyindeki üç okuması tipik olarak <strong>tek</strong> bir <code>ldr</code> üretir ve sonuç yeniden kullanılır; derleyici, <code>volatile</code> olmayan bir nesnenin okumalar arasında değişemeyeceği sonucuna kendi kuralları içinde doğru olarak varmıştır. Gerçek donanımda bu, bir alma döngüsünün FIFO'nun ilk gördüğü durumu hep aynı sanması, yani bir bayt alındıktan sonra bile değeri değişmemiş saymaya devam etmesi demektir.</p>
+  <p>Yük komutlarını sayın. Kaynakta aynı adresi üç kez okumak genellikle <strong>tek</strong> bir <code>ldr</code> üretir ve sonuç yeniden kullanılır. Derleyici, <code>volatile</code> olmayan bir nesnenin okumalar arasında değişemeyeceği sonucuna varmıştır ve kendi kurallarına göre bu sonuç doğrudur. Gerçek donanımda bu, alma döngüsünün FIFO'yu hep ilk gördüğü durumda sanması demektir; bir bayt geldikten sonra bile değeri değişmemiş sayar.</p>
 
-  <p>Şimdi makroya <code>volatile</code> ekleyin, yeniden derleyin ve yeniden makine koduna dökün: bu kez üç yük komutu sırasıyla görünür.</p>
+  <p>Şimdi makroya <code>volatile</code> ekleyin, yeniden derleyin ve makine kodunu yeniden dökün. Bu kez üç yük komutu sırayla görünür.</p>
 
   <h3>Yoklama döngüsünü bozun</h3>
 
-  <p><code>uart_putc</code>'ı, <code>volatile</code> olmayan bir kopyayı okuyacak biçimde düzenleyin:</p>
+  <p><code>uart_putc</code>'ı, <code>volatile</code> olmayan bir kopyayı okuyacak biçimde değiştirin:</p>
 
 <pre><code>void uart_putc(char c)
 {
@@ -386,7 +386,7 @@ qemu-system-arm -M lm3s6965evb -nographic -kernel firmware.elf</code></pre>
 <pre><code>arm-none-eabi-gcc … -O0 … &amp;&amp; qemu-system-arm …   # usually still works
 arm-none-eabi-gcc … -O2 … &amp;&amp; qemu-system-arm …   # hangs on real hardware; QEMU may not show it</code></pre>
 
-  <p><code>-O0</code>'da her erişim zaten belleğe gider, bu yüzden hata görünmez. <code>-O2</code>'de yük döngünün dışına taşınır ve sürücü eskimiş bir değeri sonsuza dek bekler. Bu, gömülü sistemlerde en sık görülen hatadır; hata ayıklama derlemesi sorunsuz çalıştığı için nedenini bulmak da zordur.</p>
+  <p><code>-O0</code>'da her erişim zaten belleğe gittiği için hata görünmez. <code>-O2</code>'de yük döngünün dışına taşınır ve sürücü sonsuza dek eskimiş bir değeri bekler. Gömülü sistemlerde en sık görülen hata budur. Hata ayıklama derlemesi sorunsuz çalıştığı için nedenini bulmak da zordur.</p>
 
   <h3>Çevre birimini hata ayıklayıcıdan inceleyin</h3>
 
@@ -404,18 +404,18 @@ gdb-multiarch firmware.elf
 (gdb) set var ((UART_Type *)0x4000C000)-&gt;DR = 0x41              # write 'A' by hand
 </code></pre>
 
-  <p>Yapı bindirmesinin yararı burada görülür: GDB çevre birimini bir hex bloğu olarak değil, alanları adlandırılmış bir yapı olarak yazdırır. <code>DR</code>'yi hata ayıklayıcıdan ayarlamak bir karakter gönderir; donanım, yazmanın kaynağı ne olursa olsun yanıt verir ve bu, bir yazmacın sıradan bir değişken olmadığını açıkça gösterir.</p>
+  <p>Yapı bindirmesinin yararı burada ortaya çıkar: GDB çevre birimini bir onaltılık sayı yığını olarak değil, alanları adlandırılmış bir yapı olarak yazdırır. <code>DR</code>'ye hata ayıklayıcıdan değer vermek bir karakter gönderir. Donanım yazmanın nereden geldiğine bakmadan yanıt verir; bu da bir yazmacın sıradan bir değişken olmadığını açıkça gösterir.</p>
 
   <h3>Ofsetlerin doğru olduğunu denetleyin</h3>
 
-  <p>Yanlış <code>reserved</code> dizisi olan bir bindirme, sessizce yanlış yazmaçlara erişir. Bu nedenle bindirmeye güvenmek yerine doğrulayın:</p>
+  <p><code>reserved</code> dizisi yanlış olan bir bindirme, hiçbir uyarı vermeden yanlış yazmaçlara erişir. Bu yüzden bindirmeye güvenmek yerine doğrulayın:</p>
 
 <pre><code>/* add temporarily, in a file that sees UART_Type and includes &lt;stddef.h&gt; */
 uart_puts("offsetof FR  : "); put_hex((uint32_t)offsetof(UART_Type, FR));
 uart_puts("\noffsetof CTL : "); put_hex((uint32_t)offsetof(UART_Type, CTL));
 uart_puts("\nsizeof        : "); put_hex((uint32_t)sizeof(UART_Type));</code></pre>
 
-  <p>FR, kılavuzda belirtildiği gibi tam olarak <code>0x018</code>, CTL ise <code>0x030</code> olmalıdır. Burada 22. haftadaki <code>offsetof</code>, bir doğruluk denetimi olarak kullanılır. 27. haftada önerildiği gibi her ofset için bir <code>static_assert</code> eklemek ise bu denetimi, derleyicinin her derlemede kendiliğinden yaptığı bir denetime dönüştürür.</p>
+  <p>FR, kılavuzda yazdığı gibi tam olarak <code>0x018</code>, CTL ise <code>0x030</code> olmalıdır. Burada 22. haftadaki <code>offsetof</code> bir doğruluk denetimi olarak kullanılır. 27. haftada önerildiği gibi her ofset için bir <code>static_assert</code> eklendiğinde, derleyici bu denetimi her derlemede kendiliğinden yapar.</p>
 </section>
 
 <section>
@@ -427,9 +427,9 @@ uart_puts("\nsizeof        : "); put_hex((uint32_t)sizeof(UART_Type));</code></p
       <tr><td>W1C yazmaçta oku-değiştir-yaz yapmak</td><td>Bekleyen diğer bütün bayrakları siler</td><td>Yalnızca kastettiğiniz biti yazın.</td></tr>
       <tr><td>Ayrılmış bitlere sıfır yazmak</td><td>Belgelenmemiş davranış değişir</td><td>Onları koruyun: oku-değiştir-yaz.</td></tr>
       <tr><td>Bindirmede yanlış <code>reserved</code> dolgusu</td><td>Boşluktan sonraki her yazmaç yanlış olur</td><td><code>offsetof</code> ve <code>static_assert</code> ile doğrulayın.</td></tr>
-      <tr><td>Bir veri yazmacını iki kez okumak</td><td>Bir bayt kaybolur; okuma yıkıcıdır</td><td>Bir değişkene bir kez okuyun.</td></tr>
-      <tr><td>Etkinleştirdikten sonra yapılandırmak</td><td>Çevre birimi eski ayarlarla çalışır</td><td>Devre dışı bırakın, yapılandırın, etkinleştirin.</td></tr>
-      <tr><td>Yalnızca <code>-O0</code>'da sınamak</td><td>Hata, yayın derlemesinde ortaya çıkar</td><td>Sunduğunuz en iyileme düzeyinde sınayın.</td></tr>
+      <tr><td>Bir veri yazmacını iki kez okumak</td><td>Bir bayt kaybolur, çünkü okuma veriyi tüketir</td><td>Değeri bir kez okuyup bir değişkende tutun.</td></tr>
+      <tr><td>Etkinleştirdikten sonra yapılandırmak</td><td>Çevre birimi eski ayarlarla çalışır</td><td>Önce devre dışı bırakın, sonra yapılandırın, en son etkinleştirin.</td></tr>
+      <tr><td>Yalnızca <code>-O0</code>'da sınamak</td><td>Hata yayın derlemesinde ortaya çıkar</td><td>Kodu, teslim ettiğiniz en iyileme düzeyinde sınayın.</td></tr>
       <tr><td><code>volatile</code>'ın donanım sırasını sağladığını varsaymak</td><td>İşlemci yeniden sıralar</td><td>Kılavuzun istediği yerde bir bariyer ekleyin.</td></tr>
     </tbody>
   </table>
@@ -440,33 +440,33 @@ uart_puts("\nsizeof        : "); put_hex((uint32_t)sizeof(UART_Type));</code></p
 
   <details>
     <summary><code>volatile</code> olmayan bir yoklama döngüsü neden <code>-O2</code>'de takılır ama <code>-O0</code>'da çalışır?</summary>
-    <p>Çünkü <code>-O0</code>'da her erişim zaten belleğe gider; <code>-O2</code>'de ise derleyici boş döngü gövdesinde nesneyi değiştiren hiçbir şey olmadığını görür ve yükü döngünün dışına taşıyarak önbelleğe alınmış bir kopyayı sonsuza dek sınar. <code>volatile</code>, nesnenin derleyicinin göremediği yollarla değişebileceğini bildirir; böylece yük döngünün içinde kalmak zorundadır.</p>
+    <p>Çünkü <code>-O0</code>'da her erişim zaten belleğe gider. <code>-O2</code>'de ise derleyici boş döngü gövdesinde nesneyi değiştiren bir şey olmadığını görür, yükü döngünün dışına taşır ve önbelleğe aldığı kopyayı sonsuza dek sınar. <code>volatile</code>, nesnenin derleyicinin göremediği yollarla değişebileceğini bildirir; böylece yük döngünün içinde kalmak zorunda kalır.</p>
   </details>
 
   <details>
     <summary>Bire yazarak silinen bir yazmaca neden oku-değiştir-yaz uygulanmamalıdır?</summary>
-    <p>Çünkü okuma, bekleyen her bayrağı döndürür ve o değeri geri yazmak her birine 1 yazar; yani silmeyi düşünmediğiniz bayrakları da siler. W1C yazmaçlarına yalnızca silinecek bit doğrudan yazılır; diğer bitleri koruma yönündeki olağan mantık bu yazmaçlarda ters sonuç verir.</p>
+    <p>Çünkü okuma bekleyen bütün bayrakları döndürür ve bu değeri geri yazmak hepsine 1 yazar; yani silmek istemediğiniz bayraklar da silinir. W1C yazmaçlarına yalnızca silinecek bit doğrudan yazılır. Öteki bitleri korumaya yönelik alışılmış mantık bu yazmaçlarda ters sonuç verir.</p>
   </details>
 
   <details>
     <summary>Bir yazmaç bindirmesindeki <code>reserved</code> üyeleri ne işe yarar?</summary>
-    <p>Sonraki her yazmacı başvuru kılavuzunun belirttiği bayt ofsetine yerleştirmeye yarar. Derleyici üyeleri kendi dolgu kurallarıyla art arda dizer; bu yüzden donanım haritasındaki boşlukların açıkça bildirilmesi gerekir. Bunlardan birinin yanlış olması, ondan sonraki her yazmacı sessizce kaydırır. Doğruluğu <code>offsetof</code> ve <code>static_assert</code> ile kanıtlanır.</p>
+    <p>Sonraki her yazmacı, başvuru kılavuzunda belirtilen bayt ofsetine yerleştirir. Derleyici üyeleri kendi dolgu kurallarına göre art arda dizer, bu yüzden donanım haritasındaki boşlukları açıkça bildirmek gerekir. Bu üyelerden biri yanlışsa, ondan sonraki bütün yazmaçlar sessizce kayar. Doğru oldukları <code>offsetof</code> ve <code>static_assert</code> ile kanıtlanır.</p>
   </details>
 
   <details>
     <summary>Bir yazmacı iki kez okumak neden hata olabilir?</summary>
-    <p>Çünkü okumaların yan etkisi olabilir. Birçok UART'ta veri yazmacını okumak alma FIFO'sundan bir bayt çıkarır; bu yüzden ikinci okuma ikinci bir baytı tüketir ya da çöp değer döndürür. Yazmaçlar sıradan değişkenler değildir: bir yerel değişkene bir kez okuyun ve onu kullanın.</p>
+    <p>Çünkü okumanın yan etkisi olabilir. Birçok UART'ta veri yazmacını okumak, alma FIFO'sundan bir bayt çıkarır. Bu yüzden ikinci okuma ikinci bir baytı tüketir ya da çöp değer döndürür. Yazmaçlar sıradan değişkenler gibi davranmaz: değeri bir kez yerel bir değişkene okuyun ve o değişkeni kullanın.</p>
   </details>
 
   <details>
     <summary><code>volatile</code> donanım sırasını güvence altına almaya yeter mi?</summary>
-    <p>Hayır. Bu niteleyici derleyiciyi kısıtlar, işlemciyi kısıtlamaz. Yazma tamponu olan ya da sıra dışı yürütme yapan bir çekirdekte erişimler, aygıtın gerektirdiğine göre yine de yeniden sıralanabilir ya da geciktirilebilir. Kılavuzun bir sonraki erişimden önce yazmanın tamamlanmasını istediği yerde ayrıca <code>__DSB()</code> gibi bir bellek bariyeri gerekir.</p>
+    <p>Hayır. Bu niteleyici derleyiciyi kısıtlar, işlemciyi kısıtlamaz. Yazma tamponu olan ya da sıra dışı yürütme yapan bir çekirdekte erişimler, aygıtın istediği sıraya aykırı biçimde yeniden sıralanabilir ya da gecikebilir. Kılavuz bir sonraki erişimden önce yazmanın tamamlanmasını istiyorsa ayrıca <code>__DSB()</code> gibi bir bellek bariyeri gerekir.</p>
   </details>
 </section>
 
 <section>
   <h2><span class="c-wk-num">8</span>Bundan sonrası</h2>
-  <p>Bir bayrağı döngüde yoklamak, bütün işlemci zamanını beklemeye harcar. 51. hafta bunun yerine kesmeleri kullanır; yani donanım hazır olduğunda yazılıma haber verir. Bu yaklaşım 39. haftadaki sinyal güvenliği (async-signal-safety) sorununu daha ağır bir biçimde yeniden ortaya çıkarır, çünkü bir ISR herhangi bir komutu kesebilir ve <code>volatile sig_atomic_t</code> artık yeterli değildir.</p>
+  <p>Bir bayrağı döngüde yoklamak, işlemcinin bütün zamanını beklemeye harcar. 51. hafta bunun yerine kesmeleri kullanır: donanım hazır olduğunda yazılıma kendisi haber verir. Bu yaklaşım 39. haftadaki sinyal güvenliği (async-signal-safety) sorununu daha ağır bir biçimde geri getirir, çünkü bir ISR herhangi bir komutun arasına girebilir ve <code>volatile sig_atomic_t</code> artık yeterli olmaz.</p>
 </section>
 
 <div class="c-wk-next">
