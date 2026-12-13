@@ -10,8 +10,11 @@ table  : (bolum, [dayandigi bolumler], bag aciklamasi) ; her bolum bir kez.
 """
 
 MAPS = {}
+L_ = '<a href="#sekil-harita">Şekil 1</a>'
+T_ = '<a href="#tablo-baglar">Tablo 1</a>'
 
 MAPS['ds'] = dict(
+    figtext=L_+"'de yalnızca en yakın bağlar çizilmiştir; bir bölümün dayandığı bütün bölümler "+T_+"'dedir.",
     title='Veri Yapıları', folder='data_structures', page='data-structures.md',
     file='Ders_Haritasi.html',
     rows=[[1, 2], [3, 4], [5, 9], [6, 7, 8, 10, 11], [12, 13, 14]],
@@ -50,7 +53,7 @@ MAPS['os'] = dict(
         (2, [1], 'Hizmetler sistem çağrılarıyla sunulur: süreç, adres alanı, dosya ve boru kavramları.'),
         (3, [2], 'Çalışan program: fork, exec ve wait; süreç durumları ve süreç kontrol bloğu.'),
         (4, [3], 'Aynı adres alanında birden çok yürütme akışı; kullanıcı ve çekirdek düzeyi iş parçacıkları.'),
-        (5, [3], 'Hazır kuyruğundaki süreçlerden hangisi işlemciyi alır: FCFS, SJF, Round Robin ve geri beslemeli kuyruklar.'),
+        (5, [3], 'Hazır kuyruğundaki süreçlerden hangisi işlemciyi alır: FCFS, SJF, döner sıralı çizelgeleme ve geri beslemeli kuyruklar.'),
         (6, [4], 'Paylaşılan veriye eş zamanlı erişim yarış durumu doğurur: kritik bölge, mutex ve semafor.'),
         (7, [6], 'Kilitleri yanlış sırada almak kilitlenmeye götürür: dört koşul, bankacı algoritması.'),
         (8, [2, 3], 'Her sürecin adres alanı: mantıksal ve fiziksel adres, bitişik tahsis, sayfalama.'),
@@ -58,7 +61,7 @@ MAPS['os'] = dict(
         (10, [2, 9], 'Dosya kavramının diskteki karşılığı; bellek eşlemeli dosyalar ve sayfa önbelleği sanal belleği kullanır.'),
         (11, [3, 10], 'Dosya sisteminin altındaki katman: aygıt sürücüleri, kesmeler ve DMA; bloke olan süreç bekleme kuyruğuna geçer.'),
         (12, [5, 6], 'Birden çok işlemcide çizelgeleme ve senkronizasyon: önbellek tutarlılığı, spinlock\'ların ölçeklenmesi.'),
-        (13, [2, 10], 'Çekirdek ve kullanıcı kipinden dosya izinlerine kadar koruma; erişim denetim listeleri ve yetenekler.'),
+        (13, [2, 10], 'Çekirdek ve kullanıcı modundan dosya izinlerine kadar koruma; erişim denetim listeleri ve yetenekler.'),
         (14, [7, 12, 13], 'Önceki bölümlerdeki seçimlerin ortak ilkeleri: mekanizma ile politikanın ayrılması, ödünleşimler.'),
         (15, [11, 12, 14], 'Bütün kavramlar gerçek bir sistemde: task_struct, EEVDF çizelgeleyicisi, sanal adres alanı, VFS.'),
     ],
@@ -67,13 +70,14 @@ MAPS['os'] = dict(
 )
 
 MAPS['dsa_c'] = dict(
+    figtext=L_+' konular arasındaki bağları gösterir. Haritada yalnızca en yakın bağlar çizilmiştir; bir bölümün dayandığı bütün bölümler '+T_+"'dedir.",
     title='C ile Veri Yapıları ve Algoritmalar', folder='dsa_c', page='data-structures-and-algorithms-with-c.md',
     rows=[[19, 1, 2, 3], [20, 4, 6, 10], [5, 14, 7, 11, 16], [9, 8, 15, 13, 12], [17, 18]],
     cols={0: [0, 1, 2, 3], 1: [0, 1, 2, 3], 4: [1.5, 2.5]},
     edges=[(1, 19), (1, 2), (2, 3), (19, 20), (2, 4), (3, 6), (3, 10), (4, 5), (4, 14), (6, 7),
            (10, 11), (10, 16), (5, 9), (7, 8), (7, 13), (11, 12), (7, 15), (13, 15), (15, 17), (15, 18)],
     table=[
-        (1, [], 'Yazılımın yaşam döngüsü, soyut veri tipinin C başlık dosyasıyla ifadesi ve asimptotik analiz.'),
+        (1, [], 'Sistem yaşam döngüsü, soyut veri tipinin C başlık dosyasıyla ifadesi ve asimptotik analiz.'),
         (2, [1], 'Dizi ADT\'si ve dizi ile işaretçi ilişkisi; malloc ile dinamik diziler, yapılar.'),
         (3, [1, 2], 'Özyinelemeyi yığın çerçeveleriyle izlemek; sıralı dizide ikili arama, Hanoi ve permütasyon.'),
         (4, [2], 'Dizinin yetersiz kaldığı yerde malloc ve free ile kurulan düğümler.'),
@@ -92,7 +96,7 @@ MAPS['dsa_c'] = dict(
         (17, [13, 15, 16], 'Açgözlü kapsayan ağaç: Kruskal union-find, Prim heap kullanır.'),
         (18, [13, 15], 'Dijkstra, Bellman-Ford ve Floyd-Warshall; AoV ve AoE ağlarında topolojik sıra ve kritik yol.'),
         (19, [1, 2], 'İlk örnek olan seçimli sıralama genellenir: eklemeli ve kabarcık sıralaması, kararlılık.'),
-        (20, [3, 13, 19], 'Böl ve fethet ile hızlı ve birleştirme sıralaması; heap sıralaması ve basamağa göre sıralama.'),
+        (20, [3, 13, 19], 'Böl ve fethet ile hızlı ve birleştirme sıralaması; heap sort ve basamak sıralaması.'),
     ],
     caption='Oklar, bir konunun hangi konunun üzerine kurulduğunu gösterir. Dizi ve özyinelemeden çıkan yollar doğrusal yapılara, ağaçlara, çizgelere ve sıralamaya ayrılır.',
     spine='Haritanın ana omurgası şöyle okunabilir: <strong>dizi ve işaretçi → bağlı yapı → ağaç → çizge</strong>. Her konu soyut veri tipinden çalışan bir C gerçeklemesine kadar götürülür; bunun iki aracı dizi ile malloc ve free üzerine kurulan bağlı listedir. Yığın ve kuyruk her iki gerçeklemeyle yazılır ve uygulamalarda birleşir. Özyineleme ağaçlara götürür; heap ve ayrık kümeler ağacın dizideki biçimleridir. Çizgeler bu yapıların hepsini birlikte kullanır: kapsayan ağaç için heap ve union-find, en kısa yol için öncelikli kuyruk. Sıralama ise ilk bölümdeki seçimli sıralamadan başlar ve son bölümde böl ve fethet ile heap\'e dayanır.',
@@ -151,7 +155,7 @@ MAPS['computer'] = dict(
         (1, [], 'Verinin bitlerle temsili, donanım ve hesaplamalı düşünme; dersin bütün kavramlarının zemini.'),
         (2, [1], 'Donanımı yöneten yazılım: önyükleme, süreç, bellek ve dosya sistemi.'),
         (3, [2], 'İşletim sistemi üzerinde çalışan uygulamalar: Word, Excel ve PowerPoint.'),
-        (4, [1], 'Hesaplamalı düşünme algoritmaya dönüşür: sözde kod, akış şeması, arama ve sıralama.'),
+        (4, [1], 'Hesaplamalı düşünme algoritmaya dönüşür: sözde kod, akış diyagramı, arama ve sıralama.'),
         (5, [2, 4], 'Algoritma Java koduna dönüşür: kaynak kod, derleyici, bytecode ve JVM.'),
         (6, [1, 5], 'Verinin programdaki karşılığı: ilkel tipler, taşma, tip dönüşümü ve işleçler.'),
         (7, [6], 'boolean ifadeler programın akışını seçer: if, else if, switch.'),
@@ -162,7 +166,7 @@ MAPS['computer'] = dict(
         (12, [4, 9], 'Kendini çağıran metot: taban durumu, çağrı yığını, Hanoi ve ikili arama.'),
     ],
     caption='Oklar, bir konunun hangi konunun üzerine kurulduğunu gösterir. Bilgisayarın temellerinden algoritmaya, oradan Java ile programlamaya geçilir.',
-    spine='Haritanın ana omurgası şöyle okunabilir: <strong>bilgisayar → algoritma → program → yapı → yeniden kullanım</strong>. İlk kısım makineyi ve onu yöneten yazılımı tanıtır. Algoritmalar bölümü problem çözme adımlarını dile bağımsız biçimde yazar; Java bölümleri bu adımları sırayla koda çevirir: önce değişken ve işleç, sonra karar ve döngü, en sonda metot. Diziler ve dizgiler döngü ile metodun birlikte kullanıldığı yerdir; özyineleme ise metot çağrısını problemi küçültmenin aracı yapar.',
+    spine='Haritanın ana omurgası şöyle okunabilir: <strong>bilgisayar → algoritma → program → yapı → yeniden kullanım</strong>. İlk kısım makineyi ve onu yöneten yazılımı tanıtır. Algoritmalar bölümü problem çözme adımlarını dilden bağımsız biçimde yazar; Java bölümleri bu adımları sırayla koda çevirir: önce değişken ve işleç, sonra karar ve döngü, en sonda metot. Diziler ve dizgiler döngü ile metodun birlikte kullanıldığı yerdir; özyineleme ise metot çağrısını problemi küçültmenin aracı yapar.',
 )
 
 MAPS['java'] = dict(
@@ -193,7 +197,7 @@ MAPS['microprocessors'] = dict(
     cols={0: [0.5, 1.5, 2.5], 1: [1, 2.5], 2: [0.5, 2], 3: [0, 1.5, 3], 4: [1.5]},
     edges=[(1, 2), (2, 3), (3, 4), (3, 6), (4, 5), (6, 7), (5, 10), (7, 8), (7, 11), (8, 9)],
     table=[
-        (1, [], 'Getir, çöz, yürüt döngüsü; ikilik ve onaltılık sayılar, ikiye tümleyen gösterim.'),
+        (1, [], 'Getir, çöz, yürüt döngüsü; ikili ve onaltılık sayılar, ikiye tümleyen gösterim.'),
         (2, [1], '8086\'nın iç yapısı: BIU ve EU, yazmaçlar, bayraklar ve kesim:bağıl konum adresi.'),
         (3, [2], 'Makine dilinden assembly\'ye: assembler, bağlayıcı ve ilk program.'),
         (4, [2, 3], 'Adresleme modları, etkin ve fiziksel adres; DB, DW, DUP ile değişkenler.'),
@@ -202,7 +206,7 @@ MAPS['microprocessors'] = dict(
         (7, [6], 'Bayrakları okuyan koşullu atlamalar; CMP sonrası karar ve LOOP ile döngü.'),
         (8, [4, 5, 7], 'SS:SP ile yığın; CALL ve RET dönüş adresini yığında saklar; BP ile yığın çerçevesi.'),
         (9, [8], 'Prosedürün metinsel karşılığı: MACRO ile tanım ve açılım, emu8086.inc yordamları.'),
-        (10, [2, 5], '40 pinli 8086, yol çevrimleri ve 8259A; IN ve OUT ile aygıt kontrolü.'),
+        (10, [2, 5], '40 pinli 8086, yol döngüleri ve 8259A; IN ve OUT ile aygıt kontrolü.'),
         (11, [4, 6, 7], 'Komutların makine kodu: işlem kodu, D ve W bitleri, ModR/M; REP önekli dizgi komutları.'),
     ],
     caption='Oklar, bir konunun hangi konunun üzerine kurulduğunu gösterir. Mimariden assembly diline, komutlara, sistem hizmetlerine ve donanıma geçilir.',

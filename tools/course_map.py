@@ -38,6 +38,23 @@ def course_info(page):
     return title, permalink, names
 
 
+
+def write_keep_front(path, out):
+    """Sayfayi yazar; dosya zaten varsa ondaki on bilgiyi (--- ... ---) korur.
+    Haritalara sonradan elle eklenen lang, hreflang, og_image, course gibi
+    alanlar boylece yeniden uretimde silinmez."""
+    if os.path.exists(path):
+        old = io.open(path, encoding='utf-8').read()
+        if old.startswith('---') and out.startswith('---'):
+            old_end = old.index('\n---', 3) + 4
+            new_end = out.index('\n---', 3) + 4
+            out = old[:old_end] + out[new_end:]
+    io.open(path, 'w', encoding='utf-8', newline='\n').write(out)
+
+
+FIGTEXT = ('<a href="#sekil-harita">Şekil 1</a> konular arasındaki bağları gösterir. Her düğüm bir bölümdür; bir ok, sonraki konunun öncekinin hangi fikrine dayandığını belirtir. Haritada yalnızca en yakın bağlar çizilmiştir; bir bölümün dayandığı bütün bölümler <a href="#tablo-baglar">Tablo 1</a>\'dedir.')
+
+
 def wrap(text, maxch):
     words, lines, cur = text.split(), [], ''
     for w in words:
@@ -159,7 +176,7 @@ resource: "Reference"
   <figcaption><b>Şekil 1:</b> Dersin haritası. %(caption)s</figcaption>
 </figure>
 
-<p><a href="#sekil-harita">Şekil 1</a> konular arasındaki bağları gösterir. Her düğüm bir bölümdür; bir ok, sonraki konunun öncekinin hangi fikrine dayandığını belirtir. Haritada yalnızca en yakın bağlar çizilmiştir; bir bölümün dayandığı bütün bölümler <a href="#tablo-baglar">Tablo 1</a>'dedir.</p>
+<p>%(figtext)s</p>
 
 <div class="nt-tablewrap">
 <table class="nt-table nt-table--wide" id="tablo-baglar">
@@ -178,11 +195,11 @@ resource: "Reference"
 ''' % dict(title=title, folder=folder, guard=GUARD, lead=LEAD, w=W, svg=body, caption=m['caption'],
            rows='\n'.join(rows), spine=m['spine'], permalink=permalink,
            fname=m.get('file', 'Ders_Haritasi.html'), css=m.get('css', 'notlar/notlar.css'),
-           col1=m.get('col1', 'Konu (bölüm)'))
+           col1=m.get('col1', 'Konu (bölüm)'), figtext=m.get('figtext', FIGTEXT))
     covered = {r[0] for r in m['table']}
     assert covered == set(names), ('tabloda eksik', set(names) - covered)
     p = os.path.join(SITE, 'files', folder, m.get('file', 'Ders_Haritasi.html'))
-    io.open(p, 'w', encoding='utf-8', newline='\n').write(out)
+    write_keep_front(p, out)
     print('%-16s %2d bolum, %d satir, yukseklik %d' % (key, len(names), len(m['rows']), H))
 
 
@@ -244,7 +261,7 @@ resource: "Reference"
            rows='\n'.join(rows), spine=m['spine'], permalink=permalink, fname=m['file'],
            css=m.get('css', 'notlar/notlar.css'), gloss=m.get('gloss', 'Dictionary.html'))
     assert {r[0] for r in m['table']} == set(names)
-    io.open(os.path.join(SITE, 'files', folder, m['file']), 'w', encoding='utf-8', newline='\n').write(out)
+    write_keep_front(os.path.join(SITE, 'files', folder, m['file']), out)
     print('%-16s %2d parts (EN), height %d' % (key, len(names), H))
 
 

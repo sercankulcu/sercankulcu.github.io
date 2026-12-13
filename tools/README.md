@@ -289,24 +289,9 @@ Hata varsa çıkış kodu 1'dir; uyarılar çıkış kodunu değiştirmez.
 
 ## Figürler
 
-```bash
-python tools/figures/steps_1.py
-```
-
-`steps_1` … `steps_4`, notların içindeki SVG figürleri ve CSS-only
-adımlayıcıları üretip yerine gömer. Her betik kendi haftalarından sorumludur:
-
-| Betik | Haftalar |
-|---|---|
-| `steps_1.py` | 18, 19, 20, 33, 41 |
-| `steps_2.py` | 25, 26, 27, 34, 39, 47, 50, 51, 54 |
-| `steps_3.py` | 7, 28, 30, 46, 53 |
-| `steps_4.py` | 29, 40, 45, 48 |
-
-Betikler **etkisizdir (idempotent)**: yeniden çalıştırmak eskisini silip aynısını
-yazar, çıktı büyümez. Eski bloğu silen `strip_generated()` satır bazlı çalışır ve
-`<div>` derinliği sayar. Bunu regex'e çevirmeyin — denendi, beş notta 325 satır
-silindi ve hatayı yalnızca doğrulama takımı yakaladı.
+C notlarındaki SVG figürler ve adımlayıcılar artık notların kendisinde tutulur;
+onları bir kez üreten `tools/figures/steps_*.py` betikleri, sonraki elle
+düzeltmeleri geri aldığı için 2026-12-13'te silindi. Figürü doğrudan notta düzenleyin.
 
 Notlarda **JavaScript yoktur ve olmamalıdır**: `_config.yml` içindeki
 `compress_html` ayarı satır içi betiklerdeki `//` yorumlarını bozar. Adımlayıcılar
@@ -316,7 +301,9 @@ adımlar görünür, `prefers-reduced-motion` geçişleri kapatır.
 ## Değişiklikten sonra
 
 Üretilen HTML'i her zaman doğrulayın — bu betikler canlı ders notlarının
-üzerine yazar:
+üzerine yazar. Yayımlanan bir sayfada elle düzeltme yapıldıysa aynı düzeltmeyi
+üretecin kaynağına da işleyin; yoksa bir sonraki çalıştırma onu geri alır.
+Bir üreteci yeniden çalıştırınca fark çıkmamalıdır:
 
 ```bash
 git diff --stat files/
