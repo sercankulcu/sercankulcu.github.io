@@ -3,10 +3,11 @@ NOT = dict(
     excerpt=('Guide to AI and Data Courses, Chapter 31 lecture notes: the question, history and core concepts of Linear '
              'Algebra; vectors, dot products and matrix multiplication, eigenvalues and eigenvectors, the singular value '
              'decomposition; worked examples, overlaps and differences with neighboring courses.'),
-    lead=('A movie recommender keeps the ratings that millions of users gave to millions of films in a single table. That '
-          'table is a matrix, and how alike two users\' tastes are is measured by the angle between two vectors. Linear '
-          'algebra is the course that teaches how to understand such tables and the directions hidden in them: turning '
-          'data into vectors, transforming it with matrices, and breaking a matrix into meaningful parts. These notes '
+    lead=('A movie recommender stores the ratings that millions of users have given to millions of films in a single '
+          'table. That table is a matrix, and the similarity between two users\' tastes is measured by the angle between '
+          'two vectors. Linear algebra is the course that teaches you to understand such tables and the directions hidden '
+          'in them: turning data into vectors, transforming it with matrices, and breaking a matrix down into meaningful '
+          'parts. These notes '
           'introduce the course and work through its three core ideas with small examples you can compute by hand.'),
     ciktilar=[
         ('Vectors and dot products', 'Compute the dot product and norm of vectors and the cosine of the angle between '
@@ -17,31 +18,33 @@ NOT = dict(
                                       'explain why the error is perpendicular.'),
         ('Eigenvalues and SVD', 'Find the eigenvalues and eigenvectors of a 2×2 matrix; build the best low-rank '
                                 'approximation from the singular values of a matrix.'),
-        ('Place of the course', 'State how linear algebra relates to optimization, probability, machine learning and '
+        ('Where the course fits', 'State how linear algebra relates to optimization, probability, machine learning and '
                                 'computer graphics, and where it differs from them.'),
     ],
     giris=[
-        'The question of linear algebra is this: if data is a list of numbers, what can we do with those numbers, and how '
-        'can we understand what we did? A grayscale image is a list of pixel values, a word embedding is a few hundred '
-        'numbers, a user is a list of the ratings they gave. All of these are vectors; stacking vectors gives a matrix. '
-        'The course teaches which operations on these objects make sense beyond adding and scaling, what they mean '
-        'geometrically, and how to compute them.',
-        'Two main ideas run through the course. The first is that a matrix is less a table of numbers than a '
-        '<em>transformation</em>: it takes a vector and turns it into another, and because it is linear its whole '
-        'behavior is stored in a handful of numbers. The second is that a matrix that looks complicated is often a '
-        'combination of simple pieces: the eigenvalue decomposition and the singular value decomposition (SVD) split a '
+        'Linear algebra asks a simple question: if data is a list of numbers, what can we do with those numbers, and how '
+        'do we make sense of what we have done? A grayscale image is a list of pixel values, a word embedding is a few '
+        'hundred numbers, and a user is a list of the ratings they have given. All of these are vectors, and stacking '
+        'vectors gives a matrix. The course teaches which operations on these objects make sense beyond adding and '
+        'scaling, what they mean geometrically, and how to compute them.',
+        'Two main ideas run through the course. The first is that a matrix is not so much a table of numbers as a '
+        '<em>transformation</em>: it takes one vector and turns it into another, and because the transformation is '
+        'linear, its whole behavior is captured by a handful of numbers. The second is that a matrix that looks '
+        'complicated is often built from simple pieces: the eigenvalue decomposition and the singular value decomposition (SVD) split a '
         'matrix into parts that each work along a single direction. By the end of the course you should be able to look '
         'at a matrix and say what it does.',
         ('h3', 'Why a calculator is not enough'),
-        'Libraries already multiply, solve and decompose. But interpreting the result, knowing which operation is stable '
-        'in which situation, and spotting shape or rank errors takes theory. For example, a data matrix with two nearly '
-        'identical features has low rank, and a least squares problem built on it is ill-conditioned; this is hard to see '
-        'from strangely large coefficients alone. The course teaches you to see such warnings in advance.',
+        'Libraries can already multiply, solve and decompose matrices. Interpreting the results, however, knowing which '
+        'operation is stable in which situation, and spotting shape or rank errors all require theory. For example, a '
+        'data matrix with two nearly identical features is close to low rank, and a least squares problem built on it is '
+        'ill-conditioned; strangely large coefficients alone make this hard to diagnose. The course teaches you to '
+        'recognize such warning signs in advance.',
     ],
     cekirdek=[
         dict(baslik='Vectors, dot products and matrix multiplication', govde=[
             'A vector is an ordered list of numbers; geometrically it is a point in space, or the arrow from the origin to '
-            'that point. The <strong>dot product</strong> of two vectors is the sum of the products of matching entries. '
+            'that point. The <strong>dot product</strong> of two vectors is the sum of the products of their corresponding '
+            'entries. '
             'The <strong>norm</strong> (length) of a vector is the square root of its dot product with itself, and the '
             'cosine of the angle between two vectors is their dot product divided by the product of the norms.',
             ('tanim', 'Dot product, norm and cosine similarity', '<span class="m">a · b = Σ a<sub>i</sub>b<sub>i</sub></span>; '
@@ -55,17 +58,17 @@ NOT = dict(
              '<span class="m">‖v‖ = √(4 + 1 + 4) = 3</span>; <span class="m">‖w‖ = √(4 + 4 + 1) = 3</span>.</li>'
              '<li><strong>Dot products.</strong> <span class="m">u · v = 2 + 2 + 4 = 8</span>; '
              '<span class="m">u · w = 2 − 4 + 2 = 0</span>.</li>'
-             '<li><strong>Cosines.</strong> <span class="m">cos θ(u, v) = 8/9 ≈ 0.89</span> (an angle of about 27°): '
-             'they are very similar. <span class="m">cos θ(u, w) = 0</span>: perpendicular, that is, independent '
-             'directions.</li></ol>'
+             '<li><strong>Cosines.</strong> <span class="m">cos θ(u, v) = 8/9 ≈ 0.89</span> (an angle of about 27°), so '
+             'u and v are very similar. <span class="m">cos θ(u, w) = 0</span>, so u and w are perpendicular: they point '
+             'in independent directions.</li></ol>'
              '<p>In recommender systems and word embeddings, "similarity" is very often exactly this cosine.</p>'),
-            'Matrix multiplication is the dot product in bulk. An <span class="m">m × n</span> matrix '
+            'Matrix multiplication is many dot products at once. An <span class="m">m × n</span> matrix '
             '<span class="m">A</span> turns an <span class="m">n</span>-dimensional vector <span class="m">x</span> into an '
             '<span class="m">m</span>-dimensional vector <span class="m">Ax</span>; each entry of the result is the dot '
-            'product of a row of <span class="m">A</span> with <span class="m">x</span>. The same result can be seen as a '
-            'weighted sum of the columns of <span class="m">A</span> with the entries of <span class="m">x</span> as weights. '
-            'This second view is the source of the sentence "a matrix product is a linear combination of columns" and the '
-            'starting point of rank and basis.',
+            'product of a row of <span class="m">A</span> with <span class="m">x</span>. The same result can also be read '
+            'as a weighted sum of the columns of <span class="m">A</span>, with the entries of <span class="m">x</span> as '
+            'the weights. This second view is where the slogan "a matrix product is a linear combination of columns" comes '
+            'from, and it is the starting point for rank and basis.',
             ('ornek', 'A neural network layer', '<p>A layer multiplies its input by a weight matrix '
              '<span class="m">W</span>, adds a bias <span class="m">b</span> and applies ReLU (negatives become zero). Let '
              '<span class="m">W = [[1, 0, 2], [−1, 1, 0]]</span>, <span class="m">b = (−8, 0)</span> and the input '
@@ -74,13 +77,14 @@ NOT = dict(
              '<li><strong>Row times input.</strong> <span class="m">Wx = (1·1 + 0·2 + 2·3, −1·1 + 1·2 + 0·3) = (7, 1)</span>.</li>'
              '<li><strong>Bias.</strong> <span class="m">Wx + b = (7 − 8, 1 + 0) = (−1, 1)</span>.</li>'
              '<li><strong>ReLU.</strong> <span class="m">(0, 1)</span>.</li></ol>'
-             '<p>A three-dimensional input became a two-dimensional output. In real networks <span class="m">W</span> has '
-             'hundreds of rows and columns, but this is the work every layer does.</p>'),
+             '<p>A three-dimensional input has become a two-dimensional output. In real networks <span class="m">W</span> '
+             'has hundreds of rows and columns, but every layer does exactly this work.</p>'),
             ('h3', 'Linear systems and least squares'),
             'The system <span class="m">Ax = b</span> asks: "which combination of the columns of <span class="m">A</span> '
-            'gives <span class="m">b</span>?" Data almost always outnumbers the unknowns, so the system has no exact '
-            'solution; we then look for the <span class="m">x</span> that minimizes the squared error. The error is smallest '
-            'when the error vector is perpendicular to every column of <span class="m">A</span>; this condition gives the '
+            'gives <span class="m">b</span>?" In practice there are almost always more data points than unknowns, so the '
+            'system has no exact solution, and we look instead for the <span class="m">x</span> that minimizes the squared '
+            'error. The error is smallest when the error vector is perpendicular to every column of <span class="m">A</span>, '
+            'and this condition gives the '
             '<strong>normal equations</strong>: <span class="m">AᵀA x = Aᵀb</span>.',
             ('ornek', 'Fitting a line to three points', '<p>Fit <span class="m">y = c + d·x</span> to the points '
              '<span class="m">(1, 1), (2, 2), (3, 2)</span>. The rows of <span class="m">A</span> are '
@@ -94,20 +98,20 @@ NOT = dict(
              '<li><strong>Line and error.</strong> The line\'s values are <span class="m">7/6, 5/3, 13/6</span>; the errors '
              '(actual − predicted) are <span class="m">−1/6, 1/3, −1/6</span>; the sum of squares is '
              '<span class="m">6/36 = 1/6</span>.</li>'
-             '<li><strong>Checking perpendicularity.</strong> The errors sum to <span class="m">−1/6 + 1/3 − 1/6 = 0</span> '
-             'and their x-weighted sum is <span class="m">−1/6 + 2/3 − 1/2 = 0</span>: the error is perpendicular to both '
-             'columns.</li></ol>'),
+             '<li><strong>Checking perpendicularity.</strong> The errors sum to <span class="m">−1/6 + 1/3 − 1/6 = 0</span>, '
+             'and their sum weighted by x is <span class="m">−1/6 + 2/3 − 1/2 = 0</span>, so the error is perpendicular to '
+             'both columns.</li></ol>'),
             ('hata', '<p>Always solving least squares by forming <span class="m">AᵀA</span> and inverting it. The normal '
-             'equations are fine for small examples, but <span class="m">AᵀA</span> squares the condition number; if the '
-             'features are close to each other the result can be badly damaged. In practice the problem is solved with QR '
+             'equations are fine for small examples, but forming <span class="m">AᵀA</span> squares the condition number, '
+             'so when the features are nearly alike the result can be badly corrupted. In practice the problem is solved with QR '
              'or SVD (this is how <code>numpy.linalg.lstsq</code> works).</p>'),
         ]),
         dict(baslik='Eigenvalues and eigenvectors', govde=[
-            'Most vectors change both direction and length when multiplied by a matrix. Some special vectors keep their '
-            'direction and are only stretched or shrunk. A nonzero vector <span class="m">v</span> with '
+            'Most vectors change both direction and length when multiplied by a matrix, but certain special vectors keep '
+            'their direction and are only stretched or shrunk. A nonzero vector <span class="m">v</span> with '
             '<span class="m">Av = λv</span> is an <strong>eigenvector</strong>, and the number <span class="m">λ</span> is '
-            'its <strong>eigenvalue</strong>. Eigenvectors give the matrix\'s "natural axes" and eigenvalues the scale '
-            'factors along those axes.',
+            'its <strong>eigenvalue</strong>. The eigenvectors are the matrix\'s "natural axes", and the eigenvalues are '
+            'the scale factors along those axes.',
             ('tanim', 'The eigenvalue equation', 'The values <span class="m">λ</span> that satisfy the characteristic '
              'equation <span class="m">det(A − λI) = 0</span> are the eigenvalues. The trace (sum of the diagonal) equals '
              'the sum of the eigenvalues and the determinant equals their product.'),
@@ -123,15 +127,15 @@ NOT = dict(
              '<li><strong>Check.</strong> <span class="m">A(1, 1) = (3, 3) = 3·(1, 1)</span> and '
              '<span class="m">A(1, −1) = (1, −1) = 1·(1, −1)</span>.</li></ol>'
              '<p>The matrix triples vectors along <span class="m">(1, 1)</span> and leaves the <span class="m">(1, −1)</span> '
-             'direction as it is. The two eigenvectors are perpendicular because the matrix is symmetric.</p>'),
-            'Eigenvectors also tell us what happens when a matrix is applied again and again. If a vector is written as a '
-            'combination of eigenvectors, applying <span class="m">A</span> <span class="m">k</span> times multiplies each '
-            'component by <span class="m">λ<sup>k</sup></span>. The component with the largest eigenvalue eventually '
+             'direction unchanged. The two eigenvectors are perpendicular because the matrix is symmetric.</p>'),
+            'Eigenvectors also tell us what happens when a matrix is applied over and over. Write a vector as a combination '
+            'of eigenvectors; applying <span class="m">A</span> <span class="m">k</span> times then multiplies each '
+            'component by <span class="m">λ<sup>k</sup></span>, so the component with the largest eigenvalue eventually '
             'dominates. PageRank, the steady state of Markov chains and vibration modes all come from this observation.',
             ('ornek', 'A weather chain and its steady state', '<p>Suppose a sunny day is followed by a sunny day with '
-             'probability 0.9, and a rainy day is followed by a sunny day with probability 0.5. The state of the day '
-             '(sunny, rainy) is a probability vector, multiplied every day by '
-             '<span class="m">P = [[0.9, 0.5], [0.1, 0.5]]</span> (the values are illustrative). The start is a rainy day: '
+             'probability 0.9, and a rainy day by a sunny day with probability 0.5. The weather on a given day is a '
+             'probability vector (sunny, rainy), which is multiplied each day by '
+             '<span class="m">P = [[0.9, 0.5], [0.1, 0.5]]</span> (the values are illustrative). We start on a rainy day: '
              '<span class="m">(0, 1)</span>.</p>'
              '<ol class="nt-steps">'
              '<li><strong>First days.</strong> <span class="m">(0.5, 0.5)</span> → <span class="m">(0.7, 0.3)</span> → '
@@ -139,23 +143,22 @@ NOT = dict(
              '<li><strong>Steady state.</strong> <span class="m">Pπ = π</span>, an eigenvector with eigenvalue 1: '
              '<span class="m">0.9a + 0.5b = a</span> and <span class="m">a + b = 1</span> give '
              '<span class="m">a = 5/6 ≈ 0.833</span>, <span class="m">b = 1/6</span>.</li>'
-             '<li><strong>Speed of convergence.</strong> The second eigenvalue is, from the trace, '
-             '<span class="m">1.4 − 1 = 0.4</span>; the gap to the steady value shrinks by a factor of 0.4 each day: '
+             '<li><strong>Speed of convergence.</strong> From the trace, the second eigenvalue is '
+             '<span class="m">1.4 − 1 = 0.4</span>, so the gap to the steady state shrinks by a factor of 0.4 each day: '
              '<span class="m">0.333 → 0.133 → 0.053</span>.</li></ol>'
-             '<p>In the long run the starting condition is forgotten and the chain converges to the dominant '
-             'eigenvector.</p>'),
+             '<p>In the long run the chain forgets where it started and converges to the dominant eigenvector.</p>'),
             ('hata', '<p>Assuming every square matrix has enough independent eigenvectors. The matrix '
              '<span class="m">[[1, 1], [0, 1]]</span> has the single eigenvalue 1 and its eigenvectors lie only along '
-             '<span class="m">(1, 0)</span>; it cannot be diagonalized. Symmetric matrices do not have this problem, which '
-             'is why the course gives them a week of their own.</p>'),
+             '<span class="m">(1, 0)</span>, so it cannot be diagonalized. Symmetric matrices never have this problem, '
+             'which is why the course devotes a week to them.</p>'),
         ]),
         dict(baslik='The singular value decomposition (SVD)', govde=[
-            'Eigenvalues behave well only for square matrices, and mostly symmetric ones. Data matrices are rectangular. '
-            'The SVD works for every matrix: any matrix <span class="m">A</span> can be written as '
+            'Eigenvalues are only defined for square matrices, and they behave best for symmetric ones, yet data '
+            'matrices are rectangular. The SVD works for every matrix: any matrix <span class="m">A</span> can be written as '
             '<span class="m">A = UΣVᵀ</span>. <span class="m">V</span> and <span class="m">U</span> are rotation (or '
             'reflection) matrices; <span class="m">Σ</span> is a scaling matrix with the <em>singular values</em> on its '
-            'diagonal in decreasing order. So every linear transformation is a rotation, a scaling along the axes and '
-            'another rotation.',
+            'diagonal in decreasing order. In other words, every linear transformation is a rotation, followed by a '
+            'scaling along the axes, followed by another rotation.',
             ('tanim', 'Singular values and low-rank approximation', 'The singular values are <span class="m">σ<sub>i</sub> = '
              '√(eigenvalues of AᵀA)</span>. Rebuilding <span class="m">A</span> from only its <span class="m">k</span> '
              'largest singular values gives the rank-<span class="m">k</span> matrix closest to <span class="m">A</span> '
@@ -175,22 +178,22 @@ NOT = dict(
              'v<sub>1</sub>ᵀ = 1.5 · [[1, 1], [3, 3]] = [[1.5, 1.5], [4.5, 4.5]]</span>.</li>'
              '<li><strong>Error.</strong> <span class="m">A − A<sub>1</sub> = [[1.5, −1.5], [−0.5, 0.5]]</span>; the sum '
              'of the squared entries is <span class="m">2.25 + 2.25 + 0.25 + 0.25 = 5 = σ<sub>2</sub><sup>2</sup></span>. '
-             '90% of the total "energy" (<span class="m">45 + 5 = 50</span>) is concentrated in a single direction.</li></ol>'),
-            'The same idea is used in two ways at scale. The first is <strong>compression</strong>: rebuilding an image or a '
-            'user-item matrix from its few largest singular values cuts the number of values to store sharply and filters '
-            'out noise. The second is <strong>PCA</strong>: the SVD of the mean-centered data matrix gives the directions '
+             'So 90% of the total "energy" (<span class="m">45 + 5 = 50</span>) lies in a single direction.</li></ol>'),
+            'At scale, the same idea is put to two uses. The first is <strong>compression</strong>: rebuilding an image or a '
+            'user-item matrix from its few largest singular values sharply reduces the number of values to store and '
+            'filters out noise. The second is <strong>PCA</strong>: the SVD of the mean-centered data matrix gives the directions '
             'of greatest spread (the principal components), and projecting the data onto the first few of them reduces '
-            'the dimension. Eigenfaces in face recognition and matrix factorization in recommender systems are the same '
-            'computation.',
+            'the dimension. Eigenfaces in face recognition and matrix factorization in recommender systems are both this '
+            'same computation.',
             ('hata', '<p>Confusing singular values with eigenvalues, or applying PCA without subtracting the mean and '
              'scaling the features. In the example above the matrix has eigenvalues 3 and 5 but singular values 6.71 and '
-             '2.24. If the mean is not removed in PCA, the first component may capture the data\'s distance from the '
-             'origin rather than its spread.</p>'),
+             '2.24. And if the mean is not removed before PCA, the first component may capture how far the data lies from '
+             'the origin rather than how it spreads.</p>'),
         ]),
     ],
     ozet=[
-        'Data becomes vectors and tables become matrices; the dot product and cosine measure similarity, and matrix '
-        'multiplication applies a transformation or a neural network layer.',
+        'Data items become vectors and tables become matrices; the dot product and the cosine measure similarity, and '
+        'matrix multiplication applies a transformation, such as a neural network layer.',
         'When Ax = b has no exact solution, least squares minimizes the error; the error is perpendicular to the column '
         'space, and the normal equations AᵀAx = Aᵀb express that perpendicularity.',
         'An eigenvector is a vector whose direction a matrix leaves unchanged; the eigenvalue is its scale factor. The '
@@ -198,7 +201,7 @@ NOT = dict(
         'The SVD splits every matrix into rotate, scale, rotate; the k largest singular values give the best rank-k '
         'approximation and underlie PCA and compression.',
         'Linear algebra is the language of the optimization, probability, machine learning and graphics courses; it does '
-        'not learn from data itself, it carries out and explains their computation.',
+        'not learn from data itself, but it carries out and explains the computations they rely on.',
     ],
     sorular=[
         ('Find the cosine of the angle between <span class="m">a = (1, 0)</span> and <span class="m">b = (1, 1)</span>. '
@@ -224,15 +227,16 @@ NOT = dict(
          'is depends on how small the discarded singular values are.'),
         ('A student solves <span class="m">Ax = b</span> with <span class="m">x = A<sup>−1</sup>b</span>. Why is this '
          'not preferred in practice?',
-         'Computing the inverse costs more than solving the system directly and is numerically less stable. Solving '
-         'directly with LU, QR or Cholesky is both faster and magnifies rounding error less. Also, if '
+         'Computing the inverse costs more than solving the system directly and is numerically less stable. A direct '
+         'solve with LU, QR or Cholesky is faster and amplifies rounding error less. Also, if '
          '<span class="m">A</span> is rectangular or singular the inverse does not exist; then least squares or the SVD '
          'is needed.'),
         ('A team says it is searching for the best weights of a neural network. Is linear algebra or optimization the '
          'main course for this job? What does linear algebra contribute?',
-         'Searching for the weights is optimization (gradient descent). Linear algebra is the language of what is computed '
-         'inside that search: the weights are matrices, a layer\'s output is a matrix product, the gradient and Hessian are '
-         'vectors and matrices. The two courses complement each other; the difference is the goal.'),
+         'Searching for the weights is an optimization task (gradient descent). Linear algebra is the language of what '
+         'gets computed during that search: the weights are matrices, a layer\'s output is a matrix product, and the '
+         'gradient and Hessian are a vector and a matrix. The two courses complement each other; what differs is the '
+         'goal.'),
     ],
     ileri=[
         'G. Strang, <em>Introduction to Linear Algebra</em> (6th ed., 2023): the textbook-level source for this course; '

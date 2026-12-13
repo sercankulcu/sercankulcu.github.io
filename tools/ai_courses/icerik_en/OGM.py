@@ -16,7 +16,7 @@ ICERIK = dict(
     ],
     kavramlar=[
         ('Joint distribution', 'Probability of every combination of values of all variables.'),
-        ('Conditional independence', 'Once one variable is known, the others no longer affect each other.'),
+        ('Conditional independence', 'Once a third variable is known, two variables no longer affect each other.'),
         ('Bayesian network', 'Directed acyclic graph; a conditional probability table at each node.'),
         ('Markov network', 'Undirected graph; relations given by potential functions.'),
         ('Hidden Markov model', 'An unobserved chain of states, each emitting an observation.'),

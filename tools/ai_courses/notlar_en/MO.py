@@ -3,191 +3,196 @@ NOT = dict(
     excerpt=('Guide to AI and Data Courses, Chapter 3 lecture notes: the question, history and core concepts of Machine '
              'Learning; model, loss and gradient descent, generalization and overfitting, evaluating a classifier; '
              'worked examples, overlaps and differences with neighboring courses.'),
-    lead=('Instead of writing the rules that recognize spam one by one, we can show an email filter thousands of labeled '
-          'messages and let it find the rule itself. Machine learning is the course about that second route: building a '
-          'model from examples, training it by minimizing a loss function, and finally measuring honestly how well it does '
-          'on examples it has never seen. These notes introduce the course and work through its three core ideas with '
-          'small examples you can compute by hand.'),
+    lead=('Rather than writing the rules that recognize spam one by one, we can show an email filter thousands of labeled '
+          'messages and let it work out the rule for itself. Machine learning is the course about this second approach: '
+          'building a model from examples, training it by minimizing a loss function, and then measuring honestly how well '
+          'it does on examples it has never seen. These notes introduce the course and work through its three core ideas '
+          'with small examples you can compute by hand.'),
     ciktilar=[
-        ('The learning problem', 'Define a problem by its task, experience and performance measure; tell supervised and '
-                                 'unsupervised learning apart with examples.'),
+        ('The learning problem', 'Define a problem by its task, experience and performance measure, and distinguish '
+                                 'supervised from unsupervised learning with examples.'),
         ('Model and loss', 'Compute the mean squared error of a simple model and carry out one step of gradient descent '
                            'by hand.'),
-        ('Generalization', 'Recognize overfitting from training and test error; explain why a validation set and '
-                           'cross-validation are needed.'),
-        ('Evaluation', 'Compute accuracy, precision and recall from a confusion matrix; show why accuracy misleads on '
-                       'imbalanced data.'),
-        ('Place of the course', 'State what separates machine learning from artificial intelligence, data mining, '
+        ('Generalization', 'Recognize overfitting by comparing training and test error, and explain why we need a '
+                           'validation set and cross-validation.'),
+        ('Evaluation', 'Compute accuracy, precision and recall from a confusion matrix, and show why accuracy is '
+                       'misleading on imbalanced data.'),
+        ('Where the course fits', 'Explain how machine learning differs from artificial intelligence, data mining, '
                                 'statistics and deep learning.'),
     ],
     giris=[
-        'In classical programming a person writes the rules and the computer applies them: given an input and a program, '
-        'it produces an output. Machine learning turns this around. Inputs and the expected outputs are given as examples, '
-        'and the computer finds the rule that produced them, the <em>model</em>, by itself. The model is then applied to '
-        'new inputs.',
-        'The three letters in Mitchell\'s definition are a template for setting up a problem. For a spam filter the task '
-        '(T) is to label every message "spam" or "normal"; the experience (E) is the messages users have already labeled; '
-        'the performance (P) is how often the filter decides correctly on new messages. Splitting a problem into these '
-        'three parts is the most important habit of the first weeks: a project that cannot say what it predicts, what data '
-        'it learns from and how success is measured is not yet a machine learning problem.',
+        'In classical programming a person writes the rules and the computer applies them, turning an input and a program '
+        'into an output. Machine learning reverses this. We supply inputs together with the outputs we expect, and the '
+        'computer finds the rule that connects them, the <em>model</em>, on its own. That model is then applied to new '
+        'inputs.',
+        'The three letters in Mitchell\'s definition give us a template for setting up any problem. For a spam filter, the '
+        'task (T) is to label each message as "spam" or "normal"; the experience (E) is the set of messages users have '
+        'already labeled; and the performance (P) is how often the filter decides correctly on new messages. Breaking a '
+        'problem into these three parts is the most important habit to build in the first weeks. If a project cannot say '
+        'what it predicts, what data it learns from and how success will be measured, it is not yet a machine learning '
+        'problem.',
         ('h3', 'Supervised and unsupervised learning'),
-        'If the examples come with the correct answer (a label), learning is <strong>supervised</strong>. When the label '
-        'is a class (spam/normal, sick/healthy) the problem is <em>classification</em>; when it is a number (a house '
-        'price, tomorrow\'s demand) it is <em>regression</em>. Without labels, learning is <strong>unsupervised</strong>: '
-        'the goal is to find structure in the data, for example grouping customers by their shopping habits (clustering) '
-        'or reducing hundreds of measurements to a few meaningful dimensions (dimensionality reduction). Learning from '
-        'rewards is covered in a separate course, <a href="Chapter_07_Reinforcement_Learning.html">Reinforcement '
-        'Learning</a>.',
+        'When each example comes with the correct answer (a label), learning is <strong>supervised</strong>. If the label '
+        'is a class (spam/normal, sick/healthy), the problem is <em>classification</em>; if it is a number (a house price, '
+        'tomorrow\'s demand), it is <em>regression</em>. When there are no labels, learning is '
+        '<strong>unsupervised</strong> and the aim is to find structure in the data, such as grouping customers by their '
+        'shopping habits (clustering) or reducing hundreds of measurements to a few meaningful dimensions (dimensionality '
+        'reduction). Learning from rewards has a course of its own, <a href="Chapter_07_Reinforcement_Learning.html">'
+        'Reinforcement Learning</a>.',
     ],
     cekirdek=[
         dict(baslik='Model, loss and gradient descent', govde=[
-            'Training a model means choosing its parameters so that its predictions are as close as possible to the '
-            'training examples. "Close" is measured by a <em>loss function</em>. The most common loss in regression is '
-            'the mean squared error (MSE): for every example the difference between the prediction and the true value is '
-            'squared, and the squares are averaged.',
+            'Training a model means choosing its parameters so that its predictions come as close as possible to the '
+            'training examples. We measure "close" with a <em>loss function</em>. In regression the most common choice is '
+            'the mean squared error (MSE): take the difference between the prediction and the true value for each example, '
+            'square it, and average the squares.',
             ('tanim', 'Mean squared error', 'For <span class="m">n</span> examples, '
              '<span class="m">L(w) = (1/n) Σ (ŷ<sub>i</sub> − y<sub>i</sub>)<sup>2</sup></span>, where '
              '<span class="m">ŷ<sub>i</sub></span> is the model\'s prediction for example <span class="m">i</span> and '
              '<span class="m">y<sub>i</sub></span> is the true value.'),
-            'The general way to find the parameter that minimizes the loss is <strong>gradient descent</strong>: compute '
-            'the derivative of the loss with respect to the parameter (the gradient) and move the parameter a small step '
-            'against it: <span class="m">w ← w − η · dL/dw</span>. The step size <span class="m">η</span> is the learning '
-            'rate. If the derivative is positive, the loss grows as <span class="m">w</span> grows, so '
-            '<span class="m">w</span> is decreased; if it is negative, <span class="m">w</span> is increased.',
-            ('ornek', 'One gradient step', '<p>Three examples are given: <span class="m">(x, y) = (1, 2), (2, 4), (3, 5)</span>. '
-             'The model is a line with one parameter: <span class="m">ŷ = w · x</span>. We start at '
-             '<span class="m">w = 1</span> with learning rate <span class="m">η = 0.1</span>.</p>'
+            'The standard way to find the parameter that minimizes the loss is <strong>gradient descent</strong>. We '
+            'compute the derivative of the loss with respect to the parameter (the gradient) and move the parameter a small '
+            'step in the opposite direction: <span class="m">w ← w − η · dL/dw</span>. The step size '
+            '<span class="m">η</span> is called the learning rate. A positive derivative means the loss grows as '
+            '<span class="m">w</span> grows, so <span class="m">w</span> is decreased; a negative derivative means '
+            '<span class="m">w</span> should be increased.',
+            ('ornek', 'One gradient step', '<p>Suppose we have three examples, <span class="m">(x, y) = (1, 2), (2, 4), (3, 5)</span>, '
+             'and a line with a single parameter as our model: <span class="m">ŷ = w · x</span>. We start at '
+             '<span class="m">w = 1</span> with a learning rate of <span class="m">η = 0.1</span>.</p>'
              '<ol class="nt-steps">'
-             '<li><strong>Predictions and errors.</strong> <span class="m">ŷ = 1, 2, 3</span>; errors '
+             '<li><strong>Predictions and errors.</strong> <span class="m">ŷ = 1, 2, 3</span>, so the errors are '
              '<span class="m">ŷ − y = −1, −2, −2</span>.</li>'
              '<li><strong>Loss.</strong> <span class="m">L(1) = (1 + 4 + 4) / 3 = 3</span>.</li>'
              '<li><strong>Gradient.</strong> <span class="m">dL/dw = (2/n) Σ x<sub>i</sub>(ŷ<sub>i</sub> − y<sub>i</sub>)'
              ' = (2/3)(1·(−1) + 2·(−2) + 3·(−2)) = (2/3)(−11) ≈ −7.33</span>.</li>'
              '<li><strong>Update.</strong> <span class="m">w ← 1 − 0.1 · (−7.33) ≈ 1.73</span>.</li>'
-             '<li><strong>New loss.</strong> The errors are about <span class="m">−0.27, −0.53, +0.20</span>; '
+             '<li><strong>New loss.</strong> The errors are now roughly <span class="m">−0.27, −0.53, +0.20</span>, giving '
              '<span class="m">L(1.73) ≈ 0.13</span>.</li></ol>'
-             '<p>One step brought the loss down from 3 to 0.13. For this simple model the best value can also be found in '
-             'closed form: <span class="m">w* = Σxy / Σx<sup>2</sup> = 25/14 ≈ 1.79</span>, '
-             '<span class="m">L(w*) ≈ 0.12</span>. A few more steps of gradient descent approach this value.</p>'),
-            'Real models have thousands to billions of parameters and usually no closed-form solution, but gradient '
-            'descent keeps working with the same idea. Logistic regression, neural networks and deep learning models are '
-            'all trained with this loop: predict, compute the loss, find the gradient, update the parameters.',
-            ('hata', '<p>Thinking that a larger learning rate always means faster learning. In the example above, '
-             '<span class="m">η = 0.5</span> gives <span class="m">w ≈ 4.67</span> after the first step, and the loss jumps '
-             'from 3 to about 39: the step overshoots the valley and lands on the far slope. A very small '
-             '<span class="m">η</span>, on the other hand, slows training down for nothing.</p>'),
+             '<p>A single step has cut the loss from 3 to 0.13. For a model this simple we can also find the best value in '
+             'closed form, <span class="m">w* = Σxy / Σx<sup>2</sup> = 25/14 ≈ 1.79</span> with '
+             '<span class="m">L(w*) ≈ 0.12</span>, and a few more gradient steps bring us close to it.</p>'),
+            'Real models have anywhere from thousands to billions of parameters and rarely have a closed-form solution, '
+            'yet gradient descent still works on the same principle. Logistic regression, neural networks and deep learning '
+            'models are all trained with the same loop: predict, compute the loss, find the gradient, update the parameters.',
+            ('hata', '<p>Assuming that a larger learning rate always means faster learning. In the example above, '
+             '<span class="m">η = 0.5</span> gives <span class="m">w ≈ 4.67</span> after the first step, and the loss jumps from 3 to about 39: the step overshoots the bottom of the valley and lands '
+             'high on the opposite slope. A very small <span class="m">η</span>, on the other hand, just makes training '
+             'needlessly slow.</p>'),
         ]),
         dict(baslik='Generalization and overfitting', govde=[
-            'A model is judged not by how well it explains the training examples but by how accurately it predicts '
-            '<strong>new</strong> ones. This is called generalization. A model that memorizes the training data looks '
-            'perfect in training but fails on new data; this is <em>overfitting</em>. The opposite is choosing a model too '
-            'simple to capture the pattern in the data: <em>underfitting</em>.',
-            ('ornek', 'Choosing a polynomial degree', '<p>Polynomials of degree 1, 3 and 9 are fitted to 10 points taken '
-             'from a noisy curve; the error is then measured on 100 new points from the same curve. A typical result looks '
+            'We judge a model not by how well it explains the training examples but by how accurately it predicts '
+            '<strong>new</strong> ones; this ability is called generalization. A model that memorizes its training data '
+            'looks perfect during training and then fails on new data, which is known as <em>overfitting</em>. The opposite '
+            'mistake is a model too simple to capture the pattern in the data: <em>underfitting</em>.',
+            ('ornek', 'Choosing a polynomial degree', '<p>We fit polynomials of degree 1, 3 and 9 to 10 points sampled '
+             'from a noisy curve, then measure the error on 100 fresh points from the same curve. A typical outcome looks '
              'like this (the values are illustrative):</p>'
              '<div class="nt-tablewrap"><table class="nt-table"><thead><tr><th>Degree</th><th>Training error</th>'
-             '<th>Test error</th><th>Reading</th></tr></thead><tbody>'
+             '<th>Test error</th><th>Interpretation</th></tr></thead><tbody>'
              '<tr><td>1</td><td>0.90</td><td>1.00</td><td>underfitting: a straight line cannot follow the curve</td></tr>'
              '<tr><td>3</td><td>0.30</td><td>0.40</td><td>good generalization</td></tr>'
-             '<tr><td>9</td><td>0.00</td><td>2.50</td><td>overfitting: passes exactly through the 10 points, swings between them</td></tr>'
+             '<tr><td>9</td><td>0.00</td><td>2.50</td><td>overfitting: passes exactly through the 10 points and swings wildly between them</td></tr>'
              '</tbody></table></div>'
-             '<p>A degree-9 polynomial has 10 coefficients, so it can pass exactly through 10 points; its training error is '
-             'zero. But because it has learned the noise as well, it does worst on new points.</p>'),
-            'This example shows the most important rule of the course: <strong>a model is evaluated on data that was not '
-            'used for training.</strong> The data is split into three from the start: the training set trains the model, '
-            'the validation set chooses the kind of model and its settings (<em>hyperparameters</em> such as the polynomial '
-            'degree or the tree depth), and the test set is used once, at the very end, to report the real performance of '
-            'the chosen model.',
+             '<p>With 10 coefficients, a degree-9 polynomial can pass exactly through 10 points, so its training error is '
+             'zero. Because it has learned the noise along with the signal, however, it does worst of all on new points.</p>'),
+            'This example illustrates the most important rule of the course: <strong>a model is evaluated on data that was '
+            'not used to train it.</strong> From the outset the data is split three ways. The training set is used to fit '
+            'the model; the validation set is used to choose the type of model and its settings (<em>hyperparameters</em>, '
+            'such as the polynomial degree or the depth of a tree); and the test set is used just once, at the very end, to '
+            'report how well the chosen model really performs.',
             ('h3', 'Cross-validation'),
-            'With little data, setting aside a separate validation set is expensive. In <em>k-fold cross-validation</em> the '
-            'training data is split into <span class="m">k</span> equal parts; the model is trained <span class="m">k</span> '
-            'times, each time using one part for validation and the rest for training. The average of the '
-            '<span class="m">k</span> validation errors is used to choose the hyperparameters. 5 and 10 are the most '
-            'common values of <span class="m">k</span>.',
+            'When data is scarce, holding back a separate validation set is costly. <em>k-fold cross-validation</em> gets '
+            'around this by splitting the training data into <span class="m">k</span> equal parts and training the model '
+            '<span class="m">k</span> times, each time validating on one part and training on the rest. The hyperparameters '
+            'are then chosen using the average of the <span class="m">k</span> validation errors. The most common values of '
+            '<span class="m">k</span> are 5 and 10.',
             ('h3', 'Bias and variance'),
-            'Overfitting and underfitting are explained by two sources of error. <em>Bias</em> is the systematic error that '
-            'comes from the model\'s assumptions not matching reality (following a curve with a straight line). '
-            '<em>Variance</em> is the model\'s oversensitivity to small changes in the training data (the degree-9 '
-            'polynomial). As the model grows more complex, bias falls and variance rises; a good model balances the two. '
-            'Regularization (adding large coefficients to the loss as a penalty) and more data are the two basic ways to '
-            'reduce variance.',
-            ('hata', '<p>Choosing a hyperparameter by looking at the result on the test set. Once the test set has been used '
-             'for a choice it is no longer independent, and the reported performance is optimistic. The choice is made with '
-             'the validation set or cross-validation; the test set is looked at once, at the end.</p>'),
+            'Overfitting and underfitting can be explained by two sources of error. <em>Bias</em> is the systematic error '
+            'that arises when the model\'s assumptions do not match reality, as when we follow a curve with a straight line. '
+            '<em>Variance</em> is the model\'s excessive sensitivity to small changes in the training data, as with the '
+            'degree-9 polynomial. As a model becomes more complex its bias falls and its variance rises, and a good model '
+            'strikes a balance between the two. The two basic ways to reduce variance are regularization (adding a penalty '
+            'for large coefficients to the loss) and collecting more data.',
+            ('hata', '<p>Choosing a hyperparameter by looking at results on the test set. Once the test set has influenced '
+             'a decision it is no longer independent, and the reported performance will be optimistic. Make such choices with '
+             'a validation set or cross-validation, and look at the test set only once, at the end.</p>'),
         ]),
         dict(baslik='Evaluating a classifier', govde=[
-            'The most obvious measure in classification is <em>accuracy</em>: the share of examples classified correctly. '
-            'But when one of the classes is rare, accuracy misleads. To see this, the predictions are placed in a '
-            '<strong>confusion matrix</strong>: the class of interest is called "positive" and four numbers are kept.',
+            'The most obvious measure for a classifier is <em>accuracy</em>, the fraction of examples it classifies '
+            'correctly. When one class is rare, however, accuracy can be misleading. To see why, we arrange the predictions '
+            'in a <strong>confusion matrix</strong>: we call the class we care about "positive" and count four quantities.',
             ('tablo', ['', 'Actually positive', 'Actually negative'],
              [['<strong>Predicted positive</strong>', 'TP (true positive)', 'FP (false positive)'],
               ['<strong>Predicted negative</strong>', 'FN (false negative)', 'TN (true negative)']]),
-            ('tanim', 'Precision and recall', '<p><strong>Precision</strong> = TP / (TP + FP): of the examples we called '
-             'positive, how many really are? <strong>Recall</strong> = TP / (TP + FN): of the real positives, how many did we '
-             'catch? Their harmonic mean is called <strong>F1</strong>: F1 = 2 · P · R / (P + R).</p>'),
-            ('ornek', '95 percent accurate but useless', '<p>50 of 1000 messages are spam. Two filters are tried.</p>'
-             '<ul><li><strong>Filter A</strong> calls every message "normal". TP = 0, FN = 50, TN = 950: accuracy '
-             '<span class="m">950/1000 = 95%</span>, recall 0. It does not catch a single spam message.</li>'
-             '<li><strong>Filter B</strong> has TP = 40, FN = 10, FP = 30, TN = 920. Accuracy '
-             '<span class="m">960/1000 = 96%</span>; precision <span class="m">40/70 ≈ 0.57</span>; recall '
-             '<span class="m">40/50 = 0.80</span>; F1 <span class="m">≈ 0.67</span>.</li></ul>'
-             '<p>The two filters have almost the same accuracy, but only B does the job. On imbalanced data, accuracy is '
-             'never reported on its own.</p>'),
-            'Which measure matters depends on the application. In cancer screening, missing a patient (FN) is very costly, '
-            'so recall comes first. In an email filter, throwing an important message into the spam folder (FP) is more '
-            'annoying, so precision comes first. One of the key skills of the course is choosing the performance measure '
-            '(Mitchell\'s P) according to these costs when the problem is set up. In regression, the mean squared error '
-            'or the mean absolute error is used.',
+            ('tanim', 'Precision and recall', '<p><strong>Precision</strong> = TP / (TP + FP): of the examples we labeled '
+             'positive, how many really are positive? <strong>Recall</strong> = TP / (TP + FN): of the actual positives, how '
+             'many did we catch? Their harmonic mean is called <strong>F1</strong>: F1 = 2 · P · R / (P + R).</p>'),
+            ('ornek', '95 percent accurate but useless', '<p>Of 1000 messages, 50 are spam, and we try two filters.</p>'
+             '<ul><li><strong>Filter A</strong> labels every message "normal". With TP = 0, FN = 50 and TN = 950, its '
+             'accuracy is <span class="m">950/1000 = 95%</span> but its recall is 0: it does not catch a single spam '
+             'message.</li>'
+             '<li><strong>Filter B</strong> has TP = 40, FN = 10, FP = 30 and TN = 920. Its accuracy is '
+             '<span class="m">960/1000 = 96%</span>, its precision <span class="m">40/70 ≈ 0.57</span>, its recall '
+             '<span class="m">40/50 = 0.80</span> and its F1 <span class="m">≈ 0.67</span>.</li></ul>'
+             '<p>The two filters have almost identical accuracy, yet only B does its job. On imbalanced data, accuracy '
+             'should never be reported on its own.</p>'),
+            'Which measure matters most depends on the application. In cancer screening, missing a patient (FN) is very '
+            'costly, so recall comes first. In an email filter, sending an important message to the spam folder (FP) is '
+            'the bigger annoyance, so precision takes priority. A key skill in this course is choosing the performance '
+            'measure (Mitchell\'s P) to reflect these costs when the problem is first set up. For regression, the usual '
+            'measures are the mean squared error and the mean absolute error.',
         ]),
     ],
     ozet=[
-        'Machine learning learns a model from examples instead of writing rules by hand; a problem is defined by its task '
-        '(T), experience (E) and performance measure (P).',
-        'Learning with labeled data is supervised (classification, regression); learning with unlabeled data is '
+        'Machine learning learns a model from examples instead of relying on hand-written rules; a problem is defined by '
+        'its task (T), experience (E) and performance measure (P).',
+        'Learning from labeled data is supervised (classification, regression); learning from unlabeled data is '
         'unsupervised (clustering, dimensionality reduction).',
-        'Training means minimizing a loss function; gradient descent updates a parameter in steps of size '
-        '<span class="m">η</span> against the gradient.',
-        'The real goal is generalization: a model with zero training error may have overfitted. Models are chosen with a '
-        'validation set or cross-validation, and the final report uses the test set.',
-        'With imbalanced classes accuracy misleads; precision, recall and F1 are computed from the confusion matrix.',
+        'Training means minimizing a loss function; gradient descent moves a parameter against the gradient in steps of '
+        'size <span class="m">η</span>.',
+        'The real goal is generalization, and a model with zero training error may simply have overfitted. Models are '
+        'chosen with a validation set or cross-validation, and the final result is reported on the test set.',
+        'When classes are imbalanced, accuracy is misleading; precision, recall and F1 are computed from the confusion '
+        'matrix instead.',
     ],
     sorular=[
         ('Is each of the following supervised or unsupervised? If supervised, is it classification or regression? '
          '(a) Predicting a house\'s price from its floor area and location. (b) Grouping customers by their purchase '
          'history. (c) Deciding whether an X-ray image shows pneumonia.',
-         '(a) Supervised, regression: the label is a number. (b) Unsupervised, clustering: the groups are not named or '
-         'counted in advance. (c) Supervised, classification: the label is "yes/no".'),
-        ('Data <span class="m">(1, 1), (2, 3)</span>, model <span class="m">ŷ = w · x</span>, MSE loss, start at '
-         '<span class="m">w = 0</span>, <span class="m">η = 0.1</span>. What is <span class="m">w</span> after one '
-         'gradient step?',
-         'The errors are <span class="m">−1, −3</span>. <span class="m">dL/dw = (2/2)(1·(−1) + 2·(−3)) = −7</span>. '
+         '(a) Supervised regression, because the label is a number. (b) Unsupervised clustering, because the groups are '
+         'neither named nor counted in advance. (c) Supervised classification, because the label is "yes/no".'),
+        ('Given the data <span class="m">(1, 1), (2, 3)</span>, the model <span class="m">ŷ = w · x</span> and MSE loss, '
+         'starting at <span class="m">w = 0</span> with <span class="m">η = 0.1</span>, what is <span class="m">w</span> '
+         'after one gradient step?',
+         'The errors are <span class="m">−1, −3</span>, so <span class="m">dL/dw = (2/2)(1·(−1) + 2·(−3)) = −7</span> and '
          '<span class="m">w ← 0 − 0.1 · (−7) = 0.7</span>. (The best value is <span class="m">Σxy/Σx<sup>2</sup> = 7/5 = 1.4</span>.)'),
-        ('A model has 99% training accuracy and 70% test accuracy. What does this show, and what can be done?',
-         'Overfitting: the model has memorized the training data. One can try a simpler model or lower complexity '
-         '(for example limiting the tree depth), regularization, more training data, and choosing hyperparameters with '
-         'cross-validation.'),
-        ('A screening test has TP = 30, FP = 10, FN = 20, TN = 940. Compute accuracy, precision and recall. Which number '
-         'should worry us most?',
-         'Accuracy <span class="m">970/1000 = 97%</span>, precision <span class="m">30/40 = 0.75</span>, recall '
-         '<span class="m">30/50 = 0.60</span>. Recall is the worry: 40% of the real cases are missed, and the high '
-         'accuracy hides it.'),
-        ('A student tries five tree depths, picks the depth that does best on the test set and reports that test result. '
-         'What is wrong?',
-         'Because the test set was used to choose the model, the reported performance is optimistic (a kind of data '
-         'leakage). The depth should be chosen with a validation set or cross-validation, and the test set looked at only '
+        ('A model reaches 99% accuracy on the training data but only 70% on the test data. What does this show, and what '
+         'can be done about it?',
+         'It is overfitting: the model has memorized the training data. Remedies to try include a simpler model or lower '
+         'complexity (for example a limit on tree depth), regularization, more training data, and choosing '
+         'hyperparameters by cross-validation.'),
+        ('A screening test has TP = 30, FP = 10, FN = 20 and TN = 940. Compute its accuracy, precision and recall. Which '
+         'number should worry us most?',
+         'Accuracy is <span class="m">970/1000 = 97%</span>, precision <span class="m">30/40 = 0.75</span> and recall '
+         '<span class="m">30/50 = 0.60</span>. Recall is the worrying figure: 40% of real cases are missed, and the high '
+         'accuracy hides this.'),
+        ('A student tries five tree depths, picks the one that does best on the test set and reports that test result. '
+         'What is wrong with this?',
+         'Because the test set was used to choose the model, the reported performance is optimistic (a form of data '
+         'leakage). The depth should be chosen with a validation set or cross-validation, and the test set consulted only '
          'once, at the end.'),
-        ('A supermarket chain wants to discover which products are bought together, and also to forecast next week\'s '
-         'sales. Which is more a data mining question, and which more a machine learning question?',
-         'Discovering products bought together (association rules) is a search for patterns in the data, closer to data '
-         'mining. Forecasting next week\'s sales is prediction on a new example, a machine learning (regression) question. '
-         'The two courses often share algorithms; the difference is the goal.'),
+        ('A supermarket chain wants to find out which products are bought together and also to forecast next week\'s '
+         'sales. Which of these is more of a data mining question, and which more of a machine learning question?',
+         'Finding products that are bought together (association rules) is a search for patterns in existing data, which '
+         'puts it closer to data mining. Forecasting next week\'s sales means predicting a new case, so it is a machine '
+         'learning (regression) question. The two courses often share algorithms; what differs is the goal.'),
     ],
     ileri=[
-        'T. M. Mitchell, <em>Machine Learning</em> (1997), Chapter 1: defines the learning problem by T, E and P; the '
-        'source of the definition used in these notes.',
-        'E. Alpaydın, <em>Introduction to Machine Learning</em> (4th ed., 2020), Chapter 2: covers supervised learning, '
-        'model complexity and generalization at textbook level.',
-        'A. Géron, <em>Hands-On Machine Learning</em> (3rd ed., 2022), Chapters 2–4: runs a project end to end with '
-        'scikit-learn and shows cross-validation and the confusion matrix in code.',
+        'T. M. Mitchell, <em>Machine Learning</em> (1997), Chapter 1: defines the learning problem in terms of T, E and P '
+        'and is the source of the definition used in these notes.',
+        'E. Alpaydın, <em>Introduction to Machine Learning</em> (4th ed., 2020), Chapter 2: a textbook treatment of '
+        'supervised learning, model complexity and generalization.',
+        'A. Géron, <em>Hands-On Machine Learning</em> (3rd ed., 2022), Chapters 2–4: takes a project from start to finish '
+        'with scikit-learn and shows cross-validation and the confusion matrix in code.',
     ],
 )
