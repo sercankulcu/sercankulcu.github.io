@@ -1301,3 +1301,17 @@ What I recomputed with Python (scripts in `scratchpad/os2/`), and found correct:
 ---
 
 Total: 12 (verified 8, suspected 4)
+
+---
+
+# Şüpheli bulguların sonucu (2026-12-13)
+
+Her bulgu birincil kaynakla karşılaştırıldı. JAVA1-10 daha önce düzeltilmişti (notun kendi içindeki çelişki).
+
+| Sonuç | Bulgular |
+|---|---|
+| Doğrulandı, düzeltildi (19) | AGT2-6, AGT2-7, AGT2-8, AGT2-9; JAVA1-11, JAVA2-26 … JAVA2-31; OS1-2, OS1-3, OS2-8, OS2-10 (Windows 11 üzerinde doğrudan gözlem); COMP1-13, COMP1-14, COMP1-16; ALG-13 (+ Algoritmalar Önemli İsimler sayfalarındaki KMP tarihçesi) |
+| Reddedildi, not doğru (3) | AGT1-4 (Schwalbe & Walker 2001), AGT2-10 (Handbook of COMSOC, böl. 13), COMP1-15 (Excel otomatik yenileme yalnız Insider) |
+| Karara bağlanamadı (5) | OS1-4 (Windows Internals 7. bs., böl. 4), OS2-11 ve OS2-12 (Tanenbaum 4./5. bs. şekil numaraları ve §4.4.1 örneği), DS1-15 (Goodrich–Tamassia 6. bs. §7.2.2; ayrıca TR "bankacı yöntemi" / EN "accounting method" farkı), ALG-12 (Knuth TAOCP c. 3 §6.4 zincirleme formülü) |
+
+Karara bağlanamayanlar basılı kaynağın ilgili sayfası görülünce kapanır.
