@@ -1315,3 +1315,13 @@ Her bulgu birincil kaynakla karşılaştırıldı. JAVA1-10 daha önce düzeltil
 | Karara bağlanamadı (5) | OS1-4 (Windows Internals 7. bs., böl. 4), OS2-11 ve OS2-12 (Tanenbaum 4./5. bs. şekil numaraları ve §4.4.1 örneği), DS1-15 (Goodrich–Tamassia 6. bs. §7.2.2; ayrıca TR "bankacı yöntemi" / EN "accounting method" farkı), ALG-12 (Knuth TAOCP c. 3 §6.4 zincirleme formülü) |
 
 Karara bağlanamayanlar basılı kaynağın ilgili sayfası görülünce kapanır.
+
+**Güncelleme (2026-12-13):** OS2-11 ve OS2-12, Tanenbaum & Bos *Modern Operating Systems* 4. baskısının PDF'iyle doğrulandı ve düzeltildi: çalışma kümesi algoritması Şekil 3-19, WSClock Şekil 3-20 (s. 249, 251); 4. baskıdaki boş blok örneği 1 TB'lık disk (yaklaşık 1 milyar blok, liste ≈ 4 milyon, biteşlem ≈ 130.000 blok; s. 334). Notlarda 500 GB örneği "3. baskı" olarak etiketlendi ve 4. baskının sayıları eklendi.
+
+**Güncelleme (2026-12-13):** OS1-4, *Windows Internals* 7. baskı, 1. kısım, s. 260 ("Priority boosts for CPU starvation") ile doğrulandı ve düzeltildi: balance-set manager önceliği 15'e çıkarır ve "quantum target"ı 3 dilim birimine ayarlar (istemcide yaklaşık bir saat tıkı, normal dilimin yarısı). Açık kalan: DS1-15, ALG-12.
+
+**Güncelleme (2026-12-13, kitaplarla):**
+- **ALG-12 doğrulandı ve düzeltildi.** Knuth, TAOCP c. 3, §6.4, Table 2 (ayrı zincirleme, b = 1): başarısız arama α = 0,5'te 1,1065, α = 0,9'da 1,307; yani ≈ α + e^(−α). Notlarda ve sunumlarda tablo 1,11 / 1,31 yapıldı, oran "27 kat" → "39 kat" (50,5 / 1,31).
+- **DS1-15 doğrulandı ve düzeltildi.** Goodrich–Tamassia–Goldwasser, 6. bs., §7.2.3 (s. 284) yöntemi "accounting method / cyber-dollars" diye anlatır, "banker's" demez. Türkçe not ve iki sunum "muhasebe yöntemi / siber dolar" olarak düzeltildi; İngilizce not zaten doğruydu.
+
+Açık şüpheli bulgu kalmadı.
