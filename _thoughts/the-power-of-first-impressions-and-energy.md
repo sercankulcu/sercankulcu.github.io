@@ -1,7 +1,7 @@
 ---
 title: 'A First Impression Is a Hypothesis'
 date: 2022-10-06
-description: "A first impression is useful as a hypothesis, but dangerous when treated as a verdict."
+description: "A first impression is useful as a hypothesis but dangerous as a verdict. Quick perception catches real signals; character shows over time."
 tags:
   - perception
   - relationships

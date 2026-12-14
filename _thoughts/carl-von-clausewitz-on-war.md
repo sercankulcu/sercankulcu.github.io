@@ -1,7 +1,7 @@
 ---
 title: 'Plans Break Where Reality Begins'
 date: 2017-02-14
-description: "A plan is not a prediction of the future, but a structure for responding when reality refuses to cooperate."
+description: "A plan is not a prediction but a structure for responding when reality refuses to cooperate. With Clausewitz, the essay looks at friction and purpose."
 tags:
   - strategy
   - uncertainty

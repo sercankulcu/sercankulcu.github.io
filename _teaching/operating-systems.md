@@ -1,5 +1,6 @@
 ---
 title: "Operating Systems"
+description: "Operating systems course: how the OS manages processor time, memory, storage and devices, with process scheduling, memory management and I/O."
 lang_toggle: true
 collection: teaching
 type: "Undergraduate"

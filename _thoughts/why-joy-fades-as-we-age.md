@@ -1,7 +1,7 @@
 ---
 title: 'Adult Joy Is Quieter'
 date: 2025-01-25
-description: "Adult joy may become quieter not because life has less beauty, but because attention becomes heavier."
+description: "Adult joy may be quieter not because life has less beauty but because attention is heavier. With Epicurus, the essay looks for quiet pleasures."
 tags:
   - happiness
   - aging

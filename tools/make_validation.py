@@ -257,8 +257,8 @@ def page(c, lang, data, head_sha, today):
     fm = ['---', 'layout: without-sidebar',
           'title: "%s: %s"' % (name, t('Doğrulama Raporu', 'Validation Report')),
           'permalink: %s' % permalink,
-          'excerpt: "%s"' % t('%s dersinin içeriği üzerinde çalışan otomatik denetimlerin ve tarihli kayıtların sonuçları.' % name,
-                              'Results of the automated checks and dated records for the %s course.' % name),
+          'excerpt: "%s"' % t('%s dersinin doğrulama raporu: kod deposu CI, site denetimi, iki dilli yapı eşliği ve tarihli inceleme kayıtları.' % name,
+                              'Validation report for the %s course: code repository CI, site checks, bilingual parity and dated review records.' % name),
           'lang: %s' % lang, 'hreflang:', '  tr: /files/%s/Dogrulama.html' % c, '  en: /files/%s/Validation.html' % c,
           'resource: "Reference"', 'course:', '  name: "%s"' % name,
           '  url: "/teaching/%s/?lang=%s"' % (md[:-3] if md != 'oop-with-java.md' and md != 'computer-and-programming.md'
@@ -266,7 +266,7 @@ def page(c, lang, data, head_sha, today):
                                                     'computer-and-programming.md': 'computer-and-introduction-to-programming'}[md], lang),
           '---', '']
     if cover:
-        fm.insert(-3, 'og_image: https://sercankulcu.github.io/courses-pdfs/covers/%s.jpg' % cover)
+        fm.insert(fm.index('resource: "Reference"'), 'og_image: https://sercankulcu.github.io/courses-pdfs/covers/%s.jpg' % cover)
     h = []
     h.append('<link rel="stylesheet" href="%s">' % css)
     h.append('')

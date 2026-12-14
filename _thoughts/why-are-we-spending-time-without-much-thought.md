@@ -1,7 +1,7 @@
 ---
 title: 'Distraction Is Often a Way of Avoiding Ourselves'
 date: 2020-08-20
-description: "Distraction is often not a lack of time, but a way of avoiding the questions quiet would ask."
+description: "Distraction is often a way of avoiding what quiet would ask, not a lack of time. Noticing what came just before helps choose a real pause."
 tags:
   - time
   - attention

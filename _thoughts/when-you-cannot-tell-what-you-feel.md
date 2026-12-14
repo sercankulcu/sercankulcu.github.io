@@ -1,7 +1,7 @@
 ---
 title: "A Feeling Does Not Require a Category"
 date: 2010-04-24
-description: "Some feelings become difficult to name because they arrive mixed with memory, fear, hope, and contradiction."
+description: "Some feelings resist names because they arrive mixed with memory, fear, and hope. A feeling can be real before it is understood, and need not be acted on."
 tags:
   - relationships
   - friendship

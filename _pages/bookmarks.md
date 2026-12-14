@@ -4,7 +4,7 @@ permalink: /bookmarks/
 title: "Bookmarks"
 lang: en
 seo_title: "Bookmarks: AI, Research, Teaching and Software Tools"
-description: "The AI, academic research, writing, teaching, software development and web publishing tools I use most."
+description: "The AI, research, writing, teaching, software development and web publishing tools I use most, grouped by purpose with a one-line note on each."
 author_profile: true
 ---
 

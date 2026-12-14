@@ -1,7 +1,7 @@
 ---
 title: "Aklım Kendimde"
 title_en: "I Still Have My Wits About Me"
-description: "This interview is one of the most personal portraits of Teoman from the late 1990s."
+description: "Zeynep Güven's July 1999 Cumhuriyet interview with Teoman on childhood, a career found late, fame and the split between Child Teoman and Old Teoman."
 date: 1999-07-04
 publication: "Cumhuriyet Gazetesi"
 interviewer: "Zeynep Güven"

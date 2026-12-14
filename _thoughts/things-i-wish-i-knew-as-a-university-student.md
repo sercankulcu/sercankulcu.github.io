@@ -1,7 +1,7 @@
 ---
 title: 'What Kind of Learner Did You Become?'
 date: 2026-04-18
-description: "Grades measure a narrow slice of education — the durable part may not be knowledge at all."
+description: "Grades measure a narrow slice of education. Looking back, the essay values delayed understanding, questions, people, and a well-made head."
 tags:
   - education
   - learning

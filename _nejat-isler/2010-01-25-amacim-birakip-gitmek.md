@@ -1,7 +1,7 @@
 ---
 title: "Amacım Bırakıp Gitmek"
 title_en: "My Aim Is to Quit and Walk Away"
-description: "In January 2010, Nejat İşler sounded tired. Not tired of acting itself. That distinction is important."
+description: "In a January 2010 Milliyet interview, Nejat İşler discusses leaving Kapalıçarşı, fame, privacy, television working conditions and his wish to quit."
 date: 2010-01-25
 publication: "Milliyet"
 interviewer: "İlknur Taş"

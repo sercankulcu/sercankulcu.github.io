@@ -1,7 +1,7 @@
 ---
 title: 'You Can Be Wronged Without Becoming Powerless'
 date: 2024-09-21
-description: "Being wronged does not have to mean becoming powerless or building identity around the wound."
+description: "Being wronged need not mean becoming powerless. With Epictetus, the essay holds that naming the harm and finding a next step can go together."
 tags:
   - responsibility
   - agency

@@ -1,7 +1,7 @@
 ---
 title: "Replacement Is Not Neutral"
 date: 2009-12-26
-description: "Growing older can mean discovering that ordinary things from the past carried more comfort than we knew."
+description: "Growing older can show that ordinary old things carried more comfort than we knew. Old objects hold memory, so replacing them is never neutral."
 tags:
   - aging
   - childhood

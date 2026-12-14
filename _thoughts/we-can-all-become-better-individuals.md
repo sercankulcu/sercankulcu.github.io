@@ -1,7 +1,7 @@
 ---
 title: 'Character Appears in Small Transactions'
 date: 2014-07-07
-description: "Character appears in small transactions, where ordinary choices reveal what we are practicing becoming."
+description: "Character appears in small transactions, where ordinary choices show what we are practicing. With Aristotle, the essay values behaviour over intention."
 tags:
   - character
   - ethics

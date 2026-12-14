@@ -1,5 +1,6 @@
 ---
 title: "Algorithms"
+description: "Algorithms course: asymptotic analysis, recurrences and the Master Theorem, sorting and searching, graph algorithms, network flow and strings."
 lang_toggle: true
 collection: teaching
 type: "Undergraduate"

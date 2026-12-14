@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Canlı Sınıf Oyunları: Kurulum ve Kullanım"
 permalink: /files/agt/canli/KURULUM
-excerpt: "Canlı sınıf oyunları için Firebase kurulumu ve sınıfta kullanım kılavuzu."
+excerpt: "Canlı sınıf oyunları için Firebase kurulumu ve kullanım kılavuzu: 2/3 ortalaması, kapalı zarf açık artırma, mahkûmun ikilemi ve Condorcet oylaması."
 lang: tr
 seo_title: "Canlı Sınıf Oyunları: Kurulum ve Kullanım · Algoritmik Oyun Kuramı"
 ---

@@ -1,7 +1,7 @@
 ---
 title: "When the Gold Paint Comes Off"
 date: 2009-01-05
-description: "Admiration changes when the gold paint comes off and the person behind the image becomes visible."
+description: "Admiration changes when the gold paint comes off an idol. New knowledge asks us to revise the past, not erase it or turn to permanent suspicion."
 tags:
   - admiration
   - belief

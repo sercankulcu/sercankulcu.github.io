@@ -1,7 +1,7 @@
 ---
 title: "The Matrix"
 date: 2002-03-09
-description: "Interfaces quietly define action — once you see the structure producing the rules, you cannot stop seeing it."
+description: "Notes on The Matrix and interfaces: once you see the structure and decisions producing the rules, you cannot stop seeing it. Knowledge removes comfort."
 tags:
    - movie
    - computing

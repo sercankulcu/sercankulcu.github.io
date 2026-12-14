@@ -1,7 +1,7 @@
 ---
 title: 'Patience Is Not Waiting'
 date: 2015-10-06
-description: "Patience is not passive waiting; it is repeated construction when visible progress is still small."
+description: "Patience is not passive waiting but repeated work while progress is still small. Checking too often makes slow work look like failure."
 tags:
   - patience
   - persistence

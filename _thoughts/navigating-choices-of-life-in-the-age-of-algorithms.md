@@ -1,7 +1,7 @@
 ---
 title: 'Convenience Can Narrow a Life'
 date: 2019-01-11
-description: "Convenience can quietly narrow a life when algorithms make choice feel easier than attention."
+description: "Convenience can quietly narrow a life when algorithms make choice easier than attention. Recommendations repeat the past, so friction is worth keeping."
 tags:
   - technology
   - decision-making

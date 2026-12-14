@@ -1,5 +1,6 @@
 ---
 title: "Programming with C"
+description: "C programming in 56 weekly topics from first steps to professional work: pointers, memory, files, data structures, concurrency and security."
 collection: teaching
 type: "Undergraduate"
 permalink: /teaching/programming-with-c/

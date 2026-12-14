@@ -1,7 +1,7 @@
 ---
 title: 'What Part of This Is Mine?'
 date: 2024-05-08
-description: "Responsibility begins with the precise question of what part of a difficult situation belongs to us."
+description: "Responsibility begins with asking which part of a difficult situation is ours. With Epictetus, the essay separates it from blame and self-punishment."
 tags:
   - responsibility
   - reflection

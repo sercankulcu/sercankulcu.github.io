@@ -1,7 +1,7 @@
 ---
 title: "Ayşe Arman ile Röportaj"
 title_en: "Interview with Ayşe Arman"
-description: "This is one of the most biographically revealing interviews in the Teoman archive."
+description: "Ayşe Arman's November 2007 Hürriyet interview with Teoman on his father's death, the women who raised him, childhood loneliness, fear and relationships."
 date: 2007-11-01
 publication: "Hürriyet"
 interviewer: "Ayşe Arman"

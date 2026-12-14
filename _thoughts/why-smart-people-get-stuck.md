@@ -1,7 +1,7 @@
 ---
 title: 'Thinking Can Become a Shelter'
 date: 2019-06-22
-description: "Thinking can become a shelter when analysis protects us from the risk of choosing and acting."
+description: "Thinking can become a shelter when analysis protects us from choosing. The next useful information often comes from acting, not more thought."
 tags:
   - decision-making
   - uncertainty

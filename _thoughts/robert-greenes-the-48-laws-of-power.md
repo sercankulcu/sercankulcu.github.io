@@ -1,7 +1,7 @@
 ---
 title: 'Recognizing a Power Game Is Not the Same as Playing It'
 date: 2017-02-12
-description: "A map of manipulation is useful even if you have no intention of becoming a manipulator."
+description: "Reading Robert Greene, the essay argues that a map of manipulation is useful without becoming a manipulator: seeing the game can let you leave it."
 tags:
   - power
   - trust

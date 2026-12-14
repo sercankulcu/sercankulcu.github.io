@@ -1,5 +1,6 @@
 ---
 title: "Advanced Algorithms"
+description: "Follow-up to Algorithms: divide and conquer, greedy and dynamic programming, backtracking, approximation, randomized, online and parallel algorithms."
 lang_toggle: true
 collection: teaching
 type: "Undergraduate"

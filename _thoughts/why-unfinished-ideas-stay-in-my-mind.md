@@ -1,7 +1,7 @@
 ---
 title: 'Unfinished Things Keep Asking for Attention'
 date: 2015-09-20
-description: "Unfinished ideas stay alive because the mind keeps returning to what has not yet found its form."
+description: "Unfinished ideas keep asking for attention until they find a form. Finishing, or honestly deleting an idea, sets a boundary that frees the mind."
 tags:
   - projects
   - attention

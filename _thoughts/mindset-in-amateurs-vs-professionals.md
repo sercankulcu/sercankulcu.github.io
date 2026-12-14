@@ -1,7 +1,7 @@
 ---
 title: 'Systems Matter Most After Motivation Leaves'
 date: 2020-07-03
-description: "Motivation is fragile; systems matter because they keep the work alive after enthusiasm leaves."
+description: "Motivation is fragile; systems keep the work alive after enthusiasm leaves. Yet a routine should still be asked if it is worth repeating."
 tags:
   - habits
   - discipline

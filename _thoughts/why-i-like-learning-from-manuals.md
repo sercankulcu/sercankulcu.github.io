@@ -1,7 +1,7 @@
 ---
 title: 'Manuals Teach the Questions I Did Not Know to Ask'
 date: 2007-11-18
-description: "Manuals teach questions we did not know to ask and slow us down enough to understand a tool properly."
+description: "Manuals teach questions we did not know to ask. Search answers a known question, while a manual shows how a whole tool fits together."
 tags:
   - learning
   - programming

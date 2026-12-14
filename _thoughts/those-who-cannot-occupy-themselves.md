@@ -1,7 +1,7 @@
 ---
 title: 'Unclaimed Attention Gets Claimed'
 date: 2024-07-05
-description: "Unclaimed attention gets claimed by noise, distraction, and other people's priorities."
+description: "Unclaimed attention gets claimed by noise and other people's priorities. Boundaries and a written plan make the choice of time visible again."
 tags:
   - attention
   - autonomy

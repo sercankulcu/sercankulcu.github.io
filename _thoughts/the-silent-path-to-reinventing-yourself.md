@@ -1,7 +1,7 @@
 ---
 title: 'Announcing Change Can Become a Substitute for Change'
 date: 2025-02-09
-description: "Announcing change can become a substitute for change; some reinvention needs silence and repeated proof."
+description: "Announcing change can replace change itself. Public goals split effort between the work and its image, so some reinvention needs quiet repetition."
 tags:
   - identity
   - habits

@@ -1,7 +1,7 @@
 ---
 title: 'Teaching Should Leave Something Unfinished'
 date: 2021-07-21
-description: "Good teaching explains enough to prevent helplessness and leaves enough open to keep curiosity alive."
+description: "Good teaching explains enough to prevent helplessness and leaves enough open to keep curiosity alive. An open question carries the lesson home."
 tags:
   - education
   - curiosity

@@ -1,7 +1,7 @@
 ---
 title: "Sometimes Distance Is Not Bitterness, It Is Structure"
 date: 2009-01-03
-description: "Staying friends with an ex requires honesty about attachment, timing, boundaries, and unfinished hope."
+description: "Staying friends with an ex needs honesty about attachment, timing, and unfinished hope. Distance after a break-up can be structure, not bitterness."
 tags:
   - relationships
   - memories

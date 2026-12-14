@@ -1,7 +1,7 @@
 ---
 title: 'We Need to Know Whose Hands Are on the Controls'
 date: 2011-04-03
-description: "Support can help us climb, but it should not replace judgment, ownership, or the work only we can do."
+description: "Support can help us climb, but it should not replace judgment. Like a pilot in command, the person who bears the cost must own the final decision."
 tags:
   - independence
   - judgment

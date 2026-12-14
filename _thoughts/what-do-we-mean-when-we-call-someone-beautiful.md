@@ -1,7 +1,7 @@
 ---
 title: "Beauty Is What Asks the Eye to Return"
 date: 2025-08-29
-description: "Beauty is not a single property; it is a mixture of perception, attention, memory, desire, and meaning."
+description: "Beauty is not one property but a mix of perception, memory, and meaning. Using Wittgenstein's family resemblance, the essay asks what draws the eye back."
 tags:
   - beauty
   - love

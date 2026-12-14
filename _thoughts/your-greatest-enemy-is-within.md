@@ -1,7 +1,7 @@
 ---
 title: 'The Self That Refuses Correction'
 date: 2024-08-08
-description: "The self that refuses correction can become a greater obstacle than any external opponent."
+description: "The self that refuses correction can be a greater obstacle than any opponent. Confidence learns from error; arrogance spends years defending it."
 tags:
   - ego
   - learning

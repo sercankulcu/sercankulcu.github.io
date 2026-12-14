@@ -1,7 +1,7 @@
 ---
 title: 'Freedom Is Having a Meaningful No'
 date: 2019-11-06
-description: "Freedom is not having every option, but having a meaningful no when life asks for consent."
+description: "Freedom is not having every option but having a meaningful no. With Isaiah Berlin, the essay asks what we can really refuse and at what price."
 tags:
   - freedom
   - choice

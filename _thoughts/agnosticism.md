@@ -1,7 +1,7 @@
 ---
 title: 'Uncertainty Is Not an Empty Position'
 date: 2020-03-12
-description: "Agnosticism is not passive indecision, but a disciplined refusal to claim more than the evidence allows."
+description: "Agnosticism is not indecision but a refusal to claim more than the evidence allows. It differs from indifference and keeps a hard question open."
 tags:
   - philosophy
   - uncertainty

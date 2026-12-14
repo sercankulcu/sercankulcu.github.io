@@ -3,7 +3,7 @@ layout: archive
 title: "Memory"
 og_image: https://sercankulcu.github.io/images/og/memory.jpg
 seo_title: "Memory: Personal Stories · Sercan Külcü"
-description: "Personal stories, memories and small moments from different periods of my life."
+description: "Personal stories, memories and small moments from different periods of my life, listed newest first with the date and reading time of each."
 permalink: /memory/
 author_profile: true
 ---

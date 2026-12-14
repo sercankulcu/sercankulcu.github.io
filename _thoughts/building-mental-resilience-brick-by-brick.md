@@ -1,7 +1,7 @@
 ---
 title: 'Strength Is Not the Absence of Damage'
 date: 2022-07-27
-description: "Resilience is not becoming untouched by pain, but recovering the ability to choose after being affected."
+description: "Resilience is not being untouched by pain but recovering the ability to choose after it. The essay prefers Stoic practice to emotional armor."
 tags:
   - resilience
   - stoicism

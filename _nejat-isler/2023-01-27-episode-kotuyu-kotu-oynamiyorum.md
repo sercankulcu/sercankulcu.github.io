@@ -1,7 +1,7 @@
 ---
 title: "Episode: Kötüyü Kötü Oynamıyorum"
 title_en: "Episode: I Don't Play the Villain as a Villain"
-description: "This Episode interview is one of the best documents for understanding Nejat İşler as an actor."
+description: "Onur Bayrakçeken's Episode interview with Nejat İşler on his acting method, Ercüment Çözer, Saygı, Barda, Kaybedenler Kulübü and digital platforms."
 date: 2023-01-27
 publication: "Episode"
 interviewer: "Onur Bayrakçeken"

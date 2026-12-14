@@ -1,7 +1,7 @@
 ---
 title: "Love Was the Good Morning I Took for Granted"
 date: 2010-04-24
-description: "Love often hides inside ordinary repetitions that only become visible when they stop happening."
+description: "Love often hides in ordinary repetitions that show only when they stop. A missing good morning asks how to keep noticing someone familiar."
 tags:
   - love
   - relationships

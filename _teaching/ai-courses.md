@@ -1,5 +1,6 @@
 ---
 title: "Guide to AI and Data Courses"
+description: "A guide to courses around AI and data: 38 course presentations with lecture notes cover each course's core concepts, prerequisites and overlaps."
 lang_toggle: true
 collection: teaching
 type: "Undergraduate"

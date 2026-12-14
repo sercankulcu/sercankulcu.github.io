@@ -113,11 +113,11 @@ THESIS = dict(
     degree='Doktora Tezi', supervisor='Doç. Dr. Sedat Görmüş')
 
 L = {
-    'tr': dict(pdf='PDF\'i indir', pages='%d sayfa', course='Dersin sayfası', abstract='Özet', about='Hakkında',
+    'tr': dict(desc_tail='%d sayfalık ücretsiz PDF ders kitabı; tarayıcıda okunabilir ya da indirilebilir.', pdf='PDF\'i indir', pages='%d sayfa', course='Dersin sayfası', abstract='Özet', about='Hakkında',
                keywords='Anahtar kelimeler', book='Ders kitabı', cite='Atıf',
                rights='© %s Sercan Külcü. Tüm hakları saklıdır.',
                pubs='Yayınlar', home='Ana sayfa'),
-    'en': dict(pdf='Download PDF', pages='%d pages', course='Course page', abstract='Abstract', about='About',
+    'en': dict(desc_tail='Free %d-page PDF textbook, readable in the browser or downloadable.', pdf='Download PDF', pages='%d pages', course='Course page', abstract='Abstract', about='About',
                keywords='Keywords', book='Textbook', cite='How to cite',
                rights='© %s Sercan Külcü. All rights reserved.',
                pubs='Publications', home='Home'),
@@ -295,7 +295,11 @@ def book_page(rel, lang, course):
     title, subject, kw, n = m['title'], m.get('subject') or '', m.get('keywords') or '', m['pages']
     m['_doc'].close()
     desc = subject.split(':', 1)[1].strip() if ':' in subject else subject
-    tags = [('description', subject or title),
+    meta_desc = subject or title
+    if len(meta_desc) < 110:
+        # arama motorlari 110 karakterden kisa aciklamayi "too short" sayar: sayfa sayisi ve ucretsiz PDF bilgisi eklenir
+        meta_desc = meta_desc.rstrip('.') + '. ' + t['desc_tail'] % n
+    tags = [('description', meta_desc),
             ('citation_title', title), ('citation_author', '%s, %s' % (ME[1], ME[0])),
             ('citation_publication_date', YEAR_BOOKS), ('citation_language', lang),
             ('citation_pdf_url', BASE + rel), ('citation_keywords', kw.replace(',', ';')),

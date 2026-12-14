@@ -1,7 +1,7 @@
 ---
 title: "İçimizden Biri: Teoman"
 title_en: "One of Us: Teoman"
-description: "This interview captures a particularly reflective Teoman. The discussion moves far beyond music."
+description: "A June 1999 interview with Teoman on belonging, Turkish society, popular culture, loneliness, politics and his graduate studies in Women's Studies."
 date: 1999-06-14
 type: "interview"
 verification: "archived"

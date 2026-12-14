@@ -1,7 +1,7 @@
 ---
 title: 'Loneliness Is Not the Absence of People'
 date: 2024-04-24
-description: "Loneliness is not simply the absence of people, and solitude is not always a form of lack."
+description: "Loneliness is not the absence of people, and solitude is not always lack. Chosen solitude can rest us, while contact without recognition cannot."
 tags:
   - solitude
   - relationships

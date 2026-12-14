@@ -1,5 +1,6 @@
 ---
 title: "Data Structures and Algorithms with C"
+description: "Data structures and algorithms in C with pointers and dynamic memory: lists, stacks, queues, trees, heaps, hash tables, graphs and sorting."
 lang_toggle: true
 collection: teaching
 type: "Undergraduate"

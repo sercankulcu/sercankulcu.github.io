@@ -1,7 +1,7 @@
 ---
 title: 'Not Every Conflict Deserves a Battle'
 date: 2017-02-11
-description: "Strategy begins before conflict, in the quiet work of understanding terrain, timing, limits, and ourselves."
+description: "Strategy begins before conflict, with terrain, timing, and limits. Reading Sun Tzu, the essay argues the cheapest victory is the fight not needed."
 tags:
   - strategy
   - relationships

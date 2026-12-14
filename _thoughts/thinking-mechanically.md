@@ -1,7 +1,7 @@
 ---
 title: 'Patterns Make Decisions Before We Notice'
 date: 2009-05-16
-description: "Mechanical thinking helps us function, but it can also make old patterns choose before we notice."
+description: "Mechanical thinking helps us function, but old patterns can choose before we notice. A short pause lets us ask if a habit still fits the moment."
 tags:
   - habits
   - freedom

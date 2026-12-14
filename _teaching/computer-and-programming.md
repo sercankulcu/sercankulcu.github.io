@@ -1,5 +1,6 @@
 ---
 title: "Computer Fundamentals and Introduction to Programming"
+description: "Introductory course on computer hardware, operating systems, the Internet, Word, Excel and PowerPoint, algorithms, flowcharts and Java basics."
 lang_toggle: true
 collection: teaching
 type: "Undergraduate"

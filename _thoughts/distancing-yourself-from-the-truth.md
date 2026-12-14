@@ -1,7 +1,7 @@
 ---
 title: "When Waiting Protects an Answer"
 date: 2024-06-17
-description: "Waiting can preserve a comforting possibility after the evidence has begun asking us to act."
+description: "Waiting can keep a comforting possibility alive after the evidence asks us to act. The essay asks what evidence would still change our mind."
 tags:
   - truth
   - avoidance

@@ -1,7 +1,7 @@
 ---
 title: 'The Cave Is Easier When It Is Familiar'
 date: 2024-12-25
-description: "Plato's cave is not only about ignorance, but about why familiar illusions can be painful to leave."
+description: "Plato's cave is about why familiar illusions are painful to leave. Intelligence offers no protection; the hardest belief to examine is our own."
 tags:
   - philosophy
   - education

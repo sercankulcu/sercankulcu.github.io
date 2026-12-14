@@ -1,7 +1,7 @@
 ---
 title: 'A Useful Memory Is Not a Perfect Archive'
 date: 2011-04-05
-description: "Forgetting is not only loss; it can also be part of how memory protects, rearranges, and heals."
+description: "Forgetting is not only loss; it helps memory protect and heal. With Nietzsche, the essay separates memories that stay available from ones that govern us."
 tags:
   - memory
   - forgetting

@@ -1,7 +1,7 @@
 ---
 title: 'Power Is Judged by Consequences'
 date: 2017-02-10
-description: "Good intentions do not cancel bad outcomes, and appearing virtuous is not the same thing as governing well."
+description: "Good intentions do not cancel bad outcomes. Reading Machiavelli, the essay judges power by consequences and by whether it still hears bad news."
 tags:
   - power
   - responsibility

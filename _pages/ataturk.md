@@ -2,7 +2,7 @@
 permalink: /ataturk/
 title: "Atatürk"
 seo_title: "Atatürk · Photographs"
-description: "A small collection of photographs of Mustafa Kemal Atatürk."
+description: "A small collection of photographs of Mustafa Kemal Atatürk: three large photographs shown one below the other, without captions or commentary."
 author_profile: false
 ---
 

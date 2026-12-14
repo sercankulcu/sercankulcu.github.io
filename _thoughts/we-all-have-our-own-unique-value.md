@@ -1,7 +1,7 @@
 ---
 title: 'A Truffle Is Not a Failed Apple'
 date: 2019-09-14
-description: "A truffle is not a failed apple; value depends on context, rarity, and the right kind of attention."
+description: "A truffle is not a failed apple; value depends on context and the right attention. Yet some faults follow us everywhere and still need work."
 tags:
   - identity
   - work

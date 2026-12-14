@@ -1,7 +1,7 @@
 ---
 title: "When 'I'm Not Ready for a Relationship' Means 'Not with You'"
 date: 2009-11-04
-description: "Sometimes not ready for a relationship really means not ready for this relationship with this person."
+description: "Sometimes not ready for a relationship means not with you. The essay argues for taking such answers literally and watching actions, not words."
 tags:
   - relationships
   - rejection

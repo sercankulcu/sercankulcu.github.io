@@ -1,7 +1,7 @@
 ---
 title: 'A Thought Is Not Yet a Conclusion'
 date: 2021-03-17
-description: "A thought may deserve attention, but it should not be promoted into a conclusion before evidence arrives."
+description: "A thought deserves attention but is not a conclusion before evidence arrives. With Hume, the essay keeps first stories apart from final judgments."
 tags:
   - judgment
   - emotion

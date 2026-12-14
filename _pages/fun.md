@@ -3,7 +3,7 @@ layout: archive
 title: "Fun"
 og_image: https://sercankulcu.github.io/images/og/fun.jpg
 seo_title: "Fun: Films, Games and Music · Sercan Külcü"
-description: "Writing about films, games, music, entertainment and other things I enjoy."
+description: "Writing about films, games, music, entertainment and other things I enjoy, listed newest first with the date and reading time of each piece."
 permalink: /fun/
 author_profile: true
 ---

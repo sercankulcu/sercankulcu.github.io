@@ -1,7 +1,7 @@
 ---
 title: 'Love Can Become an Expectation'
 date: 2011-10-06
-description: "Gratitude cannot reasonably require another person to surrender authorship of their own life."
+description: "Gratitude cannot require someone to surrender authorship of their own life. The essay separates listening to family from surrendering judgment."
 tags:
   - family
   - identity

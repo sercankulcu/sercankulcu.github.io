@@ -3,7 +3,7 @@ permalink: /reading/
 title: "Reading"
 lang: tr
 seo_title: "Okuma: Sevdiğim'e Bir Mektup"
-description: "J. Yorgo Wiestmich imzalı, hayatın anlamı ve sevgi üzerine Türkçe bir mektup."
+description: "J. Yorgo Wiestmich imzalı, hayatın anlamı ve sevgi üzerine Türkçe bir mektup. Metin, çevreyi umursamadan sevgiyi yaşamayı ve dostluğu anlatır."
 author_profile: false
 ---
 

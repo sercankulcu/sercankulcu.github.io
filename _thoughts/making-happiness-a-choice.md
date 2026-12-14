@@ -1,7 +1,7 @@
 ---
 title: 'You Cannot Make Someone Happy'
 date: 2009-10-06
-description: "Trying too hard to make someone happy can quietly become another demand on them."
+description: "Trying too hard to make someone happy can become another demand on them. Staying beside a grieving person often helps more than fixing."
 tags:
   - relationships
   - happiness

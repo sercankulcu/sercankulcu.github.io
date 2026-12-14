@@ -1,7 +1,7 @@
 ---
 title: "The Statue You Keep Carving Until It Breaks"
 date: 2010-06-12
-description: "Trying to perfect another person can turn love into pressure and break what affection meant to protect."
+description: "Trying to perfect another person can turn love into pressure. The essay asks what a relationship removes to survive and what effort still makes possible."
 tags:
   - love
   - relationships

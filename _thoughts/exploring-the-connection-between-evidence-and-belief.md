@@ -1,7 +1,7 @@
 ---
 title: 'A Belief Should Risk Losing'
 date: 2021-06-12
-description: "A belief is being tested only if some possible evidence would be allowed to change it."
+description: "A belief is tested only if some evidence could change it. With Hume and confirmation bias, the essay argues for naming what would sink a view."
 tags:
   - belief
   - evidence

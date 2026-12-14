@@ -1,7 +1,7 @@
 ---
 title: 'When Every Finish Line Moves'
 date: 2020-09-17
-description: "Progress becomes invisible when every finished thing is immediately replaced by the next unfinished thing."
+description: "Progress becomes invisible when every finish line moves. Old notes, programs, and drafts give a fixed point that shows how far the work has come."
 tags:
   - work
   - ambition

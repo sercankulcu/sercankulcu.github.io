@@ -1,7 +1,7 @@
 ---
 title: 'Progress Is Sometimes Subtraction'
 date: 2026-01-24
-description: "Some progress looks like subtraction: fewer distractions, fewer performances, and fewer unnecessary burdens."
+description: "Some progress is subtraction: fewer distractions and burdens. With Thoreau and Saint-Exupéry, the essay asks when an absence creates space."
 tags:
   - strategy
   - progress

@@ -61,6 +61,38 @@
 {% if page.collection == "poems" and page.description == nil %}{% if page.poet %}{% assign seo_description = "Şiir: " | append: page.title | append: " — " | append: page.poet | append: "." %}{% else %}{% assign seo_description = "Şiir: " | append: page.title | append: "." %}{% endif %}{% endif %}
 {% if seo_description %}
   {% assign seo_description = seo_description | markdownify | strip_html | strip_newlines | strip %}
+  {% comment %} Ilk paragraf kisaysa (110 karakterden az) ve aciklama ondan otomatik alindiysa, sonraki paragraflarin cumleleriyle 160 karaktere kadar uzatilir. Elle yazilmis description/excerpt'e dokunulmaz: metin ilk paragrafla baslamiyorsa uzatma yapilmaz. Matematik iceren paragraflar atlanir. {% endcomment %}
+  {% if seo_description.size < 110 and page.description == nil and page.content %}
+    {% assign seo_full = "" %}
+    {% assign seo_paras = page.content | split: "<p" %}
+    {% for seo_p in seo_paras offset: 1 %}
+      {% assign seo_c0 = seo_p | slice: 0, 1 %}
+      {% unless seo_c0 == ">" or seo_c0 == " " %}{% continue %}{% endunless %}
+      {% assign seo_t = seo_p | split: "</p>" | first | prepend: "<p" | strip_html | split: " " | join: " " | strip %}
+      {% if seo_t == "" or seo_t contains "$$" or seo_t contains "\(" %}{% continue %}{% endif %}
+      {% if seo_full == "" %}{% assign seo_full = seo_t %}{% else %}{% assign seo_full = seo_full | append: " " | append: seo_t %}{% endif %}
+      {% if seo_full.size > 400 %}{% break %}{% endif %}
+    {% endfor %}
+    {% assign seo_head = seo_description | slice: 0, 30 %}
+    {% assign seo_fhead = seo_full | slice: 0, 30 %}
+    {% if seo_head == seo_fhead and seo_full.size > seo_description.size %}
+      {% assign seo_sents = seo_full | split: ". " %}
+      {% assign seo_acc = seo_sents[0] %}
+      {% assign seo_cut = false %}
+      {% for seo_s in seo_sents offset: 1 %}
+        {% assign seo_next = seo_acc | append: ". " | append: seo_s %}
+        {% if seo_next.size > 158 %}
+          {% comment %} Sigmiyorsa ve metin hala kisaysa: sonraki cumle kelime sinirinda kesilip "…" ile eklenir {% endcomment %}
+          {% if seo_acc.size < 110 %}{% assign seo_acc = seo_next | truncate: 156, "" | split: " " | pop | join: " " | append: "…" %}{% assign seo_cut = true %}{% endif %}
+          {% break %}
+        {% endif %}
+        {% assign seo_acc = seo_next %}
+      {% endfor %}
+      {% assign seo_end = seo_acc | slice: -1, 1 %}
+      {% unless seo_cut or seo_end == "." or seo_end == "?" or seo_end == "!" or seo_end == "”" or seo_end == '"' %}{% assign seo_acc = seo_acc | append: "." %}{% endunless %}
+      {% if seo_acc.size > seo_description.size %}{% assign seo_description = seo_acc %}{% endif %}
+    {% endif %}
+  {% endif %}
   {% comment %} Arama sonucu ~160 karakter gösterir: uzun açıklamada ilk cümle (kısaysa ilk iki cümle), o da uzunsa kelime sınırında kesilir {% endcomment %}
   {% if seo_description.size > 170 %}
     {% assign seo_sents = seo_description | split: ". " %}

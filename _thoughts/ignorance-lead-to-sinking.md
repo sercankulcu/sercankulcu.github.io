@@ -1,7 +1,7 @@
 ---
 title: 'Avoidance Charges Interest'
 date: 2018-11-28
-description: "Avoidance may feel like safety, but ignored problems often grow heavier while we look away."
+description: "Avoidance feels safe, but ignored problems grow while we look away. From Franklin's small leak, the essay asks when a delay is a plan or a hope."
 tags:
   - avoidance
   - opportunity-cost

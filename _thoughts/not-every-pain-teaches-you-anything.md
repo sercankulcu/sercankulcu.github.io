@@ -1,7 +1,7 @@
 ---
 title: 'Pain Does Not Owe Us a Lesson'
 date: 2017-10-06
-description: "Not every painful experience contains a lesson; sometimes pain simply needs care, time, and honesty."
+description: "Not every painful experience holds a lesson; sometimes pain needs care, time, and honesty. With Camus, the essay says meaning is built later, if at all."
 tags:
   - life
   - pain

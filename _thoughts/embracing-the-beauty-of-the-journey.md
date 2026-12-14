@@ -1,7 +1,7 @@
 ---
 title: 'The Journey Is Not the Waiting Room'
 date: 2024-01-21
-description: "A destination can justify effort, but it cannot justify treating the present as disposable."
+description: "A destination can justify effort, but not treating the present as disposable. Living for later turns life into a waiting room, as Pascal noticed."
 tags:
   - life
   - attention

@@ -1,7 +1,7 @@
 ---
 title: 'Borrowed Knowledge Feels Like Our Own'
 date: 2018-11-18
-description: "Borrowed knowledge can feel like our own until reality asks us to explain, use, or repair it."
+description: "Borrowed knowledge feels like our own until we must explain, use, or repair it. Trying to explain something shows where familiarity hid a gap."
 tags:
   - knowledge
   - judgment

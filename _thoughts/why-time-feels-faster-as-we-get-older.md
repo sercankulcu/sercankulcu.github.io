@@ -1,7 +1,7 @@
 ---
 title: 'A Year Needs Landmarks'
 date: 2026-05-10
-description: "A year needs landmarks; without novelty and attention, time passes without giving memory enough to hold."
+description: "A year needs landmarks; without novelty, time leaves memory little to hold. With William James, the essay argues that a year can be given shape."
 tags:
   - life
   - time

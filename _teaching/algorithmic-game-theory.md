@@ -1,5 +1,6 @@
 ---
 title: "Algorithmic Game Theory"
+description: "Algorithmic game theory: game-theoretic models with algorithms and complexity for equilibria, auctions, market mechanisms, routing and fairness."
 lang_toggle: true
 collection: teaching
 type: "Undergraduate"

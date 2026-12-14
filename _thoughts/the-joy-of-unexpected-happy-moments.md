@@ -1,7 +1,7 @@
 ---
 title: 'Not Everything Good Can Be Optimized'
 date: 2019-02-19
-description: "Some happy moments matter precisely because they were not planned, optimized, or forced into usefulness."
+description: "Some happy moments matter because they were not planned or optimized. Leaving small parts of life unresolved keeps room for chance and surprise."
 tags:
   - luck
   - happiness

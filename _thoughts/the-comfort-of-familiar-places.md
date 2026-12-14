@@ -1,7 +1,7 @@
 ---
 title: 'We Return to Places to Measure Ourselves'
 date: 2025-10-26
-description: "Familiar places let us measure change by showing us who we were when we last stood there."
+description: "Familiar places show who we were when we last stood there. The essay asks why returning feels both comforting and sad, and why lost buildings hurt."
 tags:
   - memory
   - identity

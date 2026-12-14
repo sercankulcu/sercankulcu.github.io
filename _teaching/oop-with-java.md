@@ -1,5 +1,6 @@
 ---
 title: "Object-Oriented Programming with Java"
+description: "Object-oriented programming with Java: classes and objects, inheritance, polymorphism, encapsulation, abstraction, the JVM and standard library."
 lang_toggle: true
 collection: teaching
 type: "Undergraduate"

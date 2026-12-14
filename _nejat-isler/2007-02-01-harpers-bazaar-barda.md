@@ -1,6 +1,6 @@
 ---
 title: "Harper’s Bazaar: Barda, Violence and Justice"
-description: "By early 2007, the public image surrounding Nejat İşler had changed considerably."
+description: "In a February 2007 Harper’s Bazaar Türkiye interview, Nejat İşler discusses the violence of Barda, justice, living together, loneliness and relationships."
 date: 2007-02-01
 publication: "Harper’s Bazaar Türkiye"
 type: "interview"

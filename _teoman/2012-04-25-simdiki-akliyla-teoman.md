@@ -1,7 +1,7 @@
 ---
 title: "Şimdiki Aklıyla Teoman"
 title_en: "Teoman, With the Wisdom of Hindsight"
-description: "This interview takes place after one of the most dramatic decisions in Teoman's career."
+description: "Ebru Çapa's April 2012 GQ Türkiye interview with Teoman, nine months after he announced he was leaving music: burnout, routine, solitude, fame and aging."
 date: 2012-04-25
 publication: "GQ Türkiye"
 interviewer: "Ebru Çapa"

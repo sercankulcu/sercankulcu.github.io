@@ -1,7 +1,7 @@
 ---
 title: "Words That Wait for a Better Room"
 date: 2012-07-07
-description: "People sometimes stop talking not because nothing matters, but because too much has become difficult to say."
+description: "People sometimes stop talking because too much has become hard to say. Silence often reflects listeners who interrupt, ignore, or cannot keep a secret."
 tags:
   - communication
   - friendship

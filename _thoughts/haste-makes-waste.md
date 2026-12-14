@@ -1,7 +1,7 @@
 ---
 title: 'Speed Can Hide Impatience'
 date: 2011-04-04
-description: "Speed can be useful, but hurry often hides impatience, fear, and the refusal to let judgment mature."
+description: "Hurry often hides impatience and fear. The essay separates necessary speed from emotional speed and asks what exactly requires a quick decision."
 tags:
   - judgment
   - patience

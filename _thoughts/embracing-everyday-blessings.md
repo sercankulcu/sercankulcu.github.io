@@ -1,7 +1,7 @@
 ---
 title: 'The Days We Miss Were Once Ordinary'
 date: 2022-06-04
-description: "Many ordinary days become precious only after the people, places, or routines inside them disappear."
+description: "Many ordinary days become precious only after they are gone. Seneca's reminder that things are temporary can sharpen attention without forced gratitude."
 tags:
   - life
   - memory

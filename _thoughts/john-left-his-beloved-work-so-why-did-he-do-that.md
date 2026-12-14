@@ -1,7 +1,7 @@
 ---
 title: 'A Good Job Can Still Be the Wrong Life'
 date: 2015-10-06
-description: "John's decision to leave work he valued raises a harder question about how a career fits the rest of a life."
+description: "John left defence industry work he valued. His story raises the question of how a career fits the rest of a life when the company and he both change."
 tags:
   - work
   - decision-making

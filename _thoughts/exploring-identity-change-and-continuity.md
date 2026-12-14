@@ -1,7 +1,7 @@
 ---
 title: 'Identity May Be a Story of Continuity'
 date: 2024-11-28
-description: "Identity may be less like a hidden object we possess and more like a relationship between versions over time."
+description: "Identity may be a relationship between versions of us over time. With the Ship of Theseus, Hobbes, and Locke, the essay treats it as continuity."
 tags:
   - philosophy
   - identity

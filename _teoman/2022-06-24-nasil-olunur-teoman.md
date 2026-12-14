@@ -1,7 +1,7 @@
 ---
 title: "Nasıl Olunur? #159 — Teoman"
 title_en: "Teoman on Nasıl Olunur? (#159)"
-description: "This is one of the most substantial long-form conversations with Teoman in the archive."
+description: "Teoman's long June 2022 conversation with Nilay Örnek on the Nasıl Olunur? podcast, covering music, books, cinema, writing, fame, boredom and aging."
 date: 2022-06-24
 publication: "Nasıl Olunur?"
 interviewer: "Nilay Örnek"

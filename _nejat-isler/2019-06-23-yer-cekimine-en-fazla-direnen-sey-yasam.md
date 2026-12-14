@@ -1,7 +1,7 @@
 ---
 title: "Yer Çekimine En Fazla Direnen Şey Yaşam"
 title_en: "Life Is What Resists Gravity the Most"
-description: "In June 2019, Nejat İşler had just published his second book, Ben Hep Senin Yanındaydım."
+description: "In a June 2019 Milliyet Pazar interview, Nejat İşler talks about his second book, success, luck, masculinity and life as what resists gravity most."
 date: 2019-06-23
 publication: "Milliyet Pazar"
 interviewer: "Adalet Çavdar"

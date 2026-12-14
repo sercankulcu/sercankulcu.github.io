@@ -1,7 +1,7 @@
 ---
 title: 'Discipline Is Mostly Removing Decisions'
 date: 2018-12-15
-description: "Discipline often works by removing repeated decisions before motivation has a chance to negotiate."
+description: "Discipline often works by removing repeated decisions before motivation can negotiate. Deciding when and how in advance makes starting easier."
 tags:
   - discipline
   - work

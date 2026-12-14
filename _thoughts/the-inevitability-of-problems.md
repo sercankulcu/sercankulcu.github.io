@@ -1,7 +1,7 @@
 ---
 title: 'Do Not Make Every Problem a Verdict'
 date: 2024-10-11
-description: "Problems are inevitable, but not every problem deserves to become a verdict on the whole life."
+description: "Problems are inevitable, but not every problem is a verdict on a whole life. With Epictetus, the essay separates events from the judgments we add."
 tags:
   - stoicism
   - self-deception

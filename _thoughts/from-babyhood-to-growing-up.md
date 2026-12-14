@@ -1,7 +1,7 @@
 ---
 title: 'Growing Up Means Learning Which Voice Is Yours'
 date: 2014-10-06
-description: "An expectation repeated long enough can begin to sound like an inner voice."
+description: "An expectation repeated long enough can sound like an inner voice. Growing up means telling apart what I prefer, what I owe, and what others want."
 tags:
   - identity
   - expectations

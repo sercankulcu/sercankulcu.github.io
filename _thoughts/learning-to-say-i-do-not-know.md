@@ -1,7 +1,7 @@
 ---
 title: 'I Do Not Know Is a Professional Skill'
 date: 2014-10-19
-description: "Saying I do not know can be a form of competence when it protects truth from performance."
+description: "Saying I do not know can be competence when it protects truth from performance. Improvised answers harden into facts; precise doubt builds trust."
 tags:
   - learning
   - work

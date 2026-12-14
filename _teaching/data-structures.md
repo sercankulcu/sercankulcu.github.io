@@ -1,5 +1,6 @@
 ---
 title: "Data Structures"
+description: "Data structures course: algorithm analysis, arrays, recursion, linked lists, stacks, queues, trees, heaps, hash tables, sets and graphs."
 lang_toggle: true
 collection: teaching
 type: "Undergraduate"

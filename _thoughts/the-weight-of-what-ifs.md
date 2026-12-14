@@ -1,7 +1,7 @@
 ---
 title: 'Imagined Futures Can Become Real Burdens'
 date: 2013-10-06
-description: "Imagined futures can become real burdens when possibility is allowed to occupy the present too heavily."
+description: "Imagined futures can become real burdens in the present. With Kierkegaard and Seneca, the essay keeps only the worries that change what we can do today."
 tags:
   - uncertainty
   - reflection

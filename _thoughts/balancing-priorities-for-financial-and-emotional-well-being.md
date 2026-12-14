@@ -1,7 +1,7 @@
 ---
 title: 'Not Every Need Becomes Your Duty'
 date: 2018-10-06
-description: "Not every genuine need creates a duty in the person who happens to be nearby."
+description: "Not every genuine need creates a duty in the person nearby. A boundary decides which part of someone's problem can honestly become mine."
 tags:
   - autonomy
   - relationships

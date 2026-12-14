@@ -1,7 +1,7 @@
 ---
 title: 'Small Projects Close the Loop'
 date: 2025-03-08
-description: "A finished small thing has met reality; an enormous plan may still be waiting to do so."
+description: "A finished small thing has met reality; a huge plan may not have. Finishing means deciding what a project will not be, and it clears open decisions."
 tags:
   - projects
   - learning

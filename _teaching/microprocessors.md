@@ -1,5 +1,6 @@
 ---
 title: "Microprocessors"
+description: "Microprocessors course on the 8086: processor organization, registers, segmentation, addressing modes, interrupts and assembly programming."
 lang_toggle: true
 collection: teaching
 type: "Undergraduate"

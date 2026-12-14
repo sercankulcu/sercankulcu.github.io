@@ -1,7 +1,7 @@
 ---
 title: "Why I Finally Understood Gym Gloves"
 date: 2012-06-28
-description: "A small object like gym gloves can reveal how experience changes what we once judged from outside."
+description: "Gym gloves looked ridiculous until my hands blistered. Experience changes what we judged from outside, and unfamiliar is not the same as absurd."
 tags:
   - fitness
   - habits
