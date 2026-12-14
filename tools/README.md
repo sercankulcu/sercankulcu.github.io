@@ -309,6 +309,21 @@ Bir üreteci yeniden çalıştırınca fark çıkmamalıdır:
 git diff --stat files/
 ```
 
+## IndexNow (Bing, Yandex ve ötekilerine bildirim)
+
+```bash
+python tools/indexnow.py              # son commit'te değişen sayfalar
+python tools/indexnow.py --pdfs       # + courses-pdfs'in son commit'i
+python tools/indexnow.py --since REV  # REV'den bu yana değişenler
+python tools/indexnow.py --all        # iki site haritasındaki bütün adresler
+python tools/indexnow.py --dry ...    # yalnız listeler
+```
+
+Yayımlama bittikten sonra çalıştırılır. Anahtar, depo kökündeki
+`<anahtar>.txt` dosyasıdır; silinir ya da adı değişirse bildirimler reddedilir.
+Yalnız canlı site haritasında bulunan adresler gönderilir. Google IndexNow'u
+kullanmaz; Google için Search Console'daki site haritası yeterlidir.
+
 ## PDF'lerin yeri
 
 Bütün PDF'ler (slayt PDF'leri, C kitabı, makaleler, sunumlar, CV) ayrı
