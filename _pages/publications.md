@@ -7,6 +7,7 @@ permalink: /publications/
 author_profile: true
 ---
 
+**Research review 2025–2026.** A short review of my thirteen 2025–2026 journal and conference papers: what each study did and the lessons they share on resolution, baselines and evaluation. [Read online](/files/research/Research_Review_2025_2026.html) · [PDF](https://sercankulcu.github.io/courses-pdfs/papers/Research-Review-2025-2026.pdf)
 
 ## Journal Articles
 
