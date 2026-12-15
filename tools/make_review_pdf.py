@@ -17,7 +17,7 @@ PDF_REPO = os.path.join(os.path.dirname(REPO), 'courses-pdfs')
 SITE = 'https://sercankulcu.github.io'
 PAGE = 'files/research/Research_Review_2025_2026.html'
 OUT = os.path.join(PDF_REPO, 'papers', 'Research-Review-2025-2026.pdf')
-TITLE = 'Small Objects, Hard Images: What I Learned from My Applied Deep Learning Studies (2025-2026)'
+TITLE = 'Small Targets, Noisy Sensors, Honest Numbers: What I Learned from My Applied Deep Learning Studies (2025-2026)'
 AUTHOR = 'Sercan Külcü'
 TYPES = {'.css': 'text/css', '.js': 'application/javascript', '.svg': 'image/svg+xml',
          '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.html': 'text/html'}

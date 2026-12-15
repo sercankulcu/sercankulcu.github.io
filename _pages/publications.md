@@ -704,7 +704,7 @@ English edition of Yapay Zekâ ve Veri Dersleri Rehberi: thirty-eight AI and dat
 
 ## Reviews
 
-<div class="publication-title">2026 - Small Objects, Hard Images: What I Learned from My Applied Deep Learning Studies</div>
+<div class="publication-title">2026 - Small Targets, Noisy Sensors, Honest Numbers: What I Learned from My Applied Deep Learning Studies</div>
 
 <details class="pub" markdown="1">
 
