@@ -10,7 +10,7 @@ author_profile: true
 
 I am an Assistant Professor of Computer Engineering with professional software engineering experience dating back to 2005. My career combines academic teaching and research with extensive hands-on experience in embedded, real-time, and distributed software systems. I hold a Ph.D. in Computer Engineering, where my research focused on low-power wireless communication technologies. My current research spans deep learning based object detection in radar and sonar imagery, biomedical and agricultural image analysis, and wireless network protocols, alongside continuing interests in operating systems and software development.
 
-[📄 Publications](/publications/) · [📚 Teaching](/teaching/) · [💻 Posts](/posts/) · [⬇️ CV (PDF)](https://sercankulcu.github.io/courses-pdfs/Sercan_Kulcu_CV.pdf)
+[📄 Publications](/publications/) · [📚 Teaching](/teaching/) · [💻 Posts](/posts/) · [🐙 GitHub](https://github.com/sercankulcu) · [⬇️ CV (PDF)](https://sercankulcu.github.io/courses-pdfs/Sercan_Kulcu_CV.pdf)
 
 ## Professional Experience
 
@@ -51,6 +51,34 @@ During my undergraduate studies, I completed several software and systems projec
 * **Food and agricultural image analysis** — hazelnut grading and meat freshness classification, including interpretability and bias mitigation.
 * **Low-power wireless networks and IoT** — the IETF 6TiSCH protocol, steerable smart antennas, scheduling and routing.
 * **Embedded and real-time systems** — avionics software, simulation, and resource-constrained platforms.
+
+## Code on GitHub
+
+All repositories are at [github.com/sercankulcu](https://github.com/sercankulcu). The course code is built and tested automatically on every change.
+
+**Research code**
+
+* [SAHI-Colony-Counting](https://github.com/sercankulcu/SAHI-Colony-Counting) — counting bacterial colonies on full-resolution Petri dish images with tiled YOLO training and SAHI inference (Scientific Reports, 2026).
+* [Fine-Grained-Hazelnut-Classification](https://github.com/sercankulcu/Fine-Grained-Hazelnut-Classification) — Turkish hazelnut cultivar classification with handcrafted features, classical ensembles, CNNs and YOLO classifiers, with attention-map visualization.
+
+**Course code** — the examples of each course as small runnable programs, in Turkish and English editions
+
+* Computer Fundamentals and Introduction to Programming (Java) — [Turkish](https://github.com/sercankulcu/computer-programming-java), [English](https://github.com/sercankulcu/computer-programming-java-en)
+* Object-Oriented Programming with Java — [Turkish](https://github.com/sercankulcu/object-oriented-programming-java), [English](https://github.com/sercankulcu/object-oriented-programming-java-en)
+* Data Structures (Java) — [Turkish](https://github.com/sercankulcu/data-structures-java), [English](https://github.com/sercankulcu/data-structures-java-en)
+* Data Structures and Algorithms with C — [Turkish](https://github.com/sercankulcu/data-structures-and-algorithms-c), [English](https://github.com/sercankulcu/data-structures-and-algorithms-c-en)
+* Algorithms (Java) — [Turkish](https://github.com/sercankulcu/algorithms-java), [English](https://github.com/sercankulcu/algorithms-java-en)
+* Advanced Algorithms (Java) — [Turkish](https://github.com/sercankulcu/advanced-algorithms-java), [English](https://github.com/sercankulcu/advanced-algorithms-java-en)
+* Operating Systems (Java and C) — [Turkish](https://github.com/sercankulcu/operating-systems-java), [English](https://github.com/sercankulcu/operating-systems-java-en); labs in C: [Turkish](https://github.com/sercankulcu/operating-systems-labs), [English](https://github.com/sercankulcu/operating-systems-labs-en)
+* Microprocessors (8086 assembly) — [Turkish](https://github.com/sercankulcu/microprocessors-8086), [English](https://github.com/sercankulcu/microprocessors-8086-en)
+* Algorithmic Game Theory (Python) — [Turkish](https://github.com/sercankulcu/algorithmic-game-theory-python), [English](https://github.com/sercankulcu/algorithmic-game-theory-python-en)
+* Programming with C — [every program of the 56 weeks](https://github.com/sercankulcu/programming-with-c)
+
+**Other projects**
+
+* [This website](https://github.com/sercankulcu/sercankulcu.github.io) — course notes, slides, textbooks and free browser tools and games, built with Jekyll; the PDFs are in [courses-pdfs](https://github.com/sercankulcu/courses-pdfs).
+* [DorukDayım](https://github.com/sercankulcu/web-apps) — Turkish browser games for word, logic and skill practice ([play](https://dorukdayim.netlify.app)).
+* [five-java-questions](https://github.com/sercankulcu/five-java-questions) — five short Java questions from a 2016 exam as runnable programs, with the answer and the trap in each.
 
 ## Skills
 
