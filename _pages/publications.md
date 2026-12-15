@@ -7,7 +7,6 @@ permalink: /publications/
 author_profile: true
 ---
 
-**Research review 2025–2026.** A short review of my thirteen 2025–2026 journal and conference papers: what each study did and the lessons they share on resolution, baselines and evaluation. [Read online](/files/research/Research_Review_2025_2026.html) · [PDF](https://sercankulcu.github.io/courses-pdfs/papers/Research-Review-2025-2026.pdf)
 
 ## Journal Articles
 
@@ -698,5 +697,21 @@ English edition of Yapay Zekâ ve Veri Dersleri Rehberi: thirty-eight AI and dat
 **How to cite:** Külcü, S. (2026). *Guide to AI and Data Courses: A Map of the Field, Its Courses and Roadmaps* [Course textbook, 579 pages]. https://sercankulcu.github.io/books/guide-to-ai-and-data-courses/
 
 [Book](/books/guide-to-ai-and-data-courses/) · [PDF](https://sercankulcu.github.io/courses-pdfs/ai_courses/Guide-to-AI-and-Data-Courses.pdf) · [Course](/teaching/ai-courses/?lang=en)
+
+</details>
+
+---
+
+## Reviews
+
+<div class="publication-title">2026 - Small Objects, Hard Images: What I Learned from My Applied Deep Learning Studies</div>
+
+<details class="pub" markdown="1">
+
+<summary>Details</summary>
+
+A short review of my 2025–2026 journal and conference papers on maritime radar, SAR, sonar, AIS trajectories and biomedical and food images: what each study did, and the lessons they share on keeping resolution for small objects, sensor-aware preprocessing, lightweight models, simple baselines and choosing the right evaluation unit.
+
+[Read online](/files/research/Research_Review_2025_2026.html) · [PDF](https://sercankulcu.github.io/courses-pdfs/papers/Research-Review-2025-2026.pdf)
 
 </details>
