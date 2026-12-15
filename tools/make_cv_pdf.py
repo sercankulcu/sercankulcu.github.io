@@ -1,12 +1,17 @@
 # -*- coding: utf-8 -*-
 """Writes the two-page CV PDF: ../courses-pdfs/Sercan_Kulcu_CV.pdf
 
-    python tools/make_cv_pdf.py
+    python tools/make_cv_pdf.py           # check against the CV page, then write the PDF
+    python tools/make_cv_pdf.py --check   # only check (tools/check_site.py runs this)
 
-The text is a shorter, resume-style version of _pages/cv.md and lives in this file; when the
-CV page changes, change the matching entry here and run the script. A4, Arial, ReportLab.
+The PDF follows _pages/cv.md. Research interests, other projects and skills are read from the
+page. The experience and education texts are shorter, resume-style versions kept in this file;
+the check makes sure their titles, places, years and the list of courses taught still match the
+page, so a change on the page that is missing here is reported. A4, Arial, ReportLab.
 """
 import os
+import re
+import sys
 
 from reportlab.lib.colors import HexColor
 from reportlab.lib.enums import TA_JUSTIFY
@@ -21,11 +26,15 @@ from reportlab.platypus import (HRFlowable, KeepTogether, Paragraph, SimpleDocTe
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(os.path.dirname(REPO), 'courses-pdfs', 'Sercan_Kulcu_CV.pdf')
 
+PAGE = os.path.join(REPO, '_pages', 'cv.md')
 FONTS = 'C:/Windows/Fonts' if os.name == 'nt' else '/usr/share/fonts/truetype/msttcorefonts'
-pdfmetrics.registerFont(TTFont('Arial', os.path.join(FONTS, 'arial.ttf')))
-pdfmetrics.registerFont(TTFont('Arial-Bold', os.path.join(FONTS, 'arialbd.ttf')))
-pdfmetrics.registerFont(TTFont('Arial-Italic', os.path.join(FONTS, 'ariali.ttf')))
-pdfmetrics.registerFontFamily('Arial', normal='Arial', bold='Arial-Bold', italic='Arial-Italic')
+
+
+def register_fonts():
+    pdfmetrics.registerFont(TTFont('Arial', os.path.join(FONTS, 'arial.ttf')))
+    pdfmetrics.registerFont(TTFont('Arial-Bold', os.path.join(FONTS, 'arialbd.ttf')))
+    pdfmetrics.registerFont(TTFont('Arial-Italic', os.path.join(FONTS, 'ariali.ttf')))
+    pdfmetrics.registerFontFamily('Arial', normal='Arial', bold='Arial-Bold', italic='Arial-Italic')
 
 NAVY = HexColor('#1f3864')
 INK = HexColor('#1a1a1a')
@@ -68,7 +77,7 @@ EXPERIENCE = [
      'Taught and developed course materials for Object-Oriented Programming with Java, Professional '
      'Mathematics and Professional English. Conducted tutorials and laboratory sessions, prepared exercises '
      'and assessments, and evaluated student performance.'),
-    ('Leader Software Engineer, SDT Space and Defence Technologies', '2011 – 2015',
+    ('Lead Software Engineer, SDT Space and Defence Technologies', '2011 – 2015',
      'Developed digital data recorder systems based on real-time Linux distributions. Integrated software '
      'with multiple communication and avionics interfaces including MIL-STD-1553B, ARINC 429, CAN and '
      'Ethernet. Customized and optimized Linux kernels to meet project-specific functional and performance '
@@ -106,15 +115,6 @@ EDUCATION = [
      'vision application for license plate detection and vehicle speed estimation.'),
 ]
 
-RESEARCH = [
-    ('Object detection in radar and sonar imagery', 'deep learning models for maritime targets and '
-     'autonomous surface vehicles, including tiled training and slice-aided inference.'),
-    ('Biomedical image analysis', 'brain tumor classification, nucleus segmentation and automated colony counting.'),
-    ('Food and agricultural image analysis', 'hazelnut grading and meat freshness classification, including '
-     'interpretability and bias mitigation.'),
-    ('Low-power wireless networks and IoT', 'the IETF 6TiSCH protocol, steerable smart antennas, scheduling and routing.'),
-    ('Embedded and real-time systems', 'avionics software, simulation and resource-constrained platforms.'),
-]
 
 ARTICLES = [
     'Külcü, S. (2026). Enhancing Radar PPI-Based Maritime Object Detection Using Hybrid Preprocessing and '
@@ -131,13 +131,79 @@ ARTICLES = [
     'protocol. <i>Turkish Journal of Electrical Engineering and Computer Sciences</i>, 27(6), 4151–4166.',
 ]
 
-SKILLS = [
-    ('Languages', 'C, C++, Java, Python, PHP, x86 assembly'),
-    ('Embedded and real-time', 'VxWorks, real-time Linux, kernel customization'),
-    ('Avionics and data buses', 'MIL-STD-1553B, ARINC 429, CAN, Ethernet'),
-    ('Simulation', 'High-Level Architecture, Distributed Interactive Simulation, Cooja'),
-    ('Data and vision', 'OpenCV, MySQL'),
-]
+
+
+
+def page_sections():
+    """The CV page split into {section title: body}."""
+    text = open(PAGE, encoding='utf-8').read().split('\n---', 1)[1]
+    parts = re.split(r'^## (.+)$', text, flags=re.M)
+    return {parts[k].strip(): parts[k + 1] for k in range(1, len(parts), 2)}
+
+
+def plain(md):
+    """Markdown link and emphasis removed; & < > escaped for ReportLab."""
+    md = re.sub(r'\s*\(\[[^\]]*\]\([^)]*\)\)', '', md)
+    md = md.replace('[This website](', '[sercankulcu.github.io](')
+    md = re.sub(r'\[([^\]]*)\]\([^)]*\)', r'\1', md)
+    md = md.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
+    return re.sub(r'\s+', ' ', md).strip()
+
+
+def bullets(body):
+    """'* **Name** — text' lines as (name, text); other bullets as (None, text)."""
+    out = []
+    for line in body.splitlines():
+        if not line.startswith('* '):
+            continue
+        m = re.match(r'\* \*\*(.+?)\*\* — (.+)$', line)
+        if m:
+            out.append((m.group(1), plain(m.group(2))))
+        else:
+            out.append((None, plain(line[2:])))
+    return out
+
+
+def headings(body):
+    """### headings with the logo image removed."""
+    return [re.sub(r'<img[^>]*>\s*', '', h).strip() for h in re.findall(r'^### (.+)$', body, flags=re.M)]
+
+
+def norm(t):
+    t = t.replace(' (not completed)', '').replace(' – ', '–').replace(' - ', '–')
+    return re.sub(r'\s+', ' ', t).strip(' ,')
+
+
+def courses(sentence):
+    m = re.search(r'[Tt]each (.+?)\.', sentence)
+    return [c.strip() for c in re.split(r',\s*(?:and\s+)?', m.group(1))] if m else []
+
+
+def check():
+    """Differences between this file and the CV page, as a list of messages."""
+    sec = page_sections()
+    problems = []
+    exp = headings(sec.get('Professional Experience', ''))
+    if len(exp) != len(EXPERIENCE):
+        problems.append('experience: %d entries on the page, %d here' % (len(exp), len(EXPERIENCE)))
+    for h, (title, when, _) in zip(exp, EXPERIENCE):
+        if norm(h) != norm(when + ': ' + title):
+            problems.append('experience: page has "%s", here "%s: %s"' % (h, when, title))
+    edu = headings(sec.get('Education', ''))
+    if len(edu) != len(EDUCATION):
+        problems.append('education: %d entries on the page, %d here' % (len(edu), len(EDUCATION)))
+    for h, (degree, place, _) in zip(edu, EDUCATION):
+        if norm(h) != norm(degree + ', ' + place):
+            problems.append('education: page has "%s", here "%s, %s"' % (h, degree, place))
+    page_courses = courses(sec.get('Professional Experience', ''))
+    here_courses = courses(EXPERIENCE[0][2])
+    if page_courses != here_courses:
+        problems.append('courses taught: page %s, here %s' % (page_courses, here_courses))
+    for name in ('Research Interests', 'Other Projects', 'Skills'):
+        if name not in sec:
+            problems.append('the page has no "%s" section' % name)
+    return problems
+
 
 LEFT, RIGHT, TOP, BOTTOM = 20 * mm, 20 * mm, 17 * mm, 18 * mm
 WIDTH = A4[0] - LEFT - RIGHT
@@ -163,12 +229,15 @@ def footer(canvas, doc):
     canvas.saveState()
     canvas.setFont('Arial', 7.5)
     canvas.setFillColor(GREY)
-    canvas.drawString(LEFT, 11 * mm, 'Sercan Külcü — Curriculum Vitae')
+    canvas.drawString(LEFT, 11 * mm, 'Sercan Külcü — Curriculum Vitae' + (' — updated ' + UPDATED if UPDATED else ''))
     canvas.drawRightString(A4[0] - RIGHT, 11 * mm, 'Page %d' % doc.page)
     canvas.restoreState()
 
 
 def build():
+    sec = page_sections()
+    updated = re.search(r'\*Last updated: (.+?)\*', open(PAGE, encoding='utf-8').read())
+    register_fonts()
     story = [Paragraph(t, s) for t, s in HEADER]
     story += [rule(6, 8), Paragraph(SUMMARY, BODY)]
     story += section('Professional Experience')
@@ -176,20 +245,32 @@ def build():
     story += section('Education')
     story += [entry(*e) for e in EDUCATION]
     story += section('Research Interests')
-    story += [Paragraph('<b>%s</b> — %s' % r, BULLET, bulletText='•') for r in RESEARCH]
+    story += [Paragraph('<b>%s</b> — %s' % r, BULLET, bulletText='•') for r in bullets(sec['Research Interests'])]
     story += section('Selected Journal Articles')
     story += [Paragraph(a, BULLET, bulletText='•') for a in ARTICLES]
     story.append(Paragraph('Full publication list, including conference proceedings and theses: '
                            'sercankulcu.github.io/publications/', NOTE))
+    story += section('Other Projects')
+    story += [Paragraph(t, BULLET, bulletText='•') for _, t in bullets(sec['Other Projects'])]
     story += section('Skills')
-    story += [Paragraph('<b>%s</b> — %s' % s, BULLET, bulletText='•') for s in SKILLS]
+    story += [Paragraph('<b>%s</b> — %s' % s, BULLET, bulletText='•') for s in bullets(sec['Skills'])]
 
     doc = SimpleDocTemplate(OUT, pagesize=A4, leftMargin=LEFT, rightMargin=RIGHT, topMargin=TOP,
                             bottomMargin=BOTTOM, title='Sercan Kulcu - Curriculum Vitae',
                             author='Sercan Kulcu', subject='Academic CV', invariant=1)
+    global UPDATED
+    UPDATED = updated.group(1) if updated else ''
     doc.build(story, onFirstPage=footer, onLaterPages=footer)
     print('wrote', OUT)
 
 
+UPDATED = ''
+
 if __name__ == '__main__':
-    build()
+    problems = check()
+    for p in problems:
+        print('CV PDF and page differ: ' + p)
+    if problems:
+        sys.exit(1)
+    if '--check' not in sys.argv:
+        build()
