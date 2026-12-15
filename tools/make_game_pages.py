@@ -40,7 +40,8 @@ GROUPS = [
         ('🌍', 'capital-city-quiz', 'en'), ('🎬', 'movie-quiz', 'en'), ('🎨', 'pixar-color-millionaire', 'tr'),
         ('🎭', 'emoji-quiz', 'tr'), ('🗺️', 'turkiye-cografya-quiz', 'tr')]),
     ('🎲', 'Classic & casual', '#7b3fa0', 'Casual', [
-        ('🪙', 'yazitura', 'en'), ('🔴', 'connectfour', 'en'), ('❌', 'tictactoe', 'en')]),
+        ('🪙', 'yazitura', 'en'), ('🔴', 'connectfour', 'en'), ('❌', 'tictactoe', 'en'),
+        ('🌠', 'wish-solitaire', 'tr')]),
 ]
 
 # Ders sayfalarindaki oyunlar: hub'da kartla listelenir, sayfalari ders klasorunde kalir

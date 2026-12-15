@@ -27,6 +27,8 @@ GAMES = {
         "Find five hidden Turkish words on one theme by joining neighbouring letters; hints help when you are stuck. A new daily grid and free play mode."),
     '/game/sliding-puzzle/': ('sliding-puzzle', 'Sliding Puzzle', 'Sliding Puzzle · Play the 15 Puzzle Online',
         "Classic 15 puzzle: slide numbered tiles into order on a 3×3, 4×4 or 5×5 board. The clock starts with your first move; best times and moves kept."),
+    '/game/wish-solitaire/': ('make-a-wish', 'Make a Wish', 'Make a Wish · Solitaire Card Game for Wishes',
+        "Make a wish and let the computer turn the cards three at a time. If all 52 cards reach the ace and king piles, your wish will come true."),
     '/game/battleship/': ('battleship', 'Battleship', 'Battleship · Free Online Game Against the Computer',
         "Place your fleet, rotate or move ships, then sink the computer's hidden ships before it sinks yours. Play on a phone or a computer, no sign-up."),
     '/game/flappy-bird/': ('floppy-bird', 'Floppy Bird', 'Floppy Bird · Free Online Game',
