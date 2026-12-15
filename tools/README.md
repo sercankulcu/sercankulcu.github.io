@@ -315,11 +315,14 @@ git diff --stat files/
 python tools/indexnow.py              # son commit'te değişen sayfalar
 python tools/indexnow.py --pdfs       # + courses-pdfs'in son commit'i
 python tools/indexnow.py --since REV  # REV'den bu yana değişenler
+python tools/indexnow.py --days 7     # son 7 günde değişenler, iki depo
 python tools/indexnow.py --all        # iki site haritasındaki bütün adresler
 python tools/indexnow.py --dry ...    # yalnız listeler
 ```
 
-Yayımlama bittikten sonra çalıştırılır. Anahtar, depo kökündeki
+Her değişiklikten sonra elle çalıştırılmaz: `.github/workflows/indexnow.yml` her pazartesi
+06.00'da (UTC) `--days 7` ile çalışır ve haftanın değişen sayfalarını ve PDF'lerini birlikte
+gönderir. Actions sekmesinden elle de başlatılabilir. Anahtar, depo kökündeki
 `<anahtar>.txt` dosyasıdır; silinir ya da adı değişirse bildirimler reddedilir.
 Yalnız canlı site haritasında bulunan adresler gönderilir. Google IndexNow'u
 kullanmaz; Google için Search Console'daki site haritası yeterlidir.

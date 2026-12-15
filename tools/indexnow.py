@@ -4,11 +4,13 @@
     python tools/indexnow.py                  # son commit'te degisen sayfalar
     python tools/indexnow.py --since d8c2af0  # verilen commit'ten bu yana degisenler
     python tools/indexnow.py --pdfs           # + courses-pdfs deposunun son commit'i
+    python tools/indexnow.py --days 7         # son 7 gunde degisenler, iki depo (haftalik is)
     python tools/indexnow.py --all            # iki site haritasindaki butun adresler
     python tools/indexnow.py --dry ...        # yalniz listeler, gondermez
     python tools/indexnow.py URL [URL ...]    # yalniz verilen adresler
 
 Yayimlama bittikten sonra calistirin: arama motoru adresi hemen ziyaret eder.
+Her degisiklikte calistirilmaz: .github/workflows/indexnow.yml pazartesi gunleri --days 7 ile calisir.
 Anahtar, depo kokundeki <anahtar>.txt dosyasidir (icinde yalniz anahtar yazar).
 Dosyadan adres: on bilgideki permalink; yoksa koleksiyonlarda /<koleksiyon>/<yol>/,
 otekilerde dosyanin yolu. Yalniz canli site haritasinda bulunan adresler gonderilir;
@@ -18,7 +20,7 @@ import io, json, os, re, subprocess, sys, urllib.request
 
 sys.stdout.reconfigure(encoding='utf-8', errors='replace')
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PDF_REPO = os.path.join(os.path.dirname(REPO), 'courses-pdfs')
+PDF_REPO = os.environ.get('PDF_REPO') or os.path.join(os.path.dirname(REPO), 'courses-pdfs')
 HOST = 'sercankulcu.github.io'
 SITE = 'https://' + HOST
 SITEMAPS = [SITE + '/sitemap.xml', SITE + '/courses-pdfs/sitemap.xml']
@@ -48,6 +50,14 @@ def sitemap_urls():
         except Exception as e:
             print('site haritasi okunamadi:', sm, e)
     return urls
+
+
+def rev_before(repo, days):
+    """Verilen gunden once yapilan son commit; o kadar eski commit yoksa ilk commit'in ebeveyni yok
+    sayilir ve bos agac kullanilir."""
+    out = subprocess.run(['git', '-C', repo, 'rev-list', '-1', '--before=%d days ago' % days, 'HEAD'],
+                         capture_output=True, text=True, encoding='utf-8').stdout.strip()
+    return out or '4b825dc642cb6eb9a060e54bf8d69288fbee4904'
 
 
 def changed(repo, since):
@@ -107,10 +117,15 @@ def main():
     elif '--all' in args:
         urls = sorted(live)
     else:
-        since = args[args.index('--since') + 1] if '--since' in args else 'HEAD~1'
+        days = int(args[args.index('--days') + 1]) if '--days' in args else 0
+        if days:
+            since, pdf_since = rev_before(REPO, days), rev_before(PDF_REPO, days)
+        else:
+            since = args[args.index('--since') + 1] if '--since' in args else 'HEAD~1'
+            pdf_since = 'HEAD~1'
         urls = [site_url(p) for p in changed(REPO, since)]
-        if '--pdfs' in args:
-            urls += [SITE + '/courses-pdfs/' + p for p in changed(PDF_REPO, 'HEAD~1')]
+        if '--pdfs' in args or days:
+            urls += [SITE + '/courses-pdfs/' + p for p in changed(PDF_REPO, pdf_since)]
         cand = sorted(set(u for u in urls if u))
         urls = [u for u in cand if u in live]
         skipped = [u for u in cand if u not in live]
