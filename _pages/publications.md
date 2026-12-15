@@ -712,6 +712,8 @@ English edition of Yapay Zekâ ve Veri Dersleri Rehberi: thirty-eight AI and dat
 
 A short review of my 2025–2026 journal and conference papers on maritime radar, SAR, sonar, AIS ship tracks and biomedical and food images: what each study did and found, and the lessons they share on image resolution, sensor-aware preprocessing, model cost, simple baselines and evaluation design.
 
+**How to cite:** Külcü, S. (2026). *Small Targets, Noisy Sensors: What I Learned from My Applied Deep Learning Studies* [Review article]. Published December 1, 2026. https://sercankulcu.github.io/files/research/Research_Review_2025_2026.html
+
 [Read online](/files/research/Research_Review_2025_2026.html) · [PDF](https://sercankulcu.github.io/courses-pdfs/papers/Research-Review-2025-2026.pdf)
 
 </details>
