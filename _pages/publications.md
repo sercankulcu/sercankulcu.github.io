@@ -704,13 +704,13 @@ English edition of Yapay Zekâ ve Veri Dersleri Rehberi: thirty-eight AI and dat
 
 ## Reviews
 
-<div class="publication-title">2026 - Small Targets, Noisy Sensors, Honest Numbers: What I Learned from My Applied Deep Learning Studies</div>
+<div class="publication-title">2026 - Small Targets, Noisy Sensors: What I Learned from My Applied Deep Learning Studies</div>
 
 <details class="pub" markdown="1">
 
 <summary>Details</summary>
 
-A short review of my 2025–2026 journal and conference papers on maritime radar, SAR, sonar, AIS trajectories and biomedical and food images: what each study did, and the lessons they share on keeping resolution for small objects, sensor-aware preprocessing, lightweight models, simple baselines and choosing the right evaluation unit.
+A short review of my 2025–2026 journal and conference papers on maritime radar, SAR, sonar, AIS ship tracks and biomedical and food images: what each study did and found, and the lessons they share on image resolution, sensor-aware preprocessing, model cost, simple baselines and evaluation design.
 
 [Read online](/files/research/Research_Review_2025_2026.html) · [PDF](https://sercankulcu.github.io/courses-pdfs/papers/Research-Review-2025-2026.pdf)
 
