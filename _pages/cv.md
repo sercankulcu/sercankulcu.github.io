@@ -15,7 +15,7 @@ I am an Assistant Professor of Computer Engineering with professional software e
 ## Professional Experience
 
 ### <img src="/images/logo-giresun-144.webp" alt="GRU" width="72" height="72" loading="lazy" decoding="async"> 2023-Present: Assistant Professor, Giresun University
-I teach Operating Systems, Data Structures and Algorithms, and Introduction to Programming with Java. I prepare and continuously improve lectures, practical exercises, laboratory activities, assignments, and examinations, combining theoretical instruction with hands-on programming practice. I assess student progress through coursework and examinations and provide constructive feedback to support their academic and technical development.
+I teach Operating Systems (example code: [Turkish](https://github.com/sercankulcu/operating-systems-java), [English](https://github.com/sercankulcu/operating-systems-java-en); labs in C: [Turkish](https://github.com/sercankulcu/operating-systems-labs), [English](https://github.com/sercankulcu/operating-systems-labs-en)), Data Structures and Algorithms (in Java: [Turkish](https://github.com/sercankulcu/data-structures-java), [English](https://github.com/sercankulcu/data-structures-java-en); in C: [Turkish](https://github.com/sercankulcu/data-structures-and-algorithms-c), [English](https://github.com/sercankulcu/data-structures-and-algorithms-c-en); algorithms: [Turkish](https://github.com/sercankulcu/algorithms-java), [English](https://github.com/sercankulcu/algorithms-java-en)), and Introduction to Programming with Java ([Turkish](https://github.com/sercankulcu/computer-programming-java), [English](https://github.com/sercankulcu/computer-programming-java-en)). I have also prepared the courses Object-Oriented Programming with Java ([Turkish](https://github.com/sercankulcu/object-oriented-programming-java), [English](https://github.com/sercankulcu/object-oriented-programming-java-en)), Advanced Algorithms ([Turkish](https://github.com/sercankulcu/advanced-algorithms-java), [English](https://github.com/sercankulcu/advanced-algorithms-java-en)), Microprocessors with 8086 assembly ([Turkish](https://github.com/sercankulcu/microprocessors-8086), [English](https://github.com/sercankulcu/microprocessors-8086-en)), Algorithmic Game Theory with Python ([Turkish](https://github.com/sercankulcu/algorithmic-game-theory-python), [English](https://github.com/sercankulcu/algorithmic-game-theory-python-en)), and Programming with C ([every program of the 56 weeks](https://github.com/sercankulcu/programming-with-c)). The example code of every course is in Turkish and English editions and is built and tested automatically on every change. I prepare and continuously improve lectures, practical exercises, laboratory activities, assignments, and examinations, combining theoretical instruction with hands-on programming practice. I assess student progress through coursework and examinations and provide constructive feedback to support their academic and technical development.
 
 ### <img src="/images/logo-giresun-144.webp" alt="GRU" width="72" height="72" loading="lazy" decoding="async"> 2015-2023: Teaching Assistant, Giresun University
 I taught and developed course materials for Object-Oriented Programming with Java, Professional Mathematics, and Professional English. My responsibilities included conducting tutorials and laboratory sessions, preparing exercises and assessments, evaluating student performance, and providing guidance and feedback to strengthen students' understanding and academic progress.
@@ -52,33 +52,10 @@ During my undergraduate studies, I completed several software and systems projec
 * **Low-power wireless networks and IoT** — the IETF 6TiSCH protocol, steerable smart antennas, scheduling and routing.
 * **Embedded and real-time systems** — avionics software, simulation, and resource-constrained platforms.
 
-## Code on GitHub
-
-All repositories are at [github.com/sercankulcu](https://github.com/sercankulcu). The course code is built and tested automatically on every change.
-
-**Research code**
-
-* [SAHI-Colony-Counting](https://github.com/sercankulcu/SAHI-Colony-Counting) — counting bacterial colonies on full-resolution Petri dish images with tiled YOLO training and SAHI inference (Scientific Reports, 2026).
-* [Fine-Grained-Hazelnut-Classification](https://github.com/sercankulcu/Fine-Grained-Hazelnut-Classification) — Turkish hazelnut cultivar classification with handcrafted features, classical ensembles, CNNs and YOLO classifiers, with attention-map visualization.
-
-**Course code** — the examples of each course as small runnable programs, in Turkish and English editions
-
-* Computer Fundamentals and Introduction to Programming (Java) — [Turkish](https://github.com/sercankulcu/computer-programming-java), [English](https://github.com/sercankulcu/computer-programming-java-en)
-* Object-Oriented Programming with Java — [Turkish](https://github.com/sercankulcu/object-oriented-programming-java), [English](https://github.com/sercankulcu/object-oriented-programming-java-en)
-* Data Structures (Java) — [Turkish](https://github.com/sercankulcu/data-structures-java), [English](https://github.com/sercankulcu/data-structures-java-en)
-* Data Structures and Algorithms with C — [Turkish](https://github.com/sercankulcu/data-structures-and-algorithms-c), [English](https://github.com/sercankulcu/data-structures-and-algorithms-c-en)
-* Algorithms (Java) — [Turkish](https://github.com/sercankulcu/algorithms-java), [English](https://github.com/sercankulcu/algorithms-java-en)
-* Advanced Algorithms (Java) — [Turkish](https://github.com/sercankulcu/advanced-algorithms-java), [English](https://github.com/sercankulcu/advanced-algorithms-java-en)
-* Operating Systems (Java and C) — [Turkish](https://github.com/sercankulcu/operating-systems-java), [English](https://github.com/sercankulcu/operating-systems-java-en); labs in C: [Turkish](https://github.com/sercankulcu/operating-systems-labs), [English](https://github.com/sercankulcu/operating-systems-labs-en)
-* Microprocessors (8086 assembly) — [Turkish](https://github.com/sercankulcu/microprocessors-8086), [English](https://github.com/sercankulcu/microprocessors-8086-en)
-* Algorithmic Game Theory (Python) — [Turkish](https://github.com/sercankulcu/algorithmic-game-theory-python), [English](https://github.com/sercankulcu/algorithmic-game-theory-python-en)
-* Programming with C — [every program of the 56 weeks](https://github.com/sercankulcu/programming-with-c)
-
-**Other projects**
+## Other Projects
 
 * [This website](https://github.com/sercankulcu/sercankulcu.github.io) — course notes, slides, textbooks and free browser tools and games, built with Jekyll; the PDFs are in [courses-pdfs](https://github.com/sercankulcu/courses-pdfs).
 * [DorukDayım](https://github.com/sercankulcu/web-apps) — Turkish browser games for word, logic and skill practice ([play](https://dorukdayim.netlify.app)).
-* [five-java-questions](https://github.com/sercankulcu/five-java-questions) — five short Java questions from a 2016 exam as runnable programs, with the answer and the trap in each.
 
 ## Skills
 
