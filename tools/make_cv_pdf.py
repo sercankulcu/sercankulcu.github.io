@@ -59,7 +59,8 @@ SUMMARY = ('Assistant Professor of Computer Engineering with professional softwa
 
 EXPERIENCE = [
     ('Assistant Professor, Giresun University', '2023 – Present',
-     'Teach Operating Systems, Data Structures and Algorithms, and Introduction to Programming with Java. '
+     'Teach Operating Systems, Data Structures and Algorithms, Microprocessors, Algorithmic Game Theory, '
+     'Object-Oriented Programming with Java, and Introduction to Programming with Java. '
      'Prepare and continuously improve lectures, practical exercises, laboratory activities, assignments and '
      'examinations, combining theoretical instruction with hands-on programming practice. Assess student '
      'progress through coursework and examinations and provide constructive feedback.'),
