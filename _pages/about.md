@@ -62,7 +62,7 @@ I built this website to encourage students to create similar materials of their 
 
 **Explore the site**
 
-[📚 Teaching](/teaching/) · [🛠️ Apps](/apps/) · [🎮 Games](/games/) · [🎨 Art](/art/) · [💻 Posts](/posts/) · [💭 Thoughts](/thoughts/) · [🎬 Fun](/fun/) · [📜 Poems](/poems/) · [🕰️ Memory](/memory/) · [🌍 Humanity](/humanity/) · [🌿 Nature](/nature/) · [✏️ Pencils](/pencils/) · [🔖 Bookmarks](/bookmarks/)
+[📚 Teaching](/teaching/) · [🛠️ Apps](/apps/) · [🎮 Games](/games/) · [🎨 Art](/art/) · [💻 Posts](/posts/) · [💭 Thoughts](/thoughts/) · [🎬 Fun](/fun/) · [📜 Poems](/poems/) · [🕰️ Memory](/memory/) · [🌍 Humanity](/humanity/) · [🌿 Nature](/nature/) · [✏️ Pencils](/pencils/)
 
 **Note:** If you believe any content on this website infringes a license or copyright, please contact me. I will review and remove the material promptly if necessary.
 
