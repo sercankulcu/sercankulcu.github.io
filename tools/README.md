@@ -309,18 +309,6 @@ Bir üreteci yeniden çalıştırınca fark çıkmamalıdır:
 git diff --stat files/
 ```
 
-## CV PDF
-
-```bash
-python tools/make_cv_pdf.py           # sayfayla denetler, sonra ../courses-pdfs/Sercan_Kulcu_CV.pdf yazar
-python tools/make_cv_pdf.py --check   # yalnız denetler
-```
-
-PDF `_pages/cv.md`'yi izler: araştırma ilgileri, diğer projeler, yetenekler ve "Last updated"
-tarihi sayfadan okunur. Deneyim ve eğitim metinleri betikte daha kısa hâlleriyle durur; denetim
-unvan, kurum, yıl ve verilen dersler sayfayla aynı değilse hata verir. `check_site.py` bu denetimi
-de çalıştırır.
-
 ## IndexNow (Bing, Yandex ve ötekilerine bildirim)
 
 ```bash

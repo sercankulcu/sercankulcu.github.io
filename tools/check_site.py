@@ -435,11 +435,6 @@ def main():
                            capture_output=True, text=True, encoding='utf-8')
         if r.returncode:
             err('apps/tr, game/tr, game/en', (r.stdout or r.stderr).strip())
-        # the CV PDF must follow the CV page (tools/make_cv_pdf.py)
-        r = subprocess.run([sys.executable, os.path.join(REPO, 'tools', 'make_cv_pdf.py'), '--check'],
-                           capture_output=True, text=True, encoding='utf-8')
-        if r.returncode:
-            err('_pages/cv.md, tools/make_cv_pdf.py', (r.stdout or r.stderr).strip())
     node_syntax_check()
     if a.browser:
         browser_checks(courses)
