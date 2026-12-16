@@ -50,13 +50,6 @@ game_genre: "Quiz"
   margin-bottom:12px;
 }
 
-.millionaire-intro {
-  margin:-4px 0 12px;
-  color:var(--global-text-color-light);
-  font-size:.9rem;
-  line-height:1.45;
-}
-
 .millionaire-title {
   margin:0;
   color:var(--global-text-color);
@@ -106,7 +99,7 @@ game_genre: "Quiz"
 /* The ten prize steps; the safe havens stand out, the current one is filled. */
 .millionaire-ladder {
   display:grid;
-  grid-template-columns:repeat(auto-fill,minmax(98px,1fr));
+  grid-template-columns:repeat(5,1fr);
   gap:5px;
   margin:10px 0 0;
   padding:0;
@@ -115,9 +108,12 @@ game_genre: "Quiz"
 
 .millionaire-step {
   display:flex;
-  justify-content:space-between;
-  gap:6px;
-  padding:5px 8px;
+  flex-direction:column;
+  align-items:center;
+  gap:1px;
+  padding:4px 2px;
+  text-align:center;
+  white-space:nowrap;
   border:1px solid var(--global-border-color);
   border-radius:9px;
   color:var(--global-text-color);
@@ -125,13 +121,13 @@ game_genre: "Quiz"
   opacity:.72;
 }
 
-.millionaire-step.safe { border-color:var(--mil-prize); border-width:2px; padding:4px 7px; font-weight:800; opacity:1; }
+.millionaire-step.safe { border-color:var(--mil-prize); border-width:2px; padding:3px 1px; font-weight:800; opacity:1; }
+.millionaire-step span:first-child { font-size:.66rem; opacity:.75; }
 .millionaire-step.passed { color:var(--mil-prize); opacity:1; }
 .millionaire-step.current { background:var(--mil-prize); border-color:var(--mil-prize); color:var(--global-bg-color,#fff); font-weight:800; opacity:1; }
 
-/* A prize like 1.000.000 is wider than the counters beside it. */
+/* The record is shown short (₺1 Milyon), but keep it on one line. */
 .millionaire-stat b.millionaire-record {
-  font-size:.92rem;
   white-space:nowrap;
 }
 
@@ -247,13 +243,18 @@ game_genre: "Quiz"
 .millionaire-new {
   width:100%;
   min-height:48px;
-  border:1px solid var(--global-border-color);
+  border:2px solid var(--mil-gold);
   border-radius:11px;
-  background:transparent;
+  background:rgba(224,173,47,.14);
   color:var(--global-text-color);
   font-weight:800;
   cursor:pointer;
+  box-shadow:0 2px 0 rgba(0,0,0,.12);
 }
+
+.millionaire-new::before { content:"↻ "; }
+.millionaire-new:hover { background:rgba(224,173,47,.26); }
+.millionaire-new:active { transform:translateY(1px); box-shadow:none; }
 
 .millionaire-new.is-primary {
   border-color:var(--mil-gold);
@@ -340,7 +341,6 @@ game_genre: "Quiz"
       <button class="millionaire-icon mil-help-btn" id="millionaire-help" type="button" aria-haspopup="dialog" aria-controls="millionaire-help-dialog" aria-label="Nasıl oynanır" data-i18n-attr="aria-label:howTo">?</button>
     </div>
   </header>
-  <p class="millionaire-intro" data-i18n="intro">Kim Milyoner Olmak İster? tarzı bir bilgi yarışması: 10 soru, 3 joker ve iki garanti basamağı.</p>
 
   <div class="millionaire-prize"><span id="millionaire-prize" data-i18n="current" data-i18n-vars="prize=₺0">Şu anki ödül: ₺0</span><span class="millionaire-next-prize" id="millionaire-next-prize"></span></div>
 
@@ -460,8 +460,7 @@ game_genre: "Quiz"
       phoneSays: "Arkadaşınız {letter} şıkkını öneriyor: {answer}",
       share: "%{n}",
       noBank: "Soru bankası yüklenemedi.", reload: "Sayfayı yenilemeyi deneyin.",
-      loading: "Sorular yükleniyor…",
-      intro: "Kim Milyoner Olmak İster? tarzı bir bilgi yarışması: 10 soru, 3 joker ve iki garanti basamağı."
+      loading: "Sorular yükleniyor…"
     },
     en: {
       title: "Millionaire", howTo: "How to play", close: "Close",
@@ -485,7 +484,6 @@ game_genre: "Quiz"
       share: "{n}%",
       noBank: "Couldn't load the questions.", reload: "Try reloading the page.",
       loading: "Loading questions…",
-      intro: "A quiz in the style of Who Wants to Be a Millionaire?: 10 questions, 3 lifelines and two safe havens.",
       helpBody: `
         <p>A quiz in the style of Who Wants to Be a Millionaire?: 10 questions · 10 prize steps · 3 lifelines. Prizes are in Turkish lira (₺).</p>
         <h3>The game</h3>
@@ -537,6 +535,14 @@ game_genre: "Quiz"
 
   const money = v => "₺" + v.toLocaleString(isEn() ? "en-US" : "tr-TR");
   const prizeAt = step => money(PRIZE_VALUES[step]);
+  /* Short form for the ladder and the record box: ₺7,5 Bin / ₺1 Milyon, ₺7.5K / ₺1M. */
+  const shortMoney = v => {
+    const en = isEn();
+    const num = n => n.toLocaleString(en ? "en-US" : "tr-TR", { maximumFractionDigits: 1 });
+    if (v >= 1000000) return "₺" + num(v / 1000000) + (en ? "M" : " Milyon");
+    if (v >= 1000) return "₺" + num(v / 1000) + (en ? "K" : " Bin");
+    return "₺" + num(v);
+  };
 
   let gameQuestions = [];
   /* The pause before the next question; a new game cancels it so the old
@@ -601,7 +607,8 @@ game_genre: "Quiz"
       const no = document.createElement("span");
       no.textContent = String(step + 1);
       const amount = document.createElement("span");
-      amount.textContent = money(value);
+      amount.textContent = shortMoney(value);
+      amount.title = money(value);
       item.append(no, amount);
       ladderEl.appendChild(item);
     });
@@ -621,7 +628,7 @@ game_genre: "Quiz"
     stats.played += 1;
     if (isNewBest) stats.level = level;
     saveStats();
-    recordEl.textContent = prizeFor(stats.level);
+    recordEl.textContent = stats.level === 0 ? shortMoney(0) : shortMoney(PRIZE_VALUES[stats.level - 1]);
     return isNewBest ? ["newBest"] : ["record"];
   }
 
@@ -991,7 +998,7 @@ game_genre: "Quiz"
   function relabel() {
     labelLifelines();
     labelSound();
-    recordEl.textContent = prizeFor(stats.level);
+    recordEl.textContent = stats.level === 0 ? shortMoney(0) : shortMoney(PRIZE_VALUES[stats.level - 1]);
     if (!started) return;
     drawPrize();
     drawLadder();
