@@ -56,7 +56,7 @@ Derste gerçekten kullanılan matematik, oyun örnekleri üzerinden yeniden ele 
 Stratejik etkileşimden önce tek bir karar verici incelenir. Beklenen fayda ve von Neumann–Morgenstern aksiyomları, fayda ölçeğinin hangi dönüşümlere kadar tek olduğu, Allais ve Ellsberg paradoksları, risk tutumları ve kesinlik eşdeğeri, belirsizlik altında karar ölçütleri, Bayesçi karar, karar ağaçlarında geriye doğru çıkarım ve bilginin değeri bu bölümün konularıdır.
 
 - [🖼️ Sunum](/files/agt/sunumlar/Bolum_01_Karar_Kurami.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/agt/pdf/Bolum_01_Karar_Kurami.pdf) · [📖 Ders notu](/files/agt/notlar/Bolum_01_Karar_Kurami_Ders_Notu.html) · [📝 Sorular](/files/agt/sunumlar/Bolum_01_Karar_Kurami_Calisma_Sorulari.html) · [💻 Kod (Python)](https://github.com/sercankulcu/algorithmic-game-theory-python/tree/main/Bolum01) · [▶️ Video](https://youtu.be/_UcwaUboiXg)
-- 🕹️ **Oyunlar ve simülatörler:** [Bayesçi Karar Laboratuvarı](/files/agt/sunumlar/Bolum_01_Bayesian-Decision-Lab.html) · [Blackjack Karar Laboratuvarı](/files/agt/sunumlar/Bolum_01_Blackjack.html) · [Poker Oyunu](/files/agt/sunumlar/Bolum_01_Poker.html) · [Tavla YZ](/files/agt/sunumlar/Bolum_01_Backgammon.html) · [Mayın Tarlası](/files/agt/sunumlar/Bolum_01_Minesweeper.html) · [Pişti](/files/agt/sunumlar/Bolum_01_Pisti.html) · [Hokm](/files/agt/sunumlar/Bolum_01_Hokm.html) · [Okey](/files/agt/sunumlar/Bolum_01_Okey.html)
+- 🕹️ **Oyunlar ve simülatörler:** [Bayesçi Karar Laboratuvarı](/files/agt/sunumlar/Bolum_01_Bayesian-Decision-Lab.html) · [Blackjack Karar Laboratuvarı](/files/agt/sunumlar/Bolum_01_Blackjack.html) · [Poker](/files/agt/sunumlar/Bolum_01_Poker.html) · [Tavla](/files/agt/sunumlar/Bolum_01_Backgammon.html) · [Mayın Tarlası](/files/agt/sunumlar/Bolum_01_Minesweeper.html) · [Pişti](/files/agt/sunumlar/Bolum_01_Pisti.html) · [Hokm](/files/agt/sunumlar/Bolum_01_Hokm.html) · [Okey](/files/agt/sunumlar/Bolum_01_Okey.html)
 
 ---
 
@@ -66,7 +66,7 @@ Bir oyunun ne olduğu ve nasıl yazıldığı: oyuncular, stratejiler, kazançla
 
 - **Oyunlar ve Temsiller** — [🖼️ Sunum](/files/agt/sunumlar/Bolum_02_Oyunlar_ve_Temsiller.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/agt/pdf/Bolum_02_Oyunlar_ve_Temsiller.pdf) · [📖 Ders notu](/files/agt/notlar/Bolum_02_Oyunlar_ve_Temsiller_Ders_Notu.html) · [📝 Sorular](/files/agt/sunumlar/Bolum_02_Oyunlar_ve_Temsiller_Calisma_Sorulari.html) · [💻 Kod (Python)](https://github.com/sercankulcu/algorithmic-game-theory-python/tree/main/Bolum02) · [▶️ Video](https://youtu.be/YvGWtfL17a4)
 - **Minimaks ve Alfa-Beta Budaması** — [🖼️ Sunum](/files/agt/sunumlar/Bolum_02_Minimaks_ve_Budama.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/agt/pdf/Bolum_02_Minimaks_ve_Budama.pdf) · [📝 Sorular](/files/agt/sunumlar/Bolum_02_Minimaks_ve_Budama_Calisma_Sorulari.html) · [💻 Kod (Python)](https://github.com/sercankulcu/algorithmic-game-theory-python/tree/main/Bolum02) · [▶️ Video](https://youtu.be/suz1OyO8DZI)
-- 🕹️ **Oyunlar ve simülatörler:** [2/3 Ortalaması Oyunu](/files/agt/sunumlar/Bolum_02_Guess_Average.html) · [Minimaks XOX](/files/agt/sunumlar/Bolum_02_TicTacToe.html) · [Nim](/files/agt/sunumlar/Bolum_02_Nim.html) · [21'i Söyleme](/files/agt/sunumlar/Bolum_02_Dont-Say-21.html) · [Dörtlü Bağla](/files/agt/sunumlar/Bolum_02_Connect-Four.html) · [Hex](/files/agt/sunumlar/Bolum_02_Hex.html) · [Othello](/files/agt/sunumlar/Bolum_02_Othello.html) · [Mangala](/files/agt/sunumlar/Bolum_02_Mangala.html) · [Satranç (YZ'ye karşı)](/files/agt/sunumlar/Bolum_02_Chess.html) · [Dama](/files/agt/sunumlar/Bolum_02_Checkers.html) · [Tilki ve Kazlar](/files/agt/sunumlar/Bolum_02_Fox-and-Geese.html) · [Dokuz Taş](/files/agt/sunumlar/Bolum_02_Nine-Mens-Morris.html)
+- 🕹️ **Oyunlar ve simülatörler:** [2/3 Ortalaması Oyunu](/files/agt/sunumlar/Bolum_02_Guess_Average.html) · [XOX](/files/agt/sunumlar/Bolum_02_TicTacToe.html) · [Nim](/files/agt/sunumlar/Bolum_02_Nim.html) · [21'i Söyleme](/files/agt/sunumlar/Bolum_02_Dont-Say-21.html) · [Dörtlü Bağla](/files/agt/sunumlar/Bolum_02_Connect-Four.html) · [Hex](/files/agt/sunumlar/Bolum_02_Hex.html) · [Othello](/files/agt/sunumlar/Bolum_02_Othello.html) · [Mangala](/files/agt/sunumlar/Bolum_02_Mangala.html) · [Satranç](/files/agt/sunumlar/Bolum_02_Chess.html) · [Dama](/files/agt/sunumlar/Bolum_02_Checkers.html) · [Tilki ve Kazlar](/files/agt/sunumlar/Bolum_02_Fox-and-Geese.html) · [Dokuz Taş](/files/agt/sunumlar/Bolum_02_Nine-Mens-Morris.html)
 
 ---
 
@@ -75,7 +75,7 @@ Bir oyunun ne olduğu ve nasıl yazıldığı: oyuncular, stratejiler, kazançla
 Nash dengesi, hiçbir oyuncunun tek başına sapmakla kazançlı çıkamadığı strateji profilidir. Bölümde en iyi tepki, Cournot ve Bertrand rekabeti, baskılanan stratejilerin art arda elenmesi, karışık strateji dengeleri ve kayıtsızlık ilkesi, Nash'in varlık teoremi, denge seçimi, korelasyonlu denge, sıfır toplamlı oyunlarda minimaks, güvenlik oyunları ve denge hesaplamanın PPAD karmaşıklığı ele alınır.
 
 - [🖼️ Sunum](/files/agt/sunumlar/Bolum_03_Nash_Dengesi.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/agt/pdf/Bolum_03_Nash_Dengesi.pdf) · [📖 Ders notu](/files/agt/notlar/Bolum_03_Nash_Dengesi_Ders_Notu.html) · [📝 Sorular](/files/agt/sunumlar/Bolum_03_Nash_Dengesi_Calisma_Sorulari.html) · [💻 Kod (Python)](https://github.com/sercankulcu/algorithmic-game-theory-python/tree/main/Bolum03) · [▶️ Video](https://youtu.be/CR-uC9iMgCk)
-- 🕹️ **Oyunlar ve simülatörler:** [Mahkûmun İkilemi Simülatörü](/files/agt/sunumlar/Bolum_03_Prisoners_Dilemma.html) · [Matris Oyunu ve Nash Dengesi Laboratuvarı](/files/agt/sunumlar/Bolum_03_Matrix-Nash.html) · [Taş Kağıt Makas](/files/agt/sunumlar/Bolum_03_Rock_Scissors_Paper.html) · [Albay Blotto](/files/agt/sunumlar/Bolum_03_Colonel-Blotto.html)
+- 🕹️ **Oyunlar ve simülatörler:** [Mahkûmun İkilemi](/files/agt/sunumlar/Bolum_03_Prisoners_Dilemma.html) · [Matris Oyunu ve Nash Dengesi](/files/agt/sunumlar/Bolum_03_Matrix-Nash.html) · [Taş Kağıt Makas](/files/agt/sunumlar/Bolum_03_Rock_Scissors_Paper.html) · [Albay Blotto](/files/agt/sunumlar/Bolum_03_Colonel-Blotto.html)
 
 ---
 
@@ -95,7 +95,7 @@ Mekanizma tasarımı soruyu tersine çevirir: Hedef belli olduğunda, kendi çı
 Açık artırmalar, malların dağıtılmasında ve fiyatların belirlenmesinde en yaygın kullanılan mekanizmalardır. Dört temel biçim (İngiliz, Hollanda, birinci fiyat ve ikinci fiyat kapalı zarf), denge teklif stratejileri, gelir eşdeğerliği ve bilginin rolü, alıcıların da satıcıların da teklif verdiği çift taraflı açık artırma piyasaları.
 
 - [🖼️ Sunum](/files/agt/sunumlar/Bolum_05_Acik_Artirmalar.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/agt/pdf/Bolum_05_Acik_Artirmalar.pdf) · [📖 Ders notu](/files/agt/notlar/Bolum_05_Acik_Artirmalar_Ders_Notu.html) · [📝 Sorular](/files/agt/sunumlar/Bolum_05_Acik_Artirmalar_Calisma_Sorulari.html) · [💻 Kod (Python)](https://github.com/sercankulcu/algorithmic-game-theory-python/tree/main/Bolum05) · [▶️ Video](https://youtu.be/9HXU-iYPIpU)
-- 🕹️ **Oyunlar ve simülatörler:** [Monopoly (isteğe bağlı)](/files/agt/sunumlar/Bolum_05_Monopoly.html)
+- 🕹️ **Oyunlar ve simülatörler:** [Monopoly](/files/agt/sunumlar/Bolum_05_Monopoly.html)
 
 ---
 
@@ -169,7 +169,7 @@ Gerçek insanlar rasyonel modelden sapar; gruplar da tek tek bireylerin karşıl
 Deneyimden öğrenen ajanlar dengeye nasıl ulaşır, ya da neden ulaşamaz? En iyi tepki dinamiği, kurgusal oyun, pişmanlık ve çarpımsal ağırlıklar, çok kollu haydut problemleri (ε-açgözlü ve UCB), replikatör dinamiği ve tekrarlanan Mahkûmun İkilemi.
 
 - [🖼️ Sunum](/files/agt/sunumlar/Bolum_13_Ogrenme_ve_Adaptasyon.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/agt/pdf/Bolum_13_Ogrenme_ve_Adaptasyon.pdf) · [📖 Ders notu](/files/agt/notlar/Bolum_13_Ogrenme_ve_Adaptasyon_Ders_Notu.html) · [📝 Sorular](/files/agt/sunumlar/Bolum_13_Ogrenme_ve_Adaptasyon_Calisma_Sorulari.html) · [💻 Kod (Python)](https://github.com/sercankulcu/algorithmic-game-theory-python/tree/main/Bolum13) · [▶️ Video](https://youtu.be/0hFMF78eC3Y)
-- 🕹️ **Oyunlar ve simülatörler:** [Çok Kollu Haydut Öğrenme Oyunu](/files/agt/sunumlar/Bolum_13_Multi-Armed-Bandit.html) · [Tekrarlanan Mahkûmun İkilemi Turnuvası](/files/agt/sunumlar/Bolum_13_Repeated-Prisoners-Dilemma-Tournament.html) · [Replikatör Dinamiği ve Evrimsel Oyun Laboratuvarı](/files/agt/sunumlar/Bolum_13_Replicator-Dynamics.html)
+- 🕹️ **Oyunlar ve simülatörler:** [Çok Kollu Haydut](/files/agt/sunumlar/Bolum_13_Multi-Armed-Bandit.html) · [Tekrarlanan Mahkûmun İkilemi Turnuvası](/files/agt/sunumlar/Bolum_13_Repeated-Prisoners-Dilemma-Tournament.html) · [Replikatör Dinamiği](/files/agt/sunumlar/Bolum_13_Replicator-Dynamics.html)
 
 ---
 
@@ -178,7 +178,7 @@ Deneyimden öğrenen ajanlar dengeye nasıl ulaşır, ya da neden ulaşamaz? En 
 Alanın sınırındaki açık problemler: yapay zekâ ajanları ve algoritmik danışıklılık, veriden öğrenilen mekanizmalar ve örneklem karmaşıklıkları, diferansiyel mahremiyet, blokzincirlerde işlem ücreti mekanizmaları ve MEV. Bölüm, dersin genel haritasıyla kapanır.
 
 - [🖼️ Sunum](/files/agt/sunumlar/Bolum_14_Gelecek_Yonelimler.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/agt/pdf/Bolum_14_Gelecek_Yonelimler.pdf) · [📖 Ders notu](/files/agt/notlar/Bolum_14_Gelecek_Yonelimler_Ders_Notu.html) · [📝 Sorular](/files/agt/sunumlar/Bolum_14_Gelecek_Yonelimler_Calisma_Sorulari.html) · [💻 Kod (Python)](https://github.com/sercankulcu/algorithmic-game-theory-python/tree/main/Bolum14) · [▶️ Video](https://youtu.be/PmDb6NPg3pc)
-- 🕹️ **Oyunlar ve simülatörler:** [YZ Ajanı Strateji Turnuvası](/files/agt/sunumlar/Bolum_14_Ai-Agent-Strategy-Tournament.html) · [Age of Çotanak (isteğe bağlı)](/files/agt/sunumlar/Bolum_14_Age-of-Cotanak.html)
+- 🕹️ **Oyunlar ve simülatörler:** [YZ Ajanı Turnuvası](/files/agt/sunumlar/Bolum_14_Ai-Agent-Strategy-Tournament.html) · [Age of Çotanak](/files/agt/sunumlar/Bolum_14_Age-of-Cotanak.html)
 
 </div>
 
@@ -218,7 +218,7 @@ This chapter reviews the mathematics the course actually uses, always through sm
 Before turning to strategic interaction, we study a single decision maker. Topics include expected utility and the von Neumann–Morgenstern axioms, the transformations under which a utility scale is unique, and the Allais and Ellsberg paradoxes. The chapter continues with risk attitudes and certainty equivalents, decision criteria under uncertainty, Bayesian decision making, backward induction in decision trees and the value of information.
 
 - [🖼️ Slides](/files/agt/slides/Chapter_01_Decision_Theory.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/agt/pdf/Chapter_01_Decision_Theory.pdf) · [📖 Notes](/files/agt/notes/Chapter_01_Decision_Theory_Lecture_Notes.html) · [📝 Questions](/files/agt/slides/Chapter_01_Decision_Theory_Study_Questions.html) · [💻 Code (Python)](https://github.com/sercankulcu/algorithmic-game-theory-python-en/tree/main/Chapter01)
-- 🕹️ **Games and simulators:** [Bayesian Decision Lab](/files/agt/slides/Chapter_01_Bayesian-Decision-Lab.html) · [Blackjack Decision Lab](/files/agt/slides/Chapter_01_Blackjack.html) · [Poker](/files/agt/slides/Chapter_01_Poker.html) · [Backgammon AI](/files/agt/slides/Chapter_01_Backgammon.html) · [Minesweeper](/files/agt/slides/Chapter_01_Minesweeper.html) · [Pisti](/files/agt/slides/Chapter_01_Pisti.html) · [Hokm](/files/agt/slides/Chapter_01_Hokm.html) · [Okey](/files/agt/slides/Chapter_01_Okey.html)
+- 🕹️ **Games and simulators:** [Bayesian Decision Lab](/files/agt/slides/Chapter_01_Bayesian-Decision-Lab.html) · [Blackjack Decision Lab](/files/agt/slides/Chapter_01_Blackjack.html) · [Poker](/files/agt/slides/Chapter_01_Poker.html) · [Backgammon](/files/agt/slides/Chapter_01_Backgammon.html) · [Minesweeper](/files/agt/slides/Chapter_01_Minesweeper.html) · [Pisti](/files/agt/slides/Chapter_01_Pisti.html) · [Hokm](/files/agt/slides/Chapter_01_Hokm.html) · [Okey](/files/agt/slides/Chapter_01_Okey.html)
 
 ---
 
@@ -228,7 +228,7 @@ This chapter defines what a game is and how to write one down: players, strategi
 
 - **Games and Representations** — [🖼️ Slides](/files/agt/slides/Chapter_02_Games_and_Representations.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/agt/pdf/Chapter_02_Games_and_Representations.pdf) · [📖 Notes](/files/agt/notes/Chapter_02_Games_and_Representations_Lecture_Notes.html) · [📝 Questions](/files/agt/slides/Chapter_02_Games_and_Representations_Study_Questions.html) · [💻 Code (Python)](https://github.com/sercankulcu/algorithmic-game-theory-python-en/tree/main/Chapter02)
 - **Minimax and Alpha-Beta Pruning** — [🖼️ Slides](/files/agt/slides/Chapter_02_Minimax_and_Alpha_Beta_Pruning.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/agt/pdf/Chapter_02_Minimax_and_Alpha_Beta_Pruning.pdf) · [📝 Questions](/files/agt/slides/Chapter_02_Minimax_and_Alpha_Beta_Pruning_Study_Questions.html) · [💻 Code (Python)](https://github.com/sercankulcu/algorithmic-game-theory-python-en/tree/main/Chapter02)
-- 🕹️ **Games and simulators:** [Guess 2/3 of the Average](/files/agt/slides/Chapter_02_Guess_Average.html) · [Minimax Tic-Tac-Toe](/files/agt/slides/Chapter_02_TicTacToe.html) · [Nim](/files/agt/slides/Chapter_02_Nim.html) · [Don't Say 21](/files/agt/slides/Chapter_02_Dont-Say-21.html) · [Connect Four](/files/agt/slides/Chapter_02_Connect-Four.html) · [Hex](/files/agt/slides/Chapter_02_Hex.html) · [Othello](/files/agt/slides/Chapter_02_Othello.html) · [Mangala](/files/agt/slides/Chapter_02_Mangala.html) · [Chess (vs. AI)](/files/agt/slides/Chapter_02_Chess.html) · [Checkers](/files/agt/slides/Chapter_02_Checkers.html) · [Fox and Geese](/files/agt/slides/Chapter_02_Fox-and-Geese.html) · [Nine Men's Morris](/files/agt/slides/Chapter_02_Nine-Mens-Morris.html)
+- 🕹️ **Games and simulators:** [Guess 2/3 of the Average](/files/agt/slides/Chapter_02_Guess_Average.html) · [Tic-Tac-Toe](/files/agt/slides/Chapter_02_TicTacToe.html) · [Nim](/files/agt/slides/Chapter_02_Nim.html) · [Don't Say 21](/files/agt/slides/Chapter_02_Dont-Say-21.html) · [Connect Four](/files/agt/slides/Chapter_02_Connect-Four.html) · [Hex](/files/agt/slides/Chapter_02_Hex.html) · [Othello](/files/agt/slides/Chapter_02_Othello.html) · [Mangala](/files/agt/slides/Chapter_02_Mangala.html) · [Chess](/files/agt/slides/Chapter_02_Chess.html) · [Checkers](/files/agt/slides/Chapter_02_Checkers.html) · [Fox and Geese](/files/agt/slides/Chapter_02_Fox-and-Geese.html) · [Nine Men's Morris](/files/agt/slides/Chapter_02_Nine-Mens-Morris.html)
 
 ---
 
@@ -237,7 +237,7 @@ This chapter defines what a game is and how to write one down: players, strategi
 A Nash equilibrium is a strategy profile from which no player can gain by deviating alone. The chapter develops best responses, Cournot and Bertrand competition, iterated elimination of dominated strategies, and mixed-strategy equilibria with the indifference principle. It then covers Nash's existence theorem, equilibrium selection, correlated equilibrium, minimax in zero-sum games, security games and the PPAD complexity of computing an equilibrium.
 
 - [🖼️ Slides](/files/agt/slides/Chapter_03_Nash_Equilibrium.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/agt/pdf/Chapter_03_Nash_Equilibrium.pdf) · [📖 Notes](/files/agt/notes/Chapter_03_Nash_Equilibrium_Lecture_Notes.html) · [📝 Questions](/files/agt/slides/Chapter_03_Nash_Equilibrium_Study_Questions.html) · [💻 Code (Python)](https://github.com/sercankulcu/algorithmic-game-theory-python-en/tree/main/Chapter03)
-- 🕹️ **Games and simulators:** [Prisoner's Dilemma Simulator](/files/agt/slides/Chapter_03_Prisoners_Dilemma.html) · [Matrix Game and Nash Equilibrium Lab](/files/agt/slides/Chapter_03_Matrix-Nash.html) · [Rock Paper Scissors](/files/agt/slides/Chapter_03_Rock_Scissors_Paper.html) · [Colonel Blotto](/files/agt/slides/Chapter_03_Colonel-Blotto.html)
+- 🕹️ **Games and simulators:** [Prisoner's Dilemma](/files/agt/slides/Chapter_03_Prisoners_Dilemma.html) · [Matrix Game and Nash Equilibrium](/files/agt/slides/Chapter_03_Matrix-Nash.html) · [Rock Paper Scissors](/files/agt/slides/Chapter_03_Rock_Scissors_Paper.html) · [Colonel Blotto](/files/agt/slides/Chapter_03_Colonel-Blotto.html)
 
 ---
 
@@ -331,7 +331,7 @@ Real people depart from the rational model, and groups face dilemmas that no sin
 How do agents that learn from experience reach an equilibrium, and why do they sometimes fail to? The chapter studies best-response dynamics, fictitious play, regret and multiplicative weights. It continues with multi-armed bandit problems (epsilon-greedy and UCB), replicator dynamics and the repeated Prisoner's Dilemma.
 
 - [🖼️ Slides](/files/agt/slides/Chapter_13_Learning_and_Adaptation.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/agt/pdf/Chapter_13_Learning_and_Adaptation.pdf) · [📖 Notes](/files/agt/notes/Chapter_13_Learning_and_Adaptation_Lecture_Notes.html) · [📝 Questions](/files/agt/slides/Chapter_13_Learning_and_Adaptation_Study_Questions.html) · [💻 Code (Python)](https://github.com/sercankulcu/algorithmic-game-theory-python-en/tree/main/Chapter13)
-- 🕹️ **Games and simulators:** [Multi-Armed Bandit](/files/agt/slides/Chapter_13_Multi-Armed-Bandit.html) · [Repeated Prisoner’s Dilemma Tournament](/files/agt/slides/Chapter_13_Repeated-Prisoners-Dilemma-Tournament.html) · [Replicator Dynamics](/files/agt/slides/Chapter_13_Replicator-Dynamics.html)
+- 🕹️ **Games and simulators:** [Multi-Armed Bandit](/files/agt/slides/Chapter_13_Multi-Armed-Bandit.html) · [Repeated Prisoner's Dilemma Tournament](/files/agt/slides/Chapter_13_Repeated-Prisoners-Dilemma-Tournament.html) · [Replicator Dynamics](/files/agt/slides/Chapter_13_Replicator-Dynamics.html)
 
 ---
 
@@ -340,6 +340,6 @@ How do agents that learn from experience reach an equilibrium, and why do they s
 The final chapter surveys open problems at the frontier of the field: AI agents and algorithmic collusion, mechanisms learned from data and their sample complexity, and differential privacy. It also covers transaction-fee mechanisms on blockchains and MEV. The course closes with an overall map that ties its topics together.
 
 - [🖼️ Slides](/files/agt/slides/Chapter_14_Future_Directions.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/agt/pdf/Chapter_14_Future_Directions.pdf) · [📖 Notes](/files/agt/notes/Chapter_14_Future_Directions_Lecture_Notes.html) · [📝 Questions](/files/agt/slides/Chapter_14_Future_Directions_Study_Questions.html) · [💻 Code (Python)](https://github.com/sercankulcu/algorithmic-game-theory-python-en/tree/main/Chapter14)
-- 🕹️ **Games and simulators:** [AI Agent Strategy Tournament](/files/agt/slides/Chapter_14_Ai-Agent-Strategy-Tournament.html) · [Age of Cotanak](/files/agt/slides/Chapter_14_Age-of-Cotanak.html)
+- 🕹️ **Games and simulators:** [AI Agent Tournament](/files/agt/slides/Chapter_14_Ai-Agent-Strategy-Tournament.html) · [Age of Çotanak](/files/agt/slides/Chapter_14_Age-of-Cotanak.html)
 
 </div>

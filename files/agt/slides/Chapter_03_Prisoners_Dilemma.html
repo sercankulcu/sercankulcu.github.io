@@ -106,6 +106,22 @@ html[data-theme="dark"] #pd-quiz { --ds-good: #5ccf8c; --ds-bad: #f08a7e; }
 #pd-quiz .pd-fb b.no { color: var(--ds-bad); }
 #pd-quiz .pd-quiz-foot { display: flex; align-items: center; gap: 10px; margin: 0; font-weight: 700; }
 #pd-quiz .pd-quiz-foot button { min-height: 30px; padding: 0 12px; border: 1.5px solid var(--ds-link); border-radius: 999px; background: var(--ds-bg); color: var(--ds-link); font: inherit; font-size: 14px; }
+#pd-help{width:min(820px,calc(100vw - 32px));max-height:min(660px,calc(100vh - 32px))}
+#pd-help .pdh-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px;padding:0 0 8px;border-bottom:1.5px solid var(--ds-border)}
+#pd-help .pdh-tabs button{min-height:30px;padding:0 12px;border:1.5px solid var(--ds-border);border-radius:999px;background:var(--ds-bg);color:var(--ds-text);font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
+#pd-help .pdh-tabs button[aria-selected="true"]{background:var(--ds-link);border-color:var(--ds-link);color:#fff}
+html[data-theme="dark"] #pd-help .pdh-tabs button[aria-selected="true"]{color:#111827}
+#pd-help pre{margin:4px 0 10px;padding:8px 10px;border:1.5px solid var(--ds-border);border-radius:8px;background:var(--ds-surface-strong);font-size:12.5px;line-height:1.45;overflow-x:auto}
+#pd-help code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+#pd-help p code,#pd-help li code,#pd-help td code{font-size:.92em}
+#pd-help .pdh-formula{margin:6px 0 10px;padding:6px 10px;border-left:4px solid var(--ds-link);background:var(--ds-surface-strong)}
+#pd-help .pdh-qa li{margin:0 0 8px}
+#pd-help .pdh-answer{margin:4px 0 0}
+#pd-help .pdh-answer summary{cursor:pointer;font-weight:700;color:var(--ds-link)}
+#pd-help .pdh-answer p{margin:4px 0 0;padding:6px 10px;border-left:4px solid var(--ds-link);background:var(--ds-surface-strong)}
+#pd-help table{width:100%;border-collapse:collapse;font-size:13.5px;margin:4px 0 10px}
+#pd-help th,#pd-help td{padding:4px 8px;border-bottom:1px solid var(--ds-border);text-align:left}
+#pd-help td.num,#pd-help th.num{text-align:right;font-variant-numeric:tabular-nums}
 </style>
 
 <div class="agt-prisoners-dilemma agt-oyun agt-oyun--stage" lang="en">
@@ -175,32 +191,176 @@ html[data-theme="dark"] #pd-quiz { --ds-good: #5ccf8c; --ds-bad: #f08a7e; }
 
 <dialog class="agt-oyun__dialog" id="pd-help">
 <button type="button" class="agt-oyun__close">Close</button>
+<div class="pdh-tabs" role="tablist"><button type="button" role="tab" aria-selected="true" data-tab="rules">Rules</button><button type="button" role="tab" aria-selected="false" data-tab="ai">How the computer decides</button><button type="button" role="tab" aria-selected="false" data-tab="code">Code</button><button type="button" role="tab" aria-selected="false" data-tab="class">Activities</button></div>
+<section class="pdh-tab" data-tab="rules" role="tabpanel">
 <h2>How to play</h2>
-<p>Sam and John are arrested and questioned separately. Each, without knowing the other's choice, either <b>stays silent</b> or <b>betrays</b> the other.</p>
+<p>Sam and John are arrested and questioned separately. Without knowing what the other has chosen, each one either <b>stays silent</b> or <b>betrays</b> the other.</p>
 <ul>
 <li>Both silent: one year each. Both betray: two years each.</li>
 <li>One betrays and the other stays silent: the betrayer goes free (0) and the silent one gets 3 years.</li>
 </ul>
-<p>In the two-player mode the first choice stays hidden ("locked") until the second player chooses; then both are revealed and the matching cell of the payoff matrix is highlighted. <b>Next round</b> plays again; years add up over the rounds. The computer can also play John.</p>
+<p>In the two-player mode the first choice stays hidden ("locked") until the second player chooses; then both are revealed and the matching cell of the payoff matrix is highlighted. <b>Next round</b> plays again; years add up over the rounds. The computer can also play John. <b>Reset</b> clears the totals and the history; changing John's mode also resets the game.</p>
 <h3>Sam's reasoning</h3>
 <ul>
 <li>If John stays silent: betraying gives Sam 0 years, silence gives 1 year. Betraying is better.</li>
 <li>If John betrays: betraying gives Sam 2 years, silence gives 3 years. Betraying is better.</li>
 </ul>
-<p><b>Conclusion:</b> betraying is a <b>dominant strategy</b> for Sam, and John reasons the same way. Although both would be better off at (Silent, Silent), (Betray, Betray) is the only Nash equilibrium. Individual rationality leads to a collectively worse outcome.</p>
+<p><b>Conclusion:</b> betraying is a <b>dominant strategy</b> for Sam, and John reasons the same way. Although both would be better off at (Silent, Silent), (Betray, Betray) is the only Nash equilibrium. What is best for each player on their own leads both of them to a worse outcome.</p>
 <h3>Computer strategies for John</h3>
 <ul>
 <li><b>Tit-for-Tat:</b> stays silent in round 1, then copies Sam's previous choice.</li>
 <li><b>Always betray / Always silent:</b> the same choice every round.</li>
-<li><b>Random:</b> each choice with probability 1/2.</li>
+<li><b>Random:</b> makes each choice with probability 1/2 in every round.</li>
 </ul>
 <p>In the repeated game, cooperation can be sustained by strategies such as Tit-for-Tat that reward cooperation and punish betrayal.</p>
-<h3>More</h3>
+</section>
+<section class="pdh-tab" data-tab="ai" role="tabpanel" hidden>
+<h3>John's four rules</h3>
+<p>When the computer plays John it does not search or calculate anything. It applies a fixed rule that depends on the mode (the <code>cpu</code> function):</p>
+<table>
+<thead><tr><th>Mode</th><th>John's choice</th><th>What it looks at</th></tr></thead>
+<tbody>
+<tr><td>Tit-for-Tat</td><td>Silent in round 1; after that, Sam's choice in the previous round</td><td>Only the last round of the history</td></tr>
+<tr><td>Always betray</td><td>Betray every round</td><td>Nothing</td></tr>
+<tr><td>Always silent</td><td>Silent every round</td><td>Nothing</td></tr>
+<tr><td>Random</td><td>Silent if <code>Math.random() &lt; 0.5</code>, otherwise betray; rounds are independent</td><td>Nothing</td></tr>
+</tbody>
+</table>
+<p>John's choice is computed at the moment Sam clicks. The rule never uses Sam's choice in the current round; Tit-for-Tat only reads the round before. Each round is therefore a simultaneous game.</p>
+<h3>Payoff matrix and dominant strategy</h3>
+<p>The numbers are years in prison, so fewer is better. Whatever John does, betraying gives Sam one year less (0 &lt; 1 and 2 &lt; 3). In a single round, betraying is a dominant strategy and (Betray, Betray) is the only Nash equilibrium. This also holds against Always betray and Random: against Random, staying silent costs on average 0.5 × 1 + 0.5 × 3 = 2 years and betraying 0.5 × 0 + 0.5 × 2 = 1 year.</p>
+<h3>Example: five rounds against Tit-for-Tat</h3>
+<p>The totals below come from running the page's code (the <code>YEARS</code> table and the <code>cpu</code> rule) for five rounds (S = silent, B = betray):</p>
+<table>
+<thead><tr><th>Sam plays</th><th>John plays</th><th class="num">Sam's years</th><th class="num">John's years</th></tr></thead>
+<tbody>
+<tr><td>S S S S S</td><td>S S S S S</td><td class="num">5</td><td class="num">5</td></tr>
+<tr><td>B B B B B</td><td>S B B B B</td><td class="num">8</td><td class="num">11</td></tr>
+<tr><td>S B B S S</td><td>S S B B S</td><td class="num">7</td><td class="num">7</td></tr>
+<tr><td>S S S S B</td><td>S S S S S</td><td class="num">4</td><td class="num">7</td></tr>
+</tbody>
+</table>
+<p>Betraying every round pays only in round 1 (0 years). In the next four rounds John betrays too and Sam gets 2 years each time, which is 3 years more in total than staying silent throughout. Because Tit-for-Tat punishes a betrayal in the following round, cooperating is in Sam's own interest in the repeated game.</p>
+<p>The last row shows the limit of this punishment. A betrayal in the final round goes unpunished because there is no next round, and Sam ends with 4 years instead of 5. If the number of rounds is known in advance, this argument can be applied from the last round backwards (backward induction), and it leads to betrayal in every round. On this page the number of rounds is not fixed; you decide when to stop.</p>
+<h3>What the page leaves out</h3>
 <ul>
-<li>Repeated game: <a href="Chapter_13_Repeated-Prisoners-Dilemma-Tournament.html">strategy tournament (Chapter 13 · Learning)</a>.</li>
-<li>Back to the slides: <a href="Chapter_02_Games_and_Representations.html">← Chapter 2 · Games and Representations</a>.</li>
+<li>John does not learn: his rule stays the same for the whole game and does not adapt to Sam's overall behavior.</li>
+<li>Choices are carried out without mistakes. In real relationships one misread move can lock Tit-for-Tat into a long chain of mutual punishment.</li>
+<li>The players cannot talk, make promises or leave the game.</li>
+<li>The payoffs are only years in prison; guilt, reputation and similar effects are not modeled.</li>
 </ul>
+<p>Related lecture: <a href="Chapter_03_Nash_Equilibrium.html">Chapter 3 · Nash Equilibrium</a> (dominant strategies, Nash equilibrium, Pareto efficiency).</p>
+</section>
+<section class="pdh-tab" data-tab="code" role="tabpanel" hidden>
+<p>This is the JavaScript that runs on this page, slightly shortened and with comments added. The behavior is the same.</p>
+<h3>1. The payoff table and John's rule: <code>cpu</code></h3>
+<pre><code>// 0 = silent, 1 = betray; YEARS[Sam][John] = [Sam's years, John's years]
+const YEARS = [[[1, 1], [3, 0]],     // Sam silent:  John silent / John betrays
+               [[0, 3], [2, 2]]];    // Sam betrays: John silent / John betrays
+
+function cpu() {                     // the computer's choice for John
+  const m = modeSelect.value;
+  if (m === 'alld') return 1;        // always betray
+  if (m === 'allc') return 0;        // always silent
+  if (m === 'rand') return Math.random() &lt; .5 ? 0 : 1;   // fifty-fifty
+  // Tit-for-Tat: silent in round 1, then Sam's previous choice
+  return hist.length ? hist[hist.length - 1][0] : 0;
+}</code></pre>
+<h3>2. One round: <code>pick</code> and <code>reveal</code></h3>
+<pre><code>function pick(p, c) {                // player p (0 = Sam, 1 = John) chose c
+  if (revealed || choice[p] !== null) return;
+  choice[p] = c;
+  // the computer chooses as soon as Sam does; it never uses Sam's current choice
+  if (modeSelect.value !== 'human') choice[1] = cpu();
+  if (choice[0] !== null &amp;&amp; choice[1] !== null) {
+    reveal();
+  } else {
+    setLocked(p, true);              // hide the first choice, wait for the other player
+    ...
+  }
+}
+
+function reveal() {
+  revealed = true;
+  const y = YEARS[choice[0]][choice[1]];
+  total[0] += y[0];                  // years add up over the rounds
+  total[1] += y[1];
+  hist.push([choice[0], choice[1]]); // Tit-for-Tat reads this in the next round
+  ...                                // show the choices and the matrix cell
+}</code></pre>
+<h3>The same idea in Python</h3>
+<p>First, <code>pure_nash</code> from Chapter 3 finds the only equilibrium of the matrix. Then <code>match</code> from Chapter 13, using this page's prison years, plays five rounds against Tit-for-Tat.</p>
+<pre><code>YEARS = [[(1, 1), (3, 0)],      # Sam silent:  John silent / John betrays
+         [(0, 3), (2, 2)]]      # Sam betrays: John silent / John betrays
+
+def pure_nash(U1, U2):
+    m, n, eq = len(U1), len(U1[0]), []
+    for i in range(m):
+        for j in range(n):
+            br1 = max(U1[k][j] for k in range(m))
+            br2 = max(U2[i][l] for l in range(n))
+            if U1[i][j] == br1 and U2[i][j] == br2:
+                eq.append((i, j))
+    return eq
+
+# payoff = minus the years, so that more is better
+U1 = [[-YEARS[i][j][0] for j in range(2)] for i in range(2)]
+U2 = [[-YEARS[i][j][1] for j in range(2)] for i in range(2)]
+print(pure_nash(U1, U2))        # [(1, 1)]: (Betray, Betray)
+
+tft = lambda me, opp: opp[-1] if opp else 0     # 0 = silent, 1 = betray
+def fixed(moves):               # Sam plays a list written in advance
+    return lambda me, opp: moves[len(me)]
+
+def match(s1, s2, T):           # total prison years of both players
+    h1, h2, y1, y2 = [], [], 0, 0
+    for t in range(T):
+        a, b = s1(h1, h2), s2(h2, h1)
+        u, v = YEARS[a][b]
+        h1.append(a); h2.append(b)
+        y1, y2 = y1 + u, y2 + v
+    return y1, y2
+
+for moves in ([0, 0, 0, 0, 0], [1, 1, 1, 1, 1], [0, 0, 0, 0, 1]):
+    print(moves, match(fixed(moves), tft, 5))
+# [0, 0, 0, 0, 0] (5, 5)
+# [1, 1, 1, 1, 1] (8, 11)
+# [0, 0, 0, 0, 1] (4, 7)</code></pre>
+</section>
+<section class="pdh-tab" data-tab="class" role="tabpanel" hidden>
+<h3>Try it yourself</h3>
+<ol>
+<li><b>Predict, then play.</b> Set John to <b>Tit-for-Tat</b>. Write down how many years you expect to get if you stay silent for five rounds, and if you betray for five rounds. Then play both sequences (press <b>Reset</b> in between) and compare.</li>
+<li><b>The last round.</b> Against Tit-for-Tat, stay silent for four rounds and betray in the fifth. Why is your total lower than when you stayed silent throughout? What would happen in a sixth round?</li>
+<li><b>A random opponent.</b> Set John to <b>Random</b> and play twenty rounds: ten always silent, ten always betraying. Note your years for each block of ten and compare them with the averages in the <b>How the computer decides</b> tab (2 and 1 years per round).</li>
+<li><b>With a friend.</b> Play ten rounds with someone in the <b>Second player</b> mode without agreeing on the number of rounds in advance. How long did cooperation last, who betrayed first, and what happened next?</li>
+</ol>
+<h3>Discussion questions</h3>
+<ul class="pdh-qa">
+<li>Against Tit-for-Tat, an always-betraying Sam ends every match with fewer years than John (8 against 11, for example). Tit-for-Tat never does better than its opponent in a single match. Why is it still considered a good strategy?
+<details class="pdh-answer"><summary>Answer</summary><p>A strategy is judged by the total years its own player receives; how many years the opponent gets does not enter that measure. Tit-for-Tat reaches (Silent, Silent) with a cooperative opponent and pays only 1 year per round. Against a betrayer it is exploited only in the first round, after which it betrays as well. In a tournament against many different opponents, these two properties add up to few years. The Chapter 13 tournament shows this with numbers.</p></details></li>
+<li>What should you expect if both players know that the game lasts exactly five rounds?
+<details class="pdh-answer"><summary>Answer</summary><p>In round 5 there is no next round, so there is no threat of punishment; that round is a one-shot game and both betray. Once this is known, cooperation in round 4 cannot be rewarded either, so both betray there too. The same argument goes back to round 1: backward induction gives betrayal in every round. In experiments, however, people often cooperate in the early rounds and start betraying near the end.</p></details></li>
+<li>If John plays <b>Always silent</b>, what is Sam's best response? What does this tell you about why Tit-for-Tat needs to punish?
+<details class="pdh-answer"><summary>Answer</summary><p>Betraying every round: Sam gets no years and John gets 3 years per round. A player who always stays silent never punishes betrayal, so he is easy to exploit. Tit-for-Tat also starts by cooperating, but it answers a betrayal in the next round, so betraying it does not pay off for Sam.</p></details></li>
+<li>Against a Random John, does it make sense for Sam to stay silent half of the time?
+<details class="pdh-answer"><summary>Answer</summary><p>No. Betraying is a dominant strategy, so it gives fewer years whatever John chooses, and John choosing at random does not change that. A Sam who always betrays gets 1 year per round on average; one who always stays silent gets 2. A Random John ignores the history, so he does not reward Sam's silence either.</p></details></li>
+</ul>
+<p>Related topics: <a href="Chapter_03_Nash_Equilibrium.html">Chapter 3 · Nash Equilibrium</a>, <a href="Chapter_02_Games_and_Representations.html">Chapter 2 · Games and Representations</a> (the Prisoner's Dilemma), <a href="Chapter_13_Repeated-Prisoners-Dilemma-Tournament.html">strategy tournament (Chapter 13 · Learning)</a>.</p>
+</section>
 </dialog>
+<script>
+(() => {
+  const dlg = document.getElementById('pd-help');
+  if (!dlg) return;
+  const btns = dlg.querySelectorAll('.pdh-tabs button');
+  btns.forEach(b => b.addEventListener('click', () => {
+    btns.forEach(x => x.setAttribute('aria-selected', String(x === b)));
+    dlg.querySelectorAll('.pdh-tab').forEach(p => { p.hidden = p.dataset.tab !== b.dataset.tab; });
+    dlg.scrollTop = 0;
+  }));
+})();
+</script>
 
 <dialog class="agt-oyun__dialog" id="pd-quiz">
 <button type="button" class="agt-oyun__close">Close</button>

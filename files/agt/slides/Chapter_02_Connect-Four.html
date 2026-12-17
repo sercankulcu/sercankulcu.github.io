@@ -262,9 +262,9 @@ html[data-theme="dark"] #c4-help .c4-tabs button[aria-selected="true"] { color: 
       <h3>Three levels, three different methods</h3>
       <ul>
         <li><b>First step at every level:</b> if Yellow can win at once, it plays that move. Nothing else is looked at.</li>
-        <li><b>Easy:</b> with no winning move, a random column.</li>
+        <li><b>Easy:</b> if there is no winning move, it plays a random column.</li>
         <li><b>Medium:</b> with no winning move it closes the column where Red would win at once; if there is none, it chooses among the "safe" columns that do not hand Red an immediate win (60% of the time the first, i.e. the one closest to the middle; 40% a random one). There is no search.</li>
-        <li><b>Hard:</b> the search below. There is no randomness: in the same position it always plays the same move.</li>
+        <li><b>Hard:</b> runs the search described below. There is no randomness: in the same position it always plays the same move.</li>
       </ul>
       <h3>Hard: what is searched, and why seven half-moves?</h3>
       <p>Yellow tries every column (1 half-move) and then looks 6 half-moves further ahead, at all possible moves of Red and Yellow in turn: 7 half-moves in total. There are at most 7 moves in each position, so the tree grows fast: 7<sup>6</sup> ≈ 118 thousand leaves for a single root move and about 800 thousand nodes for the whole position (measured after Red opens in the middle column: 800,477). Searching the whole game is impossible (about 4.5·10<sup>12</sup> possible positions). So the depth is limited, and positions at the limit are estimated by an <b>evaluation function</b>. A depth of 7 is a compromise between playing strength and response time; every extra layer multiplies the number of nodes by about 7 (less with pruning).</p>
@@ -276,7 +276,7 @@ html[data-theme="dark"] #c4-help .c4-tabs button[aria-selected="true"] { color: 
         <li>If depth is 0 the position is scored with <code>evaluate</code>.</li>
         <li>Otherwise, for every legal column: drop the disc, compute its value with <code>−negamax</code>, take the disc back. The best value is kept and <code>alpha</code> is updated; when <code>alpha ≥ beta</code> the remaining columns are skipped.</li>
       </ol>
-      <p>So values come from two different worlds: if |value| ≥ 1000 the search found a <b>forced win or loss</b> (within the horizon, with best play from both sides). Small values are only an <b>estimate</b>.</p>
+      <p>So there are two kinds of value: if |value| ≥ 1000 the search found a <b>forced win or loss</b> (within the horizon, with best play from both sides). Small values are only an <b>estimate</b>.</p>
       <h3>The evaluation function</h3>
       <p>It counts all lines of four cells on the board ("windows": 24 horizontal, 21 vertical, 24 diagonal, 69 in total) and the middle column. Let <i>p</i> be the side to move and <i>q</i> its opponent:</p>
       <table>
@@ -308,11 +308,11 @@ html[data-theme="dark"] #c4-help .c4-tabs button[aria-selected="true"] { color: 
         <tr><td><b>Total</b></td><td></td><td class="num"><b>0</b></td></tr>
       </table>
       <p>Now a case where the search sees a forced loss: Red played column 4, Yellow column 4 again, Red column 3. Red has two adjacent discs on the bottom row (columns 3 and 4), a Yellow disc sits on top, and it is Yellow's turn. The search returns: column 5 <b>+2</b>, column 2 <b>+1</b>, and every other column <b>−1004</b>. −1004 means "the opponent wins with its 2nd move": if Yellow plays anywhere else, Red plays column 2 or 5 and makes an open three on the bottom row; Yellow can close only one end and Red wins at the other. So only two columns (2 and 5) do not lose, and the AI picks column 5, the one with the larger value.</p>
-      <p>And one from the winning side: Red has two discs in column 1 and one in column 7, Yellow has columns 3 and 4 on the bottom row, and it is Yellow's turn. Column 5 has value <b>+1005</b> (1000 + 5): Yellow makes 3-4-5, columns 2 and 6 are both open, Red can close only one, and Yellow's 2nd move wins. The search finds this with only 8 nodes.</p>
+      <p>An example from the winning side: Red has two discs in column 1 and one in column 7, Yellow has columns 3 and 4 on the bottom row, and it is Yellow's turn. Column 5 has value <b>+1005</b> (1000 + 5): Yellow makes 3-4-5, columns 2 and 6 are both open, Red can close only one, and Yellow's 2nd move wins. The search finds this with only 8 nodes.</p>
       <h3>What does alpha-beta buy?</h3>
       <p>For Yellow's answer after Red opens in the middle column, the search examines about 15,800 nodes; without pruning it would need about 800 thousand (50 times more). The result is the same. Each column at the root is searched with the window <code>(−∞, +∞)</code>, so the values the panel shows are exact, not bounds. In the sub-branches the returned values are often only bounds, but that does not affect the result at the root.</p>
       <h3>What does the panel show?</h3>
-      <p>On Hard: the total number of nodes, the chosen column, the parts of the static evaluation of the position after the move (middle column, own and opponent threes and twos), and for every column its value, meaning and node count. The chosen row is highlighted in yellow. The static evaluation is <b>not</b> the value the search found; it is only the score of the board right after the chosen move, and it is there so you can see how the evaluation function works. On Easy and Medium the panel states the rule that was applied. Related lecture: <a href="Chapter_02_Minimax_and_Alpha_Beta_Pruning.html">Minimax and Alpha-Beta Pruning</a>.</p>
+      <p>On Hard the panel shows the total number of nodes, the chosen column, the parts of the static evaluation of the position after the move (middle column, own and opponent threes and twos), and for every column its value, meaning and node count. The chosen row is highlighted in yellow. The static evaluation is <b>not</b> the value the search found; it is only the score of the board right after the chosen move, and it is there so you can see how the evaluation function works. On Easy and Medium the panel states the rule that was applied. Related lecture: <a href="Chapter_02_Minimax_and_Alpha_Beta_Pruning.html">Minimax and Alpha-Beta Pruning</a>.</p>
     </section>
     <section class="c4-tab" data-tab="code" role="tabpanel" hidden>
       <h3>The JavaScript on this page</h3>
@@ -391,7 +391,7 @@ cols.forEach(function (c) {
   if (v &gt; best) { best = v; move = c; }              /* on a tie the first in ORDER stays */
 });</code></pre>
       <h3>The same idea in Python</h3>
-      <p>The same alpha-beta structure and <code>best_move</code> as in the course repository; the board is a flat list of 42 numbers (0 empty, 1 Red, 2 Yellow). The win check here looks at all windows on the board (the JavaScript looks only at lines through the new disc); the result is the same. Try it: after Red opens in the middle column, <code>best_move</code> returns 4.</p>
+      <p>The code follows the alpha-beta structure and <code>best_move</code> of the course repository. The board is a flat list of 42 numbers (0 empty, 1 Red, 2 Yellow). The win check here looks at all windows on the board (the JavaScript looks only at lines through the new disc); the result is the same. Try it: after Red opens in the middle column, <code>best_move</code> returns 4.</p>
       <pre><code>from math import inf
 
 DIRS = [(0, 1), (1, 0), (1, 1), (1, -1)]
@@ -462,7 +462,7 @@ print(best_move(b))                    # 4</code></pre>
         <li><b>Predict, then look.</b> Set the difficulty to <b>Hard</b>, tick <b>Show move reasoning</b> and play your first move in the middle column. Before Yellow decides, predict which of the seven columns will have the highest value and how the edge columns will turn out. Then compare with the table in the panel. Why does the middle column come out ahead?</li>
         <li><b>Recompute the static evaluation by hand.</b> Early in the game, with a few discs on the board, compare the breakdown on the second line of the panel with the board: count the discs in the middle column, find the twos and threes one by one and add them with the weights from the <b>How the AI decides</b> tab. Does your number match the panel?</li>
         <li><b>See a forced loss.</b> As Red, try to put a second disc on the bottom row right next to the middle column (for example column 4, then column 3). If Yellow did not stop it, which columns have a value below −1000 in the panel? How do you read −1004? Which column did Yellow pick, and why?</li>
-        <li><b>Compare the levels.</b> Try the same idea (building an open three on the bottom row) first against Medium and then against Hard. Medium only knows how to win at once and block at once; Hard sees it four half-moves ahead. In which move does the difference show up?</li>
+        <li><b>Compare the levels.</b> Try the same idea (building an open three on the bottom row) first against Medium and then against Hard. Medium only knows how to win at once and block at once; Hard sees it four half-moves ahead. At which move does the difference show up?</li>
         <li><b>Look at the node counts.</b> The panel gives a node count for every column. Which columns take more nodes? As the game goes on and fewer cells are empty, how does the total change?</li>
       </ol>
       <h3>Discussion questions</h3>
@@ -474,7 +474,7 @@ print(best_move(b))                    # 4</code></pre>
         <li>Where do the evaluation weights (+3, +5, +2, −6, −2) come from? How would the AI play with other choices?
           <details class="c4-answer"><summary>Answer</summary><p>They were chosen by hand: the middle column is rewarded because it takes part in more fours; an open three is worth much more than a two; the opponent's three counts slightly more than our own. If the weight of the opponent's three were very small the AI would notice the opponent's lines late; if it were very large it would defend all the time instead of following its own plan. The weights come from intuition, not from a theory; to find better ones the AI could play against itself and tune them (the learning idea of Chapter 13).</p></details></li>
         <li>Why does depth 7 create a "horizon effect"? What happens if a threat only materializes after 8 half-moves?
-          <details class="c4-answer"><summary>Answer</summary><p>At the limit the search scores a position only with the evaluation function and cannot see a forced win or loss beyond it. A threat that will materialize at the 8th half-move shows up at the limit only as something like a "three count" and may not weigh enough. So the Hard level plays very good tactics but can be wrong in very long-term plans; it sees forks that lie inside its horizon.</p></details></li>
+          <details class="c4-answer"><summary>Answer</summary><p>At the limit the search scores a position only with the evaluation function and cannot see a forced win or loss beyond it. A threat that will materialize at the 8th half-move shows up at the limit only as something like a "three count" and may not weigh enough. So the Hard level is strong tactically but can go wrong in long-term plans; it sees forks that lie inside its horizon.</p></details></li>
       </ul>
       <p>Related topics: <a href="Chapter_02_Minimax_and_Alpha_Beta_Pruning.html">Chapter 2 · Minimax and Alpha-Beta Pruning</a>, <a href="Chapter_02_TicTacToe.html">Minimax Tic-Tac-Toe</a> (the same search at full depth).</p>
     </section>
