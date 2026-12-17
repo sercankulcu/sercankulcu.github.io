@@ -11,8 +11,12 @@ Scenes drawn pixel by pixel in the browser. No 3D library and no video in any of
 
 They have turned out to be about the same thing. Each one is a place where something is expected and nothing comes: the boat stays moored, the train never arrives, the light turns for no one. The weather does the acting.
 
+Within each group the scenes run through one day, from first light to four in the morning.
+
 There is also a separate set of [WebGL studies](/art/webgl/) made with three.js, where those rules are set aside.
 
+
+## Outside
 
 <div class="art-grid">
 
@@ -22,40 +26,28 @@ There is also a separate set of [WebGL studies](/art/webgl/) made with three.js,
     <span class="art-meta">A foggy morning on a Black Sea pier, walked end to end · 41 colours · 48 s loop</span>
   </a>
 
-  <a class="art-card" href="/art/lighthouse-in-the-storm/">
-    <img src="/images/art/lighthouse-in-the-storm.png" alt="A lighthouse on a rock in a storm, its beam cutting through rain, drawn in pixels" loading="lazy" width="960" height="540">
-    <span class="art-title">Lighthouse in the Storm</span>
-    <span class="art-meta">A lighthouse through a storm: a turning beam, breaking swell, spray and rain · 48 colours · 48 s loop</span>
-  </a>
-
-  <a class="art-card" href="/art/snowy-station/">
-    <img src="/images/art/snowy-station.png" alt="An empty railway platform under falling snow, lit by sodium lamps, drawn in pixels" loading="lazy" width="960" height="540">
-    <span class="art-title">Snowy Station</span>
-    <span class="art-meta">An empty platform under snow: sodium lamps pooling on the drifts, a lit waiting-room window, and a headlight that never arrives · 40 colours · 48 s loop</span>
-  </a>
-
-  <a class="art-card" href="/art/aquarium/">
-    <img src="/images/art/aquarium.png" alt="The inside of a lit aquarium: light pooling on the sand, plants, and fish, drawn in pixels" loading="lazy" width="960" height="540">
-    <span class="art-title">Aquarium</span>
-    <span class="art-meta">Inside a lit tank at two in the morning: caustics on the sand, Snell's window overhead, fish going nowhere · 50 colours · 48 s loop</span>
-  </a>
-
   <a class="art-card" href="/art/park-guell/">
     <img src="/images/art/park-guell.png" alt="Gaudí's mosaic bench at Park Güell above Barcelona, drawn in pixels" loading="lazy" width="960" height="540">
     <span class="art-title">Park Güell</span>
     <span class="art-meta">Gaudí's bench above Barcelona, rebuilt from a photograph: trencadís laid as thousands of flat shards · 56 colours · 48 s loop</span>
   </a>
 
-  <a class="art-card" href="/art/night-lab/">
-    <img src="/images/art/night-lab.png" alt="An empty engineering lab at night, lit by an oscilloscope and a rainy window, drawn in pixels" loading="lazy" width="960" height="540">
-    <span class="art-title">Night Lab</span>
-    <span class="art-meta">An empty lab after midnight: a live trace on the scope, rain on the glass, every light in the room coming from the instruments · 45 colours · 48 s loop</span>
+  <a class="art-card" href="/art/tea-garden/">
+    <img src="/images/art/tea-garden.png" alt="An empty seaside tea garden in the rain with a striped awning, a brass samovar and tipped chairs, drawn in pixels" loading="lazy" width="960" height="540">
+    <span class="art-title">Tea Garden in the Rain</span>
+    <span class="art-meta">An empty tea garden above the sea in the rain: a striped awning dripping over a brass samovar, tipped chairs, and an island fading into the haze · 44 colours · 48 s loop</span>
   </a>
 
-  <a class="art-card" href="/art/empty-bus-stop/">
-    <img src="/images/art/empty-bus-stop.png" alt="A roadside bus shelter on a rainy night with a lit timetable and a street lamp reflected in the wet road, drawn in pixels" loading="lazy" width="960" height="540">
-    <span class="art-title">Empty Bus Stop</span>
-    <span class="art-meta">A bus shelter in the rain at the edge of town: a flickering timetable, one street lamp streaked across the wet asphalt, and headlights that turn away before they reach the stop · 42 colours · 48 s loop</span>
+  <a class="art-card" href="/art/hazel-orchard/">
+    <img src="/images/art/hazel-orchard.png" alt="A hazelnut orchard on a sunny hillside with a harvest basket under the bushes, drawn in pixels" loading="lazy" width="960" height="540">
+    <span class="art-title">Hazel Orchard</span>
+    <span class="art-meta">A hazelnut orchard on a steep hillside above Giresun: late sun dappling the ground through wind-tossed bushes, and a harvest basket waiting for pickers who never come · 46 colours · 48 s loop</span>
+  </a>
+
+  <a class="art-card" href="/art/beach-in-october/">
+    <img src="/images/art/beach-in-october.png" alt="An empty Black Sea beach in October with folded umbrellas, a lifeguard tower and waves running up the sand, drawn in pixels" loading="lazy" width="960" height="540">
+    <span class="art-title">Beach in October</span>
+    <span class="art-meta">An empty beach in October: folded umbrellas shivering in the wind, a lifeguard tower flying its red flag for no one, and waves that keep running up the sand · 46 colours · 48 s loop</span>
   </a>
 
   <a class="art-card" href="/art/winter-harbour/">
@@ -70,11 +62,41 @@ There is also a separate set of [WebGL studies](/art/webgl/) made with three.js,
     <span class="art-meta">A wooden house on a misty highland at dusk: one lit window, smoke from the chimney, and fog that climbs the valley toward a path no one walks up · 48 colours · 48 s loop</span>
   </a>
 
-  <a class="art-card" href="/art/hazel-orchard/">
-    <img src="/images/art/hazel-orchard.png" alt="A hazelnut orchard on a sunny hillside with a harvest basket under the bushes, drawn in pixels" loading="lazy" width="960" height="540">
-    <span class="art-title">Hazel Orchard</span>
-    <span class="art-meta">A hazelnut orchard on a steep hillside above Giresun: late sun dappling the ground through wind-tossed bushes, and a harvest basket waiting for pickers who never come · 46 colours · 48 s loop</span>
+  <a class="art-card" href="/art/turbines-on-the-ridge/">
+    <img src="/images/art/turbines-on-the-ridge.png" alt="Wind turbines on three ridges at sunset with red lights on top, the nearest one standing still with a service van below it, drawn in pixels" loading="lazy" width="960" height="540">
+    <span class="art-title">Turbines on the Ridge</span>
+    <span class="art-meta">A ridge at sunset: turbines turning in the last light, red lights blinking together, blade shadows sweeping the grass, and the nearest one standing still while a service van waits below · 41 colours · 48 s loop</span>
   </a>
+
+  <a class="art-card" href="/art/into-the-sun/">
+    <img src="/images/art/into-the-sun.png" alt="A straight road across a red desert at sunset seen from above, a lone motorcyclist riding toward the sun on the horizon with a long shadow behind, drawn in pixels" loading="lazy" width="960" height="540">
+    <span class="art-title">Into the Sun</span>
+    <span class="art-meta">A desert road at sunset seen from a drone: a lone rider heading for a sun that sits on the horizon and never comes closer, a long shadow trailing back, heat trembling on the asphalt · 39 colours · 48 s loop</span>
+  </a>
+
+  <a class="art-card" href="/art/lighthouse-in-the-storm/">
+    <img src="/images/art/lighthouse-in-the-storm.png" alt="A lighthouse on a rock in a storm, its beam cutting through rain, drawn in pixels" loading="lazy" width="960" height="540">
+    <span class="art-title">Lighthouse in the Storm</span>
+    <span class="art-meta">A lighthouse through a storm: a turning beam, breaking swell, spray and rain · 48 colours · 48 s loop</span>
+  </a>
+
+  <a class="art-card" href="/art/empty-bus-stop/">
+    <img src="/images/art/empty-bus-stop.png" alt="A roadside bus shelter on a rainy night with a lit timetable and a street lamp reflected in the wet road, drawn in pixels" loading="lazy" width="960" height="540">
+    <span class="art-title">Empty Bus Stop</span>
+    <span class="art-meta">A bus shelter in the rain at the edge of town: a flickering timetable, one street lamp streaked across the wet asphalt, and headlights that turn away before they reach the stop · 42 colours · 48 s loop</span>
+  </a>
+
+  <a class="art-card" href="/art/snowy-station/">
+    <img src="/images/art/snowy-station.png" alt="An empty railway platform under falling snow, lit by sodium lamps, drawn in pixels" loading="lazy" width="960" height="540">
+    <span class="art-title">Snowy Station</span>
+    <span class="art-meta">An empty platform under snow: sodium lamps pooling on the drifts, a lit waiting-room window, and a headlight that never arrives · 40 colours · 48 s loop</span>
+  </a>
+
+</div>
+
+## Rooms
+
+<div class="art-grid">
 
   <a class="art-card" href="/art/exam-hall/">
     <img src="/images/art/exam-hall.png" alt="An empty lecture hall with sunlight slanting through tall windows onto rows of desks, drawn in pixels" loading="lazy" width="960" height="540">
@@ -82,10 +104,10 @@ There is also a separate set of [WebGL studies](/art/webgl/) made with three.js,
     <span class="art-meta">An empty lecture hall a minute before the exam: low sun slanting through tall windows, dust turning in the light, and a clock that never reaches nine · 46 colours · 48 s loop</span>
   </a>
 
-  <a class="art-card" href="/art/tea-garden/">
-    <img src="/images/art/tea-garden.png" alt="An empty seaside tea garden in the rain with a striped awning, a brass samovar and tipped chairs, drawn in pixels" loading="lazy" width="960" height="540">
-    <span class="art-title">Tea Garden in the Rain</span>
-    <span class="art-meta">An empty tea garden above the sea in the rain: a striped awning dripping over a brass samovar, tipped chairs, and an island fading into the haze · 44 colours · 48 s loop</span>
+  <a class="art-card" href="/art/night-lab/">
+    <img src="/images/art/night-lab.png" alt="An empty engineering lab at night, lit by an oscilloscope and a rainy window, drawn in pixels" loading="lazy" width="960" height="540">
+    <span class="art-title">Night Lab</span>
+    <span class="art-meta">An empty lab after midnight: a live trace on the scope, rain on the glass, every light in the room coming from the instruments · 45 colours · 48 s loop</span>
   </a>
 
   <a class="art-card" href="/art/night-train/">
@@ -100,28 +122,16 @@ There is also a separate set of [WebGL studies](/art/webgl/) made with three.js,
     <span class="art-meta">An empty laundromat at three in the morning: one washer tumbling a load no one will collect, under a fluorescent tube that keeps failing · 45 colours · 48 s loop</span>
   </a>
 
-  <a class="art-card" href="/art/beach-in-october/">
-    <img src="/images/art/beach-in-october.png" alt="An empty Black Sea beach in October with folded umbrellas, a lifeguard tower and waves running up the sand, drawn in pixels" loading="lazy" width="960" height="540">
-    <span class="art-title">Beach in October</span>
-    <span class="art-meta">An empty beach in October: folded umbrellas shivering in the wind, a lifeguard tower flying its red flag for no one, and waves that keep running up the sand · 46 colours · 48 s loop</span>
-  </a>
+</div>
+
+## Machines
+
+<div class="art-grid">
 
   <a class="art-card" href="/art/disk-check/">
     <img src="/images/art/disk-check.png" alt="A school computer lab at dawn with three beige CRT monitors, only the middle one on and showing a blue disk check, drawn in pixels" loading="lazy" width="960" height="540">
     <span class="art-title">Disk Check, 7 AM</span>
     <span class="art-meta">An empty computer lab after a power cut: one machine in three scans its disk, marks a bad cluster and waits for someone to press Enter · 49 colours · 48 s loop</span>
-  </a>
-
-  <a class="art-card" href="/art/defragmenting/">
-    <img src="/images/art/defragmenting.png" alt="A beige CRT monitor glowing in a dark bedroom at night, showing a grid of blocks being defragmented, drawn in pixels" loading="lazy" width="960" height="540">
-    <span class="art-title">Defragmenting, 2 AM</span>
-    <span class="art-meta">An old computer alone in a dark bedroom: blocks moved one by one to 99%, then the drive has changed and it starts again, while rain runs down the blinds · 53 colours · 48 s loop</span>
-  </a>
-
-  <a class="art-card" href="/art/copying/">
-    <img src="/images/art/copying.png" alt="An office at night with a desk lamp and a beige CRT showing a file copy dialog stuck at five seconds remaining, snow outside the window, drawn in pixels" loading="lazy" width="960" height="540">
-    <span class="art-title">Copying, 11 PM</span>
-    <span class="art-meta">An empty office at night: files going to a floppy, the time left jumping from minutes to hours and settling on five seconds that never pass, snow outside · 50 colours · 48 s loop</span>
   </a>
 
   <a class="art-card" href="/art/installing/">
@@ -130,40 +140,40 @@ There is also a separate set of [WebGL studies](/art/webgl/) made with three.js,
     <span class="art-meta">A sitting room on a Sunday afternoon: dust turning in the low sun, an install asking for disk 3 of 7, and only disks 1 and 2 on the desk · 47 colours · 48 s loop</span>
   </a>
 
-  <a class="art-card" href="/art/dialling/">
-    <img src="/images/art/dialling.png" alt="An attic room on a summer night with an open window, a crescent moon, a modem with red lights and a CRT showing a dial-up connection, drawn in pixels" loading="lazy" width="960" height="540">
-    <span class="art-title">Dialling, 1 AM</span>
-    <span class="art-meta">An attic on a summer night: the modem dials, screeches, gets no answer and counts down to try again, while crickets sing through the open window · 45 colours · 48 s loop</span>
-  </a>
-
   <a class="art-card" href="/art/printing/">
     <img src="/images/art/printing.png" alt="A teachers' room at dusk with a CRT showing a print queue in error, an inkjet printer with a blinking light and a flickering street lamp outside, drawn in pixels" loading="lazy" width="960" height="540">
     <span class="art-title">Printing, 6 PM</span>
     <span class="art-meta">A teachers' room on a winter evening: an exam stuck in the print queue, an inkjet that hums and tries and gives no page, a street lamp flickering on outside · 48 colours · 48 s loop</span>
   </a>
 
-  <a class="art-card" href="/art/turbines-on-the-ridge/">
-    <img src="/images/art/turbines-on-the-ridge.png" alt="Wind turbines on three ridges at sunset with red lights on top, the nearest one standing still with a service van below it, drawn in pixels" loading="lazy" width="960" height="540">
-    <span class="art-title">Turbines on the Ridge</span>
-    <span class="art-meta">A ridge at sunset: turbines turning in the last light, red lights blinking together, blade shadows sweeping the grass, and the nearest one standing still while a service van waits below · 41 colours · 48 s loop</span>
+  <a class="art-card" href="/art/copying/">
+    <img src="/images/art/copying.png" alt="An office at night with a desk lamp and a beige CRT showing a file copy dialog stuck at five seconds remaining, snow outside the window, drawn in pixels" loading="lazy" width="960" height="540">
+    <span class="art-title">Copying, 11 PM</span>
+    <span class="art-meta">An empty office at night: files going to a floppy, the time left jumping from minutes to hours and settling on five seconds that never pass, snow outside · 50 colours · 48 s loop</span>
   </a>
 
-  <a class="art-card" href="/art/into-the-sun/">
-    <img src="/images/art/into-the-sun.png" alt="A straight road across a red desert at sunset seen from above, a lone motorcyclist riding toward the sun on the horizon with a long shadow behind, drawn in pixels" loading="lazy" width="960" height="540">
-    <span class="art-title">Into the Sun</span>
-    <span class="art-meta">A desert road at sunset seen from a drone: a lone rider heading for a sun that sits on the horizon and never comes closer, a long shadow trailing back, heat trembling on the asphalt · 39 colours · 48 s loop</span>
+  <a class="art-card" href="/art/dialling/">
+    <img src="/images/art/dialling.png" alt="An attic room on a summer night with an open window, a crescent moon, a modem with red lights and a CRT showing a dial-up connection, drawn in pixels" loading="lazy" width="960" height="540">
+    <span class="art-title">Dialling, 1 AM</span>
+    <span class="art-meta">An attic on a summer night: the modem dials, screeches, gets no answer and counts down to try again, while crickets sing through the open window · 45 colours · 48 s loop</span>
   </a>
 
-  <a class="art-card" href="/art/ornate-wrasse/">
-    <img src="/images/art/ornate-wrasse.png" alt="A green ornate wrasse with a turquoise head and an orange band behind the gills swimming above a reef of pink algae, orange sponges and yellow polyps, drawn in pixels" loading="lazy" width="960" height="540">
-    <span class="art-title">Ornate Wrasse</span>
-    <span class="art-meta">The gün balığı on a Mediterranean reef: a male wrasse sculling past and back again, sun rays swaying through blue water, light rippling over pink algae and orange sponges, yellow polyps opening and closing · 48 colours · 48 s loop</span>
+  <a class="art-card" href="/art/defragmenting/">
+    <img src="/images/art/defragmenting.png" alt="A beige CRT monitor glowing in a dark bedroom at night, showing a grid of blocks being defragmented, drawn in pixels" loading="lazy" width="960" height="540">
+    <span class="art-title">Defragmenting, 2 AM</span>
+    <span class="art-meta">An old computer alone in a dark bedroom: blocks moved one by one to 99%, then the drive has changed and it starts again, while rain runs down the blinds · 53 colours · 48 s loop</span>
   </a>
 
-  <a class="art-card" href="/art/ashtray/">
-    <img src="/images/art/ashtray.png" alt="A cigarette left burning in a ceramic ashtray on a wooden desk at night, a thin thread of smoke curling up under a desk lamp, drawn in pixels" loading="lazy" width="960" height="540">
-    <span class="art-title">Ashtray, 4 AM</span>
-    <span class="art-meta">A cigarette left burning on a desk at four in the morning: an ember that breathes on its own, a thread of smoke that rises straight, then curls and spreads under the lamp, and ash that falls once into the bowl · 45 colours · 48 s loop</span>
+</div>
+
+## Still lifes
+
+<div class="art-grid">
+
+  <a class="art-card" href="/art/cup-of-coffee/">
+    <img src="/images/art/cup-of-coffee.png" alt="A cup of Turkish coffee on its saucer beside a glass of water, steam rising against a window at dawn over the sea, drawn in pixels" loading="lazy" width="960" height="540">
+    <span class="art-title">Coffee at First Light</span>
+    <span class="art-meta">A Turkish coffee going cold by a window at dawn: steam curling gold through the low sun, a glass of water throwing a caustic on the table, and a boat at anchor on a glittering sea · 42 colours · 48 s loop</span>
   </a>
 
   <a class="art-card" href="/art/glass-of-tea/">
@@ -172,10 +182,28 @@ There is also a separate set of [WebGL studies](/art/webgl/) made with three.js,
     <span class="art-meta">A glass of tea left on a kitchen table at sunrise: low sun through the window, the tea glowing red, steam curling into a quiet room · 50 colours · 48 s loop</span>
   </a>
 
-  <a class="art-card" href="/art/cup-of-coffee/">
-    <img src="/images/art/cup-of-coffee.png" alt="A cup of Turkish coffee on its saucer beside a glass of water, steam rising against a window at dawn over the sea, drawn in pixels" loading="lazy" width="960" height="540">
-    <span class="art-title">Coffee at First Light</span>
-    <span class="art-meta">A Turkish coffee going cold by a window at dawn: steam curling gold through the low sun, a glass of water throwing a caustic on the table, and a boat at anchor on a glittering sea · 42 colours · 48 s loop</span>
+  <a class="art-card" href="/art/ashtray/">
+    <img src="/images/art/ashtray.png" alt="A cigarette left burning in a ceramic ashtray on a wooden desk at night, a thin thread of smoke curling up under a desk lamp, drawn in pixels" loading="lazy" width="960" height="540">
+    <span class="art-title">Ashtray, 4 AM</span>
+    <span class="art-meta">A cigarette left burning on a desk at four in the morning: an ember that breathes on its own, a thread of smoke that rises straight, then curls and spreads under the lamp, and ash that falls once into the bowl · 45 colours · 48 s loop</span>
+  </a>
+
+</div>
+
+## Underwater
+
+<div class="art-grid">
+
+  <a class="art-card" href="/art/ornate-wrasse/">
+    <img src="/images/art/ornate-wrasse.png" alt="A green ornate wrasse with a turquoise head and an orange band behind the gills swimming above a reef of pink algae, orange sponges and yellow polyps, drawn in pixels" loading="lazy" width="960" height="540">
+    <span class="art-title">Ornate Wrasse</span>
+    <span class="art-meta">The gün balığı on a Mediterranean reef: a male wrasse sculling past and back again, sun rays swaying through blue water, light rippling over pink algae and orange sponges, yellow polyps opening and closing · 48 colours · 48 s loop</span>
+  </a>
+
+  <a class="art-card" href="/art/aquarium/">
+    <img src="/images/art/aquarium.png" alt="The inside of a lit aquarium: light pooling on the sand, plants, and fish, drawn in pixels" loading="lazy" width="960" height="540">
+    <span class="art-title">Aquarium</span>
+    <span class="art-meta">Inside a lit tank at two in the morning: caustics on the sand, Snell's window overhead, fish going nowhere · 50 colours · 48 s loop</span>
   </a>
 
 </div>
