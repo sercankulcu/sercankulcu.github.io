@@ -160,4 +160,22 @@ There is also a separate set of [WebGL studies](/art/webgl/) made with three.js,
     <span class="art-meta">The gün balığı on a Mediterranean reef: a male wrasse sculling past and back again, sun rays swaying through blue water, light rippling over pink algae and orange sponges, yellow polyps opening and closing · 48 colours · 48 s loop</span>
   </a>
 
+  <a class="art-card" href="/art/ashtray/">
+    <img src="/images/art/ashtray.png" alt="A cigarette left burning in a ceramic ashtray on a wooden desk at night, a thin thread of smoke curling up under a desk lamp, drawn in pixels" loading="lazy" width="960" height="540">
+    <span class="art-title">Ashtray, 4 AM</span>
+    <span class="art-meta">A cigarette left burning on a desk at four in the morning: an ember that breathes on its own, a thread of smoke that rises straight, then curls and spreads under the lamp, and ash that falls once into the bowl · 45 colours · 48 s loop</span>
+  </a>
+
+  <a class="art-card" href="/art/glass-of-tea/">
+    <img src="/images/art/glass-of-tea.png" alt="A tulip-shaped glass of Turkish tea on a saucer by a kitchen window at sunrise, glowing red, with steam curling up from it, drawn in pixels" loading="lazy" width="960" height="540">
+    <span class="art-title">Tea Going Cold</span>
+    <span class="art-meta">A glass of tea left on a kitchen table at sunrise: low sun through the window, the tea glowing red, steam curling into a quiet room · 50 colours · 48 s loop</span>
+  </a>
+
+  <a class="art-card" href="/art/cup-of-coffee/">
+    <img src="/images/art/cup-of-coffee.png" alt="A cup of Turkish coffee on its saucer beside a glass of water, steam rising against a window at dawn over the sea, drawn in pixels" loading="lazy" width="960" height="540">
+    <span class="art-title">Coffee at First Light</span>
+    <span class="art-meta">A Turkish coffee going cold by a window at dawn: steam curling gold through the low sun, a glass of water throwing a caustic on the table, and a boat at anchor on a glittering sea · 42 colours · 48 s loop</span>
+  </a>
+
 </div>
