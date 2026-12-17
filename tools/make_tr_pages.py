@@ -327,7 +327,7 @@ def copies():
                  'lang: tr',
                  'ui_lang: tr',
                  'seo_title: ' + json.dumps(seo, ensure_ascii=False)]
-        for key in ('og_image', 'web_app', 'game_genre', 'game_width'):
+        for key in ('og_image', 'web_app', 'game_genre', 'content_width'):
             v = fm_value(fm, key)
             if v:
                 lines.append('%s: %s' % (key, v))
@@ -365,7 +365,7 @@ def en_copies():
                  'lang: en',
                  'ui_lang: en',
                  'seo_title: ' + json.dumps(seo, ensure_ascii=False)]
-        for key in ('og_image', 'game_genre', 'game_width'):
+        for key in ('og_image', 'game_genre', 'content_width'):
             v = fm_value(fm, key)
             if v:
                 lines.append('%s: %s' % (key, v))
