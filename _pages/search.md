@@ -17,13 +17,11 @@ author_profile: false
  id="site-search-input"
  class="site-search-input"
  type="search"
- placeholder="Search posts, courses, apps, games, PDFs, and interactive content..."
+ placeholder="Search posts, courses, slides, notes, PDFs, apps, games and art"
  autocomplete="off"
  aria-label="Search this site">
 
-  <div id="site-search-status" class="site-search-status" aria-live="polite">
-    Loading search index...
-  </div>
+  <div id="site-search-status" class="site-search-status" aria-live="polite"></div>
 
   <ul id="site-search-results" class="site-search-results"></ul>
 
@@ -32,532 +30,267 @@ author_profile: false
 <script>
 (function () {
 
-  const input = document.getElementById("site-search-input");
-  const resultsElement = document.getElementById("site-search-results");
-  const statusElement = document.getElementById("site-search-status");
+  /* The index (search.json) is built by Jekyll: one record per page, post and
+     collection document, plus the course PDFs and videos (_data/search_links.json).
+     Record keys: t title, u url, k kind, d description, x extra title words.
+     It is fetched on the first focus, click or keystroke, or at once for ?q=.
+     Note: no line comments in this script (compress_html joins the lines). */
 
-  let searchIndex = [];
+  var INDEX_URL = "{{ '/search.json' | relative_url }}";
+  var MAX = 50;
 
+  var KINDS = {
+    "post": "Blog post", "course": "Course", "slides": "Slides", "notes": "Lecture notes",
+    "questions": "Study questions", "sim": "Simulator", "pdf": "PDF", "video": "Video",
+    "app": "App", "game": "Game", "art": "Art", "book": "Book", "pub": "Publication",
+    "ref": "Reference", "page": "Page", "thoughts": "Thoughts", "fun": "Fun", "poems": "Poems",
+    "memory": "Memory", "humanity": "Humanity", "nature": "Nature", "pencils": "Pencils",
+    "teoman": "Teoman", "nejat": "Nejat İşler"
+  };
 
-  /* --------------------------------------------------
-     TEXT HELPERS
-  -------------------------------------------------- */
+  /* extra words a kind answers to, in both languages (matched weakly) */
+  var KIND_WORDS = {
+    "post": "blog post yazı", "course": "course ders", "slides": "slides sunum",
+    "notes": "lecture notes ders notu notlar", "questions": "study questions çalışma soruları",
+    "sim": "simulator simulation simülatör simülasyon", "pdf": "pdf", "video": "video youtube",
+    "app": "app apps tool araç araçlar", "game": "game games oyun oyunlar", "art": "art",
+    "book": "book kitap", "pub": "publication paper yayın makale", "ref": "reference"
+  };
 
-  function normalize(value) {
-    return (value || "")
-      .toLocaleLowerCase()
+  var BOOST = { "course": 2, "app": 2, "game": 2 };
+
+  var input = document.getElementById("site-search-input");
+  var resultsElement = document.getElementById("site-search-results");
+  var statusElement = document.getElementById("site-search-status");
+
+  var records = null;
+  var loading = null;
+
+  /* Turkish-aware folding: İ and I become i, then ı ş ğ ü ö ç and other
+     accented letters lose their marks. */
+  function fold(value) {
+    return String(value || "")
+      .replace(/İ/g, "i")
+      .toLowerCase()
       .normalize("NFD")
       .replace(/[\u0300-\u036f]/g, "")
       .replace(/ı/g, "i");
   }
 
-  function escapeHtml(value) {
-    return (value || "")
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;")
-      .replace(/'/g, "&#039;");
+  function words(value) {
+    return fold(value).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
   }
 
-  function cleanText(value) {
-    return (value || "").replace(/\s+/g, " ").trim();
-  }
-
-
-  /* --------------------------------------------------
-     FILE HELPERS
-  -------------------------------------------------- */
-
-  function getFileName(url) {
-    try {
-      const pathname = new URL(url, window.location.origin).pathname;
-      return decodeURIComponent(pathname.split("/").pop() || "");
-    } catch (e) {
-      return "";
-    }
-  }
-
-  function readableFileName(url) {
-    return getFileName(url)
-      .replace(/\.(pdf|html?)$/i, "")
-      .replace(/[_-]+/g, " ")
-      .replace(/\s+/g, " ")
-      .trim();
-  }
-
-  function isSearchableAsset(url, sourceType) {
-    try {
-      const parsed = new URL(url, window.location.origin);
-
-      if (parsed.origin !== window.location.origin) {
-        return false;
-      }
-
-      if (sourceType === "Apps" || sourceType === "Games") {
-        return true;
-      }
-
-      return /\.(pdf|html?)$/i.test(parsed.pathname);
-
-    } catch (e) {
-      return false;
-    }
-  }
-
-  function getAssetType(url, title, sourceType) {
-    const pathname = new URL(url, window.location.origin).pathname.toLowerCase();
-    const text = normalize(title);
-
-    if (sourceType === "Apps") {
-      return "App";
-    }
-
-    if (sourceType === "Games") {
-      return "Game";
-    }
-
-    if (pathname.endsWith(".pdf")) {
-
-      if (text.includes("sunum") || text.includes("slide")) {
-        return "Slides";
-      }
-
-      if (text.includes("lecture note") || text.includes("lecture notes") || text.includes("notes")) {
-        return "Lecture Notes";
-      }
-
-      if (
-        text.includes("vize") ||
-        text.includes("final") ||
-        text.includes("but") ||
-        text.includes("butunleme") ||
-        text.includes("exam")
-      ) {
-        return "Exam PDF";
-      }
-
-      return "PDF";
-    }
-
-    if (pathname.endsWith(".html") || pathname.endsWith(".htm")) {
-
-      if (text.includes("simulator") || text.includes("simulation")) {
-        return "Simulator";
-      }
-
-      return "Interactive";
-    }
-
-    return "Resource";
-  }
-
-
-  /* --------------------------------------------------
-     PAGE CONTEXT
-  -------------------------------------------------- */
-
-  function getNearestHeading(element) {
-    let current = element;
-
-    while (current && current.tagName !== "BODY") {
-      let sibling = current.previousElementSibling;
-
-      while (sibling) {
-        if (/^H[1-4]$/.test(sibling.tagName)) {
-          return cleanText(sibling.textContent);
-        }
-
-        sibling = sibling.previousElementSibling;
-      }
-
-      current = current.parentElement;
-    }
-
-    return "";
-  }
-
-  function getNearbyDescription(element) {
-    const listItem = element.closest("li");
-
-    if (listItem) {
-      const text = cleanText(listItem.textContent);
-      const title = cleanText(element.textContent);
-
-      if (text && text !== title && text.length > title.length) {
-        return text.replace(title, "").replace(/^[\s\-–—:|]+/, "").trim();
-      }
-    }
-
-    let current = element.parentElement;
-
-    while (current && current.tagName !== "BODY") {
-      let sibling = current.previousElementSibling;
-
-      while (sibling) {
-        if (sibling.tagName === "P") {
-          const text = cleanText(sibling.textContent);
-
-          if (text.length > 30) {
-            return text;
-          }
-        }
-
-        if (/^H[1-4]$/.test(sibling.tagName)) {
-          break;
-        }
-
-        sibling = sibling.previousElementSibling;
-      }
-
-      current = current.parentElement;
-    }
-
-    return "";
-  }
-
-
-  /* --------------------------------------------------
-     EXTRACT LINKED ASSETS
-  -------------------------------------------------- */
-
-  function extractAssets(html, sourcePage) {
-    const parser = new DOMParser();
-    const page = parser.parseFromString(html, "text/html");
-    const assets = [];
-
-    const links = Array.from(page.querySelectorAll("a[href]"));
-
-    links.forEach(function (link) {
-      addAsset(link.getAttribute("href"), cleanText(link.textContent), link);
+  function prepare(data) {
+    return data.map(function (r) {
+      var tw = words(r.t);
+      var xw = words(r.x);
+      return {
+        r: r,
+        tw: tw,
+        xw: xw,
+        dw: words(r.d),
+        kw: words((KINDS[r.k] || "") + " " + (KIND_WORDS[r.k] || "")),
+        tj: " " + tw.join(" ") + " ",
+        xj: " " + xw.join(" ") + " "
+      };
     });
-
-
-    /*
-     * Apps and Games use:
-     *
-     * <button onclick="location.href='...'">
-     */
-
-    const buttons = Array.from(page.querySelectorAll("button[onclick]"));
-
-    buttons.forEach(function (button) {
-      const onclick = button.getAttribute("onclick") || "";
-      const match = onclick.match(/(?:window\.)?location\.href\s*=\s*['"]([^'"]+)['"]/i);
-
-      if (!match) {
-        return;
-      }
-
-      addAsset(match[1], cleanText(button.textContent), button);
-    });
-
-
-    function addAsset(rawHref, title, element) {
-      if (!rawHref) {
-        return;
-      }
-
-      let url;
-
-      try {
-        const baseUrl = sourcePage.url.startsWith("http") ? sourcePage.url : window.location.origin + sourcePage.url;
-        url = new URL(rawHref, baseUrl);
-      } catch (e) {
-        return;
-      }
-
-      if (!isSearchableAsset(url.href, sourcePage.sourceType)) {
-        return;
-      }
-
-      /*
-       * Skip external files accidentally represented
-       * as local-looking URLs.
-       */
-
-      if (url.origin !== window.location.origin) {
-        return;
-      }
-
-      title = title || readableFileName(url.href);
-
-      /*
-       * Remove decorative emoji from the beginning.
-       */
-
-      const cleanTitle = title.replace(/^[^\p{L}\p{N}]+/u, "").trim() || title;
-
-      const heading = getNearestHeading(element);
-      const nearbyDescription = getNearbyDescription(element);
-      const filename = readableFileName(url.href);
-      const type = getAssetType(url.href, cleanTitle, sourcePage.sourceType);
-
-      let excerpt = "";
-
-      if (nearbyDescription && nearbyDescription !== cleanTitle) {
-        excerpt = nearbyDescription.length > 220 ? nearbyDescription.slice(0, 217) + "..." : nearbyDescription;
-      } else if (heading && heading !== cleanTitle) {
-        excerpt = heading;
-      } else {
-        excerpt = sourcePage.title;
-      }
-
-      const content = [
-        cleanTitle,
-        filename,
-        heading,
-        nearbyDescription,
-        sourcePage.title,
-        sourcePage.sourceType,
-        type
-      ].filter(Boolean).join(" ");
-
-      assets.push({
-        title: cleanTitle,
-        url: url.pathname + url.search + url.hash,
-        type: type,
-        excerpt: excerpt,
-        content: content
-      });
-    }
-
-    return assets;
   }
 
-
-  /* --------------------------------------------------
-     LOAD TEACHING / APPS / GAMES
-  -------------------------------------------------- */
-
-  async function loadLinkedAssets() {
-    const sourcePages = searchIndex
-      .filter(function (item) {
-        return item.type === "Teaching";
-      })
-      .map(function (item) {
-        return {
-          title: item.title,
-          url: item.url,
-          sourceType: "Teaching"
-        };
-      });
-
-    sourcePages.push(
-      {
-        title: "Apps",
-        url: "{{ '/apps/' | relative_url }}",
-        sourceType: "Apps"
-      },
-      {
-        title: "Games",
-        url: "{{ '/games/' | relative_url }}",
-        sourceType: "Games"
-      }
-    );
-
-    const requests = sourcePages.map(async function (sourcePage) {
-      try {
-        const response = await fetch(sourcePage.url);
-
-        if (!response.ok) {
-          return [];
-        }
-
-        const html = await response.text();
-        return extractAssets(html, sourcePage);
-
-      } catch (e) {
-        return [];
-      }
-    });
-
-    const groups = await Promise.all(requests);
-    const assets = groups.flat();
-
-    const knownUrls = new Set();
-
-    searchIndex.forEach(function (item) {
-      try {
-        const url = new URL(item.url, window.location.origin);
-        knownUrls.add(url.pathname + url.search + url.hash);
-      } catch (e) {
-        knownUrls.add(item.url);
-      }
-    });
-
-    const uniqueAssets = [];
-
-    assets.forEach(function (asset) {
-      if (!knownUrls.has(asset.url)) {
-        knownUrls.add(asset.url);
-        uniqueAssets.push(asset);
-      }
-    });
-
-    searchIndex = searchIndex.concat(uniqueAssets);
-  }
-
-
-  /* --------------------------------------------------
-     SEARCH
-  -------------------------------------------------- */
-
-  function search(query) {
-    const normalizedQuery = normalize(query).trim();
-
-    resultsElement.innerHTML = "";
-
-    if (normalizedQuery.length < 2) {
-      statusElement.textContent = "Type at least 2 characters.";
-      return;
-    }
-
-    const terms = normalizedQuery.split(/\s+/).filter(Boolean);
-
-    const matches = searchIndex
-      .map(function (item) {
-        const title = normalize(item.title);
-        const content = normalize(item.content);
-        const type = normalize(item.type);
-        const excerpt = normalize(item.excerpt);
-
-        let score = 0;
-        let matchedTerms = 0;
-
-        terms.forEach(function (term) {
-          let matched = false;
-
-          if (title === term) {
-            score += 30;
-            matched = true;
-          } else if (title.startsWith(term)) {
-            score += 20;
-            matched = true;
-          } else if (title.includes(term)) {
-            score += 12;
-            matched = true;
+  function load() {
+    if (!loading) {
+      statusElement.textContent = "Loading…";
+      loading = fetch(INDEX_URL)
+        .then(function (response) {
+          if (!response.ok) {
+            throw new Error("Search index could not be loaded.");
           }
-
-          if (type.includes(term)) {
-            score += 4;
-            matched = true;
-          }
-
-          if (excerpt.includes(term)) {
-            score += 3;
-            matched = true;
-          }
-
-          if (content.includes(term)) {
-            score += 1;
-            matched = true;
-          }
-
-          if (matched) {
-            matchedTerms++;
-          }
+          return response.json();
+        })
+        .then(function (data) {
+          records = prepare(data);
         });
+      loading.catch(function (error) {
+        console.error("Search error:", error);
+        statusElement.textContent = "Search is temporarily unavailable.";
+      });
+    }
+    return loading;
+  }
 
-        if (matchedTerms === terms.length) {
-          score += 10;
+  /* best weight of a query term in a word list: exact word, else word prefix;
+     one-character terms must match a whole word */
+  function hit(list, term, exact, prefix) {
+    var best = 0;
+    for (var i = 0; i < list.length; i++) {
+      var w = list[i];
+      if (w === term) {
+        return exact;
+      }
+      if (prefix > best && term.length > 1 && w.lastIndexOf(term, 0) === 0) {
+        best = prefix;
+      }
+    }
+    return best;
+  }
+
+  /* All query words must match (each as the start of a word in the title or
+     description). Title matches weigh far more than description matches; the
+     whole query as a phrase in the title adds a bonus. If no page has every
+     word (old addresses sent here by 404.md), pages with some of the words are
+     ranked instead, rare words counting more. */
+  function rank(terms) {
+    var phrase = " " + terms.join(" ");
+    var whole = phrase + " ";
+    var rows = [];
+    var df = terms.map(function () { return 0; });
+
+    for (var i = 0; i < records.length; i++) {
+      var e = records[i];
+      var parts = [];
+      var matched = 0;
+
+      for (var j = 0; j < terms.length; j++) {
+        var term = terms[j];
+        var s = Math.max(
+          hit(e.tw, term, 10, 6),
+          hit(e.xw, term, 8, 5)
+        ) + Math.max(
+          hit(e.dw, term, 2, 1.2),
+          hit(e.kw, term, 1.5, 1)
+        );
+        parts.push(s);
+        if (s > 0) {
+          matched++;
+          df[j]++;
         }
+      }
 
-        return {
-          item: item,
-          score: score,
-          matchedTerms: matchedTerms
-        };
-      })
-      .filter(function (result) {
-        return result.score > 0;
-      })
-      .sort(function (a, b) {
-        if (b.matchedTerms !== a.matchedTerms) {
-          return b.matchedTerms - a.matchedTerms;
-        }
+      if (matched === 0) {
+        continue;
+      }
 
-        return b.score - a.score;
-      })
-      .slice(0, 50);
-
-    if (matches.length === 0) {
-      statusElement.textContent = "No results found.";
-      return;
+      var bonus = BOOST[e.r.k] || 0;
+      if (e.tj === whole || e.xj === whole) {
+        bonus += 12;
+      }
+      if (terms.length > 1 && (e.tj.indexOf(phrase) !== -1 || e.xj.indexOf(phrase) !== -1)) {
+        bonus += 6;
+      }
+      if (e.tj.lastIndexOf(phrase, 0) === 0 || e.xj.lastIndexOf(phrase, 0) === 0) {
+        bonus += 3;
+      }
+      rows.push({ e: e, parts: parts, bonus: bonus, matched: matched });
     }
 
-    statusElement.textContent = matches.length + (matches.length === 1 ? " result" : " results");
+    var exact = rows.filter(function (row) { return row.matched === terms.length; });
+    var idf = df.map(function (n) { return Math.log(1 + records.length / (1 + n)); });
 
-    matches.forEach(function (result) {
-      const item = result.item;
-      const li = document.createElement("li");
+    var list = exact.length ? exact : rows;
+    list.forEach(function (row) {
+      var score = row.bonus;
+      for (var j = 0; j < row.parts.length; j++) {
+        score += exact.length ? row.parts[j] : row.parts[j] * idf[j];
+      }
+      row.score = score;
+    });
+    list.sort(function (a, b) {
+      return (b.score - a.score) || (a.e.tw.length - b.e.tw.length);
+    });
+    return { rows: list, exact: exact.length > 0 };
+  }
 
+  function render(rows) {
+    resultsElement.textContent = "";
+    rows.forEach(function (row) {
+      var r = row.e.r;
+      var li = document.createElement("li");
       li.className = "site-search-result";
 
-      li.innerHTML =
-        '<span class="site-search-result-type">' +
-        escapeHtml(item.type) +
-        '</span>' +
-        '<h2><a href="' +
-        escapeHtml(item.url) +
-        '">' +
-        escapeHtml(item.title) +
-        '</a></h2>' +
-        (item.excerpt ? "<p>" + escapeHtml(item.excerpt) + "</p>" : "");
+      var type = document.createElement("span");
+      type.className = "site-search-result-type";
+      type.textContent = KINDS[r.k] || "Page";
+      li.appendChild(type);
 
+      var h2 = document.createElement("h2");
+      var a = document.createElement("a");
+      a.href = r.u;
+      a.textContent = r.t;
+      h2.appendChild(a);
+      li.appendChild(h2);
+
+      if (r.d) {
+        var p = document.createElement("p");
+        p.textContent = r.d;
+        li.appendChild(p);
+      }
       resultsElement.appendChild(li);
     });
   }
 
+  function search(query) {
+    if (!records) {
+      return;
+    }
+    var terms = words(query);
+    if (fold(query).trim().length < 2 || !terms.length) {
+      resultsElement.textContent = "";
+      statusElement.textContent = query.trim() ? "Type at least 2 characters." : "Search " + records.length + " items.";
+      return;
+    }
 
-  /* --------------------------------------------------
-     INITIALIZATION
-  -------------------------------------------------- */
+    var result = rank(terms);
+    var rows = result.rows;
 
-  fetch("{{ '/search.json' | relative_url }}")
-    .then(function (response) {
-      if (!response.ok) {
-        throw new Error("Search index could not be loaded.");
-      }
+    if (!rows.length) {
+      resultsElement.textContent = "";
+      statusElement.textContent = "No results found.";
+      return;
+    }
 
-      return response.json();
-    })
-    .then(async function (data) {
-      searchIndex = data;
+    var n = rows.length;
+    var text;
+    if (!result.exact) {
+      text = "No page contains every word. Closest matches:";
+    } else if (n > MAX) {
+      text = "Showing the best " + MAX + " of " + n + " results.";
+    } else {
+      text = n + (n === 1 ? " result" : " results");
+    }
+    statusElement.textContent = text;
+    render(rows.slice(0, MAX));
+  }
 
-      await loadLinkedAssets();
-
-      statusElement.textContent = "Search " + searchIndex.length + " items.";
-
-      input.addEventListener("input", function () {
-        search(input.value);
-      });
-
-      const params = new URLSearchParams(window.location.search);
-      const initialQuery = params.get("q");
-      const missingFrom = params.get("from");
-      const missingElement = document.getElementById("site-search-missing");
-
-      if (missingFrom && missingElement) {
-        const code = document.createElement("code");
-        code.textContent = missingFrom;
-        missingElement.textContent = "The page ";
-        missingElement.appendChild(code);
-        missingElement.appendChild(document.createTextNode(" no longer exists. These are the closest matches on the site:"));
-        missingElement.hidden = false;
-      }
-
-      if (initialQuery) {
-        input.value = initialQuery;
-        search(initialQuery);
-      }
-
-      input.focus();
-    })
-    .catch(function (error) {
-      console.error("Search error:", error);
-      statusElement.textContent = "Search is temporarily unavailable.";
+  function run() {
+    load().then(function () {
+      search(input.value);
     });
+  }
+
+  var params = new URLSearchParams(window.location.search);
+  var initialQuery = params.get("q");
+  var missingFrom = params.get("from");
+  var missingElement = document.getElementById("site-search-missing");
+
+  if (missingFrom && missingElement) {
+    var code = document.createElement("code");
+    code.textContent = missingFrom;
+    missingElement.textContent = "The page ";
+    missingElement.appendChild(code);
+    missingElement.appendChild(document.createTextNode(" no longer exists. These are the closest matches on the site:"));
+    missingElement.hidden = false;
+  }
+
+  input.focus();
+
+  if (initialQuery) {
+    input.value = initialQuery;
+    run();
+  }
+
+  input.addEventListener("input", run);
+  input.addEventListener("focus", run);
+  input.addEventListener("pointerdown", run);
 
 })();
 </script>

@@ -311,6 +311,19 @@ Bir üreteci yeniden çalıştırınca fark çıkmamalıdır:
 git diff --stat files/
 ```
 
+## Site araması: PDF ve video kayıtları
+
+```bash
+python tools/make_search_data.py
+```
+
+Arama dizini (`search.json`) Jekyll derlemesinde sayfalardan, yazılardan ve
+koleksiyonlardan kurulur; ders PDF'leri ve YouTube videoları sayfa olmadığı için
+bu betik `_teaching/*.md` içindeki bağlantılarını ders adı ve bölüm başlığıyla
+`_data/search_links.json` dosyasına yazar (Türkçe ve İngilizce bölümler; Türkçe ders
+adı `title_tr`, yoksa `textbook.name`). Ders sayfasındaki PDF/video bağlantıları
+değişince çalıştırın; ikinci çalıştırma dosyayı değiştirmez.
+
 ## IndexNow (Bing, Yandex ve ötekilerine bildirim)
 
 ```bash
