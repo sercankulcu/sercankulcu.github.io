@@ -134,6 +134,12 @@ There is also a separate set of [WebGL studies](/art/webgl/) made with three.js,
     <span class="art-meta">An empty computer lab after a power cut: one machine in three scans its disk, marks a bad cluster and waits for someone to press Enter · 49 colours · 48 s loop</span>
   </a>
 
+  <a class="art-card" href="/art/blue-screen/">
+    <img src="/images/art/blue-screen.png" alt="A small library office at lunchtime with a beige CRT showing a blue error screen, a net curtain at a sunny window, a pendulum clock and a Back at 2 card on the desk, drawn in pixels" loading="lazy" width="960" height="540">
+    <span class="art-title">Blue Screen, 1 PM</span>
+    <span class="art-meta">A library office at lunchtime: the computer has stopped on a blue screen and asks for any key while the librarian is out · 51 colours · 48 s loop</span>
+  </a>
+
   <a class="art-card" href="/art/installing/">
     <img src="/images/art/installing.png" alt="A sitting room in low Sunday sun with dust in the light, a beige computer asking for disk 3 of 7 and only two floppy disks on the desk, drawn in pixels" loading="lazy" width="960" height="540">
     <span class="art-title">Installing, Sunday 4 PM</span>
