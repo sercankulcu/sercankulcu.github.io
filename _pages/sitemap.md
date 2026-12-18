@@ -33,6 +33,8 @@ author_profile: true
   <li><a href="{{ base_path }}/feed.xml">Feed (latest blog posts)</a></li>
 </ul>
 
+{% assign pages_sorted = site.pages | where_exp: "p", "p.redirect == nil" | where_exp: "p", "p.title != nil" | sort: "title" %}
+
 ## Courses
 
 {% assign courses = site.teaching | sort: "title" %}
@@ -40,14 +42,17 @@ author_profile: true
 {% for c in courses %}  <li><a href="{{ base_path }}{{ c.url }}">{{ c.title }}</a></li>
 {% endfor %}</ul>
 
-{% assign pubs = site.publications | sort: "date" | reverse %}
-{% if pubs.size > 0 %}
+## Books
+
+<ul class="sitemap-list">
+{% for p in pages_sorted %}{% if p.url contains '/books/' %}  <li><a href="{{ base_path }}{{ p.url }}">{{ p.title }}</a></li>
+{% endif %}{% endfor %}</ul>
+
 ## Publications
 
 <ul class="sitemap-list">
-{% for p in pubs %}  <li><a href="{{ base_path }}{{ p.url }}">{{ p.title }}</a></li>
-{% endfor %}</ul>
-{% endif %}
+{% for p in pages_sorted %}{% if p.url contains '/publications/' %}{% unless p.url == '/publications/' %}  <li><a href="{{ base_path }}{{ p.url }}">{{ p.title }}</a></li>
+{% endunless %}{% endif %}{% endfor %}</ul>
 
 ## Blog by year
 
@@ -71,7 +76,6 @@ author_profile: true
   <li><a href="{{ base_path }}/ataturk/">Atatürk</a></li>
 </ul>
 
-{% assign pages_sorted = site.pages | where_exp: "p", "p.redirect == nil" | where_exp: "p", "p.title != nil" | sort: "title" %}
 
 ## Apps
 
