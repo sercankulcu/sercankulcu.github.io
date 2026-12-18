@@ -56,17 +56,17 @@ TR_TITLES = {
     "/game/bulls-and-cows/": "Boğa ve İnek",
     "/game/capital-city-quiz/": "Başkent Quiz",
     "/game/car-race/": "Araba Yarışı",
-    "/game/connectfour/": "Dört Taş",
+    "/game/connect-four/": "Dört Taş",
     "/game/connections/": "Bağlantılar",
-    "/game/fastreflex/": "Hızlı Refleks",
-    "/game/flagquiz/": "Bayrak Quiz",
-    "/game/mathmaster/": "Matematik Ustası",
+    "/game/fast-reflex/": "Hızlı Refleks",
+    "/game/flag-quiz/": "Bayrak Quiz",
+    "/game/math-master/": "Matematik Ustası",
     "/game/memory/": "Hafıza Oyunu",
     "/game/minesweeper/": "Mayın Tarlası",
     "/game/movie-quiz/": "Film Quiz",
-    "/game/squid/": "Kırmızı Işık, Yeşil Işık",
-    "/game/tictactoe/": "XOX",
-    "/game/yazitura/": "Yazı Tura",
+    "/game/red-light-green-light/": "Kırmızı Işık, Yeşil Işık",
+    "/game/tic-tac-toe/": "XOX",
+    "/game/coin-flip/": "Yazı Tura",
 }
 
 
@@ -75,7 +75,7 @@ def title(url):
 
 
 def en_ver(u):
-    """English version of a page: the /game/en/ copy of a Turkish game, else the page itself."""
+    """English version of a page: the English copy of a Turkish game, else the page itself."""
     return E.en_url(u) or u
 
 
@@ -94,7 +94,7 @@ def tr_title(u):
 
 def groups():
     apps = [[(ico, url) for ico, url in g[5] if url.startswith('/')] for g in A.GROUPS]
-    games = [[(ico, '/game/%s/' % name) for ico, name, _ in g[4]] for g in G.GROUPS]
+    games = [[(ico, url) for ico, url, _, _ in g[4]] for g in G.GROUPS]
     return [('/apps/', apps), ('/games/', games)]
 
 

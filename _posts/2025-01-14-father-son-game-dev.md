@@ -17,7 +17,7 @@ The first project should be very small. Not "small for a game", but actually sma
 
 This is not because children cannot handle complexity. It is because finishing matters a great deal at the beginning. A project that reaches "it works" in one afternoon teaches something a three-month project cannot: the feeling of closing the loop between an idea and a result. That feeling is what makes someone want to do it again.
 
-A good sequence is to add one idea at a time. The bouncing ball introduces position and speed. Adding a paddle introduces keyboard input. Making the ball bounce off the paddle introduces collision. Counting misses introduces a score and a game-over condition. After four small steps you have something close to [Pong](/game/pong/), and each step was finished on its own. [Tic-Tac-Toe](/game/tictactoe/) is another good target of the same size.
+A good sequence is to add one idea at a time. The bouncing ball introduces position and speed. Adding a paddle introduces keyboard input. Making the ball bounce off the paddle introduces collision. Counting misses introduces a score and a game-over condition. After four small steps you have something close to [Pong](/game/pong/), and each step was finished on its own. [Tic-Tac-Toe](/game/tic-tac-toe/) is another good target of the same size.
 
 ## Tools that work for this
 

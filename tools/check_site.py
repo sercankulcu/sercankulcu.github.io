@@ -376,7 +376,7 @@ def front_matter(s):
 
 
 def check_app_page(path):
-    """apps/ ve game/ sayfalari (apps/tr, game/tr, game/en kopyalari dahil): betikler, Liquid ve uretec betiklerinin yazdigi on bilgi."""
+    """apps/ ve game/ sayfalari (apps/tr, game/tr ve game/ altindaki dil kopyalari dahil): betikler, Liquid ve uretec betiklerinin yazdigi on bilgi."""
     rel = os.path.relpath(path, REPO).replace('\\', '/')
     s = open(path, encoding='utf-8').read()
     fm = front_matter(s)
@@ -434,7 +434,7 @@ def main():
         r = subprocess.run([sys.executable, os.path.join(REPO, 'tools', 'make_tr_pages.py'), '--check'],
                            capture_output=True, text=True, encoding='utf-8')
         if r.returncode:
-            err('apps/tr, game/tr, game/en', (r.stdout or r.stderr).strip())
+            err('apps/tr, game/tr, game (dil kopyalari)', (r.stdout or r.stderr).strip())
     node_syntax_check()
     if a.browser:
         browser_checks(courses)

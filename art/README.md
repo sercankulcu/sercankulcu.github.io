@@ -1,0 +1,48 @@
+# art
+
+Tarayıcıda çizilen döngüsel sahneler. Jekyll bu dosyayı yok sayar (`_config.yml` → `exclude`).
+Dosya yolu ve adlandırma kuralları `game/` ve `apps/` ile aynıdır (`game/README.md`).
+
+## İki dizi
+
+| Yer | Vitrin | Nasıl çizilir |
+|---|---|---|
+| `*.html` (bu klasör) | `/art/` (`_pages/art.md`) | Her sahnenin kendi yazılımsal çizicisi; 320×180 tampon, sabit palet (38–56 renk), çıktı büyütülürken pikseller keskin kalır. 3B kitaplık, resim ya da video yok. |
+| `webgl/*.html` | `/art/webgl/` (`_pages/art-webgl.md`) | three.js (import map ile `cdn.jsdelivr.net`, sürüm 0.170.0), tam çözünürlük, fiziksel tabanlı malzemeler |
+
+İki dizide de ortak kurallar:
+
+- Her kare yalnız zamana bağlıdır ve sahne **48 saniyede** kesintisiz döner (bütün hareketler `t mod 48` ile hesaplanır).
+- Ses varsayılan olarak kapalıdır, WebAudio ile anında üretilir; kayıtlı ses dosyası yoktur.
+- Sahnelerin çoğu, beklenen bir şeyin gelmediği bir yeri gösterir; hareketi ışık ve hava yapar.
+
+## Ortak kodlar (`assets/js/`)
+
+| Dosya | Kullanan |
+|---|---|
+| `art-kit.js` | Bütün piksel sahneler: palet indirgeme, çizim tamponu, ışık ve renk geçişleri, oynatıcı kabuğu (`A.mount`) |
+| `retro-kit.js` | Eski bilgisayar dizisi (Machines): Disk Check, Installing, Printing, Copying, Dialling, Defragmenting |
+| `gl-player.js` | Bütün WebGL sahneleri: oynatıcı kabuğu (`mount`) |
+
+## Yeni sahne eklerken
+
+1. **Dosya:** `art/<ad>.html` ya da `art/webgl/<ad>.html`; ad küçük harf, ASCII, tireli ve İngilizce,
+   adres dosya yoluyla aynı (`permalink: /art/<ad>/`).
+2. **Ön bilgi:** `layout: without-sidebar`, `title`, `description` (110–160 karakter), `permalink`,
+   `header.image`, `excerpt`. Metinler İngilizce ve sayfalardaki İngiliz yazımıyla (`colours`).
+3. **Önek:** Sayfanın CSS sınıfları ve JS kimlikleri başka sahnede kullanılmayan bir önek taşır
+   (`kultabla-`, `bardak-`, `kahve-` gibi).
+4. **Satır içi betik:** `//` yorum yok (`/* */` kullanılır), dosyanın hiçbir yerinde `{{` ya da `{%` yok,
+   `:sözcük:` dizisi yok; bunlar canlı sayfayı bozar.
+5. **Kart görseli:**
+   - Piksel: `images/art/<ad>.png`, 960×540; 320×180 kare 3 kat en yakın komşu ile büyütülür.
+   - WebGL: `images/art/webgl/<ad>.webp` (kart ve sayfa başlığı) ve `<ad>.png` (paylaşım görseli, `og_image`).
+6. **Vitrine yerleştirme:**
+   - `/art/` beş başlıktan birine girer: Outside, Rooms, Machines, Still lifes, Underwater.
+     Grubun içinde sahne saatine göre (sahnedeki saat satırı, ör. `04:10`) şafaktan gece dörde sıralanır.
+   - `/art/webgl/` tek liste, saate göre sıralıdır (06:10 → 02:15).
+7. **"Next" zinciri:** Her sahnenin altındaki "Next" bağlantısı vitrindeki sıradaki sahneye gider;
+   sondaki sahne ilk sahneye döner. Yeni sahne eklenince önceki sahnenin bağlantısı da değişir.
+8. **Kırıntı yolu** otomatik: sahne sayfalarında başlıkla aynı hizada durur
+   (`_includes/breadcrumbs.html`); `/art/webgl/` vitrininde gizlidir (`hide_breadcrumbs: true`).
+9. **Denetim:** `python tools/check_site.py` 0 hata, 0 uyarı vermelidir.

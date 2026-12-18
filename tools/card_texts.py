@@ -2,8 +2,9 @@
 """Short texts for the app and game cards on the hubs (/apps/, /games/, /apps/tr/, /game/tr/).
 
 A card shows one short sentence (about two lines) instead of the page excerpt, which stays long
-for search engines. Keys: the English URL of an app, '/game/<name>/' for a game, the Turkish
-deck URL for a course game. Values: (English, Turkish).
+for search engines. Keys: the English URL of an app, the source page's URL for a game
+('/game/<slug>/' for a game written in English, '/game/tr/<slug>/' for one written in Turkish),
+the Turkish deck URL for a course game. Values: (English, Turkish).
 """
 
 CARDS = {
@@ -50,40 +51,40 @@ CARDS = {
     # games: arcade and action
     '/game/car-race/': ('Dodge traffic and chain near misses.', 'Trafikten kaçın, kıl payı geçişlerle kombo yapın.'),
     '/game/basketball/': ('Swipe to shoot; the dotted path shows the shot.', 'Kaydırarak atın; noktalı çizgi atışı gösterir.'),
-    '/game/fastreflex/': ('Tap the right animals fast, avoid the traps.', 'Doğru hayvanlara hızla dokunun, tuzaklardan kaçının.'),
-    '/game/squid/': ('Walk on green, freeze on red.', 'Yeşilde yürüyün, kırmızıda donun.'),
+    '/game/fast-reflex/': ('Tap the right animals fast, avoid the traps.', 'Doğru hayvanlara hızla dokunun, tuzaklardan kaçının.'),
+    '/game/red-light-green-light/': ('Walk on green, freeze on red.', 'Yeşilde yürüyün, kırmızıda donun.'),
     '/game/pong/': ('Classic Pong against the computer.', 'Bilgisayara karşı klasik Pong.'),
-    '/game/flappy-bird/': ('Tap to flap through the pipes.', 'Dokunup kanat çırpın, borulardan geçin.'),
+    '/game/tr/floppy-kus/': ('Tap to flap through the pipes.', 'Dokunup kanat çırpın, borulardan geçin.'),
     # puzzle and logic
     '/game/minesweeper/': ('Clear the board without hitting a mine.', 'Mayına basmadan bütün kareleri açın.'),
     '/game/sudoku/': ('Four levels, with notes, hints and undo.', 'Dört seviye; not, ipucu ve geri alma.'),
     '/game/connections/': ('Sort 16 words into four hidden groups.', '16 kelimeyi dört gizli gruba ayırın.'),
-    '/game/strands/': ('Find five hidden words on one theme.', 'Bir temaya bağlı beş gizli kelimeyi bulun.'),
+    '/game/tr/tema-avi/': ('Find five hidden words on one theme.', 'Bir temaya bağlı beş gizli kelimeyi bulun.'),
     '/game/memory/': ('Flip cards and find the emoji pairs.', 'Kartları çevirin, emoji eşlerini bulun.'),
     '/game/bulls-and-cows/': ('Crack a four-digit code from bulls and cows.', 'Boğa ve inek ipuçlarıyla dört haneli sayıyı bulun.'),
-    '/game/sliding-puzzle/': ('Slide the numbered tiles into order.', 'Numaralı karoları kaydırıp sıraya dizin.'),
-    '/game/battleship/': ('Sink the computer\'s fleet before it sinks yours.', 'Bilgisayarın filosunu o sizinkini bulmadan batırın.'),
+    '/game/tr/kaydirmali-bulmaca/': ('Slide the numbered tiles into order.', 'Numaralı karoları kaydırıp sıraya dizin.'),
+    '/game/tr/amiral-batti/': ('Sink the computer\'s fleet before it sinks yours.', 'Bilgisayarın filosunu o sizinkini bulmadan batırın.'),
     # word games
-    '/game/fiveletters/': ('Guess the five-letter Turkish word in six tries.', 'Beş harfli kelimeyi altı denemede bulun.'),
-    '/game/sixletters/': ('Guess the six-letter Turkish word in six tries.', 'Altı harfli kelimeyi altı denemede bulun.'),
-    '/game/oneword/': ('Build Turkish words from seven letters in 30 s.', '30 saniyede yedi harften kelime türetin.'),
-    '/game/spellbee/': ('Make words that use the centre letter.', 'Ortadaki harfi kullanarak kelime türetin.'),
-    '/game/hangman/': ('Find the word before six misses.', 'Altı yanlıştan önce gizli kelimeyi bulun.'),
-    '/game/boggle/': ('Find Turkish words on a 4×4 grid in 3 minutes.', 'Üç dakikada 4×4 tabloda kelime bulun.'),
+    '/game/tr/bes-harf/': ('Guess the five-letter Turkish word in six tries.', 'Beş harfli kelimeyi altı denemede bulun.'),
+    '/game/tr/alti-harf/': ('Guess the six-letter Turkish word in six tries.', 'Altı harfli kelimeyi altı denemede bulun.'),
+    '/game/tr/bir-kelime/': ('Build Turkish words from seven letters in 30 s.', '30 saniyede yedi harften kelime türetin.'),
+    '/game/tr/kelime-petegi/': ('Make words that use the centre letter.', 'Ortadaki harfi kullanarak kelime türetin.'),
+    '/game/tr/adam-asmaca/': ('Find the word before six misses.', 'Altı yanlıştan önce gizli kelimeyi bulun.'),
+    '/game/tr/harf-avi/': ('Find Turkish words on a 4×4 grid in 3 minutes.', 'Üç dakikada 4×4 tabloda kelime bulun.'),
     # quizzes
-    '/game/flagquiz/': ('Name the flags of 197 countries.', '197 ülkenin bayrağını tanıyın.'),
-    '/game/mathmaster/': ('Quick arithmetic for two minutes.', 'İki dakikalık hızlı dört işlem.'),
-    '/game/millionaire/': ('Ten questions, three lifelines, one top prize.', 'On soru, üç joker, büyük ödül.'),
+    '/game/flag-quiz/': ('Name the flags of 197 countries.', '197 ülkenin bayrağını tanıyın.'),
+    '/game/math-master/': ('Quick arithmetic for two minutes.', 'İki dakikalık hızlı dört işlem.'),
+    '/game/tr/milyoner/': ('Ten questions, three lifelines, one top prize.', 'On soru, üç joker, büyük ödül.'),
     '/game/capital-city-quiz/': ('Match countries with their capitals.', 'Ülkeleri başkentleriyle eşleştirin.'),
     '/game/movie-quiz/': ('Guess the year, director or star of top films.', 'Ünlü filmlerin yılını, yönetmenini, oyuncusunu bilin.'),
-    '/game/pixar-color-millionaire/': ('Name Pixar films from their colours.', 'Pixar filmlerini renklerinden tanıyın.'),
-    '/game/emoji-quiz/': ('Guess films, countries and sayings from emoji.', 'Emojilerden film, ülke ve deyim bulun.'),
-    '/game/turkiye-cografya-quiz/': ('Türkiye\'s provinces, mountains, rivers and history.', 'Türkiye\'nin illeri, dağları, nehirleri ve tarihi.'),
+    '/game/tr/pixar-renk-milyoneri/': ('Name Pixar films from their colours.', 'Pixar filmlerini renklerinden tanıyın.'),
+    '/game/tr/emoji-quiz/': ('Guess films, countries and sayings from emoji.', 'Emojilerden film, ülke ve deyim bulun.'),
+    '/game/tr/turkiye-cografya-quiz/': ('Türkiye\'s provinces, mountains, rivers and history.', 'Türkiye\'nin illeri, dağları, nehirleri ve tarihi.'),
     # classic and casual
-    '/game/yazitura/': ('Flip a coin and see chance at work.', 'Parayı atın, şansın nasıl işlediğini görün.'),
-    '/game/wish-solitaire/': ('Make a wish; if all 52 cards fit, it comes true.', 'Dilek tut; 52 kart yerleşirse dileğin tutar.'),
-    '/game/connectfour/': ('Drop discs to connect four in a row.', 'Taşları bırakıp dördünü yan yana getirin.'),
-    '/game/tictactoe/': ('Noughts and crosses against the computer.', 'Bilgisayara karşı XOX.'),
+    '/game/coin-flip/': ('Flip a coin and see chance at work.', 'Parayı atın, şansın nasıl işlediğini görün.'),
+    '/game/tr/dilek-tut/': ('Make a wish; if all 52 cards fit, it comes true.', 'Dilek tut; 52 kart yerleşirse dileğin tutar.'),
+    '/game/connect-four/': ('Drop discs to connect four in a row.', 'Taşları bırakıp dördünü yan yana getirin.'),
+    '/game/tic-tac-toe/': ('Noughts and crosses against the computer.', 'Bilgisayara karşı XOX.'),
     # course games (algorithmic game theory)
     '/files/agt/sunumlar/Bolum_01_Backgammon.html': ('Backgammon against an AI with three styles.', 'Üç farklı tarzda oynayan yapay zekâya karşı tavla.'),
     '/files/agt/sunumlar/Bolum_02_Chess.html': ('Chess against minimax; see why it moves.', 'Minimaksa karşı satranç; hamle gerekçesiyle.'),

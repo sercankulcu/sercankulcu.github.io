@@ -30,7 +30,7 @@ Video games use A* and its variants for enemy navigation: moving around obstacle
 
 Two-player zero-sum games — chess, checkers, tic-tac-toe — have a natural algorithmic structure: one player tries to maximize their advantage, the other tries to minimize it. The minimax algorithm searches the game tree, evaluating positions at the leaves and propagating values up: at nodes where the maximizing player acts, take the maximum of children; at nodes where the minimizing player acts, take the minimum.
 
-You can play against a computer opponent that searches ahead in this way in [Tic-Tac-Toe](/game/tictactoe/) and [Connect Four](/game/connectfour/) on this site.
+You can play against a computer opponent that searches ahead in this way in [Tic-Tac-Toe](/game/tic-tac-toe/) and [Connect Four](/game/connect-four/) on this site.
 
 Alpha-beta pruning eliminates branches of the tree that cannot affect the result — if we already know the maximizing player can guarantee a score of 5, we can stop examining a subtree where the minimizing player can force the value below 5. Alpha-beta allows the same minimax decision while examining far fewer nodes — with the best move ordering, roughly the square root of the full tree, which means it can search about twice as deep in the same time.
 

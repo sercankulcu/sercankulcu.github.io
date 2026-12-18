@@ -21,8 +21,9 @@ For every page in tools/tr_pages.py:
 2. hreflang {en, tr} in the front matter of both pages (head/custom.html prints the alternates).
 3. _pages/araclar.md and _pages/oyunlar.md: Turkish hubs. Turkish-only games link to their own page.
 4. _data/tr_urls.yml: English URL -> Turkish URL, used on Turkish pages for "Continue with" links.
-5. game/en/<slug>.html: English copies of the Turkish games (tools/en_pages.py, ui_lang: en); the
-   Turkish page gets ui_lang: tr and hreflang. The /games/ hub links the English copies.
+5. game/<slug>.html: English copies of the Turkish games, whose sources are game/tr/<slug>.html
+   (tools/en_pages.py, ui_lang: en, redirect_from their old /game/en/<slug>/ address); the Turkish
+   page gets ui_lang: tr and hreflang. The /games/ hub links the English copies.
 Then run tools/make_related.py (the strip under each page also covers the Turkish pages).
 """
 import io, json, os, re, sys
@@ -361,6 +362,8 @@ def en_copies():
                  'layout: without-sidebar',
                  'title: ' + json.dumps(title, ensure_ascii=False),
                  'permalink: ' + en,
+                 'redirect_from:',
+                 '  - ' + E.old_en_url(tr_page),
                  'excerpt: ' + json.dumps(excerpt, ensure_ascii=False),
                  'lang: en',
                  'ui_lang: en',
@@ -451,8 +454,7 @@ dosyalarınız kendi cihazınızda işlenir, hiçbir sunucuya yüklenmez. Üyeli
     out, n, items = [], 0, []
     for (gi, gname, accent, category, games), gtr in zip(G.GROUPS, GAME_GROUPS_TR):
         cards = []
-        for ico, name, lang in games:
-            url = '/game/%s/' % name
+        for ico, url, lang, _card in games:
             title, excerpt = A.read_meta(url)
             n += 1
             if url in T.GAMES:

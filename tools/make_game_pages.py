@@ -6,13 +6,14 @@
 make_app_pages.py ile ayni yontem:
 1. _pages/games.md'yi kart duzeniyle yeniden yazar. Gruplar, siralama, emoji ve oyunun
    arayuz dili asagidaki GROUPS listesindedir; ad ve aciklama oyun sayfasinin title ve
-   excerpt'inden gelir (hub ile oyun sayfasi ayni adi kullanir).
+   excerpt'inden gelir (hub ile oyun sayfasi ayni adi kullanir). Turkce yazilan oyun hub'da
+   Ingilizce kopyasiyla (tools/en_pages.py) listelenir.
 2. Her oyun sayfasinin on bilgisine lang, seo_title, og_image ve game_genre yazar;
    _includes/head/custom.html game_genre'den VideoGame JSON-LD'si kurar. Bu dort anahtari
    betik yonetir, elle degistirmeyin.
-3. Her oyun icin 1200x630 paylasim karti cizer: images/games/<ad>.jpg
+3. Her oyun icin 1200x630 paylasim karti cizer: images/games/<kart>.jpg
 """
-import io, json, os, re, sys
+import io, json, os, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import make_app_pages as A
@@ -23,25 +24,31 @@ CARD_DIR = 'images/games'
 CARD_BASE = SITE + '/' + CARD_DIR + '/'
 MANAGED = ('lang', 'seo_title', 'og_image', 'game_genre')
 
-# (emoji, grup, vurgu rengi, tur, oyunlar: (emoji, ad, arayuz dili))
+# (emoji, grup, vurgu rengi, tur, oyunlar: (emoji, kaynak sayfanin adresi, arayuz dili, paylasim karti adi))
+# Kaynak sayfa: Ingilizce yazilan oyunda /game/<ad>/, Turkce yazilanda /game/tr/<ad>/ (Ingilizce
+# kopyasi tools/en_pages.py'de). Paylasim kartinin adi (images/games/<kart>.jpg) oyunun Ingilizce sayfa adidir.
 GROUPS = [
     ('🎮', 'Arcade & action', '#c0392b', 'Arcade', [
-        ('🏎️', 'car-race', 'en'), ('🏀', 'basketball', 'en'), ('⚡', 'fastreflex', 'en'),
-        ('🚦', 'squid', 'en'), ('🏓', 'pong', 'en'), ('🐦', 'flappy-bird', 'tr')]),
+        ('🏎️', '/game/car-race/', 'en', 'car-race'), ('🏀', '/game/basketball/', 'en', 'basketball'),
+        ('⚡', '/game/fast-reflex/', 'en', 'fast-reflex'), ('🚦', '/game/red-light-green-light/', 'en', 'red-light-green-light'),
+        ('🏓', '/game/pong/', 'en', 'pong'), ('🐦', '/game/tr/floppy-kus/', 'tr', 'floppy-bird')]),
     ('🧠', 'Puzzle & logic', '#2f8a6b', 'Puzzle', [
-        ('💣', 'minesweeper', 'en'), ('🔢', 'sudoku', 'en'), ('🧩', 'connections', 'en'),
-        ('🧶', 'strands', 'tr'), ('🃏', 'memory', 'en'), ('🐂', 'bulls-and-cows', 'en'),
-        ('🔀', 'sliding-puzzle', 'tr'), ('⚓', 'battleship', 'tr')]),
+        ('💣', '/game/minesweeper/', 'en', 'minesweeper'), ('🔢', '/game/sudoku/', 'en', 'sudoku'),
+        ('🧩', '/game/connections/', 'en', 'connections'), ('🧶', '/game/tr/tema-avi/', 'tr', 'strands'),
+        ('🃏', '/game/memory/', 'en', 'memory'), ('🐂', '/game/bulls-and-cows/', 'en', 'bulls-and-cows'),
+        ('🔀', '/game/tr/kaydirmali-bulmaca/', 'tr', 'sliding-puzzle'), ('⚓', '/game/tr/amiral-batti/', 'tr', 'battleship')]),
     ('🔤', 'Word games', '#1f6fb2', 'Word game', [
-        ('5️⃣', 'fiveletters', 'tr'), ('6️⃣', 'sixletters', 'tr'), ('🔤', 'oneword', 'tr'),
-        ('🐝', 'spellbee', 'tr'), ('🎯', 'hangman', 'tr'), ('🔡', 'boggle', 'tr')]),
+        ('5️⃣', '/game/tr/bes-harf/', 'tr', 'five-letters'), ('6️⃣', '/game/tr/alti-harf/', 'tr', 'six-letters'),
+        ('🔤', '/game/tr/bir-kelime/', 'tr', 'one-word'), ('🐝', '/game/tr/kelime-petegi/', 'tr', 'spell-bee'),
+        ('🎯', '/game/tr/adam-asmaca/', 'tr', 'hangman'), ('🔡', '/game/tr/harf-avi/', 'tr', 'boggle')]),
     ('🎓', 'Quiz & brain training', '#e08a00', 'Quiz', [
-        ('🏳️', 'flagquiz', 'en'), ('➗', 'mathmaster', 'en'), ('💰', 'millionaire', 'tr'),
-        ('🌍', 'capital-city-quiz', 'en'), ('🎬', 'movie-quiz', 'en'), ('🎨', 'pixar-color-millionaire', 'tr'),
-        ('🎭', 'emoji-quiz', 'tr'), ('🗺️', 'turkiye-cografya-quiz', 'tr')]),
+        ('🏳️', '/game/flag-quiz/', 'en', 'flag-quiz'), ('➗', '/game/math-master/', 'en', 'math-master'),
+        ('💰', '/game/tr/milyoner/', 'tr', 'millionaire'), ('🌍', '/game/capital-city-quiz/', 'en', 'capital-city-quiz'),
+        ('🎬', '/game/movie-quiz/', 'en', 'movie-quiz'), ('🎨', '/game/tr/pixar-renk-milyoneri/', 'tr', 'pixar-color-millionaire'),
+        ('🎭', '/game/tr/emoji-quiz/', 'tr', 'emoji-quiz'), ('🗺️', '/game/tr/turkiye-cografya-quiz/', 'tr', 'turkiye-geography-quiz')]),
     ('🎲', 'Classic & casual', '#7b3fa0', 'Casual', [
-        ('🪙', 'yazitura', 'en'), ('🔴', 'connectfour', 'en'), ('❌', 'tictactoe', 'en'),
-        ('🌠', 'wish-solitaire', 'tr')]),
+        ('🪙', '/game/coin-flip/', 'en', 'coin-flip'), ('🔴', '/game/connect-four/', 'en', 'connect-four'),
+        ('❌', '/game/tic-tac-toe/', 'en', 'tic-tac-toe'), ('🌠', '/game/tr/dilek-tut/', 'tr', 'make-a-wish')]),
 ]
 
 # Ders sayfalarindaki oyunlar: hub'da kartla listelenir, sayfalari ders klasorunde kalir
@@ -84,33 +91,21 @@ def en_course_url(url):
 
 # arama basligi: genel kalip yerine daha aranir bir ifade
 SEO = {
-    'fiveletters': 'Beş Harf · Türkçe Wordle, Kelime Tahmin Oyunu',
-    'sixletters': 'Altı Harf · 6 Harfli Türkçe Wordle',
-    'hangman': 'Adam Asmaca · Türkçe Kelime Tahmin Oyunu',
-    'strands': 'Tema Avı · Türkçe Temalı Kelime Avı',
-    'sliding-puzzle': 'Kaydırmalı Bulmaca · 15 Bulmacası Oyna',
-    'oneword': 'Bir Kelime · Türkçe Kelime Türetme Oyunu',
-    'spellbee': 'Kelime Peteği · Türkçe Kelime Oyunu',
-    'boggle': 'Harf Avı · Türkçe Kelime Bulma Oyunu',
-    'millionaire': 'Milyoner · Online Bilgi Yarışması Oyunu',
-    'turkiye-cografya-quiz': 'Türkiye Coğrafya Quiz · İller, Bölgeler, Dağlar ve Nehirler',
+    '/game/tr/bes-harf/': 'Beş Harf · Türkçe Wordle, Kelime Tahmin Oyunu',
+    '/game/tr/alti-harf/': 'Altı Harf · 6 Harfli Türkçe Wordle',
+    '/game/tr/adam-asmaca/': 'Adam Asmaca · Türkçe Kelime Tahmin Oyunu',
+    '/game/tr/tema-avi/': 'Tema Avı · Türkçe Temalı Kelime Avı',
+    '/game/tr/kaydirmali-bulmaca/': 'Kaydırmalı Bulmaca · 15 Bulmacası Oyna',
+    '/game/tr/bir-kelime/': 'Bir Kelime · Türkçe Kelime Türetme Oyunu',
+    '/game/tr/kelime-petegi/': 'Kelime Peteği · Türkçe Kelime Oyunu',
+    '/game/tr/harf-avi/': 'Harf Avı · Türkçe Kelime Bulma Oyunu',
+    '/game/tr/milyoner/': 'Milyoner · Online Bilgi Yarışması Oyunu',
+    '/game/tr/turkiye-cografya-quiz/': 'Türkiye Coğrafya Quiz · İller, Bölgeler, Dağlar ve Nehirler',
 }
 TXT = {
     'en': dict(seo='%s · Free Online Game', kicker='Free browser game', l2='Free · Plays in your browser'),
     'tr': dict(seo='%s · Ücretsiz Online Oyun', kicker='Ücretsiz tarayıcı oyunu', l2='Ücretsiz · Tarayıcıda oynanır'),
 }
-
-
-def page_file(name):
-    return os.path.join(REPO, 'game', name + '.html')
-
-
-def read_meta(name):
-    s = io.open(page_file(name), encoding='utf-8').read()
-    fm = s[4:s.index('\n---\n', 4)]
-    assert re.search(r'^permalink: /game/%s/$' % re.escape(name), fm, re.M), name
-    g = lambda k: json.loads(re.search(r'^%s: (".*")$' % k, fm, re.M).group(1))
-    return g('title'), g('excerpt')
 
 
 HUB_CSS = A.HUB_CSS.replace('apps-', 'games-')
@@ -121,9 +116,8 @@ def build():
     for gi, gname, accent, genre, games in GROUPS:
         out.append('<h2 class="games-group">%s %s</h2>' % (gi, e(gname)))
         out.append('<div class="games-grid" style="%s">' % (A.TINT % ((accent,) * 4)))
-        for ico, name, lang in games:
-            title, excerpt = read_meta(name)
-            url = '/game/%s/' % name
+        for ico, url, lang, card in games:
+            title, excerpt = A.read_meta(url)
             n += 1
             items.append({'@type': 'ListItem', 'position': n, 'url': SITE + url, 'name': title})
             # a Turkish game is listed with its English-address copy (tools/en_pages.py)
@@ -136,11 +130,11 @@ def build():
                        '%s</span>%s</span><span class="app-desc">%s</span></a>' % (href, ico, e(name_), e(desc_)))
             t = TXT[lang]
             A.update_front_matter(url, ['lang: ' + lang,
-                                        'seo_title: ' + json.dumps(SEO.get(name, t['seo'] % title), ensure_ascii=False),
-                                        'og_image: ' + CARD_BASE + name + '.jpg',
+                                        'seo_title: ' + json.dumps(SEO.get(url, t['seo'] % title), ensure_ascii=False),
+                                        'og_image: ' + CARD_BASE + card + '.jpg',
                                         'game_genre: ' + json.dumps(genre)],
-                                  path=page_file(name), managed=MANAGED)
-            cards.append((name, A.card_html(title, excerpt, ico, accent, False, kicker=t['kicker'], l2=t['l2'], lang=lang)))
+                                  path=A.page_file(url), managed=MANAGED)
+            cards.append((card, A.card_html(title, excerpt, ico, accent, False, kicker=t['kicker'], l2=t['l2'], lang=lang)))
         for ico, url, title, desc, _tt, _td in COURSE_GAMES.get(genre, []):
             desc = A.card_text(url, 'en', desc)
             url = en_course_url(url)

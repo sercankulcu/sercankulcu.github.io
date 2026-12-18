@@ -100,10 +100,12 @@ arayüzü Türkçe açar. İki sayfa birbirini `hreflang` ile gösterir. `_pages
 `_pages/oyunlar.md` (`/game/tr/`) Türkçe hub'lardır. **Kopyaları elle değiştirmeyin:** İngilizce sayfayı
 değiştirip betiği çalıştırın. `check_site.py`, kopya eskiyse hata verir.
 
-Aynı betik ters yönde de çalışır: 14 Türkçe oyunun İngilizce kopyalarını `game/en/<ad>.html`
-(`/game/en/<ad>/`, `ui_lang: en`) olarak yazar. Adres ve metinler `tools/en_pages.py`'de. Türkçe asıl
-`/game/<ad>/` adresinde kalır ve `ui_lang: tr` ile her zaman Türkçe açılır. `/games/` hub'ı İngilizce
-kopyaları listeler, `/game/tr/` Türkçe asılları. Kelime oyunlarında kelimeler iki dilde de Türkçedir.
+Aynı betik ters yönde de çalışır: Türkçe yazılan 15 oyunun asılları `game/tr/<Türkçe ad>.html`
+(`/game/tr/<ad>/`, `ui_lang: tr`) dosyasındadır; betik İngilizce kopyalarını `game/<İngilizce ad>.html`
+(`/game/<ad>/`, `ui_lang: en`) olarak yazar ve her kopyaya eski `/game/en/<ad>/` adresini
+`redirect_from` olarak ekler. Adres ve metinler `tools/en_pages.py`'de. Böylece İngilizce sayfaların
+hepsi `game/` altında, Türkçe sayfaların hepsi `game/tr/` altındadır (`game/README.md`). `/games/` hub'ı
+İngilizce sayfaları listeler, `/game/tr/` Türkçe sayfaları. Kelime oyunlarında kelimeler iki dilde de Türkçedir.
 Hub betiklerini çalıştırdıktan sonra bu betiği yeniden çalıştırın; hub betikleri ön bilgi satırlarının
 yerini değiştirir.
 

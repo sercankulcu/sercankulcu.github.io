@@ -2,45 +2,46 @@
 """English-address copies of the Turkish games: slug, title, search title and description.
 
 Used by tools/make_tr_pages.py (the copies, the /games/ hub links) and tools/make_related.py.
-The Turkish page stays at /game/<name>/ and opens in Turkish; the copy at /game/en/<slug>/ opens
-in English (ui_lang: en).
+The Turkish page is the source at /game/tr/<Turkish slug>/ and opens in Turkish; its copy at
+/game/<English slug>/ opens in English (ui_lang: en). Until 2026-12 the copies lived at
+/game/en/<English slug>/ (OLD_PREFIX); each copy carries its old address as redirect_from.
 """
 
 GAMES_HUB = '/games/'
-PREFIX = '/game/en/'
+PREFIX = '/game/'
 
-# Turkish page URL: (English slug, English title, seo_title, excerpt)
+# Turkish source page URL: (English slug, English title, seo_title, excerpt)
 GAMES = {
-    '/game/fiveletters/': ('five-letters', 'Five Letters', 'Five Letters · Turkish Wordle, Daily Word Puzzle',
+    '/game/tr/bes-harf/': ('five-letters', 'Five Letters', 'Five Letters · Turkish Wordle, Daily Word Puzzle',
         "Guess the five-letter Turkish word in six tries; colours show right and misplaced letters. A new daily puzzle, free play mode and a shareable result."),
-    '/game/sixletters/': ('six-letters', 'Six Letters', 'Six Letters · 6-Letter Turkish Wordle',
+    '/game/tr/alti-harf/': ('six-letters', 'Six Letters', 'Six Letters · 6-Letter Turkish Wordle',
         "A harder Turkish Wordle: guess the six-letter word in six tries with an on-screen Turkish keyboard. Daily puzzle, free play and separate streaks."),
-    '/game/oneword/': ('one-word', 'One Word', 'One Word · Turkish Word Building Game',
+    '/game/tr/bir-kelime/': ('one-word', 'One Word', 'One Word · Turkish Word Building Game',
         "Build as many Turkish words as you can from seven letters before the 30-second clock runs out. Longer words score more; your best score is kept."),
-    '/game/spellbee/': ('spell-bee', 'Spell Bee', 'Spell Bee · Turkish Word Puzzle',
+    '/game/tr/kelime-petegi/': ('spell-bee', 'Spell Bee', 'Spell Bee · Turkish Word Puzzle',
         "Make Turkish words from seven letters; every word must use the centre letter. See how many of the hive's words you found; progress is saved."),
-    '/game/hangman/': ('hangman', 'Hangman', 'Hangman · Word Guessing Game with English Words',
+    '/game/tr/adam-asmaca/': ('hangman', 'Hangman', 'Hangman · Word Guessing Game with English Words',
         "Find the hidden word letter by letter before six misses, with an on-screen keyboard, keyboard play and a streak of solved words. English words."),
-    '/game/boggle/': ('boggle', 'Boggle', 'Boggle · Turkish Word Search Game',
+    '/game/tr/harf-avi/': ('boggle', 'Boggle', 'Boggle · Turkish Word Search Game',
         "Find as many Turkish words as you can on a 4×4 letter grid in three minutes: trace adjacent letters or type them. Longer words score more."),
-    '/game/strands/': ('strands', 'Strands', 'Strands · Turkish Themed Word Search',
+    '/game/tr/tema-avi/': ('strands', 'Strands', 'Strands · Turkish Themed Word Search',
         "Find five hidden Turkish words on one theme by joining neighbouring letters; hints help when you are stuck. A new daily grid and free play mode."),
-    '/game/sliding-puzzle/': ('sliding-puzzle', 'Sliding Puzzle', 'Sliding Puzzle · Play the 15 Puzzle Online',
+    '/game/tr/kaydirmali-bulmaca/': ('sliding-puzzle', 'Sliding Puzzle', 'Sliding Puzzle · Play the 15 Puzzle Online',
         "Classic 15 puzzle: slide numbered tiles into order on a 3×3, 4×4 or 5×5 board. The clock starts with your first move; best times and moves kept."),
-    '/game/wish-solitaire/': ('make-a-wish', 'Make a Wish', 'Make a Wish · Solitaire Card Game for Wishes',
+    '/game/tr/dilek-tut/': ('make-a-wish', 'Make a Wish', 'Make a Wish · Solitaire Card Game for Wishes',
         "Make a wish and let the computer turn the cards three at a time. If all 52 cards reach the ace and king piles, your wish will come true."),
-    '/game/battleship/': ('battleship', 'Battleship', 'Battleship · Free Online Game Against the Computer',
+    '/game/tr/amiral-batti/': ('battleship', 'Battleship', 'Battleship · Free Online Game Against the Computer',
         "Place your fleet, rotate or move ships, then sink the computer's hidden ships before it sinks yours. Play on a phone or a computer, no sign-up."),
-    '/game/flappy-bird/': ('floppy-bird', 'Floppy Bird', 'Floppy Bird · Free Online Game',
+    '/game/tr/floppy-kus/': ('floppy-bird', 'Floppy Bird', 'Floppy Bird · Free Online Game',
         "Tap or press Space to flap through the gaps between the pipes. Each pipe is a point; how far can you fly? Your best score is kept."),
-    '/game/millionaire/': ('millionaire', 'Millionaire', 'Millionaire · Online Trivia Quiz Game',
+    '/game/tr/milyoner/': ('millionaire', 'Millionaire', 'Millionaire · Online Trivia Quiz Game',
         "Answer 10 questions from easy to hard for the top prize, with 50:50, ask the audience and phone a friend lifelines. Safe levels keep winnings."),
-    '/game/pixar-color-millionaire/': ('pixar-color-millionaire', 'Pixar Color Millionaire',
+    '/game/tr/pixar-renk-milyoneri/': ('pixar-color-millionaire', 'Pixar Color Millionaire',
         'Pixar Color Millionaire · Guess Pixar Films from Their Colors',
         "Name Pixar films from their colour palettes: each frame's colours are a clue. A timed quiz with lifelines, rising prizes and a best score."),
-    '/game/emoji-quiz/': ('emoji-quiz', 'Emoji Quiz', 'Emoji Quiz · Guess Films and Countries from Emojis',
+    '/game/tr/emoji-quiz/': ('emoji-quiz', 'Emoji Quiz', 'Emoji Quiz · Guess Films and Countries from Emojis',
         "Guess the film, country, food or saying from emoji clues before the 15-second clock runs out. 15 questions per round, keys 1–4 to answer."),
-    '/game/turkiye-cografya-quiz/': ('turkiye-geography-quiz', 'Türkiye Geography Quiz',
+    '/game/tr/turkiye-cografya-quiz/': ('turkiye-geography-quiz', 'Türkiye Geography Quiz',
         'Türkiye Geography Quiz · Provinces, Regions, Mountains and Rivers',
         "A timed quiz on Türkiye's provinces, regions, mountains, rivers, lakes and history. Pick a category or play them all; your best score is kept."),
 }
@@ -48,3 +49,12 @@ GAMES = {
 
 def en_url(tr_url):
     return PREFIX + GAMES[tr_url][0] + '/' if tr_url in GAMES else None
+
+
+
+# The copies' former address (/game/en/<English slug>/ until 2026-12): the copy redirects from it.
+OLD_PREFIX = '/game/en/'
+
+
+def old_en_url(tr_url):
+    return OLD_PREFIX + GAMES[tr_url][0] + '/' if tr_url in GAMES else None
