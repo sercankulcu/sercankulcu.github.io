@@ -196,6 +196,42 @@ There is also a separate set of [WebGL studies](/art/webgl/) made with three.js,
 
 </div>
 
+## Cars
+
+<div class="art-grid">
+
+  <a class="art-card" href="/art/renault-kadjar/">
+    <img src="/images/art/renault-kadjar.png" alt="A white Renault Kadjar parked by the rail on a ferry's wet car deck at dawn on the Dardanelles, drawn in pixels" loading="lazy" width="960" height="540">
+    <span class="art-title">Kadjar on the Ferry, 6 AM</span>
+    <span class="art-meta">A white Kadjar by the rail of the first ferry across the Dardanelles, deck lamps still lit and gulls keeping pace · 48 colours · 48 s loop</span>
+  </a>
+
+  <a class="art-card" href="/art/dacia-sandero/">
+    <img src="/images/art/dacia-sandero.png" alt="A grey Dacia Sandero Stepway parked on gravel under a walnut tree in front of an old wooden village house on a foggy autumn morning, drawn in pixels" loading="lazy" width="960" height="540">
+    <span class="art-title">Grey Sandero, 7:30 AM</span>
+    <span class="art-meta">A grey Sandero Stepway waits under a walnut tree at a village house above Giresun: fog drifting through the hazel orchards, leaves settling on the bonnet, stove smoke and one lit kitchen window · 49 colours · 48 s loop</span>
+  </a>
+
+  <a class="art-card" href="/art/opel-astra/">
+    <img src="/images/art/opel-astra.png" alt="A silver Opel Astra H hatchback parked at the guard rail of a lay-by above the Black Sea at sunset, the sun on the horizon laying a glittering path across the water, waves breaking white on rocks below and hazelnut hills fading into haze along the coast" loading="lazy" width="960" height="540">
+    <span class="art-title">Astra, 7:20 PM</span>
+    <span class="art-meta">A silver Astra H parked at the guard rail above the Black Sea at sunset: the sun's glitter path on the water, waves breaking on the rocks below, hazelnut hills fading into the haze, and a glass of tea left on the dashboard catching the light · 52 colours · 48 s loop</span>
+  </a>
+
+  <a class="art-card" href="/art/ford-focus/">
+    <img src="/images/art/ford-focus.png" alt="A white Ford Focus hatchback parked at a petrol pump under a brightly lit canopy on a rainy night, the price sign reflected in the wet forecourt, drawn in pixels" loading="lazy" width="960" height="540">
+    <span class="art-title">Ford Focus, 11:40 PM</span>
+    <span class="art-meta">A white Ford Focus waits at a pump under the canopy's bright tubes: rain falls past the canopy edge, the price sign shimmers in the wet forecourt, and the shop window glows with nobody inside · 43 colours · 48 s loop</span>
+  </a>
+
+  <a class="art-card" href="/art/toyota-corolla-cross/">
+    <img src="/images/art/toyota-corolla-cross.png" alt="A blue-grey Toyota Corolla Cross with a black roof parked nose out in an empty underground car park under rows of fluorescent tubes, with a green exit sign and a puddle under a dripping pipe, drawn in pixels" loading="lazy" width="960" height="540">
+    <span class="art-title">Corolla Cross, 2:40 AM</span>
+    <span class="art-meta">A blue-grey Corolla Cross reversed into bay 147 on level B2: one tube over the car keeps flickering, a green exit sign glows by the stair door, and a red sprinkler pipe drips into a puddle full of tube reflections · 47 colours · 48 s loop</span>
+  </a>
+
+</div>
+
 ## Underwater
 
 <div class="art-grid">

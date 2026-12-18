@@ -38,7 +38,7 @@ Dosya yolu ve adlandırma kuralları `game/` ve `apps/` ile aynıdır (`game/REA
    - Piksel: `images/art/<ad>.png`, 960×540; 320×180 kare 3 kat en yakın komşu ile büyütülür.
    - WebGL: `images/art/webgl/<ad>.webp` (kart ve sayfa başlığı) ve `<ad>.png` (paylaşım görseli, `og_image`).
 6. **Vitrine yerleştirme:**
-   - `/art/` beş başlıktan birine girer: Outside, Rooms, Machines, Still lifes, Underwater.
+   - `/art/` altı başlıktan birine girer: Outside, Rooms, Machines, Still lifes, Cars, Underwater.
      Grubun içinde sahne saatine göre (sahnedeki saat satırı, ör. `04:10`) şafaktan gece dörde sıralanır.
    - `/art/webgl/` tek liste, saate göre sıralıdır (06:10 → 02:15).
 7. **"Next" zinciri:** Her sahnenin altındaki "Next" bağlantısı vitrindeki sıradaki sahneye gider;
