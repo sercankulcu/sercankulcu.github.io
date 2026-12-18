@@ -72,7 +72,7 @@ APPS = {
         "Size en çok uyan kelimeleri seçerek beş kişilik boyutunda kısa, eğlence amaçlı bir profil çıkarın. Sonuçlar cihazınızda kalır, kayıt yok."),
     '/apps/fortune-teller/': ('fal', 'Mistik Fal Küresi · Günlük Fal',
         "Kristal küreye dokunun ve günün mesajını okuyun. Her gün bir mesaj gelir; aynı gün geri dönünce mesajınız sizi bekler. Eğlence amaçlıdır."),
-    '/apps/tarot/tarot-reader/': ('tarot', 'Tarot Falı · Üç Kartlık Geçmiş, Şimdi, Gelecek',
+    '/apps/tarot-reader/': ('tarot', 'Tarot Falı · Üç Kartlık Geçmiş, Şimdi, Gelecek',
         "Geçmiş, şimdi ve gelecek için üç tarot kartı çekin, kartları çevirip anlamlarını okuyun. Eğlence amaçlı, Türkçe bir tarot falı."),
     '/apps/mantra/': ('mantra', 'Mantra · Tekrarla Odaklanma Egzersizi',
         "Kısa bir rahatlama girişinden sonra mantrayı yazarak tekrarlayın; sakin bir fon müziği eşlik eder. Nefes almak ve odaklanmak için birkaç dakika."),

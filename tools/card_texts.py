@@ -44,7 +44,7 @@ CARDS = {
     '/apps/personality-test/': ('Pick words and get a five-trait profile.', 'Kelime seçin, beş boyutlu profilinizi görün.'),
     # fun
     '/apps/fortune-teller/': ('Tap the crystal ball for today\'s reading.', 'Günün mesajı için kristal küreye dokunun.'),
-    '/apps/tarot/tarot-reader/': ('Three cards for past, present and future.', 'Geçmiş, şimdi ve gelecek için üç kart.'),
+    '/apps/tarot-reader/': ('Three cards for past, present and future.', 'Geçmiş, şimdi ve gelecek için üç kart.'),
     '/apps/mantra/': ('A calm few minutes typing the mantra of the day.', 'Günün mantrasını yazarak sakin birkaç dakika.'),
 
     # games: arcade and action

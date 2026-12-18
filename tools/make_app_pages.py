@@ -45,7 +45,7 @@ GROUPS = [
         ('⚡', '/apps/reaction-time-test/'), ('🧠', '/apps/memory-test/'),
         ('🧩', '/apps/cognitive-reasoning-test/'), ('🌟', '/apps/personality-test/')]),
     ('🔮', 'Fun', '#6a3fa0', 'EntertainmentApplication', False, [
-        ('🔮', '/apps/fortune-teller/'), ('🃏', '/apps/tarot/tarot-reader/')]),
+        ('🔮', '/apps/fortune-teller/'), ('🃏', '/apps/tarot-reader/')]),
     ('🏔️', 'Other projects', '#2d6a4f', 'LifestyleApplication', False, [
         ('🧘', '/apps/mantra/'), ('🏔️', 'https://dorukdayim.netlify.app')]),
 ]
@@ -68,8 +68,6 @@ def short(desc):
 
 
 def page_file(url):
-    if url == '/apps/mantra/':
-        return os.path.join(REPO, 'apps', 'mantra', 'index.html')
     return os.path.join(REPO, *url.strip('/').split('/')) + '.html'
 
 

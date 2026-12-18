@@ -50,7 +50,7 @@ TR_TITLES = {
     "/apps/qr-code-generator/": "QR Kod Oluşturucu",
     "/apps/reaction-time-test/": "Tepki Süresi Testi",
     "/apps/signature-maker/": "İmza Oluşturucu",
-    "/apps/tarot/tarot-reader/": "Tarot Falı",
+    "/apps/tarot-reader/": "Tarot Falı",
     "/apps/unit-converter/": "Birim Dönüştürücü",
     "/game/basketball/": "Basketbol",
     "/game/bulls-and-cows/": "Boğa ve İnek",
