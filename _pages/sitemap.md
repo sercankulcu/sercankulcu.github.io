@@ -9,31 +9,102 @@ author_profile: true
 
 {% include base_path %}
 
-A list of all the posts and pages found on the site. For you robots out there, there is an [XML version]({{ base_path }}/sitemap.xml) available for digesting as well.
+<style>
+.sitemap-list { columns: 2 260px; column-gap: 2rem; margin: .4rem 0 1.4rem; padding-left: 1.1rem; }
+.sitemap-list li { break-inside: avoid; margin: 0 0 .25rem; }
+.sitemap-count { color: var(--global-text-color-light); font-size: .85em; }
+.sitemap-note { color: var(--global-text-color-light); font-size: .9em; }
+</style>
 
-<h2>Pages</h2>
-{% for post in site.pages %}
-  {% include archive-single.html %}
-{% endfor %}
+<p class="sitemap-note">Every section of the site with links to its pages. Search engines use the <a href="{{ base_path }}/sitemap.xml">XML sitemap</a> instead.</p>
 
-<h2>Posts</h2>
-{% for post in site.posts %}
-  {% include archive-single.html %}
-{% endfor %}
+## Main pages
 
-{% capture written_label %}'None'{% endcapture %}
+<ul class="sitemap-list">
+  <li><a href="{{ base_path }}/">About</a></li>
+  <li><a href="{{ base_path }}/teaching/">Teaching</a></li>
+  <li><a href="{{ base_path }}/publications/">Publications</a></li>
+  <li><a href="{{ base_path }}/posts/">Blog</a> <span class="sitemap-count">({{ site.posts | size }} posts)</span></li>
+  <li><a href="{{ base_path }}/apps/">Apps</a> · <a href="{{ base_path }}/apps/tr/">Araçlar</a></li>
+  <li><a href="{{ base_path }}/games/">Games</a> · <a href="{{ base_path }}/game/tr/">Oyunlar</a></li>
+  <li><a href="{{ base_path }}/art/">Art</a> · <a href="{{ base_path }}/art/webgl/">WebGL studies</a></li>
+  <li><a href="{{ base_path }}/search/">Search</a></li>
+  <li><a href="{{ base_path }}/terms/">Terms and Privacy Policy</a></li>
+  <li><a href="{{ base_path }}/feed.xml">Feed (latest blog posts)</a></li>
+</ul>
 
-{% for collection in site.collections %}
-{% unless collection.output == false or collection.label == "posts" %}
-  {% capture label %}{{ collection.label }}{% endcapture %}
-  {% if label != written_label %}
-  <h2>{{ label }}</h2>
-  {% capture written_label %}{{ label }}{% endcapture %}
-  {% endif %}
-{% endunless %}
-{% for post in collection.docs %}
-  {% unless collection.output == false or collection.label == "posts" %}
-  {% include archive-single.html %}
-  {% endunless %}
-{% endfor %}
-{% endfor %}
+## Courses
+
+{% assign courses = site.teaching | sort: "title" %}
+<ul class="sitemap-list">
+{% for c in courses %}  <li><a href="{{ base_path }}{{ c.url }}">{{ c.title }}</a></li>
+{% endfor %}</ul>
+
+{% assign pubs = site.publications | sort: "date" | reverse %}
+{% if pubs.size > 0 %}
+## Publications
+
+<ul class="sitemap-list">
+{% for p in pubs %}  <li><a href="{{ base_path }}{{ p.url }}">{{ p.title }}</a></li>
+{% endfor %}</ul>
+{% endif %}
+
+## Blog by year
+
+{% assign years = site.posts | group_by_exp: "p", "p.date | date: '%Y'" %}
+<ul class="sitemap-list">
+{% for y in years %}  <li><a href="{{ base_path }}/year-archive/#{{ y.name }}">{{ y.name }}</a> <span class="sitemap-count">({{ y.size }})</span></li>
+{% endfor %}</ul>
+
+## Writing
+
+<ul class="sitemap-list">
+  <li><a href="{{ base_path }}/thoughts/">Thoughts</a> <span class="sitemap-count">({{ site.thoughts | size }})</span></li>
+  <li><a href="{{ base_path }}/fun/">Fun</a> <span class="sitemap-count">({{ site.fun | size }})</span></li>
+  <li><a href="{{ base_path }}/poems/">Poems</a> <span class="sitemap-count">({{ site.poems | size }})</span></li>
+  <li><a href="{{ base_path }}/memory/">Memory</a> <span class="sitemap-count">({{ site.memory | size }})</span></li>
+  <li><a href="{{ base_path }}/humanity/">Humanity</a> <span class="sitemap-count">({{ site.humanity | size }})</span></li>
+  <li><a href="{{ base_path }}/nature/">Nature</a> <span class="sitemap-count">({{ site.nature | size }})</span></li>
+  <li><a href="{{ base_path }}/pencils/">Pencils</a> <span class="sitemap-count">({{ site.pencils | size }})</span></li>
+  <li><a href="{{ base_path }}/teoman/">Teoman</a> <span class="sitemap-count">({{ site.teoman | size }})</span></li>
+  <li><a href="{{ base_path }}/nejat-isler/">Nejat İşler</a> <span class="sitemap-count">({{ site['nejat-isler'] | size }})</span></li>
+  <li><a href="{{ base_path }}/ataturk/">Atatürk</a></li>
+</ul>
+
+{% assign pages_sorted = site.pages | where_exp: "p", "p.redirect == nil" | where_exp: "p", "p.title != nil" | sort: "title" %}
+
+## Apps
+
+<ul class="sitemap-list">
+{% for p in pages_sorted %}{% if p.url contains '/apps/' %}{% unless p.url contains '/apps/tr/' or p.url == '/apps/' %}  <li><a href="{{ base_path }}{{ p.url }}">{{ p.title }}</a></li>
+{% endunless %}{% endif %}{% endfor %}</ul>
+
+## Araçlar (Türkçe)
+
+<ul class="sitemap-list">
+{% for p in pages_sorted %}{% if p.url contains '/apps/tr/' %}{% unless p.url == '/apps/tr/' %}  <li><a href="{{ base_path }}{{ p.url }}">{{ p.title }}</a></li>
+{% endunless %}{% endif %}{% endfor %}</ul>
+
+## Games
+
+<ul class="sitemap-list">
+{% for p in pages_sorted %}{% if p.url contains '/game/' %}{% unless p.url contains '/game/tr/' %}  <li><a href="{{ base_path }}{{ p.url }}">{{ p.title }}</a></li>
+{% endunless %}{% endif %}{% endfor %}</ul>
+
+## Oyunlar (Türkçe)
+
+<ul class="sitemap-list">
+{% for p in pages_sorted %}{% if p.url contains '/game/tr/' %}{% unless p.url == '/game/tr/' %}  <li><a href="{{ base_path }}{{ p.url }}">{{ p.title }}</a></li>
+{% endunless %}{% endif %}{% endfor %}</ul>
+
+## Art: pixel scenes
+
+<ul class="sitemap-list">
+{% for p in pages_sorted %}{% if p.url contains '/art/' %}{% unless p.url contains '/art/webgl/' or p.url == '/art/' %}  <li><a href="{{ base_path }}{{ p.url }}">{{ p.title }}</a></li>
+{% endunless %}{% endif %}{% endfor %}</ul>
+
+## Art: WebGL studies
+
+<ul class="sitemap-list">
+{% for p in pages_sorted %}{% if p.url contains '/art/webgl/' %}{% unless p.url == '/art/webgl/' %}  <li><a href="{{ base_path }}{{ p.url }}">{{ p.title }}</a></li>
+{% endunless %}{% endif %}{% endfor %}</ul>
