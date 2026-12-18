@@ -309,7 +309,7 @@ excerpt: "A white Renault Kadjar parked by the rail on the open deck of a ferry 
     return L.t[i] + (L.t[i + 1] - L.t[i]) * (f - i);
   }
 
-  var TOP = table([[-2.40, 0.98], [-2.25, 1.02], [-2.18, 1.12], [-2.10, 1.27], [-1.98, 1.42], [-1.85, 1.50], [-1.6, 1.535], [-1.0, 1.565], [-0.35, 1.59], [-0.08, 1.585], [0.22, 1.50], [0.95, 1.13], [1.55, 1.08], [2.05, 1.035], [2.20, 0.99], [2.40, 0.86]], -2.4, 2.4, 480, 12);
+  var TOP = table([[-2.40, 0.98], [-2.25, 1.02], [-2.18, 1.12], [-2.10, 1.27], [-1.98, 1.42], [-1.85, 1.50], [-1.6, 1.535], [-1.0, 1.565], [-0.35, 1.59], [-0.08, 1.585], [0.22, 1.50], [0.95, 1.13], [1.55, 1.08], [2.05, 1.035], [2.20, 0.99], [2.40, 0.86]], -2.4, 2.4, 480, 30);
   var BELT = table([[-2.4, 1.20], [-1.65, 1.20], [-1.30, 1.155], [0.95, 1.07], [2.4, 1.07]], -2.4, 2.4, 480, 10);
   var BOT = table([[-2.4, 0.52], [-2.2, 0.42], [-1.92, 0.26], [-1.7, 0.22], [1.7, 0.22], [1.95, 0.27], [2.2, 0.36], [2.4, 0.44]], -2.4, 2.4, 480, 6);
   var FRONT = table([[0.0, 2.02], [0.25, 2.14], [0.36, 2.21], [0.50, 2.25], [0.75, 2.262], [0.95, 2.245], [1.04, 2.19], [1.12, 2.08], [1.4, 1.8], [1.8, 1.4]], 0, 1.8, 180, 5);
@@ -322,17 +322,21 @@ excerpt: "A white Renault Kadjar parked by the rail on the open deck of a ferry 
   function carF(x, y, z) {
     var az = z < 0 ? -z : z;
     var tY = look(TOP, x), bl = look(BELT, x), hw;
-    if (y < 0.30) hw = 0.865;
-    else if (y < 0.48) hw = 0.865 + (y - 0.30) * 0.2778;
-    else if (y < 0.95) hw = 0.915;
-    else if (y < bl) hw = 0.915 - (y - 0.95) / (bl - 0.95) * 0.04;
-    else { var k = (y - bl) / Math.max(0.12, tY - bl); if (k > 1) k = 1; hw = 0.875 - 0.18 * k - 0.03 * k * k; }
-    var d = smax(az - hw, x - look(FRONT, y), 0.32);
-    d = smax(d, look(REAR, y) - x, 0.22);
-    d = smax(d, y - tY, 0.10);
-    d = smax(d, look(BOT, x) - y, 0.05);
     var dxF = x - AXF, dxR = x - AXR, dy = y - WY;
     var rF = Math.sqrt(dxF * dxF + dy * dy), rR = Math.sqrt(dxR * dxR + dy * dy), r = rF < rR ? rF : rR;
+    /* full, rounded section: widest at the shoulder, falling away below the glass */
+    if (y < bl) { var e = y - 0.74; hw = 0.918 - 0.42 * e * e; }
+    else { var k = (y - bl) / Math.max(0.12, tY - bl); if (k > 1) k = 1; var e2 = bl - 0.74; hw = 0.918 - 0.42 * e2 * e2 - 0.16 * k - 0.07 * k * k; }
+    /* swollen arches blending into the doors */
+    var fl = 1 - Math.abs(r - 0.56) / 0.24;
+    if (fl > 0 && y < 1.0) hw += 0.022 * fl * fl * (3 - 2 * fl);
+    /* crowned roof and bonnet */
+    var cr = az / 0.75; if (cr > 1.2) cr = 1.2;
+    var tc = tY - 0.05 * cr * cr;
+    var d = smax(az - hw, x - look(FRONT, y), 0.55);
+    d = smax(d, look(REAR, y) - x, 0.42);
+    d = smax(d, y - tc, 0.17);
+    d = smax(d, look(BOT, x) - y, 0.06);
     if (az > 0.45) { var dA = Math.max(r - 0.43, 0.52 - az); if (-dA > d) d = -dA; }
     PART = 0;
     var dW = Math.max(r - WR, az - 0.885, 0.60 - az);
@@ -379,7 +383,7 @@ excerpt: "A white Renault Kadjar parked by the rail on the open deck of a ferry 
 
   var NRM = [0, 0, 0];
   function normalAt(x, y, z) {
-    var e = 0.004;
+    var e = 0.009;
     var nx = carF(x + e, y, z) - carF(x - e, y, z);
     var ny = carF(x, y + e, z) - carF(x, y - e, z);
     var nz = carF(x, y, z + e) - carF(x, y, z - e);
@@ -559,7 +563,7 @@ excerpt: "A white Renault Kadjar parked by the rail on the open deck of a ferry 
     if (m === M_PAINT && Math.abs(nz) > 0.6 && x > -1.75 && x < 0.95 && y < 1.0) {
       /* the sculpted lower doors: a line that rises toward the rear haunch */
       var yc = 0.68 + (0.95 - x) / 2.7 * 0.05, dyc = y - yc;
-      var tilt = dyc < 0 ? -0.38 * sstep(-0.1, 0, dyc) * sstep(0.58, 0.62, y) : 0.25 * (1 - sstep(0, 0.07, dyc));
+      var tilt = dyc < 0 ? -0.16 * sstep(-0.16, 0, dyc) * sstep(0.58, 0.66, y) : 0.10 * (1 - sstep(0, 0.14, dyc));
       ny += tilt; var nl2 = Math.sqrt(nx * nx + ny * ny + nz * nz); nx /= nl2; ny /= nl2; nz /= nl2;
     }
     var c = -(vx * nx + vy * ny + vz * nz); if (c < 0) c = 0;
