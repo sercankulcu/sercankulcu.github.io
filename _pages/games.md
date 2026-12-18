@@ -56,7 +56,7 @@ No download, no sign-up. The word games use Turkish words.
 </div>
 <h2 class="games-group">🎲 Classic &amp; casual</h2>
 <div class="games-grid" style="--tint:#7b3fa0;--tint-bg:#7b3fa026;--tint-bg-dark:#7b3fa03d;--tint-line:#7b3fa04d">
-<a class="app-card" href="/game/yazitura/"><span class="app-head"><span class="app-ico" aria-hidden="true">🪙</span>Coin Flip</span><span class="app-desc">Flip a lira and see chance at work.</span></a>
+<a class="app-card" href="/game/yazitura/"><span class="app-head"><span class="app-ico" aria-hidden="true">🪙</span>Coin Flip</span><span class="app-desc">Flip a coin and see chance at work.</span></a>
 <a class="app-card" href="/game/connectfour/"><span class="app-head"><span class="app-ico" aria-hidden="true">🔴</span>Connect Four</span><span class="app-desc">Drop discs to connect four in a row.</span></a>
 <a class="app-card" href="/game/tictactoe/"><span class="app-head"><span class="app-ico" aria-hidden="true">❌</span>Tic Tac Toe</span><span class="app-desc">Noughts and crosses against the computer.</span></a>
 <a class="app-card" href="/game/en/make-a-wish/"><span class="app-head"><span class="app-ico" aria-hidden="true">🌠</span>Make a Wish</span><span class="app-desc">Make a wish; if all 52 cards fit, it comes true.</span></a>

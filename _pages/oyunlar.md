@@ -56,7 +56,7 @@ hreflang: {en: "/games/", tr: "/game/tr/"}
 </div>
 <h2 class="apps-group">🎲 Klasik ve gündelik</h2>
 <div class="apps-grid" style="--tint:#7b3fa0;--tint-bg:#7b3fa026;--tint-bg-dark:#7b3fa03d;--tint-line:#7b3fa04d">
-<a class="app-card" href="/game/tr/yazi-tura/"><span class="app-head"><span class="app-ico" aria-hidden="true">🪙</span>Yazı Tura</span><span class="app-desc">Lira atın, şansın nasıl işlediğini görün.</span></a>
+<a class="app-card" href="/game/tr/yazi-tura/"><span class="app-head"><span class="app-ico" aria-hidden="true">🪙</span>Yazı Tura</span><span class="app-desc">Parayı atın, şansın nasıl işlediğini görün.</span></a>
 <a class="app-card" href="/game/tr/dort-tas/"><span class="app-head"><span class="app-ico" aria-hidden="true">🔴</span>Dört Taş</span><span class="app-desc">Taşları bırakıp dördünü yan yana getirin.</span></a>
 <a class="app-card" href="/game/tr/xox/"><span class="app-head"><span class="app-ico" aria-hidden="true">❌</span>XOX</span><span class="app-desc">Bilgisayara karşı XOX.</span></a>
 <a class="app-card" href="/game/wish-solitaire/"><span class="app-head"><span class="app-ico" aria-hidden="true">🌠</span>Dilek Tut</span><span class="app-desc">Dilek tut; 52 kart yerleşirse dileğin tutar.</span></a>

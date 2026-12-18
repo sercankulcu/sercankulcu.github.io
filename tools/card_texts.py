@@ -80,7 +80,7 @@ CARDS = {
     '/game/emoji-quiz/': ('Guess films, countries and sayings from emoji.', 'Emojilerden film, ülke ve deyim bulun.'),
     '/game/turkiye-cografya-quiz/': ('Türkiye\'s provinces, mountains, rivers and history.', 'Türkiye\'nin illeri, dağları, nehirleri ve tarihi.'),
     # classic and casual
-    '/game/yazitura/': ('Flip a lira and see chance at work.', 'Lira atın, şansın nasıl işlediğini görün.'),
+    '/game/yazitura/': ('Flip a coin and see chance at work.', 'Parayı atın, şansın nasıl işlediğini görün.'),
     '/game/wish-solitaire/': ('Make a wish; if all 52 cards fit, it comes true.', 'Dilek tut; 52 kart yerleşirse dileğin tutar.'),
     '/game/connectfour/': ('Drop discs to connect four in a row.', 'Taşları bırakıp dördünü yan yana getirin.'),
     '/game/tictactoe/': ('Noughts and crosses against the computer.', 'Bilgisayara karşı XOX.'),
