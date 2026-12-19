@@ -151,6 +151,8 @@ def build():
     hub = """---
 layout: archive
 permalink: /games/
+redirect_from:
+  - /game/
 title: "Games"
 seo_title: "Free Browser Games: Puzzles, Turkish Word Games and Quizzes"
 description: %s

@@ -1,6 +1,8 @@
 ---
 layout: archive
 permalink: /games/
+redirect_from:
+  - /game/
 title: "Games"
 seo_title: "Free Browser Games: Puzzles, Turkish Word Games and Quizzes"
 description: "41 free games that play right in your browser: arcade, puzzle and logic games, Turkish word games, quizzes and classics. No download, no sign-up."
