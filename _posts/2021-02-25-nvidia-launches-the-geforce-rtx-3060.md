@@ -42,4 +42,4 @@ I understand why NVIDIA did this, and I think the intention is fair. But I am sc
 
 Within weeks, NVIDIA accidentally published a developer driver that removed the limiter. Later drivers reinstated it, but the cat-and-mouse dynamic continued. The GPU shortage lasted into 2022.
 
-**Sources:** [GeForce RTX 3060 (NVIDIA)](https://www.nvidia.com/en-us/geforce/news/geforce-rtx-3060/), [GeForce RTX 3060 Out Now (NVIDIA)](https://www.nvidia.com/en-us/geforce/news/geforce-rtx-3060-out-now/), [GeForce Is Made for Gaming, CMP Is Made to Mine (NVIDIA Blog, February 18, 2021)](https://blogs.nvidia.com/blog/2021/02/18/geforce-cmp/)
+**Sources:** [GeForce RTX 3060 (NVIDIA)](https://www.nvidia.com/en-us/geforce/news/geforce-rtx-3060/), [GeForce RTX 3060 Out Now (NVIDIA)](https://www.nvidia.com/en-us/geforce/news/geforce-rtx-3060-out-now/), [GeForce Is Made for Gaming, CMP Is Made to Mine (NVIDIA Blog, February 18, 2021)](https://web.archive.org/web/20210218144433/https://blogs.nvidia.com/blog/2021/02/18/geforce-cmp/)

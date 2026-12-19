@@ -2,7 +2,7 @@
 permalink: /terms/
 title: "Terms and Privacy Policy"
 seo_title: "Terms and Privacy Policy · Point Zero"
-description: "What this site collects and what it does not: analytics, ads on blog posts, data kept only in your browser, tools that never upload your files, terms of use."
+description: "Privacy and terms of use: what this site collects and what it does not, analytics, ads on blog posts, data kept in your browser, files never uploaded."
 modified: 2026-12-18
 ---
 
