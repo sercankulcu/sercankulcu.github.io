@@ -3,9 +3,9 @@ layout: archive
 permalink: /
 title: "About Me"
 og_title: "Sercan Külcü — Teaching, Research and Tools"
-description: "Sercan Külcü, computer engineer at Giresun University: bilingual course slides and notes, research publications, and free browser-based tools and games."
+description: "Sercan Külcü, Assistant Professor at Giresun University: course slides, notes and books in Turkish and English, research papers, free browser tools and games."
 seo_title: "Sercan Külcü · Computer Engineering, Teaching & Research"
-og_description: "Courses, research and free browser tools by Sercan Külcü, computer engineer at Giresun University."
+og_description: "Courses, research, free browser tools, games and pixel art by Sercan Külcü, Assistant Professor of Computer Engineering at Giresun University."
 og_image: https://sercankulcu.github.io/images/og/home.jpg
 author_profile: true
 ---
@@ -39,13 +39,14 @@ document.addEventListener("DOMContentLoaded", () => {
     installButton.addEventListener("click", async () => {
         if (deferredPrompt) {
             deferredPrompt.prompt();
-            const { outcome } = await deferredPrompt.userChoice;
+            await deferredPrompt.userChoice;
             deferredPrompt = null;
+            document.getElementById("install").style.display = "none";
         }
     });
 
     window.addEventListener("appinstalled", () => {
-        installButton.style.display = "none";
+        document.getElementById("install").style.display = "none";
     });
 });
 </script>
@@ -56,9 +57,9 @@ I studied Computer Engineering at Hacettepe University and spent much of my prof
 
 My interests span software engineering, embedded systems, machine learning, computer vision, algorithms, and intelligent systems.
 
-I built this website to encourage students to create similar materials of their own. It also brings together my academic work, software projects, teaching materials, technical notes, personal writing, and other things I find worth exploring.
+I built this website to encourage students to create similar materials of their own. It also brings together my teaching materials (slides, notes and PDF books for each course, in Turkish and English), my publications and blog, free tools and games that run in the browser, pixel-art scenes, and my personal writing.
 
-<p id="install" style="display: none;">For easier mobile access, <button id="installPWA" style="margin: 0.25rem 0.12rem;">🚀 Install App</button> directly on your device.</p>
+<p id="install" style="display: none;">To open the site like an app on your phone or computer, <button id="installPWA" style="margin: 0.25rem 0.12rem;">🚀 Install App</button></p>
 
 **Explore the site**
 

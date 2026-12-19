@@ -11,6 +11,8 @@ author_profile: false
 
 <div class="site-search">
 
+<h1 class="screen-reader-text">Search</h1>
+
 <p id="site-search-missing" class="site-search-status" hidden></p>
 
 <input

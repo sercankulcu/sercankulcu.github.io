@@ -6,9 +6,12 @@ seo_title: "Fun: Films, Games and Music · Sercan Külcü"
 description: "Writing about films, games, music, entertainment and other things I enjoy, listed newest first with the date and reading time of each piece."
 permalink: /fun/
 author_profile: true
+feed_url: /feed/fun.xml
 ---
 
 Films, games, music, entertainment, and other things I enjoy.
+
+<p class="collection-feed"><a href="/feed/fun.xml" type="application/atom+xml"><i class="fa fa-fw fa-rss-square" aria-hidden="true"></i> Feed</a> of the ten newest pieces, for feed readers.</p>
 
 
 {% assign entries = site.fun | sort: "date" | reverse %}

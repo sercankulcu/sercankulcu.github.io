@@ -6,9 +6,12 @@ seo_title: "Memory: Personal Stories · Sercan Külcü"
 description: "Personal stories, memories and small moments from different periods of my life, listed newest first with the date and reading time of each."
 permalink: /memory/
 author_profile: true
+feed_url: /feed/memory.xml
 ---
 
 Personal stories, memories, and moments from different periods of my life.
+
+<p class="collection-feed"><a href="/feed/memory.xml" type="application/atom+xml"><i class="fa fa-fw fa-rss-square" aria-hidden="true"></i> Feed</a> of the ten newest pieces, for feed readers.</p>
 
 
 {% assign entries = site.memory | sort: "date" | reverse %}

@@ -36,6 +36,9 @@ Dosya yolu ve adlandırma kuralları `game/` ve `apps/` ile aynıdır (`game/REA
    `:sözcük:` dizisi yok; bunlar canlı sayfayı bozar.
 5. **Kart görseli:**
    - Piksel: `images/art/<ad>.png`, 960×540; 320×180 kare 3 kat en yakın komşu ile büyütülür.
+     PNG asıl dosyadır (sahne sayfasının `header.image`'ı ve paylaşım görseli). `/art/` kartı
+     `images/art/<ad>.webp`'yi yükler; onu `python tools/make_art_webp.py` PNG'den kayıpsız WebP olarak
+     üretir (yarı boyut, pikseller birebir aynı). Betik güncel dosyalara dokunmaz.
    - WebGL: `images/art/webgl/<ad>.webp` (kart ve sayfa başlığı) ve `<ad>.png` (paylaşım görseli, `og_image`).
 6. **Vitrine yerleştirme:**
    - `/art/` altı başlıktan birine girer: Outside, Rooms, Machines, Still lifes, Cars, Underwater.

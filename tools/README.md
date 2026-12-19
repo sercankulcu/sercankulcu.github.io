@@ -289,6 +289,24 @@ Hata varsa çıkış kodu 1'dir; uyarılar çıkış kodunu değiştirmez.
     sığdırmanın %90'ın altına küçülttüğü slaytlar uyarı olarak listelenir.
   - Konsol hatası, yüklenemeyen dosya ve kırık iç bağlantı aranır.
 
+## Kırık bağlantı denetimi
+
+```bash
+python tools/check_links.py                                   # yalnız iç bağlantılar, ağ yok, ~30 sn
+python tools/check_links.py --external --report rapor.md      # + dış bağlantılar, birkaç dakika
+```
+
+Kaynak dosyalardaki (`_pages`, `_posts`, koleksiyonlar, `files/`, `apps/`, `game/`, `art/`,
+`_includes`, `_layouts`, `_data`) `href`/`src` değerlerini, Markdown bağlantılarını ve ön
+bilgideki adresleri toplar. İç bağlantılar sitenin gerçek adres kümesine (permalink,
+koleksiyon ve yazı adresleri, dosya yolları, `redirect_from`, yandaki `courses-pdfs`
+deposu) karşı ağsız denetlenir; kod blokları ve satır içi betiklerin içi atlanır. Dış
+bağlantılar HEAD, gerekirse GET ile, tarayıcı kimliğiyle denetlenir; sonuçlar 7 gün
+`tools/.linkcache.json` dosyasında (git dışı) saklanır (`--refresh` yeniden sorar). Bot
+engelleyen sitelerin (LinkedIn, Scholar, IEEE …) 403/429/999 yanıtları "doğrulanamadı"
+sayılır. Rapor durumlara göre gruplanır: kırık iç, kırık dış (404/410/DNS), kalıcı olarak
+başka yere taşınmış, diğer hatalar, doğrulanamayan. Kırık iç bağlantı varsa çıkış kodu 1'dir.
+
 ## Figürler
 
 C notlarındaki SVG figürler ve adımlayıcılar artık notların kendisinde tutulur;

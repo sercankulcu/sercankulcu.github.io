@@ -30,7 +30,23 @@ author_profile: true
   <li><a href="{{ base_path }}/art/">Art</a> · <a href="{{ base_path }}/art/webgl/">WebGL studies</a></li>
   <li><a href="{{ base_path }}/search/">Search</a></li>
   <li><a href="{{ base_path }}/terms/">Terms and Privacy Policy</a></li>
-  <li><a href="{{ base_path }}/feed.xml">Feed (latest blog posts)</a></li>
+</ul>
+
+## Feeds
+
+<p class="sitemap-note">Atom feeds with the ten newest pieces of each collection.</p>
+
+<ul class="sitemap-list">
+  <li><a href="{{ base_path }}/feed.xml">Blog</a></li>
+  <li><a href="{{ base_path }}/feed/thoughts.xml">Thoughts</a></li>
+  <li><a href="{{ base_path }}/feed/fun.xml">Fun</a></li>
+  <li><a href="{{ base_path }}/feed/poems.xml">Poems</a></li>
+  <li><a href="{{ base_path }}/feed/memory.xml">Memory</a></li>
+  <li><a href="{{ base_path }}/feed/humanity.xml">Humanity</a></li>
+  <li><a href="{{ base_path }}/feed/nature.xml">Nature</a></li>
+  <li><a href="{{ base_path }}/feed/pencils.xml">Pencils</a></li>
+  <li><a href="{{ base_path }}/feed/teoman.xml">Teoman</a></li>
+  <li><a href="{{ base_path }}/feed/nejat-isler.xml">Nejat İşler</a></li>
 </ul>
 
 {% assign pages_sorted = site.pages | where_exp: "p", "p.redirect == nil" | where_exp: "p", "p.title != nil" | sort: "title" %}
