@@ -39,4 +39,4 @@ OpenAI is open about the weak points. Deep Research can still invent facts or dr
 
 I think research agents are the first agent product that is useful today, because reading and summarising is a task where a human can check the output. The value is real for a first survey of an unfamiliar topic. I would not trust a report I have not checked, and I would open at least the sources behind the claims that matter. With a monthly limit on Plus, it also makes sense to keep these tasks for questions that really need an hour of reading.
 
-**Sources:** [Introducing deep research (OpenAI)](https://openai.com/index/introducing-deep-research/), [Introducing Operator (OpenAI)](https://openai.com/index/introducing-operator/), [Gemini Deep Research (Google blog)](https://blog.google/products/gemini/google-gemini-deep-research/)
+**Sources:** [Introducing deep research (OpenAI)](https://openai.com/index/introducing-deep-research/), [Introducing Operator (OpenAI)](https://openai.com/index/introducing-operator/), [Gemini Deep Research (Google blog)](https://blog.google/products-and-platforms/products/gemini/google-gemini-deep-research/)

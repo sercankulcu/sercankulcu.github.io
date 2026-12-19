@@ -43,7 +43,7 @@ C is a general-purpose programming language widely used in systems programming, 
 
 ## Ders Kaynakları
 
-* **Başvuru kaynakları:** [cppreference — C](https://en.cppreference.com/w/c) · [Beej's Guide to C Programming](https://beej.us/guide/bgc/) · [comp.lang.c FAQ](https://c-faq.com/)
+* **Başvuru kaynakları:** [cppreference — C](https://en.cppreference.com/c) · [Beej's Guide to C Programming](https://beej.us/guide/bgc/) · [comp.lang.c FAQ](https://c-faq.com/)
 * **Standartlar:** [ISO/IEC JTC1/SC22/WG14 — C standartları komitesi](https://www.open-std.org/jtc1/sc22/wg14/)
 * **Araçlar:** [GCC belgeleri](https://gcc.gnu.org/onlinedocs/) · [GDB belgeleri](https://sourceware.org/gdb/documentation/) · [Valgrind](https://valgrind.org/) · [Compiler Explorer](https://godbolt.org/)
 * **Alıştırma:** [Learn-C.org](https://www.learn-c.org/) · [Exercism C parkuru](https://exercism.org/tracks/c)
@@ -529,7 +529,7 @@ C ile yazılmış pek çok program onlarca yıldır kullanılıyor ve bakımı y
 
 ## Course Resources
 
-* **References:** [cppreference — C](https://en.cppreference.com/w/c) · [Beej's Guide to C Programming](https://beej.us/guide/bgc/) · [comp.lang.c FAQ](https://c-faq.com/)
+* **References:** [cppreference — C](https://en.cppreference.com/c) · [Beej's Guide to C Programming](https://beej.us/guide/bgc/) · [comp.lang.c FAQ](https://c-faq.com/)
 * **Standards:** [ISO/IEC JTC1/SC22/WG14 — the C standards committee](https://www.open-std.org/jtc1/sc22/wg14/)
 * **Tools:** [GCC documentation](https://gcc.gnu.org/onlinedocs/) · [GDB documentation](https://sourceware.org/gdb/documentation/) · [Valgrind](https://valgrind.org/) · [Compiler Explorer](https://godbolt.org/)
 * **Practice:** [Learn-C.org](https://www.learn-c.org/) · [Exercism C track](https://exercism.org/tracks/c)

@@ -41,4 +41,4 @@ My opinion: if Valve meets the December date and the anti-cheat problem is solve
 
 The first customer units shipped in late February 2022, later than the planned December 2021. Game developers and modders started optimizing for the Steam Deck specifically. The device validated years of open-source graphics driver work by AMD and the broader Linux gaming community and significantly expanded the set of Windows games playable without a Windows license.
 
-**Sources:** [Steam Deck Tech Specs (Valve)](https://www.steamdeck.com/en/tech), [Engadget: Valve's Steam Deck handheld PC starts at $399 and lands in December](https://www.engadget.com/valve-steam-deck-handheld-gaming-pc-181222143.html)
+**Sources:** [Steam Deck Tech Specs (Valve)](https://www.steamdeck.com/en/tech), [Engadget: Valve's Steam Deck handheld PC starts at $399 and lands in December](https://www.engadget.com/valve-steam-deck-handheld-gaming-pc-181222143-181222817.html)

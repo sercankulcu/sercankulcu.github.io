@@ -35,4 +35,4 @@ My own view is that this is the most important change to Google search in severa
 
 International rollout followed over the next months, and the panel later became a prominent card on mobile. Google announced in December 2014 that it would close Freebase and offered to help move its data to Wikidata, the open knowledge base run by the Wikimedia Foundation; Freebase was shut down in 2016. The move toward answering questions directly became far more visible with generative AI: Google tested the Search Generative Experience in 2023 and launched it widely as AI Overviews in 2024, producing written answers instead of showing facts from a curated database.
 
-**Sources:** [Introducing the Knowledge Graph: things, not strings](https://blog.google/products/search/introducing-knowledge-graph-things-not/)
+**Sources:** [Introducing the Knowledge Graph: things, not strings](https://blog.google/products-and-platforms/products/search/introducing-knowledge-graph-things-not/)

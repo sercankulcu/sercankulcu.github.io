@@ -42,4 +42,4 @@ Its argument is different: Google controls the chip, Android, the Gemini models 
 
 My view: the hardware looks solid, and the Pro split and seven-year support are real improvements. I am less sure about the AI features. Some of them, like Add Me and Call Notes, solve small but real problems. Others feel like demos looking for a daily use. Also, several of the most impressive features run in the cloud, not on the Tensor chip, which weakens the "custom silicon" story a little. The early launch is a smart move in marketing; whether people buy phones for AI is still an open question.
 
-**Sources:** [Pixel 9, Pixel 9 Pro and Pixel 9 Pro XL (Google)](https://blog.google/products/pixel/google-pixel-9-pro-xl/), [Pixel 9 Pro Fold (Google)](https://blog.google/products/pixel/google-pixel-9-pro-fold/)
+**Sources:** [Pixel 9, Pixel 9 Pro and Pixel 9 Pro XL (Google)](https://blog.google/products-and-platforms/devices/pixel/google-pixel-9-pro-xl/), [Pixel 9 Pro Fold (Google)](https://blog.google/products-and-platforms/devices/pixel/google-pixel-9-pro-fold/)

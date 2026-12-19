@@ -39,4 +39,4 @@ I do not know how much of this will remain after the pandemic. Vaccine trials ar
 
 The long-term lesson may not be that remote work is better. It may be that work has more possible shapes than we assumed.
 
-**Sources:** [Microsoft, "Embracing a flexible workplace" (October 9, 2020)](https://blogs.microsoft.com/blog/2020/10/09/embracing-a-flexible-workplace/); [CNBC, "Microsoft implements new hybrid remote work policy" (October 9, 2020)](https://www.cnbc.com/2020/10/09/microsoft-implements-new-hybrid-remote-work-policy.html); [GitLab Handbook](https://about.gitlab.com/handbook/)
+**Sources:** [Microsoft, "Embracing a flexible workplace" (October 9, 2020)](https://blogs.microsoft.com/blog/2020/10/09/embracing-a-flexible-workplace/); [CNBC, "Microsoft implements new hybrid remote work policy" (October 9, 2020)](https://www.cnbc.com/2020/10/09/microsoft-implements-new-hybrid-remote-work-policy.html); [GitLab Handbook](https://handbook.gitlab.com/handbook/)

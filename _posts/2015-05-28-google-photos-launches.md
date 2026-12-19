@@ -37,4 +37,4 @@ For an Android user, this is an easy choice. Turn on backup and stop worrying ab
 
 For developers, Google Photos launched an API in 2018, after several years without a public API, though it was more limited than the older Picasa Web Albums API it effectively replaced. The machine learning features kept growing: by 2020 the app could recognize famous places from their appearance, make text inside photos searchable, straighten horizons and stabilize shaky videos. Google Photos reached 1 billion users, and in November 2020 Google announced that free unlimited storage would end for new photos uploaded after June 1, 2021. From then on, new "High quality" uploads counted against the standard 15 GB free allowance, a change that reflected both the real cost of storing so many photos and Google's push toward paid Google One subscriptions.
 
-**Sources:** [Google Photos storage changes (Google Blog)](https://blog.google/products/photos/storage-changes/)
+**Sources:** [Google Photos storage changes (Google Blog)](https://blog.google/products-and-platforms/products/photos/storage-changes/)

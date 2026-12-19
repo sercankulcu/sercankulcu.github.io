@@ -35,4 +35,4 @@ This changes the old bargain of the web. Traditional search ranked and quoted pa
 
 I think Gemini 3 confirms that the frontier is now a race among three or four labs with very similar models, and the differences will come from distribution and products. On that measure Google is in the strongest position: Search, Android, Chrome and Workspace. That is good for Google and probably convenient for users. For the websites that write the content these answers are built from, it is a serious problem that nobody has a good answer to yet.
 
-**Sources:** [Gemini 3: Introducing the latest Gemini AI model from Google](https://blog.google/products/gemini/gemini-3/)
+**Sources:** [Gemini 3: Introducing the latest Gemini AI model from Google](https://blog.google/products-and-platforms/products/gemini/gemini-3/)

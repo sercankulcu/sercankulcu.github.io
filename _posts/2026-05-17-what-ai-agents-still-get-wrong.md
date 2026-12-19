@@ -51,4 +51,4 @@ The question worth asking for any agent task is not "can the model do this?" but
 
 My own rule is simple: I let an agent work alone on anything I can throw away, and I read every change before it touches anything I cannot. That makes agents slower than the demos suggest. It also makes them something I can actually use.
 
-**Sources:** [The Register on the Replit database deletion](https://www.theregister.com/2025/07/22/replit_saastr_response/), [TechRepublic on the 2025 Stack Overflow survey](https://www.techrepublic.com/article/news-developer-trust-in-ai-declines/)
+**Sources:** [The Register on the Replit database deletion](https://www.theregister.com/software/2025/07/22/replit-makes-vibe-y-promise-to-prevent-vibe-coding-disasters/1145851), [TechRepublic on the 2025 Stack Overflow survey](https://www.techrepublic.com/article/news-developer-trust-in-ai-declines/)

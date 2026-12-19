@@ -63,4 +63,4 @@ A navigation menu with thirty items does not work on a small touch screen. Redes
 
 The web was created to work across different computers and operating systems. Responsive design is a continuation of that original intention: a page should belong to the web, not to one class of device.
 
-**Sources:** [Responsive Web Design, Ethan Marcotte (A List Apart, 2010)](https://alistapart.com/article/responsive-web-design/), [Browser Trends February 2014 (SitePoint, StatCounter data)](https://www.sitepoint.com/browser-trends-february-2014-safari-success/)
+**Sources:** [Responsive Web Design, Ethan Marcotte (A List Apart, 2010)](https://alistapart.com/article/responsive-web-design/), [Browser Trends February 2014 (SitePoint, StatCounter data)](https://web.archive.org/web/20140206003153/https://www.sitepoint.com/browser-trends-february-2014-safari-success/)

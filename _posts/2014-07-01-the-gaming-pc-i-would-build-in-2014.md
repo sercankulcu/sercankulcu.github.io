@@ -71,4 +71,4 @@ I would build it now. It is a late-Kepler machine: fast, mature and well underst
 
 Intel's X99 platform with Haswell-E arrived at the end of August 2014, and NVIDIA's first high-end Maxwell card, the GTX 980, followed in September 2014.
 
-**Sources:** [Noctua presents NH-D15 elite-class dual tower CPU cooler (Noctua, April 2014)](https://noctua.at/en/noctua-presents-nh-d15-elite-class-dual-tower-cpu-cooler)
+**Sources:** [Noctua presents NH-D15 elite-class dual tower CPU cooler (Noctua, April 2014)](https://www.noctua.at/en/news/noctua-presents-nh-d15-elite-class-dual-tower-cpu-cooler)

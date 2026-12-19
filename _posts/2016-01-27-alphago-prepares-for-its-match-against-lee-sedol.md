@@ -17,4 +17,4 @@ The computational resources required for the Lee Sedol-strength version of Alpha
 
 The [AI courses](/teaching/ai-courses/?lang=en) on this site introduce the ideas behind systems like this one.
 
-**Sources:** [AlphaGo: using machine learning to master the ancient game of Go (Google Blog)](https://blog.google/topics/machine-learning/alphago-machine-learning-game-go/)
+**Sources:** [AlphaGo: using machine learning to master the ancient game of Go (Google Blog)](https://blog.google/innovation-and-ai/products/alphago-machine-learning-game-go/)

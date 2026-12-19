@@ -43,4 +43,4 @@ I think the hardware side of this transition was the easy part. Adding cores is 
 
 Later in July 2007 Intel launched the Core 2 Extreme QX6850 at 3.0 GHz for $999, and the Q6600's price fell to $266, which made quad-core affordable for many enthusiasts and developers. AMD's Phenom quad-core shipped in November 2007, the same month Intel's 45 nm Penryn chips appeared. Six-core processors followed: the Xeon 7400 "Dunnington" for servers in 2008 and the Core i7-980X for desktops in March 2010. Microsoft added the Task Parallel Library to .NET 4.0 in 2010.
 
-**Sources:** [Intel Core 2 Extreme QX6850 and Massive Price Cuts (AnandTech)](https://www.anandtech.com/show/2276/15), [Intel price cuts (The Register, 24 July 2007)](https://www.theregister.com/2007/07/24/intel_price_cuts/)
+**Sources:** [Intel Core 2 Extreme QX6850 and Massive Price Cuts (AnandTech)](https://www.anandtech.com/show/2276/15), [Intel price cuts (The Register, 24 July 2007)](https://www.theregister.com/off-prem/2007/07/24/intel-cuts-desktop-prices-by-up-to-50/1523441)

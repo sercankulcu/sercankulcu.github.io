@@ -37,4 +37,4 @@ All of the source code is available under a BSD licence as the Chromium project,
 
 Chrome is fast, but speed alone would not be enough. The one-process-per-tab design is the part I find most important, because it applies an old operating systems idea, isolation between processes, to a program that has become as important as the operating system itself. For Google the motive is clear: a faster web means more use of Google's web services. For users, even those who never switch, the result should be better browsers, because Microsoft, Mozilla and Apple now have to compete on speed and stability again.
 
-**Sources:** [A fresh take on the browser (Google Official Blog)](https://googleblog.blogspot.com/2008/09/fresh-take-on-browser.html), [Google Chrome, Chromium, and V8 launch today (Google Code Blog)](https://developers.googleblog.com/2008/09/google-chrome-chromium-and-v8-launch.html)
+**Sources:** [A fresh take on the browser (Google Official Blog)](https://googleblog.blogspot.com/2008/09/fresh-take-on-browser.html), [Google Chrome, Chromium, and V8 launch today (Google Code Blog)](https://developers.googleblog.com/google-chrome-chromium-and-v8-launch-today/)

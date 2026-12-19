@@ -45,4 +45,4 @@ PaLM 2 looks less like a breakthrough than a sign of how Google wants to compete
 
 PaLM 2 served as the production model for Bard and Workspace AI until Gemini was announced in December 2023 and the move to the Gemini family began. Bard was renamed Gemini in February 2024.
 
-**Sources:** [Google PaLM 2 AI large language model (Google Blog)](https://blog.google/technology/ai/google-palm-2-ai-large-language-model/), [PaLM 2 Technical Report (arXiv)](https://arxiv.org/abs/2305.10403)
+**Sources:** [Google PaLM 2 AI large language model (Google Blog)](https://blog.google/innovation-and-ai/products/google-palm-2-ai-large-language-model/), [PaLM 2 Technical Report (arXiv)](https://arxiv.org/abs/2305.10403)

@@ -15,4 +15,4 @@ The deletion exposed five backup mechanisms that were all unusable. The pg_dump 
 
 GitLab published a detailed postmortem on February 10, 2017 covering every backup that failed and why. The incident became the most-cited real-world example of backup failure modes in DevOps training material: “a backup job that reports success is not the same as a restorable backup,” “replication is not backup,” and “test restores, not just backup jobs.” GitLab subsequently implemented regular restore drills, separate failure-domain storage for backups, monitoring on backup success and recency, and clearer tooling to prevent production-vs-staging confusion. The transparency — livestreaming a catastrophic outage — was itself widely studied as crisis communication, generating coverage that did less reputational damage than the incident might have caused if handled opaquely.
 
-**Sources:** [Postmortem of database outage of January 31 (GitLab)](https://about.gitlab.com/blog/2017/02/10/postmortem-of-database-outage-of-january-31/)
+**Sources:** [Postmortem of database outage of January 31 (GitLab)](https://about.gitlab.com/blog/postmortem-of-database-outage-of-january-31/)

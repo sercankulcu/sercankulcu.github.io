@@ -25,4 +25,4 @@ Before you decide what kind of engineer you want to become, try different areas.
 
 Welcome to the department. Which of this summer's pictures would you like to understand first?
 
-**Sources:** [NASA, first images from the James Webb Space Telescope (July 2022)](https://science.nasa.gov/mission/webb/webbs-first-images/); [OpenAI, DALL·E 2 (April 2022)](https://openai.com/index/dall-e-2/); [Stability AI, Stable Diffusion public release (August 2022)](https://stability.ai/news/stable-diffusion-public-release)
+**Sources:** [NASA, first images from the James Webb Space Telescope (July 2022)](https://science.nasa.gov/mission/webb/webbs-first-images/); [OpenAI, DALL·E 2 (April 2022)](https://openai.com/index/dall-e-2/); [Stability AI, Stable Diffusion public release (August 2022)](https://stability.ai/news-updates/stable-diffusion-public-release)

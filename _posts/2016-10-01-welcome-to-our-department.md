@@ -23,4 +23,4 @@ One last point. Some people say that machines will soon write all the programs. 
 
 Welcome to the department. Let curiosity bring you here, but let discipline carry you forward.
 
-**Sources:** [DeepMind, AlphaGo](https://deepmind.google/research/breakthroughs/alphago/); [Nature, "Mastering the game of Go with deep neural networks and tree search" (2016)](https://www.nature.com/articles/nature16961)
+**Sources:** [DeepMind, AlphaGo](https://deepmind.google/research/alphago/); [Nature, "Mastering the game of Go with deep neural networks and tree search" (2016)](https://www.nature.com/articles/nature16961)

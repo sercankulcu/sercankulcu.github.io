@@ -41,4 +41,4 @@ The result is impressive, but what interests me most is how it was achieved. Nob
 
 The match accelerated investment in deep reinforcement learning beyond games. AlphaGo Master (December 2016–January 2017) went 60–0 against top online professionals under tournament conditions. AlphaGo Zero (October 2017) was trained entirely from self-play without any human game data and was stronger than all previous AlphaGo versions. AlphaZero (December 2017) generalized the same algorithm to chess and shogi, achieving superhuman performance in both from scratch in under 24 hours of training.
 
-**Sources:** [AlphaGo (Google DeepMind)](https://deepmind.google/research/breakthroughs/alphago/), [Mastering the game of Go with deep neural networks and tree search (Silver et al., Nature, January 2016)](https://www.nature.com/articles/nature16961)
+**Sources:** [AlphaGo (Google DeepMind)](https://deepmind.google/research/alphago/), [Mastering the game of Go with deep neural networks and tree search (Silver et al., Nature, January 2016)](https://www.nature.com/articles/nature16961)

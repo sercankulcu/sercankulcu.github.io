@@ -41,4 +41,4 @@ I find this more interesting than another benchmark jump. A larger context chang
 
 Google opened Gemini 1.5 Pro in public preview through the Gemini API in more than 180 countries in April 2024. In May 2024 it announced Gemini 1.5 Flash, a smaller, faster and cheaper model in the same family. Other vendors followed with larger context windows, and within about a year long context had become a standard expectation for frontier models.
 
-**Sources:** [Our next-generation model: Gemini 1.5](https://blog.google/technology/ai/google-gemini-next-generation-model-february-2024/), [Gemini 1.5 Pro now available in 180+ countries](https://developers.googleblog.com/en/gemini-15-pro-now-available-in-180-countries-with-native-audio-understanding-system-instructions-json-mode-and-more/)
+**Sources:** [Our next-generation model: Gemini 1.5](https://blog.google/innovation-and-ai/products/google-gemini-next-generation-model-february-2024/), [Gemini 1.5 Pro now available in 180+ countries](https://developers.googleblog.com/en/gemini-15-pro-now-available-in-180-countries-with-native-audio-understanding-system-instructions-json-mode-and-more/)

@@ -37,4 +37,4 @@ My own view is that the exam scores are less important than the step in reliabil
 
 On March 23, 2023, OpenAI announced ChatGPT Plugins, a way to connect the model to third-party services such as web browsing and a code interpreter. The June 2023 API update added function calling, which made this kind of tool use standard for developers. Image input became broadly available in ChatGPT only in September 2023, with GPT-4V (GPT-4 with Vision).
 
-**Sources:** [GPT-4 (OpenAI)](https://openai.com/index/gpt-4-research/), [GPT-4 Technical Report (arXiv)](https://arxiv.org/abs/2303.08774), [Confirmed: the new Bing runs on OpenAI's GPT-4 (Microsoft Bing Blog)](https://blogs.bing.com/search/march_2023/Confirmed-the-new-Bing-runs-on-OpenAI%E2%80%99s-GPT-4)
+**Sources:** [GPT-4 (OpenAI)](https://openai.com/index/gpt-4-research/), [GPT-4 Technical Report (arXiv)](https://arxiv.org/abs/2303.08774), [Confirmed: the new Bing runs on OpenAI's GPT-4 (Microsoft Bing Blog)](https://blogs.bing.com/search/2023/3/Confirmed-the-new-Bing-runs-on-OpenAI%E2%80%99s-GPT-4/)

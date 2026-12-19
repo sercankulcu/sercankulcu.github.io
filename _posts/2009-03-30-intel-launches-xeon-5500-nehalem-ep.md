@@ -35,4 +35,4 @@ I think this is the most important change in Intel's server processors since the
 
 The [Microprocessors course](/teaching/microprocessors/?lang=en) on this site covers processor architecture from the ground up.
 
-**Sources:** [Intel Xeon Processor 5500 series launch press release (Intel)](https://intel.com/pressroom/archive/releases/2009/20090330corp_sm.htm), [Intel startet Nehalem-basierte Xeon-5500-Serie (ComputerBase)](https://www.computerbase.de/2009-03/intel-startet-nehalem-basierte-xeon-5500-serie/), [Apple Introduces New Mac Pro (Apple press release, March 3, 2009)](https://www.apple.com/newsroom/2009/03/03Apple-Introduces-New-Mac-Pro/)
+**Sources:** [Intel Xeon Processor 5500 series launch press release (Intel)](https://intel.com/pressroom/archive/releases/2009/20090330corp_sm.htm), [Intel startet Nehalem-basierte Xeon-5500-Serie (ComputerBase)](https://www.computerbase.de/news/prozessoren/intel-startet-nehalem-basierte-xeon-5500-serie.24531/), [Apple Introduces New Mac Pro (Apple press release, March 3, 2009)](https://www.apple.com/newsroom/2009/03/03Apple-Introduces-New-Mac-Pro/)

@@ -44,4 +44,4 @@ I think the Intel Mac support is what most working designers will notice first, 
 
 Some parts of the CS3 world later disappeared. Flash left the web, and subscription software replaced the boxed suites.
 
-**Sources:** [Adobe Creative Suite branches out (DPReview)](https://www.dpreview.com/articles/6857365213/adobecs3), [Adobe Debuts Creative Suite 3 (Post Magazine)](https://postmagazine.com/Press-Center/Daily-News/2007/ADOBE-DEBUTS-CREATIVE-SUITE-3.aspx), [Adobe Creative Suite 3 Announced (MacRumors)](https://www.macrumors.com/2007/03/27/adobe-creative-suite-3-announced/)
+**Sources:** [Adobe Creative Suite branches out (DPReview)](https://www.dpreview.com/articles/6857365213/adobecs3), [Adobe Debuts Creative Suite 3 (Post Magazine)](https://www.postmagazine.com/press-center/Daily-News/2007/ADOBE-DEBUTS-CREATIVE-SUITE-3/), [Adobe Creative Suite 3 Announced (MacRumors)](https://www.macrumors.com/2007/03/27/adobe-creative-suite-3-announced/)

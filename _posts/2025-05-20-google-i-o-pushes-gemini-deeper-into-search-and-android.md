@@ -41,4 +41,4 @@ Veo 3 launches inside a new plan called Google AI Ultra at $249.99 a month in th
 
 The keynote was impressive in scale and tiring in delivery, with a new product name every few minutes. Google's real advantage is not any single model. It is placement: OpenAI may have the best-known chatbot, but Google has the search box, Android, Chrome and Gmail, and today it started putting Gemini into all of them. The AI Mode tab is the announcement I will remember. If it becomes the normal way people search, it rewrites the deal between Google and the open web, and nobody on stage spent a minute on that.
 
-**Sources:** [Google I/O 2025 keynote (Google)](https://blog.google/technology/ai/io-2025-keynote/), [Google I/O 2025 recap (Engadget)](https://www.engadget.com/ai/everything-announced-at-the-google-io-2025-keynote-171514495.html)
+**Sources:** [Google I/O 2025 keynote (Google)](https://blog.google/innovation-and-ai/technology/ai/io-2025-keynote/), [Google I/O 2025 recap (Engadget)](https://www.engadget.com/ai/google-io-2025-recap-ai-updates-android-xr-google-beam-and-everything-else-announced-at-the-annual-keynote-175900229.html)

@@ -43,4 +43,4 @@ My view: Gemini shows that Google can build a model in the same class as GPT-4, 
 
 Gemini Ultra launched publicly as Gemini Advanced on February 8, 2024, through a $19.99/month Google One AI Premium subscription, replacing the Bard brand entirely.
 
-**Sources:** [Introducing Gemini: our largest and most capable AI model - Google](https://blog.google/technology/ai/google-gemini-ai/), [Fortune: Google VP on the Gemini demo video (11 December 2023)](https://fortune.com/2023/12/11/google-vp-gemini-ai-demo-video-completely-real-brainstorm-ai)
+**Sources:** [Introducing Gemini: our largest and most capable AI model - Google](https://blog.google/innovation-and-ai/technology/ai/google-gemini-ai/), [Fortune: Google VP on the Gemini demo video (11 December 2023)](https://fortune.com/2023/12/11/google-vp-gemini-ai-demo-video-completely-real-brainstorm-ai)

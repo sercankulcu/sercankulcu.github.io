@@ -39,4 +39,4 @@ My own view is that Google+ failed mainly because it was pushed on people instea
 
 Google+ for G Suite was rebranded as Google Currents in 2020 and discontinued in July 2023.
 
-**Sources:** [Project Strobe: Protecting your data, improving our third-party APIs, and sunsetting consumer Google+](https://blog.google/technology/safety-security/project-strobe/), [Expediting changes to Google+](https://blog.google/technology/safety-security/expediting-changes-google-plus/)
+**Sources:** [Project Strobe: Protecting your data, improving our third-party APIs, and sunsetting consumer Google+](https://blog.google/innovation-and-ai/technology/safety-security/project-strobe/), [Expediting changes to Google+](https://blog.google/innovation-and-ai/technology/safety-security/expediting-changes-google-plus/)

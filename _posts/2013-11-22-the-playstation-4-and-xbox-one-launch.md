@@ -37,4 +37,4 @@ On hardware alone, Sony made the cleaner set of decisions: simpler memory, a str
 
 In June 2014, Microsoft introduced a Kinect-free Xbox One bundle at $399. The GPU gap showed in cross-platform comparisons throughout the generation: games running at native 1080p on PS4 often ran at 900p or upscaled on Xbox One. PS4 outsold Xbox One substantially throughout the generation, reaching 100 million units by July 2019, while Xbox One sales, which Microsoft stopped reporting, were estimated at around 50 million. Both consoles also marked the end of optical media as the primary way to deliver games: while both included Blu-ray drives, digital downloads via PlayStation Network and Xbox Live became the majority delivery mechanism for both platforms by the end of the generation.
 
-**Sources:** [Sony Has Sold 100 Million PS4 Consoles - CBS News](https://www.cbsnews.com/amp/detroit/news/sony-has-sold-100-million-ps4-consoles)
+**Sources:** [Sony Has Sold 100 Million PS4 Consoles - CBS News](https://www.cbsnews.com/detroit/news/sony-has-sold-100-million-ps4-consoles/)

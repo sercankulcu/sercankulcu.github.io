@@ -41,4 +41,4 @@ I find this a confident move. Apple used to treat Windows as the enemy. Now it i
 
 In March 2007, Boot Camp 1.2 added support for Windows Vista. In October 2007, Apple included Boot Camp as a standard utility in Mac OS X 10.5 Leopard, which ended the "beta" label. Boot Camp was not available on Apple silicon Macs, starting in November 2020, because the M1's ARM architecture cannot run x86 Windows natively. That ended a 14-year capability that had been a practical selling point throughout the Intel Mac era.
 
-**Sources:** [Apple Introduces Boot Camp (Apple Newsroom)](https://www.apple.com/newsroom/2006/04/05Apple-Introduces-Boot-Camp/), [Parallels offers Mac virtualization beta (The Register, 6 April 2006)](https://www.theregister.co.uk/2006/04/06/parallels_offers_mac_vt_beta/)
+**Sources:** [Apple Introduces Boot Camp (Apple Newsroom)](https://www.apple.com/newsroom/2006/04/05Apple-Introduces-Boot-Camp/), [Parallels offers Mac virtualization beta (The Register, 6 April 2006)](https://www.theregister.com/on-prem/2006/04/06/firm-follows-apple-with-windows-on-mac-code/363517)
