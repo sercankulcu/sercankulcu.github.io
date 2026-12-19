@@ -57,12 +57,12 @@ I studied Computer Engineering at Hacettepe University and spent much of my prof
 
 My interests span software engineering, embedded systems, machine learning, computer vision, algorithms, and intelligent systems.
 
-I built this website to encourage students to create similar materials of their own. It also brings together my teaching materials (slides, notes and PDF books for each course, in Turkish and English), my publications and blog, free tools and games that run in the browser, pixel-art scenes, and my personal writing.
+I built this website to encourage students to create similar materials of their own. It also brings together my teaching materials (slides, notes and PDF books for each course, video lectures for some, in Turkish and English), my publications and blog, free tools and games that run in the browser, pixel-art scenes, and my personal writing.
 
 <p id="install" style="display: none;">To open the site like an app on your phone or computer, <button id="installPWA" style="margin: 0.25rem 0.12rem;">🚀 Install App</button></p>
 
 **Explore the site**
 
-[💭 Thoughts](/thoughts/) · [🎬 Fun](/fun/) · [📜 Poems](/poems/) · [🕰️ Memory](/memory/) · [🌍 Humanity](/humanity/) · [🌿 Nature](/nature/) · [✏️ Pencils](/pencils/)
+[💭 Thoughts](/thoughts/) · [🎬 Fun](/fun/) · [📜 Poems](/poems/) · [🕰️ Memory](/memory/) · [🌍 Humanity](/humanity/) · [🌿 Nature](/nature/) · [✏️ Pencils](/pencils/) · [🎸 Teoman](/teoman/) · [🎭 Nejat İşler](/nejat-isler/) · [🇹🇷 Atatürk](/ataturk/)
 
 <!--  <script data-name="BMC-Widget" data-cfasync="false" src="https://cdnjs.buymeacoffee.com/1.0.0/widget.prod.min.js" data-id="sercankulc" data-description="Support me on Buy me a coffee!" data-message="Thank you for visiting!" data-color="#5F7FFF" data-position="Right" data-x_margin="18" data-y_margin="18"></script> -->
