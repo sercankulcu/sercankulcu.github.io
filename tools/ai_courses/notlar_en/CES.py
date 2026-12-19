@@ -51,7 +51,7 @@ NOT = dict(
              'strategy while the others keep theirs.</p>'),
             ('ornek', 'The prisoner\'s dilemma', '<p>Two agents either cooperate (C) or defect (D). Each cell holds the '
              'pair (reward of agent 1, reward of agent 2); larger is better (the values are illustrative).</p>'
-             '<div class="nt-tablewrap"><table class="nt-table"><thead><tr><th></th><th>Agent 2 C</th><th>Agent 2 D</th>'
+             '<div class="nt-tablewrap"><table class="nt-table"><thead><tr><td></td><th>Agent 2 C</th><th>Agent 2 D</th>'
              '</tr></thead><tbody><tr><td><strong>Agent 1 C</strong></td><td>(3, 3)</td><td>(0, 5)</td></tr>'
              '<tr><td><strong>Agent 1 D</strong></td><td>(5, 0)</td><td>(1, 1)</td></tr></tbody></table></div>'
              '<ol class="nt-steps">'

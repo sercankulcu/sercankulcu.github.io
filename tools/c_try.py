@@ -339,7 +339,7 @@ BITOPS = r'''<div class="c-wk-try" id="try-bitops">
     while (t) { t &= t - 1; pc++; }
     bits("tx-a", a, function (v) { a = v; draw(); }); bits("tx-b", b, function (v) { b = v; draw(); });
     document.getElementById("tx-av").textContent = hx(a) + " = " + a; document.getElementById("tx-bv").textContent = hx(b) + " = " + b;
-    O.innerHTML = "<table><tr><th>expression</th><th>binary</th><th>hex</th><th>dec</th><th></th></tr>" +
+    O.innerHTML = "<table><tr><th>expression</th><th>binary</th><th>hex</th><th>dec</th><td></td></tr>" +
       row("a &amp; b", a & b, "1 where both are 1") + row("a | b", a | b, "1 where either is 1") + row("a ^ b", a ^ b, "1 where they differ") +
       row("~a", ~a, "every bit flipped") + row("a &lt;&lt; " + n, a << n, (a << n) > 255 ? "bits shifted out of the top are lost" : "") +
       row("a &gt;&gt; " + n, a >> n, "zeros enter from the left (unsigned)") +

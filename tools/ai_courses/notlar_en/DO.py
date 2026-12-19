@@ -61,7 +61,7 @@ NOT = dict(
              'except that the third column is also 1 in the third and fourth rows (so the edge is not straight). The '
              'filter is a 3×3 kernel with every row equal to <span class="m">[1, 0, −1]</span>; with stride 1 and no '
              'padding the output side is <span class="m">(5 − 3)/1 + 1 = 3</span>.</p>'
-             '<div class="nt-tablewrap"><table class="nt-table"><thead><tr><th>Image</th><th></th><th></th><th></th><th></th>'
+             '<div class="nt-tablewrap"><table class="nt-table"><thead><tr><th>Image</th><td></td><td></td><td></td><td></td>'
              '</tr></thead><tbody><tr><td>1</td><td>1</td><td>0</td><td>0</td><td>0</td></tr>'
              '<tr><td>1</td><td>1</td><td>0</td><td>0</td><td>0</td></tr>'
              '<tr><td>1</td><td>1</td><td>1</td><td>0</td><td>0</td></tr>'

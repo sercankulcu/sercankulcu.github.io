@@ -46,7 +46,7 @@ NOT = dict(
              'strateji değiştirerek kazanç sağlayamaz.</p>'),
             ('ornek', 'Mahkûm ikilemi', '<p>İki etmen ya işbirliği yapar (İ) ya da karşısındakini aldatır (A). Hücrelerde '
              'yazan sayılar (birinci etmenin ödülü, ikincinin ödülü) çiftidir; büyük sayı iyidir (değerler temsilidir).</p>'
-             '<div class="nt-tablewrap"><table class="nt-table"><thead><tr><th></th><th>2. etmen İ</th><th>2. etmen A</th>'
+             '<div class="nt-tablewrap"><table class="nt-table"><thead><tr><td></td><th>2. etmen İ</th><th>2. etmen A</th>'
              '</tr></thead><tbody><tr><td><strong>1. etmen İ</strong></td><td>(3, 3)</td><td>(0, 5)</td></tr>'
              '<tr><td><strong>1. etmen A</strong></td><td>(5, 0)</td><td>(1, 1)</td></tr></tbody></table></div>'
              '<ol class="nt-steps">'

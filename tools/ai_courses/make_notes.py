@@ -122,7 +122,7 @@ class Yazici:
         return s if BLOK.match(s.lstrip()) else '<p>%s</p>' % s
 
     def tablo(self, bas, satirlar, cls=''):
-        h = ''.join('<th>%s</th>' % x for x in bas)
+        h = ''.join(('<th>%s</th>' % x) if x.strip() else '<td></td>' for x in bas)
         r = ''.join('<tr>%s</tr>' % ''.join('<td>%s</td>' % c for c in s) for s in satirlar)
         self.out.append('<div class="nt-tablewrap">\n<table class="nt-table%s"><thead><tr>%s</tr></thead><tbody>%s</tbody></table>\n</div>\n'
                         % (cls, h, r))

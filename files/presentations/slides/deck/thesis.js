@@ -341,7 +341,7 @@
       const o = Math.max(1, Math.min(250, Math.round(+io.value || 1))), k = Math.max(1, Math.min(250, Math.round(+ik.value || 2)));
       const a = cell(o, k), b = cell(k, o);
       out.innerHTML =
-        "<tr><th></th><th class='num'>TX</th><th class='num'>RX</th><th class='num'>" + T("channel", "kanal") + "</th></tr>" +
+        "<tr><td></td><th class='num'>TX</th><th class='num'>RX</th><th class='num'>" + T("channel", "kanal") + "</th></tr>" +
         "<tr><td>" + o + " → " + k + "</td><td class='num'><b>" + a.tx + "</b></td><td class='num'>" + a.rx + "</td><td class='num'>" + a.ch + "</td></tr>" +
         "<tr><td>" + k + " → " + o + "</td><td class='num'>" + b.tx + "</td><td class='num'><b>" + b.rx + "</b></td><td class='num'>" + b.ch + "</td></tr>";
       $("th-hash-note").innerHTML = (o !== k && a.tx === b.rx && a.rx === b.tx ?

@@ -90,7 +90,7 @@ DEMO = {
     var a = olc(gruplar[0], t[0]), b = olc(gruplar[1], t[1]);
     var dp = Math.round(Math.abs(a.onay - b.onay) * 100), eo = Math.round(Math.abs(a.gpo - b.gpo) * 100);
     var acc = Math.round((a.dogru + b.dogru) / 80 * 100);
-    out.innerHTML = "<table><tr><th></th><th>onay</th><th>ödeyene onay (GPO)</th></tr>" +
+    out.innerHTML = "<table><tr><td></td><th>onay</th><th>ödeyene onay (GPO)</th></tr>" +
       "<tr><td>A grubu</td><td>" + yuzde(a.onay) + "</td><td>" + yuzde(a.gpo) + "</td></tr>" +
       "<tr><td>B grubu</td><td>" + yuzde(b.onay) + "</td><td>" + yuzde(b.gpo) + "</td></tr></table>" +
       "<div class=\"ai-fark\">Demografik eşitlik farkı: <b>" + dp + " puan</b><br>Fırsat eşitliği farkı: <b>" + eo + " puan</b><br>Doğruluk: %" + acc + "</div>";

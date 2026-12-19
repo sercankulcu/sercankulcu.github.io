@@ -64,7 +64,7 @@
       var x = inX.value.trim().slice(0, 9), y = inY.value.trim().slice(0, 7);
       if (!x || !y) { view.innerHTML = ""; status.innerHTML = tx("İki dizgi de en az bir karakter olmalı.", "Both strings need at least one character."); return; }
       var r = compute(x, y, mode), i, j;
-      var h = '<table class="a06-lab__tbl"><tr><th></th><th></th>';
+      var h = '<table class="a06-lab__tbl"><tr><td></td><td></td>';
       for (j = 0; j < x.length; j++) h += "<th>" + esc(x.charAt(j)) + "</th>";
       h += "</tr>";
       for (i = 0; i <= y.length; i++) {

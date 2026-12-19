@@ -279,7 +279,7 @@ def page(no, baslik, excerpt, slides, extra_css='', script=''):
           '  url: "%s?lang=%s"' % (DERS_URL, T('tr', 'en')), '---', '']
     body = [guard(), '', '<link rel="stylesheet" href="%sdeck.css">' % deck_path(), STYLE.replace('EXTRA', extra_css), '',
             '<div class="ds-deck" id="ds-deck" lang="%s">' % T('tr', 'en'),
-            '  <div class="ds-deck__screen" id="ds-deck-screen" tabindex="0" aria-roledescription="%s" aria-label="%s">'
+            '  <div role="region" class="ds-deck__screen" id="ds-deck-screen" tabindex="0" aria-roledescription="%s" aria-label="%s">'
             % (T('sunum', 'presentation'), e(T('%s sunumu', '%s slides') % title)),
             '    <div class="ds-deck__stage" id="ds-deck-stage">',
             '      <div class="ds-deck__progress" aria-hidden="true"><span id="ds-deck-progress"></span></div>',
@@ -374,7 +374,7 @@ def svg_komsular(kod):
     cx, cy = W / 2, 190
     n = len(kom)
     rx, ry = (300, 165) if n > 6 else (270, 150)
-    parts = ['<svg class="ds-svg" viewBox="0 0 %d %d" role="img" aria-label="%s" style="max-width:720px">' % (W, H, e(T('%s dersinin komşuları', 'Neighbors of %s') % ad(kod)))]
+    parts = ['<svg class="ds-svg" viewBox="0 0 %d %d" role="group" aria-label="%s" style="max-width:720px">' % (W, H, e(T('%s dersinin komşuları', 'Neighbors of %s') % ad(kod)))]
     nodes = []
     for i, (k, _, _) in enumerate(kom):
         ang = -math.pi / 2 + 2 * math.pi * (i + 0.5) / n
@@ -477,7 +477,7 @@ def ders_sunumu(kod, C):
     agenda = ''.join('<span>%s</span>' % g for g in C['gundem'])
     S.append(slide('%s: %s' % (bolum(no), adi), '',
                    '          <h1>%s</h1>\n          <div class="ds-deck__subtitle">%s · %s %s: %s</div>\n'
-                   '          <div class="ds-deck__agenda" aria-label="%s">%s</div>\n'
+                   '          <div role="group" class="ds-deck__agenda" aria-label="%s">%s</div>\n'
                    '          <small>%s</small>'
                    % (adi, ders_adi(), T('Kısım', 'Part'), ['I', 'II', 'III', 'IV', 'V', 'VI'][kisim - 1], kisim_adi(kisim),
                       T('Sunum içeriği', 'Chapter contents'), agenda,
@@ -666,7 +666,7 @@ def acilis():
     S = []
     S.append(slide('%s: %s' % (bolum(no), baslik), '',
                    '          <h1>%s</h1>\n          <div class="ds-deck__subtitle">%s</div>\n'
-                   '          <div class="ds-deck__agenda" aria-label="%s">%s</div>\n'
+                   '          <div role="group" class="ds-deck__agenda" aria-label="%s">%s</div>\n'
                    '          <small>%s</small>' % (
                        baslik, ders_adi(), T('Sunum içeriği', 'Chapter contents'),
                        T('<span>Dersin amacı</span><span>YZ ⊃ MÖ ⊃ YSA ⊃ DÖ</span><span>Altı kısım</span><span>İlişki türleri</span>'
@@ -788,7 +788,7 @@ def acilis():
         say[key] = say.get(key, 0) + 1
     enc = max(say.values())
     rom = ['I', 'II', 'III', 'IV', 'V', 'VI']
-    hdr = '<tr><th></th>' + ''.join('<th>%s</th>' % rom[i] for i in range(6)) + '</tr>'
+    hdr = '<tr><td></td>' + ''.join('<th>%s</th>' % rom[i] for i in range(6)) + '</tr>'
     rows = ''
     for i, (k_no, _) in enumerate(D.KISIMLAR):
         rows += '<tr><th style="text-align:left">%s. %s</th>' % (rom[i], kisim_adi(k_no))
@@ -1000,7 +1000,7 @@ def kapanis(icerik):
     rom = ['I', 'II', 'III', 'IV', 'V', 'VI']
     S.append(slide('%s: %s' % (bolum(no), baslik), '',
                    '          <h1>%s</h1>\n          <div class="ds-deck__subtitle">%s</div>\n'
-                   '          <div class="ds-deck__agenda" aria-label="%s">%s</div>\n'
+                   '          <div role="group" class="ds-deck__agenda" aria-label="%s">%s</div>\n'
                    '          <small>%s</small>' % (
                        T('Karşılaştırma ve<br>Yol Haritaları', 'Comparisons and<br>Roadmaps'), ders_adi(),
                        T('Sunum içeriği', 'Chapter contents'),

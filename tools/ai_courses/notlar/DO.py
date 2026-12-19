@@ -57,7 +57,7 @@ NOT = dict(
              'dördüncü satırlarda üçüncü sütun da 1 (kenar düz olmasın). Süzgeç, her satırı '
              '<span class="m">[1, 0, −1]</span> olan 3×3 bir çekirdektir; adım 1, dolgu yok, yani çıktı '
              '<span class="m">(5 − 3)/1 + 1 = 3</span> kenarlıdır.</p>'
-             '<div class="nt-tablewrap"><table class="nt-table"><thead><tr><th>Görüntü</th><th></th><th></th><th></th><th></th>'
+             '<div class="nt-tablewrap"><table class="nt-table"><thead><tr><th>Görüntü</th><td></td><td></td><td></td><td></td>'
              '</tr></thead><tbody><tr><td>1</td><td>1</td><td>0</td><td>0</td><td>0</td></tr>'
              '<tr><td>1</td><td>1</td><td>0</td><td>0</td><td>0</td></tr>'
              '<tr><td>1</td><td>1</td><td>1</td><td>0</td><td>0</td></tr>'

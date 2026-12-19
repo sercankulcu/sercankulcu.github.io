@@ -180,7 +180,7 @@
       paint(hostA, A, "Positional-only baseline");
       paint(hostB, B, "Proposed: motion-aware ID recovery");
       const done = cur === N - 1;
-      out.innerHTML = "<tr><th></th><th class='num'>ID switches</th><th class='num'>IDs generated</th></tr>" +
+      out.innerHTML = "<tr><td></td><th class='num'>ID switches</th><th class='num'>IDs generated</th></tr>" +
         "<tr><td>Baseline</td><td class='num'>" + (done ? A.switches : "…") + "</td><td class='num'>" + (done ? A.ids : "…") + "</td></tr>" +
         "<tr class='is-ours'><td>Proposed</td><td class='num'><b>" + (done ? B.switches : "…") + "</b></td><td class='num'><b>" + (done ? B.ids : "…") + "</b></td></tr>" +
         "<tr><td>Ideal</td><td class='num'>0</td><td class='num'>4</td></tr>";
