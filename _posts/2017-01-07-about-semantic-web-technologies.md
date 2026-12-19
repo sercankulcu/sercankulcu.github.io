@@ -77,4 +77,4 @@ I think the Semantic Web failed as a single grand design and succeeded as a set 
 
 The web does not have the universal layer of meaning that Berners-Lee described. It does have islands of explicit structure, and those islands have already changed what search engines can show.
 
-**Sources:** [DBpedia version 2016-04 (DBpedia)](https://downloads.dbpedia.org/wiki-archive/dbpedia-version-2016-04.html), [Yandex now supports schema.org markup (schema.org blog)](https://blog.schema.org/2011/11/04/yandex-now-supports-schema-org-markup/)
+**Sources:** [DBpedia version 2016-04 (DBpedia)](https://web.archive.org/web/20250913145714/https://downloads.dbpedia.org/wiki-archive/dbpedia-version-2016-04.html), [Yandex now supports schema.org markup (schema.org blog)](https://blog.schema.org/2011/11/04/yandex-now-supports-schema-org-markup/)

@@ -25,4 +25,4 @@ The [Data Structures](/teaching/data-structures/?lang=en) and [Operating Systems
 
 Welcome. Update your laptop tonight, and I will see you in class.
 
-**Sources:** [UK National Audit Office, "Investigation: WannaCry cyber attack and the NHS" (2017)](https://www.nao.org.uk/reports/investigation-wannacry-cyber-attack-and-the-nhs/); [Microsoft Security Bulletin MS17-010 (March 2017)](https://learn.microsoft.com/en-us/security-updates/securitybulletins/2017/ms17-010); [US FTC, Equifax data breach](https://www.ftc.gov/enforcement/refunds/equifax-data-breach-settlement)
+**Sources:** [UK National Audit Office, "Investigation: WannaCry cyber attack and the NHS" (2017)](https://www.nao.org.uk/reports/investigation-wannacry-cyber-attack-and-the-nhs/); [Microsoft Security Bulletin MS17-010 (March 2017)](https://learn.microsoft.com/en-us/security-updates/securitybulletins/2017/ms17-010); [US FTC, Equifax data breach](https://web.archive.org/web/20241227053621/https://www.ftc.gov/enforcement/refunds/equifax-data-breach-settlement)

@@ -25,4 +25,4 @@ Build a few habits early. Read documentation. Learn version control with Git and
 
 Computer engineering rewards curiosity, but it also rewards persistence. It is good to see faces in the corridors again. Welcome to the department.
 
-**Sources:** [YÖK, statement on face-to-face education (2021)](https://basin.yok.gov.tr/InternetHaberleriBelgeleri/%C4%B0nternet%20Haber%20Belgeleri/2021/253_yok_baskani_ozvar_yuzyuze_egitimin_detaylarini_acikladi.pdf); [GitHub Blog, "Introducing GitHub Copilot" (June 2021)](https://github.blog/news-insights/product-news/introducing-github-copilot-ai-pair-programmer/)
+**Sources:** [YÖK, statement on face-to-face education (2021)](https://web.archive.org/web/20220704051653/https://basin.yok.gov.tr/InternetHaberleriBelgeleri/%C4%B0nternet%20Haber%20Belgeleri/2021/253_yok_baskani_ozvar_yuzyuze_egitimin_detaylarini_acikladi.pdf); [GitHub Blog, "Introducing GitHub Copilot" (June 2021)](https://github.blog/news-insights/product-news/introducing-github-copilot-ai-pair-programmer/)

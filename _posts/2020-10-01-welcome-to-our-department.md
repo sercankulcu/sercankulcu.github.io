@@ -41,4 +41,4 @@ Also protect your patience and your health. Learning technical subjects in a dis
 
 Welcome to the department. I hope we meet on campus soon. Until then, I will look forward to your questions, typed or spoken.
 
-**Sources:** [YÖK, recommendation on the 2020–2021 autumn term (September 2020)](https://basin.yok.gov.tr/InternetHaberleriBelgeleri/%C4%B0nternet%20Haber%20Belgeleri/2020/323_saglik_bakanligi_tavsiye.pdf); [Bianet, "Universities should teach remotely" (2020)](https://bianet.org/haber/universitelerde-uzaktan-egitim-yapilsin-230316)
+**Sources:** [YÖK, recommendation on the 2020–2021 autumn term (September 2020)](https://web.archive.org/web/20220704052949/https://basin.yok.gov.tr/InternetHaberleriBelgeleri/%C4%B0nternet%20Haber%20Belgeleri/2020/323_saglik_bakanligi_tavsiye.pdf); [Bianet, "Universities should teach remotely" (2020)](https://bianet.org/haber/universitelerde-uzaktan-egitim-yapilsin-230316)

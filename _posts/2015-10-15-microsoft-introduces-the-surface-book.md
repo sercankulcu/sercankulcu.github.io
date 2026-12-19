@@ -40,4 +40,4 @@ My view: this is the most interesting PC design I have seen from anyone in a whi
 
 Surface Book 2 (November 2017) upgraded to 7th/8th generation Intel Core processors, an NVIDIA GeForce GTX 1060 dGPU in the 15-inch Performance Base (the first Surface Book with a 15-inch display option), and improved battery life. The Surface Book 3 (May 2020), with GTX 1660 Ti / Quadro RTX 3000 options, completed the line before Microsoft replaced it with the Surface Laptop Studio (October 2021).
 
-**Sources:** [Microsoft redefines the laptop with Surface Book](https://news.microsoft.com/source/2015/10/06/microsoft-redefines-the-laptop-with-surface-book-ushers-in-new-era-of-windows-10-devices/), [Surface Book Fact Sheet (Microsoft)](https://news.microsoft.com/wp-content/uploads/2015/11/Surface-Book-Fact-Sheet.pdf)
+**Sources:** [Microsoft redefines the laptop with Surface Book](https://news.microsoft.com/source/2015/10/06/microsoft-redefines-the-laptop-with-surface-book-ushers-in-new-era-of-windows-10-devices/), [Surface Book Fact Sheet (Microsoft)](https://web.archive.org/web/20240308172801/https://news.microsoft.com/wp-content/uploads/2015/11/Surface-Book-Fact-Sheet.pdf)
