@@ -10,7 +10,7 @@ DEMO = {
   <input type="range" min="0" max="4" step="1" value="0" aria-label="Bit genişliği">
   <div class="ai-ctl"><button type="button" data-k="0" class="is-on">32</button><button type="button" data-k="1">16</button><button type="button" data-k="2">8</button><button type="button" data-k="3">4</button><button type="button" data-k="4">2</button></div>
   <div class="ai-out"></div>
-  <div class="ai-out" style="font-size:13px"><span style="color:var(--ds-link);font-weight:700">●</span> normal <span style="color:#e9a23b;font-weight:700">●</span> dengesizlik <span style="color:#9b6bd6;font-weight:700">●</span> rulman arızası. Ağ burada eğitildi (63 ağırlık); boyut, aynı oranla 300 bin ağırlıklı gerçek model için.</div>
+  <div class="ai-out" style="font-size:13px"><span style="color:var(--ds-link-text, var(--ds-link));font-weight:700">●</span> normal <span style="color:#e9a23b;font-weight:700">●</span> dengesizlik <span style="color:#9b6bd6;font-weight:700">●</span> rulman arızası. Ağ burada eğitildi (63 ağırlık); boyut, aynı oranla 300 bin ağırlıklı gerçek model için.</div>
 </div>''',
     'js': r'''
   var svg = root.querySelector("svg"), range = root.querySelector("input"), bEl = root.querySelector(".ai-b");

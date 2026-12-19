@@ -34,7 +34,6 @@ This course is a map of the courses around artificial intelligence and data. Eac
 * [Terim Sözlüğü (HTML)](/files/ai_courses/Sozluk.html)
 * [Doğrulama Raporu (HTML)](/files/ai_courses/Dogrulama.html)
 
-
 ---
 
 ## Ders Haritası
@@ -315,7 +314,7 @@ Bütün dersler yaklaşım, girdi, çıktı, başarı ölçütü, matematik yük
 
 ## Textbook
 
-[📕 Guide to AI and Data Courses: A Map of the Field, Its Courses and Roadmaps — the course book (PDF, 9 MB)](https://sercankulcu.github.io/courses-pdfs/ai_courses/Guide-to-AI-and-Data-Courses.pdf)
+[📕 Guide to AI and Data Courses: A Map of the Field, Its Courses and Roadmaps — the course book (PDF, 10 MB)](https://sercankulcu.github.io/courses-pdfs/ai_courses/Guide-to-AI-and-Data-Courses.pdf)
 
 ---
 
@@ -323,7 +322,6 @@ Bütün dersler yaklaşım, girdi, çıktı, başarı ölçütü, matematik yük
 
 * [Dictionary of Terms (HTML)](/files/ai_courses/Dictionary.html)
 * [Validation Report (HTML)](/files/ai_courses/Validation.html)
-
 
 ---
 

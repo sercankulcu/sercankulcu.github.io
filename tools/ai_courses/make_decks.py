@@ -1094,7 +1094,7 @@ def kapanis(icerik):
     css = '''  .ds-deck .ai-sen { font-size: 15.5px; }
   .ds-deck .ai-sen li { margin: 4px 0 6px; }
   .ds-deck .ai-ans { margin-top: 2px; font-size: 14px; color: var(--ds-text); }
-  .ds-deck .ai-ans summary { cursor: pointer; color: var(--ds-link); font-weight: 700; font-size: 13px; }
+  .ds-deck .ai-ans summary { cursor: pointer; color: var(--ds-link-text, var(--ds-link)); font-weight: 700; font-size: 13px; }
   .ds-deck .ai-ilgi { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
   .ds-deck .ai-ilgi-b { padding: 4px 12px; border: 1.5px solid var(--ds-border); border-radius: 999px; background: var(--ds-bg); color: var(--ds-text); font: inherit; font-size: 14px; cursor: pointer; }
   .ds-deck .ai-ilgi-b.is-on { border-color: var(--ds-accent); background: color-mix(in srgb, var(--ds-accent) 16%, var(--ds-bg)); font-weight: 700; }
@@ -1107,7 +1107,7 @@ def kapanis(icerik):
   .ds-deck .ai-yol-h span { font-size: 14.5px; color: var(--ds-muted); }
   .ds-deck .ai-yol-c { font-size: 15px; line-height: 2.1; }
   .ds-deck .ai-yol-c a { padding: 2px 8px; border: 1.5px solid var(--ds-border); border-radius: 999px; background: var(--ds-bg); white-space: nowrap; display: inline-block; line-height: 1.5; }
-  .ds-deck .ai-ok { margin: 0 4px; color: var(--ds-link); font-weight: 800; }'''
+  .ds-deck .ai-ok { margin: 0 4px; color: var(--ds-link-text, var(--ds-link)); font-weight: 800; }'''
     data = {d[0]: [kisa(d[0]), dosya(d[0])] for d in D.DERSLER}
     script = '''
 (function () {
@@ -1205,15 +1205,17 @@ def sayfa_blogu(icerik):
 
 def ders_sayfasi(icerik_tr, icerik_en):
     global EN
-    L = ['---', 'title: "Guide to AI and Data Courses"', 'lang_toggle: true', 'collection: teaching', 'type: "Undergraduate"',
+    L = ['---', 'title: "Guide to AI and Data Courses"',
+         'description: "A guide to courses around AI and data: %d course presentations with lecture notes cover each course\'s core concepts, prerequisites and overlaps."' % len(D.DERSLER),
+         'lang_toggle: true', 'collection: teaching', 'type: "Undergraduate"',
          'permalink: %s' % DERS_URL, 'venue: "Giresun University, Computer Engineering"', 'date: 2023-09-01',
          'location: "Giresun, Turkey"', 'course_language: [tr, en]']
     if os.path.exists(os.path.join(os.path.dirname(REPO), 'courses-pdfs', 'ai_courses', 'Yapay-Zeka-ve-Veri-Dersleri-Rehberi.pdf')):
         L += ['og_image: https://sercankulcu.github.io/courses-pdfs/covers/yapay-zeka-ve-veri-dersleri-rehberi.jpg',
               'textbook:', '  name: "Yapay Zekâ ve Veri Dersleri Rehberi"', '  url: /books/yapay-zeka-ve-veri-dersleri-rehberi/']
     L += ['---', '',
-         ('![ai and data courses](/images/teaching/teaching-ai-courses.webp){: .align-left width="200" height="150" style="float: left; margin-right: 10px;"} \n'
-          if os.path.exists(os.path.join(REPO, 'images', 'teaching', 'teaching-ai-courses.webp')) else '') +
+         ('![ai and data courses](/images/teaching/teaching-ai-courses-thumb.webp){: .align-left width="200" height="150" loading="lazy" decoding="async" style="float: left; margin-right: 10px;"} \n'
+          if os.path.exists(os.path.join(REPO, 'images', 'teaching', 'teaching-ai-courses-thumb.webp')) else '') +
          'This course is a map of the courses around artificial intelligence and data. Each of its %d course presentations introduces one course: '
          'the question it asks, its core concepts, a typical workflow, its prerequisites, the courses it overlaps with and the points where it '
          'differs from its nearest neighbors, its applications and tools. An opening map and a closing comparison frame the series. '
