@@ -4,9 +4,9 @@ excerpt: "How a live CD such as Knoppix or Ubuntu 6.06 lets you try Linux withou
 date: 2007-01-28
 permalink: /posts/2007/01/learning-linux-from-a-live-cd/
 tags:
-  - linux
+  - open-source
   - software
-  - learning
+  - education
 ---
 
 On Tuesday Windows Vista goes on sale in the shops. Many people with a two-year-old PC are now reading the "Vista Capable" and "Premium Ready" stickers and wondering whether their machine is good enough, or whether they need a new one. This seems like a good week to mention a cheaper experiment: put a Linux CD in the drive and see what another operating system feels like, without installing anything.

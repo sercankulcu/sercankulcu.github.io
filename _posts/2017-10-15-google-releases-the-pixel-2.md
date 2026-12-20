@@ -6,7 +6,7 @@ permalink: /posts/2017/10/google-releases-the-pixel-2/
 tags:
   - hardware
   - software
-  - technology-history
+  - computing-history
 ---
 
 This autumn, the usual way to get a better phone camera is to add another camera. Apple's iPhone 8 Plus, released in September, has two 12 MP lenses (wide and telephoto), and Samsung's Galaxy Note 8 also has two. Google went the other way. The Pixel 2 and Pixel 2 XL, announced on October 4, 2017, have one rear camera, and Google says software will make up the difference.

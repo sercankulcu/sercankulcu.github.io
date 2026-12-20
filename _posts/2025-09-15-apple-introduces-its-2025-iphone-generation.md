@@ -6,7 +6,7 @@ permalink: /posts/2025/09/apple-introduces-its-2025-iphone-generation/
 tags:
   - hardware
   - software
-  - technology-history
+  - computing-history
 ---
 
 Apple announced the iPhone 17, iPhone Air, iPhone 17 Pro and iPhone 17 Pro Max on September 9, 2025. Pre-orders opened on September 12, sales begin on September 19, and iOS 26, with its new Liquid Glass design, is released today. This year's lineup is more interesting than usual, mostly because of one phone that is not about speed at all.

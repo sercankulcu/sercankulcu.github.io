@@ -4,7 +4,7 @@ excerpt: "Lessons from making games with my son: start tiny, pick tools like Scr
 date: 2025-01-14
 permalink: /posts/2025/01/father-son-game-dev/
 tags:
-  - games
+  - gaming
   - programming
   - education
 ---

@@ -6,7 +6,7 @@ permalink: /posts/2015/04/apple-watch-reaches-consumers/
 tags:
   - hardware
   - software
-  - technology-history
+  - computing-history
 ---
 
 The first Apple Watch went on sale on April 24, 2015 in two sizes — 38mm and 42mm — and three collections: Sport starting at $349, Watch starting at $549, and Edition in 18-karat gold starting at $10,000. It used Apple's S1 system-in-package, a small OLED display with Force Touch, heart-rate sensing, accelerometers, Taptic Engine haptic feedback, and a Digital Crown for scrolling. Watch required an iPhone 5 or later as a paired device and communication partner.

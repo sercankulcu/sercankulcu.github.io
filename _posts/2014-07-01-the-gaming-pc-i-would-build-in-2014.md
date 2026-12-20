@@ -4,7 +4,7 @@ excerpt: "A July 2014 gaming PC build around the i7-4790K and GTX 780 Ti, with r
 date: 2014-07-01
 permalink: /posts/2014/07/the-gaming-pc-i-would-build-in-2014/
 tags:
-  - computers
+  - computing
   - gaming
   - hardware
   - pc-build

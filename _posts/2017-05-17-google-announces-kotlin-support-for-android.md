@@ -6,7 +6,7 @@ permalink: /posts/2017/05/google-announces-kotlin-support-for-android/
 tags:
   - hardware
   - software
-  - technology-history
+  - computing-history
 ---
 
 The loudest applause in today's Google I/O keynote was not for a new phone or an AI feature. It came when Stephanie Cuthbertson, who leads product for Android developer tools, announced on May 17, 2017 that Kotlin is now an officially supported language for Android, alongside Java.

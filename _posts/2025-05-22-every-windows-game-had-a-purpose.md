@@ -6,7 +6,6 @@ permalink: /posts/2025/05/every-windows-game-had-a-purpose/
 tags:
   - computing-history
   - software
-  - user-interfaces
 ---
 
 Windows 3.0 was released on 22 May 1990, thirty-five years ago today. Most people remember it for the new look of Program Manager and for finally making Windows usable on ordinary PCs. Many also remember something smaller: a green table with a deck of cards on it.

@@ -4,7 +4,7 @@ excerpt: "What containers are and how they differ from virtual machines, with a 
 date: 2016-05-29
 permalink: /posts/2016/05/containers-are-changing-the-way-software-is-delivered/
 tags:
-  - docker
+  - cloud
   - software
 ---
 

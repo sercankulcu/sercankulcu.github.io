@@ -6,7 +6,6 @@ permalink: /posts/2026/09/how-japanese-carpenters-built-without-nails/
 tags:
   - engineering
   - software
-  - japan
   - manufacturing
 ---
 

@@ -6,7 +6,7 @@ permalink: /posts/2017/12/apple-confirms-it-slows-some-older-iphones-to-protect-
 tags:
   - hardware
   - software
-  - technology-history
+  - computing-history
 ---
 
 Apple confirmed on December 20, 2017 that iOS includes "performance management" for older iPhones with worn batteries. In plain words, the phone lowers the maximum speed of its CPU and GPU when the battery can no longer supply enough power. The feature had never been mentioned in iOS release notes, developer documentation or the Settings app.

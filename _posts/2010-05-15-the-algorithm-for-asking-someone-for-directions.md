@@ -5,9 +5,9 @@ date: 2010-05-15
 permalink: /posts/2010/05/the-algorithm-for-asking-someone-for-directions/
 tags:
    - programming
-   - university
+   - students
    - humor
-   - overthinking
+   - life
    - memories
 ---
 

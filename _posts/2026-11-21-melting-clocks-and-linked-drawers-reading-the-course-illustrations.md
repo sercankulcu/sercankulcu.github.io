@@ -5,8 +5,7 @@ permalink: /posts/2026/11/melting-clocks-and-linked-drawers-reading-the-course-i
 excerpt: "An art-history reading of the eleven course illustrations: surrealist melting clocks, a four-colour code and what each picture says about its course."
 tags:
   - education
-  - art
-  - teaching
+  - projects
   - computing
 ---
 

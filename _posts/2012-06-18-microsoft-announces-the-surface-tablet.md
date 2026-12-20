@@ -6,7 +6,7 @@ permalink: /posts/2012/06/microsoft-announces-the-surface-tablet/
 tags:
   - hardware
   - software
-  - technology-history
+  - computing-history
 ---
 
 Microsoft announced its own tablet tonight, June 18, 2012, at an event in Hollywood, Los Angeles, that had been kept secret until a few days before. Steve Ballmer unveiled a family of devices called Surface, a name Microsoft had used before for its table-sized touch computer. For a company that has spent thirty years selling Windows to other people's hardware, this is a strange evening.

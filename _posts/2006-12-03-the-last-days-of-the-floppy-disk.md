@@ -4,7 +4,7 @@ excerpt: "The floppy disk's path from IBM's 8-inch original to the 1.44 MB 3.5-i
 date: 2006-12-03
 permalink: /posts/2006/12/the-last-days-of-the-floppy-disk/
 tags:
-  - computers
+  - computing
   - memories
   - technology
 ---

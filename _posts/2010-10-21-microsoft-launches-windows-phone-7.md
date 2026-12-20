@@ -6,7 +6,7 @@ permalink: /posts/2010/10/microsoft-launches-windows-phone-7/
 tags:
   - hardware
   - software
-  - technology-history
+  - computing-history
 ---
 
 Windows Phone 7 goes on sale today, October 21, 2010, in Europe and Asia-Pacific; the United States follows on November 8. Microsoft showed the first phones at an event in New York ten days ago: the HTC HD7 and Surround, the Samsung Focus and Omnia 7, the LG Optimus 7 and the Dell Venue Pro, among others. After three years of watching the iPhone and then Android take the market, Microsoft has decided to start again rather than repair what it had.

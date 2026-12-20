@@ -5,7 +5,6 @@ date: 2006-07-16
 permalink: /posts/2006/07/rss-and-the-quiet-pleasure-of-following-the-web/
 tags:
   - web
-  - blogging
   - internet
 ---
 

@@ -5,7 +5,7 @@ date: 2016-07-15
 permalink: /posts/2016/07/pokemon-go-brings-augmented-reality-to-the-mainstream/
 tags:
   - mobile
-  - games
+  - gaming
   - software
   - computing-history
 ---

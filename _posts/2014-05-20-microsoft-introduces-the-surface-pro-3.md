@@ -6,7 +6,7 @@ permalink: /posts/2014/05/microsoft-introduces-the-surface-pro-3/
 tags:
   - hardware
   - software
-  - technology-history
+  - computing-history
 ---
 
 Microsoft announced the Surface Pro 3 today, May 20, 2014, in New York. Its marketing line is simple: "the tablet that can replace your laptop." Panos Panay, who leads the Surface team, spent part of the presentation comparing it directly with a MacBook Air, which shows which buyers Microsoft is now after.

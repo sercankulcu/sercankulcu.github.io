@@ -5,8 +5,6 @@ date: 2024-10-12
 permalink: /posts/2024/10/toyota-the-company-that-made-efficiency-a-philosophy/
 tags:
   - manufacturing
-  - lean
-  - kaizen
   - engineering
 ---
 

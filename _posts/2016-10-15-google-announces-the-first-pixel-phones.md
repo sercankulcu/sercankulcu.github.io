@@ -6,7 +6,7 @@ permalink: /posts/2016/10/google-announces-the-first-pixel-phones/
 tags:
   - hardware
   - software
-  - technology-history
+  - computing-history
 ---
 
 Google announced the Pixel and Pixel XL on October 4, 2016, at an event built around the slogan "Made by Google". The Pixel has a 5-inch 1080p AMOLED screen and starts at $649; the Pixel XL has a 5.5-inch 1440p screen and starts at $769. Both use the Snapdragon 821 with 4GB of RAM, a 12.3MP rear camera and USB-C. In the US they are sold through the Google Store and, among carriers, only through Verizon.

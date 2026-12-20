@@ -4,7 +4,6 @@ excerpt: "Why a personal website has no final version, and how to treat endless 
 date: 2026-07-26
 permalink: /posts/2026/07/a-personal-website-is-never-really-finished/
 tags:
-  - blogging
   - web
   - projects
   - life

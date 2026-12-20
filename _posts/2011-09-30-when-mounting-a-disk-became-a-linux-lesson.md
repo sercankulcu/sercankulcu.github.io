@@ -4,7 +4,7 @@ excerpt: "A slow NTFS disk and ntfs-3g in 2011 became a lesson on leaky abstract
 date: 2011-09-30
 permalink: /posts/2011/09/when-mounting-a-disk-became-a-linux-lesson/
 tags:
-  - linux
+  - open-source
   - debugging
   - engineering
   - memories

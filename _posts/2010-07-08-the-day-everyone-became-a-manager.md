@@ -4,9 +4,7 @@ excerpt: "A personal story from July 2010: a general manager is fired, two manag
 date: 2010-07-08
 permalink: /posts/2010/07/the-day-everyone-became-a-manager/
 tags:
-  - work
   - career
-  - office-life
   - memories
   - humor
 ---

@@ -4,9 +4,8 @@ excerpt: "Why personal projects nobody requested teach what professional work ca
 date: 2025-06-28
 permalink: /posts/2025/06/the-value-of-building-things-nobody-asked-for/
 tags:
-  - creativity
-  - programming
   - projects
+  - programming
   - life
 ---
 

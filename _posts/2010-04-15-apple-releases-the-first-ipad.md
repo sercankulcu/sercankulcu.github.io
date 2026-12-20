@@ -6,7 +6,7 @@ permalink: /posts/2010/04/apple-releases-the-first-ipad/
 tags:
   - hardware
   - software
-  - technology-history
+  - computing-history
 ---
 
 When Steve Jobs showed the iPad on January 27, the most common joke was that it was "just a big iPod touch". Twelve days after the Wi-Fi models went on sale on April 3, the joke is still partly true, and that turns out to be the point.

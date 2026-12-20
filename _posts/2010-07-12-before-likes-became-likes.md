@@ -5,8 +5,6 @@ date: 2010-07-12
 permalink: /posts/2010/07/before-likes-became-likes/
 tags:
   - internet
-  - social-media
-  - eksisozluk
   - memories
   - humor
 ---

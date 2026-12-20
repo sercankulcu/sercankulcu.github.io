@@ -4,8 +4,6 @@ excerpt: "A mocking 2011 note on IKEA Ankara's meatballs and Friday crowds, and 
 date: 2011-09-30
 permalink: /posts/2011/09/a-friday-night-at-ikea-ankara/
 tags:
-  - ankara
-  - city-life
   - memories
 ---
 

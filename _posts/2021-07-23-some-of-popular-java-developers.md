@@ -5,7 +5,7 @@ date: 2021-07-23
 permalink: /posts/2021/07/some-of-popular-java-developers/
 tags:
   - career
-  - java
+  - programming
   - software
 ---
 

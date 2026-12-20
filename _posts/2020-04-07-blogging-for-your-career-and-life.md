@@ -5,7 +5,7 @@ date: 2020-04-07
 permalink: /posts/2020/04/blogging-for-your-career-and-life/
 tags:
   - career
-  - self-improvement
+  - productivity
 ---
 
 Most of us have spent the last three weeks at home. Schools in Turkey closed in the middle of March, offices emptied, and a lot of people suddenly have evenings without a commute. Some will use them to start a blog. I think that is a good idea, but not for the reasons usually given, such as building a "personal brand".

@@ -7,7 +7,6 @@ tags:
   - software
   - debugging
   - engineering
-  - ethics
   - history
 ---
 

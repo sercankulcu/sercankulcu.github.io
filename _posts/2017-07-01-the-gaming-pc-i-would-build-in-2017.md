@@ -4,7 +4,7 @@ excerpt: "A July 2017 gaming PC build around the i7-7700K and GTX 1080 Ti for 14
 date: 2017-07-01
 permalink: /posts/2017/07/the-gaming-pc-i-would-build-in-2017/
 tags:
-  - computers
+  - computing
   - gaming
   - hardware
   - pc-build

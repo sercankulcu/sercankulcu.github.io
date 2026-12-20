@@ -6,7 +6,7 @@ permalink: /posts/2016/09/apple-removes-the-headphone-jack-from-the-iphone/
 tags:
   - hardware
   - software
-  - technology-history
+  - computing-history
 ---
 
 Apple announced the iPhone 7 and 7 Plus on September 7, and they go on sale tomorrow, September 16. Both phones are missing the 3.5mm headphone jack that every iPhone has had since 2007. On stage, Phil Schiller explained the decision with one word, "courage", and the internet has not stopped laughing since.

@@ -4,7 +4,7 @@ excerpt: "One year after launch, the $35 Raspberry Pi: why Cambridge researchers
 date: 2013-03-17
 permalink: /posts/2013/03/raspberry-pi-and-the-joy-of-small-computers/
 tags:
-  - raspberry-pi
+  - embedded-systems
   - hardware
   - programming
   - education

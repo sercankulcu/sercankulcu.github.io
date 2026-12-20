@@ -5,7 +5,7 @@ date: 2010-04-18
 permalink: /posts/2010/04/the-ipad-and-the-question-of-what-a-computer-is/
 tags:
   - mobile
-  - computers
+  - computing
   - technology
 ---
 

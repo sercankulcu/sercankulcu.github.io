@@ -6,7 +6,7 @@ permalink: /posts/2023/06/apple-introduces-the-vision-pro/
 tags:
   - hardware
   - software
-  - technology-history
+  - computing-history
 ---
 
 Apple introduced Vision Pro at WWDC on June 5, 2023 as a "spatial computer" starting at $3,499. It will go on sale in the US early next year, with more countries to follow later in 2024. Ten days later, the keynote is still the main thing people in my field are talking about, mostly because Apple chose not to call it a VR headset at all.

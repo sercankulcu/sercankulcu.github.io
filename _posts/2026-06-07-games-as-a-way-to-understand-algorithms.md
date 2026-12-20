@@ -4,7 +4,7 @@ excerpt: "Pathfinding, game trees, randomness and scoring: the algorithms hidden
 date: 2026-06-07
 permalink: /posts/2026/06/games-as-a-way-to-understand-algorithms/
 tags:
-  - games
+  - gaming
   - algorithms
   - education
   - programming

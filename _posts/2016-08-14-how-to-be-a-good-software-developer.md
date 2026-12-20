@@ -6,7 +6,6 @@ permalink: /posts/2016/08/how-to-be-a-good-software-developer/
 tags:
   - career
   - productivity
-  - self-improvement
 ---
 
 Becoming a good software developer is not only about learning more programming languages. Languages, tools and frameworks matter. But after spending enough time around software, I think the deeper skills are more stable and harder to replace.

@@ -6,7 +6,7 @@ permalink: /posts/2010/06/apple-introduces-the-iphone-4/
 tags:
   - hardware
   - software
-  - technology-history
+  - computing-history
 ---
 
 Pre-orders for the iPhone 4 opened today, a week after Steve Jobs presented it at WWDC on June 7. It goes on sale in the United States on June 24, at $199 for 16 GB and $299 for 32 GB on a two-year contract, and the older iPhone 3GS drops to $99. Few product launches have had less surprise left in them. In April, Gizmodo published photos of a prototype that an Apple engineer had lost in a bar, so most of us knew what it looked like long before the keynote. Even so, the details turned out to be more interesting than the leak.

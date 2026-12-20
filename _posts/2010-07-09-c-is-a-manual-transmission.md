@@ -5,7 +5,6 @@ date: 2010-07-09
 permalink: /posts/2010/07/c-is-a-manual-transmission/
 tags:
   - programming
-  - java
   - engineering
   - memories
 ---

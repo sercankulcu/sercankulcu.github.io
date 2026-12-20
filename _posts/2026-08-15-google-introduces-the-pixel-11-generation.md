@@ -6,7 +6,7 @@ permalink: /posts/2026/08/google-introduces-the-pixel-11-generation/
 tags:
   - hardware
   - software
-  - technology-history
+  - computing-history
 ---
 
 Google introduced the Pixel 11 family at its Made by Google event in New York on August 12, 2026, keeping the August slot it used for the Pixel 9 and Pixel 10. There are four models: Pixel 11, Pixel 11 Pro, Pixel 11 Pro XL and Pixel 11 Pro Fold. All of them run on the new Tensor G6, the sixth generation of the chip Google first put in the Pixel 6 in 2021.

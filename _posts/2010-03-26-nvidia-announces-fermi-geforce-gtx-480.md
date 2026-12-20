@@ -6,7 +6,7 @@ permalink: /posts/2010/03/nvidia-announces-fermi-geforce-gtx-480/
 tags:
   - hardware
   - software
-  - technology-history
+  - computing-history
 ---
 
 After months of delays, NVIDIA has finally launched its first Fermi graphics cards. The GeForce GTX 480 costs $499 and the GTX 470 costs $349, and NVIDIA says they will be in shops in the week of April 12. Reviews went up today, and they tell a mixed story: Fermi is fast, but it is also hot, loud and power-hungry. To understand why NVIDIA accepted that, you have to look past games.

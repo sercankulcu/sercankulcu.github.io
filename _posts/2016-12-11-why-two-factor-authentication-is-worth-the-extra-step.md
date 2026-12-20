@@ -5,7 +5,6 @@ date: 2016-12-11
 permalink: /posts/2016/12/why-two-factor-authentication-is-worth-the-extra-step/
 tags:
   - security
-  - privacy
   - web
 ---
 

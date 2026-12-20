@@ -6,7 +6,7 @@ permalink: /posts/2022/03/how-can-i-stay-up-to-date-with-new-technologies-and-be
 tags:
   - career
   - software
-  - self-improvement
+  - productivity
 ---
 
 Three months ago, many developers learned the name of a library they had never knowingly used. On 9 December 2021 a vulnerability in Log4j, a Java logging library, was disclosed, and teams everywhere spent the holidays searching their systems for it. The people who reacted fastest were not the ones who read the most tech news. They were the ones who already knew what their software depended on and where its security notices were published.

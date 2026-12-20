@@ -6,7 +6,7 @@ permalink: /posts/2014/09/apple-introduces-the-first-apple-watch/
 tags:
   - hardware
   - software
-  - technology-history
+  - computing-history
 ---
 
 Apple announced the Apple Watch at a September 9, 2014 event alongside the iPhone 6, with Tim Cook calling it "the most personal product we've ever made." It will arrive in early 2015 in three collections — Apple Watch Sport (aluminum), Apple Watch (stainless steel), and Apple Watch Edition (18-karat gold) — in 38mm and 42mm case sizes with interchangeable bands. Apple gave only one price: the range starts at $349.

@@ -6,7 +6,7 @@ permalink: /posts/2016/02/google-announces-accelerated-mobile-pages/
 tags:
   - hardware
   - software
-  - technology-history
+  - computing-history
 ---
 
 Starting today, Google Search on phones shows Accelerated Mobile Pages (AMP) in its results. The AMP project itself was announced on October 7, 2015; today is the day it reaches ordinary users. Search for a news topic on a phone and the "Top Stories" section now shows a row of AMP articles that open almost instantly, and you can swipe from one story to the next.

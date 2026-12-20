@@ -6,7 +6,6 @@ permalink: /posts/2012/07/what-should-a-professional-chamber-actually-do/
 tags:
   - computer-engineering
   - career
-  - institutions
   - memories
   - engineering
 ---

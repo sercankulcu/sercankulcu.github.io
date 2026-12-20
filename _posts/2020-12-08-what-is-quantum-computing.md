@@ -5,7 +5,7 @@ date: 2020-12-08
 permalink: /posts/2020/12/what-is-quantum-computing/
 tags:
   - career
-  - physics
+  - science
   - software
 ---
 

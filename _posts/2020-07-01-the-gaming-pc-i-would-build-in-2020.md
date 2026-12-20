@@ -4,7 +4,7 @@ excerpt: "The gaming PC I would build on July 1, 2020, with reasons for the CPU 
 date: 2020-07-01
 permalink: /posts/2020/07/the-gaming-pc-i-would-build-in-2020/
 tags:
-  - computers
+  - computing
   - gaming
   - hardware
   - pc-build

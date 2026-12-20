@@ -6,7 +6,7 @@ permalink: /posts/2021/07/steam-deck-is-announced/
 tags:
   - hardware
   - software
-  - technology-history
+  - computing-history
 ---
 
 Valve announced the Steam Deck today, July 15, 2021. It is a handheld gaming PC that looks a bit like a stretched Nintendo Switch, and it runs your existing Steam library. Reservations open tomorrow with a $5 deposit, and Valve says the first units will ship in December 2021. For the first 48 hours, only Steam accounts that made a purchase before June 2021 can reserve, which is meant to keep scalpers out.

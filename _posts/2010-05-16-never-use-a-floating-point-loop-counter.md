@@ -6,7 +6,7 @@ permalink: /posts/2010/05/never-use-a-floating-point-loop-counter/
 tags:
    - programming
    - engineering
-   - university
+   - students
    - memories
    - debugging
 ---

@@ -4,9 +4,8 @@ excerpt: "How remote work in 2020 changed software team communication: written d
 date: 2020-11-15
 permalink: /posts/2020/11/remote-work-is-changing-how-software-teams-communicate/
 tags:
-  - remote-work
-  - software
   - career
+  - software
 ---
 
 The COVID-19 pandemic has forced many software teams to work remotely for much longer than anyone planned in March. Software development was already more remote-friendly than most professions. Code lives in shared repositories, reviews happen in pull requests, and tickets are tracked online. But working from home one day a week is very different from building a whole working culture around distance.

@@ -5,7 +5,6 @@ date: 2025-04-19
 permalink: /posts/2025/04/why-data-structures-still-matter-in-the-age-of-ai/
 tags:
   - algorithms
-  - data-structures
   - artificial-intelligence
   - education
 ---

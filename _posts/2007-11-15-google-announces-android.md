@@ -6,7 +6,7 @@ permalink: /posts/2007/11/google-announces-android/
 tags:
   - hardware
   - software
-  - technology-history
+  - computing-history
 ---
 
 For months the rumour was that Google would build a "gPhone" to compete with the iPhone. On 5 November Google announced something different: not a phone, but software for phones, and a group of companies to build it with. The platform is called Android, and the group is the Open Handset Alliance.

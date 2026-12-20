@@ -4,7 +4,7 @@ excerpt: "What the Raspberry Pi 3 adds with built-in Wi-Fi and Bluetooth, how fa
 date: 2016-03-20
 permalink: /posts/2016/03/raspberry-pi-3-and-the-small-computer-that-keeps-growing/
 tags:
-  - raspberry-pi
+  - embedded-systems
   - hardware
   - education
 ---

@@ -6,7 +6,7 @@ permalink: /posts/2008/11/google-releases-android-source-code/
 tags:
   - hardware
   - software
-  - technology-history
+  - computing-history
 ---
 
 On 21 October Google and the Open Handset Alliance published the full source code of Android under the new Android Open Source Project. The next day, the first Android phone went on sale in the United States. Google had promised an open platform when it announced Android a year ago, and many people were sceptical until the code actually appeared. Now anyone can download it.

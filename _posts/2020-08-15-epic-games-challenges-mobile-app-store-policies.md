@@ -6,7 +6,7 @@ permalink: /posts/2020/08/epic-games-challenges-mobile-app-store-policies/
 tags:
   - hardware
   - software
-  - technology-history
+  - computing-history
 ---
 
 On August 13, 2020, Epic Games picked a fight that it had clearly planned for months. It updated Fortnite, a game with about 350 million registered players, to offer a second way to pay for V-Bucks, the in-game currency. Buying directly from Epic cost 20 percent less: $7.99 for 1,000 V-Bucks instead of $9.99 through Apple's or Google's in-app payment system. Epic called the price cut on all platforms the "Mega Drop".

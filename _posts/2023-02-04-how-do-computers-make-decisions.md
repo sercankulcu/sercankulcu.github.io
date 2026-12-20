@@ -5,7 +5,7 @@ date: 2023-02-04
 permalink: /posts/2023/02/how-do-computers-make-decisions/
 tags:
   - computer-science
-  - logic
+  - algorithms
   - hardware
 ---
 

@@ -4,7 +4,7 @@ excerpt: "The ASUS Eee PC and Intel's coming low-power chips show how a small, c
 date: 2008-01-20
 permalink: /posts/2008/01/netbooks-and-the-return-of-the-small-computer/
 tags:
-  - computers
+  - computing
   - hardware
   - technology
 ---

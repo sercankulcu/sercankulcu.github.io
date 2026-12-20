@@ -4,7 +4,7 @@ excerpt: "A July 2019 gaming PC build around the Core i9-9900K and RTX 2080 Ti, 
 date: 2019-07-01
 permalink: /posts/2019/07/the-gaming-pc-i-would-build-in-2019/
 tags:
-  - computers
+  - computing
   - gaming
   - hardware
   - pc-build

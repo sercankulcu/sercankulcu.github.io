@@ -6,7 +6,7 @@ permalink: /posts/2007/06/the-first-iphone-goes-on-sale/
 tags:
   - hardware
   - software
-  - technology-history
+  - computing-history
 ---
 
 After six months of waiting, the iPhone went on sale in the United States today, June 29, 2007, at 6 PM local time in each time zone, at Apple and AT&T stores. Steve Jobs introduced it at Macworld on January 9 as "an iPod, a phone, and an internet communicator", three products in one device. The first detailed reviews appeared this week, and the queues outside the shops show how much attention it has received.

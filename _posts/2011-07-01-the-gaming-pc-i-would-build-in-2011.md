@@ -4,7 +4,7 @@ excerpt: "A July 2011 gaming PC with a Sandy Bridge Core i5-2500K and GeForce GT
 date: 2011-07-01
 permalink: /posts/2011/07/the-gaming-pc-i-would-build-in-2011/
 tags:
-  - computers
+  - computing
   - gaming
   - hardware
   - pc-build

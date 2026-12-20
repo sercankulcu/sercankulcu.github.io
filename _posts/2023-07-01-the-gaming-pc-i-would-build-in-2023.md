@@ -4,7 +4,7 @@ excerpt: "A July 2023 gaming PC build around the Ryzen 7 7800X3D and RTX 4090, w
 date: 2023-07-01
 permalink: /posts/2023/07/the-gaming-pc-i-would-build-in-2023/
 tags:
-  - computers
+  - computing
   - gaming
   - hardware
   - pc-build

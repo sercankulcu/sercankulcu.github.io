@@ -4,7 +4,7 @@ excerpt: "A July 2015 gaming PC with a Core i7-4790K and GTX 980 Ti: the parts, 
 date: 2015-07-01
 permalink: /posts/2015/07/the-gaming-pc-i-would-build-in-2015/
 tags:
-  - computers
+  - computing
   - gaming
   - hardware
   - pc-build

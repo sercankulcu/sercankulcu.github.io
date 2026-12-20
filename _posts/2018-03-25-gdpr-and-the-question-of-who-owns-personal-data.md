@@ -4,7 +4,7 @@ excerpt: "What GDPR requires before its May 2018 enforcement, how rights like er
 date: 2018-03-25
 permalink: /posts/2018/03/gdpr-and-the-question-of-who-owns-personal-data/
 tags:
-  - privacy
+  - security
   - web
   - technology
 ---

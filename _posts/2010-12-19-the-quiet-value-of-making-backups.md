@@ -4,7 +4,7 @@ excerpt: "Why one copy is not a backup, how the 3-2-1 rule works, why automation
 date: 2010-12-19
 permalink: /posts/2010/12/the-quiet-value-of-making-backups/
 tags:
-  - computers
+  - computing
   - productivity
   - life
 ---

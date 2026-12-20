@@ -6,7 +6,7 @@ permalink: /posts/2013/02/ubuntu-announces-its-phone-interface/
 tags:
   - hardware
   - software
-  - technology-history
+  - computing-history
 ---
 
 Six weeks have passed since Canonical announced Ubuntu for Phones on January 2, and the interest has not faded. Mark Shuttleworth presented it with a long video, Canonical showed it running on a Galaxy Nexus at CES in Las Vegas, and a downloadable build for that phone has been promised within a few weeks. What we have now is a clear design and a big promise, but no phone you can buy.

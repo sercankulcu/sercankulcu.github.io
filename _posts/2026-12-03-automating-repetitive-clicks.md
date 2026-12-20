@@ -8,7 +8,6 @@ redirect_from:
 tags:
   - programming
   - javascript
-  - automation
 ---
 
 <style>

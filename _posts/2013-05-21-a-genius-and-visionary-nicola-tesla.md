@@ -4,7 +4,7 @@ excerpt: "Nikola Tesla beyond the myth: the AC induction motor, the War of Curre
 date: 2013-05-21
 permalink: /posts/2013/05/a-genius-and-visionary-nicola-tesla/
 tags:
-  - physics
+  - science
   - biography
   - history
 ---

@@ -6,7 +6,7 @@ permalink: /posts/2008/05/microsoft-releases-windows-xp-service-pack-3/
 tags:
   - hardware
   - software
-  - technology-history
+  - computing-history
 ---
 
 Windows XP Service Pack 3 is finally out. Microsoft finished it on April 21, 2008, and planned to put it on the web on April 29, but held it back at the last minute because of a compatibility problem with Microsoft Dynamics Retail Management System. The download appeared on May 6 through the Download Center and Windows Update. Microsoft says automatic delivery to home users through Automatic Updates will start in the early summer.

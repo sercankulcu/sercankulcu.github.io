@@ -5,7 +5,7 @@ date: 2019-10-23
 permalink: /posts/2019/10/google-claims-quantum-supremacy-with-sycamore/
 tags:
   - hardware
-  - physics
+  - science
   - computing-history
 ---
 

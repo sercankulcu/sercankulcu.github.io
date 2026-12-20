@@ -6,7 +6,7 @@ permalink: /posts/2017/09/apple-introduces-face-id-with-the-iphone-x/
 tags:
   - hardware
   - software
-  - technology-history
+  - computing-history
 ---
 
 Every iPhone since 2007 has had a Home button. Since the iPhone 5s in 2013, it has also been the fingerprint reader. On September 12, 2017, at the first event in the Steve Jobs Theater on Apple's new campus in Cupertino, Apple announced a phone without one. The iPhone X (pronounced "ten") costs $999 for 64 GB and $1,149 for 256 GB, opens for pre-order on October 27 and ships on November 3. In place of Touch ID, it unlocks by looking at your face.

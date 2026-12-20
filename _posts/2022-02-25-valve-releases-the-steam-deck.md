@@ -6,7 +6,7 @@ permalink: /posts/2022/02/valve-releases-the-steam-deck/
 tags:
   - hardware
   - software
-  - technology-history
+  - computing-history
 ---
 
 Today Valve sends the first order emails for the Steam Deck. People who paid a $5 reservation fee, starting in July 2021, are invited in the order they reserved, have three days to complete the purchase, and the first units ship on February 28. The device was originally planned for December 2021 and was delayed by the same component shortages that hit the rest of the industry. Reviews also appeared today, so for the first time we can see how it works outside Valve's own demonstrations.

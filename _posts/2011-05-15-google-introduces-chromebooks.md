@@ -6,7 +6,7 @@ permalink: /posts/2011/05/google-introduces-chromebooks/
 tags:
   - hardware
   - software
-  - technology-history
+  - computing-history
 ---
 
 At Google I/O on May 11, 2011, Google announced the first Chromebooks you can actually buy. Two models go on sale on June 15. Samsung's Series 5 has a 12.1-inch screen and costs $429 with Wi-Fi or $499 with 3G; Google and Samsung quote up to 8.5 hours of battery life. Acer's AC700 is smaller, with an 11.6-inch screen, and cheaper at $349. Both use Intel Atom processors, the same class of chip found in netbooks.

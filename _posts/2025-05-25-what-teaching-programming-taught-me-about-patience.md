@@ -4,9 +4,8 @@ excerpt: "What teaching programming taught me about patience: explaining recursi
 date: 2025-05-25
 permalink: /posts/2025/05/what-teaching-programming-taught-me-about-patience/
 tags:
-  - teaching
-  - programming
   - education
+  - programming
   - life
 ---
 

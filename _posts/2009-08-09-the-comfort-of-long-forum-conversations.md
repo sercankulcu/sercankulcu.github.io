@@ -5,7 +5,6 @@ date: 2009-08-09
 permalink: /posts/2009/08/the-comfort-of-long-forum-conversations/
 tags:
   - internet
-  - community
   - life
 ---
 

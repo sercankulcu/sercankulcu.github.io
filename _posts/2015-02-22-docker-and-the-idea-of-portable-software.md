@@ -4,9 +4,8 @@ excerpt: "How Docker answers 'it works on my machine': containers, Dockerfile im
 date: 2015-02-22
 permalink: /posts/2015/02/docker-and-the-idea-of-portable-software/
 tags:
-  - docker
-  - software
   - cloud
+  - software
   - programming
 ---
 

@@ -4,7 +4,6 @@ excerpt: "Why keep a personal website when Blogger, WordPress.com and Facebook e
 date: 2008-09-21
 permalink: /posts/2008/09/a-personal-website-feels-like-a-notebook/
 tags:
-  - blogging
   - web
   - life
 ---

@@ -5,7 +5,7 @@ date: 2009-12-13
 permalink: /posts/2009/12/when-solid-state-drives-start-to-feel-real/
 tags:
   - hardware
-  - computers
+  - computing
   - technology
 ---
 

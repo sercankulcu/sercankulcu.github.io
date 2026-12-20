@@ -6,7 +6,7 @@ permalink: /posts/2024/08/google-introduces-the-pixel-9-generation-early/
 tags:
   - hardware
   - software
-  - technology-history
+  - computing-history
 ---
 
 Google announced the Pixel 9 family on August 13, 2024, at its Made by Google event. For years new Pixels arrived in October; last year's Pixel 8 was announced on October 4. Moving the launch two months earlier puts the Pixel in front of reviewers and buyers before Apple's iPhone event, which usually takes place in September.

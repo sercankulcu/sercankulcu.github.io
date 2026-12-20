@@ -5,7 +5,6 @@ date: 2022-05-15
 permalink: /posts/2022/05/generative-image-models-are-getting-hard-to-ignore/
 tags:
   - artificial-intelligence
-  - machine-learning
 ---
 
 Image generation from text has improved remarkably quickly. In January 2021 OpenAI showed the first DALL-E, whose small, blurry images were interesting mainly as a research result. Last year, people on Twitter shared strange, dreamlike pictures made by combining a GAN called VQGAN with CLIP, a model that scores how well an image matches a sentence. Then, on April 6 this year, OpenAI announced DALL-E 2, and the pictures stopped looking like experiments.

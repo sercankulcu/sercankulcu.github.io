@@ -4,7 +4,6 @@ excerpt: "When machine learning beats hand-written rules, and the traps develope
 date: 2018-10-21
 permalink: /posts/2018/10/machine-learning-is-becoming-a-normal-software-tool/
 tags:
-  - machine-learning
   - artificial-intelligence
   - software
 ---

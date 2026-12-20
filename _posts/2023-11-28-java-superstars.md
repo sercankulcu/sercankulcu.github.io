@@ -4,7 +4,7 @@ excerpt: "After Java 21, a look at Java Champions such as Heinz Kabutz, Venkat S
 date: 2023-11-28
 permalink: /posts/2023/11/java-superstars/
 tags:
-  - java
+  - programming
   - software
   - career
 ---

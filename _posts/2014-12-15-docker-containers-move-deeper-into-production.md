@@ -4,7 +4,6 @@ excerpt: "Docker by December 2014: image layers, namespaces and cgroups, the pro
 date: 2014-12-15
 permalink: /posts/2014/12/docker-containers-move-deeper-into-production/
 tags:
-  - docker
   - cloud
   - software
   - computing-history

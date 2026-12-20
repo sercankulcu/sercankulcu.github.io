@@ -4,7 +4,6 @@ excerpt: "A realistic look at a software engineer's day: messages, standups, sma
 date: 2019-08-14
 permalink: /posts/2019/08/daily-life-of-a-software-engineer/
 tags:
-  - self-improvement
   - productivity
 ---
 

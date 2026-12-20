@@ -4,7 +4,7 @@ excerpt: "A deliberately sloppy program on Windows, and what it taught an embedd
 date: 2012-07-09
 permalink: /posts/2012/07/the-day-windows-cleaned-up-after-me/
 tags:
-  - linux
+  - open-source
   - software
   - programming
   - embedded-systems

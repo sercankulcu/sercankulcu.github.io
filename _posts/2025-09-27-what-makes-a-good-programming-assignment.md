@@ -4,9 +4,8 @@ excerpt: "What makes a programming assignment teach: a clear learning goal, narr
 date: 2025-09-27
 permalink: /posts/2025/09/what-makes-a-good-programming-assignment/
 tags:
-  - teaching
-  - programming
   - education
+  - programming
 ---
 
 A programming assignment looks simple to describe: write a program that does something, test it, submit it. But the difference between an assignment that produces genuine learning and one that produces submitted code is significant, and it is mostly in the design.

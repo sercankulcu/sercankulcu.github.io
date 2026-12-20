@@ -6,7 +6,7 @@ permalink: /posts/2012/09/the-iphone-5-brings-lte-to-apple-phones/
 tags:
   - hardware
   - software
-  - technology-history
+  - computing-history
 ---
 
 Apple announced the iPhone 5 on September 12, 2012 at the Yerba Buena Center for the Arts in San Francisco. Pre-orders opened yesterday, September 14, and the phone reaches shops in the US and a few other countries on September 21. With a two-year contract it costs $199, $299 and $399 for 16, 32 and 64 GB. Three things are new for an iPhone: LTE, a 4-inch screen, and the Lightning connector.

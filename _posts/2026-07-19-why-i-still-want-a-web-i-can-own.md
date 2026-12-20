@@ -5,7 +5,6 @@ date: 2026-07-19
 permalink: /posts/2026/07/why-i-still-want-a-web-i-can-own/
 tags:
   - web
-  - blogging
   - life
 ---
 

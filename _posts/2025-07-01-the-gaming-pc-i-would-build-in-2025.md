@@ -4,7 +4,7 @@ excerpt: "A July 2025 gaming PC built around the Ryzen 7 9800X3D and RTX 5090: t
 date: 2025-07-01
 permalink: /posts/2025/07/the-gaming-pc-i-would-build-in-2025/
 tags:
-  - computers
+  - computing
   - gaming
   - hardware
   - pc-build

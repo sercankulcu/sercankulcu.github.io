@@ -6,7 +6,7 @@ permalink: /posts/2018/04/cloudflare-launches-1-1-1-1-public-dns/
 tags:
   - hardware
   - software
-  - technology-history
+  - computing-history
 ---
 
 Cloudflare launched its public DNS resolver at 1.1.1.1 on April 1, 2018. The date was a small joke: written the American way, April 1 is 4/1, and the launch went ahead on April Fool's Day so that nobody would forget it. The secondary address is 1.0.0.1. Two weeks on, it is worth writing down what it actually is and why it got so much attention.

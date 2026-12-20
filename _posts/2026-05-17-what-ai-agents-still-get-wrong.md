@@ -5,7 +5,6 @@ date: 2026-05-17
 permalink: /posts/2026/05/what-ai-agents-still-get-wrong/
 tags:
   - artificial-intelligence
-  - agents
   - software
 ---
 

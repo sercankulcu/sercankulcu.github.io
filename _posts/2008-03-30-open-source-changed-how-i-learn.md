@@ -6,7 +6,7 @@ permalink: /posts/2008/03/open-source-changed-how-i-learn/
 tags:
   - open-source
   - programming
-  - learning
+  - education
 ---
 
 One of the nicest things about programming is that sometimes we can look inside the thing we use. With a textbook example, the code exists to illustrate a concept and has been cleaned and simplified for that purpose. With open-source software, the code exists to solve a real problem and carries the marks of that: old decisions left in place because changing them is risky, variable names chosen in 2003 that nobody has renamed since, workarounds for bugs in other people's software, patches contributed by people who never met each other.

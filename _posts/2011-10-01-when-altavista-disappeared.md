@@ -6,7 +6,6 @@ permalink: /posts/2011/10/when-altavista-disappeared/
 tags:
    - internet
    - technology
-   - nostalgia
    - memories
    - web
 ---

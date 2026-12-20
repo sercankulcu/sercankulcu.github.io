@@ -4,7 +4,7 @@ excerpt: "A no-budget July 2022 gaming PC: Core i9-12900K, RTX 3090 Ti, DDR5, a 
 date: 2022-07-01
 permalink: /posts/2022/07/the-gaming-pc-i-would-build-in-2022/
 tags:
-  - computers
+  - computing
   - gaming
   - hardware
   - pc-build

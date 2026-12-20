@@ -6,7 +6,7 @@ permalink: /posts/2007/07/the-phone-is-becoming-a-computer/
 tags:
   - mobile
   - technology
-  - computers
+  - computing
 ---
 
 Two days ago, Apple began selling the iPhone in the United States. I have been reading everything written about it and trying to understand whether this is a genuinely different kind of device or only a well-designed version of things that already existed.

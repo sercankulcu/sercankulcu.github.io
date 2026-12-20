@@ -5,7 +5,6 @@ date: 2022-11-17
 permalink: /posts/2022/11/the-importance-of-active-and-collaborative-education/
 tags:
   - education
-  - teaching
 ---
 
 A student can sit quietly through an entire lesson, nod at the right moments, and still learn very little. This is the central problem with passive education. Attention is not the same as understanding, and understanding is not the same as being able to use something.

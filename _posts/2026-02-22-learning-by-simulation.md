@@ -5,9 +5,7 @@ date: 2026-02-22
 permalink: /posts/2026/02/learning-by-simulation/
 tags:
   - education
-  - simulation
   - algorithms
-  - teaching
 ---
 
 Some ideas become easier the moment they start moving. A static diagram can explain a binary search tree, but watching a node rotate during an AVL rebalancing — seeing the pointers change in sequence — creates a different kind of understanding. A paragraph can describe a CPU scheduling algorithm, but watching processes arrive, wait in the queue, and get CPU time in a step-through simulation makes the policy feel concrete rather than abstract.

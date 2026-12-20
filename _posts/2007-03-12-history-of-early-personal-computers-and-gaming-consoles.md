@@ -6,7 +6,7 @@ permalink: /posts/2007/03/history-of-early-personal-computers-and-gaming-console
 tags:
   - computing-history
   - hardware
-  - games
+  - gaming
 ---
 
 Two small pieces of news this winter sent me back to the old machines. In January, at Macworld, Apple Computer became simply Apple Inc. The company that started by selling a computer you could open with your hands now sells music players and is about to sell a phone. And since November, owners of a Nintendo Wii can buy old NES games such as Super Mario Bros. on the Virtual Console for 500 Wii Points, about five dollars. A game from 1985 is on sale again next to new titles.

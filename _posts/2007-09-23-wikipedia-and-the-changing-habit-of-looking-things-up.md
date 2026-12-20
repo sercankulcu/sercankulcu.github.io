@@ -5,7 +5,7 @@ date: 2007-09-23
 permalink: /posts/2007/09/wikipedia-and-the-changing-habit-of-looking-things-up/
 tags:
   - web
-  - learning
+  - education
   - internet
 ---
 

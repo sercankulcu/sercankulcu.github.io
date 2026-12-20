@@ -6,7 +6,7 @@ permalink: /posts/2024/01/apple-vision-pro-reviews-bring-spatial-computing-into-
 tags:
   - hardware
   - software
-  - technology-history
+  - computing-history
 ---
 
 The review embargo on Apple Vision Pro lifted today, January 30, 2024, three days before the headset goes on sale in the US on February 2. Until now, buyers had very little to go on. Apple opened preorders on January 19 at 5 a.m. Pacific time, the first wave sold out within hours, and delivery dates for all models soon slipped to mid-March. The $3,499 starting price (with 256GB of storage, and prescription lens inserts adding $99–$149) makes this a device that journalists treat as a premium technology artifact rather than a consumer product, and the reviews reflect that tension: extraordinary engineering at a price and form factor that limit its audience.

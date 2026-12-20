@@ -5,7 +5,7 @@ date: 2010-06-04
 permalink: /posts/2010/06/liking-computers-is-not-the-same-as-studying-computer-engineering/
 tags:
    - computer-engineering
-   - university
+   - students
    - career
    - embedded-systems
    - memories

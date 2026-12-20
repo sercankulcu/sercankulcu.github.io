@@ -6,7 +6,7 @@ permalink: /posts/2011/10/apple-introduces-siri-on-the-iphone-4s/
 tags:
   - hardware
   - software
-  - technology-history
+  - computing-history
 ---
 
 The iPhone 4S went on sale yesterday, October 14, and the feature everyone is trying first is Siri. Apple introduced the phone on October 4, at the first product event led by Tim Cook as CEO. Steve Jobs died the next day, which gave the launch a sad weight it would not otherwise have had.

@@ -4,7 +4,6 @@ excerpt: "Software engineering books I recommend most, from The Pragmatic Progra
 date: 2019-08-12
 permalink: /posts/2019/08/book-suggestions-for-software-engineers/
 tags:
-  - self-improvement
   - productivity
 ---
 

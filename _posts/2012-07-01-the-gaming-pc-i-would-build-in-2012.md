@@ -4,7 +4,7 @@ excerpt: "A July 2012 gaming PC build around the Core i5-3570K and GTX 680, with
 date: 2012-07-01
 permalink: /posts/2012/07/the-gaming-pc-i-would-build-in-2012/
 tags:
-  - computers
+  - computing
   - gaming
   - hardware
   - pc-build

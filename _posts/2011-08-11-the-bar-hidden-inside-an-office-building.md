@@ -4,11 +4,7 @@ excerpt: "As SSK İşhanı in Kızılay waits for demolition in August 2011, a m
 date: 2011-08-11
 permalink: /posts/2011/08/the-bar-hidden-inside-an-office-building/
 tags:
-   - ankara
-   - nightlife
    - memories
-   - city-life
-   - youth
 ---
 
 SSK İşhanı in Kızılay is about to disappear. The Social Insurance Institution (SSK) built it in 1980 with workers' premiums: four blocks on a plot of about six decares, 206 offices and 66 shops, with a car park, a buffet and a small mosque. After a Council of State ruling, Çankaya Municipality bought the building at the start of this year, and last month the mayor said it would be taken down in August, without explosives, so that the land can become a public square. The debris is to be carried away at night, in summer, when the city is emptier.

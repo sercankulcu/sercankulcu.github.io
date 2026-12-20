@@ -6,7 +6,7 @@ permalink: /posts/2008/10/android-1-0-arrives/
 tags:
   - hardware
   - software
-  - technology-history
+  - computing-history
 ---
 
 The first Android phone goes on sale in the United States today, October 22, 2008. It is the T-Mobile G1, made by HTC (which calls it the Dream), announced on September 23 and priced at $179 with a two-year T-Mobile contract. Yesterday Google also published the Android source code under the Apache licence, so the platform is now open in practice and not only in promises.
