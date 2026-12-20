@@ -180,6 +180,8 @@ def render_cards(cards, card_dir=CARD_DIR):
 
 
 def build():
+    import make_related as M  # here, not at the top: make_related imports this module
+    import tr_pages as T
     items, out, cards, n = [], [], [], 0
     for gi, gname, accent, category, files, apps in GROUPS:
         out.append('<h2 class="apps-group">%s %s</h2>' % (gi, e(gname)))
@@ -202,6 +204,12 @@ def build():
                                       'og_image: ' + CARD_BASE + slug(url) + '.jpg',
                                       'web_app: ' + category])
             cards.append((slug(url), card_html(name, desc, ico, accent, files)))
+            # the Turkish copy (tools/make_tr_pages.py) gets a Turkish card: images/apps/tr/<slug>.jpg
+            if url in T.APPS:
+                cards.append(('tr/' + slug(url), card_html(M.TR_TITLES.get(url) or name, short(T.APPS[url][2]), ico, accent, files,
+                                                          kicker='Ücretsiz tarayıcı aracı',
+                                                          l2=('Ücretsiz · Tarayıcıda çalışır · Dosya yüklenmez' if files
+                                                              else 'Ücretsiz · Tarayıcıda çalışır'), lang='tr')))
         out.append('</div>')
 
     ld = {'@context': 'https://schema.org', '@type': 'ItemList', 'name': 'Free browser-based tools',

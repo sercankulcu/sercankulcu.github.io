@@ -112,6 +112,8 @@ HUB_CSS = A.HUB_CSS.replace('apps-', 'games-')
 
 
 def build():
+    import make_related as M  # here, not at the top: make_related imports this module
+    import tr_pages as T
     items, out, cards, n = [], [], [], 0
     for gi, gname, accent, genre, games in GROUPS:
         out.append('<h2 class="games-group">%s %s</h2>' % (gi, e(gname)))
@@ -129,12 +131,25 @@ def build():
             out.append('<a class="app-card" href="%s"><span class="app-head"><span class="app-ico" aria-hidden="true">'
                        '%s</span>%s</span><span class="app-desc">%s</span></a>' % (href, ico, e(name_), e(desc_)))
             t = TXT[lang]
+            # Two share cards per game, each in its page's language: images/games/<card>.jpg for the
+            # English address, images/games/tr/<card>.jpg for the Turkish one (tools/make_tr_pages.py
+            # points each copy at the card of its own language).
+            if lang == 'tr':
+                tr_t, tr_x = title, excerpt
+                en_t, en_x = (en[1], en[3]) if en else (None, None)
+            else:
+                en_t, en_x = title, excerpt
+                tr_t = M.TR_TITLES.get(url) or title
+                tr_x = T.GAMES[url][2] if url in T.GAMES else None
             A.update_front_matter(url, ['lang: ' + lang,
                                         'seo_title: ' + json.dumps(SEO.get(url, t['seo'] % title), ensure_ascii=False),
-                                        'og_image: ' + CARD_BASE + card + '.jpg',
+                                        'og_image: ' + CARD_BASE + ('tr/' if lang == 'tr' else '') + card + '.jpg',
                                         'game_genre: ' + json.dumps(genre)],
                                   path=A.page_file(url), managed=MANAGED)
-            cards.append((card, A.card_html(title, excerpt, ico, accent, False, kicker=t['kicker'], l2=t['l2'], lang=lang)))
+            if en_x:
+                cards.append((card, A.card_html(en_t, en_x, ico, accent, False, kicker=TXT['en']['kicker'], l2=TXT['en']['l2'], lang='en')))
+            if tr_x:
+                cards.append(('tr/' + card, A.card_html(tr_t, tr_x, ico, accent, False, kicker=TXT['tr']['kicker'], l2=TXT['tr']['l2'], lang='tr')))
         for ico, url, title, desc, _tt, _td in COURSE_GAMES.get(genre, []):
             desc = A.card_text(url, 'en', desc)
             url = en_course_url(url)

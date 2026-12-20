@@ -330,6 +330,8 @@ def copies():
                  'seo_title: ' + json.dumps(seo, ensure_ascii=False)]
         for key in ('og_image', 'web_app', 'game_genre', 'content_width'):
             v = fm_value(fm, key)
+            if v and key == 'og_image':
+                v = v.replace('/images/games/', '/images/games/tr/').replace('/images/apps/', '/images/apps/tr/')
             if v:
                 lines.append('%s: %s' % (key, v))
         lines.append(hreflang(en_url, tr_url))
@@ -370,6 +372,8 @@ def en_copies():
                  'seo_title: ' + json.dumps(seo, ensure_ascii=False)]
         for key in ('og_image', 'game_genre', 'content_width'):
             v = fm_value(fm, key)
+            if v and key == 'og_image':
+                v = v.replace('/images/games/tr/', '/images/games/')
             if v:
                 lines.append('%s: %s' % (key, v))
         lines.append(hreflang(en, tr_page))
