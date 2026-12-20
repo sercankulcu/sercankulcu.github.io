@@ -3,6 +3,7 @@ title: "Bence Şimdi Sen De Herkes Gibisin"
 date: 2026-06-05
 poet: "Nazım Hikmet"
 order: 5
+description: "Bence Şimdi Sen De Herkes Gibisin — Nazım Hikmet. “Gözlerim gözünde aşkı seçmiyor / Onlardan kalbime sevda geçmiyor / Ben yordum ruhumu biraz da sen yor…”"
 ---
 Gözlerim gözünde aşkı seçmiyor \
 Onlardan kalbime sevda geçmiyor \

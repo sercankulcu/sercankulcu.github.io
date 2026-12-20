@@ -1,8 +1,9 @@
 ---
-title: "Akrep gibisin kardeşim"
+title: "Akrep Gibisin Kardeşim"
 date: 2026-06-01
-poet: "Nazım Hikmet RAN"
+poet: "Nazım Hikmet"
 order: 1
+description: "Akrep Gibisin Kardeşim — Nazım Hikmet. “akrep gibisin kardeşim / korkak bir karanlık içindesin akrep gibi. / serçe gibisin kardeşim…”"
 ---
 akrep gibisin kardeşim,  \
 korkak bir karanlık içindesin akrep gibi.  \

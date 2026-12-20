@@ -1,8 +1,9 @@
 ---
-title: "Böyle bir sevmek"
+title: "Böyle Bir Sevmek"
 date: 2026-06-06
 poet: "Attila İlhan"
 order: 6
+description: "Böyle Bir Sevmek — Attila İlhan. “ne kadınlar sevdim zaten yoktular / yağmur giyerlerdi sonbaharla bir / azıcık okşasam sanki çocuktular…”"
 ---
 ne kadınlar sevdim zaten yoktular \
 yağmur giyerlerdi sonbaharla bir \

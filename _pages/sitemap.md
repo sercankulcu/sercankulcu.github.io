@@ -40,7 +40,6 @@ author_profile: true
   <li><a href="{{ base_path }}/feed.xml">Blog</a></li>
   <li><a href="{{ base_path }}/feed/thoughts.xml">Thoughts</a></li>
   <li><a href="{{ base_path }}/feed/fun.xml">Fun</a></li>
-  <li><a href="{{ base_path }}/feed/poems.xml">Poems</a></li>
   <li><a href="{{ base_path }}/feed/memory.xml">Memory</a></li>
   <li><a href="{{ base_path }}/feed/humanity.xml">Humanity</a></li>
   <li><a href="{{ base_path }}/feed/nature.xml">Nature</a></li>

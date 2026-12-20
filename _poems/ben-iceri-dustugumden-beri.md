@@ -1,8 +1,9 @@
 ---
-title: "Ben içeri düştüğümden beri"
+title: "Ben İçeri Düştüğümden Beri"
 date: 2026-06-04
 poet: "Nazım Hikmet"
 order: 4
+description: "Ben İçeri Düştüğümden Beri — Nazım Hikmet. “Ben içeri düştüğümden beri, güneşin etrafında on kere döndü dünya…”"
 ---
 Ben içeri düştüğümden beri, güneşin etrafında on kere döndü dünya \
 Ona sorarsanız, lâfı bile edilmez, mikroskobik bir zaman \

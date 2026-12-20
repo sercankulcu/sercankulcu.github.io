@@ -3,6 +3,7 @@ title: "Japon Balıkçısı"
 date: 2026-06-09
 poet: "Nazım Hikmet"
 order: 9
+description: "Japon Balıkçısı — Nazım Hikmet. “Denizde bir bulutun öldürdüğü / Japon balıkçısı genç bir adamdı. / Dostlarından dinledim bu türküyü…”"
 ---
 Denizde bir bulutun öldürdüğü \
 Japon balıkçısı genç bir adamdı. \
