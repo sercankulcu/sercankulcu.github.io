@@ -1,6 +1,7 @@
 ---
 title: "The Quietest Roommate"
 date: 2010-05-12
+period: family
 description: "He named the cockroach, gave it the bathroom as territory, and came back from a work trip relieved to find it: the apartment was no longer completely empty."
 tags:
    - solitude

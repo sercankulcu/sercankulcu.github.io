@@ -1,11 +1,12 @@
 ---
 title: "The Open Computer"
 date: 2009-05-07
+period: university
 description: "Students keep two records of professors — lectures and grades, and smaller evidence: whether the door felt open, whether a question cost embarrassment."
 tags:
    - university
    - academia
-   - computer-engineering
+   - engineering
    - learning
 ---
 

@@ -1,6 +1,7 @@
 ---
 title: 'The Nautica Sweatshirt'
 date: 2026-09-07
+period: university
 description: "At the New Year's party Özem gave him a perfumed Nautica sweatshirt; years later the faces and rooms are gone, but the fabric's smell still carries the night."
 tags:
    - university

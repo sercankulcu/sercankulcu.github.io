@@ -1,6 +1,7 @@
 ---
 title: "Four Dirty Plates"
 date: 2009-01-04
+period: screens
 description: "Four dirty plates, four names, a complete group photo without a single face — and the lesson that everyone who mocked early social media was already inside it."
 tags:
    - facebook

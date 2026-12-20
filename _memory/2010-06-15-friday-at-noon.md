@@ -1,6 +1,7 @@
 ---
 title: "Friday at Noon"
 date: 2010-06-15
+period: abroad
 description: "In the Montreal office, people sometimes left at noon on Friday after enough hours, which made his own office's rules feel designed rather than natural."
 tags:
    - montreal

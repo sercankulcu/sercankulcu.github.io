@@ -1,6 +1,7 @@
 ---
 title: "Seven Functions"
 date: 2011-04-21
+period: work
 description: "An audio library with seven functions: no new philosophy, no objects creating objects, just a tool that absorbed its own complexity and left him his problem."
 tags:
    - software

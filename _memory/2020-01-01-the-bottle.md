@@ -1,12 +1,12 @@
 ---
 title: "The Bottle"
 date: 2020-01-01
+period: academia
 description: "The janitor mentioned it casually: the roommate urinated into a bottle because the toilet was three floors away — three floors had defeated civilization."
 tags:
    - academia
    - work
    - humor
-   - office-life
 ---
 
 "He urinates into a bottle in the room," the cleaning man said, in the tone you might use to report a broken chair or a leaking radiator. He was talking about my roommate.

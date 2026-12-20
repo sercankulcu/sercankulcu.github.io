@@ -1,6 +1,7 @@
 ---
 title: "The Building"
 date: 2010-06-15
+period: abroad
 description: "In an aerospace company so vast that a cigarette break was a journey, he learned engineering also lived in corridors, the cafeteria and the guard's talk."
 tags:
    - engineering

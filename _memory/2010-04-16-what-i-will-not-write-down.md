@@ -1,11 +1,11 @@
 ---
 title: "What I Will Not Write Down"
 date: 2010-04-16
+period: work
 description: "The professional version of the man was easy to record; the evenings after work were not, and that omission keeps him more alive in memory than any archive."
 tags:
    - work
    - friendship
-   - workplace
 ---
 
 On the day a coworker left, I sat down to write what I would remember about him.

@@ -1,6 +1,7 @@
 ---
 title: "The Blisters"
 date: 2012-06-28
+period: everyday
 description: "Fitness gloves looked ridiculous until his hands blistered; pain is especially persuasive, and the body has no interest in keeping an opinion for consistency."
 tags:
    - fitness

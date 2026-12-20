@@ -1,6 +1,7 @@
 ---
 title: "One Week Before"
 date: 2020-09-02
+period: love
 description: "His middle-school crush added him on Facebook a week before her wedding; the marriage ended a month later, and when her Instagram went public again, he waited."
 tags:
    - social-media

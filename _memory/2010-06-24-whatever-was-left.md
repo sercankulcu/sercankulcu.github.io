@@ -1,10 +1,10 @@
 ---
 title: "Whatever Was Left"
 date: 2010-06-24
+period: university
 description: "A real student breakfast depended on inventory: you opened the refrigerator to find what yesterday had left, and the menu was written entirely by shortage."
 tags:
    - university
-   - student-life
    - humor
 ---
 

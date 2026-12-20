@@ -1,6 +1,7 @@
 ---
 title: "You Cook, I Wash"
 date: 2010-07-18
+period: family
 description: "You cook, I wash — a division of labor where weakness was reframed as policy and the household's inequalities were redesignated as specialization."
 tags:
    - home

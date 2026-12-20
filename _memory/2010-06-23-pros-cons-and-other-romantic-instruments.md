@@ -1,6 +1,7 @@
 ---
 title: "Pros, Cons, and Other Romantic Instruments"
 date: 2010-06-23
+period: love
 description: "If you work this hard to calculate whether you are in love, you probably are: indifference rarely needs a spreadsheet."
 tags:
    - relationships

@@ -1,6 +1,7 @@
 ---
 title: "Facebook, Winamp, Five Thousand"
 date: 2013-02-01
+period: screens
 description: "The needs were modest, open Facebook and play music, yet somehow became a five-thousand-lira budget discussion about processor specifications."
 tags:
    - technology

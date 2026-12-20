@@ -1,6 +1,7 @@
 ---
 title: "Turn the Other Way"
 date: 2011-03-19
+period: everyday
 description: "Every handle, door and fixture made his hand forget years of habit and learn the local rule; the place's one outstanding feature was easy parking outside."
 tags:
    - places

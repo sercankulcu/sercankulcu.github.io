@@ -1,6 +1,7 @@
 ---
 title: "Ten Minutes"
 date: 2011-09-04
+period: screens
 description: "He entered an anonymous chat site curious and left ten minutes later having traded more insults than in any other ten minutes of his life."
 tags:
    - internet

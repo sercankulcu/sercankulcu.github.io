@@ -1,6 +1,7 @@
 ---
 title: "Fifteen Dollars"
 date: 2009-07-23
+period: abroad
 description: "The experience not bought remained perfect because reality never had the chance to disappoint — fifteen dollars and the price of a moment kept hypothetical."
 tags:
    - montreal

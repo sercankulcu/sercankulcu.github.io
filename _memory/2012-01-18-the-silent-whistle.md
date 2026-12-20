@@ -1,6 +1,7 @@
 ---
 title: "The Silent Whistle"
 date: 2012-01-18
+period: military
 description: "The military whistle was never used in service; found years later and blown, it made no sound, which was the most honest thing it could say."
 tags:
    - daily-life

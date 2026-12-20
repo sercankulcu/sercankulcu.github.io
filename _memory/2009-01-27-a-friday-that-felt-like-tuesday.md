@@ -1,6 +1,7 @@
 ---
 title: "A Friday That Felt Like Tuesday"
 date: 2009-01-27
+period: everyday
 description: "Ankara could make a Friday feel exactly like a Tuesday afternoon — the city excelled at making an empty evening impossible to ignore."
 tags:
    - ankara

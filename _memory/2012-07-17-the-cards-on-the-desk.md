@@ -1,10 +1,10 @@
 ---
 title: "The Cards on the Desk"
 date: 2012-07-17
+period: work
 description: "The intern spread playing cards on the desk and told fortunes; once the manager saw it, the problem went up the hierarchy to whoever should have prevented it."
 tags:
    - work
-   - office-life
    - humor
 ---
 

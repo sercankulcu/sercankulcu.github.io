@@ -1,6 +1,7 @@
 ---
 title: "The Table Was Too Small"
 date: 2012-07-17
+period: everyday
 description: "The game of okey needed a large table, tea in the familiar glass, and enough space to forget the table existed — the modern coffee shop had only one of those."
 tags:
    - daily-life

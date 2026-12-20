@@ -1,6 +1,7 @@
 ---
 title: "Who Is That?"
 date: 2010-07-18
+period: family
 description: "He asked who the young woman on screen was — his father answered immediately, and for a few seconds the direction of knowledge had reversed between them."
 tags:
    - family

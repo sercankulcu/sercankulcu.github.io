@@ -1,6 +1,7 @@
 ---
 title: "Closing Doors"
 date: 2012-07-07
+period: everyday
 description: "He ran for the closing metro and came through the doors with more speed than dignity, then studied the route map with great seriousness for a few stations."
 tags:
    - city-life

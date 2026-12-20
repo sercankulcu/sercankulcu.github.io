@@ -1,11 +1,11 @@
 ---
 title: "Two Bottles in the Refrigerator"
 date: 2010-06-24
+period: university
 description: "Two mineral water bottles he had always disliked were all that was left in the refrigerator; with easier choices gone, the dislike turned out to be optional."
 tags:
-   - student-life
    - university
-   - friends
+   - friendship
 ---
 
 I had disliked mineral water since childhood, and my friends knew it. Whenever they visited the student apartment, they sometimes brought their own, because they knew I would never have any. A few unopened bottles outlived their owners' visits and stood at the back of the refrigerator like guests who had missed their bus.

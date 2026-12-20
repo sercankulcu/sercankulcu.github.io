@@ -1,6 +1,7 @@
 ---
 title: "The Name From Home"
 date: 2012-06-24
+period: family
 description: "Two names that never belong equally to one world: one carries family rooms and childhood, the other moves into offices and friendships; neither is more real."
 tags:
    - identity

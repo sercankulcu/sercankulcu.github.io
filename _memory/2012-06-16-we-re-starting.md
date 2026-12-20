@@ -1,6 +1,7 @@
 ---
 title: "We're Starting"
 date: 2012-06-16
+period: everyday
 description: "The doctor entered and said 'Come on, kids. We're starting.' It made the waiting room orderly, through the confidence of someone who knew the next step."
 tags:
    - trust

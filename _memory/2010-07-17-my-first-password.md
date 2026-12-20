@@ -1,6 +1,7 @@
 ---
 title: "My First Password"
 date: 2010-07-17
+period: childhood
 description: "The computer repairman thought for a moment and gave him five digits — by modern standards a terrible password; as a beginning, perfect."
 tags:
    - computers

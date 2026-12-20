@@ -1,6 +1,7 @@
 ---
 title: "No Photograph"
 date: 2010-07-09
+period: university
 description: "He had the diploma, but his mother wanted a photograph proving she had been there to see it; graduation ceremonies belong as much to families as to students."
 tags:
    - university

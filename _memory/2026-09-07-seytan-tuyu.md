@@ -1,6 +1,7 @@
 ---
 title: "Şeytan Tüyü: The Ankara I Could Never Find Again"
 date: 2026-09-07
+period: nights
 description: "Şeytan Tüyü was the sound of an Ankara that lasted a few years at Baraka, Nil and Motion: live bands, the same faces weekly, a night with its own rhythm."
 tags:
    - seytan-tuyu

@@ -1,6 +1,7 @@
 ---
 title: "Annual Procurement"
 date: 2009-04-29
+period: work
 description: "A small social discomfort appeared — the solution was infrastructure: buying a year's supply of toilet paper at dawn to minimize witnesses."
 tags:
    - humor

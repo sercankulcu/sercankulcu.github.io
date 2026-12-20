@@ -1,6 +1,7 @@
 ---
 title: "A Folder from Another Time"
 date: 2026-07-12
+period: screens
 description: "He opened an old folder and found code written years earlier; reading it, he could almost see the person who thought those choices reasonable."
 tags:
    - technology

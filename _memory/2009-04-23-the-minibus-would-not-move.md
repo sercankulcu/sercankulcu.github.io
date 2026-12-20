@@ -1,6 +1,7 @@
 ---
 title: "The Minibus Would Not Move"
 date: 2009-04-23
+period: everyday
 description: "The market was on the itinerary; the broken-down minibus became the part that stayed — how an unplanned delay gave the whole group something in common."
 tags:
    - travel

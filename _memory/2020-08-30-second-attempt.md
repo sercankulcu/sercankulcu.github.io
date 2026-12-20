@@ -1,6 +1,7 @@
 ---
 title: "Second Attempt"
 date: 2020-08-30
+period: cars
 description: "The car needed two or three tries to start most mornings, and that required participation is why it never faded into the background like reliable machines."
 tags:
    - cars

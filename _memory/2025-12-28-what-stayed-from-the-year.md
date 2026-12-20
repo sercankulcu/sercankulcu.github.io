@@ -1,6 +1,7 @@
 ---
 title: "What Stayed From the Year"
 date: 2025-12-28
+period: everyday
 description: "At the end of 2025 what returned first was not achievements but small things: a coffee by the computer, a conversation that saved a bad day, a forgotten idea."
 tags:
    - year-end

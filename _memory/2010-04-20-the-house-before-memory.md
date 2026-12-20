@@ -1,6 +1,7 @@
 ---
 title: "The House Before Memory"
 date: 2010-04-20
+period: childhood
 description: "Two years lived before memory began: a photograph proved he was there and other people's stories described him, but neither helped him remember any of it."
 tags:
    - childhood

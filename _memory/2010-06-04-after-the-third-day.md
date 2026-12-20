@@ -1,6 +1,7 @@
 ---
 title: "After the Third Day"
 date: 2010-06-04
+period: family
 description: "When his mother's prepared food ran out his father cooked, and after dinner handed him the dishes: family life is work passed between people without a plan."
 tags:
    - family

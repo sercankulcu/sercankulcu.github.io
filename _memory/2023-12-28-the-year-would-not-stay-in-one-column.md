@@ -1,6 +1,7 @@
 ---
 title: "The Year Would Not Stay in One Column"
 date: 2023-12-28
+period: academia
 description: "He became an Assistant Professor in 2023 and spent the rest of the year fixing pages and small things — the title changed while life around it remained untidy."
 tags:
    - academia

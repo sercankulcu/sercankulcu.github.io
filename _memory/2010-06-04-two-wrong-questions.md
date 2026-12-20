@@ -1,6 +1,7 @@
 ---
 title: "Two Wrong Questions"
 date: 2010-06-04
+period: university
 description: "He left the exam sure he had become less intelligent than he believed, then learned two questions were wrong and the professor could not find their answers."
 tags:
    - university

@@ -1,6 +1,7 @@
 ---
 title: "Mechanical Thinking"
 date: 2009-05-16
+period: work
 description: "Language can lend dignity to a bad habit: mechanical thinking sounds almost professional until the road changes and the machine keeps running."
 tags:
    - overthinking

@@ -1,6 +1,7 @@
 ---
 title: "Who Were You Calling?"
 date: 2010-05-09
+period: everyday
 description: "Two calls, both opening with 'Who are you?': the caller asked the person who answered to identify themselves first, and neither learned anything useful."
 tags:
    - communication

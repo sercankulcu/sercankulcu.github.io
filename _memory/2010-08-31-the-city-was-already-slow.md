@@ -1,6 +1,7 @@
 ---
 title: "The City Was Already Slow"
 date: 2010-08-31
+period: military
 description: "The town was officially praised for being slow, unfortunate for a soldier counting days who needed the outside world to prove it was still moving."
 tags:
    - military-service

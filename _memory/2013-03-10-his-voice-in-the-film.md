@@ -1,6 +1,7 @@
 ---
 title: "His Voice in the Film"
 date: 2013-03-10
+period: family
 description: "A father character in a film began speaking and for a few seconds the actor's voice disappeared — replaced by a tone from a different room entirely."
 tags:
    - father

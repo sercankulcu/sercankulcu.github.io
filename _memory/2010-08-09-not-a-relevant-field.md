@@ -1,6 +1,7 @@
 ---
 title: "Not a Relevant Field"
 date: 2010-08-09
+period: military
 description: "The same degree underlined at work became invisible at another institution: every place brings its own measuring tape while you stay the same person."
 tags:
    - education

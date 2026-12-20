@@ -1,9 +1,9 @@
 ---
 title: "One Poğaça"
 date: 2010-07-23
+period: work
 description: "The office banned breakfast in August, so he ate his single poğaça on the pavement outside; the rule changed not what he ate, only where."
 tags:
-   - office-life
    - work
    - rules
    - humor

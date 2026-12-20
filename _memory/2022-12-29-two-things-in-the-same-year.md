@@ -1,6 +1,7 @@
 ---
 title: "Two Things in the Same Year"
 date: 2022-12-29
+period: academia
 description: "He finished his doctorate in 2022 and suffered a serious family loss the same year; the congratulations were entirely correct and still incomplete."
 tags:
    - academia

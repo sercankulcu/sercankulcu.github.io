@@ -1,6 +1,7 @@
 ---
 title: "The Older Brother Pays"
 date: 2010-04-24
+period: family
 description: "The complaint was never enforcement but a service fee: the older brother's ritual protest, so predictable it had become part of the transaction itself."
 tags:
    - family

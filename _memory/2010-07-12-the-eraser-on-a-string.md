@@ -1,6 +1,7 @@
 ---
 title: "The Eraser on a String"
 date: 2010-07-12
+period: childhood
 description: "On his first day of school he walked toward the children playing, and his mother gently turned him toward the correct classroom, which was how education began."
 tags:
    - childhood

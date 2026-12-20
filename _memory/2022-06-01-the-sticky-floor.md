@@ -1,6 +1,7 @@
 ---
 title: "The Sticky Floor"
 date: 2022-06-01
+period: academia
 description: "Someone had spilled beer in the office the night before — he arrived, found the floor sticky, looked at his desk, and started writing his thesis anyway."
 tags:
    - academia

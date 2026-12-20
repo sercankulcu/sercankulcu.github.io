@@ -1,9 +1,10 @@
 ---
 title: "I Have Change"
 date: 2010-08-09
+period: cars
 description: "Two passengers announced they had change while the driver searched his own pockets; announcing that a solution exists is not quite the same as providing one."
 tags:
-   - friends
+   - friendship
    - driving
    - humor
 ---

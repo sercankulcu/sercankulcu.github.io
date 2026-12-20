@@ -1,6 +1,7 @@
 ---
 title: "Second Coffee"
 date: 2020-09-04
+period: family
 description: "In quarantine the coffee machine became part of the clock: the first cup meant morning had begun, the second meant enough day had passed to need interrupting."
 tags:
    - food

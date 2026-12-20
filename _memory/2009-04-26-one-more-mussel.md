@@ -1,9 +1,10 @@
 ---
 title: "One More Mussel"
 date: 2009-04-26
+period: university
 description: "A hundred mussels would have been only a number — the one that stayed in memory was the one handed over with care."
 tags:
-   - student-life
+   - university
    - food
    - humor
    - communication

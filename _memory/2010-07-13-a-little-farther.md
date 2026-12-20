@@ -1,6 +1,7 @@
 ---
 title: "A Little Farther"
 date: 2010-07-13
+period: cars
 description: "Generosity became accounting when the passenger gave too little thanks for the extra distance, and next time experience got in the car before the passenger."
 tags:
    - driving

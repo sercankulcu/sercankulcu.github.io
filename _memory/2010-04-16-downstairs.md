@@ -1,6 +1,7 @@
 ---
 title: "Downstairs"
 date: 2010-04-16
+period: nights
 description: "Two band members in the same toilet queue, each urgently saying they were needed on stage: backstage access only a room too small for distance can produce."
 tags:
    - ankara

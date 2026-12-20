@@ -1,6 +1,7 @@
 ---
 title: "The Letter Left My Pocket"
 date: 2009-05-23
+period: military
 description: "Carrying a resignation letter without using it was heavier than handing it in — the burden was the daily argument of deciding again, not the decision itself."
 tags:
    - work

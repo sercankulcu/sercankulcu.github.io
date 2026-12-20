@@ -1,6 +1,7 @@
 ---
 title: "After Three and a Half Years"
 date: 2010-02-28
+period: love
 description: "The sentence you swallow tells the story better than the one you say: a rejection that revealed two very different versions of the same friendship."
 tags:
    - relationships

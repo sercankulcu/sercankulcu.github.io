@@ -1,6 +1,7 @@
 ---
 title: 'A Night at Nil Bar'
 date: 2024-09-07
+period: nights
 description: "A 220p recording from Nil Bar where Şeytan Tüyü played: he would not want it to look better, since the old camera captured the whole period."
 tags:
    - ankara

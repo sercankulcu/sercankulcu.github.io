@@ -1,6 +1,7 @@
 ---
 title: "My Ears, His Nose"
 date: 2010-05-10
+period: everyday
 description: "He came with an ear problem; the doctor had a wider theory involving the nose, and once the ears were declared perfect he said: 'Wait. Do not run away.'"
 tags:
    - daily-life

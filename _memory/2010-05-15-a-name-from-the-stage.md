@@ -1,6 +1,7 @@
 ---
 title: "A Name from the Stage"
 date: 2010-05-15
+period: university
 description: "A nickname announced from the festival stage seemed for a moment to be his — then three days later, the name from the note sat down across from him at dinner."
 tags:
    - university

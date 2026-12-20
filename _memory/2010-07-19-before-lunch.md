@@ -1,6 +1,7 @@
 ---
 title: "Before Lunch"
 date: 2010-07-19
+period: military
 description: "Military paperwork, phone, internet, water and electricity, all done before lunch; adult life holds victories too small for a ceremony but too hard to ignore."
 tags:
    - ankara

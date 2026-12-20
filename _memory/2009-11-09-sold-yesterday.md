@@ -1,6 +1,7 @@
 ---
 title: "Sold Yesterday"
 date: 2009-11-09
+period: cars
 description: "Four cars sold the day before he arrived — coincidence only gets a face once you decide you want something, and timing becomes personal."
 tags:
    - coincidence

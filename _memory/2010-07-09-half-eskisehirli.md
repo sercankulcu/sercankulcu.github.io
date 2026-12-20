@@ -1,6 +1,7 @@
 ---
 title: "Half Eskişehirli"
 date: 2010-07-09
+period: work
 description: "After enough return trips the city stopped being directions; belonging rarely announces itself, until you complain that the local water bottle is too full."
 tags:
    - eskisehir

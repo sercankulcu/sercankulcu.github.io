@@ -1,6 +1,7 @@
 ---
 title: "One Word Too Many"
 date: 2010-07-03
+period: screens
 description: "Remove two words and the same entry moves from punishable to permissible; once people learn moderation depends on wording, they become small lawyers."
 tags:
    - internet

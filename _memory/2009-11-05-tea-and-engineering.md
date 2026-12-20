@@ -1,11 +1,12 @@
 ---
 title: "Tea and Engineering"
 date: 2009-11-05
+period: work
 description: "An old joke held that scientists drink tea while engineers work — until working as an engineer made both halves look equally exhausting and absurd."
 tags:
    - engineering
    - science
-   - workplace
+   - work
    - career
    - humor
 ---
