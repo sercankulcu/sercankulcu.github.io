@@ -1,10 +1,10 @@
 ---
 title: "Çıplak Geldim, Çıplak Gideceğim"
 title_en: "I Came Naked, I'll Leave Naked"
-description: "A 2007 interview shows Nejat İşler's view of work and money formed earlier than assumed: he wanted money to buy time, not a higher standard of living."
+description: "In a 2007 Ulusoy Dergisi interview, Nejat İşler discusses using money to buy time, property, television versus theatre, fame and his book-café Tezgah."
 date: 2007-02-07
 publication: "Ulusoy Dergisi / Tiyatro Dünyası archive"
-type: "archived interview"
+type: "interview"
 verification: "archived"
 confidence: "high"
 date_note: "Tiyatro Dünyası archived the interview on 7 February 2007 and identifies Ulusoy Dergisi as the original publication. The exact original Ulusoy issue date has not been independently recovered."
@@ -13,18 +13,17 @@ tags:
   - money
   - property
   - television
-  - theatre
+  - acting
   - cinema
   - fame
   - privacy
-  - books
+  - writing
   - Tezgah
-  - acting
   - observation
-  - popular culture
+  - media
   - freedom
   - travel
-  - public image
+  - public-image
 ---
 **Ulusoy Dergisi — archived 7 February 2007**
 

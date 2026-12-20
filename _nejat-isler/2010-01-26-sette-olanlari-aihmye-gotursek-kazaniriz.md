@@ -1,7 +1,7 @@
 ---
 title: "Sette Olanları AİHM’ye Götürsek Kazanırız"
 title_en: "If We Took What Happens on Set to the ECHR, We'd Win"
-description: "One day after Nejat İşler's major Milliyet interview about leaving Kapalıçarşı, another conversation made his position even clearer."
+description: "On Ömür Gedik's Cinemania in January 2010, Nejat İşler criticizes the tempo of TV sets, explains leaving Kapalıçarşı and talks about Ejder Kapanı."
 date: 2010-01-26
 publication: "Cinemania / Habertürk"
 interviewer: "Ömür Gedik"
@@ -12,8 +12,7 @@ tags:
   - Kapalıçarşı
   - Ejder Kapanı
   - television
-  - working conditions
-  - labor
+  - working-conditions
   - cinema
   - acting
 ---

@@ -16,7 +16,7 @@ tags:
   - loneliness
   - relationships
   - masculinity
-  - public image
+  - public-image
   - acting
 ---
 **Harper’s Bazaar Türkiye — February 2007**

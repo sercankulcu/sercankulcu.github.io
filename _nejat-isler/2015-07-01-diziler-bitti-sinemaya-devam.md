@@ -1,10 +1,10 @@
 ---
 title: "Diziler Bitti, Sinemaya Devam"
 title_en: "The TV Series Are Over, On to Cinema"
-description: "In July 2015, Nejat İşler made one of the clearest professional decisions of his career. He was not retiring from acting."
+description: "Speaking to Anadolu Ajansı in July 2015 at Gümüşlükspor's football school, Nejat İşler says TV series are over, cinema goes on and Gümüşlük is home."
 date: 2015-07-01
 publication: "Anadolu Ajansı"
-type: "press interview"
+type: "interview"
 verification: "primary"
 confidence: "high"
 tags:
@@ -14,7 +14,7 @@ tags:
   - Bodrum
   - acting
   - withdrawal
-  - working conditions
+  - working-conditions
   - lifestyle
   - freedom
   - Gümüşlükspor

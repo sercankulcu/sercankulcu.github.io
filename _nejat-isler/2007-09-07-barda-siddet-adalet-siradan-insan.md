@@ -1,7 +1,7 @@
 ---
 title: "Barda: Şiddet, Adalet ve Sıradan İnsan"
 title_en: "Barda: Violence, Justice and the Ordinary Man"
-description: "The 2007 Barda period contains more than one useful Nejat İşler interview. The Harper's Bazaar conversation gives us the broad social question:"
+description: "In a surviving 2007 interview, Nejat İşler explains playing Selim in Barda as an ordinary man and discusses violence, justice and changing work terms."
 date: 2007-09-07
 publication: "Archived interview reproduction"
 type: "interview"
@@ -18,8 +18,7 @@ tags:
   - Serdar Akar
   - dissatisfaction
   - television
-  - working conditions
-  - morality
+  - working-conditions
 ---
 **2007 — surviving online reproduction dated 7 September 2007**
 

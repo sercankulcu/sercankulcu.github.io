@@ -1,7 +1,7 @@
 ---
 title: "Zamanı Satın Almak"
 title_en: "Buying Time"
-description: "By 2017, Nejat İşler had developed a much clearer philosophy for the life he was trying to build. Earlier interviews had shown pieces of it."
+description: "In a March 2017 Habertürk interview with Mehmet Çalışkan, Nejat İşler explains his aim of buying time with money and discusses property, Istanbul and Gümüşlük."
 date: 2017-03-07
 publication: "Habertürk"
 interviewer: "Mehmet Çalışkan"
@@ -19,7 +19,6 @@ tags:
   - regret
   - lifestyle
   - acting
-  - independence
 ---
 **Habertürk — 7 March 2017**  
 **Interview by Mehmet Çalışkan**

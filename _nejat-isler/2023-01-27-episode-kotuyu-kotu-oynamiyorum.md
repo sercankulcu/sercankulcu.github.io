@@ -13,13 +13,13 @@ publication_note: "Originally published in Episode issue 27; web archive publish
 tags:
   - Saygı
   - Ercüment Çözer
-  - Behzat Ç.
+  - "Behzat Ç."
   - Barda
   - Kaybedenler Kulübü
   - acting
   - evil
-  - character psychology
-  - digital platforms
+  - character-psychology
+  - digital-platforms
   - television
   - cinema
   - 1990s

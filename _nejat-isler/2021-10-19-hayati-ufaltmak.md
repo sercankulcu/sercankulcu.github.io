@@ -1,7 +1,7 @@
 ---
 title: "Hayatı Ufaltmak"
 title_en: "Making Life Smaller"
-description: "By 2021, Nejat İşler had found a working model that came surprisingly close to the life he had been describing for more than a decade."
+description: "In an October 2021 Milliyet Sanat interview with Asu Maro, Nejat İşler explains his smaller life, short projects, Ercüment in Saygı, 9.75 and wanting comedy."
 date: 2021-10-19
 publication: "Milliyet Sanat"
 interviewer: "Asu Maro"
@@ -11,12 +11,12 @@ confidence: "high"
 tags:
   - Saygı
   - Ercüment Çözer
-  - digital platforms
+  - digital-platforms
   - television
-  - working conditions
+  - working-conditions
   - freedom
   - simplicity
-  - public image
+  - public-image
   - acting
   - lifestyle
 ---

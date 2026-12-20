@@ -1,7 +1,7 @@
 ---
 title: "Şöhret, Herkesin Senden Bir Şey İstemesiymiş"
 title_en: "Fame Turned Out to Be Everyone Wanting Something from You"
-description: "One of the most persistent ideas in Nejat İşler's public image is that he dislikes interviews. He does not like journalists."
+description: "In a 2011 Ters Ninja interview with Ege Görgün, Nejat İşler says fame means everyone wants something from you and explains why repeated questions tire him."
 date: 2011-01-01
 publication: "Ters Ninja"
 interviewer: "Ege Görgün"
@@ -13,9 +13,8 @@ archive_date: "2014-01-26"
 tags:
   - fame
   - interviews
-  - celebrity
   - privacy
-  - public image
+  - public-image
   - acting
   - cinema
   - television

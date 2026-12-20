@@ -1,11 +1,11 @@
 ---
 title: "Beden İblisleri"
 title_en: "Demons of the Body"
-description: "Among the surviving Nejat İşler interviews, Beden İblisleri is unusual. It is not organized around a film. There is no conventional promotional structure."
+description: "In a Picus interview with Tolga Meriç, republished by Egoist Okur in 2016, Nejat İşler talks about the body, religion, gender, used clothes, fame and death."
 date: 2016-01-13
 publication: "Picus / Egoist Okur archive"
 interviewer: "Tolga Meriç"
-type: "archived interview"
+type: "interview"
 verification: "archived"
 confidence: "high"
 original_date: "unknown"
@@ -14,13 +14,12 @@ tags:
   - body
   - masculinity
   - fame
-  - celebrity
   - religion
   - childhood
   - Eyüp
   - class
   - mortality
-  - public image
+  - public-image
   - acting
 ---
 **Originally published in Picus — exact date unknown**  

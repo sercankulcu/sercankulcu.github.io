@@ -1,7 +1,7 @@
 ---
 title: "Seyirci Kötüyü Seviyor, Ben Bunun Canlı Kanıtıyım"
 title_en: "The Audience Loves the Villain, and I'm Living Proof"
-description: "This interview arrives at a revealing moment in Nejat İşler's life. Tamirhane is reaching cinemas. He has just completed a long period associated with Gümüşlük."
+description: "In a November 2022 Gazete Oksijen interview with Binnaz Saktanber, Nejat İşler talks about feeling tired, leaving Gümüşlük, Tamirhane, sequels and Barda."
 date: 2022-11-11
 publication: "Gazete Oksijen"
 interviewer: "Binnaz Saktanber"
@@ -16,10 +16,10 @@ tags:
   - Barda
   - evil
   - violence
-  - audience
+  - media
   - acting
   - aging
-  - public image
+  - public-image
 ---
 **Gazete Oksijen — 11 November 2022**  
 **Interview by Binnaz Saktanber**

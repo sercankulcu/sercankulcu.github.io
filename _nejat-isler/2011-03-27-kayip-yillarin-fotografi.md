@@ -1,11 +1,11 @@
 ---
 title: "Bu Film Kayıp Yılların Fotoğrafı"
 title_en: "This Film Is a Snapshot of the Lost Years"
-description: "Two days after Kaybedenler Kulübü reached cinemas, Nejat İşler and Yiğit Özşener talked with Sibel Ateş Yengin about the film and the decade it represented."
+description: "In a March 2011 Akşam interview with Sibel Ateş Yengin, Nejat İşler and Yiğit Özşener discuss Kaybedenler Kulübü, the 1990s, friendship, death and loneliness."
 date: 2011-03-27
 publication: "Akşam"
 interviewer: "Sibel Ateş Yengin"
-type: "joint interview"
+type: "interview"
 verification: "cross-verified"
 confidence: "high"
 tags:
@@ -18,7 +18,7 @@ tags:
   - mortality
   - relationships
   - Istanbul
-  - public image
+  - public-image
 ---
 **Akşam — 27 March 2011**  
 **Interview by Sibel Ateş Yengin**  

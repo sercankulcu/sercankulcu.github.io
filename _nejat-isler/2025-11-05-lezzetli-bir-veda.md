@@ -1,7 +1,7 @@
 ---
 title: "Lezzetli Bir Veda"
 title_en: "A Delicious Farewell"
-description: "By late 2025, Nejat İşler had begun looking backward in a more deliberate way. Not to produce a heroic autobiography."
+description: "In a November 2025 talk with Mirgün Cabas, Nejat İşler discusses his novel Miras, the cost of Gümüşlükspor, TV work, Nuri Bilge Ceylan and a reporter clash."
 date: 2025-11-05
 publication: "Mirgün Cabas"
 interviewer: "Mirgün Cabas"
@@ -14,7 +14,7 @@ tags:
   - writing
   - youth
   - friendship
-  - loss
+  - mortality
   - memory
   - Gümüşlük
   - Istanbul

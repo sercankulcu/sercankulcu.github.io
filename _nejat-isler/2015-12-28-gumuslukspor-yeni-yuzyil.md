@@ -1,7 +1,7 @@
 ---
 title: "Başkan Olunca Bu İşler Ne Kadar Zormuş Dedim"
 title_en: "Once I Became President, I Saw How Hard It Is"
-description: "By the end of 2015, Nejat İşler had entered a role very different from the ones that had made him famous. He was now the president of Gümüşlükspor."
+description: "In a December 2015 Yeni Yüzyıl P interview, Nejat İşler talks about leading Gümüşlükspor, its football school, why he values amateurism and Fenerbahçe."
 date: 2015-12-28
 publication: "Yeni Yüzyıl P"
 type: "interview"
@@ -13,7 +13,7 @@ tags:
   - amateurism
   - community
   - responsibility
-  - children
+  - family
   - Fenerbahçe
   - Gümüşlük
 ---

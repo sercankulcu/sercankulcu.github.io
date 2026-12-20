@@ -10,12 +10,12 @@ verification: "cross-verified"
 confidence: "high"
 tags:
   - İntikam
-  - discipline
-  - good and evil
-  - public image
+  - working-conditions
+  - evil
+  - public-image
   - women
   - masculinity
-  - solitude
+  - loneliness
   - aging
   - Gümüşlük
   - television

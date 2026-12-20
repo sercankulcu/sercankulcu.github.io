@@ -13,9 +13,9 @@ tags:
   - memory
   - youth
   - friendship
-  - solitude
+  - loneliness
   - Eyüp
-  - death
+  - mortality
   - acting
   - storytelling
 ---

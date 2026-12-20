@@ -1,18 +1,18 @@
 ---
 title: "İşportacıydı Artık Yıldız"
 title_en: "From Street Vendor to Star"
-description: "In early 2003, Nejat İşler was at an unusual point in his career. He was no longer an unknown theatre-trained actor trying to find work."
+description: "In a January 2003 Milliyet interview, Nejat İşler talks about Gülbeyaz, his past as a street vendor, early fame and being called a new leading man."
 date: 2003-01-19
 publication: "Milliyet"
 type: "interview"
 verification: "primary"
 confidence: "high"
 tags:
-  - early career
+  - early-career
   - fame
   - acting
   - television
-  - public image
+  - public-image
 ---
 **Milliyet — 19 January 2003**
 

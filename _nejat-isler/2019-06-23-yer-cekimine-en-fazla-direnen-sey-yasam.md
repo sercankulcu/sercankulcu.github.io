@@ -11,12 +11,10 @@ confidence: "high"
 tags:
   - writing
   - success
-  - luck
   - masculinity
   - women
-  - life
+  - lifestyle
   - gravity
-  - fiction
   - fear
 ---
 **Milliyet Pazar — 23 June 2019**  

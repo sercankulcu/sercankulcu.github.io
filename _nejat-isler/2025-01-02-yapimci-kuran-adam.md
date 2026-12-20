@@ -1,7 +1,7 @@
 ---
 title: "Yapımcı: Kuran Adam"
 title_en: "Producer: The Man Who Builds"
-description: "At the beginning of 2025, Nejat İşler explained why producing had become important to him. The answer is useful because he rejects the simplest definition."
+description: "In a January 2025 Habertürk interview with Mehmet Çalışkan, Nejat İşler explains producing Evcilik, sees the producer as the builder and mentions directing."
 date: 2025-01-02
 publication: "Habertürk"
 interviewer: "Mehmet Çalışkan"
@@ -11,14 +11,14 @@ confidence: "high"
 tags:
   - Evcilik
   - producing
-  - creative control
+  - creative-control
   - cinema
   - acting
   - directing
   - money
   - collaboration
   - Ümit Ünal
-  - authorship
+  - writing
 ---
 **Habertürk — 2 January 2025**  
 **Interview by Mehmet Çalışkan**

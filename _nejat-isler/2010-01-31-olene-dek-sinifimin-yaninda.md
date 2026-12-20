@@ -1,7 +1,7 @@
 ---
 title: "Ölene Dek Sınıfımın Yanında Yer Alacağım"
 title_en: "I'll Stand by My Class Until I Die"
-description: "By the end of January 2010, Nejat İşler's conflict with the television industry had become much larger than a personal dispute about leaving Kapalıçarşı."
+description: "In a January 2010 Cumhuriyet interview, Nejat İşler discusses Ejder Kapanı, working hours on sets, Sine-Sen, property, theatre and his working-class roots."
 date: 2010-01-31
 publication: "Cumhuriyet"
 type: "interview"
@@ -10,17 +10,16 @@ confidence: "high"
 tags:
   - Ejder Kapanı
   - class
-  - labor
+  - working-conditions
   - television
-  - working conditions
   - property
   - Bodrum
   - Istanbul
   - Tezgah
-  - theatre
+  - acting
   - cinema
   - directing
-  - public image
+  - public-image
   - Fenerbahçe
 ---
 **Cumhuriyet — 31 January 2010**

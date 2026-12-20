@@ -1,7 +1,7 @@
 ---
 title: "Bundan Sonra Artık Kendim İçin Hiçbir Şey Yapmayacağım"
 title_en: "From Now On I Won't Do Anything for Myself"
-description: "By May 2016, Nejat İşler had moved beyond simply recovering from illness. He had begun giving the experience a meaning."
+description: "In a May 2016 Hürriyet interview with Uğur Vardan, Nejat İşler explains how his illness turned him to Gümüşlükspor, teaching and his first book."
 date: 2016-05-22
 publication: "Hürriyet"
 interviewer: "Uğur Vardan"
@@ -9,7 +9,7 @@ type: "interview"
 verification: "cross-verified"
 confidence: "high"
 tags:
-  - Gerçek Hesap Bu!
+  - "Gerçek Hesap Bu!"
   - illness
   - mortality
   - Gümüşlükspor
@@ -17,7 +17,7 @@ tags:
   - teaching
   - acting
   - observation
-  - music
+  - rock
   - purpose
 ---
 **Hürriyet — 22 May 2016**  

@@ -1,7 +1,7 @@
 ---
 title: "Benden Rol Modeli Falan Olmaz"
 title_en: "I'm No Role Model"
-description: "In January 2016, Gümüşlükspor had just become champions of its amateur league group. Nejat İşler was not watching from the stands."
+description: "In a January 2016 Hürriyet interview with Uğur Vardan, Nejat İşler talks about Gümüşlükspor's title, refuses to be a role model and discusses sport and Gezi."
 date: 2016-01-09
 publication: "Hürriyet"
 interviewer: "Uğur Vardan"
@@ -13,7 +13,7 @@ tags:
   - football
   - youth
   - Gezi
-  - art
+  - acting
   - culture
   - responsibility
   - amateurism

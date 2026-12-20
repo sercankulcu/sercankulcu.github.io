@@ -1,7 +1,7 @@
 ---
 title: "Kötü Komşu Ev Sahibi Yapar"
 title_en: "A Bad Neighbor Makes You a Homeowner"
-description: "The Evcilik team talk at Antalya catches Nejat İşler's move toward producing, before the January 2025 interviews gave that move a clearer philosophy."
+description: "At an October 2024 Antalya Altın Portakal talk with Ümit Ünal and the Evcilik team, Nejat İşler explains why he helped produce the film and shared its risk."
 date: 2024-10-10
 publication: "Antalya Altın Portakal Film Festivali"
 type: "festival talk"
@@ -10,11 +10,11 @@ confidence: "high"
 tags:
   - Evcilik
   - producing
-  - independent cinema
+  - independent-cinema
   - risk
   - Ümit Ünal
   - acting
-  - creative control
+  - creative-control
   - collaboration
 ---
 **Antalya Altın Portakal Film Festivali — October 2024**

@@ -1,7 +1,7 @@
 ---
 title: "Ercüment Çözer: Adalet, Saygı ve Dayatma"
 title_en: "Ercüment Çözer: Justice, Respect and Imposition"
-description: "Three days before Saygı: Bir Ercüment Çözer Dizisi aired, Nejat İşler gave one of his clearest explanations of how he understood Ercüment Çözer."
+description: "In an October 2020 T24 video before Saygı aired, Nejat İşler explains Ercüment Çözer's idea of justice and rejects his habit of imposing his truth on others."
 date: 2020-10-23
 publication: "T24"
 type: "video statement"
@@ -12,10 +12,9 @@ tags:
   - Ercüment Çözer
   - justice
   - violence
-  - morality
   - power
   - acting
-  - Behzat Ç.
+  - "Behzat Ç."
 ---
 **T24 — 23 October 2020**
 

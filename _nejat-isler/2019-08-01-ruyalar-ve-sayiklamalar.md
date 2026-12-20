@@ -1,7 +1,7 @@
 ---
 title: "Rüyalar ve Sayıklamalar"
 title_en: "Dreams and Ravings"
-description: "A 2019 Socrates interview shows acting was never Nejat İşler's only creative identity: writing came much earlier, before television fame."
+description: "In an August 2019 Socrates interview about his book Ben Hep Senin Yanındayım, Nejat İşler talks about writing since childhood, Gümüşlükspor and Beyoğlu."
 date: 2019-08-01
 publication: "Socrates"
 type: "interview"
@@ -9,10 +9,8 @@ verification: "primary"
 confidence: "high"
 tags:
   - writing
-  - Gerçek Hesap Bu!
-  - autobiography
+  - "Gerçek Hesap Bu!"
   - childhood
-  - books
   - Gümüşlükspor
   - football
   - acting

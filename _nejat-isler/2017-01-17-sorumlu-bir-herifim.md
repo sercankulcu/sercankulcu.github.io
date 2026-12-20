@@ -1,7 +1,7 @@
 ---
 title: "Sorumlu Bir Herifim"
 title_en: "I'm a Responsible Guy"
-description: "By early 2017, two very different versions of Nejat İşler existed in public. One was familiar from celebrity culture:"
+description: "In a January 2017 L'Officiel Hommes Türkiye interview, Nejat İşler says he is a responsible man and talks about Gümüşlükspor, his mother and TV series."
 date: 2017-01-17
 publication: "L'Officiel Hommes Türkiye / Habertürk reproduction"
 type: "interview"
@@ -10,14 +10,13 @@ confidence: "high"
 tags:
   - Gümüşlükspor
   - responsibility
-  - mother
-  - public image
+  - family
+  - public-image
   - acting
   - television
-  - working conditions
+  - working-conditions
   - illness
   - cinema
-  - children
   - Fenerbahçe
   - Gümüşlük
 ---

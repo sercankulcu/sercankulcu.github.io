@@ -1,7 +1,7 @@
 ---
 title: "Esquire: Kaybedenler, Hırs and Public Image"
 title_en: "Esquire: Losers, Ambition and Public Image"
-description: "In March 2011, Nejat İşler entered one of the most culturally important periods of his career. Kaybedenler Kulübü had just reached cinemas."
+description: "In a March 2011 Esquire Türkiye interview with Ege Görgün, Nejat İşler discusses Kaybedenler Kulübü, his low hunger for success, football and women."
 date: 2011-03-29
 publication: "Esquire Türkiye"
 interviewer: "Ege Görgün"
@@ -11,13 +11,13 @@ confidence: "high"
 tags:
   - Kaybedenler Kulübü
   - Kaan Çaydamlı
-  - ambition
+  - success
   - football
   - women
   - relationships
   - fame
   - interviews
-  - public image
+  - public-image
   - masculinity
 ---
 **Esquire Türkiye — March 2011**  

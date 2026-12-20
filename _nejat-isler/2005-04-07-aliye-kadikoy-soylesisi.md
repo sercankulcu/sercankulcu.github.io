@@ -4,14 +4,14 @@ title_en: "A Kadıköy Conversation on Aliye and Family"
 description: "An April 2005 Kadıköy panel where Nejat İşler and other Aliye performers discussed family life, relationships and television drama versus reality."
 date: 2005-04-07
 publication: "Kadıköy Belediyesi / Gazete Kadıköy archive"
-type: "public panel"
+type: "panel"
 verification: "archived"
 confidence: "medium"
 tags:
   - television
   - family
-  - celebrity
-  - early career
+  - fame
+  - early-career
 ---
 **Kadıköy — 7 April 2005**
 

@@ -1,7 +1,7 @@
 ---
 title: "Kaybedenler Kulübü Yolda: Delikanlı Değilim"
 title_en: "Kaybedenler Kulübü on the Way: I'm Not a Tough Guy"
-description: "Seven years after Kaybedenler Kulübü, Nejat İşler returned to Kaan Çaydamlı. But neither the actor nor the character was the same."
+description: "In a March 2018 Habertürk interview with Mehmet Çalışkan, Nejat İşler returns to Kaan in Kaybedenler Kulübü Yolda and rejects the label of delikanlı."
 date: 2018-03-18
 publication: "Habertürk"
 interviewer: "Mehmet Çalışkan"
@@ -11,13 +11,13 @@ confidence: "high"
 tags:
   - Kaan Çaydamlı
   - masculinity
-  - public image
+  - public-image
   - women
   - aging
   - acting
   - freedom
   - relationships
-  - celebrity
+  - fame
 ---
 **Habertürk — 18 March 2018**  
 **Interview by Mehmet Çalışkan**

@@ -3,30 +3,34 @@ layout: archive
 title: "Nejat İşler"
 og_image: https://sercankulcu.github.io/images/og/nejat-isler.jpg
 seo_title: "Nejat İşler Archive: Interviews and Profiles"
-description: "Interviews, conversations, profiles and archival press material about the actor Nejat İşler, retold in English."
+description: "Interviews and profiles of the Turkish actor Nejat İşler from 2003 to today, retold in English from the Turkish originals and grouped by decade."
 permalink: /nejat-isler/
 author_profile: true
 feed_url: /feed/nejat-isler.xml
 ---
 
-Interviews, conversations, profiles, and archival material about Nejat İşler.
+{{ site["nejat-isler"].size }} interviews and profiles of the Turkish actor Nejat İşler, from his early television years to recent conversations about writing and producing. Each one is an English retelling of a Turkish original: quotations are translated and condensed, and the original headline is kept as the title. They are grouped by decade, newest first.
 
 <p class="collection-feed"><a href="/feed/nejat-isler.xml" type="application/atom+xml"><i class="fa fa-fw fa-rss-square" aria-hidden="true"></i> Feed</a> of the ten newest pieces, for feed readers.</p>
 
+<nav class="collection-years" aria-label="Decades"><a href="#2020s">2020s</a> · <a href="#2010s">2010s</a> · <a href="#2000s">2000s</a></nav>
 
 {% assign entries = site["nejat-isler"] | sort: "date" | reverse %}
-{% for post in entries %}
-{% assign words = post.content | number_of_words %}
-{% assign reading_time = words | divided_by: site.words_per_minute %}
-{% if reading_time < 1 %}
-{% assign reading_time = 1 %}
-{% endif %}
-
+{% assign decades = "2020,2010,2000" | split: "," %}
+{% for d in decades %}
+{% assign items = "" | split: "" %}
+{% for post in entries %}{% assign y = post.date | date: "%Y" %}{% assign dy = y | slice: 0, 3 | append: "0" %}{% if dy == d %}{% assign items = items | push: post %}{% endif %}{% endfor %}
+<h2 class="collection-year" id="{{ d }}s">{{ d }}s <span class="collection-year__count">{{ items.size }}</span></h2>
+{% for post in items %}
+{% comment %} same rule as _includes/read-time.html on the page itself {% endcomment %}
+{% assign words = post.content | strip_html | number_of_words %}
+{% if words < 360 %}{% assign reading_time = 1 %}{% else %}{% assign reading_time = words | divided_by: site.words_per_minute %}{% endif %}
   <div class="collection-entry">
-    <a href="{{ post.url | relative_url }}" class="collection-title">{{ post.title }}</a>
-    {% if post.title_en %}<div class="collection-meta" lang="en"><em>“{{ post.title_en }}”</em></div>{% endif %}
+    <a href="{{ post.url | relative_url }}" class="collection-title" lang="tr">{{ post.title }}</a>{% if post.title_en %}<span class="collection-credit" lang="en"> · “{{ post.title_en }}”</span>{% endif %}
+    {% if post.description %}<p class="collection-desc">{{ post.description }}</p>{% endif %}
     <div class="collection-meta">
-      {{ post.date | date: "%b %-d, %Y" }} · {{ reading_time }} min read
+      {% if post.publication %}{{ post.publication }} · {% endif %}{% if post.type %}{{ post.type | capitalize }} · {% endif %}<time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%b %-d, %Y" }}</time> · {{ reading_time }} min read
     </div>
   </div>
+{% endfor %}
 {% endfor %}

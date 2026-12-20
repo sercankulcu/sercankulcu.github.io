@@ -13,8 +13,7 @@ tags:
   - fame
   - privacy
   - television
-  - working conditions
-  - celebrity culture
+  - working-conditions
   - withdrawal
   - media
   - freedom

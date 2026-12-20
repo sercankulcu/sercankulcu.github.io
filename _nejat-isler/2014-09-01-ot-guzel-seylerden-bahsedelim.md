@@ -1,7 +1,7 @@
 ---
 title: "OT: Güzel Şeylerden Bahsedelim"
 title_en: "OT: Let's Talk About Nice Things"
-description: "In September 2014, Nejat İşler returned to a long-form interview after one of the most serious periods of his life."
+description: "In a September 2014 OT interview with Ercan Mehmet Erdem, months after his illness, Nejat İşler turns to Eyüp, childhood, memory, love and cinema."
 date: 2014-09-01
 publication: "OT"
 interviewer: "Ercan Mehmet Erdem"
@@ -15,12 +15,12 @@ tags:
   - memory
   - childhood
   - Eyüp
-  - love
+  - relationships
   - cinema
   - storytelling
   - mortality
-  - public image
-  - Behzat Ç.
+  - public-image
+  - "Behzat Ç."
 ---
 **OT — September 2014**  
 **Interview by Ercan Mehmet Erdem**

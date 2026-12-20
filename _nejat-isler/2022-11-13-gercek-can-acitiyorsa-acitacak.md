@@ -1,7 +1,7 @@
 ---
 title: "Gerçek Can Acıtıyorsa Acıtacak"
 title_en: "If the Truth Hurts, Let It Hurt"
-description: "Two days after the Gazete Oksijen interview, Nejat İşler appeared in another substantial conversation about Tamirhane."
+description: "In a November 2022 Cumhuriyet Pazar interview with Deniz Ülkütekin, Nejat İşler and Erkan Kolçak Köstendil discuss Tamirhane, Yılmaz, Eyüp and goodness."
 date: 2022-11-13
 publication: "Cumhuriyet Pazar"
 interviewer: "Deniz Ülkütekin"
@@ -11,12 +11,12 @@ confidence: "high"
 tags:
   - Tamirhane
   - reality
-  - good and evil
+  - evil
   - acting
-  - character psychology
+  - character-psychology
   - Eyüp
   - childhood
-  - teamwork
+  - collaboration
   - violence
 ---
 **Cumhuriyet Pazar — 13 November 2022**  

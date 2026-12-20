@@ -9,11 +9,10 @@ verification: "cross-verified"
 confidence: "high"
 date_precision: "month"
 tags:
-  - public image
-  - private life
+  - public-image
+  - privacy
   - relationships
-  - fidelity
-  - home
+  - lifestyle
   - success
   - masculinity
 ---

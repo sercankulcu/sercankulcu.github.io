@@ -1,11 +1,11 @@
 ---
 title: "Zaten Geçerken Uğramıştı"
 title_en: "He Was Only Passing Through"
-description: "This is not a conventional question-and-answer interview. It is something almost more valuable for an archive."
+description: "A September 2013 Milliyet profile by Asu Maro looks at why Nejat İşler left İntikam and other series, his life in Gümüşlük, Ercüment Çözer and writing."
 date: 2013-09-07
 publication: "Milliyet"
 author: "Asu Maro"
-type: "profile / archival commentary"
+type: "profile"
 verification: "primary"
 confidence: "high"
 tags:
@@ -16,12 +16,12 @@ tags:
   - privacy
   - Gezi
   - writing
-  - Behzat Ç.
+  - "Behzat Ç."
   - Ercüment Çözer
   - Tezgah
   - acting
   - freedom
-  - working conditions
+  - working-conditions
 ---
 **Milliyet — 7 September 2013**  
 **By Asu Maro**

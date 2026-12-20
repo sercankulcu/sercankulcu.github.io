@@ -1,7 +1,7 @@
 ---
 title: "Bir Dekorda Yaşıyoruz"
 title_en: "We Live on a Set"
-description: "In April 2026, Nejat İşler returned to a question that had followed him for almost twenty years: The vocabulary has changed."
+description: "On Timur Soykan's Cevap Hakkı for BirGün TV in April 2026, Nejat İşler criticizes comfort, numbers and money in modern life and talks about his book Miras."
 date: 2026-04-12
 publication: "BirGün TV"
 interviewer: "Timur Soykan"
