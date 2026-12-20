@@ -1,10 +1,10 @@
 ---
 title: 'Caran d’Ache Grafwood: Fifteen Shades of Graphite'
 date: 2026-03-05
+description: "Caran d'Ache Grafwood runs from 4H to 9B, with barrels that darken and cores that widen as the grades soften, so a full set reads like a value chart."
 permalink: /pencils/2026/03/caran-dache-grafwood/
 category: brands
 tags:
-   - pencil
    - caran-dache
    - graphite
    - pencil-origins

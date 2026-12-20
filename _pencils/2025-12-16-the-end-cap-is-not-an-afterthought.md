@@ -1,10 +1,10 @@
 ---
 title: 'The End Cap Is Not an Afterthought'
 date: 2025-12-16
+description: "The dipped end of the STAEDTLER Noris 120 marks its grade, and 2B pencils from Malaysia, Wales and Nuremberg with different end colours reveal their factory."
 permalink: /pencils/2025/12/the-end-cap-is-not-an-afterthought/
 category: design
 tags:
-   - pencil
    - design
    - collecting
 ---

@@ -1,10 +1,10 @@
 ---
 title: 'Why Pencils Break When Sharpening'
 date: 2025-09-20
+description: "Points that keep snapping may come from a core cracked in a fall, a dull blade, a long point, an off-centre core or brittle wood; ordered checks find which."
 permalink: /pencils/2025/09/why-pencils-break-when-sharpening/
 category: materials
 tags:
-   - pencil
    - sharpening
    - tools
 ---

@@ -1,10 +1,10 @@
 ---
 title: 'Why 4B Feels Like a Different Tool'
 date: 2025-05-08
+description: "A 4B is not just a darker HB; its soft, sometimes thicker core wears fast, reacts strongly to pressure and paper, smudges, and suits drawing more than notes."
 permalink: /pencils/2025/05/why-4b-feels-like-a-different-tool/
 category: experience
 tags:
-   - pencil
    - hardness
    - drawing
 ---

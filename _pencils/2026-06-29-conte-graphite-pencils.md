@@ -1,10 +1,10 @@
 ---
 title: 'Conté Graphite Pencils: How France Turned a Graphite Shortage into a New Pencil'
 date: 2026-06-29
+description: "Cut off from English Borrowdale graphite in wartime, Nicolas-Jacques Conté patented a fired graphite and clay lead in 1795 that made graded pencils possible."
 permalink: /pencils/2026/06/conte-graphite-pencils/
 category: brands
 tags:
-   - pencil
    - pencil-brands
    - graphite
    - pencil-origins

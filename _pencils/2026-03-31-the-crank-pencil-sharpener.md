@@ -1,10 +1,10 @@
 ---
 title: 'The Crank Pencil Sharpener: How Spiral Cutters Took Over the Desk'
 date: 2026-03-31
+description: "Crank sharpeners made sharpening a machine task, from milling disks to the spiral cutters of 1900 and 1906 and APSCO models with a wheel for several diameters."
 permalink: /pencils/2026/03/the-crank-pencil-sharpener/
 category: tools
 tags:
-   - pencil
    - sharpening
    - american-pencil
    - drafting

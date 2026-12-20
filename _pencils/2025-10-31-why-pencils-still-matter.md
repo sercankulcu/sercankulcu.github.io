@@ -1,10 +1,10 @@
 ---
 title: 'Why Pencils Still Matter'
 date: 2025-10-31
+description: "The pencil keeps its place through visible wear, reliability, pressure-sensitive lines and easy correction, though NASA's experience in space shows its limits."
 permalink: /pencils/2025/10/why-pencils-still-matter/
 category: experience
 tags:
-   - pencil
    - writing
    - collecting
 ---

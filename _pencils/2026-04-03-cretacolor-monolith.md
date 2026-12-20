@@ -1,10 +1,10 @@
 ---
 title: 'Cretacolor Monolith: When the Whole Pencil Becomes Graphite'
 date: 2026-04-03
+description: "Cretacolor's Monolith is a 7 mm solid graphite pencil under thin varnish, made in six soft grades, that draws with its point and shades with its broad side."
 permalink: /pencils/2026/04/cretacolor-monolith/
 category: brands
 tags:
-   - pencil
    - pencil-brands
    - pencil-types
    - graphite

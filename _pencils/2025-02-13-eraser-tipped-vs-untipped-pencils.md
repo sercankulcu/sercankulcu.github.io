@@ -1,10 +1,10 @@
 ---
 title: 'Eraser-Tipped vs Untipped Pencils'
 date: 2025-02-13
+description: "An attached eraser changes a pencil's cost, balance, ageing and meaning, as American school pencils set beside untipped European and Japanese ones show."
 permalink: /pencils/2025/02/eraser-tipped-vs-untipped-pencils/
 category: design
 tags:
-   - pencil
    - eraser
    - design
 ---

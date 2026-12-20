@@ -1,10 +1,10 @@
 ---
 title: 'Caran d’Ache Prismalo: The Pencil That Learned to Become Watercolor'
 date: 2026-02-28
+description: "Caran d'Ache's Prismalo of 1931, called the first water-soluble colored pencil, has a thin, hard core that draws like a pencil and turns into a wash with water."
 permalink: /pencils/2026/02/caran-dache-prismalo/
 category: brands
 tags:
-   - pencil
    - caran-dache
    - colored-pencil
    - collecting

@@ -1,10 +1,10 @@
 ---
 title: 'Why Core Centering Matters'
 date: 2025-04-09
+description: "An off-centre core shows where groove milling, slat gluing or shaping went wrong; sharpening exposes it, and collectors should record offsets that matter."
 permalink: /pencils/2025/04/why-core-centering-matters/
 category: design
 tags:
-   - pencil
    - quality
    - manufacturing
 ---

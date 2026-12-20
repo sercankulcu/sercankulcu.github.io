@@ -1,10 +1,10 @@
 ---
 title: 'Stenographic Pencils: Built for Writing Faster Than Longhand'
 date: 2026-06-13
+description: "Shorthand pencils were built for speed, with round barrels, points at both ends and cores suited to Pitman or Gregg, as the Castell 9008 still shows."
 permalink: /pencils/2026/06/stenographic-pencils/
 category: types
 tags:
-   - pencil
    - pencil-types
    - writing
    - history

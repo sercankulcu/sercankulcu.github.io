@@ -1,10 +1,10 @@
 ---
 title: 'The Carpenter Pencil: Why Flat Beats Round on a Job Site'
 date: 2026-05-11
+description: "The carpenter pencil's flat body stops it rolling off roofs and beams, and its wide core, cut with a knife into a chisel, gives fine or bold lines on timber."
 permalink: /pencils/2026/05/the-carpenter-pencil/
 category: types
 tags:
-   - pencil
    - pencil-types
    - design
    - tools

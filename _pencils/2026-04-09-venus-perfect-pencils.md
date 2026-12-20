@@ -1,10 +1,10 @@
 ---
 title: 'Venus Perfect Pencils: The American Drawing Pencil That Challenged Europe'
 date: 2026-04-09
+description: "The American Lead Pencil Company launched Venus drawing pencils in 1905 in seventeen black degrees, promising drafters grades that would never vary."
 permalink: /pencils/2026/04/venus-perfect-pencils/
 category: brands
 tags:
-   - pencil
    - american-pencil
    - drawing
    - history

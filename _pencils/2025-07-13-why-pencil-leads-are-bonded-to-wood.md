@@ -1,10 +1,10 @@
 ---
 title: 'Why Pencil Leads Are Bonded to Wood'
 date: 2025-07-13
+description: "Gluing the core to the wood along its length, as in Faber-Castell's SV bonding or Staedtler's ABS coating, keeps cracked cores from falling out when sharpened."
 permalink: /pencils/2025/07/why-pencil-leads-are-bonded-to-wood/
 category: materials
 tags:
-   - pencil
    - manufacturing
    - quality
 ---

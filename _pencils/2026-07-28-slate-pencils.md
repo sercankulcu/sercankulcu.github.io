@@ -1,10 +1,10 @@
 ---
 title: 'Slate Pencils: The School Pencil Before Cheap Paper'
 date: 2026-07-28
+description: "Slate pencils were soft stone sticks for writing on reusable slate boards, the cheapest school tools of the nineteenth century until cheap paper replaced them."
 permalink: /pencils/2026/07/slate-pencils/
 category: types
 tags:
-   - pencil
    - pencil-types
    - school
    - history

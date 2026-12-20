@@ -1,13 +1,13 @@
 ---
 title: 'Pencil Slats: The Hidden Wooden Component Between Forest and Pencil'
 date: 2026-07-20
+description: "Most pencil factories receive wood as thin, graded slats rather than logs, and the slat's size, drying, grain and waxing decide how the pencil will sharpen."
 permalink: /pencils/2026/07/pencil-slats/
 category: materials
 tags:
-   - pencil
    - manufacturing
    - incense-cedar
-   - wood
+   - pencil-wood
    - collecting
 ---
 

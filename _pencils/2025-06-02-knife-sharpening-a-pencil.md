@@ -1,10 +1,10 @@
 ---
 title: 'Knife Sharpening a Pencil'
 date: 2025-06-02
+description: "A knife and sandpaper let you choose how much core to expose and what point to shape, and knife sharpening also reveals core centring, grain and glue lines."
 permalink: /pencils/2025/06/knife-sharpening-a-pencil/
 category: tools
 tags:
-   - pencil
    - sharpening
    - drawing
 ---

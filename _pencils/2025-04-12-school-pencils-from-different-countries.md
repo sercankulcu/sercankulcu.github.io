@@ -1,10 +1,10 @@
 ---
 title: 'School Pencils From Different Countries'
 date: 2025-04-12
+description: "School pencils from the US, Germany, Japan, India, Turkey and the Czech Republic differ in grade, eraser, colour, shape and packaging, reflecting local habits."
 permalink: /pencils/2025/04/school-pencils-from-different-countries/
 category: history
 tags:
-   - pencil
    - school
    - collecting
 ---

@@ -1,10 +1,10 @@
 ---
 title: 'Red and Blue in One Barrel: The Logic of the Bicolor Pencil'
 date: 2026-04-16
+description: "Red and blue already meant correction and editing, so the bicolour pencil joined them for speed; in some, like Mitsubishi's 2637, red takes 70 percent."
 permalink: /pencils/2026/04/red-blue-bicolor-pencil/
 category: types
 tags:
-   - pencil
    - colored-pencil
    - pencil-types
    - school-pencil

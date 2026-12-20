@@ -5,7 +5,6 @@ date: 2026-08-08
 permalink: /pencils/2026/08/borrowdale-graphite-keswick/
 category: history
 tags:
-   - pencil
    - graphite
    - pencil-origins
    - history

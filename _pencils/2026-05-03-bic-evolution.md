@@ -1,12 +1,11 @@
 ---
 title: 'BIC Evolution: The Pencil That Replaced Wood with Synthetic Resin'
 date: 2026-05-03
+description: "BIC's Evolution of 1993 replaced wooden slats with an extruded synthetic body that sharpens like wood, following Empire's EPCON plastic pencil of the 1970s."
 permalink: /pencils/2026/05/bic-evolution/
 category: brands
 tags:
-   - pencil
    - pencil-brands
-   - evolution
    - materials
    - manufacturing
    - collecting

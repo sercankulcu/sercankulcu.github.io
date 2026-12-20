@@ -1,10 +1,10 @@
 ---
 title: 'Non-Photo Blue Pencils: The Lines Meant to Disappear'
 date: 2026-04-22
+description: "Non-photo blue let comic artists, animators and designers sketch lines that print cameras ignored; modern scanners see them, so the blue is removed digitally."
 permalink: /pencils/2026/04/non-photo-blue-pencils/
 category: types
 tags:
-   - pencil
    - colored-pencil
    - printing
    - animation

@@ -1,10 +1,10 @@
 ---
 title: 'The Clutch Pencil: Why Draftsmen Kept the 2 mm Lead'
 date: 2026-03-09
+description: "The clutch pencil grips a thick 2 mm lead in jaws instead of feeding a thin one, a drafting tool from Hoffman's 1879 patent to the STAEDTLER Mars technico 780."
 permalink: /pencils/2026/03/the-clutch-pencil/
 category: types
 tags:
-   - pencil
    - mechanical-pencil
    - drafting
 ---

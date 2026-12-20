@@ -1,10 +1,10 @@
 ---
 title: 'How to Store Vintage Pencils'
 date: 2025-11-07
+description: "Vintage pencils last longer in a stable, dark, moderately humid place, with erasers kept apart, boxes supported, no PVC or rubber bands and gentle cleaning."
 permalink: /pencils/2025/11/how-to-store-vintage-pencils/
 category: collecting
 tags:
-   - pencil
    - collecting
    - preservation
 ---

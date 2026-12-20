@@ -1,10 +1,10 @@
 ---
 title: 'Colored Pencils Are Not Graphite Pencils'
 date: 2025-03-28
+description: "Colored pencils share the wooden barrel but differ inside, with no H and B scale and their own questions of pigment, opacity, layering, paper and lightfastness."
 permalink: /pencils/2025/03/colored-pencils-are-not-graphite-pencils/
 category: materials
 tags:
-   - pencil
    - colored-pencil
    - materials
 ---

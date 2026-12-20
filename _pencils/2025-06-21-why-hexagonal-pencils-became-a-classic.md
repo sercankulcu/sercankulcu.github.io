@@ -1,10 +1,10 @@
 ---
 title: 'Why Hexagonal Pencils Became a Classic'
 date: 2025-06-21
+description: "Six flat sides stop a pencil rolling, give room for printing, guide rotation and suit machinery; the claim that hexagons save wood is treated with caution."
 permalink: /pencils/2025/06/why-hexagonal-pencils-became-a-classic/
 category: design
 tags:
-   - pencil
    - design
    - history
 ---

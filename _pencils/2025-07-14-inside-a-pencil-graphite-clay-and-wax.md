@@ -1,10 +1,10 @@
 ---
 title: 'Inside a Pencil: Graphite, Clay and Wax'
 date: 2025-07-14
+description: "A pencil core is fired graphite and clay soaked in wax, a method going back to Conté in 1795, and its recipe matters more than the grade printed on the barrel."
 permalink: /pencils/2025/07/inside-a-pencil-graphite-clay-and-wax/
 category: materials
 tags:
-   - pencil
    - manufacturing
    - graphite
 ---

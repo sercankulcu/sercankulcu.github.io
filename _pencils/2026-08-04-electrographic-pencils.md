@@ -1,10 +1,10 @@
 ---
 title: 'Electrographic Pencils: When Graphite Became Machine-Readable Data'
 date: 2026-08-04
+description: "IBM's Electrographic pencil made conductive marks for the 805 test scoring machine and Mark Sense cards, and the \"use a No. 2 pencil\" habit outlived it."
 permalink: /pencils/2026/08/electrographic-pencils/
 category: types
 tags:
-   - pencil
    - pencil-types
    - pencil-brands
    - computing-history

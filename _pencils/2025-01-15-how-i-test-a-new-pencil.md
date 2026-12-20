@@ -1,10 +1,10 @@
 ---
 title: 'How I Test a New Pencil'
 date: 2025-01-15
+description: "A repeatable routine for judging a new pencil: checks before sharpening, writing and shading tests, smudging, erasing, two papers and a second sharpening."
 permalink: /pencils/2025/01/how-i-test-a-new-pencil/
 category: experience
 tags:
-   - pencil
    - collecting
    - review
 ---

@@ -1,10 +1,10 @@
 ---
 title: 'Adel Kalemcilik: Turkey’s Modern Pencil Manufacturer'
 date: 2026-06-08
+description: "Adel Kalemcilik began in Kartal in 1969 and moved to Çayırova in 2015; part-owned by Anadolu Grubu and Faber-Castell, it makes a Turkish pencil hard to define."
 permalink: /pencils/2026/06/adel-kalemcilik-turkey/
 category: history
 tags:
-   - pencil
    - turkey
    - manufacturing
    - faber-castell

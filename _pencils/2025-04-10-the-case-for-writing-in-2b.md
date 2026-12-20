@@ -1,10 +1,10 @@
 ---
 title: 'The Case for Writing in 2B'
 date: 2025-04-10
+description: "Writing in 2B gives a darker line with less pressure, as Japanese school pencils show, at the cost of faster wear and smudging that rotation can ease."
 permalink: /pencils/2025/04/the-case-for-writing-in-2b/
 category: experience
 tags:
-   - pencil
    - hardness
    - writing
 ---

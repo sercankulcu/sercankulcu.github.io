@@ -1,10 +1,10 @@
 ---
 title: 'American School Pencils as Design Objects'
 date: 2025-06-27
+description: "The yellow barrel, pink eraser and No. 2 grade of the US school pencil each began as a choice, shaped by Koh-i-Noor, Lipman's patent and IBM's scoring machine."
 permalink: /pencils/2025/06/american-school-pencils-as-design-objects/
 category: design
 tags:
-   - pencil
    - pencil-origins
    - school
 ---

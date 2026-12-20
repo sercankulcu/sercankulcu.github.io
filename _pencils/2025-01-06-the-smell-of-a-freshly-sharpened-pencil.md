@@ -1,12 +1,11 @@
 ---
 title: 'The Smell of a Freshly Sharpened Pencil'
 date: 2025-01-06
+description: "Most of a pencil's smell comes from the wood, not the core; the piece covers red and incense cedar, basswood, lacquer, sharpeners, old stock and memory."
 permalink: /pencils/2025/01/the-smell-of-a-freshly-sharpened-pencil/
 category: experience
 tags:
-   - pencil
-   - wood
-   - experience
+   - pencil-wood
 ---
 
 Smell is one of the least discussed parts of using a wooden pencil, yet it is often the part people remember most clearly. An unsharpened pencil gives off very little. Its wood is sealed under lacquer and paint, and only the cut end and any small cracks in the finish let much aroma escape. A sharpener changes that in a few seconds. It opens a long cone of fresh wood and produces a pile of thin shavings with a very large surface area for their weight, and the volatile compounds in the wood reach the air all at once. That is why the smell is strongest right after sharpening and fades within minutes as those compounds disperse.

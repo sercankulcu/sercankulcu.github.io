@@ -1,10 +1,10 @@
 ---
 title: 'Cheap Pencils Can Be Fascinating'
 date: 2025-02-22
+description: "Cheap school, office and advertising pencils reveal what makers refuse to give up, record local markets and supply changes, and are now often harder to find."
 permalink: /pencils/2025/02/cheap-pencils-can-be-fascinating/
 category: collecting
 tags:
-   - pencil
    - collecting
    - design
 ---

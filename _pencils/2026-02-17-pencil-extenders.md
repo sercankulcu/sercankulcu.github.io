@@ -1,10 +1,10 @@
 ---
 title: 'Pencil Extenders: The Tool That Gives a Stub a Second Life'
 date: 2026-02-17
+description: "Pencil extenders, patented by Bartholomew in 1870 and later fitted with jaws, collets or split ferrules, give a short stub enough length to be used to the end."
 permalink: /pencils/2026/02/pencil-extenders/
 category: tools
 tags:
-   - pencil
    - tools
    - history
    - collecting

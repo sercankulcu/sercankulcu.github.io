@@ -1,11 +1,10 @@
 ---
 title: 'Pencils in Space: What NASA Actually Used Before the Space Pen'
 date: 2026-07-12
+description: "American and Soviet crews both used pencils, from John Glenn's corded pencil to Apollo's Garland 35-P, until floating graphite led NASA to the Fisher Space Pen."
 permalink: /pencils/2026/07/pencils-in-space/
 category: history
 tags:
-   - pencil
-   - nasa
    - space
    - mechanical-pencil
    - pencil-brands

@@ -1,10 +1,10 @@
 ---
 title: 'How to Photograph a Pencil Collection'
 date: 2025-04-14
+description: "Methods for catalog photos of pencils: neutral backgrounds, soft light on glossy lacquer, a standard set of views, scale, fixed colour, file names and backups."
 permalink: /pencils/2025/04/how-to-photograph-a-pencil-collection/
 category: collecting
 tags:
-   - pencil
    - collecting
    - printing
 ---

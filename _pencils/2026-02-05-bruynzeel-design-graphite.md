@@ -1,10 +1,10 @@
 ---
 title: 'Bruynzeel Design Graphite: The Dutch Pencil Born from Postwar Shortage'
 date: 2026-02-05
+description: "After the war the Dutch woodworking firm Bruynzeel had six months to start making school pencils, and its twelve-grade Design Graphite range grew from there."
 permalink: /pencils/2026/02/bruynzeel-design-graphite/
 category: brands
 tags:
-   - pencil
    - pencil-brands
    - graphite
    - pencil-origins

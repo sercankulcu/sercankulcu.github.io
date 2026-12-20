@@ -1,10 +1,10 @@
 ---
 title: 'Grease Pencils and China Markers: Writing Where Graphite Cannot'
 date: 2026-03-27
+description: "Grease pencils use a wax and pigment core that marks glass, metal and film, and the classic paper wrapper is peeled away with a string instead of sharpened."
 permalink: /pencils/2026/03/grease-pencils-and-china-markers/
 category: types
 tags:
-   - pencil
    - pencil-types
    - tools
    - collecting

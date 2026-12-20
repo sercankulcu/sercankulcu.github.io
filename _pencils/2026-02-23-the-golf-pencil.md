@@ -1,10 +1,10 @@
 ---
 title: 'The Golf Pencil: Why Some Pencils Are Made Short'
 date: 2026-02-23
+description: "The short golf pencil, used for scorecards, library slips and IKEA product numbers, saves wood and money, usually has no eraser and often carries advertising."
 permalink: /pencils/2026/02/the-golf-pencil/
 category: types
 tags:
-   - pencil
    - pencil-types
    - manufacturing
    - design

@@ -1,10 +1,10 @@
 ---
 title: 'Tomsk Pencil Factory: Siberian Cedar and Soviet Pencil Production'
 date: 2026-07-23
+description: "The Tomsk factory in Siberia made pencils of local Siberian pine from 1934, burned in 1943, was rebuilt, and by local accounts made 400 million a year by 1959."
 permalink: /pencils/2026/07/tomsk-pencil-factory/
 category: history
 tags:
-   - pencil
    - pencil-origins
    - pencil-wood
    - manufacturing

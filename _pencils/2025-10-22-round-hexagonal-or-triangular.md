@@ -1,10 +1,10 @@
 ---
 title: 'Round, Hexagonal or Triangular?'
 date: 2025-10-22
+description: "Round, hexagonal and triangular barrels differ in grip, rotation, rolling, printing and sharpening, and comfort also depends on size, finish and grip pressure."
 permalink: /pencils/2025/10/round-hexagonal-or-triangular/
 category: design
 tags:
-   - pencil
    - design
 ---
 

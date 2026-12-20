@@ -1,10 +1,10 @@
 ---
 title: 'Graphite vs Charcoal'
 date: 2025-07-15
+description: "Graphite is layered and shiny while charcoal is porous and matte, so they differ in point control, grading, smudging, erasing, dust and response to pressure."
 permalink: /pencils/2025/07/graphite-vs-charcoal/
 category: materials
 tags:
-   - pencil
    - graphite
    - materials
 ---

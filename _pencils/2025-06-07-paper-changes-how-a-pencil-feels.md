@@ -1,10 +1,10 @@
 ---
 title: 'Paper Changes How a Pencil Feels'
 date: 2025-06-07
+description: "Tooth, fillers, sizing, coating, colour and humidity change how dark, smooth and long-lasting a pencil seems, so a fair test names the paper and uses several."
 permalink: /pencils/2025/06/paper-changes-how-a-pencil-feels/
 category: experience
 tags:
-   - pencil
    - materials
    - writing
 ---

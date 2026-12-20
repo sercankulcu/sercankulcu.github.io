@@ -1,10 +1,10 @@
 ---
 title: 'Discontinued Pencils and Collector Psychology'
 date: 2025-10-26
+description: "When a pencil like the Blackwing 602 is discontinued, scarcity, stockpiling, nostalgia and rumour change how people value it and make using one a hard choice."
 permalink: /pencils/2025/10/discontinued-pencils-and-collector-psychology/
 category: collecting
 tags:
-   - pencil
    - collecting
 ---
 

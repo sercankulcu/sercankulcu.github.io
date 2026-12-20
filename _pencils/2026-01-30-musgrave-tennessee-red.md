@@ -1,10 +1,10 @@
 ---
 title: 'Musgrave Tennessee Red: A Pencil Made from the Wood That Started the Company'
 date: 2026-01-30
+description: "Musgrave of Shelbyville, Tennessee, began by exporting red cedar slats in 1916, and its clear-coated Tennessee Red brings that fragrant, uneven wood back."
 permalink: /pencils/2026/01/musgrave-tennessee-red/
 category: brands
 tags:
-   - pencil
    - american-pencil
    - pencil-wood
    - collecting

@@ -1,10 +1,10 @@
 ---
 title: 'Incense Cedar vs Basswood: Two Different Ways to Build a Wooden Pencil'
 date: 2026-01-11
+description: "Incense cedar machines and sharpens cleanly and serves the premium end, while basswood gives a cheaper, steady supply; processing matters more than the species."
 permalink: /pencils/2026/01/incense-cedar-vs-basswood/
 category: materials
 tags:
-   - pencil
    - incense-cedar
    - pencil-wood
    - manufacturing

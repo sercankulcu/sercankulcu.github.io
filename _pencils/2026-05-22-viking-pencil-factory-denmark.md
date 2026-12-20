@@ -1,10 +1,10 @@
 ---
 title: 'Viking Pencil Factory: Denmark’s National Pencil'
 date: 2026-05-22
+description: "Copenhagen's Viking pencil factory opened in 1914, survived German competition with a 1922 buy-Danish campaign and stopped production in the early 1970s."
 permalink: /pencils/2026/05/viking-pencil-factory-denmark/
 category: history
 tags:
-   - pencil
    - pencil-brands
    - pencil-origins
    - manufacturing

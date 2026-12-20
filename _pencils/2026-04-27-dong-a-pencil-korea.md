@@ -1,10 +1,10 @@
 ---
 title: 'Dong-A Pencil: The Company That Opened Korea’s Stationery Industry'
 date: 2026-04-27
+description: "Dong-A Pencil, founded in 1946 by Kim Jeong-woo after learning the trade at Mitsubishi, became Korea's first stationery company and turned 80 in 2026."
 permalink: /pencils/2026/04/dong-a-pencil-korea/
 category: history
 tags:
-   - pencil
    - pencil-brands
    - pencil-origins
    - manufacturing

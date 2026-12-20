@@ -1,10 +1,10 @@
 ---
 title: 'A Pencil Is a Consumable Measuring Stick'
 date: 2025-08-07
+description: "Each sharpening shortens a wooden pencil, so its length, fading imprint and worn stub become a rough record of the grade, paper, pressure and habits behind it."
 permalink: /pencils/2025/08/a-pencil-is-a-consumable-measuring-stick/
 category: experience
 tags:
-   - pencil
    - writing
 ---
 

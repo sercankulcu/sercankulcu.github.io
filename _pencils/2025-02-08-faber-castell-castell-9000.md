@@ -1,10 +1,10 @@
 ---
 title: 'Faber-Castell Castell 9000'
 date: 2025-02-08
+description: "Faber-Castell's green Castell 9000 of 1905 was designed as a sixteen-grade system, and its many variants make it a reference pencil and a collecting timeline."
 permalink: /pencils/2025/02/faber-castell-castell-9000/
 category: brands
 tags:
-   - pencil
    - faber-castell
    - review
 ---

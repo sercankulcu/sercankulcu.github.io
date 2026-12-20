@@ -1,11 +1,11 @@
 ---
 title: 'Japanese Pencils and the Pursuit of Finish'
 date: 2025-11-27
+description: "Japanese makers like Mitsubishi and Tombow competed on finish, not new mechanisms, so glossy lacquer, crisp lettering and careful boxes mark their best pencils."
 permalink: /pencils/2025/11/japanese-pencils-and-the-pursuit-of-finish/
 category: history
 tags:
-   - pencil
-   - japan
+   - japanese-pencils
    - collecting
 ---
 

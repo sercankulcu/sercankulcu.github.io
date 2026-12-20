@@ -1,10 +1,10 @@
 ---
 title: 'Prismacolor Col-Erase: The Colored Pencil Made for Revision'
 date: 2026-07-07
+description: "Prismacolor Col-Erase is made to be seen and then erased, so animators and illustrators use blue, red and other colours to keep the stages of a rough apart."
 permalink: /pencils/2026/07/prismacolor-col-erase/
 category: brands
 tags:
-   - pencil
    - colored-pencil
    - animation
    - drawing

@@ -1,10 +1,10 @@
 ---
 title: 'German Pencil Making Tradition'
 date: 2025-07-24
+description: "Pencil making around Nuremberg and Stein, from Friedrich Staedtler and Caspar Faber to Lothar Faber's branding and the graded Castell 9000 and Mars Lumograph."
 permalink: /pencils/2025/07/german-pencil-making-tradition/
 category: history
 tags:
-   - pencil
    - germany
    - history
 ---

@@ -1,10 +1,10 @@
 ---
 title: 'The No. 2 Pencil'
 date: 2025-02-04
+description: "What the American No. 2 grade means, how loosely it matches HB, and how schools, test forms, yellow paint and erasers made it the default US pencil."
 permalink: /pencils/2025/02/the-no-2-pencil/
 category: history
 tags:
-   - pencil
    - hardness
    - writing
 ---

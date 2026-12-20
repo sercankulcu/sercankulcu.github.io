@@ -1,10 +1,10 @@
 ---
 title: 'Sharpeners Change the Pencil'
 date: 2025-08-25
+description: "Cone angle, blade sharpness and the sharpener itself, whether handheld, crank, electric, long-point or knife, change how the same pencil writes and breaks."
 permalink: /pencils/2025/08/sharpeners-change-the-pencil/
 category: tools
 tags:
-   - pencil
    - sharpening
    - writing
 ---

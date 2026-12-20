@@ -1,10 +1,10 @@
 ---
 title: 'Eberhard Faber Mongol 482: The Pencil Behind “I, Pencil”'
 date: 2026-03-20
+description: "Eberhard Faber's Mongol 482 was famous for being everywhere, narrated Leonard Read's 1958 essay \"I, Pencil\", and rewards careful dating by collectors."
 permalink: /pencils/2026/03/eberhard-faber-mongol-482/
 category: brands
 tags:
-   - pencil
    - eberhard-faber
    - american-pencil
    - history

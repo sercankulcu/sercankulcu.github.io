@@ -1,10 +1,10 @@
 ---
 title: 'Why Vintage Pencil Boxes Matter'
 date: 2025-09-24
+description: "Original boxes carry logos, addresses, grade charts, slogans, price stickers and barcodes that date and explain a vintage pencil far better than its barrel can."
 permalink: /pencils/2025/09/why-vintage-pencil-boxes-matter/
 category: collecting
 tags:
-   - pencil
    - collecting
    - design
 ---

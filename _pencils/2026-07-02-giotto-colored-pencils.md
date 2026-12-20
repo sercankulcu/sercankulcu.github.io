@@ -1,10 +1,10 @@
 ---
 title: 'Giotto Colored Pencils: An Italian School Classic Since the 1920s'
 date: 2026-07-02
+description: "F.I.L.A. sold short Giotto school colored pencils from the 1920s in a box showing Cimabue watching the boy Giotto draw a sheep, an image kept for decades."
 permalink: /pencils/2026/07/giotto-colored-pencils/
 category: brands
 tags:
-   - pencil
    - pencil-brands
    - pencil-origins
    - colored-pencil

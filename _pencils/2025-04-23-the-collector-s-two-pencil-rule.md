@@ -1,10 +1,10 @@
 ---
 title: 'The Collector''s Two-Pencil Rule'
 date: 2025-04-23
+description: "Buying two of a pencil, one kept untouched as evidence and one sharpened to learn how it performs, and when rare or used pencils call for exceptions."
 permalink: /pencils/2025/04/the-collector-s-two-pencil-rule/
 category: collecting
 tags:
-   - pencil
    - collecting
    - guide
 ---

@@ -1,10 +1,10 @@
 ---
 title: 'How a Graphite Pencil Core Is Made'
 date: 2026-02-11
+description: "Graphite and clay are ground, mixed, pressed into thin rods, dried, fired and soaked in wax and oil before the finished core is glued between two wooden slats."
 permalink: /pencils/2026/02/how-a-graphite-pencil-core-is-made/
 category: materials
 tags:
-   - pencil
    - graphite
    - manufacturing
    - materials

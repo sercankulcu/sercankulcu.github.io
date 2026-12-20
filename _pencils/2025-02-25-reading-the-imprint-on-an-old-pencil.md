@@ -1,10 +1,10 @@
 ---
 title: 'Reading the Imprint on an Old Pencil'
 date: 2025-02-25
+description: "How to read and date the lettering on an old pencil: exact transcription, company names, country wording, ZIP codes, trademark marks, typography and worn foil."
 permalink: /pencils/2025/02/reading-the-imprint-on-an-old-pencil/
 category: collecting
 tags:
-   - pencil
    - collecting
    - history
 ---

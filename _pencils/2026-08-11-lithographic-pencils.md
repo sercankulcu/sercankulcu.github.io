@@ -1,10 +1,10 @@
 ---
 title: 'Lithographic Pencils: Drawing with Grease to Make a Print'
 date: 2026-08-11
+description: "Lithographic pencils lay down grease rather than graphite, so a drawing on limestone or a plate becomes a printing surface, as Alois Senefelder discovered."
 permalink: /pencils/2026/08/lithographic-pencils/
 category: types
 tags:
-   - pencil
    - pencil-types
    - printing
    - history

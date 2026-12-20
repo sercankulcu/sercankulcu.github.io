@@ -1,10 +1,10 @@
 ---
 title: 'Building a Pencil Catalog'
 date: 2025-04-30
+description: "Setting up a pencil catalog: one entry per variant, fixed ID numbers, exact imprints, separate brand and maker fields, date ranges and photos named by number."
 permalink: /pencils/2025/04/building-a-pencil-catalog/
 category: collecting
 tags:
-   - pencil
    - collecting
 ---
 

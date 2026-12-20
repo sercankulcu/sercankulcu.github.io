@@ -1,10 +1,10 @@
 ---
 title: 'The Anatomy of a Wooden Pencil'
 date: 2025-08-16
+description: "A STAEDTLER Noris beside a Dixon Ticonderoga shows how core, wood, shape, balance, ferrule, eraser and lacquer depend on each other in one small machine."
 permalink: /pencils/2025/08/the-anatomy-of-a-wooden-pencil/
 category: design
 tags:
-   - pencil
    - design
    - collecting
 ---

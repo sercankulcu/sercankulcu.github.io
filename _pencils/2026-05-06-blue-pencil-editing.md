@@ -1,10 +1,10 @@
 ---
 title: 'Blue Pencil: How an Editing Tool Became a Verb'
 date: 2026-05-06
+description: "Editors marked text in blue so often that \"to blue-pencil\" became a verb for cutting and even censoring, a tool quite different from the non-photo blue pencil."
 permalink: /pencils/2026/05/blue-pencil-editing/
 category: history
 tags:
-   - pencil
    - colored-pencil
    - writing
    - printing

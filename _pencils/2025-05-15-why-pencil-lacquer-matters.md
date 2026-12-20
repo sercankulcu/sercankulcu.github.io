@@ -1,10 +1,10 @@
 ---
 title: 'Why Pencil Lacquer Matters'
 date: 2025-05-15
+description: "Lacquer seals the wood, sets the grip, carries the imprint and affects sharpening, and its colour, layers, chemistry and ageing help date versions of a model."
 permalink: /pencils/2025/05/why-pencil-lacquer-matters/
 category: materials
 tags:
-   - pencil
    - materials
    - manufacturing
    - collecting

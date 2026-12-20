@@ -1,10 +1,10 @@
 ---
 title: 'The Pencil Clip: Turning a Wooden Pencil Into a Pocket Tool'
 date: 2026-08-01
+description: "Detachable spring-metal clips, patented by Carlson, Ribelin and others around 1917, let engineers, carpenters and clerks carry a wooden pencil in a pocket."
 permalink: /pencils/2026/08/the-pencil-clip/
 category: tools
 tags:
-   - pencil
    - tools
    - pencil-types
    - history

@@ -1,10 +1,10 @@
 ---
 title: 'STAEDTLER Noris 120: 125 Years of a School Pencil Icon'
 date: 2026-08-07
+description: "The striped STAEDTLER Noris, a name registered in 1901, is a five-grade school pencil known by its barrel and now made from upcycled wood chips."
 permalink: /pencils/2026/08/staedtler-noris-120/
 category: brands
 tags:
-   - pencil
    - staedtler
    - germany
    - school-pencil

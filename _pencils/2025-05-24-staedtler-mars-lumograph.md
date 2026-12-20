@@ -1,10 +1,10 @@
 ---
 title: 'Staedtler Mars Lumograph'
 date: 2025-05-24
+description: "STAEDTLER's blue Mars Lumograph, from the 1901 Mars trademark to today's 24 grades with four core sizes, shows how one maker turns the H and B scale into cores."
 permalink: /pencils/2025/05/staedtler-mars-lumograph/
 category: brands
 tags:
-   - pencil
    - staedtler
    - review
 ---

@@ -1,10 +1,10 @@
 ---
 title: 'Mitsubishi Hi-Uni: The Pencil That Tried to Be Perfect'
 date: 2025-09-16
+description: "Mitsubishi Pencil, founded by Niroku Masaki in 1887, launched the maroon Uni in 1958 and the Hi-Uni in 1966, refining the core while the look stayed the same."
 permalink: /pencils/2025/09/mitsubishi-hi-uni/
 category: brands
 tags:
-   - pencil
    - japanese-pencils
    - collecting
 ---

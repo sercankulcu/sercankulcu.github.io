@@ -1,10 +1,10 @@
 ---
 title: 'Viarco: Portugal’s Only Pencil Factory'
 date: 2026-03-14
+description: "Viarco, founded in Vila do Conde in 1907 and moved to São João da Madeira in 1941, survives as Portugal's last pencil factory, partly through its ArtGraf line."
 permalink: /pencils/2026/03/viarco-portugals-only-pencil-factory/
 category: history
 tags:
-   - pencil
    - pencil-brands
    - pencil-origins
    - manufacturing

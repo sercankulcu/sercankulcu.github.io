@@ -1,10 +1,10 @@
 ---
 title: 'Alpino Colored Pencils: From Toy-Factory Scraps to a Spanish School Icon'
 date: 2026-05-14
+description: "Alpino began in 1933 with toy-factory offcuts in Angles, Girona, and is remembered for its box showing a running deer and a mysterious \"10 km\" road sign."
 permalink: /pencils/2026/05/alpino-colored-pencils/
 category: brands
 tags:
-   - pencil
    - pencil-brands
    - pencil-origins
    - colored-pencil

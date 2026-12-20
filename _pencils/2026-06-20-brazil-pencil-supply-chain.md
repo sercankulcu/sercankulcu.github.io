@@ -1,10 +1,10 @@
 ---
 title: 'From Prata to São Carlos: Brazil’s Two-Billion-Pencil Supply Chain'
 date: 2026-06-20
+description: "Faber-Castell grows Caribbean pine at Prata in Minas Gerais and can make around two billion pencils a year at São Carlos, a chain built for consistent slats."
 permalink: /pencils/2026/06/brazil-pencil-supply-chain/
 category: history
 tags:
-   - pencil
    - faber-castell
    - pencil-origins
    - manufacturing

@@ -1,10 +1,10 @@
 ---
 title: 'How a Pencil Eraser Is Crimped Into Place'
 date: 2026-03-02
+description: "A ferrule is a metal sleeve crimped onto both wood and eraser, and the fixed Ticonderoga joint and the clamped Blackwing eraser show how its two halves differ."
 permalink: /pencils/2026/03/how-a-pencil-eraser-is-crimped/
 category: design
 tags:
-   - pencil
    - ferrule
    - eraser
    - manufacturing

@@ -1,10 +1,10 @@
 ---
 title: 'What Makes a Pencil ''Premium''?'
 date: 2025-11-19
+description: "Using the Castell 9000 as the example, a premium claim is tested by whether its sixteen grades step evenly and a dozen pencils from one box behave the same."
 permalink: /pencils/2025/11/what-makes-a-pencil-premium/
 category: design
 tags:
-   - pencil
    - quality
    - collecting
 ---

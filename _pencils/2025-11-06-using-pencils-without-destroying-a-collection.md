@@ -1,10 +1,10 @@
 ---
 title: 'Using Pencils Without Destroying a Collection'
 date: 2025-11-06
+description: "When only one example exists, a ladder of steps from photographing to sharpening to cutting helps a collector use a pencil only as far as a question needs."
 permalink: /pencils/2025/11/using-pencils-without-destroying-a-collection/
 category: collecting
 tags:
-   - pencil
    - collecting
    - preservation
 ---

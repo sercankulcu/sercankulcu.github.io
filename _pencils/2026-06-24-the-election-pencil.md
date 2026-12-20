@@ -1,10 +1,10 @@
 ---
 title: 'The Election Pencil: Why Polling Booths Still Use Graphite'
 date: 2026-06-24
+description: "Polling booths in Britain, Australia and Canada supply pencils because they never dry out, leak or smudge, while ballot security rests on supervised counting."
 permalink: /pencils/2026/06/the-election-pencil/
 category: types
 tags:
-   - pencil
    - history
    - pencil-types
    - graphite

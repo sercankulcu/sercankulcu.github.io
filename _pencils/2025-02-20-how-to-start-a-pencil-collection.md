@@ -1,10 +1,10 @@
 ---
 title: 'How to Start a Pencil Collection'
 date: 2025-02-20
+description: "Advice for a new collector: start with contrasting ordinary pencils, buy two of each, keep a catalog from day one, spend carefully and let a focus emerge."
 permalink: /pencils/2025/02/how-to-start-a-pencil-collection/
 category: collecting
 tags:
-   - pencil
    - collecting
    - guide
 ---

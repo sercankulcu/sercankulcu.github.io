@@ -1,10 +1,10 @@
 ---
 title: 'Advertising Pencils: Tiny Corporate Archives'
 date: 2025-08-05
+description: "Promotional pencils from banks, hotels, shops and campaigns can be traced through their addresses, phone numbers and slogans, so their imprints deserve care."
 permalink: /pencils/2025/08/advertising-pencils-tiny-corporate-archives/
 category: history
 tags:
-   - pencil
    - collecting
 ---
 

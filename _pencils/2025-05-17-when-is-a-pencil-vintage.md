@@ -1,10 +1,10 @@
 ---
 title: 'When Is a Pencil Vintage?'
 date: 2025-05-17
+description: "Vintage has no fixed meaning, so a pencil is better given a date range built from its imprint, West Germany marks, company names, ZIP codes and barcodes."
 permalink: /pencils/2025/05/when-is-a-pencil-vintage/
 category: collecting
 tags:
-   - pencil
    - collecting
 ---
 

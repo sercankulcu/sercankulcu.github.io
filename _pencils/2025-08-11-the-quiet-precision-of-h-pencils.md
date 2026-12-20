@@ -1,10 +1,10 @@
 ---
 title: 'The Quiet Precision of H Pencils'
 date: 2025-08-11
+description: "Hard H grades hold fine, pale lines, which is why drafters, map makers and surveyors keeping field books in 3H or 4H relied on them for structure and records."
 permalink: /pencils/2025/08/the-quiet-precision-of-h-pencils/
 category: experience
 tags:
-   - pencil
    - hardness
    - drawing
 ---

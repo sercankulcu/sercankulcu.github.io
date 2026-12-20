@@ -1,10 +1,10 @@
 ---
 title: 'Faber-Castell Polychromos: The Colored Pencil Built Around Lightfastness'
 date: 2026-06-03
+description: "Faber-Castell's Polychromos, launched in 1908 with sixty colours and now 120, has a thick, bonded oil-based core made for layering and star-rated lightfastness."
 permalink: /pencils/2026/06/faber-castell-polychromos/
 category: brands
 tags:
-   - pencil
    - faber-castell
    - colored-pencil
    - materials

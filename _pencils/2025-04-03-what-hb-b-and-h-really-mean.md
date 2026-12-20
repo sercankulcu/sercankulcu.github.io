@@ -1,10 +1,10 @@
 ---
 title: 'What HB, B and H Really Mean'
 date: 2025-04-03
+description: "H, B, HB and F mark positions within one maker's range, not fixed values, so the same grade varies across brands, papers and decades and needs testing."
 permalink: /pencils/2025/04/what-hb-b-and-h-really-mean/
 category: materials
 tags:
-   - pencil
    - graphite
    - hardness
 ---

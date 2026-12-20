@@ -1,10 +1,10 @@
 ---
 title: 'The Copying Pencil: A Forgotten Office Technology'
 date: 2026-01-18
+description: "Copying pencils added water-soluble aniline dye to the core so letters could be copied onto damp tissue in letterbooks, until typewriters and ballpoints won."
 permalink: /pencils/2026/01/the-copying-pencil/
 category: types
 tags:
-   - pencil
    - history
    - pencil-types
    - collecting

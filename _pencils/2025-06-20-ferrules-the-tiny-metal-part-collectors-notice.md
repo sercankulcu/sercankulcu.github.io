@@ -1,10 +1,10 @@
 ---
 title: 'Ferrules: The Tiny Metal Part Collectors Notice'
 date: 2025-06-20
+description: "From Hymen Lipman's 1858 patent to aluminium sleeves and crimp patterns, the ferrule records tooling, ageing and swapped parts, helping to date a pencil."
 permalink: /pencils/2025/06/ferrules-the-tiny-metal-part-collectors-notice/
 category: design
 tags:
-   - pencil
    - ferrule
    - collecting
 ---

@@ -1,10 +1,10 @@
 ---
 title: 'Smoothness Is Not the Same as Quality'
 date: 2025-12-05
+description: "A smooth feel is only one property; friction, point retention, darkness, smudging, paper and consistency should be judged separately when rating a pencil."
 permalink: /pencils/2025/12/smoothness-is-not-the-same-as-quality/
 category: experience
 tags:
-   - pencil
    - writing
    - review
 ---

@@ -1,10 +1,10 @@
 ---
 title: 'Foil Stamping and Pencil Typography'
 date: 2025-03-20
+description: "Heat, pressure, dies and lacquer decide how foil lettering lands on a narrow barrel, and the resulting typography helps collectors separate production periods."
 permalink: /pencils/2025/03/foil-stamping-and-pencil-typography/
 category: design
 tags:
-   - pencil
    - printing
    - design
 ---

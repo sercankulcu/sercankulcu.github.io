@@ -1,11 +1,11 @@
 ---
 title: 'Why Pencil Wood Matters'
 date: 2025-07-21
+description: "The wooden casing protects the core and decides how a pencil sharpens; drying, grain, groove accuracy and glue matter more than the name of the species."
 permalink: /pencils/2025/07/why-pencil-wood-matters/
 category: materials
 tags:
-   - pencil
-   - wood
+   - pencil-wood
    - manufacturing
 ---
 

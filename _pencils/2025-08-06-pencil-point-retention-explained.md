@@ -1,10 +1,10 @@
 ---
 title: 'Pencil Point Retention Explained'
 date: 2025-08-06
+description: "Point retention depends on the core recipe, cone length, paper, pressure and rotation; a good writing pencil settles quickly into a stable working point."
 permalink: /pencils/2025/08/pencil-point-retention-explained/
 category: materials
 tags:
-   - pencil
    - writing
    - graphite
 ---
