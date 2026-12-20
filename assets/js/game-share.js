@@ -1,7 +1,7 @@
 /* Share a game result.
    - Touch devices with a share sheet (phones, tablets): the system sheet opens.
    - Elsewhere (computers): a small menu opens under the button with X, WhatsApp, Facebook,
-     LinkedIn, Telegram, e-mail and copy. Each site opens in a new tab with the text and link
+     LinkedIn, Telegram, Gmail, the e-mail app and copy. Each site opens in a new tab with the text and link
      filled in; copy writes a short note under the button.
 
    GameShare.share(text, noteElement, { copied: "...", failed: "..." })
@@ -11,8 +11,10 @@
   "use strict";
 
   var LABELS = {
-    en: { title: "Share", copy: "Copy text", email: "E-mail", close: "Close" },
-    tr: { title: "Paylaş", copy: "Metni kopyala", email: "E-posta", close: "Kapat" }
+    en: { title: "Share", copy: "Copy text", email: "E-mail app", close: "Close",
+          paste: "Text copied. Paste it into your post." },
+    tr: { title: "Paylaş", copy: "Metni kopyala", email: "E-posta uygulaması", close: "Kapat",
+          paste: "Metin kopyalandı. Gönderine yapıştırabilirsin." }
   };
 
   function lang() {
@@ -112,11 +114,18 @@
     var bare = text.split(url).join("").replace(/\s+$/, "");
     var enc = encodeURIComponent;
     var targets = [
-      { name: "X", color: "#000", ico: "X", href: "https://twitter.com/intent/tweet?text=" + enc(text) },
-      { name: "WhatsApp", color: "#25d366", ico: "W", href: "https://wa.me/?text=" + enc(text) },
-      { name: "Facebook", color: "#1877f2", ico: "f", href: "https://www.facebook.com/sharer/sharer.php?u=" + enc(url) },
-      { name: "LinkedIn", color: "#0a66c2", ico: "in", href: "https://www.linkedin.com/sharing/share-offsite/?url=" + enc(url) },
+      /* X web intent (docs.x.com): text and url as separate parameters; the card comes from url */
+      { name: "X", color: "#000", ico: "X", href: "https://x.com/intent/tweet?text=" + enc(bare) + "&url=" + enc(url) },
+      /* api.whatsapp.com, not wa.me: the wa.me redirect turns newer emoji (🪙, 🧩…) into "�" */
+      { name: "WhatsApp", color: "#25d366", ico: "W", href: "https://api.whatsapp.com/send?text=" + enc(text) },
+      /* Facebook and LinkedIn take only the link and build the card from the page's og: tags;
+         they do not allow prefilled text, so the text is copied for the user to paste */
+      { name: "Facebook", color: "#1877f2", ico: "f", paste: true, href: "https://www.facebook.com/sharer/sharer.php?u=" + enc(url) },
+      { name: "LinkedIn", color: "#0a66c2", ico: "in", paste: true, href: "https://www.linkedin.com/sharing/share-offsite/?url=" + enc(url) },
       { name: "Telegram", color: "#229ed9", ico: "T", href: "https://t.me/share/url?url=" + enc(url) + "&text=" + enc(bare) },
+      /* Gmail in the browser works without a mail program; mailto needs one set up in the
+         system (on many Windows PCs nothing opens), so it comes second */
+      { name: "Gmail", color: "#ea4335", ico: "M", href: "https://mail.google.com/mail/?view=cm&fs=1&su=" + enc(document.title) + "&body=" + enc(text) },
       { name: L.email, color: "#6b7280", ico: "@", href: "mailto:?subject=" + enc(document.title) + "&body=" + enc(text) }
     ];
 
@@ -154,7 +163,10 @@
       i.textContent = t.ico;
       a.appendChild(i);
       a.appendChild(document.createTextNode(t.name));
-      a.addEventListener("click", function () { setTimeout(function () { close(false); }, 0); });
+      a.addEventListener("click", function () {
+        if (t.paste) copy(bare, note, { copied: L.paste, failed: msgs ? msgs.failed : "" });
+        setTimeout(function () { close(false); }, 0);
+      });
       menu.appendChild(a);
     });
 
