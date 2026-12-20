@@ -5,7 +5,6 @@ description: "Borrowed knowledge feels like our own until we must explain, use, 
 tags:
   - knowledge
   - judgment
-  - reflection
 ---
 
 One of the easiest ways to overestimate our understanding is to live inside a world built by other people's knowledge. I can use a phone without understanding radio communication, semiconductor design, battery chemistry, cryptography, networking, and operating systems. I can drive a car without being able to explain fuel injection or a braking system in detail. Modern life makes this normal, and mostly that is a good thing. Nobody has time to rebuild a phone before sending a message.

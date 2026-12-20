@@ -5,7 +5,6 @@ description: "Self-trust is quieter than confidence and depends on knowing we wi
 tags:
   - trust
   - uncertainty
-  - reflection
 ---
 
 Confidence is easiest when the evidence is favorable. A project is going well. People approve. The plan appears to work. Under those conditions, believing in ourselves does not require much courage, and I am a little suspicious of anyone who praises their own confidence only in good weeks.

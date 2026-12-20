@@ -5,7 +5,6 @@ description: "Old hobbies let us meet earlier versions of ourselves and see what
 tags:
   - projects
   - memory
-  - reflection
 ---
 
 An old hobby rarely returns alone. A game, a camera, a keyboard, a chessboard or a book may look like an ordinary object from the present, but picking it up can reopen a much older arrangement of life: the room, the people, and the version of ourselves who once cared intensely about that activity. Proust built a novel on the taste of a madeleine that brought back a whole childhood town. A hobby does something similar, except that we use it with our hands, so the memory arrives through the body as much as through the mind.

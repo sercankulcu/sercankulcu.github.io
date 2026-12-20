@@ -4,8 +4,7 @@ date: 2019-11-06
 description: "Freedom is not having every option but having a meaningful no. With Isaiah Berlin, the essay asks what we can really refuse and at what price."
 tags:
   - freedom
-  - choice
-  - reflection
+  - decision-making
 ---
 
 Freedom is usually described as having more options: more money, more time, more mobility, more choice about work, relationships and where to live. All of these can make a person freer, and I do not want to pretend otherwise. But over time I have become interested in a narrower test, one that seems to tell me more about my actual situation than a list of options does. The test is a simple question: **what can I actually refuse?**

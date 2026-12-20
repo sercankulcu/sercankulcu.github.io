@@ -5,7 +5,6 @@ description: "Progress becomes invisible when every finish line moves. Old notes
 tags:
   - work
   - ambition
-  - reflection
 ---
 
 One of the easiest ways to become permanently dissatisfied is to move the finish line every time we reach it. Finish the project, and immediately think about the next one. Solve the problem, and notice the ten problems still open. Receive good news, enjoy it for five minutes, then return to what is missing. I know this pattern well, and I suspect most people who like their work know it too.

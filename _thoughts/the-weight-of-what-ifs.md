@@ -4,7 +4,8 @@ date: 2013-10-06
 description: "Imagined futures can become real burdens in the present. With Kierkegaard and Seneca, the essay keeps only the worries that change what we can do today."
 tags:
   - uncertainty
-  - reflection
+  - stoicism
+  - philosophy
 ---
 
 A question about the future can create a present emotion. What if I fail? What if they leave? What if I choose badly? Nothing has happened yet, but the body can respond as if the event has already begun. The heart speeds up, sleep gets lighter, and food tastes of nothing in particular. That is what makes "what if" so powerful. The mind is not merely predicting; it is rehearsing, and the body cannot always tell a rehearsal from the real performance.

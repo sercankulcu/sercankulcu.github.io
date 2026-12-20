@@ -5,7 +5,6 @@ description: "A truffle is not a failed apple; value depends on context and the 
 tags:
   - identity
   - work
-  - reflection
 ---
 
 A truffle would make a terrible apple. It is the wrong shape, it grows in the wrong place, underground and out of sight, and you cannot eat it the same way. It would fail almost every test designed for apples. None of this tells us very much about the truffle. It only tells us that we were using the wrong test.

@@ -4,8 +4,7 @@ date: 2022-03-18
 description: "We are thrown into conditions we did not choose, and freedom begins inside that fact. With Heidegger and Sartre, the essay weighs givens and choices."
 tags:
   - philosophy
-  - choice
-  - reflection
+  - decision-making
 ---
 
 Nobody begins from a blank page. By the time we are old enough to ask what kind of life we want, much of the setting has already been chosen for us. A language is already in our mouth. A family history already exists. A country, a body, a generation, an economic situation and a set of expectations are waiting before we can agree to any of them. We open our eyes and the play has already started.

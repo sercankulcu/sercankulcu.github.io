@@ -5,7 +5,6 @@ description: "A plan is not a prediction but a structure for responding when rea
 tags:
   - strategy
   - uncertainty
-  - reflection
 ---
 
 A plan usually looks most convincing before anything happens. On paper the steps are clean, dependencies behave, people reply on time, and information arrives exactly when it is needed. The sequence makes sense because reality has not yet had a chance to interfere. I have written many plans like that, and I believed most of them for at least a week.

@@ -4,10 +4,9 @@ date: 2009-01-03
 description: "Staying friends with an ex needs honesty about attachment, timing, and unfinished hope. Distance after a break-up can be structure, not bitterness."
 tags:
   - relationships
-  - memories
+  - memory
   - endings
   - friendship
-  - reflection
 ---
 
 People often say it is mature to stay friends with an ex. Sometimes it is, and sometimes it even works. But there is a version of this arrangement that looks much better in theory than it feels in real life.

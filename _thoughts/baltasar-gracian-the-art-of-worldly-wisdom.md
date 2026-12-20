@@ -5,7 +5,7 @@ description: "Sincerity and effectiveness are not the same thing — and knowing
 tags:
   - judgment
   - communication
-  - timing
+  - time
 ---
 
 I used to think that if an idea was correct, presenting it clearly should be enough. If people did not accept it, the problem had to be on their side: they were not listening, or they did not want to hear it. This view is comfortable, because it never asks me to change anything except the volume. Reality turned out to be less cooperative.

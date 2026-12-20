@@ -5,7 +5,6 @@ description: "Character appears in small transactions, where ordinary choices sh
 tags:
   - character
   - ethics
-  - reflection
 ---
 
 It is easy to admire abilities, because abilities are visible. Someone speaks brilliantly, solves difficult problems, earns a great deal of money, publishes important work, leads a large organisation or becomes famous. We can point to the achievement and say: there is the evidence. Character is much harder to display. Nobody receives a certificate for being fair to a waiter.

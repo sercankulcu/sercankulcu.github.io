@@ -5,7 +5,7 @@ description: "Long friendships often survive not only through affection, but thr
 tags:
   - friendship
   - ritual
-  - longevity
+  - aging
 ---
 
 I used to think strong friendships survived mainly because the people involved cared enough about each other. If the feeling was real, the friendship would take care of itself. Now I think care is only part of the story. The long friendships I have seen, in my own life and in other people's, usually rest on some kind of structure: a habit, a date, a reason to meet that does not depend on someone remembering to call.

@@ -5,7 +5,7 @@ description: "Sometimes not ready for a relationship means not with you. The ess
 tags:
   - relationships
   - rejection
-  - memories
+  - memory
   - communication
   - life
 ---

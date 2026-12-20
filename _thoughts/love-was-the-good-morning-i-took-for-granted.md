@@ -6,8 +6,7 @@ tags:
   - love
   - relationships
   - habits
-  - memories
-  - reflection
+  - memory
 ---
 
 This morning the "good morning" did not come. I heard it every day, so regularly that I had stopped treating it as an event. It was simply part of waking up, like the alarm or the light in the window. Today it was missing, and I noticed how much of the morning had been quietly arranged around it.

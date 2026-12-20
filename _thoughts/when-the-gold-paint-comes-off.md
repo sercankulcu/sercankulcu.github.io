@@ -5,8 +5,7 @@ description: "Admiration changes when the gold paint comes off an idol. New know
 tags:
   - admiration
   - belief
-  - memories
-  - reflection
+  - memory
 ---
 
 In January 2009 I wrote about an image that had stayed with me: touching an idol and finding gold paint on your hands. What looked solid from a distance turns out to have a surface, and the hand carries the evidence that the shine was not the whole thing. The image is old. Flaubert gives a version of it in *Madame Bovary*, at the point where Emma, angry with Léon, has begun to belittle him in her mind. In Eleanor Marx-Aveling's translation: "We must not touch our idols; the gilt sticks to our fingers."

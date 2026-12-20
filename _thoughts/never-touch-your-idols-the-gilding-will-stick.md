@@ -5,7 +5,6 @@ description: "Admiration is healthier when we value the work without turning the
 tags:
   - admiration
   - judgment
-  - reflection
 ---
 
 There is a line in Flaubert's *Madame Bovary* warning that we should not touch our idols, because the gilding comes off on our hands. I like the image because it is not really about the idol. It is about what happens to the person who gets too close: they are left with cheap gold paint on their fingers and the uncomfortable knowledge that the statue was never solid metal.

@@ -5,7 +5,6 @@ description: "An ordinary day does not need novelty to deserve attention; famili
 tags:
   - time
   - memory
-  - reflection
 ---
 
 A month can be full and still be hard to remember. Work was done, messages were answered, meals were cooked, bills were paid. If someone asks me what happened in it, I can sometimes produce only a deadline and a general feeling of having been busy. The weeks were not empty while I lived them. They simply left very little behind.

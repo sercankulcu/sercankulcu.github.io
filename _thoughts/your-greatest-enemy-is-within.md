@@ -5,7 +5,6 @@ description: "The self that refuses correction can be a greater obstacle than an
 tags:
   - ego
   - learning
-  - reflection
 ---
 
 Arrogance is usually described as thinking too highly of oneself. That is true, but I think the more dangerous part is something else. Arrogance makes correction expensive. Every mistake has a price, and the arrogant person pays more for each one than other people do. So, slowly, they learn to avoid paying at all.

@@ -7,7 +7,6 @@ tags:
   - childhood
   - memory
   - change
-  - reflection
 ---
 
 As a child, an old school bag could feel like a problem. Your friends had replaced theirs. Yours was worn, and every scratch seemed visible to everyone. You wanted a new one so that you could stop being the person carrying last year's version.

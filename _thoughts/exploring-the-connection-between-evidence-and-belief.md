@@ -5,7 +5,6 @@ description: "A belief is tested only if some evidence could change it. With Hum
 tags:
   - belief
   - evidence
-  - reflection
 ---
 
 A belief becomes interesting when it has something to lose. It is easy to say that evidence matters, and almost everyone says it. The harder test is whether there is any evidence we would actually allow to change our conclusion. If the honest answer is no, the belief may still be emotionally important, morally serious or culturally meaningful. But it is no longer being tested in the ordinary sense of the word.

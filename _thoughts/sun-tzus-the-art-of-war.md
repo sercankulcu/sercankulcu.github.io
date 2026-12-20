@@ -5,7 +5,6 @@ description: "Strategy begins before conflict, with terrain, timing, and limits.
 tags:
   - strategy
   - relationships
-  - reflection
 ---
 
 There is a strange temptation in conflict: once disagreement appears, winning can become more important than the original goal. I notice it in myself more often than I would like. A small difference of opinion starts, someone pushes back, and within a few minutes I am no longer thinking about the problem. I am thinking about how to come out on top. That is where Sun Tzu becomes useful to me, though perhaps not in the way he is usually quoted.

@@ -5,7 +5,6 @@ description: "Motivation is fragile; systems keep the work alive after enthusias
 tags:
   - habits
   - discipline
-  - reflection
 ---
 
 Motivation is very persuasive at the beginning. A new project feels clear. A new skill is interesting. The first week creates so much energy that discipline seems unnecessary, almost a little old-fashioned. Why would I need a schedule for something I already want to do? Then the novelty disappears, usually without any announcement, and one evening I notice that I have found three other things to do instead.

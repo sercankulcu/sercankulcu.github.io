@@ -5,7 +5,6 @@ description: "John left defence industry work he valued. His story raises the qu
 tags:
   - work
   - decision-making
-  - reflection
 ---
 
 John did not leave because he hated his job. That is what makes his decision hard to explain. The usual story of a career has a simple rule: people leave bad managers, dull work or failing companies, and they stay where things are going well. By that rule John should have stayed.

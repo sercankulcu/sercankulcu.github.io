@@ -5,7 +5,6 @@ description: "Loneliness is not the absence of people, and solitude is not alway
 tags:
   - solitude
   - relationships
-  - reflection
 ---
 
 Being alone is easy to observe. Anyone can count the people in a room. Loneliness is harder to see, because it does not show up in the count. A person can spend an evening alone with a book and a glass of tea and feel restored. Another can sit at a crowded wedding table, laugh at the right moments, and still feel as if nobody there could recognize what is happening inside them.

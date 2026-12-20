@@ -5,7 +5,6 @@ description: "Thinking can become a shelter when analysis protects us from choos
 tags:
   - decision-making
   - uncertainty
-  - reflection
 ---
 
 Thinking is useful until it becomes a way to postpone exposure.

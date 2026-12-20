@@ -7,7 +7,6 @@ tags:
   - friendship
   - silence
   - trust
-  - reflection
 ---
 
 Some people are quiet because they have nothing to say. Others are quiet because they have learned that speaking is expensive.

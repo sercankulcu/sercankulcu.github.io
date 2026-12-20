@@ -5,7 +5,6 @@ description: "Regret can be real without proving a past decision was foolish. A 
 tags:
   - regret
   - judgment
-  - reflection
 ---
 
 After we lose something valuable, the mind starts building a case against us. It goes back over the past with information we did not have at the time. You should have noticed. You should have stayed. You should have left earlier. You should have known what this person, this job or this period of your life would one day mean to you. The case feels convincing because we now know how the story ended, and once the ending is known, every earlier moment starts to look like a warning we ignored.

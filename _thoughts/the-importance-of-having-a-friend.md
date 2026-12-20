@@ -5,7 +5,6 @@ description: "A good friend is someone around whom we can be less edited and mor
 tags:
   - friendship
   - trust
-  - reflection
 ---
 
 Friendship is often measured by time. How long have you known each other? How often do you meet? How many messages pass between you in a week? These questions are easy to answer, and they do matter. But I have come to think there is another measure that tells me more, and it is harder to count.

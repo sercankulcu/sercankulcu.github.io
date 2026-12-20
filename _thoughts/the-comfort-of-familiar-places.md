@@ -5,7 +5,6 @@ description: "Familiar places show who we were when we last stood there. The ess
 tags:
   - memory
   - identity
-  - reflection
 ---
 
 There are places I return to even when there is no practical reason to go back. A street. A classroom. A cafe. A park bench. A building where I once spent too much time. None of them is special in any way a tourist would notice. If you asked me why I sometimes walk past one of them, I would probably say I was in the area, which is true, but not the whole truth.

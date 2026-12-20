@@ -3,7 +3,7 @@ title: "A Beginner's Guide to Unspoken Love"
 date: 2009-05-23
 description: "Unspoken love on a daily shuttle becomes a private drama of courage and fantasy. Each silent morning makes speaking harder, and the seat stays empty."
 tags:
-  - memories
+  - memory
   - relationships
   - youth
   - work

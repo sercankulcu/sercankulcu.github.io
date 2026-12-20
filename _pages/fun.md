@@ -16,11 +16,9 @@ Films, games, music, entertainment, and other things I enjoy.
 
 {% assign entries = site.fun | sort: "date" | reverse %}
 {% for post in entries %}
-{% assign words = post.content | number_of_words %}
-{% assign reading_time = words | divided_by: 200 %}
-{% if reading_time < 1 %}
-{% assign reading_time = 1 %}
-{% endif %}
+{% comment %} same rule as _includes/read-time.html on the essay page itself {% endcomment %}
+{% assign words = post.content | strip_html | number_of_words %}
+{% if words < 360 %}{% assign reading_time = 1 %}{% else %}{% assign reading_time = words | divided_by: site.words_per_minute %}{% endif %}
 
   <div class="collection-entry">
     <a href="{{ post.url | relative_url }}" class="collection-title">{{ post.title }}</a>

@@ -5,7 +5,6 @@ description: "We are central to our own experience, not to everyone else's. Reme
 tags:
   - judgment
   - ego
-  - reflection
 ---
 
 Every person experiences life from the center of one private world. I see through my eyes. I hear my thoughts. My memories arrive with more detail than anyone else's. My worries feel close because they are happening inside the only mind I can directly access. Nobody chooses this, and it says nothing bad about anyone's character. Being one person simply works that way.

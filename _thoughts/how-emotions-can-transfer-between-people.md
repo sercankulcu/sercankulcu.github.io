@@ -5,7 +5,6 @@ description: "Emotions move through rooms quietly, shaping what people say and f
 tags:
   - emotion
   - relationships
-  - reflection
 ---
 
 A room can change before anyone says anything. One person enters tense and conversations become shorter. Someone laughs freely and the group loosens. A calm voice during a difficult moment can slow everyone down. A hospital waiting room shows this clearly. When one person starts checking the clock and sighing loudly, others begin to shift in their seats too, and when a nurse comes out and speaks slowly and kindly, the whole row of chairs seems to breathe again.

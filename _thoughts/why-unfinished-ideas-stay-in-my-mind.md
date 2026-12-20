@@ -5,7 +5,6 @@ description: "Unfinished ideas keep asking for attention until they find a form.
 tags:
   - projects
   - attention
-  - reflection
 ---
 
 Finished things become quiet. Unfinished things keep asking for attention.

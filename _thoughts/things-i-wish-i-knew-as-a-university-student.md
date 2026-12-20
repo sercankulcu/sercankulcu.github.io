@@ -5,7 +5,6 @@ description: "Grades measure a narrow slice of education. Looking back, the essa
 tags:
   - education
   - learning
-  - university
 ---
 
 University feels long while you are inside it and surprisingly short afterwards. In the second year a single semester can feel like a whole era, with its own crises and its own friends. A few years later the same four years fold into a handful of memories. That change in perspective also changes what seems important, and it is a little annoying that the clearer view only arrives when it is no longer useful.

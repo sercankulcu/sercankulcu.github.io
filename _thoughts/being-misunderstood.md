@@ -5,8 +5,7 @@ description: "Misunderstandings often grow when written words arrive without voi
 tags:
   - relationships
   - communication
-  - memories
-  - reflection
+  - memory
 ---
 
 Some problems begin with something that was never said. Others begin with something that was said and understood in a completely different way. I think the second kind can be worse, especially when two people cannot talk face to face.

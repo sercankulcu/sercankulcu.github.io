@@ -6,8 +6,7 @@ tags:
   - relationships
   - friendship
   - uncertainty
-  - memories
-  - reflection
+  - memory
 ---
 
 In April 2010 I wrote about a woman whose place in my life I could not quite name. She had a boyfriend. We had become close, she trusted me, and I felt that she gave me more attention than she gave most of the other men around us. I kept trying to decide what I felt. Friendship? Attraction? Something protective, almost brotherly? Each answer explained part of the experience and left something else out. The clearest sentence came at the very end of the entry: I wanted her attention never to end.

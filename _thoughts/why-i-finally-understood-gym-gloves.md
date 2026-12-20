@@ -7,7 +7,6 @@ tags:
   - habits
   - experience
   - judgment
-  - reflection
 ---
 
 Some things look ridiculous until the moment you need them. Gym gloves were one of those things for me. At first they seemed unnecessary, almost theatrical, like wearing sunglasses at night. You are in a gym, you lift weights, your hands touch metal. Surely hands are already made for holding things. Then my hands started to blister, and gym gloves suddenly became one of the most sensible inventions I had ever seen.

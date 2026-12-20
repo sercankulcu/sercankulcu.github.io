@@ -5,7 +5,6 @@ description: "Distraction is often a way of avoiding what quiet would ask, not a
 tags:
   - time
   - attention
-  - reflection
 ---
 
 Sometimes I reach for a distraction at a very precise moment. A task has become uncertain, a difficult conversation has come to mind, or the room has gone quiet enough for an uncomfortable question to return. The phone happens to be the easiest thing to pick up, but the device interests me less than the sequence. Something becomes hard to stay with, I look somewhere else, and for a few minutes the discomfort fades. Then it comes back, usually a little larger, because now there is less time left to deal with it.

@@ -5,7 +5,6 @@ description: "Status can decorate a person but cannot replace judgment or charac
 tags:
   - status
   - judgment
-  - reflection
 ---
 
 A title changes the way people listen before it changes anything about the person holding it. Professor. Director. Founder. Expert. Award-winning. Say one of these words before someone enters a room, and the room is already half convinced. I notice this in myself too. When an email arrives with a long signature, I read it a little more carefully, even before I know whether it says anything useful.

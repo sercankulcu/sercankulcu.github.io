@@ -5,7 +5,6 @@ description: "Some friendships survive long silence because trust has outgrown t
 tags:
   - friendship
   - distance
-  - reflection
 ---
 
 Some friendships seem to weaken the moment contact becomes irregular. Others survive months or years of silence and then resume with surprising ease. I find the second kind interesting because it challenges the usual idea that closeness must be constantly demonstrated. We often measure friendship through frequency: messages, calls, visits, shared plans. Those things matter, and I do not want to pretend otherwise. But frequency and depth are not identical.

@@ -5,7 +5,6 @@ description: "A thought deserves attention but is not a conclusion before eviden
 tags:
   - judgment
   - emotion
-  - reflection
 ---
 
 A thought has one unfair advantage over evidence: it arrives already inside the mind. Evidence has to be collected, checked and compared. A thought simply appears, in my own voice, and sounds like something I already know. That closeness makes it feel authoritative long before it has earned anything.

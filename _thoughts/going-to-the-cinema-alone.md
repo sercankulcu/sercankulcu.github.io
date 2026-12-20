@@ -5,9 +5,8 @@ description: "Going to the cinema alone can change from embarrassment into a sma
 tags:
   - cinema
   - solitude
-  - memories
+  - memory
   - independence
-  - reflection
 ---
 
 There was a time when going to the cinema alone felt like something that needed an explanation. Not a legal explanation, a social one. Why are you here alone? Could you not find anyone? Are you all right? Nobody necessarily asked these questions aloud, which was almost worse because you could imagine them.

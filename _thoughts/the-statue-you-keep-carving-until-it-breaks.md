@@ -6,8 +6,7 @@ tags:
   - love
   - relationships
   - endings
-  - reflection
-  - memories
+  - memory
 ---
 
 In June 2010, I described love as a statue that you keep carving even after you suspect it will never take the shape you wanted. You have spent months on it. You have adjusted it, removed pieces, tried another angle. Nobody wants to break something they have worked on for so long, sweep away the dust and leave. So the hands keep moving while the mind repeats: it is not working.

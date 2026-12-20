@@ -5,7 +5,6 @@ description: "Not every voice in our head began with us. Inherited rules deserve
 tags:
   - identity
   - memory
-  - reflection
 ---
 
 Some expectations feel like personal convictions only because we learned them before we were old enough to examine them. A respectable job looks a certain way. Rest has to be earned. Asking for help is a sign of weakness. A family should stay in the same city even when a move would make sense. Money should never be discussed openly. Once a rule like this has settled into how we see the world, nobody needs to repeat it. It simply appears, already formed, whenever a decision has to be made, and it sounds exactly like our own voice.

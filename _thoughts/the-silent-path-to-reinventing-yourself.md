@@ -5,7 +5,6 @@ description: "Announcing change can replace change itself. Public goals split ef
 tags:
   - identity
   - habits
-  - reflection
 ---
 
 There is a strange pleasure in announcing a new beginning. A new project, a new routine, a new identity. We tell people what we are going to do, and for a moment the announcement itself feels like movement. Friends nod, someone says "good for you," and we walk away feeling that something has already started. Often nothing has started yet, except the talking.

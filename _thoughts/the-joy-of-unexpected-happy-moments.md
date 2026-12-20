@@ -5,7 +5,6 @@ description: "Some happy moments matter because they were not planned or optimiz
 tags:
   - luck
   - happiness
-  - reflection
 ---
 
 Some of my favourite moments arrived while I was trying to do something else. A small cafe discovered on the way somewhere. Meeting an old friend by accident. Finding a forgotten book on a shelf I was only dusting. Hearing the right song at a time I had not planned for it. None of these were on a list, and I think that is exactly why I still remember them.

@@ -5,7 +5,6 @@ description: "Hurry often hides impatience and fear. The essay separates necessa
 tags:
   - judgment
   - patience
-  - reflection
 ---
 
 Speed is easy to praise because it looks like decisiveness. A quick answer feels confident. A fast decision feels efficient. A shortcut feels intelligent when it works, and when it does not work we usually call it bad luck rather than haste. So the fast person tends to collect a good reputation, at least until the costs arrive.

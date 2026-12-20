@@ -4,7 +4,6 @@ date: 2024-05-08
 description: "Responsibility begins with asking which part of a difficult situation is ours. With Epictetus, the essay separates it from blame and self-punishment."
 tags:
   - responsibility
-  - reflection
   - stoicism
 ---
 

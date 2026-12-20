@@ -4,8 +4,7 @@ date: 2007-11-18
 description: "Manuals teach questions we did not know to ask. Search answers a known question, while a manual shows how a whole tool fits together."
 tags:
   - learning
-  - programming
-  - reflection
+  - technology
 ---
 
 When I start using a new program or programming language, my first instinct is to search for the exact thing I need. The method is efficient: find an example, adapt it, make the immediate problem disappear. It is also a very good way to remain unaware of everything I did not know to search for. That is why I still like manuals.
