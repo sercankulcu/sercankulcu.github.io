@@ -12,9 +12,11 @@
 
   var LABELS = {
     en: { title: "Share", copy: "Copy text", email: "E-mail app", close: "Close",
-          paste: "Text copied. Paste it into your post." },
+          paste: "Text copied. Paste it into your post.",
+          copied: "Copied. Paste it anywhere to share.", failed: "The text could not be copied." },
     tr: { title: "Paylaş", copy: "Metni kopyala", email: "E-posta uygulaması", close: "Kapat",
-          paste: "Metin kopyalandı. Gönderine yapıştırabilirsin." }
+          paste: "Metin kopyalandı. Gönderine yapıştırabilirsin.",
+          copied: "Kopyalandı. Yapıştırıp paylaşabilirsin.", failed: "Metin kopyalanamadı." }
   };
 
   /* Brand marks from Simple Icons (simpleicons.org, CC0), drawn white on the brand colour */
@@ -268,5 +270,45 @@
     return "menu";
   }
 
-  window.GameShare = { share: share, link: link };
+  /* A share button for pages without one of their own (Art scenes, tools): a copy of an
+     existing icon button's look, placed next to it, with a note line for "copied".
+     GameShare.button(neighbour, getText, { before: true|false, noteAfter: element }) */
+  /* Material Icons "share" (Apache-2.0) */
+  var SHARE_ICON = "M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z";
+  function button(neighbour, getText, opts) {
+    if (!neighbour || !neighbour.parentNode) return null;
+    opts = opts || {};
+    var L = LABELS[lang()];
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = neighbour.className;
+    b.setAttribute("aria-label", L.title);
+    b.title = L.title;
+    var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("focusable", "false");
+    if (opts.size) { svg.setAttribute("width", opts.size); svg.setAttribute("height", opts.size); }
+    var path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d", SHARE_ICON);
+    path.setAttribute("fill", "currentColor");
+    svg.appendChild(path);
+    b.appendChild(svg);
+    if (opts.before) neighbour.parentNode.insertBefore(b, neighbour);
+    else neighbour.parentNode.insertBefore(b, neighbour.nextSibling);
+    var note = document.createElement("p");
+    note.className = "gs-note";
+    note.setAttribute("role", "status");
+    note.setAttribute("aria-live", "polite");
+    note.style.cssText = "margin:6px 0 0;font-size:.82rem;text-align:center;min-height:0";
+    var host = opts.noteAfter || neighbour.parentNode;
+    host.parentNode.insertBefore(note, host.nextSibling);
+    b.addEventListener("click", function () {
+      var M = LABELS[lang()];
+      share(getText(), note, { copied: M.copied, failed: M.failed });
+    });
+    return b;
+  }
+
+  window.GameShare = { share: share, link: link, button: button };
 })();

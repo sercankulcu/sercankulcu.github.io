@@ -316,6 +316,34 @@
     var icoPlay = $("ico-play"), icoSound = $("ico-sound"), icoFull = $("ico-full");
     var total = " / " + mmss(Math.round(FRAMES / FPS));
 
+    /* Share button after the fullscreen button (loads /assets/js/game-share.js) */
+    (function () {
+      if (!btnFull) return;
+      function add() {
+        if (!window.GameShare || !GameShare.button) return;
+        GameShare.button(btnFull, function () {
+          var h = appEl && appEl.querySelector("h1");
+          var name = h ? h.textContent.trim() : document.title;
+          return "🎨 " + name + ": a pixel-art scene that loops in the browser.\n" + GameShare.link();
+        });
+        /* on narrow screens the extra button can push the bar wider than the scene:
+           then the time readout is hidden (the scrubber still shows the position) */
+        var bar = btnFull.parentNode;
+        function fit() {
+          if (!clock) return;
+          clock.style.display = "";
+          if (bar.scrollWidth > bar.clientWidth + 1) clock.style.display = "none";
+        }
+        fit();
+        window.addEventListener("resize", fit);
+      }
+      if (window.GameShare) { add(); return; }
+      var s = document.createElement("script");
+      s.src = "/assets/js/game-share.js";
+      s.onload = add;
+      document.head.appendChild(s);
+    })();
+
     var calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     var playing = !calm, onScreen = true;
     var fr = o.frame0, acc = 0, last = 0, soundOn = false, audio = null;
