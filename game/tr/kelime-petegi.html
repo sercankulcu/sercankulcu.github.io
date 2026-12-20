@@ -293,6 +293,27 @@ game_genre: "Word game"
   overflow-wrap: anywhere;
 }
 
+/* Share result: under the found words, once there is a score to share. */
+.sb-found .sb-share {
+  display: block;
+  width: 100%;
+  margin-top: 10px;
+}
+
+.sb-found .sb-share[hidden] {
+  display: none;
+}
+
+.sb-share-note {
+  margin: 6px 0 0;
+  font-size: .85rem;
+  text-align: center;
+}
+
+.sb-share-note:empty {
+  display: none;
+}
+
 /* "New hive" sits in the header, beside the help button. */
 .sb-header .sb-new {
   min-height: 40px;
@@ -517,6 +538,8 @@ game_genre: "Word game"
     <div class="sb-found">
       <b data-i18n="foundTitle">Bulduğun kelimeler</b>
       <div id="sb-found-words" class="sb-found-words">Henüz kelime yok.</div>
+      <button class="sb-button sb-share" id="sb-share" type="button" data-i18n="share" hidden>Sonucu paylaş</button>
+      <p class="sb-share-note" id="sb-share-note" role="status" aria-live="polite"></p>
     </div>
   </section>
 </div>
@@ -551,6 +574,7 @@ game_genre: "Word game"
 
     <h3>İlerleme</h3>
     <p><b>Bulunan</b>, bu petekte kaç kelime bulduğunu ve bu harflerle listeden kaç kelime yazılabildiğini gösterir. Açık petek ve bulduğun kelimeler bu cihazda saklanır; sayfayı yenilersen kaldığın yerden devam edersin.</p>
+    <p>İlk kelimeni bulunca <b>Sonucu paylaş</b> ile puanını ve kaç kelime bulduğunu bir arkadaşına gönderebilir ya da kopyalayabilirsin.</p>
 
     <h3>Rekor</h3>
     <p><b>Rekor</b>, o petekte ulaştığın en yüksek puandır; her petek için ayrı tutulur ve yalnızca bu cihazda saklanır. <button class="sb-reset" id="sb-reset" type="button">Rekorları sıfırla</button></p>
@@ -558,6 +582,7 @@ game_genre: "Word game"
 </dialog>
 
 <script src="/assets/js/tool-i18n.js"></script>
+<script src="/assets/js/game-share.js"></script>
 <script>
 (() => {
   "use strict";
@@ -585,7 +610,10 @@ game_genre: "Word game"
       loading: "Kelime listesi yükleniyor...",
       loadFail: "Kelime listesi yüklenemedi.",
       confirmNew: "Yeni petekte puanın sıfırlanır ({s} puan, {w} kelime). Devam etmek istiyor musun?",
-      confirmReset: "Bu cihazdaki Kelime Peteği rekorları silinsin mi?"
+      confirmReset: "Bu cihazdaki Kelime Peteği rekorları silinsin mi?",
+      shareCopied: "Sonuç kopyalandı. Yapıştırıp paylaşabilirsin.",
+      shareFailed: "Sonuç kopyalanamadı.",
+      shareText: "🐝 Kelime Peteği: {s} puan, {n} kelimeden {w} tanesini buldum\nSen kaç kelime bulursun? {u}"
     }),
     en: {
       gameTitle: "Spell Bee",
@@ -606,6 +634,10 @@ game_genre: "Word game"
       loadFail: "Couldn't load the word list.",
       confirmNew: "A new hive resets your score ({s} points, {w} {wu}). Continue?",
       confirmReset: "Delete the Spell Bee records on this device?",
+      share: "Share result",
+      shareCopied: "Result copied. Paste it anywhere to share.",
+      shareFailed: "The result could not be copied.",
+      shareText: "🐝 Spell Bee: {s} points, {w} of {n} words found\nHow many can you find? {u}",
       help: '<p>Make <b>Turkish</b> words with the letters of the honeycomb.</p>'
         + '<h3>Rules</h3><ul>'
         + '<li>The letter in the yellow center cell is <b>required</b>.</li>'
@@ -623,6 +655,7 @@ game_genre: "Word game"
         + '<li>Enter adds the word, Backspace deletes the last letter.</li></ul>'
         + '<h3>Progress</h3>'
         + '<p><b>Found</b> shows how many words you have found on this hive and how many words from the list these letters can make. The open hive and your words are stored on this device, so you can reload the page and carry on where you left off.</p>'
+        + '<p>Once you have found a word, <b>Share result</b> sends your score and word count to a friend or copies it.</p>'
         + '<h3>Best</h3>'
         + '<p><b>Best</b> is the highest score you reached on that hive; it is kept for each hive separately and stored on this device only. <button class="sb-reset" id="sb-reset" type="button">Reset records</button></p>'
     }
@@ -705,6 +738,8 @@ game_genre: "Word game"
   const wordEl = document.getElementById("sb-word");
   const messageEl = document.getElementById("sb-message");
   const foundWordsEl = document.getElementById("sb-found-words");
+  const shareBtn = document.getElementById("sb-share");
+  const shareNote = document.getElementById("sb-share-note");
   const deleteBtn = document.getElementById("sb-delete");
   const shuffleBtn = document.getElementById("sb-shuffle");
   const submitBtn = document.getElementById("sb-submit");
@@ -798,6 +833,8 @@ game_genre: "Word game"
     foundWordsEl.textContent = found.length
       ? found.join(" · ")
       : t("noWords");
+    shareBtn.hidden = !found.length;
+    shareNote.textContent = "";
   }
 
   function clearSelections() {
@@ -932,6 +969,15 @@ game_genre: "Word game"
   });
 
   submitBtn.addEventListener("click", submitWord);
+  /* Only the score and the counts go out, never the words themselves. */
+  shareBtn.addEventListener("click", () => {
+    if (!found.length) return;
+    GameShare.share(
+      t("shareText", { s: scoreVal, w: found.length, n: hiveTotal || found.length, u: GameShare.link() }),
+      shareNote,
+      { copied: t("shareCopied"), failed: t("shareFailed") }
+    );
+  });
   newBtn.addEventListener("click", () => {
     /* A new hive starts the score from zero, so ask before throwing it away. */
     if (found.length > 0 && !window.confirm(t("confirmNew", { s: scoreVal, w: found.length, wu: found.length === 1 ? "word" : "words" }))) {

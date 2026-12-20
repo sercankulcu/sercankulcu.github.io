@@ -265,6 +265,24 @@ game_genre: "Quiz"
 
 .millionaire-message:empty { margin:0; padding:0; }
 
+.millionaire-share {
+  display:block;
+  width:100%;
+  min-height:44px;
+  margin:6px 0 0;
+  padding:8px 12px;
+  border:2px solid var(--mil-gold);
+  border-radius:11px;
+  background:transparent;
+  color:var(--global-text-color);
+  font-weight:800;
+  cursor:pointer;
+}
+.millionaire-share:hover { background:rgba(224,173,47,.14); }
+.millionaire-share[hidden] { display:none; }
+.millionaire-share-note { min-height:0; margin:4px 0 0 !important; text-align:center; font-size:.85rem !important; }
+.millionaire-share-note:empty { margin:0 !important; }
+
 .millionaire-message {
   margin-top:6px;
   padding:4px;
@@ -364,6 +382,8 @@ game_genre: "Quiz"
   <div class="millionaire-options" id="millionaire-options" role="group" aria-label="Cevap seçenekleri" data-i18n-attr="aria-label:options"></div>
 
   <div class="millionaire-message" id="millionaire-message" role="status" aria-live="polite"></div>
+  <button class="millionaire-share" id="millionaire-share" type="button" data-i18n="share" hidden>Sonucu paylaş</button>
+  <p class="millionaire-share-note" id="millionaire-share-note" role="status" aria-live="polite"></p>
 
   <div class="millionaire-lifelines" role="group" aria-label="Jokerler" data-i18n-attr="aria-label:lifelines">
     <button class="millionaire-life" id="millionaire-fifty" type="button">%50 %50</button>
@@ -403,11 +423,14 @@ game_genre: "Quiz"
     <p>Klavyede <b>A–D</b> ya da <b>1–4</b> tuşlarıyla da cevap verebilirsiniz.</p>
     <h3>Rekor</h3>
     <p><b>Rekor</b>, bugüne kadar kazandığınız en yüksek ödüldür. Rekor ve oynanan oyun sayısı yalnızca bu cihazda saklanır.</p>
+    <h3>Paylaşma</h3>
+    <p>Oyun bitince <b>Sonucu paylaş</b> ile kazandığın ödülü bir arkadaşına gönderebilir ya da kopyalayabilirsin.</p>
   </div>
 </dialog>
 
 <script src="/game/assets/millionaire/millionaire-questions.js"></script>
 <script src="/assets/js/tool-i18n.js"></script>
+<script src="/assets/js/game-share.js"></script>
 <script>
 (() => {
   "use strict";
@@ -440,6 +463,10 @@ game_genre: "Quiz"
   const helpDialog = document.getElementById("millionaire-help-dialog");
   const helpBtn = document.getElementById("millionaire-help");
   const helpBody = helpDialog.querySelector(".mil-dialog-body");
+  const shareBtn = document.getElementById("millionaire-share");
+  const shareNote = document.getElementById("millionaire-share-note");
+  /* Prize steps won in the last finished game, for the share text. */
+  let lastLevel = 0;
 
   const I18N = {
     tr: {
@@ -461,7 +488,9 @@ game_genre: "Quiz"
       newBest: "Yeni rekor! Oynanan oyun: {played}",
       record: "Rekor: {prize} · Oynanan oyun: {played}",
       phoneSays: "Arkadaşınız {letter} şıkkını öneriyor: {answer}",
-      share: "%{n}",
+      votePct: "%{n}",
+      share: "Sonucu paylaş", shareCopied: "Sonuç kopyalandı. Yapıştırıp paylaşabilirsin.", shareFailed: "Sonuç kopyalanamadı.",
+      shareText: "💰 Milyoner: {p} ile ayrıldım\n✅ 10 sorudan {c} doğru\nSen kaçıncı soruya kadar gidersin? {u}",
       noBank: "Soru bankası yüklenemedi.", reload: "Sayfayı yenilemeyi deneyin.",
       loading: "Sorular yükleniyor…"
     },
@@ -484,7 +513,9 @@ game_genre: "Quiz"
       newBest: "New best! Games played: {played}",
       record: "Record: {prize} · Games played: {played}",
       phoneSays: "Your friend suggests {letter}: {answer}",
-      share: "{n}%",
+      votePct: "{n}%",
+      share: "Share result", shareCopied: "Result copied. Paste it anywhere to share.", shareFailed: "The result could not be copied.",
+      shareText: "💰 Millionaire: I left with {p}\n✅ {c} of 10 questions right\nHow far can you go? {u}",
       noBank: "Couldn't load the questions.", reload: "Try reloading the page.",
       loading: "Loading questions…",
       helpBody: `
@@ -503,7 +534,9 @@ game_genre: "Quiz"
         <h3>Keyboard</h3>
         <p>You can also answer with the <b>A–D</b> or <b>1–4</b> keys.</p>
         <h3>Record</h3>
-        <p>Your <b>record</b> is the highest prize you have won. The record and the number of games played are stored only on this device.</p>`
+        <p>Your <b>record</b> is the highest prize you have won. The record and the number of games played are stored only on this device.</p>
+        <h3>Sharing</h3>
+        <p>When the game ends, <b>Share result</b> sends your prize to a friend or copies it.</p>`
     }
   };
   /* The Turkish help text is the page's own markup. */
@@ -723,8 +756,17 @@ game_genre: "Quiz"
     nextPrizeEl.textContent = "";
     drawLadder();
     newBtn.classList.add("is-primary");
+    lastLevel = ladderEnd;
+    shareNote.textContent = "";
+    shareBtn.hidden = false;
     newBtn.focus();
   }
+
+  /* Only the prize and the number of right answers are shared, never a question. */
+  shareBtn.addEventListener("click", () => {
+    GameShare.share(t("shareText", { p: prizeFor(lastLevel), c: correctCount, u: GameShare.link() }),
+      shareNote, { copied: t("shareCopied"), failed: t("shareFailed") });
+  });
 
   function newGame() {
     if (!questionBank.length) {
@@ -746,6 +788,8 @@ game_genre: "Quiz"
     correctEl.textContent = "0";
     wrongEl.textContent = "0";
     newBtn.classList.remove("is-primary");
+    shareBtn.hidden = true;
+    shareNote.textContent = "";
     resetLifelines();
     showQuestion();
   }
@@ -935,7 +979,7 @@ game_genre: "Quiz"
     });
 
     const draw = () => available
-      .map(i => `${String.fromCharCode(65+i)}: ${t("share", { n: shares[i] })}`)
+      .map(i => `${String.fromCharCode(65+i)}: ${t("votePct", { n: shares[i] })}`)
       .join("   ");
     /* An unknown key is returned as it is, so "{text}" just carries the line. */
     setMessage([["{text}", () => ({ text: draw() })]]);

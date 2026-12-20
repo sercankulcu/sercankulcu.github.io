@@ -62,6 +62,10 @@ game_genre: "Casual"
 .connectfour-controls{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
 .connectfour-btn{min-height:46px;border:1px solid var(--global-border-color);border-radius:999px;background:transparent;color:var(--global-text-color);font-weight:800;cursor:pointer}
 .connectfour-btn.primary{border-color:transparent;background:var(--tool-primary);color:#fff}
+.connectfour-btn.share{grid-column:1/-1;min-height:44px}
+.connectfour-btn[hidden]{display:none}
+.connectfour-share-note{grid-column:1/-1;margin:0!important;text-align:center;font-size:.85rem!important}
+.connectfour-share-note:empty{display:none}
 .connectfour-btn:hover{background:rgba(127,127,127,.1)}
 .connectfour-btn.primary:hover{background:var(--tool-primary-hover)}
 .connectfour-btn.is-confirm{border-color:#c53030;color:#c53030}
@@ -101,7 +105,11 @@ game_genre: "Casual"
   .connectfour-controls{grid-area:ctrl;grid-template-columns:1fr;margin-top:0}
 }
 @media(max-width:650px){.connectfour-settings{grid-template-columns:1fr 1fr}}
-@media(max-width:450px){.connectfour-app{width:100%;margin:0 auto 1rem}.connectfour-status{font-size:.85rem}.connectfour-scorecard strong,.connectfour-roundcard strong{font-size:1.1rem}.connectfour-hints{margin-left:8px;margin-right:8px}}
+@media(max-width:450px){.connectfour-app{width:100%;margin:0 auto 1rem}.connectfour-status{font-size:.85rem}.connectfour-scorecard strong,.connectfour-roundcard strong{font-size:1.1rem}.connectfour-hints{margin-left:8px;margin-right:8px}
+  /* One row of buttons on phones, so Share result stays in view under the board */
+  .connectfour-header{margin-bottom:8px}.connectfour-scorebar{margin-bottom:6px}.connectfour-scorecard,.connectfour-roundcard{padding:7px 6px}
+  .connectfour-controls{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.connectfour-btn{flex:1 1 0;min-width:0;padding:0 4px;font-size:.84rem;line-height:1.15}
+  .connectfour-btn.share{order:1}#connectfour-reset{order:2}.connectfour-share-note{order:3;flex-basis:100%}}
 @media(prefers-reduced-motion:reduce){.connectfour-app *,.connectfour-app *::before,.connectfour-app *::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}}
 </style>
 
@@ -135,6 +143,8 @@ game_genre: "Casual"
   <div class="connectfour-controls">
     <button class="connectfour-btn primary" id="connectfour-new" type="button" data-i18n="newRound">New Round</button>
     <button class="connectfour-btn" id="connectfour-reset" type="button">Reset Match</button>
+    <button class="connectfour-btn share" id="connectfour-share" type="button" data-i18n="share" hidden>Share result</button>
+    <p class="connectfour-share-note" id="connectfour-share-note" role="status" aria-live="polite"></p>
   </div>
 </div>
 
@@ -156,6 +166,7 @@ game_genre: "Casual"
     <ul>
       <li>Tap a column or the dot above it.</li>
       <li>Keyboard: press 1–7 to drop a disc.</li>
+      <li>When a round ends, <b>Share result</b> sends it to a friend with a link to the game, or copies it.</li>
     </ul>
     <h3>Computer levels</h3>
     <div class="connectfour-difficulty">
@@ -167,6 +178,7 @@ game_genre: "Casual"
 </dialog>
 
 <script src="/assets/js/tool-i18n.js"></script>
+<script src="/assets/js/game-share.js"></script>
 <script>
 (() => {
 "use strict";
@@ -181,7 +193,11 @@ const I18N={
     turnYou:"{icon} YOUR TURN",turnCpu:"{icon} COMPUTER",turnRed:"{icon} RED TURN",turnYellow:"{icon} YELLOW TURN",
     draw:"DRAW",youWin:"YOU WIN!",cpuWins:"COMPUTER WINS",redWins:"RED WINS!",yellowWins:"YELLOW WINS!",
     slot:"Column {c}, row {r}, {s}",sRed:"red",sYellow:"yellow",sEmpty:"empty",drop:"Drop a disc in column {c}",
-    reset:"Reset Match",resetAgain:"Tap again to reset",mute:"Mute sound",unmute:"Enable sound"}),
+    reset:"Reset Match",resetAgain:"Tap again to reset",mute:"Mute sound",unmute:"Enable sound",
+    share:"Share result",shareCopied:"Result copied. Paste it anywhere to share.",shareFailed:"The result could not be copied.",
+    shareWin:"I beat the computer on {lvl} in {n} moves!",shareLoss:"The computer beat me this time on {lvl}.",shareDraw:"A draw: the board filled up.",
+    sharePvp:"{c} won in {n} moves.",
+    shareText:"🔴 Connect Four: {r}\nMatch: {a} {x} · {b} {y}\nYour move! {u}"}),
   tr:{title:"Dört Taş",settingsL:"Ayarlar",howTo:"Nasıl oynanır",close:"Kapat",round:"TUR",modeL:"Oyun modu",vsCpu:"Bilgisayarla",pvp:"İki oyuncu",
     diffL:"Zorluk",easy:"Kolay",medium:"Orta",hard:"Zor",colorL:"Rengin",red:"Kırmızı",yellow:"Sarı",startL:"Başlayan",
     random:"Rastgele",you:"Sen",computer:"Bilgisayar",pvpNote:"Zorluk ve renk yalnızca bilgisayara karşı oyunda geçerlidir.",
@@ -189,7 +205,11 @@ const I18N={
     turnYou:"{icon} SIRA SENDE",turnCpu:"{icon} BİLGİSAYAR OYNUYOR",turnRed:"{icon} SIRA KIRMIZIDA",turnYellow:"{icon} SIRA SARIDA",
     draw:"BERABERE",youWin:"KAZANDIN!",cpuWins:"BİLGİSAYAR KAZANDI",redWins:"KIRMIZI KAZANDI!",yellowWins:"SARI KAZANDI!",
     slot:"Sütun {c}, satır {r}, {s}",sRed:"kırmızı",sYellow:"sarı",sEmpty:"boş",drop:"{c}. sütuna taş bırak",
-    reset:"Maçı sıfırla",resetAgain:"Sıfırlamak için tekrar dokun",mute:"Sesi kapat",unmute:"Sesi aç",help:`
+    reset:"Maçı sıfırla",resetAgain:"Sıfırlamak için tekrar dokun",mute:"Sesi kapat",unmute:"Sesi aç",
+    share:"Sonucu paylaş",shareCopied:"Sonuç kopyalandı. Yapıştırıp paylaşabilirsin.",shareFailed:"Sonuç kopyalanamadı.",
+    shareWin:"Bilgisayarı {lvl} seviyede {n} hamlede yendim!",shareLoss:"Bu sefer {lvl} seviyede bilgisayar kazandı.",shareDraw:"Berabere bitti, tahtada yer kalmadı.",
+    sharePvp:"{c} {n} hamlede kazandı.",
+    shareText:"🔴 Dört Taş: {r}\nMaç: {a} {x} · {b} {y}\nHamle sende! {u}",help:`
     <p>Rakibinden önce dört taşı bir sıraya diz.</p>
     <h3>Kurallar</h3>
     <p>Oyuncular sırayla yedi sütundan birine taş bırakır. Dört taşı yatay, dikey ya da çapraz olarak ilk dizen oyuncu kazanır.</p>
@@ -202,6 +222,7 @@ const I18N={
     <ul>
       <li>Bir sütuna ya da üstündeki noktaya dokun.</li>
       <li>Klavye: taş bırakmak için 1–7 tuşlarına bas.</li>
+      <li>Tur bitince <b>Sonucu paylaş</b> ile sonucu oyunun bağlantısıyla bir arkadaşına gönderebilir ya da kopyalayabilirsin.</li>
     </ul>
     <h3>Bilgisayar seviyeleri</h3>
     <div class="connectfour-difficulty">
@@ -247,8 +268,17 @@ function updateStatus(key=null,cls=null){statusEl.className="connectfour-status"
 function animateDisc(row,col,p){const slot=boardEl.children[row*COLS+col];slot.innerHTML="";const d=document.createElement("span");d.className=`connectfour-disc ${colorName(p)} drop`;slot.appendChild(d)}
 /* A move animates for 420 ms; New Round or a settings change during that wait
    used to let the old move finish on the new board and flip whose turn it is. */
-async function playMove(col,p){if(gameOver||busy)return false;const row=firstOpenRow(board,col);if(row<0)return false;busy=true;const g=roundGen;board[row][col]=p;animateDisc(row,col,p);tone(p===RED?340:440,.045,.02);await new Promise(r=>setTimeout(r,420));if(g!==roundGen)return false;const win=checkWin(board,p);if(win){finishWin(p,win);busy=false;return true}if(isDraw(board)){gameOver=true;updateStatus("draw","win");busy=false;return true}currentPlayer=other(p);busy=false;render();updateStatus();return true}
-function finishWin(p,cells){gameOver=true;cells.forEach(([r,c])=>{const d=boardEl.children[r*COLS+c].querySelector(".connectfour-disc");if(d)d.classList.add("winning")});if(mode==="cpu"){if(p===humanPiece)leftScore++;else rightScore++;updateStatus(p===humanPiece?"youWin":"cpuWins","win")}else{if(p===RED)leftScore++;else rightScore++;updateStatus(p===RED?"redWins":"yellowWins","win")}updateScores();winTone()}
+async function playMove(col,p){if(gameOver||busy)return false;const row=firstOpenRow(board,col);if(row<0)return false;busy=true;const g=roundGen;board[row][col]=p;animateDisc(row,col,p);tone(p===RED?340:440,.045,.02);await new Promise(r=>setTimeout(r,420));if(g!==roundGen)return false;const win=checkWin(board,p);if(win){finishWin(p,win);busy=false;return true}if(isDraw(board)){gameOver=true;updateStatus("draw","win");showShare({k:"shareDraw"});busy=false;return true}currentPlayer=other(p);busy=false;render();updateStatus();return true}
+function finishWin(p,cells){gameOver=true;cells.forEach(([r,c])=>{const d=boardEl.children[r*COLS+c].querySelector(".connectfour-disc");if(d)d.classList.add("winning")});if(mode==="cpu"){if(p===humanPiece)leftScore++;else rightScore++;updateStatus(p===humanPiece?"youWin":"cpuWins","win")}else{if(p===RED)leftScore++;else rightScore++;updateStatus(p===RED?"redWins":"yellowWins","win")}updateScores();winTone();
+  const n=board.reduce((s,row)=>s+row.filter(x=>x===p).length,0);
+  showShare(mode==="cpu"?{k:p===humanPiece?"shareWin":"shareLoss",n}:{k:"sharePvp",n,c:p===RED?"red":"yellow"})}
+/* Share: the last round's result with a link to the game */
+const shareBtn=document.getElementById("connectfour-share"),shareNote=document.getElementById("connectfour-share-note");let lastResult=null;
+function showShare(r){lastResult=r;shareNote.textContent="";shareBtn.hidden=!r}
+shareBtn.addEventListener("click",()=>{if(!lastResult)return;const opt=difficultyEl.options[difficultyEl.selectedIndex];let lvl=opt?opt.textContent.trim():difficulty;if(i18n.lang==="tr")lvl=lvl.toLocaleLowerCase("tr");
+  const r=i18n.t(lastResult.k,{lvl,n:lastResult.n,c:lastResult.c?i18n.t(lastResult.c):""});const cpu=mode==="cpu";
+  const text=i18n.t("shareText",{r,a:i18n.t(cpu?"you":"red"),x:leftScore,b:i18n.t(cpu?"computer":"yellow"),y:rightScore,u:GameShare.link()});
+  GameShare.share(text,shareNote,{copied:i18n.t("shareCopied"),failed:i18n.t("shareFailed")})});
 function humanMove(col){if(gameOver||busy||mode==="cpu"&&currentPlayer!==humanPiece)return;const p=currentPlayer;playMove(col,p).then(ok=>{if(ok&&mode==="cpu"&&!gameOver&&currentPlayer===aiPiece)setTimeout(aiMove,260)})}
 function findImmediate(b,p){for(const c of legalMoves(b)){const r=firstOpenRow(b,c);b[r][c]=p;const w=winAt(b,r,c,p);b[r][c]=EMPTY;if(w)return c}return null}
 function mediumMove(){let c=findImmediate(board,aiPiece);if(c!==null)return c;c=findImmediate(board,humanPiece);if(c!==null)return c;const priority=[3,2,4,1,5,0,6].filter(x=>legalMoves(board).includes(x));return priority[Math.floor(Math.random()*Math.min(priority.length,3))]}
@@ -261,7 +291,7 @@ function hardMove(){const win=findImmediate(board,aiPiece);if(win!==null)return 
 function aiMove(){if(gameOver||busy||mode!=="cpu"||currentPlayer!==aiPiece)return;const moves=legalMoves(board);if(!moves.length)return;const col=difficulty==="easy"?moves[Math.floor(Math.random()*moves.length)]:difficulty==="medium"?mediumMove():hardMove();playMove(col,aiPiece)}
 function resolveStarter(){const v=starterEl.value;if(mode==="pvp")return v==="random"?(Math.random()<.5?RED:YELLOW):v==="computer"?YELLOW:RED;if(v==="random")return Math.random()<.5?humanPiece:aiPiece;return v==="computer"?aiPiece:humanPiece}
 function syncControls(){const pvp=modeEl.value==="pvp";difficultyEl.disabled=pvp;colorEl.disabled=pvp;document.getElementById("connectfour-pvp-note").hidden=!pvp;starterEl.options[0].text=i18n.t(pvp?"red":"you");starterEl.options[1].text=i18n.t(pvp?"yellow":"computer")}
-function newRound(){roundGen++;syncControls();board=emptyBoard();gameOver=false;busy=false;mode=modeEl.value;difficulty=difficultyEl.value;humanPiece=colorEl.value==="red"?RED:YELLOW;aiPiece=other(humanPiece);currentPlayer=resolveStarter();setSideLabels();render();updateScores();updateStatus();if(mode==="cpu"&&currentPlayer===aiPiece)setTimeout(aiMove,350)}
+function newRound(){roundGen++;showShare(null);syncControls();board=emptyBoard();gameOver=false;busy=false;mode=modeEl.value;difficulty=difficultyEl.value;humanPiece=colorEl.value==="red"?RED:YELLOW;aiPiece=other(humanPiece);currentPlayer=resolveStarter();setSideLabels();render();updateScores();updateStatus();if(mode==="cpu"&&currentPlayer===aiPiece)setTimeout(aiMove,350)}
 function setSideLabels(){leftLabel.textContent=i18n.t(mode==="cpu"?"youL":"redL");rightLabel.textContent=i18n.t(mode==="cpu"?"cpuL":"yellowL")}
 function resetMatch(){clearTimeout(_winToneTimer);disarmReset();round=1;leftScore=0;rightScore=0;newRound()}
 function updateScores(){leftScoreEl.textContent=String(leftScore);rightScoreEl.textContent=String(rightScore);roundEl.textContent=String(round)}

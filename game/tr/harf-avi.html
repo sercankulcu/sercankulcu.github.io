@@ -108,6 +108,9 @@ game_genre: "Word game"
 .bg-over-card strong{font-size:1.2rem}
 .bg-over-card .bg-record{margin:-8px 0 18px;opacity:1;font-weight:800;color:var(--global-link-text-color)}
 .bg-over-card .bg-record:empty{display:none}
+.bg-over-card .bg-share{display:block;width:100%;margin-top:10px;padding:12px;background:transparent}
+.bg-over-card .bg-share-note{min-height:1.2em;margin:8px 0 0;font-size:.85rem;opacity:1}
+.bg-over-card .bg-share-note:empty{display:none}
 .bg-reset{min-height:44px;padding:0;border:0;background:none;color:var(--global-link-text-color);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
 .bg-reset:focus-visible{outline:3px solid var(--global-link-color);outline-offset:2px}
 .bg-dialog{width:min(560px,calc(100vw - 24px));max-height:min(80vh,720px);padding:0;border:1px solid var(--global-border-color);border-radius:16px;background:var(--global-bg-color);color:var(--global-text-color);box-shadow:0 20px 60px rgba(0,0,0,.25)}
@@ -175,6 +178,8 @@ game_genre: "Word game"
     <p><span data-i18n="totalL">Toplam puan:</span> <strong id="bg-final-score">0</strong><br><span data-i18n="foundL">Bulunan kelime:</span> <strong id="bg-final-count">0</strong></p>
     <p class="bg-record" id="bg-record" aria-live="polite"></p>
     <button class="bg-btn primary" id="bg-play-again" type="button" style="width:100%;padding:12px" data-i18n="again">Tekrar Oyna</button>
+    <button class="bg-btn bg-share" id="bg-share" type="button" data-i18n="share">Sonucu paylaş</button>
+    <p class="bg-share-note" id="bg-share-note" role="status" aria-live="polite"></p>
   </div>
 </div>
 
@@ -192,6 +197,7 @@ game_genre: "Word game"
       <li>Aynı harf kutusu bir kelimede yalnızca bir kez kullanılır; seçilen son harfe yeniden dokunmak onu geri alır.</li>
       <li>Dokunmatik ekranda sürükleyerek kurduğun kelime parmağını kaldırınca eklenir; öteki durumlarda kelimeyi <b>Ekle</b> ile gönder.</li>
       <li>Aynı kelime bir oyunda yalnızca bir kez puan getirir.</li>
+      <li>Süre dolunca <b>Sonucu paylaş</b> ile puanını bir arkadaşına gönderebilir ya da kopyalayabilirsin.</li>
     </ul>
 
     <h3>Puanlama</h3>
@@ -210,6 +216,7 @@ game_genre: "Word game"
   </div>
 </dialog>
 <script src="/assets/js/tool-i18n.js"></script>
+<script src="/assets/js/game-share.js"></script>
 <script>
 (() => {
 "use strict";
@@ -239,7 +246,11 @@ const I18N = {
     newWords: "Yeni kelime rekoru!",
     recLine: "Rekor: {s} puan, {w} kelime · {p}. oyun",
     confirmNew: "Yeni oyun başlarsa {s} puan ve {w} kelime silinecek. Devam etmek istiyor musun?",
-    confirmReset: "Bu cihazdaki Harf Avı rekorları silinsin mi?"
+    confirmReset: "Bu cihazdaki Harf Avı rekorları silinsin mi?",
+    share: "Sonucu paylaş",
+    shareCopied: "Sonuç kopyalandı. Yapıştırıp paylaşabilirsin.",
+    shareFailed: "Sonuç kopyalanamadı.",
+    shareText: "🔤 Harf Avı: 3 dakikada {w} kelime, {s} puan\n🏆 Rekorum: {b} puan\nSen kaç kelime bulursun? {u}"
   }),
   en: {
     gameTitle: "Boggle",
@@ -264,12 +275,17 @@ const I18N = {
     recLine: "Best: {s} {pu}, {w} {wu} · game {p}",
     confirmNew: "Starting a new game will throw away {s} {pu} and {w} {wu}. Continue?",
     confirmReset: "Delete the Boggle records on this device?",
+    share: "Share result",
+    shareCopied: "Result copied. Paste it anywhere to share.",
+    shareFailed: "The result could not be copied.",
+    shareText: "🔤 Boggle: {w} {wu} and {s} {pu} in 3 minutes\n🏆 My best score: {b}\nHow many words can you find? {u}",
     help: '<p>Find as many <b>Turkish</b> words as you can in the 4×4 letter grid within three minutes.</p>'
       + '<h3>How to play</h3><ul>'
       + '<li>Build words of at least 3 letters from neighbouring letters (side by side or diagonal): drag across them or tap them one by one.</li>'
       + '<li>Each letter box can be used only once in a word; tapping the last letter again takes it back.</li>'
       + '<li>On a touch screen a dragged word is added when you lift your finger; otherwise send it with <b>Add</b>.</li>'
-      + '<li>A word scores only once per game.</li></ul>'
+      + '<li>A word scores only once per game.</li>'
+      + '<li>When time is up, <b>Share result</b> sends your score to a friend or copies it.</li></ul>'
       + '<h3>Turkish letters</h3><ul>'
       + '<li>The words are Turkish, so the grid also has Ç, Ğ, I, İ, Ö, Ş and Ü. Dotless I and dotted İ are two different letters, as are C/Ç, G/Ğ, O/Ö, S/Ş and U/Ü.</li>'
       + '<li>On a non-Turkish keyboard, i types İ and Shift+I types I; tap the grid for the other special letters.</li></ul>'
@@ -306,6 +322,8 @@ const overlay = document.getElementById("bg-overlay");
 const playAgain = document.getElementById("bg-play-again");
 const newBtn = document.getElementById("bg-new-btn");
 const helpDialog = document.getElementById("bg-help-dialog");
+const shareBtn = document.getElementById("bg-share");
+const shareNote = document.getElementById("bg-share-note");
 
 /* Records live on this device only; blocked storage simply means no records. */
 const STATS_KEY = "pz:boggle" + ":stats";
@@ -517,6 +535,7 @@ function endGame() {
   document.getElementById("bg-final-score").textContent = totalScore;
   document.getElementById("bg-final-count").textContent = foundWords.size;
   recordGame();
+  shareNote.textContent = "";
   overlay.classList.add("open");
   app.inert = true;
   playAgain.focus();
@@ -681,6 +700,11 @@ newBtn.addEventListener("click", () => {
   newGame();
 });
 playAgain.addEventListener("click", newGame);
+/* The share text gives the counts only, never the words found. */
+shareBtn.addEventListener("click", () => {
+  const text = t("shareText", Object.assign(units(totalScore, foundWords.size), { b: stats.best, u: GameShare.link() }));
+  GameShare.share(text, shareNote, { copied: t("shareCopied"), failed: t("shareFailed") });
+});
 /* The help body is rewritten on a language switch, so its reset button is reached by delegation. */
 helpDialog.addEventListener("click", e => {
   if (!e.target.closest || !e.target.closest("#bg-reset")) return;

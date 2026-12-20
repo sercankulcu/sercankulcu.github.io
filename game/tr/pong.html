@@ -40,6 +40,10 @@ hreflang: {en: "/game/pong/", tr: "/game/tr/pong/"}
 .pong-overlay .pong-start-btn:hover{opacity:.88}
 .pong-overlay p.pong-record{opacity:1;color:#e6e6e6;font-size:.8rem;font-weight:700;padding:0 12px}
 .pong-overlay p.pong-record:empty{display:none}
+.pong-overlay .pong-share{min-height:44px;margin-top:-6px;padding:10px 28px;border:1px solid rgba(255,255,255,.75);border-radius:12px;background:transparent;color:#fff;font:inherit;font-size:.9rem;font-weight:750;cursor:pointer}
+.pong-overlay .pong-share:hover{background:rgba(255,255,255,.12)}
+.pong-overlay .pong-share:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.pong-overlay p.pong-share-note{margin-top:-8px;opacity:1;color:#e6e6e6;font-size:.8rem;padding:0 12px}
 .pong-reset{min-height:44px;padding:0;border:0;background:none;color:var(--global-link-text-color);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
 .pong-controls-bar{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
 .pong-ctrl-btn{min-height:44px;padding:9px 6px;border:1px solid var(--global-border-color);border-radius:999px;background:rgba(127,127,127,.04);color:var(--global-text-color);font-size:.78rem;font-weight:700;transition:background .15s}
@@ -148,12 +152,14 @@ hreflang: {en: "/game/pong/", tr: "/game/tr/pong/"}
     <h3 data-i18n="h_notes">Notlar</h3>
     <ul>
       <li data-i18n="h_pause">Sekme değiştirdiğinde ya da bu yardımı açtığında oyun duraklar.</li>
+      <li data-i18n="h_share">Oyun bitince Sonucu paylaş ile skoru bir arkadaşına gönderebilir ya da kopyalayabilirsin.</li>
       <li><span data-i18n="h_records">Oyun bitince her zorluktaki galibiyetlerin ve en uzun rallin (tek bir sayı boyunca yapılan raket vuruşu) yalnızca bu cihaza kaydedilir.</span> <button class="pong-reset" id="pong-reset" type="button" data-i18n="reset">Rekorları sıfırla</button></li>
     </ul>
   </div>
 </dialog>
 
 <script src="/assets/js/tool-i18n.js"></script>
+<script src="/assets/js/game-share.js"></script>
 <script>
 (() => {
 "use strict";
@@ -209,7 +215,10 @@ const I18N = {
     h_controls: "Controls",
     h_ctrl: `<li>Mouse: move it over the court.</li><li>Touch: drag or tap on the court.</li><li>Keyboard: W / S or ↑ / ↓.</li><li>P pauses and resumes; ↺ starts a new game.</li>`,
     h_notes: "Notes", h_pause: "The game pauses when you switch tabs or open this help.",
-    h_records: "When a game ends, your wins at each difficulty and your longest rally (paddle hits in a single point) are saved on this device only."
+    h_records: "When a game ends, your wins at each difficulty and your longest rally (paddle hits in a single point) are saved on this device only.",
+    h_share: "When a game ends, Share result sends the score to a friend or copies it.",
+    share: "Share result", shareCopied: "Result copied. Paste it anywhere to share.", shareFailed: "The result could not be copied.",
+    shareText: "🏓 Pong: {a}–{b} against the computer ({d})\n🔁 Longest rally: {r} hits\nCan you beat the computer? {u}"
   },
   tr: {
     title: "Pong", newGame: "Yeni oyun", help: "Nasıl oynanır", close: "Kapat", player: "Sen", computer: "Bilgisayar",
@@ -227,7 +236,10 @@ const I18N = {
     h_controls: "Kontroller",
     h_ctrl: `<li>Fare: sahanın üzerinde gezdir.</li><li>Dokunmatik: sahada sürükle ya da dokun.</li><li>Klavye: W / S ya da ↑ / ↓.</li><li>P duraklatır ve devam ettirir; ↺ yeni oyun başlatır.</li>`,
     h_notes: "Notlar", h_pause: "Sekme değiştirdiğinde ya da bu yardımı açtığında oyun duraklar.",
-    h_records: "Oyun bitince her zorluktaki galibiyetlerin ve en uzun rallin (tek bir sayı boyunca yapılan raket vuruşu) yalnızca bu cihaza kaydedilir."
+    h_records: "Oyun bitince her zorluktaki galibiyetlerin ve en uzun rallin (tek bir sayı boyunca yapılan raket vuruşu) yalnızca bu cihaza kaydedilir.",
+    h_share: "Oyun bitince Sonucu paylaş ile skoru bir arkadaşına gönderebilir ya da kopyalayabilirsin.",
+    share: "Sonucu paylaş", shareCopied: "Sonuç kopyalandı. Yapıştırıp paylaşabilirsin.", shareFailed: "Sonuç kopyalanamadı.",
+    shareText: "🏓 Pong: bilgisayara karşı {a}–{b} ({d})\n🔁 En uzun ralli: {r} vuruş\nBilgisayarı sen yenebilir misin? {u}"
   }
 };
 let LANG = window.ToolI18n ? ToolI18n.current() : "en";
@@ -409,9 +421,16 @@ function gameOver(winner) {
   const newRally = gameRally > stats.bestRally;
   if (newRally) stats.bestRally = gameRally;
   saveStats();
-  lastOver = { winner, newRally, rally: gameRally, a: scores[0], b: scores[1] };
+  lastOver = { winner, newRally, rally: gameRally, a: scores[0], b: scores[1], diff: gameDiff };
   renderOverlay("over").focus();
   setStatus(winner === 0 ? "youWinStatus" : "aiWinStatus", winner === 0 ? { a: scores[0], b: scores[1] } : { a: scores[1], b: scores[0] });
+}
+
+/* Share: the phone share sheet where there is one, otherwise copy the text */
+function shareResult() {
+  const o = lastOver;
+  const text = T("shareText", { a: o.a, b: o.b, d: T("d" + o.diff), r: o.rally, u: GameShare.link() });
+  GameShare.share(text, document.getElementById("pong-share-note"), { copied: T("shareCopied"), failed: T("shareFailed") });
 }
 
 /* Builds the court overlay (idle / over / paused) in the current language; returns its button. */
@@ -424,8 +443,11 @@ function renderOverlay(mode) {
     <h2>${o.winner === 0 ? T("youWin") : T("aiWin")}</h2>
     <p>${T("finalScore")} <strong>${o.a} – ${o.b}</strong></p>
     <button class="pong-start-btn" type="button">${T("again")}</button>
+    <button class="pong-share" id="pong-share" type="button" data-i18n="share">${T("share")}</button>
+    <p class="pong-share-note" id="pong-share-note" role="status" aria-live="polite"></p>
     <p class="pong-record" id="pong-record">${o.newRally ? T("newRally", { n: o.rally }) : recordText()}</p>
   `;
+    ov.querySelector("#pong-share").addEventListener("click", shareResult);
   } else if (mode === "paused") {
     ov.innerHTML = `<h2>${T("pausedTitle")}</h2><p>${T("score")} ${scores[0]} – ${scores[1]}</p><button class="pong-start-btn" type="button">${T("resume")}</button>`;
   } else {

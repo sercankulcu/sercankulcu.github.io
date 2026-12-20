@@ -79,6 +79,9 @@ game_genre: "Puzzle"
 .sp-btn{flex:1;padding:11px;border:1px solid var(--global-border-color);border-radius:999px;background:rgba(127,127,127,.04);color:var(--global-text-color);font-size:.85rem;font-weight:800;transition:background .15s}
 .sp-btn.primary{background:var(--tool-primary);color:#fff;border-color:var(--tool-primary)}
 .sp-btn:hover{opacity:.82}
+.sp-btn[hidden]{display:none}
+.sp-share-note{min-height:1.2em;margin:6px 0 0;font-size:.85rem;text-align:center}
+.sp-share-note:empty{display:none}
 .sp-won{
   text-align:center;padding:16px;margin-top:14px;
   border:1px solid var(--global-border-color);border-radius:14px;
@@ -132,7 +135,9 @@ game_genre: "Puzzle"
 
   <div class="sp-controls">
     <button class="sp-btn primary" id="sp-new-btn" type="button" data-i18n="newGame">Yeni Oyun</button>
+    <button class="sp-btn" id="sp-share-btn" type="button" data-i18n="share" hidden>Sonucu paylaş</button>
   </div>
+  <p class="sp-share-note" id="sp-share-note" role="status" aria-live="polite"></p>
 </div>
 
 <dialog class="sp-dialog" id="sp-help-dialog" aria-labelledby="sp-help-title">
@@ -148,6 +153,7 @@ game_genre: "Puzzle"
       <li>Boş hücreye komşu bir karoya dokunarak onu boşluğa kaydır.</li>
       <li>Bütün sayılar sırasıyla yerine oturunca bulmaca çözülür.</li>
     </ol>
+    <p>Bulmacayı çözünce <b>Sonucu paylaş</b> ile hamle sayını ve süreni bir arkadaşına gönderebilir ya da kopyalayabilirsin.</p>
     <h3>Kontroller</h3>
     <ul>
       <li>Dokunma ya da fare: boş hücreye komşu bir karoya dokun.</li>
@@ -163,6 +169,7 @@ game_genre: "Puzzle"
 </dialog>
 
 <script src="/assets/js/tool-i18n.js"></script>
+<script src="/assets/js/game-share.js"></script>
 <script>
 (() => {
 "use strict";
@@ -172,6 +179,8 @@ const I18N = { tr: {}, en: {
   board: "Sliding puzzle board", newGame: "New game",
   tileLabel: "{v}, row {r}, column {c}", inPlace: ", in place", notMovable: ", cannot move now",
   won: "🎉 Solved in {moves} moves and {time}.", newBest: " New best!",
+  share: "Share result", shareCopied: "Result copied. Paste it anywhere to share.", shareFailed: "The result could not be copied.",
+  shareText: "🧩 Sliding Puzzle: solved in {moves} moves, {time}\n🔢 Board {n} × {n}\nCan you do it in fewer moves? {u}",
   help: `
     <p>Slide the shuffled tiles into order starting from 1; the empty cell must end up in the bottom-right corner.</p>
     <h3>How to play</h3>
@@ -180,6 +189,7 @@ const I18N = { tr: {}, en: {
       <li>Tap a tile next to the empty cell to slide it into the gap.</li>
       <li>The puzzle is solved when every number is in order.</li>
     </ol>
+    <p>When you solve it, <b>Share result</b> sends your moves and time to a friend or copies them.</p>
     <h3>Controls</h3>
     <ul>
       <li>Touch or mouse: tap a tile next to the empty cell.</li>
@@ -199,7 +209,9 @@ document.querySelectorAll("[data-i18n-attr]").forEach(el => el.dataset.i18nAttr.
 }));
 Object.assign(I18N.tr, {
   tileLabel: "{v}, satır {r}, sütun {c}", inPlace: ", yerinde", notMovable: ", şu an kaydırılamaz",
-  won: "🎉 Tebrikler! {moves} hamlede, {time} sürede çözdün.", newBest: " Yeni rekor!"
+  won: "🎉 Tebrikler! {moves} hamlede, {time} sürede çözdün.", newBest: " Yeni rekor!",
+  share: "Sonucu paylaş", shareCopied: "Sonuç kopyalandı. Yapıştırıp paylaşabilirsin.", shareFailed: "Sonuç kopyalanamadı.",
+  shareText: "🧩 Kaydırmalı Bulmaca: {moves} hamlede, {time} sürede çözdüm\n🔢 Tahta {n} × {n}\nSen kaç hamlede çözersin? {u}"
 });
 let i18n = null;
 let wonMsg = null;
@@ -237,6 +249,8 @@ const movesEl = document.getElementById("sp-moves");
 const timeEl = document.getElementById("sp-time");
 const bestEl = document.getElementById("sp-best");
 const wonEl = document.getElementById("sp-won");
+const shareBtn = document.getElementById("sp-share-btn");
+const shareNote = document.getElementById("sp-share-note");
 
 function fmt(s) { return `${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`; }
 
@@ -393,9 +407,14 @@ function tryMove(idx) {
     const record = b === null || seconds < b;
     if (record) { saveBest(seconds); renderBest(); }
     /* Written rather than merely unhidden, so assistive tech announces it. */
-    wonMsg = { moves, time: fmt(seconds), record };
+    wonMsg = { moves, time: fmt(seconds), record, n: N };
     renderWon();
     wonEl.classList.add("is-visible");
+    shareNote.textContent = "";
+    shareBtn.hidden = false;
+    /* On a phone the board fills the screen; bring the message and buttons into view. */
+    const bottom = shareBtn.getBoundingClientRect().bottom;
+    if (bottom > window.innerHeight) window.scrollBy(0, bottom - window.innerHeight + 12);
   }
 }
 
@@ -409,6 +428,8 @@ function newGame() {
   movesEl.textContent = "0";
   wonEl.textContent = "";
   wonEl.classList.remove("is-visible");
+  shareBtn.hidden = true;
+  shareNote.textContent = "";
   shuffle();
   render();
   resetTimer();
@@ -430,6 +451,11 @@ window.addEventListener("keydown", e => {
 });
 
 document.getElementById("sp-new-btn").addEventListener("click", newGame);
+shareBtn.addEventListener("click", () => {
+  if (!wonMsg) return;
+  GameShare.share(T("shareText", { moves: wonMsg.moves, time: wonMsg.time, n: wonMsg.n, u: GameShare.link() }),
+    shareNote, { copied: T("shareCopied"), failed: T("shareFailed") });
+});
 
 const helpDialog = document.getElementById("sp-help-dialog");
 document.getElementById("sp-help").addEventListener("click", () => {

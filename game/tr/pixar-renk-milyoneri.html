@@ -124,6 +124,9 @@ game_genre: "Quiz"
 .pm-modal p{color:var(--global-text-color);line-height:1.55}
 .pm-dialog-body p{margin:.3em 0 .6em}
 .pm-primary{border:0;border-radius:14px;background:var(--pm-gold);color:#1b1200;padding:13px 22px;font-weight:800}
+.pm-share{display:block;min-height:44px;margin:10px auto 0;padding:10px 22px;border:2px solid var(--pm-gold);border-radius:14px;background:transparent;color:var(--global-text-color);font:inherit;font-weight:800;cursor:pointer}
+.pm-share:hover{background:rgba(224,173,47,.14)}
+.pm-modal p.pm-share-note{min-height:1.2em;margin:8px 0 0;font-size:.85rem;line-height:1.3}
 .pm-audience-bars{display:flex;align-items:flex-end;justify-content:center;gap:18px;height:170px;margin:20px 0 10px}
 .pm-bar-wrap{width:55px}.pm-bar{background:var(--pm-gold);border-radius:8px 8px 0 0;min-height:5px}.pm-bar-label{margin-top:6px;font-weight:700}
 
@@ -226,6 +229,7 @@ game_genre: "Quiz"
     <h3 data-pm-i18n="hKeys">Klavye</h3>
     <p data-pm-i18n="keys"></p>
     <p data-pm-i18n="records"></p>
+    <p data-pm-i18n="shareHelp"></p>
   </div>
 </dialog>
 
@@ -242,11 +246,14 @@ game_genre: "Quiz"
       <h2 id="endTitle" data-i18n="gameOver">🎬 Oyun Bitti</h2>
       <p id="endText"></p>
       <button class="pm-primary" id="restartBtn" type="button">TEKRAR OYNA</button>
+      <button class="pm-share" id="pm-share" type="button" data-i18n="share">Sonucu paylaş</button>
+      <p class="pm-share-note" id="pm-share-note" role="status" aria-live="polite"></p>
     </div>
   </div>
 </div>
 
 <script src="/assets/js/tool-i18n.js"></script>
+<script src="/assets/js/game-share.js"></script>
 <script>
 (() => {
 "use strict";
@@ -290,8 +297,8 @@ const letters=["A","B","C","D"];
 let questions=[],index=0,locked=false,fiftyUsed=false,audienceUsed=false,skipUsed=false,jokerRights=3,timerId=null,timeLeft=20,paused=false,lang="tr",shared=null;
 
 const TABLE={
-tr:{aJoker:"Joker",aAnswers:"Cevaplar",aLadder:"Ödül basamakları",title:"Pixar Renk Milyoneri",subtitle:"31 Pixar filmi · 20 saniye · aynı film tekrarlanmaz",question:"Bu renkler hangi Pixar filminden?",q:"Soru",joker:"🎟️ Joker",audience:"👥 Seyirci",skip:"⏭ Geç",correct:"Doğru cevap!",correctAnswer:"Doğru cevap",timeUp:"Süre doldu!",skipped:"Soru geçildi.",gameOver:"🎬 Oyun Bitti",win:"🏆 Milyonluk Pixar Uzmanı!",guaranteed:"Bu turdaki garanti kazancın",reached:"Ulaştığın soru",congrats:"Tebrikler! 15 sorunun tamamını geçtin ve <strong>1.000.000</strong> puana ulaştın.",audienceTitle:"👥 Seyirciye Sor",continue:"DEVAM ET",restart:"TEKRAR OYNA",start:"OYUNA BAŞLA",intro1:"Pixar'ın uzun metrajlı filmlerinden seçilen <strong>15 farklı filmi</strong> renklerinden tanı ve <strong>1.000.000</strong> puana ulaş. Aynı film bir oyunda iki kez gelmez.",intro2:"Her soru için <strong>20 saniyen</strong> var. Toplam <strong>3 joker hakkın</strong> var: 50:50, Seyirci ve Soruyu Geç.",helpTitle:"Nasıl oynanır",helpClose:"Kapat",hJokers:"Jokerler",jokers:`<li><b>50:50:</b> İki yanlış şıkkı kaldırır.</li><li><b>Seyirci:</b> Seyircinin kalan şıklara verdiği oyları yüzde olarak gösterir; bu pencere açıkken süre durur.</li><li><b>Geç:</b> Soruyu atlar. Son soruyu geçersen büyük ödülü kazanamazsın.</li>`,hSafe:"Garanti basamakları",safe:"5. ve 10. soru garanti basamağıdır: yanlış cevapta ya da süre dolduğunda en son geçtiğin garanti puanı kazanırsın.",hKeys:"Klavye",keys:"<b>A–D</b> ya da <b>1–4</b> tuşlarıyla cevap verebilirsin. Bu pencere açıkken de süre işlemeye devam eder.",record:"Rekor",points:"puan",newBest:"Yeni rekor!",played:"Oynanan oyun",bestReached:"En ileri soru",records:"<b>Rekor</b>, kazandığın en yüksek ödüldür. Rekorlar ve oynanan oyun sayısı yalnızca bu cihazda saklanır."},
-en:{aJoker:"Lifelines",aAnswers:"Answers",aLadder:"Prize ladder",title:"Pixar Color Millionaire",subtitle:"31 Pixar films · 20 seconds · no repeats",question:"Which Pixar movie are these colors from?",q:"Question",joker:"🎟️ Lifelines",audience:"👥 Audience",skip:"⏭ Skip",correct:"Correct!",correctAnswer:"Correct answer",timeUp:"Time's up!",skipped:"Question skipped.",gameOver:"🎬 Game Over",win:"🏆 Pixar Millionaire!",guaranteed:"Your guaranteed prize",reached:"Question reached",congrats:"Congratulations! You answered all 15 questions and reached <strong>1,000,000</strong> points.",audienceTitle:"👥 Ask the Audience",continue:"CONTINUE",restart:"PLAY AGAIN",start:"START GAME",intro1:"Identify <strong>15 different Pixar feature films</strong> from their color palettes and reach <strong>1,000,000</strong> points. No movie repeats in the same game.",intro2:"You have <strong>20 seconds</strong> per question and <strong>3 lifelines</strong>: 50:50, Ask the Audience and Skip.",helpTitle:"How to play",helpClose:"Close",hJokers:"Lifelines",jokers:`<li><b>50:50:</b> Removes two wrong options.</li><li><b>Audience:</b> Shows how the audience voted on the remaining options; the clock stops while this panel is open.</li><li><b>Skip:</b> Skips the question. Skipping the last question doesn't win you the top prize.</li>`,hSafe:"Safe havens",safe:"Questions 5 and 10 are safe havens: after a wrong answer or when time runs out you keep the last safe amount you passed.",hKeys:"Keyboard",keys:"Answer with <b>A–D</b> or <b>1–4</b>. The clock keeps running while this window is open.",record:"Record",points:"points",newBest:"New best!",played:"Games played",bestReached:"Furthest question",records:"<b>Record</b> is the highest prize you have won. Records and the number of games played are stored only on this device."}
+tr:{aJoker:"Joker",aAnswers:"Cevaplar",aLadder:"Ödül basamakları",title:"Pixar Renk Milyoneri",subtitle:"31 Pixar filmi · 20 saniye · aynı film tekrarlanmaz",question:"Bu renkler hangi Pixar filminden?",q:"Soru",joker:"🎟️ Joker",audience:"👥 Seyirci",skip:"⏭ Geç",correct:"Doğru cevap!",correctAnswer:"Doğru cevap",timeUp:"Süre doldu!",skipped:"Soru geçildi.",gameOver:"🎬 Oyun Bitti",win:"🏆 Milyonluk Pixar Uzmanı!",guaranteed:"Bu turdaki garanti kazancın",reached:"Ulaştığın soru",congrats:"Tebrikler! 15 sorunun tamamını geçtin ve <strong>1.000.000</strong> puana ulaştın.",audienceTitle:"👥 Seyirciye Sor",continue:"DEVAM ET",restart:"TEKRAR OYNA",start:"OYUNA BAŞLA",intro1:"Pixar'ın uzun metrajlı filmlerinden seçilen <strong>15 farklı filmi</strong> renklerinden tanı ve <strong>1.000.000</strong> puana ulaş. Aynı film bir oyunda iki kez gelmez.",intro2:"Her soru için <strong>20 saniyen</strong> var. Toplam <strong>3 joker hakkın</strong> var: 50:50, Seyirci ve Soruyu Geç.",helpTitle:"Nasıl oynanır",helpClose:"Kapat",hJokers:"Jokerler",jokers:`<li><b>50:50:</b> İki yanlış şıkkı kaldırır.</li><li><b>Seyirci:</b> Seyircinin kalan şıklara verdiği oyları yüzde olarak gösterir; bu pencere açıkken süre durur.</li><li><b>Geç:</b> Soruyu atlar. Son soruyu geçersen büyük ödülü kazanamazsın.</li>`,hSafe:"Garanti basamakları",safe:"5. ve 10. soru garanti basamağıdır: yanlış cevapta ya da süre dolduğunda en son geçtiğin garanti puanı kazanırsın.",hKeys:"Klavye",keys:"<b>A–D</b> ya da <b>1–4</b> tuşlarıyla cevap verebilirsin. Bu pencere açıkken de süre işlemeye devam eder.",record:"Rekor",points:"puan",newBest:"Yeni rekor!",played:"Oynanan oyun",bestReached:"En ileri soru",records:"<b>Rekor</b>, kazandığın en yüksek ödüldür. Rekorlar ve oynanan oyun sayısı yalnızca bu cihazda saklanır.",shareHelp:"Oyun bitince <b>Sonucu paylaş</b> ile puanını bir arkadaşına gönderebilir ya da kopyalayabilirsin.",share:"Sonucu paylaş",shareCopied:"Sonuç kopyalandı. Yapıştırıp paylaşabilirsin.",shareFailed:"Sonuç kopyalanamadı.",shareText:"🎬 Pixar Renk Milyoneri: {p} puan\n🎨 Ulaştığım soru: {q}/15\nSen renklerinden kaç filmi tanırsın? {u}"},
+en:{aJoker:"Lifelines",aAnswers:"Answers",aLadder:"Prize ladder",title:"Pixar Color Millionaire",subtitle:"31 Pixar films · 20 seconds · no repeats",question:"Which Pixar movie are these colors from?",q:"Question",joker:"🎟️ Lifelines",audience:"👥 Audience",skip:"⏭ Skip",correct:"Correct!",correctAnswer:"Correct answer",timeUp:"Time's up!",skipped:"Question skipped.",gameOver:"🎬 Game Over",win:"🏆 Pixar Millionaire!",guaranteed:"Your guaranteed prize",reached:"Question reached",congrats:"Congratulations! You answered all 15 questions and reached <strong>1,000,000</strong> points.",audienceTitle:"👥 Ask the Audience",continue:"CONTINUE",restart:"PLAY AGAIN",start:"START GAME",intro1:"Identify <strong>15 different Pixar feature films</strong> from their color palettes and reach <strong>1,000,000</strong> points. No movie repeats in the same game.",intro2:"You have <strong>20 seconds</strong> per question and <strong>3 lifelines</strong>: 50:50, Ask the Audience and Skip.",helpTitle:"How to play",helpClose:"Close",hJokers:"Lifelines",jokers:`<li><b>50:50:</b> Removes two wrong options.</li><li><b>Audience:</b> Shows how the audience voted on the remaining options; the clock stops while this panel is open.</li><li><b>Skip:</b> Skips the question. Skipping the last question doesn't win you the top prize.</li>`,hSafe:"Safe havens",safe:"Questions 5 and 10 are safe havens: after a wrong answer or when time runs out you keep the last safe amount you passed.",hKeys:"Keyboard",keys:"Answer with <b>A–D</b> or <b>1–4</b>. The clock keeps running while this window is open.",record:"Record",points:"points",newBest:"New best!",played:"Games played",bestReached:"Furthest question",records:"<b>Record</b> is the highest prize you have won. Records and the number of games played are stored only on this device.",shareHelp:"When the game ends, <b>Share result</b> sends your score to a friend or copies it.",share:"Share result",shareCopied:"Result copied. Paste it anywhere to share.",shareFailed:"The result could not be copied.",shareText:"🎬 Pixar Color Millionaire: {p} points\n🎨 Reached question {q}/15\nHow many films can you spot by their colors? {u}"}
 };
 
 const el=id=>document.getElementById(id);
@@ -463,6 +470,7 @@ function finish(won){
   let prize=0;if(won)prize=amounts[14];else{const answered=index;if(answered>=10)prize=amounts[9];else if(answered>=5)prize=amounts[4]}
   endState={won,prize,reached:index+1,isNewBest:saveRecord(prize,won?15:index+1)};
   drawEnd();
+  el("pm-share-note").textContent="";
   clearInterval(timerId);openOverlay("endOverlay");
 }
 function drawEnd(){
@@ -521,6 +529,12 @@ el("fifty").onclick=useFifty;el("audience").onclick=useAudience;el("skip").oncli
 el("closeAudience").onclick=closeAudiencePanel;
 el("startBtn").onclick=()=>{closeOverlay("startOverlay");resetGame()};
 el("restartBtn").onclick=resetGame;
+/* Only the prize and the question reached are shared, never a film. */
+el("pm-share").onclick=()=>{
+  if(!endState)return;
+  const text=TABLE[lang].shareText.replace("{p}",fmt(endState.prize)).replace("{q}",endState.reached).replace("{u}",GameShare.link());
+  GameShare.share(text,el("pm-share-note"),{copied:t("shareCopied"),failed:t("shareFailed")});
+};
 
 document.addEventListener("keydown",event=>{
   if(event.key==="Escape"&&el("audienceOverlay").classList.contains("show")){closeAudiencePanel();return}

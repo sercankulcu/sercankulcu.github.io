@@ -330,8 +330,17 @@ game_genre: "Quiz"
 
 .flagquiz-actions {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
+  gap: 8px;
   margin-top: 10px;
+}
+
+.flagquiz-share-note {
+  min-height: 1.2em;
+  margin: 6px 0 0 !important;
+  text-align: center;
+  font-size: .85rem !important;
 }
 
 .flagquiz-button {
@@ -636,7 +645,9 @@ game_genre: "Quiz"
 
     <div class="flagquiz-actions">
       <button class="flagquiz-button" id="flagquiz-restart" type="button" data-i18n="newQuiz">New Quiz</button>
+      <button class="flagquiz-button" id="flagquiz-share" type="button" data-i18n="share" hidden>Share result</button>
     </div>
+    <p class="flagquiz-share-note" id="flagquiz-share-note" role="status" aria-live="polite"></p>
   </section>
 </div>
 
@@ -667,6 +678,7 @@ game_genre: "Quiz"
     <ul class="flagquiz-rules">
       <li>Tap an answer, or press 1–4 on your keyboard.</li>
       <li><b>New Quiz</b> starts over with 10 new countries.</li>
+      <li>When the quiz ends, <b>Share result</b> sends your score to a friend or copies it.</li>
     </ul>
 
     <h3>Records</h3>
@@ -675,6 +687,7 @@ game_genre: "Quiz"
 </dialog>
 
 <script src="/assets/js/tool-i18n.js"></script>
+<script src="/assets/js/game-share.js"></script>
 <script>
 (() => {
   "use strict";
@@ -849,7 +862,10 @@ game_genre: "Quiz"
       rightAnswer: "Correct answer: {name}.",
       loading: "Loading flag...",
       confirmNew: "Start a new quiz? Your current score will be lost.",
-      confirmDiff: "Change difficulty and start a new quiz? Your current score will be lost."
+      confirmDiff: "Change difficulty and start a new quiz? Your current score will be lost.",
+      shareCopied: "Result copied. Paste it anywhere to share.",
+      shareFailed: "The result could not be copied.",
+      shareText: "🏳️ Flag Quiz: {c} of 10 flags right · {s} points ({d})\nCan you beat it? {u}"
     }),
     tr: {
       title: "Bayrak Quiz", howTo: "Nasıl oynanır", close: "Kapat", statsLabel: "Quiz istatistikleri",
@@ -878,6 +894,7 @@ game_genre: "Quiz"
     <ul class="flagquiz-rules">
       <li>Bir şıkka dokun ya da klavyede 1–4 tuşlarına bas.</li>
       <li><b>Yeni quiz</b> 10 yeni ülkeyle baştan başlar.</li>
+      <li>Quiz bitince <b>Sonucu paylaş</b> ile skorunu bir arkadaşına gönderebilir ya da kopyalayabilirsin.</li>
     </ul>
 
     <h3>Rekorlar</h3>
@@ -893,7 +910,11 @@ game_genre: "Quiz"
       rightAnswer: "Doğru cevap: {name}.",
       loading: "Bayrak yükleniyor...",
       confirmNew: "Yeni bir quiz başlatmak istiyor musun? Şimdiki skorun silinecek.",
-      confirmDiff: "Zorluğu değiştirip yeni bir quiz başlatmak istiyor musun? Şimdiki skorun silinecek."
+      confirmDiff: "Zorluğu değiştirip yeni bir quiz başlatmak istiyor musun? Şimdiki skorun silinecek.",
+      share: "Sonucu paylaş",
+      shareCopied: "Sonuç kopyalandı. Yapıştırıp paylaşabilirsin.",
+      shareFailed: "Sonuç kopyalanamadı.",
+      shareText: "🏳️ Bayrak Quiz: 10 bayrakta {c} doğru · {s} puan ({d})\nSen kaç bayrak bilirsin? {u}"
     }
   };
 
@@ -910,6 +931,10 @@ game_genre: "Quiz"
   const help = document.getElementById("flagquiz-help");
   const helpDialog = document.getElementById("flagquiz-help-dialog");
   const retry = document.getElementById("flagquiz-retry");
+  const shareButton = document.getElementById("flagquiz-share");
+  const shareNote = document.getElementById("flagquiz-share-note");
+  /* The finished round, for the share text: score only, never a country. */
+  let shareResult = null;
 
   let quiz = [];
   let questionIndex = 0;
@@ -1055,6 +1080,9 @@ game_genre: "Quiz"
     const isNewBest = roundResult.isNewBest;
 
     const finalCorrect = correctCount, finalScore = scoreValue, played = stats.played;
+    shareResult = { c: finalCorrect, s: finalScore, d: difficulty };
+    shareNote.textContent = "";
+    shareButton.hidden = false;
     setMessage(el => {
       el.textContent = i18n.t("complete", { correct: finalCorrect, score: finalScore });
       const record = document.createElement("span");
@@ -1220,6 +1248,8 @@ game_genre: "Quiz"
 
   function startQuiz() {
     restart.classList.remove("is-primary");
+    shareButton.hidden = true;
+    shareNote.textContent = "";
 
     if (advanceTimer !== null) {
       window.clearTimeout(advanceTimer);
@@ -1254,6 +1284,16 @@ game_genre: "Quiz"
   }
 
   help.addEventListener("click", () => helpDialog.showModal());
+
+  shareButton.addEventListener("click", () => {
+    if (!shareResult) return;
+    const d = shareResult.d;
+    const text = i18n.t("shareText", {
+      c: shareResult.c, s: shareResult.s,
+      d: i18n.t("diff" + d.charAt(0).toUpperCase() + d.slice(1)), u: GameShare.link()
+    });
+    GameShare.share(text, shareNote, { copied: i18n.t("shareCopied"), failed: i18n.t("shareFailed") });
+  });
 
   helpDialog.addEventListener("click", event => {
     if (event.target === helpDialog || event.target.closest("[data-close]")) {

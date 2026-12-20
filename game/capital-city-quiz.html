@@ -314,6 +314,32 @@ game_genre: "Quiz"
   font-size: .92rem;
 }
 
+/* Share result: outline button under Play Again, with a note for the copy fallback. */
+.capquiz-share {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin: 10px 0 0;
+  padding: 8px 16px;
+  border: 1px solid var(--cq-btn);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--global-text-color);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.capquiz-share:hover {
+  border-color: var(--cq-accent);
+}
+
+.capquiz-result p.capquiz-share-note {
+  min-height: 1.2em;
+  margin: 6px 0 0;
+  font-size: .85rem;
+}
+
 .capquiz-new-best {
   color: var(--global-link-text-color);
   font-weight: 800;
@@ -456,6 +482,7 @@ game_genre: "Quiz"
       <li>Go on with <b>Next Question</b>; <b>Change settings</b> takes you back to the setup.</li>
     </ol>
     <p>Questions are randomized and do not repeat within a round.</p>
+    <p>When the quiz ends, <b>Share result</b> sends your score to a friend or copies it.</p>
     <h3>Scoring</h3>
     <p>A correct answer gives 10 points, plus a streak bonus of 2 points per answer in a row (up to +10).</p>
     <h3>Keyboard</h3>
@@ -467,6 +494,7 @@ game_genre: "Quiz"
 </dialog>
 
 <script src="/assets/js/tool-i18n.js"></script>
+<script src="/assets/js/game-share.js"></script>
 <script>
 (() => {
   "use strict";
@@ -666,6 +694,8 @@ game_genre: "Quiz"
       newBest: "New best!", previous: " Previous record: {n}", recordFor: "Record for these settings: {n}",
       summary: "{c}/{n} correct ({p}%) · Best streak: {b}",
       recordTail: " · Longest streak ever: {s} · Quizzes played: {n}",
+      share: "Share result", shareCopied: "Result copied. Paste it anywhere to share.", shareFailed: "The result could not be copied.",
+      shareText: "🌍 Capital City Quiz: {c}/{n} correct, {s} points\n🔥 Best streak {b} · {d}\nCan you beat it? {u}",
       playAgain: "Play Again", confirmQuit: "Quit this quiz and change settings? Your progress will be lost."
     }),
     tr: {
@@ -683,6 +713,7 @@ game_genre: "Quiz"
       <li><b>Sonraki soru</b> ile devam et; <b>Ayarları değiştir</b> seni ayarlara geri götürür.</li>
     </ol>
     <p>Sorular rastgele gelir ve bir tur içinde tekrarlanmaz.</p>
+    <p>Quiz bitince <b>Sonucu paylaş</b> ile puanını bir arkadaşına gönderebilir ya da kopyalayabilirsin.</p>
     <h3>Puanlama</h3>
     <p>Doğru cevap 10 puan getirir; üst üste her doğru cevap için 2 puan seri bonusu eklenir (en çok +10).</p>
     <h3>Klavye</h3>
@@ -700,6 +731,8 @@ game_genre: "Quiz"
       newBest: "Yeni rekor!", previous: " Önceki rekor: {n}", recordFor: "Bu ayarların rekoru: {n}",
       summary: "{c}/{n} doğru (%{p}) · En iyi seri: {b}",
       recordTail: " · En uzun seri: {s} · Oynanan quiz: {n}",
+      share: "Sonucu paylaş", shareCopied: "Sonuç kopyalandı. Yapıştırıp paylaşabilirsin.", shareFailed: "Sonuç kopyalanamadı.",
+      shareText: "🌍 Başkent Quiz: {n} sorudan {c} doğru, {s} puan\n🔥 En iyi seri {b} · {d}\nSen kaç yaparsın? {u}",
       playAgain: "Yeniden oyna", confirmQuit: "Bu quizi bırakıp ayarlara dönmek istiyor musun? İlerlemen silinecek."
     }
   };
@@ -1017,7 +1050,8 @@ game_genre: "Quiz"
     lastResult = {
       score, tier, previous, isNewBest, percentage,
       correct: correctCount, total: round.length, best,
-      everStreak: stats.streak, played: stats.played
+      everStreak: stats.streak, played: stats.played,
+      difficulty: difficultySelect.value
     };
     paintResult();
 
@@ -1041,8 +1075,19 @@ game_genre: "Quiz"
       <p>${i18n.t("summary", { c: r.correct, n: r.total, p: r.percentage, b: r.best })}</p>
       <p class="capquiz-record">${recordLine}${i18n.t("recordTail", { s: r.everStreak, n: r.played })}</p>
       <button class="capquiz-again" id="capquiz-again" type="button">${i18n.t("playAgain")}</button>
+      <button class="capquiz-share" id="capquiz-share" type="button" data-i18n="share">${i18n.t("share")}</button>
+      <p class="capquiz-share-note" id="capquiz-share-note" role="status" aria-live="polite"></p>
       <button class="capquiz-secondary" id="capquiz-result-settings" type="button">${i18n.t("settings")}</button>
     `;
+
+    document.getElementById("capquiz-share").addEventListener("click", () => {
+      const d = "diff" + r.difficulty.charAt(0).toUpperCase() + r.difficulty.slice(1);
+      GameShare.share(
+        i18n.t("shareText", { c: r.correct, n: r.total, s: r.score, b: r.best, d: i18n.t(d), u: GameShare.link() }),
+        document.getElementById("capquiz-share-note"),
+        { copied: i18n.t("shareCopied"), failed: i18n.t("shareFailed") }
+      );
+    });
 
     document.getElementById("capquiz-again").addEventListener("click", startGame);
     document

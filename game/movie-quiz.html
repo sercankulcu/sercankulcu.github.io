@@ -319,6 +319,32 @@ game_genre: "Quiz"
   font-size: .92rem;
 }
 
+/* Share result: outline button under Play Again, with a note for the copy fallback. */
+.moviequiz-share {
+  display: block;
+  width: 100%;
+  min-height: 46px;
+  margin: 10px 0 0;
+  padding: 8px 16px;
+  border: 1px solid var(--mq-accent);
+  border-radius: 11px;
+  background: transparent;
+  color: var(--global-text-color);
+  font: inherit;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.moviequiz-share:hover {
+  background: color-mix(in srgb, var(--mq-accent) 12%, transparent);
+}
+
+.moviequiz-result p.moviequiz-share-note {
+  min-height: 1.2em;
+  margin: 6px auto 0;
+  font-size: .85rem;
+}
+
 .moviequiz-new-best {
   color: var(--global-link-text-color);
   font-weight: 800;
@@ -467,6 +493,7 @@ game_genre: "Quiz"
       <li>Press <b>Start Quiz</b> and choose one of four answers.</li>
       <li>Go on with <b>Next Question</b>; <b>Change settings</b> takes you back to the setup.</li>
     </ol>
+    <p>When the quiz ends, <b>Share result</b> sends your score to a friend or copies it.</p>
     <h3>Scoring</h3>
     <p>A correct answer gives 10 points, plus a streak bonus of 2 points per answer in a row (up to +10).</p>
     <h3>Keyboard</h3>
@@ -481,6 +508,7 @@ game_genre: "Quiz"
 </dialog>
 
 <script src="/assets/js/tool-i18n.js"></script>
+<script src="/assets/js/game-share.js"></script>
 <script>
 (() => {
 "use strict";
@@ -750,6 +778,8 @@ const I18N = {
     newBest: "New best!", previous: " Previous record: {n}", recordFor: "Record for these settings: {n}",
     summary: "{n} questions completed · Best streak: {b}",
     recordTail: " · Longest streak ever: {s} · Quizzes played: {n}",
+    share: "Share result", shareCopied: "Result copied. Paste it anywhere to share.", shareFailed: "The result could not be copied.",
+    shareText: "🎬 Movie Quiz: {c}/{n} right, {s} points\n🔥 Best streak {b} · {m}\nCan you beat it? {u}",
     playAgain: "PLAY AGAIN", badge: "{n} popular IMDb movies",
     confirmQuit: "Quit this quiz and change settings? Your progress will be lost."
   }),
@@ -771,6 +801,7 @@ const I18N = {
       <li><b>Başla</b>'ya bas ve dört cevaptan birini seç.</li>
       <li><b>Sonraki soru</b> ile devam et; <b>Ayarları değiştir</b> seni ayarlara geri götürür.</li>
     </ol>
+    <p>Quiz bitince <b>Sonucu paylaş</b> ile puanını bir arkadaşına gönderebilir ya da kopyalayabilirsin.</p>
     <h3>Puanlama</h3>
     <p>Doğru cevap 10 puan getirir; üst üste her doğru cevap için 2 puan seri bonusu eklenir (en çok +10).</p>
     <h3>Klavye</h3>
@@ -801,6 +832,8 @@ const I18N = {
     newBest: "Yeni rekor!", previous: " Önceki rekor: {n}", recordFor: "Bu ayarların rekoru: {n}",
     summary: "{n} soru tamamlandı · En iyi seri: {b}",
     recordTail: " · En uzun seri: {s} · Oynanan quiz: {n}",
+    share: "Sonucu paylaş", shareCopied: "Sonuç kopyalandı. Yapıştırıp paylaşabilirsin.", shareFailed: "Sonuç kopyalanamadı.",
+    shareText: "🎬 Film Quiz: {n} sorudan {c} doğru, {s} puan\n🔥 En iyi seri {b} · {m}\nSen kaç yaparsın? {u}",
     playAgain: "YENİDEN OYNA", badge: "{n} popüler IMDb filmi",
     confirmQuit: "Quizden çıkıp ayarlara dönmek istiyor musun? Bu oyundaki ilerlemen silinir."
   }
@@ -880,6 +913,7 @@ function bestFor(key) {
 let round = [];
 let index = 0;
 let score = 0;
+let correctCount = 0;
 let streak = 0;
 let best = 0;
 let locked = false;
@@ -927,6 +961,7 @@ function startGame() {
   recordEl.textContent = String(bestFor(roundKey));
   index = 0;
   score = 0;
+  correctCount = 0;
   streak = 0;
   best = 0;
 
@@ -1182,6 +1217,7 @@ function answer(button, choice) {
 
     const bonus = Math.min(10, (streak - 1) * 2);
     score += 10 + bonus;
+    correctCount += 1;
 
     const q = current;
     feedbackView = () => bonus
@@ -1247,12 +1283,16 @@ function finish() {
 
   lastResult = {
     score, tier, previous, isNewBest, total: round.length, best,
-    everStreak: stats.streak, played: stats.played
+    everStreak: stats.streak, played: stats.played,
+    correct: correctCount, mode: modeEl.value
   };
   paintResult();
 
   resultEl.classList.remove("moviequiz-hidden");
   document.getElementById("moviequiz-again").focus({ preventScroll: true });
+  /* The result is shorter than a question, so a phone can be left scrolled past its top. */
+  const top = resultEl.getBoundingClientRect().top;
+  if (top < 70) window.scrollBy(0, top - 70);
 }
 
 let lastResult = null;
@@ -1271,8 +1311,19 @@ function paintResult() {
     <p>${i18n.t("summary", { n: r.total, b: r.best })}</p>
     <p class="moviequiz-record">${recordLine}${i18n.t("recordTail", { s: r.everStreak, n: r.played })}</p>
     <button class="moviequiz-again" id="moviequiz-again" type="button">${i18n.t("playAgain")}</button>
+    <button class="moviequiz-share" id="moviequiz-share" type="button" data-i18n="share">${i18n.t("share")}</button>
+    <p class="moviequiz-share-note" id="moviequiz-share-note" role="status" aria-live="polite"></p>
     <button class="moviequiz-secondary" id="moviequiz-result-settings" type="button">${i18n.t("settings")}</button>
   `;
+
+  document.getElementById("moviequiz-share").addEventListener("click", () => {
+    const m = "mode" + r.mode.charAt(0).toUpperCase() + r.mode.slice(1);
+    GameShare.share(
+      i18n.t("shareText", { c: r.correct, n: r.total, s: r.score, b: r.best, m: i18n.t(m), u: GameShare.link() }),
+      document.getElementById("moviequiz-share-note"),
+      { copied: i18n.t("shareCopied"), failed: i18n.t("shareFailed") }
+    );
+  });
 
   document.getElementById("moviequiz-again").addEventListener("click", startGame);
   document

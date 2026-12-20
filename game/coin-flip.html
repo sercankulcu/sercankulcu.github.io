@@ -294,6 +294,35 @@ game_genre: "Casual"
   cursor: default;
 }
 
+/* "Share this game": beside the flip button, so it adds no height to the page. */
+.coinflip-flip-row {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+  margin-top: 10px;
+}
+.coinflip-flip-row .coinflip-flip {
+  flex: 1 1 auto;
+  margin-top: 0;
+}
+.coinflip-share {
+  flex: 0 0 auto;
+  min-height: 50px;
+  padding: 0 16px;
+  cursor: pointer;
+  font-size: .88rem;
+}
+
+.coinflip-share-note {
+  margin: 4px 0 0;
+  font-size: .8rem;
+  text-align: center;
+}
+
+.coinflip-share-note:empty {
+  display: none;
+}
+
 .coinflip-note {
   margin: 12px 0 0;
   padding: 10px 12px;
@@ -544,7 +573,11 @@ game_genre: "Casual"
       <button class="coinflip-choice" data-choice="tails" type="button"><span data-i18n="tailsU">HEADS</span><small data-i18n="tailsGloss">Tura</small></button>
     </div>
 
-    <button class="coinflip-flip" id="coinflip-flip" type="button">Flip the Coin</button>
+    <div class="coinflip-flip-row">
+      <button class="coinflip-flip" id="coinflip-flip" type="button">Flip the Coin</button>
+      <button class="coinflip-secondary coinflip-share" id="coinflip-share" type="button" data-i18n="share">Share this game</button>
+    </div>
+    <p class="coinflip-share-note" id="coinflip-share-note" role="status" aria-live="polite"></p>
 
     <p class="coinflip-note"><span class="coinflip-run-note" id="coinflip-run-note"></span></p>
   </section>
@@ -619,11 +652,13 @@ game_genre: "Casual"
     <ul>
       <li>Keyboard: H heads, T tails, Space or Enter to flip.</li>
       <li>Statistics stay in this browser until you press Reset Statistics (it asks for a second tap).</li>
+      <li><b>Share this game</b> sends the game to a friend or copies its link.</li>
     </ul>
   </div>
 </dialog>
 
 <script src="/assets/js/tool-i18n.js"></script>
+<script src="/assets/js/game-share.js"></script>
 <script>
 (() => {
   "use strict";
@@ -653,7 +688,10 @@ game_genre: "Casual"
       altHeads: "Tails side of the coin", altTails: "Heads side of the coin",
       runVal: "{n} {l}",
       runNote: "{s} has come up {n} times in a row. The next flip is still {s2} with probability 50%.",
-      reset: "↻ Reset Statistics", resetAgain: "Tap again to reset"
+      reset: "↻ Reset Statistics", resetAgain: "Tap again to reset",
+      shareCopied: "Copied. Paste it anywhere to share.", shareFailed: "The link could not be copied.",
+      shareText: "🪙 I just flipped {s}. Heads or tails?\nYour turn: {u}",
+      shareTextNone: "🪙 Heads or tails? Flip a coin and try your luck.\n{u}"
     }),
     tr: {
       title: "Yazı Tura", howTo: "Nasıl oynanır", close: "Kapat", hudL: "Tahminlerin",
@@ -674,6 +712,9 @@ game_genre: "Casual"
       runVal: "{n} {l}",
       runNote: "{s} arka arkaya {n} kez geldi. Sonraki atışın {s2} gelme olasılığı yine %50.",
       reset: "↻ İstatistikleri sıfırla", resetAgain: "Sıfırlamak için tekrar dokun",
+      share: "Oyunu paylaş", shareCopied: "Kopyalandı. Yapıştırıp paylaşabilirsin.", shareFailed: "Bağlantı kopyalanamadı.",
+      shareText: "🪙 Parayı attım, {s} geldi. Sıra sende: yazı mı, tura mı?\n{u}",
+      shareTextNone: "🪙 Yazı mı, tura mı? Parayı at, şansını dene.\n{u}",
       help: `
     <p>Bir yüz seç, parayı at ve çok sayıda atışta sonuçların nasıl dağıldığını gör.</p>
     <h3>Tahmin ve atış</h3>
@@ -699,6 +740,7 @@ game_genre: "Casual"
     <ul>
       <li>Klavye: Y yazı, T tura, atmak için Boşluk ya da Enter.</li>
       <li>İstatistikler, İstatistikleri sıfırla'ya basana dek bu tarayıcıda kalır (ikinci dokunuş ister).</li>
+      <li><b>Oyunu paylaş</b> ile oyunu bir arkadaşına gönderebilir ya da bağlantısını kopyalayabilirsin.</li>
     </ul>
   `
     }
@@ -941,6 +983,7 @@ catch { const mem = new Map(); store = {
 
   function flipCoin() {
     if (flipping) return;
+    shareNote.textContent = "";
     disarmReset();
     unlockAudio();
     flipping = true;
@@ -1028,6 +1071,16 @@ catch { const mem = new Map(); store = {
     button.addEventListener("click", () => setChoice(button.dataset.choice));
   });
   flipButton.addEventListener("click", flipCoin);
+
+  /* An invitation with the last result, if there is one. */
+  const shareNote = $("coinflip-share-note");
+  $("coinflip-share").addEventListener("click", () => {
+    const last = !flipping && state.history.length ? state.history[0].side : null;
+    const text = last
+      ? i18n.t("shareText", { s: sideName(last).toLocaleLowerCase(locale()), u: GameShare.link() })
+      : i18n.t("shareTextNone", { u: GameShare.link() });
+    GameShare.share(text, shareNote, { copied: i18n.t("shareCopied"), failed: i18n.t("shareFailed") });
+  });
   soundButton.addEventListener("click", toggleSound);
 
   /* Reset wipes the saved statistics, so it asks for a second tap. */

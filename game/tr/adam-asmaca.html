@@ -254,6 +254,23 @@ game_genre: "Word game"
 }
 
 
+.hangman-actions {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.hangman-share-note {
+  width: 100%;
+  min-height: 1.2em;
+  margin: 2px 0 0 !important;
+  text-align: center;
+  font-size: .85rem !important;
+}
+
+.hangman-share-note:empty {
+  display: none;
+}
+
 .hangman-dialog {
   width: min(560px, calc(100vw - 24px));
   max-height: min(80vh, 720px);
@@ -549,6 +566,8 @@ game_genre: "Word game"
 
     <div class="hangman-actions">
       <button class="hangman-button" id="hangman-restart" type="button">Yeni Kelime</button>
+      <button class="hangman-button" id="hangman-share" type="button" data-i18n="share" hidden>Sonucu paylaş</button>
+      <p class="hangman-share-note" id="hangman-share-note" role="status" aria-live="polite"></p>
     </div>
   </section>
 </div>
@@ -567,11 +586,13 @@ game_genre: "Word game"
       <li id="hangman-rule-3">Her yanlış harf bir can götürür.</li>
       <li id="hangman-rule-4">Tur altı yanlış tahminden sonra biter.</li>
       <li id="hangman-rule-5">Bulduğun her kelime skorunu ve serini artırır.</li>
+      <li id="hangman-rule-6">Tur bitince <b>Sonucu paylaş</b> ile sonucunu bir arkadaşına gönderebilir ya da kopyalayabilirsin.</li>
     </ul>
   </div>
 </dialog>
 
 <script src="/assets/js/tool-i18n.js"></script>
+<script src="/assets/js/game-share.js"></script>
 <script>
 (() => {
   "use strict";
@@ -611,13 +632,19 @@ catch { const mem = new Map(); store = {
         "Doğru harfler gizli kelimede açılır.",
         "Her yanlış harf bir can götürür.",
         "Tur altı yanlış tahminden sonra biter.",
-        "Bulduğun her kelime skorunu ve serini artırır."
+        "Bulduğun her kelime skorunu ve serini artırır.",
+        "Tur bitince <b>Sonucu paylaş</b> ile sonucunu bir arkadaşına gönderebilir ya da kopyalayabilirsin."
       ],
       correct: word => `Doğru! Kelime ${word} idi.`,
       lost: word => `Kelime ${word} idi.`,
       loading: "Kelimeler yükleniyor...",
       loadError: "Kelime listesi yüklenemedi.",
-      abandon: n => `Bu turu bırakırsan ${n} kelimelik serin sıfırlanır. Yeni kelimeye geçmek istiyor musun?`
+      abandon: n => `Bu turu bırakırsan ${n} kelimelik serin sıfırlanır. Yeni kelimeye geçmek istiyor musun?`,
+      share: "Sonucu paylaş",
+      shareCopied: "Sonuç kopyalandı. Yapıştırıp paylaşabilirsin.",
+      shareFailed: "Sonuç kopyalanamadı.",
+      shareText: "🎯 Adam Asmaca: {n} harflik kelimeyi {w} yanlışla buldum\n🔥 Seri {k} · Skor {s}\nSen kaç yanlışla bulursun? {u}",
+      shareTextLost: "🎯 Adam Asmaca: {n} harflik kelimeyi bu sefer bulamadım\n🏆 Skor {s}\nSen bulabilir misin? {u}"
     },
     en: {
       title: "Hangman",
@@ -639,13 +666,19 @@ catch { const mem = new Map(); store = {
         "Right letters show up in the hidden word.",
         "Each wrong letter costs a life.",
         "The round ends after six wrong guesses.",
-        "Every word you find adds to your score and streak."
+        "Every word you find adds to your score and streak.",
+        "When a round ends, <b>Share result</b> sends your result to a friend or copies it."
       ],
       correct: word => `Correct! The word was ${word}.`,
       lost: word => `The word was ${word}.`,
       loading: "Loading words...",
       loadError: "Couldn't load the word list.",
-      abandon: n => `Leaving this round resets your streak of ${n}. Start a new word?`
+      abandon: n => `Leaving this round resets your streak of ${n}. Start a new word?`,
+      share: "Share result",
+      shareCopied: "Result copied. Paste it anywhere to share.",
+      shareFailed: "The result could not be copied.",
+      shareText: "🎯 Hangman: found a {n}-letter word with {w} wrong guesses\n🔥 Streak {k} · Score {s}\nCan you do it with fewer? {u}",
+      shareTextLost: "🎯 Hangman: a {n}-letter word beat me this time\n🏆 Score {s}\nCan you find it? {u}"
     }
   };
 
@@ -676,8 +709,11 @@ catch { const mem = new Map(); store = {
     document.getElementById("hangman-rule-2"),
     document.getElementById("hangman-rule-3"),
     document.getElementById("hangman-rule-4"),
-    document.getElementById("hangman-rule-5")
+    document.getElementById("hangman-rule-5"),
+    document.getElementById("hangman-rule-6")
   ];
+  const shareButton = document.getElementById("hangman-share");
+  const shareNote = document.getElementById("hangman-share-note");
 
   let word = "";
   let guessed = new Set();
@@ -686,6 +722,7 @@ catch { const mem = new Map(); store = {
   let streakValue = Number(store.getItem(("pz:hangman" + ":streak"))) || 0;
   let ended = false;
   let lastWord = "";
+  let lastResult = null;
 
   function chooseWord() {
     const available = WORDS.length > 1
@@ -747,6 +784,7 @@ catch { const mem = new Map(); store = {
     score.textContent = scoreValue;
     streak.textContent = streakValue;
     message.textContent = getConfig().correct(word);
+    showShare(true);
   }
 
   function finishLoss() {
@@ -755,7 +793,32 @@ catch { const mem = new Map(); store = {
     saveProgress();
     streak.textContent = "0";
     message.textContent = getConfig().lost(word);
+    showShare(false);
   }
+
+  /* The share text names the word's length and the wrong guesses, never the word itself. */
+  function showShare(won) {
+    lastResult = {
+      won,
+      n: [...word].filter(isHidden).length,
+      w: 6 - livesLeft,
+      k: streakValue,
+      s: scoreValue
+    };
+    shareNote.textContent = "";
+    shareButton.hidden = false;
+  }
+
+  function shareResult() {
+    if (!lastResult) return;
+    const config = getConfig();
+    const vars = Object.assign({ u: GameShare.link() }, lastResult);
+    const text = config[lastResult.won ? "shareText" : "shareTextLost"]
+      .replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m));
+    GameShare.share(text, shareNote, { copied: config.shareCopied, failed: config.shareFailed });
+  }
+
+  shareButton.addEventListener("click", shareResult);
 
   function guess(letter, button) {
     if (ended || guessed.has(letter)) return;
@@ -801,6 +864,9 @@ catch { const mem = new Map(); store = {
 
     lives.textContent = "6";
     message.textContent = "";
+    lastResult = null;
+    shareButton.hidden = true;
+    shareNote.textContent = "";
 
     buildKeyboard();
     renderWord();
@@ -824,6 +890,7 @@ catch { const mem = new Map(); store = {
     livesLabel.textContent = config.lives;
     streakLabel.textContent = config.streak;
     restart.textContent = config.newWord;
+    shareButton.textContent = config.share;
     modalTitle.textContent = config.help;
     close.setAttribute("aria-label", config.close);
     help.setAttribute("aria-label", config.help);
@@ -833,7 +900,7 @@ catch { const mem = new Map(); store = {
     streak.textContent = streakValue;
 
     ruleEls.forEach((el, index) => {
-      el.textContent = config.rules[index];
+      el.innerHTML = config.rules[index];
     });
 
     startRound();

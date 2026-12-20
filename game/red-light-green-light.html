@@ -344,8 +344,20 @@ game_genre: "Arcade"
 
 .squid-actions {
   display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
   justify-content: center;
   margin-top: 8px;
+}
+
+.squid-share-note {
+  margin: 6px 0 0 !important;
+  text-align: center;
+  font-size: .85rem !important;
+}
+
+.squid-share-note:empty {
+  display: none;
 }
 
 .squid-button {
@@ -517,6 +529,12 @@ game_genre: "Arcade"
     display: grid;
   }
 
+  /* After a round the arrows have nothing to move, so the result line and its buttons
+     take their place and stay on screen. */
+  .squid-panel.is-over .squid-controls {
+    display: none;
+  }
+
   .squid-control {
     min-height: 52px;
   }
@@ -527,6 +545,12 @@ game_genre: "Arcade"
 
   .squid-actions {
     margin-top: 4px;
+  }
+
+  .squid-actions .squid-button {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 0 10px;
   }
 }
 
@@ -654,7 +678,9 @@ game_genre: "Arcade"
 
     <div class="squid-actions">
       <button class="squid-button" id="squid-restart" type="button">New Game</button>
+      <button class="squid-button" id="squid-share" type="button" data-i18n="share" hidden>Share result</button>
     </div>
+    <p class="squid-share-note" id="squid-share-note" role="status" aria-live="polite"></p>
   </section>
 </div>
 
@@ -680,12 +706,14 @@ game_genre: "Arcade"
     <h3 data-i18n="h_notes">Notes</h3>
     <ul>
       <li data-i18n="h_pause">The game pauses when you switch tabs or open this help.</li>
+      <li data-i18n-html="h_share">When a round ends, <b>Share result</b> sends your result to a friend or copies it.</li>
       <li><span data-i18n="h_records">Games played, wins and your best time to the finish line are saved on this device only.</span> <button class="squid-reset" id="squid-reset" type="button" data-i18n="reset">Reset records</button></li>
     </ul>
   </div>
 </dialog>
 
 <script src="/assets/js/tool-i18n.js"></script>
+<script src="/assets/js/game-share.js"></script>
 <script>
 (() => {
   "use strict";
@@ -708,7 +736,11 @@ game_genre: "Arcade"
       h_controls: "Controls",
       h_ctrl: `<li>Use ↑ to move forward and ← → to move sideways.</li><li>On touch devices, hold the game area or the ↑ button to move forward; ← → buttons step sideways.</li>`,
       h_notes: "Notes", h_pause: "The game pauses when you switch tabs or open this help.",
-      h_records: "Games played, wins and your best time to the finish line are saved on this device only."
+      h_records: "Games played, wins and your best time to the finish line are saved on this device only.",
+      h_share: "When a round ends, <b>Share result</b> sends your result to a friend or copies it.",
+      share: "Share result", shareCopied: "Result copied. Paste it anywhere to share.", shareFailed: "The result could not be copied.",
+      shareWin: "🚦 Red Light, Green Light: I reached the finish line in {t}\n🏆 {rec}\nCan you beat my time? {u}",
+      shareLose: "🚦 Red Light, Green Light: I moved on red and got caught this time.\nCan you make it to the finish line? {u}"
     },
     tr: {
       title: "Kırmızı Işık, Yeşil Işık", helpLabel: "Nasıl oynanır", helpTitle: "Nasıl oynanır", close: "Kapat",
@@ -727,7 +759,11 @@ game_genre: "Arcade"
       h_controls: "Kontroller",
       h_ctrl: `<li>İlerlemek için ↑, yana gitmek için ← → tuşlarını kullan.</li><li>Dokunmatik ekranda ilerlemek için oyun alanına ya da ↑ düğmesine basılı tut; ← → düğmeleriyle yana adım atarsın.</li>`,
       h_notes: "Notlar", h_pause: "Sekme değiştirdiğinde ya da bu yardımı açtığında oyun duraklar.",
-      h_records: "Oynadığın oyun sayısı, galibiyetlerin ve bitişe ulaştığın en iyi süre yalnızca bu cihaza kaydedilir."
+      h_records: "Oynadığın oyun sayısı, galibiyetlerin ve bitişe ulaştığın en iyi süre yalnızca bu cihaza kaydedilir.",
+      h_share: "Tur bitince <b>Sonucu paylaş</b> ile sonucunu bir arkadaşına gönderebilir ya da kopyalayabilirsin.",
+      share: "Sonucu paylaş", shareCopied: "Sonuç kopyalandı. Yapıştırıp paylaşabilirsin.", shareFailed: "Sonuç kopyalanamadı.",
+      shareWin: "🚦 Kırmızı Işık, Yeşil Işık: Bitiş çizgisine {t} içinde ulaştım\n🏆 {rec}\nSen daha hızlı ulaşabilir misin? {u}",
+      shareLose: "🚦 Kırmızı Işık, Yeşil Işık: Bu sefer kırmızı ışıkta kıpırdadım ve elendim.\nSen bitiş çizgisine ulaşabilir misin? {u}"
     }
   };
     let LANG = window.ToolI18n ? ToolI18n.current() : "en";
@@ -827,6 +863,9 @@ game_genre: "Arcade"
   const startButton = document.getElementById("squid-start-button");
   const message = document.getElementById("squid-message");
   const restart = document.getElementById("squid-restart");
+  const panel = document.querySelector(".squid-panel");
+  const shareButton = document.getElementById("squid-share");
+  const shareNote = document.getElementById("squid-share-note");
   const leftButton = document.getElementById("squid-left");
   const upButton = document.getElementById("squid-up");
   const rightButton = document.getElementById("squid-right");
@@ -1041,6 +1080,8 @@ game_genre: "Arcade"
 
     lastResult = { won, isBest, elapsed };
     restartKey = "again";
+    shareNote.textContent = "";
+    panel.classList.add("is-over");
     renderResult();
   }
 
@@ -1051,6 +1092,8 @@ game_genre: "Arcade"
       ? (r.isBest ? T("winBest", { t: seconds(r.elapsed) }) : T("win", { t: seconds(r.elapsed), b: seconds(stats.bestMs) }))
       : T("lose", { rec: recordText() });
     restart.textContent = T(restartKey);
+    shareButton.textContent = T("share");
+    shareButton.hidden = !r || gameRunning;
   }
 
   function movementAllowed() {
@@ -1191,6 +1234,8 @@ game_genre: "Arcade"
     pausedTotal = 0;
     lastResult = null;
     restartKey = "newGame";
+    shareNote.textContent = "";
+    panel.classList.remove("is-over");
     renderResult();
 
     ensureAudio();
@@ -1214,6 +1259,16 @@ game_genre: "Arcade"
   restart.addEventListener("click", () => {
     startGame();
     game.focus({ preventScroll: true });
+  });
+
+  /* Share: the finish time (or the red-light exit) with a link to the game */
+  shareButton.addEventListener("click", () => {
+    const r = lastResult;
+    if (!r) return;
+    const text = r.won
+      ? T("shareWin", { t: seconds(r.elapsed), rec: recordText(), u: GameShare.link() })
+      : T("shareLose", { u: GameShare.link() });
+    GameShare.share(text, shareNote, { copied: T("shareCopied"), failed: T("shareFailed") });
   });
 
   game.addEventListener("pointerdown", event => {

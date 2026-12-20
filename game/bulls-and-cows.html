@@ -162,6 +162,18 @@ game_genre: "Puzzle"
   cursor: pointer;
 }
 
+.bc-share-note {
+  flex-basis: 100%;
+  min-height: 1.2em;
+  margin: 0 !important;
+  text-align: center;
+  font-size: .85rem !important;
+}
+
+.bc-share-note:empty {
+  display: none;
+}
+
 .bc-btn:hover {
   background: rgba(127, 127, 127, .12);
 }
@@ -319,6 +331,9 @@ game_genre: "Puzzle"
       <button id="bcNew" class="bc-btn" type="button" data-i18n="newGame">
         New Game
       </button>
+
+      <button id="bcShare" class="bc-btn" type="button" data-i18n="share" hidden>Share result</button>
+      <p id="bcShareNote" class="bc-share-note" role="status" aria-live="polite"></p>
     </div>
 
     <div id="bcMessage" class="bc-message" aria-live="polite">
@@ -356,11 +371,13 @@ game_genre: "Puzzle"
       <li>Each digit in the hidden code is different, and the code never starts with 0.</li>
       <li>Four bulls cracks the code; try to do it in as few attempts as possible.</li>
       <li>Your best score is kept in this browser.</li>
+      <li>When you crack the code, <strong>Share result</strong> sends your number of attempts to a friend or copies it.</li>
     </ul>
   </div>
 </dialog>
 
 <script src="/assets/js/tool-i18n.js"></script>
+<script src="/assets/js/game-share.js"></script>
 <script>
 (() => {
 
@@ -382,7 +399,12 @@ game_genre: "Puzzle"
       bull1: "Bull", bullN: "Bulls", cow1: "Cow", cowN: "Cows",
       won1: "You cracked the code in {n} attempt.",
       wonN: "You cracked the code in {n} attempts.",
-      code: "The code was {c}."
+      code: "The code was {c}.",
+      share: "Share result",
+      shareCopied: "Result copied. Paste it anywhere to share.",
+      shareFailed: "The result could not be copied.",
+      shareText: "🐂 Bulls & Cows: cracked the code in {n} attempts\n🏆 My best: {b}\nCan you crack it in fewer? {u}",
+      shareText1: "🐂 Bulls & Cows: cracked the code on the first attempt\n🏆 My best: {b}\nCan you match that? {u}"
     }),
     tr: {
       title: "Boğa ve İnek",
@@ -405,6 +427,11 @@ game_genre: "Puzzle"
       won1: "Şifreyi {n} denemede çözdün.",
       wonN: "Şifreyi {n} denemede çözdün.",
       code: "Şifre {c} idi.",
+      share: "Sonucu paylaş",
+      shareCopied: "Sonuç kopyalandı. Yapıştırıp paylaşabilirsin.",
+      shareFailed: "Sonuç kopyalanamadı.",
+      shareText: "🐂 Boğa ve İnek: şifreyi {n} denemede çözdüm\n🏆 Rekorum: {b}\nSen kaç denemede çözersin? {u}",
+      shareText1: "🐂 Boğa ve İnek: şifreyi ilk denemede çözdüm\n🏆 Rekorum: {b}\nSen de yapabilir misin? {u}",
       help: `
     <p>Gizli dört basamaklı şifreyi çöz.</p>
     <h3>Nasıl oynanır</h3>
@@ -419,6 +446,7 @@ game_genre: "Puzzle"
       <li>Gizli şifredeki her rakam farklıdır ve şifre 0 ile başlamaz.</li>
       <li>Dört boğa aldığında şifreyi çözmüş olursun. Bunu olabildiğince az denemede yapmaya çalış.</li>
       <li>En iyi sonucun bu tarayıcıda saklanır.</li>
+      <li>Şifreyi çözünce <strong>Sonucu paylaş</strong> ile kaç denemede çözdüğünü bir arkadaşına gönderebilir ya da kopyalayabilirsin.</li>
     </ul>
   `
     }
@@ -441,6 +469,8 @@ game_genre: "Puzzle"
 
   const checkBtn = document.getElementById("bcCheck");
   const newBtn = document.getElementById("bcNew");
+  const shareBtn = document.getElementById("bcShare");
+  const shareNote = document.getElementById("bcShareNote");
 
   let secret = "";
   let attempts = 0;
@@ -539,6 +569,8 @@ game_genre: "Puzzle"
     historyEl.innerHTML = "";
     emptyEl.hidden = false;
     winEl.innerHTML = "";
+    shareBtn.hidden = true;
+    shareNote.textContent = "";
 
     digits.forEach(input => {
       input.disabled = false;
@@ -689,7 +721,23 @@ game_genre: "Puzzle"
     renderWin();
 
     setMessage("code", { c: secret });
+
+    shareNote.textContent = "";
+    shareBtn.hidden = false;
   }
+
+  /* The share text gives the number of attempts, never the code. */
+  function shareResult() {
+    if (!finished) return;
+    const text = i18n.t(attempts === 1 ? "shareText1" : "shareText", {
+      n: attempts,
+      b: getBest() || attempts,
+      u: GameShare.link()
+    });
+    GameShare.share(text, shareNote, { copied: i18n.t("shareCopied"), failed: i18n.t("shareFailed") });
+  }
+
+  shareBtn.addEventListener("click", shareResult);
 
   function checkGuess() {
 

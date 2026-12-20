@@ -278,6 +278,28 @@ game_genre: "Word game"
   word-break: break-word;
 }
 
+.oneword-share {
+  display: block;
+  width: 100%;
+  margin-top: 10px;
+  font: inherit;
+  font-weight: 850;
+}
+
+.oneword-share[hidden] {
+  display: none;
+}
+
+.oneword-share-note {
+  margin: 6px 0 0;
+  font-size: .85rem;
+  text-align: center;
+}
+
+.oneword-share-note:empty {
+  display: none;
+}
+
 .oneword-bottom {
   display: flex;
   justify-content: center;
@@ -488,6 +510,8 @@ game_genre: "Word game"
       <b data-i18n="foundTitle">Bu turda bulduğun kelimeler</b>
       <div class="oneword-found-list" id="oneword-found">Henüz kelime yok.</div>
     </div>
+    <button class="oneword-small oneword-share" id="oneword-share" type="button" data-i18n="share" hidden>Sonucu paylaş</button>
+    <p class="oneword-share-note" id="oneword-share-note" role="status" aria-live="polite"></p>
   </section>
 </div>
 
@@ -515,6 +539,7 @@ game_genre: "Word game"
       <li>Klavyeyle de yazabilirsin: Backspace son harfi siler, Enter kelimeyi gönderir.</li>
       <li>Süre, bu pencere açıkken ve sekme arka plandayken durur.</li>
     </ul>
+    <p>Puan topladıktan sonra <b>Sonucu paylaş</b> ile puanını ve kaç kelime bulduğunu bir arkadaşına gönderebilir ya da kopyalayabilirsin.</p>
 
     <h3>Rekor</h3>
     <p><b>Rekor</b>, süresi dolan bir turda topladığın en yüksek puandır; yalnızca bu cihazda saklanır. Süre dolmadan <b>Yeni Harfler</b> ile geçtiğin tur sayılmaz. <button class="oneword-reset" id="oneword-reset" type="button">Rekoru sıfırla</button></p>
@@ -522,6 +547,7 @@ game_genre: "Word game"
 </dialog>
 
 <script src="/assets/js/tool-i18n.js"></script>
+<script src="/assets/js/game-share.js"></script>
 <script>
 (() => {
   "use strict";
@@ -555,7 +581,10 @@ game_genre: "Word game"
       confirmReset: "Bu cihazdaki Bir Kelime rekoru silinsin mi?",
       startAgain: "Yeniden Başla",
       ready: "Hazır olduğunda Başla düğmesine bas; süre o zaman başlar.",
-      idleStop: "⏱️ Süre doldu. Bu turda hiçbir şey yazmadığın için oyun durdu."
+      idleStop: "⏱️ Süre doldu. Bu turda hiçbir şey yazmadığın için oyun durdu.",
+      shareCopied: "Sonuç kopyalandı. Yapıştırıp paylaşabilirsin.",
+      shareFailed: "Sonuç kopyalanamadı.",
+      shareText: "🔤 Bir Kelime: {w} kelimeyle {s} puan topladım\nSen kaç puan yaparsın? {u}"
     }),
     en: {
       title: "One Word", howTo: "How to play", close: "Close",
@@ -582,6 +611,10 @@ game_genre: "Word game"
       startAgain: "Start again",
       ready: "Press Start when you're ready. The clock starts then.",
       idleStop: "⏱️ Time's up. You didn't type anything this round, so the game stopped.",
+      share: "Share result",
+      shareCopied: "Result copied. Paste it anywhere to share.",
+      shareFailed: "The result could not be copied.",
+      shareText: "🔤 One Word: {s} points from {w} words\nCan you beat it? {u}",
       help: '<p>Make as many <b>Turkish</b> words as you can from seven letters.</p>'
         + '<p>You get <b>7 letters</b>. Make real Turkish words from them, using each letter as many times as it appears.</p>'
         + '<h3>Rules</h3><ul>'
@@ -597,6 +630,7 @@ game_genre: "Word game"
         + '<li>Tap the letters to type the word.</li>'
         + '<li>You can also type on your keyboard: Backspace deletes the last letter, Enter sends the word.</li>'
         + '<li>The clock stops while this window is open and while the tab is in the background.</li></ul>'
+        + '<p>Once you have some points, <b>Share result</b> sends your score and word count to a friend or copies it.</p>'
         + '<h3>Best</h3>'
         + '<p><b>Best</b> is your highest score in a round that ran out of time; it is stored on this device only. A round skipped with <b>New letters</b> before the time is up does not count. <button class="oneword-reset" id="oneword-reset" type="button">Reset best</button></p>'
     }
@@ -614,6 +648,8 @@ game_genre: "Word game"
   let paused = false;
   let foundWords = [];
   let roundScore = 0;
+  /* Words found in this game, across its rounds, for the shared result. */
+  let gameWords = 0;
   /* Set by any typing, tapping or checking; a round that ends without it stops the game. */
   let roundTouched = false;
 
@@ -850,6 +886,7 @@ game_genre: "Word game"
 
     if (dictionary.has(lower)) {
       foundWords.push(upper);
+      gameWords++;
       const gain = upper.length * 10;
       score += gain;
       roundScore += gain;
@@ -889,9 +926,23 @@ game_genre: "Word game"
     },1800);
   }
 
+  const shareBtn = document.getElementById("oneword-share");
+  const shareNote = document.getElementById("oneword-share-note");
   function renderScore() {
     scoreEl.textContent = t("score", { n: score });
+    shareBtn.hidden = score <= 0;
+    shareNote.textContent = "";
   }
+
+  /* Only the score and the word count go out, never the words themselves. */
+  shareBtn.addEventListener("click", () => {
+    if (score <= 0) return;
+    GameShare.share(
+      t("shareText", { s: score, w: gameWords, u: GameShare.link() }),
+      shareNote,
+      { copied: t("shareCopied"), failed: t("shareFailed") }
+    );
+  });
 
   const startBtn = document.getElementById("oneword-start");
   const playControls = ["oneword-check", "oneword-newletters", "oneword-shuffle", "oneword-backspace"].map(id => document.getElementById(id));
@@ -938,6 +989,7 @@ game_genre: "Word game"
 
   function newGame() {
     score = 0;
+    gameWords = 0;
     renderScore();
     newRound();
   }

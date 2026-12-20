@@ -53,6 +53,11 @@ game_genre: "Arcade"
 .fb-overlay .fb-play-btn:hover{opacity:.88}
 .fb-overlay .fb-play-btn{min-height:44px}
 .fb-overlay .fb-play-btn:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.fb-overlay .fb-share-btn{min-height:44px;margin-top:-4px;padding:10px 26px;border:1px solid rgba(255,255,255,.85);border-radius:12px;
+  background:transparent;color:#fff;font:inherit;font-size:.95rem;font-weight:750;cursor:pointer}
+.fb-overlay .fb-share-btn:hover{background:rgba(255,255,255,.14)}
+.fb-overlay .fb-share-btn:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.fb-overlay .fb-share-note{min-height:1.2em;margin:-6px 0 0;opacity:1;font-size:.85rem}
 .fb-help{width:44px;height:44px;flex:0 0 44px;border:1px solid var(--global-border-color);border-radius:50%;
   background:transparent;color:var(--global-text-color);font:inherit;font-weight:800;font-size:1.05rem;cursor:pointer}
 .fb-app .fb-lang{font-size:.8rem;font-weight:800}
@@ -120,11 +125,13 @@ game_genre: "Arcade"
     <h3>Notlar</h3>
     <ul>
       <li>Sekme değiştirince ya da bu yardımı açınca oyun duraklar.</li>
+      <li>Oyun bitince <b>Sonucu paylaş</b> ile skorunu bir arkadaşına gönderebilir ya da kopyalayabilirsin.</li>
     </ul>
   </div>
 </dialog>
 
 <script src="/assets/js/tool-i18n.js"></script>
+<script src="/assets/js/game-share.js"></script>
 <script>
 (() => {
 "use strict";
@@ -135,6 +142,8 @@ const I18N = { tr: {}, en: {
   paused: "⏸ Paused", score: "Score", resume: "Resume", gameOver: "💥 Game over", oops: "💥 Oops!",
   pauseGame: "Pause", resumeGame: "Resume",
   playAgain: "Play again", live: "Game over. Score {score}, best {best}.",
+  share: "Share result", shareCopied: "Result copied. Paste it anywhere to share.", shareFailed: "The result could not be copied.",
+  shareText: "🐦 Floppy Bird: {s} points\n🏆 My best {b}\nHow many pipes can you get through? {u}",
   help: `
     <p>Flap to keep the bird in the air and steer it through the gaps between the pipes.</p>
     <h3>How to play</h3>
@@ -153,6 +162,7 @@ const I18N = { tr: {}, en: {
     <h3>Notes</h3>
     <ul>
       <li>The game pauses when you switch tabs or open this help.</li>
+      <li>When the game ends, <b>Share result</b> sends your score to a friend or copies it.</li>
     </ul>`
 } };
 document.querySelectorAll("[data-i18n]").forEach(el => { I18N.tr[el.dataset.i18n] = el.textContent; });
@@ -163,7 +173,9 @@ document.querySelectorAll("[data-i18n-attr]").forEach(el => el.dataset.i18nAttr.
 Object.assign(I18N.tr, {
   paused: "⏸ Duraklatıldı", score: "Skor", resume: "Devam Et", gameOver: "💥 Oyun Bitti", oops: "💥 Eyvah!",
   pauseGame: "Duraklat", resumeGame: "Sürdür",
-  playAgain: "Tekrar Oyna", live: "Oyun bitti. Skor {score}, en iyi {best}."
+  playAgain: "Tekrar Oyna", live: "Oyun bitti. Skor {score}, en iyi {best}.",
+  share: "Sonucu paylaş", shareCopied: "Sonuç kopyalandı. Yapıştırıp paylaşabilirsin.", shareFailed: "Sonuç kopyalanamadı.",
+  shareText: "🐦 Floppy Kuş: {s} puan\n🏆 Rekorum {b}\nSen kaç borudan geçebilirsin? {u}"
 });
 let i18n = null;
 const T = (k, v) => (i18n ? i18n.t(k, v) : I18N.tr[k]);
@@ -405,6 +417,8 @@ function renderOverlay() {
     <h2>${score > 0 ? T("gameOver") : T("oops")}</h2>
     <p>${T("score")}: <strong>${score}</strong> &nbsp;·&nbsp; ${T("best")}: <strong>${bestScore}</strong></p>
     <button class="fb-play-btn" id="fb-play-btn" type="button">${T("playAgain")}</button>
+    <button class="fb-share-btn" id="fb-share-btn" type="button">${T("share")}</button>
+    <p class="fb-share-note" id="fb-share-note" role="status" aria-live="polite"></p>
   `;
   } else {
     ov.innerHTML = `
@@ -416,7 +430,14 @@ function renderOverlay() {
   ov.style.display = state === "playing" ? "none" : "";
   const btn = document.getElementById("fb-play-btn");
   btn.addEventListener("click", e => { e.stopPropagation(); if (state === "paused") resumeGame(); else startGame(); });
+  const shareBtn = document.getElementById("fb-share-btn");
+  if (shareBtn) shareBtn.addEventListener("click", e => { e.stopPropagation(); shareResult(); });
   return btn;
+}
+/* Share: the score of the game that just ended, with a link to the game */
+function shareResult() {
+  const text = T("shareText", { s: score, b: bestScore, u: GameShare.link() });
+  GameShare.share(text, document.getElementById("fb-share-note"), { copied: T("shareCopied"), failed: T("shareFailed") });
 }
 function showOverlay() {
   renderOverlay().focus();
@@ -470,6 +491,8 @@ window.addEventListener("keydown", e => {
   /* Space on the help / language buttons or a site link keeps its normal job. */
   const el = e.target;
   if (el && el.closest && el.closest("button, a, input, select, textarea, summary, [contenteditable]") && !wrap.contains(el)) return;
+  /* Space on the focused Share result button shares, it does not start a new game. */
+  if (el && el.closest && el.closest(".fb-share-btn")) return;
   e.preventDefault();
   if (e.repeat) return;
   /* Space also restarts after a crash, with a short delay so a held flap does not skip the result. */
