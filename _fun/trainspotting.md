@@ -1,6 +1,8 @@
 ---
 title: "Trainspotting"
 date: 2004-08-28
+kind: film
+credit: "Danny Boyle, 1996"
 description: "Addiction contains pleasure, and moral stories weaken themselves by making harm unattractive from the start: the future sends invoices, the present pays cash."
 tags:
    - movie

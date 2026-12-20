@@ -1,6 +1,8 @@
 ---
 title: "Back to the Future"
 date: 1998-08-15
+kind: film
+credit: "Robert Zemeckis, 1985"
 description: "Meeting your parents before they were your parents shows the past was once as open as the present; children join their parents' lives halfway through."
 tags:
    - movie

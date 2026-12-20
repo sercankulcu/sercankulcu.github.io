@@ -1,6 +1,8 @@
 ---
 title: "V for Vendetta"
 date: 2006-12-02
+kind: film
+credit: "James McTeigue, 2005"
 description: "Self-censorship often arrives before censorship — on fear used as political infrastructure and who benefits from our compliance."
 tags:
    - movie

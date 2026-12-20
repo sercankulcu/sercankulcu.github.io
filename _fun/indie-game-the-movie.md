@@ -1,10 +1,13 @@
 ---
 title: "Indie Game: The Movie"
 date: 2013-01-06
+kind: film
+credit: "Lisanne Pajot and James Swirsky, 2012"
 description: "Finishing is not the point where nothing more can be improved — it is the point where you accept that improvement must continue in public."
 tags:
+   - movie
    - documentary
-   - games
+   - game
    - software
    - creativity
    - work

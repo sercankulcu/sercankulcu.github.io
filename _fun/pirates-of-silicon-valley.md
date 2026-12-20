@@ -1,6 +1,8 @@
 ---
 title: "Pirates of Silicon Valley"
 date: 2007-09-16
+kind: film
+credit: "Martyn Burke, 1999"
 description: "Technology history turns dangerously tidy after success: the winning product looks destined to win, while the people living through it were simply guessing."
 tags:
    - movie

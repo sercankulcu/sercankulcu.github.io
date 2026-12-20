@@ -1,6 +1,8 @@
 ---
 title: "Summer Wine"
 date: 2015-02-21
+kind: song
+credit: "Lana Del Rey, 2013"
 description: "Memory preserves what made us feel alive, not what was good for us — melancholy begins when we know that even if the past returned, the innocence would be gone."
 tags:
    - music

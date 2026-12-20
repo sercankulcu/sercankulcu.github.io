@@ -1,11 +1,12 @@
 ---
 title: "Eyşan Unutamıyorum"
 date: 2026-09-08
+kind: song
+credit: "TV series soundtrack"
 description: "Unfinished stories are worse than painful endings — they leave the door slightly open, and imagination is very good at walking through small openings."
 tags:
    - music
    - musicians
-   - movie
    - nostalgia
    - philosophy
 ---

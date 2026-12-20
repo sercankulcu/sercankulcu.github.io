@@ -1,6 +1,8 @@
 ---
 title: "Eternal Sunshine of the Spotless Mind"
 date: 2005-05-14
+kind: film
+credit: "Michel Gondry, 2004"
 description: "Missing a period of life is not wanting it back; some memories matter because they are finished, and erasing them removes the proof that something mattered."
 tags:
    - movie

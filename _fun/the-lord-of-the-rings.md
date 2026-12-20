@@ -1,6 +1,8 @@
 ---
 title: "The Lord of the Rings"
 date: 2002-02-16
+kind: film
+credit: "Peter Jackson, 2001–2003"
 description: "Frodo is afraid for most of the story and continues anyway — on loyalty, the word stay, and how bad choices rarely introduce themselves as bad choices."
 tags:
    - movie

@@ -1,6 +1,8 @@
 ---
 title: "Brief Encounter"
 date: 2008-12-31
+kind: film
+credit: "David Lean, 1945"
 description: "Unlived lives remain polished by absence — silence is not emptiness but a container of possible sentences, each leading toward another life."
 tags:
    - movie

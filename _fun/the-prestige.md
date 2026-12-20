@@ -1,6 +1,8 @@
 ---
 title: "The Prestige"
 date: 2007-03-03
+kind: film
+credit: "Christopher Nolan, 2006"
 description: "Talent is what can be seen from the seats; obsession is usually behind the curtain — on rivalry, secrecy, and the cost of explanation."
 tags:
    - movie

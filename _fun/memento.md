@@ -1,6 +1,8 @@
 ---
 title: "Memento"
 date: 2002-06-15
+kind: film
+credit: "Christopher Nolan, 2000"
 description: "A record is only as truthful as what is written into it, and the man who most needs reliable evidence can manufacture the evidence that later controls him."
 tags:
    - movie

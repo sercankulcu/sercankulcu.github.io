@@ -1,6 +1,8 @@
 ---
 title: "The Dark Knight"
 date: 2008-08-09
+kind: film
+credit: "Christopher Nolan, 2008"
 description: "Most of us judge ourselves in good weather — the Joker's experiment demonstrates that principles become negotiable under sufficient pressure."
 tags:
    - movie

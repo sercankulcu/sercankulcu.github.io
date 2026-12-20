@@ -1,6 +1,9 @@
 ---
-title: "Nilüfer: Loving Someone Who Is No Longer Yours"
+title: "Nilüfer"
+subtitle: "Loving Someone Who Is No Longer Yours"
 date: 2026-09-03
+kind: song
+credit: "Müslüm Gürses, 2006"
 description: "After a long separation, we may no longer miss the real person — we miss the person we remember, and the version of ourselves who knew them."
 tags:
    - music

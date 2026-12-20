@@ -1,6 +1,8 @@
 ---
 title: "The Intouchables"
 date: 2012-06-09
+kind: film
+credit: "Olivier Nakache and Éric Toledano, 2011"
 description: "Care can accidentally shrink a person into the list of care they require — Driss restores ordinary social risk by refusing to let limitation become biography."
 tags:
    - movie

@@ -1,6 +1,9 @@
 ---
-title: "Adı İntikamdı: Sometimes We Pay for Wounds We Did Not Create"
+title: "Adı İntikamdı"
+subtitle: "Sometimes We Pay for Wounds We Did Not Create"
 date: 2011-06-29
+kind: song
+credit: "Mustafa Sandal"
 description: "Do not make someone pay for a wound they did not create: on inherited pain, revenge without an address, and understanding someone while refusing the bill."
 tags:
    - music

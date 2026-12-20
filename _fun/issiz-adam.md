@@ -1,6 +1,8 @@
 ---
 title: "Issız Adam"
 date: 2011-08-06
+kind: film
+credit: "Çağan Irmak, 2008"
 description: "The film helped me distinguish two conditions that can look identical from outside: being capable of living alone and needing to remain alone."
 tags:
    - movie

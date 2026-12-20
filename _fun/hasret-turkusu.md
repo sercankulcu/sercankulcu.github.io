@@ -1,6 +1,9 @@
 ---
-title: "Hasret Türküsü: The Distance That Grows Inside Us"
+title: "Hasret Türküsü"
+subtitle: "The Distance That Grows Inside Us"
 date: 2026-09-03
+kind: song
+credit: "Suavi"
 description: "A life without longing would also be a life without strong connections — on the untranslatable weight of hasret and the distance that grows only inside us."
 tags:
    - music

@@ -1,6 +1,9 @@
 ---
-title: "Unutulacak Dünler: There Are Still Days to Live"
+title: "Unutulacak Dünler"
+subtitle: "There Are Still Days to Live"
 date: 2021-08-25
+kind: song
+credit: "Gazapizm, 2020"
 description: "There are yesterdays that will be forgotten and still days waiting to be lived — a tired mind should not make permanent conclusions from temporary conditions."
 tags:
    - music

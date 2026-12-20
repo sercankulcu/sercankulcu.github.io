@@ -1,6 +1,8 @@
 ---
 title: "Saving Private Ryan"
 date: 2001-09-29
+kind: film
+credit: "Steven Spielberg, 1998"
 description: "Victory is usually the cleanest sentence in a history book; the film asks us to look at what had to happen before anyone could write it."
 tags:
    - movie

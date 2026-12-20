@@ -1,6 +1,8 @@
 ---
 title: "The Green Mile"
 date: 2002-12-21
+kind: film
+credit: "Frank Darabont, 1999"
 description: "How certain should a system be before making a mistake impossible to repair — a software engineer's longing for undo, confronted with justice that has none."
 tags:
    - movie

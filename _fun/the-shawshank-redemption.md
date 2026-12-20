@@ -1,6 +1,8 @@
 ---
 title: "The Shawshank Redemption"
 date: 2005-11-19
+kind: film
+credit: "Frank Darabont, 1994"
 description: "We can adapt to conditions we should never have accepted — and a man works for years on something almost nobody can see."
 tags:
    - movie

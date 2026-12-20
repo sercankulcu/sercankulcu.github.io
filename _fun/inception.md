@@ -1,6 +1,8 @@
 ---
 title: "Inception"
 date: 2010-08-07
+kind: film
+credit: "Christopher Nolan, 2010"
 description: "On planted ideas, the architecture of memory, and why understanding a mechanism does not mean controlling it; the mind need not accept a correct diagnosis."
 tags:
    - movie

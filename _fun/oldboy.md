@@ -1,6 +1,8 @@
 ---
 title: "Oldboy"
 date: 2005-09-17
+kind: film
+credit: "Park Chan-wook, 2003"
 description: "Notes on Oldboy: revenge becomes authorship, discovery becomes punishment, and some truths may leave a person less free after learning them."
 tags:
    - movie

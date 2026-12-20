@@ -1,6 +1,8 @@
 ---
 title: "The Social Network"
 date: 2011-02-05
+kind: film
+credit: "David Fincher, 2010"
 description: "Success makes memory valuable — suddenly everyone remembers the beginning differently, and the larger the outcome, the more expensive the origin story becomes."
 tags:
    - movie

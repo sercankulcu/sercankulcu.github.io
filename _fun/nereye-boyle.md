@@ -1,6 +1,8 @@
 ---
 title: "Nereye Böyle"
 date: 2026-09-07
+kind: song
+credit: "Nazan Öncel, 2003"
 description: "There is a difference between an ending and an escape — an ending allows both people to speak, an escape leaves one person talking to an empty room."
 tags:
    - music

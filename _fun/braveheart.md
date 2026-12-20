@@ -1,6 +1,8 @@
 ---
 title: "Braveheart"
 date: 2001-10-13
+kind: film
+credit: "Mel Gibson, 1995"
 description: "Large causes often reach people through small doors — and the film's oldest political question remains: at what point does obedience cost more than resistance?"
 tags:
    - movie

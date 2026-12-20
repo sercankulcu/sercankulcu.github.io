@@ -1,6 +1,8 @@
 ---
 title: "Animal Instinct"
 date: 2026-09-07
+kind: song
+credit: "The Cranberries, 1999"
 description: "Love makes you stronger and more frightened at once; the instinct to protect never disappears, it only changes form when holding a hand becomes letting go."
 tags:
    - music

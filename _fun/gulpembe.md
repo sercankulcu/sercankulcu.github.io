@@ -1,6 +1,9 @@
 ---
-title: "Gülpembe: Some People Stay After They Are Gone"
+title: "Gülpembe"
+subtitle: "Some People Stay After They Are Gone"
 date: 2024-09-03
+kind: song
+credit: "Barış Manço, 1981"
 description: "Some people leave the house but never completely leave us — on the empty chair, inherited habits, and what we owe to those who made a season feel like spring."
 tags:
    - music

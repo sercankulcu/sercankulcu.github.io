@@ -1,6 +1,9 @@
 ---
-title: "La Isla Bonita: Take Me Back to the Heat"
+title: "La Isla Bonita"
+subtitle: "Take Me Back to the Heat"
 date: 2014-07-29
+kind: song
+credit: "Madonna, 1986"
 description: "A song can remind the body that the world is larger than obligation — on temporary escape, warm-night love, and the small rebellion of pleasure."
 tags:
    - music

@@ -1,6 +1,8 @@
 ---
 title: "Forrest Gump"
 date: 2005-06-12
+kind: film
+credit: "Robert Zemeckis, 1994"
 description: "Destiny and accident do not have to cancel agency — Forrest keeps choosing what to do next even as chance shapes everything around him."
 tags:
    - movie

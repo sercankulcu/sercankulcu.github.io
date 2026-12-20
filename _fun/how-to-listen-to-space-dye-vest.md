@@ -1,6 +1,9 @@
 ---
-title: "How to Listen to Space-Dye Vest"
+title: "Space-Dye Vest"
+subtitle: "How to Listen to It"
 date: 2010-06-18
+kind: song
+credit: "Dream Theater, 1994"
 description: "A record is fixed; the listener is not — on ritual, bodily memory, and what happens to a song after it enters your life."
 tags:
    - music

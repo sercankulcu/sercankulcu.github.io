@@ -1,6 +1,9 @@
 ---
-title: "Pamuk: Moving Out of a Soft Heart"
+title: "Pamuk"
+subtitle: "Moving Out of a Soft Heart"
 date: 2009-10-29
+kind: song
+credit: "Kenan Doğulu"
 description: "Moving out of someone's heart requires accepting that the place can remain beautiful long after it stops being yours."
 tags:
    - music

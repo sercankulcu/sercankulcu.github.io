@@ -1,8 +1,11 @@
 ---
 title: "Revolution OS"
 date: 2008-04-19
+kind: film
+credit: "J. T. S. Moore, 2001"
 description: "The operating system felt like the visible surface of a conversation carried out through code by people who might never meet — and freedom has consequences."
 tags:
+   - movie
    - documentary
    - linux
    - open-source

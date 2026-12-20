@@ -1,6 +1,9 @@
 ---
-title: "Bir Ay Doğar İlk Akşamdan Geceden: The Light We Wait For"
+title: "Bir Ay Doğar İlk Akşamdan Geceden"
+subtitle: "The Light We Wait For"
 date: 2025-09-03
+kind: song
+credit: "Arguvan folk song (anonymous)"
 description: "The moon at the beginning of the night does not remove the darkness — it simply gives enough light to continue."
 tags:
    - music

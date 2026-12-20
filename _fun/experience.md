@@ -1,6 +1,9 @@
 ---
-title: "Experience: Suddenly My Walk Has a Soundtrack"
+title: "Experience"
+subtitle: "Suddenly My Walk Has a Soundtrack"
 date: 2014-01-29
+kind: song
+credit: "Ludovico Einaudi, 2013"
 description: "Once the piano begins, you are no longer a person going to buy yogurt — on Einaudi, small repetitions, and how large things are built."
 tags:
    - music

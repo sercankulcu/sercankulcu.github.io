@@ -1,6 +1,8 @@
 ---
-title: "Unforgiven"
+title: "The Unforgiven"
 date: 2010-07-08
+kind: song
+credit: "Metallica, 1991"
 description: "Memory stores apparently useless details — a word on a wall waited intact for years, and a computer simply played the answer."
 tags:
    - music

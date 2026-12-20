@@ -1,6 +1,8 @@
 ---
 title: "The Pianist"
 date: 2004-04-18
+kind: film
+credit: "Roman Polanski, 2002"
 description: "A world in which expression can become evidence of presence — on silence, survival, and the strange freedom of being allowed to be heard."
 tags:
    - movie

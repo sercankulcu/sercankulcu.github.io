@@ -1,6 +1,9 @@
 ---
-title: "Denge: Please Do Not Disturb My Beautiful Disorder"
+title: "Denge"
+subtitle: "Please Do Not Disturb My Beautiful Disorder"
 date: 2007-06-29
+kind: song
+credit: "Sezen Aksu"
 description: "The luxury of saying fine — not because the other person is right, but because your afternoon is worth more than the argument."
 tags:
    - music

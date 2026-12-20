@@ -1,6 +1,8 @@
 ---
 title: "Fight Club"
 date: 2003-10-04
+kind: film
+credit: "David Fincher, 1999"
 description: "Rebellion can become conformity in different clothes: men who fled being interchangeable consumers become interchangeable members of Project Mayhem."
 tags:
    - movie

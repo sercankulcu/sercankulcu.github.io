@@ -1,6 +1,8 @@
 ---
 title: 'Hamurabi'
 date: 2006-02-20
+kind: game
+credit: "Former King of Babylon"
 description: "Growth creates obligations — a game that teaches resource allocation by making every grain of wheat a choice between this year and the next."
 tags:
    - game

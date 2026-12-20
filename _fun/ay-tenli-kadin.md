@@ -1,6 +1,8 @@
 ---
 title: "Ay Tenli Kadın"
 date: 2026-09-07
+kind: song
+credit: "Ufuk Beydemir, 2018"
 description: "Perhaps love is not entering every room — it is knowing that the rooms are there and still choosing to stay near the door."
 tags:
    - music

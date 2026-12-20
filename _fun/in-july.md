@@ -1,13 +1,15 @@
 ---
-title: "In July: Sometimes the Destination Is Beside You"
+title: "In July"
+subtitle: "Sometimes the Destination Is Beside You"
 date: 2002-08-29
+kind: film
+credit: "Fatih Akın, 2000"
 description: "Daniel needs the illusion before he can reach the truth — sometimes the wrong destination is exactly what gives us enough courage to leave our ordinary life."
 tags:
-   - movies
+   - movie
    - love
    - travel
    - coincidence
-   - cinema
 ---
 
 There are films we remember because they are great films, and others we remember because they entered our lives at the right moment. *In July* belongs to the second group for me. I do not remember it mainly for its technique or structure. What remained was a feeling: summer, movement, coincidence, and the strange experience of travelling toward something important without understanding what it is.

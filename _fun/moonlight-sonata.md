@@ -1,6 +1,9 @@
 ---
-title: "Moonlight Sonata: What the Night Keeps for Us"
+title: "Moonlight Sonata"
+subtitle: "What the Night Keeps for Us"
 date: 2026-09-03
+kind: song
+credit: "Ludwig van Beethoven, 1802"
 description: "Memory is not a perfect archive — it is an old storyteller who changes small details but tries to protect the meaning of the story."
 tags:
    - music

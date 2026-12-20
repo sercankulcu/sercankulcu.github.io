@@ -1,10 +1,11 @@
 ---
 title: "Pulp Fiction"
 date: 2006-07-22
+kind: film
+credit: "Quentin Tarantino, 1994"
 description: "Chronology gives events sequence; editing gives them meaning — and the interpretation assigned to a shared event helps produce entirely different futures."
 tags:
    - movie
-   - cinema
    - storytelling
    - communication
    - chance

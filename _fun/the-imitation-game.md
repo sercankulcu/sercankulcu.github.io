@@ -1,10 +1,12 @@
 ---
 title: "The Imitation Game"
 date: 2015-01-24
+kind: film
+credit: "Morten Tyldum, 2014"
 description: "Difficult work can be lonely long before it becomes important — and a surname can survive more comfortably in textbooks than the person who owned it ever lived."
 tags:
    - movie
-   - computing
+   - computers
    - history
    - solitude
 ---

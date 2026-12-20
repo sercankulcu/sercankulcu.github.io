@@ -1,6 +1,8 @@
 ---
 title: "The Incredibles"
 date: 2005-02-19
+kind: film
+credit: "Brad Bird, 2004"
 description: "Powers make the Parr family extraordinary; complaints make them familiar. On nostalgia, identity, and the impossible task of recovering an earlier self."
 tags:
    - movie

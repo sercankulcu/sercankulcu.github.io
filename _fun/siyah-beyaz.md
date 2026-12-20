@@ -1,6 +1,8 @@
 ---
 title: "Siyah Beyaz"
 date: 2026-09-07
+kind: song
+credit: "Pilli Bebek"
 description: "Being lonely beside someone differs from being lonely alone: on the empty place that belongs to another chapter and how old memories lose their colors."
 tags:
    - music

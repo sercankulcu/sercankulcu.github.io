@@ -1,6 +1,8 @@
 ---
 title: "Jeux d'enfants"
 date: 2010-05-02
+kind: film
+credit: "Yann Samuell, 2003"
 description: "Films require endings. Life is less disciplined — and occasionally adds a page to stories we declared finished."
 tags:
    - movie

@@ -1,12 +1,14 @@
 ---
 title: "Los Amantes del Círculo Polar"
 date: 2009-04-27
+kind: film
+credit: "Julio Médem, 1998"
 description: "A circle is not the same as return — on timing, almost-meetings, and the way coincidence can feel like a physical force."
 tags:
    - movie
    - romance
    - coincidence
-   - timing
+   - time
    - mathematics
 ---
 

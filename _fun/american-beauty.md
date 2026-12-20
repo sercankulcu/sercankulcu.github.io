@@ -1,6 +1,8 @@
 ---
 title: "American Beauty"
 date: 2002-04-06
+kind: film
+credit: "Sam Mendes, 1999"
 description: "Almost everyone in the film has the life they wanted and no one knows what to do there; we can be truly unhappy inside a life that still holds lovable things."
 tags:
    - movie
