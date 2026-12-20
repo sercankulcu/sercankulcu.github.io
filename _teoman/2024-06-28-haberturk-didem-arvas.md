@@ -13,7 +13,7 @@ tags:
   - Timur
   - writing
   - Necip Fazıl Kısakürek
-  - social reconciliation
+  - social-reconciliation
   - aging
 ---
 **Habertürk — 28 June 2024**  

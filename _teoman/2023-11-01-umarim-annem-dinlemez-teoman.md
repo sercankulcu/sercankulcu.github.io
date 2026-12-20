@@ -1,7 +1,7 @@
 ---
 title: "Umarım Annem Dinlemez — Teoman"
 title_en: "Teoman on the Umarım Annem Dinlemez Podcast"
-description: "This conversation shows a different side of Teoman. There is less discussion of albums, artistic legacy or Turkish politics."
+description: "Tuluğ Özlü's November 2023 Umarım Annem Dinlemez podcast with Teoman on his rock-star past, sex, fidelity, dating, aging and the media's womanizer image."
 date: 2023-11-01
 publication: "Umarım Annem Dinlemez"
 interviewer: "Tuluğ Özlü"
@@ -13,10 +13,9 @@ tags:
   - sex
   - fidelity
   - nightlife
-  - rock star identity
+  - public-persona
   - aging
   - self-control
-  - public persona
   - freedom
 ---
 **Umarım Annem Dinlemez — November 2023**  

@@ -1,7 +1,7 @@
 ---
 title: "Türk Rock Müziğinin Romantik ve Asi Çocuğu Teoman"
 title_en: "Teoman, the Romantic and Rebellious Child of Turkish Rock"
-description: "This interview captures Teoman at an important transitional moment. İnsanlık Halleri had been released recently."
+description: "Ayça Yüksel's 2010 Aujourd'hui la Turquie interview with Teoman on İnsanlık Halleri, Çoban Yıldızı, French chanson, the Kurdish issue and the music industry."
 date: 2010-02-01
 publication: "Aujourd’hui la Turquie"
 interviewer: "Ayça Yüksel"
@@ -11,13 +11,13 @@ confidence: "high"
 tags:
   - İnsanlık Halleri
   - songwriting
-  - music industry
+  - music-industry
   - politics
   - Kurdish issue
   - sociology
   - cinema
   - literature
-  - artistic identity
+  - identity
 ---
 **Aujourd’hui la Turquie — February 2010**  
 **Interview by Ayça Yüksel**

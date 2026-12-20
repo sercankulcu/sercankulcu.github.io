@@ -1,7 +1,7 @@
 ---
 title: "Müziğin Yerine Hiçbir Şey Koyamadım"
 title_en: "I Couldn't Replace Music With Anything"
-description: "This is one of the most important interviews from Teoman's retirement period. Only about ten months had passed since he announced that he was leaving music."
+description: "Tolga Akyıldız's May 2012 Milliyet Cadde interview with Teoman, ten months after he quit music, on burnout, the industry, perfectionism and a limited return."
 date: 2012-05-26
 publication: "Milliyet Cadde"
 interviewer: "Tolga Akyıldız"
@@ -10,13 +10,13 @@ verification: "cross-verified"
 confidence: "high"
 tags:
   - retirement
-  - creative exhaustion
+  - burnout
   - loneliness
-  - rock star persona
+  - public-persona
   - songwriting
-  - artistic legacy
+  - legacy
   - cinema
-  - music industry
+  - music-industry
 ---
 **Milliyet Cadde — 26 May 2012**  
 **Interview by Tolga Akyıldız**

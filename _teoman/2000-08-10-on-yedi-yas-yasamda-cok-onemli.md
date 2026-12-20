@@ -1,7 +1,7 @@
 ---
 title: "On Yedi Yaş Yaşamda Çok Önemli"
 title_en: "Seventeen Is a Very Important Age in Life"
-description: "This interview is one of the clearest explanations Teoman gave during the Onyedi period about how he writes songs and how he constructs an album."
+description: "Barış Behramoğlu's August 2000 Cumhuriyet interview with Teoman on how he writes songs, building Onyedi like a novel, the age of seventeen and its old sound."
 date: 2000-08-10
 publication: "Cumhuriyet Gazetesi"
 interviewer: "Barış Behramoğlu"
@@ -11,7 +11,7 @@ confidence: "medium"
 tags:
   - Onyedi
   - songwriting
-  - album concept
+  - album-concept
   - realism
 ---
 **Cumhuriyet Gazetesi — 10 August 2000**  

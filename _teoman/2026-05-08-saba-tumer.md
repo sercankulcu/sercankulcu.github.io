@@ -2,7 +2,7 @@
 
 title: "Saba Tümer ile Teoman"
 title_en: "Teoman with Saba Tümer"
-description: "This interview captures Teoman at a particularly clear late-career turning point. For years, he had spoken about reducing production."
+description: "Saba Tümer's May 2026 CNBC-e interview with Teoman on no longer wanting to write songs, an 87-song final album, Varoluşçuluk 101, Generation Z and his daughter."
 date: 2026-05-08
 publication: "CNBC-e / Saba Tümer"
 interviewer: "Saba Tümer"
@@ -13,7 +13,7 @@ tags:
   - songwriting
   - aging
   - boredom
-  - daily life
+  - daily-life
   - Varoluşçuluk 101
   - fatherhood
   - daughter
@@ -22,7 +22,7 @@ tags:
   - Generation Z
   - depression
   - melancholy
-  - artistic legacy
+  - legacy
 
 ---
 **CNBC-e — 8 May 2026**

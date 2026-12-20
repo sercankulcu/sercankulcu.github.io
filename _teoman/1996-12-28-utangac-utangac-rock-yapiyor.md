@@ -8,10 +8,10 @@ type: "interview"
 verification: "primary"
 confidence: "high"
 tags:
-  - early career
+  - early-career
   - songwriting
-  - pop music
-  - artistic control
+  - pop-music
+  - artistic-control
   - literature
   - Boğaziçi University
 ---

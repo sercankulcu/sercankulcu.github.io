@@ -1,7 +1,7 @@
 ---
 title: "Işıl Cinmen ile Tempo Röportajı"
 title_en: "Tempo Interview with Işıl Cinmen"
-description: "This interview shows a noticeably more pessimistic Teoman. Earlier conversations had already revealed his complicated relationship with Turkey."
+description: "Işıl Cinmen's 2016 Tempo interview with Teoman on his tiredness with Turkey, polarization, belonging and İki Çocuk, written for Erdal Eren and Zekeriya Önge."
 date: 2016-02-01
 publication: "Tempo"
 interviewer: "Işıl Cinmen"

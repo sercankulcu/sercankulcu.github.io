@@ -1,7 +1,7 @@
 ---
 title: "Akıllı Kadın Her Zaman Daha İyidir"
 title_en: "A Smart Woman Is Always Better"
-description: "This interview captures Teoman at a moment when success has already changed his position in Turkish popular culture."
+description: "Deniz Akkaya's January 2001 Sabah interview with Teoman on making pop music, arabesque, celebrity culture, why a smart woman is better and the end of fame."
 date: 2001-01-24
 publication: "Sabah Gazetesi"
 interviewer: "Deniz Akkaya"
@@ -13,8 +13,7 @@ tags:
   - women
   - relationships
   - intelligence
-  - pop music
-  - celebrity culture
+  - pop-music
   - media
   - success
   - aging

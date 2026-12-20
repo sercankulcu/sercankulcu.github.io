@@ -5,15 +5,15 @@ description: "A conversation series named for the Paramparça lyric 'Bir bar tab
 date: 2023-11-03
 publication: "KAFA TV"
 interviewer: "Candaş Tolga Işık"
-type: "video interview series"
+type: "video interview"
 verification: "primary"
 confidence: "high"
 tags:
-  - daily life
+  - daily-life
   - work
   - fame
-  - memories
-  - public persona
+  - memory
+  - public-persona
   - aging
 ---
 **KAFA TV — November 2023**  

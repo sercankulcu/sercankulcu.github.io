@@ -1,16 +1,16 @@
 ---
 title: "Yakın Gelecekte Sanatçılar ve İş Dünyası Ekonomik Yıkımla Karşılaşacak"
 title_en: "Artists and Business Will Face Economic Ruin Soon"
-description: "This is one of the most unusual Teoman interviews in the archive. There is almost no romantic mythology here. No discussion of heartbreak."
+description: "Nilgün Balcı Çavdar's August 2025 Forbes Türkiye profile of Teoman as artist and businessman, on AI as a threat to musicians and Timur as a virtual influencer."
 date: 2025-08-06
 publication: "Forbes Türkiye"
 interviewer: "Nilgün Balcı Çavdar"
-type: "interview / profile"
+type: "profile"
 verification: "primary"
 confidence: "high"
 tags:
-  - artificial intelligence
-  - music industry
+  - artificial-intelligence
+  - music-industry
   - Timur
 ---
 **Forbes Türkiye — 6 August 2025**  

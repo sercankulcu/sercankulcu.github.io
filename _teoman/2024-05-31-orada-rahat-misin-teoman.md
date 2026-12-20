@@ -1,7 +1,7 @@
 ---
 title: "Orada Rahat mısın Teoman?"
 title_en: "Are You Comfortable Up There, Teoman?"
-description: "This conversation finds Teoman increasingly comfortable with a new identity: not simply Teoman the songwriter,"
+description: "Mirgün Cabas's May 2024 interview with Teoman on his fiction book Sayın Bay Rock Yıldızı and its hero Timur, the aging rock star, money, women and Generation Z."
 date: 2024-05-31
 publication: "Mirgün Cabas YouTube"
 interviewer: "Mirgün Cabas"
@@ -13,15 +13,14 @@ tags:
   - Timur
   - fiction
   - writing
-  - rock star persona
+  - public-persona
   - money
   - women
   - aging
   - Generation Z
   - fame
-  - public image
   - self-irony
-  - artistic identity
+  - identity
 ---
 **31 May 2024**  
 **Interview by Mirgün Cabas**

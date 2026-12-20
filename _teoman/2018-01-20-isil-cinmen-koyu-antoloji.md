@@ -21,7 +21,7 @@ tags:
   - sex
   - childhood
   - Fasa Fiso
-  - artistic legacy
+  - legacy
 ---
 **Posta — 20 January 2018**  
 **Interview by Işıl Cinmen**

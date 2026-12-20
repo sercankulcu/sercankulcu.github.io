@@ -1,7 +1,7 @@
 ---
 title: "Teoman'dan Arşivlik Albüm: Koyu Antoloji"
 title_en: "An Album for the Archives from Teoman: Koyu Antoloji"
-description: "This interview belongs to the same period as the Işıl Cinmen conversation, but its emphasis is different. The Posta interview was highly personal."
+description: "Hikmet Demirkol's February 2018 Hürriyet interview with Teoman on Koyu Antoloji, 26 old songs rearranged in a darker mood, his weaker urge to write and legacy."
 date: 2018-02-14
 publication: "Hürriyet"
 interviewer: "Hikmet Demirkol"
@@ -12,7 +12,7 @@ tags:
   - Koyu Antoloji
   - songwriting
   - retirement
-  - artistic legacy
+  - legacy
   - reinterpretation
   - aging
 ---

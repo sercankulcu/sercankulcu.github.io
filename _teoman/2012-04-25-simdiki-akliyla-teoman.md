@@ -11,13 +11,12 @@ confidence: "high"
 tags:
   - retirement
   - burnout
-  - music industry
+  - music-industry
   - fame
   - identity
   - aging
-  - solitude
-  - self-discipline
-  - creative exhaustion
+  - loneliness
+  - self-control
 ---
 **GQ Türkiye — 25 April 2012**  
 **Interview by Ebru Çapa**

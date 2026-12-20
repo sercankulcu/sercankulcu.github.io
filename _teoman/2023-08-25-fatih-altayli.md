@@ -1,7 +1,7 @@
 ---
 title: "Teoman, Fatih Altaylı'nın Sorularını Yanıtladı"
 title_en: "Teoman Answers Fatih Altaylı's Questions"
-description: "This interview is one of the most important political and philosophical conversations of Teoman's later period."
+description: "Fatih Altaylı's August 2023 YouTube interview with Teoman on Ben, Zargana, Deus Ex Machina, Necip Fazıl, secularism, reconciliation and lasting restlessness."
 date: 2023-08-25
 publication: "Fatih Altaylı YouTube"
 interviewer: "Fatih Altaylı"
@@ -12,9 +12,9 @@ duration: "1h 05m"
 tags:
   - retirement
   - aging
-  - artistic legacy
+  - legacy
   - Necip Fazıl Kısakürek
-  - social reconciliation
+  - social-reconciliation
   - Boğaziçi University
   - sociology
   - youth

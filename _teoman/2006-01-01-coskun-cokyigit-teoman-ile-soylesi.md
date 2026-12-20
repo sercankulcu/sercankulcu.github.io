@@ -12,7 +12,7 @@ tags:
   - audience
   - Istanbul
   - identity
-  - popularity
+  - success
 ---
 **2006**  
 **Interview by Coşkun Çokyiğit**

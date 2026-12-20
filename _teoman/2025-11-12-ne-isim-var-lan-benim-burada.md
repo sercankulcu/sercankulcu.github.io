@@ -1,11 +1,11 @@
 ---
 title: "Ne İşim Var Lan Benim Burada?"
 title_en: "What the Hell Am I Doing Here?"
-description: "By late 2025, Teoman has found a new use for a problem that has followed him through almost his entire public life."
+description: "Mirgün Cabas's November 2025 interview with Teoman on Varoluşçuluk 101, his stage show on the many Teomans, Fasa Fiso, AI in music, a tribute album and touring."
 date: 2025-11-12
 publication: "Mirgün Cabas"
 interviewer: "Mirgün Cabas"
-type: "video and podcast interview"
+type: "video interview"
 verification: "primary"
 confidence: "high"
 duration: "28m 44s"
@@ -13,13 +13,13 @@ tags:
   - Varoluşçuluk 101
   - depression
   - boredom
-  - public persona
+  - public-persona
   - Fasa Fiso
   - autobiography
-  - artificial intelligence
-  - music industry
+  - artificial-intelligence
+  - music-industry
   - aging
-  - artistic identity
+  - identity
   - self-irony
 ---
 **Mirgün Cabas — 12 November 2025**  

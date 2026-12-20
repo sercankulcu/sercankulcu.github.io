@@ -7,13 +7,12 @@ type: "interview"
 verification: "archived"
 confidence: "medium"
 tags:
-  - popularity
+  - success
   - fame
   - rock
-  - commercial success
   - audience
-  - artistic identity
-  - music industry
+  - identity
+  - music-industry
 ---
 **19 December 2000** By the end of 2000, Teoman had crossed a threshold. He was no longer simply a successful alternative musician or a rising rock singer. His songs had entered mainstream popular culture. This interview is important because Teoman does not respond to that transformation by pretending that popularity is beneath him. Instead, he says something surprisingly direct:
 

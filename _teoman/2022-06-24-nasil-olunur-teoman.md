@@ -16,11 +16,11 @@ tags:
   - boredom
   - aging
   - fame
-  - self-discipline
+  - self-control
   - media
   - writing
-  - artistic identity
-  - private life
+  - identity
+  - private-life
   - legacy
 ---
 **Nasıl Olunur? — 24 June 2022**  

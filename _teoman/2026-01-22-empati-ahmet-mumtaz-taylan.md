@@ -1,7 +1,7 @@
 ---
 title: "Empati — Teoman"
 title_en: "Empathy — Teoman"
-description: "This is one of the most biographically revealing conversations in the Teoman archive. Many of its subjects are familiar."
+description: "Ahmet Mümtaz Taylan's January 2026 Empati interview on NTV with Teoman on his father's early death, his mother, anger, alcohol, fatherhood and Özkan Uğur."
 date: 2026-01-22
 publication: "NTV / Empati"
 interviewer: "Ahmet Mümtaz Taylan"
@@ -10,17 +10,16 @@ verification: "primary / cross-verified"
 confidence: "high"
 tags:
   - childhood
-  - father
+  - fatherhood
   - mother
   - masculinity
   - depression
   - self-control
-  - fatherhood
   - daughter
   - sleep
   - aging
   - courage
-  - public persona
+  - public-persona
   - legacy
 ---
 **NTV — January 2026**  

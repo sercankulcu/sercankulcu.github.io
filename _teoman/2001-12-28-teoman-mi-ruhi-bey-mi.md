@@ -17,7 +17,7 @@ tags:
   - melancholy
   - irony
   - literature
-  - artistic identity
+  - identity
 ---
 **Milliyet — 28 December 2001**  
 **Interview by Mefaret Aktaş**

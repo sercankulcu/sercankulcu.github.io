@@ -1,7 +1,7 @@
 ---
 title: "Uzun Burunlu Sıska Teoman"
 title_en: "Long-Nosed, Skinny Teoman"
-description: "By the summer of 1999, Teoman was no longer the unknown musician introduced to newspaper readers only a few years earlier."
+description: "A June 1999 Hürriyet Kelebek interview with Teoman on his sudden fame, Beyoğlu as his home ground, press stories about his love life and his solitary image."
 date: 1999-06-09
 publication: "Hürriyet Kelebek"
 type: "interview"
@@ -11,9 +11,8 @@ tags:
   - fame
   - Beyoğlu
   - relationships
-  - public image
+  - public-persona
   - music
-  - celebrity
   - loneliness
 ---
 **Hürriyet Kelebek — 9 June 1999**

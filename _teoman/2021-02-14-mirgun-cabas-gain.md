@@ -1,7 +1,7 @@
 ---
 title: "Teoman & Mirgün Cabas Söyleşisi"
 title_en: "Teoman & Mirgün Cabas in Conversation"
-description: "A long conversation with Mirgün Cabas shows a Teoman who has moved beyond his youthful ambitions: he has known fame at its highest, left music and returned."
+description: "Mirgün Cabas's February 2021 GAİN conversation with Teoman on fame that no longer satisfied him, leaving music, fatherhood and aging, with five live songs."
 date: 2021-02-14
 publication: "GAİN"
 interviewer: "Mirgün Cabas"
@@ -18,9 +18,9 @@ tags:
   - loneliness
   - meaning
   - success
-  - self-discipline
+  - self-control
   - songwriting
-  - rock star identity
+  - public-persona
 ---
 **GAİN — 14 February 2021**  
 **Interview by Mirgün Cabas**

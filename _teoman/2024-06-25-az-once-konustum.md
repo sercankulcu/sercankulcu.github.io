@@ -1,7 +1,7 @@
 ---
 title: "Az Önce Konuştum — Teoman"
 title_en: "Teoman on Az Önce Konuştum (TV100)"
-description: "This conversation comes only a few weeks after Teoman's long interview with Mirgün Cabas. The same broad period is visible:"
+description: "Candaş Tolga Işık's June 2024 TV100 interview with Teoman on writing books, boredom, working less, aging as a rock star, relationships and his future plans."
 date: 2024-06-25
 publication: "TV100"
 interviewer: "Candaş Tolga Işık"
@@ -12,9 +12,9 @@ tags:
   - writing
   - Sayın Bay Rock Yıldızı
   - aging
-  - daily life
+  - daily-life
   - relationships
-  - public image
+  - public-persona
   - fame
   - creativity
   - boredom

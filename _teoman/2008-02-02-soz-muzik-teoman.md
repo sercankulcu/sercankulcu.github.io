@@ -1,7 +1,7 @@
 ---
 title: "Söz Müzik Teoman"
 title_en: "Lyrics and Music: Teoman"
-description: "This interview documents an unusual moment in Teoman's career. Instead of releasing another conventional Teoman album, he gives his songs to other musicians."
+description: "A February 2008 PowerTürk interview with Teoman on Söz Müzik Teoman, where Sezen Aksu, Yalın and others sing his songs, and why no genre is better than another."
 date: 2008-02-02
 publication: "PowerTürk"
 type: "interview"
@@ -12,7 +12,7 @@ tags:
   - reinterpretation
   - collaboration
   - authorship
-  - artistic identity
+  - identity
 ---
 **PowerTürk — 2 February 2008**
 
