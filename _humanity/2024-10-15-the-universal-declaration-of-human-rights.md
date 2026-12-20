@@ -1,6 +1,7 @@
 ---
 title: 'The Universal Declaration of Human Rights'
 date: 2024-10-15
+description: "Adopted in Paris in 1948 after mass crimes, the Universal Declaration, drafted by Eleanor Roosevelt, Humphrey, Cassin and Chang, widened the moral 'we'."
 permalink: /humanity/2024/10/the-universal-declaration-of-human-rights/
 chapter: 13
 chapter_title: 'The Modern Human'
@@ -8,7 +9,6 @@ order: 130
 tags:
    - human-rights
    - institutions
-   - dignity
 ---
 
 On December 10, 1948, at the Palais de Chaillot in Paris, the United Nations General Assembly adopted the Universal Declaration of Human Rights. Forty-eight countries voted in favour, none voted against, and eight abstained: the Soviet Union and five other Eastern bloc states, South Africa and Saudi Arabia. The document starts from a bold idea. People have rights because they are human, and those rights do not depend on permission from any government.

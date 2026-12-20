@@ -1,6 +1,7 @@
 ---
 title: 'The Smartphone and the End of Solitude'
 date: 2025-02-15
+description: "Since the 2007 iPhone, the smartphone has removed friction and taken over memory and empty moments, so solitude, once the default, must now be chosen."
 permalink: /humanity/2025/02/the-smartphone-and-the-end-of-solitude/
 chapter: 14
 chapter_title: 'The Digital Age'

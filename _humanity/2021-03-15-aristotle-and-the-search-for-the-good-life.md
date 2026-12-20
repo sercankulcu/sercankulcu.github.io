@@ -1,6 +1,7 @@
 ---
 title: 'Aristotle and the Search for the Good Life'
 date: 2021-03-15
+description: "Aristotle's eudaimonia, virtues formed by practice and phronesis, or practical wisdom, judge a life as a whole, and his careful observation set a method."
 permalink: /humanity/2021/03/aristotle-and-the-search-for-the-good-life/
 chapter: 9
 chapter_title: 'Philosophy Begins'

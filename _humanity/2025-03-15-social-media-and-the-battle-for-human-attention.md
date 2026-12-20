@@ -1,12 +1,13 @@
 ---
 title: 'Social Media and the Battle for Human Attention'
 date: 2025-03-15
+description: "Social media became an unequal fight for attention through the News Feed, the Like button, engagement ranking and context collapse, as Haugen's papers show."
 permalink: /humanity/2025/03/social-media-and-the-battle-for-human-attention/
 chapter: 14
 chapter_title: 'The Digital Age'
 order: 135
 tags:
-   - social-media
+   - internet
    - attention
    - algorithms
 ---

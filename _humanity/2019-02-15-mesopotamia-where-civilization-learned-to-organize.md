@@ -1,6 +1,7 @@
 ---
 title: 'Mesopotamia: Where Civilization Learned to Organize'
 date: 2019-02-15
+description: "In Mesopotamia, canals, grain accounts and written records mattered more than famous kings, and the laws of Ur-Nammu and Hammurabi turned rule into a system."
 permalink: /humanity/2019/02/mesopotamia-where-civilization-learned-to-organize/
 chapter: 7
 chapter_title: 'The Birth of Civilization'

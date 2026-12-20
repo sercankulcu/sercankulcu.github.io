@@ -1,6 +1,7 @@
 ---
 title: 'The Mongol Empire and an Unexpected Globalization'
 date: 2022-03-15
+description: "The Mongol conquests destroyed cities yet built the largest land empire and tied Eurasia together, a connected world that also spread catastrophe."
 permalink: /humanity/2022/03/the-mongol-empire-and-an-unexpected-globalization/
 chapter: 10
 chapter_title: 'Empires and Global Humanity'

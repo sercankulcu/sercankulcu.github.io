@@ -1,6 +1,7 @@
 ---
 title: 'Disease: Civilization''s Hidden Cost'
 date: 2018-10-15
+description: "Measles and other crowd diseases needed farming populations, and from tuberculosis at Atlit-Yam to the Black Death and quarantine, civilization paid in illness."
 permalink: /humanity/2018/10/disease-civilizations-hidden-cost/
 chapter: 6
 chapter_title: 'The Agricultural Revolution'

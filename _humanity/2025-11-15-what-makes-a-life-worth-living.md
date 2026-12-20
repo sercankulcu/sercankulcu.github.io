@@ -1,6 +1,7 @@
 ---
 title: 'What Makes a Life Worth Living?'
 date: 2025-11-15
+description: "Aristotle's eudaimonia, Nozick's experience machine and the unseen acts praised in Middlemarch point to a good life built on care and belonging."
 permalink: /humanity/2025/11/what-makes-a-life-worth-living/
 chapter: 15
 chapter_title: 'Where Are We Going?'

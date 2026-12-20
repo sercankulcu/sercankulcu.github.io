@@ -1,6 +1,7 @@
 ---
 title: 'Why Humans Search for Meaning'
 date: 2016-11-15
+description: "Our habit of seeking causes stretches into a search for purpose; Baumeister's research separates meaning from happiness, and cults show meaning's dark side."
 permalink: /humanity/2016/11/why-humans-search-for-meaning/
 chapter: 4
 chapter_title: 'Consciousness and Meaning'
@@ -8,7 +9,6 @@ order: 35
 tags:
    - meaning
    - philosophy
-   - humanity
 ---
 
 Humans do not seem satisfied with survival. Food, safety and family matter enormously, yet people who have all three can still lie awake asking what the point of it all is. The question appears in scripture, philosophy and novels, and also in very ordinary moments, after a funeral or in the middle of a dull working week. Why should a species shaped by survival care about something as abstract as meaning?

@@ -1,6 +1,7 @@
 ---
 title: 'Why Humans Tell Stories'
 date: 2016-03-15
+description: "Stories make lessons memorable, build identity and hold strangers together, and Heider and Simmel's moving shapes show how hard the urge is to switch off."
 permalink: /humanity/2016/03/why-humans-tell-stories/
 chapter: 3
 chapter_title: 'Becoming Human'

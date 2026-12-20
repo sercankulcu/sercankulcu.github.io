@@ -1,6 +1,7 @@
 ---
 title: 'Ancient China and the Birth of a Continuous Civilization'
 date: 2019-05-15
+description: "Shang oracle bones, the Zhou Mandate of Heaven and Qin's unification and standards built a Chinese civilization able to survive repeated collapse."
 permalink: /humanity/2019/05/ancient-china-and-the-birth-of-a-continuous-civilization/
 chapter: 7
 chapter_title: 'The Birth of Civilization'

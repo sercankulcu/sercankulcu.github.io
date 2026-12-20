@@ -1,6 +1,7 @@
 ---
 title: 'How Farming Changed the Human Body'
 date: 2018-09-15
+description: "Skeletons show early farmers were often shorter and sicker than foragers, with narrow diets and tooth decay, while lactase persistence spread among herders."
 permalink: /humanity/2018/09/how-farming-changed-the-human-body/
 chapter: 6
 chapter_title: 'The Agricultural Revolution'
@@ -8,7 +9,7 @@ order: 57
 tags:
    - agriculture
    - society
-   - human-evolution
+   - human-origins
 ---
 
 Agriculture changed societies, and it also changed bodies. We know this because skeletons keep a record that written history cannot. Bones and teeth show how tall a person grew, whether they went hungry as a child, which infections they survived and what kind of work they did. When archaeologists compare the skeletons of late foragers with those of the first farmers who replaced them in the same regions, the results are often uncomfortable for anyone who sees farming as simple progress.

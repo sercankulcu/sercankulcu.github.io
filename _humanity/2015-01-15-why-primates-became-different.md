@@ -1,12 +1,13 @@
 ---
 title: 'Why Primates Became Different'
 date: 2015-01-15
+description: "Primates were never unfinished humans: Cartmill's challenge to the tree-life theory and the idea of exaptation show how grasping hands later shaped stone."
 permalink: /humanity/2015/01/why-primates-became-different/
 chapter: 2
 chapter_title: 'The Long Road to Humanity'
 order: 13
 tags:
-   - human-evolution
+   - human-origins
    - evolution
    - intelligence
 ---

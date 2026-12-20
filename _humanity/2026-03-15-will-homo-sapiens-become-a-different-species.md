@@ -1,6 +1,7 @@
 ---
 title: 'Will Homo Sapiens Become a Different Species?'
 date: 2026-03-15
+description: "Lactase persistence, Tibetan altitude genes and eyeglasses show human evolution continues, and deliberate change may test whether a shared humanity can survive."
 permalink: /humanity/2026/03/will-homo-sapiens-become-a-different-species/
 chapter: 15
 chapter_title: 'Where Are We Going?'

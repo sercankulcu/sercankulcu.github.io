@@ -1,14 +1,14 @@
 ---
 title: 'The First Hominins'
 date: 2015-02-15
+description: "Hominins split from the chimpanzee line about six to seven million years ago, and the Piltdown forgery shows how expecting big brains first misled experts."
 permalink: /humanity/2015/02/the-first-hominins/
 chapter: 2
 chapter_title: 'The Long Road to Humanity'
 order: 14
 tags:
-   - hominins
-   - evolution
    - human-origins
+   - evolution
 ---
 
 There was no morning on which an ape gave birth to a human. Populations change gradually, lineages split, and different traits change at different speeds. Only much later do scientists look back and draw names around parts of the branching tree.

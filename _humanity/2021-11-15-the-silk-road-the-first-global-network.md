@@ -1,6 +1,7 @@
 ---
 title: 'The Silk Road: The First Global Network'
 date: 2021-11-15
+description: "Zhang Qian's mission opened the Silk Road; trade, Buddhism and paper moved along it, though few goods or people ever travelled its whole length."
 permalink: /humanity/2021/11/the-silk-road-the-first-global-network/
 chapter: 10
 chapter_title: 'Empires and Global Humanity'

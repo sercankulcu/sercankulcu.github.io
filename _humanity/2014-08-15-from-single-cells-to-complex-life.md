@@ -1,6 +1,7 @@
 ---
 title: 'From Single Cells to Complex Life'
 date: 2014-08-15
+description: "Life stayed microbial for about three billion years, and Lynn Margulis's idea that mitochondria were once bacteria helps explain how complex cells arose."
 permalink: /humanity/2014/08/from-single-cells-to-complex-life/
 chapter: 1
 chapter_title: 'Before Humanity'

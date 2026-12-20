@@ -1,13 +1,13 @@
 ---
 title: 'Why Rome Fell'
 date: 2021-10-15
+description: "The western Roman Empire fell through many interacting pressures, not one cause, while the stronger eastern half continued for centuries as Byzantium."
 permalink: /humanity/2021/10/why-rome-fell/
 chapter: 10
 chapter_title: 'Empires and Global Humanity'
 order: 94
 tags:
    - rome
-   - collapse
    - empire
 ---
 

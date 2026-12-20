@@ -1,6 +1,7 @@
 ---
 title: 'Laozi and the Art of Not Forcing the World'
 date: 2020-12-15
+description: "Laozi's Dao De Jing and its idea of wu wei, or non-forcing, warn that rules, metrics and ambition can create disorder, and that accepting limits can be wise."
 permalink: /humanity/2020/12/laozi-and-the-art-of-not-forcing-the-world/
 chapter: 9
 chapter_title: 'Philosophy Begins'

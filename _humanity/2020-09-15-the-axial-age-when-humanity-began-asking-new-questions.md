@@ -1,6 +1,7 @@
 ---
 title: 'The Axial Age: When Humanity Began Asking New Questions'
 date: 2020-09-15
+description: "Karl Jaspers's Axial Age, from Confucius to the Buddha and the prophets, made wisdom an explicit subject and set standards that could be turned against power."
 permalink: /humanity/2020/09/the-axial-age-when-humanity-began-asking-new-questions/
 chapter: 9
 chapter_title: 'Philosophy Begins'

@@ -1,13 +1,13 @@
 ---
 title: 'Why Our Ancestors Stood Upright'
 date: 2015-03-15
+description: "Upright walking came gradually, from Sahelanthropus to Ardipithecus, probably for several small reasons, and it freed the hands for later work."
 permalink: /humanity/2015/03/why-our-ancestors-stood-upright/
 chapter: 2
 chapter_title: 'The Long Road to Humanity'
 order: 15
 tags:
-   - human-evolution
-   - hominins
+   - human-origins
    - evolution
 ---
 

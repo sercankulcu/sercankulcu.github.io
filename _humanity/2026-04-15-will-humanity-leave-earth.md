@@ -1,6 +1,7 @@
 ---
 title: 'Will Humanity Leave Earth?'
 date: 2026-04-15
+description: "Gagarin, the Moon landings and the space station were visits; a self-sustaining settlement is far harder and could repeat the patterns of colonial history."
 permalink: /humanity/2026/04/will-humanity-leave-earth/
 chapter: 15
 chapter_title: 'Where Are We Going?'

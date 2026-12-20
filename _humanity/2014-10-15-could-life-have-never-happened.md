@@ -1,6 +1,7 @@
 ---
 title: 'Could Life Have Never Happened?'
 date: 2014-10-15
+description: "Fermi's question, the Drake equation, Kepler planets and doubtful Mars claims frame a real possibility that life is rare, with Earth still the only known case."
 permalink: /humanity/2014/10/could-life-have-never-happened/
 chapter: 1
 chapter_title: 'Before Humanity'

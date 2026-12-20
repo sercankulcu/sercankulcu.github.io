@@ -1,6 +1,7 @@
 ---
 title: 'The Birth of the Solar System'
 date: 2014-05-15
+description: "How a collapsing cloud became the Sun and planets, from Kant and Laplace's disk idea to the Moon-forming impact and the oldest grains of the Allende meteorite."
 permalink: /humanity/2014/05/the-birth-of-the-solar-system/
 chapter: 1
 chapter_title: 'Before Humanity'
@@ -8,7 +9,7 @@ order: 5
 tags:
    - cosmology
    - earth
-   - origins
+   - human-origins
 ---
 
 The Solar System began as a cloud. Long before there was an Earth, gas and dust enriched by earlier generations of stars drifted in the Milky Way. Part of such a cloud collapsed under its own gravity. Most of the material fell toward the centre, where the young Sun formed, and the rest flattened into a spinning disk. The planets grew out of that disk.

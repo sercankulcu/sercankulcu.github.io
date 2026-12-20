@@ -1,6 +1,7 @@
 ---
 title: 'Nationalism and the Invention of Imagined Communities'
 date: 2024-05-15
+description: "Benedict Anderson called nations imagined communities, socially represented bonds among strangers that often present a mixed history as timeless unity."
 permalink: /humanity/2024/05/nationalism-and-the-invention-of-imagined-communities/
 chapter: 13
 chapter_title: 'The Modern Human'

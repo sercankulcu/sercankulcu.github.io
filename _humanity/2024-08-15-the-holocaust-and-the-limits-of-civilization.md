@@ -1,12 +1,12 @@
 ---
 title: 'The Holocaust and the Limits of Civilization'
 date: 2024-08-15
+description: "About six million Jews were murdered by a highly educated modern state that moved step by step from the Nuremberg Laws to industrial killing."
 permalink: /humanity/2024/08/the-holocaust-and-the-limits-of-civilization/
 chapter: 13
 chapter_title: 'The Modern Human'
 order: 128
 tags:
-   - holocaust
    - war
    - civilization
 ---

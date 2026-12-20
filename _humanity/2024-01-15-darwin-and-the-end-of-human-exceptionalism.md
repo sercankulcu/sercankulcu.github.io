@@ -1,14 +1,13 @@
 ---
 title: 'Darwin and the End of Human Exceptionalism'
 date: 2024-01-15
+description: "Darwin showed that order can arise from cumulative selection without design, placing humans on a branching tree with other apes; ethics remains a separate task."
 permalink: /humanity/2024/01/darwin-and-the-end-of-human-exceptionalism/
 chapter: 13
 chapter_title: 'The Modern Human'
 order: 121
 tags:
-   - darwin
    - evolution
-   - humanity
 ---
 
 Charles Darwin changed the human story by removing the need for a separate biological origin. Humans were not outside nature; we were part of it.

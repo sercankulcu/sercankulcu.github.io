@@ -1,6 +1,7 @@
 ---
 title: 'Buddha and the Problem of Suffering'
 date: 2020-10-15
+description: "Siddhartha Gautama's middle way and four noble truths trace suffering to tanha, a thirst that clings to a changing world, an insight hard to live by."
 permalink: /humanity/2020/10/buddha-and-the-problem-of-suffering/
 chapter: 9
 chapter_title: 'Philosophy Begins'

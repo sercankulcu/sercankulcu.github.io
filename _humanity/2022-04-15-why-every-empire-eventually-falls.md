@@ -1,13 +1,13 @@
 ---
 title: 'Why Every Empire Eventually Falls'
 date: 2022-04-15
+description: "Ibn Khaldun's cycle, the breakup of the Abbasids, Philip II's debts, Mongol succession fights and Suez in 1956 show the tensions that bring empires down."
 permalink: /humanity/2022/04/why-every-empire-eventually-falls/
 chapter: 10
 chapter_title: 'Empires and Global Humanity'
 order: 100
 tags:
    - empire
-   - collapse
    - history
 ---
 

@@ -1,12 +1,13 @@
 ---
 title: 'Did Wheat Domesticate Humans?'
 date: 2018-04-15
+description: "Harari's claim that wheat domesticated us works as a metaphor: the tough rachis made wheat need people, and James C. Scott shows how grain suited taxing states."
 permalink: /humanity/2018/04/did-wheat-domesticate-humans/
 chapter: 6
 chapter_title: 'The Agricultural Revolution'
 order: 52
 tags:
-   - human-evolution
+   - human-origins
    - evolution
    - agriculture
 ---

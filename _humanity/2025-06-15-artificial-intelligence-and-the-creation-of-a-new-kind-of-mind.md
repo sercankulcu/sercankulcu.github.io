@@ -1,13 +1,13 @@
 ---
 title: 'Artificial Intelligence and the Creation of a New Kind of Mind'
 date: 2025-06-15
+description: "AI grew from the 1956 Dartmouth workshop to AlexNet and next-word language models, unsettling our idea of intelligence and making checking harder."
 permalink: /humanity/2025/06/artificial-intelligence-and-the-creation-of-a-new-kind-of-mind/
 chapter: 14
 chapter_title: 'The Digital Age'
 order: 138
 tags:
    - artificial-intelligence
-   - machine-learning
    - intelligence
 ---
 

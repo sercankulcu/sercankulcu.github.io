@@ -1,6 +1,7 @@
 ---
 title: 'The First Permanent Settlements'
 date: 2018-05-15
+description: "Jericho's stone tower and the packed houses of Çatalhöyük, built over the family dead, show how the first villages tied people to place and ancestors."
 permalink: /humanity/2018/05/the-first-permanent-settlements/
 chapter: 6
 chapter_title: 'The Agricultural Revolution'

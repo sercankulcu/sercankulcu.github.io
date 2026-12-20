@@ -1,14 +1,13 @@
 ---
 title: 'Why Homo Sapiens Survived'
 date: 2015-10-15
+description: "Abraham Wald's bomber problem warns against survivor bias: Neanderthals may have vanished partly through small, inbred groups, not inferior minds."
 permalink: /humanity/2015/10/why-homo-sapiens-survived/
 chapter: 3
 chapter_title: 'Becoming Human'
 order: 22
 tags:
-   - homo-sapiens
-   - survival
-   - human-evolution
+   - human-origins
 ---
 
 During the Second World War, the statistician Abraham Wald worked for a research group at Columbia University that advised the American military. One problem he studied was where to add armour to bombers. The obvious approach was to look at the planes returning from missions, see where they were full of bullet holes, and reinforce those areas. Wald pointed out the flaw: the planes being examined were the ones that had survived. Damage in other places, such as the engines, was missing from the sample because planes hit there did not come back. The places without holes were the ones that most needed protection.

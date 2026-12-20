@@ -1,13 +1,13 @@
 ---
 title: 'Gutenberg and the First Information Revolution'
 date: 2022-08-15
+description: "Gutenberg's press, built on earlier East Asian movable type, made books cheap to copy and created an information world where power was harder to control."
 permalink: /humanity/2022/08/gutenberg-and-the-first-information-revolution/
 chapter: 11
 chapter_title: 'The Birth of the Modern World'
 order: 104
 tags:
-   - printing
-   - information
+   - knowledge
 ---
 
 Writing allowed memory to leave the brain. Printing allowed writing to multiply.

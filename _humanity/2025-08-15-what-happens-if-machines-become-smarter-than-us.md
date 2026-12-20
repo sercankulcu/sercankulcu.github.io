@@ -1,6 +1,7 @@
 ---
 title: 'What Happens If Machines Become Smarter Than Us?'
 date: 2025-08-15
+description: "I. J. Good's ultraintelligent machine, the alignment problem and conflicting human values frame AI risk, with a slow surrender of judgement the main worry."
 permalink: /humanity/2025/08/what-happens-if-machines-become-smarter-than-us/
 chapter: 14
 chapter_title: 'The Digital Age'

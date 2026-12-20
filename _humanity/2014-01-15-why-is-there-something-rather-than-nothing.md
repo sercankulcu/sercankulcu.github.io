@@ -8,7 +8,6 @@ chapter: 1
 chapter_title: 'Before Humanity'
 order: 1
 tags:
-   - existence
    - cosmology
    - philosophy
 ---

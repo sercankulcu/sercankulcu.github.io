@@ -1,6 +1,7 @@
 ---
 title: 'The Renaissance: The Rediscovery of Man'
 date: 2022-07-15
+description: "Renaissance humanism, Brunelleschi's perspective, Medici patronage and Lorenzo Valla's exposure of the Donation of Constantine show a new study of human action."
 permalink: /humanity/2022/07/the-renaissance-the-rediscovery-of-man/
 chapter: 11
 chapter_title: 'The Birth of the Modern World'

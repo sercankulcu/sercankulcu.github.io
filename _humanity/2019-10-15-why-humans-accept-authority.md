@@ -1,12 +1,12 @@
 ---
 title: 'Why Humans Accept Authority'
 date: 2019-10-15
+description: "People obey mostly because authority seems legitimate, as Milgram's experiments, Weber's types of authority and La Boétie on voluntary servitude suggest."
 permalink: /humanity/2019/10/why-humans-accept-authority/
 chapter: 7
 chapter_title: 'The Birth of Civilization'
 order: 70
 tags:
-   - authority
    - politics
    - psychology
 ---

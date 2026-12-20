@@ -1,12 +1,12 @@
 ---
 title: 'When Time Became Money'
 date: 2023-11-15
+description: "Industrial work turned time into priced labour run by schedules rather than tasks, so that a minute could be wasted and any delay became a cost."
 permalink: /humanity/2023/11/when-time-became-money/
 chapter: 12
 chapter_title: 'Reason, Science and Revolution'
 order: 119
 tags:
-   - time
    - economy
    - capitalism
 ---

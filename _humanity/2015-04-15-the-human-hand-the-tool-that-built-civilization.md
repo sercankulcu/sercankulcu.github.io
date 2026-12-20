@@ -1,12 +1,13 @@
 ---
 title: 'The Human Hand: The Tool That Built Civilization'
 date: 2015-04-15
+description: "The long human thumb, Penfield's homunculus, the tools of Homo habilis and Leonard Read's 'I, Pencil' show how the hand turned ideas into material things."
 permalink: /humanity/2015/04/the-human-hand-the-tool-that-built-civilization/
 chapter: 2
 chapter_title: 'The Long Road to Humanity'
 order: 16
 tags:
-   - human-evolution
+   - human-origins
    - tools
    - evolution
 ---

@@ -1,6 +1,7 @@
 ---
 title: 'Socrates and the Examined Life'
 date: 2021-01-15
+description: "Through the Euthyphro, the Delphic oracle story and his trial in 399 BCE, Socrates showed how little we know about our key words and why life needs examining."
 permalink: /humanity/2021/01/socrates-and-the-examined-life/
 chapter: 9
 chapter_title: 'Philosophy Begins'

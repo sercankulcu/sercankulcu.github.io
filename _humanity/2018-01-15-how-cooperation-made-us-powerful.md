@@ -1,6 +1,7 @@
 ---
 title: 'How Cooperation Made Us Powerful'
 date: 2018-01-15
+description: "From toddlers who help strangers to 'I, Pencil', human power rests on cooperation, which also ran the Holocaust's machinery and made the Montreal Protocol."
 permalink: /humanity/2018/01/how-cooperation-made-us-powerful/
 chapter: 5
 chapter_title: 'The World Before Civilization'
@@ -8,7 +9,7 @@ order: 49
 tags:
    - cooperation
    - society
-   - human-evolution
+   - human-origins
 ---
 
 A single human is physically unimpressive. We are slow runners over short distances, we have no claws, our teeth are small, and our skin offers almost no protection. Yet groups of humans have changed the surface of the planet. The difference is not individual strength or even individual intelligence. It is the ability to work together, and above all to work together with strangers.

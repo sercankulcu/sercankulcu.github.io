@@ -1,6 +1,7 @@
 ---
 title: 'Why Humans Create Myths'
 date: 2016-12-15
+description: "Myths were once foundational stories, as Malinowski's Trobriand land claims, Aboriginal memories of rising seas and Virgil's Aeneid for Augustus all show."
 permalink: /humanity/2016/12/why-humans-create-myths/
 chapter: 4
 chapter_title: 'Consciousness and Meaning'

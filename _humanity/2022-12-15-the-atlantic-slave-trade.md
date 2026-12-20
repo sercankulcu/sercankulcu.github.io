@@ -1,6 +1,7 @@
 ---
 title: 'The Atlantic Slave Trade'
 date: 2022-12-15
+description: "About 12.5 million Africans were shipped as cargo, and the Zong case, Virginia's 1662 law and constant resistance show how institutions made slavery normal."
 permalink: /humanity/2022/12/the-atlantic-slave-trade/
 chapter: 11
 chapter_title: 'The Birth of the Modern World'

@@ -1,14 +1,14 @@
 ---
 title: 'Why Humans Invented Money'
 date: 2019-07-15
+description: "Adam Smith's barter story fits history poorly: credit came first in Mesopotamia, Lydian coins later, and money works as a shared belief that also creates debt."
 permalink: /humanity/2019/07/why-humans-invented-money/
 chapter: 7
 chapter_title: 'The Birth of Civilization'
 order: 67
 tags:
-   - money
-   - trade
    - economy
+   - trade
 ---
 
 Money is one of the most successful shared beliefs humans have ever created. A coin contains some metal, but usually less than it can buy. A banknote is printed paper, and a bank balance is only a number in a computer. Yet people exchange food, houses and years of their working lives for these numbers. They do so because they are confident that everyone else will accept them too.

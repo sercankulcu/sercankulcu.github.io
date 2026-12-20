@@ -1,13 +1,13 @@
 ---
 title: 'We Are Made of Stardust'
 date: 2014-04-15
+description: "Why 'we are made of star-stuff' is literally true, from Comte's failed prediction and the discovery of helium to the old material ancestry of our atoms."
 permalink: /humanity/2014/04/we-are-made-of-stardust/
 chapter: 1
 chapter_title: 'Before Humanity'
 order: 4
 tags:
    - cosmology
-   - humanity
 ---
 
 The phrase "we are made of stardust" is so beautiful that it risks becoming empty. Carl Sagan made a version of it famous in his 1980 television series *Cosmos*: "We are made of star-stuff." It is printed on posters and mugs now, and repetition has turned it into something close to a greeting card. That is a pity, because the sentence is literally true, and the way scientists found out it was true is one of the better stories in the history of ideas.

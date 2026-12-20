@@ -1,6 +1,7 @@
 ---
 title: 'Rome and the Architecture of Power'
 date: 2021-09-15
+description: "Rome's power rested on systems more than emperors: the Via Appia and other roads, widening citizenship, slavery, a drilled army and lasting law and memory."
 permalink: /humanity/2021/09/rome-and-the-architecture-of-power/
 chapter: 10
 chapter_title: 'Empires and Global Humanity'

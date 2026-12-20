@@ -1,6 +1,7 @@
 ---
 title: 'Why Religions Survive'
 date: 2020-07-15
+description: "Religions last because they live in rituals like Passover, in families, calendars and buildings, in open questions and, as Iannaccone argued, in strict rules."
 permalink: /humanity/2020/07/why-religions-survive/
 chapter: 8
 chapter_title: 'Gods, Religion and Morality'

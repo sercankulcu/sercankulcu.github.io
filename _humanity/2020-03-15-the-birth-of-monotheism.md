@@ -1,12 +1,12 @@
 ---
 title: 'The Birth of Monotheism'
 date: 2020-03-15
+description: "From Akhenaten's Aten reform to slow change in ancient Israel, monotheism unified reality and morality but sharpened exclusion and the problem of evil."
 permalink: /humanity/2020/03/the-birth-of-monotheism/
 chapter: 8
 chapter_title: 'Gods, Religion and Morality'
 order: 75
 tags:
-   - monotheism
    - religion
 ---
 

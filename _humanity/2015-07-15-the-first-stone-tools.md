@@ -1,6 +1,7 @@
 ---
 title: 'The First Stone Tools'
 date: 2015-07-15
+description: "Tools from Lomekwi 3, about 3.3 million years old, Kanzi the bonobo's attempts at knapping and modern teaching experiments show what early toolmaking required."
 permalink: /humanity/2015/07/the-first-stone-tools/
 chapter: 2
 chapter_title: 'The Long Road to Humanity'

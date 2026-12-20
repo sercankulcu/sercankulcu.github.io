@@ -1,6 +1,7 @@
 ---
 title: 'China and the Imperial Model'
 date: 2022-01-15
+description: "Qin's Legalist standards, Confucian examinations and the Han census let China's imperial model rebuild after each collapse, while distorted reports weakened it."
 permalink: /humanity/2022/01/china-and-the-imperial-model/
 chapter: 10
 chapter_title: 'Empires and Global Humanity'
@@ -8,7 +9,7 @@ order: 97
 tags:
    - china
    - empire
-   - bureaucracy
+   - state
 ---
 
 The Chinese imperial state did something politically unusual: it rebuilt centralised rule again and again after falling apart. Dynasties collapsed, civil wars lasted for decades, and foreign peoples such as the Mongols and the Manchus conquered the country, yet a unified bureaucratic empire kept returning. Part of the reason is that the institutions outlived the dynasties. Written Chinese, administrative habits, tax records, Confucian political thought, local gentry families and the idea of one legitimate ruler under Heaven all survived each collapse. A particular state could die while the model stayed alive in people's heads, ready to be rebuilt.

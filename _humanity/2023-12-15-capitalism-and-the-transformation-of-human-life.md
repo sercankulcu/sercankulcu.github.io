@@ -1,6 +1,7 @@
 ---
 title: 'Capitalism and the Transformation of Human Life'
 date: 2023-12-15
+description: "Capitalism, seen in Amsterdam's Dutch East India Company, Smith's pin factory and Hayek's prices as information, multiplied output but left open what it is for."
 permalink: /humanity/2023/12/capitalism-and-the-transformation-of-human-life/
 chapter: 12
 chapter_title: 'Reason, Science and Revolution'

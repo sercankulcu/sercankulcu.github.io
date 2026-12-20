@@ -1,13 +1,12 @@
 ---
 title: 'Stoicism: How Much of Life Can We Control?'
 date: 2021-04-15
+description: "Epictetus's split between what is up to us and what is not, Cicero's archer and Marcus Aurelius's thoughts on death show Stoicism as active, not passive."
 permalink: /humanity/2021/04/stoicism-how-much-of-life-can-we-control/
 chapter: 9
 chapter_title: 'Philosophy Begins'
 order: 88
 tags:
-   - stoicism
-   - control
    - philosophy
 ---
 

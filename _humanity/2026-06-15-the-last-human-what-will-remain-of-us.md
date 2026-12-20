@@ -1,13 +1,12 @@
 ---
 title: 'The Last Human: What Will Remain of Us?'
 date: 2026-06-15
+description: "Cities and archives will decay and culture needs minds to read it, so the last human's legacy is less about being remembered than what lives made possible."
 permalink: /humanity/2026/06/the-last-human-what-will-remain-of-us/
 chapter: 15
 chapter_title: 'Where Are We Going?'
 order: 150
 tags:
-   - humanity
-   - legacy
    - future
 ---
 

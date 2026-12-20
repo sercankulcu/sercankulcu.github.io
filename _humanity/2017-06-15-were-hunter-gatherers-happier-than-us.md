@@ -1,12 +1,13 @@
 ---
 title: 'Were Hunter-Gatherers Happier Than Us?'
 date: 2017-06-15
+description: "No surveys reach the Paleolithic, so forager happiness can only be inferred, the noble savage myth is a risk, and civilization is judged by the lives it allows."
 permalink: /humanity/2017/06/were-hunter-gatherers-happier-than-us/
 chapter: 5
 chapter_title: 'The World Before Civilization'
 order: 42
 tags:
-   - happiness
+   - good-life
    - hunter-gatherers
    - philosophy
 ---

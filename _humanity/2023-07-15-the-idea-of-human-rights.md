@@ -1,13 +1,13 @@
 ---
 title: 'The Idea of Human Rights'
 date: 2023-07-15
+description: "Human rights are imagined structures with real power, drawn from sources from the Stoics to the Valladolid debate of 1550, and each generation must renew them."
 permalink: /humanity/2023/07/the-idea-of-human-rights/
 chapter: 12
 chapter_title: 'Reason, Science and Revolution'
 order: 115
 tags:
    - human-rights
-   - dignity
    - politics
 ---
 

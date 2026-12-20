@@ -1,6 +1,7 @@
 ---
 title: 'How Could Humanity End?'
 date: 2026-05-15
+description: "Asteroids like Chicxulub and self-made dangers could end humanity; DART shows some threats can be seen coming, but long-term coordination remains weak."
 permalink: /humanity/2026/05/how-could-humanity-end/
 chapter: 15
 chapter_title: 'Where Are We Going?'

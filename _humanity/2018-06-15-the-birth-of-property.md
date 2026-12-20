@@ -1,6 +1,7 @@
 ---
 title: 'The Birth of Property'
 date: 2018-06-15
+description: "Property is a social agreement, and farming made land the key thing to own, as Hammurabi's laws, kudurru stones, de Soto and English enclosures show."
 permalink: /humanity/2018/06/the-birth-of-property/
 chapter: 6
 chapter_title: 'The Agricultural Revolution'

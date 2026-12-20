@@ -1,6 +1,7 @@
 ---
 title: 'The Middle Ages Were Not Dark'
 date: 2022-05-15
+description: "Petrarch's 'dark' label hides watermills, clocks, universities, Aquinas and Magna Carta, plus Byzantium, Baghdad and Song China, beside real famine and cruelty."
 permalink: /humanity/2022/05/the-middle-ages-were-not-dark/
 chapter: 11
 chapter_title: 'The Birth of the Modern World'

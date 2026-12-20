@@ -1,13 +1,13 @@
 ---
 title: 'Are We More Connected or More Alone?'
 date: 2025-04-15
+description: "Despite constant contact, loneliness worries governments; Dunbar's limits and Granovetter's weak ties show why networks cannot replace strong, embodied bonds."
 permalink: /humanity/2025/04/are-we-more-connected-or-more-alone/
 chapter: 14
 chapter_title: 'The Digital Age'
 order: 136
 tags:
    - community
-   - loneliness
    - modernity
 ---
 

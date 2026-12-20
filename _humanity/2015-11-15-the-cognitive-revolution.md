@@ -1,6 +1,7 @@
 ---
 title: 'The Cognitive Revolution'
 date: 2015-11-15
+description: "Tribes, gods, debts and borders exist only because people share them, and this symbolic coordination let strangers cooperate and culture pass beyond genes."
 permalink: /humanity/2015/11/the-cognitive-revolution/
 chapter: 3
 chapter_title: 'Becoming Human'
@@ -8,7 +9,7 @@ order: 23
 tags:
    - cognition
    - culture
-   - human-evolution
+   - human-origins
 ---
 
 At some point, humans became able to live inside realities that do not exist physically. A tribe, a god, a debt, a law, a border, a promise or a shared ancestor cannot be held like a stone. Yet each of them can organise behaviour more powerfully than any stone. We pay taxes to a state we have never seen as a whole, honour ancestors dead for centuries, and keep promises made to people who are not in the room.

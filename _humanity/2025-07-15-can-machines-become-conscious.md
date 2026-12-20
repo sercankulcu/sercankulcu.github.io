@@ -1,6 +1,7 @@
 ---
 title: 'Can Machines Become Conscious?'
 date: 2025-07-15
+description: "Blake Lemoine's LaMDA claim, Nagel's question and rival theories such as functionalism and global workspace show why machine consciousness calls for humility."
 permalink: /humanity/2025/07/can-machines-become-conscious/
 chapter: 14
 chapter_title: 'The Digital Age'

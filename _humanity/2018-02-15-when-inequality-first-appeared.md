@@ -1,13 +1,13 @@
 ---
 title: 'When Inequality First Appeared'
 date: 2018-02-15
+description: "The rich child burials at Sungir show that rank is old, but lasting inherited inequality grew from stored abundance, as on the Pacific Northwest Coast."
 permalink: /humanity/2018/02/when-inequality-first-appeared/
 chapter: 5
 chapter_title: 'The World Before Civilization'
 order: 50
 tags:
    - inequality
-   - hierarchy
    - society
 ---
 

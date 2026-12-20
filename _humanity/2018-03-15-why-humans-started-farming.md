@@ -1,6 +1,7 @@
 ---
 title: 'Why Humans Started Farming'
 date: 2018-03-15
+description: "Stable Holocene climate, Jack Harlan's wild einkorn harvest, the Natufian villages and Göbekli Tepe help explain why farming began, slowly and without a plan."
 permalink: /humanity/2018/03/why-humans-started-farming/
 chapter: 6
 chapter_title: 'The Agricultural Revolution'

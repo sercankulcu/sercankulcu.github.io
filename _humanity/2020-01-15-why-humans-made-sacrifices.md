@@ -7,7 +7,6 @@ chapter: 8
 chapter_title: 'Gods, Religion and Morality'
 order: 73
 tags:
-   - sacrifice
    - ritual
    - religion
 ---

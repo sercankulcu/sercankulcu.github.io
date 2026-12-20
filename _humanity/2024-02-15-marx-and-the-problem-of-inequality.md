@@ -1,6 +1,7 @@
 ---
 title: 'Marx and the Problem of Inequality'
 date: 2024-02-15
+description: "Marx asked who owns the means of production and argued that legally free workers stay materially dependent; his answers failed, but his questions remain."
 permalink: /humanity/2024/02/marx-and-the-problem-of-inequality/
 chapter: 13
 chapter_title: 'The Modern Human'

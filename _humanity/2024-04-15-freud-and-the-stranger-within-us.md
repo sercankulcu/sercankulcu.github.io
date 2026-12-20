@@ -1,13 +1,14 @@
 ---
 title: 'Freud and the Stranger Within Us'
 date: 2024-04-15
+description: "Freud's third blow to self-love, the talking cure begun with Anna O. and Civilization and Its Discontents argued that we do not fully know our own motives."
 permalink: /humanity/2024/04/freud-and-the-stranger-within-us/
 chapter: 13
 chapter_title: 'The Modern Human'
 order: 124
 tags:
    - psychology
-   - mind
+   - cognition
 ---
 
 Sigmund Freud made the mind suspicious of itself. In a short essay of 1917, he described three great blows to human self-love. Copernicus had shown that the Earth is not the centre of the universe, and Darwin that humans are not separate from the animals. The third blow, Freud claimed with little modesty, was his own: psychoanalysis showed that the ego "is not master in its own house." Much of what moves us happens where we cannot see it.

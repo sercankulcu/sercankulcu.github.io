@@ -1,6 +1,7 @@
 ---
 title: 'The Scientific Revolution'
 date: 2023-01-15
+description: "Galileo's moons, Hooke's cells and the Royal Society's 'take nobody's word for it' made testing a habit, though fission shows science cannot say what to do."
 permalink: /humanity/2023/01/the-scientific-revolution/
 chapter: 11
 chapter_title: 'The Birth of the Modern World'

@@ -1,6 +1,7 @@
 ---
 title: 'The Birth of the Modern Individual'
 date: 2023-06-15
+description: "Between 1500 and 1800, Luther at Worms, cheap print and changing marriage gave the single person's judgment new weight, laying the ground for human rights."
 permalink: /humanity/2023/06/the-birth-of-the-modern-individual/
 chapter: 12
 chapter_title: 'Reason, Science and Revolution'

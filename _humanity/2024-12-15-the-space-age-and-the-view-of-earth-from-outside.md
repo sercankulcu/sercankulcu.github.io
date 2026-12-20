@@ -1,6 +1,7 @@
 ---
 title: 'The Space Age and the View of Earth from Outside'
 date: 2024-12-15
+description: "Sputnik, Gagarin and the Apollo computers grew from Cold War rivalry, yet the view of Earth from outside showed one bounded planet with nowhere else to go."
 permalink: /humanity/2024/12/the-space-age-and-the-view-of-earth-from-outside/
 chapter: 14
 chapter_title: 'The Digital Age'

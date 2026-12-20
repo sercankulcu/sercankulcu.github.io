@@ -1,6 +1,7 @@
 ---
 title: 'The Great Extinctions'
 date: 2014-11-15
+description: "From Cuvier's proof that species can vanish to Raup and Sepkoski's Big Five, mass extinctions had different causes, and recovery took millions of years."
 permalink: /humanity/2014/11/the-great-extinctions/
 chapter: 2
 chapter_title: 'The Long Road to Humanity'

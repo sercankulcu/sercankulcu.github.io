@@ -1,6 +1,7 @@
 ---
 title: 'Why Humans Need Rituals'
 date: 2017-02-15
+description: "Rituals ease uncertainty, mark transitions and bond people, as Malinowski's fishermen, van Gennep's rites of passage and a Stanford study suggest."
 permalink: /humanity/2017/02/why-humans-need-rituals/
 chapter: 4
 chapter_title: 'Consciousness and Meaning'

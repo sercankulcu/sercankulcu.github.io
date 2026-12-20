@@ -8,7 +8,6 @@ chapter_title: 'Gods, Religion and Morality'
 order: 76
 tags:
    - religion
-   - monotheism
 ---
 
 Judaism is often described as "the religion before Christianity", as if its role in history ended when another began. That description misses most of the story. Judaism developed its own traditions of law, interpretation, prayer, philosophy and community life, and it has continued to develop them for more than two thousand years, mostly without a state of its own.

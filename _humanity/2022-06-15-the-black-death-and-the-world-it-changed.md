@@ -1,6 +1,7 @@
 ---
 title: 'The Black Death and the World It Changed'
 date: 2022-06-15
+description: "The Black Death of 1347 raised the value of labour, strained faith, led to massacres of Jews and the Dance of Death, and sped up changes already underway."
 permalink: /humanity/2022/06/the-black-death-and-the-world-it-changed/
 chapter: 11
 chapter_title: 'The Birth of the Modern World'

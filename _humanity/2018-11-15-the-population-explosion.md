@@ -1,6 +1,7 @@
 ---
 title: 'The Population Explosion'
 date: 2018-11-15
+description: "Farming took humanity from a few million people to perhaps 200 to 300 million by concentrating food and shortening birth spacing, and numbers became power."
 permalink: /humanity/2018/11/the-population-explosion/
 chapter: 6
 chapter_title: 'The Agricultural Revolution'

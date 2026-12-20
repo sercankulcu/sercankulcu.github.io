@@ -1,13 +1,12 @@
 ---
 title: 'Can We Defeat Aging and Death?'
 date: 2026-02-15
+description: "Life expectancy has risen from about 32 to over 70 since 1900, yet Gilgamesh, Calment's 122 years and Chetty's lifespan gaps show death is delayed, not beaten."
 permalink: /humanity/2026/02/can-we-defeat-aging-and-death/
 chapter: 15
 chapter_title: 'Where Are We Going?'
 order: 146
 tags:
-   - aging
-   - longevity
    - death
 ---
 

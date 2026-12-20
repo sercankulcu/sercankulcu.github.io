@@ -1,6 +1,7 @@
 ---
 title: 'Epicurus and the Misunderstood Pursuit of Pleasure'
 date: 2021-05-15
+description: "Epicurus taught not indulgence but simple pleasures, friendship, moderate desire and peace of mind, and argued that death itself should not terrify us."
 permalink: /humanity/2021/05/epicurus-and-the-misunderstood-pursuit-of-pleasure/
 chapter: 9
 chapter_title: 'Philosophy Begins'

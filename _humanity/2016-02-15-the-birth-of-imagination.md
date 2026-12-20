@@ -1,14 +1,14 @@
 ---
 title: 'The Birth of Imagination'
 date: 2016-02-15
+description: "The Lion Man figure, hippocampus studies linking memory to imagining, and counterfactual thought show imagination behind tools, religion, art and science."
 permalink: /humanity/2016/02/the-birth-of-imagination/
 chapter: 3
 chapter_title: 'Becoming Human'
 order: 26
 tags:
-   - imagination
    - cognition
-   - creativity
+   - art
 ---
 
 In 1939, shortly before the Second World War began, excavators in the Hohlenstein-Stadel cave in southern Germany found hundreds of fragments of mammoth ivory. Decades later, when the pieces were finally put together, they formed a figure about 30 centimetres tall: a standing body with the head of a cave lion. The Lion Man, as it is now known, is around 40,000 years old. Its maker must have spent many hours with stone tools carving hard ivory into the shape of something no one had ever seen, because it does not exist. It is one of the oldest clear pieces of evidence that a human mind could combine parts of the world into something new.

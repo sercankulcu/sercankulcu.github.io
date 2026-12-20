@@ -1,14 +1,14 @@
 ---
 title: 'The Idea of an Afterlife'
 date: 2020-02-15
+description: "Early afterlives were grim, as in Gilgamesh and Homer; Egyptian heart-weighing added judgment, while Marx and Locke raise questions of use and identity."
 permalink: /humanity/2020/02/the-idea-of-an-afterlife/
 chapter: 8
 chapter_title: 'Gods, Religion and Morality'
 order: 74
 tags:
-   - afterlife
-   - death
    - religion
+   - death
 ---
 
 Death creates a problem the imagination cannot leave alone. A person was here, and then they are not. For a while the body remains, and for much longer the relationship remains in memory. The mind keeps asking where they went. Across human cultures the answers have taken many forms: a shadowy underworld, a realm of ancestors, heaven and hell, rebirth in another body, resurrection, or union with the divine. The details differ, but the question is the same everywhere.

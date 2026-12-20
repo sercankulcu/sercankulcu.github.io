@@ -1,6 +1,7 @@
 ---
 title: 'The First World War and the Death of Optimism'
 date: 2024-07-15
+description: "Norman Angell's confidence, the chain reaction after Sarajevo, total war and Paul Valéry's line on mortal civilizations show how 1914 damaged faith in progress."
 permalink: /humanity/2024/07/the-first-world-war-and-the-death-of-optimism/
 chapter: 13
 chapter_title: 'The Modern Human'

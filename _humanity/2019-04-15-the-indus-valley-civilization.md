@@ -1,6 +1,7 @@
 ---
 title: 'The Indus Valley Civilization'
 date: 2019-04-15
+description: "Without known kings or readable texts, the Indus cities reveal themselves through drains, standard bricks and weights, seals and trade with Mesopotamia."
 permalink: /humanity/2019/04/the-indus-valley-civilization/
 chapter: 7
 chapter_title: 'The Birth of Civilization'

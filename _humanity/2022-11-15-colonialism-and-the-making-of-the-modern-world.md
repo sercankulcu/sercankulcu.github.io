@@ -1,6 +1,7 @@
 ---
 title: 'Colonialism and the Making of the Modern World'
 date: 2022-11-15
+description: "From the Calico Acts and Indian railways to Gandhi's khadi and the Ottoman Public Debt Administration, colonialism sits near the centre of modern history."
 permalink: /humanity/2022/11/colonialism-and-the-making-of-the-modern-world/
 chapter: 11
 chapter_title: 'The Birth of the Modern World'

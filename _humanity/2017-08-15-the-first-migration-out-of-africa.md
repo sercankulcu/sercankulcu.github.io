@@ -1,6 +1,7 @@
 ---
 title: 'The First Migration Out of Africa'
 date: 2017-08-15
+description: "Jebel Irhoud, Skhul and Qafzeh show that leaving Africa was not one event but many small moves shaped by climate, within one young and closely related species."
 permalink: /humanity/2017/08/the-first-migration-out-of-africa/
 chapter: 5
 chapter_title: 'The World Before Civilization'

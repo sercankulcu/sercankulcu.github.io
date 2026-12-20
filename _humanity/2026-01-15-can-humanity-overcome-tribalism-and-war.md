@@ -1,6 +1,7 @@
 ---
 title: 'Can Humanity Overcome Tribalism and War?'
 date: 2026-01-15
+description: "Tajfel's minimal group experiments and John Herz's security dilemma show how easily tribalism and war arise, and how institutions might tame them."
 permalink: /humanity/2026/01/can-humanity-overcome-tribalism-and-war/
 chapter: 15
 chapter_title: 'Where Are We Going?'

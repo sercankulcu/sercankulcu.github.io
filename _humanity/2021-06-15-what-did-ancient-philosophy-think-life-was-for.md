@@ -1,6 +1,7 @@
 ---
 title: 'What Did Ancient Philosophy Think Life Was For?'
 date: 2021-06-15
+description: "Pierre Hadot read ancient philosophy as spiritual exercises, such as the Pythagorean evening review and Epictetus's handbook, meant to shape a whole life."
 permalink: /humanity/2021/06/what-did-ancient-philosophy-think-life-was-for/
 chapter: 9
 chapter_title: 'Philosophy Begins'

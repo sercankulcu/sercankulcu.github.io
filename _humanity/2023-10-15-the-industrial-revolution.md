@@ -1,6 +1,7 @@
 ---
 title: 'The Industrial Revolution'
 date: 2023-10-15
+description: "Coal broke the limits of Wrigley's organic economy, starting with Newcomen's 1712 pump engine, bringing prosperity along with industrial war and climate change."
 permalink: /humanity/2023/10/the-industrial-revolution/
 chapter: 12
 chapter_title: 'Reason, Science and Revolution'

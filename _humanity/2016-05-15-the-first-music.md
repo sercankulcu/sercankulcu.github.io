@@ -1,14 +1,15 @@
 ---
 title: 'The First Music'
 date: 2016-05-15
+description: "The Hohle Fels vulture-bone flute, Darwin's courtship idea, lullabies and David Huron's theory of prediction suggest why music has long drawn groups together."
 permalink: /humanity/2016/05/the-first-music/
 chapter: 3
 chapter_title: 'Becoming Human'
 order: 29
 tags:
-   - music
+   - art
    - culture
-   - human-evolution
+   - human-origins
 ---
 
 Music disappears faster than almost anything humans make. A stone tool can survive for millions of years, but a song is gone the moment the last voice stops. This makes the origins of music unusually hard to study. Archaeologists cannot dig up a melody; they can only dig up the objects that once produced one, and most early music probably needed no object at all. Hands clap, feet stamp, voices sing, and sticks strike each other. The first instrument was the body.

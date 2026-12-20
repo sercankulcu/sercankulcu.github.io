@@ -1,13 +1,14 @@
 ---
 title: 'The Origin of Life'
 date: 2014-07-15
+description: "How chemistry became life remains unsolved; Pasteur's flasks and the Miller-Urey experiment opened the question, and the DNA and protein puzzle keeps it hard."
 permalink: /humanity/2014/07/the-origin-of-life/
 chapter: 1
 chapter_title: 'Before Humanity'
 order: 7
 tags:
    - life
-   - origins
+   - human-origins
    - evolution
 ---
 

@@ -1,6 +1,7 @@
 ---
 title: 'The French Revolution'
 date: 2023-09-15
+description: "From the Tennis Court Oath to war and empire, the French Revolution taught that status must justify itself, and showed how frightening purification can become."
 permalink: /humanity/2023/09/the-french-revolution/
 chapter: 12
 chapter_title: 'Reason, Science and Revolution'

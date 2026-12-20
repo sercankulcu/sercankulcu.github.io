@@ -1,6 +1,7 @@
 ---
 title: 'Does Life Need a Purpose at All?'
 date: 2025-10-15
+description: "Purpose and meaning differ: Aristotle's self-complete activities, Camus's Sisyphus and the care of finite beings show a life can matter without a set function."
 permalink: /humanity/2025/10/does-life-need-a-purpose-at-all/
 chapter: 15
 chapter_title: 'Where Are We Going?'

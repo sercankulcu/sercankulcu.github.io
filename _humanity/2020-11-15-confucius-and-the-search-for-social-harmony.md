@@ -1,6 +1,7 @@
 ---
 title: 'Confucius and the Search for Social Harmony'
 date: 2020-11-15
+description: "In a disordered age, Confucius taught that ren, reciprocity and good habits, not law alone, hold a society together, an ideal later adopted by the Han state."
 permalink: /humanity/2020/11/confucius-and-the-search-for-social-harmony/
 chapter: 9
 chapter_title: 'Philosophy Begins'

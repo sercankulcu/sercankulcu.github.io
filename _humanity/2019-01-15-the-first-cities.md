@@ -1,6 +1,7 @@
 ---
 title: 'The First Cities'
 date: 2019-01-15
+description: "Unlike Çatalhöyük, Uruk with its temples, bevelled-rim bowls and long wall became a city of strangers, redistribution and institutions that outlived people."
 permalink: /humanity/2019/01/the-first-cities/
 chapter: 7
 chapter_title: 'The Birth of Civilization'

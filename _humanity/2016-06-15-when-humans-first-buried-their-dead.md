@@ -1,6 +1,7 @@
 ---
 title: 'When Humans First Buried Their Dead'
 date: 2016-06-15
+description: "Burial, practised by Homo sapiens and Neanderthals, turned death from a biological end into a cultural matter of memory, symbols, ancestors and afterlife."
 permalink: /humanity/2016/06/when-humans-first-buried-their-dead/
 chapter: 3
 chapter_title: 'Becoming Human'

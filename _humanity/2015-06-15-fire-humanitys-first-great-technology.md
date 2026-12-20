@@ -1,6 +1,7 @@
 ---
 title: 'Fire: Humanity''s First Great Technology'
 date: 2015-06-15
+description: "Controlled fire, traced at Wonderwerk Cave, changed food through cooking, extended the day for talk and stories, and let Aboriginal Australians shape the land."
 permalink: /humanity/2015/06/fire-humanitys-first-great-technology/
 chapter: 2
 chapter_title: 'The Long Road to Humanity'
@@ -8,7 +9,7 @@ order: 18
 tags:
    - tools
    - technology
-   - human-evolution
+   - human-origins
 ---
 
 Fire existed long before humans. Lightning set forests alight, volcanoes poured out lava, and grassland fires swept across Africa every dry season. The human achievement was not creating fire from nothing. It was learning to approach it, keep it alive, carry it from place to place, and eventually start it at will. Every other animal runs from a wildfire. Our ancestors learned to bring it home.

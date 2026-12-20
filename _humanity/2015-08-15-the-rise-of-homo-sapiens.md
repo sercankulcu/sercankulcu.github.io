@@ -1,12 +1,12 @@
 ---
 title: 'The Rise of Homo Sapiens'
 date: 2015-08-15
+description: "Homo sapiens emerged across Africa at least 200,000 years ago, innovated in fits and starts, mixed with Neanderthals and came to store adaptations in culture."
 permalink: /humanity/2015/08/the-rise-of-homo-sapiens/
 chapter: 2
 chapter_title: 'The Long Road to Humanity'
 order: 20
 tags:
-   - homo-sapiens
    - human-origins
    - evolution
 ---

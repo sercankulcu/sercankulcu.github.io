@@ -1,6 +1,7 @@
 ---
 title: 'Why Megafauna Disappeared'
 date: 2017-11-15
+description: "Mammoths, Diprotodon and other giants vanished as climate shifted and people arrived; timing points to humans, but Wrangel Island's mammoths complicate it."
 permalink: /humanity/2017/11/why-megafauna-disappeared/
 chapter: 5
 chapter_title: 'The World Before Civilization'

@@ -1,14 +1,13 @@
 ---
 title: 'Evolution: The Greatest Experiment in History'
 date: 2014-09-15
+description: "Darwin, Wallace and the Grants' finches show how variation, inheritance and selection work, and why 'fittest' means reproductive success rather than strength."
 permalink: /humanity/2014/09/evolution-the-greatest-experiment-in-history/
 chapter: 1
 chapter_title: 'Before Humanity'
 order: 9
 tags:
    - evolution
-   - darwin
-   - humanity
 ---
 
 Evolution is often summarized in three words: variation, inheritance and selection. The summary is so short that it hides how much it explains: how populations change across generations, how adaptations appear without anyone planning them, how lineages split apart, and how the whole diversity of life could build up through history.

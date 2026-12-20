@@ -1,6 +1,7 @@
 ---
 title: 'Why Did Humans Create Gods?'
 date: 2019-11-15
+description: "A mind built to detect agency can find intention in thunder and disease, and the gods that grew from it came to support rulers as well as challenge them."
 permalink: /humanity/2019/11/why-did-humans-create-gods/
 chapter: 8
 chapter_title: 'Gods, Religion and Morality'

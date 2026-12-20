@@ -1,6 +1,7 @@
 ---
 title: 'Humans Reach Australia'
 date: 2017-09-15
+description: "Reaching Sahul meant crossing open sea; Madjedbebe's dates, Mungo Lady's cremation and fire-stick farming tell of early Australians and their land."
 permalink: /humanity/2017/09/humans-reach-australia/
 chapter: 5
 chapter_title: 'The World Before Civilization'

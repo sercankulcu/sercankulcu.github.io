@@ -1,6 +1,7 @@
 ---
 title: 'Humans Reach the Americas'
 date: 2017-10-15
+description: "The Clovis-first model gave way to Monte Verde and a possible coastal route into the Americas, while de Soto and La Salle show how a past can be hidden."
 permalink: /humanity/2017/10/humans-reach-the-americas/
 chapter: 5
 chapter_title: 'The World Before Civilization'

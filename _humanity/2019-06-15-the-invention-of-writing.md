@@ -1,13 +1,13 @@
 ---
 title: 'The Invention of Writing'
 date: 2019-06-15
+description: "Invented independently several times, writing grew from Mesopotamian clay tokens and accounts into law, letters and proofs, changing memory and authority."
 permalink: /humanity/2019/06/the-invention-of-writing/
 chapter: 7
 chapter_title: 'The Birth of Civilization'
 order: 66
 tags:
-   - writing
-   - memory
+   - knowledge
    - civilization
 ---
 

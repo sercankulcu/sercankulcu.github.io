@@ -1,13 +1,13 @@
 ---
 title: 'The Birth of the Internet'
 date: 2025-01-15
+description: "From Kline's crashed 'LO' in 1969 through Baran, Davies and TCP/IP, an open network with no centre grew, only to be dominated by a few large companies."
 permalink: /humanity/2025/01/the-birth-of-the-internet/
 chapter: 14
 chapter_title: 'The Digital Age'
 order: 133
 tags:
    - internet
-   - communication
 ---
 
 On the evening of October 29, 1969, a student programmer named Charley Kline, working in Leonard Kleinrock's laboratory at the University of California, Los Angeles, tried to log in to a computer at the Stanford Research Institute, more than 500 kilometres away. He typed "L", then "O", and the system crashed before he could finish the word "LOGIN". The first message on the ARPANET was therefore "LO". About an hour later the connection worked. At the end of that year the network had four computers.

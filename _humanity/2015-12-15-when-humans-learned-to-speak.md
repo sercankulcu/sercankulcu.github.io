@@ -1,6 +1,7 @@
 ---
 title: 'When Humans Learned to Speak'
 date: 2015-12-15
+description: "Speech leaves no fossil, so the origin of language is traced through clues such as the Kebara hyoid, bee dances, vervet alarm calls and the question 'why'."
 permalink: /humanity/2015/12/when-humans-learned-to-speak/
 chapter: 3
 chapter_title: 'Becoming Human'

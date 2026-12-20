@@ -1,12 +1,12 @@
 ---
 title: 'What Makes Us Human?'
 date: 2017-03-15
+description: "Definitions of the human fail easily, as Diogenes's plucked chicken showed; Linnaeus and the 1948 Declaration show why biology and morality must stay apart."
 permalink: /humanity/2017/03/what-makes-us-human/
 chapter: 4
 chapter_title: 'Consciousness and Meaning'
 order: 39
 tags:
-   - humanity
    - philosophy
 ---
 

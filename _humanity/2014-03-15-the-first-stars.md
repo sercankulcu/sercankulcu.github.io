@@ -1,13 +1,14 @@
 ---
 title: 'The First Stars'
 date: 2014-03-15
+description: "The first stars may have been huge Population III giants that forged heavier elements, and Tycho's new star of 1572 broke the old idea of an unchanging sky."
 permalink: /humanity/2014/03/the-first-stars/
 chapter: 1
 chapter_title: 'Before Humanity'
 order: 3
 tags:
    - cosmology
-   - origins
+   - human-origins
 ---
 
 For a long time, the universe contained no stars. There was hydrogen, helium, dark matter, radiation and expanding space, but the dark had no points of light in it. The first stars appeared only after gravity had spent a very long time, perhaps a hundred million years or more, pulling gas into denser and denser clumps. When they finally switched on, the universe changed for good.

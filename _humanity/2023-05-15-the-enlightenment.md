@@ -1,6 +1,7 @@
 ---
 title: 'The Enlightenment'
 date: 2023-05-15
+description: "The Enlightenment's force and limits appear in Kant's 'dare to know', Voltaire's fight for Jean Calas, Locke's slave-trade shares and Adorno's critique."
 permalink: /humanity/2023/05/the-enlightenment/
 chapter: 12
 chapter_title: 'Reason, Science and Revolution'

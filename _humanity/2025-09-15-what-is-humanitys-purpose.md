@@ -1,13 +1,13 @@
 ---
 title: 'What Is Humanity''s Purpose?'
 date: 2025-09-15
+description: "Neither Aristotle, religion nor Darwin settles humanity's purpose; budgets show real choices, and the shared aim may be a world where all can pursue their own."
 permalink: /humanity/2025/09/what-is-humanitys-purpose/
 chapter: 15
 chapter_title: 'Where Are We Going?'
 order: 141
 tags:
    - purpose
-   - humanity
    - philosophy
 ---
 

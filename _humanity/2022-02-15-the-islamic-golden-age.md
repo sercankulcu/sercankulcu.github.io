@@ -1,6 +1,7 @@
 ---
 title: 'The Islamic Golden Age'
 date: 2022-02-15
+description: "The Abbasid translation movement, cheap paper, libraries and scholars like al-Razi and Ibn Sina formed a learning network that reached Toledo and outlived 1258."
 permalink: /humanity/2022/02/the-islamic-golden-age/
 chapter: 10
 chapter_title: 'Empires and Global Humanity'

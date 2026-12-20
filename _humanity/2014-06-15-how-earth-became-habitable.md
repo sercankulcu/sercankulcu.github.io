@@ -1,6 +1,7 @@
 ---
 title: 'How Earth Became Habitable'
 date: 2014-06-15
+description: "Earth was not born habitable: Jack Hills zircons, the faint young Sun problem and the Great Oxidation Event show how it became a living world and stayed one."
 permalink: /humanity/2014/06/how-earth-became-habitable/
 chapter: 1
 chapter_title: 'Before Humanity'

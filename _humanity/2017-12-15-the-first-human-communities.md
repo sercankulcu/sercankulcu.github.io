@@ -1,6 +1,7 @@
 ---
 title: 'The First Human Communities'
 date: 2017-12-15
+description: "Children eat more than they produce until their late teens, so grandmothers, fluid bands and the sharing rules Richard Lee met in the Kalahari were vital."
 permalink: /humanity/2017/12/the-first-human-communities/
 chapter: 5
 chapter_title: 'The World Before Civilization'

@@ -1,13 +1,12 @@
 ---
 title: 'The Birth of the Universe'
 date: 2014-02-15
+description: "Space itself expanded everywhere at once: Hoyle's 'Big Bang' name, the cosmic microwave background and early hydrogen and helium tell how complexity began."
 permalink: /humanity/2014/02/the-birth-of-the-universe/
 chapter: 1
 chapter_title: 'Before Humanity'
 order: 2
 tags:
-   - universe
-   - big-bang
    - cosmology
 ---
 

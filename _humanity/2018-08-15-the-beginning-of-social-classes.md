@@ -1,13 +1,13 @@
 ---
 title: 'The Beginning of Social Classes'
 date: 2018-08-15
+description: "The Varna gold graves, Hammurabi's ranked classes, Egypt's Satire of the Trades and the Purusha Sukta show how class was written into law, schooling and myth."
 permalink: /humanity/2018/08/the-beginning-of-social-classes/
 chapter: 6
 chapter_title: 'The Agricultural Revolution'
 order: 56
 tags:
-   - class
-   - hierarchy
+   - inequality
    - society
 ---
 

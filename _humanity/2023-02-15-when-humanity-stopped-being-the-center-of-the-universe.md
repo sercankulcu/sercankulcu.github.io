@@ -1,6 +1,7 @@
 ---
 title: 'When Humanity Stopped Being the Center of the Universe'
 date: 2023-02-15
+description: "Ptolemy's Earth-centred sky gave way to Bessel, Shapley and Galileo's trial, but losing the centre does not lessen meaning, which comes from what we do."
 permalink: /humanity/2023/02/when-humanity-stopped-being-the-center-of-the-universe/
 chapter: 11
 chapter_title: 'The Birth of the Modern World'
@@ -8,7 +9,6 @@ order: 110
 tags:
    - cosmology
    - scientific-revolution
-   - humanity
 ---
 
 For most of history, people experienced the sky from the ground. The Sun rose and set, the stars turned overhead, and the Earth felt completely still. A universe with the Earth at its centre matched ordinary perception, and Ptolemy's second-century system turned that perception into precise geometry that astronomers used for more than a thousand years. Copernicus, Kepler and Galileo broke this picture in the sixteenth and seventeenth centuries, a story I have told in the piece on the Scientific Revolution. Here I am more interested in what came after, because the move away from the centre did not stop with the Sun.

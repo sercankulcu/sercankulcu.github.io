@@ -1,6 +1,7 @@
 ---
 title: 'Columbus and the Violent Birth of the Global World'
 date: 2022-10-15
+description: "Columbus entered a populated world: his rule on Hispaniola, Las Casas's witness, the Columbian Exchange and Potosí silver show discovery and harm side by side."
 permalink: /humanity/2022/10/columbus-and-the-violent-birth-of-the-global-world/
 chapter: 11
 chapter_title: 'The Birth of the Modern World'

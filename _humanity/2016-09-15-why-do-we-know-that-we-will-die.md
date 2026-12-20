@@ -1,6 +1,7 @@
 ---
 title: 'Why Do We Know That We Will Die?'
 date: 2016-09-15
+description: "Children grasp death only over years, and Becker's work and later psychology suggest how knowing we will die shapes culture and gives our choices urgency."
 permalink: /humanity/2016/09/why-do-we-know-that-we-will-die/
 chapter: 4
 chapter_title: 'Consciousness and Meaning'

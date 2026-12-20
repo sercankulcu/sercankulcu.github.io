@@ -1,12 +1,12 @@
 ---
 title: 'The Invention of the Computer'
 date: 2024-11-15
+description: "From Babbage's Analytical Engine and Ada Lovelace's notes to ENIAC, the computer's key innovation was programmability, turning assumptions into automatic rules."
 permalink: /humanity/2024/11/the-invention-of-the-computer/
 chapter: 14
 chapter_title: 'The Digital Age'
 order: 131
 tags:
-   - computer
    - computing
    - technology
 ---

@@ -1,6 +1,7 @@
 ---
 title: 'Galileo and the Conflict Between Observation and Authority'
 date: 2023-03-15
+description: "Galileo's telescope showed lunar craters, Jupiter's moons and Venus's phases, and his clash with authority, more tangled than legend says, still recurs."
 permalink: /humanity/2023/03/galileo-and-the-conflict-between-observation-and-authority/
 chapter: 12
 chapter_title: 'Reason, Science and Revolution'
@@ -8,7 +9,7 @@ order: 111
 tags:
    - scientific-revolution
    - science
-   - authority
+   - politics
 ---
 
 Galileo Galilei became a symbol of conflict between observation and authority. The symbol is useful, but the history is more complicated.

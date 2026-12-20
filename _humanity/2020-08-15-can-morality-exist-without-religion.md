@@ -1,12 +1,13 @@
 ---
 title: 'Can Morality Exist Without Religion?'
 date: 2020-08-15
+description: "Morality has roots older than organized religion, and the Euthyphro dilemma and shared human vulnerability show how it can be grounded without faith."
 permalink: /humanity/2020/08/can-morality-exist-without-religion/
 chapter: 8
 chapter_title: 'Gods, Religion and Morality'
 order: 80
 tags:
-   - morality
+   - ethics
    - religion
    - philosophy
 ---

@@ -1,6 +1,7 @@
 ---
 title: 'Nietzsche and the Death of God'
 date: 2024-03-15
+description: "Nietzsche's madman in The Gay Science describes a cultural death of God and warns that moral habits without foundations may slide into nihilism."
 permalink: /humanity/2024/03/nietzsche-and-the-death-of-god/
 chapter: 13
 chapter_title: 'The Modern Human'

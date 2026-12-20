@@ -1,13 +1,13 @@
 ---
 title: 'Are Humans Really Different from Other Animals?'
 date: 2017-04-15
+description: "Descartes saw animals as machines and Darwin saw a difference of degree; Goodall's tool-using chimps and Bentham's question about suffering complicate the line."
 permalink: /humanity/2017/04/are-humans-really-different-from-other-animals/
 chapter: 4
 chapter_title: 'Consciousness and Meaning'
 order: 40
 tags:
    - life
-   - humanity
    - evolution
 ---
 

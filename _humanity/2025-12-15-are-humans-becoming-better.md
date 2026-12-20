@@ -1,14 +1,14 @@
 ---
 title: 'Are Humans Becoming Better?'
 date: 2025-12-15
+description: "Falling child deaths, literacy, abolition and the end of public executions show real gains, though Pinker's numbers are disputed and instincts lag behind."
 permalink: /humanity/2025/12/are-humans-becoming-better/
 chapter: 15
 chapter_title: 'Where Are We Going?'
 order: 144
 tags:
    - progress
-   - morality
-   - humanity
+   - ethics
 ---
 
 Are humans becoming better? The answer depends on what "better" means: less violent, more compassionate, more equal, better informed, freer, more careful with the planet? On some of these measures the change over the last two centuries is dramatic. On others the record is mixed, and on a few it is worse. Moral progress turns out to be several stories running at once.

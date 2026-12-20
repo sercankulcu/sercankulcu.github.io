@@ -1,6 +1,7 @@
 ---
 title: 'The End of the Dinosaurs and the Rise of Mammals'
 date: 2014-12-15
+description: "The Alvarez iridium layer pointed to an impact that ended the non-avian dinosaurs, while birds lived on as dinosaurs and already varied mammals spread out."
 permalink: /humanity/2014/12/the-end-of-the-dinosaurs-and-the-rise-of-mammals/
 chapter: 2
 chapter_title: 'The Long Road to Humanity'

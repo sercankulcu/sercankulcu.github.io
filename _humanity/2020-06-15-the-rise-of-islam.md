@@ -1,6 +1,7 @@
 ---
 title: 'The Rise of Islam'
 date: 2020-06-15
+description: "Islam began in Mecca and dated its era from the hijra; the split over succession, rapid conquests and the five pillars shaped a shared life from Spain to Java."
 permalink: /humanity/2020/06/the-rise-of-islam/
 chapter: 8
 chapter_title: 'Gods, Religion and Morality'

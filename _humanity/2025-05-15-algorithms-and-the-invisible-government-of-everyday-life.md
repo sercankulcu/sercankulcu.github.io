@@ -1,6 +1,7 @@
 ---
 title: 'Algorithms and the Invisible Government of Everyday Life'
 date: 2025-05-15
+description: "Named after al-Khwarizmi, algorithms now rank, score and filter daily life unseen, and Amazon's hiring tool and Ofqual's 2020 grades show inherited unfairness."
 permalink: /humanity/2025/05/algorithms-and-the-invisible-government-of-everyday-life/
 chapter: 14
 chapter_title: 'The Digital Age'

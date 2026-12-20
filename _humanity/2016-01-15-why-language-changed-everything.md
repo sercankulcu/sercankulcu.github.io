@@ -1,6 +1,7 @@
 ---
 title: 'Why Language Changed Everything'
 date: 2016-01-15
+description: "Nicaraguan Sign Language, Edwin Hutchins's study of a Navy crew and the power of gossip show language as something groups build to share knowledge and rules."
 permalink: /humanity/2016/01/why-language-changed-everything/
 chapter: 3
 chapter_title: 'Becoming Human'

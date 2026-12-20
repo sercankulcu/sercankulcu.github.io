@@ -1,13 +1,14 @@
 ---
 title: 'Ancient Egypt and the Dream of Eternity'
 date: 2019-03-15
+description: "Egypt made eternity a state project held together by maat, the Nile flood and pyramid accounting, and the Deir el-Medina strike shows how the system could fail."
 permalink: /humanity/2019/03/ancient-egypt-and-the-dream-of-eternity/
 chapter: 7
 chapter_title: 'The Birth of Civilization'
 order: 63
 tags:
    - civilization
-   - afterlife
+   - religion
 ---
 
 Ancient Egypt turned the hope of eternity into a state project. From the unification of the country around 3100 BCE to the Roman conquest in 30 BCE, kings came and went, capitals moved and foreign rulers took the throne, but the basic picture of the world stayed recognisable for three thousand years. The Nile flooded every summer, the crops returned, the sun rose each morning, and death could be imagined as one more passage in a cycle rather than an end.

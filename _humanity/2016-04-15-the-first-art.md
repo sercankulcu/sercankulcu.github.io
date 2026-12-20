@@ -1,6 +1,7 @@
 ---
 title: 'The First Art'
 date: 2016-04-15
+description: "Hand stencils at Maros, Blombos ochre, Lascaux, Chauvet and the long-doubted Altamira paintings show early images acting as an external memory for the mind."
 permalink: /humanity/2016/04/the-first-art/
 chapter: 3
 chapter_title: 'Becoming Human'

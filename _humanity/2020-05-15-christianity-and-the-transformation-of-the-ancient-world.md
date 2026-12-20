@@ -1,6 +1,7 @@
 ---
 title: 'Christianity and the Transformation of the Ancient World'
 date: 2020-05-15
+description: "A small Jewish movement spread along Roman roads through Paul, offered community across rank, and after Constantine and Nicaea became tied to imperial power."
 permalink: /humanity/2020/05/christianity-and-the-transformation-of-the-ancient-world/
 chapter: 8
 chapter_title: 'Gods, Religion and Morality'

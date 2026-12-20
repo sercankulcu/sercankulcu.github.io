@@ -1,6 +1,7 @@
 ---
 title: 'Why Modern Humans Became Individuals'
 date: 2024-06-15
+description: "Riesman's other-directed person, Goffman's performed self and Tom Peters's 'Brand Called You' show how freedom from tradition moved social pressure elsewhere."
 permalink: /humanity/2024/06/why-modern-humans-became-individuals/
 chapter: 13
 chapter_title: 'The Modern Human'

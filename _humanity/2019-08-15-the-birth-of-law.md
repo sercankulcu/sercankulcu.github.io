@@ -1,13 +1,13 @@
 ---
 title: 'The Birth of Law'
 date: 2019-08-15
+description: "Written law, from Ur-Nammu's fines and Hammurabi's rank-based penalties to Rome's Twelve Tables, made rules public and gave people a tool against rulers."
 permalink: /humanity/2019/08/the-birth-of-law/
 chapter: 7
 chapter_title: 'The Birth of Civilization'
 order: 68
 tags:
    - institutions
-   - justice
    - civilization
 ---
 

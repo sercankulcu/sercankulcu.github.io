@@ -1,13 +1,14 @@
 ---
 title: 'What Is Consciousness?'
 date: 2016-07-15
+description: "Blindsight, Nagel's bat, Chalmers's hard problem and Jackson's Mary show why experience is hard to explain, and how a self-aware mind can picture its own death."
 permalink: /humanity/2016/07/what-is-consciousness/
 chapter: 4
 chapter_title: 'Consciousness and Meaning'
 order: 31
 tags:
    - consciousness
-   - mind
+   - cognition
    - philosophy
 ---
 

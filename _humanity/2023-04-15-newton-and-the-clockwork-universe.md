@@ -1,13 +1,14 @@
 ---
 title: 'Newton and the Clockwork Universe'
 date: 2023-04-15
+description: "Newton's Principia put sky and ground under one law, proved itself through Halley's comet, and came from a man Keynes called the last of the magicians."
 permalink: /humanity/2023/04/newton-and-the-clockwork-universe/
 chapter: 12
 chapter_title: 'Reason, Science and Revolution'
 order: 112
 tags:
    - scientific-revolution
-   - physics
+   - science
 ---
 
 Before Isaac Newton, it was reasonable to think that the sky and the ground obeyed different rules. Objects on Earth slowed down, fell and broke; the planets moved in perfect circles forever. Newton's *Principia*, published in 1687 with Edmond Halley paying the printing costs, removed that division. The same three laws of motion and the same law of gravitation described a falling stone, the tides, the orbit of the Moon and the paths of the planets.

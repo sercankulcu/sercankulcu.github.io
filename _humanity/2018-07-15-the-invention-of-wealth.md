@@ -1,6 +1,7 @@
 ---
 title: 'The Invention of Wealth'
 date: 2018-07-15
+description: "Wealth as stored possibility, from livestock words like pecunia and fee to Kohler's house-size study, Mesopotamian loans and the debt cancellations of rulers."
 permalink: /humanity/2018/07/the-invention-of-wealth/
 chapter: 6
 chapter_title: 'The Agricultural Revolution'

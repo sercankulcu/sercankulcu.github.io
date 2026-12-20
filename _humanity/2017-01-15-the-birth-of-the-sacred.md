@@ -1,6 +1,7 @@
 ---
 title: 'The Birth of the Sacred'
 date: 2017-01-15
+description: "Durkheim's idea of the sacred as set apart, the pillars of Göbekli Tepe, flag burning and Atran's work on sacred values show why some things resist any trade."
 permalink: /humanity/2017/01/the-birth-of-the-sacred/
 chapter: 4
 chapter_title: 'Consciousness and Meaning'

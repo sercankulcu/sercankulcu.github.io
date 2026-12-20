@@ -1,13 +1,13 @@
 ---
 title: 'India and the Exchange of Ideas'
 date: 2021-12-15
+description: "Indian debates on the self and knowledge, Brahmagupta's zero, Ashoka's regret after Kalinga and seaborne trade to Southeast Asia show India as a hub of ideas."
 permalink: /humanity/2021/12/india-and-the-exchange-of-ideas/
 chapter: 10
 chapter_title: 'Empires and Global Humanity'
 order: 96
 tags:
-   - india
-   - ideas
+   - knowledge
    - civilization
 ---
 

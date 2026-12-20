@@ -1,6 +1,7 @@
 ---
 title: 'How Humans Conquered the Planet'
 date: 2017-07-15
+description: "Tropical primates spread to every climate by carrying culture, a second inheritance for Boyd and Richerson, as John Franklin's lost Arctic expedition shows."
 permalink: /humanity/2017/07/how-humans-conquered-the-planet/
 chapter: 5
 chapter_title: 'The World Before Civilization'

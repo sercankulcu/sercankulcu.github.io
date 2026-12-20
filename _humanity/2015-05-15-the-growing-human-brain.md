@@ -1,14 +1,14 @@
 ---
 title: 'The Growing Human Brain'
 date: 2015-05-15
+description: "The brain uses about a fifth of our energy at rest; the expensive tissue hypothesis, Dunbar's social argument and Hrdy's cooperative breeders explain its cost."
 permalink: /humanity/2015/05/the-growing-human-brain/
 chapter: 2
 chapter_title: 'The Long Road to Humanity'
 order: 17
 tags:
-   - brain
-   - evolution
    - cognition
+   - evolution
 ---
 
 The human brain is expensive. It makes up about two percent of an adult's body weight, yet at rest it uses around a fifth of the body's energy. It develops slowly, needs years of care before it works at adult level, and its size is one reason childbirth is difficult. Looked at as an engineering problem, it is a costly organ to run.

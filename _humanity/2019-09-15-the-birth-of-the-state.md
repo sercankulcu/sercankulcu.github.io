@@ -1,6 +1,7 @@
 ---
 title: 'The Birth of the State'
 date: 2019-09-15
+description: "States rest on force made legitimate, in Weber's terms, and on making people legible, as James C. Scott showed, while Arendt shows how scale spreads blame."
 permalink: /humanity/2019/09/the-birth-of-the-state/
 chapter: 7
 chapter_title: 'The Birth of Civilization'

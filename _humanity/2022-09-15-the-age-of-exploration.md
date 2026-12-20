@@ -1,6 +1,7 @@
 ---
 title: 'The Age of Exploration'
 date: 2022-09-15
+description: "Dias, da Gama and new maps linked the world's oceans, yet the so-called Age of Exploration relied on uncredited local help and turned curiosity into extraction."
 permalink: /humanity/2022/09/the-age-of-exploration/
 chapter: 11
 chapter_title: 'The Birth of the Modern World'

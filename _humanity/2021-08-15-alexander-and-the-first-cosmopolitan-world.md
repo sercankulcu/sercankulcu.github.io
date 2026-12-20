@@ -1,6 +1,7 @@
 ---
 title: 'Alexander and the First Cosmopolitan World'
 date: 2021-08-15
+description: "Alexander's violent conquests split among his generals, yet opened a cosmopolitan world of koine Greek and mixed traditions, showing how fragile charisma is."
 permalink: /humanity/2021/08/alexander-and-the-first-cosmopolitan-world/
 chapter: 10
 chapter_title: 'Empires and Global Humanity'

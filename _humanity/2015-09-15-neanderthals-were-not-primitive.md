@@ -1,12 +1,12 @@
 ---
 title: 'Neanderthals Were Not Primitive'
 date: 2015-09-15
+description: "Since the 1856 Neander Valley find, Neanderthals were cast as brutes, yet they lived for some 350,000 years and made Levallois tools and birch tar."
 permalink: /humanity/2015/09/neanderthals-were-not-primitive/
 chapter: 3
 chapter_title: 'Becoming Human'
 order: 21
 tags:
-   - hominins
    - human-origins
    - evolution
 ---

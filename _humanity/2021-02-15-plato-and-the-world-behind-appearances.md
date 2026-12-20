@@ -1,13 +1,13 @@
 ---
 title: 'Plato and the World Behind Appearances'
 date: 2021-02-15
+description: "Plato's Forms and cave allegory describe learning as a change in what counts as real, while his rule by philosophers drew Karl Popper's sharp criticism."
 permalink: /humanity/2021/02/plato-and-the-world-behind-appearances/
 chapter: 9
 chapter_title: 'Philosophy Begins'
 order: 86
 tags:
    - philosophy
-   - metaphysics
 ---
 
 Plato was born into an aristocratic Athenian family around 428 BCE and was in his late twenties when his teacher Socrates was executed. The experience turned him against the politics of his city. Around 387 BCE he founded a school in a grove outside Athens, the Academy, which lasted in some form for centuries. A later tradition says that the words "Let no one ignorant of geometry enter" were written over its door. The story is probably invented, but it reflects something true about Plato: mathematics gave him his model of what real knowledge should look like.

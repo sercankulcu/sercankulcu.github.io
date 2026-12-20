@@ -1,6 +1,7 @@
 ---
 title: 'Was the Agricultural Revolution a Mistake?'
 date: 2018-12-15
+description: "Early farming meant harder work, more disease and inequality, yet also cities, science and medicine, so whether it was a mistake depends on what progress means."
 permalink: /humanity/2018/12/was-the-agricultural-revolution-a-mistake/
 chapter: 6
 chapter_title: 'The Agricultural Revolution'

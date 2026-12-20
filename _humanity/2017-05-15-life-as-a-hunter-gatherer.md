@@ -1,6 +1,7 @@
 ---
 title: 'Life as a Hunter-Gatherer'
 date: 2017-05-15
+description: "Foragers needed deep knowledge of plants and animals and lost many children, while Richard Lee and Christopher Boehm studied their work and equality."
 permalink: /humanity/2017/05/life-as-a-hunter-gatherer/
 chapter: 5
 chapter_title: 'The World Before Civilization'

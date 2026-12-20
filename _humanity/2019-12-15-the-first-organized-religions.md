@@ -1,6 +1,7 @@
 ---
 title: 'The First Organized Religions'
 date: 2019-12-15
+description: "From Göbekli Tepe to the temple estates of Girsu and Amun, organized religion gained priests, land, labour and fixed texts, and with them political power."
 permalink: /humanity/2019/12/the-first-organized-religions/
 chapter: 8
 chapter_title: 'Gods, Religion and Morality'

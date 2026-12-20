@@ -1,13 +1,13 @@
 ---
 title: 'The Human Fear of Death'
 date: 2016-10-15
+description: "The fear of death is several fears in one, met by Gilgamesh's quest, Epicurus's argument, Stoic training and Buddhist practice, and best kept in proportion."
 permalink: /humanity/2016/10/the-human-fear-of-death/
 chapter: 4
 chapter_title: 'Consciousness and Meaning'
 order: 34
 tags:
    - death
-   - fear
    - psychology
 ---
 

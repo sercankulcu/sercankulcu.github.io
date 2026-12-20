@@ -1,6 +1,7 @@
 ---
 title: 'Hiroshima: When Humanity Learned It Could End Itself'
 date: 2024-09-15
+description: "Hiroshima showed that our power to destroy ourselves outran our wisdom, on a path from fission in 1938 and Einstein's letter to the Franck Report."
 permalink: /humanity/2024/09/hiroshima-when-humanity-learned-it-could-end-itself/
 chapter: 13
 chapter_title: 'The Modern Human'

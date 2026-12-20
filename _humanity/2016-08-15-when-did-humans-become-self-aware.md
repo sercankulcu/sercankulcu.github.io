@@ -1,6 +1,7 @@
 ---
 title: 'When Did Humans Become Self-Aware?'
 date: 2016-08-15
+description: "Self-awareness is a family of abilities rather than one moment, some shared with apes, dolphins, elephants and birds, with ornaments and burials as human clues."
 permalink: /humanity/2016/08/when-did-humans-become-self-aware/
 chapter: 4
 chapter_title: 'Consciousness and Meaning'
@@ -8,7 +9,7 @@ order: 32
 tags:
    - consciousness
    - cognition
-   - human-evolution
+   - human-origins
 ---
 
 At what point did an animal look inward and recognize itself as a self? The question sounds as though there must have been a first moment. There probably was not.

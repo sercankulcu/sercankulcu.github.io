@@ -1,13 +1,13 @@
 ---
 title: 'Why Humans Build Empires'
 date: 2021-07-15
+description: "Empires grow through scale, justification and coordination, as Sargon, the Assyrians, Cyrus's cylinder, Qin standards and the Persian Royal Road show."
 permalink: /humanity/2021/07/why-humans-build-empires/
 chapter: 10
 chapter_title: 'Empires and Global Humanity'
 order: 91
 tags:
    - empire
-   - power
    - politics
 ---
 

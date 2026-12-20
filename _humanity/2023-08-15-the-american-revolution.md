@@ -1,6 +1,7 @@
 ---
 title: 'The American Revolution'
 date: 2023-08-15
+description: "The Stamp Act quarrel became a claim about the source of power, and Jefferson's words on equality, wider than their slaveholding author, pushed later change."
 permalink: /humanity/2023/08/the-american-revolution/
 chapter: 12
 chapter_title: 'Reason, Science and Revolution'
