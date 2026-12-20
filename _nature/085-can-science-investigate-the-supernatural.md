@@ -1,6 +1,7 @@
 ---
 title: 'Can Science Investigate the Supernatural?'
 date: 2025-09-04
+description: "Science can test any claim that makes an observable difference, whatever its label, as Randi's Project Alpha, the Bem replications and Hume on miracles show."
 permalink: /nature/085-can-science-investigate-the-supernatural/
 chapter: 5
 chapter_title: 'Science, Religion, Mysticism, and Wonder'
@@ -8,7 +9,7 @@ order: 85
 tags:
    - religion
    - science
-   - methodology
+   - scientific-method
    - epistemology
 ---
 

@@ -1,6 +1,7 @@
 ---
 title: 'Is Time Real?'
 date: 2026-05-25
+description: "Presentism, eternalism, lost simultaneity, the Past Hypothesis, McTaggart's series and the problem of time suggest time is real even if it does not flow."
 permalink: /nature/348-is-time-real/
 chapter: 19
 chapter_title: 'Reality and the Final Questions'

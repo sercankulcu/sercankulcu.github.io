@@ -1,6 +1,7 @@
 ---
 title: 'AI Alignment: What Should Intelligent Machines Want?'
 date: 2026-04-05
+description: "Specification gaming, Goodhart's law, inner and outer alignment, goal misgeneralisation and corrigibility show why capable machines may miss our intentions."
 permalink: /nature/298-ai-alignment-what-should-intelligent-machines-want/
 chapter: 15
 chapter_title: 'Intelligence and Artificial Intelligence'

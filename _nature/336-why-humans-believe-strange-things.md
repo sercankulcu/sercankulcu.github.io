@@ -1,6 +1,7 @@
 ---
 title: 'Why Humans Believe Strange Things'
 date: 2026-05-13
+description: "Error management, Skinner's pigeons, the conjunction fallacy, proportionality bias and identity-protective cognition explain how normal minds hold odd beliefs."
 permalink: /nature/336-why-humans-believe-strange-things/
 chapter: 18
 chapter_title: 'Belief, Patterns, and Uncertainty'

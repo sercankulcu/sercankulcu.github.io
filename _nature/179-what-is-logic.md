@@ -1,6 +1,7 @@
 ---
 title: 'What Is Logic?'
 date: 2025-12-07
+description: "Logic is presented as the study of what follows from what, covering validity by form, the Wason selection task, proof and the family of logics."
 permalink: /nature/179-what-is-logic/
 chapter: 11
 chapter_title: 'Logic and Reasoning'

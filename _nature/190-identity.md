@@ -1,6 +1,7 @@
 ---
 title: 'Identity'
 date: 2025-12-18
+description: "Numerical and qualitative identity, Leibniz's Law, the ship of Theseus, Locke's memory view and Parfit's duplicates show the many senses of sameness."
 permalink: /nature/190-identity/
 chapter: 11
 chapter_title: 'Logic and Reasoning'

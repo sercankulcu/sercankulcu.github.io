@@ -1,6 +1,7 @@
 ---
 title: 'Levels of Description'
 date: 2025-09-10
+description: "A level of description is a choice of variables; coarse-graining, Simon's near-decomposability, software bugs and bridge failures show how to choose well."
 permalink: /nature/091-levels-of-description/
 chapter: 6
 chapter_title: 'Reductionism, Emergence, and Complexity'

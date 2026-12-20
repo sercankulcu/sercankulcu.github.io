@@ -1,6 +1,7 @@
 ---
 title: 'Playing Checkers and Chess'
 date: 2026-03-17
+description: "From Shannon and minimax to Samuel's checkers program, Deep Blue, solved checkers and AlphaZero, games served as AI's laboratory for search and learning."
 permalink: /nature/279-playing-checkers-and-chess/
 chapter: 15
 chapter_title: 'Intelligence and Artificial Intelligence'

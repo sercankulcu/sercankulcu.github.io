@@ -1,6 +1,7 @@
 ---
 title: 'Artificial Life and Evolutionary Computation'
 date: 2026-03-28
+description: "Conway's Game of Life, Tierra, genetic algorithms, NEAT and novelty search show useful structure evolving instead of being designed, often in unexpected ways."
 permalink: /nature/290-artificial-life-and-evolutionary-computation/
 chapter: 15
 chapter_title: 'Intelligence and Artificial Intelligence'

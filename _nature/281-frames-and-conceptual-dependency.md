@@ -1,6 +1,7 @@
 ---
 title: 'Frames and Conceptual Dependency'
 date: 2026-03-19
+description: "Minsky's frames, Schank and Abelson's scripts and conceptual dependency primitives like ATRANS tried to capture meaning beyond words, and broke on brittleness."
 permalink: /nature/281-frames-and-conceptual-dependency/
 chapter: 15
 chapter_title: 'Intelligence and Artificial Intelligence'

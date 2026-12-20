@@ -1,6 +1,7 @@
 ---
 title: 'The Empty Set: Building Mathematics from Nothing'
 date: 2025-06-29
+description: "Through extensionality and vacuous truth, the essay shows how von Neumann built the natural numbers from the empty set, and why null and empty differ in code."
 permalink: /nature/018-the-empty-set-building-mathematics-from-nothing/
 chapter: 2
 chapter_title: 'Nothing'

@@ -1,6 +1,7 @@
 ---
 title: 'Can Thought Exist Without Language?'
 date: 2025-11-09
+description: "Mental rotation, infant studies, a crow bending wire, aphasia and Russian blue words suggest thought exists without language, though language reshapes it."
 permalink: /nature/151-can-thought-exist-without-language/
 chapter: 9
 chapter_title: 'Language, Syntax, and Meaning'

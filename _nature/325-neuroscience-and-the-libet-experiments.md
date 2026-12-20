@@ -1,6 +1,7 @@
 ---
 title: 'Neuroscience and the Libet Experiments'
 date: 2026-05-02
+description: "Libet's readiness potential, doubts about clock timing, Schurger's accumulator model and veto studies show decisions as processes, not single hidden moments."
 permalink: /nature/325-neuroscience-and-the-libet-experiments/
 chapter: 17
 chapter_title: 'Free Will, Agency, and Purpose'
@@ -8,7 +9,6 @@ order: 325
 tags:
    - neuroscience
    - free-will
-   - brain
    - agency
 ---
 

@@ -1,6 +1,7 @@
 ---
 title: 'The Logistic Map and Bifurcation'
 date: 2025-10-01
+description: "Working the logistic map by hand, the essay follows fixed points, period doubling, the Feigenbaum constant, periodic windows and period three into chaos."
 permalink: /nature/112-the-logistic-map-and-bifurcation/
 chapter: 7
 chapter_title: 'Chaos, Fractals, and Recursion'

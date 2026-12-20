@@ -1,6 +1,7 @@
 ---
 title: 'Skepticism: Can We Know Anything?'
 date: 2026-05-12
+description: "Agrippa's trilemma, Descartes' demon, brains in vats, Moore's hands, contextualism and Hume's backgammon show how to live with doubt without giving up belief."
 permalink: /nature/335-skepticism-can-we-know-anything/
 chapter: 18
 chapter_title: 'Belief, Patterns, and Uncertainty'

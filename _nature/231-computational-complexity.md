@@ -1,6 +1,7 @@
 ---
 title: 'Computational Complexity'
 date: 2026-01-28
+description: "Growth rates, P versus NP, NP-completeness, PSPACE, quantum speed-ups and practical tactics show why many computable problems remain out of reach."
 permalink: /nature/231-computational-complexity/
 chapter: 13
 chapter_title: 'Computation and Computer Science'

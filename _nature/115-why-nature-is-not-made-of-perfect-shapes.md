@@ -1,13 +1,13 @@
 ---
 title: 'Why Nature Is Not Made of Perfect Shapes'
 date: 2025-10-04
+description: "Bubbles, planets, salt and honeycombs show where perfect shapes arise, while snowflakes, rivers and rough coasts record the processes that made them."
 permalink: /nature/115-why-nature-is-not-made-of-perfect-shapes/
 chapter: 7
 chapter_title: 'Chaos, Fractals, and Recursion'
 order: 115
 tags:
    - geometry
-   - nature
    - fractals
    - scale
 ---

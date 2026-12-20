@@ -1,6 +1,7 @@
 ---
 title: 'The Higgs Field: Why Empty Space Is Not Empty'
 date: 2025-07-02
+description: "How the Higgs field gives elementary particles mass is explained, along with the limits of the crowd analogy, the 2012 discovery and the proton's mass."
 permalink: /nature/021-the-higgs-field-why-empty-space-is-not-empty/
 chapter: 2
 chapter_title: 'Nothing'

@@ -1,6 +1,7 @@
 ---
 title: 'Can Individuals Create Their Own Purpose?'
 date: 2026-05-07
+description: "Sartre's existence before essence, Camus's absurd, Frankl's three routes and Susan Wolf suggest people build purpose from materials they did not choose."
 permalink: /nature/330-can-individuals-create-their-own-purpose/
 chapter: 17
 chapter_title: 'Free Will, Agency, and Purpose'

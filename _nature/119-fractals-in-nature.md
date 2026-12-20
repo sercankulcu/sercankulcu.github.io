@@ -1,13 +1,13 @@
 ---
 title: 'Fractals in Nature'
 date: 2025-10-08
+description: "Lungs, trees, river networks, random aggregation and clouds show how transport, erosion, sticking and turbulence make fractal forms over limited ranges."
 permalink: /nature/119-fractals-in-nature/
 chapter: 7
 chapter_title: 'Chaos, Fractals, and Recursion'
 order: 119
 tags:
    - fractals
-   - nature
    - scaling
    - complexity
 ---

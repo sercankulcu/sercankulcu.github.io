@@ -1,6 +1,7 @@
 ---
 title: 'Paradoxes'
 date: 2025-12-17
+description: "Quine's veridical, falsidical and antinomy types are illustrated with Zeno, Russell's set, Berry, Monty Hall, Simpson's reversal and Newcomb's problem."
 permalink: /nature/189-paradoxes/
 chapter: 11
 chapter_title: 'Logic and Reasoning'

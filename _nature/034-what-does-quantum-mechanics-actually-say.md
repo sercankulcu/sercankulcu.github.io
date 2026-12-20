@@ -1,6 +1,7 @@
 ---
 title: 'What Does Quantum Mechanics Actually Say?'
 date: 2025-07-15
+description: "The working rules of quantum mechanics are set apart from views such as Copenhagen, many-worlds and Bohm, while Bell tests show what has been ruled out."
 permalink: /nature/034-what-does-quantum-mechanics-actually-say/
 chapter: 3
 chapter_title: 'Cosmos and Origins'

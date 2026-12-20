@@ -1,6 +1,7 @@
 ---
 title: 'Panpsychism'
 date: 2026-04-21
+description: "From Thales and Whitehead to Strawson and Goff, panpsychism avoids experience arising from nothing but meets James's combination and boundary problems."
 permalink: /nature/314-panpsychism/
 chapter: 16
 chapter_title: 'Consciousness'

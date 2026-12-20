@@ -1,6 +1,7 @@
 ---
 title: 'What Is Science?'
 date: 2025-08-03
+description: "Science is described as a family of error-catching practices rather than a five-step recipe, with the dinosaur impact and the replication crisis as examples."
 permalink: /nature/053-what-is-science/
 chapter: 4
 chapter_title: 'Knowing and the Philosophy of Science'

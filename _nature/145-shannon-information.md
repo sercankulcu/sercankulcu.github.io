@@ -1,6 +1,7 @@
 ---
 title: 'Shannon Information'
 date: 2025-11-03
+description: "Shannon's measure of surprise, entropy, the coding limit, mutual information and channel capacity are explained with coins, simple sources and English text."
 permalink: /nature/145-shannon-information/
 chapter: 8
 chapter_title: 'Information and Representation'

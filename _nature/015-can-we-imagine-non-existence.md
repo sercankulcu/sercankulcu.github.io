@@ -1,6 +1,7 @@
 ---
 title: 'Can We Imagine Non-Existence?'
 date: 2025-06-26
+description: "Every attempt to picture nothing leaves darkness, space or an observer behind; Freud and Epicurus on death follow, and imagining is set apart from conceiving."
 permalink: /nature/015-can-we-imagine-non-existence/
 chapter: 2
 chapter_title: 'Nothing'

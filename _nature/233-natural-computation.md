@@ -1,6 +1,7 @@
 ---
 title: 'Natural Computation'
 date: 2026-01-30
+description: "Rule 110, analog machines, Adleman's DNA experiment, reservoir computing, swarm algorithms and passive walkers show computation in many physical media."
 permalink: /nature/233-natural-computation/
 chapter: 13
 chapter_title: 'Computation and Computer Science'
@@ -9,7 +10,6 @@ tags:
    - computation
    - cellular-automata
    - evolutionary-computation
-   - nature
 ---
 
 Conventional computers are engineered. Nature was not. Yet natural systems often carry out structured transformations that look like computation, and over the last half century a whole field has grown up around this observation. **Natural computation** covers two quite different ideas that are worth keeping apart. The first uses nature as *inspiration* for algorithms that still run on ordinary hardware: genetic algorithms, swarm methods and artificial neural networks. The second uses natural physical processes *themselves* to compute: molecules in a test tube, light passing through a lens, a chemical wave spreading in a dish. The previous essay asked whether living things compute. This one asks what we can compute with nature, and what that teaches us about what a computer is.

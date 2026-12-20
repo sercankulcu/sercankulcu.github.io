@@ -1,6 +1,7 @@
 ---
 title: 'What Is Information?'
 date: 2025-10-19
+description: "Shannon's bits and entropy, mutual information, DNA, redundancy and Landauer's limit help separate the different senses of the word information."
 permalink: /nature/130-what-is-information/
 chapter: 8
 chapter_title: 'Information and Representation'

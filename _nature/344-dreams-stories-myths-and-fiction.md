@@ -1,6 +1,7 @@
 ---
 title: 'Dreams, Stories, Myths, and Fiction'
 date: 2026-05-21
+description: "Holmes, the paradox of fiction, lucid dreams, myths and Uncle Tom's Cabin show how things that are not literally real still shape lives and societies."
 permalink: /nature/344-dreams-stories-myths-and-fiction/
 chapter: 19
 chapter_title: 'Reality and the Final Questions'

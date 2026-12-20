@@ -1,6 +1,7 @@
 ---
 title: 'Collective Intelligence: Flocks, Schools, and Colonies'
 date: 2025-09-18
+description: "Starling flocks, ant trails, honeybee quorums, Galton's ox and information cascades show when a group outthinks its members and when it fails together."
 permalink: /nature/099-collective-intelligence-flocks-schools-and-colonies/
 chapter: 6
 chapter_title: 'Reductionism, Emergence, and Complexity'

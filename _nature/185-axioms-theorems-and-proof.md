@@ -1,6 +1,7 @@
 ---
 title: 'Axioms, Theorems, and Proof'
 date: 2025-12-13
+description: "Euclid, non-Euclidean geometry and the continuum hypothesis show what axioms are, before kinds of proof and machine-checked proofs are described."
 permalink: /nature/185-axioms-theorems-and-proof/
 chapter: 11
 chapter_title: 'Logic and Reasoning'

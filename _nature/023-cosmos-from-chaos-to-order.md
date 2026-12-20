@@ -1,6 +1,7 @@
 ---
 title: 'Cosmos: From Chaos to Order'
 date: 2025-07-04
+description: "From the old meanings of kosmos and chaos and early origin myths, the essay shows how order can arise without a planner, through gravity and energy flow."
 permalink: /nature/023-cosmos-from-chaos-to-order/
 chapter: 3
 chapter_title: 'Cosmos and Origins'

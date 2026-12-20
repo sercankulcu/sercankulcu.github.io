@@ -1,6 +1,7 @@
 ---
 title: 'L-Systems: How Rules Grow Forms'
 date: 2025-10-10
+description: "Lindenmayer's rewriting rules turn a seed string into Fibonacci counts and turtle-drawn plants, treating growth as a procedure, not a blueprint."
 permalink: /nature/121-l-systems-how-rules-grow-forms/
 chapter: 7
 chapter_title: 'Chaos, Fractals, and Recursion'

@@ -1,6 +1,7 @@
 ---
 title: 'Memory'
 date: 2026-02-20
+description: "Working, episodic, semantic and procedural memory, the case of H.M., consolidation and the work of Bartlett and Loftus show memory rebuilding, not replaying."
 permalink: /nature/254-memory/
 chapter: 14
 chapter_title: 'Brain, Mind, and Self'

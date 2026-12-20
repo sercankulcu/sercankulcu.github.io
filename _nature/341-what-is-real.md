@@ -1,6 +1,7 @@
 ---
 title: 'What Is Real?'
 date: 2026-05-18
+description: "Quine's ontological commitment, scientific realism, Searle's institutional facts and Dennett's real patterns suggest that reality comes in several layers."
 permalink: /nature/341-what-is-real/
 chapter: 19
 chapter_title: 'Reality and the Final Questions'

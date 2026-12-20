@@ -1,13 +1,13 @@
 ---
 title: 'Recursion in Nature, Art, and Music'
 date: 2025-10-18
+description: "Romanesco, Escher's prints, the Droste cocoa box, Bach's rising canon and Nørgård's infinity series are sorted into real recursion, repetition and metaphor."
 permalink: /nature/129-recursion-in-nature-art-and-music/
 chapter: 7
 chapter_title: 'Chaos, Fractals, and Recursion'
 order: 129
 tags:
    - recursion
-   - nature
    - creativity
    - order
 ---

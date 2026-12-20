@@ -1,6 +1,7 @@
 ---
 title: 'Cognitive Bias and Confirmation Bias'
 date: 2026-05-15
+description: "The Wason task, biased assimilation, anchoring, loss aversion and Wald's bombers show why changing procedures works better than asking people to be objective."
 permalink: /nature/338-cognitive-bias-and-confirmation-bias/
 chapter: 18
 chapter_title: 'Belief, Patterns, and Uncertainty'

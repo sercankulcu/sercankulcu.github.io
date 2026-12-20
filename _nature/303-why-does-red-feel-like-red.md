@@ -1,6 +1,7 @@
 ---
 title: 'Why Does Red Feel Like Red?'
 date: 2026-04-10
+description: "Cones, metamers, opponent channels, color constancy, the dress photo and achromatopsia explain much about red, yet why it feels like this remains open."
 permalink: /nature/303-why-does-red-feel-like-red/
 chapter: 16
 chapter_title: 'Consciousness'

@@ -1,6 +1,7 @@
 ---
 title: 'Triggers: When Information Causes Action'
 date: 2025-11-01
+description: "Traffic lights, reflexes, logic gates, thresholds and Austin's performatives show how a signal triggers action by selecting, not supplying, the energy used."
 permalink: /nature/143-triggers-when-information-causes-action/
 chapter: 8
 chapter_title: 'Information and Representation'

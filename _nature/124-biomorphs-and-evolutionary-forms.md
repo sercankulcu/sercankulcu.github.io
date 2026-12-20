@@ -1,6 +1,7 @@
 ---
 title: 'Biomorphs and Evolutionary Forms'
 date: 2025-10-13
+description: "Dawkins's biomorphs, nine-gene drawings bred on a screen, illustrate cumulative selection, fitness landscapes and the limits of evolution as search."
 permalink: /nature/124-biomorphs-and-evolutionary-forms/
 chapter: 7
 chapter_title: 'Chaos, Fractals, and Recursion'

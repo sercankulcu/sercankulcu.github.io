@@ -1,6 +1,7 @@
 ---
 title: 'Can Everything Be Explained?'
 date: 2025-06-19
+description: "Using a flagpole's shadow, Euclid's primes and Noether's theorem, the piece compares kinds of explanation and asks where a chain of whys can stop."
 permalink: /nature/008-can-everything-be-explained/
 chapter: 1
 chapter_title: 'The First Questions'

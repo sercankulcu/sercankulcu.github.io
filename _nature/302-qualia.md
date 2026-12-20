@@ -1,6 +1,7 @@
 ---
 title: 'Qualia'
 date: 2026-04-09
+description: "Transparency, Block's China Brain, Chalmers's fading qualia, Dennett's quining, synesthesia and Weber's law present qualia as structured yet hard to explain."
 permalink: /nature/302-qualia/
 chapter: 16
 chapter_title: 'Consciousness'

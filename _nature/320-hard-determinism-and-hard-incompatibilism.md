@@ -1,6 +1,7 @@
 ---
 title: 'Hard Determinism and Hard Incompatibilism'
 date: 2026-04-27
+description: "Pereboom's hard incompatibilism, Strawson's Basic Argument and the Professor Plum cases deny basic desert, proposing a quarantine model instead of retribution."
 permalink: /nature/320-hard-determinism-and-hard-incompatibilism/
 chapter: 17
 chapter_title: 'Free Will, Agency, and Purpose'

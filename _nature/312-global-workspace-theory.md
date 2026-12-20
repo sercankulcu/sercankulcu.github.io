@@ -1,6 +1,7 @@
 ---
 title: 'Global Workspace Theory'
 date: 2026-04-19
+description: "Baars's theater, Dehaene's ignition, masking, no-report studies and a 2025 adversarial test show broadcasting explaining conscious access, if not experience."
 permalink: /nature/312-global-workspace-theory/
 chapter: 16
 chapter_title: 'Consciousness'

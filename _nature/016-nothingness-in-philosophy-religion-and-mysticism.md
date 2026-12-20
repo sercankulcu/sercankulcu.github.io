@@ -1,6 +1,7 @@
 ---
 title: 'Nothingness in Philosophy, Religion, and Mysticism'
 date: 2025-06-27
+description: "Six meanings of nothingness are kept apart, among them creation from nothing, the negative way, Sartre's absent friend and Buddhist emptiness."
 permalink: /nature/016-nothingness-in-philosophy-religion-and-mysticism/
 chapter: 2
 chapter_title: 'Nothing'

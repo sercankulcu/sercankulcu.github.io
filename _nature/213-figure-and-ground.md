@@ -1,6 +1,7 @@
 ---
 title: 'Figure and Ground'
 date: 2026-01-10
+description: "Rubin's vase and Escher's birds and fish lead to Hofstadter's question of whether the nontheorems of a system form a figure, which for arithmetic they cannot."
 permalink: /nature/213-figure-and-ground/
 chapter: 12
 chapter_title: 'Formal Systems, Metalogic, and Gödel'

@@ -1,6 +1,7 @@
 ---
 title: 'When Mathematics Talks About Itself'
 date: 2026-01-09
+description: "Löb's theorem, the second incompleteness theorem, Turing's ordinal logics and the Lucas-Penrose debate show what arithmetic can say about its own proofs."
 permalink: /nature/212-when-mathematics-talks-about-itself/
 chapter: 12
 chapter_title: 'Formal Systems, Metalogic, and Gödel'

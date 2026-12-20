@@ -1,6 +1,7 @@
 ---
 title: 'Can Behavior Demonstrate Intelligence?'
 date: 2026-03-15
+description: "Clever Hans, shortcut learning and benchmark contamination show that behaviour is necessary evidence of intelligence but rarely enough on its own."
 permalink: /nature/277-can-behavior-demonstrate-intelligence/
 chapter: 15
 chapter_title: 'Intelligence and Artificial Intelligence'

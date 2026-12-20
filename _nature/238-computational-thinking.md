@@ -1,6 +1,7 @@
 ---
 title: 'Computational Thinking'
 date: 2026-02-04
+description: "Beyond decomposition and abstraction, computational thinking asks what stays true and what grows with scale, shown with the cut chessboard and Goodhart's law."
 permalink: /nature/238-computational-thinking/
 chapter: 13
 chapter_title: 'Computation and Computer Science'

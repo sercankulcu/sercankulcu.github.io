@@ -1,6 +1,7 @@
 ---
 title: 'Fuzzy Logic and Degrees of Truth'
 date: 2025-12-27
+description: "Zadeh's fuzzy sets let truth come in degrees distinct from probability, explained through fuzzy connectives, fuzzy control in the Sendai subway and the sorites."
 permalink: /nature/199-fuzzy-logic-and-degrees-of-truth/
 chapter: 11
 chapter_title: 'Logic and Reasoning'

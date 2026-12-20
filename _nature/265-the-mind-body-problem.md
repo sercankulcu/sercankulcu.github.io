@@ -1,6 +1,7 @@
 ---
 title: 'The Mind–Body Problem'
 date: 2026-03-03
+description: "Dualism, identity theory, functionalism, supervenience, mental causation and the explanatory gap are mapped as answers to how minds relate to brains."
 permalink: /nature/265-the-mind-body-problem/
 chapter: 14
 chapter_title: 'Brain, Mind, and Self'

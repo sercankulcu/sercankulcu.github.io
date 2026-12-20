@@ -1,6 +1,7 @@
 ---
 title: 'Verificationism'
 date: 2025-08-23
+description: "The Vienna Circle's verification principle fails on universal laws, theoretical terms and its own standard, yet its demand for observable differences lives on."
 permalink: /nature/073-verificationism/
 chapter: 4
 chapter_title: 'Knowing and the Philosophy of Science'

@@ -1,6 +1,7 @@
 ---
 title: 'Wonder, Awe, and the Scientific Mind'
 date: 2025-09-06
+description: "Awe, as in a study of people gazing up at tall trees, makes us feel small, while wonder asks narrow questions such as why the sky is blue and not violet."
 permalink: /nature/087-wonder-awe-and-the-scientific-mind/
 chapter: 5
 chapter_title: 'Science, Religion, Mysticism, and Wonder'

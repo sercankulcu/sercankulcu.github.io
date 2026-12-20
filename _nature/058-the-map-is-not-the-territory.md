@@ -1,6 +1,7 @@
 ---
 title: 'The Map Is Not the Territory'
 date: 2025-08-08
+description: "Korzybski's phrase is followed from Beck's Underground map into words, numbers, coordinates and data, with reification and Goodhart's law as typical errors."
 permalink: /nature/058-the-map-is-not-the-territory/
 chapter: 4
 chapter_title: 'Knowing and the Philosophy of Science'

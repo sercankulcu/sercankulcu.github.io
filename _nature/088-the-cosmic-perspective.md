@@ -1,6 +1,7 @@
 ---
 title: 'The Cosmic Perspective'
 date: 2025-09-07
+description: "Sagan's cosmic calendar, Earthrise and the Pale Blue Dot show how small we are, yet scale is not value, and cosmic distance does not shrink human suffering."
 permalink: /nature/088-the-cosmic-perspective/
 chapter: 5
 chapter_title: 'Science, Religion, Mysticism, and Wonder'

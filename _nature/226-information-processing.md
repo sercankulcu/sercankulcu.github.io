@@ -1,6 +1,7 @@
 ---
 title: 'Information Processing'
 date: 2026-01-23
+description: "Marr's three levels show what information processing claims at each scale, and Landauer's limit on erasing a bit shows that such processing is always physical."
 permalink: /nature/226-information-processing/
 chapter: 13
 chapter_title: 'Computation and Computer Science'

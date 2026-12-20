@@ -1,6 +1,7 @@
 ---
 title: 'Subjective Experience'
 date: 2026-04-11
+description: "The specious present, transparency, change blindness, Sperling's letter grids and brain decoding describe how experience is organized and how well we know it."
 permalink: /nature/304-subjective-experience/
 chapter: 16
 chapter_title: 'Consciousness'

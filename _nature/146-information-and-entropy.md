@@ -1,6 +1,7 @@
 ---
 title: 'Information and Entropy'
 date: 2025-11-04
+description: "Clausius, Boltzmann and Gibbs entropy are compared with Shannon's, then linked through Maxwell's demon, Landauer's erasure cost and black hole entropy."
 permalink: /nature/146-information-and-entropy/
 chapter: 8
 chapter_title: 'Information and Representation'

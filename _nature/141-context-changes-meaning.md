@@ -1,6 +1,7 @@
 ---
 title: 'Context Changes Meaning'
 date: 2025-10-30
+description: "Examples such as bank, Winograd's trophy sentences, Minsky's frames, irony and programming scope show context narrowing meaning without making it arbitrary."
 permalink: /nature/141-context-changes-meaning/
 chapter: 8
 chapter_title: 'Information and Representation'

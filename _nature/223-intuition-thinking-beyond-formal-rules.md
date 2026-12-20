@@ -1,6 +1,7 @@
 ---
 title: 'Intuition: Thinking Beyond Formal Rules'
 date: 2026-01-20
+description: "Intuition is treated as fast, trained and fallible guidance, shown through chess chunking, Pólya's heuristics, Euler's prime formula and machine help."
 permalink: /nature/223-intuition-thinking-beyond-formal-rules/
 chapter: 12
 chapter_title: 'Formal Systems, Metalogic, and Gödel'

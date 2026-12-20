@@ -1,14 +1,14 @@
 ---
 title: 'Does the Brain Produce Consciousness?'
 date: 2026-04-14
+description: "Anaesthesia, lesions, split brains and the Perturbational Complexity Index show that consciousness depends on the brain, but not what kind of dependence it is."
 permalink: /nature/307-does-the-brain-produce-consciousness/
 chapter: 16
 chapter_title: 'Consciousness'
 order: 307
 tags:
-   - brain
-   - consciousness
    - neuroscience
+   - consciousness
    - causation
    - physicalism
 ---

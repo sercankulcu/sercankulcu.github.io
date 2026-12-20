@@ -1,6 +1,7 @@
 ---
 title: "Hofstadter's Typogenetics"
 date: 2025-11-30
+description: "Hofstadter's Typogenetics uses letter strands, enzyme operations and a duplet code to show strings acting as both data and instructions."
 permalink: /nature/172-hofstadters-typogenetics/
 chapter: 10
 chapter_title: 'Self-Reference, Self-Representation, and Life'

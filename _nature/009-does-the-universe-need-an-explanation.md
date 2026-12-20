@@ -1,12 +1,13 @@
 ---
 title: 'Does the Universe Need an Explanation?'
 date: 2025-06-20
+description: "Beginning with Russell's reply to Copleston, the text weighs cosmological arguments, brute facts, fine-tuning and the multiverse without closing the question."
 permalink: /nature/009-does-the-universe-need-an-explanation/
 chapter: 1
 chapter_title: 'The First Questions'
 order: 9
 tags:
-   - universe
+   - cosmology
    - explanation
    - causation
    - metaphysics

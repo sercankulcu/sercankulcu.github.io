@@ -1,6 +1,7 @@
 ---
 title: 'Fallacies'
 date: 2025-12-16
+description: "Formal and informal fallacies, from affirming the consequent and straw men to survivorship bias and the Linda problem, are shown as broken support."
 permalink: /nature/188-fallacies/
 chapter: 11
 chapter_title: 'Logic and Reasoning'

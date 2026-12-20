@@ -1,15 +1,15 @@
 ---
 title: 'How Might the Universe End?'
 date: 2025-07-31
+description: "Endings from a Big Crunch or Big Rip to slow heat death, evaporating black holes and vacuum decay all depend on dark energy and the stability of matter."
 permalink: /nature/050-how-might-the-universe-end/
 chapter: 3
 chapter_title: 'Cosmos and Origins'
 order: 50
 tags:
-   - universe
+   - cosmology
    - entropy
    - dark-energy
-   - cosmology
 ---
 
 The universe had a past, and it also has a future. What happens if cosmic evolution continues for trillions of years, or for numbers of years so large they need exponents to write? Will the expansion stop and reverse? Will space tear apart? Or will everything simply run down? Modern cosmology offers several possible endings, and which one is right depends mainly on two things we do not yet know: the nature of dark energy and the long-term stability of matter.

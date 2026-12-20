@@ -1,6 +1,7 @@
 ---
 title: 'Can Emergence Be Explained Reductionistically?'
 date: 2025-09-14
+description: "Gas pressure, superconductivity, universality and a ring-road traffic jam show that reduction can explain emergence without making higher sciences useless."
 permalink: /nature/095-can-emergence-be-explained-reductionistically/
 chapter: 6
 chapter_title: 'Reductionism, Emergence, and Complexity'

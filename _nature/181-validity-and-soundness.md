@@ -1,6 +1,7 @@
 ---
 title: 'Validity and Soundness'
 date: 2025-12-09
+description: "Validity asks whether a conclusion follows and soundness whether the premises are true too, shown with countermodels, modus ponens and its invalid imitations."
 permalink: /nature/181-validity-and-soundness/
 chapter: 11
 chapter_title: 'Logic and Reasoning'

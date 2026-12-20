@@ -1,6 +1,7 @@
 ---
 title: 'Morphogenesis: How Form Builds Itself'
 date: 2025-12-04
+description: "Wolpert's French flag, Turing's reaction-diffusion, cell sorting, apoptosis and Hox genes show bodies being built by local processes rather than a stored plan."
 permalink: /nature/176-morphogenesis-how-form-builds-itself/
 chapter: 10
 chapter_title: 'Self-Reference, Self-Representation, and Life'

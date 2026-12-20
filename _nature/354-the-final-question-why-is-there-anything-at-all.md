@@ -1,6 +1,7 @@
 ---
 title: 'The Final Question: Why Is There Anything at All?'
 date: 2026-05-31
+description: "Leibniz's question is traced through the idea of nothing, brute facts, regress, necessary being and quantum cosmology, ending the series in open wonder."
 permalink: /nature/354-the-final-question-why-is-there-anything-at-all/
 chapter: 19
 chapter_title: 'Reality and the Final Questions'

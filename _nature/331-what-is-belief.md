@@ -1,6 +1,7 @@
 ---
 title: 'What Is Belief?'
 date: 2026-05-08
+description: "Belief appears as a propositional attitude with mind-to-world fit, graded by credences, woven into Quine's web, often fragmented, and possibly held by machines."
 permalink: /nature/331-what-is-belief/
 chapter: 18
 chapter_title: 'Belief, Patterns, and Uncertainty'

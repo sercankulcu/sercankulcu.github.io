@@ -1,6 +1,7 @@
 ---
 title: 'Reinforcement Learning'
 date: 2026-03-25
+description: "Bellman's equation, TD learning, Q-learning, DQN, AlphaGo and RLHF show agents learning from reward, while reward hacking shows how hard objectives are."
 permalink: /nature/287-reinforcement-learning/
 chapter: 15
 chapter_title: 'Intelligence and Artificial Intelligence'
@@ -8,7 +9,7 @@ order: 287
 tags:
    - reinforcement-learning
    - reward
-   - agents
+   - agency
    - learning
    - artificial-intelligence
 ---

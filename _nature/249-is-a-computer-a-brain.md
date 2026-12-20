@@ -1,13 +1,14 @@
 ---
 title: 'Is a Computer a Brain?'
 date: 2026-02-15
+description: "Comparing machines and brains on learning, memory, Moravec's paradox and the unfinished worm emulation, the essay argues homeostasis is the deepest divide."
 permalink: /nature/249-is-a-computer-a-brain/
 chapter: 14
 chapter_title: 'Brain, Mind, and Self'
 order: 249
 tags:
    - computer
-   - brain
+   - neuroscience
    - artificial-intelligence
    - cognition
    - functionalism

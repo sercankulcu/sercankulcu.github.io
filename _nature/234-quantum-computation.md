@@ -1,6 +1,7 @@
 ---
 title: 'Quantum Computation'
 date: 2026-01-31
+description: "Qubits, interference and entanglement explain what Shor's and Grover's algorithms gain and why quantum machines change efficiency, not what is computable."
 permalink: /nature/234-quantum-computation/
 chapter: 13
 chapter_title: 'Computation and Computer Science'

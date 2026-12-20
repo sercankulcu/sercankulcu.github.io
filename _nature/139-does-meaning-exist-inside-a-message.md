@@ -1,6 +1,7 @@
 ---
 title: 'Does Meaning Exist Inside a Message?'
 date: 2025-10-28
+description: "The Rosetta Stone, unread Linear A, deixis and Grice's implicatures suggest that meaning is neither packed inside a message nor simply invented by the reader."
 permalink: /nature/139-does-meaning-exist-inside-a-message/
 chapter: 8
 chapter_title: 'Information and Representation'

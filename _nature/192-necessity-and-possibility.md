@@ -1,6 +1,7 @@
 ---
 title: 'Necessity and Possibility'
 date: 2025-12-20
+description: "Necessary, possible, contingent and impossible truths are distinguished, with Kripke's rigid designators, counterfactuals and two common modal mistakes."
 permalink: /nature/192-necessity-and-possibility/
 chapter: 11
 chapter_title: 'Logic and Reasoning'

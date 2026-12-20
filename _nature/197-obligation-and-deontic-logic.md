@@ -1,6 +1,7 @@
 ---
 title: 'Obligation and Deontic Logic'
 date: 2025-12-25
+description: "Von Wright's logic of obligation, permission and prohibition meets Ross's and Chisholm's paradoxes, prima facie duties, legal priorities and a hospital policy."
 permalink: /nature/197-obligation-and-deontic-logic/
 chapter: 11
 chapter_title: 'Logic and Reasoning'

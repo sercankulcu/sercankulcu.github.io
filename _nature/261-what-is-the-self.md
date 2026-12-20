@@ -1,6 +1,7 @@
 ---
 title: 'What Is the Self?'
 date: 2026-02-27
+description: "The self is split into body ownership, agency, narrative and social roles, with Locke, Parfit's duplication cases, Hume's bundle and Metzinger's self-model."
 permalink: /nature/261-what-is-the-self/
 chapter: 14
 chapter_title: 'Brain, Mind, and Self'

@@ -1,6 +1,7 @@
 ---
 title: 'What Is Emergence?'
 date: 2025-09-12
+description: "From Mill and Lewes to the British emergentists, the essay builds a modest working definition of emergence and explains what the word does not mean."
 permalink: /nature/093-what-is-emergence/
 chapter: 6
 chapter_title: 'Reductionism, Emergence, and Complexity'

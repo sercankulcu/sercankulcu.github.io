@@ -1,6 +1,7 @@
 ---
 title: 'Randomness Is Not Freedom'
 date: 2026-04-30
+description: "A noise implant, van Inwagen's replay of Alice and penalty kicks studied by Palacios-Huerta support the view that freedom needs control, not randomness."
 permalink: /nature/323-randomness-is-not-freedom/
 chapter: 17
 chapter_title: 'Free Will, Agency, and Purpose'

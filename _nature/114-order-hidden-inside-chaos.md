@@ -1,6 +1,7 @@
 ---
 title: 'Order Hidden Inside Chaos'
 date: 2025-10-03
+description: "Unstable periodic orbits, chaos control, symbolic dynamics, invariant measures, Kolmogorov's cascade and Wada boundaries show the order that survives chaos."
 permalink: /nature/114-order-hidden-inside-chaos/
 chapter: 7
 chapter_title: 'Chaos, Fractals, and Recursion'

@@ -1,6 +1,7 @@
 ---
 title: 'What the Big Bang Does Not Explain'
 date: 2025-07-19
+description: "Gaps in the Big Bang model fall into inherited starting conditions, measured problems such as lithium and the Hubble tension, and questions beyond physics."
 permalink: /nature/038-what-the-big-bang-does-not-explain/
 chapter: 3
 chapter_title: 'Cosmos and Origins'

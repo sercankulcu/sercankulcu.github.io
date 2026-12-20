@@ -1,6 +1,7 @@
 ---
 title: 'Parmenides, Zeno, and the Problem of Non-Being'
 date: 2025-06-23
+description: "Parmenides' claim that non-being cannot be leads him to deny change and void, and Zeno's four paradoxes of motion are explained with limits."
 permalink: /nature/012-parmenides-zeno-and-the-problem-of-non-being/
 chapter: 2
 chapter_title: 'Nothing'

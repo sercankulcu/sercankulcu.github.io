@@ -1,6 +1,7 @@
 ---
 title: 'Reasoning'
 date: 2026-02-23
+description: "Deduction, induction and abduction meet the Wason task, the Linda problem, base-rate neglect and motivated reasoning, showing reasoning as bounded."
 permalink: /nature/257-reasoning/
 chapter: 14
 chapter_title: 'Brain, Mind, and Self'

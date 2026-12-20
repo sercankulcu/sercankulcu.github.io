@@ -1,6 +1,7 @@
 ---
 title: 'Recursive and Recursively Enumerable Sets'
 date: 2026-01-11
+description: "Deciding a set differs from recognising its members, shown with primes, the halting set, Hilbert's tenth problem, dovetailing and theorems as an enumerable set."
 permalink: /nature/214-recursive-and-recursively-enumerable-sets/
 chapter: 12
 chapter_title: 'Formal Systems, Metalogic, and Gödel'

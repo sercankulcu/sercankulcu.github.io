@@ -1,6 +1,7 @@
 ---
 title: 'Self-Organization'
 date: 2025-09-16
+description: "Snowflakes, Bénard's convection cells, dissipative structures and embryos show how feedback and energy flow make order, and how a pattern can hide its cause."
 permalink: /nature/097-self-organization/
 chapter: 6
 chapter_title: 'Reductionism, Emergence, and Complexity'

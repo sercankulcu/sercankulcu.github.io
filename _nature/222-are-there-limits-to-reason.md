@@ -1,6 +1,7 @@
 ---
 title: 'Are There Limits to Reason?'
 date: 2026-01-19
+description: "The Lucas-Penrose argument is examined and judged unproven, while practical, physical and epistemic limits show that reason has many kinds of limit."
 permalink: /nature/222-are-there-limits-to-reason/
 chapter: 12
 chapter_title: 'Formal Systems, Metalogic, and Gödel'

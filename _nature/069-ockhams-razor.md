@@ -1,12 +1,13 @@
 ---
 title: "Ockham's Razor"
 date: 2025-08-19
+description: "Ockham's razor is restated as a ban on unneeded assumptions, with overfitting, the Bayesian Occam factor, the neutrino and dark matter as test cases."
 permalink: /nature/069-ockhams-razor/
 chapter: 4
 chapter_title: 'Knowing and the Philosophy of Science'
 order: 69
 tags:
-   - methodology
+   - scientific-method
    - models
    - explanation
    - philosophy-of-science

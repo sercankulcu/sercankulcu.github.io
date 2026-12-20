@@ -1,6 +1,7 @@
 ---
 title: 'What Language Is—and What It Is Not'
 date: 2025-11-08
+description: "Language is set apart from speech, writing, communication and thought, using sign languages, bee dances and Hockett's design features, then shown to be social."
 permalink: /nature/150-what-language-is-and-what-it-is-not/
 chapter: 9
 chapter_title: 'Language, Syntax, and Meaning'

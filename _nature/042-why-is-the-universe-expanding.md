@@ -1,6 +1,7 @@
 ---
 title: 'Why Is the Universe Expanding?'
 date: 2025-07-23
+description: "General relativity rules out a static universe, so ours expands; the Friedmann equations, the 1998 finding of acceleration and the Hubble tension follow."
 permalink: /nature/042-why-is-the-universe-expanding/
 chapter: 3
 chapter_title: 'Cosmos and Origins'

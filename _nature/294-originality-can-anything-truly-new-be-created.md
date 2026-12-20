@@ -1,6 +1,7 @@
 ---
 title: 'Originality: Can Anything Truly New Be Created?'
 date: 2026-04-01
+description: "Recombination, constraints, emergence, Boden's distinctions and the adjacent possible suggest that real originality can exist without creation from nothing."
 permalink: /nature/294-originality-can-anything-truly-new-be-created/
 chapter: 15
 chapter_title: 'Intelligence and Artificial Intelligence'

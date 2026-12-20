@@ -1,6 +1,7 @@
 ---
 title: 'Chomsky and the Structure of Mind'
 date: 2025-11-16
+description: "Chomsky's review of Skinner, structure dependence, Universal Grammar and Merge are traced along with the usage-based and typological challenges to his view."
 permalink: /nature/158-chomsky-and-the-structure-of-mind/
 chapter: 9
 chapter_title: 'Language, Syntax, and Meaning'

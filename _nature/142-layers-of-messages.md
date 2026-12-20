@@ -1,6 +1,7 @@
 ---
 title: 'Layers of Messages'
 date: 2025-10-31
+description: "Network encapsulation, HTML markup, tone, quotation, meta-messages and gene regulation show that one message is a stack of layers that can fail separately."
 permalink: /nature/142-layers-of-messages/
 chapter: 8
 chapter_title: 'Information and Representation'

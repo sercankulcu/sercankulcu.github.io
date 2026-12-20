@@ -1,6 +1,7 @@
 ---
 title: 'Contradictions'
 date: 2025-12-15
+description: "Contradiction, explosion and triviality are explained with Russell's letter to Frege, then compared with how science, law and paraconsistent logics cope."
 permalink: /nature/187-contradictions/
 chapter: 11
 chapter_title: 'Logic and Reasoning'

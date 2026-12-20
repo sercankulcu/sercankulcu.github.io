@@ -1,6 +1,7 @@
 ---
 title: 'Formal Systems: Symbols, Syntax, and Rules'
 date: 2025-12-29
+description: "Alphabets, formation rules, axioms and inference rules define formal systems, and Hofstadter's MIU puzzle shows reasoning about a system from outside it."
 permalink: /nature/201-formal-systems-symbols-syntax-and-rules/
 chapter: 12
 chapter_title: 'Formal Systems, Metalogic, and Gödel'

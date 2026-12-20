@@ -1,6 +1,7 @@
 ---
 title: 'Knowledge and Epistemic Logic'
 date: 2025-12-23
+description: "Hintikka's possible-worlds view treats knowledge as ruling out alternatives, leading to common knowledge, the muddy children, coordinated attack and Gettier."
 permalink: /nature/195-knowledge-and-epistemic-logic/
 chapter: 11
 chapter_title: 'Logic and Reasoning'
@@ -8,7 +9,7 @@ order: 195
 tags:
    - epistemic-logic
    - knowledge
-   - agents
+   - agency
    - possible-worlds
    - reasoning
 ---

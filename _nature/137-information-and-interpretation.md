@@ -1,6 +1,7 @@
 ---
 title: 'Information and Interpretation'
 date: 2025-10-26
+description: "Interpretation is split into an operational sense, found in thermostats, processors and cells, and real understanding, with notes on grounding and inference."
 permalink: /nature/137-information-and-interpretation/
 chapter: 8
 chapter_title: 'Information and Representation'

@@ -1,12 +1,12 @@
 ---
 title: 'What Is a Brain?'
 date: 2026-02-09
+description: "Neurons, synapses, glia, plasticity and regions from the hippocampus to the cerebellum show the brain as a living electrochemical network embedded in a body."
 permalink: /nature/243-what-is-a-brain/
 chapter: 14
 chapter_title: 'Brain, Mind, and Self'
 order: 243
 tags:
-   - brain
    - neuroscience
    - systems
    - cognition

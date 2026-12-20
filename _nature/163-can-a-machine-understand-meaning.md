@@ -1,6 +1,7 @@
 ---
 title: 'Can a Machine Understand Meaning?'
 date: 2025-11-21
+description: "Theories of meaning based on use, inference, reference, grounding and intentionality each set a different test for machine understanding."
 permalink: /nature/163-can-a-machine-understand-meaning/
 chapter: 9
 chapter_title: 'Language, Syntax, and Meaning'

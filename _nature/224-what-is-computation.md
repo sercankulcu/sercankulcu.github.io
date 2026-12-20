@@ -1,6 +1,7 @@
 ---
 title: 'What Is Computation?'
 date: 2026-01-21
+description: "Turing machines and the Church-Turing thesis define computation, and the claim that a wall could run any program shows why implementation needs causal links."
 permalink: /nature/224-what-is-computation/
 chapter: 13
 chapter_title: 'Computation and Computer Science'

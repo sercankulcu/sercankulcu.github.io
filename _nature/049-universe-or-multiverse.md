@@ -1,6 +1,7 @@
 ---
 title: 'Universe or Multiverse?'
 date: 2025-07-30
+description: "Tegmark's four levels sort very different multiverse ideas, and the essay weighs fine-tuning, Weinberg's anthropic prediction and whether any can be tested."
 permalink: /nature/049-universe-or-multiverse/
 chapter: 3
 chapter_title: 'Cosmos and Origins'

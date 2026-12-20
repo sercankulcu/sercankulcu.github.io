@@ -1,6 +1,7 @@
 ---
 title: 'Self-Reproducing Machines'
 date: 2025-11-29
+description: "Von Neumann's constructor, copier and description show how a machine can reproduce without regress, an architecture that DNA turned out to share."
 permalink: /nature/171-self-reproducing-machines/
 chapter: 10
 chapter_title: 'Self-Reference, Self-Representation, and Life'

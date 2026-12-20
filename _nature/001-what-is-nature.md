@@ -1,12 +1,12 @@
 ---
 title: 'What Is Nature?'
 date: 2025-06-12
+description: "Nature is taken here to mean everything that exists and happens, and the piece sets out the problem of studying a world we belong to, from the inside."
 permalink: /nature/001-what-is-nature/
 chapter: 1
 chapter_title: 'The First Questions'
 order: 1
 tags:
-   - nature
    - reality
    - philosophy
    - science

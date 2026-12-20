@@ -1,6 +1,7 @@
 ---
 title: 'The Demarcation Problem'
 date: 2025-08-20
+description: "No single rule separates science from pseudoscience; court cases, Popper, Kuhn and Lakatos lead instead to a cluster of virtues and some hard cases."
 permalink: /nature/070-the-demarcation-problem/
 chapter: 4
 chapter_title: 'Knowing and the Philosophy of Science'
@@ -9,7 +10,7 @@ tags:
    - demarcation
    - science
    - philosophy-of-science
-   - methodology
+   - scientific-method
 ---
 
 What separates science from non-science? At first the answer seems easy: science uses evidence, performs experiments, makes predictions and can be shown wrong. But each answer quickly runs into exceptions. Astronomy is scientific even though astronomers cannot manipulate stars. Historical sciences reconstruct events that will never be repeated. Some respected theories are very hard to test directly, while some pseudosciences collect data, use technical vocabulary and make predictions. The boundary is real enough to matter and hard to define with one simple rule. This is the **demarcation problem**.

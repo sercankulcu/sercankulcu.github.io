@@ -1,6 +1,7 @@
 ---
 title: 'Can Consciousness Have Causal Power?'
 date: 2026-04-22
+description: "Huxley's steam whistle, Elisabeth's challenge, Kim's exclusion problem and real patterns show how conscious states can cause actions without breaking physics."
 permalink: /nature/315-can-consciousness-have-causal-power/
 chapter: 16
 chapter_title: 'Consciousness'

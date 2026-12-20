@@ -1,6 +1,7 @@
 ---
 title: 'Particles and the Quantum World'
 date: 2025-07-14
+description: "After the photoelectric effect, electron diffraction and single-electron double slits, the piece argues that a particle is a field excitation, not a tiny ball."
 permalink: /nature/033-particles-and-the-quantum-world/
 chapter: 3
 chapter_title: 'Cosmos and Origins'

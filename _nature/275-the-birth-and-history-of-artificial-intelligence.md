@@ -1,6 +1,7 @@
 ---
 title: 'The Birth and History of Artificial Intelligence'
 date: 2026-03-13
+description: "From Leibniz, Boole and Turing through Dartmouth, two AI winters, expert systems, AlexNet and transformers, AI's history is one of hybrid, uneven progress."
 permalink: /nature/275-the-birth-and-history-of-artificial-intelligence/
 chapter: 15
 chapter_title: 'Intelligence and Artificial Intelligence'

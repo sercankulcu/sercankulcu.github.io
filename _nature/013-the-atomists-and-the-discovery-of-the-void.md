@@ -1,6 +1,7 @@
 ---
 title: 'The Atomists and the Discovery of the Void'
 date: 2025-06-24
+description: "Leucippus and Democritus answered Parmenides with atoms in a void; Epicurus, Lucretius and the swerve follow, and the void is shown not to be nothing."
 permalink: /nature/013-the-atomists-and-the-discovery-of-the-void/
 chapter: 2
 chapter_title: 'Nothing'

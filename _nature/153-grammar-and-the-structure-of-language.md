@@ -1,6 +1,7 @@
 ---
 title: 'Grammar and the Structure of Language'
 date: 2025-11-11
+description: "Word order, case endings, agreement, constituent trees and garden-path sentences show grammar as structure, with generative and construction views compared."
 permalink: /nature/153-grammar-and-the-structure-of-language/
 chapter: 9
 chapter_title: 'Language, Syntax, and Meaning'

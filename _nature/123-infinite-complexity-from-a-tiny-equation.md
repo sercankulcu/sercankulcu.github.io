@@ -1,6 +1,7 @@
 ---
 title: 'Infinite Complexity from a Tiny Equation'
 date: 2025-10-12
+description: "Kolmogorov complexity and Wolfram's computational irreducibility show how a one-line rule can be short to state, rich in detail and hard to predict."
 permalink: /nature/123-infinite-complexity-from-a-tiny-equation/
 chapter: 7
 chapter_title: 'Chaos, Fractals, and Recursion'

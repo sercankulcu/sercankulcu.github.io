@@ -1,6 +1,7 @@
 ---
 title: 'Theories of Everything: Can One Theory Explain the Universe?'
 date: 2025-08-02
+description: "String theory, loop quantum gravity and holography are reviewed as routes to joining gravity and quantum theory, but none would really explain everything."
 permalink: /nature/052-theories-of-everything-can-one-theory-explain-the-universe/
 chapter: 3
 chapter_title: 'Cosmos and Origins'

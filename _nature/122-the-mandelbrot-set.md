@@ -1,6 +1,7 @@
 ---
 title: 'The Mandelbrot Set'
 date: 2025-10-11
+description: "Iterating z squared plus c draws the Mandelbrot set, explained through the escape radius, bulbs as stable cycles, connectedness and Julia sets."
 permalink: /nature/122-the-mandelbrot-set/
 chapter: 7
 chapter_title: 'Chaos, Fractals, and Recursion'

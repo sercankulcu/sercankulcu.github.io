@@ -1,6 +1,7 @@
 ---
 title: 'Representation: How One Thing Stands for Another'
 date: 2025-10-22
+description: "Korzybski, Borges and Beck's Underground map show that representation works by keeping useful structure, a theme followed into place cells and teleosemantics."
 permalink: /nature/133-representation-how-one-thing-stands-for-another/
 chapter: 8
 chapter_title: 'Information and Representation'

@@ -1,6 +1,7 @@
 ---
 title: 'Can Something Come from Nothing?'
 date: 2025-07-03
+description: "Absolute non-being is kept apart from the physicist's vacuum in a review of the Krauss and Albert dispute, Vilenkin's tunnelling and the no-boundary proposal."
 permalink: /nature/022-can-something-come-from-nothing/
 chapter: 2
 chapter_title: 'Nothing'

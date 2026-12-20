@@ -1,6 +1,7 @@
 ---
 title: 'Kuhn, Paradigms, and Scientific Revolutions'
 date: 2025-08-26
+description: "Kuhn's paradigms, normal science, anomalies and revolutions are explained, along with incommensurability and why his view does not reduce science to opinion."
 permalink: /nature/076-kuhn-paradigms-and-scientific-revolutions/
 chapter: 4
 chapter_title: 'Knowing and the Philosophy of Science'

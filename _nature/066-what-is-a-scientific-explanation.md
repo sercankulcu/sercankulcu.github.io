@@ -1,6 +1,7 @@
 ---
 title: 'What Is a Scientific Explanation?'
 date: 2025-08-16
+description: "Hempel's covering-law model, the flagpole problem and causal, mechanistic, historical and unifying accounts show that scientific explanation takes many forms."
 permalink: /nature/066-what-is-a-scientific-explanation/
 chapter: 4
 chapter_title: 'Knowing and the Philosophy of Science'

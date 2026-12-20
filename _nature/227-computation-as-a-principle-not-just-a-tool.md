@@ -1,6 +1,7 @@
 ---
 title: 'Computation as a Principle, Not Just a Tool'
 date: 2026-01-24
+description: "A beetle's motion detector shows computation explaining more than material alone, while computationalism, cellular automata and digital physics are weighed."
 permalink: /nature/227-computation-as-a-principle-not-just-a-tool/
 chapter: 13
 chapter_title: 'Computation and Computer Science'
@@ -10,7 +11,6 @@ tags:
    - computationalism
    - digital-physics
    - philosophy-of-computation
-   - nature
 ---
 
 Computers began as tools. They calculated artillery tables, stored census records and later simulated weather, molecules and whole galaxies. Over the twentieth century, though, computation slowly became something more ambitious: a way of explaining systems rather than only a way of studying them. Instead of asking "How can a computer solve this problem?", scientists and philosophers began to ask "Is this system itself computational?" The earlier essays in this chapter asked what separates computation from mere change, what makes a procedure an algorithm, and at what levels information processing can be described. This one asks the larger question those essays prepare: can computation be a principle of nature, and not only an instrument for studying it?

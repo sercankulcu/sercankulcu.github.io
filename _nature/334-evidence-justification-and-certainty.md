@@ -1,6 +1,7 @@
 ---
 title: 'Evidence, Justification, and Certainty'
 date: 2026-05-11
+description: "Likelihoods, Bayes' theorem, independent sources, p-values, replication and defeaters show evidence justifying belief while rarely reaching certainty."
 permalink: /nature/334-evidence-justification-and-certainty/
 chapter: 18
 chapter_title: 'Belief, Patterns, and Uncertainty'

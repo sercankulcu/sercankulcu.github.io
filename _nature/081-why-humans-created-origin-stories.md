@@ -1,6 +1,7 @@
 ---
 title: 'Why Humans Created Origin Stories'
 date: 2025-08-31
+description: "Origin stories are traced to causal reasoning, agency detection, oral memory, group identity and awareness of death, with Māori and Aboriginal examples."
 permalink: /nature/081-why-humans-created-origin-stories/
 chapter: 5
 chapter_title: 'Science, Religion, Mysticism, and Wonder'

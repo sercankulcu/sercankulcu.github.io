@@ -1,6 +1,7 @@
 ---
 title: 'Typographical Number Theory'
 date: 2026-01-05
+description: "Hofstadter's Typographical Number Theory, with successor numerals, Peano-style axioms and a seven-line proof of one plus one, shows arithmetic as string rules."
 permalink: /nature/208-typographical-number-theory/
 chapter: 12
 chapter_title: 'Formal Systems, Metalogic, and Gödel'

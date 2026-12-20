@@ -1,6 +1,7 @@
 ---
 title: 'Dark Matter and Dark Energy'
 date: 2025-07-29
+description: "Dark matter is backed by Zwicky, Rubin's rotation curves and the Bullet Cluster, while dark energy drives accelerating expansion and may be weakening."
 permalink: /nature/048-dark-matter-and-dark-energy/
 chapter: 3
 chapter_title: 'Cosmos and Origins'

@@ -1,6 +1,7 @@
 ---
 title: 'Three Ways of Reasoning: Deduction, Induction, and Abduction'
 date: 2025-08-14
+description: "Deduction, induction and abduction are compared, and Mendeleev's prediction of gallium shows how the three forms of reasoning work together in a cycle."
 permalink: /nature/064-three-ways-of-reasoning-deduction-induction-and-abduction/
 chapter: 4
 chapter_title: 'Knowing and the Philosophy of Science'

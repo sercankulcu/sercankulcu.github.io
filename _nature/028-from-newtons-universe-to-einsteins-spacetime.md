@@ -1,6 +1,7 @@
 ---
 title: "From Newton's Universe to Einstein's Spacetime"
 date: 2025-07-09
+description: "The road from Newton's absolute space through Maxwell, the ether and the Michelson and Morley test to Einstein's 1905 postulates and Minkowski is retold."
 permalink: /nature/028-from-newtons-universe-to-einsteins-spacetime/
 chapter: 3
 chapter_title: 'Cosmos and Origins'

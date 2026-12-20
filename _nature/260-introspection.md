@@ -1,6 +1,7 @@
 ---
 title: 'Introspection'
 date: 2026-02-26
+description: "Stocking choices, choice blindness, split-brain confabulation and aphantasia show that looking inward reveals what we experience far better than why."
 permalink: /nature/260-introspection/
 chapter: 14
 chapter_title: 'Brain, Mind, and Self'

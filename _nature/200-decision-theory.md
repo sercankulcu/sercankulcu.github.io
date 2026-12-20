@@ -1,6 +1,7 @@
 ---
 title: 'Decision Theory'
 date: 2025-12-28
+description: "A stocks, bonds and cash table shows maximin, minimax regret and expected utility choosing differently, followed by Newcomb's problem and human biases."
 permalink: /nature/200-decision-theory/
 chapter: 11
 chapter_title: 'Logic and Reasoning'

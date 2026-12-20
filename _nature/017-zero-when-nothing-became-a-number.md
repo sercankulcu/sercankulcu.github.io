@@ -1,6 +1,7 @@
 ---
 title: 'Zero: When Nothing Became a Number'
 date: 2025-06-28
+description: "Zero's path from Babylonian and Maya placeholders to Brahmagupta's rules and al-Khwarizmi is traced, with a clear account of why division by zero fails."
 permalink: /nature/017-zero-when-nothing-became-a-number/
 chapter: 2
 chapter_title: 'Nothing'

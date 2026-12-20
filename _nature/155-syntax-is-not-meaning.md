@@ -1,6 +1,7 @@
 ---
 title: 'Syntax Is Not Meaning'
 date: 2025-11-13
+description: "Chomsky's colorless green ideas, Searle's Chinese Room, Harnad's grounding problem and Tarski's models show why well-formed symbols do not carry meaning alone."
 permalink: /nature/155-syntax-is-not-meaning/
 chapter: 9
 chapter_title: 'Language, Syntax, and Meaning'

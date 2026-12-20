@@ -1,6 +1,7 @@
 ---
 title: 'Soundness and Completeness'
 date: 2026-01-13
+description: "Soundness and completeness link proof and truth; Gödel's completeness theorem and compactness explain why it sits comfortably beside incompleteness."
 permalink: /nature/216-soundness-and-completeness/
 chapter: 12
 chapter_title: 'Formal Systems, Metalogic, and Gödel'

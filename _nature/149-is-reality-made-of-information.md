@@ -1,6 +1,7 @@
 ---
 title: 'Is Reality Made of Information?'
 date: 2025-11-07
+description: "Wheeler's it from bit, digital physics, black hole entropy and holography are weighed; information is central to physics but not shown to be its basic stuff."
 permalink: /nature/149-is-reality-made-of-information/
 chapter: 8
 chapter_title: 'Information and Representation'

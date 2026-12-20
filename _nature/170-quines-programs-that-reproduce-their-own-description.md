@@ -1,6 +1,7 @@
 ---
 title: 'Quines: Programs That Reproduce Their Own Description'
 date: 2025-11-28
+description: "A two-line Python quine shows how a program prints its own source by using a template twice, with links to fixed points and Kleene's recursion theorem."
 permalink: /nature/170-quines-programs-that-reproduce-their-own-description/
 chapter: 10
 chapter_title: 'Self-Reference, Self-Representation, and Life'

@@ -1,6 +1,7 @@
 ---
 title: 'Deduction, Induction, and Abduction'
 date: 2025-12-10
+description: "Peirce's three modes of inference are compared through wet streets, Le Verrier's Neptune and Vulcan, Hume's problem and Bayes' theorem."
 permalink: /nature/182-deduction-induction-and-abduction/
 chapter: 11
 chapter_title: 'Logic and Reasoning'

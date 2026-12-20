@@ -1,6 +1,7 @@
 ---
 title: 'Evidence'
 date: 2025-08-06
+description: "Evidence is treated as a relation between data and rival claims, using Eddington's eclipse, Neptune and Vulcan, Bayes' theorem and the false-positive trap."
 permalink: /nature/056-evidence/
 chapter: 4
 chapter_title: 'Knowing and the Philosophy of Science'

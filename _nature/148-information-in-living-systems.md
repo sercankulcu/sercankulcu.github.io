@@ -1,6 +1,7 @@
 ---
 title: 'Information in Living Systems'
 date: 2025-11-06
+description: "Heredity, gene regulation, epigenetics, cell signalling, immune memory and evolution show that information in living things reaches far beyond a DNA blueprint."
 permalink: /nature/148-information-in-living-systems/
 chapter: 8
 chapter_title: 'Information and Representation'

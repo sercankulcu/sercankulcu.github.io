@@ -1,6 +1,7 @@
 ---
 title: 'Recursion in Language'
 date: 2025-10-17
+description: "Clauses within clauses, phrase-structure trees and centre embedding show how a finite grammar allows unlimited sentences, with Everett's Pirahã claim left open."
 permalink: /nature/128-recursion-in-language/
 chapter: 7
 chapter_title: 'Chaos, Fractals, and Recursion'

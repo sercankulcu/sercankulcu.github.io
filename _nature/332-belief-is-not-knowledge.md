@@ -1,6 +1,7 @@
 ---
 title: 'Belief Is Not Knowledge'
 date: 2026-05-09
+description: "Truth, belief and justification, fallibilism, reliabilism, chicken sexers and BonJour's clairvoyant Norman show why believing is not the same as knowing."
 permalink: /nature/332-belief-is-not-knowledge/
 chapter: 18
 chapter_title: 'Belief, Patterns, and Uncertainty'

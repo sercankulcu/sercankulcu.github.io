@@ -1,6 +1,7 @@
 ---
 title: 'Functionalism'
 date: 2026-03-06
+description: "Functionalism defines mental states by causal role and explains multiple realizability, but faces Block's China Brain, inverted spectra and the grain problem."
 permalink: /nature/268-functionalism/
 chapter: 14
 chapter_title: 'Brain, Mind, and Self'

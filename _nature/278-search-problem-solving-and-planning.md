@@ -1,6 +1,7 @@
 ---
 title: 'Search, Problem Solving, and Planning'
 date: 2026-03-16
+description: "State spaces, A* search, admissible heuristics, STRIPS planning, Markov decision processes and local search present problem solving as guided search."
 permalink: /nature/278-search-problem-solving-and-planning/
 chapter: 15
 chapter_title: 'Intelligence and Artificial Intelligence'

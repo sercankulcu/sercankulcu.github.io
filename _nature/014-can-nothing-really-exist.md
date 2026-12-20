@@ -1,6 +1,7 @@
 ---
 title: 'Can Nothing Really Exist?'
 date: 2025-06-25
+description: "Whether absolute nothing is coherent is tested through Baldwin's subtraction argument, the status of numbers, and Bergson's view of a pseudo-idea."
 permalink: /nature/014-can-nothing-really-exist/
 chapter: 2
 chapter_title: 'Nothing'

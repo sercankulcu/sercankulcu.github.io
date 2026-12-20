@@ -1,6 +1,7 @@
 ---
 title: 'The Word Is Not the Thing'
 date: 2025-11-24
+description: "Korzybski's map and territory, reification, Frege's Morning Star and Evening Star, and scientific models show how representations help thought and mislead it."
 permalink: /nature/166-the-word-is-not-the-thing/
 chapter: 10
 chapter_title: 'Self-Reference, Self-Representation, and Life'

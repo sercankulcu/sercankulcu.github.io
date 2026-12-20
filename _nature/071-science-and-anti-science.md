@@ -1,6 +1,7 @@
 ---
 title: 'Science and Anti-Science'
 date: 2025-08-21
+description: "Healthy doubt is set apart from anti-science, whose tactics include cherry-picking, anecdotes, all-purpose conspiracies and manufactured doubt."
 permalink: /nature/071-science-and-anti-science/
 chapter: 4
 chapter_title: 'Knowing and the Philosophy of Science'

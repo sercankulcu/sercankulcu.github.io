@@ -1,6 +1,7 @@
 ---
 title: 'Can Consciousness Emerge from Matter?'
 date: 2025-09-22
+description: "Consciousness clearly depends on the brain, but zombies, Jackson's Mary, panpsychism and illusionism show that calling it emergent only names the problem."
 permalink: /nature/103-can-consciousness-emerge-from-matter/
 chapter: 6
 chapter_title: 'Reductionism, Emergence, and Complexity'

@@ -1,6 +1,7 @@
 ---
 title: 'Matter and Antimatter'
 date: 2025-07-28
+description: "Starting from Dirac's prediction and Anderson's positron, the essay explains annihilation, CPT symmetry and Sakharov's conditions for the missing antimatter."
 permalink: /nature/047-matter-and-antimatter/
 chapter: 3
 chapter_title: 'Cosmos and Origins'

@@ -1,6 +1,7 @@
 ---
 title: 'Artificial General Intelligence and Superintelligence'
 date: 2026-04-04
+description: "AGI appears as a cluster of properties, not one line, while Good's intelligence explosion, Bostrom's three forms and orthogonality frame superintelligence."
 permalink: /nature/297-artificial-general-intelligence-and-superintelligence/
 chapter: 15
 chapter_title: 'Intelligence and Artificial Intelligence'

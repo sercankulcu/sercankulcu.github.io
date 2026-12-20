@@ -1,6 +1,7 @@
 ---
 title: 'What Is a Symbol?'
 date: 2025-10-20
+description: "Peirce, Saussure and Harnad help describe a symbol as a pattern that stands for something only within a system, which leads to the grounding problem."
 permalink: /nature/131-what-is-a-symbol/
 chapter: 8
 chapter_title: 'Information and Representation'

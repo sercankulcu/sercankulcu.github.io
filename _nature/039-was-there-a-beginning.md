@@ -1,6 +1,7 @@
 ---
 title: 'Was There a Beginning?'
 date: 2025-07-20
+description: "Five meanings of beginning are kept apart, and singularity theorems, Kant's antinomy and the idea of grounding show how little the equations settle."
 permalink: /nature/039-was-there-a-beginning/
 chapter: 3
 chapter_title: 'Cosmos and Origins'

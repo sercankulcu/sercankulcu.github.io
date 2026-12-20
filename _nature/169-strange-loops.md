@@ -1,6 +1,7 @@
 ---
 title: 'Strange Loops'
 date: 2025-11-27
+description: "Escher's hands, Bach's rising canon and Gödel's theorem introduce Hofstadter's strange loops, found in the self, bootstrapped compilers and autopoiesis."
 permalink: /nature/169-strange-loops/
 chapter: 10
 chapter_title: 'Self-Reference, Self-Representation, and Life'

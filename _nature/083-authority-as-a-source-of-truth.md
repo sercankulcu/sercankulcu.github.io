@@ -1,6 +1,7 @@
 ---
 title: 'Authority as a Source of Truth'
 date: 2025-09-02
+description: "Expertise counts as evidence when it fits its field and shows its reasons, while Pauling's vitamin claims and Lysenko's rise show how authority goes wrong."
 permalink: /nature/083-authority-as-a-source-of-truth/
 chapter: 5
 chapter_title: 'Science, Religion, Mysticism, and Wonder'

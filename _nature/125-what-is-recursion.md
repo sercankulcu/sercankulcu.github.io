@@ -1,6 +1,7 @@
 ---
 title: 'What Is Recursion?'
 date: 2025-10-14
+description: "Recursion is defined by a base case and a recursive case, shown with factorials, lists and trees, and set apart from iteration and self-reference."
 permalink: /nature/125-what-is-recursion/
 chapter: 7
 chapter_title: 'Chaos, Fractals, and Recursion'

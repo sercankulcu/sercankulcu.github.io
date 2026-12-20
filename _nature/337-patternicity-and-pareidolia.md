@@ -1,6 +1,7 @@
 ---
 title: 'Patternicity and Pareidolia'
 date: 2026-05-14
+description: "Signal detection, the face area, the birthday problem, the Texas sharpshooter, the hot hand and overfitting show how to tell real patterns from accidental ones."
 permalink: /nature/337-patternicity-and-pareidolia/
 chapter: 18
 chapter_title: 'Belief, Patterns, and Uncertainty'

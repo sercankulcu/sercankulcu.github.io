@@ -1,6 +1,7 @@
 ---
 title: 'The Hard Problem of Consciousness'
 date: 2026-04-08
+description: "Levine's explanatory gap, Jackson's Mary, Chalmers's zombies, illusionism and the meta-problem show why experience resists explanation and how people reply."
 permalink: /nature/301-the-hard-problem-of-consciousness/
 chapter: 16
 chapter_title: 'Consciousness'

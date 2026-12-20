@@ -1,6 +1,7 @@
 ---
 title: 'DNA Replication and the Central Dogma'
 date: 2025-12-02
+description: "Semiconservative replication, Okazaki fragments, proofreading, transcription and translation lead to what Crick's central dogma does and does not claim."
 permalink: /nature/174-dna-replication-and-the-central-dogma/
 chapter: 10
 chapter_title: 'Self-Reference, Self-Representation, and Life'

@@ -1,6 +1,7 @@
 ---
 title: 'Minsky''s Society of Mind'
 date: 2026-03-01
+description: "Minsky's 1986 book explains intelligence through many simple agents, with K-lines, frames, difference engines and B-brains, and its limits are weighed."
 permalink: /nature/263-minskys-society-of-mind/
 chapter: 14
 chapter_title: 'Brain, Mind, and Self'
@@ -9,7 +10,7 @@ tags:
    - mind
    - artificial-intelligence
    - cognition
-   - agents
+   - agency
 ---
 
 What if intelligence does not come from one intelligent thing inside the head, but emerges from many simpler processes, none of which is intelligent on its own? This is the central idea of Marvin Minsky's **Society of Mind**. The mind, on this view, is a society whose members are small, specialised and individually rather stupid.

@@ -1,6 +1,7 @@
 ---
 title: 'Theory, Experiment, and Computation'
 date: 2025-08-11
+description: "The 2015 detection of gravitational waves is used to argue that computation now links theory and experiment, alongside Lorenz's chaos and Monte Carlo methods."
 permalink: /nature/061-theory-experiment-and-computation/
 chapter: 4
 chapter_title: 'Knowing and the Philosophy of Science'

@@ -1,6 +1,7 @@
 ---
 title: 'Digital Physics'
 date: 2026-02-02
+description: "Zuse, Fredkin and Wolfram's digital universe is set against quantum theory, holography and tests of Lorentz symmetry, leaving it speculative."
 permalink: /nature/236-digital-physics/
 chapter: 13
 chapter_title: 'Computation and Computer Science'

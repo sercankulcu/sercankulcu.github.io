@@ -1,6 +1,7 @@
 ---
 title: 'What Is Computer Science Really About?'
 date: 2026-02-03
+description: "Computer science studies computation, not machines, as Dijkstra's shortest-path algorithm shows on its way from a proof to network routing and navigation apps."
 permalink: /nature/237-what-is-computer-science-really-about/
 chapter: 13
 chapter_title: 'Computation and Computer Science'

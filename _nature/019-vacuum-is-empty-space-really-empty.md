@@ -1,6 +1,7 @@
 ---
 title: 'Vacuum: Is Empty Space Really Empty?'
 date: 2025-06-30
+description: "From Aristotle and Torricelli's mercury tube to the ether and curved spacetime, the essay shows that a physical vacuum still holds space, fields and laws."
 permalink: /nature/019-vacuum-is-empty-space-really-empty/
 chapter: 2
 chapter_title: 'Nothing'

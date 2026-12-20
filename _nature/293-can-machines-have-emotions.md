@@ -1,6 +1,7 @@
 ---
 title: 'Can Machines Have Emotions?'
 date: 2026-03-31
+description: "Separating functional from felt emotion, affective computing, appraisal-based control and the intentional stance show what machines can be said to feel."
 permalink: /nature/293-can-machines-have-emotions/
 chapter: 15
 chapter_title: 'Intelligence and Artificial Intelligence'

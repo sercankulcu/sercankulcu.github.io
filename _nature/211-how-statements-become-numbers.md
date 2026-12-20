@@ -1,6 +1,7 @@
 ---
 title: 'How Statements Become Numbers'
 date: 2026-01-08
+description: "Because arithmetic can represent substitution and proof checking, the diagonal lemma, modelled on Quine's sentence, yields a sentence saying it is unprovable."
 permalink: /nature/211-how-statements-become-numbers/
 chapter: 12
 chapter_title: 'Formal Systems, Metalogic, and Gödel'

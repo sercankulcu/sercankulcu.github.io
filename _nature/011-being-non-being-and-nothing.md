@@ -1,6 +1,7 @@
 ---
 title: 'Being, Non-Being, and Nothing'
 date: 2025-06-22
+description: "Much talk of nothing proves to be a trick of grammar, from Carroll's Nobody to Carnap on Heidegger; absences, negative facts and change come next."
 permalink: /nature/011-being-non-being-and-nothing/
 chapter: 2
 chapter_title: 'Nothing'

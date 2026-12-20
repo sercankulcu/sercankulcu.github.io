@@ -1,6 +1,7 @@
 ---
 title: "Gödel's Second Incompleteness Theorem"
 date: 2026-01-17
+description: "Consistency becomes an arithmetic sentence that a strong theory cannot prove of itself, with Löb's theorem, Gentzen's proof and Hilbert's program."
 permalink: /nature/220-godels-second-incompleteness-theorem/
 chapter: 12
 chapter_title: 'Formal Systems, Metalogic, and Gödel'

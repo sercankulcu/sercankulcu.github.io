@@ -1,6 +1,7 @@
 ---
 title: 'Is the Self an Illusion?'
 date: 2026-02-28
+description: "Through Dennett's Cartesian Theater, Metzinger's transparent self-model and out-of-body cases, the self is real but not the object it seems, like a rainbow."
 permalink: /nature/262-is-the-self-an-illusion/
 chapter: 14
 chapter_title: 'Brain, Mind, and Self'

@@ -1,6 +1,7 @@
 ---
 title: 'Cosmology, Cosmogony, and Cosmography'
 date: 2025-07-05
+description: "The cosmic microwave background helps separate three questions about the universe: what is where, how the whole behaves, and how it came to be."
 permalink: /nature/024-cosmology-cosmogony-and-cosmography/
 chapter: 3
 chapter_title: 'Cosmos and Origins'
@@ -8,7 +9,6 @@ order: 24
 tags:
    - cosmology
    - origins
-   - universe
    - astronomy
 ---
 

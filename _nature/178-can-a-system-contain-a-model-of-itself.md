@@ -1,6 +1,7 @@
 ---
 title: 'Can a System Contain a Model of Itself?'
 date: 2025-12-06
+description: "Partial self-models are easy and useful, but feedback, computational irreducibility, Turing's halting proof and Gödel's theorem block complete ones."
 permalink: /nature/178-can-a-system-contain-a-model-of-itself/
 chapter: 10
 chapter_title: 'Self-Reference, Self-Representation, and Life'

@@ -1,6 +1,7 @@
 ---
 title: 'How Children Acquire Language'
 date: 2025-11-15
+description: "Statistical word learning, joint attention, fast mapping, errors like goed and critical periods suggest that children build language through several mechanisms."
 permalink: /nature/157-how-children-acquire-language/
 chapter: 9
 chapter_title: 'Language, Syntax, and Meaning'

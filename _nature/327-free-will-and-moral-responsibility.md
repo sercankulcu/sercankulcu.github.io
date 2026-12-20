@@ -1,6 +1,7 @@
 ---
 title: 'Free Will and Moral Responsibility'
 date: 2026-05-04
+description: "Knowledge, control and ownership, mens rea, aims of punishment and Strawson's reactive attitudes show responsibility surviving without ultimate self-creation."
 permalink: /nature/327-free-will-and-moral-responsibility/
 chapter: 17
 chapter_title: 'Free Will, Agency, and Purpose'

@@ -1,6 +1,7 @@
 ---
 title: 'Can Machines Be Creative?'
 date: 2026-03-30
+description: "From Lovelace's objection to Boden's three kinds of creativity, AlphaGo's move 37 and generative models, machine creativity is judged as product and as process."
 permalink: /nature/292-can-machines-be-creative/
 chapter: 15
 chapter_title: 'Intelligence and Artificial Intelligence'

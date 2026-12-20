@@ -1,6 +1,7 @@
 ---
 title: 'Is Consciousness Emergent?'
 date: 2026-04-15
+description: "Weak emergence keeps consciousness inside physics but leaves the hard problem, while strong emergence faces Kim's causal exclusion and demands new laws."
 permalink: /nature/308-is-consciousness-emergent/
 chapter: 16
 chapter_title: 'Consciousness'

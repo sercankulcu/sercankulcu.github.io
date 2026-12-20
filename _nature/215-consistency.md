@@ -1,6 +1,7 @@
 ---
 title: 'Consistency'
 date: 2026-01-12
+description: "Explosion, relative consistency proofs from Beltrami to Gentzen and Gödel's second theorem show what consistency guarantees and what it does not."
 permalink: /nature/215-consistency/
 chapter: 12
 chapter_title: 'Formal Systems, Metalogic, and Gödel'

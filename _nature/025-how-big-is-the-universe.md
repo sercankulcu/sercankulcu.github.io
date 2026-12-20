@@ -1,14 +1,14 @@
 ---
 title: 'How Big Is the Universe?'
 date: 2025-07-06
+description: "The observable universe is about 93 billion light-years wide though only 13.8 billion years old; expansion explains why, and the whole may be far larger."
 permalink: /nature/025-how-big-is-the-universe/
 chapter: 3
 chapter_title: 'Cosmos and Origins'
 order: 25
 tags:
-   - universe
-   - observation
    - cosmology
+   - observation
    - scale
 ---
 

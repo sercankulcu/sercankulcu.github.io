@@ -1,6 +1,7 @@
 ---
 title: 'Variables and Quantifiers'
 date: 2025-12-12
+description: "Variables, constants, the two quantifiers, binding, scope and quantifier order are explained, with negation rules, uniqueness and the definition of continuity."
 permalink: /nature/184-variables-and-quantifiers/
 chapter: 11
 chapter_title: 'Logic and Reasoning'

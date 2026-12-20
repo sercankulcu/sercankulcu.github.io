@@ -1,6 +1,7 @@
 ---
 title: 'What Is a Concept?'
 date: 2026-02-17
+description: "Definitions, Wittgenstein's family resemblance, Rosch's prototypes, exemplars and concepts as theories are compared, from Keil's raccoon to word vectors."
 permalink: /nature/251-what-is-a-concept/
 chapter: 14
 chapter_title: 'Brain, Mind, and Self'

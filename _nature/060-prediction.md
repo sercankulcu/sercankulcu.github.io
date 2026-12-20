@@ -1,6 +1,7 @@
 ---
 title: 'Prediction'
 date: 2025-08-10
+description: "Halley's comet, Neptune, the failed search for Vulcan, the positron and the Higgs boson show why risky, novel predictions give a theory its strength."
 permalink: /nature/060-prediction/
 chapter: 4
 chapter_title: 'Knowing and the Philosophy of Science'

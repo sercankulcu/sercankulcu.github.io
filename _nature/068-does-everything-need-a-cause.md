@@ -1,6 +1,7 @@
 ---
 title: 'Does Everything Need a Cause?'
 date: 2025-08-18
+description: "Using the decay of one carbon-14 nucleus and Bell's theorem, the essay argues that 'everything has a cause' is a rule for inquiry, not a guarantee."
 permalink: /nature/068-does-everything-need-a-cause/
 chapter: 4
 chapter_title: 'Knowing and the Philosophy of Science'

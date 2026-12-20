@@ -1,6 +1,7 @@
 ---
 title: 'Machine Consciousness: Could Software Wake Up?'
 date: 2026-04-24
+description: "Functionalism, biological naturalism, workspace and integration theories, indicator properties and AI welfare frame whether software could ever have experience."
 permalink: /nature/317-machine-consciousness-could-software-wake-up/
 chapter: 16
 chapter_title: 'Consciousness'

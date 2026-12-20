@@ -1,6 +1,7 @@
 ---
 title: 'Data Structures: How We Give Information Shape'
 date: 2026-02-06
+description: "Stacks, heaps, hash tables, B-trees and graphs show a data structure as a bet on future work, paid in advance, whose shape also carries meaning."
 permalink: /nature/240-data-structures-how-we-give-information-shape/
 chapter: 13
 chapter_title: 'Computation and Computer Science'

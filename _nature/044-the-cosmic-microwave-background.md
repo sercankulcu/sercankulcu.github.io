@@ -1,6 +1,7 @@
 ---
 title: 'The Cosmic Microwave Background'
 date: 2025-07-25
+description: "The microwave background is presented as a fossil from the moment the universe turned transparent, from its chance discovery to acoustic peaks and polarization."
 permalink: /nature/044-the-cosmic-microwave-background/
 chapter: 3
 chapter_title: 'Cosmos and Origins'

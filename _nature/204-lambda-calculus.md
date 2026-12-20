@@ -1,6 +1,7 @@
 ---
 title: 'Lambda Calculus'
 date: 2026-01-01
+description: "Church's lambda calculus builds numbers, Booleans, pairs and recursion from functions alone, with beta reduction, the Y combinator, types and Curry-Howard."
 permalink: /nature/204-lambda-calculus/
 chapter: 12
 chapter_title: 'Formal Systems, Metalogic, and Gödel'

@@ -1,6 +1,7 @@
 ---
 title: 'Choice, Intention, and Agency'
 date: 2026-05-03
+description: "Bratman's planning, Davidson's deviant climber, efference copies, akrasia and nudges pull choice, intention and agency apart, leaving organized control."
 permalink: /nature/326-choice-intention-and-agency/
 chapter: 17
 chapter_title: 'Free Will, Agency, and Purpose'

@@ -1,6 +1,7 @@
 ---
 title: 'Information Is Not Meaning'
 date: 2025-10-27
+description: "Random strings, Chomsky's colorless green ideas, functional information and Floridi's view show why high Shannon information is not the same as meaning."
 permalink: /nature/138-information-is-not-meaning/
 chapter: 8
 chapter_title: 'Information and Representation'

@@ -1,6 +1,7 @@
 ---
 title: 'Quantum Mechanics and the Nature of Reality'
 date: 2026-05-26
+description: "The measurement problem, decoherence, many worlds, Bohm, collapse theories and Bell tests show quantum theory predicting precisely while its meaning stays open."
 permalink: /nature/349-quantum-mechanics-and-the-nature-of-reality/
 chapter: 19
 chapter_title: 'Reality and the Final Questions'

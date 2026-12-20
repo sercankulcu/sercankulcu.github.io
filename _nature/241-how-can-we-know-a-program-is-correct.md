@@ -1,6 +1,7 @@
 ---
 title: 'How Can We Know a Program Is Correct?'
 date: 2026-02-07
+description: "Correctness depends on a specification; tests find bugs but cannot show their absence, while Hoare logic and proof assistants prove claims under assumptions."
 permalink: /nature/241-how-can-we-know-a-program-is-correct/
 chapter: 13
 chapter_title: 'Computation and Computer Science'
@@ -8,7 +9,7 @@ order: 241
 tags:
    - computer-science
    - verification
-   - methodology
+   - scientific-method
    - logic
    - formal-systems
 ---

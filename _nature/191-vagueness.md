@@ -1,6 +1,7 @@
 ---
 title: 'Vagueness'
 date: 2025-12-19
+description: "The sorites paradox shows why words like heap trouble logic, and epistemicism, supervaluationism, fuzzy logic and contextualism each respond differently."
 permalink: /nature/191-vagueness/
 chapter: 11
 chapter_title: 'Logic and Reasoning'

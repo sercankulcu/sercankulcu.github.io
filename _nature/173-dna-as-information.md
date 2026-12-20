@@ -1,6 +1,7 @@
 ---
 title: 'DNA as Information'
 date: 2025-12-01
+description: "DNA's sequence, its two bits per base, degenerate codons and the junk DNA debate show where calling DNA information fits and where the metaphor misleads."
 permalink: /nature/173-dna-as-information/
 chapter: 10
 chapter_title: 'Self-Reference, Self-Representation, and Life'

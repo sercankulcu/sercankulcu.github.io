@@ -1,6 +1,7 @@
 ---
 title: 'What Can We Actually Know?'
 date: 2025-06-18
+description: "Knowledge is examined through Gettier cases, unreliable memory, testimony and fallibilism, and defined as belief that survives error correction."
 permalink: /nature/007-what-can-we-actually-know/
 chapter: 1
 chapter_title: 'The First Questions'

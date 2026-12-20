@@ -1,6 +1,7 @@
 ---
 title: 'Computer Vision and Robotics'
 date: 2026-03-27
+description: "Vision as an ill-posed inverse problem, SLAM, Kalman and particle filters, motion planning and PID control show how hard intelligence is in the physical world."
 permalink: /nature/289-computer-vision-and-robotics/
 chapter: 15
 chapter_title: 'Intelligence and Artificial Intelligence'

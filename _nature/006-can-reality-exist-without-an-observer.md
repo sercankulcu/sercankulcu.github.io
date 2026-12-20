@@ -1,6 +1,7 @@
 ---
 title: 'Can Reality Exist Without an Observer?'
 date: 2025-06-17
+description: "After Berkeley, Kant and quantum measurement, the essay argues that much of reality needs no observer, while colour, money and meaning do."
 permalink: /nature/006-can-reality-exist-without-an-observer/
 chapter: 1
 chapter_title: 'The First Questions'

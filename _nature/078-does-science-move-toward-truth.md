@@ -1,6 +1,7 @@
 ---
 title: 'Does Science Move Toward Truth?'
 date: 2025-08-28
+description: "The answer is a qualified yes: Newton survives as a limit of relativity, Perrin's matching estimates of Avogadro's number back atoms, and truth guides inquiry."
 permalink: /nature/078-does-science-move-toward-truth/
 chapter: 4
 chapter_title: 'Knowing and the Philosophy of Science'

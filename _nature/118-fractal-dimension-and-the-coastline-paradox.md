@@ -1,6 +1,7 @@
 ---
 title: 'Fractal Dimension and the Coastline Paradox'
 date: 2025-10-07
+description: "Richardson's conflicting border figures and Mandelbrot's 1967 paper show why a coast's length depends on the ruler and how fractal dimension measures roughness."
 permalink: /nature/118-fractal-dimension-and-the-coastline-paradox/
 chapter: 7
 chapter_title: 'Chaos, Fractals, and Recursion'

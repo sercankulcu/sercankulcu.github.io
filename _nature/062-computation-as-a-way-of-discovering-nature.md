@@ -1,6 +1,7 @@
 ---
 title: 'Computation as a Way of Discovering Nature'
 date: 2025-08-12
+description: "The Fermi-Pasta-Ulam chain, the Game of Life, AlphaFold and computer proofs show that running known rules can reveal new knowledge, though nature must check it."
 permalink: /nature/062-computation-as-a-way-of-discovering-nature/
 chapter: 4
 chapter_title: 'Knowing and the Philosophy of Science'

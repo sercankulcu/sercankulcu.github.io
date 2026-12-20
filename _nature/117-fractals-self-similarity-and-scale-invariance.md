@@ -1,6 +1,7 @@
 ---
 title: 'Fractals, Self-Similarity, and Scale Invariance'
 date: 2025-10-06
+description: "Kinds of self-similarity, power laws, the Koch curve, the Sierpiński triangle and box counting show how a fractal dimension can measure roughness."
 permalink: /nature/117-fractals-self-similarity-and-scale-invariance/
 chapter: 7
 chapter_title: 'Chaos, Fractals, and Recursion'

@@ -1,6 +1,7 @@
 ---
 title: 'Gödel Numbering'
 date: 2026-01-07
+description: "Gödel's 1931 coding gives symbols, formulas and proofs prime-power numbers, so syntax and proof checking become relations between numbers."
 permalink: /nature/210-godel-numbering/
 chapter: 12
 chapter_title: 'Formal Systems, Metalogic, and Gödel'

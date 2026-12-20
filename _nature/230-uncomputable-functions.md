@@ -1,6 +1,7 @@
 ---
 title: 'Uncomputable Functions'
 date: 2026-01-27
+description: "Counting and diagonal arguments show uncomputable functions exist, with the halting function, the Busy Beaver and Chaitin's Omega as explicit examples."
 permalink: /nature/230-uncomputable-functions/
 chapter: 13
 chapter_title: 'Computation and Computer Science'

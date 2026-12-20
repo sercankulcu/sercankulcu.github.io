@@ -1,6 +1,7 @@
 ---
 title: 'Phase Transitions and Criticality'
 date: 2025-09-19
+description: "Boiling water, magnets and critical points introduce order parameters, symmetry breaking and universality, which Wilson's renormalization group explains."
 permalink: /nature/100-phase-transitions-and-criticality/
 chapter: 6
 chapter_title: 'Reductionism, Emergence, and Complexity'

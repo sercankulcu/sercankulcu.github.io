@@ -1,6 +1,7 @@
 ---
 title: 'Can Machines Use Language?'
 date: 2025-11-20
+description: "From the Georgetown-IBM demo and ELIZA to statistical and transformer models, machine language use is traced, with hallucination and grounding as limits."
 permalink: /nature/162-can-machines-use-language/
 chapter: 9
 chapter_title: 'Language, Syntax, and Meaning'

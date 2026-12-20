@@ -1,6 +1,7 @@
 ---
 title: 'Arguments, Premises, and Conclusions'
 date: 2025-12-08
+description: "Premises and conclusions are roles, not labels; enthymemes, charity, linked and convergent premises and circular arguments are explained with examples."
 permalink: /nature/180-arguments-premises-and-conclusions/
 chapter: 11
 chapter_title: 'Logic and Reasoning'

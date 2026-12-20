@@ -1,16 +1,16 @@
 ---
 title: 'Is the Brain a Computer?'
 date: 2026-02-14
+description: "In a broad sense the brain computes, as dopamine and grid-cell findings suggest, but it is no von Neumann machine, and Searle's Chinese Room questions meaning."
 permalink: /nature/248-is-the-brain-a-computer/
 chapter: 14
 chapter_title: 'Brain, Mind, and Self'
 order: 248
 tags:
-   - brain
+   - neuroscience
    - computer
    - computationalism
    - cognition
-   - neuroscience
 ---
 
 The brain receives signals, stores information, transforms representations and controls action. That sounds like a description of a computer. But the word "computer" can mean several things, and whether the brain is one depends on which meaning we choose. Most of the confusion in this debate comes from sliding between a broad sense and a narrow one.

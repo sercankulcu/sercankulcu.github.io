@@ -1,6 +1,7 @@
 ---
 title: 'Scientific Realism and Instrumentalism'
 date: 2025-08-24
+description: "Realism and instrumentalism are weighed through the no-miracles argument, the pessimistic meta-induction, structural and entity realism, quarks and black holes."
 permalink: /nature/074-scientific-realism-and-instrumentalism/
 chapter: 4
 chapter_title: 'Knowing and the Philosophy of Science'

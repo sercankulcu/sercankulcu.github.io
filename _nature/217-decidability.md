@@ -1,6 +1,7 @@
 ---
 title: 'Decidability'
 date: 2026-01-14
+description: "Decidable and undecidable problems are mapped, from SAT and Presburger arithmetic to the halting problem, Tarski's decidable reals and Rice's theorem."
 permalink: /nature/217-decidability/
 chapter: 12
 chapter_title: 'Formal Systems, Metalogic, and Gödel'

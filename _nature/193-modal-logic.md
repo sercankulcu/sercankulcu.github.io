@@ -1,6 +1,7 @@
 ---
 title: 'Modal Logic'
 date: 2025-12-21
+description: "Box and diamond, Kripke frames and the systems K, T, S4 and S5 are explained, along with provability logic, de dicto and de re readings and what worlds are."
 permalink: /nature/193-modal-logic/
 chapter: 11
 chapter_title: 'Logic and Reasoning'

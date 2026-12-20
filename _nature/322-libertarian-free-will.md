@@ -1,6 +1,7 @@
 ---
 title: 'Libertarian Free Will'
 date: 2026-04-29
+description: "Kane's self-forming actions, agent causation and noncausal views each try to make choices undetermined yet controlled, and each faces the luck objection."
 permalink: /nature/322-libertarian-free-will/
 chapter: 17
 chapter_title: 'Free Will, Agency, and Purpose'

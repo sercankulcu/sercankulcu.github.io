@@ -1,6 +1,7 @@
 ---
 title: 'What Is a Mind?'
 date: 2026-02-10
+description: "Intentionality, unconscious processing, dualism, identity theory, functionalism and Clark and Chalmers's extended mind frame the question of what a mind is."
 permalink: /nature/244-what-is-a-mind/
 chapter: 14
 chapter_title: 'Brain, Mind, and Self'

@@ -1,6 +1,7 @@
 ---
 title: 'When More Becomes Different'
 date: 2025-09-11
+description: "Anderson's claim that more is different is tested on broken symmetry and superconductivity, where collective states needed new ideas, and its limits are marked."
 permalink: /nature/092-when-more-becomes-different/
 chapter: 6
 chapter_title: 'Reductionism, Emergence, and Complexity'

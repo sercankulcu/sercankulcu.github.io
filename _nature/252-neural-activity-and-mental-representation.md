@@ -1,6 +1,7 @@
 ---
 title: 'Neural Activity and Mental Representation'
 date: 2026-02-18
+description: "Receptive fields, population vectors and concept cells show how neurons carry information, while Dretske and Millikan ask what makes it a representation."
 permalink: /nature/252-neural-activity-and-mental-representation/
 chapter: 14
 chapter_title: 'Brain, Mind, and Self'

@@ -1,6 +1,7 @@
 ---
 title: 'What Can Be Computed?'
 date: 2026-01-25
+description: "The Church-Turing thesis, counting, the halting problem, Rice's theorem, Hilbert's tenth problem, tilings and reductions draw the boundary of the computable."
 permalink: /nature/228-what-can-be-computed/
 chapter: 13
 chapter_title: 'Computation and Computer Science'

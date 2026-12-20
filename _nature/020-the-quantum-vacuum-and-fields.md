@@ -1,6 +1,7 @@
 ---
 title: 'The Quantum Vacuum and Fields'
 date: 2025-07-01
+description: "Particles appear here as excitations of quantum fields, with zero-point energy, the Casimir and Unruh effects and the cosmological constant problem."
 permalink: /nature/020-the-quantum-vacuum-and-fields/
 chapter: 2
 chapter_title: 'Nothing'

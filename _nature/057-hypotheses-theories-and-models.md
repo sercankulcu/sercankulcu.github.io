@@ -1,6 +1,7 @@
 ---
 title: 'Hypotheses, Theories, and Models'
 date: 2025-08-07
+description: "Hypotheses, theories and models are given separate jobs, with plate tectonics and the 1927 SIR epidemic model as worked examples of how the layers fit."
 permalink: /nature/057-hypotheses-theories-and-models/
 chapter: 4
 chapter_title: 'Knowing and the Philosophy of Science'

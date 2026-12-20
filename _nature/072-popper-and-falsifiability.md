@@ -1,6 +1,7 @@
 ---
 title: 'Popper and Falsifiability'
 date: 2025-08-22
+description: "Popper's falsifiability is traced from the 1919 eclipse and his doubts about Adler to the real problems of auxiliary assumptions and probabilities."
 permalink: /nature/072-popper-and-falsifiability/
 chapter: 4
 chapter_title: 'Knowing and the Philosophy of Science'

@@ -1,6 +1,7 @@
 ---
 title: 'Morphology, Syntax, Semantics, and Pragmatics'
 date: 2025-11-12
+description: "The four layers of language are explained with Turkish suffixes, Frege's truth conditions and Grice's implicatures, then applied to one sentence."
 permalink: /nature/154-morphology-syntax-semantics-and-pragmatics/
 chapter: 9
 chapter_title: 'Language, Syntax, and Meaning'

@@ -1,6 +1,7 @@
 ---
 title: 'Mysticism and Private Experience'
 date: 2025-09-03
+description: "Using James's four marks, the perennialist debate and a psilocybin study, the essay argues that mystical experience is real but does not prove its content."
 permalink: /nature/084-mysticism-and-private-experience/
 chapter: 5
 chapter_title: 'Science, Religion, Mysticism, and Wonder'

@@ -1,6 +1,7 @@
 ---
 title: 'Is Consciousness Fundamental?'
 date: 2026-04-16
+description: "Psychophysical laws, panpsychism, Russellian monism and neutral monism treat experience as basic, trading one mystery for problems of combination and testing."
 permalink: /nature/309-is-consciousness-fundamental/
 chapter: 16
 chapter_title: 'Consciousness'

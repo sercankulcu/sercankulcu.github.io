@@ -1,6 +1,7 @@
 ---
 title: 'Sentience and Self-Awareness'
 date: 2026-04-12
+description: "Feeling and representing oneself are separated, from the rubber hand illusion and mirror tests to Bentham's question, as one may exist without the other."
 permalink: /nature/305-sentience-and-self-awareness/
 chapter: 16
 chapter_title: 'Consciousness'

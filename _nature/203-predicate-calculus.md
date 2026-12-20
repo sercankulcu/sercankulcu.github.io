@@ -1,6 +1,7 @@
 ---
 title: 'Predicate Calculus'
 date: 2025-12-31
+description: "First-order logic adds objects, predicates and quantifiers; Gödel's completeness, compactness, nonstandard models and Skolem's paradox show what axioms can fix."
 permalink: /nature/203-predicate-calculus/
 chapter: 12
 chapter_title: 'Formal Systems, Metalogic, and Gödel'

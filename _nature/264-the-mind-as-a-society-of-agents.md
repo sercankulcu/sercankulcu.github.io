@@ -1,12 +1,13 @@
 ---
 title: 'The Mind as a Society of Agents'
 date: 2026-03-02
+description: "Ant trails, winner-take-all competition, the global workspace, akrasia and habit versus planning suggest a mind with no single ruler, held together by one body."
 permalink: /nature/264-the-mind-as-a-society-of-agents/
 chapter: 14
 chapter_title: 'Brain, Mind, and Self'
 order: 264
 tags:
-   - agents
+   - agency
    - mind
    - cognition
    - emergence

@@ -1,12 +1,13 @@
 ---
 title: 'Can the Universe Understand Itself?'
 date: 2025-06-21
+description: "With Borges's map, Gödel and the extended mind, the essay argues that parts of the universe hold partial, compressed models of it, never a full copy."
 permalink: /nature/010-can-the-universe-understand-itself/
 chapter: 1
 chapter_title: 'The First Questions'
 order: 10
 tags:
-   - universe
+   - cosmology
    - mind
    - self-reference
    - knowledge

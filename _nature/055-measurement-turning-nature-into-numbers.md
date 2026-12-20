@@ -1,6 +1,7 @@
 ---
 title: 'Measurement: Turning Nature into Numbers'
 date: 2025-08-05
+description: "From the lost Mars Climate Orbiter to the 2019 redefinition of the kilogram, the essay explains units, calibration, error, uncertainty and Goodhart's warning."
 permalink: /nature/055-measurement-turning-nature-into-numbers/
 chapter: 4
 chapter_title: 'Knowing and the Philosophy of Science'
@@ -9,7 +10,7 @@ tags:
    - measurement
    - scale
    - uncertainty
-   - methodology
+   - scientific-method
 ---
 
 Science does not only observe; it measures. Measurement turns features of the world into quantities that can be compared, modelled, tested and shared. But a measurement is not just a number. On its own, "12.4" means almost nothing. Twelve point four what? Measured how, with which instrument, under what conditions, and with what uncertainty? A scientific measurement is a structured relationship between the world, a procedure, a reference standard and a numerical result.

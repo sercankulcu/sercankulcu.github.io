@@ -1,6 +1,7 @@
 ---
 title: 'Special Relativity'
 date: 2025-07-10
+description: "Built from two postulates, special relativity is explained through the twin paradox, muon and clock tests, velocity addition and light cones."
 permalink: /nature/029-special-relativity/
 chapter: 3
 chapter_title: 'Cosmos and Origins'

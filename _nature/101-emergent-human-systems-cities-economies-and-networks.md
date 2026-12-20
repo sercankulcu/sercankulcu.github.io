@@ -1,6 +1,7 @@
 ---
 title: 'Emergent Human Systems: Cities, Economies, and Networks'
 date: 2025-09-20
+description: "Schelling's segregation model, Braess's paradox, bank runs, small worlds, urban scaling and Ostrom's commons show why human emergence resists simple equations."
 permalink: /nature/101-emergent-human-systems-cities-economies-and-networks/
 chapter: 6
 chapter_title: 'Reductionism, Emergence, and Complexity'

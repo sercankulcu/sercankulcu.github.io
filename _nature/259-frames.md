@@ -1,6 +1,7 @@
 ---
 title: 'Frames'
 date: 2026-02-25
+description: "Minsky's frames, scripts, frame semantics, Duncker's candle problem and the frame problem in AI show how expected structure both speeds and limits thought."
 permalink: /nature/259-frames/
 chapter: 14
 chapter_title: 'Brain, Mind, and Self'

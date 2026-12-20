@@ -1,6 +1,7 @@
 ---
 title: 'Recursion in Mathematics and Computing'
 date: 2025-10-16
+description: "Following recursion into the machine, the text covers call stacks, tail calls, divide and conquer, memoization, structural induction and the Ackermann function."
 permalink: /nature/127-recursion-in-mathematics-and-computing/
 chapter: 7
 chapter_title: 'Chaos, Fractals, and Recursion'

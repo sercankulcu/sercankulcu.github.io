@@ -1,6 +1,7 @@
 ---
 title: 'Encoding and Decoding'
 date: 2025-10-23
+description: "Encoding and decoding are traced through Shannon's chain, lossy compression, mojibake, Hamming and Reed-Solomon codes, sampling and the genetic code."
 permalink: /nature/134-encoding-and-decoding/
 chapter: 8
 chapter_title: 'Information and Representation'

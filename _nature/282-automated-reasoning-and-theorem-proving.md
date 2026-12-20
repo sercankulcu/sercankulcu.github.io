@@ -1,6 +1,7 @@
 ---
 title: 'Automated Reasoning and Theorem Proving'
 date: 2026-03-20
+description: "Resolution, SAT and SMT solvers and proof assistants like Coq and Lean show that single inferences are easy but finding a proof is a hard search problem."
 permalink: /nature/282-automated-reasoning-and-theorem-proving/
 chapter: 15
 chapter_title: 'Intelligence and Artificial Intelligence'

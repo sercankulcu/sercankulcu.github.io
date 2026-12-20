@@ -1,6 +1,7 @@
 ---
 title: 'What Is Reality?'
 date: 2025-06-16
+description: "Starting from Plato's cave and the limits of the senses, the piece sorts physical, mental, social and mathematical reality and notes that reality resists us."
 permalink: /nature/005-what-is-reality/
 chapter: 1
 chapter_title: 'The First Questions'

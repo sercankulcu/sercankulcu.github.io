@@ -1,6 +1,7 @@
 ---
 title: 'Emotion'
 date: 2026-02-22
+description: "From James-Lange and Cannon to Ekman, Barrett and Damasio's somatic markers, emotions assign value and urgency, working inside reason, not against it."
 permalink: /nature/256-emotion/
 chapter: 14
 chapter_title: 'Brain, Mind, and Self'

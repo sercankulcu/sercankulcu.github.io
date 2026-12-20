@@ -1,6 +1,7 @@
 ---
 title: 'Mental Models'
 date: 2026-02-19
+description: "From Craik's small-scale model and Tolman's cognitive maps to false-belief tasks and Johnson-Laird's reasoning, minds predict by building simplified models."
 permalink: /nature/253-mental-models/
 chapter: 14
 chapter_title: 'Brain, Mind, and Self'

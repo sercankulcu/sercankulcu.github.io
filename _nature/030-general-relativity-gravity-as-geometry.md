@@ -1,6 +1,7 @@
 ---
 title: 'General Relativity: Gravity as Geometry'
 date: 2025-07-11
+description: "Starting from Einstein's falling man, gravity is presented as curved spacetime, tested by Mercury's orbit, the 1919 eclipse, GPS clocks and gravitational waves."
 permalink: /nature/030-general-relativity-gravity-as-geometry/
 chapter: 3
 chapter_title: 'Cosmos and Origins'

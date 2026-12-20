@@ -1,6 +1,7 @@
 ---
 title: 'Why Does the Universe Have These Laws?'
 date: 2025-08-01
+description: "Humean, governing and necessitarian views of laws are compared, and Noether's theorem, effective theories and multiverses all push the why-question upward."
 permalink: /nature/051-why-does-the-universe-have-these-laws/
 chapter: 3
 chapter_title: 'Cosmos and Origins'

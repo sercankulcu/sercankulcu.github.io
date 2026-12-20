@@ -1,6 +1,7 @@
 ---
 title: 'Acting Humanly and Acting Rationally'
 date: 2026-03-12
+description: "Turing's imitation game judges machines by human-like behaviour, rational agents by performance measures, and Goodhart's law shows why goals are hard to set."
 permalink: /nature/274-acting-humanly-and-acting-rationally/
 chapter: 15
 chapter_title: 'Intelligence and Artificial Intelligence'

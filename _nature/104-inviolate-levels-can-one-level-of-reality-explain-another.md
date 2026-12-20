@@ -1,6 +1,7 @@
 ---
 title: 'Inviolate Levels: Can One Level of Reality Explain Another?'
 date: 2025-09-23
+description: "With Hofstadter's inviolate levels, Kelvin's clash with Darwin over Earth's age and a spreadsheet bug, the essay argues levels are protected in both directions."
 permalink: /nature/104-inviolate-levels-can-one-level-of-reality-explain-another/
 chapter: 6
 chapter_title: 'Reductionism, Emergence, and Complexity'

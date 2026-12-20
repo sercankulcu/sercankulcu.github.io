@@ -1,6 +1,7 @@
 ---
 title: 'What Could Have Happened Before the Big Bang?'
 date: 2025-07-21
+description: "Proposals for what came before the hot Big Bang, from eternal inflation and quantum bounces to cyclic aeons and the no-boundary idea, are compared."
 permalink: /nature/040-what-could-have-happened-before-the-big-bang/
 chapter: 3
 chapter_title: 'Cosmos and Origins'

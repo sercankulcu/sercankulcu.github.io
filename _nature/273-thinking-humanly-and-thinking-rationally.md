@@ -1,6 +1,7 @@
 ---
 title: 'Thinking Humanly and Thinking Rationally'
 date: 2026-03-11
+description: "Cognitive models like ACT-R and Soar aim to think like people, while logic and decision theory aim at ideal reasoning, and bounded rationality joins them."
 permalink: /nature/273-thinking-humanly-and-thinking-rationally/
 chapter: 15
 chapter_title: 'Intelligence and Artificial Intelligence'

@@ -1,6 +1,7 @@
 ---
 title: 'Observation and the Limits of Observation'
 date: 2025-08-04
+description: "Observation passes through narrow senses, calibrated instruments, noise and theory, and the essay separates practical limits from limits no telescope can fix."
 permalink: /nature/054-observation-and-the-limits-of-observation/
 chapter: 4
 chapter_title: 'Knowing and the Philosophy of Science'

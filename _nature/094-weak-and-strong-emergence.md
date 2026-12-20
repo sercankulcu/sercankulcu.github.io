@@ -1,6 +1,7 @@
 ---
 title: 'Weak and Strong Emergence'
 date: 2025-09-13
+description: "Weak emergence, as in the Game of Life and simulated flocks, is common, while strong emergence faces Kim's causal exclusion problem and has no confirmed case."
 permalink: /nature/094-weak-and-strong-emergence/
 chapter: 6
 chapter_title: 'Reductionism, Emergence, and Complexity'

@@ -1,6 +1,7 @@
 ---
 title: 'Is Consciousness an Illusion?'
 date: 2026-04-17
+description: "Frankish's illusionism, the user illusion, Chalmers's meta-problem and Graziano's attention schema ask whether our picture of experience misrepresents it."
 permalink: /nature/310-is-consciousness-an-illusion/
 chapter: 16
 chapter_title: 'Consciousness'

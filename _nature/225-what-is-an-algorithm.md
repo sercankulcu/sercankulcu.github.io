@@ -1,6 +1,7 @@
 ---
 title: 'What Is an Algorithm?'
 date: 2026-01-22
+description: "Euclid's gcd method illustrates Knuth's five properties of an algorithm, then randomized, approximate and interactive cases, correctness proofs and social uses."
 permalink: /nature/225-what-is-an-algorithm/
 chapter: 13
 chapter_title: 'Computation and Computer Science'

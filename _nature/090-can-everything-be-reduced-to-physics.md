@@ -1,6 +1,7 @@
 ---
 title: 'Can Everything Be Reduced to Physics?'
 date: 2025-09-09
+description: "Everything seems to depend on physics, but function, social facts, universality and chaos show why not every explanation should be given in physical terms."
 permalink: /nature/090-can-everything-be-reduced-to-physics/
 chapter: 6
 chapter_title: 'Reductionism, Emergence, and Complexity'

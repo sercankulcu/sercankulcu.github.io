@@ -1,13 +1,13 @@
 ---
 title: 'Computation in Living Systems'
 date: 2026-01-29
+description: "The lac operon, noisy gene networks, neurons, immune selection, ants and slime moulds show computation in life, and where calling DNA a program fails."
 permalink: /nature/232-computation-in-living-systems/
 chapter: 13
 chapter_title: 'Computation and Computer Science'
 order: 232
 tags:
    - biological-information
-   - nature
    - information-processing
    - computation
 ---

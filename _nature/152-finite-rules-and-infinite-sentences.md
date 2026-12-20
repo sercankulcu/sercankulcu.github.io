@@ -1,6 +1,7 @@
 ---
 title: 'Finite Rules and Infinite Sentences'
 date: 2025-11-10
+description: "Humboldt's infinite use of finite means is explained through phrase rules, recursion, center embedding, the wug test, Turkish suffixes and compositionality."
 permalink: /nature/152-finite-rules-and-infinite-sentences/
 chapter: 9
 chapter_title: 'Language, Syntax, and Meaning'

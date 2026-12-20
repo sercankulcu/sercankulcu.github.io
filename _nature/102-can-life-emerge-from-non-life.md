@@ -1,6 +1,7 @@
 ---
 title: 'Can Life Emerge from Non-Life?'
 date: 2025-09-21
+description: "From the Miller-Urey experiment and the RNA world to metabolism-first ideas, protocells and Eigen's error threshold, the essay maps an open problem."
 permalink: /nature/102-can-life-emerge-from-non-life/
 chapter: 6
 chapter_title: 'Reductionism, Emergence, and Complexity'

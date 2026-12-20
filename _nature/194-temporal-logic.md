@@ -1,6 +1,7 @@
 ---
 title: 'Temporal Logic'
 date: 2025-12-22
+description: "Prior's tense logic and Pnueli's use of it lead to LTL and CTL, safety and liveness, fairness and model checking, with uses in chips and distributed systems."
 permalink: /nature/194-temporal-logic/
 chapter: 11
 chapter_title: 'Logic and Reasoning'

@@ -1,6 +1,7 @@
 ---
 title: 'From Atoms to Stars and Galaxies'
 date: 2025-07-27
+description: "Gravity, helped by dark matter, turns faint ripples into the first stars and galaxies, and stars then forge carbon, iron and gold, the elements we are made of."
 permalink: /nature/046-from-atoms-to-stars-and-galaxies/
 chapter: 3
 chapter_title: 'Cosmos and Origins'

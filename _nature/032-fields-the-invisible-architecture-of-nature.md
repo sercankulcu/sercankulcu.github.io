@@ -1,6 +1,7 @@
 ---
 title: 'Fields: The Invisible Architecture of Nature'
 date: 2025-07-13
+description: "From Newton's unease with action at a distance to Faraday's iron filings and Maxwell, the essay shows how fields became real and particles their excitations."
 permalink: /nature/032-fields-the-invisible-architecture-of-nature/
 chapter: 3
 chapter_title: 'Cosmos and Origins'

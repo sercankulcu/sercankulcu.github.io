@@ -1,6 +1,7 @@
 ---
 title: 'Dennett and Chalmers'
 date: 2026-04-18
+description: "Dennett's quining of qualia and heterophenomenology meet Chalmers's zombies and fading qualia in a dispute less about brains than about what needs explaining."
 permalink: /nature/311-dennett-and-chalmers/
 chapter: 16
 chapter_title: 'Consciousness'

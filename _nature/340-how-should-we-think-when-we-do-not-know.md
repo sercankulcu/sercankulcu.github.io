@@ -1,6 +1,7 @@
 ---
 title: 'How Should We Think When We Do Not Know?'
 date: 2026-05-17
+description: "Knight's distinction, scenarios, robustness, minimax and regret, real options, precaution and safety margins guide decisions when numbers are unreliable."
 permalink: /nature/340-how-should-we-think-when-we-do-not-know/
 chapter: 18
 chapter_title: 'Belief, Patterns, and Uncertainty'

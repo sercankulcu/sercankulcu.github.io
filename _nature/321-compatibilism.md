@@ -1,6 +1,7 @@
 ---
 title: 'Compatibilism'
 date: 2026-04-28
+description: "From Hume and Locke's locked room to Frankfurt's cases, reasons-responsive mechanisms and Strawson's reactive attitudes, freedom is placed inside causation."
 permalink: /nature/321-compatibilism/
 chapter: 17
 chapter_title: 'Free Will, Agency, and Purpose'

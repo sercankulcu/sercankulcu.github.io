@@ -1,12 +1,12 @@
 ---
 title: 'Can Computation Explain Nature?'
 date: 2026-02-08
+description: "Prediction, simulation and explanation come apart; models need verification and validation, and explain when they reveal mechanisms, as Reynolds's boids do."
 permalink: /nature/242-can-computation-explain-nature/
 chapter: 13
 chapter_title: 'Computation and Computer Science'
 order: 242
 tags:
-   - nature
    - models
    - simulation
    - philosophy-of-computation

@@ -1,6 +1,7 @@
 ---
 title: 'Can Animals Have Language?'
 date: 2025-11-19
+description: "Vervet alarm calls, the bee waggle dance, Japanese tits, Kanzi and Clever Hans help ask which features of language animals share and which seem human."
 permalink: /nature/161-can-animals-have-language/
 chapter: 9
 chapter_title: 'Language, Syntax, and Meaning'

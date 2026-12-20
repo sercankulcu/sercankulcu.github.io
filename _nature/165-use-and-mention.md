@@ -1,6 +1,7 @@
 ---
 title: 'Use and Mention'
 date: 2025-11-23
+description: "The use-mention distinction separates Paris the city from the word Paris, and is shown at work in Grelling's paradox, compilers, eval and the theory of truth."
 permalink: /nature/165-use-and-mention/
 chapter: 10
 chapter_title: 'Self-Reference, Self-Representation, and Life'

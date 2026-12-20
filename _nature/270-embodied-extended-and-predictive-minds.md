@@ -1,6 +1,7 @@
 ---
 title: 'Embodied, Extended, and Predictive Minds'
 date: 2026-03-08
+description: "Embodied cognition, the extended mind and predictive processing each remove a wall from the classical picture of a mind sealed inside the skull."
 permalink: /nature/270-embodied-extended-and-predictive-minds/
 chapter: 14
 chapter_title: 'Brain, Mind, and Self'

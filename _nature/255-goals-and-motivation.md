@@ -1,6 +1,7 @@
 ---
 title: 'Goals and Motivation'
 date: 2026-02-21
+description: "Homeostasis, drives, dopamine prediction errors, discounting, habits and intrinsic motivation explain how goals turn representation into action."
 permalink: /nature/255-goals-and-motivation/
 chapter: 14
 chapter_title: 'Brain, Mind, and Self'

@@ -1,6 +1,7 @@
 ---
 title: 'Object Language and Metalanguage'
 date: 2025-11-25
+description: "Tarski's T-schema and hierarchy, Gödel's numbering and Lisp's quote and eval show how object language and metalanguage are kept apart and where they fold."
 permalink: /nature/167-object-language-and-metalanguage/
 chapter: 10
 chapter_title: 'Self-Reference, Self-Representation, and Life'

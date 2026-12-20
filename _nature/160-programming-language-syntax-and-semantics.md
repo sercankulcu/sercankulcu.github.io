@@ -1,6 +1,7 @@
 ---
 title: 'Programming Language Syntax and Semantics'
 date: 2025-11-18
+description: "Parsing, types, scope, three styles of formal semantics and the Ariane 5 failure show that even a well-formed program needs its meaning defined separately."
 permalink: /nature/160-programming-language-syntax-and-semantics/
 chapter: 9
 chapter_title: 'Language, Syntax, and Meaning'

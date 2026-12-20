@@ -1,6 +1,7 @@
 ---
 title: 'The Computational Theory of Mind'
 date: 2026-03-07
+description: "Fodor's language of thought, symbol systems, the implementation problem, the Chinese Room and Penrose's Gödel argument test whether thinking is computation."
 permalink: /nature/269-the-computational-theory-of-mind/
 chapter: 14
 chapter_title: 'Brain, Mind, and Self'

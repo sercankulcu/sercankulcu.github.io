@@ -1,6 +1,7 @@
 ---
 title: 'Order Without a Designer'
 date: 2025-09-17
+description: "Paley's watch meets Darwin's cumulative selection, while dunes, river networks, the eye's blind spot and spandrels show order arising with no designer."
 permalink: /nature/098-order-without-a-designer/
 chapter: 6
 chapter_title: 'Reductionism, Emergence, and Complexity'

@@ -1,6 +1,7 @@
 ---
 title: 'What Is Reductionism?'
 date: 2025-09-08
+description: "Four kinds of reductionism are separated, and chemistry, genes, organization and multiple realizability show where taking a system apart falls short."
 permalink: /nature/089-what-is-reductionism/
 chapter: 6
 chapter_title: 'Reductionism, Emergence, and Complexity'

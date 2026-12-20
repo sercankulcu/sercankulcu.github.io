@@ -1,6 +1,7 @@
 ---
 title: 'Ambiguity and Context'
 date: 2025-11-17
+description: "Lexical, structural and scope ambiguity, Grice's implicatures, Winograd schemas and a costly missing comma show how context and inference manage ambiguity."
 permalink: /nature/159-ambiguity-and-context/
 chapter: 9
 chapter_title: 'Language, Syntax, and Meaning'

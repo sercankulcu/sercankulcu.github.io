@@ -1,13 +1,13 @@
 ---
 title: 'Does the Universe Have a Purpose?'
 date: 2026-05-06
+description: "Teleonomy, final causes, fine-tuning and the anthropic principle show science neither proving nor refuting cosmic purpose, while meaning can arise locally."
 permalink: /nature/329-does-the-universe-have-a-purpose/
 chapter: 17
 chapter_title: 'Free Will, Agency, and Purpose'
 order: 329
 tags:
    - purpose
-   - universe
    - cosmology
    - philosophy
 ---

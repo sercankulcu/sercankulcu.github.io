@@ -1,6 +1,7 @@
 ---
 title: 'Is Nature Organized in Layers?'
 date: 2025-09-25
+description: "Layers in physics come from coarse-graining, but mitochondria, multicellularity and Simon's two watchmakers show biological layers built by historical events."
 permalink: /nature/106-is-nature-organized-in-layers/
 chapter: 6
 chapter_title: 'Reductionism, Emergence, and Complexity'

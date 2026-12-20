@@ -1,6 +1,7 @@
 ---
 title: 'Why Science Changes Its Mind'
 date: 2025-08-27
+description: "Through stomach ulcers, continental drift and the changing picture of cosmic expansion, the essay argues that revising conclusions often shows science working."
 permalink: /nature/077-why-science-changes-its-mind/
 chapter: 4
 chapter_title: 'Knowing and the Philosophy of Science'
@@ -9,7 +10,7 @@ tags:
    - science
    - evidence
    - uncertainty
-   - methodology
+   - scientific-method
    - philosophy-of-science
 ---
 

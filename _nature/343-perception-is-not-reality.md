@@ -1,6 +1,7 @@
 ---
 title: 'Perception Is Not Reality'
 date: 2026-05-20
+description: "Unconscious inference, predictive coding, metamers, the Ames room, the McGurk effect and Hoffman's desktop show perception as an adaptive model, not a copy."
 permalink: /nature/343-perception-is-not-reality/
 chapter: 19
 chapter_title: 'Reality and the Final Questions'

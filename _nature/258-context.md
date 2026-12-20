@@ -1,6 +1,7 @@
 ---
 title: 'Context'
 date: 2026-02-24
+description: "Indirect speech acts, Grice's implicatures, the checker-shadow illusion, the divers' memory study and decoy pricing show context helping to make meaning."
 permalink: /nature/258-context/
 chapter: 14
 chapter_title: 'Brain, Mind, and Self'

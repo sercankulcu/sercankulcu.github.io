@@ -1,6 +1,7 @@
 ---
 title: 'Abstraction and Representation'
 date: 2026-02-05
+description: "Napier's logarithms, Euler's bridges and the Mars Climate Orbiter show that representation decides which operations are cheap and that abstraction forgets."
 permalink: /nature/239-abstraction-and-representation/
 chapter: 13
 chapter_title: 'Computation and Computer Science'

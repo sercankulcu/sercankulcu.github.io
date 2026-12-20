@@ -1,6 +1,7 @@
 ---
 title: 'Finite Rules, Infinite Worlds'
 date: 2025-10-15
+description: "Finite rules can generate infinite sets, but Cantor's diagonal argument and Turing's computable numbers show most real numbers have no finite description."
 permalink: /nature/126-finite-rules-infinite-worlds/
 chapter: 7
 chapter_title: 'Chaos, Fractals, and Recursion'

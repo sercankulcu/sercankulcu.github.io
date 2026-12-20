@@ -1,6 +1,7 @@
 ---
 title: 'Our Place in the Cosmic Scale'
 date: 2025-07-07
+description: "A powers-of-ten tour from nuclei to the cosmic web shows that matter is sparse, that we are not really in the middle, and that size does not decide importance."
 permalink: /nature/026-our-place-in-the-cosmic-scale/
 chapter: 3
 chapter_title: 'Cosmos and Origins'

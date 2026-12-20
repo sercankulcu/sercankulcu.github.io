@@ -1,6 +1,7 @@
 ---
 title: 'Are Wholes as Real as Their Parts?'
 date: 2026-05-27
+description: "Van Inwagen's composition question, organisms, causal emergence, entanglement, Gestalt melodies and group agency support a layered realism about wholes."
 permalink: /nature/350-are-wholes-as-real-as-their-parts/
 chapter: 19
 chapter_title: 'Reality and the Final Questions'

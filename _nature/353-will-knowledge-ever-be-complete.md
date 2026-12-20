@@ -1,6 +1,7 @@
 ---
 title: 'Will Knowledge Ever Be Complete?'
 date: 2026-05-30
+description: "Gödel, Tarski, the halting problem, chaos, cosmic horizons and cognitive closure suggest knowledge can keep growing without ever being complete."
 permalink: /nature/353-will-knowledge-ever-be-complete/
 chapter: 19
 chapter_title: 'Reality and the Final Questions'

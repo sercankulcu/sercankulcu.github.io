@@ -1,6 +1,7 @@
 ---
 title: 'Propositional Calculus'
 date: 2025-12-30
+description: "Connectives, truth tables, the material conditional and De Morgan's laws lead to soundness, completeness and decidability, then to SAT and Shannon's circuits."
 permalink: /nature/202-propositional-calculus/
 chapter: 12
 chapter_title: 'Formal Systems, Metalogic, and Gödel'

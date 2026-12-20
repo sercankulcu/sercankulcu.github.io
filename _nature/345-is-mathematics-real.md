@@ -1,6 +1,7 @@
 ---
 title: 'Is Mathematics Real?'
 date: 2026-05-22
+description: "Platonism, nominalism, fictionalism, intuitionism and structuralism are weighed against Benacerraf's challenge, Wigner's puzzle and Cantor's infinities."
 permalink: /nature/345-is-mathematics-real/
 chapter: 19
 chapter_title: 'Reality and the Final Questions'

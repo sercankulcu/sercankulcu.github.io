@@ -1,12 +1,13 @@
 ---
 title: 'Intelligent Agents'
 date: 2026-03-22
+description: "Following a robot vacuum through PEAS and the classes of agent, the essay argues that the performance measure is where most of the real difficulty lies."
 permalink: /nature/284-intelligent-agents/
 chapter: 15
 chapter_title: 'Intelligence and Artificial Intelligence'
 order: 284
 tags:
-   - agents
+   - agency
    - artificial-intelligence
    - rational-agents
    - planning

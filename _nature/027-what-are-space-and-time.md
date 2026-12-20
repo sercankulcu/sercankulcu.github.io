@@ -1,6 +1,7 @@
 ---
 title: 'What Are Space and Time?'
 date: 2025-07-08
+description: "Newton's bucket and Leibniz's relations open a survey of space and time that covers clocks, the arrow of time, spacetime and the idea that time may emerge."
 permalink: /nature/027-what-are-space-and-time/
 chapter: 3
 chapter_title: 'Cosmos and Origins'

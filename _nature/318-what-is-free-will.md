@@ -1,6 +1,7 @@
 ---
 title: 'What Is Free Will?'
 date: 2026-04-25
+description: "Free will splits into questions of alternatives, authorship, control and responsibility, mapped through determinism, compatibilism and Frankfurt's cases."
 permalink: /nature/318-what-is-free-will/
 chapter: 17
 chapter_title: 'Free Will, Agency, and Purpose'

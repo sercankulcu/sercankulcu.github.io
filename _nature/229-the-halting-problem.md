@@ -1,6 +1,7 @@
 ---
 title: 'The Halting Problem'
 date: 2026-01-26
+description: "Turing's diagonal proof that no program decides halting is worked through, then linked to static analysis, total languages and Goldbach's conjecture."
 permalink: /nature/229-the-halting-problem/
 chapter: 13
 chapter_title: 'Computation and Computer Science'

@@ -1,6 +1,7 @@
 ---
 title: 'How Arithmetic Becomes Symbol Manipulation'
 date: 2026-01-06
+description: "Numerals are not numbers, and rewriting rules with termination and confluence show how calculation and proof become checkable symbol manipulation."
 permalink: /nature/209-how-arithmetic-becomes-symbol-manipulation/
 chapter: 12
 chapter_title: 'Formal Systems, Metalogic, and Gödel'

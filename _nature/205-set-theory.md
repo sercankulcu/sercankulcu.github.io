@@ -1,6 +1,7 @@
 ---
 title: 'Set Theory'
 date: 2026-01-02
+description: "Starting from membership and the empty set, set theory builds numbers, compares infinities with Cantor, sets out ZFC and meets the continuum hypothesis."
 permalink: /nature/205-set-theory/
 chapter: 12
 chapter_title: 'Formal Systems, Metalogic, and Gödel'

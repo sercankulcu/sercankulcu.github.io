@@ -1,6 +1,7 @@
 ---
 title: 'Is Information Physical?'
 date: 2025-11-05
+description: "Landauer's slogan is read narrowly: bits need a carrier but not a particular one, while no-cloning and quantum teleportation show that carrier rules matter."
 permalink: /nature/147-is-information-physical/
 chapter: 8
 chapter_title: 'Information and Representation'

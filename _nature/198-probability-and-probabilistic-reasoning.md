@@ -1,6 +1,7 @@
 ---
 title: 'Probability and Probabilistic Reasoning'
 date: 2025-12-26
+description: "Kolmogorov's axioms, rival readings of probability, base-rate neglect, the Sally Clark case and calibration frame careful reasoning under uncertainty."
 permalink: /nature/198-probability-and-probabilistic-reasoning/
 chapter: 11
 chapter_title: 'Logic and Reasoning'

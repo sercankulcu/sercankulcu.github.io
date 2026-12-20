@@ -1,6 +1,7 @@
 ---
 title: 'What Is Thought?'
 date: 2026-02-16
+description: "Inner speech, imagery, Fodor's language of thought, simulation and chunking are treated as different forms of one job, working on what is not present."
 permalink: /nature/250-what-is-thought/
 chapter: 14
 chapter_title: 'Brain, Mind, and Self'

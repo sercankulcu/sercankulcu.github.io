@@ -1,6 +1,7 @@
 ---
 title: 'From Quarks to Atoms'
 date: 2025-07-26
+description: "Cooling decides what can exist, from quark-gluon plasma and the neutron clock to the deuterium bottleneck, the quarter share of helium and the first atoms."
 permalink: /nature/045-from-quarks-to-atoms/
 chapter: 3
 chapter_title: 'Cosmos and Origins'

@@ -1,6 +1,7 @@
 ---
 title: 'Natural Language Processing'
 date: 2026-03-26
+description: "Tokens, parsing, pragmatics, n-grams, embeddings and transformers trace NLP's move from rules to large models, while hallucination and understanding stay open."
 permalink: /nature/288-natural-language-processing/
 chapter: 15
 chapter_title: 'Intelligence and Artificial Intelligence'

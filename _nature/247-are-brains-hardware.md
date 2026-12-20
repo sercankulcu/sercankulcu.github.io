@@ -1,16 +1,16 @@
 ---
 title: 'Are Brains Hardware?'
 date: 2026-02-13
+description: "The hardware and software analogy for brain and mind is useful but breaks down, since brains rewire themselves, store no program and mix memory with processing."
 permalink: /nature/247-are-brains-hardware/
 chapter: 14
 chapter_title: 'Brain, Mind, and Self'
 order: 247
 tags:
-   - brain
+   - neuroscience
    - computer
    - algorithms
    - computation
-   - neuroscience
 ---
 
 Computers have hardware, and programs run on it. From there it is a short step to a popular analogy: the brain is the hardware and the mind is the software. The comparison feels natural because both systems have physical parts, process information, store memories and control behaviour. The analogy is useful, and in this essay I want to take it seriously. It is also badly incomplete, and the places where it breaks tell us a good deal about what kind of thing a brain is.

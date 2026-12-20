@@ -1,6 +1,7 @@
 ---
 title: 'The Liar Paradox'
 date: 2025-11-26
+description: "Tarski's levels, Kripke's gaps and Priest's dialetheism all meet revenge forms of the Liar, suggesting that a self-describing language must give something up."
 permalink: /nature/168-the-liar-paradox/
 chapter: 10
 chapter_title: 'Self-Reference, Self-Representation, and Life'

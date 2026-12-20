@@ -1,6 +1,7 @@
 ---
 title: 'The Simulation Argument'
 date: 2026-05-28
+description: "Bostrom's trilemma rests on substrate independence and anthropic counting, and a simulated world would be implemented differently, not made unreal."
 permalink: /nature/351-the-simulation-argument/
 chapter: 19
 chapter_title: 'Reality and the Final Questions'

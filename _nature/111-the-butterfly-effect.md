@@ -1,6 +1,7 @@
 ---
 title: 'The Butterfly Effect'
 date: 2025-09-30
+description: "Lorenz's butterfly stands for any tiny uncertainty; the essay separates it from tipping points and lock-in, then explains ensemble forecasts and chaos control."
 permalink: /nature/111-the-butterfly-effect/
 chapter: 7
 chapter_title: 'Chaos, Fractals, and Recursion'

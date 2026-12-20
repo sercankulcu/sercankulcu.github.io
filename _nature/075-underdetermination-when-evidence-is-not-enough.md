@@ -1,6 +1,7 @@
 ---
 title: 'Underdetermination: When Evidence Is Not Enough'
 date: 2025-08-25
+description: "Curve fitting, rival quantum interpretations and the Duhem-Quine web show how evidence can fit several theories, and Foucault's 1850 test shows a tie broken."
 permalink: /nature/075-underdetermination-when-evidence-is-not-enough/
 chapter: 4
 chapter_title: 'Knowing and the Philosophy of Science'

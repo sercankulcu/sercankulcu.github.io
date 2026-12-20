@@ -1,6 +1,7 @@
 ---
 title: 'Does Science Destroy Mystery?'
 date: 2025-09-05
+description: "Through Descartes and Newton on the rainbow, Keats's complaint and Feynman's flower, the essay argues that explanation moves mystery deeper, not away."
 permalink: /nature/086-does-science-destroy-mystery/
 chapter: 5
 chapter_title: 'Science, Religion, Mysticism, and Wonder'

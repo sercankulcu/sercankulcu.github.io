@@ -1,6 +1,7 @@
 ---
 title: 'True but Unprovable'
 date: 2026-01-16
+description: "True but unprovable is unpacked as true in the standard model yet not derivable in a named theory, with non-standard models and natural examples."
 permalink: /nature/219-true-but-unprovable/
 chapter: 12
 chapter_title: 'Formal Systems, Metalogic, and Gödel'

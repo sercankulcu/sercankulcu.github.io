@@ -1,6 +1,7 @@
 ---
 title: 'Does Quantum Uncertainty Leave Room for Free Will?'
 date: 2026-05-01
+description: "Interpretations, Bell's theorem, Compton's hope, Popper's clouds and clocks and rapid decoherence suggest quantum physics opens room for freedom, not an answer."
 permalink: /nature/324-does-quantum-uncertainty-leave-room-for-free-will/
 chapter: 17
 chapter_title: 'Free Will, Agency, and Purpose'

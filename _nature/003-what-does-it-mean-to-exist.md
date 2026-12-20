@@ -1,6 +1,7 @@
 ---
 title: 'What Does It Mean to Exist?'
 date: 2025-06-14
+description: "Drawing on Kant, Quine and Searle, the essay argues that existence is not a property and compares kinds of being, from numbers and holes to money."
 permalink: /nature/003-what-does-it-mean-to-exist/
 chapter: 1
 chapter_title: 'The First Questions'

@@ -1,14 +1,14 @@
 ---
 title: 'Levels of Organization in the Brain'
 date: 2026-02-12
+description: "From ion channels and Dravet syndrome to circuits, small-world networks and degeneracy, the brain is a hierarchy of scales, each suited to some questions."
 permalink: /nature/246-levels-of-organization-in-the-brain/
 chapter: 14
 chapter_title: 'Brain, Mind, and Self'
 order: 246
 tags:
-   - brain
-   - levels
    - neuroscience
+   - levels
    - emergence
    - cognition
 ---

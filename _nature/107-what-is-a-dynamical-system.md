@@ -1,6 +1,7 @@
 ---
 title: 'What Is a Dynamical System?'
 date: 2025-09-26
+description: "A swinging pendulum is used to introduce states, state space, trajectories, fixed points, limit cycles, attractors, basins of attraction and bifurcations."
 permalink: /nature/107-what-is-a-dynamical-system/
 chapter: 7
 chapter_title: 'Chaos, Fractals, and Recursion'

@@ -1,6 +1,7 @@
 ---
 title: 'Why the Same Bits Can Mean Different Things'
 date: 2025-10-25
+description: "One byte can be 65, the letter A, a grey pixel or an x86 instruction; formats, byte order, types and the Mars Climate Orbiter loss show how systems fix meaning."
 permalink: /nature/136-why-the-same-bits-can-mean-different-things/
 chapter: 8
 chapter_title: 'Information and Representation'

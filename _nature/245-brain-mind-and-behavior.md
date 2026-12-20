@@ -1,15 +1,15 @@
 ---
 title: 'Brain, Mind, and Behavior'
 date: 2026-02-11
+description: "Behavior underdetermines mechanism, so reverse inference, lesions, double dissociations, TMS and placebo studies are weighed as evidence about minds."
 permalink: /nature/245-brain-mind-and-behavior/
 chapter: 14
 chapter_title: 'Brain, Mind, and Self'
 order: 245
 tags:
-   - brain
+   - neuroscience
    - mind
    - behavior
-   - neuroscience
    - cognition
 ---
 

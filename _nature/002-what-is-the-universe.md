@@ -1,12 +1,12 @@
 ---
 title: 'What Is the Universe?'
 date: 2025-06-13
+description: "The observable universe is set apart from the whole, ideas of a centre or an outside are rejected, and the text asks whether laws belong to the universe."
 permalink: /nature/002-what-is-the-universe/
 chapter: 1
 chapter_title: 'The First Questions'
 order: 2
 tags:
-   - universe
    - cosmology
    - reality
    - philosophy

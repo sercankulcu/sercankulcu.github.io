@@ -1,6 +1,7 @@
 ---
 title: 'Analogy and Machine Reasoning'
 date: 2026-03-29
+description: "Gentner's structure-mapping theory, Duncker's radiation problem, case-based reasoning and Copycat show analogy as mapping relations rather than surfaces."
 permalink: /nature/291-analogy-and-machine-reasoning/
 chapter: 15
 chapter_title: 'Intelligence and Artificial Intelligence'

@@ -1,14 +1,14 @@
 ---
 title: 'Why Is There No Center of the Universe?'
 date: 2025-07-24
+description: "A stretched elastic line, balloon dots and raisin bread show why every galaxy sees the same recession, so the universe has no centre to find."
 permalink: /nature/043-why-is-there-no-center-of-the-universe/
 chapter: 3
 chapter_title: 'Cosmos and Origins'
 order: 43
 tags:
-   - universe
-   - expansion
    - cosmology
+   - expansion
    - geometry
 ---
 

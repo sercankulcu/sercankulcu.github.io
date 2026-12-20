@@ -1,6 +1,7 @@
 ---
 title: 'Feynman Diagrams: Drawing Particle Interactions'
 date: 2025-07-17
+description: "Feynman diagrams are explained as terms in a calculation rather than films of events, with a careful look at virtual particles and the electron's magnetism."
 permalink: /nature/036-feynman-diagrams-drawing-particle-interactions/
 chapter: 3
 chapter_title: 'Cosmos and Origins'

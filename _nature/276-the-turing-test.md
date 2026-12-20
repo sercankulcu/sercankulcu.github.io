@@ -1,6 +1,7 @@
 ---
 title: 'The Turing Test'
 date: 2026-03-14
+description: "Turing's imitation game turned a vague question into a behavioural test, but deception, the Chinese Room, Blockhead and fluent chatbots expose its limits."
 permalink: /nature/276-the-turing-test/
 chapter: 15
 chapter_title: 'Intelligence and Artificial Intelligence'

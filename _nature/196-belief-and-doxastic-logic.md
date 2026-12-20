@@ -1,6 +1,7 @@
 ---
 title: 'Belief and Doxastic Logic'
 date: 2025-12-24
+description: "Belief, unlike knowledge, can be false, so doxastic logic is explained through KD45, Moore's sentence, the lottery paradox, AGM revision and other minds."
 permalink: /nature/196-belief-and-doxastic-logic/
 chapter: 11
 chapter_title: 'Logic and Reasoning'
@@ -9,7 +10,7 @@ tags:
    - belief
    - logic
    - epistemic-logic
-   - agents
+   - agency
    - reasoning
 ---
 

@@ -1,6 +1,7 @@
 ---
 title: 'Could Space, Time, and Gravity Be Emergent?'
 date: 2025-09-24
+description: "Black-hole entropy, Jacobson's derivation, holography and entanglement hint that spacetime and gravity may emerge from something deeper, but nothing is settled."
 permalink: /nature/105-could-space-time-and-gravity-be-emergent/
 chapter: 6
 chapter_title: 'Reductionism, Emergence, and Complexity'

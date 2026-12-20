@@ -1,6 +1,7 @@
 ---
 title: 'Is Meaning Intrinsic or Assigned?'
 date: 2025-11-02
+description: "Saussure's arbitrary signs, Peirce's indices, the genetic code, teleosemantics and Grice's account of intention suggest that meaning has several origins."
 permalink: /nature/144-is-meaning-intrinsic-or-assigned/
 chapter: 8
 chapter_title: 'Information and Representation'

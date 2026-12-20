@@ -1,6 +1,7 @@
 ---
 title: 'Machine Learning'
 date: 2026-03-23
+description: "Loss functions, gradient descent, overfitting, inductive bias and distribution shift show that machine learning's real goal is generalising to unseen data."
 permalink: /nature/285-machine-learning/
 chapter: 15
 chapter_title: 'Intelligence and Artificial Intelligence'

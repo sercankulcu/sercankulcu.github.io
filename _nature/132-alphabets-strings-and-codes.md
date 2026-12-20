@@ -1,6 +1,7 @@
 ---
 title: 'Alphabets, Strings, and Codes'
 date: 2025-10-21
+description: "From Morse and ASCII to UTF-8 and Huffman coding, alphabets, strings and codes are defined, and a Turkish ü example shows that bytes cannot name their own code."
 permalink: /nature/132-alphabets-strings-and-codes/
 chapter: 8
 chapter_title: 'Information and Representation'

@@ -1,6 +1,7 @@
 ---
 title: 'Bits and Binary Representation'
 date: 2025-10-24
+description: "Bits are realised as physical differences, and bytes, hexadecimal, two's complement and floating point show both the power and the limits of base two."
 permalink: /nature/135-bits-and-binary-representation/
 chapter: 8
 chapter_title: 'Information and Representation'

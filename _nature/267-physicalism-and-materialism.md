@@ -1,6 +1,7 @@
 ---
 title: 'Physicalism and Materialism'
 date: 2026-03-05
+description: "Identity theory, supervenience, Kim's exclusion problem and replies to Mary show physicalism's strength in continuity and its burden in consciousness."
 permalink: /nature/267-physicalism-and-materialism/
 chapter: 14
 chapter_title: 'Brain, Mind, and Self'

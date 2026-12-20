@@ -1,6 +1,7 @@
 ---
 title: 'Human, Animal, and Machine Intelligence'
 date: 2026-03-10
+description: "Betty the crow, octopus arms, bee dances, AlphaGo and catastrophic forgetting support treating intelligence as a profile of abilities rather than a ladder."
 permalink: /nature/272-human-animal-and-machine-intelligence/
 chapter: 15
 chapter_title: 'Intelligence and Artificial Intelligence'

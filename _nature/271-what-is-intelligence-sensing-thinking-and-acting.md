@@ -1,6 +1,7 @@
 ---
 title: 'What Is Intelligence? Sensing, Thinking, and Acting'
 date: 2026-03-09
+description: "Intelligence is framed as a closed loop of sensing, thinking and acting toward goals, using Legg and Hutter, search, learning, the g factor and No Free Lunch."
 permalink: /nature/271-what-is-intelligence-sensing-thinking-and-acting/
 chapter: 15
 chapter_title: 'Intelligence and Artificial Intelligence'
@@ -9,7 +10,7 @@ tags:
    - intelligence
    - cognition
    - evolution
-   - agents
+   - agency
    - artificial-intelligence
 ---
 

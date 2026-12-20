@@ -1,6 +1,7 @@
 ---
 title: 'Self-Assembly'
 date: 2025-12-05
+description: "Snowflakes, lipid bilayers, Anfinsen's refolding enzyme, reassembling viruses and DNA origami show order arising from local interactions without a builder."
 permalink: /nature/177-self-assembly/
 chapter: 10
 chapter_title: 'Self-Reference, Self-Representation, and Life'

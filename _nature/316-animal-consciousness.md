@@ -1,6 +1,7 @@
 ---
 title: 'Animal Consciousness'
 date: 2026-04-23
+description: "Hermit crabs, trout given morphine, scrub jays, octopus arms and playful bumblebees show how sentience is inferred when several kinds of evidence agree."
 permalink: /nature/316-animal-consciousness/
 chapter: 16
 chapter_title: 'Consciousness'

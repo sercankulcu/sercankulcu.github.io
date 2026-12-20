@@ -1,6 +1,7 @@
 ---
 title: 'Integrated Information Theory'
 date: 2026-04-20
+description: "Tononi's axioms and Phi tie experience to intrinsic causal integration, explaining the cerebellum case but facing panpsychist implications and hard tests."
 permalink: /nature/313-integrated-information-theory/
 chapter: 16
 chapter_title: 'Consciousness'

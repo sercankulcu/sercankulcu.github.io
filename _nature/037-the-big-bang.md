@@ -1,6 +1,7 @@
 ---
 title: 'The Big Bang'
 date: 2025-07-18
+description: "Not an explosion at one point, the Big Bang model describes a hot, dense universe that expands and cools, backed by redshift, light elements and relic light."
 permalink: /nature/037-the-big-bang/
 chapter: 3
 chapter_title: 'Cosmos and Origins'

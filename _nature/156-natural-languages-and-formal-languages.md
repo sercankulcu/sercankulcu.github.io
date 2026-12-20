@@ -1,6 +1,7 @@
 ---
 title: 'Natural Languages and Formal Languages'
 date: 2025-11-14
+description: "Natural languages grow and lean on listeners, while formal ones are designed and explicit, a contrast traced through Backus-Naur Form and the Chomsky hierarchy."
 permalink: /nature/156-natural-languages-and-formal-languages/
 chapter: 9
 chapter_title: 'Language, Syntax, and Meaning'

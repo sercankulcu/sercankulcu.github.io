@@ -1,6 +1,7 @@
 ---
 title: 'Number Theory'
 date: 2026-01-03
+description: "Primes, Euclid's proofs, modular arithmetic and RSA, Fermat's Last Theorem and open conjectures show why arithmetic is rich enough to describe itself."
 permalink: /nature/206-number-theory/
 chapter: 12
 chapter_title: 'Formal Systems, Metalogic, and Gödel'

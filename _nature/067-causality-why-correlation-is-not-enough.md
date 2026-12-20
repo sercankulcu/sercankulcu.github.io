@@ -1,6 +1,7 @@
 ---
 title: 'Causality: Why Correlation Is Not Enough'
 date: 2025-08-17
+description: "Confounders, reverse causation, Hill's criteria, randomized trials, Pearl's causal graphs and natural experiments show how to move from correlation to cause."
 permalink: /nature/067-causality-why-correlation-is-not-enough/
 chapter: 4
 chapter_title: 'Knowing and the Philosophy of Science'

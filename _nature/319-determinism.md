@@ -1,6 +1,7 @@
 ---
 title: 'Determinism'
 date: 2026-04-26
+description: "Lorenz's chaos, Laplace's demon, quantum interpretations and the Consequence Argument separate determinism from predictability, fatalism and lack of control."
 permalink: /nature/319-determinism/
 chapter: 17
 chapter_title: 'Free Will, Agency, and Purpose'

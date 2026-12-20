@@ -1,6 +1,7 @@
 ---
 title: 'Cosmic Inflation'
 date: 2025-07-22
+description: "Inflation is explained as a fix for the horizon, flatness and monopole problems, with quantum seeds of galaxies, the BICEP2 episode and open questions."
 permalink: /nature/041-cosmic-inflation/
 chapter: 3
 chapter_title: 'Cosmos and Origins'
@@ -9,7 +10,6 @@ tags:
    - inflation
    - early-universe
    - cosmology
-   - universe
 ---
 
 Cosmic inflation is one of the most influential ideas in modern cosmology. It proposes that the very early universe went through a brief period of extremely rapid, accelerating expansion, before the hot Big Bang phase began. The idea was not invented just to make the universe bigger. It was proposed because the standard hot Big Bang picture left several puzzles unexplained, and inflation offered one mechanism that dealt with all of them at once.

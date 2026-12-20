@@ -1,6 +1,7 @@
 ---
 title: 'Message, Medium, and Media Player'
 date: 2025-10-29
+description: "Records, MP3 files, radio and ribosomes show three roles, message, medium and player, with McLuhan's view of media and the problem of digital preservation."
 permalink: /nature/140-message-medium-and-media-player/
 chapter: 8
 chapter_title: 'Information and Representation'

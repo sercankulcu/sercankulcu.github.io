@@ -1,6 +1,7 @@
 ---
 title: 'Access and Phenomenal Consciousness'
 date: 2026-04-13
+description: "Block's split between access and phenomenal consciousness, the overflow debate and no-report studies are read mainly as a rule of method for judging theories."
 permalink: /nature/306-access-and-phenomenal-consciousness/
 chapter: 16
 chapter_title: 'Consciousness'

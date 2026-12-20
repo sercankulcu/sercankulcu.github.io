@@ -1,6 +1,7 @@
 ---
 title: 'Faith, Evidence, and Revelation'
 date: 2025-09-01
+description: "Four meanings of faith, the Shroud of Turin, Clifford against James and the Great Disappointment of 1844 suggest the real divide is whether a belief can fail."
 permalink: /nature/082-faith-evidence-and-revelation/
 chapter: 5
 chapter_title: 'Science, Religion, Mysticism, and Wonder'

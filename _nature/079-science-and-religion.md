@@ -1,6 +1,7 @@
 ---
 title: 'Science and Religion'
 date: 2025-08-29
+description: "Barbour's four models of conflict, independence, dialogue and integration frame a look at Galileo, Gould's magisteria, prayer studies and the God of the gaps."
 permalink: /nature/079-science-and-religion/
 chapter: 5
 chapter_title: 'Science, Religion, Mysticism, and Wonder'

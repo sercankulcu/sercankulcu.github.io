@@ -1,6 +1,7 @@
 ---
 title: 'Matter and Energy: What Is the Universe Made Of?'
 date: 2025-07-12
+description: "Matter is traced down to quantum fields, energy is shown to be a conserved property, not a substance, and dark matter and dark energy enter the inventory."
 permalink: /nature/031-matter-and-energy-what-is-the-universe-made-of/
 chapter: 3
 chapter_title: 'Cosmos and Origins'

@@ -1,6 +1,7 @@
 ---
 title: 'Can Mathematics Be Mechanized?'
 date: 2026-01-04
+description: "From Leibniz's calculemus to Hilbert's decision problem, the dream of mechanical mathematics meets Gödel, Church and Turing, while proof assistants thrive."
 permalink: /nature/207-can-mathematics-be-mechanized/
 chapter: 12
 chapter_title: 'Formal Systems, Metalogic, and Gödel'

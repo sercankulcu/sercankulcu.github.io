@@ -1,6 +1,7 @@
 ---
 title: 'Expert Systems'
 date: 2026-03-21
+description: "DENDRAL, MYCIN and XCON show rule-based expert systems capturing specialist knowledge and explaining themselves, then failing on brittleness and upkeep."
 permalink: /nature/283-expert-systems/
 chapter: 15
 chapter_title: 'Intelligence and Artificial Intelligence'

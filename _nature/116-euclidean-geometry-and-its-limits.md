@@ -1,6 +1,7 @@
 ---
 title: 'Euclidean Geometry and Its Limits'
 date: 2025-10-05
+description: "Euclid's geometry met two limits: curvature, through Lobachevsky, Bolyai, Riemann and Einstein, and roughness, through Weierstrass, Peano and Hausdorff."
 permalink: /nature/116-euclidean-geometry-and-its-limits/
 chapter: 7
 chapter_title: 'Chaos, Fractals, and Recursion'

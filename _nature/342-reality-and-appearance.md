@@ -1,6 +1,7 @@
 ---
 title: 'Reality and Appearance'
 date: 2026-05-19
+description: "Direct and indirect realism, illusions, the dress photo, Locke's qualities and Kant's phenomena present appearances as part of reality, not noise."
 permalink: /nature/342-reality-and-appearance/
 chapter: 19
 chapter_title: 'Reality and the Final Questions'

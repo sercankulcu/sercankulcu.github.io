@@ -1,6 +1,7 @@
 ---
 title: 'Iterated Function Systems'
 date: 2025-10-09
+description: "A few shrinking maps applied again and again draw the Sierpiński triangle and Barnsley's fern, through Hutchinson's operator and the chaos game."
 permalink: /nature/120-iterated-function-systems/
 chapter: 7
 chapter_title: 'Chaos, Fractals, and Recursion'

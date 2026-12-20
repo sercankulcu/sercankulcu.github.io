@@ -1,6 +1,7 @@
 ---
 title: 'Dualism'
 date: 2026-03-04
+description: "Descartes' arguments, Elisabeth's interaction problem, property dualism and evidence from brain damage test the old claim that the mind is not matter."
 permalink: /nature/266-dualism/
 chapter: 14
 chapter_title: 'Brain, Mind, and Self'

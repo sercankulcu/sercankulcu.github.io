@@ -1,6 +1,7 @@
 ---
 title: 'Probability, Bayesian Reasoning, and Uncertainty'
 date: 2026-05-16
+description: "Conditional probability, Bayes' theorem, a medical test in natural frequencies, the prosecutor's fallacy and scoring rules show how belief should change."
 permalink: /nature/339-probability-bayesian-reasoning-and-uncertainty/
 chapter: 18
 chapter_title: 'Belief, Patterns, and Uncertainty'

@@ -1,6 +1,7 @@
 ---
 title: "Gödel's First Incompleteness Theorem"
 date: 2026-01-15
+description: "Gödel's first incompleteness theorem is stated with its hypotheses, sketched through the diagonal sentence and illustrated by Goodstein's theorem."
 permalink: /nature/218-godels-first-incompleteness-theorem/
 chapter: 12
 chapter_title: 'Formal Systems, Metalogic, and Gödel'

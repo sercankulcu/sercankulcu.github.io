@@ -1,6 +1,7 @@
 ---
 title: 'Determinism Is Not Predictability'
 date: 2025-09-28
+description: "Laplace's demon, Lyapunov exponents, prediction horizons, a roulette-timing computer and biased coin tosses show that a lawful world need not be foreseeable."
 permalink: /nature/109-determinism-is-not-predictability/
 chapter: 7
 chapter_title: 'Chaos, Fractals, and Recursion'
