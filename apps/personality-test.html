@@ -471,6 +471,9 @@ html[data-theme="dark"] .personality-btn.primary {
   line-height: 1.55;
 }
 
+.personality-share-note { margin: 6px 0 0; text-align: center; font-size: .82rem; }
+.personality-share-note:empty { display: none; }
+
 .personality-actions {
   display: flex;
   justify-content: center;
@@ -726,16 +729,11 @@ html[data-theme="dark"] .personality-btn.primary {
 
         <button
           class="personality-btn"
-          id="personality-copy-btn"
-          type="button"
-        ></button>
-
-        <button
-          class="personality-btn"
           id="personality-share-btn"
           type="button"
         ></button>
       </div>
+      <p class="personality-share-note" id="personality-share-note" role="status" aria-live="polite"></p>
     </div>
   </section>
 </div>
@@ -753,7 +751,7 @@ html[data-theme="dark"] .personality-btn.primary {
       <li data-pt-t="help1" data-i18n="help1">Press Start Test. There are five rounds, one for each personality dimension.</li>
       <li data-pt-t="help2" data-i18n="help2">In each round, tap the 6 words that do not describe you to remove them. Tap a removed word again to bring it back.</li>
       <li data-pt-t="help3" data-i18n="help3">When exactly 6 words are removed, press Next Dimension.</li>
-      <li data-pt-t="help4" data-i18n="help4">After the fifth round you get a five-dimension profile that you can copy or share.</li>
+      <li data-pt-t="help4" data-i18n="help4">After the fifth round you get a five-dimension profile; Share result sends it to a friend or copies it.</li>
     </ol>
     <h3 data-pt-t="helpNote" data-i18n="helpNote">Note</h3>
     <p data-pt-t="note" data-i18n="note">A word game for self-reflection, not a validated psychological test.</p>
@@ -768,6 +766,7 @@ html[data-theme="dark"] .personality-btn.primary {
 ></div>
 
 <script src="/assets/js/tool-i18n.js?v=2"></script>
+<script src="/assets/js/game-share.js"></script>
 <script>
 (() => {
   "use strict";
@@ -1091,7 +1090,7 @@ catch { const mem = new Map(); store = {
       copy:
         "Copy Result",
       share:
-        "Share",
+        "Share result",
       copied:
         "Result copied",
       copyFail:
@@ -1104,7 +1103,7 @@ catch { const mem = new Map(); store = {
       help1: "Press Start Test. There are five rounds, one for each personality dimension.",
       help2: "In each round, tap the 6 words that do not describe you to remove them. Tap a removed word again to bring it back.",
       help3: "When exactly 6 words are removed, press Next Dimension.",
-      help4: "After the fifth round you get a five-dimension profile that you can copy or share.",
+      help4: "After the fifth round you get a five-dimension profile; Share result sends it to a friend or copies it.",
       helpNote: "Note",
       summaryStart:
         "Overall, your profile suggests that you tend to be ",
@@ -1141,7 +1140,7 @@ catch { const mem = new Map(); store = {
       copy:
         "Sonucu Kopyala",
       share:
-        "Paylaş",
+        "Sonucu paylaş",
       copied:
         "Sonuç kopyalandı",
       copyFail:
@@ -1154,7 +1153,7 @@ catch { const mem = new Map(); store = {
       help1: "Teste Başla düğmesine bas. Test beş bölümden oluşur; her bölüm bir kişilik boyutuyla ilgilidir.",
       help2: "Her bölümde seni tanımlamayan 6 kelimeye dokunarak onları ele. Elediğin bir kelimeye yeniden dokunursan geri gelir.",
       help3: "Tam 6 kelime elendiğinde Sonraki Boyut düğmesine bas.",
-      help4: "Beşinci bölümün sonunda kopyalayabileceğin veya paylaşabileceğin beş boyutlu bir profil görürsün.",
+      help4: "Beşinci bölümün sonunda beş boyutlu bir profil görürsün; Sonucu paylaş ile onu bir arkadaşına gönderebilir ya da kopyalayabilirsin.",
       helpNote: "Not",
       summaryStart:
         "Profiline göre genel olarak ",
@@ -1693,10 +1692,6 @@ catch { const mem = new Map(); store = {
       .textContent =
         t.again;
 
-    byId("personality-copy-btn")
-      .textContent =
-        t.copy;
-
     byId("personality-share-btn")
       .textContent =
         t.share;
@@ -1775,30 +1770,10 @@ catch { const mem = new Map(); store = {
     });
   }
 
-  async function shareResult() {
-    if (
-      navigator.share
-    ) {
-      try {
-        await navigator.share({
-          title:
-            UI[lang].result,
-          text:
-            resultText()
-        });
-
-        return;
-      } catch (error) {
-        if (
-          error.name ===
-          "AbortError"
-        ) {
-          return;
-        }
-      }
-    }
-
-    copyResult();
+  /* phone share sheet, or on computers the menu in /assets/js/game-share.js (copy is in it) */
+  function shareResult() {
+    if (!window.GameShare) { copyResult(); return; }
+    GameShare.share(resultText(), byId("personality-share-note"), { copied: UI[lang].copied, failed: UI[lang].copyFail });
   }
 
   byId("personality-start-btn")
@@ -1820,12 +1795,6 @@ catch { const mem = new Map(); store = {
         wordCache = [];
         startTest();
       }
-    );
-
-  byId("personality-copy-btn")
-    .addEventListener(
-      "click",
-      copyResult
     );
 
   byId("personality-share-btn")

@@ -125,10 +125,22 @@
     var L = LABELS[lang()];
     var url = link();
     var bare = text.split(url).join("").replace(/\s+$/, "");
+    /* X counts 280 characters with the link (23): long texts (a tarot reading) are cut
+       at a line break so the post still fits */
+    var forX = bare;
+    if (forX.length > 240) {
+      var cut = "", lines = forX.split("\n");
+      for (var li = 0; li < lines.length; li++) {
+        var next = cut ? cut + "\n" + lines[li] : lines[li];
+        if (next.length > 236) break;
+        cut = next;
+      }
+      forX = (cut || forX.slice(0, 236)).replace(/\s+$/, "") + " …";
+    }
     var enc = encodeURIComponent;
     var targets = [
       /* X web intent (docs.x.com): text and url as separate parameters; the card comes from url */
-      { name: "X", color: "#000000", icon: "x", href: "https://x.com/intent/tweet?text=" + enc(bare) + "&url=" + enc(url) },
+      { name: "X", color: "#000000", icon: "x", href: "https://x.com/intent/tweet?text=" + enc(forX) + "&url=" + enc(url) },
       /* api.whatsapp.com, not wa.me: the wa.me redirect turns newer emoji (🪙, 🧩…) into "�" */
       { name: "WhatsApp", color: "#25D366", icon: "whatsapp", href: "https://api.whatsapp.com/send?text=" + enc(text) },
       /* Facebook and LinkedIn take only the link and build the card from the page's og: tags;
