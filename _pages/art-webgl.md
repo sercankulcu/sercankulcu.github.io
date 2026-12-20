@@ -1,5 +1,6 @@
 ---
 layout: archive
+og_image: https://sercankulcu.github.io/images/og/art-webgl.jpg
 title: "WebGL studies"
 seo_title: "WebGL Studies · Generative Art in the Browser"
 description: "A second set of browser artworks, made with three.js and drawn at full resolution with physically based rendering."
@@ -16,19 +17,19 @@ They run through one day, from sunrise to two in the morning.
 <div class="art-grid">
 
   <a class="art-card" href="/art/webgl/turbines-in-the-fog/">
-    <img src="/images/art/webgl/turbines-in-the-fog.webp" alt="A white wind turbine on a grassy ridge at sunrise above a sea of fog, with more turbines rising out of the fog on far ridges, rendered in 3D" loading="lazy" width="960" height="540">
+    <img src="/images/art/webgl/turbines-in-the-fog.webp" alt="A white wind turbine on a grassy ridge at sunrise above a sea of fog, with more turbines rising out of the fog on far ridges, rendered in 3D" fetchpriority="high" width="960" height="540">
     <span class="art-title">Turbines in the Fog</span>
     <span class="art-meta">A highland ridge at sunrise: a white turbine turning close by, its twisted blades catching the low sun, a sea of fog drifting in the valleys and more turbines rising out of it on the far ridges, birds crossing and pasture bells below · three.js · 48 s loop</span>
   </a>
 
   <a class="art-card" href="/art/webgl/tea-terraces/">
-    <img src="/images/art/webgl/tea-terraces.webp" alt="Rows of tea bushes on terraced hills with mist in the valley at dawn, rendered in 3D" loading="lazy" width="960" height="540">
+    <img src="/images/art/webgl/tea-terraces.webp" alt="Rows of tea bushes on terraced hills with mist in the valley at dawn, rendered in 3D" width="960" height="540">
     <span class="art-title">Tea Terraces</span>
     <span class="art-meta">Tea terraces in Rize at dawn: thousands of clipped bushes following the contours into stream gullies, white farmhouses on the far slope, an old alder framing the view, mist breathing in the valley and ridge after ridge fading into blue haze as the first sun turns the rows gold · three.js · 48 s loop</span>
   </a>
 
   <a class="art-card" href="/art/webgl/misty-forest/">
-    <img src="/images/art/webgl/misty-forest.webp" alt="Sunbeams through mist in a spruce and beech forest with ferns and a fallen log, rendered in 3D" loading="lazy" width="960" height="540">
+    <img src="/images/art/webgl/misty-forest.webp" alt="Sunbeams through mist in a spruce and beech forest with ferns and a fallen log, rendered in 3D" width="960" height="540">
     <span class="art-title">Misty Forest</span>
     <span class="art-meta">A path into a misty spruce and beech forest at dawn: low sun breaking through the canopy in slow shafts of light, mist drifting between the trunks, ferns and a mossy fallen log · three.js · 48 s loop</span>
   </a>

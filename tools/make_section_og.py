@@ -120,6 +120,30 @@ p{margin:24px 0 0;font-size:31px;line-height:1.35;color:%(SOFT)s}
 <div class="ph"><img src="data:image/jpeg;base64,%(photo)s" alt=""></div></div></body></html>'''
 
 
+# Art ve WebGL: sağda sahnelerin kendisinden altı karelik bir ızgara
+GALLERY_TEXT = {
+    'art': ('Art', 'Pixel scenes drawn in the browser, one day at a time', 'images/art',
+            ['silent-pier', 'night-train', 'tea-garden', 'defragmenting', 'lighthouse-in-the-storm', 'cup-of-coffee']),
+    'art-webgl': ('WebGL Studies', 'Light, glass and fog rendered in three.js', 'images/art/webgl',
+                  ['turbines-in-the-fog', 'harbour-at-night', 'misty-forest', 'library-at-night', 'jellyfish', 'morning-tea']),
+}
+
+GALLERY = '''<!doctype html><html><head><meta charset="utf-8"><style>
+html,body{margin:0;width:1200px;height:630px;background:#fff;font-family:"Segoe UI",Arial,sans-serif}
+.c{position:relative;width:1200px;height:630px;overflow:hidden}
+.bar{position:absolute;left:0;top:0;width:1200px;height:14px;background:linear-gradient(90deg,%(B)s 0 25%%,%(R)s 25%% 50%%,%(G)s 50%% 75%%,%(P)s 75%%)}
+.t{position:absolute;left:64px;top:170px;width:440px}
+h1{margin:0;font:700 80px/1.05 Georgia,serif;color:%(INK)s;letter-spacing:-1px}
+p{margin:22px 0 0;font-size:30px;line-height:1.3;color:%(SOFT)s}
+.by{position:absolute;left:64px;bottom:60px;font-size:24px;font-weight:600;color:%(INK)s}
+.by span{color:%(SOFT)s;font-weight:400}
+.g{position:absolute;right:48px;top:52px;display:grid;grid-template-columns:300px 300px;gap:12px}
+.g img{width:300px;height:169px;object-fit:cover;border-radius:6px;display:block}
+</style></head><body><div class="c"><div class="bar"></div>
+<div class="t"><h1>%(title)s</h1><p>%(sub)s</p></div><div class="by">Sercan Külcü <span>· Point Zero</span></div>
+<div class="g">%(imgs)s</div></div></body></html>'''
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     import base64
@@ -129,6 +153,14 @@ def main():
         pg = b.new_page(viewport={'width': 1200, 'height': 630})
         for k, (t, s) in TEXT.items():
             pg.set_content(PAGE % dict(B=B, R=R, G=G, P=P, INK=INK, SOFT=SOFT, title=t, sub=s, motif=MOTIF[k]))
+            out = os.path.join(OUT, k + '.jpg')
+            pg.screenshot(path=out, type='jpeg', quality=86)
+            print(out, os.path.getsize(out) // 1024, 'KB')
+        root = os.path.dirname(HERE)
+        for k, (t, s, folder, names) in GALLERY_TEXT.items():
+            imgs = ''.join('<img src="data:image/webp;base64,%s" alt="">' % base64.b64encode(open(os.path.join(root, folder, n + '.webp'), 'rb').read()).decode() for n in names)
+            pg.set_content(GALLERY % dict(B=B, R=R, G=G, P=P, INK=INK, SOFT=SOFT, title=t, sub=s, imgs=imgs))
+            pg.wait_for_timeout(300)
             out = os.path.join(OUT, k + '.jpg')
             pg.screenshot(path=out, type='jpeg', quality=86)
             print(out, os.path.getsize(out) // 1024, 'KB')

@@ -1,5 +1,6 @@
 ---
 layout: archive
+og_image: https://sercankulcu.github.io/images/og/art.jpg
 title: "Art"
 seo_title: "Pixel Art Scenes Drawn in the Browser · Sercan Külcü"
 description: "Small looping scenes drawn pixel by pixel in the browser by hand-written software rasterisers: weather, light and places where nothing arrives."
@@ -16,24 +17,26 @@ Within each group the scenes run through one day, from first light to four in th
 There is also a separate set of [WebGL studies](/art/webgl/) made with three.js, where those rules are set aside.
 
 
-## Outside
+<nav class="collection-years" aria-label="Groups"><a href="#outside">Outside</a> · <a href="#rooms">Rooms</a> · <a href="#machines">Machines</a> · <a href="#still-lifes">Still lifes</a> · <a href="#cars">Cars</a> · <a href="#underwater">Underwater</a></nav>
+
+<h2 class="collection-year" id="outside">Outside <span class="collection-year__count">12</span></h2>
 
 <div class="art-grid">
 
   <a class="art-card" href="/art/silent-pier/">
-    <img src="/images/art/silent-pier.webp" alt="A foggy Black Sea pier with a moored fishing boat, drawn in pixels" loading="lazy" width="960" height="540">
+    <img src="/images/art/silent-pier.webp" alt="A foggy Black Sea pier with a moored fishing boat, drawn in pixels" fetchpriority="high" width="960" height="540">
     <span class="art-title">Silent Pier</span>
     <span class="art-meta">A foggy morning on a Black Sea pier, walked end to end · 41 colours · 48 s loop</span>
   </a>
 
   <a class="art-card" href="/art/park-guell/">
-    <img src="/images/art/park-guell.webp" alt="Gaudí's mosaic bench at Park Güell above Barcelona, drawn in pixels" loading="lazy" width="960" height="540">
+    <img src="/images/art/park-guell.webp" alt="Gaudí's mosaic bench at Park Güell above Barcelona, drawn in pixels" width="960" height="540">
     <span class="art-title">Park Güell</span>
     <span class="art-meta">Gaudí's bench above Barcelona, rebuilt from a photograph: trencadís laid as thousands of flat shards · 56 colours · 48 s loop</span>
   </a>
 
   <a class="art-card" href="/art/tea-garden/">
-    <img src="/images/art/tea-garden.webp" alt="An empty seaside tea garden in the rain with a striped awning, a brass samovar and tipped chairs, drawn in pixels" loading="lazy" width="960" height="540">
+    <img src="/images/art/tea-garden.webp" alt="An empty seaside tea garden in the rain with a striped awning, a brass samovar and tipped chairs, drawn in pixels" width="960" height="540">
     <span class="art-title">Tea Garden in the Rain</span>
     <span class="art-meta">An empty tea garden above the sea in the rain: a striped awning dripping over a brass samovar, tipped chairs, and an island fading into the haze · 44 colours · 48 s loop</span>
   </a>
@@ -94,7 +97,7 @@ There is also a separate set of [WebGL studies](/art/webgl/) made with three.js,
 
 </div>
 
-## Rooms
+<h2 class="collection-year" id="rooms">Rooms <span class="collection-year__count">4</span></h2>
 
 <div class="art-grid">
 
@@ -124,7 +127,7 @@ There is also a separate set of [WebGL studies](/art/webgl/) made with three.js,
 
 </div>
 
-## Machines
+<h2 class="collection-year" id="machines">Machines <span class="collection-year__count">7</span></h2>
 
 <div class="art-grid">
 
@@ -172,7 +175,7 @@ There is also a separate set of [WebGL studies](/art/webgl/) made with three.js,
 
 </div>
 
-## Still lifes
+<h2 class="collection-year" id="still-lifes">Still lifes <span class="collection-year__count">3</span></h2>
 
 <div class="art-grid">
 
@@ -196,7 +199,7 @@ There is also a separate set of [WebGL studies](/art/webgl/) made with three.js,
 
 </div>
 
-## Cars
+<h2 class="collection-year" id="cars">Cars <span class="collection-year__count">5</span></h2>
 
 <div class="art-grid">
 
@@ -232,7 +235,7 @@ There is also a separate set of [WebGL studies](/art/webgl/) made with three.js,
 
 </div>
 
-## Underwater
+<h2 class="collection-year" id="underwater">Underwater <span class="collection-year__count">2</span></h2>
 
 <div class="art-grid">
 
