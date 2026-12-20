@@ -3,6 +3,7 @@ layout: archive
 permalink: /game/tr/
 title: "Oyunlar"
 lang: tr
+og_image: https://sercankulcu.github.io/images/og/games-tr.jpg
 seo_title: "Ücretsiz Online Oyunlar · Kelime, Bulmaca ve Bilgi Yarışması"
 description: "Beş Harf, Mayın Tarlası, Sudoku, Bağlantılar, bilgi yarışmaları ve arcade oyunları. Ücretsiz, üyeliksiz, tarayıcıda oynanır."
 author_profile: true
@@ -14,7 +15,9 @@ hreflang: {en: "/games/", tr: "/game/tr/"}
 <p class="apps-intro">Tarayıcıda oynanan 41 ücretsiz oyun: kelime oyunları, bulmacalar, bilgi yarışmaları ve arcade.
 İndirme ve üyelik gerekmez. <a href="/games/" hreflang="en" lang="en">English</a></p>
 
-<h2 class="apps-group">🎮 Arcade ve aksiyon</h2>
+<nav class="collection-years" aria-label="Gruplar"><a href="#g-arcade">Arcade ve aksiyon</a> · <a href="#g-puzzle">Bulmaca ve mantık</a> · <a href="#g-word-game">Kelime oyunları</a> · <a href="#g-quiz">Bilgi yarışması ve zekâ</a> · <a href="#g-casual">Klasik ve gündelik</a></nav>
+
+<h2 class="apps-group" id="g-arcade"><span aria-hidden="true">🎮</span> Arcade ve aksiyon <span class="collection-year__count">6</span></h2>
 <div class="apps-grid" style="--tint:#c0392b;--tint-bg:#c0392b26;--tint-bg-dark:#c0392b3d;--tint-line:#c0392b4d">
 <a class="app-card" href="/game/tr/araba-yarisi/"><span class="app-head"><span class="app-ico" aria-hidden="true">🏎️</span>Araba Yarışı</span><span class="app-desc">Trafikten kaçın, kıl payı geçişlerle kombo yapın.</span></a>
 <a class="app-card" href="/game/tr/basketbol/"><span class="app-head"><span class="app-ico" aria-hidden="true">🏀</span>Basketbol</span><span class="app-desc">Kaydırarak atın; noktalı çizgi atışı gösterir.</span></a>
@@ -23,7 +26,7 @@ hreflang: {en: "/games/", tr: "/game/tr/"}
 <a class="app-card" href="/game/tr/pong/"><span class="app-head"><span class="app-ico" aria-hidden="true">🏓</span>Pong</span><span class="app-desc">Bilgisayara karşı klasik Pong.</span></a>
 <a class="app-card" href="/game/tr/floppy-kus/"><span class="app-head"><span class="app-ico" aria-hidden="true">🐦</span>Floppy Kuş</span><span class="app-desc">Dokunup kanat çırpın, borulardan geçin.</span></a>
 </div>
-<h2 class="apps-group">🧠 Bulmaca ve mantık</h2>
+<h2 class="apps-group" id="g-puzzle"><span aria-hidden="true">🧠</span> Bulmaca ve mantık <span class="collection-year__count">8</span></h2>
 <div class="apps-grid" style="--tint:#2f8a6b;--tint-bg:#2f8a6b26;--tint-bg-dark:#2f8a6b3d;--tint-line:#2f8a6b4d">
 <a class="app-card" href="/game/tr/mayin-tarlasi/"><span class="app-head"><span class="app-ico" aria-hidden="true">💣</span>Mayın Tarlası</span><span class="app-desc">Mayına basmadan bütün kareleri açın.</span></a>
 <a class="app-card" href="/game/tr/sudoku/"><span class="app-head"><span class="app-ico" aria-hidden="true">🔢</span>Sudoku</span><span class="app-desc">Dört seviye; not, ipucu ve geri alma.</span></a>
@@ -34,7 +37,7 @@ hreflang: {en: "/games/", tr: "/game/tr/"}
 <a class="app-card" href="/game/tr/kaydirmali-bulmaca/"><span class="app-head"><span class="app-ico" aria-hidden="true">🔀</span>Kaydırmalı Bulmaca</span><span class="app-desc">Numaralı karoları kaydırıp sıraya dizin.</span></a>
 <a class="app-card" href="/game/tr/amiral-batti/"><span class="app-head"><span class="app-ico" aria-hidden="true">⚓</span>Amiral Battı</span><span class="app-desc">Bilgisayarın filosunu o sizinkini bulmadan batırın.</span></a>
 </div>
-<h2 class="apps-group">🔤 Kelime oyunları</h2>
+<h2 class="apps-group" id="g-word-game"><span aria-hidden="true">🔤</span> Kelime oyunları <span class="collection-year__count">6</span></h2>
 <div class="apps-grid" style="--tint:#1f6fb2;--tint-bg:#1f6fb226;--tint-bg-dark:#1f6fb23d;--tint-line:#1f6fb24d">
 <a class="app-card" href="/game/tr/bes-harf/"><span class="app-head"><span class="app-ico" aria-hidden="true">5️⃣</span>Beş Harf</span><span class="app-desc">Beş harfli kelimeyi altı denemede bulun.</span></a>
 <a class="app-card" href="/game/tr/alti-harf/"><span class="app-head"><span class="app-ico" aria-hidden="true">6️⃣</span>Altı Harf</span><span class="app-desc">Altı harfli kelimeyi altı denemede bulun.</span></a>
@@ -43,7 +46,7 @@ hreflang: {en: "/games/", tr: "/game/tr/"}
 <a class="app-card" href="/game/tr/adam-asmaca/"><span class="app-head"><span class="app-ico" aria-hidden="true">🎯</span>Adam Asmaca</span><span class="app-desc">Altı yanlıştan önce gizli kelimeyi bulun.</span></a>
 <a class="app-card" href="/game/tr/harf-avi/"><span class="app-head"><span class="app-ico" aria-hidden="true">🔡</span>Harf Avı</span><span class="app-desc">Üç dakikada 4×4 tabloda kelime bulun.</span></a>
 </div>
-<h2 class="apps-group">🎓 Bilgi yarışması ve zekâ</h2>
+<h2 class="apps-group" id="g-quiz"><span aria-hidden="true">🎓</span> Bilgi yarışması ve zekâ <span class="collection-year__count">8</span></h2>
 <div class="apps-grid" style="--tint:#e08a00;--tint-bg:#e08a0026;--tint-bg-dark:#e08a003d;--tint-line:#e08a004d">
 <a class="app-card" href="/game/tr/bayrak-quiz/"><span class="app-head"><span class="app-ico" aria-hidden="true">🏳️</span>Bayrak Quiz</span><span class="app-desc">197 ülkenin bayrağını tanıyın.</span></a>
 <a class="app-card" href="/game/tr/matematik-ustasi/"><span class="app-head"><span class="app-ico" aria-hidden="true">➗</span>Matematik Ustası</span><span class="app-desc">İki dakikalık hızlı dört işlem.</span></a>
@@ -54,7 +57,7 @@ hreflang: {en: "/games/", tr: "/game/tr/"}
 <a class="app-card" href="/game/tr/emoji-quiz/"><span class="app-head"><span class="app-ico" aria-hidden="true">🎭</span>Emoji Quiz</span><span class="app-desc">Emojilerden film, ülke ve deyim bulun.</span></a>
 <a class="app-card" href="/game/tr/turkiye-cografya-quiz/"><span class="app-head"><span class="app-ico" aria-hidden="true">🗺️</span>Türkiye Coğrafya Quiz</span><span class="app-desc">Türkiye&#x27;nin illeri, dağları, nehirleri ve tarihi.</span></a>
 </div>
-<h2 class="apps-group">🎲 Klasik ve gündelik</h2>
+<h2 class="apps-group" id="g-casual"><span aria-hidden="true">🎲</span> Klasik ve gündelik <span class="collection-year__count">13</span></h2>
 <div class="apps-grid" style="--tint:#7b3fa0;--tint-bg:#7b3fa026;--tint-bg-dark:#7b3fa03d;--tint-line:#7b3fa04d">
 <a class="app-card" href="/game/tr/yazi-tura/"><span class="app-head"><span class="app-ico" aria-hidden="true">🪙</span>Yazı Tura</span><span class="app-desc">Parayı atın, şansın nasıl işlediğini görün.</span></a>
 <a class="app-card" href="/game/tr/dort-tas/"><span class="app-head"><span class="app-ico" aria-hidden="true">🔴</span>Dört Taş</span><span class="app-desc">Taşları bırakıp dördünü yan yana getirin.</span></a>

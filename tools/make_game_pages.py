@@ -115,8 +115,13 @@ def build():
     import make_related as M  # here, not at the top: make_related imports this module
     import tr_pages as T
     items, out, cards, n = [], [], [], 0
+    nav = []
     for gi, gname, accent, genre, games in GROUPS:
-        out.append('<h2 class="games-group">%s %s</h2>' % (gi, e(gname)))
+        gid = 'g-' + genre.lower().replace(' ', '-')
+        nav.append('<a href="#%s">%s</a>' % (gid, e(gname)))
+        count = len(games) + len(COURSE_GAMES.get(genre, []))
+        # the emoji is decoration; screen readers would read its name before the heading
+        out.append('<h2 class="games-group" id="%s"><span aria-hidden="true">%s</span> %s <span class="collection-year__count">%d</span></h2>' % (gid, gi, e(gname), count))
         out.append('<div class="games-grid" style="%s">' % (A.TINT % ((accent,) * 4)))
         for ico, url, lang, card in games:
             title, excerpt = A.read_meta(url)
@@ -172,6 +177,7 @@ title: "Games"
 seo_title: "Free Browser Games: Puzzles, Turkish Word Games and Quizzes"
 description: %s
 author_profile: true
+og_image: https://sercankulcu.github.io/images/og/games.jpg
 json_ld: %s
 hreflang: {en: "/games/", tr: "/game/tr/"}
 ---
@@ -181,9 +187,11 @@ hreflang: {en: "/games/", tr: "/game/tr/"}
 No download, no sign-up. The word games use Turkish words.
 <a href="/game/tr/" hreflang="tr" lang="tr">Türkçe</a></p>
 
+<nav class="collection-years" aria-label="Groups">%s</nav>
+
 %s
 """ % (json.dumps(desc, ensure_ascii=False), json.dumps(json.dumps(ld, ensure_ascii=False), ensure_ascii=False),
-           HUB_CSS.strip(), n, '\n'.join(out))
+           HUB_CSS.strip(), n, ' · '.join(nav), '\n'.join(out))
     assert '{{' not in hub and '{%' not in hub
     path = os.path.join(REPO, '_pages', 'games.md')
     old = io.open(path, encoding='utf-8').read() if os.path.exists(path) else None

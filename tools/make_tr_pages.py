@@ -455,9 +455,11 @@ dosyalarınız kendi cihazınızda işlenir, hiçbir sunucuya yüklenmez. Üyeli
 %s
 """ % (T.TOOLS_HUB, item_list('Ücretsiz tarayıcı araçları', items), T.TOOLS_HUB, A.HUB_CSS.strip(), n, '\n'.join(out))
 
-    out, n, items = [], 0, []
+    out, n, items, nav = [], 0, [], []
     for (gi, gname, accent, category, games), gtr in zip(G.GROUPS, GAME_GROUPS_TR):
         cards = []
+        gid = 'g-' + category.lower().replace(' ', '-')
+        nav.append('<a href="#%s">%s</a>' % (gid, A.e(gtr)))
         for ico, url, lang, _card in games:
             title, excerpt = A.read_meta(url)
             n += 1
@@ -471,12 +473,13 @@ dosyalarınız kendi cihazınızda işlenir, hiçbir sunucuya yüklenmez. Üyeli
             n += 1
             items.append((url, title_tr))
             cards.append(card(url, ico, title_tr, A.card_text(url, 'tr', desc_tr)))
-        out.append('<h2 class="apps-group">%s %s</h2>\n<div class="apps-grid" style="%s">\n%s\n</div>' % (gi, A.e(gtr), A.TINT % ((accent,) * 4), '\n'.join(cards)))
+        out.append('<h2 class="apps-group" id="%s"><span aria-hidden="true">%s</span> %s <span class="collection-year__count">%d</span></h2>\n<div class="apps-grid" style="%s">\n%s\n</div>' % (gid, gi, A.e(gtr), len(cards), A.TINT % ((accent,) * 4), '\n'.join(cards)))
     games_hub = """---
 layout: archive
 permalink: %s
 title: "Oyunlar"
 lang: tr
+og_image: https://sercankulcu.github.io/images/og/games-tr.jpg
 seo_title: "Ücretsiz Online Oyunlar · Kelime, Bulmaca ve Bilgi Yarışması"
 description: "Beş Harf, Mayın Tarlası, Sudoku, Bağlantılar, bilgi yarışmaları ve arcade oyunları. Ücretsiz, üyeliksiz, tarayıcıda oynanır."
 author_profile: true
@@ -488,8 +491,10 @@ hreflang: {en: "/games/", tr: "%s"}
 <p class="apps-intro">Tarayıcıda oynanan %d ücretsiz oyun: kelime oyunları, bulmacalar, bilgi yarışmaları ve arcade.
 İndirme ve üyelik gerekmez. <a href="/games/" hreflang="en" lang="en">English</a></p>
 
+<nav class="collection-years" aria-label="Gruplar">%s</nav>
+
 %s
-""" % (T.GAMES_HUB, item_list('Ücretsiz tarayıcı oyunları', items), T.GAMES_HUB, A.HUB_CSS.strip(), n, '\n'.join(out))
+""" % (T.GAMES_HUB, item_list('Ücretsiz tarayıcı oyunları', items), T.GAMES_HUB, A.HUB_CSS.strip(), n, ' · '.join(nav), '\n'.join(out))
     for text in (tools_hub, games_hub):
         assert '{{' not in text and '{%' not in text
     write('_pages/araclar.md', tools_hub)

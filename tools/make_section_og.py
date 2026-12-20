@@ -1,7 +1,8 @@
 # -*- coding: utf-8 -*-
 """Bölüm paylaşım görselleri (og:image) — 1200x630 vektör çizim, JPEG olarak images/og/ altına.
 
-    python tools/make_section_og.py
+    python tools/make_section_og.py            # hepsi
+    python tools/make_section_og.py games art  # yalnız bunlar
 
 Her bölüm için solda başlık ve alt başlık, sağda bölüme özgü sade bir vektör motif çizilir.
 Renkler ders görselleriyle aynı dört renk: mavi, kırmızı, yeşil, mor. Playwright + Edge gerekir.
@@ -123,9 +124,14 @@ p{margin:24px 0 0;font-size:31px;line-height:1.35;color:%(SOFT)s}
 # Art ve WebGL: sağda sahnelerin kendisinden altı karelik bir ızgara
 GALLERY_TEXT = {
     'art': ('Art', 'Pixel scenes drawn in the browser, one day at a time', 'images/art',
-            ['silent-pier', 'night-train', 'tea-garden', 'defragmenting', 'lighthouse-in-the-storm', 'cup-of-coffee']),
+            ['silent-pier.webp', 'night-train.webp', 'tea-garden.webp', 'defragmenting.webp', 'lighthouse-in-the-storm.webp', 'cup-of-coffee.webp']),
     'art-webgl': ('WebGL Studies', 'Light, glass and fog rendered in three.js', 'images/art/webgl',
-                  ['turbines-in-the-fog', 'harbour-at-night', 'misty-forest', 'library-at-night', 'jellyfish', 'morning-tea']),
+                  ['turbines-in-the-fog.webp', 'harbour-at-night.webp', 'misty-forest.webp', 'library-at-night.webp', 'jellyfish.webp', 'morning-tea.webp']),
+    # oyun kartlarının kendisinden: images/games/<oyun>.jpg ve Türkçesi images/games/tr/
+    'games': ('Games', 'Free games that play in your browser, no sign-up', 'images/games',
+              ['five-letters.jpg', 'minesweeper.jpg', 'connections.jpg', 'car-race.jpg', 'millionaire.jpg', 'sudoku.jpg']),
+    'games-tr': ('Oyunlar', 'Tarayıcıda oynanan ücretsiz oyunlar, üyelik yok', 'images/games/tr',
+                 ['five-letters.jpg', 'minesweeper.jpg', 'connections.jpg', 'car-race.jpg', 'millionaire.jpg', 'sudoku.jpg']),
 }
 
 GALLERY = '''<!doctype html><html><head><meta charset="utf-8"><style>
@@ -144,7 +150,8 @@ p{margin:22px 0 0;font-size:30px;line-height:1.3;color:%(SOFT)s}
 <div class="g">%(imgs)s</div></div></body></html>'''
 
 
-def main():
+def main(only=()):
+    """only: yalnız bu anahtarlar (ör. art games); boşsa hepsi."""
     os.makedirs(OUT, exist_ok=True)
     import base64
     photo = base64.b64encode(open(os.path.join(os.path.dirname(HERE), 'images', 'profile.jpg'), 'rb').read()).decode()
@@ -152,19 +159,26 @@ def main():
         b = p.chromium.launch(channel='msedge')
         pg = b.new_page(viewport={'width': 1200, 'height': 630})
         for k, (t, s) in TEXT.items():
+            if only and k not in only:
+                continue
             pg.set_content(PAGE % dict(B=B, R=R, G=G, P=P, INK=INK, SOFT=SOFT, title=t, sub=s, motif=MOTIF[k]))
             out = os.path.join(OUT, k + '.jpg')
             pg.screenshot(path=out, type='jpeg', quality=86)
             print(out, os.path.getsize(out) // 1024, 'KB')
         root = os.path.dirname(HERE)
         for k, (t, s, folder, names) in GALLERY_TEXT.items():
-            imgs = ''.join('<img src="data:image/webp;base64,%s" alt="">' % base64.b64encode(open(os.path.join(root, folder, n + '.webp'), 'rb').read()).decode() for n in names)
+            if only and k not in only:
+                continue
+            imgs = ''.join('<img src="data:image/%s;base64,%s" alt="">' % ('webp' if n.endswith('.webp') else 'jpeg', base64.b64encode(open(os.path.join(root, folder, n), 'rb').read()).decode()) for n in names)
             pg.set_content(GALLERY % dict(B=B, R=R, G=G, P=P, INK=INK, SOFT=SOFT, title=t, sub=s, imgs=imgs))
             pg.wait_for_timeout(300)
             out = os.path.join(OUT, k + '.jpg')
             pg.screenshot(path=out, type='jpeg', quality=86)
             print(out, os.path.getsize(out) // 1024, 'KB')
         # ana sayfa: ad, unvan ve profil fotografi
+        if only and 'home' not in only:
+            b.close()
+            return
         pg.set_content(HOME % dict(B=B, R=R, G=G, P=P, INK=INK, SOFT=SOFT, photo=photo))
         pg.wait_for_timeout(300)
         out = os.path.join(OUT, 'home.jpg')
@@ -174,4 +188,5 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    import sys
+    main(tuple(sys.argv[1:]))
