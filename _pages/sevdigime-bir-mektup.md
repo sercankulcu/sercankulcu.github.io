@@ -6,7 +6,7 @@ title: "Sevdiğime Bir Mektup"
 lang: tr
 seo_title: "Sevdiğime Bir Mektup · J. Yorgo Wiestmich"
 description: "J. Yorgo Wiestmich imzalı, hayatın anlamı ve sevgi üzerine Türkçe bir mektup. Metin, çevreyi umursamadan sevgiyi yaşamayı ve dostluğu anlatır."
-author_profile: false
+author_profile: true
 ---
 
 <style>.letter-signature{text-align:right;font-style:italic;margin-top:2em}</style>
