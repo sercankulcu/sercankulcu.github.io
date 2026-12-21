@@ -11,7 +11,7 @@ tags:
   - fame
   - loneliness
   - songwriting
-  - Turkey
+  - turkey
   - politics
   - belonging
   - relationships

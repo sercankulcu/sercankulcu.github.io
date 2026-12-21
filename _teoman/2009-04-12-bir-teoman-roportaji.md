@@ -12,7 +12,7 @@ tags:
   - İnsanlık Halleri
   - politics
   - Kurdish issue
-  - Turkey
+  - turkey
   - fidelity
   - relationships
   - music

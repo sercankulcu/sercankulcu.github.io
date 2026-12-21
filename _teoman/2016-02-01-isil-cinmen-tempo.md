@@ -9,7 +9,7 @@ type: "interview"
 verification: "cross-verified"
 confidence: "high"
 tags:
-  - Turkey
+  - turkey
   - identity
   - belonging
   - irony
