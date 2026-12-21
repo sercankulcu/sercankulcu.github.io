@@ -16,7 +16,7 @@ textbook:
   url: /books/programming-with-c/
 ---
 
-![procedural programming with c](/images/teaching/teaching-procedural-programming-c-thumb.webp){: .align-left width="200" height="150" loading="lazy" decoding="async" style="float: left; margin-right: 10px;"}
+![Course illustration: Programming with C](/images/teaching/teaching-procedural-programming-c-thumb.webp){: .align-left width="200" height="150" fetchpriority="high" decoding="async" style="float: left; margin-right: 10px;"}
 C is a general-purpose programming language widely used in systems programming, embedded software, operating systems, and performance-sensitive applications. It gives programmers direct control over memory, data representation, and program execution, which makes efficient software possible but demands careful handling of types, memory, and undefined behavior. This course takes students from no prior programming experience to professional C development in 56 weekly topics across four levels: the language core, pointers and strings; memory, files, and modular design; data structures, performance, systems interfaces, and concurrency; and working in real codebases, security testing, and embedded development.
 
 

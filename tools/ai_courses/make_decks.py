@@ -1214,7 +1214,7 @@ def ders_sayfasi(icerik_tr, icerik_en):
         L += ['og_image: https://sercankulcu.github.io/courses-pdfs/covers/yapay-zeka-ve-veri-dersleri-rehberi.jpg',
               'textbook:', '  name: "Yapay Zekâ ve Veri Dersleri Rehberi"', '  url: /books/yapay-zeka-ve-veri-dersleri-rehberi/']
     L += ['---', '',
-         ('![ai and data courses](/images/teaching/teaching-ai-courses-thumb.webp){: .align-left width="200" height="150" loading="lazy" decoding="async" style="float: left; margin-right: 10px;"} \n'
+         ('![Course illustration: Guide to AI and Data Courses](/images/teaching/teaching-ai-courses-thumb.webp){: .align-left width="200" height="150" fetchpriority="high" decoding="async" style="float: left; margin-right: 10px;"} \n'
           if os.path.exists(os.path.join(REPO, 'images', 'teaching', 'teaching-ai-courses-thumb.webp')) else '') +
          'This course is a map of the courses around artificial intelligence and data. Each of its %d course presentations introduces one course: '
          'the question it asks, its core concepts, a typical workflow, its prerequisites, the courses it overlaps with and the points where it '
