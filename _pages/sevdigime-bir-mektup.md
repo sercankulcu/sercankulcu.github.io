@@ -5,11 +5,11 @@ redirect_from:
 title: "Sevdiğime Bir Mektup"
 lang: tr
 seo_title: "Sevdiğime Bir Mektup · J. Yorgo Wiestmich"
-description: "J. Yorgo Wiestmich imzalı, hayatın anlamı ve sevgi üzerine Türkçe bir mektup. Metin, çevreyi umursamadan sevgiyi yaşamayı ve dostluğu anlatır."
+description: "J. Yorgo Wiestmich'in hayat, sevgi ve dostluk üzerine mektubu. Hıncal Uluç'un aktardığına göre 1995'te bir FoxPro kitabının önsözü olarak yayımlandı."
 author_profile: true
 ---
 
-<style>.letter-signature{text-align:right;font-style:italic;margin-top:2em}</style>
+<style>.letter-signature{text-align:right;font-style:italic;margin-top:2em}.letter-source{margin-top:2.5em;font-size:.85em;opacity:.85}</style>
 
 Sevdiğim,
 
@@ -17,7 +17,7 @@ Bazen insanlar düşünürler. Hayatın anlamı nedir diye.. Bunu zaman zaman be
 
 Gerçeklerin acı olduğunu ve bu yüzden biberin gerçek olduğunu anlatan bir espriyi hatırladım. Halbuki biliyor musun, bütün biberler tatlıdır. Zira hayat sanıldığı kadar acımasız ve acı değil. Sadece hayattaki tadı alabilmeli, kendi istediğin gibi yaşayabilmelisin.
 
-Çevrenin ne diyeceğini umursamadan.. Zira sen yaşayamadıklarınla ölüp gittiğinde çevrenin sana bir yardımı olmayacak. Kendini özgür bırak, ne hissediyorsan onu yap. Çoğu insan, mesela benim gibi ne yapman gerekiyorsa onu yapma, bırak duygularını perdelemeyi, bırak nehirler gibi coşsun onlar.
+Çevrenin ne diyeceğini umursamadan.. Zira sen yaşayamadıklarınla ölüp gittiğinde çevrenin sana bir yardımı olmayacak. Kendini özgür bırak, ne hissediyorsan onu yap. Çoğu insan gibi, mesela benim gibi, ne yapman gerekiyorsa onu yapma, bırak duygularını perdelemeyi, bırak nehirler gibi coşsun onlar.
 
 Bir sevdiğinin elini tutarken yaşadıklarının yanlış olduğunu düşünüp hayıflanma, bırak o sevgi tüm benliğini sarsın. Eğer onun gerçekten aradığın olduğuna inanıyorsan, ona sımsıkı sarıl, onu yaşa, onu bırakma.
 
@@ -36,3 +36,5 @@ Artık Wiestmich'in dostusun.
 Yaşa bu hayatı sevdiğim, limon gibi sömürerek, tüm ekşiliğine rağmen tadını alarak yaşa!
 
 <p class="letter-signature">.. / J. Yorgo Wiestmich</p>
+
+<p class="letter-source">Hıncal Uluç'un aktardığına göre bu mektup, 2 Eylül 1995'te <em>Microsoft FoxPro 2.6 for Windows ile Programlama</em> (İ. Gökçen Karan, Sistem Yayıncılık, İstanbul, 1995) kitabının önsözü olarak yayımlandı. Kaynak: Hıncal Uluç, <a href="https://www.sabah.com.tr/yazarlar/uluc/2007/03/15/sevgi_her_yerde_var">"Sevgi her yerde var!."</a>, Sabah, 15 Mart 2007.</p>
