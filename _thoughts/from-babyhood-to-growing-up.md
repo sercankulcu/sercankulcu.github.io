@@ -4,7 +4,6 @@ date: 2014-10-06
 description: "An expectation repeated long enough can sound like an inner voice. Growing up means telling apart what I prefer, what I owe, and what others want."
 tags:
   - identity
-  - expectations
   - independence
 ---
 

@@ -5,7 +5,7 @@ description: "Expertise often hides its own steps, which is why understanding so
 tags:
   - learning
   - communication
-  - teaching
+  - education
 ---
 
 One of the strange effects of learning something well is that the path into it begins to disappear. A concept that once required ten steps now feels like one thought. You do not remember the week when it made no sense. You only remember that it makes sense now, and you start to believe it always did.

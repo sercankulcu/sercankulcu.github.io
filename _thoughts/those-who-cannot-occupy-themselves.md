@@ -4,7 +4,7 @@ date: 2024-07-05
 description: "Unclaimed attention gets claimed by noise and other people's priorities. Boundaries and a written plan make the choice of time visible again."
 tags:
   - attention
-  - autonomy
+  - independence
 ---
 
 Attention does not stay empty for long. If I have not decided what it is for, something else will decide for me: a message to answer, a colleague's problem, a notification, something briefly urgent enough to push aside whatever came before. Each interruption may be reasonable on its own. The difficulty appears in the total, when being available has quietly become the plan.

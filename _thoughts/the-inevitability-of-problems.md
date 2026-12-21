@@ -5,7 +5,6 @@ description: "Problems are inevitable, but not every problem is a verdict on a w
 tags:
   - stoicism
   - self-deception
-  - equanimity
 ---
 
 One morning, I woke up already irritated. I do not know why. Nothing had happened yet, and that is exactly the point of this story.

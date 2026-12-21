@@ -3,8 +3,8 @@ title: "When Waiting Protects an Answer"
 date: 2024-06-17
 description: "Waiting can keep a comforting possibility alive after the evidence asks us to act. The essay asks what evidence would still change our mind."
 tags:
-  - truth
-  - avoidance
+  - knowledge
+  - self-deception
 ---
 
 There is a kind of waiting that depends on keeping a question open after the answer has become hard to ignore. It does not look like avoidance from the outside. It looks like patience, or caution, or fairness. That is exactly what makes it difficult to notice in ourselves.

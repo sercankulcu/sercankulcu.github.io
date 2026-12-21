@@ -4,7 +4,7 @@ date: 2015-10-06
 description: "Patience is not passive waiting but repeated work while progress is still small. Checking too often makes slow work look like failure."
 tags:
   - patience
-  - persistence
+  - resilience
   - time
 ---
 

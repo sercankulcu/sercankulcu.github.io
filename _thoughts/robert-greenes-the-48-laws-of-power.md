@@ -5,7 +5,7 @@ description: "Reading Robert Greene, the essay argues that a map of manipulation
 tags:
   - power
   - trust
-  - community
+  - relationships
 ---
 
 Some books become dangerous when we read description as instruction. Robert Greene's *The 48 Laws of Power* is a good example. It describes social behavior that is often unpleasant: protecting status, hiding intentions, controlling information, managing reputation, creating dependence, exploiting insecurity. Read literally, the book can sound like a manual for becoming exhausting. Some readers finish it and start treating every lunch with colleagues as a small battle. I would not want to have lunch with them.

@@ -5,7 +5,7 @@ description: "Identity may be a relationship between versions of us over time. W
 tags:
   - philosophy
   - identity
-  - change
+  - time
 ---
 
 The Ship of Theseus asks what remains when everything changes. Plutarch tells us that the Athenians kept the ship in which Theseus had sailed home from Crete, and that over the centuries they replaced each rotten plank with new timber, until philosophers used it as their standard example of a thing that grows. One damaged board goes, then another, then another, and eventually none of the original wood remains. Is it still the same ship? Most people say yes without much hesitation, because the ship kept its shape, kept its name, and was never missing from the harbour.

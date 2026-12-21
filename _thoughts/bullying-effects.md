@@ -4,7 +4,7 @@ date: 2025-01-17
 description: "Bullying is not only an isolated act; it is also a lesson children absorb about power, fear, and responsibility."
 tags:
   - education
-  - family
+  - relationships
   - power
 ---
 

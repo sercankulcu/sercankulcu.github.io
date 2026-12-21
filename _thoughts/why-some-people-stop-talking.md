@@ -5,7 +5,6 @@ description: "People sometimes stop talking because too much has become hard to 
 tags:
   - communication
   - friendship
-  - silence
   - trust
 ---
 

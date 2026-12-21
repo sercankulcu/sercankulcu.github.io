@@ -3,7 +3,7 @@ title: 'Discomfort Is Not a Verdict'
 date: 2022-07-07
 description: "Discomfort and wrong direction are not the same thing — the difficult skill is knowing what deserves persistence."
 tags:
-  - persistence
+  - resilience
   - judgment
   - opportunity-cost
 ---

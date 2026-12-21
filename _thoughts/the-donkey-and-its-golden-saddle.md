@@ -3,7 +3,7 @@ title: 'Status Is a Shortcut, Not a Verdict'
 date: 2023-03-20
 description: "Status can decorate a person but cannot replace judgment or character. A title is one piece of evidence, as Linus Pauling's later claims show."
 tags:
-  - status
+  - power
   - judgment
 ---
 

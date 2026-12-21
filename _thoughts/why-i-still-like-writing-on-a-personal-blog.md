@@ -3,7 +3,7 @@ title: 'A Personal Blog Lets Ideas Stay'
 date: 2026-08-05
 description: "A personal blog does not need to prove every thought was important — only to let thoughts stay long enough for their importance to change."
 tags:
-  - writing
+  - communication
   - endings
 ---
 

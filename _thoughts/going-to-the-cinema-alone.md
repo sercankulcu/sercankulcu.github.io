@@ -3,7 +3,6 @@ title: "Waiting for Company Can Become Waiting for Permission"
 date: 2011-03-30
 description: "Going to the cinema alone can change from embarrassment into a small practice of independence. Company should add to an experience, not authorize it."
 tags:
-  - cinema
   - solitude
   - memory
   - independence

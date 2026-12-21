@@ -3,7 +3,7 @@ title: 'Avoidance Charges Interest'
 date: 2018-11-28
 description: "Avoidance feels safe, but ignored problems grow while we look away. From Franklin's small leak, the essay asks when a delay is a plan or a hope."
 tags:
-  - avoidance
+  - self-deception
   - opportunity-cost
 ---
 

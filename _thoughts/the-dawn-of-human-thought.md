@@ -5,7 +5,6 @@ description: "Every explanation inherits something from older stories, habits, f
 tags:
   - philosophy
   - knowledge
-  - history
 ---
 
 I used to imagine the history of thought as a clean movement from myth to reason. First people explained storms, disease, death, and the stars through gods and spirits. Later, philosophy and science arrived. Observation replaced story, and evidence replaced belief. It was a nice picture, and I think I liked it partly because it put me on the winning side.

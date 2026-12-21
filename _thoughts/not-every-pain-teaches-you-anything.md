@@ -5,7 +5,6 @@ description: "Not every painful experience holds a lesson; sometimes pain needs 
 tags:
   - life
   - pain
-  - meaning
 ---
 
 There is a comforting story we tell about suffering: every difficult experience teaches us something. I understand why it is attractive. If pain contains a lesson, then perhaps it was not wasted. A loss becomes wisdom. A betrayal becomes better judgment. A difficult year becomes character. The story turns damage into a kind of payment, and payments feel fair.

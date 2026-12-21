@@ -4,7 +4,7 @@ date: 2019-12-16
 description: "Small actions rarely feel important, but they quietly build the shape of a life. Repeated habits, good or careless, end up looking like personality."
 tags:
   - habits
-  - persistence
+  - resilience
 ---
 
 Most days do not announce that they are shaping us. There is usually no dramatic moment. We answer one email instead of postponing it. We read a few pages, take a walk, practise something for twenty minutes. Or we do the opposite and let a small neglect repeat itself once more, which is also a choice, even if it does not feel like one.

@@ -4,8 +4,7 @@ date: 2021-07-21
 description: "Good teaching explains enough to prevent helplessness and leaves enough open to keep curiosity alive. An open question carries the lesson home."
 tags:
   - education
-  - curiosity
-  - teaching
+  - learning
 ---
 
 A lesson can be complete and still leave nothing behind. The definitions were covered, the slides were finished, the examples were solved and the students copied the notes. The class ended exactly where the plan said it should, and the teacher walked out feeling that the hour had gone well. Then, a few weeks after the exam, almost nothing of it survives.

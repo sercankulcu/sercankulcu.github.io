@@ -4,7 +4,6 @@ date: 2023-01-04
 description: "Curiosity can change with age without denying the losses aging brings. Experience gives judgment more to compare, and small interests keep life open."
 tags:
   - aging
-  - curiosity
   - learning
 ---
 

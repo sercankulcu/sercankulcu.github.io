@@ -3,7 +3,7 @@ title: 'Regret Is Not Proof You Chose Badly'
 date: 2024-02-14
 description: "Regret can be real without proving a past decision was foolish. A choice should be judged by what was known then, not by how things ended."
 tags:
-  - regret
+  - decision-making
   - judgment
 ---
 

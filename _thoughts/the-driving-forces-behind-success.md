@@ -3,9 +3,8 @@ title: 'Discipline Is Mostly Removing Decisions'
 date: 2018-12-15
 description: "Discipline often works by removing repeated decisions before motivation can negotiate. Deciding when and how in advance makes starting easier."
 tags:
-  - discipline
-  - work
   - habits
+  - work
 ---
 
 Starting work can involve more decisions than the work itself seems to require. When should I begin? Which task comes first? Where is the file I need? Should I answer that message before settling down? Each question is small, and each has a reasonable answer. Together they leave plenty of room for starting to become tomorrow's problem.

@@ -4,7 +4,7 @@ date: 2009-05-16
 description: "Mechanical thinking helps us function, but old patterns can choose before we notice. A short pause lets us ask if a habit still fits the moment."
 tags:
   - habits
-  - freedom
+  - independence
 ---
 
 Some decisions are made before they feel like decisions. A criticism arrives and defensiveness appears immediately. Stress produces the same old habit. A familiar conflict triggers a familiar sentence. By the time conscious thought enters the room, the first response has already been prepared, and thought is left with the job of explaining it.

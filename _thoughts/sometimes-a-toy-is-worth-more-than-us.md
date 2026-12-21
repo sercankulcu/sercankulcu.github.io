@@ -4,8 +4,7 @@ date: 2026-09-07
 description: "A broken toy can mean more than adults realize; taking a child seriously does not require replacing everything they lose."
 tags:
   - childhood
-  - attachment
-  - meaning
+  - life
 ---
 
 For a moment, a broken toy can seem to matter more to a child than anything a parent has done that day. We think of the food carried home, the shoes bought, the night spent awake. Then the child holds a cheap plastic truck to their chest and cries as if the whole world has ended, and all our efforts seem to disappear behind a missing wheel. That can hurt a parent's pride. It does not tell us what the child thinks our love is worth.

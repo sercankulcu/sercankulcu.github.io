@@ -4,7 +4,6 @@ date: 2019-03-24
 description: "In debate, changing sides looks like losing. In inquiry, refusing to update when evidence changes is the real failure."
 tags:
   - belief
-  - truth
   - knowledge
 ---
 

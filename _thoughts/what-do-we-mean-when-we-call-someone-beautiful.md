@@ -3,10 +3,9 @@ title: "Beauty Is What Asks the Eye to Return"
 date: 2025-08-29
 description: "Beauty is not one property but a mix of perception, memory, and meaning. Using Wittgenstein's family resemblance, the essay asks what draws the eye back."
 tags:
-  - beauty
+  - perception
   - love
   - philosophy
-  - perception
 ---
 
 Why can two people who look very different attract the same observer, while two people with similar features leave completely different impressions?

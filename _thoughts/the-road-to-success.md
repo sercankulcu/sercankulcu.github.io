@@ -4,7 +4,7 @@ date: 2023-07-08
 description: "Success is not only reaching a goal but choosing a cost worth paying. Every ambition has an opportunity cost, and the bargain needs honest review."
 tags:
   - opportunity-cost
-  - ambition
+  - work
 ---
 
 Success is usually presented as a destination. I have become more interested in its price. A degree costs years. A demanding career costs attention. A business may cost evenings and weekends. Expertise costs repetition, often of the boring kind. Even a quiet life has a price, because some ambitions must be refused so that time remains for other things. There is no serious choice without an opportunity cost, and the economists who gave it that dry name were describing something very personal.

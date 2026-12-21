@@ -3,7 +3,7 @@ title: 'Some Voices in Your Head Are Inherited'
 date: 2021-04-22
 description: "Some inner voices are inherited, and self-talk improves when we learn which ones deserve authority. Useful criticism is specific, like a coach's."
 tags:
-  - language
+  - communication
   - identity
 ---
 

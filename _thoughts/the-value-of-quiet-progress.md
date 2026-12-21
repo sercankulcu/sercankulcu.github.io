@@ -4,7 +4,6 @@ date: 2026-01-24
 description: "Some progress is subtraction: fewer distractions and burdens. With Thoreau and Saint-Exupéry, the essay asks when an absence creates space."
 tags:
   - strategy
-  - progress
 ---
 
 We usually imagine progress as addition. More knowledge, more skill, more projects, more money, more responsibility, more visible evidence that life is moving forward. When someone asks "what have you been doing lately?", we answer with what we added, because that is what can be counted and shown.

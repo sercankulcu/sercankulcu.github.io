@@ -4,7 +4,6 @@ date: 2009-11-04
 description: "Sometimes not ready for a relationship means not with you. The essay argues for taking such answers literally and watching actions, not words."
 tags:
   - relationships
-  - rejection
   - memory
   - communication
   - life

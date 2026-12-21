@@ -3,8 +3,8 @@ title: 'We Perform More Than We Admit'
 date: 2019-07-04
 description: "The most convincing performance is the one we no longer see as a performance. The essay turns La Bruyère's old portraits of social roles on itself."
 tags:
-  - character
-  - status
+  - ethics
+  - power
   - self-deception
 ---
 

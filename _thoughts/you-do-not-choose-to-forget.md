@@ -4,7 +4,6 @@ date: 2010-07-04
 description: "Forgetting rarely obeys direct command; memory loosens through time, attention, and new life around the old wound."
 tags:
   - memory
-  - forgetting
   - time
   - life
 ---

@@ -5,7 +5,6 @@ description: "Unspoken love on a daily shuttle becomes a private drama of courag
 tags:
   - memory
   - relationships
-  - youth
   - work
   - love
 ---

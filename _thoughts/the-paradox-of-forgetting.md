@@ -4,7 +4,6 @@ date: 2011-04-05
 description: "Forgetting is not only loss; it helps memory protect and heal. With Nietzsche, the essay separates memories that stay available from ones that govern us."
 tags:
   - memory
-  - forgetting
   - resilience
 ---
 
