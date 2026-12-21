@@ -127,6 +127,11 @@ GALLERY_TEXT = {
             ['silent-pier.webp', 'night-train.webp', 'tea-garden.webp', 'defragmenting.webp', 'lighthouse-in-the-storm.webp', 'cup-of-coffee.webp']),
     'art-webgl': ('WebGL Studies', 'Light, glass and fog rendered in three.js', 'images/art/webgl',
                   ['turbines-in-the-fog.webp', 'harbour-at-night.webp', 'misty-forest.webp', 'library-at-night.webp', 'jellyfish.webp', 'morning-tea.webp']),
+    # araç kartlarının kendisinden: images/apps/<araç>.jpg ve Türkçesi images/apps/tr/
+    'apps': ('Apps', 'Free PDF, image and everyday tools; files never leave your device', 'images/apps',
+             ['pdf-merger.jpg', 'image-background-remover.jpg', 'pdf-signer.jpg', 'qr-code-generator.jpg', 'pdf-compressor.jpg', 'document-scanner.jpg']),
+    'apps-tr': ('Araçlar', 'Ücretsiz PDF, görsel ve günlük araçlar; dosyalar cihazdan çıkmaz', 'images/apps/tr',
+                ['pdf-merger.jpg', 'image-background-remover.jpg', 'pdf-signer.jpg', 'qr-code-generator.jpg', 'pdf-compressor.jpg', 'document-scanner.jpg']),
     # ders kapak görsellerinden
     'teaching': ('Teaching', 'Computer engineering courses: slides, notes, books and code', 'images/teaching',
                  ['teaching-data-structures.webp', 'teaching-algorithms.webp', 'teaching-operating-systems.webp',

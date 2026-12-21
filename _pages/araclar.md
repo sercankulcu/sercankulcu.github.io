@@ -3,6 +3,7 @@ layout: archive
 permalink: /apps/tr/
 title: "Araçlar"
 lang: tr
+og_image: https://sercankulcu.github.io/images/og/apps-tr.jpg
 seo_title: "Ücretsiz Online PDF, Görsel ve Yardımcı Araçlar · Yüklemeden"
 description: "PDF birleştirme, bölme, sıkıştırma ve imzalama; arka plan silme, görsel dönüştürme, QR kod ve daha fazlası. Hepsi tarayıcıda çalışır, dosyalar yüklenmez."
 author_profile: true
@@ -15,7 +16,9 @@ hreflang: {en: "/apps/", tr: "/apps/tr/"}
 dosyalarınız kendi cihazınızda işlenir, hiçbir sunucuya yüklenmez. Üyelik yok, sınır yok.
 <a href="/apps/" hreflang="en" lang="en">English</a></p>
 
-<h2 class="apps-group">📄 PDF ve belge araçları</h2>
+<nav class="collection-years" aria-label="Gruplar"><a href="#g-pdf-document-tools">PDF ve belge araçları</a> · <a href="#g-image-tools">Görsel araçları</a> · <a href="#g-utilities">Yardımcı araçlar</a> · <a href="#g-document-metadata-tools">Belge ve meta veri araçları</a> · <a href="#g-tests">Testler</a> · <a href="#g-fun">Eğlence</a> · <a href="#g-other-projects">Diğer projeler</a></nav>
+
+<h2 class="apps-group" id="g-pdf-document-tools"><span aria-hidden="true">📄</span> PDF ve belge araçları <span class="collection-year__count">13</span></h2>
 <div class="apps-grid" style="--tint:#c0392b;--tint-bg:#c0392b26;--tint-bg-dark:#c0392b3d;--tint-line:#c0392b4d">
 <a class="app-card" href="/apps/tr/pdf-imzala/"><span class="app-head"><span class="app-ico" aria-hidden="true">✍️</span>PDF Doldur ve İmzala</span><span class="app-desc">Sayfaya yazı, tarih ve imzanızı ekleyin.</span></a>
 <a class="app-card" href="/apps/tr/pdf-birlestir/"><span class="app-head"><span class="app-ico" aria-hidden="true">📎</span>PDF Birleştirici</span><span class="app-desc">Birden çok PDF&#x27;yi istediğiniz sırayla birleştirin.</span></a>
@@ -31,14 +34,14 @@ dosyalarınız kendi cihazınızda işlenir, hiçbir sunucuya yüklenmez. Üyeli
 <a class="app-card" href="/apps/tr/belge-tarayici/"><span class="app-head"><span class="app-ico" aria-hidden="true">📷</span>Belge Tarayıcı</span><span class="app-desc">Sayfa fotoğraflarını temiz taramaya çevirin.</span></a>
 <a class="app-card" href="/apps/tr/imza-olustur/"><span class="app-head"><span class="app-ico" aria-hidden="true">✒️</span>İmza Oluşturucu</span><span class="app-desc">İmzanızı çizin, şeffaf PNG olarak kaydedin.</span></a>
 </div>
-<h2 class="apps-group">🖼️ Görsel araçları</h2>
+<h2 class="apps-group" id="g-image-tools"><span aria-hidden="true">🖼️</span> Görsel araçları <span class="collection-year__count">4</span></h2>
 <div class="apps-grid" style="--tint:#2f8a6b;--tint-bg:#2f8a6b26;--tint-bg-dark:#2f8a6b3d;--tint-line:#2f8a6b4d">
 <a class="app-card" href="/apps/tr/arka-plan-sil/"><span class="app-head"><span class="app-ico" aria-hidden="true">✂️</span>Arka Plan Silici</span><span class="app-desc">Fotoğrafın arka planını yapay zekâyla silin.</span></a>
 <a class="app-card" href="/apps/tr/gorsel-sikistir/"><span class="app-head"><span class="app-ico" aria-hidden="true">🗜️</span>Görsel Sıkıştırıcı ve Dönüştürücü</span><span class="app-desc">Görselleri sıkıştırın, boyutlandırın, dönüştürün.</span></a>
 <a class="app-card" href="/apps/tr/gorsel-karart/"><span class="app-head"><span class="app-ico" aria-hidden="true">🕵️</span>Görsel Karartıcı</span><span class="app-desc">Paylaşmadan önce ad ve yüzleri gizleyin.</span></a>
 <a class="app-card" href="/apps/tr/renk-paleti/"><span class="app-head"><span class="app-ico" aria-hidden="true">🎨</span>Görsel Renk Paleti</span><span class="app-desc">Bir görselin baskın renklerini çıkarın.</span></a>
 </div>
-<h2 class="apps-group">🛠️ Yardımcı araçlar</h2>
+<h2 class="apps-group" id="g-utilities"><span aria-hidden="true">🛠️</span> Yardımcı araçlar <span class="collection-year__count">6</span></h2>
 <div class="apps-grid" style="--tint:#1f6fb2;--tint-bg:#1f6fb226;--tint-bg-dark:#1f6fb23d;--tint-line:#1f6fb24d">
 <a class="app-card" href="/apps/tr/qr-kod-olustur/"><span class="app-head"><span class="app-ico" aria-hidden="true">📲</span>QR Kod Oluşturucu</span><span class="app-desc">Bağlantı, metin, Wi-Fi ya da e-posta için QR kod.</span></a>
 <a class="app-card" href="/apps/tr/sifre-olustur/"><span class="app-head"><span class="app-ico" aria-hidden="true">🔐</span>Şifre Üreteci</span><span class="app-desc">Güçlü şifre ya da akılda kalan parola.</span></a>
@@ -47,25 +50,25 @@ dosyalarınız kendi cihazınızda işlenir, hiçbir sunucuya yüklenmez. Üyeli
 <a class="app-card" href="/apps/tr/geri-sayim/"><span class="app-head"><span class="app-ico" aria-hidden="true">⏱️</span>Geri Sayım Sayacı</span><span class="app-desc">Büyük, sade, sesli uyarılı geri sayım.</span></a>
 <a class="app-card" href="/apps/tr/pomodoro/"><span class="app-head"><span class="app-ico" aria-hidden="true">🍅</span>Pomodoro Sayacı</span><span class="app-desc">Çalışma ve mola döngüleri, oturum sayacıyla.</span></a>
 </div>
-<h2 class="apps-group">🔍 Belge ve meta veri araçları</h2>
+<h2 class="apps-group" id="g-document-metadata-tools"><span aria-hidden="true">🔍</span> Belge ve meta veri araçları <span class="collection-year__count">3</span></h2>
 <div class="apps-grid" style="--tint:#7b3fa0;--tint-bg:#7b3fa026;--tint-bg-dark:#7b3fa03d;--tint-line:#7b3fa04d">
 <a class="app-card" href="/apps/tr/word-karsilastir/"><span class="app-head"><span class="app-ico" aria-hidden="true">📝</span>Word Karşılaştırma (PDF)</span><span class="app-desc">İki Word dosyasını karşılaştırın, işaretli PDF alın.</span></a>
 <a class="app-card" href="/apps/tr/pdf-meta-veri/"><span class="app-head"><span class="app-ico" aria-hidden="true">🔎</span>Belge Meta Verisi</span><span class="app-desc">Dosyalardaki gizli yazar ve tarih bilgisini görün.</span></a>
 <a class="app-card" href="/apps/tr/exif-goruntule/"><span class="app-head"><span class="app-ico" aria-hidden="true">🏷️</span>Görsel Meta Verisi</span><span class="app-desc">Fotoğrafın EXIF ve konum bilgisini okuyun.</span></a>
 </div>
-<h2 class="apps-group">🧠 Testler</h2>
+<h2 class="apps-group" id="g-tests"><span aria-hidden="true">🧠</span> Testler <span class="collection-year__count">4</span></h2>
 <div class="apps-grid" style="--tint:#e08a00;--tint-bg:#e08a0026;--tint-bg-dark:#e08a003d;--tint-line:#e08a004d">
 <a class="app-card" href="/apps/tr/tepki-suresi-testi/"><span class="app-head"><span class="app-ico" aria-hidden="true">⚡</span>Tepki Süresi Testi</span><span class="app-desc">Yeşile dönünce tıklayın, sürenizi görün.</span></a>
 <a class="app-card" href="/apps/tr/bellek-testi/"><span class="app-head"><span class="app-ico" aria-hidden="true">🧠</span>Bellek Testi</span><span class="app-desc">Gittikçe zorlaşan üç bellek oyunu.</span></a>
 <a class="app-card" href="/apps/tr/bilissel-test/"><span class="app-head"><span class="app-ico" aria-hidden="true">🧩</span>Bilişsel Akıl Yürütme Testi</span><span class="app-desc">Beş alanda 30 akıl yürütme sorusu.</span></a>
 <a class="app-card" href="/apps/tr/kisilik-testi/"><span class="app-head"><span class="app-ico" aria-hidden="true">🌟</span>Kişilik Kelime Testi</span><span class="app-desc">Kelime seçin, beş boyutlu profilinizi görün.</span></a>
 </div>
-<h2 class="apps-group">🔮 Eğlence</h2>
+<h2 class="apps-group" id="g-fun"><span aria-hidden="true">🔮</span> Eğlence <span class="collection-year__count">2</span></h2>
 <div class="apps-grid" style="--tint:#6a3fa0;--tint-bg:#6a3fa026;--tint-bg-dark:#6a3fa03d;--tint-line:#6a3fa04d">
 <a class="app-card" href="/apps/tr/fal/"><span class="app-head"><span class="app-ico" aria-hidden="true">🔮</span>Mistik Fal Küresi</span><span class="app-desc">Günün mesajı için kristal küreye dokunun.</span></a>
 <a class="app-card" href="/apps/tr/tarot/"><span class="app-head"><span class="app-ico" aria-hidden="true">🃏</span>Tarot Falı</span><span class="app-desc">Geçmiş, şimdi ve gelecek için üç kart.</span></a>
 </div>
-<h2 class="apps-group">🏔️ Diğer projeler</h2>
+<h2 class="apps-group" id="g-other-projects"><span aria-hidden="true">🏔️</span> Diğer projeler <span class="collection-year__count">2</span></h2>
 <div class="apps-grid" style="--tint:#2d6a4f;--tint-bg:#2d6a4f26;--tint-bg-dark:#2d6a4f3d;--tint-line:#2d6a4f4d">
 <a class="app-card" href="/apps/tr/mantra/"><span class="app-head"><span class="app-ico" aria-hidden="true">🧘</span>Mantra</span><span class="app-desc">Günün mantrasını yazarak sakin birkaç dakika.</span></a>
 <a class="app-card" href="https://dorukdayim.netlify.app" rel="noopener"><span class="app-head"><span class="app-ico" aria-hidden="true">🏔️</span>Dorukdayım ↗</span><span class="app-desc">Ayrı bir proje sitesi.</span></a>

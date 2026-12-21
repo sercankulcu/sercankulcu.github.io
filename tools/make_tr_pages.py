@@ -420,9 +420,11 @@ def item_list(name, items):
 
 
 def hubs():
-    out, n, items = [], 0, []
+    out, n, items, nav = [], 0, [], []
     for (gi, gname, accent, category, files, apps), gtr in zip(A.GROUPS, TOOL_GROUPS_TR):
         cards = []
+        gid = A.group_id(gname)
+        nav.append('<a href="#%s">%s</a>' % (gid, A.e(gtr)))
         for ico, url in apps:
             if url in A.EXTERNAL:
                 name, desc = A.EXTERNAL[url]
@@ -434,12 +436,13 @@ def hubs():
                 name = M.TR_TITLES.get(url, A.read_meta(url)[0])
                 items.append((T.tr_url(url), name))
                 cards.append(card(T.tr_url(url), ico, name, A.card_text(url, 'tr', card_desc(T.APPS[url][2]))))
-        out.append('<h2 class="apps-group">%s %s</h2>\n<div class="apps-grid" style="%s">\n%s\n</div>' % (gi, A.e(gtr), A.TINT % ((accent,) * 4), '\n'.join(cards)))
+        out.append('<h2 class="apps-group" id="%s"><span aria-hidden="true">%s</span> %s <span class="collection-year__count">%d</span></h2>\n<div class="apps-grid" style="%s">\n%s\n</div>' % (gid, gi, A.e(gtr), len(cards), A.TINT % ((accent,) * 4), '\n'.join(cards)))
     tools_hub = """---
 layout: archive
 permalink: %s
 title: "Araçlar"
 lang: tr
+og_image: https://sercankulcu.github.io/images/og/apps-tr.jpg
 seo_title: "Ücretsiz Online PDF, Görsel ve Yardımcı Araçlar · Yüklemeden"
 description: "PDF birleştirme, bölme, sıkıştırma ve imzalama; arka plan silme, görsel dönüştürme, QR kod ve daha fazlası. Hepsi tarayıcıda çalışır, dosyalar yüklenmez."
 author_profile: true
@@ -452,8 +455,10 @@ hreflang: {en: "/apps/", tr: "%s"}
 dosyalarınız kendi cihazınızda işlenir, hiçbir sunucuya yüklenmez. Üyelik yok, sınır yok.
 <a href="/apps/" hreflang="en" lang="en">English</a></p>
 
+<nav class="collection-years" aria-label="Gruplar">%s</nav>
+
 %s
-""" % (T.TOOLS_HUB, item_list('Ücretsiz tarayıcı araçları', items), T.TOOLS_HUB, A.HUB_CSS.strip(), n, '\n'.join(out))
+""" % (T.TOOLS_HUB, item_list('Ücretsiz tarayıcı araçları', items), T.TOOLS_HUB, A.HUB_CSS.strip(), n, ' · '.join(nav), '\n'.join(out))
 
     out, n, items, nav = [], 0, [], []
     for (gi, gname, accent, category, games), gtr in zip(G.GROUPS, GAME_GROUPS_TR):
