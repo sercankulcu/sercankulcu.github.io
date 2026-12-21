@@ -9,7 +9,7 @@ author_profile: false
 
 <style>
 .page:has(.ata-gallery) .page__title { text-align: center; font-family: Georgia, "Times New Roman", serif; font-weight: 400; letter-spacing: .04em; margin-bottom: .2em; }
-.ata-dates { text-align: center; letter-spacing: .35em; font-size: .9em; opacity: .7; margin: 0 0 1.6em; font-variant-numeric: lining-nums; }
+.ata-dates { text-align: center; letter-spacing: .35em; font-size: .9em; opacity: .85; margin: 0 0 1.6em; font-variant-numeric: lining-nums; }
 .ata-gallery { display: grid; gap: clamp(18px, 5vw, 56px); margin: 0 auto 2em; padding: clamp(14px, 4vw, 48px); background: #0c0c0d; border-radius: 12px; }
 .ata-gallery figure { margin: 0; }
 .ata-gallery img { display: block; width: 100%; height: auto; max-height: 82vh; object-fit: contain; margin: 0 auto; border-radius: 3px; box-shadow: 0 14px 40px rgba(0, 0, 0, .65); }
@@ -20,7 +20,7 @@ author_profile: false
 .ata-gallery .ata-en .ata-when { display: none; }
 .ata-gallery .ata-en { margin-top: .6em; font-size: .86em; color: #a8a293; }
 .ata-gallery figcaption::before { content: ""; display: block; width: 2.5em; height: 1px; margin: 0 auto .9em; background: #8a7f6a; }
-.ata-credits { font-size: .78em; opacity: .75; text-align: center; max-width: 46em; margin: 0 auto 2em; line-height: 1.6; }
+.ata-credits { font-size: .78em; color: var(--global-text-color-light); text-align: center; max-width: 46em; margin: 0 auto 2em; line-height: 1.6; }
 </style>
 
 <p class="ata-dates">1881 – 1938</p>

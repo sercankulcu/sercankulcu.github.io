@@ -9,7 +9,7 @@ description: "J. Yorgo Wiestmich'in hayat, sevgi ve dostluk üzerine mektubu. H�
 author_profile: true
 ---
 
-<style>.letter-signature{text-align:right;font-style:italic;margin-top:2em}.letter-source{margin-top:2.5em;font-size:.85em;opacity:.85}</style>
+<style>.letter-signature{text-align:right;font-style:italic;margin-top:2em}.letter-source{margin-top:2.5em;font-size:.85em;color:var(--global-text-color-light)}</style>
 
 Sevdiğim,
 
