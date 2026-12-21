@@ -21,6 +21,7 @@ Dosya yolu ve adlandırma kuralları `game/` ve `apps/` ile aynıdır (`game/REA
 | Dosya | Kullanan |
 |---|---|
 | `art-kit.js` | Bütün piksel sahneler: palet indirgeme, çizim tamponu, ışık ve renk geçişleri, oynatıcı kabuğu (`A.mount`) |
+| `art-car.js` | Cars dizisi: sayfadaki `CAR` çizimini açar; arabanın yerini, gölgesini ve yansımasını verir. Arabalar `tools/art_cars.py` ile çizilir (fotoğraf hatlarından); çizimi orada değiştirip betiği çalıştırın, `CAR` satırını elle düzeltmeyin |
 | `retro-kit.js` | Eski bilgisayar dizisi (Machines): Disk Check, Installing, Printing, Copying, Dialling, Defragmenting |
 | `gl-player.js` | Bütün WebGL sahneleri: oynatıcı kabuğu (`mount`) |
 

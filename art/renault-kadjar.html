@@ -224,6 +224,7 @@ excerpt: "A white Renault Kadjar parked by the rail on the open deck of a ferry 
 </div>
 
 <script src="/assets/js/art-kit.js"></script>
+<script src="/assets/js/art-car.js"></script>
 <script>
 (function () {
   "use strict";
@@ -290,63 +291,6 @@ excerpt: "A white Renault Kadjar parked by the rail on the open deck of a ferry 
   }
 
   /* ---------- the car: a white Renault Kadjar, 4.45 m long, as profile tables and a distance-like field ---------- */
-  function table(pts, lo, hi, n, passes) {
-    var T = new Float32Array(n + 1), i, j;
-    for (i = 0; i <= n; i++) {
-      var v = lo + (hi - lo) * i / n, m = pts.length;
-      if (v <= pts[0][0]) T[i] = pts[0][1];
-      else if (v >= pts[m - 1][0]) T[i] = pts[m - 1][1];
-      else for (j = 0; j < m - 1; j++) if (v <= pts[j + 1][0]) { var k = (v - pts[j][0]) / (pts[j + 1][0] - pts[j][0]); T[i] = pts[j][1] + (pts[j + 1][1] - pts[j][1]) * k; break; }
-    }
-    for (var p = 0; p < passes; p++) { var C = T.slice(); for (i = 1; i < n; i++) T[i] = (C[i - 1] + C[i] + C[i + 1]) / 3; }
-    return { t: T, lo: lo, s: n / (hi - lo), n: n };
-  }
-  function look(L, v) {
-    var f = (v - L.lo) * L.s;
-    if (f <= 0) return L.t[0];
-    if (f >= L.n) return L.t[L.n];
-    var i = f | 0;
-    return L.t[i] + (L.t[i + 1] - L.t[i]) * (f - i);
-  }
-
-  var TOP = table([[-2.40, 0.98], [-2.25, 1.02], [-2.18, 1.12], [-2.10, 1.27], [-1.98, 1.42], [-1.85, 1.50], [-1.6, 1.535], [-1.0, 1.565], [-0.35, 1.59], [-0.08, 1.585], [0.22, 1.50], [0.95, 1.13], [1.55, 1.08], [2.05, 1.035], [2.20, 0.99], [2.40, 0.86]], -2.4, 2.4, 480, 30);
-  var BELT = table([[-2.4, 1.20], [-1.65, 1.20], [-1.30, 1.155], [0.95, 1.07], [2.4, 1.07]], -2.4, 2.4, 480, 10);
-  var BOT = table([[-2.4, 0.52], [-2.2, 0.42], [-1.92, 0.26], [-1.7, 0.22], [1.7, 0.22], [1.95, 0.27], [2.2, 0.36], [2.4, 0.44]], -2.4, 2.4, 480, 6);
-  var FRONT = table([[0.0, 2.02], [0.25, 2.14], [0.36, 2.21], [0.50, 2.25], [0.75, 2.262], [0.95, 2.245], [1.04, 2.19], [1.12, 2.08], [1.4, 1.8], [1.8, 1.4]], 0, 1.8, 180, 5);
-  var REAR = table([[0.0, -2.05], [0.30, -2.16], [0.45, -2.215], [0.70, -2.235], [1.0, -2.225], [1.15, -2.19], [1.4, -2.1], [1.8, -1.9]], 0, 1.8, 180, 5);
-
-  var AXF = 1.33, AXR = -1.32, WY = 0.375, WR = 0.375;
-  function smax(a, b, k) { var h = k - Math.abs(a - b); return h > 0 ? (a > b ? a : b) + h * h * 0.25 / k : (a > b ? a : b); }
-
-  var PART = 0;
-  function carF(x, y, z) {
-    var az = z < 0 ? -z : z;
-    var tY = look(TOP, x), bl = look(BELT, x), hw;
-    var dxF = x - AXF, dxR = x - AXR, dy = y - WY;
-    var rF = Math.sqrt(dxF * dxF + dy * dy), rR = Math.sqrt(dxR * dxR + dy * dy), r = rF < rR ? rF : rR;
-    /* full, rounded section: widest at the shoulder, falling away below the glass */
-    if (y < bl) { var e = y - 0.74; hw = 0.918 - 0.42 * e * e; }
-    else { var k = (y - bl) / Math.max(0.12, tY - bl); if (k > 1) k = 1; var e2 = bl - 0.74; hw = 0.918 - 0.42 * e2 * e2 - 0.16 * k - 0.07 * k * k; }
-    /* swollen arches blending into the doors */
-    var fl = 1 - Math.abs(r - 0.56) / 0.24;
-    if (fl > 0 && y < 1.0) hw += 0.022 * fl * fl * (3 - 2 * fl);
-    /* crowned roof and bonnet */
-    var cr = az / 0.75; if (cr > 1.2) cr = 1.2;
-    var tc = tY - 0.05 * cr * cr;
-    var d = smax(az - hw, x - look(FRONT, y), 0.55);
-    d = smax(d, look(REAR, y) - x, 0.42);
-    d = smax(d, y - tc, 0.17);
-    d = smax(d, look(BOT, x) - y, 0.06);
-    if (az > 0.45) { var dA = Math.max(r - 0.43, 0.52 - az); if (-dA > d) d = -dA; }
-    PART = 0;
-    var dW = Math.max(r - WR, az - 0.885, 0.60 - az);
-    if (dW < d) { d = dW; PART = 1; }
-    var mx = Math.abs(x - 0.88) - 0.065, my = Math.abs(y - 1.125) - 0.045, mz = Math.abs(az - 0.975) - 0.075;
-    var qx = mx > 0 ? mx : 0, qy = my > 0 ? my : 0, qz = mz > 0 ? mz : 0;
-    var dM = Math.sqrt(qx * qx + qy * qy + qz * qz) + Math.min(Math.max(mx, my, mz), 0) - 0.025;
-    if (dM < d) { d = dM; PART = 2; }
-    return d;
-  }
 
   function slab(ox, oy, oz, dx, dy, dz, x0, x1, y0, y1, z0, z1, out) {
     var t0 = -1e9, t1 = 1e9, a, b, s;
@@ -359,164 +303,14 @@ excerpt: "A white Renault Kadjar parked by the rail on the open deck of a ferry 
   }
 
   var _sl = [0, 0];
-  var HIT_PART = 0;
-  function traceCar(ox, oy, oz, dx, dy, dz, tmax) {
-    if (!slab(ox, oy, oz, dx, dy, dz, -2.42, 2.42, 0, 1.70, -1.12, 1.12, _sl)) return -1;
-    var t = _sl[0] > 0 ? _sl[0] : 0, t1 = _sl[1] < tmax ? _sl[1] : tmax, prev = t;
-    for (var i = 0; i < 700 && t <= t1; i++) {
-      var f = carF(ox + dx * t, oy + dy * t, oz + dz * t);
-      if (f < 0.0015) {
-        if (f < 0) {
-          var lo = prev, hi = t;
-          for (var k = 0; k < 10; k++) { var m = (lo + hi) * 0.5; if (carF(ox + dx * m, oy + dy * m, oz + dz * m) < 0) hi = m; else lo = m; }
-          t = hi;
-        }
-        carF(ox + dx * t, oy + dy * t, oz + dz * t);
-        HIT_PART = PART;
-        return t;
-      }
-      prev = t;
-      t += f * 0.7 > 0.006 ? f * 0.7 : 0.006;
-    }
-    return -1;
-  }
-
-  var NRM = [0, 0, 0];
-  function normalAt(x, y, z) {
-    var e = 0.009;
-    var nx = carF(x + e, y, z) - carF(x - e, y, z);
-    var ny = carF(x, y + e, z) - carF(x, y - e, z);
-    var nz = carF(x, y, z + e) - carF(x, y, z - e);
-    var l = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1;
-    NRM[0] = nx / l; NRM[1] = ny / l; NRM[2] = nz / l;
-  }
 
   /* ---------- the plate: 28 AK 514 in a 3x5 font ---------- */
   var GLYPH = {
     "2": "111001111100111", "8": "111101111101111", "A": "010101111101101", "K": "101110100110101",
     "5": "111100111001111", "1": "010110010010111", "4": "101101111001001", " ": "000000000000000"
   };
-  var PLATE_TXT = "28 AK 514";
-  function plateInk(u, v) {
-    /* u across the lettered part 0..1, v down 0..1 */
-    var n = PLATE_TXT.length, cw = 1 / n, ci = Math.floor(u / cw);
-    if (ci < 0 || ci >= n) return false;
-    var g = GLYPH[PLATE_TXT.charAt(ci)], lu = (u - ci * cw) / cw;
-    var gx = Math.floor(lu * 4), gy = Math.floor(v * 5);
-    if (gx > 2 || gy < 0 || gy > 4) return false;
-    return g.charAt(gy * 3 + gx) === "1";
-  }
 
   /* ---------- materials ---------- */
-  var M_PAINT = 0, M_GLASS = 1, M_CHROME = 2, M_GLOSSBLK = 3, M_PLASTIC = 4, M_TYRE = 5, M_RIM = 6, M_LAMP = 7, M_DRL = 8, M_RED = 9, M_PLATE = 10, M_LENS = 11, M_SEAM = 12;
-  var MAT = 0, MAL = [0, 0, 0];
-  function setMat(m, r, g, b) { MAT = m; MAL[0] = r; MAL[1] = g; MAL[2] = b; }
-
-  function carMaterial(x, y, z, part) {
-    var az = z < 0 ? -z : z;
-    var dxF = x - AXF, dxR = x - AXR, dy = y - WY;
-    var rF = Math.sqrt(dxF * dxF + dy * dy), rR = Math.sqrt(dxR * dxR + dy * dy);
-    var r = rF < rR ? rF : rR, ax = rF < rR ? AXF : AXR;
-    if (part === 1) {
-      if (az > 0.86 && r < 0.27) {
-        var ang = Math.atan2(y - WY, x - ax) + (ax > 0 ? 0.3 : 1.1), s = frac(ang * 10 / TAU);
-        if (r < 0.05) { setMat(M_RIM, 0.6, 0.62, 0.65); return; }
-        if (r > 0.245) { setMat(M_RIM, 0.8, 0.82, 0.85); return; }
-        if (r < 0.075 || s < 0.42 + (r - 0.075) * 0.9) { setMat(M_RIM, 0.86, 0.88, 0.9); return; }
-        setMat(M_PLASTIC, 0.04, 0.04, 0.045); return;
-      }
-      if (az > 0.86 && r < 0.285) { setMat(M_RIM, 0.5, 0.51, 0.53); return; }
-      setMat(M_TYRE, 0.06, 0.06, 0.065); return;
-    }
-    if (part === 2) {
-      if (y < 1.07) { setMat(M_GLOSSBLK, 0.04, 0.04, 0.05); return; }
-      setMat(M_PAINT, 0.9, 0.905, 0.91); return;
-    }
-
-    var tY = look(TOP, x), bl = look(BELT, x);
-
-    /* the headlamp sweeps back along the wing */
-    if (az > 0.80 && x > 1.58 && x <= 2.0 && y > 0.86) {
-      var q = (2.0 - x) / 0.42, yl2 = 0.86 + 0.16 * q, yu2 = 0.99 + 0.04 * q;
-      if (y > yl2 && y < yu2) {
-        if (y < yl2 + 0.022) { setMat(M_DRL, 0.92, 0.95, 1.0); return; }
-        if (y > yu2 - 0.008) { setMat(M_GLOSSBLK, 0.03, 0.03, 0.035); return; }
-        setMat(M_LAMP, 0.55, 0.57, 0.62); return;
-      }
-    }
-    /* bonnet deflector: a black band along the whole front edge of the bonnet */
-    if (x > 1.93 && y > 0.985 && az < 0.86) { setMat(M_GLOSSBLK, 0.02, 0.02, 0.025); return; }
-
-    /* front fascia */
-    if (x > 1.80 && y < 1.05) {
-      var k = (az - 0.40) / 0.52;
-      var yl = 0.835 - 0.04 * k, yu = 0.93 + 0.05 * k;
-      if (az > 0.40 && az < 0.915 && y > yl && y < yu) {
-        if (y < yl + 0.007 || y > yu - 0.006) { setMat(M_GLOSSBLK, 0.03, 0.03, 0.035); return; }
-        if (az < 0.89 && ((y < yl + 0.026 && az > 0.48) || az > 0.862)) { setMat(M_DRL, 0.92, 0.95, 1.0); return; }
-        if (az < 0.52 && y > yu - 0.03) { setMat(M_CHROME, 0.75, 0.77, 0.8); return; }
-        var lc = (yl + yu) * 0.5, ldz = (az - 0.60) / 0.045, ldy = (y - lc) / 0.032;
-        if (ldz * ldz + ldy * ldy < 1) { setMat(M_LENS, 0.85, 0.88, 0.92); return; }
-        setMat(M_LAMP, 0.55, 0.57, 0.62); return;
-      }
-      var dia = az / 0.10 + Math.abs(y - 0.80) / 0.13;
-      if (dia < 1 && dia > 0.62) { setMat(M_CHROME, 0.8, 0.82, 0.85); return; }
-      if (az < 0.43 && y > 0.893 && y < 0.935) { setMat(M_CHROME, 0.78, 0.8, 0.83); return; }
-      if (y > 0.70 && y <= 0.893 && az < 0.43 - (0.893 - y) * 0.55) { setMat(M_GLOSSBLK, 0.02, 0.02, 0.025); return; }
-      if (az < 0.262 && y > 0.355 && y < 0.467) {
-        if (az < 0.258 && y > 0.359 && y < 0.463) {
-          if (z > 0.205) { setMat(M_PLATE, 0.10, 0.20, 0.62); return; }
-          var u = (0.198 - z) / 0.444, v = (0.448 - y) / 0.076;
-          if (u >= 0 && u <= 1 && v >= 0 && v <= 1 && plateInk(u, v)) { setMat(M_PLATE, 0.3, 0.3, 0.32); return; }
-          setMat(M_PLATE, 0.88, 0.89, 0.9); return;
-        }
-        setMat(M_GLOSSBLK, 0.05, 0.05, 0.05); return;
-      }
-      if (y < 0.50) {
-        var fz = (az - 0.68) / 0.05, fy = (y - 0.43) / 0.045, fe = fz * fz + fy * fy;
-        if (fe < 1) { setMat(M_LENS, 0.55, 0.58, 0.62); return; }
-        if (fe < 2.0) { setMat(M_GLOSSBLK, 0.02, 0.02, 0.025); return; }
-        setMat(M_PLASTIC, 0.055, 0.055, 0.06); return;
-      }
-    }
-
-    /* tail lamp wrapping onto the rear quarter */
-    if (x < -1.97 && y > 0.86 && y < 0.995 && az > 0.5) { setMat(M_RED, 0.55, 0.06, 0.05); return; }
-    if (x < -2.05 && y < 0.42) { setMat(M_PLASTIC, 0.06, 0.06, 0.065); return; }
-
-    /* cladding: arches and sills */
-    if (az > 0.5 && r < 0.545 && y < 0.98) { setMat(M_PLASTIC, 0.06, 0.06, 0.065); return; }
-    if (y < 0.415 || (az > 0.6 && x > AXR && x < AXF && y < 0.56 + (AXF - x) * 0.012)) { setMat(M_PLASTIC, 0.06, 0.06, 0.065); return; }
-
-    /* glasshouse */
-    var aEdge = 0.93 - (y - 1.07) * 2.11, rEdge = -1.80, topL = tY - 0.075 - (x < -1.2 ? (-1.2 - x) * 0.6 : 0);
-    if (y > bl - 0.022 && x > -1.76 && x < 1.06) {
-      if (az < 0.66 && x > -0.04 && y > 1.135 && y < tY - 0.02) { setMat(M_GLASS, 0.02, 0.025, 0.03); return; }
-      if (y > topL && y < topL + 0.022 && y < tY - 0.05 && x > -1.68 && x < aEdge + 0.05 && az > 0.6) { setMat(M_GLOSSBLK, 0.03, 0.03, 0.035); return; }
-      if (y < bl + 0.012 && y < topL + 0.02 && x > -1.68 && x < aEdge + 0.03) { setMat(M_GLOSSBLK, 0.03, 0.03, 0.035); return; }
-      if (y > bl + 0.012 && y < topL && az > 0.6) {
-        if (x > aEdge && x < aEdge + 0.16) { setMat(M_GLOSSBLK, 0.03, 0.03, 0.035); return; }
-        if (x <= aEdge && x > rEdge - 0.03) {
-          if (x < rEdge) { setMat(M_GLOSSBLK, 0.03, 0.03, 0.035); return; }
-          if (x > -0.27 && x < -0.12) { setMat(M_PLASTIC, 0.03, 0.03, 0.035); return; }
-          if (x > -1.24 && x < -1.15) { setMat(M_PLASTIC, 0.03, 0.03, 0.035); return; }
-          setMat(M_GLASS, 0.02, 0.025, 0.03); return;
-        }
-      }
-    }
-    if (x < -1.95 && y > 1.17 && y < tY - 0.03 && az < 0.66) { setMat(M_GLASS, 0.02, 0.025, 0.03); return; }
-
-    /* shut lines, handles, filler flap */
-    if (az > 0.7 && y < bl - 0.02) {
-      if (Math.abs(x - 0.94) < 0.008 && y > 0.43) { setMat(M_SEAM, 0.62, 0.63, 0.65); return; }
-      if (Math.abs(x + 0.18) < 0.008 && y > 0.43) { setMat(M_SEAM, 0.62, 0.63, 0.65); return; }
-      if (Math.abs(x + 1.19) < 0.008 && y > 0.70) { setMat(M_SEAM, 0.62, 0.63, 0.65); return; }
-      if (y > 0.43 && y <= 0.70 && Math.abs(Math.sqrt((x - AXR) * (x - AXR) + (y - WY) * (y - WY)) - 0.60) < 0.008 && x > AXR) { setMat(M_SEAM, 0.62, 0.63, 0.65); return; }
-      if (y > 1.005 && y < 1.035 && ((x > 0.20 && x < 0.36) || (x > -0.92 && x < -0.76))) { setMat(M_SEAM, 0.72, 0.73, 0.75); return; }
-      if (Math.abs(Math.max(Math.abs(x + 1.80) / 0.075, Math.abs(y - 0.99) / 0.07) - 1) < 0.12) { setMat(M_SEAM, 0.4, 0.41, 0.43); return; }
-    }
-    setMat(M_PAINT, 0.9, 0.905, 0.91);
-  }
 
   /* ---------- light ---------- */
   var SUN_AZ = -1.02;
@@ -529,18 +323,15 @@ excerpt: "A white Renault Kadjar parked by the rail on the open deck of a ferry 
   var SKY_UP = [84, 94, 146], DAWN = [150, 98, 104], GROUND = [24, 26, 30];
 
   /* car samples: static light, reflection direction and weight; shaded again each frame */
-  var NS_MAX = 60000, NS = 0;
-  var S_C = new Float32Array(NS_MAX * 3), S_R = new Float32Array(NS_MAX * 3), S_W = new Float32Array(NS_MAX * 3);
 
   var LV = [0, 0];
-  function lampLight(i, x, y, z, nx, ny, nz, vx, vy, vz, gloss, shadowCar) {
+  function lampLight(i, x, y, z, nx, ny, nz, vx, vy, vz, gloss) {
     var L = LAMPS[i];
     var lx = L[0] - x, ly = L[1] - y, lz = L[2] - z, d2 = lx * lx + ly * ly + lz * lz, d = Math.sqrt(d2);
     lx /= d; ly /= d; lz /= d;
     var c = nx * lx + ny * ly + nz * lz;
     LV[0] = 0; LV[1] = 0;
     if (c <= 0) return;
-    if (shadowCar && traceCar(x + nx * 0.01, y + ny * 0.01, z + nz * 0.01, lx, ly, lz, d) > 0) return;
     var att = L[6] / (1 + d2 * 0.9);
     LV[0] = c * att;
     if (gloss > 0) {
@@ -548,72 +339,6 @@ excerpt: "A white Renault Kadjar parked by the rail on the open deck of a ferry 
       var nh = (nx * hx + ny * hy + nz * hz) / hl;
       if (nh > 0) LV[1] = Math.pow(nh, gloss) * att * 3.5;
     }
-  }
-
-  function addSample(x, y, z, vx, vy, vz, part) {
-    if (NS >= NS_MAX) return -1;
-    normalAt(x, y, z);
-    var nx = NRM[0], ny = NRM[1], nz = NRM[2];
-    carMaterial(x, y, z, part);
-    var m = MAT, ar = MAL[0], ag = MAL[1], ab = MAL[2];
-    if (m === M_PAINT && x > 1.05 && x < 2.1 && y > 0.98) {
-      var cz = Math.abs(Math.abs(z) - 0.40);
-      if (cz < 0.05) { var s = (z < 0 ? -1 : 1) * (Math.abs(z) > 0.40 ? 1 : -1) * (1 - cz / 0.05) * 0.18; nz += s; var nl = Math.sqrt(nx * nx + ny * ny + nz * nz); nx /= nl; ny /= nl; nz /= nl; }
-    }
-    if (m === M_PAINT && Math.abs(nz) > 0.6 && x > -1.75 && x < 0.95 && y < 1.0) {
-      /* the sculpted lower doors: a line that rises toward the rear haunch */
-      var yc = 0.68 + (0.95 - x) / 2.7 * 0.05, dyc = y - yc;
-      var tilt = dyc < 0 ? -0.16 * sstep(-0.16, 0, dyc) * sstep(0.58, 0.66, y) : 0.10 * (1 - sstep(0, 0.14, dyc));
-      ny += tilt; var nl2 = Math.sqrt(nx * nx + ny * ny + nz * nz); nx /= nl2; ny /= nl2; nz /= nl2;
-    }
-    var c = -(vx * nx + vy * ny + vz * nz); if (c < 0) c = 0;
-    var fres = Math.pow(1 - c, 5);
-    var rx = vx + 2 * c * nx, ry = vy + 2 * c * ny, rz = vz + 2 * c * nz;
-
-    var ao = 1;
-    if (y < 0.75) ao *= (nx > 0.5 ? 0.75 : 0.45) + (nx > 0.5 ? 0.25 : 0.55) * sstep(0.05, 0.75, y);
-    var az = Math.abs(z), rF = Math.hypot(x - AXF, y - WY), rR = Math.hypot(x - AXR, y - WY), r = Math.min(rF, rR);
-    if (r < 0.43 && az < 0.86 && part !== 1) ao *= 0.25;
-    if (part === 1 && az < 0.86) ao *= 0.4;
-    if (part === 2 && ny < -0.2) ao *= 0.5;
-
-    var up = 0.5 + 0.5 * ny, dn = 0.5 - 0.5 * ny;
-    var dw = nx * SUNF[0] + nz * SUNF[2]; dw = dw > 0 ? dw : 0;
-    var fc = -(nx * vx + nz * vz); fc = fc > 0 ? fc * (0.55 + 0.45 * up) : 0;
-    var ir = (SKY_UP[0] * up + DAWN[0] * 0.45 * dw * (0.6 + 0.4 * up) + GROUND[0] * dn + 74 * fc) * ao;
-    var ig = (SKY_UP[1] * up + DAWN[1] * 0.45 * dw * (0.6 + 0.4 * up) + GROUND[1] * dn + 80 * fc) * ao;
-    var ib = (SKY_UP[2] * up + DAWN[2] * 0.45 * dw * (0.6 + 0.4 * up) + GROUND[2] * dn + 90 * fc) * ao;
-    var gloss = m === M_PAINT ? 90 : (m === M_CHROME || m === M_GLASS || m === M_GLOSSBLK || m === M_LAMP || m === M_LENS || m === M_DRL || m === M_RED) ? 160 : (m === M_RIM ? 40 : 12);
-    var sr = 0, sg = 0, sb = 0;
-    for (var i = 0; i < LAMPS.length; i++) {
-      lampLight(i, x, y, z, nx, ny, nz, vx, vy, vz, gloss, true);
-      var L = LAMPS[i];
-      ir += L[3] * LV[0] * ao; ig += L[4] * LV[0] * ao; ib += L[5] * LV[0] * ao;
-      sr += L[3] * LV[1]; sg += L[4] * LV[1]; sb += L[5] * LV[1];
-    }
-    var refl, tint = [1, 1, 1], spec;
-    if (m === M_PAINT) { refl = 0.05 + 0.85 * fres; spec = 0.5; }
-    else if (m === M_GLASS) { refl = 0.22 + 0.5 * fres; spec = 1; }
-    else if (m === M_CHROME) { refl = 0.75; spec = 1.2; tint = [0.92, 0.94, 0.98]; }
-    else if (m === M_LAMP) { refl = 0.3 + 0.5 * fres; spec = 0.5; tint = [0.7, 0.72, 0.78]; }
-    else if (m === M_GLOSSBLK || m === M_LENS) { refl = 0.12 + 0.7 * fres; spec = 0.9; }
-    else if (m === M_DRL) { refl = 0.15; spec = 0.8; }
-    else if (m === M_RED) { refl = 0.12 + 0.6 * fres; spec = 0.8; }
-    else if (m === M_RIM) { refl = 0.3; spec = 0.6; tint = [0.9, 0.92, 0.95]; }
-    else if (m === M_PLATE) { refl = 0.06; spec = 0.2; }
-    else if (m === M_SEAM) { refl = 0.02; spec = 0.05; }
-    else { refl = 0.02 + 0.1 * fres; spec = 0.1; }
-    var o = NS * 3, kd = 1 - refl;
-    S_C[o] = ar * ir * kd + sr * spec;
-    S_C[o + 1] = ag * ig * kd + sg * spec;
-    S_C[o + 2] = ab * ib * kd + sb * spec;
-    if (m === M_GLASS) { var gl = 4 + 10 * sstep(1.1, 1.5, y); S_C[o] += gl; S_C[o + 1] += gl * 1.05; S_C[o + 2] += gl * 1.3; }
-    if (m === M_DRL) { S_C[o] += 95; S_C[o + 1] += 104; S_C[o + 2] += 120; }
-    S_R[o] = rx; S_R[o + 1] = ry; S_R[o + 2] = rz;
-    S_W[o] = refl * tint[0] * (part === 1 || r < 0.43 ? ao : 1);
-    S_W[o + 1] = refl * tint[1] * (part === 1 || r < 0.43 ? ao : 1);
-    S_W[o + 2] = refl * tint[2] * (part === 1 || r < 0.43 ? ao : 1);
-    return NS++;
   }
 
   /* ---------- the rail, the lamp masts and a lifebuoy ---------- */
@@ -722,7 +447,6 @@ excerpt: "A white Renault Kadjar parked by the rail on the open deck of a ferry 
   /* per-pixel static scene */
   var N = W * H;
   var KIND = new Uint8Array(N);           /* 0 open air, 1 car, 2 deck */
-  var SIDX = new Int32Array(N);
   var DEPTH = new Float32Array(N);
   var RAIL_A = new Float32Array(N), RAIL_C = new Float32Array(N * 3);
   var DECK_C = new Float32Array(N * 3), DECK_W = new Float32Array(N), DECK_F = new Float32Array(N);
@@ -734,12 +458,6 @@ excerpt: "A white Renault Kadjar parked by the rail on the open deck of a ferry 
       i = y * W + x; o = i * 3;
       var dx = RAY[o], dy = RAY[o + 1], dz = RAY[o + 2];
       DEPTH[i] = 1e9;
-      var tc = traceCar(CP[0], CP[1], CP[2], dx, dy, dz, 40);
-      if (tc > 0) {
-        KIND[i] = 1; DEPTH[i] = tc;
-        SIDX[i] = addSample(CP[0] + dx * tc, CP[1] + dy * tc, CP[2] + dz * tc, dx, dy, dz, HIT_PART);
-        continue;
-      }
       /* rails and masts, 3x3 coverage */
       var cov = 0, cr = 0, cg = 0, cb = 0, tmin = 1e9;
       for (var sy = 0; sy < 3; sy++) for (var sx = 0; sx < 3; sx++) {
@@ -763,15 +481,27 @@ excerpt: "A white Renault Kadjar parked by the rail on the open deck of a ferry 
     }
   }
 
+  /* the car: drawn from its outline by tools/art_cars.py */
+  var CAR = { w: 196, h: 105, x: 82, y: 64, ground: [[10.5,78.7],[85.1,103.7],[190.7,97.0]], pal: "dfdae90202086b66869a18201c2d6caf9bb226232f4e4a58a67385d0bac68083a21c389835304f101d4db0b1cd5155770b112b9b8f9d7e7a889697b4cfcadf64616d3f3b639c27312425450f0e16b8acbaa1a3c0423f4c1a1922312f3bc4bfd45952658e8595d7c8cf7274949289aac0b5c749456c766c7ba491ab5f5c7c191a32817797aa8b9fa97d8fa3a0ae3a3745696479ada5ba05061434345b76708744425821203a5c58709895a82a2b4e8c82a1524d6ea7a9c8162355", px: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAjjjjjjjjjjjjjggmmmbbyyyvvvvvvAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAjjjjjjjjjjjjjjjjjjjjgbGUU55lllllllllllllllll55555UUUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAjjjjjjjjjjjjjjjjjjjjjjjjjgbUllllllllllllllllllllllllllllllll55UUvvvyAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAjjjjjjjjjjjjgmmbyGv5555yymggggggbyUllllllllll555555555555555555llllllllll55pvvyyyyAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAjjjjjjjjjgmyv571DD422N2nn8qD1slygggggmb7Dqqqqq4448888888nnn844444qqqxD11ssssllpvvvvvGyyybAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAjjjjjjmbvlkDq8nXXXXX6rRR366666604s7mgggggyN666666666666666NNN00000000000NNNNNN666ZNN284xqD1ygAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgjgggy5s4nX0XXXXXXXXXX6rae3666666660ksbgggggs666666666666666NNN0000000000000NNNNNN66ZZZ3333rrrWmjAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAggggvsqXra30XXXXXXXXXXX6eaeZ666666666N17mgggggn666666666666666NNN000000000000NNNNNNNN66ZZ333rrrr3xKjAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgggm7q063ae6XXXXXXXXXXX0ZaarZ666666ZZZZNs7mggggy0666666666666666NNNNNN00000000NNNNNNNNNN6ZZ333rrrrr3SjjAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAggm7n666ra30XXXXXXXXXXXNraR3Z6ZZZZZZZZZZXs7mgggg76666666666666666666NNNNNNNNNNNNNNNNNNNNN6ZZ333rrreeeWKjAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAggmsn666ZRe6XXXXXXXXXXXX6eae3ZZZZZZZZZZZZZns5ggggg86666666666666666666666NNNNNNNNNNNNNNNNNN6ZZ333rrreeeIyjjAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAggg786666rar0XXXXXXXXXXX03aar3ZZZZZZZZZZZZZ3qsyggggy666666666666666ZZZZZZZ6666NNNNNNNNNNNNNNN6fZZ33rreeeHhiKjKAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgg5q6666ZeaZXXXXXXXXXXX06eaRrZZZZZZZZZZ33333Zs7mgggg16666666666666ZZZZZZZZZZZZZ666NNNNNNNNNNNN6fZZ33rreeefWTbjjAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAggyD666663aeNXXXXXXXXXX0Nraae3ZZZZZ333333333332slggggmn6666666666ZZZZZZZZZZ3333ZZZZZZ666NNNNNNNffffZ33rreeefx15KjKAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgms66666Zra30XXXXXXXX0063ea23333333333333333333qsyggggyN6666666ZZZZZZZZZ333333333333ZZZZZZf66fffffffZ33Hreeewo1TyKjAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgg7X666ZZ3ae6XXXXXXX0N6Z3raahr333333333333333333Zk7mmmmms666666ZZZZZZZZ3333333333333333333ZZZfffffffff333Hreee21T1imjjAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAmy8ZZZZZZrarNXXXX00N6ZZ33raa8r3333333333333rrrrrr2s5mmmmmn666ZZZZZZZZZ333333333rrrrrrrrr3333333ZZZfffZf333Hreerh1TT1vKjAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAmms06ZZZZ3RarN000NN6ZZ333reaa8r333333333rrrrrrrrrrrDsymmmm56ZZZZZZZZZ3333333333rrrrrrrrrrrrrrr33333333333333HrreH41TT1TyjjAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAmmv571qn6raa36666ZZ333333raar2r3333rrrrr3N2II4hd3rr6s7mmmmm4ZZZZZZZ3333333333rrrrrrrrrrrrrreerrrrrH33333333333Href41TTToTmjjAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAmmmmmmmyp7xfe333333333333rraafNrrrrrrfovjjjjjjjjjj5fr4svmmmmy6ZZZZZ333333333rrrrrrrrrrreeeeeeeeeeeeerrrHHH333333HrrfW1TTT1xiKjAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAmmmmmmmmmmy7qZ33333333333rRaa23rrrrr3KjjjjjjjggggmmSrrk7mmmmmlZZZ3333333333rrrrrrrrrrreeeRRRRRRaaaeeeeeerrHHH333HHrefxTTTTTohiKjAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAbbmmmmmmmmmmmlk03333333rrrrRaahrrrrrrIjjjggggmmmmmmmmwR2svmmmmm5N333333333rrrrrrrrrrreeeeeRRRRaaaaaaaaaaeeeerrrHHHHreewoTTTTT1hdSmAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAbbbbbmmmmmmmmmmmvsq63rrrrrrrrazahrrrrrrhgggmmmmmmmmbbbbxRrk7mmmmmmb1N33333rrrrrrrrrrreeeeRRRRRRaaaaaaaaaaaaaaeeeeerrrreeedoTTTTT1Wff1yAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGyybbbmmbybmmmmmmmblsDnN3rrrrRazahrrrrrrwmmmmmmbbbbyyyyy7RRwspmmmmmmmmS463rrrrrrrrrrreeeeRRRRRaaaaaaaaaaaaaaaaaaaeeeeeeeaaedoTTTTTTxHaeIibbAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEEuyybbmmybmmmmmmmmmmmbvl7s1423Razr2rrrrrRrGbbbbyyyyyyyGvvpeRRxsbmmmmmmmmmmyix23rrrrreeeeeRRRaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaedoTTT1o4HaaaaeIibbbAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEEYyybbmmbmKKKKKKKgmmmmmmmmmyvls14df3RReRRRRhyyyyyyGvvvpUpU5raa3slmmmmmmmmb5mbbbbpi1hwHaaaaaazzzzzzzzzzzzzzzzzzzzzzzzzzzaaaaaaaawx11hfeaaaaaaae5bbbbmAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEEuyybmmKbjjjjjjjKKKKKgmmmmmmmmbbvl714d3RRRRRh1slvvpUU555llleaaahsymmmmmmmm7mbbbbbbbbbbb5TxhdfHeaaaaaaaaaaaaaaaaaaaaaazzzzzzzzzzzeHfeaaaaaaaedSyybbbmmmmmAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEJyyybmKKbjjjjjjjjjjjjKKKKKmmmm5mmmmby57142ZeRRaazaHw2Ih4x4waaaaHslmmmmmmmm7mbbbbbbbbbbbbbbbbbbby5iToWWhII2ddwfffffffffffffdddddddIIh44xD1s7vGyyyyybbmmmmmmmAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAtyyyybmKjbjjjjjjjjjjjjjjjjKKKKKpmmmmmmmmmyplsD8w3Raazzzzzzzzzzzaaqsmmmmmmmm7bmbbbbbbbbbbbbbbbbbbbbbyyyGGvvpUppU555555555ll555555555555555UpUpppvvGyyybbmmKKKmmmAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAyyyyyybmmSss7bjjjjjjjjjjjjjjjjmyKKKKmmmmmmmmmyvlss1xh2fazzzzzzzaax7mmmmmmmmy7bbbbbbbbbbbbbbbbbbbbbbyyyyGvvvpppU55llllllllllllllllllllllllllll555UUpvGyybbmKKKKKmmmAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAyyyyyybmbymmv7mjjjjjjjjjjjjjjjyKjjjjKKKKKKmmmmmmmbvlssssIezzzzah15bmmmmmbbbby7bbbbbbbbbbbbbbbbbbbbbbyyyyyGGGvvUpUU555llllllllllllllllllllllllllll55UpvGyybmmKKKKKKmmAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAyyyyyyybylxD7vSjjjjjjjjjjjjjjjGjjjjjjjjjjKKKKKKKmmmmmy57ss2zzeTymbbbbbbbbbbbby775ybbbbbbbbbbbbbbbbbbbyyyyyyyyGGGvvppppU55lllllllllllllllllllllllllll5UUvGyybmKKKKKKKmmmAAAAAAAAAAAAAAAAAAAAAAAAAAAAAyyyyyyyyvbvsDsbKKjjjjjjjjjjjjjGjjjjjjjjjjjjjjjjKKKKKKmmmbvpiTbmmbvmmbbbbbbbbbbbbGl775ybbbbbbbbbbbbbbbbbbbyyyyyyyyyGGGvvpppp555llllllllllllllllllllllll5UUvGybbmKKKKKKKKmmAAAAAAAAAAAAAAAAAAAAAAAAAAyyyvGvvvypyybbmmmmmKKKKKKjjjjjKyjjjjjjjjjjjjjjjjjjjjjjKKKKKKKmmmmybmmmmmmmmbbbbbbbbbbyl77ybbbbbbbbbbbbbbbbbbbbyyyyyyyyyyyGGvvpppp555lllllllllllllllllllll5UpvyybmKKKKKKKKKmmAAAAAAAAAAAAAAAAAAAAAAAAyyvvvvvvv5yyyyybbbmmmmmmmmKKKKyGl1x1bjjjjjjjjjjjjjjjjjjjjjjjKKKKKGKmmmmmmmmmmmmmmbbbbbbby77ybbbbbbbbbbbbbbbbbbbbbbbyyyyyyyyyyGGGvvpUpU55lllllllllllllllllll5ppGybbmKKKKKKKKKmmAAAAAAAAAAAAAAAAAAAAAAyyvvvvvvv5vvyyyyyyybbbbbbmmmmm5b5ymb5mKKjjjjjjjjjjjjjjjjjjjjjjjjjyKKKKKKKKmmmmmmmmmmmmbbbby77yvIeeeeeHHffwd2hxTSGbbbbbbyyyyyyyyyyyGGGvvppUU55llllllllllllllll5pvGybmKKKKKKKKKKmbAAAAAAAAAAAAAAAAAAAAyGvvvvvvvvvvvvyyyyyyyyyyyybbbb5b7xxDsymmmKKKKKKKjjjjjjjjjjjjjjjjKbjjjjjjjKKKKKKKKmmmmmmmmmmby77yTezrrrrRRzzzzzzzzaf2WTpbbbyyyyyyyyyyyyyGGvvpppUU55llllllllllll5ppGybmKKKKKKKKKmyyyAAAAAAAAAAAAAAAAAAyvvvvvvvvvvvvvvvyyyyyyyyyyyyyylyyv7s5bbbmmmmmmmmmKKKKKKKjjjjjjjjbKjjjjjjjjjjjjjjKKKKKKKmmmmmmmyybyhzzzzaRrrrrrrRRzzzzzzaH241SyyyyyyyyyyyyyyGGGvvppppU5555lllll55pvGybmmKKKKKKpIzHlyAAAAAAAAAAAAAAAAAyvvvv7pvvvvvvvvvvvGyyyyyyyyyyy7yyyyyyyyyybbbbbbbmmmmmmmmmmKKKKKKyjjjjjjjjjjjjjjjjjjjjjKKKKKmWfdh1vyiHzzzzzzzzzzaRRrrrrrRRzzzzzewhoivyyyyyyyyyyyyyGGvvvpppUppUpppUpGyybbmmmbofzzzzzhvyAAAAAAAAAAAAAAAGvv1Heew1ppvvvvvvvvvvvGvyyyyyy7yyyyyyyyyyyyyyyyyyybbbbbbbbmmmmmmvmKKKKKKKKKKjjjjjjjjjjjjjjKiaaaefafhTxezzzzzzzzzzzzzzzzzRRrrrrrRRazzaHwIW1ivyyyyyyyyyyGGGGvvvvvvvvGyyyps4fzzRrrrRzzHlyAAAAAAAAAAAAAAGvTeeeeeeIpppvvvvvvvvvvvvvvvvv7GvvyyyyyyyyyyyyyyyyyyyyyyyyyybbbbpbmmmmmmmmmmmKKKKKKKKKKKKKKmHaa4BVyiWdfazzzzzzzzzzzzzzzzzzzzzzzzaRrrrrrrrrrrrZdIIhxoxxxxxxxx44hI2wfHeRRrrrrRazzzzzzzasyAAAAAAAAAAAAyvpfeeeeeee4ppppvvvvvvvvvvvvvvv7vvvvvvvvvvvvvvvvvGGGvvvyyyyyyyyyy5yyybbbbbbbbmmmmmmmmmmmmmmmm1aavViimBBBg5oIHazzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzaaRRrrrrrrrrrrrrrrrrrrrrRzzzzzzzzzzzzzzzzTyAAAAAAAAAAAyvWeeeeeeeeeTppppvvvvvvvvvvvvvv7vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvGvlyyyyyyyyyyyybbbbbbbbbmmmmmmbfafVvaaewhTvgBBVvTWweazzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzaxAAAAAAAAAAAyvfeeeeeeeeeH5pppppvvvvvvvvvvvv7vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvlvvvvvGvyyyyyyyyyyyyybbbbbbbbsaaTVIaaaaaaardWibVBBm51hfaazzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzrrAAAAAAAAAAy7eeeeeeeeeeehpppppppvvvvvvvvvv7vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv5lvvvvvvvvvGyyyyyyyyyyyyyyyyyyyIargmeaaaaaawlkQX3HIo5mBBVbix2HaazzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzavWrAAAAAAAAAyxeeeeeeeeaaCalpppppppppppvvvvv7vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv55vvvvvvvvvvvvyyyyyyyyyyyyyyyyyvHaWVxaaaaa3UPPQQQ3aaaaewhTvgBBgvT4weazzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzrTvrAAAAAAAAAy2eeeeeeazCCCC4ppppppppppppppp57ppppppppppppppppppppppppppppppppl5vvvvvvvvvvvvvyyyyyyyyyyyyyyyyyleePgraaaa0cPPQQQ0aaaaaaaaaaH2o5mBBBIaazzzzzzzzzzzzzzzzzzzzzzzzzzzzz2azzzzzzzzzzzzzzzzzr2V3AAAAAAAAAyfeeeeeHeHaCCCe5pppppppppppppp57pppppppppppppppppppppppppppppppp7pppppvvvvvvvvvvvyyyyyyyyyyyyyyyy7rIViaaaaNLPUQQQNaaaaaaaaeaaaaaaedWHaaazzzzzzzzzzzzzzzzzzzzzzzzzzzzyizzzzzzzzzzzzzaIieerg43AAAAAAAAveeeeeHaaaezCCC1pppppppppppppp57pppppppppppppppppppppppppppppppp7ppppppppvvvvvvvvvyyyyyyyyyyyyyyGv52vV5waaeXqQQQXeaaaaaaaaklk42feaaaaaaazzzzzzzzzzzzzzzzzzzzzzzzzzzfggWzzzzzzzzzzfoihezari5HAAAAAAAAAeeeeHaaaaaaCCCHpppppppppppppp5lpppppppppppppppppppppppppppppppp7pppppppl1hdddIxlvGyyyyyyyyyyyvvvvvvpmVV5wae3NN3eaaaaaaaaa49999991eaaaaaaHTxh2fezzzzzzzzzzzzzzzzzzz1gSgdzzzzzzehixHzzzzzrIgHTAAAAAAAAeeeeHadxIaazCCCxppppppppppppp57pppppppppppppppppppppppppppppppp7ppppp5hHeeeeeeeedTGyyyyyyyyyGvvvpppppvPgVgyixIfeaaaaaaaeHef24xLUfaaaaaazzarf2hxTiiTxhdfrazzzzzzzzzmgHimHzzzdTi2azzaRzza4rgIsAAAAAAAAeeereWxi4xaaCCCepppppppppppppp7pppppppppppppppppppppppppppppppp7pppp7feeeeeeeeeeeed7yyyyyyyvvvvpppppppppymgVVVVVP51hwee5mHaaaaaaaaaaaaazzzzzzzzzzzzrwIW1iSS1WIwzzwggzHgyazzhezzzReazzaDG2IwpAAAAAAAAeeeHwhaiaIwaCCCCWppppppppppppp7pppppppppppppppppppppppppppppppp7pppiHeeeeeeeeeeeeeeHxvyyyyyvvvppp5555555555sTo17ygVVVVgVieaaaaaaaaaaaazzzzzzzzzzzzzzzzzzzzzefdhzz1g5zzxgizzzzaRRzzzza1vGGhTGpAAAAAAAeeeHieaiao1azCCCa5ppp5TDx1ilpp7pppppppppppppppppppppppppppppppp7pp7Heeeeeeeeeeeeeeeeedpyyvvvvppp55555555555555l14dwdWT51eaaaaaaaaaaaew3azzzzzRRaRazzzzzzzzzzzzzzzvgizzfggeaRRzzzzaaaDpGGGGGGpAAAAAAAAeedsIaiaiwfzCCCChp7hwffffffwhx5pppppppppppppppppppppppppppppp5lplfeeeeeeeeeeeeeeeeeeef5Gvvvvpp55555555555555555555lTxhweaaaaaaaaaarsp5l7D82frzzzzaaRRRaRRRRRaazzwggHzxg5aazzzzReazDpGGGGGGGGAAAAAAAAee4HiaTHTahaCCCCaIffffffffffffw4ippppppppppppppppppppppppppppllp2eeeeeeeeeeeeeeeeeeeeef5vvvvpp5555555555555555555555555p714Iwraaaf7pvvvvppp5ll1dazzzzzzzzzzzzzaaz1gTzvg2zzzzRezzz8pGGGGGGGGGAAAAAAAAeehaSeih2ahaCCCCCefffffffffffffff2Tppppppppppppppppppppppppppl5seeeeeeeeeeeeeeeeeeeeeeedvvvppp55555555555555555555555555555ppp57spppppppppppppp5LnRzzzzzzzzzzzzzzzygfgmzzaeazzzarlGGGGGGGGGGAAAAAAAAeHIaWdiieaIeCCCCCzHffffffffffffffff21pppppppppppppppppppppppp75deeeeeeeeeeeeeeeeeeeeeeeeWvvppp5555555555555555555555555555555555ppppppppppppppppp57dRRRaRRRRazzzzzfgbgxzaazzzaea8pGGGGGGGGGGGAAAAAAAefseH1iiaa2fCCCCCCeHHHfffffffffffffffdo5ppppppppppppppppppppp7ieeeeeeeeeeeeeaazzzzaaeeeeesvpp5555555555555555555555555555555555555555555555555555ppldzzzzzzzzaaRzzzxggezzzzaeazz7GGGGGGGGGGGGAAAAAAAeddTwiiWah1wCCCCCCzHHHHHHHHffffffffffffwWlppppppppppppppppppp7heeeeeeeeeeezCzeeeeeeeeaaeef5pp555555555555555555555555555555555555555555555555555555pldzzzzzzzzzzzzzzyszzzaezzzRwpGGGGGGGGGGGGAAAAAAAeIeaWyy2xIa2CCCCCCCHwfHHHHHHHHHHffffffffff4lppppppppppppppppp7weeeeeeeeeaCaeHeaaaaaaeHHaeeWpp55555555555555555555555555555555555555555555555555555555l8RRRRRRazzzzzzfwzzazzzaezDGGGGGGGGGGGGGAAAAAAAAIeaahIvdaaICCCCCCCaHwwwfHHHHHHHHHHHffffffffx5pppppppppppppppseeeeeeeeeCzHHaaaaaaaaaaaaeaaHlp555555555555555555555555555555555555555555555555555555555l8zzzzzzaRzzzzzzzzzzzeRzr5GGGGGGGGGGGGGAAAAAAAAIeaah25waaIzCCCCCCCeHHHfwwfHHHHHHHHHHHHHffffw15pppppppppppppxeeeeeeeaCaHeaaaaaaaaaaaaaaaaahp5555555555555555555555555555555555555555555555555555555555l8zzzzzzzzzzzzzzzzaezzz8GGGGGGGGGGGGGppAAAAAAAIeadvv2WWa2CCCCCCCCaHHHHHHfwwfHHHHHHHHHHHHHHffd1pppppppppp55IeeeeeeaCaHaaaaaaaaaaaaaaaaaaaaT55555555555555555555555555555555555555555555555555555555555l2RRRazzzzzzzzzzaazzzr7GGGGGGGGGGGGpplAAAAAAAdHWxx1IadidCCCCCCCCzrHHHHHHHHfwwfHHHHHHHHHHHHHHHd15555555555weeeeeeCaeaaaaaaaaeHHHaaaaaaaaaes55555555555555555555555555555555555555555555555555555555555lwzzzaRzzzzzzzzzzzzrsGGGGGGGGGGGGppl7AAAAAAAHidexh1aawfCCCCCCCCCeeeeerHHHHHHHfwfHHHHHHHHHHHHHH275555555lHeeeeeCaHaaaaaafW75vvvlowaaaaaaael555555555555555555555555555555555555555555555555555555555ll7fzzzzzzzzzzzzzzzHspGGGGGGGppppppl7sAAAAAAAaIaw2hxea2eCCCCCCCCCCaeeeeererHHHHHHwwfHHHHHHHHHHHHH45555557eeeeeazHaaaaaH151Iwxih2x5sfaaaaaaw5555555555555555555555555555555555555555555555555llllllllllls3zzzzzzzzaHwIqk7ppppppppppppppl7shAAAAAAAaIaWrh22ahaCCCCCCCCCCAzzaeeeeeeeeerHHHfwwfHHHHHHHHHHHws55551eeeeeCeeaaaawl1HaaH1vheaHo5haaaaaax5555555555555555555555555555555555555555lllllllllllll7777777Lkq2w28qksssss77lSppppppppppl77xfHAAAAAAAahe1ahrxahaCCCCCCCCCCAAAAzzaeeeeeeeererHHfwwfHHHHHHHHHHI755xeeeezaHaaaaIvxeaaaHovWeaeIivxaaaaael55555555555555555555555555555555llllllllllll777777777Lssssssssssskkkkkkkksss7777777777771dHHHAAAAAAAafhhaheWdwzCCCCCCCCCCAAAAAAAzzaeeeeeeeeeeeeHfwfHHHHHHHHHHW54eeeaCHaaaadvSofaaaHovWeedi5WlWaaaaah55555555555555555555555555555llllll7777777777Lsssssssssssskkkkkkkkkkkkkkkkkssssssssssss4HHHHHAAAAAAAAasHahewTazCCCCCCCCCCAAAAAAAAAzzzaeeeeeeeeeeeeHfwfHHHHHHHHwdeeezaHaaaH5xivWHaaHovWeHovTffldaaaaH555555555555555555l777555555lll777777Lssssssssssssskkkkkkkkkkkkkkkkkkkkkkkkkkkkkssssss2HHHHHHAAAAAAAAaddaheddaCCCCCCCCCCCAAAAAAAAAAAzzzzaeeeeeeeeeeeeHfwfHHHHHHeeeeCeeaaaToehvideaHxvWHI55IeaI7aaaaa155555555555555sIwwwwwwwwh4x1s77Lssssssssssskkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkksssss2HHHHreeAAAAAAAAaaxhWhoaaCCCCCCCCCCCAAAAAAAAAAAAAAzzzaaeeeeeeeeeeeeHfwfHrHeeeazHaaaw5eafTvoHaexvxdTvoHaaaiIaaaad55555555555554wwwwwwwwwwwwwfffwd284qDkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkssssssssskq2HrreeeeeAAAAAAAAaaaI1haazCCCCCCCCCCAAAAAAAAAAAAAAAAAzzzzaaeeeeeeeeeeeeHfwfreezaeaaaThaaeIS5heeWvoWvideaaad7aaaae55555555555ldwwwwwwwwwwwwwwazzzzzaeerHw28qkkkkkkkkkkkkkkkkkkkkkksssssssssssss1qIweeaaeeeeeeeAAAAAAAAAaaaaaaaCCCCCCCCCCCAAAAAAAAAAAAAAAAAAAAzzzzzaeeeeeeeeeeeeHHeeCeaaaH5feeaHxviwHWviSvWHaaaae7daaaas5555555557wwwwwwwwww2I2wfffezzzzzzzzzzzaef4kkkkkkkkkkksssssssssssssss7s14IdHeeazzzzzzaeeeeeAAAAAAAAAaaaaaazCCCCCCCCCCAAAAAAAAAAAAAAAAAAAAAAAzzzzzzzaeeeeeeeeeeeeCHaaah5o4dHHwivxfWyvyTfaaaeHdT1aaaaW55555555lwwwwwwwwd1vp5yv1wffHazzzzzzzzzzzzaAssssssssssssssss1Dq4h2dwfHHeeeaaaeeeeeeazzeeeeeAAAAAAAAAAaaaaaCCCCCCCCCCCAAAAAAAAAAAAAAAAAAAAAAAAAAzzzzzzzzaeeeeeeeeCHaaaTiS5i1h2xv5hxybvIeeefIoiS5aaaaI5555555l2wwwwwww25WeCCzd55wfffezzzzzzzzzzzzzhsss1Dq4h2dwfHHeeeeeeaaaeeeeeeeaazzzzzzzzzeeeeeAAAAAAAAAAAaazCCCCCCCCCCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAzzzzzzzzzaaeeeazHaaalIhoi55iTSyiiyy1fHw4T5vSxvHaaaw5555555IwwwwffffSw2xICCCaiiffffHzzzzzzzzzzzzareeaaaaazzzzzaaeeeeeeeaazzzzzzzzzzzzzzzzzaeeeeAAAAAAAAAAACCCCCCCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAzzzzzzzzzaeazHaae5HeHwhoi5ybyyyyWIxiv5iWdHlwaaaf555555hwfffffffIxaDDDeCCCfydfwffHzzzzzzzzzzzzzzzzaaaeeeeeeaazzzzzzzzzzzzzzzzzzzzzzzzzzaeeaAAAAAAAAAAAAACCCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAzzzzzzzeazHaaH5aaaaeHwhT5yWhy55vS1IfeeasdaaaH555554fffffffff4ICd42CCCCayIHfwHHHzzzzzzzzzzaeeeeaazzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzaaaaAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAzzzzeaaeaaHlaaaaaaeefTvffiyySWwHeaaa12aaaed2hWhffffffffffIWCCCCCCCCHydHHfwHHezzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzaaaaaAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAzzaaaeaaH5aaaaaeHwhiydN5vvvixIfeeasdaaaeffffffffffffffff5HCCCCCCzTlHHHHwfHHezzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzHdhoTzzzzaaaaaaAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAazHaaH5eaaef2xivyyvvyx4TSv5T4dHidaaaeffffffffffffffff25IaCCCfsvdHHHHHwHHHrazzzzzzzzzzzzzzzzzzzzzzzzzzzaHwhxT5bgggggmaaaaaaaaaaAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAazHaaa5fHwhT5v555i5vlIHf2xi5vixvfaaaeffffffffffffHHHHHwTviipyTfHHHHHHHwHHHHezzzzzzzzzzzzzzzzzzaHwhxi5bgggggggggggggmaaaaaaaaaaAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAzHaaaixoiv5ixW1sIhssoweeHfIoiiveaaaeffffffffHHHHHHHHHHHf2I2fHHHHHHHHHwHHrreezzzzzzzzzzzzR-F5bggggggggggymgg5ogiHggmaaaaaaaaaAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACaaaaW5SS1hwfhTWfIT1T4HaaaeHwoTaaaaeffffHHHHHHHHHHHHHHHHHHHHHHHHHHHHrfHeeeeeeazzzzzzzzzzOMMmgmgy1ggg2igHxgg1HgieggmaaaaaaaaaAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACaaaawvhdHeew11dH2Txx12eaaaaaThaaaaHHHHHHHHHHHHHHHHHHHHHHHHHHHHHrreeeffeeeeeeeeazzzzzzzzOMMmTegiegggH1gHxgg1HgieggmaaaaaaaaAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAaaaaa7IeaaHhT4He2T4I1xfeaaaH5eaaaaHHHHHHHHHHHHHHHHHHHHHHHHHrreeeeeeeHfeeeeeeeeeeeaaaaaa-MMmTegiegggH1gHxgg1HgieggmaaaaaaazAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAzaaaaIsaaed1Dwee2Thfh1hHaaaxxaaaaeHHHHHHHHHHHHHHHHHHHHHrreeeeeeeeeeeeweeeeeeeeeeeeeeaaa-MMmTegiegggH1g2TggvTgyiTWdaaaaazzzAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACaaaaa7IaHWTIrae214Hfx1deaf5HaaaaeHHHHHHHHHHHHHHHHHrreeeeeeeeeeeeeeeeeeeeeeeeeeeaaaaaaa-MMmiHgvxgggymgb5TWIHeaaaaaazzzzzzAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAaaaaad5w21xfaaed14He21WfeihaaaaaaHHHHHHHHHHHHHrreeeeeeeeeeeeeeeeeeeeeeeeeeeaaaaaaaaaaa-MMmggggb5TWIfeaaaaaaaazzzzzzzzzzzAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAzaaaaax7x12eaaed14HaH41I1saaaaazzaeeeHHHHHrreeeeeeeeeeeeeeeeeeeeeeeeeeeaaaaaaaaaaaaaaa-MMsoIweaaaaaaaaazzzzzzzzzzzzzzzzAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAaaaaaa17hHaaaed14Haew4s7HaaaaazzzzzzzzaaeeeeeeeeeeeeeeeeeeeeeeeeeeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaazzzzzzzzzzzzzzzAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAzaaaaaaxl2aaaed14Haaw7sHaaaaaaAAAAAzzzzzzzzzzaaaaeeeeeeeeeeeeeaaaaaaaaaaaaaaaaaaaaaaaaaaaaazzzzzzzzzzzzzzAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAzaaaaaaIlsIHewxhHd154aaaaaaaAAAAAAAAAAAAzzzzzzzzzzzzzaaaaaaaaaaaaaaaaaaaaaaaaaaaaazzzzzzzzzzzzzzAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAaaaaaaaeh75isi75lWHaaaaaaaAAAAAAAAAAAAAAAAAAAAAAAAAzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAzaaaaaaaaaH2hhIfaaaaaaaaaAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAzaaaaaaaaaaaaaaaaaaaaaaaAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAaaaaaaaaaaaaaaaaaaaaAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAaaaaaaaaaaaaaaaaaaAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAaaaaaaaaaaaaaaaAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAaaaaaaaaaaaaAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAaaaaAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA" };
+  var car = ArtCar(CAR, W, H);
+  function placeCar() {
+    for (var i = 0; i < N; i++) {
+      if (car.on[i]) { KIND[i] = 1; DEPTH[i] = 6; continue; }
+      if (KIND[i] !== 2) continue;
+      var x = i % W, y = (i / W) | 0, o = i * 3, s = car.shade(x, y), m = car.mirror(x, y);
+      DECK_C[o] *= s; DECK_C[o + 1] *= s; DECK_C[o + 2] *= s;
+      if (m) { DREF_K[i] = 2; DREF_V[o] = m[0] * 0.95; DREF_V[o + 1] = m[1] * 0.95; DREF_V[o + 2] = m[2]; DECK_F[i] = Math.max(DECK_F[i], 0.34); }
+      else if (s < 0.3) { DREF_K[i] = 2; DREF_V[o] = 10; DREF_V[o + 1] = 10; DREF_V[o + 2] = 16; }
+    }
+  }
+
   function bakeDeck(i, gx, gz, dx, dy, dz) {
     var o = i * 3;
     deckAlbedo(gx, gz);
-    /* sky light, blocked beneath and beside the car */
-    var ex = Math.max(Math.abs(gx) - 2.15, 0), ez = Math.max(Math.abs(gz) - 0.88, 0), dd = Math.sqrt(ex * ex + ez * ez);
-    var vis = (ex === 0 && ez === 0) ? 0.12 : 1 - 0.8 * Math.exp(-dd / 0.32);
+    var vis = 1;
     var ir = (SKY_UP[0] * 0.8 + DAWN[0] * 0.25) * vis, ig = (SKY_UP[1] * 0.8 + DAWN[1] * 0.25) * vis, ib = (SKY_UP[2] * 0.8 + DAWN[2] * 0.25) * vis;
     for (var k = 0; k < LAMPS.length; k++) {
-      lampLight(k, gx, 0.001, gz, 0, 1, 0, dx, dy, dz, 0, true);
+      lampLight(k, gx, 0.001, gz, 0, 1, 0, dx, dy, dz, 0);
       var L = LAMPS[k];
       ir += L[3] * LV[0]; ig += L[4] * LV[0]; ib += L[5] * LV[0];
     }
@@ -783,12 +513,8 @@ excerpt: "A white Renault Kadjar parked by the rail on the open deck of a ferry 
     if (DECK_F[i] > 0.85) DECK_F[i] = 0.85;
     /* reflected ray */
     var rx = dx, ry = -dy, rz = dz;
-    var tc = traceCar(gx, 0.002, gz, rx, ry, rz, 40);
     var ts = traceStatic(gx, 0.002, gz, rx, ry, rz) >= 0 ? SH.t : 1e9;
-    if (tc > 0 && tc < ts) {
-      DREF_K[i] = 1; DREF_I[i] = addSample(gx + rx * tc, 0.002 + ry * tc, gz + rz * tc, rx, ry, rz, HIT_PART);
-      if (DREF_I[i] < 0) DREF_K[i] = 0;
-    } else if (ts < 1e9) {
+    if (ts < 1e9) {
       DREF_K[i] = 2; staticColour(rx, ry, rz);
       DREF_V[o] = SC[0] * 0.6; DREF_V[o + 1] = SC[1] * 0.6; DREF_V[o + 2] = SC[2] * 0.6;
     } else {
@@ -1015,19 +741,7 @@ excerpt: "A white Renault Kadjar parked by the rail on the open deck of a ferry 
   }
 
   /* ---------- per-frame layers ---------- */
-  var SAMP = new Float32Array(NS_MAX * 3);
   var REFL = new Float32Array(N * 3);
-  var _env = new Float32Array(3);
-
-  function shadeSamples(T) {
-    for (var s = 0; s < NS; s++) {
-      var o = s * 3;
-      envInto(S_R[o], S_R[o + 1], S_R[o + 2], _env, 0, T);
-      SAMP[o] = S_C[o] + S_W[o] * _env[0];
-      SAMP[o + 1] = S_C[o + 1] + S_W[o + 1] * _env[1];
-      SAMP[o + 2] = S_C[o + 2] + S_W[o + 2] * _env[2];
-    }
-  }
 
   var LAMP_SCR = [];
   function drawScene(T) {
@@ -1035,11 +749,10 @@ excerpt: "A white Renault Kadjar parked by the rail on the open deck of a ferry 
     for (i = 0; i < N; i++) {
       o = i * 3;
       var k = KIND[i];
-      if (k === 1) { var so = SIDX[i] * 3; F[o] = SAMP[so]; F[o + 1] = SAMP[so + 1]; F[o + 2] = SAMP[so + 2]; continue; }
+      if (k === 1) { F[o] = car.rgb[o]; F[o + 1] = car.rgb[o + 1]; F[o + 2] = car.rgb[o + 2]; continue; }
       if (k === 2) {
         var rk = DREF_K[i];
-        if (rk === 1) { var s2 = DREF_I[i] * 3; REFL[o] = SAMP[s2]; REFL[o + 1] = SAMP[s2 + 1]; REFL[o + 2] = SAMP[s2 + 2]; }
-        else if (rk === 2) { REFL[o] = DREF_V[o]; REFL[o + 1] = DREF_V[o + 1]; REFL[o + 2] = DREF_V[o + 2]; }
+        if (rk === 2) { REFL[o] = DREF_V[o]; REFL[o + 1] = DREF_V[o + 1]; REFL[o + 2] = DREF_V[o + 2]; }
         else envInto(DREF_V[o], DREF_V[o + 1], DREF_V[o + 2], REFL, o, T);
         continue;
       }
@@ -1212,7 +925,6 @@ excerpt: "A white Renault Kadjar parked by the rail on the open deck of a ferry 
   function render(fr) {
     var T = (fr % FRAMES) / FPS;
     setShip(T);
-    shadeSamples(T);
     drawScene(T);
     drawGulls(T);
     drawSpray(T);
@@ -1282,6 +994,7 @@ excerpt: "A white Renault Kadjar parked by the rail on the open deck of a ferry 
   }
 
   bakeScene();
+  placeCar();
   lampScreen();
 
   A.mount({

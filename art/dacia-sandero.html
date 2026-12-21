@@ -224,6 +224,7 @@ excerpt: "A grey Dacia Sandero Stepway waits under a walnut tree in front of an 
 </div>
 
 <script src="/assets/js/art-kit.js"></script>
+<script src="/assets/js/art-car.js"></script>
 <script>
 (function () {
   "use strict";
@@ -394,9 +395,6 @@ excerpt: "A grey Dacia Sandero Stepway waits under a walnut tree in front of an 
       poly([c[i], c[j], c[j + 4], c[i + 4]], col, mat);
     }
   }
-  function boxA(x0, y0, z0, x1, y1, z1, col, mat) {
-    box8([[x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1], [x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]], col, mat);
-  }
   /* Tapered cylinder between two points, smooth normals. */
   function limb(a, b, ra, rb, n, col, mat) {
     var dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], L = Math.sqrt(dx * dx + dy * dy + dz * dz);
@@ -415,133 +413,6 @@ excerpt: "A grey Dacia Sandero Stepway waits under a walnut tree in front of an 
       tri(p0, p1, p2, n0, n1, n1, col, col, col, mat);
       tri(p0, p2, p3, n0, n1, n0, col, col, col, mat);
     }
-  }
-
-  /* ---- the car: a Sandero II lofted through eight sections ---- */
-  function sideRing(yb, yt, hb, ht) {
-    return [[yb, hb - 0.07], [yb + 0.1, hb], [(yb + yt) * 0.5 + 0.05, hb + 0.012], [yt, ht]];
-  }
-  var STATIONS = [
-    [2.0, 1.95, sideRing(0.3, 0.76, 0.66, 0.62), [[0.775, 0.55], [0.79, 0.36], [0.8, 0.18], [0.802, 0]]],
-    [1.92, 1.88, sideRing(0.29, 0.83, 0.8, 0.77), [[0.85, 0.7], [0.87, 0.47], [0.878, 0.24], [0.88, 0]]],
-    [1.6, 1.6, sideRing(0.29, 0.9, 0.85, 0.825), [[0.925, 0.76], [0.95, 0.5], [0.96, 0.26], [0.962, 0]]],
-    [1.18, 1.18, sideRing(0.29, 0.97, 0.865, 0.845), [[0.99, 0.79], [1.01, 0.7], [1.02, 0.35], [1.022, 0]]],
-    [0.18, 0.18, sideRing(0.29, 0.99, 0.865, 0.845), [[1.015, 0.8], [1.42, 0.67], [1.455, 0.55], [1.468, 0]]],
-    [-0.7, -0.7, sideRing(0.29, 1.01, 0.865, 0.845), [[1.035, 0.8], [1.455, 0.67], [1.49, 0.55], [1.5, 0]]],
-    [-1.5, -1.5, sideRing(0.29, 1.03, 0.865, 0.84), [[1.055, 0.795], [1.44, 0.66], [1.475, 0.52], [1.485, 0]]],
-    [-1.84, -1.68, sideRing(0.31, 1.03, 0.84, 0.8), [[1.05, 0.77], [1.4, 0.62], [1.435, 0.48], [1.445, 0]]],
-    [-2.02, -1.9, sideRing(0.34, 1.0, 0.76, 0.7), [[1.02, 0.66], [1.04, 0.52], [1.05, 0.26], [1.055, 0]]]
-  ];
-  var NS = STATIONS.length, NR = 15;
-  var LP = [];
-  (function () {
-    for (var i = 0; i < NS; i++) {
-      var S = STATIONS[i], row = [];
-      var half = S[2].concat(S[3]);
-      for (var j = 0; j < NR; j++) {
-        var src = j <= 7 ? j : 14 - j, sg = j <= 7 ? 1 : -1;
-        var yz = half[src];
-        row.push([src <= 3 ? S[0] : S[1], yz[0], yz[1] * sg]);
-      }
-      LP.push(row);
-    }
-  })();
-  function lp(i, j) { return LP[i][j]; }
-  function loftNormal(i, j) {
-    var i0 = Math.max(0, i - 1), i1 = Math.min(NS - 1, i + 1);
-    var j0 = Math.max(0, j - 1), j1 = Math.min(NR - 1, j + 1);
-    var u = [LP[i1][j][0] - LP[i0][j][0], LP[i1][j][1] - LP[i0][j][1], LP[i1][j][2] - LP[i0][j][2]];
-    var v = [LP[i][j1][0] - LP[i][j0][0], LP[i][j1][1] - LP[i][j0][1], LP[i][j1][2] - LP[i][j0][2]];
-    var n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
-    var p = LP[i][j], ox = 0, oy = p[1] - 0.62, oz = p[2];
-    if (i === 0) ox = 0.6; if (i === NS - 1) ox = -0.6;
-    if (n[0] * ox + n[1] * oy + n[2] * oz < 0) { n[0] = -n[0]; n[1] = -n[1]; n[2] = -n[2]; }
-    var l = Math.sqrt(n[0] * n[0] + n[1] * n[1] + n[2] * n[2]) || 1;
-    return [n[0] / l, n[1] / l, n[2] / l];
-  }
-  function segMat(i, j) {
-    var s = j <= 6 ? j : 13 - j;
-    if (i <= 1) return M_FRONT;
-    if (s <= 3) return i === NS - 2 ? M_REAR : M_PAINT;
-    if (s === 4) return (i >= 3 && i <= 6) ? M_SIDEGL : M_PAINT;
-    if (i === 3) return M_SCREEN;
-    if (i === 7) return M_REARGL;
-    return M_PAINT;
-  }
-  var PAINT_ALB = [172, 177, 184];
-  function buildCar() {
-    var i, j, NN = [];
-    for (i = 0; i < NS; i++) { NN.push([]); for (j = 0; j < NR; j++) NN[i].push(loftNormal(i, j)); }
-    for (i = 0; i < NS - 1; i++) {
-      for (j = 0; j < NR - 1; j++) {
-        var m = segMat(i, j);
-        var a = lp(i, j), b = lp(i + 1, j), c = lp(i + 1, j + 1), d = lp(i, j + 1);
-        var na = NN[i][j], nb = NN[i + 1][j], nc = NN[i + 1][j + 1], nd = NN[i][j + 1];
-        if (m === M_SCREEN || m === M_REARGL || m === M_SIDEGL) {
-          var fn = faceN(a, b, c), sgn = fn[0] * (a[0] * 0) + fn[1] * (a[1] - 0.62) + fn[2] * a[2];
-          if (i === 6) sgn = -fn[0] + fn[1] * 0.2;
-          if (sgn < 0) fn = [-fn[0], -fn[1], -fn[2]];
-          na = nb = nc = nd = fn;
-        }
-        tri(a, b, c, na, nb, nc, PAINT_ALB, PAINT_ALB, PAINT_ALB, m);
-        tri(a, c, d, na, nc, nd, PAINT_ALB, PAINT_ALB, PAINT_ALB, m);
-      }
-    }
-    /* end caps */
-    var cf = [], cr = [];
-    for (j = 0; j < NR; j++) { cf.push(LP[0][j]); cr.push(LP[NS - 1][j]); }
-    var nf = [1, 0, 0], nr = [-1, 0, 0];
-    var cfc = [1.98, 0.55, 0], crc = [-1.98, 0.66, 0];
-    for (j = 0; j < NR - 1; j++) {
-      tri(cfc, cf[j], cf[j + 1], nf, nf, nf, PAINT_ALB, PAINT_ALB, PAINT_ALB, M_FRONT);
-      tri(crc, cr[j], cr[j + 1], nr, nr, nr, PAINT_ALB, PAINT_ALB, PAINT_ALB, M_REAR);
-    }
-    tri(cfc, cf[NR - 1], cf[0], nf, nf, nf, PAINT_ALB, PAINT_ALB, PAINT_ALB, M_FRONT);
-    tri(crc, cr[NR - 1], cr[0], nr, nr, nr, PAINT_ALB, PAINT_ALB, PAINT_ALB, M_REAR);
-
-    /* wheels: tyre, steel wheel with a plastic trim, dark arch liner */
-    var BLK = [24, 25, 27];
-    for (var w = 0; w < 4; w++) {
-      var ax = AXLES[w >> 1], sg = (w & 1) ? 1 : -1;
-      var zo = sg * 0.83, zi = sg * 0.645, zl = sg * 0.6, R = 0.325, N = 22;
-      var liner = [];
-      for (var k = 0; k <= 12; k++) {
-        var al = Math.PI * k / 12;
-        liner.push([ax + Math.cos(al) * ARCH_R, WY + Math.sin(al) * ARCH_R, zl]);
-      }
-      poly(liner, [16, 16, 17], M_LINER);
-      for (k = 0; k < N; k++) {
-        var a0 = k / N * TAU, a1 = (k + 1) / N * TAU;
-        var c0 = Math.cos(a0), s0 = Math.sin(a0), c1 = Math.cos(a1), s1 = Math.sin(a1);
-        var n0 = [c0, s0, 0], n1 = [c1, s1, 0];
-        var p0 = [ax + c0 * R, WY + s0 * R, zi], p1 = [ax + c1 * R, WY + s1 * R, zi];
-        var p2 = [ax + c1 * R, WY + s1 * R, zo], p3 = [ax + c0 * R, WY + s0 * R, zo];
-        tri(p0, p1, p2, n0, n1, n1, BLK, BLK, BLK, M_TYRE);
-        tri(p0, p2, p3, n0, n1, n0, BLK, BLK, BLK, M_TYRE);
-        var nz = [0, 0, sg], cen = [ax, WY, zo];
-        tri(cen, p3, p2, nz, nz, nz, BLK, BLK, BLK, M_WHEEL);
-      }
-    }
-
-    /* door mirrors: body-colour housing on a black base */
-    for (var sd = -1; sd <= 1; sd += 2) {
-      var zb = 0.80 * sd, ze = 1.04 * sd;
-      box8([[1.06, 1.02, zb], [0.94, 1.02, zb], [0.92, 1.02, ze], [1.02, 1.02, ze],
-            [1.06, 1.07, zb], [0.94, 1.07, zb], [0.92, 1.07, ze], [1.02, 1.07, ze]], BLK, M_BLACK);
-      box8([[1.05, 1.07, zb * 1.03], [0.92, 1.07, zb * 1.03], [0.9, 1.07, ze], [1.01, 1.07, ze],
-            [1.05, 1.2, zb * 1.03], [0.94, 1.2, zb * 1.03], [0.92, 1.19, ze], [1.02, 1.19, ze]], PAINT_ALB, M_MIRROR);
-    }
-    /* silver roof rails on the flat roof */
-    var RAIL = [170, 174, 178];
-    for (var rs = -1; rs <= 1; rs += 2) {
-      var rz = 0.6 * rs;
-      limb([0.1, 1.43, rz], [-0.02, 1.525, rz], 0.024, 0.02, 5, RAIL, M_RAIL);
-      limb([-0.02, 1.525, rz], [-0.7, 1.548, rz], 0.02, 0.02, 5, RAIL, M_RAIL);
-      limb([-0.7, 1.548, rz], [-1.36, 1.53, rz], 0.02, 0.02, 5, RAIL, M_RAIL);
-      limb([-1.36, 1.53, rz], [-1.46, 1.44, rz], 0.02, 0.024, 5, RAIL, M_RAIL);
-    }
-    /* roof aerial */
-    limb([-1.3, 1.48, 0], [-1.52, 1.62, 0], 0.012, 0.008, 4, BLK, M_BLACK);
   }
 
   /* ---- the house: stone ground floor, timber upper floor, hipped tin roof ---- */
@@ -720,7 +591,6 @@ excerpt: "A grey Dacia Sandero Stepway waits under a walnut tree in front of an 
   var SUN = [0.25, 0.35, -0.9];
   (function () { var l = Math.sqrt(SUN[0] * SUN[0] + SUN[1] * SUN[1] + SUN[2] * SUN[2]); SUN[0] /= l; SUN[1] /= l; SUN[2] /= l; })();
   var FOGC = [178, 184, 188];
-  var OUT = [0, 0, 0];
 
   function sky(dx, dy, dz, out) {
     var l = Math.sqrt(dx * dx + dy * dy + dz * dz); dx /= l; dy /= l; dz /= l;
@@ -729,36 +599,6 @@ excerpt: "A grey Dacia Sandero Stepway waits under a walnut tree in front of an 
     out[0] = FOGC[0] - 26 * k + 26 * s;
     out[1] = FOGC[1] - 22 * k + 18 * s;
     out[2] = FOGC[2] - 16 * k + 6 * s;
-  }
-
-  var TCEN = tp(3.0, 2.2, 4.6);
-  /* What a glossy surface sees: fog-white sky, the walnut overhead, gravel below. */
-  function env(rx, ry, rz, out, px0, py0, pz0) {
-    var l = Math.sqrt(rx * rx + ry * ry + rz * rz); rx /= l; ry /= l; rz /= l;
-    if (ry > -0.02) {
-      sky(rx, Math.max(ry, 0), rz, out);
-      var tx = TCEN[0] - px0, ty = TCEN[1] - py0, tz = TCEN[2] - pz0;
-      var tl = Math.sqrt(tx * tx + ty * ty + tz * tz);
-      var cosA = (rx * tx + ry * ty + rz * tz) / tl;
-      var c = smooth(0.55, 0.85, cosA) * (0.25 + 0.45 * smooth(0.15, 0.5, ry));
-      if (c > 0) {
-        var pat = vnoise(rx * 9 + 3, ry * 9, rz * 9) * 0.7 + vnoise(rx * 23, ry * 23 + 5, rz * 23) * 0.3;
-        var dark = c * smooth(0.36, 0.6, pat);
-        var yel = smooth(0.62, 0.75, pat) * c;
-        out[0] = out[0] * (1 - dark) + (70 + 90 * yel) * dark;
-        out[1] = out[1] * (1 - dark) + (64 + 70 * yel) * dark;
-        out[2] = out[2] * (1 - dark) + (52 + 10 * yel) * dark;
-      }
-      if (ry < 0.06) {
-        var hb = 1 - Math.max(0, ry) / 0.06;
-        out[0] = out[0] * (1 - hb * 0.25) + 120 * hb * 0.25;
-        out[1] = out[1] * (1 - hb * 0.25) + 128 * hb * 0.25;
-        out[2] = out[2] * (1 - hb * 0.25) + 112 * hb * 0.25;
-      }
-    } else {
-      var k = Math.min(1, -ry * 3);
-      out[0] = 112 - 40 * k; out[1] = 108 - 38 * k; out[2] = 100 - 34 * k;
-    }
   }
 
   function ambient(nx, ny, nz, ao, out) {
@@ -783,26 +623,6 @@ excerpt: "A grey Dacia Sandero Stepway waits under a walnut tree in front of an 
       if ((a * a) / (len * len) + (b * b) / (len * len * 0.14) < 1) return Math.floor(h3(ix, iz, seed + 5) * 5);
     }
     return -1;
-  }
-
-  function carAO(x, z) {
-    var dx = Math.max(0, Math.abs(x) - 1.85), dz = Math.max(0, Math.abs(z) - 0.75);
-    var d = Math.sqrt(dx * dx + dz * dz);
-    var ao = 1 - 0.78 * Math.exp(-d * 3.2);
-    for (var i = 0; i < 2; i++) for (var s = -1; s <= 1; s += 2) {
-      var ex = x - AXLES[i], ez = z - s * 0.74;
-      var e = Math.sqrt(ex * ex * 4 + ez * ez * 25);
-      if (e < 1.6) ao *= 0.4 + 0.6 * smooth(0.3, 1.6, e);
-    }
-    return ao;
-  }
-
-  function carTop(x) {
-    for (var i = 0; i < NS - 1; i++) {
-      var a = LP[i][7], b = LP[i + 1][7];
-      if (x <= a[0] && x >= b[0]) return a[1] + (b[1] - a[1]) * (a[0] - x) / (a[0] - b[0]);
-    }
-    return 0;
   }
 
   var HL = [0, 0, 0];
@@ -914,257 +734,12 @@ excerpt: "A grey Dacia Sandero Stepway waits under a walnut tree in front of an 
     var dens = 0.06 + 0.4 * Math.exp(-td * 0.2);
     var lf = leafAt(x, z, 0.13, dens, 11);
     if (lf >= 0) { var wet = 0.72 + 0.2 * h3(Math.floor(x * 8), Math.floor(z * 8), 2); r = LEAFC[lf][0] * wet; g = LEAFC[lf][1] * wet; b = LEAFC[lf][2] * wet; }
-    var ao = carAO(x, z);
+    var ao = 1;
     ao *= 1 - 0.55 * Math.exp(-td * 1.4);
     if (hx[2] > HD - 0.2 && Math.abs(hx[0]) < HW + 0.8) ao *= 0.65 + 0.35 * smooth(0, 1.4, hx[2] - HD);
     ambient(n[0], n[1], n[2], ao, LIGHT);
     var wl = lightFromWindow(p);
     out[0] = r * (LIGHT[0] + wl * 0.5); out[1] = g * (LIGHT[1] + wl * 0.36); out[2] = b * (LIGHT[2] + wl * 0.2);
-  }
-
-  var V = [0, 0, 0];
-  function viewVec(p) {
-    V[0] = CP[0] - p[0]; V[1] = CP[1] - p[1]; V[2] = CP[2] - p[2];
-    var l = Math.sqrt(V[0] * V[0] + V[1] * V[1] + V[2] * V[2]); V[0] /= l; V[1] /= l; V[2] /= l;
-  }
-  function gloss(p, n, out) {
-    viewVec(p);
-    var nv = n[0] * V[0] + n[1] * V[1] + n[2] * V[2];
-    if (nv < 0.02) nv = 0.02;
-    var rx = 2 * nv * n[0] - V[0], ry = 2 * nv * n[1] - V[1], rz = 2 * nv * n[2] - V[2];
-    env(rx, ry, rz, out, p[0], p[1], p[2]);
-    return nv;
-  }
-
-  /* Side window outline (x, y on the body side). */
-  function belt(x) { return x > 0.18 ? 0.975 - (x - 0.18) * 0.01 : 0.975 + (0.18 - x) * 0.0127; }
-  function glassSide(x, y, m) {
-    if (y > 1.39 + 0.03 * smooth(0.2, -0.4, x) + m) return false;
-    if (y < belt(x) + 0.05 - m) return false;
-    var yA = 1.01 + (1.18 - x) * 0.41;
-    if (y > yA - 0.085 + m) return false;
-    if (x > 0.94 + m) return false;
-    if (x < -1.2 - (1.4 - y) * 0.12 - m) return false;
-    if (x < -0.18 + m && x > -0.32 - m) return false;
-    if (x < -1.0 + m && x > -1.04 - m) return false;
-    return true;
-  }
-
-  function paintBase(p, n, ao, alb, out) {
-    var nv = gloss(p, n, ENV);
-    ambient(n[0], n[1], n[2], ao, LIGHT);
-    var f = 0.26 + 0.7 * Math.pow(1 - nv, 2.5);
-    out[0] = alb[0] * LIGHT[0] * 0.6 + ENV[0] * f + 6;
-    out[1] = alb[1] * LIGHT[1] * 0.6 + ENV[1] * f + 6;
-    out[2] = alb[2] * LIGHT[2] * 0.6 + ENV[2] * f + 8;
-  }
-  function blackTrim(p, n, out) {
-    gloss(p, n, ENV);
-    ambient(n[0], n[1], n[2], 1, LIGHT);
-    out[0] = 22 * LIGHT[0] + ENV[0] * 0.07; out[1] = 23 * LIGHT[1] + ENV[1] * 0.07; out[2] = 26 * LIGHT[2] + ENV[2] * 0.07;
-  }
-  function glass(p, n, out, dew) {
-    var nv = gloss(p, n, ENV);
-    var f = 0.12 + 0.55 * Math.pow(1 - nv, 2);
-    out[0] = 11 + ENV[0] * f; out[1] = 13 + ENV[1] * f; out[2] = 16 + ENV[2] * f;
-    var dn = hash(Math.floor(p[0] * 70) * 57 + Math.floor(p[1] * 70) * 131 + Math.floor(p[2] * 70) * 7);
-    var veil = dew * (0.55 + 0.45 * vnoise(p[0] * 6, p[1] * 6, p[2] * 6));
-    out[0] += veil * 38 + (dn > 0.72 ? dew * 22 : 0); out[1] += veil * 40 + (dn > 0.72 ? dew * 22 : 0); out[2] += veil * 42 + (dn > 0.72 ? dew * 22 : 0);
-  }
-  function chrome(p, n, out) {
-    gloss(p, n, ENV);
-    out[0] = ENV[0] * 0.85 + 10; out[1] = ENV[1] * 0.85 + 10; out[2] = ENV[2] * 0.85 + 12;
-  }
-
-  var ALBV = [0, 0, 0];
-  var NF = [0, 0, 0];
-  function shadeFront(p, n0, out) {
-    var x = p[0], y = p[1], z = p[2], s = Math.abs(z);
-    var cz = s / 0.8, bend = cz * cz * cz * 1.1, tilt = y < 0.42 ? (0.42 - y) * 2.2 : (y > 0.7 ? -(y - 0.7) * 3 : 0);
-    NF[0] = n0[0]; NF[1] = n0[1] - tilt * n0[0]; NF[2] = n0[2] + (z > 0 ? bend : -bend) * n0[0];
-    var nl = Math.sqrt(NF[0] * NF[0] + NF[1] * NF[1] + NF[2] * NF[2]);
-    NF[0] /= nl; NF[1] /= nl; NF[2] /= nl;
-    var n = NF;
-    var a = s + Math.max(0, 1.95 - x) * 1.1;
-    /* black lower bumper wrapping into the arch flares, silver skid plate along the bottom */
-    if (y < 0.48) {
-      if (x > 1.86 && y < 0.36 && s < 0.64) { cladSilver(p, n, out); out[0] += 30; out[1] += 31; out[2] += 32; if (y < 0.305) { out[0] *= 0.8; out[1] *= 0.8; out[2] *= 0.8; } return; }
-      var fd = Math.sqrt((a - 0.6) * (a - 0.6) + (y - 0.415) * (y - 0.415));
-      if (fd < 0.07) {
-        if (fd > 0.048) { out[0] = 8; out[1] = 9; out[2] = 11; return; }
-        out[0] = 214; out[1] = 218; out[2] = 222; if (fd < 0.02) { out[0] = 150; out[1] = 154; out[2] = 160; } return;
-      }
-      if (a < 0.5 && y > 0.36 && y < 0.465) {
-        var mesh = ((Math.floor(z * 60) + Math.floor(y * 60)) & 1);
-        out[0] = mesh ? 40 : 10; out[1] = mesh ? 41 : 11; out[2] = mesh ? 45 : 13; return;
-      }
-      blackTrim(p, n, out); return;
-    }
-    /* big almond headlight filling the front corner up to the bonnet line, amber indicator in its outer part */
-    var yt = Math.min(0.885, 0.778 + (a - 0.32) * 0.11);
-    var yb = 0.6 + (a - 0.32) * 0.1 + (a - 0.32) * (a - 0.32) * 0.14;
-    var ri = 0.09, inner = true;
-    if (a < 0.32 + ri && y < yb + ri) {
-      var ex = 0.32 + ri - a, ey = yb + ri - y;
-      inner = ex * ex + ey * ey < ri * ri;
-    }
-    if (a > 0.32 && a < 1.25 && y > yb && y < yt && inner) {
-      var bd = Math.min(a - 0.32, (1.25 - a) * 0.4, (y - yb) * 1.4, yt - y);
-      if (bd < 0.018) { out[0] = 26; out[1] = 28; out[2] = 32; return; }
-      chrome(p, n, out);
-      out[0] = out[0] * 0.45 + 30; out[1] = out[1] * 0.45 + 33; out[2] = out[2] * 0.45 + 38;
-      var d1 = Math.sqrt((a - 0.46) * (a - 0.46) + (y - 0.7) * (y - 0.7));
-      if (d1 < 0.075) { var kk = d1 < 0.025 ? 0.62 : 1; out[0] = (190 - d1 * 500) * kk; out[1] = (194 - d1 * 500) * kk; out[2] = (200 - d1 * 480) * kk; }
-      else if (y > yt - 0.035) { out[0] += 50; out[1] += 52; out[2] += 54; }
-      var am = Math.sqrt((a - 0.72) * (a - 0.72) + (y - 0.72) * (y - 0.72) * 2);
-      if (am < 0.05) { out[0] = 214; out[1] = 132; out[2] = 46; }
-      return;
-    }
-    if (x > 1.88) {
-      /* chrome bars over black mesh, shield badge in the middle */
-      var hwg = 0.31 + (y - 0.65) / 0.14 * 0.04;
-      if (y > 0.65 && y < 0.795 && s < hwg) {
-        if (s < 0.08 && y > 0.665 && y < 0.78) {
-          var sw = 0.08 - (0.78 - y) * 0.4;
-          if (s < sw) { if (s > sw - 0.018 || y > 0.762 || y < 0.684) { out[0] = 236; out[1] = 238; out[2] = 240; return; } out[0] = 40; out[1] = 46; out[2] = 60; return; }
-        }
-        if (y > 0.776 || (s > hwg - 0.02 && y > 0.7)) { out[0] = 210; out[1] = 214; out[2] = 218; return; }
-        if (s > hwg - 0.016 || y < 0.662) { out[0] = 20; out[1] = 21; out[2] = 23; return; }
-        var bar = frac((y - 0.672) / 0.036);
-        if (bar < 0.42) { out[0] = 200; out[1] = 204; out[2] = 208; if (bar < 0.14) { out[0] = 236; out[1] = 238; out[2] = 240; } return; }
-        var mesh2 = ((Math.floor(z * 70) + Math.floor(y * 70)) & 1);
-        out[0] = mesh2 ? 26 : 8; out[1] = mesh2 ? 27 : 9; out[2] = mesh2 ? 30 : 11; return;
-      }
-      if (s < 0.255 && y > 0.5 && y < 0.605) {
-        if (s > 0.247 || y < 0.507 || y > 0.598) { out[0] = 34; out[1] = 36; out[2] = 40; return; }
-        if (z > 0.205) { out[0] = 34; out[1] = 70; out[2] = 160; return; }
-        var u = (0.2 - z) / 0.445, ch = -1;
-        var CH = [0.06, 0.15, 0.32, 0.41, 0.6, 0.69, 0.78];
-        for (var c = 0; c < CH.length; c++) if (Math.abs(u - CH[c]) < 0.032) ch = c;
-        if (ch >= 0 && y > 0.525 && y < 0.58) {
-          var gx = Math.floor((u - CH[ch] + 0.032) / 0.0213), gy = Math.floor((y - 0.525) / 0.0183);
-          if (h3(ch, gx, gy) > 0.35 || gx === 0) { out[0] = 30; out[1] = 32; out[2] = 36; return; }
-        }
-        out[0] = 222; out[1] = 226; out[2] = 224;
-        return;
-      }
-    }
-    paintBase(p, n, 1, PAINT_ALB, out);
-    if (x > 1.88 && Math.abs(y - 0.8) < 0.006 && s < 0.3) { out[0] *= 0.55; out[1] *= 0.55; out[2] *= 0.55; }
-  }
-
-  function cladSilver(p, n, out) {
-    gloss(p, n, ENV);
-    ambient(n[0], n[1], n[2], 1, LIGHT);
-    out[0] = 120 * LIGHT[0] + ENV[0] * 0.35; out[1] = 124 * LIGHT[1] + ENV[1] * 0.35; out[2] = 130 * LIGHT[2] + ENV[2] * 0.36;
-  }
-
-  function shadePaint(p, n, out, idx) {
-    var x = p[0], y = p[1], z = p[2], s = Math.abs(z);
-    var ao = 1;
-    if (y < 0.4) ao = 0.7 + (y - 0.2) * 1.5;
-    paintBase(p, n, ao, PAINT_ALB, out);
-    var fl = (hash(idx * 1.37 + 0.5) - 0.5) * 7;
-    out[0] += fl; out[1] += fl; out[2] += fl;
-    var dark = 1;
-    if (s > 0.6 && n[1] < 0.7) {
-      for (var i = 0; i < 2; i++) {
-        var dx = x - AXLES[i], dy = y - WY, d = Math.sqrt(dx * dx + dy * dy);
-        if (d < ARCH_R + 0.1) { blackTrim(p, n, out); if (d > ARCH_R + 0.085) { out[0] *= 0.7; out[1] *= 0.7; out[2] *= 0.7; } return; }
-      }
-      if (y < 0.47 && x < 1.0 && x > -1.9) {
-        if (y > 0.39 && y < 0.42 && x < 0.8 && x > -0.92) { cladSilver(p, n, out); return; }
-        blackTrim(p, n, out); if (y > 0.43) { out[0] += 10; out[1] += 10; out[2] += 11; } return;
-      }
-      var cr = 0.87 - x * 0.03;
-      if (y > cr && y < cr + 0.035 && x > -1.9 && x < 1.85) dark = 1.13;
-      else if (y <= cr && y > cr - 0.03 && x > -1.9 && x < 1.85) dark = 0.86;
-      var yb2 = belt(x);
-      if (y < yb2 - 0.01 && y > 0.29) {
-        if (Math.abs(x - (0.86 + (y - 0.3) * 0.15)) < 0.011) dark = 0.68;
-        if (Math.abs(x - (-0.24 + (y - 0.3) * 0.02)) < 0.011) dark = 0.68;
-        if (y > 0.62 && Math.abs(x + 1.17) < 0.011) dark = 0.68;
-        if (y <= 0.62 && x > AXLES[1]) {
-          var rd = Math.sqrt((x - AXLES[1]) * (x - AXLES[1]) + (y - WY) * (y - WY));
-          if (Math.abs(rd - 0.44) < 0.011 && x > -1.25) dark = 0.68;
-        }
-        if (Math.abs(y - 0.335) < 0.008 && x < 0.84 && x > -1.0) dark = 0.6;
-      }
-      if (Math.abs(y - (0.885 - x * 0.03)) < 0.017 && ((x < -0.02 && x > -0.17) || (x < -0.98 && x > -1.12))) { blackTrim(p, n, out); return; }
-      if (z > 0 && x < -1.55 && x > -1.71 && y > 0.85 && y < 0.99) {
-        if (x > -1.56 || x < -1.70 || y < 0.86 || y > 0.98) dark = 0.6;
-      }
-      if (x > 1.0 && x < 1.06 && y > 0.8 && y < 0.83) { out[0] = 150; out[1] = 106; out[2] = 52; return; }
-      if (x < -1.88 && y > 0.62 && y < 1.0) {
-        out[0] = 112; out[1] = 26; out[2] = 24;
-        if (y < 0.7) { out[0] = 170; out[1] = 168; out[2] = 164; }
-        return;
-      }
-      if (x < -1.8 && y < 0.5) { blackTrim(p, n, out); return; }
-    }
-    if (n[1] > 0.45) {
-      var lf = leafAt(x, z + (y > 1.2 ? 3 : 0), 0.12, y > 1.2 ? 0.16 : 0.22, 21);
-      if (lf >= 0) {
-        ambient(n[0], n[1], n[2], 1, LIGHT);
-        out[0] = LEAFC[lf][0] * LIGHT[0]; out[1] = LEAFC[lf][1] * LIGHT[1]; out[2] = LEAFC[lf][2] * LIGHT[2];
-        return;
-      }
-      var dw = vnoise(x * 9, y * 9, z * 9);
-      out[0] = out[0] * 0.92 + 14 * dw; out[1] = out[1] * 0.92 + 15 * dw; out[2] = out[2] * 0.92 + 16 * dw;
-    }
-    out[0] *= dark; out[1] *= dark; out[2] *= dark;
-  }
-
-  function shadeSideGlass(p, n, out, idx) {
-    var x = p[0], y = p[1];
-    if (glassSide(x, y, 0)) { glass(p, n, out, 0.18 + 0.3 * smooth(1.35, 1.05, y)); return; }
-    if (glassSide(x, y, 0.024) || (x > 0.9 && y < 1.2) || (x < -0.15 && x > -0.35 && y > 1.0)) { blackTrim(p, n, out); return; }
-    shadePaint(p, n, out, idx);
-  }
-
-  function shadeScreen(p, n, out) {
-    var x = p[0], y = p[1], z = p[2], s = Math.abs(z);
-    var hwz = 0.70 - (y - 1.01) / 0.45 * 0.035;
-    if (y < 1.045 || y > 1.455 - 0.05 * smooth(0.35, 0.66, s) || s > hwz - 0.04) { blackTrim(p, n, out); return; }
-    glass(p, n, out, 0.5);
-    for (var k = -1; k <= 1; k += 2) {
-      var z0 = k < 0 ? -0.62 : 0.04, z1 = k < 0 ? -0.02 : 0.64;
-      if (z > z0 && z < z1 && Math.abs(y - (1.065 + (z - z0) * 0.035)) < 0.011) { out[0] = 20; out[1] = 21; out[2] = 23; return; }
-    }
-    if (y < 1.1) {
-      var lf = leafAt(z * 1.0, y * 3, 0.1, 0.35, 41);
-      if (lf >= 0) { out[0] = LEAFC[lf][0] * 0.8; out[1] = LEAFC[lf][1] * 0.8; out[2] = LEAFC[lf][2] * 0.8; }
-    }
-  }
-
-  function shadeWheel(p, n, out, isTyre) {
-    var sg = p[2] > 0 ? 1 : -1;
-    var ax = Math.abs(p[0] - AXLES[0]) < Math.abs(p[0] - AXLES[1]) ? AXLES[0] : AXLES[1];
-    var dx = p[0] - ax, dy = p[1] - WY, rho = Math.sqrt(dx * dx + dy * dy);
-    var nn = [n[0], n[1], n[2]];
-    if (isTyre || rho > 0.245) {
-      if (!isTyre) {
-        var tilt = (rho - 0.245) / 0.08;
-        nn = [dx / rho * tilt * 0.7, dy / rho * tilt * 0.7, sg * (1 - tilt * 0.5)];
-      }
-      ambient(nn[0], nn[1], nn[2], 0.55 + 0.45 * smooth(0.0, 0.3, p[1]), LIGHT);
-      gloss(p, nn, ENV);
-      out[0] = 30 * LIGHT[0] + ENV[0] * 0.05; out[1] = 31 * LIGHT[1] + ENV[1] * 0.05; out[2] = 33 * LIGHT[2] + ENV[2] * 0.05;
-      return;
-    }
-    if (rho > 0.232) { out[0] = 120; out[1] = 124; out[2] = 128; return; }
-    var dome = rho / 0.23 * 0.5;
-    nn = [dx / (rho + 1e-6) * dome, dy / (rho + 1e-6) * dome, sg];
-    var l = Math.sqrt(nn[0] * nn[0] + nn[1] * nn[1] + 1); nn[0] /= l; nn[1] /= l; nn[2] /= l;
-    gloss(p, nn, ENV);
-    ambient(nn[0], nn[1], nn[2], 0.75, LIGHT);
-    var base = 190;
-    out[0] = base * LIGHT[0] * 0.6 + ENV[0] * 0.4; out[1] = base * LIGHT[1] * 0.6 + ENV[1] * 0.4; out[2] = (base + 6) * LIGHT[2] * 0.6 + ENV[2] * 0.42;
-    var ang = Math.atan2(dy, dx * sg);
-    var sec = frac(ang / TAU * 10 + 0.06 + rho * 1.2);
-    if (rho > 0.075 && rho < 0.2 && (sec < 0.16 || sec > 0.5 && sec < 0.6)) { out[0] = 30; out[1] = 32; out[2] = 36; }
-    if (Math.abs(rho - 0.212) < 0.009) { out[0] *= 0.7; out[1] *= 0.7; out[2] *= 0.7; }
-    if (rho < 0.04) { out[0] *= 0.75; out[1] *= 0.75; out[2] *= 0.78; }
   }
 
   function shadeFoliage(p, n, alb, mat, out) {
@@ -1226,17 +801,6 @@ excerpt: "A grey Dacia Sandero Stepway waits under a walnut tree in front of an 
       SO[0] = SO[1] = SO[2] = 0;
       if (m === M_SKY) { rayDir(idx % W, (idx / W) | 0, RD); sky(RD[0], RD[1], RD[2], SO); }
       else if (m === M_GROUND) shadeGround(PP, NN3, SO);
-      else if (m === M_PAINT || m === M_REAR) shadePaint(PP, NN3, SO, idx);
-      else if (m === M_FRONT) shadeFront(PP, NN3, SO);
-      else if (m === M_SIDEGL) shadeSideGlass(PP, NN3, SO, idx);
-      else if (m === M_SCREEN) shadeScreen(PP, NN3, SO);
-      else if (m === M_REARGL) glass(PP, NN3, SO, 0.5);
-      else if (m === M_BLACK) blackTrim(PP, NN3, SO);
-      else if (m === M_RAIL) cladSilver(PP, NN3, SO);
-      else if (m === M_MIRROR) paintBase(PP, NN3, 1, PAINT_ALB, SO);
-      else if (m === M_TYRE) shadeWheel(PP, NN3, SO, true);
-      else if (m === M_WHEEL) shadeWheel(PP, NN3, SO, false);
-      else if (m === M_LINER) { SO[0] = 12; SO[1] = 12; SO[2] = 13; }
       else if (m === M_HOUSE) shadeHouse(o, PP, NN3, AA, SO);
       else if (m === M_ROOF) shadeRoof(PP, NN3, SO);
       else if (m === M_EAVE) { SO[0] = 46; SO[1] = 40; SO[2] = 36; }
@@ -1247,12 +811,22 @@ excerpt: "A grey Dacia Sandero Stepway waits under a walnut tree in front of an 
     }
   }
 
+  /* the car: drawn from its outline by tools/art_cars.py */
+  var CAR = { w: 176, h: 118, x: 74, y: 61, ground: [[3.5,102.1],[58.7,110.8],[108.4,117.0],[167.7,76.6]], pal: "d7dde3000001c57918193795878c935b4120dbba66556267961418977052bab3ae1f272c965119bc9946b59e7e1c2c623f43489842488895be3f25116e757fbec6cf9a70779da2a6121216b57f349d6335d8a64bd292319ea8c6b191647684afc8b08aab6f1d847e74973035ad854d20357a2f333c9d838a475359281d14afa696453522afb8c2a1846e6f4b1f111833a2947f332b24666a6f9c999478808da8acb3cbd1d9d2861f8d97a3c7b79cc1c0ba623613caaa79be9557", px: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAnnnMMMMMnnAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMzIIppppppppppppIInMAAAAAAAAAAAAAAAAAAAAAAAAAAMMMRppppppppppppnMMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMMMMMnnnnAAAAAAAAAnnnMMMMAAAAAAAAAAAAAAAAAAAAAAMMMMAAAAAAAAAAAAAAAMMMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMMMMMAAAAAAAAAAAAAAAAAAAAAARIAAAAAAAAAAAAAAAAAAAVMMp1AAAAAAAAAAAAAAAAAMMMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMMMAAAAAAAAAAAWWtttttttttttttttttttttPlfLtttttttYMMFttttttttWWWWWWWWttttpnAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMMRAWWWWWWWWWWWWttttttrxLtttttttttttttLaifttttttttnMVtttttWWWWtt22ttttttttttWWAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA1MM1WWWWWWWWWWWttttttttxNNKttttttttttttttLLttttttttVMItttWWWtttttt22tYYYYYYYY22ttWtAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWWW2RYWWWWWWWWWttttttttttttuutttttttttttttttttttttttttt1tttWttttttttY222nnnnnnnnnnRRVtWAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWttttttttttWttttttt2IMF22InnnnnnnnnnZMpt2AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAW2Y555555555555FFFFFFFFF55555555YYYY2222tttttttttttttttttttWWttttttt1MMMR22FnnnnnnnnMMZZM122AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWW1pIIIIIIIIIIIIpppppRRRRRRRRRRRRRRRRRRnnnnnnnnnnnnRRRRpppIIzttttttt2IMMMMM522nnnnnMMMMMMCMR222AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWW2zpIIIIIIzzzzzIIpppRRRRRRRRRRRRRRnnnnnnnnnnnnnnnnnnnnnnnnnnnptttttt2RMMMZZZI22IMMMMMMMMMMCMM522AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWt1ppIIIIIzzzzzzzIIppRRRRRRRRRRRRnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnzttttt2RMMZZZZZM225MMMMMMMMMMZZMz222AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWWYIppIIIIzzzzzzzzIIIppRRRRRRRRRRnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnMMFtttttIMZZZZZZZZ522nMMMMMMMMMZZMR222AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWtVpppIIIIzzzzzzzzIIIppRRRRRRRRRnnnnnnnnnnnnnnnnnnnnnnnnnnnnMMMMMn2ttt2FMZZZZZZZZZV22IMMMMMMMMMMCMMY222AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWtIpppIIIIzzzzzIIIIIIIppRRRRRRRnnnnnnnnnnnnnnnnnnnnnnnnnnMMMMMMMMMpt2222MZZZZZZZZZZp221MMMMMMMMMMZZM1222AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAW2IpppIIIIIIIIIIIIIIIIppRRRRnnnnnnnnnnnnnnnnnnnnnnnnnnnMMMMMMMMMMMMV2222VZZZZZZZZZZZn22YMMMMMMMMMMZZMI2222AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAW2ppppIIIIIIIIIIIIIIIIIpRRRnnnnnnnnnnnnnnnnnnnnnnnnnnnMMMMMMMMMMMMMM52222MZZZZZZZZZZZZY22nMMMMMMMMMZCMn2222AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAW2ppppIIIIIIIIIIIIIIIIIppRRnnnnnnnnnnnnnnnnnnnnnnnnnnnMMMMMMMMMMMMMMM2222VZZZZZZZZZZZZZ122pMMMMMMMMZZCZZY2222AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWYppppIIIIIIIIIIIIIIIIIIpRRnnnnnnnnnnnnnnnnnnnnnnnnnnnMMMMMMMMMMMMMMMI2222RZZZZZZZZZZZZZI22VMMMMMZZZZZCZZ122222AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAW5ppppIIIIIIIIIIIIIIIIIIppRnnnnnnnnnnnnnnnnnnnnnnnnnnMMMMMMMMMMMMMMMMM52225ZZZZZZZZZZZZZZR225MZZZZZZZZZCZZz22220AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAW5RpppIIIIIIIIIIIIIIIIIIIpRRnnnnnnnnnnnnnnnnnnnnnnnnMMMMMMMMMMMMMMMMMZn2222zZZZZZZZZZZZZZZM222MZZZZZZZZZZZZR2222okAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWFRpppIIIIIIIIIIIIIIIIIIIppRnnnnnnnnMMMMnnnnnnnnnnMMMMMMMMMMMMMMMMZZZZZz2222nZZZZZZZZZZZZZZZF22pZZZZZZZZZZCZM22YY0JAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAW1RRppIIIIIIIIIIIIIIIIIIIppRnnnnnMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMZZZZZZZZZY222YZZZZZZZZZZZZZZZZz22VZZZZZZZZZZCZZ5YYYYJJAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWVRRppIIIIIIIIIIIIIIIIIIIIpRRnnMMMMMMMMMMMMMMMMMMMMMMMMMMMMMZZZZZZZZZZZZR2222zZZZZZZZZZZZZZZZZR225ZZZZZZZZZZCZZ1YYYYSJAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWWVRRppIIIIIIIIIIIIIIIIIIIIppRnnMMMMMMMMMMMMMMMMMMMMMMMMMMMZZZZZZZZZZZZZZZ12222RZZZZZZZZZZZZZZZZZ222MZZZZZZZZZCZRYYYYYXJJAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWznRRppIIIIIIIIIIIIIIIIIIIppRnnMMMMMMMMMMMMMMMMMMMMMMMMMZZZZZZZZZZZZZZZZZM22222MZZZZZZZZZZZZZZZZZ522pZZZZZZZZZZIYYYYYYYJJAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAttAAWznnRppIIIIIIIIIIIIIIIIIIIppRnnMMMMMMMMMMMMMMMMMMMMMMZZZZZZZZZZZZZZZZZZZZZI2222YZZZZZZZZZZZZZZZZZCV2YzZZZZZZZZR5YYYYYYYYkJAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAtttttWznnnRppIIIIIIIIIIIIIIIIIpppRRnMMMMMMMMMMMMMMMMMZZZZZZZZZZZZZZZZZZZZZZZZZZZY2222FZZZZZZZZZZZZZZZCCCp22FZZZZZZn1YYYYYYYYYYXJJAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAttttttInnnnRppIIIIIIIIIIIIIIIppppRRnMMMMMMMMMMMMMMZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZI22222FZZZZZZZZZZZZCCCCCCn22YZZZZZzYYYYYYYYYYYYYSJAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAtttttpnnnnnRRppppIIIIIIIIpppppppRRnMMMMMMMMMMMZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ222222FZZZZZZZZZZCCCCCCCCZ22YnZCR5YYYYYYYYYYYYYYYoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAttttInnnnnnnRRpppppppppppppppppRRnMMMMMMMMZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZz222222FZZZpY3W2FpZCCCCCCCCF2YIM1YYYYYYYYYYYYYYYYYYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAW2nMMMMMMMnnnRRRRRpppppppppRRRnnMMMMMZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZMY2222225ZZ1333WWWt2zZCCCCCM1IYYYYYYYYYYYYYFVzVYYYYYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWtnCZnRRIIIIIIppRRRnMMnnnnRRnnnMMMMZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZVYF2222VRCn33WWWttt221ZCCMIYYz1YYYYYYYYYYYpRp12FYYYYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAttt2YtttttttttttttPOOrt251zpRnMZZZZZZZZZZZZqGyZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZM22IY25MCCCYWWWttt222YY1p1YYYYFzYYYYYYYYYYFVttFzVYYYYYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA222ttttttttttttttttttrOPtWWWWWWWWWWtYFVpRnMZCCiiiqZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZF22V1YnCCCnWWWttt22YYY55VYYYYYYpYYYYYYYYYY5pIRRR5Y5555AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA222tttttttttttttttttttttttttWWWWWWWWWWWWWWWWWWW2rfjpnMZCCCCCCCZZZZZZZZZZqUZZZZZZZZZR2YYYpYZCCCzWttt222YY55555VYYYYYI5YYYYYY5555zRRR155555AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA222ttttttttttttttttttttttttttttWWWWWWWWWWWWWWWWWtttttttttt25FVzpnMZCCCCCCUNN8ZZZZZZZZFYYYYIFRCCCn5YFzpRMMMMnpIVIYYY55VV55555555555FF5555555AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAt222ttttttttttttttttttttttttttttttWWWWWWWWWWWWWttttttttttttttttttttttt2YF1VzKKRnZZCCCZpYYYYYFz1CCCCZZZZZZZZZZZZZZR55555FI555555555555555555zMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA2222tttttWWWWWWttttttttttttttttttttttWWWWWWWWWWttttttttt222222222222222222tttttttWWWt21V5YYYYYYp5RCCCZZZZZZZZZZZZZZz555555p55555555555555555RZZZZAAAAAAAAAAAAAAAAAAAAAAAAAAAAA22222ttttWWWWWWWWtttttttttttttttttttttttWWWWWWtttLttttt22222222222222222222222ttLLttWW2VY22YYYYYYV15MCCCZIpRnMMMMMMRV55555F1I15555555555555YYpZZZZZAAAAAAAAAAAAAAAAAAAAAAAAAAYYY222ttttWWWWWWWWWWttttt22tt2uu2tttttttttttttttttLaia2222222222222222222222222222Piiftt1Ft2222YYYYY5I55RMRF555555555555555IRRI1z555555555555YY1ZZZZZZAAAAAAAAAAAAAAAAAAAAAAAAYYYY222tttWWWWWWWWWWWWtttt2222tKNNuttttttttttttttttttflr22222222YYYYYYYr--P2222222222lft5V22222222YYYY5IF5555555555555555555VzYW21p5555555555YYYYRZZZZZZAAAAAAAAAAAAAAAAAAAAAAYYYYY222tttWWWWWWWWWWWWtttt2222222u0tttttttttttttttttt22222222YYYYYYYYYYYPOOr22222222ttt2VF2222222222YYY51V5555555555555555555VVVRRRp555555555YYYY5ZZZZZZZZAAAAAAAAAAAAAAAAAAAtYYYYYY22tttWWWWWWWWWWWWWttt22222222ttttttttttttttttttt222222YYYYYYYYYYYYYYYrY22222222tttFVY22222222222YYY5FI5555555555555555555FRRRRVpF5555555YYYYYVZZZZZZZZAAAAAAAAAAAAAAAAAt2YYYYYY22ttWWWWWWhhWWWWWWttt2222222222tttttttttttttttt222222YYYYYYYYYYYYYYYYY22222222tttYzF22222222222222YY55p555555555FFFFFFFFFFFFVz1FpF555555YYYYYYRZZZZZZZZAAAAAAAAAAAAAAAAt255YYYY22tttWWWWWfiifWWWWttt222222222222ttttttttttttt222222YYYYYYYYYYYYYYYYY22222222ttttFV2222222222222222YYY5p55FFFFFFFFFFFFFFFFFFFFFFFpF55555YYYYYYYMZZZZZZZZAAAAAAAAAAAAAAAtt15YYYY22tttWWWWWW7-hWWWWttt22222222222222ttttttttttt22222YYYYYYYYYYYYYYYY222222222tttt2VF22222222222222222YYY5IFFFFFFFFFFFFFFFFFFFFFFFFFp55555YYYYYY55ZZZZZZZZZAAAAAAAAAAAAAtttY15YYY22tttWWWWWWWWWWWWWttt2222222222222222tttttttt222222YYYYYYYxluYYYYY22222222tttttt5VY2222222222222222222YY5z1FFFFFFFFFFFFFFFFFFFFFFFFp5555YYYYYY55VZZMnZZZZZAAAAAAAAAAAAttt215YYYY22ttWWWWWWWWWWWWWWtt2222222222222222222tttt222222YYYYYYYY0iia0YY22222222tttttttV1222222222222222222222YY5VVFFFFFFFFFFFFFFFFFFFFFFFFp555YYYYY5555IZMF21ZZZZAAAAAAAAAAAttttY15YYY22ttWWWWWWWWWWWWWWtt22222222222222222222222222222YYYYYYYYYY0uYYY222222ttttttttYz52222222222222222222222YYY1zFFFFFFFFFFFFFFFFFFFFFF5FI55YYYY5555FFRZI1WFRZZZAAAAAAAAAAAtttt15YYYY22ttWWWWWWWWWWWWWttt2222YY2222222222222222222222YYYYYYYYYYYYYY222222ttttttttt1VY22222222222222222222222rfx0IFFFFFFFFFFFFFFFFFFFFF55FI5YYY55555FFFnMVnWRVZZZAAAAAAAAAAtttt215YYY22ttWWWWWWWWWWWWWttt222YYYYY22222222222222222222uu0YYYYYYYYYYY222222ttttttWW2V5Y22222222222222222222222-444dIFFFFFFFFFFFFFFFFFFF5555FzYY55555FFFF1nzRnWnzMZZAAAAAAAAAttttt215YYY22ttWWWWWWWWWWWWttt222YYYYYYY222222222222222222KNNKYYYYYYYYY222222ttttttWWt5zz5Y22222222222222222222222d444dIFFF1111111FFFFFFFF55555Fz55555FFFF1111VZnWnnpZAAAAAAAAAttttttY15YYY22ttWWWLP7WWWWWttt22YYYYYYYYYY22222222222222222YuuYYYYYYYY2222222ttttt555FVznMMR12222222222222222222222rOO-0IFF1111111FFFFFFF5555555Fz5555FFF111111VZnWnZzZAAAAAAAAAtW77ttY15YYY22ttWWLNNb7WWWttt22YYYYYY0ffrYY222222222222222YYYYYYYYYYY222222ttY111zzInMMMMMMMM1222222222222222222222222YYVVF111111FFFFFFF555555551V55FFF11111111VZnWnZVZAAAAAAAAtt699h75F5YYY22tttWWPuWWWWttt22YYYYYYYfOO0YYY22222222222222YYYYYYYYY222222YVzzVVpMMMMMMMMMMMMMR22222222222222222222222YYY1zF1111FFFFFFF5555555555VVFFFF111111111IZnWnZVZAAAAAAAAt799997tt2YYYY22tttWWWWWWttt22YYYYYYYYYxYYYYYYY222222222222YYYYYYY2222251VzzpnMMMMMMMMMMMMMMMMn2222222222222YYYYY22222YYY1zFF1FFFFFFF555555555555VVFF1111111VVV11ZnWnZ5AAAAAAAAAt799997W333tYY222tttttttttt22YYYYYYYYYYYYYYYYYYY22222222222YYYYY22225VFzpMMMMMMMMMMMMMMMMMMMMMI2222222222YYYYYYYYYYYYYYYY1zFFFFFFF55555555555555FzV11111VVVVVVVFWVnWn5tAAAAAAAAtt799997nR5333Wt2222tttttt222YYYYY555YYYYYYYYYYYYY22222222222222222FpVVMMMMMMMMMMMMMMMMMMMMMMMMY22222222YYYYY5zIRRIVYYYYYY1zFFFFF55555555555555FFFIV111VVVVVVVVV11W1zYtVAAAAAAAAtt79996YZZZMzt333Wt222222222YYYYY55555YYYYYYYYYYYYY22222222222222FRIVnMMMMMMMMMMMMMMMMMMMMMMMMV2222222YYYYY1pnnnnnnnRFYYYY1zFFF55555555555555FFFF1p11VVVVVVVVVVVInztRtRpMCAAAAAtttW777WIZZZZZZnF3333Wtt222YYYYYY5555555YYYYYYYYYYYYY22222222222FRI1RMMMMMMMMMMMMsssMMMMMMMMMMI2222222YYYY1RnnnnnnnnnnnFYY51z555555555555555FFFF11VpVVVVVVVVVVVVRRnZMZMZpMCAAAAA22tWWWWWMZZZZZZZZZRVt3333Wt222YYY55555555YYYYYYYYYYYYY222222222IRFpMMMMMMMMMMMMGD444DGMMMMMMMR2222222YYYYInnnnnnnnnnnnnRYY51z55555555555555FFF1111zIVVVVVVVVVVVRCRnZZZZZpMAAAAAA22tWWWWYZZZZZZZZZZZZZMIFW333Wtt2222YYYYYY5YYYYYYYYYYYYY222222YpVznI1Ytt25IMMMMGdHHc444vMMMMMpY222222YYYYInnnnnZCCCZMnnnnVY51z555555555555FFF1111VVIzVVVVVVVVpMZCCRnZzzpZpAAAAAA2222WWWW1nZZZZZZZZZZZZZZZZnz5W333WWWtt2222222YYYYYYYYYYYYYYYYYFVVY33333WWWW2nMMicHHH444DMMMMp2222222YYYYInnnnZCCCCCCCMnnnR551V5555555555FFF1111VVVVpVVVVVVVIMpZZCCnRZ11VZIAAAAAA2222tWWWRMnRnMZZZZZZZZZZZZZZZZRVYt3333333WWWtt222tttttWWWWWWtIIW33333Wt2tWWt2nMD4dc44444yMMz2222222YYYYInnnnZCCCCCCCCCMnnn151V55555555FFF1111VVVVVzpVVVVVznn15RZCCMpn1I1ZzAAAAAA2222tWWWnZZZZnpRMZZZZZZZZZZZZZZZZZZMnIVF2W3333333333333333WtII3333Wt5F5YFF5YtFMN4444444iMMFttt2222YYYYVnnnnCCCCCCCCCCCCnnnI51z55555FFFF1111VVVVVVVIIzzzzpMI51nZCCCZIR1M1nVAAAAAA22222WWWRZZZZZZZnRRnZZZZZW2FVzpMZZZZZZZZZZZnRIzzIppRnnMMZZZZnW3Wt5FY2Wtttt2552nyi44444DynYtttt2222YYYFnnnnCCCCCCCCCCCCCZnnR51z555FFFFF111VVVVVzzzzpIzzInRF5pZZZCCCCzIVZ1RFAAAAAA222222WWIRRnMZZZZZZMnRnMMt3333333MZZZZZZZZZZZZZZZZZZZZZZZZZZYWY5Yttttttttt2222RMMGNNNvyVttttttt22YYY5RnnnZCCCCCCCCCCCCCCnnnF1zFFFFF1111VVVVzzzzzzzRzzRMV5VMZZZCCCCCz1pZzVFAAAAAA2222222tRZZMnRRnMZZZZZZMnYW1VV5WtZZZZZZZZZZZZZZZZZZZZMMnnRnzWWWWtt215ttt22222YnMMMMMMn5tttWWttt22YYYznnnZCCCCCCCCCCCCCCCMnnVVzFFF111VVVVVzzzzzzzzzpIMp5FRZZZCCCCCCCI1nZp1AAAAAAA22222222zMZZZZZMnRRnZZZZZztVVVVt5RnnMZZZZZZMMnnRRRRRnnMMZZRWWWWtttIpp5tt222YY1MMMMMMz2tttWWWWtt22YYFnnnMCCCCCCCCCCCCCCCCZnnpVz1111VVVVVzzzzzzzzzzInn15zMZZZCCCCCCCCn1MZn1AAAAAAA222222222YpZZZZZZZZMnRRnMpWVVV13RZZMMnRRRRnnMMZZZZZZZZZZZZ2WttttttpppFt2YYYYFnMMMMp52tttWWWWWtt22YYInnnCCCCCCCCCCCCCCCCCCnnRVIVVVVVVzzzzzzzzzzzzpMI51nZZZCCCCCCCCCCZ1ZZMVAAAAAAA2222222222FzpRnMZZZZZZZZMnWFVV2WMZZZZZZZZZZZZZZZZZMMnnRRRztttttttt5z1ttYYY5FMMMMRF22tttWWWWWWtt22YFnnnZCCCCCCCCCCCCCCCCCCMnnzIVVVzzzzzzzzzzzzzIMnF5pZZZCCCCCCCCCCCCCIIMVpAAAAAAA2222222222Y5nZMnRRnMZZZZZZFtFY35nnRRRnMMMnnRRRRRRnnMMZZZZ2tttt222ttttt2Y55pMMMpF22ttttWWWWWWWtt22YInnMCCCCCCCCCCCCCCCCCCCZnnIpzzzzzzzzzzzzzzzRMz5VMZZZCCCCCCCCCCCCCCZ15VAAAAAAAA222222222222YRZZZZZMnRRnnMz3333nZZZZZZMMMMZZZZZZZZZZZZZZptt222222YYYY551pMMnzY22ttttWWWWWWWWWtt2Y5nnnZCCCCCCZZZZZZCCCCCCCZnnppzzzzzzzzzzzzzpMp5FRZZZCCCCCCAACCCCCCCCCZMAAAAAAAAA2222222222222YzRZZZZZZZZZMn533FRnnMMZZZZZZZZMMMnnnRRRRRnV22222YYYY551InMRIF222tttttWWWWWWWWWWtt2YInnZCCCCCCZZZZZZZZZCCCCCZnnppzzzzzzzzzzzIMn15IZZZZCCCCCCAAAAAAAACCCCAAAAAAAAAAAnI1YYYYYYYYYYYYYY1pMZZZZZZZZnZZZZZMnnRRRRRRRnMMMZZZZZZnMp22YYY51zIppzVF2222ttttttWWWWWWWWWWWWtt2YnnZCCCCCCZZZZZZZZZZCCCCCCnnRpzzzzzzzzzIRMz51nZZZCCCCCCAAAAAAAAAAAAAAAAAAAAAAAAAnnnnRIVFYYYYYYYYYYYY5VpRnnMMMZZZZZZZZZZZZZZZZZZZZZZnz55VV1FY5F55YY222222ttttttWWWWWWWWWWWWWWttt2VnZCCCCCCZZZZMppnZZZZCCCCCnnRpzzzzzzzzpMRF5pZZZZCCCCCCAAAAAAAAAAAAAAAAAAAAAAAAAAnnnnnnnnnRIppz15YYYYYYYY1pRnnnRRRRRnnnMMMnnnnRRRI1YYYYYYYYYYYY222222tttttttWWWWWWWWWWWWWWWWWtt22pZCCCCCCCZZZI2tt21MZZZCCCCnnnpzzzzzzInMV5VMZZZCCCCCCAAAAAAAAAAAAAAAAAAAAAAAAAAAAnnnnnnnnnnnMmQQpnnpz15555YYYY51zIpnnMMMMMMnRRpz5YYYYYYYYYYY22222ttttttttWWWWWWWWWWWWWWWWWWWttt2YZCCCCCCCZZZzY111V55ZZZCCCCnnnpzzzzzpZp5FRZZZZCCCCCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAnnnnnnnnnnnMmEEt3WY1zpRRIz15555555YYYY55YYYYYYYYYYYYYYYYY2222tttttttWWWWWWWWWWWWWWWWWWWWWWttt22VCCCCCCCZZZRYRz5YVRVVZZZCCCMnnpzzzIMn15zZZZZCCCCCCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMMMMMnnnnnnMmEEe3Y2W333WY1zpRRpz155555555555555555YYYYYYY222ttttttttWWWWWWWWWWWWWWWWWWWtttttt22pCCCCCCCZZZ5nnzY21RMFRZZCCCMnnpzIRMz51nZZZZCCCCCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMMMMMMMMMMMmEEe3RZY1IY333333WYVpnMRIVF55555555555555555YYY2222ttttttttttWWWWWWWtttttttttttt22YZZZZCCCCZZIzZnzY21RZn5ZZCCCMnRzpMRF5pZZZZCCCCCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMMMMMMMMMMMQEEe3RZYVZV3tMR35YW333W2FzRnnpzFFFFFFFFFFF55555YYYY2222222ttttttttttttttttttt22222zCCCZZCCZZZ5ZZnzY21RZZVRZZCCMnnnMz5VMZZZZCCCCCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACCMMMMMMMMMQEET3pZ51ZV3tZZ3nZY3zzt2W333W5MnRpz1FFFFFFFFFFFF5555555YYYY2222tttttttttt222222222ZCCCCCCCZZnVZZnzY21RZZn1ZZCCMnnp5FRZZZZCCCCCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACCZMMMMMMMMQEET3pZF1ZI3WZZ3nZY3RZFRZFVVWtMnnnnnnpz1FFFFFFFFFFFFFFFF55555YY2222222222222222221CCZZZCCCZZzRZZnzY21RZZZFZZCCMnn5zZZZZZCCCCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACCZMMMMCZZMQEET3IZFFZI33ZZ3RZY3RZFRZFRZYtMnnnnnnnnnnpzVFFFFFFFFFFFFFFFFF555Y2222222222222222pCCCCZZCCZZFZZZnzY21RZZZzRZZCMnMMZZZZCCCCCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACCZMMMMCCCZwQmg33WWtz133ZZ3RZF3IZFRZFRZYtMMMMMMMnnnnnnnnnRRRRpppppIzVFFFFF55YY22222222222222ZCCCCCCCZZnFnMMnzY21RMMMpzZZCZnMZZZZCCCCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACCZMMMMCCCZCCCCMRzF23333Y13zMF3IZFRZFRZYtMMMMMMMMMMMMMMnnnnnnnnnnnnnnnp1FFFF5YY222222222222FCCZZZZCCZZI5zpRRzY21pnRIzFMZCZnMZZCCCCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACCMMMMMZZCZCCCCZCCCCZRzF2333333FR5RZFRZYtMMMMMMMMMMMMMMMMMMMMMMnnnnnnnnnVFFF55YY22222222222ICCCCCZZCZMVY5FzIV22FII1F12MZCZnMZCCCCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMMMMMMCCCZZZCCCZCCCCZCCCZRI1YW3332F2zn2tMMMMMMMMMMMMMMMMMMMMMMMMMMMMMnnnVFFF55YYY222YYYYYYnCCCCCCCCZMF5Y2YF5tt21FY2F2nZCZnZCCCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMMMMMZCCCZCCZZZCCCCZCCCCZCCCCMpVFt3333tMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMnV5FF555YYYYYY5555ZCCCZZZCCZZFVFY2Ytttt2225VYnZCZnZCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMMMMMZCCCZCCCCZZZZZZCCCCZCCCCCZCZZMRzFYZMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMnF5FFF55555555FFVCCCCCCZZCZZFRpV5YtFzt2YFzR1MZCZZCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMMMMMZCCZCCCCZCCCCZZZZCCZCCCCZCCCCZZZZMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMn1FFFFFFFFFFFFFpCCCCCCCCCZZ1MMRz1tzp2YVpnMVMZCCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA5nMMMMZZCZCCCCZCCCCZCCZZMZCCCZCCCCZCCCCZZMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMnVFFFFFFFFFFFFnCCCZZZCCCZZ1MZMnItzp2FRMZZVMZCCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWVMZZMMZZCCCCZCCCCZCCCCZCZZZZCCCCCZCCCCZCCZZMMMMMMMMMMMMMMMMMZZZMRMMMMMMMM1FFFFFFFFFFFZCCCCCZZZCZZ1MZZMRtY1tVMZZZVMZCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAW2IMZZZZZZZCCCCCCZCCCCCZCCCCZZZZCZCCCCZCCCCZCZZMMMMMMMMMMMZCCC1WtYnMMMMMMnVFFFFFF1zIRCCCCCCCCCCZZVnZZMR2tttznZZZ1ZZCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWWt1nZZZZZZZZCCCCZCCCCZCCCCZCCCZZZZZCZCCCCZCCCCZMMMMMMMMZCCCI3BWt1MMMMMMMMnRRRRMMMMMCCCCCZZCCCZZzRZZnIFttYzRMZZFZZCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWWWW5pMZZZZZZZZCCCCCCZCCCCZCCCCZCCCZZZZCCCZCCCCMMMMMMMMZCCCV3B3tYZMMMMMMMMMMMMMMMMZCCCCCCZZZCZZppZMRz1FF1VpMZZFZZCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAtttt21pMZZZZZZZZZCCCCCCCCZCCCCZCCCCZCZZZZCCCCZZMMMMMMCCCCVtWttYZMMMMMMMMMMMMMMMMZCCCCCCCCCCZZRzZMpV1Vz11znZMVZZCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAt2tttFIMZZZZZZZZZZCCCCZCCCCZCCCCZCCCCZZZZZZZMMMMMMZCCCM2tttRZMMMMMMMMMMMMMMMMZCCCCZZCCCCZZZFZnI1VIpV1VRMpIZZCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA222225VpMZZZZZZZZZZZCCCCZCCCCZCCCCCZCCCCZZMMMMMZCCCCMzVnCMMMMMMMMMMMMMMMMMCCCCCCZZZZCCZZFMRz1zpRI11pnVnZZCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAYYYYY25VpnZZZZZZZZZZZZCCCCCZCCCCZCCCCZZZZZMMMZCCCCCCCZMMMMMMMMMMMMMMMMMCCCCCCCCCCCCZZIIpV1IRnpV1zR5ZZZCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA555YYYYYFVzpRnMZZZZZZZZZZZZZZZCCCCZCZZZZZZZZZZZZZMMMMMMMMMMMMMMMMMMZCCCCCCZZCCCCZZnFI1VpMMRz1VzVZZCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA555555555YY5F1VIIpRnMZZZZZZZZZZZZZZZZZZZZZZZZZZZZZMMMMMMMMMMMMMZCCCCCCCZZZCCZZZFVVzRMZnIVV5RZZCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFFFF555555555555YY5F1zIppRMZZZZZZZZZZZZZZZZZZZZZZZZZZZMMMMMMZCCCCCCCCCCCCCZZIFIpnZZMRIVFMZZCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFFFFFFFFFF55555555555YY5FF1VVVRZZZZZZZZZZZZZZZZZZZZZZZZZZCCCCCZZCCCCCCZZMFznMZZZMR5RZZCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA111111FFFFFFFFF55555555555nZZZZZZZZZZZZZZZZZZZZCCCCCCCCCCCZZZZCCCZZZnYpZZZZMFzZZZCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA11111111FFFFFFFFFF51MZZZZZZZZZZZZCCCCCCCCCCCCCCCCCCCCCZCCCCZZZRYznnpYVZZZZCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA111111111FFAAMZZCCCCCCCCCCCCCCCCCCAAAAACCCCCCCCCCCCCZZZZnF225IZZZZCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACCCCCCCCCCCCCZZZZZZMZZZZZZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACCCCCCCCCCCCCZZZZZZZZZZZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACCCCCCCCCCCZZZZZZZZZZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACCCCCCCCCCZZZZZZZZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACCCCCCCCCCZZZZZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACCCCCCCCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA" };
+  var car = ArtCar(CAR, W, H);
+  function placeCar() {
+    for (var i = 0; i < NPX; i++) {
+      var o = i * 3;
+      if (car.on[i]) { MAT[i] = M_PAINT; Z[i] = 7; BASE[o] = car.rgb[o]; BASE[o + 1] = car.rgb[o + 1]; BASE[o + 2] = car.rgb[o + 2]; }
+      else if (MAT[i] === M_GROUND) { var s = car.shade(i % W, (i / W) | 0, 4); BASE[o] *= s; BASE[o + 1] *= s; BASE[o + 2] *= s; }
+    }
+  }
+
   /* ---- fog: a static part from distance plus banks that drift through the orchards ---- */
   var FOGK = 0.032;
   var FOG0 = new Float32Array(NPX);
   var NSEG = 4, SEGD = [9, 15, 24, 38, 62];
   var FQX = new Float32Array(NPX * NSEG), FQY = new Float32Array(NPX * NSEG), FQZ = new Float32Array(NPX * NSEG), FQL = new Float32Array(NPX * NSEG);
-  var GLOWW = new Float32Array(NPX);
   function prepFog() {
     for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) {
       var idx = y * W + x, d = Z[idx];
@@ -1284,16 +858,15 @@ excerpt: "A grey Dacia Sandero Stepway waits under a walnut tree in front of an 
       var q = tp(c[0] + (r1 - 0.5) * c[3] * 1.6, c[1] + (r2 - 0.5) * c[3] * 1.6, c[2]);
       var x = q[0], z = q[2];
       var land = 0;
-      if (x < 1.95 && x > -1.95 && Math.abs(z) < 0.8) land = carTop(x);
       LEAVES.push({ x: x, z: z, y0: c[2] - 0.3 + r3 * 0.8, land: land, cyc: 2 + (i % 3), ph: hash(i + 21.4), sway: 0.3 + hash(i + 5.5) * 0.5, col: i % 5 });
     }
   })();
   var NPUFF = 12;
 
-  var LIT = [0, 0, 0];
   var WIN_P = hw(LITWIN[0], 1.5, HD + 0.03);
+  /* dew running down the bonnet, the wing and the front door: column, from, to (buffer pixels) */
   var DROPS = [
-    [4, 0.4, 0.55], [5, 0.5, 0.5], [6, 0.2, 0.6], [3, 0.5, 0.45]
+    [104, 105, 119], [131, 103, 117], [213, 103, 124], [226, 101, 118]
   ];
 
   function drawDot(x, y, d, a, r, g, b) {
@@ -1360,25 +933,14 @@ excerpt: "A grey Dacia Sandero Stepway waits under a walnut tree in front of an 
     }
   }
 
-  function loftAt(i, a, j, b, out) {
-    var p0 = LP[i][j], p1 = LP[i + 1][j], p2 = LP[i + 1][j + 1], p3 = LP[i][j + 1];
-    for (var k = 0; k < 3; k++) {
-      var e = p0[k] + (p1[k] - p0[k]) * a, f = p3[k] + (p2[k] - p3[k]) * a;
-      out[k] = e + (f - e) * b;
-    }
-  }
-  var DP = [0, 0, 0];
   function drawDrops(u) {
     for (var i = 0; i < DROPS.length; i++) {
       var D = DROPS[i], ph = frac(u * 2 + i * 0.27), b;
       if (ph < 0.55) b = 0.9; else if (ph < 0.75) { var k = (ph - 0.55) / 0.2; b = 0.9 - k * k * 0.8; } else b = 0.1;
-      var st = D[0];
-      loftAt(st, D[1], 4, b, DP);
-      if (st === 3 && !glassSide(DP[0], DP[1], 0)) continue;
-      if (!project(DP[0], DP[1], DP[2], PT)) continue;
+      var dy = D[2] + (D[1] - D[2]) * b;
       var a = ph > 0.92 ? (1 - ph) / 0.08 : (ph < 0.05 ? ph / 0.05 : 1);
-      drawDot(PT[0], PT[1], PT[2] - 0.1, 0.55 * a, 232, 236, 238);
-      drawDot(PT[0], PT[1] + 1, PT[2] - 0.1, 0.35 * a, 30, 32, 36);
+      drawDot(D[0], dy, 0, 0.55 * a, 232, 236, 238);
+      drawDot(D[0], dy + 1, 0, 0.35 * a, 30, 32, 36);
     }
   }
 
@@ -1440,12 +1002,12 @@ excerpt: "A grey Dacia Sandero Stepway waits under a walnut tree in front of an 
   /* ---- build once ---- */
   Z.fill(1e9);
   castTerrain();
-  buildCar();
   buildHouse();
   buildTree();
   buildHazels();
   castSpheres();
   shadeAll();
+  placeCar();
   prepFog();
 
   function startAudio() {
