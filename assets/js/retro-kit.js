@@ -207,10 +207,10 @@
     };
     s.desktop = function (clock) {
       s.rect(0, 0, SW, SH, C.teal);
-      s.rect(0, SH - 8, SW, SH, C.silver);
-      s.rect(0, SH - 8, SW, SH - 7, C.white);
-      s.bevel(SW - 26, SH - 7, SW - 1, SH, true);
-      s.text(SW - 23, SH - 5, clock, C.black);
+      s.rect(0, SH - 12, SW, SH, C.silver);
+      s.rect(0, SH - 12, SW, SH - 11, C.white);
+      s.bevel(SW - 28, SH - 11, SW - 3, SH - 2, true);
+      s.text(SW - 25, SH - 9, clock, C.black);
     };
     s.folder = function (x, y) {
       s.rect(x, y + 2, x + 13, y + 11, C.folderDk);
@@ -259,6 +259,8 @@
         var scan = (y & 1) ? 0.8 : 1;
         var ex = (x - SW / 2) / (SW / 2), ey = (y - SH / 2) / (SH / 2);
         var m = k * scan * (1 - (ex * ex * ex * ex + ey * ey * ey * ey) * 0.35) * 0.92;
+        var hot = (r * 0.3 + g * 0.55 + b * 0.15) * m;
+        if (hot > 165) m *= (165 + (hot - 165) * 0.45) / hot;
         r *= m; g *= m; b *= m;
       }
       var gl = Math.max(0, 1 - Math.abs((x - y * 0.9) - 20) / 26) * 9;

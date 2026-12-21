@@ -431,18 +431,20 @@ excerpt: "A Mediterranean reef twelve metres down, drawn pixel by pixel in the b
   var C_HEAD0 = hex("#1f7e9a"), C_HEAD1 = hex("#58d8c8"), C_NET = hex("#f06a50");
   var C_BLUE = hex("#6ad8fa"), C_ORANGE = hex("#f2642a"), C_ORANGE2 = hex("#ff8a3a");
   var C_DOT = hex("#d86a6a"), C_TEAL = hex("#22a0a8"), C_TAIL = hex("#2a86b8"), C_TAILR = hex("#d8522c");
-  /* half depth along the body: pointed snout, deepest just behind the gills, a long even taper to a slim tail stalk */
+  /* half depth along the body: rounded snout, deepest a third of the way back, an even curve down to the tail stalk */
+  var PROF = [0, 4.9, 7.6, 9.5, 10.8, 11.6, 11.9, 11.8, 11.4, 10.7, 9.8, 8.7, 7.5, 6.3, 5.2, 4.4, 4.0, 4.0];
   function prof(s) {
-    if (s < 0.3) return 11.5 * Math.pow(Math.sin(Math.PI / 2 * s / 0.3), 0.75);
-    if (s < 0.86) return 11.5 - 7.9 * Math.pow((s - 0.3) / 0.56, 1.15);
-    return 3.6;
+    var q = clamp(s, 0, 0.8499) / 0.05, i = Math.floor(q), k = q - i;
+    if (i === 0) return PROF[1] * Math.sqrt(k);
+    return PROF[i] + (PROF[i + 1] - PROF[i]) * k;
   }
   function midline(s) { return s < 0.3 ? 1.6 * (1 - s / 0.3) : 0.6 * (s - 0.3); }
   function fishColor(s, yl, hp, tb) {
     var v = clamp(yl / hp, -1, 1), c;
+    if (s < 0.4) s += 0.022 * v * v - 0.008;
     if (s < 0.2) {
       c = mix(C_HEAD0, C_HEAD1, (v + 1) / 2 * 0.8 + 0.1);
-      var nx = s * L, ang = Math.atan2(yl + 3.4, nx - 6.5), rad = Math.sqrt((nx - 6.5) * (nx - 6.5) + (yl + 3.4) * (yl + 3.4));
+      var nx = s * L, ang = Math.atan2(yl + 2.6, nx - 9.5), rad = Math.sqrt((nx - 9.5) * (nx - 9.5) + (yl + 2.6) * (yl + 2.6));
       var net = Math.abs(Math.sin(ang * 3.5 + 0.4 * Math.sin(rad * 0.5))), net2 = Math.abs(Math.sin(rad * 0.55 + ang * 1.2));
       if ((net < 0.26 || net2 < 0.2) && rad > 3 && s > 0.02) c = mix(c, C_NET, 0.88);
     } else if (s < 0.212) c = C_BLUE;
@@ -454,8 +456,7 @@ excerpt: "A Mediterranean reef twelve metres down, drawn pixel by pixel in the b
       if (Math.abs(v + 0.15) < 0.08 && s < 0.8 && frac(s * L / 4.6) < 0.5) c = mix(c, C_DOT, 0.35);
       if (s > 0.8) c = mix(c, C_TEAL, sstep(0.8, 0.88, s));
     }
-    var lit = 1.08 - 0.14 * (v + 1) / 2;
-    if (Math.abs(v) > 0.86) lit *= 0.82;
+    var lit = 1.12 - 0.3 * v * v + (v < -0.25 && v > -0.6 ? 0.1 : 0);
     return [c[0] * lit, c[1] * lit, c[2] * lit];
   }
   function fish(u, t) {
@@ -489,10 +490,10 @@ excerpt: "A Mediterranean reef twelve metres down, drawn pixel by pixel in the b
             col = ak < 0.4 ? C_ORANGE : C_BLUE; al = 0.8;
           }
         } else {
-          var k = (s - 0.86) / 0.14, th2 = 3.6 + k * 15 * open, notch = th2 * sstep(0.3, 1.0, k) * 0.86, ay = Math.abs(yl);
+          var k = (s - 0.86) / 0.14, th2 = 4 + 10.5 * Math.pow(k, 0.8) * open, notch = th2 * sstep(0.45, 1.0, k) * 0.8, ay = Math.abs(yl);
           if (ay <= th2 && ay >= notch) {
             var edge = (ay - notch) / Math.max(0.5, th2 - notch);
-            col = edge > 0.7 || edge < 0.18 ? C_TAILR : mix(C_TAIL, C_TEAL, 0.3 + 0.4 * Math.sin(s * 40)); al = 0.9;
+            col = edge > 0.8 ? C_TAILR : mix(C_TAIL, C_TEAL, 0.3 + 0.4 * Math.sin(s * 40)); al = 0.9;
           }
         }
         if (col) { r += col[0] * al; g += col[1] * al; b += col[2] * al; cov += al; }
@@ -502,7 +503,7 @@ excerpt: "A Mediterranean reef twelve metres down, drawn pixel by pixel in the b
     var phi = Math.PI - 0.55 + 0.55 * Math.sin(pb), base0 = toScreen(L * 0.25, 0.5), base1 = toScreen(L * 0.24, 4.5);
     var tipA = toScreen(L * 0.25 + Math.cos(phi) * 10, 0.5 + Math.sin(phi) * 10 * 0.6), tipB = toScreen(L * 0.24 + Math.cos(phi + 0.35) * 9, 4.5 + Math.sin(phi + 0.35) * 9 * 0.6);
     poly([base0, tipA, tipB, base1], hex("#b8f0d8"), 0.42);
-    var eo = toScreen(L * 0.435, -3.4 - 1.2);
+    var eo = toScreen(L * 0.405, -2.6 + midline(0.095));
     disc(eo[0], eo[1], 2.3, hex("#e87a30"));
     disc(eo[0], eo[1], 1.4, hex("#0a1018"));
     blend(Math.floor(eo[0] + 0.5 * sg), Math.floor(eo[1] - 0.6), hex("#e8f0f0"), 0.8);
