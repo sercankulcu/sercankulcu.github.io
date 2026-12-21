@@ -34,7 +34,7 @@ author_profile: false
 
   /* The index (search.json) is built by Jekyll: one record per page, post and
      collection document, plus the course PDFs and videos (_data/search_links.json).
-     Record keys: t title, u url, k kind, d description, x extra title words.
+     Record keys: t title, u url, k kind, d description, x extra title words, g tags.
      It is fetched on the first focus, click or keystroke, or at once for ?q=.
      Note: no line comments in this script (compress_html joins the lines). */
 
@@ -92,6 +92,7 @@ author_profile: false
         tw: tw,
         xw: xw,
         dw: words(r.d),
+        gw: words(r.g),
         kw: words((KINDS[r.k] || "") + " " + (KIND_WORDS[r.k] || "")),
         tj: " " + tw.join(" ") + " ",
         xj: " " + xw.join(" ") + " "
@@ -136,8 +137,8 @@ author_profile: false
     return best;
   }
 
-  /* All query words must match (each as the start of a word in the title or
-     description). Title matches weigh far more than description matches; the
+  /* All query words must match (each as the start of a word in the title,
+     tags or description). Title matches weigh far more than description matches; the
      whole query as a phrase in the title adds a bonus. If no page has every
      word (old addresses sent here by 404.md), pages with some of the words are
      ranked instead, rare words counting more. */
@@ -158,6 +159,7 @@ author_profile: false
           hit(e.tw, term, 10, 6),
           hit(e.xw, term, 8, 5)
         ) + Math.max(
+          hit(e.gw, term, 3, 1.5),
           hit(e.dw, term, 2, 1.2),
           hit(e.kw, term, 1.5, 1)
         );
@@ -263,6 +265,19 @@ author_profile: false
     render(rows.slice(0, MAX));
   }
 
+  /* keep the query in the address, so Back from a result and a shared link
+     bring the same search back */
+  function remember(query) {
+    var url = new URL(window.location.href);
+    if (query.trim()) {
+      url.searchParams.set("q", query);
+    } else {
+      url.searchParams.delete("q");
+    }
+    url.searchParams.delete("from");
+    history.replaceState(null, "", url.pathname + url.search + url.hash);
+  }
+
   function run() {
     load().then(function () {
       search(input.value);
@@ -290,7 +305,10 @@ author_profile: false
     run();
   }
 
-  input.addEventListener("input", run);
+  input.addEventListener("input", function () {
+    remember(input.value);
+    run();
+  });
   input.addEventListener("focus", run);
   input.addEventListener("pointerdown", run);
 
