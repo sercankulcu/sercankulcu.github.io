@@ -89,6 +89,7 @@ author_profile: true
   <li><a href="{{ base_path }}/teoman/">Teoman</a> <span class="sitemap-count">({{ site.teoman | size }})</span></li>
   <li><a href="{{ base_path }}/nejat-isler/">Nejat İşler</a> <span class="sitemap-count">({{ site['nejat-isler'] | size }})</span></li>
   <li><a href="{{ base_path }}/ataturk/">Atatürk</a></li>
+  <li><a href="{{ base_path }}/sevdigime-bir-mektup/">Sevdiğime Bir Mektup</a></li>
 </ul>
 
 
