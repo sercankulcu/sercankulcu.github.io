@@ -1,19 +1,36 @@
 ---
 layout: archive
 permalink: /categories/
-title: "Posts by Category"
+title: "Categories"
 sitemap: false
 noindex: true
 author_profile: true
 ---
 
-{% include base_path %}
-{% include group-by-array collection=site.posts field="categories" %}
+{% comment %}
+  Category links on a document point at /categories/#<slug>. Today only the pencils
+  carry a category, but every collection is read, so a category added elsewhere
+  gets its section here instead of a dead anchor. Same compact layout as /tags/.
+{% endcomment %}
 
-{% for category in group_names %}
-  {% assign posts = group_items[forloop.index0] %}
-  <h2 id="{{ category | slugify }}" class="archive__subtitle">{{ category }}</h2>
-  {% for post in posts %}
-    {% include archive-single.html %}
-  {% endfor %}
+{% assign docs = site.posts %}
+{% for c in site.collections %}{% unless c.label == "posts" %}{% assign docs = docs | concat: c.docs %}{% endunless %}{% endfor %}
+{% assign docs = docs | where_exp: "d", "d.categories.size > 0" %}
+{% assign all_cats = docs | map: "categories" | join: "," | join: "," | split: "," | uniq | sort_natural %}
+
+<p>{{ all_cats | size }} categories across {{ docs | size }} pieces. Categories are broader than <a href="/tags/">tags</a>: each piece has one.</p>
+
+<p class="tag-index">
+{% for cat in all_cats %}{% if cat != "" %}<a href="#{{ cat | slugify }}">{{ cat }}</a>{% unless forloop.last %} · {% endunless %}{% endif %}{% endfor %}
+</p>
+
+{% for cat in all_cats %}
+  {% if cat == "" %}{% continue %}{% endif %}
+  {% assign items = docs | where_exp: "d", "d.categories contains cat" | sort_natural: "title" %}
+  <h2 id="{{ cat | slugify }}" class="archive__subtitle">{{ cat }} <small>({{ items | size }})</small></h2>
+  <ul>
+    {% for d in items %}
+      <li><a href="{{ d.url | relative_url }}">{{ d.title }}</a>{% if d.collection and d.collection != "posts" %} <small>· {% case d.collection %}{% when "nejat-isler" %}Nejat İşler{% else %}{{ d.collection | capitalize }}{% endcase %}</small>{% endif %}</li>
+    {% endfor %}
+  </ul>
 {% endfor %}
