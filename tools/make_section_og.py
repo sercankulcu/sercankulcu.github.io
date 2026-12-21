@@ -127,6 +127,10 @@ GALLERY_TEXT = {
             ['silent-pier.webp', 'night-train.webp', 'tea-garden.webp', 'defragmenting.webp', 'lighthouse-in-the-storm.webp', 'cup-of-coffee.webp']),
     'art-webgl': ('WebGL Studies', 'Light, glass and fog rendered in three.js', 'images/art/webgl',
                   ['turbines-in-the-fog.webp', 'harbour-at-night.webp', 'misty-forest.webp', 'library-at-night.webp', 'jellyfish.webp', 'morning-tea.webp']),
+    # ders kapak görsellerinden
+    'teaching': ('Teaching', 'Computer engineering courses: slides, notes, books and code', 'images/teaching',
+                 ['teaching-data-structures.webp', 'teaching-algorithms.webp', 'teaching-operating-systems.webp',
+                  'teaching-procedural-programming-c.webp', 'teaching-algorithmic-game-theory.webp', 'teaching-microprocessors.webp']),
     # oyun kartlarının kendisinden: images/games/<oyun>.jpg ve Türkçesi images/games/tr/
     'games': ('Games', 'Free games that play in your browser, no sign-up', 'images/games',
               ['five-letters.jpg', 'minesweeper.jpg', 'connections.jpg', 'car-race.jpg', 'millionaire.jpg', 'sudoku.jpg']),

@@ -1,10 +1,10 @@
 ---
 title: "Yapımcı: Kuran Adam"
 title_en: "Producer: The Man Who Builds"
-description: "In a January 2025 Habertürk interview with Mehmet Çalışkan, Nejat İşler explains producing Evcilik, sees the producer as the builder and mentions directing."
+description: "In a January 2025 Habertürk interview with Mehmet Çalışkan and Deniz Işın, Nejat İşler explains producing Evcilik and sees the producer as the builder."
 date: 2025-01-02
 publication: "Habertürk"
-interviewer: "Mehmet Çalışkan"
+interviewer: "Mehmet Çalışkan and Deniz Işın"
 type: "interview"
 verification: "primary"
 confidence: "high"
@@ -21,7 +21,7 @@ tags:
   - writing
 ---
 **Habertürk — 2 January 2025**  
-**Interview by Mehmet Çalışkan**
+**Interview by Mehmet Çalışkan and Deniz Işın**
 
 At the beginning of 2025, Nejat İşler explained why producing had become important to him. The answer is useful because he rejects the simplest definition. A producer is not merely: **the person with the money.** For İşler, the producer is:
 
