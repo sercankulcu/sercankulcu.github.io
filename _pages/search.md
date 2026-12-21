@@ -249,6 +249,19 @@ author_profile: false
     if (!rows.length) {
       resultsElement.textContent = "";
       statusElement.textContent = "No results found.";
+      if (missingFrom) {
+        statusElement.appendChild(document.createTextNode(" Try other words, or browse the "));
+        var home = document.createElement("a");
+        home.href = "/";
+        home.textContent = "home page";
+        statusElement.appendChild(home);
+        statusElement.appendChild(document.createTextNode(" or the "));
+        var map = document.createElement("a");
+        map.href = "/sitemap/";
+        map.textContent = "sitemap";
+        statusElement.appendChild(map);
+        statusElement.appendChild(document.createTextNode("."));
+      }
       return;
     }
 
