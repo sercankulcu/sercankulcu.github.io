@@ -83,8 +83,46 @@ def slug(url):
     return url.strip('/').split('/')[-1]
 
 
-def seo_title(title, files):
-    return '%s · Free Online%s' % (title, ', No Upload' if files else '')
+# arama basligi: insanlarin aradigi ifade once gelir; listede olmayan yeni uygulama genel kalibi alir
+SEO = {
+    'pdf-signer': 'Fill & Sign PDF Online · Free, No Upload',
+    'pdf-merger': 'Merge PDF Files Online · Free, No Upload',
+    'pdf-splitter': 'Split PDF Online · Extract Pages, Free, No Upload',
+    'pdf-compressor': 'Compress PDF Online · Free, No Upload',
+    'pdf-page-organizer': 'Reorder, Rotate & Delete PDF Pages · Free Online',
+    'pdf-to-a4': 'Resize PDF to A4 Online · Free, No Upload',
+    'pdf-to-image': 'PDF to JPG or PNG Converter · Free, No Upload',
+    'image-to-a4-pdf': 'Long Screenshot to PDF · Split into A4 Pages, Free',
+    'images-to-pdf': 'JPG to PDF · Combine Images into One PDF, Free',
+    'pdf-diff': 'Compare Two PDFs Online · Free PDF Diff, No Upload',
+    'pdf-review-integrity-scanner': 'Find Hidden Prompts in PDF Manuscripts · Free Scanner',
+    'document-scanner': 'Document Scanner Online · Photo to PDF, No Upload',
+    'signature-maker': 'Signature Maker · Transparent PNG, Free Online',
+    'image-background-remover': 'Remove Image Background · Free, No Upload',
+    'image-compressor-resizer': 'Compress, Resize & Convert Images · Free, No Upload',
+    'image-redactor': 'Redact or Pixelate a Screenshot · Free, No Upload',
+    'image-color-palette': 'Color Palette from Image · HEX, RGB, HSL, Free',
+    'qr-code-generator': 'QR Code Generator · Link, Text, Wi-Fi, Email, Free',
+    'password-generator': 'Password & Passphrase Generator · Free Online',
+    'unit-converter': 'Unit Converter · Length, Weight, Temperature & More',
+    'favicon-generator': 'Favicon Generator · PNG or SVG to ICO, Free',
+    'minimal-timer': 'Countdown Timer Online · Fullscreen, with Alarm',
+    'pomodoro-timer': 'Pomodoro Timer Online · Free Focus Timer',
+    'word-document-diff': 'Compare Two Word Documents Online · Free, No Upload',
+    'pdf-metadata-viewer': 'PDF & Word Metadata Viewer · Free, No Upload',
+    'image-metadata-viewer': 'EXIF & GPS Metadata Viewer · Free, No Upload',
+    'reaction-time-test': 'Reaction Time Test · Measure in Milliseconds',
+    'memory-test': 'Memory Test · Number, Sequence and Visual Games',
+    'cognitive-reasoning-test': 'Cognitive Reasoning Test · 30 Questions with Answers',
+    'personality-test': 'Personality Word Test · Free Five-Dimension Profile',
+    'fortune-teller': 'Mystical Fortune Teller · Free Daily Crystal Ball',
+    'tarot-reader': 'Tarot Reader · Free Past, Present, Future Reading',
+    'mantra': 'Mantra of the Day · Sanskrit Text and Meaning',
+}
+
+
+def seo_title(app, title, files):
+    return SEO.get(app) or '%s · Free Online%s' % (title, ', No Upload' if files else '')
 
 
 def update_front_matter(url, add, path=None, managed=MANAGED):
@@ -209,7 +247,7 @@ def build():
             if url.startswith('/apps/'):
                 n += 1
                 items.append({'@type': 'ListItem', 'position': n, 'url': SITE + url, 'name': name})
-            update_front_matter(url, ['seo_title: ' + json.dumps(seo_title(name, files), ensure_ascii=False),
+            update_front_matter(url, ['seo_title: ' + json.dumps(seo_title(slug(url), name, files), ensure_ascii=False),
                                       'og_image: ' + CARD_BASE + slug(url) + '.jpg',
                                       'web_app: ' + category])
             cards.append((slug(url), card_html(name, desc, ico, accent, files)))

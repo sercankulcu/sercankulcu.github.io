@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
-"""Oyun sayfalarina last_modified_at yazar; sitemap.xml bu tarihi <lastmod> olarak verir.
+"""Oyun ve uygulama sayfalarina last_modified_at yazar; sitemap.xml bu tarihi <lastmod> olarak verir.
 
-    python tools/stamp_games.py
+    python tools/stamp_pages.py
 
-Yalniz kaynak sayfalara yazar (make_game_pages.GROUPS); make_tr_pages.py tarihi oteki dildeki
-kopyaya tasir. Sira: make_game_pages.py, stamp_games.py, make_tr_pages.py, make_related.py.
+Yalniz kaynak sayfalara yazar (make_game_pages.GROUPS, make_app_pages.GROUPS); make_tr_pages.py tarihi oteki dildeki
+kopyaya tasir. Sira: make_app_pages.py, make_game_pages.py, stamp_pages.py, make_tr_pages.py, make_related.py.
 Sayfa son commit'e gore degismisse bugunun tarihi, degismemisse eldeki tarih kalir; tarihi hic
 yoksa dosyanin son commit tarihi yazilir. Tarih satirinin kendisi degisiklik sayilmaz.
 """
@@ -23,7 +23,9 @@ def git(*args):
 
 
 def main():
-    for url in [game[1] for group in G.GROUPS for game in group[4]]:
+    urls = [game[1] for group in G.GROUPS for game in group[4]]
+    urls += [url for group in A.GROUPS for _, url in group[5] if url.startswith('/apps/')]
+    for url in urls:
         path = A.page_file(url)
         rel = os.path.relpath(path, A.REPO).replace(os.sep, '/')
         s = io.open(path, encoding='utf-8').read()

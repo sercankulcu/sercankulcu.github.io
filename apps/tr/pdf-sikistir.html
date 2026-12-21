@@ -10,9 +10,10 @@ seo_title: "PDF Sıkıştırma · PDF Boyutu Küçültme, Ücretsiz"
 og_image: https://sercankulcu.github.io/images/apps/tr/pdf-compressor.jpg
 web_app: BusinessApplication
 content_width: 980
+last_modified_at: 2026-12-22
 hreflang: {en: "/apps/pdf-compressor/", tr: "/apps/tr/pdf-sikistir/"}
 ---
-<script>window.PZ_I18N_ORIG = {"lang": "en", "strings": {"balanced": "Balanced (144 dpi)", "clear": "\n          Clear\n        ", "close": "Close", "compress": "\n          Compress & Download\n        ", "help": "\n    \u003cp>Shrinks image-heavy PDFs by rendering each page as a JPEG and rebuilding the document. Handy when a site limits the upload size.\u003c\/p>\n    \u003ch3>How to use\u003c\/h3>\n    \u003col>\n      \u003cli>Drop a PDF on the drop zone, or click it to choose a file.\u003c\/li>\n      \u003cli>Set the JPEG quality and the render scale. Lower values give smaller files.\u003c\/li>\n      \u003cli>Press \u003cstrong>Compress &amp; Download\u003c\/strong> and compare the new size with the original. The tool also tries a lossless optimization and keeps whichever result is smallest; if the original is already smallest, nothing is downloaded.\u003c\/li>\n      \u003cli>\u003cstrong>Continue with\u003c\/strong> passes the compressed PDF straight to another tool.\u003c\/li>\n    \u003c\/ol>\n    \u003ch3>Notes\u003c\/h3>\n    \u003cul>\n      \u003cli>Everything is processed in your browser. The PDF is never uploaded.\u003c\/li>\n      \u003cli>\u003cstrong>Important\u003a\u003c\/strong> raster compression removes selectable text, links, forms and vector data. Keep the original PDF.\u003c\/li>\n    \u003c\/ul>\n  ", "high": "High quality (180 dpi)", "howTo": "How to use", "quality": "Quality", "scale": "Render scale", "small": "Small (108 dpi)", "title": "PDF Compressor"}};</script>
+<script>window.PZ_I18N_ORIG = {"lang": "en", "strings": {"balanced": "Balanced (144 dpi)", "clear": "\n          Clear\n        ", "close": "Close", "compress": "\n          Compress & Download\n        ", "help": "\n    \u003cp>Shrinks image-heavy PDFs by rendering each page as a JPEG and rebuilding the document. Handy when a site limits the upload size.\u003c\/p>\n    \u003ch3>How to use\u003c\/h3>\n    \u003col>\n      \u003cli>Drop a PDF on the drop zone, or click it to choose a file.\u003c\/li>\n      \u003cli>Turn on \u003cstrong>Keep text selectable\u003c\/strong> if you will need to select or search the text.\u003c\/li>\n      \u003cli>Set the JPEG quality and the render scale. Lower values give smaller files.\u003c\/li>\n      \u003cli>Press \u003cstrong>Compress &amp; Download\u003c\/strong> and compare the new size with the original. The tool also tries a lossless optimization and keeps whichever result is smallest; if the original is already smallest, nothing is downloaded.\u003c\/li>\n      \u003cli>\u003cstrong>Continue with\u003c\/strong> passes the compressed PDF straight to another tool.\u003c\/li>\n    \u003c\/ol>\n    \u003ch3>Notes\u003c\/h3>\n    \u003cul>\n      \u003cli>Everything is processed in your browser. The PDF is never uploaded.\u003c\/li>\n      \u003cli>\u003cstrong>Important\u003a\u003c\/strong> raster compression removes selectable text, links, forms and vector data. Keep the original PDF.\u003c\/li>\n    \u003c\/ul>\n  ", "high": "High quality (180 dpi)", "howTo": "How to use", "keepText": "Keep text selectable", "quality": "Quality", "scale": "Render scale", "small": "Small (108 dpi)", "title": "PDF Compressor"}};</script>
 
 <style>
 .pdf-compressor-app,
@@ -209,6 +210,10 @@ hreflang: {en: "/apps/pdf-compressor/", tr: "/apps/tr/pdf-sikistir/"}
   font-variant-numeric: tabular-nums;
 }
 
+.pc-keep { display: flex; align-items: center; gap: 10px; min-height: 44px; margin-top: 10px; font-size: .9rem; font-weight: 700; cursor: pointer; }
+.pc-keep input { width: 20px; height: 20px; flex: 0 0 auto; margin: 0; accent-color: var(--tool-primary); }
+.pdf-compressor-app .pc-keep-hint { margin: 0 0 6px; font-size: .82rem; line-height: 1.45; }
+
 .pc-meta {
   margin: 12px 0 0;
   color: var(--global-text-color);
@@ -400,6 +405,12 @@ html[data-theme="dark"] .pc-status.error {
         </div>
       </div>
 
+      <label class="pc-keep">
+        <input id="pc-keep" type="checkbox" aria-describedby="pc-keep-hint">
+        <span data-i18n="keepText">Metin seçilebilir kalsın</span>
+      </label>
+      <p class="pc-keep-hint" id="pc-keep-hint">Kapalı: sayfalar görsele çevrilir. Dosya en çok böyle küçülür, ama metin artık seçilemez.</p>
+
       <p class="pc-meta" id="pc-info" aria-live="polite">
         Bir PDF seçin.
       </p>
@@ -495,6 +506,7 @@ const byId = id => document.getElementById(id);
 const drop = byId("pc-drop");
 const fileInput = byId("pc-file");
 const qualityInput = byId("pc-quality");
+const keepInput = byId("pc-keep");
 const qualityValue = byId("pc-quality-value");
 const scaleInput = byId("pc-scale");
 const info = byId("pc-info");
@@ -508,6 +520,10 @@ const dropHint = byId("pc-drop-hint");
 const I18N = {
   en: ToolI18n.harvest({
     dropTitle: "Drop a PDF here or click to choose", dropHint: "Processed in your browser; nothing is uploaded",
+    keepOff: "Off: pages become images. The file gets smallest, but text can no longer be selected.",
+    keepOn: "On: text, links and forms are kept. The file usually shrinks less, and quality and scale are not used.",
+    doneKept: "Compression complete. Text, links and forms were kept.",
+    keepLarger: "This file cannot be made smaller while keeping the text, so nothing was downloaded. For a smaller file, turn the option off and try again.",
     replace: "Click or drop to replace", choose: "Choose a PDF.", ready: "{name} · {size} · ready",
     smaller: "Original: {a} · Output: {b} · {n}% smaller", larger: "Original: {a} · Output: {b} · {n}% larger",
     notPdf: "This tool works only with PDF files. Choose a PDF.", readFail: "The PDF could not be read.", noLib: "The PDF library could not be loaded. Check your connection and try again.",
@@ -527,6 +543,11 @@ const I18N = {
     replace: "Değiştirmek için tıklayın ya da yeni dosya bırakın",
     quality: "Kalite", scale: "Çizim ölçeği", small: "Küçük (108 dpi)", balanced: "Dengeli (144 dpi)", high: "Yüksek kalite (180 dpi)",
     compress: "Sıkıştır ve indir", clear: "Temizle",
+    keepText: "Metin seçilebilir kalsın",
+    keepOff: "Kapalı: sayfalar görsele çevrilir. Dosya en çok böyle küçülür, ama metin artık seçilemez.",
+    keepOn: "Açık: metin, bağlantılar ve formlar korunur. Dosya genellikle daha az küçülür; kalite ve ölçek ayarları kullanılmaz.",
+    doneKept: "Sıkıştırma tamamlandı. Metin, bağlantılar ve formlar korundu.",
+    keepLarger: "Bu dosya metin korunarak daha fazla küçültülemiyor, bu yüzden hiçbir şey indirilmedi. Daha küçük bir dosya için seçeneği kapatıp yeniden deneyin.",
     choose: "Bir PDF seçin.", ready: "{name} · {size} · hazır",
     smaller: "Özgün: {a} · Çıktı: {b} · %{n} daha küçük", larger: "Özgün: {a} · Çıktı: {b} · %{n} daha büyük",
     notPdf: "Bu araç yalnız PDF dosyalarıyla çalışır. Bir PDF seçin.", readFail: "PDF okunamadı.", noLib: "PDF kitaplığı yüklenemedi. Bağlantınızı denetleyip yeniden deneyin.",
@@ -544,6 +565,7 @@ const I18N = {
     <h3>Nasıl kullanılır</h3>
     <ol>
       <li>PDF'yi kutuya bırakın ya da kutuya tıklayıp bir dosya seçin.</li>
+      <li>Metni seçmeniz ya da aramanız gerekecekse <strong>Metin seçilebilir kalsın</strong>'ı açın.</li>
       <li>JPEG kalitesini ve çizim ölçeğini ayarlayın. Düşük değerler daha küçük dosya verir.</li>
       <li><strong>Sıkıştır ve indir</strong>'e basın ve yeni boyutu özgün boyutla karşılaştırın. Araç kayıpsız bir iyileştirme de dener ve en küçük sonucu verir; özgün dosya zaten en küçükse hiçbir şey indirilmez.</li>
       <li><strong>Şununla devam et</strong> sıkıştırılmış PDF'yi doğrudan başka bir araca aktarır.</li>
@@ -770,6 +792,80 @@ clearBtn.addEventListener("click", () => {
   clearAll();
 });
 
+/* Downloads the result, or says so when it is not smaller than the original. */
+function finish(outputBytes, usedLossless, doneKey, largerKey, cappedPages) {
+  const originalSize = sourceFile.size;
+  const outputSize =
+    outputBytes.length;
+
+  if (outputSize >= originalSize) {
+    setInfo("larger", { a: humanSize(originalSize), b: humanSize(outputSize), n: originalSize > 0 ? Math.round((outputSize / originalSize - 1) * 100) : 0 });
+    setStatus(largerKey, false, undefined, cappedPages && !usedLossless ? ["capped", { n: cappedPages }] : undefined);
+    showNext({ blob: sourceFile, name: sourceFile.name });
+    return;
+  }
+
+  if (outputUrl) {
+    URL.revokeObjectURL(outputUrl);
+  }
+
+  const outputBlob =
+    new Blob(
+      [outputBytes],
+      {
+        type:
+          "application/pdf"
+      }
+    );
+
+  outputUrl =
+    URL.createObjectURL(outputBlob);
+
+  const anchor =
+    document.createElement("a");
+
+  anchor.href = outputUrl;
+
+  const baseName =
+    sourceFile.name
+      .replace(/\.pdf$/i, "") ||
+    "compressed";
+
+  anchor.download =
+    `${baseName}-compressed.pdf`;
+
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+
+  showNext({ blob: outputBlob, name: anchor.download });
+
+  const reduction =
+    Math.round(
+      (1 - outputSize / originalSize) *
+      100
+    );
+
+  setInfo("smaller", { a: humanSize(originalSize), b: humanSize(outputSize), n: reduction });
+
+  setStatus(doneKey, false, undefined, cappedPages && !usedLossless ? ["capped", { n: cappedPages }] : undefined);
+
+  window.setTimeout(() => {
+    if (outputUrl) {
+      URL.revokeObjectURL(outputUrl);
+      outputUrl = null;
+    }
+  }, 1500);
+}
+
+/* The new file starts empty: carry the title, author, subject and keywords over from the original. */
+function copyInfo(from, to) {
+  [["getTitle", "setTitle"], ["getAuthor", "setAuthor"], ["getSubject", "setSubject"]].forEach(([get, set]) => {
+    try { const v = from[get](); if (v) to[set](v); } catch (e) {}
+  });
+  try { const k = from.getKeywords(); if (k) to.setKeywords([k]); } catch (e) {}
+}
+
 compressBtn.addEventListener("click", async () => {
   if (
     busy ||
@@ -791,9 +887,10 @@ compressBtn.addEventListener("click", async () => {
 
   let sourcePdf = null;
   let pdfjsLib, PDFLib;
+  const keepText = keepInput.checked;
 
   try {
-    [pdfjsLib, PDFLib] = await Promise.all([loadPdfjs(), loadPdfLib()]);
+    [pdfjsLib, PDFLib] = await Promise.all([keepText ? null : loadPdfjs(), loadPdfLib()]);
   } catch (loadError) {
     console.error(loadError);
     busy = false;
@@ -809,13 +906,24 @@ compressBtn.addEventListener("click", async () => {
   try {
     /* 1) lossless pass: re-save with object streams; text, links and forms survive */
     let lossless = null;
+    let plain = null;
     try {
       setStatus("lossless");
-      const plain = await PDFLib.PDFDocument.load(sourceBytes.slice(), { updateMetadata: false });
+      plain = await PDFLib.PDFDocument.load(sourceBytes.slice(), { updateMetadata: false });
       lossless = await plain.save({ useObjectStreams: true });
     } catch (e) {
       console.warn(e);
       lossless = null;
+      if (keepText) {
+        setStatus(/encrypted/i.test(String(e && e.message)) ? "password" : "fail", true);
+        return;
+      }
+    }
+
+    if (keepText) {
+      progressBar.style.width = "100%";
+      finish(lossless, true, "doneKept", "keepLarger", 0);
+      return;
     }
 
     /* 2) raster pass */
@@ -826,6 +934,8 @@ compressBtn.addEventListener("click", async () => {
 
     const outputPdf =
       await PDFLib.PDFDocument.create();
+
+    if (plain) copyInfo(plain, outputPdf);
 
     const quality =
       Number(qualityInput.value) / 100;
@@ -936,9 +1046,6 @@ compressBtn.addEventListener("click", async () => {
       await outputPdf.save();
 
     /* 3) keep whichever is smallest; never hand out a file bigger than the original */
-    const originalSize =
-      sourceFile.size;
-
     let outputBytes = rasterBytes;
     let usedLossless = false;
     if (lossless && lossless.length <= rasterBytes.length) {
@@ -946,67 +1053,7 @@ compressBtn.addEventListener("click", async () => {
       usedLossless = true;
     }
 
-    const outputSize =
-      outputBytes.length;
-
-    if (outputSize >= originalSize) {
-      setInfo("larger", { a: humanSize(originalSize), b: humanSize(outputSize), n: originalSize > 0 ? Math.round((outputSize / originalSize - 1) * 100) : 0 });
-      setStatus("doneLarger", false, undefined, cappedPages && !usedLossless ? ["capped", { n: cappedPages }] : undefined);
-      showNext({ blob: sourceFile, name: sourceFile.name });
-      return;
-    }
-
-    if (outputUrl) {
-      URL.revokeObjectURL(outputUrl);
-    }
-
-    const outputBlob =
-      new Blob(
-        [outputBytes],
-        {
-          type:
-            "application/pdf"
-        }
-      );
-
-    outputUrl =
-      URL.createObjectURL(outputBlob);
-
-    const anchor =
-      document.createElement("a");
-
-    anchor.href = outputUrl;
-
-    const baseName =
-      sourceFile.name
-        .replace(/\.pdf$/i, "") ||
-      "compressed";
-
-    anchor.download =
-      `${baseName}-compressed.pdf`;
-
-    document.body.appendChild(anchor);
-    anchor.click();
-    anchor.remove();
-
-    showNext({ blob: outputBlob, name: anchor.download });
-
-    const reduction =
-      Math.round(
-        (1 - outputSize / originalSize) *
-        100
-      );
-
-    setInfo("smaller", { a: humanSize(originalSize), b: humanSize(outputSize), n: reduction });
-
-    setStatus(usedLossless ? "doneLossless" : "done", false, undefined, cappedPages && !usedLossless ? ["capped", { n: cappedPages }] : undefined);
-
-    window.setTimeout(() => {
-      if (outputUrl) {
-        URL.revokeObjectURL(outputUrl);
-        outputUrl = null;
-      }
-    }, 1500);
+    finish(outputBytes, usedLossless, usedLossless ? "doneLossless" : "done", "doneLarger", cappedPages);
   } catch (error) {
     console.error(error);
 
@@ -1027,6 +1074,12 @@ compressBtn.addEventListener("click", async () => {
 qualityValue.textContent =
   `${qualityInput.value}%`;
 
+function syncKeep() {
+  qualityInput.disabled = scaleInput.disabled = keepInput.checked;
+  byId("pc-keep-hint").textContent = T(keepInput.checked ? "keepOn" : "keepOff");
+}
+keepInput.addEventListener("change", syncKeep);
+
 if (window.ToolHandoff) {
   ToolHandoff.take().then(async files => {
     const file = (files || []).find(f => f.type === "application/pdf" || /\.pdf$/i.test(f.name));
@@ -1037,6 +1090,7 @@ if (window.ToolHandoff) {
 }
 
 function relabel() {
+  syncKeep();
   showDropFile(dropFile);
   info.textContent = T(lastInfo[0], lastInfo[1]);
   if (lastStatus) status.textContent = statusText();
@@ -1057,6 +1111,7 @@ relabel();
     <h3>Nasıl kullanılır</h3>
     <ol>
       <li>PDF'yi kutuya bırakın ya da kutuya tıklayıp bir dosya seçin.</li>
+      <li>Metni seçmeniz ya da aramanız gerekecekse <strong>Metin seçilebilir kalsın</strong>'ı açın.</li>
       <li>JPEG kalitesini ve çizim ölçeğini ayarlayın. Düşük değerler daha küçük dosya verir.</li>
       <li><strong>Sıkıştır ve indir</strong>'e basın ve yeni boyutu özgün boyutla karşılaştırın. Araç kayıpsız bir iyileştirme de dener ve en küçük sonucu verir; özgün dosya zaten en küçükse hiçbir şey indirilmez.</li>
       <li><strong>Şununla devam et</strong> sıkıştırılmış PDF'yi doğrudan başka bir araca aktarır.</li>
