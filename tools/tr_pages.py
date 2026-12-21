@@ -79,13 +79,13 @@ APPS = {
 }
 
 GAMES = {
-    '/game/car-race/': ('araba-yarisi', 'Araba Yarışı · Ücretsiz Online Oyun',
+    '/game/car-race/': ('araba-yarisi', 'Araba Yarışı · Üç Şeritli Retro Yarış Oyunu',
         "Şerit değiştirerek trafikten kaçın; kıl payı geçişlerle kombo yapıp puanınızı katlayın, hız arttıkça rekorunuzu kırın. Klavye ya da dokunmatik."),
     '/game/basketball/': ('basketbol', 'Basketbol · Ücretsiz Online Basket Atma Oyunu',
         "Sahanın herhangi bir yerinden yukarı kaydırarak potaya atış yapın; noktalı çizgi topun yolunu gösterir. 30 saniyede en çok basketi atın."),
     '/game/fast-reflex/': ('hizli-refleks', 'Hızlı Refleks · Ücretsiz Online Refleks Oyunu',
         "Doğru hayvanlara hızla dokunun, tuzaklardan kaçının; kolay ve zor modda 30 saniyede puan toplayın. Tepki sürenizi ve isabetinizi görün."),
-    '/game/red-light-green-light/': ('kirmizi-isik-yesil-isik', 'Kırmızı Işık, Yeşil Işık · Ücretsiz Online Oyun',
+    '/game/red-light-green-light/': ('kirmizi-isik-yesil-isik', 'Kırmızı Işık, Yeşil Işık · Online Oyna',
         "Kırmızı ışıkta durun, yeşil ışıkta ilerleyin; bilgisayar oyuncularıyla yarışarak bitiş çizgisine ilk siz ulaşın. Klavye ya da dokunmatik."),
     '/game/pong/': ('pong', 'Pong · Ücretsiz Online Oyna',
         "Bilgisayara karşı klasik Pong: kolay, orta ve zor seviye, 7 sayıya ilk ulaşan kazanır. Fare, klavye ya da dokunmatikle raketi yönetin."),

@@ -32,7 +32,7 @@ GAMES = {
         "Make a wish and let the computer turn the cards three at a time. If all 52 cards reach the ace and king piles, your wish will come true."),
     '/game/tr/amiral-batti/': ('battleship', 'Battleship', 'Battleship · Free Online Game Against the Computer',
         "Place your fleet, rotate or move ships, then sink the computer's hidden ships before it sinks yours. Play on a phone or a computer, no sign-up."),
-    '/game/tr/floppy-kus/': ('floppy-bird', 'Floppy Bird', 'Floppy Bird · Free Online Game',
+    '/game/tr/floppy-kus/': ('floppy-bird', 'Floppy Bird', 'Floppy Bird · Tap to Fly Through the Pipes',
         "Tap or press Space to flap through the gaps between the pipes. Each pipe is a point; how far can you fly? Your best score is kept."),
     '/game/tr/milyoner/': ('millionaire', 'Millionaire', 'Millionaire · Online Trivia Quiz Game',
         "Answer 10 questions from easy to hard for the top prize, with 50:50, ask the audience and phone a friend lifelines. Safe levels keep winnings."),

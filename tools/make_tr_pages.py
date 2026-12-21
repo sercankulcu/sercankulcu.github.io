@@ -328,7 +328,7 @@ def copies():
                  'lang: tr',
                  'ui_lang: tr',
                  'seo_title: ' + json.dumps(seo, ensure_ascii=False)]
-        for key in ('og_image', 'web_app', 'game_genre', 'content_width'):
+        for key in ('og_image', 'web_app', 'game_genre', 'content_width', 'last_modified_at'):
             v = fm_value(fm, key)
             if v and key == 'og_image':
                 v = v.replace('/images/games/', '/images/games/tr/').replace('/images/apps/', '/images/apps/tr/')
@@ -370,7 +370,7 @@ def en_copies():
                  'lang: en',
                  'ui_lang: en',
                  'seo_title: ' + json.dumps(seo, ensure_ascii=False)]
-        for key in ('og_image', 'game_genre', 'content_width'):
+        for key in ('og_image', 'game_genre', 'content_width', 'last_modified_at'):
             v = fm_value(fm, key)
             if v and key == 'og_image':
                 v = v.replace('/images/games/tr/', '/images/games/')
