@@ -34,7 +34,9 @@ Dosya yolu ve adlandırma kuralları `game/` ve `apps/` ile aynıdır (`game/REA
 3. **Önek:** Sayfanın CSS sınıfları ve JS kimlikleri başka sahnede kullanılmayan bir önek taşır
    (`kultabla-`, `bardak-`, `kahve-` gibi).
 4. **Satır içi betik:** `//` yorum yok (`/* */` kullanılır), dosyanın hiçbir yerinde `{{` ya da `{%` yok,
-   `:sözcük:` dizisi yok; bunlar canlı sayfayı bozar.
+   `:sözcük:` dizisi yok; bunlar canlı sayfayı bozar. Gölgelendiricide `#include <ad>` yerine
+   `#include \x3cad>` yazılır: canlı sıkıştırma ` <col…` gibi başlangıçların önündeki boşluğu siler ve
+   three.js satırı tanımaz. `check_site.py` bunu denetler.
 5. **Kart görseli:**
    - Piksel: `images/art/<ad>.png`, 960×540; 320×180 kare 3 kat en yakın komşu ile büyütülür.
      PNG asıl dosyadır (sahne sayfasının `header.image`'ı ve paylaşım görseli). `/art/` kartı

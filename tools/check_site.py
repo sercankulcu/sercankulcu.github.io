@@ -22,6 +22,9 @@ Dosya denetimleri (saniyeler surer):
            make_app_pages.py / make_game_pages.py'nin yazdigi on bilgi (title, excerpt,
            permalink, seo_title, og_image, web_app ya da game_genre) ve og_image dosyasi
 
+  sahne    ders verilmediginde art/ ve art/webgl/ betikleri de; golgelendiricide "#include <ad>"
+           yazimi (canlida boslugu silinir) hatadir, "#include \\x3cad>" yazilir
+
 Tarayici denetimleri (--browser; Chrome/Edge + playwright, ag gerekir):
   tasma    her sunum/calisma sayfasinin her slayti, tum adimlar ve cevaplar acikken: alt cubuga
            tasan, yatay tasan ya da yatay kirpilan <pre>; otomatik sigdirma %90'in altina inen slayt
@@ -320,6 +323,11 @@ def line_comment_lines(code):
     return found
 
 
+# compress duzeni " <col", " <li", " <p" gibi etiket baslangiclarinin onundeki boslugu siler;
+# three.js "#include<ad>" yazimini tanimaz ve sahnenin o parcasi cizilmez (2026-12: 8 WebGL sahnesi)
+SHADER_INCLUDE_RE = re.compile(r'#include +<\w+>')
+
+
 def check_scripts(path, rel, s):
     """Canli site compress duzeniyle satirlari birlestirir: bir // yorumu betigin geri kalanini yutar
     (yerelde calisir, canlida kirilir). Ayrica birlestirilmis kodu ayristirma icin node'a biriktirir."""
@@ -331,6 +339,9 @@ def check_scripts(path, rel, s):
         start = s[:m.start(2)].count('\n') + 1
         for i in line_comment_lines(code):
             err(rel, 'satir %d: satir ici betikte // yorumu (canlida betigi kirar; /* */ kullanin)' % (start + i))
+        for h in SHADER_INCLUDE_RE.finditer(code):
+            err(rel, 'satir %d: "%s" (canlida bosluk silinir, golgelendirici derlenmez; #include \\x3cad> yazin)'
+                % (start + code[:h.start()].count('\n'), h.group(0)))
         joined = ' '.join(l.strip() for l in code.split('\n'))
         scripts.append((rel, start, 'module' in attrs, joined))
 
@@ -399,6 +410,13 @@ def check_app_page(path):
     check_scripts(path, rel, s)
 
 
+def art_pages():
+    for dirpath, _, names in os.walk(os.path.join(REPO, 'art')):
+        for n in sorted(names):
+            if n.endswith('.html'):
+                yield os.path.join(dirpath, n)
+
+
 def app_pages():
     for d in ('apps', 'game'):
         for dirpath, _, names in os.walk(os.path.join(REPO, d)):
@@ -430,6 +448,10 @@ def main():
         for p in app_pages():
             check_app_page(p); k += 1
         print('%d uygulama/oyun sayfasi denetlendi.' % k)
+        k = 0
+        for p in art_pages():
+            check_scripts(p, os.path.relpath(p, REPO).replace('\\', '/'), open(p, encoding='utf-8').read()); k += 1
+        print('%d art sahnesi denetlendi.' % k)
         # Turkish-address copies must match their English page (tools/make_tr_pages.py)
         r = subprocess.run([sys.executable, os.path.join(REPO, 'tools', 'make_tr_pages.py'), '--check'],
                            capture_output=True, text=True, encoding='utf-8')

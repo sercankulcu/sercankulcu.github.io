@@ -63,11 +63,27 @@ export function mount(o) {
   var q = window.URLSearchParams ? new URLSearchParams(window.location.search) : null;
   if (q && q.has("t")) { t = (((parseFloat(q.get("t")) || 0) % D) + D) % D; playing = false; }
 
+  /* On a slow graphics card the picture is drawn at a lower resolution, step by step, until the
+     motion is smooth. It only goes down, so the scene never flickers between two sizes. */
+  var quality = 1, slowSum = 0, slowN = -30;
+  function adapt(ms) {
+    if (quality <= 0.5 || ms > 1000) return;
+    if (++slowN <= 0) return;
+    slowSum += ms;
+    if (slowN < 24) return;
+    var avg = slowSum / slowN;
+    slowSum = 0; slowN = 0;
+    if (avg < 42) return;
+    quality = Math.max(0.5, quality * (avg > 90 ? 0.65 : 0.8));
+    slowN = -6;
+    resize();
+  }
+
   function resize() {
     var w = Math.max(64, screenEl.clientWidth), h = Math.max(36, screenEl.clientHeight);
     var fit = Math.min(w / 16, h / 9);
     var cw = Math.floor(fit * 16), ch = Math.floor(fit * 9);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2) * quality);
     renderer.setSize(cw, ch, true);
     if (o.resize) o.resize(cw, ch);
   }
@@ -158,10 +174,11 @@ export function mount(o) {
 
   function loop(now) {
     if (!last) last = now;
-    var dt = Math.min(0.1, (now - last) / 1000);
+    var gap = now - last, dt = Math.min(0.1, gap / 1000);
     last = now;
     if (playing && onScreen) {
       t = (t + dt) % D;
+      if (!document.hidden) adapt(gap);
       show();
     }
     requestAnimationFrame(loop);
