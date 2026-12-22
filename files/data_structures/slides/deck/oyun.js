@@ -8,11 +8,50 @@
   /* kaydırma çubuğunun yeri sabit: çubuk açılıp kapanınca genişlik ve ölçek salınmasın */
   if (stages.length) document.documentElement.style.scrollbarGutter = "stable";
 
+  /* yana kayan çizim kutuları: klavyeyle de kaydırılır, ağaç ve çizge ortadan başlar */
+  var AREAS = ".sim-array-area,.ll-canvas,.dll-canvas,.list-panel,.queue-track-wrap,.deque-track-wrap,.scheduler-queue-wrap,.priority-lane,.heap-array-panel,.ds-map__visual,.ds-oa__table,.ds-cq__array,.ds-cq__code,.ds-cp__code,.ds-pq__table-panel,.ds-dsu__table-panel,.ds-dij__table-panel,.ds-dgraph__scroll";
+  function scrollAreas(stage) {
+    var list = Array.prototype.slice.call(stage.querySelectorAll(AREAS));
+    stage.querySelectorAll(".ds-sim__root svg").forEach(function (g) { 
+      if (g.closest(".ds-cq__ring") || g.closest("button") || list.indexOf(g.parentNode) >= 0) return;
+      var box = g.parentNode;
+      if (box.children.length > 1) {
+        box = document.createElement("div");
+        box.className = "ds-sim__svgwrap";
+        g.parentNode.insertBefore(box, g);
+        box.appendChild(g);
+      }
+      list.push(box);
+    });
+    list.forEach(function (a) {
+      if (a.classList.contains("ds-sim__scroll")) return;
+      a.classList.add("ds-sim__scroll");
+      a.tabIndex = 0;
+      a.setAttribute("role", "group");
+      if (!a.getAttribute("aria-label")) a.setAttribute("aria-label", isEn(stage) ? "Drawing area, scrolls sideways" : "Çizim alanı, yana kayar");
+      if (a.querySelector(":scope > svg")) requestAnimationFrame(function () { a.scrollLeft = (a.scrollWidth - a.clientWidth) / 2; });
+    });
+  }
+
+  /* Enter: değeri yazıp Enter'a basmak, o kutudan sonra gelen ilk düğmeye basmak demektir */
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Enter" || e.defaultPrevented || e.isComposing || !e.target.matches || !e.target.matches(".ds-sim__root input")) return;
+    /* kendi Enter davranışı olan kutular ve yalnız ayar tutan kutular */
+    if (/^ds-(cq-value|oa-key|cp-name)$|-(quantum|aging|capacity)$|^list-index$/.test(e.target.id)) return;
+    var root = e.target.closest(".ds-sim__root"), list = root.querySelectorAll("button"), i;
+    for (i = 0; i < list.length; i++) {
+      if (e.target.compareDocumentPosition(list[i]) & Node.DOCUMENT_POSITION_FOLLOWING) { if (!list[i].disabled) list[i].click(); return; }
+    }
+  });
+
   stages.forEach(function (stage) {
     var frame = document.createElement("div");
     frame.className = "agt-oyun-frame";
     stage.parentNode.insertBefore(frame, stage);
     frame.appendChild(stage);
+    /* Veri Yapıları simülatörleri telefonda küçülmez, alt alta akar (sim-dar.css) */
+    var flows = !!stage.querySelector(".ds-sim__root") && !!document.querySelector('link[href$="sim-dar.css"]');
+    var narrow = flows && window.matchMedia ? window.matchMedia("(max-width: 640px)") : null;
     function isFull() { return document.fullscreenElement === frame; }
     function fit() {
       if (isFull()) {
@@ -23,6 +62,12 @@
         frame.style.height = "";
         return;
       }
+      var flow = !!(narrow && narrow.matches);
+      if (flow !== frame.classList.contains("is-flow")) {
+        frame.classList.toggle("is-flow", flow);
+        if (flow) scrollAreas(stage);
+      }
+      if (flow) { stage.style.transform = ""; frame.style.height = ""; return; }
       var scale = Math.min(1, frame.clientWidth / W);
       stage.style.transform = scale < 1 ? "scale(" + scale + ")" : "";
       frame.style.height = (H * scale) + "px";

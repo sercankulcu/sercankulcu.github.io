@@ -369,7 +369,7 @@ m.get(88);             <span class="cm">// null: no such key</span></code></pre>
 
 <p>Why? With <span class="m">N = 10</span>, <span class="m">k mod 10</span> sees only the last digit, which is 0 for every key, so the other digits have no effect — a breach of the "whole key" rule. 11 shares no factor with 10, so the remainders run 10, 9, 8, … across the buckets. In general, if the keys are multiples of <span class="m">d</span> and <span class="m">g</span> is the greatest common divisor of <span class="m">d</span> and <span class="m">N</span>, the keys can reach only <span class="m">1/g</span> of the buckets. With a prime <span class="m">N</span>, <span class="m">g</span> exceeds 1 only if <span class="m">d</span> is a multiple of <span class="m">N</span>.</p>
 
-<p><strong>The MAD method</strong> (Multiply-Add-and-Divide). <span class="m">h(k) = ((a·k + b) mod p) mod N</span>, where <span class="m">p</span> is a prime larger than <span class="m">N</span>, and <span class="m">a ≠ 0</span> and <span class="m">b</span> are chosen at random when the table is created. Multiplying and adding scramble patterns in the keys, so the spread is good even when <span class="m">N</span> is not prime.</p>
+<p><strong>The MAD method</strong> (Multiply-Add-and-Divide). <span class="m">h(k) = ((a·k + b) mod p) mod N</span>, where <span class="m">p</span> is a prime larger than <span class="m">N</span> and every possible key, and <span class="m">a ≠ 0</span> and <span class="m">b</span> are chosen at random when the table is created. Multiplying and adding scramble patterns in the keys, so the spread is good even when <span class="m">N</span> is not prime. If <span class="m">p</span> were smaller than some keys, <span class="m">k</span> and <span class="m">k + p</span> would share a bucket for every choice of <span class="m">a</span> and <span class="m">b</span>.</p>
 
 <div class="nt-box nt-box--ornek" id="ornek-mad">
   <span class="nt-box__title">Example 12.2</span>
@@ -1429,6 +1429,13 @@ Integer[] table = <span class="kw">new</span> Integer[10];
 
 <p><code>put</code> creates fresh nodes rather than reusing old ones; once unreferenced, the old array and nodes are garbage-collected. Moving nodes directly into the new chains would be more efficient, but this version is shorter and clearer.</p>
 
+<p>Something must also call the method. A threshold check at the end of <code>put</code>, after the new node is linked in, does it:</p>
+
+<pre class="nt-code"><code><span class="kw">if</span> (size &gt; 0.75 * numBuckets)
+  resize();</code></pre>
+
+<p>Without these lines the table never grows, <span class="m">λ</span> rises without limit, and operations drift toward <span class="m">O(n)</span>. The <code>put</code> calls made during a resize cannot trigger another one, because the new table is larger.</p>
+
 <p>Tracing the previous example: the old table has bucket 0 → 20, bucket 2 → 7 → 12 (7, inserted after 12, heads the chain), and bucket 3 → 33.</p>
 
 <div class="nt-tablewrap" id="tab-buyutiz">
@@ -1484,7 +1491,7 @@ Integer[] table = <span class="kw">new</span> Integer[10];
 <ul>
   <li><strong>The worst case.</strong> If all keys land in one bucket, one long chain or one huge cluster makes operations <span class="m">O(n)</span>. The <span class="m">O(1)</span> average needs a good hash function and a bounded load factor.</li>
   <li><strong>Space.</strong> <span class="m">O(n + N)</span> for the bucket array and the pairs, plus one reference per node under chaining. A bounded load factor gives <span class="m">N = O(n)</span>, so space is <span class="m">O(n)</span>.</li>
-  <li><strong>No order.</strong> Finding the smallest key, listing keys in order, or range queries such as "keys between 50 and 100" mean visiting the whole table, <span class="m">O(n)</span> or more if sorting is needed. When order matters, search trees are the better choice.</li>
+  <li><strong>No order.</strong> Finding the smallest key, listing keys in order, or range queries such as "keys between 50 and 100" mean visiting the whole table. The smallest key takes <span class="m">O(n)</span>; a sorted listing also has to sort the keys, <span class="m">O(n log n)</span>. When order matters, search trees are the better choice.</li>
 </ul>
 
 <h3 id="s12-5-5"><span class="nt-num">12.5.5</span>Inside Java's HashMap</h3>
