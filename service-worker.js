@@ -1,5 +1,5 @@
 const CACHE_PREFIX = "my-pwa-sercan-cache-";
-const CACHE_VERSION = "v43";
+const CACHE_VERSION = "v44";
 const CACHE_NAME = `${CACHE_PREFIX}${CACHE_VERSION}`;
 
 const LIB_CACHE = "sercan-libs-v2";

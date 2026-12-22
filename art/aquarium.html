@@ -22,11 +22,11 @@ excerpt: "Inside a lit tank at two in the morning, drawn pixel by pixel in the b
 }
 
 .akvaryum-app {
-  --akv-frame: #071013;
-  --akv-ink: #9fb8b6;
-  --akv-dim: #6b8481;
-  --akv-line: #172b2d;
-  --akv-accent: #8fd8c4;
+  --akv-frame: #06111f;
+  --akv-ink: #a3bdd2;
+  --akv-dim: #6a86a0;
+  --akv-line: #15293d;
+  --akv-accent: #7cc8f2;
   width: min(940px, calc(100% - 24px));
   margin: .5rem auto 1.5rem;
   display: flex;
@@ -240,16 +240,14 @@ excerpt: "Inside a lit tank at two in the morning, drawn pixel by pixel in the b
   var BACK_Z = -4.6;
   var SIDE_X = 4.6;
 
-  /* Fitted to the scene's own pre-print colours (k-means), plus hand-kept highlights. */
+  /* Fitted to the scene's own pre-print colours (k-means). */
   var PALETTE = [
-    "#040e10", "#0b2127", "#192323", "#10292f", "#1f2b2b", "#163339", "#243131", "#2b3029",
-    "#163d42", "#1e3b40", "#194231", "#2b3838", "#343931", "#1a454b", "#363f3b", "#204d3a",
-    "#26474a", "#324444", "#41483e", "#255256", "#2e5053", "#285844", "#3e4f4c", "#4c5143",
-    "#335c5f", "#31644f", "#475d5b", "#545b4b", "#3a6c64", "#815833", "#636854", "#447571",
-    "#75785f", "#508483", "#b16d33", "#8a8b6c", "#8d9d99", "#a09f7a", "#ea8938", "#b7b48a",
-    "#c3cbbb", "#6a3414", "#f7b266", "#9ed8c8", "#dff4ea", "#ffffff", "#8f4a1e", "#c4692a",
-    "#c98a52", "#e2a26a"
-
+    "#262c3a", "#0a4388", "#303f59", "#255339", "#105094", "#54453e", "#3a4d6a", "#165da0", "#465774",
+    "#1b69ac", "#62584e", "#277754", "#4b6185", "#914960", "#2077b6", "#2c865f", "#5d6883", "#2f75ce",
+    "#796656", "#56729a", "#2585bf", "#af5267", "#349569", "#b2632e", "#6b7792", "#2b91cb", "#877b66",
+    "#3989f2", "#5d9457", "#a47457", "#3ca676", "#b76884", "#319ed9", "#e55e55", "#7688a7", "#da742c",
+    "#9b8c72", "#38adec", "#49bc87", "#b19938", "#74b46b", "#fa852e", "#b19f7d", "#48c4f5", "#d5b33c",
+    "#ccb58a", "#abbdca", "#f9d23e", "#eacc98", "#dbe9f4"
   ].map(hex);
 
   var LUT = A.lut(PALETTE);
@@ -259,8 +257,8 @@ excerpt: "Inside a lit tank at two in the morning, drawn pixel by pixel in the b
   var zbuf = FILM.zbuf;
 
 
-  var FOG = [12, 46, 58];
-  var FOGD = 0.105;
+  var FOG = [18, 88, 146];
+  var FOGD = 0.058;
   var FOGSTEP = 0.03125;
   var FOGLUT = new Float32Array(1024);
   for (var fi = 0; fi < 1024; fi++) FOGLUT[fi] = 1 - Math.exp(-(fi * FOGSTEP) * FOGD);
@@ -288,16 +286,14 @@ excerpt: "Inside a lit tank at two in the morning, drawn pixel by pixel in the b
   }
 
   var COS_CRIT = 0.6614;
-  var SAND = [172, 158, 122];
+  var SAND = [255, 206, 136];
 
   /* Caustic web: bright where two warped wave fields cancel, like light through a rippled surface. */
   function caustic(x, z, p1, p2, p3) {
-    var a = Math.sin(x * 2.3 + Math.sin(z * 1.6 + p1) * 1.4 + p2);
-    var b = Math.sin(z * 2.6 + Math.sin(x * 1.9 + p3) * 1.3 - p1);
-    var l = 1 - Math.abs(a + b) * 0.85;
-    if (l < 0) return 0;
-    l *= l;
-    return l * l;
+    var a = Math.sin(x * 4.3 + Math.sin(z * 3.1 + p1) * 1.4 + p2);
+    var b = Math.sin(z * 4.9 + Math.sin(x * 3.5 + p3) * 1.3 - p1);
+    var l = 1 - Math.abs(a + b) * 0.8;
+    return l < 0 ? 0 : l * l * l;
   }
 
   function drawWater(t) {
@@ -321,7 +317,17 @@ excerpt: "Inside a lit tank at two in the morning, drawn pixel by pixel in the b
         var i = y * W + x, o = i * 4, r, g, b, depth;
         var fwd = dx * camF[0] + dy * camF[1] + dz * camF[2];
 
-        if (dy < -0.0015) {
+        /* The back glass stops the view before the sand or the surface does: blue, brighter towards the lamp above. */
+        var tb = dz < -1e-6 ? (BACK_Z - camPos[2]) / dz : 1e9;
+        var yb = camPos[1] + dy * tb;
+        if (yb > 0 && yb < SURF) {
+          depth = tb * fwd;
+          var xb = camPos[0] + dx * tb, v = yb / SURF;
+          var glow = Math.exp(-(xb - 0.3) * (xb - 0.3) * 0.055);
+          var wave = 0.05 * v * Math.sin(xb * 2.1 + s1 + Math.sin(yb * 3 + p1));
+          var q = v * v * (0.45 + 0.55 * glow) + wave;
+          r = 6 + 58 * q; g = 44 + 150 * q; b = 104 + 132 * q;
+        } else if (dy < -0.0015) {
           var td = -camPos[1] / dy;
           depth = td * fwd;
           var wx = camPos[0] + dx * td, wz = camPos[2] + dz * td;
@@ -329,8 +335,8 @@ excerpt: "Inside a lit tank at two in the morning, drawn pixel by pixel in the b
           var gx = Math.floor(wx * 16), gz = Math.floor(wz * 16);
           var grain = frac(Math.sin(gx * 127.1 + gz * 311.7) * 43758.5453);
           var dune = 0.5 + 0.5 * Math.sin(wx * 1.3 + Math.sin(wz * 2.1) * 0.8);
-          var shade = 0.50 + 0.12 * grain + 0.08 * dune + 1.05 * c;
-          r = SAND[0] * shade; g = SAND[1] * shade; b = SAND[2] * shade * 0.92;
+          var shade = 0.60 + 0.10 * grain + 0.09 * dune + 0.42 * c;
+          r = SAND[0] * shade; g = SAND[1] * shade; b = SAND[2] * shade;
         } else if (dy > 0.0015) {
           var tu = (SURF - camPos[1]) / dy;
           depth = tu * fwd;
@@ -343,10 +349,10 @@ excerpt: "Inside a lit tank at two in the morning, drawn pixel by pixel in the b
             var lx = sx2 - 0.2, lz = sz2 + 1.6;
             var lamp = 1 - Math.min(1, Math.sqrt(lx * lx + lz * lz) * 0.30);
             var bright = 0.40 + 0.60 * k + 0.85 * lamp * lamp;
-            r = 214 * bright; g = 244 * bright; b = 232 * bright;
+            r = 196 * bright; g = 236 * bright; b = 250 * bright;
           } else {
-            var m = 0.46 + 0.52 * (cosv / COS_CRIT);
-            r = 44 * m; g = 118 * m; b = 122 * m;
+            var m = 0.70 + 0.45 * (cosv / COS_CRIT);
+            r = 62 * m; g = 176 * m; b = 222 * m;
           }
         } else {
           depth = 60;
@@ -506,8 +512,7 @@ excerpt: "Inside a lit tank at two in the morning, drawn pixel by pixel in the b
   function frac(v) { return v - Math.floor(v); }
   function hash(i) { return frac(Math.sin(i * 12.9898) * 43758.5453); }
 
-  var ROCK = [104, 106, 94], ROCK_D = [70, 74, 68], WOOD = [104, 86, 62];
-  var GLASSWALL = [22, 58, 66];
+  var ROCK = [148, 138, 150], ROCK_D = [104, 100, 128], WOOD = [214, 122, 60];
 
   var world = new Mesh();
 
@@ -594,9 +599,6 @@ excerpt: "Inside a lit tank at two in the morning, drawn pixel by pixel in the b
   (function buildTank() {
     var m = world, i;
 
-    var c = lit(GLASSWALL, 0, 0, 1, -0.08);
-    m.quad(-SIDE_X, 0, BACK_Z, SIDE_X, 0, BACK_Z, SIDE_X, SURF + 0.5, BACK_Z, -SIDE_X, SURF + 0.5, BACK_Z, c[0], c[1], c[2]);
-
     for (i = 0; i < 14; i++) {
       var rx = -4.2 + i * 0.64 + hash(i) * 0.3;
       var rh = 0.30 + hash(i + 30) * 0.85;
@@ -630,6 +632,8 @@ excerpt: "Inside a lit tank at two in the morning, drawn pixel by pixel in the b
     [-4.15, -2.70, 1.60, 0.30, 31],
     [4.25, -2.55, 1.40, 0.27, 37]
   ];
+  /* Green in most clumps, with a lime and a red one between them, as in a planted tank. */
+  var LEAF = [[66, 166, 62], [138, 186, 62], [66, 166, 62], [222, 70, 72], [46, 146, 74], [138, 186, 62], [222, 70, 72], [66, 166, 62], [46, 146, 74], [138, 186, 62], [46, 146, 74], [222, 70, 72]];
   var plants = new Mesh();
 
   function buildPlants(t) {
@@ -654,7 +658,7 @@ excerpt: "Inside a lit tank at two in the morning, drawn pixel by pixel in the b
           var swz = 0.16 * hh * k1 * k1 * Math.sin(u * TAU * 3 + ph * 1.7 + k1 * 1.1);
           var x1 = bx + ox + sway, z1 = bz + oz + swz;
           var wq = wid * 0.55 * (1 - k0 * 0.8), wq1 = wid * 0.55 * (1 - k1 * 0.8);
-          var col = lit([46, 118, 62], 0.2, 0.5, 0.8, (tint - 1) * 0.5 + (k1 - 0.5) * 0.22);
+          var col = lit(LEAF[i], 0.2, 0.5, 0.8, 0.08 + (tint - 1) * 0.5 + (k1 - 0.5) * 0.34);
           plants.quad(prevX - wq, prevY, prevZ, prevX + wq, prevY, prevZ,
                       x1 + wq1, y1, z1, x1 - wq1, y1, z1, col[0], col[1], col[2]);
           prevX = x1; prevY = y1; prevZ = z1;
@@ -664,13 +668,13 @@ excerpt: "Inside a lit tank at two in the morning, drawn pixel by pixel in the b
   }
 
   var FISH = [
-    [0.39, 2, 2.95, 1.55, 0.95, 0.00, [255, 138, 44]],
-    [0.23, 2, 2.55, 1.15, 1.35, 2.10, [205, 124, 62]],
-    [0.22, 3, 3.30, 1.85, 0.70, 4.05, [206, 210, 198]],
-    [0.19, 2, 2.15, 0.95, 1.65, 1.15, [128, 150, 162]],
-    [0.15, 3, 2.85, 1.45, 1.15, 3.35, [194, 132, 76]],
-    [0.15, 4, 1.95, 0.80, 1.85, 5.20, [110, 132, 146]],
-    [0.27, 2, 3.05, 1.25, 0.55, 0.85, [120, 142, 156]]
+    [0.39, 2, 2.95, 1.55, 0.95, 0.00, [255, 122, 26]],
+    [0.23, 2, 2.55, 1.15, 1.35, 2.10, [255, 200, 48]],
+    [0.22, 3, 3.30, 1.85, 0.70, 4.05, [232, 238, 246]],
+    [0.19, 2, 2.15, 0.95, 1.65, 1.15, [64, 156, 255]],
+    [0.15, 3, 2.85, 1.45, 1.15, 3.35, [255, 96, 70]],
+    [0.15, 4, 1.95, 0.80, 1.85, 5.20, [255, 200, 48]],
+    [0.27, 2, 3.05, 1.25, 0.55, 0.85, [72, 128, 240]]
   ];
   var fish = new Mesh();
   var _fq = new Float64Array(12);
@@ -755,7 +759,10 @@ excerpt: "Inside a lit tank at two in the morning, drawn pixel by pixel in the b
       var wx = Math.sin(a) * (2.6 + h2 * 0.8) + 0.5 + (h1 - 0.5) * 0.7;
       var wz = Math.cos(a) * (1.3 + h3 * 0.5) - 2.4 + (h2 - 0.5) * 0.6;
       var wy = 1.95 + (h3 - 0.5) * 0.55 + 0.09 * Math.sin(u * TAU * 6 + h1 * 7);
-      stamp(wx, wy, wz, 196, 214, 206, 0.85);
+      /* A neon tetra is two pixels: a blue-green front and a red tail. */
+      var dir = Math.cos(a) > 0 ? -0.034 : 0.034;
+      stamp(wx, wy, wz, 120, 236, 255, 0.95);
+      stamp(wx + dir, wy, wz, 255, 74, 66, 0.95);
     }
   }
 
@@ -771,8 +778,8 @@ excerpt: "Inside a lit tank at two in the morning, drawn pixel by pixel in the b
       var wx = 3.42 + (h1 - 0.5) * 0.18 + wob;
       var wz = -3.05 + (h3 - 0.5) * 0.18 + wob * 0.6;
       var a = rise > 0.93 ? (1 - rise) * 14 : 1;
-      stamp(wx, wy, wz, 208, 240, 232, 0.55 * a);
-      if (h3 > 0.66) stamp(wx + 0.03, wy + 0.05, wz, 180, 220, 214, 0.35 * a);
+      stamp(wx, wy, wz, 214, 242, 255, 0.6 * a);
+      if (h3 > 0.66) stamp(wx + 0.03, wy + 0.05, wz, 176, 222, 250, 0.4 * a);
     }
   }
 
@@ -812,18 +819,22 @@ excerpt: "Inside a lit tank at two in the morning, drawn pixel by pixel in the b
       var amp = 0.55 + 0.45 * Math.sin(u * TAU * 3 + h2 * 5.1);
       /* Two halves, bright along the core and fading to nothing at both edges. */
       for (var sd = -1; sd <= 1; sd += 2) {
-        shaftPts[0] = x0; shaftPts[1] = SURF; shaftPts[2] = z0;
-        shaftPts[3] = x0 + wid * sd; shaftPts[4] = SURF; shaftPts[5] = z0;
-        shaftPts[6] = x0 + wid * 2.1 * sd + lean; shaftPts[7] = -0.1; shaftPts[8] = z0 + 0.5;
-        shaftPts[9] = x0 + lean; shaftPts[10] = -0.1; shaftPts[11] = z0 + 0.5;
-        shaftInt[0] = 0.36 * amp; shaftInt[1] = 0; shaftInt[2] = 0; shaftInt[3] = 0.05 * amp;
-        addPoly(shaftPts, 4, shaftInt, 176, 236, 214);
+        /* It starts faint at the surface and is brightest a little below it. */
+        for (var part = 0; part < 2; part++) {
+          var ka = part ? 0.3 : 0, kb = part ? 1 : 0.3, ya = SURF - (SURF + 0.1) * ka, yb = SURF - (SURF + 0.1) * kb;
+          shaftPts[0] = x0 + lean * ka; shaftPts[1] = ya; shaftPts[2] = z0 + 0.5 * ka;
+          shaftPts[3] = x0 + wid * (1 + 1.1 * ka) * sd + lean * ka; shaftPts[4] = ya; shaftPts[5] = z0 + 0.5 * ka;
+          shaftPts[6] = x0 + wid * (1 + 1.1 * kb) * sd + lean * kb; shaftPts[7] = yb; shaftPts[8] = z0 + 0.5 * kb;
+          shaftPts[9] = x0 + lean * kb; shaftPts[10] = yb; shaftPts[11] = z0 + 0.5 * kb;
+          shaftInt[0] = (part ? 0.24 : 0.05) * amp; shaftInt[1] = 0; shaftInt[2] = 0; shaftInt[3] = (part ? 0.03 : 0.24) * amp;
+          addPoly(shaftPts, 4, shaftInt, 140, 214, 255);
+        }
       }
     }
   }
 
-  var PRINT = { vig: 0.22, grain: 0.04, grainOff: 0.35, dither: 0.6 };
-  var BLOOM = { threshold: 190, strength: 0.55, radius: 3, tint: [0.9, 1, 0.95] };
+  var PRINT = { vig: 0.16, grain: 0.04, grainOff: 0.35, dither: 0.6 };
+  var BLOOM = { threshold: 205, strength: 0.4, radius: 3, tint: [0.92, 0.98, 1] };
   var CAM = { pos: camPos, F: camF, R: camR, U: camU, tanH: tanH, aspect: aspect };
   /* Contact shadows on the sand: rocks, driftwood, plant roots, and every fish overhead. */
   function groundShadows() {
@@ -858,7 +869,7 @@ excerpt: "Inside a lit tank at two in the morning, drawn pixel by pixel in the b
     drawSchool(t);
 
     drawBubbles(t);
-    A.grade(px, W, H, { saturation: 0.96, shadows: [0, 7, 8, 0.28] });
+    A.grade(px, W, H, { saturation: 1.08, shadows: [4, 10, 34, 0.25] });
     print(fr);
     fctx.putImageData(frame, 0, 0);
   }
@@ -914,7 +925,7 @@ excerpt: "Inside a lit tank at two in the morning, drawn pixel by pixel in the b
     prefix: "akv", app: "akvaryum-app",
     W: W, H: H, fps: FPS, frames: FRAMES,
     frame0: Math.round(FRAMES * 0.18),
-    film: film, frameColor: "#071013", gain: 0.617,
+    film: film, frameColor: "#06111f", gain: 0.617,
     render: render, startAudio: startAudio
   });
 })();

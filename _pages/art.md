@@ -235,7 +235,7 @@ There is also a separate set of [WebGL studies](/art/webgl/) made with three.js,
 
 </div>
 
-<h2 class="collection-year" id="underwater">Underwater <span class="collection-year__count">2</span></h2>
+<h2 class="collection-year" id="underwater">Underwater <span class="collection-year__count">4</span></h2>
 
 <div class="art-grid">
 
@@ -243,6 +243,18 @@ There is also a separate set of [WebGL studies](/art/webgl/) made with three.js,
     <img src="/images/art/ornate-wrasse.webp" alt="A green ornate wrasse with a turquoise head and an orange band behind the gills swimming above a reef of pink algae, orange sponges and yellow polyps, drawn in pixels" loading="lazy" width="960" height="540">
     <span class="art-title">Ornate Wrasse</span>
     <span class="art-meta">The gün balığı on a Mediterranean reef: a male wrasse sculling past and back again, sun rays swaying through blue water, light rippling over pink algae and orange sponges, yellow polyps opening and closing · 48 colours · 48 s loop</span>
+  </a>
+
+  <a class="art-card" href="/art/malawi-tank/">
+    <img src="/images/art/malawi-tank.webp" alt="Lemon yellow and violet-blue cichlids swimming over piled pale stones in a rock aquarium, drawn in pixels" loading="lazy" width="960" height="540">
+    <span class="art-title">Malawi Tank</span>
+    <span class="art-meta">A rock tank from Lake Malawi: yellow princesses keep to the stones while a shoal of icemen, violet blue with yellow tails, goes round in the upper water · 50 colours · 48 s loop</span>
+  </a>
+
+  <a class="art-card" href="/art/clean-up-crew/">
+    <img src="/images/art/clean-up-crew.webp" alt="The floor of a green planted aquarium with panda corydoras, red shrimp, a spotted pleco on driftwood and a golden snail, drawn in pixels" loading="lazy" width="960" height="540">
+    <span class="art-title">Clean-up Crew</span>
+    <span class="art-meta">The night shift of a planted tank: corydoras digging through the sand, cherry shrimp picking at the leaves, a pleco rasping along the driftwood and three snails in no hurry · 50 colours · 48 s loop</span>
   </a>
 
   <a class="art-card" href="/art/aquarium/">
