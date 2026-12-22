@@ -8,6 +8,19 @@
   /* kaydırma çubuğunun yeri sabit: çubuk açılıp kapanınca genişlik ve ölçek salınmasın */
   if (stages.length) document.documentElement.style.scrollbarGutter = "stable";
 
+  /* telefon düzeninde ekran enine sığdırılan sabit ölçülü tahtalar (oyun-dar.css) */
+  var TAHTA = ".game-container,.game-board,.board,.drops,.board-wrapper,.hex-board";
+  function boards(stage) {
+    stage.querySelectorAll(TAHTA).forEach(function (b) {
+      if (b.parentNode.closest(TAHTA)) return;
+      b.style.zoom = "";
+      var p = b.parentNode, cs = getComputedStyle(p);
+      var room = p.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      var need = Math.max(b.offsetWidth, b.scrollWidth);
+      if (room > 0 && need > room + 1) b.style.zoom = String(Math.floor(room / need * 1000) / 1000);
+    });
+  }
+
   stages.forEach(function (stage) {
     var frame = document.createElement("div");
     frame.className = "agt-oyun-frame";
@@ -18,6 +31,13 @@
        yükseklik 600'e göre ölçeklenir, geniş pencerede sahne yana doğru genişler */
     var pencere = stage.classList.contains("agt-oyun--pencere");
     if (pencere) frame.classList.add("agt-oyun-frame--pencere");
+    /* oyun-dar.css bağlı sayfalar telefonda küçülmez, alt alta akar */
+    var narrow = !pencere && document.querySelector('link[href$="oyun-dar.css"]') && window.matchMedia ? window.matchMedia("(max-width: 640px)") : null;
+    var wait = 0;
+    if (narrow && window.MutationObserver) new MutationObserver(function () {
+      if (wait || !frame.classList.contains("is-flow")) return;
+      wait = requestAnimationFrame(function () { wait = 0; boards(stage); });
+    }).observe(stage, { childList: true, subtree: true });
     function fit() {
       if (pencere) {
         var vw = window.innerWidth, vh = window.innerHeight;
@@ -36,6 +56,12 @@
         frame.style.height = "";
         return;
       }
+      var flow = !!(narrow && narrow.matches);
+      if (flow !== frame.classList.contains("is-flow")) {
+        frame.classList.toggle("is-flow", flow);
+        if (!flow) stage.querySelectorAll(TAHTA).forEach(function (b) { b.style.zoom = ""; });
+      }
+      if (flow) { stage.style.transform = ""; frame.style.height = ""; boards(stage); return; }
       var scale = Math.min(1, frame.clientWidth / W);
       stage.style.transform = scale < 1 ? "scale(" + scale + ")" : "";
       frame.style.height = (H * scale) + "px";
@@ -65,6 +91,12 @@
       });
       document.addEventListener("fullscreenchange", function () { label(); fit(); });
       label();
+    }
+    if (stage.matches(".agt-poker, .agt-monopoly")) {
+      var cevir = document.createElement("p");
+      cevir.className = "agt-oyun__cevir";
+      cevir.textContent = isEn(stage) ? "Turn your phone sideways to see the table larger." : "Masayı büyük görmek için telefonunu yan çevir.";
+      frame.parentNode.insertBefore(cevir, frame.nextSibling);
     }
     fit();
   });
