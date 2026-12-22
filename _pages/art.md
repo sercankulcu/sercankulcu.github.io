@@ -24,9 +24,9 @@ There is also a separate set of [WebGL studies](/art/webgl/) made with three.js,
 <div class="art-grid">
 
   <a class="art-card" href="/art/silent-pier/">
-    <img src="/images/art/silent-pier.webp" alt="A foggy Black Sea pier with a moored fishing boat, drawn in pixels" fetchpriority="high" width="960" height="540">
+    <img src="/images/art/silent-pier.webp" alt="A Black Sea pier in the morning haze with a painted fishing boat, a rowing boat and a small harbour light, drawn in pixels" fetchpriority="high" width="960" height="540">
     <span class="art-title">Silent Pier</span>
-    <span class="art-meta">A foggy morning on a Black Sea pier, walked end to end · 41 colours · 48 s loop</span>
+    <span class="art-meta">A Black Sea pier in the morning haze, walked end to end past a fishing boat, a rowing boat and crates of fish to the harbour light · 50 colours · 48 s loop</span>
   </a>
 
   <a class="art-card" href="/art/park-guell/">
@@ -128,7 +128,7 @@ There is also a separate set of [WebGL studies](/art/webgl/) made with three.js,
   <a class="art-card" href="/art/the-sword/">
     <img src="/images/art/the-sword.webp" alt="A bearded man holding up a long gilded sword in a red-walled shop hung with iron shields, drawn in pixels" loading="lazy" width="960" height="540">
     <span class="art-title">The Sword</span>
-    <span class="art-meta">A long gilded sword held up among embossed shields and carved wood, traced from a photograph: the view travels from the tip of the blade to the shoes · 62 colours · 48 s loop</span>
+    <span class="art-meta">A long gilded sword held up among embossed shields and carved wood, traced from a photograph: light runs along the blade and wavers on the iron · 62 colours · 48 s loop</span>
   </a>
 
 </div>
