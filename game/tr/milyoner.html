@@ -439,6 +439,7 @@ game_genre: "Quiz"
 <script src="/game/assets/millionaire/millionaire-questions.js"></script>
 <script src="/assets/js/tool-i18n.js"></script>
 <script src="/assets/js/game-share.js"></script>
+<script src="/assets/js/game-end.js"></script>
 <script>
 (() => {
   "use strict";
@@ -485,7 +486,7 @@ game_genre: "Quiz"
       used: "{name} (kullanıldı)", usedTitle: "Bu jokeri bu oyunda kullandınız",
       soundOff: "Sesi kapat", soundOn: "Sesi aç",
       current: "Şu anki ödül: {prize}", thisQ: "Bu soru: {prize}", won: "Kazandığınız ödül: {prize}",
-      right: "Doğru cevap.",
+      right: "Doğru cevap.", endAll: "Büyük ödül sizin!", endWrong: "Oyun bitti",
       allDone: "Tebrikler! 10 soruyu tamamladınız ve {prize} kazandınız.",
       wrongAns: "Yanlış cevap. Doğru cevap: {answer}",
       leaveSafe: "Garanti basamağındaki {prize} sizin.",
@@ -510,7 +511,7 @@ game_genre: "Quiz"
       used: "{name} (used)", usedTitle: "You've already used this lifeline in this game",
       soundOff: "Mute sound", soundOn: "Turn sound on",
       current: "Current prize: {prize}", thisQ: "This question: {prize}", won: "Your prize: {prize}",
-      right: "Correct answer.",
+      right: "Correct answer.", endAll: "The top prize is yours!", endWrong: "Game over",
       allDone: "Congratulations! You answered all 10 questions and won {prize}.",
       wrongAns: "Wrong answer. The right answer was {answer}",
       leaveSafe: "You keep the {prize} from your last safe haven.",
@@ -767,12 +768,23 @@ game_genre: "Quiz"
     lastLevel = ladderEnd;
     shareNote.textContent = "";
     shareBtn.hidden = false;
-    newBtn.focus();
+
+    /* The wrong answer and the right one stay in view for a moment first. */
+    GameEnd.open({
+      title: t(ladderEnd === 10 ? "endAll" : "endWrong"),
+      score: prizeFor(ladderEnd),
+      record: messageParts.some(part => part[0] === "newBest"),
+      lines: messageEl.textContent.split("\n").filter((_, i) => !["again", "newBest"].includes(messageParts[i][0])),
+      again: newGame,
+      share: resultText,
+      delay: 1500
+    });
   }
 
   /* Only the prize and the number of right answers are shared, never a question. */
+  const resultText = () => t("shareText", { p: prizeFor(lastLevel), c: correctCount, u: GameShare.link() });
   shareBtn.addEventListener("click", () => {
-    GameShare.share(t("shareText", { p: prizeFor(lastLevel), c: correctCount, u: GameShare.link() }),
+    GameShare.share(resultText(),
       shareNote, { copied: t("shareCopied"), failed: t("shareFailed") });
   });
 
@@ -785,6 +797,7 @@ game_genre: "Quiz"
     }
 
     started = true;
+    GameEnd.close();
     clearTimeout(advanceTimer);
     gameQuestions = chooseQuestions();
     index = 0;

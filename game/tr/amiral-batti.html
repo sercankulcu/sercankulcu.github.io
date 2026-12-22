@@ -32,7 +32,8 @@ game_genre: "Puzzle"
 }
 .bs-share-row{display:none;margin:0 0 12px;text-align:center}
 .bs-app[data-phase="over"] .bs-share-row{display:block}
-.bs-app .bs-share{flex:none;width:min(100%,320px);background:transparent}
+.bs-app .bs-share{flex:none;width:min(100%,320px)}
+.bs-app .bs-share:not(.primary){margin-top:8px;background:transparent}
 .bs-share-note{min-height:1.2em;margin:6px 0 0 !important;font-size:.85rem !important}
 .bs-share-note:empty{display:none}
 .bs-record{margin:0;text-align:center;font-size:.82rem;font-weight:700;color:var(--global-text-color-light)}
@@ -104,7 +105,7 @@ button.bs-ship-item.placed{opacity:.7;cursor:pointer}
 .bs-ship-dots{display:flex;gap:2px;flex:none}
 .bs-ship-dot{width:10px;height:10px;border-radius:4px;background:color-mix(in srgb,var(--global-text-color) 25%,transparent)}
 /* Long names ("Uçak Gemisi", "Mayın Tarayıcı") wrap instead of being cut off. */
-.bs-ship-name{flex:1;min-width:0;font-size:.8rem;font-weight:700;line-height:1.2;overflow-wrap:anywhere}
+.bs-ship-name{flex:1;min-width:0;font-size:.8rem;font-weight:700;line-height:1.2;overflow-wrap:break-word}
 .bs-ship-size{font-size:.72rem;opacity:.7}
 .bs-ships-ai .bs-ship-item{min-height:38px;cursor:default}
 .bs-controls{display:flex;gap:8px;margin-top:4px;flex-wrap:wrap}
@@ -156,7 +157,8 @@ button.bs-ship-item.placed{opacity:.7;cursor:pointer}
   .bs-grid-wrap{width:min(100%,max(312px,calc(100vh - 336px)));width:min(100%,max(312px,calc(100svh - 336px)));margin-inline:auto}
   .bs-ships{grid-template-columns:repeat(3,1fr);gap:4px}
   .bs-ship-item{min-height:34px;padding:3px 6px;gap:4px}
-  #bs-ship-list .bs-ship-dots{display:none}
+  .bs-ship-item .bs-ship-dots{display:none}
+  .bs-ships-ai{grid-template-columns:repeat(2,1fr)}
   .bs-ship-name{font-size:.72rem;line-height:1.1}
   .bs-controls{gap:4px;margin-top:0;flex-wrap:nowrap}
   .bs-app .bs-btn{min-width:0;min-height:40px;padding:4px 6px;font-size:.74rem;line-height:1.15}
@@ -176,6 +178,7 @@ button.bs-ship-item.placed{opacity:.7;cursor:pointer}
 
   <div class="bs-status" id="bs-status" role="status" aria-live="polite">Gemilerini yerleştir, ardından savaşa başla!</div>
   <div class="bs-share-row">
+    <button class="bs-btn primary bs-share" id="bs-again" type="button" data-i18n="playAgain">Yeniden oyna</button>
     <button class="bs-btn bs-share" id="bs-share" type="button" data-i18n="share">Sonucu paylaş</button>
     <p class="bs-share-note" id="bs-share-note" role="status" aria-live="polite"></p>
   </div>
@@ -238,6 +241,7 @@ button.bs-ship-item.placed{opacity:.7;cursor:pointer}
 
 <script src="/assets/js/tool-i18n.js"></script>
 <script src="/assets/js/game-share.js"></script>
+<script src="/assets/js/game-end.js"></script>
 <script>
 (() => {
 "use strict";
@@ -268,6 +272,7 @@ const I18N = { tr: {}, en: {
   share: "Share result",
   shareCopied: "Result copied. Paste it anywhere to share.",
   shareFailed: "The result could not be copied.",
+  playAgain: "Play again", endWon: "You won!", endLost: "You lost", endWonLine: "shots fired · {acc}% hit", endLostLine: "Enemy ships you sank: {sunk} of 5", seeBoard: "See the board",
   shareWin: "⚓ Battleship: I sank the computer's whole fleet in {shots} shots!\n🎯 Accuracy {acc}%\nCan you do it in fewer shots? {u}",
   shareLoss: "⚓ Battleship: the computer won this time, but I sank {sunk} of its 5 ships.\nCan you beat it? {u}",
   shareLoss0: "⚓ Battleship: the computer won this time.\nCan you beat it? {u}",
@@ -325,6 +330,7 @@ Object.assign(I18N.tr, {
   resetConfirm: "Bu cihazdaki Amiral Battı rekorları silinsin mi?",
   shareCopied: "Sonuç kopyalandı. Yapıştırıp paylaşabilirsin.",
   shareFailed: "Sonuç kopyalanamadı.",
+  endWon: "Kazandın!", endLost: "Kaybettin", endWonLine: "atış · isabet %{acc}", endLostLine: "Batırdığın düşman gemisi: 5 gemiden {sunk}", seeBoard: "Tahtaya bak",
   shareWin: "⚓ Amiral Battı: Bilgisayarın bütün filosunu {shots} atışta batırdım!\n🎯 İsabet %{acc}\nSen kaç atışta batırırsın? {u}",
   shareLoss: "⚓ Amiral Battı: Bu sefer bilgisayar kazandı ama ben de onun 5 gemisinden {sunk} tanesini batırdım.\nSen yenebilir misin? {u}",
   shareLoss0: "⚓ Amiral Battı: Bu sefer bilgisayar kazandı.\nSen yenebilir misin? {u}"
@@ -667,7 +673,7 @@ function playerAttack(i) {
     const shots = aiHits.filter(Boolean).length;
     const isBest = recordGame(true, shots);
     const hits = aiHits.filter(h => h === "hit").length;
-    showShare({ won: true, shots, acc: Math.round(100 * hits / shots) });
+    showShare({ won: true, shots, acc: Math.round(100 * hits / shots), best: isBest });
     setStatus(isBest ? "stWinBest" : "stWin", { shots });
     return;
   }
@@ -721,11 +727,31 @@ let lastResult = null;
 function showShare(result) {
   lastResult = result;
   document.getElementById("bs-share-note").textContent = "";
+  if (!result) { GameEnd.close(); return; }
+  GameEnd.open({
+    title: T(result.won ? "endWon" : "endLost"),
+    score: result.won ? result.shots : "",
+    record: !!result.best,
+    lines: [result.won ? T("endWonLine", result) : T("endLostLine", result), document.getElementById("bs-record").textContent],
+    again: newBattle,
+    share: resultText,
+    closeLabel: T("seeBoard"),
+    delay: 900
+  });
+}
+/* After a battle the page may be scrolled down to the seas; placing starts at the top. */
+function newBattle() {
+  initGame();
+  const top = app.getBoundingClientRect().top;
+  if (top < 60) window.scrollBy(0, top - 70);
+}
+document.getElementById("bs-again").addEventListener("click", newBattle);
+function resultText() {
+  return T(lastResult.won ? "shareWin" : lastResult.sunk ? "shareLoss" : "shareLoss0", Object.assign({ u: GameShare.link() }, lastResult));
 }
 document.getElementById("bs-share").addEventListener("click", () => {
   if (!lastResult) return;
-  const text = T(lastResult.won ? "shareWin" : lastResult.sunk ? "shareLoss" : "shareLoss0", Object.assign({ u: GameShare.link() }, lastResult));
-  GameShare.share(text, document.getElementById("bs-share-note"), { copied: T("shareCopied"), failed: T("shareFailed") });
+  GameShare.share(resultText(), document.getElementById("bs-share-note"), { copied: T("shareCopied"), failed: T("shareFailed") });
 });
 
 function setStatus(key, vars) { statusMsg = { key, vars }; renderStatus(); }

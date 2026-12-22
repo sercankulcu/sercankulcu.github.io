@@ -2,13 +2,13 @@
 layout: without-sidebar
 title: "Kelime Peteği"
 permalink: /game/tr/kelime-petegi/
+last_modified_at: 2026-12-22
 redirect_from:
   - /game/spellbee/
 content_width: 740
 excerpt: "Yedi harfli petekten, ortadaki harfi hep kullanarak Türkçe kelimeler türet: 10 petek, bulunan/toplam sayacı, kaydedilen ilerleme ve petek başına rekor."
 ui_lang: tr
 hreflang: {en: "/game/spell-bee/", tr: "/game/tr/kelime-petegi/"}
-last_modified_at: 2026-12-20
 lang: tr
 seo_title: "Kelime Peteği · Türkçe Kelime Oyunu"
 og_image: https://sercankulcu.github.io/images/games/tr/spell-bee.jpg
@@ -121,6 +121,15 @@ game_genre: "Word game"
   letter-spacing: .08em;
   overflow-wrap: anywhere;
 }
+
+/* Level line and bar: how far this hive's points have come. */
+.sb-level { max-width: 420px; margin: 0 auto 4px; color: var(--global-text-color); font-size: .85rem; }
+.sb-level-text { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 4px; }
+.sb-level-bar { height: 8px; border-radius: 99px; background: rgba(127,127,127,.2); overflow: hidden; }
+.sb-level-bar span { display: block; width: 0; height: 100%; border-radius: 99px; background: #f6c945; transition: width .3s; }
+.sb-missed { margin-top: 12px; }
+.sb-missed[hidden], .sb-button[hidden] { display: none; }
+.sb-hex:disabled { opacity: .55; cursor: default; }
 
 .sb-hive-wrap {
   display: flex;
@@ -503,6 +512,7 @@ game_genre: "Word game"
     </div>
     <div class="sb-head-actions">
       <button class="sb-button sb-new" id="sb-new" type="button" data-i18n="newHive">Yeni Petek</button>
+      <button class="sb-button sb-new" id="sb-finish" type="button" data-i18n="finish" hidden>Bitir</button>
       <button class="sb-help" id="sb-help" type="button" aria-haspopup="dialog" aria-controls="sb-help-dialog" aria-label="Nasıl oynanır" data-i18n-attr="aria-label:howTo">?</button>
     </div>
   </header>
@@ -512,6 +522,11 @@ game_genre: "Word game"
       <span class="sb-stat"><span data-i18n="scoreL">Puan:</span> <b id="sb-score">0</b></span>
       <span class="sb-stat"><span data-i18n="foundL">Bulunan:</span> <b id="sb-count">0</b></span>
       <span class="sb-stat" title="Bu petekte en yüksek puan" data-i18n-attr="title:bestTitle"><span data-i18n="bestL">Rekor:</span> <b id="sb-best">0</b></span>
+    </div>
+
+    <div class="sb-level">
+      <div class="sb-level-text"><b id="sb-level-name"></b><span id="sb-level-next"></span></div>
+      <div class="sb-level-bar" aria-hidden="true"><span id="sb-level-bar"></span></div>
     </div>
 
     <div id="sb-word" class="sb-word" aria-live="polite"></div>
@@ -539,6 +554,10 @@ game_genre: "Word game"
     <div class="sb-found">
       <b data-i18n="foundTitle">Bulduğun kelimeler</b>
       <div id="sb-found-words" class="sb-found-words">Henüz kelime yok.</div>
+      <div class="sb-missed" id="sb-missed" hidden>
+        <b data-i18n="missedTitle">Kaçırdığın kelimeler</b>
+        <div id="sb-missed-words" class="sb-found-words"></div>
+      </div>
       <button class="sb-button sb-share" id="sb-share" type="button" data-i18n="share" hidden>Sonucu paylaş</button>
       <p class="sb-share-note" id="sb-share-note" role="status" aria-live="polite"></p>
     </div>
@@ -573,6 +592,10 @@ game_genre: "Word game"
       <li>Enter kelimeyi ekler, Backspace son harfi siler.</li>
     </ul>
 
+    <h3>Seviyeler</h3>
+    <p>Puanın arttıkça seviyen yükselir: Çırak, Kalfa, Usta, Büyük Usta ve Petek Ustası. Çubuk, en yüksek seviyeye ne kadar kaldığını gösterir. Süre sınırı yoktur.</p>
+    <p>Oyunu istediğin zaman <b>Bitir</b> ile bitirebilirsin; puanın, seviyen ve bulamadığın kelimeler gösterilir. Bitirdiğin petekte devam edilmez.</p>
+
     <h3>İlerleme</h3>
     <p><b>Bulunan</b>, bu petekte kaç kelime bulduğunu ve bu harflerle listeden kaç kelime yazılabildiğini gösterir. Açık petek ve bulduğun kelimeler bu cihazda saklanır; sayfayı yenilersen kaldığın yerden devam edersin.</p>
     <p>İlk kelimeni bulunca <b>Sonucu paylaş</b> ile puanını ve kaç kelime bulduğunu bir arkadaşına gönderebilir ya da kopyalayabilirsin.</p>
@@ -584,6 +607,7 @@ game_genre: "Word game"
 
 <script src="/assets/js/tool-i18n.js"></script>
 <script src="/assets/js/game-share.js"></script>
+<script src="/assets/js/game-end.js"></script>
 <script>
 (() => {
   "use strict";
@@ -610,7 +634,12 @@ game_genre: "Word game"
       newBest: " · 🏆 Yeni rekor!",
       loading: "Kelime listesi yükleniyor...",
       loadFail: "Kelime listesi yüklenemedi.",
-      confirmNew: "Yeni petekte puanın sıfırlanır ({s} puan, {w} kelime). Devam etmek istiyor musun?",
+      confirmFinish: "Bu petek bitsin mi? Bulamadığın kelimeler gösterilir ve bu petekte devam edemezsin.",
+      lv0: "Çırak", lv1: "Kalfa", lv2: "Usta", lv3: "Büyük Usta", lv4: "Petek Ustası",
+      nextLevel: "{l} için {n} puan", topLevel: "En yüksek seviye", levelUp: "+{n} puan · yeni seviye: {l}",
+      endTitle: "Petek bitti", allTitle: "Bütün kelimeleri buldun!", masterTitle: "Petek Ustası oldun!",
+      masterLine: "İstersen devam edip kalan kelimeleri ara.", goOn: "Devam et",
+      endWords: "{n} kelimeden {w} tanesini buldun", endLevel: "Seviyen: {l}", endBest: "Bu petekteki rekorun: {n}",
       confirmReset: "Bu cihazdaki Kelime Peteği rekorları silinsin mi?",
       shareCopied: "Sonuç kopyalandı. Yapıştırıp paylaşabilirsin.",
       shareFailed: "Sonuç kopyalanamadı.",
@@ -633,7 +662,13 @@ game_genre: "Word game"
       newBest: " · 🏆 New best!",
       loading: "Loading the word list...",
       loadFail: "Couldn't load the word list.",
-      confirmNew: "A new hive resets your score ({s} points, {w} {wu}). Continue?",
+      finish: "Finish", missedTitle: "Words you missed",
+      confirmFinish: "Finish this hive? The words you missed are shown and you cannot go on with it.",
+      lv0: "Beginner", lv1: "Good", lv2: "Great", lv3: "Expert", lv4: "Hive Master",
+      nextLevel: "{n} points to {l}", topLevel: "Top level", levelUp: "+{n} points · new level: {l}",
+      endTitle: "Hive finished", allTitle: "You found every word!", masterTitle: "You are a Hive Master!",
+      masterLine: "Carry on if you like and look for the rest.", goOn: "Keep playing",
+      endWords: "{w} of {n} words found", endLevel: "Your level: {l}", endBest: "Your best on this hive: {n}",
       confirmReset: "Delete the Spell Bee records on this device?",
       share: "Share result",
       shareCopied: "Result copied. Paste it anywhere to share.",
@@ -654,6 +689,9 @@ game_genre: "Word game"
         + '<h3>Controls</h3><ul>'
         + '<li>Tap the cells or type on your keyboard.</li>'
         + '<li>Enter adds the word, Backspace deletes the last letter.</li></ul>'
+        + '<h3>Levels</h3>'
+        + '<p>Your level rises with your points: Beginner, Good, Great, Expert and Hive Master. The bar shows how far the top level is. There is no time limit.</p>'
+        + '<p>Press <b>Finish</b> whenever you like to see your score, your level and the words you missed. A finished hive cannot be continued.</p>'
         + '<h3>Progress</h3>'
         + '<p><b>Found</b> shows how many words you have found on this hive and how many words from the list these letters can make. The open hive and your words are stored on this device, so you can reload the page and carry on where you left off.</p>'
         + '<p>Once you have found a word, <b>Share result</b> sends your score and word count to a friend or copies it.</p>'
@@ -692,7 +730,7 @@ game_genre: "Word game"
   let beatAnnounced = false;
 
   /* Records live on this device only; blocked storage simply means no records.
-     A hive has no end, so it counts as played once a first word is found in it,
+     A hive counts as played once a first word is found in it,
      and its best score is saved as the score grows. */
   const STATS_KEY = "pz:spell-bee" + ":stats";
   function loadStats() {
@@ -754,13 +792,32 @@ game_genre: "Word game"
 
   /* The words of the current hive's list, for the found / total count. */
   let hiveTotal = 0;
+  let hiveWords = [];
+  let finished = false;
+
+  /* Levels by the share of the hive's points. Finding every word is out of reach
+     for most players, so the top level comes at 35%. */
+  const LEVELS = [0, .05, .12, .22, .35];
+  let hivePoints = 0;
+  let level = 0;
+  const levelAt = points => LEVELS.reduce((best, share, i) => points >= Math.ceil(share * hivePoints) ? i : best, 0);
+  function renderLevel() {
+    level = levelAt(scoreVal);
+    const top = level === LEVELS.length - 1;
+    const goal = top ? 0 : Math.ceil(LEVELS[level + 1] * hivePoints);
+    document.getElementById("sb-level-name").textContent = t("lv" + level);
+    document.getElementById("sb-level-next").textContent = top ? t("topLevel") : t("nextLevel", { n: goal - scoreVal, l: t("lv" + (level + 1)) });
+    document.getElementById("sb-level-bar").style.width = Math.min(100, scoreVal / (LEVELS[LEVELS.length - 1] * hivePoints) * 100) + "%";
+  }
+
   function countHiveWords() {
     const allowed = new Set([puzzle.center, ...puzzle.outer]);
-    let n = 0;
+    hiveWords = [];
     DICTIONARY.forEach(w => {
-      if (w.length >= 3 && w.includes(puzzle.center) && [...w].every(ch => allowed.has(ch))) n++;
+      if (w.length >= 3 && w.includes(puzzle.center) && [...w].every(ch => allowed.has(ch))) hiveWords.push(w);
     });
-    return n;
+    hivePoints = hiveWords.reduce((sum, w) => sum + wordPoints(w), 0);
+    return hiveWords.length;
   }
   function renderCount() {
     countEl.textContent = hiveTotal ? found.length + " / " + hiveTotal : String(found.length);
@@ -769,19 +826,21 @@ game_genre: "Word game"
   /* The open hive and its words are kept on this device, so a reload does not lose them. */
   const HIVE_KEY = "pz:spell-bee" + ":hive";
   function saveHive() {
-    try { localStorage.setItem(HIVE_KEY, JSON.stringify({ puzzleKey, found, score: scoreVal })); } catch (e) {}
+    try { localStorage.setItem(HIVE_KEY, JSON.stringify({ puzzleKey, found, score: scoreVal, finished })); } catch (e) {}
   }
   function loadHive() {
     try {
       const v = JSON.parse(localStorage.getItem(HIVE_KEY));
       if (!v || typeof v !== "object" || !Array.isArray(v.found)) return null;
       const index = PUZZLES.findIndex(pz => keyOf(pz) === v.puzzleKey);
-      return index < 0 ? null : { index, found: v.found };
+      return index < 0 || v.finished ? null : { index, found: v.found };
     } catch (e) { return null; }
   }
 
   function setPuzzle(index, restored) {
     lastPuzzleIndex = index;
+    GameEnd.close();
+    finished = false;
     puzzle = PUZZLES[index];
     puzzleKey = keyOf(puzzle);
     beatAnnounced = false;
@@ -798,6 +857,8 @@ game_genre: "Word game"
     clickHistory = [];
     scoreEl.textContent = String(scoreVal);
     renderCount();
+    renderLevel();
+    renderState();
     messageEl.textContent = "";
     msgState = null;
     renderHive();
@@ -826,6 +887,44 @@ game_genre: "Word game"
     });
   }
 
+  const finishBtn = document.getElementById("sb-finish");
+  const missedEl = document.getElementById("sb-missed");
+  /* A new hive can be asked for while this one is empty or finished; in between
+     there is Finish, so found words cannot be lost by a wrong tap. */
+  function renderState() {
+    const playing = found.length > 0 && !finished;
+    newBtn.hidden = playing;
+    finishBtn.hidden = !playing;
+    [...hexes, submitBtn, shuffleBtn, deleteBtn].forEach(b => { b.disabled = finished; });
+    missedEl.hidden = !finished;
+    document.getElementById("sb-missed-words").textContent = finished ? missedWords().join(" · ") : "";
+  }
+  /* The longest words first: they are the ones worth seeing. */
+  const missedWords = () => hiveWords.filter(w => !found.includes(w)).sort((a, b) => b.length - a.length || a.localeCompare(b, "tr"));
+
+  function finishHive() {
+    if (finished) return;
+    finished = true;
+    current = "";
+    msgState = null;
+    messageEl.textContent = "";
+    renderWord();
+    clearSelections();
+    saveHive();
+    renderState();
+    const missed = missedWords();
+    GameEnd.open({
+      title: t(missed.length ? "endTitle" : "allTitle"),
+      score: scoreVal,
+      record: beatAnnounced,
+      lines: [t("endWords", { w: found.length, n: hiveTotal }), t("endLevel", { l: t("lv" + level) }), t("endBest", { n: hiveBest() })],
+      again: pickPuzzle,
+      againLabel: t("newHive"),
+      share: resultText,
+      words: { title: t("missedTitle"), list: missed }
+    });
+  }
+
   function renderWord() {
     wordEl.textContent = current || " ";
   }
@@ -844,7 +943,7 @@ game_genre: "Word game"
   }
 
   function appendLetter(ch, hexIndex = null) {
-    if (current.length >= 15) return;
+    if (finished || current.length >= 15) return;
 
     if (hexIndex === null) {
       if (ch === puzzle.center) {
@@ -866,6 +965,7 @@ game_genre: "Word game"
   }
 
   function submitWord() {
+    if (finished) return;
     const candidate = current.toLocaleUpperCase("tr-TR");
     current = "";
     renderWord();
@@ -908,6 +1008,22 @@ game_genre: "Word game"
     renderFound();
     saveHive();
     const isBest = recordScore();
+    const before = level;
+    renderLevel();
+    renderState();
+    if (found.length >= hiveTotal) { finishHive(); return; }
+    if (level > before) {
+      showMessage("levelUp", { n: points, l: t("lv" + level), best: isBest }, true);
+      if (level === LEVELS.length - 1) {
+        GameEnd.open({
+          title: t("masterTitle"), score: scoreVal, record: scoreVal >= hiveBest() && beatAnnounced,
+          lines: [t("endWords", { w: found.length, n: hiveTotal }), t("masterLine")],
+          again: () => hexes[0].focus({ preventScroll: true }), againLabel: t("goOn"),
+          share: resultText, closeLabel: t("finish"), onClose: finishHive, delay: 500
+        });
+      }
+      return;
+    }
     showMessage("gain", { n: points, best: isBest }, true);
   }
 
@@ -971,20 +1087,18 @@ game_genre: "Word game"
 
   submitBtn.addEventListener("click", submitWord);
   /* Only the score and the counts go out, never the words themselves. */
+  const resultText = () => t("shareText", { s: scoreVal, w: found.length, n: hiveTotal || found.length, u: GameShare.link() });
   shareBtn.addEventListener("click", () => {
     if (!found.length) return;
     GameShare.share(
-      t("shareText", { s: scoreVal, w: found.length, n: hiveTotal || found.length, u: GameShare.link() }),
+      resultText(),
       shareNote,
       { copied: t("shareCopied"), failed: t("shareFailed") }
     );
   });
-  newBtn.addEventListener("click", () => {
-    /* A new hive starts the score from zero, so ask before throwing it away. */
-    if (found.length > 0 && !window.confirm(t("confirmNew", { s: scoreVal, w: found.length, wu: found.length === 1 ? "word" : "words" }))) {
-      return;
-    }
-    pickPuzzle();
+  newBtn.addEventListener("click", pickPuzzle);
+  finishBtn.addEventListener("click", () => {
+    if (window.confirm(t("confirmFinish"))) finishHive();
   });
 
   document.addEventListener("keydown", event => {

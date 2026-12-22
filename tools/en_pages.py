@@ -17,7 +17,7 @@ GAMES = {
     '/game/tr/alti-harf/': ('six-letters', 'Six Letters', 'Six Letters · 6-Letter Turkish Wordle',
         "A harder Turkish Wordle: guess the six-letter word in six tries with an on-screen Turkish keyboard. Daily puzzle, free play and separate streaks."),
     '/game/tr/bir-kelime/': ('one-word', 'One Word', 'One Word · Turkish Word Building Game',
-        "Build as many Turkish words as you can from seven letters before the 30-second clock runs out. Longer words score more; your best score is kept."),
+        "Build as many Turkish words as you can from seven letters in five rounds of 30 seconds. Longer words score more; your best score is kept."),
     '/game/tr/kelime-petegi/': ('spell-bee', 'Spell Bee', 'Spell Bee · Turkish Word Puzzle',
         "Make Turkish words from seven letters; every word must use the centre letter. See how many of the hive's words you found; progress is saved."),
     '/game/tr/adam-asmaca/': ('hangman', 'Hangman', 'Hangman · Word Guessing Game with English Words',

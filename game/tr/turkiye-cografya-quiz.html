@@ -86,8 +86,8 @@ game_genre: "Quiz"
 .tq-choice:disabled{cursor:default}
 .tq-choice:disabled:not(.correct):not(.wrong){opacity:.75}
 .tq-explanation{margin-top:14px;padding:12px 14px;border-radius:10px;background:color-mix(in srgb,var(--global-text-color) 5%,transparent);font-size:.8rem;line-height:1.5;display:none}
-.tq-next-btn{width:100%;min-height:46px;margin-top:12px;padding:12px;border:1px solid var(--global-border-color);border-radius:12px;background:rgba(127,127,127,.05);color:var(--global-text-color);font:inherit;font-size:.88rem;font-weight:700;display:none}
-.tq-next-btn:hover{background:color-mix(in srgb,var(--global-text-color) 8%,transparent)}
+.tq-next-btn{width:100%;min-height:46px;margin-top:12px;padding:12px;border:1px solid var(--tool-primary);border-radius:999px;background:var(--tool-primary);color:#fff;font:inherit;font-size:.88rem;font-weight:700;display:none}
+.tq-next-btn:hover{background:var(--tool-primary-hover)}
 .tq-end-card{padding:clamp(24px,5vw,40px);border:1px solid var(--global-border-color);border-radius:18px;background:var(--global-bg-color);box-shadow:0 12px 35px rgba(0,0,0,.07);text-align:center;display:none}
 .tq-end-card h2{margin:0 0 8px;font-size:1.7rem;font-weight:750}
 .tq-end-score{font-size:2.6rem;font-weight:800;margin:12px 0}
@@ -158,10 +158,11 @@ game_genre: "Quiz"
     <p id="tq-end-sub" data-i18n="points">puan</p>
     <p class="tq-end-record" id="tq-end-record"></p>
     <div class="tq-end-actions">
-      <button class="tq-btn" id="tq-restart-btn" type="button" data-i18n="restart">Tekrar Oyna</button>
+      <button class="tq-btn" id="tq-restart-btn" type="button" data-i18n="restart">Yeniden oyna</button>
       <button class="tq-share" id="tq-share-btn" type="button" data-i18n="share">Sonucu paylaş</button>
     </div>
     <p class="tq-share-note" id="tq-share-note" role="status" aria-live="polite"></p>
+    <div id="tq-missed"></div>
   </div>
 </div>
 
@@ -190,6 +191,7 @@ game_genre: "Quiz"
 
 <script src="/assets/js/tool-i18n.js"></script>
 <script src="/assets/js/game-share.js"></script>
+<script src="/assets/js/game-end.js"></script>
 <script>
 (() => {
 "use strict";
@@ -548,7 +550,11 @@ function renderCats() {
   });
 }
 
+/* Wrong and late answers of the round, listed under the result. */
+let missedList = [];
+
 function startGame() {
+  missedList = [];
   questions = filtered(); qIdx = 0; score = 0; correctCount = 0; answered = false;
   endInfo = null; recordInfo = null;
   roundCat = selectedCat;
@@ -612,6 +618,7 @@ function pick(chosen, q) {
   chosenIdx = chosen;
   const correct = chosen === q.ai;
   if (correct) { score += 10 + timeLeft; correctCount++; }
+  else missedList.push({ q, you: chosen });
   document.getElementById("tq-score").textContent = score;
   document.getElementById("tq-correct").textContent = correctCount;
 
@@ -648,6 +655,8 @@ function renderEndText() {
   if (!endInfo) return;
   document.getElementById("tq-end-title").textContent = T("quizOver", { emoji: endInfo.emoji });
   document.getElementById("tq-end-sub").textContent = T("endSub", { c: endInfo.c, n: endInfo.n, pct: endInfo.pct });
+  const list = GameEnd.missed(missedList.map(m => ({ q: qText(m.q), a: choiceText(m.q, m.q.ai), you: m.you === null ? "" : choiceText(m.q, m.you) })));
+  document.getElementById("tq-missed").replaceChildren(...(list ? [list] : []));
 }
 
 function focusFirstChoice() {

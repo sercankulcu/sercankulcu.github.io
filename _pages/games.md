@@ -43,7 +43,7 @@ No download, no sign-up. The word games use Turkish words.
 <div class="games-grid" style="--tint:#1f6fb2;--tint-bg:#1f6fb226;--tint-bg-dark:#1f6fb23d;--tint-line:#1f6fb24d">
 <a class="app-card" href="/game/five-letters/"><span class="app-head"><span class="app-ico" aria-hidden="true">5️⃣</span>Five Letters</span><span class="app-desc">Guess the five-letter Turkish word in six tries.</span></a>
 <a class="app-card" href="/game/six-letters/"><span class="app-head"><span class="app-ico" aria-hidden="true">6️⃣</span>Six Letters</span><span class="app-desc">Guess the six-letter Turkish word in six tries.</span></a>
-<a class="app-card" href="/game/one-word/"><span class="app-head"><span class="app-ico" aria-hidden="true">🔤</span>One Word</span><span class="app-desc">Build Turkish words from seven letters in 30 s.</span></a>
+<a class="app-card" href="/game/one-word/"><span class="app-head"><span class="app-ico" aria-hidden="true">🔤</span>One Word</span><span class="app-desc">Five 30-second rounds of Turkish word building.</span></a>
 <a class="app-card" href="/game/spell-bee/"><span class="app-head"><span class="app-ico" aria-hidden="true">🐝</span>Spell Bee</span><span class="app-desc">Make words that use the centre letter.</span></a>
 <a class="app-card" href="/game/hangman/"><span class="app-head"><span class="app-ico" aria-hidden="true">🎯</span>Hangman</span><span class="app-desc">Find the word before six misses.</span></a>
 <a class="app-card" href="/game/boggle/"><span class="app-head"><span class="app-ico" aria-hidden="true">🔡</span>Boggle</span><span class="app-desc">Find Turkish words on a 4×4 grid in 3 minutes.</span></a>

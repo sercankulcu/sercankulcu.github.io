@@ -100,8 +100,8 @@ game_genre: "Quiz"
 .eq-share-btn{display:block;margin:10px auto 0;min-height:46px;padding:12px 30px;border:1px solid var(--global-border-color);border-radius:12px;background:rgba(127,127,127,.05);color:var(--global-text-color);font:inherit;font-size:.9rem;font-weight:750;cursor:pointer}
 .eq-share-btn:hover{background:color-mix(in srgb,var(--global-text-color) 8%,transparent)}
 .eq-end-card p.eq-share-note{min-height:1.2em;margin:8px 0 0;font-size:.85rem}
-.eq-next-btn{margin-top:14px;width:100%;min-height:46px;padding:12px;border:1px solid var(--global-border-color);border-radius:12px;background:rgba(127,127,127,.05);color:var(--global-text-color);font:inherit;font-size:.88rem;font-weight:700;display:none}
-.eq-next-btn:hover{background:color-mix(in srgb,var(--global-text-color) 8%,transparent)}
+.eq-next-btn{margin-top:14px;width:100%;min-height:46px;padding:12px;border:1px solid var(--tool-primary);border-radius:999px;background:var(--tool-primary);color:#fff;font:inherit;font-size:.88rem;font-weight:700;display:none}
+.eq-next-btn:hover{background:var(--tool-primary-hover)}
 @media(max-width:620px){
   .eq-app{width:100%;margin:0 auto 1rem}
   .eq-card{padding:18px 14px}
@@ -151,9 +151,10 @@ game_genre: "Quiz"
     <div class="eq-end-score" id="eq-end-score">0</div>
     <p id="eq-end-sub">puan</p>
     <p class="eq-end-record" id="eq-end-record"></p>
-    <button class="eq-btn" id="eq-restart-btn" type="button" data-i18n="restart">Tekrar Oyna</button>
+    <button class="eq-btn" id="eq-restart-btn" type="button" data-i18n="restart">Yeniden oyna</button>
     <button class="eq-share-btn" id="eq-share-btn" type="button" data-i18n="share">Sonucu paylaş</button>
     <p class="eq-share-note" id="eq-share-note" role="status" aria-live="polite"></p>
+    <div id="eq-missed"></div>
   </div>
 </div>
 
@@ -182,6 +183,7 @@ game_genre: "Quiz"
 
 <script src="/assets/js/tool-i18n.js"></script>
 <script src="/assets/js/game-share.js"></script>
+<script src="/assets/js/game-end.js"></script>
 <script>
 (() => {
 "use strict";
@@ -266,7 +268,7 @@ const I18N = {
     title: "🎭 Emoji Quiz", howTo: "Nasıl oynanır", close: "Kapat",
     sScore: "Puan", sCorrect: "Doğru", sQuestion: "Soru", sRecord: "Rekor",
     category: "Kategori", options: "Cevap seçenekleri",
-    next: "Sonraki Soru →", result: "Sonucu Gör", restart: "Tekrar Oyna",
+    next: "Sonraki Soru →", result: "Sonucu Gör", restart: "Yeniden oyna",
     right: "✓ Doğru! +{n} puan", wrong: "✗ Yanlış — doğrusu: {answer}", timeUp: "⏱ Süre doldu — doğrusu: {answer}",
     over: "{emoji} Oyun Bitti!", endSub: "puan · {right}/{total} doğru ({pct}%)",
     newBest: "Yeni rekor!", prevBest: " Önceki rekor: {n} · ", catBest: "{cat} rekoru: {n} · ", played: "Oynanan oyun: {n}",
@@ -434,13 +436,16 @@ function renderCats() {
   });
 }
 
+/* Wrong and late answers of the round, listed under the result. */
+let missedList = [];
+
 function startGame() {
   /* The idiom category has no English round. */
   if (isEn() && selectedCat === "Deyim") selectedCat = "Tümü";
   questions = filteredQuestions();
   roundCat = selectedCat;
   document.getElementById("eq-record").textContent = String(bestFor(roundCat));
-  qIdx = 0; score = 0; correctCount = 0; answered = false; lastRecord = null;
+  qIdx = 0; score = 0; correctCount = 0; answered = false; lastRecord = null; missedList = [];
   document.getElementById("eq-score").textContent = "0";
   document.getElementById("eq-correct").textContent = "0";
   document.getElementById("eq-end-card").style.display = "none";
@@ -521,6 +526,7 @@ function selectAnswer(chosen) {
 
   const isCorrect = chosen === 0;
   if (isCorrect) { score += 10 + timeLeft; correctCount++; }
+  else missedList.push({ q: questions[qIdx], you: chosen });
 
   document.getElementById("eq-score").textContent = score;
   document.getElementById("eq-correct").textContent = correctCount;
@@ -562,6 +568,7 @@ function timeUp() {
     btn.disabled = true;
     if (btn.dataset.i === "0") btn.classList.add("correct");
   });
+  missedList.push({ q: questions[qIdx], you: -1 });
   feedback = { key: "timeUp" };
   drawFeedback();
   showNext();
@@ -574,6 +581,8 @@ function drawEnd() {
   document.getElementById("eq-end-score").textContent = score;
   document.getElementById("eq-end-sub").textContent = t("endSub", { right: correctCount, total: questions.length, pct });
   drawRecord();
+  const list = GameEnd.missed(missedList.map(m => ({ q: m.q.emoji, a: choicesOf(m.q)[0], you: m.you < 0 ? "" : choicesOf(m.q)[m.you] })));
+  document.getElementById("eq-missed").replaceChildren(...(list ? [list] : []));
 }
 
 function endGame() {

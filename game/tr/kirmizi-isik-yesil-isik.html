@@ -707,6 +707,7 @@ hreflang: {en: "/game/red-light-green-light/", tr: "/game/tr/kirmizi-isik-yesil-
 
 <script src="/assets/js/tool-i18n.js"></script>
 <script src="/assets/js/game-share.js"></script>
+<script src="/assets/js/game-end.js"></script>
 <script>
 (() => {
   "use strict";
@@ -721,6 +722,7 @@ hreflang: {en: "/game/red-light-green-light/", tr: "/game/tr/kirmizi-isik-yesil-
       record: "Won {w} of {n}", bestTime: "Best time {t}",
       winBest: "You reached the finish line in {t}. 🏆 New best time!",
       win: "You reached the finish line in {t} (best {b}).",
+      endWon: "You made it!", endLost: "You are out", endLostWhy: "You moved on red.",
       lose: "You moved during the red light. {rec}.",
       reset: "Reset records", confirmReset: "Delete the Red Light, Green Light records stored on this device?",
       h_intro: "Reach the finish line without moving on red.", h_rules: "Rules",
@@ -744,6 +746,7 @@ hreflang: {en: "/game/red-light-green-light/", tr: "/game/tr/kirmizi-isik-yesil-
       record: "{n} oyunda {w} galibiyet", bestTime: "Rekor süre {t}",
       winBest: "Bitiş çizgisine {t} içinde ulaştın. 🏆 Yeni rekor!",
       win: "Bitiş çizgisine {t} içinde ulaştın (rekor {b}).",
+      endWon: "Bitişe ulaştın!", endLost: "Oyun bitti", endLostWhy: "Kırmızı ışıkta kıpırdadın.",
       lose: "Kırmızı ışıkta kıpırdadın. {rec}.",
       reset: "Rekorları sıfırla", confirmReset: "Bu cihazdaki Kırmızı Işık, Yeşil Işık rekorları silinsin mi?",
       h_intro: "Kırmızı ışıkta kıpırdamadan bitiş çizgisine ulaş.", h_rules: "Kurallar",
@@ -1076,6 +1079,16 @@ hreflang: {en: "/game/red-light-green-light/", tr: "/game/tr/kirmizi-isik-yesil-
     shareNote.textContent = "";
     panel.classList.add("is-over");
     renderResult();
+
+    GameEnd.open({
+      title: T(won ? "endWon" : "endLost"),
+      score: won ? seconds(elapsed) : "",
+      record: isBest,
+      lines: [won ? "" : T("endLostWhy"), recordText()],
+      again: () => restart.click(),
+      share: resultText,
+      delay: 700
+    });
   }
 
   /* The end-of-round line and the restart label, in the current language. */
@@ -1218,6 +1231,7 @@ hreflang: {en: "/game/red-light-green-light/", tr: "/game/tr/kirmizi-isik-yesil-
   function startGame() {
     stopAllTimers();
     startOverlay.hidden = true;
+    GameEnd.close();
 
     gameRunning = true;
     paused = false;
@@ -1255,13 +1269,16 @@ hreflang: {en: "/game/red-light-green-light/", tr: "/game/tr/kirmizi-isik-yesil-
   });
 
   /* Share: the finish time (or the red-light exit) with a link to the game */
+  function resultText() {
+    const r = lastResult;
+    return r.won
+      ? T("shareWin", { t: seconds(r.elapsed), rec: recordText(), u: GameShare.link() })
+      : T("shareLose", { u: GameShare.link() });
+  }
   shareButton.addEventListener("click", () => {
     const r = lastResult;
     if (!r) return;
-    const text = r.won
-      ? T("shareWin", { t: seconds(r.elapsed), rec: recordText(), u: GameShare.link() })
-      : T("shareLose", { u: GameShare.link() });
-    GameShare.share(text, shareNote, { copied: T("shareCopied"), failed: T("shareFailed") });
+    GameShare.share(resultText(), shareNote, { copied: T("shareCopied"), failed: T("shareFailed") });
   });
 
   game.addEventListener("pointerdown", event => {

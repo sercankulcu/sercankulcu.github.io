@@ -41,7 +41,7 @@ hreflang: {en: "/games/", tr: "/game/tr/"}
 <div class="apps-grid" style="--tint:#1f6fb2;--tint-bg:#1f6fb226;--tint-bg-dark:#1f6fb23d;--tint-line:#1f6fb24d">
 <a class="app-card" href="/game/tr/bes-harf/"><span class="app-head"><span class="app-ico" aria-hidden="true">5️⃣</span>Beş Harf</span><span class="app-desc">Beş harfli kelimeyi altı denemede bulun.</span></a>
 <a class="app-card" href="/game/tr/alti-harf/"><span class="app-head"><span class="app-ico" aria-hidden="true">6️⃣</span>Altı Harf</span><span class="app-desc">Altı harfli kelimeyi altı denemede bulun.</span></a>
-<a class="app-card" href="/game/tr/bir-kelime/"><span class="app-head"><span class="app-ico" aria-hidden="true">🔤</span>Bir Kelime</span><span class="app-desc">30 saniyede yedi harften kelime türetin.</span></a>
+<a class="app-card" href="/game/tr/bir-kelime/"><span class="app-head"><span class="app-ico" aria-hidden="true">🔤</span>Bir Kelime</span><span class="app-desc">30 saniyelik beş turda kelime türetin.</span></a>
 <a class="app-card" href="/game/tr/kelime-petegi/"><span class="app-head"><span class="app-ico" aria-hidden="true">🐝</span>Kelime Peteği</span><span class="app-desc">Ortadaki harfi kullanarak kelime türetin.</span></a>
 <a class="app-card" href="/game/tr/adam-asmaca/"><span class="app-head"><span class="app-ico" aria-hidden="true">🎯</span>Adam Asmaca</span><span class="app-desc">Altı yanlıştan önce gizli kelimeyi bulun.</span></a>
 <a class="app-card" href="/game/tr/harf-avi/"><span class="app-head"><span class="app-ico" aria-hidden="true">🔡</span>Harf Avı</span><span class="app-desc">Üç dakikada 4×4 tabloda kelime bulun.</span></a>

@@ -171,6 +171,7 @@ game_genre: "Puzzle"
 
 <script src="/assets/js/tool-i18n.js"></script>
 <script src="/assets/js/game-share.js"></script>
+<script src="/assets/js/game-end.js"></script>
 <script>
 (() => {
 "use strict";
@@ -179,6 +180,7 @@ const I18N = { tr: {}, en: {
   moves: "Moves", time: "Time", best: "Best", boardSize: "Board size",
   board: "Sliding puzzle board", newGame: "New Game",
   tileLabel: "{v}, row {r}, column {c}", inPlace: ", in place", notMovable: ", cannot move now",
+  solvedTitle: "Puzzle solved!", solvedIn: "{n} × {n} board, {moves} moves", bestTime: "Best time: {t}",
   won: "🎉 Solved in {moves} moves and {time}.", newBest: " New best!",
   share: "Share result", shareCopied: "Result copied. Paste it anywhere to share.", shareFailed: "The result could not be copied.",
   shareText: "🧩 Sliding Puzzle: solved in {moves} moves, {time}\n🔢 Board {n} × {n}\nCan you do it in fewer moves? {u}",
@@ -210,7 +212,7 @@ document.querySelectorAll("[data-i18n-attr]").forEach(el => el.dataset.i18nAttr.
 }));
 Object.assign(I18N.tr, {
   tileLabel: "{v}, satır {r}, sütun {c}", inPlace: ", yerinde", notMovable: ", şu an kaydırılamaz",
-  won: "🎉 Tebrikler! {moves} hamlede, {time} sürede çözdün.", newBest: " Yeni rekor!",
+  solvedTitle: "Bulmacayı çözdün!", solvedIn: "{n} × {n} tahta, {moves} hamle", bestTime: "Rekor süre: {t}", won: "🎉 Tebrikler! {moves} hamlede, {time} sürede çözdün.", newBest: " Yeni rekor!",
   share: "Sonucu paylaş", shareCopied: "Sonuç kopyalandı. Yapıştırıp paylaşabilirsin.", shareFailed: "Sonuç kopyalanamadı.",
   shareText: "🧩 Kaydırmalı Bulmaca: {moves} hamlede, {time} sürede çözdüm\n🔢 Tahta {n} × {n}\nSen kaç hamlede çözersin? {u}"
 });
@@ -413,9 +415,15 @@ function tryMove(idx) {
     wonEl.classList.add("is-visible");
     shareNote.textContent = "";
     shareBtn.hidden = false;
-    /* On a phone the board fills the screen; bring the message and buttons into view. */
-    const bottom = shareBtn.getBoundingClientRect().bottom;
-    if (bottom > window.innerHeight) window.scrollBy(0, bottom - window.innerHeight + 12);
+    GameEnd.open({
+      title: T("solvedTitle"),
+      score: wonMsg.time,
+      record,
+      lines: [T("solvedIn", { moves: wonMsg.moves, n: N }), record ? "" : T("bestTime", { t: fmt(b) })],
+      again: newGame,
+      share: resultText,
+      delay: 600
+    });
   }
 }
 
@@ -425,6 +433,7 @@ function renderWon() {
 }
 
 function newGame() {
+  GameEnd.close();
   won = false; moves = 0; wonMsg = null;
   movesEl.textContent = "0";
   wonEl.textContent = "";
@@ -452,9 +461,10 @@ window.addEventListener("keydown", e => {
 });
 
 document.getElementById("sp-new-btn").addEventListener("click", newGame);
+const resultText = () => T("shareText", { moves: wonMsg.moves, time: wonMsg.time, n: wonMsg.n, u: GameShare.link() });
 shareBtn.addEventListener("click", () => {
   if (!wonMsg) return;
-  GameShare.share(T("shareText", { moves: wonMsg.moves, time: wonMsg.time, n: wonMsg.n, u: GameShare.link() }),
+  GameShare.share(resultText(),
     shareNote, { copied: T("shareCopied"), failed: T("shareFailed") });
 });
 

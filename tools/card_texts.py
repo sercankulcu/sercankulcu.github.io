@@ -67,7 +67,7 @@ CARDS = {
     # word games
     '/game/tr/bes-harf/': ('Guess the five-letter Turkish word in six tries.', 'Beş harfli kelimeyi altı denemede bulun.'),
     '/game/tr/alti-harf/': ('Guess the six-letter Turkish word in six tries.', 'Altı harfli kelimeyi altı denemede bulun.'),
-    '/game/tr/bir-kelime/': ('Build Turkish words from seven letters in 30 s.', '30 saniyede yedi harften kelime türetin.'),
+    '/game/tr/bir-kelime/': ('Five 30-second rounds of Turkish word building.', '30 saniyelik beş turda kelime türetin.'),
     '/game/tr/kelime-petegi/': ('Make words that use the centre letter.', 'Ortadaki harfi kullanarak kelime türetin.'),
     '/game/tr/adam-asmaca/': ('Find the word before six misses.', 'Altı yanlıştan önce gizli kelimeyi bulun.'),
     '/game/tr/harf-avi/': ('Find Turkish words on a 4×4 grid in 3 minutes.', 'Üç dakikada 4×4 tabloda kelime bulun.'),
