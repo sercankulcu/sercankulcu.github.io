@@ -36,7 +36,7 @@ There is also a separate set of [WebGL studies](/art/webgl/) made with three.js,
   </a>
 
   <a class="art-card" href="/art/tea-garden/">
-    <img src="/images/art/tea-garden.webp" alt="An empty seaside tea garden in the rain with a striped awning, a brass samovar and tipped chairs, drawn in pixels" width="960" height="540">
+    <img src="/images/art/tea-garden.webp" alt="An empty seaside tea garden in the rain with a striped awning, a brass samovar, a glass of tea and tipped chairs, drawn in pixels" width="960" height="540">
     <span class="art-title">Tea Garden in the Rain</span>
     <span class="art-meta">An empty tea garden above the sea in the rain: a striped awning dripping over a brass samovar, tipped chairs, and an island fading into the haze · 44 colours · 48 s loop</span>
   </a>
@@ -48,13 +48,13 @@ There is also a separate set of [WebGL studies](/art/webgl/) made with three.js,
   </a>
 
   <a class="art-card" href="/art/beach-in-october/">
-    <img src="/images/art/beach-in-october.webp" alt="An empty Black Sea beach in October with folded umbrellas, a lifeguard tower and waves running up the sand, drawn in pixels" loading="lazy" width="960" height="540">
+    <img src="/images/art/beach-in-october.webp" alt="An empty Black Sea beach in October with an upturned boat, folded umbrellas, a lifeguard tower and waves running up the sand, drawn in pixels" loading="lazy" width="960" height="540">
     <span class="art-title">Beach in October</span>
     <span class="art-meta">An empty beach in October: folded umbrellas shivering in the wind, a lifeguard tower flying its red flag for no one, and waves that keep running up the sand · 46 colours · 48 s loop</span>
   </a>
 
   <a class="art-card" href="/art/winter-harbour/">
-    <img src="/images/art/winter-harbour.webp" alt="A small Black Sea fishing harbour at winter dusk with moored boats and a green harbour light, drawn in pixels" loading="lazy" width="960" height="540">
+    <img src="/images/art/winter-harbour.webp" alt="A small Black Sea fishing harbour at winter dusk with an open rowing boat, moored fishing boats, fish crates and a green harbour light, drawn in pixels" loading="lazy" width="960" height="540">
     <span class="art-title">Harbour in Winter</span>
     <span class="art-meta">A small Black Sea harbour at winter dusk: moored boats rocking on the swell, ropes slackening and tightening, and a green harbour light blinking through the sleet for no one · 45 colours · 48 s loop</span>
   </a>
@@ -72,7 +72,7 @@ There is also a separate set of [WebGL studies](/art/webgl/) made with three.js,
   </a>
 
   <a class="art-card" href="/art/into-the-sun/">
-    <img src="/images/art/into-the-sun.webp" alt="A straight road across a red desert at sunset seen from above, a lone motorcyclist riding toward the sun on the horizon with a long shadow behind, drawn in pixels" loading="lazy" width="960" height="540">
+    <img src="/images/art/into-the-sun.webp" alt="A straight road across a red desert at sunset seen from above, a motorcyclist seen from behind riding toward the sun on the horizon with a long shadow, drawn in pixels" loading="lazy" width="960" height="540">
     <span class="art-title">Into the Sun</span>
     <span class="art-meta">A desert road at sunset seen from a drone: a lone rider heading for a sun that sits on the horizon and never comes closer, a long shadow trailing back, heat trembling on the asphalt · 39 colours · 48 s loop</span>
   </a>
@@ -90,7 +90,7 @@ There is also a separate set of [WebGL studies](/art/webgl/) made with three.js,
   </a>
 
   <a class="art-card" href="/art/snowy-station/">
-    <img src="/images/art/snowy-station.webp" alt="An empty railway platform under falling snow, lit by sodium lamps, drawn in pixels" loading="lazy" width="960" height="540">
+    <img src="/images/art/snowy-station.webp" alt="An empty railway platform under falling snow with a bench, a blue name board and a lit waiting room, drawn in pixels" loading="lazy" width="960" height="540">
     <span class="art-title">Snowy Station</span>
     <span class="art-meta">An empty platform under snow: sodium lamps pooling on the drifts, a lit waiting-room window, and a headlight that never arrives · 40 colours · 48 s loop</span>
   </a>
@@ -108,7 +108,7 @@ There is also a separate set of [WebGL studies](/art/webgl/) made with three.js,
   </a>
 
   <a class="art-card" href="/art/night-lab/">
-    <img src="/images/art/night-lab.webp" alt="An empty engineering lab at night, lit by an oscilloscope and a rainy window, drawn in pixels" loading="lazy" width="960" height="540">
+    <img src="/images/art/night-lab.webp" alt="An empty engineering lab at night, with an oscilloscope, a breadboard full of jumper wires, a soldering iron in its stand and a rainy window, drawn in pixels" loading="lazy" width="960" height="540">
     <span class="art-title">Night Lab</span>
     <span class="art-meta">An empty lab after midnight: a live trace on the scope, rain on the glass, every light in the room coming from the instruments · 45 colours · 48 s loop</span>
   </a>
@@ -168,7 +168,7 @@ There is also a separate set of [WebGL studies](/art/webgl/) made with three.js,
   </a>
 
   <a class="art-card" href="/art/dialling/">
-    <img src="/images/art/dialling.webp" alt="An attic room on a summer night with an open window, a crescent moon, a modem with red lights and a CRT showing a dial-up connection, drawn in pixels" loading="lazy" width="960" height="540">
+    <img src="/images/art/dialling.webp" alt="An attic room on a summer night with an open window, a crescent moon, a push-button telephone, a modem with red lights and a CRT showing a dial-up connection, drawn in pixels" loading="lazy" width="960" height="540">
     <span class="art-title">Dialling, 1 AM</span>
     <span class="art-meta">An attic on a summer night: the modem dials, screeches, gets no answer and counts down to try again, while crickets sing through the open window · 45 colours · 48 s loop</span>
   </a>

@@ -366,7 +366,7 @@ excerpt: "A Black Sea beach out of season, drawn pixel by pixel in the browser: 
 
   /* Colour of the sea or the beach at a ground point seen along (dx, dy, dz), before fog. */
   function shadeGround(wx, wy, wz, dx, dy, dz, tt, shm, out) {
-    var sv = sunAt(wx, wy, wz) * (1 - shm * 0.7);
+    var sv = sunAt(wx, wy, wz) * (1 - shm * 0.6);
     var r, g, b, sp, q;
     if (wz > LAND_Z) {
       var ln = 0.8 + 0.4 * vn(wx * 0.5, wz * 0.5), ll = 0.55 + 0.3 * sv;
@@ -461,6 +461,7 @@ excerpt: "A Black Sea beach out of season, drawn pixel by pixel in the browser: 
       var wd = zz - (wm + 0.35 + 0.8 * (vn(wx * 0.6, 5.5) - 0.5));
       if (wd > -0.1 && wd < 0.1 && vn(wx * 8.3, wz * 8.3) > 0.52) { sr *= 0.62; sg *= 0.58; sb *= 0.5; }
       var lr = AMB[0] + SUNL[0] * 0.34 * sv, lg = AMB[1] + SUNL[1] * 0.34 * sv, lb = AMB[2] + SUNL[2] * 0.34 * sv;
+      if (shm > 0) { lr *= 1 + 0.10 * shm; lb *= 1 - 0.16 * shm; }
       r = sr * tex * lr; g = sg * tex * lg; b = sb * tex * lb;
       if (zz < wm) {
         var w = (wm - zz) * 1.25; if (w > 1) w = 1;
@@ -846,7 +847,8 @@ excerpt: "A Black Sea beach out of season, drawn pixel by pixel in the browser: 
 
   var STX = 12.3, STZ = 5.1;
   /* An upturned fishing boat hauled up for the winter: antifouling red on the bottom, white topsides, a blue sheer strake on the sand. */
-  var BOATA = 0.55, HULL = [206, 200, 184], KEEL = [150, 64, 50], STRAKE = [62, 104, 150];
+  var BOATA = 0.55 + Math.PI, HULL = [206, 200, 184], KEEL = [150, 64, 50], STRAKE = [62, 104, 150];
+  var SHQ = [];
   function boat() {
     var cx = STX, cz = STZ, gy = BS * cz, L = 1.95, B = 0.80, D = 0.66, NS = 9, NT = 8, i, k;
     var ca = Math.cos(BOATA), sa = Math.sin(BOATA);
@@ -878,8 +880,12 @@ excerpt: "A Black Sea beach out of season, drawn pixel by pixel in the browser: 
       Q(cx - L * ca, gy + 0.03, cz - L * sa, P0[0], P0[1], P0[2], P1[0], P1[1], P1[2], cx - L * ca, gy + 0.03, cz - L * sa, [128, 96, 68], -ca, 0.1, -sa, 0);
     }
     beam(cx - (L + 0.02) * ca, gy + D * 0.94 + 0.04, cz - (L + 0.02) * sa, cx + L * 0.98 * ca, gy + D + 0.14, cz + L * 0.98 * sa, 0.07, [120, 60, 46], 0);
-    var ex = L * 0.6 * Math.abs(ca) + B * 0.5 * Math.abs(sa), ez = L * 0.6 * Math.abs(sa) + B * 0.5 * Math.abs(ca);
-    SHB.push([cx - ex, gy, cz - ez, cx + ex, gy + D * 0.9, cz + ez]);
+    /* the hull's own outline casts the shadow, slice by slice */
+    for (i = 0; i < NS; i++) for (k = 0; k < 4; k++) {
+      var c0 = -1 + 2 * i / NS, c1 = Math.min(0.999, -1 + 2 * (i + 1) / NS), h0 = k / 4 * Math.PI, h1 = (k + 1) / 4 * Math.PI;
+      pt(c0, h0, P0); pt(c1, h0, P1); pt(c1, h1, P2); pt(c0, h1, P3);
+      SHQ.push([P0[0], P0[1], P0[2], P1[0], P1[1], P1[2], P2[0], P2[1], P2[2], P3[0], P3[1], P3[2]]);
+    }
   }
 
   function loungerStack(cx, cz, n) {
@@ -943,6 +949,7 @@ excerpt: "A Black Sea beach out of season, drawn pixel by pixel in the browser: 
     maskPoly(_sp, 4);
   }
   function drawShadows() {
+    for (var j = 0; j < SHQ.length; j++) shadowQuad(SHQ[j]);
     for (var i = 0; i < SHB.length; i++) {
       var b = SHB[i], x0 = b[0], y0 = b[1], z0 = b[2], x1 = b[3], y1 = b[4], z1 = b[5];
       shadowQuad([x0, y1, z0, x1, y1, z0, x1, y1, z1, x0, y1, z1]);

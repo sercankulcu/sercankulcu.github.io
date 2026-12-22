@@ -304,8 +304,8 @@ excerpt: "A straight desert road at sunset, drawn pixel by pixel in the browser:
     return (h2(ix, z0) * (1 - fx) + h2(ix + 1, z0) * fx) * (1 - fz) + (h2(ix, z1) * (1 - fx) + h2(ix + 1, z1) * fx) * fz;
   }
 
-  /* ---------- camera: a drone 10 m up, following the rider down a straight road ---------- */
-  var HY = 64, FOC = 220, CAMH = 10, CX = 160;
+  /* ---------- camera: a drone 5 m up, following the rider down a straight road ---------- */
+  var HY = 64, FOC = 220, CAMH = 5.4, CX = 160;
   var SPEED = 24, LOOP_M = SPEED * DURATION;
   var SUN = [160, HY - 3.5];
 
@@ -338,7 +338,7 @@ excerpt: "A straight desert road at sunset, drawn pixel by pixel in the browser:
   for (var k = 0; k < 9; k++) STRATA.push({ x: h2(k, 1) * W, y: 26 + h2(k, 2) * 30, w: 30 + h2(k, 3) * 70, th: 1 + Math.floor(h2(k, 4) * 2), sp: 1 + (k % 2) });
   function strata(u) {
     for (var k = 0; k < STRATA.length; k++) {
-      var S = STRATA[k], x0 = ((S.x + u * W * S.sp) % (W + 120)) - 60;
+      var S = STRATA[k], x0 = ((S.x + u * (W + 120) * S.sp) % (W + 120)) - 110;
       for (var x = Math.floor(x0); x < x0 + S.w; x++) {
         var e = Math.min(1, (x - x0) / 12, (x0 + S.w - x) / 12);
         var thick = S.th + (h2(Math.floor(x / 5), k) > 0.6 ? 1 : 0);
@@ -358,7 +358,7 @@ excerpt: "A straight desert road at sunset, drawn pixel by pixel in the browser:
       var dyp = y + 0.5 - HY, z = FOC * CAMH / dyp, pw = z / FOC, rowZ = z * z / (FOC * CAMH);
       var haze = 1 - Math.exp(-z / 150), far = sstep(50, 170, z);
       var hz = mix(HAZE0, HAZE1, Math.exp(-dyp / 3));
-      var wz = z + camZ, rowK = Math.exp(-z / 110);
+      var wz = z + camZ, rowK = Math.exp(-z / 110), e26 = Math.exp(-dyp / 26), e60 = 0.35 * Math.exp(-dyp / 60), w1 = 1 / (3 + dyp * 0.35), w2 = 1 / (8 + dyp * 1.2);
       for (var x = 0; x < W; x++) {
         var sxo = x + 0.5 - CX, wx = sxo * pw + camX, ax = Math.abs(wx), c;
         var n = vn(wx / 5, wz / 6, LOOP_M / 6) * 0.6 + (z < 120 ? vn(wx / 1.4, wz / 1.5, LOOP_M / 1.5) * 0.4 : 0.2);
@@ -366,16 +366,16 @@ excerpt: "A straight desert road at sunset, drawn pixel by pixel in the browser:
         if (ax < 4.6) {
           var g = 0.85 + 0.3 * n;
           c = ax < 3.9 ? [ASPH[0] * g, ASPH[1] * g, ASPH[2] * g] : [SHOULDER[0] * g, SHOULDER[1] * g, SHOULDER[2] * g];
-          if (ax < 3.9 && vn(wx * 0.8 + 11, wz / 3, LOOP_M / 3) > 0.78) c = mix(c, TAR, 0.6);
+          if (ax < 3.9 && vn(wx * 0.8 + 11, wz / 3, LOOP_M / 3) > 0.78) c = mix(c, TAR, 0.18);
           var edge = cover(ax - pw / 2, ax + pw / 2, 3.62, 3.78) / pw;
           var dash = frac(wz / 12) < 0.34 ? 1 : 0;
           dash = dash + (0.34 - dash) * sstep(1.5, 8, rowZ);
           var mid = cover(wx - pw / 2, wx + pw / 2, -0.07, 0.07) / pw * dash;
           c = mix(c, LINE, Math.min(1, edge * 0.9 + mid * 0.85));
-          var glare = Math.exp(-Math.pow(sxo / (3 + dyp * 0.35), 2)) * Math.exp(-dyp / 26);
-          c = [c[0] + 230 * glare, c[1] + 120 * glare, c[2] + 40 * glare];
-          var sheen = Math.exp(-Math.pow(sxo / (8 + dyp * 1.2), 2)) * 0.35 * Math.exp(-dyp / 60);
-          c = [c[0] + 120 * sheen, c[1] + 50 * sheen, c[2] + 10 * sheen];
+          var glare = Math.abs(sxo * w1) > 2.6 ? 0 : Math.exp(-sxo * w1 * sxo * w1) * e26;
+          c[0] += 230 * glare; c[1] += 120 * glare; c[2] += 40 * glare;
+          var sheen = Math.abs(sxo * w2) > 2.6 ? 0 : Math.exp(-sxo * w2 * sxo * w2) * e60;
+          c[0] += 120 * sheen; c[1] += 50 * sheen; c[2] += 10 * sheen;
         } else {
           c = mix(SAND0, SAND1, n);
           if (ax < 5.8) c = mix(c, GRAVEL, 0.5 * (1 - sstep(4.6, 5.8, ax)));
@@ -413,13 +413,13 @@ excerpt: "A straight desert road at sunset, drawn pixel by pixel in the browser:
   }
 
   /* ---------- the rider: dark against the sun, rimmed in gold, a shadow running back to us ---------- */
-  var RZ = 33;
+  var RZ = 14;
   function rider(u, t, camX) {
     var rx = 1.7 + 0.22 * Math.sin(u * TAU * 3) + 0.1 * Math.sin(u * TAU * 7 + 1);
     var lean = -0.22 * Math.cos(u * TAU * 3) * 0.5;
     var s = FOC / RZ, sx = CX + (rx - camX) * s, sy = HY + FOC * CAMH / RZ;
     /* long shadow toward the camera, the sun right ahead and only a few degrees up */
-    var zEnd = 15, half = 0.32;
+    var zEnd = 8, half = 0.42;
     function gp(wx, wz) { return [CX + (wx - camX) * FOC / wz, HY + FOC * CAMH / wz]; }
     var p0 = gp(rx - half, RZ), p1 = gp(rx + half, RZ), p2 = gp(rx + half * 0.7, zEnd), p3 = gp(rx - half * 0.7, zEnd);
     var steps = 12;
@@ -428,22 +428,33 @@ excerpt: "A straight desert road at sunset, drawn pixel by pixel in the browser:
       var q0 = gp(rx - wa, a), q1 = gp(rx + wa, a), q2 = gp(rx + wb, b), q3 = gp(rx - wb, b);
       poly([q0, q1, q2, q3], hex("#0e0806"), 0.62 * (1 - 0.5 * k / steps));
     }
-    function P(dx, dy) { var c = Math.cos(lean), sn = Math.sin(lean); return [sx + dx * c - dy * sn, sy + dx * sn + dy * c]; }
-    var DARK = hex("#120806"), DK2 = hex("#1e100a");
-    poly([P(-0.6, 0), P(0.6, 0), P(0.6, -3.2), P(-0.6, -3.2)], DARK);
-    poly([P(-1.7, -2.6), P(1.7, -2.6), P(1.4, -4.4), P(-1.4, -4.4)], DK2);
-    poly([P(-1.5, -4.2), P(1.5, -4.2), P(1.25, -8.2), P(-1.25, -8.2)], DARK);
-    poly([P(-1.25, -7.6), P(-2.6, -6.2), P(-2.3, -5.8), P(-1.1, -6.8)], DARK);
-    poly([P(1.25, -7.6), P(2.6, -6.2), P(2.3, -5.8), P(1.1, -6.8)], DARK);
-    var hd = P(0, -9.4); disc(hd[0], hd[1], 1.35, DARK);
-    var r1 = P(0, -10.1); disc(r1[0], r1[1], 1.0, RIM, 0.55);
-    poly([P(-1.25, -8.2), P(1.25, -8.2), P(1.15, -7.6), P(-1.15, -7.6)], RIM, 0.45);
-    poly([P(-2.6, -6.2), P(-2.2, -6.5), P(-2.0, -6.2), P(-2.3, -5.9)], RIM, 0.5);
-    poly([P(2.6, -6.2), P(2.2, -6.5), P(2.0, -6.2), P(2.3, -5.9)], RIM, 0.5);
-    var tl = P(0, -3.6), tx = Math.floor(tl[0]), ty = Math.floor(tl[1]);
-    blend(tx, ty, hex("#ff3a20"), 0.9);
-    addc(tx, ty, [255, 40, 20], 0.5); addc(tx - 1, ty, [255, 40, 20], 0.15); addc(tx + 1, ty, [255, 40, 20], 0.15);
-    var ex = P(0.9, -1.2); blend(Math.floor(ex[0]), Math.floor(ex[1]), hex("#6a5a50"), 0.6);
+    /* drawn from behind, in units of a 24-unit tall rider: tyre, panniers, tail light, boots, jacket, arms on the bars, helmet */
+    var g = s * 1.95 / 24, cl = Math.cos(lean), sl = Math.sin(lean);
+    function P(dx, dy) { dx *= g; dy *= g; return [sx + dx * cl - dy * sl, sy + dx * sl + dy * cl]; }
+    function shape(list, c, a) { poly(list.map(function (q) { return P(q[0], q[1]); }), c, a); }
+    function both(list, c, a) { shape(list, c, a); shape(list.map(function (q) { return [-q[0], q[1]]; }), c, a); }
+    var DARK = hex("#120806"), DK2 = hex("#2a160c"), DK3 = hex("#4a2a18"), GLOW = hex("#ffa040"), HOT = hex("#ffd070");
+    shape([[-1.5, 0.3], [1.5, 0.3], [1.7, -1], [1.7, -8], [-1.7, -8], [-1.7, -1]], DARK);
+    shape([[-0.5, 0], [0.5, 0], [0.5, -6], [-0.5, -6]], DK2);
+    both([[1.8, -3.2], [5.6, -3.4], [5.9, -8.6], [1.8, -8.8]], DK2);
+    both([[5.0, -3.6], [5.6, -3.4], [5.9, -8.6], [5.2, -8.6]], GLOW, 0.55);
+    both([[1.9, -8.0], [5.8, -7.9], [5.9, -8.7], [1.8, -8.9]], GLOW, 0.6);
+    shape([[-2.4, -7.6], [2.4, -7.6], [2.2, -10.4], [-2.2, -10.4]], DARK);
+    both([[2.2, -10.6], [4.6, -8.8], [4.9, -10.4], [2.6, -12.2]], DARK);
+    shape([[-3.0, -10.0], [3.0, -10.0], [3.9, -17.6], [2.4, -19.0], [-2.4, -19.0], [-3.9, -17.6]], DK2);
+    shape([[-1.9, -10.4], [1.9, -10.4], [2.3, -17.4], [-2.3, -17.4]], DK3, 0.7);
+    both([[3.5, -18.0], [7.2, -14.6], [6.6, -12.8], [3.1, -15.2]], DK2);
+    both([[3.4, -18.2], [7.3, -14.8], [7.1, -13.9], [3.3, -17.2]], GLOW, 0.75);
+    both([[6.0, -13.4], [9.0, -13.9], [9.0, -12.9], [6.2, -12.5]], DARK);
+    both([[8.2, -16.6], [10.0, -16.6], [10.0, -14.9], [8.2, -14.9]], DARK);
+    both([[8.4, -16.8], [10.1, -16.8], [10.1, -16.0], [8.4, -16.0]], HOT, 0.8);
+    both([[2.0, -19.2], [3.9, -17.8], [3.7, -17.0], [1.9, -18.3]], GLOW, 0.8);
+    var hd = P(0, -21.4); disc(hd[0], hd[1], 2.9 * g, DARK);
+    for (var ha = 0; ha <= 10; ha++) { var hh = Math.PI * (1.08 + 0.84 * ha / 10), hp = P(Math.cos(hh) * 2.7, -21.4 + Math.sin(hh) * 2.7); disc(hp[0], hp[1], 0.42 * g, HOT, 0.42); }
+    var tl = P(0, -9.0);
+    shape([[-1.7, -8.4], [1.7, -8.4], [1.7, -9.7], [-1.7, -9.7]], hex("#ff3a20"));
+    for (var gy = -3; gy <= 3; gy++) for (var gx = -4; gx <= 4; gx++) addc(Math.floor(tl[0]) + gx, Math.floor(tl[1]) + gy, [255, 40, 20], 0.32 * Math.max(0, 1 - Math.sqrt(gx * gx + gy * gy) / 4.2));
+    shape([[-1.4, -5.6], [1.4, -5.6], [1.4, -7.2], [-1.4, -7.2]], hex("#b0a090"), 0.8);
   }
 
   /* the air above the asphalt trembles near the horizon */

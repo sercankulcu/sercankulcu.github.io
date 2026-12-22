@@ -200,7 +200,7 @@ excerpt: "An empty engineering lab after midnight, drawn pixel by pixel in the b
   </div>
 
   <div role="button" class="lab-screen" id="lab-screen" tabindex="0" aria-label="Play or pause the scene">
-    <canvas id="lab-stage" width="1280" height="720" aria-label="An empty engineering lab at night: a live wave on the oscilloscope screen, a breadboard, a smoking soldering iron, rain on the window"></canvas>
+    <canvas id="lab-stage" width="1280" height="720" aria-label="An empty engineering lab at night: a live wave on the oscilloscope screen, a breadboard with jumper wires, a microcontroller board, a soldering iron smoking in its stand, a coffee mug, rain on the window"></canvas>
   </div>
 
   <div class="lab-bar">
@@ -465,7 +465,7 @@ excerpt: "An empty engineering lab after midnight, drawn pixel by pixel in the b
   var LAMPS = [];
 
   function litAt(base, nx, ny, nz, cx, cy, cz, jit) {
-    var amb = 0.27 + (jit || 0);
+    var amb = 0.36 + (jit || 0);
     var r = base[0] * amb * 0.56, g = base[1] * amb * 0.74, b = base[2] * amb * 1.00;
     for (var i = 0; i < LAMPS.length; i++) {
       var L = LAMPS[i];
@@ -513,9 +513,30 @@ excerpt: "An empty engineering lab after midnight, drawn pixel by pixel in the b
     m.quad(x0, y1, z0, x1, y1, z0, x1, y1, z1, x0, y1, z1, col[0] * 0.8, col[1] * 0.8, col[2] * 0.8);
   }
 
+  /* A round bar bent along a list of points: jumper wires, the spring stand, the iron, a cup handle. */
+  function tube(m, pts, rad, base, jit, sides) {
+    var N = sides || 5, prev = null, i, k;
+    for (i = 0; i < pts.length; i++) {
+      var a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)];
+      var tx = b[0] - a[0], ty = b[1] - a[1], tz = b[2] - a[2], l = hyp3(tx, ty, tz) || 1; tx /= l; ty /= l; tz /= l;
+      var ux = Math.abs(ty) < 0.9 ? -tz : 0, uy = Math.abs(ty) < 0.9 ? 0 : tz, uz = Math.abs(ty) < 0.9 ? tx : -ty; l = hyp3(ux, uy, uz) || 1; ux /= l; uy /= l; uz /= l;
+      var vx = ty * uz - tz * uy, vy = tz * ux - tx * uz, vz = tx * uy - ty * ux, ring = [];
+      for (k = 0; k < N; k++) {
+        var c = Math.cos(k / N * TAU), s = Math.sin(k / N * TAU), nx = ux * c + vx * s, ny = uy * c + vy * s, nz = uz * c + vz * s;
+        var X = pts[i][0] + nx * rad, Y = pts[i][1] + ny * rad, Z = pts[i][2] + nz * rad;
+        ring.push([X, Y, Z, litAt(base, nx, ny, nz, X, Y, Z, jit)]);
+      }
+      if (prev) for (k = 0; k < N; k++) {
+        var p = prev[k], q = prev[(k + 1) % N], r = ring[(k + 1) % N], o = ring[k];
+        m.quadG(p[0], p[1], p[2], q[0], q[1], q[2], r[0], r[1], r[2], o[0], o[1], o[2], p[3], q[3], r[3], o[3]);
+      }
+      prev = ring;
+    }
+  }
+
   /* Octagonal mug: outer wall, dark coffee disc inside the rim, and a handle. */
   function mug(m, cx, cz, rad, hgt, base) {
-    var N = 8, y0 = BENCH, y1 = BENCH + hgt, i;
+    var N = 14, y0 = BENCH, y1 = BENCH + hgt, i;
     for (i = 0; i < N; i++) {
       var a0 = (i / N) * TAU, a1 = ((i + 1) / N) * TAU, am = (a0 + a1) / 2;
       var nx = Math.sin(am), nz = Math.cos(am);
@@ -528,9 +549,12 @@ excerpt: "An empty engineering lab after midnight, drawn pixel by pixel in the b
       m.quad(cx, y1 - 0.012, cz, cx + Math.sin(a0) * rad * 0.9, y1 - 0.012, cz + Math.cos(a0) * rad * 0.9,
              cx + Math.sin(a1) * rad * 0.9, y1 - 0.012, cz + Math.cos(a1) * rad * 0.9, cx, y1 - 0.012, cz, t[0], t[1], t[2]);
     }
-    block(m, cx + rad * 0.9, BENCH + hgt * 0.25, cz - 0.008, cx + rad * 1.55, BENCH + hgt * 0.78, cz + 0.008, base, -0.02);
+    var ear = [];
+    for (i = 0; i <= 8; i++) { var e = -Math.PI / 2 + i / 8 * Math.PI; ear.push([cx + rad * (0.92 + 0.72 * Math.cos(e)), BENCH + hgt * (0.52 + 0.30 * Math.sin(e)), cz]); }
+    tube(m, ear, 0.0085, base, 0.04);
   }
 
+  var IRON_T = [0.875, 0.985, -0.53];
   var SCOPE_X = -0.44, SCOPE_Z = -0.86;
   var SCR_X0 = SCOPE_X - 0.155, SCR_X1 = SCOPE_X + 0.075;
   var SCR_Y0 = BENCH + 0.075, SCR_Y1 = BENCH + 0.235;
@@ -542,8 +566,8 @@ excerpt: "An empty engineering lab after midnight, drawn pixel by pixel in the b
     LAMPS.push([SCOPE_X - 0.04, BENCH + 0.155, SCR_Z + 0.02, 1.15, GREEN_C]);
     LAMPS.push([-1.18, BENCH + 0.105, -0.66, 0.70, AMBER_C]);
     LAMPS.push([1.28, 1.64, BACK_Z + 0.04, 3.40, COLD_C]);
-    LAMPS.push([0.30, BENCH + 0.035, -0.32, 0.26, RED_C]);
-    LAMPS.push([0.86, BENCH + 0.10, -0.50, 0.42, [1.0, 0.42, 0.14]]);
+    LAMPS.push([0.424, BENCH + 0.075, -0.27, 0.22, RED_C]);
+    LAMPS.push([0.70, BENCH + 0.12, -0.70, 0.55, AMBER_C]);
     /* Street light coming in through the window: weak but wide. */
     LAMPS.push([1.35, 1.62, BACK_Z + 0.55, 0.95, COLD_C, 0.45]);
     /* Screen light thrown back off the bench and up the wall behind the scope. */
@@ -586,27 +610,67 @@ excerpt: "An empty engineering lab after midnight, drawn pixel by pixel in the b
       block(m, -1.33 + i * 0.11, BENCH + 0.03, -0.535, -1.27 + i * 0.11, BENCH + 0.062, -0.515, PLASTIC, 0.02);
     }
 
-    block(m, 0.10, BENCH, -0.44, 0.52, BENCH + 0.022, -0.20, PLASTIC, 0.01);
-    block(m, 0.20, BENCH + 0.022, -0.40, 0.42, BENCH + 0.030, -0.24, [60, 64, 66], 0.0);
-    for (i = 0; i < 6; i++) {
-      var wx = 0.14 + i * 0.062;
-      var wc3 = [[210, 60, 50], [230, 200, 60], [60, 130, 220], [230, 230, 220], [70, 180, 90], [200, 120, 40]][i];
-      block(m, wx, BENCH + 0.024, -0.40 + (i % 3) * 0.05, wx + 0.012, BENCH + 0.040 + hash(i) * 0.03, -0.26 + (i % 2) * 0.04, wc3, 0.10);
+    /* The breadboard: power rails, a groove, rows of holes, a chip astride the groove, a red LED and arcs of jumper wire. */
+    var BT = BENCH + 0.024;
+    block(m, 0.10, BENCH, -0.46, 0.54, BT, -0.18, [222, 220, 210], 0.05);
+    [[-0.445, [220, 60, 50]], [-0.415, [70, 120, 220]], [-0.225, [220, 60, 50]], [-0.195, [70, 120, 220]]].forEach(function (R) {
+      block(m, 0.115, BT, R[0] - 0.004, 0.525, BT + 0.002, R[0] + 0.004, R[1], 0.12);
+    });
+    block(m, 0.115, BT, -0.326, 0.525, BT + 0.002, -0.314, [60, 62, 60], 0);
+    for (i = 0; i < 20; i++) for (var hr = 0; hr < 4; hr++) {
+      var hz = [-0.385, -0.355, -0.285, -0.255][hr], hx = 0.125 + i * 0.0205;
+      block(m, hx, BT, hz - 0.006, hx + 0.008, BT + 0.001, hz + 0.006, [96, 96, 90], 0);
     }
-    emit(m, 0.285, BENCH + 0.032, -0.325, 0.305, BENCH + 0.046, -0.315, [236, 70, 56]);
-    block(m, 0.56, BENCH, -0.40, 0.74, BENCH + 0.012, -0.22, PCB, 0.02);
+    block(m, 0.23, BT + 0.006, -0.350, 0.33, BT + 0.034, -0.290, [30, 32, 34], 0.02);
+    for (i = 0; i < 6; i++) block(m, 0.236 + i * 0.016, BT, -0.290, 0.243 + i * 0.016, BT + 0.02, -0.282, [200, 204, 206], 0.12);
+    emit(m, 0.412, BT + 0.014, -0.300, 0.436, BT + 0.044, -0.276, [246, 74, 58]);
+    [[0.14, -0.445, 0.25, -0.37, 0.075, [226, 62, 50]], [0.17, -0.225, 0.29, -0.262, 0.055, [240, 206, 60]],
+     [0.34, -0.37, 0.50, -0.445, 0.085, [80, 146, 236]], [0.36, -0.26, 0.42, -0.268, 0.030, [80, 196, 104]],
+     [0.44, -0.27, 0.62, -0.31, 0.080, [236, 140, 50]], [0.47, -0.225, 0.60, -0.26, 0.055, [236, 236, 226]]].forEach(function (J) {
+      var pts = [];
+      for (var q = 0; q <= 8; q++) { var k = q / 8; pts.push([J[0] + (J[2] - J[0]) * k, BT + Math.sin(k * Math.PI) * J[4], J[1] + (J[3] - J[1]) * k]); }
+      tube(m, pts, 0.0048, J[5], 0.16);
+    });
 
-    block(m, 0.80, BENCH, -0.62, 0.94, BENCH + 0.05, -0.40, METAL_D, 0.0);
-    block(m, 0.84, BENCH + 0.05, -0.58, 0.90, BENCH + 0.10, -0.44, METAL, 0.02);
-    block(m, 0.855, BENCH + 0.10, -0.54, 0.885, BENCH + 0.155, -0.50, [150, 120, 96], 0.05);
-    emit(m, 0.858, BENCH + 0.150, -0.525, 0.882, BENCH + 0.166, -0.515, [236, 128, 48]);
+    /* A microcontroller board beside it: blue-green board, silver USB socket, black chip and header strips. */
+    var KT = BENCH + 0.014;
+    block(m, 0.59, BENCH, -0.42, 0.80, KT, -0.24, [40, 132, 124], 0.10);
+    block(m, 0.575, KT, -0.365, 0.625, KT + 0.026, -0.315, [206, 212, 214], 0.14);
+    block(m, 0.655, KT, -0.345, 0.755, KT + 0.012, -0.300, [26, 28, 30], 0.02);
+    block(m, 0.635, KT, -0.415, 0.79, KT + 0.022, -0.400, [26, 28, 30], 0.03);
+    block(m, 0.635, KT, -0.262, 0.79, KT + 0.022, -0.247, [26, 28, 30], 0.03);
+    emit(m, 0.770, KT, -0.330, 0.780, KT + 0.008, -0.320, [90, 230, 120]);
+
+    /* The soldering station: a box with an amber read-out and a knob, and the iron resting in its spring stand, tip glowing. */
+    block(m, 0.62, BENCH, -0.98, 0.86, BENCH + 0.13, -0.80, [64, 88, 122], 0.06);
+    block(m, 0.632, BENCH + 0.012, -0.80, 0.848, BENCH + 0.118, -0.797, [30, 34, 40], 0.02);
+    emit(m, 0.65, BENCH + 0.062, -0.799, 0.752, BENCH + 0.104, -0.793, [250, 160, 54]);
+    block(m, 0.782, BENCH + 0.050, -0.80, 0.826, BENCH + 0.094, -0.775, [214, 214, 206], 0.12);
+    block(m, 0.84, BENCH, -0.62, 1.16, BENCH + 0.018, -0.44, [70, 76, 82], 0.04);
+    block(m, 0.855, BENCH + 0.018, -0.60, 0.93, BENCH + 0.040, -0.46, [232, 200, 70], 0.10);
+    var ax0 = [IRON_T[0], IRON_T[1], IRON_T[2]], ax1 = [1.17, BENCH + 0.235, -0.53];
+    function along(k) { return [ax0[0] + (ax1[0] - ax0[0]) * k, ax0[1] + (ax1[1] - ax0[1]) * k, ax0[2] + (ax1[2] - ax0[2]) * k]; }
+    tube(m, [along(0.06), along(0.5)], 0.007, [206, 210, 212], 0.14);
+    tube(m, [along(0.48), along(0.56)], 0.020, [40, 44, 48], 0.04);
+    tube(m, [along(0.56), along(1)], 0.017, [70, 130, 214], 0.16);
+    var coil = [], cl = hyp2(ax1[0] - ax0[0], ax1[1] - ax0[1]), ux = -(ax1[1] - ax0[1]) / cl, uy = (ax1[0] - ax0[0]) / cl;
+    for (i = 0; i <= 60; i++) {
+      var ck = i / 60, cp = along(0.16 + ck * 0.32), ca = ck * TAU * 5, cr = 0.020 + 0.014 * ck;
+      coil.push([cp[0] + ux * Math.cos(ca) * cr, cp[1] + uy * Math.cos(ca) * cr, cp[2] + Math.sin(ca) * cr]);
+    }
+    tube(m, coil, 0.0042, [214, 218, 220], 0.14, 4);
+    tube(m, [[1.04, BENCH + 0.018, -0.53], along(0.44)], 0.007, [160, 166, 170], 0.08);
+    var cab = [];
+    for (i = 0; i <= 12; i++) { var bk = i / 12, bb = 1 - bk; cab.push([bb * bb * bb * ax1[0] + 3 * bb * bb * bk * 1.32 + 3 * bb * bk * bk * 1.15 + bk * bk * bk * 0.86, Math.max(BENCH + 0.008, bb * bb * bb * ax1[1] + 3 * bb * bb * bk * (BENCH + 0.30) + 3 * bb * bk * bk * (BENCH - 0.06) + bk * bk * bk * (BENCH + 0.04)), bb * bb * bb * ax1[2] + 3 * bb * bb * bk * -0.55 + 3 * bb * bk * bk * -0.80 + bk * bk * bk * -0.88]); }
+    tube(m, cab, 0.006, [36, 40, 44], 0.05);
+    emit(m, IRON_T[0] - 0.006, IRON_T[1] - 0.004, IRON_T[2] - 0.004, IRON_T[0] + 0.012, IRON_T[1] + 0.010, IRON_T[2] + 0.004, [255, 150, 60]);
 
     block(m, 1.16, BENCH, -0.34, 1.40, BENCH + 0.06, -0.10, [56, 62, 64], 0.01);
     emit(m, 1.20, BENCH + 0.045, -0.115, 1.36, BENCH + 0.058, -0.10, [120, 190, 140]);
 
     block(m, 1.62, BENCH, -0.30, 1.78, BENCH + 0.11, -0.14, PLASTIC, 0.0);
     block(m, -2.05, BENCH, -0.46, -1.80, BENCH + 0.14, -0.20, [70, 74, 72], 0.01);
-    mug(m, 0.04, -0.08, 0.052, 0.098, [162, 158, 150]);
+    mug(m, 0.04, -0.08, 0.052, 0.098, [226, 222, 212]);
 
     /* Wall shelf above the bench, carrying the instruments that are not in use tonight. */
     var SH = 1.38, SZ = BACK_Z + 0.30;
@@ -820,10 +884,10 @@ excerpt: "An empty engineering lab after midnight, drawn pixel by pixel in the b
       var h1 = hash(i * 7 + 1), h2 = hash(i * 11 + 2);
       var cyc = 1 + (i % 2);
       var k = frac(h1 + u * cyc);
-      var yy = BENCH + 0.165 + k * 0.52;
+      var yy = IRON_T[1] + 0.012 + k * 0.52;
       var drift = Math.sin(k * 5.5 + h1 * 6.3 + u * TAU * 2) * (0.020 + k * 0.070);
-      var wx = 0.870 + drift;
-      var wz = -0.518 + Math.cos(k * 4.2 + h2 * 6.3) * (0.008 + k * 0.035);
+      var wx = IRON_T[0] + drift;
+      var wz = IRON_T[2] + Math.cos(k * 4.2 + h2 * 6.3) * (0.008 + k * 0.035);
       var a = (1 - k) * (1 - k) * 0.30 * (0.6 + h2 * 0.6);
       stamp(wx, yy, wz, 150, 160, 158, a);
     }
@@ -861,11 +925,12 @@ excerpt: "An empty engineering lab after midnight, drawn pixel by pixel in the b
     glow(SCOPE_X + 0.18, BENCH + 0.035, SCR_Z + 0.18, 0.42, 0.08, 48, 150, 86);
     glow(SCOPE_X - 0.22, BENCH + 0.025, SCR_Z - 0.08, 0.30, 0.07, 42, 132, 76);
     glow(1.35, 1.72, WIN_Z, 0.70, 0.10, 70, 100, 150);
-    glow(0.870, BENCH + 0.158, -0.518, 0.05, 0.22, 240, 130, 50);
+    glow(IRON_T[0], IRON_T[1], IRON_T[2], 0.07, 0.34, 240, 130, 50);
+    glow(0.70, BENCH + 0.083, -0.79, 0.09, 0.18, 230, 140, 50);
     glow(-0.835, 1.505, BACK_Z + 0.27, 0.10, 0.20, 230, 140, 50);
 
     var blink = Math.sin(u * TAU * 24) > 0.2 ? 1 : 0.25;
-    glow(0.295, BENCH + 0.039, -0.320, 0.035, 0.26 * blink, 240, 70, 60);
+    glow(0.424, BENCH + 0.055, -0.285, 0.045, 0.26 * blink, 240, 70, 60);
   }
 
   var PRINT = { vig: 0.18, grain: 0.045, grainOff: 0.36, dither: 0.58 };
@@ -877,12 +942,13 @@ excerpt: "An empty engineering lab after midnight, drawn pixel by pixel in the b
     A.shadow(px, zbuf, W, H, CAM, SCOPE_X, BENCH, SCOPE_Z, 0.27, 0.22, 0.55);
     A.shadow(px, zbuf, W, H, CAM, -1.18, BENCH, -0.66, 0.24, 0.19, 0.50);
     A.shadow(px, zbuf, W, H, CAM, 0.31, BENCH, -0.32, 0.26, 0.16, 0.30);
-    A.shadow(px, zbuf, W, H, CAM, 0.87, BENCH, -0.51, 0.11, 0.15, 0.45);
+    A.shadow(px, zbuf, W, H, CAM, 1.00, BENCH, -0.53, 0.19, 0.12, 0.45);
+    A.shadow(px, zbuf, W, H, CAM, 0.74, BENCH, -0.89, 0.16, 0.13, 0.50);
     A.shadow(px, zbuf, W, H, CAM, 1.28, BENCH, -0.22, 0.16, 0.16, 0.45);
     A.shadow(px, zbuf, W, H, CAM, 1.70, BENCH, -0.22, 0.11, 0.11, 0.45);
     A.shadow(px, zbuf, W, H, CAM, -1.92, BENCH, -0.33, 0.16, 0.16, 0.45);
     A.shadow(px, zbuf, W, H, CAM, 0.05, BENCH, -0.08, 0.08, 0.08, 0.55);
-    A.shadow(px, zbuf, W, H, CAM, 0.65, BENCH, -0.31, 0.12, 0.12, 0.25);
+    A.shadow(px, zbuf, W, H, CAM, 0.695, BENCH, -0.33, 0.14, 0.12, 0.30);
   }
 
   function print(fr) {
