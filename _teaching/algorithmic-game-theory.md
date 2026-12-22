@@ -86,7 +86,7 @@ Nash dengesi, hiçbir oyuncunun tek başına sapmakla kazançlı çıkamadığı
 Mekanizma tasarımı soruyu tersine çevirir: Hedef belli olduğunda, kendi çıkarını gözeten katılımcıları bu hedefe doğru davranmaya hangi kurallar yöneltir? Sosyal seçim fonksiyonları, açıklama ilkesi, teşvik uyumluluğu ve bireysel rasyonellik, Myerson lemması, VCG mekanizması, Gale–Shapley kararlı eşleştirme, medyan mekanizması, En İyi Takas Döngüleri (TTC) ve Bayesçi oyunlar.
 
 - [🖼️ Sunum](/files/agt/sunumlar/Bolum_04_Mekanizma_Tasarimi.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/agt/pdf/Bolum_04_Mekanizma_Tasarimi.pdf) · [📖 Ders notu](/files/agt/notlar/Bolum_04_Mekanizma_Tasarimi_Ders_Notu.html) · [📝 Sorular](/files/agt/sunumlar/Bolum_04_Mekanizma_Tasarimi_Calisma_Sorulari.html) · [💻 Kod (Python)](https://github.com/sercankulcu/algorithmic-game-theory-python/tree/main/Bolum04) · [▶️ Video](https://youtu.be/0eVavyx36r8)
-- 🕹️ **Oyunlar ve simülatörler:** [Ültimatom Oyunu](/files/agt/sunumlar/Bolum_04_Ultimatum-Game.html)
+- 🕹️ **Oyunlar ve simülatörler:** [Ültimatom Oyunu](/files/agt/sunumlar/Bolum_04_Ultimatum-Game.html) · [Asansör Oyunu](/files/agt/sunumlar/Bolum_04_Asansor_Oyunu.html)
 
 ---
 
@@ -248,7 +248,7 @@ A Nash equilibrium is a strategy profile from which no player can gain by deviat
 Mechanism design turns the question around: once the goal is fixed, which rules lead self-interested participants to act toward it? We study social choice functions, the revelation principle, incentive compatibility and individual rationality, Myerson's lemma and the VCG mechanism. Applications include Gale–Shapley stable matching, the median mechanism and Top Trading Cycles (TTC), and the chapter closes with Bayesian games.
 
 - [🖼️ Slides](/files/agt/slides/Chapter_04_Mechanism_Design.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/agt/pdf/Chapter_04_Mechanism_Design.pdf) · [📖 Notes](/files/agt/notes/Chapter_04_Mechanism_Design_Lecture_Notes.html) · [📝 Questions](/files/agt/slides/Chapter_04_Mechanism_Design_Study_Questions.html) · [💻 Code (Python)](https://github.com/sercankulcu/algorithmic-game-theory-python-en/tree/main/Chapter04)
-- 🕹️ **Games and simulators:** [Ultimatum Game](/files/agt/slides/Chapter_04_Ultimatum-Game.html)
+- 🕹️ **Games and simulators:** [Ultimatum Game](/files/agt/slides/Chapter_04_Ultimatum-Game.html) · [The Lift Game](/files/agt/slides/Chapter_04_Elevator_Game.html)
 
 ---
 
