@@ -3,10 +3,14 @@
  * fullscreen as the pixel scenes, but the scene draws itself at full resolution with
  * three.js. Time is continuous and wraps every `duration` seconds.
  *
- * mount({ prefix, app, duration, t0, renderer, render(t), resize(w, h), startAudio, gain })
+ * mount({ prefix, app, duration, t0, renderer, render(t), resize(w, h), startAudio, gain, shadowEvery })
+ * shadowEvery (seconds, optional): redraw the shadows only this often instead of every frame.
  * Elements are found by id: <prefix>-screen, -play, -sound, -full, -scrub, -clock
  * and their -ico-* paths. The renderer's canvas is placed inside <prefix>-screen.
+ * That element shows a still of the scene as its background until the first frame is ready.
  */
+
+import { WebGLRenderTarget } from "three";
 
 var PLAY_D = "M4 2l9 6-9 6z", PAUSE_D = "M4 2h3v12H4zM9 2h3v12H9z";
 var SND_ON = "M3 6h2.5L9 3v10L5.5 10H3zM11.2 5.1l1-1c2.4 2 2.4 5.8 0 7.8l-1-1c1.7-1.5 1.7-4.3 0-5.8z";
@@ -26,7 +30,9 @@ export function mount(o) {
   var icoPlay = $("ico-play"), icoSound = $("ico-sound"), icoFull = $("ico-full");
   var D = o.duration, total = " / " + mmss(Math.round(D));
   var renderer = o.renderer, canvas = renderer.domElement;
+  canvas.style.opacity = "0";
   screenEl.appendChild(canvas);
+  var ready = false;
 
     /* Share button after the fullscreen button (loads /assets/js/game-share.js) */
     (function () {
@@ -64,19 +70,73 @@ export function mount(o) {
   if (q && q.has("t")) { t = (((parseFloat(q.get("t")) || 0) % D) + D) % D; playing = false; }
 
   /* On a slow graphics card the picture is drawn at a lower resolution, step by step, until the
-     motion is smooth. It only goes down, so the scene never flickers between two sizes. */
-  var quality = 1, slowSum = 0, slowN = -30;
+     motion is smooth (30 frames a second). It only goes down, so the scene never flickers between
+     two sizes. When two steps bring nothing, the pixels are not what is slow: full size comes back. */
+  var quality = 1, slowSum = 0, slowN = -30, settled = false, full = 0, vain = 0;
   function adapt(ms) {
-    if (quality <= 0.5 || ms > 1000) return;
+    if (settled || ms > 1000) return;
     if (++slowN <= 0) return;
     slowSum += ms;
     if (slowN < 24) return;
     var avg = slowSum / slowN;
     slowSum = 0; slowN = 0;
-    if (avg < 42) return;
-    quality = Math.max(0.5, quality * (avg > 90 ? 0.65 : 0.8));
+    if (avg < 35) return;
+    if (!full) full = avg;
+    else if (avg > full * 0.92) {
+      if (++vain >= 2) { quality = 1; settled = true; resize(); return; }
+    } else vain = 0;
+    /* A scene that already runs at 24 frames a second or more keeps most of its sharpness. */
+    var low = avg < 42 ? 0.7 : 0.5;
+    if (quality <= low) return;
+    quality = Math.max(low, quality * (avg > 90 ? 0.65 : 0.8));
     slowN = -6;
     resize();
+  }
+
+  /* The shader programs are built by the graphics driver in the background while the still is on
+     screen. Asking for the first frame straight away would freeze the page until all are ready. */
+  function warmUp(done) {
+    var real = renderer.render, before = renderer.getRenderTarget(), spare = null;
+    /* A trial frame that draws nothing: each picture the scene would draw is only compiled. */
+    renderer.render = function (s, c) {
+      renderer.compile(s, c);
+      if (renderer.getRenderTarget()) return;
+      /* Glass draws the scene once more into a texture, which needs its own programs. */
+      var glass = false;
+      s.traverse(function (m) {
+        [].concat(m.material || []).forEach(function (x) { if (x.transmission > 0) glass = true; });
+      });
+      if (!glass) return;
+      spare = new WebGLRenderTarget(4, 4);
+      renderer.setRenderTarget(spare);
+      renderer.compile(s, c);
+      renderer.setRenderTarget(null);
+    };
+    try { o.render(t); } finally { renderer.render = real; }
+    renderer.setRenderTarget(before);
+    if (spare) spare.dispose();
+    var left = renderer.info.programs.slice(), until = performance.now() + 20000;
+    /* Finished programs are taken over one at a time, so the page can answer in between. */
+    (function next() {
+      var late = performance.now() > until, i = left.findIndex(function (p) { return late || p.isReady(); });
+      if (!left.length || late) { done(); return; }
+      if (i >= 0) left.splice(i, 1)[0].getUniforms();
+      setTimeout(next, i >= 0 ? 0 : 40);
+    })();
+  }
+
+  function reveal() {
+    if (!calm) canvas.style.transition = "opacity .5s";
+    canvas.style.opacity = "1";
+    setTimeout(function () { screenEl.style.backgroundImage = "none"; }, 700);
+  }
+
+  var shadowAt = -1;
+  function shadows() {
+    if (!o.shadowEvery) return;
+    var map = renderer.shadowMap;
+    map.autoUpdate = false;
+    if (shadowAt < 0 || Math.abs(t - shadowAt) >= o.shadowEvery) { shadowAt = t; map.needsUpdate = true; }
   }
 
   function resize() {
@@ -89,7 +149,7 @@ export function mount(o) {
   }
 
   function show() {
-    o.render(t);
+    if (ready) { shadows(); o.render(t); }
     var s = Math.floor(t);
     clock.textContent = mmss(s) + total;
     var v = String(Math.floor(t * SCRUB_STEPS));
@@ -176,7 +236,7 @@ export function mount(o) {
     if (!last) last = now;
     var gap = now - last, dt = Math.min(0.1, gap / 1000);
     last = now;
-    if (playing && onScreen) {
+    if (ready && playing && onScreen) {
       t = (t + dt) % D;
       if (!document.hidden) adapt(gap);
       show();
@@ -189,6 +249,11 @@ export function mount(o) {
   resize();
   setPlaying(playing);
   show();
-  requestAnimationFrame(loop);
+  warmUp(function () {
+    ready = true;
+    show();
+    reveal();
+    requestAnimationFrame(loop);
+  });
   return { show: show, resize: resize };
 }

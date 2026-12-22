@@ -198,7 +198,7 @@ excerpt: "Steep tea terraces in Rize at dawn, made with three.js: thousands of c
     <span class="ctr-where">Rize · 06:30 · dawn</span>
   </div>
 
-  <div role="button" class="teras-screen" id="ctr-screen" tabindex="0" aria-label="Play or pause the scene: rows of clipped tea bushes curving down a steep Rize hillside at dawn, white mist drifting in the valleys below and ridge after ridge fading into blue haze as the first sun turns the tops gold">
+  <div role="button" class="teras-screen" id="ctr-screen" style="background-image:url(/images/art/webgl/tea-terraces.webp);background-position:center;background-size:contain;background-repeat:no-repeat" tabindex="0" aria-label="Play or pause the scene: rows of clipped tea bushes curving down a steep Rize hillside at dawn, white mist drifting in the valleys below and ridge after ridge fading into blue haze as the first sun turns the tops gold">
   </div>
 
   <div class="teras-bar">
@@ -221,7 +221,7 @@ excerpt: "Steep tea terraces in Rize at dawn, made with three.js: thousands of c
 
 </div>
 
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from "three";
 import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
@@ -230,7 +230,24 @@ import { mount } from "/assets/js/gl-player.js";
 var TAU = Math.PI * 2, DURATION = 48;
 function frac(v) { return v - Math.floor(v); }
 function hash(i) { return frac(Math.sin(i * 12.9898) * 43758.5453); }
-function hash2(x, y) { return frac(Math.sin(x * 127.1 + y * 311.7) * 43758.5453); }
+/* The land asks for the same lattice points millions of times while the rows are planted, so each is worked out once. */
+var H2 = new Float64Array(1 << 18).fill(-1);
+function hash2(x, y) {
+  var near = x >= -256 && x < 256 && y >= -256 && y < 256 && x === Math.floor(x) && y === Math.floor(y), k = near ? (x + 256) * 512 + y + 256 : 0;
+  if (near && H2[k] >= 0) return H2[k];
+  var v = frac(Math.sin(x * 127.1 + y * 311.7) * 43758.5453);
+  if (near) H2[k] = v;
+  return v;
+}
+/* Remembers the last few answers of a function of one number: neighbouring samples share their x or z. */
+function recent(fn) {
+  var keys = [NaN, NaN, NaN, NaN, NaN, NaN, NaN, NaN], vals = [], n = 0;
+  return function (v) {
+    for (var i = 0; i < 8; i++) if (keys[i] === v) return vals[i];
+    n = (n + 1) & 7; keys[n] = v;
+    return (vals[n] = fn(v));
+  };
+}
 function vnoise(x, y) {
   var ix = Math.floor(x), iy = Math.floor(y), fx = x - ix, fy = y - iy;
   fx = fx * fx * (3 - 2 * fx); fy = fy * fy * (3 - 2 * fy);
@@ -240,7 +257,7 @@ function vnoise(x, y) {
 function fbm(x, y) { return vnoise(x, y) * 0.55 + vnoise(x * 2.1 + 7.3, y * 2.1 + 1.7) * 0.3 + vnoise(x * 4.3 + 3.1, y * 4.3 + 9.2) * 0.15; }
 function smooth(a, b, v) { var k = Math.min(1, Math.max(0, (v - a) / (b - a))); return k * k * (3 - 2 * k); }
 
-var renderer = new THREE.WebGLRenderer({ antialias: true });
+var renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.0;
@@ -428,15 +445,18 @@ var roofTex = canvasTex(256, 256, function (g, w, h) {
 });
 
 /* The land: a shoulder of tea garden where we stand, a deep valley, and the far hillside rising to face us. */
-function valleyZ(x) { return -44 + 7 * Math.sin(x * 0.022 + 1.0) + 3 * Math.sin(x * 0.061); }
+var valleyZ = recent(function (x) { return -44 + 7 * Math.sin(x * 0.022 + 1.0) + 3 * Math.sin(x * 0.061); });
 /* Stream gullies cut down the far hillside: the rows bend into them and alder fills their beds. */
 var GULLIES = [[-34, 5.0, 5.5, 0.0], [26, 6.5, 6.0, 1.7], [66, 5.5, 5.0, 3.1], [-86, 5.0, 6.0, 4.4]];
+var gullyBeds = recent(function (z) { return GULLIES.map(function (G) { return G[0] + 5 * Math.sin(z * 0.05 + G[3]) + 2 * Math.sin(z * 0.13 + G[3] * 2); }); });
 function gullyAt(x, z, depthW) {
   var d = valleyZ(x) - z;
   if (d <= 0) return 0;
   var r = smooth(2, 16, d) * (1 - smooth(70, 100, d)), s = 0;
+  if (r === 0) return 0;
+  var beds = gullyBeds(z);
   for (var i = 0; i < GULLIES.length; i++) {
-    var G = GULLIES[i], c = G[0] + 5 * Math.sin(z * 0.05 + G[3]) + 2 * Math.sin(z * 0.13 + G[3] * 2);
+    var G = GULLIES[i], c = beds[i];
     var q = (x - c) / G[2], e = Math.exp(-q * q);
     s = depthW ? s + G[1] * e : Math.max(s, e);
   }
@@ -472,6 +492,13 @@ function inView(x, y, z, m) {
   PV.set(x, y, z).project(camera);
   return PV.z < 1 && Math.abs(PV.x) < 1 + m && PV.y < 1 + m && PV.y > -1 - m;
 }
+/* True when the whole upright line at (x, z), between heights y0 and y1, is off to one side of the picture or behind it. */
+var CLIP = new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse).elements;
+function besideView(x, z, y0, y1, m) {
+  var cx = CLIP[0] * x + CLIP[8] * z + CLIP[12], cw = CLIP[3] * x + CLIP[11] * z + CLIP[15];
+  var xa = cx + CLIP[4] * y0, wa = cw + CLIP[7] * y0, xb = cx + CLIP[4] * y1, wb = cw + CLIP[7] * y1, k = 1 + m;
+  return (xa > k * wa && xb > k * wb) || (xa < -k * wa && xb < -k * wb) || (wa < -1 && wb < -1);
+}
 
 var TX0 = -230, TX1 = 230, TZ0 = -200, TZ1 = 48;
 var terrGeo = new THREE.PlaneGeometry(TX1 - TX0, TZ1 - TZ0, 360, 200);
@@ -498,7 +525,8 @@ scene.add(terrain);
    Near rows use a finer bush than the far hillside. */
 var ROW_DH = 1.05, CELL = 1.2;
 var SH_X = 5.5, SH_Z = 12.5;
-function plantRows(x0, x1, z0, z1, gap, minH, maxH) {
+/* Planting takes a second or so; it stops for breath every few rows so the page keeps answering. */
+async function plantRows(x0, x1, z0, z1, gap, minH, maxH) {
   var grid = {}, list = [];
   function near(x, z) {
     var cx = Math.floor(x / CELL), cz = Math.floor(z / CELL);
@@ -508,10 +536,15 @@ function plantRows(x0, x1, z0, z1, gap, minH, maxH) {
     }
     return false;
   }
+  var since = performance.now();
   for (var sz = z0; sz < z1; sz += 0.24) {
+    if (performance.now() - since > 30) { await new Promise(function (go) { setTimeout(go, 0); }); since = performance.now(); }
     for (var sx = x0; sx < x1; sx += 0.24) {
+      if (besideView(sx, sz, minH, maxH, 0.6)) continue;
       var h0 = hill(sx, sz);
       if (h0 < minH || h0 > maxH) continue;
+      /* A point moves a quarter of a metre at most from here, so what is far outside the picture can go now. */
+      if (!inView(sx, h0, sz, 0.6)) continue;
       var g0 = grad(sx, sz), gl2 = g0[0] * g0[0] + g0[1] * g0[1];
       if (gl2 < 0.01) continue;
       var rr = h0 / ROW_DH, target = Math.floor(rr) + 0.5, k0 = (target - rr) * ROW_DH / gl2;
@@ -589,8 +622,8 @@ function nearHouse(x, z) {
   for (var i = 0; i < HOUSES.length; i++) { var dx = x - HOUSES[i][0], dz = z - HOUSES[i][2]; if (dx * dx + dz * dz < 36) return true; }
   return false;
 }
-var nearRows = plantRows(-60, 70, -45, 40, 0.62, 6, 99);
-var farRows = plantRows(-150, 170, -170, -35, 1.05, 7, 99);
+var nearRows = await plantRows(-60, 70, -45, 40, 0.62, 6, 99);
+var farRows = await plantRows(-150, 170, -170, -35, 1.05, 7, 99);
 bushMesh(nearRows, 2, 1.8, 0);
 bushMesh(farRows, 1, 2.1, 50000);
 
@@ -964,6 +997,6 @@ mount({
   prefix: "ctr", app: "teras-app", duration: DURATION, t0: 8,
   renderer: renderer, render: render,
   resize: function (w, h) { camera.aspect = w / h; camera.updateProjectionMatrix(); },
-  startAudio: startAudio, gain: 0.973
+  shadowEvery: 0.2, startAudio: startAudio, gain: 0.973
 });
 </script>
