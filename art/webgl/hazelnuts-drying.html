@@ -438,6 +438,15 @@ var tarpTex = canvasTex(1024, 1024, function (g, w, h) {
   for (var gy = 30; gy < h; gy += 110) { g.beginPath(); g.arc(5, gy, 4, 0, TAU); g.fill(); g.beginPath(); g.arc(w - 5, gy, 4, 0, TAU); g.fill(); }
 });
 
+/* A grey river stone, speckled, with one pale vein. */
+var pebbleTex = canvasTex(256, 256, function (g, w, h) {
+  g.fillStyle = "#8d8a83"; g.fillRect(0, 0, w, h);
+  seed = 57;
+  for (var i = 0; i < 1500; i++) { g.fillStyle = rnd() > 0.5 ? "rgba(60,58,54,0.22)" : "rgba(215,210,198,0.20)"; g.fillRect(rnd() * w, rnd() * h, 1 + rnd() * 3, 1 + rnd() * 3); }
+  g.strokeStyle = "rgba(226,220,206,0.55)"; g.lineWidth = 5;
+  g.beginPath(); g.moveTo(0, 96); g.bezierCurveTo(80, 70, 170, 130, w, 96); g.stroke();
+});
+
 var burlapTex = canvasTex(512, 512, function (g, w, h) {
   g.fillStyle = "#b99c66"; g.fillRect(0, 0, w, h);
   seed = 41;
@@ -833,9 +842,9 @@ var step = toGroup(house, new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.16, 0.6), 
 step.position.set(1.1, 0.08, FZ2 + 0.3);
 [-1.9, 0.0, 1.9].forEach(function (wx, i) { geranium(house, wx - 0.2, H1 + 0.64, FZ + 0.12, 0.9, i + 5); });
 
-/* ---------- Tarpaulin with the lifting corner ---------- */
+/* ---------- Tarpaulin, its far corner held down by a stone ---------- */
 var TW = 6.0, TD = 5.6;
-var CORNER_X = TW / 2, CORNER_Z = -TD / 2;
+var STONE_X = TW / 2 - 0.27, STONE_Z = -TD / 2 + 0.25;
 var tarp = new THREE.Group(); tarp.position.set(0.0, 0, -1.5); tarp.rotation.y = -0.04; scene.add(tarp);
 var tarpGeo = new THREE.PlaneGeometry(TW, TD, 80, 66);
 tarpGeo.rotateX(-Math.PI / 2);
@@ -852,19 +861,28 @@ function gust(u) {
   var a = 0.5 + 0.5 * Math.sin(u * TAU * 3 + 0.6 * Math.sin(u * TAU * 5) + 1.1);
   return 0.25 + 0.75 * a * a * a;
 }
+/* The sheet lies flat; only its free hem ripples a finger high when a gust comes. */
 function updateTarp(u) {
   var p = tarpGeo.attributes.position.array, gs = gust(u);
   for (var i = 0; i < p.length; i += 3) {
-    var x = tarpBase[i], z = tarpBase[i + 2], cx = CORNER_X - x, cz = z - CORNER_Z;
-    var dc = Math.sqrt(cx * cx + cz * cz), f = smooth(1.1, 0.0, dc);
-    var lift = f * f * (0.10 + 0.36 * gs) + 0.035 * f * Math.sin(dc * 9 - u * TAU * 24) * gs;
-    p[i] = x - lift * 0.35 * cx / (dc + 0.001);
-    p[i + 1] = tarpBase[i + 1] + lift;
-    p[i + 2] = z + lift * 0.35 * (cz / (dc + 0.001));
+    var x = tarpBase[i], z = tarpBase[i + 2], edge = Math.min(TW / 2 - Math.abs(x), TD / 2 - Math.abs(z));
+    if (edge > 0.14) continue;
+    var sx = x - STONE_X, sz = z - STONE_Z, free = smooth(0.25, 0.7, Math.sqrt(sx * sx + sz * sz));
+    p[i + 1] = tarpBase[i + 1] + 0.026 * gs * free * smooth(0.14, 0.0, edge) * (0.5 + 0.5 * Math.sin(x * 7 - z * 6 - u * TAU * 24)) * (0.5 + 0.5 * Math.sin(x * 2.3 + z * 3.1 + u * TAU * 7));
   }
   tarpGeo.attributes.position.needsUpdate = true;
   tarpGeo.computeVertexNormals();
 }
+(function () {
+  var g = new THREE.SphereGeometry(1, 28, 18), p = g.attributes.position;
+  for (var i = 0; i < p.count; i++) {
+    var x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = 1 + 0.07 * Math.sin(x * 2.6 + z * 1.9 + 0.7) + 0.05 * Math.sin(y * 3.7 - z * 2.8 + 2.0);
+    p.setXYZ(i, x * k, y * k, z * k);
+  }
+  g.computeVertexNormals();
+  var m = toGroup(tarp, new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: pebbleTex, roughness: 0.85, bumpMap: pebbleTex, bumpScale: 1.2 })), true, true);
+  m.scale.set(0.19, 0.095, 0.145); m.position.set(STONE_X, 0.075, STONE_Z); m.rotation.y = 0.5;
+})();
 
 /* ---------- The nut layer: an even drift in front, raked ridges behind the rake, a small heap ---------- */
 var HX = -0.35, HZ = -0.25, RDX = 0.824, RDZ = 0.567;
@@ -873,8 +891,8 @@ var HEAP_X = -1.05, HEAP_Z = 0.45;
 function nutD(x, z) {
   var m = Math.min(TW / 2 - Math.abs(x), TD / 2 - Math.abs(z));
   var e = smooth(0.06, 0.4, m + 0.07 * Math.sin(x * 7.1 + z * 3.3) + 0.04 * Math.sin(x * 17.0 - z * 11.0));
-  var cx = x - CORNER_X, cz = z - CORNER_Z, cd = Math.sqrt(cx * cx + cz * cz);
-  var c = smooth(1.25, 1.7, cd + 0.1 * Math.sin(Math.atan2(cz, cx) * 9.0));
+  var cx = x - STONE_X, cz = z - STONE_Z, cd = Math.sqrt(cx * cx + cz * cz);
+  var c = smooth(0.26, 0.5, cd + 0.03 * Math.sin(Math.atan2(cz, cx) * 7.0));
   return e * c;
 }
 var LD = 0, LH = 0;
