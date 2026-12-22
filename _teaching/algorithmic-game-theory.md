@@ -123,6 +123,7 @@ Sosyal seçim, bireysel tercihlerin ortak bir karara nasıl dönüştürüldüğ
 Her sürücü ya da paket kendi yolunu seçtiğinde ortaya çıkan sonuç, merkezî bir planlayıcının seçeceğinden farklı olabilir. Yönlendirmenin temelleri, bencil yönlendirme, Wardrop dengesi ile sistem optimumunun karşılaştırılması, Braess paradoksu, tıkanıklık oyunları ve Rosenthal potansiyeli, ağ oluşturma oyunları.
 
 - [🖼️ Sunum](/files/agt/sunumlar/Bolum_08_Ag_Tasarimi_ve_Yonlendirme.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/agt/pdf/Bolum_08_Ag_Tasarimi_ve_Yonlendirme.pdf) · [📖 Ders notu](/files/agt/notlar/Bolum_08_Ag_Tasarimi_ve_Yonlendirme_Ders_Notu.html) · [📝 Sorular](/files/agt/sunumlar/Bolum_08_Ag_Tasarimi_ve_Yonlendirme_Calisma_Sorulari.html) · [💻 Kod (Python)](https://github.com/sercankulcu/algorithmic-game-theory-python/tree/main/Bolum08) · [▶️ Video](https://youtu.be/DggsFKpk144)
+- 🕹️ **Oyunlar ve simülatörler:** [Kestirme Yol](/files/agt/sunumlar/Bolum_08_Kestirme_Yol.html)
 
 ---
 
@@ -285,6 +286,7 @@ Social choice studies how individual preferences are turned into a collective de
 When every driver or packet picks its own route, the outcome can differ from what a central planner would choose. We start with the basics of routing and selfish routing, then compare Wardrop equilibrium with the system optimum. Braess's paradox, congestion games with Rosenthal's potential, and network formation games complete the chapter.
 
 - [🖼️ Slides](/files/agt/slides/Chapter_08_Network_Design_and_Routing.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/agt/pdf/Chapter_08_Network_Design_and_Routing.pdf) · [📖 Notes](/files/agt/notes/Chapter_08_Network_Design_and_Routing_Lecture_Notes.html) · [📝 Questions](/files/agt/slides/Chapter_08_Network_Design_and_Routing_Study_Questions.html) · [💻 Code (Python)](https://github.com/sercankulcu/algorithmic-game-theory-python-en/tree/main/Chapter08)
+- 🕹️ **Games and simulators:** [The Shortcut](/files/agt/slides/Chapter_08_The_Shortcut.html)
 
 ---
 
