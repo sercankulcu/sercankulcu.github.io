@@ -30,9 +30,9 @@ There is also a separate set of [WebGL studies](/art/webgl/) made with three.js,
   </a>
 
   <a class="art-card" href="/art/park-guell/">
-    <img src="/images/art/park-guell.webp" alt="Gaudí's mosaic bench at Park Güell above Barcelona, drawn in pixels" width="960" height="540">
+    <img src="/images/art/park-guell.webp" alt="A man sitting with open arms on Gaudí's mosaic bench at Park Güell, with Barcelona behind him, drawn in pixels" width="960" height="540">
     <span class="art-title">Park Güell</span>
-    <span class="art-meta">Gaudí's bench above Barcelona, rebuilt from a photograph: trencadís laid as thousands of flat shards · 56 colours · 48 s loop</span>
+    <span class="art-meta">Gaudí's bench above Barcelona, traced from a photograph: broken blue tiles, the chequered tower and the city in the haze · 62 colours · 48 s loop</span>
   </a>
 
   <a class="art-card" href="/art/tea-garden/">
@@ -97,7 +97,7 @@ There is also a separate set of [WebGL studies](/art/webgl/) made with three.js,
 
 </div>
 
-<h2 class="collection-year" id="rooms">Rooms <span class="collection-year__count">4</span></h2>
+<h2 class="collection-year" id="rooms">Rooms <span class="collection-year__count">5</span></h2>
 
 <div class="art-grid">
 
@@ -123,6 +123,12 @@ There is also a separate set of [WebGL studies](/art/webgl/) made with three.js,
     <img src="/images/art/laundromat.webp" alt="An empty laundromat at night under fluorescent tubes, with one washer running and rain on the front window, drawn in pixels" loading="lazy" width="960" height="540">
     <span class="art-title">Laundromat, 3 AM</span>
     <span class="art-meta">An empty laundromat at three in the morning: one washer tumbling a load no one will collect, under a fluorescent tube that keeps failing · 45 colours · 48 s loop</span>
+  </a>
+
+  <a class="art-card" href="/art/the-sword/">
+    <img src="/images/art/the-sword.webp" alt="A bearded man holding up a long gilded sword in a red-walled shop hung with iron shields, drawn in pixels" loading="lazy" width="960" height="540">
+    <span class="art-title">The Sword</span>
+    <span class="art-meta">A long gilded sword held up among embossed shields and carved wood, traced from a photograph: the view travels from the tip of the blade to the shoes · 62 colours · 48 s loop</span>
   </a>
 
 </div>

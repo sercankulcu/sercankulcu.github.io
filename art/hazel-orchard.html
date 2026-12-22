@@ -627,7 +627,8 @@ excerpt: "A hazelnut orchard on a steep hillside above Giresun, drawn pixel by p
     }
   }
 
-  /* Hazel bushes: an "ocak" of several stems under a canopy of faceted leaf clumps. */
+  /* Hazel bushes: an "ocak", many stems rising from one root and arching outwards like a vase.
+     The near ones carry separate leaves and nut clusters, the far ones small clumps along the same stems. */
   var ICO_V = (function () {
     var p = (1 + Math.sqrt(5)) / 2;
     var v = [-1, p, 0, 1, p, 0, -1, -p, 0, 1, -p, 0, 0, -1, p, 0, 1, p, 0, -1, -p, 0, 1, -p, p, 0, -1, p, 0, 1, -p, 0, -1, -p, 0, 1];
@@ -660,6 +661,68 @@ excerpt: "A hazelnut orchard on a steep hillside above Giresun, drawn pixel by p
   var N0 = 0, N1 = 15, I0 = -12, I1 = 12, NI = I1 - I0 + 1;
   var BUSH = [], GRID = [];
 
+  /* A point on a stem, from the root (0) to the tip (1), measured from the foot of the bush. */
+  var PT = [0, 0, 0];
+  function stemAt(st, t) {
+    var r = st.r0 + st.reach * t * (0.35 + 0.65 * t);
+    PT[0] = st.c * r; PT[1] = st.h * (t * (1 + st.bow) - st.bow * t * t * t); PT[2] = st.s * r;
+  }
+
+  /* Leaves: round, a hand wide, short-pointed, hanging outwards from the twigs. Each keeps six corners,
+     two colours (either side of the midrib) and how far it moves with the wind. */
+  var LV = 26;
+  function growLeaves(b, sd, count, big) {
+    var lv = new Float32Array(count * LV), i, k, s = b.s;
+    for (i = 0; i < count; i++) {
+      var h = sd * 1.7 + i * 1.137, st = b.stems[i % b.stems.length], t = 0.24 + 0.78 * Math.pow(hash(h + 0.1), 0.75);
+      stemAt(st, t);
+      var an = hash(h + 0.2) * TAU, el = hash(h + 0.3) * 2 - 1, rr = (0.10 + 0.42 * hash(h + 0.4)) * (1.15 - 0.45 * t) * s, ce = Math.sqrt(1 - el * el);
+      var x = PT[0] + Math.cos(an) * ce * rr, y = PT[1] + el * rr * 0.8, z = PT[2] + Math.sin(an) * ce * rr;
+      if (y < 0.35) y = 0.35 + 0.3 * hash(h + 0.5);
+      var hr = Math.sqrt(x * x + z * z) + 0.01, ux = x / hr, uz = z / hr;
+      /* the way it faces */
+      var nx = ux * 0.55 + (hash(h + 0.6) - 0.5) * 1.1, ny = 0.75 + (hash(h + 0.7) - 0.5) * 0.7, nz = uz * 0.55 + (hash(h + 0.8) - 0.5) * 1.1, l = hyp3(nx, ny, nz);
+      nx /= l; ny /= l; nz /= l;
+      /* the way it points: out and down, kept square to the face */
+      var px1 = ux * 0.8 + (hash(h + 0.9) - 0.5) * 1.3, py1 = -0.55, pz1 = uz * 0.8 + (hash(h + 1.0) - 0.5) * 1.3, d = px1 * nx + py1 * ny + pz1 * nz;
+      px1 -= nx * d; py1 -= ny * d; pz1 -= nz * d; l = hyp3(px1, py1, pz1); px1 /= l; py1 /= l; pz1 /= l;
+      var qx = ny * pz1 - nz * py1, qy = nz * px1 - nx * pz1, qz = nx * py1 - ny * px1;
+      var L = (0.15 + 0.075 * hash(h + 1.1)) * big, Wd = L * 0.50, o = i * LV;
+      var SHAPE = [0, 0, 0.30, 1, 0.68, 0.86, 1.08, 0, 0.68, -0.86, 0.30, -1];
+      for (k = 0; k < 6; k++) {
+        var al = SHAPE[k * 2] * L, sd2 = SHAPE[k * 2 + 1] * Wd, cup = Math.abs(sd2) * 0.25;
+        lv[o + k * 3] = x + px1 * al + qx * sd2 + nx * cup; lv[o + k * 3 + 1] = y + py1 * al + qy * sd2 + ny * cup; lv[o + k * 3 + 2] = z + pz1 * al + qz * sd2 + nz * cup;
+      }
+      /* Light: how deep it sits in the bush seen from the sun, how it is turned, and what shines through it. */
+      var deep = (x * LX + (y - 1.9 * s) * LY + z * LZ) / (1.6 * s), open = 0.42 + 0.62 * deep + (vnoise((x + b.nx) * 2.4, (y * 1.3 + z + b.nz) * 2.4) - 0.5) * 1.1;
+      open = open < 0.04 ? 0.04 : (open > 1 ? 1 : open);
+      var up = Math.min(1, y / (2.9 * s)), inner = Math.min(1, hr / (1.1 * s)), amb = (0.34 + 0.34 * up + 0.24 * inner) * (0.8 + 0.3 * ny), tone = 0.82 + 0.36 * hash(h + 1.2);
+      for (k = 0; k < 2; k++) {
+        var sg = k ? -1 : 1, lam = (nx + qx * 0.28 * sg) * LX + (ny + qy * 0.28 * sg) * LY + (nz + qz * 0.28 * sg) * LZ, thru = 0;
+        if (lam < 0) { thru = -lam * 0.75; lam = 0; }
+        var sun = (lam * 0.95 + thru * 0.6) * open, yel = thru * open;
+        lv[o + 18 + k * 3] = tone * (b.leaf[0] * (SKYF[0] * amb + SUN[0] * sun) + 34 * yel);
+        lv[o + 19 + k * 3] = tone * (b.leaf[1] * (SKYF[1] * amb + SUN[1] * sun) + 30 * yel);
+        lv[o + 20 + k * 3] = tone * (b.leaf[2] * (SKYF[2] * amb + SUN[2] * sun));
+      }
+      lv[o + 24] = 0.25 + 0.75 * up; lv[o + 25] = hash(h + 1.3) * TAU;
+    }
+    b.lv = lv;
+    /* Nuts in threes and fours, in their ragged pale husks, under the outer leaves. */
+    for (i = 0; i < (big > 1 ? 14 : 34); i++) {
+      var g = sd * 2.9 + i * 1.77;
+      /* hung from the stalk of a leaf that sits well out */
+      var at = 0, best = -1;
+      for (k = 0; k < 6; k++) {
+        var w = ((hash(g + k * 0.21) * count) | 0) * LV, out = lv[w] * lv[w] + lv[w + 2] * lv[w + 2];
+        if (out > best && lv[w + 1] < 2.9 * s) { best = out; at = w; }
+      }
+      var gx = lv[at], gy = lv[at + 1] - 0.05, gz = lv[at + 2];
+      var dp = 0.5 + 0.6 * (gx * LX + (gy - 1.9 * s) * LY + gz * LZ) / (1.6 * s); dp = dp < 0.25 ? 0.25 : (dp > 1 ? 1 : dp);
+      b.nuts.push([gx, gy, gz, dp, 3 + (i % 2), hash(g + 0.3) * TAU, 0.25 + 0.75 * Math.min(1, gy / (2.9 * s))]);
+    }
+  }
+
   (function buildOrchard() {
     for (var n = N0; n <= N1; n++) {
       for (var i = I0; i <= I1; i++) {
@@ -673,35 +736,34 @@ excerpt: "A hazelnut orchard on a steep hillside above Giresun, drawn pixel by p
           x: x, z: -zz, y: y, s: s, cy: y + 2.05 * s, rx: 1.90 * s, ry: 1.20 * s,
           irr: 1 / (1.90 * s * 1.90 * s), iao: 1 / (1.3 * s * 1.3 * s),
           ph: hash(sd + 0.5) * TAU, nx: hash(sd + 0.6) * 50, nz: hash(sd + 0.7) * 50,
-          sw: 0, wob: 0, blobs: [], stems: [],
+          sw: 0, wob: 0, blobs: [], stems: [], lv: null, nuts: [],
           leaf: [70 + (hash(sd + 0.8) - 0.5) * 14, 106 + (hash(sd + 0.9) - 0.5) * 14, 36]
         };
-        var nb = zz < 8 ? 34 : (zz < 16 ? 22 : (zz < 38 ? 11 : 6)), k, c;
-        for (k = 0; k < nb; k++) {
-          var hs = sd * 3.7 + k * 1.31;
-          var v = -0.80 + 1.60 * hash(hs + 0.11);
-          var a = hash(hs + 0.12) * TAU;
-          var rr = Math.sqrt(Math.max(0, 1 - v * v)) * (0.62 + 0.46 * hash(hs + 0.13));
-          if (k === 0) { v = 0.85; rr = 0; }
-          var ox = Math.cos(a) * rr * b.rx * 0.78, oy = v * b.ry * 0.85, oz = Math.sin(a) * rr * b.rx * 0.78;
-          var jv = new Float32Array(12);
-          for (c = 0; c < 12; c++) jv[c] = 0.78 + 0.40 * hash(hs * 5.1 + c * 0.77);
-          var fp = new Float32Array(20), fj = new Float32Array(20);
-          for (c = 0; c < 20; c++) { fp[c] = hash(hs * 2.3 + c * 0.53) * TAU; fj[c] = 0.86 + 0.28 * hash(hs * 1.9 + c * 0.41); }
-          var sv = 0.40 + 0.80 * (ox * LX + oy * LY + oz * LZ) / b.rx;
-          var hf = (v + 0.8) / 1.6;
-          b.blobs.push({
-            ox: ox, oy: oy, oz: oz, r: (nb > 30 ? 0.36 + 0.22 * hash(hs + 0.14) : (nb > 20 ? 0.45 + 0.26 * hash(hs + 0.14) : 0.55 + 0.30 * hash(hs + 0.14))) * s * (nb < 8 ? 1.25 : 1),
-            jv: jv, fp: fp, fj: fj, sv: sv < 0.18 ? 0.18 : (sv > 1 ? 1 : sv),
-            hf: 0.62 + 0.38 * hf, hs: 0.35 + 0.65 * hf, ph: hash(hs + 0.15) * TAU
-          });
+        var near = n <= 2, ns = near ? 15 + ((hash(sd + 1.1) * 4) | 0) : 9, k, c;
+        for (k = 0; k < ns; k++) {
+          /* Inner stems stand tall, outer ones lean away and bow at the tip. */
+          var lean = Math.sqrt((k + 0.5) / ns), sa = k * 2.39996 + hash(sd + k * 0.37) * 0.5;
+          b.stems.push({ a: sa, c: Math.cos(sa), s: Math.sin(sa), r0: 0.08 + 0.24 * lean, reach: (0.25 + 1.30 * lean) * (0.85 + 0.3 * hash(sd + k * 0.43)) * s,
+            h: (3.45 - 0.85 * lean) * (0.84 + 0.28 * hash(sd + k * 0.47)) * s, bow: 0.10 + 0.24 * lean, w: 0.022 + 0.016 * hash(sd + k * 0.51) });
         }
-        if (zz < 30) {
-          var ns = 5 + ((hash(sd + 1.1) * 3) | 0);
-          for (k = 0; k < ns; k++) {
-            var sa = (k / ns) * TAU + hash(sd + k * 0.37) * 0.8;
-            var ro = 0.10 + 0.12 * hash(sd + k * 0.41), rt = (0.75 + 0.55 * hash(sd + k * 0.43)) * s;
-            b.stems.push([x + Math.cos(sa) * ro, -zz + Math.sin(sa) * ro, x + Math.cos(sa) * rt, -zz + Math.sin(sa) * rt, (1.35 + 0.4 * hash(sd + k * 0.47)) * s]);
+        if (near) growLeaves(b, sd, n === 0 ? 1150 : (n === 1 ? 1300 : 560), n === 2 ? 1.35 : 1);
+        else {
+          var nb = zz < 38 ? 12 : 7;
+          for (k = 0; k < nb; k++) {
+            var hs = sd * 3.7 + k * 1.31, st = b.stems[k % ns];
+            stemAt(st, 0.42 + 0.56 * hash(hs + 0.11));
+            var ox = PT[0], oy = PT[1] - 2.05 * s, oz = PT[2];
+            var jv = new Float32Array(12);
+            for (c = 0; c < 12; c++) jv[c] = 0.62 + 0.70 * hash(hs * 5.1 + c * 0.77);
+            var fp = new Float32Array(20), fj = new Float32Array(20);
+            for (c = 0; c < 20; c++) { fp[c] = hash(hs * 2.3 + c * 0.53) * TAU; fj[c] = 0.80 + 0.40 * hash(hs * 1.9 + c * 0.41); }
+            var sv = 0.40 + 0.80 * (ox * LX + oy * LY + oz * LZ) / b.rx;
+            var hf = Math.min(1, Math.max(0, (oy / b.ry + 0.8) / 1.6));
+            b.blobs.push({
+              ox: ox, oy: oy, oz: oz, r: (0.46 + 0.24 * hash(hs + 0.14)) * s * (nb < 10 ? 1.35 : 1.08),
+              jv: jv, fp: fp, fj: fj, sv: sv < 0.18 ? 0.18 : (sv > 1 ? 1 : sv),
+              hf: 0.62 + 0.38 * hf, hs: 0.35 + 0.65 * hf, ph: hash(hs + 0.15) * TAU
+            });
           }
         }
         BUSH.push(b); GRID.push(b);
@@ -777,23 +839,104 @@ excerpt: "A hazelnut orchard on a steep hillside above Giresun, drawn pixel by p
     }
   }
 
-  var BARK = [96, 82, 66];
-  function drawStem(b, st) {
-    var x0 = st[0], z0 = st[1], y0 = hgt(x0, z0) - 0.05;
-    var x1 = st[2] + b.sw * 0.5, z1 = st[3], y1 = b.y + st[4];
-    var dx = x1 - x0, dy = y1 - y0, dz = z1 - z0;
-    var vx = (x0 + x1) / 2 - camPos[0], vy = (y0 + y1) / 2 - camPos[1], vz = (z0 + z1) / 2 - camPos[2];
-    var sx = dy * vz - dz * vy, sy = dz * vx - dx * vz, sz = dx * vy - dy * vx;
-    var l = Math.sqrt(sx * sx + sy * sy + sz * sz); sx /= l; sy /= l; sz /= l;
-    var w0 = 0.055 * b.s, w1 = 0.032 * b.s;
+  var BARK = [142, 122, 98];
+  function drawStem(b, st, segs) {
     MAT = 2;
-    setLit(BARK, -sx * 0.4 + 0.3, 0.2, -sz * 0.4 + 0.5, 0.40, 1);
-    SR *= 0.8; SG *= 0.8; SB *= 0.8;
-    _q[0] = x0 - sx * w0; _q[1] = y0 - sy * w0; _q[2] = z0 - sz * w0;
-    _q[3] = x0 + sx * w0; _q[4] = y0 + sy * w0; _q[5] = z0 + sz * w0;
-    _q[6] = x1 + sx * w1; _q[7] = y1 + sy * w1; _q[8] = z1 + sz * w1;
-    _q[9] = x1 - sx * w1; _q[10] = y1 - sy * w1; _q[11] = z1 - sz * w1;
-    drawPoly(_q, 4);
+    stemAt(st, 0);
+    var x0 = b.x + PT[0], y0 = hgt(x0, b.z + PT[2]) - 0.05, z0 = b.z + PT[2], w0 = st.w * b.s;
+    for (var k = 1; k <= segs; k++) {
+      var t = k / segs * 0.94;
+      stemAt(st, t);
+      var x1 = b.x + PT[0] + b.sw * t * t, y1 = b.y + PT[1], z1 = b.z + PT[2], w1 = st.w * b.s * (1 - 0.72 * t);
+      var dx = x1 - x0, dy = y1 - y0, dz = z1 - z0;
+      var vx = (x0 + x1) / 2 - camPos[0], vy = (y0 + y1) / 2 - camPos[1], vz = (z0 + z1) / 2 - camPos[2];
+      var sx = dy * vz - dz * vy, sy = dz * vx - dx * vz, sz = dx * vy - dy * vx;
+      var l = Math.sqrt(sx * sx + sy * sy + sz * sz); sx /= l; sy /= l; sz /= l;
+      setLit(BARK, -sx * 0.4 + 0.3, 0.2, -sz * 0.4 + 0.5, 0.52, 0.8 + 0.35 * hash(st.a + k * 0.3));
+      var sh = 1 - 0.75 * Math.min(1, t * 1.5); SR *= sh; SG *= sh; SB *= sh;
+      _q[0] = x0 - sx * w0; _q[1] = y0 - sy * w0; _q[2] = z0 - sz * w0;
+      _q[3] = x0 + sx * w0; _q[4] = y0 + sy * w0; _q[5] = z0 + sz * w0;
+      _q[6] = x1 + sx * w1; _q[7] = y1 + sy * w1; _q[8] = z1 + sz * w1;
+      _q[9] = x1 - sx * w1; _q[10] = y1 - sy * w1; _q[11] = z1 - sz * w1;
+      drawPoly(_q, 4);
+      x0 = x1; y0 = y1; z0 = z1; w0 = w1;
+    }
+  }
+
+  /* Small flat triangle at one depth, filled row by row between its edges: leaves and nuts by the thousand. */
+  function triF(x0, y0, x1, y1, x2, y2, d) {
+    var lo = Math.min(y0, y1, y2), hi = Math.max(y0, y1, y2), ya = Math.ceil(lo - 0.5), yb = Math.ceil(hi - 0.5) - 1;
+    if (ya < 0) ya = 0; if (yb > H - 1) yb = H - 1;
+    if (ya > yb) return;
+    var fg = fogAt(d), r = CR + (FOG[0] - CR) * fg, g = CG + (FOG[1] - CG) * fg, b = CB + (FOG[2] - CB) * fg;
+    for (var y = ya; y <= yb; y++) {
+      var c = y + 0.5, a = 1e9, e = -1e9, x;
+      if ((y0 <= c) !== (y1 <= c)) { x = x0 + (c - y0) * (x1 - x0) / (y1 - y0); if (x < a) a = x; if (x > e) e = x; }
+      if ((y1 <= c) !== (y2 <= c)) { x = x1 + (c - y1) * (x2 - x1) / (y2 - y1); if (x < a) a = x; if (x > e) e = x; }
+      if ((y2 <= c) !== (y0 <= c)) { x = x2 + (c - y2) * (x0 - x2) / (y0 - y2); if (x < a) a = x; if (x > e) e = x; }
+      var xs = Math.ceil(a - 0.5), xe = Math.ceil(e - 0.5) - 1;
+      if (xs < 0) xs = 0; if (xe > W - 1) xe = W - 1;
+      for (var i = y * W + xs, n = y * W + xe; i <= n; i++) {
+        if (d >= zbuf[i]) continue;
+        zbuf[i] = d; matb[i] = 0;
+        px[i * 4] = r; px[i * 4 + 1] = g; px[i * 4 + 2] = b;
+      }
+    }
+  }
+
+  function drawFoliage(b, u) {
+    var lv = b.lv, g = b.g, k, i, sxx = W * 0.5 / (tanH * aspect), syy = H * 0.5 / tanH;
+    for (i = 0; i < lv.length; i += LV) {
+      var mv = lv[i + 24], ph = lv[i + 25], fl = fsin(u * TAU * 29 + ph);
+      var ox = b.x + b.sw * mv + 0.03 * g * fl - camPos[0], oy = b.y + 0.02 * g * fsin(u * TAU * 23 + ph * 2) - camPos[1], oz = b.z + 0.04 * g * mv * fsin(u * TAU * 17 + ph) - camPos[2], ok = true;
+      for (k = 0; k < 6; k++) {
+        var x = lv[i + k * 3] + ox, y = lv[i + k * 3 + 1] + oy + (k === 3 ? 0.045 * g * fl : 0), z = lv[i + k * 3 + 2] + oz;
+        var vz = x * camF[0] + y * camF[1] + z * camF[2];
+        if (vz < 0.25) { ok = false; break; }
+        var iw = 1 / vz;
+        sxA[k] = W * 0.5 + (x * camR[0] + y * camR[1] + z * camR[2]) * iw * sxx;
+        syA[k] = H * 0.5 - (x * camU[0] + y * camU[1] + z * camU[2]) * iw * syy;
+        swA[k] = iw;
+      }
+      if (!ok || (sxA[0] < -20 && sxA[3] < -20) || (sxA[0] > W + 20 && sxA[3] > W + 20) || (syA[0] < -20 && syA[3] < -20)) continue;
+      /* A leaf only a few pixels long needs no more than a kite of two halves. */
+      var tiny = Math.abs(sxA[3] - sxA[0]) + Math.abs(syA[3] - syA[0]) < 11;
+      /* A gust turns some leaves over and shows their pale undersides. */
+      var turn = (fl - 1 + 0.38 * g) * 3; turn = turn < 0 ? 0 : (turn > 0.45 ? 0.45 : turn);
+      for (k = 0; k < 2; k++) {
+        var c = i + 18 + k * 3, lum = 0.4 + lv[c + 1] / 260;
+        CR = lv[c] + (UNDER[0] * lum - lv[c]) * turn; CG = lv[c + 1] + (UNDER[1] * lum - lv[c + 1]) * turn; CB = lv[c + 2] + (UNDER[2] * lum - lv[c + 2]) * turn;
+        var a1 = k ? 5 : 1, a2 = k ? 4 : 2;
+        if (tiny) { triF(sxA[0], syA[0], (sxA[a1] + sxA[a2]) * 0.5, (syA[a1] + syA[a2]) * 0.5, sxA[3], syA[3], 1 / swA[a1]); continue; }
+        triF(sxA[0], syA[0], sxA[a1], syA[a1], sxA[a2], syA[a2], 1 / swA[a1]);
+        triF(sxA[0], syA[0], sxA[a2], syA[a2], sxA[3], syA[3], 1 / swA[a2]);
+      }
+    }
+  }
+
+  var HUSK = [190, 206, 112], NUT = [204, 142, 76];
+  function disc(x, y, z, r, col, k) {
+    var ox = x - camPos[0], oy = y - camPos[1], oz = z - camPos[2], vz = ox * camF[0] + oy * camF[1] + oz * camF[2];
+    if (vz < 0.4) return;
+    var iw = 1 / vz, cx = W * 0.5 + (ox * camR[0] + oy * camR[1] + oz * camR[2]) * iw * W * 0.5 / (tanH * aspect), cy = H * 0.5 - (ox * camU[0] + oy * camU[1] + oz * camU[2]) * iw * H * 0.5 / tanH, R = Math.max(0.75, r * iw * H * 0.5 / tanH);
+    if (cx < -R || cx > W + R || cy < -R || cy > H + R) return;
+    var n = R < 2 ? 3 : 6;
+    if (n === 3) R *= 1.25;
+    for (var j = 0; j < n; j++) {
+      var a = j / n * TAU, b = (j + 1) / n * TAU, l = k * (1 - 0.25 * Math.sin((a + b) / 2) - 0.12 * Math.cos((a + b) / 2));
+      CR = col[0] * l; CG = col[1] * l; CB = col[2] * l;
+      triF(cx, cy, cx + Math.cos(a) * R, cy + Math.sin(a) * R, cx + Math.cos(b) * R, cy + Math.sin(b) * R, vz);
+    }
+  }
+  function drawNuts(b) {
+    for (var i = 0; i < b.nuts.length; i++) {
+      var n = b.nuts[i], x = b.x + n[0] + b.sw * n[6], y = b.y + n[1], z = b.z + n[2], k = 0.35 + 0.80 * n[3];
+      for (var j = 0; j < n[4]; j++) {
+        var a = n[5] + j / n[4] * TAU, px0 = x + Math.cos(a) * 0.040, pz0 = z + Math.sin(a) * 0.040, py0 = y + 0.012 * (j % 2);
+        disc(px0, py0 + 0.014, pz0, 0.034, HUSK, k);
+        disc(px0 + (camPos[0] - px0) * 0.02, py0 - 0.012 + (camPos[1] - py0) * 0.02, pz0 + (camPos[2] - pz0) * 0.02, 0.021, NUT, k);
+      }
+    }
   }
 
   function drawOrchard(u) {
@@ -809,7 +952,8 @@ excerpt: "A hazelnut orchard on a steep hillside above Giresun, drawn pixel by p
       if (Math.abs(vx) > (vz > 0 ? vz : 0) * lim + m) continue;
       if (Math.abs(vy) > (vz > 0 ? vz : 0) * tanH + m) continue;
       var g = b.g, k;
-      for (k = 0; k < b.stems.length; k++) drawStem(b, b.stems[k]);
+      if (vz < 32) for (k = 0; k < b.stems.length; k++) drawStem(b, b.stems[k], b.lv ? 5 : 2);
+      if (b.lv) { drawFoliage(b, u); drawNuts(b); continue; }
       MAT = 3; OFFX = b.sw;
       for (k = 0; k < b.blobs.length; k++) {
         var bl = b.blobs[k];
@@ -963,34 +1107,6 @@ excerpt: "A hazelnut orchard on a steep hillside above Giresun, drawn pixel by p
     return a;
   }
 
-  /* Near hazel leaves: staggered cells, each holding one round-ovate toothed leaf folded along its midrib.
-     Returns the leaf's brightness, or -1 where the cell shows a gap; the winner of front layer is drawn first. */
-  var LC = new Float32Array(65536), LS = new Float32Array(65536), LJ = new Float32Array(65536), LB = new Float32Array(65536);
-  var LP = new Uint8Array(65536), FLT = new Float32Array(64);
-  for (si = 0; si < 65536; si++) {
-    var la0 = NT[si] * TAU;
-    LC[si] = Math.cos(la0); LS[si] = Math.sin(la0);
-    LJ[si] = (NT[(si * 7 + 3) & 65535] - 0.5) * 0.08; LB[si] = 0.86 + 0.30 * NT[(si * 13 + 5) & 65535];
-    LP[si] = (NT[(si * 31 + 11) & 65535] * 64) | 0;
-  }
-  function flutter(u) { for (var k = 0; k < 64; k++) FLT[k] = 0.30 * Math.sin(u * TAU * 29 + k * 0.62); }
-  function leafCell(a, b, off) {
-    var ix = ((a + 4096) | 0) - 4096, iy = ((b + 4096) | 0) - 4096;
-    var c = (((iy + off) & 255) << 8) | (ix & 255), j = LJ[c], e = FLT[LP[c]];
-    var ca = LC[c] - LS[c] * e, sa = LS[c] + LC[c] * e;
-    var dx = a - ix - 0.5 - j, dy = b - iy - 0.5 + j;
-    var t = (dx * ca + dy * sa) * 2.2;
-    if (t <= -1 || t >= 1) return -1;
-    var q = dy * ca - dx * sa, z = t * 9.5 + 64; z -= z | 0; z = z < 0.5 ? z : 1 - z;
-    var hw = 0.30 * Math.sqrt(1 - t * t) * (1.12 - 0.42 * t) * (0.88 + 0.24 * z);
-    var aq = q < 0 ? -q : q;
-    if (aq >= hw) return -1;
-    var s = LB[c] * (1 + 0.20 * q / hw);
-    if (aq < 0.028) s *= 0.80;
-    else if (hw - aq < 0.035) s *= 0.84;
-    return s;
-  }
-
   var SOIL = [150, 116, 74], GRASS = [112, 136, 56], LITTER = [178, 140, 80], MOSS = [86, 110, 44];
   function resolve() {
     for (var y = 0; y < H; y++) {
@@ -1006,19 +1122,10 @@ excerpt: "A hazelnut orchard on a steep hillside above Giresun, drawn pixel by p
           /* Leaf texture fixed to the swaying bush: bright clusters and dark gaps, fading with distance. */
           var lx = wx - offb[idx];
           var n1 = vnoise(lx * 8.0 + wz * 4.7, wy * 9.0 - wz * 3.1);
-          var kl = (6.8 - d) * 0.40;
-          var nn = kl >= 1 ? n1 : n1 * 0.65 + vnoise(lx * 17.0 - wz * 11.0 + 40.0, wy * 19.0 + wz * 7.0) * 0.35;
+          var nn = n1 * 0.65 + vnoise(lx * 17.0 - wz * 11.0 + 40.0, wy * 19.0 + wz * 7.0) * 0.35;
           var kc = 9.0 / d; kc = kc > 1 ? 1 : kc;
           var tt = (nn - 0.38) * 4.2; tt = tt < 0 ? 0 : (tt > 1 ? 1 : tt);
           var f = 1 + (tt * 0.78 - 0.30) * kc;
-          if (kl > 0) {
-            kl = kl > 1 ? 1 : kl;
-            var la = (lx + wz * 0.55) * 8.4, lb = (wy - wz * 0.45) * 8.4;
-            var fl = leafCell(la, lb, 0);
-            if (fl < 0) fl = leafCell(la + 0.5, lb + 0.5, 128);
-            fl = fl < 0 ? 0.40 : fl * (0.80 + 0.40 * tt);
-            f += (fl - f) * kl;
-          }
           r = px[o] * f; g = px[o + 1] * f; b = px[o + 2] * f;
         } else {
           var vis = sunVis(wx, wy, wz);
@@ -1104,7 +1211,6 @@ excerpt: "A hazelnut orchard on a steep hillside above Giresun, drawn pixel by p
     U = u;
     setCamera(t);
     updateWind(u);
-    flutter(u);
     clearFrame();
     drawGround();
     drawObjects();
