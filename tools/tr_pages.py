@@ -82,7 +82,7 @@ GAMES = {
     '/game/car-race/': ('araba-yarisi', 'Araba Yarışı · Üç Şeritli Retro Yarış Oyunu',
         "Şerit değiştirerek trafikten kaçın; kıl payı geçişlerle kombo yapıp puanınızı katlayın, hız arttıkça rekorunuzu kırın. Klavye ya da dokunmatik."),
     '/game/basketball/': ('basketbol', 'Basketbol · Ücretsiz Online Basket Atma Oyunu',
-        "Sahanın herhangi bir yerinden yukarı kaydırarak potaya atış yapın; noktalı çizgi topun yolunu gösterir. 30 saniyede en çok basketi atın."),
+        "Topa basın, çıkan oku potaya çevirin ve bırakın. Her basketten sonra top yer değiştirir; 30 saniyede en çok basketi atıp rekorunuzu kırın."),
     '/game/fast-reflex/': ('hizli-refleks', 'Hızlı Refleks · Ücretsiz Online Refleks Oyunu',
         "Doğru hayvanlara hızla dokunun, tuzaklardan kaçının; kolay ve zor modda 30 saniyede puan toplayın. Tepki sürenizi ve isabetinizi görün."),
     '/game/red-light-green-light/': ('kirmizi-isik-yesil-isik', 'Kırmızı Işık, Yeşil Işık · Online Oyna',

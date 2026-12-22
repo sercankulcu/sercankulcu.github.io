@@ -20,7 +20,7 @@ hreflang: {en: "/games/", tr: "/game/tr/"}
 <h2 class="apps-group" id="g-arcade"><span aria-hidden="true">🎮</span> Arcade ve aksiyon <span class="collection-year__count">6</span></h2>
 <div class="apps-grid" style="--tint:#c0392b;--tint-bg:#c0392b26;--tint-bg-dark:#c0392b3d;--tint-line:#c0392b4d">
 <a class="app-card" href="/game/tr/araba-yarisi/"><span class="app-head"><span class="app-ico" aria-hidden="true">🏎️</span>Araba Yarışı</span><span class="app-desc">Trafikten kaçın, kıl payı geçişlerle kombo yapın.</span></a>
-<a class="app-card" href="/game/tr/basketbol/"><span class="app-head"><span class="app-ico" aria-hidden="true">🏀</span>Basketbol</span><span class="app-desc">Kaydırarak atın; noktalı çizgi atışı gösterir.</span></a>
+<a class="app-card" href="/game/tr/basketbol/"><span class="app-head"><span class="app-ico" aria-hidden="true">🏀</span>Basketbol</span><span class="app-desc">Oku potaya çevirin, bırakın, basketi atın.</span></a>
 <a class="app-card" href="/game/tr/hizli-refleks/"><span class="app-head"><span class="app-ico" aria-hidden="true">⚡</span>Hızlı Refleks</span><span class="app-desc">Doğru hayvanlara hızla dokunun, tuzaklardan kaçının.</span></a>
 <a class="app-card" href="/game/tr/kirmizi-isik-yesil-isik/"><span class="app-head"><span class="app-ico" aria-hidden="true">🚦</span>Kırmızı Işık, Yeşil Işık</span><span class="app-desc">Yeşilde yürüyün, kırmızıda donun.</span></a>
 <a class="app-card" href="/game/tr/pong/"><span class="app-head"><span class="app-ico" aria-hidden="true">🏓</span>Pong</span><span class="app-desc">Bilgisayara karşı klasik Pong.</span></a>

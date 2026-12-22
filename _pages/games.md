@@ -22,7 +22,7 @@ No download, no sign-up. The word games use Turkish words.
 <h2 class="games-group" id="g-arcade"><span aria-hidden="true">🎮</span> Arcade &amp; action <span class="collection-year__count">6</span></h2>
 <div class="games-grid" style="--tint:#c0392b;--tint-bg:#c0392b26;--tint-bg-dark:#c0392b3d;--tint-line:#c0392b4d">
 <a class="app-card" href="/game/car-race/"><span class="app-head"><span class="app-ico" aria-hidden="true">🏎️</span>Retro Car Race</span><span class="app-desc">Dodge traffic and chain near misses.</span></a>
-<a class="app-card" href="/game/basketball/"><span class="app-head"><span class="app-ico" aria-hidden="true">🏀</span>Basketball</span><span class="app-desc">Swipe to shoot; the dotted path shows the shot.</span></a>
+<a class="app-card" href="/game/basketball/"><span class="app-head"><span class="app-ico" aria-hidden="true">🏀</span>Basketball</span><span class="app-desc">Point the arrow at the hoop and let go.</span></a>
 <a class="app-card" href="/game/fast-reflex/"><span class="app-head"><span class="app-ico" aria-hidden="true">⚡</span>Fast Reflex</span><span class="app-desc">Tap the right animals fast, avoid the traps.</span></a>
 <a class="app-card" href="/game/red-light-green-light/"><span class="app-head"><span class="app-ico" aria-hidden="true">🚦</span>Red Light, Green Light</span><span class="app-desc">Walk on green, freeze on red.</span></a>
 <a class="app-card" href="/game/pong/"><span class="app-head"><span class="app-ico" aria-hidden="true">🏓</span>Pong</span><span class="app-desc">Classic Pong against the computer.</span></a>

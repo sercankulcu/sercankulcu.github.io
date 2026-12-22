@@ -50,7 +50,7 @@ CARDS = {
 
     # games: arcade and action
     '/game/car-race/': ('Dodge traffic and chain near misses.', 'Trafikten kaçın, kıl payı geçişlerle kombo yapın.'),
-    '/game/basketball/': ('Swipe to shoot; the dotted path shows the shot.', 'Kaydırarak atın; noktalı çizgi atışı gösterir.'),
+    '/game/basketball/': ('Point the arrow at the hoop and let go.', 'Oku potaya çevirin, bırakın, basketi atın.'),
     '/game/fast-reflex/': ('Tap the right animals fast, avoid the traps.', 'Doğru hayvanlara hızla dokunun, tuzaklardan kaçının.'),
     '/game/red-light-green-light/': ('Walk on green, freeze on red.', 'Yeşilde yürüyün, kırmızıda donun.'),
     '/game/pong/': ('Classic Pong against the computer.', 'Bilgisayara karşı klasik Pong.'),
