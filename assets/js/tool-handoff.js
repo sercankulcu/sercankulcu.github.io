@@ -212,7 +212,7 @@
       '.tool-next{margin-top:14px;padding-top:12px;border-top:1px solid var(--global-border-color)}' +
       '.tool-next-label{margin:0 0 8px;font-size:.8rem;font-weight:800;color:var(--global-text-color-light)}' +
       '.tool-next-row{display:flex;flex-wrap:wrap;gap:8px}' +
-      '.tool-next-btn{min-height:44px;padding:0 14px;border:1px solid var(--global-border-color);border-radius:999px;' +
+      '.tool-next-btn{min-height:44px;padding:0 14px;border:1px solid var(--app-line,#858d93);border-radius:999px;' +
       'background:transparent;color:var(--global-text-color);font:inherit;font-size:.85rem;font-weight:800;cursor:pointer}' +
       '.tool-next-btn:hover:not(:disabled){border-color:var(--global-link-color)}' +
       '.tool-next-btn:focus-visible{outline:3px solid var(--global-link-color);outline-offset:2px}' +
