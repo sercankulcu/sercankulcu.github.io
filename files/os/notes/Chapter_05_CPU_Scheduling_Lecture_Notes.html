@@ -1058,7 +1058,7 @@ printf(<span class="st">"next: %.1f\n"</span>, tau);</code></pre>
   <p>Computing the overhead fraction as s / q. The denominator is the whole round, useful work plus switch: q + s. For q = 4, s = 1 this gives s / q = 25%; the correct value is 20%.</p>
 </div>
 
-<p>Today a context switch takes a few microseconds, and typical slices are between 1 and 100 ms, so the direct switching overhead is small; the real cost is a cold cache. Linux's EEVDF scheduler computes its base slice as 0.75 ms × (1 + log<sub>2</sub> of the CPU count), with the CPU count capped at 8, so on 8 or more cores the slice is 3 ms. In Windows client versions the slice is about two clock ticks. Silberschatz's rule of thumb is that about 80% of CPU bursts should be shorter than q. Most processes then go to I/O before their slice runs out, and the slice limits only the long CPU jobs.</p>
+<p>Today a context switch takes a few microseconds, and typical slices are between 1 and 100 ms, so the direct switching overhead is small; the real cost is a cold cache. Linux's EEVDF scheduler computes its base slice as 0.70 ms × (1 + log<sub>2</sub> of the CPU count), with the CPU count capped at 8, so on 8 or more cores the slice is 2.8 ms. Before Linux 6.15 these values were 0.75 ms and 3 ms. In Windows client versions the slice is about two clock ticks. Silberschatz's rule of thumb is that about 80% of CPU bursts should be shorter than q. Most processes then go to I/O before their slice runs out, and the slice limits only the long CPU jobs.</p>
 
 <p>An example shows how a well-chosen slice breaks the convoy effect. For the set P1 24, P2 3, P3 3 ms, the FCFS average waiting time was 17 ms. With q = 4, P1 runs 0–4, P2 4–7, P3 7–10, and P1 10–30. The waiting times are 6, 4, and 7, for an average of 17 / 3 ≈ 5.67 ms.</p>
 
@@ -1453,7 +1453,7 @@ pthread_create(&amp;tid, &amp;attr, runner, <span class="kw">NULL</span>);</code
   <figcaption><b>Figure 5.41:</b> The queues after <code>balance(1)</code>: H and G have migrated to CPU1; the lengths are 3, 2, 3, 2.</figcaption>
 </figure>
 
-<p>Jobs are taken from the tail of the queue for a reason. The jobs at the tail are not the ones that have waited longest but the ones that arrived last; they have loaded the least data into the cache, so their caches are the coldest, and moving them loses the least affinity. The function runs in O(NCPU + t) time. Real kernels look not only at queue lengths but also at the jobs' weights and recent CPU usage.</p>
+<p>Taking jobs from the tail of the queue keeps the code simple. In a round-robin queue, however, a job whose quantum has expired goes to the tail, so the jobs there may be the ones that ran most recently and whose caches are still warm. To lose less affinity, Linux prefers to move the jobs that have not run for the longest time, since their caches are the coldest. The function runs in O(NCPU + t) time. Real kernels look not only at queue lengths but also at the jobs' weights and recent CPU usage.</p>
 
 <h3 id="s5-6-6"><span class="nt-num">5.6.6</span>Affinity, NUMA, and heterogeneous cores</h3>
 
@@ -1718,7 +1718,7 @@ pthread_create(&amp;tid, &amp;attr, runner, <span class="kw">NULL</span>);</code
 
 <p>The program first prepares the attribute object and reads the default policy. Then comes an important line that turns off inheritance with <code>pthread_attr_setinheritsched</code>. By default a new thread inherits its policy from the thread that creates it, and unless inheritance is turned off, the policy set in the attribute is silently ignored. Finally the policy is set to <code>SCHED_FIFO</code> and the priority to 50, and the thread is created.</p>
 
-<p>Real-time policies require privilege: on Linux they need the <code>CAP_SYS_NICE</code> capability, and in an unprivileged process <code>pthread_create</code> returns <code>EPERM</code>. The shell equivalent is the command <code>chrt -f 50 ./prog</code>. A real-time thread stuck in an infinite loop can freeze the system, so as a safeguard Linux by default gives real-time jobs at most 0.95 seconds of every second and leaves the remaining 0.05 seconds to normal processes. This limit can be changed with the <code>sched_rt_runtime_us</code> setting. The function names are also often misspelled: they are <code>pthread_attr_getschedpolicy</code> and <code>pthread_attr_setschedpolicy</code>, with no underscore between "sched" and "policy."</p>
+<p>Real-time policies require privilege: on Linux they need the <code>CAP_SYS_NICE</code> capability, and in an unprivileged process <code>pthread_create</code> returns <code>EPERM</code>. The shell equivalent is the command <code>chrt -f 50 ./prog</code>. A real-time thread stuck in an infinite loop can freeze the system, so as a safeguard Linux by default reserves 0.05 seconds of every second for normal processes. Before Linux 6.12 the <code>sched_rt_runtime_us</code> setting does this by limiting real-time jobs to 0.95 seconds of every second. Since 6.12 a deadline server gives normal processes this share when they would otherwise starve. The function names are also often misspelled: they are <code>pthread_attr_getschedpolicy</code> and <code>pthread_attr_setschedpolicy</code>, with no underscore between "sched" and "policy."</p>
 
 <h2 class="nt-pb" id="s5-8"><span class="nt-num">5.8</span>Operating-system examples</h2>
 
@@ -2084,7 +2084,7 @@ pthread_create(&amp;tid, &amp;attr, runner, <span class="kw">NULL</span>);</code
 
 <ol class="nt-refs">
   <li>A. Silberschatz, P. B. Galvin, G. Gagne, <em>Operating System Concepts</em>, 10th ed., Wiley, 2018 — Chapter 5: CPU Scheduling.</li>
-  <li>A. S. Tanenbaum, H. Bos, <em>Modern Operating Systems</em>, 4th ed. (2014) / 5th ed. (2023), Pearson — Section 2.4: Scheduling.</li>
+  <li>A. S. Tanenbaum, H. Bos, <em>Modern Operating Systems</em>, 4th ed. (2014) / 5th ed. (2023), Pearson — Section 2.4 (2.5 in the 5th ed.): Scheduling.</li>
   <li>R. H. Arpaci-Dusseau, A. C. Arpaci-Dusseau, <em>Operating Systems: Three Easy Pieces</em> (OSTEP), ostep.org — Chapters 7–10: Scheduling, MLFQ, Lottery, Multiprocessor.</li>
   <li>P. Yosifovich, A. Ionescu, M. Russinovich, D. Solomon, <em>Windows Internals</em>, 7th ed., Part 1, 2017 — Chapter 4: Thread scheduling.</li>
   <li>Linux kernel documentation: <code>sched-eevdf.rst</code>, <code>sched-design-CFS.rst</code>, <code>sched-deadline.rst</code>, <code>sched-ext.rst</code>; the <code>sched(7)</code> manual page.</li>

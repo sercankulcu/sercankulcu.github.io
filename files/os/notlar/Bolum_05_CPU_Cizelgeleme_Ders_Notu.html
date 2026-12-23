@@ -1060,7 +1060,7 @@ printf(<span class="st">"sonraki: %.1f\n"</span>, tau);</code></pre>
   <p>Kayıp oranını s / q diye hesaplamak. Payda turun tamamıdır, yani yararlı iş ile geçişin toplamı: q + s. q = 4, s = 1 için s / q = %25 bulunur; doğru değer %20'dir.</p>
 </div>
 
-<p>Bugün bağlam değiştirme birkaç mikrosaniye sürer, tipik dilimler 1–100 ms arasındadır. Bu yüzden doğrudan geçiş yükü küçüktür; asıl maliyet önbelleğin soğumasıdır. Linux'un EEVDF çizelgeleyicisinde temel dilim 0,75 ms × (1 + log<sub>2</sub> CPU sayısı) formülüyle hesaplanır. Formülde CPU sayısı en fazla 8 alınır; bu yüzden 8 ve daha çok çekirdekte dilim 3 ms'dir. Windows istemci sürümlerinde dilim yaklaşık iki saat tıkıdır. Silberschatz'ın pratik kuralı şudur: CPU patlamalarının yaklaşık %80'i q'dan kısa olmalıdır. Böylece süreçlerin çoğu dilimini doldurmadan G/Ç'ye gider; dilim yalnız uzun CPU işlerini sınırlar.</p>
+<p>Bugün bağlam değiştirme birkaç mikrosaniye sürer, tipik dilimler 1–100 ms arasındadır. Bu yüzden doğrudan geçiş yükü küçüktür; asıl maliyet önbelleğin soğumasıdır. Linux'un EEVDF çizelgeleyicisinde temel dilim 0,70 ms × (1 + log<sub>2</sub> CPU sayısı) formülüyle hesaplanır. Formülde CPU sayısı en fazla 8 alınır; bu yüzden 8 ve daha çok çekirdekte dilim 2,8 ms'dir. Linux 6.15 öncesinde bu değerler 0,75 ms ve 3 ms idi. Windows istemci sürümlerinde dilim yaklaşık iki saat tıkıdır. Silberschatz'ın pratik kuralı şudur: CPU patlamalarının yaklaşık %80'i q'dan kısa olmalıdır. Böylece süreçlerin çoğu dilimini doldurmadan G/Ç'ye gider; dilim yalnız uzun CPU işlerini sınırlar.</p>
 
 <p>Bir örnek, iyi seçilmiş bir dilimin konvoy etkisini nasıl kırdığını gösterir. P1 24, P2 3, P3 3 ms kümesinde FCFS ortalama bekleme 17 ms idi. q = 4 ile P1 0–4, P2 4–7, P3 7–10 ve P1 10–30 çalışır. Beklemeler 6, 4 ve 7, ortalama 17 / 3 ≈ 5,67 ms'dir.</p>
 
@@ -1455,7 +1455,7 @@ pthread_create(&amp;tid, &amp;attr, runner, <span class="kw">NULL</span>);</code
   <figcaption><b>Şekil 5.41:</b> <code>dengele(1)</code> sonrası kuyruklar: CPU1'e H ve G göçmüştür; uzunluklar 3, 2, 3, 2.</figcaption>
 </figure>
 
-<p>İşlerin kuyruğun sonundan alınmasının bir nedeni vardır. Sondakiler en uzun süre beklemiş olanlar değil, en son gelenlerdir; önbelleğe en az veri yüklemiş, yani önbellekleri en soğuk olan işlerdir. Bunları taşımak afinite kaybını en aza indirir. Fonksiyonun zamanı O(NCPU + t)'dir. Gerçek çekirdeklerde yalnız kuyruk uzunluğuna değil, işlerin ağırlıklarına ve son zamanlardaki CPU kullanımlarına da bakılır.</p>
+<p>İşleri kuyruğun sonundan almak kodu basit tutar. Ama round robin kuyruğunda süresi biten iş sona eklenir; bu yüzden sondakiler en son çalışmış, önbellekleri hâlâ sıcak olan işler olabilir. Afinite kaybını azaltmak için Linux, en uzun süredir çalışmamış, yani önbelleği en soğuk işleri taşımayı yeğler. Fonksiyonun zamanı O(NCPU + t)'dir. Gerçek çekirdeklerde yalnız kuyruk uzunluğuna değil, işlerin ağırlıklarına ve son zamanlardaki CPU kullanımlarına da bakılır.</p>
 
 <h3 id="s5-6-6"><span class="nt-num">5.6.6</span>Afinite, NUMA ve heterojen çekirdekler</h3>
 
@@ -1720,7 +1720,7 @@ pthread_create(&amp;tid, &amp;attr, runner, <span class="kw">NULL</span>);</code
 
 <p>Program önce öznitelik nesnesini hazırlar ve varsayılan politikayı okur. Ardından önemli bir satır gelir: <code>pthread_attr_setinheritsched</code> ile kalıtım kapatılır. Varsayılan durumda yeni iş parçacığı politikasını oluşturan iş parçacığından devralır; kalıtım kapatılmazsa öznitelikte ayarlanan politika sessizce yok sayılır. Sonra politika <code>SCHED_FIFO</code>, öncelik 50 yapılır ve iş parçacığı oluşturulur.</p>
 
-<p>Gerçek zamanlı politikalar ayrıcalık ister: Linux'ta <code>CAP_SYS_NICE</code> yetkisi gerekir; yetkisiz bir süreçte <code>pthread_create</code> <code>EPERM</code> döndürür. Kabukta aynı iş <code>chrt -f 50 ./prog</code> komutuyla yapılır. Gerçek zamanlı bir iş parçacığı sonsuz döngüye girerse sistemi kilitleyebilir. Linux buna karşı varsayılan olarak gerçek zamanlı işlere her saniyenin en fazla 0,95 saniyesini verir; kalan 0,05 saniye normal süreçlere kalır. Bu sınır <code>sched_rt_runtime_us</code> ayarıyla değiştirilebilir. İşlev adlarında bir ayrıntı da sık yanlış yazılır: adlar <code>pthread_attr_getschedpolicy</code> ve <code>pthread_attr_setschedpolicy</code>'dir; “sched” ile “policy” arasında alt çizgi yoktur.</p>
+<p>Gerçek zamanlı politikalar ayrıcalık ister: Linux'ta <code>CAP_SYS_NICE</code> yetkisi gerekir; yetkisiz bir süreçte <code>pthread_create</code> <code>EPERM</code> döndürür. Kabukta aynı iş <code>chrt -f 50 ./prog</code> komutuyla yapılır. Gerçek zamanlı bir iş parçacığı sonsuz döngüye girerse sistemi kilitleyebilir. Linux buna karşı varsayılan olarak her saniyenin 0,05 saniyesini normal süreçlere ayırır. Linux 6.12'den önce bunu <code>sched_rt_runtime_us</code> ayarı sağlar: gerçek zamanlı işler saniyede en fazla 0,95 saniye çalışır. 6.12'den sonra ise normal süreçler aç kalınca devreye giren bir deadline sunucusu bu payı verir. İşlev adlarında bir ayrıntı da sık yanlış yazılır: adlar <code>pthread_attr_getschedpolicy</code> ve <code>pthread_attr_setschedpolicy</code>'dir; “sched” ile “policy” arasında alt çizgi yoktur.</p>
 
 <h2 class="nt-pb" id="s5-8"><span class="nt-num">5.8</span>İşletim sistemi örnekleri</h2>
 
@@ -2088,7 +2088,7 @@ pthread_create(&amp;tid, &amp;attr, runner, <span class="kw">NULL</span>);</code
 
 <ol class="nt-refs">
   <li>A. Silberschatz, P. B. Galvin, G. Gagne, <em>Operating System Concepts</em>, 10. baskı, Wiley, 2018 — Bölüm 5: CPU Scheduling.</li>
-  <li>A. S. Tanenbaum, H. Bos, <em>Modern Operating Systems</em>, 4. baskı (2014) / 5. baskı (2023), Pearson — Kesim 2.4: Scheduling.</li>
+  <li>A. S. Tanenbaum, H. Bos, <em>Modern Operating Systems</em>, 4. baskı (2014) / 5. baskı (2023), Pearson — Kesim 2.4 (5. baskıda 2.5): Scheduling.</li>
   <li>R. H. Arpaci-Dusseau, A. C. Arpaci-Dusseau, <em>Operating Systems: Three Easy Pieces</em> (OSTEP), ostep.org — Bölüm 7–10: Scheduling, MLFQ, Lottery, Multiprocessor.</li>
   <li>P. Yosifovich, A. Ionescu, M. Russinovich, D. Solomon, <em>Windows Internals</em>, 7. baskı, Kısım 1, 2017 — Bölüm 4: Thread scheduling.</li>
   <li>Linux çekirdek belgeleri: <code>sched-eevdf.rst</code>, <code>sched-design-CFS.rst</code>, <code>sched-deadline.rst</code>, <code>sched-ext.rst</code>; <code>sched(7)</code> kılavuz sayfası.</li>

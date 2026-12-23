@@ -510,7 +510,7 @@ html[data-theme="dark"] .ds-notes { --ds-warn: #e9b35a; --ds-violet: #a78bfa; }
   <dd>If two cores write to different variables that happen to sit on the same cache line, the cache coherence mechanism keeps moving the line back and forth between them. Nothing is logically shared, yet the cores slow each other down. This is called <strong>false sharing</strong>.</dd>
 </dl>
 
-<p>Several tools help find races: ThreadSanitizer, enabled with the <code>-fsanitize=thread</code> option in GCC and Clang, Valgrind’s Helgrind tool, and Java Flight Recorder. No tool catches every race, however, because each examines only the accesses that happen in a particular run. Reducing sharing at the design stage is the most effective approach.</p>
+<p>Several tools help find races: ThreadSanitizer, enabled with the <code>-fsanitize=thread</code> option in GCC and Clang, Valgrind’s Helgrind tool, and jcstress, which stress-tests concurrent Java code. No tool catches every race, however, because each examines only the accesses that happen in a particular run. Reducing sharing at the design stage is the most effective approach.</p>
 
 <h3 id="s4-2-3"><span class="nt-num">4.2.3</span>Data and task parallelism</h3>
 
@@ -830,7 +830,7 @@ printf(<span class="st">"limit %.0fx\n"</span>, 1 / S);</code></pre>
   <figcaption><b>Figure 4.21:</b> Java virtual threads. Some of the virtual threads V1–V9 are bound to four carriers; V3, V6, and V8, which are waiting for I/O, have been parked and moved to the heap. The JVM scheduler (M:N, ForkJoinPool) places virtual threads onto carriers; the carriers run on four cores in the operating system with the 1:1 model.</figcaption>
 </figure>
 
-<p>When a virtual thread makes a blocking I/O call, the JVM <strong>unmounts</strong> it from its carrier, saving its stack frames to the heap and parking the thread. The freed carrier then runs another virtual thread. When the I/O finishes, the parked thread is mounted on a carrier again and continues where it left off. V3, V6, and V8 in the figure are parked, not blocked, and their carriers run other virtual threads in the meantime. Because the kernel sees only the carriers, it is possible to create millions of virtual threads. A virtual thread is started with <code>Thread.ofVirtual().start(r)</code>.</p>
+<p>When a virtual thread makes a blocking call such as network I/O, the JVM <strong>unmounts</strong> it from its carrier, saving its stack frames to the heap and parking the thread. The freed carrier then runs another virtual thread. For many file system operations, however, the thread is not unmounted and the carrier blocks too. When the I/O finishes, the parked thread is mounted on a carrier again and continues where it left off. V3, V6, and V8 in the figure are parked, not blocked, and their carriers run other virtual threads in the meantime. Because the kernel sees only the carriers, it is possible to create millions of virtual threads. A virtual thread is started with <code>Thread.ofVirtual().start(r)</code>.</p>
 
 <p>The Go run-time expresses the same idea with three letters. <strong>G</strong> is a goroutine (started with <code>go f()</code>). <strong>M</strong> is an operating-system thread (machine). <strong>P</strong> is a logical processor that represents the right to run Go code; its number is set by <code>GOMAXPROCS</code> and by default equals the number of cores. Each P has a queue of Gs waiting to run, and a P whose queue runs empty <strong>steals</strong> work from another P’s queue. If a G enters a blocking system call, the run-time detaches the P from that M and hands it to another M, so the other Gs keep running.</p>
 
@@ -1638,7 +1638,7 @@ counter = 1910165</code></pre>
   <li><strong>Debugging and testing are hard:</strong> bugs depend on timing and do not appear on every run.</li>
 </ul>
 
-<p>The choice comes down to the balance between isolation and sharing. When isolation is needed, for example so that a crash in one browser tab cannot affect the others, or to draw a security boundary, use a process. When tight data sharing and low cost are needed, use a thread. Chrome does both: each tab and extension runs in its own process, and each process has several threads for drawing, networking, and running scripts.</p>
+<p>The choice comes down to the balance between isolation and sharing. When isolation is needed, for example so that a crash in one browser tab cannot affect the others, or to draw a security boundary, use a process. When tight data sharing and low cost are needed, use a thread. Chrome does both: different sites and extensions run in separate processes, and each process has several threads for drawing, networking, and running scripts.</p>
 
 <h2 class="nt-pb" id="s4-8"><span class="nt-num">4.8</span>Summary</h2>
 

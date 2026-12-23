@@ -301,6 +301,7 @@
       var a = -Math.PI / 2 + 2 * Math.PI * i / n;
       pos.push([cx + Rr * Math.cos(a) * 1.45, cy + Rr * Math.sin(a)]);
     }
+    var ws = "";   /* weights are drawn after all edges, so no edge crosses a number */
     p.edges.forEach(function (e) { has[e.u + ">" + e.v] = 1; });
     p.edges.forEach(function (e) {
       var A = pos[e.u], B = pos[e.v], dx = B[0] - A[0], dy = B[1] - A[1], d = Math.hypot(dx, dy) || 1;
@@ -310,9 +311,10 @@
       s += L(x1, y1, x2, y2, cl("lab-ge", e.hl), p.dir ? mk + (e.hl ? e.hl.replace("is-", "") : "") : null);
       if (e.w != null) {
         var mx = (x1 + x2) / 2 + ox * 0.9, my = (y1 + y2) / 2 + oy * 0.9;
-        s += R(mx - 9, my - 7, 18, 13, "lab-wb", 3) + T(mx, my + 3.5, String(e.w), cl("lab-w", e.hl), "middle");
+        ws += R(mx - 9, my - 7, 18, 13, "lab-wb", 3) + T(mx, my + 3.5, String(e.w), cl("lab-w", e.hl), "middle");
       }
     });
+    s += ws;
     for (i = 0; i < n; i++) {
       s += '<circle class="' + cl("lab-node", p.hl && p.hl[i]) + '" cx="' + r1(pos[i][0]) + '" cy="' + r1(pos[i][1]) + '" r="13"/>' + T(pos[i][0], pos[i][1] + 4.5, String(i), "lab-v", "middle");
       if (p.lab && p.lab[i] != null) {
@@ -2226,6 +2228,7 @@
     var pCode = el("div", "lab-panel");
     var codeTitle = el("p", "lab-title", tx("Kod", "Code"));
     var codeBox = el("div", "lab-code");
+    codeBox.tabIndex = 0; codeBox.setAttribute("role", "region"); codeBox.setAttribute("aria-label", tx("C kodu", "C code"));
     pCode.appendChild(codeTitle); pCode.appendChild(codeBox);
     var right = el("div", "lab-right");
     var view = el("div", "lab-panel lab-view");
@@ -2292,6 +2295,13 @@
       }
       steps = r.steps; k = 0;
       note = r.truncated ? tx("<b>Adım sınırına (" + MAX_STEPS + ") ulaşıldı; çalıştırma burada kesildi.</b>", "<b>The step limit (" + MAX_STEPS + ") was reached; the run was cut off here.</b>") : "";
+      /* tallest drawing among the steps (at most 80 samples): fixes the height of the view on phones */
+      var top = 0, jump = Math.max(1, Math.ceil(steps.length / 80));
+      for (var q = 0; q < steps.length + jump; q += jump) {
+        var vb = /viewBox="0 0 ([\d.]+) ([\d.]+)"/.exec(draw(steps[Math.min(q, steps.length - 1)].view, uid));
+        if (vb) top = Math.max(top, vb[2] / vb[1]);
+      }
+      view.style.setProperty("--lab-h", String(Math.round(top * 1000) / 1000));
       render();
       return true;
     }

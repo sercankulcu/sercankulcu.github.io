@@ -79,6 +79,7 @@
       view.innerHTML = table(seq, k, ev);
       var f = {};
       ["FIFO", "LRU", "OPT"].forEach(function (p) { f[p] = run(seq, k, p)[seq.length - 1].faults; });
+      demo.querySelectorAll("button[data-pol]").forEach(function (b) { if (b.dataset.pol !== "belady") b.setAttribute("aria-pressed", String(b.dataset.pol === pol)); });
       status.innerHTML = "<b>" + pol + tx("</b> gösteriliyor · k = ", "</b> shown · k = ") + k + tx(" · sayfa hatası: FIFO <b>", " · page faults: FIFO <b>") + f.FIFO + "</b>, LRU <b>" + f.LRU + "</b>, OPT <b>" + f.OPT + "</b>";
     }
     demo.addEventListener("click", function (ev) {
@@ -112,6 +113,14 @@
         demo.querySelector('[data-v="' + inp.dataset.k + '"]').textContent = inp.value;
       });
     }
+    var phone = window.matchMedia("(max-width: 640px)");
+    /* telefonda etiket çubuğun üstünde durur; yazı küçülmez */
+    function barPhone(y, label, val, max, cls) {
+      var w = Math.max(2, 250 * val / max);
+      return '<text class="lbl" x="4" y="' + (y - 6) + '" text-anchor="start">' + label + "</text>" +
+        '<rect class="' + cls + '" x="4" y="' + y + '" width="' + w + '" height="32" rx="5"/>' +
+        '<text class="txt" x="' + (12 + w) + '" y="' + (y + 22) + '">' + val + " TL</text>";
+    }
     function bar(y, label, val, max, cls) {
       var w = Math.max(2, 440 * val / max);
       return '<text class="lbl" x="150" y="' + (y + 22) + '" text-anchor="end">' + label + "</text>" +
@@ -125,14 +134,16 @@
       var opt = Math.min(d, B);
       var worst = (k - 1 + B) / Math.min(k, B);
       var max = Math.max(alg, opt, 1) * 1.25;
-      view.innerHTML = '<svg class="ds-svg" viewBox="0 0 680 150" role="img" aria-label="' + tx("Çevrim içi maliyet ", "Online cost ") + alg + tx(", en iyi maliyet ", ", optimal cost ") + opt + '">' +
-        bar(20, tx("çevrim içi (ALG)", "online (ALG)"), alg, max, "a09-hot") + bar(80, tx("geleceği bilen (OPT)", "clairvoyant (OPT)"), opt, max, "box") + "</svg>";
+      var nar = phone.matches, put = nar ? barPhone : bar;
+      view.innerHTML = '<svg class="ds-svg" viewBox="0 0 ' + (nar ? "320 140" : "680 150") + '" role="img" aria-label="' + tx("Çevrim içi maliyet ", "Online cost ") + alg + tx(", en iyi maliyet ", ", optimal cost ") + opt + '">' +
+        put(nar ? 24 : 20, tx("çevrim içi (ALG)", "online (ALG)"), alg, max, "a09-hot") + put(nar ? 90 : 80, tx("geleceği bilen (OPT)", "clairvoyant (OPT)"), opt, max, "box") + "</svg>";
       var ratio = num(alg / opt);
       status.innerHTML = (d < k ? d + tx(" gün kiralandı, satın alma günü gelmedi.", " days rented; the buying day never came.") : (k - 1) + tx(" gün kira + ", " days of rent + ") + B + tx(" TL satın alma.", " TL to buy.")) +
         tx(" Oran ALG / OPT = <b>", " Ratio ALG / OPT = <b>") + ratio + tx("</b> · bu k için en kötü oran (d = k) = <b>", "</b> · worst ratio for this k (d = k) = <b>") + num(worst) +
         tx("</b> · en iyi deterministik: 2 − 1/B = <b>", "</b> · best deterministic: 2 − 1/B = <b>") + num(2 - 1 / B) + "</b>";
     }
     demo.querySelectorAll("[data-k]").forEach(function (inp) { inp.addEventListener("input", draw); });
+    phone.addEventListener("change", draw);
     draw();
   });
 })();

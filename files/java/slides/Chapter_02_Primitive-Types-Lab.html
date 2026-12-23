@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Primitive Types Lab"
 permalink: /files/java/slides/Chapter_02_Primitive-Types-Lab.html
-excerpt: "An interactive lab on Java's primitive types: value ranges, numeric promotion, widening and narrowing conversions (casts), overflow, integer division and remainder, char arithmetic, and the binary form of every value."
+excerpt: "An interactive lab on Java's primitive types: value ranges, casts, overflow, integer division, char arithmetic and binary form."
 lang: en
 seo_title: "Primitive Types Lab · Object-Oriented Programming with Java, Chapter 2"
 og_image: https://sercankulcu.github.io/courses-pdfs/covers/java-ile-nesne-yonelimli-programlama.jpg
@@ -38,6 +38,7 @@ course:
 <!-- ds-guard:end -->
 
 <link rel="stylesheet" href="deck/oyun.css">
+<link rel="stylesheet" href="deck/oyun-dar.css" media="(max-width: 640px)">
 
 <style>
 .jv-pt, .jv-pt-dlg { --ds-accent:#a61b1b; --ds-link:var(--global-link-color, #2563eb); }
@@ -86,7 +87,7 @@ html[data-theme="dark"] .jv-pt, html[data-theme="dark"] .jv-pt-dlg { --ds-accent
 .jv-pt .rng { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:4px; }
 .jv-pt .rng div { padding:2px 6px; border:1.5px solid var(--ds-border); border-radius:8px; background:var(--ds-bg); font-size:12px; line-height:1.3; }
 .jv-pt .rng div b { font-family:ui-monospace, Consolas, monospace; }
-.jv-pt .rng div span { display:block; color:var(--ds-muted); font-family:ui-monospace, Consolas, monospace; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.jv-pt .rng div span { display:block; letter-spacing:-.4px; color:var(--ds-muted); font-family:ui-monospace, Consolas, monospace; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .jv-pt .rng div.is-on { border-color:var(--ds-accent); background:var(--ds-hot); }
 .jv-pt .rng div.is-on span { color:var(--ds-text); }
 </style>
@@ -247,67 +248,17 @@ html[data-theme="dark"] .jv-pt, html[data-theme="dark"] .jv-pt-dlg { --ds-accent
       var r = op === "+" ? a + b : op === "-" ? a - b : op === "*" ? a * b : op === "/" ? a / b : a % b;
       return t === "float" ? Math.fround(r) : r;
     }
-    /* Float.toString / Double.toString exactly as JDK 8 (sun.misc.FloatingDecimal) computes them: usually the
-       shortest digits, but integers below 2^63 keep their exact digits (8.1039092879645379E18) and some
-       values get a different last digit than the shortest form would */
-    var N5 = [0, 3, 5, 7, 10, 12, 14, 17, 19, 21, 24, 26, 28, 31, 33, 35, 38, 40, 42, 45, 47, 49, 52, 54, 56, 59, 61];
-    var INSIG = [0, 0, 0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 5, 5, 5, 6, 6, 6, 6, 7, 7, 7, 8, 8, 8, 9, 9, 9, 9, 10, 10, 10,
-      11, 11, 11, 12, 12, 12, 12, 13, 13, 13, 14, 14, 14, 15, 15, 15, 15, 16, 16, 16, 17, 17, 17, 18, 18, 18, 19];
-    var n0 = BigInt(0), n1 = BigInt(1), n2 = BigInt(2), n5 = BigInt(5), n10 = BigInt(10);
-    function big(x) { return BigInt(x); }
-    function dtoa(binExp, fb, nSig) {
-      var tz = 0; while (((fb >> big(tz)) & n1) === n0) tz++;
-      var nFractBits = 53 - tz, nTinyBits = Math.max(0, nFractBits - binExp - 1), digits = [], decExp, i;
-      if (binExp <= 62 && binExp >= -21 && nTinyBits === 0) {
-        var p2 = binExp - nSig - 1, ins = binExp > nSig && p2 > 1 && p2 < INSIG.length ? INSIG[p2] : 0;
-        var lv = binExp >= 52 ? fb << big(binExp - 52) : fb >> big(52 - binExp);
-        if (ins) { var p10 = n10 ** big(ins), res = lv % p10; lv = lv / p10; if (res >= (p10 >> n1)) lv += n1; }
-        var D = lv.toString(), e = D.length - 1 + ins;
-        return { d: D.replace(/0+$/, "").split("").map(Number), x: e + 1 };
-      }
-      var d2 = 1 + Number(fb & ((n1 << big(52)) - n1)) / 4503599627370496;
-      decExp = Math.floor((d2 - 1.5) * 0.289529654 + 0.176091259 + binExp * 0.301029995663981);
-      var B5 = Math.max(0, -decExp), B2 = B5 + nTinyBits + binExp, S5 = Math.max(0, decExp), S2 = S5 + nTinyBits, M5 = B5, M2 = B2 - nSig;
-      fb >>= big(tz); B2 -= nFractBits - 1;
-      var c2 = Math.min(B2, S2); B2 -= c2; S2 -= c2; M2 -= c2;
-      if (nFractBits === 1) M2 -= 1;
-      if (M2 < 0) { B2 -= M2; S2 -= M2; M2 = 0; }
-      var Bbits = nFractBits + B2 + (B5 < N5.length ? N5[B5] : B5 * 3);
-      var tenSbits = S2 + 1 + (S5 + 1 < N5.length ? N5[S5 + 1] : (S5 + 1) * 3);
-      var b = fb * n5 ** big(B5) << big(B2), s = n5 ** big(S5) << big(S2), m = n5 ** big(M5) << big(M2), tens = s * n10;
-      var low, high, q, ldd = n0;
-      if (Bbits < 64 && tenSbits < 64) {
-        var W = Bbits < 32 && tenSbits < 32 ? 32 : 64, wrap = function (x) { return BigInt.asIntN(W, x); };
-        q = b / s; b = n10 * (b % s); m = wrap(m * n10);
-        low = b < m; high = wrap(b + m) > tens;
-        if (q === n0 && !high) decExp--; else digits.push(Number(q));
-        if (decExp < -3 || decExp >= 8) high = low = false;
-        while (!low && !high) {
-          q = b / s; b = n10 * (b % s); m = wrap(m * n10);
-          if (m > n0) { low = b < m; high = wrap(b + m) > tens; } else low = high = true;
-          digits.push(Number(q));
-        }
-        ldd = wrap(wrap(b << n1) - tens);
-      } else {
-        m = m * n10;
-        q = b / s; b = (b % s) * n10;
-        low = b < m; high = b + m >= tens;
-        if (q === n0 && !high) decExp--; else digits.push(Number(q));
-        if (decExp < -3 || decExp >= 8) high = low = false;
-        while (!low && !high) {
-          q = b / s; b = (b % s) * n10; m = m * n10;
-          low = b < m; high = b + m >= tens;
-          digits.push(Number(q));
-        }
-        if (high && low) { var bb = b << n1; ldd = bb > tens ? n1 : bb < tens ? -n1 : n0; }
-      }
-      var x = decExp + 1;
-      if (high && (!low || ldd > n0 || (ldd === n0 && digits[digits.length - 1] % 2 === 1))) {
-        i = digits.length - 1;
-        while (digits[i] === 9 && i > 0) { digits[i] = 0; i--; }
-        if (digits[i] === 9) { x++; digits[0] = 1; } else digits[i]++;
-      }
-      return { d: digits, x: x };
+    /* Float.toString / Double.toString as in JDK 19 and later: the shortest decimal that reads back as the
+       same value; if one digit is enough, the closest two-digit decimal is used (4.9E-324) */
+    function shortest(v, back) {
+      var a = Math.abs(v), p = 1, s;
+      while (p < 17 && back(+a.toPrecision(p)) !== a) p++;
+      p = Math.max(p, 2); s = a.toExponential(p - 1).split("e");
+      var d = s[0].replace(".", "").split("").map(Number);
+      /* exactly halfway between two decimals: Java takes the one with the even last digit */
+      if (d[p - 1] % 2 === 1 && /^50*$/.test(a.toExponential(100).split("e")[0].replace(".", "").slice(p))) d[p - 1]--;
+      while (d.length > 1 && d[d.length - 1] === 0) d.pop();
+      return { d: d, x: +s[1] + 1 };
     }
     function chars(neg, r) {
       var d = r.d, x = r.x, n = d.length, s = neg ? "-" : "", k;
@@ -326,20 +277,8 @@ html[data-theme="dark"] .jv-pt, html[data-theme="dark"] .jv-pt-dlg { --ds-accent
       if (d === 0) return 1 / d < 0 ? "-0.0" : "0.0";
       return null;
     }
-    function jDouble(v) {
-      var s = special(v); if (s) return s;
-      var u = new Uint32Array(new Float64Array([v]).buffer), hi = u[1], fb = (big(hi & 0xfffff) << big(32)) | big(u[0]), be = (hi >>> 20) & 0x7ff, ns;
-      if (be === 0) { var lz = 64 - fb.toString(2).length, sh = lz - 11; fb <<= big(sh); be = 1 - sh; ns = 64 - lz; }
-      else { fb |= n1 << big(52); ns = 53; }
-      return chars(hi >>> 31 === 1, dtoa(be - 1023, fb, ns));
-    }
-    function jFloat(v) {
-      var s = special(v); if (s) return s;
-      var w = new Uint32Array(new Float32Array([v]).buffer)[0], fr = w & 0x7fffff, be = (w >>> 23) & 0xff, ns;
-      if (be === 0) { var lz = Math.clz32(fr), sh = lz - 8; fr <<= sh; be = 1 - sh; ns = 32 - lz; }
-      else { fr |= 0x800000; ns = 24; }
-      return chars(w >>> 31 === 1, dtoa(be - 127, big(fr >>> 0) << big(29), ns));
-    }
+    function jDouble(v) { return special(v) || chars(v < 0, shortest(v, function (x) { return x; })); }
+    function jFloat(v) { return special(v) || chars(v < 0, shortest(v, Math.fround)); }
     function printable(c) { return c >= 32 && c !== 127 && !(c >= 128 && c < 160) && !(c >= 0xd800 && c < 0xe000) && c !== 0xfffe && c !== 0xffff; }
     function fmt(v, t) {
       if (t === "char") return String.fromCharCode(v);

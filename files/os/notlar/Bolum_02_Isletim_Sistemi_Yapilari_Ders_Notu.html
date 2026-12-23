@@ -353,7 +353,7 @@ $ sudo mount -o remount,rw /mnt      <span class="cm"># okuma-yazma olarak yenid
 $ findmnt /mnt                       <span class="cm"># bağlama bilgisini göster</span>
 $ sudo umount /mnt                   <span class="cm"># bağlantıyı kaldır</span></code></pre>
 
-<p><code>lsblk</code> sistemdeki diskleri ve bölümleri listeler; buradan USB belleğin <code>/dev/sdb1</code> adını aldığı görülür. İkinci satır onu <code>/mnt</code>'ye okuma-yazma kipinde bağlar. <code>-o ro</code> seçeneği salt okunur bağlama yapar; kurtarma ve adli inceleme işlerinde diskteki veriyi yanlışlıkla değiştirmemek için bu kip tercih edilir. <code>remount,rw</code> zaten bağlı bir dosya sistemini okuma-yazma kipine geçirir. <code>findmnt</code> bağlama bilgisini, <code>umount</code> ise bağlantının kaldırılmasını sağlar. Bu komutların çoğu yönetici yetkisi gerektirdiği için <code>sudo</code> ile çalıştırılır.</p>
+<p><code>lsblk</code> sistemdeki diskleri ve bölümleri listeler; buradan USB belleğin <code>/dev/sdb1</code> adını aldığı görülür. İkinci satır onu <code>/mnt</code>'ye okuma-yazma kipinde bağlar. <code>-o ro</code> seçeneği salt okunur bağlama yapar; kurtarma işlerinde diskteki veriyi yanlışlıkla değiştirmemek için bu kip tercih edilir. Adli incelemede tek başına yetmez: kirli kapanmış bir ext4 dosya sistemi salt okunur bağlansa bile günlüğünü işleyip diske yazabilir. Bunu önlemek için <code>ro,noload</code> kullanılır ya da aygıt <code>blockdev --setro</code> ile yazmaya kapatılır. <code>remount,rw</code> zaten bağlı bir dosya sistemini okuma-yazma kipine geçirir. <code>findmnt</code> bağlama bilgisini, <code>umount</code> ise bağlantının kaldırılmasını sağlar. Bu komutların çoğu yönetici yetkisi gerektirdiği için <code>sudo</code> ile çalıştırılır.</p>
 
 <p>Açılışta kendiliğinden bağlanacak dosya sistemleri <code>/etc/fstab</code> dosyasında ya da <code>systemd</code> bağlama birimlerinde tanımlanır. Masaüstü sistemlerde takılan bir USB bellek ise <code>udisks2</code> hizmeti aracılığıyla <code>/run/media/…</code> altına kendiliğinden bağlanır. <a href="#sekil-mount2">Şekil 2.8</a> bağlamadan sonra USB'deki <code>belge.pdf</code> dosyasının nasıl <code>/mnt/belge.pdf</code> yoluyla erişilebilir hâle geldiğini özetler.</p>
 
@@ -768,7 +768,7 @@ printf("%ld bayt\n", toplam);</code></pre>
     <tr><th scope="row">Dosya yönetimi</th><td>oluştur, sil, aç, kapat, oku, yaz, öznitelik al</td><td><code>open</code>, <code>read</code>, <code>write</code>, <code>close</code>, <code>stat</code></td></tr>
     <tr><th scope="row">Aygıt yönetimi</th><td>aygıt iste ve bırak, oku, yaz, denetle</td><td><code>ioctl</code>, <code>read</code>, <code>write</code>, <code>mmap</code></td></tr>
     <tr><th scope="row">Bilgi bakımı</th><td>saat, tarih, sistem ve süreç bilgisi</td><td><code>getpid</code>, <code>uname</code>, <code>clock_gettime</code></td></tr>
-    <tr><th scope="row">İletişim</th><td>bağlantı kur, ileti gönder ve al, paylaşımlı bellek</td><td><code>pipe</code>, <code>socket</code>, <code>sendmsg</code>, <code>shm_open</code></td></tr>
+    <tr><th scope="row">İletişim</th><td>bağlantı kur, ileti gönder ve al, paylaşımlı bellek</td><td><code>pipe</code>, <code>socket</code>, <code>sendmsg</code>, <code>shmget</code></td></tr>
     <tr><th scope="row">Koruma</th><td>izinleri al ve ayarla, kullanıcı kimliği</td><td><code>chmod</code>, <code>chown</code>, <code>umask</code>, <code>setuid</code></td></tr>
   </tbody>
 </table>
@@ -1181,7 +1181,7 @@ receive(FS, &amp;m);       <span class="cm">/* yanıtı bekle */</span>
 
 <p>1991'de Linus Torvalds, Linux çekirdeğinin ilk sürümünü yayımladı. Birkaç ay sonra, 1992'nin başında, MINIX'in yazarı Andrew Tanenbaum bir haber grubunda “LINUX is obsolete” (Linux eskimiştir) başlıklı bir ileti yazdı. Bu ileti, işletim sistemi tarihinin en çok anılan tartışmalarından birini başlattı.</p>
 
-<p>Tanenbaum'un savı şuydu: monolitik tasarım 1970'lerin geride kalmış bir yaklaşımıdır. Mikro çekirdek daha modüler, daha esnek ve daha kolay taşınabilirdir; bir bileşendeki hata sınırlı zarar verir. Donanım hızlandıkça ileti alışverişinin ek yükü önemsizleşecektir. Torvalds ise şöyle karşılık verdi: monolitik çekirdeğin tasarımı ve gerçeklemesi daha basittir ve doğrudan fonksiyon çağrıları daha hızlıdır. Süreçler arası ileti alışverişine gerek yoktur; asıl önemli olan pratikte çalışan koddur. Ayrıca açık kaynak geliştirme modeli, Linux'un hızla gelişmesini sağlayacaktır.</p>
+<p>Tanenbaum'un savı şuydu: monolitik tasarım 1970'lerin geride kalmış bir yaklaşımıdır. Mikro çekirdek daha modüler, daha esnek ve daha kolay taşınabilirdir; bir bileşendeki hata sınırlı zarar verir. Mach 3.0 ile yapılan ölçümler de mikro çekirdeklerin monolitik sistemler kadar hızlı olabildiğini gösteriyordu. Torvalds mikro çekirdeğin kuramsal olarak daha güzel olduğunu kabul etti; ama Linux hazırdı ve çalışıyordu. Çekirdeğin 386'ya bağlı olması tasarımı çok basitleştiriyordu; Torvalds'a göre programların taşınabilmesi için taşınabilir bir API yeterliydi. Linux sonraki yıllarda açık kaynak geliştirme modeliyle hızla gelişti.</p>
 
 <p>Aradan geçen otuz yılda iki taraf da kısmen haklı çıktı. Linux monolitik kaldı ve dünyanın en yaygın çekirdeklerinden biri oldu. Ama esneklik için mikro çekirdek fikirlerinden de yararlandı. Yüklenebilir modüller ve kullanıcı alanında çalışan dosya sistemleri (FUSE) ile sürücüler (VFIO) bunun örnekleridir. Çekirdeğe güvenli biçimde küçük programlar yüklemeyi sağlayan eBPF de aynı yöndedir. Mikro çekirdekler ise güvenilirliğin performanstan önemli olduğu güvenlik-kritik ve gömülü sistemlerde (QNX, seL4) yaygınlaştı.</p>
 
@@ -1365,7 +1365,7 @@ receive(FS, &amp;m);       <span class="cm">/* yanıtı bekle */</span>
   <li><strong>PID 1.</strong> Çekirdek ilk kullanıcı sürecini, PID'si 1 olan <code>systemd</code>'yi başlatır. <code>systemd</code> hizmetleri, ağı ve giriş ekranını mümkün olduğunca paralel biçimde başlatır.</li>
 </ol>
 
-<p>PID 1'in özel bir yeri vardır. Bundan sonra sistemde oluşan her süreç onun soyundandır; süreç ağacının kökü odur. Ebeveyni ölen süreçleri de PID 1 evlat edinir ve onların çıkış durumlarını toplar. Linux'ta <code>systemd-analyze</code> komutu, açılışın her aşamasının ne kadar sürdüğünü gösterir. Windows'ta aynı zincirin karşılığı <code>winload.efi</code> → <code>ntoskrnl.exe</code> → <code>smss.exe</code> → <code>winlogon.exe</code> biçimindedir.</p>
+<p>PID 1'in özel bir yeri vardır. Bundan sonra oluşan her kullanıcı süreci onun soyundandır; kullanıcı süreçleri ağacının kökü odur. Ebeveyni ölen süreçleri de PID 1 evlat edinir ve onların çıkış durumlarını toplar. Linux'ta <code>systemd-analyze</code> komutu, açılışın her aşamasının ne kadar sürdüğünü gösterir. Windows'ta aynı zincirin karşılığı <code>winload.efi</code> → <code>ntoskrnl.exe</code> → <code>smss.exe</code> → <code>winlogon.exe</code> biçimindedir.</p>
 
 <h2 id="s2-9"><span class="nt-num">2.9</span>Özet</h2>
 

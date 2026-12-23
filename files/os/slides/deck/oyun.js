@@ -13,6 +13,17 @@
     frame.className = "agt-oyun-frame";
     stage.parentNode.insertBefore(frame, stage);
     frame.appendChild(stage);
+    /* simülatörler telefonda küçülmez, alt alta akar (oyun-dar.css) */
+    var flows = !!(stage.matches(".osim") || stage.querySelector(".osim")) && !!document.querySelector('link[href$="oyun-dar.css"]');
+    var narrow = flows && window.matchMedia ? window.matchMedia("(max-width: 640px)") : null;
+    /* çizim alanını saran kutu: telefonda yana kayar, geniş ekranda düzeni etkilemez */
+    var areas = flows ? Array.prototype.map.call(stage.querySelectorAll(".osim-viz"), function (v) {
+      var w = document.createElement("div");
+      w.className = "osim-scroll";
+      v.parentNode.insertBefore(w, v);
+      w.appendChild(v);
+      return w;
+    }) : [];
     function isFull() { return document.fullscreenElement === frame; }
     function fit() {
       if (isFull()) {
@@ -23,6 +34,15 @@
         frame.style.height = "";
         return;
       }
+      var flow = !!(narrow && narrow.matches);
+      if (flow !== frame.classList.contains("is-flow")) {
+        frame.classList.toggle("is-flow", flow);
+        areas.forEach(function (w) {
+          if (flow) { w.tabIndex = 0; w.setAttribute("role", "group"); w.setAttribute("aria-label", isEn(stage) ? "Drawing area, scrolls sideways" : "Çizim alanı, yana kayar"); }
+          else { w.removeAttribute("tabindex"); w.removeAttribute("role"); w.removeAttribute("aria-label"); }
+        });
+      }
+      if (flow) { stage.style.transform = ""; frame.style.height = ""; return; }
       var scale = Math.min(1, frame.clientWidth / W);
       stage.style.transform = scale < 1 ? "scale(" + scale + ")" : "";
       frame.style.height = (H * scale) + "px";

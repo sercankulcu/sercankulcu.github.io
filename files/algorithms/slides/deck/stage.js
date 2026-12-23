@@ -10,6 +10,9 @@
   /* kaydırma çubuğunun yeri sabit: çubuk açılıp kapanınca genişlik ve ölçek salınmasın */
   if (stages.length) document.documentElement.style.scrollbarGutter = "stable";
 
+  /* telefon: stage-dar.css bağlı sayfalarda sahne küçülmez, bölümler alt alta akar */
+  var narrow = document.querySelector('link[href*="stage-dar.css"]') && window.matchMedia ? window.matchMedia("(max-width: 640px)") : null;
+
   stages.forEach(function (stage) {
     var frame = document.createElement("div");
     frame.className = "algo-stage-frame";
@@ -17,6 +20,9 @@
     frame.appendChild(stage);
     function isFull() { return document.fullscreenElement === frame; }
     function fit() {
+      var flow = !!(narrow && narrow.matches) && !isFull();
+      frame.classList.toggle("is-flow", flow);
+      if (flow) { stage.style.transform = ""; frame.style.height = ""; return; }
       if (isFull()) {
         /* tam ekran: sahne pencereye sığacak kadar büyür ve ortalanır */
         var s = Math.min(window.innerWidth / W, window.innerHeight / H);
@@ -55,6 +61,18 @@
       label();
     }
     fit();
+  });
+
+  /* Enter: sayı ya da metin kutusundan sonra gelen ilk düğmeye basar */
+  stages.forEach(function (stage) {
+    stage.addEventListener("keydown", function (e) {
+      var el = e.target;
+      if (e.key !== "Enter" || e.isComposing || !el.matches('input[type="number"], input[type="text"], input:not([type])')) return;
+      var btn = Array.prototype.find.call(stage.querySelectorAll("button"), function (b) {
+        return el.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING;
+      });
+      if (btn && !btn.disabled) { e.preventDefault(); btn.click(); }
+    });
   });
 
   /* <button class="algo-stage__help" aria-controls="dialog-id">?</button> */

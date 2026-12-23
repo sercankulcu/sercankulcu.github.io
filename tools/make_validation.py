@@ -56,6 +56,7 @@ REVIEW_COUNTS = {  # bulgu, duzeltilen, reddedilen (2026-12-12/13 teknik incelem
     'agt': (14, 12, 2), 'data_structures': (18, 18, 0), 'java': (44, 44, 0),
     'computer': (25, 24, 1), 'algorithms': (13, 13, 0), 'os': (16, 16, 0),
 }
+DECKS_REVIEWED = ['data_structures', 'agt', 'computer', 'algorithms', 'advanced_algorithms', 'os', 'java', 'dsa_c']  # 2026-12-23
 PROOFREAD = ['agt', 'data_structures', 'java', 'computer', 'algorithms', 'advanced_algorithms', 'os', 'dsa_c',
              'microprocessors']
 NATIVE_EN = ['algorithms', 'java', 'os', 'agt', 'computer', 'microprocessors', 'advanced_algorithms', 'dsa_c',
@@ -120,6 +121,15 @@ def records(c):
              'The prose of the 56 Turkish notes was revised; a script confirmed that only prose changed, and the '
              'course\'s own check confirmed that code blocks still match the English notes.'),
         ]
+    if c in DECKS_REVIEWED:
+        r.append(('2026-12-23', 'Sunum ve çalışma sorusu incelemesi (yapay zekâ destekli)',
+                  'Türkçe sunumlar ve çalışma soruları baştan sona okundu; hesaplar ve izler yeniden yapıldı. '
+                  'Doğrulanan bulgular Türkçe ve İngilizce sunumlarda, notlarda ve sorularda düzeltildi. '
+                  'Simülatörler telefon düzeni ve erişilebilirlik açısından denetlendi.',
+                  'Review of the slides and study questions (AI-assisted)',
+                  'The Turkish slides and study questions were read end to end, and calculations and traces were '
+                  'redone. Confirmed findings were fixed in the Turkish and English slides, notes and questions. '
+                  'The simulators were checked for phone layout and accessibility.'))
     if c == 'ai_courses':
         r.append(('2026-12-13', 'Üreteç tutarlılığı',
                   'Notlar ve sunumlar kaynaktan yeniden üretildiğinde mevcut dosyalarla birebir aynı çıktığı '

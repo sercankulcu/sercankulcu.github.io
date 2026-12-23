@@ -14,6 +14,20 @@
     stage.parentNode.insertBefore(frame, stage);
     frame.appendChild(stage);
     function isFull() { return document.fullscreenElement === frame; }
+    /* simülatörler telefonda küçülmez, alt alta akar (oyun-dar.css) */
+    var flows = !!document.querySelector('link[href$="oyun-dar.css"]');
+    var narrow = flows && window.matchMedia ? window.matchMedia("(max-width: 640px)") : null;
+    /* yana kayan kutulara klavyeyle de gelinebilsin */
+    function focusable(on) {
+      stage.querySelectorAll(".as-table, .viz, .lane, .stagebox, .flow, .code, .out").forEach(function (e) {
+        if (!on) { if (e.dataset.kayar) { e.removeAttribute("tabindex"); delete e.dataset.kayar; } return; }
+        e.tabIndex = 0; e.dataset.kayar = "1";
+        if (e.tagName === "DIV" && !e.hasAttribute("role")) {
+          e.setAttribute("role", "group");
+          if (!e.hasAttribute("aria-label")) e.setAttribute("aria-label", isEn(stage) ? "Drawing area, scrolls sideways" : "Çizim alanı, yana kayar");
+        }
+      });
+    }
     function fit() {
       if (isFull()) {
         /* tam ekran: sahne pencereye sığacak kadar büyür ve ortalanır */
@@ -23,6 +37,9 @@
         frame.style.height = "";
         return;
       }
+      var flow = !!(narrow && narrow.matches);
+      if (flow !== frame.classList.contains("is-flow")) { frame.classList.toggle("is-flow", flow); focusable(flow); }
+      if (flow) { stage.style.transform = ""; frame.style.height = ""; return; }
       var scale = Math.min(1, frame.clientWidth / W);
       stage.style.transform = scale < 1 ? "scale(" + scale + ")" : "";
       frame.style.height = (H * scale) + "px";

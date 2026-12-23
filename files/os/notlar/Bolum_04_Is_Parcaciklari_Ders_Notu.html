@@ -510,7 +510,7 @@ html[data-theme="dark"] .ds-notes { --ds-warn: #e9b35a; --ds-violet: #a78bfa; }
   <dd>Farklı değişkenler aynı önbellek satırındaysa ve iki çekirdek bunlara yazıyorsa, önbellek tutarlılık düzeneği satırı çekirdekler arasında sürekli taşır. Mantıksal olarak hiçbir şey paylaşılmadığı hâlde çekirdekler birbirini yavaşlatır. Bu duruma <strong>yanlış paylaşım</strong> (<span lang="en">false sharing</span>) denir.</dd>
 </dl>
 
-<p>Yarışları bulmaya yardım eden araçlar vardır: GCC ve Clang'da <code>-fsanitize=thread</code> seçeneğiyle etkinleşen ThreadSanitizer, Valgrind'in Helgrind aracı, Java Flight Recorder. Ama hiçbir araç bütün yarışları yakalamaz; araçlar yalnız o çalıştırmada gerçekleşen erişimleri inceler. Paylaşımı tasarım aşamasında azaltmak en etkili yöntemdir.</p>
+<p>Yarışları bulmaya yardım eden araçlar vardır: GCC ve Clang'da <code>-fsanitize=thread</code> seçeneğiyle etkinleşen ThreadSanitizer, Valgrind'in Helgrind aracı ve Java'da eş zamanlı kodu zorlayarak sınayan jcstress. Ama hiçbir araç bütün yarışları yakalamaz; araçlar yalnız o çalıştırmada gerçekleşen erişimleri inceler. Paylaşımı tasarım aşamasında azaltmak en etkili yöntemdir.</p>
 
 <h3 id="s4-2-3"><span class="nt-num">4.2.3</span>Veri ve görev paralelliği</h3>
 
@@ -830,7 +830,7 @@ printf(<span class="st">"sınır %.0fx\n"</span>, 1 / S);</code></pre>
   <figcaption><b>Şekil 4.21:</b> Java sanal iş parçacıkları. V1–V9 sanal iş parçacıklarından bazıları dört taşıyıcıya bağlıdır; G/Ç bekleyen V3, V6 ve V8 park edilmiş ve heap'e alınmıştır. JVM çizelgeleyicisi (M:N, ForkJoinPool) sanal iş parçacıklarını taşıyıcılara yerleştirir; taşıyıcılar işletim sisteminde 1:1 modeliyle dört çekirdekte çalışır.</figcaption>
 </figure>
 
-<p>Sanal iş parçacığı bloke eden bir G/Ç çağrısı yaptığında JVM onu taşıyıcısından <strong>indirir</strong> (<span lang="en">unmount</span>): yığın çerçevelerini heap'e kaydeder ve iş parçacığını park eder. Taşıyıcı serbest kalır ve başka bir sanal iş parçacığını çalıştırır. G/Ç bitince park edilmiş iş parçacığı yeniden bir taşıyıcıya bindirilir (<span lang="en">mount</span>) ve kaldığı yerden sürer. Şekildeki V3, V6 ve V8 bloke değildir, park edilmiştir; taşıyıcıları bu sırada başka sanal iş parçacıklarını çalıştırır. Çekirdek yalnız taşıyıcıları görür. Bu yüzden milyonlarca sanal iş parçacığı oluşturmak mümkündür. Sanal iş parçacığı <code>Thread.ofVirtual().start(r)</code> ile başlatılır.</p>
+<p>Sanal iş parçacığı ağ G/Ç'si gibi bloke eden bir çağrı yaptığında JVM onu taşıyıcısından <strong>indirir</strong> (<span lang="en">unmount</span>): yığın çerçevelerini heap'e kaydeder ve iş parçacığını park eder. Taşıyıcı serbest kalır ve başka bir sanal iş parçacığını çalıştırır. Dosya sistemi işlemlerinin birçoğunda ise indirme yapılmaz ve taşıyıcı da bloke olur. G/Ç bitince park edilmiş iş parçacığı yeniden bir taşıyıcıya bindirilir (<span lang="en">mount</span>) ve kaldığı yerden sürer. Şekildeki V3, V6 ve V8 bloke değildir, park edilmiştir; taşıyıcıları bu sırada başka sanal iş parçacıklarını çalıştırır. Çekirdek yalnız taşıyıcıları görür. Bu yüzden milyonlarca sanal iş parçacığı oluşturmak mümkündür. Sanal iş parçacığı <code>Thread.ofVirtual().start(r)</code> ile başlatılır.</p>
 
 <p>Go dilinin çalışma zamanı aynı fikri üç harfle anlatır. <strong>G</strong> bir Go iş parçacığıdır (<code>go f()</code> ile başlatılır). <strong>M</strong> bir işletim sistemi iş parçacığıdır (<span lang="en">machine</span>). <strong>P</strong>, Go kodu çalıştırma hakkını temsil eden mantıksal işlemcidir; sayısı <code>GOMAXPROCS</code> ile belirlenir ve varsayılan olarak çekirdek sayısına eşittir. Her P'nin çalıştırılmayı bekleyen G'lerden oluşan bir kuyruğu vardır. Kuyruğu boşalan bir P, başka bir P'nin kuyruğundan iş <strong>çalar</strong>. Bir G bloke eden bir sistem çağrısına girerse çalışma zamanı P'yi o M'den ayırıp başka bir M'ye verir; öteki G'ler çalışmaya devam eder.</p>
 
@@ -1638,7 +1638,7 @@ sayac = 1910165</code></pre>
   <li><strong>Hata ayıklama ve test zordur:</strong> hatalar zamanlamaya bağlıdır ve her çalıştırmada ortaya çıkmaz.</li>
 </ul>
 
-<p>Seçim, yalıtım ile paylaşım arasındaki dengeye göre yapılır. Yalıtım gerekiyorsa, örneğin tarayıcı sekmeleri birbirinin çökmesinden etkilenmemeli ya da bir güvenlik sınırı çizilmeliyse süreç seçilir. Sıkı veri paylaşımı ve düşük maliyet gerekiyorsa iş parçacığı seçilir. Chrome ikisini birlikte kullanır: her sekme ve uzantı ayrı bir süreçte çalışır, her sürecin içinde de çizim, ağ ve betik yürütme için birden çok iş parçacığı vardır.</p>
+<p>Seçim, yalıtım ile paylaşım arasındaki dengeye göre yapılır. Yalıtım gerekiyorsa, örneğin tarayıcı sekmeleri birbirinin çökmesinden etkilenmemeli ya da bir güvenlik sınırı çizilmeliyse süreç seçilir. Sıkı veri paylaşımı ve düşük maliyet gerekiyorsa iş parçacığı seçilir. Chrome ikisini birlikte kullanır: farklı siteler ve uzantılar ayrı süreçlerde çalışır, her sürecin içinde de çizim, ağ ve betik yürütme için birden çok iş parçacığı vardır.</p>
 
 <h2 class="nt-pb" id="s4-8"><span class="nt-num">4.8</span>Özet</h2>
 

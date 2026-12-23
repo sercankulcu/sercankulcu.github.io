@@ -455,7 +455,7 @@ State   : RUNNABLE</code></pre>
   <figcaption><b>Figure 10.6:</b> Thread groups: the JVM threads and the <code>main</code> group under the <code>system</code> group.</figcaption>
 </figure>
 
-<p><code>Thread.getAllStackTraces()</code> returns all live threads and their stacks as a map, so iterating over its key set lists every thread:</p>
+<p><code>Thread.getAllStackTraces()</code> returns all live platform threads and their stacks as a map, so iterating over its key set lists every thread:</p>
 
 <pre class="nt-code"><code>Set&lt;Thread&gt; all =
         Thread.getAllStackTraces().keySet();
@@ -981,7 +981,7 @@ main done, JVM exiting</code></pre>
 
 <p>The right way to stop a thread from outside is through cooperation. The thread to be stopped checks a flag at regular intervals, and once the flag is raised, it finishes its work cleanly and leaves <code>run()</code>. The flag is declared <code>volatile</code> so that a change made by another thread is visible. The other way is to send an interrupt request with <code>interrupt()</code>.</p>
 
-<p>Older versions of Java had a method called <code>Thread.stop()</code>, which killed the thread in the middle of its work. The locks the thread held were released abruptly, leaving the objects they protected half updated: money might have been withdrawn from one account but not yet deposited into the other. The method was deprecated for a long time, and since Java 20 it no longer works:</p>
+<p>Older versions of Java had a method called <code>Thread.stop()</code>, which killed the thread in the middle of its work. The locks the thread held were released abruptly, leaving the objects they protected half updated: money might have been withdrawn from one account but not yet deposited into the other. The method was deprecated for a long time, it has not worked since Java 20, and Java 26 removed it altogether:</p>
 
 <pre class="nt-code"><code>Thread t = <span class="kw">new</span> Thread(() -&gt; { });
 <span class="kw">try</span> {
@@ -2693,7 +2693,7 @@ main: null</code></pre>
 
 <div class="nt-box nt-box--tanim" id="tanim-havuz">
     <span class="nt-box__title">Definition 10.20</span>
-  <p>A <strong>thread pool</strong> creates its threads in advance and distributes tasks among them. Tasks are submitted to the pool (<code>submit</code>), and an idle worker takes a task and, when it is done, moves on to the next. If no worker is idle, the task waits in the queue.</p>
+  <p>A <strong>thread pool</strong> keeps a limited number of threads, reuses them, and distributes tasks among them. Tasks are submitted to the pool (<code>submit</code>), and an idle worker takes a task and, when it is done, moves on to the next. If no worker is idle, the task waits in the queue.</p>
 </div>
 
 <figure class="nt-fig" id="sekil-havuz" style="--w:520px">
@@ -2806,7 +2806,7 @@ System.out.println(freq);  <span class="cm">// {apple=2, pear=1}</span></code></
 
 <dl>
   <dt><code>CompletableFuture</code></dt>
-  <dd>Instead of waiting with <code>get()</code>, it chains operations, each step running in the background once the previous one finishes. In the code, 6 is produced, multiplied by 7 (42), and added to the 8 produced by a separate task, giving 50.</dd>
+  <dd>Instead of waiting with <code>get()</code>, it chains operations, each step running automatically once the previous one finishes. In the code, 6 is produced, multiplied by 7 (42), and added to the 8 produced by a separate task, giving 50.</dd>
   <dt><code>ConcurrentHashMap</code></dt>
   <dd>A thread-safe map whose <code>merge</code> and <code>compute</code> methods are atomic. In the code, a parallel stream processes the array elements on different threads, and <code>merge</code> ensures that no count is lost.</dd>
   <dt><code>CopyOnWriteArrayList</code></dt>
@@ -2828,7 +2828,7 @@ System.out.println(freq);  <span class="cm">// {apple=2, pear=1}</span></code></
 
 <dl>
   <dt>Immutable objects</dt>
-  <dd>Objects that do not change after they are created (<code>String</code>, classes whose fields are all <code>final</code>, Java 16+ <code>record</code>) can be shared without synchronization, since data that never changes cannot race.</dd>
+  <dd>Objects that do not change after they are created (<code>String</code>; classes and <code>record</code>s whose fields are <code>final</code> and hold only immutable values) can be shared without synchronization, since data that never changes cannot race.</dd>
   <dt>Not sharing</dt>
   <dd>Local variables live on each thread's own stack, and <code>ThreadLocal</code> gives each thread its own copy.</dd>
   <dt>Synchronization</dt>
@@ -2968,7 +2968,7 @@ System.out.println("Sum of squares: " + sum);</code></pre>
     <tr><td>Unlocking a lock that was not acquired</td><td><code>IllegalMonitorStateException</code></td><td>One <code>unlock()</code> for every <code>lock()</code></td></tr>
     <tr><td><code>counter++</code> on a <code>volatile</code> counter</td><td>Increments are lost (e.g., 163299)</td><td><code>AtomicInteger</code> or <code>synchronized</code></td></tr>
     <tr><td>A <code>final volatile</code> field</td><td><code>error: illegal combination of modifiers: final and volatile</code></td><td>Use only one of them</td></tr>
-    <tr><td>Using <code>stop()</code> or <code>suspend()</code></td><td>Java 20+: <code>UnsupportedOperationException</code></td><td>A flag, <code>interrupt()</code>, or <code>wait</code>/<code>notify</code></td></tr>
+    <tr><td>Using <code>stop()</code> or <code>suspend()</code></td><td>Java 20+: <code>UnsupportedOperationException</code>; <code>stop()</code> is gone in Java 26 and does not compile</td><td>A flag, <code>interrupt()</code>, or <code>wait</code>/<code>notify</code></td></tr>
     <tr><td>Swallowing <code>InterruptedException</code> with an empty <code>catch</code></td><td>The interrupt request is lost and the thread does not stop</td><td>Leave the loop, or call <code>Thread.currentThread().interrupt()</code></td></tr>
     <tr><td>Acquiring locks in different orders</td><td>Deadlock: the program freezes</td><td>Everyone acquires them in the same order</td></tr>
   </tbody>
