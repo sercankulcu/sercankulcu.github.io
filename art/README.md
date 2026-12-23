@@ -7,7 +7,7 @@ Dosya yolu ve adlandırma kuralları `game/` ve `apps/` ile aynıdır (`game/REA
 
 | Yer | Vitrin | Nasıl çizilir |
 |---|---|---|
-| `*.html` (bu klasör) | `/art/` (`_pages/art.md`) | Her sahnenin kendi yazılımsal çizicisi; 320×180 tampon, sabit palet (38–56 renk), çıktı büyütülürken pikseller keskin kalır. 3B kitaplık, resim ya da video yok. |
+| `*.html` (bu klasör) | `/art/` (`_pages/art.md`) | Her sahnenin kendi yazılımsal çizicisi; 320×180 tampon (`cold-store` dikey: 180×320), sabit palet (28–63 renk), çıktı büyütülürken pikseller keskin kalır. 3B kitaplık, resim ya da video yok. |
 | `webgl/*.html` | `/art/webgl/` (`_pages/art-webgl.md`) | three.js (import map ile `cdn.jsdelivr.net`, sürüm 0.170.0), tam çözünürlük, fiziksel tabanlı malzemeler |
 
 İki dizide de ortak kurallar:
@@ -38,7 +38,8 @@ Dosya yolu ve adlandırma kuralları `game/` ve `apps/` ile aynıdır (`game/REA
    `#include \x3cad>` yazılır: canlı sıkıştırma ` <col…` gibi başlangıçların önündeki boşluğu siler ve
    three.js satırı tanımaz. `check_site.py` bunu denetler.
 5. **Kart görseli:**
-   - Piksel: `images/art/<ad>.png`, 960×540; 320×180 kare 3 kat en yakın komşu ile büyütülür.
+   - Piksel: `images/art/<ad>.png`, 960×540; 320×180 kare 3 kat en yakın komşu ile büyütülür
+     (dikey `cold-store` kartı ayrı çizilmiştir: 480×270, 2 kat, karkasın tamamı görünür).
      PNG asıl dosyadır (sahne sayfasının `header.image`'ı ve paylaşım görseli). `/art/` kartı
      `images/art/<ad>.webp`'yi yükler; onu `python tools/make_art_webp.py` PNG'den kayıpsız WebP olarak
      üretir (yarı boyut, pikseller birebir aynı). Betik güncel dosyalara dokunmaz.

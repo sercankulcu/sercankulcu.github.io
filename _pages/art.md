@@ -133,7 +133,7 @@ There is also a separate set of [WebGL studies](/art/webgl/) made with three.js,
 
 </div>
 
-<h2 class="collection-year" id="machines">Machines <span class="collection-year__count">7</span></h2>
+<h2 class="collection-year" id="machines">Machines <span class="collection-year__count">8</span></h2>
 
 <div class="art-grid">
 
@@ -161,6 +161,12 @@ There is also a separate set of [WebGL studies](/art/webgl/) made with three.js,
     <span class="art-meta">A teachers' room on a winter evening: an exam stuck in the print queue, an inkjet that hums and tries and gives no page, a street lamp flickering on outside · 48 colours · 48 s loop</span>
   </a>
 
+  <a class="art-card" href="/art/radar-watch/">
+    <img src="/images/art/radar-watch.webp" alt="A ship's radar display with a round blue plot, orange range rings, yellow echoes and a coastline between two dark panels of green readings, drawn in pixels" loading="lazy" width="960" height="540">
+    <span class="art-title">Radar Watch, 7:52 PM</span>
+    <span class="art-meta">A ship's radar in the Dover Strait on a January evening: the sweep comes round, echoes light up and fade, and one ferry draws slowly away · 28 colours · 48 s loop</span>
+  </a>
+
   <a class="art-card" href="/art/copying/">
     <img src="/images/art/copying.webp" alt="An office at night with a desk lamp and a beige CRT showing a file copy dialog stuck at five seconds remaining, snow outside the window, drawn in pixels" loading="lazy" width="960" height="540">
     <span class="art-title">Copying, 11 PM</span>
@@ -181,7 +187,7 @@ There is also a separate set of [WebGL studies](/art/webgl/) made with three.js,
 
 </div>
 
-<h2 class="collection-year" id="still-lifes">Still lifes <span class="collection-year__count">3</span></h2>
+<h2 class="collection-year" id="still-lifes">Still lifes <span class="collection-year__count">4</span></h2>
 
 <div class="art-grid">
 
@@ -201,6 +207,12 @@ There is also a separate set of [WebGL studies](/art/webgl/) made with three.js,
     <img src="/images/art/ashtray.webp" alt="A cigarette left burning in a ceramic ashtray on a wooden desk at night, a thin thread of smoke curling up under a desk lamp, drawn in pixels" loading="lazy" width="960" height="540">
     <span class="art-title">Ashtray, 4 AM</span>
     <span class="art-meta">A cigarette left burning on a desk at four in the morning: an ember that breathes on its own, a thread of smoke that rises straight, then curls and spreads under the lamp, and ash that falls once into the bowl · 45 colours · 48 s loop</span>
+  </a>
+
+  <a class="art-card" href="/art/cold-store/">
+    <img src="/images/art/cold-store.webp" alt="A carcass hanging from a steel hook under fluorescent tubes in a cold store, drawn in pixels" loading="lazy" width="960" height="540">
+    <span class="art-title">Cold Store</span>
+    <span class="art-meta">A carcass on its hook in a cold store, traced from a photograph in an upright frame: it sways a little, a tube flickers, a drop falls to the wet floor · 63 colours · 48 s loop</span>
   </a>
 
 </div>
