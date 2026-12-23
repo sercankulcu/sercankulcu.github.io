@@ -16,7 +16,7 @@ tags:
   - belonging
   - relationships
   - childhood
-  - popular-culture
+  - culture
 ---
 **14 June 1999** This interview captures a particularly reflective Teoman. The discussion moves far beyond music. He talks about belonging, Turkish society, popular culture, loneliness, relationships, childhood, politics and his graduate studies in Women's Studies at Boğaziçi University. What emerges is a musician who is becoming famous while still trying to understand where he stands in relation to the society around him.
 

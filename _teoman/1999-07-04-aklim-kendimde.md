@@ -16,7 +16,6 @@ tags:
   - fame
   - relationships
   - loneliness
-  - children
   - cinema
   - career
 ---

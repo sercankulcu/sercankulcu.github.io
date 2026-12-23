@@ -4,7 +4,7 @@ excerpt: "Russell's Paradox explained: the set of all sets that do not contain t
 date: 2012-01-12
 permalink: /posts/2012/01/russell-s-paradox/
 tags:
-  - math
+  - mathematics
   - paradox
 ---
 

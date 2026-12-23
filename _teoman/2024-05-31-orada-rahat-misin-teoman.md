@@ -11,7 +11,7 @@ confidence: "high"
 tags:
   - Sayın Bay Rock Yıldızı
   - Timur
-  - fiction
+  - storytelling
   - writing
   - public-persona
   - money

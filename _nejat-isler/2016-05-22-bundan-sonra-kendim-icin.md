@@ -14,7 +14,7 @@ tags:
   - mortality
   - Gümüşlükspor
   - writing
-  - teaching
+  - education
   - acting
   - observation
   - rock

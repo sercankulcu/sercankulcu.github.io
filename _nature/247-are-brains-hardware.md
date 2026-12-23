@@ -8,7 +8,7 @@ chapter_title: 'Brain, Mind, and Self'
 order: 247
 tags:
    - neuroscience
-   - computer
+   - computers
    - algorithms
    - computation
 ---

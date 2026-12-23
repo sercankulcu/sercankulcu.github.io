@@ -7,7 +7,7 @@ tags:
    - academia
    - university
    - work
-   - persistence
+   - resilience
 ---
 
 It was the beginning of summer in 2022.

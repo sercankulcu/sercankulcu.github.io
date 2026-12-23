@@ -4,9 +4,8 @@ date: 2013-06-16
 period: everyday
 description: "Whenever I dive in Kaş, the same small, colorful fish is there before me. I once wrote its biography, and got two of the most important things wrong."
 tags:
-  - diving
-  - sea
-  - fish
+  - summer
+  - observation
   - travel
 ---
 

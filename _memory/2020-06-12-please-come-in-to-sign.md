@@ -4,7 +4,7 @@ date: 2020-06-12
 period: academia
 description: "During the pandemic, with everything online, the institution still demanded a physical signature, an exception exactly where a person needed to stay home."
 tags:
-   - remote-work
+   - work
    - university
    - bureaucracy
    - pandemic

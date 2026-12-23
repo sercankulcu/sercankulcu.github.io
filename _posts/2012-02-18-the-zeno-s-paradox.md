@@ -4,7 +4,7 @@ excerpt: "Zeno's Dichotomy and Achilles paradoxes, how a convergent geometric se
 date: 2012-02-18
 permalink: /posts/2012/02/the-zeno-s-paradox/
 tags:
-  - math
+  - mathematics
   - paradox
 ---
 

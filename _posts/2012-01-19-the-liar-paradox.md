@@ -4,7 +4,7 @@ excerpt: "'This statement is false' explained: the liar paradox from Epimenides 
 date: 2012-01-19
 permalink: /posts/2012/01/the-liar-paradox/
 tags:
-  - math
+  - mathematics
   - paradox
 ---
 

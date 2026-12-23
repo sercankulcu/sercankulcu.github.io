@@ -8,7 +8,7 @@ chapter_title: 'Brain, Mind, and Self'
 order: 248
 tags:
    - neuroscience
-   - computer
+   - computers
    - computationalism
    - cognition
 ---

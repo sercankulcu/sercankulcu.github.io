@@ -6,8 +6,7 @@ description: "An academic exam I won in 2016 had five short Java questions. None
 tags:
    - academia
    - programming
-   - java
-   - exams
+   - students
 ---
 
 In 2016 I sat an academic exam, and part of it was five short Java questions. Each one fit in a few lines. Each one asked the same thing: what does this code print?

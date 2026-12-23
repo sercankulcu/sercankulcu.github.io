@@ -4,7 +4,7 @@ excerpt: "Why 23 people give better than even odds of a shared birthday: countin
 date: 2012-02-08
 permalink: /posts/2012/02/the-birthday-paradox/
 tags:
-  - math
+  - mathematics
   - paradox
 ---
 

@@ -6,7 +6,7 @@ description: "Advice I once gave to people after a breakup: buy a fish, a dog or
 tags:
   - love
   - separation
-  - pets
+  - relationships
   - humor
 ---
 

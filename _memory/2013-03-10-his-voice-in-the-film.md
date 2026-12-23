@@ -5,7 +5,7 @@ period: family
 description: "A father character in a film began speaking and for a few seconds the actor's voice disappeared — replaced by a tone from a different room entirely."
 tags:
    - father
-   - movies
+   - movie
    - grief
    - memory
 ---

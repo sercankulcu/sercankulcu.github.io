@@ -7,7 +7,7 @@ chapter: 14
 chapter_title: 'Brain, Mind, and Self'
 order: 249
 tags:
-   - computer
+   - computers
    - neuroscience
    - artificial-intelligence
    - cognition

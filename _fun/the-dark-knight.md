@@ -6,7 +6,7 @@ credit: "Christopher Nolan, 2008"
 description: "Most of us judge ourselves in good weather — the Joker's experiment demonstrates that principles become negotiable under sufficient pressure."
 tags:
    - movie
-   - morality
+   - ethics
    - chaos
    - choices
 ---

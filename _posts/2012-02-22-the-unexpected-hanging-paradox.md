@@ -4,7 +4,7 @@ excerpt: "The judge promises a surprise execution; the prisoner proves it imposs
 date: 2012-02-22
 permalink: /posts/2012/02/the-unexpected-hanging-paradox/
 tags:
-  - math
+  - mathematics
   - paradox
 ---
 

@@ -6,7 +6,7 @@ description: "In 2009 I published a formula for the ideal age difference in a ma
 tags:
   - love
   - mathematics
-  - marriage
+  - relationships
   - humor
 ---
 

@@ -4,7 +4,7 @@ excerpt: "How imaginary numbers went from Cardano's 'fictitious' roots to Euler'
 date: 2012-01-07
 permalink: /posts/2012/01/imaginary-numbers/
 tags:
-  - math
+  - mathematics
   - history
 ---
 

@@ -4,7 +4,7 @@ excerpt: "How cubic equations forced mathematicians to accept square roots of ne
 date: 2012-01-09
 permalink: /posts/2012/01/the-invention-of-imaginary-numbers/
 tags:
-  - math
+  - mathematics
   - history
 ---
 

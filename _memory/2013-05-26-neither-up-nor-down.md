@@ -5,7 +5,7 @@ period: everyday
 description: "On the evening Konyaspor returned to the top league in 2013, I wrote that we were too used to it by now to be happy when they went up or sad when they fell."
 tags:
   - football
-  - konya
+  - turkey
   - humor
 ---
 

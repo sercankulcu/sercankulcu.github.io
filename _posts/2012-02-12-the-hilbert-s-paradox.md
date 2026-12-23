@@ -4,7 +4,7 @@ excerpt: "Hilbert's Hotel and countable infinity: how a full hotel takes new gue
 date: 2012-02-12
 permalink: /posts/2012/02/the-hilbert-s-paradox/
 tags:
-  - math
+  - mathematics
   - paradox
 ---
 

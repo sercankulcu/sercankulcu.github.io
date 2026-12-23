@@ -4,7 +4,7 @@ excerpt: "The Banach-Tarski paradox explained: how one ball becomes two, why the
 date: 2012-01-26
 permalink: /posts/2012/01/the-banach-tarski-paradox/
 tags:
-  - math
+  - mathematics
   - paradox
 ---
 

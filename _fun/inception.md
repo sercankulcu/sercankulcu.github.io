@@ -8,7 +8,6 @@ tags:
    - movie
    - imagination
    - memory
-   - ideas
    - reality
 ---
 

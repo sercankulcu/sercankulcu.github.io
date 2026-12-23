@@ -5,7 +5,7 @@ period: military
 description: "Before my military service I looked at the calendar and counted. In five months and five days I was going to spend every holiday of the year in uniform."
 tags:
   - military-service
-  - holidays
+  - home
   - waiting
   - humor
 ---

@@ -4,7 +4,7 @@ excerpt: "Berry's Paradox, the 'smallest number not describable in fewer than tw
 date: 2012-02-16
 permalink: /posts/2012/02/the-berry-s-paradox/
 tags:
-  - math
+  - mathematics
   - paradox
 ---
 

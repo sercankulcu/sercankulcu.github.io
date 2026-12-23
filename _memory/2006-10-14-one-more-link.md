@@ -6,7 +6,7 @@ description: "After midnight the screen was the brightest object in the room, an
 tags:
    - computers
    - nightlife
-   - curiosity
+   - internet
    - sleep
 ---
 

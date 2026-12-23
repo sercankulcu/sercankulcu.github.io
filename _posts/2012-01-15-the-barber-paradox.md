@@ -4,7 +4,7 @@ excerpt: "The Barber Paradox retells Russell's Paradox as a village story, showi
 date: 2012-01-15
 permalink: /posts/2012/01/the-barber-paradox/
 tags:
-  - math
+  - mathematics
   - paradox
 ---
 
