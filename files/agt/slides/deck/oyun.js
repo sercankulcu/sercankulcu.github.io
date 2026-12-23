@@ -122,7 +122,7 @@
       document.addEventListener("fullscreenchange", function () { label(); fit(); });
       label();
     }
-    if (stage.matches(".agt-poker, .agt-monopoly")) {
+    if (stage.matches(".agt-poker")) {
       var cevir = document.createElement("p");
       cevir.className = "agt-oyun__cevir";
       cevir.textContent = isEn(stage) ? "Turn your phone sideways to see the table larger." : "Masayı büyük görmek için telefonunu yan çevir.";
