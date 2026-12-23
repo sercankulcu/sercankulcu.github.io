@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 ICERIK = dict(
-    excerpt=('Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 22: Bilgisayar Grafiği dersinin tanıtımı; dönüşümler, '
-             'grafik boru hattı, aydınlatma, ışın izleme, kısa tarihçe, komşu dersler, örtüşme ve ayrışma noktaları.'),
+    excerpt='Bölüm 22 sunumu, Bilgisayar Grafiği: dönüşümler, grafik boru hattı, aydınlatma, ışın izleme, tarihçe ve komşu dersler.',
     gundem=['Dönüşümler', 'Grafik boru hattı', 'Aydınlatma', 'Işın izleme', 'Animasyon', 'Komşu dersler'],
     tanim=('Bilgisayar grafiği, geometri, malzeme, ışık ve kamera ile tanımlanmış bir sahneden <b>görüntü üretmeyi</b> '
            '(rendering) inceler. Bilgisayarlı görünün tersidir: görü görüntüden sahneyi çıkarır, grafik sahneden '
@@ -53,7 +52,7 @@ ICERIK = dict(
     araclar_not='Grafik dersinde veri seti yerine <b>sahne</b> verilir: geometri, malzeme, ışık ve kamera bilindiğinde görüntü hesaplanır.',
     yanilgilar=[
         ('Bilgisayar grafiği yalnızca oyun yapmaktır.', 'Film, mimari, tıp, benzetim ve bilimsel görselleme de grafiğin uygulamalarıdır.'),
-        ('Işın izleme yeni bir buluştur.', 'Yöntem 1980\'den beri bilinir; yeni olan, onu gerçek zamanda çalıştıran donanımdır.'),
+        ('Işın izleme yeni bir buluştur.', 'Kökeni 1968\'e, yinelemeli biçimi 1980\'e uzanır; yeni olan, onu gerçek zamanda çalıştıran donanımdır.'),
         ('Grafik ile bilgisayarlı görü aynıdır.', 'Her biri ötekinin tersidir; kamera modelini paylaşırlar ama yönleri zıttır.'),
         ('Gerçekçilik için daha çok üçgen yeter.', 'Işık, gölge ve malzeme çoğu zaman geometrinin ayrıntısından daha belirleyicidir.'),
     ],

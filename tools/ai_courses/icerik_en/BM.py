@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 ICERIK = dict(
-    excerpt=('Guide to AI and Data Courses, Chapter 9 slides: Fuzzy Logic and Fuzzy Systems — fuzzy sets, '
-             'membership functions, linguistic rules, fuzzy control, history and neighboring courses.'),
+    excerpt='Chapter 9 slides, Fuzzy Logic and Fuzzy Systems: fuzzy sets, membership functions, linguistic rules, fuzzy control, history and neighboring courses.',
     gundem=['Fuzzy sets', 'Membership functions', 'Linguistic rules', 'Fuzzy inference', 'Fuzzy control', 'Neighboring courses'],
     tanim=('Fuzzy logic drops the sharp line between belonging and not belonging to a set; it gives each element a '
            '<b>degree of membership</b> between 0 and 1. Rules can then be written with linguistic terms such as "hot" '
@@ -92,7 +91,7 @@ ICERIK = dict(
     ],
     riskler=[
         ('Arbitrary membership functions', 'Who placed the corners of a triangle, and why, is rarely documented; other shapes make the same rules decide differently.'),
-        ('Rule explosion', 'Rule count grows exponentially with inputs and terms; on combinations nobody wrote, the controller gives unforeseen outputs.'),
+        ('Rule explosion', 'Rule count grows exponentially with the number of inputs; on combinations nobody wrote, the controller gives unforeseen outputs.'),
         ('Stability without proof', 'A controller tuned by trial and error is seldom proven stable in closed loop, which is risky in systems such as brakes.'),
         ('Subjectivity dressed as numbers', "A fuzzy score in medicine or credit, presented as an exact measurement, turns an expert's bias into a scientific-looking number."),
     ],

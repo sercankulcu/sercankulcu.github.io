@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Week 53: Constrained-Resource Programming"
 permalink: /files/c/slides/Week_53_Constrained_Resource_Programming.html
-excerpt: "Programming with C, Week 53 slides: static allocation, a fixed-block pool and a ring buffer instead of malloc; Q16.16 fixed point; measuring code size; watchdogs and fault handlers."
+excerpt: "Programming with C, Week 53 slides: static allocation, a fixed-block pool and a ring buffer instead of malloc, Q16.16 fixed point, measuring code size."
 lang: en
 hreflang:
   tr: /files/c/sunumlar/Hafta_53_Kisitli_Kaynaklarla_Programlama.html
@@ -124,7 +124,7 @@ course:
         <section class="ds-deck__slide" data-title="Four Reasons" data-section="Why malloc Is Banned">
           <p class="ds-deck__kicker">Why malloc Is Banned</p>
           <h2>Four Reasons</h2>
-          <p class="ds-deck__small">MISRA C, JPL's flight rules, and most automotive and medical standards forbid dynamic allocation after initialization. Week 19's desktop allocator gets away with each of these problems; an embedded one does not.</p>
+          <p class="ds-deck__small">MISRA C forbids dynamic allocation altogether; JPL's flight rules forbid it after initialization, and many automotive and medical projects follow the same rules. Week 19's desktop allocator gets away with each of these problems; an embedded one does not.</p>
           <table class="ds-deck__table c53-tbl">
             <thead><tr><th>Problem</th><th>On a desktop</th><th>On a microcontroller</th></tr></thead>
             <tbody>
@@ -180,7 +180,8 @@ course:
           <h2>Pool Code: The Free List</h2>
 <pre class="c53-sm"><span class="kw">typedef</span> <span class="kw">struct</span> Block { <span class="kw">struct</span> Block *next; } Block;
 
-<span class="kw">static</span> <span class="kw">uint8_t</span>  pool_storage[POOL_BLOCKS * POOL_BLOCK_SIZE];
+<span class="kw">static</span> _Alignas(max_align_t) uint8_t
+    pool_storage[POOL_BLOCKS * POOL_BLOCK_SIZE];
 <span class="kw">static</span> Block   *free_list = <span class="kw">NULL</span>;
 
 <span class="kw">void</span> pool_init(<span class="kw">void</span>)
@@ -193,7 +194,7 @@ course:
     }
 }</pre>
             <ul class="ds-deck__small c53-gap">
-              <li>The storage is one static byte array: <code>POOL_BLOCKS</code> blocks of <code>POOL_BLOCK_SIZE</code> bytes.</li>
+              <li>The storage is one static byte array of <code>POOL_BLOCKS</code> blocks. <code>_Alignas</code> is needed because the bytes are used as a <code>Block</code>; <code>POOL_BLOCK_SIZE</code> must be a multiple of that alignment.</li>
               <li>The free list lives <strong>inside the free blocks</strong>: a block is either in use or holding a <code>next</code> pointer, never both.</li>
               <li>That costs no extra memory and is the standard trick.</li>
             </ul>
@@ -292,7 +293,7 @@ course:
             <tbody>
               <tr><td>Multiply</td><td>~3 cycles</td><td>~100 cycles</td></tr>
               <tr><td>Code size</td><td>Nothing extra</td><td>2–6 KB of library</td></tr>
-              <tr><td>Timing</td><td>Constant</td><td>Varies with the operands</td></tr>
+              <tr><td>Timing</td><td>Constant, except division</td><td>Varies with the operands</td></tr>
               <tr><td>Range</td><td>Fixed; overflows silently</td><td>Enormous</td></tr>
               <tr><td>Precision</td><td>Uniform: 1/65536 everywhere</td><td>Relative: better near zero</td></tr>
             </tbody>
@@ -329,7 +330,7 @@ course:
             </tbody>
           </table>
           <ul class="ds-deck__small c53-gap">
-            <li>Trading flash for RAM and cycles is the characteristic embedded move: a 256-entry sine table costs 512 bytes of flash and turns a library call into an array index.</li>
+            <li>Trading flash for RAM and cycles is the characteristic embedded move: a 256-entry sine table with 16-bit values costs 512 bytes of flash and turns a library call into an array index.</li>
             <li>Measure rather than guess: week 52's map file and <code>nm --size-sort</code> usually show one or two symbols dominating.</li>
           </ul>
         </section>
@@ -361,8 +362,10 @@ course:
           <p class="ds-deck__kicker">Surviving Failure</p>
           <h2>Low Power and the Watchdog</h2>
 <pre class="c53-sm"><span class="kw">for</span> (;;) {
+    __asm__ <span class="kw">volatile</span> ("cpsid i");           <span class="cm">/* no ISR between test and sleep */</span>
+    <span class="kw">if</span> (!work_pending) { __asm__ <span class="kw">volatile</span> ("wfi"); }   <span class="cm">/* a pending IRQ still wakes it */</span>
+    __asm__ <span class="kw">volatile</span> ("cpsie i");           <span class="cm">/* the ISR runs here */</span>
     <span class="kw">if</span> (work_pending) { do_work(); }
-    <span class="kw">else</span>              { __asm__ <span class="kw">volatile</span> ("wfi"); }   <span class="cm">/* wait for interrupt */</span>
 }</pre>
           <p class="ds-deck__small c53-gap"><code>wfi</code> halts the core until an interrupt arrives. A busy-wait loop draws full current doing nothing: on a battery, the difference between weeks and years.</p>
 <pre class="c53-sm c53-gap">watchdog_enable(2000);              <span class="cm">/* reset if not fed within 2 s */</span>
@@ -403,7 +406,7 @@ course:
         <section class="ds-deck__slide" data-title="Worked Example: constrained.c" data-section="Worked Example">
           <p class="ds-deck__kicker">Worked Example</p>
           <h2>Worked Example: Pool, Fixed Point, Measurement</h2>
-          <p class="ds-deck__small">One bare-metal program, <code>constrained.c</code>, for the Cortex-M3 board QEMU emulates (weeks 49–52). It uses no library at all.</p>
+          <p class="ds-deck__small">One bare-metal program, <code>constrained.c</code>, for the Cortex-M3 board QEMU emulates (weeks 49–52). The only library code in it is <code>libgcc</code>'s 64-bit division, called by <code>q16_div</code>.</p>
           <div class="ds-deck__grid ds-deck__grid--3">
             <div class="ds-deck__card c53-c"><span class="ds-deck__tag">UART</span><strong><code>putc_raw</code>, <code>put_int</code>, <code>put_q16</code></strong>Output written to the UART registers; numbers formatted by hand, no <code>printf</code>.</div>
             <div class="ds-deck__card c53-c"><span class="ds-deck__tag">Pool</span><strong>8 blocks of 32 bytes</strong>Ten requests, two refused; peak use counted.</div>

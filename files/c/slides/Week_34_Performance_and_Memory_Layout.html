@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Week 34: Performance and Memory Layout"
 permalink: /files/c/slides/Week_34_Performance_and_Memory_Layout.html
-excerpt: "Programming with C, Week 34 slides: the memory hierarchy and cache lines, loop order and structure of arrays, optimization levels, reading the generated assembly, and profiling before optimizing."
+excerpt: "Programming with C, Week 34 slides: the memory hierarchy and cache lines, loop order and structure of arrays, optimization levels."
 lang: en
 hreflang:
   tr: /files/c/sunumlar/Hafta_34_Basarim_ve_Bellek_Duzeni.html
@@ -303,7 +303,7 @@ tight: 16 bytes, 4.0 per 64-byte line</pre>
             <li>The optimizer reasons from the assumption that undefined behavior never happens, and draws conclusions the standard permits.</li>
             <li>The bug was always there; only one level exposed it. Week 36 builds a program that demonstrates exactly this.</li>
           </ul>
-          <div class="ds-deck__callout">This week's own worked example contains such a bug on one platform: see the output slide.</div>
+          <div class="ds-deck__callout">This week's own worked example has to avoid such a bug: its sum is a <code>long long</code>, because a 32-bit <code>long</code> would overflow on Windows (see the output slide).</div>
         </section>
 
         <!-- ============ READING THE ASSEMBLY ============ -->
@@ -368,7 +368,7 @@ objdump -d --demangle prog.o | less          <span class="cm"># disassemble an o
 	ret</pre>
             </div>
           </div>
-          <p class="ds-deck__foot">Clang 21 (<code>zig cc</code>), target x86-64 Linux, <code>-S -masm=intel</code>; assembler directives removed. GCC, depending on the version, may emit the closed form n(n+1)/2 instead.</p>
+          <p class="ds-deck__foot">Clang 21 (<code>zig cc</code>), target x86-64 Linux, <code>-S -masm=intel</code>; assembler directives removed. GCC 11 to 15 also emits this constant, under the label <code>sum_to.constprop.0</code>.</p>
         </section>
 
         <!-- ============ PROFILING ============ -->
@@ -487,8 +487,8 @@ clock_gettime(CLOCK_MONOTONIC, &amp;t1);
 == 3. what the optimizer does ==
   sum 1..100000000 = 5000000050000000 in 0.0000 s
   compile at -O2 and inspect the assembly:
-    gcc -O2 -S perf.c -o perf.s &amp;&amp; grep -A20 'sum_to:' perf.s
-  the loop may have become a closed-form multiplication</pre>
+    gcc -O2 -S perf.c -o perf.s &amp;&amp; grep -A20 '^sum_to' perf.s
+  the loop may have become a single constant</pre>
           <p class="ds-deck__foot">Intel Core i5-12450H, Windows 11, <code>zig cc</code> (Clang 21) <code>-O2</code>. The sum is 5000000050000000, the constant in the assembly. It needs <code>long long</code>: <code>long</code> has only 32 bits on Windows, and the total would overflow there.</p>
         </section>
 
@@ -499,7 +499,7 @@ clock_gettime(CLOCK_MONOTONIC, &amp;t1);
           <table class="ds-deck__table c34-tbl">
             <thead><tr><th>Comparison</th><th>Typical ratio (note)</th><th>Cause</th></tr></thead>
             <tbody>
-              <tr><td>Column-major vs row-major</td><td>4–10×</td><td>One cache line used per access instead of eight</td></tr>
+              <tr><td>Column-major vs row-major</td><td>4–10×</td><td>A new cache line for every access instead of one for every eight</td></tr>
               <tr><td>Array of structures vs columns</td><td>2–4×</td><td>48-byte records; 40 of every 48 bytes wasted</td></tr>
               <tr><td><code>-O0</code> vs <code>-O2</code></td><td>3–10×</td><td>No inlining, no vectorization, everything spilled</td></tr>
             </tbody>
@@ -534,8 +534,8 @@ clock_gettime(CLOCK_MONOTONIC, &amp;t1);
 perf record -g ./perf
 perf report --stdio | head -20</pre>
           <ul class="ds-deck__small c34-gap">
-            <li>The column-major phase shows a cache-miss rate an order of magnitude higher than the row-major phase, at essentially the same instruction count. That is the entire explanation, visible as two numbers.</li>
-            <li><code>perf report</code> ranks functions by their share of samples. Optimize the top entry; everything below it is noise.</li>
+            <li>perf stat counts the whole run, so measure one phase at a time, in a build that calls only that phase. The column-major phase shows a far higher cache-miss rate than the row-major phase, at essentially the same instruction count.</li>
+            <li><code>perf report</code> ranks functions by their share of samples. At -O2 these small static functions are inlined into <code>main</code>; build with <code>-g -fno-inline</code> to see them by name. Optimize the top entry; everything below it is noise.</li>
           </ul>
           <p class="c34-lbl c34-gap">Amdahl's law: make one function twice as fast</p>
           <div class="c34-fig"><svg class="ds-svg" viewBox="0 0 720 120" role="img" aria-label="Amdahl’s law: doubling the speed of a 5% function cuts 2.5% of the total; doubling a 60% function cuts 30%" style="max-width:680px"><text class="txt" x="170" y="28" text-anchor="end">5% function</text><rect class="c34-bar" x="180" y="10" width="475.0" height="26" rx="3"/><rect class="c34-barhot" x="655.0" y="10" width="12.5" height="26" rx="3"/><rect class="box-empty c34-dash" x="667.5" y="10" width="12.5" height="26" rx="3"/><text class="lbl" x="667.5" y="52" text-anchor="middle">2.5% saved</text><text class="txt" x="170" y="82" text-anchor="end">60% function</text><rect class="c34-bar" x="180" y="64" width="200.0" height="26" rx="3"/><rect class="c34-barhot" x="380.0" y="64" width="150.0" height="26" rx="3"/><rect class="box-empty c34-dash" x="530.0" y="64" width="150.0" height="26" rx="3"/><text class="lbl" x="530.0" y="106" text-anchor="middle">30% saved</text></svg></div>

@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Hafta 8 — Biçimli Girdi ve Çıktı"
 permalink: /files/c/Hafta_08_Bicimli_Girdi_ve_Cikti.html
-excerpt: "Belirteçler öğrenildikten sonra çıktı almak kolaydır, girdi almak ise daha zordur. Yeni başlayanların programlarında scanf çoğu zaman programın donmasına, sonsuza kadar dönmesine ya da hiçbir şey okumamasına yol açar. Bunun nedenini anlamak, fonksiyonun kendisinden çok daha fazla C öğretir."
+excerpt: "C ile Programlama dersi Hafta 8 ders notu: printf dönüşümleri, genişlik, duyarlık ve bayraklar, girdi tamponu, scanf'in dönüş değeri ve üç hata türü, getchar."
 lang: tr
 hreflang:
   tr: /files/c/Hafta_08_Bicimli_Girdi_ve_Cikti.html
@@ -77,7 +77,7 @@ course:
       <tr><td><code>%o</code></td><td><code>unsigned int</code></td><td>sekizlik</td></tr>
       <tr><td><code>%f</code></td><td><code>double</code></td><td>sabit gösterim, varsayılan olarak 6 ondalık</td></tr>
       <tr><td><code>%e</code> <code>%E</code></td><td><code>double</code></td><td>bilimsel gösterim</td></tr>
-      <tr><td><code>%g</code> <code>%G</code></td><td><code>double</code></td><td><code>%f</code>/<code>%e</code>'den hangisi kısaysa o</td></tr>
+      <tr><td><code>%g</code> <code>%G</code></td><td><code>double</code></td><td>üsse göre <code>%f</code> ya da <code>%e</code> biçimi; sondaki sıfırlar atılır</td></tr>
       <tr><td><code>%c</code></td><td><code>int</code> (yükseltilmiş char)</td><td>tek bir karakter</td></tr>
       <tr><td><code>%s</code></td><td><code>char *</code></td><td>sonlandırıcı <code>'\0'</code>'a kadar olan karakterler</td></tr>
       <tr><td><code>%p</code></td><td><code>void *</code></td><td>bir adres</td></tr>
@@ -114,7 +114,7 @@ printf("[%*d]\n", 6, 42);       /* [    42] width from an argument */</code></pr
   <p><code>%f</code> için duyarlık, noktadan sonraki basamak sayısıdır; <code>%g</code> için toplam anlamlı basamak sayısı, <code>%s</code> için ise yazdırılacak en fazla karakter sayısıdır. Genişlik ve sola hizalama birlikte kullanılınca sütunlar hizalı çıkar; 5. haftadaki tür tablosu bu yolla yazdırılmıştı.</p>
 
   <div class="c-wk-trap">
-    <p><strong>Argümanla uyuşmayan bir belirteç tanımsız davranıştır.</strong> <code>printf("%d", 3.14)</code> çağrısında <code>printf</code>, bir <code>double</code> değerin bitlerinden <code>int</code> boyutunda bir parçayı okur. <code>printf("%s", 42)</code> çağrısında 42 bir adres sayılır ve o adresteki bellek okunmaya çalışılır; program genellikle çöker. <code>printf</code> bu uyuşmazlığı denetleyemez, çünkü çalışma zamanında argümanların türünü bilmez; elinde yalnızca biçim dizgisinin bu türler hakkında söyledikleri vardır. Bu durumu kaçınılmaz kılan değişken sayıda argüman mekanizmasını 30. hafta açıklıyor.</p>
+    <p><strong>Argümanla uyuşmayan bir belirteç tanımsız davranıştır.</strong> <code>printf("%d", 3.14)</code> çağrısında <code>printf</code>, <code>int</code> argümanın bulunması gereken yeri okur ve orada ne varsa onu basar. <code>printf("%s", 42)</code> çağrısında 42 bir adres sayılır ve o adresteki bellek okunmaya çalışılır; program genellikle çöker. <code>printf</code> bu uyuşmazlığı denetleyemez, çünkü çalışma zamanında argümanların türünü bilmez; elinde yalnızca biçim dizgisinin bu türler hakkında söyledikleri vardır. Bu durumu kaçınılmaz kılan değişken sayıda argüman mekanizmasını 30. hafta açıklıyor.</p>
   </div>
 
   <p>Derleyici ise biçim dizgisi bir sabit olduğunda uyuşmazlığı denetleyebilir. Bu, <code>-Wall</code> seçeneğinin açtığı en yararlı uyarılardan biridir:</p>
@@ -382,7 +382,7 @@ while ((c = getchar()) != EOF) {
 <section>
   <h2><span class="c-wk-num">5</span>Çalışılmış örnek: sağlam bir girdi döngüsü</h2>
 
-  <p>Amaç 1 ile 100 arasında bir tam sayı okumaktır. Program doğru girdiyi kabul etmeli, diğerlerini açık bir iletiyle reddetmeli ve hangi girdi verilirse verilsin, hatta hiç girdi gelmese bile, takılmamalı ve boşa dönmemelidir.</p>
+  <p>Amaç 1 ile 100 arasında bir tam sayı okumaktır. Program doğru girdiyi kabul etmeli, diğerlerini açık bir iletiyle reddetmeli ve hangi girdi verilirse verilsin, hatta hiç girdi gelmese bile, takılmamalı ve boşa dönmemelidir. Bir sınır kalır: <code>int</code>'e sığmayan bir sayıda <code>scanf("%d")</code> davranışı tanımsızdır; 23. haftadaki <code>fgets</code> ve <code>strtol</code> ikilisi bunu da yakalar.</p>
 
 <pre><code>#include &lt;stdio.h&gt;
 #include &lt;stdlib.h&gt;
@@ -425,10 +425,8 @@ static bool read_int_in_range(const char *prompt, int low, int high, int *out)
             continue;
         }
 
-        if (!discard_line()) {               /* remove the trailing newline
+        discard_line();                      /* remove the trailing newline
                                                 and anything after the number */
-            return false;
-        }
 
         if (value &lt; low || value &gt; high) {
             fprintf(stderr, "  %d is out of range — try again\n", value);
@@ -481,7 +479,7 @@ int main(void)
 echo "abc" | ./prompt         ; echo "exit status $?"
 printf "" | ./prompt          ; echo "exit status $?"</code></pre>
 
-  <p>Üçüncü durum, yani boş girdi, elle sınama yapılırken çoğunlukla gözden kaçar. Bu durumda <code>scanf</code> hemen <code>EOF</code> döndürür ve yalnızca 0 değerine bakan bir döngü hiç bitmez.</p>
+  <p>Üçüncü durum, yani boş girdi, elle sınama yapılırken çoğunlukla gözden kaçar. Bu durumda <code>scanf</code> hemen <code>EOF</code> döndürür ve sonuç 1 olmadıkça yeniden deneyen bir döngü hiç bitmez.</p>
 
   <h3>Üç ayrıntı</h3>
 

@@ -129,5 +129,5 @@ DEMO = {
   sifirla(); egit(3);
 ''',
     'not': ('Nobody showed the robot the way: after each step Q-learning updates the value of the action in that cell with '
-            '<b>reward + best future value</b>. With no exploration no new paths are found; with too much the robot falls often.'),
+            '<b>reward + best future value</b>. With too little exploration a better path may be missed; with too much the robot falls often.'),
 }

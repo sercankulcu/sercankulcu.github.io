@@ -290,10 +290,10 @@
     return i < 0 ? 0 : i;
   }
 
-  /* ---------- auto-fit: a slide taller than the stage is shrunk (at most 20 %) ----------
+  /* ---------- auto-fit: a slide taller than the stage is shrunk (at most 30 %) ----------
      Measured once per slide over every step and with the answers (<details>) open, so the size does not
      jump while stepping. CSS zoom on the slide's children keeps the layout (text simply gets smaller). */
-  const MIN_ZOOM = 0.8;
+  const MIN_ZOOM = 0.7;
   const zoomOf = {};
   function setZoom(slide, z) {
     Array.from(slide.children).forEach(function (c) { c.style.zoom = z < 1 ? String(z) : ""; });

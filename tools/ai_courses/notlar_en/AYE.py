@@ -1,8 +1,6 @@
 # -*- coding: utf-8 -*-
 NOT = dict(
-    excerpt=('Guide to AI and Data Courses, Chapter 15 lecture notes: the question, history and core concepts of Explainable '
-             'AI and AI Ethics; Shapley values and counterfactual explanations, measuring fairness across groups, and why '
-             'fairness metrics conflict, with worked examples and the overlaps and differences with neighboring courses.'),
+    excerpt='Chapter 15 lecture notes, Explainable AI and AI Ethics: Shapley values and counterfactual explanations, measuring fairness across groups.',
     lead=('A bank turns down your loan application, and the only reason it offers is "our model did not approve it". Which '
           'piece of information decided the outcome? What would have had to change for the answer to be different? And '
           'does the same model treat applicants from another neighborhood the same way? These are the three questions of '
@@ -49,8 +47,8 @@ NOT = dict(
             'an idea from game theory. The features are treated as players on a team, and the change in the prediction is '
             'the payoff they share. Each feature\'s share is the average amount it adds to the prediction when it joins the '
             'others, taken over <em>every possible order</em> of joining.',
-            ('tanim', 'Shapley value', '<span class="m">v(S)</span> is the prediction obtained when only the features in '
-             '<span class="m">S</span> are set to the applicant\'s values and the rest are filled in with the data average. '
+            ('tanim', 'Shapley value', '<span class="m">v(S)</span> is the average prediction when only the features in '
+             '<span class="m">S</span> are set to the applicant\'s values and the rest take their values from the data. '
              'The Shapley value of feature <span class="m">i</span> is the average change it causes when added to the '
              'features that precede it, taken over all orderings: '
              '<span class="m">φ<sub>i</sub> = average [ v(S ∪ {i}) − v(S) ]</span>. Additivity: '
@@ -85,8 +83,8 @@ NOT = dict(
              'credit history lowers it by 4. This is what justifies telling the applicant that the rejection is mainly due '
              'to the debt ratio.</p>'),
             'With <span class="m">n</span> features there are <span class="m">n!</span> orderings, so exact computation soon '
-            'becomes infeasible. SHAP therefore uses clever shortcuts for special structures such as tree models, or '
-            'approximates the values by sampling. For the same reason, it is wrong to call the result "exact".',
+            'becomes infeasible. SHAP therefore uses a fast exact algorithm for tree models and approximates '
+            'the values by sampling for models in general. In the second case the result is an estimate.',
             ('h3', 'Counterfactual explanations'),
             'What the applicant usually wants to know is "what would have had to change for me to be approved?" A '
             '<em>counterfactual explanation</em> finds the smallest change that flips the decision and so points to a path '
@@ -117,7 +115,7 @@ NOT = dict(
             'example gender, age or region) and compare the groups. The course uses three metrics:',
             ('tanim', 'Three group metrics', '<p><strong>Demographic parity:</strong> the rate of favorable decisions '
              '(approvals) should be the same in every group. <strong>Equal opportunity:</strong> among people who truly '
-             'qualify, the approval rate (recall) should be the same. <strong>Calibration (equal precision):</strong> among '
+             'qualify, the approval rate (recall) should be the same. <strong>Calibration (here in its yes/no form, equal precision):</strong> among '
              'people who are approved, the share who truly qualify should be the same in every group.</p>'),
             ('ornek', 'Confusion matrices of two groups', '<p>Consider two groups of 200 applicants each (the values are '
              'illustrative). "Positive" means the person will repay the loan, and an approval counts as a positive '
@@ -183,8 +181,8 @@ NOT = dict(
              '<li><strong>Selection rate.</strong> A: <span class="m">50/100 = 0.50</span>; B: '
              '<span class="m">20/100 = 0.20</span>, so demographic parity fails too.</li></ol>'
              '<p>Precision and recall are identical in the two groups, yet a member of A who will not repay is four times '
-             'as likely as a member of B to be approved by mistake. Only a perfect predictor '
-             '(<span class="m">P = 1</span> and <span class="m">FNR = 0</span>) could equalize all of these.</p>'),
+             'as likely as a member of B to be approved by mistake. These three rates could '
+             'all be equal only if there were no mistaken approvals at all (<span class="m">P = 1</span>).</p>'),
             'In practice this means that choosing a metric is a value judgement, not a mathematical detail. When a false '
             'positive is very costly (wrongful detention, for instance), equal error rates take priority; when a score '
             'should "mean the same thing in every group", calibration does. The choice should be made together with the '
@@ -200,8 +198,8 @@ NOT = dict(
         'Explainability asks "why did the model decide this?" and ethics asks "who could this decision harm, and who is '
         'accountable?"; accuracy answers neither question.',
         'The Shapley value measures a feature\'s contribution as the average of what it adds over all orderings. The '
-        'contributions add up to the difference between the prediction and the average, but in practice they are '
-        'approximated and they do not show causation.',
+        'contributions add up to the difference between the prediction and the average, but in practice they are often '
+        'approximated, and they do not show causation.',
         'A counterfactual explanation finds the smallest change that flips a decision and shows the applicant a way '
         'forward; features that cannot be changed are left out of the advice.',
         'Fairness is computed group by group from confusion matrices: selection rate (demographic parity), recall (equal '

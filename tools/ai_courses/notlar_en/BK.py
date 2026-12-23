@@ -1,9 +1,7 @@
 # -*- coding: utf-8 -*-
 NOT = dict(
-    excerpt=('Guide to AI and Data Courses, Chapter 34 lecture note: the question, history and core concepts of '
-             'Information Theory; entropy and KL divergence, Huffman coding and the compression limit, and channel '
-             'capacity, with worked examples and a look at how the course overlaps with and differs from its neighbors.'),
-    lead=('In the game of twenty questions you can pin down a number within twenty steps, provided each question cuts '
+    excerpt='Chapter 34 lecture notes, Information Theory: entropy and KL divergence, Huffman coding and the compression limit, channel capacity, with worked examples.',
+    lead=('In the game of twenty questions you can pin down a number from 1 to 1,000,000 within twenty steps, provided each question cuts '
           'the remaining candidates in half; with questions that do not, the same job takes far longer. Receiving a '
           'message reduces our uncertainty, and that reduction can be measured. Information theory measures it with '
           'probability: the more unexpected an event, the more information it carries. This note introduces the course '

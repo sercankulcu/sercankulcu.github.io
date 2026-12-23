@@ -127,11 +127,13 @@ if (rc != 0) {
     return -1;
 }
 
+int fd = -1;
 for (struct addrinfo *ai = list; ai != NULL; ai = ai-&gt;ai_next) {
-    int fd = socket(ai-&gt;ai_family, ai-&gt;ai_socktype, ai-&gt;ai_protocol);
+    fd = socket(ai-&gt;ai_family, ai-&gt;ai_socktype, ai-&gt;ai_protocol);
     if (fd &lt; 0) continue;
     if (connect(fd, ai-&gt;ai_addr, ai-&gt;ai_addrlen) == 0) break;   /* success */
     close(fd);
+    fd = -1;
 }
 freeaddrinfo(list);                  /* the list is allocated */</code></pre>
 
@@ -164,7 +166,7 @@ for (;;) {
     close(conn);
 }</code></pre>
 
-  <p><code>SO_REUSEADDR</code> is not optional in practice. After a server exits, the kernel keeps the address in <code>TIME_WAIT</code> for up to two minutes, and <code>bind</code> fails with "Address already in use" — the error every beginner hits on their second run. The option says it is acceptable to rebind.</p>
+  <p><code>SO_REUSEADDR</code> is not optional in practice. If the server closed a connection first, the kernel keeps the address in <code>TIME_WAIT</code> for a while after it exits (60 seconds on Linux), and <code>bind</code> fails with "Address already in use" — the error every beginner hits on their second run. The option says it is acceptable to rebind.</p>
 
   <p>The backlog is the queue of completed connections waiting for <code>accept</code>. Beyond it, further connections wait or are refused, depending on the system.</p>
 </section>
@@ -230,7 +232,7 @@ for (;;) {
       <tr><td><code>recv</code> returns 0</td><td>Peer closed; you are done</td></tr>
       <tr><td><code>ECONNRESET</code></td><td>Peer vanished abruptly</td></tr>
       <tr><td><code>EPIPE</code> + <code>SIGPIPE</code></td><td>You wrote to a closed connection</td></tr>
-      <tr><td><code>ETIMEDOUT</code></td><td>No response within the limit</td></tr>
+      <tr><td><code>ETIMEDOUT</code></td><td>TCP gave up: the peer did not respond</td></tr>
       <tr><td><code>EINTR</code></td><td>A signal arrived; retry</td></tr>
     </tbody>
   </table>
@@ -576,11 +578,11 @@ head -c 1000000 /dev/zero | tr '\0' 'x' | ./echoclient localhost 8080</code></pr
 
   <h3>The three defenses that keep the server alive</h3>
 
-  <p><strong><code>SIGPIPE</code> ignored.</strong> Remove <code>signal(SIGPIPE, SIG_IGN)</code>, connect with <code>nc</code>, and kill the client while the server is replying. The server process dies — a client can terminate your service by disconnecting at the right moment.</p>
+  <p><strong><code>SIGPIPE</code> ignored.</strong> Remove <code>signal(SIGPIPE, SIG_IGN)</code> and the <code>MSG_NOSIGNAL</code> flag in <code>send_all</code>, connect with <code>nc</code>, and kill the client while the server is replying. The child serving that client dies. In a server that does not <code>fork</code>, the whole service would end — a client could stop it by disconnecting at the right moment.</p>
 
   <p><strong><code>SIGCHLD</code> reaped.</strong> Remove the handler and run a hundred connections in a loop, then check <code>ps -el | grep defunct</code>. Every one is still there.</p>
 
-  <p><strong><code>SO_REUSEADDR</code>.</strong> Remove it, stop the server, and restart immediately: <code>bind: Address already in use</code> for up to two minutes.</p>
+  <p><strong><code>SO_REUSEADDR</code>.</strong> Remove it, end a session with <code>quit</code> so that the server closes first, then stop the server and restart it immediately: <code>bind: Address already in use</code>, for about a minute on Linux.</p>
 
   <h3>Watch the bytes</h3>
 
@@ -622,7 +624,7 @@ head -c 1000000 /dev/zero | tr '\0' 'x' | ./echoclient localhost 8080</code></pr
 
   <details>
     <summary>Why is <code>SO_REUSEADDR</code> effectively mandatory on a server?</summary>
-    <p>Because after a connection closes the kernel keeps the address in <code>TIME_WAIT</code> for up to two minutes to catch stray packets, and <code>bind</code> on that address fails during the wait. Without the option, restarting a server means waiting; with it, the kernel permits the rebind.</p>
+    <p>Because on the side that closes a connection first the kernel keeps the address in <code>TIME_WAIT</code> for a while (60 seconds on Linux) to catch stray packets, and <code>bind</code> on that address fails during the wait. Without the option, restarting a server means waiting; with it, the kernel permits the rebind.</p>
   </details>
 
   <details>

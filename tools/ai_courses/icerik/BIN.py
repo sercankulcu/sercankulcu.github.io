@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 ICERIK = dict(
-    excerpt=('Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 39: Biyoenformatik dersinin tanıtımı; dizi hizalama, genom '
-             'birleştirme, gen ifadesi, protein yapısı, kısa tarihçe, ön koşullar, komşu dersler, örtüşme ve ayrışma noktaları.'),
+    excerpt='Bölüm 39 sunumu, Biyoenformatik: dizi hizalama, genom birleştirme, gen ifadesi, protein yapısı, ön koşullar, tarihçe ve komşu dersler.',
     gundem=['Biyolojik veri', 'Dizi hizalama', 'Genom birleştirme', 'Gen ifadesi', 'Protein yapısı', 'Komşu dersler'],
     tanim=('Biyoenformatik, DNA, RNA ve protein dizileri gibi biyolojik verileri algoritma ve istatistikle çözümler. '
            'Ders <b>dizi hizalama</b>, genom birleştirme, gen ifadesi analizi ve protein yapısı tahmini gibi problemleri, '
@@ -11,7 +10,7 @@ ICERIK = dict(
         ('1970', 'Needleman ve Wunsch dinamik programlamayla global dizi hizalama algoritmasını yayımlar.'),
         ('1981', 'Smith ve Waterman yerel dizi hizalama algoritmasını yayımlar.'),
         ('1990', 'BLAST yayımlanır: büyük veritabanlarında hızlı, sezgisel benzerlik araması.'),
-        ('2003', 'İnsan Genom Projesi tamamlanır; dizileme maliyeti hızla düşmeye başlar.'),
+        ('2003', 'İnsan Genom Projesi tamamlanır; dizileme maliyeti 2008\'den sonra hızla düşer.'),
         ('2020', 'AlphaFold 2, CASP14\'te protein yapısını deneysel yöntemlere yakın doğrulukla tahmin eder.'),
     ],
     kavramlar=[
@@ -31,7 +30,7 @@ ICERIK = dict(
                 'hekime hangi ilacın işe yaramayacağı bildirilir.'),
     onkosul_ek=[
         ('Algoritmalar', 'dinamik programlama: dizi hizalamanın temelindeki yöntem', '/teaching/algorithms/'),
-        ('Veri Yapıları', 'karma tablolar, ağaçlar ve çizgeler: k-mer sayımı ve genom birleştirme', '/teaching/data-structures/'),
+        ('Veri Yapıları', 'hash tabloları, ağaçlar ve çizgeler: k-mer sayımı ve genom birleştirme', '/teaching/data-structures/'),
         ('Biyoloji', 'DNA, RNA, protein ve gen ifadesinin temel işleyişi', None),
     ],
     ayrisma=[
@@ -86,7 +85,7 @@ ICERIK = dict(
     hazirlik=[
         ('İki dizinin en uzun ortak alt dizisini dinamik programlamayla bulabiliyor musun?', 'Algoritmalar dersindeki dinamik programlama'),
         ('Bilginin DNA\'dan RNA\'ya, oradan proteine nasıl aktarıldığını açıklayabiliyor musun?', 'Lise biyolojisi ya da moleküler biyolojiye kısa bir giriş'),
-        ('Bir metindeki tüm k uzunluklu alt dizileri karma tabloyla sayabiliyor musun?', 'Veri Yapıları dersindeki karma tablolar'),
+        ('Bir metindeki tüm k uzunluklu alt dizileri hash tablosuyla sayabiliyor musun?', 'Veri Yapıları dersindeki hash tabloları'),
         ('Bir sınıflandırıcıyı eğitip bir kümeleme sonucunu yorumlayabiliyor musun?', '@MO'),
     ],
     riskler=[

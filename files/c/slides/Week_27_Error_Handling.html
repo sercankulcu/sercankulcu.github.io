@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Week 27: Error Handling Strategies"
 permalink: /files/c/slides/Week_27_Error_Handling.html
-excerpt: "Programming with C, Week 27 slides: checking return values, errno with perror and strerror, assert and static_assert, the goto cleanup idiom, and an error contract for a module."
+excerpt: "Programming with C, Week 27 slides: checking return values, errno with perror and strerror, assert and static_assert, the goto cleanup idiom."
 lang: en
 hreflang:
   tr: /files/c/sunumlar/Hafta_27_Hata_Yonetimi.html
@@ -144,7 +144,7 @@ course:
         <section class="ds-deck__slide" data-title="How Library Functions Report Failure" data-section="Checking Return Values">
           <p class="ds-deck__kicker">Checking Return Values</p>
           <h2>How Library Functions Report Failure</h2>
-          <p class="ds-deck__small">Every standard function that can fail says so, but the convention varies; keep a table in view.</p>
+          <p class="ds-deck__small">Almost every standard function that can fail says so (<code>atoi</code> and <code>atof</code> do not: week 23), but the convention varies; keep a table in view.</p>
           <table class="ds-deck__table c27-tbl">
             <thead><tr><th>Function</th><th>Failure looks like</th></tr></thead>
             <tbody>
@@ -182,10 +182,11 @@ course:
           <p class="ds-deck__small"><code>errno</code> is a modifiable lvalue holding the last error code set by a library function.</p>
           <div class="ds-deck__grid ds-deck__grid--3">
             <div class="ds-deck__card c27-c"><span class="ds-deck__tag">1</span><strong>Only after a failure</strong>It means something only after a function has reported failure. Functions may set it on success too.</div>
-            <div class="ds-deck__card c27-c"><span class="ds-deck__tag">2</span><strong>Set it to 0 first</strong>Required before <code>strtol</code> and the mathematics functions, which report range errors only through <code>errno</code>.</div>
+            <div class="ds-deck__card c27-c"><span class="ds-deck__tag">2</span><strong>Set it to 0 first</strong>Required before <code>strtol</code>, whose <code>LONG_MAX</code> is also a valid result, and before a mathematics function whose <code>errno</code> you test.</div>
             <div class="ds-deck__card c27-c"><span class="ds-deck__tag">3</span><strong>Save it immediately</strong>Any later library call can overwrite it, including the <code>fprintf</code> that reports the problem.</div>
           </div>
-<pre class="c27-big c27-gap"><span class="kw">if</span> (fopen(path, "r") == NULL) {
+<pre class="c27-big c27-gap"><span class="kw">FILE</span> *f = fopen(path, "r");
+<span class="kw">if</span> (f == NULL) {
     <span class="kw">int</span> saved = errno;                         <span class="cm">/* capture first */</span>
     fprintf(stderr, "opening %s: %s\n", path, strerror(saved));
     <span class="kw">return</span> saved;
@@ -202,7 +203,7 @@ fprintf(stderr, "%s: %s\n", path, strerror(errno));
 <span class="cm">/* the same text, under your control */</span></pre>
           <div class="ds-deck__grid ds-deck__grid--2 c27-gap">
             <div class="ds-deck__card"><strong><code>perror(s)</code></strong>Convenient. Writes <code>s</code>, a colon, and the message for the current <code>errno</code>, always to <code>stderr</code>.</div>
-            <div class="ds-deck__card"><strong><code>strerror(code)</code></strong>Returns the message, so you can put it in a longer sentence, log it, or send it elsewhere. The cost: it points to a static buffer that the next call overwrites.</div>
+            <div class="ds-deck__card"><strong><code>strerror(code)</code></strong>Returns the message, so you can put it in a longer sentence, log it, or send it elsewhere. The cost: the text must not be modified, and a later call may overwrite it.</div>
           </div>
         </section>
 
@@ -542,7 +543,8 @@ fail_in:
     errno = 0;
     <span class="kw">char</span> *end;
     <span class="kw">long</span> value = strtol(buffer, &amp;end, 10);
-    <span class="kw">if</span> (end == buffer || *end != '\0' || errno == ERANGE) {
+    <span class="kw">if</span> (end == buffer || *end != '\0' || errno == ERANGE
+        || value &gt; LONG_MAX / 2 || value &lt; LONG_MIN / 2) {
         status = FC_BAD_FORMAT;
         <span class="kw">goto</span> cleanup;
     }
@@ -557,12 +559,12 @@ fail_in:
                 <div class="ds-deck__step" data-line="1" data-vars="buffer=&quot;1\n&quot;; lines=0; status=FC_ERRNO; *lines_out=-1"><p class="ds-deck__stepnote"><code>fgets</code> reads the first line, newline included. The caller's <code>lines</code> is <code>-1</code>.</p></div>
                 <div class="ds-deck__step" data-line="2,3" data-vars="buffer=&quot;1\n&quot;; lines=1; status=FC_ERRNO; *lines_out=-1"><p class="ds-deck__stepnote">One line counted; it contains <code>'\n'</code>, so it was not too long.</p></div>
                 <div class="ds-deck__step" data-line="7,8" data-vars="buffer=&quot;1&quot;; lines=1; status=FC_ERRNO; *lines_out=-1"><p class="ds-deck__stepnote">The newline is cut off; the line is not empty.</p></div>
-                <div class="ds-deck__step" data-line="11,12,13,14" data-vars="buffer=&quot;1&quot;; lines=1; value=1; status=FC_ERRNO; *lines_out=-1"><p class="ds-deck__stepnote"><code>errno = 0</code>, then <code>strtol</code> reads <code>1</code>; <code>end</code> points at <code>'\0'</code>, so the check passes.</p></div>
-                <div class="ds-deck__step" data-line="18" data-vars="buffer=&quot;1&quot;; lines=1; value=1; status=FC_ERRNO; *lines_out=-1; fc_out.txt=&quot;2\n&quot;"><p class="ds-deck__stepnote"><code>fprintf</code> writes <code>2</code> to the output file and succeeds.</p></div>
+                <div class="ds-deck__step" data-line="11,12,13,14,15" data-vars="buffer=&quot;1&quot;; lines=1; value=1; status=FC_ERRNO; *lines_out=-1"><p class="ds-deck__stepnote"><code>errno = 0</code>, then <code>strtol</code> reads <code>1</code>; <code>end</code> points at <code>'\0'</code>, so the check passes.</p></div>
+                <div class="ds-deck__step" data-line="19" data-vars="buffer=&quot;1&quot;; lines=1; value=1; status=FC_ERRNO; *lines_out=-1; fc_out.txt=&quot;2\n&quot;"><p class="ds-deck__stepnote"><code>fprintf</code> writes <code>2</code> to the output file and succeeds.</p></div>
                 <div class="ds-deck__step" data-line="1,2" data-vars="buffer=&quot;abc\n&quot;; lines=2; status=FC_ERRNO; *lines_out=-1; fc_out.txt=&quot;2\n&quot;"><p class="ds-deck__stepnote">Second line: <code>"abc\n"</code>; <code>lines</code> becomes 2.</p></div>
                 <div class="ds-deck__step" data-line="7,11,13" data-vars="buffer=&quot;abc&quot;; lines=2; value=0; status=FC_ERRNO; *lines_out=-1; fc_out.txt=&quot;2\n&quot;"><p class="ds-deck__stepnote"><code>strtol</code> finds no digits: it returns 0 and leaves <code>end == buffer</code>.</p></div>
-                <div class="ds-deck__step" data-line="14,15" data-vars="buffer=&quot;abc&quot;; lines=2; value=0; status=FC_BAD_FORMAT; *lines_out=-1; fc_out.txt=&quot;2\n&quot;"><p class="ds-deck__stepnote"><code>end == buffer</code>: the status becomes <code>FC_BAD_FORMAT</code>.</p></div>
-                <div class="ds-deck__step" data-line="16" data-vars="buffer=&quot;abc&quot;; lines=2; value=0; status=FC_BAD_FORMAT; *lines_out=-1; fc_out.txt=&quot;2\n&quot;"><p class="ds-deck__stepnote"><code>goto cleanup;</code> The success path, which writes <code>*lines_out</code>, is never reached: the caller still sees <code>-1</code>.</p></div>
+                <div class="ds-deck__step" data-line="14,15,16" data-vars="buffer=&quot;abc&quot;; lines=2; value=0; status=FC_BAD_FORMAT; *lines_out=-1; fc_out.txt=&quot;2\n&quot;"><p class="ds-deck__stepnote"><code>end == buffer</code>: the status becomes <code>FC_BAD_FORMAT</code>.</p></div>
+                <div class="ds-deck__step" data-line="17" data-vars="buffer=&quot;abc&quot;; lines=2; value=0; status=FC_BAD_FORMAT; *lines_out=-1; fc_out.txt=&quot;2\n&quot;"><p class="ds-deck__stepnote"><code>goto cleanup;</code> The success path, which writes <code>*lines_out</code>, is never reached: the caller still sees <code>-1</code>.</p></div>
               </div>
             </div>
           </div>
@@ -599,8 +601,8 @@ cleanup:
 
         <section class="ds-deck__slide" data-title="Running It" data-section="Worked Example">
           <p class="ds-deck__kicker">Worked Example</p>
-          <h2>Running It: Every Failure Path Exercised</h2>
-<pre class="c27-sm">    puts("== one contract, every failure path exercised ==");
+          <h2>Running It: Two Successes, Four Failures</h2>
+<pre class="c27-sm">    puts("== one contract, several kinds of failure ==");
     try_case("normal input",     "1\n2\n3\n");
     try_case("blank lines",      "1\n\n2\n");
     try_case("not a number",     "1\nabc\n");
@@ -609,21 +611,21 @@ cleanup:
     try_case("missing file",     NULL);</pre>
 <pre class="c27-sm c27-gap">gcc -std=c17 -Wall -Wextra -g -fsanitize=address -o errors errors.c
 ./errors</pre>
-<pre class="c27-con c27-gap">== one contract, every failure path exercised ==
+<pre class="c27-con c27-gap">== one contract, several kinds of failure ==
   normal input           -&gt; ok              (3 lines)
   blank lines            -&gt; ok              (3 lines)
   not a number           -&gt; malformed input (lines_out untouched: -1)
   trailing rubbish       -&gt; malformed input (lines_out untouched: -1)
   out of range           -&gt; malformed input (lines_out untouched: -1)
   missing file           -&gt; system error    (No such file or directory)</pre>
-          <p class="ds-deck__foot">Under the leak checker there is no further output: no path leaks, including those that failed after opening two files and allocating a buffer.</p>
+          <p class="ds-deck__foot">Under the leak checker there is no further output: none of these runs leaks, including those that failed after opening two files and allocating a buffer.</p>
         </section>
 
         <section class="ds-deck__slide" data-title="What the Design Buys" data-section="Worked Example">
           <p class="ds-deck__kicker">Worked Example</p>
           <h2>What the Design Buys</h2>
           <div class="ds-deck__grid ds-deck__grid--3">
-            <div class="ds-deck__card c27-c"><strong>No path leaks</strong>Each failing case stopped at a different point, and one cleanup block released exactly what each had acquired.</div>
+            <div class="ds-deck__card c27-c"><strong>No path leaks</strong>One case failed before acquiring anything, three after acquiring all three resources; the same cleanup block released exactly what each had acquired.</div>
             <div class="ds-deck__card c27-c"><strong><code>lines_out</code> untouched</strong><code>-1</code> for every failure except the missing file, which prints the <code>errno</code> message instead. Stale data cannot pass for a result.</div>
             <div class="ds-deck__card c27-c"><strong>One line in two places</strong>A second buffer: initialize it to <code>NULL</code>, allocate it, add one <code>free</code>. The early-return version needs five edits.</div>
           </div>
@@ -643,9 +645,9 @@ cleanup:
             <div>
               <p class="c27-lbl">1. Break the assertion</p>
 <pre class="c27-sm">double_numbers(NULL, "out.txt", &amp;lines);</pre>
-<pre class="c27-con">errors: errors.c:40: double_numbers: Assertion `in_path != NULL' failed.
+<pre class="c27-con">errors: errors.c:41: double_numbers: Assertion `in_path != NULL' failed.
 Aborted (core dumped)</pre>
-              <p class="ds-deck__small c27-gap">Rebuild with <code>-DNDEBUG</code> and the same call crashes with a segmentation fault inside <code>fopen</code> instead. The assertion made the bug obvious at the boundary.</p>
+              <p class="ds-deck__small c27-gap">Rebuild with <code>-DNDEBUG</code> and the null pointer reaches <code>fopen</code>, which is undefined behavior. With glibc <code>fopen</code> simply fails, and the bug looks like an ordinary system error (Bad address). The assertion made it obvious at the boundary.</p>
             </div>
             <div>
               <p class="c27-lbl">2. Remove the goto</p>
@@ -745,7 +747,7 @@ fail_a:
         <section class="ds-deck__slide" data-title="Try It: Find the Bugs" data-section="Try It">
           <p class="ds-deck__kicker">Try It</p>
           <h2>Try It: Find the Bugs</h2>
-          <pre class="c27-sm">FILE *f = fopen(path, "r");
+          <pre class="c27-sm"><span class="kw">FILE</span> *f = fopen(path, "r");
 <span class="kw">if</span> (f == NULL) {
     fprintf(stderr, "cannot open %s\n", path);
     fprintf(stderr, "reason: %s\n", strerror(errno));

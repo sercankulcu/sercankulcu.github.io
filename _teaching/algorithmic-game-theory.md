@@ -86,7 +86,7 @@ Nash dengesi, hiçbir oyuncunun tek başına sapmakla kazançlı çıkamadığı
 Mekanizma tasarımı soruyu tersine çevirir: Hedef belli olduğunda, kendi çıkarını gözeten katılımcıları bu hedefe doğru davranmaya hangi kurallar yöneltir? Sosyal seçim fonksiyonları, açıklama ilkesi, teşvik uyumluluğu ve bireysel rasyonellik, Myerson lemması, VCG mekanizması, Gale–Shapley kararlı eşleştirme, medyan mekanizması, En İyi Takas Döngüleri (TTC) ve Bayesçi oyunlar.
 
 - [🖼️ Sunum](/files/agt/sunumlar/Bolum_04_Mekanizma_Tasarimi.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/agt/pdf/Bolum_04_Mekanizma_Tasarimi.pdf) · [📖 Ders notu](/files/agt/notlar/Bolum_04_Mekanizma_Tasarimi_Ders_Notu.html) · [📝 Sorular](/files/agt/sunumlar/Bolum_04_Mekanizma_Tasarimi_Calisma_Sorulari.html) · [💻 Kod (Python)](https://github.com/sercankulcu/algorithmic-game-theory-python/tree/main/Bolum04) · [▶️ Video](https://youtu.be/0eVavyx36r8)
-- 🕹️ **Oyunlar ve simülatörler:** [Ültimatom Oyunu](/files/agt/sunumlar/Bolum_04_Ultimatum-Game.html) · [Asansör Oyunu](/files/agt/sunumlar/Bolum_04_Asansor_Oyunu.html)
+- 🕹️ **Oyunlar ve simülatörler:** [Ültimatom Oyunu](/files/agt/sunumlar/Bolum_04_Ultimatum-Game.html) · [Asansör Oyunu](/files/agt/sunumlar/Bolum_04_Asansor_Oyunu.html) · [Teşvik Uyumluluğu Laboratuvarı](/files/agt/sunumlar/Bolum_04_Incentive-Compatibility-Lab.html) · [Kararlı Eşleştirme](/files/agt/sunumlar/Bolum_04_Stable-Matching.html)
 
 ---
 
@@ -95,7 +95,7 @@ Mekanizma tasarımı soruyu tersine çevirir: Hedef belli olduğunda, kendi çı
 Açık artırmalar, malların dağıtılmasında ve fiyatların belirlenmesinde en yaygın kullanılan mekanizmalardır. Dört temel biçim (İngiliz, Hollanda, birinci fiyat ve ikinci fiyat kapalı zarf), denge teklif stratejileri, gelir eşdeğerliği ve bilginin rolü, alıcıların da satıcıların da teklif verdiği çift taraflı açık artırma piyasaları.
 
 - [🖼️ Sunum](/files/agt/sunumlar/Bolum_05_Acik_Artirmalar.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/agt/pdf/Bolum_05_Acik_Artirmalar.pdf) · [📖 Ders notu](/files/agt/notlar/Bolum_05_Acik_Artirmalar_Ders_Notu.html) · [📝 Sorular](/files/agt/sunumlar/Bolum_05_Acik_Artirmalar_Calisma_Sorulari.html) · [💻 Kod (Python)](https://github.com/sercankulcu/algorithmic-game-theory-python/tree/main/Bolum05) · [▶️ Video](https://youtu.be/9HXU-iYPIpU)
-- 🕹️ **Oyunlar ve simülatörler:** [Monopoly](/files/agt/sunumlar/Bolum_05_Monopoly.html)
+- 🕹️ **Oyunlar ve simülatörler:** [Monopoly](/files/agt/sunumlar/Bolum_05_Monopoly.html) · [Kapalı Zarf Açık Artırmaları](/files/agt/sunumlar/Bolum_05_Sealed-Bid-Auctions.html) · [İngiliz Açık Artırması](/files/agt/sunumlar/Bolum_05_english-auction-simulator.html) · [Hollanda Açık Artırması](/files/agt/sunumlar/Bolum_05_dutch-auction-simulator.html) · [Çift Taraflı Açık Artırma Piyasası](/files/agt/sunumlar/Bolum_05_Double-Auction-Market-Simulator.html)
 
 ---
 
@@ -104,6 +104,7 @@ Açık artırmalar, malların dağıtılmasında ve fiyatların belirlenmesinde 
 Dijital platformlar kendi çıkarını gözeten kullanıcıları bir araya getirir ve aralarındaki oyunun kurallarını koyar. İki taraflı pazarlar, ağ etkisi ve kritik kitle, iki taraflı fiyatlandırma, sponsorlu arama açık artırmaları (GSP ve VCG), bütçe kısıtlı çevrim içi tahsis, itibar sistemleri ve platformlar arası rekabet.
 
 - [🖼️ Sunum](/files/agt/sunumlar/Bolum_06_Cevrim_Ici_Platformlar.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/agt/pdf/Bolum_06_Cevrim_Ici_Platformlar.pdf) · [📖 Ders notu](/files/agt/notlar/Bolum_06_Cevrim_Ici_Platformlar_Ders_Notu.html) · [📝 Sorular](/files/agt/sunumlar/Bolum_06_Cevrim_Ici_Platformlar_Calisma_Sorulari.html) · [💻 Kod (Python)](https://github.com/sercankulcu/algorithmic-game-theory-python/tree/main/Bolum06) · [▶️ Video](https://youtu.be/G6L7bIkn-yE)
+- 🕹️ **Oyunlar ve simülatörler:** [Sponsorlu Arama Açık Artırması](/files/agt/sunumlar/Bolum_06_Sponsored-Search-Ad-Auction-Game.html) · [İki Taraflı Platform Fiyatlandırması](/files/agt/sunumlar/Bolum_06_Two-Sided-Platform-Pricing.html)
 
 ---
 
@@ -112,7 +113,7 @@ Dijital platformlar kendi çıkarını gözeten kullanıcıları bir araya getir
 Sosyal seçim, bireysel tercihlerin ortak bir karara nasıl dönüştürüldüğünü inceler. Aynı tercih profili üzerinde sayılan çoğunluk, çoğulluk, Borda, onay, anında ikinci tur ve Condorcet kuralları, Condorcet döngüsü, stratejik oy ile Arrow, Gibbard–Satterthwaite ve May teoremleri.
 
 - [🖼️ Sunum](/files/agt/sunumlar/Bolum_07_Sosyal_Secim_ve_Oylama.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/agt/pdf/Bolum_07_Sosyal_Secim_ve_Oylama.pdf) · [📖 Ders notu](/files/agt/notlar/Bolum_07_Sosyal_Secim_ve_Oylama_Ders_Notu.html) · [📝 Sorular](/files/agt/sunumlar/Bolum_07_Sosyal_Secim_ve_Oylama_Calisma_Sorulari.html) · [💻 Kod (Python)](https://github.com/sercankulcu/algorithmic-game-theory-python/tree/main/Bolum07) · [▶️ Video](https://youtu.be/luX1POiReyo)
-- 🕹️ **Oyunlar ve simülatörler:** [Oylama Kuralları ve Manipülasyon](/files/agt/sunumlar/Bolum_07_Voting-Rules.html) · [Tesis Yerleşimi](/files/agt/sunumlar/Bolum_07_Facility_Location.html)
+- 🕹️ **Oyunlar ve simülatörler:** [Oylama Kuralları ve Manipülasyon](/files/agt/sunumlar/Bolum_07_Voting-Rules.html) · [Tesis Yerleşimi](/files/agt/sunumlar/Bolum_07_Facility_Location.html) · [Condorcet Paradoksu](/files/agt/sunumlar/Bolum_07_Condorcet-Voting-Paradox.html)
 
 ---
 
@@ -123,7 +124,7 @@ Sosyal seçim, bireysel tercihlerin ortak bir karara nasıl dönüştürüldüğ
 Her sürücü ya da paket kendi yolunu seçtiğinde ortaya çıkan sonuç, merkezî bir planlayıcının seçeceğinden farklı olabilir. Yönlendirmenin temelleri, bencil yönlendirme, Wardrop dengesi ile sistem optimumunun karşılaştırılması, Braess paradoksu, tıkanıklık oyunları ve Rosenthal potansiyeli, ağ oluşturma oyunları.
 
 - [🖼️ Sunum](/files/agt/sunumlar/Bolum_08_Ag_Tasarimi_ve_Yonlendirme.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/agt/pdf/Bolum_08_Ag_Tasarimi_ve_Yonlendirme.pdf) · [📖 Ders notu](/files/agt/notlar/Bolum_08_Ag_Tasarimi_ve_Yonlendirme_Ders_Notu.html) · [📝 Sorular](/files/agt/sunumlar/Bolum_08_Ag_Tasarimi_ve_Yonlendirme_Calisma_Sorulari.html) · [💻 Kod (Python)](https://github.com/sercankulcu/algorithmic-game-theory-python/tree/main/Bolum08) · [▶️ Video](https://youtu.be/DggsFKpk144)
-- 🕹️ **Oyunlar ve simülatörler:** [Kestirme Yol](/files/agt/sunumlar/Bolum_08_Kestirme_Yol.html)
+- 🕹️ **Oyunlar ve simülatörler:** [Kestirme Yol](/files/agt/sunumlar/Bolum_08_Kestirme_Yol.html) · [Braess Paradoksu](/files/agt/sunumlar/Bolum_08_Braess-Paradox-Visualizer.html) · [Bencil Yönlendirme ve PoA](/files/agt/sunumlar/Bolum_08_Selfish-Routing.html) · [Ağ Oluşturma Oyunu](/files/agt/sunumlar/Bolum_08_Network-Formation.html)
 
 ---
 
@@ -132,6 +133,7 @@ Her sürücü ya da paket kendi yolunu seçtiğinde ortaya çıkan sonuç, merke
 Anarşinin Bedeli, en kötü dengeyi optimumla karşılaştırarak bencil davranış yüzünden ne kadar verim kaybedildiğini ölçer; İstikrarın Bedeli aynı karşılaştırmayı en iyi denge için yapar. İki yollu ağda ve Pigou ağında bu oranlar, doğrusal gecikmelerde 4/3 sınırı, pürüzsüzlük, Braess ağı, yük dengeleme, İstikrarın Bedeli için logaritmik sınır, tıkanıklık ücreti ve öteki müdahaleler.
 
 - [🖼️ Sunum](/files/agt/sunumlar/Bolum_09_Anarsinin_Bedeli.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/agt/pdf/Bolum_09_Anarsinin_Bedeli.pdf) · [📖 Ders notu](/files/agt/notlar/Bolum_09_Anarsinin_Bedeli_Ders_Notu.html) · [📝 Sorular](/files/agt/sunumlar/Bolum_09_Anarsinin_Bedeli_Calisma_Sorulari.html) · [💻 Kod (Python)](https://github.com/sercankulcu/algorithmic-game-theory-python/tree/main/Bolum09) · [▶️ Video](https://youtu.be/LYFYRfY7NMo)
+- 🕹️ **Oyunlar ve simülatörler:** [Yük Dengeleme ve PoA](/files/agt/sunumlar/Bolum_09_Load-Balancing-Price-of-Anarchy-Game.html)
 
 ---
 
@@ -142,6 +144,7 @@ Anarşinin Bedeli, en kötü dengeyi optimumla karşılaştırarak bencil davran
 Çoklu ajan sistemleri, ortak bir ortamda işbirliği yapan ya da birbiriyle rekabet eden özerk ajanlardan oluşur. Ajanların özellikleri, işbirliği ve rekabet, sözleşme ağıyla görev dağıtımı, koalisyon oyunları, Shapley değeri, çekirdek ve kamu mallarında beleşçilik.
 
 - [🖼️ Sunum](/files/agt/sunumlar/Bolum_10_Coklu_Ajan_Sistemleri.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/agt/pdf/Bolum_10_Coklu_Ajan_Sistemleri.pdf) · [📖 Ders notu](/files/agt/notlar/Bolum_10_Coklu_Ajan_Sistemleri_Ders_Notu.html) · [📝 Sorular](/files/agt/sunumlar/Bolum_10_Coklu_Ajan_Sistemleri_Calisma_Sorulari.html) · [💻 Kod (Python)](https://github.com/sercankulcu/algorithmic-game-theory-python/tree/main/Bolum10) · [▶️ Video](https://youtu.be/UldpS83bqjw)
+- 🕹️ **Oyunlar ve simülatörler:** [Shapley Koalisyon Oyunu](/files/agt/sunumlar/Bolum_10_Shapley-Coalition-Game.html)
 
 ---
 
@@ -249,7 +252,7 @@ A Nash equilibrium is a strategy profile from which no player can gain by deviat
 Mechanism design turns the question around: once the goal is fixed, which rules lead self-interested participants to act toward it? We study social choice functions, the revelation principle, incentive compatibility and individual rationality, Myerson's lemma and the VCG mechanism. Applications include Gale–Shapley stable matching, the median mechanism and Top Trading Cycles (TTC), and the chapter closes with Bayesian games.
 
 - [🖼️ Slides](/files/agt/slides/Chapter_04_Mechanism_Design.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/agt/pdf/Chapter_04_Mechanism_Design.pdf) · [📖 Notes](/files/agt/notes/Chapter_04_Mechanism_Design_Lecture_Notes.html) · [📝 Questions](/files/agt/slides/Chapter_04_Mechanism_Design_Study_Questions.html) · [💻 Code (Python)](https://github.com/sercankulcu/algorithmic-game-theory-python-en/tree/main/Chapter04)
-- 🕹️ **Games and simulators:** [Ultimatum Game](/files/agt/slides/Chapter_04_Ultimatum-Game.html) · [The Lift Game](/files/agt/slides/Chapter_04_Elevator_Game.html)
+- 🕹️ **Games and simulators:** [Ultimatum Game](/files/agt/slides/Chapter_04_Ultimatum-Game.html) · [The Lift Game](/files/agt/slides/Chapter_04_Elevator_Game.html) · [Incentive Compatibility Lab](/files/agt/slides/Chapter_04_Incentive-Compatibility-Lab.html) · [Stable Matching](/files/agt/slides/Chapter_04_Stable-Matching.html)
 
 ---
 
@@ -258,7 +261,7 @@ Mechanism design turns the question around: once the goal is fixed, which rules 
 Auctions are the most widely used mechanisms for allocating goods and setting prices. We compare the four basic formats (English, Dutch, first-price and second-price sealed-bid), derive equilibrium bidding strategies, and examine revenue equivalence and the role of information. The chapter ends with double-auction markets, in which both buyers and sellers submit bids.
 
 - [🖼️ Slides](/files/agt/slides/Chapter_05_Auctions.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/agt/pdf/Chapter_05_Auctions.pdf) · [📖 Notes](/files/agt/notes/Chapter_05_Auctions_Lecture_Notes.html) · [📝 Questions](/files/agt/slides/Chapter_05_Auctions_Study_Questions.html) · [💻 Code (Python)](https://github.com/sercankulcu/algorithmic-game-theory-python-en/tree/main/Chapter05)
-- 🕹️ **Games and simulators:** [Monopoly](/files/agt/slides/Chapter_05_Monopoly.html)
+- 🕹️ **Games and simulators:** [Monopoly](/files/agt/slides/Chapter_05_Monopoly.html) · [Sealed-Bid Auctions](/files/agt/slides/Chapter_05_Sealed-Bid-Auctions.html) · [English Auction](/files/agt/slides/Chapter_05_english-auction-simulator.html) · [Dutch Auction](/files/agt/slides/Chapter_05_dutch-auction-simulator.html) · [Double Auction Market](/files/agt/slides/Chapter_05_Double-Auction-Market-Simulator.html)
 
 ---
 
@@ -267,6 +270,7 @@ Auctions are the most widely used mechanisms for allocating goods and setting pr
 Digital platforms bring self-interested users together and set the rules of the game they play. The chapter covers two-sided markets, network effects and critical mass, and two-sided pricing. It then analyzes sponsored-search auctions (GSP and VCG), budget-constrained online allocation, reputation systems and competition between platforms.
 
 - [🖼️ Slides](/files/agt/slides/Chapter_06_Online_Platforms.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/agt/pdf/Chapter_06_Online_Platforms.pdf) · [📖 Notes](/files/agt/notes/Chapter_06_Online_Platforms_Lecture_Notes.html) · [📝 Questions](/files/agt/slides/Chapter_06_Online_Platforms_Study_Questions.html) · [💻 Code (Python)](https://github.com/sercankulcu/algorithmic-game-theory-python-en/tree/main/Chapter06)
+- 🕹️ **Games and simulators:** [Sponsored Search Ad Auction](/files/agt/slides/Chapter_06_Sponsored-Search-Ad-Auction-Game.html) · [Two-Sided Platform Pricing](/files/agt/slides/Chapter_06_Two-Sided-Platform-Pricing.html)
 
 ---
 
@@ -275,7 +279,7 @@ Digital platforms bring self-interested users together and set the rules of the 
 Social choice studies how individual preferences are turned into a collective decision. Working from a single preference profile, we count the majority, plurality, Borda, approval, instant-runoff and Condorcet rules and see how their winners differ. The chapter then examines Condorcet cycles and strategic voting, and closes with the theorems of Arrow, Gibbard–Satterthwaite and May.
 
 - [🖼️ Slides](/files/agt/slides/Chapter_07_Social_Choice_and_Voting.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/agt/pdf/Chapter_07_Social_Choice_and_Voting.pdf) · [📖 Notes](/files/agt/notes/Chapter_07_Social_Choice_and_Voting_Lecture_Notes.html) · [📝 Questions](/files/agt/slides/Chapter_07_Social_Choice_and_Voting_Study_Questions.html) · [💻 Code (Python)](https://github.com/sercankulcu/algorithmic-game-theory-python-en/tree/main/Chapter07)
-- 🕹️ **Games and simulators:** [Voting Rules and Manipulation](/files/agt/slides/Chapter_07_Voting-Rules.html) · [Facility Location](/files/agt/slides/Chapter_07_Facility_Location.html)
+- 🕹️ **Games and simulators:** [Voting Rules and Manipulation](/files/agt/slides/Chapter_07_Voting-Rules.html) · [Facility Location](/files/agt/slides/Chapter_07_Facility_Location.html) · [Condorcet Paradox](/files/agt/slides/Chapter_07_Condorcet-Voting-Paradox.html)
 
 ---
 
@@ -286,7 +290,7 @@ Social choice studies how individual preferences are turned into a collective de
 When every driver or packet picks its own route, the outcome can differ from what a central planner would choose. We start with the basics of routing and selfish routing, then compare Wardrop equilibrium with the system optimum. Braess's paradox, congestion games with Rosenthal's potential, and network formation games complete the chapter.
 
 - [🖼️ Slides](/files/agt/slides/Chapter_08_Network_Design_and_Routing.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/agt/pdf/Chapter_08_Network_Design_and_Routing.pdf) · [📖 Notes](/files/agt/notes/Chapter_08_Network_Design_and_Routing_Lecture_Notes.html) · [📝 Questions](/files/agt/slides/Chapter_08_Network_Design_and_Routing_Study_Questions.html) · [💻 Code (Python)](https://github.com/sercankulcu/algorithmic-game-theory-python-en/tree/main/Chapter08)
-- 🕹️ **Games and simulators:** [The Shortcut](/files/agt/slides/Chapter_08_The_Shortcut.html)
+- 🕹️ **Games and simulators:** [The Shortcut](/files/agt/slides/Chapter_08_The_Shortcut.html) · [Braess's Paradox](/files/agt/slides/Chapter_08_Braess-Paradox-Visualizer.html) · [Selfish Routing and PoA](/files/agt/slides/Chapter_08_Selfish-Routing.html) · [Network Formation Game](/files/agt/slides/Chapter_08_Network-Formation.html)
 
 ---
 
@@ -295,6 +299,7 @@ When every driver or packet picks its own route, the outcome can differ from wha
 The price of anarchy measures how much efficiency selfish behavior costs by comparing the worst equilibrium with the optimum; the price of stability makes the same comparison for the best equilibrium. We compute both ratios on a two-road network and on Pigou's network, prove the 4/3 bound for linear latencies and introduce smoothness arguments. The chapter also covers the Braess network, load balancing, the logarithmic bound on the price of stability, congestion pricing and other interventions.
 
 - [🖼️ Slides](/files/agt/slides/Chapter_09_Price_of_Anarchy.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/agt/pdf/Chapter_09_Price_of_Anarchy.pdf) · [📖 Notes](/files/agt/notes/Chapter_09_Price_of_Anarchy_Lecture_Notes.html) · [📝 Questions](/files/agt/slides/Chapter_09_Price_of_Anarchy_Study_Questions.html) · [💻 Code (Python)](https://github.com/sercankulcu/algorithmic-game-theory-python-en/tree/main/Chapter09)
+- 🕹️ **Games and simulators:** [Load Balancing and PoA](/files/agt/slides/Chapter_09_Load-Balancing-Price-of-Anarchy-Game.html)
 
 ---
 
@@ -305,6 +310,7 @@ The price of anarchy measures how much efficiency selfish behavior costs by comp
 Multi-agent systems consist of autonomous agents that cooperate or compete in a shared environment. The chapter describes the properties of agents, cooperation and competition, and task allocation with the contract net protocol. It then introduces coalitional games, the Shapley value and the core, and closes with free riding in public goods.
 
 - [🖼️ Slides](/files/agt/slides/Chapter_10_Multi_Agent_Systems.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/agt/pdf/Chapter_10_Multi_Agent_Systems.pdf) · [📖 Notes](/files/agt/notes/Chapter_10_Multi_Agent_Systems_Lecture_Notes.html) · [📝 Questions](/files/agt/slides/Chapter_10_Multi_Agent_Systems_Study_Questions.html) · [💻 Code (Python)](https://github.com/sercankulcu/algorithmic-game-theory-python-en/tree/main/Chapter10)
+- 🕹️ **Games and simulators:** [Shapley Coalition Game](/files/agt/slides/Chapter_10_Shapley-Coalition-Game.html)
 
 ---
 

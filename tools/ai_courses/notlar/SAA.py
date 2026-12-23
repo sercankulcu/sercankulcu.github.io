@@ -1,8 +1,6 @@
 # -*- coding: utf-8 -*-
 NOT = dict(
-    excerpt=('Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 30 ders notu: Sosyal Ağ Analizi dersinin sorusu, tarihçesi ve temel '
-             'kavramları; merkezilik, kümelenme ve küçük dünya, topluluk bulma ve modülerlik; çözümlü örnekler, komşu '
-             'derslerle örtüşme ve ayrışma.'),
+    excerpt='Bölüm 30 ders notu, Sosyal Ağ Analizi: merkezilik, kümelenme ve küçük dünya, topluluk bulma ve modülerlik, çözümlü örnekler.',
     lead=('Bir okuldaki öğrencilere "en yakın arkadaşların kim?" diye sorup cevapları kâğıda döktüğümüzü düşünelim. Elimizde '
           'artık öğrencilerin özellikleri değil, aralarındaki ilişkiler var. Sosyal ağ analizi bu ilişkilerin oluşturduğu '
           'çizgenin dersidir: kim ağın merkezinde, kim iki grubu birbirine bağlıyor, gruplar nerede ayrışıyor ve bir söylenti '
@@ -116,7 +114,7 @@ NOT = dict(
              'halkada bile fark görülür; halka büyüdükçe kısayolların etkisi daha da belirgin olur.</li></ol>'),
             ('hata', '<p>Küçük dünyayı "ağın küçük olması" diye anlamak. Ağ milyonlarca düğümlü olabilir; küçük olan, '
              'ortalama yoldur. Ayrıca yüksek kümelenmeyle kısa yol birbirini dışlamaz: rastgele bir çizgede yol '
-             'kısadır ama kümelenme düşüktür; düzenli bir halkada kümelenme yüksektir ama yol uzundur. Küçük dünya '
+             'kısadır ama kümelenme düşüktür; herkesin yakın birkaç komşusuna bağlı olduğu düzenli bir halkada kümelenme yüksektir ama yol uzundur (yalnızca iki yanına bağlı halkada üçgen yoktur, kümelenme 0\'dır). Küçük dünya '
              'modeli ikisini birlikte yakalar.</p>'),
         ]),
         dict(baslik='Topluluk bulma ve modülerlik', govde=[
@@ -142,7 +140,7 @@ NOT = dict(
              '<span class="m">Q = (4/7 − (10/14)<sup>2</sup>) + (1/7 − (4/14)<sup>2</sup>) ≈ 0,061 + 0,061 ≈ 0,122</span>.</li>'
              '<li><strong>Herkes tek toplulukta.</strong> <span class="m">L<sub>c</sub> = 7</span>, '
              '<span class="m">d<sub>c</sub> = 14</span>: <span class="m">Q = 7/7 − (14/14)<sup>2</sup> = 0</span>.</li></ol>'
-             '<p>En iyi bölünme, gözle de seçeceğimiz üçgen–üçgen ayrımıdır (0,357). C ile D\'yi farklı gruplara '
+             '<p>En iyi bölünme, gözle de seçeceğimiz üçgen–üçgen ayrımıdır (0,357). C ile D\'yi aynı gruba '
              'koymak köprü bağlantısını topluluk içine alır ve puanı düşürür. Tek topluluk 0 verir: yapıyı açıklamaz.</p>'),
             'Topluluk bulma algoritmaları bu ölçüyü büyütmeye çalışır. Louvain yöntemi, her düğümü komşusunun '
             'topluluğuna taşıdığında Q\'nun artıp artmadığına bakar; en iyi taşımalar bittiğinde toplulukları tek bir '

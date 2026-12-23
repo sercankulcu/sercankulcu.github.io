@@ -1,8 +1,6 @@
 # -*- coding: utf-8 -*-
 NOT = dict(
-    excerpt=('Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 37 ders notu: GPU Programlama ve Paralel Hesaplama dersinin sorusu, '
-             'tarihçesi ve temel kavramları; iş parçacığı modeli, bellek hiyerarşisi ve döşeme, Amdahl yasası ve hızlanma; '
-             'çözümlü örnekler, komşu derslerle örtüşme ve ayrışma.'),
+    excerpt='Bölüm 37 ders notu, GPU Programlama ve Paralel Hesaplama: iş parçacığı modeli, bellek hiyerarşisi ve döşeme, Amdahl yasası ve hızlanma, çözümlü örnekler.',
     lead=('İki milyon sayıdan oluşan iki diziyi eleman eleman toplamak gerekiyor. Bir işlemci çekirdeği bunu sırayla yapar; '
           'oysa her toplama diğerlerinden bağımsızdır ve hepsi aynı işlemdir. GPU programlama, bu tür işi binlerce iş '
           'parçacığına paylaştırmayı öğreten derstir. Ama hızlı bir kod yazmak yalnızca işi bölmek değildir: veriyi doğru '
@@ -166,7 +164,7 @@ NOT = dict(
     ],
     sorular=[
         ('<span class="m">n = 1000</span> öğeli bir vektör, blok başına 128 iş parçacığıyla işleniyor. Kaç blok '
-         'gerekir, kaç iş parçacığı boşta kalır? 5. blokta <span class="m">threadIdx = 17</span> olan iş parçacığının '
+         'gerekir, kaç iş parçacığı boşta kalır? <span class="m">blockIdx = 5</span>, <span class="m">threadIdx = 17</span> olan iş parçacığının '
          'genel dizini nedir?',
          '<span class="m">⌈1000/128⌉ = ⌈7,8125⌉ = 8</span> blok; <span class="m">8 · 128 = 1024</span> iş parçacığı, '
          'yani <span class="m">24</span> tanesi boşta. Dizin <span class="m">5 · 128 + 17 = 657</span>.'),

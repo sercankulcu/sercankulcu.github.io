@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Week 51 — Interrupts and Real-Time Behavior"
 permalink: /files/c/Week_51_Interrupts_and_Real_Time_Behavior.html
-excerpt: "The vector table and interrupt service routines, priorities and nesting, sharing data between an ISR and main code, polling versus interrupts, and bounding response time."
+excerpt: "Programming with C, Week 51 lecture notes: what the processor does on an interrupt, the vector table, priority and latency, sharing data with an ISR."
 lang: en
 hreflang:
   tr: /files/c/Hafta_51_Kesmeler_ve_Gercek_Zaman.html
@@ -135,7 +135,7 @@ NVIC_ISER0  = (1u &lt;&lt; 5);       /* enable it */</code></pre>
     <thead><tr><th>Contribution</th><th>Typical</th><th>Controlled by</th></tr></thead>
     <tbody>
       <tr><td>Hardware entry (stacking, vector fetch)</td><td>~12 cycles on Cortex-M</td><td>Fixed</td></tr>
-      <tr><td>Finishing the current instruction</td><td>1–30 cycles</td><td>Avoid long instructions in critical code</td></tr>
+      <tr><td>Finishing the current instruction</td><td>a few cycles</td><td>Fixed by the core</td></tr>
       <tr><td>Waiting for a higher or equal priority ISR</td><td><strong>unbounded</strong></td><td>You — keep handlers short</td></tr>
       <tr><td>Waiting for a critical section</td><td><strong>unbounded</strong></td><td>You — keep them shorter still</td></tr>
     </tbody>
@@ -335,6 +335,7 @@ void uart0_handler(void)
 {
     isr_entries++;
 
+    UART0-&gt;ICR = ICR_RXIC;    /* acknowledge first, then drain */
     while ((UART0-&gt;FR &amp; FR_RXFE) == 0) {          /* drain the FIFO */
         uint8_t byte = (uint8_t)(UART0-&gt;DR &amp; 0xFFu);
 
@@ -346,8 +347,6 @@ void uart0_handler(void)
             rx_head = next;                        /* publish after the data */
         }
     }
-
-    UART0-&gt;ICR = ICR_RXIC;    /* acknowledge, or we re-enter forever */
 }
 
 /* ---------- consumer side ---------- */
@@ -400,8 +399,7 @@ static void systick_init(uint32_t reload)
 
 static void uart_irq_init(void)
 {
-    UART0-&gt;IM  = IM_RXIM;       /* interrupt when a byte arrives */
-    UART0-&gt;ICR = 0x7FFu;        /* clear anything pending */
+    UART0-&gt;IM  = IM_RXIM;               /* interrupt when a byte arrives */
     NVIC_ISER0 = (1u &lt;&lt; UART0_IRQ);
 }
 
@@ -409,7 +407,7 @@ int main(void)
 {
     UART0-&gt;CTL = 0;
     UART0-&gt;IBRD = 10; UART0-&gt;FBRD = 54;
-    UART0-&gt;LCRH = (3u &lt;&lt; 5) | (1u &lt;&lt; 4);
+    UART0-&gt;LCRH = (3u &lt;&lt; 5);   /* 8 bits, FIFO off: one interrupt per byte */
     UART0-&gt;CTL = 1u | (1u &lt;&lt; 8) | (1u &lt;&lt; 9);
 
     puts_raw("\n=== interrupts ===\n");
@@ -444,7 +442,8 @@ int main(void)
             puts_raw("' at tick "); put_uint(tick_count); puts_raw("\n");
         }
 
-        if (tick_count % 5000 == 0 &amp;&amp; tick_count &gt; 0) {
+        uint32_t now = tick_count;          /* one read, two tests */
+        if (now % 5000 == 0 &amp;&amp; now &gt; 0) {
             puts_raw("  ... 5000 ticks, loop still running\n");
             while (tick_count % 5000 == 0) { }   /* print once */
         }
@@ -492,7 +491,7 @@ qemu-system-arm -M lm3s6965evb -nographic -kernel firmware.elf</code></pre>
 
   <h3>Forget to acknowledge</h3>
 
-  <p>Comment out <code>UART0-&gt;ICR = ICR_RXIC;</code> and rerun. The moment a byte arrives, the system appears to freeze: the peripheral still asserts the request, so the handler returns and is immediately re-entered, forever. The main loop never runs again.</p>
+  <p>Reduce <code>uart0_handler</code> to <code>isr_entries++;</code> and rerun. (Removing only the <code>ICR</code> line is not enough on this UART: reading the byte from <code>DR</code> also clears the receive request.) The moment a byte arrives, the system appears to freeze: the peripheral still asserts the request, so the handler returns and is immediately re-entered, forever. The main loop never runs again.</p>
 
   <p>This is the most common interrupt bug and the symptom — a hang with no crash — gives no clue. Set a watchpoint on <code>isr_entries</code> in GDB and you will see it climbing at millions per second.</p>
 
@@ -521,10 +520,10 @@ exit_critical(s);</code></pre>
 
   <h3>Overflow the ring buffer</h3>
 
-<pre><code>printf 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaq' \
+<pre><code>( head -c 2000 /dev/zero | tr '\0' a; sleep 1; printf q ) \
     | qemu-system-arm -M lm3s6965evb -nographic -kernel firmware.elf</code></pre>
 
-  <p><code>rx_dropped</code> becomes non-zero. The buffer is 64 bytes and the main loop consumed slowly, so the ISR had to discard. Dropping is a deliberate choice — the alternatives are blocking in the ISR, which is never acceptable, or an unbounded buffer, which is not available. Choosing and reporting the drop is the correct design; silently overwriting is not.</p>
+  <p><code>rx_dropped</code> becomes non-zero. The <code>q</code> comes a second later, because sent at once it could be dropped too and the program would never end. The buffer is 64 bytes and the main loop consumed slowly, so the ISR had to discard. Dropping is a deliberate choice — the alternatives are blocking in the ISR, which is never acceptable, or an unbounded buffer, which is not available. Choosing and reporting the drop is the correct design; silently overwriting is not.</p>
 </section>
 
 <section>

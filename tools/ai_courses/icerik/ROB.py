@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 ICERIK = dict(
-    excerpt=('Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 23: Robotik ve Robot Görüsü dersinin tanıtımı; kinematik, '
-             'denetim, konum kestirimi, SLAM, yol planlama, kısa tarihçe, komşu dersler, örtüşme ve ayrışma noktaları.'),
+    excerpt='Bölüm 23 sunumu, Robotik ve Robot Görüsü: kinematik, denetim, konum kestirimi, SLAM, yol planlama, tarihçe ve komşu dersler.',
     gundem=['Kinematik', 'Denetim', 'Konum kestirimi', 'Robot görüsü', 'Yol planlama', 'Komşu dersler'],
     tanim=('Robotik, fiziksel dünyayı algılayıp onda <b>hareket eden makineleri</b> tasarlamayı ve denetlemeyi inceler. '
            'Ders algılama, konum kestirimi, planlama ve denetimi gürültülü ölçümler ve gerçek zaman kısıtı altında '

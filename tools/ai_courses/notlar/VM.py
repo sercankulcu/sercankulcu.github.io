@@ -1,8 +1,6 @@
 # -*- coding: utf-8 -*-
 NOT = dict(
-    excerpt=('Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 25 ders notu: Veri Madenciliği dersinin sorusu ve temel kavramları; '
-             'Apriori ile destek, güven ve kaldıraç, k-ortalamalar kümelemesi, ön işleme ve aykırı değer; çözümlü örnekler, '
-             'komşu derslerle örtüşme ve ayrışma.'),
+    excerpt='Bölüm 25 ders notu, Veri Madenciliği: Apriori ile destek, güven ve kaldıraç, k-ortalamalar kümelemesi, ön işleme ve aykırı değer, çözümlü örnekler.',
     lead=('Bir market, bir yılın kasa fişlerini saklıyor ve kimsenin sormadığı bir soruyu soruyor: hangi ürünler sepete birlikte '
           'giriyor? Önceden bir hipotez yok; cevap verinin içinde, yalnızca bulunmayı bekliyor. Veri madenciliği bu tür '
           'keşfin dersidir: sık görülen ürün kümelerini saymak, benzer kayıtları gruplamak, çoğunluğa benzemeyenleri '
@@ -43,7 +41,7 @@ NOT = dict(
              'sayısı</span>. Kural <span class="m">X → Y</span> için: <span class="m">güven = destek(X ∪ Y) / destek(X)</span>, '
              'yani X\'i alanların kaçta kaçı Y\'yi de alıyor. <span class="m">kaldıraç = güven / destek(Y)</span>: '
              'birlikteliğin, bağımsızlık durumuna göre kaç kat sık olduğu. Kaldıraç 1\'e yakınsa X ile Y arasında bir ilişki '
-             'yoktur; 1\'den küçükse ürünler birbirini dışlar.</p>'),
+             'yoktur; 1\'den küçükse ürünler birlikte beklenenden seyrek görülür.</p>'),
             'Kaba kuvvetle her öğe kümesini saymak olanaksızdır: <span class="m">m</span> öğeden '
             '<span class="m">2<sup>m</sup> − 1</span> boş olmayan küme türer. <strong>Apriori</strong> bunu tek bir '
             'gözlemle budar: <em>sık bir kümenin her alt kümesi de sıktır</em>. Öyleyse bir kümenin bir alt kümesi seyrekse '

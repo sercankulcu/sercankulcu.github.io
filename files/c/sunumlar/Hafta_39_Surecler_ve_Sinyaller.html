@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Hafta 39: Süreçler, Sinyaller ve Alt Düzey G/Ç"
 permalink: /files/c/sunumlar/Hafta_39_Surecler_ve_Sinyaller.html
-excerpt: "C ile Programlama dersi Hafta 39 sunumu: dosya tanımlayıcıları, fork ve exec, çocuk süreci bekleme ve zombiler, sinyaller ve sinyal-güvenli fonksiyonlar, borular ve yönlendirme."
+excerpt: "C ile Programlama dersi Hafta 39 sunumu: dosya tanımlayıcıları, fork ve exec, çocuk süreci bekleme ve zombiler, sinyaller ve sinyal-güvenli fonksiyonlar."
 lang: tr
 hreflang:
   tr: /files/c/sunumlar/Hafta_39_Surecler_ve_Sinyaller.html
@@ -153,7 +153,7 @@ close(fd);</pre>
                 <tr><td>Tamponlu</td><td>Tamponsuz: her çağrı bir sistem çağrısı</td></tr>
                 <tr><td>Her C gerçekleştirimine taşınabilir</td><td>Yalnızca POSIX</td></tr>
                 <tr><td>Biçimli G/Ç</td><td>Yalnızca bayt</td></tr>
-                <tr><td><code>exec</code> sonrasında yaşamaz</td><td><code>fork</code> ve <code>exec</code> boyunca miras alınır</td></tr>
+                <tr><td><code>exec</code> sonrasında yaşamaz</td><td><code>fork</code> ile, <code>FD_CLOEXEC</code> ayarlı değilse <code>exec</code> ile de miras alınır</td></tr>
               </tbody>
             </table>
           </div>
@@ -184,7 +184,7 @@ close(fd);</pre>
 }</pre>
             <ul class="ds-deck__small c39-gap c39-cols">
               <li><code>read</code> ve <code>write</code> istenenden <strong>azını</strong> aktarabilir.</li>
-              <li>Kısa okuma dosya sonunda, boruda ya da sokette olağandır; kısa yazma boru dolduğunda olağandır.</li>
+              <li>Kısa okuma dosya sonunda, boruda ya da sokette olağandır; kısa yazma ise engellemesiz bir boruda ya da bir sinyal çağrıyı kestiğinde görülebilir.</li>
               <li>Tam miktarı varsayan kod <strong>sessizce veri kaybeder</strong>.</li>
               <li>Toplam karşılanana ya da bir hata oluşana kadar döngü kurulur.</li>
               <li><code>EINTR</code> (sinyalle kesilme) hata değildir: işlem yeniden denenir.</li>
@@ -211,7 +211,7 @@ pid_t pid = fork();
 }</pre>
             <ul class="ds-deck__small">
               <li><code>fork</code> çağıran süreci <strong>çoğaltır</strong>. İki süreç de aynı noktadan, aynı bellek içeriği, aynı açık tanımlayıcılar ve aynı değişken değerleriyle devam eder.</li>
-              <li>İkisini ayıran tek şey <strong>dönüş değeridir</strong>: çocukta 0, ebeveynde çocuğun süreç kimliği (pid), başarısızlıkta negatif.</li>
+              <li>Program ikisini <strong>dönüş değerinden</strong> ayırt eder: çocukta 0, ebeveynde çocuğun süreç kimliği (pid), başarısızlıkta negatif.</li>
               <li>Bellek <strong>tembel</strong> kopyalanır: sayfalar, süreçlerden biri yazana kadar paylaşılır. Bu yüzden <code>fork</code> ucuzdur.</li>
             </ul>
           </div>
@@ -347,9 +347,9 @@ sigaction(SIGINT, &amp;sa, NULL);</pre>
             <ul class="ds-deck__small c39-gap c39-cols">
               <li><code>signal</code> yerine <code>sigaction</code> kullanılır: eski arayüzün davranışı sistemden sisteme değişir.</li>
               <li><code>sa_mask</code>: işleyici çalışırken engellenecek sinyaller.</li>
-              <li><code>SA_RESTART</code>: sinyalin kestiği sistem çağrıları yeniden başlatılır.</li>
+              <li><code>SA_RESTART</code>: sinyalin kestiği sistem çağrılarının çoğu yeniden başlatılır; <code>nanosleep</code>, <code>poll</code> ve <code>select</code> başlatılmaz.</li>
               <li><code>volatile</code>: döngü bayrağı gerçekten yeniden okur (38. haftadaki ilk meşru kullanım).</li>
-              <li><code>sig_atomic_t</code>: bir sinyale göre atomik okunup yazılması garanti edilen tek tür.</li>
+              <li><code>sig_atomic_t</code>: bir sinyale göre atomik okunup yazılması garanti edilen bir tamsayı türü.</li>
             </ul>
           </div>
         </section>
@@ -360,7 +360,7 @@ sigaction(SIGINT, &amp;sa, NULL);</pre>
           <ul>
             <li>İşleyici programı <strong>her yerde</strong> kesebilir; <code>malloc</code> kendi veri yapılarını güncellerken bile. İşleyiciden <code>malloc</code> çağırmak o anda heap'i bozar.</li>
             <li>Aynısı kendi kilitleri ve tamponları olan <code>printf</code> için geçerlidir.</li>
-            <li>Yalnızca standardın <strong>sinyal-güvenli</strong> (async-signal-safe) saydığı fonksiyonlar çağrılabilir: <code>write</code>, <code>_exit</code>, <code>signal</code>, <code>kill</code> ve birkaç düzine daha. <code>printf</code>, <code>malloc</code>, <code>free</code> bunlardan değildir.</li>
+            <li>Yalnızca POSIX'in <strong>sinyal-güvenli</strong> (async-signal-safe) saydığı fonksiyonlar çağrılabilir: <code>write</code>, <code>_exit</code>, <code>signal</code>, <code>kill</code> ve yüzden fazla fonksiyon daha. <code>printf</code>, <code>malloc</code>, <code>free</code> bunlardan değildir.</li>
           </ul>
           <p class="c39-lbl c39-gap">Uygulamadaki yöntem: bayrak koy ve dön</p>
 <pre><span class="kw">static</span> <span class="kw">volatile</span> sig_atomic_t should_stop = 0;
@@ -597,7 +597,7 @@ waitpid(second, &amp;s2, 0);</pre>
 minishell.c:139:5: <span class="c39-e">error</span>: call to undeclared function 'sigemptyset'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]
 minishell.c:140:19: <span class="c39-e">error</span>: use of undeclared identifier 'SA_RESTART'
 minishell.c:141:9: <span class="c39-e">error</span>: call to undeclared function 'sigaction'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]
-minishell.c:196:9: <span class="c39-e">error</span>: call to undeclared function 'nanosleep'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]
+minishell.c:206:9: <span class="c39-e">error</span>: call to undeclared function 'nanosleep'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]
 5 errors generated.</pre>
           <ul class="ds-deck__small c39-gap">
             <li><code>-std=c17</code> katı standart C ister; başlıklar POSIX bildirimlerini <strong>gizler</strong>. <code>struct sigaction</code> eksik tür olarak kalır.</li>
@@ -679,7 +679,7 @@ waitpid(second, &amp;s2, 0);</pre>
             <summary>Cevapları göster</summary>
             <ol>
               <li><code>write</code>, <code>_exit</code> ve <code>kill</code> sinyal-güvenlidir. <code>printf</code>, <code>malloc</code> ve <code>free</code> değildir: işleyici onları iç durumları tutarsızken kesmiş olabilir.</li>
-              <li><code>volatile</code>: döngü bayrağı her turda bellekten yeniden okur. <code>sig_atomic_t</code>: bir sinyale göre atomik okunup yazılması garanti edilen tek türdür.</li>
+              <li><code>volatile</code>: döngü bayrağı her turda bellekten yeniden okur. <code>sig_atomic_t</code>: bir sinyale göre atomik okunup yazılması garanti edilen bir tamsayı türüdür.</li>
               <li>Çocuk ebeveynin tamponlu çıktısının ve <code>atexit</code> işleyicilerinin kopyasını taşır; <code>exit</code> bunları ikinci kez boşaltır ve çalıştırır. <code>_exit</code> hemen sonlanır.</li>
               <li>Sonlanmış ama çıkış durumu toplanmamış çocuk. Her çocuk için <code>waitpid</code>, bir <code>SIGCHLD</code> işleyicisinde toplama ya da <code>SIGCHLD</code>'yi <code>SIG_IGN</code> yapmak.</li>
             </ol>

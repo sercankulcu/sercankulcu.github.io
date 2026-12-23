@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 ICERIK = dict(
-    excerpt=('Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 20: Tıbbi Görüntü İşleme dersinin tanıtımı; görüntüleme yöntemleri, '
-             'DICOM, bölütleme, çakıştırma, tanı desteği, kısa tarihçe, komşu dersler, örtüşme ve ayrışma noktaları.'),
+    excerpt='Bölüm 20 sunumu, Tıbbi Görüntü İşleme: görüntüleme yöntemleri, DICOM, bölütleme, çakıştırma, tanı desteği, tarihçe ve komşu dersler.',
     gundem=['Görüntüleme türleri', 'DICOM ve 3B hacim', 'Bölütleme', 'Çakıştırma', 'Tanı desteği', 'Komşu dersler'],
     tanim=('Tıbbi görüntü işleme, röntgen, BT, MR ve ultrason görüntülerini <b>tanı ve tedaviye</b> yardım edecek biçimde '
            'iyileştirir, bölütler, ölçer ve karşılaştırır. Görüntü işleme ve bilgisayarlı görü yöntemlerini, az veri, '
@@ -54,7 +53,7 @@ ICERIK = dict(
     yanilgilar=[
         ('YZ yakında radyoloğun yerini alacak.', 'Sistemler dar görevlerde destek verir; tanı, bağlam ve sorumluluk hekimde kalır.'),
         ('Yüksek doğruluk klinikte başarı demektir.', 'Az görülen hastalıkta duyarlılık ve özgüllük önemlidir; başka hastanede başarım düşebilir.'),
-        ('Tıbbi görüntü sıradan bir fotoğraftır.', 'BT ve MR çoğu zaman 3B\'dir, piksel değerleri fiziksel anlam taşır (Hounsfield birimi).'),
+        ('Tıbbi görüntü sıradan bir fotoğraftır.', 'BT ve MR çoğu zaman 3B\'dir; BT değerleri fiziksel bir ölçümdür (Hounsfield birimi).'),
         ('Çok veri toplamak kolaydır.', 'Etiket uzman zamanı ister ve veri gizlilik yasalarıyla korunur.'),
     ],
     meslekler=['Tıbbi görüntüleme mühendisi', 'Biyomedikal yazılım geliştiricisi', 'Klinik YZ araştırmacısı', 'Medikal cihaz düzenleme uzmanı'],

@@ -112,6 +112,6 @@ DEMO = {
   });
   ciz();
 ''',
-    'not': ('Parallel programming teaches splitting work into <b>independent pieces</b>: the sum of n numbers finishes in log n steps. '
+    'not': ('Parallel programming teaches splitting work into <b>independent pieces</b>: with enough threads, the sum of n numbers finishes in log n steps. '
             'But even a small serial part sets a ceiling on the speedup.'),
 }

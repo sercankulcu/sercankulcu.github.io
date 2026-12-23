@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Week 37 — Portability and the Machine Model"
 permalink: /files/c/Week_37_Portability_and_Machine_Model.html
-excerpt: "Fixed-width types in stdint.h, endianness and byte-order conversion, alignment with _Alignas and _Alignof, platform differences, UTF-8, and a portable binary record format."
+excerpt: "Programming with C, Week 37 lecture notes: data models, fixed-width types, byte order, alignment, UTF-8."
 lang: en
 hreflang:
   tr: /files/c/Hafta_37_Tasinabilirlik.html
@@ -68,10 +68,10 @@ course:
     <tbody>
       <tr><td><code>sizeof(char)</code></td><td>Exactly 1</td><td>Never</td></tr>
       <tr><td><code>CHAR_BIT</code></td><td>At least 8</td><td>8 everywhere you will meet</td></tr>
-      <tr><td><code>sizeof(int)</code></td><td>At least 2</td><td>2 on small embedded, 4 elsewhere</td></tr>
-      <tr><td><code>sizeof(long)</code></td><td>At least 4</td><td><strong>4 on Windows, 8 on Linux and macOS</strong></td></tr>
+      <tr><td><code>sizeof(int)</code></td><td>At least 16 bits</td><td>2 on small embedded, 4 elsewhere</td></tr>
+      <tr><td><code>sizeof(long)</code></td><td>At least 32 bits</td><td><strong>4 on Windows, 8 on Linux and macOS</strong></td></tr>
       <tr><td><code>sizeof(void *)</code></td><td>Nothing</td><td>4 or 8; unrelated to <code>sizeof(int)</code></td></tr>
-      <tr><td>Signedness of plain <code>char</code></td><td>Nothing</td><td>Signed on x86, unsigned on ARM</td></tr>
+      <tr><td>Signedness of plain <code>char</code></td><td>Nothing</td><td>Signed on x86, unsigned on ARM Linux</td></tr>
       <tr><td>Byte order</td><td>Nothing</td><td>Little-endian on x86 and ARM; big-endian in network protocols</td></tr>
       <tr><td>Structure padding</td><td>Nothing</td><td>Depends on compiler and target</td></tr>
     </tbody>
@@ -223,7 +223,7 @@ memcpy(&amp;good, buffer + 1, sizeof good);      /* correct everywhere */</code>
 <pre><code>const char *s = "türkçe";
 strlen(s)          /* 8 BYTES, not 6 characters */</code></pre>
 
-  <p>To count characters, count the bytes that are not continuation bytes. A continuation byte has its top two bits set to <code>10</code>:</p>
+  <p>To count characters (more exactly, code points), count the bytes that are not continuation bytes. A continuation byte has its top two bits set to <code>10</code>:</p>
 
 <pre><code>static size_t utf8_length(const char *s)
 {
@@ -459,7 +459,7 @@ int main(void)
 
   <h3>Why the wire format is built this way</h3>
 
-  <p><strong>A magic number.</strong> Four bytes that identify the format, so a wrong file is rejected instead of misread. Every real binary format has one.</p>
+  <p><strong>A magic number.</strong> Four bytes that identify the format, so a wrong file is rejected instead of misread. Most binary file formats have one.</p>
 
   <p><strong>A version field.</strong> Checked, not assumed. Without it, a version 2 file read by a version 1 program silently produces wrong values. With it, the program refuses and says why.</p>
 
@@ -469,8 +469,7 @@ int main(void)
 
   <h3>Prove the endianness handling</h3>
 
-<pre><code>./portable | grep -A1 'first 20 bytes'
-xxd -l 20 record.bin           # for comparison with a raw struct dump</code></pre>
+<pre><code>./portable | grep -A1 'first 20 bytes'</code></pre>
 
   <p>If you have access to a big-endian environment — QEMU can emulate one, which weeks 49 onward use anyway — run the same program there. The debug output for byte order changes; the twenty bytes of wire format do not. That is the whole objective.</p>
 
@@ -499,9 +498,9 @@ xxd -l 20 record.bin           # for comparison with a raw struct dump</code></p
       <tr><td>Forgetting <code>htonl</code> on a socket</td><td>Works between identical machines only</td><td>Convert at every boundary.</td></tr>
       <tr><td><code>*(uint32_t *)(buf + 1)</code></td><td>Unaligned access and aliasing violation</td><td><code>memcpy</code>.</td></tr>
       <tr><td><code>%ld</code> for an <code>int64_t</code></td><td>Format mismatch on some platforms</td><td><code>PRId64</code> from <code>&lt;inttypes.h&gt;</code>.</td></tr>
-      <tr><td>Storing a byte value in plain <code>char</code></td><td>Signed on x86, unsigned on ARM</td><td><code>uint8_t</code>.</td></tr>
+      <tr><td>Storing a byte value in plain <code>char</code></td><td>Signed on x86, unsigned on ARM Linux</td><td><code>uint8_t</code>.</td></tr>
       <tr><td><code>strlen</code> as a character count</td><td>Wrong for any non-ASCII text</td><td>Count non-continuation bytes.</td></tr>
-      <tr><td>Truncating UTF-8 at a byte boundary</td><td>Invalid sequence; broken display</td><td>Back off to a lead byte.</td></tr>
+      <tr><td>Truncating UTF-8 at an arbitrary byte</td><td>Invalid sequence; broken display</td><td>Back off to a lead byte.</td></tr>
       <tr><td>No magic or version in a binary format</td><td>Wrong files silently misread</td><td>Both, and check both.</td></tr>
     </tbody>
   </table>

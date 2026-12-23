@@ -137,7 +137,7 @@ ptrdiff_t gap = end - start;     /* 3, not 12 */</code></pre>
     printf("%d ", *q);
 }</code></pre>
 
-  <p>Any two pointers may be compared with <code>==</code> and <code>!=</code>, including against <code>NULL</code>.</p>
+  <p>Any two pointers of compatible type may be compared with <code>==</code> and <code>!=</code>, including against <code>NULL</code>.</p>
 </section>
 
 <section>
@@ -187,7 +187,7 @@ for (const int *q = values; q &lt; values + n; q++) {
     </tbody>
   </table>
 
-  <p>That last row needs qualifying. On 1980s compilers, pointer walking really was faster because address computation was expensive. Modern compilers apply strength reduction and produce identical machine code for both. You can verify this yourself with the <code>-S</code> technique from week 2, and the worked example below does exactly that.</p>
+  <p>That last row needs qualifying. On 1980s compilers, pointer walking really was faster because address computation was expensive. Modern compilers produce equivalent machine code for both: one load and one add per element. You can verify this yourself with the <code>-S</code> technique from week 2, and the worked example below does exactly that.</p>
 
   <p><strong>Prefer index style by default</strong>, and use pointer style where it genuinely reads better — walking a string to its terminator, or advancing through a buffer whose remaining length you track separately.</p>
 </section>
@@ -250,7 +250,7 @@ static long sum_indexed(const int *values, size_t n)
     return total;
 }
 
-/* Pointer style: identical machine code on any modern compiler. */
+/* Pointer style: equivalent machine code on a modern compiler. */
 static long sum_pointer(const int *values, size_t n)
 {
     long total = 0;
@@ -361,15 +361,16 @@ int main(void)
 <pre><code>gcc -std=c17 -Wall -Wextra -g -fsanitize=address -o ptrmath ptrmath.c
 ./ptrmath</code></pre>
 
-  <h3>Prove that index and pointer style compile the same</h3>
+  <h3>Check that index and pointer style compile to equivalent code</h3>
 
   <p>Do not take the claim on trust. Generate the assembly at <code>-O2</code> and compare the two functions:</p>
 
-<pre><code>gcc -std=c17 -O2 -S ptrmath.c -o ptrmath.s
+<pre><code>sed 's/^static long sum_/long sum_/' ptrmath.c &gt; ptrmath_ext.c
+gcc -std=c17 -O2 -S ptrmath_ext.c -o ptrmath.s
 sed -n '/sum_indexed:/,/ret/p' ptrmath.s
 sed -n '/sum_pointer:/,/ret/p' ptrmath.s</code></pre>
 
-  <p>On x86-64 with GCC the two bodies are typically instruction-for-instruction identical. The compiler recognizes both as the same loop and emits the same code. Choose the one that reads better, and let week 34 handle the cases where the generated code really does matter.</p>
+  <p>On x86-64 with GCC the two bodies are often identical. Clang keeps scaled addressing in the index loop and a moving pointer in the other, but the work per element is the same. Choose the one that reads better, and let week 34 handle the cases where the generated code really does matter.</p>
 
   <h3>Break a rule on purpose</h3>
 
@@ -398,7 +399,7 @@ READ of size 4 at 0x7ffd... 'values' (line 66)</code></pre>
       <tr><td>Comparing pointers into different arrays with <code>&lt;</code></td><td>Undefined behavior</td><td>Only <code>==</code> and <code>!=</code> are meaningful across objects.</td></tr>
       <tr><td><code>int *a[5]</code> when you meant <code>int (*a)[5]</code></td><td>An array of pointers, not a pointer to an array</td><td>Parenthesize; see week 16's reading rule.</td></tr>
       <tr><td>Losing the original pointer by incrementing it</td><td>Cannot free or restart</td><td>Walk a copy, keep the original.</td></tr>
-      <tr><td>Believing pointer style is faster</td><td>Less readable code, identical output</td><td>Compare the assembly and stop worrying.</td></tr>
+      <tr><td>Believing pointer style is faster</td><td>Less readable code, no gain in speed</td><td>Compare the assembly and stop worrying.</td></tr>
     </tbody>
   </table>
 </section>
@@ -428,7 +429,7 @@ READ of size 4 at 0x7ffd... 'values' (line 66)</code></pre>
 
   <details>
     <summary>Is pointer-style traversal faster than index-style?</summary>
-    <p>Not on any compiler released in the last twenty-five years. Strength reduction turns the indexed form into the same address arithmetic, and the generated assembly is typically identical — which you can confirm with <code>gcc -O2 -S</code>. Choose on readability: index style by default, pointer style for strings and buffers where there is no count to index against.</p>
+    <p>Not on any compiler released in the last twenty-five years. The compiler produces a loop that does the same work per element for both forms, which you can confirm with <code>gcc -O2 -S</code>. Choose on readability: index style by default, pointer style for strings and buffers where there is no count to index against.</p>
   </details>
 </section>
 

@@ -1,8 +1,6 @@
 # -*- coding: utf-8 -*-
 NOT = dict(
-    excerpt=('Guide to AI and Data Courses, Chapter 26 lecture notes: the central question and core concepts of Data Science; '
-             'tidy and missing data, exploratory analysis and visualization, A/B testing and inference; worked examples, and '
-             'how the course overlaps with and differs from its neighbors.'),
+    excerpt='Chapter 26 lecture notes, Data Science: tidy and missing data, exploratory analysis and visualization, A/B testing and inference, with worked examples.',
     lead=('A retail chain wants to know whether the new checkout screen in its mobile app increases sales. It has a table '
           'of users in which some cells are empty, some values are impossible, and the figures for the two screens are '
           'close together. Data science is the course that takes a question like this from raw data to a decision: '

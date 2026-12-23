@@ -100,7 +100,7 @@ Türler: **alt** (A, B'nin alt alanıdır), **temel** (A, B'yi temel alır), **y
 | Açıklanabilir Yapay Zekâ ve Yapay Zekâ Etiği | yontem | Veri Bilimi | veri yanlılığı, adalet ölçütleri |
 | Açıklanabilir Yapay Zekâ ve Yapay Zekâ Etiği | yontem | Siber Güvenlikte Yapay Zekâ | güvenilirlik, düşmanca örnekler |
 | Görüntü İşleme | temel | Sayısal Sinyal İşleme | iki boyutlu sinyal, evrişim, Fourier dönüşümü |
-| Bilgisayarlı Görü | temel | Görüntü İşleme | kenar, filtre, bölütleme |
+| Bilgisayarlı Görü | temel | Görüntü İşleme | kenar, süzgeç, bölütleme |
 | Bilgisayarlı Görü | yontem | Derin Öğrenme | evrişimli sinir ağları, görüntü dönüştürücüleri |
 | Bilgisayarlı Görü | yontem | Bilgisayar Grafiği | kamera modeli; grafik sahneden görüntü, görü görüntüden sahne |
 | Bilgisayarlı Görü | yontem | Örüntü Tanıma | nesne sınıflandırma |

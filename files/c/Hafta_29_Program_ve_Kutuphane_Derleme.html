@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Hafta 29 — Program ve Kütüphane Derlemek"
 permalink: /files/c/Hafta_29_Program_ve_Kutuphane_Derleme.html
-excerpt: "Dosya sayısı üçü geçince derleyici komutlarını elle yazmak pratik olmaktan çıkar. Bu hafta bu komutların yerini bir derleme sistemi alıyor, hafta 28'deki modül gerçek bir kütüphaneye dönüşüyor ve bağlayıcı, undefined reference hatasının nedenini anlamaya yetecek ayrıntıda inceleniyor."
+excerpt: "C ile Programlama dersi Hafta 29 ders notu: Makefile ve CMake, uyarı profilleri, ar ile statik ve paylaşımlı kütüphaneler, bağlama sırası."
 lang: tr
 hreflang:
   tr: /files/c/Hafta_29_Program_ve_Kutuphane_Derleme.html
@@ -63,7 +63,7 @@ course:
 <section>
   <h2><span class="c-wk-num">1</span>Make</h2>
 
-  <p>Makefile bir kurallar kümesidir. Her kural bir hedeften, hedefin bağlı olduğu önkoşullardan ve hedefi yeniden üreten komutlardan oluşur. Make bir hedefi yalnızca önkoşullarından biri hedeften daha yeniyse yeniden üretir.</p>
+  <p>Makefile bir kurallar kümesidir. Her kural bir hedeften, hedefin bağlı olduğu önkoşullardan ve hedefi yeniden üreten komutlardan oluşur. Make bir hedefi yalnızca hedef yoksa ya da önkoşullarından biri hedeften daha yeniyse üretir.</p>
 
 <pre><code>target: prerequisites
 &lt;TAB&gt;command</code></pre>
@@ -179,8 +179,8 @@ target_link_libraries(app PRIVATE intarray)
 
 option(ENABLE_ASAN "Build with AddressSanitizer" OFF)
 if(ENABLE_ASAN)
-    target_compile_options(app PRIVATE -fsanitize=address,undefined)
-    target_link_options(app    PRIVATE -fsanitize=address,undefined)
+    target_compile_options(intarray PUBLIC -fsanitize=address,undefined)
+    target_link_options(intarray PUBLIC -fsanitize=address,undefined)
 endif()</code></pre>
 
 <pre><code>cmake -S . -B build
@@ -212,9 +212,9 @@ ar rcs libintarray.a intarray.o          # r=insert c=create s=index
 gcc main.c -L. -lintarray -o app         # -L where, -l which
 ./app                                    # no runtime dependency</code></pre>
 
-  <p><code>-lintarray</code> seçeneği bağlayıcıya <code>libintarray.a</code> ya da <code>libintarray.so</code> dosyasını aratır; <code>lib</code> önekini ve uzantıyı bağlayıcı kendisi ekler. <code>-L.</code> ise geçerli dizini arama yoluna ekler.</p>
+  <p><code>-lintarray</code> seçeneği bağlayıcıya <code>libintarray.a</code> ya da <code>libintarray.so</code> dosyasını aratır; <code>lib</code> önekini ve uzantıyı bağlayıcı kendisi ekler. İki dosya da varsa bağlayıcı paylaşımlı kütüphaneyi seçer. <code>-L.</code> ise geçerli dizini arama yoluna ekler.</p>
 
-  <p>Ortaya çıkan çalıştırılabilir dosya kendi başına çalışır: kütüphanenin kodu dosyanın içindedir ve programı çalıştırmak için <code>.a</code> dosyasına artık gerek yoktur.</p>
+  <p>Kütüphanenin kodu artık çalıştırılabilir dosyanın içindedir ve programı çalıştırmak için <code>.a</code> dosyasına gerek yoktur. C kütüphanesinin kendisi ise <code>-static</code> ile bağlanmadıkça paylaşımlı kalır.</p>
 </section>
 
 <section>
@@ -226,7 +226,7 @@ gcc -shared intarray.o -o libintarray.so
 gcc main.c -L. -lintarray -o app
 LD_LIBRARY_PATH=. ./app                  # must be findable at run time</code></pre>
 
-  <p><code>-fPIC</code> (konumdan bağımsız kod) seçeneği gereklidir; çünkü paylaşımlı kütüphane herhangi bir adrese yüklenebilir, bu yüzden kodunda mutlak adres bulunmamalıdır. Bu seçenek verilmezse bağlama, yer değiştirme (relocation) hatasıyla başarısız olur.</p>
+  <p><code>-fPIC</code> (konumdan bağımsız kod) seçeneği gereklidir; çünkü paylaşımlı kütüphane herhangi bir adrese yüklenebilir, bu yüzden kodunda mutlak adres bulunmamalıdır. Bu seçenek verilmezse bağlama genellikle yer değiştirme (relocation) hatasıyla başarısız olur. Hatanın çıkıp çıkmaması koda ve derleyicinin varsayılan ayarlarına bağlıdır; bu yüzden seçeneği unutmamak için hataya güvenilmemelidir.</p>
 
   <p><code>LD_LIBRARY_PATH</code> değişkeni gereklidir; çünkü yükleyici kütüphaneyi derlemenin yapıldığı dizinde aramaz, standart dizinlerde arar. Bu yöntem geliştirme sırasında işi kolaylaştırır. Düzgün kurulum ve arama yolunun çalıştırılabilir dosyaya gömülmesi hafta 45'te ele alınacak.</p>
 
@@ -325,13 +325,14 @@ touch intarray.h &amp;&amp; make      # rebuilds BOTH: the .d files did their jo
 
 <pre><code>make clean &amp;&amp; make
 touch intarray.h &amp;&amp; make
-make: 'app' is up to date.</code></pre>
+make: Nothing to be done for 'all'.</code></pre>
 
   <p>Bu durumda Make başlık dosyasından habersizdir. Başlıktaki bir yapı değiştirilirse, kaynak dosyaların yapının düzenini farklı varsaydığı bir çalıştırılabilir dosya ortaya çıkar. Sorun bir derleme hatası olarak görünmez, bellek bozulması olarak ortaya çıkar. Bağımlılık üretiminin atlanmaması gerektiği bu yüzdendir.</p>
 
   <h3>Bağlama sırası hatasını yeniden oluşturun</h3>
 
-<pre><code>gcc -std=c17 main.c -L. -lintarray -o ok
+<pre><code>rm -f libintarray.so     # otherwise -lintarray would pick the shared library
+gcc -std=c17 main.c -L. -lintarray -o ok
 gcc -std=c17 -L. -lintarray main.c -o broken</code></pre>
 
 <pre><code>/usr/bin/ld: /tmp/ccXXXX.o: in function `main':
@@ -347,7 +348,7 @@ collect2: error: ld returned 1 exit status</code></pre>
 nm -u main.o
 nm -D libintarray.so | grep ' T '</code></pre>
 
-  <p>Çıktıda üç şeye bakın. Bütün <code>intarray_*</code> fonksiyonları <code>T</code> ile gösterilir, yani dışa açıktır. <code>grow</code> fonksiyonu <code>t</code> ile gösterilir; <code>static</code> olduğu için yereldir. <code>main.o</code> ise çağırdığı <code>intarray_*</code> fonksiyonlarını <code>U</code> olarak listeler; bağlayıcının bulması gereken semboller bunlardır.</p>
+  <p>Çıktıda üç şeye bakın. Bütün <code>intarray_*</code> fonksiyonları <code>T</code> ile gösterilir, yani dışa açıktır. <code>grow</code> fonksiyonu <code>t</code> ile gösterilir; <code>static</code> olduğu için yereldir. <code>main.o</code> ise çağırdığı <code>intarray_*</code> fonksiyonlarını ve <code>printf</code> gibi C kütüphanesi fonksiyonlarını <code>U</code> olarak listeler. İlk gruptakileri bu haftanın kütüphanesi, ötekileri C kütüphanesi sağlar.</p>
 
   <p>Sonra <code>grow</code> fonksiyonundan <code>static</code> sözcüğünü silin, yeniden derleyin ve <code>nm</code> komutunu yeniden çalıştırın. Sembol artık <code>T</code> olarak görünür; yani kütüphaneden dışa açılır ve <code>grow</code> adında bir fonksiyon tanımlayan başka bir çeviri birimiyle çakışır.</p>
 
@@ -357,7 +358,7 @@ nm -D libintarray.so | grep ' T '</code></pre>
 make clean &amp;&amp; make debug   &amp;&amp; ls -l app &amp;&amp; mv app app_debug
 make clean &amp;&amp; make asan    &amp;&amp; ls -l app</code></pre>
 
-  <p>Yayın derlemesi en küçük olanıdır ve doğrulamalar (assertion) koddan çıkarılmıştır. Hata ayıklama derlemesinde en iyileme yapılmaz; <code>CFLAGS</code> zaten <code>-g</code> içerdiği için üç derlemede de semboller bulunur. Sanitizer derlemesi, eklenen araçlandırma kodu yüzünden birkaç kat daha büyüktür. Üç yapılandırma adlandırılmış hedefler olarak tutulursa birinden ötekine tek bir sözcükle geçilir. Bu da araçlandırılmış derlemeyi ara sıra başvurulan bir şey olmaktan çıkarıp olağan bir adım hâline getirir.</p>
+  <p>Yayın derlemesinde doğrulamalar (assertion) koddan çıkarılmıştır ve makine kodu genellikle en küçüktür; ama <code>ls -l</code> hata ayıklama bilgisini de saydığı için kod boyutu <code>size app_release app_debug</code> ile karşılaştırılmalıdır. Hata ayıklama derlemesinde en iyileme yapılmaz; <code>CFLAGS</code> zaten <code>-g</code> içerdiği için üç derlemede de semboller bulunur. Sanitizer derlemesi, eklenen araçlandırma kodu yüzünden birkaç kat daha büyüktür. Yapılandırma değiştirilirken <code>make clean</code> çalıştırılmalıdır; Make seçenekleri değil zamanları karşılaştırdığı için, yoksa eski seçeneklerle derlenmiş nesne dosyalarını yeniden kullanır. Üç yapılandırma adlandırılmış hedefler olarak tutulursa birinden ötekine tek bir sözcükle geçilir. Bu da araçlandırılmış derlemeyi ara sıra başvurulan bir şey olmaktan çıkarıp olağan bir adım hâline getirir.</p>
 </section>
 
 <section>
@@ -368,7 +369,7 @@ make clean &amp;&amp; make asan    &amp;&amp; ls -l app</code></pre>
       <tr><td>Tarifte sekme yerine boşluk</td><td><code>missing separator</code></td><td>Gerçek bir sekme kullanın.</td></tr>
       <tr><td>Başlık bağımlılığı izlenmiyor</td><td>Bayat nesne dosyaları; tutarsız ikili dosya</td><td><code>-MMD -MP</code> ile <code>-include $(DEPS)</code>.</td></tr>
       <tr><td>Kütüphane, onu kullanan nesnelerden önce</td><td><code>undefined reference</code></td><td>Kütüphaneler en sona.</td></tr>
-      <tr><td><code>-fPIC</code> olmadan paylaşımlı kütüphane</td><td>Bağlama zamanında yer değiştirme hatası</td><td>Konumdan bağımsız derleyin.</td></tr>
+      <tr><td><code>-fPIC</code> olmadan paylaşımlı kütüphane</td><td>Çoğunlukla bağlama zamanında yer değiştirme hatası</td><td>Konumdan bağımsız derleyin.</td></tr>
       <tr><td>Paylaşımlı derlemeyi arama yolu vermeden çalıştırmak</td><td><code>cannot open shared object file</code></td><td><code>LD_LIBRARY_PATH</code> kullanın ya da kütüphaneyi kurun (hafta 45).</td></tr>
       <tr><td><code>.PHONY</code> yok</td><td><code>clean</code> adlı bir dosya hedefin çalışmasını engeller</td><td>Sahte hedefleri bildirin.</td></tr>
       <tr><td><code>:=</code> yerine özyinelemeli <code>=</code></td><td>Her kullanımda yeniden değerlendirilir; yavaştır ve beklenmedik sonuçlar verebilir</td><td><code>:=</code> tercih edin.</td></tr>
@@ -392,7 +393,7 @@ make clean &amp;&amp; make asan    &amp;&amp; ls -l app</code></pre>
 
   <details>
     <summary>Paylaşımlı kütüphane için <code>-fPIC</code> neden gereklidir?</summary>
-    <p>Paylaşımlı kütüphane her süreçte farklı bir adrese yüklenebilir; bu yüzden kodunda mutlak adres bulunamaz. Konumdan bağımsız kod, verilere ve fonksiyonlara program sayacına göre ya da bir dolaylı adresleme tablosu üzerinden erişir. Bu seçenek verilmezse bağlama, yer değiştirme hatasıyla başarısız olur.</p>
+    <p>Paylaşımlı kütüphane her süreçte farklı bir adrese yüklenebilir; bu yüzden kodunda mutlak adres bulunamaz. Konumdan bağımsız kod, verilere ve fonksiyonlara program sayacına göre ya da bir dolaylı adresleme tablosu üzerinden erişir. Bu seçenek verilmezse bağlama genellikle yer değiştirme hatasıyla başarısız olur.</p>
   </details>
 
   <details>

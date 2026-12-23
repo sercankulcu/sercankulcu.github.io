@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Hafta 54 — Gerçek Zamanlı İşletim Sistemleri"
 permalink: /files/c/Hafta_54_Gercek_Zamanli_Isletim_Sistemleri.html
-excerpt: "Superloop her şeyi tek bir sırayla çalıştırır, bu yüzden en yavaş görev öteki bütün görevlerin yanıt süresini belirler. RTOS ise her işe kendi yığınını verir ve hangi işin çalışacağına bir çizelgeleyici karar verir. Bu yöntem sorunu çözer, ama 41. haftadaki bütün eşzamanlılık tehlikelerini…"
+excerpt: "C ile Programlama dersi Hafta 54 ders notu: superloop'un sınırı, görevler ve kesmeli öncelik çizelgelemesi, kuyruklar, semaforlar ve mutex'ler."
 lang: tr
 hreflang:
   tr: /files/c/Hafta_54_Gercek_Zamanli_Isletim_Sistemleri.html
@@ -76,7 +76,7 @@ course:
 
   <p>Her şey tek bir sırayla ve tek bir öncelikle çalışır. Bu, programın davranışını kavramayı çok kolaylaştırır (yarış yoktur, görev başına yığın yoktur, çizelgeleyici yoktur). Küçük aygıtların çoğu için doğru tasarım budur.</p>
 
-  <p>Bu tasarımın sınırı yukarıdaki örnekte görülür. <code>read_sensors</code> 2 ms'de bir değil, 54 ms'de bir çalışır, çünkü döngüde ondan önce flash yazması vardır. Her görevin yanıt süresi öteki görevlerin sürelerinin toplamıdır ve tek bir yavaş fonksiyon bütün sistemi etkiler.</p>
+  <p>Bu tasarımın sınırı yukarıdaki örnekte görülür. <code>read_sensors</code> 10 ms'de bir değil, 54 ms'de bir çalışır, çünkü döngüde ondan önce flash yazması vardır. Her görevin yanıt süresi öteki görevlerin sürelerinin toplamıdır ve tek bir yavaş fonksiyon bütün sistemi etkiler.</p>
 
   <p>RTOS kullanmadan iki çözüm uygulanabilir. Birincisi, uzun işlemi her yinelemede denetimi geri veren bir durum makinesine bölmektir; bu, 47. haftadaki tekniğin bir mikrodenetleyicideki uygulamasıdır. İkincisi, işi bir kesmeye taşımaktır; bu da ancak iş kısaysa uygundur.</p>
 
@@ -125,7 +125,7 @@ vTaskStartScheduler();                          /* never returns */</code></pre>
   <table>
     <thead><tr><th>İlke</th><th>Davranış</th></tr></thead>
     <tbody>
-      <tr><td>Kesmeli öncelik</td><td>Hazır görevler arasında en yüksek öncelikli olan çalışır. Varsayılan davranış budur ve "gerçek zamanlı" denince kastedilen de budur.</td></tr>
+      <tr><td>Kesmeli öncelik</td><td>Hazır görevler arasında en yüksek öncelikli olan çalışır. FreeRTOS'ta varsayılan budur; son tarihler önemliyse genellikle bu seçilir.</td></tr>
       <tr><td>Döner sıralı (round robin)</td><td>Eşit öncelikli görevler zaman dilimlerini paylaşır.</td></tr>
       <tr><td>İşbirlikçi (cooperative)</td><td>Görev, denetimi kendisi bırakana kadar çalışır. Davranış öngörülebilirdir, ama tek bir hatalı görev bütün sistemi kilitler.</td></tr>
     </tbody>
@@ -264,12 +264,12 @@ int main(void)
 }</code></pre>
 
 <pre><code>in 2000 ticks:
-  sensor runs      : 37
-  control runs     : 37
-  log runs         : 37
+  sensor runs      : 38
+  control runs     : 38
+  log runs         : 38
   WORST sensor gap : 54 ticks  (wanted 10)</code></pre>
 
-  <p>İki yüz örnek istenmiş, ama otuz yedi örnek alınabilmiştir. En kötü durum aralığı 54 tiktir; bu, döngüdeki bütün görevlerin sürelerinin toplamıdır. Bunu hiçbir ince ayar düzeltemez, çünkü sorunun kaynağı yapının kendisidir.</p>
+  <p>İki yüz örnek istenmiş, ama otuz sekiz örnek alınabilmiştir. En kötü durum aralığı 54 tiktir; bu, döngüdeki bütün görevlerin sürelerinin toplamıdır. Bunu hiçbir ince ayar düzeltemez, çünkü sorunun kaynağı yapının kendisidir.</p>
 
   <h3>FreeRTOS ile</h3>
 
@@ -403,9 +403,9 @@ int main(void)
 
 <pre><code>=== FreeRTOS, same work ===
 in 2000 ticks:
-  sensor runs      : 199
-  control runs     : 199
-  log runs         : 38
+  sensor runs      : 201
+  control runs     : 201
+  log runs         : 40
   WORST sensor gap : 10 ticks  (wanted 10)</code></pre>
 
   <h3>Sayıların anlamı</h3>
@@ -413,15 +413,15 @@ in 2000 ticks:
   <table>
     <thead><tr><td></td><th>Superloop</th><th>RTOS</th></tr></thead>
     <tbody>
-      <tr><td>Sensör örnekleri</td><td>37</td><td><strong>199</strong></td></tr>
+      <tr><td>Sensör örnekleri</td><td>38</td><td><strong>201</strong></td></tr>
       <tr><td>En kötü sensör aralığı</td><td>54 tik</td><td><strong>10 tik</strong></td></tr>
-      <tr><td>Günlük yazmaları</td><td>37</td><td>38</td></tr>
+      <tr><td>Günlük yazmaları</td><td>40</td><td>38</td></tr>
       <tr><td>RAM ek yükü</td><td>0</td><td>~5,5 KB yığın ve çekirdek nesnesi</td></tr>
       <tr><td>Flash ek yükü</td><td>0</td><td>~13 KB</td></tr>
     </tbody>
   </table>
 
-  <p>Sensör artık son tarihini her seferinde tutturur. Günlük görevi de aynı miktarda iş yapar, yalnızca bunu boş kalan zamanlarda yapar. RTOS'un yararı budur, bedeli ise on iki ile on üç kilobayt kadar flash ve birkaç kilobayt RAM'dir. Bu örnekte ölçülen değerler şöyledir: <code>rtos.elf</code>'in <code>.text</code> bölümü yaklaşık 14 KB, superloop'unki ise 1 KB'tır. Derleme <code>-Os</code> ile, FreeRTOS V11.3.3 kullanılarak ve <code>configASSERT</code> ile yığın denetimi açıkken yapılmıştır. Dört görev yığını tek başına 16 KB'lık heap'in 4 KB'ını kaplar. QEMU altında rapor <code>free heap: 10880 bytes</code> gösterir; yani heap'in yaklaşık 5,5 KB'ı kullanımdadır. Denetimlerin kapalı olduğu bir derleme daha küçük olur.</p>
+  <p>Sensör artık son tarihini her seferinde tutturur. Günlük görevi boş kalan zamanlarda çalışır. Sayısını okurken dikkat edin: <code>busy_wait</code> geçen tikleri sayar, görevin kesildiği süre de buna girer. Gerçekten 50 ms işlemci süresi isteyen bir günlük yazması yaklaşık 28 kez biterdi, çünkü öteki görevler her 10 tikin 3'ünü kullanır. RTOS'un yararı budur, bedeli ise on iki ile on üç kilobayt kadar flash ve birkaç kilobayt RAM'dir. Bu örnekte ölçülen değerler şöyledir: <code>rtos.elf</code>'in <code>.text</code> bölümü yaklaşık 14 KB, superloop'unki ise 1 KB'tır. Derleme <code>-Os</code> ile, FreeRTOS V11.3.3 kullanılarak ve <code>configASSERT</code> ile yığın denetimi açıkken yapılmıştır. Dört görev yığını tek başına 16 KB'lık heap'in 4 KB'ını kaplar. QEMU altında rapor <code>free heap: 10880 bytes</code> gösterir; yani heap'in yaklaşık 5,5 KB'ı kullanımdadır. Denetimlerin kapalı olduğu bir derleme daha küçük olur.</p>
 
   <h3>QEMU altında derleme ve çalıştırma</h3>
 
@@ -447,7 +447,7 @@ qemu-system-arm -M lm3s6965evb -nographic -kernel rtos.elf</code></pre>
 
   <h3>Öncelik terslemesine yol açma</h3>
 
-  <p>Mutex bir ikili semaforla değiştirilir ve hiç bloklanmayan orta öncelikli bir görev eklenir:</p>
+  <p>Mutex bir ikili semaforla değiştirilir. Semaforun bir süre tutulması için <code>log_task</code>'ta <code>xSemaphoreGive(stats_mutex)</code> satırından hemen önce <code>busy_wait(3);</code> çağrılır. Sonra neredeyse hiç bloklanmayan orta öncelikli bir görev eklenir:</p>
 
 <pre><code>stats_mutex = xSemaphoreCreateBinary();          /* NO inheritance */
 xSemaphoreGive(stats_mutex);
@@ -459,7 +459,7 @@ static void greedy_task(void *arg)
 }
 xTaskCreate(greedy_task, "greedy", 256, NULL, PRIO_CONTROL, NULL);</code></pre>
 
-  <p>Sensör görevi artık düşük öncelikli günlük görevinin semaforu bırakmasını beklerken bloklanır. Orta öncelikli ve işlemciyi hiç bırakmayan görev de günlük görevinin çalışmasını engeller. Ancak kod yazıldığı hâliyle <code>sensor_task</code> semaforu 5 ms'lik bir zaman aşımıyla alır ve aralığı yalnızca alma başarılı olduğunda kaydeder. Bu yüzden bildirilen aralık 10 dolayında kalır. Aralığın 40'a ya da daha fazlasına çıktığını görmek için semaforun <code>portMAX_DELAY</code> ile alınması gerekir.</p>
+  <p>Sensör görevi artık düşük öncelikli günlük görevinin semaforu bırakmasını beklerken bloklanır. Orta öncelikli ve işlemciyi neredeyse hiç bırakmayan görev de günlük görevinin çalışmasını engeller. Ancak kod yazıldığı hâliyle <code>sensor_task</code> semaforu 5 ms'lik bir zaman aşımıyla alır ve aralığı yalnızca alma başarılı olduğunda kaydeder. Bu yüzden bildirilen aralık 10 dolayında kalır. Aralığın 30 dolayına çıktığını görmek için semaforun <code>portMAX_DELAY</code> ile alınması gerekir.</p>
 
   <p>Tek bir satır eski hâline getirildiğinde (<code>xSemaphoreCreateMutex()</code>) aralık 10'a döner. Öncelik kalıtımı, sensör beklerken günlük görevinin önceliğini yükseltir; görev de işini bitirip mutex'i hemen bırakır. Son tarihini tutturan bir sistemle tutturamayan bir sistem arasındaki fark tek bir fonksiyon çağrısıdır. Mutex ile semafor arasındaki ayrımı iyi bilmek bu yüzden gereklidir.</p>
 
@@ -479,14 +479,14 @@ xTaskCreate(greedy_task, "greedy", 256, NULL, PRIO_CONTROL, NULL);</code></pre>
     <thead><tr><th>Superloop</th><th>RTOS</th><th>Olay döngüsü</th></tr></thead>
     <tbody>
       <tr><td>Her şey kısa</td><td>Karışık son tarihler, birkaç uzun iş</td><td>Çok sayıda G/Ç kaynağı, tek çekirdek</td></tr>
-      <tr><td>Eşzamanlılık hatası oluşamaz</td><td>41. haftanın bütün tehlikeleri geri döner</td><td>Kilit yoktur; durum makineleri kullanılır</td></tr>
+      <tr><td>Görevler arasında yarış olmaz, yalnızca kesmelerle olabilir</td><td>41. haftanın bütün tehlikeleri geri döner</td><td>Kilit yoktur; durum makineleri kullanılır</td></tr>
       <tr><td>Ek yük yoktur</td><td>~10–15 KB ve görev başına bir yığın</td><td>Küçük</td></tr>
       <tr><td>Davranışı çözümlemek çok kolay</td><td>Öncelik çözümlemesi gerekir</td><td>Açık durum gerekir</td></tr>
       <tr><td>Çoğu küçük aygıt</td><td>Motor denetimi, protokol yığınları</td><td>Ağ sunucuları (47. hafta)</td></tr>
     </tbody>
   </table>
 
-  <p><strong>Tasarıma superloop ile başlanmalıdır.</strong> Gömülü ürünlerin çoğu superloop ile çıkar ve eşzamanlılık hatalarına kapalı olan tek tasarım budur. Superloop'un bir son tarihi kaçırdığı, bu haftaki ölçümde olduğu gibi gösterilebildiğinde RTOS'a geçilmelidir; daha önce geçilmemelidir.</p>
+  <p><strong>Tasarıma superloop ile başlanmalıdır.</strong> Gömülü ürünlerin çoğu superloop ile çıkar ve görevleri birbiriyle yarışamaz; yalnızca kesmelere dikkat etmek gerekir. Superloop'un bir son tarihi kaçırdığı, bu haftaki ölçümde olduğu gibi gösterilebildiğinde RTOS'a geçilmelidir; daha önce geçilmemelidir.</p>
 </section>
 
 <section>

@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Chapter 10.2: Device Control — Lecture Notes"
 permalink: /files/microprocessors/notes/Chapter_10_02_Device_Control_Lecture_Notes.html
-excerpt: "Lecture notes for Chapter 10.2 of Microprocessors: the I/O address space, the IN and OUT instructions, constant and DX port numbers, port-mapped and memory-mapped I/O, polling, interrupts, and DMA, the 8255 PPI control word and bit set/reset, waiting with INT 15h and software delays with LOOP, the emu8086 virtual devices (traffic lights, stepper motor, LED display, thermometer, printer, robot, test device), the unipolar stepper motor and ULN2003, and the 7-segment display with multiplexed scanning; with worked examples and code traces."
+excerpt: "Lecture notes for Chapter 10.2 of Microprocessors: the I/O address space, the IN and OUT instructions, constant and DX port numbers."
 lang: en
 seo_title: "Chapter 10.2: Device Control · Microprocessors Lecture Notes"
 og_image: https://sercankulcu.github.io/courses-pdfs/covers/mikroislemciler.jpg
@@ -374,9 +374,9 @@ ret</code></pre>
 
 <p>The simplest is <strong>polling</strong>: the processor reads the device's status register again and again in a loop, and as soon as the "ready" bit is 1 it leaves the loop and sends or receives the data. The emu8086 stepper motor is a good example, since bit 7 of the byte read from port 7 is 1 when the motor is ready.</p>
 
-<pre class="nt-code"><code>wait: in   al, 7          <span class="cm">; read status</span>
+<pre class="nt-code"><code>poll: in   al, 7          <span class="cm">; read status</span>
       test al, 10000000b  <span class="cm">; bit 7: ready?</span>
-      jz   wait           <span class="cm">; 0: read again</span></code></pre>
+      jz   poll           <span class="cm">; 0: read again</span></code></pre>
 
 <p><code>TEST</code> computes the logical AND of AL and the mask but stores the result nowhere; it only sets the flags. If bit 7 is zero, the result is zero and ZF = 1, so <code>JZ</code> jumps back to the top of the loop. If bit 7 is one, ZF = 0 and the loop ends. Just three instructions make a loop that spins until the device is ready.</p>
 
@@ -627,7 +627,7 @@ int 15h</code></pre>
 
 <p>The same calculation works for any duration: 1 second is 1,000,000 = 000F4240h, so CX = 000Fh and DX = 4240h; 0.2 second is 200,000 = 00030D40h, so CX = 0003h and DX = 0D40h. In the second example the hexadecimal value of DX begins with a letter, so the source code must write it as <code>0D40h</code>; without the leading 0 the assembler would treat it as a label name. The longest wait possible in one call is CX = DX = FFFFh, or 4,294,967,295 µs, which is about 71.6 minutes.</p>
 
-<p>After a successful wait the service returns CF = 0. In emu8086 it leaves AX untouched, but some real BIOSes write a status code into AH, so the program does not rely on AX after the call. On a real PC the service is timed by interrupts from the timer chip, so the wait does not depend on the processor's speed. emu8086 also uses this service for timed waits, applying the delay according to its own clock.</p>
+<p>After a successful wait the service returns CF = 0. In emu8086 it leaves AX untouched, but some real BIOSes write a status code into AH, so the program does not rely on AX after the call. The service exists on the AT and later PCs; the original PC and XT return CF = 1. The wait is measured in steps of about 976 µs and does not depend on the processor's speed. emu8086 also uses this service for timed waits, applying the delay according to its own clock.</p>
 
 <div class="nt-box nt-box--hata">
   <span class="nt-box__title">Common mistake</span>
@@ -839,9 +839,9 @@ mov bx, offset datcw
 mov si, 0
 mov cx, 0              <span class="cm">; round counter</span>
 next_step:
-wait: in   al, 7
+poll: in   al, 7
       test al, 10000000b
-      jz   wait
+      jz   poll
 mov al, [bx][si]
 out 7, al
 inc si
@@ -886,12 +886,12 @@ jmp next_step</code></pre>
     <tr><td>2</td><td><code>mov bx, offset datcw</code></td><td>00h</td><td>0102h</td><td>0000h</td><td>0000h</td><td>0</td><td>0</td><td>—</td><td>BX = 0102h: datcw (clockwise half step)</td></tr>
     <tr><td>3</td><td><code>mov si, 0</code></td><td>00h</td><td>0102h</td><td>0000h</td><td>0000h</td><td>0</td><td>0</td><td>—</td><td>SI = 0: position in the table</td></tr>
     <tr><td>4</td><td><code>mov cx, 0</code></td><td>00h</td><td>0102h</td><td>0000h</td><td>0000h</td><td>0</td><td>0</td><td>—</td><td>CX = 0: round counter</td></tr>
-    <tr><td>5</td><td><code>wait: in al, 7</code></td><td>00h</td><td>0102h</td><td>0000h</td><td>0000h</td><td>0</td><td>0</td><td>—</td><td>AL = 00h: bit 7 = 0, motor busy</td></tr>
+    <tr><td>5</td><td><code>poll: in al, 7</code></td><td>00h</td><td>0102h</td><td>0000h</td><td>0000h</td><td>0</td><td>0</td><td>—</td><td>AL = 00h: bit 7 = 0, motor busy</td></tr>
     <tr><td>6</td><td><code>test al, 10000000b</code></td><td>00h</td><td>0102h</td><td>0000h</td><td>0000h</td><td>1</td><td>0</td><td>—</td><td>00h AND 80h = 0: ZF = 1</td></tr>
-    <tr><td>7</td><td><code>jz wait</code></td><td>00h</td><td>0102h</td><td>0000h</td><td>0000h</td><td>1</td><td>0</td><td>—</td><td>ZF = 1: read again</td></tr>
-    <tr><td>8</td><td><code>wait: in al, 7</code></td><td>80h</td><td>0102h</td><td>0000h</td><td>0000h</td><td>1</td><td>0</td><td>—</td><td>AL = 80h: motor ready</td></tr>
+    <tr><td>7</td><td><code>jz poll</code></td><td>00h</td><td>0102h</td><td>0000h</td><td>0000h</td><td>1</td><td>0</td><td>—</td><td>ZF = 1: read again</td></tr>
+    <tr><td>8</td><td><code>poll: in al, 7</code></td><td>80h</td><td>0102h</td><td>0000h</td><td>0000h</td><td>1</td><td>0</td><td>—</td><td>AL = 80h: motor ready</td></tr>
     <tr><td>9</td><td><code>test al, 10000000b</code></td><td>80h</td><td>0102h</td><td>0000h</td><td>0000h</td><td>0</td><td>0</td><td>—</td><td>80h AND 80h ≠ 0: ZF = 0</td></tr>
-    <tr><td>10</td><td><code>jz wait</code></td><td>80h</td><td>0102h</td><td>0000h</td><td>0000h</td><td>0</td><td>0</td><td>—</td><td>no jump: a byte is about to be sent</td></tr>
+    <tr><td>10</td><td><code>jz poll</code></td><td>80h</td><td>0102h</td><td>0000h</td><td>0000h</td><td>0</td><td>0</td><td>—</td><td>no jump: a byte is about to be sent</td></tr>
     <tr><td>11</td><td><code>mov al, [bx][si]</code></td><td>06h</td><td>0102h</td><td>0000h</td><td>0000h</td><td>0</td><td>0</td><td>—</td><td>AL ← [0102h + 0] = 06h = 110b</td></tr>
     <tr><td>12</td><td><code>out 7, al</code></td><td>06h</td><td>0102h</td><td>0000h</td><td>0000h</td><td>0</td><td>0</td><td>06h</td><td>magnets 2 and 1 on: half step (11.25°)</td></tr>
     <tr><td>13</td><td><code>inc si</code></td><td>06h</td><td>0102h</td><td>0001h</td><td>0000h</td><td>0</td><td>0</td><td>06h</td><td>SI = 1</td></tr>
@@ -1156,7 +1156,7 @@ cmp  si, 4
 jb   next_dig
 jmp  scan
 delay_4ms:          <span class="cm">; ≈ 4 ms delay</span>
-mov  cx, 1000
+mov  cx, 1122
 loop $
 ret
 digits db 1, 2, 3, 4
@@ -1790,7 +1790,7 @@ msg  db "Hello", 12</code></pre>
       <p>9Bh = 1 00 1 1 0 1 1b: mode 0, with A, C upper, B and C lower all set as inputs, so every port is an input. For PC4 = 1, D3–D1 = 100 and D0 = 1, giving 0000 1001b = <strong>09h</strong>.</p>
     </details></li>
   <li>
-    <p>How long does <code>mov cx, 500</code> / <code>wait: loop wait</code> take on a 4.77 MHz 8086?</p>
+    <p>How long does <code>mov cx, 500</code> / <code>delay: loop delay</code> take on a 4.77 MHz 8086?</p>
     <details><summary>Answer</summary>
       <p>17 · 500 − 8 = 8,492 clock cycles, and 8,492 ÷ 4.77 ≈ 1,780 µs ≈ <strong>1.78 ms</strong>.</p>
     </details></li>
@@ -1817,7 +1817,7 @@ msg  db "Hello", 12</code></pre>
   <li>
     <p>If the status register of a memory-mapped device were at B800:0010, which instructions would be enough to wait for bit 7?</p>
     <details><summary>Answer</summary>
-      <p>Once ES = B800h: <code>wait: TEST BYTE PTR ES:[0010h], 80h</code> · <code>JZ wait</code>. With a memory-mapped device, <code>TEST</code> works directly on the memory operand, so there is no need to read the value into AL first.</p>
+      <p>Once ES = B800h: <code>poll: TEST BYTE PTR ES:[0010h], 80h</code> · <code>JZ poll</code>. With a memory-mapped device, <code>TEST</code> works directly on the memory operand, so there is no need to read the value into AL first.</p>
     </details></li>
 </ol>
 

@@ -120,6 +120,6 @@ DEMO = {
   range.addEventListener("input", function () { mEl.textContent = range.value + "%"; });
   baslat(); ciz();
 ''',
-    'not': ('An evolutionary method does not <b>search for</b> a solution, it <b>breeds</b> one: it combines parts of good tours and keeps novelty with small changes. '
+    'not': ('An evolutionary method searches by <b>breeding</b> solutions: it combines parts of good tours and keeps novelty with small changes. '
             'It does not guarantee the optimum, but quickly finds a good tour in huge search spaces.'),
 }

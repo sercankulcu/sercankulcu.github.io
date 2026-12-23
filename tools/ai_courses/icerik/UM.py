@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 ICERIK = dict(
-    excerpt=('Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 13: Üretken Modeller dersinin tanıtımı; olabilirlik, gizil uzay, '
-             'VAE, GAN, difüzyon ve özbağlanımlı modeller, kısa tarihçe, komşu dersler, örtüşme ve ayrışma noktaları.'),
+    excerpt='Bölüm 13 sunumu, Üretken Modeller: olabilirlik, gizil uzay, VAE, GAN, difüzyon ve özbağlanımlı modeller, tarihçe ve komşu dersler.',
     gundem=['Veri dağılımı', 'Gizil uzay', 'VAE ve GAN', 'Difüzyon', 'Özbağlanımlı modeller', 'Komşu dersler'],
     tanim=('Üretken modeller, verinin olasılık dağılımını öğrenip o dağılımdan <b>yeni örnekler üreten</b> modelleri '
            'inceler. Ayırt edici bir model "bu görüntü kedi mi?" diye sorarken üretken model "kedi görüntüleri nasıl '
@@ -90,7 +89,7 @@ ICERIK = dict(
     ],
     riskler=[
         ('Derin sahte (deepfake)', 'Bir kişinin yüzü ve sesi izinsiz taklit edilir; dolandırıcılıkta, şantajda ve seçim dezenformasyonunda kullanılır.'),
-        ('İzinsiz eğitim verisi', 'İnternetten toplanan LAION-5B gibi veri setleri eserleri sahiplerinin izni olmadan içerir; telif davaları sürüyor.'),
+        ('İzinsiz eğitim verisi', 'İnternetten toplanan LAION-5B gibi veri setleri, sahiplerinden izin alınmamış eserlere bağlantı verir; telif davaları sürüyor.'),
         ('Model çöküşü', 'Üretilmiş veriyle yeniden eğitilen modeller nesiller boyunca dağılımın kuyruklarını kaybeder; çıktılar tekdüzeleşir.'),
         ('Ölçüt yanılsaması', 'FID gibi ölçütler insan yargısıyla her zaman örtüşmez; ölçüte göre ayarlanan model gözle daha kötü görünebilir.'),
     ],

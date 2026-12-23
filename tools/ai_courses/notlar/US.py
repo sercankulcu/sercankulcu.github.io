@@ -1,8 +1,6 @@
 # -*- coding: utf-8 -*-
 NOT = dict(
-    excerpt=('Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 11 ders notu: Uzman Sistemler ve Bilgi Temsili dersinin sorusu ve '
-             'temel kavramları; kural tabanı ve ileri zincirleme, geri zincirleme, açıklama ve güven çarpanları, ontolojiler '
-             've bilgi çizgeleri; çözümlü örnekler, komşu derslerle örtüşme ve ayrışma.'),
+    excerpt='Bölüm 11 ders notu, Uzman Sistemler ve Bilgi Temsili: kural tabanı ve ileri zincirleme, geri zincirleme, açıklama ve güven çarpanları.',
     lead=('Bir servis teknisyeni "far sönükse akü zayıftır, motor da dönmüyorsa akü boşalmıştır" diye düşünür ve bunu '
           'yıllar içinde yüzlerce arızada sınar. Bu bilgiyi eğer-ise kuralları olarak bir programa yazarsak program, '
           'teknisyen olmadan da arızayı bulabilir ve neden öyle düşündüğünü söyleyebilir. Uzman sistemler ve bilgi temsili '
@@ -68,7 +66,7 @@ NOT = dict(
             'daha özel bir durumu anlatır), <strong>öncelik</strong> (kurala elle verilen sayı), <strong>yenilik</strong> '
             '(en son eklenen olguyu kullanan kural önce) ve kural sırası. Büyük sistemlerde her turda bütün kuralları '
             'olgularla baştan karşılaştırmak yavaştır; Rete algoritması eşleşmeleri saklayıp yalnızca değişen olgulara '
-            'bağlı olanları yeniden hesaplar. CLIPS ve Drools gibi kural motorları bunu kullanır.',
+            'bağlı olanları yeniden hesaplar. CLIPS bunu, Drools ise ondan türeyen Phreak algoritmasını kullanır.',
             ('hata', '<p>Bir kuralı aynı olgularla sonsuza kadar ateşlemek. Koşulları sağlanan kural her turda yeniden '
              'eşleşirse sistem hiç durmaz. Motorlar bunu, bir kuralın aynı olgu kümesiyle yalnız bir kez ateşlenmesiyle '
              've ateşlenmiş kuralları çatışma kümesinden çıkararak önler (yukarıdaki "henüz ateşlenmemiş" koşulu). Ayrıca '

@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 ICERIK = dict(
-    excerpt=('Guide to AI and Data Courses, Chapter 23 slides: Robotics and Robot Vision — kinematics, control, '
-             'localization, SLAM, path planning, history, neighboring courses and overlaps.'),
+    excerpt='Chapter 23 slides, Robotics and Robot Vision: kinematics, control, localization, SLAM, path planning, history and neighboring courses.',
     gundem=['Kinematics', 'Control', 'Localization', 'Robot vision', 'Path planning', 'Neighboring courses'],
     tanim=('Robotics studies how to design and control <b>machines that sense and move</b> in the physical world. '
            'The course combines perception, localization, planning and control under noisy measurements and '

@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 ICERIK = dict(
-    excerpt=('Guide to AI and Data Courses, Chapter 12 slides: Probabilistic Graphical Models — Bayesian networks, Markov '
-             'networks, hidden Markov models, inference and learning, and neighboring courses.'),
+    excerpt='Chapter 12 slides, Probabilistic Graphical Models: Bayesian networks, Markov networks, hidden Markov models, inference and learning.',
     gundem=['Bayesian networks', 'Markov networks', 'Conditional independence', 'Inference', 'Parameter learning', 'Neighboring courses'],
     tanim=('Probabilistic graphical models represent the joint distribution of many uncertain variables with a '
            '<b>graph</b>: nodes are variables and edges are direct dependencies. The conditional independences encoded '
@@ -92,7 +91,7 @@ ICERIK = dict(
     riskler=[
         ('Tables filled with guesses', 'Without data, probability tables are filled with expert guesses; a precise-looking 83 percent hides how uncertain those guesses are.'),
         ('False independence assumptions', 'Treating two dependent pieces of evidence as independent counts the same information twice and makes the model overconfident.'),
-        ('Probability errors in court', "Mistaking the chance of the evidence for the chance of guilt (the prosecutor's fallacy) and ignoring base rates can convict the innocent."),
+        ('Probability errors in court', "Mistaking the chance of the evidence given innocence for the chance of innocence (the prosecutor's fallacy) and ignoring base rates can convict the innocent."),
         ('Unconverged sampling', 'Stop an MCMC chain too early and the posterior is wrong; results cannot be trusted without reported convergence diagnostics.'),
     ],
 )

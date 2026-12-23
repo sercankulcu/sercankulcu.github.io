@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 ICERIK = dict(
-    excerpt=('Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 4: Yapay Sinir Ağları dersinin tanıtımı; yapay nöron, algılayıcı, '
-             'çok katmanlı ağ, geri yayılım, eğitim, kısa tarihçe, komşu dersler, örtüşme ve ayrışma noktaları.'),
+    excerpt='Bölüm 4 sunumu, Yapay Sinir Ağları: yapay nöron, algılayıcı, çok katmanlı ağ, geri yayılım, eğitim, tarihçe ve komşu dersler.',
     gundem=['Yapay nöron', 'Algılayıcı', 'Çok katmanlı ağ', 'Geri yayılım', 'Eğitim ve genelleme', 'Komşu dersler'],
     tanim=('Yapay sinir ağları, ağırlıklı toplam alıp bir etkinleştirme fonksiyonundan geçiren basit birimlerin '
            'katmanlar hâlinde bağlanmasıyla kurulan modelleri inceler. Öğrenme, kayıp fonksiyonunu küçültecek biçimde '

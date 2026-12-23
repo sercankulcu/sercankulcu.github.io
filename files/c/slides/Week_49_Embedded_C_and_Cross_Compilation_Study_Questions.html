@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Week 49: Embedded C and Cross-Compilation — Study Questions"
 permalink: /files/c/slides/Week_49_Embedded_C_and_Cross_Compilation_Study_Questions.html
-excerpt: "Programming with C, Week 49 study questions (Embedded C and Cross-Compilation): multiple-choice, output and classic questions with answers. Every output question was compiled and run."
+excerpt: "Programming with C, Week 49 study questions: microcontrollers, cross-compilers and target triples, freestanding versus hosted, the path from reset to main."
 lang: en
 hreflang:
   tr: /files/c/sunumlar/Hafta_49_Gomulu_C_ve_Capraz_Derleme_Calisma_Sorulari.html
@@ -144,7 +144,7 @@ course:
         <section class="ds-deck__slide" data-title="Question 2: The none In The Triple" data-section="Week 49">
           <p class="ds-deck__kicker">Multiple Choice · Week 49: Embedded C and Cross-Compilation</p>
           <h2>Question 2: The none In The Triple</h2>
-          <div class="dsq-mc"><p class="dsq-q">What does the middle part, <code>none</code>, of the cross-compiler name <code>arm-none-eabi-gcc</code> say?</p><div class="dsq-opts"><button type="button" class="dsq-opt"><b>A)</b><span>No C library is linked, so -nostdlib is always implied.</span></button><button type="button" class="dsq-opt"><b>B)</b><span>No floating-point unit exists, so float math is emulated.</span></button><button type="button" class="dsq-opt" data-ok><b>C)</b><span>No operating system: the vendor/OS field, meaning bare metal.</span></button><button type="button" class="dsq-opt"><b>D)</b><span>No optimization by default, so every build behaves like -O0.</span></button></div><p class="dsq-why">C: a target triple names the architecture (arm), the vendor or operating system (none, so bare metal) and the ABI (eabi, the embedded ABI). No OS means no process loader and no system calls, which selects a freestanding environment. The toolchain still ships a C library (newlib), and the triple says nothing about the FPU or optimization.</p></div>
+          <div class="dsq-mc"><p class="dsq-q">What does the middle part, <code>none</code>, of the cross-compiler name <code>arm-none-eabi-gcc</code> say?</p><div class="dsq-opts"><button type="button" class="dsq-opt"><b>A)</b><span>No C library is linked, so -nostdlib is always implied.</span></button><button type="button" class="dsq-opt"><b>B)</b><span>No floating-point unit exists, so float math is emulated.</span></button><button type="button" class="dsq-opt" data-ok><b>C)</b><span>No operating system: the vendor/OS field, meaning bare metal.</span></button><button type="button" class="dsq-opt"><b>D)</b><span>No optimization by default, so every build behaves like -O0.</span></button></div><p class="dsq-why">C: a target triple names the architecture (arm), the vendor or operating system (none, so bare metal) and the ABI (eabi, the embedded ABI). No OS means no process loader and no system calls, so you compile for a freestanding environment (<code>-ffreestanding</code>). The toolchain still ships a C library (newlib), and the triple says nothing about the FPU or optimization.</p></div>
         </section>
         <section class="ds-deck__slide" data-title="Question 3: printf Links But Prints Nothing" data-section="Week 49">
           <p class="ds-deck__kicker">Multiple Choice · Week 49: Embedded C and Cross-Compilation</p>
@@ -283,7 +283,7 @@ sp=20010000 handler=000000C0 thumb=1</pre><p>Little-endian puts the least signif
             </div>
             <details class="ds-deck__answers">
               <summary>Show answer</summary>
-<p>A desktop has a memory management unit: an address that is not mapped into the process faults at once, at the faulting instruction. A typical microcontroller has no MMU (at most a small, optional protection unit), and the whole address space is real: flash, RAM and peripheral registers. A wild write lands on another variable, on the stack, or on a peripheral register, and the program continues. The symptom appears later and elsewhere, perhaps as a reconfigured pin or a corrupted return address.</p><p>Defenses: treat every pointer as unchecked and keep indexes provably in range; avoid dynamic allocation; run the portable logic on the host under AddressSanitizer and a fuzzer before it reaches the device; enable the MPU where there is one, for example to make the bottom of the stack a no-access guard region; and use a debugger with watchpoints to catch the write when it happens.</p>
+<p>A desktop has a memory management unit: an address that is not mapped into the process faults at once, at the faulting instruction. A typical microcontroller has no MMU (at most a small, optional protection unit), and RAM and the peripheral registers are open to every write; only an address with nothing behind it faults. A wild write lands on another variable, on the stack, or on a peripheral register, and the program continues. The symptom appears later and elsewhere, perhaps as a reconfigured pin or a corrupted return address.</p><p>Defenses: treat every pointer as unchecked and keep indexes provably in range; avoid dynamic allocation; run the portable logic on the host under AddressSanitizer and a fuzzer before it reaches the device; enable the MPU where there is one, for example to make the bottom of the stack a no-access guard region; and use a debugger with watchpoints to catch the write when it happens.</p>
             </details>
           </div>
         </section>
@@ -298,7 +298,7 @@ sp=20010000 handler=000000C0 thumb=1</pre><p>Little-endian puts the least signif
               <summary>Show answer</summary>
 <p><code>.data</code> has two addresses. Its run-time address (<code>&gt; RAM</code>) is where the variables live and where the code refers to them; its load address (<code>AT&gt; FLASH</code>) is where the linker stores the initial values in the image, because RAM is empty at power-on. <code>_data_load = LOADADDR(.data)</code> marks the flash copy, and <code>_data_start</code> and <code>_data_end</code> mark the RAM range.</p><p>These are linker symbols with an address but no storage, so C uses their addresses:</p><pre>uint32_t *src = &amp;_data_load;
 for (uint32_t *dst = &amp;_data_start; dst &lt; &amp;_data_end; )
-    *dst++ = *src++;</pre><p>Then .bss is cleared the same way, and only after both may C code that uses globals run. <code>main</code> is called from the reset handler, not from an operating system, so there is nowhere to return to: if <code>main</code> ever returns, the loop stops execution from running off into whatever follows in flash.</p>
+    *dst++ = *src++;</pre><p>Then .bss is cleared the same way, and only after both may C code that uses globals run. <code>main</code> is called from the reset handler, not from an operating system, so there is nowhere to return to: if <code>main</code> ever returns, the loop stops <code>reset_handler</code> from returning to an address nobody set up.</p>
             </details>
           </div>
         </section>

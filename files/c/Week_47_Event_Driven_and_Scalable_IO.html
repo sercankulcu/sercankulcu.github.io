@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Week 47 — Event-Driven and Scalable I/O"
 permalink: /files/c/Week_47_Event_Driven_and_Scalable_IO.html
-excerpt: "Blocking versus non-blocking descriptors, select, poll and epoll, structuring an event loop, timers and signals inside it, thread pools versus event loops, and C10K."
+excerpt: "Programming with C, Week 47 lecture notes: non-blocking descriptors and EAGAIN, select, poll and epoll, an event loop with per-connection state."
 lang: en
 hreflang:
   tr: /files/c/Hafta_47_Olay_Gudumlu_GC.html
@@ -45,7 +45,7 @@ course:
 <header class="c-wk-hero">
   <div class="c-wk-eyebrow">Programming with C · Professional · Week 47</div>
   <h1>Event-Driven and Scalable I/O</h1>
-  <p class="c-wk-lead">Week 40's server forks a process per connection — simple, and hopeless past a few thousand clients. The alternative inverts the control flow: one thread, never blocking, asking the kernel which descriptors are ready. Every high-performance server in production is built this way.</p>
+  <p class="c-wk-lead">Week 40's server forks a process per connection — simple, and hopeless past a few thousand clients. The alternative inverts the control flow: one thread, never blocking, asking the kernel which descriptors are ready. Most high-performance servers in production are built this way.</p>
   <div class="c-wk-goals">
     <strong>By the end of this week you can</strong>
     <ul>
@@ -142,7 +142,7 @@ for (int i = 0; i &lt; n; i++) {
     <thead><tr><th>Mode</th><th>Reports</th><th>Requires</th></tr></thead>
     <tbody>
       <tr><td>Level-triggered (default)</td><td>Ready <em>while</em> data remains</td><td>Nothing special; safe</td></tr>
-      <tr><td>Edge-triggered (<code>EPOLLET</code>)</td><td>Ready once, when the state <em>changes</em></td><td>Drain until <code>EAGAIN</code>, or the rest is lost</td></tr>
+      <tr><td>Edge-triggered (<code>EPOLLET</code>)</td><td>Ready once, when the state <em>changes</em></td><td>Drain until <code>EAGAIN</code>, or the rest waits unreported</td></tr>
     </tbody>
   </table>
 
@@ -270,7 +270,8 @@ static void conn_close(Connection *c)
 /* Ask for writability only while there is something to write. */
 static void conn_update_interest(Connection *c)
 {
-    struct epoll_event ev = { .data.fd = c-&gt;fd, .events = EPOLLIN };
+    struct epoll_event ev = { .data.fd = c-&gt;fd };
+    ev.events = c-&gt;closing ? 0 : EPOLLIN;  /* closing: read no more */
     if (c-&gt;out_used &gt; c-&gt;out_sent) {
         ev.events |= EPOLLOUT;
     }
@@ -334,8 +335,7 @@ static void conn_readable(Connection *c)
             continue;                      /* drain: there may be more */
         }
         if (n == 0) {                      /* orderly close */
-            c-&gt;closing = true;
-            c-&gt;out_used = c-&gt;out_sent;     /* nothing left to deliver */
+            c-&gt;closing = true;             /* queued replies still go out */
             break;
         }
         if (errno == EAGAIN || errno == EWOULDBLOCK) break;   /* normal */
@@ -358,6 +358,7 @@ static void conn_writable(Connection *c)
         if (n &lt; 0 &amp;&amp; (errno == EAGAIN || errno == EWOULDBLOCK)) return;
         if (n &lt; 0 &amp;&amp; errno == EINTR) continue;
         c-&gt;closing = true;
+        c-&gt;out_used = c-&gt;out_sent;       <span class="cm">/* undeliverable: drop it */</span>
         return;
     }
     c-&gt;out_used = c-&gt;out_sent = 0;         /* buffer drained */
@@ -373,7 +374,7 @@ static void accept_new(int listener)
             perror("accept");
             return;
         }
-        if (!set_nonblocking(fd)) { close(fd); continue; }
+        if (fd &gt;= 65536 || !set_nonblocking(fd)) { close(fd); continue; }
 
         Connection *c = calloc(1, sizeof *c);
         if (c == NULL) { close(fd); continue; }
@@ -537,7 +538,7 @@ time (for i in $(seq 500); do
 <pre><code>ps --no-headers -C echoserver | wc -l     # hundreds
 ps --no-headers -C evserver   | wc -l     # exactly 1</code></pre>
 
-  <p>The forking server creates five hundred processes; the event loop stays at one thread and about 8 KB per connection. Raise the count to five thousand and the forking server will typically hit a resource limit while the event loop is still comfortable.</p>
+  <p>The forking server creates five hundred processes; the event loop stays at one thread and about 8 KB per connection. Raise the open-file limit in the server's shell (<code>ulimit -n 10000</code>; the default is often 1024) and the count to five thousand, and the forking server will typically hit a resource limit while the event loop is still comfortable.</p>
 
   <h3>Keep many connections open and idle</h3>
 

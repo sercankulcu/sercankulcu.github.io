@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Chapter 5.1: Interrupts — Lecture Notes"
 permalink: /files/microprocessors/notes/Chapter_05_01_Interrupts_Lecture_Notes.html
-excerpt: "Lecture notes for Chapter 5.1 of Microprocessors: the interrupt concept, polling versus interrupts, software, hardware and internal interrupts, the interrupt vector table, the effect of INT and IRET on the stack, divide error, INTO, single step and breakpoint, INTR and NMI, interrupt priority, the 8259A and masking, interrupt latency, and writing your own interrupt service routine; with worked examples and code traces."
+excerpt: "Lecture notes for Chapter 5.1 of Microprocessors: the interrupt concept, polling versus interrupts, software, hardware and internal interrupts."
 lang: en
 seo_title: "Chapter 5.1: Interrupts · Microprocessors Lecture Notes"
 og_image: https://sercankulcu.github.io/courses-pdfs/covers/mikroislemciler.jpg
@@ -392,7 +392,7 @@ poll:  <span class="kw">IN</span>   AL, 64h      <span class="cm">; read the sta
 </table>
 </div>
 
-<p>The practical conclusion from this table is that a program installing its own ISR should choose an unused type. The range 60h–67h is set aside for this purpose, which is why the examples in these notes that install their own ISR use types 60h, 61h and 90h. A program that changes the vector of a type already in use, INT 21h for example, redirects every DOS service to its own routine. This is sometimes done on purpose: a program may change the vector of type 0, for instance, so that its own routine runs instead of DOS's divide-error routine. In that case the old vector must be restored when the program ends.</p>
+<p>The practical conclusion from this table is that a program installing its own ISR should choose an unused type. The range 60h–67h is set aside for this purpose, which is why the examples in these notes that install their own ISR use types 60h and 61h. Type 90h, used in one example, lies in the range 86h–F0h that IBM set aside for the BASIC interpreter, and is free as long as BASIC is not running. A program that changes the vector of a type already in use, INT 21h for example, redirects every DOS service to its own routine. This is sometimes done on purpose: a program may change the vector of type 0, for instance, so that its own routine runs instead of DOS's divide-error routine. In that case the old vector must be restored when the program ends.</p>
 
 <h2 class="nt-pb" id="s5-1-3"><span class="nt-num">5.1.3</span>INT and IRET</h2>
 
@@ -940,7 +940,7 @@ div_err:
 
 <p><strong>After STI.</strong> STI does not enable interrupts at once but only after the following instruction has finished. This small delay makes two common patterns safe. The first is <code>STI</code> / <code>IRET</code> at the end of an ISR: no new interrupt can arrive before IRET has finished and the stack has been emptied. The second is <code>STI</code> / <code>HLT</code>, with which a program says "enable interrupts and wait until one arrives". If an interrupt slipped in between STI and HLT, the ISR would run and return, and HLT would then wait needlessly for the next interrupt.</p>
 
-<p><strong>String instructions with REP.</strong> Copying 60,000 bytes with <code>REP MOVSB</code> takes about a million clock cycles, far too long to keep interrupts waiting. The 8086 therefore allows a REP instruction to be interrupted between iterations. The return address pushed on the stack is that of the REP prefix, and SI, DI and CX record the progress so far, so after IRET the instruction starts again and runs for the remaining CX iterations. This scheme has a flaw peculiar to the 8086: on returning from an interrupt the processor remembers only one prefix. If an instruction with two prefixes, such as <code>REP ES: MOVSB</code>, is interrupted, the segment prefix is lost on return and the copy continues from the wrong segment. Such a line is therefore placed between CLI and STI, or written so that it needs no segment prefix.</p>
+<p><strong>String instructions with REP.</strong> Copying 60,000 bytes with <code>REP MOVSB</code> takes about a million clock cycles, far too long to keep interrupts waiting. The 8086 therefore allows a REP instruction to be interrupted between iterations. The return address pushed on the stack is that of the REP prefix, and SI, DI and CX record the progress so far, so after IRET the instruction starts again and runs for the remaining CX iterations. This scheme has a flaw peculiar to the 8086: on returning from an interrupt the processor remembers only one prefix. If an instruction with two prefixes, such as <code>REP ES: MOVSB</code> (F3 26 A4), is interrupted, only the prefix closest to the opcode, ES:, survives the return. REP is lost, so one more byte is copied and the copy ends before CX reaches zero. With the prefixes in the order <code>ES: REP</code>, the segment prefix is lost instead and the copy continues from the wrong segment. Such a line is therefore placed between CLI and STI, or written so that it needs no segment prefix.</p>
 
 <p><strong>HLT and WAIT.</strong> HLT halts the processor until INTR (with IF = 1) or NMI wakes it; the ISR then runs, and IRET returns to the instruction after HLT. This is the most economical way to write a main program that should "sleep until something happens". WAIT waits for the 8087 coprocessor to finish its work, and an interrupt arriving during this wait is accepted as well.</p>
 
@@ -1017,7 +1017,7 @@ isr:
 <p>Each decision in the program has a reason.</p>
 
 <ul>
-  <li><strong>Choice of type.</strong> On the PC, neither the BIOS nor DOS uses type 90h. Its vector is at 90h × 4 = 240h, with IP at 0000:0240h–0241h and CS at 0000:0242h–0243h.</li>
+  <li><strong>Choice of type.</strong> On the PC, neither the BIOS nor DOS uses type 90h; it lies in the range set aside for the BASIC interpreter and is free as long as BASIC is not running. Its vector is at 90h × 4 = 240h, with IP at 0000:0240h–0241h and CS at 0000:0242h–0243h.</li>
   <li><strong>ES = 0.</strong> The vector table is in segment 0000h. DS points to the program's own data, so the table is reached through ES, using the <code>es:</code> prefix. Since an immediate value cannot be loaded into a segment register, the 0 goes through AX first.</li>
   <li><strong>CLI / STI.</strong> The vector is written as two words with two separate MOVs, so after the first MOV the IP half is new and the CS half is old. If an interrupt of this type arrived at that moment, the processor would jump to a meaningless address, and CLI holds off maskable interrupts during this short window. Only the program itself calls type 90h, so there is no danger in this example, but for hardware types the pattern is mandatory, and using it whenever a vector is written is a good habit.</li>
   <li><strong>The end of the ISR.</strong> The ISR writes an asterisk to the screen with the BIOS INT 10h teletype service and returns with IRET. An ISR can call another software interrupt; with nested interrupts, each level adds another 6 bytes to the stack.</li>

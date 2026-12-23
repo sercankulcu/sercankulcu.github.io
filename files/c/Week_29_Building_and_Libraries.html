@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Week 29 — Building Programs and Libraries"
 permalink: /files/c/Week_29_Building_and_Libraries.html
-excerpt: "Makefiles and CMake, static libraries with ar and shared libraries, debug and sanitizer build configurations, linking order and symbol resolution with nm and objdump."
+excerpt: "Programming with C, Week 29 lecture notes: Makefiles and CMake, warning profiles, static libraries with ar and shared libraries, linking order."
 lang: en
 hreflang:
   tr: /files/c/Hafta_29_Program_ve_Kutuphane_Derleme.html
@@ -63,7 +63,7 @@ course:
 <section>
   <h2><span class="c-wk-num">1</span>Make</h2>
 
-  <p>A Makefile is a set of rules: a target, the prerequisites it depends on, and the commands to rebuild it. Make rebuilds a target only when a prerequisite is newer.</p>
+  <p>A Makefile is a set of rules: a target, the prerequisites it depends on, and the commands to rebuild it. Make rebuilds a target only when it does not exist or a prerequisite is newer.</p>
 
 <pre><code>target: prerequisites
 &lt;TAB&gt;command</code></pre>
@@ -179,8 +179,8 @@ target_link_libraries(app PRIVATE intarray)
 
 option(ENABLE_ASAN "Build with AddressSanitizer" OFF)
 if(ENABLE_ASAN)
-    target_compile_options(app PRIVATE -fsanitize=address,undefined)
-    target_link_options(app    PRIVATE -fsanitize=address,undefined)
+    target_compile_options(intarray PUBLIC -fsanitize=address,undefined)
+    target_link_options(intarray PUBLIC -fsanitize=address,undefined)
 endif()</code></pre>
 
 <pre><code>cmake -S . -B build
@@ -212,9 +212,9 @@ ar rcs libintarray.a intarray.o          # r=insert c=create s=index
 gcc main.c -L. -lintarray -o app         # -L where, -l which
 ./app                                    # no runtime dependency</code></pre>
 
-  <p><code>-lintarray</code> means "find <code>libintarray.a</code> or <code>libintarray.so</code>" — the <code>lib</code> prefix and the extension are added for you. <code>-L.</code> adds the current directory to the search path.</p>
+  <p><code>-lintarray</code> means "find <code>libintarray.a</code> or <code>libintarray.so</code>" — the <code>lib</code> prefix and the extension are added for you. If both files are there, the linker takes the shared library. <code>-L.</code> adds the current directory to the search path.</p>
 
-  <p>The resulting executable is self-contained: the library's code is inside it, and the <code>.a</code> file is no longer needed to run.</p>
+  <p>The library's code is now inside the executable, and the <code>.a</code> file is no longer needed to run it. The C library itself is still a shared library unless you link with <code>-static</code>.</p>
 </section>
 
 <section>
@@ -226,7 +226,7 @@ gcc -shared intarray.o -o libintarray.so
 gcc main.c -L. -lintarray -o app
 LD_LIBRARY_PATH=. ./app                  # must be findable at run time</code></pre>
 
-  <p><code>-fPIC</code> — position-independent code — is required because a shared library can be loaded at any address, so it must not contain absolute addresses. Omit it and the link fails with a relocation error.</p>
+  <p><code>-fPIC</code> — position-independent code — is required because a shared library can be loaded at any address, so it must not contain absolute addresses. Omit it and the link usually fails with a relocation error; whether it does depends on the code and on the compiler's defaults, so do not rely on the error to remind you.</p>
 
   <p>The <code>LD_LIBRARY_PATH</code> is needed because the loader searches standard directories, not the one you built in. That is a development convenience; week 45 covers installing properly and embedding a search path.</p>
 
@@ -325,13 +325,14 @@ touch intarray.h &amp;&amp; make      # rebuilds BOTH: the .d files did their jo
 
 <pre><code>make clean &amp;&amp; make
 touch intarray.h &amp;&amp; make
-make: 'app' is up to date.</code></pre>
+make: Nothing to be done for 'all'.</code></pre>
 
   <p>Make does not know the header exists. Change a struct in it and you get an executable whose two halves disagree about the layout — which manifests as memory corruption, not a build error. This is why dependency generation is not optional.</p>
 
   <h3>Reproduce the linking-order failure</h3>
 
-<pre><code>gcc -std=c17 main.c -L. -lintarray -o ok
+<pre><code>rm -f libintarray.so     # otherwise -lintarray would pick the shared library
+gcc -std=c17 main.c -L. -lintarray -o ok
 gcc -std=c17 -L. -lintarray main.c -o broken</code></pre>
 
 <pre><code>/usr/bin/ld: /tmp/ccXXXX.o: in function `main':
@@ -347,7 +348,7 @@ collect2: error: ld returned 1 exit status</code></pre>
 nm -u main.o
 nm -D libintarray.so | grep ' T '</code></pre>
 
-  <p>Check three things. Every <code>intarray_*</code> function is <code>T</code> — exported. <code>grow</code> is <code>t</code> — local, because it is <code>static</code>. And <code>main.o</code> lists exactly the <code>intarray_*</code> functions it calls as <code>U</code>, which is the precise set the linker must satisfy.</p>
+  <p>Check three things. Every <code>intarray_*</code> function is <code>T</code> — exported. <code>grow</code> is <code>t</code> — local, because it is <code>static</code>. And <code>main.o</code> lists as <code>U</code> the <code>intarray_*</code> functions it calls, which your library must supply, together with the C library functions it uses, such as <code>printf</code>.</p>
 
   <p>Then remove <code>static</code> from <code>grow</code>, rebuild, and run <code>nm</code> again: it becomes <code>T</code>, exported from the library, and now collides with any other translation unit that happens to define a function called <code>grow</code>.</p>
 
@@ -357,7 +358,7 @@ nm -D libintarray.so | grep ' T '</code></pre>
 make clean &amp;&amp; make debug   &amp;&amp; ls -l app &amp;&amp; mv app app_debug
 make clean &amp;&amp; make asan    &amp;&amp; ls -l app</code></pre>
 
-  <p>The release build is smallest and has assertions compiled out; the debug build is unoptimized (all three carry symbols, because <code>CFLAGS</code> already has <code>-g</code>); the sanitizer build is several times larger because of the instrumentation. Having all three as named targets means switching costs one word, which is what makes running the instrumented build routine rather than exceptional.</p>
+  <p>The release build has assertions compiled out and usually the smallest code, but <code>ls -l</code> also counts the debug information, so compare the code with <code>size app_release app_debug</code>; the debug build is unoptimized (all three carry symbols, because <code>CFLAGS</code> already has <code>-g</code>); the sanitizer build is several times larger because of the instrumentation. Run <code>make clean</code> when you switch: Make compares times, not flags, so it would otherwise reuse objects built with the old flags. Having all three as named targets means the switch itself costs one word, which is what makes running the instrumented build routine rather than exceptional.</p>
 </section>
 
 <section>
@@ -368,7 +369,7 @@ make clean &amp;&amp; make asan    &amp;&amp; ls -l app</code></pre>
       <tr><td>Spaces instead of a tab in a recipe</td><td><code>missing separator</code></td><td>Use a real tab.</td></tr>
       <tr><td>No header dependency tracking</td><td>Stale objects; inconsistent binary</td><td><code>-MMD -MP</code> plus <code>-include $(DEPS)</code>.</td></tr>
       <tr><td>Library before the objects that use it</td><td><code>undefined reference</code></td><td>Libraries last.</td></tr>
-      <tr><td>Shared library without <code>-fPIC</code></td><td>Relocation error at link time</td><td>Compile position-independent.</td></tr>
+      <tr><td>Shared library without <code>-fPIC</code></td><td>Usually a relocation error at link time</td><td>Compile position-independent.</td></tr>
       <tr><td>Running a shared build without the path</td><td><code>cannot open shared object file</code></td><td><code>LD_LIBRARY_PATH</code>, or install it — week 45.</td></tr>
       <tr><td>No <code>.PHONY</code></td><td>A file named <code>clean</code> stops the target working</td><td>Declare phony targets.</td></tr>
       <tr><td>Recursive <code>=</code> where <code>:=</code> was meant</td><td>Re-evaluated on each use; slow and surprising</td><td>Prefer <code>:=</code>.</td></tr>
@@ -392,7 +393,7 @@ make clean &amp;&amp; make asan    &amp;&amp; ls -l app</code></pre>
 
   <details>
     <summary>Why is <code>-fPIC</code> required for a shared library?</summary>
-    <p>Because a shared library may be loaded at a different address in every process, so its code cannot contain absolute addresses. Position-independent code addresses everything relative to the program counter or through an indirection table. Without it, the link fails with a relocation error.</p>
+    <p>Because a shared library may be loaded at a different address in every process, so its code cannot contain absolute addresses. Position-independent code addresses everything relative to the program counter or through an indirection table. Without it, the link usually fails with a relocation error.</p>
   </details>
 
   <details>

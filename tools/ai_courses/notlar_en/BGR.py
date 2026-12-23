@@ -1,8 +1,6 @@
 # -*- coding: utf-8 -*-
 NOT = dict(
-    excerpt=('Guide to AI and Data Courses, Chapter 22 lecture notes: the question, history and core concepts of Computer '
-             'Graphics; homogeneous coordinates and transformations, projection, rasterization and the z-buffer, and '
-             'lighting and ray tracing, with worked examples and the overlaps and differences with neighboring courses.'),
+    excerpt='Chapter 22 lecture notes, Computer Graphics: homogeneous coordinates and transformations, projection, rasterization and the z-buffer, lighting and ray tracing.',
     lead=('When a character walks past the camera in a game, millions of small calculations are carried out in every frame '
           'so that it appears in the right place, at the right size and in the right light. Computer graphics is the course '
           'about those calculations: describing a scene with triangles, matrices and lighting equations, and then turning '

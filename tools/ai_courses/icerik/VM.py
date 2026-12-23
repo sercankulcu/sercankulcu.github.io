@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 ICERIK = dict(
-    excerpt=('Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 25: Veri Madenciliği dersinin tanıtımı; bilgi keşfi süreci, '
-             'birliktelik kuralları, kümeleme, aykırı değerler, kısa tarihçe, komşu dersler, örtüşme ve ayrışma noktaları.'),
+    excerpt='Bölüm 25 sunumu, Veri Madenciliği: bilgi keşfi süreci, birliktelik kuralları, kümeleme, aykırı değerler, tarihçe ve komşu dersler.',
     gundem=['Bilgi keşfi süreci', 'Birliktelik kuralları', 'Kümeleme', 'Aykırı değerler', 'İlginçlik ölçütleri', 'Komşu dersler'],
     tanim=('Veri madenciliği, büyük veri yığınlarında önceden bilinmeyen, geçerli ve işe yarar <b>örüntüleri keşfetmeyi</b> '
            'inceler. Makine öğrenmesiyle aynı algoritmaları kullanır; ama amaç yeni örnekte tahmin değil, verinin '
@@ -31,7 +30,7 @@ ICERIK = dict(
                 'yüksek kuralları raf düzeni için yöneticiye sunar.'),
     onkosul_ek=[
         ('Veritabanı ve SQL', 'tablo, birleştirme ve gruplama: verinin kaynağı', None),
-        ('Veri Yapıları', 'karma tablo ve ağaç: FP-growth gibi algoritmaların yapı taşları', '/teaching/data-structures/'),
+        ('Veri Yapıları', 'hash tablosu ve ağaç: FP-growth gibi algoritmaların yapı taşları', '/teaching/data-structures/'),
         ('Algoritmalar', 'karmaşıklık: aday kümelerin üstel büyümesini anlamak', '/teaching/algorithms/'),
     ],
     ayrisma=[
@@ -85,7 +84,7 @@ ICERIK = dict(
     hazirlik=[
         ('İki tabloyu bir SQL sorgusuyla birleştirip gruplayabiliyor musun?', 'Bir veritabanı dersindeki SQL: JOIN ve GROUP BY'),
         ('Koşullu olasılığı ve bağımsızlığı bir örnekle açıklayabiliyor musun?', '@OI'),
-        ('Karma tablonun ne zaman ağaçtan iyi olduğunu açıklayabiliyor musun?', 'Veri Yapıları dersi: karma tabloları ve ağaçlar'),
+        ('Hash tablosunun ne zaman ağaçtan iyi olduğunu açıklayabiliyor musun?', 'Veri Yapıları dersi: hash tabloları ve ağaçlar'),
         ('Python\'da bir CSV dosyasını okuyup eksik değerleri sayabiliyor musun?', 'Programlamaya giriş, ardından pandas\'a kısa bir giriş'),
     ],
     riskler=[

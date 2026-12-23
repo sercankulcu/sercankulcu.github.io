@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 ICERIK = dict(
-    excerpt=('Guide to AI and Data Courses, Chapter 2 slides: Artificial Intelligence — intelligent agents, search, '
-             'logic, uncertainty, planning, history, prerequisites and neighboring courses.'),
+    excerpt='Chapter 2 slides, Artificial Intelligence: intelligent agents, search, logic, uncertainty, planning, prerequisites and neighboring courses.',
     gundem=['Intelligent agents', 'Search', 'Knowledge and logic', 'Uncertainty', 'Planning', 'Neighboring courses'],
     tanim=('Artificial intelligence studies how to design <b>intelligent agents</b> that perceive their environment and choose '
            'the action that best serves their goal. The course brings search, logical inference, probabilistic reasoning, '
@@ -9,8 +8,8 @@ ICERIK = dict(
     not_=None,
     tarihce=[
         ('1950', 'Turing proposes the imitation game (the Turing test) in "Computing Machinery and Intelligence".'),
-        ('1956', 'Dartmouth summer workshop: the name "artificial intelligence" is coined and the field is born.'),
-        ('1980s', 'Expert systems (MYCIN, XCON) go commercial; unmet expectations bring an "AI winter".'),
+        ('1956', 'Dartmouth summer workshop: the field is born under the name "artificial intelligence", proposed in 1955.'),
+        ('1980s', 'Expert systems such as XCON go commercial; unmet expectations bring an "AI winter".'),
         ('1997', 'Deep Blue beats Kasparov at chess: powerful search and a hand-written evaluation.'),
         ('2016', 'AlphaGo beats Lee Sedol at Go: tree search, deep networks and reinforcement learning together.'),
         ('2022', 'Large language models reach a mass audience through chat interfaces.'),

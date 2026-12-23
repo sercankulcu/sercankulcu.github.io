@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Week 47: Event-Driven and Scalable I/O"
 permalink: /files/c/slides/Week_47_Event_Driven_and_Scalable_IO.html
-excerpt: "Programming with C, Week 47 slides: non-blocking descriptors and EAGAIN, select, poll and epoll, an event loop with per-connection state, timers and signals, event loops versus thread pools."
+excerpt: "Programming with C, Week 47 slides: non-blocking descriptors and EAGAIN, select, poll and epoll, an event loop with per-connection state, timers and signals."
 lang: en
 hreflang:
   tr: /files/c/sunumlar/Hafta_47_Olay_Gudumlu_GC.html
@@ -238,7 +238,7 @@ epoll_ctl(ep, EPOLL_CTL_ADD, listener, &amp;ev);
             <thead><tr><th>Mode</th><th>Reports</th><th>Requires</th></tr></thead>
             <tbody>
               <tr><td>Level-triggered (default)</td><td>Ready <b>while</b> data remains</td><td>Nothing special; safe</td></tr>
-              <tr><td>Edge-triggered (<code>EPOLLET</code>)</td><td>Ready <b>once</b>, when the state changes</td><td>Drain until <code>EAGAIN</code>, or the rest is lost</td></tr>
+              <tr><td>Edge-triggered (<code>EPOLLET</code>)</td><td>Ready <b>once</b>, when the state changes</td><td>Drain until <code>EAGAIN</code>, or the rest waits unreported</td></tr>
             </tbody>
           </table>
           <ul class="c47-gap">
@@ -281,7 +281,8 @@ epoll_ctl(ep, EPOLL_CTL_ADD, listener, &amp;ev);
 <pre class="c47-mid"><span class="cm">/* Ask for writability only while there is something to write. */</span>
 <span class="kw">static</span> <span class="kw">void</span> conn_update_interest(Connection *c)
 {
-    <span class="kw">struct</span> epoll_event ev = { .data.fd = c-&gt;fd, .events = EPOLLIN };
+    <span class="kw">struct</span> epoll_event ev = { .data.fd = c-&gt;fd };
+    ev.events = c-&gt;closing ? 0 : EPOLLIN;  <span class="cm">/* closing: read no more */</span>
     <span class="kw">if</span> (c-&gt;out_used &gt; c-&gt;out_sent) {
         ev.events |= EPOLLOUT;
     }
@@ -424,8 +425,7 @@ epoll_ctl(ep, EPOLL_CTL_ADD, listener, &amp;ev);
             <span class="kw">continue</span>;                      <span class="cm">/* drain: there may be more */</span>
         }
         <span class="kw">if</span> (n == 0) {                      <span class="cm">/* orderly close */</span>
-            c-&gt;closing = <span class="kw">true</span>;
-            c-&gt;out_used = c-&gt;out_sent;     <span class="cm">/* nothing left to deliver */</span>
+            c-&gt;closing = <span class="kw">true</span>;             <span class="cm">/* queued replies still go out */</span>
             <span class="kw">break</span>;
         }
         <span class="kw">if</span> (errno == EAGAIN || errno == EWOULDBLOCK) <span class="kw">break</span>;   <span class="cm">/* normal */</span>
@@ -500,6 +500,7 @@ epoll_ctl(ep, EPOLL_CTL_ADD, listener, &amp;ev);
         <span class="kw">if</span> (n &lt; 0 &amp;&amp; (errno == EAGAIN || errno == EWOULDBLOCK)) <span class="kw">return</span>;
         <span class="kw">if</span> (n &lt; 0 &amp;&amp; errno == EINTR) <span class="kw">continue</span>;
         c-&gt;closing = <span class="kw">true</span>;
+        c-&gt;out_used = c-&gt;out_sent;       <span class="cm">/* undeliverable: drop it */</span>
         <span class="kw">return</span>;
     }
     c-&gt;out_used = c-&gt;out_sent = 0;         <span class="cm">/* buffer drained */</span>
@@ -525,7 +526,7 @@ ps --no-headers -C echoserver | wc -l     # hundreds
 ps --no-headers -C evserver   | wc -l     # exactly 1</pre>
           <ul class="ds-deck__small c47-gap">
             <li>The forking server creates five hundred processes; the event loop stays at <b>one thread</b> and about 8 KB per connection.</li>
-            <li>At five thousand clients the forking server typically hits a resource limit while the event loop is still comfortable.</li>
+            <li>With the open-file limit raised first (<code>ulimit -n 10000</code>), at five thousand clients the forking server typically hits a resource limit while the event loop is still comfortable.</li>
           </ul>
 <pre class="sh c47-sm c47-gap"><span class="kw">for</span> i in $(seq 1000); do (sleep 60 | nc localhost 8080 &gt;/dev/null) &amp; done
 ps -o rss= -C evserver          # resident memory, in kilobytes</pre>
@@ -652,7 +653,7 @@ chunk 2:  ee\nquit\nfour\n</pre>
             <summary>Show answers</summary>
             <ol type="a">
               <li>Appends 12 bytes to <code>in</code>, updates <code>last_active</code>, runs the framing code, and calls <code>recv</code> again (<code>continue</code>): there may be more.</li>
-              <li>The peer closed: sets <code>closing</code>, discards pending output (<code>out_used = out_sent</code>), and leaves the loop.</li>
+              <li>The peer has finished sending: sets <code>closing</code> and leaves the loop. Replies still in the buffer are sent before the socket is closed.</li>
               <li>The socket is empty for now: leaves the loop normally. The connection stays open.</li>
               <li>Interrupted by a signal: calls <code>recv</code> again.</li>
               <li>A real error: sets <code>closing</code> and leaves; <code>main</code> then closes the connection.</li>

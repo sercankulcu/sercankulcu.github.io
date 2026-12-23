@@ -1,8 +1,6 @@
 # -*- coding: utf-8 -*-
 NOT = dict(
-    excerpt=('Guide to AI and Data Courses, Chapter 14 lecture notes: the question, history and core concepts of '
-             'Multi-Agent Systems; Nash equilibrium, task allocation and auctions, emergent behavior; worked examples, '
-             'overlaps and differences with neighboring courses.'),
+    excerpt='Chapter 14 lecture notes, Multi-Agent Systems: Nash equilibrium, task allocation and auctions, emergent behavior, with worked examples.',
     lead=('Two drivers meet on a narrow road. Both want to get through, and neither knows what the other will do: if '
           'both go, they collide; if both wait, they waste time. What each driver should do depends on what the other '
           'does. Multi-agent systems is the course that studies situations like this: what happens when several '
@@ -221,7 +219,7 @@ NOT = dict(
         'communication, coordination and the basics of game theory together at textbook level.',
         'Y. Shoham and K. Leyton-Brown, <em>Multiagent Systems: Algorithmic, Game-Theoretic, and Logical Foundations</em> '
         '(2009): treats game theory, mechanism design and social choice from an algorithmic angle.',
-        'T. C. Schelling, <em>Micromotives and Macrobehavior</em> (1978): the original account of the segregation model '
+        'T. C. Schelling, <em>Micromotives and Macrobehavior</em> (1978): the author\'s own account of the 1971 segregation model '
         'used in these notes.',
     ],
 )

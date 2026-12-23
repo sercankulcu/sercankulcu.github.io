@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Hafta 20: Bellek Hataları ve Tanılanması"
 permalink: /files/c/sunumlar/Hafta_20_Bellek_Hatalari.html
-excerpt: "C ile Programlama dersi Hafta 20 sunumu: sızıntı, serbest bıraktıktan sonra kullanma, çifte free, taşma ve geçersiz free; AddressSanitizer ve Valgrind; rapor okumak ve beş hatayı bulmak."
+excerpt: "C ile Programlama dersi Hafta 20 sunumu: sızıntı, serbest bıraktıktan sonra kullanma, çifte free, taşma ve geçersiz free, AddressSanitizer ve Valgrind."
 lang: tr
 hreflang:
   tr: /files/c/sunumlar/Hafta_20_Bellek_Hatalari.html
@@ -349,7 +349,7 @@ freed by thread T0 here:
 
 previously allocated by thread T0 here:
     #0 0x7f9 in malloc
-    #1 0x55c in main leaky.c:36                     &lt;- where it was ALLOCATED</pre><p class="ds-deck__stepnote"><b>Ofset.</b> <code>0 bytes inside of 40-byte region</code> ya da <code>4 bytes to the right of</code> gibi ifadeler bir birim kaymasını (off-by-one) hemen belli eder.</p></div>
+    #1 0x55c in main leaky.c:36                     &lt;- where it was ALLOCATED</pre><p class="ds-deck__stepnote"><b>Ofset.</b> <code>0 bytes inside of 40-byte region</code> bloğun başını gösterir; <code>0 bytes to the right of</code> ise bir birim kaymasını (off-by-one) hemen belli eder. Yeni sürümler (LLVM 16, GCC 13 ve sonrası) <code>to the right of</code> yerine <code>after</code> yazar.</p></div>
           </div>
           <p class="ds-deck__foot">Ders notundaki örnek rapor (Linux); <code>&lt;-</code> açıklamaları elle eklenmiştir.</p>
         </section>
@@ -507,7 +507,7 @@ allocated by thread T0 here:
           <div class="c20-fig c20-gap"><svg class="ds-svg" viewBox="0 0 680 118" role="img" aria-label="Kapasitesi 8 olan 32 baytlık blok; a.data[8]'e yazma bloğun 0 bayt sağına düşer" style="max-width:660px"><rect class="box" x="40" y="40" width="50" height="36"/><text class="txt c20-mono" x="65" y="63" text-anchor="middle">10</text><rect class="box" x="90" y="40" width="50" height="36"/><text class="txt c20-mono" x="115" y="63" text-anchor="middle">20</text><rect class="box" x="140" y="40" width="50" height="36"/><text class="txt c20-mono" x="165" y="63" text-anchor="middle">30</text><rect class="box" x="190" y="40" width="50" height="36"/><text class="txt c20-mono" x="215" y="63" text-anchor="middle">40</text><rect class="box" x="240" y="40" width="50" height="36"/><text class="txt c20-mono" x="265" y="63" text-anchor="middle">50</text><rect class="box" x="290" y="40" width="50" height="36"/><text class="txt c20-mono" x="315" y="63" text-anchor="middle">60</text><rect class="box-empty" x="340" y="40" width="50" height="36"/><rect class="box-empty" x="390" y="40" width="50" height="36"/><text class="lbl c20-mono" x="65" y="32" text-anchor="middle">[0]</text><text class="lbl c20-mono" x="115" y="32" text-anchor="middle">[1]</text><text class="lbl c20-mono" x="165" y="32" text-anchor="middle">[2]</text><text class="lbl c20-mono" x="215" y="32" text-anchor="middle">[3]</text><text class="lbl c20-mono" x="265" y="32" text-anchor="middle">[4]</text><text class="lbl c20-mono" x="315" y="32" text-anchor="middle">[5]</text><text class="lbl c20-mono" x="365" y="32" text-anchor="middle">[6]</text><text class="lbl c20-mono" x="415" y="32" text-anchor="middle">[7]</text><path class="axis" d="M43 84 L43 90 L437 90 L437 84"/><text class="lbl" x="240" y="108" text-anchor="middle">32 baytlık bölge (kapasite 8 × 4 bayt)</text><rect class="c20-baddash" x="440" y="40" width="50" height="36"/><text class="txt c20-mono c20-badt" x="465" y="63" text-anchor="middle">999</text><text class="lbl c20-mono c20-badt" x="465" y="32" text-anchor="middle">[8]</text><text class="lbl c20-mono c20-badt" x="500" y="56" text-anchor="start">a.data[8] = 999</text><text class="lbl c20-badt" x="500" y="74" text-anchor="start">0 bayt sağında</text></svg></div>
           <ul class="ds-deck__small">
             <li>"0 bytes to the right of a 32-byte region" bir birim kaymasını açıkça gösterir: 0–7 indisleri bloğun içindedir, 8. indis bloktan sonraki ilk bayttan başlar.</li>
-            <li>Sanitizer'sız derleme, bellek ayırıcının üst verisini bozmuş olmasına rağmen <code>finished</code> yazıp başarıyla çıkar.</li>
+            <li>Sanitizer'sız derleme, bloğun dışına yazmış olmasına rağmen <code>finished</code> yazıp başarıyla çıkar. 64 bit glibc'de bu yazma bloğun sonundaki kullanılmayan baytlara denk gelir; başka bir boyutta bellek ayırıcının üst verisini bozabilirdi.</li>
           </ul>
         </section>
 
@@ -556,7 +556,7 @@ free(p);</pre>
               <tr><td>Eşli <code>create</code>/<code>destroy</code> fonksiyonları</td><td>Belirsiz sahiplik, çifte free</td></tr>
               <tr><td><code>malloc</code>'tan alınmamış bir işaretçiyi hiçbir zaman <code>free</code> etmemek</td><td>Geçersiz free</td></tr>
               <tr><td>Her bayt yazılmayacaksa <code>calloc</code> kullanmak</td><td>İlklendirilmemiş okumalar</td></tr>
-              <tr><td>Varsayılan olarak <code>-fsanitize=address,undefined</code> ile derlemek</td><td>Yukarıdakilerin hepsi; hatalar yazıldıkları gün saptanır</td></tr>
+              <tr><td>Varsayılan olarak <code>-fsanitize=address,undefined</code> ile derlemek</td><td>İlklendirilmemiş okumalar dışında yukarıdakilerin hepsi; hatalar ilk çalıştırmada saptanır</td></tr>
             </tbody>
           </table>
         </section>

@@ -1,8 +1,6 @@
 # -*- coding: utf-8 -*-
 NOT = dict(
-    excerpt=('Guide to AI and Data Courses, Chapter 31 lecture notes: the question, history and core concepts of Linear '
-             'Algebra; vectors, dot products and matrix multiplication, eigenvalues and eigenvectors, the singular value '
-             'decomposition; worked examples, overlaps and differences with neighboring courses.'),
+    excerpt='Chapter 31 lecture notes, Linear Algebra: vectors, dot products and matrix multiplication, eigenvalues and eigenvectors, the singular value decomposition.',
     lead=('A movie recommender stores the ratings that millions of users have given to millions of films in a single '
           'table. That table is a matrix, and the similarity between two users\' tastes is measured by the angle between '
           'two vectors. Linear algebra is the course that teaches you to understand such tables and the directions hidden '
@@ -130,7 +128,7 @@ NOT = dict(
              'direction unchanged. The two eigenvectors are perpendicular because the matrix is symmetric.</p>'),
             'Eigenvectors also tell us what happens when a matrix is applied over and over. Write a vector as a combination '
             'of eigenvectors; applying <span class="m">A</span> <span class="m">k</span> times then multiplies each '
-            'component by <span class="m">λ<sup>k</sup></span>, so the component with the largest eigenvalue eventually '
+            'component by <span class="m">λ<sup>k</sup></span>, so the component whose eigenvalue is largest in absolute value eventually '
             'dominates. PageRank, the steady state of Markov chains and vibration modes all come from this observation.',
             ('ornek', 'A weather chain and its steady state', '<p>Suppose a sunny day is followed by a sunny day with '
              'probability 0.9, and a rainy day by a sunny day with probability 0.5. The weather on a given day is a '
@@ -183,8 +181,8 @@ NOT = dict(
             'user-item matrix from its few largest singular values sharply reduces the number of values to store and '
             'filters out noise. The second is <strong>PCA</strong>: the SVD of the mean-centered data matrix gives the directions '
             'of greatest spread (the principal components), and projecting the data onto the first few of them reduces '
-            'the dimension. Eigenfaces in face recognition and matrix factorization in recommender systems are both this '
-            'same computation.',
+            'the dimension. Eigenfaces in face recognition are exactly this computation, and matrix factorization in '
+            'recommender systems applies the same idea to the known ratings only.',
             ('hata', '<p>Confusing singular values with eigenvalues, or applying PCA without subtracting the mean and '
              'scaling the features. In the example above the matrix has eigenvalues 3 and 5 but singular values 6.71 and '
              '2.24. And if the mean is not removed before PCA, the first component may capture how far the data lies from '

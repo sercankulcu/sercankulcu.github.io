@@ -1,0 +1,705 @@
+---
+layout: without-sidebar
+title: "İşaretçi ve Bellek Simülatörü"
+permalink: /files/c/sunumlar/Hafta_19_Isaretci_ve_Bellek_Simulatoru.html
+excerpt: "C ile Programlama Hafta 19 simülatörü: on kısa program satır satır izlenir; yığın çerçeveleri, heap blokları, sızıntı, sarkan işaretçi ve çifte free görülür."
+lang: tr
+hreflang:
+  tr: /files/c/sunumlar/Hafta_19_Isaretci_ve_Bellek_Simulatoru.html
+  en: /files/c/slides/Week_19_Pointer_and_Memory_Simulator.html
+seo_title: "İşaretçi ve Bellek Simülatörü · C ile Programlama, Hafta 19"
+og_image: https://sercankulcu.github.io/courses-pdfs/covers/programming-with-c.jpg
+resource: "Interactive simulation"
+course:
+  name: "C ile Programlama"
+  url: "/teaching/programming-with-c/?lang=tr"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="../slides/deck/oyun.css">
+<link rel="stylesheet" href="../slides/deck/oyun-dar.css" media="(max-width: 640px)">
+
+<style>
+.osim,.osim-dlg{
+  --ds-c0:#0072b2;--ds-c1:#e69f00;--ds-c2:#009e73;--ds-c3:#cc79a7;--ds-c4:#56b4e9;--ds-c5:#d55e00;--ds-c6:#7b5fb0;--ds-c7:#a89a00;
+  --o-bg:var(--ds-bg);
+  --o-fg:var(--ds-text);
+  --o-link:var(--ds-link);
+  --o-muted:color-mix(in srgb,var(--o-fg) 82%,var(--o-bg));
+  --o-line:color-mix(in srgb,var(--o-fg) 66%,var(--o-bg));
+  --o-soft:color-mix(in srgb,var(--o-fg) 16%,var(--o-bg));
+  --o-surf:color-mix(in srgb,var(--o-fg) 5%,var(--o-bg));
+  --o-cell:color-mix(in srgb,var(--o-fg) 9%,var(--o-bg));
+  --o-pri:var(--ds-link-text, var(--ds-link));
+  --o-on-pri:var(--ds-bg);
+  --o-acc:color-mix(in srgb,var(--o-link) 65%,var(--o-fg));
+  --o-hit:color-mix(in srgb,var(--ds-c0) 60%,var(--o-fg));
+  --o-flt:color-mix(in srgb,var(--ds-c5) 60%,var(--o-fg));
+  --o-hit-bg:color-mix(in srgb,var(--o-hit) 20%,var(--o-bg));
+  --o-flt-bg:color-mix(in srgb,var(--o-flt) 20%,var(--o-bg));
+}
+.osim{
+  --o-dur:420ms;
+  position:relative;box-sizing:border-box;display:flex;flex-direction:column;gap:6px;height:100%;
+  color:var(--o-fg);overflow:hidden;
+  font:14px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  font-variant-numeric:tabular-nums;
+}
+.osim *,.osim *::before,.osim *::after{box-sizing:border-box;transition:none}
+.osim [hidden]{display:none !important}
+.osim table,.osim thead,.osim tbody,.osim tr,.osim th,.osim td{color:var(--o-fg);background:transparent;border-color:var(--o-soft)}
+.osim h1,.osim h3,.osim p{margin:0;padding:0}
+.osim button{font:inherit;color:var(--o-fg);background:var(--o-bg);border:1px solid var(--o-line);border-radius:9px;
+  height:32px;min-height:0;padding:0 10px;margin:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  font-weight:650;font-size:13.5px;line-height:1;white-space:nowrap;box-shadow:none}
+.osim button:hover{background:var(--o-cell)}
+.osim button:disabled{opacity:.45;cursor:not-allowed}
+.osim button:focus-visible,.osim input:focus-visible,.osim [tabindex]:focus-visible{outline:2px solid var(--o-fg);outline-offset:2px}
+.osim button.osim-pri,.osim button[aria-pressed="true"]{background:var(--o-pri);border-color:var(--o-pri);color:var(--o-on-pri)}
+.osim .osim-ib{width:32px;padding:0}
+.osim svg{width:18px;height:18px;flex:none;overflow:visible}
+.osim svg.fi{fill:currentColor;stroke:none}
+.osim svg.st{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.osim .osim-bar{position:relative;flex:none;display:flex;flex-direction:column;gap:5px;padding:6px 8px;background:var(--o-bg);border-radius:10px;box-shadow:0 0 0 1px var(--o-soft)}
+.osim .osim-row{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;min-width:0}
+.osim .osim-lbl{font-size:12px;font-weight:700;color:var(--o-muted);text-transform:uppercase;letter-spacing:.03em}
+.osim .osim-grp{display:inline-flex;flex:none;align-items:center;gap:3px}
+.osim .osim-spacer{flex:1}
+.osim input[type="range"]{width:70px;height:20px;min-height:0;padding:0;margin:0;border:0;background:transparent;box-shadow:none;accent-color:var(--o-pri);display:inline-block;vertical-align:middle}
+.osim .osim-speedv{font-size:13px;font-weight:700;min-width:34px}
+.osim .osim-stage{position:relative;flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 236px;gap:6px}
+.osim .osim-viz{position:relative;min-width:0;min-height:0;overflow:hidden;background:var(--o-bg);border-radius:10px;padding:6px 8px;box-shadow:0 0 0 1px var(--o-soft);display:flex;flex-direction:column;gap:6px}
+.osim .osim-foot{flex:none;display:flex;align-items:center;gap:8px;flex-wrap:nowrap;padding:4px 8px;background:var(--o-bg);border-radius:10px;box-shadow:0 0 0 1px var(--o-soft)}
+.osim-dlg dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0 0 8px}
+.osim-dlg dt{font-weight:800}
+.osim-dlg dd{margin:0}
+.osim-dlg .osim-legend{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px;font-size:14px;font-weight:650}
+.osim-dlg .osim-legend span{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:7px}
+/* ---- işaretçi ve bellek ---- */
+.osim .osim-stage.cb-stage{grid-template-columns:292px minmax(0,1fr)}
+.osim .cb-sel{height:32px;min-height:0;max-width:236px;padding:0 6px;border:1px solid var(--o-line);border-radius:9px;background:var(--o-bg);color:var(--o-fg);font:inherit;font-weight:650;font-size:13.5px;margin-bottom:0}
+.osim .cb-sel:focus-visible{outline:2px solid var(--o-fg);outline-offset:2px}
+.osim .cb-count{font-weight:800;min-width:58px;text-align:right}
+.osim .cb-code{position:relative;min-width:0;min-height:0;margin:0;padding:6px 0;overflow:auto;background:var(--o-bg);border-radius:10px;box-shadow:0 0 0 1px var(--o-soft);
+  font:12.2px/16.4px ui-monospace,Consolas,Menlo,monospace;list-style:none}
+.osim .cb-code li{display:flex;min-width:max-content;margin:0;padding:0 8px 0 0;white-space:pre;color:var(--o-fg)}
+.osim .cb-code li i{flex:none;width:24px;margin-right:6px;text-align:right;font-style:normal;color:var(--o-muted)}
+.osim .cb-code li.on{background:var(--o-hit-bg);box-shadow:inset 4px 0 0 var(--o-hit);font-weight:700}
+.osim .cb-code li.on.bad{background:var(--o-flt-bg);box-shadow:inset 4px 0 0 var(--o-flt)}
+.osim .cb-right{display:flex;flex-direction:column;gap:6px;min-width:0;min-height:0}
+.osim .cb-viz{flex:1;padding:6px 8px;overflow:auto}
+.osim .cb-mem{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:42px;align-items:start}
+.osim .cb-mem.noheap{grid-template-columns:minmax(0,1fr) 104px}
+.osim .cb-col{display:flex;flex-direction:column;gap:5px;min-width:0}
+.osim .cb-h{display:flex;justify-content:space-between;gap:6px;font-size:12.5px;font-weight:750}
+.osim .cb-h span{color:var(--o-muted);font-weight:600}
+.osim .cb-box{border:1.5px solid var(--o-line);border-radius:9px;overflow:hidden;background:var(--o-bg)}
+.osim .cb-cap{display:flex;justify-content:space-between;gap:6px;padding:2px 7px;background:var(--o-cell);font-size:12.5px;font-weight:750;line-height:18px}
+.osim .cb-cap em{font-style:normal;font-weight:650}
+.osim .cb-box.dead{border-style:dashed;border-color:var(--o-flt)}
+.osim .cb-box.dead .cb-row,.osim .cb-box.dead .cb-cap{background:repeating-linear-gradient(135deg,transparent 0 7px,color-mix(in srgb,var(--o-flt) 12%,transparent) 7px 9px),var(--o-bg)}
+.osim .cb-box.leak{border-color:var(--o-flt);border-width:2px}
+.osim .cb-row{display:grid;grid-template-columns:48px 62px minmax(0,1fr) 50px;gap:5px;align-items:center;min-height:25px;padding:1px 7px;border-top:1px solid var(--o-soft);font-size:12.5px;line-height:15px}
+.osim .cb-box.wide .cb-row{grid-template-columns:72px 62px minmax(0,1fr) 50px}
+.osim .cb-heap .cb-row{grid-template-columns:22px minmax(0,1fr) 50px;gap:3px;padding:1px 6px}
+.osim .cb-row b{font-family:ui-monospace,Consolas,Menlo,monospace;font-weight:750;white-space:nowrap}
+.osim .cb-row .v{padding:1px 3px;border:1px solid var(--o-line);border-radius:6px;background:var(--o-surf);font-family:ui-monospace,Consolas,Menlo,monospace;font-weight:750;font-size:12.2px;line-height:17px;text-align:center;white-space:nowrap}
+.osim .cb-row .v.un{border-style:dashed;font-family:inherit;font-weight:650}
+.osim .cb-row .v.ind{border:1.5px dashed var(--o-flt);background:var(--o-flt-bg);font-family:inherit;font-weight:700}
+.osim .cb-row .v.chg{border:2px solid var(--o-hit);background:var(--o-hit-bg)}
+.osim .cb-row .m{color:var(--o-muted);font-size:12px}
+.osim .cb-row .a{font-family:ui-monospace,Consolas,Menlo,monospace;color:var(--o-muted);font-size:12px;text-align:right;white-space:nowrap}
+.osim .cb-row.past{border-top:1.5px dashed var(--o-line)}
+.osim .cb-row.past .v{border:0;background:transparent;font-family:inherit;font-weight:600}
+.osim .cb-none{padding:8px;border:1.5px dashed var(--o-soft);border-radius:9px;color:var(--o-muted);font-size:12.5px;text-align:center}
+.osim svg.cb-arrows{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.osim .cb-arrows path{fill:none;stroke:var(--o-acc);stroke-width:2}
+.osim .cb-arrows path.tip{fill:var(--o-acc);stroke:none}
+.osim .cb-arrows .dg{stroke:var(--o-flt);stroke-dasharray:5 4}
+.osim .cb-arrows .tip.dg{fill:var(--o-flt);stroke:none}
+.osim .cb-out{flex:none;display:flex;gap:8px;min-height:40px;padding:4px 9px;background:var(--o-bg);border-radius:10px;box-shadow:0 0 0 1px var(--o-soft);align-items:center}
+.osim .cb-out pre{flex:1;margin:0;padding:0;border:0;background:transparent;color:var(--o-fg);font:700 13px/16px ui-monospace,Consolas,Menlo,monospace;white-space:pre-wrap;overflow:visible}
+.osim .cb-foot{flex:none;height:86px;overflow:auto;padding:6px 10px;background:var(--o-bg);border-radius:10px;box-shadow:0 0 0 1px var(--o-soft);font-size:13.5px;line-height:18px}
+.osim .cb-foot.ub{box-shadow:0 0 0 2px var(--o-flt)}
+.osim .cb-foot p{margin:0 0 2px;font-weight:600}
+.osim .cb-foot .cb-tool{font-weight:500}
+.osim .cb-tag{display:inline-block;margin-right:6px;padding:0 7px;border-radius:6px;background:var(--o-flt-bg);box-shadow:inset 0 0 0 1.5px var(--o-flt);font-weight:800}
+.osim-dlg details{margin:4px 0 8px}
+.osim-dlg summary{cursor:pointer;font-weight:700}
+.osim-dlg details p{margin:4px 0 0}
+.osim-dlg kbd{font:inherit;font-size:13px;font-weight:750;padding:1px 5px;border-radius:5px;box-shadow:inset 0 0 0 1px var(--o-line)}
+@media (max-width:640px){
+  .osim .cb-sel{flex:1 1 100%;width:100%;max-width:none}
+  .is-flow .osim{display:flex;flex-direction:column}
+  .is-flow .osim>.osim-bar{order:-2}
+  .is-flow .osim>.cb-foot{order:-1;min-height:72px}
+  .is-flow .osim .osim-stage.cb-stage{display:flex;flex-direction:column}
+  .osim .cb-code{flex:none;max-height:340px;font-size:13px;line-height:19px}
+  .is-flow .osim-scroll>#cb-viz{width:100%;height:auto;min-height:220px;overflow:hidden}
+  .osim .cb-mem,.osim .cb-mem.noheap{display:flex;flex-direction:column;align-items:stretch;gap:12px;padding-right:42px}
+  .osim .cb-row{grid-template-columns:48px 66px minmax(0,1fr) 60px;min-height:28px;font-size:13px}
+  .osim .cb-box.wide .cb-row{grid-template-columns:78px 60px minmax(0,1fr) 56px;gap:4px}
+  .osim .cb-heap .cb-row{grid-template-columns:48px 66px minmax(0,1fr)}
+  .osim :is(.cb-row .m,.cb-row .a,.cb-row .v,.cb-h,.cb-cap,.cb-none){font-size:13px}
+  .osim .cb-foot{height:auto;min-height:168px;font-size:15px;line-height:21px}
+  .osim-dlg .agt-oyun__close{min-height:40px}
+}
+</style>
+
+<div class="osim-cb-stage agt-oyun agt-oyun--stage" lang="tr">
+  <header class="agt-oyun__head">
+    <div class="agt-oyun__titles"><p class="agt-oyun__kicker">Hafta 19 · Simülasyon</p><h1>İşaretçi ve Bellek Simülatörü</h1></div>
+    <button type="button" class="agt-oyun__help" aria-controls="cb-about" aria-label="Bilgi ve yardım">?</button>
+    <a class="agt-oyun__back" href="Hafta_19_Dinamik_Bellek_Ayirma.html">← Hafta 19</a>
+  </header>
+  <div class="agt-oyun__body">
+<div class="osim" id="osim-cb">
+  <div class="osim-bar">
+    <div class="osim-row">
+      <label class="osim-lbl" for="cb-prog">Program</label>
+      <select class="cb-sel" id="cb-prog"></select>
+      <div class="osim-grp" role="group" aria-label="Oynatma">
+        <button type="button" class="osim-ib" data-act="first" aria-label="Sıfırla, başa dön (Home)" title="Sıfırla (Home)"><svg class="fi" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="5" width="2.6" height="14" rx="1"/><path d="M13 6v12l-6-6z"/><path d="M20 6v12l-6-6z"/></svg></button>
+        <button type="button" class="osim-ib" data-act="prev" aria-label="Önceki adım (Sol ok)" title="Önceki (&#8592;)"><svg class="fi" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="5" width="2.6" height="14" rx="1"/><path d="M18 6v12l-8-6z"/></svg></button>
+        <button type="button" class="osim-ib osim-pri" data-act="play" id="cb-play" aria-label="Oynat (Boşluk)"><svg class="fi" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path id="cb-playicon" d="M8 5l11 7-11 7z"/></svg></button>
+        <button type="button" data-act="next" aria-label="Sonraki adım (Sağ ok)" title="Sonraki (&#8594;)">Sonraki <svg class="fi" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6v12l8-6z"/><rect x="16.4" y="5" width="2.6" height="14" rx="1"/></svg></button>
+        <button type="button" class="osim-ib" data-act="last" aria-label="Son adım (End)" title="Son (End)"><svg class="fi" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6v12l6-6z"/><path d="M11 6v12l6-6z"/><rect x="17.4" y="5" width="2.6" height="14" rx="1"/></svg></button>
+      </div>
+      <div class="osim-grp">
+        <label class="osim-lbl" for="cb-speed">Hız</label>
+        <input type="range" id="cb-speed" min="0" max="4" step="1" value="2">
+        <span class="osim-speedv" id="cb-speedv"></span>
+      </div>
+      <span class="osim-spacer"></span>
+      <span class="cb-count" id="cb-count" title="Adım">0 / 0</span>
+    </div>
+  </div>
+
+  <div class="osim-stage cb-stage">
+    <ol class="cb-code" id="cb-code" tabindex="0" aria-label="C programı"></ol>
+    <div class="cb-right">
+      <div class="osim-viz cb-viz" id="cb-viz" role="img" aria-label="Bellek">
+        <div class="cb-mem" id="cb-mem"></div>
+        <svg class="cb-arrows" id="cb-arrows" aria-hidden="true" focusable="false"></svg>
+      </div>
+      <div class="cb-out"><span class="osim-lbl">Çıktı</span><pre id="cb-outtext"></pre></div>
+    </div>
+  </div>
+
+  <div class="cb-foot" id="cb-foot" role="status" aria-live="polite"></div>
+</div>
+  </div>
+  <dialog class="agt-oyun__dialog osim-dlg" id="cb-about" lang="tr">
+    <button type="button" class="agt-oyun__close">Kapat</button>
+    <h2>İşaretçi ve Bellek Simülatörü</h2>
+    <p>Kısa C programlarını satır satır izler, her satırdan sonra yığın çerçevelerini ve heap bloklarını görürsünüz. Her değişkenin adı, değeri, türü, boyutu ve adresi yazılıdır; işaretçiler gösterdikleri nesneye okla bağlanır.</p>
+    <h3>Kullanım</h3>
+    <ul>
+      <li>Listeden bir program seçin. Vurgulanan satır, az önce çalışan satırdır; altta ne olduğu yazar.</li>
+      <li><b>Sonraki</b> ve geri düğmesi bir adım ilerletir ya da geriletir; ▶ kendiliğinden yürütür; baştaki düğme sıfırlar.</li>
+      <li>Klavye: <kbd>←</kbd> <kbd>→</kbd> adım, <kbd>Boşluk</kbd> oynat ya da duraklat, <kbd>Home</kbd> baş, <kbd>End</kbd> son.</li>
+    </ul>
+    <h3>Gösterim</h3>
+    <dl>
+      <dt>Kalın mavi kutu</dt><dd>Bu adımda yazılan değer.</dd>
+      <dt>belirsiz</dt><dd>Henüz yazılmamış bellek ya da gösterdiği nesnenin ömrü bitmiş bir işaretçi.</dd>
+      <dt>Kesikli ok</dt><dd>Sarkan işaretçi: eskiden gösterdiği yer.</dd>
+      <dt>Taralı kutu</dt><dd>Atılmış çerçeve ya da serbest bırakılmış blok. İçindeki değerler programa ait değildir, bu yüzden yazılmaz.</dd>
+    </dl>
+    <h3>Simülatörün sınırları</h3>
+    <ul>
+      <li>Bu bir C yorumlayıcısı değildir. Adımlar, seçilebilen on program için önceden hazırlanmıştır; kodu değiştiremezsiniz.</li>
+      <li>Adresler örnektir ve kısaltılmıştır (0x7f… yığın, 0x55… heap). Gerçek adresler her çalıştırmada değişir; derleyici değişkenleri başka sırayla koyabilir, hatta hiç belleğe koymayabilir.</li>
+      <li>Boyutlar LP64 veri modeline göredir (64 bit Linux ve macOS): <code>int</code> 4, işaretçi 8 bayt.</li>
+      <li>Tanımsız davranışta standart hiçbir sonucu güvence altına almaz. Simülatör bu satırda değer uydurmaz, durur ve nedenini yazar.</li>
+    </ul>
+    <h3>free sonrasında işaretçi</h3>
+    <p><code>free(p)</code> yalnızca adresi alır, p değişkenine yazamaz; bu yüzden uygulamada p’deki bitler genellikle aynı kalır. C17’ye göre ise nesnenin ömrü bitince onu gösteren işaretçinin değeri belirsizleşir. O adresi kullanmak bir yana, değerini karşılaştırmaya bile güvenilmez.</p>
+    <h3>Kendi bilgisayarınızda denetleyin</h3>
+    <p><code>gcc -std=c17 -Wall -Wextra -g -fsanitize=address prog.c</code> ile derleyip çalıştırın ya da programı <code>-fsanitize</code> olmadan derleyip <code>valgrind --leak-check=full ./a.out</code> ile çalıştırın. Aynı derlemede ikisi birlikte kullanılmaz.</p>
+    <h3>Kendiniz deneyin</h3>
+    <ol>
+      <li>“Dizi ve işaretçi aritmetiği” programında <code>p++</code> adresi kaç bayt ilerletir? <code>end - p</code> neden 12 değil 3’tür?
+        <details><summary>Cevap</summary><p>4 bayt: 0x7f…90’dan 0x7f…94’e. İşaretçi aritmetiği eleman sayısıyla çalışır; 0x7f…a0 ile 0x7f…94 arasındaki 12 bayt, sizeof(int) = 4’e bölünür ve 3 eleman bulunur.</p></details></li>
+      <li>İki swap programında çağrı adımlarını karşılaştırın. İkisinde de kopyalama var; sonuç neden farklı?
+        <details><summary>Cevap</summary><p>swap_broken’a 1 ve 2 değerleri kopyalanır, değişen bu kopyalardır; çıktı x=1 y=2 olur. swap’a ise x ile y’nin adresleri (0x7f…a4 ve 0x7f…a0) kopyalanır; *a ve *b bu adreslere, yani main’in değişkenlerine yazar; çıktı x=2 y=1 olur.</p></details></li>
+      <li>“Serbest bıraktıktan sonra kullanma” programında p = NULL yapıldığı hâlde neden hata oluşur?
+        <details><summary>Cevap</summary><p>q aynı adresin ikinci kopyasıdır ve p = NULL ona dokunmaz. free sırasında ikisi de belirsizleşir, ama yalnızca p’ye yeni bir değer verilir.</p></details></li>
+      <li>“Bellek sızıntısı” programında kaç bayt sızar? Hangi satırı değiştirerek düzeltirsiniz?
+        <details><summary>Cevap</summary><p>Yalnızca work(-1) çağrısındaki blok sızar: 2 × 4 = 8 bayt. 11. satırdaki erken return’den önce free(tmp) çağrılmalıdır; tek çıkış noktası kullanan bir düzen de aynı işi görür.</p></details></li>
+    </ol>
+  </dialog>
+</div>
+
+<script src="../slides/deck/oyun.js"></script>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var INC = "#include \x3cstdio.h>", LIB = "#include \x3cstdlib.h>";
+  var CHECK = ["\tif (p == NULL) {", "\t\treturn EXIT_FAILURE;", "\t}"];
+
+  /* Durum kurucu: programlar bir kez yürütülür, her adımın anlık görüntüsü saklanır.
+     Değerler: sayı ya da metin; U = belirsiz içerik; {to, a} = işaretçi; {dead} = belirsizleşmiş işaretçi. */
+  var U = { u: 1 };
+  function Machine() {
+    this.frames = []; this.heap = []; this.out = ""; this.steps = [];
+  }
+  Machine.prototype = {
+    push: function (name) { this.frames.push({ name: name, vars: [] }); return this; },
+    v: function (id, type, size, addr, val) {
+      this.frames[this.frames.length - 1].vars.push({ id: id, n: id, t: type, z: size, a: addr, v: val });
+      return this;
+    },
+    past: function (id, name, addr) {
+      this.frames[this.frames.length - 1].vars.push({ id: id, n: name, t: "", z: 0, a: addr, v: "", past: 1 });
+      return this;
+    },
+    find: function (id) {
+      var r = null;
+      this.frames.forEach(function (f) { f.vars.forEach(function (x) { if (x.id === id) r = x; }); });
+      this.heap.forEach(function (b) { b.cells.forEach(function (x) { if (x.id === id) r = x; }); });
+      return r;
+    },
+    set: function (id, val) { this.find(id).v = val; return this; },
+    ptr: function (to) { return { to: to, a: this.find(to).a }; },
+    alloc: function (id, addrs) {
+      this.heap.push({ id: id, a: addrs[0], size: addrs.length * 4, st: "live", cells: addrs.map(function (a, i) { return { id: id + i, n: "[" + i + "]", a: a, v: U }; }) });
+      return this;
+    },
+    /* ömrü biten nesneyi gösteren her işaretçinin değeri belirsizleşir */
+    kill: function (ids) {
+      this.frames.forEach(function (f) { f.vars.forEach(function (x) { if (x.v && x.v.to && ids.indexOf(x.v.to) >= 0) x.v = { to: x.v.to, a: x.v.a, dead: 1 }; }); });
+    },
+    free: function (id) {
+      var b = this.heap.filter(function (x) { return x.id === id; })[0];
+      b.st = "freed";
+      this.kill(b.cells.map(function (c) { return c.id; }));
+      return this;
+    },
+    leak: function (id) { this.heap.forEach(function (b) { if (b.id === id) b.st = "leak"; }); return this; },
+    /* return: çerçeve bu adımda soluk görünür, sonraki adımda kalkar (keep: sarkan işaretçi için durur) */
+    pop: function (keep) {
+      var f = this.frames[this.frames.length - 1];
+      f.dead = keep ? 2 : 1;
+      this.kill(f.vars.map(function (x) { return x.id; }));
+      return this;
+    },
+    say: function (line, text, tool, ub) {
+      this.steps.push(JSON.parse(JSON.stringify({ line: line, text: text, tool: tool || "", ub: !!ub, frames: this.frames, heap: this.heap, out: this.out })));
+      this.frames = this.frames.filter(function (f) { return f.dead !== 1; });
+      return this;
+    }
+  };
+
+  var END = "return 0: main’in çerçevesi atılır, program biter.";
+  var PROGS = [
+    { id: "deref", g: 0, name: "Adres ve dolaylı erişim",
+      code: [INC, "", "int main(void)", "{", "\tint count = 42;", "\tint *p = &count;", "\tprintf(\"%d\\n\", *p);", "\t*p = 99;", "\tprintf(\"%d\\n\", count);", "\treturn 0;", "}"],
+      run: function (m) {
+        m.push("main").v("count", "int", 4, "0x7f…6c", 42).say(5, "main’in çerçevesinde count için 4 bayt ayrılır ve 42 yazılır. Örnek adresi 0x7f…6c.");
+        m.v("p", "int *", 8, "0x7f…60", m.ptr("count")).say(6, "&count, count’un adresidir. p ayrı bir değişkendir: kendi adresi vardır, değeri ise 0x7f…6c’dir.");
+        m.out += "42\n"; m.say(7, "*p dolaylı erişimdir: p’deki adrese gidilir, oradaki int okunur. Yazılan değer 42.");
+        m.set("count", 99).say(8, "*p = 99 aynı adrese yazar. Değişen p değil, count’tur.");
+        m.out += "99\n"; m.say(9, "count adıyla okunan değer de 99’dur: *p ile count aynı nesnedir.");
+        m.pop().say(10, END);
+      } },
+    { id: "swapval", g: 0, name: "swap: değerle",
+      code: [INC, "", "static void swap_broken(int a, int b)", "{", "\tint temp = a;", "\ta = b;", "\tb = temp;", "}", "", "int main(void)", "{", "\tint x = 1, y = 2;", "\tswap_broken(x, y);", "\tprintf(\"x=%d y=%d\\n\", x, y);", "\treturn 0;", "}"],
+      run: function (m) {
+        m.push("main").v("x", "int", 4, "0x7f…a4", 1).v("y", "int", 4, "0x7f…a0", 2).say(12, "main’de iki değişken var: x = 1, y = 2.");
+        m.push("swap_broken").v("a", "int", 4, "0x7f…7c", 1).v("b", "int", 4, "0x7f…78", 2).say(13, "Çağrı yeni bir çerçeve açar. Argümanlar kopyalanır: a ile b, başka adreslerde duran yeni değişkenlerdir.");
+        m.v("temp", "int", 4, "0x7f…74", 1).say(5, "temp = a: temp 1 olur.");
+        m.set("a", 2).say(6, "a = b: yalnızca kopya değişir, a = 2.");
+        m.set("b", 1).say(7, "b = temp: kopyalar yer değiştirdi. main’deki x ve y’ye dokunulmadı.");
+        m.pop().say(8, "Fonksiyon döner; çerçevesi, içindeki kopyalarla birlikte atılır.");
+        m.out += "x=1 y=2\n"; m.say(14, "Çıktı x=1 y=2: değerle geçirmede çağıranın değişkenleri değişmez.");
+        m.pop().say(15, END);
+      } },
+    { id: "swapptr", g: 0, name: "swap: işaretçiyle",
+      code: [INC, "", "static void swap(int *a, int *b)", "{", "\tint temp = *a;", "\t*a = *b;", "\t*b = temp;", "}", "", "int main(void)", "{", "\tint x = 1, y = 2;", "\tswap(&x, &y);", "\tprintf(\"x=%d y=%d\\n\", x, y);", "\treturn 0;", "}"],
+      run: function (m) {
+        m.push("main").v("x", "int", 4, "0x7f…a4", 1).v("y", "int", 4, "0x7f…a0", 2).say(12, "Aynı başlangıç: x = 1, y = 2.");
+        m.push("swap").v("a", "int *", 8, "0x7f…78", m.ptr("x")).v("b", "int *", 8, "0x7f…70", m.ptr("y")).say(13, "Argümanlar yine kopyalanır, ama bu kez kopyalanan adreslerdir: a, x’i; b, y’yi gösterir.");
+        m.v("temp", "int", 4, "0x7f…6c", 1).say(5, "temp = *a: a’nın gösterdiği x okunur, temp 1 olur.");
+        m.set("x", 2).say(6, "*a = *b: y okunur (2) ve main’in x’ine yazılır.");
+        m.set("y", 1).say(7, "*b = temp: main’in y’sine 1 yazılır.");
+        m.pop().say(8, "Çerçeve atılır, a ve b yok olur; değişiklik x ile y’de kalır.");
+        m.out += "x=2 y=1\n"; m.say(14, "Çıktı x=2 y=1. C’de yine değerle geçirme vardır; geçirilen değerler adrestir.");
+        m.pop().say(15, END);
+      } },
+    { id: "array", g: 0, name: "Dizi ve işaretçi aritmetiği",
+      code: ["#include \x3cstddef.h>", INC, "", "int main(void)", "{", "\tint values[4] = {10, 20, 30, 40};", "\tint *p = values;", "\tp++;", "\tprintf(\"%d %d\\n\", *p, p[2]);", "\tint *end = values + 4;", "\tptrdiff_t left = end - p;", "\tprintf(\"%td\\n\", left);", "\treturn 0;", "}"],
+      run: function (m) {
+        m.push("main");
+        ["90", "94", "98", "9c"].forEach(function (h, i) { m.v("values[" + i + "]", "int", 4, "0x7f…" + h, (i + 1) * 10); });
+        m.say(6, "values dizisinin dört int’i yan yana durur; adresler 4’er bayt artar.");
+        m.v("p", "int *", 8, "0x7f…88", m.ptr("values[0]")).say(7, "Dizi adı burada ilk elemanının adresine dönüşür: p = &values[0].");
+        m.set("p", m.ptr("values[1]")).say(8, "p++ bir eleman ilerler: sizeof(int) = 4 olduğu için adres 0x7f…90’dan 0x7f…94’e geçer.");
+        m.out += "20 40\n"; m.say(9, "*p = values[1] = 20. p[2], *(p + 2) demektir; p’den iki eleman ötesi values[3] = 40’tır.");
+        m.past("e.past", "values + 4", "0x7f…a0").v("end", "int *", 8, "0x7f…80", m.ptr("e.past")).say(10, "values + 4, son elemanın bir ötesidir. Bu adres oluşturulabilir ve karşılaştırılabilir; orada nesne yoktur, *end tanımsız davranış olurdu.");
+        m.v("left", "ptrdiff_t", 8, "0x7f…78", 3).say(11, "end - p eleman sayısını verir: 3. Aradaki 12 bayt değil, 12 / 4.");
+        m.out += "3\n"; m.say(12, "ptrdiff_t türü %td ile yazdırılır.");
+        m.pop().say(13, END);
+      } },
+    { id: "pp", g: 0, name: "İşaretçiye işaretçi",
+      code: [INC, "", "int main(void)", "{", "\tint value = 42, other = 7;", "\tint *p = &value;", "\tint **pp = &p;", "\t**pp = 50;", "\t*pp = &other;", "\tprintf(\"%d %d\\n\", value, *p);", "\treturn 0;", "}"],
+      run: function (m) {
+        m.push("main").v("value", "int", 4, "0x7f…6c", 42).v("other", "int", 4, "0x7f…68", 7).say(5, "İki int: value = 42, other = 7.");
+        m.v("p", "int *", 8, "0x7f…60", m.ptr("value")).say(6, "p, value’yu gösterir.");
+        m.v("pp", "int **", 8, "0x7f…58", m.ptr("p")).say(7, "p de bir nesnedir ve adresi vardır (0x7f…60). pp bu adresi tutar; türü int **’dır.");
+        m.set("value", 50).say(8, "**pp iki adımda çözülür: *pp = p, *p = value. value 50 olur.");
+        m.set("p", m.ptr("other")).say(9, "*pp = &other, p’nin kendisini değiştirir. Artık p, other’ı gösterir; value 50 kalır.");
+        m.out += "50 7\n"; m.say(10, "Çıktı 50 7. Bir fonksiyon çağıranın işaretçisini değiştirecekse bu yüzden int ** alır.");
+        m.pop().say(11, END);
+      } },
+    { id: "malloc", g: 1, name: "malloc ve free",
+      code: [INC, LIB, "", "int main(void)", "{", "\tint *p = malloc(3 * sizeof *p);"].concat(CHECK, ["\tfor (int i = 0; i \x3c 3; i++) {", "\t\tp[i] = (i + 1) * 10;", "\t}", "\tprintf(\"%d\\n\", p[2]);", "\tfree(p);", "\tp = NULL;", "\treturn 0;", "}"]),
+      run: function (m) {
+        m.push("main").alloc("h", ["0x55…a0", "0x55…a4", "0x55…a8"]).v("p", "int *", 8, "0x7f…68", m.ptr("h0")).say(6, "malloc heap’te 3 × 4 = 12 baytlık bir blok ayırır ve başlangıç adresini döndürür. p yığında, blok heap’tedir. Bloğun içeriği belirsizdir; yazmadan okumak tanımsız davranıştır.");
+        m.say(7, "Her ayırma denetlenir. p, NULL değil; program sürer.");
+        [10, 20, 30].forEach(function (x, i) { m.set("h" + i, x).say(11, "i = " + i + ": p[" + i + "] = " + x + ", yani " + ["0x55…a0", "0x55…a4", "0x55…a8"][i] + " adresine yazılır."); });
+        m.out += "30\n"; m.say(13, "p[2] okunur: 30.");
+        m.free("h").say(14, "free(p) bloğu bellek ayırıcıya geri verir. free, p’ye yazmaz; ama gösterdiği nesnenin ömrü bittiği için p’nin değeri standarda göre belirsizdir. p artık sarkan bir işaretçidir.");
+        m.set("p", "NULL").say(15, "p = NULL alışkanlığı: p yeniden belirli bir değer taşır. free(NULL) hiçbir şey yapmaz; *p ise yaygın sistemlerde hemen çöker.");
+        m.pop().say(16, END, "AddressSanitizer (LeakSanitizer ile) ve Valgrind bu programda hata bildirmez.");
+      } },
+    { id: "leak", g: 2, name: "Bellek sızıntısı",
+      code: [LIB, "", "static int work(int n)", "{", "\tint *tmp = malloc(2 * sizeof *tmp);", "\tif (tmp == NULL) {", "\t\treturn -1;", "\t}", "\ttmp[0] = n;", "\tif (n \x3c 0) {", "\t\treturn -1;", "\t}", "\tfree(tmp);", "\treturn 0;", "}", "", "int main(void)", "{", "\twork(5);", "\twork(-1);", "\treturn 0;", "}"],
+      run: function (m) {
+        m.push("main").say(18, "main başlar. work iki kez çağrılacak.");
+        m.push("work").v("n", "int", 4, "0x7f…6c", 5).say(19, "work(5) çağrılır; n = 5.");
+        m.alloc("h", ["0x55…a0", "0x55…a4"]).v("tmp", "int *", 8, "0x7f…60", m.ptr("h0")).say(5, "Heap’te 2 × 4 = 8 baytlık bir blok ayrılır.");
+        m.set("h0", 5).say(9, "tmp[0] = 5 yazılır.");
+        m.say(10, "n \x3c 0 yanlış; olağan yoldan devam edilir.");
+        m.free("h").say(13, "free(tmp): bu yolda blok geri verilir. tmp’nin değeri artık belirsizdir.");
+        m.pop().say(14, "work döner. Sızıntı yok.");
+        m.heap = [];
+        m.push("work").v("n", "int", 4, "0x7f…6c", -1).say(20, "work(-1) çağrılır; n = −1.");
+        m.alloc("k", ["0x55…c0", "0x55…c4"]).v("tmp", "int *", 8, "0x7f…60", m.ptr("k0")).say(5, "Yine 8 bayt ayrılır. Ayırıcı önceki bloğun adresini yeniden verebilir de; burada farklı bir adres gösteriliyor.");
+        m.set("k0", -1).say(9, "tmp[0] = −1 yazılır.");
+        m.say(10, "n \x3c 0 doğru: hata yoluna girilir.");
+        m.leak("k").pop().say(11, "Erken return, free satırını atlar. tmp çerçeveyle birlikte yok olur; bloğun adresini tutan başka işaretçi yoktur, blok bir daha serbest bırakılamaz. Sızıntı budur.");
+        m.pop().say(21, "Program biter. İşletim sistemi belleği geri alır, ama uzun süre çalışan bir programda bu kayıplar birikir.",
+          "LeakSanitizer: 8 byte(s) leaked in 1 allocation(s). Valgrind (--leak-check=full): definitely lost: 8 bytes in 1 blocks. İkisi de ayırmanın yapıldığı satırı gösterir (-g ile derlenmişse).");
+      } },
+    { id: "uaf", g: 2, name: "Serbest bıraktıktan sonra kullanma",
+      code: [INC, LIB, "", "int main(void)", "{", "\tint *p = malloc(sizeof *p);"].concat(CHECK, ["\t*p = 42;", "\tint *q = p;", "\tfree(p);", "\tp = NULL;", "\tprintf(\"%d\\n\", *q);", "\treturn 0;", "}"]),
+      run: function (m) {
+        m.push("main").alloc("h", ["0x55…a0"]).v("p", "int *", 8, "0x7f…68", m.ptr("h0")).say(6, "Heap’te tek int’lik (4 bayt) bir blok ayrılır.");
+        m.say(7, "p, NULL değil; program sürer.");
+        m.set("h0", 42).say(10, "*p = 42 bloğa yazar.");
+        m.v("q", "int *", 8, "0x7f…60", m.ptr("h0")).say(11, "q = p adresi kopyalar. Aynı bloğu gösteren iki işaretçi oldu.");
+        m.free("h").say(12, "free(p) bloğu geri verir. Bloğun ömrü biter; yalnız p’nin değil, q’nun değeri de belirsizleşir.");
+        m.set("p", "NULL").say(13, "p = NULL yalnızca p’yi düzeltir. q’ya dokunulmadı; o hâlâ sarkan işaretçidir.");
+        m.say(14, "*q, ömrü bitmiş bir nesneye erişir. Hangi değerin yazılacağı söylenemez: 42, başka bir sayı ya da çökme olabilir. Bu yüzden simülatör burada durur.",
+          "AddressSanitizer: heap-use-after-free, READ of size 4; kullanım, free ve malloc satırları ayrı ayrı verilir. Valgrind: Invalid read of size 4.", true);
+      } },
+    { id: "local", g: 2, name: "Yerelin adresini döndürme",
+      code: [INC, "", "static int *make_bad(void)", "{", "\tint local = 42;", "\treturn &local;", "}", "", "int main(void)", "{", "\tint *bad = make_bad();", "\tprintf(\"%d\\n\", *bad);", "\treturn 0;", "}"],
+      run: function (m) {
+        m.push("main").say(10, "main başlar.");
+        m.push("make_bad").v("local", "int", 4, "0x7f…3c", 42).say(5, "make_bad’in çerçevesinde local oluşur. Fonksiyon çalıştığı sürece geçerlidir.");
+        m.pop(1).say(6, "Adres hesaplanır ve return ile çerçeve atılır: local’in ömrü biter. Derleyici bu satır için uyarı verir (GCC: function returns address of local variable).");
+        m.frames[0].vars.push({ id: "bad", n: "bad", t: "int *", z: 8, a: "0x7f…68", v: { to: "local", a: "0x7f…3c", dead: 1 } });
+        m.say(11, "bad, ömrü bitmiş bir nesnenin adresini alır: sarkan işaretçidir ve değeri belirsizdir. GCC’nin yeni sürümleri burada null işaretçi döndürür.");
+        m.say(12, "*bad’e erişmek tanımsızdır. O bellek artık sonraki çağrılarındır; 42 yazdırabilir, çöp yazdırabilir ya da çökebilir. Simülatör burada durur.",
+          "Clang ile AddressSanitizer: stack-use-after-return (ASAN_OPTIONS=detect_stack_use_after_return=1). Valgrind yığın hatalarında sınırlıdır. Çözüm: değeri döndürmek ya da depolamayı çağırana bırakmak.", true);
+      } },
+    { id: "double", g: 2, name: "Çifte free",
+      code: [LIB, "", "int main(void)", "{", "\tint *p = malloc(2 * sizeof *p);"].concat(CHECK, ["\tint *q = p;", "\tp[0] = 1;", "\tfree(p);", "\tfree(q);", "\treturn 0;", "}"]),
+      run: function (m) {
+        m.push("main").alloc("h", ["0x55…a0", "0x55…a4"]).v("p", "int *", 8, "0x7f…68", m.ptr("h0")).say(5, "Heap’te 8 baytlık bir blok ayrılır.");
+        m.say(6, "p, NULL değil; program sürer.");
+        m.v("q", "int *", 8, "0x7f…60", m.ptr("h0")).say(9, "q aynı bloğu gösterir. Bloğun sahibi hangisi? Kod bunu belirtmiyor.");
+        m.set("h0", 1).say(10, "p[0] = 1 yazılır; q[0] ile okunsa yine 1 bulunur.");
+        m.free("h").say(11, "free(p) bloğu geri verir. p ve q’nun değerleri belirsizleşir.");
+        m.say(12, "free(q) aynı bloğu ikinci kez geri vermeye çalışır; bu tanımsız davranıştır. Ayırıcı hatayı fark edip programı sonlandırabilir, ya da heap sessizce bozulur.",
+          "AddressSanitizer: attempting double-free. Valgrind: Invalid free(). Çözüm: tek sahip belirlemek. free’den sonra p = NULL yazmak burada yetmez, çünkü q ayrı bir kopyadır.", true);
+      } }
+  ];
+  var GROUPS = ["Temeller", "Heap", "Bellek hataları"];
+  var T = {
+    stack: "Yığın", grows: "aşağı büyür", noheap: "Ayrılmış blok yok", nostack: "Çerçeve yok",
+    un: "belirsiz", unFull: "belirsiz içerik: henüz yazılmadı", ind: "belirsiz",
+    indFull: "belirsiz işaretçi değeri; son geçerli değeri ",
+    popped: "çerçeve atıldı", freed: "serbest", leak: "sızdı", noobj: "nesne yok",
+    ub: "Tanımsız davranış", tools: "Araçlar: ", none: "(henüz çıktı yok)", ubout: "tanımsız davranış: çıktı öngörülemez",
+    play: "Oynat (Boşluk)", pause: "Duraklat (Boşluk)", start: "Program henüz başlamadı. Sonraki düğmesine ya da → tuşuna basın.",
+    every: " sn’de bir adım"
+  };
+  var DELAYS = [4, 3, 2, 1.2, 0.7];
+  var NUM = function (x) { return String(x).replace(".", ","); };
+  var MINUS = function (x) { return String(x).replace(/^-/, "−"); };
+
+  var viz = $("cb-viz"), mem = $("cb-mem"), svg = $("cb-arrows"), code = $("cb-code"), foot = $("cb-foot");
+  var sel = $("cb-prog"), speed = $("cb-speed");
+  var prog, steps, pos = 0, timer = 0, playing = false, lastW = 0;
+
+  PROGS.forEach(function (p) {
+    var m = new Machine();
+    m.say(0, T.start);
+    p.run(m);
+    p.steps = m.steps;
+  });
+  GROUPS.forEach(function (g, gi) {
+    var og = document.createElement("optgroup");
+    og.label = g;
+    PROGS.forEach(function (p, i) {
+      if (p.g !== gi) return;
+      var o = document.createElement("option");
+      o.value = String(i); o.textContent = p.name;
+      og.appendChild(o);
+    });
+    sel.appendChild(og);
+  });
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+
+  /* önceki adımdaki değerler: değişen hücreleri vurgulamak için */
+  function valuesOf(s) {
+    var r = {};
+    if (!s) return r;
+    s.frames.forEach(function (f, i) { f.vars.forEach(function (x) { r[i + x.id] = JSON.stringify(x.v); }); });
+    s.heap.forEach(function (b) { b.cells.forEach(function (x) { r["h" + x.id] = JSON.stringify(x.v); }); });
+    return r;
+  }
+
+  function valueCell(x, gone, changed) {
+    var v = x.v, e = el("span", "v");
+    if (x.past) { e.textContent = T.noobj; return e; }
+    if (gone) { e.textContent = "—"; e.className = "v un"; return e; }
+    if (v && v.u) { e.textContent = T.un; e.title = T.unFull; e.className = "v un"; return e; }
+    if (v && v.dead) { e.textContent = T.ind; e.title = T.indFull + v.a; e.className = "v ind"; return e; }
+    e.textContent = v && v.to ? v.a : MINUS(v);
+    if (changed) e.className = "v chg";
+    return e;
+  }
+
+  function draw() {
+    mem.className = "cb-mem" + (prog.steps.some(function (x) { return x.heap.length; }) ? "" : " noheap");
+    var s = steps[pos], prev = valuesOf(steps[pos - 1]), links = [], spots = {};
+    mem.textContent = "";
+
+    var st = el("div", "cb-col"), h = el("div", "cb-h");
+    h.appendChild(el("b", "", T.stack)); h.appendChild(el("span", "", T.grows)); st.appendChild(h);
+    if (!s.frames.length) st.appendChild(el("div", "cb-none", T.nostack));
+    s.frames.forEach(function (f, fi) {
+      var long = f.vars.some(function (x) { return x.n.length > 6; });
+      var box = el("div", "cb-box" + (f.dead ? " dead" : "") + (long ? " wide" : "")), cap = el("div", "cb-cap");
+      cap.appendChild(el("span", "", f.name + "()"));
+      if (f.dead) cap.appendChild(el("em", "", T.popped));
+      box.appendChild(cap);
+      f.vars.forEach(function (x) {
+        var row = el("div", "cb-row" + (x.past ? " past" : ""));
+        var cell = valueCell(x, f.dead, prev[fi + x.id] !== JSON.stringify(x.v));
+        row.appendChild(el("b", "", x.n)); row.appendChild(cell);
+        row.appendChild(el("span", "m", x.past ? "" : x.t + " · " + x.z + " B"));
+        row.appendChild(el("span", "a", x.a));
+        box.appendChild(row);
+        spots[x.id] = row;
+        if (x.v && x.v.to && !f.dead) links.push({ from: cell, row: row, to: x.v.to, dead: x.v.dead });
+      });
+      st.appendChild(box);
+    });
+
+    var hp = el("div", "cb-col cb-heap"), hh = el("div", "cb-h");
+    hh.appendChild(el("b", "", "Heap")); hp.appendChild(hh);
+    if (!s.heap.length) hp.appendChild(el("div", "cb-none", T.noheap));
+    s.heap.forEach(function (b) {
+      var gone = b.st === "freed";
+      var box = el("div", "cb-box" + (gone ? " dead" : b.st === "leak" ? " leak" : "")), cap = el("div", "cb-cap");
+      cap.appendChild(el("span", "", b.size + " B"));
+      if (gone) cap.appendChild(el("em", "", T.freed));
+      if (b.st === "leak") cap.appendChild(el("em", "", "✗ " + T.leak));
+      box.appendChild(cap);
+      b.cells.forEach(function (x) {
+        var row = el("div", "cb-row");
+        row.appendChild(el("b", "", x.n));
+        row.appendChild(valueCell(x, gone, prev["h" + x.id] !== undefined && prev["h" + x.id] !== JSON.stringify(x.v)));
+        row.appendChild(el("span", "a", x.a));
+        box.appendChild(row);
+        spots[x.id] = row;
+      });
+      hp.appendChild(box);
+    });
+    mem.appendChild(st); mem.appendChild(hp);
+    arrows(links, spots);
+    viz.setAttribute("aria-label", describe(s));
+  }
+
+  function describe(s) {
+    var val = function (x) { return x.past ? T.noobj : x.v && x.v.u ? T.un : x.v && x.v.dead ? T.ind : x.v && x.v.to ? "→ " + x.v.a : MINUS(x.v); };
+    var part = function (gone) { return function (x) { return x.n + " (" + x.a + ") = " + (gone ? "—" : val(x)); }; };
+    return s.frames.map(function (f) { return f.name + (f.dead ? " (" + T.popped + ")" : "") + ": " + f.vars.map(part(f.dead)).join(", "); })
+      .concat(s.heap.map(function (b) { return "Heap " + b.size + " B" + (b.st === "live" ? "" : " (" + (b.st === "leak" ? T.leak : T.freed) + ")") + ": " + b.cells.map(part(b.st === "freed")).join(", "); })).join(". ") || T.nostack;
+  }
+
+  /* sahne ölçeklendiği için konumlar offset değerleriyle bulunur */
+  function box(e) {
+    var x = 0, y = 0, n = e;
+    while (n && n !== viz) { x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent; }
+    return { x: x, y: y, r: x + e.offsetWidth, m: y + e.offsetHeight / 2 };
+  }
+  function path(d, cls) {
+    var p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    p.setAttribute("d", d);
+    p.setAttribute("class", cls);
+    svg.appendChild(p);
+  }
+  function arrows(links, spots) {
+    svg.textContent = "";
+    svg.style.height = Math.max(viz.clientHeight, mem.offsetTop + mem.offsetHeight) + "px";
+    links.forEach(function (l, i) {
+      var t = spots[l.to];
+      if (!t) return;
+      var a = box(l.row), b = box(t), c = l.dead ? " dg" : "", y2 = b.m + (i % 3 - 1) * 4;
+      if (b.x > a.r) {
+        path("M" + a.r + " " + a.m + "C" + (a.r + 22) + " " + a.m + " " + (b.x - 24) + " " + y2 + " " + (b.x - 7) + " " + y2, "ln" + c);
+        path("M" + b.x + " " + y2 + "l-9 -5v10z", "tip" + c);
+      } else {
+        var k = 14 + (i % 4) * 7;
+        path("M" + a.r + " " + a.m + "C" + (a.r + k + 6) + " " + a.m + " " + (b.r + k + 6) + " " + y2 + " " + (b.r + 7) + " " + y2, "ln" + c);
+        path("M" + b.r + " " + y2 + "l9 -5v10z", "tip" + c);
+      }
+    });
+  }
+
+  function render() {
+    var s = steps[pos], i;
+    for (i = 0; i !== code.children.length; i++) {
+      var on = i + 1 === s.line;
+      code.children[i].className = on ? (s.ub ? "on bad" : "on") : "";
+      if (on) {
+        code.children[i].setAttribute("aria-current", "step");
+        var top = code.children[i].offsetTop, hgt = code.children[i].offsetHeight;
+        if (code.scrollTop > top || top + hgt > code.scrollTop + code.clientHeight) code.scrollTop = top - code.clientHeight / 2;
+      } else code.children[i].removeAttribute("aria-current");
+    }
+    draw();
+    $("cb-outtext").textContent = s.ub ? s.out + "✗ " + T.ubout : s.out || T.none;
+    foot.className = "cb-foot" + (s.ub ? " ub" : "");
+    foot.textContent = "";
+    var p = el("p");
+    if (s.ub) p.appendChild(el("span", "cb-tag", T.ub));
+    p.appendChild(document.createTextNode(s.text));
+    foot.appendChild(p);
+    if (s.tool) foot.appendChild(el("p", "cb-tool", T.tools + s.tool));
+    foot.scrollTop = 0;
+    $("cb-count").textContent = pos + " / " + (steps.length - 1);
+    var btn = function (a, off) { document.querySelector('#osim-cb [data-act="' + a + '"]').disabled = off; };
+    btn("first", pos === 0); btn("prev", pos === 0);
+    btn("next", pos === steps.length - 1); btn("last", pos === steps.length - 1);
+  }
+
+  function stop() {
+    clearTimeout(timer);
+    playing = false;
+    $("cb-playicon").setAttribute("d", "M8 5l11 7-11 7z");
+    $("cb-play").setAttribute("aria-label", T.play);
+    $("cb-play").title = T.play;
+  }
+  function tick() {
+    timer = setTimeout(function () {
+      pos += 1;
+      render();
+      if (pos === steps.length - 1) stop(); else tick();
+    }, DELAYS[+speed.value] * 1000);
+  }
+  function play() {
+    if (playing) { stop(); return; }
+    if (pos === steps.length - 1) pos = 0;
+    playing = true;
+    $("cb-playicon").setAttribute("d", "M7 5h4v14H7zM13 5h4v14h-4z");
+    $("cb-play").setAttribute("aria-label", T.pause);
+    $("cb-play").title = T.pause;
+    /* ilk adım hemen atılır, sonra süreyle ilerler */
+    pos += 1;
+    render();
+    if (pos === steps.length - 1) stop(); else tick();
+  }
+  function go(to) {
+    stop();
+    pos = Math.max(0, Math.min(steps.length - 1, to));
+    render();
+  }
+  function act(a) {
+    if (a === "play") play();
+    else if (a === "first") go(0);
+    else if (a === "prev") go(pos - 1);
+    else if (a === "next") go(pos + 1);
+    else if (a === "last") go(steps.length - 1);
+  }
+  function load(i) {
+    prog = PROGS[i];
+    steps = prog.steps;
+    code.textContent = "";
+    prog.code.forEach(function (line, n) {
+      var li = el("li"), num = el("i", "", String(n + 1));
+      num.setAttribute("aria-hidden", "true");
+      li.appendChild(num);
+      li.appendChild(document.createTextNode(line.replace(/\t/g, " ".repeat(4)) || " "));
+      code.appendChild(li);
+    });
+    code.scrollTop = 0;
+    go(0);
+  }
+  function showSpeed() {
+    var t = NUM(DELAYS[+speed.value]);
+    speed.setAttribute("aria-valuetext", t + T.every);
+    $("cb-speedv").textContent = t + " sn";
+  }
+
+  $("osim-cb").addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-act]");
+    if (b && !b.disabled) act(b.getAttribute("data-act"));
+  });
+  sel.addEventListener("change", function () { load(+sel.value); });
+  speed.addEventListener("input", function () {
+    showSpeed();
+    if (playing) { clearTimeout(timer); tick(); }
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.ctrlKey || e.altKey || e.metaKey || document.querySelector("dialog[open]") || e.target.matches("input, select, textarea")) return;
+    var a = { ArrowLeft: "prev", ArrowRight: "next", Home: "first", End: "last" }[e.key];
+    if (e.key === " " && !e.target.closest("button, a, summary, [tabindex]")) a = "play";
+    if (!a) return;
+    e.preventDefault();
+    act(a);
+  });
+  if (window.ResizeObserver) new ResizeObserver(function () {
+    /* yalnız genişlik değişince oklar yeniden çizilir */
+    if (viz.clientWidth !== lastW) { lastW = viz.clientWidth; draw(); }
+  }).observe(viz);
+
+  showSpeed();
+  load(0);
+})();
+</script>

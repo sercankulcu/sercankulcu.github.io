@@ -1,8 +1,6 @@
 # -*- coding: utf-8 -*-
 NOT = dict(
-    excerpt=('Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 6 ders notu: Doğal Dil İşleme ve Metin Madenciliği dersinin sorusu ve '
-             'temel kavramları; belirteçleme ve TF-IDF, n-gram dil modelleri ve yumuşatma, Naive Bayes ile metin '
-             'sınıflandırma; çözümlü örnekler, komşu derslerle örtüşme ve ayrışma.'),
+    excerpt='Bölüm 6 ders notu, Doğal Dil İşleme ve Metin Madenciliği: belirteçleme ve TF-IDF, n-gram dil modelleri ve yumuşatma, Naive Bayes ile metin sınıflandırma.',
     lead=('Bir e-ticaret sitesine günde binlerce ürün yorumu gelir ve olumsuz olanların hemen müşteri hizmetlerine '
           'ulaşması gerekir. Yorumları tek tek okumak olanaksızdır; üstelik bilgisayar için bir yorum yalnızca harf '
           'dizisidir. Doğal dil işleme, bu harf dizisini önce sayılara çevirmeyi, sonra sayılar üzerinde olasılıkla '
@@ -58,7 +56,7 @@ NOT = dict(
              '<span class="m">tf(t, d)</span> terimin <span class="m">d</span> belgesindeki sayısı, '
              '<span class="m">idf(t) = log<sub>10</sub>(N / df(t))</span>, <span class="m">N</span> belge sayısı ve '
              '<span class="m">df(t)</span> terimi içeren belge sayısıdır. (Logaritmanın tabanı ve '
-             'yumuşatma biçimleri kitaptan kitaba değişir; sonuçların sırası aynı kalır.)'),
+             'yumuşatma biçimleri kitaptan kitaba değişir; tabanı değiştirmek sıralamayı etkilemez, yumuşatma etkileyebilir.)'),
             ('ornek', 'Üç belgelik derlemde TF-IDF ve kosinüs', '<p>Derlem: '
              '<span class="m">D1 = "film çok güzel"</span>, <span class="m">D2 = "film çok kötü"</span>, '
              '<span class="m">D3 = "güzel güzel müzik"</span>. Belge sayısı <span class="m">N = 3</span>.</p>'
@@ -133,7 +131,7 @@ NOT = dict(
              '<span class="m">P(&lt;/s&gt; | okurum) = (1+1)/(1+8) ≈ 0,222</span>. Çarpım '
              '<span class="m">≈ 0,0005</span>, şaşkınlık <span class="m">≈ 6,69</span>.</li>'
              '<li><strong>Bedel.</strong> Aynı yumuşatma, görülmüş cümlenin olasılığını da değiştirir: '
-             '"ben kitap okurum" için olasılık 1/6\'dan yaklaşık 0,0024\'e, şaşkınlık 1,57\'den 4,51\'e çıkar. '
+             '"ben kitap okurum" için olasılık 1/6\'dan yaklaşık 0,0024\'e iner, şaşkınlık 1,57\'den 4,51\'e çıkar. '
              'Görülmemiş olaylara pay ayırmak görülmüş olayların payını kısar.</li></ol>'
              '<p>Küçük derlemde bu bedel büyüktür; gerçek derlemde V büyük, sayımlar yüksektir ve etki çok daha '
              'yumuşak kalır. Pratikte Kneser-Ney gibi daha ince yumuşatma yöntemleri kullanılır.</p>'),
@@ -157,7 +155,7 @@ NOT = dict(
              'sayısı / toplam belge sayısı</span>; <span class="m">P(w | c) = (c sınıfında w sayısı + 1) / '
              '(c sınıfındaki toplam sözcük sayısı + V)</span>. Seçilen sınıf '
              '<span class="m">P(c) · Π P(w<sub>i</sub> | c)</span> değerini en büyük yapandır.</p>'),
-            ('ornek', 'Üç sözcükten oluşan yorum sınıflandırıcısı', '<p>Eğitim derlemi (beş yorum): '
+            ('ornek', 'Kısa yorumlar için duygu sınıflandırıcısı', '<p>Eğitim derlemi (beş yorum): '
              'olumlu: <span class="m">"çok güzel film"</span>, <span class="m">"güzel güzel"</span>; '
              'olumsuz: <span class="m">"kötü film"</span>, <span class="m">"çok kötü"</span>, '
              '<span class="m">"kötü kötü film"</span>. Dağarcık <span class="m">V = 4</span> '
@@ -178,9 +176,9 @@ NOT = dict(
              'seçtirir.</li></ol>'
              '<p>"güzel kötü" yorumu için puanlar 0,0198 (olumlu) ve 0,0248 (olumsuz) çıkar; olasılıklar yaklaşık '
              '0,44 ve 0,56: karışık yorumda model kararsız kalır ve çok küçük bir farkla olumsuzu seçer.</p>'),
-            'Yumuşatma burada da gereklidir: "güzel" sözcüğünü olumsuz sınıfta hiç görmemiş olsaydık '
+            'Yumuşatma burada da gereklidir: "güzel" sözcüğü olumsuz sınıfta hiç geçmediği için yumuşatma olmasaydı '
             '<span class="m">P(güzel | olumsuz) = 0</span> olur ve içinde "güzel" geçen her yorum, ne yazılırsa yazılsın, '
-            'olumsuz sınıf için sıfır puan alırdı. Uzun belgelerde birçok küçük olasılık çarpıldığı için taşma '
+            'olumsuz sınıf için sıfır puan alırdı. Uzun belgelerde birçok küçük olasılık çarpıldığı için alttan taşma '
             'olmasın diye çarpım yerine logaritmaların toplamı alınır. Değerlendirme için doğruluk, kesinlik, '
             'duyarlılık ve F1 kullanılır (<a href="Bolum_03_Makine_Ogrenmesi.html">Makine Öğrenmesi</a>).',
             ('hata', '<p>Sözcük torbasının sırayı ve olumsuzlamayı görmediğini unutmak. "Film güzel değil" yorumunda '

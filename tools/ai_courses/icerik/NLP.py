@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 ICERIK = dict(
-    excerpt=('Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 6: Doğal Dil İşleme ve Metin Madenciliği dersinin tanıtımı; '
-             'metin ön işleme, metin temsili, dil modelleri, dönüştürücüler, kısa tarihçe, komşu dersler, örtüşme ve ayrışma.'),
+    excerpt='Bölüm 6 sunumu, Doğal Dil İşleme ve Metin Madenciliği: metin ön işleme, metin temsili, dil modelleri, dönüştürücüler, tarihçe ve komşu dersler.',
     gundem=['Metin ön işleme', 'Metin temsili', 'Dil modelleri', 'Dönüştürücüler', 'Metin madenciliği', 'Komşu dersler'],
     tanim=('Doğal dil işleme, bilgisayarın insan dilini çözümlemesini, anlamasını ve üretmesini inceler; metin '
            'madenciliği ise büyük metin yığınlarından bilgi ve örüntü çıkarır. Dersin merkezinde metni sayılara çeviren '
@@ -72,7 +71,7 @@ ICERIK = dict(
         'n-gram dil modelleri ve yumuşatma',
         'Naive Bayes ve lojistik regresyonla metin sınıflandırma',
         'Vektör anlambilimi: TF-IDF ve word2vec',
-        'Sözcük türü etiketleme ve gizli Markov modelleri',
+        'Sözcük türü etiketleme ve saklı Markov modelleri',
         'Varlık tanıma ve dizi etiketleme (CRF)',
         'Sözdizimsel çözümleme: bağlılık ağaçları',
         'Yinelemeli ağlarla dil modelleme',

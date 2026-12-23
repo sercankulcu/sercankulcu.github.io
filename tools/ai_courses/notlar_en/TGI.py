@@ -1,8 +1,6 @@
 # -*- coding: utf-8 -*-
 NOT = dict(
-    excerpt=('Guide to AI and Data Courses, Chapter 20 lecture notes: the question, history and core concepts of Medical '
-             'Image Processing; the Hounsfield unit and windowing, region growing and the Dice coefficient, image '
-             'registration; worked examples, overlaps and differences with neighboring courses.'),
+    excerpt='Chapter 20 lecture notes, Medical Image Processing: the Hounsfield unit and windowing, region growing and the Dice coefficient, image registration.',
     lead=('A radiologist spots a nodule on a lung CT scan and wants to know whether it has grown on the follow-up scan '
           'taken three months later. To find out, she has to outline the nodule, measure its volume and line the two '
           'scans up with each other. Medical image processing is the course about exactly these three jobs: displaying '
@@ -118,7 +116,7 @@ NOT = dict(
             'results are reported with measures that focus on the lesion itself (Dice, IoU, surface distance).',
             ('hata', '<p>Expecting a larger tolerance to give a "better" result. In the same example, '
              '<span class="m">T = 50</span> widens the acceptance range to 42–142, so surrounding values such as 42, 43, '
-             '44 and 45 also join and the region leaks out to 12 pixels. Then <span class="m">Dice = 2·6/(12 + 7) ≈ 0.63</span>. '
+             '44 and 45 also join and the region leaks out to 12 pixels. Then <span class="m">Dice = 2·7/(12 + 7) ≈ 0.74</span>. '
              'The tolerance has to be tuned to the image, noise should be reduced first, and the result should always be '
              'compared with the expert mask.</p>'),
         ]),
@@ -177,8 +175,8 @@ NOT = dict(
     ],
     sorular=[
         ('The attenuation coefficient of water is 0.20 and that of a certain material is 0.30 cm<sup>−1</sup>. What is the '
-         'material\'s HU value? Compute it also for an air-like material with a coefficient of 0.12.',
-         '<span class="m">HU = 1000 · (0.30 − 0.20)/0.20 = 500</span>. For the second material it is '
+         'material\'s HU value? Compute it also for a tissue containing air, with a coefficient of 0.12.',
+         '<span class="m">HU = 1000 · (0.30 − 0.20)/0.20 = 500</span>. For the tissue containing air it is '
          '<span class="m">1000 · (0.12 − 0.20)/0.20 = −400</span>. Any coefficient smaller than that of water gives a '
          'negative HU.'),
         ('In the soft-tissue window (<span class="m">L = 40, W = 400</span>), what gray levels do voxels of 140, 300 and '
@@ -193,7 +191,7 @@ NOT = dict(
          'volume in mL? (1 mL = 1000 mm³)',
          'One voxel is <span class="m">0.8 · 0.8 · 2.5 = 1.6 mm³</span>, so the volume is '
          '<span class="m">12 500 · 1.6 = 20 000 mm³ = 20 mL</span>. Forgetting the slice thickness (2.5) and multiplying '
-         'by 0.64 alone would give a result about 4 times too small.'),
+         'by 0.64 alone would give a result 2.5 times too small.'),
         ('Two landmarks lie at A′ = (1, 1) and B′ = (−1, 2) in the fixed image and at A = (2, 0) and B = (2, 2) in the '
          'moving image. The moving points are first rotated 90° counterclockwise, <span class="m">(x, y) → (−y, x)</span>, '
          'and then translated by <span class="m">(1, −1)</span>. Where do the points end up, and what is the error for B?',

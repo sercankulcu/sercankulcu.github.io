@@ -9,7 +9,7 @@ DEMO = {
   <div class="ai-ctl"><label>Dizi 1</label><input type="text" class="ai-a" maxlength="9" value="GATTACA" aria-label="Dizi 1"><label>Dizi 2</label><input type="text" class="ai-b" maxlength="9" value="GCATGCA" aria-label="Dizi 2"></div>
   <div class="ai-sl">
     <label>Eşleşme <b class="ai-v1">+1</b></label><input type="range" class="ai-r1" min="1" max="5" step="1" value="1" aria-label="Eşleşme ödülü">
-    <label>Uyumsuzluk <b class="ai-v2">−1</b></label><input type="range" class="ai-r2" min="0" max="5" step="1" value="1" aria-label="Uyumsuzluk cezası">
+    <label>Uyuşmazlık <b class="ai-v2">−1</b></label><input type="range" class="ai-r2" min="0" max="5" step="1" value="1" aria-label="Uyuşmazlık cezası">
     <label>Boşluk <b class="ai-v3">−1</b></label><input type="range" class="ai-r3" min="0" max="5" step="1" value="1" aria-label="Boşluk cezası">
   </div>
   <div class="ai-out ai-hz"></div>
@@ -85,7 +85,7 @@ DEMO = {
     } else if (sec) {
       aciklama = "İlk satır ve sütun: dizinin başına yalnız boşluk konur, her boşluk " + isa(G) + ".";
     }
-    var ozet = "Puan <b>" + say(T[m][n]) + "</b>: " + es + " eşleşme, " + uy + " uyumsuzluk, " + bo + " boşluk (turuncu yol).";
+    var ozet = "Puan <b>" + say(T[m][n]) + "</b>: " + es + " eşleşme, " + uy + " uyuşmazlık, " + bo + " boşluk (turuncu yol).";
     hc.innerHTML = ozet + (aciklama ? "<br>" + aciklama : "");
   }
   [ia, ib].forEach(function (x) { x.addEventListener("input", function () { sec = null; ciz(); }); });

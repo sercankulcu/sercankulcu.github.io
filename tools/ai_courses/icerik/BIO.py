@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 ICERIK = dict(
-    excerpt=('Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 24: Biyometrik Sistemler dersinin tanıtımı; kayıt, doğrulama '
-             've tanımlama, hata oranları, canlılık tespiti, kısa tarihçe, komşu dersler, örtüşme ve ayrışma noktaları.'),
+    excerpt='Bölüm 24 sunumu, Biyometrik Sistemler: kayıt, doğrulama ve tanımlama, hata oranları, canlılık tespiti, tarihçe ve komşu dersler.',
     gundem=['Biyometrik özellikler', 'Doğrulama, tanımlama', 'Hata oranları', 'Sahtecilik', 'Gizlilik', 'Komşu dersler'],
     tanim=('Biyometrik sistemler, kişiyi yüz, parmak izi, iris ya da ses gibi <b>bedensel ve davranışsal özelliklerinden</b> '
            'tanır. Ders bir örnekten şablon çıkarmayı, iki şablonu eşlemeyi ve eşik seçerek kabul ya da ret kararı vermeyi '

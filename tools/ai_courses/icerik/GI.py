@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 ICERIK = dict(
-    excerpt=('Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 17: Görüntü İşleme dersinin tanıtımı; piksel işlemleri, süzgeçler, '
-             'kenar bulma, bölütleme, sıkıştırma, bilgisayarlı görüden farkı, kısa tarihçe, komşu dersler ve ayrışma noktaları.'),
+    excerpt='Bölüm 17 sunumu, Görüntü İşleme: piksel işlemleri, süzgeçler, kenar bulma, bölütleme, sıkıştırma, bilgisayarlı görüden farkı, tarihçe ve komşu dersler.',
     gundem=['Görüntü nedir?', 'İyileştirme', 'Süzgeç ve evrişim', 'Kenar ve bölütleme', 'Sıkıştırma', 'Komşu dersler'],
     tanim=('Görüntü işleme, bir görüntüyü alıp <b>yeni bir görüntüye</b> ya da bölgelere dönüştüren yöntemleri inceler: '
            'gürültüyü azaltmak, karşıtlığı artırmak, kenarları ve nesne sınırlarını bulmak. Girdi de çıktı da görüntüdür; '
@@ -10,7 +9,7 @@ ICERIK = dict(
         ('1920\'ler', 'Bartlane sistemi gazete fotoğraflarını Atlantik ötesine kabloyla, sayısal kodlanmış olarak iletir.'),
         ('1957', 'Russell Kirsch ilk sayısal taranmış fotoğrafı oluşturur: bebek oğlunun 176×176 piksellik görüntüsü.'),
         ('1964', 'JPL, Ranger 7 sondasının Ay görüntülerini bilgisayarla düzeltir; sayısal görüntü işleme doğar.'),
-        ('1979', 'Otsu, histogramdan otomatik eşik seçen yöntemini yayımlar; bugün de en çok kullanılan eşikleme.'),
+        ('1979', 'Otsu, histogramdan otomatik eşik seçen yöntemini yayımlar; bugün de en yaygın eşikleme yöntemlerindendir.'),
         ('1986', 'Canny kenar bulucusu yayımlanır: gürültüye dayanıklı, ince ve sürekli kenarlar.'),
         ('1992', 'JPEG standardı kabul edilir; DCT tabanlı kayıplı sıkıştırma fotoğrafın ortak dili olur.'),
     ],

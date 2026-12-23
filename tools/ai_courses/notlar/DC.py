@@ -1,8 +1,6 @@
 # -*- coding: utf-8 -*-
 NOT = dict(
-    excerpt=('Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 31 ders notu: Doğrusal Cebir dersinin sorusu, tarihçesi ve temel '
-             'kavramları; vektör, iç çarpım ve matris çarpımı, özdeğer ve özvektör, tekil değer ayrışımı; çözümlü '
-             'örnekler, komşu derslerle örtüşme ve ayrışma.'),
+    excerpt='Bölüm 31 ders notu, Doğrusal Cebir: vektör, iç çarpım ve matris çarpımı, özdeğer ve özvektör, tekil değer ayrışımı, çözümlü örnekler.',
     lead=('Bir film öneri sistemi milyonlarca kullanıcının milyonlarca filme verdiği puanı tek bir tabloda tutar. Bu '
           'tablo aslında bir matristir ve iki kullanıcının zevkinin ne kadar benzediği, iki vektör arasındaki açıyla '
           'ölçülür. Doğrusal cebir, bu tür tabloları ve içlerindeki yönleri anlamayı öğreten derstir: veriyi vektöre '
@@ -34,7 +32,7 @@ NOT = dict(
         ('h3', 'Neden yalnızca hesap makinesi yetmez?'),
         'Kütüphaneler çarpmayı, çözmeyi ve ayrıştırmayı zaten yapar. Ama sonucu yorumlamak, hangi işlemin hangi '
         'durumda kararlı olduğunu bilmek ve boyut ya da rank hatalarını fark etmek kuram ister. Örneğin iki özniteliği '
-        'neredeyse aynı olan bir veri matrisinin ranki düşüktür ve bu matrisle kurulan en küçük kareler problemi kötü '
+        'neredeyse aynı olan bir veri matrisi düşük ranklı olmaya çok yakındır ve bu matrisle kurulan en küçük kareler problemi kötü '
         'koşulludur; bunu yalnızca sonuçtaki tuhaf büyük katsayılara bakarak anlamak zordur. Ders bu tür uyarıları '
         'önceden görmeyi öğretir.',
     ],
@@ -78,7 +76,7 @@ NOT = dict(
              'satır ve sütundan oluşur, ama her katmanda yapılan iş budur.</p>'),
             ('h3', 'Doğrusal sistemler ve en küçük kareler'),
             '<span class="m">Ax = b</span> denklem sistemi, "<span class="m">A</span>\'nın sütunlarının hangi birleşimi '
-            '<span class="m">b</span>\'yi verir?" sorusudur. Veri hemen her zaman denklem sayısından fazladır ve '
+            '<span class="m">b</span>\'yi verir?" sorusudur. Denklem (veri) sayısı hemen her zaman bilinmeyen sayısından fazladır ve '
             'sistemin tam çözümü yoktur; bu durumda hatanın karesini en küçük yapan <span class="m">x</span> aranır. '
             'Hata vektörü <span class="m">A</span>\'nın bütün sütunlarına dik olduğunda en küçük hataya ulaşılır; bu '
             'koşul <strong>normal denklemleri</strong> verir: <span class="m">AᵀA x = Aᵀb</span>.',
@@ -89,7 +87,7 @@ NOT = dict(
              '<li><strong>Normal denklemler.</strong> <span class="m">AᵀA = [[3, 6], [6, 14]]</span>, '
              '<span class="m">Aᵀb = (5, 11)</span>; yani <span class="m">3c + 6d = 5</span> ve '
              '<span class="m">6c + 14d = 11</span>.</li>'
-             '<li><strong>Çözüm.</strong> Belirleyici <span class="m">42 − 36 = 6</span>. '
+             '<li><strong>Çözüm.</strong> Determinant <span class="m">42 − 36 = 6</span>. '
              '<span class="m">c = (14·5 − 6·11)/6 = 2/3</span>, <span class="m">d = (3·11 − 6·5)/6 = 1/2</span>.</li>'
              '<li><strong>Doğru ve hata.</strong> Doğrunun değerleri <span class="m">7/6, 5/3, 13/6</span>; hatalar '
              '(gerçek − tahmin) <span class="m">−1/6, 1/3, −1/6</span>; kare toplamı <span class="m">6/36 = 1/6</span>.</li>'
@@ -124,7 +122,7 @@ NOT = dict(
              'olduğu gibi bırakıyor. İki özvektör diktir; bunun nedeni matrisin simetrik olmasıdır.</p>'),
             'Özvektörler, bir matrisin tekrar tekrar uygulandığında ne olacağını da söyler. Bir vektör özvektörlerin '
             'birleşimi olarak yazılırsa, <span class="m">A</span>\'yı <span class="m">k</span> kez uygulamak her '
-            'bileşeni <span class="m">λ<sup>k</sup></span> ile çarpmaktır. En büyük özdeğere ait bileşen zamanla baskın '
+            'bileşeni <span class="m">λ<sup>k</sup></span> ile çarpmaktır. Mutlak değerce en büyük özdeğere ait bileşen zamanla baskın '
             'çıkar. PageRank, Markov zincirlerinin kararlı durumu ve titreşim modları bu gözlemin ürünüdür.',
             ('ornek', 'Hava durumu zinciri ve kararlı durum', '<p>Güneşli bir günü güneşli izleme olasılığı 0,9, '
              'yağmurlu bir günü güneşli izleme olasılığı 0,5 olsun. Günün durumu (güneşli, yağmurlu) olasılık '
@@ -175,10 +173,10 @@ NOT = dict(
             'kullanıcı-ürün matrisini, en büyük birkaç tekil değerle yeniden kurmak, saklanacak sayıyı çok düşürür '
             've gürültüyü ayıklar. İkincisi <strong>PCA</strong>: ortalaması çıkarılmış veri matrisinin SVD\'si, verinin '
             'en çok yayıldığı yönleri (temel bileşenleri) verir; veri yalnızca ilk birkaç yöne izdüşürülerek boyut '
-            'indirilir. Yüz tanımadaki özyüzler ve öneri sistemlerindeki matris ayrıştırma aynı hesaptır.',
+            'indirilir. Yüz tanımadaki özyüzler bu hesaptır; öneri sistemlerindeki matris ayrıştırma da aynı fikri yalnız bilinen puanlara uygular.',
             ('hata', '<p>Tekil değerlerle özdeğerleri karıştırmak ya da PCA\'yı ortalamayı çıkarmadan ve öznitelikleri '
              'ölçeklemeden uygulamak. Yukarıdaki örnekte matrisin özdeğerleri 3 ve 5, tekil değerleri 6,71 ve 2,24\'tür. '
-             'PCA\'da ortalama çıkarılmazsa ilk bileşen verinin yayılımını değil, ortalamaya olan uzaklığını '
+             'PCA\'da ortalama çıkarılmazsa ilk bileşen verinin yayılımını değil, başlangıç noktasına olan uzaklığını '
              'yakalayabilir.</p>'),
         ]),
     ],

@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 ICERIK = dict(
-    excerpt=('Guide to AI and Data Courses, Chapter 11 slides: Expert Systems and Knowledge Representation — rules, '
-             'inference engines, ontologies, knowledge graphs, prerequisites and neighboring courses.'),
+    excerpt='Chapter 11 slides, Expert Systems and Knowledge Representation: rules, inference engines, ontologies, knowledge graphs, prerequisites and neighboring courses.',
     gundem=['Knowledge representation', 'Rule base', 'Inference engine', 'Ontologies', 'Knowledge acquisition', 'Neighboring courses'],
     tanim=('An expert system writes a domain expert\'s knowledge into a <b>knowledge base</b> of rules and facts and '
            'draws conclusions from it with an inference engine. Knowledge representation studies how to encode knowledge '

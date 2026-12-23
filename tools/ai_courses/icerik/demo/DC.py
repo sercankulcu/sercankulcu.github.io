@@ -2,7 +2,7 @@
 DEMO = {
     'baslik': 'Rakam Görüntüsünü Çoğaltmak',
     'problem': ('El yazısı rakam tanıyan bir model için az örnek var; her görüntüyü döndürüp eğerek yenilerini üretmek '
-                '(veri artırma) her pikseli bir 2×2 matrisle çarpmaktır. Matrisi değiştirip “7”ye ne olduğunu izleyin.'),
+                '(veri artırma) her pikselin konumunu bir 2×2 matrisle çarpmaktır. Matrisi değiştirip “7”ye ne olduğunu izleyin.'),
     'html': '''
 <svg viewBox="0 0 390 284" width="390" height="284" role="img" aria-label="Matrisle dönüştürülen 7 rakamı"></svg>
 <div class="ai-side">

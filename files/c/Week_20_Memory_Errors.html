@@ -60,6 +60,8 @@ course:
 
 <p class="c-wk-code"><a href="https://github.com/sercankulcu/programming-with-c/tree/main/week20_memory_errors_and_their_diagnosis">💻 Code for this week on GitHub</a> — this week's programs, with a Makefile and the experiments from this page.</p>
 
+<p class="c-wk-code">🕹️ The <a href="slides/Week_19_Pointer_and_Memory_Simulator.html">Pointer and Memory Simulator</a> steps through examples like these line by line.</p>
+
 <section>
   <h2><span class="c-wk-num">1</span>The five classes</h2>
 
@@ -199,7 +201,7 @@ previously allocated by thread T0 here:
     <li><strong>The error type.</strong> <code>heap-use-after-free</code>, <code>heap-buffer-overflow</code>, <code>stack-buffer-overflow</code>, <code>double-free</code> — each names the class from section 1.</li>
     <li><strong>The access.</strong> <code>READ of size 4</code> tells you what the program was doing.</li>
     <li><strong>Three stack traces.</strong> Where it was used, where it was freed, where it was allocated. Those three lines are usually the entire diagnosis.</li>
-    <li><strong>The offset.</strong> <code>0 bytes inside of 40-byte region</code>, or <code>4 bytes to the right of</code>, which pinpoints an off-by-one immediately.</li>
+    <li><strong>The offset.</strong> <code>0 bytes inside of 40-byte region</code> is the start of the block; <code>0 bytes to the right of</code> pinpoints an off-by-one immediately. Newer versions (LLVM 16, GCC 13 and later) print <code>after</code> instead of <code>to the right of</code>.</li>
   </ol>
 </section>
 
@@ -341,7 +343,7 @@ WRITE of size 4 at 0x602000000030 thread T0
 0x602000000030 is located 0 bytes to the right of 32-byte region
 allocated by thread T0 here:
     #1 0x... in array_push bugs.c:40</code></pre>
-  <p>"0 bytes to the right of a 32-byte region" is an off-by-one stated in the clearest possible terms. Compare with the unsanitized build, which prints <code>finished</code> and exits successfully while having corrupted the allocator's metadata.</p>
+  <p>"0 bytes to the right of a 32-byte region" is an off-by-one stated in the clearest possible terms. Compare with the unsanitized build, which prints <code>finished</code> and exits successfully although it wrote outside the block. On 64-bit glibc the write happens to land in unused bytes; with another size it could have corrupted the allocator's metadata.</p>
 
   <p><strong>BUG=5 — invalid free.</strong> <code>attempting free on address which was not malloc()-ed</code>, plus the allocation site of the real block.</p>
 
@@ -385,7 +387,7 @@ free(p);</code></pre>
       <tr><td>Paired <code>create</code>/<code>destroy</code> functions</td><td>Ambiguous ownership, double free</td></tr>
       <tr><td>Never <code>free</code> a pointer you did not receive from <code>malloc</code></td><td>Invalid free</td></tr>
       <tr><td><code>calloc</code> when not every byte will be written</td><td>Uninitialized reads</td></tr>
-      <tr><td>Build with <code>-fsanitize=address,undefined</code> by default</td><td>All of the above, detected on the day you write them</td></tr>
+      <tr><td>Build with <code>-fsanitize=address,undefined</code> by default</td><td>All of the above except uninitialized reads, detected the first time the faulty code runs</td></tr>
     </tbody>
   </table>
 </section>
@@ -426,7 +428,7 @@ free(p);</code></pre>
   </details>
 
   <details>
-    <summary>An AddressSanitizer report says "4 bytes to the right of a 32-byte region". What does that tell you?</summary>
+    <summary>An AddressSanitizer report says "0 bytes to the right of 32-byte region". What does that tell you?</summary>
     <p>That the program accessed memory just past the end of a 32-byte allocation — an off-by-one or a loop bound that is too large. The report also names where that block was allocated, so the array and the faulty access are both identified without reading any code.</p>
   </details>
 

@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 ICERIK = dict(
-    excerpt=('Guide to AI and Data Courses, Chapter 20 slides: Medical Image Processing — imaging modalities, DICOM, '
-             'segmentation, registration, diagnostic support, history and related courses.'),
+    excerpt='Chapter 20 slides, Medical Image Processing: imaging modalities, DICOM, segmentation, registration, diagnostic support, history and neighboring courses.',
     gundem=['Imaging modalities', 'DICOM and 3D volumes', 'Segmentation', 'Registration', 'Diagnostic support', 'Related courses'],
     tanim=('Medical image processing enhances, segments, measures and compares X-ray, CT, MRI and ultrasound images to support '
            '<b>diagnosis and treatment</b>. It applies image processing and computer vision methods under the constraints of '
@@ -54,7 +53,7 @@ ICERIK = dict(
     yanilgilar=[
         ('AI will soon replace radiologists.', 'Systems support narrow tasks; diagnosis, context and responsibility stay with the physician.'),
         ('High accuracy means clinical success.', 'For rare diseases sensitivity and specificity matter; performance may drop at another hospital.'),
-        ('A medical image is an ordinary photo.', 'CT and MRI are often 3D, and pixel values carry physical meaning (Hounsfield units).'),
+        ('A medical image is an ordinary photo.', 'CT and MRI are often 3D, and CT values are a physical measurement (Hounsfield units).'),
         ('Collecting lots of data is easy.', 'Labels take expert time, and the data is protected by privacy law.'),
     ],
     meslekler=['Medical imaging engineer', 'Biomedical software developer', 'Clinical AI researcher', 'Medical device regulatory specialist'],

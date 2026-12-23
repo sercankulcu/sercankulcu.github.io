@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Hafta 47: Olay Güdümlü ve Ölçeklenebilir G/Ç"
 permalink: /files/c/sunumlar/Hafta_47_Olay_Gudumlu_GC.html
-excerpt: "C ile Programlama dersi Hafta 47 sunumu: engellemesiz tanımlayıcılar ve EAGAIN, select, poll ve epoll, bağlantı başına durum tutan olay döngüsü, zamanlayıcılar, sinyaller ve iş parçacığı havuzu."
+excerpt: "C ile Programlama dersi Hafta 47 sunumu: engellemesiz tanımlayıcılar ve EAGAIN, select, poll ve epoll, bağlantı başına durum tutan olay döngüsü."
 lang: tr
 hreflang:
   tr: /files/c/sunumlar/Hafta_47_Olay_Gudumlu_GC.html
@@ -238,7 +238,7 @@ epoll_ctl(ep, EPOLL_CTL_ADD, listener, &amp;ev);
             <thead><tr><th>Mod</th><th>Bildirir</th><th>Gerektirir</th></tr></thead>
             <tbody>
               <tr><td>Seviye tetiklemeli (varsayılan)</td><td>Veri kaldığı <b>sürece</b> hazır</td><td>Özel bir önlem gerekmez; güvenlidir</td></tr>
-              <tr><td>Kenar tetiklemeli (<code>EPOLLET</code>)</td><td>Durum değiştiğinde <b>bir kez</b> hazır</td><td><code>EAGAIN</code> gelene kadar boşaltmak; yoksa gerisi kaybolur</td></tr>
+              <tr><td>Kenar tetiklemeli (<code>EPOLLET</code>)</td><td>Durum değiştiğinde <b>bir kez</b> hazır</td><td><code>EAGAIN</code> gelene kadar boşaltmak; yoksa gerisi bildirilmeden bekler</td></tr>
             </tbody>
           </table>
           <ul class="c47-gap">
@@ -281,7 +281,8 @@ epoll_ctl(ep, EPOLL_CTL_ADD, listener, &amp;ev);
 <pre class="c47-mid"><span class="cm">/* Ask for writability only while there is something to write. */</span>
 <span class="kw">static</span> <span class="kw">void</span> conn_update_interest(Connection *c)
 {
-    <span class="kw">struct</span> epoll_event ev = { .data.fd = c-&gt;fd, .events = EPOLLIN };
+    <span class="kw">struct</span> epoll_event ev = { .data.fd = c-&gt;fd };
+    ev.events = c-&gt;closing ? 0 : EPOLLIN;  <span class="cm">/* closing: read no more */</span>
     <span class="kw">if</span> (c-&gt;out_used &gt; c-&gt;out_sent) {
         ev.events |= EPOLLOUT;
     }
@@ -424,8 +425,7 @@ epoll_ctl(ep, EPOLL_CTL_ADD, listener, &amp;ev);
             <span class="kw">continue</span>;                      <span class="cm">/* drain: there may be more */</span>
         }
         <span class="kw">if</span> (n == 0) {                      <span class="cm">/* orderly close */</span>
-            c-&gt;closing = <span class="kw">true</span>;
-            c-&gt;out_used = c-&gt;out_sent;     <span class="cm">/* nothing left to deliver */</span>
+            c-&gt;closing = <span class="kw">true</span>;             <span class="cm">/* queued replies still go out */</span>
             <span class="kw">break</span>;
         }
         <span class="kw">if</span> (errno == EAGAIN || errno == EWOULDBLOCK) <span class="kw">break</span>;   <span class="cm">/* normal */</span>
@@ -500,6 +500,7 @@ epoll_ctl(ep, EPOLL_CTL_ADD, listener, &amp;ev);
         <span class="kw">if</span> (n &lt; 0 &amp;&amp; (errno == EAGAIN || errno == EWOULDBLOCK)) <span class="kw">return</span>;
         <span class="kw">if</span> (n &lt; 0 &amp;&amp; errno == EINTR) <span class="kw">continue</span>;
         c-&gt;closing = <span class="kw">true</span>;
+        c-&gt;out_used = c-&gt;out_sent;       <span class="cm">/* undeliverable: drop it */</span>
         <span class="kw">return</span>;
     }
     c-&gt;out_used = c-&gt;out_sent = 0;         <span class="cm">/* buffer drained */</span>
@@ -525,7 +526,7 @@ ps --no-headers -C echoserver | wc -l     # hundreds
 ps --no-headers -C evserver   | wc -l     # exactly 1</pre>
           <ul class="ds-deck__small c47-gap">
             <li>Çatallayan sunucu beş yüz süreç oluşturur; olay döngüsü <b>tek iş parçacığında</b> çalışır ve bağlantı başına yaklaşık 8 KB kullanır.</li>
-            <li>Bağlantı sayısı beş bine çıkarılırsa çatallayan sunucu genellikle bir kaynak sınırına ulaşır, olay döngüsü ise sorunsuz çalışmayı sürdürür.</li>
+            <li>Sunucunun açık dosya sınırı önce yükseltilip (<code>ulimit -n 10000</code>) bağlantı sayısı beş bine çıkarılırsa çatallayan sunucu genellikle bir kaynak sınırına ulaşır, olay döngüsü ise sorunsuz çalışmayı sürdürür.</li>
           </ul>
 <pre class="sh c47-sm c47-gap"><span class="kw">for</span> i in $(seq 1000); do (sleep 60 | nc localhost 8080 &gt;/dev/null) &amp; done
 ps -o rss= -C evserver          # resident memory, in kilobytes</pre>
@@ -652,7 +653,7 @@ chunk 2:  ee\nquit\nfour\n</pre>
             <summary>Cevapları göster</summary>
             <ol type="a">
               <li>12 baytı <code>in</code> tamponuna ekler, <code>last_active</code> değerini günceller, çerçeveleme kodunu çalıştırır ve <code>continue</code> ile yeniden <code>recv</code> çağırır: daha fazla veri olabilir.</li>
-              <li>Karşı taraf kapattı: <code>closing</code> kurulur, bekleyen çıktı atılır (<code>out_used = out_sent</code>) ve döngüden çıkılır.</li>
+              <li>Karşı taraf göndermeyi bitirdi: <code>closing</code> kurulur ve döngüden çıkılır. Tampondaki yanıtlar soket kapatılmadan önce gönderilir.</li>
               <li>Soket şimdilik boştur: döngüden olağan biçimde çıkılır. Bağlantı açık kalır.</li>
               <li>Bir sinyal kesti: <code>recv</code> yeniden çağrılır.</li>
               <li>Gerçek bir hata: <code>closing</code> kurulur ve çıkılır; bağlantıyı ardından <code>main</code> kapatır.</li>

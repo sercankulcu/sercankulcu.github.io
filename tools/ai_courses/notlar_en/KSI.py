@@ -1,8 +1,6 @@
 # -*- coding: utf-8 -*-
 NOT = dict(
-    excerpt=('Guide to AI and Data Courses, Chapter 19 lecture notes: the question and core concepts of Speech Recognition '
-             'and Audio Processing; sampling, framing and the spectrum, the mel scale and MFCC, combining the acoustic and '
-             'language models, word error rate; worked examples, overlaps and differences with neighboring courses.'),
+    excerpt='Chapter 19 lecture notes, Speech Recognition and Audio Processing: sampling, framing and the spectrum, the mel scale and MFCC.',
     lead=('Ask a phone "what\'s the weather tomorrow" and the right sentence appears within seconds. Yet all the '
           'microphone and the computer actually receive is a stream of sixteen thousand numbers per second, with no '
           'boundaries marking words, syllables or silences. Speech recognition is the course about getting from that '
@@ -46,9 +44,9 @@ NOT = dict(
             'speech recognition is 16 kHz, and on a telephone line it is 8 kHz. The resulting sequence cannot represent any '
             'frequency above half the sampling rate.',
             ('tanim', 'Nyquist limit', 'With a sampling rate of <span class="m">f<sub>s</sub></span>, the highest '
-             'frequency that can be distinguished in the sequence is <span class="m">f<sub>s</sub> / 2</span>. A higher '
-             'frequency shows up mirrored: it appears as far below <span class="m">f<sub>s</sub></span> as it actually lies '
-             'above it (aliasing).'),
+             'frequency that can be distinguished in the sequence is <span class="m">f<sub>s</sub> / 2</span>. A '
+             'frequency between <span class="m">f<sub>s</sub> / 2</span> and <span class="m">f<sub>s</sub></span> shows up '
+             'mirrored: it appears as far below <span class="m">f<sub>s</sub> / 2</span> as it actually lies above it (aliasing).'),
             'The properties of speech, such as which sound is being produced, can be treated as constant over a window of '
             'about 25 milliseconds. The signal is therefore cut into short, overlapping <em>frames</em> (for example 25 ms '
             'long, shifted by 10 ms), and the frequency content of each frame is computed with the discrete Fourier '
@@ -125,7 +123,7 @@ NOT = dict(
              '<p>The shape of the spectrum is now captured in three numbers, <span class="m">c = (3, 1.73, 0)</span>. Real '
              'MFCCs use 20–40 filters and keep the first 13 coefficients.</p>'),
             ('hata', '<p>Assuming MFCC is the best feature for every task. MFCC deliberately throws away pitch information '
-             'in order to focus on distinguishing speech sounds, so recognizing musical notes or emotions calls for other '
+             'in order to focus on distinguishing speech sounds, so recognizing musical notes or emotions calls for additional '
              'features. Deep acoustic models often take the log-mel spectrogram directly and skip the DCT step '
              'altogether.</p>'),
         ]),

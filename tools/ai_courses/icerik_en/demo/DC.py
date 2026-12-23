@@ -2,7 +2,7 @@
 DEMO = {
     'baslik': 'Augmenting a Digit Image',
     'problem': ('A handwritten digit recognizer has few examples; making new ones by rotating and shearing each image '
-                '(data augmentation) means multiplying every pixel by a 2×2 matrix. Change the matrix and watch the “7”.'),
+                '(data augmentation) means multiplying every pixel\'s position by a 2×2 matrix. Change the matrix and watch the “7”.'),
     'html': '''
 <svg viewBox="0 0 390 284" width="390" height="284" role="img" aria-label="The digit 7 transformed by a matrix"></svg>
 <div class="ai-side">

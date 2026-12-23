@@ -1,8 +1,6 @@
 # -*- coding: utf-8 -*-
 NOT = dict(
-    excerpt=('Guide to AI and Data Courses, Chapter 37 lecture notes: the question, history and core concepts of GPU '
-             'Programming and Parallel Computing; the thread model, the memory hierarchy and tiling, Amdahl\'s law and '
-             'speedup; worked examples, overlaps and differences with neighboring courses.'),
+    excerpt="Chapter 37 lecture notes, GPU Programming and Parallel Computing: the thread model, the memory hierarchy and tiling, Amdahl's law and speedup.",
     lead=('Suppose two arrays of two million numbers have to be added element by element. A single processor core works '
           'through them one at a time, even though every addition is the same operation and none depends on another. '
           'GPU programming is about spreading work like this across thousands of threads. Fast code takes more than '

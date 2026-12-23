@@ -73,7 +73,7 @@ DEMO = {
   function coz(anim) {
     var L1 = +r1.value, L2 = +r2.value;
     root.querySelector(".ai-l1").textContent = L1; root.querySelector(".ai-l2").textContent = L2;
-    var s = ik(hedef[0], hedef[1], L1, L2, dirsek);
+    var s = ik(hedef[0], hedef[1], L1, L2, hedef[0] < 0 ? -dirsek : dirsek);
     var bas = aci.slice(), son = [s.t1, s.t2];
     var d0 = son[0] - bas[0]; while (d0 > Math.PI) d0 -= 2 * Math.PI; while (d0 < -Math.PI) d0 += 2 * Math.PI;
     son[0] = bas[0] + d0;

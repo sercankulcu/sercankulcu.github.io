@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 ICERIK = dict(
-    excerpt=('Guide to AI and Data Courses, Chapter 25 slides: Data Mining — the knowledge discovery process, '
-             'association rules, clustering, outliers, history, neighboring courses and overlaps.'),
+    excerpt='Chapter 25 slides, Data Mining: the knowledge discovery process, association rules, clustering, outliers, history and neighboring courses.',
     gundem=['Knowledge discovery', 'Association rules', 'Clustering', 'Outliers', 'Interestingness measures', 'Neighboring courses'],
     tanim=('Data mining studies how to <b>discover patterns</b> in large data collections, patterns that are previously unknown, '
            'valid and useful. It uses the same algorithms as machine learning, but the goal is not prediction on new '

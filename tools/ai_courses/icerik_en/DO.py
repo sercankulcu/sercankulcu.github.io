@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 ICERIK = dict(
-    excerpt=('Guide to AI and Data Courses, Chapter 5 slides: Deep Learning — representation learning, convolutional and '
-             'recurrent networks, transformers, training techniques, history and neighboring courses.'),
+    excerpt='Chapter 5 slides, Deep Learning: representation learning, convolutional and recurrent networks, transformers, training techniques, history and neighboring courses.',
     gundem=['Representation learning', 'Convolutional networks', 'Recurrent networks', 'Transformers', 'Training techniques', 'Neighboring courses'],
     tanim=('Deep learning studies how multilayer neural networks learn useful intermediate representations from raw data '
            '(pixels, audio, text) on their own, layer by layer. The key idea is <b>representation learning</b> instead of '

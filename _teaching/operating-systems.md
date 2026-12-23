@@ -128,6 +128,7 @@ Sanal bellek, süreçlerin fiziksel bellekten büyük adres alanlarıyla çalı�
 Dosya sistemi, verinin diskte kalıcı ve düzenli biçimde saklanmasını sağlar. Bölüm; dosya ve dizin kavramlarını, yol çözümlemesini, katı ve sembolik bağları, rwx izinlerini, MBR ve GPT disk düzenini, bitişik, bağlı, FAT ve i-node tabanlı tahsis yöntemlerini, ext4 ve NTFS'yi, boş alan yönetimini, tampon önbelleğini, günlükleme, yazınca kopyalama ve fsck ile tutarlılığı, VFS ve NFS'yi ele alır.
 
 - [🖼️ Sunum](/files/os/sunumlar/Bolum_10_Dosya_Sistemleri.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/os/pdf/Bolum_10_Dosya_Sistemleri.pdf) · [📖 Ders notu](/files/os/notlar/Bolum_10_Dosya_Sistemleri_Ders_Notu.html) · [📝 Sorular](/files/os/sunumlar/Bolum_10_Dosya_Sistemleri_Calisma_Sorulari.html) · [💻 Kod (C)](https://github.com/sercankulcu/operating-systems-labs/tree/main/Bolum10) · [🧪 Laboratuvar (C)](https://github.com/sercankulcu/operating-systems-labs/tree/main/lab10) · [▶️ Video](https://youtu.be/R7ULeztFc_w)
+- 🕹️ **Simülatörler:** [Dosya Sistemi Yerleşimi](/files/os/sunumlar/Bolum_10_File_System_Allocation.html)
 
 ---
 
@@ -286,6 +287,7 @@ Virtual memory lets processes work with address spaces larger than physical memo
 A file system stores data on disk persistently and in an organized way. The chapter covers files and directories, path resolution, hard and symbolic links, rwx permissions, and the MBR and GPT disk layouts. It compares contiguous, linked, FAT and inode-based allocation, examines ext4 and NTFS, free-space management and the buffer cache, and treats consistency through journaling, copy-on-write and fsck before closing with VFS and NFS.
 
 - [🖼️ Slides](/files/os/slides/Chapter_10_File_Systems.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/os/pdf/Chapter_10_File_Systems.pdf) · [📖 Notes](/files/os/notes/Chapter_10_File_Systems_Lecture_Notes.html) · [📝 Questions](/files/os/slides/Chapter_10_File_Systems_Study_Questions.html) · [💻 Code (C)](https://github.com/sercankulcu/operating-systems-labs-en/tree/main/Chapter10) · [🧪 Lab (C)](https://github.com/sercankulcu/operating-systems-labs-en/tree/main/lab10)
+- 🕹️ **Simulators:** [File System Allocation](/files/os/slides/Chapter_10_File_System_Allocation.html)
 
 ---
 

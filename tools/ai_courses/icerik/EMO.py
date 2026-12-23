@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 ICERIK = dict(
-    excerpt=('Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 10: Evrimsel ve Metasezgisel Optimizasyon dersinin tanıtımı; '
-             'genetik algoritma, tavlama, sürü zekâsı, çok amaçlı arama, kısa tarihçe, komşu dersler ve ayrışma noktaları.'),
+    excerpt='Bölüm 10 sunumu, Evrimsel ve Metasezgisel Optimizasyon: genetik algoritma, tavlama, sürü zekâsı, çok amaçlı arama, tarihçe ve komşu dersler.',
     gundem=['Popülasyon ve uygunluk', 'Genetik algoritma', 'Yerel arama', 'Sürü zekâsı', 'Çok amaçlı arama', 'Komşu dersler'],
     tanim=('Evrimsel ve metasezgisel optimizasyon, türevi olmayan ya da arama uzayı çok büyük problemlerde iyi bir '
            'çözümü <b>deneme, seçme ve değiştirme</b> döngüsüyle arar. Doğal seçilim, metal tavlama ya da karınca '

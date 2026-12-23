@@ -1,8 +1,6 @@
 # -*- coding: utf-8 -*-
 NOT = dict(
-    excerpt=('Guide to AI and Data Courses, Chapter 35 lecture notes: the question, history and core concepts of Machine '
-             'Learning Systems and MLOps; model serving, latency and capacity, measuring data drift, canary deployment and '
-             'A/B testing; worked examples, overlaps and differences with neighboring courses.'),
+    excerpt='Chapter 35 lecture notes, Machine Learning Systems and MLOps: model serving, latency and capacity, measuring data drift, canary deployment and A/B testing.',
     lead=('A bank\'s credit model may score beautifully in a notebook, but the real test comes in the months that follow, '
           'when it answers thousands of applications a day, the population of applicants slowly shifts, and nobody is '
           'watching the screen. MLOps is the course about that second phase: running a model as a service, knowing how '

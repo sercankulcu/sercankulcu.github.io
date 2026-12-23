@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Hafta 40 — Soketlerle Ağ Programlama"
 permalink: /files/c/Hafta_40_Ag_Programlama.html
-excerpt: "Soket bir dosya tanımlayıcısıdır; bu yüzden 39. haftada görülen her şey burada da geçerlidir: kısa aktarımlar, EINTR ve close. Yeni olan, karşı ucun artık başka bir makine olmasıdır. Bu yüzden bayt sırası önem kazanır ve ileti sınırlarını uygulamanın kendisi belirlemek zorunda kalır."
+excerpt: "C ile Programlama dersi Hafta 40 ders notu: istemci ve sunucu çağrı dizileri, getaddrinfo, bayt sırası, ileti çerçeveleme, kısmi aktarımlar."
 lang: tr
 hreflang:
   tr: /files/c/Hafta_40_Ag_Programlama.html
@@ -127,11 +127,13 @@ if (rc != 0) {
     return -1;
 }
 
+int fd = -1;
 for (struct addrinfo *ai = list; ai != NULL; ai = ai-&gt;ai_next) {
-    int fd = socket(ai-&gt;ai_family, ai-&gt;ai_socktype, ai-&gt;ai_protocol);
+    fd = socket(ai-&gt;ai_family, ai-&gt;ai_socktype, ai-&gt;ai_protocol);
     if (fd &lt; 0) continue;
     if (connect(fd, ai-&gt;ai_addr, ai-&gt;ai_addrlen) == 0) break;   /* success */
     close(fd);
+    fd = -1;
 }
 freeaddrinfo(list);                  /* the list is allocated */</code></pre>
 
@@ -164,7 +166,7 @@ for (;;) {
     close(conn);
 }</code></pre>
 
-  <p><code>SO_REUSEADDR</code> uygulamada zorunlu sayılır. Bir sunucu çıktıktan sonra çekirdek adresi iki dakikaya kadar <code>TIME_WAIT</code> durumunda tutar ve bu sürede <code>bind</code> "Address already in use" hatasıyla başarısız olur. Yeni başlayanlar bu hatayla genellikle programı ikinci kez çalıştırdıklarında karşılaşır. Bu seçenek, adrese yeniden bağlanmakta sakınca olmadığını bildirir.</p>
+  <p><code>SO_REUSEADDR</code> uygulamada zorunlu sayılır. Bir bağlantıyı önce sunucu kapattıysa çekirdek, sunucu çıktıktan sonra da adresi bir süre (Linux'ta 60 saniye) <code>TIME_WAIT</code> durumunda tutar ve bu sürede <code>bind</code> "Address already in use" hatasıyla başarısız olur. Yeni başlayanlar bu hatayla genellikle programı ikinci kez çalıştırdıklarında karşılaşır. Bu seçenek, adrese yeniden bağlanmakta sakınca olmadığını bildirir.</p>
 
   <p>Backlog, kurulmuş ve <code>accept</code> edilmeyi bekleyen bağlantıların kuyruğudur. Kuyruk dolunca yeni bağlantılar sisteme göre ya bekletilir ya da reddedilir.</p>
 </section>
@@ -230,7 +232,7 @@ for (;;) {
       <tr><td><code>recv</code> returns 0</td><td>Karşı uç bağlantıyı kapattı; okuma tamamlandı</td></tr>
       <tr><td><code>ECONNRESET</code></td><td>Karşı uç aniden ortadan kayboldu</td></tr>
       <tr><td><code>EPIPE</code> + <code>SIGPIPE</code></td><td>Kapalı bir bağlantıya yazıldı</td></tr>
-      <tr><td><code>ETIMEDOUT</code></td><td>Sınır içinde yanıt gelmedi</td></tr>
+      <tr><td><code>ETIMEDOUT</code></td><td>TCP vazgeçti: karşı uç yanıt vermedi</td></tr>
       <tr><td><code>EINTR</code></td><td>Bir sinyal geldi; yeniden deneyin</td></tr>
     </tbody>
   </table>
@@ -576,11 +578,11 @@ head -c 1000000 /dev/zero | tr '\0' 'x' | ./echoclient localhost 8080</code></pr
 
   <h3>Sunucuyu ayakta tutan üç önlem</h3>
 
-  <p><strong><code>SIGPIPE</code> yok sayılır.</strong> <code>signal(SIGPIPE, SIG_IGN)</code> satırını kaldırın, <code>nc</code> ile bağlanın ve sunucu yanıt verirken istemciyi öldürün. Sunucu süreci sonlanır; yani bir istemci bağlantıyı doğru anda keserek hizmeti durdurabilir.</p>
+  <p><strong><code>SIGPIPE</code> yok sayılır.</strong> <code>signal(SIGPIPE, SIG_IGN)</code> satırını ve <code>send_all</code> içindeki <code>MSG_NOSIGNAL</code> bayrağını kaldırın, <code>nc</code> ile bağlanın ve sunucu yanıt verirken istemciyi öldürün. O istemciye hizmet eden çocuk süreç sonlanır. <code>fork</code> kullanmayan bir sunucuda bütün hizmet dururdu; yani bir istemci bağlantıyı doğru anda keserek hizmeti durdurabilirdi.</p>
 
   <p><strong><code>SIGCHLD</code> toplanır.</strong> İşleyiciyi kaldırın, bir döngüde yüz bağlantı çalıştırın, sonra <code>ps -el | grep defunct</code> komutuna bakın. Hepsi hâlâ listede görünür.</p>
 
-  <p><strong><code>SO_REUSEADDR</code>.</strong> Satırı kaldırıp sunucuyu durdurun ve hemen yeniden başlatın: iki dakikaya kadar <code>bind: Address already in use</code> hatası alınır.</p>
+  <p><strong><code>SO_REUSEADDR</code>.</strong> Satırı kaldırın, bir oturumu <code>quit</code> ile bitirin (bağlantıyı önce sunucu kapatır), sonra sunucuyu durdurup hemen yeniden başlatın: Linux'ta yaklaşık bir dakika boyunca <code>bind: Address already in use</code> hatası alınır.</p>
 
   <h3>Baytları izleyin</h3>
 
@@ -622,7 +624,7 @@ head -c 1000000 /dev/zero | tr '\0' 'x' | ./echoclient localhost 8080</code></pr
 
   <details>
     <summary><code>SO_REUSEADDR</code> bir sunucuda neden fiilen zorunludur?</summary>
-    <p>Çünkü bir bağlantı kapandıktan sonra çekirdek, geç kalan paketleri yakalamak için adresi iki dakikaya kadar <code>TIME_WAIT</code> durumunda tutar. Bu süre boyunca o adrese <code>bind</code> başarısız olur. Seçenek kullanılmazsa sunucuyu yeniden başlatmak için beklemek gerekir; kullanılırsa çekirdek yeniden bağlanmaya izin verir.</p>
+    <p>Çünkü bağlantıyı önce kapatan tarafta çekirdek, geç kalan paketleri yakalamak için adresi bir süre (Linux'ta 60 saniye) <code>TIME_WAIT</code> durumunda tutar. Bu süre boyunca o adrese <code>bind</code> başarısız olur. Seçenek kullanılmazsa sunucuyu yeniden başlatmak için beklemek gerekir; kullanılırsa çekirdek yeniden bağlanmaya izin verir.</p>
   </details>
 
   <details>

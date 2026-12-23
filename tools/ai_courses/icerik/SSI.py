@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 ICERIK = dict(
-    excerpt=('Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 16: Sayısal Sinyal İşleme dersinin tanıtımı; örnekleme, evrişim, '
-             'Fourier dönüşümü, süzgeç tasarımı, kısa tarihçe, ön koşullar, komşu dersler, örtüşme ve ayrışma noktaları.'),
+    excerpt='Bölüm 16 sunumu, Sayısal Sinyal İşleme: örnekleme, evrişim, Fourier dönüşümü, süzgeç tasarımı, ön koşullar, tarihçe ve komşu dersler.',
     gundem=['Örnekleme', 'Doğrusal sistemler', 'Fourier ve FFT', 'Süzgeç tasarımı', 'Spektral analiz', 'Komşu dersler'],
     tanim=('Sayısal sinyal işleme, belirli aralıklarla <b>örneklenmiş</b> ses, titreşim, EKG ya da radyo sinyallerini '
            'matematiksel dönüşümlerle çözümler, süzer ve dönüştürür. Ders öğrenmeye değil kesin matematiğe dayanır; '

@@ -64,7 +64,7 @@ DEMO = {
     outs[0].innerHTML = "Son deney: A %" + f1(100 * e.a / e.n) + ", B %" + f1(100 * e.b / e.n) + "<br>Fark " + isa(e.fark) + " puan, GA [" + isa(e.alt) + "; " + isa(e.ust) + "]<br>p = <b>" +
       (e.p < 0.001 ? "&lt; 0,001" : e.p.toFixed(3).replace(".", ",")) + "</b> → " + (e.anl ? "<b>fark anlamlı</b>" : "anlamlı değil");
     outs[1].innerHTML = "Bu ayarla " + gecmis.length + " deneyin <b>" + an + "</b> tanesi anlamlı çıktı (%" + Math.round(100 * an / gecmis.length) + "). " +
-      (gd === 0 ? "Gerçek fark sıfırken anlamlı çıkanlar <b>yanlış alarmdır</b>." : "Yeşil: aralık sıfırı dışarıda bırakıyor.");
+      (gd === 0 ? "Gerçek fark sıfırken anlamlı çıkanlar <b>yanlış alarmdır</b>." : "Yeşil: p &lt; 0,05.");
   }
   function yeni(k) { for (var i = 0; i < k; i++) gecmis.push(deney()); ciz(); }
   function sifirla() { gecmis = []; yeni(12); }

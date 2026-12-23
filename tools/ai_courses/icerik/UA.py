@@ -1,13 +1,12 @@
 # -*- coding: utf-8 -*-
 ICERIK = dict(
-    excerpt=('Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 21: Uzaktan Algılama dersinin tanıtımı; uydu ve algılayıcılar, '
-             'spektral bantlar, düzeltmeler, arazi sınıflandırma, değişim tespiti, kısa tarihçe, komşu dersler ve ayrışma noktaları.'),
+    excerpt='Bölüm 21 sunumu, Uzaktan Algılama: uydu ve algılayıcılar, spektral bantlar, düzeltmeler, arazi sınıflandırma, değişim tespiti, tarihçe ve komşu dersler.',
     gundem=['Uydu ve algılayıcı', 'Spektral bantlar', 'Düzeltmeler', 'Sınıflandırma', 'Değişim tespiti', 'Komşu dersler'],
     tanim=('Uzaktan algılama, yeryüzüne dokunmadan, uydu, uçak ya da insansız hava aracındaki algılayıcılarla '
            '<b>yansıyan ve yayılan enerjiyi</b> ölçerek bilgi çıkarır. Görüntü yalnızca renkli bir fotoğraf değil, '
            'her bandı farklı bir fiziksel ölçüm taşıyan çok bantlı bir veridir.'),
     tarihce=[
-        ('1858', 'Nadar, bir balondan Paris\'in fotoğrafını çeker: bilinen ilk hava fotoğrafı.'),
+        ('1858', 'Nadar, Paris yakınında bir balondan bilinen ilk hava fotoğrafını çeker.'),
         ('1960', 'İlk meteoroloji uydusu TIROS-1 fırlatılır; bulutlar uzaydan düzenli görüntülenir.'),
         ('1972', 'Landsat 1 fırlatılır: yeryüzünü çok bantlı izleyen ilk sivil uydu programı.'),
         ('1978', 'Seasat, uzaydan sentetik açıklıklı radar (SAR) görüntüsü alan ilk sivil uydu olur.'),
@@ -50,7 +49,7 @@ ICERIK = dict(
     ],
     araclar=['Google Earth Engine', 'QGIS', 'GDAL', 'rasterio', 'ESA SNAP', 'TorchGeo'],
     veriler=['Landsat arşivi', 'Sentinel-1 ve Sentinel-2', 'EuroSAT', 'BigEarthNet', 'SpaceNet', 'UC Merced Land Use'],
-    araclar_not='Uydu görüntüsü <b>bol ve ücretsizdir</b>, ama doğru etiket sınırlıdır: yer doğrulaması için sahaya gitmek gerekir.',
+    araclar_not='Orta çözünürlüklü uydu görüntüsü <b>bol ve ücretsizdir</b>, ama doğru etiket sınırlıdır: yer doğrulaması için sahaya gitmek gerekir.',
     yanilgilar=[
         ('Uydu görüntüsü sıradan bir renkli fotoğraftır.', 'Görüntüde gözün göremediği kızılötesi, termal ve radar bantları da vardır.'),
         ('Daha yüksek uzamsal çözünürlük hep daha iyidir.', 'Geniş alan ve sık tekrar için orta çözünürlük çoğu zaman daha uygundur.'),

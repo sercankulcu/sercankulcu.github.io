@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 ICERIK = dict(
-    excerpt=('Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 15: Açıklanabilir Yapay Zekâ ve Yapay Zekâ Etiği dersinin tanıtımı; '
-             'model açıklama, adalet, sorumluluk, düzenlemeler, kısa tarihçe, komşu dersler, örtüşme ve ayrışma noktaları.'),
+    excerpt='Bölüm 15 sunumu, Açıklanabilir Yapay Zekâ ve Yapay Zekâ Etiği: model açıklama, adalet, sorumluluk, düzenlemeler, tarihçe ve komşu dersler.',
     gundem=['Neden açıklama?', 'Açıklama yöntemleri', 'Yanlılık ve adalet', 'Sorumluluk', 'Düzenlemeler', 'Komşu dersler'],
     tanim=('Bu ders, bir yapay zekâ sisteminin kararını insanların anlayabileceği biçimde <b>açıklamayı</b> ve sistemin '
            'adil, güvenilir ve hesap verebilir olmasını inceler. Teknik soru "model neden bu kararı verdi?", etik soru '
@@ -10,7 +9,7 @@ ICERIK = dict(
         ('2016', 'ProPublica, COMPAS yeniden suç işleme riski puanının siyahi sanıklar aleyhine yanlı olduğunu öne süren analizi yayımlar.'),
         ('2016', 'Ribeiro, Singh ve Guestrin LIME yöntemini tanıtır: tek bir tahmini yerel, basit bir modelle açıklamak.'),
         ('2017', 'Lundberg ve Lee SHAP yöntemini yayımlar: oyun kuramındaki Shapley değerleriyle öznitelik katkısı.'),
-        ('2018', 'AB Genel Veri Koruma Tüzüğü (GDPR) yürürlüğe girer; otomatik kararlara itiraz hakkı tanınır.'),
+        ('2018', 'AB Genel Veri Koruma Tüzüğü (GDPR) uygulanmaya başlar; otomatik kararlara itiraz hakkı tanınır.'),
         ('2018', 'Gender Shades çalışması, ticari yüz analizi sistemlerinin koyu tenli kadınlarda çok daha sık yanıldığını gösterir.'),
         ('2024', 'AB Yapay Zekâ Yasası (AI Act) kabul edilir: sistemler risk düzeyine göre sınıflandırılır.'),
     ],

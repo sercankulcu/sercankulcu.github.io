@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Week 7 — Type Conversions"
 permalink: /files/c/Week_07_Type_Conversions.html
-excerpt: "Integer promotion, the usual arithmetic conversions, explicit casts, the signed-unsigned trap, overflow and truncation, and how to compare floating-point values without being wrong."
+excerpt: "Programming with C, Week 7 lecture notes: integer promotion and the usual arithmetic conversions, the signed-unsigned trap, casts, values that do not fit."
 lang: en
 hreflang:
   tr: /files/c/Hafta_07_Tur_Donusumleri.html
@@ -110,7 +110,7 @@ printf("%zu\n", sizeof(char) + 1);  /* 2, computed in size_t, not int */</code><
       <tr><td>2</td><td>Otherwise if either is <code>double</code>, convert the other to <code>double</code>.</td></tr>
       <tr><td>3</td><td>Otherwise if either is <code>float</code>, convert the other to <code>float</code>.</td></tr>
       <tr><td>4</td><td>Otherwise both are integers: apply integer promotion, then convert toward the type of greater rank.</td></tr>
-      <tr><td>5</td><td>If the two have equal rank but differ in signedness, <strong>the signed one is converted to unsigned</strong>.</td></tr>
+      <tr><td>5</td><td>If the two have equal rank but differ in signedness, <strong>the signed one is converted to unsigned</strong>. The common type is also unsigned when the signed type has greater rank but cannot hold every value of the unsigned one: <code>-1L &lt; 1u</code> is 1 on 64-bit Linux and 0 on Windows.</td></tr>
     </tbody>
   </table>
 
@@ -190,7 +190,7 @@ for (size_t i = 0; i &lt; n - 1; i++) {
   <ul>
     <li>Forcing floating-point division between integers, as above.</li>
     <li>Silencing a legitimate narrowing where you have already checked the range.</li>
-    <li>Converting <code>void *</code> to a typed pointer — week 30.</li>
+    <li>Converting <code>void *</code> to <code>char *</code> for byte-level pointer arithmetic — week 30.</li>
     <li>Matching the type a variadic function expects, for example <code>(double)x</code> before a <code>printf("%f")</code>.</li>
   </ul>
 
@@ -230,7 +230,7 @@ if (some_large_int &gt;= SHRT_MIN &amp;&amp; some_large_int &lt;= SHRT_MAX) {
 
   <h3>The naive fix, and why it is not enough</h3>
 <pre><code>if (fabs(a - b) &lt; 1e-9) { … }   /* absolute tolerance */</code></pre>
-  <p>This works when the numbers are near 1. It fails at both extremes: for values around 10⁻¹⁵ every pair compares equal, and for values around 10¹⁵ no pair ever does, because the gap between adjacent representable doubles is already larger than 10⁻⁹.</p>
+  <p>This works when the numbers are near 1. It fails at both extremes: for values around 10⁻¹⁵ every pair compares equal, and for values around 10¹⁵ no two distinct values ever do, because the gap between adjacent representable doubles is already larger than 10⁻⁹.</p>
 
   <h3>A tolerance that scales</h3>
 <pre><code>#include &lt;math.h&gt;
@@ -240,14 +240,14 @@ if (some_large_int &gt;= SHRT_MIN &amp;&amp; some_large_int &lt;= SHRT_MAX) {
 static bool nearly_equal(double a, double b, double relative)
 {
     double diff = fabs(a - b);
-    if (diff &lt;= DBL_EPSILON) {      /* handles a == b and both near zero */
+    if (a == b || diff &lt;= DBL_EPSILON) {   /* equal, or both near zero */
         return true;
     }
     double scale = fmax(fabs(a), fabs(b));
-    return diff &lt;= relative * scale;
+    return isfinite(diff) &amp;&amp; diff &lt;= relative * scale;
 }</code></pre>
 
-  <p>Choosing <code>relative</code> is a judgment about your problem, not a property of the language. For values derived from a handful of arithmetic steps, something around <code>1e-9</code> for <code>double</code> is reasonable. For a long accumulation, error grows and the tolerance must grow with it.</p>
+  <p>Choosing <code>relative</code> is a judgment about your problem, not a property of the language. For values derived from a handful of arithmetic steps, something around <code>1e-9</code> for <code>double</code> is reasonable. The test <code>a == b</code> also covers two equal infinities, and <code>isfinite</code> keeps an infinity from counting as close to a finite number. For a long accumulation, error grows and the tolerance must grow with it.</p>
 
   <h3>Accumulated error</h3>
 <pre><code>double sum = 0.0;
@@ -272,7 +272,7 @@ isfinite(y)   /* false */
 </section>
 
 <section>
-  <h2><span class="c-wk-num">8</span>Worked example: two bugs that compile cleanly</h2>
+  <h2><span class="c-wk-num">8</span>Worked example: two bugs that still compile</h2>
 
   <p>Save as <code>convert.c</code>.</p>
 
@@ -287,11 +287,11 @@ isfinite(y)   /* false */
 static bool nearly_equal(double a, double b, double relative)
 {
     double diff = fabs(a - b);
-    if (diff &lt;= DBL_EPSILON) {
+    if (a == b || diff &lt;= DBL_EPSILON) {
         return true;
     }
     double scale = fmax(fabs(a), fabs(b));
-    return diff &lt;= relative * scale;
+    return isfinite(diff) &amp;&amp; diff &lt;= relative * scale;
 }
 
 int main(void)
@@ -380,7 +380,7 @@ int main(void)
       <tr><td><code>if (x == 0.1)</code></td><td>Almost always false</td><td>Compare with a scaled tolerance.</td></tr>
       <tr><td>Adding a cast to silence a warning</td><td>The bug stays, the alarm is gone</td><td>Understand the warning; cast only when you can state why.</td></tr>
       <tr><td>Using <code>double</code> for money</td><td>Accumulated rounding error</td><td>Store integer minor units.</td></tr>
-      <tr><td>Forgetting <code>-lm</code></td><td><code>undefined reference to 'fabs'</code></td><td>Link the math library.</td></tr>
+      <tr><td>Forgetting <code>-lm</code></td><td>undefined reference to 'lround'</td><td>Link the math library.</td></tr>
       <tr><td>Assuming <code>(int)x</code> rounds</td><td>3.99 becomes 3</td><td>Use <code>lround</code>, <code>floor</code>, or <code>ceil</code>.</td></tr>
     </tbody>
   </table>
@@ -411,7 +411,7 @@ int main(void)
 
   <details>
     <summary>A sort of your <code>double</code> array produces nonsense. One element is <code>NaN</code>. Why does that break it?</summary>
-    <p>Every comparison involving <code>NaN</code> is false — <code>&lt;</code>, <code>&gt;</code>, and <code>==</code> alike. A comparison function therefore reports that the <code>NaN</code> is neither before nor after nor equal to anything, which violates the ordering the sorting algorithm assumes and can corrupt the whole result. Filter or reject <code>NaN</code> before sorting.</p>
+    <p><code>&lt;</code>, <code>&gt;</code>, <code>&lt;=</code>, <code>&gt;=</code> and <code>==</code> with NaN are all false. A comparison function therefore reports that the <code>NaN</code> is neither before nor after nor equal to anything, which violates the ordering the sorting algorithm assumes and can corrupt the whole result. Filter or reject <code>NaN</code> before sorting.</p>
   </details>
 </section>
 

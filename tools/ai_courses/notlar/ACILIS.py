@@ -1,8 +1,6 @@
 # -*- coding: utf-8 -*-
 NOT = dict(
-    excerpt=('Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 1 ders notu: rehberin amacı, YZ ⊃ MÖ ⊃ YSA ⊃ DÖ iç içeliği, altı kısım, '
-             'dersler arasındaki dört ilişki türü, karşılaştırma ölçütleri ve kavşak dersler; haritanın nasıl okunacağını '
-             'gösteren örnekler.'),
+    excerpt='Bölüm 1 ders notu: rehberin amacı, YZ ⊃ MÖ ⊃ YSA ⊃ DÖ iç içeliği, altı kısım, dersler arası dört ilişki türü, kavşak dersler ve haritayı okuma örnekleri.',
     lead=('Bir öğrenci "görüntülerden hastalık bulan bir sistem yapmak istiyorum" dediğinde hangi derse gitmelidir: Makine '
           'Öğrenmesi, Görüntü İşleme, Bilgisayarlı Görü, Tıbbi Görüntü İşleme? Dört dersin de adı doğru ama hiçbiri tek '
           'başına yetmez. Yapay zekâ ve veri alanı birbirinin üstüne kurulan, birbirinden yöntem ödünç alan otuz sekiz '
@@ -132,8 +130,8 @@ NOT = dict(
                'Tıbbi Görüntü İşleme → Bilgisayarlı Görü', '11'],
               ['<strong>Toplam</strong>', '', '', '<strong>96</strong>']]),
             'Toplam 10 + 21 + 54 + 11 = 96 ilişkidir. Yarıdan fazlası (54, yani yaklaşık %56) yöntem paylaşmadır: alanın '
-            'çoğu ders aynı araçları (en çok makine öğrenmesini, optimizasyonu ve derin öğrenmeyi) ödünç alır ve ayrışma '
-            'asıl olarak soruda, amaçta ve veride olur. Temel alma ilişkilerinin 21\'inden 14\'ü iki derse gider:'
+            'çoğu ders aynı araçları (en çok makine öğrenmesini, veri madenciliğini ve doğal dil işlemeyi) ödünç alır ve ayrışma '
+            'asıl olarak soruda, amaçta ve veride olur. Temel alma ilişkilerinin 21\'inden 14\'ü iki derse gider: '
             'Olasılık ve İstatistik\'e yedi, Doğrusal Cebir\'e yedi ders dayanır.',
             'Alt alan ilişkileri on tanedir ve hepsi dört yöne toplanır: altısı Yapay Zekâ\'ya (Makine Öğrenmesi, '
             'Doğal Dil İşleme, Bulanık Mantık, Evrimsel Optimizasyon, Uzman Sistemler, Çok Etmenli Sistemler), ikisi '
@@ -219,8 +217,8 @@ NOT = dict(
             'İstatistik, Doğrusal Cebir) matematik temelidir; bu iki ders aynı zamanda en çok ders tarafından temel '
             'alınanlardır (ikisi de yedişer ders). Kavşak bir dersi eksik bırakmak, ona dayanan çok sayıda komşu dersi '
             'zorlaştırır.',
-            ('ornek', 'Makine Öğrenmesinin on beş komşusu', '<p>On beş ilişkiyi türüne göre dizelim ve her türden bir '
-             'komşu seçelim. Dersin kendi gözünden okuyoruz.</p>'
+            ('ornek', 'Makine Öğrenmesinin on beş komşusu', '<p>On beş ilişkiyi türüne göre dizelim ve her türdeki '
+             'komşuları sayalım. Dersin kendi gözünden okuyoruz.</p>'
              '<ul><li><strong>Alt alan (3).</strong> Yapay Zekâ\'nın alt alanıdır; Yapay Sinir Ağları ve Pekiştirmeli '
              'Öğrenme de onun alt alanıdır.</li>'
              '<li><strong>Temel alma (3).</strong> Doğrusal Cebir (öznitelik vektörleri), Olasılık ve İstatistik '

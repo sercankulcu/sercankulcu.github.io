@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 ICERIK = dict(
-    excerpt=('Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 32: Olasılık ve İstatistik dersinin tanıtımı; olasılık, dağılımlar, '
-             'Bayes kuralı, kestirim, hipotez testi, yapay zekâda neden gerektiği, kısa tarihçe ve komşu dersler.'),
+    excerpt='Bölüm 32 sunumu, Olasılık ve İstatistik: olasılık, dağılımlar, Bayes kuralı, kestirim, hipotez testi, yapay zekâda neden gerektiği, tarihçe ve komşu dersler.',
     gundem=['Olasılık ve Bayes', 'Dağılımlar', 'Kestirim', 'Hipotez testi', 'YZ\'de nerede', 'Komşu dersler'],
     tanim=('Olasılık belirsizliği ölçmenin dilidir; istatistik bu dili kullanarak <b>sınırlı veriden</b> genel sonuç '
            'çıkarır. Yapay zekâ ve veri derslerindeki her model bir belirsizlikle çalışır: tahminin ne kadar güvenilir '
@@ -53,7 +52,7 @@ ICERIK = dict(
              'Kumarbaz yanılgısı'],
     yanilgilar=[
         ('p = 0,03 ise hipotezin doğru olma olasılığı %97\'dir.', 'p değeri, sıfır hipotezi doğruysa bu kadar uç verinin görülme olasılığıdır; hipotezin olasılığı değildir.'),
-        ('İlinti varsa neden-sonuç vardır.', 'Ortak bir neden ya da rastlantı da ilinti üretir; nedensellik için deney gerekir.'),
+        ('İlinti varsa neden-sonuç vardır.', 'Ortak bir neden ya da rastlantı da ilinti üretir; nedensellik için deney ya da nedensel çıkarım gerekir.'),
         ('Test %99 doğruysa pozitif çıkan kişi %99 olasılıkla hastadır.', 'Hastalık nadirse pozitiflerin çoğu yanlış alarm olabilir; Bayes kuralı taban oranını katar.'),
         ('Çok veri varsa istatistiğe gerek kalmaz.', 'Büyük veride önemsiz farklar bile "anlamlı" çıkar; etki büyüklüğü ve yanlılık hâlâ sorulur.'),
     ],
@@ -96,7 +95,7 @@ ICERIK = dict(
     ],
     riskler=[
         ('p-hacking', 'Pek çok analiz seçeneğini deneyip yalnız "anlamlı" çıkanı raporlamak, rastlantıyı bulgu gibi gösterir.'),
-        ('Çoklu test', 'Yüz karşılaştırmada 0,05 düzeyinde yaklaşık beş yanlış pozitif beklenir; düzeltme yapılmazsa sahte bulgu çıkar.'),
+        ('Çoklu test', 'Gerçek etki yokken 0,05 düzeyinde yüz testte yaklaşık beş yanlış pozitif beklenir; düzeltme yapılmazsa sahte bulgu çıkar.'),
         ('Simpson paradoksu', 'Gruplar birleştirilince eğilim tersine dönebilir; 1973 Berkeley lisansüstü kabul verisi bilinen örnektir.'),
         ('Seçilim yanlılığı', 'Rastgele olmayan örneklem ne kadar büyük olursa olsun yanıltır; 1936 Literary Digest anketi bunu gösterdi.'),
     ],

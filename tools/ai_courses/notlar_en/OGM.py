@@ -1,8 +1,6 @@
 # -*- coding: utf-8 -*-
 NOT = dict(
-    excerpt=('Guide to AI and Data Courses, Chapter 12 lecture notes: the question, history and core concepts of Probabilistic '
-             'Graphical Models; Bayesian networks and factorization, conditional independence and d-separation, the hidden '
-             'Markov model; worked examples, overlaps and differences with neighboring courses.'),
+    excerpt='Chapter 12 lecture notes, Probabilistic Graphical Models: Bayesian networks and factorization, conditional independence and d-separation, the hidden Markov model.',
     lead=('A physician is weighing the chance that a coughing patient has cancer. If the patient smokes, the chance goes '
           'up; if something else explains the cough, it goes down. Reasoning of this kind involves dozens of uncertain, '
           'interdependent variables, and storing their joint probability in a single table is out of the question. '
@@ -234,7 +232,7 @@ NOT = dict(
         'D. Koller and N. Friedman, <em>Probabilistic Graphical Models: Principles and Techniques</em> (2009): the '
         'field\'s comprehensive textbook, covering Bayesian networks, d-separation, inference and learning in detail.',
         'J. Pearl, <em>Probabilistic Reasoning in Intelligent Systems</em> (1988): the classic that brought Bayesian networks '
-        'into AI and the original account of belief propagation.',
+        'into AI, with a detailed account of belief propagation.',
         'L. R. Rabiner, "A Tutorial on Hidden Markov Models and Selected Applications in Speech Recognition" '
         '(<em>Proceedings of the IEEE</em>, 1989): a step-by-step tutorial on the forward algorithm, Viterbi and Baum-Welch.',
     ],

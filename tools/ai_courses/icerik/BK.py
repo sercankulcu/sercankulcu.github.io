@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 ICERIK = dict(
-    excerpt=('Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 34: Bilgi Kuramı dersinin tanıtımı; entropi, ortak bilgi, '
-             'sıkıştırma, kanal kapasitesi, hata düzelten kodlar, kısa tarihçe, komşu dersler, örtüşme ve ayrışma noktaları.'),
+    excerpt='Bölüm 34 sunumu, Bilgi Kuramı: entropi, ortak bilgi, sıkıştırma, kanal kapasitesi, hata düzelten kodlar, tarihçe ve komşu dersler.',
     gundem=['Entropi', 'Sıkıştırma', 'Kanal kapasitesi', 'Hata düzelten kodlar', 'MÖ\'deki ölçüler', 'Komşu dersler'],
     tanim=('Bilgi kuramı, bir mesajın taşıdığı bilgiyi olasılıkla ölçer: az beklenen olay daha çok bilgi taşır ve '
            'ortalama bilgi <b>entropi</b> ile ifade edilir. Ders, verinin en çok ne kadar sıkıştırılabileceğini ve '

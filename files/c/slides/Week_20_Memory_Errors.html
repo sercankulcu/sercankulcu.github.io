@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Week 20: Memory Errors and Their Diagnosis"
 permalink: /files/c/slides/Week_20_Memory_Errors.html
-excerpt: "Programming with C, Week 20 slides: leaks, use after free, double free, overruns and invalid frees; AddressSanitizer and Valgrind; reading a report; five bugs seeded and found."
+excerpt: "Programming with C, Week 20 slides: leaks, use after free, double free, overruns and invalid frees, AddressSanitizer and Valgrind, reading a report."
 lang: en
 hreflang:
   tr: /files/c/sunumlar/Hafta_20_Bellek_Hatalari.html
@@ -349,7 +349,7 @@ freed by thread T0 here:
 
 previously allocated by thread T0 here:
     #0 0x7f9 in malloc
-    #1 0x55c in main leaky.c:36                     &lt;- where it was ALLOCATED</pre><p class="ds-deck__stepnote"><b>The offset.</b> <code>0 bytes inside of 40-byte region</code>, or <code>4 bytes to the right of</code>, which pinpoints an off-by-one immediately.</p></div>
+    #1 0x55c in main leaky.c:36                     &lt;- where it was ALLOCATED</pre><p class="ds-deck__stepnote"><b>The offset.</b> <code>0 bytes inside of 40-byte region</code> is the start of the block; <code>0 bytes to the right of</code> pinpoints an off-by-one immediately. Newer versions (LLVM 16, GCC 13 and later) print <code>after</code> instead of <code>to the right of</code>.</p></div>
           </div>
           <p class="ds-deck__foot">Example report from the lecture notes (Linux); the <code>&lt;-</code> annotations were added by hand.</p>
         </section>
@@ -507,7 +507,7 @@ allocated by thread T0 here:
           <div class="c20-fig c20-gap"><svg class="ds-svg" viewBox="0 0 680 118" role="img" aria-label="The 32-byte block of capacity 8; the write to a.data[8] lands 0 bytes to the right of it" style="max-width:660px"><rect class="box" x="40" y="40" width="50" height="36"/><text class="txt c20-mono" x="65" y="63" text-anchor="middle">10</text><rect class="box" x="90" y="40" width="50" height="36"/><text class="txt c20-mono" x="115" y="63" text-anchor="middle">20</text><rect class="box" x="140" y="40" width="50" height="36"/><text class="txt c20-mono" x="165" y="63" text-anchor="middle">30</text><rect class="box" x="190" y="40" width="50" height="36"/><text class="txt c20-mono" x="215" y="63" text-anchor="middle">40</text><rect class="box" x="240" y="40" width="50" height="36"/><text class="txt c20-mono" x="265" y="63" text-anchor="middle">50</text><rect class="box" x="290" y="40" width="50" height="36"/><text class="txt c20-mono" x="315" y="63" text-anchor="middle">60</text><rect class="box-empty" x="340" y="40" width="50" height="36"/><rect class="box-empty" x="390" y="40" width="50" height="36"/><text class="lbl c20-mono" x="65" y="32" text-anchor="middle">[0]</text><text class="lbl c20-mono" x="115" y="32" text-anchor="middle">[1]</text><text class="lbl c20-mono" x="165" y="32" text-anchor="middle">[2]</text><text class="lbl c20-mono" x="215" y="32" text-anchor="middle">[3]</text><text class="lbl c20-mono" x="265" y="32" text-anchor="middle">[4]</text><text class="lbl c20-mono" x="315" y="32" text-anchor="middle">[5]</text><text class="lbl c20-mono" x="365" y="32" text-anchor="middle">[6]</text><text class="lbl c20-mono" x="415" y="32" text-anchor="middle">[7]</text><path class="axis" d="M43 84 L43 90 L437 90 L437 84"/><text class="lbl" x="240" y="108" text-anchor="middle">32-byte region (capacity 8 × 4 bytes)</text><rect class="c20-baddash" x="440" y="40" width="50" height="36"/><text class="txt c20-mono c20-badt" x="465" y="63" text-anchor="middle">999</text><text class="lbl c20-mono c20-badt" x="465" y="32" text-anchor="middle">[8]</text><text class="lbl c20-mono c20-badt" x="500" y="56" text-anchor="start">a.data[8] = 999</text><text class="lbl c20-badt" x="500" y="74" text-anchor="start">0 bytes to the right</text></svg></div>
           <ul class="ds-deck__small">
             <li>"0 bytes to the right of a 32-byte region" is an off-by-one stated in the clearest possible terms: indices 0 to 7 are the block, index 8 is the first byte after it.</li>
-            <li>The unsanitized build prints <code>finished</code> and exits successfully, having corrupted the allocator's metadata.</li>
+            <li>The unsanitized build prints <code>finished</code> and exits successfully, although it wrote outside the block. On 64-bit glibc this write happens to land in unused bytes at the end of the block; with another size it could have corrupted the allocator's metadata.</li>
           </ul>
         </section>
 
@@ -556,7 +556,7 @@ free(p);</pre>
               <tr><td>Paired <code>create</code>/<code>destroy</code> functions</td><td>Ambiguous ownership, double free</td></tr>
               <tr><td>Never <code>free</code> a pointer you did not receive from <code>malloc</code></td><td>Invalid free</td></tr>
               <tr><td><code>calloc</code> when not every byte will be written</td><td>Uninitialized reads</td></tr>
-              <tr><td>Build with <code>-fsanitize=address,undefined</code> by default</td><td>All of the above, detected on the day you write them</td></tr>
+              <tr><td>Build with <code>-fsanitize=address,undefined</code> by default</td><td>All of the above except uninitialized reads, detected the first time the faulty code runs</td></tr>
             </tbody>
           </table>
         </section>

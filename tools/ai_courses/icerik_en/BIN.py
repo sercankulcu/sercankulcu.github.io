@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 ICERIK = dict(
-    excerpt=('Guide to AI and Data Courses, Chapter 39 slides: Bioinformatics — sequence alignment, genome assembly, '
-             'gene expression, protein structure, history, prerequisites, neighbors, overlaps.'),
+    excerpt='Chapter 39 slides, Bioinformatics: sequence alignment, genome assembly, gene expression, protein structure, prerequisites, history and neighboring courses.',
     gundem=['Biological data', 'Sequence alignment', 'Genome assembly', 'Gene expression', 'Protein structure', 'Neighboring courses'],
     tanim=('Bioinformatics analyzes biological data such as DNA, RNA and protein sequences with algorithms and statistics. '
            'The course covers problems such as <b>sequence alignment</b>, genome assembly, gene expression analysis and '
@@ -11,7 +10,7 @@ ICERIK = dict(
         ('1970', 'Needleman and Wunsch publish a global sequence alignment algorithm based on dynamic programming.'),
         ('1981', 'Smith and Waterman publish the local sequence alignment algorithm.'),
         ('1990', 'BLAST is published: fast, heuristic similarity search in large databases.'),
-        ('2003', 'The Human Genome Project is completed; sequencing costs begin to fall rapidly.'),
+        ('2003', 'The Human Genome Project is completed; sequencing costs fall rapidly from 2008 on.'),
         ('2020', 'AlphaFold 2 predicts protein structure at CASP14 with accuracy close to experimental methods.'),
     ],
     kavramlar=[

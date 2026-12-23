@@ -1,8 +1,6 @@
 # -*- coding: utf-8 -*-
 NOT = dict(
-    excerpt=('Guide to AI and Data Courses, Chapter 7 lecture notes: the question, history and core concepts of '
-             'Reinforcement Learning; reward, return and policy, the Bellman equation and value iteration, Q-learning '
-             'and exploration; worked examples, overlaps and differences with neighboring courses.'),
+    excerpt='Chapter 7 lecture notes, Reinforcement Learning: reward, return and policy, the Bellman equation and value iteration, Q-learning and exploration.',
     lead=('Nobody can write down a list of rules that teaches a child to ride a bicycle. The child tries, falls, tries '
           'again, and gradually works out how to keep balance, with nothing to go on but late and crude feedback such as '
           '"you fell" or "you moved forward". Reinforcement learning studies this kind of learning: an agent interacts '

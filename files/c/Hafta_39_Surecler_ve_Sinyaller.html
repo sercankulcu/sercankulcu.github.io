@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Hafta 39 — Süreçler, Sinyaller ve Alt Düzey G/Ç"
 permalink: /files/c/Hafta_39_Surecler_ve_Sinyaller.html
-excerpt: "FILE * türünün altında bir dosya tanımlayıcısı, system() fonksiyonunun altında ise fork ve exec vardır. Bu hafta bir C programının işletim sistemiyle buluştuğu katmanı ele alıyoruz. Unix'in C ile yazılmasının nedeni bu arayüzdür ve bütün kabuklar onun üzerine kurulur."
+excerpt: "C ile Programlama dersi Hafta 39 ders notu: dosya tanımlayıcıları, fork ve exec, çocuk süreci bekleme ve zombiler, sinyaller ve sinyal-güvenli fonksiyonlar."
 lang: tr
 hreflang:
   tr: /files/c/Hafta_39_Surecler_ve_Sinyaller.html
@@ -45,7 +45,7 @@ course:
 <header class="c-wk-hero">
   <div class="c-wk-eyebrow">C ile Programlama · İleri · Hafta 39</div>
   <h1>Süreçler, Sinyaller ve Alt Düzey G/Ç</h1>
-  <p class="c-wk-lead"><code>FILE *</code> türünün altında bir dosya tanımlayıcısı, <code>system()</code> fonksiyonunun altında ise <code>fork</code> ve <code>exec</code> vardır. Bu hafta bir C programının işletim sistemiyle buluştuğu katmanı ele alıyoruz. Unix'in C ile yazılmasının nedeni bu arayüzdür ve bütün kabuklar onun üzerine kurulur.</p>
+  <p class="c-wk-lead"><code>FILE *</code> türünün altında bir dosya tanımlayıcısı, <code>system()</code> fonksiyonunun altında ise <code>fork</code> ve <code>exec</code> vardır. Bu hafta bir C programının işletim sistemiyle buluştuğu katmanı ele alıyoruz. Bu katman Unix'in sistem çağrısı arayüzüdür ve bütün kabuklar onun üzerine kurulur.</p>
   <div class="c-wk-goals">
     <strong>Bu haftanın sonunda şunları yapabilirsiniz</strong>
     <ul>
@@ -92,14 +92,14 @@ close(fd);</code></pre>
       <tr><td>Tamponlu</td><td>Tamponsuz: her çağrı bir sistem çağrısı yapar</td></tr>
       <tr><td>Herhangi bir C gerçekleştirimine taşınabilir</td><td>Yalnızca POSIX</td></tr>
       <tr><td>Biçimli G/Ç</td><td>Yalnızca bayt</td></tr>
-      <tr><td><code>exec</code> sonrasında yaşamaz</td><td><code>fork</code> ve <code>exec</code> boyunca miras alınır</td></tr>
+      <tr><td><code>exec</code> sonrasında yaşamaz</td><td><code>fork</code> ile, <code>FD_CLOEXEC</code> ayarlı değilse <code>exec</code> ile de miras alınır</td></tr>
     </tbody>
   </table>
 
   <p>İkisi arasında <code>fileno(FILE *)</code> ve <code>fdopen(int, mode)</code> ile geçiş yapılır. Aynı dosyaya tamponlu ve tamponsuz erişim, araya tampon boşaltma konmadan karıştırılmamalıdır; çünkü iki katman dosya konumunu ayrı ayrı izler.</p>
 
   <div class="c-wk-trap">
-    <p><strong><code>read</code> ve <code>write</code> istenenden daha azını aktarabilir.</strong> Dosya sonunda, bir boruda ya da bir sokette kısa okuma olağandır; boru dolduğunda kısa yazma da olağandır. Tam miktarın aktarıldığını varsayan kod sessizce veri kaybeder. Bu yüzden toplam miktar tamamlanana ya da bir hata oluşana kadar döngüde kalınmalıdır. <code>EINTR</code> (bir sinyalle kesilme) hata sayılmamalı; bu durumda işlem yeniden denenmelidir.</p>
+    <p><strong><code>read</code> ve <code>write</code> istenenden daha azını aktarabilir.</strong> Dosya sonunda, bir boruda ya da bir sokette kısa okuma olağandır; engellemesiz bir boruda ya da bir sinyal çağrıyı kestiğinde kısa yazma da görülebilir. Tam miktarın aktarıldığını varsayan kod sessizce veri kaybeder. Bu yüzden toplam miktar tamamlanana ya da bir hata oluşana kadar döngüde kalınmalıdır. <code>EINTR</code> (bir sinyalle kesilme) hata sayılmamalı; bu durumda işlem yeniden denenmelidir.</p>
   </div>
 </section>
 
@@ -118,7 +118,7 @@ if (pid &lt; 0) {
     /* parent: fork returned the child's process id */
 }</code></pre>
 
-  <p><code>fork</code> çağıran sürecin bir kopyasını çıkarır. İki süreç de aynı noktadan, aynı bellek içeriği, aynı açık tanımlayıcılar ve aynı değişken değerleriyle devam eder. Onları birbirinden ayırmanın <em>tek</em> yolu dönüş değeridir.</p>
+  <p><code>fork</code> çağıran sürecin bir kopyasını çıkarır. İki süreç de aynı noktadan, aynı bellek içeriği, aynı açık tanımlayıcılar ve aynı değişken değerleriyle devam eder. Program onları dönüş değerinden ayırt eder.</p>
 
   <p>Bellek tembel olarak kopyalanır: süreçlerden biri yazana kadar sayfalar ortak kullanılır, yazıldığı anda o sayfanın kopyası çıkarılır. Bu yüzden <code>fork</code> ucuzdur, ama iki süreç yine de birbirinden tamamen bağımsızdır: çocukta değiştirilen bir değişken ebeveynde değişmez.</p>
 
@@ -209,7 +209,7 @@ sigaction(SIGINT, &amp;sa, NULL);</code></pre>
 
   <p>İşleyici programı herhangi bir yerde kesebilir; <code>malloc</code> kendi veri yapılarını güncellerken de araya girebilir. O anda işleyiciden <code>malloc</code> çağrılırsa heap bozulur. Kendi kilitleri ve tamponları olan <code>printf</code> için de durum aynıdır.</p>
 
-  <p>İşleyicide yalnızca standardın <em>sinyal-güvenli (async-signal-safe)</em> olarak saydığı fonksiyonlar çağrılabilir: <code>write</code>, <code>_exit</code>, <code>signal</code>, <code>kill</code> ve birkaç düzine daha. <code>printf</code>, <code>malloc</code> ve <code>free</code> bunların arasında yoktur.</p>
+  <p>İşleyicide yalnızca POSIX'in <em>sinyal-güvenli (async-signal-safe)</em> olarak saydığı fonksiyonlar çağrılabilir: <code>write</code>, <code>_exit</code>, <code>signal</code>, <code>kill</code> ve yüzden fazla fonksiyon daha. <code>printf</code>, <code>malloc</code> ve <code>free</code> bunların arasında yoktur.</p>
 
   <p>Uygulamada işleyici yalnızca bir bayrak koyar ve döner:</p>
 
@@ -220,7 +220,7 @@ while (!should_stop) {
 }
 puts("shutting down cleanly");    /* printf is safe out here */</code></pre>
 
-  <p>Bayrak <code>volatile</code> olduğu için döngü onu her seferinde gerçekten yeniden okur; bu, 38. haftada sayılan yerinde kullanımlardan ilkidir. <code>sig_atomic_t</code>'nin seçilme nedeni, bir sinyale karşı atomik olarak okunup yazılması garanti edilen tek tür olmasıdır.</p>
+  <p>Bayrak <code>volatile</code> olduğu için döngü onu her seferinde gerçekten yeniden okur; bu, 38. haftada sayılan yerinde kullanımlardan ilkidir. <code>sig_atomic_t</code>'nin seçilme nedeni, bir sinyale karşı atomik olarak okunup yazılması garanti edilen bir tamsayı türü olmasıdır.</p>
 </section>
 
 <section>
@@ -387,6 +387,7 @@ int main(void)
         return EXIT_FAILURE;
     }
 
+    setvbuf(stdout, NULL, _IOLBF, 0);       /* flush at every newline, even to a file */
     printf("parent pid %ld\n\n", (long)getpid());
 
     puts("== 1. fork: two processes, one program ==");
@@ -501,7 +502,7 @@ int main(void)
 <pre><code># in another terminal, while the program is in its sleep(1)
 ps -el | grep defunct</code></pre>
 
-  <p>Girdide <code>Z</code> durumu görünür. <code>waitpid</code> satırı kaldırılıp fork çağrısı bin kez döngüde çalıştırılırsa süreç tablosunun dolduğu görülür. Uzun süre çalışan bir sunucunun çocuklarını toplaması bu yüzden gerekir.</p>
+  <p>Girdide <code>Z</code> durumu görünür. <code>waitpid</code> satırı kaldırılıp <code>fork</code> çağrısı bin kez döngüde çalıştırılırsa geride bin zombi kalır; süreç sınırına ulaşılınca <code>fork</code> çağrısı da başarısız olur. Uzun süre çalışan bir sunucunun çocuklarını toplaması bu yüzden gerekir.</p>
 
   <h3>Kısa yazmayı ele alma</h3>
 
@@ -530,7 +531,7 @@ ps -el | grep defunct</code></pre>
 
   <details>
     <summary>Bir süreç, <code>fork</code> sonrasında ebeveyn mi çocuk mu olduğunu nasıl anlar?</summary>
-    <p>Yalnızca dönüş değerinden anlar: değer çocukta 0, ebeveynde çocuğun süreç kimliği, başarısızlıkta negatiftir. İki süreç de aynı komuttan, aynı bellek içeriğiyle devam eder; bu yüzden onları başka hiçbir şey ayırt etmez. Bu noktadan sonra bellekleri bağımsızdır: birinde yapılan yazma ötekinde görünmez.</p>
+    <p>Yalnızca dönüş değerinden anlar: değer çocukta 0, ebeveynde çocuğun süreç kimliği, başarısızlıkta negatiftir. İki süreç de aynı komuttan, aynı bellek içeriğiyle devam eder; yalnızca süreç kimlikleri farklıdır. Bu noktadan sonra bellekleri bağımsızdır: birinde yapılan yazma ötekinde görünmez.</p>
   </details>
 
   <details>

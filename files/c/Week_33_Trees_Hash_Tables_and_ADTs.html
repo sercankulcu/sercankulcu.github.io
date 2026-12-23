@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Week 33 — Trees, Hash Tables, and Abstract Data Types"
 permalink: /files/c/Week_33_Trees_Hash_Tables_and_ADTs.html
-excerpt: "Binary search trees and recursive traversal, hash functions and collision handling, big-O notation and practical cost, and designing an ADT behind an opaque handle."
+excerpt: "Programming with C, Week 33 lecture notes: binary search trees and recursive traversal, hash tables with chaining and rehashing, big-O and its limits."
 lang: en
 hreflang:
   tr: /files/c/Hafta_33_Agaclar_ve_Hash_Tablolari.html
@@ -69,7 +69,7 @@ course:
     struct TreeNode *right;
 } TreeNode;</code></pre>
 
-  <p>The invariant is the whole structure: <strong>every key in the left subtree is less than the node's key, and every key in the right subtree is greater</strong>. Maintaining it makes lookup a sequence of comparisons that halves the remaining candidates at each step.</p>
+  <p>The invariant is the whole structure: <strong>every key in the left subtree is less than the node's key, and every key in the right subtree is greater</strong>. Maintaining it makes lookup a sequence of comparisons that, in a balanced tree, halves the remaining candidates at each step.</p>
 
   <div class="c-wk-fig">
     <svg viewBox="0 0 520 170" role="img" aria-label="A binary search tree with 50 at the root, 30 and 70 below, and four leaves" xmlns="http://www.w3.org/2000/svg">
@@ -156,12 +156,12 @@ typedef struct {
 <pre><code>/* FNV-1a: short, well distributed, and good enough for a hash table. */
 static size_t hash_string(const char *s)
 {
-    size_t h = 14695981039346656037u;       /* offset basis */
+    uint64_t h = 14695981039346656037u;    /* offset basis; needs &lt;stdint.h&gt; */
     for (; *s != '\0'; s++) {
         h ^= (unsigned char)*s;
-        h *= 1099511628211u;                /* prime */
+        h *= 1099511628211u;                  /* prime */
     }
-    return h;
+    return (size_t)h;
 }</code></pre>
 
   <p>A good hash spreads keys evenly and is cheap. It does <em>not</em> need to be cryptographic — but note that a predictable hash lets an attacker choose keys that all land in one bucket, turning every lookup into a list walk. That is a real denial-of-service technique, which is why language runtimes randomize their hash seed. Week 48 returns to it.</p>
@@ -244,7 +244,8 @@ void   map_each(const Map *m, void (*visit)(const char *, int, void *), void *ct
 <section>
   <h2><span class="c-wk-num">5</span>Worked example: one interface, two implementations</h2>
 
-<pre><code>#include &lt;stdio.h&gt;
+<pre><code>#include &lt;stdint.h&gt;
+#include &lt;stdio.h&gt;
 #include &lt;stdlib.h&gt;
 #include &lt;string.h&gt;
 #include &lt;stdbool.h&gt;
@@ -324,12 +325,12 @@ typedef struct Map Map;
 
 static size_t hash_string(const char *s)
 {
-    size_t h = 14695981039346656037u;
+    uint64_t h = 14695981039346656037u;
     for (; *s != '\0'; s++) {
         h ^= (unsigned char)*s;
         h *= 1099511628211u;
     }
-    return h;
+    return (size_t)h;
 }
 
 static Map *map_create(void)
@@ -486,11 +487,11 @@ int main(void)
     printf("\n  height = %d for 7 keys (log2(7) = 2.8)\n", tree_height(root));
 
     int steps = 0;
-    printf("  contains 40: %s in %d comparisons\n",
-           tree_contains(root, 40, &amp;steps) ? "yes" : "no", steps);
+    bool found = tree_contains(root, 40, &amp;steps);    /* call first, then read steps */
+    printf("  contains 40: %s in %d comparisons\n", found ? "yes" : "no", steps);
     steps = 0;
-    printf("  contains 45: %s in %d comparisons\n",
-           tree_contains(root, 45, &amp;steps) ? "yes" : "no", steps);
+    found = tree_contains(root, 45, &amp;steps);
+    printf("  contains 45: %s in %d comparisons\n", found ? "yes" : "no", steps);
 
     long visited = 0;
     tree_inorder(root, count_key, &amp;visited);
@@ -528,9 +529,9 @@ int main(void)
 
     int value;
     steps = 0;
+    found = map_get(m, "gamma", &amp;value, &amp;steps);
     printf("  get \"gamma\": %s = %d in %d probes\n",
-           map_get(m, "gamma", &amp;value, &amp;steps) ? "found" : "missing",
-           value, steps);
+           found ? "found" : "missing", value, steps);
     printf("  get \"omega\": %s\n",
            map_get(m, "omega", &amp;value, NULL) ? "found" : "missing");
 
@@ -576,7 +577,7 @@ int main(void)
 
   <p>A thousand keys inserted in sorted order produce a tree of height 1000 — every node is the right child of the previous one. Finding the last key takes 1000 comparisons instead of about 10. The structure is a linked list wearing a tree's type.</p>
 
-  <p>Sorted input is not a pathological case you can dismiss; it is what you get from a sorted file, a database export, or an auto-incrementing identifier. A plain BST has no worst-case guarantee, which is precisely why AVL and red-black trees exist and why the standard library of most languages uses one.</p>
+  <p>Sorted input is not a pathological case you can dismiss; it is what you get from a sorted file, a database export, or an auto-incrementing identifier. A plain BST has no worst-case guarantee, which is precisely why AVL and red-black trees exist and why ordered containers such as C++'s <code>std::map</code> and Java's <code>TreeMap</code> are built on one.</p>
 
   <h3>Watch the rehash</h3>
 
@@ -601,7 +602,7 @@ int main(void)
       <tr><td>Forgetting to rehash after growth</td><td>Entries unreachable at their old index</td><td>Reinsert every entry.</td></tr>
       <tr><td>Storing the caller's key pointer</td><td>Dangles when the caller frees it</td><td>Copy the key; free it in <code>destroy</code>.</td></tr>
       <tr><td>Never resizing</td><td>Chains grow; O(1) becomes O(n)</td><td>Grow past a load factor of about 0.75.</td></tr>
-      <tr><td>A weak or predictable hash</td><td>Everything collides; denial of service</td><td>FNV-1a or better; randomize the seed.</td></tr>
+      <tr><td>A weak or predictable hash</td><td>Everything collides; denial of service</td><td>FNV-1a for trusted keys; for keys an attacker can choose, SipHash with a random secret key.</td></tr>
       <tr><td>Exposing the struct in the header</td><td>Implementation frozen</td><td>Opaque handle plus accessors.</td></tr>
       <tr><td>Choosing O(1) for a ten-element set</td><td>Slower than a linear scan</td><td>Measure; constants dominate at small sizes.</td></tr>
     </tbody>
@@ -623,7 +624,7 @@ int main(void)
 
   <details>
     <summary>Why must every entry be rehashed when a hash table grows?</summary>
-    <p>Because an entry's bucket is <code>hash(key) % bucket_count</code>, and changing the count changes the result for nearly every key. Entries left in their old buckets would be unreachable at the index the lookup now computes. Growth therefore costs O(n), which the doubling amortizes to O(1) per insertion.</p>
+    <p>Because an entry's bucket is <code>hash(key) % bucket_count</code>, and changing the count changes the result for many keys, about half of them when the count doubles. Entries left in their old buckets would be unreachable at the index the lookup now computes. Growth therefore costs O(n), which the doubling amortizes to O(1) per insertion.</p>
   </details>
 
   <details>

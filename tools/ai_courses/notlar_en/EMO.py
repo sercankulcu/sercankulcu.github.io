@@ -1,8 +1,6 @@
 # -*- coding: utf-8 -*-
 NOT = dict(
-    excerpt=('Guide to AI and Data Courses, Chapter 10 lecture notes: the question, history and core concepts of Evolutionary '
-             'and Metaheuristic Optimization; genetic algorithms, simulated annealing, multi-objective search and the Pareto '
-             'front; worked examples, overlaps and differences with neighboring courses.'),
+    excerpt='Chapter 10 lecture notes, Evolutionary and Metaheuristic Optimization: genetic algorithms, simulated annealing, multi-objective search and the Pareto front.',
     lead=('A courier company wants the shortest tour through 50 stops. The number of possible tours is 49!/2, about '
           '3 × 10<sup>62</sup>. Trying them all is impossible, and a derivative makes no sense here. Yet if we generate a '
           'few hundred random tours and then keep and recombine the short ones, we can reach a good tour quickly. '
@@ -68,7 +66,7 @@ NOT = dict(
              '<li><strong>Mutation.</strong> The 4th bit of the first child is flipped: '
              '<span class="m">01100111 → 01110111</span>, fitness 6.</li></ol>'
              '<p>The children have fitness 6 and 6, whereas the parents had 5 and 6 and the population mean was 4.25. '
-             'Crossover brought together good parts of two parents, and mutation can restore a bit that is missing from '
+             'Here crossover only redistributed the ones (5 and 6); the gain came from mutation, which can also restore a bit missing from '
              'the population. After a few generations the population drifts toward all ones.</p>'),
             'In real problems the representation is the heart of the matter. In the traveling salesman problem a solution '
             'is a <em>permutation</em>, and one-point crossover would repeat stops, so special order-preserving operators '
@@ -122,7 +120,7 @@ NOT = dict(
              '<li><strong>Cooling.</strong> With <span class="m">T<sub>0</sub> = 10</span> and <span class="m">α = 0.9</span>, '
              'after 10 steps <span class="m">T = 10 × 0.9<sup>10</sup> ≈ 3.49</span>.</li></ol>'
              '<p>Early on, while the temperature is high, the search often climbs over hills; as the temperature falls it '
-             'settles into the best valley it has found. For the same Δ, the acceptance probability drops from 0.607 to '
+             'settles into the valley it is in. For the same Δ, the acceptance probability drops from 0.607 to '
              '0.0067 as the temperature falls.</p>'),
             ('hata', '<p>Cooling too fast, or starting too cold. The search then turns into hill climbing before it has '
              'crossed even the first hill, and it stays in the first valley it finds. The schedule should be tuned to the '

@@ -252,7 +252,7 @@ Bu bölümde rehberin amacı, yapay zekâ, makine öğrenmesi, yapay sinir ağla
 
 ### Bölüm 33: Optimizasyon
 
-*Bir amaç fonksiyonunu en iyi yapan değerler nasıl bulunur?* Optimizasyon, kısıtlara uyarak bir amaç fonksiyonunu en küçük ya da en büyük yapan değerleri bulmayı inceler. Yapay zekâda bir modeli eğitmek, kayıp fonksiyonunu en küçükleyen ağırlıkları aramaktır; bu yüzden her öğrenme algoritmasının içinde bir optimizasyon yöntemi çalışır.
+*Bir amaç fonksiyonunu en iyi yapan değerler nasıl bulunur?* Optimizasyon, kısıtlara uyarak bir amaç fonksiyonunu en küçük ya da en büyük yapan değerleri bulmayı inceler. Yapay zekâda bir modeli eğitmek, kayıp fonksiyonunu en küçükleyen ağırlıkları aramaktır; bu yüzden hemen her öğrenme algoritmasının içinde bir optimizasyon yöntemi çalışır.
 
 - [🖼️ Sunum](/files/ai_courses/sunumlar/Bolum_33_Optimizasyon.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Bolum_33_Optimizasyon.pdf) · [📖 Ders notu](/files/ai_courses/notlar/Bolum_33_Optimizasyon_Ders_Notu.html)
 
@@ -541,7 +541,7 @@ This chapter sets out the purpose of the guide, how artificial intelligence, mac
 
 ### Chapter 33: Optimization
 
-*How do we find the values that make an objective function best?* Optimization studies how to find the values that minimize or maximize an objective function while respecting constraints. Training an AI model means searching for the weights that minimize a loss function, so an optimization method runs inside every learning algorithm.
+*How do we find the values that make an objective function best?* Optimization studies how to find the values that minimize or maximize an objective function while respecting constraints. Training an AI model means searching for the weights that minimize a loss function, so an optimization method runs inside almost every learning algorithm.
 
 - [🖼️ Slides](/files/ai_courses/slides/Chapter_33_Optimization.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Chapter_33_Optimization.pdf) · [📖 Notes](/files/ai_courses/notes/Chapter_33_Optimization_Lecture_Notes.html)
 

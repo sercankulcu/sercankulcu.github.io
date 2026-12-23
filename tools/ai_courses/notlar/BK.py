@@ -1,9 +1,7 @@
 # -*- coding: utf-8 -*-
 NOT = dict(
-    excerpt=('Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 34 ders notu: Bilgi Kuramı dersinin sorusu, tarihçesi ve temel '
-             'kavramları; entropi ve KL ıraksaması, Huffman kodu ve sıkıştırma sınırı, kanal kapasitesi; çözümlü '
-             'örnekler, komşu derslerle örtüşme ve ayrışma.'),
-    lead=('"Yirmi soru" oyununda bir sayıyı, her seferinde adayları ikiye bölen sorularla en çok yirmi adımda buluruz; '
+    excerpt='Bölüm 34 ders notu, Bilgi Kuramı: entropi ve KL ıraksaması, Huffman kodu ve sıkıştırma sınırı, kanal kapasitesi, çözümlü örnekler.',
+    lead=('"Yirmi soru" oyununda 1 ile 1 000 000 arasındaki bir sayıyı, her seferinde adayları ikiye bölen sorularla en çok yirmi adımda buluruz; '
           'sorularımız adayları bölmüyorsa aynı işi çok daha uzun sürede yaparız. Bir mesajı öğrenmek belirsizliği '
           'azaltmaktır ve bu azalma sayılabilir. Bilgi kuramı bu fikri olasılıkla ölçer: bir olay ne kadar beklenmedikse '
           'o kadar çok bilgi taşır. Bu not dersi tanıtır ve üç çekirdek fikrini, yani entropiyi, sıkıştırma sınırını ve '

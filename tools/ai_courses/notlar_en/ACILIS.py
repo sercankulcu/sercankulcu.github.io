@@ -1,8 +1,6 @@
 # -*- coding: utf-8 -*-
 NOT = dict(
-    excerpt=('Guide to AI and Data Courses, Chapter 1 lecture notes: why the guide exists, the nesting AI ⊃ ML ⊃ ANN ⊃ DL, '
-             'the six parts, the four kinds of relation between courses, the comparison criteria and the hub courses, with '
-             'worked cases that show how to read the map.'),
+    excerpt='Chapter 1 lecture notes: why the guide exists, how AI, ML, ANN and DL nest, the six parts, four kinds of relation between courses, and how to read the map.',
     lead=('A student who says "I want to build a system that finds disease in images" could reasonably end up in any of four '
           'courses: Machine Learning, Image Processing, Computer Vision or Medical Image Processing. Each of them is a correct '
           'answer, and none of them is enough on its own. AI and data as a field consists of thirty-eight courses that build '
@@ -134,8 +132,8 @@ NOT = dict(
                'rules', 'Medical Image Processing → Computer Vision', '11'],
               ['<strong>Total</strong>', '', '', '<strong>96</strong>']]),
             'That makes 10 + 21 + 54 + 11 = 96 relations in total. More than half of them (54, or about 56 percent) are '
-            'shared methods. Most courses in the field borrow the same tools, most often from machine learning, optimization '
-            'and deep learning, and they differ mainly in their questions, goals and data. Of the 21 builds-on relations, 14 '
+            'shared methods. Most courses in the field borrow the same tools, most often from machine learning, data mining '
+            'and natural language processing, and they differ mainly in their questions, goals and data. Of the 21 builds-on relations, 14 '
             'point to just two courses: seven courses build on Probability and Statistics and seven on Linear Algebra.',
             'The ten subfield relations point in four directions: six to Artificial Intelligence (Machine Learning, Natural '
             'Language Processing, Fuzzy Logic, Evolutionary Optimization, Expert Systems, Multi-Agent Systems), two to '

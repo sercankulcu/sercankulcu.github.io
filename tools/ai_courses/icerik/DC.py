@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 ICERIK = dict(
-    excerpt=('Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 31: Doğrusal Cebir dersinin tanıtımı; vektör ve matris, '
-             'doğrusal dönüşüm, özdeğer, SVD, yapay zekâda neden gerektiği, kısa tarihçe, komşu dersler ve ayrışma noktaları.'),
+    excerpt='Bölüm 31 sunumu, Doğrusal Cebir: vektör ve matris, doğrusal dönüşüm, özdeğer, SVD, yapay zekâda neden gerektiği, tarihçe ve komşu dersler.',
     gundem=['Vektör ve matris', 'Denklem sistemleri', 'Özdeğer', 'SVD ve PCA', 'YZ\'de nerede', 'Komşu dersler'],
     tanim=('Doğrusal cebir vektörleri, matrisleri ve <b>doğrusal dönüşümleri</b> inceler. Yapay zekâ ve veri derslerinde '
            'neredeyse her şey bir vektördür: bir görüntü, bir sözcük, bir kullanıcı. Bir sinir ağı katmanı da büyük '
@@ -98,7 +97,7 @@ ICERIK = dict(
     riskler=[
         ('Kötü koşulluluk', 'Koşul sayısı büyük bir matriste girdideki küçük bir hata çözümü kat kat büyütür; sonuç anlamsız basamaklarla dolar.'),
         ('Normal denklemler tuzağı', 'En küçük karelerde AᵀA kurmak koşul sayısının karesini alır; QR ya da SVD ile çözmek daha güvenlidir.'),
-        ('Sessiz boyut hataları', "NumPy'ın yayınlama (broadcasting) kuralı uyumsuz boyutları hata vermeden işler; sonuç yanlış ama sorunsuz görünür."),
+        ('Sessiz boyut hataları', "NumPy'ın yayınlama (broadcasting) kuralı farklı boyutları çoğu kez hata vermeden birleştirir; sonuç yanlış ama sorunsuz görünür."),
         ("PCA'yı yanlış okumak", 'Ölçeklenmemiş öznitelikte PCA büyük birimli değişkeni öne çıkarır; bir bileşen her zaman anlamlı bir etken değildir.'),
     ],
 )

@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 ICERIK = dict(
-    excerpt=('Guide to AI and Data Courses, Chapter 26 slides: Data Science — asking questions, data wrangling, '
-             'exploratory analysis, visualization, inference, history, neighboring courses and overlaps.'),
+    excerpt='Chapter 26 slides, Data Science: asking questions, data wrangling, exploratory analysis, visualization, inference, history and neighboring courses.',
     gundem=['Question and data', 'Data wrangling', 'Exploratory analysis', 'Visualization', 'Inference and story', 'Neighboring courses'],
     tanim=('Data science is the process that starts with a question and covers finding, cleaning and analyzing data, '
            'then communicating the result so that it <b>leads to a decision</b>. It combines statistics, programming '
@@ -12,7 +11,7 @@ ICERIK = dict(
         ('2001', 'Cleveland proposes "data science" as an academic field that extends statistics.'),
         ('2010', 'Kaggle is founded; data science competitions and open datasets spread.'),
         ('2012', 'Harvard Business Review calls data scientist "the sexiest job of the 21st century".'),
-        ('2014', 'Project Jupyter splits from IPython; code, plots and text meet in one notebook.'),
+        ('2014', 'Project Jupyter splits from IPython; notebooks of code, plots and text open up to many languages.'),
     ],
     kavramlar=[
         ('Defining the question', 'What do we want to know, and what decision will follow?'),
@@ -20,7 +19,7 @@ ICERIK = dict(
         ('Data cleaning', 'Fixing missing, wrong and inconsistent records.'),
         ('Exploratory analysis', 'Getting to know data with summaries and plots.'),
         ('Visualization', 'Showing the pattern and result with the right chart.'),
-        ('Hypothesis testing', 'Checking whether a difference is due to chance.'),
+        ('Hypothesis testing', 'Checking whether a difference could be due to chance.'),
         ('A/B testing', 'Comparing two options with a randomized experiment.'),
         ('Reproducibility', 'Getting the same result again with code, data and versions.'),
     ],

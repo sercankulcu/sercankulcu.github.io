@@ -1,0 +1,608 @@
+---
+layout: without-sidebar
+title: "Huffman Ağacı Simülatörü"
+permalink: /files/advanced_algorithms/sunumlar/Bolum_02_Huffman_Agaci.html
+excerpt: "İleri Algoritmalar Bölüm 2 simülatörü: kendi metninizin Huffman ağacı adım adım kurulur; kodlar, toplam bit, sabit uzunluk ve entropiyle karşılaştırılır."
+lang: tr
+hreflang:
+  tr: /files/advanced_algorithms/sunumlar/Bolum_02_Huffman_Agaci.html
+  en: /files/advanced_algorithms/slides/Chapter_02_Huffman_Coding.html
+seo_title: "Huffman Ağacı Simülatörü · İleri Algoritmalar, Bölüm 2"
+og_image: https://sercankulcu.github.io/courses-pdfs/covers/ileri-algoritmalar.jpg
+resource: "Interactive simulation"
+course:
+  name: "İleri Algoritmalar"
+  url: "/teaching/advanced-algorithms/?lang=tr"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="../slides/deck/stage.css">
+
+<style>
+.algo-huff .algo-stage__body { display: flex; flex-direction: column; gap: 6px; }
+.algo-huff .huff-row { flex: none; display: flex; align-items: center; gap: 8px; }
+.algo-huff .huff-row label { display: inline-flex; align-items: center; gap: 5px; margin: 0; color: var(--ds-muted); font-size: 13px; font-weight: 700; }
+.algo-huff .huff-row :is(select, input, button) { min-height: 32px; margin: 0; font-size: 14px; }
+.algo-huff .huff-row select { padding: 0 4px; }
+.algo-huff .huff-row button { padding: 0 9px; }
+.algo-huff #huff-tie { font-size: 13px; }
+.algo-huff #huff-input { flex: 1; min-width: 0; font-family: Consolas, Monaco, monospace; }
+.algo-huff #huff-input[aria-invalid="true"] { border-color: var(--ds-bad); border-style: dashed; }
+.algo-huff #huff-play { min-width: 78px; }
+.algo-huff .huff-count { margin-left: auto; color: var(--ds-muted); font-size: 13px; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.algo-huff .huff-hint { flex: none; margin: 0; color: var(--ds-muted); font-size: 12.5px; line-height: 1.2; }
+.algo-huff .huff-main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 252px; gap: 10px; }
+.algo-huff .huff-left, .algo-huff .huff-right { display: flex; flex-direction: column; gap: 6px; min-width: 0; min-height: 0; }
+.algo-huff .huff-tree { flex: 1; min-height: 0; overflow: hidden; border: 1.5px solid var(--ds-border); border-radius: 12px; background: var(--ds-bg); }
+.algo-huff .huff-tree svg { display: block; width: 100%; height: 100%; }
+.algo-huff .huff-tree text { fill: var(--ds-text); text-anchor: middle; font: 700 14px system-ui, sans-serif; }
+.algo-huff .huff-tree .huff-f { font-size: 13px; font-weight: 600; }
+.algo-huff .huff-tree .huff-tag { fill: var(--ds-accent); font-size: 13px; paint-order: stroke; stroke: var(--ds-bg); stroke-width: 4px; }
+.algo-huff .huff-tree .huff-bit { fill: var(--ds-link-text, var(--ds-link)); font-size: 14px; paint-order: stroke; stroke: var(--ds-bg); stroke-width: 4px; }
+.algo-huff .huff-tree line { stroke: var(--ds-muted); stroke-width: 1.6; }
+.algo-huff .huff-tree rect { fill: var(--ds-node); stroke: var(--ds-border); stroke-width: 1.6; }
+.algo-huff .huff-tree .is-inner rect { fill: var(--ds-bg); stroke: var(--ds-muted); }
+.algo-huff .huff-tree .is-pick rect { fill: var(--ds-hot); stroke: var(--ds-text); stroke-width: 2.6; }
+.algo-huff .huff-tree .is-new rect { stroke: var(--ds-good); stroke-width: 3.4; }
+.algo-huff .huff-panel { flex: none; height: 136px; padding: 7px 9px; border: 1.5px solid var(--ds-border); border-radius: 12px; background: var(--ds-bg); overflow: hidden; }
+.algo-huff .huff-panel[hidden] { display: none; }
+.algo-huff .huff-panel h2 { margin: 0 0 6px; font-size: 14px; }
+.algo-huff .huff-queue { display: flex; flex-wrap: wrap; gap: 5px; margin: 0; padding: 0; list-style: none; }
+.algo-huff .huff-queue li { margin: 0; padding: 3px 8px; border: 1.5px solid var(--ds-border); border-radius: 8px; background: var(--ds-node); font-size: 13.5px; font-weight: 700; line-height: 1.3; white-space: nowrap; }
+.algo-huff .huff-queue li.is-inner { background: var(--ds-bg); border-color: var(--ds-muted); }
+.algo-huff .huff-queue li.is-pick { background: var(--ds-hot); border-color: var(--ds-text); }
+.algo-huff .huff-queue li.is-new { border-color: var(--ds-good); border-width: 2.5px; }
+.algo-huff .huff-sum { margin: 7px 0 0; font-size: 13px; }
+.algo-huff .huff-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.algo-huff .huff-tiles div { padding: 2px 4px; border: 1.5px solid var(--ds-border); border-radius: 9px; background: var(--ds-surface); color: var(--ds-muted); font-size: 12px; line-height: 1.25; text-align: center; }
+.algo-huff .huff-tiles b { display: block; color: var(--ds-text); font-size: 16px; font-variant-numeric: tabular-nums; }
+.algo-huff .huff-try { display: flex; align-items: center; gap: 6px; margin: 6px 0 0; font-size: 13px; font-weight: 700; }
+.algo-huff .huff-try input { flex: 1; min-width: 0; min-height: 28px; margin: 0; font: 14px Consolas, Monaco, monospace; }
+.algo-huff .huff-out { height: 38px; margin: 5px 0 0; overflow-y: auto; font: 13px/1.4 Consolas, Monaco, monospace; overflow-wrap: anywhere; }
+.algo-huff .huff-tablewrap { flex: 0 1 auto; min-height: 0; overflow: auto; }
+.algo-huff .huff-table { width: 100%; margin: 0; background: var(--ds-bg); font-size: 13px; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.algo-huff .huff-table :is(th, td) { padding: 1px 4px; border-width: 1px; text-align: center; }
+.algo-huff .huff-table td:nth-child(3) { font-family: Consolas, Monaco, monospace; }
+.algo-huff .huff-table tr.is-pick td { background: var(--ds-hot); }
+.algo-huff .huff-table tfoot td { background: var(--ds-surface-strong); font-weight: 700; }
+.algo-huff .huff-code { flex: none; margin: 0; padding: 3px 0; border-radius: 10px; background: var(--ds-surface-strong); font: 12px/1.3 Consolas, Monaco, monospace; list-style: none; }
+.algo-huff .huff-code li { margin: 0; padding: 0 6px 0 8px; border-left: 4px solid transparent; white-space: pre; }
+.algo-huff .huff-code li.is-on { border-left-color: var(--ds-accent); background: var(--ds-hot); font-weight: 700; }
+.algo-huff .huff-status { flex: none; height: 42px; margin: 0; overflow: hidden; font-size: 13.5px; font-weight: 600; line-height: 1.5; }
+.algo-huff .huff-status.is-bad { color: var(--ds-bad); }
+@media (max-width: 640px) {
+  .is-flow .algo-huff .huff-row { flex-wrap: wrap; }
+  .is-flow .algo-huff .huff-row label { flex: 1 1 46%; }
+  .is-flow .algo-huff .huff-row label select { flex: 1; min-width: 0; width: 100%; }
+  .is-flow .algo-huff .huff-row button { flex: 1 1 30%; min-height: 42px; font-size: 15px; }
+  .is-flow .algo-huff #huff-input { flex: 1 1 60%; }
+  .is-flow .algo-huff #huff-tie { font-size: 16px; }
+  .is-flow .algo-huff #huff-build { flex: 0 0 72px; }
+  .is-flow .algo-huff .huff-count { flex: 1 1 100%; margin: 0; text-align: center; }
+  .is-flow .algo-huff .huff-hint { font-size: 13px; line-height: 1.35; }
+  .is-flow .algo-huff .huff-main { display: contents; }
+  .is-flow .algo-huff .huff-main > * { order: 3; gap: 10px; }
+  .is-flow .algo-huff .huff-status { order: 2; height: auto; min-height: 104px; font-size: 15px; }
+  .is-flow .algo-huff .huff-tree { flex: none; height: 330px; }
+  .is-flow .algo-huff .huff-panel { height: auto; min-height: 136px; }
+  .is-flow .algo-huff .huff-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .is-flow .algo-huff .huff-tiles div { font-size: 13px; }
+  .is-flow .algo-huff .huff-try { flex-wrap: wrap; }
+  .is-flow .algo-huff .huff-try input { flex: 1 1 100%; }
+  .is-flow .algo-huff .huff-out { height: auto; min-height: 38px; max-height: 150px; }
+  .is-flow .algo-huff .huff-table { font-size: 14px; }
+  .is-flow .algo-huff .huff-table :is(th, td) { padding: 4px; }
+  .is-flow .algo-huff .huff-code { overflow-x: auto; font-size: 13px; line-height: 1.5; }
+}
+</style>
+<link rel="stylesheet" href="../slides/deck/stage-dar.css" media="(max-width: 640px)">
+
+<div class="algo-huff algo-stage algo-stage--stage" lang="tr">
+  <header class="algo-stage__head">
+    <div class="algo-stage__titles"><p class="algo-stage__kicker">Bölüm 2 · Simülasyon</p><h1>Huffman Ağacı</h1></div>
+    <button type="button" class="algo-stage__help" aria-controls="huff-help">?</button>
+    <a class="algo-stage__back" href="Bolum_02_Acgozlu_Algoritmalar.html">← Bölüm 2</a>
+  </header>
+
+  <div class="algo-stage__body">
+    <div class="huff-row">
+      <label>Örnek <select id="huff-example">
+        <option value="forget">F O R G E T (25 simge)</option>
+        <option value="af">a–f (100 simge)</option>
+        <option value="abra">ABRACADABRA</option>
+        <option value="equal">Eşit 8 frekans</option>
+        <option value="fib">Fibonacci frekansları</option>
+        <option value="one">Tek simge</option>
+        <option value="">Kendi girdim</option>
+      </select></label>
+      <label>Girdi <select id="huff-type"><option value="text">Metin</option><option value="freq">Frekans</option></select></label>
+      <input id="huff-input" type="text" maxlength="400" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="huff-hint">
+      <button id="huff-build" type="button">Kur</button>
+    </div>
+    <p id="huff-hint" class="huff-hint"></p>
+    <div class="huff-row">
+      <button id="huff-prev" type="button">← Önceki</button>
+      <button id="huff-next" type="button" class="is-primary">Sonraki →</button>
+      <button id="huff-play" type="button">Oynat</button>
+      <button id="huff-reset" type="button">Sıfırla</button>
+      <label>Hız <select id="huff-speed"><option value="2600">Yavaş</option><option value="1500" selected>Normal</option><option value="650">Hızlı</option></select></label>
+      <label>Eşitlikte <select id="huff-tie"><option value="inner">önce iç düğüm</option><option value="leaf">önce yaprak</option></select></label>
+      <span id="huff-count" class="huff-count"></span>
+    </div>
+
+    <div class="huff-main">
+      <div class="huff-left">
+        <div id="huff-tree" class="huff-tree"></div>
+        <section id="huff-build-panel" class="huff-panel" aria-label="Öncelikli kuyruk (en küçük önde)">
+          <h2>Öncelikli kuyruk (en küçük önde)</h2>
+          <ol id="huff-queue" class="huff-queue"></ol>
+          <p id="huff-sum" class="huff-sum"></p>
+        </section>
+        <section id="huff-result-panel" class="huff-panel" aria-label="Sonuç" hidden>
+          <div class="huff-tiles">
+            <div>Huffman<b id="huff-total"></b></div>
+            <div>Sabit uzunluk<b id="huff-fixed"></b></div>
+            <div>Ort. uzunluk<b id="huff-avg"></b></div>
+            <div>Entropi<b id="huff-ent"></b></div>
+          </div>
+          <label class="huff-try">Kodla ya da çöz <input id="huff-word" type="text" maxlength="600" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+          <p id="huff-out" class="huff-out" aria-live="polite" tabindex="0"></p>
+        </section>
+      </div>
+      <div class="huff-right">
+        <div class="huff-tablewrap">
+          <table class="huff-table" aria-label="Simgeler, frekanslar ve kodlar">
+            <thead><tr><th scope="col">Simge</th><th scope="col">f</th><th scope="col">Kod</th><th scope="col">Uz.</th><th scope="col">bit</th></tr></thead>
+            <tbody id="huff-rows"></tbody>
+            <tfoot><tr><td>Top.</td><td id="huff-m"></td><td></td><td></td><td id="huff-bits"></td></tr></tfoot>
+          </table>
+        </div>
+        <ol id="huff-code" class="huff-code" aria-label="Sözde kod"><li>her simge için kuyruğa yaprak ekle</li><li>kuyrukta birden çok düğüm varken</li><li>&nbsp;&nbsp;sol ← en küçüğü çıkar</li><li>&nbsp;&nbsp;sağ ← en küçüğü çıkar</li><li>&nbsp;&nbsp;ata ← düğüm(sol.f + sağ.f)</li><li>&nbsp;&nbsp;atayı kuyruğa ekle</li><li>kodları oku: sol 0, sağ 1</li><li>metni kod tablosuyla kodla</li></ol>
+      </div>
+    </div>
+
+    <p id="huff-status" class="huff-status" role="status"></p>
+  </div>
+
+  <dialog class="algo-stage__dialog" id="huff-help" lang="tr"><button type="button" class="algo-stage__close">Kapat</button>
+    <h2>Huffman Ağacı</h2>
+    <p>Huffman kodlama, sık geçen simgelere kısa, seyrek geçenlere uzun kod veren kayıpsız bir sıkıştırma yöntemidir. Açgözlü adım her seferinde aynıdır: frekansı en küçük iki ağaç birleştirilir.</p>
+    <h3>Kullanım</h3>
+    <ul>
+      <li><strong>Örnek</strong> listesinden hazır bir girdi seçin ya da kendi girdinizi yazıp <strong>Kur</strong> düğmesine basın. <strong>Metin</strong> seçiliyken frekanslar metinden sayılır; <strong>Frekans</strong> seçiliyken F:2 O:3 biçiminde yazılır.</li>
+      <li><strong>Sonraki</strong> ve <strong>Önceki</strong> adım adım gezdirir, <strong>Oynat</strong> adımları kendiliğinden ilerletir. Sağ ve sol ok tuşları da aynı işi yapar.</li>
+      <li>Seçilen iki düğüm kalın çerçevelidir ve üzerinde <em>sol</em>, <em>sağ</em> yazar. Dikdörtgenler yaprak, yuvarlak kenarlılar iç düğümdür. Düğümler baştan son ağaçtaki yerlerinde durur.</li>
+      <li>Tabloda <em>f</em> frekans, <em>Uz.</em> o ana kadarki kod uzunluğu, <em>bit</em> ise ikisinin çarpımıdır.</li>
+      <li>Ağaç bitince <strong>Kodla ya da çöz</strong> kutusuna bir sözcük ya da 0 ve 1 dizisi yazabilirsiniz.</li>
+    </ul>
+    <h3>Kodlar neden karışmaz?</h3>
+    <p>Kod, kökten yaprağa giden yoldur. Simgeler yalnız yapraklarda durduğundan hiçbir kod başka bir kodun öneki olamaz. Kodlar arasına ayırıcı koymadan yazılan dizi bu yüzden tek anlamlı çözülür.</p>
+    <h3>Toplam bit</h3>
+    <p>Toplam bit = Σ frekans · kod uzunluğu. İki ağaç birleştirildiğinde altlarındaki bütün kodlar 1 bit uzar; toplam da yeni düğümün frekansı kadar artar. Bu nedenle iç düğümlerin toplamı kodlanmış metnin bit sayısına eşittir.</p>
+    <h3>Karşılaştırma</h3>
+    <ul>
+      <li><strong>Sabit uzunluk:</strong> n farklı simge için simge başına ⌈log<sub>2</sub> n⌉ bit gerekir (tek simgede 1 bit alınır).</li>
+      <li><strong>Entropi:</strong> H = Σ p · log<sub>2</sub>(1/p), p simgenin göreli frekansıdır. Hiçbir önek-özgür kodun ortalama uzunluğu H'nin altına inemez. Huffman kodunda ortalama L, H ≤ L ≤ H + 1 aralığındadır; üst sınıra yalnız tek simgeli girdide ulaşılır.</li>
+      <li>Çözücünün ağacı ya da kod tablosunu da bilmesi gerekir. Bunun için harcanacak yer buradaki toplama katılmaz.</li>
+    </ul>
+    <h3>Frekanslar eşitse</h3>
+    <p>Algoritma eşit frekanslı düğümlerden hangisinin önce alınacağını söylemez. Sonuç her çalıştırmada aynı olsun diye simülatör belirli bir kural kullanır: <em>önce iç düğüm</em> ya da <em>önce yaprak</em>. Yapraklar kendi aralarında simge (Unicode) sırasıyla, iç düğümler kuruluş sırasıyla alınır. İlk çıkan sol çocuk olur. Kural değişince kodlar, bazen kod uzunlukları da değişir; toplam bit değişmez. Varsayılan kural sunumdaki kodları verir.</p>
+    <h3>Kendiniz deneyin</h3>
+    <ol>
+      <li>F O R G E T örneğini sonuna kadar götürün. İç düğümlerin toplamı kaç? <strong>Eşitlikte</strong> seçeneğini <em>önce yaprak</em> yapınca hangi kodlar değişiyor?
+        <details><summary>Cevap</summary><p>Toplam 5 + 8 + 10 + 15 + 25 = 63 bittir. Üçüncü birleştirmede (5) ile E 5 eşittir. Önce yaprak kuralında E sol çocuk olur: E = 00, F = 010, O = 011. Öteki kodlar, bütün kod uzunlukları ve 63 bitlik toplam aynı kalır.</p></details></li>
+      <li>ABRACADABRA örneğinde iki eşitlik kuralını karşılaştırın. En uzun kod kaç bit, toplam kaç bit?
+        <details><summary>Cevap</summary><p>Önce iç düğüm kuralında A 1, R 2, B 3, C ve D 4 bittir. Önce yaprak kuralında A 1, ötekiler 3 bittir. En uzun kod 4 bitten 3 bite iner ama toplam iki durumda da 23 bittir. Sabit 3 bitlik kod 33 bit tutar; entropi 2,04, ortalama uzunluk 2,09 bittir.</p></details></li>
+      <li>Eşit 8 frekans ile Fibonacci frekanslarını karşılaştırın. Huffman hangisinde yer kazandırıyor?
+        <details><summary>Cevap</summary><p>Eşit frekanslarda bütün kodlar 3 bittir: Huffman da sabit kod da 96 bit tutar, entropi de tam 3 bittir. Fibonacci frekanslarında ağaç tek yana uzar; en sık simge 1 bit, en seyrek ikisi 6 bit alır. Toplam 78 bittir, sabit kod 99 bit tutar ve kazanç %21 olur.</p></details></li>
+      <li>F O R G E T ağacında FORTE sözcüğünü kodlayın, sonra 1100110 dizisini çözün.
+        <details><summary>Cevap</summary><p>FORTE = 000 001 111 10 01, toplam 13 bit; sabit kodla 15 bit olurdu. 1100110 dizisi 110, 01 ve 10 olarak ayrılır ve GET sözcüğünü verir.</p></details></li>
+    </ol>
+  </dialog>
+</div>
+
+<script src="../slides/deck/stage.js"></script>
+
+<script>
+(function () {
+  "use strict";
+
+  var root = document.querySelector(".algo-huff");
+  if (!root) return;
+  var $ = function (id) { return document.getElementById("huff-" + id); };
+
+  var MAX_TEXT = 120, MAX_SYM = 10, MAX_F = 999;
+  var T = {
+    dec: ",", left: "sol", right: "sağ", play: "Oynat", pause: "Duraklat",
+    step: function (i, n) { return "Adım " + i + "/" + n; },
+    i_text: "Kodlanacak metin", i_freq: "Simgelerin frekansları",
+    h_text: "Metin: en çok 120 simge ve 10 farklı simge. Büyük ve küçük harf ayrıdır, boşluk da simgedir (␣).",
+    h_freq: "Biçim: simge, iki nokta, frekans (F:2 O:3). En çok 10 simge, frekans 1–999. Boşluk için ␣ yazın.",
+    e_empty: "Girdi boş. En az bir simge yazın.",
+    e_long: function (n) { return "Metin " + n + " simge uzunluğunda; en çok 120 simge kullanılabilir. Çizim önceki girdide kaldı."; },
+    e_many: function (n) { return "Girdide " + n + " farklı simge var; ağacın okunabilmesi için en çok 10 kullanılabilir. Çizim önceki girdide kaldı."; },
+    e_item: function (s) { return "“" + s + "” anlaşılamadı. Her öğe F:2 biçiminde, tek simge ve tam sayı frekansla yazılır."; },
+    e_range: function (c) { return c + " simgesinin frekansı 1 ile 999 arasında olmalıdır."; },
+    e_twice: function (c) { return c + " simgesi iki kez yazılmış. Her simgeyi bir kez yazın."; },
+    a_tree: function (q) { return "Kurulmakta olan Huffman ağacı. Kuyruktaki düğümler: " + q; },
+    a_done: function (c) { return "Tamamlanmış Huffman ağacı. Kodlar: " + c; },
+    s_init: function (m, n) { return m + " simgelik girdide " + n + " farklı simge var. Her biri için frekansıyla bir yaprak oluşturuldu ve öncelikli kuyruğa eklendi."; },
+    s_pick: function (k, n, a, b) { return "Birleştirme " + k + "/" + n + ": en küçük frekanslı iki düğüm seçildi, " + a + " (sol) ve " + b + " (sağ)."; },
+    s_tieInner: "Frekans eşitliği var: önce iç düğüm, yapraklar arasında simge sırası.",
+    s_tieLeaf: "Frekans eşitliği var: önce yaprak, yapraklar arasında simge sırası.",
+    s_merge: function (f, a, b, u, s) { return "Yeni iç düğüm " + f + " = " + a + " + " + b + " kuyruğa eklendi. Altındaki yaprakların (" + u + ") kodu 1 bit uzadı; toplam şimdi " + s + " bit."; },
+    s_root: "Kuyrukta tek düğüm kaldı: kök.",
+    s_codes: function (a, x, b, y) { return x === y ? "Kökten yapraklara inildi: sol kenar 0, sağ kenar 1. Bütün kodlar " + x + " bit uzunluğunda; örneğin " + a + "." : "Kökten yapraklara inildi: sol kenar 0, sağ kenar 1. En kısa kodlardan biri " + a + " (" + x + " bit), en uzunlardan biri " + b + " (" + y + " bit)."; },
+    s_single: function (c) { return "Tek simge olduğu için birleştirme yapılmadı. Kök yapraktır ve yolu boştur; yine de simge başına en az 1 bit gerekir: " + c + " = 0."; },
+    s_result: function (t, m, l, x, p, a, h) { return "Huffman " + t + " bit, sabit uzunluklu kod " + m + " × " + l + " = " + x + " bit; " + (p ? "kazanç %" + p : "kazanç yok") + ". Simge başına ortalama " + a + " bit; entropi alt sınırı " + h + " bit."; },
+    sum: function (s) { return "İç düğümlerin toplamı (o ana kadarki bit sayısı): " + s; },
+    t_empty: "Bir sözcük yazın: kodlanır. 0 ve 1 dizisi yazın: çözülür.",
+    t_enc: function (b, f) { return b + " bit (sabit uzunlukla " + f + ")"; },
+    t_rest: function (r) { return "Sondaki " + r + " bir yaprağa ulaşmadı."; },
+    t_unknown: function (c) { return c + " simgesi ağaçta yok; kodu olmadığı için yazılamaz."; }
+  };
+  var EXAMPLES = {
+    forget: { type: "freq", value: "F:2 O:3 R:4 G:4 E:5 T:7", word: "FORTE" },
+    af: { type: "freq", value: "a:5 b:9 c:12 d:13 e:16 f:45" },
+    abra: { type: "text", value: "ABRACADABRA" },
+    equal: { type: "freq", value: "A:4 B:4 C:4 D:4 E:4 F:4 G:4 H:4" },
+    fib: { type: "freq", value: "a:1 b:1 c:2 d:3 e:5 f:8 g:13" },
+    one: { type: "text", value: "AAAAAA" }
+  };
+
+  /* ---- çekirdek ---- */
+  function show(ch) { return ch === " " ? "␣" : ch; }
+
+  /* girdi → [{ch, f}]; hata varsa {error} */
+  function parse(type, raw) {
+    var list = [], at = Object.create(null), i;
+    if (type === "text") {
+      var chars = Array.from(raw.normalize("NFC"));
+      if (!chars.length) return { error: T.e_empty };
+      if (chars.length > MAX_TEXT) return { error: T.e_long(chars.length) };
+      for (i = 0; i < chars.length; i++) {
+        if (at[chars[i]] === undefined) { at[chars[i]] = list.length; list.push({ ch: chars[i], f: 0 }); }
+        list[at[chars[i]]].f++;
+      }
+    } else {
+      var parts = raw.normalize("NFC").trim().split(/[\s,;]+/).filter(Boolean);
+      if (!parts.length) return { error: T.e_empty };
+      for (i = 0; i < parts.length; i++) {
+        var m = /^(.)[:=](\d+)$/u.exec(parts[i]);
+        if (!m) return { error: T.e_item(parts[i]) };
+        var ch = m[1] === "␣" ? " " : m[1], f = Number(m[2]);
+        if (f < 1 || f > MAX_F) return { error: T.e_range(show(ch)) };
+        if (at[ch] !== undefined) return { error: T.e_twice(show(ch)) };
+        at[ch] = i;
+        list.push({ ch: ch, f: f });
+      }
+    }
+    if (list.length > MAX_SYM) return { error: T.e_many(list.length) };
+    return { list: list };
+  }
+
+  /* eşitlik kuralı: frekans, sonra düğüm türü, sonra yaprakta simge sırası, iç düğümde kuruluş sırası */
+  function comparator(rule) {
+    return function (a, b) {
+      if (a.f !== b.f) return a.f - b.f;
+      if (a.leaf !== b.leaf) return (a.leaf === (rule === "leaf")) ? -1 : 1;
+      return a.leaf ? a.ch.codePointAt(0) - b.ch.codePointAt(0) : a.id - b.id;
+    };
+  }
+
+  function build(list, rule) {
+    var nodes = list.map(function (s, i) { return { id: i, leaf: true, ch: s.ch, f: s.f, left: null, right: null }; });
+    var n = nodes.length, cmp = comparator(rule);
+    var queue = nodes.slice().sort(cmp), len = nodes.map(function () { return 0; });
+    var m = list.reduce(function (s, x) { return s + x.f; }, 0), sum = 0, steps = [];
+    function leaves(x) { return x.leaf ? [x.id] : leaves(x.left).concat(leaves(x.right)); }
+    function snap(kind, extra) {
+      var s = { kind: kind, count: nodes.length, queue: queue.map(function (x) { return x.id; }), len: len.slice(), sum: sum, pick: [], made: -1, touched: [] };
+      Object.keys(extra || {}).forEach(function (k) { s[k] = extra[k]; });
+      steps.push(s);
+    }
+    snap("init");
+    for (var k = 1; queue.length > 1; k++) {
+      var a = queue[0], b = queue[1], c = queue[2];
+      var tie = a.f === b.f || (c && b.f === c.f);
+      var under = leaves(a).concat(leaves(b));
+      snap("pick", { k: k, pick: [a.id, b.id], tie: !!tie, touched: under });
+      queue = queue.slice(2);
+      var p = { id: nodes.length, leaf: false, ch: "", f: a.f + b.f, left: a, right: b };
+      nodes.push(p);
+      queue.push(p);
+      queue.sort(cmp);
+      sum += p.f;
+      under.forEach(function (i) { len[i]++; });
+      snap("merge", { k: k, pick: [a.id, b.id], made: p.id, touched: under });
+    }
+    var top = queue[0], codes = [];
+    (function walk(x, code) {
+      if (x.leaf) { codes[x.id] = code || "0"; return; }
+      walk(x.left, code + "0");
+      walk(x.right, code + "1");
+    })(top, "");
+    /* tek simge: kök yapraktır, yine de simge başına 1 bit yazılır */
+    if (n === 1) { len[0] = 1; sum = m; }
+    snap("codes");
+    snap("result");
+    var fixed = Math.max(1, Math.ceil(Math.log2(n)));
+    var H = nodes.slice(0, n).reduce(function (s, x) { var q = x.f / m; return s - q * Math.log2(q); }, 0);
+    return { nodes: nodes, n: n, m: m, root: top, codes: codes, steps: steps, total: sum, fixed: fixed, H: Math.max(0, H) };
+  }
+
+  /* 0 ve 1 dizisini çözer: {parts, text, rest} */
+  function decode(r, bits) {
+    var map = Object.create(null), parts = [], text = "", cur = "";
+    r.codes.forEach(function (c, i) { map[c] = r.nodes[i].ch; });
+    for (var i = 0; i < bits.length; i++) {
+      cur += bits[i];
+      if (map[cur] !== undefined) { parts.push(cur); text += map[cur]; cur = ""; }
+    }
+    return { parts: parts, text: text, rest: cur };
+  }
+
+  /* ---- görünüm ---- */
+  var data = null, word = "", pos = 0, timer = 0;
+  var treeBox = $("tree"), status = $("status"), input = $("input");
+  var NS = "http://www.w3.org/2000/svg";
+
+  function name(x) { return x.leaf ? show(x.ch) + " " + x.f : "(" + x.f + ")"; }
+  function num(x, d) { return x.toFixed(d).replace(".", T.dec); }
+  function svg(tag, attrs, parent, text) {
+    var e = document.createElementNS(NS, tag);
+    Object.keys(attrs).forEach(function (k) { e.setAttribute(k, attrs[k]); });
+    if (text !== undefined) e.textContent = text;
+    parent.appendChild(e);
+    return e;
+  }
+
+  /* yerler bitmiş ağaca göre hesaplanır: düğümler adımlar arasında kaymaz */
+  function layout(W, H) {
+    var place = [], order = 0, deep = 0;
+    (function walk(x, d) {
+      deep = Math.max(deep, d);
+      if (x.leaf) { place[x.id] = { x: order++, d: d }; return; }
+      walk(x.left, d + 1);
+      walk(x.right, d + 1);
+      place[x.id] = { x: (place[x.left.id].x + place[x.right.id].x) / 2, d: d };
+    })(data.root, 0);
+    var level = deep ? (H - 50) / deep : 0, tall = !deep || level >= 50, gap = (W - 12) / data.n;
+    level = Math.min(level, 78);
+    place.forEach(function (p) { p.x = 6 + gap * (p.x + 0.5); p.y = deep ? 24 + p.d * level : H / 2; });
+    return { place: place, tall: tall, h: tall ? 22 : Math.max(15, Math.min(22, level - 5)) };
+  }
+
+  function drawTree(s) {
+    var W = treeBox.clientWidth, H = treeBox.clientHeight;
+    if (!W || !H) return;
+    var L = layout(W, H), P = L.place, done = s.kind === "codes" || s.kind === "result";
+    var el = document.createElementNS(NS, "svg");
+    el.setAttribute("viewBox", "0 0 " + W + " " + H);
+    el.setAttribute("role", "img");
+    el.setAttribute("aria-label", done ? T.a_done(data.codes.map(function (c, i) { return show(data.nodes[i].ch) + " = " + c; }).join(", ")) : T.a_tree(s.queue.map(function (i) { return name(data.nodes[i]); }).join(", ")));
+    var shown = data.nodes.slice(0, s.count), i;
+    shown.forEach(function (x) {
+      if (x.leaf) return;
+      [x.left, x.right].forEach(function (c) { svg("line", { x1: P[x.id].x, y1: P[x.id].y, x2: P[c.id].x, y2: P[c.id].y }, el); });
+    });
+    if (done) shown.forEach(function (x) {
+      if (x.leaf) return;
+      [x.left, x.right].forEach(function (c, b) {
+        svg("text", { "class": "huff-bit", x: (P[x.id].x + P[c.id].x) / 2 + (b ? 7 : -7), y: (P[x.id].y + P[c.id].y) / 2 + 4 }, el, String(b));
+      });
+    });
+    shown.forEach(function (x) {
+      var p = P[x.id], pick = s.pick.indexOf(x.id), two = x.leaf && L.tall;
+      var label = x.leaf ? (two ? show(x.ch) : show(x.ch) + " " + x.f) : String(x.f);
+      var w = Math.max(two ? 30 : 28, (two ? String(x.f).length : label.length) * 8 + 9), h = two ? 36 : L.h;
+      var g = svg("g", { "class": (x.leaf ? "is-leaf" : "is-inner") + (pick >= 0 && s.kind === "pick" ? " is-pick" : "") + (x.id === s.made ? " is-new" : "") }, el);
+      svg("rect", { x: p.x - w / 2, y: p.y - h / 2, width: w, height: h, rx: x.leaf ? 5 : 11 }, g);
+      if (two) {
+        svg("text", { x: p.x, y: p.y - 2 }, g, show(x.ch));
+        svg("text", { "class": "huff-f", x: p.x, y: p.y + 13 }, g, String(x.f));
+      } else svg("text", { "class": h < 20 ? "huff-f" : "", x: p.x, y: p.y + 5 }, g, label);
+      if (pick >= 0 && s.kind === "pick") svg("text", { "class": "huff-tag", x: p.x, y: p.y - h / 2 - 5 }, g, pick ? T.right : T.left);
+    });
+    treeBox.textContent = "";
+    treeBox.appendChild(el);
+  }
+
+  function describe(s) {
+    var N = data.nodes, a = N[s.pick[0]], b = N[s.pick[1]];
+    if (s.kind === "init") return T.s_init(data.m, data.n);
+    if (s.kind === "pick") return T.s_pick(s.k, data.n - 1, name(a), name(b)) + (s.tie ? " " + ($("tie").value === "leaf" ? T.s_tieLeaf : T.s_tieInner) : "");
+    if (s.kind === "merge") return T.s_merge(N[s.made].f, a.f, b.f, s.touched.map(function (i) { return show(N[i].ch); }).join(", "), s.sum) + (s.queue.length === 1 ? " " + T.s_root : "");
+    if (s.kind === "codes") {
+      if (data.n === 1) return T.s_single(show(N[0].ch));
+      var lo = 0, hi = 0;
+      data.codes.forEach(function (c, i) { if (c.length < data.codes[lo].length) lo = i; if (c.length > data.codes[hi].length) hi = i; });
+      return T.s_codes(show(N[lo].ch) + " = " + data.codes[lo], data.codes[lo].length, show(N[hi].ch) + " = " + data.codes[hi], data.codes[hi].length);
+    }
+    var fx = data.m * data.fixed;
+    return T.s_result(data.total, data.m, data.fixed, fx, Math.round(100 * (fx - data.total) / fx), num(data.total / data.m, 2), num(data.H, 2));
+  }
+
+  function renderTry() {
+    var out = $("out"), text = $("word").value.normalize("NFC");
+    if (!text) { out.textContent = T.t_empty; return; }
+    var code = Object.create(null);
+    data.nodes.slice(0, data.n).forEach(function (x, i) { code[x.ch] = data.codes[i]; });
+    var chars = Array.from(text), bad = chars.filter(function (c) { return code[c] === undefined; });
+    if (!bad.length) {
+      var bits = chars.map(function (c) { return code[c]; });
+      out.textContent = bits.join(" ") + "  → " + T.t_enc(bits.join("").length, chars.length * data.fixed);
+    } else if (/^[01\s]+$/.test(text)) {
+      var d = decode(data, text.replace(/\s/g, ""));
+      out.textContent = d.parts.join(" ") + " → \"" + d.text + "\"" + (d.rest ? ". " + T.t_rest(d.rest) : "");
+    } else out.textContent = T.t_unknown(show(bad[0]));
+  }
+
+  function render() {
+    var s = data.steps[pos], done = s.kind === "codes" || s.kind === "result", last = data.steps.length - 1;
+    drawTree(s);
+    status.className = "huff-status";
+    status.textContent = describe(s);
+    $("count").textContent = T.step(pos, last);
+
+    $("rows").textContent = "";
+    data.nodes.slice(0, data.n).forEach(function (x, i) {
+      var tr = document.createElement("tr");
+      if (s.touched.indexOf(i) >= 0) tr.className = "is-pick";
+      [show(x.ch), x.f, done ? data.codes[i] : "", s.len[i], x.f * s.len[i]].forEach(function (v) {
+        var td = document.createElement("td");
+        td.textContent = v;
+        tr.appendChild(td);
+      });
+      $("rows").appendChild(tr);
+    });
+    $("m").textContent = data.m;
+    $("bits").textContent = s.sum;
+
+    var on = { init: [0], pick: [1, 2, 3], merge: [4, 5], codes: [6], result: [7] }[s.kind];
+    Array.prototype.forEach.call($("code").children, function (li, i) {
+      li.classList.toggle("is-on", on.indexOf(i) >= 0);
+      if (on.indexOf(i) >= 0) li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current");
+    });
+
+    $("build-panel").hidden = done;
+    $("result-panel").hidden = !done;
+    if (!done) {
+      $("queue").textContent = "";
+      s.queue.forEach(function (id) {
+        var x = data.nodes[id], li = document.createElement("li"), p = s.kind === "pick" ? s.pick.indexOf(id) : -1;
+        li.className = (x.leaf ? "is-leaf" : "is-inner") + (p >= 0 ? " is-pick" : "") + (id === s.made ? " is-new" : "");
+        li.textContent = name(x) + (p >= 0 ? " · " + (p ? T.right : T.left) : "");
+        $("queue").appendChild(li);
+      });
+      $("sum").textContent = T.sum(s.sum);
+    }
+
+    /* düğme kapanınca klavye odağı kaybolmasın */
+    var focus = document.activeElement;
+    $("prev").disabled = pos === 0;
+    $("next").disabled = pos === last;
+    if (focus === $("next") && pos === last) $("prev").focus();
+    if (focus === $("prev") && pos === 0) $("next").focus();
+  }
+
+  function stop() {
+    clearTimeout(timer);
+    timer = 0;
+    $("play").textContent = T.play;
+  }
+  function tick() {
+    if (pos < data.steps.length - 1) { pos++; render(); }
+    if (pos < data.steps.length - 1) timer = setTimeout(tick, Number($("speed").value)); else stop();
+  }
+  function play() {
+    if (timer) { stop(); return; }
+    if (pos === data.steps.length - 1) { pos = 0; render(); }
+    $("play").textContent = T.pause;
+    timer = setTimeout(tick, 350);
+  }
+  function go(d) {
+    stop();
+    pos = Math.max(0, Math.min(data.steps.length - 1, pos + d));
+    render();
+  }
+
+  function setWord() {
+    var ex = EXAMPLES[$("example").value];
+    word = ex && ex.word ? ex.word : $("type").value === "text" ? input.value.normalize("NFC") : data.nodes.slice(0, data.n).map(function (x) { return x.ch; }).join("");
+    $("word").value = word;
+    $("total").textContent = data.total + " bit";
+    $("fixed").textContent = data.m * data.fixed + " bit";
+    $("avg").textContent = num(data.total / data.m, 2);
+    $("ent").textContent = num(data.H, 2);
+    renderTry();
+  }
+  function load() {
+    stop();
+    var r = parse($("type").value, input.value);
+    input.setAttribute("aria-invalid", r.error ? "true" : "false");
+    if (r.error) {
+      status.className = "huff-status is-bad";
+      status.textContent = r.error;
+      return false;
+    }
+    data = build(r.list, $("tie").value);
+    pos = 0;
+    setWord();
+    render();
+    return true;
+  }
+  function hint() {
+    var text = $("type").value === "text";
+    $("hint").textContent = text ? T.h_text : T.h_freq;
+    input.setAttribute("aria-label", text ? T.i_text : T.i_freq);
+  }
+
+  $("example").addEventListener("change", function () {
+    var ex = EXAMPLES[this.value];
+    if (!ex) { input.focus(); input.select(); return; }
+    $("type").value = ex.type;
+    input.value = ex.value;
+    hint();
+    load();
+  });
+  /* tür değişince eldeki frekanslar öteki biçimde yazılır */
+  $("type").addEventListener("change", function () {
+    var leaves = data.nodes.slice(0, data.n);
+    $("example").value = "";
+    if (this.value === "freq") input.value = leaves.map(function (x) { return show(x.ch) + ":" + x.f; }).join(" ");
+    else input.value = data.m <= MAX_TEXT ? leaves.map(function (x) { return x.ch.repeat(x.f); }).join("") : "ABRACADABRA";
+    hint();
+    load();
+  });
+  input.addEventListener("input", function () { $("example").value = ""; });
+  $("build").addEventListener("click", load);
+  $("tie").addEventListener("change", function () {
+    stop();
+    data = build(data.nodes.slice(0, data.n), this.value);
+    pos = Math.min(pos, data.steps.length - 1);
+    renderTry();
+    render();
+  });
+  $("prev").addEventListener("click", function () { go(-1); });
+  $("next").addEventListener("click", function () { go(1); });
+  $("play").addEventListener("click", play);
+  $("reset").addEventListener("click", function () { stop(); pos = 0; render(); });
+  $("word").addEventListener("input", renderTry);
+  root.addEventListener("keydown", function (e) {
+    if (e.altKey || e.ctrlKey || e.metaKey || e.target.closest("input, select, .huff-out")) return;
+    if (e.key === "ArrowRight") { e.preventDefault(); go(1); }
+    if (e.key === "ArrowLeft") { e.preventDefault(); go(-1); }
+  });
+
+  input.value = EXAMPLES.forget.value;
+  $("type").value = "freq";
+  $("example").value = "forget";
+  $("tie").value = "inner";
+  hint();
+  load();
+  if (window.ResizeObserver) new ResizeObserver(function () { drawTree(data.steps[pos]); }).observe(treeBox);
+})();
+</script>

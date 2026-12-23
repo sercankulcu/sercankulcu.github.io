@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Week 54 — Real-Time Operating Systems"
 permalink: /files/c/Week_54_Real_Time_Operating_Systems.html
-excerpt: "The superloop versus an RTOS, tasks and scheduling policies, queues, semaphores and mutexes, priority inversion, and choosing between the three concurrency models."
+excerpt: "Programming with C, Week 54 lecture notes: the limit of the superloop, tasks and preemptive priority scheduling, queues, semaphores and mutexes."
 lang: en
 hreflang:
   tr: /files/c/Hafta_54_Gercek_Zamanli_Isletim_Sistemleri.html
@@ -76,7 +76,7 @@ course:
 
   <p>Everything runs in one sequence at one priority. That makes it trivially easy to reason about — no races, no stack per task, no scheduler — and it is the right design for most small devices.</p>
 
-  <p>The limit is visible above. <code>read_sensors</code> runs once every 54 ms, not every 2, because the flash write is in front of it. The response time of every task is the sum of all the others, and one slow function degrades the entire system.</p>
+  <p>The limit is visible above. <code>read_sensors</code> runs once every 54 ms, not every 10, because the flash write is in front of it. The response time of every task is the sum of all the others, and one slow function degrades the entire system.</p>
 
   <p>Two ways out without an RTOS. Break the long operation into a state machine that yields each iteration — week 47's technique, on a microcontroller. Or move it into an interrupt, which only works when the work is short.</p>
 
@@ -125,7 +125,7 @@ vTaskStartScheduler();                          /* never returns */</code></pre>
   <table>
     <thead><tr><th>Policy</th><th>Behavior</th></tr></thead>
     <tbody>
-      <tr><td>Preemptive priority</td><td>The highest-priority ready task runs. The default, and what "real-time" means.</td></tr>
+      <tr><td>Preemptive priority</td><td>The highest-priority ready task runs. The FreeRTOS default, and the usual choice when deadlines matter.</td></tr>
       <tr><td>Round robin</td><td>Equal-priority tasks share time slices.</td></tr>
       <tr><td>Cooperative</td><td>A task runs until it yields. Predictable; one bad task hangs everything.</td></tr>
     </tbody>
@@ -264,12 +264,12 @@ int main(void)
 }</code></pre>
 
 <pre><code>in 2000 ticks:
-  sensor runs      : 37
-  control runs     : 37
-  log runs         : 37
+  sensor runs      : 38
+  control runs     : 38
+  log runs         : 38
   WORST sensor gap : 54 ticks  (wanted 10)</code></pre>
 
-  <p>Thirty-seven samples where two hundred were wanted, and a worst-case gap of 54 ticks — the sum of every task in the loop. No amount of tuning fixes this; the structure causes it.</p>
+  <p>Thirty-eight samples where two hundred were wanted, and a worst-case gap of 54 ticks — the sum of every task in the loop. No amount of tuning fixes this; the structure causes it.</p>
 
   <h3>With FreeRTOS</h3>
 
@@ -403,9 +403,9 @@ int main(void)
 
 <pre><code>=== FreeRTOS, same work ===
 in 2000 ticks:
-  sensor runs      : 199
-  control runs     : 199
-  log runs         : 38
+  sensor runs      : 201
+  control runs     : 201
+  log runs         : 40
   WORST sensor gap : 10 ticks  (wanted 10)</code></pre>
 
   <h3>What the numbers say</h3>
@@ -413,15 +413,15 @@ in 2000 ticks:
   <table>
     <thead><tr><td></td><th>Superloop</th><th>RTOS</th></tr></thead>
     <tbody>
-      <tr><td>Sensor samples</td><td>37</td><td><strong>199</strong></td></tr>
+      <tr><td>Sensor samples</td><td>38</td><td><strong>201</strong></td></tr>
       <tr><td>Worst sensor gap</td><td>54 ticks</td><td><strong>10 ticks</strong></td></tr>
-      <tr><td>Log writes</td><td>37</td><td>38</td></tr>
+      <tr><td>Log writes</td><td>40</td><td>38</td></tr>
       <tr><td>RAM overhead</td><td>0</td><td>~5.5 KB of stacks and kernel objects</td></tr>
       <tr><td>Flash overhead</td><td>0</td><td>~13 KB</td></tr>
     </tbody>
   </table>
 
-  <p>The sensor now meets its deadline every time, and the log does the same amount of work — it simply does it in the gaps. That is the whole value proposition, and it costs a dozen or so kilobytes of flash and a few of RAM. Measured on this example: <code>rtos.elf</code> has about 14 KB of <code>.text</code> against the superloop's 1 KB, built at <code>-Os</code> with FreeRTOS V11.3.3 and with <code>configASSERT</code> and stack checking switched on; the four task stacks alone are 4 KB of the 16 KB heap, and under QEMU the report shows <code>free heap: 10880 bytes</code>, so about 5.5 KB of the heap is in use. A build without the checks is smaller.</p>
+  <p>The sensor now meets its deadline every time, and the log runs in the gaps. Its count needs care: <code>busy_wait</code> measures elapsed ticks, including those during which the log was preempted. A log that needed 50 ms of real CPU time would finish only about 28 times, because the other tasks take 3 ticks of every 10. That is the whole value proposition, and it costs a dozen or so kilobytes of flash and a few of RAM. Measured on this example: <code>rtos.elf</code> has about 14 KB of <code>.text</code> against the superloop's 1 KB, built at <code>-Os</code> with FreeRTOS V11.3.3 and with <code>configASSERT</code> and stack checking switched on; the four task stacks alone are 4 KB of the 16 KB heap, and under QEMU the report shows <code>free heap: 10880 bytes</code>, so about 5.5 KB of the heap is in use. A build without the checks is smaller.</p>
 
   <h3>Build and run under QEMU</h3>
 
@@ -447,7 +447,7 @@ qemu-system-arm -M lm3s6965evb -nographic -kernel rtos.elf</code></pre>
 
   <h3>Cause priority inversion</h3>
 
-  <p>Replace the mutex with a binary semaphore and add a medium-priority task that never blocks:</p>
+  <p>Replace the mutex with a binary semaphore. In <code>log_task</code>, add <code>busy_wait(3);</code> just before <code>xSemaphoreGive(stats_mutex)</code>, so that the semaphore is held for a while. Then add a medium-priority task that almost never blocks:</p>
 
 <pre><code>stats_mutex = xSemaphoreCreateBinary();          /* NO inheritance */
 xSemaphoreGive(stats_mutex);
@@ -459,7 +459,7 @@ static void greedy_task(void *arg)
 }
 xTaskCreate(greedy_task, "greedy", 256, NULL, PRIO_CONTROL, NULL);</code></pre>
 
-  <p>The sensor task now blocks waiting for the low-priority log task to release the semaphore, while the medium-priority greedy task prevents the log task from running. With the code as written, though, <code>sensor_task</code> takes the semaphore with a 5 ms timeout and records the gap only when the take succeeds, so the reported gap stays near 10; take it with <code>portMAX_DELAY</code> to see the gap jump to 40 or more.</p>
+  <p>The sensor task now blocks waiting for the low-priority log task to release the semaphore, while the medium-priority greedy task prevents the log task from running. With the code as written, though, <code>sensor_task</code> takes the semaphore with a 5 ms timeout and records the gap only when the take succeeds, so the reported gap stays near 10; take it with <code>portMAX_DELAY</code> to see the gap jump to about 30.</p>
 
   <p>Change one line back — <code>xSemaphoreCreateMutex()</code> — and the gap returns to 10. Priority inheritance raises the log task's priority while the sensor waits, so it finishes and releases immediately. One function call is the difference between a system that meets its deadline and one that does not, which is why the distinction between a mutex and a semaphore is worth knowing precisely.</p>
 
@@ -479,14 +479,14 @@ xTaskCreate(greedy_task, "greedy", 256, NULL, PRIO_CONTROL, NULL);</code></pre>
     <thead><tr><th>Superloop</th><th>RTOS</th><th>Event loop</th></tr></thead>
     <tbody>
       <tr><td>Everything is short</td><td>Mixed deadlines, some long work</td><td>Many I/O sources, one core</td></tr>
-      <tr><td>No concurrency bugs possible</td><td>Every week-41 hazard returns</td><td>No locking; state machines</td></tr>
+      <tr><td>No races between tasks, only with interrupts</td><td>Every week-41 hazard returns</td><td>No locking; state machines</td></tr>
       <tr><td>Zero overhead</td><td>~10–15 KB and a stack per task</td><td>Small</td></tr>
       <tr><td>Trivial to reason about</td><td>Needs priority analysis</td><td>Needs explicit state</td></tr>
       <tr><td>Most small devices</td><td>Motor control, protocol stacks</td><td>Network servers — week 47</td></tr>
     </tbody>
   </table>
 
-  <p><strong>Start with a superloop.</strong> Most embedded products ship with one, and it is the only design with no concurrency bugs available to it. Move to an RTOS when you can name a deadline the superloop demonstrably misses — as this week's measurement did — and not before.</p>
+  <p><strong>Start with a superloop.</strong> Most embedded products ship with one, and its tasks cannot race with one another; only interrupts need care. Move to an RTOS when you can name a deadline the superloop demonstrably misses — as this week's measurement did — and not before.</p>
 </section>
 
 <section>

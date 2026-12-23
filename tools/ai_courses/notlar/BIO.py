@@ -1,8 +1,6 @@
 # -*- coding: utf-8 -*-
 NOT = dict(
-    excerpt=('Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 24 ders notu: Biyometrik Sistemler dersinin sorusu ve temel '
-             'kavramları; doğrulama, eşik ve hata oranları, şablon eşleme, tanımlamada ölçek ve skor birleştirme; '
-             'çözümlü örnekler, komşu derslerle örtüşme ve ayrışma.'),
+    excerpt='Bölüm 24 ders notu, Biyometrik Sistemler: doğrulama, eşik ve hata oranları, şablon eşleme, tanımlamada ölçek ve skor birleştirme, çözümlü örnekler.',
     lead=('Telefonumuzu yüzümüzle açtığımızda cihaz bir an içinde "bu sahibi" ya da "bu sahibi değil" kararını verir. '
           'Bazen sahibini tanımaz ve ikinci kez deneriz; çok seyrek de olsa yabancı birini sahibi sanabilir. İki hata '
           'aynı eşiğin iki yüzüdür ve biri azaldıkça öteki artar. Biyometrik sistemler dersi bu kararın nasıl kurulduğunu, '
@@ -79,7 +77,7 @@ NOT = dict(
             'Ham görüntüyü doğrudan karşılaştırmak işe yaramaz: aynı yüz ışığa, poza ve açıya göre piksel piksel çok '
             'farklı görünür. Bu yüzden önce <strong>öznitelik</strong> çıkarılır ve kişi bir <em>şablonla</em> '
             'temsil edilir. Şablonun türü yönteme göre değişir: parmak izinde çatı çatallarının ve uçlarının konumları '
-            '(minütyeler), yüz tanımada derin bir ağın verdiği sayı vektörü (gömme), irisde ikili bir kod. '
+            '(minütyeler), yüz tanımada derin bir ağın verdiği sayı vektörü (gömme), iriste ikili bir kod. '
             'Eşleyici de şablonun türüne uyar.',
             ('h3', 'Gömme vektörlerinde kosinüs benzerliği'),
             'Yüz ya da ses şablonu bir vektörse en yaygın benzerlik, iki vektörün arasındaki açının kosinüsüdür: '

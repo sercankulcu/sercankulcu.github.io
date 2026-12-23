@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Week 46 — ABI and Interfacing with Other Languages"
 permalink: /files/c/Week_46_ABI_and_Language_Interoperability.html
-excerpt: "Calling conventions and the platform ABI, name mangling and extern C, calling C from Python, Rust and C++, ownership across a language boundary, and inline assembly."
+excerpt: "Programming with C, Week 46 lecture notes: the calling convention, name mangling and extern \"C\", designing a C API for foreign callers."
 lang: en
 hreflang:
   tr: /files/c/Hafta_46_ABI_ve_Diller_Arasi_Calisma.html
@@ -83,7 +83,7 @@ course:
     </tbody>
   </table>
 
-  <p>Windows x64 assigns arguments to different registers — <code>rcx rdx r8 r9</code> — which is why a library compiled for one does not link against the other. You rarely need the details, but two facts matter in practice: <strong>a small struct may be passed in registers while a large one is passed by hidden pointer</strong>, and that threshold is part of the ABI. Changing a struct from 16 to 24 bytes can change how every function taking it is called, which is week 45's ABI break in its least obvious form.</p>
+  <p>Windows x64 assigns arguments to different registers — <code>rcx rdx r8 r9</code> — which is why a library compiled for one does not link against the other. You rarely need the details, but two facts matter in practice: <strong>a struct of up to 16 bytes may be passed in registers while a larger one is copied onto the stack (Windows x64 passes a pointer to a copy)</strong>, and that threshold is part of the ABI. Changing a struct from 16 to 24 bytes can change how every function taking it is called, which is week 45's ABI break in its least obvious form.</p>
 
   <p>Read it yourself with week 34's technique:</p>
 
@@ -297,8 +297,8 @@ import ctypes, os
 
 lib = ctypes.CDLL(os.path.abspath("libmathlib.so"))
 
-# Declare every signature. ctypes assumes int otherwise, and a wrong
-# assumption about a double is silent corruption, not an error.
+# Declare every signature. Without argtypes ctypes refuses a float;
+# without restype it reads a double result as an int, silently.
 lib.ml_add.argtypes = [ctypes.c_int, ctypes.c_int]
 lib.ml_add.restype  = ctypes.c_int
 
@@ -442,8 +442,8 @@ LD_LIBRARY_PATH=. ./cppapp</code></pre>
 <pre><code>mkdir bare &amp;&amp; sed '/^#ifdef __cplusplus/,/^#endif/d' mathlib.h &gt; bare/mathlib.h
 cp mathlib.c bare/
 g++ -fpermissive -fPIC -shared -x c++ bare/mathlib.c -o libmangled.so 2&gt;/dev/null
-nm -D libmangled.so | grep ' T ' | head -3
-nm -D libmangled.so | grep ' T ' | head -3 | c++filt</code></pre>
+nm -D libmangled.so | grep ml_add
+nm -D libmangled.so | grep ml_add | c++filt</code></pre>
 
   <p><code>_Z6ml_addii</code> rather than <code>ml_add</code>. No FFI in any language would find it, and that single difference is what the six lines of <code>extern "C"</code> prevent.</p>
 
@@ -451,7 +451,7 @@ nm -D libmangled.so | grep ' T ' | head -3 | c++filt</code></pre>
 
   <p>In the Python script, replace <code>lib.ml_free(p)</code> with nothing and run under a leak checker; then try freeing C's pointer from Python's side. On Linux with one shared libc it may appear to work; on Windows, where the library and the interpreter can use different runtimes, it corrupts the heap. The exported <code>ml_free</code> exists precisely so the caller never has to know which allocator produced the block.</p>
 
-  <p>Then delete the <code>callback = VISITOR(on_value)</code> binding and pass <code>VISITOR(on_value)</code> inline. For this call it still works, because ctypes keeps the argument alive until the call returns; the temporary is freed only afterwards, so a C library that stored the pointer and called it later would jump into freed memory. Keeping the reference alive for the duration of the call is the FFI equivalent of week 13's dangling pointer.</p>
+  <p>Then delete the <code>callback = VISITOR(on_value)</code> binding and pass <code>VISITOR(on_value)</code> inline. For this call it still works, because ctypes keeps the argument alive until the call returns; the temporary is freed only afterwards, so a C library that stored the pointer and called it later would jump into freed memory. This is week 13's dangling pointer in its FFI form: keep the reference alive for as long as C may use the pointer.</p>
 </section>
 
 <section>
@@ -467,14 +467,14 @@ static inline uint64_t read_timestamp(void)
     return ((uint64_t)high &lt;&lt; 32) | low;
 }</code></pre>
 
-  <p>The syntax is: instructions, then outputs, then inputs, then clobbers. <code>volatile</code> prevents the compiler moving or eliding it.</p>
+  <p>The syntax is: instructions, then outputs, then inputs, then clobbers. <code>volatile</code> keeps the compiler from deleting the statement; it may still be moved relative to other code.</p>
 
   <p><strong>Prefer an intrinsic.</strong> Compiler intrinsics expose the same instructions as ordinary functions, so the optimizer can still schedule and inline around them:</p>
 
 <pre><code>#include &lt;immintrin.h&gt;
 uint64_t t = __rdtsc();                      /* same instruction */
 
-int bits = __builtin_popcount(x);            /* week 25, in one instruction */
+int bits = __builtin_popcount(x);            /* week 25; one instruction with -mpopcnt */
 if (__builtin_add_overflow(a, b, &amp;sum)) { }  /* week 36's check, correctly */</code></pre>
 
   <p>That last one is worth noting: <code>__builtin_add_overflow</code> performs the addition and reports overflow without ever invoking undefined behavior — the problem week 36 spent a section on. C23 standardizes equivalents in <code>&lt;stdckdint.h&gt;</code>.</p>
@@ -489,8 +489,8 @@ if (__builtin_add_overflow(a, b, &amp;sum)) { }  /* week 36's check, correctly *
     <tbody>
       <tr><td>No <code>extern "C"</code> in a public header</td><td>C++ callers get undefined references</td><td>Add the guard.</td></tr>
       <tr><td>Freeing a foreign allocator's pointer</td><td>Heap corruption, especially on Windows</td><td>Export your own <code>free</code>.</td></tr>
-      <tr><td>Not declaring <code>argtypes</code> in ctypes</td><td>Doubles passed as ints, silently</td><td>Declare every signature.</td></tr>
-      <tr><td>Letting a callback object be collected</td><td>C calls into freed memory</td><td>Keep a reference for the call's duration.</td></tr>
+      <tr><td>Not declaring restype in ctypes</td><td>A double result is read as an int, silently</td><td>Declare every signature.</td></tr>
+      <tr><td>Letting a callback object be collected</td><td>C calls into freed memory</td><td>Keep a reference as long as C may call it.</td></tr>
       <tr><td>Structs by value across an FFI</td><td>Padding must be replicated exactly</td><td>Opaque handles.</td></tr>
       <tr><td>Variadic functions in an FFI surface</td><td>Most bindings cannot call them</td><td>Array plus count.</td></tr>
       <tr><td><code>errno</code> as the error channel</td><td>Hard to read across a boundary</td><td>An explicit status return.</td></tr>

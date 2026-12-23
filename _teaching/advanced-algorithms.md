@@ -48,7 +48,7 @@ This course is the continuation of [Algorithms](/teaching/algorithms/). It studi
 Böl ve fethet yaklaşımı, bir problemi aynı türden daha küçük alt problemlere böler, bunları özyinelemeli olarak çözer ve sonuçları birleştirir. Bölümde genel şablon ile buna karşılık gelen yineleme bağıntısı, Ana Teorem ile çözümleme, birleştirme sıralaması, hızlı sıralama ve hızlı üs alma örnekleri ele alınır; alt problemler örtüştüğünde yaklaşımın neden verimsizleştiği gösterilir. Geometriden Quickhull ile dışbükey örtü ve en yakın nokta çifti, aritmetikten Karatsuba tam sayı çarpımı ve Strassen matris çarpımı ayrıntılı biçimde incelenir.
 
 - [🖼️ Sunum](/files/advanced_algorithms/sunumlar/Bolum_01_Bol_ve_Fethet_Yaklasimi.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/advanced_algorithms/pdf/Bolum_01_Bol_ve_Fethet_Yaklasimi.pdf) · [📖 Ders notu](/files/advanced_algorithms/notlar/Bolum_01_Bol_ve_Fethet_Yaklasimi_Ders_Notu.html) · [📝 Sorular](/files/advanced_algorithms/sunumlar/Bolum_01_Bol_ve_Fethet_Yaklasimi_Calisma_Sorulari.html) · [💻 Kod (Java)](https://github.com/sercankulcu/advanced-algorithms-java/tree/main/Bolum01/src)
-- 🕹️ **Simülatörler:** [Sıralama Algoritmaları](/files/algorithms/sunumlar/Bolum_03_Sorting.html)
+- 🕹️ **Simülatörler:** [Sıralama Algoritmaları](/files/algorithms/sunumlar/Bolum_03_Sorting.html) · [Özyineleme ve Ana Teorem](/files/algorithms/sunumlar/Bolum_02_Recurrence_Master_Theorem.html)
 
 ---
 
@@ -57,7 +57,7 @@ Böl ve fethet yaklaşımı, bir problemi aynı türden daha küçük alt proble
 Açgözlü algoritmalar çözümü adım adım kurar, her adımda o an en iyi görünen seçimi yapar ve bu seçimi sonradan değiştirmez. Bölümde açgözlü seçim özelliği ile optimal alt yapı koşulları anlatılır; para üstü problemi üzerinden yaklaşımın hangi durumda en iyi sonucu verdiği, hangi durumda yanıldığı gösterilir. Etkinlik seçimi, son tarihli iş sıralama ve kesirli sırt çantası problemleri, kesim özelliğine dayanan minimum kapsayan ağaç algoritmaları ve Huffman kodlaması işlenir; Huffman kodunun neden en iyi önek kodu olduğu da gerekçelendirilir.
 
 - [🖼️ Sunum](/files/advanced_algorithms/sunumlar/Bolum_02_Acgozlu_Algoritmalar.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/advanced_algorithms/pdf/Bolum_02_Acgozlu_Algoritmalar.pdf) · [📖 Ders notu](/files/advanced_algorithms/notlar/Bolum_02_Acgozlu_Algoritmalar_Ders_Notu.html) · [📝 Sorular](/files/advanced_algorithms/sunumlar/Bolum_02_Acgozlu_Algoritmalar_Calisma_Sorulari.html) · [💻 Kod (Java)](https://github.com/sercankulcu/advanced-algorithms-java/tree/main/Bolum02/src)
-- 🕹️ **Simülatörler:** [Minimum Kapsayan Ağaç Simülatörü](/files/algorithms/sunumlar/Bolum_07_MST.html)
+- 🕹️ **Simülatörler:** [Minimum Kapsayan Ağaç Simülatörü](/files/algorithms/sunumlar/Bolum_07_MST.html) · [Huffman Kodlaması](/files/advanced_algorithms/sunumlar/Bolum_02_Huffman_Agaci.html)
 
 ---
 
@@ -66,6 +66,7 @@ Açgözlü algoritmalar çözümü adım adım kurar, her adımda o an en iyi g�
 Dinamik programlama, örtüşen alt problemleri bir kez çözüp sonuçlarını saklayarak üstel maliyetli özyinelemeleri polinom zamana indirir. Bölümde optimal alt yapı ve örtüşen alt problemler özellikleri, bir DP çözümü tasarlamanın adımları, bellekleme ile tablolama arasındaki fark ve yaklaşımın böl ve fethet ile açgözlü yöntemlerden ayrıldığı noktalar Fibonacci örneği üzerinden açıklanır. Ardından 0/1 ve sınırsız sırt çantası, alt küme toplamı, en uzun artan alt dizi, en uzun ortak alt dizgi ve en uzun ortak alt dizi problemleri tablolar adım adım doldurularak çözülür. En uzun artan alt dizi için ikili aramaya dayanan O(n log n) çözüm de verilir.
 
 - [🖼️ Sunum](/files/advanced_algorithms/sunumlar/Bolum_03_Dinamik_Programlama.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/advanced_algorithms/pdf/Bolum_03_Dinamik_Programlama.pdf) · [📖 Ders notu](/files/advanced_algorithms/notlar/Bolum_03_Dinamik_Programlama_Ders_Notu.html) · [📝 Sorular](/files/advanced_algorithms/sunumlar/Bolum_03_Dinamik_Programlama_Calisma_Sorulari.html) · [💻 Kod (Java)](https://github.com/sercankulcu/advanced-algorithms-java/tree/main/Bolum03/src)
+- 🕹️ **Simülatörler:** [Dinamik Programlama Tablosu](/files/advanced_algorithms/sunumlar/Bolum_03_Dinamik_Programlama_Tablosu.html)
 
 ---
 
@@ -76,6 +77,7 @@ Dinamik programlama, örtüşen alt problemleri bir kez çözüp sonuçlarını 
 Geri izleme, kısmi çözümleri adım adım genişleten ve geçerli bir çözüme ulaşamayacağı anlaşılan daldan vazgeçip önceki karar noktasına dönen sistematik bir arama yöntemidir. Bölüm P, NP ve NP-zor problemlere kısa bir girişle başlar; durum uzayı ağacı ve seç–keşfet–geri al şablonu labirent ve permütasyon örnekleriyle tanıtılır. n-vezir, Sudoku, çizge boyama, Hamilton yolu ve kelime arama problemleri Java kodlarıyla çözülür; en az çakışma sezgiseli yerel onarıma dayalı bir seçenek olarak gösterilir. Geri izlemenin en kötü durum maliyeti ve budamayı güçlendiren sezgiseller de tartışılır.
 
 - [🖼️ Sunum](/files/advanced_algorithms/sunumlar/Bolum_04_Geri_Izleme_Algoritmalari.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/advanced_algorithms/pdf/Bolum_04_Geri_Izleme_Algoritmalari.pdf) · [📖 Ders notu](/files/advanced_algorithms/notlar/Bolum_04_Geri_Izleme_Algoritmalari_Ders_Notu.html) · [📝 Sorular](/files/advanced_algorithms/sunumlar/Bolum_04_Geri_Izleme_Algoritmalari_Calisma_Sorulari.html) · [💻 Kod (Java)](https://github.com/sercankulcu/advanced-algorithms-java/tree/main/Bolum04/src)
+- 🕹️ **Simülatörler:** [n-Vezir ve Geri İzleme](/files/advanced_algorithms/sunumlar/Bolum_04_N_Vezir_Geri_Izleme.html)
 
 ---
 
@@ -84,6 +86,7 @@ Geri izleme, kısmi çözümleri adım adım genişleten ve geçerli bir çözü
 Dal sınır yöntemi, durum uzayı ağacını tararken her düğüm için bir sınır hesaplar ve en iyi çözümü içeremeyeceği kesinleşen dalları budar. Bölümde sınırın seçimi, budama koşulları ve FIFO, LIFO ve en düşük maliyetli (LC) arama stratejileri anlatılır; yöntemin geri izlemeden farkı ortaya konur. 0/1 sırt çantası problemi kesirli gevşetmeyle, gezgin satıcı problemi giderek sıkılaşan üç alt sınırla çözülür; atama problemi, tam sayılı doğrusal programlama ve maksimum klik de örnek olarak işlenir. Dal sınırın A* ile ilişkisi kurulur ve tasarım paradigmaları birlikte karşılaştırılır.
 
 - [🖼️ Sunum](/files/advanced_algorithms/sunumlar/Bolum_05_Dal_Sinir_Algoritmalari.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/advanced_algorithms/pdf/Bolum_05_Dal_Sinir_Algoritmalari.pdf) · [📖 Ders notu](/files/advanced_algorithms/notlar/Bolum_05_Dal_Sinir_Algoritmalari_Ders_Notu.html) · [📝 Sorular](/files/advanced_algorithms/sunumlar/Bolum_05_Dal_Sinir_Algoritmalari_Calisma_Sorulari.html) · [💻 Kod (Java)](https://github.com/sercankulcu/advanced-algorithms-java/tree/main/Bolum05/src)
+- 🕹️ **Simülatörler:** [Gezgin Satıcı Problemi](/files/advanced_algorithms/sunumlar/Bolum_05_TSP.html)
 
 ---
 
@@ -151,7 +154,7 @@ Paralel algoritmalar, hesaplamayı birden çok işlem birimine bölerek çalış
 Divide and conquer splits a problem into smaller instances of the same problem, solves them recursively and combines the answers. We set up the general template and its recurrence, solve recurrences with the Master Theorem, and revisit merge sort, quicksort and fast exponentiation in this light, noting why the approach breaks down when subproblems overlap. The chapter then works through Quickhull for convex hulls, the closest pair of points, Karatsuba's integer multiplication and Strassen's matrix multiplication.
 
 - [🖼️ Slides](/files/advanced_algorithms/slides/Chapter_01_Divide_and_Conquer.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/advanced_algorithms/pdf/Chapter_01_Divide_and_Conquer.pdf) · [📖 Notes](/files/advanced_algorithms/notes/Chapter_01_Divide_and_Conquer_Lecture_Notes.html) · [📝 Questions](/files/advanced_algorithms/slides/Chapter_01_Divide_and_Conquer_Study_Questions.html) · [💻 Code (Java)](https://github.com/sercankulcu/advanced-algorithms-java-en/tree/main/Chapter01/src)
-- 🕹️ **Simulators:** [Sorting Algorithms](/files/algorithms/slides/Chapter_03_Sorting.html)
+- 🕹️ **Simulators:** [Sorting Algorithms](/files/algorithms/slides/Chapter_03_Sorting.html) · [Recurrences and the Master Theorem](/files/algorithms/slides/Chapter_02_Recurrence_Master_Theorem.html)
 
 ---
 
@@ -160,7 +163,7 @@ Divide and conquer splits a problem into smaller instances of the same problem, 
 A greedy algorithm builds its answer one step at a time, always taking the choice that looks best right now and never revisiting it. We state the greedy-choice property and optimal substructure, and use coin change to see when greed is optimal and when it fails. Activity selection, scheduling with deadlines, the fractional knapsack, minimum spanning trees through the cut property, and Huffman coding follow, together with a proof that Huffman's code is an optimal prefix code.
 
 - [🖼️ Slides](/files/advanced_algorithms/slides/Chapter_02_Greedy_Algorithms.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/advanced_algorithms/pdf/Chapter_02_Greedy_Algorithms.pdf) · [📖 Notes](/files/advanced_algorithms/notes/Chapter_02_Greedy_Algorithms_Lecture_Notes.html) · [📝 Questions](/files/advanced_algorithms/slides/Chapter_02_Greedy_Algorithms_Study_Questions.html) · [💻 Code (Java)](https://github.com/sercankulcu/advanced-algorithms-java-en/tree/main/Chapter02/src)
-- 🕹️ **Simulators:** [Minimum Spanning Tree Simulator](/files/algorithms/slides/Chapter_07_MST.html)
+- 🕹️ **Simulators:** [Minimum Spanning Tree Simulator](/files/algorithms/slides/Chapter_07_MST.html) · [Huffman Coding](/files/advanced_algorithms/slides/Chapter_02_Huffman_Coding.html)
 
 ---
 
@@ -169,6 +172,7 @@ A greedy algorithm builds its answer one step at a time, always taking the choic
 Dynamic programming solves each overlapping subproblem once and stores the result, turning exponential recursions into polynomial-time algorithms. Using Fibonacci, we cover optimal substructure and overlapping subproblems, the steps of designing a DP solution, memoization versus tabulation, and how DP differs from divide and conquer and from greedy methods. We then fill in the tables step by step for 0/1 and unbounded knapsack, subset sum, longest increasing subsequence (including the O(n log n) binary-search version), longest common substring and longest common subsequence.
 
 - [🖼️ Slides](/files/advanced_algorithms/slides/Chapter_03_Dynamic_Programming.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/advanced_algorithms/pdf/Chapter_03_Dynamic_Programming.pdf) · [📖 Notes](/files/advanced_algorithms/notes/Chapter_03_Dynamic_Programming_Lecture_Notes.html) · [📝 Questions](/files/advanced_algorithms/slides/Chapter_03_Dynamic_Programming_Study_Questions.html) · [💻 Code (Java)](https://github.com/sercankulcu/advanced-algorithms-java-en/tree/main/Chapter03/src)
+- 🕹️ **Simulators:** [Dynamic Programming Table](/files/advanced_algorithms/slides/Chapter_03_Dynamic_Programming_Table.html)
 
 ---
 
@@ -179,6 +183,7 @@ Dynamic programming solves each overlapping subproblem once and stores the resul
 Backtracking extends a partial solution step by step and, as soon as a branch cannot lead to a valid solution, abandons it and returns to the last decision point. After a short introduction to P, NP and NP-hard problems, we present the state-space tree and the choose–explore–undo template with mazes and permutations. We solve n-queens, Sudoku, graph coloring, Hamiltonian paths and word search in Java, look at the min-conflicts heuristic as a local-repair alternative, and discuss the worst-case cost of backtracking and the heuristics that make pruning stronger.
 
 - [🖼️ Slides](/files/advanced_algorithms/slides/Chapter_04_Backtracking.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/advanced_algorithms/pdf/Chapter_04_Backtracking.pdf) · [📖 Notes](/files/advanced_algorithms/notes/Chapter_04_Backtracking_Lecture_Notes.html) · [📝 Questions](/files/advanced_algorithms/slides/Chapter_04_Backtracking_Study_Questions.html) · [💻 Code (Java)](https://github.com/sercankulcu/advanced-algorithms-java-en/tree/main/Chapter04/src)
+- 🕹️ **Simulators:** [n-Queens and Backtracking](/files/advanced_algorithms/slides/Chapter_04_N_Queens_Backtracking.html)
 
 ---
 
@@ -187,6 +192,7 @@ Backtracking extends a partial solution step by step and, as soon as a branch ca
 Branch and bound explores the state-space tree while computing a bound at every node, and prunes any branch that provably cannot contain the best solution. We discuss how to choose bounds and when to prune, compare FIFO, LIFO and least-cost (LC) search, and contrast the method with backtracking. The 0/1 knapsack is solved with the fractional relaxation and the traveling salesman problem with three progressively tighter lower bounds; the assignment problem, integer linear programming and maximum clique serve as further examples. We close by relating branch and bound to A* and comparing the design paradigms side by side.
 
 - [🖼️ Slides](/files/advanced_algorithms/slides/Chapter_05_Branch_and_Bound.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/advanced_algorithms/pdf/Chapter_05_Branch_and_Bound.pdf) · [📖 Notes](/files/advanced_algorithms/notes/Chapter_05_Branch_and_Bound_Lecture_Notes.html) · [📝 Questions](/files/advanced_algorithms/slides/Chapter_05_Branch_and_Bound_Study_Questions.html) · [💻 Code (Java)](https://github.com/sercankulcu/advanced-algorithms-java-en/tree/main/Chapter05/src)
+- 🕹️ **Simulators:** [Traveling Salesman Problem](/files/advanced_algorithms/slides/Chapter_05_TSP.html)
 
 ---
 

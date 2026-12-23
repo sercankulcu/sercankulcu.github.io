@@ -1,8 +1,6 @@
 # -*- coding: utf-8 -*-
 NOT = dict(
-    excerpt=('Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 9 ders notu: Bulanık Mantık ve Bulanık Sistemler dersinin sorusu, '
-             'tarihçesi ve temel kavramları; bulanık kümeler ve işlemler, Mamdani çıkarımı ve durulaştırma, Sugeno çıkarımı '
-             've bulanık denetim; çözümlü örnekler, komşu derslerle örtüşme ve ayrışma.'),
+    excerpt='Bölüm 9 ders notu, Bulanık Mantık ve Bulanık Sistemler: bulanık kümeler ve işlemler, Mamdani çıkarımı ve durulaştırma, Sugeno çıkarımı ve bulanık denetim.',
     lead=('Bir klimayı kuran mühendise ustanın tarifi şöyledir: "Oda sıcak ve nemliyse fanı hızlı çalıştır, ılıksa orta '
           'çalıştır." Bu cümlede hiçbir sayı yoktur; yine de iyi bir klima bu tarife uyar. Peki 27 °C "sıcak" mıdır? '
           'Tam olarak değil, ama "ılık" da sayılmaz. Bulanık mantık, bu ara durumları 0 ile 1 arasında derecelerle '
@@ -22,7 +20,7 @@ NOT = dict(
     ],
     giris=[
         'Klasik kümede bir öge ya vardır ya yoktur: 27 °C ya "sıcak"tır ya değildir. Bu keskin ayrım, insanın '
-        'kavramları kullanış biçimine uymaz. "Sıcak" kavramının keskin bir sınırı yoktur; 26 °C biraz sıcak, 32 °C epey '
+        'kavramları kullanış biçimine uymaz. "Sıcak" kavramının keskin bir sınırı yoktur; 28 °C biraz sıcak, 30 °C epey '
         'sıcak, 38 °C kesinlikle sıcaktır. Bulanık mantık bu kısmi üyeliği ciddiye alır ve sınırı keskin bir çizgi '
         'yerine yumuşak bir geçişle gösterir.',
         'Dersin sorusu iki parçalıdır. Birincisi: belirsiz sınırlı bir kavramı nasıl bir sayıyla temsil ederiz? Cevap '
@@ -76,7 +74,7 @@ NOT = dict(
             ('hata', '<p>Klasik mantıktaki "bir şey ile tümleyeni birleşince her şey olur, kesişince boş küme kalır" '
              'kuralını bulanık kümelere de uygulamak. Yukarıdaki örnekte "ılık VEYA DEĞİL ılık" = '
              '<span class="m">max(0,5; 0,5) = 0,5</span>, 1 değildir; "ılık VE DEĞİL ılık" = '
-             '<span class="m">min(0,5; 0,5) = 0,5</span>, 0 değildir. Bulanık kümelerde bu iki kural geçerli değildir; '
+             '<span class="m">min(0,5; 0,5) = 0,5</span>, 0 değildir. En küçük ve en büyük işlemleriyle bu iki kural geçerli değildir; '
              'bu, hesabın hatası değil, kısmi üyeliğin doğal sonucudur.</p>'),
         ]),
         dict(baslik='Mamdani çıkarımı ve durulaştırma', govde=[
@@ -123,8 +121,8 @@ NOT = dict(
         dict(baslik='Sugeno çıkarımı ve bulanık denetim', govde=[
             'Mamdani çıkarımı sonuç kümelerini şekil olarak birleştirir ve durulaştırma pahalı bir adımdır. '
             '<strong>Sugeno</strong> çıkarımında kuralın sonucu bir sayıdır (ya da girdilerin bir fonksiyonu). En basit '
-            'durumda her kuralın sonucu sabit bir <span class="m">z<sub>i</sub></span>\'dir ve çıktı, tetiklenme '
-            'derecelerinin ağırlıklı ortalamasıdır:',
+            'durumda her kuralın sonucu sabit bir <span class="m">z<sub>i</sub></span>\'dir ve çıktı, bu sabitlerin '
+            'tetiklenme dereceleriyle ağırlıklandırılmış ortalamasıdır:',
             ('tanim', 'Sıfırıncı dereceden Sugeno', '<span class="m">y = Σ w<sub>i</sub> z<sub>i</sub> / Σ w<sub>i</sub></span>; '
              '<span class="m">w<sub>i</sub></span> kuralın tetiklenme derecesi, <span class="m">z<sub>i</sub></span> '
              'sabit sonucudur. Şekil birleştirme ve ağırlık merkezi integrali gerekmez; bu yüzden gömülü denetleyicilerde '
@@ -146,9 +144,9 @@ NOT = dict(
              '30 °C\'de ılık 0, K4 = K5 = 0,5 olduğundan <span class="m">y = (0,5·50 + 0,5·90)/1 = 70</span>.</p>'),
             ('tablo', ['Sıcaklık (°C), nem %50', 'Bulanık (Sugeno) fan hızı', 'Keskin kural: "28 °C üstü → 90, değilse 10"'],
              [['27', '%40', '%10'], ['28', '%50', '%10'], ['29', '%60', '%90'], ['30', '%70', '%90']]),
-            'Keskin eşik kuralında 28 ile 29 °C arasında hız bir anda 80 puan sıçrar; kompresör sürekli açılıp kapanır. '
+            'Keskin eşik kuralında 28 ile 29 °C arasında hız bir anda 80 puan sıçrar; eşik çevresinde fan iki hız arasında gidip gelir. '
             'Bulanık denetleyicide girdi değişince çıktı da kademeli değişir. Bulanık denetim bu yüzden ev aletlerinde ve '
-            'metroda tercih edilmiştir: bir PID denetleyicisi için gereken süreç modelini çıkarmadan, usta bilgisini kurala '
+            'metroda tercih edilmiştir: sürecin matematiksel modelini çıkarmadan, usta bilgisini kurala '
             'çevirerek yumuşak ve anlaşılır bir denetleyici elde edilir.',
             ('h3', 'Bir denetleyiciyi ayarlamak'),
             'Tasarımda ayarlanan şeyler üyelik fonksiyonlarının köşeleri, terim sayısı, kural sonuçları ve işlem '
@@ -168,7 +166,7 @@ NOT = dict(
         'büyük, DEĞİL 1 − µ alınır.',
         'Mamdani çıkarımında her kuralın sonuç kümesi tetiklenme derecesinde kırpılır, kümeler birleştirilir ve ağırlık '
         'merkeziyle tek bir sayıya durulaştırılır.',
-        'Sugeno çıkarımında sonuçlar sabit sayılardır ve çıktı tetiklenme derecelerinin ağırlıklı ortalamasıdır; '
+        'Sugeno çıkarımında sonuçlar sabit sayılardır ve çıktı bunların tetiklenme dereceleriyle ağırlıklı ortalamasıdır; '
         'hesap hızlıdır ve çıktı girdiyle yumuşak değişir.',
         'Bulanık sistem kurallarını uzmandan alır ve okunabilirdir; ancak kural sayısı girdi sayısıyla üstel büyür ve '
         'kararlılık çoğu zaman ayrıca sınanmalıdır.',

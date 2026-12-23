@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Hafta 41 — Eşzamanlılık ve C Bellek Modeli"
 permalink: /files/c/Hafta_41_Eszamanlilik.html
-excerpt: "39. haftadaki süreçler birbirinden yalıtılmıştı. İş parçacıkları ise tek bir adres uzayını paylaşır. Bu yüzden aralarındaki iletişim maliyetsizdir, ama doğruluğu sağlamak zorlaşır. İki iş parçacığının eşzamanlama olmadan aynı değişkene erişmesi tanımsız davranıştır; bunun doğurduğu hatalar ancak…"
+excerpt: "C ile Programlama dersi Hafta 41 ders notu: iş parçacıkları, veri yarışları, mutex ve kilitlenme, koşul değişkenleri, atomikler ve bellek modeli."
 lang: tr
 hreflang:
   tr: /files/c/Hafta_41_Eszamanlilik.html
@@ -49,7 +49,7 @@ course:
   <div class="c-wk-goals">
     <strong>Bu haftanın sonunda şunları yapabilirsiniz</strong>
     <ul>
-      <li>Hem C11 hem POSIX arayüzleriyle iş parçacığı oluşturmak ve beklemek (join).</li>
+      <li>POSIX arayüzüyle iş parçacığı oluşturmak ve beklemek (join), C11'deki karşılığı olan <code>&lt;threads.h&gt;</code> başlığını tanımak.</li>
       <li>Bir veri yarışını tanımak ve bunun yanlış sonuç vermekle kalmayıp neden tanımsız davranış olduğunu açıklamak.</li>
       <li>Paylaşılan durumu bir mutex ile korumak ve bir koşul değişkeniyle eşgüdüm sağlamak.</li>
       <li>Atomikleri kullanmak ve bellek modelinin neleri garanti ettiğini açıklamak.</li>
@@ -63,7 +63,7 @@ course:
 <section>
   <h2><span class="c-wk-num">1</span>İş parçacıkları</h2>
 
-  <p>C11, <code>&lt;threads.h&gt;</code> başlığını getirdi; POSIX ise pthread arayüzünü 1995'ten beri sunuyor. C11 arayüzü daha sadedir ama daha az gerçeklenmiştir: glibc'de yakın zamana kadar yoktu, macOS'ta hâlâ yok. Bu yüzden üretim kodunda kullanılan arayüz hâlâ pthread'dir.</p>
+  <p>C11, <code>&lt;threads.h&gt;</code> başlığını getirdi; POSIX ise pthread arayüzünü 1995'ten beri sunuyor. C11 arayüzü daha sadedir ama daha az gerçeklenmiştir: glibc'ye ancak 2018'de, 2.28 sürümüyle geldi; macOS'ta hâlâ yok. Bu yüzden üretim kodunda kullanılan arayüz hâlâ pthread'dir.</p>
 
 <pre><code>/* POSIX */
 #include &lt;pthread.h&gt;
@@ -100,7 +100,7 @@ void *increment(void *arg)
     return NULL;
 }</code></pre>
 
-  <p>Bu program dört iş parçacığıyla çalıştırıldığında sonuç 4.000.000 çıkmaz. <code>counter++</code> üç işlemden oluşur: yükle, topla, depola. İki iş parçacığının işlemleri iç içe geçtiğinde güncellemeler kaybolur.</p>
+  <p>Bu program dört iş parçacığıyla çalıştırıldığında sonuç çoğunlukla 4.000.000 çıkmaz. <code>counter++</code> üç işlemden oluşur: yükle, topla, depola. İki iş parçacığının işlemleri iç içe geçtiğinde güncellemeler kaybolur.</p>
 
   <p>C standardı bundan daha ağır bir hüküm koyar; sorun yalnızca sayının yanlış çıkması değildir. İki iş parçacığı eşzamanlama olmadan aynı nesneye erişirse ve en az biri yazarsa bu bir <strong>veri yarışıdır ve dolayısıyla tanımsız davranıştır</strong>. Derleyici değişkeni bir yazmaçta tutabilir, erişimlerin sırasını değiştirebilir ya da yarışın hiç olmayacağını varsayabilir. Bu yüzden işlemlerin hangi sırayla iç içe geçtiğini sormanın anlamı yoktur.</p>
 
@@ -216,7 +216,7 @@ counter++;                              /* also atomic for an atomic type */</co
       <tr><td><code>strtok</code></td><td><code>strtok_r</code></td></tr>
       <tr><td><code>localtime</code>, <code>gmtime</code></td><td><code>localtime_r</code>, <code>gmtime_r</code></td></tr>
       <tr><td><code>asctime</code>, <code>ctime</code></td><td><code>asctime_r</code>, <code>ctime_r</code></td></tr>
-      <tr><td><code>rand</code></td><td><code>rand_r</code> ya da iş parçacığı başına bir üreteç</td></tr>
+      <tr><td><code>rand</code></td><td>İş parçacığı başına bir üreteç (POSIX.1-2024 <code>rand_r</code>'yi kaldırdı)</td></tr>
       <tr><td><code>strerror</code></td><td><code>strerror_r</code></td></tr>
       <tr><td>Eşzamanlı <code>setenv</code> ile birlikte <code>getenv</code></td><td>Ortamı başlangıçta bir kez okuyun</td></tr>
     </tbody>
@@ -487,7 +487,7 @@ static void *ba(void *_) { (void)_;
 
   <p>Program hiçbir ileti vermeden takılır. Nedenini görmek için bir hata ayıklayıcı bağlayın:</p>
 
-<pre><code>gdb -p $(pgrep concurrent)
+<pre><code>sudo gdb -p $(pgrep concurrent)
 (gdb) thread apply all bt</code></pre>
 
   <p>İki iş parçacığı da <code>pthread_mutex_lock</code> içinde bekler; her biri ötekinin istediği kilidi tutar. İki fonksiyon da aynı sırayla, önce <code>a</code>'yı sonra <code>b</code>'yi kilitleyecek biçimde yazılırsa kilitlenme oluşamaz. Önlemin tamamı bu tek kuraldır.</p>
@@ -540,7 +540,7 @@ static void *ba(void *_) { (void)_;
 
   <details>
     <summary><code>_r</code> soneki ne anlama gelir ve bu fonksiyonlar neden vardır?</summary>
-    <p>Yeniden girişli (reentrant) demektir: tamponu ya da durumu çağıran verir, böylece fonksiyonun kendine ait durumu olmaz. Özgün sürümler (<code>strtok</code>, <code>localtime</code>, <code>strerror</code>) paylaşılan statik depolamayı gösteren işaretçiler döndürür; bu yüzden onları çağıran iki iş parçacığı birbirinin sonucunun üzerine yazar. <code>_r</code> türevleri bu durumu çağırana taşıdığı için güvenlidir.</p>
+    <p>Yeniden girişli (reentrant) demektir: tamponu ya da durumu çağıran verir, böylece fonksiyonun kendine ait durumu olmaz. Özgün sürümler (<code>strtok</code>, <code>localtime</code>, <code>strerror</code>) sonucu ya da konumu paylaşılan statik depolamada tutar; bu yüzden onları çağıran iki iş parçacığı birbirinin sonucunun üzerine yazar. <code>_r</code> türevleri bu durumu çağırana taşıdığı için güvenlidir.</p>
   </details>
 </section>
 

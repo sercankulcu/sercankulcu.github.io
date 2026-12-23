@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 ICERIK = dict(
-    excerpt=('Guide to AI and Data Courses, Chapter 24 slides: Biometric Systems — enrollment, verification and '
-             'identification, error rates, liveness detection, history, neighboring courses and overlaps.'),
+    excerpt='Chapter 24 slides, Biometric Systems: enrollment, verification and identification, error rates, liveness detection, history and neighboring courses.',
     gundem=['Biometric traits', 'Verification, identification', 'Error rates', 'Spoofing', 'Privacy', 'Neighboring courses'],
     tanim=('Biometric systems recognize a person by <b>physical and behavioral traits</b> such as face, fingerprint, '
            'iris or voice. The course covers extracting a template from a sample, matching two templates and '
@@ -49,7 +48,7 @@ ICERIK = dict(
     ],
     araclar=['OpenCV', 'dlib', 'InsightFace', 'NIST NBIS', 'SpeechBrain'],
     veriler=['LFW (Labeled Faces in the Wild)', 'VGGFace2', 'FVC2004 (fingerprint)', 'CASIA-Iris', 'VoxCeleb (speaker)'],
-    araclar_not='Biometric data is <b>personal data</b>: it falls under KVKK and GDPR; some face datasets were withdrawn for this reason.',
+    araclar_not='Biometric data is <b>personal data</b>: it falls under Türkiye\'s KVKK and GDPR; some face datasets were withdrawn for this reason.',
     yanilgilar=[
         ('Biometric systems make no mistakes.', 'Every system makes false accepts and false rejects; the threshold chooses between them.'),
         ('Biometric data can be changed like a password.', 'A face or fingerprint cannot be changed; a leaked template is a permanent risk, so templates need protection.'),

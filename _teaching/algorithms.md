@@ -56,6 +56,7 @@ Algoritma, bir problemi sonlu sayıda ve iyi tanımlanmış adımla çözen yön
 Bölümde adım sayma, en iyi, en kötü ve ortalama durum, alan karmaşıklığı ile Büyük O, Omega ve Teta gösterimleri ele alınır. Döngülerin toplam formülleriyle çözümlenmesi, yineleme bağıntılarının açma yöntemi ve özyineleme ağacıyla kurulup Ana Teorem ile çözülmesi örnek fonksiyonlar üzerinde işlenir; amortize analize de kısaca değinilir.
 
 - [🖼️ Sunum](/files/algorithms/sunumlar/Bolum_02_Algoritma_Karmasikligi.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/algorithms/pdf/Bolum_02_Algoritma_Karmasikligi.pdf) · [📖 Ders notu](/files/algorithms/notlar/Bolum_02_Algoritma_Karmasikligi_Ders_Notu.html) · [📝 Sorular](/files/algorithms/sunumlar/Bolum_02_Algoritma_Karmasikligi_Calisma_Sorulari.html) · [💻 Kod (Java)](https://github.com/sercankulcu/algorithms-java/tree/main/Bolum02/src) · [▶️ Video](https://youtu.be/riWqCaCvd28)
+- 🕹️ **Simülatörler:** [Asimptotik Büyüme Gezgini](/files/algorithms/sunumlar/Bolum_02_Asymptotic_Growth_Explorer.html) · [Özyineleme ve Ana Teorem](/files/algorithms/sunumlar/Bolum_02_Recurrence_Master_Theorem.html)
 
 ---
 
@@ -64,7 +65,7 @@ Bölümde adım sayma, en iyi, en kötü ve ortalama durum, alan karmaşıklığ
 Sıralama, verinin belirli bir düzene sokulmasıdır ve pek çok algoritmanın ön adımını oluşturur. Bölümde kabarcık, eklemeli, seçimli ve Shell sıralaması gibi temel yöntemler ile birleştirme sıralaması, hızlı sıralama ve heap sort adım adım izlenir ve Java kodlarıyla çözümlenir. Karşılaştırmaya dayalı sıralamanın Ω(n log n) alt sınırı gösterilir; saymalı, basamak ve kova sıralaması gibi doğrusal zamanlı yöntemlerle gerçek kütüphanelerde kullanılan Timsort tanıtılır. Algoritmalar kararlılık, ek bellek ve karmaşıklık bakımından karşılaştırılır.
 
 - [🖼️ Sunum](/files/algorithms/sunumlar/Bolum_03_Siralama_Algoritmalari.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/algorithms/pdf/Bolum_03_Siralama_Algoritmalari.pdf) · [📖 Ders notu](/files/algorithms/notlar/Bolum_03_Siralama_Algoritmalari_Ders_Notu.html) · [📝 Sorular](/files/algorithms/sunumlar/Bolum_03_Siralama_Algoritmalari_Calisma_Sorulari.html) · [💻 Kod (Java)](https://github.com/sercankulcu/algorithms-java/tree/main/Bolum03/src) · [▶️ Video](https://youtu.be/lk6BuT6rs88)
-- 🕹️ **Simülatörler:** [Sıralama Algoritmaları](/files/algorithms/sunumlar/Bolum_03_Sorting.html) · [Sıralama Yarışı](/files/algorithms/sunumlar/Bolum_03_Sorting_Race.html)
+- 🕹️ **Simülatörler:** [Sıralama Algoritmaları](/files/algorithms/sunumlar/Bolum_03_Sorting.html) · [Sıralama Yarışı](/files/algorithms/sunumlar/Bolum_03_Sorting_Race.html) · [Sıralama Özellikleri Laboratuvarı](/files/algorithms/sunumlar/Bolum_03_Sorting_Properties_Lab.html)
 
 ---
 
@@ -73,6 +74,7 @@ Sıralama, verinin belirli bir düzene sokulmasıdır ve pek çok algoritmanın 
 Arama, bir veri kümesinde istenen öğenin yerini bulma problemidir. Bölümde bekçili sürümüyle birlikte doğrusal arama, sıralı dizide ikili arama ve bu yöntemin örtük bir ikili arama ağacı olarak yorumu, tekrarlı öğelerde ilk konumun bulunması anlatılır. Hash fonksiyonları, doğrusal yoklama ve zincirleme ile hash tablosunda arama ve yük faktörünün maliyete etkisi incelenir. Ara değer arama, atlayarak arama ve üstel arama da ele alınır; algoritmalar aynı dizideki yoklama sayılarıyla karşılaştırılır ve hangi durumda hangisinin uygun olduğu tartışılır.
 
 - [🖼️ Sunum](/files/algorithms/sunumlar/Bolum_04_Arama_Algoritmalari.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/algorithms/pdf/Bolum_04_Arama_Algoritmalari.pdf) · [📖 Ders notu](/files/algorithms/notlar/Bolum_04_Arama_Algoritmalari_Ders_Notu.html) · [📝 Sorular](/files/algorithms/sunumlar/Bolum_04_Arama_Algoritmalari_Calisma_Sorulari.html) · [💻 Kod (Java)](https://github.com/sercankulcu/algorithms-java/tree/main/Bolum04/src) · [▶️ Video](https://youtu.be/7Q9HD6Pqfmg)
+- 🕹️ **Simülatörler:** [Hash ve Ara Değer Arama](/files/algorithms/sunumlar/Bolum_04_Hash_Interpolation_Search.html) · [Arama Algoritmaları](/files/algorithms/sunumlar/Bolum_04_Search.html) · [Üstel Arama](/files/algorithms/sunumlar/Bolum_04_Exponential_Search.html)
 
 ---
 
@@ -83,7 +85,7 @@ Arama, bir veri kümesinde istenen öğenin yerini bulma problemidir. Bölümde 
 Çizgeler, yol ağlarından sosyal ağlara kadar düğümler ve bağlantılarla ifade edilebilen her yapıyı modellemekte kullanılır. Bölüm, çizgenin bellekte komşuluk listesi ve matrisiyle gösterimi, derinlik öncelikli (DFS) ve genişlik öncelikli (BFS) gezinme ile başlar. Ardından Tarjan ve Kosaraju algoritmalarıyla güçlü bağlantılı bileşenler, Kahn algoritması ve DFS ile topolojik sıralama ve iki parçalılık testi işlenir.
 
 - [🖼️ Sunum](/files/algorithms/sunumlar/Bolum_05_Cizge_Gezinme_Algoritmalari.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/algorithms/pdf/Bolum_05_Cizge_Gezinme_Algoritmalari.pdf) · [📖 Ders notu](/files/algorithms/notlar/Bolum_05_Cizge_Gezinme_Algoritmalari_Ders_Notu.html) · [📝 Sorular](/files/algorithms/sunumlar/Bolum_05_Cizge_Gezinme_Algoritmalari_Calisma_Sorulari.html) · [💻 Kod (Java)](https://github.com/sercankulcu/algorithms-java/tree/main/Bolum05/src) · [▶️ Video](https://youtu.be/bvgcyPasV98)
-- 🕹️ **Simülatörler:** [Çizge Gezinme Simülatörü](/files/algorithms/sunumlar/Bolum_05_Graph_Traversal.html)
+- 🕹️ **Simülatörler:** [Çizge Gezinme Simülatörü](/files/algorithms/sunumlar/Bolum_05_Graph_Traversal.html) · [Topolojik Sıralama, SCC ve Eklem Noktaları](/files/algorithms/sunumlar/Bolum_05_Graph_Structure_Algorithms.html) · [İki Parçalılık, Döngü ve Köprü](/files/algorithms/sunumlar/Bolum_05_Bipartite_Cycle_Bridge.html)
 
 ---
 
@@ -121,7 +123,7 @@ Ağ akışı, kapasiteli bir ağda kaynaktan hedefe gönderilebilecek en büyük
 Dizgi algoritmaları metin arama, veri sıkıştırma ve biyolojik dizi çözümlemesi gibi alanların temelini oluşturur. Bölümün ilk kısmında kaba kuvvet, Knuth-Morris-Pratt, Boyer-Moore ve Rabin-Karp örüntü eşleştirme algoritmaları işlenir ve karşılaştırılır. İkinci kısımda kayıpsız sıkıştırma; çalışma uzunluğu kodlaması (RLE), LZW ve LZ78 yöntemleriyle anlatılır.
 
 - [🖼️ Sunum](/files/algorithms/sunumlar/Bolum_09_Dizgi_Eslestirme_ve_Sikistirma.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/algorithms/pdf/Bolum_09_Dizgi_Eslestirme_ve_Sikistirma.pdf) · [📖 Ders notu](/files/algorithms/notlar/Bolum_09_Dizgi_Eslestirme_ve_Sikistirma_Ders_Notu.html) · [📝 Sorular](/files/algorithms/sunumlar/Bolum_09_Dizgi_Eslestirme_ve_Sikistirma_Calisma_Sorulari.html) · [💻 Kod (Java)](https://github.com/sercankulcu/algorithms-java/tree/main/Bolum09/src) · [▶️ Video](https://youtu.be/6v6WoyFZZYA)
-- 🕹️ **Simülatörler:** [Dizgi Eşleştirme Algoritmaları](/files/algorithms/sunumlar/Bolum_09_String_Matching.html)
+- 🕹️ **Simülatörler:** [Dizgi Eşleştirme Algoritmaları](/files/algorithms/sunumlar/Bolum_09_String_Matching.html) · [Önek Fonksiyonu ve Z Algoritması](/files/algorithms/sunumlar/Bolum_09_Prefix_Z_Algorithms.html) · [Dizgi Sıkıştırma Algoritmaları](/files/algorithms/sunumlar/Bolum_09_String_Compression.html)
 
 ---
 
@@ -130,6 +132,7 @@ Dizgi algoritmaları metin arama, veri sıkıştırma ve biyolojik dizi çözüm
 Bölüm, sözlüksel sıra ile LSD ve MSD basamak sıralamasıyla dizgi sıralamadan başlar. Düzenli ifadeler, sonlu durum makineleri ve örüntü eşleme otomatı, Levenshtein düzenleme uzaklığının dinamik programlamayla hesaplanması, sonek dizisi ve Burrows–Wheeler dönüşümü işlenir.
 
 - [🖼️ Sunum](/files/algorithms/sunumlar/Bolum_10_Ileri_Dizgi_Algoritmalari.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/algorithms/pdf/Bolum_10_Ileri_Dizgi_Algoritmalari.pdf) · [📖 Ders notu](/files/algorithms/notlar/Bolum_10_Ileri_Dizgi_Algoritmalari_Ders_Notu.html) · [📝 Sorular](/files/algorithms/sunumlar/Bolum_10_Ileri_Dizgi_Algoritmalari_Calisma_Sorulari.html) · [💻 Kod (Java)](https://github.com/sercankulcu/algorithms-java/tree/main/Bolum10/src) · [▶️ Video](https://youtu.be/_Ma51eOJiVo)
+- 🕹️ **Simülatörler:** [Dizgi Sıralama: LSD Basamak Sıralaması](/files/algorithms/sunumlar/Bolum_10_String_Sorting.html) · [Sonlu Durum Makinesiyle Dizgi Ayrıştırma](/files/algorithms/sunumlar/Bolum_10_String_Parsing.html) · [Dizgi Benzerliği: Levenshtein Uzaklığı](/files/algorithms/sunumlar/Bolum_10_String_Similarity.html) · [Dizgi Dönüşümü: Burrows–Wheeler Dönüşümü](/files/algorithms/sunumlar/Bolum_10_String_Transformation.html)
 
 ---
 
@@ -138,6 +141,7 @@ Bölüm, sözlüksel sıra ile LSD ve MSD basamak sıralamasıyla dizgi sıralam
 Önek ağacı (trie), dizgileri ortak öneklerini paylaşarak saklar. Bölümde trie ekleme, arama, silme ve otomatik tamamlama işlemleriyle anlatılır; joker karakterli arama ve yazım denetimi örnekleri verilir. Üçlü arama trie'si, sıkıştırılmış trie, sonek trie'si ve birçok örüntüyü tek geçişte arayan Aho–Corasick algoritması da tanıtılır.
 
 - [🖼️ Sunum](/files/algorithms/sunumlar/Bolum_11_Trie_Veri_Yapisi.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/algorithms/pdf/Bolum_11_Trie_Veri_Yapisi.pdf) · [📖 Ders notu](/files/algorithms/notlar/Bolum_11_Trie_Veri_Yapisi_Ders_Notu.html) · [📝 Sorular](/files/algorithms/sunumlar/Bolum_11_Trie_Veri_Yapisi_Calisma_Sorulari.html) · [💻 Kod (Java)](https://github.com/sercankulcu/algorithms-java/tree/main/Bolum11/src) · [▶️ Video](https://youtu.be/oEi8T28xzPg)
+- 🕹️ **Simülatörler:** [Trie ve Sonek Algoritmaları](/files/algorithms/sunumlar/Bolum_11_Trie_Suffix_Algorithms.html)
 
 ---
 
@@ -184,6 +188,7 @@ An algorithm is a method that solves a problem in a finite number of well-define
 This chapter gives the tools for measuring cost: counting steps, best, worst and average cases, space complexity, and Big O, Omega and Theta notation. We analyze loops with summation formulas, set up recurrences by unrolling and with recursion trees, and solve them with the Master Theorem on a series of sample functions. A brief look at amortized analysis closes the chapter.
 
 - [🖼️ Slides](/files/algorithms/slides/Chapter_02_Algorithm_Complexity.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/algorithms/pdf/Chapter_02_Algorithm_Complexity.pdf) · [📖 Notes](/files/algorithms/notes/Chapter_02_Algorithm_Complexity_Lecture_Notes.html) · [📝 Questions](/files/algorithms/slides/Chapter_02_Algorithm_Complexity_Study_Questions.html) · [💻 Code (Java)](https://github.com/sercankulcu/algorithms-java-en/tree/main/Chapter02/src)
+- 🕹️ **Simulators:** [Asymptotic Growth Explorer](/files/algorithms/slides/Chapter_02_Asymptotic_Growth_Explorer.html) · [Recurrences and the Master Theorem](/files/algorithms/slides/Chapter_02_Recurrence_Master_Theorem.html)
 
 ---
 
@@ -192,7 +197,7 @@ This chapter gives the tools for measuring cost: counting steps, best, worst and
 Sorting puts data into a given order and is the first step of many other algorithms. We trace the elementary methods (bubble, insertion, selection and Shell sort) and then merge sort, quicksort and heapsort step by step, analyzing each with Java code. The chapter proves the Ω(n log n) lower bound for comparison sorting, introduces linear-time methods such as counting, radix and bucket sort along with Timsort, the algorithm real libraries use, and compares all of them by stability, extra memory and complexity.
 
 - [🖼️ Slides](/files/algorithms/slides/Chapter_03_Sorting_Algorithms.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/algorithms/pdf/Chapter_03_Sorting_Algorithms.pdf) · [📖 Notes](/files/algorithms/notes/Chapter_03_Sorting_Algorithms_Lecture_Notes.html) · [📝 Questions](/files/algorithms/slides/Chapter_03_Sorting_Algorithms_Study_Questions.html) · [💻 Code (Java)](https://github.com/sercankulcu/algorithms-java-en/tree/main/Chapter03/src)
-- 🕹️ **Simulators:** [Sorting Algorithms](/files/algorithms/slides/Chapter_03_Sorting.html) · [Sorting Race](/files/algorithms/slides/Chapter_03_Sorting_Race.html)
+- 🕹️ **Simulators:** [Sorting Algorithms](/files/algorithms/slides/Chapter_03_Sorting.html) · [Sorting Race](/files/algorithms/slides/Chapter_03_Sorting_Race.html) · [Sorting Properties Lab](/files/algorithms/slides/Chapter_03_Sorting_Properties_Lab.html)
 
 ---
 
@@ -201,6 +206,7 @@ Sorting puts data into a given order and is the first step of many other algorit
 Searching is the problem of locating a wanted item in a collection of data. We cover linear search and its sentinel version, binary search on a sorted array and its reading as an implicit binary search tree, and finding the first position among duplicates. Hash functions, hash-table lookup with linear probing and with chaining, and the effect of the load factor on cost come next, followed by interpolation, jump and exponential search. The algorithms are compared by the number of probes they make on the same array, with a discussion of which one suits which situation.
 
 - [🖼️ Slides](/files/algorithms/slides/Chapter_04_Searching_Algorithms.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/algorithms/pdf/Chapter_04_Searching_Algorithms.pdf) · [📖 Notes](/files/algorithms/notes/Chapter_04_Searching_Algorithms_Lecture_Notes.html) · [📝 Questions](/files/algorithms/slides/Chapter_04_Searching_Algorithms_Study_Questions.html) · [💻 Code (Java)](https://github.com/sercankulcu/algorithms-java-en/tree/main/Chapter04/src)
+- 🕹️ **Simulators:** [Hash and Interpolation Search](/files/algorithms/slides/Chapter_04_Hash_Interpolation_Search.html) · [Search Algorithms](/files/algorithms/slides/Chapter_04_Search.html) · [Exponential Search](/files/algorithms/slides/Chapter_04_Exponential_Search.html)
 
 ---
 
@@ -211,7 +217,7 @@ Searching is the problem of locating a wanted item in a collection of data. We c
 Graphs model anything that can be described as nodes and connections, from road networks to social networks. The chapter starts with storing a graph as an adjacency list or an adjacency matrix and with depth-first (DFS) and breadth-first (BFS) traversal. It then covers strongly connected components with Tarjan's and Kosaraju's algorithms, topological sorting with Kahn's algorithm and with DFS, and testing whether a graph is bipartite.
 
 - [🖼️ Slides](/files/algorithms/slides/Chapter_05_Graph_Traversal.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/algorithms/pdf/Chapter_05_Graph_Traversal.pdf) · [📖 Notes](/files/algorithms/notes/Chapter_05_Graph_Traversal_Lecture_Notes.html) · [📝 Questions](/files/algorithms/slides/Chapter_05_Graph_Traversal_Study_Questions.html) · [💻 Code (Java)](https://github.com/sercankulcu/algorithms-java-en/tree/main/Chapter05/src)
-- 🕹️ **Simulators:** [Graph Traversal Simulator](/files/algorithms/slides/Chapter_05_Graph_Traversal_Simulator.html)
+- 🕹️ **Simulators:** [Graph Traversal Simulator](/files/algorithms/slides/Chapter_05_Graph_Traversal_Simulator.html) · [Topological Sort, SCC and Articulation Points](/files/algorithms/slides/Chapter_05_Graph_Structure_Algorithms.html) · [Bipartiteness, Cycles and Bridges](/files/algorithms/slides/Chapter_05_Bipartite_Cycle_Bridge.html)
 
 ---
 
@@ -249,7 +255,7 @@ Network flow asks for the largest flow that can be sent from a source to a sink 
 String algorithms underlie text search, data compression and the analysis of biological sequences. The first half of the chapter studies and compares the brute-force, Knuth–Morris–Pratt, Boyer–Moore and Rabin–Karp pattern-matching algorithms. The second half turns to lossless compression with run-length encoding (RLE), LZW and LZ78.
 
 - [🖼️ Slides](/files/algorithms/slides/Chapter_09_String_Matching_and_Compression.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/algorithms/pdf/Chapter_09_String_Matching_and_Compression.pdf) · [📖 Notes](/files/algorithms/notes/Chapter_09_String_Matching_and_Compression_Lecture_Notes.html) · [📝 Questions](/files/algorithms/slides/Chapter_09_String_Matching_and_Compression_Study_Questions.html) · [💻 Code (Java)](https://github.com/sercankulcu/algorithms-java-en/tree/main/Chapter09/src)
-- 🕹️ **Simulators:** [String Matching Algorithms](/files/algorithms/slides/Chapter_09_String_Matching.html)
+- 🕹️ **Simulators:** [String Matching Algorithms](/files/algorithms/slides/Chapter_09_String_Matching.html) · [Prefix Function and Z Algorithm](/files/algorithms/slides/Chapter_09_Prefix_Z_Algorithms.html) · [String Compression Algorithms](/files/algorithms/slides/Chapter_09_String_Compression.html)
 
 ---
 
@@ -258,6 +264,7 @@ String algorithms underlie text search, data compression and the analysis of bio
 The chapter opens with string sorting: lexicographic order and LSD and MSD radix sort. It goes on to regular expressions, finite state machines and pattern-matching automata, and computes the Levenshtein edit distance with dynamic programming. Suffix arrays and the Burrows–Wheeler transform complete the chapter.
 
 - [🖼️ Slides](/files/algorithms/slides/Chapter_10_Advanced_String_Algorithms.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/algorithms/pdf/Chapter_10_Advanced_String_Algorithms.pdf) · [📖 Notes](/files/algorithms/notes/Chapter_10_Advanced_String_Algorithms_Lecture_Notes.html) · [📝 Questions](/files/algorithms/slides/Chapter_10_Advanced_String_Algorithms_Study_Questions.html) · [💻 Code (Java)](https://github.com/sercankulcu/algorithms-java-en/tree/main/Chapter10/src)
+- 🕹️ **Simulators:** [String Sorting: LSD Radix Sort](/files/algorithms/slides/Chapter_10_String_Sorting.html) · [String Parsing with a Finite State Machine](/files/algorithms/slides/Chapter_10_String_Parsing.html) · [String Similarity: Levenshtein Distance](/files/algorithms/slides/Chapter_10_String_Similarity.html) · [String Transformation: Burrows–Wheeler Transform](/files/algorithms/slides/Chapter_10_String_Transformation.html)
 
 ---
 
@@ -266,6 +273,7 @@ The chapter opens with string sorting: lexicographic order and LSD and MSD radix
 A trie, or prefix tree, stores strings so that common prefixes are shared. We implement insertion, search, deletion and autocomplete, and apply tries to wildcard search and spell checking. Ternary search tries, compressed tries, suffix tries and the Aho–Corasick algorithm, which finds many patterns in a single pass over the text, round out the chapter.
 
 - [🖼️ Slides](/files/algorithms/slides/Chapter_11_Tries.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/algorithms/pdf/Chapter_11_Tries.pdf) · [📖 Notes](/files/algorithms/notes/Chapter_11_Tries_Lecture_Notes.html) · [📝 Questions](/files/algorithms/slides/Chapter_11_Tries_Study_Questions.html) · [💻 Code (Java)](https://github.com/sercankulcu/algorithms-java-en/tree/main/Chapter11/src)
+- 🕹️ **Simulators:** [Tries and Suffix Algorithms](/files/algorithms/slides/Chapter_11_Trie_Suffix_Algorithms.html)
 
 ---
 

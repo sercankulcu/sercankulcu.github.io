@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Hafta 34 — Başarım ve Bellek Düzeni"
 permalink: /files/c/Hafta_34_Basarim_ve_Bellek_Duzeni.html
-excerpt: "32. ve 33. haftalardaki ölçümleri büyük-O ile açıklanamamıştı: karmaşıklık aynıydı ama çalışma süresi birkaç kat fazlaydı. Bunun nedeni bellek hiyerarşisidir. Hiyerarşi hesaba katılınca C'de başarımı artırmak için yapılan işin çoğunun kurnazca yazılmış kodla değil, veri düzeniyle ilgili olduğu…"
+excerpt: "C ile Programlama dersi Hafta 34 ders notu: bellek hiyerarşisi ve önbellek satırları, döngü sırası ve dizilerin yapısı, optimizasyon düzeyleri."
 lang: tr
 hreflang:
   tr: /files/c/Hafta_34_Basarim_ve_Bellek_Duzeni.html
@@ -357,8 +357,8 @@ int main(void)
     double loop_secs = now() - t;
     printf("  sum 1..100000000 = %lld in %.4f s\n", total, loop_secs);
     puts("  compile at -O2 and inspect the assembly:");
-    puts("    gcc -O2 -S perf.c -o perf.s &amp;&amp; grep -A20 'sum_to:' perf.s");
-    puts("  the loop may have become a closed-form multiplication");
+    puts("    gcc -O2 -S perf.c -o perf.s &amp;&amp; grep -A20 '^sum_to' perf.s");
+    puts("  the loop may have become a single constant");
 
     return EXIT_SUCCESS;
 }</code></pre>
@@ -371,7 +371,7 @@ int main(void)
   <table>
     <thead><tr><th>Karşılaştırma</th><th>Oran</th><th>Neden</th></tr></thead>
     <tbody>
-      <tr><td>Sütun öncelikli ve satır öncelikli</td><td>4–10×</td><td>Erişim başına sekiz yerine bir önbellek satırı kullanılır</td></tr>
+      <tr><td>Sütun öncelikli ve satır öncelikli</td><td>4–10×</td><td>Sekiz erişimde bir yerine her erişimde yeni bir önbellek satırı gerekir</td></tr>
       <tr><td>Yapı dizisi ve sütunlar</td><td>2–4×</td><td>Kayıtlar 48 bayttır; her 48 baytın 40'ı boşa gider</td></tr>
       <tr><td><code>-O0</code> ve <code>-O2</code></td><td>3–10×</td><td>Satır içi açma ve vektörleştirme yoktur, değişkenlerin hepsi bellekte tutulur</td></tr>
     </tbody>
@@ -381,17 +381,17 @@ int main(void)
 
 <pre><code>perf stat -e cache-misses,cache-references,instructions,cycles ./perf</code></pre>
 
-  <p>Sütun öncelikli aşama hemen hemen aynı sayıda komut çalıştırır, ama önbellek ıskalama oranı satır öncelikli aşamadakinden bir büyüklük mertebesi yüksektir. Farkı bu açıklar ve bunu iki sayıdan görmek mümkündür.</p>
+  <p><code>perf stat</code> çalıştırmanın tamamını sayar, aşamaları ayırmaz. İki aşamayı karşılaştırmak için <code>main</code> içindeki öteki çağrılar yorum satırı yapılır, program derlenir ve her aşama tek başına ölçülür. O zaman sütun öncelikli aşamanın hemen hemen aynı sayıda komut çalıştırdığı, ama önbellek ıskalama oranının satır öncelikli aşamadakinden çok daha yüksek olduğu görülür. Farkı bu açıklar.</p>
 
   <h3>Assembly koduna bakmak</h3>
 
 <pre><code>gcc -O2 -S perf.c -o perf.s
-sed -n '/^sum_to:/,/ret/p' perf.s</code></pre>
+sed -n '/^sum_to/,/ret/p' perf.s      # GCC may name it sum_to.constprop.0</code></pre>
 
-  <p>GCC, sürümüne göre bu toplamayı tanıyıp kapalı biçim olan <code>n(n+1)/2</code>'yi üretebilir. Bu durumda yüz milyon yineleme yerine üç komut çalışır. Karşılaştırma için <code>-O0</code> çıktısına da bakılmalıdır:</p>
+  <p>Tek çağrı 100000000 değerini verdiği için derleyici toplamı bu argüman için hesaplayıp bir sabit döndürebilir. Bu durumda yüz milyon yineleme yerine iki komut çalışır. Karşılaştırma için <code>-O0</code> çıktısına da bakılmalıdır:</p>
 
 <pre><code>gcc -O0 -S perf.c -o perf0.s
-sed -n '/^sum_to:/,/ret/p' perf0.s      # a literal loop, everything in memory</code></pre>
+sed -n '/^sum_to/,/ret/p' perf0.s      # a literal loop, everything in memory</code></pre>
 
   <p>Ardından iki derlemenin de süresi ölçülmelidir. <code>-O0</code> ile yapılan bir kıyas ölçümünde bu dönüşümlerin hiçbiri yer almaz.</p>
 
@@ -400,7 +400,7 @@ sed -n '/^sum_to:/,/ret/p' perf0.s      # a literal loop, everything in memory</
 <pre><code>perf record -g ./perf
 perf report --stdio | head -20</code></pre>
 
-  <p>Rapor fonksiyonları aldıkları örnek payına göre sıralar. Optimize edilecek olan en üstteki girdidir; altındakilerin etkisi çok küçüktür. Bunun dayanağı Amdahl yasasıdır. Çalışma süresinin yüzde 5'ini alan bir fonksiyonu iki kat hızlandırmak programı yüzde 2,5 iyileştirir. Aynı çaba sürenin yüzde 60'ını alan bir fonksiyona harcanırsa kazanç on iki kat büyük olur.</p>
+  <p>Rapor fonksiyonları aldıkları örnek payına göre sıralar. <code>-O2</code> ile bu programın küçük static fonksiyonları <code>main</code> içine açılır; onları adlarıyla görmek için bu deneyde program <code>-O2 -g -fno-inline</code> ile derlenmelidir. Optimize edilecek olan en üstteki girdidir; altındakilerin etkisi çok küçüktür. Bunun dayanağı Amdahl yasasıdır. Çalışma süresinin yüzde 5'ini alan bir fonksiyonu iki kat hızlandırmak programı yüzde 2,5 iyileştirir. Aynı çaba sürenin yüzde 60'ını alan bir fonksiyona harcanırsa kazanç on iki kat büyük olur.</p>
 
   <h3>Optimizasyona ne zaman son verilmeli</h3>
 

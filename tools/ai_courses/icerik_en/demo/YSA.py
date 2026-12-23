@@ -95,6 +95,6 @@ DEMO = {
   sifirla();
   ciz();
 ''',
-    'not': ('Nobody wrote the rule: after each mistake the neuron nudged its weights toward the error. A single neuron can only draw '
+    'not': ('Nobody wrote the rule: after each mistake the neuron nudged its weights to reduce the error. A single neuron can only draw '
             'a <b>linear</b> boundary; data that cannot be separated that way needs a multilayer network.'),
 }

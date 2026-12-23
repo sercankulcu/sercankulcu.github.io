@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Week 29: Building Programs and Libraries"
 permalink: /files/c/slides/Week_29_Building_and_Libraries.html
-excerpt: "Programming with C, Week 29 slides: Makefiles and CMake, warning profiles, static libraries with ar and shared libraries, linking order, and inspecting symbols with nm and objdump."
+excerpt: "Programming with C, Week 29 slides: Makefiles and CMake, warning profiles, static libraries with ar and shared libraries, linking order."
 lang: en
 hreflang:
   tr: /files/c/sunumlar/Hafta_29_Program_ve_Kutuphane_Derleme.html
@@ -121,7 +121,7 @@ course:
 &lt;TAB&gt;command</pre>
           <ul>
             <li>A rule has a <strong>target</strong>, the <strong>prerequisites</strong> it depends on, and the <strong>commands</strong> (the recipe) that rebuild it.</li>
-            <li>Make rebuilds a target <strong>only when a prerequisite is newer</strong> than the target.</li>
+            <li>Make rebuilds a target <strong>only when it does not exist or a prerequisite is newer</strong> than the target.</li>
             <li>The recipe line must begin with a literal <strong>tab</strong>.</li>
           </ul>
 <pre class="c29-con">Makefile:4: *** missing separator. Stop.</pre>
@@ -277,8 +277,8 @@ target_link_libraries(app PRIVATE intarray)
 
 option(ENABLE_ASAN "Build with AddressSanitizer" OFF)
 if(ENABLE_ASAN)
-    target_compile_options(app PRIVATE -fsanitize=address,undefined)
-    target_link_options(app    PRIVATE -fsanitize=address,undefined)
+    target_compile_options(intarray PUBLIC -fsanitize=address,undefined)
+    target_link_options(intarray PUBLIC -fsanitize=address,undefined)
 endif()</pre>
             <div>
               <p class="ds-deck__small">CMake does not build directly. One configuration produces Makefiles on Linux, Ninja builds, or Visual Studio projects on Windows.</p>
@@ -318,8 +318,8 @@ gcc main.c -L. -lintarray -o app         <span class="cm"># -L where, -l which</
 ./app                                    <span class="cm"># no runtime dependency</span></pre>
           <ul class="c29-gap">
             <li><code>ar</code> packs object files into one archive. The linker copies in only the members you <strong>actually use</strong>.</li>
-            <li><code>-lintarray</code> means “find <code>libintarray.a</code> or <code>libintarray.so</code>”: the <code>lib</code> prefix and the extension are added for you. <code>-L.</code> adds the current directory to the search path.</li>
-            <li>The executable is <strong>self-contained</strong>: the <code>.a</code> file is no longer needed to run it.</li>
+            <li><code>-lintarray</code> means “find <code>libintarray.a</code> or <code>libintarray.so</code>”: the <code>lib</code> prefix and the extension are added for you. If both files are there, the shared library is taken. <code>-L.</code> adds the current directory to the search path.</li>
+            <li>The library's code is now inside the executable: the <code>.a</code> file is no longer needed to run it. The C library itself is still a shared library unless you link with <code>-static</code>.</li>
           </ul>
         </section>
 
@@ -344,7 +344,7 @@ gcc -shared intarray.o -o libintarray.so
 gcc main.c -L. -lintarray -o app
 LD_LIBRARY_PATH=. ./app                  <span class="cm"># must be findable at run time</span></pre>
           <div class="ds-deck__grid ds-deck__grid--2 c29-gap">
-            <div class="ds-deck__card"><strong><code>-fPIC</code></strong>Position-independent code. A shared library can be loaded at <b>any address</b>, so it must not contain absolute addresses. Omit it and the link fails with a relocation error.</div>
+            <div class="ds-deck__card"><strong><code>-fPIC</code></strong>Position-independent code. A shared library can be loaded at <b>any address</b>, so it must not contain absolute addresses. Omit it and the link usually fails with a relocation error.</div>
             <div class="ds-deck__card"><strong><code>LD_LIBRARY_PATH</code></strong>The loader searches standard directories, not the one you built in. This is a development convenience; week 45 covers installing properly and embedding a search path.</div>
           </div>
         </section>
@@ -428,7 +428,7 @@ gcc main.c -lintarray -o app     <span class="cm"># works</span></pre>
               </tbody>
             </table>
           </div>
-          <p class="ds-deck__foot">The <code>nm</code> output is the one in the lecture notes (GNU binutils on Linux, x86-64); the addresses depend on the compiler and options.</p>
+          <p class="ds-deck__foot">The <code>nm</code> output is the one in the lecture notes, shortened: the full list also has the other <code>intarray_*</code> functions and <code>U free</code> (GNU binutils on Linux, x86-64); the addresses depend on the compiler and options.</p>
         </section>
 
         <section class="ds-deck__slide" data-title="More Inspection Tools" data-section="Linking Order">
@@ -498,7 +498,8 @@ touch intarray.h &amp;&amp; make</pre>
         <section class="ds-deck__slide" data-title="Reproduce the Linking-Order Failure" data-section="Worked Example">
           <p class="ds-deck__kicker">Worked Example · Experiment</p>
           <h2>Reproduce the Linking-Order Failure</h2>
-<pre class="c29-big">gcc -std=c17 main.c -L. -lintarray -o ok
+<pre class="c29-big">rm -f libintarray.so     # otherwise -lintarray would pick the shared library
+gcc -std=c17 main.c -L. -lintarray -o ok
 gcc -std=c17 -L. -lintarray main.c -o broken</pre>
           <p class="c29-lbl c29-gap">Second command, GNU ld</p>
 <pre class="c29-con">/usr/bin/ld: /tmp/ccXXXX.o: in function `main':
@@ -508,7 +509,7 @@ collect2: <span class="c29-e">error</span>: ld returned 1 exit status</pre>
             <li>Identical inputs, different order, different outcome. A linker message has no line or column: it names a symbol.</li>
             <li>Confirm the library does contain the symbol: <code>nm libintarray.a | grep intarray_create</code> shows it as <code>T</code>.</li>
           </ul>
-          <p class="ds-deck__foot">Message from the lecture notes (GCC with GNU ld on Linux). LLD, the linker behind Clang and <code>zig cc</code>, does not depend on the order and links both commands.</p>
+          <p class="ds-deck__foot">Message from the lecture notes (GCC with GNU ld on Linux). LLD, the linker used by <code>zig cc</code> (and by Clang when <code>-fuse-ld=lld</code> is given), does not depend on the order here and links both commands.</p>
         </section>
 
         <section class="ds-deck__slide" data-title="Inspect the Symbol Table" data-section="Worked Example">
@@ -520,7 +521,7 @@ nm -D libintarray.so | grep ' T '</pre>
           <div class="ds-deck__grid ds-deck__grid--3 c29-gap">
             <div class="ds-deck__card c29-c"><span class="ds-deck__tag">1</span><strong>Every <code>intarray_*</code> is <code>T</code></strong>The public interface is exported.</div>
             <div class="ds-deck__card c29-c"><span class="ds-deck__tag">2</span><strong><code>grow</code> is <code>t</code></strong>Local, because it is <code>static</code>.</div>
-            <div class="ds-deck__card c29-c"><span class="ds-deck__tag">3</span><strong><code>main.o</code> lists <code>U</code></strong>Exactly the <code>intarray_*</code> functions it calls: the set the linker must satisfy.</div>
+            <div class="ds-deck__card c29-c"><span class="ds-deck__tag">3</span><strong><code>main.o</code> lists <code>U</code></strong>The <code>intarray_*</code> functions it calls, which the library must supply, and C library functions such as <code>printf</code>.</div>
           </div>
           <div class="ds-deck__callout">Remove <code>static</code> from <code>grow</code>, rebuild and run <code>nm</code> again: it becomes <code>T</code>, exported from the library, and now collides with any other translation unit that defines a function called <code>grow</code>.</div>
         </section>
@@ -532,11 +533,11 @@ nm -D libintarray.so | grep ' T '</pre>
 make clean &amp;&amp; make debug   &amp;&amp; ls -l app &amp;&amp; mv app app_debug
 make clean &amp;&amp; make asan    &amp;&amp; ls -l app</pre>
           <div class="ds-deck__grid ds-deck__grid--3 c29-gap">
-            <div class="ds-deck__card c29-c"><span class="ds-deck__tag">release</span><strong>Smallest</strong><code>-O2 -DNDEBUG</code>: assertions compiled out.</div>
+            <div class="ds-deck__card c29-c"><span class="ds-deck__tag">release</span><strong>No assertions</strong><code>-O2 -DNDEBUG</code>: assertions compiled out. All three files also hold debug information, so compare code size with <code>size</code>, not <code>ls -l</code>.</div>
             <div class="ds-deck__card c29-c"><span class="ds-deck__tag">debug</span><strong>Unoptimized</strong><code>-O0 -DDEBUG</code>. All three carry symbols, because <code>CFLAGS</code> already has <code>-g</code>.</div>
             <div class="ds-deck__card c29-c"><span class="ds-deck__tag">asan</span><strong>Several times larger</strong>Because of the sanitizer instrumentation.</div>
           </div>
-          <p class="ds-deck__foot">With all three as named targets, switching costs one word. That is what makes running the instrumented build routine rather than exceptional.</p>
+          <p class="ds-deck__foot">With all three as named targets, switching costs one word after <code>make clean</code>. The clean is needed because Make compares times, not flags: without it, objects built with the old flags are reused. That is what makes running the instrumented build routine rather than exceptional.</p>
         </section>
 
         <!-- ============ COMMON MISTAKES ============ -->
@@ -549,7 +550,7 @@ make clean &amp;&amp; make asan    &amp;&amp; ls -l app</pre>
               <tr><td>Spaces instead of a tab in a recipe</td><td><code>missing separator</code></td><td>Use a real tab.</td></tr>
               <tr><td>No header dependency tracking</td><td>Stale objects; inconsistent binary</td><td><code>-MMD -MP</code> plus <code>-include $(DEPS)</code>.</td></tr>
               <tr><td>Library before the objects that use it</td><td><code>undefined reference</code></td><td>Libraries last.</td></tr>
-              <tr><td>Shared library without <code>-fPIC</code></td><td>Relocation error at link time</td><td>Compile position-independent.</td></tr>
+              <tr><td>Shared library without <code>-fPIC</code></td><td>Usually a relocation error at link time</td><td>Compile position-independent.</td></tr>
               <tr><td>Running a shared build without the path</td><td><code>cannot open shared object file</code></td><td><code>LD_LIBRARY_PATH</code>, or install it (week 45).</td></tr>
               <tr><td>No <code>.PHONY</code></td><td>A file named <code>clean</code> stops the target working</td><td>Declare phony targets.</td></tr>
               <tr><td>Recursive <code>=</code> where <code>:=</code> was meant</td><td>Re-evaluated on each use; slow and surprising</td><td>Prefer <code>:=</code>.</td></tr>

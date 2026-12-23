@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Week 49 — Embedded C and Cross-Compilation"
 permalink: /files/c/Week_49_Embedded_C_and_Cross_Compilation.html
-excerpt: "Microcontroller architecture, cross-compilers and target triples, freestanding versus hosted, startup code and the reset vector, and running a bare-metal image under QEMU."
+excerpt: "Programming with C, Week 49 lecture notes: microcontrollers, cross-compilers and target triples, freestanding versus hosted, the path from reset to main."
 lang: en
 hreflang:
   tr: /files/c/Hafta_49_Gomulu_C_ve_Capraz_Derleme.html
@@ -82,7 +82,7 @@ course:
 
   <h3>Harvard versus von Neumann</h3>
 
-  <p>A desktop keeps code and data in one address space. Many microcontrollers separate them (an AVR has distinct flash and RAM address spaces); even a Cortex-M, which keeps one address space, puts flash at <code>0x08000000</code> and RAM at <code>0x20000000</code> — which is why a <code>const</code> table can stay in flash and cost no RAM, and why a string literal is addressed differently from a buffer.</p>
+  <p>A desktop keeps code and data in one address space. Many microcontrollers separate them (an AVR has distinct flash and RAM address spaces); even a Cortex-M, which keeps one address space, puts flash and RAM at different addresses (<code>0x08000000</code> and <code>0x20000000</code> on an STM32) — which is why a <code>const</code> table can stay in flash and cost no RAM, and why a string literal is addressed differently from a buffer.</p>
 </section>
 
 <section>
@@ -128,7 +128,7 @@ arm-none-eabi-gcc --version</code></pre>
 
   <p>Note what <em>is</em> guaranteed: the language itself, the fixed-width types, and the limits. Everything week 37 taught about <code>&lt;stdint.h&gt;</code> applies directly, and it matters more here because <code>int</code> may genuinely be 16 bits on a small part.</p>
 
-  <p>In practice a toolchain like <code>arm-none-eabi</code> ships newlib, which provides a subset — including a <code>printf</code> that will link but calls <code>_write</code>, which you must supply. That is why a first embedded <code>printf</code> so often links cleanly and produces nothing.</p>
+  <p>In practice a toolchain like <code>arm-none-eabi</code> ships newlib, which provides a subset — including a <code>printf</code> that calls <code>_write</code>, which you must supply. Without it the link fails, unless <code>--specs=nosys.specs</code> adds an empty stub. That is why a first embedded <code>printf</code> so often links cleanly and produces nothing.</p>
 </section>
 
 <section>
@@ -263,12 +263,13 @@ void (* const vector_table[])(void) = {
 #define UART_FR   (*(volatile uint32_t *)(UART0_BASE + 0x018))
 #define UART_FR_TXFF (1u &lt;&lt; 5)          /* transmit FIFO full */
 
-/* Initialized: lives in .data, copied from flash by the startup code. */
-static uint32_t boot_marker = 0xDEADBEEF;
+/* Initialized: lives in .data, copied from flash by the startup code.
+   volatile, or the optimizer folds the value into the code. */
+static volatile uint32_t boot_marker = 0xDEADBEEF;
 
 /* Zero-initialized: lives in .bss, cleared by the startup code. */
 static uint32_t counter;
-static uint8_t  buffer[256];
+static volatile uint8_t buffer[256];
 
 static void uart_putc(char c)
 {
@@ -343,6 +344,7 @@ int main(void)
 
 <pre><code>arm-none-eabi-gcc -mcpu=cortex-m3 -mthumb \
     -ffreestanding -nostdlib -O2 -Wall -Wextra -g \
+    -fno-tree-loop-distribute-patterns \
     -T firmware.ld -o firmware.elf startup.c main.c -lgcc
 
 arm-none-eabi-objcopy -O binary firmware.elf firmware.bin
@@ -361,7 +363,7 @@ superloop starts; Ctrl-A X to quit QEMU
 tick 1
 tick 2</code></pre>
 
-  <p>Quit with Ctrl-A then X.</p>
+  <p>Quit with Ctrl-A then X. The flag <code>-fno-tree-loop-distribute-patterns</code> is needed because GCC at <code>-O2</code> may replace the two startup loops with calls to <code>memcpy</code> and <code>memset</code>, and with <code>-nostdlib</code> nothing provides them.</p>
 
   <h3>Four things the output proves</h3>
 
@@ -377,9 +379,9 @@ tick 2</code></pre>
 
 <pre><code>arm-none-eabi-size firmware.elf</code></pre>
 <pre><code>   text    data     bss     dec     hex filename
-   1284       4     264    1552     610 firmware.elf</code></pre>
+   1284       4     260    1548     60c firmware.elf</code></pre>
 
-  <p>1284 bytes of code and constants in flash, 4 bytes of initialized data, 264 bytes of zeroed data. Compare with the same program built for the host: a hosted <code>hello world</code> links megabytes of C library. Here the entire image is smaller than this paragraph's HTML.</p>
+  <p>1284 bytes of code and constants in flash, 4 bytes of initialized data, 260 bytes of zeroed data. Compare with the same program built for the host: a hosted <code>hello world</code> links megabytes of C library. Here the entire image is about 1.3 KB.</p>
 
 <pre><code>arm-none-eabi-objdump -h firmware.elf          # section addresses
 arm-none-eabi-objdump -d firmware.elf | head -30
@@ -429,7 +431,7 @@ gdb-multiarch firmware.elf
 
   <details>
     <summary>What does the <code>none</code> in <code>arm-none-eabi-gcc</code> mean?</summary>
-    <p>It is the vendor or operating-system field of the target triple, and <code>none</code> means bare metal — there is no operating system. That is what selects a freestanding environment: no process loader, no system calls, and no guarantee of the hosted standard library.</p>
+    <p>It is the vendor or operating-system field of the target triple, and <code>none</code> means bare metal — there is no operating system. So there is no process loader and there are no system calls. The name alone does not switch the compiler to the freestanding mode; <code>-ffreestanding</code> does.</p>
   </details>
 
   <details>
@@ -449,7 +451,7 @@ gdb-multiarch firmware.elf
 
   <details>
     <summary>Why is a wild pointer more dangerous on a microcontroller than on a desktop?</summary>
-    <p>Because there is usually no memory management unit, so there is no invalid address to fault on. The write lands on another variable, on the stack, or on a peripheral register, and execution continues. What is an immediate segmentation fault on a desktop becomes silent corruption with a symptom somewhere else entirely.</p>
+    <p>Because there is usually no memory management unit, so the processor faults only on an address with nothing behind it, not on memory that belongs to something else. The write lands on another variable, on the stack, or on a peripheral register, and execution continues. What is an immediate segmentation fault on a desktop becomes silent corruption with a symptom somewhere else entirely.</p>
   </details>
 </section>
 

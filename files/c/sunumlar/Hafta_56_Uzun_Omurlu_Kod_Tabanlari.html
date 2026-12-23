@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Hafta 56: Uzun Ömürlü C Kod Tabanlarının Bakımı"
 permalink: /files/c/sunumlar/Hafta_56_Uzun_Omurlu_Kod_Tabanlari.html
-excerpt: "C ile Programlama dersi Hafta 56 sunumu: eski C kodunu okumak, karakterizasyon testleri, güvenle yeniden düzenleme, standart ve derleyici geçişi, teknik borç ve dersin sonu."
+excerpt: "C ile Programlama dersi Hafta 56 sunumu: eski C kodunu okumak, karakterizasyon testleri, güvenle yeniden düzenleme, standart ve derleyici geçişi."
 lang: tr
 hreflang:
   tr: /files/c/sunumlar/Hafta_56_Uzun_Omurlu_Kod_Tabanlari.html
@@ -207,7 +207,7 @@ CHECK(legacy_parse("  42  ")  == 42);
 CHECK(legacy_parse("42abc")   == 42);     <span class="cm">/* questionable, but current */</span>
 CHECK(legacy_parse("abc")     == 0);      <span class="cm">/* indistinguishable from "0" */</span>
 CHECK(legacy_parse("")        == 0);
-CHECK(legacy_parse("99999999999") == -1); <span class="cm">/* whatever it actually returns */</span></pre>
+CHECK(legacy_parse("2147483647") == 2147483647); <span class="cm">/* beyond INT_MAX atoi is undefined */</span></pre>
           <ul class="ds-deck__small c56-gap">
             <li>2. adımda yanlış bir davranış çıkarsa <b>hemen düzeltilmez</b>. Mevcut davranış sabitlenir, yeniden düzenleme tamamlanır, hata sonradan ayrı bir değişiklikle düzeltilir (43. haftadaki asgari değişiklik ilkesi).</li>
             <li>İkisi birlikte yapılırsa başarısız olan bir test, hangi değişikliğin neden olduğunu göstermez.</li>
@@ -241,7 +241,7 @@ CHECK(legacy_parse("99999999999") == -1); <span class="cm">/* whatever it actual
           <p class="ds-deck__small">Saf bir fonksiyonda derlenmiş çıktı, değişiklikten önce ve sonra karşılaştırılır:</p>
 <pre>gcc -O2 -S old.c -o old.s
 gcc -O2 -S new.c -o new.s
-diff old.s new.s        <span class="cm"># identical means the behavior cannot have changed</span></pre>
+diff old.s new.s      # only the .file line may differ</pre>
           <div class="ds-deck__grid ds-deck__grid--2 c56-gap">
             <div class="ds-deck__card c56-c"><strong><span class="c56-ok">Uygun olduğu yerler</span></strong>Yeniden adlandırma, sabit çıkarma, <code>const</code> ekleme, K&amp;R tanımını prototipe çevirme.</div>
             <div class="ds-deck__card c56-c"><strong><span class="c56-no">Geçerli olmadığı yer</span></strong>Bir fonksiyon çıkarmak. Bu bir sorun değildir: o adımı testler korur.</div>
@@ -429,7 +429,7 @@ gcc -fanalyzer …                              <span class="cm"># week 35's sta
     <span class="kw">return</span> 0;
 }</pre>
             <ul class="ds-deck__small">
-              <li>Her dala ulaşmak için seçilmiş dokuz girdi: boşluklar, <code>'='</code> yok, boş ad, değer yok, sayı olmayan değer, taşma, boş satır.</li>
+              <li>Her dala ulaşmak için seçilmiş dokuz girdi: boşluklar, <code>'='</code> yok, boş ad, değer yok, sayı olmayan değer, en büyük <code>int</code>, boş satır.</li>
               <li>Program sonuçları yargılamaz; onları <b>C kaynağı olarak</b> yazar: sınamalar kendiliğinden oluşur.</li>
             </ul>
           </div>
@@ -438,7 +438,8 @@ gcc -fanalyzer …                              <span class="cm"># week 35's sta
         <section class="ds-deck__slide" data-title="1. Adım: Sabitlenen Davranış" data-section="Çözümlü Örnek">
           <p class="ds-deck__kicker">Çözümlü Örnek · 1. adım</p>
           <h2>1. Adım: Sabitlenen Davranış</h2>
-<pre class="c56-sm">gcc -w -o characterize characterize.c legacy.c &amp;&amp; ./characterize &gt; pinned.h</pre>
+<pre class="c56-sm">gcc -std=c89 -w -c legacy.c        # implicit int is an error in newer standards
+gcc -w -o characterize characterize.c legacy.o &amp;&amp; ./characterize &gt; pinned.h</pre>
           <p class="c56-lbl c56-gap">pinned.h</p>
 <pre class="c56-con">CHECK_PARSE("timeout = 30", 1, "timeout", 30);
 CHECK_PARSE("  name = 42  ", 1, "name", 42);
@@ -558,7 +559,7 @@ parse_record() returned 0 for 'x = abc', indistinguishable from
 Updates the two pinned tests that encoded the old behavior, and the
 three call sites that relied on it. Closes <span class="cm">#412."</span></pre>
           <ul class="ds-deck__small c56-gap">
-            <li>İlk commit'in davranışı koruduğu kanıtlanabilir; hızlıca incelenir.</li>
+            <li>İlk commit testlerle sabitlenen hiçbir davranışı değiştirmez; hızlıca incelenir. Eskiden tamponu taşıran, 256 karakter ve daha uzun satırlar artık reddedilir.</li>
             <li>İkincisi tek bir şeyi değiştirir, etkilenen çağıranları adlandırır ve gerekirse tek başına geri alınabilir.</li>
           </ul>
         </section>
@@ -568,7 +569,8 @@ three call sites that relied on it. Closes <span class="cm">#412."</span></pre>
           <h2>Bir Adımın Hiçbir Şeyi Değiştirmediğini Kanıtlamak</h2>
 <pre>gcc -O2 -S before.c -o before.s
 gcc -O2 -S after.c  -o after.s
-diff before.s after.s &amp;&amp; echo "identical machine code"</pre>
+diff &lt;(grep -v '\.file' before.s) &lt;(grep -v '\.file' after.s) \
+    &amp;&amp; echo "identical machine code"      # bash</pre>
           <ul class="ds-deck__small c56-gap">
             <li>1. adımda, yani K&amp;R tanımı prototipe dönüştürüldüğünde, assembly tipik olarak aynı kalır.</li>
             <li>Burada denendi: <code>before.c</code> = <code>legacy.c</code>; <code>after.c</code>'de <code>int parse_record(char *line, char *out_name, int *out_value)</code> var.</li>
@@ -585,7 +587,7 @@ diff before.s after.s &amp;&amp; echo "identical machine code"</pre>
           <p class="ds-deck__kicker">Çözümlü Örnek · Sonra standardı taşıyın</p>
           <h2>Sonra Standardı Taşımak</h2>
 <pre class="c56-sm">for std in c89 c99 c11 c17 c23; do
-    printf "%-5s " $std
+    rm -f /tmp/t; printf "%-5s " $std
     gcc -std=$std -Wall -Wextra -o /tmp/t test_parser.c parser.c 2&gt;&amp;1 \
         | head -1 || true
     /tmp/t &gt;/dev/null &amp;&amp; echo "pass" || echo "FAIL"

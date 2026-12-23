@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Week 51: Interrupts and Real-Time Behavior — Study Questions"
 permalink: /files/c/slides/Week_51_Interrupts_and_Real_Time_Behavior_Study_Questions.html
-excerpt: "Programming with C, Week 51 study questions (Interrupts and Real-Time Behavior): multiple-choice, output and classic questions with answers. Every output question was compiled and run."
+excerpt: "Programming with C, Week 51 study questions: what the processor does on an interrupt, the vector table, priority and latency, sharing data with an ISR."
 lang: en
 hreflang:
   tr: /files/c/sunumlar/Hafta_51_Kesmeler_ve_Gercek_Zaman_Calisma_Sorulari.html
@@ -211,7 +211,7 @@ push 14: refused
         <section class="ds-deck__slide" data-title="Question 4: A Hang With No Crash" data-section="Week 51">
           <p class="ds-deck__kicker">Multiple Choice · Week 51: Interrupts and Real-Time Behavior</p>
           <h2>Question 4: A Hang With No Crash</h2>
-          <div class="dsq-mc"><p class="dsq-q">After the UART receive interrupt is enabled, the device freezes the moment the first byte arrives. A watchpoint shows <code>isr_entries</code> climbing by millions per second, and <code>main</code> never runs again. What is the most likely cause?</p><div class="dsq-opts"><button type="button" class="dsq-opt"><b>A)</b><span>The ring buffer is full, so the handler drops every new byte.</span></button><button type="button" class="dsq-opt"><b>B)</b><span>The vector table entry for the UART interrupt is still zero.</span></button><button type="button" class="dsq-opt" data-ok><b>C)</b><span>The handler returns without clearing the source in <code>ICR</code>.</span></button><button type="button" class="dsq-opt"><b>D)</b><span>The handler lacks the <code>__attribute__((interrupt))</code> marker.</span></button></div><p class="dsq-why">C: the peripheral keeps its request asserted until the event is acknowledged, so the handler returns and is entered again at once, forever. Write the clear bit (<code>UART0-&gt;ICR = ICR_RXIC;</code>) before returning. A full buffer drops bytes, but the loop still runs. A zero vector entry jumps to address 0 and hard-faults, so the handler would never be entered. Cortex-M handlers are ordinary C functions and need no attribute.</p></div>
+          <div class="dsq-mc"><p class="dsq-q">After the UART receive interrupt is enabled, the device freezes the moment the first byte arrives. A watchpoint shows <code>isr_entries</code> climbing by millions per second, and <code>main</code> never runs again. What is the most likely cause?</p><div class="dsq-opts"><button type="button" class="dsq-opt"><b>A)</b><span>The ring buffer is full, so the handler drops every new byte.</span></button><button type="button" class="dsq-opt"><b>B)</b><span>The vector table entry for the UART interrupt is still zero.</span></button><button type="button" class="dsq-opt" data-ok><b>C)</b>The handler returns without reading <code>DR</code> or writing <code>ICR</code>.</button><button type="button" class="dsq-opt"><b>D)</b><span>The handler lacks the <code>__attribute__((interrupt))</code> marker.</span></button></div><p class="dsq-why">C: the peripheral keeps its request asserted until the event is acknowledged, so the handler returns and is entered again at once, forever. On this UART, reading the byte clears the receive request, and so does writing the clear bit (<code>UART0-&gt;ICR = ICR_RXIC;</code>). A full buffer drops bytes, but the loop still runs. A zero vector entry jumps to address 0 and hard-faults, so the handler would never be entered. Cortex-M handlers are ordinary C functions and need no attribute.</p></div>
         </section>
         <section class="ds-deck__slide" data-title="Question 5: Turning Interrupts Back On" data-section="Week 51">
           <p class="ds-deck__kicker">Multiple Choice · Week 51: Interrupts and Real-Time Behavior</p>
@@ -312,7 +312,7 @@ FFFFFFE0 00000005 sub=1 add=0</pre><p>Unsigned subtraction is defined modulo 2<s
             </div>
             <details class="ds-deck__answers">
               <summary>Show answer</summary>
-<p>The processor first finishes the instruction it is executing (1 to 30 cycles; a division or a multi-register move takes longest). The hardware then stacks eight registers, fetches the handler address from the vector table and branches to it, about 12 cycles. The handler is an ordinary C function; the hardware restores the registers when it returns.</p><p>Two more delays can come before that. If a handler of higher or equal priority is running, the new one waits until it finishes. If the code has disabled interrupts in a critical section, every interrupt waits until the section ends.</p><p>Hardware entry is fixed, and finishing the instruction is bounded. The waits for other handlers and for critical sections are unbounded unless the programmer keeps them short. Real-time design is about the worst case, not the average, so handlers do the minimum (read the byte, set a flag, enqueue the work) and critical sections are a handful of instructions.</p>
+<p>The processor first finishes the instruction it is executing, usually within a few cycles; a Cortex-M3 interrupts a division or a multi-register move and restarts or resumes it later. The hardware then stacks eight registers, fetches the handler address from the vector table and branches to it, about 12 cycles. The handler is an ordinary C function; the hardware restores the registers when it returns.</p><p>Two more delays can come before that. If a handler of higher or equal priority is running, the new one waits until it finishes. If the code has disabled interrupts in a critical section, every interrupt waits until the section ends.</p><p>Hardware entry is fixed, and finishing the instruction is bounded. The waits for other handlers and for critical sections are unbounded unless the programmer keeps them short. Real-time design is about the worst case, not the average, so handlers do the minimum (read the byte, set a flag, enqueue the work) and critical sections are a handful of instructions.</p>
             </details>
           </div>
         </section>
@@ -334,8 +334,9 @@ FFFFFFE0 00000005 sub=1 add=0</pre><p>Unsigned subtraction is defined modulo 2<s
             </div>
             <details class="ds-deck__answers">
               <summary>Show answer</summary>
-<p>(1) It never acknowledges the interrupt, so it re-enters forever. (2) <code>printf</code> is not safe in a handler: it is not reentrant, and over a UART it takes milliseconds, the same rule as for signal handlers. (3) Handling the command inside the handler makes it long and delays every other interrupt. (4) <code>line[n++]</code> has no bound, so a long burst overflows the array. In addition, a command split across two interrupts would be handled in pieces.</p><p>The handler should only move bytes into a single-producer, single-consumer ring buffer, count what it drops, and acknowledge:</p><pre>void uart0_handler(void)
+<p>(1) It never acknowledges the interrupt. Emptying the FIFO happens to clear this UART's receive request, but with most other sources the handler would re-enter forever. (2) <code>printf</code> is not safe in a handler: it is not reentrant, and over a UART it takes milliseconds, the same rule as for signal handlers. (3) Handling the command inside the handler makes it long and delays every other interrupt. (4) <code>line[n++]</code> has no bound, so a long burst overflows the array. In addition, a command split across two interrupts would be handled in pieces.</p><p>The handler should only move bytes into a single-producer, single-consumer ring buffer, count what it drops, and acknowledge before it starts to read:</p><pre>void uart0_handler(void)
 {
+    UART0-&gt;ICR = ICR_RXIC;             /* acknowledge first */
     while ((UART0-&gt;FR &amp; FR_RXFE) == 0) {
         uint8_t byte = (uint8_t)(UART0-&gt;DR &amp; 0xFFu);
         uint8_t next = (uint8_t)((rx_head + 1u) % RX_SIZE);
@@ -346,7 +347,6 @@ FFFFFFE0 00000005 sub=1 add=0</pre><p>Unsigned subtraction is defined modulo 2<s
             rx_head = next;               /* publish after the data */
         }
     }
-    UART0-&gt;ICR = ICR_RXIC;                /* acknowledge */
 }</pre><p>The main loop pops bytes with <code>rx_get</code>, collects them into a line with a bounds check, and calls <code>handle_command</code> when a newline arrives.</p>
             </details>
           </div>

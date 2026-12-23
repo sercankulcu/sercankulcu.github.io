@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 ICERIK = dict(
-    excerpt=('Guide to AI and Data Courses, Chapter 3 slides: Machine Learning — supervised and unsupervised learning, '
-             'models and loss, generalization, evaluation, history and neighboring courses.'),
+    excerpt='Chapter 3 slides, Machine Learning: supervised and unsupervised learning, models and loss, generalization, evaluation, history and neighboring courses.',
     gundem=['Types of learning', 'Model and loss', 'Generalization', 'Evaluation', 'Core algorithms', 'Neighboring courses'],
     tanim=('Machine learning studies algorithms that <b>learn from examples</b> without being explicitly programmed and '
            'generalize what they learn to new examples. In Mitchell\'s definition, a program learns if its performance on '

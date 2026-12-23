@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 ICERIK = dict(
-    excerpt=('Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 37: GPU Programlama ve Paralel Hesaplama dersinin tanıtımı; '
-             'iş parçacığı modeli, bellek hiyerarşisi, paralel desenler, hızlanma, kısa tarihçe, komşu dersler ve ayrışma noktaları.'),
+    excerpt='Bölüm 37 sunumu, GPU Programlama ve Paralel Hesaplama: iş parçacığı modeli, bellek hiyerarşisi, paralel desenler, hızlanma, tarihçe ve komşu dersler.',
     gundem=['CPU ve GPU', 'İş parçacığı modeli', 'Bellek hiyerarşisi', 'Paralel desenler', 'Başarım ölçümü', 'Komşu dersler'],
     tanim=('GPU programlama, aynı işlemi binlerce veri öğesine aynı anda uygulayan <b>veri paralel</b> hesaplamayı '
            'inceler. Ders CUDA gibi bir model üzerinden iş parçacıklarını düzenlemeyi, bellek hiyerarşisini verimli '

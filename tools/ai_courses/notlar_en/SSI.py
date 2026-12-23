@@ -1,8 +1,6 @@
 # -*- coding: utf-8 -*-
 NOT = dict(
-    excerpt=('Guide to AI and Data Courses, Chapter 16 lecture notes: the question, history and core concepts of Digital '
-             'Signal Processing; sampling and aliasing, convolution and filters, the discrete Fourier transform and the '
-             'FFT; worked examples, overlaps and differences with neighboring courses.'),
+    excerpt='Chapter 16 lecture notes, Digital Signal Processing: sampling and aliasing, convolution and filters, the discrete Fourier transform and the FFT.',
     lead=('A phone microphone turns sound into thousands of numbers every second, and an ECG band records each heartbeat '
           'as a sequence of numbers too. Those numbers carry hum, vibration and noise along with the signal, and getting '
           'rid of them requires no learning at all, only exact rules. Digital signal processing is the course that '
@@ -84,8 +82,8 @@ NOT = dict(
              'signal seems not to be there at all.</p>'),
         ]),
         dict(baslik='Convolution and filters', govde=[
-            'A system is <em>linear</em> and <em>time-invariant</em> (LTI) if adding inputs adds the corresponding '
-            'outputs, and shifting the input in time shifts the output by the same amount. Such a system is fully '
+            'A system is <em>linear</em> and <em>time-invariant</em> (LTI) if adding or scaling inputs adds or '
+            'scales the corresponding outputs, and shifting the input in time shifts the output by the same amount. Such a system is fully '
             'described by a single sequence, its response to one unit impulse, <span class="m">h[n]</span>. Because any '
             'input can be written as a sum of scaled and shifted impulses, the output is the <strong>convolution</strong> '
             'of the input with <span class="m">h</span>.',

@@ -1,8 +1,6 @@
 # -*- coding: utf-8 -*-
 NOT = dict(
-    excerpt=('Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 7 ders notu: Pekiştirmeli Öğrenme dersinin sorusu, tarihçesi ve '
-             'temel kavramları; ödül, getiri ve politika, Bellman denklemi ve değer yinelemesi, Q-öğrenme ve keşif; '
-             'çözümlü örnekler, komşu derslerle örtüşme ve ayrışma.'),
+    excerpt='Bölüm 7 ders notu, Pekiştirmeli Öğrenme: ödül, getiri ve politika, Bellman denklemi ve değer yinelemesi, Q-öğrenme ve keşif, çözümlü örnekler.',
     lead=('Bir çocuğa bisiklet sürmeyi anlatan bir kural listesi yazmak neredeyse imkânsızdır; çocuk düşe kalka dener ve '
           'dengenin nasıl kurulduğunu kendisi bulur. Elinde yalnızca "düştün" ya da "ilerledin" gibi gecikmeli geri '
           'bildirimler vardır. Pekiştirmeli öğrenme bu öğrenme biçiminin dersidir: bir etmen çevreyle etkileşir, yalnız '
@@ -12,7 +10,7 @@ NOT = dict(
         ('Etkileşim döngüsü', 'Bir problemi etmen, çevre, durum, eylem ve ödül cinsinden kurmak; pekiştirmeli öğrenmeyi '
                               'denetimli öğrenmeden ayırmak.'),
         ('Getiri', 'Bir ödül dizisinin indirimli getirisini hesaplamak ve indirim çarpanının davranışa etkisini açıklamak.'),
-        ('Değer yinelemesi', 'Küçük bir Markov karar sürecinde Bellman iyileştirme denklemini elle birkaç tur uygulayıp en '
+        ('Değer yinelemesi', 'Küçük bir Markov karar sürecinde Bellman en iyilik denklemini elle birkaç tur uygulayıp en '
                              'iyi politikayı okumak.'),
         ('Q-öğrenme ve keşif', 'Bir Q-öğrenme güncellemesini hesaplamak; ε-açgözlü seçimi ve keşif ile sömürü dengesini '
                                'açıklamak.'),
@@ -81,7 +79,7 @@ NOT = dict(
             'başlayıp bir politikayı izlerken beklenen getiri. En iyi politikanın değerine <em>en iyi değer</em> '
             '<span class="m">V*</span> denir. Özyineli yazış (<span class="m">G = r + γ G\'</span>) en iyi değerler için '
             'aşağıdaki denkleme varır; Bellman bu fikri 1957\'de ortaya koymuştur.',
-            ('tanim', 'Bellman iyileştirme denklemi (deterministik dünya)', '<span class="m">V*(s) = max<sub>a</sub> '
+            ('tanim', 'Bellman en iyilik denklemi (deterministik dünya)', '<span class="m">V*(s) = max<sub>a</sub> '
              '[ r(s, a) + γ · V*(s\') ]</span>; burada <span class="m">s\'</span>, <span class="m">s</span> durumunda '
              '<span class="m">a</span> eyleminden sonra gelinen durumdur. Hedef durumun değeri 0 sayılır.'),
             'Denklemin sağ yanı bilinmeyen <span class="m">V*</span> değerlerini içerir; bu yüzden tek seferde çözmek '
@@ -129,7 +127,7 @@ NOT = dict(
             ('tanim', 'Q-öğrenme güncellemesi', '<span class="m">Q(s, a) ← Q(s, a) + α · [ r + γ · max<sub>a\'</sub> '
              'Q(s\', a\') − Q(s, a) ]</span>. Köşeli parantezin içi <em>zamansal fark (TD) hatasıdır</em>: '
              '"hedef" (<span class="m">r + γ max Q(s\', ·)</span>) ile eski tahmin arasındaki fark. '
-             '<span class="m">α</span> öğrenme oranıdır.'),
+             '<span class="m">α</span> öğrenme hızıdır.'),
             'Bu, gradyan inişine benzer: tahmin, hedefe doğru küçük bir adımla çekilir. Hedefin kendisi de '
             'bir tahmin içerir (bir sonraki durumun Q değeri); bu yüzden yönteme "tahmini tahminle düzeltme" '
             'denir (Sutton\'ın 1988\'deki zamansal fark fikri).',
@@ -166,7 +164,7 @@ NOT = dict(
             'sinir ağı kullanılır (derin Q-ağı; ortak zemin için '
             '<a href="Bolum_05_Derin_Ogrenme.html">Derin Öğrenme</a>).',
             ('hata', '<p>Q-öğrenmenin tek bir geçişten sonra doğru değeri bulacağını sanmak, ya da keşfi tümüyle '
-             'kapatmak. Yukarıdaki güncellemede Q 0\'dan 1,3\'e çıktı, hedefe 8 uzaktaydı. Ayrıca öğrenme '
+             'kapatmak. Yukarıdaki güncellemede Q 0\'dan 1,3\'e çıktı, oysa doğru değer 8\'di. Ayrıca öğrenme '
              'bittikten sonra da eğitimdeki ε ile değerlendirme yapmak başarımı olduğundan düşük gösterir; '
              'değerlendirmede genellikle ε = 0 ya da çok küçük bir değer kullanılır.</p>'),
         ]),
@@ -176,7 +174,7 @@ NOT = dict(
         'gelebilir.',
         'Amaç anlık ödül değil indirimli getiridir: <span class="m">G = r<sub>1</sub> + γ r<sub>2</sub> + '
         'γ<sup>2</sup> r<sub>3</sub> + …</span>; politika, durumdan eyleme giden kuraldır.',
-        'Değer fonksiyonu beklenen getiridir; Bellman iyileştirme denklemi <span class="m">V*(s) = max<sub>a</sub> '
+        'Değer fonksiyonu beklenen getiridir; Bellman en iyilik denklemi <span class="m">V*(s) = max<sub>a</sub> '
         '[r + γ V*(s\')]</span> ve değer yinelemesi, model biliniyorsa en iyi politikayı bulur.',
         'Model bilinmiyorsa Q-öğrenme <span class="m">Q ← Q + α(r + γ max Q\' − Q)</span> güncellemesiyle deneyimden '
         'öğrenir; parantezin içi zamansal fark hatasıdır.',

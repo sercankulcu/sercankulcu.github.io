@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 ICERIK = dict(
-    excerpt=('Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 38: Siber Güvenlikte Yapay Zekâ dersinin tanıtımı; saldırı tespiti, '
-             'zararlı yazılım, dengesiz veri, düşmanca saldırılar, kısa tarihçe, komşu dersler, örtüşme ve ayrışma noktaları.'),
+    excerpt='Bölüm 38 sunumu, Siber Güvenlikte Yapay Zekâ: saldırı tespiti, zararlı yazılım, dengesiz veri, düşmanca saldırılar, tarihçe ve komşu dersler.',
     gundem=['Saldırı tespiti', 'Zararlı yazılım', 'Dengesiz veri', 'Düşmanca saldırılar', 'YZ\'nin güvenliği', 'Komşu dersler'],
     tanim=('Siber güvenlikte yapay zekâ iki soruyu birlikte sorar: makine öğrenmesi saldırıları, zararlı yazılımları ve '
            'oltalamayı nasıl yakalar; YZ sistemlerinin kendisi nasıl kandırılır? Alanı ayıran şey <b>düşmanca ortamdır</b>: '
@@ -92,7 +91,7 @@ ICERIK = dict(
     ],
     riskler=[
         ('Çift kullanım', 'Tespit için öğrenilen teknikler, tespiti atlatan zararlı yazılım ya da ikna edici oltalama e-postası üretmekte de kullanılır.'),
-        ('İzinsiz test', 'Başkasının ağını ya da sistemini izinsiz taramak suçtur; deneyler yalnız yalıtılmış laboratuvarda ve yazılı izinle yapılır.'),
+        ('İzinsiz test', 'Başkasının ağını ya da sistemini izinsiz taramak suç sayılabilir; deneyler yalnız yalıtılmış laboratuvarda ve yazılı izinle yapılır.'),
         ('Çalışanların gözetlenmesi', 'İç tehdit tespiti çalışanların e-posta ve davranışlarını izler; orantılılık ve KVKK sınırları gözetilmelidir.'),
         ('Otomatik müdahale', 'Modelin kararıyla bağlantıyı ya da hesabı kendiliğinden kesmek, yanlış alarmda meşru kullanıcıları ve işi durdurur.'),
     ],

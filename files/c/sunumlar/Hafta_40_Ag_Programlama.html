@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Hafta 40: Soketlerle Ağ Programlama"
 permalink: /files/c/sunumlar/Hafta_40_Ag_Programlama.html
-excerpt: "C ile Programlama dersi Hafta 40 sunumu: istemci ve sunucu çağrı dizileri, getaddrinfo, bayt sırası, ileti çerçeveleme, kısmi aktarımlar, zaman aşımları ve fork eden bir satır sunucusu."
+excerpt: "C ile Programlama dersi Hafta 40 sunumu: istemci ve sunucu çağrı dizileri, getaddrinfo, bayt sırası, ileti çerçeveleme, kısmi aktarımlar."
 lang: tr
 hreflang:
   tr: /files/c/sunumlar/Hafta_40_Ag_Programlama.html
@@ -167,11 +167,13 @@ hints.ai_socktype = SOCK_STREAM;    <span class="cm">/* TCP */</span>
     <span class="kw">return</span> -1;
 }
 
+<span class="kw">int</span> fd = -1;
 <span class="kw">for</span> (<span class="kw">struct</span> addrinfo *ai = list; ai != NULL; ai = ai-&gt;ai_next) {
-    <span class="kw">int</span> fd = socket(ai-&gt;ai_family, ai-&gt;ai_socktype, ai-&gt;ai_protocol);
+    fd = socket(ai-&gt;ai_family, ai-&gt;ai_socktype, ai-&gt;ai_protocol);
     <span class="kw">if</span> (fd &lt; 0) <span class="kw">continue</span>;
     <span class="kw">if</span> (connect(fd, ai-&gt;ai_addr, ai-&gt;ai_addrlen) == 0) <span class="kw">break</span>;   <span class="cm">/* success */</span>
     close(fd);
+    fd = -1;
 }
 freeaddrinfo(list);                  <span class="cm">/* the list is allocated */</span></pre>
           <p class="ds-deck__foot"><code>struct sockaddr_in</code> elle doldurulmaz: <code>getaddrinfo</code> ana makineyi ve hizmeti çözer, IPv4 ile IPv6'yı aynı biçimde ele alır ve hazır yapılar döndürür. Başlıklar: <code>&lt;sys/socket.h&gt;</code>, <code>&lt;netdb.h&gt;</code>.</p>
@@ -210,7 +212,7 @@ listen(listener, 16);                        <span class="cm">/* backlog */</spa
     close(conn);
 }</pre>
             <ul class="ds-deck__small c40-gap">
-              <li><code>SO_REUSEADDR</code> uygulamada <strong>zorunludur</strong>. Sunucu çıktıktan sonra çekirdek adresi iki dakikaya kadar <code>TIME_WAIT</code> durumunda tutar; ikinci çalıştırmada <code>bind</code> “Address already in use” hatası verir.</li>
+              <li><code>SO_REUSEADDR</code> uygulamada <strong>zorunludur</strong>. Bir bağlantıyı önce sunucu kapattıysa çekirdek, sunucu çıktıktan sonra da adresi bir süre (Linux'ta 60 saniye) <code>TIME_WAIT</code> durumunda tutar; ikinci çalıştırmada <code>bind</code> “Address already in use” hatası verir.</li>
               <li><strong>Backlog</strong>: <code>accept</code>'i bekleyen tamamlanmış bağlantıların kuyruğu. Kuyruk dolunca yeni bağlantılar, sisteme göre, bekletilir ya da reddedilir.</li>
               <li><code>accept</code> her bağlantı için <strong>yeni</strong> bir tanımlayıcı döndürür; işi biten bağlantı kapatılır, dinleyen soket açık kalır.</li>
             </ul>
@@ -280,7 +282,7 @@ listen(listener, 16);                        <span class="cm">/* backlog */</spa
               <tr><td><code>recv</code> 0 döndürür</td><td>Karşı uç bağlantıyı düzenli biçimde kapattı; okuma tamamlandı</td></tr>
               <tr><td><code>ECONNRESET</code></td><td>Karşı uç aniden ortadan kayboldu</td></tr>
               <tr><td><code>EPIPE</code> + <code>SIGPIPE</code></td><td>Kapalı bir bağlantıya yazıldı</td></tr>
-              <tr><td><code>ETIMEDOUT</code></td><td>Sınır içinde yanıt gelmedi</td></tr>
+              <tr><td><code>ETIMEDOUT</code></td><td>TCP vazgeçti: karşı uç yanıt vermedi</td></tr>
               <tr><td><code>EINTR</code></td><td>Bir sinyal geldi; yeniden denenir</td></tr>
             </tbody>
           </table>
@@ -384,7 +386,7 @@ freeaddrinfo(list);</pre>
 }</pre>
             <ul class="ds-deck__small c40-gap c40-cols">
               <li>Her süreç <strong>kullanmadığı tanımlayıcıyı kapatır</strong>: çocuk dinleyen soketi, ebeveyn bağlantıyı. 39. haftadaki boru kuralının aynısı.</li>
-              <li><code>accept</code>'in <code>EINTR</code> ile dönmesi olağandır: bir çocuk bitince <code>SIGCHLD</code> gelir.</li>
+              <li><code>accept</code>'in <code>EINTR</code> ile dönmesi olağandır: Ctrl-C onu keser ve döngü <code>stop</code> bayrağını görür. <code>SIGCHLD</code> sonrasında ise <code>SA_RESTART</code> sayesinde kendiliğinden yeniden başlar.</li>
               <li>Çocuk <code>_exit</code> ile çıkar; ebeveynin tamponları iki kez boşaltılmaz.</li>
               <li>Ctrl-C <code>stop</code> bayrağını koyar; döngü biter ve sunucu <code>stopped</code> yazar.</li>
             </ul>
@@ -573,9 +575,9 @@ head -c 1000000 /dev/zero | tr '\0' 'x' | ./echoclient localhost 8080</pre>
           <p class="ds-deck__kicker">Çözümlü Örnek</p>
           <h2>Sunucuyu Ayakta Tutan Üç Önlem</h2>
           <div class="ds-deck__grid ds-deck__grid--3">
-            <div class="ds-deck__card"><span class="ds-deck__tag">1</span><strong><code>SIGPIPE</code> yok sayılır</strong><code>signal(SIGPIPE, SIG_IGN)</code> kaldırılıp sunucu yanıt verirken <code>nc</code> istemcisi öldürülürse sunucu süreci sonlanır.</div>
+            <div class="ds-deck__card"><span class="ds-deck__tag">1</span><strong><code>SIGPIPE</code> yok sayılır</strong><code>signal(SIGPIPE, SIG_IGN)</code> ve <code>MSG_NOSIGNAL</code> kaldırılıp sunucu yanıt verirken <code>nc</code> istemcisi öldürülürse ona hizmet eden çocuk süreç sonlanır. <code>fork</code> kullanmayan bir sunucuda sunucunun kendisi sonlanırdı.</div>
             <div class="ds-deck__card"><span class="ds-deck__tag">2</span><strong><code>SIGCHLD</code> toplanır</strong>İşleyici kaldırılıp bir döngüde yüz bağlantı açılırsa <code>ps -el | grep defunct</code> hepsini hâlâ listeler.</div>
-            <div class="ds-deck__card"><span class="ds-deck__tag">3</span><strong><code>SO_REUSEADDR</code></strong>Satır kaldırılıp sunucu durdurulur ve hemen yeniden başlatılırsa iki dakikaya kadar <code>bind: Address already in use</code> alınır.</div>
+            <div class="ds-deck__card"><span class="ds-deck__tag">3</span><strong><code>SO_REUSEADDR</code></strong>Satır kaldırılıp bir oturum <code>quit</code> ile bitirilir (bağlantıyı önce sunucu kapatır), sunucu durdurulup hemen yeniden başlatılırsa Linux'ta yaklaşık bir dakika <code>bind: Address already in use</code> alınır.</div>
           </div>
           <p class="c40-lbl c40-gap">Baytları izlemek</p>
 <pre class="c40-sm">sudo tcpdump -i lo -A 'port 8080'</pre>
@@ -686,7 +688,7 @@ handle_line(line);             <span class="cm">/* assumes one whole line */</sp
             <ol>
               <li>TCP kayıt değil, bayt akışı teslim eder. Birkaç <code>send</code> tek <code>recv</code>'de, tek <code>send</code> birçok parçada gelebilir; uygulama bir ayraç, uzunluk öneki ya da sabit boyut koymalı ve tam ileti oluşana dek biriktirmelidir.</li>
               <li>0: karşı uç düzenli biçimde kapattı, normaldir. Negatif: hata; nedeni <code>errno</code>'da (<code>ECONNRESET</code>, zaman aşımında <code>EAGAIN</code>, yeniden denenecek <code>EINTR</code>).</li>
-              <li>Kapanan bağlantının adresi iki dakikaya kadar <code>TIME_WAIT</code>'te kalır ve bu sürede <code>bind</code> başarısız olur. Seçenek yeniden bağlanmaya izin verir.</li>
+              <li>Bağlantıyı önce kapatan tarafta adres bir süre (Linux'ta 60 saniye) <code>TIME_WAIT</code>'te kalır ve bu sürede <code>bind</code> başarısız olur. Seçenek yeniden bağlanmaya izin verir.</li>
               <li>Kapalı bağlantıya yazmak <code>SIGPIPE</code> üretir; varsayılan eylem süreci sonlandırmaktır. Sinyal yok sayılır ya da <code>MSG_NOSIGNAL</code> verilir; hata <code>EPIPE</code> olarak gelir.</li>
             </ol>
           </details>

@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Week 56 — Maintaining Long-Lived C Codebases"
 permalink: /files/c/Week_56_Maintaining_Long_Lived_Codebases.html
-excerpt: "Reading and modernizing K&R-era code, characterization tests before refactoring, incremental change without altering behavior, migrating standards and compilers, and managing technical debt."
+excerpt: "Programming with C, Week 56 lecture notes: reading old C, characterization tests, refactoring safely, migrating standards and compilers, technical debt."
 lang: en
 hreflang:
   tr: /files/c/Hafta_56_Uzun_Omurlu_Kod_Tabanlari.html
@@ -124,7 +124,7 @@ CHECK(legacy_parse("  42  ")  == 42);
 CHECK(legacy_parse("42abc")   == 42);     /* questionable, but current */
 CHECK(legacy_parse("abc")     == 0);      /* indistinguishable from "0" */
 CHECK(legacy_parse("")        == 0);
-CHECK(legacy_parse("99999999999") == -1); /* whatever it actually returns */</code></pre>
+CHECK(legacy_parse("2147483647") == 2147483647); /* beyond INT_MAX atoi is undefined */</code></pre>
 
   <p>Coverage tells you when you have enough. Run the tests under <code>--coverage</code> from week 35 and add cases until the function is covered; uncovered branches are behavior your tests cannot protect.</p>
 </section>
@@ -152,7 +152,7 @@ CHECK(legacy_parse("99999999999") == -1); /* whatever it actually returns */</co
 
 <pre><code>gcc -O2 -S old.c -o old.s
 gcc -O2 -S new.c -o new.s
-diff old.s new.s        # identical means the behavior cannot have changed</code></pre>
+diff old.s new.s      # only the .file line may differ</code></pre>
 
   <p>When the assembly is unchanged, the refactoring is provably behavior-preserving — a stronger guarantee than any test suite. It works for renaming, extracting constants, and adding <code>const</code>; it will not survive extracting a function, and that is fine.</p>
 </section>
@@ -278,7 +278,8 @@ int main(void)
     return 0;
 }</code></pre>
 
-<pre><code>gcc -w -o characterize characterize.c legacy.c &amp;&amp; ./characterize &gt; pinned.h</code></pre>
+<pre>gcc -std=c89 -w -c legacy.c        # implicit int is an error in newer standards
+gcc -w -o characterize characterize.c legacy.o &amp;&amp; ./characterize &gt; pinned.h</pre>
 
 <pre><code>CHECK_PARSE("timeout = 30", 1, "timeout", 30);
 CHECK_PARSE("  name = 42  ", 1, "name", 42);
@@ -372,7 +373,8 @@ long v;
 
 /* Parse "name=value" out of line. Writes at most name_size bytes to out_name
    (always terminated) and the number to out_value. Returns false and leaves
-   the outputs untouched if the line does not parse. */
+   the outputs untouched if the line does not parse. If the name does not
+   fit, returns false and out_name holds the truncated name. */
 bool parse_record(const char *line, char *out_name, size_t name_size,
                   int *out_value);
 
@@ -501,26 +503,27 @@ parse_record() returned 0 for 'x = abc', indistinguishable from
 Updates the two pinned tests that encoded the old behavior, and the
 three call sites that relied on it. Closes #412."</code></pre>
 
-  <p>Two commits. The first is provably behavior-preserving and can be reviewed quickly; the second changes exactly one thing, names the affected callers, and can be reverted alone if it turns out something depended on the old behavior.</p>
+  <p>Two commits. The first changes no behavior that the tests pin, so it can be reviewed quickly (lines of 256 characters or more, which used to overflow the buffer, are now refused); the second changes exactly one thing, names the affected callers, and can be reverted alone if it turns out something depended on the old behavior.</p>
 
   <h3>Prove a step changed nothing</h3>
 
 <pre><code>gcc -O2 -S before.c -o before.s
 gcc -O2 -S after.c  -o after.s
-diff before.s after.s &amp;&amp; echo "identical machine code"</code></pre>
+diff &lt;(grep -v '\.file' before.s) &lt;(grep -v '\.file' after.s) \
+    &amp;&amp; echo "identical machine code"      # bash</code></pre>
 
   <p>For step 1 — converting the K&amp;R definition to a prototype — the assembly is typically identical, which is a stronger statement than the tests can make.</p>
 
   <h3>Then migrate the standard</h3>
 
 <pre><code>for std in c89 c99 c11 c17 c23; do
-    printf "%-5s " $std
+    rm -f /tmp/t; printf "%-5s " $std
     gcc -std=$std -Wall -Wextra -o /tmp/t test_parser.c parser.c 2&gt;&amp;1 \
         | head -1 || true
     /tmp/t &gt;/dev/null &amp;&amp; echo "pass" || echo "FAIL"
 done</code></pre>
 
-  <p>The original fails at C99 — implicit <code>int</code> is gone — and at C23 even more thoroughly, when K&amp;R definitions go too. The refactored version passes at every level, which is the practical measure of having modernized it.</p>
+  <p>The original fails at C99, where implicit <code>int</code> is gone (Clang and GCC 14 or later report an error, older GCC only a warning), and at C23 even more thoroughly, when K&amp;R definitions go too. The refactored version passes at every level, which is the practical measure of having modernized it.</p>
 </section>
 
 <section>

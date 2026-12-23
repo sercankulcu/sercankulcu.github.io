@@ -1,8 +1,6 @@
 # -*- coding: utf-8 -*-
 NOT = dict(
-    excerpt=('Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 16 ders notu: Sayısal Sinyal İşleme dersinin sorusu, tarihçesi ve '
-             'temel kavramları; örnekleme ve örtüşme, evrişim ve süzgeç, ayrık Fourier dönüşümü ve FFT; çözümlü örnekler, '
-             'komşu derslerle örtüşme ve ayrışma.'),
+    excerpt='Bölüm 16 ders notu, Sayısal Sinyal İşleme: örnekleme ve örtüşme, evrişim ve süzgeç, ayrık Fourier dönüşümü ve FFT, çözümlü örnekler.',
     lead=('Bir telefonun mikrofonu sesi saniyede binlerce sayıya çevirir; bir EKG bandı kalp atışını yine sayı dizisi '
           'olarak kaydeder. Bu sayıların arasında uğultu, titreşim ve gürültü vardır ve onları ayıklamak için bir şey '
           'öğrenmemiz gerekmez: kesin kurallar yeter. Sayısal sinyal işleme, sayı dizisi hâline gelmiş sinyalin nasıl '
@@ -78,8 +76,8 @@ NOT = dict(
              'ile örneklenirse bütün örnekler sıfır çıkar: sinyal hiç yokmuş gibi görünür.</p>'),
         ]),
         dict(baslik='Evrişim ve süzgeç', govde=[
-            'Bir sistemin <em>doğrusal</em> ve <em>zamanla değişmeyen</em> (DZD) olması şu demektir: girdileri toplarsak '
-            'çıktılar da toplanır, girdiyi kaydırırsak çıktı aynı miktarda kayar. Böyle bir sistem tek bir diziyle tamamen '
+            'Bir sistemin <em>doğrusal</em> ve <em>zamanla değişmeyen</em> (DZD) olması şu demektir: girdileri toplar ya da '
+            'ölçeklersek çıktılar da toplanır ya da ölçeklenir, girdiyi kaydırırsak çıktı aynı miktarda kayar. Böyle bir sistem tek bir diziyle tamamen '
             'belirlenir: tek bir birim darbeye verdiği yanıt <span class="m">h[n]</span>. Her girdi, ölçeklenmiş ve '
             'kaydırılmış darbelerin toplamı olduğundan çıktı, girdinin <span class="m">h</span> ile '
             '<strong>evrişimidir</strong>.',

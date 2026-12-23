@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 ICERIK = dict(
-    excerpt=('Guide to AI and Data Courses, Chapter 19 slides: Speech Recognition and Audio Processing — spectrograms, '
-             'MFCC, acoustic and language models, speaker recognition, related courses.'),
+    excerpt='Chapter 19 slides, Speech Recognition and Audio Processing: spectrograms, MFCC, acoustic and language models, speaker recognition, history and neighboring courses.',
     gundem=['Digitizing sound', 'Spectrogram and MFCC', 'Acoustic model', 'Language model', 'Speakers and events', 'Related courses'],
     tanim=('Speech recognition and audio processing study how to analyze the sound wave from a microphone and extract words, '
            'the speaker\'s identity or events in the environment. Sound is first converted to time-frequency features; '
@@ -73,7 +72,7 @@ ICERIK = dict(
         'Decoding with Viterbi and beam search',
         'N-gram and neural language models',
         'Deep acoustic models',
-        'End-to-end recognition: CTC, attention, transducers',
+        'End-to-end recognition: CTC, attention, RNN-T',
         'Evaluation: word error rate',
         'Speaker recognition and verification',
         'Noise robustness and speech enhancement',

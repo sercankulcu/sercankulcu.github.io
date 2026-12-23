@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Week 24 — The Standard Library Toolbox"
 permalink: /files/c/Week_24_Standard_Library_Toolbox.html
-excerpt: "math.h and linking with -lm, time.h and measuring elapsed time, pseudo-random numbers and their limits, what the library does not provide, and how to read the standard itself."
+excerpt: "Programming with C, Week 24 lecture notes: the headers of the standard library, math.h and -lm, calendar time and clocks."
 lang: en
 hreflang:
   tr: /files/c/Hafta_24_Standart_Kutuphane.html
@@ -110,10 +110,10 @@ if (errno == EDOM) {
 }
 if (isnan(r)) { … }</code></pre>
 
-  <p>Mathematics functions report failure through the return value, <code>NaN</code> or infinity, and the standard also names two error codes: <code>EDOM</code> (bad input) and <code>ERANGE</code> (result out of range). Whether <code>errno</code> is actually set depends on the library: it is set only when <code>math_errhandling &amp; MATH_ERRNO</code> is non-zero. glibc on Linux sets it; the Microsoft C library on Windows does not, so there <code>sqrt(-1.0)</code> returns <code>NaN</code> and leaves <code>errno</code> at 0. Week 7's <code>isnan</code> and <code>isinf</code> work everywhere and are usually the more convenient test.</p>
+  <p>Mathematics functions report failure through the return value, <code>NaN</code> or infinity, and the standard also names two error codes: <code>EDOM</code> (bad input) and <code>ERANGE</code> (result out of range). Whether <code>errno</code> is actually set depends on the library: it is set only when <code>math_errhandling &amp; MATH_ERRNO</code> is non-zero. glibc on Linux and the Microsoft C library on Windows set it; some other toolchains, such as Clang with mingw-w64, do not, so there <code>sqrt(-1.0)</code> returns <code>NaN</code> and leaves <code>errno</code> at 0. Week 7's <code>isnan</code> and <code>isinf</code> work everywhere and are usually the more convenient test.</p>
 
   <div class="c-wk-trap">
-    <p><strong><code>pow</code> is not for small integer powers.</strong> <code>pow(x, 2)</code> is a general-purpose call using logarithms; <code>x * x</code> is one instruction and exact. Worse, <code>pow</code> can return 7.999999999 for <code>pow(2, 3)</code> on some implementations, so <code>(int)pow(2, 3)</code> may be 7 — truncation of a value just below 8. Use multiplication for small powers, and <code>lround</code> if you must convert.</p>
+    <p><strong><code>pow</code> is not for small integer powers.</strong> <code>pow(x, 2)</code> is a general-purpose call using logarithms; <code>x * x</code> is one instruction, correctly rounded for <code>double</code> and exact for integers that do not overflow. Worse, <code>pow</code> can return 7.999999999 for <code>pow(2, 3)</code> on some implementations, so <code>(int)pow(2, 3)</code> may be 7 — truncation of a value just below 8. Use multiplication for small powers, and <code>lround</code> if you must convert.</p>
   </div>
 </section>
 
@@ -140,7 +140,7 @@ strftime(buffer, sizeof buffer, "%Y-%m-%d %H:%M:%S", local);</code></pre>
 do_work();
 double cpu_seconds = (double)(clock() - start) / CLOCKS_PER_SEC;</code></pre>
 
-  <p><code>clock</code> measures <em>processor</em> time consumed by your program, not wall-clock time. A program that sleeps for ten seconds uses almost no CPU time. For wall-clock duration use <code>time</code> for second resolution, or the POSIX <code>clock_gettime(CLOCK_MONOTONIC, …)</code> for nanoseconds.</p>
+  <p><code>clock</code> measures <em>processor</em> time consumed by your program, not wall-clock time. A program that sleeps for ten seconds uses almost no CPU time. Microsoft's library on Windows is an exception: its <code>clock</code> returns elapsed wall-clock time. For wall-clock duration use <code>time</code> for second resolution, or the POSIX <code>clock_gettime(CLOCK_MONOTONIC, …)</code> for nanoseconds.</p>
 
   <table>
     <thead><tr><th>Measuring</th><th>Use</th></tr></thead>
@@ -170,7 +170,7 @@ int r = rand();                  /* 0 .. RAND_MAX */</code></pre>
 
   <p><strong><code>rand() % n</code> is biased.</strong> If <code>RAND_MAX + 1</code> is not a multiple of <code>n</code>, the lower values occur slightly more often. For a die roll with a large <code>RAND_MAX</code> the bias is negligible; for a large <code>n</code> it is not. The unbiased method rejects the uneven tail:</p>
 
-<pre><code>int uniform(int n)                /* 0 .. n-1, no bias */
+<pre><code>int uniform(int n) /* 0 .. n-1, no bias; needs 1 &lt;= n &lt;= RAND_MAX */
 {
     int limit = RAND_MAX - (RAND_MAX % n);
     int value;
@@ -213,7 +213,7 @@ man -k random       # search by keyword</code></pre>
 
   <p><strong>cppreference</strong> distinguishes what each standard version guarantees, which matters when you target C17 but read about a C23 feature.</p>
 
-  <p><strong>The standard itself</strong> is the final authority. Drafts are freely available from the WG14 site linked in the course resources; N3220 is the current C23 working draft. It is dense but surprisingly navigable: section 7 is the library, and each function has a short Description, Returns, and sometimes a Recommended practice.</p>
+  <p><strong>The standard itself</strong> is the final authority. Drafts are freely available from the WG14 site linked in the course resources; N3220 is the free draft closest to the published C23 standard, ISO/IEC 9899:2024. It is dense but surprisingly navigable: section 7 is the library, and each function has a short Description, Returns, and sometimes a Recommended practice.</p>
 
   <div class="c-wk-note">
     <p><strong>When to reach for the standard.</strong> When a question is about what is <em>guaranteed</em> rather than what happens to work. "Is <code>char</code> signed?" — the standard says implementation-defined. "Does <code>free(NULL)</code> work?" — the standard says yes, explicitly. Testing your own compiler answers neither question, because it tells you about one implementation. Weeks 36 and 37 depend heavily on this distinction.</p>
@@ -233,7 +233,8 @@ man -k random       # search by keyword</code></pre>
 #define SAMPLES 100000
 #define BUCKETS 10
 
-/* Unbiased 0..n-1, by rejecting the uneven tail of the range. */
+/* Unbiased 0..n-1, by rejecting the uneven tail of the range.
+   Needs 1 &lt;= n &lt;= RAND_MAX. */
 static int uniform(int n)
 {
     int limit = RAND_MAX - (RAND_MAX % n);
@@ -331,7 +332,7 @@ int main(void)
     printf("  busy loop: %.4f CPU seconds, %.0f wall seconds (sum %.0f)\n",
            busy_cpu, busy_wall, waste);
     puts("  for a CPU-bound loop these agree; for a sleeping or blocked");
-    puts("  program clock() would report almost nothing");
+    puts("  program clock() would report almost nothing (except on Windows)");
 
     /* --- math.h traps --- */
     puts("\n== math.h details ==");
@@ -381,7 +382,7 @@ collect2: error: ld returned 1 exit status</code></pre>
       <tr><td><code>(int)pow(2, 3)</code></td><td>May be 7 through rounding</td><td>Multiply for small powers, or <code>lround</code>.</td></tr>
       <tr><td>Keeping the pointer from <code>localtime</code></td><td>Overwritten by the next call</td><td>Copy the <code>struct tm</code>, or use <code>localtime_r</code>.</td></tr>
       <tr><td>Printing <code>tm_year</code> directly</td><td>125 instead of 2025</td><td>Add 1900; add 1 to <code>tm_mon</code>.</td></tr>
-      <tr><td><code>clock()</code> to measure a sleeping program</td><td>Reports almost zero</td><td><code>clock_gettime(CLOCK_MONOTONIC, …)</code>.</td></tr>
+      <tr><td><code>clock()</code> to measure a sleeping program</td><td>Reports almost zero (elapsed time on Windows)</td><td><code>clock_gettime(CLOCK_MONOTONIC, …)</code>.</td></tr>
       <tr><td>Assuming the library has containers</td><td>Wasted search</td><td>It does not. Write them, or take a dependency.</td></tr>
     </tbody>
   </table>
@@ -407,7 +408,7 @@ collect2: error: ld returned 1 exit status</code></pre>
 
   <details>
     <summary>When does <code>clock()</code> give a misleading answer?</summary>
-    <p>Whenever the program is not doing work — sleeping, waiting on input, blocked on a network read. <code>clock</code> measures processor time consumed, so a program that waits ten seconds reports near zero. For elapsed wall-clock time use <code>time</code>/<code>difftime</code> for coarse resolution or <code>clock_gettime(CLOCK_MONOTONIC, …)</code> for precision.</p>
+    <p>Whenever the program is not doing work — sleeping, waiting on input, blocked on a network read. <code>clock</code> measures processor time consumed, so a program that waits ten seconds reports near zero. On Windows the answer misleads in the other direction: Microsoft's <code>clock</code> returns elapsed time, not CPU time. For elapsed wall-clock time use <code>time</code>/<code>difftime</code> for coarse resolution or <code>clock_gettime(CLOCK_MONOTONIC, …)</code> for precision.</p>
   </details>
 
   <details>

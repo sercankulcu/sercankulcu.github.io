@@ -71,7 +71,9 @@ DEMO = {
     KANIT.forEach(function (k, i) { if (k !== null) ks.push(AD[i] + " = " + (k ? "yes" : "no")); });
     outs[0].innerHTML = "Evidence: " + (ks.length ? ks.join(", ") : "none") + "<br>P(Rain | evidence) = <b>" + f(100 * q.p[2], 1) + "%</b><br>P(Sprinkler | evidence) = " +
       f(100 * q.p[1], 1) + "%<br>Summed " + q.n + " of 16 states consistent with it · P(evidence) = " + f(q.ez, 3);
-    if (KANIT[1] !== null && KANIT[2] === null) {
+    if (!q.ez) {
+      outs[1].innerHTML = "This evidence is impossible in the model: with no rain and no sprinkler the grass cannot be wet. Change one of the nodes.";
+    } else if (KANIT[1] !== null && KANIT[2] === null) {
       var k2 = KANIT.slice(); k2[1] = null;
       var o = sorgula(k2).p[2];
       outs[1].innerHTML = "Without the sprinkler evidence P(Rain) = " + f(100 * o, 1) + "%; with it " + f(100 * q.p[2], 1) + "%. " +

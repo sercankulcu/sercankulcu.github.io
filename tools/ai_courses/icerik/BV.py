@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 ICERIK = dict(
-    excerpt=('Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 27: Büyük Veri Sistemleri dersinin tanıtımı; dağıtık depolama, '
-             'MapReduce, Spark, akış işleme, NoSQL, kısa tarihçe, komşu dersler, örtüşme ve ayrışma noktaları.'),
+    excerpt='Bölüm 27 sunumu, Büyük Veri Sistemleri: dağıtık depolama, MapReduce, Spark, akış işleme, NoSQL, tarihçe ve komşu dersler.',
     gundem=['Üç V', 'Dağıtık depolama', 'MapReduce ve Spark', 'Akış işleme', 'NoSQL ve CAP', 'Komşu dersler'],
     tanim=('Büyük veri sistemleri, <b>tek bir makineye sığmayan</b> ya da tek makinenin yetişemeyeceği hızda gelen veriyi '
            'çok sayıda makineye dağıtarak saklamayı ve işlemeyi inceler. Ders bölümleme, kopyalama, hata toleransı ve '
@@ -10,7 +9,7 @@ ICERIK = dict(
         ('2001', 'Laney veri yönetimindeki zorluğu hacim, hız ve çeşitlilik (3V) olarak tanımlar.'),
         ('2003', 'Google File System makalesi: ucuz makinelerden kurulan, hataya dayanıklı dağıtık dosya sistemi.'),
         ('2004', 'Dean ve Ghemawat MapReduce\'u yayımlar: binlerce makinede basit bir programlama modeli.'),
-        ('2006', 'Hadoop, GFS ve MapReduce\'un açık kaynak karşılığı olarak ayrı bir Apache projesi olur.'),
+        ('2006', 'Hadoop, GFS ve MapReduce\'un açık kaynak karşılığı olarak Nutch\'tan ayrılır.'),
         ('2010', 'Spark açık kaynak olarak yayımlanır: ara sonuçları bellekte tutarak yinelemeli işleri hızlandırır.'),
         ('2011', 'LinkedIn Kafka\'yı açık kaynak yapar: olay akışları için dağıtık kayıt (log) sistemi.'),
     ],

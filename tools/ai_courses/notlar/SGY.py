@@ -1,8 +1,6 @@
 # -*- coding: utf-8 -*-
 NOT = dict(
-    excerpt=('Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 38 ders notu: Siber Güvenlikte Yapay Zekâ dersinin sorusu ve temel '
-             'kavramları; temel oran ve yanlış alarm, anormallik tabanlı tespit, düşmanca örneklere dayanıklılık; çözümlü '
-             'örnekler, komşu derslerle örtüşme ve ayrışma.'),
+    excerpt='Bölüm 38 ders notu, Siber Güvenlikte Yapay Zekâ: temel oran ve yanlış alarm, anormallik tabanlı tespit, düşmanca örneklere dayanıklılık, çözümlü örnekler.',
     lead=('Bir kurumun ağ geçidinden günde bir milyon bağlantı geçer ve bunların yalnızca birkaç yüzü saldırıdır. Her '
           'bağlantıya bakacak insan yoktur; bir model bakar ve şüpheli gördüklerini analiste gönderir. Model çok sayıda '
           'yanlış alarm verirse analist uyarılara bakmaz olur, saldırgan da modelin neye baktığını öğrenip ondan kaçacak '
@@ -67,7 +65,7 @@ NOT = dict(
              'doğrulukta onun gerisindedir.</li></ol>'
              '<p>Yanlış alarm oranı onda bire, <span class="m">%0,1</span>\'e indirilirse YP = 999 olur, alarm sayısı '
              '<span class="m">1989</span>\'a düşer ve kesinlik <span class="m">990 / 1989 ≈ 0,50</span> olur. Detektörün '
-             'saldırıyı bulma gücü değişmedi; yalnızca yanlış alarm oranı azaldı ve alarmlara güven iki katına çıktı.</p>'),
+             'saldırıyı bulma gücü değişmedi; yalnızca yanlış alarm oranı azaldı ve kesinlik beş katından fazla arttı.</p>'),
             'Bu aritmetiğin pratik sonucu şudur: analistin günde bakabileceği alarm sayısı sınırlıdır. Her alarma beş dakika '
             'ayırırsak 1989 alarm yaklaşık 166 saat iş demektir; 10 980 alarm ise hiç bakılamayacak bir yığındır. Bu '
             'yüzden güvenlik ekipleri modeli yalnızca duyarlılığına göre değil, <em>üretilen alarm yüküne</em> göre de '
@@ -112,7 +110,7 @@ NOT = dict(
              'yaklaşık 65 yanlış alarm eder.</p>'),
             'Bu model basit olduğu için sınırlarını açıkça görürüz. Olağan davranışın dağılımı çan eğrisi değilse ya da gün '
             'içinde değişiyorsa (gündüz ve gece farklıysa) z puanı yanıltır. Saldırgan da olağan aralığın içinde kalan '
-            '"yavaş ve sinsi" bir davranış seçebilir; yukarıdaki örnekte saatte 8\'in altında kalan bir etkinlik hiç alarm '
+            '"yavaş ve sinsi" bir davranış seçebilir; yukarıdaki örnekte saatte 8 birimi (800 bağlantı) aşmayan bir etkinlik hiç alarm '
             'üretmez. Bu yüzden gerçek sistemler gün saati gibi bağlamı modele katar, birden çok öznitelikle çalışır ve '
             'modeli yeni veriyle düzenli olarak yeniler (kavram kayması).',
             ('hata', '<p>Anormali kötü niyetli saymak. Bir yazılım güncellemesi, yeni bir kampanya ya da yoğun bir iş günü '
@@ -193,8 +191,9 @@ NOT = dict(
         ('Bir anormallik tespit sistemi eğitildiği ağda iyi çalışıyor, bir yıl sonra yanlış alarmlar artıyor. İki olası '
          'neden ve çare söyleyin.',
          'Birincisi kavram kayması: ağ davranışı değişti (yeni uygulamalar, çalışma saatleri), eski "olağan" artık '
-         'olağan değil; çare, modeli yeni veriyle yeniden eğitmek ve kaymayı izlemek. İkincisi saldırganın ya da '
-         'ortamın değişmesi nedeniyle öznitelik dağılımının kayması; çare yine yenileme ve bağlamsal özniteliklerdir.'),
+         'olağan değil; çare, modeli yeni veriyle yeniden eğitmek ve kaymayı izlemek. İkincisi verinin '
+         'toplanma biçiminin değişmesi (yeni bir algılayıcı, farklı bir kayıt biçimi); çare, öznitelik çıkarmayı '
+         'düzeltip olağan davranışı yeniden ölçmektir.'),
         ('Analist her alarma 5 dakika ayırıyor ve günde 6 saat alarm incelemeye vakti var. Hangi alarm hacmine kadar tüm '
          'alarmlara bakabilir? Yukarıdaki %1 yanlış alarmlı detektör (10 980 alarm) için ne yapılabilir?',
          '6 saat = 360 dakika; <span class="m">360 / 5 = 72</span> alarm. 10 980 alarm bunun çok üstündedir. Çareler: '

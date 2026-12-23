@@ -74,13 +74,13 @@ if (!parse_int(input, &amp;value)) {
     fprintf(stderr, "not a number: %s\n", input);
     return EXIT_FAILURE;
 }
-/* value is trustworthy only inside this branch */</code></pre>
+/* from here on, value has been written and may be used */</code></pre>
 
   <p>This is the convention to use when <em>every</em> value is a legitimate result. A function returning a temperature cannot use −1 as a failure code, and cannot use 0 either. Separating "did it work" from "what is the answer" removes the problem entirely.</p>
 
   <h3>Rules that make output parameters pleasant</h3>
   <ul>
-    <li>Put output parameters last, after the inputs. This is what the standard library does and what readers expect.</li>
+    <li>Put output parameters that return a single value last, after the inputs, as <code>frexp</code> and <code>modf</code> do. A buffer to be filled goes first, as in <code>snprintf</code> and <code>strcpy</code>.</li>
     <li>Do not write to <code>*out</code> on the failure path. Leaving the caller's variable untouched is easier to reason about than partially filling it.</li>
     <li>Document whether <code>out</code> may be <code>NULL</code>. If it may, check it. If it may not, say so — and consider <code>assert</code>, which week 27 introduces.</li>
     <li>One output parameter is fine; three is a signal that the results belong together in a structure, which is week 21.</li>
@@ -403,7 +403,7 @@ printf("%s\n", broken());</code></pre>
 
 <pre><code>warning: function returns address of local variable [-Wreturn-local-addr]</code></pre>
 
-  <p>Run it under the sanitizer with <code>ASAN_OPTIONS=detect_stack_use_after_return=1</code> (GCC leaves this check off by default) and the diagnosis is exact:</p>
+  <p>After this warning GCC returns <code>NULL</code> in place of the local's address, so the program most likely dies with a segmentation fault. Build it with Clang and -fsanitize=address, run it with <code>ASAN_OPTIONS=detect_stack_use_after_return=1</code> (older versions leave this check off by default), and the diagnosis is exact:</p>
 <pre><code>==1234==ERROR: AddressSanitizer: stack-use-after-return</code></pre>
 
   <p>Then fix it the right way — by making the caller supply the buffer, as <code>describe_into</code> does — and note that the fix changed the interface, not the body. Lifetime is an interface question.</p>

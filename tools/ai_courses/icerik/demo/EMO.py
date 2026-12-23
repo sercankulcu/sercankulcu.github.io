@@ -120,6 +120,6 @@ DEMO = {
   range.addEventListener("input", function () { mEl.textContent = "%" + range.value; });
   baslat(); ciz();
 ''',
-    'not': ('Evrimsel yöntem çözümü <b>aramaz, yetiştirir</b>: iyi turların parçalarını birleştirir, küçük değişikliklerle yeniliği korur. '
+    'not': ('Evrimsel yöntem çözümü <b>yetiştirerek arar</b>: iyi turların parçalarını birleştirir, küçük değişikliklerle yeniliği korur. '
             'En iyiyi garanti etmez ama dev arama uzaylarında hızla iyi tur bulur.'),
 }

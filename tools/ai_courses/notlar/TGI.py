@@ -1,8 +1,6 @@
 # -*- coding: utf-8 -*-
 NOT = dict(
-    excerpt=('Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 20 ders notu: Tıbbi Görüntü İşleme dersinin sorusu, tarihçesi ve temel '
-             'kavramları; Hounsfield birimi ve pencereleme, bölge büyütme ve Dice katsayısı, görüntü çakıştırma; '
-             'çözümlü örnekler, komşu derslerle örtüşme ve ayrışma.'),
+    excerpt='Bölüm 20 ders notu, Tıbbi Görüntü İşleme: Hounsfield birimi ve pencereleme, bölge büyütme ve Dice katsayısı, görüntü çakıştırma, çözümlü örnekler.',
     lead=('Bir radyolog akciğer BT taramasında bir nodül görür ve üç ay sonraki taramada onun büyüyüp büyümediğini sormak '
           'ister. Bunun için nodülün sınırını çizmesi, hacmini ölçmesi ve iki taramayı aynı hizaya getirmesi gerekir. '
           'Tıbbi görüntü işleme bu üç işin, yani görüntüyü doğru göstermenin, yapıyı ayırmanın ve görüntüleri '
@@ -116,7 +114,7 @@ NOT = dict(
             'kendisine bakan ölçütlerle (Dice, IoU, yüzey uzaklığı) raporlanır.',
             ('hata', '<p>Toleransı büyüterek "daha iyi" sonuç beklemek. Aynı örnekte <span class="m">T = 50</span> '
              'alınırsa katılma aralığı 42–142 olur; çevredeki 42, 43, 44, 45 gibi değerler de katılır ve bölge 12 piksele '
-             'sızar. Bu durumda <span class="m">Dice = 2·6/(12 + 7) ≈ 0,63</span>\'e düşer. Tolerans görüntüye göre '
+             'sızar. Bu durumda <span class="m">Dice = 2·7/(12 + 7) ≈ 0,74</span>\'e düşer. Tolerans görüntüye göre '
              'ayarlanır; gürültü giderme önce yapılır ve sonuç her zaman uzman maskesiyle karşılaştırılır.</p>'),
         ]),
         dict(baslik='Görüntü çakıştırma', govde=[
@@ -171,8 +169,8 @@ NOT = dict(
     ],
     sorular=[
         ('Suyun soğurma katsayısı 0,20, bir maddenin katsayısı 0,30 cm<sup>−1</sup> ise maddenin HU değeri nedir? '
-         'Katsayısı 0,12 olan madde (hava benzeri) için de hesaplayın.',
-         '<span class="m">HU = 1000 · (0,30 − 0,20)/0,20 = 500</span>. İkinci madde için '
+         'Katsayısı 0,12 olan, hava içeren bir doku için de hesaplayın.',
+         '<span class="m">HU = 1000 · (0,30 − 0,20)/0,20 = 500</span>. Hava içeren doku için '
          '<span class="m">1000 · (0,12 − 0,20)/0,20 = −400</span>. Katsayı sudan küçükse HU negatif olur.'),
         ('Yumuşak doku penceresinde (<span class="m">L = 40, W = 400</span>) HU değeri 140, 300 ve −200 olan voksellerin '
          'gri düzeyi nedir?',
@@ -184,7 +182,7 @@ NOT = dict(
         ('Voksel boyutu 0,8 × 0,8 × 2,5 mm olan bir BT\'de bölütlenen bir organ 12 500 vokseldir. Hacmi kaç mL\'dir? '
          '(1 mL = 1000 mm³)',
          'Bir voksel <span class="m">0,8 · 0,8 · 2,5 = 1,6 mm³</span>. Hacim <span class="m">12 500 · 1,6 = 20 000 mm³ = '
-         '20 mL</span>. Kesit kalınlığını (2,5) unutup yalnız 0,64 ile çarpmak sonucu yaklaşık 4 kat küçük verirdi.'),
+         '20 mL</span>. Kesit kalınlığını (2,5) unutup yalnız 0,64 ile çarpmak sonucu 2,5 kat küçük verirdi.'),
         ('Sabit görüntüde iki yer işareti A′ = (1, 1) ve B′ = (−1, 2); hareketli görüntüde A = (2, 0) ve B = (2, 2). '
          'Hareketli noktalara önce 90° saat yönünün tersine dönme <span class="m">(x, y) → (−y, x)</span>, sonra '
          '<span class="m">(1, −1)</span> ötelemesi uygulanıyor. Dönüşüm sonrası noktalar nerededir ve B için hata kaçtır?',

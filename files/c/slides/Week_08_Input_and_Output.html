@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Week 8: Formatted Input and Output"
 permalink: /files/c/slides/Week_08_Input_and_Output.html
-excerpt: "Programming with C, Week 8 slides: printf conversions, width, precision and flags; the input buffer; scanf's return value and its three failure modes; getchar; an input loop that bad input cannot break."
+excerpt: "Programming with C, Week 8 slides: printf conversions, width, precision and flags, the input buffer, scanf's return value and its three failure modes."
 lang: en
 hreflang:
   tr: /files/c/sunumlar/Hafta_08_Bicimli_Girdi_ve_Cikti.html
@@ -143,7 +143,7 @@ course:
               <tbody>
                 <tr><td><code>%f</code></td><td><code>double</code></td><td>fixed, 6 decimals by default</td></tr>
                 <tr><td><code>%e</code> <code>%E</code></td><td><code>double</code></td><td>scientific notation</td></tr>
-                <tr><td><code>%g</code> <code>%G</code></td><td><code>double</code></td><td>the shorter of <code>%f</code> and <code>%e</code></td></tr>
+                <tr><td><code>%g</code> <code>%G</code></td><td><code>double</code></td><td><code>%f</code> or <code>%e</code> style, chosen by the exponent; trailing zeros dropped</td></tr>
                 <tr><td><code>%p</code></td><td><code>void *</code></td><td>an address</td></tr>
                 <tr><td><code>%%</code></td><td>none</td><td>a literal <code>%</code></td></tr>
               </tbody>
@@ -209,7 +209,7 @@ printf("[%*d]\n", 6, 42);       <span class="cm">/* [    42] width from an argum
           <p class="ds-deck__kicker">printf in Detail</p>
           <h2>A Mismatched Specifier Is Undefined Behavior</h2>
           <ul class="ds-deck__small">
-            <li><code>printf("%d", 3.14)</code> makes <code>printf</code> read an <code>int</code>-sized piece of a <code>double</code>'s bits.</li>
+            <li><code>printf("%d", 3.14)</code> makes <code>printf</code> look where an <code>int</code> argument would be and print whatever is there.</li>
             <li><code>printf("%s", 42)</code> treats 42 as an address and reads memory there: usually a crash.</li>
             <li><code>printf</code> cannot check. At run time it receives no type information, only the promise the format string made. Week 30 explains the variadic mechanism behind this.</li>
           </ul>
@@ -432,7 +432,7 @@ putchar(c);             <span class="cm">/* one character out     */</span></pre
         <section class="ds-deck__slide" data-title="Worked Example: The Goal" data-section="Worked Example">
           <p class="ds-deck__kicker">Worked Example</p>
           <h2>Worked Example: An Input Loop That Cannot Be Broken</h2>
-          <p>Read an integer between 1 and 100. Accept correct input, reject everything else with a clear message, and <strong>never hang or spin</strong>, whatever is typed, including no input at all.</p>
+          <p>Read an integer between 1 and 100. Accept correct input, reject everything else with a clear message, and <strong>never hang or spin</strong>, whatever is typed, including no input at all. One limit remains: <code>scanf("%d")</code> has undefined behavior for a number that does not fit in an <code>int</code>; the <code>fgets</code> and <code>strtol</code> version in week 23 catches that too.</p>
           <table class="ds-deck__table c08-tbl">
             <thead><tr><th>Input</th><th>Expected</th></tr></thead>
             <tbody>
@@ -511,10 +511,8 @@ putchar(c);             <span class="cm">/* one character out     */</span></pre
             <span class="kw">continue</span>;
         }
 
-        <span class="kw">if</span> (!discard_line()) {               <span class="cm">/* remove the trailing newline</span>
+        discard_line();                      <span class="cm">/* remove the trailing newline</span>
 <span class="cm">                                                and anything after the number */</span>
-            <span class="kw">return</span> <span class="kw">false</span>;
-        }
 
         <span class="kw">if</span> (value &lt; low || value &gt; high) {
             fprintf(stderr, "  %d is out of range — try again\n", value);
@@ -593,7 +591,7 @@ exit status 1</pre></div>
 no input; giving up
 exit status 1</pre></div>
           </div>
-          <div class="ds-deck__callout">The third case, empty input, is the one hand-testing always misses. <code>scanf</code> returns <code>EOF</code> at once, and a loop that only checks for 0 would never end.</div>
+          <div class="ds-deck__callout">The third case, empty input, is the one hand-testing always misses. <code>scanf</code> returns <code>EOF</code> at once, and a loop that retries whenever the result is not 1 would never end.</div>
         </section>
 
         <section class="ds-deck__slide" data-title="Three Details" data-section="Worked Example">
@@ -620,7 +618,7 @@ exit status 1</pre></div>
               <tr><td><code>scanf("%s", buf)</code></td><td>Buffer overflow</td><td><code>%9s</code> for a 10-byte array.</td></tr>
               <tr><td><code>char c = getchar();</code></td><td><code>EOF</code> looks like a character</td><td>Declare <code>int c</code>.</td></tr>
               <tr><td>Prompt does not appear</td><td>Program looks frozen</td><td><code>fflush(stdout)</code>, or end with <code>\n</code>.</td></tr>
-              <tr><td>Checking only for 0</td><td>Infinite loop on empty or piped input</td><td>Handle <code>EOF</code> as its own case.</td></tr>
+              <tr><td>Not handling EOF separately</td><td>Infinite loop on empty or piped input</td><td>Handle <code>EOF</code> as its own case.</td></tr>
             </tbody>
           </table>
         </section>
@@ -642,7 +640,7 @@ noamp.c:6:17: <span class="c08-w">warning</span>: variable 'age' is uninitialize
             <ul class="ds-deck__small">
               <li><code>%d</code> in <code>scanf</code> expects an <code>int *</code>, an address. The program passes the value of <code>age</code>.</li>
               <li>That value is garbage, so <code>scanf</code> would write to a random address.</li>
-              <li>The program still compiles: these are warnings. Without <code>-Wall</code> you get no message at all.</li>
+              <li>The program still compiles: these are warnings. GCC gives these messages only with <code>-Wall</code>; Clang gives them by default.</li>
             </ul>
           </div>
           <p class="ds-deck__foot">GCC: <code>warning: format '%d' expects argument of type 'int *', but argument 2 has type 'int' [-Wformat=]</code></p>

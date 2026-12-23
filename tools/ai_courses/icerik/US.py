@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 ICERIK = dict(
-    excerpt=('Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 11: Uzman Sistemler ve Bilgi Temsili dersinin tanıtımı; '
-             'kurallar, çıkarım motoru, ontoloji, bilgi çizgesi, kısa tarihçe, ön koşullar, komşu dersler ve ayrışma noktaları.'),
+    excerpt='Bölüm 11 sunumu, Uzman Sistemler ve Bilgi Temsili: kurallar, çıkarım motoru, ontoloji, bilgi çizgesi, ön koşullar, tarihçe ve komşu dersler.',
     gundem=['Bilgi temsili', 'Kural tabanı', 'Çıkarım motoru', 'Ontolojiler', 'Bilgi edinme', 'Komşu dersler'],
     tanim=('Uzman sistemler, bir alan uzmanının bilgisini kurallar ve olgular biçiminde bir <b>bilgi tabanına</b> yazar '
            've bir çıkarım motoruyla bu bilgiden sonuç çıkarır. Bilgi temsili ise bilginin bilgisayarın akıl '
@@ -31,7 +30,7 @@ ICERIK = dict(
                 'arızayı bulur ve hangi kuralları kullandığını adım adım gösterir.'),
     onkosul_ek=[
         ('Ayrık Matematik', 'önerme ve yüklem mantığı, çıkarım kuralları', None),
-        ('Veri Yapıları', 'ağaç, çizge ve karma tablolar: kural ve olgu deposu', '/teaching/data-structures/'),
+        ('Veri Yapıları', 'ağaç, çizge ve hash tabloları: kural ve olgu deposu', '/teaching/data-structures/'),
         ('Java ile NYP', 'sınıf ve kalıtım: çerçeve temsiline ve Drools\'a köprü', '/teaching/object-oriented-programming-with-java/'),
     ],
     ayrisma=[
@@ -86,7 +85,7 @@ ICERIK = dict(
     hazirlik=[
         ('"Her insan ölümlüdür" gibi bir cümleyi yüklem mantığıyla yazabiliyor musun?', 'Ayrık matematikteki önerme ve yüklem mantığı'),
         ('Derinlik ve genişlik öncelikli aramayı bir örnekte yürütebiliyor musun?', '@YZ'),
-        ('Karma tabloyu ve çizgeyi bir programda kullanabiliyor musun?', 'Veri Yapıları dersindeki karma tablo ve çizge'),
+        ('Hash tablosunu ve çizgeyi bir programda kullanabiliyor musun?', 'Veri Yapıları dersindeki hash tablosu ve çizge'),
         ('Sınıf, nesne ve kalıtımı bir örnekle açıklayabiliyor musun?', 'Java ile nesne yönelimli programlamaya giriş'),
     ],
     riskler=[

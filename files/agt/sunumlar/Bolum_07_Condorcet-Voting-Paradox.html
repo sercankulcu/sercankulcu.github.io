@@ -1,0 +1,513 @@
+---
+layout: without-sidebar
+title: "Condorcet Paradoksu"
+permalink: /files/agt/sunumlar/Bolum_07_Condorcet-Voting-Paradox.html
+excerpt: "Algoritmik Oyun Kuramı Bölüm 7 simülatörü: seçmen sıralamalarını değiştir, ikili çoğunlukların nasıl döngü kurduğunu ve gündemin kazananı nasıl seçtiğini gör."
+lang: tr
+hreflang:
+  tr: /files/agt/sunumlar/Bolum_07_Condorcet-Voting-Paradox.html
+  en: /files/agt/slides/Chapter_07_Condorcet-Voting-Paradox.html
+seo_title: "Condorcet Paradoksu · Algoritmik Oyun Kuramı, Bölüm 7"
+og_image: https://sercankulcu.github.io/courses-pdfs/covers/algoritmik-oyun-kurami.jpg
+resource: "Interactive simulation"
+course:
+  name: "Algoritmik Oyun Kuramı"
+  url: "/teaching/algorithmic-game-theory/?lang=tr"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="../slides/deck/oyun.css">
+<link rel="stylesheet" href="../slides/deck/oyun-dar.css" media="(max-width: 640px)">
+
+<style>
+.agt-condorcet .lab { display:grid; grid-template-columns:220px minmax(0,1fr); grid-template-rows:minmax(0,1fr); gap:12px; height:100%; }
+.agt-condorcet .card { min-width:0; padding:10px 12px; border:1.5px solid var(--ds-border); border-radius:12px; background:var(--ds-bg); }
+.agt-condorcet .controls { display:flex; flex-direction:column; gap:7px; }
+.agt-condorcet label { display:grid; gap:2px; color:var(--ds-muted); font-size:13px; font-weight:700; }
+.agt-condorcet .controls select, .agt-condorcet .controls button { width:100%; min-height:32px; font-size:14px; }
+.agt-condorcet .main { display:flex; flex-direction:column; gap:8px; }
+.agt-condorcet .description { margin:0; color:var(--ds-muted); font-size:13.5px; }
+.agt-condorcet h3 { margin:0 0 3px; color:var(--ds-muted); font-size:12px; letter-spacing:.05em; text-transform:uppercase; }
+.agt-condorcet table { width:100%; font-size:13.5px; }
+.agt-condorcet th, .agt-condorcet td { padding:2px 6px; text-align:center; }
+.agt-condorcet .profile th:first-child, .agt-condorcet .profile td:first-child { width:52px; color:var(--ds-muted); font-weight:700; }
+.agt-condorcet .profile .you { background:color-mix(in srgb,var(--ds-link) 16%,var(--ds-bg)); }
+.agt-condorcet .metric-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+.agt-condorcet .metric { padding:5px 8px; border:1.5px solid var(--ds-border); border-radius:10px; background:var(--ds-surface-strong); color:var(--ds-muted); font-size:12.5px; font-weight:700; text-align:center; }
+.agt-condorcet .metric b { display:block; color:var(--ds-text); font-size:19px; line-height:1.2; }
+.agt-condorcet .metric .winner-value { color:var(--ds-accent); }
+.agt-condorcet .pairwise { display:grid; grid-template-columns:minmax(0,1fr) 200px; gap:10px; flex:1; min-height:0; }
+.agt-condorcet .results td.win { color:var(--ds-good); font-weight:800; }
+.agt-condorcet .results td.lose { color:var(--ds-bad); }
+.agt-condorcet .results td.self { background:var(--ds-surface-strong); }
+.agt-condorcet .results td.pivot { box-shadow:inset 0 0 0 2px var(--ds-warn); }
+.agt-condorcet .graph { position:relative; min-height:0; border:1.5px solid var(--ds-border); border-radius:10px; background:var(--ds-surface); }
+.agt-condorcet .graph svg { position:absolute; inset:0; width:100%; height:100%; }
+.agt-condorcet .graph .node { fill:var(--ds-node); stroke:var(--ds-link); stroke-width:2; }
+.agt-condorcet .graph .node.cw { stroke:var(--ds-accent); stroke-width:4; }
+.agt-condorcet .graph text { fill:var(--ds-text); font-size:15px; font-weight:800; }
+.agt-condorcet .graph .edge { stroke:var(--ds-muted); stroke-width:1.8; }
+.agt-condorcet .graph .edge.cyc { stroke:var(--ds-bad); stroke-width:3.4; }
+.agt-condorcet .graph .arrow { fill:var(--ds-muted); }
+.agt-condorcet .graph .arrow.cyc { fill:var(--ds-bad); }
+.agt-condorcet .agenda { margin:0; padding:5px 10px; border-left:4px solid var(--ds-warn); border-radius:8px; background:var(--ds-surface-strong); font-size:13px; }
+.agt-condorcet .agenda:empty { display:none; }
+.agt-condorcet .log { height:40px; overflow:hidden; padding:3px 10px; border:1.5px solid var(--ds-border); border-radius:10px; background:var(--ds-surface); font-size:12.5px; line-height:1.4; }
+.agt-condorcet .log div { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:color-mix(in srgb,var(--ds-text) 78%,var(--ds-bg)); }
+.agt-condorcet .log div:first-child { color:var(--ds-text); font-weight:700; }
+.agt-condorcet .agt-oyun__head a.agt-oyun__back { color:color-mix(in srgb,var(--ds-text) 85%,var(--ds-bg)); }
+
+.agt-condorcet .controls{gap:6px}
+.agt-condorcet label{font-size:12.5px}
+.agt-condorcet .controls select{font-size:13px;padding:0 6px}
+.agt-condorcet .controls button{font-size:13px;line-height:1.15;padding:2px 6px}
+.agt-condorcet .description{font-size:12.5px;line-height:1.3}
+.agt-condorcet .metric{font-size:11.5px}
+.agt-condorcet .metric b{font-size:17px}
+.agt-condorcet h3{font-size:11px;letter-spacing:.03em}
+.agt-condorcet .agenda{font-size:12px;line-height:1.3}
+.agt-condorcet .log{font-size:12px}
+.agt-condorcet .main{gap:6px}
+.agt-condorcet .profile table{font-size:12.5px}
+.agt-condorcet .profile th,.agt-condorcet .profile td{padding:1px 5px;line-height:1.25}
+.agt-condorcet .metric{display:block;white-space:nowrap;padding:4px 6px}
+.agt-condorcet .metric b{font-size:16px}
+@media (max-width: 640px) {
+.is-flow > .agt-condorcet .agt-oyun__body > .lab{display:flex !important;flex-direction:column;gap:10px;height:auto !important}
+.is-flow > .agt-condorcet .agt-oyun__body aside{display:flex !important;flex-direction:column;order:0;gap:10px;height:auto}
+.is-flow > .agt-condorcet .agt-oyun__body aside > *{width:100%}
+.is-flow > .agt-condorcet .agt-oyun__body section{order:1;display:flex;gap:10px}
+.is-flow > .agt-condorcet .agt-oyun__body label{font-size:14px}
+.is-flow > .agt-condorcet .agt-oyun__body label select{font-size:16px;padding:0 10px}
+.is-flow > .agt-condorcet .agt-oyun__body aside button{min-height:44px;font-size:15px}
+.is-flow > .agt-condorcet input[type="range"]{min-height:40px}
+.is-flow > .agt-condorcet .agt-oyun__kicker,.is-flow > .agt-condorcet .metric{font-size:13px;white-space:normal}
+.is-flow > .agt-condorcet .agt-oyun__body .log{flex:none;font-size:13px}
+.is-flow > .agt-condorcet .main{padding:10px}
+.is-flow > .agt-condorcet .metric{padding:6px 4px}
+.is-flow > .agt-condorcet .profile,.is-flow > .agt-condorcet .results{max-width:100%;overflow-x:auto}
+.is-flow > .agt-condorcet .profile :is(table,th,td){font-size:14px}
+.is-flow > .agt-condorcet .profile :is(th,td){padding:4px 3px}
+.is-flow > .agt-condorcet .profile :is(th,td):first-child{width:42px}
+.is-flow > .agt-condorcet .results :is(th,td){padding:6px 4px;font-size:15px}
+.is-flow > .agt-condorcet .pairwise{grid-template-columns:minmax(0,1fr)}
+.is-flow > .agt-condorcet .graph{height:220px}
+.is-flow > .agt-condorcet h3{font-size:13px}
+.is-flow > .agt-condorcet :is(.description,.agenda){font-size:14px;line-height:1.4}
+.is-flow > .agt-condorcet .log div{white-space:normal;overflow:visible}
+}
+</style>
+
+<div class="agt-condorcet agt-oyun agt-oyun--stage" lang="tr">
+  <header class="agt-oyun__head">
+    <div class="agt-oyun__titles">
+      <p class="agt-oyun__kicker">Bölüm 7 · Simülasyon</p>
+      <h1>Condorcet Paradoksu</h1>
+    </div>
+    <button type="button" class="agt-oyun__help" aria-controls="cv-help" aria-label="Açıklama ve kurallar">?</button>
+    <a class="agt-oyun__back" href="Bolum_07_Sosyal_Secim_ve_Oylama.html">← Bölüm 7</a>
+  </header>
+
+  <div class="agt-oyun__body">
+    <div class="lab">
+      <aside class="card controls">
+        <label><span>Senaryo</span>
+          <select class="scenario-select">
+            <option value="cycle">Condorcet döngüsü</option>
+            <option value="winner">Condorcet kazananı</option>
+            <option value="agenda">Gündem</option>
+          </select>
+        </label>
+
+        <label><span>Mod</span>
+          <select class="mode-select">
+            <option value="human">Oyunu sen ver</option>
+            <option value="compare">Kilit oy</option>
+            <option value="auto">Benzetim</option>
+          </select>
+        </label>
+
+        <label><span>Seviye</span>
+          <select class="level-select">
+            <option value="1">1 — 3 seçmen, 3 aday</option>
+            <option value="2">2 — 7 seçmen, 4 aday</option>
+            <option value="3">3 — 9 seçmen, 4 aday</option>
+          </select>
+        </label>
+
+        <label><span>Sıralaman (1. seçmen)</span>
+          <select class="ranking-select">
+            <option>A &gt; B &gt; C</option>
+            <option>A &gt; C &gt; B</option>
+            <option>B &gt; A &gt; C</option>
+            <option>B &gt; C &gt; A</option>
+            <option>C &gt; A &gt; B</option>
+            <option>C &gt; B &gt; A</option>
+          </select>
+        </label>
+
+        <button class="run-btn is-primary" type="button">İkili seçimi çalıştır</button>
+        <button class="random-btn" type="button">Seçmenleri karıştır</button>
+        <button class="reset-btn" type="button">Sıfırla</button>
+      </aside>
+
+      <section class="card main">
+        <p class="description"></p>
+        <div class="profile"></div>
+
+        <div class="metric-grid">
+          <div class="metric">Kazanan<b class="winner-value">—</b></div>
+          <div class="metric">Karşılaşma<b class="contests-value">0</b></div>
+          <div class="metric">Döngü?<b class="cycle-value">—</b></div>
+        </div>
+
+        <div class="pairwise">
+          <div>
+            <h3>İkili çoğunluklar</h3>
+            <div class="results"></div>
+          </div>
+          <div role="img" class="graph" aria-label="Çoğunluk çizgesi: X’ten Y’ye ok, çoğunluğun X’i Y’ye yeğlediğini gösterir"></div>
+        </div>
+
+        <p class="agenda"></p>
+        <div class="log" aria-live="polite"></div>
+      </section>
+    </div>
+  </div>
+
+  <dialog class="agt-oyun__dialog" id="cv-help">
+    <button type="button" class="agt-oyun__close">Kapat</button>
+<div class="agt-oyun__tabs" role="tablist" aria-label="Yardım sekmeleri"><button type="button" role="tab" id="cv-help-t1" aria-controls="cv-help-p1" aria-selected="true">Kurallar</button><button type="button" role="tab" id="cv-help-t2" aria-controls="cv-help-p2" aria-selected="false" tabindex="-1">Nasıl çalışır</button><button type="button" role="tab" id="cv-help-t3" aria-controls="cv-help-p3" aria-selected="false" tabindex="-1">Etkinlikler</button></div>
+<section role="tabpanel" id="cv-help-p1" aria-labelledby="cv-help-t1">
+<h2>Nasıl oynanır?</h2>
+    <p>Her seçmen adayları sıralar. Laboratuvar her aday çiftini <b>ikili karşılaşmada</b> karşılaştırır: seçmenlerin çoğunluğu X’i Y’nin üstüne koyuyorsa X, Y’yi yener. <b>Condorcet kazananı</b> her rakibini yener. Her seçmenin sıralaması tamamen tutarlı olsa bile kolektif çoğunluk tercihleri <b>döngüsel</b> olabilir (A B’yi, B C’yi, C A’yı yener): bu, sosyal seçimin temel güçlüklerinden biri olan <b>Condorcet paradoksudur</b>.</p>
+<h3>Ekran</h3>
+    <ul>
+      <li><b>Tercih profili</b>: her seçmen için bir sütun (S1, S2, …); sıralar yukarıdan aşağıya. Senin oyun 1. seçmendir (vurgulu). Dört adayda oyunun D’yi en sona koyar.</li>
+      <li><b>İkili tablo</b>: (satır X, sütun Y) hücresi X’in Y’ye karşı oylarını gösterir; X’in kazandığı hücre yeşil ve kalın yazılır. <i>Kilit oy</i> modunda kehribar bir çerçeve, sonucunu senin oyunun belirlediği (kilit) karşılaşmayı işaretler.</li>
+      <li><b>Çoğunluk çizgesi</b>: X → Y oku çoğunluğun X’i Y’ye tercih ettiğini gösterir. Condorcet kazananının yalnızca dışa giden okları vardır ve çerçevesi kalın çizilir; döngü üzerindeki oklar kırmızı ve kalındır.</li>
+    </ul>
+<h3>Senaryolar</h3>
+    <ul>
+      <li><b>Condorcet döngüsü</b>: Seviye 1 klasik A&gt;B&gt;C, B&gt;C&gt;A, C&gt;A&gt;B profilini kullanır; üst seviyeler bir döngü çıkana kadar rastgele profil çeker. Sonra sıralamanı değiştirirsen döngü bozulabilir.</li>
+      <li><b>Condorcet kazananı</b>: bir adayın her rakibini yendiği profiller. Sıralamanı değiştirince kazanan değişebilir, hatta ortadan kalkabilir.</li>
+      <li><b>Gündem</b>: ikili elemeli oylamada (bir karşılaşmanın kazananı sıradaki adayla karşılaşır) tercihler döngüselse gündemin sırası kazananı belirleyebilir. Laboratuvar bütün gündemleri dener ve her adayın kaçında kazandığını yazar.</li>
+    </ul>
+<h3>Modlar</h3>
+    <ul>
+      <li><b>Oyunu sen ver</b>: sıralaman 1. seçmendir; tek bir oyun ikili sonuçları değiştirip değiştirmediğini sınayabilirsin.</li>
+      <li><b>Kilit oy</b>: yukarıdaki gibi; ayrıca laboratuvar oyunun kilit olduğu karşılaşmaları işaretler.</li>
+      <li><b>Benzetim</b>: tüm oylar üretilir; <b>Seçmenleri karıştır</b> yeni bir profil çeker.</li>
+    </ul>
+<h3>Seviyeler</h3>
+    <ul>
+      <li><b>Seviye 1</b>: üç seçmen ve üç aday klasik döngüyü açıkça gösterir.</li>
+      <li><b>Seviye 2</b>: yedi seçmen ve dördüncü bir aday daha zengin ikili yapılar yaratır.</li>
+      <li><b>Seviye 3</b>: dokuz seçmenli, dört adaylı rastgele profiller, paradoksun elle kurulmuş tek bir örneğe özgü olmadığını gösterir.</li>
+    </ul>
+    <p><b>Önemli:</b> Condorcet kazananı ikili zaferlerle tanımlanır. Çoğulluk, Borda sayımı ya da onay oylamasının seçtiği aday olmak zorunda değildir.</p>
+</section>
+<section role="tabpanel" id="cv-help-p2" aria-labelledby="cv-help-t2" hidden>
+<h2>Nasıl çalışır?</h2>
+
+<h3>Döngü nasıl oluşur?</h3>
+<p>Seviye 1'in üç seçmeni A&gt;B&gt;C, B&gt;C&gt;A ve C&gt;A&gt;B sıralamalarına sahiptir.</p>
+<table><tr><th>Karşılaşma</th><th>Kim kimi seçiyor?</th><th>Sonuç</th></tr>
+<tr><td>A – B</td><td>1. ve 3. seçmen A, 2. seçmen B</td><td>A kazanır, 2–1</td></tr>
+<tr><td>B – C</td><td>1. ve 2. seçmen B, 3. seçmen C</td><td>B kazanır, 2–1</td></tr>
+<tr><td>C – A</td><td>2. ve 3. seçmen C, 1. seçmen A</td><td>C kazanır, 2–1</td></tr></table>
+<p>Her seçmenin sıralaması tutarlıdır, ama her karşılaşmayı <i>farklı</i> bir çoğunluk kazanır. Çoğunluğun tercihi bu yüzden daire çizer.</p>
+<h3>Gündemi belirleyen sonucu belirler</h3>
+<p>Aynı profilde önce A ile B, sonra kazanan ile C karşılaşsın: A, B'yi yener, C de A'yı yener; seçilen C'dir. Önce B ile C karşılaşırsa B kazanır, sonra A onu yener; seçilen A'dır. Üç adaylı bir döngüde son sıraya konan aday hep kazanır.</p>
+<h3>Laboratuvar döngüyü nasıl bulur?</h3>
+<p>Her adaydan başlayıp "yener" oklarını izler. Bir okun ucundan okların yönünde ilerleyerek başlangıcına dönülebiliyorsa o ok bir döngünün parçasıdır ve kırmızı çizilir.</p>
+</section>
+<section role="tabpanel" id="cv-help-p3" aria-labelledby="cv-help-t3" hidden>
+<h2>Kendin dene</h2>
+<ol class="agt-oyun__sorular">
+<li><b>Döngüyü boz.</b> Seviye 1, <b>Condorcet döngüsü</b>, <b>Oyunu sen ver</b>. Altı sıralamanın hepsini dene. Kaçında bir Condorcet kazananı çıkıyor?
+<details><summary>Cevap</summary><p>Beşinde. A&gt;C&gt;B, C&gt;A&gt;B ve C&gt;B&gt;A ile C, B&gt;A&gt;C ve B&gt;C&gt;A ile B kazanır. Yalnız A&gt;B&gt;C döngü kurar. A hiç kazanamaz, çünkü öteki iki seçmen de C’yi A’nın üstüne koyar.</p></details></li>
+<li><b>Gündemi sen yap.</b> Seviye 1’de <b>Gündem</b> senaryosunu ve A&gt;B&gt;C sıralamasını seç. B'nin kazanması için adayları hangi sırayla karşılaştırırsın? Laboratuvar her adayın kaç sırada kazandığını yazar; B'nin kazandığı iki sırayı da bul.
+<details><summary>Cevap</summary><p>B sona kalmalı: A, C, B ve C, A, B. İlk karşılaşmada C, A’yı yener; sonra B, C’yi yener. Altı sıranın her adaya ikisi düşer.</p></details></li>
+<li><b>Oyun ne zaman kilit?</b> <b>Kilit oy</b> modunda Seviye 1 ve Seviye 3'ü karşılaştır; <b>Seçmenleri karıştır</b> ile her birinde on profil dene. Seçmen sayısı artınca kehribar çerçeveler seyrekleşiyor mu?
+<details><summary>Cevap</summary><p>Evet. Oyun, öteki seçmenler ikiye eşit bölündüğünde kilittir. Döngü senaryosunda Seviye 1’de her profilde üç karşılaşmanın ikisi böyledir. Seviye 3’te ortalama olarak altı karşılaşmanın yaklaşık 2,1 tanesi kilit çıkar.</p></details></li>
+</ol>
+<h3>Tartışma soruları</h3>
+<ol class="agt-oyun__sorular">
+<li>Bir çoğunluk döngüsü seçmenlerin mantıksız olduğunu mu gösterir?
+<details><summary>Cevap</summary><p>Hayır. Her seçmenin sıralaması tutarlıdır. Tutarsızlık, ayrı ayrı çoğunluk kararlarını tek bir sıralama gibi okumaya çalışınca ortaya çıkar.</p></details></li>
+<li>Gerçek sıralaman A&gt;B&gt;C ve gündem önce A–B, sonra kazanan–C. Dürüst oy verirsen en sevmediğin C kazanıyor. Ne yapabilirsin?
+<details><summary>Cevap</summary><p>B&gt;A&gt;C sıralamasını verirsen B, A'yı ve C'yi yener, yani B seçilir. Senin için B, C'den iyidir. Stratejik oy bu durumda işe yarar.</p></details></li>
+<li>Condorcet kazananı varsa gündem önemli midir?
+<details><summary>Cevap</summary><p>İkili elemede hayır. Condorcet kazananı hangi turda sahneye çıkarsa çıksın karşısındakini yener ve sona kalır.</p></details></li>
+<li>Laboratuvar neden hep tek sayıda seçmen kullanıyor?
+<details><summary>Cevap</summary><p>Tek sayıda seçmenle ikili karşılaşmada beraberlik olmaz, her karşılaşmanın bir kazananı vardır.</p></details></li>
+</ol>
+</section>
+</dialog>
+</div>
+
+<script src="../slides/deck/oyun.js"></script>
+<script>
+(() => {
+  const root = document.querySelector('.agt-condorcet');
+  if (!root) return;
+
+  const scenarioSelect = root.querySelector('.scenario-select');
+  const modeSelect = root.querySelector('.mode-select');
+  const levelSelect = root.querySelector('.level-select');
+  const rankingSelect = root.querySelector('.ranking-select');
+  const runBtn = root.querySelector('.run-btn');
+  const randomBtn = root.querySelector('.random-btn');
+  const resetBtn = root.querySelector('.reset-btn');
+
+  const profileEl = root.querySelector('.profile');
+  const winnerEl = root.querySelector('.winner-value');
+  const contestsEl = root.querySelector('.contests-value');
+  const cycleEl = root.querySelector('.cycle-value');
+  const resultsEl = root.querySelector('.results');
+  const graphEl = root.querySelector('.graph');
+  const agendaEl = root.querySelector('.agenda');
+  const logEl = root.querySelector('.log');
+  const descEl = root.querySelector('.description');
+
+  const LOG_LINES = 2;
+  let ballots = [];
+  let others = [];
+  let log = [];
+
+  function addLog(line) {
+    log.unshift(line);
+    log = log.slice(0, LOG_LINES);
+    logEl.innerHTML = log.map(l => '<div>' + l + '</div>').join('');
+  }
+
+  function shuffle(a) {
+    const b = [...a];
+    for (let i = b.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [b[i], b[j]] = [b[j], b[i]];
+    }
+    return b;
+  }
+
+  function config() {
+    const lev = +levelSelect.value;
+    return {
+      candidates: lev === 1 ? ['A', 'B', 'C'] : ['A', 'B', 'C', 'D'],
+      count: lev === 1 ? 3 : lev === 2 ? 7 : 9
+    };
+  }
+
+  function humanBallot(candidates) {
+    let r = rankingSelect.value.replace(/\s/g, '');
+    if (candidates.length === 4) r += '>D';
+    return r;
+  }
+
+  function withHuman(list) {
+    const out = [...list];
+    if (modeSelect.value !== 'auto') out[0] = humanBallot(config().candidates);
+    return out;
+  }
+
+  function pair(bs, a, b) {
+    let ca = 0, cb = 0;
+    for (const ranking of bs) {
+      const order = ranking.split('>');
+      if (order.indexOf(a) < order.indexOf(b)) ca++; else cb++;
+    }
+    return [ca, cb];
+  }
+
+  function analyse(bs, candidates) {
+    const beats = {};
+    candidates.forEach(c => { beats[c] = {}; });
+    candidates.forEach(a => candidates.forEach(b => {
+      if (a === b) return;
+      const [x, y] = pair(bs, a, b);
+      beats[a][b] = x > y;
+    }));
+    const cw = candidates.find(c => candidates.every(o => o === c || beats[c][o]));
+    const onCycle = {};
+    candidates.forEach(a => candidates.forEach(b => {
+      if (a !== b && beats[a][b] && reaches(beats, candidates, b, a)) onCycle[a + b] = true;
+    }));
+    return { beats, cw, cycle: Object.keys(onCycle).length > 0, onCycle };
+  }
+
+  function reaches(beats, candidates, from, to) {
+    const seen = new Set([from]);
+    const stack = [from];
+    while (stack.length) {
+      const c = stack.pop();
+      if (c === to) return true;
+      candidates.forEach(o => { if (beats[c][o] && !seen.has(o)) { seen.add(o); stack.push(o); } });
+    }
+    return false;
+  }
+
+  function wantProfile(bs, candidates) {
+    const s = scenarioSelect.value;
+    const a = analyse(bs, candidates);
+    if (s === 'winner') return !!a.cw;
+    return !a.cw;
+  }
+
+  function generate(forceRandom) {
+    const { candidates, count } = config();
+    const fixedL1 = +levelSelect.value === 1 && !forceRandom && modeSelect.value !== 'auto';
+    if (fixedL1) {
+      others = scenarioSelect.value === 'winner' ? ['A>B>C', 'A>C>B', 'B>A>C'] : ['A>B>C', 'B>C>A', 'C>A>B'];
+      return;
+    }
+    let tries = 400;
+    do {
+      others = Array.from({ length: count }, () => shuffle(candidates).join('>'));
+    } while (--tries > 0 && !wantProfile(withHuman(others), candidates));
+  }
+
+  function agendaWinners(candidates, beats) {
+    const counts = {};
+    const perms = arr => arr.length <= 1 ? [arr] : arr.flatMap((x, i) => perms(arr.filter((_, j) => j !== i)).map(p => [x, ...p]));
+    perms(candidates).forEach(order => {
+      let w = order[0];
+      for (let i = 1; i < order.length; i++) if (beats[order[i]][w]) w = order[i];
+      counts[w] = (counts[w] || 0) + 1;
+    });
+    return counts;
+  }
+
+  function drawGraph(candidates, a) {
+    const W = Math.max(150, graphEl.clientWidth - 3) || 196;
+    const H = Math.max(120, graphEl.clientHeight - 3) || 150;
+    const cx = W / 2, cy = H / 2, rad = Math.min(W, H) / 2 - 24, nr = 15;
+    const pos = {};
+    candidates.forEach((c, i) => {
+      const t = -Math.PI / 2 + i * 2 * Math.PI / candidates.length;
+      pos[c] = [cx + rad * Math.cos(t), cy + rad * Math.sin(t)];
+    });
+    let svg = '<svg aria-hidden="true" viewBox="0 0 ' + W + ' ' + H + '">';
+    candidates.forEach(x => candidates.forEach(y => {
+      if (x === y || !a.beats[x][y]) return;
+      const [x1, y1] = pos[x], [x2, y2] = pos[y];
+      const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy), ux = dx / len, uy = dy / len;
+      const sx = x1 + ux * nr, sy = y1 + uy * nr, ex = x2 - ux * (nr + 2), ey = y2 - uy * (nr + 2);
+      const cyc = a.onCycle[x + y] ? ' cyc' : '';
+      svg += '<line class="edge' + cyc + '" x1="' + sx + '" y1="' + sy + '" x2="' + (ex - ux * 6) + '" y2="' + (ey - uy * 6) + '"/>';
+      svg += '<polygon class="arrow' + cyc + '" points="' + ex + ',' + ey + ' ' + (ex - ux * 9 - uy * 5) + ',' + (ey - uy * 9 + ux * 5) + ' ' + (ex - ux * 9 + uy * 5) + ',' + (ey - uy * 9 - ux * 5) + '"/>';
+    }));
+    candidates.forEach(c => {
+      svg += '<circle class="node' + (a.cw === c ? ' cw' : '') + '" cx="' + pos[c][0] + '" cy="' + pos[c][1] + '" r="' + nr + '"/>';
+      svg += '<text x="' + pos[c][0] + '" y="' + (pos[c][1] + 5) + '" text-anchor="middle">' + c + '</text>';
+    });
+    graphEl.innerHTML = svg + '</svg>';
+    const wins = candidates.map(x => { const l = candidates.filter(y => y !== x && a.beats[x][y]); return x + (l.length ? ' şunları yener: ' + l.join(', ') : ' kimseyi yenemez'); }).join('; ');
+    graphEl.setAttribute('aria-label', 'Çoğunluk çizgesi. ' + wins + '. ' + (a.cycle ? 'Döngü var.' : 'Döngü yok.'));
+  }
+
+  function run() {
+    const { candidates } = config();
+    ballots = withHuman(others);
+    const a = analyse(ballots, candidates);
+    const human = modeSelect.value !== 'auto';
+    const compare = modeSelect.value === 'compare';
+    const without = ballots.slice(1);
+
+    let cols = '<tr><th>Sıra</th>' + ballots.map((_, i) => '<th' + (i === 0 && human ? ' class="you"' : '') + '>' + (i === 0 && human ? 'Sen' : 'S' + (i + 1)) + '</th>').join('') + '</tr>';
+    for (let k = 0; k < candidates.length; k++) {
+      cols += '<tr><td>' + (k + 1) + '.</td>' + ballots.map((b, i) => '<td' + (i === 0 && human ? ' class="you"' : '') + '>' + b.split('>')[k] + '</td>').join('') + '</tr>';
+    }
+    profileEl.innerHTML = '<h3>Tercih profili</h3><table>' + cols + '</table>';
+
+    let pivotal = 0;
+    let rows = '<tr><td></td>' + candidates.map(c => '<th>' + c + '</th>').join('') + '</tr>';
+    candidates.forEach(x => {
+      rows += '<tr><th>' + x + '</th>' + candidates.map(y => {
+        if (x === y) return '<td class="self">—</td>';
+        const [vx, vy] = pair(ballots, x, y);
+        let cls = vx > vy ? 'win' : 'lose';
+        if (compare) {
+          const [wx, wy] = pair(without, x, y);
+          const before = wx > wy ? 1 : wx < wy ? -1 : 0;
+          const after = vx > vy ? 1 : -1;
+          if (before !== after) { cls += ' pivot'; if (x < y) pivotal++; }
+        }
+        return '<td class="' + cls + '">' + vx + '–' + vy + '</td>';
+      }).join('') + '</tr>';
+    });
+    resultsEl.innerHTML = '<table>' + rows + '</table>';
+
+    winnerEl.textContent = a.cw || 'Yok';
+    contestsEl.textContent = candidates.length * (candidates.length - 1) / 2;
+    cycleEl.textContent = a.cycle ? 'Evet' : 'Hayır';
+    drawGraph(candidates, a);
+
+    if (scenarioSelect.value === 'agenda') {
+      const counts = agendaWinners(candidates, a.beats);
+      const tot = Object.values(counts).reduce((s, v) => s + v, 0);
+      agendaEl.innerHTML = '<b>Sıralı gündemler:</b> ' + Object.keys(counts).sort().map(c => c + ': ' + counts[c] + '/' + tot + ' sıra').join(' · ') +
+        (Object.keys(counts).length > 1 ? '. Kazananı gündemi belirleyen seçer.' : '.');
+    } else {
+      agendaEl.textContent = '';
+    }
+
+    descEl.textContent = scenarioSelect.value !== 'winner' && a.cw
+      ? 'Bu profilde döngü kazananı engellemiyor: ' + a.cw + ' her rakibini yeniyor' + (scenarioSelect.value === 'agenda' ? ', her gündemde o seçilir.' : '.')
+      : scenarioSelect.value === 'winner' && !a.cw
+      ? 'Bu profilde Condorcet kazananı yok: çoğunluk tercihi döngü kuruyor.'
+      : scenarioSelect.value === 'cycle'
+      ? 'Çoğunluk döngüsü ara: her seçmenin sıralaması geçişlidir, çoğunluğunki olmak zorunda değildir.'
+      : scenarioSelect.value === 'winner'
+        ? 'Her rakibini ikili karşılaşmada yenen bir aday ara.'
+        : 'Döngüsel çoğunluklarda ikili oylamaların sırası kazananı belirler.';
+
+    addLog('Profil incelendi: ' + (a.cw ? 'Condorcet kazananı ' + a.cw : 'Condorcet kazananı yok') + (a.cycle ? ', çoğunluk döngüsü' : '') +
+      (compare ? ', oyun ' + pivotal + ' karşılaşmada kilit' : '') + '.');
+  }
+
+  function make(forceRandom) {
+    rankingSelect.disabled = modeSelect.value === 'auto';
+    generate(forceRandom);
+    run();
+  }
+
+  runBtn.addEventListener('click', run);
+  randomBtn.addEventListener('click', () => make(true));
+  resetBtn.addEventListener('click', () => {
+    log = [];
+    logEl.innerHTML = '';
+    rankingSelect.selectedIndex = 0;
+    make(false);
+  });
+
+  scenarioSelect.addEventListener('change', () => make(false));
+  modeSelect.addEventListener('change', () => make(false));
+  levelSelect.addEventListener('change', () => make(false));
+  rankingSelect.addEventListener('change', () => { if (modeSelect.value !== 'auto') run(); });
+
+  make(false);
+})();
+</script>

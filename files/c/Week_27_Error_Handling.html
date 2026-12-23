@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Week 27 — Error Handling Strategies"
 permalink: /files/c/Week_27_Error_Handling.html
-excerpt: "Checking return values consistently, errno with perror and strerror, assert versus runtime checks, the goto cleanup idiom, and designing an error contract for a whole module."
+excerpt: "Programming with C, Week 27 lecture notes: checking return values, errno with perror and strerror, assert and static_assert, the goto cleanup idiom."
 lang: en
 hreflang:
   tr: /files/c/Hafta_27_Hata_Yonetimi.html
@@ -81,7 +81,7 @@ course:
 <section>
   <h2><span class="c-wk-num">2</span>Checking return values</h2>
 
-  <p>Every standard library function that can fail says so. The convention varies, which is why a table is worth keeping in view:</p>
+  <p>Almost every standard library function that can fail says so; <code>atoi</code> and <code>atof</code> (week 23) are the exceptions you have met. The convention varies, which is why a table is worth keeping in view:</p>
 
   <table>
     <thead><tr><th>Function</th><th>Failure looks like</th></tr></thead>
@@ -111,11 +111,12 @@ course:
 
   <p><strong>It is only meaningful after a function has reported failure.</strong> Library functions may set it on success too, so testing it without first seeing a failure indication is meaningless.</p>
 
-  <p><strong>Set it to 0 before calls that need it.</strong> Required for <code>strtol</code> and the mathematics functions, which report range errors only through <code>errno</code>.</p>
+  <p><strong>Set it to 0 before calls that need it.</strong> Required for <code>strtol</code>, because the <code>LONG_MAX</code> it returns on overflow is also a valid result, and for a mathematics function whose <code>errno</code> you test (week 24: not every library sets it).</p>
 
   <p><strong>Save it immediately.</strong> Any intervening library call can overwrite it — including the <code>fprintf</code> you are using to report the problem:</p>
 
-<pre><code>if (fopen(path, "r") == NULL) {
+<pre><code>FILE *f = fopen(path, "r");
+if (f == NULL) {
     int saved = errno;                         /* capture first */
     fprintf(stderr, "opening %s: %s\n", path, strerror(saved));
     return saved;
@@ -128,7 +129,7 @@ course:
 fprintf(stderr, "%s: %s\n", path, strerror(errno));
 /* the same text, under your control */</code></pre>
 
-  <p><code>perror</code> is convenient and always writes to <code>stderr</code>. <code>strerror</code> returns the message so you can place it in a larger sentence, log it, or send it elsewhere — at the cost of returning a pointer to a static buffer, which the next call overwrites.</p>
+  <p><code>perror</code> is convenient and always writes to <code>stderr</code>. <code>strerror</code> returns the message so you can place it in a larger sentence, log it, or send it elsewhere — at the cost that you must not modify the text and a later call may overwrite it.</p>
 </section>
 
 <section>
@@ -244,8 +245,7 @@ cleanup:
   <p>For several resources with distinct cleanup, use cascading labels in reverse order of acquisition:</p>
 
 <pre><code>    …
-    goto cleanup_all;
-
+     ok = true;           /* success falls through every label */
 cleanup_all:
     free(buffer);
 cleanup_out:
@@ -303,6 +303,7 @@ const char *csv_status_name(CsvStatus s);</code></pre>
 #include &lt;stdlib.h&gt;
 #include &lt;string.h&gt;
 #include &lt;errno.h&gt;
+#include &lt;limits.h&gt;
 #include &lt;assert.h&gt;
 #include &lt;stdbool.h&gt;
 
@@ -380,7 +381,8 @@ static FcStatus double_numbers(const char *in_path, const char *out_path,
         errno = 0;
         char *end;
         long value = strtol(buffer, &amp;end, 10);
-        if (end == buffer || *end != '\0' || errno == ERANGE) {
+        if (end == buffer || *end != '\0' || errno == ERANGE
+            || value &gt; LONG_MAX / 2 || value &lt; LONG_MIN / 2) {
             status = FC_BAD_FORMAT;
             goto cleanup;
         }
@@ -435,12 +437,13 @@ static void try_case(const char *label, const char *contents)
     long lines = -1;
     FcStatus s = double_numbers(contents == NULL ? "does_not_exist.txt" : in,
                                 out, &amp;lines);
+    int saved = errno;                    /* before printf can change it */
 
     printf("  %-22s -&gt; %-16s", label, fc_status_name(s));
     if (s == FC_OK) {
         printf("(%ld lines)\n", lines);
     } else if (s == FC_ERRNO) {
-        printf("(%s)\n", strerror(errno));
+        printf("(%s)\n", strerror(saved));
     } else {
         printf("(lines_out untouched: %ld)\n", lines);
     }
@@ -451,7 +454,7 @@ static void try_case(const char *label, const char *contents)
 
 int main(void)
 {
-    puts("== one contract, every failure path exercised ==");
+    puts("== one contract, several kinds of failure ==");
     try_case("normal input",     "1\n2\n3\n");
     try_case("blank lines",      "1\n\n2\n");
     try_case("not a number",     "1\nabc\n");
@@ -487,7 +490,7 @@ int main(void)
 
   <h3>What the design buys</h3>
 
-  <p><strong>Every failure path is exercised</strong> and none of them leaks. Run it under the leak checker and there is no output — including on the paths that failed after opening two files and allocating a buffer. That is the point of the single cleanup block.</p>
+  <p><strong>Four failing inputs are tried</strong> and none of them leaks. Run it under the leak checker and there is no output — including on the runs that failed after opening two files and allocating a buffer. That is the point of the single cleanup block.</p>
 
   <p><strong><code>lines_out</code> is untouched on failure.</strong> The output shows <code>-1</code> for every failing case except the missing file (which prints the <code>errno</code> message instead), because the assignment happens only on the success path. A caller that ignores the status still cannot mistake stale data for a result.</p>
 
@@ -496,9 +499,9 @@ int main(void)
   <h3>Two experiments</h3>
 
   <p><strong>Break the assertion.</strong> Call <code>double_numbers(NULL, "out.txt", &amp;lines)</code>:</p>
-<pre><code>errors: errors.c:40: double_numbers: Assertion `in_path != NULL' failed.
+<pre><code>errors: errors.c:41: double_numbers: Assertion `in_path != NULL' failed.
 Aborted (core dumped)</code></pre>
-  <p>Now rebuild with <code>-DNDEBUG</code> and the same call segfaults inside <code>fopen</code> instead. The assertion did not make the program correct; it made the bug obvious at the boundary where it was introduced.</p>
+  <p>Now rebuild with <code>-DNDEBUG</code>: the null pointer reaches <code>fopen</code>, which is undefined behavior. With glibc <code>fopen</code> simply fails with <code>errno</code> set to <code>EFAULT</code>, so the function returns <code>FC_ERRNO</code> and the bug looks like an ordinary system error (Bad address). The assertion did not make the program correct; it made the bug obvious at the boundary where it was introduced.</p>
 
   <p><strong>Remove the <code>goto</code> and write it with early returns.</strong> Then delete one <code>fclose(in)</code> from one branch — a one-line mistake — and run under the leak checker with an input that triggers that branch. The leak is reported; the version with one cleanup path had no branch in which to make the mistake.</p>
 </section>

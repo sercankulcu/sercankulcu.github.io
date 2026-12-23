@@ -1,8 +1,6 @@
 # -*- coding: utf-8 -*-
 NOT = dict(
-    excerpt=('Guide to AI and Data Courses, Chapter 25 lecture notes: the central question and core concepts of Data Mining; '
-             'support, confidence and lift with Apriori, k-means clustering, preprocessing and outliers; worked examples, and '
-             'how the course overlaps with and differs from its neighbors.'),
+    excerpt='Chapter 25 lecture notes, Data Mining: support, confidence and lift with Apriori, k-means clustering, preprocessing and outliers, with worked examples.',
     lead=('A supermarket has kept a year of receipts and asks a question nobody thought to ask in advance: which products end up in '
           'the same basket? There is no hypothesis to test; the answer is already in the data, waiting to be found. Data mining is '
           'the course about this kind of discovery: counting frequent itemsets, grouping similar records, singling out the '

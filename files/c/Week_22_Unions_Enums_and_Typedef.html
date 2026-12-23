@@ -45,7 +45,7 @@ course:
 <header class="c-wk-hero">
   <div class="c-wk-eyebrow">Programming with C · Intermediate · Week 22</div>
   <h1>Unions, Enumerations, and Type Aliases</h1>
-  <p class="c-wk-lead">Three small features that finish C's type system. One of them — the enumeration — buys you a genuine static check the language otherwise never offers. Another — the union — is the only place C lets you interpret the same bytes two ways, which is powerful and requires discipline.</p>
+  <p class="c-wk-lead">Three small features that finish C's type system. One of them — the enumeration — buys you a genuine static check the language otherwise never offers. Another — the union — lets you interpret the same bytes in two ways, which is powerful and requires discipline.</p>
   <div class="c-wk-goals">
     <strong>By the end of this week you can</strong>
     <ul>
@@ -140,7 +140,7 @@ const IntPtr p = q;       /* a CONST POINTER, not a pointer to const */</code></
 <section>
   <h2><span class="c-wk-num">3</span>Unions</h2>
 
-  <p>A union's members all occupy the <em>same</em> storage. Its size is that of its largest member, and only one member holds a meaningful value at any moment.</p>
+  <p>A union's members all occupy the <em>same</em> storage. Its size is that of its largest member, rounded up if alignment requires it, and only one member holds a meaningful value at any moment.</p>
 
 <pre><code>union Value {
     int    as_int;
@@ -178,10 +178,10 @@ printf("%f\n", v.as_double);   /* garbage: you did not store a double */</code><
       </g>
       <text x="475" y="110" fill="currentColor" font-size="11.5" text-anchor="middle" opacity=".75" font-family="inherit">union: 8 bytes, all overlaid — one valid at a time</text>
     </svg>
-    <p class="c-wk-cap">Reading a member you did not write gives an unspecified value, and is how type punning is done.</p>
+    <p class="c-wk-cap">Reading a member you did not write reinterprets the stored bytes in that member's type; this is type punning.</p>
   </div>
 
-  <p>Reading a member other than the one last written is <em>unspecified</em> behavior in C — implementations commonly define it as reinterpreting the bytes, which makes unions the standard way to inspect a value's representation. That is legitimate and useful, and is exactly what week 4's float-byte dump did by another route.</p>
+  <p>Reading a member other than the one last written reinterprets the stored bytes in the type of the member you read (C17 6.5.2.3). Two cautions apply: the bytes may not form a valid value of that type, and bytes that the last write did not cover have <em>unspecified</em> values. Unions are therefore a standard way to inspect a value's representation. That is legitimate and useful, and is exactly what week 4's float-byte dump did by another route.</p>
 
   <p>What is <em>not</em> legitimate is forgetting which member is live. A bare union carries no record of that, so it is almost always wrong on its own.</p>
 </section>
@@ -448,9 +448,9 @@ int main(void)
     TOKEN_STRING          /* new */
 } TokenKind;</code></pre>
 
-<pre><code>variants.c:20:5: warning: enumeration value 'TOKEN_STRING' not handled
+<pre><code>variants.c:21:5: warning: enumeration value 'TOKEN_STRING' not handled
                  in switch [-Wswitch]
-variants.c:63:5: warning: enumeration value 'TOKEN_STRING' not handled
+variants.c:64:5: warning: enumeration value 'TOKEN_STRING' not handled
                  in switch [-Wswitch]</code></pre>
 
   <p>Two warnings, pointing at exactly the two functions that must be updated. Now add <code>default: return "?";</code> to <code>kind_name</code> and rebuild: one warning disappears — and with it, the guarantee. That is the trade-off, and on a switch over an enumeration it is usually the wrong side to take.</p>
@@ -468,10 +468,10 @@ variants.c:63:5: warning: enumeration value 'TOKEN_STRING' not handled
     <thead><tr><th>Mistake</th><th>What happens</th><th>Fix</th></tr></thead>
     <tbody>
       <tr><td>Adding <code>default</code> to a switch over an enum</td><td>Loses the unhandled-value warning</td><td>Omit it; handle out-of-range after the switch.</td></tr>
-      <tr><td>Reading a union member you did not write</td><td>Unspecified value</td><td>Track the live member with a tag.</td></tr>
+      <tr><td>Reading a union member you did not write</td><td>The bytes are read in the wrong type</td><td>Track the live member with a tag.</td></tr>
       <tr><td>A bare union in an interface</td><td>Callers cannot know what is valid</td><td>Wrap it in a struct with an enum tag.</td></tr>
       <tr><td>Assuming <code>sizeof</code> equals the sum of members</td><td>Off by the padding</td><td>Use <code>sizeof</code> and <code>offsetof</code>; never compute by hand.</td></tr>
-      <tr><td>Declaring members smallest-first</td><td>Wasted space, worse cache use</td><td>Largest to smallest.</td></tr>
+      <tr><td>Mixing small and large members</td><td>Wasted space, worse cache use</td><td>Largest to smallest.</td></tr>
       <tr><td><code>typedef int *IntPtr;</code> then <code>const IntPtr</code></td><td>A const pointer, not a pointer to const</td><td>Do not hide <code>*</code> behind a typedef.</td></tr>
       <tr><td>Writing a struct's bytes to a file directly</td><td>Padding and layout are not portable</td><td>Serialize member by member — week 37.</td></tr>
       <tr><td>Assuming an enum variable holds only listed values</td><td>It can hold any value of the underlying type</td><td>Validate input before switching on it.</td></tr>
@@ -494,7 +494,7 @@ variants.c:63:5: warning: enumeration value 'TOKEN_STRING' not handled
 
   <details>
     <summary>Why is a bare union almost always wrong in an interface?</summary>
-    <p>Because nothing in it records which member currently holds a valid value, and reading the wrong one yields an unspecified result. The caller would have to track that separately and correctly. Pairing the union with an enum tag inside a structure makes the state explicit and lets the compiler check every access site.</p>
+    <p>Because nothing in it records which member currently holds a valid value, and reading the wrong one interprets the bytes in the wrong type. The caller would have to track that separately and correctly. Pairing the union with an enum tag inside a structure makes the state explicit and lets the compiler check every access site.</p>
   </details>
 
   <details>

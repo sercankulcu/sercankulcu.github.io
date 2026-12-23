@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 ICERIK = dict(
-    excerpt=('Guide to AI and Data Courses, Chapter 32 slides: Probability and Statistics — probability, distributions, '
-             'Bayes\' rule, estimation, hypothesis testing, why AI needs it, history and neighboring courses.'),
+    excerpt="Chapter 32 slides, Probability and Statistics: probability, distributions, Bayes' rule, estimation, hypothesis testing, why AI needs it.",
     gundem=['Probability and Bayes', 'Distributions', 'Estimation', 'Hypothesis testing', 'Where in AI', 'Neighboring courses'],
     tanim=('Probability is the language for measuring uncertainty; statistics uses it to draw general conclusions from '
            '<b>limited data</b>. Every model in AI and data courses works under uncertainty, and only this course can '
@@ -53,7 +52,7 @@ ICERIK = dict(
              'Gambler\'s fallacy'],
     yanilgilar=[
         ('If p = 0.03, the hypothesis is 97% likely to be true.', 'The p-value is the probability of data this extreme if the null hypothesis holds; it is not the probability of the hypothesis.'),
-        ('Correlation implies causation.', 'A common cause or chance also produces correlation; causation needs an experiment.'),
+        ('Correlation implies causation.', 'A common cause or chance also produces correlation; causation needs an experiment or causal inference.'),
         ('If a test is 99% accurate, a positive means 99% disease.', 'If the disease is rare, most positives may be false alarms; Bayes\' rule brings in the base rate.'),
         ('With enough data, statistics is unnecessary.', 'In big data even trivial differences come out "significant"; effect size and bias still matter.'),
     ],
@@ -96,7 +95,7 @@ ICERIK = dict(
     ],
     riskler=[
         ('p-hacking', 'Trying many analysis choices and reporting only the "significant" one makes chance look like a finding.'),
-        ('Multiple testing', 'At the 0.05 level, a hundred comparisons yield about five false positives; without a correction, spurious findings appear.'),
+        ('Multiple testing', 'With no real effects, a hundred tests at the 0.05 level yield about five false positives; without a correction, spurious findings appear.'),
         ("Simpson's paradox", 'A trend can reverse when groups are combined; the 1973 Berkeley graduate admissions data is the well-known example.'),
         ('Selection bias', 'A non-random sample misleads however large it is, as the 1936 Literary Digest poll showed.'),
     ],

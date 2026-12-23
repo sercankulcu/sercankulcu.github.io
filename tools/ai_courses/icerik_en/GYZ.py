@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 ICERIK = dict(
-    excerpt=('Guide to AI and Data Courses, Chapter 36 slides: Embedded AI — resource limits, quantization, pruning, '
-             'distillation, efficient architectures, TinyML, history, neighboring courses, overlaps.'),
+    excerpt='Chapter 36 slides, Embedded AI: resource limits, quantization, pruning, distillation, efficient architectures, TinyML, history and neighboring courses.',
     gundem=['Resource limits', 'Quantization', 'Pruning and distillation', 'Efficient architectures', 'Devices and accelerators', 'Neighboring courses'],
     tanim=('Embedded AI studies running trained models on devices with limited memory, compute and energy, such as '
            'phones, cameras or microcontrollers. The course covers shrinking a model by <b>quantization</b>, pruning and '
@@ -47,7 +46,7 @@ ICERIK = dict(
         ('On-phone AI', 'Photo enhancement, offline translation.'),
         ('Farming and environment', 'Sound and pest detection on battery sensors.'),
     ],
-    araclar=['TensorFlow Lite', 'ONNX Runtime', 'ExecuTorch', 'Edge Impulse', 'CMSIS-NN', 'Arduino', 'NVIDIA Jetson'],
+    araclar=['TensorFlow Lite (LiteRT)', 'ONNX Runtime', 'ExecuTorch', 'Edge Impulse', 'CMSIS-NN', 'Arduino', 'NVIDIA Jetson'],
     veriler=['Speech Commands', 'Visual Wake Words', 'MNIST', 'CIFAR-10', 'ImageNet', 'MLPerf Tiny'],
     araclar_not='Success is not measured by accuracy alone: model size, peak memory, latency and energy go in the same table.',
     yanilgilar=[

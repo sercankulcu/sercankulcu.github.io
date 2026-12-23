@@ -1,8 +1,6 @@
 # -*- coding: utf-8 -*-
 NOT = dict(
-    excerpt=('Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 35 ders notu: Makine Öğrenmesi Sistemleri ve MLOps dersinin sorusu, '
-             'tarihçesi ve temel kavramları; model sunma, gecikme ve kapasite, veri kaymasını ölçmek, kanarya dağıtımı ve '
-             'A/B testi; çözümlü örnekler, komşu derslerle örtüşme ve ayrışma.'),
+    excerpt='Bölüm 35 ders notu, Makine Öğrenmesi Sistemleri ve MLOps: model sunma, gecikme ve kapasite, veri kaymasını ölçmek, kanarya dağıtımı ve A/B testi, çözümlü örnekler.',
     lead=('Bir bankanın kredi modeli not defterinde çok iyi sonuç vermiş olabilir; asıl sınav, o modelin her gün binlerce '
           'başvuruya yanıt verdiği, başvuru kitlesinin zamanla değiştiği ve kimsenin ekrana bakmadığı aylarda başlar. '
           'MLOps bu ikinci dönemin dersidir: modeli bir hizmet olarak çalıştırmak, ne kadar hızlı ve ne kadar çok isteğe '

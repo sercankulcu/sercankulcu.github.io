@@ -1,9 +1,6 @@
 # -*- coding: utf-8 -*-
 NOT = dict(
-    excerpt=('Guide to AI and Data Courses, Chapter 32 lecture notes: the question, history and core concepts of '
-             'Probability and Statistics; conditional probability and Bayes\' rule, expectation, variance and the central '
-             'limit theorem, estimation and hypothesis testing; worked examples, overlaps and differences with '
-             'neighboring courses.'),
+    excerpt="Chapter 32 lecture notes, Probability and Statistics: conditional probability and Bayes' rule, expectation, variance and the central limit theorem.",
     lead=('A hospital adopts a new screening test that the manufacturer describes as "95 percent reliable". What should '
           'we tell a patient whose test comes back positive? The answer may be far lower than most people expect, and '
           'finding it requires probability. Probability and Statistics teaches how to express uncertainty in numbers and '
@@ -113,7 +110,7 @@ NOT = dict(
              'around 3.5: fewer than 4% of such averages exceed 4.</p>'),
             ('h3', 'Why is the normal distribution everywhere?'),
             'The <em>central limit theorem</em> states that the average of independent, identically distributed '
-            'observations approaches a normal distribution as <span class="m">n</span> grows, even when the individual '
+            'observations with finite variance approaches a normal distribution as <span class="m">n</span> grows, even when the individual '
             'observations are not normal. A single die is uniform and looks nothing like a bell curve, yet its averages do. '
             'In practice, the theorem lets us build confidence intervals and tests for means without knowing the '
             'distribution of the underlying process. The <em>law of large numbers</em> states that '
@@ -206,7 +203,7 @@ NOT = dict(
         ('A researcher tests 20 different features against an outcome in the same data set, using the 0.05 level for each '
          'test, although in reality none of the features has any effect. How many "significant" results should be '
          'expected, and what is the probability of getting at least one? What should be done?',
-         'The expected number is <span class="m">20 · 0.05 = 1</span>, and the probability of at least one is '
+         'The expected number is <span class="m">20 · 0.05 = 1</span>, and, treating the tests as independent, the probability of at least one is '
          '<span class="m">1 − 0.95<sup>20</sup> ≈ 0.64</span>. The number of tests should be declared in advance and a '
          'correction applied (for example Bonferroni, with a per-test threshold of <span class="m">0.05/20 = 0.0025</span>), '
          'and any finding should be confirmed on separate data.'),

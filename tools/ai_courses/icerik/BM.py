@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 ICERIK = dict(
-    excerpt=('Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 9: Bulanık Mantık ve Bulanık Sistemler dersinin tanıtımı; '
-             'bulanık küme, üyelik fonksiyonu, dilsel kurallar, bulanık denetim, kısa tarihçe, komşu dersler ve ayrışma noktaları.'),
+    excerpt='Bölüm 9 sunumu, Bulanık Mantık ve Bulanık Sistemler: bulanık küme, üyelik fonksiyonu, dilsel kurallar, bulanık denetim, tarihçe ve komşu dersler.',
     gundem=['Bulanık kümeler', 'Üyelik fonksiyonu', 'Dilsel kurallar', 'Bulanık çıkarım', 'Bulanık denetim', 'Komşu dersler'],
     tanim=('Bulanık mantık, bir ögenin bir kümeye ya ait olduğu ya da olmadığı keskin ayrımı bırakır; ögeye 0 ile 1 '
            'arasında bir <b>üyelik derecesi</b> verir. Böylece "sıcak", "biraz hızlı" gibi dilsel kavramlarla kurallar '
@@ -92,7 +91,7 @@ ICERIK = dict(
     ],
     riskler=[
         ('Keyfî üyelik fonksiyonları', 'Üçgenin köşelerinin kimce, neye göre seçildiği çoğu zaman belgelenmez; başka biçimlerle aynı kurallar farklı karar verir.'),
-        ('Kural patlaması', 'Girdi ve terim sayısı arttıkça kural sayısı üstel büyür; atlanan kombinasyonlarda denetleyici öngörülmeyen çıktı verir.'),
+        ('Kural patlaması', 'Kural sayısı girdi sayısıyla üstel büyür; atlanan kombinasyonlarda denetleyici öngörülmeyen çıktı verir.'),
         ('Kanıtsız kararlılık', 'Deneme yanılmayla ayarlanan denetleyicinin kapalı döngüde kararlı kalacağı çoğu zaman kanıtlanmaz; fren gibi sistemlerde risklidir.'),
         ('Sayı kılığında öznellik', 'Tıpta ya da kredide bulanık puan kesin bir ölçüm gibi sunulursa uzmanın önyargısı bilimsel görünen bir sayıya dönüşür.'),
     ],

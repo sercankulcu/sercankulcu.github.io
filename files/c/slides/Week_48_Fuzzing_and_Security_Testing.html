@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Week 48: Fuzzing and Security Testing"
 permalink: /files/c/slides/Week_48_Fuzzing_and_Security_Testing.html
-excerpt: "Programming with C, Week 48 slides: coverage-guided fuzzing with libFuzzer, fuzz targets and seed corpora, fuzzing with sanitizers, minimizing crashes, threat modeling, and fuzzing a configuration parser."
+excerpt: "Programming with C, Week 48 slides: coverage-guided fuzzing with libFuzzer, fuzz targets and seed corpora, fuzzing with sanitizers, minimizing crashes."
 lang: en
 hreflang:
   tr: /files/c/sunumlar/Hafta_48_Fuzzing_ve_Guvenlik_Testi.html
@@ -157,6 +157,7 @@ course:
     <span class="kw">return</span> 0;                     <span class="cm">/* non-zero is reserved */</span>
 }</pre>
 <pre class="sh c48-gap">clang -g -O1 -fsanitize=fuzzer,address,undefined \
+      -fno-sanitize-recover=undefined \
       -o fuzz_parser fuzz_parser.c parser.c
 ./fuzz_parser corpus/ -max_len=4096</pre>
           <ul class="ds-deck__small c48-gap">
@@ -213,7 +214,7 @@ kw3="="
             <thead><tr><th>Flag</th><th>Turns into a crash</th></tr></thead>
             <tbody>
               <tr><td><code>-fsanitize=address</code></td><td>Overruns, use-after-free, double free, leaks</td></tr>
-              <tr><td><code>-fsanitize=undefined</code></td><td>Signed overflow, bad shifts, misaligned access</td></tr>
+              <tr><td><code>-fsanitize=undefined</code></td><td>Signed overflow, bad shifts, misaligned access (with <code>-fno-sanitize-recover</code>)</td></tr>
               <tr><td><code>-fsanitize=memory</code></td><td>Uninitialized reads (separate build)</td></tr>
             </tbody>
           </table>
@@ -437,6 +438,7 @@ Config *config_parse(<span class="kw">const</span> <span class="kw">uint8_t</spa
     <span class="kw">return</span> 0;
 }</pre>
 <pre class="sh c48-sm c48-gap">clang -g -O1 -fsanitize=fuzzer,address,undefined \
+      -fno-sanitize-recover=undefined \
       -o fuzz_parser fuzz_parser.c parser.c
 
 mkdir -p corpus
@@ -517,6 +519,7 @@ cp minimized-* tests/regressions/
     <span class="kw">if</span> (!parse_long(value, &amp;n) || n &lt; 0 || n &gt; MAX_VALUES) {
         <span class="kw">goto</span> invalid;                          <span class="cm">/* bound it BEFORE allocating */</span>
     }
+    free(c-&gt;values);                  <span class="cm">/* the key may appear twice */</span>
     c-&gt;values = calloc((<span class="kw">size_t</span>)n, <span class="kw">sizeof</span> *c-&gt;values);   <span class="cm">/* checks overflow */</span>
     <span class="kw">if</span> (c-&gt;values == NULL &amp;&amp; n &gt; 0) <span class="kw">goto</span> invalid;
     c-&gt;value_count = (<span class="kw">size_t</span>)n;

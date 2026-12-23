@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 ICERIK = dict(
-    excerpt=('Guide to AI and Data Courses, Chapter 13 slides: Generative Models — likelihood, latent space, VAEs, GANs, '
-             'diffusion and autoregressive models, history and neighboring courses.'),
+    excerpt='Chapter 13 slides, Generative Models: likelihood, latent space, VAEs, GANs, diffusion and autoregressive models, history and neighboring courses.',
     gundem=['Data distribution', 'Latent space', 'VAEs and GANs', 'Diffusion', 'Autoregressive models', 'Neighboring courses'],
     tanim=('Generative models learn the probability distribution of data and <b>generate new samples</b> from it. A '
            'discriminative model asks "is this image a cat?", while a generative model asks "how are cat images '
@@ -90,7 +89,7 @@ ICERIK = dict(
     ],
     riskler=[
         ('Deepfakes', "A person's face and voice are imitated without consent and used for fraud, blackmail and election disinformation."),
-        ('Training data without consent', "Web-scraped datasets such as LAION-5B contain works without their owners' permission; copyright lawsuits are ongoing."),
+        ('Training data without consent', "Web-scraped datasets such as LAION-5B link to works whose owners gave no permission; copyright lawsuits are ongoing."),
         ('Model collapse', 'Models retrained on generated data lose the tails of the distribution over generations, and their outputs grow uniform.'),
         ('The metric illusion', 'Metrics such as FID do not always agree with human judgment; a model tuned to the metric can look worse to the eye.'),
     ],

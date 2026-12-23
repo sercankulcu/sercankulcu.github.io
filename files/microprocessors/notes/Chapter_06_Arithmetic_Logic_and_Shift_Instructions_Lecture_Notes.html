@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Chapter 6: Arithmetic, Logic and Shift Instructions — Lecture Notes"
 permalink: /files/microprocessors/notes/Chapter_06_Arithmetic_Logic_and_Shift_Instructions_Lecture_Notes.html
-excerpt: "Lecture notes for Chapter 6 of Microprocessors: the arithmetic and logic instructions of the 8086 and the flag effect of each; CF versus OF, ADD, ADC, SUB, SBB, CMP, AND, OR, XOR, TEST, MUL, IMUL, DIV, IDIV, CBW, CWD, INC, DEC, NOT, NEG, shift and rotate instructions, multiword addition and multiplication, array summation, BCD adjust instructions (AAA, AAS, AAM, AAD, DAA, DAS) and temperature conversion; clock cycle counts and the divide error; with worked examples and code traces."
+excerpt: "Lecture notes for Chapter 6 of Microprocessors: the arithmetic and logic instructions of the 8086 and the flag effect of each, CF versus OF, ADD, ADC, SUB."
 lang: en
 seo_title: "Chapter 6: Arithmetic, Logic and Shift Instructions · Microprocessors Lecture Notes"
 og_image: https://sercankulcu.github.io/courses-pdfs/covers/mikroislemciler.jpg
@@ -392,7 +392,7 @@ course:
 </table>
 </div>
 
-<p>These rules resemble those for MOV and stem from the same hardware limits. The two operands cannot both be in memory: <code>ADD [BX], [SI]</code> is invalid because the instruction's ModR/M byte can describe only one memory address. The two operands must be the same size: <code>ADD AL, BX</code> tries to add a 16-bit number to an 8-bit register, and the assembler rejects it. The destination cannot be a constant, since <code>ADD 5, AL</code> would have nowhere to put the result. Segment registers cannot be used in arithmetic: <code>ADD DS, AX</code> is invalid, and DS can only be changed with MOV, PUSH and POP.</p>
+<p>These rules resemble those for MOV and stem from the same hardware limits. The two operands cannot both be in memory: <code>ADD [BX], [SI]</code> is invalid because the instruction's ModR/M byte can describe only one memory address. The two operands must be the same size: <code>ADD AL, BX</code> tries to add a 16-bit number to an 8-bit register, and the assembler rejects it. The destination cannot be a constant, since <code>ADD 5, AL</code> would have nowhere to put the result. Segment registers cannot be used in arithmetic: <code>ADD DS, AX</code> is invalid, and DS is loaded with MOV, POP or LDS.</p>
 
 <p>When a memory operand is combined with a constant, neither one tells the assembler the size. In <code>AND [SI], 0Fh</code>, 0Fh could be a byte or a word, so you must write <code>BYTE PTR</code> or <code>WORD PTR</code>. If one operand is a register or a variable of known type, the size is taken from that.</p>
 
@@ -1174,7 +1174,7 @@ z <span class="dir">dw</span> 4 <span class="dir">dup</span>(0)       <span clas
 
 <h3 id="s6-7-3"><span class="nt-num">6.7.3</span>Shift count, OF and timing</h3>
 
-<p>On the 8086 the shift count can be given in only two ways: as the constant 1 or in the CL register. <code>SHL AX, 1</code> and <code>SHR AL, CL</code> are valid. Constants greater than 1, as in <code>SHL AL, 4</code>, arrived with the 80186 and later processors; in 8086 code you write <code>SHL AL, 1</code> four times, or <code>MOV CL, 4</code> followed by <code>SHL AL, CL</code>. emu8086 accepts the longer-count form, but the code it produces will not run on a real 8086. The 8086 does not mask the count in CL, so with CL = 255 it really shifts 255 times; the 80286 and later processors cut the count down to 5 bits (0–31).</p>
+<p>On the 8086 the shift count can be given in only two ways: as the constant 1 or in the CL register. <code>SHL AX, 1</code> and <code>SHR AL, CL</code> are valid. Constants greater than 1, as in <code>SHL AL, 4</code>, arrived with the 80186 and later processors; in 8086 code you write <code>SHL AL, 1</code> four times, or <code>MOV CL, 4</code> followed by <code>SHL AL, CL</code>. emu8086 accepts the longer-count form and generates a series of one-bit shifts instead of a single instruction; MASM reports an error when assembling for the 8086. The 8086 does not mask the count in CL, so with CL = 255 it really shifts 255 times; the 80286 and later processors cut the count down to 5 bits (0–31).</p>
 
 <p>For shifts and rotates, OF is defined only when the count is 1. In a one-step left shift, OF tells whether the sign bit changed: OF = (new b7) XOR CF. Shifting 40h = 0100 0000b left gives 80h; the sign bit changes from 0 to 1, so OF = 1. Shifting C0h left also gives 80h, but the sign bit stays 1 and OF = 0, since −64 × 2 = −128 is correct. When the count is in CL and is greater than 1, OF is undefined.</p>
 
@@ -1440,8 +1440,8 @@ sum:
 <span class="kw">mov</span>     al, 05h
 <span class="cm">; al = al + ah = 09h + 05h = 0eh</span>
 <span class="kw">add</span>     al, ah
-<span class="cm">; clear tens byte of bcd</span>
-<span class="kw">xor</span>     ah, ah
+<span class="cm">; clear tens byte of bcd (MOV keeps AF for AAA)</span>
+<span class="kw">mov</span>     ah, 0
 <span class="cm">; adjust result to bcd form, ah = 1, al = 4 -&gt; '14'</span>
 <span class="kw">aaa</span>
 <span class="cm">; --- print the result (extra) ---</span>
@@ -1461,7 +1461,7 @@ sum:
   <tbody>
     <tr><td><code>mov ah, 09h</code> · <code>mov al, 05h</code></td><td><code>B4 09</code> · <code>B0 05</code></td><td>0905h</td><td>00h</td><td>0</td><td>0</td><td>two digits</td></tr>
     <tr><td><code>add al, ah</code></td><td><code>02 C4</code></td><td>090Eh</td><td>00h</td><td>0</td><td>0</td><td>9 + 5 = 0Eh; right in binary, not BCD</td></tr>
-    <tr><td><code>xor ah, ah</code></td><td><code>32 E4</code></td><td>000Eh</td><td>00h</td><td>0</td><td>?</td><td>the tens digit is cleared</td></tr>
+    <tr><td><code>mov ah, 0</code></td><td><code>B4 00</code></td><td>000Eh</td><td>00h</td><td>0</td><td>0</td><td>the tens digit is cleared</td></tr>
     <tr><td><code>aaa</code></td><td><code>37</code></td><td><b>0104h</b></td><td>00h</td><td><b>1</b></td><td><b>1</b></td><td>E &gt; 9: AL + 6 = 14h, AH + 1, the high nibble is cleared</td></tr>
     <tr><td><code>or ax, 3030h</code></td><td><code>0D 30 30</code></td><td>3134h</td><td>00h</td><td>0</td><td>?</td><td>'1', '4'</td></tr>
     <tr><td><code>mov bl, al</code> · <code>mov al, ah</code></td><td><code>8A D8</code> · <code>8A C4</code></td><td>3131h</td><td>34h</td><td>0</td><td>?</td><td>'4' saved, AL = '1'</td></tr>
@@ -1473,7 +1473,7 @@ sum:
 
 <p>09h + 05h = 0Eh, which is a correct 14 in binary, but BCD has no digit E. Adding 9 and 5 in the low nibbles produced no carry out of bit 3, so AF = 0. AAA sees that the low nibble E &gt; 9, so it adds 6 to AL (0Eh + 6 = 14h), increments AH by 1, sets AF and CF to 1, and clears the high nibble of AL, leaving AL = 04h. The result is AX = 0104h, the unpacked form of "14". <code>OR AX, 3030h</code> puts 3 in the high nibble of both bytes, giving AX = 3134h, the ASCII characters '1' and '4'. The rest of the program prints these two characters in turn.</p>
 
-<p>The <code>XOR AH, AH</code> line gives AAA a clean tens digit to carry into. Without it, the first digit (09h) would still be in AH, and AAA would turn it into 0Ah. Since AAA looks only at the low nibble of AL, there is no need to subtract 30h from ASCII digits before adding them. In '7' + '8' = 37h + 38h = 6Fh the low nibble F &gt; 9, so AAA gives AH = 01h, AL = 05h, and <code>OR AX, 3030h</code> produces '1' and '5'.</p>
+<p>The <code>MOV AH, 0</code> line gives AAA a clean tens digit to carry into. <code>XOR AH, AH</code> would not do here: XOR disturbs AF, and AAA relies on the AF set by ADD. In 9 + 8 = 11h the low nibble is 1, so only AF = 1 shows that an adjustment is needed. Without it, the first digit (09h) would still be in AH, and AAA would turn it into 0Ah. Since AAA looks only at the low nibble of AL, there is no need to subtract 30h from ASCII digits before adding them. In '7' + '8' = 37h + 38h = 6Fh the low nibble F &gt; 9, so AAA gives AH = 01h, AL = 05h, and <code>OR AX, 3030h</code> produces '1' and '5'.</p>
 
 <h3 id="s6-9-4"><span class="nt-num">6.9.4</span>Code trace: 5 − 8 with AAS</h3>
 
@@ -1510,7 +1510,7 @@ sum:
 
 <p>5 − 8 = −3, which is FDh in two's complement. A borrow was taken (CF = 1), and 5 − 8 in the low nibble also needed a borrow (AF = 1). Since AF = 1, AAS subtracts 6 from AL (FDh − 6 = F7h), borrows 1 from AH (00h − 1 = FFh) and clears the high nibble of AL, leaving AL = 07h. The result is AX = FF07h, and "7" appears on the screen.</p>
 
-<p>At first sight this result looks strange, since 5 − 8 ought to be −3. What AAS does is borrow 10 from a higher digit, just as in subtraction on paper: 15 − 8 = 7. CF = 1 signals that a borrow was taken and that the result is negative; 7 is the ten's complement of −3 (10 − 3 = 7). In a multidigit BCD subtraction this borrow is repaid with SBB when the next digit is subtracted, and AH = FFh reflects that. Had we started with AH = 01h (unpacked "15"), AAS would have given AX = 0007h, the correct "07".</p>
+<p>At first sight this result looks strange, since 5 − 8 ought to be −3. What AAS does is borrow 10 from a higher digit, just as in subtraction on paper: 15 − 8 = 7. CF = 1 signals that a borrow was taken and that the result is negative; 7 is the ten's complement of 3 (10 − 3 = 7). In a multidigit BCD subtraction this borrow is repaid with SBB when the next digit is subtracted, and AH = FFh reflects that. Had we started with AH = 01h (unpacked "15"), AAS would have given AX = 0007h, the correct "07".</p>
 
 <h3 id="s6-9-5"><span class="nt-num">6.9.5</span>AAM and AAD</h3>
 
@@ -1732,7 +1732,7 @@ start:
 <p>65,535² = 4,294,836,225 = FFFE0001h, so DX = FFFEh and AX = 0001h. The upper half is nonzero, so CF = OF = 1.</p>
 
 <p><strong>4. What happens with AX = 0100h, BL = 0 on <code>DIV BL</code>?</strong></p>
-<p>This is division by zero, so the processor raises INT 0 (divide error). AX and the flags are unchanged, and control passes to the interrupt service routine.</p>
+<p>This is division by zero, so the processor raises INT 0 (divide error). AX is unchanged and the status flags are undefined. The processor pushes FLAGS, CS and IP, and control passes to the interrupt service routine.</p>
 
 <p><strong>5. Change the array summation program for word (DW) arrays.</strong></p>
 <p>Define the data with <code>dw</code>, use AX instead of AL, and advance the pointers by 2:</p>

@@ -129,5 +129,5 @@ DEMO = {
   sifirla(); egit(3);
 ''',
     'not': ('Kimse robota yol göstermedi: Q-öğrenme her adımdan sonra o karedeki eylemin değerini <b>ödül + gelecekteki en iyi değer</b> '
-            'ile günceller. Keşif yoksa yeni yollar bulunmaz, çoksa robot sık düşer.'),
+            'ile günceller. Keşif azsa daha iyi bir yol gözden kaçabilir, çoksa robot sık düşer.'),
 }

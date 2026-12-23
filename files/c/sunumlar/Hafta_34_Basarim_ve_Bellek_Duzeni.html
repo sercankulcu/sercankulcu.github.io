@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Hafta 34: Başarım ve Bellek Düzeni"
 permalink: /files/c/sunumlar/Hafta_34_Basarim_ve_Bellek_Duzeni.html
-excerpt: "C ile Programlama dersi Hafta 34 sunumu: bellek hiyerarşisi ve önbellek satırları, döngü sırası ve dizilerin yapısı, optimizasyon düzeyleri, üretilen assembly kodu ve optimize etmeden önce profilleme."
+excerpt: "C ile Programlama dersi Hafta 34 sunumu: bellek hiyerarşisi ve önbellek satırları, döngü sırası ve dizilerin yapısı, optimizasyon düzeyleri."
 lang: tr
 hreflang:
   tr: /files/c/sunumlar/Hafta_34_Basarim_ve_Bellek_Duzeni.html
@@ -303,7 +303,7 @@ tight: 16 bytes, 4.0 per 64-byte line</pre>
             <li>Optimize edici, tanımsız davranışın hiç oluşmayacağını varsayarak çıkarım yapar ve standardın izin verdiği sonuçlara ulaşır.</li>
             <li>Hata baştan beri programdadır; yalnızca bir düzeyde görünür hâle gelir. 36. haftada bunu gösteren bir program yazılır.</li>
           </ul>
-          <div class="ds-deck__callout">Bu haftanın çözümlü örneği de bir platformda böyle bir hata içerir: çıktı slaytına bakın.</div>
+          <div class="ds-deck__callout">Bu haftanın çözümlü örneği de böyle bir hatadan kaçınır: toplam <code>long long</code> türündedir, çünkü Windows'ta 32 bitlik <code>long</code> taşardı (çıktı slaytına bakın).</div>
         </section>
 
         <!-- ============ ASSEMBLY ============ -->
@@ -368,7 +368,7 @@ objdump -d --demangle prog.o | less          <span class="cm"># disassemble an o
 	ret</pre>
             </div>
           </div>
-          <p class="ds-deck__foot">Clang 21 (<code>zig cc</code>), hedef x86-64 Linux, <code>-S -masm=intel</code>; assembler yönergeleri çıkarılmıştır. GCC sürüme bağlı olarak bunun yerine kapalı biçimi, n(n+1)/2'yi üretebilir.</p>
+          <p class="ds-deck__foot">Clang 21 (<code>zig cc</code>), hedef x86-64 Linux, <code>-S -masm=intel</code>; assembler yönergeleri çıkarılmıştır. GCC 11–15 de aynı sabiti <code>sum_to.constprop.0</code> etiketi altında üretir.</p>
         </section>
 
         <!-- ============ PROFİLLEME ============ -->
@@ -487,8 +487,8 @@ clock_gettime(CLOCK_MONOTONIC, &amp;t1);
 == 3. what the optimizer does ==
   sum 1..100000000 = 5000000050000000 in 0.0000 s
   compile at -O2 and inspect the assembly:
-    gcc -O2 -S perf.c -o perf.s &amp;&amp; grep -A20 'sum_to:' perf.s
-  the loop may have become a closed-form multiplication</pre>
+    gcc -O2 -S perf.c -o perf.s &amp;&amp; grep -A20 '^sum_to' perf.s
+  the loop may have become a single constant</pre>
           <p class="ds-deck__foot">Intel Core i5-12450H, Windows 11, <code>zig cc</code> (Clang 21) <code>-O2</code>. Toplam, assembly'deki sabit olan 5000000050000000'dır. Bunun için <code>long long</code> gerekir: Windows'ta <code>long</code> yalnızca 32 bittir ve toplam orada taşardı.</p>
         </section>
 
@@ -499,7 +499,7 @@ clock_gettime(CLOCK_MONOTONIC, &amp;t1);
           <table class="ds-deck__table c34-tbl">
             <thead><tr><th>Karşılaştırma</th><th>Tipik oran (ders notu)</th><th>Neden</th></tr></thead>
             <tbody>
-              <tr><td>Sütun öncelikli ve satır öncelikli</td><td>4–10×</td><td>Erişim başına sekiz yerine bir önbellek satırı kullanılır</td></tr>
+              <tr><td>Sütun öncelikli ve satır öncelikli</td><td>4–10×</td><td>Sekiz erişimde bir yerine her erişimde yeni bir önbellek satırı gerekir</td></tr>
               <tr><td>Yapı dizisi ve sütunlar</td><td>2–4×</td><td>48 baytlık kayıtlar; her 48 baytın 40'ı boşa gider</td></tr>
               <tr><td><code>-O0</code> ve <code>-O2</code></td><td>3–10×</td><td>Satır içi açma ve vektörleştirme yok, her şey bellekte</td></tr>
             </tbody>
@@ -534,8 +534,8 @@ clock_gettime(CLOCK_MONOTONIC, &amp;t1);
 perf record -g ./perf
 perf report --stdio | head -20</pre>
           <ul class="ds-deck__small c34-gap">
-            <li>Sütun öncelikli aşama, hemen hemen aynı komut sayısında, satır öncelikli aşamadan bir büyüklük mertebesi daha yüksek ıskalama oranı gösterir. Farkın açıklaması iki sayıyla görülür.</li>
-            <li><code>perf report</code> fonksiyonları örnek paylarına göre sıralar. En üstteki girdi optimize edilir; altındakilerin etkisi çok küçüktür.</li>
+            <li>perf stat çalıştırmanın tamamını sayar; bu yüzden her aşama, yalnızca onu çağıran bir derlemeyle ayrı ölçülür. Sütun öncelikli aşama, hemen hemen aynı komut sayısında, satır öncelikli aşamadan çok daha yüksek ıskalama oranı gösterir.</li>
+            <li><code>perf report</code> fonksiyonları örnek paylarına göre sıralar. -O2'de bu küçük static fonksiyonlar <code>main</code> içine açılır; adlarıyla görmek için <code>-g -fno-inline</code> ile derlenir. En üstteki girdi optimize edilir; altındakilerin etkisi çok küçüktür.</li>
           </ul>
           <p class="c34-lbl c34-gap">Amdahl yasası: bir fonksiyonu iki kat hızlandırmak</p>
           <div class="c34-fig"><svg class="ds-svg" viewBox="0 0 720 120" role="img" aria-label="Amdahl yasası: yüzde 5’lik bir fonksiyonu iki kat hızlandırmak toplamı yüzde 2,5 kısaltır; yüzde 60’lık bir fonksiyonu iki kat hızlandırmak yüzde 30 kısaltır" style="max-width:680px"><text class="txt" x="170" y="28" text-anchor="end">%5’lik fonksiyon</text><rect class="c34-bar" x="180" y="10" width="475.0" height="26" rx="3"/><rect class="c34-barhot" x="655.0" y="10" width="12.5" height="26" rx="3"/><rect class="box-empty c34-dash" x="667.5" y="10" width="12.5" height="26" rx="3"/><text class="lbl" x="667.5" y="52" text-anchor="middle">%2,5 kazanç</text><text class="txt" x="170" y="82" text-anchor="end">%60’lık fonksiyon</text><rect class="c34-bar" x="180" y="64" width="200.0" height="26" rx="3"/><rect class="c34-barhot" x="380.0" y="64" width="150.0" height="26" rx="3"/><rect class="box-empty c34-dash" x="530.0" y="64" width="150.0" height="26" rx="3"/><text class="lbl" x="530.0" y="106" text-anchor="middle">%30 kazanç</text></svg></div>

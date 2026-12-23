@@ -115,5 +115,5 @@ DEMO = {
   kur(); while (sira < gorev.length) ihale(); ciz();
 ''',
     'not': ('Sorun tek bir programla değil, <b>pazarlık eden etmenlerle</b> çözüldü: sözleşme ağında yönetici görevi duyurur, '
-            'etmenler kendi maliyetine göre teklif verir. Robot eklemek merkezi planı bozmaz.'),
+            'etmenler kendi maliyetine göre teklif verir. Yeni robot eklemek için merkezî bir plan gerekmez.'),
 }

@@ -1,8 +1,6 @@
 # -*- coding: utf-8 -*-
 NOT = dict(
-    excerpt=('Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 5 ders notu: Derin Öğrenme dersinin sorusu ve temel kavramları; '
-             'evrişim ve havuzlama, momentum ve Adam ile normalizasyon, öz dikkat ve dönüştürücüler; çözümlü örnekler, '
-             'komşu derslerle örtüşme ve ayrışma.'),
+    excerpt='Bölüm 5 ders notu, Derin Öğrenme: evrişim ve havuzlama, momentum ve Adam ile normalizasyon, öz dikkat ve dönüştürücüler, çözümlü örnekler.',
     lead=('Bir telefon uygulaması yaprak fotoğrafından bitki hastalığını tanıyacaksa mühendis hastalığı anlatan kuralları ya da '
           'öznitelikleri tek tek yazmaz; fotoğrafları ve etiketlerini bir ağa verir, ağ kenarı, dokuyu ve lekeyi kendisi '
           'öğrenir. Derin öğrenme bu fikrin dersidir: ham veriden katman katman temsil öğrenmek. Bu not dersi tanıtır ve '
@@ -50,7 +48,7 @@ NOT = dict(
             'ağırlıklarla bir toplam hesaplar. Ağırlıklar konumlar arasında paylaşılır.',
             ('tanim', 'Evrişim (kuramsal olarak çapraz ilinti)', '<span class="m">n × n</span> bir görüntüye '
              '<span class="m">k × k</span> bir süzgeç adım <span class="m">s</span> ve her kenarda <span class="m">p</span> '
-             'sıfır dolgusuyla uygulanırsa çıktı kenarı <span class="m">(n − k + 2p)/s + 1</span> olur. Her çıktı '
+             'sıfır dolgusuyla uygulanırsa çıktı kenarı <span class="m">(n − k + 2p)/s + 1</span> olur (bölme tam çıkmazsa aşağı yuvarlanır). Her çıktı '
              'değeri, süzgeçle üstüne oturduğu görüntü penceresinin elemanlar arası çarpımlarının toplamıdır. '
              'Kütüphaneler süzgeci çevirmez; bu işlem matematikte çapraz ilinti, derin öğrenmede ise "evrişim" diye anılır.'),
             ('ornek', 'Dikey kenar süzgeci', '<p>5×5 bir ikili görüntüde sol iki sütun 1, kalanlar 0; yalnızca üçüncü ve '
@@ -141,11 +139,11 @@ NOT = dict(
             '<span class="m">1 + F\'(x)</span> olduğu için gradyan atlama yolundan doğrudan akar. Her katmanın yerel '
             'türevi 0,5 olan 20 katmanlı düz bir ağda gradyan <span class="m">0,5<sup>20</sup> ≈ 10<sup>−6</sup></span> '
             'kadar küçülür; artık bağlantılı ağda <span class="m">F\' = 0,05</span> ise çarpım '
-            '<span class="m">1,05<sup>20</sup> ≈ 2,65</span> olur (değerler temsilidir). ResNet\'in 152 katmanı bu '
-            'yüzden eğitilebilir.',
-            ('hata', '<p>Adam kullanınca öğrenme oranını ayarlamaya gerek kalmadığını sanmak. Yukarıdaki örnekte '
+            '<span class="m">1,05<sup>20</sup> ≈ 2,65</span> olur (değerler temsilidir). Bu doğrudan yol, ResNet\'in 152 '
+            'katmanının eğitilebilmesinin nedenlerinden biridir.',
+            ('hata', '<p>Adam kullanınca öğrenme hızını ayarlamaya gerek kalmadığını sanmak. Yukarıdaki örnekte '
              '<span class="m">η = 2</span> alınırsa ilk adımda <span class="m">w = 1 − 2 = −1</span> olur: kayıp '
-             'azalmaz, <span class="m">L = 1</span>\'de kalır. Adım büyüklüğü <span class="m">η</span> ile sınırlıdır '
+             'azalmaz, <span class="m">L = 1</span>\'de kalır. Adım büyüklüğü çoğunlukla <span class="m">η</span> dolayındadır '
              've doğru ölçeği yine siz seçersiniz.</p>'),
         ]),
         dict(baslik='Öz dikkat ve dönüştürücüler', govde=[
@@ -173,8 +171,8 @@ NOT = dict(
              '<span class="m">≈ 0,248; 0,248; 0,503</span>.</li>'
              '<li><strong>Çıktı.</strong> <span class="m">0,248·(1, 0) + 0,248·(0, 1) + 0,503·(1, 1) ≈ (0,752; 0,752)</span>.</li></ol>'
              '<p>Üçüncü öğe en çok kendine (ağırlık 0,503) baktı, kalan payı eşit olarak ötekilere verdi. Eğitimde '
-             'matrisler öyle öğrenilir ki ağırlıklar göreve yararlı öğelerde toplanır: çeviride bir zamir kendi '
-             'öznesine bakar.</p>'),
+             'matrisler öyle öğrenilir ki ağırlıklar göreve yararlı öğelerde toplanır: çeviride bir zamir, yerini '
+             'tuttuğu ada bakar.</p>'),
             'Neden <span class="m">√d</span>\'ye bölünür? Boyut büyüdükçe nokta çarpımlarının büyüklüğü artar; softmax '
             'uç değerlerde neredeyse tek bir öğeye tüm ağırlığı verir ve gradyanı sönmeye başlar. Bölme bunu dengeler. '
             'Bir dönüştürücü bloğu bu dikkati birkaç <em>başlık</em> halinde paralel çalıştırır ve ardından küçük bir '
@@ -185,8 +183,8 @@ NOT = dict(
             'temelidir.',
             ('hata', '<p>Öz dikkatin sırayı bildiğini sanmak. Yukarıdaki hesapta öğelerin dizilişini değiştirirsek '
              'çıktılar yalnızca aynı biçimde yer değiştirir; dikkat öğeleri bir <em>küme</em> gibi işler. Bu yüzden '
-             'dönüştürücülerde her girdiye ayrıca bir <em>konum kodlaması</em> eklenir. Bu olmadan "köpek ısırdı adamı" '
-             'ile "adam ısırdı köpeği" ayırt edilemez.</p>'),
+             'dönüştürücülerde her girdiye ayrıca bir <em>konum kodlaması</em> eklenir. Bu olmadan "yalnız Ayşe geldi" '
+             'ile "Ayşe yalnız geldi" ayırt edilemez.</p>'),
         ]),
     ],
     ozet=[

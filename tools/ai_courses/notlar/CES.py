@@ -1,8 +1,6 @@
 # -*- coding: utf-8 -*-
 NOT = dict(
-    excerpt=('Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 14 ders notu: Çok Etmenli Sistemler dersinin sorusu, tarihçesi ve '
-             'temel kavramları; Nash dengesi, ihale ve açık artırma, ortaya çıkan davranış; çözümlü örnekler, komşu '
-             'derslerle örtüşme ve ayrışma.'),
+    excerpt='Bölüm 14 ders notu, Çok Etmenli Sistemler: Nash dengesi, ihale ve açık artırma, ortaya çıkan davranış, çözümlü örnekler.',
     lead=('Dar bir yolda iki sürücü karşılaşır. İkisi de geçmek ister, ikisi de ötekinin ne yapacağını bilmez; ikisi birden '
           'ilerlerse çarpışırlar, ikisi birden beklerse zaman kaybederler. Bir sürücünün en iyi hamlesi, ötekinin hamlesine '
           'bağlıdır. Çok etmenli sistemler dersi bu durumun dersidir: birden çok özerk karar vericinin aynı ortamı '
@@ -205,7 +203,7 @@ NOT = dict(
         'eşgüdümü ve oyun kuramı temellerini ders kitabı düzeyinde birlikte anlatır.',
         'Y. Shoham ve K. Leyton-Brown, <em>Multiagent Systems: Algorithmic, Game-Theoretic, and Logical Foundations</em> '
         '(2009): oyun kuramını, mekanizma tasarımını ve toplumsal seçimi algoritmik açıdan işler.',
-        'T. C. Schelling, <em>Micromotives and Macrobehavior</em> (1978): bu notta kullanılan ayrışma modelinin özgün '
-        'anlatımı.',
+        'T. C. Schelling, <em>Micromotives and Macrobehavior</em> (1978): bu notta kullanılan, 1971 tarihli ayrışma '
+        'modelini yazarının kendisi anlatır.',
     ],
 )

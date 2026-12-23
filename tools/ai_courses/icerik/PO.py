@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 ICERIK = dict(
-    excerpt=('Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 7: Pekiştirmeli Öğrenme dersinin tanıtımı; etmen ve çevre, Markov '
-             'karar süreci, değer ve politika, keşif, derin PÖ, kısa tarihçe, komşu dersler, örtüşme ve ayrışma noktaları.'),
+    excerpt='Bölüm 7 sunumu, Pekiştirmeli Öğrenme: etmen ve çevre, Markov karar süreci, değer ve politika, keşif, derin PÖ, tarihçe ve komşu dersler.',
     gundem=['Etmen ve çevre', 'Markov karar süreci', 'Değer fonksiyonu', 'Keşif ve sömürü', 'Derin PÖ', 'Komşu dersler'],
     tanim=('Pekiştirmeli öğrenme, bir etmenin çevreyle etkileşerek, yalnız aldığı <b>ödül sinyaline</b> bakıp uzun vadede '
            'toplam ödülü en büyük yapan davranışı deneme yanılmayla öğrenmesini inceler. Doğru eylem önceden söylenmez; '

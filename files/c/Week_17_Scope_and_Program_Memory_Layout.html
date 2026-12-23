@@ -315,7 +315,7 @@ void add(Accumulator *a, int n)   { a-&gt;total += n; }
 void reset(Accumulator *a)        { a-&gt;total = 0;  }
 int  report(const Accumulator *a) { return a-&gt;total; }</code></pre>
 
-  <p>Longer to write and better in every other respect: independent instances, testable in isolation, thread-safe by construction, and the <code>const</code> says which operations are read-only. Week 33 makes this an opaque handle.</p>
+  <p>Longer to write and better in every other respect: independent instances, testable in isolation, no data race as long as each thread uses its own instance, and the <code>const</code> says which operations are read-only. Week 33 makes this an opaque handle.</p>
 
   <p>Where a genuinely global resource exists — a log file, a configuration loaded once — make it <code>static</code> at file scope so at least the name does not leak into other translation units.</p>
 </section>
@@ -438,7 +438,7 @@ int main(void)
   <p>The <code>bss</code> figure is roughly 400 KB — the 100,000-element zeroed array — yet the executable on disk is only a few kilobytes. Zeroed statics are recorded as a size, not as content. Delete <code>big_zero_array</code>, rebuild, and watch <code>bss</code> collapse.</p>
 
 <pre><code>nm layout | grep -E ' [BbDdRrTt] ' | sort</code></pre>
-  <p>The letter in <code>nm</code>'s output is the section: <code>T</code> for text, <code>D</code> for data, <code>B</code> for bss, <code>R</code> for read-only. You can see each variable land exactly where the table in section 3 predicted.</p>
+  <p>The letter in <code>nm</code>'s output is the section: <code>T</code> for text, <code>D</code> for data, <code>B</code> for bss, <code>R</code> for read-only. You can see the variables land where the table in section 3 predicted. The one exception is <code>message</code>: it holds an address that is filled in at load time, so it may appear as D, while <code>lookup</code> is R.</p>
 
   <h3>Exhaust the stack on purpose</h3>
 
@@ -447,6 +447,7 @@ int main(void)
     char padding[1024];
     padding[0] = (char)depth;
     printf("\rdepth %d", depth);
+    fflush(stdout);
     recurse(depth + 1);
 }</code></pre>
 
@@ -498,7 +499,7 @@ int main(void)
 
   <details>
     <summary>Name two concrete costs of using a file-scope variable instead of a parameter.</summary>
-    <p>Any two of: you cannot understand a function without tracing every other function that touches the variable; tests must reset shared state and cannot run in parallel; only one instance can ever exist, so the code cannot be reused for two independent sets of data; and concurrent access from threads corrupts it. Passing state explicitly removes all four.</p>
+    <p>Any two of: you cannot understand a function without tracing every other function that touches the variable; tests must reset shared state and cannot run in parallel; only one instance can ever exist, so the code cannot be reused for two independent sets of data; and concurrent access from threads corrupts it. Passing state explicitly removes the first three, and the fourth as well when each thread has its own instance.</p>
   </details>
 </section>
 

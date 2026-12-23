@@ -1,8 +1,6 @@
 # -*- coding: utf-8 -*-
 NOT = dict(
-    excerpt=('Guide to AI and Data Courses, Chapter 27 lecture notes: the question, history and core concepts of Big Data '
-             'Systems; partitioning and replication, MapReduce, and consistency with quorums, with worked examples and a '
-             'look at how the course overlaps with and differs from its neighbors.'),
+    excerpt='Chapter 27 lecture notes, Big Data Systems: partitioning and replication, MapReduce, consistency with quorums, with worked examples.',
     lead=('A video site logs billions of viewing events every day. They will not fit on one computer\'s disk, and even if '
           'they did, a single computer could not read and summarize them overnight. The solution is to spread both the '
           'data and the work across hundreds of inexpensive machines, but machines will fail and the network connecting '
@@ -23,7 +21,7 @@ NOT = dict(
     giris=[
         'A program running on a single machine can take memory, disk and processor for granted; if the machine fails, '
         'the program stops, and that is acceptable. Across hundreds of machines the picture changes. Even if each '
-        'machine has only a small chance of failing in a given year, among a thousand machines we should expect one to '
+        'machine fails only once every three years on average, among a thousand machines we should expect about one to '
         'fail every day. In big data systems, then, failure is not an exception but part of normal operation, and the '
         'system is designed around it from the start.',
         'The central question of the course splits into two. The first is <em>where does the data live?</em> The data is '
@@ -207,11 +205,11 @@ NOT = dict(
          'to {A, B} and the read to {C, D, E}, in which case no up-to-date replica is seen.'),
         ('Events with event times (in seconds) <span class="m">1, 2, 6, 7, 8, 11</span> are grouped into 5-second tumbling '
          'windows [0,5), [5,10) and [10,15). How many events fall into each window? If the record with event time 6 is '
-         'delayed by 3 seconds in processing and arrives at second 9, does the result change?',
+         'delayed by 5 seconds and arrives at second 11, does the result change?',
          'The counts are [0,5) → 2 (1 and 2), [5,10) → 3 (6, 7, 8) and [10,15) → 1 (11). With windows based on event time, '
          'the late record still falls into [5,10); that window\'s result merely looks incomplete until the record '
-         'arrives. With windows based on processing time, the record arrived at second 9 and may be counted in a '
-         'different window. This is why stream processing systems use mechanisms such as watermarks to handle event time '
+         'arrives. With windows based on processing time, the record arrived at second 11 and is counted in '
+         '[10,15) instead. This is why stream processing systems use mechanisms such as watermarks to handle event time '
          'and late data.'),
     ],
     ileri=[

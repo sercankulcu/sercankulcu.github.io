@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 ICERIK = dict(
-    excerpt=('Guide to AI and Data Courses, Chapter 28 slides: Information Retrieval and Recommender Systems — indexing, '
-             'ranking, collaborative filtering, evaluation, history and neighboring courses.'),
+    excerpt='Chapter 28 slides, Information Retrieval and Recommender Systems: indexing, ranking, collaborative filtering, evaluation, history and neighboring courses.',
     gundem=['Indexing', 'Query and ranking', 'Collaborative filtering', 'Evaluation', 'Dense vector search', 'Neighboring courses'],
     tanim=('Information retrieval studies systems that find the documents most relevant to a query among millions and '
            '<b>rank</b> them. Recommender systems do the same job without a query: they predict what a user will like '
@@ -24,7 +23,7 @@ ICERIK = dict(
         ('Matrix factorization', 'Splitting the user-item table into latent factors.'),
         ('Cold start', 'New users or items with no history.'),
     ],
-    akis=[('Collect', 'crawls,\ninteraction logs'), ('Index', 'inverted index,\nvector index'), ('Retrieve', 'thousands of\nfast candidates'),
+    akis=[('Collect', 'crawls,\ninteraction logs'), ('Index', 'inverted index,\nvector index'), ('Retrieve', 'hundreds of\nfast candidates'),
           ('Rank', 'learned\nranker'), ('Evaluate', 'NDCG,\nA/B test')],
     akis_ornek=('<b>Example:</b> A video platform collects watch logs, indexes videos as vectors, retrieves a few hundred '
                 'candidates from millions, ranks them by probability of being watched, and compares the new ranker '

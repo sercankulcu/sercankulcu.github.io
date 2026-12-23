@@ -1,8 +1,6 @@
 # -*- coding: utf-8 -*-
 NOT = dict(
-    excerpt=('Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 39 ders notu: Biyoenformatik dersinin sorusu, tarihçesi ve temel '
-             'kavramları; Needleman-Wunsch dizi hizalama, k-mer ve de Bruijn çizgesiyle genom birleştirme, çoklu test '
-             'düzeltmesi; çözümlü örnekler, komşu derslerle örtüşme ve ayrışma.'),
+    excerpt='Bölüm 39 ders notu, Biyoenformatik: Needleman-Wunsch dizi hizalama, k-mer ve de Bruijn çizgesiyle genom birleştirme, çoklu test düzeltmesi, çözümlü örnekler.',
     lead=('Bir hastadan alınan bakteri dizilendiğinde elimize milyonlarca kısa DNA parçası geçer; hiçbirinin nereye ait '
           'olduğu, hangi genin parçası olduğu yazılı değildir. Bu parçaları bir genom olarak birleştirmek, genleri '
           'veritabanındaki bilinen dizilerle karşılaştırmak ve binlerce gen arasından gerçekten değişenleri ayırmak '
@@ -81,15 +79,15 @@ NOT = dict(
             'hizalamanın hızlı ve sezgisel bir sürümünü kullanır.',
             ('hata', '<p>Yüksek puanı doğrudan biyolojik akrabalık saymak. Puan, seçilen puanlama şemasına '
              '(eşleşme, uyuşmazlık, boşluk) ve dizi uzunluğuna bağlıdır; uzun dizilerin tesadüfen yüksek puan alması '
-             'mümkündür. Bu yüzden BLAST puanı bir <em>E-değeri</em> ile birlikte verir: bu puana tesadüfen kaç kez '
+             'mümkündür. Bu yüzden BLAST puanı bir <em>E-değeri</em> ile birlikte verir: bu puana ya da daha yükseğine tesadüfen kaç kez '
              'rastlanması beklenir. Anlamlılığı söylenmeden verilen bir hizalama puanı yorumlanmaz.</p>'),
         ]),
         dict(baslik='Kısa okumalardan genom: k-mer\'ler ve de Bruijn çizgesi', govde=[
-            'Dizileme cihazları bir genomu bütün olarak okuyamaz; yüzlerce harflik milyonlarca <em>okuma</em> üretir. '
+            'Dizileme cihazları bir genomu bütün olarak okuyamaz; yaygın kısa okuma cihazları yüzlerce harflik milyonlarca <em>okuma</em> üretir. '
             'Genomu bir yapboz gibi bu okumalardan kurmak gerekir. En yaygın yöntemin temeli '
             '<strong>k-mer</strong>\'lerdir: uzunluğu <span class="m">k</span> olan ardışık alt diziler. '
             'Uzunluğu <span class="m">L</span> olan bir dizide <span class="m">L − k + 1</span> tane k-mer bulunur '
-            '(aynı olanlar da sayılır). K-mer sayım tablosu karma tabloyla kolayca kurulur; ders burada Veri '
+            '(aynı olanlar da sayılır). K-mer sayım tablosu hash tablosuyla kolayca kurulur; ders burada Veri '
             'Yapıları bilgisini kullanır.',
             ('tanim', 'de Bruijn çizgesi', '<p>Düğümleri uzunluğu <span class="m">k − 1</span> olan dizilerdir. Her '
              'k-mer, ilk <span class="m">k − 1</span> harfinin düğümünden son <span class="m">k − 1</span> harfinin '
@@ -110,8 +108,8 @@ NOT = dict(
              '<span class="m">AT, TG, GC, CG, GT, TG, GG, GC, CA</span> → ATGCGTGGCA</li>'
              '<li><strong>Yorum.</strong> İki yol da sekiz kenarın hepsini kullanır; yani iki farklı dizi aynı '
              'k-mer kümesini üretir.</li></ol>'
-             '<p>Belirsizliğin kaynağı tekrardır: TG ve GC ikişer kez geçer. Tekrar <span class="m">k</span>\'dan '
-             'uzunsa yolun hangi sırayla izleneceği k-mer\'lerden anlaşılamaz.</p>'),
+             '<p>Belirsizliğin kaynağı tekrardır: TG ve GC ikişer kez geçer. Tekrarın uzunluğu '
+             '<span class="m">k − 1</span> ya da daha fazlaysa yolun hangi sırayla izleneceği k-mer\'lerden anlaşılamayabilir.</p>'),
             'Gerçek genomlar tekrarlarla doludur; bu yüzden birleştiriciler çoğu zaman tek bir genom yerine, belirsizliğin '
             'başladığı yerlerde duran <em>kontigler</em> (kesintisiz parçalar) üretir. Daha büyük '
             '<span class="m">k</span> tekrarları ayırır ama okumalardan daha az k-mer çıkarır; daha küçük '
@@ -135,7 +133,7 @@ NOT = dict(
              '<strong>Benjamini-Hochberg (BH)</strong>: p-değerleri küçükten büyüğe sıralanır '
              '(<span class="m">p<sub>(1)</sub> ≤ … ≤ p<sub>(m)</sub></span>); '
              '<span class="m">p<sub>(i)</sub> ≤ (i / m) · q</span> koşulunu sağlayan en büyük <span class="m">i</span> '
-             'bulunur ve ilk <span class="m">i</span> gen ilan edilir. Bu, <em>yanlış keşif oranını</em> (FDR) '
+             'bulunur ve ilk <span class="m">i</span> gen ilan edilir. Bu, testler bağımsızsa <em>yanlış keşif oranını</em> (FDR) '
              '<span class="m">q</span> düzeyinde tutar.</p>'),
             ('ornek', 'On gen, iki düzeltme', '<p><span class="m">m = 10</span> gen, sıralı p-değerleri (değerler '
              'temsilidir): <span class="m">0,001, 0,008, 0,012, 0,021, 0,034, 0,041, 0,20, 0,35, 0,62, 0,90</span>. '

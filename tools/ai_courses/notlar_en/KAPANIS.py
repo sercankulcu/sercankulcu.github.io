@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 NOT = dict(
-    excerpt=('Guide to AI and Data Courses, Chapter 40 lecture notes: comparing courses by six criteria, often-confused '
-             'pairs, sorting a real problem into a course, six roadmaps and choosing electives by interest.'),
+    excerpt='Chapter 40 lecture notes: comparing courses by six criteria, often-confused pairs, sorting a real problem into a course, six roadmaps, choosing electives.',
     lead=('A student who says "I want to work with images" faces Image Processing, Computer Vision, Medical Image '
           'Processing, Remote Sensing and several other courses at once, with names that sound alike and topics that '
           'overlap. The last chapter of the guide exists to sort out this pile. It teaches you to compare courses by '
@@ -158,7 +157,7 @@ NOT = dict(
              '<li><strong>Result.</strong> The second track adds just 4 courses rather than 6. Because tracks intersect, '
              'a second one comes cheap.</li></ol>'),
             'The tracks are a suggested order, not a requirement. They answer the question "for this goal, which course '
-            'should I look at first?", and the courses early in a track are prerequisites for those that follow.',
+            'should I look at first?", and the early courses make the later ones easier; the actual prerequisites are listed in each course chapter.',
         ]),
         dict(baslik='From interest to elective', govde=[
             'The guide also groups courses under eight interests: images and video, language and speech, data and '

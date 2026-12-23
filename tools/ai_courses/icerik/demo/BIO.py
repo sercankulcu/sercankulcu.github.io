@@ -76,7 +76,7 @@ DEMO = {
     cz.style.stroke = "var(--ds-link)"; svg.appendChild(cz);
     var fa = far(t), fr = frr(t);
     outs[0].innerHTML = "FAR (sahtekâr kabulü) = <b>%" + f(100 * fa, 2) + "</b><br>FRR (gerçek kişi reddi) = <b>%" + f(100 * fr, 2) + "</b><br>" +
-      "10 000 girişte ≈ " + Math.round(fa * 10000) + " sahtekâr içeri girer, " + Math.round(fr * 10000) + " yolcu kapıda kalır.";
+      "Her iki gruptan 10 000 denemede ≈ " + Math.round(fa * 10000) + " sahtekâr içeri girer, " + Math.round(fr * 10000) + " yolcu kapıda kalır.";
     var ek = "EER ≈ %" + f(100 * eer[1], 1) + " (eşik " + f(eer[0], 2) + "): iki hatanın eşit olduğu nokta.";
     if (senaryo === "hava") ek = "<b>Havalimanı:</b> güvenlik önce gelir, FAR ≤ %0,1 olacak eşik seçildi. Reddedilenleri bir görevli elle kontrol eder.";
     if (senaryo === "tel") ek = "<b>Telefon kilidi:</b> kullanıcı günde 80 kez açar; FRR ≤ %2 tutuldu. Bedeli daha yüksek FAR, yedek olarak PIN var.";

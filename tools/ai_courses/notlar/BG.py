@@ -1,8 +1,6 @@
 # -*- coding: utf-8 -*-
 NOT = dict(
-    excerpt=('Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 18 ders notu: Bilgisayarlı Görü dersinin sorusu, tarihçesi ve temel '
-             'kavramları; kamera modeli ve stereo derinlik, köşe öznitelikleri, eşleme ve RANSAC, nesne bulmayı IoU ve AP ile '
-             'değerlendirme; çözümlü örnekler, komşu derslerle örtüşme ve ayrışma.'),
+    excerpt='Bölüm 18 ders notu, Bilgisayarlı Görü: kamera modeli ve stereo derinlik, köşe öznitelikleri, eşleme ve RANSAC, nesne bulmayı IoU ve AP ile değerlendirme.',
     lead=('Telefonunuzun kamerası bir yüzü kareye alıp odaklandığında, bir otomobil ön kameradan yayayı fark edip fren '
           'uyarısı verdiğinde, bilgisayar yalnızca bir sayı tablosuna bakmaktadır; ama bu tablodan "orada biri var ve 8 '
           'metre uzakta" sonucunu çıkarır. Bilgisayarlı görü, piksellerden anlama giden bu yolun dersidir: görüntünün '
@@ -43,7 +41,7 @@ NOT = dict(
         dict(baslik='Kamera modeli ve stereo derinlik', govde=[
             'Bir kameranın görüntü oluşturmasının en basit modeli <strong>iğne deliği modelidir</strong>: sahnedeki her '
             'nokta, kameranın merkezinden geçen bir ışın boyunca görüntü düzlemine düşer. Kamera koordinatlarında bir '
-            'nokta <span class="m">(X, Y, Z)</span> ise (<span class="m">Z</span> kameradan uzaklık, yani derinlik), '
+            'nokta <span class="m">(X, Y, Z)</span> ise (<span class="m">Z</span> optik eksen boyunca uzaklık, yani derinlik), '
             'oluşan piksel konumu <span class="m">Z</span>\'ye bölünerek bulunur.',
             ('tanim', 'İğne deliği izdüşümü', '<span class="m">u = f<sub>x</sub> · X / Z + c<sub>x</sub></span>, '
              '<span class="m">v = f<sub>y</sub> · Y / Z + c<sub>y</sub></span>. Burada '
@@ -81,7 +79,7 @@ NOT = dict(
              '<p>Aynı bir piksellik hata, 6 metrede 0,4 metre, 24 metrede 8 metre yanılgı doğurur. Derinlik '
              'hatası uzaklığın karesiyle büyür; bu yüzden stereo kameralar yakın mesafede güvenilirdir ve uzun menzil '
              'için daha geniş taban çizgisi ya da başka algılayıcılar gerekir.</p>'),
-            ('hata', '<p>Tek bir görüntüden derinliği de kestirebileceğimizi sanmak. Yukarıdaki kamerada '
+            ('hata', '<p>Tek bir görüntünün geometrisinden derinliğin hesaplanabileceğini sanmak. Yukarıdaki kamerada '
              '<span class="m">(0,5; 0,25; 5)</span> noktası ile iki kat uzaktaki '
              '<span class="m">(1; 0,5; 10)</span> noktası da <span class="m">(u, v) = (400, 280)</span> pikseline düşer: '
              'aynı ışının üzerindeki bütün noktalar aynı pikseli verir. Derinlik, ancak ikinci bir görüntüden, '

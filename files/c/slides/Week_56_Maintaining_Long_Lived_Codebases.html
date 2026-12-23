@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Week 56: Maintaining Long-Lived C Codebases"
 permalink: /files/c/slides/Week_56_Maintaining_Long_Lived_Codebases.html
-excerpt: "Programming with C, Week 56 slides: reading old C, characterization tests, refactoring safely, migrating standards and compilers, technical debt, and the end of the course."
+excerpt: "Programming with C, Week 56 slides: reading old C, characterization tests, refactoring safely, migrating standards and compilers, technical debt."
 lang: en
 hreflang:
   tr: /files/c/sunumlar/Hafta_56_Uzun_Omurlu_Kod_Tabanlari.html
@@ -207,7 +207,7 @@ CHECK(legacy_parse("  42  ")  == 42);
 CHECK(legacy_parse("42abc")   == 42);     <span class="cm">/* questionable, but current */</span>
 CHECK(legacy_parse("abc")     == 0);      <span class="cm">/* indistinguishable from "0" */</span>
 CHECK(legacy_parse("")        == 0);
-CHECK(legacy_parse("99999999999") == -1); <span class="cm">/* whatever it actually returns */</span></pre>
+CHECK(legacy_parse("2147483647") == 2147483647); <span class="cm">/* beyond INT_MAX atoi is undefined */</span></pre>
           <ul class="ds-deck__small c56-gap">
             <li>If step 2 reveals something wrong, <b>resist fixing it</b>. Pin the current behavior, finish the refactoring, then fix the bug as a separate change (week 43's minimal change).</li>
             <li>Doing both at once means a failing test cannot tell you which change caused it.</li>
@@ -241,7 +241,7 @@ CHECK(legacy_parse("99999999999") == -1); <span class="cm">/* whatever it actual
           <p class="ds-deck__small">For a pure function, compare the compiled output before and after:</p>
 <pre>gcc -O2 -S old.c -o old.s
 gcc -O2 -S new.c -o new.s
-diff old.s new.s        <span class="cm"># identical means the behavior cannot have changed</span></pre>
+diff old.s new.s      # only the .file line may differ</pre>
           <div class="ds-deck__grid ds-deck__grid--2 c56-gap">
             <div class="ds-deck__card c56-c"><strong><span class="c56-ok">Works for</span></strong>Renaming, extracting a constant, adding <code>const</code>, converting a K&amp;R definition to a prototype.</div>
             <div class="ds-deck__card c56-c"><strong><span class="c56-no">Does not survive</span></strong>Extracting a function. That is fine: the tests cover that step.</div>
@@ -429,7 +429,7 @@ gcc -fanalyzer …                              <span class="cm"># week 35's sta
     <span class="kw">return</span> 0;
 }</pre>
             <ul class="ds-deck__small">
-              <li>Nine inputs, chosen to reach every branch: spaces, no <code>'='</code>, an empty name, no value, a non-number, an overflow, an empty line.</li>
+              <li>Nine inputs, chosen to reach every branch: spaces, no <code>'='</code>, an empty name, no value, a non-number, the largest <code>int</code>, an empty line.</li>
               <li>The program does not judge the results. It prints them <b>as C source</b>: the assertions write themselves.</li>
             </ul>
           </div>
@@ -438,7 +438,8 @@ gcc -fanalyzer …                              <span class="cm"># week 35's sta
         <section class="ds-deck__slide" data-title="Step 1: The Pinned Behavior" data-section="Worked Example">
           <p class="ds-deck__kicker">Worked Example · Step 1</p>
           <h2>Step 1: The Pinned Behavior</h2>
-<pre class="c56-sm">gcc -w -o characterize characterize.c legacy.c &amp;&amp; ./characterize &gt; pinned.h</pre>
+<pre class="c56-sm">gcc -std=c89 -w -c legacy.c        # implicit int is an error in newer standards
+gcc -w -o characterize characterize.c legacy.o &amp;&amp; ./characterize &gt; pinned.h</pre>
           <p class="c56-lbl c56-gap">pinned.h</p>
 <pre class="c56-con">CHECK_PARSE("timeout = 30", 1, "timeout", 30);
 CHECK_PARSE("  name = 42  ", 1, "name", 42);
@@ -558,7 +559,7 @@ parse_record() returned 0 for 'x = abc', indistinguishable from
 Updates the two pinned tests that encoded the old behavior, and the
 three call sites that relied on it. Closes <span class="cm">#412."</span></pre>
           <ul class="ds-deck__small c56-gap">
-            <li>The first commit is provably behavior-preserving and can be reviewed quickly.</li>
+            <li>The first commit changes no behavior that the tests pin, so it can be reviewed quickly. Lines of 256 characters or more, which used to overflow the buffer, are now refused.</li>
             <li>The second changes exactly one thing, names the affected callers, and can be reverted alone.</li>
           </ul>
         </section>
@@ -568,7 +569,8 @@ three call sites that relied on it. Closes <span class="cm">#412."</span></pre>
           <h2>Prove a Step Changed Nothing</h2>
 <pre>gcc -O2 -S before.c -o before.s
 gcc -O2 -S after.c  -o after.s
-diff before.s after.s &amp;&amp; echo "identical machine code"</pre>
+diff &lt;(grep -v '\.file' before.s) &lt;(grep -v '\.file' after.s) \
+    &amp;&amp; echo "identical machine code"      # bash</pre>
           <ul class="ds-deck__small c56-gap">
             <li>Step 1, converting the K&amp;R definition to a prototype, typically leaves the assembly identical.</li>
             <li>Tried here: <code>before.c</code> is <code>legacy.c</code>, <code>after.c</code> has <code>int parse_record(char *line, char *out_name, int *out_value)</code>.</li>
@@ -585,7 +587,7 @@ diff before.s after.s &amp;&amp; echo "identical machine code"</pre>
           <p class="ds-deck__kicker">Worked Example · Then migrate the standard</p>
           <h2>Then Migrate the Standard</h2>
 <pre class="c56-sm">for std in c89 c99 c11 c17 c23; do
-    printf "%-5s " $std
+    rm -f /tmp/t; printf "%-5s " $std
     gcc -std=$std -Wall -Wextra -o /tmp/t test_parser.c parser.c 2&gt;&amp;1 \
         | head -1 || true
     /tmp/t &gt;/dev/null &amp;&amp; echo "pass" || echo "FAIL"

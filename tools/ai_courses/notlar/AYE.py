@@ -1,8 +1,6 @@
 # -*- coding: utf-8 -*-
 NOT = dict(
-    excerpt=('Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 15 ders notu: Açıklanabilir Yapay Zekâ ve Yapay Zekâ Etiği dersinin '
-             'sorusu, tarihçesi ve temel kavramları; Shapley değerleri ve karşı olgusal açıklama, gruplar arası adaleti '
-             'ölçmek, adalet ölçütlerinin çatışması; çözümlü örnekler, komşu derslerle örtüşme ve ayrışma.'),
+    excerpt='Bölüm 15 ders notu, Açıklanabilir Yapay Zekâ ve Yapay Zekâ Etiği: Shapley değerleri ve karşı olgusal açıklama, gruplar arası adaleti ölçmek.',
     lead=('Bir banka kredi başvurunuzu reddeder ve gerekçe olarak yalnızca "modelimiz uygun görmedi" der. Hangi bilgi '
           'belirleyiciydi, ne değişseydi sonuç değişirdi, aynı model başka bir mahalleden gelen başvuruculara da aynı '
           'gözle mi bakıyor? Bu ders bu üç soruyu sorar: kararı açıklamak, kararın gruplar arasında adil dağılıp '
@@ -46,7 +44,7 @@ NOT = dict(
             'Bir özniteliğin payı, onu diğerlerine <em>her olası sırayla</em> katarken tahmine yaptığı eklemenin '
             'ortalamasıdır.',
             ('tanim', 'Shapley değeri', '<span class="m">v(S)</span>, yalnızca <span class="m">S</span> kümesindeki '
-             'özniteliklerin başvurucunun değerinde sabitlendiği, kalanların veri ortalamasıyla doldurulduğu tahmindir. '
+             'özniteliklerin başvurucunun değerinde sabitlendiği, kalanların veriden alındığı tahminlerin ortalamasıdır. '
              '<span class="m">i</span> özniteliğinin Shapley değeri, bütün sıralamalarda onu öncesindekilere '
              'eklediğimizde yarattığı değişimin ortalamasıdır: '
              '<span class="m">φ<sub>i</sub> = ortalama [ v(S ∪ {i}) − v(S) ]</span>. Toplam özelliği: '
@@ -80,8 +78,8 @@ NOT = dict(
              'geçmişi 4 puan aşağı çekiyor. Başvurucuya "ret nedeniniz ağırlıklı olarak borç oranınız" demek böyle '
              'temellendirilir.</p>'),
             'Öznitelik sayısı <span class="m">n</span> iken sıra sayısı <span class="m">n!</span> olduğundan tam hesap '
-            'hızla imkânsızlaşır; SHAP bu yüzden Shapley değerini ağaç modelleri gibi özel yapılar için akıllı yollarla '
-            'ya da örnekleyerek yaklaşık hesaplar. Aynı nedenle sonucu "kesin" saymak yanlıştır.',
+            'hızla imkânsızlaşır; SHAP bu yüzden ağaç modellerinde hızlı ve kesin bir algoritma kullanır, '
+            'genel modellerde ise değerleri örnekleyerek yaklaşık hesaplar. Bu ikinci durumda sonuç bir kestirimdir.',
             ('h3', 'Karşı olgusal açıklama'),
             'Başvurucu için asıl yararlı soru çoğu zaman "ne değişseydi kabul edilirdim?" sorusudur. '
             '<em>Karşı olgusal açıklama</em> kararı değiştiren en küçük değişikliği bulur ve bir başvuru yolu gösterir.',
@@ -110,7 +108,7 @@ NOT = dict(
             'ayırıp karşılaştırmaktır. Dersin üç ölçütü şunlardır:',
             ('tanim', 'Üç grup ölçütü', '<p><strong>Demografik eşitlik:</strong> olumlu karar (onay) oranı gruplar arasında '
              'eşit olmalı. <strong>Eşit fırsat:</strong> gerçekte hak edenler arasında onay oranı (duyarlılık) eşit olmalı. '
-             '<strong>Kalibrasyon (kesinlik eşitliği):</strong> "onay" denenlerin gerçekten hak eden oranı gruplar '
+             '<strong>Kalibrasyon (burada karar düzeyindeki biçimi, kesinlik eşitliği):</strong> "onay" denenlerin gerçekten hak eden oranı gruplar '
              'arasında eşit olmalı.</p>'),
             ('ornek', 'İki grubun karışıklık matrisi', '<p>İki grup, her birinde 200 başvurucu (değerler temsilidir). '
              '"Pozitif" kredisini geri ödeyecek olandır; model onay verirse tahmin pozitiftir.</p>'
@@ -131,7 +129,7 @@ NOT = dict(
              '<li><strong>Doğruluk.</strong> A: <span class="m">140/200 = 0,70</span>; B: '
              '<span class="m">130/200 = 0,65</span>.</li></ol>'
              '<p>Okuma: B grubunun onay oranı A\'nın yalnızca yüzde 60\'ı. Hak eden B başvuruculardan yalnızca yüzde 45\'i '
-             'onay alıyor, A\'da bu oran yüzde 67. Bazı ülkelerin işe alım uygulamalarında bilinen "yüzde 80 kuralı", '
+             'onay alıyor, A\'da bu oran yüzde 67. ABD işe alım uygulamalarından bilinen "yüzde 80 kuralı", '
              'seçim oranları arasındaki oranın 0,80\'in altına düşmesini bir uyarı işareti sayar; burada oran 0,60\'tır. '
              'Kesinlik ise iki grupta birbirine yakındır (0,80 ve 0,75).</p>'),
             'Aynı model aynı veride hangi ölçüte bakıldığına göre farklı görünür: kesinliğe bakınca adalete yakın, '
@@ -172,8 +170,8 @@ NOT = dict(
              '<li><strong>Seçim oranı.</strong> A: <span class="m">50/100 = 0,50</span>; B: '
              '<span class="m">20/100 = 0,20</span>. Demografik eşitlik de sağlanmıyor.</li></ol>'
              '<p>Kesinlik ve duyarlılık iki grupta eşit; ama ödemeyecek olan bir A başvurucusunun yanlışlıkla onaylanma '
-             'ihtimali, B\'dekinin dört katı. Kusursuz tahmin (<span class="m">K = 1</span> ve '
-             '<span class="m">YNO = 0</span>) dışında bunları birden eşitlemek mümkün değildir.</p>'),
+             'ihtimali, B\'dekinin dört katı. Bu üç oran ancak hiç yanlış onay '
+             'yoksa (<span class="m">K = 1</span>) birlikte eşitlenebilir.</p>'),
             'Bunun pratik sonucu şudur: ölçüt seçimi matematiksel bir ayrıntı değil, bir değer yargısıdır. Yanlış '
             'pozitifin bedeli yüksekse (örneğin yanlışlıkla tutuklama) hata oranlarının eşitliği öne çıkar; puanın '
             '"her grupta aynı anlama gelmesi" isteniyorsa kalibrasyon. Karar, etkilenen insanların '
@@ -189,7 +187,7 @@ NOT = dict(
         'Açıklanabilirlik "model neden bu kararı verdi?", etik ise "bu karar kime zarar verebilir, sorumlusu kim?" sorusunu '
         'sorar; doğruluk bu soruların hiçbirine yanıt vermez.',
         'Shapley değeri, bir özniteliğin tahmine katkısını bütün sıralamalardaki eklemenin ortalaması olarak verir; '
-        'katkılar toplamı tahminle ortalama arasındaki farka eşittir, ama yaklaşık hesaplanır ve nedensellik göstermez.',
+        'katkılar toplamı tahminle ortalama arasındaki farka eşittir, ama çoğu zaman yaklaşık hesaplanır ve nedensellik göstermez.',
         'Karşı olgusal açıklama, kararı değiştiren en küçük değişikliği bulup başvurucuya yol gösterir; değiştirilemeyen '
         'öznitelikler öneriye girmez.',
         'Adalet, karışıklık matrisinden grup grup hesaplanır: seçim oranı (demografik eşitlik), duyarlılık (eşit fırsat), '

@@ -1,0 +1,705 @@
+---
+layout: without-sidebar
+title: "Pointer and Memory Simulator"
+permalink: /files/c/slides/Week_19_Pointer_and_Memory_Simulator.html
+excerpt: "Programming with C, Week 19: step through ten short programs and watch stack frames, heap blocks, leaks, dangling pointers and a double free, line by line."
+lang: en
+hreflang:
+  tr: /files/c/sunumlar/Hafta_19_Isaretci_ve_Bellek_Simulatoru.html
+  en: /files/c/slides/Week_19_Pointer_and_Memory_Simulator.html
+seo_title: "Pointer and Memory Simulator · Programming with C, Week 19"
+og_image: https://sercankulcu.github.io/courses-pdfs/covers/programming-with-c.jpg
+resource: "Interactive simulation"
+course:
+  name: "Programming with C"
+  url: "/teaching/programming-with-c/?lang=en"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="deck/oyun.css">
+<link rel="stylesheet" href="deck/oyun-dar.css" media="(max-width: 640px)">
+
+<style>
+.osim,.osim-dlg{
+  --ds-c0:#0072b2;--ds-c1:#e69f00;--ds-c2:#009e73;--ds-c3:#cc79a7;--ds-c4:#56b4e9;--ds-c5:#d55e00;--ds-c6:#7b5fb0;--ds-c7:#a89a00;
+  --o-bg:var(--ds-bg);
+  --o-fg:var(--ds-text);
+  --o-link:var(--ds-link);
+  --o-muted:color-mix(in srgb,var(--o-fg) 82%,var(--o-bg));
+  --o-line:color-mix(in srgb,var(--o-fg) 66%,var(--o-bg));
+  --o-soft:color-mix(in srgb,var(--o-fg) 16%,var(--o-bg));
+  --o-surf:color-mix(in srgb,var(--o-fg) 5%,var(--o-bg));
+  --o-cell:color-mix(in srgb,var(--o-fg) 9%,var(--o-bg));
+  --o-pri:var(--ds-link-text, var(--ds-link));
+  --o-on-pri:var(--ds-bg);
+  --o-acc:color-mix(in srgb,var(--o-link) 65%,var(--o-fg));
+  --o-hit:color-mix(in srgb,var(--ds-c0) 60%,var(--o-fg));
+  --o-flt:color-mix(in srgb,var(--ds-c5) 60%,var(--o-fg));
+  --o-hit-bg:color-mix(in srgb,var(--o-hit) 20%,var(--o-bg));
+  --o-flt-bg:color-mix(in srgb,var(--o-flt) 20%,var(--o-bg));
+}
+.osim{
+  --o-dur:420ms;
+  position:relative;box-sizing:border-box;display:flex;flex-direction:column;gap:6px;height:100%;
+  color:var(--o-fg);overflow:hidden;
+  font:14px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  font-variant-numeric:tabular-nums;
+}
+.osim *,.osim *::before,.osim *::after{box-sizing:border-box;transition:none}
+.osim [hidden]{display:none !important}
+.osim table,.osim thead,.osim tbody,.osim tr,.osim th,.osim td{color:var(--o-fg);background:transparent;border-color:var(--o-soft)}
+.osim h1,.osim h3,.osim p{margin:0;padding:0}
+.osim button{font:inherit;color:var(--o-fg);background:var(--o-bg);border:1px solid var(--o-line);border-radius:9px;
+  height:32px;min-height:0;padding:0 10px;margin:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  font-weight:650;font-size:13.5px;line-height:1;white-space:nowrap;box-shadow:none}
+.osim button:hover{background:var(--o-cell)}
+.osim button:disabled{opacity:.45;cursor:not-allowed}
+.osim button:focus-visible,.osim input:focus-visible,.osim [tabindex]:focus-visible{outline:2px solid var(--o-fg);outline-offset:2px}
+.osim button.osim-pri,.osim button[aria-pressed="true"]{background:var(--o-pri);border-color:var(--o-pri);color:var(--o-on-pri)}
+.osim .osim-ib{width:32px;padding:0}
+.osim svg{width:18px;height:18px;flex:none;overflow:visible}
+.osim svg.fi{fill:currentColor;stroke:none}
+.osim svg.st{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.osim .osim-bar{position:relative;flex:none;display:flex;flex-direction:column;gap:5px;padding:6px 8px;background:var(--o-bg);border-radius:10px;box-shadow:0 0 0 1px var(--o-soft)}
+.osim .osim-row{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;min-width:0}
+.osim .osim-lbl{font-size:12px;font-weight:700;color:var(--o-muted);text-transform:uppercase;letter-spacing:.03em}
+.osim .osim-grp{display:inline-flex;flex:none;align-items:center;gap:3px}
+.osim .osim-spacer{flex:1}
+.osim input[type="range"]{width:70px;height:20px;min-height:0;padding:0;margin:0;border:0;background:transparent;box-shadow:none;accent-color:var(--o-pri);display:inline-block;vertical-align:middle}
+.osim .osim-speedv{font-size:13px;font-weight:700;min-width:34px}
+.osim .osim-stage{position:relative;flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 236px;gap:6px}
+.osim .osim-viz{position:relative;min-width:0;min-height:0;overflow:hidden;background:var(--o-bg);border-radius:10px;padding:6px 8px;box-shadow:0 0 0 1px var(--o-soft);display:flex;flex-direction:column;gap:6px}
+.osim .osim-foot{flex:none;display:flex;align-items:center;gap:8px;flex-wrap:nowrap;padding:4px 8px;background:var(--o-bg);border-radius:10px;box-shadow:0 0 0 1px var(--o-soft)}
+.osim-dlg dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0 0 8px}
+.osim-dlg dt{font-weight:800}
+.osim-dlg dd{margin:0}
+.osim-dlg .osim-legend{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px;font-size:14px;font-weight:650}
+.osim-dlg .osim-legend span{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:7px}
+/* ---- işaretçi ve bellek ---- */
+.osim .osim-stage.cb-stage{grid-template-columns:292px minmax(0,1fr)}
+.osim .cb-sel{height:32px;min-height:0;max-width:236px;padding:0 6px;border:1px solid var(--o-line);border-radius:9px;background:var(--o-bg);color:var(--o-fg);font:inherit;font-weight:650;font-size:13.5px;margin-bottom:0}
+.osim .cb-sel:focus-visible{outline:2px solid var(--o-fg);outline-offset:2px}
+.osim .cb-count{font-weight:800;min-width:58px;text-align:right}
+.osim .cb-code{position:relative;min-width:0;min-height:0;margin:0;padding:6px 0;overflow:auto;background:var(--o-bg);border-radius:10px;box-shadow:0 0 0 1px var(--o-soft);
+  font:12.2px/16.4px ui-monospace,Consolas,Menlo,monospace;list-style:none}
+.osim .cb-code li{display:flex;min-width:max-content;margin:0;padding:0 8px 0 0;white-space:pre;color:var(--o-fg)}
+.osim .cb-code li i{flex:none;width:24px;margin-right:6px;text-align:right;font-style:normal;color:var(--o-muted)}
+.osim .cb-code li.on{background:var(--o-hit-bg);box-shadow:inset 4px 0 0 var(--o-hit);font-weight:700}
+.osim .cb-code li.on.bad{background:var(--o-flt-bg);box-shadow:inset 4px 0 0 var(--o-flt)}
+.osim .cb-right{display:flex;flex-direction:column;gap:6px;min-width:0;min-height:0}
+.osim .cb-viz{flex:1;padding:6px 8px;overflow:auto}
+.osim .cb-mem{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:42px;align-items:start}
+.osim .cb-mem.noheap{grid-template-columns:minmax(0,1fr) 104px}
+.osim .cb-col{display:flex;flex-direction:column;gap:5px;min-width:0}
+.osim .cb-h{display:flex;justify-content:space-between;gap:6px;font-size:12.5px;font-weight:750}
+.osim .cb-h span{color:var(--o-muted);font-weight:600}
+.osim .cb-box{border:1.5px solid var(--o-line);border-radius:9px;overflow:hidden;background:var(--o-bg)}
+.osim .cb-cap{display:flex;justify-content:space-between;gap:6px;padding:2px 7px;background:var(--o-cell);font-size:12.5px;font-weight:750;line-height:18px}
+.osim .cb-cap em{font-style:normal;font-weight:650}
+.osim .cb-box.dead{border-style:dashed;border-color:var(--o-flt)}
+.osim .cb-box.dead .cb-row,.osim .cb-box.dead .cb-cap{background:repeating-linear-gradient(135deg,transparent 0 7px,color-mix(in srgb,var(--o-flt) 12%,transparent) 7px 9px),var(--o-bg)}
+.osim .cb-box.leak{border-color:var(--o-flt);border-width:2px}
+.osim .cb-row{display:grid;grid-template-columns:48px 62px minmax(0,1fr) 50px;gap:5px;align-items:center;min-height:25px;padding:1px 7px;border-top:1px solid var(--o-soft);font-size:12.5px;line-height:15px}
+.osim .cb-box.wide .cb-row{grid-template-columns:72px 62px minmax(0,1fr) 50px}
+.osim .cb-heap .cb-row{grid-template-columns:22px minmax(0,1fr) 50px;gap:3px;padding:1px 6px}
+.osim .cb-row b{font-family:ui-monospace,Consolas,Menlo,monospace;font-weight:750;white-space:nowrap}
+.osim .cb-row .v{padding:1px 3px;border:1px solid var(--o-line);border-radius:6px;background:var(--o-surf);font-family:ui-monospace,Consolas,Menlo,monospace;font-weight:750;font-size:12.2px;line-height:17px;text-align:center;white-space:nowrap}
+.osim .cb-row .v.un{border-style:dashed;font-family:inherit;font-weight:650}
+.osim .cb-row .v.ind{border:1.5px dashed var(--o-flt);background:var(--o-flt-bg);font-family:inherit;font-weight:700}
+.osim .cb-row .v.chg{border:2px solid var(--o-hit);background:var(--o-hit-bg)}
+.osim .cb-row .m{color:var(--o-muted);font-size:12px}
+.osim .cb-row .a{font-family:ui-monospace,Consolas,Menlo,monospace;color:var(--o-muted);font-size:12px;text-align:right;white-space:nowrap}
+.osim .cb-row.past{border-top:1.5px dashed var(--o-line)}
+.osim .cb-row.past .v{border:0;background:transparent;font-family:inherit;font-weight:600}
+.osim .cb-none{padding:8px;border:1.5px dashed var(--o-soft);border-radius:9px;color:var(--o-muted);font-size:12.5px;text-align:center}
+.osim svg.cb-arrows{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.osim .cb-arrows path{fill:none;stroke:var(--o-acc);stroke-width:2}
+.osim .cb-arrows path.tip{fill:var(--o-acc);stroke:none}
+.osim .cb-arrows .dg{stroke:var(--o-flt);stroke-dasharray:5 4}
+.osim .cb-arrows .tip.dg{fill:var(--o-flt);stroke:none}
+.osim .cb-out{flex:none;display:flex;gap:8px;min-height:40px;padding:4px 9px;background:var(--o-bg);border-radius:10px;box-shadow:0 0 0 1px var(--o-soft);align-items:center}
+.osim .cb-out pre{flex:1;margin:0;padding:0;border:0;background:transparent;color:var(--o-fg);font:700 13px/16px ui-monospace,Consolas,Menlo,monospace;white-space:pre-wrap;overflow:visible}
+.osim .cb-foot{flex:none;height:86px;overflow:auto;padding:6px 10px;background:var(--o-bg);border-radius:10px;box-shadow:0 0 0 1px var(--o-soft);font-size:13.5px;line-height:18px}
+.osim .cb-foot.ub{box-shadow:0 0 0 2px var(--o-flt)}
+.osim .cb-foot p{margin:0 0 2px;font-weight:600}
+.osim .cb-foot .cb-tool{font-weight:500}
+.osim .cb-tag{display:inline-block;margin-right:6px;padding:0 7px;border-radius:6px;background:var(--o-flt-bg);box-shadow:inset 0 0 0 1.5px var(--o-flt);font-weight:800}
+.osim-dlg details{margin:4px 0 8px}
+.osim-dlg summary{cursor:pointer;font-weight:700}
+.osim-dlg details p{margin:4px 0 0}
+.osim-dlg kbd{font:inherit;font-size:13px;font-weight:750;padding:1px 5px;border-radius:5px;box-shadow:inset 0 0 0 1px var(--o-line)}
+@media (max-width:640px){
+  .osim .cb-sel{flex:1 1 100%;width:100%;max-width:none}
+  .is-flow .osim{display:flex;flex-direction:column}
+  .is-flow .osim>.osim-bar{order:-2}
+  .is-flow .osim>.cb-foot{order:-1;min-height:72px}
+  .is-flow .osim .osim-stage.cb-stage{display:flex;flex-direction:column}
+  .osim .cb-code{flex:none;max-height:340px;font-size:13px;line-height:19px}
+  .is-flow .osim-scroll>#cb-viz{width:100%;height:auto;min-height:220px;overflow:hidden}
+  .osim .cb-mem,.osim .cb-mem.noheap{display:flex;flex-direction:column;align-items:stretch;gap:12px;padding-right:42px}
+  .osim .cb-row{grid-template-columns:48px 66px minmax(0,1fr) 60px;min-height:28px;font-size:13px}
+  .osim .cb-box.wide .cb-row{grid-template-columns:78px 60px minmax(0,1fr) 56px;gap:4px}
+  .osim .cb-heap .cb-row{grid-template-columns:48px 66px minmax(0,1fr)}
+  .osim :is(.cb-row .m,.cb-row .a,.cb-row .v,.cb-h,.cb-cap,.cb-none){font-size:13px}
+  .osim .cb-foot{height:auto;min-height:168px;font-size:15px;line-height:21px}
+  .osim-dlg .agt-oyun__close{min-height:40px}
+}
+</style>
+
+<div class="osim-cb-stage agt-oyun agt-oyun--stage" lang="en">
+  <header class="agt-oyun__head">
+    <div class="agt-oyun__titles"><p class="agt-oyun__kicker">Week 19 · Simulation</p><h1>Pointer and Memory Simulator</h1></div>
+    <button type="button" class="agt-oyun__help" aria-controls="cb-about" aria-label="Information and help">?</button>
+    <a class="agt-oyun__back" href="Week_19_Dynamic_Memory_Allocation.html">← Week 19</a>
+  </header>
+  <div class="agt-oyun__body">
+<div class="osim" id="osim-cb">
+  <div class="osim-bar">
+    <div class="osim-row">
+      <label class="osim-lbl" for="cb-prog">Program</label>
+      <select class="cb-sel" id="cb-prog"></select>
+      <div class="osim-grp" role="group" aria-label="Playback">
+        <button type="button" class="osim-ib" data-act="first" aria-label="Reset to the start (Home)" title="Reset (Home)"><svg class="fi" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="5" width="2.6" height="14" rx="1"/><path d="M13 6v12l-6-6z"/><path d="M20 6v12l-6-6z"/></svg></button>
+        <button type="button" class="osim-ib" data-act="prev" aria-label="Previous step (Left arrow)" title="Previous (&#8592;)"><svg class="fi" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="5" width="2.6" height="14" rx="1"/><path d="M18 6v12l-8-6z"/></svg></button>
+        <button type="button" class="osim-ib osim-pri" data-act="play" id="cb-play" aria-label="Play (Space)"><svg class="fi" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path id="cb-playicon" d="M8 5l11 7-11 7z"/></svg></button>
+        <button type="button" data-act="next" aria-label="Next step (Right arrow)" title="Next (&#8594;)">Next <svg class="fi" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6v12l8-6z"/><rect x="16.4" y="5" width="2.6" height="14" rx="1"/></svg></button>
+        <button type="button" class="osim-ib" data-act="last" aria-label="Last step (End)" title="Last (End)"><svg class="fi" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6v12l6-6z"/><path d="M11 6v12l6-6z"/><rect x="17.4" y="5" width="2.6" height="14" rx="1"/></svg></button>
+      </div>
+      <div class="osim-grp">
+        <label class="osim-lbl" for="cb-speed">Speed</label>
+        <input type="range" id="cb-speed" min="0" max="4" step="1" value="2">
+        <span class="osim-speedv" id="cb-speedv"></span>
+      </div>
+      <span class="osim-spacer"></span>
+      <span class="cb-count" id="cb-count" title="Step">0 / 0</span>
+    </div>
+  </div>
+
+  <div class="osim-stage cb-stage">
+    <ol class="cb-code" id="cb-code" tabindex="0" aria-label="C program"></ol>
+    <div class="cb-right">
+      <div class="osim-viz cb-viz" id="cb-viz" role="img" aria-label="Memory">
+        <div class="cb-mem" id="cb-mem"></div>
+        <svg class="cb-arrows" id="cb-arrows" aria-hidden="true" focusable="false"></svg>
+      </div>
+      <div class="cb-out"><span class="osim-lbl">Output</span><pre id="cb-outtext"></pre></div>
+    </div>
+  </div>
+
+  <div class="cb-foot" id="cb-foot" role="status" aria-live="polite"></div>
+</div>
+  </div>
+  <dialog class="agt-oyun__dialog osim-dlg" id="cb-about" lang="en">
+    <button type="button" class="agt-oyun__close">Close</button>
+    <h2>Pointer and Memory Simulator</h2>
+    <p>Follow short C programs one line at a time and see the stack frames and heap blocks after each line. Every variable is listed with its name, value, type, size and address, and each pointer has an arrow to the object it points to.</p>
+    <h3>How to use</h3>
+    <ul>
+      <li>Pick a program from the list. The highlighted line is the one that has just run; the text at the bottom says what it did.</li>
+      <li><b>Next</b> and the back button move one step, ▶ plays the steps, and the first button resets.</li>
+      <li>Keyboard: <kbd>←</kbd> <kbd>→</kbd> step, <kbd>Space</kbd> play or pause, <kbd>Home</kbd> start, <kbd>End</kbd> end.</li>
+    </ul>
+    <h3>Reading the picture</h3>
+    <dl>
+      <dt>Bold blue box</dt><dd>A value written in this step.</dd>
+      <dt>indet.</dt><dd>Indeterminate: memory not written yet, or a pointer whose object no longer exists.</dd>
+      <dt>Dashed arrow</dt><dd>A dangling pointer: where it used to point.</dd>
+      <dt>Hatched box</dt><dd>A popped frame or a freed block. Its contents no longer belong to the program, so no values are shown.</dd>
+    </dl>
+    <h3>What the simulator does not do</h3>
+    <ul>
+      <li>It is not a C interpreter. The steps were prepared in advance for the ten programs in the list, and you cannot edit the code.</li>
+      <li>The addresses are examples and are shortened (0x7f… for the stack, 0x55… for the heap). Real addresses change from run to run, and a compiler may order variables differently or keep them out of memory altogether.</li>
+      <li>Sizes follow the LP64 data model (64-bit Linux and macOS): an <code>int</code> is 4 bytes and a pointer is 8.</li>
+      <li>For undefined behavior the standard guarantees nothing. The simulator does not make up a value: it stops at that line and says why.</li>
+    </ul>
+    <h3>The pointer after free</h3>
+    <p><code>free(p)</code> receives only the address and cannot write to the variable p, so in practice the bits in p usually stay the same. Under C17, however, a pointer’s value becomes indeterminate once the object it points to reaches the end of its lifetime. Dereferencing it is out of the question, and even comparing it is not reliable.</p>
+    <h3>Check it on your own machine</h3>
+    <p>Compile with <code>gcc -std=c17 -Wall -Wextra -g -fsanitize=address prog.c</code> and run the program, or compile without <code>-fsanitize</code> and run <code>valgrind --leak-check=full ./a.out</code>. Do not use both on the same build.</p>
+    <h3>Try it yourself</h3>
+    <ol>
+      <li>In “Arrays and pointer arithmetic”, how many bytes does <code>p++</code> add to the address? Why is <code>end - p</code> 3 and not 12?
+        <details><summary>Answer</summary><p>4 bytes, from 0x7f…90 to 0x7f…94. Pointer arithmetic counts elements: the 12 bytes between 0x7f…94 and 0x7f…a0 are divided by sizeof(int) = 4, giving 3 elements.</p></details></li>
+      <li>Compare the call steps of the two swap programs. Both copy their arguments, so why do the results differ?
+        <details><summary>Answer</summary><p>swap_broken gets copies of the values 1 and 2 and changes only those copies, so the output is x=1 y=2. swap gets copies of the addresses of x and y (0x7f…a4 and 0x7f…a0), and *a and *b write to those addresses, which are main’s variables. The output is x=2 y=1.</p></details></li>
+      <li>In “Use after free”, p is set to NULL. Why is there still a bug?
+        <details><summary>Answer</summary><p>q is a second copy of the same address, and p = NULL does not touch it. free makes both of them indeterminate, but only p is given a new value.</p></details></li>
+      <li>How many bytes leak in “Memory leak”, and how would you fix it?
+        <details><summary>Answer</summary><p>Only the block from work(-1) leaks: 2 × 4 = 8 bytes. Call free(tmp) before the early return on line 11, or give the function a single exit point.</p></details></li>
+    </ol>
+  </dialog>
+</div>
+
+<script src="deck/oyun.js"></script>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var INC = "#include \x3cstdio.h>", LIB = "#include \x3cstdlib.h>";
+  var CHECK = ["\tif (p == NULL) {", "\t\treturn EXIT_FAILURE;", "\t}"];
+
+  /* Durum kurucu: programlar bir kez yürütülür, her adımın anlık görüntüsü saklanır.
+     Değerler: sayı ya da metin; U = belirsiz içerik; {to, a} = işaretçi; {dead} = belirsizleşmiş işaretçi. */
+  var U = { u: 1 };
+  function Machine() {
+    this.frames = []; this.heap = []; this.out = ""; this.steps = [];
+  }
+  Machine.prototype = {
+    push: function (name) { this.frames.push({ name: name, vars: [] }); return this; },
+    v: function (id, type, size, addr, val) {
+      this.frames[this.frames.length - 1].vars.push({ id: id, n: id, t: type, z: size, a: addr, v: val });
+      return this;
+    },
+    past: function (id, name, addr) {
+      this.frames[this.frames.length - 1].vars.push({ id: id, n: name, t: "", z: 0, a: addr, v: "", past: 1 });
+      return this;
+    },
+    find: function (id) {
+      var r = null;
+      this.frames.forEach(function (f) { f.vars.forEach(function (x) { if (x.id === id) r = x; }); });
+      this.heap.forEach(function (b) { b.cells.forEach(function (x) { if (x.id === id) r = x; }); });
+      return r;
+    },
+    set: function (id, val) { this.find(id).v = val; return this; },
+    ptr: function (to) { return { to: to, a: this.find(to).a }; },
+    alloc: function (id, addrs) {
+      this.heap.push({ id: id, a: addrs[0], size: addrs.length * 4, st: "live", cells: addrs.map(function (a, i) { return { id: id + i, n: "[" + i + "]", a: a, v: U }; }) });
+      return this;
+    },
+    /* ömrü biten nesneyi gösteren her işaretçinin değeri belirsizleşir */
+    kill: function (ids) {
+      this.frames.forEach(function (f) { f.vars.forEach(function (x) { if (x.v && x.v.to && ids.indexOf(x.v.to) >= 0) x.v = { to: x.v.to, a: x.v.a, dead: 1 }; }); });
+    },
+    free: function (id) {
+      var b = this.heap.filter(function (x) { return x.id === id; })[0];
+      b.st = "freed";
+      this.kill(b.cells.map(function (c) { return c.id; }));
+      return this;
+    },
+    leak: function (id) { this.heap.forEach(function (b) { if (b.id === id) b.st = "leak"; }); return this; },
+    /* return: çerçeve bu adımda soluk görünür, sonraki adımda kalkar (keep: sarkan işaretçi için durur) */
+    pop: function (keep) {
+      var f = this.frames[this.frames.length - 1];
+      f.dead = keep ? 2 : 1;
+      this.kill(f.vars.map(function (x) { return x.id; }));
+      return this;
+    },
+    say: function (line, text, tool, ub) {
+      this.steps.push(JSON.parse(JSON.stringify({ line: line, text: text, tool: tool || "", ub: !!ub, frames: this.frames, heap: this.heap, out: this.out })));
+      this.frames = this.frames.filter(function (f) { return f.dead !== 1; });
+      return this;
+    }
+  };
+
+  var END = "return 0: main’s frame is popped and the program ends.";
+  var PROGS = [
+    { id: "deref", g: 0, name: "Address and dereference",
+      code: [INC, "", "int main(void)", "{", "\tint count = 42;", "\tint *p = &count;", "\tprintf(\"%d\\n\", *p);", "\t*p = 99;", "\tprintf(\"%d\\n\", count);", "\treturn 0;", "}"],
+      run: function (m) {
+        m.push("main").v("count", "int", 4, "0x7f…6c", 42).say(5, "main’s frame holds 4 bytes for count, and 42 is stored there. Its example address is 0x7f…6c.");
+        m.v("p", "int *", 8, "0x7f…60", m.ptr("count")).say(6, "&count is the address of count. p is a separate variable: it has an address of its own, and its value is 0x7f…6c.");
+        m.out += "42\n"; m.say(7, "*p dereferences p: go to the address stored in p and read the int there. It prints 42.");
+        m.set("count", 99).say(8, "*p = 99 writes to that same address. What changes is count, not p.");
+        m.out += "99\n"; m.say(9, "Reading it by name gives 99 as well: *p and count are the same object.");
+        m.pop().say(10, END);
+      } },
+    { id: "swapval", g: 0, name: "swap: by value",
+      code: [INC, "", "static void swap_broken(int a, int b)", "{", "\tint temp = a;", "\ta = b;", "\tb = temp;", "}", "", "int main(void)", "{", "\tint x = 1, y = 2;", "\tswap_broken(x, y);", "\tprintf(\"x=%d y=%d\\n\", x, y);", "\treturn 0;", "}"],
+      run: function (m) {
+        m.push("main").v("x", "int", 4, "0x7f…a4", 1).v("y", "int", 4, "0x7f…a0", 2).say(12, "main has two variables: x = 1 and y = 2.");
+        m.push("swap_broken").v("a", "int", 4, "0x7f…7c", 1).v("b", "int", 4, "0x7f…78", 2).say(13, "The call creates a new frame. The arguments are copied: a and b are new variables at different addresses.");
+        m.v("temp", "int", 4, "0x7f…74", 1).say(5, "temp = a, so temp is 1.");
+        m.set("a", 2).say(6, "a = b changes only the copy: a is now 2.");
+        m.set("b", 1).say(7, "b = temp: the copies have been swapped. x and y in main were never touched.");
+        m.pop().say(8, "The function returns and its frame is popped, copies included.");
+        m.out += "x=1 y=2\n"; m.say(14, "The output is x=1 y=2: passing by value cannot change the caller’s variables.");
+        m.pop().say(15, END);
+      } },
+    { id: "swapptr", g: 0, name: "swap: through pointers",
+      code: [INC, "", "static void swap(int *a, int *b)", "{", "\tint temp = *a;", "\t*a = *b;", "\t*b = temp;", "}", "", "int main(void)", "{", "\tint x = 1, y = 2;", "\tswap(&x, &y);", "\tprintf(\"x=%d y=%d\\n\", x, y);", "\treturn 0;", "}"],
+      run: function (m) {
+        m.push("main").v("x", "int", 4, "0x7f…a4", 1).v("y", "int", 4, "0x7f…a0", 2).say(12, "The same start: x = 1, y = 2.");
+        m.push("swap").v("a", "int *", 8, "0x7f…78", m.ptr("x")).v("b", "int *", 8, "0x7f…70", m.ptr("y")).say(13, "The arguments are still copied, but now they are addresses: a points to x and b points to y.");
+        m.v("temp", "int", 4, "0x7f…6c", 1).say(5, "temp = *a reads x through a, so temp is 1.");
+        m.set("x", 2).say(6, "*a = *b reads y (2) and writes it into main’s x.");
+        m.set("y", 1).say(7, "*b = temp writes 1 into main’s y.");
+        m.pop().say(8, "The frame is popped and a and b are gone, but the change to x and y stays.");
+        m.out += "x=2 y=1\n"; m.say(14, "The output is x=2 y=1. C still passes by value; here the values are addresses.");
+        m.pop().say(15, END);
+      } },
+    { id: "array", g: 0, name: "Arrays and pointer arithmetic",
+      code: ["#include \x3cstddef.h>", INC, "", "int main(void)", "{", "\tint values[4] = {10, 20, 30, 40};", "\tint *p = values;", "\tp++;", "\tprintf(\"%d %d\\n\", *p, p[2]);", "\tint *end = values + 4;", "\tptrdiff_t left = end - p;", "\tprintf(\"%td\\n\", left);", "\treturn 0;", "}"],
+      run: function (m) {
+        m.push("main");
+        ["90", "94", "98", "9c"].forEach(function (h, i) { m.v("values[" + i + "]", "int", 4, "0x7f…" + h, (i + 1) * 10); });
+        m.say(6, "The four ints of values sit side by side, their addresses 4 bytes apart.");
+        m.v("p", "int *", 8, "0x7f…88", m.ptr("values[0]")).say(7, "Here the array name decays to the address of its first element: p = &values[0].");
+        m.set("p", m.ptr("values[1]")).say(8, "p++ moves one element: sizeof(int) is 4, so the address goes from 0x7f…90 to 0x7f…94.");
+        m.out += "20 40\n"; m.say(9, "*p is values[1] = 20. p[2] means *(p + 2), and two elements past p is values[3] = 40.");
+        m.past("e.past", "values + 4", "0x7f…a0").v("end", "int *", 8, "0x7f…80", m.ptr("e.past")).say(10, "values + 4 is one past the last element. You may form this address and compare with it, but no object lives there: *end would be undefined behavior.");
+        m.v("left", "ptrdiff_t", 8, "0x7f…78", 3).say(11, "end - p counts elements: 3. That is the 12 bytes between them divided by 4.");
+        m.out += "3\n"; m.say(12, "A ptrdiff_t is printed with %td.");
+        m.pop().say(13, END);
+      } },
+    { id: "pp", g: 0, name: "Pointer to pointer",
+      code: [INC, "", "int main(void)", "{", "\tint value = 42, other = 7;", "\tint *p = &value;", "\tint **pp = &p;", "\t**pp = 50;", "\t*pp = &other;", "\tprintf(\"%d %d\\n\", value, *p);", "\treturn 0;", "}"],
+      run: function (m) {
+        m.push("main").v("value", "int", 4, "0x7f…6c", 42).v("other", "int", 4, "0x7f…68", 7).say(5, "Two ints: value = 42 and other = 7.");
+        m.v("p", "int *", 8, "0x7f…60", m.ptr("value")).say(6, "p points to value.");
+        m.v("pp", "int **", 8, "0x7f…58", m.ptr("p")).say(7, "p is an object too and has an address (0x7f…60). pp stores that address; its type is int **.");
+        m.set("value", 50).say(8, "**pp takes two hops: *pp is p, and *p is value. So value becomes 50.");
+        m.set("p", m.ptr("other")).say(9, "*pp = &other changes p itself. p now points to other, and value stays 50.");
+        m.out += "50 7\n"; m.say(10, "The output is 50 7. This is why a function that must change its caller’s pointer takes an int **.");
+        m.pop().say(11, END);
+      } },
+    { id: "malloc", g: 1, name: "malloc and free",
+      code: [INC, LIB, "", "int main(void)", "{", "\tint *p = malloc(3 * sizeof *p);"].concat(CHECK, ["\tfor (int i = 0; i \x3c 3; i++) {", "\t\tp[i] = (i + 1) * 10;", "\t}", "\tprintf(\"%d\\n\", p[2]);", "\tfree(p);", "\tp = NULL;", "\treturn 0;", "}"]),
+      run: function (m) {
+        m.push("main").alloc("h", ["0x55…a0", "0x55…a4", "0x55…a8"]).v("p", "int *", 8, "0x7f…68", m.ptr("h0")).say(6, "malloc reserves a 12-byte block (3 × 4) on the heap and returns its starting address. p is on the stack, the block on the heap. The contents are indeterminate: reading before writing is undefined behavior.");
+        m.say(7, "Every allocation gets checked. p is not NULL, so the program continues.");
+        [10, 20, 30].forEach(function (x, i) { m.set("h" + i, x).say(11, "i = " + i + ": p[" + i + "] = " + x + " is written at " + ["0x55…a0", "0x55…a4", "0x55…a8"][i] + "."); });
+        m.out += "30\n"; m.say(13, "p[2] is read: 30.");
+        m.free("h").say(14, "free(p) gives the block back to the allocator. free does not write to p, but the object it pointed to has ended its lifetime, so by the standard p’s value is indeterminate. p is now a dangling pointer.");
+        m.set("p", "NULL").say(15, "The p = NULL habit gives p a definite value again. free(NULL) does nothing, and *p would crash at once on mainstream systems.");
+        m.pop().say(16, END, "AddressSanitizer (with LeakSanitizer) and Valgrind report no errors for this program.");
+      } },
+    { id: "leak", g: 2, name: "Memory leak",
+      code: [LIB, "", "static int work(int n)", "{", "\tint *tmp = malloc(2 * sizeof *tmp);", "\tif (tmp == NULL) {", "\t\treturn -1;", "\t}", "\ttmp[0] = n;", "\tif (n \x3c 0) {", "\t\treturn -1;", "\t}", "\tfree(tmp);", "\treturn 0;", "}", "", "int main(void)", "{", "\twork(5);", "\twork(-1);", "\treturn 0;", "}"],
+      run: function (m) {
+        m.push("main").say(18, "main starts. It will call work twice.");
+        m.push("work").v("n", "int", 4, "0x7f…6c", 5).say(19, "work(5) is called, so n = 5.");
+        m.alloc("h", ["0x55…a0", "0x55…a4"]).v("tmp", "int *", 8, "0x7f…60", m.ptr("h0")).say(5, "An 8-byte block (2 × 4) is allocated on the heap.");
+        m.set("h0", 5).say(9, "tmp[0] = 5 is stored.");
+        m.say(10, "n \x3c 0 is false, so the normal path continues.");
+        m.free("h").say(13, "free(tmp): on this path the block is returned. The value of tmp is now indeterminate.");
+        m.pop().say(14, "work returns. Nothing has leaked.");
+        m.heap = [];
+        m.push("work").v("n", "int", 4, "0x7f…6c", -1).say(20, "work(-1) is called, so n = −1.");
+        m.alloc("k", ["0x55…c0", "0x55…c4"]).v("tmp", "int *", 8, "0x7f…60", m.ptr("k0")).say(5, "Another 8 bytes are allocated. The allocator might hand out the earlier address again; a different one is shown here.");
+        m.set("k0", -1).say(9, "tmp[0] = −1 is stored.");
+        m.say(10, "n \x3c 0 is true: the error path is taken.");
+        m.leak("k").pop().say(11, "The early return skips free. tmp disappears with the frame, and no other pointer holds the block’s address, so the block can never be freed. That is the leak.");
+        m.pop().say(21, "The program ends and the operating system takes the memory back, but in a long-running program such losses add up.",
+          "LeakSanitizer: 8 byte(s) leaked in 1 allocation(s). Valgrind (--leak-check=full): definitely lost: 8 bytes in 1 blocks. Both point to the allocating line if you compile with -g.");
+      } },
+    { id: "uaf", g: 2, name: "Use after free",
+      code: [INC, LIB, "", "int main(void)", "{", "\tint *p = malloc(sizeof *p);"].concat(CHECK, ["\t*p = 42;", "\tint *q = p;", "\tfree(p);", "\tp = NULL;", "\tprintf(\"%d\\n\", *q);", "\treturn 0;", "}"]),
+      run: function (m) {
+        m.push("main").alloc("h", ["0x55…a0"]).v("p", "int *", 8, "0x7f…68", m.ptr("h0")).say(6, "A block for one int (4 bytes) is allocated on the heap.");
+        m.say(7, "p is not NULL, so the program continues.");
+        m.set("h0", 42).say(10, "*p = 42 writes into the block.");
+        m.v("q", "int *", 8, "0x7f…60", m.ptr("h0")).say(11, "q = p copies the address. Two pointers now refer to the same block.");
+        m.free("h").say(12, "free(p) returns the block. Its lifetime is over, and not only p but also q now has an indeterminate value.");
+        m.set("p", "NULL").say(13, "p = NULL repairs only p. q was not touched and is still dangling.");
+        m.say(14, "*q accesses an object whose lifetime has ended. Nobody can say what is printed: 42, some other number, or a crash are all possible. The simulator therefore stops here.",
+          "AddressSanitizer: heap-use-after-free, READ of size 4, with the lines of the use, the free and the malloc. Valgrind: Invalid read of size 4.", true);
+      } },
+    { id: "local", g: 2, name: "Returning a local’s address",
+      code: [INC, "", "static int *make_bad(void)", "{", "\tint local = 42;", "\treturn &local;", "}", "", "int main(void)", "{", "\tint *bad = make_bad();", "\tprintf(\"%d\\n\", *bad);", "\treturn 0;", "}"],
+      run: function (m) {
+        m.push("main").say(10, "main starts.");
+        m.push("make_bad").v("local", "int", 4, "0x7f…3c", 42).say(5, "local is created in make_bad’s frame. It is valid for as long as the function runs.");
+        m.pop(1).say(6, "The address is taken, then return pops the frame and local’s lifetime ends. The compiler warns about this line (GCC: function returns address of local variable).");
+        m.frames[0].vars.push({ id: "bad", n: "bad", t: "int *", z: 8, a: "0x7f…68", v: { to: "local", a: "0x7f…3c", dead: 1 } });
+        m.say(11, "bad receives the address of an object that no longer exists: it is dangling and its value is indeterminate. Recent GCC versions return a null pointer here instead.");
+        m.say(12, "Accessing *bad is undefined. That memory now belongs to later calls; the program may print 42, print garbage, or crash. The simulator stops here.",
+          "AddressSanitizer with Clang: stack-use-after-return (ASAN_OPTIONS=detect_stack_use_after_return=1). Valgrind is limited on stack errors. The fix: return the value, or let the caller own the storage.", true);
+      } },
+    { id: "double", g: 2, name: "Double free",
+      code: [LIB, "", "int main(void)", "{", "\tint *p = malloc(2 * sizeof *p);"].concat(CHECK, ["\tint *q = p;", "\tp[0] = 1;", "\tfree(p);", "\tfree(q);", "\treturn 0;", "}"]),
+      run: function (m) {
+        m.push("main").alloc("h", ["0x55…a0", "0x55…a4"]).v("p", "int *", 8, "0x7f…68", m.ptr("h0")).say(5, "An 8-byte block is allocated on the heap.");
+        m.say(6, "p is not NULL, so the program continues.");
+        m.v("q", "int *", 8, "0x7f…60", m.ptr("h0")).say(9, "q points to the same block. Which of them owns it? The code does not say.");
+        m.set("h0", 1).say(10, "p[0] = 1 is stored; reading q[0] would give the same 1.");
+        m.free("h").say(11, "free(p) returns the block. The values of p and q become indeterminate.");
+        m.say(12, "free(q) tries to return the same block a second time, which is undefined behavior. The allocator may notice and abort the program, or the heap may be corrupted silently.",
+          "AddressSanitizer: attempting double-free. Valgrind: Invalid free(). The fix is a single owner. Setting p = NULL after free is not enough here, because q is a separate copy.", true);
+      } }
+  ];
+  var GROUPS = ["Basics", "Heap", "Memory errors"];
+  var T = {
+    stack: "Stack", grows: "grows down", noheap: "No blocks allocated", nostack: "No frames",
+    un: "indet.", unFull: "indeterminate: not written yet", ind: "indet.",
+    indFull: "indeterminate pointer value; its last valid value was ",
+    popped: "frame popped", freed: "freed", leak: "leaked", noobj: "no object",
+    ub: "Undefined behavior", tools: "Tools: ", none: "(no output yet)", ubout: "undefined behavior: output cannot be predicted",
+    play: "Play (Space)", pause: "Pause (Space)", start: "The program has not started yet. Press Next or the → key.",
+    every: " s per step"
+  };
+  var DELAYS = [4, 3, 2, 1.2, 0.7];
+  var NUM = function (x) { return String(x); };
+  var MINUS = function (x) { return String(x).replace(/^-/, "−"); };
+
+  var viz = $("cb-viz"), mem = $("cb-mem"), svg = $("cb-arrows"), code = $("cb-code"), foot = $("cb-foot");
+  var sel = $("cb-prog"), speed = $("cb-speed");
+  var prog, steps, pos = 0, timer = 0, playing = false, lastW = 0;
+
+  PROGS.forEach(function (p) {
+    var m = new Machine();
+    m.say(0, T.start);
+    p.run(m);
+    p.steps = m.steps;
+  });
+  GROUPS.forEach(function (g, gi) {
+    var og = document.createElement("optgroup");
+    og.label = g;
+    PROGS.forEach(function (p, i) {
+      if (p.g !== gi) return;
+      var o = document.createElement("option");
+      o.value = String(i); o.textContent = p.name;
+      og.appendChild(o);
+    });
+    sel.appendChild(og);
+  });
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+
+  /* önceki adımdaki değerler: değişen hücreleri vurgulamak için */
+  function valuesOf(s) {
+    var r = {};
+    if (!s) return r;
+    s.frames.forEach(function (f, i) { f.vars.forEach(function (x) { r[i + x.id] = JSON.stringify(x.v); }); });
+    s.heap.forEach(function (b) { b.cells.forEach(function (x) { r["h" + x.id] = JSON.stringify(x.v); }); });
+    return r;
+  }
+
+  function valueCell(x, gone, changed) {
+    var v = x.v, e = el("span", "v");
+    if (x.past) { e.textContent = T.noobj; return e; }
+    if (gone) { e.textContent = "—"; e.className = "v un"; return e; }
+    if (v && v.u) { e.textContent = T.un; e.title = T.unFull; e.className = "v un"; return e; }
+    if (v && v.dead) { e.textContent = T.ind; e.title = T.indFull + v.a; e.className = "v ind"; return e; }
+    e.textContent = v && v.to ? v.a : MINUS(v);
+    if (changed) e.className = "v chg";
+    return e;
+  }
+
+  function draw() {
+    mem.className = "cb-mem" + (prog.steps.some(function (x) { return x.heap.length; }) ? "" : " noheap");
+    var s = steps[pos], prev = valuesOf(steps[pos - 1]), links = [], spots = {};
+    mem.textContent = "";
+
+    var st = el("div", "cb-col"), h = el("div", "cb-h");
+    h.appendChild(el("b", "", T.stack)); h.appendChild(el("span", "", T.grows)); st.appendChild(h);
+    if (!s.frames.length) st.appendChild(el("div", "cb-none", T.nostack));
+    s.frames.forEach(function (f, fi) {
+      var long = f.vars.some(function (x) { return x.n.length > 6; });
+      var box = el("div", "cb-box" + (f.dead ? " dead" : "") + (long ? " wide" : "")), cap = el("div", "cb-cap");
+      cap.appendChild(el("span", "", f.name + "()"));
+      if (f.dead) cap.appendChild(el("em", "", T.popped));
+      box.appendChild(cap);
+      f.vars.forEach(function (x) {
+        var row = el("div", "cb-row" + (x.past ? " past" : ""));
+        var cell = valueCell(x, f.dead, prev[fi + x.id] !== JSON.stringify(x.v));
+        row.appendChild(el("b", "", x.n)); row.appendChild(cell);
+        row.appendChild(el("span", "m", x.past ? "" : x.t + " · " + x.z + " B"));
+        row.appendChild(el("span", "a", x.a));
+        box.appendChild(row);
+        spots[x.id] = row;
+        if (x.v && x.v.to && !f.dead) links.push({ from: cell, row: row, to: x.v.to, dead: x.v.dead });
+      });
+      st.appendChild(box);
+    });
+
+    var hp = el("div", "cb-col cb-heap"), hh = el("div", "cb-h");
+    hh.appendChild(el("b", "", "Heap")); hp.appendChild(hh);
+    if (!s.heap.length) hp.appendChild(el("div", "cb-none", T.noheap));
+    s.heap.forEach(function (b) {
+      var gone = b.st === "freed";
+      var box = el("div", "cb-box" + (gone ? " dead" : b.st === "leak" ? " leak" : "")), cap = el("div", "cb-cap");
+      cap.appendChild(el("span", "", b.size + " B"));
+      if (gone) cap.appendChild(el("em", "", T.freed));
+      if (b.st === "leak") cap.appendChild(el("em", "", "✗ " + T.leak));
+      box.appendChild(cap);
+      b.cells.forEach(function (x) {
+        var row = el("div", "cb-row");
+        row.appendChild(el("b", "", x.n));
+        row.appendChild(valueCell(x, gone, prev["h" + x.id] !== undefined && prev["h" + x.id] !== JSON.stringify(x.v)));
+        row.appendChild(el("span", "a", x.a));
+        box.appendChild(row);
+        spots[x.id] = row;
+      });
+      hp.appendChild(box);
+    });
+    mem.appendChild(st); mem.appendChild(hp);
+    arrows(links, spots);
+    viz.setAttribute("aria-label", describe(s));
+  }
+
+  function describe(s) {
+    var val = function (x) { return x.past ? T.noobj : x.v && x.v.u ? T.un : x.v && x.v.dead ? T.ind : x.v && x.v.to ? "→ " + x.v.a : MINUS(x.v); };
+    var part = function (gone) { return function (x) { return x.n + " (" + x.a + ") = " + (gone ? "—" : val(x)); }; };
+    return s.frames.map(function (f) { return f.name + (f.dead ? " (" + T.popped + ")" : "") + ": " + f.vars.map(part(f.dead)).join(", "); })
+      .concat(s.heap.map(function (b) { return "Heap " + b.size + " B" + (b.st === "live" ? "" : " (" + (b.st === "leak" ? T.leak : T.freed) + ")") + ": " + b.cells.map(part(b.st === "freed")).join(", "); })).join(". ") || T.nostack;
+  }
+
+  /* sahne ölçeklendiği için konumlar offset değerleriyle bulunur */
+  function box(e) {
+    var x = 0, y = 0, n = e;
+    while (n && n !== viz) { x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent; }
+    return { x: x, y: y, r: x + e.offsetWidth, m: y + e.offsetHeight / 2 };
+  }
+  function path(d, cls) {
+    var p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    p.setAttribute("d", d);
+    p.setAttribute("class", cls);
+    svg.appendChild(p);
+  }
+  function arrows(links, spots) {
+    svg.textContent = "";
+    svg.style.height = Math.max(viz.clientHeight, mem.offsetTop + mem.offsetHeight) + "px";
+    links.forEach(function (l, i) {
+      var t = spots[l.to];
+      if (!t) return;
+      var a = box(l.row), b = box(t), c = l.dead ? " dg" : "", y2 = b.m + (i % 3 - 1) * 4;
+      if (b.x > a.r) {
+        path("M" + a.r + " " + a.m + "C" + (a.r + 22) + " " + a.m + " " + (b.x - 24) + " " + y2 + " " + (b.x - 7) + " " + y2, "ln" + c);
+        path("M" + b.x + " " + y2 + "l-9 -5v10z", "tip" + c);
+      } else {
+        var k = 14 + (i % 4) * 7;
+        path("M" + a.r + " " + a.m + "C" + (a.r + k + 6) + " " + a.m + " " + (b.r + k + 6) + " " + y2 + " " + (b.r + 7) + " " + y2, "ln" + c);
+        path("M" + b.r + " " + y2 + "l9 -5v10z", "tip" + c);
+      }
+    });
+  }
+
+  function render() {
+    var s = steps[pos], i;
+    for (i = 0; i !== code.children.length; i++) {
+      var on = i + 1 === s.line;
+      code.children[i].className = on ? (s.ub ? "on bad" : "on") : "";
+      if (on) {
+        code.children[i].setAttribute("aria-current", "step");
+        var top = code.children[i].offsetTop, hgt = code.children[i].offsetHeight;
+        if (code.scrollTop > top || top + hgt > code.scrollTop + code.clientHeight) code.scrollTop = top - code.clientHeight / 2;
+      } else code.children[i].removeAttribute("aria-current");
+    }
+    draw();
+    $("cb-outtext").textContent = s.ub ? s.out + "✗ " + T.ubout : s.out || T.none;
+    foot.className = "cb-foot" + (s.ub ? " ub" : "");
+    foot.textContent = "";
+    var p = el("p");
+    if (s.ub) p.appendChild(el("span", "cb-tag", T.ub));
+    p.appendChild(document.createTextNode(s.text));
+    foot.appendChild(p);
+    if (s.tool) foot.appendChild(el("p", "cb-tool", T.tools + s.tool));
+    foot.scrollTop = 0;
+    $("cb-count").textContent = pos + " / " + (steps.length - 1);
+    var btn = function (a, off) { document.querySelector('#osim-cb [data-act="' + a + '"]').disabled = off; };
+    btn("first", pos === 0); btn("prev", pos === 0);
+    btn("next", pos === steps.length - 1); btn("last", pos === steps.length - 1);
+  }
+
+  function stop() {
+    clearTimeout(timer);
+    playing = false;
+    $("cb-playicon").setAttribute("d", "M8 5l11 7-11 7z");
+    $("cb-play").setAttribute("aria-label", T.play);
+    $("cb-play").title = T.play;
+  }
+  function tick() {
+    timer = setTimeout(function () {
+      pos += 1;
+      render();
+      if (pos === steps.length - 1) stop(); else tick();
+    }, DELAYS[+speed.value] * 1000);
+  }
+  function play() {
+    if (playing) { stop(); return; }
+    if (pos === steps.length - 1) pos = 0;
+    playing = true;
+    $("cb-playicon").setAttribute("d", "M7 5h4v14H7zM13 5h4v14h-4z");
+    $("cb-play").setAttribute("aria-label", T.pause);
+    $("cb-play").title = T.pause;
+    /* ilk adım hemen atılır, sonra süreyle ilerler */
+    pos += 1;
+    render();
+    if (pos === steps.length - 1) stop(); else tick();
+  }
+  function go(to) {
+    stop();
+    pos = Math.max(0, Math.min(steps.length - 1, to));
+    render();
+  }
+  function act(a) {
+    if (a === "play") play();
+    else if (a === "first") go(0);
+    else if (a === "prev") go(pos - 1);
+    else if (a === "next") go(pos + 1);
+    else if (a === "last") go(steps.length - 1);
+  }
+  function load(i) {
+    prog = PROGS[i];
+    steps = prog.steps;
+    code.textContent = "";
+    prog.code.forEach(function (line, n) {
+      var li = el("li"), num = el("i", "", String(n + 1));
+      num.setAttribute("aria-hidden", "true");
+      li.appendChild(num);
+      li.appendChild(document.createTextNode(line.replace(/\t/g, " ".repeat(4)) || " "));
+      code.appendChild(li);
+    });
+    code.scrollTop = 0;
+    go(0);
+  }
+  function showSpeed() {
+    var t = NUM(DELAYS[+speed.value]);
+    speed.setAttribute("aria-valuetext", t + T.every);
+    $("cb-speedv").textContent = t + " s";
+  }
+
+  $("osim-cb").addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-act]");
+    if (b && !b.disabled) act(b.getAttribute("data-act"));
+  });
+  sel.addEventListener("change", function () { load(+sel.value); });
+  speed.addEventListener("input", function () {
+    showSpeed();
+    if (playing) { clearTimeout(timer); tick(); }
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.ctrlKey || e.altKey || e.metaKey || document.querySelector("dialog[open]") || e.target.matches("input, select, textarea")) return;
+    var a = { ArrowLeft: "prev", ArrowRight: "next", Home: "first", End: "last" }[e.key];
+    if (e.key === " " && !e.target.closest("button, a, summary, [tabindex]")) a = "play";
+    if (!a) return;
+    e.preventDefault();
+    act(a);
+  });
+  if (window.ResizeObserver) new ResizeObserver(function () {
+    /* yalnız genişlik değişince oklar yeniden çizilir */
+    if (viz.clientWidth !== lastW) { lastW = viz.clientWidth; draw(); }
+  }).observe(viz);
+
+  showSpeed();
+  load(0);
+})();
+</script>

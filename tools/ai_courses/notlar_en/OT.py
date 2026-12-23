@@ -1,8 +1,6 @@
 # -*- coding: utf-8 -*-
 NOT = dict(
-    excerpt=('Guide to AI and Data Courses, Chapter 8 lecture note: the question, history and key concepts of Pattern '
-             'Recognition; Bayesian decision theory, the nearest-neighbor rule and distance, feature space and PCA; '
-             'worked examples, overlaps and differences with neighboring courses.'),
+    excerpt='Chapter 8 lecture notes, Pattern Recognition: Bayesian decision theory, the nearest-neighbor rule and distance, feature space and PCA, with worked examples.',
     lead=('On a production line every screw is measured for length, and a machine has to sort each one as "good" or '
           '"defective". Defective screws tend to be a little longer, but some good screws come out long as well, so the '
           'measurement alone cannot settle the matter. Pattern recognition is the study of exactly this situation: how to '
@@ -192,7 +190,7 @@ NOT = dict(
          'With equal priors the threshold is the midpoint of the means, 12. With priors of 0.9/0.1, '
          '<span class="m">x* = 12 + (4/4) · ln(0.9/0.1) = 12 + ln 9 ≈ 14.20</span>. The threshold now lies above even the '
          'defective mean (14): good screws are so common that a measurement of 14 is still classified as "good".'),
-        ('Using the six-point data from the second section, classify <span class="m">q = (3, 2)</span> with k = 1 and with k = 5.',
+        ('Using the six-point data from Example 8.2, classify <span class="m">q = (3, 2)</span> with k = 1 and with k = 5.',
          'In order of distance: B(4,2) 1; A(2,1) 1.41; A(1,1) and A(1,3) 2.24; B(5,4) 2.83; B(4,5) 3.16. With k = 1 the '
          'decision is B. With k = 5 there are three A and two B, so the decision is A. Changing k changed the result.'),
         ('For data with covariance matrix <span class="m">[[3, 1], [1, 3]]</span>, find the eigenvalues and the fraction of '

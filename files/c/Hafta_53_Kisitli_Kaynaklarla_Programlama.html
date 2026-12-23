@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Hafta 53 — Kısıtlı Kaynaklarla Programlama"
 permalink: /files/c/Hafta_53_Kisitli_Kaynaklarla_Programlama.html
-excerpt: "Bu hafta, sekiz kilobayt RAM'i ve altmış dört kilobayt flash'ı olan, bir pille yeniden başlatılmadan bir yıl çalışması gereken bir aygıt için yazılım geliştirme ele alınıyor. Bu haftanın bütün teknikleri esneklikten vazgeçip öngörülebilirlik kazandırır. Hatanın sonradan düzeltilemediği…"
+excerpt: "C ile Programlama dersi Hafta 53 ders notu: malloc yerine statik ayırma, sabit bloklu havuz ve halka tampon, Q16.16 sabit nokta, kod boyutunu ölçmek."
 lang: tr
 hreflang:
   tr: /files/c/Hafta_53_Kisitli_Kaynaklarla_Programlama.html
@@ -63,7 +63,7 @@ course:
 <section>
   <h2><span class="c-wk-num">1</span><code>malloc</code> neden yasaktır</h2>
 
-  <p>MISRA C, JPL'nin uçuş kuralları ve otomotiv ile tıp alanındaki standartların çoğu, ilk kurulumdan sonra dinamik bellek ayırmayı yasaklar. Bunun dört nedeni vardır. 19. haftadaki masaüstü ayırıcı bu dört sorunun her biriyle başa çıkabilir, gömülü bir ayırıcı ise çıkamaz.</p>
+  <p>MISRA C dinamik bellek ayırmayı tümüyle, JPL'nin uçuş kuralları ise ilk kurulumdan sonra yasaklar; otomotiv ve tıp alanındaki birçok proje aynı kurallara uyar. Bunun dört nedeni vardır. 19. haftadaki masaüstü ayırıcı bu dört sorunun her biriyle başa çıkabilir, gömülü bir ayırıcı ise çıkamaz.</p>
 
   <table>
     <thead><tr><th>Sorun</th><th>Masaüstünde</th><th>Mikrodenetleyicide</th></tr></thead>
@@ -112,8 +112,9 @@ static size_t sensor_count = 0;</code></pre>
 
 <pre><code>typedef struct Block { struct Block *next; } Block;
 
-static uint8_t  pool_storage[POOL_BLOCKS * POOL_BLOCK_SIZE];
-static Block   *free_list = NULL;
+static _Alignas(max_align_t) uint8_t    /* used as Block: must be aligned */
+    pool_storage[POOL_BLOCKS * POOL_BLOCK_SIZE];
+static Block *free_list = NULL;
 
 void pool_init(void)
 {
@@ -216,7 +217,7 @@ static inline q16_t q16_div(q16_t a, q16_t b)
     </tbody>
   </table>
 
-  <p>Flash harcayıp RAM ve çevrim kazanmak gömülü sistemlerde sık başvurulan bir yoldur: 256 girişli bir sinüs tablosu 512 bayt flash kaplar ve bir kütüphane çağrısının yerine bir dizi indisi koyar.</p>
+  <p>Flash harcayıp RAM ve çevrim kazanmak gömülü sistemlerde sık başvurulan bir yoldur: 16 bitlik değerlerden oluşan 256 girişli bir sinüs tablosu 512 bayt flash kaplar ve bir kütüphane çağrısının yerine bir dizi indisi koyar.</p>
 
   <p>Tahmin etmek yerine ölçmek gerekir. 52. haftadaki harita dosyası ve <code>nm --size-sort</code>, boyutu çoğu zaman bir ya da iki sembolün belirlediğini gösterir.</p>
 </section>
@@ -227,8 +228,10 @@ static inline q16_t q16_div(q16_t a, q16_t b)
   <h3>Düşük güç</h3>
 
 <pre><code>for (;;) {
+    __asm__ volatile ("cpsid i");           /* no ISR between test and sleep */
+    if (!work_pending) { __asm__ volatile ("wfi"); }   /* a pending IRQ still wakes it */
+    __asm__ volatile ("cpsie i");           /* the ISR runs here */
     if (work_pending) { do_work(); }
-    else              { __asm__ volatile ("wfi"); }   /* wait for interrupt */
 }</code></pre>
 
   <p><code>wfi</code>, bir kesme gelene kadar çekirdeği durdurur. Pille çalışan bir aygıtta pilin haftalar yerine yıllarca dayanmasını bu sağlar; meşgul bekleme döngüsü ise hiçbir iş yapmadan tam akım çeker. Bu yöntem 51. haftadaki kesme güdümlü tasarıma dayanır.</p>
@@ -336,8 +339,9 @@ static void put_q16(q16_t q)
 
 typedef struct Block { struct Block *next; } Block;
 
-static uint8_t pool_storage[POOL_BLOCKS * POOL_BLOCK_SIZE];
-static Block  *free_list;
+static _Alignas(max_align_t) uint8_t    /* used as Block: must be aligned */
+    pool_storage[POOL_BLOCKS * POOL_BLOCK_SIZE];
+static Block *free_list;
 static uint32_t pool_in_use;
 static uint32_t pool_peak;
 

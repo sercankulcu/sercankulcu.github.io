@@ -1,8 +1,6 @@
 # -*- coding: utf-8 -*-
 NOT = dict(
-    excerpt=('Guide to AI and Data Courses, Chapter 6 lecture notes: the question and core concepts of Natural Language '
-             'Processing and Text Mining; tokenization and TF-IDF, n-gram language models and smoothing, text '
-             'classification with naive Bayes; worked examples, overlaps and differences with neighboring courses.'),
+    excerpt='Chapter 6 lecture notes, Natural Language Processing and Text Mining: tokenization and TF-IDF, n-gram language models and smoothing.',
     lead=('An online store receives thousands of product reviews a day, and the negative ones need to reach customer '
           'service straight away. Nobody can read them all, and to a computer a review is just a string of characters. '
           'Natural language processing shows how to turn that string into numbers and then reason about those numbers '
@@ -57,8 +55,8 @@ NOT = dict(
              '<span class="m">tf(t, d)</span> is the number of times term <span class="m">t</span> occurs in document '
              '<span class="m">d</span>, <span class="m">idf(t) = log<sub>10</sub>(N / df(t))</span>, <span class="m">N</span> '
              'is the number of documents, and <span class="m">df(t)</span> is the number of documents that contain the term. '
-             '(Textbooks differ on the base of the logarithm and on smoothing variants, but the ranking of the results is '
-             'the same.)'),
+             '(Textbooks differ on the base of the logarithm and on smoothing variants, but only the choice of base is '
+             'guaranteed to leave the ranking of the results unchanged.)'),
             ('ornek', 'TF-IDF and cosine in a three-document corpus', '<p>Take the corpus '
              '<span class="m">D1 = "film very good"</span>, <span class="m">D2 = "film very bad"</span>, '
              '<span class="m">D3 = "good good music"</span>, so the number of documents is <span class="m">N = 3</span>.</p>'
@@ -158,7 +156,7 @@ NOT = dict(
              'c / total number of documents</span> and <span class="m">P(w | c) = (count of w in class c + 1) / '
              '(total number of words in class c + V)</span>. The predicted class is the one that maximizes '
              '<span class="m">P(c) · Π P(w<sub>i</sub> | c)</span>.</p>'),
-            ('ornek', 'A sentiment classifier on three-word reviews', '<p>The training corpus has five reviews. Positive: '
+            ('ornek', 'A sentiment classifier on short reviews', '<p>The training corpus has five reviews. Positive: '
              '<span class="m">"very good film"</span>, <span class="m">"good good"</span>. '
              'Negative: <span class="m">"bad film"</span>, <span class="m">"very bad"</span>, '
              '<span class="m">"bad bad film"</span>. The vocabulary has <span class="m">V = 4</span> words '
@@ -179,7 +177,7 @@ NOT = dict(
              'decision towards positive.</li></ol>'
              '<p>For the review "good bad" the scores are 0.0198 (positive) and 0.0248 (negative), or probabilities of '
              'about 0.44 and 0.56. Faced with a mixed review, the model is unsure and chooses negative by a narrow margin.</p>'),
-            'Smoothing is needed here as well. Had "good" never appeared in the negative class, '
+            'Smoothing is needed here as well. The word "good" never appears in the negative class, so without smoothing '
             'we would have <span class="m">P(good | negative) = 0</span>, and any review containing "good" would score zero for the '
             'negative class no matter what else it said. In long documents many small probabilities are multiplied '
             'together, so to avoid underflow we add their logarithms instead. The classifier is evaluated with accuracy, '

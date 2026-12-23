@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Week 8 — Formatted Input and Output"
 permalink: /files/c/Week_08_Input_and_Output.html
-excerpt: "printf specifiers, width and precision; scanf and why it is harder than it looks; the input buffer, error recovery, and building a prompt that cannot be broken by bad input."
+excerpt: "Programming with C, Week 8 lecture notes: printf conversions, width, precision and flags, the input buffer, scanf's return value and its three failure modes."
 lang: en
 hreflang:
   tr: /files/c/Hafta_08_Bicimli_Girdi_ve_Cikti.html
@@ -77,7 +77,7 @@ course:
       <tr><td><code>%o</code></td><td><code>unsigned int</code></td><td>octal</td></tr>
       <tr><td><code>%f</code></td><td><code>double</code></td><td>fixed notation, 6 decimals by default</td></tr>
       <tr><td><code>%e</code> <code>%E</code></td><td><code>double</code></td><td>scientific notation</td></tr>
-      <tr><td><code>%g</code> <code>%G</code></td><td><code>double</code></td><td>whichever of <code>%f</code>/<code>%e</code> is shorter</td></tr>
+      <tr><td><code>%g</code> <code>%G</code></td><td><code>double</code></td><td><code>%f</code> or <code>%e</code> style, chosen by the exponent; trailing zeros dropped</td></tr>
       <tr><td><code>%c</code></td><td><code>int</code> (promoted char)</td><td>one character</td></tr>
       <tr><td><code>%s</code></td><td><code>char *</code></td><td>characters up to the terminating <code>'\0'</code></td></tr>
       <tr><td><code>%p</code></td><td><code>void *</code></td><td>an address</td></tr>
@@ -114,7 +114,7 @@ printf("[%*d]\n", 6, 42);       /* [    42] width from an argument */</code></pr
   <p>For <code>%f</code> precision means digits after the point; for <code>%g</code> it means total significant digits; for <code>%s</code> it means a maximum number of characters. Columns line up when you combine width with left alignment, which is how the type table in week 5 was printed.</p>
 
   <div class="c-wk-trap">
-    <p><strong>A mismatched specifier is undefined behavior, not a formatting quirk.</strong> <code>printf("%d", 3.14)</code> makes <code>printf</code> read an <code>int</code>-sized piece of a <code>double</code>'s bits. <code>printf("%s", 42)</code> makes it treat 42 as an address and read memory there — usually a crash. <code>printf</code> cannot check: it receives no type information at run time, only the promise your format string made. Week 30 explains the variadic mechanism that makes this unavoidable.</p>
+    <p><strong>A mismatched specifier is undefined behavior, not a formatting quirk.</strong> <code>printf("%d", 3.14)</code> makes <code>printf</code> look where an <code>int</code> argument would be and print whatever is there. <code>printf("%s", 42)</code> makes it treat 42 as an address and read memory there — usually a crash. <code>printf</code> cannot check: it receives no type information at run time, only the promise your format string made. Week 30 explains the variadic mechanism that makes this unavoidable.</p>
   </div>
 
   <p>The compiler does check, though, when it can see the format string as a literal. This is one of the most valuable warnings <code>-Wall</code> provides:</p>
@@ -382,7 +382,7 @@ while ((c = getchar()) != EOF) {
 <section>
   <h2><span class="c-wk-num">5</span>Worked example: an input loop that cannot be broken</h2>
 
-  <p>The goal: read an integer between 1 and 100. Accept correct input, reject everything else with a clear message, and never hang or spin regardless of what is typed — including no input at all.</p>
+  <p>The goal: read an integer between 1 and 100. Accept correct input, reject everything else with a clear message, and never hang or spin regardless of what is typed — including no input at all. One limit remains: <code>scanf("%d")</code> has undefined behavior for a number that does not fit in an <code>int</code>; the <code>fgets</code> and <code>strtol</code> version in week 23 catches that too.</p>
 
 <pre><code>#include &lt;stdio.h&gt;
 #include &lt;stdlib.h&gt;
@@ -425,10 +425,8 @@ static bool read_int_in_range(const char *prompt, int low, int high, int *out)
             continue;
         }
 
-        if (!discard_line()) {               /* remove the trailing newline
+        discard_line();                      /* remove the trailing newline
                                                 and anything after the number */
-            return false;
-        }
 
         if (value &lt; low || value &gt; high) {
             fprintf(stderr, "  %d is out of range — try again\n", value);
@@ -481,7 +479,7 @@ int main(void)
 echo "abc" | ./prompt         ; echo "exit status $?"
 printf "" | ./prompt          ; echo "exit status $?"</code></pre>
 
-  <p>The third case — empty input — is the one hand-testing always misses. <code>scanf</code> returns <code>EOF</code> immediately, and a loop that only checks for 0 would never terminate.</p>
+  <p>The third case — empty input — is the one hand-testing always misses. <code>scanf</code> returns <code>EOF</code> immediately, and a loop that retries whenever the result is not 1 would never terminate.</p>
 
   <h3>Three details worth noting</h3>
 
@@ -504,7 +502,7 @@ printf "" | ./prompt          ; echo "exit status $?"</code></pre>
       <tr><td><code>scanf("%s", buf)</code> with no width</td><td>Buffer overflow</td><td><code>%9s</code> for a 10-byte array.</td></tr>
       <tr><td><code>char c = getchar();</code></td><td><code>EOF</code> becomes indistinguishable from a character</td><td>Declare <code>int c</code>.</td></tr>
       <tr><td>Prompt not appearing before input</td><td>Program looks frozen</td><td><code>fflush(stdout)</code>, or end the prompt with <code>\n</code>.</td></tr>
-      <tr><td>Checking only for 0, never <code>EOF</code></td><td>Infinite loop on empty or piped input</td><td>Handle <code>EOF</code> as its own case.</td></tr>
+      <tr><td>Not handling EOF separately</td><td>Infinite loop on empty or piped input</td><td>Handle <code>EOF</code> as its own case.</td></tr>
     </tbody>
   </table>
 </section>

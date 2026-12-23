@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Week 34 — Performance and Memory Layout"
 permalink: /files/c/Week_34_Performance_and_Memory_Layout.html
-excerpt: "The memory hierarchy and cache behavior, data layout and structure packing, optimization levels, reading the generated assembly, and profiling with perf, gprof and callgrind."
+excerpt: "Programming with C, Week 34 lecture notes: the memory hierarchy and cache lines, loop order and structure of arrays, optimization levels."
 lang: en
 hreflang:
   tr: /files/c/Hafta_34_Basarim_ve_Bellek_Duzeni.html
@@ -357,8 +357,8 @@ int main(void)
     double loop_secs = now() - t;
     printf("  sum 1..100000000 = %lld in %.4f s\n", total, loop_secs);
     puts("  compile at -O2 and inspect the assembly:");
-    puts("    gcc -O2 -S perf.c -o perf.s &amp;&amp; grep -A20 'sum_to:' perf.s");
-    puts("  the loop may have become a closed-form multiplication");
+    puts("    gcc -O2 -S perf.c -o perf.s &amp;&amp; grep -A20 '^sum_to' perf.s");
+    puts("  the loop may have become a single constant");
 
     return EXIT_SUCCESS;
 }</code></pre>
@@ -371,7 +371,7 @@ int main(void)
   <table>
     <thead><tr><th>Comparison</th><th>Ratio</th><th>Cause</th></tr></thead>
     <tbody>
-      <tr><td>Column-major versus row-major</td><td>4–10×</td><td>One cache line used per access instead of eight</td></tr>
+      <tr><td>Column-major versus row-major</td><td>4–10×</td><td>A new cache line for every access instead of one for every eight</td></tr>
       <tr><td>Array of structures versus columns</td><td>2–4×</td><td>48-byte records; 40 of every 48 bytes wasted</td></tr>
       <tr><td><code>-O0</code> versus <code>-O2</code></td><td>3–10×</td><td>No inlining, no vectorization, everything spilled</td></tr>
     </tbody>
@@ -381,17 +381,17 @@ int main(void)
 
 <pre><code>perf stat -e cache-misses,cache-references,instructions,cycles ./perf</code></pre>
 
-  <p>The column-major phase shows a cache-miss rate an order of magnitude higher than the row-major phase, at essentially the same instruction count. That is the entire explanation, visible as two numbers.</p>
+  <p><code>perf stat</code> counts the whole run and does not separate the phases. To compare two of them, comment out the other calls in <code>main</code>, build, and measure each phase on its own. The column-major phase then shows a far higher cache-miss rate than the row-major phase, at essentially the same instruction count, and that explains the difference.</p>
 
   <h3>Look at the assembly</h3>
 
 <pre><code>gcc -O2 -S perf.c -o perf.s
-sed -n '/^sum_to:/,/ret/p' perf.s</code></pre>
+sed -n '/^sum_to/,/ret/p' perf.s      # GCC may name it sum_to.constprop.0</code></pre>
 
-  <p>Depending on the version, GCC may recognize the summation and emit the closed form <code>n(n+1)/2</code> — replacing a hundred million iterations with three instructions. Compare against <code>-O0</code>:</p>
+  <p>The only call passes 100000000, so the compiler can compute the sum for that argument and return a constant: two instructions replace a hundred million iterations. Compare against <code>-O0</code>:</p>
 
 <pre><code>gcc -O0 -S perf.c -o perf0.s
-sed -n '/^sum_to:/,/ret/p' perf0.s      # a literal loop, everything in memory</code></pre>
+sed -n '/^sum_to/,/ret/p' perf0.s      # a literal loop, everything in memory</code></pre>
 
   <p>Then time both builds. A benchmark run at <code>-O0</code> measures none of this.</p>
 
@@ -400,7 +400,7 @@ sed -n '/^sum_to:/,/ret/p' perf0.s      # a literal loop, everything in memory</
 <pre><code>perf record -g ./perf
 perf report --stdio | head -20</code></pre>
 
-  <p>The report ranks functions by the share of samples they consumed. Optimize the top entry; everything below it is noise. Amdahl's law is the arithmetic behind that advice: making a function that takes 5% of the runtime twice as fast improves the program by 2.5%, while the same effort on a function taking 60% is worth twelve times more.</p>
+  <p>The report ranks functions by the share of samples they consumed. At <code>-O2</code> the small static functions of this program are inlined into <code>main</code>, so for this experiment build with <code>-O2 -g -fno-inline</code> to see them by name. Optimize the top entry; everything below it is noise. Amdahl's law is the arithmetic behind that advice: making a function that takes 5% of the runtime twice as fast improves the program by 2.5%, while the same effort on a function taking 60% is worth twelve times more.</p>
 
   <h3>When to stop</h3>
 

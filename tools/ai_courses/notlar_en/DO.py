@@ -1,8 +1,6 @@
 # -*- coding: utf-8 -*-
 NOT = dict(
-    excerpt=('Guide to AI and Data Courses, Chapter 5 lecture notes: the question and core concepts of Deep Learning; '
-             'convolution and pooling, momentum, Adam and normalization, self-attention and transformers; worked '
-             'examples, overlaps and differences with neighboring courses.'),
+    excerpt='Chapter 5 lecture notes, Deep Learning: convolution and pooling, momentum, Adam and normalization, self-attention and transformers, with worked examples.',
     lead=('To build a phone app that recognizes plant diseases from a photo of a leaf, the engineer does not write rules '
           'or features describing each disease. Instead, the photos and their labels are fed to a network, which learns '
           'the edges, textures and spots on its own. Deep learning is the course about this idea: learning representations from raw '
@@ -53,7 +51,7 @@ NOT = dict(
             'across positions.',
             ('tanim', 'Convolution (strictly, cross-correlation)', 'Apply a <span class="m">k × k</span> filter to an '
              '<span class="m">n × n</span> image with stride <span class="m">s</span> and <span class="m">p</span> zeros '
-             'of padding on every side, and the output has side <span class="m">(n − k + 2p)/s + 1</span>. Each output '
+             'of padding on every side, and the output has side <span class="m">(n − k + 2p)/s + 1</span> (with the division rounded down). Each output '
              'value is the sum of the element-wise products of the filter and the image window beneath it. Libraries do '
              'not flip the filter; mathematicians call this cross-correlation, while deep learning calls it '
              '"convolution".'),
@@ -148,10 +146,10 @@ NOT = dict(
             'a plain 20-layer network where every layer has a local derivative of 0.5, the gradient shrinks to '
             '<span class="m">0.5<sup>20</sup> ≈ 10<sup>−6</sup></span>; with residual connections and '
             '<span class="m">F\' = 0.05</span> the product is <span class="m">1.05<sup>20</sup> ≈ 2.65</span> (the '
-            'values are illustrative). This is what makes it possible to train ResNet\'s 152 layers.',
+            'values are illustrative). This direct path is one reason ResNet\'s 152 layers can be trained.',
             ('hata', '<p>Assuming that Adam removes the need to tune the learning rate. In the example above, taking '
              '<span class="m">η = 2</span> gives <span class="m">w = 1 − 2 = −1</span> at the first step: the loss does '
-             'not decrease, it stays at <span class="m">L = 1</span>. The step size is bounded by <span class="m">η</span>, '
+             'not decrease, it stays at <span class="m">L = 1</span>. The step size is typically about <span class="m">η</span>, '
              'and choosing the right scale is still up to you.</p>'),
         ]),
         dict(baslik='Self-attention and transformers', govde=[
@@ -182,7 +180,7 @@ NOT = dict(
              '<p>The third element paid the most attention to itself (weight 0.503) and split the rest equally between '
              'the other two. During training the matrices are learned so that the weights concentrate on whichever '
              'elements are useful for the task; in translation, for example, a pronoun attends to '
-             'its subject.</p>'),
+             'the noun it refers to.</p>'),
             'Why divide by <span class="m">√d</span>? As the dimension grows, dot products get larger in magnitude, and '
             'at extreme values softmax puts nearly all the weight on a single element, so its gradient starts to vanish. '
             'The division counteracts this. A transformer block runs several copies of this attention in parallel as '

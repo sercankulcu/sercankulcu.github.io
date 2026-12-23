@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Week 48 — Fuzzing and Security Testing"
 permalink: /files/c/Week_48_Fuzzing_and_Security_Testing.html
-excerpt: "Coverage-guided fuzzing with libFuzzer and AFL++, writing a fuzz target and a seed corpus, combining fuzzing with sanitizers, triaging and minimizing crashes, threat modeling."
+excerpt: "Programming with C, Week 48 lecture notes: coverage-guided fuzzing with libFuzzer, fuzz targets and seed corpora, fuzzing with sanitizers, minimizing crashes."
 lang: en
 hreflang:
   tr: /files/c/Hafta_48_Fuzzing_ve_Guvenlik_Testi.html
@@ -106,6 +106,7 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
 }</code></pre>
 
 <pre><code>clang -g -O1 -fsanitize=fuzzer,address,undefined \
+      -fno-sanitize-recover=undefined \
       -o fuzz_parser fuzz_parser.c parser.c
 ./fuzz_parser corpus/ -max_len=4096</code></pre>
 
@@ -158,7 +159,7 @@ kw3="="
     </tbody>
   </table>
 
-  <p><strong>Fuzzing without sanitizers finds a fraction of what is there.</strong> The fuzzer supplies the inputs; the sanitizers supply the detection. Neither is useful alone.</p>
+  <p>By default UBSan prints its report and lets the program continue; <code>-fno-sanitize-recover=undefined</code> makes it stop, so that the fuzzer records a crash. <strong>Fuzzing without sanitizers finds a fraction of what is there.</strong> The fuzzer supplies the inputs; the sanitizers supply the detection. Neither is useful alone.</p>
 
   <p>Assertions help too, because a fuzzer treats an abort as a finding. An <code>assert</code> stating an invariant turns a logic error into something the fuzzer can discover — which is an argument for building the fuzz target <em>without</em> <code>NDEBUG</code>.</p>
 </section>
@@ -330,6 +331,7 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
 }</code></pre>
 
 <pre><code>clang -g -O1 -fsanitize=fuzzer,address,undefined \
+      -fno-sanitize-recover=undefined \
       -o fuzz_parser fuzz_parser.c parser.c
 
 mkdir -p corpus
@@ -399,6 +401,7 @@ xxd minimized-from-3f2a1b…</code></pre>
     if (!parse_long(value, &amp;n) || n &lt; 0 || n &gt; MAX_VALUES) {
         goto invalid;                          /* bound it BEFORE allocating */
     }
+    free(c-&gt;values);                  /* the key may appear twice */
     c-&gt;values = calloc((size_t)n, sizeof *c-&gt;values);   /* checks overflow */
     if (c-&gt;values == NULL &amp;&amp; n &gt; 0) goto invalid;
     c-&gt;value_count = (size_t)n;

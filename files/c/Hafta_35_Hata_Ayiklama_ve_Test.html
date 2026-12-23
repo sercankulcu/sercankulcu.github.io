@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Hafta 35 — Hata Ayıklama, Test ve Analiz"
 permalink: /files/c/Hafta_35_Hata_Ayiklama_ve_Test.html
-excerpt: "C neyin yanlış gittiğini kendiliğinden söylemez; bu haftanın araçları bu yüzden gereklidir. Uyarılar, hata ayıklayıcı, statik analiz, testler, sanitizer'lar ve bunların hepsini çalıştıran bir denetim adımı birlikte kullanılırsa hatalar yazıldıkları gün bulunabilir."
+excerpt: "C ile Programlama dersi Hafta 35 ders notu: GDB ile kesme noktası, adım adım ilerleme ve izleme noktası, statik analiz, C'de birim testi ve kapsam."
 lang: tr
 hreflang:
   tr: /files/c/Hafta_35_Hata_Ayiklama_ve_Test.html
@@ -179,7 +179,8 @@ scan-build make                              # clang, whole project</code></pre>
 
   <h3>Kapsam (coverage)</h3>
 
-<pre><code>gcc --coverage -O0 -o tests tests.c lib.c
+<pre><code>gcc --coverage -O0 -c tests.c lib.c
+gcc --coverage -o tests tests.o lib.o
 ./tests
 gcov lib.c
 # or, readable:
@@ -196,7 +197,7 @@ genhtml cov.info --output-directory report</code></pre>
 
   <ol>
     <li>Önce hatanın her seferinde yeniden üretildiğinden emin olunur. Ara sıra ortaya çıkan bir hata genellikle ilkellenmemiş belleğin ya da bir yarış durumunun belirtisidir; bu yüzden işe hatayı yeniden üretilebilir kılarak başlanır.</li>
-    <li>Girdi ikiye bölünür. Başarısızlık sürüyorsa o yarı tutulur; sürmüyorsa öteki yarı tutulur.</li>
+    <li>Girdi ikiye bölünür ve iki yarı da denenir. Başarısız olan yarı tutulur. İkisi de tek başına başarısız olmuyorsa hata iki yarıdan da bir şey gerektiriyor demektir; bu durumda daha küçük parçalar çıkarılır.</li>
     <li>Bu işlem, girdiden çıkarılan her parça başarısızlığı ortadan kaldırana kadar tekrarlanır.</li>
     <li>Program seçenekleri ve özellikleri de aynı yolla birer birer çıkarılır.</li>
   </ol>
@@ -222,7 +223,7 @@ jobs:
         run: make clean &amp;&amp; make CFLAGS="-std=c17 -Wall -Wextra -Werror -O2"
 
       - name: sanitizers
-        run: make clean &amp;&amp; make test CFLAGS="-std=c17 -Wall -Wextra -g -O1 -fsanitize=address,undefined"
+        run: make clean &amp;&amp; make test CFLAGS="-std=c17 -Wall -Wextra -g -O1 -fsanitize=address,undefined -fno-sanitize-recover=undefined"
 
       - name: static analysis
         run: make clean &amp;&amp; make CFLAGS="-std=c17 -Wall -Wextra -fanalyzer"
@@ -495,7 +496,8 @@ int main(void)
 
   <h3>Kapsamın ölçülmesi</h3>
 
-<pre><code>gcc -std=c17 --coverage -O0 -o tests_cov tests.c
+<pre><code>gcc -std=c17 --coverage -O0 -c tests.c
+gcc --coverage -o tests_cov tests.o
 ./tests_cov
 gcov tests.c | head -5
 less tests.c.gcov      # lines marked ##### were never executed</code></pre>
@@ -509,10 +511,12 @@ less tests.c.gcov      # lines marked ##### were never executed</code></pre>
 <pre><code>/* in map_remove, forget to decrement: */
 /* m-&gt;count--; */</code></pre>
 
-<pre><code>./tests                      # 45 checks, 4 failed
+<pre><code>gcc -std=c17 -g -O0 -o tests tests.c
+./tests                      # 45 checks, 4 failed
 gdb ./tests
 (gdb) break map_remove
-(gdb) run
+(gdb) run                    # first stop: test_empty, key "absent"
+(gdb) continue               # next stop: test_collisions, key "k10"
 (gdb) finish
 (gdb) print m-&gt;count</code></pre>
 
@@ -532,7 +536,7 @@ gdb ./tests
 
 <pre><code>gcc -fanalyzer -Wall -Wextra -c tests.c -o /dev/null</code></pre>
 
-  <p>Çözümleyici bu kod için uyarı vermemelidir. <code>map_destroy</code> içindeki <code>free(e-&gt;key)</code> satırı silinirse çözümleyici sızıntıyı, sonuca varırken izlediği yolla birlikte bildirir. Üstelik program bir kez bile çalıştırılmamıştır.</p>
+  <p>Çözümleyici bu kodda uyarı verir: <code>map_create</code> fonksiyonunun <code>NULL</code> döndürdüğü, testin ise <code>m</code>'yi kullanmayı sürdürdüğü yolları bildirir; çünkü <code>CHECK</code> hatayı yazar ama testi durdurmaz. <code>m</code> <code>NULL</code> olduğunda testten dönülürse bu bulgu ortadan kalkar. <code>map_destroy</code> içindeki <code>free(e-&gt;key)</code> satırı silinirse çözümleyici sızıntıyı da, sonuca varırken izlediği yolla birlikte bildirebilir. Üstelik program bir kez bile çalıştırılmamıştır.</p>
 </section>
 
 <section>

@@ -137,5 +137,5 @@ DEMO = {
   ciz();
 ''',
     'not': ('By degree, people with many friends such as Mert stand out, but the bridge between groups is Deniz (betweenness). Starting '
-            'the news at a bridge carries it into several communities; this is how influencers are chosen.'),
+            'the news at a bridge can carry it into several communities; this is one way to choose influencers.'),
 }

@@ -118,6 +118,6 @@ DEMO = {
   });
   ciz();
 ''',
-    'not': ('Aynı eşik iki gruba farklı davranıyor; birini sıfırlayınca öteki fark açılıyor. Ders, bu ölçümleri yapmayı, '
+    'not': ('Aynı eşik iki gruba farklı davranıyor; birini kapatınca öteki fark kapanmıyor. Ders, bu ölçümleri yapmayı, '
             'hangi adalet tanımının seçildiğini açıkça yazmayı ve modeli denetlenebilir kılmayı öğretir.'),
 }

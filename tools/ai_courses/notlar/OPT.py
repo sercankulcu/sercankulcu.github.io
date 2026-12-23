@@ -1,8 +1,6 @@
 # -*- coding: utf-8 -*-
 NOT = dict(
-    excerpt=('Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 33 ders notu: Optimizasyon dersinin sorusu, tarihçesi ve temel '
-             'kavramları; doğrusal programlamanın grafikle çözümü, konvekslik ve Lagrange çarpanları, gradyan inişinde '
-             'adım boyu ve Newton yöntemi; çözümlü örnekler, komşu derslerle örtüşme ve ayrışma.'),
+    excerpt='Bölüm 33 ders notu, Optimizasyon: doğrusal programlamanın grafikle çözümü, konvekslik ve Lagrange çarpanları, gradyan inişinde adım boyu ve Newton yöntemi.',
     lead=('Bir fabrika iki ürün üretiyor; makine saati ve işçilik sınırlı, kâr ise ürüne göre değişiyor. Yöneticinin sorusu '
           'basit: hangi üründen kaç adet üretmeli? Bir sinir ağını eğiten mühendis de aslında benzer bir soru soruyor: '
           'milyonlarca ağırlığı hangi değerlere ayarlarsam kayıp en küçük olur? Optimizasyon, bu iki soruyu aynı dille, '
@@ -26,8 +24,8 @@ NOT = dict(
         '<em>kısıt</em> denir. Bir problemi bu üç parçaya ayırmak dersin ilk alışkanlığıdır: neyi seçiyorum, neyi en '
         'küçültüyor ya da en büyütüyorum, hangi sınırlar var?',
         'Aynı problem çoğu zaman birkaç biçimde yazılabilir, ve yazış biçimi çözümün kolay ya da zor olmasını belirler. '
-        'Amaç ve kısıtlar doğrusalsa problem doğrusal programdır ve çok büyük ölçeklerde bile güvenle çözülür. Amaç '
-        'konveks bir fonksiyonsa her yerel en iyi aynı zamanda global en iyidir, yani yöntem "takılıp kalmaz". Bu '
+        'Amaç ve kısıtlar doğrusalsa problem doğrusal programdır ve çok büyük ölçeklerde bile güvenle çözülür. En küçüklenen '
+        'amaç ve olurlu bölge konveksse her yerel en iyi aynı zamanda global en iyidir, yani yöntem "takılıp kalmaz". Bu '
         'kolay sınıfların dışına çıkıldığında (sinir ağı kaybı, tam sayılı kararlar) garanti azalır ve sezgi, deneme ve '
         'iyi bir yöntem seçimi devreye girer.',
         ('h3', 'Dersin iki yüzü'),
@@ -89,7 +87,7 @@ NOT = dict(
             'arasındaki kiriş grafiğin üstünde ya da üzerinde kalıyorsa konvekstir.',
             ('tanim', 'Konveks fonksiyon', '<p>Her <span class="m">a, b</span> ve <span class="m">0 ≤ t ≤ 1</span> için '
              '<span class="m">f(ta + (1−t)b) ≤ t·f(a) + (1−t)·f(b)</span>. İki kez türevlenebilen bir fonksiyonda bu, '
-             'ikinci türevin (çok değişkenli durumda Hessian\'ın) her yerde negatif olmaması demektir. Konveks bir '
+             'ikinci türevin hiçbir yerde negatif olmaması (çok değişkenli durumda Hessian\'ın pozitif yarı tanımlı olması) demektir. Konveks bir '
              'problemde her yerel en küçük aynı zamanda global en küçüktür.</p>'),
             ('ornek', 'Konveksliği denetlemek', '<p>İki fonksiyonu orta nokta ölçütüyle (<span class="m">t = 1/2</span>) '
              'sınayalım.</p>'
@@ -181,7 +179,7 @@ NOT = dict(
         'değerini söyler. Tam sayılı problemler yuvarlayarak çözülmez.',
         'Konveks bir problemde her yerel en küçük globaldir; konvekslik orta nokta ölçütüyle ya da ikinci türevle '
         'denetlenir.',
-        'Eşitlik kısıtlı problemde Lagrange çarpanı, kısıtın gradyanla birlikte çözülen ek bir bilinmeyendir; değeri '
+        'Eşitlik kısıtlı problemde Lagrange çarpanı, kısıtla birlikte çözülen ek bir bilinmeyendir; değeri '
         'kısıtı gevşetmenin amaca etkisidir. Gradyanın sıfır olması yalnızca adaydır.',
         'Gradyan inişinde adım boyu belirleyicidir (çok büyükse ıraksar); Newton yöntemi eğriliği kullanır ve az adımda '
         'yakınsar ama her adımı pahalıdır.',
@@ -217,8 +215,8 @@ NOT = dict(
         ('Bir lojistik şirketi bir doğrusal programın çözümünde 7,6 kamyon bulmuş. Kamyon sayısı tam sayı olmak '
          'zorunda. 8\'e yuvarlamak yeterli midir? Sırt çantası örneğiyle (değer 60, 100, 120; ağırlık 10, 20, 30; '
          'kapasite 50) düşünün.',
-         'Her zaman değil. Sırt çantasında doğrusal çözüm değeri 240 iken tam sayılı en iyi 220\'dir; fark, yuvarlama '
-         'sonucu 160\'a (en iyiden 60 az) kadar da düşebilir. Yuvarlama kısıtları bozabilir ya da en iyiden uzak '
+         'Her zaman değil. Sırt çantasında doğrusal çözüm değeri 240 iken tam sayılı en iyi 220\'dir; yuvarlama '
+         'sonucu değer 160\'a (en iyiden 60 az) kadar da düşebilir. Yuvarlama kısıtları bozabilir ya da en iyiden uzak '
          'kalabilir; bu yüzden tam sayılı programlama ve dal-sınır gibi özel yöntemler gerekir.'),
     ],
     ileri=[

@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Hafta 33 — Ağaçlar, Hash Tabloları ve Soyut Veri Türleri"
 permalink: /files/c/Hafta_33_Agaclar_ve_Hash_Tablolari.html
-excerpt: "Bu hafta iki veri yapısı ele alınıyor. İkisi de 'bu anahtar var mı, değeri nedir?' sorusunu yanıtlar, ama ödünleşimleri çok farklıdır. İkisi de 28. haftadaki opak arayüzün arkasına yerleştirilecek. Böylece çağıran kod değiştirilmeden birinin yerine öteki kullanılabilir."
+excerpt: "C ile Programlama dersi Hafta 33 ders notu: ikili arama ağaçları ve özyinelemeli dolaşım, zincirlemeli hash tabloları ve yeniden hash'leme."
 lang: tr
 hreflang:
   tr: /files/c/Hafta_33_Agaclar_ve_Hash_Tablolari.html
@@ -69,7 +69,7 @@ course:
     struct TreeNode *right;
 } TreeNode;</code></pre>
 
-  <p>Yapı şu değişmeze dayanır: <strong>sol alt ağaçtaki her anahtar düğümün anahtarından küçük, sağ alt ağaçtaki her anahtar ondan büyüktür</strong>. Bu değişmez korunduğu sürece arama bir karşılaştırma dizisine dönüşür ve her karşılaştırma kalan adayları yarıya indirir.</p>
+  <p>Yapı şu değişmeze dayanır: <strong>sol alt ağaçtaki her anahtar düğümün anahtarından küçük, sağ alt ağaçtaki her anahtar ondan büyüktür</strong>. Bu değişmez korunduğu sürece arama bir karşılaştırma dizisine dönüşür ve dengeli bir ağaçta her karşılaştırma kalan adayları yarıya indirir.</p>
 
   <div class="c-wk-fig">
     <svg viewBox="0 0 520 170" role="img" aria-label="Kökünde 50 olan, altında 30 ve 70 bulunan ve dört yaprağı olan bir ikili arama ağacı" xmlns="http://www.w3.org/2000/svg">
@@ -156,12 +156,12 @@ typedef struct {
 <pre><code>/* FNV-1a: short, well distributed, and good enough for a hash table. */
 static size_t hash_string(const char *s)
 {
-    size_t h = 14695981039346656037u;       /* offset basis */
+    uint64_t h = 14695981039346656037u;    /* offset basis; needs &lt;stdint.h&gt; */
     for (; *s != '\0'; s++) {
         h ^= (unsigned char)*s;
-        h *= 1099511628211u;                /* prime */
+        h *= 1099511628211u;                  /* prime */
     }
-    return h;
+    return (size_t)h;
 }</code></pre>
 
   <p>İyi bir hash fonksiyonu anahtarları kovalara eşit dağıtır ve hesaplaması ucuzdur. Kriptografik olması <em>gerekmez</em>. Ancak fonksiyon öngörülebilirse saldırgan hepsi aynı kovaya düşen anahtarlar seçebilir ve her aramayı bir liste dolaşımına çevirebilir. Bu, bilinen bir hizmet reddi (denial-of-service) saldırısıdır. Dillerin çalışma zamanları hash tohumunu bu yüzden rastgele seçer. 48. hafta bu konuya yeniden döner.</p>
@@ -244,7 +244,8 @@ void   map_each(const Map *m, void (*visit)(const char *, int, void *), void *ct
 <section>
   <h2><span class="c-wk-num">5</span>Çözümlü örnek: tek arayüz, iki gerçekleştirim</h2>
 
-<pre><code>#include &lt;stdio.h&gt;
+<pre><code>#include &lt;stdint.h&gt;
+#include &lt;stdio.h&gt;
 #include &lt;stdlib.h&gt;
 #include &lt;string.h&gt;
 #include &lt;stdbool.h&gt;
@@ -324,12 +325,12 @@ typedef struct Map Map;
 
 static size_t hash_string(const char *s)
 {
-    size_t h = 14695981039346656037u;
+    uint64_t h = 14695981039346656037u;
     for (; *s != '\0'; s++) {
         h ^= (unsigned char)*s;
         h *= 1099511628211u;
     }
-    return h;
+    return (size_t)h;
 }
 
 static Map *map_create(void)
@@ -486,11 +487,11 @@ int main(void)
     printf("\n  height = %d for 7 keys (log2(7) = 2.8)\n", tree_height(root));
 
     int steps = 0;
-    printf("  contains 40: %s in %d comparisons\n",
-           tree_contains(root, 40, &amp;steps) ? "yes" : "no", steps);
+    bool found = tree_contains(root, 40, &amp;steps);    /* call first, then read steps */
+    printf("  contains 40: %s in %d comparisons\n", found ? "yes" : "no", steps);
     steps = 0;
-    printf("  contains 45: %s in %d comparisons\n",
-           tree_contains(root, 45, &amp;steps) ? "yes" : "no", steps);
+    found = tree_contains(root, 45, &amp;steps);
+    printf("  contains 45: %s in %d comparisons\n", found ? "yes" : "no", steps);
 
     long visited = 0;
     tree_inorder(root, count_key, &amp;visited);
@@ -528,9 +529,9 @@ int main(void)
 
     int value;
     steps = 0;
+    found = map_get(m, "gamma", &amp;value, &amp;steps);
     printf("  get \"gamma\": %s = %d in %d probes\n",
-           map_get(m, "gamma", &amp;value, &amp;steps) ? "found" : "missing",
-           value, steps);
+           found ? "found" : "missing", value, steps);
     printf("  get \"omega\": %s\n",
            map_get(m, "omega", &amp;value, NULL) ? "found" : "missing");
 
@@ -576,7 +577,7 @@ int main(void)
 
   <p>Bin anahtarın sıralı eklenmesi 1000 yüksekliğinde bir ağaç üretir; her düğüm bir öncekinin sağ çocuğudur. Son anahtarı bulmak için yaklaşık 10 yerine 1000 karşılaştırma gerekir. Ortaya çıkan yapı ağaç türüyle tanımlanmış olsa da aslında bir bağlı listedir.</p>
 
-  <p>Sıralı girdi göz ardı edilebilecek kadar seyrek görülmez. Sıralı bir dosya, bir veritabanı dökümü ya da kendiliğinden artan bir tanımlayıcı hep sıralı girdi verir. Sade bir ikili arama ağacının en kötü durum için güvencesi yoktur. AVL ve kırmızı-siyah ağaçlar bu yüzden geliştirilmiştir ve çoğu dilin standart kütüphanesi de bunlardan birini kullanır.</p>
+  <p>Sıralı girdi göz ardı edilebilecek kadar seyrek görülmez. Sıralı bir dosya, bir veritabanı dökümü ya da kendiliğinden artan bir tanımlayıcı hep sıralı girdi verir. Sade bir ikili arama ağacının en kötü durum için güvencesi yoktur. AVL ve kırmızı-siyah ağaçlar bu yüzden geliştirilmiştir ve C++'taki <code>std::map</code> ile Java'daki <code>TreeMap</code> gibi sıralı kaplar da böyle bir ağaç kullanır.</p>
 
   <h3>Yeniden hash'lemeyi izleme</h3>
 
@@ -601,7 +602,7 @@ int main(void)
       <tr><td>Büyütmeden sonra yeniden hash'lemeyi unutmak</td><td>Girdilere eski indislerinde erişilemez</td><td>Her girdi yeniden eklenmelidir.</td></tr>
       <tr><td>Çağıranın anahtar işaretçisini saklamak</td><td>Çağıran serbest bırakınca sarkan işaretçi olur</td><td>Anahtar kopyalanmalı ve <code>destroy</code> içinde serbest bırakılmalıdır.</td></tr>
       <tr><td>Hiç yeniden boyutlandırmamak</td><td>Zincirler büyür; O(1), O(n) olur</td><td>Yük faktörü yaklaşık 0,75'i aşınca tablo büyütülmelidir.</td></tr>
-      <tr><td>Zayıf ya da öngörülebilir bir hash</td><td>Her şey çakışır; hizmet reddi</td><td>FNV-1a ya da daha iyisi kullanılmalı, tohum rastgele seçilmelidir.</td></tr>
+      <tr><td>Zayıf ya da öngörülebilir bir hash</td><td>Her şey çakışır; hizmet reddi</td><td>Güvenilir anahtarlar için FNV-1a yeterlidir; saldırganın seçebildiği anahtarlar için rastgele gizli anahtarlı SipHash kullanılmalıdır.</td></tr>
       <tr><td>Yapıyı başlıkta açığa çıkarmak</td><td>Gerçekleştirim donar</td><td>Opak tanıtıcı ve erişimciler.</td></tr>
       <tr><td>On elemanlı bir küme için O(1) seçmek</td><td>Doğrusal taramadan yavaştır</td><td>Ölçüm yapılmalıdır; küçük boyutlarda sabitler baskındır.</td></tr>
     </tbody>
@@ -623,7 +624,7 @@ int main(void)
 
   <details>
     <summary>Bir hash tablosu büyüdüğünde her girdi neden yeniden hash'lenmelidir?</summary>
-    <p>Çünkü bir girdinin kovası <code>hash(key) % bucket_count</code> değeridir ve kova sayısını değiştirmek neredeyse her anahtar için sonucu değiştirir. Girdiler eski kovalarında bırakılırsa arama artık başka bir indis hesapladığı için onları bulamaz. Bu yüzden büyütmenin maliyeti O(n)'dir; ikiye katlama bu maliyeti ekleme başına amortize O(1)'e indirir.</p>
+    <p>Çünkü bir girdinin kovası <code>hash(key) % bucket_count</code> değeridir ve kova sayısını değiştirmek birçok anahtar için sonucu değiştirir; sayı ikiye katlandığında anahtarların yaklaşık yarısı yer değiştirir. Girdiler eski kovalarında bırakılırsa arama artık başka bir indis hesapladığı için onları bulamaz. Bu yüzden büyütmenin maliyeti O(n)'dir; ikiye katlama bu maliyeti ekleme başına amortize O(1)'e indirir.</p>
   </details>
 
   <details>

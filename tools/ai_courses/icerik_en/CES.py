@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 ICERIK = dict(
-    excerpt=('Guide to AI and Data Courses, Chapter 14 slides: Multi-Agent Systems — autonomous agents, communication, '
-             'coordination, negotiation, game theory, prerequisites and neighboring courses.'),
+    excerpt='Chapter 14 slides, Multi-Agent Systems: autonomous agents, communication, coordination, negotiation, game theory, prerequisites and neighboring courses.',
     gundem=['Autonomous agents', 'Communication', 'Coordination', 'Negotiation and auctions', 'Game theory', 'Neighboring courses'],
     tanim=('Multi-agent systems study how several <b>autonomous agents</b>, each deciding with its own goals and '
            'knowledge, cooperate or compete in a shared environment. One agent\'s best decision is not enough: what the '

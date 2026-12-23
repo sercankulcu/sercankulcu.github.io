@@ -1,8 +1,6 @@
 # -*- coding: utf-8 -*-
 NOT = dict(
-    excerpt=('Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 26 ders notu: Veri Bilimi dersinin sorusu ve temel kavramları; '
-             'düzenli ve eksik veri, keşifsel analiz ve görselleştirme, A/B testi ve çıkarım; çözümlü örnekler, komşu '
-             'derslerle örtüşme ve ayrışma.'),
+    excerpt='Bölüm 26 ders notu, Veri Bilimi: düzenli ve eksik veri, keşifsel analiz ve görselleştirme, A/B testi ve çıkarım, çözümlü örnekler.',
     lead=('Bir mağaza zinciri, mobil uygulamasındaki yeni ödeme ekranının satışları artırıp artırmadığını öğrenmek istiyor. '
           'Elde bir kullanıcı tablosu var; bazı hücreler boş, bazı değerler olanaksız, iki ekranı karşılaştıran sayılar da '
           'birbirine yakın. Veri bilimi, böyle bir soruyu veriden karara taşıyan işin dersidir: veriyi düzene sokmak, '
@@ -165,8 +163,8 @@ NOT = dict(
         'dayanıklıdır, ortalama değildir.',
         'Anscombe dörtlüsü: özet istatistikleri aynı olan veriler grafikte bambaşka çıkabilir; her çözümleme bir grafikle '
         'başlar.',
-        'A/B testi rastgele deneydir; z testi, p değeri ve güven aralığı farkın tesadüf olup olmadığını söyler. Aynı fark '
-        'küçük örneklemde anlamsız, büyükte anlamlı olabilir; kesin p değeri etkinin önemli olduğu anlamına gelmez.',
+        'A/B testi rastgele deneydir; z testi, p değeri ve güven aralığı farkın tesadüfle açıklanıp açıklanamayacağını gösterir. Aynı fark '
+        'küçük örneklemde anlamsız, büyükte anlamlı olabilir; küçük p değeri etkinin önemli olduğu anlamına gelmez.',
     ],
     sorular=[
         ('Bir şirket "müşteri memnuniyetini artırmak" istiyor. Bunu veriye sorulabilir bir soruya çevirin: ölçüt, '

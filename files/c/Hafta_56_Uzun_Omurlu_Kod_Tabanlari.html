@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Hafta 56 — Uzun Ömürlü C Kod Tabanlarının Bakımı"
 permalink: /files/c/Hafta_56_Uzun_Omurlu_Kod_Tabanlari.html
-excerpt: "C'nin belirgin özelliklerinden biri, 1985'te yazılmış kodun bugün de derlenip üretimde çalışabilmesidir. Bu özellik dilin en büyük gücüdür, ama en zor mühendislik sorununun kaynağı da budur: kimsenin tam olarak anlamadığı bir kodu, bugün yaptığı işi bozmadan değiştirmek."
+excerpt: "C ile Programlama dersi Hafta 56 ders notu: eski C kodunu okumak, karakterizasyon testleri, güvenle yeniden düzenleme, standart ve derleyici geçişi."
 lang: tr
 hreflang:
   tr: /files/c/Hafta_56_Uzun_Omurlu_Kod_Tabanlari.html
@@ -124,7 +124,7 @@ CHECK(legacy_parse("  42  ")  == 42);
 CHECK(legacy_parse("42abc")   == 42);     /* questionable, but current */
 CHECK(legacy_parse("abc")     == 0);      /* indistinguishable from "0" */
 CHECK(legacy_parse("")        == 0);
-CHECK(legacy_parse("99999999999") == -1); /* whatever it actually returns */</code></pre>
+CHECK(legacy_parse("2147483647") == 2147483647); /* beyond INT_MAX atoi is undefined */</code></pre>
 
   <p>Testlerin yeterli olup olmadığını kapsama (coverage) gösterir. Testleri 35. haftadaki <code>--coverage</code> ile çalıştırın ve fonksiyonun tamamı kapsanana kadar test durumu ekleyin. Kapsanmayan dallar, testlerin koruyamadığı davranışı gösterir.</p>
 </section>
@@ -152,7 +152,7 @@ CHECK(legacy_parse("99999999999") == -1); /* whatever it actually returns */</co
 
 <pre><code>gcc -O2 -S old.c -o old.s
 gcc -O2 -S new.c -o new.s
-diff old.s new.s        # identical means the behavior cannot have changed</code></pre>
+diff old.s new.s      # only the .file line may differ</code></pre>
 
   <p>Assembly değişmediyse, yeniden düzenlemenin davranışı koruduğu kanıtlanmış olur. Bu, herhangi bir test takımının verebileceğinden daha güçlü bir güvencedir. Yöntem yeniden adlandırma, sabit çıkarma ve <code>const</code> ekleme için işe yarar. Bir fonksiyon ayrıldığında yöntem geçerliliğini yitirir, ama bu bir sorun değildir.</p>
 </section>
@@ -278,7 +278,8 @@ int main(void)
     return 0;
 }</code></pre>
 
-<pre><code>gcc -w -o characterize characterize.c legacy.c &amp;&amp; ./characterize &gt; pinned.h</code></pre>
+<pre>gcc -std=c89 -w -c legacy.c        # implicit int is an error in newer standards
+gcc -w -o characterize characterize.c legacy.o &amp;&amp; ./characterize &gt; pinned.h</pre>
 
 <pre><code>CHECK_PARSE("timeout = 30", 1, "timeout", 30);
 CHECK_PARSE("  name = 42  ", 1, "name", 42);
@@ -372,7 +373,8 @@ long v;
 
 /* Parse "name=value" out of line. Writes at most name_size bytes to out_name
    (always terminated) and the number to out_value. Returns false and leaves
-   the outputs untouched if the line does not parse. */
+   the outputs untouched if the line does not parse. If the name does not
+   fit, returns false and out_name holds the truncated name. */
 bool parse_record(const char *line, char *out_name, size_t name_size,
                   int *out_value);
 
@@ -501,26 +503,27 @@ parse_record() returned 0 for 'x = abc', indistinguishable from
 Updates the two pinned tests that encoded the old behavior, and the
 three call sites that relied on it. Closes #412."</code></pre>
 
-  <p>Sonuçta iki commit vardır. İlkinin davranışı koruduğu kanıtlanabilir ve hızla incelenebilir. İkincisi yalnızca tek bir şeyi değiştirir, etkilenen çağıranları adlarıyla belirtir ve bir yerin eski davranışa bağlı olduğu ortaya çıkarsa tek başına geri alınabilir.</p>
+  <p>Sonuçta iki commit vardır. İlki testlerle sabitlenen hiçbir davranışı değiştirmez, bu yüzden hızla incelenebilir. Eskiden tamponu taşıran, 256 karakter ve daha uzun satırlar ise artık reddedilir. İkincisi yalnızca tek bir şeyi değiştirir, etkilenen çağıranları adlarıyla belirtir ve bir yerin eski davranışa bağlı olduğu ortaya çıkarsa tek başına geri alınabilir.</p>
 
   <h3>Bir adımın hiçbir şeyi değiştirmediğini kanıtlayın</h3>
 
 <pre><code>gcc -O2 -S before.c -o before.s
 gcc -O2 -S after.c  -o after.s
-diff before.s after.s &amp;&amp; echo "identical machine code"</code></pre>
+diff &lt;(grep -v '\.file' before.s) &lt;(grep -v '\.file' after.s) \
+    &amp;&amp; echo "identical machine code"      # bash</code></pre>
 
   <p>1. adımda, yani K&amp;R tanımı prototipe dönüştürüldüğünde, assembly genellikle aynı kalır. Bu, testlerin verebileceğinden daha güçlü bir kanıttır.</p>
 
   <h3>Sonra standardı taşıyın</h3>
 
 <pre><code>for std in c89 c99 c11 c17 c23; do
-    printf "%-5s " $std
+    rm -f /tmp/t; printf "%-5s " $std
     gcc -std=$std -Wall -Wextra -o /tmp/t test_parser.c parser.c 2&gt;&amp;1 \
         | head -1 || true
     /tmp/t &gt;/dev/null &amp;&amp; echo "pass" || echo "FAIL"
 done</code></pre>
 
-  <p>Özgün sürüm C99'da başarısız olur, çünkü örtük <code>int</code> kaldırılmıştır. C23'te K&amp;R tanımları da kaldırıldığı için daha fazla yerde başarısız olur. Yeniden düzenlenmiş sürüm ise her standart düzeyinde geçer. Modernleştirmenin pratik ölçüsü budur.</p>
+  <p>Özgün sürüm C99'da başarısız olur, çünkü örtük <code>int</code> kaldırılmıştır (Clang ile GCC 14 ve sonrası hata, daha eski GCC yalnızca uyarı verir). C23'te K&amp;R tanımları da kaldırıldığı için daha fazla yerde başarısız olur. Yeniden düzenlenmiş sürüm ise her standart düzeyinde geçer. Modernleştirmenin pratik ölçüsü budur.</p>
 </section>
 
 <section>

@@ -1,8 +1,6 @@
 # -*- coding: utf-8 -*-
 NOT = dict(
-    excerpt=('Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 27 ders notu: Büyük Veri Sistemleri dersinin sorusu, tarihçesi ve '
-             'temel kavramları; bölümleme ve kopyalama, MapReduce, çoğunluk oyu ile tutarlılık; çözümlü örnekler, komşu '
-             'derslerle örtüşme ve ayrışma.'),
+    excerpt='Bölüm 27 ders notu, Büyük Veri Sistemleri: bölümleme ve kopyalama, MapReduce, çoğunluk oyu ile tutarlılık, çözümlü örnekler.',
     lead=('Bir video sitesi her gün milyarlarca izleme olayı kaydediyor; bu kayıtlar tek bir bilgisayarın diskine sığmıyor, '
           'sığsa bile tek bilgisayar onları geceden sabaha okuyup özetleyemiyor. Çözüm, işi ve veriyi yüzlerce ucuz makineye '
           'bölmek, ama makineler bozulacak ve aralarındaki ağ kesilecek. Büyük veri sistemleri bu bozulmaları göze alarak '
@@ -21,8 +19,8 @@ NOT = dict(
     ],
     giris=[
         'Tek makinede çalışan bir program için bellek, disk ve işlemci hazır kaynaktır; makine bozulursa program durur ve '
-        'bu kabul edilebilir. Yüzlerce makinede ise durum değişir: her makinenin bir yılda bozulma ihtimali küçük olsa '
-        'bile bin makineden birinin her gün bozulması beklenir. Bu yüzden büyük veri sistemlerinde hata bir istisna '
+        'bu kabul edilebilir. Yüzlerce makinede ise durum değişir: her makine ortalama üç yılda bir bozulsa '
+        'bile bin makineden yaklaşık birinin her gün bozulması beklenir. Bu yüzden büyük veri sistemlerinde hata bir istisna '
         'değil, normal işleyişin parçasıdır ve sistem baştan buna göre tasarlanır.',
         'Dersin sorusunu iki parçaya ayırabiliriz. İlki <em>veri nerede durur?</em> sorusudur: veri bloklara ve '
         'bölümlere ayrılır, her parça birden çok makinede kopyalanır. İkincisi <em>hesap nerede yapılır?</em> '
@@ -179,7 +177,7 @@ NOT = dict(
          'Kalanlar hepsi 2\'dir: bölüm 2\'de 6 kayıt, bölüm 0 ve 1\'de hiç. Anahtarların ortak bir örüntüsü '
          '(burada 3 farkla artmaları) bölümlemeyi tamamen dengesiz yapar; tek makine bütün yükü alır. Bölüm sayısını '
          'ya da özet işlevini bu tür örüntüleri bozacak biçimde seçmek gerekir.'),
-        ('İki satırlı girdi "a b a" ve "b a c" için sözcük sayma işini yürütün. Birleştirici olmadan ve olarak ağa kaç '
+        ('İki satırlı girdi "a b a" ve "b a c" için sözcük sayma işini yürütün. Birleştirici olmadan ve birleştiriciyle ağa kaç '
          'çift gider? Sonuç nedir?',
          'Birleştirici olmadan <span class="m">3 + 3 = 6</span> çift gider. Birleştiriciyle birinci eşleyici '
          '<span class="m">(a,2) (b,1)</span> = 2, ikincisi <span class="m">(b,1) (a,1) (c,1)</span> = 3 çift yollar; '
@@ -194,12 +192,12 @@ NOT = dict(
          '(3, 3): <span class="m">3 + 3 = 6 &gt; 5</span>, okuma ve yazma kümeleri en az bir kopyada kesişir, '
          'bayat okuma olmaz. (2, 3): <span class="m">2 + 3 = 5</span>, koşul sağlanmaz; yazma {A, B}, okuma '
          '{C, D, E} kümesine düşebilir ve hiç yeni kopya görülmez.'),
-        ('Olay zamanları (saniye) <span class="m">1, 2, 6, 7, 8, 11</span> olan olaylar, 5 saniyelik sıçrayan '
-         '(tumbling) pencerelere ayrılıyor: [0,5), [5,10), [10,15). Her pencerede kaç olay vardır? Bir olay '
-         'işleme sırasında 3 saniye gecikip olay zamanı 6 olan bir kayıt 9. saniyede gelirse sonuç değişir mi?',
+        ('Olay zamanları (saniye) <span class="m">1, 2, 6, 7, 8, 11</span> olan olaylar, 5 saniyelik, örtüşmeyen '
+         '(tumbling) pencerelere ayrılıyor: [0,5), [5,10), [10,15). Her pencerede kaç olay vardır? '
+         'Olay zamanı 6 olan kayıt 5 saniye gecikip 11. saniyede gelirse sonuç değişir mi?',
          'Sayılar: [0,5) → 2 (1 ve 2), [5,10) → 3 (6, 7, 8), [10,15) → 1 (11). Olay zamanıyla pencerelemede geç gelen '
          'kayıt yine [5,10) penceresine girer; yalnızca o pencerenin sonucu, kayıt gelene kadar eksik görünür. İşleme '
-         'zamanıyla pencerelemede ise kayıt 9. saniyede geldiği için başka bir pencereye yazılabilir. Akış sistemleri bu '
+         'zamanıyla pencerelemede ise kayıt 11. saniyede geldiği için [10,15) penceresine yazılır. Akış sistemleri bu '
          'yüzden olay zamanı ve geç gelen veriyi karşılamak için "filigran" (watermark) gibi mekanizmalar kullanır.'),
     ],
     ileri=[

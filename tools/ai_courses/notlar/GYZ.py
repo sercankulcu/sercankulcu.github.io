@@ -1,8 +1,6 @@
 # -*- coding: utf-8 -*-
 NOT = dict(
-    excerpt=('Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 36 ders notu: Gömülü Yapay Zekâ dersinin sorusu, tarihçesi ve temel '
-             'kavramları; bellek ve hesap bütçesi, nicemleme, budama ve bilgi damıtma; çözümlü örnekler, komşu derslerle '
-             'örtüşme ve ayrışma.'),
+    excerpt='Bölüm 36 ders notu, Gömülü Yapay Zekâ: bellek ve hesap bütçesi, nicemleme, budama ve bilgi damıtma, çözümlü örnekler.',
     lead=('Bir akıllı saat, bileğindeki hareketten düştüğümüzü birkaç milisaniyede ve pili tüketmeden anlamak zorundadır; '
           'veriyi buluta gönderip yanıt beklemek ne yeterince hızlıdır ne de yeterince ucuz. Oysa modelleri sunucuda '
           'eğitirken bellek ve enerji aklımıza bile gelmez. Gömülü yapay zekâ bu iki dünya arasındaki köprü dersidir: '
@@ -69,9 +67,9 @@ NOT = dict(
              '(48 KB).</li></ol>'
              '<p>Parametre sayısı 4608\'den 656\'ya indi, ama SRAM ihtiyacı değişmedi: tepe bellek '
              'etkinleştirmelerin boyutundan gelir.</p>'),
-            'Genel kural: çıkış kanalı sayısı <span class="m">C<sub>ç</sub></span> ve çekirdek boyutu '
-            '<span class="m">k</span> büyüdükçe işlem oranı <span class="m">1/C<sub>ç</sub> + 1/k<sup>2</sup></span> '
-            'değerine yaklaşır; 3 × 3 çekirdekte yaklaşık 8-9 kat azalma. Verimli mimariler bu yüzden küçük cihazlarda '
+            'Genel kural: ayrılabilir evrişimin işlem sayısının standart evrişime oranı '
+            '<span class="m">1/C<sub>ç</sub> + 1/k<sup>2</sup></span> kadardır (örnekte 1/32 + 1/9 ≈ 0,14); çıkış '
+            'kanalı çoksa bu, 3 × 3 çekirdekte yaklaşık 8-9 kat azalma demektir. Verimli mimariler bu yüzden küçük cihazlarda '
             'standart seçimdir.',
             ('hata', '<p>Parametre sayısı azalınca modelin aynı oranda hızlanacağını sanmak. Derinlemesine evrişim bellek '
              'erişimi başına az işlem yapar ve birçok donanımda parametre sayısının önerdiği kadar hızlanmaz; hızı '
@@ -153,7 +151,7 @@ NOT = dict(
         'Gömülü yapay zekâda model, cihazın belleğine, işlem gücüne ve enerjisine sığmak zorundadır; başarı doğrulukla '
         'birlikte boyut, tepe bellek, gecikme ve enerjiyle ölçülür.',
         'Eğitim sunucuda yapılır, cihazda yalnızca çıkarım çalışır; küçültme adımları bu iki aşamanın arasına girer.',
-        'Derinlemesine ayrılabilir evrişim, parametre ve işlemi 3 × 3 çekirdekte yaklaşık yedi sekiz kat azaltır; ama '
+        'Derinlemesine ayrılabilir evrişim, parametre ve işlemi 3 × 3 çekirdekte yaklaşık yedi ile dokuz kat azaltır; ama '
         'tepe SRAM kullanımı etkinleştirmelerin boyutuna bağlıdır.',
         '8 bitlik nicemleme bellek ihtiyacını dörtte birine indirir; yuvarlama hatası en çok ölçek çarpanının yarısıdır '
         've tek bir uç değer ölçeği büyütüp hatayı artırabilir.',

@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Hafta 55: Gömülü Sistemlerde Hata Ayıklama ve Test"
 permalink: /files/c/sunumlar/Hafta_55_Gomulu_Hata_Ayiklama.html
-excerpt: "C ile Programlama dersi Hafta 55 sunumu: gdb sunucusuyla yonga üstü hata ayıklama, zamanlamayı bozmayan izleme, donanım soyutlama katmanı, sahte katmanla host testleri ve simülatörde CI."
+excerpt: "C ile Programlama dersi Hafta 55 sunumu: gdb sunucusuyla yonga üstü hata ayıklama, zamanlamayı bozmayan izleme, donanım soyutlama katmanı."
 lang: tr
 hreflang:
   tr: /files/c/sunumlar/Hafta_55_Gomulu_Hata_Ayiklama.html
@@ -181,7 +181,7 @@ openocd -f interface/stlink.cfg -f target/stm32f4x.cfg</pre>
 <pre class="c55-sm">gdb-multiarch firmware.elf
 (gdb) target remote :1234        <span class="cm"># or :3333 for OpenOCD</span>
 (gdb) load                       <span class="cm"># program the flash (hardware only)</span>
-(gdb) monitor reset halt
+(gdb) monitor reset halt         # OpenOCD only
 (gdb) break main
 (gdb) continue</pre>
           <ul class="ds-deck__small c55-gap">
@@ -210,13 +210,13 @@ openocd -f interface/stlink.cfg -f target/stm32f4x.cfg</pre>
         <section class="ds-deck__slide" data-title="İzlemenin Maliyeti" data-section="İzleme">
           <p class="ds-deck__kicker">İzleme</p>
           <h2>İzlemenin Maliyeti</h2>
-          <p class="ds-deck__small">Her izleme mekanizması ölçtüğü şeyi bir ölçüde etkiler; önemli olan etkinin ne kadar olduğudur.</p>
+          <p class="ds-deck__small">Her izleme mekanizması ölçtüğü şeyi bir ölçüde etkiler; önemli olan etkinin ne kadar olduğudur. Aşağıdaki süreler yaklaşık 200 MHz'lik bir çekirdek içindir; 12,5 MHz'de tek bir çevrim bile 80 ns sürer.</p>
           <div class="c55-fig"><svg class="ds-svg c55-hl" viewBox="0 0 720 222" role="img" aria-label="Olay başına maliyet, logaritmik ölçek: GPIO pini yaklaşık 5 ns, ITM/SWO 10 ns, RAM izleme tamponu 100 ns, UART printf ve semihosting yaklaşık 1 ms" style="max-width:700px"><path class="grid" d="M200 6 L200 176 M268 6 L268 176 M336 6 L336 176 M404 6 L404 176 M472 6 L472 176 M540 6 L540 176 M608 6 L608 176 M676 6 L676 176"/><text class="txt" x="190" y="28" text-anchor="end">GPIO pini</text><rect class="c55-bar" x="200" y="10" width="47.5" height="25" rx="4"/><text class="lbl" x="255.5" y="28">~5 ns</text><text class="txt" x="190" y="61" text-anchor="end">ITM / SWO</text><rect class="c55-bar" x="200" y="43" width="68.0" height="25" rx="4"/><text class="lbl" x="276.0" y="61">~10 ns</text><text class="txt" x="190" y="94" text-anchor="end">RAM izleme tamponu</text><rect class="c55-bar" x="200" y="76" width="136.0" height="25" rx="4"/><text class="lbl" x="344.0" y="94">~100 ns</text><text class="txt" x="190" y="127" text-anchor="end">UART printf</text><rect class="c55-barhot" x="200" y="109" width="408.0" height="25" rx="4"/><text class="lbl" x="616.0" y="127">~1 ms</text><text class="txt" x="190" y="160" text-anchor="end">Semihosting</text><rect class="c55-barhot" x="200" y="142" width="408.0" height="25" rx="4"/><text class="lbl" x="616.0" y="160">~1 ms + çekirdeği durdurur</text><path class="axis" d="M200 176 L676 176"/><text class="lbl" x="200" y="194" text-anchor="middle">1 ns</text><text class="lbl" x="268" y="194" text-anchor="middle">10 ns</text><text class="lbl" x="336" y="194" text-anchor="middle">100 ns</text><text class="lbl" x="404" y="194" text-anchor="middle">1 µs</text><text class="lbl" x="472" y="194" text-anchor="middle">10 µs</text><text class="lbl" x="540" y="194" text-anchor="middle">100 µs</text><text class="lbl" x="608" y="194" text-anchor="middle">1 ms</text><text class="lbl" x="676" y="194" text-anchor="middle">10 ms</text><text class="lbl" x="438.0" y="214" text-anchor="middle">logaritmik ölçek: her çizgi 10 kat</text></svg></div>
           <table class="ds-deck__table c55-tight">
             <thead><tr><th>Yöntem</th><th>Gereksinim</th></tr></thead>
             <tbody>
               <tr><td>UART <code>printf</code> · semihosting</td><td>Bir UART · bağlı bir hata ayıklayıcı (çekirdek durur)</td></tr>
-              <tr><td>RAM izleme tamponu · ITM/SWO</td><td>Birkaç yüz bayt · Cortex-M3+ ve yetenekli bir prob</td></tr>
+              <tr><td>RAM izleme tamponu · ITM/SWO</td><td>256 olay için yaklaşık 2 KB · Cortex-M3+ ve yetenekli bir prob</td></tr>
               <tr><td>Durumu değiştirilen bir GPIO pini</td><td>Bir pin ve bir osiloskop</td></tr>
             </tbody>
           </table>
@@ -233,12 +233,12 @@ openocd -f interface/stlink.cfg -f target/stm32f4x.cfg</pre>
 <span class="kw">static</span> <span class="kw">inline</span> <span class="kw">void</span> trace_log(<span class="kw">uint16_t</span> id, <span class="kw">uint16_t</span> value)
 {
     <span class="kw">uint8_t</span> i = trace_index++;              <span class="cm">/* wraps at 256 naturally */</span>
-    trace[i].tick  = SYST_CVR;              <span class="cm">/* cycle-resolution timer */</span>
+    trace[i].tick  = DWT_CYCCNT;    <span class="cm">/* free-running cycle counter */</span>
     trace[i].id    = id;
     trace[i].value = value;
 }</pre>
           <div class="ds-deck__steps c55-steps">
-            <div class="ds-deck__step"><svg class="ds-svg c55-hl" viewBox="0 -8 720 158" role="img" aria-label="256 elemanlı izleme tamponu; trace_index 255'ten sonra 0'a döner ve en eski olayın üzerine yazılır" style="max-width:560px"><path class="line" d="M600.0 40 C600.0 12, 120.0 12, 120.0 34"/><polygon class="ah" points="120.0,42 115.5,33 124.5,33"/><text class="lbl c55-mono" x="360.0" y="4" text-anchor="middle">uint8_t: 255 + 1 = 0</text><text class="lbl c55-mono" x="120.0" y="54" text-anchor="middle">trace[0]</text><rect class="box" x="82" y="60" width="76" height="34" rx="4"/><text class="lbl" x="120.0" y="82" text-anchor="middle">olay</text><text class="lbl c55-mono" x="200.0" y="54" text-anchor="middle">trace[1]</text><rect class="box" x="162" y="60" width="76" height="34" rx="4"/><text class="lbl" x="200.0" y="82" text-anchor="middle">olay</text><text class="lbl c55-mono" x="280.0" y="54" text-anchor="middle">trace[2]</text><rect class="box" x="242" y="60" width="76" height="34" rx="4"/><text class="lbl" x="280.0" y="82" text-anchor="middle">olay</text><text class="txt" x="360.0" y="76" text-anchor="middle">…</text><text class="lbl c55-mono" x="440.0" y="54" text-anchor="middle">trace[253]</text><rect class="box" x="402" y="60" width="76" height="34" rx="4"/><text class="lbl" x="440.0" y="82" text-anchor="middle">olay</text><text class="lbl c55-mono" x="520.0" y="54" text-anchor="middle">trace[254]</text><rect class="c55-hot" x="482" y="60" width="76" height="34" rx="4"/><text class="lbl" x="520.0" y="82" text-anchor="middle">yeni</text><text class="lbl c55-mono" x="600.0" y="54" text-anchor="middle">trace[255]</text><rect class="box-empty" x="562" y="60" width="76" height="34" rx="4"/><path class="line" d="M520 128 L520 105"/><polygon class="ah" points="520,98 515.5,106 524.5,106"/><text class="txt c55-mono c55-acc" x="520.0" y="144" text-anchor="middle">i = 254</text></svg><p class="ds-deck__stepnote">Her olay (zaman damgası, kimlik, değer) sıradaki göze yazılır: yaklaşık 100 ns.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg c55-hl" viewBox="0 -8 720 158" role="img" aria-label="256 elemanlı izleme tamponu; trace_index 255'ten sonra 0'a döner ve en eski olayın üzerine yazılır" style="max-width:560px"><path class="line" d="M600.0 40 C600.0 12, 120.0 12, 120.0 34"/><polygon class="ah" points="120.0,42 115.5,33 124.5,33"/><text class="lbl c55-mono" x="360.0" y="4" text-anchor="middle">uint8_t: 255 + 1 = 0</text><text class="lbl c55-mono" x="120.0" y="54" text-anchor="middle">trace[0]</text><rect class="box" x="82" y="60" width="76" height="34" rx="4"/><text class="lbl" x="120.0" y="82" text-anchor="middle">olay</text><text class="lbl c55-mono" x="200.0" y="54" text-anchor="middle">trace[1]</text><rect class="box" x="162" y="60" width="76" height="34" rx="4"/><text class="lbl" x="200.0" y="82" text-anchor="middle">olay</text><text class="lbl c55-mono" x="280.0" y="54" text-anchor="middle">trace[2]</text><rect class="box" x="242" y="60" width="76" height="34" rx="4"/><text class="lbl" x="280.0" y="82" text-anchor="middle">olay</text><text class="txt" x="360.0" y="76" text-anchor="middle">…</text><text class="lbl c55-mono" x="440.0" y="54" text-anchor="middle">trace[253]</text><rect class="box" x="402" y="60" width="76" height="34" rx="4"/><text class="lbl" x="440.0" y="82" text-anchor="middle">olay</text><text class="lbl c55-mono" x="520.0" y="54" text-anchor="middle">trace[254]</text><rect class="c55-hot" x="482" y="60" width="76" height="34" rx="4"/><text class="lbl" x="520.0" y="82" text-anchor="middle">yeni</text><text class="lbl c55-mono" x="600.0" y="54" text-anchor="middle">trace[255]</text><rect class="box-empty" x="562" y="60" width="76" height="34" rx="4"/><path class="line" d="M520 128 L520 105"/><polygon class="ah" points="520,98 515.5,106 524.5,106"/><text class="txt c55-mono c55-acc" x="520.0" y="144" text-anchor="middle">i = 254</text></svg><p class="ds-deck__stepnote">Her olay (zaman damgası, kimlik, değer) sıradaki göze yazılır: yaklaşık 100 ns. <code>DWT_CYCCNT</code> (0xE0001004) başlangıçta bir kez açılmalıdır; QEMU onu modellemez.</p></div>
             <div class="ds-deck__step"><svg class="ds-svg c55-hl" viewBox="0 -8 720 158" role="img" aria-label="256 elemanlı izleme tamponu; trace_index 255'ten sonra 0'a döner ve en eski olayın üzerine yazılır" style="max-width:560px"><path class="line" d="M600.0 40 C600.0 12, 120.0 12, 120.0 34"/><polygon class="ah" points="120.0,42 115.5,33 124.5,33"/><text class="lbl c55-mono" x="360.0" y="4" text-anchor="middle">uint8_t: 255 + 1 = 0</text><text class="lbl c55-mono" x="120.0" y="54" text-anchor="middle">trace[0]</text><rect class="box" x="82" y="60" width="76" height="34" rx="4"/><text class="lbl" x="120.0" y="82" text-anchor="middle">olay</text><text class="lbl c55-mono" x="200.0" y="54" text-anchor="middle">trace[1]</text><rect class="box" x="162" y="60" width="76" height="34" rx="4"/><text class="lbl" x="200.0" y="82" text-anchor="middle">olay</text><text class="lbl c55-mono" x="280.0" y="54" text-anchor="middle">trace[2]</text><rect class="box" x="242" y="60" width="76" height="34" rx="4"/><text class="lbl" x="280.0" y="82" text-anchor="middle">olay</text><text class="txt" x="360.0" y="76" text-anchor="middle">…</text><text class="lbl c55-mono" x="440.0" y="54" text-anchor="middle">trace[253]</text><rect class="box" x="402" y="60" width="76" height="34" rx="4"/><text class="lbl" x="440.0" y="82" text-anchor="middle">olay</text><text class="lbl c55-mono" x="520.0" y="54" text-anchor="middle">trace[254]</text><rect class="box" x="482" y="60" width="76" height="34" rx="4"/><text class="lbl" x="520.0" y="82" text-anchor="middle">olay</text><text class="lbl c55-mono" x="600.0" y="54" text-anchor="middle">trace[255]</text><rect class="c55-hot" x="562" y="60" width="76" height="34" rx="4"/><text class="lbl" x="600.0" y="82" text-anchor="middle">yeni</text><path class="line" d="M600 128 L600 105"/><polygon class="ah" points="600,98 595.5,106 604.5,106"/><text class="txt c55-mono c55-acc" x="600.0" y="144" text-anchor="middle">i = 255</text></svg><p class="ds-deck__stepnote">255. göz sonuncusudur. Sınır denetimi gerekmez&hellip;</p></div>
             <div class="ds-deck__step"><svg class="ds-svg c55-hl" viewBox="0 -8 720 158" role="img" aria-label="256 elemanlı izleme tamponu; trace_index 255'ten sonra 0'a döner ve en eski olayın üzerine yazılır" style="max-width:560px"><path class="line" d="M600.0 40 C600.0 12, 120.0 12, 120.0 34"/><polygon class="ah" points="120.0,42 115.5,33 124.5,33"/><text class="lbl c55-mono" x="360.0" y="4" text-anchor="middle">uint8_t: 255 + 1 = 0</text><text class="lbl c55-mono" x="120.0" y="54" text-anchor="middle">trace[0]</text><rect class="c55-hot" x="82" y="60" width="76" height="34" rx="4"/><text class="lbl" x="120.0" y="82" text-anchor="middle">yeni</text><text class="lbl c55-mono" x="200.0" y="54" text-anchor="middle">trace[1]</text><rect class="box" x="162" y="60" width="76" height="34" rx="4"/><text class="lbl" x="200.0" y="82" text-anchor="middle">olay</text><text class="lbl c55-mono" x="280.0" y="54" text-anchor="middle">trace[2]</text><rect class="box" x="242" y="60" width="76" height="34" rx="4"/><text class="lbl" x="280.0" y="82" text-anchor="middle">olay</text><text class="txt" x="360.0" y="76" text-anchor="middle">…</text><text class="lbl c55-mono" x="440.0" y="54" text-anchor="middle">trace[253]</text><rect class="box" x="402" y="60" width="76" height="34" rx="4"/><text class="lbl" x="440.0" y="82" text-anchor="middle">olay</text><text class="lbl c55-mono" x="520.0" y="54" text-anchor="middle">trace[254]</text><rect class="box" x="482" y="60" width="76" height="34" rx="4"/><text class="lbl" x="520.0" y="82" text-anchor="middle">olay</text><text class="lbl c55-mono" x="600.0" y="54" text-anchor="middle">trace[255]</text><rect class="box" x="562" y="60" width="76" height="34" rx="4"/><text class="lbl" x="600.0" y="82" text-anchor="middle">olay</text><path class="line" d="M120 128 L120 105"/><polygon class="ah" points="120,98 115.5,106 124.5,106"/><text class="txt c55-mono c55-acc" x="120.0" y="144" text-anchor="middle">i = 0</text></svg><p class="ds-deck__stepnote">&hellip;çünkü <code>trace_index</code> bir <code>uint8_t</code>'dir: 255 + 1 değeri 0'a döner ve en eski olayın üzerine yazılır.</p></div>
           </div>
@@ -403,7 +403,7 @@ openocd -f interface/stlink.cfg -f target/stm32f4x.cfg</pre>
 <span class="cm">   down and reloads, so now - last would be meaningless across a reload. */</span>
 <span class="kw">static</span> <span class="kw">volatile</span> <span class="kw">uint32_t</span> tick_count;
 
-<span class="kw">void</span> SysTick_Handler(<span class="kw">void</span>) { tick_count++; }
+<span class="kw">void</span> systick_handler(<span class="kw">void</span>) { tick_count++; }
 
 <span class="kw">static</span> <span class="kw">uint32_t</span> dev_ticks(<span class="kw">void</span> *ctx) { (<span class="kw">void</span>)ctx; <span class="kw">return</span> tick_count; }</pre>
         </section>
@@ -581,7 +581,7 @@ status 0</pre>
 <pre class="c55-xs c55-wrap">#!/bin/sh
 <span class="cm"># run_target_test.sh — exit 0 if the firmware behaves</span>
 set -e
-arm-none-eabi-gcc -mcpu=cortex-m3 -mthumb -ffreestanding -O2 -g --specs=nano.specs --specs=nosys.specs \
+arm-none-eabi-gcc -mcpu=cortex-m3 -mthumb -ffreestanding -O2 -g -nostartfiles --specs=nano.specs --specs=nosys.specs \
     -T firmware.ld -o firmware.elf startup.c hal_device.c protocol.c main.c
 
 OUT=$(printf 'hello\nworld\nquit\n' | timeout 10 \
@@ -607,11 +607,11 @@ gdb-multiarch firmware.elf
 (gdb) continue
 (gdb) print *p
 (gdb) print p-&gt;line
-(gdb) watch p-&gt;used             <span class="cm"># who changes it, and when</span>
-(gdb) print/x *(UART_Type *)0x4000C000</pre>
+(gdb) watch -l p-&gt;used              # who changes it, and when
+(gdb) x/xw 0x4000C018               # the UART flag register</pre>
           <ul class="ds-deck__small c55-gap">
             <li>35. haftadaki iş akışının aynısı; tek fark, çalışılan makinenin gerçekte var olmamasıdır.</li>
-            <li><code>watch p-&gt;used</code> doluluk her değiştiğinde durur: onu kimin, ne zaman değiştirdiği görülür.</li>
+            <li><code>watch -l p-&gt;used</code> adresi izler; bu yüzden <code>protocol_poll</code> dönüp <code>p</code> kapsam dışına çıksa da çalışmayı sürdürür.</li>
           </ul>
           <div class="ds-deck__callout"><code>-s</code> yerine OpenOCD'nin portu kullanıldığında aynı komutlar gerçek silikonu sürer. Simülatörü bir ikame olmaktan çıkarıp bir <b>prova</b> hâline getiren de budur.</div>
         </section>

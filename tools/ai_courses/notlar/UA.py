@@ -1,8 +1,6 @@
 # -*- coding: utf-8 -*-
 NOT = dict(
-    excerpt=('Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 21 ders notu: Uzaktan Algılama dersinin sorusu, tarihçesi ve temel '
-             'kavramları; spektral imza ve NDVI, piksel sınıflandırma ve harita doğruluğu, değişim tespiti; çözümlü '
-             'örnekler, komşu derslerle örtüşme ve ayrışma.'),
+    excerpt='Bölüm 21 ders notu, Uzaktan Algılama: spektral imza ve NDVI, piksel sınıflandırma ve harita doğruluğu, değişim tespiti, çözümlü örnekler.',
     lead=('Bir ormanın bu yaz ne kadar küçüldüğünü öğrenmek için dağlara tırmanıp her tepeyi tek tek gezmek gerekmez; '
           'yüzlerce kilometre yukarıdaki bir uydu aynı yeri her birkaç günde bir ölçer. Ama uydu bir fotoğraf değil, her '
           'pikselde birkaç sayı gönderir: farklı dalga boylarında ne kadar ışık yansıdığını. Uzaktan algılama, bu sayıları '
@@ -153,7 +151,7 @@ NOT = dict(
              '<tr><td>0,04</td><td>0,06</td><td>0,09</td><td>0,10</td></tr></tbody></table></div>'
              '<ol class="nt-steps">'
              '<li><strong>Eşik üstü pikseller.</strong> Kalın yazılı 6 piksel 0,5\'i aşıyor.</li>'
-             '<li><strong>Piksel alanı.</strong> Kısa dalga kızılötesi bantlar 20 m çözünürlüktedir; bir piksel '
+             '<li><strong>Piksel alanı.</strong> Sentinel-2\'nin başlıca kısa dalga kızılötesi bantları 20 m çözünürlüktedir; bir piksel '
              '<span class="m">20 × 20 = 400 m²</span>, yani 0,04 ha.</li>'
              '<li><strong>Yanan alan.</strong> <span class="m">6 × 0,04 = 0,24 ha</span>.</li>'
              '<li><strong>Ortalama şiddet.</strong> <span class="m">(0,72 + 0,80 + 0,65 + 0,75 + 0,70 + 0,68)/6 = '
@@ -212,7 +210,7 @@ NOT = dict(
         'T. M. Lillesand, R. W. Kiefer ve J. W. Chipman, <em>Remote Sensing and Image Interpretation</em> (7. baskı, 2015): '
         'algılayıcıları, spektral davranışı ve görüntü yorumlamayı ders kitabı düzeyinde anlatır.',
         'J. R. Jensen, <em>Remote Sensing of the Environment: An Earth Resource Perspective</em> (2. baskı, 2007): '
-        'düzeltmeleri, sınıflandırmayı ve doğruluk değerlendirmesini ayrıntılı işler.',
+        'algılama sistemlerini ve bitki, su, toprak, kent uygulamalarını ayrıntılı işler.',
         'J. A. Richards, <em>Remote Sensing Digital Image Analysis</em> (5. baskı, 2013): sınıflandırma ve '
         'görüntü çözümlemesinin sayısal yöntemlerini matematiksel olarak anlatır.',
     ],

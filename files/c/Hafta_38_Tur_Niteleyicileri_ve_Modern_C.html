@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Hafta 38 — Tür Niteleyicileri, Satır İçi Fonksiyonlar ve Modern C"
 permalink: /files/c/Hafta_38_Tur_Niteleyicileri_ve_Modern_C.html
-excerpt: "Bu hafta dilin geri kalan özelliklerini ele alıyoruz. Her biri küçüktür, ama zaman zaman gerekir. İkisi, eniyileyicinin doğrulayamadığı güvencelerdir. Biri donanım programlamaya geçişi hazırlar. Sonuncusu ise çoğu C programcısının hiç kullanmadığı, ama karşılaştığında tanıması gereken bir akış…"
+excerpt: "C ile Programlama dersi Hafta 38 ders notu: volatile, restrict, register, static inline, bileşik sabit değerler, anonim birleşimler, VLA'lar, _Noreturn."
 lang: tr
 hreflang:
   tr: /files/c/Hafta_38_Tur_Niteleyicileri_ve_Modern_C.html
@@ -90,7 +90,7 @@ while (flag == 0) { }              /* re-reads memory every iteration */</code><
 <section>
   <h2><span class="c-wk-num">2</span><code>restrict</code></h2>
 
-  <p>36. haftada bu niteleyici bir güvence olarak tanıtılmıştı: bu kapsam içinde, bu işaretçi üzerinden erişilen nesneye başka hiçbir yoldan erişilmez. Güvencenin etkisi üretilen koddan görülebilir.</p>
+  <p>36. haftada bu niteleyici bir güvence olarak tanıtılmıştı: bu kapsam içinde, bu işaretçi üzerinden erişilen nesne değiştiriliyorsa ona başka hiçbir yoldan erişilmez. Güvencenin etkisi üretilen koddan görülebilir.</p>
 
 <pre><code>void add_plain(int *dst, const int *a, const int *b, size_t n)
 {
@@ -103,7 +103,7 @@ void add_restrict(int *restrict dst, const int *restrict a,
     for (size_t i = 0; i &lt; n; i++) dst[i] = a[i] + b[i];
 }</code></pre>
 
-  <p>İlk sürümde <code>dst[i]</code>, <code>a[i+1]</code> ile örtüşebilir. Bu yüzden derleyici her yinelemede değeri saklayıp yeniden yüklemek zorundadır ve döngüyü vektörleştiremez. İkinci sürümde ise <code>a</code> ve <code>b</code> dizilerinden birer blok yükleyebilir, bunları vektör komutlarıyla toplayabilir ve sonucu tek blok olarak saklayabilir.</p>
+  <p>İlk sürümde <code>dst[i]</code>, <code>a[i+1]</code> ile örtüşebilir. Bu yüzden derleyici her yinelemede değeri saklayıp yeniden yüklemek zorundadır; çalışma zamanında bir örtüşme denetimi eklemedikçe döngüyü vektörleştiremez. İkinci sürümde ise <code>a</code> ve <code>b</code> dizilerinden birer blok yükleyebilir, bunları vektör komutlarıyla toplayabilir ve sonucu tek blok olarak saklayabilir.</p>
 
   <p>Bu güvenceyi kimse denetlemez. Güvence çiğnenirse davranış tanımsızdır ve hiçbir tanı iletisi çıkmaz. <code>memcpy</code> ile <code>memmove</code> arasındaki ayrım da bu sözleşmeye dayanır.</p>
 
@@ -305,13 +305,14 @@ _Noreturn static void fatal(const char *msg)
 /* ---------- setjmp / longjmp ---------- */
 
 static jmp_buf recovery;
+static int landed;                      /* set just before the jump */
 
 static void level_three(int depth)
 {
     printf("    level three, depth %d\n", depth);
     if (depth &gt; 2) {
         puts("    jumping back, skipping every frame between");
-        longjmp(recovery, depth);       /* no cleanup runs */
+        landed = depth; longjmp(recovery, depth);   /* no cleanup runs */
     }
 }
 static void level_two(int depth)   { printf("   level two\n");  level_three(depth); }
@@ -380,8 +381,8 @@ int main(void)
     puts("  volatile does NOT make ++ atomic — that is week 41");
 
     puts("\n== setjmp and longjmp ==");
-    int landed = setjmp(recovery);
-    if (landed == 0) {
+    if (setjmp(recovery) == 0) {
+        landed = 0;
         puts("  first pass, descending:");
         level_one(3);
         puts("  never reached");
@@ -419,9 +420,9 @@ sed -n '/^add_restrict:/,/ret/p' modern.s | grep -c 'xmm\|ymm'</code></pre>
 
   <h3>Güvenceyi bilerek ihlal etme</h3>
 
-<pre><code>add_restrict(a, a, b, N);        /* dst and a are the same array */</code></pre>
+<pre><code>add_restrict(a + 1, a, b, N - 1);        /* dst and a overlap */</code></pre>
 
-  <p>Bu kod hiçbir uyarı vermeden derlenir ve tanımsız davranış içerir. Sonuç doğru da çıkabilir, vektör genişliğine bağlı olarak yanlış da. Hiçbir araç bunu bildirmez; bu yüzden <code>restrict</code> yalnızca koşulun garanti edilebildiği yerlerde kullanılmalıdır.</p>
+  <p>Bu kod çoğunlukla uyarı vermeden derlenir ve tanımsız davranış içerir. Sonuç doğru da çıkabilir, vektör genişliğine bağlı olarak yanlış da. GCC'nin <code>-Wall</code> içindeki <code>-Wrestrict</code> uyarısı yalnızca basit durumları yakalar; bu yüzden <code>restrict</code> yalnızca koşulun garanti edilebildiği yerlerde kullanılmalıdır.</p>
 
   <h3><code>volatile</code> niteleyicisinin üretilen kodu nasıl değiştirdiğini izleme</h3>
 
@@ -463,7 +464,7 @@ while (flag == 0) { }        /* -O2: the load is hoisted; infinite loop */</code
 
   <details>
     <summary><code>restrict</code> bir döngünün vektörleştirilmesine neden izin verir?</summary>
-    <p>Niteleyici yoksa derleyici hedefin kaynaklardan biriyle örtüşebileceğini varsaymak zorundadır; o zaman bir saklama, birazdan yüklenecek bir değeri değiştirebilir. Bu yüzden her yinelemede yeniden yükleme yapılır ve her seferinde tek öğe işlenir. <code>restrict</code> bu olasılığı ortadan kaldırır; derleyici de blokların tamamını vektör komutlarıyla yükleyip toplayabilir.</p>
+    <p>Niteleyici yoksa derleyici hedefin kaynaklardan biriyle örtüşebileceğini varsaymak zorundadır; o zaman bir saklama, birazdan yüklenecek bir değeri değiştirebilir. Bu yüzden ya her yinelemede yeniden yükleme yapılıp tek öğe işlenir ya da önce çalışma zamanında örtüşme denetlenir. <code>restrict</code> bu olasılığı ortadan kaldırır; derleyici de blokların tamamını vektör komutlarıyla yükleyip toplayabilir.</p>
   </details>
 
   <details>
@@ -484,7 +485,7 @@ while (flag == 0) { }        /* -O2: the load is hoisted; infinite loop */</code
 
 <section>
   <h2><span class="c-wk-num">10</span>Bundan sonrası</h2>
-  <p>Böylece dilin anlatımı bitti; tanıtılacak başka C söz dizimi kalmadı. 39. haftada programın altındaki işletim sistemine dönüyoruz. Dosya tanımlayıcıları, süreçler, sinyaller ve borular, bir C programı ile onun dışındaki her şey arasındaki arayüzü oluşturur. <code>volatile sig_atomic_t</code> da ilk kez orada gerçek bir işte kullanılacak.</p>
+  <p>Böylece C17 dilinin anlatımı neredeyse bitti; <code>_Atomic</code> ile <code>_Thread_local</code> 41. haftada ele alınacak. 39. haftada programın altındaki işletim sistemine dönüyoruz. Dosya tanımlayıcıları, süreçler, sinyaller ve borular, bir C programı ile onun dışındaki her şey arasındaki arayüzü oluşturur. <code>volatile sig_atomic_t</code> da ilk kez orada gerçek bir işte kullanılacak.</p>
 </section>
 
 <div class="c-wk-next">

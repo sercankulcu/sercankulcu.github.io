@@ -1,8 +1,6 @@
 # -*- coding: utf-8 -*-
 NOT = dict(
-    excerpt=('Guide to AI and Data Courses, Chapter 4 lecture notes: the central question, history and core concepts of Artificial '
-             'Neural Networks; the artificial neuron and the perceptron, multilayer networks and XOR, backpropagation; '
-             'worked examples, and how the course overlaps with and differs from its neighbors.'),
+    excerpt='Chapter 4 lecture notes, Artificial Neural Networks: the artificial neuron and the perceptron, multilayer networks and XOR, backpropagation, with worked examples.',
     lead=('Every day a postal service has to read thousands of handwritten digits on envelopes, yet nobody can write a rule '
           'that covers every way people draw a "four". Neural networks tackle the job differently. They connect many '
           'small units in layers, each unit taking a weighted sum and passing it through a simple function, and they learn the '
@@ -109,8 +107,8 @@ NOT = dict(
              'In that space the two classes are separated by the line <span class="m">h<sub>1</sub> − h<sub>2</sub> = 0.5'
              '</span>.</p>'),
             ('h3', 'Activation functions'),
-            'A hidden layer is only useful if its activation function is nonlinear. The step function is not '
-            'differentiable, so networks trained with gradients use smooth functions instead. Here are some values of three common choices:',
+            'A hidden layer is only useful if its activation function is nonlinear. The derivative of the step '
+            'function is 0 everywhere except at the jump, so networks trained with gradients use functions with an informative derivative instead. Here are some values of three common choices:',
             ('tablo', ['z', 'Sigmoid 1/(1 + e<sup>−z</sup>)', 'tanh(z)', 'ReLU max(0, z)'],
              [['−2', '0.1192', '−0.9640', '0'],
               ['0', '0.5', '0', '0'],
@@ -157,8 +155,8 @@ NOT = dict(
              '<p>Look at the signs: the gradient for <span class="m">w<sub>2</sub></span> is negative, so '
              '<span class="m">w<sub>2</sub></span> increased and the output moved slightly closer to the target. Notice too '
              'that <span class="m">δ<sub>1</sub> ≈ 0.013</span> is only about a tenth of <span class="m">δ<sub>2</sub> ≈ '
-             '−0.138</span>. At every sigmoid layer the backward-flowing error is multiplied by at most 0.25, so it keeps '
-             'shrinking. In deep networks this is the vanishing gradient problem, and it is one reason activations such as '
+             '−0.138</span>. At every sigmoid layer the backward-flowing error is multiplied by the weight and by a derivative of at most 0.25, so '
+             'unless the weights are large it keeps shrinking. In deep networks this is the vanishing gradient problem, and it is one reason activations such as '
              'ReLU became popular.</p>'),
             'The procedure in this example is the same for any network. Store the intermediate values during the forward '
             'pass; starting from the output, compute each layer\'s δ; write the gradient of each weight as "its own input × the '

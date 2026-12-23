@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Hafta 46: ABI ve Başka Dillerle Birlikte Çalışma"
 permalink: /files/c/sunumlar/Hafta_46_ABI_ve_Diller_Arasi_Calisma.html
-excerpt: "C ile Programlama dersi Hafta 46 sunumu: çağrı kuralı, ad bozma ve extern \"C\", yabancı çağıranlar için API tasarımı, bir kütüphaneyi Python, Rust ve C++'tan çağırmak, satır içi assembly ve intrinsic'ler."
+excerpt: "C ile Programlama dersi Hafta 46 sunumu: çağrı kuralı, ad bozma ve extern \"C\", yabancı çağıranlar için API tasarımı, Python ve Rust'tan çağırma."
 lang: tr
 hreflang:
   tr: /files/c/sunumlar/Hafta_46_ABI_ve_Diller_Arasi_Calisma.html
@@ -383,8 +383,8 @@ MlStatus ml_each(<span class="kw">const</span> <span class="kw">double</span> *v
 
 lib = ctypes.CDLL(os.path.abspath("libmathlib.so"))
 
-<span class="cm"># Declare every signature. ctypes assumes int otherwise, and a wrong</span>
-<span class="cm"># assumption about a double is silent corruption, not an error.</span>
+# Declare every signature. Without argtypes ctypes refuses a float;
+# without restype it reads a double result as an <span class="kw">int</span>, silently.
 lib.ml_add.argtypes = [ctypes.c_int, ctypes.c_int]
 lib.ml_add.restype  = ctypes.c_int
 
@@ -397,7 +397,7 @@ lib.ml_make_range.restype  = ctypes.POINTER(ctypes.c_double)
 lib.ml_free.argtypes = [ctypes.POINTER(ctypes.c_double)]</pre>
           <ul class="ds-deck__small c46-gap">
             <li><code>argtypes</code> ve <code>restype</code>, C prototipini Python'da yineler; ctypes başlığı okuyamaz.</li>
-            <li>Bunlar yazılmazsa ctypes her yerde <code>int</code> varsayar. Bir <code>double</code> o zaman yanlış yazmaçta taşınır (<code>xmm0</code> yerine <code>rax</code>): hata değil, sessiz bozulma.</li>
+            <li><code>argtypes</code> yazılmazsa Python float'ı geçirmek <code>ArgumentError</code> verir. <code>restype</code> yazılmazsa ctypes sonucu <code>int</code> sayar: <code>double</code> <code>xmm0</code>'dayken <code>eax</code> okunur ve hiçbir hata görünmez.</li>
             <li>Tanıtıcı fonksiyonları <code>ctypes.c_void_p</code> ile bildirilir: Python toplayıcıyı yalnızca bir adres olarak tutar.</li>
           </ul>
         </section>
@@ -536,8 +536,8 @@ accumulator mean = 20</pre>
 <pre class="c46-xs">mkdir bare &amp;&amp; sed '/^#ifdef __cplusplus/,/^#endif/d' mathlib.h &gt; bare/mathlib.h
 cp mathlib.c bare/
 g++ -fpermissive -fPIC -shared -x c++ bare/mathlib.c -o libmangled.so 2&gt;/dev/null
-nm -D libmangled.so | grep ' T ' | head -3
-nm -D libmangled.so | grep ' T ' | head -3 | c++filt</pre>
+nm -D libmangled.so | grep ml_add
+nm -D libmangled.so | grep ml_add | c++filt</pre>
           <div class="ds-deck__two c46-two c46-gap">
             <div><p class="c46-lbl">Bozulmuş semboller (seçme)</p><pre class="c46-con c46-xs">_Z6ml_addii
 _Z7ml_freePd
@@ -583,7 +583,7 @@ print("visited total =", total[0])</pre>
             <div class="ds-deck__step"><pre class="c46-con c46-anat"><mark>__asm__</mark> volatile ("rdtsc" : "=a"(low), "=d"(high));
 <mark>__asm__</mark> volatile (template : outputs : inputs : clobbers);</pre><p class="ds-deck__stepnote"><code>__asm__</code>: GCC'nin genişletilmiş assembly deyimi (Clang da kabul eder).</p></div>
             <div class="ds-deck__step"><pre class="c46-con c46-anat">__asm__ <mark>volatile</mark> ("rdtsc" : "=a"(low), "=d"(high));
-__asm__ <mark>volatile</mark> (template : outputs : inputs : clobbers);</pre><p class="ds-deck__stepnote"><code>volatile</code>, derleyicinin bu deyimi taşımasını ya da silmesini engeller.</p></div>
+__asm__ <mark>volatile</mark> (template : outputs : inputs : clobbers);</pre><p class="ds-deck__stepnote"><code>volatile</code>, derleyicinin bu deyimi silmesini engeller; deyimin yeri çevredeki koda göre yine de değişebilir.</p></div>
             <div class="ds-deck__step"><pre class="c46-con c46-anat">__asm__ volatile (<mark>"rdtsc"</mark> : "=a"(low), "=d"(high));
 __asm__ volatile (<mark>template</mark> : outputs : inputs : clobbers);</pre><p class="ds-deck__stepnote">Komutlar: burada zaman damgası sayacını okuyan tek bir <code>rdtsc</code> komutu.</p></div>
             <div class="ds-deck__step"><pre class="c46-con c46-anat">__asm__ volatile ("rdtsc" : <mark>"=a"(low), "=d"(high)</mark>);
@@ -600,7 +600,7 @@ __asm__ volatile (template : outputs : <mark>inputs : clobbers</mark>);</pre><p 
 <pre class="c46-sm c46-gap"><span class="kw">#include</span> &lt;immintrin.h&gt;
 uint64_t t = __rdtsc();                      <span class="cm">/* same instruction */</span>
 
-<span class="kw">int</span> bits = __builtin_popcount(x);            <span class="cm">/* week 25, in one instruction */</span>
+<span class="kw">int</span> bits = __builtin_popcount(x);            <span class="cm">/* week 25; one instruction with -mpopcnt */</span>
 <span class="kw">if</span> (__builtin_add_overflow(a, b, &amp;sum)) { }  <span class="cm">/* week 36's check, correctly */</span></pre>
           <ul class="ds-deck__small c46-gap">
             <li><code>__builtin_add_overflow</code> toplamayı yapar ve taşmayı tanımsız davranışa yol açmadan bildirir; 36. hafta bir bölümü bu soruna ayırmıştı. C23 eşdeğerlerini <code>&lt;stdckdint.h&gt;</code> içinde standartlaştırır.</li>
@@ -617,8 +617,8 @@ uint64_t t = __rdtsc();                      <span class="cm">/* same instructio
             <tbody>
               <tr><td>Genel başlıkta <code>extern "C"</code> olmaması</td><td>C++ çağıranlar tanımsız başvuru alır</td><td>Korumayı eklemek</td></tr>
               <tr><td>Yabancı bir ayırıcının işaretçisini serbest bırakmak</td><td>Özellikle Windows'ta heap bozulması</td><td>Kendi serbest bırakma fonksiyonunu dışa aktarmak</td></tr>
-              <tr><td>ctypes'ta <code>argtypes</code> bildirmemek</td><td>Double değerler sessizce int olarak geçirilir</td><td>Her imzayı bildirmek</td></tr>
-              <tr><td>Geri çağırma nesnesinin toplanmasına izin vermek</td><td>C, serbest bırakılmış belleği çağırır</td><td>Çağrı süresince bir başvuru tutmak</td></tr>
+              <tr><td>ctypes'ta <code>restype</code> bildirmemek</td><td>double sonuç sessizce int olarak okunur</td><td>Her imzayı bildirmek</td></tr>
+              <tr><td>Geri çağırma nesnesinin toplanmasına izin vermek</td><td>C, serbest bırakılmış belleği çağırır</td><td>C çağırabildiği sürece bir başvuru tutmak</td></tr>
               <tr><td>FFI üzerinden değerle yapı geçirmek</td><td>Dolgu birebir kopyalanmalıdır</td><td>Opak tanıtıcılar</td></tr>
               <tr><td>FFI yüzeyinde değişken argümanlı fonksiyonlar</td><td>Çoğu bağlama bunları çağıramaz</td><td>Dizi ve sayı</td></tr>
               <tr><td>Hata kanalı olarak <code>errno</code></td><td>Dil sınırı boyunca okunması zordur</td><td>Açık bir durum dönüşü</td></tr>

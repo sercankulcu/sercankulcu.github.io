@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Week 45 — Packaging and Distributing C Libraries"
 permalink: /files/c/Week_45_Packaging_and_Distributing_Libraries.html
-excerpt: "Designing a stable API, soname and symbol versioning, ABI compatibility rules, installation layouts and pkg-config, header hygiene, and deprecating without breaking."
+excerpt: "Programming with C, Week 45 lecture notes: the public header, API versus ABI, soname and symbol visibility, install layout and pkg-config, deprecation."
 lang: en
 hreflang:
   tr: /files/c/Hafta_45_Kutuphane_Paketleme.html
@@ -242,7 +242,7 @@ URL: https://example.org/intarray
 Libs: -L${libdir} -lintarray
 Cflags: -I${includedir}</code></pre>
 
-  <p>With that file installed, a consumer never hard-codes a path:</p>
+  <p>In the source tree the file is <code>intarray.pc.in</code>, with <code>@prefix@</code>, <code>@libdir@</code>, <code>@includedir@</code> and <code>@VERSION@</code> where the installed file has concrete values; the Makefile below fills them in. With the file installed, a consumer never hard-codes a path:</p>
 
 <pre><code>gcc app.c $(pkg-config --cflags --libs intarray) -o app
 pkg-config --modversion intarray
@@ -369,7 +369,7 @@ make check</code></pre>
 
   <h3>Install into a staging root</h3>
 
-<pre><code>make install DESTDIR=/tmp/stage prefix=/usr
+<pre><code>make clean &amp;&amp; make install DESTDIR=/tmp/stage prefix=/usr
 find /tmp/stage -type f -o -type l | sort</code></pre>
 
 <pre><code>/tmp/stage/usr/include/intarray.h
@@ -383,7 +383,8 @@ find /tmp/stage -type f -o -type l | sort</code></pre>
 
   <h3>Consume it from a separate project</h3>
 
-<pre><code>mkdir -p /tmp/consumer &amp;&amp; cd /tmp/consumer
+<pre><code>make clean &amp;&amp; make install prefix=/tmp/inst     # a private prefix, no root needed
+mkdir -p /tmp/consumer &amp;&amp; cd /tmp/consumer
 cat &gt; app.c &lt;&lt;'EOF'
 #include &lt;intarray.h&gt;
 #include &lt;stdio.h&gt;
@@ -403,10 +404,10 @@ int main(void)
 }
 EOF
 
-export PKG_CONFIG_PATH=/tmp/stage/usr/lib/pkgconfig
+export PKG_CONFIG_PATH=/tmp/inst/lib/pkgconfig
 pkg-config --cflags --libs intarray
 gcc app.c $(pkg-config --cflags --libs intarray) -o app
-LD_LIBRARY_PATH=/tmp/stage/usr/lib ./app
+LD_LIBRARY_PATH=/tmp/inst/lib ./app
 ldd app | grep intarray</code></pre>
 
   <p>The consumer's compile line names no paths. It sees only <code>intarray.h</code> and the five functions; the structure definition is not available to it, which is exactly the freedom the opaque type bought.</p>
@@ -433,8 +434,8 @@ typedef struct IntArray {
     size_t  capacity;
 } IntArray;</code></pre>
 
-<pre><code>make &amp;&amp; make install DESTDIR=/tmp/stage prefix=/usr
-cd /tmp/consumer &amp;&amp; LD_LIBRARY_PATH=/tmp/stage/usr/lib ./app</code></pre>
+<pre>make &amp;&amp; make install prefix=/tmp/inst
+cd /tmp/consumer &amp;&amp; LD_LIBRARY_PATH=/tmp/inst/lib ./app</pre>
 
   <p>The consumer reads <code>count</code> from the offset where <code>generation</code> now lives, and prints nonsense — or crashes. Nothing was recompiled, no warning appeared, and the version number claimed a patch release. Restore the opaque form and the same experiment changes nothing at all, because the consumer never knew the layout.</p>
 

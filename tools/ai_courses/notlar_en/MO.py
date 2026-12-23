@@ -1,8 +1,6 @@
 # -*- coding: utf-8 -*-
 NOT = dict(
-    excerpt=('Guide to AI and Data Courses, Chapter 3 lecture notes: the question, history and core concepts of Machine '
-             'Learning; model, loss and gradient descent, generalization and overfitting, evaluating a classifier; '
-             'worked examples, overlaps and differences with neighboring courses.'),
+    excerpt='Chapter 3 lecture notes, Machine Learning: model, loss and gradient descent, generalization and overfitting, evaluating a classifier, with worked examples.',
     lead=('Rather than writing the rules that recognize spam one by one, we can show an email filter thousands of labeled '
           'messages and let it work out the rule for itself. Machine learning is the course about this second approach: '
           'building a model from examples, training it by minimizing a loss function, and then measuring honestly how well '

@@ -685,7 +685,7 @@ def acilis():
               <li>Her dersin temel sorusu ve kavramları</li><li>Kısa tarihçe ve tipik iş akışı</li>
               <li>Ön koşullar ve komşu dersler</li><li>Örtüşme ve ayrışma tabloları</li><li>Uygulama alanları ve araçlar</li></ul></div>
             <div class="ds-deck__pc ds-deck__pc--con"><h3>Bu derste yok</h3><ul>
-              <li>Ders notu ve kitap</li><li>Kod örnekleri ve ödev</li><li>Formüllerin türetilmesi</li>
+              <li>Ders kitabının yerini tutan metin</li><li>Kod örnekleri ve ödev</li><li>Formüllerin türetilmesi</li>
               <li>Bir dersin bütün konuları</li></ul></div>
           </div>''', '''
           <p>Each of <b>%d courses</b> on AI and data is introduced in one presentation. The aim is not to teach these courses but to <b>map them</b>: what question does each one ask, which tools does it share with others, and where does it part ways?</p>
@@ -694,7 +694,7 @@ def acilis():
               <li>Each course's core question and concepts</li><li>A short history and a typical workflow</li>
               <li>Prerequisites and neighboring courses</li><li>Overlap and difference tables</li><li>Applications and tools</li></ul></div>
             <div class="ds-deck__pc ds-deck__pc--con"><h3>What you will not find</h3><ul>
-              <li>Lecture notes or a textbook</li><li>Code examples or assignments</li><li>Derivations of formulas</li>
+              <li>A replacement for a textbook</li><li>Code examples or assignments</li><li>Derivations of formulas</li>
               <li>The full syllabus of any course</li></ul></div>
           </div>''') % len(D.DERSLER)))
     # ic ice kumeler
@@ -818,8 +818,8 @@ def acilis():
                    '\n          <table class="ds-deck__table ai-tbl"><tr><th>%s</th><th class="num">%s</th><th>%s</th></tr>%s</table>'
                    '\n          <div class="ds-deck__callout">%s</div>' % (
                        T('Ders', 'Course'), T('Bağ', 'Links'), T('Bazı komşuları', 'Some neighbors'), rows, T(
-                           'Makine öğrenmesi ile matematik temeli (doğrusal cebir, olasılık, optimizasyon) haritanın kavşaklarıdır: başka derslerin çoğu bunlardan birine dayanır.',
-                           'Machine learning and the mathematical foundations (linear algebra, probability, optimization) are the hubs of the map: most other courses rest on one of them.'))))
+                           'Makine öğrenmesi ile matematik temeli (doğrusal cebir, olasılık, optimizasyon) haritanın kavşaklarıdır: başka derslerin çoğu bunlardan birine bağlıdır.',
+                           'Machine learning and the mathematical foundations (linear algebra, probability, optimization) are the hubs of the map: most other courses are linked to one of them.'))))
     ksec = T('Kullanım', 'How to Use')
     S.append(slide(T('Nasıl Okunmalı?', 'How to Read It'), ksec, head(ksec, T('Rehber Nasıl Okunmalı?', 'How to Read This Guide')) + T('''
           <div class="ds-deck__grid ds-deck__grid--2 ai-cards">
@@ -888,10 +888,8 @@ def acilis():
                                       {'alt': ['parent field', 'subfield'], 'temel': ['builds on', 'built on by'],
                                        'yontem': ['shares methods', 'shares methods'], 'uygulama': ['applies', 'applied by']})),
                   ensure_ascii=False))
-    excerpt = T('%s dersi Bölüm 1: yapay zekâ ve veriyle ilgili %d dersin haritası; YZ, makine öğrenmesi, sinir ağları ve derin öğrenme '
-                'ilişkisi, altı kısım, dersler arası ilişki türleri, karşılaştırma ölçütleri ve etkileşimli ders haritası.',
-                '%s, Chapter 1 slides: a map of %d courses on AI and data; how AI, machine learning, neural networks and deep learning '
-                'nest, six parts, kinds of relation, comparison criteria and an interactive course map.') % (ders_adi(), len(D.DERSLER))
+    excerpt = T('Bölüm 1 sunumu: yapay zekâ ve veriyle ilgili %d dersin haritası; YZ, makine öğrenmesi ve derin öğrenme ilişkisi, altı kısım ve etkileşimli ders haritası.',
+                'Chapter 1 slides: a map of %d courses on AI and data; how AI, machine learning and deep learning nest, six parts and an interactive course map.') % len(D.DERSLER)
     return page(no, baslik, excerpt, S, extra_css=css, script=script)
 
 
@@ -986,7 +984,7 @@ def cift_cumlesi(a, b, icerik):
         if C:
             for k, cumle in C['ayrisma']:
                 if k == y:
-                    return cumle
+                    return cumle.replace(T('bu ders ', 'this course '), kisa(x) + ' ')
     return None
 
 
@@ -1133,10 +1131,8 @@ def kapanis(icerik):
 })();
 ''' % (json.dumps(data, ensure_ascii=False), json.dumps([ks for _, ks in ilgi], ensure_ascii=False),
        T('Henüz seçim yok.', 'Nothing selected yet.'))
-    excerpt = T('%s dersi Bölüm %d: %d dersin yaklaşım, girdi, çıktı, başarı ölçütü, matematik ve veri ihtiyacına göre karşılaştırması, '
-                'sık karıştırılan ders çiftleri, hangi ders soruları, ilgi alanına göre ders seçimi ve yol haritaları.',
-                '%s, Chapter %d slides: %d courses compared by approach, input, output, success measure, math and data needs; '
-                'often-confused pairs, which-course questions, choosing by interest, and roadmaps.') % (ders_adi(), no, len(D.DERSLER))
+    excerpt = T('Bölüm %d sunumu: %d dersin yaklaşım, girdi, çıktı ve matematik ihtiyacına göre karşılaştırması, sık karıştırılan çiftler, ders seçimi ve yol haritaları.',
+                'Chapter %d slides: %d courses compared by approach, input, output and math needs; often-confused pairs, choosing by interest, and roadmaps.') % (no, len(D.DERSLER))
     return page(no, baslik, excerpt, S, extra_css=css, script=script)
 
 

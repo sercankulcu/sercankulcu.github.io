@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 ICERIK = dict(
-    excerpt=('Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 35: Makine Öğrenmesi Sistemleri ve MLOps dersinin tanıtımı; '
-             'model yaşam döngüsü, sürümleme, dağıtım, izleme, kısa tarihçe, komşu dersler, örtüşme ve ayrışma noktaları.'),
+    excerpt='Bölüm 35 sunumu, Makine Öğrenmesi Sistemleri ve MLOps: model yaşam döngüsü, sürümleme, dağıtım, izleme, tarihçe ve komşu dersler.',
     gundem=['Yaşam döngüsü', 'Sürümleme', 'Dağıtım', 'İzleme ve kayma', 'Otomasyon', 'Komşu dersler'],
     tanim=('MLOps, makine öğrenmesi modellerini üretime taşıyıp orada güvenilir biçimde çalıştırmak için yazılım '
            'mühendisliği ve DevOps alışkanlıklarını MÖ\'ye uygular. Ders veriyi, kodu ve modeli birlikte sürümlemeyi, '
@@ -11,7 +10,7 @@ ICERIK = dict(
         ('2014', 'Docker 1.0 yayımlanır, Kubernetes duyurulur: kapsayıcılar dağıtımın ortak birimi olur.'),
         ('2015', 'Sculley ve ark. MÖ sistemlerindeki gizli teknik borcu gösterir: model kodu sistemin küçük bir parçasıdır.'),
         ('2017', 'Google TFX\'i, Uber Michelangelo\'yu tanıtır; şirket içi MÖ platformları görünür olur.'),
-        ('2018', 'Databricks MLflow\'u açık kaynak olarak duyurur: deney takibi ve model kaydı.'),
+        ('2018', 'Databricks MLflow\'u açık kaynak olarak duyurur: deney takibi ve model paketleme.'),
         ('2021', 'Andrew Ng veri merkezli YZ çağrısını yapar: modelden çok veri kalitesine odaklanmak.'),
     ],
     kavramlar=[

@@ -137,5 +137,5 @@ DEMO = {
   ciz();
 ''',
     'not': ('Derecede Mert gibi çok arkadaşı olanlar öne çıkar, ama gruplar arası köprü Deniz’dir (arasındalık). Haberi köprüden başlatmak '
-            'onu birden çok topluluğa taşır; etkileyici seçimi böyle yapılır.'),
+            'onu birden çok topluluğa taşıyabilir; etkileyici seçmenin bir yolu budur.'),
 }

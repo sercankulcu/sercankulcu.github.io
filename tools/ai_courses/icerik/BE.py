@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 ICERIK = dict(
-    excerpt=('Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 28: Bilgi Erişimi ve Öneri Sistemleri dersinin tanıtımı; '
-             'dizinleme, sıralama, işbirlikçi süzme, değerlendirme, kısa tarihçe, komşu dersler, örtüşme ve ayrışma noktaları.'),
+    excerpt='Bölüm 28 sunumu, Bilgi Erişimi ve Öneri Sistemleri: dizinleme, sıralama, işbirlikçi süzme, değerlendirme, tarihçe ve komşu dersler.',
     gundem=['Dizinleme', 'Sorgu ve sıralama', 'İşbirlikçi süzme', 'Değerlendirme', 'Yoğun vektör araması', 'Komşu dersler'],
     tanim=('Bilgi erişimi, bir sorguya karşılık milyonlarca belge arasından en ilgili olanları bulup <b>sıralayan</b> '
            'sistemleri inceler. Öneri sistemleri aynı işi sorgu olmadan yapar: kullanıcının geçmişinden neyi '
@@ -24,13 +23,13 @@ ICERIK = dict(
         ('Matris ayrıştırma', 'Kullanıcı-ürün tablosunu gizli etkenlere bölmek.'),
         ('Soğuk başlangıç', 'Geçmişi olmayan yeni kullanıcı ya da ürün sorunu.'),
     ],
-    akis=[('Topla', 'tarama,\netkileşim kaydı'), ('Dizinle', 'ters dizin,\nvektör dizini'), ('Aday getir', 'binlerce\nhızlı aday'),
+    akis=[('Topla', 'tarama,\netkileşim kaydı'), ('Dizinle', 'ters dizin,\nvektör dizini'), ('Aday getir', 'yüzlerce\nhızlı aday'),
           ('Sırala', 'öğrenen\nsıralayıcı'), ('Değerlendir', 'NDCG,\nA/B testi')],
     akis_ornek=('<b>Örnek:</b> Bir video platformu izleme kayıtlarını toplar, videoları vektörlerle dizinler, milyonlarca '
                 'videodan birkaç yüz aday getirir, bunları izlenme olasılığına göre sıralar ve yeni sıralayıcıyı A/B '
                 'testiyle eskisiyle karşılaştırır.'),
     onkosul_ek=[
-        ('Veri Yapıları', 'karma tablosu, ağaçlar ve öncelik kuyruğu: dizin ve ilk k sonuç', '/teaching/data-structures/'),
+        ('Veri Yapıları', 'hash tablosu, ağaçlar ve öncelik kuyruğu: dizin ve ilk k sonuç', '/teaching/data-structures/'),
         ('Algoritmalar', 'sıralama, birleştirme ve karmaşıklık: büyük dizinlerde hız', '/teaching/algorithms/'),
     ],
     ayrisma=[
@@ -83,7 +82,7 @@ ICERIK = dict(
                'Surprise ile öneri modeli eğitmek', 'NDCG ve MAP ile sıralama ölçmek'],
     hazirlik=[
         ('İki vektörün kosinüs benzerliğini hesaplayıp yorumlayabiliyor musun?', '@DC'),
-        ('Karma tablosunda aramanın neden sabit zaman aldığını açıklayabiliyor musun?', 'Veri Yapıları dersi: karma tabloları ve ağaçlar'),
+        ('Hash tablosunda aramanın neden sabit zaman aldığını açıklayabiliyor musun?', 'Veri Yapıları dersi: hash tabloları ve ağaçlar'),
         ('Kesinlik ve duyarlılığı bir karışıklık matrisinden hesaplayabiliyor musun?', '@MO'),
         ('Bir metni sözcüklere bölüp sözcük sıklıklarını sayabiliyor musun?', '@NLP'),
     ],

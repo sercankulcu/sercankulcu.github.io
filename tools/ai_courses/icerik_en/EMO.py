@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 ICERIK = dict(
-    excerpt=('Guide to AI and Data Courses, Chapter 10 slides: Evolutionary and Metaheuristic Optimization — genetic '
-             'algorithms, annealing, swarm intelligence, multi-objective search and neighboring courses.'),
+    excerpt='Chapter 10 slides, Evolutionary and Metaheuristic Optimization: genetic algorithms, annealing, swarm intelligence, multi-objective search and neighboring courses.',
     gundem=['Population and fitness', 'Genetic algorithms', 'Local search', 'Swarm intelligence', 'Multi-objective search', 'Neighboring courses'],
     tanim=('Evolutionary and metaheuristic optimization searches for a good solution to problems without derivatives or '
            'with huge search spaces through a loop of <b>trying, selecting and varying</b>. Inspired by processes such as '

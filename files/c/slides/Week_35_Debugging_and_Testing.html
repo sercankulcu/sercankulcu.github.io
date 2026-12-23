@@ -307,7 +307,8 @@ scan-build make                              <span class="cm"># clang, whole pro
         <section class="ds-deck__slide" data-title="Coverage" data-section="Unit Tests">
           <p class="ds-deck__kicker">Unit Tests</p>
           <h2>Coverage: Which Lines Ran?</h2>
-<pre>gcc --coverage -O0 -o tests tests.c lib.c
+<pre>gcc --coverage -O0 -c tests.c lib.c
+gcc --coverage -o tests tests.o lib.o
 ./tests
 gcov lib.c
 <span class="cm"># or, readable:</span>
@@ -327,7 +328,7 @@ genhtml cov.info --output-directory report</pre>
           <div class="c35-fig"><svg class="ds-svg" viewBox="0 0 680 200" role="img" aria-label="Reducing a failing input by halving: the half that still fails is kept, the other dropped; about 22 halvings take 50 MB to eleven bytes" style="max-width:660px"><text class="lbl" x="80" y="31" text-anchor="end">50 MB</text><rect class="c35-badbox" x="90" y="10" width="480" height="30" rx="5"/><text class="c35-badtxt" x="580" y="31" text-anchor="start">✗</text><text class="lbl" x="80" y="73" text-anchor="end">25 MB</text><rect class="box-empty" x="90" y="52" width="236.0" height="30" rx="5"/><text class="c35-goodtxt" x="210" y="72" text-anchor="middle">passes: drop</text><rect class="c35-badbox" x="330.0" y="52" width="240.0" height="30" rx="5"/><text class="c35-badtxt" x="450" y="72" text-anchor="middle">fails: keep</text><text class="lbl" x="80" y="115" text-anchor="end">12.5 MB</text><rect class="c35-badbox" x="330.0" y="94" width="116.0" height="30" rx="5"/><text class="c35-badtxt" x="390" y="114" text-anchor="middle">fails: keep</text><rect class="box-empty" x="450.0" y="94" width="120.0" height="30" rx="5"/><text class="c35-goodtxt" x="510" y="114" text-anchor="middle">passes: drop</text><text class="lbl" x="330" y="146" text-anchor="middle">… about 22 halvings …</text><text class="lbl" x="80" y="181" text-anchor="end">11 bytes</text><rect class="c35-badbox" x="330.0" y="160" width="8" height="30" rx="2"/><text class="c35-badtxt" x="348" y="181" text-anchor="start">✗</text></svg></div>
           <ol class="ds-deck__small">
             <li>Confirm it <strong>reproduces reliably</strong>. An intermittent failure is usually uninitialized memory or a race; fix that first.</li>
-            <li><strong>Halve</strong> the input. Still fails? Keep the failing half; otherwise keep the other.</li>
+            <li><strong>Halve</strong> the input and test each half. Keep a half that still fails; if neither fails alone, remove smaller pieces instead.</li>
             <li>Repeat until removing anything makes it pass. Remove options and features the same way.</li>
           </ol>
           <p class="ds-deck__foot"><code>creduce</code> and <code>halfempty</code> automate this, given a script that reports whether the input still fails. Week 48's fuzzer produces such inputs by the thousand.</p>
@@ -359,7 +360,7 @@ jobs:
         run: make clean &amp;&amp; make CFLAGS="-std=c17 -Wall -Wextra <mark>-Werror</mark> -O2"
       - name: sanitizers
         run: make clean &amp;&amp; make test CFLAGS="-std=c17 -Wall -Wextra -g -O1
-             -fsanitize=address,undefined"
+             -fsanitize=address,undefined -fno-sanitize-recover=undefined"
       - name: valgrind
         run: |
           sudo apt-get install -y valgrind
@@ -601,7 +602,7 @@ $4 = <span class="c35-e">20</span></pre><p class="ds-deck__stepnote">An entry wa
           </div>
           <div class="ds-deck__grid ds-deck__grid--2 c35-gap">
             <div class="ds-deck__card c35-c"><strong>Coverage on the example</strong><code>gcc --coverage -O0</code>, run, <code>gcov tests.c</code>. The allocation-failure branches in <code>map_put</code> are never reached: <code>malloc</code> does not fail on demand. Reaching them needs a failure-injecting allocator.</div>
-            <div class="ds-deck__card c35-c"><strong>The analyzer on the example</strong><code>gcc -fanalyzer -Wall -Wextra -c tests.c -o /dev/null</code> is quiet. Delete <code>free(e-&gt;key)</code> in <code>map_destroy</code> and it reports the leak, with its path, before the program has run once.</div>
+            <div class="ds-deck__card c35-c"><strong>The analyzer on the example</strong><code>gcc -fanalyzer -Wall -Wextra -c tests.c -o /dev/null</code> reports paths on which map_create returns NULL and the test still uses m: the checks print a failure but do not stop. Delete <code>free(e-&gt;key)</code> in <code>map_destroy</code> and it can also report the leak, with its path, before the program has run once.</div>
           </div>
         </section>
 
@@ -717,7 +718,7 @@ $4 = <span class="c35-e">20</span></pre><p class="ds-deck__stepnote">An entry wa
               <li>Optimization removes variables, merges and reorders lines, and inlines functions, so the debugger reports "optimized out" and the execution point jumps. At <code>-O0</code> the machine code follows the source line by line.</li>
               <li>Coverage records which lines ran, not whether anything was checked. A suite that calls every function and asserts nothing reaches full coverage.</li>
               <li>The exit status is the only thing <code>make</code>, a shell script, or CI can see. A suite that prints "FAIL" and exits 0 blocks nothing.</li>
-              <li>About 22: 50 000 000 / 2<sup>22</sup> ≈ 12. Each halving is one run of the program.</li>
+              <li>About 22: 50 000 000 / 2<sup>22</sup> ≈ 12. Each halving takes one or two runs of the program, if one half always fails on its own.</li>
             </ol>
           </details>
         </section>

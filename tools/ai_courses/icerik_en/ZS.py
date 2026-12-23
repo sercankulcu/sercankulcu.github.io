@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 ICERIK = dict(
-    excerpt=('Guide to AI and Data Courses, Chapter 29 slides: Time Series Analysis and Forecasting — trend, seasonality, '
-             'stationarity, ARIMA, deep forecasting, history and neighboring courses.'),
+    excerpt='Chapter 29 slides, Time Series Analysis and Forecasting: trend, seasonality, stationarity, ARIMA, deep forecasting, history and neighboring courses.',
     gundem=['Trend and season', 'Stationarity', 'ARIMA and smoothing', 'Deep forecasting', 'Evaluation', 'Neighboring courses'],
     tanim=('Time series analysis studies measurements whose order matters: yesterday\'s value affects today\'s. The course '
            'teaches how to split a series into trend, seasonality and noise, how to model <b>autocorrelation</b>, and how '

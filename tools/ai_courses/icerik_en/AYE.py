@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 ICERIK = dict(
-    excerpt=('Guide to AI and Data Courses, Chapter 15 slides: Explainable AI and AI Ethics — model explanation, '
-             'fairness, accountability, regulation, history and neighboring courses.'),
+    excerpt='Chapter 15 slides, Explainable AI and AI Ethics: model explanation, fairness, accountability, regulation, history and neighboring courses.',
     gundem=['Why explain?', 'Explanation methods', 'Bias and fairness', 'Accountability', 'Regulation', 'Neighboring courses'],
     tanim=('This course studies how to <b>explain</b> an AI system\'s decisions in a way people can understand, and how '
            'to make the system fair, reliable and accountable. The technical question is "why did the model decide '
@@ -47,7 +46,7 @@ ICERIK = dict(
         ('Hiring', 'Gender and age bias in résumé screening.'),
         ('Justice and public sector', 'Auditing whether risk scores are fair.'),
         ('Face recognition', 'Measuring error gaps between groups.'),
-        ('Regulatory compliance', 'Documentation for the EU AI Act and KVKK.'),
+        ('Regulatory compliance', 'Documentation for the EU AI Act and Türkiye\'s KVKK.'),
     ],
     araclar=['SHAP', 'LIME', 'Captum', 'InterpretML', 'Fairlearn', 'AI Fairness 360', 'What-If Tool'],
     veriler=['COMPAS (ProPublica)', 'Adult (income)', 'German Credit', 'CelebA', 'Pilot Parliaments Benchmark'],
@@ -81,7 +80,7 @@ ICERIK = dict(
         'Bias mitigation: pre-, in- and post-processing',
         'Privacy: anonymization and differential privacy',
         'Accountability: model cards, datasheets, audits',
-        'Regulation: GDPR, KVKK and the EU AI Act',
+        'Regulation: GDPR, Türkiye\'s KVKK, the EU AI Act',
     ],
     beceriler=['explaining models with SHAP and LIME', 'measuring group fairness with Fairlearn',
                'generating counterfactual explanations', 'writing a model card', 'assessing the risks of a system'],

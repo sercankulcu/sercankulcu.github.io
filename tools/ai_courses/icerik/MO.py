@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 ICERIK = dict(
-    excerpt=('Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 3: Makine Öğrenmesi dersinin tanıtımı; denetimli ve denetimsiz '
-             'öğrenme, model ve kayıp, genelleme, değerlendirme, kısa tarihçe, komşu dersler, örtüşme ve ayrışma noktaları.'),
+    excerpt='Bölüm 3 sunumu, Makine Öğrenmesi: denetimli ve denetimsiz öğrenme, model ve kayıp, genelleme, değerlendirme, tarihçe ve komşu dersler.',
     gundem=['Öğrenme türleri', 'Model ve kayıp', 'Genelleme', 'Değerlendirme', 'Temel algoritmalar', 'Komşu dersler'],
     tanim=('Makine öğrenmesi, açıkça programlanmadan <b>örneklerden öğrenen</b> ve öğrendiğini yeni örneklere genelleyen '
            'algoritmaları inceler. Mitchell\'in tanımıyla bir program, T görevindeki P ile ölçülen başarımı E deneyimiyle '

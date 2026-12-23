@@ -1,8 +1,6 @@
 # -*- coding: utf-8 -*-
 NOT = dict(
-    excerpt=('Guide to AI and Data Courses, Chapter 24 lecture notes: the question and core concepts of Biometric '
-             'Systems; verification, thresholds and error rates, template matching, scale in identification and score '
-             'fusion, with worked examples and a look at how the course overlaps with and differs from its neighbors.'),
+    excerpt='Chapter 24 lecture notes, Biometric Systems: verification, thresholds and error rates, template matching, scale in identification and score fusion.',
     lead=('When you unlock your phone with your face, the device decides in an instant whether you are the owner. Now and '
           'then it fails to recognize you and you have to try again; very rarely it might mistake a stranger for you. '
           'These two errors are two sides of the same threshold: push one down and the other goes up. The Biometric '
@@ -199,7 +197,7 @@ NOT = dict(
         ('A company keeps all its employees\' fingerprint templates on one server. If the server is breached, how is '
          'that different from a password leak, and what can be done about it?',
          'A fingerprint cannot be changed, so a leaked template puts its owner at risk for life. Templates should be '
-         'stored encrypted, kept on the user\'s device where possible, or protected with cancelable biometrics, which '
+         'stored encrypted, kept on the user\'s device where possible, or protected with cancellable biometrics, which '
          'transform the template irreversibly and switch to a new transform after a leak.'),
     ],
     ileri=[

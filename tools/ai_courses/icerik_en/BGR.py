@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 ICERIK = dict(
-    excerpt=('Guide to AI and Data Courses, Chapter 22 slides: Computer Graphics — transformations, the graphics '
-             'pipeline, lighting, ray tracing, history, neighboring courses and overlaps.'),
+    excerpt='Chapter 22 slides, Computer Graphics: transformations, the graphics pipeline, lighting, ray tracing, history and neighboring courses.',
     gundem=['Transformations', 'Graphics pipeline', 'Lighting', 'Ray tracing', 'Animation', 'Neighboring courses'],
     tanim=('Computer graphics studies how to <b>render an image</b> from a scene described by geometry, materials, '
            'lights and a camera. It is the inverse of computer vision: vision recovers the scene from an image, '
@@ -53,7 +52,7 @@ ICERIK = dict(
     araclar_not='A graphics course gives a <b>scene</b> instead of a dataset: once geometry, materials, lights and camera are known, the image is computed.',
     yanilgilar=[
         ('Computer graphics is just making games.', 'Film, architecture, medicine, simulation and scientific visualization are graphics too.'),
-        ('Ray tracing is a new invention.', 'The method dates from 1980; what is new is hardware that runs it in real time.'),
+        ('Ray tracing is a new invention.', 'The idea dates from 1968, its recursive form from 1980; what is new is hardware that runs it in real time.'),
         ('Graphics and computer vision are the same.', 'Each is the inverse of the other; they share the camera model but go opposite ways.'),
         ('More triangles are enough for realism.', 'Light, shadow and material often matter more than geometric detail.'),
     ],

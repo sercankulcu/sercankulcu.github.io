@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 ICERIK = dict(
-    excerpt=('Guide to AI and Data Courses, Chapter 7 slides: Reinforcement Learning — agent and environment, Markov '
-             'decision processes, value and policy, exploration, deep RL and neighboring courses.'),
+    excerpt='Chapter 7 slides, Reinforcement Learning: agent and environment, Markov decision processes, value and policy, exploration, deep RL and neighboring courses.',
     gundem=['Agent and environment', 'Markov decision process', 'Value functions', 'Exploration vs. exploitation', 'Deep RL', 'Neighboring courses'],
     tanim=('Reinforcement learning studies how an agent, interacting with its environment and guided only by a <b>reward '
            'signal</b>, learns by trial and error the behavior that maximizes total reward in the long run. The right '

@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 ICERIK = dict(
-    excerpt=('Guide to AI and Data Courses, Chapter 17 slides: Image Processing — pixel operations, filters, edge detection, '
-             'segmentation, compression, how it differs from computer vision.'),
+    excerpt='Chapter 17 slides, Image Processing: pixel operations, filters, edge detection, segmentation, compression, how it differs from computer vision.',
     gundem=['What is an image?', 'Enhancement', 'Filters and convolution', 'Edges and segmentation', 'Compression', 'Related courses'],
     tanim=('Image processing studies methods that take an image and turn it into <b>a new image</b> or into regions: '
            'reducing noise, boosting contrast, finding edges and object boundaries. Both input and output are images; '
@@ -10,7 +9,7 @@ ICERIK = dict(
         ('1920s', 'The Bartlane system sends digitally coded newspaper photos across the Atlantic by cable.'),
         ('1957', 'Russell Kirsch makes the first digitally scanned photo: a 176×176-pixel image of his infant son.'),
         ('1964', 'JPL corrects Ranger 7\'s lunar images by computer; digital image processing is born.'),
-        ('1979', 'Otsu publishes his method for picking a threshold from the histogram; still the most widely used thresholding method.'),
+        ('1979', 'Otsu publishes his method for picking a threshold from the histogram; still one of the most widely used thresholding methods.'),
         ('1986', 'The Canny edge detector appears: noise-robust, thin and continuous edges.'),
         ('1992', 'The JPEG standard is adopted; DCT-based lossy compression becomes the common language of photos.'),
     ],

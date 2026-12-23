@@ -139,6 +139,28 @@
     if (!btn.getAttribute("aria-label")) btn.setAttribute("aria-label", isEn(btn) ? "About this simulator" : "Açıklama ve kurallar");
     /* dialog sahnenin dışında, belgenin kökünde dursun: ölçeklenmesin */
     document.body.appendChild(dlg);
+    /* sekmeli açıklama: .agt-oyun__tabs içindeki role="tab" düğmeleri; tıklama ve ok tuşları */
+    var tabs = Array.prototype.slice.call(dlg.querySelectorAll('.agt-oyun__tabs [role="tab"]'));
+    var pick = function (tab) {
+      tabs.forEach(function (o) {
+        var on = o === tab;
+        o.setAttribute("aria-selected", on ? "true" : "false");
+        o.tabIndex = on ? 0 : -1;
+        document.getElementById(o.getAttribute("aria-controls")).hidden = !on;
+      });
+      dlg.scrollTop = 0;
+    };
+    tabs.forEach(function (tab, i) {
+      tab.addEventListener("click", function () { pick(tab); });
+      tab.addEventListener("keydown", function (e) {
+        var step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+        if (!step) return;
+        e.preventDefault();
+        var next = tabs[(i + step + tabs.length) % tabs.length];
+        pick(next);
+        next.focus();
+      });
+    });
     btn.addEventListener("click", function () {
       if (typeof dlg.showModal === "function") dlg.showModal(); else dlg.setAttribute("open", "");
     });

@@ -1,8 +1,6 @@
 # -*- coding: utf-8 -*-
 NOT = dict(
-    excerpt=('Guide to AI and Data Courses, Chapter 23 lecture note: the question and core ideas of Robotics and Robot '
-             'Vision; kinematics, feedback control and Kalman-filter localization; worked examples, overlaps and '
-             'differences with neighboring courses.'),
+    excerpt='Chapter 23 lecture notes, Robotics and Robot Vision: kinematics, feedback control and Kalman-filter localization, with worked examples.',
     lead=('Suppose we ask a warehouse robot to take a box off a shelf and put it on a bench. It is easy to say where the '
           'tip of the arm should go, but the motors are driven by joint angles, not by tip positions. On top of that, the '
           'wheels slip, the sensors are noisy, and the robot is not even sure where it is. Robotics deals with these three '
@@ -115,7 +113,7 @@ NOT = dict(
              '<li><strong>K<sub>p</sub> = 2.5.</strong> The factor is −1.5, and the position runs '
              '<span class="m">25, −12.5, 43.75, −40.63, …</span>; the swings keep growing and the system is unstable.</li></ol>'
              '<p>The error shrinks whenever the factor has absolute value below 1, so in this model '
-             '<span class="m">K<sub>p</sub> &lt; 2</span> is the stability limit. A larger gain makes the response faster, '
+             '<span class="m">0 &lt; K<sub>p</sub> &lt; 2</span> is the condition for stability. A larger gain makes the response faster, '
              'but beyond a certain point it destroys stability.</p>'),
             'A real robot also has to contend with steady disturbances such as a slope, friction or a load. Proportional '
             'control alone then falls just short of the goal, because it can only produce a command while the error is '
@@ -165,7 +163,7 @@ NOT = dict(
              '<span class="m">σ² = 0.8 + 1 = 1.8</span>. The uncertainty has grown.</li>'
              '<li><strong>Second update.</strong> <span class="m">K = 1.8 / 2.8 ≈ 0.643</span>; '
              '<span class="m">μ = 13.6 + 0.643 · (14 − 13.6) ≈ 13.86</span>; <span class="m">σ² = (1 − 0.643) · 1.8 ≈ 0.64</span>.</li></ol>'
-             '<p>Every update shrinks the uncertainty (4 → 0.8 → 0.64) and every motion enlarges it (0.8 → 1.8). The gain '
+             '<p>Every update shrinks the uncertainty (4 → 0.8 and 1.8 → 0.64) and every motion enlarges it (0.8 → 1.8). The gain '
              'determines how far to trust the measurement; in the first step the estimate was quite uncertain, so the '
              'measurement received a weight of <span class="m">0.8</span>. The resulting mean lies between the measurement '
              'and the prediction, closer to whichever is more reliable.</p>'),

@@ -1,9 +1,6 @@
 # -*- coding: utf-8 -*-
 NOT = dict(
-    excerpt=('Guide to AI and Data Courses, Chapter 28 lecture notes: the question, history and core concepts of '
-             'Information Retrieval and Recommender Systems; the inverted index and scoring, evaluating rankings, and '
-             'collaborative filtering and matrix factorization, with worked examples and the overlaps and differences with '
-             'neighboring courses.'),
+    excerpt='Chapter 28 lecture notes, Information Retrieval and Recommender Systems: the inverted index and scoring, evaluating rankings.',
     lead=('Type two words into a search box and the answer comes back in milliseconds, even though millions of documents lie '
           'behind it and reading them one by one would be out of the question. A video platform, meanwhile, suggests what '
           'to watch next without our typing anything at all. Both systems produce a ranked list, and the hard part is '
@@ -45,8 +42,8 @@ NOT = dict(
             'need to be consulted.',
             ('tanim', 'Boolean query and list intersection', '<p>For the query "A <em>and</em> B", the two postings lists '
              'are walked through together. Whichever pointer is at the smaller document number moves forward, and when the '
-             'numbers match, that document goes into the result. The number of steps equals the combined length of the two '
-             'lists, regardless of how many documents the collection holds.</p>'),
+             'numbers match, that document goes into the result. The number of steps is at most the combined length of the two '
+             'lists; the rest of the collection is never scanned.</p>'),
             ('ornek', 'An index of four documents', '<p>Take four short documents: '
              '<span class="m">D1</span> = "cat drinks milk, loves milk"; <span class="m">D2</span> = "dog eats bone"; '
              '<span class="m">D3</span> = "cat plays with dog"; <span class="m">D4</span> = "cat likes milk and fish". '
@@ -103,11 +100,11 @@ NOT = dict(
              'P@4 = 3/4. <span class="m">AP = (1 + 0.667 + 0.75) / 4 ≈ 0.604</span>. The divisor is 4, not 3, because the '
              'relevant document that was never retrieved pulls the score down.</li>'
              '<li><strong>NDCG@5.</strong> Suppose the graded judgments (3 for highly relevant, 0 for irrelevant) are '
-             '<span class="m">3, 2, 3, 0, 1</span> in order. Then '
-             '<span class="m">DCG = 3/1 + 2/1.585 + 3/2 + 0/2.322 + 1/2.585 ≈ 3 + 1.262 + 1.5 + 0 + 0.387 ≈ 6.15</span>. '
+             '<span class="m">3, 0, 2, 3, 0</span> in order, and the relevant document that was not retrieved has grade 1. Then '
+             '<span class="m">DCG = 3/1 + 0/1.585 + 2/2 + 3/2.322 + 0/2.585 ≈ 3 + 0 + 1 + 1.292 + 0 ≈ 5.29</span>. '
              'The ideal order is <span class="m">3, 3, 2, 1, 0</span>, giving '
              '<span class="m">3 + 1.893 + 1 + 0.431 + 0 ≈ 6.32</span>, so '
-             '<span class="m">NDCG ≈ 6.15 / 6.32 ≈ 0.97</span>.</li></ol>'
+             '<span class="m">NDCG ≈ 5.29 / 6.32 ≈ 0.84</span>.</li></ol>'
              '<p>(The judgments in the last step are illustrative; the logarithm is base 2 and the gain is the grade itself. '
              'Some sources define the gain as <span class="m">2<sup>g</sup> − 1</span> instead.)</p>'),
             'A metric computed on a single query is noisy, so values are averaged over tens or hundreds of queries; the mean '

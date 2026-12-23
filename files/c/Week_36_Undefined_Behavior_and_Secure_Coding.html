@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Week 36 — Undefined Behavior and Secure Coding"
 permalink: /files/c/Week_36_Undefined_Behavior_and_Secure_Coding.html
-excerpt: "What undefined behavior is and how optimizers exploit it, strict aliasing and restrict, the difference from implementation-defined behavior, and the vulnerability classes that follow."
+excerpt: "Programming with C, Week 36 lecture notes: undefined behavior, checks the optimizer deletes, strict aliasing and restrict, buffer overflows."
 lang: en
 hreflang:
   tr: /files/c/Hafta_36_Tanimsiz_Davranis_ve_Guvenli_Kodlama.html
@@ -72,7 +72,7 @@ course:
     </tbody>
   </table>
 
-  <p>The first two are survivable: you can write portable code by not depending on unspecified choices, and you can look up implementation-defined ones. The third is different in kind. The standard imposes no requirement on a program that exhibits it — not on the operation, not on the surrounding code, not on anything that happened before.</p>
+  <p>The first two are survivable: you can write portable code by not depending on unspecified choices, and you can look up implementation-defined ones. The third is different in kind. The standard imposes no requirement on a program that exhibits it — not on the operation, not on the surrounding code, not on anything the program does afterwards.</p>
 
   <p>The practical consequence is the part people miss. Undefined behavior does not mean "you get a wrong value here". It means <strong>the compiler may assume it does not occur, and optimize the whole function on that assumption</strong>.</p>
 </section>
@@ -139,7 +139,7 @@ int sum = a + b;                 /* now provably safe */</code></pre>
 <section>
   <h2><span class="c-wk-num">4</span>Strict aliasing</h2>
 
-  <p>The <em>strict aliasing rule</em> says an object may only be accessed through an lvalue of a compatible type — with <code>char</code> as the universal exception. The compiler relies on it to know that a write through an <code>int *</code> cannot disturb a <code>float</code>, which allows it to keep values in registers across the store.</p>
+  <p>The <em>strict aliasing rule</em> says an object may only be accessed through an lvalue of a compatible type, of its signed or unsigned counterpart, or of a character type. The compiler relies on it to know that a write through an <code>int *</code> cannot disturb a <code>float</code>, which allows it to keep values in registers across the store.</p>
 
 <pre><code>/* Violation: reading a float's bytes through an int pointer */
 float f = 1.0f;
@@ -161,7 +161,7 @@ int bits = u.bits;</code></pre>
 
   <h3><code>restrict</code></h3>
 
-  <p><code>restrict</code> is a promise in the other direction: <em>within this scope, the object reached through this pointer is reached through no other</em>.</p>
+  <p><code>restrict</code> is a promise in the other direction: within this scope, if the object reached through this pointer is modified, it is reached through no other.</p>
 
 <pre><code>void add_arrays(int *restrict dst, const int *restrict a,
                 const int *restrict b, size_t n)
@@ -171,7 +171,7 @@ int bits = u.bits;</code></pre>
     }
 }</code></pre>
 
-  <p>Without it the compiler must assume <code>dst</code> might overlap <code>a</code>, so each store could change a later load — and it must reload on every iteration and cannot vectorize. With it, the loop can be vectorized.</p>
+  <p>Without it the compiler must assume <code>dst</code> might overlap <code>a</code>, so each store could change a later load — and it must reload on every iteration, or add a run-time overlap check before it can vectorize. With it, the loop can be vectorized.</p>
 
   <p>The promise is unchecked. Pass overlapping pointers and the behavior is undefined, with no diagnostic. This is exactly the distinction between <code>memcpy</code> (whose parameters are <code>restrict</code>) and <code>memmove</code> (whose are not), which week 14 introduced from the other side.</p>
 </section>
@@ -410,7 +410,7 @@ diff out0.txt out2.txt</code></pre>
 <pre><code>ub.c:12:15: runtime error: signed integer overflow: 2147483647 + 1
             cannot be represented in type 'int'</code></pre>
 
-  <p>File, line, operation, and values. UBSan is the only practical way to find this class of bug, because nothing else reports it — the program does not crash, it just becomes wrong.</p>
+  <p>File, line, operation, and values. UBSan is the most practical way to find this class of bug, because an ordinary build reports nothing — the program does not crash, it just becomes wrong.</p>
 
   <h3>See <code>memcpy</code> cost nothing</h3>
 
@@ -425,7 +425,7 @@ sed -n '/bits_violating:/,/ret/p' ub.s</code></pre>
 <pre><code>ub.c:86:5: warning: format not a string literal and no format
             arguments [-Wformat-security]</code></pre>
 
-  <p><code>-Wformat-security</code> is not in <code>-Wall</code> or <code>-Wextra</code>. Add it to the warning profile from week 29 — it catches a vulnerability class for one flag.</p>
+  <p>In GCC, <code>-Wformat-security</code> is not in <code>-Wall</code> or <code>-Wextra</code> (Clang enables it by default). Add it to the warning profile from week 29 — it catches a vulnerability class for one flag.</p>
 
   <h3>Confirm the allocation wrap</h3>
 
@@ -454,7 +454,7 @@ sed -n '/bits_violating:/,/ret/p' ub.s</code></pre>
 
   <details>
     <summary>What is the difference between undefined and implementation-defined behavior?</summary>
-    <p>Implementation-defined behavior has exactly one outcome, chosen by the implementation and documented — whether <code>char</code> is signed, for instance. You can look it up and rely on it for that platform. Undefined behavior carries no requirements at all: not on the operation, not on surrounding code, not on anything that already happened. The compiler may assume it never occurs.</p>
+    <p>Implementation-defined behavior has exactly one outcome, chosen by the implementation and documented — whether <code>char</code> is signed, for instance. You can look it up and rely on it for that platform. Undefined behavior carries no requirements at all: not on the operation, not on surrounding code, not on anything the program does afterwards. The compiler may assume it never occurs.</p>
   </details>
 
   <details>
@@ -464,12 +464,12 @@ sed -n '/bits_violating:/,/ret/p' ub.s</code></pre>
 
   <details>
     <summary>Why is <code>*(int *)&amp;some_float</code> wrong even though it works?</summary>
-    <p>It violates strict aliasing: an object may only be accessed through a compatible type, with <code>char</code> as the exception. The compiler uses that rule to assume an <code>int</code> store cannot affect a <code>float</code>, and may reorder loads and stores accordingly. Use <code>memcpy</code>, which is correct and compiles to the same instruction, or a union, which C explicitly permits.</p>
+    <p>It violates strict aliasing: an object may only be accessed through a compatible type, its signed or unsigned counterpart, or a character type. The compiler uses that rule to assume an <code>int</code> store cannot affect a <code>float</code>, and may reorder loads and stores accordingly. Use <code>memcpy</code>, which is correct and compiles to the same instruction, or a union, which C explicitly permits.</p>
   </details>
 
   <details>
     <summary>What does <code>restrict</code> promise, and who checks it?</summary>
-    <p>That within the scope, the object accessed through that pointer is not accessed through any other pointer — which lets the compiler keep values in registers and vectorize loops. Nobody checks it. Passing overlapping pointers is undefined behavior with no diagnostic, which is precisely the difference between <code>memcpy</code> and <code>memmove</code>.</p>
+    <p>That within the scope, if the object accessed through that pointer is modified, it is not accessed through any other pointer — which lets the compiler keep values in registers and vectorize loops. Nobody checks it. Passing overlapping pointers is undefined behavior with no diagnostic, which is precisely the difference between <code>memcpy</code> and <code>memmove</code>.</p>
   </details>
 
   <details>

@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Hafta 55 — Gömülü Sistemlerde Hata Ayıklama ve Test"
 permalink: /files/c/Hafta_55_Gomulu_Hata_Ayiklama.html
-excerpt: "Gömülü sistemlerde konsol, sanitizer ve kullanışlı bir printf yoktur. Hata da bazen ancak soğuk bir ortamda, saatlerce çalıştıktan sonra ortaya çıkar. Bu yüzden hata ayıklama başlı başına bir mühendislik alanıdır ve büyük kısmı, ürün yazılımını (firmware) cihazın dışında sınanabilir hâle…"
+excerpt: "C ile Programlama dersi Hafta 55 ders notu: gdb sunucusuyla yonga üstü hata ayıklama, zamanlamayı bozmayan izleme, donanım soyutlama katmanı."
 lang: tr
 hreflang:
   tr: /files/c/Hafta_55_Gomulu_Hata_Ayiklama.html
@@ -92,7 +92,7 @@ openocd -f interface/stlink.cfg -f target/stm32f4x.cfg</code></pre>
 <pre><code>gdb-multiarch firmware.elf
 (gdb) target remote :1234        # or :3333 for OpenOCD
 (gdb) load                       # program the flash (hardware only)
-(gdb) monitor reset halt
+(gdb) monitor reset halt         # OpenOCD only
 (gdb) break main
 (gdb) continue</code></pre>
 
@@ -112,14 +112,14 @@ openocd -f interface/stlink.cfg -f target/stm32f4x.cfg</code></pre>
 <section>
   <h2><span class="c-wk-num">3</span>İzleme</h2>
 
-  <p>Her izleme yöntemi ölçtüğü şeyi biraz etkiler; önemli olan bu etkinin ne kadar olduğudur.</p>
+  <p>Her izleme yöntemi ölçtüğü şeyi biraz etkiler; önemli olan bu etkinin ne kadar olduğudur. Aşağıdaki süreler yaklaşık 200 MHz'lik bir çekirdek içindir; 12,5 MHz'de tek bir çevrim bile 80 ns sürer.</p>
 
   <table>
     <thead><tr><th>Yöntem</th><th>Olay başına maliyet</th><th>Gereksinim</th></tr></thead>
     <tbody>
       <tr><td>UART <code>printf</code></td><td>~1 ms — zamanlamayı bozar</td><td>Bir UART</td></tr>
       <tr><td>Semihosting</td><td>~1 ms ve çekirdeği durdurur</td><td>Bağlı bir hata ayıklayıcı</td></tr>
-      <tr><td>RAM izleme tamponu</td><td><strong>~100 ns</strong></td><td>Birkaç yüz bayt</td></tr>
+      <tr><td>RAM izleme tamponu</td><td><strong>~100 ns</strong></td><td>256 olay için yaklaşık 2 KB RAM</td></tr>
       <tr><td>ITM / SWO</td><td>~10 ns</td><td>Cortex-M3+ ve yetenekli bir prob</td></tr>
       <tr><td>Değeri değiştirilen bir GPIO pini</td><td>~5 ns</td><td>Bir pin ve bir osiloskop</td></tr>
     </tbody>
@@ -135,12 +135,12 @@ static volatile uint8_t trace_index;
 static inline void trace_log(uint16_t id, uint16_t value)
 {
     uint8_t i = trace_index++;              /* wraps at 256 naturally */
-    trace[i].tick  = SYST_CVR;              /* cycle-resolution timer */
+    trace[i].tick  = DWT_CYCCNT;    /* free-running cycle counter */
     trace[i].id    = id;
     trace[i].value = value;
 }</code></pre>
 
-  <p>Tamponun içeriği GDB'de <code>print trace</code> ile görülebilir ya da istendiğinde UART'tan dökülebilir. Değeri değiştirilen bir GPIO pini daha da ucuzdur ve osiloskop ya da mantık analizörüyle kesme gecikmesini doğrudan ölçmeyi sağlar: pin ISR girişinde kurulur, çıkışta silinir ve darbe genişliği okunur.</p>
+  <p><code>DWT_CYCCNT</code>, çekirdeğin <code>0xE0001004</code> adresindeki çevrim sayacıdır. Başlangıçta <code>DEMCR</code>'nin <code>TRCENA</code> ve <code>DWT_CTRL</code>'nin <code>CYCCNTENA</code> bitleriyle bir kez açılır; QEMU onu modellemez. <code>SYST_CVR</code> burada işe yaramaz, çünkü her tikte yeniden yüklenir. Tamponun içeriği GDB'de <code>print trace</code> ile görülebilir ya da istendiğinde UART'tan dökülebilir. Değeri değiştirilen bir GPIO pini daha da ucuzdur ve osiloskop ya da mantık analizörüyle kesme sürelerini doğrudan ölçmeyi sağlar. Pin ISR girişinde kurulur, çıkışta silinir: istekten yükselen kenara kadar geçen süre gecikmedir, darbenin genişliği ise ISR'de geçen süredir.</p>
 </section>
 
 <section>
@@ -298,7 +298,7 @@ static void dev_write(void *ctx, uint8_t byte)
    down and reloads, so now - last would be meaningless across a reload. */
 static volatile uint32_t tick_count;
 
-void SysTick_Handler(void) { tick_count++; }
+void systick_handler(void) { tick_count++; }
 
 static uint32_t dev_ticks(void *ctx) { (void)ctx; return tick_count; }
 
@@ -518,7 +518,7 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
 <pre><code>#!/bin/sh
 # run_target_test.sh — exit 0 if the firmware behaves
 set -e
-arm-none-eabi-gcc -mcpu=cortex-m3 -mthumb -ffreestanding -O2 -g --specs=nano.specs --specs=nosys.specs \
+arm-none-eabi-gcc -mcpu=cortex-m3 -mthumb -ffreestanding -O2 -g -nostartfiles --specs=nano.specs --specs=nosys.specs \
     -T firmware.ld -o firmware.elf startup.c hal_device.c protocol.c main.c
 
 OUT=$(printf 'hello\nworld\nquit\n' | timeout 10 \
@@ -551,8 +551,8 @@ gdb-multiarch firmware.elf
 (gdb) continue
 (gdb) print *p
 (gdb) print p-&gt;line
-(gdb) watch p-&gt;used             # who changes it, and when
-(gdb) print/x *(UART_Type *)0x4000C000</code></pre>
+(gdb) watch -l p-&gt;used              # who changes it, and when
+(gdb) x/xw 0x4000C018               # the UART flag register</code></pre>
 
   <p>Bu, 35. haftadaki iş akışının aynısıdır; tek fark, üzerinde çalışılan makinenin gerçekte var olmamasıdır. <code>-s</code> yerine OpenOCD'nin bağlantı noktası kullanıldığında aynı komutlar gerçek yongayı sürer. Simülatörü bir yedek olmaktan çıkarıp bir prova ortamı yapan da budur.</p>
 </section>

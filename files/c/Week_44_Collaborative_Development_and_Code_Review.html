@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Week 44 — Collaborative Development and Code Review"
 permalink: /files/c/Week_44_Collaborative_Development_and_Code_Review.html
-excerpt: "Branching, merging and rebasing; the pull request workflow; reviewing C against a memory-safety checklist; commit hygiene and semantic versioning; reproducible issue reports."
+excerpt: "Programming with C, Week 44 lecture notes: branches, merge and rebase, pull requests, a memory-safety checklist for reviewing C, review comments."
 lang: en
 hreflang:
   tr: /files/c/Hafta_44_Ortak_Gelistirme_ve_Kod_Incelemesi.html
@@ -53,7 +53,7 @@ course:
       <li>Submit a change that a reviewer can evaluate without reconstructing your reasoning.</li>
       <li>Review C for memory safety, ownership, and undefined behavior systematically.</li>
       <li>Write commit messages and version numbers that mean something.</li>
-      <li>File a bug report someone can act on.</li>
+      <li>Write a changelog entry that tells users what they must do.</li>
     </ul>
   </div>
 </header>
@@ -111,16 +111,16 @@ What
 
 Why this fix
   Validate into a temporary, then swap and free. The alternative —
-  copying the old config first — doubles peak memory for a case that
-  should be rare.
+  copying the old config first — adds a copy that can itself fail, for
+  a case that should be rare.
 
 Testing
   New test reloads with a syntax error and checks the old config is
   still served. Full suite passes under ASan and UBSan.
 
 Risk
-  The swap is not atomic; a concurrent reader could observe either
-  version. That was already true and is out of scope here (#1240).</code></pre>
+  The swap takes no lock: a concurrent reader may still use the old
+  config after it is freed. Already true before; out of scope (#1240).</code></pre>
 
   <p>The <em>Risk</em> section is the one people omit and reviewers value most. Stating what you did not fix, and why, prevents the review spending its attention rediscovering it.</p>
 
@@ -227,9 +227,9 @@ Good:  Line 47: if parse() fails we return without freeing buf.
 
   <p>For a C library the rule is stricter than for most languages, because compatibility has two levels. <strong>API</strong> compatibility means existing source still compiles. <strong>ABI</strong> compatibility means an already-compiled program still links and runs — and that breaks on changes invisible in the header's text, such as adding a member to a struct the caller can see, or reordering enumerators. Week 45 covers the mechanics; here, note only that "I just added a field" can be a major version.</p>
 
-  <p>A changelog is written for users, not from <code>git log</code>:</p>
+  <p>A changelog is written for users, not from <code>git log</code>. The last entry below breaks some of them, so the version is a major one:</p>
 
-<pre><code>## 2.3.0 — 2026-09-20
+<pre><code>## 3.0.0 — 2026-09-20
 
 ### Added
 - `config_reload()` for reloading without a restart
@@ -289,7 +289,7 @@ Good:  Line 47: if parse() fails we return without freeing buf.
 <pre><code>size_t n = fread(buf, 1, 8191, f);
 buf[n] = '\0';</code></pre>
 
-  <p><strong>blocking — line 49: the old config is freed before the new one is valid.</strong> This is the defect the change was meant to avoid. If parsing fails, <code>global_config</code> points at freed memory and the next request dereferences it. Build the new config in a local, then swap:</p>
+  <p><strong>blocking — line 49: the old config is freed before the new one is valid.</strong> This is the defect the change was meant to avoid. The next line points <code>global_config</code> at an uninitialized block, or at <code>NULL</code> if <code>malloc</code> fails, and the working configuration is already gone. Build the new config in a local, then swap:</p>
 
 <pre><code>Config *fresh = calloc(1, sizeof *fresh);
 /* … parse into fresh, returning on error … */
@@ -316,6 +316,7 @@ free(old);</code></pre>
   <h3>The revised version</h3>
 
 <pre><code>#include "config.h"
+#include &lt;limits.h&gt;
 
 /* Load a configuration file and install it as the active config.
  * On failure the previous configuration remains installed and is
@@ -361,7 +362,7 @@ int config_reload(const char *path)
 
         if (strcmp(key, "timeout") == 0) {
             long v;
-            if (!parse_long(value, &amp;v) || v &lt; 0) {
+            if (!parse_long(value, &amp;v) || v &lt; 0 || v &gt; INT_MAX) {
                 goto cleanup;            /* refuse rather than default to 0 */
             }
             fresh-&gt;timeout = (int)v;

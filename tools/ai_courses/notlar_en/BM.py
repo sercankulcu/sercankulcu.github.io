@@ -1,9 +1,6 @@
 # -*- coding: utf-8 -*-
 NOT = dict(
-    excerpt=('Guide to AI and Data Courses, Chapter 9 lecture notes: the question, history and core concepts of Fuzzy '
-             'Logic and Fuzzy Systems; fuzzy sets and operators, Mamdani inference and defuzzification, Sugeno inference '
-             'and fuzzy control, with worked examples and a look at how the course overlaps with and differs from its '
-             'neighbors.'),
+    excerpt='Chapter 9 lecture notes, Fuzzy Logic and Fuzzy Systems: fuzzy sets and operators, Mamdani inference and defuzzification, Sugeno inference and fuzzy control.',
     lead=('A technician installing an air conditioner picks up this rule of thumb from an old hand: "If the room is hot '
           'and humid, run the fan fast; if it\'s just warm, run it at medium." The advice contains not a single number, '
           'yet a good air conditioner follows it. Is 27 °C "hot"? Not quite, but it isn\'t simply "warm" either. Fuzzy '
@@ -24,7 +21,7 @@ NOT = dict(
     ],
     giris=[
         'In a classical set an element is either in or out: 27 °C either is "hot" or it isn\'t. Such a sharp line does '
-        'not match the way people actually use concepts. "Hot" has no clear-cut boundary: 26 °C is slightly hot, 32 °C '
+        'not match the way people actually use concepts. "Hot" has no clear-cut boundary: 28 °C is slightly hot, 30 °C '
         'fairly hot, 38 °C definitely hot. Fuzzy logic takes this partial membership seriously and draws the boundary '
         'as a gradual transition rather than a sharp line.',
         'The central question of the course has two parts. First, how can a concept with a vague boundary be '
@@ -81,7 +78,7 @@ NOT = dict(
             ('hata', '<p>Carrying over to fuzzy sets the classical rule that a set united with its complement gives '
              'everything and intersected with it gives nothing. In the example above, "warm OR NOT warm" = '
              '<span class="m">max(0.5, 0.5) = 0.5</span>, not 1, and "warm AND NOT warm" = '
-             '<span class="m">min(0.5, 0.5) = 0.5</span>, not 0. Neither law holds for fuzzy sets. This is not a '
+             '<span class="m">min(0.5, 0.5) = 0.5</span>, not 0. With minimum and maximum, neither law holds for fuzzy sets. This is not a '
              'mistake in the calculation but a natural consequence of partial membership.</p>'),
         ]),
         dict(baslik='Mamdani inference and defuzzification', govde=[
@@ -153,10 +150,10 @@ NOT = dict(
              '<span class="m">y = (0.5·50 + 0.5·90)/1 = 70</span>.</p>'),
             ('tablo', ['Temperature (°C), humidity 50%', 'Fuzzy (Sugeno) fan speed', 'Crisp rule: "above 28 °C → 90, else 10"'],
              [['27', '40%', '10%'], ['28', '50%', '10%'], ['29', '60%', '90%'], ['30', '70%', '90%']]),
-            'Under the crisp threshold rule, the speed jumps by 80 points between 28 and 29 °C, and the compressor keeps '
-            'cycling on and off. In a fuzzy controller, by contrast, the output changes gradually as the input changes. '
+            'Under the crisp threshold rule, the speed jumps by 80 points between 28 and 29 °C, and near the threshold '
+            'the fan keeps switching between the two speeds. In a fuzzy controller, by contrast, the output changes gradually as the input changes. '
             'That is why fuzzy control has been adopted in household appliances and subway trains: the expert\'s '
-            'knowledge is turned directly into rules, without deriving the process model a PID controller would need, '
+            'knowledge is turned directly into rules, without deriving a mathematical model of the process, '
             'and the result is a smooth controller that is easy to understand.',
             ('h3', 'Tuning a controller'),
             'The design parameters are the corners of the membership functions, the number of terms, the rule '

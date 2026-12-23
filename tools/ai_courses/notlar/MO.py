@@ -1,8 +1,6 @@
 # -*- coding: utf-8 -*-
 NOT = dict(
-    excerpt=('Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 3 ders notu: Makine Öğrenmesi dersinin sorusu, tarihçesi ve temel '
-             'kavramları; model, kayıp ve gradyan inişi, genelleme ve aşırı uydurma, sınıflandırıcıyı değerlendirme; '
-             'çözümlü örnekler, komşu derslerle örtüşme ve ayrışma.'),
+    excerpt='Bölüm 3 ders notu, Makine Öğrenmesi: model, kayıp ve gradyan inişi, genelleme ve aşırı uydurma, sınıflandırıcıyı değerlendirme, çözümlü örnekler.',
     lead=('Bir e-posta süzgecine istenmeyen iletiyi tanıtan kuralları tek tek yazmak yerine ona binlerce etiketli ileti '
           'gösterip kuralı kendisinin bulmasını isteyebiliriz. Makine öğrenmesi bu ikinci yolun dersidir: örneklerden bir '
           'model kurmak, modeli bir kayıp fonksiyonunu küçülterek eğitmek ve sonunda modelin hiç görmediği örneklerde ne '
@@ -49,12 +47,12 @@ NOT = dict(
              '<span class="m">y<sub>i</sub></span> gerçek değerdir.'),
             'Kaybı en küçük yapan parametreyi bulmanın genel yolu <strong>gradyan inişidir</strong>: kaybın parametreye göre '
             'türevi (gradyan) hesaplanır ve parametre bu türevin ters yönünde küçük bir adım atılarak güncellenir: '
-            '<span class="m">w ← w − η · dL/dw</span>. Adım büyüklüğü <span class="m">η</span> öğrenme oranıdır. Türev '
+            '<span class="m">w ← w − η · dL/dw</span>. Adım büyüklüğü <span class="m">η</span> öğrenme hızıdır. Türev '
             'pozitifse kayıp <span class="m">w</span> büyüdükçe artıyordur, bu yüzden <span class="m">w</span> küçültülür; '
             'negatifse büyütülür.',
             ('ornek', 'Bir gradyan adımı', '<p>Üç örnek veriliyor: <span class="m">(x, y) = (1, 2), (2, 4), (3, 5)</span>. '
              'Model tek parametreli bir doğru: <span class="m">ŷ = w · x</span>. Başlangıçta <span class="m">w = 1</span>, '
-             'öğrenme oranı <span class="m">η = 0,1</span>.</p>'
+             'öğrenme hızı <span class="m">η = 0,1</span>.</p>'
              '<ol class="nt-steps">'
              '<li><strong>Tahminler ve hatalar.</strong> <span class="m">ŷ = 1, 2, 3</span>; hatalar '
              '<span class="m">ŷ − y = −1, −2, −2</span>.</li>'
@@ -70,7 +68,7 @@ NOT = dict(
             'Gerçek modellerde parametre sayısı binlerden milyarlara çıkar ve kapalı çözüm çoğu zaman yoktur; gradyan '
             'inişi ise aynı fikirle çalışmaya devam eder. Lojistik regresyon, sinir ağları ve derin öğrenme modellerinin '
             'hepsi bu döngüyle eğitilir: tahmin et, kaybı hesapla, gradyanı bul, parametreyi güncelle.',
-            ('hata', '<p>Öğrenme oranını ne kadar büyük seçersek o kadar hızlı öğreniriz sanmak. Yukarıdaki örnekte '
+            ('hata', '<p>Öğrenme hızını ne kadar büyük seçersek o kadar hızlı öğreniriz sanmak. Yukarıdaki örnekte '
              '<span class="m">η = 0,5</span> alınırsa ilk adım <span class="m">w ≈ 4,67</span> verir ve kayıp 3\'ten '
              'yaklaşık 39\'a fırlar: adım vadiyi aşıp karşı yamaca düşer. Çok küçük <span class="m">η</span> ise '
              'eğitimi gereksiz yere yavaşlatır.</p>'),

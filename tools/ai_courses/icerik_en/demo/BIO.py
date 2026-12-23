@@ -76,7 +76,7 @@ DEMO = {
     cz.style.stroke = "var(--ds-link)"; svg.appendChild(cz);
     var fa = far(t), fr = frr(t);
     outs[0].innerHTML = "FAR (impostor accepted) = <b>" + f(100 * fa, 2) + "%</b><br>FRR (genuine rejected) = <b>" + f(100 * fr, 2) + "%</b><br>" +
-      "In 10,000 attempts ≈ " + Math.round(fa * 10000) + " impostors get in, " + Math.round(fr * 10000) + " travelers are stopped.";
+      "In 10,000 attempts by each group ≈ " + Math.round(fa * 10000) + " impostors get in, " + Math.round(fr * 10000) + " travelers are stopped.";
     var ek = "EER ≈ " + f(100 * eer[1], 1) + "% (threshold " + f(eer[0], 2) + "): the point where both errors are equal.";
     if (senaryo === "hava") ek = "<b>Airport:</b> security comes first, so the threshold gives FAR ≤ 0.1%. An officer checks rejected travelers by hand.";
     if (senaryo === "tel") ek = "<b>Phone unlock:</b> the user unlocks 80 times a day, so FRR ≤ 2%. The cost is a higher FAR; a PIN is the fallback.";

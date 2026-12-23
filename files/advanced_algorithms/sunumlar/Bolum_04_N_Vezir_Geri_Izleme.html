@@ -1,0 +1,517 @@
+---
+layout: without-sidebar
+title: "n-Vezir ve Geri İzleme"
+permalink: /files/advanced_algorithms/sunumlar/Bolum_04_N_Vezir_Geri_Izleme.html
+excerpt: "İleri Algoritmalar dersi Bölüm 4 simülatörü: n-vezir araması 4–8 boyutlu tahtada ve arama ağacında adım adım ilerler; çakışmalar ve geri dönüşler sayılır."
+lang: tr
+hreflang:
+  tr: /files/advanced_algorithms/sunumlar/Bolum_04_N_Vezir_Geri_Izleme.html
+  en: /files/advanced_algorithms/slides/Chapter_04_N_Queens_Backtracking.html
+seo_title: "n-Vezir ve Geri İzleme · İleri Algoritmalar, Bölüm 4"
+og_image: https://sercankulcu.github.io/courses-pdfs/covers/ileri-algoritmalar.jpg
+resource: "Interactive simulation"
+course:
+  name: "İleri Algoritmalar"
+  url: "/teaching/advanced-algorithms/?lang=tr"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="../slides/deck/stage.css">
+
+<style>
+.algo-nq .algo-stage__body { display: flex; flex-direction: column; gap: 8px; }
+.algo-nq .nq-controls { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.algo-nq .nq-controls label { display: inline-flex; align-items: center; gap: 6px; margin: 0; color: var(--ds-muted); font-size: 13px; font-weight: 700; }
+.algo-nq .nq-controls button { padding: 0 12px; font-size: 14px; }
+.algo-nq .nq-controls select, .algo-nq .nq-controls input { margin: 0; padding: 0 6px; font-size: 14px; }
+.algo-nq .nq-controls input { width: 132px; }
+.algo-nq .nq-controls #nq-play { min-width: 88px; }
+.algo-nq .nq-gap { flex: 1; }
+.algo-nq .nq-main { flex: 1; min-height: 0; display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 10px; }
+.algo-nq .nq-left, .algo-nq .nq-right { display: flex; flex-direction: column; gap: 8px; min-width: 0; min-height: 0; }
+.algo-nq .nq-board { flex: none; width: 300px; height: 300px; }
+.algo-nq .nq-board svg { display: block; width: 100%; height: 100%; }
+.algo-nq .nq-counts { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.algo-nq .nq-count { display: flex; align-items: center; justify-content: space-between; gap: 4px; padding: 0 8px; border: 1.5px solid var(--ds-border); border-radius: 10px; background: var(--ds-bg); }
+.algo-nq .nq-count b { color: var(--ds-muted); font-size: 12.5px; }
+.algo-nq .nq-count span { font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.algo-nq .nq-tree { flex: 1; min-height: 0; display: flex; flex-direction: column; border: 1.5px solid var(--ds-border); border-radius: 12px; background: var(--ds-bg); overflow: hidden; }
+.algo-nq .nq-tree__view { position: relative; flex: 1; min-height: 0; }
+.algo-nq .nq-tree__view svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; max-width: none; }
+.algo-nq .nq-key { flex: none; margin: 0; padding: 0 8px 3px; color: var(--ds-muted); font-size: 12px; text-align: center; }
+.algo-nq .nq-low { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) 156px; gap: 8px; }
+.algo-nq .nq-code, .algo-nq .nq-gain { padding: 5px 8px; border: 1.5px solid var(--ds-border); border-radius: 12px; background: var(--ds-bg); }
+.algo-nq .nq-code { overflow-x: auto; font: 12px/16px Consolas, Monaco, monospace; }
+.algo-nq .nq-code div { width: max-content; min-width: 100%; border-radius: 4px; white-space: nowrap; }
+.algo-nq .nq-code div.is-on { background: var(--ds-hot); font-weight: 700; }
+.algo-nq .nq-gain { font-size: 12px; line-height: 1.35; font-variant-numeric: tabular-nums; }
+.algo-nq .nq-gain div { display: flex; justify-content: space-between; gap: 4px; }
+.algo-nq .nq-gain i { display: block; height: 6px; margin: 1px 0 4px; border-radius: 3px; background: var(--ds-muted); }
+.algo-nq .nq-gain i.is-bt { background: var(--ds-good); }
+.algo-nq .nq-gain p { margin: 0; color: var(--ds-muted); }
+.algo-nq .nq-status { flex: none; min-height: 58px; margin: 0; padding: 6px 12px; border-radius: 10px; background: var(--ds-surface-strong); font-size: 15px; font-weight: 700; line-height: 1.5; }
+.algo-nq .nq-status span { color: var(--ds-muted); font-size: 13px; font-weight: 600; }
+.algo-nq .sq-l { fill: var(--ds-bg); }
+.algo-nq .sq-d { fill: var(--ds-surface-strong); }
+.algo-nq .sq-a { fill: color-mix(in srgb, var(--ds-bad) 22%, var(--ds-bg)); }
+.algo-nq .frame { fill: none; stroke: var(--ds-text); stroke-width: 1.5; }
+.algo-nq .queen { fill: var(--ds-text); }
+.algo-nq .queen.is-ok { fill: var(--ds-good); }
+.algo-nq .queen.is-bad { fill: var(--ds-bad); }
+.algo-nq .cur { fill: none; stroke: var(--ds-good); stroke-width: 3.5; }
+.algo-nq .cur.is-bad { stroke: var(--ds-bad); stroke-dasharray: 6 4; }
+.algo-nq .hit { stroke: var(--ds-bad); stroke-width: 3; }
+.algo-nq .mark { fill: var(--ds-bad); font-weight: 700; }
+.algo-nq .axis { fill: var(--ds-muted); font-size: 13px; }
+.algo-nq .link { stroke: var(--ds-border); stroke-width: 1.5; }
+.algo-nq .link.is-path { stroke: var(--ds-link); stroke-width: 3; }
+.algo-nq .link.is-ok { stroke: var(--ds-good); stroke-width: 3; }
+.algo-nq .node { fill: var(--ds-bg); stroke: var(--ds-border); stroke-width: 1.5; }
+.algo-nq .node.is-path { fill: var(--ds-node); stroke: var(--ds-link); stroke-width: 2.5; }
+.algo-nq .node.is-last { fill: var(--ds-hot); }
+.algo-nq .node.is-ok { stroke: var(--ds-good); stroke-width: 3; }
+.algo-nq .node.is-undone { stroke: var(--ds-muted); stroke-dasharray: 3 3; }
+.algo-nq .t { fill: var(--ds-text); font-size: 13px; font-weight: 700; }
+.algo-nq .t.is-off { fill: var(--ds-muted); font-weight: 400; }
+@media (max-width: 640px) {
+  .is-flow .algo-nq .nq-gap { display: none; }
+  .is-flow .algo-nq .nq-controls label { flex: 1 1 40%; font-size: 14px; }
+  .is-flow .algo-nq .nq-controls label.nq-wide { flex: 1 1 60%; }
+  .is-flow .algo-nq .nq-controls :is(select, input) { flex: 1; width: 100%; min-width: 0; }
+  .is-flow .algo-nq .nq-controls button { flex: 1 1 28%; }
+  .is-flow .algo-nq .nq-main, .is-flow .algo-nq .nq-low { display: flex; flex-direction: column; }
+  .is-flow .algo-nq .nq-board { width: 100%; max-width: 420px; height: auto; margin: 0 auto; }
+  .is-flow .algo-nq .nq-board svg { height: auto; aspect-ratio: 1; }
+  .is-flow .algo-nq .nq-count b { font-size: 13px; }
+  .is-flow .algo-nq .nq-tree { flex: none; }
+  .is-flow .algo-nq .nq-tree__view { flex: none; height: 300px; }
+  .is-flow .algo-nq .nq-key, .is-flow .algo-nq .nq-gain { font-size: 13px; }
+  .is-flow .algo-nq .nq-code { font-size: 13px; line-height: 19px; }
+  .is-flow .algo-nq .nq-status { min-height: 104px; }
+  #nq-help .nq-tablewrap { overflow-x: auto; }
+}
+</style>
+<link rel="stylesheet" href="../slides/deck/stage-dar.css" media="(max-width: 640px)">
+
+<div class="algo-nq algo-stage algo-stage--stage" lang="tr">
+  <header class="algo-stage__head">
+    <div class="algo-stage__titles"><p class="algo-stage__kicker">Bölüm 4 · Simülasyon</p><h1>n-Vezir ve Geri İzleme</h1></div>
+    <button type="button" class="algo-stage__help" aria-controls="nq-help">?</button>
+    <a class="algo-stage__back" href="Bolum_04_Geri_Izleme_Algoritmalari.html">← Bölüm 4</a>
+  </header>
+  <div class="algo-stage__body">
+    <div class="nq-controls">
+      <label for="nq-n">Tahta <select id="nq-n"><option value="4" selected>4 × 4</option><option value="5">5 × 5</option><option value="6">6 × 6</option><option value="7">7 × 7</option><option value="8">8 × 8</option></select></label>
+      <label for="nq-mode">Arama <select id="nq-mode"><option value="first" selected>İlk çözüm</option><option value="all">Bütün çözümler</option></select></label>
+      <span class="nq-gap"></span>
+      <label for="nq-own" class="nq-wide">Dizilişiniz <input id="nq-own" type="text" inputmode="text" autocomplete="off" maxlength="30" placeholder="0 1 2 3" title="Her satır için bir sütun numarası, boşlukla ayrılmış"></label>
+      <button id="nq-check" type="button">Denetle</button>
+    </div>
+    <div class="nq-controls">
+      <button id="nq-prev" type="button">Önceki</button>
+      <button id="nq-next" type="button" class="is-primary">Sonraki</button>
+      <button id="nq-play" type="button">Oynat</button>
+      <button id="nq-sol" type="button">Sonraki çözüm</button>
+      <button id="nq-end" type="button">Sona git</button>
+      <button id="nq-reset" type="button">Sıfırla</button>
+      <span class="nq-gap"></span>
+      <label for="nq-speed">Hız <select id="nq-speed"><option value="1000">Yavaş</option><option value="450" selected>Normal</option><option value="130">Hızlı</option><option value="0">Çok hızlı</option></select></label>
+    </div>
+    <div class="nq-main">
+      <div class="nq-left">
+        <div class="nq-board"><svg id="nq-board" role="img" aria-label="Satranç tahtası"></svg></div>
+        <div class="nq-counts">
+          <div class="nq-count"><b>Denenen kare</b><span id="nq-c-test">0</span></div>
+          <div class="nq-count"><b>Yerleştirme</b><span id="nq-c-place">0</span></div>
+          <div class="nq-count"><b>Geri dönüş</b><span id="nq-c-back">0</span></div>
+          <div class="nq-count"><b>Çözüm</b><span id="nq-c-sol">0</span></div>
+        </div>
+      </div>
+      <div class="nq-right">
+        <div class="nq-tree"><div class="nq-tree__view"><svg id="nq-tree" role="img" aria-label="Arama ağacı"></svg></div><p class="nq-key" id="nq-key"></p></div>
+        <div class="nq-low">
+          <div class="nq-code" id="nq-code" tabindex="0" role="group" aria-label="Yürüyen kod"></div>
+          <div class="nq-gain" id="nq-gain"></div>
+        </div>
+      </div>
+    </div>
+    <p id="nq-status" class="nq-status" role="status"></p>
+  </div>
+  <dialog class="algo-stage__dialog" id="nq-help" lang="tr"><button type="button" class="algo-stage__close">Kapat</button>
+    <h2>n-Vezir ve Geri İzleme</h2>
+    <p>n × n tahtaya n vezir, hiçbiri ötekini tehdit etmeyecek biçimde yerleştirilir. Geri izleme algoritması tahtada ilerlerken aynı adımlar yandaki arama ağacında görünür.</p>
+    <h3>Kullanım</h3>
+    <ul>
+      <li><strong>Tahta</strong> ile boyutu (4–8), <strong>Arama</strong> ile ilk çözümde durmayı ya da bütün çözümleri saymayı seçin.</li>
+      <li><strong>Önceki</strong> ve <strong>Sonraki</strong> (klavyede ← ve →) tek adım ilerler; <strong>Oynat</strong> adımları seçtiğiniz hızda sürdürür. <strong>Sonraki çözüm</strong> ve <strong>Sona git</strong> aradaki adımları atlar.</li>
+      <li><strong>Dizilişiniz</strong> kutusuna her satırın sütununu yazıp <strong>Denetle</strong> düğmesine basın: 1 3 0 2, satır 0'da sütun 1, satır 1'de sütun 3 demektir. Çakışan vezirler çizgiyle birleştirilir.</li>
+      <li>Satır ve sütunlar 0'dan başlar. Kırmızı kareler tehdit altındadır, ✗ o satırda denenmiş sütundur. Çakışan karede kesikli çerçeve ve tehdit eden vezire giden çizgi görünür.</li>
+    </ul>
+    <h3>Arama nasıl ilerler</h3>
+    <p>Her satıra tam bir vezir geleceği için satırlar sırayla doldurulur. Bir kareye vezir koymadan önce yalnız üstteki satırlara bakılır: aynı sütunda ya da aynı çaprazda vezir varsa kare atlanır. Satırda sütun kalmayınca bir üst satırdaki vezir kaldırılır ve o satırda sıradaki sütun denenir. Bu adıma geri dönüş denir.</p>
+    <h3>Ağaç ve sayaçlar</h3>
+    <p>Ağacın her düzeyi bir satır, her düğümü o satıra konan vezirin sütunudur. n = 4 için ağacın bütünü çizilir. Daha büyük tahtalarda yalnız etkin yol ve o yol üzerinde denenmiş sütunlar gösterilir. <strong>Denenen kare</strong> guvenliMi çağrılarını, <strong>Yerleştirme</strong> güvenli bulunup konan vezirleri (ağacın kök dışındaki düğümlerini), <strong>Geri dönüş</strong> kaldırılan vezirleri sayar.</p>
+    <h3>Budamanın kazancı</h3>
+    <p>Her satıra bir vezir koyan tam yerleşimlerin sayısı nⁿ, sütunların da farklı olduğu yerleşimlerin sayısı n!'dir. Kaba kuvvet bunların hepsini üretip denetler. Geri izleme ise çakışan bir kısmi yerleşimin devamını hiç üretmez.</p>
+    <div class="nq-tablewrap" tabindex="0" role="region" aria-label="Sayım tablosu"><table>
+      <tr><th>n</th><th>Çözüm</th><th>nⁿ</th><th>n!</th><th>Yerleştirme (bütün çözümler)</th><th>Yerleştirme (ilk çözüm)</th></tr>
+      <tr><td>4</td><td>2</td><td>256</td><td>24</td><td>16</td><td>8</td></tr>
+      <tr><td>5</td><td>10</td><td>3125</td><td>120</td><td>53</td><td>5</td></tr>
+      <tr><td>6</td><td>4</td><td>46.656</td><td>720</td><td>152</td><td>31</td></tr>
+      <tr><td>7</td><td>40</td><td>823.543</td><td>5040</td><td>551</td><td>9</td></tr>
+      <tr><td>8</td><td>92</td><td>16.777.216</td><td>40.320</td><td>2056</td><td>113</td></tr>
+    </table></div>
+    <h3>Kendiniz deneyin</h3>
+    <ol>
+      <li>4 × 4 tahtada ilk çözüme kadar kaç kare denenir, kaç yerleştirme ve kaç geri dönüş yapılır? Yerleştirme ile geri dönüş farkı neyi verir?
+        <details><summary>Cevap</summary><p>26 kare denenir, 8 yerleştirme ve 4 geri dönüş yapılır. Fark 4'tür: geri alınmayan vezirler tahtada kalan n vezirdir.</p></details></li>
+      <li>4 × 4 tahtanın bütün çözümlerini bulun. İki çözüm arasında nasıl bir ilişki vardır?
+        <details><summary>Cevap</summary><p>Çözümler [1, 3, 0, 2] ve [2, 0, 3, 1] dizilişleridir. Biri ötekinin aynadaki görüntüsüdür: her c sütunu 3 − c ile değiştirilince öteki elde edilir.</p></details></li>
+      <li>İlk çözüm için 6 × 6 tahtada mı, 7 × 7 tahtada mı daha çok yerleştirme gerekir?
+        <details><summary>Cevap</summary><p>6 × 6 tahtada: 31 yerleştirmeye karşılık 7 × 7 tahtada 9. İlk 6 × 6 çözümü sütun 1 ile başlar, bu yüzden sütun 0 ile başlayan bütün dallar boşuna gezilir. İlk çözümün maliyeti n ile düzenli artmaz.</p></details></li>
+      <li>8 × 8 tahtada 0 2 4 6 1 3 5 7 dizilişini denetleyin. Çözüm müdür?
+        <details><summary>Cevap</summary><p>Değildir. Sütunların hepsi farklıdır, ama 28 vezir çiftinden biri çakışır: (0, 0) ile (7, 7) aynı çaprazdadır.</p></details></li>
+    </ol>
+  </dialog>
+</div>
+
+<script src="../slides/deck/stage.js"></script>
+<script>
+(function () {
+"use strict";
+var root = document.querySelector(".algo-nq");
+if (!root) return;
+function q(id) { return root.querySelector("#" + id); }
+
+/* ---- arama: olaylar baştan üretilir, her olay tek sayıya sığar ---- */
+var TRY = 0, PUT = 1, BACK = 2, SOL = 3, END = 4;
+
+/* (r, c) karesini tehdit eden vezirler: önce sütun, sonra çaprazlar */
+function attackers(col, r, c) {
+  var out = [], i;
+  for (i = 0; i < r; i++) if (col[i] === c) out.push([i, col[i], 1]);
+  for (i = r - 1; i >= 0; i--) if (Math.abs(col[i] - c) === r - i) out.push([i, col[i], 0]);
+  return out;
+}
+
+/* olay listesi: kare denemesi, yerleştirme, geri dönüş, çözüm, bitiş */
+function search(n, all) {
+  var ev = [], col = [], r = 0, c = 0, old;
+  function add(kind, row, cc) { ev.push(kind * 256 + row * 16 + cc); }
+  for (;;) {
+    if (r === n) {
+      add(SOL, r, 0);
+      if (!all) break;
+    } else if (c < n) {
+      if (attackers(col, r, c).length) { add(TRY, r, c); c++; }
+      else { add(PUT, r, c); col[r] = c; r++; c = 0; }
+      continue;
+    }
+    if (r === 0) { add(END, 0, 0); break; }
+    r--;
+    old = col[r];
+    col.length = r;
+    add(BACK, r, old);
+    c = old + 1;
+  }
+  return Uint16Array.from(ev);
+}
+
+var n = 4, all = false, ev, idx, st, own = null, timer = 0, tree4 = null;
+
+function fresh() { return { col: [], r: 0, c: 0, test: 0, place: 0, back: 0, sol: 0, last: null, seen: {} }; }
+
+/* durum, olaylar baştan uygulanarak bulunur; ara durumlar saklanmaz */
+function apply(s, code) {
+  var k = code >> 8, r = (code >> 4) & 15, c = code & 15;
+  s.last = { k: k, r: r, c: c };
+  if (k === TRY) { s.test++; s.c = c + 1; }
+  else if (k === PUT) { s.test++; s.place++; s.col[r] = c; s.r = r + 1; s.c = 0; if (n === 4) s.seen[s.col.join("")] = 1; }
+  else if (k === BACK) { s.back++; s.last.was = s.r; s.last.after = s.col.length === n; s.col.length = r; s.r = r; s.c = c + 1; }
+  else if (k === SOL) s.sol++;
+}
+function goTo(k) {
+  k = Math.max(0, Math.min(ev.length, k));
+  if (k < idx) { st = fresh(); idx = 0; }
+  while (idx < k) apply(st, ev[idx++]);
+}
+
+/* ---- metinler ---- */
+function num(v) { return v < 10000 ? String(v) : String(v).replace(/\B(?=(\d{3})+(?!\d))/g, "."); }
+function at(r, c) { return "(" + r + ", " + c + ")"; }
+function list(a) { return "[" + a.join(", ") + "]"; }
+var DE = ["'da", "'de", "'de", "'te", "'te", "'te", "'da", "'de", "'de"];
+var YE = ["'a", "'e", "'ye", "'e", "'e", "'e", "'ya", "'ye", "'e"];
+function tStart() { return "Boş tahta. Vezirler satır satır yerleştirilir; her satırda sütunlar soldan sağa denenir."; }
+function tTry(r, c, a) {
+  return at(r, c) + " çakışıyor: " + a.map(function (v) { return at(v[0], v[1]) + " ile aynı " + (v[2] ? "sütunda" : "çaprazda"); }).join(", ") + ". " + (c + 1 < n ? "Sıradaki sütuna geçilir." : "Bu, satırın son sütunuydu.");
+}
+function tPut(r, c) { return at(r, c) + (r + 1 < n ? " güvenli: vezir konur, satır " + (r + 1) + YE[r + 1] + " inilir." : " güvenli: son vezir de konur."); }
+function tBack(r, c, was, after) {
+  return (after ? "Çözüm kaydedildi, arama sürüyor." : "Satır " + was + DE[was] + " denenecek sütun kalmadı.") + " Geri dönüş: " + at(r, c) + " karesindeki vezir kaldırılır, " +
+    (c + 1 < n ? "sütun " + (c + 1) + DE[c + 1] + "n devam edilir." : "bu satırda da sütun kalmadı.");
+}
+function tSol() {
+  if (all) return "Çözüm " + st.sol + ": " + list(st.col) + ". Sayaç artar, arama sürer.";
+  return "Çözüm bulundu: " + list(st.col) + ". Arama durur: " + num(st.place) + " yerleştirme, " + num(st.back) + " geri dönüş.";
+}
+function tEnd() { return "Satır 0'da denenecek sütun kalmadı, arama bitti: " + st.sol + " çözüm, " + num(st.place) + " yerleştirme."; }
+function tStep(i, m) { return "Adım " + num(i) + " / " + num(m); }
+function tRow(d) { return "satır " + d; }
+function tBoard(col) { return n + " × " + n + " tahta. " + (col.length ? "Vezirler: " + col.map(function (c, r) { return at(r, c); }).join(", ") + "." : "Tahta boş."); }
+function tTree(p) { return "Arama ağacı. Etkin yol: " + (p.length ? "sütun " + p.join(", ") : "kök") + "."; }
+function tGain(pw, k) { return "nⁿ, yerleştirme sayısının yaklaşık " + num(Math.round(pw / k)) + " katıdır."; }
+function tBad() { return n + " sayı yazın; her biri 0 ile " + (n - 1) + " arasında olsun. Örnek: " + q("nq-own").placeholder; }
+function tOwn(o) {
+  var m = n * (n - 1) / 2, b = o.bad[0];
+  if (!b) return list(o.col) + " bir çözüm: " + m + " vezir çiftinin hiçbiri çakışmıyor.";
+  return list(o.col) + " çözüm değil: " + m + " vezir çiftinden " + o.bad.length + " tanesi çakışıyor. İlki: " + at(b[0], o.col[b[0]]) + " ile " + at(b[1], o.col[b[1]]) + ", aynı " + (b[2] ? "sütunda." : "çaprazda.");
+}
+
+function describe() {
+  var l = st.last;
+  if (!l) return tStart();
+  if (l.k === TRY) return tTry(l.r, l.c, attackers(st.col, l.r, l.c));
+  if (l.k === PUT) return tPut(l.r, l.c);
+  if (l.k === BACK) return tBack(l.r, l.c, l.was, l.after);
+  if (l.k === SOL) return tSol();
+  return tEnd();
+}
+
+/* ---- çizim ---- */
+function rect(cls, x, y, w, extra) { return '<rect class="' + cls + '" x="' + x + '" y="' + y + '" width="' + w + '" height="' + w + '"' + (extra || "") + "/>"; }
+function text(cls, x, y, s, size) { return '<text class="' + cls + '" x="' + x + '" y="' + y + '" text-anchor="middle"' + (size ? ' style="font-size:' + size + 'px"' : "") + ">" + s + "</text>"; }
+
+function drawBoard() {
+  var M = 20, s = 278 / n, o = [], i, j, col = own ? own.col : st.col, l = own ? null : st.last, solved = l && l.k === SOL;
+  function X(c) { return M + c * s; }
+  function mid(c) { return M + (c + 0.5) * s; }
+  for (i = 0; i < n; i++) {
+    o.push(text("axis", mid(i), 14, i), text("axis", 10, mid(i) + 5, i));
+    for (j = 0; j < n; j++) {
+      var hit = false;
+      if (!own && i >= col.length) hit = attackers(col, i, j).length > 0;
+      o.push(rect(hit ? "sq-a" : (i + j) % 2 ? "sq-d" : "sq-l", X(j), X(i), s));
+    }
+  }
+  o.push(rect("frame", M, M, 278));
+  if (!own && st.r < n && !(l && l.k === END)) for (j = 0; j < st.c; j++) o.push(text("mark", mid(j), mid(st.r) + s * 0.15, "✗", s * 0.42));
+  if (l && (l.k === TRY || l.k === PUT)) {
+    if (l.k === TRY) attackers(col, l.r, l.c).forEach(function (a) { o.push('<line class="hit" x1="' + mid(a[1]) + '" y1="' + mid(a[0]) + '" x2="' + mid(l.c) + '" y2="' + mid(l.r) + '"/>'); });
+    o.push(rect("cur" + (l.k === TRY ? " is-bad" : ""), X(l.c) + 2, X(l.r) + 2, s - 4));
+  }
+  if (own) own.bad.forEach(function (p) { o.push('<line class="hit" x1="' + mid(col[p[0]]) + '" y1="' + mid(p[0]) + '" x2="' + mid(col[p[1]]) + '" y2="' + mid(p[1]) + '"/>'); });
+  for (i = 0; i < col.length; i++) {
+    var cls = "queen";
+    if (solved || (own && !own.bad.length)) cls += " is-ok";
+    else if (own && own.bad.some(function (p) { return p[0] === i || p[1] === i; })) cls += " is-bad";
+    o.push(text(cls, mid(col[i]), mid(i) + s * 0.27, "♛", s * 0.78));
+  }
+  var svg = q("nq-board");
+  svg.setAttribute("viewBox", "0 0 300 300");
+  svg.innerHTML = o.join("");
+  svg.setAttribute("aria-label", tBoard(col));
+}
+
+/* n = 4: güvenli yerleştirmelerin oluşturduğu ağacın bütünü */
+function buildTree() {
+  var nodes = [], leaf = 0;
+  function walk(col) {
+    var kids = [], c, x;
+    if (col.length < 4) for (c = 0; c < 4; c++) if (!attackers(col, col.length, c).length) kids.push(walk(col.concat(c)));
+    x = kids.length ? (kids[0].x + kids[kids.length - 1].x) / 2 : leaf++;
+    var nd = { key: col.join(""), d: col.length, c: col[col.length - 1], x: x, kids: kids };
+    nodes.push(nd);
+    return nd;
+  }
+  walk([]);
+  return { nodes: nodes, leaves: leaf };
+}
+
+function circle(cls, x, y, r) { return '<circle class="node' + cls + '" cx="' + x + '" cy="' + y + '" r="' + r + '"/>'; }
+function link(cls, x1, y1, x2, y2) { return '<line class="link' + cls + '" x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '"/>'; }
+
+function drawTree() {
+  var box = q("nq-tree").parentNode, W = box.clientWidth || 440, H = box.clientHeight || 200;
+  var L = 66, step = (H - 28) / n, R = Math.min(12, step / 2 - 2), path = st.col, l = st.last, solved = !!l && l.k === SOL, o = [], over = [], d, i;
+  function Y(k) { return 14 + k * step; }
+  for (d = 0; d < n; d++) o.push('<text class="axis" x="8" y="' + (Y(d + 1) + 4) + '">' + tRow(d) + "</text>");
+  function dot(cls, x, y, s, off) { over.push(circle(cls, x, y, R), text("t" + (off ? " is-off" : ""), x, y + 4.5, s)); }
+  var on = solved ? " is-ok" : " is-path";
+  if (n === 4) {
+    if (!tree4) tree4 = buildTree();
+    var pk = path.join("");
+    var X = function (nd) { return L + 14 + (W - L - 34) * nd.x / (tree4.leaves - 1); };
+    tree4.nodes.forEach(function (nd) {
+      var act = pk.indexOf(nd.key) === 0, seen = st.seen[nd.key];
+      nd.kids.forEach(function (kd) { o.push(link(pk.indexOf(kd.key) === 0 ? on : "", X(nd), Y(nd.d), X(kd), Y(kd.d))); });
+      if (!nd.d) over.push(circle(" is-path", X(nd), Y(0), 6));
+      else if (act) dot(on + (nd.d === path.length && !solved ? " is-last" : ""), X(nd), Y(nd.d), nd.c);
+      else if (seen) dot(" is-undone", X(nd), Y(nd.d), nd.c, true);
+      else over.push(circle("", X(nd), Y(nd.d), 5));
+    });
+  } else {
+    var XX = function (c) { return L + 14 + (W - L - 34) * (c + 0.5) / n; };
+    var px = L + 14 + (W - L - 34) / 2;
+    over.push(circle(" is-path", px, Y(0), 6));
+    for (d = 0; d <= path.length && d < n; d++) {
+      var chosen = d < path.length ? path[d] : -1, upto = d < path.length ? chosen : st.c, sub = path.slice(0, d);
+      if (l && l.k === END) upto = n;
+      for (i = 0; i < n; i++) {
+        var x = XX(i), y = Y(d + 1);
+        if (i === chosen) { o.push(link(on, px, Y(d), x, y)); dot(on + (d === path.length - 1 && !solved ? " is-last" : ""), x, y, i); }
+        else if (i < upto) {
+          if (attackers(sub, d, i).length) over.push(text("mark", x, y + 5, "✗", 14));
+          else { o.push(link("", px, Y(d), x, y)); dot(" is-undone", x, y, i, true); }
+        } else over.push(circle("", x, y, 3));
+      }
+      if (chosen >= 0) px = XX(chosen);
+    }
+  }
+  var svg = q("nq-tree");
+  svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+  svg.innerHTML = o.join("") + over.join("");
+  svg.setAttribute("aria-label", tTree(path));
+}
+
+/* ---- kod ve karşılaştırma ---- */
+var LINES = { };
+LINES.first = [[0, "coz(t, satir) {"], [1, "if (satir == n) return true;"], [1, "for (sutun = 0; sutun < n; sutun++)"], [2, "if (guvenliMi(t, satir, sutun)) {"], [3, "t[satir][sutun] = 1;"], [3, "if (coz(t, satir + 1)) return true;"], [3, "t[satir][sutun] = 0; }"], [1, "return false; }"]];
+LINES.all = [[0, "coz(t, satir) {"], [1, "if (satir == n) { sayac++; return; }"], [1, "for (sutun = 0; sutun < n; sutun++)"], [2, "if (guvenliMi(t, satir, sutun)) {"], [3, "t[satir][sutun] = 1;"], [3, "coz(t, satir + 1);"], [3, "t[satir][sutun] = 0; }"], [0, "}"]];
+function drawCode() {
+  var on = own ? [] : !st.last ? [0] : [[3], [3, 4, 5], [6], [1], [7]][st.last.k], box = q("nq-code");
+  box.textContent = "";
+  LINES[all ? "all" : "first"].forEach(function (ln, i) {
+    var d = document.createElement("div");
+    d.style.paddingLeft = 4 + ln[0] * 10 + "px";
+    d.textContent = ln[1];
+    if (on.indexOf(i) >= 0) { d.className = "is-on"; d.setAttribute("aria-current", "step"); }
+    box.appendChild(d);
+  });
+}
+
+function drawGain() {
+  var pw = Math.pow(n, n), f = 1, i, o;
+  for (i = 2; i <= n; i++) f *= i;
+  function bar(cls, v) { return "<i" + cls + ' style="width:' + (v > 1 ? Math.max(2, 100 * Math.log(v) / Math.log(pw)) : v ? 2 : 0) + '%"></i>'; }
+  o = "<div><span>" + n + "<sup>" + n + "</sup></span><b>" + num(pw) + "</b></div>" + bar("", pw) +
+      "<div><span>" + n + "!</span><b>" + num(f) + "</b></div>" + bar("", f) +
+      "<div><span>Yerleştirme</span><b>" + num(st.place) + "</b></div>" + bar(' class="is-bt"', st.place);
+  o += "<p>" + (st.last && st.last.k === END ? tGain(pw, st.place) : "Çubuklar logaritmik ölçektedir.") + "</p>";
+  q("nq-gain").innerHTML = o;
+}
+
+function render() {
+  drawBoard(); drawTree(); drawCode(); drawGain();
+  q("nq-c-test").textContent = num(st.test);
+  q("nq-c-place").textContent = num(st.place);
+  q("nq-c-back").textContent = num(st.back);
+  q("nq-c-sol").textContent = num(st.sol);
+  q("nq-prev").disabled = !idx && !own;
+  var atEnd = idx >= ev.length;
+  q("nq-next").disabled = q("nq-sol").disabled = q("nq-end").disabled = atEnd && !own;
+  var p = q("nq-status"), s = document.createElement("span");
+  p.textContent = (own ? tOwn(own) : describe()) + " ";
+  s.textContent = own ? "Aramaya dönmek için adım düğmelerinden birine basın." : tStep(idx, ev.length);
+  p.appendChild(s);
+}
+
+/* ---- denetimler ---- */
+function stop() {
+  if (timer) clearTimeout(timer);
+  timer = 0;
+  q("nq-play").textContent = "Oynat";
+  q("nq-status").setAttribute("aria-live", "polite");
+}
+/* öğrencinin dizilişi açıksa ilk basış yalnız aramaya döner */
+function move(k) {
+  stop();
+  if (own) own = null; else goTo(k);
+  render();
+}
+function tick() {
+  var sp = Number(q("nq-speed").value);
+  goTo(idx + (sp ? 1 : Math.max(1, Math.round(ev.length / 400))));
+  if (idx >= ev.length) stop(); else timer = setTimeout(tick, sp || 50);
+  render();
+}
+function reset() {
+  stop();
+  n = Number(q("nq-n").value) || 4;
+  all = q("nq-mode").value === "all";
+  ev = search(n, all);
+  st = fresh(); idx = 0; own = null;
+  var ph = [], i;
+  for (i = 0; i < n; i++) ph.push(i);
+  q("nq-own").placeholder = ph.join(" ");
+  q("nq-key").textContent = n === 4 ? "kalın: etkin yol · kesikli: geri alındı · küçük: gezilmedi" : "kalın: etkin yol · ✗ çakışan sütun · kesikli: geri alındı";
+  render();
+}
+function check() {
+  stop();
+  var inp = q("nq-own"), a = inp.value.match(/\d+/g) || [];
+  if (a.length === 1 && a[0].length === n) a = a[0].split("");
+  a = a.map(Number);
+  var ok = a.length === n && !/[^\d\s,;\[\]]/.test(inp.value) && a.every(function (v) { return v < n; });
+  inp.setAttribute("aria-invalid", String(!ok));
+  if (!ok) { own = null; render(); q("nq-status").textContent = tBad(); return; }
+  own = { col: a, bad: [] };
+  for (var i = 0; i < n; i++) for (var j = i + 1; j < n; j++) {
+    if (a[i] === a[j]) own.bad.push([i, j, 1]);
+    else if (Math.abs(a[i] - a[j]) === j - i) own.bad.push([i, j, 0]);
+  }
+  render();
+}
+q("nq-n").addEventListener("change", reset);
+q("nq-mode").addEventListener("change", reset);
+q("nq-reset").addEventListener("click", function () { q("nq-own").value = ""; q("nq-own").removeAttribute("aria-invalid"); reset(); });
+q("nq-check").addEventListener("click", check);
+q("nq-prev").addEventListener("click", function () { move(idx - 1); });
+q("nq-next").addEventListener("click", function () { move(idx + 1); });
+q("nq-end").addEventListener("click", function () { own = null; move(ev.length); });
+q("nq-sol").addEventListener("click", function () {
+  var k = idx;
+  own = null;
+  while (k < ev.length && ev[k] >> 8 !== SOL) k++;
+  move(k + 1);
+});
+q("nq-play").addEventListener("click", function () {
+  if (timer) { stop(); return; }
+  own = null;
+  if (idx >= ev.length) goTo(0);
+  q("nq-play").textContent = "Duraklat";
+  q("nq-status").setAttribute("aria-live", "off");
+  tick();
+});
+root.addEventListener("keydown", function (e) {
+  if (e.altKey || e.ctrlKey || e.metaKey || e.target.matches("input, select, .nq-code")) return;
+  if (e.key === "ArrowRight") { e.preventDefault(); move(idx + 1); }
+  else if (e.key === "ArrowLeft") { e.preventDefault(); move(idx - 1); }
+});
+reset();
+if (window.ResizeObserver) new ResizeObserver(function () { drawTree(); }).observe(q("nq-tree").parentNode);
+else window.addEventListener("resize", drawTree);
+})();
+</script>

@@ -1,8 +1,6 @@
 # -*- coding: utf-8 -*-
 NOT = dict(
-    excerpt=('Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 8 ders notu: Örüntü Tanıma dersinin sorusu, tarihçesi ve temel '
-             'kavramları; Bayes karar kuramı, en yakın komşu kuralı ve uzaklık, öznitelik uzayı ve PCA; çözümlü '
-             'örnekler, komşu derslerle örtüşme ve ayrışma.'),
+    excerpt='Bölüm 8 ders notu, Örüntü Tanıma: Bayes karar kuramı, en yakın komşu kuralı ve uzaklık, öznitelik uzayı ve PCA, çözümlü örnekler.',
     lead=('Bir üretim hattında vidaların boyu ölçülüyor ve bir makinenin her vidayı "sağlam" ya da "kusurlu" diye '
           'ayırması isteniyor. Kusurlu vidalar ortalamada biraz daha uzun, ama bazı sağlam vidalar da uzun çıkıyor: '
           'ölçüm tek başına kesin bir karar vermiyor. Örüntü tanıma bu durumun dersidir: ölçümlerden öznitelikler '
@@ -146,7 +144,7 @@ NOT = dict(
              '<li><strong>Açıklanan varyans.</strong> <span class="m">4,75 / (4,75 + 0,25) = %95</span>. İki özniteliği '
              'tek bileşenle değiştirsek varyansın %95\'ini koruruz.</li>'
              '<li><strong>İzdüşüm.</strong> Birinci bileşendeki değerler '
-             '<span class="m">(s<sub>x</sub> + s<sub>y</sub>)/√2</span>: '
+             '<span class="m">(d<sub>x</sub> + d<sub>y</sub>)/√2</span>: '
              '<span class="m">−2,83; −1,41; 0,71; 0,71; 2,83</span>. İki boyutlu veri tek sayıya indi.</li></ol>'),
             'PCA etiketlere bakmaz. Yalnızca verinin yayıldığı yönü bulur; sınıfları ayıran yönü bulmaz. Sınıfları ayırmayı '
             'amaçlayan bir yöntem, sınıf ortalamalarını uzaklaştırıp her sınıfın içindeki yayılmayı küçülten yönü arayan '
@@ -182,7 +180,7 @@ NOT = dict(
          'Eşit önselde eşik ortalamaların ortasıdır: 12. Önsel 0,9/0,1 iken '
          '<span class="m">x* = 12 + (4/4) · ln(0,9/0,1) = 12 + ln 9 ≈ 14,20</span>. Eşik kusurlu sınıfın ortalamasının '
          '(14) bile üstüne çıkar: sağlam vidalar o kadar çoktur ki ölçüm 14 olsa bile karar "sağlam"dır.'),
-        ('Bu notun 2. bölümündeki altı noktalık veri için <span class="m">q = (3, 2)</span> noktasını k = 1 ve k = 5 ile '
+        ('Örnek 8.2\'deki altı noktalık veri için <span class="m">q = (3, 2)</span> noktasını k = 1 ve k = 5 ile '
          'sınıflandırın.',
          'Uzaklık sırası: B(4,2) 1; A(2,1) 1,41; A(1,1) ve A(1,3) 2,24; B(5,4) 2,83; B(4,5) 3,16. k = 1: B. k = 5: '
          'üç A, iki B; karar A. k seçimi kararı değiştirdi.'),

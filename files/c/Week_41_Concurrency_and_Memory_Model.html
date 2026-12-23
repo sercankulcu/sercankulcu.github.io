@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Week 41 — Concurrency and the C Memory Model"
 permalink: /files/c/Week_41_Concurrency_and_Memory_Model.html
-excerpt: "Threads with C11 and POSIX, race conditions, mutexes and condition variables, thread-local storage, atomics and the memory model, reentrancy, and debugging deadlock."
+excerpt: "Programming with C, Week 41 lecture notes: threads, data races, mutexes and deadlock, condition variables, atomics and the memory model."
 lang: en
 hreflang:
   tr: /files/c/Hafta_41_Eszamanlilik.html
@@ -49,7 +49,7 @@ course:
   <div class="c-wk-goals">
     <strong>By the end of this week you can</strong>
     <ul>
-      <li>Create and join threads with both C11 and POSIX interfaces.</li>
+      <li>Create and join threads with the POSIX interface, and know its C11 counterpart, <code>&lt;threads.h&gt;</code>.</li>
       <li>Recognize a data race and explain why it is undefined behavior rather than merely wrong.</li>
       <li>Protect shared state with a mutex, and coordinate with a condition variable.</li>
       <li>Use atomics, and say what the memory model guarantees.</li>
@@ -63,7 +63,7 @@ course:
 <section>
   <h2><span class="c-wk-num">1</span>Threads</h2>
 
-  <p>C11 added <code>&lt;threads.h&gt;</code>; POSIX has had pthreads since 1995. The C11 interface is cleaner but less widely implemented — notably absent from glibc until recently and from macOS — so pthreads remains what production code uses.</p>
+  <p>C11 added <code>&lt;threads.h&gt;</code>; POSIX has had pthreads since 1995. The C11 interface is cleaner but less widely implemented — notably absent from glibc until version 2.28 (2018) and from macOS — so pthreads remains what production code uses.</p>
 
 <pre><code>/* POSIX */
 #include &lt;pthread.h&gt;
@@ -100,7 +100,7 @@ void *increment(void *arg)
     return NULL;
 }</code></pre>
 
-  <p>Run this on four threads and the result is not 4,000,000. <code>counter++</code> is three operations — load, add, store — and two threads interleaving them lose updates.</p>
+  <p>Run this on four threads and the result is usually not 4,000,000. <code>counter++</code> is three operations — load, add, store — and two threads interleaving them lose updates.</p>
 
   <p>The C standard's position is stronger than "you get a wrong number". Two threads accessing the same object without synchronization, where at least one writes, is a <strong>data race and therefore undefined behavior</strong>. The compiler may keep the variable in a register, reorder the accesses, or assume the race cannot happen. Reasoning about which interleaving you got is already the wrong question.</p>
 
@@ -216,7 +216,7 @@ counter++;                              /* also atomic for an atomic type */</co
       <tr><td><code>strtok</code></td><td><code>strtok_r</code></td></tr>
       <tr><td><code>localtime</code>, <code>gmtime</code></td><td><code>localtime_r</code>, <code>gmtime_r</code></td></tr>
       <tr><td><code>asctime</code>, <code>ctime</code></td><td><code>asctime_r</code>, <code>ctime_r</code></td></tr>
-      <tr><td><code>rand</code></td><td><code>rand_r</code>, or a per-thread generator</td></tr>
+      <tr><td><code>rand</code></td><td>A per-thread generator (POSIX.1-2024 removed <code>rand_r</code>)</td></tr>
       <tr><td><code>strerror</code></td><td><code>strerror_r</code></td></tr>
       <tr><td><code>getenv</code> with concurrent <code>setenv</code></td><td>Read the environment once at startup</td></tr>
     </tbody>
@@ -487,7 +487,7 @@ static void *ba(void *_) { (void)_;
 
   <p>The program hangs with no message. Attach a debugger to see why:</p>
 
-<pre><code>gdb -p $(pgrep concurrent)
+<pre><code>sudo gdb -p $(pgrep concurrent)
 (gdb) thread apply all bt</code></pre>
 
   <p>Both threads sit in <code>pthread_mutex_lock</code>, each holding what the other wants. Now make both functions lock <code>a</code> then <code>b</code> — the same order — and the deadlock becomes impossible. That single rule is the whole prevention.</p>
@@ -540,7 +540,7 @@ static void *ba(void *_) { (void)_;
 
   <details>
     <summary>What does the <code>_r</code> suffix mean, and why do those functions exist?</summary>
-    <p>Reentrant: the caller supplies the buffer or the state, so the function keeps none of its own. The originals — <code>strtok</code>, <code>localtime</code>, <code>strerror</code> — return pointers to shared static storage, so two threads calling them overwrite each other's results. The <code>_r</code> variants move that state into the caller and become safe.</p>
+    <p>Reentrant: the caller supplies the buffer or the state, so the function keeps none of its own. The originals — <code>strtok</code>, <code>localtime</code>, <code>strerror</code> — keep their result or position in shared static storage, so two threads calling them overwrite each other's results. The <code>_r</code> variants move that state into the caller and become safe.</p>
   </details>
 </section>
 

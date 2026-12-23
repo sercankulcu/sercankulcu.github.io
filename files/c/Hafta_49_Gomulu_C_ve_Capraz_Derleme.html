@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Hafta 49 — Gömülü C ve Çapraz Derleme"
 permalink: /files/c/Hafta_49_Gomulu_C_ve_Capraz_Derleme.html
-excerpt: "Bu ortamda işletim sistemi, malloc ve printf yoktur; RAM altmış dört kilobayttır ve derleyici, kendi çalıştığı işlemciden başka bir işlemci için kod üretir. C bugün de en çok, ilk tasarlandığı bu iş için kullanılır. Önceki kırk sekiz haftanın her varsayımının burada yeniden gözden geçirilmesi…"
+excerpt: "C ile Programlama dersi Hafta 49 ders notu: mikrodenetleyici, çapraz derleyici ve hedef üçlüsü, bağımsız ve barındırılan ortam."
 lang: tr
 hreflang:
   tr: /files/c/Hafta_49_Gomulu_C_ve_Capraz_Derleme.html
@@ -82,7 +82,7 @@ course:
 
   <h3>Harvard ve von Neumann</h3>
 
-  <p>Masaüstü bilgisayarda kod ve veri aynı adres uzayındadır. Birçok mikrodenetleyici bunları ayırır; örneğin AVR'de flash ve RAM için ayrı adres uzayları vardır. Tek adres uzayı kullanan Cortex-M bile flash'ı <code>0x08000000</code>'a, RAM'i <code>0x20000000</code>'a yerleştirir. Bu yüzden bir <code>const</code> tablo flash'ta kalabilir ve hiç RAM harcamaz; bir dizgi sabitine de bir tampondan farklı biçimde erişilir.</p>
+  <p>Masaüstü bilgisayarda kod ve veri aynı adres uzayındadır. Birçok mikrodenetleyici bunları ayırır; örneğin AVR'de flash ve RAM için ayrı adres uzayları vardır. Tek adres uzayı kullanan Cortex-M'de de flash ile RAM ayrı adreslerdedir; örneğin bir STM32'de flash <code>0x08000000</code>'da, RAM <code>0x20000000</code>'dadır. Bu yüzden bir <code>const</code> tablo flash'ta kalabilir ve hiç RAM harcamaz; bir dizgi sabitine de bir tampondan farklı biçimde erişilir.</p>
 </section>
 
 <section>
@@ -128,7 +128,7 @@ arm-none-eabi-gcc --version</code></pre>
 
   <p>Güvence altında <em>olanlar</em> şunlardır: dilin kendisi, sabit genişlikli türler ve sınırlar. 37. haftada <code>&lt;stdint.h&gt;</code> hakkında öğrendiklerinizin hepsi burada doğrudan geçerlidir. Küçük bir yongada <code>int</code> gerçekten 16 bit olabileceği için bu bilgiler burada daha da önemlidir.</p>
 
-  <p>Uygulamada <code>arm-none-eabi</code> gibi bir araç zinciri newlib ile birlikte gelir. newlib kütüphanenin bir alt kümesini sağlar. Bunun içinde, sizin yazmanız gereken <code>_write</code>'ı çağıran ve sorunsuz bağlanan bir <code>printf</code> da vardır. İlk gömülü <code>printf</code> denemesinin çoğu zaman sorunsuz bağlanıp hiçbir çıktı üretmemesi bundandır.</p>
+  <p>Uygulamada <code>arm-none-eabi</code> gibi bir araç zinciri newlib ile birlikte gelir. newlib kütüphanenin bir alt kümesini sağlar. Bunun içinde, sizin yazmanız gereken <code>_write</code>'ı çağıran bir <code>printf</code> da vardır. <code>_write</code> yoksa bağlama başarısız olur; <code>--specs=nosys.specs</code> ise boş bir taslak ekler. İlk gömülü <code>printf</code> denemesinin çoğu zaman sorunsuz bağlanıp hiçbir çıktı üretmemesi bundandır.</p>
 </section>
 
 <section>
@@ -263,12 +263,13 @@ void (* const vector_table[])(void) = {
 #define UART_FR   (*(volatile uint32_t *)(UART0_BASE + 0x018))
 #define UART_FR_TXFF (1u &lt;&lt; 5)          /* transmit FIFO full */
 
-/* Initialized: lives in .data, copied from flash by the startup code. */
-static uint32_t boot_marker = 0xDEADBEEF;
+/* Initialized: lives in .data, copied from flash by the startup code.
+   volatile, or the optimizer folds the value into the code. */
+static volatile uint32_t boot_marker = 0xDEADBEEF;
 
 /* Zero-initialized: lives in .bss, cleared by the startup code. */
 static uint32_t counter;
-static uint8_t  buffer[256];
+static volatile uint8_t buffer[256];
 
 static void uart_putc(char c)
 {
@@ -343,6 +344,7 @@ int main(void)
 
 <pre><code>arm-none-eabi-gcc -mcpu=cortex-m3 -mthumb \
     -ffreestanding -nostdlib -O2 -Wall -Wextra -g \
+    -fno-tree-loop-distribute-patterns \
     -T firmware.ld -o firmware.elf startup.c main.c -lgcc
 
 arm-none-eabi-objcopy -O binary firmware.elf firmware.bin
@@ -361,7 +363,7 @@ superloop starts; Ctrl-A X to quit QEMU
 tick 1
 tick 2</code></pre>
 
-  <p>QEMU'dan çıkmak için Ctrl-A, ardından X'e basın.</p>
+  <p>QEMU'dan çıkmak için Ctrl-A, ardından X'e basın. <code>-fno-tree-loop-distribute-patterns</code> bayrağı gereklidir: GCC <code>-O2</code> ile iki başlangıç döngüsünü <code>memcpy</code> ve <code>memset</code> çağrılarına dönüştürebilir, <code>-nostdlib</code> ile de bu fonksiyonları sağlayan bir kütüphane yoktur.</p>
 
   <h3>Çıktının gösterdiği dört nokta</h3>
 
@@ -377,9 +379,9 @@ tick 2</code></pre>
 
 <pre><code>arm-none-eabi-size firmware.elf</code></pre>
 <pre><code>   text    data     bss     dec     hex filename
-   1284       4     264    1552     610 firmware.elf</code></pre>
+   1284       4     260    1548     60c firmware.elf</code></pre>
 
-  <p>Flash'ta 1284 bayt kod ve sabit, 4 bayt ilklendirilmiş veri ve 264 bayt sıfırlanmış veri var. Bunu aynı programın ana makine için derlenmiş hâliyle karşılaştırın: barındırılan bir <code>hello world</code> programına megabaytlarca C kütüphanesi bağlanır. Buradaki imajın tamamı ise bu paragrafın HTML kodundan bile küçüktür.</p>
+  <p>Flash'ta 1284 bayt kod ve sabit, 4 bayt ilklendirilmiş veri ve 260 bayt sıfırlanmış veri var. Bunu aynı programın ana makine için derlenmiş hâliyle karşılaştırın: barındırılan bir <code>hello world</code> programına megabaytlarca C kütüphanesi bağlanır. Buradaki imajın tamamı ise yaklaşık 1,3 KB'dir.</p>
 
 <pre><code>arm-none-eabi-objdump -h firmware.elf          # section addresses
 arm-none-eabi-objdump -d firmware.elf | head -30
@@ -429,7 +431,7 @@ gdb-multiarch firmware.elf
 
   <details>
     <summary><code>arm-none-eabi-gcc</code> içindeki <code>none</code> ne anlama gelir?</summary>
-    <p><code>none</code>, hedef üçlüsünün üretici ya da işletim sistemi alanıdır ve çıplak donanım anlamına gelir; yani işletim sistemi yoktur. Bağımsız ortamı seçen de bu alandır: süreç yükleyicisi yoktur, sistem çağrısı yoktur ve barındırılan standart kütüphane güvence altında değildir.</p>
+    <p><code>none</code>, hedef üçlüsünün üretici ya da işletim sistemi alanıdır ve çıplak donanım anlamına gelir; yani işletim sistemi yoktur. Süreç yükleyicisi ve sistem çağrısı da yoktur. Derleyiciyi bağımsız ortam kipine geçiren ise bu ad değil, <code>-ffreestanding</code> bayrağıdır.</p>
   </details>
 
   <details>
@@ -449,7 +451,7 @@ gdb-multiarch firmware.elf
 
   <details>
     <summary>Başıboş bir işaretçi mikrodenetleyicide neden masaüstüne göre daha tehlikelidir?</summary>
-    <p>Çünkü genellikle bellek yönetim birimi yoktur, dolayısıyla hataya yol açacak geçersiz bir adres de yoktur. Yazma işlemi başka bir değişkenin, yığının ya da bir çevre birimi yazmacının üzerine düşer ve yürütme sürer. Masaüstünde hemen bölütleme hatasına yol açacak bir yanlış, burada belirtisi bambaşka bir yerde görülen sessiz bir bozulmaya dönüşür.</p>
+    <p>Çünkü genellikle bellek yönetim birimi yoktur; işlemci yalnızca karşılığı olmayan bir adreste hata verir, başka bir şeye ait bellekte vermez. Yazma işlemi başka bir değişkenin, yığının ya da bir çevre birimi yazmacının üzerine düşer ve yürütme sürer. Masaüstünde hemen bölütleme hatasına yol açacak bir yanlış, burada belirtisi bambaşka bir yerde görülen sessiz bir bozulmaya dönüşür.</p>
   </details>
 </section>
 

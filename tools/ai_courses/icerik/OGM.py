@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 ICERIK = dict(
-    excerpt=('Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 12: Olasılıksal Grafik Modeller dersinin tanıtımı; Bayes ağları, '
-             'Markov ağları, saklı Markov modeli, çıkarım ve öğrenme, kısa tarihçe, komşu dersler ve ayrışma noktaları.'),
+    excerpt='Bölüm 12 sunumu, Olasılıksal Grafik Modeller: Bayes ağları, Markov ağları, saklı Markov modeli, çıkarım ve öğrenme, tarihçe ve komşu dersler.',
     gundem=['Bayes ağları', 'Markov ağları', 'Koşullu bağımsızlık', 'Çıkarım', 'Parametre öğrenme', 'Komşu dersler'],
     tanim=('Olasılıksal grafik modeller, çok sayıda belirsiz değişkenin ortak dağılımını bir <b>çizge</b> ile gösterir: '
            'düğümler değişkenler, kenarlar doğrudan bağımlılıklardır. Çizgenin söylediği koşullu bağımsızlıklar dev bir '
@@ -92,7 +91,7 @@ ICERIK = dict(
     riskler=[
         ('Tahminle doldurulan tablolar', 'Veri yoksa olasılık tabloları uzman tahminiyle dolar; yüzde 83 gibi kesin görünen sonuç bu tahminlerin belirsizliğini gizler.'),
         ('Yanlış bağımsızlık varsayımı', 'Gerçekte bağımlı iki kanıtı bağımsız saymak aynı bilgiyi iki kez sayar; model aşırı emin bir sonuca varır.'),
-        ('Mahkemede olasılık hatası', 'Kanıtın olasılığını suçluluğun olasılığı sanmak (savcı yanılgısı) ve taban oranını unutmak masum birini suçlu gösterebilir.'),
+        ('Mahkemede olasılık hatası', 'Suçsuz birinde o kanıtın çıkma olasılığını suçsuzluğun olasılığı sanmak (savcı yanılgısı) ve taban oranını unutmak masum birini suçlu gösterebilir.'),
         ('Yakınsamamış örnekleme', 'MCMC zinciri erken durdurulursa sonsal dağılım yanlış çıkar; yakınsama tanıları raporlanmadan sonuç güvenilmez.'),
     ],
 )

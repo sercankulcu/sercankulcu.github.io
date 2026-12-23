@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 ICERIK = dict(
-    excerpt=('Guide to AI and Data Courses, Chapter 4 slides: Artificial Neural Networks — the artificial neuron, perceptron, '
-             'multilayer networks, backpropagation, training, history and neighboring courses.'),
+    excerpt='Chapter 4 slides, Artificial Neural Networks: the artificial neuron, perceptron, multilayer networks, backpropagation, training, history and neighboring courses.',
     gundem=['Artificial neuron', 'Perceptron', 'Multilayer networks', 'Backpropagation', 'Training and generalization', 'Neighboring courses'],
     tanim=('Artificial neural networks are models built by connecting, in layers, simple units that take a weighted sum and '
            'pass it through an activation function. Learning means <b>adjusting the weights</b> so as to reduce a loss '

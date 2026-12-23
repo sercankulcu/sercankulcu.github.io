@@ -1,9 +1,6 @@
 # -*- coding: utf-8 -*-
 NOT = dict(
-    excerpt=('Guide to AI and Data Courses, Chapter 39 lecture notes: the question, history and core concepts of '
-             'Bioinformatics; Needleman-Wunsch sequence alignment, genome assembly with k-mers and de Bruijn graphs, '
-             'and multiple testing correction, with worked examples and a look at how the course overlaps with and '
-             'differs from its neighbors.'),
+    excerpt='Chapter 39 lecture notes, Bioinformatics: Needleman-Wunsch sequence alignment, genome assembly with k-mers and de Bruijn graphs, multiple testing correction.',
     lead=('Sequence a bacterium taken from a patient and you get millions of short DNA fragments, none of which tells you '
           'where it belongs or which gene it comes from. From these fragments we have to assemble a genome, compare its '
           'genes with known sequences in a database, and pick out, from among thousands, the genes that really changed. '
@@ -95,7 +92,7 @@ NOT = dict(
              'significance.</p>'),
         ]),
         dict(baslik='Genomes from short reads: k-mers and the de Bruijn graph', govde=[
-            'Sequencing machines cannot read a genome in one go. Instead they produce millions of <em>reads</em>, each a '
+            'Sequencing machines cannot read a genome in one go. Instead, the common short-read machines produce millions of <em>reads</em>, each a '
             'few hundred letters long, and the genome has to be pieced back together from them like a jigsaw puzzle. The '
             'most common approach is built on <strong>k-mers</strong>, the substrings of length <span class="m">k</span> '
             'that appear in a sequence. A sequence of length <span class="m">L</span> contains '
@@ -120,8 +117,8 @@ NOT = dict(
              '<span class="m">AT, TG, GC, CG, GT, TG, GG, GC, CA</span> → ATGCGTGGCA</li>'
              '<li><strong>Reading.</strong> Both paths use all eight edges, so two different sequences give exactly the '
              'same set of k-mers.</li></ol>'
-             '<p>The ambiguity comes from repetition: TG and GC each appear twice. When a repeat is longer than '
-             '<span class="m">k</span>, the k-mers alone cannot tell us the order in which to traverse the path.</p>'),
+             '<p>The ambiguity comes from repetition: TG and GC each appear twice. When a repeat has '
+             '<span class="m">k − 1</span> or more letters, the k-mers alone may not tell us the order in which to traverse the path.</p>'),
             'Real genomes are full of repeats, so instead of a single genome, assemblers often return <em>contigs</em> '
             '(contiguous pieces) that break off wherever the ambiguity begins. A larger <span class="m">k</span> helps '
             'to separate repeats but extracts fewer k-mers from each read, while a smaller <span class="m">k</span> '
@@ -146,7 +143,7 @@ NOT = dict(
              'discovery at all. <strong>Benjamini-Hochberg (BH)</strong>: sort the p-values in increasing order '
              '(<span class="m">p<sub>(1)</sub> ≤ … ≤ p<sub>(m)</sub></span>), find the largest '
              '<span class="m">i</span> for which <span class="m">p<sub>(i)</sub> ≤ (i / m) · q</span>, and declare the '
-             'first <span class="m">i</span> genes significant. This holds the <em>false discovery rate</em> (FDR) at '
+             'first <span class="m">i</span> genes significant. For independent tests, this holds the <em>false discovery rate</em> (FDR) at '
              '<span class="m">q</span>.</p>'),
             ('ornek', 'Ten genes, two corrections', '<p>Take <span class="m">m = 10</span> genes with these sorted p-values '
              '(made up for illustration): <span class="m">0.001, 0.008, 0.012, 0.021, 0.034, 0.041, 0.20, 0.35, 0.62, '

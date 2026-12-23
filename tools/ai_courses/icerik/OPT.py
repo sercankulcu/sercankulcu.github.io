@@ -1,11 +1,10 @@
 # -*- coding: utf-8 -*-
 ICERIK = dict(
-    excerpt=('Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 33: Optimizasyon dersinin tanıtımı; amaç ve kısıt, doğrusal '
-             'programlama, konvekslik, gradyan yöntemleri, yapay zekâda neden gerektiği, kısa tarihçe ve komşu dersler.'),
+    excerpt='Bölüm 33 sunumu, Optimizasyon: amaç ve kısıt, doğrusal programlama, konvekslik, gradyan yöntemleri, yapay zekâda neden gerektiği, tarihçe ve komşu dersler.',
     gundem=['Amaç ve kısıt', 'Doğrusal programlama', 'Konvekslik', 'Gradyan yöntemleri', 'YZ\'de nerede', 'Komşu dersler'],
     tanim=('Optimizasyon, kısıtlara uyarak bir <b>amaç fonksiyonunu</b> en küçük ya da en büyük yapan değerleri bulmayı '
            'inceler. Yapay zekâda bir modeli eğitmek, kayıp fonksiyonunu en küçükleyen ağırlıkları aramaktır; bu yüzden '
-           'her öğrenme algoritmasının içinde bir optimizasyon yöntemi çalışır.'),
+           'hemen her öğrenme algoritmasının içinde bir optimizasyon yöntemi çalışır.'),
     tarihce=[
         ('1847', 'Cauchy, denklem sistemlerini çözmek için en dik iniş (gradyan inişi) yöntemini önerir.'),
         ('1947', 'Dantzig doğrusal programlama için simpleks yöntemini geliştirir.'),
@@ -27,7 +26,7 @@ ICERIK = dict(
     akis=[('Modelle', 'değişken, amaç,\nkısıt'), ('Sınıflandır', 'doğrusal mı,\nkonveks mi?'), ('Yöntem seç', 'simpleks,\ngradyan, ...'),
           ('Çöz', 'yakınsamayı\nizle'), ('Doğrula', 'duyarlılık,\nkısıt denetimi')],
     akis_ornek=('<b>Örnek:</b> Bir sinir ağını eğitmek bir optimizasyon problemidir: değişkenler ağırlıklar, amaç ortalama '
-                'kayıptır. Problem konveks değildir; bu yüzden küçük gruplarla stokastik gradyan inişi ya da Adam '
+                'kayıptır. Problem konveks değildir, veri de büyüktür; bu yüzden küçük gruplarla stokastik gradyan inişi ya da Adam '
                 'kullanılır ve kayıp eğrisi doğrulama kümesinde izlenir.'),
     onkosul_ek=[
         ('Analiz (Kalkülüs)', 'türev, kısmi türev ve Taylor açılımı: gradyanın ve Hessian\'ın dili', None),

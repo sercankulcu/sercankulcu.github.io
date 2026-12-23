@@ -179,21 +179,6 @@ def launch(p):
     sys.exit('Chrome ya da Edge bulunamadi (ya da "playwright install chromium" calistirin).')
 
 
-SIM = '.ds-deck__slide.is-active .ds-sim'
-
-
-def sim_shot(page):
-    """Sunumun icindeki simulator slaydi (sim.js): betik calissin diye kisa beklenir; outerHTML
-    ile kopyalanamayan <canvas> cizimleri resme cevrilir."""
-    if not page.evaluate("(s) => !!document.querySelector(s)", SIM):
-        return
-    page.wait_for_timeout(800)
-    page.evaluate("""(s) => document.querySelectorAll(s + ' canvas').forEach(c => {
-        const i = document.createElement('img'); i.src = c.toDataURL('image/png'); i.className = c.className;
-        i.style.cssText = c.style.cssText; i.style.width = c.clientWidth + 'px'; i.style.height = c.clientHeight + 'px';
-        c.replaceWith(i); })""", SIM)
-
-
 def render(page, url, public_url=None):
     page.goto(url, wait_until='networkidle')
     page.wait_for_selector('#ds-deck-next', state='attached')
@@ -202,7 +187,6 @@ def render(page, url, public_url=None):
     snaps = []
     while True:
         page.wait_for_timeout(30)
-        sim_shot(page)
         snaps.append(page.evaluate(SNAP))
         if page.evaluate(DONE) or len(snaps) > expected + 5:
             break

@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 ICERIK = dict(
-    excerpt=('Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 18: Bilgisayarlı Görü dersinin tanıtımı; tanıma, nesne bulma, '
-             'bölütleme, kamera geometrisi, görüntü işlemeden farkı, kısa tarihçe, komşu dersler, örtüşme ve ayrışma noktaları.'),
+    excerpt='Bölüm 18 sunumu, Bilgisayarlı Görü: tanıma, nesne bulma, bölütleme, kamera geometrisi, görüntü işlemeden farkı, tarihçe ve komşu dersler.',
     gundem=['Görüntüden anlam', 'Öznitelikler', 'Tanıma ve nesne bulma', 'Kamera ve 3B', 'Video ve hareket', 'Komşu dersler'],
     tanim=('Bilgisayarlı görü, bir görüntüden ya da videodan <b>anlam çıkarmayı</b> inceler: hangi nesneler var, nerede, '
            'sahne nasıl bir üç boyutlu yapıya sahip. Girdi görüntüdür ama çıktı görüntü değildir: etiket, kutu, maske ya da '
@@ -22,7 +21,7 @@ ICERIK = dict(
         ('Kamera modeli', 'İğne deliği modeli, kalibrasyon, iç ve dış parametre.'),
         ('Çoklu görüş', 'Stereo, epipolar geometri, hareketten yapı.'),
         ('Hareket ve izleme', 'Optik akış; videoda nesneyi kareden kareye izleme.'),
-        ('Evrişimli ağlar', 'CNN ve görüntü dönüştürücüleri (ViT).'),
+        ('Evrişimli ağlar', 'CNN; görüntü dönüştürücüsü (ViT) evrişimsiz seçenektir.'),
     ],
     akis=[('Görüntü\nal', 'kamera,\nvideo'), ('Ön işle', 'görüntü işleme\nadımları'), ('Temsil\nçıkar', 'öznitelik,\nCNN'),
           ('Yorumla', 'sınıf, kutu,\nderinlik'), ('Karar ver', 'fren, alarm,\nsayım')],
@@ -50,7 +49,7 @@ ICERIK = dict(
     ],
     araclar=['OpenCV', 'PyTorch / torchvision', 'Ultralytics YOLO', 'Detectron2', 'COLMAP', 'Open3D'],
     veriler=['ImageNet', 'COCO', 'PASCAL VOC', 'KITTI', 'Cityscapes', 'ADE20K'],
-    araclar_not='Görü, görüntü işlemenin aksine <b>çok sayıda etiketli görüntüye</b> ihtiyaç duyar; COCO\'da her nesne için kutu ve maske elle çizilmiştir.',
+    araclar_not='Görü, görüntü işlemenin aksine <b>çok sayıda etiketli görüntüye</b> ihtiyaç duyar; COCO\'da nesnelerin maskeleri elle çizilmiştir.',
     yanilgilar=[
         ('Bilgisayarlı görü, görüntü işlemenin başka adıdır.', 'Görüntü işleme görüntüyü dönüştürür; görü görüntüden anlam çıkarır. Görü, görüntü işlemeyi ön adım olarak kullanır.'),
         ('Görü artık çözülmüş bir problemdir.', 'Ağlar, eğitim verisinden farklı ışık, hava ya da kamerada hâlâ belirgin biçimde yanılabilir.'),
@@ -92,7 +91,7 @@ ICERIK = dict(
     riskler=[
         ('Yüz tanıma ve gözetim', 'Kalabalıkta kişi tanıma, rıza olmadan izlemeye dönüşebilir; birçok ülke kamusal alanda kullanımını sınırlıyor.'),
         ('Eşit olmayan başarım', 'Eğitim verisinde az temsil edilen ten renklerinde ve yaş gruplarında hata oranı belirgin biçimde yüksek çıkabilir.'),
-        ('Saldırgan örnekler', 'İnsan gözünün fark etmediği küçük bir çıkartma, bir dur levhasını model için başka bir levhaya çevirebilir.'),
+        ('Saldırgan örnekler', 'İnsanın önemsemeyeceği küçük bir çıkartma, bir dur levhasını model için başka bir levhaya çevirebilir.'),
         ('Güvenlik açısından kritik hatalar', 'Otonom sürüşte kaçırılan tek bir yaya, ortalama doğruluğun anlatmadığı bir bedeldir.'),
     ],
 )

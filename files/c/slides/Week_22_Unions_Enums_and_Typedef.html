@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Week 22: Unions, Enumerations, and Type Aliases"
 permalink: /files/c/slides/Week_22_Unions_Enums_and_Typedef.html
-excerpt: "Programming with C, Week 22 slides: enumerations and the -Wswitch check, typedef, unions sharing the same bytes, tagged unions, structure padding and offsetof, and a variant type with a space audit."
+excerpt: "Programming with C, Week 22 slides: enumerations and the -Wswitch check, typedef, unions sharing the same bytes, tagged unions."
 lang: en
 hreflang:
   tr: /files/c/sunumlar/Hafta_22_Birlesimler_ve_Numaralandirmalar.html
@@ -104,7 +104,7 @@ course:
         <section class="ds-deck__slide" data-title="Learning Outcomes" data-section="Introduction">
           <p class="ds-deck__kicker">Introduction</p>
           <h2>Learning Outcomes</h2>
-          <p class="ds-deck__small">Three small features finish C's type system. The enumeration buys a static check the language otherwise never offers; the union is the only place C lets you read the same bytes two ways.</p>
+          <p class="ds-deck__small">Three small features finish C's type system. The enumeration buys a static check the language otherwise never offers; the union lets you read the same bytes in two ways.</p>
           <div class="ds-deck__grid ds-deck__grid--2">
             <div class="ds-deck__card c22-c"><strong>Enumerations</strong><p>Define enumerations and use the compiler warning they unlock.</p></div>
             <div class="ds-deck__card c22-c"><strong><code>typedef</code></strong><p>Use <code>typedef</code> where it helps and recognize where it hides too much.</p></div>
@@ -231,7 +231,7 @@ IntPtr a, b;              <span class="cm">/* both pointers — surprising, but 
 };</pre>
             <ul class="ds-deck__small">
               <li>A structure places its members side by side.</li>
-              <li>A union's members all start at offset 0. Its size is that of its <strong>largest</strong> member.</li>
+              <li>A union's members all start at offset 0. Its size is that of its <strong>largest</strong> member, rounded up if alignment requires it.</li>
               <li>Only one member holds a meaningful value at any moment.</li>
             </ul>
           </div>
@@ -247,7 +247,7 @@ v.as_int = 42;
 printf("%d\n", v.as_int);      <span class="cm">/* fine */</span>
 printf("%f\n", v.as_double);   <span class="cm">/* garbage: you did not store a double */</span></pre>
           <div class="ds-deck__grid ds-deck__grid--2 c22-gap">
-            <div class="ds-deck__card c22-c"><span class="ds-deck__tag">Legitimate</span><strong>Type punning</strong>Reading another member is <em>unspecified</em>; implementations commonly reinterpret the bytes. That makes unions the standard way to inspect a value's representation, as week 4's float-byte dump did by another route.</div>
+            <div class="ds-deck__card c22-c"><span class="ds-deck__tag">Legitimate</span><strong>Type punning</strong>Reading another member reinterprets the stored bytes in the type of that member (C17 6.5.2.3). That makes unions a standard way to inspect a value's representation, as week 4's float-byte dump did by another route.</div>
             <div class="ds-deck__card c22-c"><span class="ds-deck__tag">Not legitimate</span><strong>Losing track</strong>Forgetting which member is live. A bare union carries no record of that, so on its own it is almost always wrong.</div>
           </div>
         </section>
@@ -578,10 +578,10 @@ variants.c:64:13: <span class="c22-w">warning</span>: enumeration value 'TOKEN_S
           <h2>Common Mistakes</h2>
           <div class="ds-deck__grid ds-deck__grid--2">
             <div class="ds-deck__card c22-c"><strong><code>default</code> in a switch over an enum</strong>Loses the unhandled-value warning. Omit it; handle out-of-range after the switch.</div>
-            <div class="ds-deck__card c22-c"><strong>Reading a union member you did not write</strong>Unspecified value. Track the live member with a tag.</div>
+            <div class="ds-deck__card c22-c"><strong>Reading a union member you did not write</strong>The stored bytes are read in the wrong type. Track the live member with a tag.</div>
             <div class="ds-deck__card c22-c"><strong>A bare union in an interface</strong>Callers cannot know what is valid. Wrap it in a struct with an enum tag.</div>
             <div class="ds-deck__card c22-c"><strong><code>sizeof</code> = sum of members</strong>Off by the padding. Use <code>sizeof</code> and <code>offsetof</code>; never compute by hand.</div>
-            <div class="ds-deck__card c22-c"><strong>Members smallest-first</strong>Wasted space, worse cache use. Declare largest to smallest.</div>
+            <div class="ds-deck__card c22-c"><strong>Small and large members mixed</strong>Wasted space, worse cache use. Declare largest to smallest.</div>
             <div class="ds-deck__card c22-c"><strong><code>const IntPtr</code></strong>A const pointer, not a pointer to const. Do not hide <code>*</code> behind a typedef.</div>
             <div class="ds-deck__card c22-c"><strong>Writing a struct's bytes to a file</strong>Padding and layout are not portable. Serialize member by member (week 37).</div>
             <div class="ds-deck__card c22-c"><strong>An enum holds only listed values</strong>It can hold any value of the underlying type. Validate input before switching on it.</div>
@@ -661,7 +661,7 @@ U: 8</pre>
             <ol>
               <li>A compile-time check: a <code>switch</code> with no <code>default</code> warns about every enumerator not handled. Enumerations also respect scope and are visible in a debugger; macros are neither.</li>
               <li>It makes every value “handled” and switches <code>-Wswitch</code> off: a static guarantee traded for a runtime fallback.</li>
-              <li>Nothing records which member is valid, and reading the wrong one gives an unspecified result. An enum tag in a struct makes the state explicit and checkable.</li>
+              <li>Nothing records which member is valid, and reading the wrong one interprets the bytes in the wrong type. An enum tag in a struct makes the state explicit and checkable.</li>
               <li><code>memcmp</code> compares padding too, and its contents are unspecified. Compare members individually.</li>
             </ol>
           </details>
@@ -674,7 +674,7 @@ U: 8</pre>
           <ul>
             <li>An enumeration names integer constants; a <code>switch</code> over it with <strong>no <code>default</code></strong> is checked by <code>-Wswitch</code>.</li>
             <li><code>typedef</code> makes a name, not a type. Do not hide a <code>*</code> behind one.</li>
-            <li>A union's members share the same bytes; its size is that of the largest member.</li>
+            <li>A union's members share the same bytes; its size is that of the largest member, rounded up for alignment.</li>
             <li>A <strong>tagged union</strong> (enum tag + union in a struct) records which member is live.</li>
             <li>Alignment puts <strong>padding</strong> between members and at the end; declare members largest to smallest.</li>
             <li>Measure with <code>sizeof</code> and <code>offsetof</code>; padding contents are unspecified.</li>

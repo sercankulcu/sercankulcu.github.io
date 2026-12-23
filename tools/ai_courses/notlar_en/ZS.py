@@ -1,8 +1,6 @@
 # -*- coding: utf-8 -*-
 NOT = dict(
-    excerpt=('Guide to AI and Data Courses, Chapter 29 lecture notes: the central question, history and core concepts of Time '
-             'Series Analysis and Forecasting; trend and seasonality, stationarity and autocorrelation, exponential '
-             'smoothing and forecast evaluation; worked examples, and how the course overlaps with and differs from its neighbors.'),
+    excerpt='Chapter 29 lecture notes, Time Series Analysis and Forecasting: trend and seasonality, stationarity and autocorrelation.',
     lead=('A supermarket chain wants to know next week\'s milk sales. It has daily sales figures going back years, but '
           'they are not independent samples drawn at random; they are measurements taken one after another. Monday\'s '
           'sales depend on the weekend, and this summer looks like last summer. Time series analysis is the course about '
@@ -218,7 +216,7 @@ NOT = dict(
          'Find the level after the third observation and the forecast for the fourth value.',
          '<span class="m">ℓ<sub>1</sub> = 10</span>, <span class="m">ℓ<sub>2</sub> = 0.3·20 + 0.7·10 = 13</span> and '
          '<span class="m">ℓ<sub>3</sub> = 0.3·10 + 0.7·13 = 12.1</span>, so the forecast is <span class="m">12.1</span>. '
-         'With its low <span class="m">α</span>, the method responded only slowly to the jump in the two observations.'),
+         'With its low <span class="m">α</span>, the method responded only weakly to the jump in the second observation.'),
         ('An analyst splits a monthly sales series at random into 80% training and 20% test data and finds a very low error. '
          'Why is this result unreliable, and what is the correct approach?',
          'The test months fall between neighboring months in the training set, so the model knows the values on either side '

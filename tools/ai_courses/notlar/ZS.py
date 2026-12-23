@@ -1,8 +1,6 @@
 # -*- coding: utf-8 -*-
 NOT = dict(
-    excerpt=('Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 29 ders notu: Zaman Serisi Analizi ve Tahmin dersinin sorusu, '
-             'tarihçesi ve temel kavramları; eğilim ve mevsimsellik, durağanlık ve öz ilinti, üstel düzleştirme ve '
-             'tahmin değerlendirme; çözümlü örnekler, komşu derslerle örtüşme ve ayrışma.'),
+    excerpt='Bölüm 29 ders notu, Zaman Serisi Analizi ve Tahmin: eğilim ve mevsimsellik, durağanlık ve öz ilinti, üstel düzleştirme ve tahmin değerlendirme, çözümlü örnekler.',
     lead=('Bir market zinciri gelecek haftanın süt satışını bilmek istiyor. Elinde yıllardır her gün tutulan satış '
           'sayıları var; ama bu sayılar rastgele çekilmiş bağımsız örnekler değil, birbirini izleyen ölçümler. Pazartesi '
           'satışı hafta sonundan, bu yılın yazı geçen yılın yazından etkileniyor. Zaman serisi analizi bu sıranın '
@@ -149,9 +147,9 @@ NOT = dict(
              '<li><strong>Tek adım tahminler.</strong> <span class="m">t = 2…6</span> için tahmin bir önceki düzeydir: '
              '<span class="m">20, 22, 22, 24, 27</span>. Gerçek değerler <span class="m">24, 22, 26, 30, 28</span>; '
              'hatalar <span class="m">4, 0, 4, 6, 1</span>.</li>'
-             '<li><strong>Ortalama mutlak hata.</strong> <span class="m">OMH = (4 + 0 + 4 + 6 + 1)/5 = 3,0</span>.</li>'
+             '<li><strong>Ortalama mutlak hata.</strong> <span class="m">MAE = (4 + 0 + 4 + 6 + 1)/5 = 3,0</span>.</li>'
              '<li><strong>Karşılaştırma.</strong> "Naif" yöntem (tahmin = bir önceki değer) hataları '
-             '<span class="m">4, 2, 4, 4, 2</span> verir, <span class="m">OMH = 3,2</span>. Düzleştirme biraz daha '
+             '<span class="m">4, 2, 4, 4, 2</span> verir, <span class="m">MAE = 3,2</span>. Düzleştirme biraz daha '
              'iyi; ama beş nokta bir sonuç için çok az, fark tesadüf olabilir.</li>'
              '<li><strong>Gelecek.</strong> Sonraki değerin tahmini <span class="m">27,5</span>. Hataların kareleri '
              'ortalaması <span class="m">(16 + 0 + 16 + 36 + 1)/5 = 13,8</span>, karekökü '
@@ -167,7 +165,7 @@ NOT = dict(
             '<span class="m">k</span> noktayla eğit, sonraki noktayı tahmin et, hatayı kaydet; pencereyi bir adım '
             'ilerlet ve yinele. Yukarıdaki tek adım hatalar tam olarak bu düzenle hesaplandı: her tahmin yalnızca '
             'kendisinden önceki veriyi kullandı.',
-            'Hata ölçütü için de seçim vardır: OMH sade ve aykırı değerlere dayanıklıdır, kök ortalama kare hata (KOKH) '
+            'Hata ölçütü için de seçim vardır: MAE sade ve aykırı değerlere dayanıklıdır, kök ortalama kare hata (RMSE) '
             'büyük hataları daha çok cezalandırır. Seriler arası karşılaştırmada ölçekten bağımsız olan yüzde hata '
             'ya da naif yönteme oranlanmış hata kullanılır. Hangisi seçilirse seçilsin, her yeni yöntem '
             '<em>naif ya da mevsimsel naif tahminle</em> karşılaştırılır: bunu geçemeyen karmaşık model gereksizdir.',
@@ -210,7 +208,7 @@ NOT = dict(
          'gözlemden sonra düzeyi ve dördüncü değerin tahminini bulun.',
          '<span class="m">ℓ<sub>1</sub> = 10</span>; <span class="m">ℓ<sub>2</sub> = 0,3·20 + 0,7·10 = 13</span>; '
          '<span class="m">ℓ<sub>3</sub> = 0,3·10 + 0,7·13 = 12,1</span>. Tahmin <span class="m">12,1</span>. Düşük '
-         '<span class="m">α</span> iki gözlemin sıçramasına yavaş tepki verdi.'),
+         '<span class="m">α</span> ikinci gözlemdeki sıçramaya zayıf tepki verdi.'),
         ('Bir analist aylık satış serisini rastgele %80 eğitim, %20 test diye bölüp çok düşük hata buluyor. Neden '
          'güvenilmez ve doğru yol nedir?',
          'Test ayları eğitimdeki komşu ayların arasına düşer; model aradaki değerleri biliyor (geleceğin bilgisi '

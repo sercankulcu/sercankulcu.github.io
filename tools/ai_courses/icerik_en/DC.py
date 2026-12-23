@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 ICERIK = dict(
-    excerpt=('Guide to AI and Data Courses, Chapter 31 slides: Linear Algebra — vectors and matrices, linear maps, '
-             'eigenvalues, SVD, why AI needs it, history and neighboring courses.'),
+    excerpt='Chapter 31 slides, Linear Algebra: vectors and matrices, linear maps, eigenvalues, SVD, why AI needs it, history and neighboring courses.',
     gundem=['Vectors and matrices', 'Linear systems', 'Eigenvalues', 'SVD and PCA', 'Where in AI', 'Neighboring courses'],
     tanim=('Linear algebra studies vectors, matrices and <b>linear transformations</b>. In AI and data courses almost '
            'everything is a vector: an image, a word, a user. A neural network layer is, to a large extent, a matrix '
@@ -98,7 +97,7 @@ ICERIK = dict(
     riskler=[
         ('Ill-conditioning', 'With a large condition number, a tiny input error is magnified many times; the answer fills up with meaningless digits.'),
         ('The normal equations trap', 'Forming AᵀA for least squares squares the condition number; solving with QR or SVD is safer.'),
-        ('Silent shape errors', 'NumPy broadcasting combines mismatched shapes without an error; the result is wrong but looks fine.'),
+        ('Silent shape errors', 'NumPy broadcasting can combine different shapes without an error; the result is wrong but looks fine.'),
         ('Misreading PCA', 'On unscaled features PCA favors the variable with the largest units; a component is not always a meaningful factor.'),
     ],
 )

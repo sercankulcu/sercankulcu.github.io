@@ -1,8 +1,6 @@
 # -*- coding: utf-8 -*-
 NOT = dict(
-    excerpt=('Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 13 ders notu: Üretken Modeller dersinin sorusu, tarihçesi ve temel '
-             'kavramları; olabilirlik ve özbağlanımlı modeller, gizil değişkenler ve VAE, çekişmeli ağlar ve difüzyon; '
-             'çözümlü örnekler, komşu derslerle örtüşme ve ayrışma.'),
+    excerpt='Bölüm 13 ders notu, Üretken Modeller: olabilirlik ve özbağlanımlı modeller, gizil değişkenler ve VAE, çekişmeli ağlar ve difüzyon, çözümlü örnekler.',
     lead=('Bir metin kutusuna "karlı bir dağın başında kırmızı bir ev" yazıyoruz ve birkaç saniye sonra daha önce hiç var '
           'olmamış bir resim ekranda beliriyor. Bu resim hazır bir fotoğrafın kopyası değildir; model, milyonlarca '
           'görüntünün nasıl dağıldığını öğrenmiş ve o dağılımdan yeni bir örnek çekmiştir. Üretken modeller dersi bu '
@@ -171,7 +169,7 @@ NOT = dict(
              'tahminiyle gürültüyü adım adım silmektir.</p>'),
             ('hata', '<p>GAN\'ın ayırıcısını, eğitim bitince de işe yarar bir sınıflandırıcı sanmak. Üretici '
              'mükemmelleştikçe <span class="m">D* → ½</span> olur; ayırıcı sonunda yazı tura atar. Ayırıcının '
-             'düşük doğruluğu bu yüzden hata değil, eğitimin iyi gittiğinin işaretidir. Asıl sorun '
+             'düşük doğruluğu bu yüzden tek başına hata değildir, eğitimin iyi gittiğini gösterebilir. Asıl sorun '
              'kararlılıktır: üretici yalnızca birkaç örnek türü üretmeye saplanabilir (mod çöküşü).</p>'),
         ]),
     ],

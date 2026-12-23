@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 ICERIK = dict(
-    excerpt=('Guide to AI and Data Courses, Chapter 18 slides: Computer Vision — recognition, object detection, '
-             'segmentation, camera geometry, how it differs from image processing.'),
+    excerpt='Chapter 18 slides, Computer Vision: recognition, object detection, segmentation, camera geometry, how it differs from image processing.',
     gundem=['Meaning from images', 'Features', 'Recognition and detection', 'Cameras and 3D', 'Video and motion', 'Neighboring courses'],
     tanim=('Computer vision studies how to <b>extract meaning</b> from an image or video: which objects are there, where they '
            'are, what 3D structure the scene has. The input is an image, but the output is not an image: it is a label, a box, a mask '
@@ -22,7 +21,7 @@ ICERIK = dict(
         ('Camera model', 'Pinhole model, calibration, intrinsics and extrinsics.'),
         ('Multi-view geometry', 'Stereo, epipolar geometry, structure from motion.'),
         ('Motion and tracking', 'Optical flow; following an object frame to frame.'),
-        ('Convolutional networks', 'CNNs and vision transformers (ViT).'),
+        ('Convolutional networks', 'CNNs; vision transformers (ViT) are the alternative.'),
     ],
     akis=[('Capture', 'camera,\nvideo'), ('Preprocess', 'image proc.\nsteps'), ('Extract\nfeatures', 'features,\nCNN'),
           ('Interpret', 'class, box,\ndepth'), ('Decide', 'brake, alarm,\ncount')],
@@ -51,7 +50,7 @@ ICERIK = dict(
     ],
     araclar=['OpenCV', 'PyTorch / torchvision', 'Ultralytics YOLO', 'Detectron2', 'COLMAP', 'Open3D'],
     veriler=['ImageNet', 'COCO', 'PASCAL VOC', 'KITTI', 'Cityscapes', 'ADE20K'],
-    araclar_not='Unlike image processing, vision needs <b>many labeled images</b>; in COCO the box and mask of every object were drawn by hand.',
+    araclar_not='Unlike image processing, vision needs <b>many labeled images</b>; in COCO the object masks were drawn by hand.',
     yanilgilar=[
         ('Computer vision is another name for image processing.', 'Image processing transforms the image; vision extracts meaning from it. Vision uses image processing as a first step.'),
         ('Vision is a solved problem.', 'Networks can still fail noticeably when the lighting, weather or camera differs from the training data.'),

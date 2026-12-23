@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 ICERIK = dict(
-    excerpt=('Guide to AI and Data Courses, Chapter 35 slides: Machine Learning Systems and MLOps — model lifecycle, '
-             'versioning, deployment, monitoring, history, neighbors, overlaps.'),
+    excerpt='Chapter 35 slides, Machine Learning Systems and MLOps: model lifecycle, versioning, deployment, monitoring, history and neighboring courses.',
     gundem=['Lifecycle', 'Versioning', 'Deployment', 'Monitoring and drift', 'Automation', 'Neighboring courses'],
     tanim=('MLOps applies software engineering and DevOps practice to ML so that models reach production and run '
            'reliably there. The course covers versioning data, code and models together, automating the '
@@ -11,7 +10,7 @@ ICERIK = dict(
         ('2014', 'Docker 1.0 is released and Kubernetes announced: containers become the common unit of deployment.'),
         ('2015', 'Sculley et al. expose hidden technical debt in ML systems: model code is a small part of the system.'),
         ('2017', 'Google presents TFX and Uber presents Michelangelo; in-house ML platforms come into view.'),
-        ('2018', 'Databricks open-sources MLflow: experiment tracking and a model registry.'),
+        ('2018', 'Databricks open-sources MLflow: experiment tracking and model packaging.'),
         ('2021', 'Andrew Ng calls for data-centric AI: focus on data quality more than on the model.'),
     ],
     kavramlar=[

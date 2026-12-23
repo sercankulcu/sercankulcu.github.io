@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 ICERIK = dict(
-    excerpt=('Guide to AI and Data Courses, Chapter 8 slides: Pattern Recognition — feature extraction, Bayesian decision '
-             'theory, classifiers, clustering, history and neighboring courses.'),
+    excerpt='Chapter 8 slides, Pattern Recognition: feature extraction, Bayesian decision theory, classifiers, clustering, history and neighboring courses.',
     gundem=['Feature extraction', 'Bayes decisions', 'Classifiers', 'Clustering', 'Measuring performance', 'Neighboring courses'],
     tanim=('Pattern recognition studies how to decide which class an object belongs to by looking at a <b>feature vector</b> '
            'extracted from measurements. The course treats the chain from sensor to decision as a whole: preprocessing, '
@@ -9,7 +8,7 @@ ICERIK = dict(
     tarihce=[
         ('1936', 'Fisher publishes linear discriminant analysis; the Iris data from that paper is still the first example.'),
         ('1962', 'Hu introduces moment features invariant to translation, scale and rotation.'),
-        ('1967', 'Cover and Hart show that the nearest neighbor rule\'s error is at most twice the Bayes error.'),
+        ('1967', 'Cover and Hart show that with unlimited samples the nearest neighbor error is at most twice the Bayes error.'),
         ('1973', 'Duda and Hart publish the field\'s core textbook, "Pattern Classification and Scene Analysis".'),
         ('1991', 'Turk and Pentland build face recognition on PCA with eigenfaces.'),
         ('1998', 'LeCun et al. publish LeNet-5 and the MNIST handwritten digit dataset.'),
@@ -21,14 +20,14 @@ ICERIK = dict(
         ('Decision boundary', 'The surface that splits feature space into class regions.'),
         ('Density estimation', 'Parametric (Gaussian) or nonparametric (Parzen).'),
         ('Nearest neighbor', 'Assign a new example to the class of the nearest labeled ones.'),
-        ('Dimensionality reduction', 'Few but discriminative features with PCA and LDA.'),
+        ('Dimensionality reduction', 'Fewer features: PCA keeps variance, LDA separates classes.'),
         ('Confusion matrix', 'Shows which class is confused with which.'),
     ],
     akis=[('Sense', 'camera,\nmicrophone'), ('Preprocess', 'noise,\nnormalization'),
           ('Extract\nfeatures', 'discriminative\nmeasures'), ('Classify', 'decision rule'), ('Evaluate', 'error rate,\nconfusion')],
     akis_ornek=('<b>Example:</b> A mail sorting machine scans the postcode on an envelope, binarizes the image and splits it '
                 'into digits, extracts shape features from each digit, decides which digit it is with nearest neighbor or an '
-                'SVM, and sends misread envelopes to manual sorting.'),
+                'SVM, and sends unreadable envelopes to manual sorting.'),
     onkosul_ek=[
         ('Programming', 'arrays, loops and functions in Python or Java', '/teaching/computer-and-introduction-to-programming/?lang=en'),
         ('Linear Algebra', 'vectors, distances, eigenvalues: the language of PCA and LDA', None),

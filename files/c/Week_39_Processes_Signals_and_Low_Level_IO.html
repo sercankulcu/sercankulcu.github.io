@@ -45,7 +45,7 @@ course:
 <header class="c-wk-hero">
   <div class="c-wk-eyebrow">Programming with C · Advanced · Week 39</div>
   <h1>Processes, Signals, and Low-Level I/O</h1>
-  <p class="c-wk-lead">Below <code>FILE *</code> there is a file descriptor, and below <code>system()</code> there is <code>fork</code> and <code>exec</code>. This week opens the layer where a C program meets the operating system — the interface Unix was written in C to express, and the one every shell is built from.</p>
+  <p class="c-wk-lead">Below <code>FILE *</code> there is a file descriptor, and below <code>system()</code> there is <code>fork</code> and <code>exec</code>. This week opens the layer where a C program meets the operating system — the system call interface of Unix, and the one every shell is built from.</p>
   <div class="c-wk-goals">
     <strong>By the end of this week you can</strong>
     <ul>
@@ -92,14 +92,14 @@ close(fd);</code></pre>
       <tr><td>Buffered</td><td>Unbuffered: every call is a system call</td></tr>
       <tr><td>Portable to any C implementation</td><td>POSIX only</td></tr>
       <tr><td>Formatted I/O</td><td>Bytes only</td></tr>
-      <tr><td>Does not survive <code>exec</code></td><td>Inherited across <code>fork</code> and <code>exec</code></td></tr>
+      <tr><td>Does not survive <code>exec</code></td><td>Inherited across <code>fork</code>, and across <code>exec</code> unless <code>FD_CLOEXEC</code> is set</td></tr>
     </tbody>
   </table>
 
   <p>Convert between them with <code>fileno(FILE *)</code> and <code>fdopen(int, mode)</code>. Do not mix buffered and unbuffered access to the same file without flushing — the two layers have separate ideas of the position.</p>
 
   <div class="c-wk-trap">
-    <p><strong><code>read</code> and <code>write</code> may transfer less than you asked.</strong> A short read is normal at end of file, on a pipe, or on a socket; a short write is normal when a pipe is full. Code that assumes the full count silently loses data. Always loop until the total is satisfied or an error occurs, and treat <code>EINTR</code> — interrupted by a signal — as "retry", not as a failure.</p>
+    <p><strong><code>read</code> and <code>write</code> may transfer less than you asked.</strong> A short read is normal at end of file, on a pipe, or on a socket; a short write can happen on a non-blocking pipe, or when a signal interrupts the call. Code that assumes the full count silently loses data. Always loop until the total is satisfied or an error occurs, and treat <code>EINTR</code> — interrupted by a signal — as "retry", not as a failure.</p>
   </div>
 </section>
 
@@ -118,7 +118,7 @@ if (pid &lt; 0) {
     /* parent: fork returned the child's process id */
 }</code></pre>
 
-  <p><code>fork</code> duplicates the calling process. Both continue from the same point with the same memory contents, the same open descriptors, and the same variable values — and the <em>only</em> way to tell them apart is the return value.</p>
+  <p><code>fork</code> duplicates the calling process. Both continue from the same point with the same memory contents, the same open descriptors, and the same variable values — and the program tells them apart by the return value.</p>
 
   <p>The memory is copied lazily: pages are shared until one process writes, at which point that page is duplicated. So <code>fork</code> is cheap, and the two processes are nonetheless fully independent — a variable changed in the child is unchanged in the parent.</p>
 
@@ -209,7 +209,7 @@ sigaction(SIGINT, &amp;sa, NULL);</code></pre>
 
   <p>A handler can interrupt the program anywhere — including in the middle of <code>malloc</code> updating its data structures. Calling <code>malloc</code> from the handler then corrupts the heap. The same applies to <code>printf</code>, which has its own locks and buffers.</p>
 
-  <p>Only functions the standard lists as <em>async-signal-safe</em> may be called: <code>write</code>, <code>_exit</code>, <code>signal</code>, <code>kill</code>, and a few dozen others. <code>printf</code>, <code>malloc</code>, and <code>free</code> are not among them.</p>
+  <p>Only functions POSIX lists as <em>async-signal-safe</em> may be called: <code>write</code>, <code>_exit</code>, <code>signal</code>, <code>kill</code>, and well over a hundred others. <code>printf</code>, <code>malloc</code>, and <code>free</code> are not among them.</p>
 
   <p>The practical discipline is to set a flag and return:</p>
 
@@ -220,7 +220,7 @@ while (!should_stop) {
 }
 puts("shutting down cleanly");    /* printf is safe out here */</code></pre>
 
-  <p><code>volatile</code> so the loop actually re-reads it — week 38's first legitimate use. <code>sig_atomic_t</code> because it is the only type guaranteed to be read and written atomically with respect to a signal.</p>
+  <p><code>volatile</code> so the loop actually re-reads it — week 38's first legitimate use. <code>sig_atomic_t</code> because it is an integer type guaranteed to be read and written atomically with respect to a signal.</p>
 </section>
 
 <section>
@@ -387,6 +387,7 @@ int main(void)
         return EXIT_FAILURE;
     }
 
+    setvbuf(stdout, NULL, _IOLBF, 0);       /* flush at every newline, even to a file */
     printf("parent pid %ld\n\n", (long)getpid());
 
     puts("== 1. fork: two processes, one program ==");
@@ -501,7 +502,7 @@ int main(void)
 <pre><code># in another terminal, while the program is in its sleep(1)
 ps -el | grep defunct</code></pre>
 
-  <p>The entry shows state <code>Z</code>. Remove the <code>waitpid</code> and loop the fork a thousand times to watch the process table fill — the reason a long-running server must reap its children.</p>
+  <p>The entry shows state <code>Z</code>. Remove the <code>waitpid</code> and loop the fork a thousand times to leave a thousand zombies behind; at the process limit <code>fork</code> itself fails — the reason a long-running server must reap its children.</p>
 
   <h3>Handle a short write</h3>
 
@@ -530,7 +531,7 @@ ps -el | grep defunct</code></pre>
 
   <details>
     <summary>How does a process tell whether it is the parent or the child after <code>fork</code>?</summary>
-    <p>Only by the return value: 0 in the child, the child's process id in the parent, negative on failure. Both continue from the same instruction with identical memory contents, so nothing else distinguishes them. The memory is subsequently independent — a write in one is invisible to the other.</p>
+    <p>Only by the return value: 0 in the child, the child's process id in the parent, negative on failure. Both continue from the same instruction with identical memory contents; only their process ids differ. The memory is subsequently independent — a write in one is invisible to the other.</p>
   </details>
 
   <details>

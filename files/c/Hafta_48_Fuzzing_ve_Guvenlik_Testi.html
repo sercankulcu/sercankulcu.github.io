@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Hafta 48 — Fuzzing ve Güvenlik Testi"
 permalink: /files/c/Hafta_48_Fuzzing_ve_Guvenlik_Testi.html
-excerpt: "Yazdığınız testler aklınıza gelen girdileri denetler. Fuzzer ise aklınıza gelmeyen milyonlarca girdi üretir ve hangi girdilerin yeni koda ulaştığına bakarak yönünü bulur. Bozuk bir girdinin uzaktan kod yürütmeye yol açabildiği C'de bu, en etkili test tekniklerinden biridir."
+excerpt: "C ile Programlama dersi Hafta 48 ders notu: libFuzzer ile kapsama güdümlü fuzzing, fuzz hedefi ve girdi kümesi, sanitizer'lar, çökmeleri küçültmek."
 lang: tr
 hreflang:
   tr: /files/c/Hafta_48_Fuzzing_ve_Guvenlik_Testi.html
@@ -106,6 +106,7 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
 }</code></pre>
 
 <pre><code>clang -g -O1 -fsanitize=fuzzer,address,undefined \
+      -fno-sanitize-recover=undefined \
       -o fuzz_parser fuzz_parser.c parser.c
 ./fuzz_parser corpus/ -max_len=4096</code></pre>
 
@@ -158,7 +159,7 @@ kw3="="
     </tbody>
   </table>
 
-  <p><strong>Sanitizer olmadan yapılan fuzzing, var olan hataların yalnızca bir kısmını bulur.</strong> Girdileri fuzzer üretir, hataları sanitizer'lar saptar. İkisi de tek başına yetmez.</p>
+  <p>UBSan varsayılan olarak raporunu yazar ve programı sürdürür; <code>-fno-sanitize-recover=undefined</code> programı durdurur, böylece fuzzer bunu bir çökme olarak kaydeder. <strong>Sanitizer olmadan yapılan fuzzing, var olan hataların yalnızca bir kısmını bulur.</strong> Girdileri fuzzer üretir, hataları sanitizer'lar saptar. İkisi de tek başına yetmez.</p>
 
   <p>Onaylamalar da yararlıdır, çünkü fuzzer bir abort'u bulgu sayar. Bir değişmezi ifade eden <code>assert</code>, bir mantık hatasını fuzzer'ın saptayabileceği bir duruma dönüştürür. Fuzz hedefinin <code>NDEBUG</code> <em>tanımlanmadan</em> derlenmesinin nedeni budur.</p>
 </section>
@@ -328,6 +329,7 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
 }</code></pre>
 
 <pre><code>clang -g -O1 -fsanitize=fuzzer,address,undefined \
+      -fno-sanitize-recover=undefined \
       -o fuzz_parser fuzz_parser.c parser.c
 
 mkdir -p corpus
@@ -397,6 +399,7 @@ xxd minimized-from-3f2a1b…</code></pre>
     if (!parse_long(value, &amp;n) || n &lt; 0 || n &gt; MAX_VALUES) {
         goto invalid;                          /* bound it BEFORE allocating */
     }
+    free(c-&gt;values);                  /* the key may appear twice */
     c-&gt;values = calloc((size_t)n, sizeof *c-&gt;values);   /* checks overflow */
     if (c-&gt;values == NULL &amp;&amp; n &gt; 0) goto invalid;
     c-&gt;value_count = (size_t)n;

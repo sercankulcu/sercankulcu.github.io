@@ -120,5 +120,5 @@ DEMO = {
   ciz();
 ''',
     'not': ('A model is not built once and left alone like ordinary software: MLOps sets up <b>monitoring</b>, alarms and an automated '
-            'retraining pipeline. Drift is caught before accuracy drops.'),
+            'retraining pipeline. Drift is caught before accuracy falls far.'),
 }

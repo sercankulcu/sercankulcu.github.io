@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Hafta 35: Hata Ayıklama, Test ve Analiz"
 permalink: /files/c/sunumlar/Hafta_35_Hata_Ayiklama_ve_Test.html
-excerpt: "C ile Programlama dersi Hafta 35 sunumu: GDB ile kesme noktası, adım adım ilerleme ve izleme noktası; statik analiz; C'de birim testi ve kapsam; hatayı indirgemek ve CI denetimi."
+excerpt: "C ile Programlama dersi Hafta 35 sunumu: GDB ile kesme noktası, adım adım ilerleme ve izleme noktası, statik analiz, C'de birim testi ve kapsam."
 lang: tr
 hreflang:
   tr: /files/c/sunumlar/Hafta_35_Hata_Ayiklama_ve_Test.html
@@ -307,7 +307,8 @@ scan-build make                              <span class="cm"># clang, whole pro
         <section class="ds-deck__slide" data-title="Kapsam" data-section="Birim Testleri">
           <p class="ds-deck__kicker">Birim Testleri</p>
           <h2>Kapsam: Hangi Satırlar Çalıştı?</h2>
-<pre>gcc --coverage -O0 -o tests tests.c lib.c
+<pre>gcc --coverage -O0 -c tests.c lib.c
+gcc --coverage -o tests tests.o lib.o
 ./tests
 gcov lib.c
 <span class="cm"># or, readable:</span>
@@ -327,7 +328,7 @@ genhtml cov.info --output-directory report</pre>
           <div class="c35-fig"><svg class="ds-svg" viewBox="0 0 680 200" role="img" aria-label="Başarısız girdiyi yarıya bölerek küçültme: başarısız olan yarı tutulur, öbürü atılır; yaklaşık 22 adımda 50 MB on bir bayta iner" style="max-width:660px"><text class="lbl" x="80" y="31" text-anchor="end">50 MB</text><rect class="c35-badbox" x="90" y="10" width="480" height="30" rx="5"/><text class="c35-badtxt" x="580" y="31" text-anchor="start">✗</text><text class="lbl" x="80" y="73" text-anchor="end">25 MB</text><rect class="box-empty" x="90" y="52" width="236.0" height="30" rx="5"/><text class="c35-goodtxt" x="210" y="72" text-anchor="middle">geçti: at</text><rect class="c35-badbox" x="330.0" y="52" width="240.0" height="30" rx="5"/><text class="c35-badtxt" x="450" y="72" text-anchor="middle">başarısız: tut</text><text class="lbl" x="80" y="115" text-anchor="end">12,5 MB</text><rect class="c35-badbox" x="330.0" y="94" width="116.0" height="30" rx="5"/><text class="c35-badtxt" x="390" y="114" text-anchor="middle">başarısız: tut</text><rect class="box-empty" x="450.0" y="94" width="120.0" height="30" rx="5"/><text class="c35-goodtxt" x="510" y="114" text-anchor="middle">geçti: at</text><text class="lbl" x="330" y="146" text-anchor="middle">… yaklaşık 22 yarılama …</text><text class="lbl" x="80" y="181" text-anchor="end">11 bayt</text><rect class="c35-badbox" x="330.0" y="160" width="8" height="30" rx="2"/><text class="c35-badtxt" x="348" y="181" text-anchor="start">✗</text></svg></div>
           <ol class="ds-deck__small">
             <li>Hatanın <strong>güvenilir biçimde yeniden üretildiğinden</strong> emin olunur. Ara sıra oluşan hata çoğunlukla ilkellenmemiş bellek ya da yarış durumudur; önce o giderilir.</li>
-            <li>Girdi <strong>yarıya bölünür</strong>. Başarısızlık sürüyorsa başarısız yarı tutulur; sürmüyorsa öbür yarı tutulur.</li>
+            <li>Girdi <strong>yarıya bölünür</strong> ve iki yarı da denenir. Başarısız olan yarı tutulur; ikisi de tek başına başarısız olmuyorsa daha küçük parçalar çıkarılır.</li>
             <li>Herhangi bir parçayı çıkarmak başarısızlığı ortadan kaldırana kadar sürdürülür. Program seçenekleri ve özellikleri de aynı yolla çıkarılır.</li>
           </ol>
           <p class="ds-deck__foot">Girdinin hâlâ başarısız olup olmadığını bildiren bir betik verildiğinde <code>creduce</code> ve <code>halfempty</code> bu işi otomatikleştirir. 48. haftadaki fuzzer bu tür girdilerden binlercesini üretir.</p>
@@ -359,7 +360,7 @@ jobs:
         run: make clean &amp;&amp; make CFLAGS="-std=c17 -Wall -Wextra <mark>-Werror</mark> -O2"
       - name: sanitizers
         run: make clean &amp;&amp; make test CFLAGS="-std=c17 -Wall -Wextra -g -O1
-             -fsanitize=address,undefined"
+             -fsanitize=address,undefined -fno-sanitize-recover=undefined"
       - name: valgrind
         run: |
           sudo apt-get install -y valgrind
@@ -601,7 +602,7 @@ $4 = <span class="c35-e">20</span></pre><p class="ds-deck__stepnote">Bir girdi s
           </div>
           <div class="ds-deck__grid ds-deck__grid--2 c35-gap">
             <div class="ds-deck__card c35-c"><strong>Örnekte kapsam</strong><code>gcc --coverage -O0</code>, çalıştırma, <code>gcov tests.c</code>. <code>map_put</code> içindeki bellek ayırma hatası dallarına hiç ulaşılmaz: <code>malloc</code> istenildiğinde başarısız olmaz. Bunun için hata enjekte eden bir bellek ayırıcı gerekir.</div>
-            <div class="ds-deck__card c35-c"><strong>Örnekte çözümleyici</strong><code>gcc -fanalyzer -Wall -Wextra -c tests.c -o /dev/null</code> uyarı vermez. <code>map_destroy</code> içindeki <code>free(e-&gt;key)</code> silinirse sızıntıyı izlediği yolla birlikte bildirir; program bir kez bile çalıştırılmamıştır.</div>
+            <div class="ds-deck__card c35-c"><strong>Örnekte çözümleyici</strong><code>gcc -fanalyzer -Wall -Wextra -c tests.c -o /dev/null</code>, map_create NULL döndürdüğü hâlde testin m'yi kullandığı yolları bildirir: denetimler hatayı yazar ama testi durdurmaz. <code>map_destroy</code> içindeki <code>free(e-&gt;key)</code> silinirse sızıntıyı da izlediği yolla birlikte bildirebilir; program bir kez bile çalıştırılmamıştır.</div>
           </div>
         </section>
 
@@ -717,7 +718,7 @@ $4 = <span class="c35-e">20</span></pre><p class="ds-deck__stepnote">Bir girdi s
               <li>Optimizasyon değişkenleri kaldırır, satırları birleştirip yeniden sıralar ve fonksiyonları satır içine açar; hata ayıklayıcı "optimized out" bildirir ve yürütme noktası atlar. <code>-O0</code>'da makine kodu kaynağı satır satır izler.</li>
               <li>Kapsam hangi satırların çalıştığını kaydeder, bir şeyin denetlenip denetlenmediğini kaydetmez. Her fonksiyonu çağıran ama hiçbir şeyi doğrulamayan bir takım tam kapsama ulaşır.</li>
               <li><code>make</code>, bir kabuk betiği ya da CI yalnızca çıkış durumunu görür. "FAIL" yazıp 0 ile çıkan bir takım hiçbir şeyi engellemez.</li>
-              <li>Yaklaşık 22: 50 000 000 / 2<sup>22</sup> ≈ 12. Her yarılama programın bir kez çalıştırılmasıdır.</li>
+              <li>Yaklaşık 22: 50 000 000 / 2<sup>22</sup> ≈ 12. Yarılardan biri her seferinde tek başına başarısız oluyorsa her yarılama programın bir ya da iki kez çalıştırılması demektir.</li>
             </ol>
           </details>
         </section>

@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 ICERIK = dict(
-    excerpt=('Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 26: Veri Bilimi dersinin tanıtımı; soru sorma, veri '
-             'düzenleme, keşifsel analiz, görselleştirme, çıkarım, kısa tarihçe, komşu dersler, örtüşme ve ayrışma noktaları.'),
+    excerpt='Bölüm 26 sunumu, Veri Bilimi: soru sorma, veri düzenleme, keşifsel analiz, görselleştirme, çıkarım, tarihçe ve komşu dersler.',
     gundem=['Soru ve veri', 'Veri düzenleme', 'Keşifsel analiz', 'Görselleştirme', 'Çıkarım ve anlatı', 'Komşu dersler'],
     tanim=('Veri bilimi, bir soruyla başlayıp veriyi bulmayı, temizlemeyi, çözümlemeyi ve sonucu <b>karara dönüşecek</b> '
            'biçimde anlatmayı kapsayan süreçtir. İstatistik, programlama ve alan bilgisini birleştirir; veri madenciliği '
@@ -12,7 +11,7 @@ ICERIK = dict(
         ('2001', 'Cleveland "veri bilimi"ni istatistiği genişleten bir akademik alan olarak önerir.'),
         ('2010', 'Kaggle kurulur; veri bilimi yarışmaları ve açık veri setleri yaygınlaşır.'),
         ('2012', 'Harvard Business Review veri bilimciyi "21. yüzyılın en çekici mesleği" diye tanıtır.'),
-        ('2014', 'Jupyter projesi IPython\'dan ayrılır; kod, grafik ve metin aynı defterde birleşir.'),
+        ('2014', 'Jupyter projesi IPython\'dan ayrılır; kod, grafik ve metni birleştiren defter birçok dile açılır.'),
     ],
     kavramlar=[
         ('Soru tanımı', 'Ne bilinmek isteniyor, hangi karar verilecek?'),
@@ -20,7 +19,7 @@ ICERIK = dict(
         ('Veri temizleme', 'Eksik, hatalı ve tutarsız kayıtları düzeltmek.'),
         ('Keşifsel analiz', 'Özet istatistik ve grafikle veriyi tanımak.'),
         ('Görselleştirme', 'Doğru grafikle örüntüyü ve sonucu göstermek.'),
-        ('Hipotez testi', 'Farkın tesadüf olup olmadığını sınamak.'),
+        ('Hipotez testi', 'Farkın tesadüfle açıklanıp açıklanamayacağını sınamak.'),
         ('A/B testi', 'Rastgele deneyle iki seçeneği karşılaştırmak.'),
         ('Tekrarlanabilirlik', 'Kod, veri ve sürümle aynı sonucu yeniden üretmek.'),
     ],

@@ -161,7 +161,7 @@ static double circle_area(const Shape *s)
     return 3.14159265358979 * c-&gt;radius * c-&gt;radius;
 }</code></pre>
 
-  <p>Because the base structure is the first member, a <code>Circle *</code> and a <code>Shape *</code> point at the same address, so the cast is well defined. This is precisely how C++ implements single inheritance, and how the Linux kernel's device model works — the mechanism is the same, only written out.</p>
+  <p>Because the base structure is the first member, a <code>Circle *</code> and a <code>Shape *</code> point at the same address, so the cast is well defined. C++ compilers typically lay out single inheritance this way too. The Linux kernel's device model also embeds a base structure (<code>struct device</code>) in larger ones, though not necessarily as the first member, so it recovers the outer structure with <code>container_of</code> instead of a cast.</p>
 </section>
 
 <section>
@@ -216,7 +216,7 @@ int sum_all(int count, ...)
 
   <p>Three rules. Before C23 there must be at least one named parameter, and <code>va_start</code> names it. You must state each argument's type in <code>va_arg</code>, because nothing at run time records it. And <code>va_end</code> must be called before returning.</p>
 
-  <p>The function has no way to know how many arguments it received, so the count must arrive some other way — an explicit count, a sentinel value such as <code>NULL</code>, or a format string. That last option is what <code>printf</code> does, and it explains week 8's warning: a wrong specifier makes <code>printf</code> read the wrong number of bytes as the wrong type, and nothing can detect it.</p>
+  <p>The function has no way to know how many arguments it received, so the count must arrive some other way — an explicit count, a sentinel value such as <code>NULL</code>, or a format string. That last option is what <code>printf</code> does, and it explains week 8's warning: a wrong specifier makes <code>printf</code> read the wrong number of bytes as the wrong type, and nothing detects it at run time. Only the compiler can warn, when the format is a literal (<code>-Wformat</code>, part of <code>-Wall</code>).</p>
 
   <p>Arguments also undergo <em>default promotions</em>: <code>float</code> becomes <code>double</code>, and types narrower than <code>int</code> become <code>int</code>. So <code>va_arg(args, float)</code> is always wrong — use <code>double</code>. Likewise <code>va_arg(args, char)</code>; use <code>int</code>.</p>
 
@@ -248,7 +248,7 @@ int sum_all(int count, ...)
     long:   labs,                 \
     double: fabs)(x)</code></pre>
 
-  <p>This gives type-based dispatch with no runtime cost — the compiler picks one branch and discards the rest. It is how <code>&lt;tgmath.h&gt;</code> provides type-generic mathematics, and it is the closest C comes to overloading.</p>
+  <p>This gives type-based dispatch with no runtime cost — the compiler picks one branch and discards the rest. The type-generic mathematics of <code>&lt;tgmath.h&gt;</code> can be written this way (the header is older, from C99, and some libraries use compiler built-ins instead), and it is the closest C comes to overloading.</p>
 
   <p>The limits are real: it selects on type only, the branches must all be valid expressions, and the syntax becomes unreadable past a handful of cases. Use it for thin wrappers, not as a general dispatch mechanism.</p>
 </section>
@@ -522,7 +522,7 @@ int main(void)
     printf("  sum_all(5, 10,20,30,40,50) = %d\n",
            sum_all(5, 10, 20, 30, 40, 50));
     printf("  sentinel-terminated: ");
-    print_all("alpha", "beta", "gamma", NULL);
+    print_all("alpha", "beta", "gamma", (char *)NULL);
     log_message("a wrapped printf, value = %d\n", 42);
 
     puts("\n== _Generic ==");
@@ -593,8 +593,8 @@ vector_push(&amp;ints, &amp;wrong);      /* compiles without a murmur */</code><
       <tr><td>Passing the key by value to <code>bsearch</code></td><td>Compile error or wrong results</td><td>Pass its address.</td></tr>
       <tr><td><code>bsearch</code> on an unsorted array</td><td>Silently wrong results</td><td>Sort with the same comparator first.</td></tr>
       <tr><td>Pointer arithmetic on <code>void *</code></td><td>Not standard C</td><td>Cast to <code>char *</code>.</td></tr>
-      <tr><td><code>va_arg(args, float)</code></td><td>Reads four bytes of an eight-byte value</td><td>Use <code>double</code>; likewise <code>int</code> for <code>char</code>.</td></tr>
-      <tr><td>Missing <code>va_end</code></td><td>Undefined behavior on some ABIs</td><td>Always call it before returning.</td></tr>
+      <tr><td><code>va_arg(args, float)</code></td><td>Undefined behavior: the argument was promoted to double</td><td>Use <code>double</code>; likewise <code>int</code> for <code>char</code>.</td></tr>
+      <tr><td>Missing <code>va_end</code></td><td>Undefined behavior, even if it seems to work on your platform</td><td>Always call it before returning.</td></tr>
       <tr><td>Base struct not first in a "derived" type</td><td>The upcast points at the wrong member</td><td>Put it first.</td></tr>
     </tbody>
   </table>

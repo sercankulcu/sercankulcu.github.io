@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Week 42 — Reading Excellent C"
 permalink: /files/c/Week_42_Reading_Excellent_C.html
-excerpt: "Why C looks the way it does, why undefined behavior exists, and how to read sqlite, musl, lua, redis and git — recognizing house style, error and ownership conventions."
+excerpt: "Programming with C, Week 42 lecture notes: why C looks the way it does, the trade behind undefined behavior, how to read a large codebase, musl's strlen."
 lang: en
 hreflang:
   tr: /files/c/Hafta_42_Usta_Isi_C_Kodu.html
@@ -68,17 +68,17 @@ course:
   <table>
     <thead><tr><th>Oddity</th><th>Reason</th></tr></thead>
     <tbody>
-      <tr><td>Arrays decay to pointers</td><td>Copying an array on every call was unaffordable. Passing an address was one word.</td></tr>
-      <tr><td>Strings end in <code>'\0'</code></td><td>A length prefix costs a byte per string and caps the length. On the PDP-11 a byte load set the condition codes, so a copy loop could stop on zero without a separate comparison.</td></tr>
+      <tr><td>Arrays decay to pointers</td><td>B already treated an array name as an address, and C kept that behavior. Copying every array would also have been costly; an address is one word.</td></tr>
+      <tr><td>Strings end in <code>'\0'</code></td><td>A length held in 8 or 9 bits caps the string, and keeping a count was less convenient than a terminator. On the PDP-11 a byte load set the condition codes, so a copy loop could stop on zero without a separate comparison.</td></tr>
       <tr><td>No bounds checking</td><td>A check per access was a measurable fraction of runtime on a machine executing a few hundred thousand instructions per second.</td></tr>
       <tr><td>Declaration mimics use</td><td><code>int *p</code> means "<code>*p</code> is an int". Elegant in principle; the reason week 16 needed a rule.</td></tr>
       <tr><td>The preprocessor is textual</td><td>It was a separate program bolted on, not part of the language.</td></tr>
-      <tr><td><code>int</code> has no fixed size</td><td>C had to compile for 16-bit, 18-bit, and 36-bit machines.</td></tr>
-      <tr><td>Integer promotion</td><td>The hardware had no sub-word arithmetic.</td></tr>
+      <tr><td><code>int</code> has no fixed size</td><td>From about 1973, C had to compile for 16-bit, 32-bit, and 36-bit machines.</td></tr>
+      <tr><td>Integer promotion</td><td>The PDP-11 had no byte add or subtract; both work on whole words.</td></tr>
     </tbody>
   </table>
 
-  <p>These were not oversights. They were the correct engineering decisions for the constraints of 1972, and the reason a language designed for a minicomputer still runs every operating system kernel in production is that most of them turned out to age well.</p>
+  <p>These were not oversights. They were the correct engineering decisions for the constraints of 1972, and the reason a language designed for a minicomputer still runs most operating system kernels in production is that most of them turned out to age well.</p>
 </section>
 
 <section>
@@ -90,7 +90,7 @@ course:
 
   <ul>
     <li>Machines that trapped on overflow, or used sign-magnitude, would need extra instructions on every arithmetic operation to produce the mandated behavior.</li>
-    <li>The optimizer could no longer assume <code>i + 1 &gt; i</code>, which is what allows it to promote a loop counter to a register and vectorize.</li>
+    <li>The optimizer could no longer assume <code>i + 1 &gt; i</code>, which helps it work out how often a loop runs, widen an <code>int</code> counter to 64 bits, and vectorize.</li>
   </ul>
 
   <p>Leaving it undefined pushes the cost onto the one program in a thousand that overflows, instead of onto every program. That is the bargain C makes throughout: <strong>maximum performance on the correct program, no guarantees for the incorrect one</strong>.</p>
@@ -149,7 +149,7 @@ gdb ./prog  → break f  → run  → bt         # who calls this, actually</cod
     <tbody>
       <tr><td>How are errors reported?</td><td>The return type of any function that can fail. An <code>int</code> code, a <code>bool</code> with an output parameter, or <code>NULL</code>?</td></tr>
       <tr><td>Who frees what?</td><td>Function names: a <code>_create</code>/<code>_destroy</code> pair, or a caller-supplied buffer. Check three call sites.</td></tr>
-      <tr><td>What are the naming rules?</td><td>Prefixes (<code>sqlite3_</code>, <code>redis_</code>), <code>snake_case</code>, <code>_t</code> suffixes for types.</td></tr>
+      <tr><td>What are the naming rules?</td><td>Prefixes (<code>sqlite3_</code>, <code>lua_</code>), <code>snake_case</code>, <code>_t</code> suffixes for types.</td></tr>
       <tr><td>Is cleanup centralized?</td><td>Search for <code>goto cleanup</code> or <code>goto fail</code>. Its presence tells you week 27's idiom is the house style.</td></tr>
       <tr><td>How is memory allocated?</td><td>Many projects wrap <code>malloc</code> — <code>sqlite3_malloc</code>, <code>zmalloc</code> — for accounting or failure injection.</td></tr>
       <tr><td>What is public?</td><td>The installed headers. Everything else is internal, whatever its visibility.</td></tr>
@@ -181,7 +181,7 @@ gdb ./prog  → break f  → run  → bt         # who calls this, actually</cod
       <tr><td>Hungarian notation</td><td>Encodes the type in the name, where the compiler already knows it.</td></tr>
       <tr><td>Single-letter names outside loops</td><td>Made sense when identifiers were expensive. They are not.</td></tr>
       <tr><td>Deep <code>#ifdef</code> nesting</td><td>Only one configuration is ever compile-checked. Week 28.</td></tr>
-      <tr><td><code>void main()</code>, K&amp;R parameter lists</td><td>Pre-standard; kept only for compatibility.</td></tr>
+      <tr><td><code>void main()</code>, K&amp;R parameter lists</td><td>Pre-standard; C23 removed K&amp;R parameter lists.</td></tr>
       <tr><td>Manual loop unrolling</td><td>The compiler does it better, and the source becomes unreadable.</td></tr>
     </tbody>
   </table>
@@ -239,7 +239,7 @@ size_t strlen(const char *s)
 
   <p><strong>The constants are computed, not written.</strong> <code>ONES</code> is derived from <code>sizeof(size_t)</code> and <code>UCHAR_MAX</code>, so the same source is correct on a 32-bit and a 64-bit machine. Week 37's portability discipline, applied to a bit trick.</p>
 
-  <p><strong>The alignment loop is not optional.</strong> It is the difference between fast and undefined.</p>
+  <p><strong>The alignment loop is not optional.</strong> It is the difference between fast and undefined. musl's real source needs one thing more: it reads through a word type marked with GCC's <code>__may_alias__</code> attribute, and falls back to a plain byte loop on other compilers, because reading characters through a plain <code>size_t *</code> breaks week 36's strict aliasing rule.</p>
 
   <p><strong>It is unreadable without the explanation — and that is acceptable here.</strong> <code>strlen</code> is called billions of times a day, its specification will never change, and it is thirteen lines. The same density in your application code would be indefensible.</p>
 
@@ -330,12 +330,12 @@ ls include/ 2&gt;/dev/null || grep -l "^[a-z].*(" src/*.h | head</code></pre>
 
   <details>
     <summary>Why do arrays decay to pointers when passed to a function?</summary>
-    <p>Because copying an array on every call was unaffordable on a machine with 64 KB of memory — passing the address costs one word regardless of size. The consequence is everything week 13 covered: <code>sizeof</code> changes inside the function, the length must be passed separately, and a function can modify the caller's data despite pass-by-value.</p>
+    <p>Because an array name already stood for an address in B, the predecessor of C, and because copying an array on every call was unaffordable on a machine with 64 KB of memory — passing the address costs one word regardless of size. The consequence is everything week 13 covered: <code>sizeof</code> changes inside the function, the length must be passed separately, and a function can modify the caller's data despite pass-by-value.</p>
   </details>
 
   <details>
     <summary>What is C trading away by leaving signed overflow undefined?</summary>
-    <p>Diagnosability, in exchange for performance and portability. Defining it would require extra instructions on machines that trap or use a different representation, and would prevent the optimizer from assuming <code>i + 1 &gt; i</code> — which is what allows loop counters in registers and vectorization. The cost falls on the incorrect program rather than on every program.</p>
+    <p>Diagnosability, in exchange for performance and portability. Defining it would require extra instructions on machines that trap or use a different representation, and would prevent the optimizer from assuming <code>i + 1 &gt; i</code> — which helps it compute how often a loop runs, widen <code>int</code> counters, and vectorize. The cost falls on the incorrect program rather than on every program.</p>
   </details>
 
   <details>

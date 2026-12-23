@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 ICERIK = dict(
-    excerpt=('Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 19: Konuşma Tanıma ve Ses İşleme dersinin tanıtımı; spektrogram, '
-             'MFCC, akustik ve dil modeli, konuşmacı tanıma, kısa tarihçe, komşu dersler, örtüşme ve ayrışma noktaları.'),
+    excerpt='Bölüm 19 sunumu, Konuşma Tanıma ve Ses İşleme: spektrogram, MFCC, akustik ve dil modeli, konuşmacı tanıma, tarihçe ve komşu dersler.',
     gundem=['Sesin sayısallaşması', 'Spektrogram ve MFCC', 'Akustik model', 'Dil modeli', 'Konuşmacı ve olay', 'Komşu dersler'],
     tanim=('Konuşma tanıma ve ses işleme, mikrofondan gelen ses dalgasını çözümleyip ondan sözcükleri, konuşmacının '
            'kimliğini ya da ortamdaki olayları çıkarmayı inceler. Ses önce zaman-frekans özniteliklerine çevrilir; '
@@ -73,7 +72,7 @@ ICERIK = dict(
         'Viterbi ve ışın aramasıyla kod çözme',
         'N-gram ve sinirsel dil modelleri',
         'Derin akustik modeller',
-        'Uçtan uca tanıma: CTC, dikkat, dönüştürücüler',
+        'Uçtan uca tanıma: CTC, dikkat, RNN-T',
         'Değerlendirme: sözcük hata oranı',
         'Konuşmacı tanıma ve doğrulama',
         'Gürültüye dayanıklılık ve konuşma iyileştirme',

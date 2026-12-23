@@ -1,8 +1,6 @@
 # -*- coding: utf-8 -*-
 NOT = dict(
-    excerpt=('Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 23 ders notu: Robotik ve Robot Görüsü dersinin sorusu ve temel '
-             'kavramları; kinematik, geri besleme denetimi ve Kalman süzgeciyle konum kestirimi; çözümlü örnekler, '
-             'komşu derslerle örtüşme ve ayrışma.'),
+    excerpt='Bölüm 23 ders notu, Robotik ve Robot Görüsü: kinematik, geri besleme denetimi ve Kalman süzgeciyle konum kestirimi, çözümlü örnekler.',
     lead=('Bir depo robotundan raftaki kutuyu alıp tezgâha bırakmasını istediğimizi düşünelim. Kolun ucunun nereye '
           'gideceğini söylemek kolaydır, ama motorlara uç noktası değil eklem açıları verilir. Tekerlekler kayar, '
           'algılayıcılar gürültülü ölçer, robot kendi konumundan bile tam emin değildir. Robotik bu üç sorunun dersidir: '
@@ -100,8 +98,8 @@ NOT = dict(
             ('ornek', 'Orantılı denetimin üç davranışı', '<p>Basit bir model: her adımda konum, komut kadar değişir, '
              '<span class="m">x<sub>k+1</sub> = x<sub>k</sub> + u<sub>k</sub></span>. İstenen konum '
              '<span class="m">r = 10</span>, başlangıç <span class="m">x<sub>0</sub> = 0</span>, yalnız orantı '
-             '(<span class="m">K<sub>i</sub> = K<sub>d</sub> = 0</span>). Hata her adımda '
-             '<span class="m">e<sub>k+1</sub> = (1 − K<sub>p</sub>) e<sub>k</sub></span> ile çarpılır.</p>'
+             '(<span class="m">K<sub>i</sub> = K<sub>d</sub> = 0</span>). Hata her adımda sabit bir çarpanla '
+             'çarpılır: <span class="m">e<sub>k+1</sub> = (1 − K<sub>p</sub>) e<sub>k</sub></span>.</p>'
              '<ol class="nt-steps">'
              '<li><strong>K<sub>p</sub> = 0,5.</strong> Çarpan 0,5: konum <span class="m">5; 7,5; 8,75; 9,375; …</span> '
              'diye yaklaşır, aşmaz.</li>'
@@ -109,8 +107,8 @@ NOT = dict(
              'hedefin iki yanında salınarak oturur.</li>'
              '<li><strong>K<sub>p</sub> = 2,5.</strong> Çarpan −1,5: konum <span class="m">25; −12,5; 43,75; −40,63; …</span> '
              'salınım büyür, sistem kararsızdır.</li></ol>'
-             '<p>Çarpanın mutlak değeri 1\'den küçükse hata küçülür; kazanç <span class="m">K<sub>p</sub> &lt; 2</span> '
-             'bu modelde kararlılık sınırıdır. Kazancı artırmak hızlandırır, ama bir noktadan sonra kararlılığı bozar.</p>'),
+             '<p>Çarpanın mutlak değeri 1\'den küçükse hata küçülür; bu modelde kararlılık koşulu '
+             '<span class="m">0 &lt; K<sub>p</sub> &lt; 2</span> olur. Kazancı artırmak hızlandırır, ama bir noktadan sonra kararlılığı bozar.</p>'),
             'Gerçek robotta bir de sürekli bir bozucu etki vardır: eğim, sürtünme ya da yük. Orantılı denetim bu durumda '
             'hedefe tam varamaz, çünkü komutu üretebilmek için hatanın sıfırdan büyük kalması gerekir. İntegral terimi '
             'bunu giderir.',
@@ -158,7 +156,7 @@ NOT = dict(
              '<span class="m">σ² = 0,8 + 1 = 1,8</span>. Belirsizlik arttı.</li>'
              '<li><strong>İkinci düzeltme.</strong> <span class="m">K = 1,8 / 2,8 ≈ 0,643</span>; '
              '<span class="m">μ = 13,6 + 0,643 · (14 − 13,6) ≈ 13,86</span>; <span class="m">σ² = (1 − 0,643) · 1,8 ≈ 0,64</span>.</li></ol>'
-             '<p>Her düzeltme belirsizliği küçültür (4 → 0,8 → 0,64), her hareket büyütür (0,8 → 1,8). Kazanç, ölçüme '
+             '<p>Her düzeltme belirsizliği küçültür (4 → 0,8 ve 1,8 → 0,64), her hareket büyütür (0,8 → 1,8). Kazanç, ölçüme '
              'ne kadar güvenileceğini belirler: ilk adımda tahmin belirsiz olduğu için ölçüme ağırlık '
              '<span class="m">0,8</span> verildi. Sonuç, ölçüm ile tahmin arasında, daha güvenilir olana yakın bir '
              'ortalamadır.</p>'),

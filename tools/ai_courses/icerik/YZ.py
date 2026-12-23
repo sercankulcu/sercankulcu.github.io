@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 ICERIK = dict(
-    excerpt=('Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 2: Yapay Zekâ dersinin tanıtımı; akıllı etmen, arama, '
-             'mantık, belirsizlik, planlama, kısa tarihçe, ön koşullar, komşu dersler, örtüşme ve ayrışma noktaları.'),
+    excerpt='Bölüm 2 sunumu, Yapay Zekâ: akıllı etmen, arama, mantık, belirsizlik, planlama, ön koşullar, tarihçe ve komşu dersler.',
     gundem=['Akıllı etmen', 'Arama', 'Bilgi ve mantık', 'Belirsizlik', 'Planlama', 'Komşu dersler'],
     tanim=('Yapay zekâ, çevresini algılayıp amacına en uygun eylemi seçen <b>akıllı etmenler</b> tasarlamayı inceler. '
            'Ders arama, mantıksal çıkarım, olasılıklı akıl yürütme, planlama ve öğrenmeyi tek bir çerçevede toplar. '
@@ -9,8 +8,8 @@ ICERIK = dict(
     not_=None,
     tarihce=[
         ('1950', 'Turing, "Computing Machinery and Intelligence" makalesinde taklit oyununu (Turing testi) önerir.'),
-        ('1956', 'Dartmouth yaz okulu: "yapay zekâ" adı konur, alan kurulur.'),
-        ('1980\'ler', 'Uzman sistemler (MYCIN, XCON) ticarileşir; beklentiler karşılanmayınca "YZ kışı" gelir.'),
+        ('1956', 'Dartmouth yaz çalıştayı: alan, 1955\'te önerilen "yapay zekâ" adıyla kurulur.'),
+        ('1980\'ler', 'XCON gibi uzman sistemler ticarileşir; beklentiler karşılanmayınca "YZ kışı" gelir.'),
         ('1997', 'Deep Blue satrançta Kasparov\'u yener: güçlü arama ve elle yazılmış değerlendirme.'),
         ('2016', 'AlphaGo, Go\'da Lee Sedol\'ü yener: ağaç araması, derin ağlar ve pekiştirmeli öğrenme birlikte.'),
         ('2022', 'Büyük dil modelleri sohbet arayüzleriyle geniş kitlelere ulaşır.'),
@@ -76,7 +75,7 @@ ICERIK = dict(
         'Yerel arama: tepe tırmanma, benzetimli tavlama',
         'Düşmanca arama: minimaks ve alfa-beta budama',
         'Kısıt sağlama problemleri ve geri izleme',
-        'Önerme mantığı ve çözümleme ile çıkarım',
+        'Önerme mantığı ve çözülüm ile çıkarım',
         'Yüklem mantığı ve bilgi temsili',
         'Klasik planlama: STRIPS ve PDDL',
         'Olasılık, Bayes kuralı ve Bayes ağları',

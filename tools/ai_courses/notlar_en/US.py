@@ -1,8 +1,6 @@
 # -*- coding: utf-8 -*-
 NOT = dict(
-    excerpt=('Guide to AI and Data Courses, Chapter 11 lecture notes: the question and core concepts of Expert Systems and '
-             'Knowledge Representation; rule bases and forward chaining, backward chaining, explanation and certainty '
-             'factors, ontologies and knowledge graphs; worked examples, overlaps and differences with neighboring courses.'),
+    excerpt='Chapter 11 lecture notes, Expert Systems and Knowledge Representation: rule bases and forward chaining, backward chaining, explanation and certainty factors.',
     lead=('A car mechanic reasons, "if the headlights are dim, the battery is weak; and if the engine won\'t turn over '
           'either, the battery is flat", and checks that reasoning against hundreds of faults over the years. Write this '
           'knowledge into a program as if-then rules, and the program can track down the fault without the mechanic and '
@@ -76,7 +74,7 @@ NOT = dict(
             'hand), <strong>recency</strong> (the rule that uses the most recently added fact goes first) and simple rule '
             'order. In large systems, comparing every rule against the facts from scratch in every round is slow. The '
             'Rete algorithm stores earlier matches and recomputes only the ones that depend on facts that have changed; '
-            'rule engines such as CLIPS and Drools use it.',
+            'CLIPS uses it, and Drools uses Phreak, an algorithm derived from it.',
             ('hata', '<p>Letting a rule fire on the same facts forever. If a rule whose conditions hold is matched again '
              'in every round, the system never stops. Engines prevent this by allowing a rule to fire only once for a '
              'given set of facts and by removing fired rules from the conflict set (the "not yet fired" condition above). '

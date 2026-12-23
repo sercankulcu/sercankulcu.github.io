@@ -1,8 +1,6 @@
 # -*- coding: utf-8 -*-
 NOT = dict(
-    excerpt=('Guide to AI and Data Courses, Chapter 33 lecture notes: the question, history and core concepts of '
-             'Optimization; linear programming solved graphically, convexity and Lagrange multipliers, step size in '
-             'gradient descent and Newton\'s method; worked examples, overlaps and differences with neighboring courses.'),
+    excerpt='Chapter 33 lecture notes, Optimization: linear programming solved graphically, convexity and Lagrange multipliers.',
     lead=('A factory makes two products. Machine hours and labor are limited, and each product earns a different profit. '
           'The manager\'s question is simple: how many of each should we make? An engineer training a neural network is '
           'asking a similar question: which values of millions of weights make the loss as small as possible? '
@@ -29,7 +27,7 @@ NOT = dict(
         'and which limits apply?',
         'The same problem can often be written in several ways, and the formulation determines whether it is easy or hard '
         'to solve. If the objective and constraints are linear, the problem is a linear program, which can be solved '
-        'reliably even at very large scale. If the objective is convex, every local optimum is also the global optimum, '
+        'reliably even at very large scale. If we minimize a convex objective over a convex region, every local optimum is also the global optimum, '
         'so a method cannot "get stuck". Outside these easy classes (neural network losses, integer decisions) the '
         'guarantees weaken, and intuition, experimentation and a good choice of method become important.',
         ('h3', 'Two sides of the course'),
@@ -91,7 +89,7 @@ NOT = dict(
             'points on its graph lies on or above the graph.',
             ('tanim', 'Convex function', '<p>For all <span class="m">a, b</span> and <span class="m">0 ≤ t ≤ 1</span>, '
              '<span class="m">f(ta + (1−t)b) ≤ t·f(a) + (1−t)·f(b)</span>. For a twice-differentiable function, this means '
-             'that the second derivative (the Hessian, in several variables) is never negative. In a convex problem, every '
+             'that the second derivative is never negative (in several variables, that the Hessian is positive semidefinite). In a convex problem, every '
              'local minimum is also a global minimum.</p>'),
             ('ornek', 'Checking convexity', '<p>We test two functions with the midpoint criterion '
              '(<span class="m">t = 1/2</span>).</p>'

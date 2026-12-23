@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 ICERIK = dict(
-    excerpt=('Guide to AI and Data Courses, Chapter 27 slides: Big Data Systems — distributed storage, MapReduce, '
-             'Spark, stream processing, NoSQL, history, neighboring courses and overlaps.'),
+    excerpt='Chapter 27 slides, Big Data Systems: distributed storage, MapReduce, Spark, stream processing, NoSQL, history and neighboring courses.',
     gundem=['The three Vs', 'Distributed storage', 'MapReduce and Spark', 'Stream processing', 'NoSQL and CAP', 'Neighboring courses'],
     tanim=('Big data systems study how to store and process data that <b>does not fit on one machine</b>, or arrives '
            'faster than one machine can keep up, by spreading it over many machines. The course deals with the '
@@ -10,7 +9,7 @@ ICERIK = dict(
         ('2001', 'Laney describes the data management challenge as volume, velocity and variety (the 3 Vs).'),
         ('2003', 'The Google File System paper: a fault-tolerant distributed file system built from cheap machines.'),
         ('2004', 'Dean and Ghemawat publish MapReduce: a simple programming model across thousands of machines.'),
-        ('2006', 'Hadoop, an open-source counterpart of GFS and MapReduce, becomes its own Apache project.'),
+        ('2006', 'Hadoop, an open-source counterpart of GFS and MapReduce, is split off from the Nutch project.'),
         ('2010', 'Spark is released as open source: keeping intermediate results in memory speeds up iterative jobs.'),
         ('2011', 'LinkedIn open-sources Kafka: a distributed log system for event streams.'),
     ],

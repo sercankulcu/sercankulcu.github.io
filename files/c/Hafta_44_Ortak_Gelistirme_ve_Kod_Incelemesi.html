@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Hafta 44 — Ortak Geliştirme ve Kod İncelemesi"
 permalink: /files/c/Hafta_44_Ortak_Gelistirme_ve_Kod_Incelemesi.html
-excerpt: "C kodunu incelemek, çoğu dilin kodunu incelemekten farklıdır. Derleyici daha az hata yakalar, çalışma zamanı ise hiç yakalamaz. Sahiplik, ömür ve sınırlarla ilgili önemli kusurlar, nereye bakacağınızı bilmiyorsanız farkta görünmez. Bu hafta bir denetim listesi ve bir iş akışı sunuyoruz."
+excerpt: "C ile Programlama dersi Hafta 44 ders notu: dallar, birleştirme ve rebase, pull request, C incelemesi için bellek güvenliği denetim listesi."
 lang: tr
 hreflang:
   tr: /files/c/Hafta_44_Ortak_Gelistirme_ve_Kod_Incelemesi.html
@@ -53,7 +53,7 @@ course:
       <li>İnceleyicinin gerekçenizi yeniden çıkarmak zorunda kalmadan değerlendirebileceği bir değişiklik sunabilirsiniz.</li>
       <li>C kodunu bellek güvenliği, sahiplik ve tanımsız davranış açısından sistemli biçimde inceleyebilirsiniz.</li>
       <li>Anlamlı işleme iletileri ve sürüm numaraları yazabilirsiniz.</li>
-      <li>Alıcısının hemen üzerinde çalışmaya başlayabileceği bir hata raporu açabilirsiniz.</li>
+      <li>Kullanıcılara ne yapmaları gerektiğini söyleyen bir değişiklik günlüğü kaydı yazabilirsiniz.</li>
     </ul>
   </div>
 </header>
@@ -111,16 +111,16 @@ What
 
 Why this fix
   Validate into a temporary, then swap and free. The alternative —
-  copying the old config first — doubles peak memory for a case that
-  should be rare.
+  copying the old config first — adds a copy that can itself fail, for
+  a case that should be rare.
 
 Testing
   New test reloads with a syntax error and checks the old config is
   still served. Full suite passes under ASan and UBSan.
 
 Risk
-  The swap is not atomic; a concurrent reader could observe either
-  version. That was already true and is out of scope here (#1240).</code></pre>
+  The swap takes no lock: a concurrent reader may still use the old
+  config after it is freed. Already true before; out of scope (#1240).</code></pre>
 
   <p><em>Risk</em> bölümünü yazarlar çoğu zaman atlar, inceleyiciler ise en çok bu bölüme değer verir. Neyin düzeltilmediği ve nedeni yazılırsa, inceleyici dikkatini bunu kendisi keşfetmeye harcamaz.</p>
 
@@ -206,7 +206,7 @@ Good:  Line 47: if parse() fails we return without freeing buf.
     </tbody>
   </table>
 
-  <p>Etiket olmazsa bir yazım hatası yorumu ile bir kullanım sonrası serbest bırakma (use-after-free) yorumu aynı görünür. Yazar da hangisinin birleştirmeyi engellediğini tahmin etmek zorunda kalır.</p>
+  <p>Etiket olmazsa bir yazım hatası yorumu ile bir serbest bırakıldıktan sonra kullanım (use-after-free) yorumu aynı görünür. Yazar da hangisinin birleştirmeyi engellediğini tahmin etmek zorunda kalır.</p>
 
   <p>İki alışkanlık daha işe yarar. Birincisi, değişiklik yeterince iyiyse onaylamaktır; mükemmellik bekleyen bir inceleme süreci tıkar. İkincisi, beğendiğiniz noktaları da söylemektir. Yalnızca şikâyetlerden oluşan bir inceleme, hangi uygulamaların sürdürülmesi gerektiğini göstermez.</p>
 </section>
@@ -225,11 +225,11 @@ Good:  Line 47: if parse() fails we return without freeing buf.
     </tbody>
   </table>
 
-  <p>Bir C kütüphanesinde kural çoğu dildekinden daha katıdır, çünkü uyumluluğun iki düzeyi vardır. <strong>API</strong> uyumluluğu, var olan kaynağın hâlâ derlenmesidir. <strong>ABI</strong> uyumluluğu ise önceden derlenmiş bir programın hâlâ bağlanıp çalışmasıdır. ABI uyumluluğu başlığın metninde pek göze çarpmayan değişikliklerle de bozulur: çağıranın görebildiği bir yapıya üye eklemek ya da sabitlerin sırasını değiştirmek gibi. Ayrıntılarını 45. haftada ele alınacak; şimdilik şunu bilmek yeter: "yalnızca bir alan ekledim" demek, değişikliğin ana sürüm (major) gerektirmediğini göstermez.</p>
+  <p>Bir C kütüphanesinde kural çoğu dildekinden daha katıdır, çünkü uyumluluğun iki düzeyi vardır. <strong>API</strong> uyumluluğu, var olan kaynağın hâlâ derlenmesidir. <strong>ABI</strong> uyumluluğu ise önceden derlenmiş bir programın hâlâ bağlanıp çalışmasıdır. ABI uyumluluğu başlığın metninde pek göze çarpmayan değişikliklerle de bozulur: çağıranın görebildiği bir yapıya üye eklemek ya da sabitlerin sırasını değiştirmek gibi. Ayrıntıları 45. haftada ele alınacak; şimdilik şunu bilmek yeter: "yalnızca bir alan ekledim" demek, değişikliğin ana sürüm (major) gerektirmediğini göstermez.</p>
 
-  <p>Değişiklik günlüğü (changelog) <code>git log</code> çıktısından kopyalanmaz, kullanıcılar için yazılır:</p>
+  <p>Değişiklik günlüğü (changelog) <code>git log</code> çıktısından kopyalanmaz, kullanıcılar için yazılır. Aşağıdaki son kayıt bazı kullanıcıların kodunu bozduğu için sürüm ana sürümdür (major):</p>
 
-<pre><code>## 2.3.0 — 2026-09-20
+<pre><code>## 3.0.0 — 2026-09-20
 
 ### Added
 - `config_reload()` for reloading without a restart
@@ -289,7 +289,7 @@ Good:  Line 47: if parse() fails we return without freeing buf.
 <pre><code>size_t n = fread(buf, 1, 8191, f);
 buf[n] = '\0';</code></pre>
 
-  <p><strong>blocking — satır 49: eski yapılandırma, yenisi doğrulanmadan serbest bırakılıyor.</strong> Bu değişikliğin önlemek istediği kusur tam olarak bu. Ayrıştırma başarısız olursa <code>global_config</code> serbest bırakılmış belleği gösterir ve bir sonraki istek o belleği okur. Yeni yapılandırmayı bir yerel değişkende kurun, sonra eskisiyle değiştirin:</p>
+  <p><strong>blocking — satır 49: eski yapılandırma, yenisi doğrulanmadan serbest bırakılıyor.</strong> Bu değişikliğin önlemek istediği kusur tam olarak bu. Bir sonraki satır <code>global_config</code>'e ilklendirilmemiş bir blok, <code>malloc</code> başarısız olursa da <code>NULL</code> atar; çalışan yapılandırma ise artık yoktur. Yeni yapılandırmayı bir yerel değişkende kurun, sonra eskisiyle değiştirin:</p>
 
 <pre><code>Config *fresh = calloc(1, sizeof *fresh);
 /* … parse into fresh, returning on error … */
@@ -316,6 +316,7 @@ free(old);</code></pre>
   <h3>Gözden geçirilmiş sürüm</h3>
 
 <pre><code>#include "config.h"
+#include &lt;limits.h&gt;
 
 /* Load a configuration file and install it as the active config.
  * On failure the previous configuration remains installed and is
@@ -361,7 +362,7 @@ int config_reload(const char *path)
 
         if (strcmp(key, "timeout") == 0) {
             long v;
-            if (!parse_long(value, &amp;v) || v &lt; 0) {
+            if (!parse_long(value, &amp;v) || v &lt; 0 || v &gt; INT_MAX) {
                 goto cleanup;            /* refuse rather than default to 0 */
             }
             fresh-&gt;timeout = (int)v;

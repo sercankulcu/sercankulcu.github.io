@@ -163,7 +163,7 @@ ILISKILER = [
     ('AYE', 'yontem', 'SGY', 'güvenilirlik, düşmanca örnekler'),
     # Sinyal, goruntu, ses
     ('GI', 'temel', 'SSI', 'iki boyutlu sinyal, evrişim, Fourier dönüşümü'),
-    ('BG', 'temel', 'GI', 'kenar, filtre, bölütleme'),
+    ('BG', 'temel', 'GI', 'kenar, süzgeç, bölütleme'),
     ('BG', 'yontem', 'DO', 'evrişimli sinir ağları, görüntü dönüştürücüleri'),
     ('BG', 'yontem', 'BGR', 'kamera modeli; grafik sahneden görüntü, görü görüntüden sahne'),
     ('BG', 'yontem', 'OT', 'nesne sınıflandırma'),

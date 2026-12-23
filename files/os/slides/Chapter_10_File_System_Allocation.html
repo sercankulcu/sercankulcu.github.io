@@ -1,0 +1,842 @@
+---
+layout: without-sidebar
+title: "File System Allocation Simulator"
+permalink: /files/os/slides/Chapter_10_File_System_Allocation.html
+excerpt: "File system simulator: contiguous, FAT and i-node allocation on one disk map. Create, grow and delete files, then count the disk reads for any block."
+lang: en
+seo_title: "File System Allocation Simulator · Operating Systems, Chapter 10"
+og_image: https://sercankulcu.github.io/courses-pdfs/covers/isletim-sistemleri.jpg
+hreflang:
+  tr: /files/os/sunumlar/Bolum_10_File_System_Allocation.html
+  en: /files/os/slides/Chapter_10_File_System_Allocation.html
+resource: "Interactive simulation"
+course:
+  name: "Operating Systems"
+  url: "/teaching/operating-systems/?lang=en"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+<link rel="stylesheet" href="deck/oyun.css">
+<link rel="stylesheet" href="deck/oyun-dar.css" media="(max-width: 640px)">
+
+<style>
+.osim,.osim-dlg{
+  --ds-c0:#0072b2;--ds-c1:#e69f00;--ds-c2:#009e73;--ds-c3:#cc79a7;--ds-c4:#56b4e9;--ds-c5:#d55e00;--ds-c6:#7b5fb0;--ds-c7:#a89a00;
+  --o-bg:var(--ds-bg);
+  --o-fg:var(--ds-text);
+  --o-link:var(--ds-link);
+  --o-muted:color-mix(in srgb,var(--o-fg) 82%,var(--o-bg));
+  --o-line:color-mix(in srgb,var(--o-fg) 66%,var(--o-bg));
+  --o-soft:color-mix(in srgb,var(--o-fg) 16%,var(--o-bg));
+  --o-surf:color-mix(in srgb,var(--o-fg) 5%,var(--o-bg));
+  --o-cell:color-mix(in srgb,var(--o-fg) 9%,var(--o-bg));
+  --o-pri:var(--ds-link-text, var(--ds-link));
+  --o-on-pri:var(--ds-bg);
+  --o-acc:color-mix(in srgb,var(--o-link) 65%,var(--o-fg));
+  --o-hit:color-mix(in srgb,var(--ds-c0) 60%,var(--o-fg));
+  --o-flt:color-mix(in srgb,var(--ds-c5) 60%,var(--o-fg));
+  --o-hit-bg:color-mix(in srgb,var(--o-hit) 20%,var(--o-bg));
+  --o-flt-bg:color-mix(in srgb,var(--o-flt) 20%,var(--o-bg));
+}
+.osim{
+  --o-dur:420ms;
+  position:relative;box-sizing:border-box;display:flex;flex-direction:column;gap:6px;height:100%;
+  color:var(--o-fg);overflow:hidden;
+  font:14px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  font-variant-numeric:tabular-nums;
+}
+.osim *,.osim *::before,.osim *::after{box-sizing:border-box;transition:none}
+.osim [hidden]{display:none !important}
+.osim table,.osim thead,.osim tbody,.osim tr,.osim th,.osim td{color:var(--o-fg);background:transparent;border-color:var(--o-soft)}
+.osim h1,.osim h3,.osim p{margin:0;padding:0}
+.osim button{font:inherit;color:var(--o-fg);background:var(--o-bg);border:1px solid var(--o-line);border-radius:9px;
+  height:32px;min-height:0;padding:0 10px;margin:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  font-weight:650;font-size:13.5px;line-height:1;white-space:nowrap;box-shadow:none}
+.osim button:hover{background:var(--o-cell)}
+.osim button:disabled{opacity:.45;cursor:not-allowed}
+.osim button:focus-visible,.osim input:focus-visible,.osim [tabindex]:focus-visible{outline:2px solid var(--o-fg);outline-offset:2px}
+.osim button.osim-pri,.osim button[aria-pressed="true"]{background:var(--o-pri);border-color:var(--o-pri);color:var(--o-on-pri)}
+.osim .osim-ib{width:32px;padding:0}
+.osim svg{width:18px;height:18px;flex:none;overflow:visible}
+.osim svg.fi{fill:currentColor;stroke:none}
+.osim svg.st{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.osim .osim-bar{position:relative;flex:none;display:flex;flex-direction:column;gap:5px;padding:6px 8px;background:var(--o-bg);border-radius:10px;box-shadow:0 0 0 1px var(--o-soft)}
+.osim .osim-row{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;min-width:0}
+.osim .osim-lbl{font-size:12px;font-weight:700;color:var(--o-muted);text-transform:uppercase;letter-spacing:.03em}
+.osim .osim-seg{display:inline-flex;flex:none;border:1px solid var(--o-line);border-radius:10px;padding:2px;gap:2px;background:var(--o-bg)}
+.osim .osim-seg button{border:0;height:28px;border-radius:8px;padding:0 8px}
+.osim .osim-grp{display:inline-flex;flex:none;align-items:center;gap:3px}
+.osim .osim-spacer{flex:1}
+.osim input[type="range"]{width:70px;height:20px;min-height:0;padding:0;margin:0;border:0;background:transparent;box-shadow:none;accent-color:var(--o-pri);display:inline-block;vertical-align:middle}
+.osim .osim-speedv{font-size:13px;font-weight:700;min-width:34px}
+.osim .osim-alert{position:absolute;left:10px;top:calc(100% + 6px);z-index:30;max-width:min(560px,90%);padding:7px 11px;border-radius:9px;
+  background:var(--o-bg);color:var(--o-fg);border:2px solid var(--o-flt);font-size:13.5px;font-weight:650;box-shadow:0 6px 18px color-mix(in srgb,var(--o-fg) 18%,transparent)}
+.osim .osim-alert:empty{display:none}
+.osim .osim-stage{position:relative;flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 236px;gap:6px}
+.osim .osim-viz{position:relative;min-width:0;min-height:0;overflow:hidden;background:var(--o-bg);border-radius:10px;padding:6px 8px;box-shadow:0 0 0 1px var(--o-soft);display:flex;flex-direction:column;gap:6px}
+.osim input,.osim select{margin-bottom:0}
+.osim .osim-side{display:flex;flex-direction:column;gap:5px;min-height:0;min-width:0;padding:7px 8px;background:var(--o-bg);border-radius:10px;box-shadow:0 0 0 1px var(--o-soft);overflow:hidden}
+.osim .osim-sh{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.osim .osim-sh b{font-size:14px}
+.osim .osim-sh span{font-size:12px;color:var(--o-muted);font-weight:650}
+.osim .osim-foot{flex:none;display:flex;align-items:center;gap:8px;flex-wrap:nowrap;padding:4px 8px;background:var(--o-bg);border-radius:10px;box-shadow:0 0 0 1px var(--o-soft)}
+.osim .osim-narr{flex:1;min-width:0;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.osim .osim-stats{display:flex;flex:none;gap:4px;flex-wrap:nowrap}
+.osim .osim-stat{display:inline-flex;gap:4px;height:26px;align-items:center;padding:0 7px;border-radius:8px;background:var(--o-surf);box-shadow:inset 0 0 0 1px var(--o-soft);font-size:12px;font-weight:650;color:var(--o-muted);white-space:nowrap}
+.osim .osim-stat b{font-size:14px;color:var(--o-fg)}
+.osim .osim-panel{position:absolute;z-index:20;inset:0;display:flex;flex-direction:column;gap:8px;padding:10px 12px;
+  background:var(--o-bg);border-radius:10px;box-shadow:0 0 0 1px var(--o-line),0 10px 30px color-mix(in srgb,var(--o-fg) 22%,transparent);overflow:hidden}
+.osim .osim-panel[hidden]{display:none}
+.osim .osim-ph{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.osim .osim-ph b{font-size:15px}
+.osim .osim-ph span{font-size:12.5px;color:var(--o-muted);font-weight:650}
+.osim-dlg dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0 0 8px}
+.osim-dlg dt{font-weight:800}
+.osim-dlg dd{margin:0}
+.osim-dlg .osim-legend{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px;font-size:14px;font-weight:650}
+.osim-dlg .osim-legend span{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:7px}
+.osim .osim-stat.x{box-shadow:inset 0 0 0 1.5px var(--o-flt)}
+.osim-dlg kbd{font:inherit;font-size:13px;font-weight:750;padding:1px 5px;border-radius:5px;box-shadow:inset 0 0 0 1px var(--o-line)}
+
+/* ---- dosya yerleşimi ---- */
+.osim .osim-stage{grid-template-columns:minmax(0,1fr) 276px}
+.osim select{height:32px;min-height:0;padding:0 4px;font-size:13.5px;border-radius:9px}
+.agt-oyun .osim input.fs-in{height:32px;min-height:0;margin:0;padding:0 8px;border-radius:9px;font:700 14px Consolas,Monaco,monospace}
+.agt-oyun .osim input.fs-in[aria-invalid="true"]{border:2px dashed var(--o-flt)}
+.osim input#fs-q{flex:1;min-width:0}
+.osim input#fs-n{width:56px}
+.osim .fs-viz{gap:6px}
+.osim .fs-map{flex:none;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));grid-auto-rows:34px;gap:4px}
+.osim .fs-c{position:relative;border:1.5px dashed var(--o-line);border-radius:6px;background:var(--o-bg);text-align:center}
+.osim .fs-c .no{position:absolute;left:3px;top:1px;font-size:12px;line-height:13px;color:var(--o-muted)}
+.osim .fs-c .lb{position:absolute;left:0;right:0;bottom:1px;font-size:14px;line-height:17px;font-weight:800}
+.osim .fs-c .bd{position:absolute;right:2px;top:1px;min-width:14px;height:14px;padding:0 2px;border-radius:4px;background:var(--o-fg);color:var(--o-bg);font-size:12px;line-height:14px;font-weight:800}
+.osim .fs-c .bd:empty{display:none}
+.osim .fs-c.used{border:1.5px solid color-mix(in srgb,var(--pc) 75%,var(--o-fg));background:color-mix(in srgb,var(--pc) 26%,var(--o-bg))}
+.osim .fs-c.used .no{color:var(--o-fg)}
+.osim .fs-c.ind{border-style:double;border-width:4px;background:var(--o-bg)}
+.osim .fs-c.ind .no{left:1px;top:-1px}
+.osim .fs-c.ind .lb{bottom:-1px}
+.osim .fs-c.sel{box-shadow:inset 0 -3px 0 var(--o-fg)}
+.osim .fs-c.cand{outline:3px dashed var(--o-acc);outline-offset:-1px}
+.osim .fs-c.no{border-color:var(--o-flt);background:var(--o-flt-bg)}
+.osim .fs-c.new{outline:3px solid var(--o-acc);outline-offset:-1px}
+.osim .fs-c.cur{outline:3px dashed var(--o-fg);outline-offset:-1px}
+.osim .fs-c.read{outline:3px solid var(--o-fg);outline-offset:-1px}
+.osim .fs-c.freed{border-color:var(--o-flt)}
+.osim .fs-code{flex:none;height:72px;margin:0;padding:4px 8px;border-radius:8px;background:var(--o-surf);list-style:none;font:13px/16px Consolas,Monaco,monospace;white-space:pre}
+.osim .fs-code li{margin:0;padding:0 4px;border-left:3px solid transparent;overflow:hidden;text-overflow:ellipsis}
+.osim .fs-code li.cur{border-left-color:var(--o-acc);background:var(--o-hit-bg);font-weight:700}
+.osim .fs-ops{display:flex;flex-wrap:wrap;gap:3px;align-content:flex-start}
+.osim label.osim-lbl{margin:0}
+.osim .fs-op{height:24px;padding:0 5px;border-radius:7px;font:700 13px Consolas,Monaco,monospace}
+.osim .fs-op.done{background:var(--o-cell)}
+.osim .fs-op.bad{border:1.5px dashed var(--o-flt)}
+.osim .fs-op[aria-current]{background:var(--o-pri);border-color:var(--o-pri);color:var(--o-on-pri)}
+.osim .osim-side{gap:2px;padding:4px 8px}
+.osim .fs-dir{flex:none;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:21px;gap:3px}
+.osim .fs-dir .fs-note{grid-column:1/-1}
+.osim .fs-de{justify-content:flex-start;gap:4px;height:100%;padding:0 5px;border-radius:6px;font-size:12px;font-weight:600;overflow:hidden}
+.osim .fs-de i{flex:none;width:9px;height:9px;border-radius:3px;background:var(--pc);box-shadow:0 0 0 1px var(--o-line)}
+.osim .fs-de[aria-pressed="true"] i{box-shadow:0 0 0 1.5px var(--o-on-pri)}
+.osim .fs-struct{flex:none}
+.osim .fs-note{font-size:13px;line-height:1.4}
+.osim .fs-grid{display:grid;gap:1px 2px;grid-auto-rows:17px}
+.osim .fs-grid.g5{grid-template-columns:repeat(5,minmax(0,1fr))}
+.osim .fs-grid.g6{grid-template-columns:repeat(6,minmax(0,1fr))}
+.osim .fs-grid.g7{grid-template-columns:repeat(7,minmax(0,1fr))}
+.osim .fs-s{display:flex;align-items:center;justify-content:space-between;padding:0 2px;border-radius:4px;background:var(--o-cell);font:700 12px/17px Consolas,Monaco,monospace;white-space:nowrap}
+.osim .fs-s i{font-style:normal;font-weight:400;color:var(--ds-text)}
+.osim .fs-s.nil{background:transparent;box-shadow:inset 0 0 0 1px var(--o-soft)}
+.osim .fs-s.vis{background:var(--o-hit-bg);box-shadow:inset 0 0 0 1px var(--o-hit)}
+.osim .fs-s.cur{background:var(--o-hit-bg);box-shadow:inset 0 0 0 2px var(--o-fg)}
+.osim .fs-s.new{box-shadow:inset 0 0 0 1.5px var(--o-acc)}
+.osim .fs-s.cand{box-shadow:inset 0 0 0 1px var(--o-acc)}
+.osim .fs-s.freed{background:var(--o-flt-bg);box-shadow:inset 0 0 0 1px var(--o-flt)}
+.osim p.fs-ptr{margin:2px 0;padding:0 4px;border-radius:4px;font-size:12.5px;line-height:18px;font-weight:700}
+.osim p.fs-ptr.cur{background:var(--o-hit-bg);box-shadow:inset 0 0 0 2px var(--o-fg)}
+.osim .osim-foot{flex-direction:column;align-items:stretch;gap:4px;padding:6px 8px}
+.osim .osim-narr{flex:none;height:36px;line-height:18px;white-space:normal}
+.osim .osim-stats .osim-stat:last-child{margin-left:auto}
+.osim .osim-panel table{display:table;width:100%;margin:0;border-collapse:collapse;table-layout:fixed;font-size:13px}
+.osim .osim-panel th,.osim .osim-panel td{padding:1px 6px;border:1px solid var(--o-soft);line-height:19px;text-align:right}
+.osim .osim-panel th[scope="row"],.osim .osim-panel thead th:first-child{width:34%;text-align:left;font-weight:600}
+.osim .osim-panel td{font-weight:750}
+.osim .fs-mini{display:grid;grid-template-columns:repeat(20,1fr);gap:1px;padding:2px 0 3px}
+.osim .fs-mini i{height:8px;border-radius:1px;background:var(--o-soft)}
+.osim .fs-mini i.u{background:color-mix(in srgb,var(--pc) 70%,var(--o-bg))}
+.osim .fs-mini i.d{background:var(--o-fg)}
+.osim-dlg code{font-family:Consolas,Monaco,monospace}
+.osim-dlg table{width:100%;font-size:14px}
+.osim-dlg .lg-free{box-shadow:inset 0 0 0 1px var(--o-line)}
+.osim-dlg .lg-used{background:color-mix(in srgb,var(--ds-c0) 26%,var(--o-bg));box-shadow:inset 0 0 0 1.5px var(--o-hit)}
+.osim-dlg .lg-ind{border:4px double var(--o-line)}
+.osim-dlg .lg-cand{outline:2px dashed var(--o-acc);outline-offset:-2px}
+.osim-dlg .lg-new{outline:2px solid var(--o-acc);outline-offset:-2px}
+.osim-dlg .lg-read{outline:2px solid var(--o-fg);outline-offset:-2px}
+.osim-dlg .lg-no{background:var(--o-flt-bg);box-shadow:inset 0 0 0 1.5px var(--o-flt)}
+.osim-dlg details{margin:0 0 8px}
+.osim-dlg summary{cursor:pointer;font-weight:700}
+@media (max-width:640px){
+  .is-flow .osim{display:flex;flex-direction:column}
+  .is-flow .osim>.osim-bar{order:-2}
+  .is-flow .osim>.osim-foot{order:-1;min-height:72px}
+  .is-flow .osim-scroll > #fs-viz{width:100%;height:auto;min-height:0}
+  .is-flow .osim .osim-seg button{padding:0 11px}
+  .is-flow .osim select{flex:1 1 90px}
+  .is-flow .osim input#fs-q{flex:1 1 100%}
+  .is-flow .osim .fs-map{grid-template-columns:repeat(8,minmax(0,1fr));grid-auto-rows:44px;gap:3px}
+  .is-flow .osim .fs-c .no,.is-flow .osim .fs-c .bd{font-size:13px}
+  .is-flow .osim .fs-c .bd{right:1px;top:auto;bottom:18px}
+  .is-flow .osim .fs-code{height:auto;min-height:76px;line-height:17px;white-space:pre-wrap}
+  .is-flow .osim .fs-ops{gap:6px}
+  .is-flow .osim .fs-op{height:40px;font-size:14px}
+  .is-flow .osim .fs-dir{grid-auto-rows:40px;gap:6px}
+  .is-flow .osim .fs-de{font-size:13px}
+  .is-flow .osim .osim-lbl,.is-flow .osim .osim-stat,.is-flow .osim .osim-sh span{font-size:13px}
+  .is-flow .osim .fs-grid{grid-auto-rows:24px;gap:3px}
+  .is-flow .osim .fs-grid.g7{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .is-flow .osim .fs-s{padding:0 4px;font-size:13px}
+  .is-flow .osim .osim-narr{height:auto;min-height:72px}
+  .is-flow .osim .osim-stats .osim-stat:last-child{margin-left:0}
+  .is-flow .osim .osim-panel table{min-width:470px}
+}
+@media (max-width:360px){
+  .is-flow .osim .fs-dir{grid-template-columns:1fr}
+  .is-flow .osim .fs-grid.g6,.is-flow .osim .fs-grid.g7{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+</style>
+
+<div class="osim-fs-stage agt-oyun agt-oyun--stage" lang="en">
+  <header class="agt-oyun__head">
+    <div class="agt-oyun__titles"><p class="agt-oyun__kicker">Chapter 10 · Simulation</p><h1>File System Allocation</h1></div>
+    <button type="button" class="agt-oyun__help" aria-controls="fs-about" aria-label="Info and help">?</button>
+    <a class="agt-oyun__back" href="Chapter_10_File_Systems.html">← Chapter 10</a>
+  </header>
+  <div class="agt-oyun__body">
+<div class="osim" id="osim-fs">
+  <div class="osim-bar">
+    <div class="osim-row">
+      <div class="osim-seg" role="group" aria-label="Allocation method">
+        <button type="button" data-method="contig">Contiguous</button>
+        <button type="button" data-method="fat">FAT</button>
+        <button type="button" data-method="inode">i-node</button>
+      </div>
+      <div class="osim-grp" role="group" aria-label="Playback">
+        <button type="button" class="osim-ib" data-act="first" aria-label="First step (Home)" title="First step (Home)"><svg class="fi" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="5" width="2.6" height="14" rx="1"/><path d="M13 6v12l-6-6z"/><path d="M20 6v12l-6-6z"/></svg></button>
+        <button type="button" class="osim-ib" data-act="prev" aria-label="Previous step (Left arrow)" title="Previous step (Left arrow)"><svg class="fi" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="5" width="2.6" height="14" rx="1"/><path d="M18 6v12l-8-6z"/></svg></button>
+        <button type="button" class="osim-ib osim-pri" data-act="play" id="fs-play" aria-label="Play (Space)" title="Play / pause (Space)"><svg class="fi" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path id="fs-playicon" d="M8 5l11 7-11 7z"/></svg></button>
+        <button type="button" class="osim-ib" data-act="next" aria-label="Next step (Right arrow)" title="Next step (Right arrow)"><svg class="fi" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6v12l8-6z"/><rect x="16.4" y="5" width="2.6" height="14" rx="1"/></svg></button>
+        <button type="button" class="osim-ib" data-act="last" aria-label="Last step (End)" title="Last step (End)"><svg class="fi" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6v12l6-6z"/><path d="M11 6v12l6-6z"/><rect x="17.4" y="5" width="2.6" height="14" rx="1"/></svg></button>
+      </div>
+      <div class="osim-grp">
+        <span class="osim-lbl" id="fs-speed-l">Speed</span>
+        <input type="range" id="fs-speed" min="0" max="5" step="1" value="1" aria-labelledby="fs-speed-l" aria-valuetext="1 step per second">
+        <span class="osim-speedv" id="fs-speedv">1/s</span>
+      </div>
+      <span class="osim-spacer"></span>
+      <button type="button" data-act="compare" id="fs-cmpbtn" aria-expanded="false" aria-controls="fs-compare"><svg class="st" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20h16M7 16v-5M12 16V6M17 16v-8"/></svg><span>Compare</span></button>
+    </div>
+    <div class="osim-row">
+      <span class="osim-lbl">Example</span>
+      <div class="osim-seg" role="group" aria-label="Ready-made examples">
+        <button type="button" data-preset="mixed">Mixed</button>
+        <button type="button" data-preset="frag">Fragmented</button>
+        <button type="button" data-preset="grow">Growing</button>
+        <button type="button" data-preset="big">Large file</button>
+      </div>
+      <span class="osim-spacer"></span>
+      <div class="osim-grp" role="group" aria-label="Add an operation to the list">
+        <select id="fs-kind" aria-label="Operation"><option value="create">Create</option><option value="grow">Grow</option><option value="read">Read</option><option value="del">Delete</option></select>
+        <select id="fs-file" aria-label="File"><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option>F</option><option>G</option><option>H</option></select>
+        <input class="fs-in" id="fs-n" type="number" min="0" max="40" value="4" aria-label="Number of blocks; for a read, the block number" title="Number of blocks; for a read, the block number">
+        <button type="button" data-act="add">Add</button>
+      </div>
+    </div>
+    <div class="osim-row">
+      <label class="osim-lbl" for="fs-q">Operations</label>
+      <input class="fs-in" id="fs-q" type="text" maxlength="120" spellcheck="false" autocomplete="off" aria-describedby="fs-alert" title="A=4 creates, A+2 grows, A[3] reads, -A deletes; up to 16 operations">
+      <button type="button" data-act="apply">Apply</button>
+    </div>
+    <div class="osim-alert" id="fs-alert" role="alert"></div>
+  </div>
+
+  <div class="osim-stage">
+    <div class="osim-viz fs-viz" id="fs-viz">
+      <div class="fs-map" id="fs-map" role="img" aria-label="Disk map"></div>
+      <ol class="fs-code" id="fs-code" aria-label="Pseudocode of the current operation"></ol>
+      <div class="fs-ops" id="fs-ops" role="group" aria-label="Operation list; a button jumps to the end of that operation"></div>
+    </div>
+    <aside class="osim-side" aria-label="File system structures">
+      <div class="osim-sh"><b>Directory entries</b><span>in memory</span></div>
+      <div class="fs-dir" id="fs-dir"></div>
+      <div class="osim-sh"><b id="fs-sname">FAT</b><span id="fs-swhere"></span></div>
+      <div class="fs-struct" id="fs-struct"></div>
+    </aside>
+    <div role="group" class="osim-panel" id="fs-compare" hidden aria-label="Comparison of the three methods"></div>
+  </div>
+
+  <div class="osim-foot">
+    <p class="osim-narr" id="fs-narr" role="status"></p>
+    <div class="osim-stats">
+      <span class="osim-stat">Free <b id="fs-free">40</b></span>
+      <span class="osim-stat" title="The largest file that could be created right now (blocks)">Largest new file <b id="fs-max">40</b></span>
+      <span class="osim-stat x" title="External fragmentation: free blocks minus the largest hole; 0 for FAT and i-node">Ext. frag. <b id="fs-ext">0</b></span>
+      <span class="osim-stat" title="Bytes spent on recording where the blocks are">Metadata <b id="fs-meta">0</b></span>
+      <span class="osim-stat" title="Disk reads and FAT accesses so far in this read operation">Disk <b id="fs-rd">0</b> · table <b id="fs-tb">0</b></span>
+      <span class="osim-stat">Step <b id="fs-step">0/0</b></span>
+    </div>
+  </div>
+</div>
+  </div>
+  <dialog class="agt-oyun__dialog osim-dlg" id="fs-about" lang="en">
+    <button type="button" class="agt-oyun__close">Close</button>
+    <h2>File System Allocation</h2>
+    <p>One list of operations runs on a 40-block disk under three allocation methods: contiguous, FAT and i-node. The disk map shows which file owns each block, and the panel on the right shows where the file system keeps that information.</p>
+    <h3>How to use it</h3>
+    <ul>
+      <li>Pick a method and an example, then press ▶ or go one step at a time. The operation buttons under the map jump to the end of that operation.</li>
+      <li>Type your own list into <b>Operations</b>: <code>A=4</code> creates file A with 4 blocks, <code>A+2</code> grows it by 2, <code>A[3]</code> reads its block 3, <code>-A</code> deletes it. File names are A–H, and a list holds up to 16 operations.</li>
+      <li><b>Add</b> puts the operation you selected at the end of the list and plays it.</li>
+      <li>Click a directory entry to underline that file's blocks on the map; with i-nodes this also opens the file's i-node.</li>
+      <li><b>Compare</b> runs the whole list with all three methods and puts the results side by side.</li>
+    </ul>
+    <h3>Methods</h3>
+    <dl>
+      <dt>Contiguous</dt><dd>A file occupies consecutive blocks. The directory entry holds the start and the length. Space comes from the first hole that fits; a file with no room behind it has to move as a whole when it grows.</dd>
+      <dt>FAT</dt><dd>Entry i of the table names the block after block i, and the last block is marked EOF. Reaching block k takes k steps along the chain.</dd>
+      <dt>i-node</dt><dd>The first 12 block addresses are in the i-node. A longer file keeps the rest in an indirect block on disk.</dd>
+    </dl>
+    <h3>What is in memory?</h3>
+    <p>The counts assume that the directory entries, the whole FAT and the i-nodes of open files are in memory. The indirect block and the data blocks are not cached, so every read fetches them from disk. Reading block k therefore costs 1 disk read with contiguous allocation, 1 with FAT (plus k table accesses), and with an i-node 1 if k &lt; 12 and 2 otherwise. Accesses made by writes are not counted.</p>
+    <h3>Measures</h3>
+    <dl>
+      <dt>Ext. frag.</dt><dd>Free blocks minus the largest hole. It is 0 for FAT and i-nodes, which can use any free block.</dd>
+      <dt>Metadata</dt><dd>Computed for 4 KiB blocks and 4-byte addresses. Contiguous: 8 bytes per file. FAT: 8 bytes per file plus a table of 40 × 4 = 160 bytes. i-node: a 4-byte number and a 256-byte i-node per file, and another 4,096 bytes for each indirect block.</dd>
+      <dt>Pieces</dt><dd>The number of consecutive runs a file is split into. On a hard disk each new piece means another seek.</dd>
+    </dl>
+    <p>Simplifications: the disk space reserved for the table and the i-nodes is not on the map, and a free table entry is shown as “·”. Real i-nodes also have double and triple indirect pointers; a 40-block disk never needs them.</p>
+    <h3>Legend</h3>
+    <div class="osim-legend">
+      <span class="lg-free">free block</span>
+      <span class="lg-used">A2: block 2 of file A</span>
+      <span class="lg-ind">A·i: indirect block of A</span>
+      <span class="lg-cand">chosen space</span>
+      <span class="lg-new">+ just written</span>
+      <span class="lg-no">&#10007; too small or in use</span>
+      <span class="lg-read">1, 2: order of the disk reads</span>
+    </div>
+    <h3>Keys</h3>
+    <div class="osim-legend"><span><kbd>&#8592;</kbd><kbd>&#8594;</kbd> step</span><span><kbd>Space</kbd> play</span><span><kbd>Home</kbd><kbd>End</kbd> first, last</span><span><kbd>Enter</kbd> apply the list</span><span><kbd>Esc</kbd> close</span></div>
+    <h3>Try it yourself</h3>
+    <ol>
+      <li>In the <b>Fragmented</b> example, run <code>H=8</code> with all three methods. Which one can't create the file?
+        <details><summary>Answer</summary><p>Contiguous allocation. There are 11 free blocks, but the holes have 5 and 6 blocks. FAT and i-node use 8 of the same 11 blocks: H gets 13–17 and 30–32, and 3 blocks stay free.</p></details></li>
+      <li>In the <b>Mixed</b> example, how many accesses does <code>D[13]</code> take with each method?
+        <details><summary>Answer</summary><p>Contiguous: 12 + 13 = 25, 1 disk read. FAT: 13 table accesses and 1 disk read (block 22). i-node: since 13 ≥ 12, indirect block 21 is read first and then block 23, 2 disk reads in total.</p></details></li>
+      <li>In the <b>Growing</b> example, how many blocks does contiguous allocation move? What do the other methods pay instead?
+        <details><summary>Answer</summary><p>The file moves in all six grow operations: 3 × 2 + 3 × 4 = 18 blocks are read and rewritten. FAT and i-node move no data, but each of the three files ends up in 3 pieces, 9 in total. With contiguous allocation there are 3 pieces.</p></details></li>
+      <li>In the <b>Large file</b> example with an i-node, why do <code>A[11]</code> and <code>A[12]</code> differ? How much metadata is there?
+        <details><summary>Answer</summary><p>The address of block 11 is in the i-node: 1 disk read. The address of block 12 is in the indirect block: 2 disk reads. Metadata is 4 + 256 + 4,096 = 4,356 bytes with an i-node, 168 bytes with FAT and 8 bytes with contiguous allocation.</p></details></li>
+    </ol>
+  </dialog>
+</div>
+
+<script src="deck/oyun.js"></script>
+<script>
+(function(){
+"use strict";
+var root=document.getElementById("osim-fs");
+if(!root){return;}
+var $=function(id){return document.getElementById(id);};
+var T={
+sep:",",dec:".",indMark:"\u00b7i",indName:"indirect block",freeName:"Free blocks:",none:"no files",mapLabel:"Disk map, 40 blocks. Files:",
+start:"The disk is empty: 40 blocks. Press Next or the right arrow key to run the first operation.",
+skip:"not done: file {f} never got onto the disk with this method.",
+holeNo:"Hole {r} has {n} of the {need} blocks needed. It doesn't fit.",
+holeYes:"Hole {r} is large enough (size {n}, needed {need}). The first hole that fits is taken.",
+failFrag:"failed: {free} blocks are free in total, but the largest hole is {lg}. A file of {n} blocks fits nowhere (external fragmentation).",
+failFull:"failed: the operation needs {n} free, but the disk has only {free}.",
+failInd:"failed: {n} data blocks plus 1 indirect block make {need}; only {free} are free on the disk.",
+cCreate:"File {f} written to {r}. Directory entry: start {s}, length {n}.",
+pick:"Free blocks chosen ({n}): {l}. They don't have to be next to each other.",
+pickInd:"{need} free blocks chosen for {n} data blocks and 1 indirect block: {l}.",
+fCreate:"The chain is set up in the table: first block {s}, last block {e} (EOF). Directory entry: first block {s}, size {n}.",
+iCreate:"Addresses written to the direct entries of i-node {ino}: {n}. The directory entry holds only the i-node number.",
+iCreateInd:"The first 12 addresses went into i-node {ino}, the other {m} into the indirect block (block {ind}).",
+cGrow:"The space behind {f} was free: {r} added, new length {n}.",
+cBehind:"Free blocks directly behind {f}: {x}; needed: {m}. The file can't grow in place.",
+cGrowFail:"failed: there is no hole of {n} blocks (largest hole {lg}, {free} free in total). The file keeps its old size.",
+cMove:"File {f} now starts at block {s} instead of {a} ({r}). Old blocks read and rewritten: {n}.",
+fGrow:"Entry {o} now points to block {s}; the chain is {n} blocks long. No data was moved.",
+iGrow:"New addresses added: {m}. The file size is now {n}. No data was moved.",
+iGrowInd:"The direct entries are full, so block {ind} became an indirect block for the remaining addresses. The file has {n} blocks.",
+cDel:"Blocks freed: {n}. The directory entry is removed, and neighbouring free blocks merge into one hole.",
+fDel:"Chain entries marked free: {n}. The directory entry is removed.",
+iDel:"Data blocks released: {n}. The i-node and the directory entry are released too.",
+iDelInd:"{n} data blocks, the indirect block, the i-node and the directory entry were released.",
+eof:"The size of file {f} is {n}, so its last block is {last}. Block {k} is past the end of the file: nothing is read from disk.",
+cAddr:"b = {s} + {k} = {b}. The start came from the directory entry in memory; no disk read.",
+readOne:"Block {b} read: block {k} of the file took 1 disk read.",
+fFirst:"b = {b}: the first block came from the directory entry in memory. Steps to take along the chain: {k}.",
+fStep:"FAT[{o}] = {b}. Table access {j} of {k}, in memory.",
+fRead:"Block {b} read. Table accesses (memory): {k}, disk reads: 1.",
+iDirect:"{k} < {d}: the address is in direct entry {k} of the i-node, b = {b}. The i-node is in memory; no disk read.",
+iNeed:"{k} \u2265 {d}: the address isn't in the i-node. The indirect block (block {ind}) must be read first.",
+iInd:"Indirect block {ind} read (disk read 1). Entry {k} \u2212 {d} = {j}: b = {b}.",
+iRead:"Block {b} read (disk read 2): block {k} of the file took 2 disk reads in total.",
+errEmpty:"Enter at least one operation, e.g. A=4.",errMany:"At most {max} operations are allowed (you have {n}).",
+errSyntax:"Operation {i} ({s}) isn't valid. Use A=4 to create, A+2 to grow, A[3] to read, -A to delete. File names are A\u2013H.",
+errSize:"Operation {i}: the number of blocks must be between 1 and {max}.",errIndex:"Operation {i}: the block number must be between 0 and {max}.",
+errDup:"Operation {i}: {f} already exists; delete it first (-{f}).",errNone:"Operation {i}: there is no file {f}; create it first ({f}=4).",errNum:"Enter a whole number, 0 or larger.",
+dirC:"start {s}, len {n}",dirF:"first {s}, size {n}",dirI:"i-node {ino}",dirEmpty:"The directory is empty.",
+structC:"No other structure",structF:"FAT",structI:"i-node {ino} (file {f})",structI0:"i-node",inMem:"all of it in memory",inMemI:"in memory",
+noteC:"Two numbers describe file {f}: start {s}, length {n}. Block k is at {s} + k (k < {n}).",noteC0:"Two numbers describe each file: start and length.",
+ptr:"single indirect \u2192 block {b} (on disk)",ptrNone:"single indirect: empty",noInode:"No open file.",
+code:{
+contig:{create:["hole = first hole of size \u2265 n","if none: error","directory[name] = (start, n)"],grow:["if the m blocks behind are free: length += m","else: move to the first hole of size \u2265 n + m","if no such hole: error"],del:["free the blocks of the file","remove the directory entry"],read:["if k \u2265 length: end of file","b = start + k","read block b from disk"]},
+fat:{create:["find n free entries in the table","if there aren't enough: error","chain the entries, last one = EOF","directory[name] = (first block, n)"],grow:["find m free entries in the table","if there aren't enough: error","FAT[last block] = new block, last one = EOF","size += m"],del:["follow the chain and free its entries","remove the directory entry"],read:["b = first block (if k \u2265 size: end of file)","k times: b = FAT[b]","read block b from disk"]},
+inode:{create:["find n free blocks (1 more if n > 12)","if there aren't enough: error","first 12 addresses to the i-node, rest to the indirect block","directory[name] = i-node number"],grow:["find m free blocks (plus 1 indirect if needed)","if there aren't enough: error","add the addresses to the i-node or indirect block","size += m"],del:["free the data blocks and the indirect block","remove the i-node and the directory entry"],read:["if k \u2265 size: end of file","if k < 12: b = direct[k]","else: read indirect block, b = indirect[k \u2212 12]","read block b from disk"]}
+},
+codeIdle:["A=4   create file A with 4 blocks","A+2   grow A by 2 blocks","A[3]  read block 3 of A","-A    delete A"],
+opLabel:"Operation {i}: {s}",opBad:"not done",play:"Play (Space)",pause:"Pause (Space)",speedText:"{v} steps per second",
+names:{contig:"Contiguous",fat:"FAT",inode:"i-node"},cmpTitle:"Three methods, same operations",cmpSub:"{n} operations",cmpClose:"Close the comparison",cmpAt:"Final state",
+cmpRows:{bad:"Operations not done",rd:"Disk reads in read operations",tb:"FAT accesses in read operations (memory)",moved:"Blocks moved while growing",free:"Free blocks",maxNew:"Largest new file (blocks)",ext:"External fragmentation (blocks)",pieces:"Pieces, all files together",meta:"Metadata"}
+};
+/* core:begin */
+var N=40,DIRECT=12,MAXOPS=16,NAMES="ABCDEFGH";
+var PRESETS={
+  mixed:"A=4 B=3 C=5 -B D=14 A+4 A[6] D[13]",
+  frag:"A=4 B=3 C=6 D=5 E=12 F=6 G=4 -D -F H=8 H[6]",
+  grow:"A=2 B=2 C=2 A+2 B+2 C+2 A+2 B+2 C+2 A[5]",
+  big:"A=30 A[0] A[11] A[12] A[29]"
+};
+function fmt(s,o){return s.replace(/\{(\w+)\}/g,function(m,k){return o&&o[k]!==undefined?o[k]:m;});}
+function parseOps(text){
+  var toks=text.toUpperCase().split(/[\s,;]+/).filter(Boolean),live={},ops=[],m,i,s,op;
+  if(!toks.length){return {err:T.errEmpty};}
+  if(toks.length>MAXOPS){return {err:fmt(T.errMany,{max:MAXOPS,n:toks.length})};}
+  for(i=0;i<toks.length;i++){
+    s=toks[i];op=null;
+    if((m=/^([A-H])=(\d{1,3})$/.exec(s))){op={t:"create",f:m[1],n:+m[2]};}
+    else if((m=/^([A-H])\+(\d{1,3})$/.exec(s))){op={t:"grow",f:m[1],n:+m[2]};}
+    else if((m=/^[-\u2212]([A-H])$/.exec(s))){op={t:"del",f:m[1],n:0};}
+    else if((m=/^([A-H])\[(\d{1,3})\]$/.exec(s))){op={t:"read",f:m[1],n:+m[2]};}
+    if(!op){return {err:fmt(T.errSyntax,{i:i+1,s:s})};}
+    if((op.t==="create"||op.t==="grow")&&(op.n<1||op.n>N)){return {err:fmt(T.errSize,{i:i+1,max:N})};}
+    if(op.t==="read"&&op.n>N-1){return {err:fmt(T.errIndex,{i:i+1,max:N-1})};}
+    if(op.t==="create"){
+      if(live[op.f]){return {err:fmt(T.errDup,{i:i+1,f:op.f})};}
+      live[op.f]=1;
+    }else if(!live[op.f]){return {err:fmt(T.errNone,{i:i+1,f:op.f})};}
+    if(op.t==="del"){live[op.f]=0;}
+    ops.push(op);
+  }
+  return {ops:ops};
+}
+function opText(op){return op.t==="create"?op.f+"="+op.n:op.t==="grow"?op.f+"+"+op.n:op.t==="del"?"-"+op.f:op.f+"["+op.n+"]";}
+function runs(disk){
+  var out=[],i=0,s;
+  while(i<disk.length){
+    if(disk[i]){i++;continue;}
+    s=i;while(i<disk.length&&!disk[i]){i++;}
+    out.push({s:s,n:i-s});
+  }
+  return out;
+}
+function freeCount(disk){return disk.filter(function(c){return !c;}).length;}
+function largest(disk){return runs(disk).reduce(function(a,r){return Math.max(a,r.n);},0);}
+function range(s,n){var a=[],i;for(i=0;i<n;i++){a.push(s+i);}return a;}
+function listText(l){
+  var out=[],i=0,j;
+  while(i<l.length){j=i;while(l[j+1]===l[j]+1){j++;}out.push(j-i>1?l[i]+"\u2013"+l[j]:l.slice(i,j+1).join(", "));i=j+1;}
+  return out.join(", ");
+}
+function pieces(blocks){return blocks.reduce(function(c,b,i){return c+(i===0||blocks[i-1]!==b-1?1:0);},0);}
+function metrics(method,disk,files){
+  var fr=freeCount(disk),lg=largest(disk),names=Object.keys(files),ind=0,pc=0;
+  names.forEach(function(f){if(files[f].ind!==null){ind++;}pc+=pieces(files[f].blocks);});
+  return {
+    free:fr,
+    maxNew:method==="contig"?lg:method==="fat"?fr:(fr>DIRECT?fr-1:fr),
+    ext:method==="contig"?fr-lg:0,
+    meta:method==="contig"?8*names.length:method==="fat"?4*N+8*names.length:260*names.length+4096*ind,
+    pieces:pc
+  };
+}
+function simulate(method,ops){
+  var disk=[],files={},frames=[],ends=[0],recs=[],i;
+  for(i=0;i<N;i++){disk.push(null);}
+  function push(o){
+    var fs={};
+    Object.keys(files).forEach(function(k){fs[k]={blocks:files[k].blocks.slice(),ind:files[k].ind,ino:files[k].ino};});
+    frames.push({op:o.op,disk:disk.slice(),files:fs,hi:o.hi||{},badge:o.badge||{},fat:o.fat||{},slot:o.slot||{},line:o.line===undefined?-1:o.line,text:o.text,rd:o.rd||0,tb:o.tb||0});
+  }
+  function mark(list,cls){var h={};list.forEach(function(b){h[b]=cls;});return h;}
+  function put(f,from,list){list.forEach(function(b,j){disk[b]={f:f,i:from+j};});}
+  function take(n){var a=[],j;for(j=0;j<N&&a.length<n;j++){if(!disk[j]){a.push(j);}}return a;}
+  function span(s,n){return n>1?s+"\u2013"+(s+n-1):String(s);}
+  function newIno(){var k=1,used=Object.keys(files).map(function(f){return files[f].ino;});while(used.indexOf(k)>=0){k++;}return k;}
+  /* first fit: one frame per hole examined */
+  function firstFit(oi,need,line){
+    var hs=runs(disk),j,h;
+    for(j=0;j<hs.length;j++){
+      h=hs[j];
+      if(h.n>=need){return h;}
+      push({op:oi,hi:mark(range(h.s,h.n),"no"),line:line,text:fmt(T.holeNo,{r:span(h.s,h.n),n:h.n,need:need})});
+    }
+    return null;
+  }
+  push({op:-1,text:T.start});
+  ops.forEach(function(op,oi){
+    var f=op.f,F=files[f],rec={st:"ok",rd:0,tb:0,moved:0},h,list,need,n,k,b,j,tail,old,seen,ex;
+    if(op.t!=="create"&&!F){
+      rec.st="skip";push({op:oi,text:fmt(T.skip,{f:f})});
+    }else if(op.t==="create"){
+      n=op.n;
+      if(method==="contig"){
+        h=firstFit(oi,n,0);
+        if(!h){
+          rec.st="fail";push({op:oi,line:1,text:fmt(freeCount(disk)>=n?T.failFrag:T.failFull,{f:f,n:n,free:freeCount(disk),lg:largest(disk)})});
+        }else{
+          push({op:oi,hi:mark(range(h.s,n),"cand"),line:0,text:fmt(T.holeYes,{r:span(h.s,h.n),n:h.n,need:n})});
+          list=range(h.s,n);files[f]={blocks:list,ind:null,ino:0};put(f,0,list);
+          push({op:oi,hi:mark(list,"new"),line:2,text:fmt(T.cCreate,{f:f,s:h.s,n:n,r:span(h.s,n)})});
+        }
+      }else{
+        ex=method==="inode"&&n>DIRECT?1:0;need=n+ex;
+        if(freeCount(disk)<need){
+          rec.st="fail";push({op:oi,line:1,text:fmt(ex?T.failInd:T.failFull,{f:f,n:n,need:need,free:freeCount(disk)})});
+        }else{
+          list=take(need);
+          push({op:oi,hi:mark(list,"cand"),fat:mark(list,"cand"),line:0,text:fmt(ex?T.pickInd:T.pick,{n:n,need:need,l:listText(list)})});
+          files[f]={blocks:[],ind:null,ino:method==="inode"?newIno():0};
+          F=files[f];
+          if(ex){F.ind=list[DIRECT];disk[F.ind]={f:f,ind:true};tail=list.slice(0,DIRECT).concat(list.slice(DIRECT+1));}else{tail=list;}
+          F.blocks=tail.slice();put(f,0,tail);
+          push({op:oi,hi:mark(list,"new"),fat:mark(list,"new"),line:3,
+            text:method==="fat"?fmt(T.fCreate,{f:f,s:tail[0],n:n,e:tail[n-1]}):fmt(ex?T.iCreateInd:T.iCreate,{f:f,ino:F.ino,n:n,ind:F.ind,m:n-DIRECT})});
+        }
+      }
+    }else if(op.t==="grow"){
+      n=F.blocks.length;
+      if(method==="contig"){
+        b=F.blocks[n-1]+1;tail=range(b,op.n);
+        ex=0;while(ex<op.n&&b+ex<N&&!disk[b+ex]){ex++;}
+        if(ex===op.n){
+          F.blocks=F.blocks.concat(tail);put(f,n,tail);
+          push({op:oi,hi:mark(tail,"new"),line:0,text:fmt(T.cGrow,{f:f,m:op.n,r:span(b,op.n),n:n+op.n})});
+        }else{
+          push({op:oi,hi:mark(tail.filter(function(x){return x<N;}),"no"),line:0,text:fmt(T.cBehind,{f:f,m:op.n,x:ex})});
+          h=firstFit(oi,n+op.n,1);
+          if(!h){
+            rec.st="fail";push({op:oi,line:2,text:fmt(T.cGrowFail,{f:f,n:n+op.n,lg:largest(disk),free:freeCount(disk)})});
+          }else{
+            old=F.blocks;old.forEach(function(x){disk[x]=null;});
+            list=range(h.s,n+op.n);F.blocks=list;put(f,0,list);rec.moved=n;
+            push({op:oi,hi:mark(list,"new"),line:1,text:fmt(T.cMove,{f:f,r:span(h.s,n+op.n),n:n,a:old[0],s:h.s})});
+          }
+        }
+      }else{
+        ex=method==="inode"&&n+op.n>DIRECT&&F.ind===null?1:0;need=op.n+ex;
+        if(freeCount(disk)<need){
+          rec.st="fail";push({op:oi,line:1,text:fmt(ex?T.failInd:T.failFull,{f:f,n:op.n,need:need,free:freeCount(disk)})});
+        }else{
+          list=take(need);
+          push({op:oi,hi:mark(list,"cand"),fat:mark(list,"cand"),line:0,text:fmt(ex?T.pickInd:T.pick,{n:op.n,need:need,l:listText(list)})});
+          tail=[];old=F.blocks[n-1];
+          list.forEach(function(x){
+            if(ex&&F.ind===null&&n+tail.length===DIRECT){F.ind=x;disk[x]={f:f,ind:true};}
+            else{disk[x]={f:f,i:n+tail.length};tail.push(x);}
+          });
+          F.blocks=F.blocks.concat(tail);
+          seen=mark(list,"new");seen[old]="cur";
+          push({op:oi,hi:mark(list,"new"),fat:seen,line:2,
+            text:method==="fat"?fmt(T.fGrow,{f:f,m:op.n,o:old,s:tail[0],n:n+op.n}):fmt(ex?T.iGrowInd:T.iGrow,{f:f,m:op.n,n:n+op.n,ind:F.ind})});
+        }
+      }
+    }else if(op.t==="del"){
+      list=F.blocks.slice();if(F.ind!==null){list.push(F.ind);}
+      ex=F.ind!==null;
+      list.forEach(function(x){disk[x]=null;});delete files[f];
+      push({op:oi,hi:mark(list,"freed"),fat:mark(list,"freed"),line:0,text:fmt(method==="contig"?T.cDel:method==="fat"?T.fDel:ex?T.iDelInd:T.iDel,{f:f,n:F.blocks.length})});
+    }else{
+      k=op.n;n=F.blocks.length;
+      if(k>=n){
+        rec.st="eof";push({op:oi,line:0,text:fmt(T.eof,{f:f,k:k,n:n,last:n-1})});
+      }else if(method==="contig"){
+        b=F.blocks[k];
+        push({op:oi,hi:mark([b],"cur"),line:1,text:fmt(T.cAddr,{s:F.blocks[0],k:k,b:b})});
+        rec.rd=1;push({op:oi,hi:mark([b],"read"),badge:mark([b],"1"),line:2,rd:1,text:fmt(T.readOne,{f:f,k:k,b:b})});
+      }else if(method==="fat"){
+        seen={};b=F.blocks[0];seen[b]="cur";
+        push({op:oi,hi:mark([b],"cur"),fat:mark([b],"cur"),line:0,text:fmt(T.fFirst,{b:b,k:k})});
+        for(j=1;j<=k;j++){
+          seen[b]="vis";old=b;b=F.blocks[j];seen[b]="cur";
+          push({op:oi,hi:mark([b],"cur"),fat:Object.assign({},seen),line:1,tb:j,text:fmt(T.fStep,{o:old,b:b,j:j,k:k})});
+        }
+        rec.tb=k;rec.rd=1;
+        push({op:oi,hi:mark([b],"read"),badge:mark([b],"1"),fat:Object.assign({},seen),line:2,rd:1,tb:k,text:fmt(T.fRead,{f:f,k:k,b:b})});
+      }else if(k<DIRECT){
+        b=F.blocks[k];
+        push({op:oi,hi:mark([b],"cur"),slot:mark(["d"+k],"cur"),line:1,text:fmt(T.iDirect,{k:k,d:DIRECT,b:b})});
+        rec.rd=1;push({op:oi,hi:mark([b],"read"),badge:mark([b],"1"),slot:mark(["d"+k],"cur"),line:3,rd:1,text:fmt(T.readOne,{f:f,k:k,b:b})});
+      }else{
+        b=F.blocks[k];j=k-DIRECT;
+        push({op:oi,hi:mark([F.ind],"cur"),slot:mark(["s"],"cur"),line:2,text:fmt(T.iNeed,{k:k,d:DIRECT,ind:F.ind})});
+        push({op:oi,hi:mark([F.ind],"read"),badge:mark([F.ind],"1"),slot:mark(["s","i"+j],"cur"),line:2,rd:1,text:fmt(T.iInd,{ind:F.ind,k:k,d:DIRECT,j:j,b:b})});
+        rec.rd=2;h={};h[F.ind]="1";h[b]="2";
+        push({op:oi,hi:mark([F.ind,b],"read"),badge:h,slot:mark(["i"+j],"cur"),line:3,rd:2,text:fmt(T.iRead,{f:f,k:k,b:b})});
+      }
+    }
+    recs.push(rec);ends.push(frames.length-1);
+  });
+  return {frames:frames,ends:ends,recs:recs,disk:disk,files:files};
+}
+function totals(sim){
+  var t={bad:0,rd:0,tb:0,moved:0};
+  sim.recs.forEach(function(r){if(r.st==="fail"||r.st==="skip"){t.bad++;}t.rd+=r.rd;t.tb+=r.tb;t.moved+=r.moved;});
+  return t;
+}
+/* core:end */
+
+var METHODS=["contig","fat","inode"],SPEEDS=[0.5,1,1.5,2,3,5];
+var st={method:"contig",ops:[],text:PRESETS.mixed,at:0,sim:null,playing:false,timer:0,speed:1,sel:null};
+
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];});}
+function num(n){return String(n).replace(/\B(?=(\d{3})+$)/g,T.sep);}
+function colorOf(f){return "var(--ds-c"+NAMES.indexOf(f)+")";}
+function alertMsg(t){$("fs-alert").textContent=t||"";$("fs-q").setAttribute("aria-invalid",t?"true":"false");}
+
+/* disk map: 40 fixed cells */
+var map=$("fs-map"),cells=[];
+(function(){
+  for(var i=0;i<N;i++){
+    var d=document.createElement("div");
+    d.innerHTML="<span class=\"no\">"+i+"</span><span class=\"lb\"></span><span class=\"bd\"></span>";
+    map.appendChild(d);cells.push(d);
+  }
+})();
+function cellLabel(c){return c?(c.ind?c.f+T.indMark:c.f+c.i):"";}
+function focusFile(fr){
+  if(st.sel&&fr.files[st.sel]){return st.sel;}
+  var f=fr.op>=0?st.ops[fr.op].f:null;
+  if(f&&fr.files[f]){return f;}
+  return Object.keys(fr.files).sort()[0]||null;
+}
+function renderMap(fr,foc){
+  cells.forEach(function(d,i){
+    var c=fr.disk[i],h=fr.hi[i]||"";
+    d.className="fs-c"+(c?" used"+(c.ind?" ind":"")+(st.sel&&c.f===foc?" sel":""):"")+(h?" "+h:"");
+    if(c){d.style.setProperty("--pc",colorOf(c.f));}
+    d.children[1].textContent=cellLabel(c);
+    d.children[2].textContent=fr.badge[i]||(h==="no"&&!c?"\u2717":h==="freed"?"\u2212":h==="new"?"+":"");
+  });
+  var parts=Object.keys(fr.files).sort().map(function(f){return f+" "+fr.files[f].blocks.join(" ")+(fr.files[f].ind!==null?" ("+T.indName+" "+fr.files[f].ind+")":"");});
+  map.setAttribute("aria-label",T.mapLabel+" "+(parts.join("; ")||T.none)+". "+T.freeName+" "+freeCount(fr.disk));
+}
+function renderDir(fr,foc){
+  var html="";
+  Object.keys(fr.files).sort().forEach(function(f){
+    var F=fr.files[f],n=F.blocks.length;
+    var t=fmt(st.method==="contig"?T.dirC:st.method==="fat"?T.dirF:T.dirI,{s:F.blocks[0],n:n,ino:F.ino});
+    html+="<button type=\"button\" class=\"fs-de\" data-file=\""+f+"\" aria-pressed=\""+(st.sel===f)+"\" style=\"--pc:"+colorOf(f)+"\"><i aria-hidden=\"true\"></i><b>"+f+"</b><span>"+t+"</span></button>";
+  });
+  $("fs-dir").innerHTML=html||"<p class=\"fs-note\">"+T.dirEmpty+"</p>";
+}
+function slotHtml(key,idx,val,fr){
+  var h=fr.slot[key]||"";
+  return "<span class=\"fs-s"+(h?" "+h:"")+(val===undefined?" nil":"")+"\"><i>"+idx+"</i>"+(val===undefined?"\u00b7":val)+"</span>";
+}
+function renderStruct(fr,foc){
+  var box=$("fs-struct"),html="",i,F=foc?fr.files[foc]:null,next={};
+  $("fs-sname").textContent=st.method==="contig"?T.structC:st.method==="fat"?T.structF:(foc?fmt(T.structI,{f:foc,ino:F.ino}):T.structI0);
+  $("fs-swhere").textContent=st.method==="contig"?"":st.method==="fat"?T.inMem:T.inMemI;
+  if(st.method==="contig"){
+    html="<p class=\"fs-note\">"+esc(foc?fmt(T.noteC,{f:foc,s:F.blocks[0],n:F.blocks.length}):T.noteC0)+"</p>";
+  }else if(st.method==="fat"){
+    Object.keys(fr.files).forEach(function(f){fr.files[f].blocks.forEach(function(b,j,a){next[b]=j<a.length-1?a[j+1]:"EOF";});});
+    for(i=0;i<N;i++){
+      html+="<span class=\"fs-s"+(fr.fat[i]?" "+fr.fat[i]:"")+(next[i]===undefined?" nil":"")+"\"><i>"+i+"</i>"+(next[i]===undefined?"\u00b7":next[i])+"</span>";
+    }
+    html="<div class=\"fs-grid g5\">"+html+"</div>";
+  }else if(F){
+    for(i=0;i<DIRECT;i++){html+=slotHtml("d"+i,i,F.blocks[i],fr);}
+    html="<div class=\"fs-grid g6\">"+html+"</div>";
+    html+="<p class=\"fs-ptr"+(fr.slot.s?" cur":"")+"\">"+(F.ind===null?T.ptrNone:fmt(T.ptr,{b:F.ind}))+"</p>";
+    if(F.ind!==null){
+      html+="<div class=\"fs-grid g7\">";
+      for(i=DIRECT;i<F.blocks.length;i++){html+=slotHtml("i"+(i-DIRECT),i-DIRECT,F.blocks[i],fr);}
+      html+="</div>";
+    }
+  }else{html="<p class=\"fs-note\">"+T.noInode+"</p>";}
+  box.innerHTML=html;
+}
+function renderCode(fr){
+  var op=fr.op>=0?st.ops[fr.op]:null,lines=op?T.code[st.method][op.t]:T.codeIdle,html="";
+  lines.forEach(function(l,i){html+="<li"+(i===fr.line&&op?" class=\"cur\" aria-current=\"step\"":"")+">"+esc(l)+"</li>";});
+  $("fs-code").innerHTML=html;
+}
+var opsBox=$("fs-ops");
+function buildOps(){
+  opsBox.innerHTML="";
+  st.ops.forEach(function(op,i){
+    var b=document.createElement("button"),r=st.sim.recs[i],bad=r.st==="fail"||r.st==="skip";
+    b.type="button";b.className="fs-op"+(bad?" bad":"");b.setAttribute("data-op",i);
+    b.textContent=opText(op)+(bad?" \u2717":"");
+    b.setAttribute("aria-label",fmt(T.opLabel,{i:i+1,s:opText(op)})+(bad?", "+T.opBad:""));
+    opsBox.appendChild(b);
+  });
+}
+function draw(){
+  var fr=st.sim.frames[st.at],foc=focusFile(fr),m=metrics(st.method,fr.disk,fr.files),last=st.sim.frames.length-1;
+  renderMap(fr,foc);renderDir(fr,foc);renderStruct(fr,foc);renderCode(fr);
+  $("fs-narr").innerHTML=(fr.op>=0?"<b>"+esc(opText(st.ops[fr.op]))+"</b> ":"")+esc(fr.text);
+  $("fs-free").textContent=m.free;$("fs-max").textContent=m.maxNew;$("fs-ext").textContent=m.ext;
+  $("fs-meta").textContent=num(m.meta)+" B";$("fs-rd").textContent=fr.rd;$("fs-tb").textContent=fr.tb;
+  $("fs-step").textContent=st.at+"/"+last;
+  opsBox.querySelectorAll("button").forEach(function(b,i){
+    b.classList.toggle("done",i<fr.op);
+    if(i===fr.op){b.setAttribute("aria-current","step");}else{b.removeAttribute("aria-current");}
+  });
+  renderControls();
+}
+function renderControls(){
+  var last=st.sim.frames.length-1;
+  root.querySelectorAll("[data-method]").forEach(function(b){b.setAttribute("aria-pressed",String(b.getAttribute("data-method")===st.method));});
+  root.querySelectorAll("[data-preset]").forEach(function(b){b.setAttribute("aria-pressed",String(PRESETS[b.getAttribute("data-preset")]===st.text));});
+  root.querySelector("[data-act=first]").disabled=root.querySelector("[data-act=prev]").disabled=st.at<=0;
+  root.querySelector("[data-act=last]").disabled=root.querySelector("[data-act=next]").disabled=st.at>=last;
+  $("fs-playicon").setAttribute("d",st.playing?"M6.5 5h4v14h-4zM13.5 5h4v14h-4z":"M8 5l11 7-11 7z");
+  $("fs-play").setAttribute("aria-label",st.playing?T.pause:T.play);
+}
+function go(i){st.at=Math.max(0,Math.min(st.sim.frames.length-1,i));draw();}
+function pause(){st.playing=false;clearTimeout(st.timer);if(st.sim){renderControls();}}
+function tick(){
+  if(!st.playing){return;}
+  if(st.at<st.sim.frames.length-1){go(st.at+1);}
+  if(st.at>=st.sim.frames.length-1){pause();return;}
+  st.timer=setTimeout(tick,1000/st.speed);
+}
+function togglePlay(){
+  if(st.playing){pause();return;}
+  if(st.at>=st.sim.frames.length-1){go(0);}
+  st.playing=true;renderControls();clearTimeout(st.timer);st.timer=setTimeout(tick,1000/st.speed);
+}
+function setMethod(m){
+  if(m===st.method){return;}
+  var op=st.sim.frames[st.at].op;
+  pause();st.method=m;st.sim=simulate(m,st.ops);buildOps();go(st.sim.ends[op+1]);renderCompare();
+}
+function load(text,atOp){
+  var p=parseOps(text);
+  if(p.err){alertMsg(p.err);return false;}
+  pause();alertMsg("");
+  st.ops=p.ops;st.text=p.ops.map(opText).join(" ");$("fs-q").value=st.text;
+  st.sim=simulate(st.method,st.ops);buildOps();
+  go(atOp>0?st.sim.ends[Math.min(atOp,st.ops.length)]:0);renderCompare();
+  return true;
+}
+function addOp(){
+  var t=$("fs-kind").value,f=$("fs-file").value,raw=$("fs-n").value.trim(),n=Number(raw);
+  if(t!=="del"&&(raw===""||!isFinite(n)||n<0||Math.floor(n)!==n)){alertMsg(T.errNum);return;}
+  var s=opText({t:t,f:f,n:n}),cur=$("fs-q").value.trim(),cnt=cur?cur.split(/[\s,;]+/).length:0;
+  /* stand just before the new operation, then play it */
+  if(load(cur?cur+" "+s:s,cnt)){togglePlay();}
+}
+
+/* comparison: the same operations with the three methods */
+var cmp=$("fs-compare");
+function renderCompare(){
+  if(cmp.hidden){return;}
+  var R=METHODS.map(function(m){var s=simulate(m,st.ops);return {m:m,s:s,t:totals(s),x:metrics(m,s.disk,s.files)};});
+  var h="<div class=\"osim-ph\"><div><b>"+T.cmpTitle+"</b> <span>"+fmt(T.cmpSub,{n:st.ops.length})+"</span></div><button type=\"button\" class=\"osim-ib\" data-act=\"compare\" aria-label=\""+T.cmpClose+"\"><svg class=\"st\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M6 6l12 12M18 6L6 18\"/></svg></button></div>";
+  h+="<table><thead><tr><th scope=\"col\">"+T.cmpAt+"</th>";
+  R.forEach(function(r){
+    h+="<th scope=\"col\">"+T.names[r.m]+"<span class=\"fs-mini\" aria-hidden=\"true\">";
+    r.s.disk.forEach(function(c){h+="<i"+(c?" class=\"u"+(c.ind?" d":"")+"\" style=\"--pc:"+colorOf(c.f)+"\"":"")+"></i>";});
+    h+="</span></th>";
+  });
+  h+="</tr></thead><tbody>";
+  [["bad","t"],["rd","t"],["tb","t"],["moved","t"],["free","x"],["maxNew","x"],["ext","x"],["pieces","x"],["meta","x"]].forEach(function(k){
+    h+="<tr><th scope=\"row\">"+T.cmpRows[k[0]]+"</th>";
+    R.forEach(function(r){h+="<td>"+(k[0]==="meta"?num(r.x.meta)+" B":r[k[1]][k[0]])+"</td>";});
+    h+="</tr>";
+  });
+  cmp.innerHTML=h+"</tbody></table>";
+}
+function toggleCompare(force){
+  var open=force===undefined?cmp.hidden:force;
+  if(open){pause();}
+  cmp.hidden=!open;$("fs-cmpbtn").setAttribute("aria-expanded",String(open));
+  if(open){renderCompare();}
+}
+
+root.addEventListener("click",function(e){
+  var b=e.target.closest("button");
+  if(!b||b.disabled){return;}
+  if(b.hasAttribute("data-method")){setMethod(b.getAttribute("data-method"));return;}
+  if(b.hasAttribute("data-preset")){st.sel=null;load(PRESETS[b.getAttribute("data-preset")],0);return;}
+  if(b.hasAttribute("data-op")){pause();go(st.sim.ends[+b.getAttribute("data-op")+1]);return;}
+  if(b.hasAttribute("data-file")){
+    var f=b.getAttribute("data-file");
+    st.sel=st.sel===f?null:f;draw();
+    var nb=root.querySelector("[data-file="+f+"]");if(nb){nb.focus();}
+    return;
+  }
+  switch(b.getAttribute("data-act")){
+    case "first":pause();go(0);break;
+    case "prev":pause();go(st.at-1);break;
+    case "next":pause();go(st.at+1);break;
+    case "last":pause();go(st.sim.frames.length-1);break;
+    case "play":togglePlay();break;
+    case "compare":toggleCompare();if(cmp.hidden){$("fs-cmpbtn").focus();}break;
+    case "apply":st.sel=null;load($("fs-q").value,0);break;
+    case "add":addOp();break;
+  }
+});
+$("fs-q").addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.isComposing){e.preventDefault();st.sel=null;load(this.value,0);}});
+$("fs-n").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();addOp();}});
+$("fs-kind").addEventListener("change",function(){$("fs-n").disabled=this.value==="del";});
+$("fs-speed").addEventListener("input",function(){
+  st.speed=SPEEDS[+this.value];
+  var v=String(st.speed).replace(".",T.dec);
+  $("fs-speedv").textContent=v+"/s";this.setAttribute("aria-valuetext",fmt(T.speedText,{v:v}));
+});
+document.addEventListener("keydown",function(e){
+  if(e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||document.querySelector("dialog[open]")){return;}
+  var t=e.target,inside=t&&t.closest&&t.closest("input,select,textarea,a,button");
+  if(e.key==="Escape"){if(!cmp.hidden){toggleCompare(false);$("fs-cmpbtn").focus();}return;}
+  if(inside&&(!root.contains(inside)||inside.tagName!=="BUTTON"||e.key===" ")){return;}
+  switch(e.key){
+    case "ArrowRight":e.preventDefault();pause();go(st.at+1);break;
+    case "ArrowLeft":e.preventDefault();pause();go(st.at-1);break;
+    case " ":e.preventDefault();togglePlay();break;
+    case "Home":e.preventDefault();pause();go(0);break;
+    case "End":e.preventDefault();pause();go(st.sim.frames.length-1);break;
+  }
+});
+load(st.text,0);
+})();
+</script>

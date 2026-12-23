@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Chapter 4.2: Variables — Lecture Notes"
 permalink: /files/microprocessors/notes/Chapter_04_02_Variables_Lecture_Notes.html
-excerpt: "Lecture notes for Chapter 4.2 of Microprocessors: defining variables with DB, DW, and DD, value ranges and type checking, LABEL, memory layout and ORG 100h, alignment and EVEN, arrays, DUP, strings, two-dimensional tables, LEA and OFFSET, pointer variables, EQU constants and the location counter, and small programs with variables and 32-bit values; with worked examples and code traces."
+excerpt: "Lecture notes for Chapter 4.2 of Microprocessors: defining variables with DB, DW and DD, value ranges and type checking, LABEL, memory layout and ORG 100h."
 lang: en
 seo_title: "Chapter 4.2: Variables · Microprocessors Lecture Notes"
 og_image: https://sercankulcu.github.io/courses-pdfs/covers/mikroislemciler.jpg
@@ -380,7 +380,7 @@ y <span class="dir">DW</span> -2</code></pre>
 
 <p>Type checking happens only at assembly time; the running processor knows nothing of types. The operand size is encoded in the machine code as a single bit: in most 8086 opcodes the lowest bit (the <strong>W bit</strong>) selects a byte operation when 0 and a word operation when 1. <code>MOV AL, [address]</code>, for example, is encoded with A0 and <code>MOV AX, [address]</code> with A1, and the assembler picks the right W bit from the variable's type. If an access of the wrong size got past the assembler, the processor would carry it out without complaint. The size error is therefore on the programmer's side: it catches, before the program ever runs, a mistake that would otherwise produce wrong values and be hard to spot.</p>
 
-<p>The error in <code>MOV b, w</code>, by contrast, is not a type error but a hardware rule. None of the 8086's data-movement instructions takes two memory operands, because the instruction format has only one ModR/M field and that field can describe at most one memory operand. A memory-to-memory move always takes two instructions, passing through a register.</p>
+<p>The error in <code>MOV b, w</code>, by contrast, is not a type error but a hardware rule. <code>MOV</code> does not take two memory operands, because the instruction format has only one ModR/M field and that field can describe at most one memory operand. With <code>MOV</code>, a memory-to-memory move takes two instructions and passes through a register. The string instructions <code>MOVSB</code> and <code>MOVSW</code> do copy memory to memory, but their addresses are not written in the instruction; they come implicitly from DS:SI and ES:DI.</p>
 
 <h3 id="s4-2-1-6"><span class="nt-num">4.2.1.6</span>Two names for the same memory with LABEL</h3>
 
@@ -751,7 +751,7 @@ s5 <span class="dir">DB</span> <span class="str">"Ali's"</span>, 0              
   <tbody>
     <tr><td>null-terminated</td><td>when the byte read is 0</td><td>emu8086.inc <code>PRINT_STRING</code>, the C language</td></tr>
     <tr><td>'$'-terminated</td><td>when the byte read is 24h</td><td>DOS string-printing service</td></tr>
-    <tr><td>length-prefixed</td><td>after as many characters as the first byte says</td><td>DOS line-input buffer (AH = 0Ah)</td></tr>
+    <tr><td>length-prefixed</td><td>after as many characters as the first byte says</td><td>the command line in the PSP (80h: length, text from 81h)</td></tr>
   </tbody>
 </table>
 </div>
@@ -1065,7 +1065,7 @@ a <span class="dir">DB</span> <span class="str">'ABCD'</span></code></pre>
 
 <div class="nt-box nt-box--tanim" id="tanim-isaretci">
   <span class="nt-box__title">Definition 4.2.13</span>
-  <p>A <strong>pointer variable</strong> is a variable that holds the address of another variable. <code>p DW arr</code> defines a 16-bit near pointer, and <code>far_p DD arr</code> a 32-bit far pointer consisting of an offset and a segment.</p>
+  <p>A <strong>pointer variable</strong> is a variable that holds the address of another variable. <code>p DW arr</code> defines a 16-bit near pointer, and <code>far_p DW arr, 0</code> reserves a 32-bit far pointer consisting of an offset and a segment. In an .EXE program it is written <code>far_p DD arr</code> and the loader fills in the segment; a .COM program writes the segment word itself at run time.</p>
 </div>
 
 <pre class="nt-code"><code><span class="dir">ORG</span> 100h
@@ -1075,9 +1075,9 @@ a <span class="dir">DB</span> <span class="str">'ABCD'</span></code></pre>
 <span class="kw">RET</span>
 arr   <span class="dir">DB</span> <span class="str">'KAYA'</span>    <span class="cm">; 010Bh</span>
 p     <span class="dir">DW</span> arr       <span class="cm">; 010Fh, holds 010Bh</span>
-far_p <span class="dir">DD</span> arr       <span class="cm">; offset + segment</span></code></pre>
+far_p <span class="dir">DW</span> arr, 0    <span class="cm">; offset + segment</span></code></pre>
 
-<p>The code takes 11 bytes (<code>8B 1E 0F 01</code>, <code>BE 0F 01</code>, <code>BF 0B 01</code>, <code>C3</code>; emu8086 translates <code>LEA SI, p</code> into three bytes, like <code>MOV SI, OFFSET p</code>). <code>arr</code> starts at 010Bh and occupies four bytes. <code>p</code> is at 010Fh and holds 010Bh, stored as the bytes 0B 01. <code>far_p</code> is at 0111h and takes four bytes, the offset (0B 01) followed by the segment value; with emu8086's load segment these bytes are 0B 01 00 07.</p>
+<p>The code takes 11 bytes (<code>8B 1E 0F 01</code>, <code>BE 0F 01</code>, <code>BF 0B 01</code>, <code>C3</code>; emu8086 translates <code>LEA SI, p</code> into three bytes, like <code>MOV SI, OFFSET p</code>). <code>arr</code> starts at 010Bh and occupies four bytes. <code>p</code> is at 010Fh and holds 010Bh, stored as the bytes 0B 01. <code>far_p</code> is at 0111h and takes four bytes, the offset (0B 01) followed by the word reserved for the segment (00 00). Once the program executes <code>MOV far_p+2, DS</code>, these bytes become 0B 01 00 07 with emu8086's load segment.</p>
 
 <div class="nt-tablewrap" id="tab-isaretci">
 <table class="nt-table">
@@ -1093,7 +1093,7 @@ far_p <span class="dir">DD</span> arr       <span class="cm">; offset + segment<
 
 <p>The first and third rows of <a href="#tab-isaretci">Table 4.2.19</a> give the same number by different routes. <code>MOV DI, OFFSET arr</code> takes the number from the instruction itself, so it never changes. <code>MOV BX, p</code>, on the other hand, reads the number from memory, and since p lives in memory the program can change it: <code>ADD p, 2</code> moves the pointer two bytes further along the array. To use a pointer, you first have to load it into an address register, because the 8086 cannot read memory directly through an address that is itself in memory: <code>MOV BX, p</code> · <code>MOV AL, [BX]</code>.</p>
 
-<p>A far pointer is used to point to data in another segment, and its two words are loaded in one go with the <code>LDS</code> or <code>LES</code> instruction. <code>LDS SI, far_p</code> puts the low word in SI and the high word in DS, and <code>LES DI, far_p</code> does the same for DI and ES. Since <code>far_p</code> holds the bytes 0B 01 00 07, <code>LDS SI, far_p</code> leaves SI = 010Bh and DS = 0700h, after which <code>MOV AL, [SI]</code> reads 'K' (4Bh).</p>
+<p>A far pointer is used to point to data in another segment, and its two words are loaded in one go with the <code>LDS</code> or <code>LES</code> instruction. <code>LDS SI, DWORD PTR far_p</code> puts the low word in SI and the high word in DS, and <code>LES DI, DWORD PTR far_p</code> does the same for DI and ES. Once the segment word has been written, <code>far_p</code> holds the bytes 0B 01 00 07 and <code>LDS</code> leaves SI = 010Bh and DS = 0700h, after which <code>MOV AL, [SI]</code> reads 'K' (4Bh).</p>
 
 <h3 id="s4-2-4-6"><span class="nt-num">4.2.4.6</span>Code trace: a pointer in memory</h3>
 
@@ -1573,7 +1573,7 @@ data <span class="dir">dd</span> 12345678h</code></pre>
   <li>Two-dimensional arrays are stored in row-major order: offset = (row × number of columns + column) × element size.</li>
   <li><code>LEA</code> computes the effective address at run time without accessing memory, whereas <code>OFFSET</code> supplies a constant address at assembly time. Only <code>LEA</code> can produce an indexed address. Pointer variables keep addresses in memory.</li>
   <li><code>EQU</code> constants exist only at assembly time, are embedded in instructions as immediate values and take up no memory. <code>$ - arr</code> computes an array's size automatically.</li>
-  <li>There is no memory-to-memory move; the value has to pass through a register. <code>CMP</code> sets the flags without storing the result. 32-bit values are held in the DX:AX pair and added with the <code>ADD</code> / <code>ADC</code> pair.</li>
+  <li>There is no memory-to-memory <code>MOV</code>; the value has to pass through a register. <code>CMP</code> sets the flags without storing the result. 32-bit values are held in the DX:AX pair and added with the <code>ADD</code> / <code>ADC</code> pair.</li>
 </ul>
 
 <h2 id="s4-2-8"><span class="nt-num">4.2.8</span>Key terms</h2>

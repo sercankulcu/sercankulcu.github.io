@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 ICERIK = dict(
-    excerpt=('Guide to AI and Data Courses, Chapter 6 slides: Natural Language Processing and Text Mining — preprocessing, '
-             'text representation, language models, transformers and neighboring courses.'),
+    excerpt='Chapter 6 slides, Natural Language Processing and Text Mining: preprocessing, text representation, language models, transformers and neighboring courses.',
     gundem=['Text preprocessing', 'Text representation', 'Language models', 'Transformers', 'Text mining', 'Neighboring courses'],
     tanim=('Natural language processing studies how computers analyze, understand and generate human language; text mining '
            'extracts information and patterns from large collections of text. At the heart of the course are '

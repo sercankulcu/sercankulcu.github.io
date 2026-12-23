@@ -112,6 +112,6 @@ DEMO = {
   });
   ciz();
 ''',
-    'not': ('Paralel programlama dersi, işi <b>bağımsız parçalara</b> bölmeyi öğretir: n sayının toplamı log n adımda biter. '
+    'not': ('Paralel programlama dersi, işi <b>bağımsız parçalara</b> bölmeyi öğretir: yeterli iş parçacığıyla n sayının toplamı log n adımda biter. '
             'Ama sıralı kalan küçük bir kısım bile hızlanmanın tavanını belirler.'),
 }

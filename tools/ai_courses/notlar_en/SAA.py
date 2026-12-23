@@ -1,8 +1,6 @@
 # -*- coding: utf-8 -*-
 NOT = dict(
-    excerpt=('Guide to AI and Data Courses, Chapter 30 lecture notes: the question, history and core concepts of Social '
-             'Network Analysis; centrality, clustering and small worlds, community detection and modularity; worked '
-             'examples, overlaps and differences with neighboring courses.'),
+    excerpt='Chapter 30 lecture notes, Social Network Analysis: centrality, clustering and small worlds, community detection and modularity, with worked examples.',
     lead=('Imagine asking every student in a school "who are your closest friends?" and writing down the answers. What we '
           'end up with is a record not of the students\' characteristics but of the relationships between them. Social '
           'network analysis studies the graph that such relationships form: who is at the center of the network, who '
@@ -124,7 +122,7 @@ NOT = dict(
              'even in a ring of 8, and the larger the ring, the more pronounced the effect of shortcuts becomes.</li></ol>'),
             ('hata', '<p>Taking "small world" to mean that the network is small. The network may have millions of nodes; '
              'what is small is the average path length. Nor do high clustering and short paths exclude each other: a random '
-             'graph has short paths but low clustering, and a regular ring has high clustering but long paths. The '
+             'graph has short paths but low clustering, and a regular ring in which everyone is tied to several nearest neighbors has high clustering but long paths (with only two neighbors each, as above, there are no triangles and clustering is 0). The '
              'small-world model captures both properties at once.</p>'),
         ]),
         dict(baslik='Community detection and modularity', govde=[
@@ -151,7 +149,7 @@ NOT = dict(
              '<li><strong>Everyone in one community.</strong> With <span class="m">L<sub>c</sub> = 7</span> and '
              '<span class="m">d<sub>c</sub> = 14</span>, <span class="m">Q = 7/7 − (14/14)<sup>2</sup> = 0</span>.</li></ol>'
              '<p>The best partition (0.357) is the split into two triangles that we would also choose by eye. Putting C and '
-             'D in different groups pulls the bridge edge inside a community and lowers the score, while a single large '
+             'D in the same group pulls the bridge edge inside a community and lowers the score, while a single large '
              'community scores 0 because it explains no structure at all.</p>'),
             'Community detection algorithms try to make this measure as large as possible. The Louvain method checks, node '
             'by node, whether moving a node into a neighbor\'s community would raise Q; once no improving moves are left, it '

@@ -1,8 +1,6 @@
 # -*- coding: utf-8 -*-
 NOT = dict(
-    excerpt=('Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 2 ders notu: Yapay Zekâ dersinin sorusu, tarihçesi ve temel '
-             'kavramları; akıllı etmen ve rasyonellik, durum uzayında A* araması, belirsizlik altında karar; '
-             'çözümlü örnekler, komşu derslerle örtüşme ve ayrışma.'),
+    excerpt='Bölüm 2 ders notu, Yapay Zekâ: akıllı etmen ve rasyonellik, durum uzayında A* araması, belirsizlik altında karar, çözümlü örnekler.',
     lead=('Bir depo robotuna A rafından B rafına gitmesini söylediğimizde robotun elinde bir harita, bir hedef ve '
           'yüzlerce olası yol vardır. Yolu biz çizmeyiz; robot kendisi seçer. Yapay zekâ bu seçmenin dersidir: çevreyi '
           'algılayan, hedefe en uygun eylemi bulan bir <em>etmen</em> tasarlamak. Seçim bazen yolları aramakla, bazen '
@@ -87,7 +85,7 @@ NOT = dict(
              '<span class="m">g(n)</span> başlangıçtan n\'ye şimdiye kadarki maliyet, <span class="m">h(n)</span> n\'den '
              'hedefe kalan maliyetin tahminidir. Her adımda <span class="m">f</span> değeri en küçük düğüm açılır. '
              '<span class="m">h</span> gerçek maliyeti hiçbir zaman fazla tahmin etmiyorsa (<em>kabul edilebilir</em>) '
-             'A* en ucuz yolu bulur.'),
+             've daha ucuz yolu bulunan düğüm yeniden açılıyorsa A* en ucuz yolu bulur.'),
             ('ornek', 'Dört düğümlü bir çizgede A*', '<p>Çizgede kenar maliyetleri: S–A 1, S–B 4, A–B 2, A–G 12, '
              'B–G 5. Başlangıç S, hedef G. Sezgisel değerler <span class="m">h(S) = 7, h(A) = 6, h(B) = 5, '
              'h(G) = 0</span>. Gerçek kalan maliyetler S için 8, A için 7, B için 5 olduğundan hiçbir h değeri onu '
@@ -107,7 +105,7 @@ NOT = dict(
              'bakan açgözlü arama S\'den sonra h\'si küçük olan B\'yi seçer ve G\'ye 9 maliyetle varır. A* ise '
              'g ile h\'yi toplayarak en ucuz yolu, 8\'i, bulur.</p>'),
             ('h3', 'Sezgisel fonksiyon nasıl seçilir?'),
-            'İyi bir h, gerçeğe yakın ama onu aşmayan bir tahmindir. Izgarada hareket eden bir robot için Manhattan '
+            'İyi bir h, gerçeğe yakın ama onu aşmayan bir tahmindir. Izgarada dört yöne birer kare ilerleyen bir robot için Manhattan '
             'uzaklığı kabul edilebilir bir tahmindir, çünkü engeller yolu ancak uzatır. 8-bulmaca için de aynısı '
             'geçerlidir: her taşın hedefine uzaklığı (satır farkı + sütun farkı) toplanır. h ne kadar gerçeğe yakınsa '
             'A* o kadar az düğüm açar. h hep 0 olursa A* düzgün maliyetli aramaya dönüşür.',

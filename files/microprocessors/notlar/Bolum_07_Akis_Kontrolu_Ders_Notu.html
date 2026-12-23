@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Bölüm 7: Akış Kontrolü — Ders Notu"
 permalink: /files/microprocessors/notlar/Bolum_07_Akis_Kontrolu_Ders_Notu.html
-excerpt: "Mikroişlemciler dersi Bölüm 7 ders notu: IP ve sıralı yürütme, önden getirme kuyruğu, koşulsuz atlama JMP'nin kısa, yakın, uzak ve dolaylı biçimleri, etiketler, atlama uzaklığının hesabı, tek bayrağı sınayan koşullu atlamalar, eş anlamlı komutlar ve işlem kodları, CMP ve bayraklar, işaretli ve işaretsiz karşılaştırma aileleri, SF = OF kuralı, if/else ve while kalıpları, menzil dışı koşullu atlama, LOOP, LOOPE, LOOPNE ve JCXZ, iç içe döngüler, saat turu karşılaştırmaları ve adım adım izlenen örnek programlar."
+excerpt: "Mikroişlemciler dersi Bölüm 7 ders notu: IP ve sıralı yürütme, önden getirme kuyruğu, koşulsuz atlama JMP ve biçimleri, koşullu atlamalar."
 lang: tr
 hreflang:
   tr: /files/microprocessors/notlar/Bolum_07_Akis_Kontrolu_Ders_Notu.html
@@ -207,7 +207,7 @@ course:
   <p><strong>Koşulsuz atlama</strong> (<span lang="en">unconditional jump</span>), yürütmenin bayraklara bakılmaksızın belirtilen hedef adresten sürmesidir. 8086'da <code>JMP</code> komutuyla yapılır. Hedef komutun içinde ya bir <strong>uzaklık</strong> (<span lang="en">jump displacement</span>) olarak, ya mutlak bir CS:IP çifti olarak ya da bir yazmaç veya bellek sözcüğünde dolaylı olarak verilir.</p>
 </div>
 
-<p>8086 JMP komutunun dört biçimini tanır. Hangisinin kullanılacağı hedefin ne kadar uzakta olduğuna ve nerede yazılı olduğuna bağlıdır. Tablo 7.1 bu biçimleri özetler.</p>
+<p>8086 JMP komutunun altı biçimini tanır. Hangisinin kullanılacağı hedefin ne kadar uzakta olduğuna ve nerede yazılı olduğuna bağlıdır. Tablo 7.1 bu biçimleri özetler.</p>
 
 <div class="nt-tablewrap" id="tab-jmp">
 <table class="nt-table">
@@ -219,6 +219,7 @@ course:
     <tr><td>uzak (<code>JMP FAR</code>)</td><td><code>EA ofs seg</code></td><td>5</td><td>1 MB'ın her yeri</td><td>CS ve IP</td><td>15</td></tr>
     <tr><td>dolaylı, yazmaç (<code>JMP BX</code>)</td><td><code>FF E3</code></td><td>2</td><td>kesim içi</td><td>IP</td><td>11</td></tr>
     <tr><td>dolaylı, bellek (<code>JMP [BX]</code>)</td><td><code>FF 27</code></td><td>2–4</td><td>kesim içi</td><td>IP</td><td>18 + EA</td></tr>
+    <tr><td>dolaylı uzak, bellek (<code>JMP DWORD PTR [BX]</code>)</td><td><code>FF 2F</code></td><td>2–4</td><td>1 MB\'ın her yeri</td><td>CS ve IP</td><td>24 + EA</td></tr>
   </tbody>
 </table>
 </div>
@@ -227,7 +228,7 @@ course:
 
 <p><strong>Yakın atlama</strong> (<span lang="en">near jump</span>) üç bayttır: E9h ve 16 bitlik uzaklık (rel16). 16 bitlik toplama sarmalı olduğundan rel16 ile kod kesiminin 64 KB'lık alanındaki her bağıl konuma (0000h–FFFFh) ulaşılır. Uzaklık işaretli yorumlandığında bu ±32 KB demektir; ama sarma sayesinde kesimin öbür ucuna da gidilebilir. Kısa ve yakın atlamada yalnız IP değişir, CS aynı kalır. Bu yüzden ikisi de <strong>kesim içi</strong> (<span lang="en">intrasegment</span>) atlamadır.</p>
 
-<p><strong>Uzak atlama</strong> (<span lang="en">far jump</span>) beş bayttır: EAh, ardından hedefin 16 bitlik bağıl konumu ve 16 bitlik kesim değeri. Bayt sırası little-endian'dır; önce bağıl konumun düşük baytı gelir. Örneğin 0800h:0000h adresine uzak atlama <code>EA 00 00 00 08</code> olarak kodlanır. Komut IP'ye 0000h, CS'ye 0800h yükler ve yürütme 08000h fiziksel adresinden sürer. Bu, başka bir kesime geçmenin tek yoludur ve <strong>kesimler arası</strong> (<span lang="en">intersegment</span>) atlama diye anılır.</p>
+<p><strong>Uzak atlama</strong> (<span lang="en">far jump</span>) beş bayttır: EAh, ardından hedefin 16 bitlik bağıl konumu ve 16 bitlik kesim değeri. Bayt sırası little-endian'dır; önce bağıl konumun düşük baytı gelir. Örneğin 0800h:0000h adresine uzak atlama <code>EA 00 00 00 08</code> olarak kodlanır. Komut IP'ye 0000h, CS'ye 0800h yükler ve yürütme 08000h fiziksel adresinden sürer. Başka bir kod kesimine yapılan bu atlamaya <strong>kesimler arası</strong> (<span lang="en">intersegment</span>) atlama denir. Uzak CALL, RETF, INT ve IRET de CS'yi değiştirir.</p>
 
 <p><strong>Dolaylı atlamada</strong> hedef komutun içinde yazılı değildir. <code>JMP BX</code> IP'ye BX'in değerini yükler. <code>JMP [BX]</code> ise DS:BX adresindeki sözcüğü okur ve onu IP'ye yükler. Dolaylı atlama, hedefin çalışma anında hesaplandığı durumlar için uygundur. Bir menüde seçilen numaraya göre farklı bir işleve gitmek bunun tipik örneğidir. Programcı bir <strong>atlama tablosu</strong> kurar: <code>tablo dw is0, is1, is2</code>. Seçim numarası 2 ile çarpılıp SI'ya konur ve <code>JMP tablo[SI]</code> doğru adrese gider. Bu komutun makine kodu <code>FF A4</code> ile tablonun 16 bitlik adresinden oluşur ve dört bayttır.</p>
 
@@ -929,7 +930,7 @@ cok_uzak:</code></pre>
 
 <p>İkinci yazımda <code>jne devam</code> yalnız 3 bayt ileri atlar ve kısa menzile rahatça sığar. AL = 0 ise JNE atlamaz ve işlemci yakın JMP'ye düşer; o da kesim içinde her yere ulaşır. AL ≠ 0 ise JNE, JMP'nin üzerinden <code>devam</code> etiketine geçer. Davranış ilk yazımla aynıdır, yalnız komut çifti 2 yerine 5 bayttır.</p>
 
-<p>Bu dönüşüm her koşullu atlamaya uygulanabilir, çünkü her koşulun bir tersi vardır ve işlem kodunun son biti değiştirilerek bulunur. Klasik assembler'lar (örneğin 8086 kipindeki MASM) menzil dışı bir Jcc görünce “<span lang="en">relative jump out of range</span>” hatası verir ve dönüşümü programcıya bırakır. emu8086'nın assembler'ı ise aynı dönüşümü kendisi yapar ve bir uyarıyla bildirir. Örneğin 0102h'deki <code>je uzak</code>, hedef 01CFh'de iken <code>75 03 E9 C8 00</code> olarak kodlanır: <code>JNE +3</code> (JMP'nin üç baytının üzerinden geçiş) ve <code>JMP 01CFh</code> (0107h + 00C8h = 01CFh). Hangi assembler kullanılırsa kullanılsın makine düzeyinde olup biten aynıdır. Programın uzunluğu da bu yüzden kaynakta göründüğünden 3 bayt fazla olur.</p>
+<p>Bu dönüşüm her koşullu atlamaya uygulanabilir, çünkü her koşulun bir tersi vardır ve işlem kodunun son biti değiştirilerek bulunur. Eski assembler'lar (örneğin MASM 5.1 ve öncesi) menzil dışı bir Jcc görünce “<span lang="en">relative jump out of range</span>” hatası verir ve dönüşümü programcıya bırakır. MASM 6 ve sonrası bu dönüşümü varsayılan olarak kendisi yapar. emu8086'nın assembler'ı da aynı dönüşümü yapar ve bir uyarıyla bildirir. Örneğin 0102h'deki <code>je uzak</code>, hedef 01CFh'de iken <code>75 03 E9 C8 00</code> olarak kodlanır: <code>JNE +3</code> (JMP'nin üç baytının üzerinden geçiş) ve <code>JMP 01CFh</code> (0107h + 00C8h = 01CFh). Hangi assembler kullanılırsa kullanılsın makine düzeyinde olup biten aynıdır. Programın uzunluğu da bu yüzden kaynakta göründüğünden 3 bayt fazla olur.</p>
 
 <div class="nt-box nt-box--hata">
   <span class="nt-box__title">Sık yapılan hata</span>
@@ -1079,7 +1080,7 @@ k2:
 
 <div class="nt-box nt-box--hata">
   <span class="nt-box__title">Sık yapılan hata</span>
-  <p>İç içe döngüde <code>push cx</code> / <code>pop cx</code> çiftini unutmak. İç döngü bitince CX = 0 olur. Dış döngünün LOOP'u bu sıfırı azaltır ve FFFFh yapar; dış döngü 5 yerine on binlerce kez döner. Çiftin yalnız birini yazmak daha da kötüdür. Yığın dengesi bozulur ve programın sonundaki <code>ret</code> yanlış bir değeri dönüş adresi sanır.</p>
+  <p>İç içe döngüde <code>push cx</code> / <code>pop cx</code> çiftini unutmak. İç döngü bitince CX = 0 olur. Dış döngünün LOOP'u bu sıfırı azaltır ve FFFFh yapar; iç döngü CX'i her turda yeniden 0 yaptığı için dış döngü hiç bitmez. Çiftin yalnız birini yazmak daha da kötüdür. Yığın dengesi bozulur ve programın sonundaki <code>ret</code> yanlış bir değeri dönüş adresi sanır.</p>
 </div>
 
 <h3 id="s7-6-5"><span class="nt-num">7.6.5</span>Kod izleme: LOOPNE ile arama</h3>

@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Week 35 — Debugging, Testing, and Analysis"
 permalink: /files/c/Week_35_Debugging_and_Testing.html
-excerpt: "GDB breakpoints, watchpoints and backtraces; static analysis; unit testing and coverage in C; reducing a failure to a minimal case; and a continuous integration gate."
+excerpt: "Programming with C, Week 35 lecture notes: GDB breakpoints, stepping and watchpoints, static analysis, unit tests and coverage in C, reducing a failure."
 lang: en
 hreflang:
   tr: /files/c/Hafta_35_Hata_Ayiklama_ve_Test.html
@@ -179,7 +179,8 @@ scan-build make                              # clang, whole project</code></pre>
 
   <h3>Coverage</h3>
 
-<pre><code>gcc --coverage -O0 -o tests tests.c lib.c
+<pre><code>gcc --coverage -O0 -c tests.c lib.c
+gcc --coverage -o tests tests.o lib.o
 ./tests
 gcov lib.c
 # or, readable:
@@ -196,7 +197,7 @@ genhtml cov.info --output-directory report</code></pre>
 
   <ol>
     <li>Confirm it reproduces reliably. An intermittent failure is usually uninitialized memory or a race; fix the reproducibility first.</li>
-    <li>Halve the input. Does it still fail? Keep the failing half; otherwise keep the other.</li>
+    <li>Halve the input and test each half. Keep a half that still fails. If neither half fails alone, the failure needs something from both, so remove smaller pieces instead.</li>
     <li>Repeat until removing anything makes it pass.</li>
     <li>Remove program options and features the same way.</li>
   </ol>
@@ -222,7 +223,7 @@ jobs:
         run: make clean &amp;&amp; make CFLAGS="-std=c17 -Wall -Wextra -Werror -O2"
 
       - name: sanitizers
-        run: make clean &amp;&amp; make test CFLAGS="-std=c17 -Wall -Wextra -g -O1 -fsanitize=address,undefined"
+        run: make clean &amp;&amp; make test CFLAGS="-std=c17 -Wall -Wextra -g -O1 -fsanitize=address,undefined -fno-sanitize-recover=undefined"
 
       - name: static analysis
         run: make clean &amp;&amp; make CFLAGS="-std=c17 -Wall -Wextra -fanalyzer"
@@ -495,7 +496,8 @@ int main(void)
 
   <h3>Measure the coverage</h3>
 
-<pre><code>gcc -std=c17 --coverage -O0 -o tests_cov tests.c
+<pre><code>gcc -std=c17 --coverage -O0 -c tests.c
+gcc --coverage -o tests_cov tests.o
 ./tests_cov
 gcov tests.c | head -5
 less tests.c.gcov      # lines marked ##### were never executed</code></pre>
@@ -509,10 +511,12 @@ less tests.c.gcov      # lines marked ##### were never executed</code></pre>
 <pre><code>/* in map_remove, forget to decrement: */
 /* m-&gt;count--; */</code></pre>
 
-<pre><code>./tests                      # 45 checks, 4 failed
+<pre><code>gcc -std=c17 -g -O0 -o tests tests.c
+./tests                      # 45 checks, 4 failed
 gdb ./tests
 (gdb) break map_remove
-(gdb) run
+(gdb) run                    # first stop: test_empty, key "absent"
+(gdb) continue               # next stop: test_collisions, key "k10"
 (gdb) finish
 (gdb) print m-&gt;count</code></pre>
 
@@ -532,7 +536,7 @@ gdb ./tests
 
 <pre><code>gcc -fanalyzer -Wall -Wextra -c tests.c -o /dev/null</code></pre>
 
-  <p>On this code it should be quiet. Delete the <code>free(e-&gt;key)</code> in <code>map_destroy</code> and it reports the leak, with the path it followed to reach the conclusion — before the program has been run once.</p>
+  <p>On this code it is not quiet: it reports paths on which <code>map_create</code> returns <code>NULL</code> and the test still uses <code>m</code>, because <code>CHECK</code> prints a failure but does not stop the test. Returning from the test when <code>m</code> is <code>NULL</code> removes that finding. Delete the <code>free(e-&gt;key)</code> in <code>map_destroy</code> and it can also report the leak, with the path it followed to reach the conclusion — before the program has been run once.</p>
 </section>
 
 <section>

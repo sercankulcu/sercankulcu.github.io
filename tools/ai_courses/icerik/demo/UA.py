@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 DEMO = {
     'baslik': 'Orman Kaybını Uydudan Ölçmek',
-    'problem': ('Aynı bölgenin iki tarihli uydu görüntüsünde kırmızı (K) ve yakın kızılötesi (YKÖ) bantlar var. '
+    'problem': ('Aynı bölgenin iki tarihli uydu görüntüsünde kırmızı (K) ve yakın kızılötesi (YKI) bantlar var. '
                 'NDVI ile bitki örtüsünü bulun, eşiği kaydırın ve kaç hektar ormanın kaybolduğunu ölçün; bir piksele tıklayıp değerine bakın.'),
     'html': '''
 <svg viewBox="0 0 390 252" width="390" height="252" role="img" aria-label="İki tarihli uydu görüntüsü"></svg>
@@ -128,12 +128,12 @@ DEMO = {
     }
     var ha = 0.09;
     out.innerHTML = "Bitki örtüsü: %" + Math.round(b1 / gecerli * 100) + " → %" + Math.round(bit2 / gecerli * 100) + "<br>" +
-      "Kaybolan: <b>" + fmt(kayip * ha, 1) + " ha</b> (2019 örtüsünün <b>%" + Math.round(kayip / Math.max(1, b1) * 100) + "</b>’i)<br>" +
+      "Kaybolan: <b>" + fmt(kayip * ha, 1) + " ha</b> (2019 örtüsüne oranı <b>%" + Math.round(kayip / Math.max(1, b1) * 100) + "</b>)<br>" +
       "Kazanılan: " + fmt(kazanc * ha, 1) + " ha" + (bulutN ? "<br>Bulutlu " + bulutN + " piksel hesaba katılmadı." : "");
     var s = sec[1] * N + sec[0];
     secK.setAttribute("x", XS[0] + sec[0] * C - 1.5); secK.setAttribute("y", Y0 + sec[1] * C - 1.5);
     secK2.setAttribute("x", XS[1] + sec[0] * C - 1.5); secK2.setAttribute("y", Y0 + sec[1] * C - 1.5);
-    pikOut.innerHTML = "Seçili piksel (30×30 m), NDVI = (YKÖ − K) / (YKÖ + K):<br>" +
+    pikOut.innerHTML = "Seçili piksel (30×30 m), NDVI = (YKI − K) / (YKI + K):<br>" +
       [0, 1].map(function (t) { var p = T[t][s]; return (t ? "2024" : "2019") + ": (" + fmt(p[2], 2) + " − " + fmt(p[0], 2) + ") / (" + fmt(p[2], 2) + " + " + fmt(p[0], 2) + ") = <b>" + fmt(ndvi(p), 2) + "</b>"; }).join("<br>");
   }
   svg.addEventListener("click", function (ev) {

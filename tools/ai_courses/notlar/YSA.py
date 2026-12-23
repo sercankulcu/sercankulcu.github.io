@@ -1,8 +1,6 @@
 # -*- coding: utf-8 -*-
 NOT = dict(
-    excerpt=('Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 4 ders notu: Yapay Sinir Ağları dersinin sorusu, tarihçesi ve temel '
-             'kavramları; yapay nöron ve algılayıcı, çok katmanlı ağ ve XOR, geri yayılım; çözümlü örnekler, komşu '
-             'derslerle örtüşme ve ayrışma.'),
+    excerpt='Bölüm 4 ders notu, Yapay Sinir Ağları: yapay nöron ve algılayıcı, çok katmanlı ağ ve XOR, geri yayılım, çözümlü örnekler.',
     lead=('Posta idaresi her gün binlerce zarfın üzerindeki el yazısı rakamı okumak zorundadır, ama "dört" rakamının '
           'bütün yazılış biçimlerini anlatan bir kural yazmak neredeyse imkânsızdır. Yapay sinir ağları bu işe başka bir '
           'yoldan yaklaşır: ağırlıklı toplam alıp sonucu basit bir fonksiyondan geçiren çok sayıda küçük birimi katman '
@@ -106,8 +104,8 @@ NOT = dict(
              '<span class="m">(1,0)→(1,0)</span>, <span class="m">(1,1)→(1,1)</span>. Burada iki sınıf '
              '<span class="m">h<sub>1</sub> − h<sub>2</sub> = 0,5</span> doğrusuyla ayrılır.</p>'),
             ('h3', 'Etkinleştirme fonksiyonları'),
-            'Gizli katmanın işe yaraması için etkinleştirme fonksiyonunun doğrusal olmaması gerekir. Basamak fonksiyonu '
-            'türevlenemez; bu yüzden gradyanla eğitilen ağlarda yumuşak fonksiyonlar kullanılır. Üç yaygın seçeneğin '
+            'Gizli katmanın işe yaraması için etkinleştirme fonksiyonunun doğrusal olmaması gerekir. Basamak '
+            'fonksiyonunun türevi sıçrama noktası dışında hep 0\'dır; bu yüzden gradyanla eğitilen ağlarda türevi bilgi taşıyan fonksiyonlar kullanılır. Üç yaygın seçeneğin '
             'bazı değerleri:',
             ('tablo', ['z', 'Sigmoid 1/(1 + e<sup>−z</sup>)', 'tanh(z)', 'ReLU max(0, z)'],
              [['−2', '0,1192', '−0,9640', '0'],
@@ -155,7 +153,7 @@ NOT = dict(
              '<p>Gradyanın işaretine bakalım: <span class="m">w<sub>2</sub></span> için negatif, '
              'o yüzden <span class="m">w<sub>2</sub></span> büyüdü ve çıkış hedefe biraz yaklaştı. Ayrıca '
              '<span class="m">δ<sub>1</sub> ≈ 0,013</span>, <span class="m">δ<sub>2</sub> ≈ −0,138</span>\'in yaklaşık '
-             'onda biri kadar: geriye taşınan hata her sigmoid katmanında en çok 0,25 ile çarpıldığı için küçülür. '
+             'onda biri kadar: geriye taşınan hata her sigmoid katmanında ağırlıkla ve en çok 0,25 olan bir türevle çarpılır; ağırlıklar büyük değilse küçülür. '
              'Derin ağlarda bu, gradyanın sönmesi sorunudur ve ReLU gibi etkinleştirmelerin yaygınlaşmasının '
              'nedenlerinden biridir.</p>'),
             'Bu örnekteki iş akışı her ağda aynıdır: ileri yayılımda ara değerleri sakla, çıkıştan başlayarak her '
@@ -201,7 +199,7 @@ NOT = dict(
          '<span class="m">W<sub>2</sub>W<sub>1</sub> = [[2, 4], [1, 3]]</span> ve <span class="m">[[2, 4], [1, 3]]'
          '(1, 1) = (6, 4)</span>. Evet: iki doğrusal katman tek bir doğrusal katmana eşdeğerdir, bu yüzden gizli '
          'katmanın etkinleştirmesi doğrusal olmamalıdır.'),
-        ('Geri yayılım örneğindeki ağda<span class="m">∂L/∂w<sub>2</sub> ≈ −0,0861</span> ve <span class="m">w<sub>2</sub> = '
+        ('Geri yayılım örneğindeki ağda <span class="m">∂L/∂w<sub>2</sub> ≈ −0,0861</span> ve <span class="m">w<sub>2</sub> = '
          '−0,4</span>. <span class="m">η = 0,5</span> ile bir gradyan inişi adımından sonra '
          '<span class="m">w<sub>2</sub></span> kaç olur ve kayıp artar mı azalır mı?',
          '<span class="m">w<sub>2</sub> ← −0,4 − 0,5 · (−0,0861) ≈ −0,357</span>. Gradyan negatif olduğundan '

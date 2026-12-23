@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 ICERIK = dict(
-    excerpt=('Guide to AI and Data Courses, Chapter 38 slides: AI in Cybersecurity — intrusion detection, malware, '
-             'imbalanced data, adversarial attacks, history, neighbors, overlaps.'),
+    excerpt='Chapter 38 slides, AI in Cybersecurity: intrusion detection, malware, imbalanced data, adversarial attacks, history and neighboring courses.',
     gundem=['Intrusion detection', 'Malware', 'Imbalanced data', 'Adversarial attacks', 'Security of AI', 'Neighboring courses'],
     tanim=('AI in cybersecurity asks two questions together: how can machine learning catch intrusions, malware and '
            'phishing, and how can AI systems themselves be fooled? What sets the field apart is the <b>adversarial '
@@ -92,7 +91,7 @@ ICERIK = dict(
     ],
     riskler=[
         ('Dual use', 'Techniques learned for detection can also produce malware that evades it, or convincing phishing emails.'),
-        ('Unauthorized testing', 'Scanning another party\'s network without permission is a crime; experiments belong in an isolated lab, with written consent.'),
+        ('Unauthorized testing', 'Scanning another party\'s network without permission can be a crime; experiments belong in an isolated lab, with written consent.'),
         ('Employee surveillance', 'Insider threat detection watches employees\' email and behavior; proportionality, GDPR and similar laws set limits.'),
         ('Automated response', 'Cutting a connection or locking an account on the model\'s word alone stops legitimate users on a false alarm.'),
     ],

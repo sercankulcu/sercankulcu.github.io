@@ -103,7 +103,7 @@ course:
           <p class="ds-deck__kicker">Introduction</p>
           <h2>Learning Outcomes</h2>
           <div class="ds-deck__grid ds-deck__grid--2">
-            <div class="ds-deck__card"><strong>Threads</strong><p>Create and join threads with both the C11 and the POSIX interfaces.</p></div>
+            <div class="ds-deck__card"><strong>Threads</strong><p>Create and join threads with the POSIX interface, and know its C11 counterpart, <code>&lt;threads.h&gt;</code>.</p></div>
             <div class="ds-deck__card"><strong>Data races</strong><p>Recognize a data race and explain why it is undefined behavior rather than merely wrong.</p></div>
             <div class="ds-deck__card"><strong>Mutexes and condition variables</strong><p>Protect shared state with a mutex, and coordinate with a condition variable.</p></div>
             <div class="ds-deck__card"><strong>Atomics</strong><p>Use atomics, and say what the memory model guarantees.</p></div>
@@ -139,7 +139,7 @@ pthread_join(t, NULL);  <span class="cm">/* wait for it to finish */</span></pre
             <div>
               <ul class="ds-deck__small">
                 <li>C11 added <code>&lt;threads.h&gt;</code>; POSIX has had pthreads <strong>since 1995</strong>.</li>
-                <li>The C11 interface is cleaner but less widely implemented: absent from glibc until recently, and still absent from macOS.</li>
+                <li>The C11 interface is cleaner but less widely implemented: absent from glibc until version 2.28 (2018), and still absent from macOS.</li>
                 <li>So <strong>pthreads</strong> remains what production code uses.</li>
                 <li><code>pthread_create</code> starts <code>worker(&amp;id)</code> in a new thread; <code>pthread_join</code> waits for it to finish.</li>
               </ul>
@@ -176,7 +176,7 @@ pthread_join(t, NULL);  <span class="cm">/* wait for it to finish */</span></pre
     <span class="kw">return</span> NULL;
 }</pre>
             <ul class="ds-deck__small">
-              <li>Run this on four threads and the result is <strong>not 4,000,000</strong>.</li>
+              <li>Run this on four threads and the result is usually <strong>not 4,000,000</strong>.</li>
               <li><code>counter++</code> is three operations: <strong>load</strong>, <strong>add</strong>, <strong>store</strong>.</li>
               <li>Two threads interleaving them lose updates.</li>
             </ul>
@@ -334,7 +334,7 @@ counter++;                             <span class="cm">/* also atomic for an at
               <tr><td><code>strtok</code></td><td><code>strtok_r</code></td></tr>
               <tr><td><code>localtime</code>, <code>gmtime</code></td><td><code>localtime_r</code>, <code>gmtime_r</code></td></tr>
               <tr><td><code>asctime</code>, <code>ctime</code></td><td><code>asctime_r</code>, <code>ctime_r</code></td></tr>
-              <tr><td><code>rand</code></td><td><code>rand_r</code>, or a per-thread generator</td></tr>
+              <tr><td><code>rand</code></td><td>A per-thread generator (POSIX.1-2024 removed <code>rand_r</code>)</td></tr>
               <tr><td><code>strerror</code></td><td><code>strerror_r</code></td></tr>
               <tr><td><code>getenv</code> with concurrent <code>setenv</code></td><td>Read the environment once at startup</td></tr>
             </tbody>
@@ -576,7 +576,7 @@ queue_close(&amp;q);  <span class="cm">/* now the consumers end */</span>
     pthread_mutex_lock(&amp;b); sleep(1); pthread_mutex_lock(&amp;a);
     pthread_mutex_unlock(&amp;a); pthread_mutex_unlock(&amp;b); <span class="kw">return</span> NULL; }</pre>
           <div class="ds-deck__two c41-two2 c41-gap">
-<pre class="c41-sm">gdb -p $(pgrep concurrent)
+<pre class="c41-sm">sudo gdb -p $(pgrep concurrent)
 (gdb) thread apply all bt</pre>
             <ul class="ds-deck__small">
               <li>The program hangs with no message; <code>gdb</code> shows both threads inside <code>pthread_mutex_lock</code>.</li>
@@ -717,7 +717,7 @@ queue_close(&amp;q);  <span class="cm">/* now the consumers end */</span>
               <li>It only forces each read and write to touch memory. The increment is still load, add, store, and another thread can act between them.</li>
               <li>Yes: if each has taken its first lock, the waits form the cycle A → B → C → A. The prevention is a global order: the third thread must also take A before C.</li>
               <li>Between the two operations another thread can see an inconsistent state: <code>head</code> already advanced, <code>count</code> not yet decremented. Two atomic operations are not one atomic operation; a mutex is required.</li>
-              <li>Reentrant: the caller supplies the buffer or the state. The originals return pointers to shared static storage, so two threads overwrite each other's results.</li>
+              <li>Reentrant: the caller supplies the buffer or the state. The originals keep their result or position in shared static storage, so two threads overwrite each other's results.</li>
             </ol>
           </details>
         </section>

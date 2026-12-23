@@ -1,8 +1,6 @@
 # -*- coding: utf-8 -*-
 NOT = dict(
-    excerpt=('Guide to AI and Data Courses, Chapter 17 lecture notes: the question, history and core concepts of Image '
-             'Processing; convolution and spatial filters, histogram equalization, thresholding and Otsu\'s method; '
-             'worked examples, overlaps and differences with neighboring courses.'),
+    excerpt="Chapter 17 lecture notes, Image Processing: convolution and spatial filters, histogram equalization, thresholding and Otsu's method, with worked examples.",
     lead=('When we scan an old document, the page has turned grey, specks are scattered across it and the writing has '
           'faded. Our eyes can still read it, but to the computer the page is just a table of numbers. Image processing '
           'teaches how to turn that table into a better one: removing the specks, stretching the contrast and separating '
@@ -80,7 +78,7 @@ NOT = dict(
             'amplified. Noise is also a "difference", and sharpening amplifies it too. That is why noise is reduced first '
             'and sharpening applied afterwards; and sharpening cannot bring back detail that was never recorded.',
             ('hata', '<p>Forgetting the <span class="m">1/9</span> factor in the averaging kernel. On the patch above the '
-             'sum is 340, but an 8-bit image can store at most 255, so the value overflows and the picture turns white. '
+             'sum is 340, but an 8-bit image can store at most 255, so the value is clipped to 255 and this area turns white. '
              'Kernels whose weights add up to 1 preserve brightness; derivative kernels such as Sobel add up to 0 and can '
              'give negative results, which must be rescaled for display. At the border of the image the kernel sticks out '
              'past the edge, so a rule is needed, such as replicating the border pixels or padding with zeros.</p>'),

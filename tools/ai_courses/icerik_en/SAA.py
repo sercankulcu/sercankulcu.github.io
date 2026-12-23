@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 ICERIK = dict(
-    excerpt=('Guide to AI and Data Courses, Chapter 30 slides: Social Network Analysis — graphs, centrality, community '
-             'detection, small worlds, diffusion, history and neighboring courses.'),
+    excerpt='Chapter 30 slides, Social Network Analysis: graphs, centrality, community detection, small worlds, diffusion, history and neighboring courses.',
     gundem=['Networks and graphs', 'Centrality', 'Community detection', 'Network models', 'Diffusion', 'Neighboring courses'],
     tanim=('Social network analysis studies the <b>graph</b> formed by treating people as nodes and relationships as edges. '
            'The question is not the traits of individuals but the structure of their ties: who is central, which groups '

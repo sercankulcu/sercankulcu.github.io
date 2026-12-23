@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 ICERIK = dict(
-    excerpt=('Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 5: Derin Öğrenme dersinin tanıtımı; temsil öğrenme, evrişimli ve '
-             'yinelemeli ağlar, dönüştürücüler, eğitim teknikleri, kısa tarihçe, komşu dersler, örtüşme ve ayrışma noktaları.'),
+    excerpt='Bölüm 5 sunumu, Derin Öğrenme: temsil öğrenme, evrişimli ve yinelemeli ağlar, dönüştürücüler, eğitim teknikleri, tarihçe ve komşu dersler.',
     gundem=['Temsil öğrenme', 'Evrişimli ağlar', 'Yinelemeli ağlar', 'Dönüştürücüler', 'Eğitim teknikleri', 'Komşu dersler'],
     tanim=('Derin öğrenme, çok katmanlı sinir ağlarının ham veriden (piksel, ses, metin) işe yarar ara temsilleri '
            'katman katman kendisinin öğrenmesini inceler. Öznitelikleri elle tasarlamak yerine <b>temsil öğrenme</b> '

@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Hafta 51 — Kesmeler ve Gerçek Zamanlı Davranış"
 permalink: /files/c/Hafta_51_Kesmeler_ve_Gercek_Zaman.html
-excerpt: "Yoklamada (polling) işlemcinin bütün zamanı beklemekle geçer. Kesmede (interrupt) ise iş tersine işler: kodunuzu donanım çağırır. Bu da 41. haftadaki eşzamanlılık sorunlarını en ağır biçimiyle geri getirir, çünkü bir ISR herhangi bir komutun arasına girebilir ve alınabilecek bir mutex yoktur."
+excerpt: "C ile Programlama dersi Hafta 51 ders notu: kesmede işlemcinin yaptıkları, vektör tablosu, öncelik ve gecikme, ISR ile veri paylaşımı, kritik bölgeler."
 lang: tr
 hreflang:
   tr: /files/c/Hafta_51_Kesmeler_ve_Gercek_Zaman.html
@@ -124,7 +124,7 @@ NVIC_ISER0  = (1u &lt;&lt; 5);       /* enable it */</code></pre>
   <input type="radio" name="w51lat" id="w51lat-4">
   <div class="c-wk-step-tabs"><b>Adım</b><label for="w51lat-1">1</label><label for="w51lat-2">2</label><label for="w51lat-3">3</label><label for="w51lat-4">4</label></div>
   <div class="c-wk-step-panes">
-    <figure><svg viewBox="0 0 660 176" role="img" aria-label="donanım olayı gelir ve geçerli komut bitmelidir" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w51lat1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><line x1="60" y1="60" x2="60" y2="122" stroke="currentColor" stroke-width="1.5" opacity=".5"/><text x="60" y="52" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".8" font-weight="700">olay</text><rect x="60" y="76" width="90" height="30" rx="5" fill="currentColor" fill-opacity=".07" stroke="currentColor" stroke-width="1.5"/><text x="105" y="95" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">komutu bitir<tspan></tspan></text><text x="105" y="122" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">1&ndash;30 çevrim</text></svg><figcaption>Olay gelir. İşlemci yürüttüğü komutu yarıda kesemez, bu yüzden ilk maliyet o komutu bitirmektir. Bu süre çoğu komut için kısadır, ama bir bölme ya da çok yazmaçlı bir taşıma komutu için uzundur.</figcaption></figure>
+    <figure><svg viewBox="0 0 660 176" role="img" aria-label="donanım olayı gelir ve geçerli komut bitmelidir" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w51lat1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><line x1="60" y1="60" x2="60" y2="122" stroke="currentColor" stroke-width="1.5" opacity=".5"/><text x="60" y="52" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".8" font-weight="700">olay</text><rect x="60" y="76" width="90" height="30" rx="5" fill="currentColor" fill-opacity=".07" stroke="currentColor" stroke-width="1.5"/><text x="105" y="95" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">komutu bitir<tspan></tspan></text><text x="105" y="122" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">1&ndash;30 çevrim</text></svg><figcaption>Olay gelir. İlk maliyet yürütülmekte olan komuttur; bu genellikle birkaç çevrimdir. Cortex-M3 en uzun komutları beklemez: bölmeyi ya da çok yazmaçlı taşımayı keser, sonra baştan başlatır ya da kaldığı yerden sürdürür.</figcaption></figure>
     <figure><svg viewBox="0 0 660 176" role="img" aria-label="işlemci yazmaçları yığına koyar ve vektörü getirir" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w51lat2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><line x1="60" y1="60" x2="60" y2="122" stroke="currentColor" stroke-width="1.5" opacity=".5"/><text x="60" y="52" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".8" font-weight="700">olay</text><rect x="60" y="76" width="90" height="30" rx="5" fill="currentColor" fill-opacity=".07" stroke="currentColor" stroke-width="1.5"/><text x="105" y="95" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">komutu bitir<tspan></tspan></text><text x="105" y="122" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">1&ndash;30 çevrim</text><rect x="150" y="76" width="180" height="30" rx="5" fill="currentColor" fill-opacity=".07" stroke="currentColor" stroke-width="1.5"/><text x="240" y="95" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">donanım girişi</text><text x="240" y="122" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">~12 çevrim</text></svg><figcaption>Ardından donanım girişi gelir: ABI'ye göre kaydedilmesi gereken yazmaçlar yığına konur, vektör getirilir ve işleyiciye atlanır. Bu süre sabittir, yazılımla değiştirilemez.</figcaption></figure>
     <figure><svg viewBox="0 0 660 176" role="img" aria-label="daha yüksek öncelikli bir işleyici önce çalışabilir" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w51lat3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><line x1="60" y1="60" x2="60" y2="122" stroke="currentColor" stroke-width="1.5" opacity=".5"/><text x="60" y="52" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".8" font-weight="700">olay</text><rect x="60" y="76" width="90" height="30" rx="5" fill="currentColor" fill-opacity=".07" stroke="currentColor" stroke-width="1.5"/><text x="105" y="95" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">komutu bitir<tspan></tspan></text><text x="105" y="122" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">1&ndash;30 çevrim</text><rect x="150" y="76" width="180" height="30" rx="5" fill="currentColor" fill-opacity=".07" stroke="currentColor" stroke-width="1.5"/><text x="240" y="95" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">donanım girişi</text><text x="240" y="122" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">~12 çevrim</text><rect x="330" y="76" width="140" height="30" rx="5" fill="currentColor" fill-opacity=".07" stroke="currentColor" stroke-width="1.5"/><text x="400" y="95" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">yüksek öncelikli ISR</text><text x="400" y="122" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">biri etkinse</text></svg><figcaption>Daha yüksek öncelikli bir kesme etkinse sizinki onun bitmesini bekler. Cortex-M'de küçük sayı <em>yüksek</em> öncelik anlamına gelir; çoğu kişi ilk başta bunun tersini bekler.</figcaption></figure>
     <figure><svg viewBox="0 0 660 176" role="img" aria-label="gecikme, işleyiciniz başlamadan önceki üç parçanın toplamıdır" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w51lat4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><line x1="60" y1="60" x2="60" y2="122" stroke="currentColor" stroke-width="1.5" opacity=".5"/><text x="60" y="52" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".8" font-weight="700">olay</text><rect x="60" y="76" width="90" height="30" rx="5" fill="currentColor" fill-opacity=".07" stroke="currentColor" stroke-width="1.5"/><text x="105" y="95" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">komutu bitir<tspan></tspan></text><text x="105" y="122" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">1&ndash;30 çevrim</text><rect x="150" y="76" width="180" height="30" rx="5" fill="currentColor" fill-opacity=".07" stroke="currentColor" stroke-width="1.5"/><text x="240" y="95" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">donanım girişi</text><text x="240" y="122" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">~12 çevrim</text><rect x="330" y="76" width="140" height="30" rx="5" fill="currentColor" fill-opacity=".07" stroke="currentColor" stroke-width="1.5"/><text x="400" y="95" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">yüksek öncelikli ISR</text><text x="400" y="122" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">biri etkinse</text><line x1="470" y1="60" x2="470" y2="122" stroke="currentColor" stroke-width="1.5" opacity=".5"/><text x="520" y="95" fill="currentColor" font-size="12" text-anchor="start" font-family="inherit" font-weight="700">işleyiciniz</text><line x1="60" y1="146" x2="470" y2="146" stroke="currentColor" stroke-width="1.5" opacity=".6"/><line x1="60" y1="142" x2="60" y2="150" stroke="currentColor" stroke-width="1.5" opacity=".6"/><line x1="470" y1="142" x2="470" y2="150" stroke="currentColor" stroke-width="1.5" opacity=".6"/><text x="265" y="164" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".8">gecikme &mdash; toplamdır, tek bir parça değil</text></svg><figcaption>İşleyicinizin ilk komutu ancak şimdi çalışır. Gecikme, olaydan bu ana kadar geçen sürenin tamamıdır. Uzun bir işleyici yalnızca kendini yavaşlatmaz; başka bir kesmenin gecikmesine de üçüncü bileşen olarak eklenir.</figcaption></figure>
@@ -135,7 +135,7 @@ NVIC_ISER0  = (1u &lt;&lt; 5);       /* enable it */</code></pre>
     <thead><tr><th>Katkı</th><th>Tipik</th><th>Neyin denetiminde</th></tr></thead>
     <tbody>
       <tr><td>Donanım girişi (yığına koyma, vektörü getirme)</td><td>Cortex-M'de ~12 çevrim</td><td>Sabit</td></tr>
-      <tr><td>Geçerli komutu bitirme</td><td>1–30 çevrim</td><td>Kritik kodda uzun komutlardan kaçının</td></tr>
+      <tr><td>Geçerli komutu bitirme</td><td>birkaç çevrim</td><td>Çekirdek belirler</td></tr>
       <tr><td>Daha yüksek ya da eşit öncelikli bir ISR'nin bitmesini bekleme</td><td><strong>sınırsız</strong></td><td>Siz: işleyicileri kısa tutun</td></tr>
       <tr><td>Bir kritik bölgeyi bekleme</td><td><strong>sınırsız</strong></td><td>Siz: bunları daha da kısa tutun</td></tr>
     </tbody>
@@ -335,6 +335,7 @@ void uart0_handler(void)
 {
     isr_entries++;
 
+    UART0-&gt;ICR = ICR_RXIC;    /* acknowledge first, then drain */
     while ((UART0-&gt;FR &amp; FR_RXFE) == 0) {          /* drain the FIFO */
         uint8_t byte = (uint8_t)(UART0-&gt;DR &amp; 0xFFu);
 
@@ -346,8 +347,6 @@ void uart0_handler(void)
             rx_head = next;                        /* publish after the data */
         }
     }
-
-    UART0-&gt;ICR = ICR_RXIC;    /* acknowledge, or we re-enter forever */
 }
 
 /* ---------- consumer side ---------- */
@@ -400,8 +399,7 @@ static void systick_init(uint32_t reload)
 
 static void uart_irq_init(void)
 {
-    UART0-&gt;IM  = IM_RXIM;       /* interrupt when a byte arrives */
-    UART0-&gt;ICR = 0x7FFu;        /* clear anything pending */
+    UART0-&gt;IM  = IM_RXIM;               /* interrupt when a byte arrives */
     NVIC_ISER0 = (1u &lt;&lt; UART0_IRQ);
 }
 
@@ -409,7 +407,7 @@ int main(void)
 {
     UART0-&gt;CTL = 0;
     UART0-&gt;IBRD = 10; UART0-&gt;FBRD = 54;
-    UART0-&gt;LCRH = (3u &lt;&lt; 5) | (1u &lt;&lt; 4);
+    UART0-&gt;LCRH = (3u &lt;&lt; 5);   /* 8 bits, FIFO off: one interrupt per byte */
     UART0-&gt;CTL = 1u | (1u &lt;&lt; 8) | (1u &lt;&lt; 9);
 
     puts_raw("\n=== interrupts ===\n");
@@ -444,7 +442,8 @@ int main(void)
             puts_raw("' at tick "); put_uint(tick_count); puts_raw("\n");
         }
 
-        if (tick_count % 5000 == 0 &amp;&amp; tick_count &gt; 0) {
+        uint32_t now = tick_count;          /* one read, two tests */
+        if (now % 5000 == 0 &amp;&amp; now &gt; 0) {
             puts_raw("  ... 5000 ticks, loop still running\n");
             while (tick_count % 5000 == 0) { }   /* print once */
         }
@@ -492,7 +491,7 @@ qemu-system-arm -M lm3s6965evb -nographic -kernel firmware.elf</code></pre>
 
   <h3>Onaylamayı unutmak</h3>
 
-  <p><code>UART0-&gt;ICR = ICR_RXIC;</code> satırını yoruma alıp programı yeniden çalıştırın. İlk bayt geldiği anda sistem donmuş gibi görünür. Çevre birimi isteği hâlâ etkin tuttuğu için işleyici döner dönmez yeniden girilir ve bu sonsuza dek sürer. Ana döngü bir daha çalışmaz.</p>
+  <p><code>uart0_handler</code> içinde yalnızca <code>isr_entries++;</code> satırını bırakıp programı yeniden çalıştırın. (Bu UART'ta yalnızca <code>ICR</code> satırını kaldırmak yetmez: baytı <code>DR</code>'den okumak da alma isteğini temizler.) İlk bayt geldiği anda sistem donmuş gibi görünür. Çevre birimi isteği hâlâ etkin tuttuğu için işleyici döner dönmez yeniden girilir ve bu sonsuza dek sürer. Ana döngü bir daha çalışmaz.</p>
 
   <p>En sık görülen kesme hatası budur. Belirtisi çökme olmadan takılmaktır ve bu belirti nedeni hakkında hiçbir ipucu vermez. GDB'de <code>isr_entries</code> üzerine bir izleme noktası (watchpoint) konursa sayacın saniyede milyonlarca kez arttığı görülür.</p>
 
@@ -521,10 +520,10 @@ exit_critical(s);</code></pre>
 
   <h3>Halka tamponu taşırın</h3>
 
-<pre><code>printf 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaq' \
+<pre><code>( head -c 2000 /dev/zero | tr '\0' a; sleep 1; printf q ) \
     | qemu-system-arm -M lm3s6965evb -nographic -kernel firmware.elf</code></pre>
 
-  <p><code>rx_dropped</code> sıfırdan farklı çıkar. Tampon 64 bayttır ve ana döngü baytları yavaş tükettiği için ISR bazı baytları atmak zorunda kaldı. Bayt atmak bilinçli bir tercihtir. Öteki seçenekler ISR içinde bloke olmak ya da sınırsız bir tampon kullanmaktır; ilki hiçbir zaman kabul edilemez, ikincisi ise olanaksızdır. Doğru tasarım, baytları atıp bunu bildirmektir; tamponun üzerine sessizce yazmak yanlıştır.</p>
+  <p><code>rx_dropped</code> sıfırdan farklı çıkar. <code>q</code> bir saniye sonra gönderilir; hemen gönderilse o da atılabilir ve program hiç bitmezdi. Tampon 64 bayttır ve ana döngü baytları yavaş tükettiği için ISR bazı baytları atmak zorunda kaldı. Bayt atmak bilinçli bir tercihtir. Öteki seçenekler ISR içinde bloke olmak ya da sınırsız bir tampon kullanmaktır; ilki hiçbir zaman kabul edilemez, ikincisi ise olanaksızdır. Doğru tasarım, baytları atıp bunu bildirmektir; tamponun üzerine sessizce yazmak yanlıştır.</p>
 </section>
 
 <section>

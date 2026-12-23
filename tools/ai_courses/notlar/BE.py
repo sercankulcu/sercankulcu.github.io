@@ -1,8 +1,6 @@
 # -*- coding: utf-8 -*-
 NOT = dict(
-    excerpt=('Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 28 ders notu: Bilgi Erişimi ve Öneri Sistemleri dersinin sorusu, '
-             'tarihçesi ve temel kavramları; ters dizin ve puanlama, sıralamayı değerlendirme, işbirlikçi süzme ve matris '
-             'ayrıştırma; çözümlü örnekler, komşu derslerle örtüşme ve ayrışma.'),
+    excerpt='Bölüm 28 ders notu, Bilgi Erişimi ve Öneri Sistemleri: ters dizin ve puanlama, sıralamayı değerlendirme, işbirlikçi süzme ve matris ayrıştırma, çözümlü örnekler.',
     lead=('Bir arama kutusuna iki sözcük yazdığımızda yanıt milisaniyeler içinde gelir; oysa arkada milyonlarca belge '
           'vardır ve hepsini tek tek okumak imkânsızdır. Bir video platformu ise biz hiçbir şey yazmadan bize bir sonraki '
           'videoyu önerir. İki sistem de sıralı bir liste üretir ve işin zor yanı listenin ilk birkaç satırını doğru '
@@ -41,8 +39,8 @@ NOT = dict(
             'sıralı bir listede, yani <em>gönderi listesinde</em> (postings list) tutulur. Sorgu geldiğinde yalnızca '
             'sorgu terimlerinin listelerine bakılır.',
             ('tanim', 'Boole sorgusu ve liste kesişimi', '<p>"A <em>ve</em> B" sorgusu için iki gönderi listesi aynı '
-             'anda taranır. İki göstericiden küçük olanı ilerletilir; numaralar eşitse belge sonuca eklenir. İki liste '
-             'uzunlukları toplamı kadar adımda taranır, belge sayısından bağımsızdır.</p>'),
+             'anda taranır. İki göstericiden küçük olanı ilerletilir; numaralar eşitse belge sonuca eklenir. Adım sayısı '
+             'en çok iki listenin uzunlukları toplamı kadardır; koleksiyonun bütünü taranmaz.</p>'),
             ('ornek', 'Dört belgelik bir dizin', '<p>Dört kısa belge var: '
              '<span class="m">D1</span> = "kedi süt içer, süt sever"; <span class="m">D2</span> = "köpek kemik yer"; '
              '<span class="m">D3</span> = "kedi köpek ile oynar"; <span class="m">D4</span> = "kedi süt ve balık sever". '
@@ -92,11 +90,11 @@ NOT = dict(
              '<span class="m">AP = (1 + 0,667 + 0,75) / 4 ≈ 0,604</span>. Bölen 3 değil 4\'tür: getirilemeyen ilgili belge '
              'puanı düşürür.</li>'
              '<li><strong>NDCG@5.</strong> Dereceli yargılar (3 çok ilgili, 0 ilgisiz) sırayla '
-             '<span class="m">3, 2, 3, 0, 1</span> olsun. '
-             '<span class="m">DCG = 3/1 + 2/1,585 + 3/2 + 0/2,322 + 1/2,585 ≈ 3 + 1,262 + 1,5 + 0 + 0,387 ≈ 6,15</span>. '
+             '<span class="m">3, 0, 2, 3, 0</span>, getirilemeyen ilgili belgenin derecesi 1 olsun. '
+             '<span class="m">DCG = 3/1 + 0/1,585 + 2/2 + 3/2,322 + 0/2,585 ≈ 3 + 0 + 1 + 1,292 + 0 ≈ 5,29</span>. '
              'Kusursuz sıra <span class="m">3, 3, 2, 1, 0</span>: '
              '<span class="m">3 + 1,893 + 1 + 0,431 + 0 ≈ 6,32</span>. '
-             '<span class="m">NDCG ≈ 6,15 / 6,32 ≈ 0,97</span>.</li></ol>'
+             '<span class="m">NDCG ≈ 5,29 / 6,32 ≈ 0,84</span>.</li></ol>'
              '<p>(Son adımdaki yargılar temsilidir; log tabanı 2 ve kazanç doğrudan derece alınmıştır. '
              'Bazı kaynaklar kazancı <span class="m">2<sup>g</sup> − 1</span> olarak yazar.)</p>'),
             'Tek sorguda ölçüt gürültülüdür. Bu yüzden değerler onlarca ya da yüzlerce sorgu üzerinden ortalanır: '
@@ -139,7 +137,7 @@ NOT = dict(
             'kare hatayı küçülterek öğrenilir. Netflix Prize\'da öne çıkan bu fikir, gradyan inişiyle '
             'makine öğrenmesi dersindekiyle aynı biçimde eğitilir.',
             ('ornek', 'Bir gradyan adımı', '<p>Kullanıcı vektörü <span class="m">p = (1; 0,5)</span>, ürün vektörü '
-             '<span class="m">q = (2; 1)</span>, gerçek puan <span class="m">r = 4</span>, öğrenme oranı '
+             '<span class="m">q = (2; 1)</span>, gerçek puan <span class="m">r = 4</span>, öğrenme hızı '
              '<span class="m">η = 0,1</span> (düzenlileştirme yok).</p>'
              '<ol class="nt-steps">'
              '<li><strong>Tahmin.</strong> <span class="m">r̂ = 1 · 2 + 0,5 · 1 = 2,5</span>; hata '

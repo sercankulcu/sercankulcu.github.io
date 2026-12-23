@@ -1,8 +1,6 @@
 # -*- coding: utf-8 -*-
 NOT = dict(
-    excerpt=('Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 17 ders notu: Görüntü İşleme dersinin sorusu, tarihçesi ve temel '
-             'kavramları; evrişim ve uzamsal süzgeçler, histogram eşitleme, eşikleme ve Otsu yöntemi; çözümlü örnekler, '
-             'komşu derslerle örtüşme ve ayrışma.'),
+    excerpt='Bölüm 17 ders notu, Görüntü İşleme: evrişim ve uzamsal süzgeçler, histogram eşitleme, eşikleme ve Otsu yöntemi, çözümlü örnekler.',
     lead=('Eski bir belgeyi tarayıp bilgisayara aktardığımızda sayfa grileşmiş, üzerinde lekeler kalmış ve yazı '
           'silikleşmiştir. Gözümüz yazıyı yine de okur, ama bilgisayar için sayfa yalnızca bir sayı tablosudur. Görüntü '
           'işleme, bu tabloyu başka bir tabloya çevirerek lekeleri silmeyi, karşıtlığı açmayı ve yazıyı zeminden '
@@ -76,7 +74,7 @@ NOT = dict(
             'büyütülür. Gürültü de bir "fark" olduğundan keskinleştirme onu da büyütür. Bu yüzden önce gürültü azaltılır, '
             'sonra keskinleştirilir; keskinleştirme kaydedilmemiş ayrıntıyı geri getirmez.',
             ('hata', '<p>Ortalama çekirdeğinde <span class="m">1/9</span> çarpanını unutmak. Yukarıdaki yamada toplam 340 '
-             'çıkar; 8 bitlik bir görüntüde en çok 255 saklanabileceği için değer taşar ve görüntü bembeyaz olur. Çekirdek '
+             'çıkar; 8 bitlik bir görüntüde en çok 255 saklanabileceği için değer 255\'te kırpılır ve bu bölge bembeyaz olur. Çekirdek '
              'ağırlıklarının toplamı 1 ise parlaklık korunur; Sobel gibi türev çekirdeklerinde toplam 0\'dır ve sonuç '
              'negatif de olabilir, görüntüleme için ölçeklenir. Görüntünün kenarındaki piksellerde çekirdek dışarı taşar; '
              'bunun için kenarı çoğaltmak ya da sıfırla doldurmak gibi bir kural seçilmelidir.</p>'),
@@ -104,7 +102,7 @@ NOT = dict(
              'düzey 7: <span class="m">5 + 1 = 6</span>; düzey 1 boş. Ortalama düzey '
              '<span class="m">193/64 ≈ 3,02</span>.</li></ol>'
              '<p>Piksellerin çoğu artık üst düzeylere dağılmıştır; ideal eşit dağılımda her düzeyde 8 piksel olurdu ve '
-             'sonuç buna yaklaşmıştır. Dönüşüm hep artandır: koyu bir piksel hiçbir zaman daha parlak bir pikselin '
+             'sonuç buna yaklaşmıştır. Dönüşüm hiç azalmaz: koyu bir piksel hiçbir zaman daha parlak bir pikselin '
              'önüne geçmez.</p>'),
             ('hata', '<p>Eşitlemenin bilgi eklediğini sanmak. Yukarıdaki örnekte 6. ve 7. düzeyler aynı değere (7) '
              'eşlendi; iki düzey birleşti ve bu geri alınamaz. Düzey 1 ise artık hiç kullanılmıyor. Eşitleme var olan '

@@ -153,7 +153,7 @@ close(fd);</pre>
                 <tr><td>Buffered</td><td>Unbuffered: every call is a system call</td></tr>
                 <tr><td>Portable to any C implementation</td><td>POSIX only</td></tr>
                 <tr><td>Formatted I/O</td><td>Bytes only</td></tr>
-                <tr><td>Does not survive <code>exec</code></td><td>Inherited across <code>fork</code> and <code>exec</code></td></tr>
+                <tr><td>Does not survive <code>exec</code></td><td>Inherited across <code>fork</code>, and across <code>exec</code> unless <code>FD_CLOEXEC</code> is set</td></tr>
               </tbody>
             </table>
           </div>
@@ -184,7 +184,7 @@ close(fd);</pre>
 }</pre>
             <ul class="ds-deck__small c39-gap c39-cols">
               <li><code>read</code> and <code>write</code> may transfer <strong>less</strong> than you asked.</li>
-              <li>A short read is normal at end of file, on a pipe, or on a socket; a short write is normal when a pipe is full.</li>
+              <li>A short read is normal at end of file, on a pipe, or on a socket; a short write can happen on a non-blocking pipe, or when a signal interrupts the call.</li>
               <li>Code that assumes the full count <strong>silently loses data</strong>.</li>
               <li>Loop until the total is satisfied or an error occurs.</li>
               <li><code>EINTR</code> (interrupted by a signal) is not a failure: retry.</li>
@@ -211,7 +211,7 @@ pid_t pid = fork();
 }</pre>
             <ul class="ds-deck__small">
               <li><code>fork</code> <strong>duplicates</strong> the calling process. Both continue from the same point with the same memory contents, the same open descriptors, and the same variable values.</li>
-              <li>The only way to tell them apart is the <strong>return value</strong>: 0 in the child, the child's process id (pid) in the parent, negative on failure.</li>
+              <li>The program tells them apart by the <strong>return value</strong>: 0 in the child, the child's process id (pid) in the parent, negative on failure.</li>
               <li>Memory is copied <strong>lazily</strong>: pages are shared until one process writes. So <code>fork</code> is cheap.</li>
             </ul>
           </div>
@@ -347,9 +347,9 @@ sigaction(SIGINT, &amp;sa, NULL);</pre>
             <ul class="ds-deck__small c39-gap c39-cols">
               <li>Use <code>sigaction</code>, not <code>signal</code>: the older interface behaves differently from system to system.</li>
               <li><code>sa_mask</code>: signals blocked while the handler runs.</li>
-              <li><code>SA_RESTART</code>: system calls interrupted by the signal are restarted.</li>
+              <li><code>SA_RESTART</code>: most system calls interrupted by the signal are restarted; <code>nanosleep</code>, <code>poll</code>, and <code>select</code> are not.</li>
               <li><code>volatile</code>: the loop really re-reads the flag (week 38's first legitimate use).</li>
-              <li><code>sig_atomic_t</code>: the only type guaranteed to be read and written atomically with respect to a signal.</li>
+              <li><code>sig_atomic_t</code>: an integer type guaranteed to be read and written atomically with respect to a signal.</li>
             </ul>
           </div>
         </section>
@@ -360,7 +360,7 @@ sigaction(SIGINT, &amp;sa, NULL);</pre>
           <ul>
             <li>A handler can interrupt the program <strong>anywhere</strong>, even while <code>malloc</code> is updating its data structures. Calling <code>malloc</code> from the handler then corrupts the heap.</li>
             <li>The same applies to <code>printf</code>, which has its own locks and buffers.</li>
-            <li>Only functions the standard lists as <strong>async-signal-safe</strong> may be called: <code>write</code>, <code>_exit</code>, <code>signal</code>, <code>kill</code>, and a few dozen others. <code>printf</code>, <code>malloc</code>, and <code>free</code> are not among them.</li>
+            <li>Only functions POSIX lists as <strong>async-signal-safe</strong> may be called: <code>write</code>, <code>_exit</code>, <code>signal</code>, <code>kill</code>, and well over a hundred others. <code>printf</code>, <code>malloc</code>, and <code>free</code> are not among them.</li>
           </ul>
           <p class="c39-lbl c39-gap">The practical discipline: set a flag and return</p>
 <pre><span class="kw">static</span> <span class="kw">volatile</span> sig_atomic_t should_stop = 0;
@@ -597,7 +597,7 @@ waitpid(second, &amp;s2, 0);</pre>
 minishell.c:139:5: <span class="c39-e">error</span>: call to undeclared function 'sigemptyset'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]
 minishell.c:140:19: <span class="c39-e">error</span>: use of undeclared identifier 'SA_RESTART'
 minishell.c:141:9: <span class="c39-e">error</span>: call to undeclared function 'sigaction'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]
-minishell.c:196:9: <span class="c39-e">error</span>: call to undeclared function 'nanosleep'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]
+minishell.c:206:9: <span class="c39-e">error</span>: call to undeclared function 'nanosleep'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]
 5 errors generated.</pre>
           <ul class="ds-deck__small c39-gap">
             <li><code>-std=c17</code> asks for strict standard C, and the headers <strong>hide</strong> the POSIX declarations. <code>struct sigaction</code> stays an incomplete type.</li>
@@ -679,7 +679,7 @@ waitpid(second, &amp;s2, 0);</pre>
             <summary>Show answers</summary>
             <ol>
               <li><code>write</code>, <code>_exit</code>, and <code>kill</code> are async-signal-safe. <code>printf</code>, <code>malloc</code>, and <code>free</code> are not: the handler may have interrupted them while their internal state was inconsistent.</li>
-              <li><code>volatile</code>: the loop re-reads the flag from memory on every pass. <code>sig_atomic_t</code>: the only type guaranteed to be read and written atomically with respect to a signal.</li>
+              <li><code>volatile</code>: the loop re-reads the flag from memory on every pass. <code>sig_atomic_t</code>: an integer type guaranteed to be read and written atomically with respect to a signal.</li>
               <li>The child carries a copy of the parent's buffered output and <code>atexit</code> handlers; <code>exit</code> would flush and run them a second time. <code>_exit</code> terminates immediately.</li>
               <li>A child that has exited but whose status has not been collected. Call <code>waitpid</code> for each child, reap in a <code>SIGCHLD</code> handler, or set <code>SIGCHLD</code> to <code>SIG_IGN</code>.</li>
             </ol>

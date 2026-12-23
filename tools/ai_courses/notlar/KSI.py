@@ -1,8 +1,6 @@
 # -*- coding: utf-8 -*-
 NOT = dict(
-    excerpt=('Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 19 ders notu: Konuşma Tanıma ve Ses İşleme dersinin sorusu ve temel '
-             'kavramları; örnekleme, çerçeveleme ve spektrum, mel ölçeği ve MFCC, akustik ve dil modelinin birleşimi, '
-             'sözcük hata oranı; çözümlü örnekler, komşu derslerle örtüşme ve ayrışma.'),
+    excerpt='Bölüm 19 ders notu, Konuşma Tanıma ve Ses İşleme: örnekleme, çerçeveleme ve spektrum, mel ölçeği ve MFCC, akustik ve dil modelinin birleşimi, sözcük hata oranı.',
     lead=('Telefonumuza "yarın hava nasıl" dediğimizde saniyeler içinde doğru cümle ekranda belirir. Oysa mikrofonun '
           've bilgisayarın eline geçen şey yalnızca saniyede on altı bin sayıdan oluşan bir dizidir; sözcük, hece ya da '
           'sessizlik sınırı yoktur. Konuşma tanıma bu sayı dizisinden metne giden yolun dersidir: sesi sayıya çevirmek, '
@@ -42,8 +40,8 @@ NOT = dict(
             'ölçer; saniyedeki ölçüm sayısı <em>örnekleme hızıdır</em>. Konuşma tanımada en yaygın değer 16 kHz, telefon '
             'hattında 8 kHz\'tir. Ölçülen sayı dizisinde, örnekleme hızının yarısından yüksek frekans temsil edilemez.',
             ('tanim', 'Nyquist sınırı', 'Örnekleme hızı <span class="m">f<sub>s</sub></span> ise dizide ayırt edilebilen '
-             'en yüksek frekans <span class="m">f<sub>s</sub> / 2</span> kadardır. Daha yüksek bir frekans, '
-             '<span class="m">f<sub>s</sub></span> ile farkı kadar düşük bir frekansmış gibi görünür (örtüşme, '
+             'en yüksek frekans <span class="m">f<sub>s</sub> / 2</span> kadardır. <span class="m">f<sub>s</sub> / 2</span> ile '
+             '<span class="m">f<sub>s</sub></span> arasındaki bir frekans, <span class="m">f<sub>s</sub></span> ile farkı kadar düşük bir frekansmış gibi görünür (örtüşme, '
              'aliasing).'),
             'Konuşmanın özellikleri (hangi ses birimi söyleniyor) yaklaşık 25 milisaniyelik bir pencerede sabit sayılabilir. '
             'Bu yüzden sinyal kısa, üst üste binen <em>çerçevelere</em> bölünür (örneğin 25 ms uzunlukta, 10 ms kaydırmalı) '
@@ -122,7 +120,7 @@ NOT = dict(
              'süzgeç vardır ve ilk 13 katsayı tutulur.</p>'),
             ('hata', '<p>MFCC\'nin her koşulda en iyi öznitelik olduğunu sanmak. MFCC, perde (ses yüksekliği) '
              'bilgisini bilerek atar; ses birimini ayırt etmeye odaklanır. Bu yüzden müzik notası tanımada ya da '
-             'duygu tanımada başka öznitelikler gerekir. Derin akustik modeller ise çoğu zaman doğrudan log-mel '
+             'duygu tanımada ek öznitelikler gerekir. Derin akustik modeller ise çoğu zaman doğrudan log-mel '
              'spektrogramı alır; DCT adımı atlanır.</p>'),
         ]),
         dict(baslik='Akustik model, dil modeli ve sözcük hata oranı', govde=[

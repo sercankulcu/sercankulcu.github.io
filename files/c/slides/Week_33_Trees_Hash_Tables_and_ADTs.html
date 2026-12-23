@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Week 33: Trees, Hash Tables, and Abstract Data Types"
 permalink: /files/c/slides/Week_33_Trees_Hash_Tables_and_ADTs.html
-excerpt: "Programming with C, Week 33 slides: binary search trees and recursive traversal, hash tables with chaining and rehashing, big-O and its limits, and one map interface behind an opaque handle."
+excerpt: "Programming with C, Week 33 slides: binary search trees and recursive traversal, hash tables with chaining and rehashing, big-O and its limits."
 lang: en
 hreflang:
   tr: /files/c/sunumlar/Hafta_33_Agaclar_ve_Hash_Tablolari.html
@@ -124,7 +124,7 @@ course:
             </div>
             <div class="c33-fig"><svg class="ds-svg c33-tree" viewBox="115.6 4 328.8 154" role="img" aria-label="Seven-node binary search tree: root 50; left 30 with children 20 and 40; right 70 with children 60 and 80"><path class="line" d="M280 44 L186.4 62"/><path class="line" d="M280 44 L373.6 62"/><path class="line" d="M186.4 98 L139.6 116"/><path class="line" d="M186.4 98 L233.2 116"/><path class="line" d="M373.6 98 L326.8 116"/><path class="line" d="M373.6 98 L420.4 116"/><circle class="box" cx="280" cy="26" r="18"/><text class="txt" x="280" y="31" text-anchor="middle">50</text><circle class="box" cx="186.4" cy="80" r="18"/><text class="txt" x="186.4" y="85" text-anchor="middle">30</text><circle class="box" cx="373.6" cy="80" r="18"/><text class="txt" x="373.6" y="85" text-anchor="middle">70</text><circle class="box" cx="139.6" cy="134" r="18"/><text class="txt" x="139.6" y="139" text-anchor="middle">20</text><circle class="box" cx="233.2" cy="134" r="18"/><text class="txt" x="233.2" y="139" text-anchor="middle">40</text><circle class="box" cx="326.8" cy="134" r="18"/><text class="txt" x="326.8" y="139" text-anchor="middle">60</text><circle class="box" cx="420.4" cy="134" r="18"/><text class="txt" x="420.4" y="139" text-anchor="middle">80</text></svg></div>
           </div>
-          <div class="ds-deck__callout">The invariant is the whole structure. Keeping it true turns lookup into a sequence of comparisons, each of which <b>halves</b> the remaining candidates.</div>
+          <div class="ds-deck__callout">The invariant is the whole structure. Keeping it true turns lookup into a sequence of comparisons, each of which <b>halves</b> the remaining candidates when the tree is balanced.</div>
         </section>
 
         <section class="ds-deck__slide" data-title="Searching for 40" data-section="Binary Search Trees">
@@ -326,12 +326,12 @@ course:
 <pre><span class="cm">/* FNV-1a: short, well distributed, and good enough for a hash table. */</span>
 <span class="kw">static</span> size_t hash_string(<span class="kw">const char</span> *s)
 {
-    size_t h = 14695981039346656037u;       <span class="cm">/* offset basis */</span>
+    uint64_t h = 14695981039346656037u;    <span class="cm">/* offset basis; needs &lt;stdint.h&gt; */</span>
     <span class="kw">for</span> (; *s != '\0'; s++) {
         h ^= (<span class="kw">unsigned char</span>)*s;
-        h *= 1099511628211u;                <span class="cm">/* prime */</span>
+        h *= 1099511628211u;                  <span class="cm">/* prime */</span>
     }
-    <span class="kw">return</span> h;
+    <span class="kw">return</span> (size_t)h;
 }</pre>
           <div class="ds-deck__grid ds-deck__grid--2 c33-gap">
             <div class="ds-deck__card c33-c"><strong>What “good” means</strong>Spreads keys evenly and is cheap. It does not need to be cryptographic.</div>
@@ -579,7 +579,7 @@ size_t map_count(<span class="kw">const</span> Map *m);
               <tr><td>Forgetting to rehash after growth</td><td>Entries unreachable at their old index</td><td>Reinsert every entry.</td></tr>
               <tr><td>Storing the caller's key pointer</td><td>Dangles when the caller frees it</td><td>Copy the key; free it in destroy.</td></tr>
               <tr><td>Never resizing</td><td>Chains grow; O(1) becomes O(n)</td><td>Grow past a load factor of about 0.75.</td></tr>
-              <tr><td>A weak or predictable hash</td><td>Everything collides; denial of service</td><td>FNV-1a or better; randomize the seed.</td></tr>
+              <tr><td>A weak or predictable hash</td><td>Everything collides; denial of service</td><td>FNV-1a for trusted keys; for keys an attacker can choose, SipHash with a random secret key.</td></tr>
               <tr><td>Choosing O(1) for a ten-element set</td><td>Slower than a linear scan</td><td>Measure; constants dominate at small sizes.</td></tr>
             </tbody>
           </table>
@@ -662,7 +662,7 @@ size_t map_count(<span class="kw">const</span> Map *m);
             <summary>Show answers</summary>
             <ol>
               <li>A node holds the only pointers to its children. Freeing the parent first makes them unreachable, so the subtrees leak, and reading them afterwards is a use-after-free.</li>
-              <li>An entry's bucket is <code>hash(key) % bucket_count</code>; changing the count changes the result for nearly every key. Entries left in place would be unreachable at the index the lookup now computes.</li>
+              <li>An entry's bucket is <code>hash(key) % bucket_count</code>; changing the count changes the result for many keys (about half of them when the count doubles). Entries left in place would be unreachable at the index the lookup now computes.</li>
               <li>It assumes keys spread evenly. If they all hash to one bucket, by bad luck with a weak hash or deliberately by an attacker, every lookup walks one chain: O(n).</li>
               <li>The freedom to replace the tree with a hash table, add a cache, or change the growth policy without recompiling callers. The cost: every field access needs an accessor function.</li>
             </ol>
@@ -674,7 +674,7 @@ size_t map_count(<span class="kw">const</span> Map *m);
           <p class="ds-deck__kicker">Summary</p>
           <h2>Summary</h2>
           <ul>
-            <li>A BST keeps <strong>left &lt; node &lt; right</strong>; lookup halves the candidates at each step.</li>
+            <li>A BST keeps <strong>left &lt; node &lt; right</strong>; in a balanced tree lookup halves the candidates at each step.</li>
             <li><code>TreeNode **link</code> inserts without a special case for the empty tree.</li>
             <li>In-order gives sorted keys; <strong>post-order</strong> is the only safe order for freeing.</li>
             <li>A plain BST has no worst-case guarantee: sorted input makes it a list of height n.</li>

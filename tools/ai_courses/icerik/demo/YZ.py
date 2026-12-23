@@ -9,7 +9,7 @@ DEMO = {
   <div class="ai-ctl"><button type="button" data-a="bfs">Genişlik öncelikli (BFS)</button><button type="button" data-a="astar" class="is-on">A* araması</button></div>
   <div class="ai-ctl"><button type="button" data-r="1">Rafları sıfırla</button></div>
   <div class="ai-out"></div>
-  <div class="ai-out" style="font-size:13px">Mavi kareler aramanın incelediği durumlar, turuncu kareler bulunan yol. A*, hedefe kalan Manhattan uzaklığını <b>sezgisel</b> olarak kullanır; bu yüzden daha az kareye bakar.</div>
+  <div class="ai-out" style="font-size:13px">Mavi kareler aramanın incelediği durumlar, turuncu kareler bulunan yol. A*, hedefe kalan Manhattan uzaklığını <b>sezgisel</b> olarak kullanır; bu yüzden genellikle daha az kareye bakar.</div>
 </div>''',
     'js': r'''
   var W = 12, H = 8, S = 32, OX = 3, OY = 3;

@@ -63,7 +63,7 @@ course:
 <section>
   <h2><span class="c-wk-num">1</span>Why <code>malloc</code> is banned</h2>
 
-  <p>MISRA C, JPL's flight rules, and most automotive and medical standards forbid dynamic allocation after initialization. Four reasons, each a problem that week 19's desktop allocator gets away with and an embedded one does not.</p>
+  <p>MISRA C forbids dynamic allocation altogether; JPL's flight rules forbid it after initialization, and many automotive and medical projects follow the same rules. Four reasons, each a problem that week 19's desktop allocator gets away with and an embedded one does not.</p>
 
   <table>
     <thead><tr><th>Problem</th><th>On a desktop</th><th>On a microcontroller</th></tr></thead>
@@ -112,8 +112,9 @@ static size_t sensor_count = 0;</code></pre>
 
 <pre><code>typedef struct Block { struct Block *next; } Block;
 
-static uint8_t  pool_storage[POOL_BLOCKS * POOL_BLOCK_SIZE];
-static Block   *free_list = NULL;
+static _Alignas(max_align_t) uint8_t    /* used as Block: must be aligned */
+    pool_storage[POOL_BLOCKS * POOL_BLOCK_SIZE];
+static Block *free_list = NULL;
 
 void pool_init(void)
 {
@@ -186,7 +187,7 @@ static inline q16_t q16_div(q16_t a, q16_t b)
     <tbody>
       <tr><td>Multiply</td><td>~3 cycles</td><td>~100 cycles</td></tr>
       <tr><td>Code size</td><td>Nothing extra</td><td>2–6 KB of library</td></tr>
-      <tr><td>Timing</td><td>Constant</td><td>Varies with the operands</td></tr>
+      <tr><td>Timing</td><td>Constant, except division</td><td>Varies with the operands</td></tr>
       <tr><td>Range</td><td>Fixed; overflows silently</td><td>Enormous</td></tr>
       <tr><td>Precision</td><td>Uniform: 1/65536 everywhere</td><td>Relative: better near zero</td></tr>
     </tbody>
@@ -216,7 +217,7 @@ static inline q16_t q16_div(q16_t a, q16_t b)
     </tbody>
   </table>
 
-  <p>Trading flash for RAM and cycles is the characteristic embedded move: a 256-entry sine table costs 512 bytes of flash and turns a library call into an array index.</p>
+  <p>Trading flash for RAM and cycles is the characteristic embedded move: a 256-entry sine table with 16-bit values costs 512 bytes of flash and turns a library call into an array index.</p>
 
   <p>Measure rather than guess — week 52's map file and <code>nm --size-sort</code> will usually show one or two symbols dominating.</p>
 </section>
@@ -227,8 +228,10 @@ static inline q16_t q16_div(q16_t a, q16_t b)
   <h3>Low power</h3>
 
 <pre><code>for (;;) {
+    __asm__ volatile ("cpsid i");           /* no ISR between test and sleep */
+    if (!work_pending) { __asm__ volatile ("wfi"); }   /* a pending IRQ still wakes it */
+    __asm__ volatile ("cpsie i");           /* the ISR runs here */
     if (work_pending) { do_work(); }
-    else              { __asm__ volatile ("wfi"); }   /* wait for interrupt */
 }</code></pre>
 
   <p><code>wfi</code> halts the core until an interrupt arrives. On a battery device this is the difference between weeks and years — a busy-wait loop draws full current doing nothing. Week 51's interrupt-driven design is what makes it possible.</p>
@@ -336,8 +339,9 @@ static void put_q16(q16_t q)
 
 typedef struct Block { struct Block *next; } Block;
 
-static uint8_t pool_storage[POOL_BLOCKS * POOL_BLOCK_SIZE];
-static Block  *free_list;
+static _Alignas(max_align_t) uint8_t    /* used as Block: must be aligned */
+    pool_storage[POOL_BLOCKS * POOL_BLOCK_SIZE];
+static Block *free_list;
 static uint32_t pool_in_use;
 static uint32_t pool_peak;
 

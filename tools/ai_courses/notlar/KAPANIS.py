@@ -1,8 +1,6 @@
 # -*- coding: utf-8 -*-
 NOT = dict(
-    excerpt=('Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 40 ders notu: derslerin altı ölçütle karşılaştırılması, sık '
-             'karıştırılan çiftler, gerçek bir problemin hangi derse ait olduğunu bulma, altı yol haritası ve ilgi '
-             'alanına göre seçmeli ders seçimi.'),
+    excerpt='Bölüm 40 ders notu: derslerin altı ölçütle karşılaştırılması, sık karıştırılan çiftler, bir problemi doğru derse yerleştirme, altı yol haritası, ders seçimi.',
     lead=('Bir öğrenci "görüntülerle çalışmak istiyorum" dediğinde önünde Görüntü İşleme, Bilgisayarlı Görü, Tıbbi '
           'Görüntü İşleme, Uzaktan Algılama ve daha birçok ders durur; adlar birbirine benzer, konular iç içe geçer. '
           'Rehberin son bölümü bu yığını düzenlemek içindir. Dersleri hep aynı altı soruyla karşılaştırmayı, '
@@ -158,7 +156,7 @@ NOT = dict(
              '<li><strong>Sonuç.</strong> İkinci yol 6 ders yerine yalnızca 4 ek ders getirir. Yolların '
              'kesişmesi, ikinci yolu ucuza getirir.</li></ol>'),
             'Yollar bir zorunluluk değil, bir sıralama önerisidir: "bu hedef için hangi derse önce bakmalıyım" '
-            'sorusunu cevaplarlar. Başta gelen dersler ardından gelenlerin ön koşuludur.',
+            'sorusunu cevaplarlar. Başta gelen dersler ardından gelenleri kolaylaştırır; asıl ön koşullar her dersin kendi bölümündedir.',
         ]),
         dict(baslik='İlgi alanından seçmeli derse', govde=[
             'Rehber ayrıca dersleri sekiz ilgi alanına göre listeler: görüntü ve video, dil ve konuşma, veri ve iş '

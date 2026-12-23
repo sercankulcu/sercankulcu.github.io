@@ -1,8 +1,6 @@
 # -*- coding: utf-8 -*-
 NOT = dict(
-    excerpt=('Guide to AI and Data Courses, Chapter 36 lecture notes: the question, history and core concepts of Embedded '
-             'AI; memory and compute budgets, quantization, pruning and knowledge distillation; worked examples, overlaps '
-             'and differences with neighboring courses.'),
+    excerpt='Chapter 36 lecture notes, Embedded AI: memory and compute budgets, quantization, pruning and knowledge distillation, with worked examples.',
     lead=('A smartwatch must detect within a few milliseconds that its wearer has fallen, and it must do so without '
           'draining the battery. Sending the data to the cloud and waiting for a reply is neither fast enough nor cheap '
           'enough. Yet when we train models on a server, memory and energy barely cross our minds. Embedded AI is the '
@@ -70,10 +68,9 @@ NOT = dict(
              '(48 KB).</li></ol>'
              '<p>The parameter count dropped from 4608 to 656, yet the SRAM requirement stayed the same, because peak '
              'memory is determined by the size of the activations.</p>'),
-            'As a rule of thumb, as the number of output channels <span class="m">C<sub>out</sub></span> and the kernel '
-            'size <span class="m">k</span> grow, the ratio of operations approaches '
-            '<span class="m">1/C<sub>out</sub> + 1/k<sup>2</sup></span>, which for a 3 × 3 kernel means roughly an 8-9 '
-            'fold reduction. This is why efficient architectures are the standard choice on small devices.',
+            'In general, the ratio of separable to standard operations is '
+            '<span class="m">1/C<sub>out</sub> + 1/k<sup>2</sup></span> (1/32 + 1/9 ≈ 0.14 in the example); with many '
+            'output channels, a 3 × 3 kernel therefore gives roughly an 8-9 fold reduction. This is why efficient architectures are the standard choice on small devices.',
             ('hata', '<p>Assuming that a model with fewer parameters is proportionally faster. Depthwise convolution does '
              'little work per memory access, and on many kinds of hardware it speeds up less than the parameter count '
              'would suggest, so speed has to be measured on the target hardware. And as the example shows, peak SRAM use '
@@ -160,7 +157,7 @@ NOT = dict(
         'peak memory, latency and energy as well as accuracy.',
         'Training happens on a server and only inference runs on the device; the shrinking steps take place between the '
         'two.',
-        'With a 3 × 3 kernel, depthwise separable convolution cuts parameters and operations roughly seven- to eightfold, '
+        'With a 3 × 3 kernel, depthwise separable convolution cuts parameters and operations roughly seven- to ninefold, '
         'but peak SRAM use depends on the size of the activations.',
         '8-bit quantization reduces memory to a quarter. The rounding error is at most half the scale factor, and a '
         'single outlier can inflate the scale and with it the error.',

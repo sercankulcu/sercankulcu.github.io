@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Hafta 38: Tür Niteleyicileri, Satır İçi Fonksiyonlar ve Modern C"
 permalink: /files/c/sunumlar/Hafta_38_Tur_Niteleyicileri_ve_Modern_C.html
-excerpt: "C ile Programlama dersi Hafta 38 sunumu: volatile, restrict, register, static inline, bileşik sabit değerler, anonim birleşimler, VLA'lar, _Noreturn, setjmp ve longjmp."
+excerpt: "C ile Programlama dersi Hafta 38 sunumu: volatile, restrict, register, static inline, bileşik sabit değerler, anonim birleşimler, VLA'lar, _Noreturn."
 lang: tr
 hreflang:
   tr: /files/c/sunumlar/Hafta_38_Tur_Niteleyicileri_ve_Modern_C.html
@@ -139,7 +139,7 @@ course:
 
         <section class="ds-deck__slide" data-title="Üç Meşru Kullanım" data-section="volatile">
           <p class="ds-deck__kicker"><span lang="en">volatile</span></p>
-          <h2>Meşru Kullanım Üç Durumla Sınırlıdır</h2>
+          <h2>Üç Meşru Kullanım</h2>
           <table class="ds-deck__table c38-tbl">
             <thead><tr><th>Kullanım</th><th>Neden</th></tr></thead>
             <tbody>
@@ -169,7 +169,7 @@ course:
         <section class="ds-deck__slide" data-title="restrict: İki Sözleşme" data-section="restrict ve register">
           <p class="ds-deck__kicker"><span lang="en">restrict</span> ve <span lang="en">register</span></p>
           <h2><code>restrict</code>: Aynı Döngü, İki Sözleşme</h2>
-          <p class="ds-deck__small">36. hafta bu niteleyiciyi bir güvence olarak tanıtmıştı: bu kapsam içinde, bu işaretçi aracılığıyla erişilen nesneye başka hiçbir yoldan erişilmez.</p>
+          <p class="ds-deck__small">36. hafta bu niteleyiciyi bir güvence olarak tanıtmıştı: bu kapsam içinde, bu işaretçi aracılığıyla erişilen nesne değiştiriliyorsa ona başka hiçbir yoldan erişilmez.</p>
 <pre class="c38-code"><span class="kw">void</span> add_plain(<span class="kw">int</span> *dst, <span class="kw">const</span> <span class="kw">int</span> *a, <span class="kw">const</span> <span class="kw">int</span> *b, size_t n)
 {
     <span class="kw">for</span> (size_t i = 0; i &lt; n; i++) dst[i] = a[i] + b[i];
@@ -202,9 +202,9 @@ course:
           <h2>Denetlenmeyen Bir Güvence ve <code>register</code></h2>
           <div class="ds-deck__grid ds-deck__grid--2 ds-deck__grid--roomy">
             <div class="ds-deck__card"><span class="ds-deck__tag">restrict</span><strong>İhlali tanımsız davranıştır</strong>
-<pre class="c38-code">add_restrict(a, a, b, N);
+<pre class="c38-code">add_restrict(a + 1, a, b, N - 1);
 <span class="cm">/* dst and a are the same array */</span></pre>
-              <p class="ds-deck__small">Sessizce derlenir. Sonuç doğru olabilir ya da vektör genişliğine bağlı olarak yanlış olabilir. Hiçbir araç bunu bildirmez.</p>
+              <p class="ds-deck__small">Çoğunlukla sessizce derlenir. Sonuç doğru olabilir ya da vektör genişliğine bağlı olarak yanlış olabilir. GCC'nin <code>-Wrestrict</code> uyarısı (<code>-Wall</code> içinde) yalnızca basit durumları yakalar.</p>
               <p class="ds-deck__small"><code>memcpy</code> (örtüşmeye izin yok) ile <code>memmove</code> arasındaki ayrım da bu sözleşmeye dayanır.</p></div>
             <div class="ds-deck__card"><span class="ds-deck__tag">register</span><strong>Eniyileme aracı olarak eskimiştir</strong>
               <p class="ds-deck__small">Derleyiciler 1980'lerden beri yazmaçları programcılardan daha iyi ayırır.</p>
@@ -519,7 +519,7 @@ longjmp(recovery, 1);      <span class="cm">/* unwinds straight back */</span></
     printf("    level three, depth %d\n", depth);
     <span class="kw">if</span> (depth &gt; 2) {
         puts("    jumping back, skipping every frame between");
-        longjmp(recovery, depth);       <span class="cm">/* no cleanup runs */</span>
+        landed = depth; longjmp(recovery, depth);   <span class="cm">/* no cleanup runs */</span>
     }
 }
 <span class="kw">static</span> <span class="kw">void</span> level_two(<span class="kw">int</span> depth)
@@ -527,8 +527,8 @@ longjmp(recovery, 1);      <span class="cm">/* unwinds straight back */</span></
 <span class="kw">static</span> <span class="kw">void</span> level_one(<span class="kw">int</span> depth)
     { printf("  level one\n");   level_two(depth); }
 
-    <span class="kw">int</span> landed = setjmp(recovery);
-    <span class="kw">if</span> (landed == 0) {
+    <span class="kw">if</span> (setjmp(recovery) == 0) {
+        landed = 0;
         puts("  first pass, descending:");
         level_one(3);
         puts("  never reached");
@@ -540,7 +540,7 @@ longjmp(recovery, 1);      <span class="cm">/* unwinds straight back */</span></
             <div class="ds-trace__col">
               <div class="ds-trace__stack"></div><div class="ds-trace__out"></div>
               <div class="ds-deck__steps">
-                <div class="ds-deck__step" data-line="14" data-stack="main()" data-out=""><p class="ds-deck__stepnote"><code>setjmp</code> makine durumunu <code>recovery</code> içine kaydeder ve 0 döndürür: <code>landed = 0</code>.</p></div>
+                <div class="ds-deck__step" data-line="14" data-stack="main()" data-out=""><p class="ds-deck__stepnote"><code>setjmp</code> makine durumunu <code>recovery</code> içine kaydeder ve 0 döndürür.</p></div>
                 <div class="ds-deck__step" data-line="15,16" data-stack="main()" data-out="  first pass, descending:\n"><p class="ds-deck__stepnote">İlk geçiş: aşağı inilir.</p></div>
                 <div class="ds-deck__step" data-line="17,12" data-stack="main() | level_one(3)" data-out="  first pass, descending:\n  level one\n"><p class="ds-deck__stepnote"><code>level_one</code> yazdırır ve <code>level_two</code>'yu çağırır.</p></div>
                 <div class="ds-deck__step" data-line="10" data-stack="main() | level_one(3) | level_two(3)" data-out="  first pass, descending:\n  level one\n   level two\n"><p class="ds-deck__stepnote">Artık üç çerçeve derinlikteyiz.</p></div>
@@ -548,7 +548,7 @@ longjmp(recovery, 1);      <span class="cm">/* unwinds straight back */</span></
                 <div class="ds-deck__step" data-line="4,5" data-stack="main() | level_one(3) | level_two(3) | level_three(3)" data-out="  first pass, descending:\n  level one\n   level two\n    level three, depth 3\n    jumping back, skipping every frame between\n"><p class="ds-deck__stepnote"><code>3 &gt; 2</code>: sıçrama yapılmak üzere.</p></div>
                 <div class="ds-deck__step" data-line="6" data-stack="main() | level_one(3) | level_two(3) | level_three(3)" data-out="  first pass, descending:\n  level one\n   level two\n    level three, depth 3\n    jumping back, skipping every frame between\n"><p class="ds-deck__stepnote"><code>longjmp(recovery, 3)</code>, <code>setjmp</code>'in kaydettiği durumu geri yükler. Hiçbir fonksiyon olağan biçimde dönmez.</p></div>
                 <div class="ds-deck__step" data-line="14" data-stack="main()" data-out="  first pass, descending:\n  level one\n   level two\n    level three, depth 3\n    jumping back, skipping every frame between\n"><p class="ds-deck__stepnote"><code>setjmp</code> <b>ikinci</b> kez döner, bu kez 3 ile. Üç çerçeve bir anda yok olur; 18. satır hiç çalışmaz.</p></div>
-                <div class="ds-deck__step" data-line="15,19,20" data-stack="main()" data-out="  first pass, descending:\n  level one\n   level two\n    level three, depth 3\n    jumping back, skipping every frame between\n  back in main via longjmp with value 3\n"><p class="ds-deck__stepnote"><code>landed</code> 3 olduğu için <code>else</code> dalı çalışır.</p></div>
+                <div class="ds-deck__step" data-line="19,20" data-stack="main()" data-out="  first pass, descending:\n  level one\n   level two\n    level three, depth 3\n    jumping back, skipping every frame between\n  back in main via longjmp with value 3\n"><p class="ds-deck__stepnote"><code>landed</code> 3 olduğu için <code>else</code> dalı çalışır.</p></div>
                 <div class="ds-deck__step" data-line="21,22" data-stack="main()" data-out="  first pass, descending:\n  level one\n   level two\n    level three, depth 3\n    jumping back, skipping every frame between\n  back in main via longjmp with value 3\n  three frames were discarded and no cleanup ran\n  anything they allocated has leaked\n"><p class="ds-deck__stepnote">Üç çerçevenin açtığı ya da ayırdığı her şeye artık ulaşılamaz.</p></div>
               </div>
             </div>
@@ -748,7 +748,7 @@ wait_volatile:
             <li>Bileşik sabit değerler blok sonuna kadar yaşayan adsız nesneler oluşturur; anonim birleşimler bir üye adını ortadan kaldırır.</li>
             <li>VLA'lar isteğe bağlıdır ve başarısızlığı bildiremez; <code>malloc</code> kullanılır.</li>
             <li><code>_Noreturn</code> uyarıları iyileştirir; <code>setjmp</code>/<code>longjmp</code> temizlik yapmadan sıçrar.</li>
-            <li>Dilin anlatımı tamamlandı: tanıtılacak başka C söz dizimi kalmadı.</li>
+            <li>C17 dilinin anlatımı neredeyse tamamlandı; <code>_Atomic</code> ile <code>_Thread_local</code> 41. haftada ele alınır.</li>
           </ul>
         </section>
 

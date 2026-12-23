@@ -269,6 +269,7 @@
     bExp.title = tx("Makro açılımını göster ya da gizle", "Show or hide the macro expansion");
     codeHead.appendChild(codeTitle); codeHead.appendChild(bExp);
     var code = el("div", "m-lab__code");
+    code.tabIndex = 0;
     code.setAttribute("aria-label", tx("Program kodu", "Program code"));
     var src = el("textarea", "m-lab__src");
     src.spellcheck = false; src.hidden = true; src.setAttribute("aria-label", tx("Program kaynağı (düzenlenebilir)", "Program source (editable)"));

@@ -1,8 +1,6 @@
 # -*- coding: utf-8 -*-
 NOT = dict(
-    excerpt=('Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 10 ders notu: Evrimsel ve Metasezgisel Optimizasyon dersinin sorusu, '
-             'tarihçesi ve temel kavramları; genetik algoritma, benzetilmiş tavlama, çok amaçlı arama ve Pareto cephesi; '
-             'çözümlü örnekler, komşu derslerle örtüşme ve ayrışma.'),
+    excerpt='Bölüm 10 ders notu, Evrimsel ve Metasezgisel Optimizasyon: genetik algoritma, benzetilmiş tavlama, çok amaçlı arama ve Pareto cephesi, çözümlü örnekler.',
     lead=('Bir kargo firması 50 durağı en kısa turla dolaştırmak istiyor. Olası tur sayısı 49!/2, yani yaklaşık '
           '3 × 10<sup>62</sup>\'dir; hepsini denemek imkânsız, türev almak ise anlamsız. Yine de rastgele birkaç yüz '
           'tur üretip kısa olanları seçerek ve birleştirerek kısa sürede iyi bir tura ulaşabiliriz. Evrimsel ve '
@@ -65,8 +63,8 @@ NOT = dict(
              '(uygunluk 6).</li>'
              '<li><strong>Mutasyon.</strong> Birinci çocuğun 4. biti çevrilir: <span class="m">01100111 → 01110111</span>, '
              'uygunluk 6.</li></ol>'
-             '<p>Çocukların uygunluğu 6 ve 6; ebeveynlerin 5 ve 6 idi, popülasyon ortalaması 4,25. Çaprazlama iki '
-             'ebeveynin iyi parçalarını bir araya getirdi; mutasyon ise popülasyonda eksik kalan bir biti geri '
+             '<p>Çocukların uygunluğu 6 ve 6; ebeveynlerin 5 ve 6 idi, popülasyon ortalaması 4,25. Çaprazlama '
+             'burada birleri yalnızca yeniden dağıttı (5 ve 6); artış mutasyondan geldi. Mutasyon, popülasyonda eksik kalan bir biti de geri '
              'kazandırabilir. Birkaç nesil sonra popülasyon hep birlere yaklaşır.</p>'),
             'Gerçek problemlerde gösterim işin kalbidir. Gezgin satıcıda çözüm bir <em>permütasyondur</em>; tek noktalı '
             'çaprazlama durakları tekrarlatır, bu yüzden sıra koruyan özel işleçler gerekir. Sürekli problemlerde çözüm '
@@ -116,8 +114,8 @@ NOT = dict(
              'olsaydı reddedilirdi.</li>'
              '<li><strong>Soğutma.</strong> <span class="m">T<sub>0</sub> = 10</span>, <span class="m">α = 0,9</span> '
              'ise 10 adım sonra <span class="m">T = 10 × 0,9<sup>10</sup> ≈ 3,49</span>.</li></ol>'
-             '<p>Başlangıçta sıcaklık yüksek tutulduğundan yokuşlar sık aşılır; sıcaklık düştükçe arama bulunan en iyi '
-             'çukura kilitlenir. Aynı Δ için kabul olasılığı sıcaklıkla 0,607\'den 0,0067\'ye düşer.</p>'),
+             '<p>Başlangıçta sıcaklık yüksek tutulduğundan yokuşlar sık aşılır; sıcaklık düştükçe arama içinde '
+             'bulunduğu çukura yerleşir. Aynı Δ için kabul olasılığı sıcaklıkla 0,607\'den 0,0067\'ye düşer.</p>'),
             ('hata', '<p>Sıcaklığı çok hızlı düşürmek ya da çok düşük başlatmak. Arama daha ilk yokuşu aşamadan tepe '
              'tırmanmaya dönüşür ve ilk bulduğu çukurda kalır. Çizelge, problemin tipik Δ değerlerine göre ayarlanır: '
              'başlangıçta kötüleşen adımların büyük bölümü (örneğin yüzde 80\'i) kabul edilmeli, bitişte ise çok az '

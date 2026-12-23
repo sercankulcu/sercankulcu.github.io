@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Hafta 45 — C Kütüphanelerini Paketlemek ve Dağıtmak"
 permalink: /files/c/Hafta_45_Kutuphane_Paketleme.html
-excerpt: "Yalnızca sizin derleyebildiğiniz bir kütüphane, kaynak dosyalarla dolu bir dizinden ibarettir. Onu kurulabilir hâle getirmek ve sürümden sürüme, kendisine karşı önceden derlenmiş programları bozmadan kurulabilir tutmak ayrı bir mühendislik sorunudur. Zorluğun büyük bölümü ABI uyumluluğundan gelir."
+excerpt: "C ile Programlama dersi Hafta 45 ders notu: genel başlık, API ve ABI uyumluluğu, soname ve sembol görünürlüğü, kurulum düzeni ve pkg-config."
 lang: tr
 hreflang:
   tr: /files/c/Hafta_45_Kutuphane_Paketleme.html
@@ -242,7 +242,7 @@ URL: https://example.org/intarray
 Libs: -L${libdir} -lintarray
 Cflags: -I${includedir}</code></pre>
 
-  <p>Bu dosya kuruluysa kütüphaneyi kullanan kişinin hiçbir yolu elle yazması gerekmez:</p>
+  <p>Kaynak ağacında bu dosyanın adı <code>intarray.pc.in</code>'dir ve kurulu dosyadaki somut değerlerin yerinde <code>@prefix@</code>, <code>@libdir@</code>, <code>@includedir@</code> ve <code>@VERSION@</code> bulunur; bunları aşağıdaki Makefile doldurur. Dosya kuruluysa kütüphaneyi kullanan kişinin hiçbir yolu elle yazması gerekmez:</p>
 
 <pre><code>gcc app.c $(pkg-config --cflags --libs intarray) -o app
 pkg-config --modversion intarray
@@ -369,7 +369,7 @@ make check</code></pre>
 
   <h3>Bir hazırlık köküne kurun</h3>
 
-<pre><code>make install DESTDIR=/tmp/stage prefix=/usr
+<pre><code>make clean &amp;&amp; make install DESTDIR=/tmp/stage prefix=/usr
 find /tmp/stage -type f -o -type l | sort</code></pre>
 
 <pre><code>/tmp/stage/usr/include/intarray.h
@@ -383,7 +383,8 @@ find /tmp/stage -type f -o -type l | sort</code></pre>
 
   <h3>Ayrı bir projeden kullanın</h3>
 
-<pre><code>mkdir -p /tmp/consumer &amp;&amp; cd /tmp/consumer
+<pre><code>make clean &amp;&amp; make install prefix=/tmp/inst     # a private prefix, no root needed
+mkdir -p /tmp/consumer &amp;&amp; cd /tmp/consumer
 cat &gt; app.c &lt;&lt;'EOF'
 #include &lt;intarray.h&gt;
 #include &lt;stdio.h&gt;
@@ -403,10 +404,10 @@ int main(void)
 }
 EOF
 
-export PKG_CONFIG_PATH=/tmp/stage/usr/lib/pkgconfig
+export PKG_CONFIG_PATH=/tmp/inst/lib/pkgconfig
 pkg-config --cflags --libs intarray
 gcc app.c $(pkg-config --cflags --libs intarray) -o app
-LD_LIBRARY_PATH=/tmp/stage/usr/lib ./app
+LD_LIBRARY_PATH=/tmp/inst/lib ./app
 ldd app | grep intarray</code></pre>
 
   <p>Tüketicinin derleme satırında hiçbir yol adı yoktur. Tüketici yalnızca <code>intarray.h</code>'yi ve beş fonksiyonu görür; yapı tanımını göremez. Opak türün sağladığı esneklik de buradan gelir.</p>
@@ -433,8 +434,8 @@ typedef struct IntArray {
     size_t  capacity;
 } IntArray;</code></pre>
 
-<pre><code>make &amp;&amp; make install DESTDIR=/tmp/stage prefix=/usr
-cd /tmp/consumer &amp;&amp; LD_LIBRARY_PATH=/tmp/stage/usr/lib ./app</code></pre>
+<pre>make &amp;&amp; make install prefix=/tmp/inst
+cd /tmp/consumer &amp;&amp; LD_LIBRARY_PATH=/tmp/inst/lib ./app</pre>
 
   <p>Tüketici <code>count</code> değerini artık <code>generation</code> alanının bulunduğu ofsetten okur; anlamsız bir değer yazdırır ya da çöker. Tüketici yeniden derlenmedi, hiçbir uyarı çıkmadı ve sürüm numarası bunun bir yama sürümü olduğunu söylüyordu. Opak biçimi geri getirirseniz aynı değişiklik tüketiciyi etkilemez, çünkü tüketici yerleşimi hiç bilmiyordu.</p>
 

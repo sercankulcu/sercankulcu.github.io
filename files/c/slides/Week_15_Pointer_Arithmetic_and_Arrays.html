@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Week 15: Pointer Arithmetic and Arrays"
 permalink: /files/c/slides/Week_15_Pointer_Arithmetic_and_Arrays.html
-excerpt: "Programming with C, Week 15 slides: pointer arithmetic scaled by the element size, subtraction and ptrdiff_t, the one-past-the-end rule, index versus pointer loops, and arrays of pointers."
+excerpt: "Programming with C, Week 15 slides: pointer arithmetic scaled by the element size, subtraction and ptrdiff_t, the one-past-the-end rule."
 lang: en
 hreflang:
   tr: /files/c/sunumlar/Hafta_15_Isaretci_Aritmetigi_ve_Diziler.html
@@ -354,10 +354,10 @@ jb      .LBB1_4</pre>
           </div>
           <ul class="ds-deck__small c15-gap">
             <li>On 1980s compilers pointer walking really was faster, because address computation was expensive.</li>
-            <li>Modern compilers apply <strong>strength reduction</strong>: five instructions each, one load and one add per element. GCC on x86-64 typically emits instruction-for-instruction identical bodies.</li>
+            <li>On modern compilers the two loops are equivalent: five instructions each, one load and one add per element. Clang uses scaled addressing for the index loop; GCC often applies <strong>strength reduction</strong> and turns both into the same code.</li>
             <li><b>Default:</b> index style. Use pointer style where it reads better: walking a string to its terminator, or advancing through a buffer.</li>
           </ul>
-          <p class="ds-deck__foot">Clang, <code>-O2 -S</code> for x86-64 with vectorization and unrolling turned off to keep the listing short. Try it yourself with the <code>-S</code> technique of week 2: <code>gcc -std=c17 -O2 -S ptrmath.c</code>.</p>
+          <p class="ds-deck__foot">Clang, <code>-O2 -S</code> for x86-64 with vectorization and unrolling turned off to keep the listing short. Try it yourself with the <code>-S</code> technique of week 2: <code>gcc -std=c17 -O2 -S ptrmath.c</code>. Remove <code>static</code> from the two functions first, or they are inlined into <code>main</code>.</p>
         </section>
 
         <!-- ============ POINTERS TO POINTERS ============ -->
@@ -418,7 +418,7 @@ allocate(&amp;data, 10);</pre>
           <p class="ds-deck__small"><code>ptrmath.c</code> collects the week in one program. Its functions:</p>
           <div class="ds-deck__grid ds-deck__grid--3">
             <div class="ds-deck__card c15-c"><strong><code>sum_indexed</code></strong>Index style.</div>
-            <div class="ds-deck__card c15-c"><strong><code>sum_pointer</code></strong>Pointer style; the same machine code on any modern compiler.</div>
+            <div class="ds-deck__card c15-c"><strong><code>sum_pointer</code></strong>Pointer style; equivalent machine code on a modern compiler.</div>
             <div class="ds-deck__card c15-c"><strong><code>length_of</code></strong>Pointer style where it fits: no count, the terminator ends the walk.</div>
             <div class="ds-deck__card c15-c"><strong><code>print_backwards</code></strong>Reverse traversal that never forms <code>values - 1</code>.</div>
             <div class="ds-deck__card c15-c"><strong><code>point_at_largest</code></strong>An output parameter that is itself a pointer: <code>int **out</code>.</div>
@@ -522,12 +522,12 @@ printf("  largest value %d is at index %td\n",
             <div>
               <p class="c15-lbl">Under <code>-fsanitize=address</code></p>
 <pre class="c15-con">==1234==ERROR: AddressSanitizer: stack-buffer-overflow
-READ of size 4 at 0x7ffd... 'values' (line 64)</pre>
+READ of size 4 at 0x7ffd... 'values' (line 66)</pre>
             </div>
             <div>
               <ul class="ds-deck__small">
                 <li>Forming <code>values + n</code> is legal; <strong>reading</strong> it is an out-of-bounds read. The sanitizer catches it and names the array.</li>
-                <li>The tempting reverse loop is different: it only <strong>forms</strong> <code>values - 1</code>. No sanitizer reports that, and no crash follows.</li>
+                <li>The tempting reverse loop is different: it only <strong>forms</strong> <code>values - 1</code>. The usual sanitizer build (address, undefined) does not report that, and no crash follows.</li>
                 <li>Testing finds the first kind of bug. Only the rule protects you from the second.</li>
               </ul>
             </div>
@@ -558,7 +558,7 @@ READ of size 4 at 0x7ffd... 'values' (line 64)</pre>
           <div class="ds-deck__grid ds-deck__grid--2">
             <div class="ds-deck__card c15-c"><strong><code>int *a[5]</code> when you meant <code>int (*a)[5]</code></strong>An array of pointers, not a pointer to an array. Parenthesize; see week 16's reading rule.</div>
             <div class="ds-deck__card c15-c"><strong>Losing the original pointer by incrementing it</strong>You can no longer free it or start again. Walk a copy, keep the original.</div>
-            <div class="ds-deck__card c15-c"><strong>Believing pointer style is faster</strong>Less readable code, identical output. Compare the assembly and stop worrying.</div>
+            <div class="ds-deck__card c15-c"><strong>Believing pointer style is faster</strong>Less readable code, no gain in speed. Compare the assembly: the work per element is the same.</div>
             <div class="ds-deck__card c15-c"><strong>Printing <code>ptrdiff_t</code> with <code>%d</code></strong>A format mismatch on 64-bit systems. Use <code>%td</code>.</div>
           </div>
 <pre class="c15-gap"><span class="kw">const</span> <span class="kw">char</span> *walk = text;          <span class="cm">/* walk a copy ...        */</span>
@@ -617,7 +617,7 @@ printf("%d %d\n", *p, p[-1]);</pre>
               <li>Defined: it means <code>v + 4</code>, the same one-past address; nothing is read.</li>
               <li>Undefined, even without reading.</li>
               <li>Undefined: <code>&lt;</code> between pointers into two different arrays.</li>
-              <li>Defined: <code>==</code> works for any two pointers; here the result is 0.</li>
+              <li>Defined: <code>==</code> works for any two pointers of compatible type; here the result is 0.</li>
               <li>Not C: adding two pointers does not compile.</li>
               <li>Defined: 4, of type <code>ptrdiff_t</code>.</li>
             </ol>
@@ -658,7 +658,7 @@ printf("%c\n", *(names[2] + 1));</pre>
             <li>Subtracting two pointers into one array gives an element count of type <code>ptrdiff_t</code>, printed with <code>%td</code>.</li>
             <li>Arithmetic is defined only inside one array <strong>plus one past its end</strong>; that last address may be formed but not read.</li>
             <li><code>values - 1</code> is undefined even if nothing reads it: write reverse loops that decrement before reading.</li>
-            <li>Index and pointer loops compile to the same code: index style by default, pointer style for strings and buffers.</li>
+            <li>Index and pointer loops compile to equivalent code: index style by default, pointer style for strings and buffers.</li>
             <li>A pointer has an address too: <code>int **</code> lets a function change the caller's <code>int *</code>; an array of pointers holds addresses, not text.</li>
           </ul>
         </section>

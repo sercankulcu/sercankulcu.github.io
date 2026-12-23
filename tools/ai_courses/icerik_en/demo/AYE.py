@@ -118,6 +118,6 @@ DEMO = {
   });
   ciz();
 ''',
-    'not': ('The same threshold treats the two groups differently; closing one gap opens the other. The course teaches making these measurements, '
+    'not': ('The same threshold treats the two groups differently; closing one gap leaves the other open. The course teaches making these measurements, '
             'stating openly which fairness definition was chosen, and making the model auditable.'),
 }

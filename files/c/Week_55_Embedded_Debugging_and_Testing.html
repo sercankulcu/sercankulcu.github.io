@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Week 55 — Embedded Debugging and Testing"
 permalink: /files/c/Week_55_Embedded_Debugging_and_Testing.html
-excerpt: "Source-level debugging over a gdb server, tracing on constrained targets, hardware abstraction layers that make firmware testable on a host, and simulator-in-the-loop testing."
+excerpt: "Programming with C, Week 55 lecture notes: on-chip debugging over a gdb server, tracing that keeps timing intact, a hardware abstraction layer."
 lang: en
 hreflang:
   tr: /files/c/Hafta_55_Gomulu_Hata_Ayiklama.html
@@ -92,7 +92,7 @@ openocd -f interface/stlink.cfg -f target/stm32f4x.cfg</code></pre>
 <pre><code>gdb-multiarch firmware.elf
 (gdb) target remote :1234        # or :3333 for OpenOCD
 (gdb) load                       # program the flash (hardware only)
-(gdb) monitor reset halt
+(gdb) monitor reset halt         # OpenOCD only
 (gdb) break main
 (gdb) continue</code></pre>
 
@@ -112,14 +112,14 @@ openocd -f interface/stlink.cfg -f target/stm32f4x.cfg</code></pre>
 <section>
   <h2><span class="c-wk-num">3</span>Tracing</h2>
 
-  <p>Every tracing mechanism perturbs what it measures. The question is by how much.</p>
+  <p>Every tracing mechanism perturbs what it measures. The question is by how much. The figures below assume a core at about 200 MHz; at 12.5 MHz a single cycle already takes 80 ns.</p>
 
   <table>
     <thead><tr><th>Method</th><th>Cost per event</th><th>Needs</th></tr></thead>
     <tbody>
       <tr><td>UART <code>printf</code></td><td>~1 ms — ruins timing</td><td>A UART</td></tr>
       <tr><td>Semihosting</td><td>~1 ms and halts the core</td><td>A debugger attached</td></tr>
-      <tr><td>RAM trace buffer</td><td><strong>~100 ns</strong></td><td>A few hundred bytes</td></tr>
+      <tr><td>RAM trace buffer</td><td><strong>~100 ns</strong></td><td>About 2 KB of RAM for 256 events</td></tr>
       <tr><td>ITM / SWO</td><td>~10 ns</td><td>Cortex-M3+ and a capable probe</td></tr>
       <tr><td>A GPIO pin toggled</td><td>~5 ns</td><td>A pin and an oscilloscope</td></tr>
     </tbody>
@@ -135,12 +135,12 @@ static volatile uint8_t trace_index;
 static inline void trace_log(uint16_t id, uint16_t value)
 {
     uint8_t i = trace_index++;              /* wraps at 256 naturally */
-    trace[i].tick  = SYST_CVR;              /* cycle-resolution timer */
+    trace[i].tick  = DWT_CYCCNT;    /* free-running cycle counter */
     trace[i].id    = id;
     trace[i].value = value;
 }</code></pre>
 
-  <p>Then in GDB: <code>print trace</code>, or dump it over the UART on demand. A toggled GPIO pin is even cheaper and, with an oscilloscope or logic analyzer, measures interrupt latency directly — set the pin on ISR entry, clear it on exit, and read the width.</p>
+  <p><code>DWT_CYCCNT</code> is the core's cycle counter at <code>0xE0001004</code>. Switch it on once at startup with the <code>TRCENA</code> bit of <code>DEMCR</code> and the <code>CYCCNTENA</code> bit of <code>DWT_CTRL</code>; QEMU does not model it. <code>SYST_CVR</code> would not do here, because it reloads at every tick. Read the buffer in GDB with <code>print trace</code>, or dump it over the UART on demand. A toggled GPIO pin is even cheaper and, with an oscilloscope or logic analyzer, measures interrupt timing directly. Set the pin on ISR entry and clear it on exit: the time from the request to the rising edge is the latency, and the width of the pulse is the time spent in the ISR.</p>
 </section>
 
 <section>
@@ -298,7 +298,7 @@ static void dev_write(void *ctx, uint8_t byte)
    down and reloads, so now - last would be meaningless across a reload. */
 static volatile uint32_t tick_count;
 
-void SysTick_Handler(void) { tick_count++; }
+void systick_handler(void) { tick_count++; }
 
 static uint32_t dev_ticks(void *ctx) { (void)ctx; return tick_count; }
 
@@ -518,7 +518,7 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
 <pre><code>#!/bin/sh
 # run_target_test.sh — exit 0 if the firmware behaves
 set -e
-arm-none-eabi-gcc -mcpu=cortex-m3 -mthumb -ffreestanding -O2 -g --specs=nano.specs --specs=nosys.specs \
+arm-none-eabi-gcc -mcpu=cortex-m3 -mthumb -ffreestanding -O2 -g -nostartfiles --specs=nano.specs --specs=nosys.specs \
     -T firmware.ld -o firmware.elf startup.c hal_device.c protocol.c main.c
 
 OUT=$(printf 'hello\nworld\nquit\n' | timeout 10 \
@@ -551,8 +551,8 @@ gdb-multiarch firmware.elf
 (gdb) continue
 (gdb) print *p
 (gdb) print p-&gt;line
-(gdb) watch p-&gt;used             # who changes it, and when
-(gdb) print/x *(UART_Type *)0x4000C000</code></pre>
+(gdb) watch -l p-&gt;used              # who changes it, and when
+(gdb) x/xw 0x4000C018               # the UART flag register</code></pre>
 
   <p>Identical to week 35's workflow, on a machine that does not exist. Once <code>-s</code> is replaced by OpenOCD's port, the same commands drive real silicon — which is what makes the simulator a rehearsal rather than a substitute.</p>
 </section>

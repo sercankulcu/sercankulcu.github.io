@@ -1,11 +1,10 @@
 # -*- coding: utf-8 -*-
 ICERIK = dict(
-    excerpt=('Guide to AI and Data Courses, Chapter 33 slides: Optimization — objectives and constraints, linear '
-             'programming, convexity, gradient methods, why AI needs it, history and neighboring courses.'),
+    excerpt='Chapter 33 slides, Optimization: objectives and constraints, linear programming, convexity, gradient methods, why AI needs it, history and neighboring courses.',
     gundem=['Objective, constraints', 'Linear programming', 'Convexity', 'Gradient methods', 'Where in AI', 'Neighboring courses'],
     tanim=('Optimization studies how to find the values that minimize or maximize an <b>objective function</b> while '
            'respecting constraints. Training an AI model means searching for the weights that minimize a loss function, '
-           'so an optimization method runs inside every learning algorithm.'),
+           'so an optimization method runs inside almost every learning algorithm.'),
     tarihce=[
         ('1847', 'Cauchy proposes steepest descent (gradient descent) for solving systems of equations.'),
         ('1947', 'Dantzig develops the simplex method for linear programming.'),
@@ -27,7 +26,7 @@ ICERIK = dict(
     akis=[('Model', 'variables,\ngoal, limits'), ('Classify', 'linear?\nconvex?'), ('Pick method', 'simplex,\ngradient, ...'),
           ('Solve', 'watch\nconvergence'), ('Validate', 'sensitivity,\nconstraints')],
     akis_ornek=('<b>Example:</b> Training a neural network is an optimization problem: the variables are the weights '
-                'and the objective is the average loss. The problem is not convex, so stochastic gradient descent on '
+                'and the objective is the average loss. The problem is large and not convex, so stochastic gradient descent on '
                 'mini-batches or Adam is used, and the loss curve is watched on a validation set.'),
     onkosul_ek=[
         ('Calculus', 'derivatives, partial derivatives and Taylor series: the language of gradients and Hessians', None),

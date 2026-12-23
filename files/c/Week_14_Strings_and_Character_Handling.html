@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Week 14 — Strings and Character Handling"
 permalink: /files/c/Week_14_Strings_and_Character_Handling.html
-excerpt: "Null-terminated character arrays, string literals and why they are read-only, the string.h functions and their traps, block memory operations, and safe building with snprintf."
+excerpt: "Programming with C, Week 14 lecture notes: null-terminated strings, read-only literals, the string.h functions and their traps, memcpy and memmove, ctype.h."
 lang: en
 hreflang:
   tr: /files/c/Hafta_14_Dizgiler_ve_Karakterler.html
@@ -117,7 +117,7 @@ pointer[0] = 'H';            /* undefined behavior — usually crash */</code></
 <pre><code>const char *pointer = "hello";
 pointer[0] = 'H';            /* now a compile error */</code></pre>
 
-  <p>Even C23 leaves string literals as plain <code>char</code> arrays (only C++ makes them <code>const</code>), so writing <code>const</code> yourself is the only protection.</p>
+  <p>Even C23 leaves string literals as plain <code>char</code> arrays (only C++ makes them <code>const</code>), so writing <code>const</code> yourself is the only protection the language offers (GCC and Clang can also warn with <code>-Wwrite-strings</code>).</p>
 </section>
 
 <section>
@@ -149,7 +149,7 @@ if (strcmp(a, b))       { /* the strings DIFFER   */ }</code></pre>
 strncpy(dst, "hello world", 5);   /* dst = "hello" with NO terminator */
 printf("%s\n", dst);              /* reads past the end */</code></pre>
 
-  <p>It also pads with zeros to the full length when the source is shorter, which is wasted work on a large buffer. It was designed in the 1970s for fixed-width database fields, not for safety. Use <code>snprintf</code> instead:</p>
+  <p>It also pads with zeros to the full length when the source is shorter, which is wasted work on a large buffer. It was designed in the 1970s for fixed-length fields such as file names in Unix directory entries, not for safety. Use <code>snprintf</code> instead:</p>
 
 <pre><code>snprintf(dst, sizeof dst, "%s", source);   /* always terminates */</code></pre>
 
@@ -175,7 +175,7 @@ memset(buf, 0, n);      /* fill n bytes with a value               */
 memcmp(a, b, n);        /* compare n bytes; 0 means equal          */</code></pre>
 
   <h3>Why both <code>memcpy</code> and <code>memmove</code></h3>
-  <p><code>memcpy</code> promises the regions do not overlap, which lets it copy in whatever order is fastest — several bytes at a time, possibly backwards. Give it overlapping regions and the result is undefined: it may copy a byte it has already overwritten.</p>
+  <p><code>memcpy</code> assumes the regions do not overlap, which lets it copy in whatever order is fastest — several bytes at a time, possibly backwards. Give it overlapping regions and the result is undefined: it may copy a byte it has already overwritten.</p>
 
 <pre><code>char buf[] = "abcdef";
 memcpy(buf + 1, buf, 5);    /* UNDEFINED: regions overlap  */
@@ -200,7 +200,7 @@ toupper(c)  tolower(c)</code></pre>
 <pre><code>if (isalpha((unsigned char)s[i])) { … }</code></pre>
 
   <h3>Building strings safely</h3>
-  <p><code>snprintf</code> is the workhorse. It writes at most <code>size</code> bytes including the terminator, always terminates, and returns the length it <em>would</em> have written — which is how you detect truncation.</p>
+  <p><code>snprintf</code> is the workhorse. It writes at most <code>size</code> bytes including the terminator, always terminates if <code>size</code> is not zero, and returns the length it <em>would</em> have written — which is how you detect truncation.</p>
 
 <pre><code>char line[32];
 int needed = snprintf(line, sizeof line, "%s: %d", name, score);
@@ -250,7 +250,7 @@ static int my_strcmp(const char *a, const char *b)
     return (unsigned char)*a - (unsigned char)*b;
 }
 
-/* --- a safe copy, which the library does not provide --- */
+/* --- a safe copy, which standard C does not provide --- */
 
 static bool copy_into(char *dst, size_t dst_size, const char *src)
 {

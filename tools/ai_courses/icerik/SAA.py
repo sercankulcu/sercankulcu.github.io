@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 ICERIK = dict(
-    excerpt=('Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 30: Sosyal Ağ Analizi dersinin tanıtımı; çizge, merkezilik, '
-             'topluluk bulma, küçük dünya, yayılım, kısa tarihçe, komşu dersler, örtüşme ve ayrışma noktaları.'),
+    excerpt='Bölüm 30 sunumu, Sosyal Ağ Analizi: çizge, merkezilik, topluluk bulma, küçük dünya, yayılım, tarihçe ve komşu dersler.',
     gundem=['Ağ ve çizge', 'Merkezilik', 'Topluluk bulma', 'Ağ modelleri', 'Yayılım', 'Komşu dersler'],
     tanim=('Sosyal ağ analizi kişileri düğüm, ilişkileri bağlantı sayarak oluşan <b>çizgeyi</b> inceler. Soru tek tek '
            'kişilerin özelliği değil, ilişkilerin yapısıdır: kim merkezde, hangi gruplar var, bir söylenti ya da '

@@ -1,13 +1,12 @@
 # -*- coding: utf-8 -*-
 ICERIK = dict(
-    excerpt=('Guide to AI and Data Courses, Chapter 21 slides: Remote Sensing — satellites and sensors, spectral bands, '
-             'corrections, land cover classification, change detection, related courses.'),
+    excerpt='Chapter 21 slides, Remote Sensing: satellites and sensors, spectral bands, corrections, land cover classification, change detection.',
     gundem=['Satellites and sensors', 'Spectral bands', 'Corrections', 'Classification', 'Change detection', 'Related courses'],
     tanim=('Remote sensing extracts information about the Earth without touching it, by measuring <b>reflected and emitted '
            'energy</b> with sensors on satellites, aircraft or drones. An image is not just a color photo but multiband '
            'data, where each band carries a different physical measurement.'),
     tarihce=[
-        ('1858', 'Nadar photographs Paris from a balloon: the first known aerial photograph.'),
+        ('1858', 'Nadar takes the first known aerial photograph, from a balloon near Paris.'),
         ('1960', 'The first weather satellite, TIROS-1, is launched; clouds are imaged routinely from space.'),
         ('1972', 'Landsat 1 is launched: the first civilian program to monitor the Earth in multiple bands.'),
         ('1978', 'Seasat becomes the first civilian satellite to collect synthetic aperture radar (SAR) images from space.'),
@@ -50,7 +49,7 @@ ICERIK = dict(
     ],
     araclar=['Google Earth Engine', 'QGIS', 'GDAL', 'rasterio', 'ESA SNAP', 'TorchGeo'],
     veriler=['Landsat archive', 'Sentinel-1 and Sentinel-2', 'EuroSAT', 'BigEarthNet', 'SpaceNet', 'UC Merced Land Use'],
-    araclar_not='Satellite imagery is <b>plentiful and free</b>, but accurate labels are scarce: ground truth means going into the field.',
+    araclar_not='Medium-resolution imagery is <b>plentiful and free</b>, but accurate labels are scarce: ground truth means going into the field.',
     yanilgilar=[
         ('A satellite image is an ordinary color photo.', 'It also has infrared, thermal and radar bands that the eye cannot see.'),
         ('Higher spatial resolution is always better.', 'For wide areas and frequent revisits, medium resolution is often more suitable.'),

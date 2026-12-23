@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 ICERIK = dict(
-    excerpt=('Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 36: Gömülü Yapay Zekâ dersinin tanıtımı; kaynak kısıtları, '
-             'nicemleme, budama, damıtma, verimli mimariler, TinyML, kısa tarihçe, komşu dersler, örtüşme ve ayrışma noktaları.'),
+    excerpt='Bölüm 36 sunumu, Gömülü Yapay Zekâ: kaynak kısıtları, nicemleme, budama, damıtma, verimli mimariler, TinyML, tarihçe ve komşu dersler.',
     gundem=['Kaynak kısıtları', 'Nicemleme', 'Budama ve damıtma', 'Verimli mimariler', 'Cihaz ve hızlandırıcı', 'Komşu dersler'],
     tanim=('Gömülü yapay zekâ, eğitilmiş modelleri telefon, kamera ya da mikrodenetleyici gibi belleği, işlem gücü ve '
            'enerjisi kısıtlı cihazlarda çalıştırmayı inceler. Ders modeli <b>nicemleme</b>, budama ve damıtmayla '
@@ -47,7 +46,7 @@ ICERIK = dict(
         ('Telefonda YZ', 'Fotoğraf iyileştirme, çevrimdışı çeviri.'),
         ('Tarım ve çevre', 'Pille çalışan sensörlerde ses ve zararlı böcek tespiti.'),
     ],
-    araclar=['TensorFlow Lite', 'ONNX Runtime', 'ExecuTorch', 'Edge Impulse', 'CMSIS-NN', 'Arduino', 'NVIDIA Jetson'],
+    araclar=['TensorFlow Lite (LiteRT)', 'ONNX Runtime', 'ExecuTorch', 'Edge Impulse', 'CMSIS-NN', 'Arduino', 'NVIDIA Jetson'],
     veriler=['Speech Commands', 'Visual Wake Words', 'MNIST', 'CIFAR-10', 'ImageNet', 'MLPerf Tiny'],
     araclar_not='Başarı yalnız doğrulukla ölçülmez: aynı tabloya model boyutu, tepe bellek, gecikme ve enerji de yazılır.',
     yanilgilar=[

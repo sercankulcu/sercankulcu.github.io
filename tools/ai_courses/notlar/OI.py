@@ -1,8 +1,6 @@
 # -*- coding: utf-8 -*-
 NOT = dict(
-    excerpt=('Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 32 ders notu: Olasılık ve İstatistik dersinin sorusu, tarihçesi ve '
-             'temel kavramları; koşullu olasılık ve Bayes kuralı, beklenen değer, varyans ve merkezi limit kuramı, kestirim ve '
-             'hipotez testi; çözümlü örnekler, komşu derslerle örtüşme ve ayrışma.'),
+    excerpt='Bölüm 32 ders notu, Olasılık ve İstatistik: koşullu olasılık ve Bayes kuralı, beklenen değer, varyans ve merkezi limit kuramı, kestirim ve hipotez testi.',
     lead=('Bir hastanede yeni bir tarama testi uygulanıyor ve üreticisi "yüzde 95 güvenilir" diyor. Testi pozitif çıkan '
           'bir hastaya ne söylemeliyiz? Cevap, çoğu kişinin sandığından çok daha düşük bir sayı olabilir ve onu bulmanın yolu '
           'olasılık hesabından geçer. Olasılık ve istatistik dersi, belirsizliği sayıyla ifade etmeyi ve sınırlı veriden ne '
@@ -107,9 +105,9 @@ NOT = dict(
              'Ortalamanın 4\'ü aşma olasılığı için <span class="m">z = (4 − 3,5) / 0,285 ≈ 1,76</span>; normal '
              'dağılımdan <span class="m">P(X̄ &gt; 4) ≈ 0,039</span>.</li></ol>'
              '<p>Tek bir atış 3,5\'ten 2,5 uzağa kadar sapabilir, ama 36 atışın ortalaması 3,5\'in çevresinde çok '
-             'dar bir bölgede kalır: ortalamanın %4\'ten azı 4\'ü aşar.</p>'),
+             'dar bir bölgede kalır: bu tür ortalamaların %4\'ten azı 4\'ü aşar.</p>'),
             ('h3', 'Neden normal dağılım her yerde?'),
-            '<em>Merkezi limit kuramı</em>, bağımsız ve aynı dağılımlı gözlemlerin ortalamasının, tek tek gözlemler '
+            '<em>Merkezi limit kuramı</em>, bağımsız, aynı dağılımlı ve varyansı sonlu gözlemlerin ortalamasının, tek tek gözlemler '
             'normal olmasa bile, <span class="m">n</span> büyüdükçe normal dağılıma yaklaştığını söyler. Zar tek '
             'başına düzgün dağılımlıdır, çan eğrisine hiç benzemez; ama ortalamaları benzer. Kuramın pratik değeri, '
             'dağılımı bilmediğimiz bir süreçte bile ortalamalar için güven aralığı ve test kurabilmemizdir. '
@@ -198,7 +196,7 @@ NOT = dict(
         ('Bir araştırmacı aynı veri kümesinde 20 farklı özelliği sonuçla ayrı ayrı karşılaştırıyor ve 0,05 düzeyinde '
          'bir test uyguluyor; gerçekte hiçbir özelliğin etkisi yok. Kaç "anlamlı" sonuç beklenir, en az bir tanesi '
          'çıkma olasılığı nedir? Ne yapılmalıdır?',
-         'Beklenen sayı <span class="m">20 · 0,05 = 1</span>. En az bir tanesi çıkma olasılığı '
+         'Beklenen sayı <span class="m">20 · 0,05 = 1</span>. Testler bağımsız sayılırsa en az bir tanesi çıkma olasılığı '
          '<span class="m">1 − 0,95<sup>20</sup> ≈ 0,64</span>. Test sayısı baştan belirtilmeli ve düzeltme '
          'uygulanmalıdır (örneğin Bonferroni: her testte <span class="m">0,05/20 = 0,0025</span> eşiği); bulgu '
          'ayrı bir veriyle doğrulanmalıdır.'),

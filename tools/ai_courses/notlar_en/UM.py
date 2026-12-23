@@ -1,8 +1,6 @@
 # -*- coding: utf-8 -*-
 NOT = dict(
-    excerpt=('Guide to AI and Data Courses, Chapter 13 lecture notes: the question, history and core concepts of Generative '
-             'Models; likelihood and autoregressive models, latent variables and VAEs, adversarial networks and diffusion; '
-             'worked examples, overlaps and differences with neighboring courses.'),
+    excerpt='Chapter 13 lecture notes, Generative Models: likelihood and autoregressive models, latent variables and VAEs, adversarial networks and diffusion.',
     lead=('Type "a red house on top of a snowy mountain" into a text box, and a few seconds later a picture that has '
           'never existed appears on the screen. It is not a copy of any photograph: the model has learned how millions '
           'of images are distributed and has drawn a fresh sample from that distribution. Generative Models is the '
@@ -180,7 +178,7 @@ NOT = dict(
              'step by step using the network\'s predictions.</p>'),
             ('hata', '<p>Expecting the GAN discriminator to be a useful classifier once training is over. As the generator '
              'improves, <span class="m">D* → ½</span>, and in the end the discriminator is just flipping a coin. Its low '
-             'accuracy is therefore not a bug but a sign that training is going well. The real problem is stability: the '
+             'accuracy is therefore not in itself a bug and can be a sign that training is going well. The real problem is stability: the '
              'generator can get stuck producing only a few kinds of sample (mode collapse).</p>'),
         ]),
     ],

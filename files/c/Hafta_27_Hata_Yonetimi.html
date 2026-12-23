@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Hafta 27 — Hata Yönetimi Stratejileri"
 permalink: /files/c/Hafta_27_Hata_Yonetimi.html
-excerpt: "C'de istisna mekanizması yoktur. Her başarısızlık çağırana bir dönüş değeriyle bildirilir ve her çağıranın bu değeri denetlemesi gerekir. Sağlam C kodu yazmanın yolu tutarlı olmaktır: her yerde aynı gelenek uygulanır ve her fonksiyonda tek bir temizlik yolu bulunur."
+excerpt: "C ile Programlama dersi Hafta 27 ders notu: dönüş değerlerini denetlemek, errno, perror ve strerror, assert ile static_assert."
 lang: tr
 hreflang:
   tr: /files/c/Hafta_27_Hata_Yonetimi.html
@@ -111,11 +111,12 @@ course:
 
   <p><strong>Değeri yalnızca bir fonksiyon başarısızlık bildirdikten sonra anlamlıdır.</strong> Kütüphane fonksiyonları başarılı olduklarında da <code>errno</code> değerini değiştirebilir. Bu yüzden başarısızlığı gösteren bir dönüş değeri görmeden bu değere bakmanın anlamı yoktur.</p>
 
-  <p><strong>Gereken çağrılardan önce 0 yapın.</strong> Aralık hatalarını yalnızca <code>errno</code> ile bildiren <code>strtol</code> ve matematik fonksiyonları için bu gereklidir.</p>
+  <p><strong>Gereken çağrılardan önce 0 yapın.</strong> <code>strtol</code> için bu gereklidir; çünkü taşmada döndürdüğü <code>LONG_MAX</code> geçerli bir sonuç da olabilir. <code>errno</code>'su sınanacak matematik fonksiyonları için de gereklidir (24. hafta: her kütüphane <code>errno</code>'ya değer atamaz).</p>
 
   <p><strong>Hemen saklayın.</strong> Araya giren her kütüphane çağrısı değeri değiştirebilir; sorunu bildirmek için çağrılan <code>fprintf</code> da bunlardan biridir:</p>
 
-<pre><code>if (fopen(path, "r") == NULL) {
+<pre><code>FILE *f = fopen(path, "r");
+if (f == NULL) {
     int saved = errno;                         /* capture first */
     fprintf(stderr, "opening %s: %s\n", path, strerror(saved));
     return saved;
@@ -128,7 +129,7 @@ course:
 fprintf(stderr, "%s: %s\n", path, strerror(errno));
 /* the same text, under your control */</code></pre>
 
-  <p><code>perror</code> kullanımı kolaydır ve her zaman <code>stderr</code> akışına yazar. <code>strerror</code> ise iletiyi döndürür; böylece ileti daha uzun bir cümleye eklenebilir, günlüğe yazılabilir ya da başka bir yere gönderilebilir. Bunun bedeli şudur: <code>strerror</code> durağan bir tampona işaretçi döndürür ve bir sonraki çağrı bu tamponun üzerine yazar.</p>
+  <p><code>perror</code> kullanımı kolaydır ve her zaman <code>stderr</code> akışına yazar. <code>strerror</code> ise iletiyi döndürür; böylece ileti daha uzun bir cümleye eklenebilir, günlüğe yazılabilir ya da başka bir yere gönderilebilir. Bunun bedeli şudur: döndürülen metin değiştirilemez ve sonraki bir <code>strerror</code> çağrısı onun üzerine yazabilir.</p>
 </section>
 
 <section>
@@ -244,8 +245,7 @@ cleanup:
   <p>Temizliği birbirinden ayrı yapılan birkaç kaynak varsa, edinme sırasının tersine dizilmiş art arda etiketler kullanılır:</p>
 
 <pre><code>    …
-    goto cleanup_all;
-
+     ok = true;           /* success falls through every label */
 cleanup_all:
     free(buffer);
 cleanup_out:
@@ -303,6 +303,7 @@ const char *csv_status_name(CsvStatus s);</code></pre>
 #include &lt;stdlib.h&gt;
 #include &lt;string.h&gt;
 #include &lt;errno.h&gt;
+#include &lt;limits.h&gt;
 #include &lt;assert.h&gt;
 #include &lt;stdbool.h&gt;
 
@@ -380,7 +381,8 @@ static FcStatus double_numbers(const char *in_path, const char *out_path,
         errno = 0;
         char *end;
         long value = strtol(buffer, &amp;end, 10);
-        if (end == buffer || *end != '\0' || errno == ERANGE) {
+        if (end == buffer || *end != '\0' || errno == ERANGE
+            || value &gt; LONG_MAX / 2 || value &lt; LONG_MIN / 2) {
             status = FC_BAD_FORMAT;
             goto cleanup;
         }
@@ -435,12 +437,13 @@ static void try_case(const char *label, const char *contents)
     long lines = -1;
     FcStatus s = double_numbers(contents == NULL ? "does_not_exist.txt" : in,
                                 out, &amp;lines);
+    int saved = errno;                    /* before printf can change it */
 
     printf("  %-22s -&gt; %-16s", label, fc_status_name(s));
     if (s == FC_OK) {
         printf("(%ld lines)\n", lines);
     } else if (s == FC_ERRNO) {
-        printf("(%s)\n", strerror(errno));
+        printf("(%s)\n", strerror(saved));
     } else {
         printf("(lines_out untouched: %ld)\n", lines);
     }
@@ -451,7 +454,7 @@ static void try_case(const char *label, const char *contents)
 
 int main(void)
 {
-    puts("== one contract, every failure path exercised ==");
+    puts("== one contract, several kinds of failure ==");
     try_case("normal input",     "1\n2\n3\n");
     try_case("blank lines",      "1\n\n2\n");
     try_case("not a number",     "1\nabc\n");
@@ -487,7 +490,7 @@ int main(void)
 
   <h3>Tasarımın kazandırdıkları</h3>
 
-  <p><strong>Her başarısızlık yolu denenir</strong> ve hiçbirinde sızıntı olmaz. Program sızıntı denetleyicisi altında çalıştırıldığında hiçbir çıktı üretilmez; iki dosya açıp bir tampon ayırdıktan sonra başarısız olan yollar da buna dahildir. Tek temizlik bloğunun amacı budur.</p>
+  <p><strong>Dört başarısız durum denenir</strong> ve hiçbirinde sızıntı olmaz. Program sızıntı denetleyicisi altında çalıştırıldığında hiçbir çıktı üretilmez; iki dosya açıp bir tampon ayırdıktan sonra başarısız olan yollar da buna dahildir. Tek temizlik bloğunun amacı budur.</p>
 
   <p><strong>Başarısızlık durumunda <code>lines_out</code> değişmez.</strong> Eksik dosya durumu dışında (orada <code>errno</code> iletisi yazdırılır) her başarısız durumda çıktı <code>-1</code> gösterir; çünkü atama yalnızca başarı yolunda yapılır. Durum değerine bakmayan bir çağıran bile eski veriyi bir sonuç sanamaz.</p>
 
@@ -496,9 +499,9 @@ int main(void)
   <h3>İki deney</h3>
 
   <p><strong>Doğrulamayı tetikleyin.</strong> <code>double_numbers(NULL, "out.txt", &amp;lines)</code> çağrısını yapın:</p>
-<pre><code>errors: errors.c:40: double_numbers: Assertion `in_path != NULL' failed.
+<pre><code>errors: errors.c:41: double_numbers: Assertion `in_path != NULL' failed.
 Aborted (core dumped)</code></pre>
-  <p>Şimdi <code>-DNDEBUG</code> ile yeniden derleyin; aynı çağrı bu kez <code>fopen</code> içinde bölütleme hatasıyla çöker. Doğrulama programı düzeltmemişti; yalnızca hatayı ortaya çıktığı sınırda görünür kılmıştı.</p>
+  <p>Şimdi <code>-DNDEBUG</code> ile yeniden derleyin: null işaretçi <code>fopen</code>'a ulaşır ve bu tanımsız davranıştır. glibc'de <code>fopen</code> yalnızca başarısız olur ve <code>errno</code>'yu <code>EFAULT</code> yapar; fonksiyon <code>FC_ERRNO</code> döndürür ve hata, sıradan bir sistem hatası (Bad address) gibi görünür. Doğrulama programı düzeltmemişti; yalnızca hatayı ortaya çıktığı sınırda görünür kılmıştı.</p>
 
   <p><strong><code>goto</code> kullanmadan fonksiyonu erken dönüşlerle yeniden yazın.</strong> Sonra dallardan birindeki <code>fclose(in)</code> satırını silin (tek satırlık bir hata) ve programı o dala giren bir girdiyle sızıntı denetleyicisi altında çalıştırın. Sızıntı bildirilir. Tek temizlik yolu olan sürümde bu hatanın yapılabileceği bir dal yoktu.</p>
 </section>

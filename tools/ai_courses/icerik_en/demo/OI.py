@@ -64,7 +64,7 @@ DEMO = {
     outs[0].innerHTML = "Last experiment: A " + f1(100 * e.a / e.n) + "%, B " + f1(100 * e.b / e.n) + "%<br>Difference " + isa(e.fark) + " points, CI [" + isa(e.alt) + ", " + isa(e.ust) + "]<br>p = <b>" +
       (e.p < 0.001 ? "&lt; 0.001" : e.p.toFixed(3)) + "</b> → " + (e.anl ? "<b>significant</b>" : "not significant");
     outs[1].innerHTML = "With this setting <b>" + an + "</b> of " + gecmis.length + " experiments were significant (" + Math.round(100 * an / gecmis.length) + "%). " +
-      (gd === 0 ? "With a true difference of zero, the significant ones are <b>false alarms</b>." : "Green: the interval excludes zero.");
+      (gd === 0 ? "With a true difference of zero, the significant ones are <b>false alarms</b>." : "Green: p &lt; 0.05.");
   }
   function yeni(k) { for (var i = 0; i < k; i++) gecmis.push(deney()); ciz(); }
   function sifirla() { gecmis = []; yeni(12); }

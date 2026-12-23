@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Hafta 20 — Bellek Hataları ve Tanılanması"
 permalink: /files/c/Hafta_20_Bellek_Hatalari.html
-excerpt: "C bu hataların hiçbirini engellemez ve hiçbiri, hatanın yapıldığı yerde güvenilir biçimde çökmeye yol açmaz. Heap kullanan programları yönetilebilir kılan, dikkatli yazımın yanında araçlardır. Bu araçlar o kadar etkilidir ki onları kullanmamak başlı başına bir hata sayılır."
+excerpt: "C ile Programlama dersi Hafta 20 ders notu: sızıntı, serbest bıraktıktan sonra kullanma, çifte free, taşma ve geçersiz free, AddressSanitizer ve Valgrind."
 lang: tr
 hreflang:
   tr: /files/c/Hafta_20_Bellek_Hatalari.html
@@ -59,6 +59,8 @@ course:
 </header>
 
 <p class="c-wk-code"><a href="https://github.com/sercankulcu/programming-with-c/tree/main/week20_memory_errors_and_their_diagnosis">💻 Bu haftanın kodu GitHub'da</a> — depoda bu haftanın programları, bir Makefile ve bu sayfadaki deneyler bulunur.</p>
+
+<p class="c-wk-code">🕹️ <a href="sunumlar/Hafta_19_Isaretci_ve_Bellek_Simulatoru.html">İşaretçi ve Bellek Simülatörü</a> adresleri, yığını ve heap'i kısa programlar üzerinde satır satır gösterir.</p>
 
 <section>
   <h2><span class="c-wk-num">1</span>Beş sınıf</h2>
@@ -199,7 +201,7 @@ previously allocated by thread T0 here:
     <li><strong>Hata türü.</strong> <code>heap-use-after-free</code>, <code>heap-buffer-overflow</code>, <code>stack-buffer-overflow</code> ve <code>double-free</code> gibi adlar, 1. bölümdeki türlerden birini gösterir.</li>
     <li><strong>Erişim.</strong> <code>READ of size 4</code>, programın o anda ne yaptığını söyler.</li>
     <li><strong>Üç yığın izi.</strong> Bloğun nerede kullanıldığını, nerede serbest bırakıldığını ve nerede ayrıldığını gösterir. Hatayı tanılamak için çoğu zaman bu üç satır yeter.</li>
-    <li><strong>Ofset.</strong> <code>0 bytes inside of 40-byte region</code> ya da <code>4 bytes to the right of</code> gibi ifadelerden bir birim kayması (off-by-one) hemen anlaşılır.</li>
+    <li><strong>Ofset.</strong> <code>0 bytes inside of 40-byte region</code> bloğun başını gösterir; <code>0 bytes to the right of</code> ifadesinden ise bir birim kayması (off-by-one) hemen anlaşılır. Yeni sürümler (LLVM 16, GCC 13 ve sonrası) <code>to the right of</code> yerine <code>after</code> yazar.</li>
   </ol>
 </section>
 
@@ -341,7 +343,7 @@ WRITE of size 4 at 0x602000000030 thread T0
 0x602000000030 is located 0 bytes to the right of 32-byte region
 allocated by thread T0 here:
     #1 0x... in array_push bugs.c:40</code></pre>
-  <p>"0 bytes to the right of a 32-byte region" ifadesi bir birim kaymasını açıkça gösterir. Bunu, bellek ayırıcının üst verisini bozmuş olmasına rağmen <code>finished</code> yazıp başarıyla çıkan sanitizer'sız derlemeyle karşılaştırmak yararlıdır.</p>
+  <p>"0 bytes to the right of a 32-byte region" ifadesi bir birim kaymasını açıkça gösterir. Bunu, bloğun dışına yazmış olmasına rağmen <code>finished</code> yazıp başarıyla çıkan sanitizer'sız derlemeyle karşılaştırmak yararlıdır. 64 bit glibc'de bu yazma kullanılmayan baytlara denk gelir; başka bir boyutta bellek ayırıcının üst verisini bozabilirdi.</p>
 
   <p><strong>BUG=5 — geçersiz free.</strong> <code>attempting free on address which was not malloc()-ed</code> iletisi görülür; gerçek bloğun nerede ayrıldığı da bildirilir.</p>
 
@@ -385,7 +387,7 @@ free(p);</code></pre>
       <tr><td>Eşli <code>create</code>/<code>destroy</code> fonksiyonları</td><td>Belirsiz sahiplik, çifte free</td></tr>
       <tr><td><code>malloc</code>'tan gelmeyen bir işaretçiyi asla <code>free</code> etmemek</td><td>Geçersiz free</td></tr>
       <tr><td>Her bayt yazılmayacaksa <code>calloc</code> kullanmak</td><td>İlklendirilmemiş okumalar</td></tr>
-      <tr><td>Varsayılan olarak <code>-fsanitize=address,undefined</code> ile derlemek</td><td>Yukarıdakilerin hepsi; hatalar yazıldıkları gün yakalanır</td></tr>
+      <tr><td>Varsayılan olarak <code>-fsanitize=address,undefined</code> ile derlemek</td><td>İlklendirilmemiş okumalar dışında yukarıdakilerin hepsi; hatalar ilk çalıştırmada yakalanır</td></tr>
     </tbody>
   </table>
 </section>
@@ -426,7 +428,7 @@ free(p);</code></pre>
   </details>
 
   <details>
-    <summary>Bir AddressSanitizer raporu "4 bytes to the right of a 32-byte region" diyorsa bu neyi gösterir?</summary>
+    <summary>Bir AddressSanitizer raporu "0 bytes to the right of 32-byte region" diyorsa bu neyi gösterir?</summary>
     <p>Programın 32 baytlık bir ayırmanın hemen ötesindeki belleğe eriştiğini; nedeni bir birim kayması ya da fazla büyük bir döngü sınırıdır. Rapor o bloğun nerede ayrıldığını da bildirir; böylece kodu okumadan hem dizi hem de hatalı erişim bulunur.</p>
   </details>
 

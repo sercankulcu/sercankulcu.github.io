@@ -26,7 +26,7 @@ C is a general-purpose programming language widely used in systems programming, 
 
 ## Ders Kitabı
 
-[📕 C ile Programlama: Yordamsal Düşünce ve Uygulama (PDF, 6,3 MB)](https://sercankulcu.github.io/courses-pdfs/c/C-ile-Programlama.pdf)
+[📕 C ile Programlama: Yordamsal Düşünce ve Uygulama (PDF, 6,1 MB)](https://sercankulcu.github.io/courses-pdfs/c/C-ile-Programlama.pdf)
 
 ---
 
@@ -152,7 +152,7 @@ Aynı türden çok sayıda değeri bir arada tutmanın en temel yolu dizilerdir.
 
 İşaretçiler, C'nin belleğe doğrudan erişmesini sağlayan ve dili diğerlerinden ayıran özelliktir. Bu hafta bellek adresleri ve adres alma işleciyle başlar; işaretçi bildirimi, ilk değer verme ve işaretçinin gösterdiği içeriğe erişim açıklanır. `NULL`, ilk değer verilmemiş ve başıboş işaretçiler, işaretçi türleri, `void *` ve tür güvenliği ele alınır. Diziden işaretçiye dönüşüm, dizilerin fonksiyonlara aktarılması ve `sizeof`'un fonksiyon içinde neden değiştiği de işlenir. Çözümlü örnekte 11. haftadaki başarısız yer değiştirme fonksiyonu çalışır hâle getirilir; bir parametre üzerinde `sizeof` kullanmaktan doğan dizi uzunluğu hatası da bulunup açıklanır.
 
-[🖼️ Sunum](/files/c/sunumlar/Hafta_13_Isaretcilere_Giris.html) · [📖 Ders notu](/files/c/Hafta_13_Isaretcilere_Giris.html) · [📝 Sorular](/files/c/sunumlar/Hafta_13_Isaretcilere_Giris_Calisma_Sorulari.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week13_introduction_to_pointers)
+[🖼️ Sunum](/files/c/sunumlar/Hafta_13_Isaretcilere_Giris.html) · [📖 Ders notu](/files/c/Hafta_13_Isaretcilere_Giris.html) · [📝 Sorular](/files/c/sunumlar/Hafta_13_Isaretcilere_Giris_Calisma_Sorulari.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week13_introduction_to_pointers) · [🕹️ İşaretçi ve Bellek Simülatörü](/files/c/sunumlar/Hafta_19_Isaretci_ve_Bellek_Simulatoru.html)
 
 ---
 
@@ -202,7 +202,7 @@ Bir adın nerede görüldüğü ile nesnesinin ne kadar yaşadığı ayrı sorul
 
 Boyutu derleme sırasında bilinmeyen veriler için program belleği çalışırken istemek zorundadır. Bu hafta heap ile yığın karşılaştırılır ve `malloc`, `calloc`, `realloc` ve `free` fonksiyonları tanıtılır. Ayırma başarısızlıklarını denetlemek, büyüyebilen diziler ve dinamik ayrılmış iki boyutlu diziler ele alınır. Hangi kodun hangi bloğu serbest bırakacağını belirleyen sahiplik, yaşam süresi, ayırma sözleşmeleri ve `init`/`destroy` çiftleri de işlenir. Çözümlü örnekte kapasitesini `realloc` ile ikiye katlayan ve sonunda temiz biçimde serbest bırakılan büyüyebilen bir dizi yazılır; dersin geri kalanında sürekli dönülen veri yapısı budur.
 
-[🖼️ Sunum](/files/c/sunumlar/Hafta_19_Dinamik_Bellek_Ayirma.html) · [📖 Ders notu](/files/c/Hafta_19_Dinamik_Bellek_Ayirma.html) · [📝 Sorular](/files/c/sunumlar/Hafta_19_Dinamik_Bellek_Ayirma_Calisma_Sorulari.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week19_dynamic_memory_allocation)
+[🖼️ Sunum](/files/c/sunumlar/Hafta_19_Dinamik_Bellek_Ayirma.html) · [📖 Ders notu](/files/c/Hafta_19_Dinamik_Bellek_Ayirma.html) · [📝 Sorular](/files/c/sunumlar/Hafta_19_Dinamik_Bellek_Ayirma_Calisma_Sorulari.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week19_dynamic_memory_allocation) · [🕹️ İşaretçi ve Bellek Simülatörü](/files/c/sunumlar/Hafta_19_Isaretci_ve_Bellek_Simulatoru.html)
 
 ---
 
@@ -210,7 +210,7 @@ Boyutu derleme sırasında bilinmeyen veriler için program belleği çalışır
 
 Elle bellek yönetimi, derleyicinin çoğu zaman yakalayamadığı bir hata sınıfını beraberinde getirir. Bu hafta bu hataların başlıcaları sırayla incelenir: bellek sızıntıları, sarkan işaretçiler ve serbest bıraktıktan sonra kullanma, çift serbest bırakma ve geçersiz serbest bırakma, tampon taşmaları ve sınır dışı erişim. Her birinin belirtisi ve nedeni gösterildikten sonra bu hataların sanitizerler ve Valgrind ile nasıl saptandığı anlatılır. Çözümlü örnekte 19. haftanın dizisine bir sızıntı, bir serbest bıraktıktan sonra kullanma ve bir baytlık bir taşma eklenir; her hata farklı bir araçla bulunup düzeltilir.
 
-[🖼️ Sunum](/files/c/sunumlar/Hafta_20_Bellek_Hatalari.html) · [📖 Ders notu](/files/c/Hafta_20_Bellek_Hatalari.html) · [📝 Sorular](/files/c/sunumlar/Hafta_20_Bellek_Hatalari_Calisma_Sorulari.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week20_memory_errors_and_their_diagnosis)
+[🖼️ Sunum](/files/c/sunumlar/Hafta_20_Bellek_Hatalari.html) · [📖 Ders notu](/files/c/Hafta_20_Bellek_Hatalari.html) · [📝 Sorular](/files/c/sunumlar/Hafta_20_Bellek_Hatalari_Calisma_Sorulari.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week20_memory_errors_and_their_diagnosis) · [🕹️ İşaretçi ve Bellek Simülatörü](/files/c/sunumlar/Hafta_19_Isaretci_ve_Bellek_Simulatoru.html)
 
 ---
 
@@ -512,7 +512,7 @@ C ile yazılmış pek çok program onlarca yıldır kullanılıyor ve bakımı y
 
 ## Textbook
 
-[📕 Programming with C: Procedural Thinking and Practice (PDF, 6.0 MB)](https://sercankulcu.github.io/courses-pdfs/c/Programming-with-C.pdf)
+[📕 Programming with C: Procedural Thinking and Practice (PDF, 5.9 MB)](https://sercankulcu.github.io/courses-pdfs/c/Programming-with-C.pdf)
 
 ---
 
@@ -638,7 +638,7 @@ Arrays are the most basic way to keep many values of the same type together. The
 
 Pointers give C direct access to memory and are the feature that most sets the language apart. The week starts with memory addresses and the address-of operator, then covers pointer declaration, initialization, and dereferencing. It discusses `NULL`, uninitialized, and wild pointers, along with pointer types, `void *`, and type safety. Array-to-pointer decay, passing arrays to functions, and why `sizeof` changes inside them are explained as well. In the worked example, the failed swap function from week 11 is made to work, and an array-length bug caused by `sizeof` on a parameter is found and explained.
 
-[🖼️ Slides](/files/c/slides/Week_13_Introduction_to_Pointers.html) · [📖 Notes](/files/c/Week_13_Introduction_to_Pointers.html) · [📝 Questions](/files/c/slides/Week_13_Introduction_to_Pointers_Study_Questions.html) · [💻 Code (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week13_introduction_to_pointers)
+[🖼️ Slides](/files/c/slides/Week_13_Introduction_to_Pointers.html) · [📖 Notes](/files/c/Week_13_Introduction_to_Pointers.html) · [📝 Questions](/files/c/slides/Week_13_Introduction_to_Pointers_Study_Questions.html) · [💻 Code (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week13_introduction_to_pointers) · [🕹️ Pointer and Memory Simulator](/files/c/slides/Week_19_Pointer_and_Memory_Simulator.html)
 
 ---
 
@@ -688,7 +688,7 @@ Recursion solves a problem by reducing it to a smaller instance of the same prob
 
 Data whose size is unknown at compile time has to be requested while the program runs. The week compares the heap with the stack and introduces `malloc`, `calloc`, `realloc` and `free`. It covers checking allocation failures, growable arrays and dynamically allocated two-dimensional arrays. Ownership, lifetime, allocation conventions and `init`/`destroy` pairs settle which code frees which block. The worked example builds a growable array that doubles its capacity with `realloc` and frees cleanly; it is the data structure the rest of the course keeps coming back to.
 
-[🖼️ Slides](/files/c/slides/Week_19_Dynamic_Memory_Allocation.html) · [📖 Notes](/files/c/Week_19_Dynamic_Memory_Allocation.html) · [📝 Questions](/files/c/slides/Week_19_Dynamic_Memory_Allocation_Study_Questions.html) · [💻 Code (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week19_dynamic_memory_allocation)
+[🖼️ Slides](/files/c/slides/Week_19_Dynamic_Memory_Allocation.html) · [📖 Notes](/files/c/Week_19_Dynamic_Memory_Allocation.html) · [📝 Questions](/files/c/slides/Week_19_Dynamic_Memory_Allocation_Study_Questions.html) · [💻 Code (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week19_dynamic_memory_allocation) · [🕹️ Pointer and Memory Simulator](/files/c/slides/Week_19_Pointer_and_Memory_Simulator.html)
 
 ---
 
@@ -696,7 +696,7 @@ Data whose size is unknown at compile time has to be requested while the program
 
 Manual memory management brings a class of bugs that the compiler usually cannot catch. The week goes through the main ones in turn: memory leaks, dangling pointers and use-after-free, double free and invalid free, and buffer overruns with out-of-bounds access. After the symptoms and causes of each are shown, it explains how sanitizers and Valgrind detect them. In the worked example the growable array from week 19 is seeded with a leak, a use-after-free and a one-byte overrun, and each bug is found and fixed with a different tool.
 
-[🖼️ Slides](/files/c/slides/Week_20_Memory_Errors.html) · [📖 Notes](/files/c/Week_20_Memory_Errors.html) · [📝 Questions](/files/c/slides/Week_20_Memory_Errors_Study_Questions.html) · [💻 Code (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week20_memory_errors_and_their_diagnosis)
+[🖼️ Slides](/files/c/slides/Week_20_Memory_Errors.html) · [📖 Notes](/files/c/Week_20_Memory_Errors.html) · [📝 Questions](/files/c/slides/Week_20_Memory_Errors_Study_Questions.html) · [💻 Code (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week20_memory_errors_and_their_diagnosis) · [🕹️ Pointer and Memory Simulator](/files/c/slides/Week_19_Pointer_and_Memory_Simulator.html)
 
 ---
 

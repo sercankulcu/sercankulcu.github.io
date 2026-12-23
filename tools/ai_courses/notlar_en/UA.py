@@ -1,8 +1,6 @@
 # -*- coding: utf-8 -*-
 NOT = dict(
-    excerpt=('Guide to AI and Data Courses, Chapter 21 lecture notes: the question, history and core concepts of Remote '
-             'Sensing; spectral signatures and NDVI, pixel classification and map accuracy, change detection; worked '
-             'examples, overlaps and differences with neighboring courses.'),
+    excerpt='Chapter 21 lecture notes, Remote Sensing: spectral signatures and NDVI, pixel classification and map accuracy, change detection, with worked examples.',
     lead=('Finding out how much a forest shrank this summer does not require anyone to climb every hill: a satellite '
           'hundreds of kilometers overhead measures the same spot every few days. What it sends back, though, is not a '
           'photograph but a handful of numbers for each pixel, recording how much light returned at different '
@@ -166,7 +164,7 @@ NOT = dict(
              '<tr><td>0.04</td><td>0.06</td><td>0.09</td><td>0.10</td></tr></tbody></table></div>'
              '<ol class="nt-steps">'
              '<li><strong>Pixels above the threshold.</strong> The 6 pixels shown in bold exceed 0.5.</li>'
-             '<li><strong>Pixel area.</strong> The shortwave infrared bands have a resolution of 20 m, so one pixel covers '
+             '<li><strong>Pixel area.</strong> The main shortwave infrared bands of Sentinel-2 have a resolution of 20 m, so one pixel covers '
              '<span class="m">20 × 20 = 400 m²</span>, or 0.04 ha.</li>'
              '<li><strong>Burned area.</strong> <span class="m">6 × 0.04 = 0.24 ha</span>.</li>'
              '<li><strong>Mean severity.</strong> <span class="m">(0.72 + 0.80 + 0.65 + 0.75 + 0.70 + 0.68)/6 = '
@@ -231,7 +229,7 @@ NOT = dict(
         'T. M. Lillesand, R. W. Kiefer and J. W. Chipman, <em>Remote Sensing and Image Interpretation</em> (7th ed., '
         '2015): a textbook-level treatment of sensors, spectral behavior and image interpretation.',
         'J. R. Jensen, <em>Remote Sensing of the Environment: An Earth Resource Perspective</em> (2nd ed., 2007): '
-        'covers corrections, classification and accuracy assessment in detail.',
+        'covers sensing systems and applications to vegetation, water, soils and cities in detail.',
         'J. A. Richards, <em>Remote Sensing Digital Image Analysis</em> (5th ed., 2013): gives a mathematical '
         'presentation of the numerical methods used in classification and image analysis.',
     ],

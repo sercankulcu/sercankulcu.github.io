@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Hafta 46 — ABI ve Başka Dillerle Birlikte Çalışma"
 permalink: /files/c/Hafta_46_ABI_ve_Diller_Arasi_Calisma.html
-excerpt: "C bugün en çok, başka dillerin çağırdığı bir katman olarak kullanılır. Python, Rust, Java, Go ve Ruby, işletim sisteminin kullandığı C çağrı kuralına uyar. Bu yüzden yabancı çağıranlar için C API'si tasarlamak ayrı bir beceri ister."
+excerpt: "C ile Programlama dersi Hafta 46 ders notu: çağrı kuralı, ad bozma ve extern \"C\", yabancı çağıranlar için API tasarımı, Python ve Rust'tan çağırma."
 lang: tr
 hreflang:
   tr: /files/c/Hafta_46_ABI_ve_Diller_Arasi_Calisma.html
@@ -83,7 +83,7 @@ course:
     </tbody>
   </table>
 
-  <p>Windows x64 argümanlar için başka yazmaçlar kullanır (<code>rcx rdx r8 r9</code>); bu yüzden birine göre derlenmiş bir kütüphane ötekine bağlanamaz. Bu ayrıntılar çoğu zaman gerekmez, ama pratikte iki olgu önemlidir: <strong>küçük bir yapı yazmaçlarla, büyük bir yapı ise gizli bir işaretçiyle geçirilir</strong> ve bu eşik ABI'nin parçasıdır. Bir yapıyı 16 bayttan 24 bayta büyütmek, onu alan her fonksiyonun çağrılma biçimini değiştirebilir. Bu, 45. haftada anlatılan ABI kırılmasının en zor fark edilen biçimidir.</p>
+  <p>Windows x64 argümanlar için başka yazmaçlar kullanır (<code>rcx rdx r8 r9</code>); bu yüzden birine göre derlenmiş bir kütüphane ötekine bağlanamaz. Bu ayrıntılar çoğu zaman gerekmez, ama pratikte iki olgu önemlidir: <strong>en çok 16 baytlık bir yapı yazmaçlarla geçirilebilir, daha büyüğü yığına kopyalanır (Windows x64 kopyanın adresini geçirir)</strong> ve bu eşik ABI'nin parçasıdır. Bir yapıyı 16 bayttan 24 bayta büyütmek, onu alan her fonksiyonun çağrılma biçimini değiştirebilir. Bu, 45. haftada anlatılan ABI kırılmasının en zor fark edilen biçimidir.</p>
 
   <p>Bunu, 34. haftadaki yöntemle derleyicinin ürettiği assembly'yi okuyarak kendiniz görebilirsiniz:</p>
 
@@ -297,8 +297,8 @@ import ctypes, os
 
 lib = ctypes.CDLL(os.path.abspath("libmathlib.so"))
 
-# Declare every signature. ctypes assumes int otherwise, and a wrong
-# assumption about a double is silent corruption, not an error.
+# Declare every signature. Without argtypes ctypes refuses a float;
+# without restype it reads a double result as an int, silently.
 lib.ml_add.argtypes = [ctypes.c_int, ctypes.c_int]
 lib.ml_add.restype  = ctypes.c_int
 
@@ -442,8 +442,8 @@ LD_LIBRARY_PATH=. ./cppapp</code></pre>
 <pre><code>mkdir bare &amp;&amp; sed '/^#ifdef __cplusplus/,/^#endif/d' mathlib.h &gt; bare/mathlib.h
 cp mathlib.c bare/
 g++ -fpermissive -fPIC -shared -x c++ bare/mathlib.c -o libmangled.so 2&gt;/dev/null
-nm -D libmangled.so | grep ' T ' | head -3
-nm -D libmangled.so | grep ' T ' | head -3 | c++filt</code></pre>
+nm -D libmangled.so | grep ml_add
+nm -D libmangled.so | grep ml_add | c++filt</code></pre>
 
   <p><code>ml_add</code> yerine <code>_Z6ml_addii</code> görünür. Hiçbir dilin FFI'ı bu adı bulamaz. <code>extern "C"</code> korumasının altı satırı bu sorunu önler.</p>
 
@@ -467,14 +467,14 @@ static inline uint64_t read_timestamp(void)
     return ((uint64_t)high &lt;&lt; 32) | low;
 }</code></pre>
 
-  <p>Sözdiziminde sırasıyla komutlar, çıktılar, girdiler ve clobber listesi yer alır. <code>volatile</code>, derleyicinin bu ifadeyi başka yere taşımasını ya da silmesini engeller.</p>
+  <p>Sözdiziminde sırasıyla komutlar, çıktılar, girdiler ve clobber listesi yer alır. <code>volatile</code>, derleyicinin bu deyimi silmesini engeller; deyimin yeri çevredeki koda göre yine de değişebilir.</p>
 
   <p><strong>Mümkünse bir intrinsic kullanın.</strong> Derleyici intrinsic'leri aynı komutları sıradan fonksiyonlar gibi sunar. Böylece en iyileyici (optimizer) çevredeki kodun sırasını yine değiştirebilir ve onları satır içine alabilir:</p>
 
 <pre><code>#include &lt;immintrin.h&gt;
 uint64_t t = __rdtsc();                      /* same instruction */
 
-int bits = __builtin_popcount(x);            /* week 25, in one instruction */
+int bits = __builtin_popcount(x);            /* week 25; one instruction with -mpopcnt */
 if (__builtin_add_overflow(a, b, &amp;sum)) { }  /* week 36's check, correctly */</code></pre>
 
   <p>Sonuncusu özellikle önemlidir: <code>__builtin_add_overflow</code> toplamayı yapar ve taşmayı, tanımsız davranışa yol açmadan bildirir. 36. hafta bu soruna bir bölüm ayırmıştı. C23 aynı işlevleri <code>&lt;stdckdint.h&gt;</code> içinde standartlaştırır.</p>
@@ -489,8 +489,8 @@ if (__builtin_add_overflow(a, b, &amp;sum)) { }  /* week 36's check, correctly *
     <tbody>
       <tr><td>Genel başlıkta <code>extern "C"</code> olmaması</td><td>C++ çağıranlar tanımsız başvuru alır</td><td>Korumayı ekleyin.</td></tr>
       <tr><td>Yabancı bir bellek ayırıcının işaretçisini serbest bırakmak</td><td>Özellikle Windows'ta heap bozulması</td><td>Kendi serbest bırakma fonksiyonunuzu dışa aktarın.</td></tr>
-      <tr><td>ctypes'ta <code>argtypes</code> bildirmemek</td><td>Double değerler sessizce int olarak geçirilir</td><td>Her imzayı bildirin.</td></tr>
-      <tr><td>Geri çağırma nesnesinin çöp olarak toplanmasına izin vermek</td><td>C, serbest bırakılmış belleği çağırır</td><td>Çağrı süresince bir başvuru tutun.</td></tr>
+      <tr><td>ctypes'ta <code>restype</code> bildirmemek</td><td>double sonuç sessizce int olarak okunur</td><td>Her imzayı bildirin.</td></tr>
+      <tr><td>Geri çağırma nesnesinin çöp olarak toplanmasına izin vermek</td><td>C, serbest bırakılmış belleği çağırır</td><td>C çağırabildiği sürece bir başvuru tutun.</td></tr>
       <tr><td>FFI üzerinden değerle yapı geçirmek</td><td>Dolgu karşı tarafta birebir yeniden kurulmalıdır</td><td>Opak tanıtıcılar.</td></tr>
       <tr><td>FFI yüzeyinde değişken argümanlı fonksiyonlar</td><td>Çoğu bağlama bunları çağıramaz</td><td>Dizi ve sayı.</td></tr>
       <tr><td>Hata kanalı olarak <code>errno</code></td><td>Dil sınırının öbür yanından okunması zordur</td><td>Açık bir durum dönüşü.</td></tr>

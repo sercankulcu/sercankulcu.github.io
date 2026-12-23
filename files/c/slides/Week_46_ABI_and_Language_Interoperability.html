@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Week 46: ABI and Interfacing with Other Languages"
 permalink: /files/c/slides/Week_46_ABI_and_Language_Interoperability.html
-excerpt: "Programming with C, Week 46 slides: the calling convention, name mangling and extern \"C\", designing a C API for foreign callers, one library called from Python, Rust and C++, inline assembly and intrinsics."
+excerpt: "Programming with C, Week 46 slides: the calling convention, name mangling and extern \"C\", designing a C API for foreign callers."
 lang: en
 hreflang:
   tr: /files/c/sunumlar/Hafta_46_ABI_ve_Diller_Arasi_Calisma.html
@@ -383,8 +383,8 @@ MlStatus ml_each(<span class="kw">const</span> <span class="kw">double</span> *v
 
 lib = ctypes.CDLL(os.path.abspath("libmathlib.so"))
 
-<span class="cm"># Declare every signature. ctypes assumes int otherwise, and a wrong</span>
-<span class="cm"># assumption about a double is silent corruption, not an error.</span>
+# Declare every signature. Without argtypes ctypes refuses a float;
+# without restype it reads a double result as an <span class="kw">int</span>, silently.
 lib.ml_add.argtypes = [ctypes.c_int, ctypes.c_int]
 lib.ml_add.restype  = ctypes.c_int
 
@@ -397,7 +397,7 @@ lib.ml_make_range.restype  = ctypes.POINTER(ctypes.c_double)
 lib.ml_free.argtypes = [ctypes.POINTER(ctypes.c_double)]</pre>
           <ul class="ds-deck__small c46-gap">
             <li><code>argtypes</code> and <code>restype</code> repeat the C prototype in Python. ctypes cannot read the header.</li>
-            <li>Without them, ctypes assumes <code>int</code> everywhere. A <code>double</code> then travels in the wrong register (<code>xmm0</code> versus <code>rax</code>): silent corruption, not an error.</li>
+            <li>Without <code>argtypes</code>, passing a Python float raises <code>ArgumentError</code>. Without <code>restype</code>, ctypes assumes an <code>int</code> result: it reads <code>eax</code> while the <code>double</code> is in <code>xmm0</code>, and no error appears.</li>
             <li>The handle functions are declared with <code>ctypes.c_void_p</code>: Python holds the accumulator only as an address.</li>
           </ul>
         </section>
@@ -536,8 +536,8 @@ accumulator mean = 20</pre>
 <pre class="c46-xs">mkdir bare &amp;&amp; sed '/^#ifdef __cplusplus/,/^#endif/d' mathlib.h &gt; bare/mathlib.h
 cp mathlib.c bare/
 g++ -fpermissive -fPIC -shared -x c++ bare/mathlib.c -o libmangled.so 2&gt;/dev/null
-nm -D libmangled.so | grep ' T ' | head -3
-nm -D libmangled.so | grep ' T ' | head -3 | c++filt</pre>
+nm -D libmangled.so | grep ml_add
+nm -D libmangled.so | grep ml_add | c++filt</pre>
           <div class="ds-deck__two c46-two c46-gap">
             <div><p class="c46-lbl">Mangled symbols (selection)</p><pre class="c46-con c46-xs">_Z6ml_addii
 _Z7ml_freePd
@@ -583,7 +583,7 @@ print("visited total =", total[0])</pre>
             <div class="ds-deck__step"><pre class="c46-con c46-anat"><mark>__asm__</mark> volatile ("rdtsc" : "=a"(low), "=d"(high));
 <mark>__asm__</mark> volatile (template : outputs : inputs : clobbers);</pre><p class="ds-deck__stepnote"><code>__asm__</code>: GCC's extended assembly statement (Clang accepts it too).</p></div>
             <div class="ds-deck__step"><pre class="c46-con c46-anat">__asm__ <mark>volatile</mark> ("rdtsc" : "=a"(low), "=d"(high));
-__asm__ <mark>volatile</mark> (template : outputs : inputs : clobbers);</pre><p class="ds-deck__stepnote"><code>volatile</code> prevents the compiler from moving or eliding it.</p></div>
+__asm__ <mark>volatile</mark> (template : outputs : inputs : clobbers);</pre><p class="ds-deck__stepnote"><code>volatile</code> keeps the compiler from deleting the statement; it may still be moved relative to other code.</p></div>
             <div class="ds-deck__step"><pre class="c46-con c46-anat">__asm__ volatile (<mark>"rdtsc"</mark> : "=a"(low), "=d"(high));
 __asm__ volatile (<mark>template</mark> : outputs : inputs : clobbers);</pre><p class="ds-deck__stepnote">The instructions: here the single instruction <code>rdtsc</code>, which reads the time-stamp counter.</p></div>
             <div class="ds-deck__step"><pre class="c46-con c46-anat">__asm__ volatile ("rdtsc" : <mark>"=a"(low), "=d"(high)</mark>);
@@ -600,7 +600,7 @@ __asm__ volatile (template : outputs : <mark>inputs : clobbers</mark>);</pre><p 
 <pre class="c46-sm c46-gap"><span class="kw">#include</span> &lt;immintrin.h&gt;
 uint64_t t = __rdtsc();                      <span class="cm">/* same instruction */</span>
 
-<span class="kw">int</span> bits = __builtin_popcount(x);            <span class="cm">/* week 25, in one instruction */</span>
+<span class="kw">int</span> bits = __builtin_popcount(x);            <span class="cm">/* week 25; one instruction with -mpopcnt */</span>
 <span class="kw">if</span> (__builtin_add_overflow(a, b, &amp;sum)) { }  <span class="cm">/* week 36's check, correctly */</span></pre>
           <ul class="ds-deck__small c46-gap">
             <li><code>__builtin_add_overflow</code> performs the addition and reports overflow without ever invoking undefined behavior, the problem week 36 spent a section on. C23 standardizes equivalents in <code>&lt;stdckdint.h&gt;</code>.</li>
@@ -617,8 +617,8 @@ uint64_t t = __rdtsc();                      <span class="cm">/* same instructio
             <tbody>
               <tr><td>No <code>extern "C"</code> in a public header</td><td>C++ callers get undefined references</td><td>Add the guard</td></tr>
               <tr><td>Freeing a foreign allocator's pointer</td><td>Heap corruption, especially on Windows</td><td>Export your own <code>free</code></td></tr>
-              <tr><td>Not declaring <code>argtypes</code> in ctypes</td><td>Doubles passed as ints, silently</td><td>Declare every signature</td></tr>
-              <tr><td>Letting a callback object be collected</td><td>C calls into freed memory</td><td>Keep a reference for the call's duration</td></tr>
+              <tr><td>Not declaring restype in ctypes</td><td>A double result is read as an int, silently</td><td>Declare every signature</td></tr>
+              <tr><td>Letting a callback object be collected</td><td>C calls into freed memory</td><td>Keep a reference as long as C may call it</td></tr>
               <tr><td>Structs by value across an FFI</td><td>Padding must be replicated exactly</td><td>Opaque handles</td></tr>
               <tr><td>Variadic functions in an FFI surface</td><td>Most bindings cannot call them</td><td>Array plus count</td></tr>
               <tr><td><code>errno</code> as the error channel</td><td>Hard to read across a boundary</td><td>An explicit status return</td></tr>

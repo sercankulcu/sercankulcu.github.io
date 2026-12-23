@@ -1,8 +1,6 @@
 # -*- coding: utf-8 -*-
 NOT = dict(
-    excerpt=('Guide to AI and Data Courses, Chapter 38 lecture notes: the question and core concepts of AI in Cybersecurity; '
-             'base rates and false alarms, anomaly-based detection, robustness to adversarial examples; worked examples, '
-             'overlaps and differences with neighboring courses.'),
+    excerpt='Chapter 38 lecture notes, AI in Cybersecurity: base rates and false alarms, anomaly-based detection, robustness to adversarial examples, with worked examples.',
     lead=('Every day a million connections pass through an organization\'s gateway, and only a few hundred of them are '
           'attacks. No one can inspect every connection, so a model does the inspecting and passes anything suspicious on '
           'to an analyst. If the model raises too many false alarms, the analyst stops reading them, and an attacker who '
@@ -70,8 +68,8 @@ NOT = dict(
              'detector actually does worse.</li></ol>'
              '<p>If the false alarm rate is cut tenfold to <span class="m">0.1%</span>, FP = 999, the number of alarms drops '
              'to <span class="m">1989</span> and the precision rises to <span class="m">990 / 1989 ≈ 0.50</span>. The '
-             'detector is no better at finding attacks than before; only the false alarm rate has fallen, yet the alarms '
-             'have become twice as trustworthy.</p>'),
+             'detector is no better at finding attacks than before; only the false alarm rate has fallen, yet the precision '
+             'is more than five times higher.</p>'),
             'In practice this arithmetic matters because an analyst can only review so many alarms a day. At five minutes '
             'per alarm, 1989 alarms add up to about 166 hours of work, and 10,980 alarms are a backlog nobody could ever '
             'clear. Security teams therefore choose a model not only by its recall but also by the <em>alarm load it '
@@ -117,7 +115,7 @@ NOT = dict(
              'about 65 false alarms a day.</p>'),
             'Because the model is simple, its limitations are easy to see. If normal behavior is not bell-shaped, or if it '
             'changes over the day (night differs from day), the z-score is misleading. An attacker can also choose a "low '
-            'and slow" pattern that stays within the normal range; in the example above, activity kept below 8 per hour '
+            'and slow" pattern that stays within the normal range; in the example above, activity kept below 800 connections per hour '
             'never triggers an alarm. Real systems therefore add context such as the hour of the day, work with many '
             'features, and retrain the model regularly on fresh data (concept drift).',
             ('hata', '<p>Equating anomalous with malicious. A software update, a new marketing campaign or a busy working '
@@ -198,8 +196,8 @@ NOT = dict(
          'increased. Give two possible causes and how to deal with them.',
          'The first is concept drift: the network\'s behavior has changed (new applications, different working hours), so '
          'the old "normal" is no longer normal; the remedy is to retrain on recent data and monitor the drift. The second '
-         'is that the feature distribution has shifted because the attacker or the environment has changed; again the '
-         'remedy is to refresh the model and to use contextual features.'),
+         'is a change in how the data is collected (a new sensor, a different log format); the remedy is to fix the '
+         'feature extraction and measure normal behavior again.'),
         ('An analyst spends 5 minutes on each alarm and has 6 hours a day for reviewing alarms. How many alarms a day can '
          'they review in full? What can be done about the detector above with 1% false alarms (10,980 alarms)?',
          '6 hours is 360 minutes, and <span class="m">360 / 5 = 72</span> alarms. 10,980 alarms is far beyond that. '

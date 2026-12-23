@@ -56,7 +56,8 @@ REVIEW_COUNTS = {  # bulgu, duzeltilen, reddedilen (2026-12-12/13 teknik incelem
     'agt': (14, 12, 2), 'data_structures': (18, 18, 0), 'java': (44, 44, 0),
     'computer': (25, 24, 1), 'algorithms': (13, 13, 0), 'os': (16, 16, 0),
 }
-DECKS_REVIEWED = ['data_structures', 'agt', 'computer', 'algorithms', 'advanced_algorithms', 'os', 'java', 'dsa_c']  # 2026-12-23
+DECKS_REVIEWED = ['data_structures', 'agt', 'computer', 'algorithms', 'advanced_algorithms', 'os', 'java', 'dsa_c',
+                  'microprocessors', 'c', 'ai_courses']  # 2026-12-23
 PROOFREAD = ['agt', 'data_structures', 'java', 'computer', 'algorithms', 'advanced_algorithms', 'os', 'dsa_c',
              'microprocessors']
 NATIVE_EN = ['algorithms', 'java', 'os', 'agt', 'computer', 'microprocessors', 'advanced_algorithms', 'dsa_c',

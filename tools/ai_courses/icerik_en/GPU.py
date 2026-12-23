@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 ICERIK = dict(
-    excerpt=('Guide to AI and Data Courses, Chapter 37 slides: GPU Programming and Parallel Computing — thread model, '
-             'memory hierarchy, parallel patterns, speedup, history, neighboring courses, overlaps.'),
+    excerpt='Chapter 37 slides, GPU Programming and Parallel Computing: thread model, memory hierarchy, parallel patterns, speedup, history and neighboring courses.',
     gundem=['CPU and GPU', 'Thread model', 'Memory hierarchy', 'Parallel patterns', 'Measuring performance', 'Neighboring courses'],
     tanim=('GPU programming studies <b>data-parallel</b> computation, which applies the same operation to thousands of '
            'data elements at once. Using a model such as CUDA, the course teaches how to organize threads, use the memory '

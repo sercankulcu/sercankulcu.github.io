@@ -1,8 +1,6 @@
 # -*- coding: utf-8 -*-
 NOT = dict(
-    excerpt=('Guide to AI and Data Courses, Chapter 18 lecture notes: the question, history and core concepts of Computer '
-             'Vision; the camera model and stereo depth, corner features, matching and RANSAC, and evaluating object '
-             'detection with IoU and AP, with worked examples and the overlaps and differences with neighboring courses.'),
+    excerpt='Chapter 18 lecture notes, Computer Vision: the camera model and stereo depth, corner features, matching and RANSAC, evaluating object detection with IoU and AP.',
     lead=('When your phone frames a face, or a car spots a pedestrian through its front camera and issues a brake warning, '
           'the computer is looking at nothing but a table of numbers. Yet from that table it concludes that "someone is '
           'there, 8 meters away". Computer vision is the course about this journey from pixels to meaning: using geometry '
@@ -44,7 +42,7 @@ NOT = dict(
         dict(baslik='The camera model and stereo depth', govde=[
             'The simplest model of image formation is the <strong>pinhole model</strong>, in which every point of the scene '
             'reaches the image plane along a ray through the camera center. If a point has camera coordinates '
-            '<span class="m">(X, Y, Z)</span>, where <span class="m">Z</span> is its distance from the camera (its depth), '
+            '<span class="m">(X, Y, Z)</span>, where <span class="m">Z</span> is its distance along the optical axis (its depth), '
             'its pixel position is found by dividing by <span class="m">Z</span>.',
             ('tanim', 'Pinhole projection', '<span class="m">u = f<sub>x</sub> · X / Z + c<sub>x</sub></span>, '
              '<span class="m">v = f<sub>y</sub> · Y / Z + c<sub>y</sub></span>. Here '
@@ -82,7 +80,7 @@ NOT = dict(
              '<p>The same one-pixel error produces a 0.4 m mistake at 6 meters but an 8 m mistake at 24 meters. Depth error '
              'grows with the square of the distance, which is why stereo cameras are reliable at short range, while long '
              'range calls for a wider baseline or other sensors.</p>'),
-            ('hata', '<p>Believing that depth can be estimated from a single image as well. With the camera above, the point '
+            ('hata', '<p>Believing that the geometry of a single image is enough to compute depth. With the camera above, the point '
              '<span class="m">(0.5, 0.25, 5)</span> and the point twice as far away, <span class="m">(1, 0.5, 10)</span>, '
              'both land on the pixel <span class="m">(u, v) = (400, 280)</span>; every point on the same ray maps to the same '
              'pixel. Depth can only come from a second image, from the known size of an object, or from learned prior '

@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Week 40: Network Programming with Sockets"
 permalink: /files/c/slides/Week_40_Network_Programming_with_Sockets.html
-excerpt: "Programming with C, Week 40 slides: client and server call sequences, getaddrinfo, byte order, message framing, partial transfers, timeouts, and a forking line server."
+excerpt: "Programming with C, Week 40 slides: client and server call sequences, getaddrinfo, byte order, message framing, partial transfers, timeouts."
 lang: en
 hreflang:
   tr: /files/c/sunumlar/Hafta_40_Ag_Programlama.html
@@ -167,11 +167,13 @@ hints.ai_socktype = SOCK_STREAM;    <span class="cm">/* TCP */</span>
     <span class="kw">return</span> -1;
 }
 
+<span class="kw">int</span> fd = -1;
 <span class="kw">for</span> (<span class="kw">struct</span> addrinfo *ai = list; ai != NULL; ai = ai-&gt;ai_next) {
-    <span class="kw">int</span> fd = socket(ai-&gt;ai_family, ai-&gt;ai_socktype, ai-&gt;ai_protocol);
+    fd = socket(ai-&gt;ai_family, ai-&gt;ai_socktype, ai-&gt;ai_protocol);
     <span class="kw">if</span> (fd &lt; 0) <span class="kw">continue</span>;
     <span class="kw">if</span> (connect(fd, ai-&gt;ai_addr, ai-&gt;ai_addrlen) == 0) <span class="kw">break</span>;   <span class="cm">/* success */</span>
     close(fd);
+    fd = -1;
 }
 freeaddrinfo(list);                  <span class="cm">/* the list is allocated */</span></pre>
           <p class="ds-deck__foot">Do not fill in a <code>struct sockaddr_in</code> by hand: <code>getaddrinfo</code> resolves a host and service, handles IPv4 and IPv6 identically, and returns ready-made structures. Headers: <code>&lt;sys/socket.h&gt;</code>, <code>&lt;netdb.h&gt;</code>.</p>
@@ -210,7 +212,7 @@ listen(listener, 16);                        <span class="cm">/* backlog */</spa
     close(conn);
 }</pre>
             <ul class="ds-deck__small c40-gap">
-              <li><code>SO_REUSEADDR</code> is <strong>not optional</strong> in practice. After a server exits, the kernel keeps the address in <code>TIME_WAIT</code> for up to two minutes, and on the second run <code>bind</code> fails with “Address already in use”.</li>
+              <li><code>SO_REUSEADDR</code> is <strong>not optional</strong> in practice. If the server closed a connection first, the kernel keeps the address in <code>TIME_WAIT</code> for a while after it exits (60 seconds on Linux), and on the second run <code>bind</code> fails with “Address already in use”.</li>
               <li>The <strong>backlog</strong> is the queue of completed connections waiting for <code>accept</code>. Beyond it, further connections wait or are refused, depending on the system.</li>
               <li><code>accept</code> returns a <strong>new</strong> descriptor for each connection; the finished connection is closed, the listening socket stays open.</li>
             </ul>
@@ -280,7 +282,7 @@ listen(listener, 16);                        <span class="cm">/* backlog */</spa
               <tr><td><code>recv</code> returns 0</td><td>Peer closed in an orderly way; you are done</td></tr>
               <tr><td><code>ECONNRESET</code></td><td>Peer vanished abruptly</td></tr>
               <tr><td><code>EPIPE</code> + <code>SIGPIPE</code></td><td>You wrote to a closed connection</td></tr>
-              <tr><td><code>ETIMEDOUT</code></td><td>No response within the limit</td></tr>
+              <tr><td><code>ETIMEDOUT</code></td><td>TCP gave up: the peer did not respond</td></tr>
               <tr><td><code>EINTR</code></td><td>A signal arrived; retry</td></tr>
             </tbody>
           </table>
@@ -384,7 +386,7 @@ freeaddrinfo(list);</pre>
 }</pre>
             <ul class="ds-deck__small c40-gap c40-cols">
               <li>Each process <strong>closes the descriptor it does not use</strong>: the child the listener, the parent the connection. Week 39's pipe rule again.</li>
-              <li><code>accept</code> returning <code>EINTR</code> is normal: when a child exits, <code>SIGCHLD</code> arrives.</li>
+              <li><code>accept</code> returning <code>EINTR</code> is normal: Ctrl-C interrupts it, and the loop then sees <code>stop</code>. After <code>SIGCHLD</code> it restarts by itself, because of <code>SA_RESTART</code>.</li>
               <li>The child leaves with <code>_exit</code>; the parent's buffers are not flushed twice.</li>
               <li>Ctrl-C sets the <code>stop</code> flag; the loop ends and the server prints <code>stopped</code>.</li>
             </ul>
@@ -573,9 +575,9 @@ head -c 1000000 /dev/zero | tr '\0' 'x' | ./echoclient localhost 8080</pre>
           <p class="ds-deck__kicker">Worked Example</p>
           <h2>Three Defenses That Keep the Server Alive</h2>
           <div class="ds-deck__grid ds-deck__grid--3">
-            <div class="ds-deck__card"><span class="ds-deck__tag">1</span><strong><code>SIGPIPE</code> ignored</strong>Remove <code>signal(SIGPIPE, SIG_IGN)</code>, connect with <code>nc</code>, and kill the client while the server is replying: the server process dies.</div>
+            <div class="ds-deck__card"><span class="ds-deck__tag">1</span><strong><code>SIGPIPE</code> ignored</strong>Remove <code>signal(SIGPIPE, SIG_IGN)</code> and the <code>MSG_NOSIGNAL</code> flag, connect with <code>nc</code>, and kill the client while the server is replying: the child serving it dies. A server without <code>fork</code> would die itself.</div>
             <div class="ds-deck__card"><span class="ds-deck__tag">2</span><strong><code>SIGCHLD</code> reaped</strong>Remove the handler, run a hundred connections in a loop, and <code>ps -el | grep defunct</code> still lists every one.</div>
-            <div class="ds-deck__card"><span class="ds-deck__tag">3</span><strong><code>SO_REUSEADDR</code></strong>Remove it, stop the server, and restart at once: <code>bind: Address already in use</code> for up to two minutes.</div>
+            <div class="ds-deck__card"><span class="ds-deck__tag">3</span><strong><code>SO_REUSEADDR</code></strong>Remove it, end a session with <code>quit</code> so that the server closes first, then stop and restart the server at once: <code>bind: Address already in use</code>, for about a minute on Linux.</div>
           </div>
           <p class="c40-lbl c40-gap">Watch the bytes</p>
 <pre class="c40-sm">sudo tcpdump -i lo -A 'port 8080'</pre>
@@ -686,7 +688,7 @@ handle_line(line);             <span class="cm">/* assumes one whole line */</sp
             <ol>
               <li>TCP delivers a byte stream, not records. Several <code>send</code> calls may arrive in one <code>recv</code>, and one <code>send</code> may arrive in many pieces; the application must impose a delimiter, a length prefix, or a fixed size, and accumulate until a complete message is present.</li>
               <li>0: the peer closed in an orderly way, which is normal. Negative: an error, with the reason in <code>errno</code> (<code>ECONNRESET</code>, <code>EAGAIN</code> on a timeout, <code>EINTR</code> to retry).</li>
-              <li>After a connection closes, the address stays in <code>TIME_WAIT</code> for up to two minutes, and <code>bind</code> fails during the wait. The option permits the rebind.</li>
+              <li>On the side that closes a connection first, the address stays in <code>TIME_WAIT</code> for a while (60 seconds on Linux), and <code>bind</code> fails during the wait. The option permits the rebind.</li>
               <li>Writing to a closed connection raises <code>SIGPIPE</code>, whose default action is to terminate the process. Ignore the signal or pass <code>MSG_NOSIGNAL</code>, so the error arrives as <code>EPIPE</code>.</li>
             </ol>
           </details>

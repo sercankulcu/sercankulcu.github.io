@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Hafta 53: Kısıtlı Kaynaklarla Programlama"
 permalink: /files/c/sunumlar/Hafta_53_Kisitli_Kaynaklarla_Programlama.html
-excerpt: "C ile Programlama dersi Hafta 53 sunumu: malloc yerine statik ayırma, sabit bloklu havuz ve halka tampon; Q16.16 sabit nokta; kod boyutunu ölçmek; watchdog ve hata işleyicisi."
+excerpt: "C ile Programlama dersi Hafta 53 sunumu: malloc yerine statik ayırma, sabit bloklu havuz ve halka tampon, Q16.16 sabit nokta, kod boyutunu ölçmek."
 lang: tr
 hreflang:
   tr: /files/c/sunumlar/Hafta_53_Kisitli_Kaynaklarla_Programlama.html
@@ -124,7 +124,7 @@ course:
         <section class="ds-deck__slide" data-title="Dört Neden" data-section="malloc Neden Yasaktır">
           <p class="ds-deck__kicker">malloc Neden Yasaktır</p>
           <h2>Dört Neden</h2>
-          <p class="ds-deck__small">MISRA C, JPL'nin uçuş kuralları ve otomotiv ile tıp alanındaki çoğu standart, ilk kurulumdan sonra dinamik bellek ayırmayı yasaklar. 19. haftadaki masaüstü ayırıcı bu sorunları sorunsuz karşılar, gömülü bir ayırıcı karşılayamaz.</p>
+          <p class="ds-deck__small">MISRA C dinamik bellek ayırmayı tümüyle, JPL'nin uçuş kuralları ise ilk kurulumdan sonra yasaklar; otomotiv ve tıp alanındaki birçok proje aynı kurallara uyar. 19. haftadaki masaüstü ayırıcı bu sorunları sorunsuz karşılar, gömülü bir ayırıcı karşılayamaz.</p>
           <table class="ds-deck__table c53-tbl">
             <thead><tr><th>Sorun</th><th>Masaüstünde</th><th>Mikrodenetleyicide</th></tr></thead>
             <tbody>
@@ -180,7 +180,8 @@ course:
           <h2>Havuz Kodu: Boş Liste</h2>
 <pre class="c53-sm"><span class="kw">typedef</span> <span class="kw">struct</span> Block { <span class="kw">struct</span> Block *next; } Block;
 
-<span class="kw">static</span> <span class="kw">uint8_t</span>  pool_storage[POOL_BLOCKS * POOL_BLOCK_SIZE];
+<span class="kw">static</span> _Alignas(max_align_t) uint8_t
+    pool_storage[POOL_BLOCKS * POOL_BLOCK_SIZE];
 <span class="kw">static</span> Block   *free_list = <span class="kw">NULL</span>;
 
 <span class="kw">void</span> pool_init(<span class="kw">void</span>)
@@ -193,7 +194,7 @@ course:
     }
 }</pre>
             <ul class="ds-deck__small c53-gap">
-              <li>Depolama tek bir statik bayt dizisidir: <code>POOL_BLOCK_SIZE</code> baytlık <code>POOL_BLOCKS</code> blok.</li>
+              <li>Depolama, <code>POOL_BLOCKS</code> bloktan oluşan tek bir statik bayt dizisidir. Baytlar <code>Block</code> olarak kullanıldığı için <code>_Alignas</code> gerekir; <code>POOL_BLOCK_SIZE</code> bu hizanın katı olmalıdır.</li>
               <li>Boş liste <strong>boş blokların içinde</strong> tutulur: bir blok ya kullanımdadır ya da bir <code>next</code> işaretçisi tutar, ikisi aynı anda geçerli olmaz.</li>
               <li>Bu yöntem ek bellek gerektirmez ve yaygın olarak kullanılır.</li>
             </ul>
@@ -292,7 +293,7 @@ course:
             <tbody>
               <tr><td>Çarpma</td><td>~3 çevrim</td><td>~100 çevrim</td></tr>
               <tr><td>Kod boyutu</td><td>Ek bir şey yok</td><td>2–6 KB kütüphane</td></tr>
-              <tr><td>Süre</td><td>Sabit</td><td>İşlenenlere göre değişir</td></tr>
+              <tr><td>Süre</td><td>Bölme dışında sabit</td><td>İşlenenlere göre değişir</td></tr>
               <tr><td>Aralık</td><td>Sabit; taşma uyarı vermeden olur</td><td>Çok geniş</td></tr>
               <tr><td>Duyarlık</td><td>Düzgün: her yerde 1/65536</td><td>Bağıl: sıfıra yakınken daha iyi</td></tr>
             </tbody>
@@ -329,7 +330,7 @@ course:
             </tbody>
           </table>
           <ul class="ds-deck__small c53-gap">
-            <li>Flash'ı RAM ve çevrim ile takas etmek gömülü sistemlerde yaygın bir yöntemdir: 256 girişli bir sinüs tablosu 512 bayt flash kullanır ve bir kütüphane çağrısının yerine bir dizi indisi koyar.</li>
+            <li>Flash'ı RAM ve çevrim ile takas etmek gömülü sistemlerde yaygın bir yöntemdir: 16 bitlik değerlerden oluşan 256 girişli bir sinüs tablosu 512 bayt flash kullanır ve bir kütüphane çağrısının yerine bir dizi indisi koyar.</li>
             <li>Tahmin yerine ölçüm gerekir: 52. haftadaki harita dosyası ve <code>nm --size-sort</code> çoğunlukla boyutu bir ya da iki sembolün belirlediğini gösterir.</li>
           </ul>
         </section>
@@ -361,8 +362,10 @@ course:
           <p class="ds-deck__kicker">Hatadan Sonra Çalışmayı Sürdürmek</p>
           <h2>Düşük Güç ve Watchdog</h2>
 <pre class="c53-sm"><span class="kw">for</span> (;;) {
+    __asm__ <span class="kw">volatile</span> ("cpsid i");           <span class="cm">/* no ISR between test and sleep */</span>
+    <span class="kw">if</span> (!work_pending) { __asm__ <span class="kw">volatile</span> ("wfi"); }   <span class="cm">/* a pending IRQ still wakes it */</span>
+    __asm__ <span class="kw">volatile</span> ("cpsie i");           <span class="cm">/* the ISR runs here */</span>
     <span class="kw">if</span> (work_pending) { do_work(); }
-    <span class="kw">else</span>              { __asm__ <span class="kw">volatile</span> ("wfi"); }   <span class="cm">/* wait for interrupt */</span>
 }</pre>
           <p class="ds-deck__small c53-gap"><code>wfi</code>, bir kesme gelene kadar çekirdeği durdurur. Meşgul bekleme döngüsü hiçbir iş yapmadan tam akım çeker; pille çalışan bir aygıtta fark, haftalar ile yıllar arasındadır.</p>
 <pre class="c53-sm c53-gap">watchdog_enable(2000);              <span class="cm">/* reset if not fed within 2 s */</span>
@@ -403,7 +406,7 @@ course:
         <section class="ds-deck__slide" data-title="Çalışılmış Örnek: constrained.c" data-section="Çalışılmış Örnek">
           <p class="ds-deck__kicker">Çalışılmış Örnek</p>
           <h2>Çalışılmış Örnek: Havuz, Sabit Nokta ve Ölçüm</h2>
-          <p class="ds-deck__small">QEMU'nun öykündüğü Cortex-M3 kartı (49–52. haftalar) için tek bir çıplak donanım programı: <code>constrained.c</code>. Hiçbir kütüphane kullanmaz.</p>
+          <p class="ds-deck__small">QEMU'nun öykündüğü Cortex-M3 kartı (49–52. haftalar) için tek bir çıplak donanım programı: <code>constrained.c</code>. İçindeki tek kütüphane kodu, <code>q16_div</code>'in çağırdığı <code>libgcc</code> 64 bit bölme yordamıdır.</p>
           <div class="ds-deck__grid ds-deck__grid--3">
             <div class="ds-deck__card c53-c"><span class="ds-deck__tag">UART</span><strong><code>putc_raw</code>, <code>put_int</code>, <code>put_q16</code></strong>Çıktı UART yazmaçlarına yazılır; sayılar elle biçimlendirilir, <code>printf</code> yoktur.</div>
             <div class="ds-deck__card c53-c"><span class="ds-deck__tag">Havuz</span><strong>32 baytlık 8 blok</strong>On istek, ikisi reddedilir; en yüksek kullanım sayılır.</div>

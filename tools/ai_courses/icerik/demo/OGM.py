@@ -71,7 +71,9 @@ DEMO = {
     KANIT.forEach(function (k, i) { if (k !== null) ks.push(AD[i] + " = " + (k ? "evet" : "hayır")); });
     outs[0].innerHTML = "Kanıt: " + (ks.length ? ks.join(", ") : "yok") + "<br>P(Yağmur | kanıt) = <b>%" + f(100 * q.p[2], 1) + "</b><br>P(Fıskiye | kanıt) = %" +
       f(100 * q.p[1], 1) + "<br>16 durumdan uyumlu " + q.n + " tanesi toplandı · P(kanıt) = " + f(q.ez, 3);
-    if (KANIT[1] !== null && KANIT[2] === null) {
+    if (!q.ez) {
+      outs[1].innerHTML = "Bu kanıt birleşimi modelde olanaksızdır: yağmur ve fıskiye yokken çim ıslanmaz. Bir kanıtı değiştirin.";
+    } else if (KANIT[1] !== null && KANIT[2] === null) {
       var k2 = KANIT.slice(); k2[1] = null;
       var o = sorgula(k2).p[2];
       outs[1].innerHTML = "Fıskiye kanıtı olmadan P(Yağmur) = %" + f(100 * o, 1) + "; kanıtla %" + f(100 * q.p[2], 1) + ". " +

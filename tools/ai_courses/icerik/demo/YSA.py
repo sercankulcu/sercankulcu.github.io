@@ -6,10 +6,10 @@ DEMO = {
     'html': '''
 <svg viewBox="0 0 390 290" width="390" height="290" role="img" aria-label="Ağırlık ve renk tonuna göre meyveler ve algılayıcının karar doğrusu"></svg>
 <div class="ai-side">
-  <div class="ai-ctl"><button type="button" data-a="adim">Bir adım eğit</button><button type="button" data-a="tur">Bir tur</button><button type="button" data-a="on">10 tur</button><button type="button" data-a="sifir">Sıfırla</button></div>
+  <div class="ai-ctl"><button type="button" data-a="adim">Bir adım eğit</button><button type="button" data-a="tur">Bir dönem</button><button type="button" data-a="on">10 dönem</button><button type="button" data-a="sifir">Sıfırla</button></div>
   <div class="ai-out ai-w"></div>
   <div class="ai-out ai-m"></div>
-  <div class="ai-out" style="font-size:13px"><span style="color:#e9a23b;font-weight:700">●</span> mandalina &nbsp; <span style="color:var(--ds-good);font-weight:700">●</span> limon. Bir limonu turuncuların ortasına taşıyın: hiçbir doğru ayıramaz, hata <b>sıfıra inmez</b>.</div>
+  <div class="ai-out" style="font-size:13px"><span style="color:#e9a23b;font-weight:700">●</span> mandalina &nbsp; <span style="color:var(--ds-good);font-weight:700">●</span> limon. Mandalinaların ortasındaki bir meyvenin etiketini değiştirin: hiçbir doğru ayıramaz, hata <b>sıfıra inmez</b>.</div>
 </div>''',
     'js': r'''
   var svg = root.querySelector("svg");
@@ -80,8 +80,8 @@ DEMO = {
     });
     var hs = hataSay();
     outW.innerHTML = "çıktı = işaret(<b>" + f(w[0]) + "</b>·ağırlık <b>" + f(w[1]) + "</b>·ton <b>" + f(w[2] - 0.5 * w[0] - 0.5 * w[1]) + "</b>)";
-    outM.innerHTML = "Tur " + tur + ", sıradaki örnek " + (sira + 1) + "/" + veri.length + ".<br>" + (sonHata ? sonHata + "<br>" : "") +
-      "Yanlış sınıflanan: <b>" + hs + "</b> meyve" + (hs === 0 ? " (ayrıldı ✓)" : "") + (gecmis.length ? " · tur sonu hatalar: " + gecmis.slice(-6).join(", ") : "");
+    outM.innerHTML = "Dönem " + tur + ", sıradaki örnek " + (sira + 1) + "/" + veri.length + ".<br>" + (sonHata ? sonHata + "<br>" : "") +
+      "Yanlış sınıflanan: <b>" + hs + "</b> meyve" + (hs === 0 ? " (ayrıldı ✓)" : "") + (gecmis.length ? " · dönem sonu hatalar: " + gecmis.slice(-6).join(", ") : "");
   }
   root.querySelectorAll("[data-a]").forEach(function (b) {
     b.addEventListener("click", function () {
@@ -95,6 +95,6 @@ DEMO = {
   sifirla();
   ciz();
 ''',
-    'not': ('Kuralı kimse yazmadı: nöron her hatada ağırlıkları hatanın yönüne biraz kaydırdı. Tek nöron yalnız <b>doğrusal</b> '
+    'not': ('Kuralı kimse yazmadı: nöron her hatada ağırlıkları hatayı azaltacak yönde biraz kaydırdı. Tek nöron yalnız <b>doğrusal</b> '
             'sınır çizebilir; ayrılamayan veride katmanlı ağa ihtiyaç doğar.'),
 }

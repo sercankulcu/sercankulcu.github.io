@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 ICERIK = dict(
-    excerpt=('Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 29: Zaman Serisi Analizi ve Tahmin dersinin tanıtımı; eğilim, '
-             'mevsimsellik, durağanlık, ARIMA, derin tahmin, kısa tarihçe, komşu dersler, örtüşme ve ayrışma noktaları.'),
+    excerpt='Bölüm 29 sunumu, Zaman Serisi Analizi ve Tahmin: eğilim, mevsimsellik, durağanlık, ARIMA, derin tahmin, tarihçe ve komşu dersler.',
     gundem=['Eğilim ve mevsim', 'Durağanlık', 'ARIMA ve düzleştirme', 'Derin tahmin', 'Değerlendirme', 'Komşu dersler'],
     tanim=('Zaman serisi analizi, sırası önemli olan ölçümleri inceler: dünkü değer bugünkünü etkiler. Ders seriyi '
            'eğilim, mevsimsellik ve gürültüye ayırmayı, <b>öz ilintiyi</b> modellemeyi ve geleceği belirsizliğiyle '

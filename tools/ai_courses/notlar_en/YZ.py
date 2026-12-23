@@ -1,8 +1,6 @@
 # -*- coding: utf-8 -*-
 NOT = dict(
-    excerpt=('Guide to AI and Data Courses, Chapter 2 lecture notes: the central question, history and core concepts of Artificial '
-             'Intelligence; intelligent agents and rationality, A* search in a state space, decisions under uncertainty; '
-             'worked examples, and how the course overlaps with and differs from its neighbors.'),
+    excerpt='Chapter 2 lecture notes, Artificial Intelligence: intelligent agents and rationality, A* search in a state space, decisions under uncertainty.',
     lead=('When we tell a warehouse robot to go from shelf A to shelf B, it has a map, a goal and hundreds of possible '
           'routes. We do not draw the route for it; the robot chooses one itself. Artificial intelligence is the course about that '
           'choice: designing an <em>agent</em> that perceives its environment and finds the action that best serves '
@@ -91,7 +89,8 @@ NOT = dict(
              '<span class="m">g(n)</span> is the cost of the path so far from the start to n and <span class="m">h(n)</span> is an '
              'estimate of the remaining cost from n to the goal. At every step, the node with the smallest '
              '<span class="m">f</span> is expanded. If <span class="m">h</span> never overestimates the true cost '
-             '(that is, if it is <em>admissible</em>), A* finds the cheapest path.'),
+             '(that is, if it is <em>admissible</em>) and a node is reopened when a cheaper path to it turns up, '
+             'A* finds the cheapest path.'),
             ('ornek', 'A* on a four-node graph', '<p>The edge costs are S–A 1, S–B 4, A–B 2, A–G 12 and B–G 5, with start S and goal G. '
              'The heuristic values are <span class="m">h(S) = 7, h(A) = 6, h(B) = 5, h(G) = 0</span>. The true remaining costs are '
              '8 from S, 7 from A and 5 from B; no h value exceeds them, so h is admissible.</p>'
@@ -110,7 +109,7 @@ NOT = dict(
              'at <span class="m">h</span>, chooses B after S because its h is smaller, and reaches G at cost 9. A* adds g '
              'and h together and finds the cheapest path, of cost 8.</p>'),
             ('h3', 'How is a heuristic chosen?'),
-            'A good h is close to the true cost but never above it. For a robot moving on a grid, the Manhattan distance is an '
+            'A good h is close to the true cost but never above it. For a robot moving one cell at a time in four directions on a grid, the Manhattan distance is an '
             'admissible estimate, because obstacles can only make the path longer. The same idea works for the 8-puzzle: add up '
             'each tile\'s distance from its goal square (row difference + column difference). The closer h is to the true cost, '
             'the fewer nodes A* has to expand; if h is always 0, A* reduces to uniform-cost search.',
@@ -124,8 +123,8 @@ NOT = dict(
             'In real environments, sensors are noisy and the full state is hidden. All the agent can maintain is a <em>belief</em>, '
             'a probability distribution over the possible states. When a new observation arrives, the belief is updated with '
             '<strong>Bayes\' rule</strong>, and the agent then chooses an action by weighing the utilities of its possible outcomes.',
-            ('tanim', 'Bayes\' rule and expected utility', '<p><span class="m">P(H | O) = P(O | H) · P(H) / P(O)</span>, '
-             'where H is a hypothesis (for example "there is an obstacle ahead") and O is the observation. The '
+            ('tanim', 'Bayes\' rule and expected utility', '<p><span class="m">P(H | E) = P(E | H) · P(H) / P(E)</span>, '
+             'where H is a hypothesis (for example "there is an obstacle ahead") and E is the observation (the evidence). The '
              '<strong>expected utility</strong> of an action is the sum, over all outcomes, of each outcome\'s utility multiplied by its probability: '
              '<span class="m">EU(a) = Σ P(s) · U(s, a)</span>. A rational agent chooses the action with the '
              'largest EU.</p>'),

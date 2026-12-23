@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 ICERIK = dict(
-    excerpt=('Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 14: Çok Etmenli Sistemler dersinin tanıtımı; özerk etmen, '
-             'iletişim, eşgüdüm, uzlaşma, oyun kuramı, kısa tarihçe, ön koşullar, komşu dersler ve ayrışma noktaları.'),
+    excerpt='Bölüm 14 sunumu, Çok Etmenli Sistemler: özerk etmen, iletişim, eşgüdüm, uzlaşma, oyun kuramı, ön koşullar, tarihçe ve komşu dersler.',
     gundem=['Özerk etmen', 'İletişim', 'Eşgüdüm', 'Uzlaşma ve ihale', 'Oyun kuramı', 'Komşu dersler'],
     tanim=('Çok etmenli sistemler, her biri kendi hedefi ve bilgisiyle karar veren birden çok <b>özerk etmenin</b> aynı '
            'ortamda nasıl birlikte çalıştığını ya da yarıştığını inceler. Tek etmenin en iyi kararı yetmez: öteki '

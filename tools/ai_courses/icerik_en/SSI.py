@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 ICERIK = dict(
-    excerpt=('Guide to AI and Data Courses, Chapter 16 slides: Digital Signal Processing — sampling, convolution, '
-             'Fourier transform, filter design, history, prerequisites and related courses.'),
+    excerpt='Chapter 16 slides, Digital Signal Processing: sampling, convolution, Fourier transform, filter design, prerequisites and related courses.',
     gundem=['Sampling', 'Linear systems', 'Fourier and FFT', 'Filter design', 'Spectral analysis', 'Related courses'],
     tanim=('Digital signal processing analyzes, filters and transforms audio, vibration, ECG or radio signals that have been '
            '<b>sampled</b> at regular intervals, using mathematical transforms. The course rests on exact mathematics, not '

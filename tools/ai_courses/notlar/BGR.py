@@ -1,8 +1,6 @@
 # -*- coding: utf-8 -*-
 NOT = dict(
-    excerpt=('Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 22 ders notu: Bilgisayar Grafiği dersinin sorusu, tarihçesi ve temel '
-             'kavramları; homojen koordinatlar ve dönüşümler, izdüşüm, rasterleştirme ve z-tampon, aydınlatma ve ışın izleme; '
-             'çözümlü örnekler, komşu derslerle örtüşme ve ayrışma.'),
+    excerpt='Bölüm 22 ders notu, Bilgisayar Grafiği: homojen koordinatlar ve dönüşümler, izdüşüm, rasterleştirme ve z-tampon, aydınlatma ve ışın izleme, çözümlü örnekler.',
     lead=('Bir oyunda kameranın önünden geçen karakterin ekranda doğru yerde, doğru büyüklükte ve doğru ışıkla görünmesi için '
           'her karede milyonlarca küçük hesap yapılır. Bilgisayar grafiği bu hesapların dersidir: bir sahneyi üçgenler, '
           'matrisler ve ışık denklemleriyle tanımlamak, sonra bunu ekrandaki piksellere dönüştürmek. Bu not dersi tanıtır ve '

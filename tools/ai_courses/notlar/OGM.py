@@ -1,8 +1,6 @@
 # -*- coding: utf-8 -*-
 NOT = dict(
-    excerpt=('Yapay Zekâ ve Veri Dersleri Rehberi Bölüm 12 ders notu: Olasılıksal Grafik Modeller dersinin sorusu, tarihçesi ve '
-             'temel kavramları; Bayes ağları ve çarpanlara ayırma, koşullu bağımsızlık ve d-ayrılma, saklı Markov modeli; '
-             'çözümlü örnekler, komşu derslerle örtüşme ve ayrışma.'),
+    excerpt='Bölüm 12 ders notu, Olasılıksal Grafik Modeller: Bayes ağları ve çarpanlara ayırma, koşullu bağımsızlık ve d-ayrılma, saklı Markov modeli, çözümlü örnekler.',
     lead=('Bir hekim öksüren bir hastada kanser olasılığını düşünüyor. Hasta sigara içiyorsa olasılık artar; ama öksürük '
           'başka bir nedenle de açıklanabiliyorsa azalır. Böyle bir akıl yürütmede onlarca belirsiz değişken birbirine '
           'bağlıdır ve hepsinin ortak olasılığını tek bir tabloda tutmak olanaksızdır. Olasılıksal grafik modeller bu tabloyu '
@@ -224,7 +222,7 @@ NOT = dict(
         'D. Koller ve N. Friedman, <em>Probabilistic Graphical Models: Principles and Techniques</em> (2009): alanın '
         'kapsamlı ders kitabı; Bayes ağları, d-ayrılma, çıkarım ve öğrenmeyi ayrıntılı işler.',
         'J. Pearl, <em>Probabilistic Reasoning in Intelligent Systems</em> (1988): Bayes ağlarını yapay zekâya taşıyan '
-        'kaynak eser; inanç yayılımının özgün anlatımı.',
+        'kaynak eser; inanç yayılımını ayrıntılı anlatır.',
         'L. R. Rabiner, "A Tutorial on Hidden Markov Models and Selected Applications in Speech Recognition" '
         '(<em>Proceedings of the IEEE</em>, 1989): ileri algoritmasını, Viterbi\'yi ve Baum-Welch\'i adım adım anlatan '
         'öğretici makale.',

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 DEMO = {
     'baslik': 'Model Üretimde Sessizce Bozuluyor',
-    'problem': ('Bankanın sahtecilik modeli olağan dışı büyük işlemleri işaretliyor; fiyatlar her hafta biraz artıyor. '
+    'problem': ('Bankanın sahtekârlık modeli olağan dışı büyük işlemleri işaretliyor; fiyatlar her hafta biraz artıyor. '
                 'Haftayı ilerletin, kaymayı (PSI) ve doğruluğu izleyin; alarm çalınca modeli yeniden eğitin.'),
     'html': '''
 <svg viewBox="0 0 390 288" width="390" height="288" role="img" aria-label="Eğitim ve bu haftanın dağılımı, doğruluk ve PSI eğrileri"></svg>
@@ -120,5 +120,5 @@ DEMO = {
   ciz();
 ''',
     'not': ('Model yazılım gibi bir kez kurulup bırakılmaz: MLOps <b>izleme</b>, alarm ve otomatik yeniden eğitim hattını kurar. '
-            'Kayma, doğruluk düşmeden önce yakalanır.'),
+            'Kayma, doğruluk iyice düşmeden yakalanır.'),
 }

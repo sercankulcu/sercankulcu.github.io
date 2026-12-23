@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 ICERIK = dict(
-    excerpt=('Guide to AI and Data Courses, Chapter 34 slides: Information Theory — entropy, mutual information, '
-             'compression, channel capacity, error-correcting codes, history, neighbors, overlaps.'),
+    excerpt='Chapter 34 slides, Information Theory: entropy, mutual information, compression, channel capacity, error-correcting codes, history and neighboring courses.',
     gundem=['Entropy', 'Compression', 'Channel capacity', 'Error-correcting codes', 'Measures in ML', 'Neighboring courses'],
     tanim=('Information theory measures the information in a message by probability: an unlikely event carries more '
            'information, and the average information is called <b>entropy</b>. The course derives the limits on how far '

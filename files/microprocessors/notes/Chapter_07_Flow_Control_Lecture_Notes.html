@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Chapter 7: Flow Control — Lecture Notes"
 permalink: /files/microprocessors/notes/Chapter_07_Flow_Control_Lecture_Notes.html
-excerpt: "Lecture notes for Chapter 7 of Microprocessors: IP and sequential execution, the prefetch queue, the unconditional JMP in its short, near, far, and indirect forms, labels, computing the jump displacement, conditional jumps that test a single flag, synonymous instructions and opcodes, CMP and the flags, the signed and unsigned comparison families, the SF = OF rule, if/else and while patterns, out-of-range conditional jumps, LOOP, LOOPE, LOOPNE, and JCXZ, nested loops, clock cycle comparisons, and example programs traced step by step."
+excerpt: "Lecture notes for Chapter 7 of Microprocessors: IP and sequential execution, the prefetch queue, the unconditional JMP, conditional jumps."
 lang: en
 seo_title: "Chapter 7: Flow Control · Microprocessors Lecture Notes"
 og_image: https://sercankulcu.github.io/courses-pdfs/covers/mikroislemciler.jpg
@@ -207,7 +207,7 @@ course:
   <p>An <strong>unconditional jump</strong> makes execution continue at a given target address regardless of the flags. On the 8086 this is done with the <code>JMP</code> instruction, which specifies the target either as a <strong>displacement</strong>, as an absolute CS:IP pair, or indirectly through a register or a word in memory.</p>
 </div>
 
-<p>The 8086 has four forms of JMP. Which one is used depends on how far away the target is and how it is specified. Table 7.1 summarizes them.</p>
+<p>The 8086 has six forms of JMP. Which one is used depends on how far away the target is and how it is specified. Table 7.1 summarizes them.</p>
 
 <div class="nt-tablewrap" id="tab-jmp">
 <table class="nt-table">
@@ -219,6 +219,7 @@ course:
     <tr><td>far (<code>JMP FAR</code>)</td><td><code>EA ofs seg</code></td><td>5</td><td>anywhere in 1 MB</td><td>CS and IP</td><td>15</td></tr>
     <tr><td>indirect, register (<code>JMP BX</code>)</td><td><code>FF E3</code></td><td>2</td><td>within the segment</td><td>IP</td><td>11</td></tr>
     <tr><td>indirect, memory (<code>JMP [BX]</code>)</td><td><code>FF 27</code></td><td>2–4</td><td>within the segment</td><td>IP</td><td>18 + EA</td></tr>
+    <tr><td>indirect far, memory (<code>JMP DWORD PTR [BX]</code>)</td><td><code>FF 2F</code></td><td>2–4</td><td>anywhere in the 1 MB</td><td>CS and IP</td><td>24 + EA</td></tr>
   </tbody>
 </table>
 </div>
@@ -227,7 +228,7 @@ course:
 
 <p>A <strong>near jump</strong> is three bytes long: E9h followed by a 16-bit displacement (rel16). Because 16-bit addition wraps around, rel16 can reach every offset (0000h–FFFFh) in the 64 KB code segment. Read as a signed number the displacement covers ±32 KB, but thanks to the wraparound the jump can also reach the far end of the segment. Short and near jumps change only IP and leave CS alone, so both are <strong>intrasegment</strong> jumps.</p>
 
-<p>A <strong>far jump</strong> is five bytes long: EAh followed by the target's 16-bit offset and its 16-bit segment value. The bytes are in little-endian order, so the low byte of the offset comes first; a far jump to 0800h:0000h, for example, is encoded as <code>EA 00 00 00 08</code>. The instruction loads 0000h into IP and 0800h into CS, and execution continues at physical address 08000h. This is the only way to move to another segment, and it is called an <strong>intersegment</strong> jump.</p>
+<p>A <strong>far jump</strong> is five bytes long: EAh followed by the target's 16-bit offset and its 16-bit segment value. The bytes are in little-endian order, so the low byte of the offset comes first; a far jump to 0800h:0000h, for example, is encoded as <code>EA 00 00 00 08</code>. The instruction loads 0000h into IP and 0800h into CS, and execution continues at physical address 08000h. A jump to another code segment like this is called an <strong>intersegment</strong> jump. Far CALL, RETF, INT and IRET also change CS.</p>
 
 <p>In an <strong>indirect jump</strong> the target is not written in the instruction. <code>JMP BX</code> loads the value of BX into IP, and <code>JMP [BX]</code> reads the word at DS:BX and loads that into IP. Indirect jumps suit situations where the target is worked out at run time, a typical example being a menu that calls a different function for each choice. The programmer builds a <strong>jump table</strong>, <code>table dw task0, task1, task2</code>, multiplies the choice by 2 and puts it in SI, and then <code>JMP table[SI]</code> goes to the right address. The machine code of this instruction is <code>FF A4</code> followed by the table's 16-bit address, four bytes in all.</p>
 
@@ -929,7 +930,7 @@ far_away:</code></pre>
 
 <p>In the second version <code>jne cont</code> jumps forward only 3 bytes, comfortably within short range. If AL = 0, JNE is not taken and the processor falls into the near JMP, which can reach anywhere in the segment. If AL ≠ 0, JNE skips over the JMP to the <code>cont</code> label. The behavior is the same as in the first version; the pair of instructions just takes 5 bytes instead of 2.</p>
 
-<p>This transformation works for any conditional jump, because every condition has an opposite, obtained by flipping the last bit of the opcode. Classic assemblers (MASM in 8086 mode, for instance) report a “relative jump out of range” error when they meet an out-of-range Jcc and leave the transformation to the programmer. The emu8086 assembler instead performs the same transformation itself and flags it with a warning. For example, a <code>je far_away</code> at 0102h whose target is at 01CFh is encoded as <code>75 03 E9 C8 00</code>: <code>JNE +3</code> (hopping over the three bytes of the JMP) followed by <code>JMP 01CFh</code> (0107h + 00C8h = 01CFh). Whichever assembler you use, the machine-level result is the same, and the program ends up 3 bytes longer than the source suggests.</p>
+<p>This transformation works for any conditional jump, because every condition has an opposite, obtained by flipping the last bit of the opcode. Older assemblers (MASM 5.1 and earlier, for instance) report a “relative jump out of range” error when they meet an out-of-range Jcc and leave the transformation to the programmer. MASM 6 and later perform the transformation themselves by default. The emu8086 assembler does so too and flags it with a warning. For example, a <code>je far_away</code> at 0102h whose target is at 01CFh is encoded as <code>75 03 E9 C8 00</code>: <code>JNE +3</code> (hopping over the three bytes of the JMP) followed by <code>JMP 01CFh</code> (0107h + 00C8h = 01CFh). Whichever assembler you use, the machine-level result is the same, and the program ends up 3 bytes longer than the source suggests.</p>
 
 <div class="nt-box nt-box--hata">
   <span class="nt-box__title">Common mistake</span>
@@ -1079,7 +1080,7 @@ k2:
 
 <div class="nt-box nt-box--hata">
   <span class="nt-box__title">Common mistake</span>
-  <p>Forgetting the <code>push cx</code> / <code>pop cx</code> pair in a nested loop. When the inner loop ends, CX = 0; the outer loop's LOOP decrements this zero to FFFFh, and the outer loop runs tens of thousands of times instead of 5. Writing only one of the pair is even worse: the stack goes out of balance, and the <code>ret</code> at the end of the program picks up the wrong value as its return address.</p>
+  <p>Forgetting the <code>push cx</code> / <code>pop cx</code> pair in a nested loop. When the inner loop ends, CX = 0; the outer loop's LOOP decrements this zero to FFFFh, and since the inner loop sets CX back to 0 on every pass, the outer loop never ends. Writing only one of the pair is even worse: the stack goes out of balance, and the <code>ret</code> at the end of the program picks up the wrong value as its return address.</p>
 </div>
 
 <h3 id="s7-6-5"><span class="nt-num">7.6.5</span>Code trace: searching with LOOPNE</h3>
