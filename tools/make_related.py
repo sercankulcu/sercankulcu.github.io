@@ -56,6 +56,7 @@ TR_TITLES = {
     "/game/bulls-and-cows/": "Boğa ve İnek",
     "/game/capital-city-quiz/": "Başkent Quiz",
     "/game/car-race/": "Araba Yarışı",
+    "/game/retro-car-race/": "Retro Araba Yarışı",
     "/game/connect-four/": "Dört Taş",
     "/game/connections/": "Bağlantılar",
     "/game/fast-reflex/": "Hızlı Refleks",

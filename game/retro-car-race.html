@@ -1,0 +1,800 @@
+---
+layout: without-sidebar
+title: "Retro Car Race"
+permalink: /game/retro-car-race/
+last_modified_at: 2026-12-23
+content_width: 560
+excerpt: "An 8-bit pixel racer in the style of the 1980s arcade: three lives, coins to collect and stages from the countryside to desert, night, snow and beach."
+hreflang: {en: "/game/retro-car-race/", tr: "/game/tr/retro-araba-yarisi/"}
+lang: en
+seo_title: "Retro Car Race · 8-Bit Pixel Racing Game"
+og_image: https://sercankulcu.github.io/images/games/retro-car-race.jpg
+game_genre: "Arcade"
+---
+
+<style>
+.rcr-app,
+.rcr-app *,
+.rcr-header * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+.rcr-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; max-width: 560px; margin: .4rem auto .6rem; color: var(--global-text-color); }
+.rcr-header h1 { margin: 0; padding: 0; border: 0; font-size: clamp(1.35rem, 4vw, 1.6rem); font-weight: 700; letter-spacing: -.03em; }
+.rcr-header-actions { display: flex; flex: none; gap: 8px; }
+.rcr-help { display: grid; place-items: center; width: 44px; height: 44px; flex: 0 0 44px; padding: 0; border: 1px solid var(--global-border-color); border-radius: 50%;
+  background: transparent; color: var(--global-text-color); font: inherit; font-weight: 700; font-size: 1.05rem; cursor: pointer; }
+.rcr-help svg { width: 20px; height: 20px; fill: currentColor; }
+.rcr-help:disabled { opacity: .4; cursor: default; }
+@media (hover: hover) { .rcr-help:not(:disabled):hover { background: rgba(127, 127, 127, .18); } }
+:is(.rcr-header, .rcr-dialog) button:focus-visible { outline: 3px solid var(--global-link-color); outline-offset: 2px; }
+
+/* the cabinet and its tube */
+.rcr-app { --space: 226px; width: min(100%, calc((100vh - var(--space)) * .75 + 24px)); width: min(100%, calc((100svh - var(--space)) * .75 + 24px)); min-width: min(100%, 294px); max-width: 560px; margin: 0 auto 1.5rem; }
+.rcr-cabinet { padding: 12px; border-radius: 14px; background: #1c1a2b; box-shadow: inset 0 0 0 3px #38345a, 0 10px 28px rgba(0, 0, 0, .28); }
+.rcr-shell { position: relative; aspect-ratio: 3 / 4; overflow: hidden; border-radius: 6px; background: #000; touch-action: none; user-select: none; -webkit-user-select: none; }
+.rcr-shell:focus { outline: none; }
+.rcr-canvas { display: block; width: 100%; height: 100%; }
+.rcr-shell::after { content: ""; position: absolute; inset: 0; z-index: 9; pointer-events: none;
+  background: repeating-linear-gradient(rgba(0, 0, 0, .16) 0 1px, transparent 1px 3px), radial-gradient(120% 100% at 50% 50%, transparent 62%, rgba(0, 0, 0, .42)); }
+
+/* cards on the screen: square corners, stepped frame, pixel letters */
+.rcr-overlay { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 12px; }
+.rcr-overlay.is-hidden { display: none; }
+#rcr-start { justify-content: flex-end; padding-bottom: 7%; }
+.rcr-panel { display: flex; flex-direction: column; align-items: center; gap: 12px; max-width: calc(100% - 8px); max-height: calc(100% - 8px); padding: 16px 18px; background: #0b0b1e; color: #fff; overflow-y: auto; touch-action: pan-y;
+  box-shadow: 0 -4px 0 #fff, 0 4px 0 #fff, -4px 0 0 #fff, 4px 0 0 #fff; }
+.rcr-panel p { margin: 0; }
+.rcr-px { display: block; line-height: 0; }
+.rcr-px canvas { display: inline-block; max-width: 100%; vertical-align: top; image-rendering: pixelated; }
+.rcr-btn { min-width: 200px; min-height: 46px; margin: 4px; padding: 0 16px; border: 0; border-radius: 0; background: #ffd23f; color: #14122a; cursor: pointer;
+  box-shadow: 0 -4px 0 #ffd23f, 0 4px 0 #ffd23f, inset 0 -4px 0 #d18a12; }
+.rcr-btn.second { min-height: 42px; background: #0b0b1e; color: #fff; box-shadow: 0 -2px 0 #fff, 0 2px 0 #fff, -2px 0 0 #fff, 2px 0 0 #fff; }
+@media (hover: hover) { .rcr-btn:hover { background: #ffe37d; } .rcr-btn.second:hover { background: #2c2a55; } }
+.rcr-btn:focus-visible { outline: 3px solid #5ee6ff; outline-offset: 6px; }
+.rcr-keys { padding: 10px 12px; background: rgba(11, 11, 30, .82); color: #fff; }
+.rcr-keys .rcr-px + .rcr-px { margin-top: 8px; }
+.rcr-scores { display: grid; gap: 7px; margin: 2px 0; padding: 0; list-style: none; }
+.rcr-scores li { margin: 0; }
+.rcr-note { font-size: .85rem; line-height: 1.35; text-align: center; }
+.rcr-note:empty { display: none; }
+
+/* steering buttons: only where the main pointer is a finger */
+.rcr-mobile { display: none; }
+.rcr-steer { height: 58px; padding: 0; border: 0; border-radius: 4px; background: #3a3660; color: #fff; box-shadow: inset 0 -5px 0 #242140; cursor: pointer; touch-action: none; }
+.rcr-steer svg { width: 30px; height: 30px; vertical-align: middle; fill: currentColor; }
+.rcr-steer:active { background: #57519a; box-shadow: inset 0 5px 0 #242140; }
+.rcr-steer:focus-visible { outline: 3px solid #5ee6ff; outline-offset: -5px; }
+.rcr-touch { display: none !important; }
+@media (hover: none), (pointer: coarse) {
+  .rcr-app { --space: 262px; }
+  .rcr-cabinet { padding: 8px; }
+  .rcr-key { display: none !important; }
+  .rcr-touch { display: block !important; }
+  .rcr-mobile { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+}
+
+/* phone held sideways: the screen in the middle, a button under each thumb */
+@media (orientation: landscape) and (max-height: 560px) {
+  .rcr-app { position: relative; width: 100%; max-width: none; }
+  .rcr-cabinet { width: 100%; background: none; box-shadow: none; padding: 0; }
+  .rcr-shell { height: max(280px, calc(100vh - 66px)); height: max(280px, calc(100svh - 66px)); margin: 0 auto; }
+  .rcr-mobile { position: static; margin: 0; }
+  .rcr-steer { position: absolute; bottom: 8px; width: 18%; height: 92px; }
+  #rcr-left { left: 0; }
+  #rcr-right { right: 0; }
+  .rcr-panel { gap: 6px; padding: 8px 10px; }
+  .rcr-btn { min-width: 170px; min-height: 40px; }
+  .rcr-btn.second { min-height: 36px; }
+}
+
+.rcr-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+.rcr-dialog { width: min(560px, calc(100vw - 24px)); max-height: min(80vh, 720px); padding: 0; border: 1px solid var(--global-border-color); border-radius: 16px; background: var(--global-bg-color); color: var(--global-text-color); box-shadow: 0 20px 60px rgba(0, 0, 0, .25); }
+.rcr-dialog::backdrop { background: rgba(0, 0, 0, .45); }
+.rcr-dialog-head { position: sticky; top: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--global-border-color); background: var(--global-bg-color); }
+.rcr-dialog-head h2 { margin: 0; padding: 0; border: 0; font-size: 1.1rem; }
+.rcr-dialog-close { width: 44px; height: 44px; border: 0; border-radius: 50%; background: transparent; color: inherit; font-size: 1.5rem; cursor: pointer; }
+.rcr-dialog-body { padding: 14px 18px 18px; line-height: 1.55; }
+.rcr-dialog-body p { margin: 0 0 .6em; }
+.rcr-dialog-body h3 { margin: 1em 0 .35em; font-size: .95rem; }
+.rcr-dialog-body ul { margin: .2em 0 .6em; padding-left: 1.2em; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .rcr-shell.is-shake .rcr-canvas { animation: rcr-shake .28s steps(4); }
+}
+@keyframes rcr-shake { 25% { transform: translate(-6px, 3px); } 50% { transform: translate(6px, -3px); } 75% { transform: translate(-3px, 0); } }
+</style>
+<link rel="stylesheet" href="/assets/css/games.css">
+
+<div class="rcr-header">
+  <h1 data-i18n="title">Retro Car Race</h1>
+  <div class="rcr-header-actions">
+    <button class="rcr-help" id="rcr-sound" type="button" aria-label="Mute sound" data-i18n-attr="aria-label:mute"></button>
+    <button class="rcr-help" id="rcr-pause" type="button" disabled aria-label="Pause game" data-i18n-attr="aria-label:pauseGame"></button>
+    <button class="rcr-help" id="rcr-help" type="button" aria-haspopup="dialog" aria-controls="rcr-help-dialog" aria-label="How to play" data-i18n-attr="aria-label:help">?</button>
+  </div>
+</div>
+
+<div class="rcr-app" id="rcr-app">
+  <div class="rcr-cabinet">
+    <div class="rcr-shell" id="rcr-shell" role="region" aria-label="Retro car race game" data-i18n-attr="aria-label:region" tabindex="-1">
+      <canvas class="rcr-canvas" id="rcr-canvas"></canvas>
+
+      <div id="rcr-start" class="rcr-overlay">
+        <button id="rcr-start-btn" class="rcr-btn" type="button"><span class="rcr-px" data-size="2"><span class="rcr-sr" data-i18n="startBtn">Start</span></span></button>
+        <div class="rcr-keys" style="margin-top:14px">
+          <span class="rcr-px rcr-key" data-size="1.5" data-key="lr"><span class="rcr-sr" data-i18n="keyMove">Arrow keys change lane</span></span>
+          <span class="rcr-px rcr-key" data-size="1.5"><span class="rcr-sr" data-i18n="keyPause">P pause</span></span>
+          <span class="rcr-px rcr-touch" data-size="1.5"><span class="rcr-sr" data-i18n="keyTouch">Tap left or right</span></span>
+        </div>
+      </div>
+
+      <div id="rcr-paused" class="rcr-overlay is-hidden">
+        <div class="rcr-panel">
+          <h2 class="rcr-px" data-size="3" style="margin:0;padding:0;border:0"><span class="rcr-sr" data-i18n="paused">Paused</span></h2>
+          <button id="rcr-resume" class="rcr-btn" type="button"><span class="rcr-px" data-size="2"><span class="rcr-sr" data-i18n="resume">Resume</span></span></button>
+          <button id="rcr-restart" class="rcr-btn second" type="button"><span class="rcr-px" data-size="2"><span class="rcr-sr" data-i18n="restart">Restart</span></span></button>
+        </div>
+      </div>
+
+      <div id="rcr-over" class="rcr-overlay is-hidden">
+        <div class="rcr-panel">
+          <h2 class="rcr-px" data-size="3" style="margin:0;padding:0;border:0"><span class="rcr-sr" data-i18n="gameOver">Game over</span></h2>
+          <span class="rcr-px" id="rcr-final" data-size="4" style="color:#ffd23f"><span class="rcr-sr">0</span></span>
+          <span class="rcr-px" id="rcr-summary" data-size="1.5" style="color:#5ee6ff"><span class="rcr-sr"></span></span>
+          <ol class="rcr-scores" id="rcr-scores" aria-label="High scores" data-i18n-attr="aria-label:highScores"></ol>
+          <button id="rcr-again" class="rcr-btn" type="button"><span class="rcr-px" data-size="2"><span class="rcr-sr" data-i18n="again">Play again</span></span></button>
+          <button id="rcr-share" class="rcr-btn second" type="button"><span class="rcr-px" data-size="2"><span class="rcr-sr" data-i18n="share">Share result</span></span></button>
+          <p class="rcr-note" id="rcr-note" role="status" aria-live="polite"></p>
+        </div>
+      </div>
+
+      <div class="rcr-sr" id="rcr-live" role="status" aria-live="polite"></div>
+    </div>
+
+    <div role="group" class="rcr-mobile" aria-label="Touch controls" data-i18n-attr="aria-label:touch">
+      <button id="rcr-left" class="rcr-steer" type="button" aria-label="Move left" data-i18n-attr="aria-label:left"><svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path d="M8 1v10H7v-1H6V9H5V8H4V7H3V5h1V4h1V3h1V2h1V1z"/></svg></button>
+      <button id="rcr-right" class="rcr-steer" type="button" aria-label="Move right" data-i18n-attr="aria-label:right"><svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path d="M4 1v10h1v-1h1V9h1V8h1V7h1V5H8V4H7V3H6V2H5V1z"/></svg></button>
+    </div>
+  </div>
+</div>
+
+<dialog class="rcr-dialog" id="rcr-help-dialog" aria-labelledby="rcr-help-title">
+  <div class="rcr-dialog-head">
+    <h2 id="rcr-help-title" data-i18n="help">How to play</h2>
+    <button class="rcr-dialog-close" type="button" data-close aria-label="Close" data-i18n-attr="aria-label:close">×</button>
+  </div>
+  <div class="rcr-dialog-body" data-i18n-html="helpBody"><p>Race through the traffic like in a 1980s arcade. You have three lives; every crash costs one.</p><h3>On the road</h3><ul><li>Change lanes to get past cars, trucks, cones and barriers. There is always a way through.</li><li>A car with a blinking light is about to change lanes.</li><li>An oil slick does no damage, but you cannot steer for a moment.</li></ul><h3>Points</h3><ul><li>You score for the distance you drive and get 10 points for every car you pass.</li><li>A coin is worth 50 points. A heart gives back a lost life.</li><li>The checkered line ends the stage and brings a bonus of 250 points times its number.</li></ul><h3>Stages</h3><p>Countryside, desert, night, snow and beach follow each other. Every stage is faster than the one before, and the game goes on until your last life is gone.</p><h3>Controls</h3><p><b>←</b> <b>→</b> or <b>A</b> <b>D</b> change lanes, <b>P</b> pauses. On a phone, tap the left or right of your car or use the two buttons.</p><p>Your five best scores are stored only on this device.</p></div>
+</dialog>
+
+<script src="/assets/js/tool-i18n.js"></script>
+<script src="/assets/js/game-share.js"></script>
+<script>
+(() => {
+  "use strict";
+  const I18N = {
+    en: {
+      title: "Retro Car Race", help: "How to play", close: "Close", region: "Retro car race game",
+      logo1: "Retro", logo2: "Car race", logo3: "", score: "Score", hi: "Hi", stage: "Stage",
+      touch: "Touch controls", left: "Move left", right: "Move right", startBtn: "Start",
+      keyMove: "Arrow keys change lane", keyPause: "P pause", keyTouch: "Tap left or right",
+      paused: "Paused", resume: "Resume", restart: "Restart", gameOver: "Game over", again: "Play again", highScores: "High scores",
+      summary: "Stage {n} · {c} coins", record: "New record!", bonus: "Bonus {n}", ready: "Ready!",
+      place0: "Countryside", place1: "Desert", place2: "Night", place3: "Snow", place4: "Beach",
+      pauseGame: "Pause game", resumeGame: "Resume game", mute: "Mute sound", unmute: "Enable sound",
+      saidPaused: "Paused. Score {n}.", saidOver: "Game over. Score {s}. Best {b}.", saidStage: "Stage {n}.", saidLives: "Lives left: {n}.",
+      share: "Share result", shareCopied: "Result copied. Paste it anywhere to share.", shareFailed: "The result could not be copied.",
+      shareText: "🕹️ Retro Car Race: {s} points\n🏁 Stage {n} · 🪙 {c} coins\nCan you beat it? {u}",
+      helpBody: `<p>Race through the traffic like in a 1980s arcade. You have three lives; every crash costs one.</p><h3>On the road</h3><ul><li>Change lanes to get past cars, trucks, cones and barriers. There is always a way through.</li><li>A car with a blinking light is about to change lanes.</li><li>An oil slick does no damage, but you cannot steer for a moment.</li></ul><h3>Points</h3><ul><li>You score for the distance you drive and get 10 points for every car you pass.</li><li>A coin is worth 50 points. A heart gives back a lost life.</li><li>The checkered line ends the stage and brings a bonus of 250 points times its number.</li></ul><h3>Stages</h3><p>Countryside, desert, night, snow and beach follow each other. Every stage is faster than the one before, and the game goes on until your last life is gone.</p><h3>Controls</h3><p><b>←</b> <b>→</b> or <b>A</b> <b>D</b> change lanes, <b>P</b> pauses. On a phone, tap the left or right of your car or use the two buttons.</p><p>Your five best scores are stored only on this device.</p>`
+    },
+    tr: {
+      title: "Retro Araba Yarışı", help: "Nasıl oynanır", close: "Kapat", region: "Retro araba yarışı oyunu",
+      logo1: "Retro", logo2: "Araba", logo3: "Yarışı", score: "Skor", hi: "Rekor", stage: "Etap",
+      touch: "Dokunmatik kontroller", left: "Sola geç", right: "Sağa geç", startBtn: "Başla",
+      keyMove: "Ok tuşları şerit değiştirir", keyPause: "P duraklatır", keyTouch: "Sola ya da sağa dokun",
+      paused: "Durdu", resume: "Devam", restart: "Baştan başla", gameOver: "Oyun bitti", again: "Yeniden oyna", highScores: "Rekorlar",
+      summary: "Etap {n} · {c} altın", record: "Yeni rekor!", bonus: "Bonus {n}", ready: "Hazır!",
+      place0: "Kır yolu", place1: "Çöl", place2: "Gece", place3: "Kar", place4: "Sahil",
+      pauseGame: "Duraklat", resumeGame: "Devam et", mute: "Sesi kapat", unmute: "Sesi aç",
+      saidPaused: "Duraklatıldı. Skor {n}.", saidOver: "Oyun bitti. Skor {s}. Rekor {b}.", saidStage: "Etap {n}.", saidLives: "Kalan can: {n}.",
+      share: "Sonucu paylaş", shareCopied: "Sonuç kopyalandı. Yapıştırıp paylaşabilirsin.", shareFailed: "Sonuç kopyalanamadı.",
+      shareText: "🕹️ Retro Araba Yarışı: {s} puan\n🏁 Etap {n} · 🪙 {c} altın\nSen kaç yaparsın? {u}",
+      helpBody: `<p>80'lerin atari salonlarındaki gibi trafiğin arasından geç. Üç canın var; her kaza bir can götürür.</p><h3>Yolda</h3><ul><li>Şerit değiştirerek arabaları, kamyonları, dubaları ve bariyerleri geç. Her zaman geçebileceğin bir yol vardır.</li><li>Sinyal veren araba birazdan şerit değiştirir.</li><li>Yağ birikintisi can götürmez, ama kısa bir süre direksiyon tutmaz.</li></ul><h3>Puan</h3><ul><li>Gittiğin yol için puan, geçtiğin her araba için 10 puan alırsın.</li><li>Altın 50 puandır. Kalp, kaybettiğin bir canı geri verir.</li><li>Damalı çizgi etabı bitirir ve etap numarasının 250 katı bonus getirir.</li></ul><h3>Etaplar</h3><p>Kır yolu, çöl, gece, kar ve sahil sırayla gelir. Her etap bir öncekinden hızlıdır; oyun son canın bitene kadar sürer.</p><h3>Kontroller</h3><p><b>←</b> <b>→</b> ya da <b>A</b> <b>D</b> şerit değiştirir, <b>P</b> duraklatır. Telefonda arabanın soluna ya da sağına dokun veya iki düğmeyi kullan.</p><p>En iyi beş skorun yalnızca bu cihazda saklanır.</p>`
+    }
+  };
+  let LANG = window.ToolI18n ? ToolI18n.current() : "en";
+  const T = (k, v) => { let s = I18N[LANG][k]; if (s == null) s = k; if (v) s = String(s).replace(/\{(\w+)\}/g, (m, x) => v[x] != null ? v[x] : m); return s; };
+  const upper = s => String(s).toLocaleUpperCase(LANG);
+
+  /* Blocked site data makes localStorage itself throw; the game must still work. */
+  const mem = {};
+  const read = k => { try { return localStorage.getItem(k); } catch { return mem[k] || null; } };
+  const write = (k, v) => { try { localStorage.setItem(k, v); } catch { mem[k] = v; } };
+  const SCORES_KEY = "pz:retro-car-race" + ":scores", SOUND_KEY = "pz:retro-car-race" + ":sound";
+
+  const $ = id => document.getElementById("rcr-" + id);
+  const canvas = $("canvas"), out = canvas.getContext("2d"), shell = $("shell"), live = $("live");
+  const overlays = { menu: $("start"), paused: $("paused"), over: $("over") };
+  const helpDialog = $("help-dialog"), pauseButton = $("pause"), soundButton = $("sound");
+  const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  /* ---------- the small screen: everything is drawn on 168 x 224 pixels and then enlarged ---------- */
+  const W = 168, H = 224, ROAD = 42, LANE = 28, ROAD_END = ROAD + 3 * LANE, CAR_Y = 178, CAR_H = 27, SLIDE = .5;
+  const laneX = l => ROAD + LANE * l + LANE / 2;
+  const low = document.createElement("canvas"), g = low.getContext("2d");
+  low.width = W;
+  low.height = H;
+  const box = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); };
+
+  /* ---------- pixel letters, five columns each, lowest bit on top ---------- */
+  const FONT = {
+    A: "7C1211127C", B: "7F49494936", C: "3E41414122", D: "7F4141413E", E: "7F49494941", F: "7F09090901", G: "3E41494A3A", H: "7F0808087F", I: "00417F4100",
+    J: "2040413F01", K: "7F08142241", L: "7F40404040", M: "7F020C027F", N: "7F0408107F", O: "3E4141413E", P: "7F09090906", Q: "3E4151215E", R: "7F09192946",
+    S: "2649494932", T: "01017F0101", U: "3F4040403F", V: "1F2040201F", W: "3F4038403F", X: "6314081463", Y: "0304780403", Z: "6151494543",
+    0: "3E5149453E", 1: "00427F4000", 2: "4261514946", 3: "2241494936", 4: "1814127F10", 5: "2745454539", 6: "3C4A494930", 7: "0171090503", 8: "3649494936", 9: "064949291E",
+    "!": "00005F0000", ".": "0060600000", "-": "0808080808", "+": "08083E0808", "·": "0018180000", "?": "0201590906", "<": "081C3E7F00", ">": "007F3E1C08"
+  };
+  const MARKS = { "Ç": ["C", [[2, 7], [1, 8]]], "Ş": ["S", [[2, 7], [1, 8]]], "Ğ": ["G", [[1, -3], [3, -3], [2, -2]]], "İ": ["I", [[2, -2]]], "Ö": ["O", [[1, -2], [3, -2]]], "Ü": ["U", [[1, -2], [3, -2]]] };
+  const textWidth = (s, k) => (s.length * 6 - 1) * k;
+  function letters(c, s, x, y, k, color) {
+    c.fillStyle = color;
+    for (const ch of s) {
+      const mark = MARKS[ch], code = FONT[mark ? mark[0] : ch];
+      if (code) for (let i = 0; i < 5; i++) {
+        const bits = parseInt(code.substr(i * 2, 2), 16);
+        for (let j = 0; j < 7; j++) if (bits >> j & 1) c.fillRect(x + i * k, y + j * k, k, k);
+      }
+      if (mark) mark[1].forEach(([i, j]) => c.fillRect(x + i * k, y + j * k, k, k));
+      x += 6 * k;
+    }
+  }
+  /* align: 0 left, .5 centre, 1 right; every line has a dark edge so it reads on any ground */
+  function print(s, x, y, k, color, align) {
+    x = Math.round(x - textWidth(s, k) * (align || 0));
+    letters(g, s, x + 1, y + 1, k, "#000");
+    if (k > 1) letters(g, s, x + k, y + k, k, "#000");
+    letters(g, s, x, y, k, color);
+  }
+  /* The same letters inside buttons and cards; the real text stays next to them for screen readers. */
+  function paint(el) {
+    const label = el.querySelector(".rcr-sr"), s = upper(label.textContent), size = +el.dataset.size || 2;
+    let c = el.querySelector("canvas");
+    if (!c) { c = document.createElement("canvas"); c.setAttribute("aria-hidden", "true"); el.appendChild(c); }
+    const w = Math.max(1, textWidth(s, 1)), m = 4;
+    c.width = w * m;
+    c.height = 13 * m;
+    c.style.width = w * size + "px";
+    letters(c.getContext("2d"), s, 0, 3 * m, m, getComputedStyle(el).color);
+  }
+  const paintAll = () => document.querySelectorAll(".rcr-app .rcr-px").forEach(paint);
+  function setLabel(el, s) { el.querySelector(".rcr-sr").textContent = s; paint(el); }
+
+  /* ---------- pictures: half of each row is written, the other half is its mirror ---------- */
+  const COLORS = { k: "#14141f", w: "#ffffff", s: "#9fdcff", y: "#fff2a0", r: "#ff3b30", d: "#7d8093", g: "#c9ccd6" };
+  function sprite(rows, own, whole) {
+    const c = document.createElement("canvas"), pal = Object.assign({}, COLORS, own);
+    const full = rows.map(r => whole ? r : r + [...r].reverse().join(""));
+    c.width = full[0].length;
+    c.height = full.length;
+    const p = c.getContext("2d");
+    full.forEach((row, y) => [...row].forEach((ch, x) => { if (pal[ch]) { p.fillStyle = pal[ch]; p.fillRect(x, y, 1, 1); } }));
+    return c;
+  }
+  const RACER = ["......DB", "......BL", ".DDDDDBL", ".BBBBBBL", ".w....BL", "kkk...BL", "kkk..DBL", "kkkddDBL", "kkk..DBL", "kkk..BBL", ".....BBL", "....BBBL", "....BBkk", "...BBkkk", "...BBkyy", "...BBkyy", "...BBBkk", "...DBBBB", "...DBBLL", "kkk.DBLL", "kkkdDBLL", "kkkdDBBB", "kkk..DBB", "kkk..kkk", ".DDDDDDD", ".BBBBBBB", ".BwBBBBB"];
+  const SEDAN = ["...DDDDD", "..DBBBBB", ".DBBBBBB", ".yBBLLLL", ".yBBBBBB", "kBBBBBBB", "kBBBBBBB", "kBBDDDDD", "kBDsssss", ".BDsssss", ".BDsssss", ".BBDDDDD", ".BsBBBBB", ".BsBBLLL", ".BsBBLLL", ".BsBBBBB", ".BDBBBBB", ".BsBBBBB", ".BBDDDDD", "kBDsssss", "kBDsssss", "kBBDDDDD", "kBBBBBBB", ".rBBBBBB", ".rBBBBBB", "..DDDDDD"];
+  const SPORT = [".....DDD", "...DDBBB", "..DBBBBw", ".yBBBBBw", ".yBBBBBw", "kBBBBBBw", "kBBBBBBw", "kBBBBBBw", "kBDDDDDD", ".BDsssss", "..Dsssss", "..DDDDDD", "..sBBBBw", "..sBBBBw", "..sBBBBw", "..DBBBBw", ".BBDDDDD", ".BBsssss", "kBBBBBBw", "kBBBBBBw", "kBBBBBBw", "kBBBBBBw", ".rrBBBBw", "DDDDDDDD", "BBBBBBBB"];
+  const truckRows = [".DDDDDDD", ".yBBBBBB", ".BBBBBBB", "kBssssss", "kBssssss", "kBDDDDDD", ".BBBBBBB", "...kkkkk", ".wwwwwww"];
+  for (let i = 0; i < 26; i++) truckRows.push((i > 16 && i < 23 ? "k" : ".") + (i % 5 === 4 ? "wddddddd" : "wggggggg").slice(0, 7));
+  truckRows.push(".wwwwwww", ".rrkkkkk");
+  const paintJob = (B, D, L) => ({ B, D, L });
+  const PLAYER = sprite(RACER, paintJob("#e8262a", "#8f1020", "#ffffff"));
+  const CARS = [
+    sprite(SEDAN, paintJob("#2f7bea", "#173f8f", "#86b8ff")), sprite(SEDAN, paintJob("#f2c21a", "#a06a08", "#fff08a")), sprite(SEDAN, paintJob("#24b064", "#0f6238", "#8bf0b4")),
+    sprite(SEDAN, paintJob("#e8e8f0", "#8888a0", "#ffffff")), sprite(SPORT, paintJob("#f07a1c", "#97400a", "#fff")), sprite(SPORT, paintJob("#a23be0", "#541a80", "#fff")), sprite(SPORT, paintJob("#18b8c4", "#0b626c", "#fff"))
+  ];
+  const TRUCKS = [sprite(truckRows, paintJob("#d8363c", "#7a1420", "#fff")), sprite(truckRows, paintJob("#2a9d8f", "#12544c", "#fff"))];
+  const CONE = sprite(["......oo", "......oo", ".....oow", ".....www", "....wwww", "....oooo", "...ooooo", "...wwwww", "..wwwwww", "..oooooo", ".ooooooo", "OOOOOOOO", "OOOOOOOO"], { o: "#ff7a1a", O: "#b84300" });
+  const BARRIER = sprite(["..yy........", "..yy........", "rrrrrrrrrrrr", "rwwwrrrwwwrr", "wwwrrrwwwrrr", "rrrrrrrrrrrr", "DDDDDDDDDDDD", "...kk.......", "...kk.......", "..kkkk......"], { r: "#e8262a", D: "#8f1020", y: "#ffb000" });
+  const OIL = sprite([".....kkkkk", "..kkkkkkkk", ".kkkkkkkkk", "kkkkkpkkkk", "kkkkppkkkk", "kkkkkkkkbb", "kkkkkkkbbk", ".kkkkkkkkk", "..kkkkkkkk", "......kkkk"], { p: "#6b5aa8", b: "#3f7f9a" });
+  const HEART = sprite([".hhh.", "hhhhh", "hwwhh", "hwhhh", "hhhhh", ".hhhh", "..hhh", "...hh", "....h"], { h: "#ff3d5a" });
+  const COINS = [
+    sprite(["...oo", ".oocc", ".occc", "occcw", "occcw", "occcw", "occcw", ".occc", ".oocc", "...oo"], { o: "#c67a00", c: "#ffd23f" }),
+    sprite(["....o", "...oc", "...oc", "..occ", "..ocw", "..ocw", "..occ", "...oc", "...oc", "....o"], { o: "#c67a00", c: "#ffd23f" }),
+    sprite(["....o", "....o", "....c", "....c", "....c", "....c", "....c", "....c", "....o", "....o"], { o: "#c67a00", c: "#ffd23f" })
+  ];
+
+  const TREE = ["....aaaa", "..aabbbb", ".aabbbcb", ".abbbccb", "aabbbbbb", "abbcbbbb", "aabccbbb", "aabbbbbb", ".aabbbbb", ".aaabbaa", "..aaaaaa", ".....ttt", ".....ttt", ".....ttt", "....tttt"];
+  const PINE = [".......a", "......ab", "......ab", ".....abb", "....abbc", "...aabbb", ".....abb", "....abbc", "...abbbb", "..aabbbb", "....abbc", "...abbbb", "..abbbcb", ".aabbbbb", "aaaaaaaa", "......tt", "......tt", "......tt"];
+  const CACTUS = ["......ab", "......bb", "......bc", ".ab...bc", ".bb...bc", ".bc...bb", ".bbbbbbc", "..bbbbbc", "......bb", "......bc", "......bc", "......bb", "......bc", "....ssss"];
+  const PALM = ["..aaa...", ".abbba.a", "abbaabab", "ab...abb", "a..aabbb", "..abbabt", ".abba.tt", ".ab...tt", ".a....tt", "......tt", "......tT", "......tt", "......tT", "......tt", ".....ttt"];
+  const ROCK = ["...aaaa", ".aabbbb", ".abbccb", "aabbbbb", "aabbbbb", "aaaaaaa"];
+  const SNOWMAN = ["....kkkk", "....kkkk", "...kkkkk", "....aawk", "....awkw", "....awwo", ".....aww", "...rrrrr", "...aawww", "..aawwwk", "..awwwww", "..awwwwk", "..aawwww", "...aaaaa"];
+  const FLOWERS = ["..p...p...", ".pyp.pyp..", "..p...p.p.", ".....a.pyp", "..a..a..p.", "..a..a..a."];
+  const LAMP = ["yyyy....", "yyyykkkk", ".......k", ".......k", ".......k", ".......k", ".......k", ".......k", ".......k", ".......k", ".......k", ".......k", ".......k", ".......k", "......kk"];
+  const UMBRELLA = [".......r", ".....rrw", "...rrwww", "..rrwwwr", ".rrwwwrr", "rrwwwrrr", "r..w...t", ".......t", ".......t", ".......t"];
+  function tower(w, h, wall, lit) {
+    const c = document.createElement("canvas"), p = c.getContext("2d");
+    c.width = w;
+    c.height = h;
+    p.fillStyle = "#0a0a1c"; p.fillRect(0, 0, w, h);
+    p.fillStyle = wall; p.fillRect(1, 1, w - 2, h - 1);
+    for (let y = 4; y < h - 5; y += 5) for (let x = 3; x < w - 3; x += 4) { p.fillStyle = (x * 7 + y * 13 + w) % 5 < 3 ? lit : "#1a1a38"; p.fillRect(x, y, 2, 3); }
+    return c;
+  }
+  const PLACES = [
+    { a: "#3aa63a", b: "#339933", road: "#5b5d6b", line: "#ffffff", kerb: "#e8262a",
+      things: [sprite(TREE, { a: "#14561f", b: "#22822f", c: "#56c04a", t: "#7a4a22" }), sprite(PINE, { a: "#0f4a2a", b: "#1b7240", c: "#3fa860", t: "#6b4020" }), sprite(FLOWERS, { p: "#ff8ad0", y: "#ffe14d", a: "#1c6a24" }, true), sprite(ROCK, { a: "#5c5f6c", b: "#8d909e", c: "#c3c6d2" })] },
+    { a: "#e3b663", b: "#dbab55", road: "#6d6258", line: "#fff4cf", kerb: "#b5482a",
+      things: [sprite(CACTUS, { a: "#1f6b34", b: "#2f9148", c: "#6fce72", s: "#c08a3c" }), sprite(CACTUS, { a: "#1f6b34", b: "#2f9148", c: "#6fce72", s: "#c08a3c" }), sprite(ROCK, { a: "#8a5230", b: "#b87443", c: "#e0a066" })] },
+    { a: "#1b1b40", b: "#17173a", road: "#30304a", line: "#ffe14d", kerb: "#5ee6ff", dark: true,
+      things: [tower(22, 34, "#3a2f6b", "#ffe14d"), tower(18, 46, "#2c3f78", "#8fe9ff"), tower(27, 28, "#51305f", "#ffb35e"), sprite(LAMP, { y: "#fff2a0", k: "#8080a8" }, true)] },
+    { a: "#eef4fb", b: "#e0eaf6", road: "#69707f", line: "#ffffff", kerb: "#2f7bea", snow: true,
+      things: [sprite(PINE, { a: "#1f5a4a", b: "#e9f4ff", c: "#2f7a62", t: "#6b4020" }), sprite(PINE, { a: "#1f5a4a", b: "#2f7a62", c: "#ffffff", t: "#6b4020" }), sprite(SNOWMAN, { a: "#9fb6d0", o: "#ff7a1a" }), sprite(ROCK, { a: "#8293ab", b: "#c4d3e6", c: "#ffffff" })] },
+    { a: "#f2dc9a", b: "#ebd28a", road: "#64697a", line: "#ffffff", kerb: "#ff8a3d", sea: true,
+      things: [sprite(PALM, { a: "#12623a", b: "#2ba257", t: "#8a5a2c", T: "#b98246" }), sprite(PALM, { a: "#12623a", b: "#2ba257", t: "#8a5a2c", T: "#b98246" }), sprite(UMBRELLA, { t: "#8a5a2c" })] }
+  ];
+
+  /* ---------- state ---------- */
+  let state = "menu", clock = 0, last = 0, raf = 0;
+  let dist = 0, stage = 1, stageStart = 0, score = 0, lives = 3, coins = 0, passed = 0, hold = 0, slow = 1, safe = 0, slide = 0, overAt = 0;
+  let waves = [], scenery = [], sparks = [], floats = [], line = null, place = 0, nextPlace = 0;
+  let sceneGap = [0, 9], banner = null, lastOpen = 1, sound = read(SOUND_KEY) !== "off", audio = null;
+  let lastResult = { s: 0, n: 1, c: 0 };
+  const car = { lane: 1, x: laneX(1) };
+
+  const table = (() => {
+    try { const t = JSON.parse(read(SCORES_KEY)); return Array.isArray(t) ? t.map(Number).filter(n => n > 0).sort((a, b) => b - a).slice(0, 5) : []; } catch { return []; }
+  })();
+
+  const stageLength = () => 2200 + stage * 380;
+  const speed = () => Math.min(330, 100 + (stage - 1) * 24 + 18 * Math.min(1, (dist - stageStart) / stageLength())) * slow;
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+
+  /* ---------- the traffic comes in waves; every wave leaves a lane open ---------- */
+  function makeWave() {
+    const r = Math.random(), hard = Math.min(1, (stage - 1) / 4), w = { items: [], f: 1, h: 26, extra: [] };
+    let shut;
+    if (r < .42 - hard * .22) {
+      shut = [Math.random() < .6 ? car.lane : Math.floor(Math.random() * 3)];
+    } else {
+      let open = Math.floor(Math.random() * 3);
+      if (open === lastOpen) open = (open + 1 + Math.floor(Math.random() * 2)) % 3;
+      shut = [0, 1, 2].filter(l => l !== open);
+    }
+    const still = Math.random() < .3;
+    w.f = still ? 1 : .46 + Math.random() * .16;
+    shut.forEach(lane => {
+      let img;
+      if (still) img = Math.random() < .5 ? CONE : BARRIER;
+      else img = Math.random() < .2 ? pick(TRUCKS) : pick(CARS);
+      w.items.push({ lane, x: laneX(lane), img, moving: !still, dy: 0 });
+      w.h = Math.max(w.h, img.height);
+    });
+    const free = [0, 1, 2].filter(l => !shut.includes(l));
+    w.open = pick(free);
+    lastOpen = w.open;
+    if (!still && shut.length === 1 && stage > 1 && Math.random() < .55) {
+      w.items[0].turn = Math.max(0, Math.min(2, w.items[0].lane + (w.items[0].lane === 0 ? 1 : w.items[0].lane === 2 ? -1 : Math.random() < .5 ? 1 : -1)));
+      w.open = [0, 1, 2].find(l => l !== w.items[0].lane && l !== w.items[0].turn);
+    }
+    if (still && shut.length === 1 && free.length === 2 && Math.random() < .6) w.items.push({ lane: free.find(l => l !== w.open), x: laneX(free.find(l => l !== w.open)), img: OIL, oil: true, dy: 6 });
+    if (lives < 3 && Math.random() < .09) w.extra.push({ img: HEART, heart: true, x: laneX(w.open), dy: 6 });
+    else if (Math.random() < .5) for (let i = 0; i < 3; i++) w.extra.push({ coin: true, x: laneX(w.open), dy: i * 14 - 4 });
+    w.y = -w.h;
+    return w;
+  }
+
+  /* A wave may come only when the one before it stays far enough ahead for a two-lane change, also after it catches up.
+     After an oil slick the distance also covers the moment without steering. */
+  function mayCome(w) {
+    const before = waves[waves.length - 1];
+    if (!before) return true;
+    const time = Math.max(.3, .6 - stage * .035) + (before.items.some(o => o.oil) ? SLIDE : 0), need = 34 + w.f * Math.max(80, speed() / slow) * time + w.rest;
+    const now = before.y, out = 206 - w.f * Math.max(0, 206 - before.y) / before.f;
+    return now >= need && out >= need;
+  }
+
+  let waiting = null;
+  function traffic(move) {
+    if (!waiting && !line && hold <= 0) { waiting = makeWave(); waiting.rest = Math.random() * Math.max(8, 56 - stage * 7); }
+    if (waiting && mayCome(waiting)) { waves.push(waiting); waiting = null; }
+    waves.forEach(w => {
+      w.y += move * w.f;
+      w.items.forEach(o => {
+        if (o.turn == null) return;
+        o.blink = w.y > 4;
+        if (w.y > 44) {
+          const to = laneX(o.turn), step = move * .42;
+          o.x = Math.abs(to - o.x) <= step ? to : o.x + Math.sign(to - o.x) * step;
+          if (o.x === to) { o.lane = o.turn; o.turn = null; o.blink = false; }
+        }
+      });
+      if (!w.done && w.y > CAR_Y + CAR_H) {
+        w.done = true;
+        const n = w.items.filter(o => o.moving && !o.gone).length;
+        if (n && state === "playing") { score += 10 * n; passed += n; }
+      }
+    });
+    waves = waves.filter(w => w.y < H + 6);
+  }
+
+  const touching = (o, w, half, pad) => Math.abs(o.x - car.x) < half && w.y + (o.dy || 0) + pad < CAR_Y + CAR_H - 2 && w.y + (o.dy || 0) + (o.img ? o.img.height : 10) - pad > CAR_Y + 2;
+
+  function meet() {
+    waves.forEach(w => {
+      w.extra.forEach(o => {
+        if (o.gone || !touching(o, w, 13, 0)) return;
+        o.gone = true;
+        if (o.coin) { coins += 1; score += 50; tune([[988, .05], [1319, .12]], .03); floats.push({ s: "+50", x: o.x, y: CAR_Y - 8, t: .7 }); }
+        else { lives = Math.min(3, lives + 1); tune([[523, .07], [659, .07], [784, .07], [1047, .14]], .04); say(T("saidLives", { n: lives })); }
+      });
+      w.items.forEach(o => {
+        if (o.gone || !touching(o, w, o.oil ? 12 : 13, 2)) return;
+        if (o.oil) { if (!o.used) { o.used = true; slide = SLIDE; tune([[330, .08], [262, .08], [208, .14]], .04); } return; }
+        if (safe <= 0) crash(o, w);
+      });
+    });
+  }
+
+  function crash(o, w) {
+    o.gone = true;
+    lives -= 1;
+    noise(.45);
+    for (let i = 0; i < 26; i++) {
+      const a = Math.random() * 6.3, v = 20 + Math.random() * 75;
+      sparks.push({ x: (o.x + car.x) / 2, y: Math.max(CAR_Y, w.y + o.img.height / 2), vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: .35 + Math.random() * .4, c: pick(["#ffffff", "#ffd23f", "#ff7a1a", "#ff3b30"]) });
+    }
+    if (!calm.matches) { shell.classList.remove("is-shake"); void shell.offsetWidth; shell.classList.add("is-shake"); }
+    if (lives > 0) { safe = 2; slow = .35; say(T("saidLives", { n: lives })); }
+    else finish();
+  }
+
+  function stageUp() {
+    score += 250 * stage;
+    banner = { a: upper(T("stage")) + " " + (stage + 1), b: upper(T("place" + nextPlace)), c: upper(T("bonus", { n: 250 * stage })), t: 2.4 };
+    stage += 1;
+    stageStart = dist;
+    tune([[523, .08], [659, .08], [784, .08], [1047, .1], [784, .08], [1047, .2]], .04);
+    say(T("saidStage", { n: stage }));
+  }
+
+  /* ---------- one step ---------- */
+  function step(dt) {
+    clock += dt;
+    if (slow < 1) slow = Math.min(1, slow + dt * .8);
+    const demo = state === "menu", v = state === "over" ? Math.max(0, 60 * (1 - (clock - overAt) / .8)) : demo ? 92 : speed();
+    const move = v * dt;
+    if (state === "playing" && hold <= 0) { const before = Math.floor(dist / 10); dist += move; score += Math.floor(dist / 10) - before; }
+    else if (demo) dist += move;
+    hold -= dt;
+    safe -= dt;
+    slide -= dt;
+
+    if (!line && dist - stageStart > stageLength() && !demo && state === "playing") { nextPlace = stage % PLACES.length; line = { y: -30 }; waiting = null; }
+    if (line) {
+      line.y += move;
+      if (!line.done && line.y > CAR_Y) { line.done = true; stageUp(); }
+      if (line.y > H + 4) { line = null; place = nextPlace; }
+    }
+    if (demo) car.lane = [1, 0, 1, 2][Math.floor(clock / 1.3) % 4];
+    else traffic(move);
+    const to = laneX(car.lane), dx = 240 * dt;
+    car.x = Math.abs(to - car.x) <= dx ? to : car.x + Math.sign(to - car.x) * dx;
+    if (state === "playing") meet();
+
+    [0, 1].forEach(side => {
+      sceneGap[side] -= move;
+      if (sceneGap[side] > 0) return;
+      const now = line ? nextPlace : place, img = pick(PLACES[now].things);
+      const room = ROAD - 7 - img.width, x = side ? ROAD_END + 6 + Math.random() * room : 1 + Math.random() * room;
+      const sea = PLACES[now].sea;
+      scenery.push({ img, x: Math.round(sea ? (side ? ROAD_END + 5 : ROAD - 5 - img.width) : x), y: -img.height });
+      sceneGap[side] = img.height * (.7 + Math.random() * .9) + (sea ? 16 : 5);
+    });
+    scenery.forEach(s => { s.y += move; });
+    scenery = scenery.filter(s => s.y < H);
+    sparks.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.t -= dt; });
+    sparks = sparks.filter(p => p.t > 0);
+    floats.forEach(p => { p.y -= 26 * dt; p.t -= dt; });
+    floats = floats.filter(p => p.t > 0);
+    if (banner && (banner.t -= dt) <= 0) banner = null;
+  }
+
+  /* ---------- drawing ---------- */
+  function ground(p, y0, y1, scroll) {
+    g.save();
+    g.beginPath();
+    g.rect(0, y0, W, y1 - y0);
+    g.clip();
+    for (let y = scroll % 32 - 32; y < H; y += 32) { box(0, y, W, 16, p.a); box(0, y + 16, W, 16, p.b); }
+    if (p.sea) for (let y = 0; y < H; y += 4) {
+      const wave = Math.round(Math.sin((y - scroll) / 13) * 2 + (calm.matches ? 0 : Math.sin(clock * 2) * 1.5));
+      [[0, 14 + wave, 1], [W - 14 - wave, 14 + wave, -1]].forEach(([x, w, d]) => { box(x, y, w, 4, "#1f8fd6"); box(d > 0 ? w : x - 2, y, 2, 4, "#ffffff"); if ((y - Math.floor(scroll / 4) * 4) % 24 === 0) box(d > 0 ? 3 : W - 9, y, 6, 1, "#8fd8ff"); });
+    }
+    box(ROAD - 4, 0, 3 * LANE + 8, H, "#14141f");
+    for (let y = scroll % 16 - 16; y < H; y += 16) {
+      box(ROAD - 4, y, 4, 8, p.kerb); box(ROAD - 4, y + 8, 4, 8, "#ffffff");
+      box(ROAD_END, y, 4, 8, p.kerb); box(ROAD_END, y + 8, 4, 8, "#ffffff");
+    }
+    box(ROAD, 0, 3 * LANE, H, p.road);
+    for (let y = scroll % 24 - 24; y < H; y += 24) { box(ROAD + LANE - 1, y, 2, 12, p.line); box(ROAD + 2 * LANE - 1, y, 2, 12, p.line); }
+    g.restore();
+  }
+
+  const put = (img, x, y) => g.drawImage(img, Math.round(x), Math.round(y));
+
+  function draw() {
+    const scroll = Math.floor(dist), now = PLACES[place];
+    if (line) { ground(PLACES[nextPlace], 0, Math.max(0, Math.round(line.y)), scroll); ground(now, Math.max(0, Math.round(line.y)), H, scroll); }
+    else ground(now, 0, H, scroll);
+    if (line) for (let i = 0; i < 21; i++) for (let j = 0; j < 3; j++) box(ROAD + i * 4, line.y + j * 4, 4, 4, (i + j) % 2 ? "#14141f" : "#ffffff");
+
+    waves.forEach(w => w.items.forEach(o => { if (o.oil) put(o.img, o.x - o.img.width / 2, w.y + o.dy); }));
+    scenery.forEach(s => put(s.img, s.x, s.y));
+
+    /* headlights: every other pixel is lit, the old way to fake a see-through beam */
+    if (now.dark && state !== "over") for (let y = 1; y < 46; y++) for (let x = -5 - Math.floor(y / 5); x < 5 + Math.floor(y / 5); x++) if ((x + y) & 1) box(car.x + x, CAR_Y - y, 1, 1, "#6d6c86");
+
+    const spin = calm.matches ? 0 : Math.floor(clock * 8) % 4;
+    waves.forEach(w => {
+      w.extra.forEach(o => { if (o.gone) return; const img = o.coin ? COINS[[0, 1, 2, 1][spin]] : o.img; put(img, o.x - 5, w.y + o.dy); });
+      w.items.forEach(o => {
+        if (o.gone || o.oil) return;
+        put(o.img, o.x - o.img.width / 2, w.y + o.dy);
+        if (o.blink && (calm.matches || Math.floor(clock * 7) % 2)) { const d = Math.sign(laneX(o.turn) - o.x) || 1; box(o.x + (d > 0 ? 6 : -9), w.y + 1, 3, 3, "#ffb000"); box(o.x + (d > 0 ? 6 : -9), w.y + o.img.height - 4, 3, 3, "#ffb000"); }
+      });
+    });
+
+    const hidden = state === "over" || (safe > 0 && state === "playing" && !calm.matches && Math.floor(clock * 12) % 2);
+    if (!hidden) {
+      const top = state === "menu" ? 129 : CAR_Y, wobble = slide > 0 && !calm.matches ? Math.round(Math.sin(clock * 40) * 2) : 0;
+      put(PLAYER, car.x - 8 + wobble, top);
+      if (state !== "paused" && Math.floor(clock * 14) % 2) box(car.x - 1 + wobble, top + CAR_H, 2, 2, "#ff9d2e");
+      if (safe > 0 && calm.matches) { g.strokeStyle = "#ffffff"; g.strokeRect(Math.round(car.x) - 9.5, CAR_Y - 1.5, 19, CAR_H + 3); }
+    }
+    sparks.forEach(p => box(p.x, p.y, p.t > .3 ? 3 : 2, p.t > .3 ? 3 : 2, p.c));
+    if (now.snow && !(line && line.y > 0)) for (let i = 0; i < 34; i++) { const s = calm.matches ? 0 : clock; box((i * 47 + Math.sin(s + i) * 5 + s * 6) % W, (i * 31 + s * (38 + i % 5 * 9) + dist * .3) % H, i % 3 ? 1 : 2, i % 3 ? 1 : 2, i % 2 ? "#ffffff" : "#b9cfe8"); }
+    floats.forEach(p => print(p.s, p.x, Math.round(p.y), 1, "#ffd23f", .5));
+
+    if (state === "menu") logo();
+    else {
+      box(0, 0, W, 25, "#0b0b1e");
+      print(upper(T("score")), 3, 3, 1, "#5ee6ff");
+      print(String(score).padStart(5, "0"), 3 + textWidth(upper(T("score")), 1) + 5, 3, 1, "#ffffff");
+      const hi = String(Math.max(score, table[0] || 0)).padStart(5, "0");
+      print(hi, W - 3, 3, 1, table.length && score > table[0] ? "#ffd23f" : "#ffffff", 1);
+      print(upper(T("hi")), W - 8 - textWidth(hi, 1), 3, 1, "#ff6b8a", 1);
+      for (let i = 0; i < 3; i++) { g.globalAlpha = i < lives ? 1 : .28; put(HEART, 3 + i * 12, 14); }
+      g.globalAlpha = 1;
+      print(upper(T("stage")) + " " + stage, W - 3, 15, 1, "#ffffff", 1);
+    }
+    if (state !== "menu" && hold > 0) print(upper(T("ready")), W / 2, 92, 2, "#ffd23f", .5);
+    if (banner && state === "playing") { print(banner.a, W / 2, 70, 2, "#ffffff", .5); print(banner.b, W / 2, 92, 1, "#5ee6ff", .5); print(banner.c, W / 2, 106, 1, "#ffd23f", .5); }
+    if (state === "over" && overlays.over.classList.contains("is-hidden")) print(upper(T("gameOver")), W / 2, 92, 2, "#ff5a5a", .5);
+
+    const k = canvas.width / W;
+    out.imageSmoothingEnabled = false;
+    out.drawImage(low, 0, 0, W * k, H * k);
+  }
+
+  function logo() {
+    const lines = [upper(T("logo1")), upper(T("logo2")), upper(T("logo3"))].filter(Boolean);
+    let y = 24;
+    lines.forEach((s, i) => {
+      const k = i ? 3 : 4, x = Math.round(W / 2 - textWidth(s, k) / 2);
+      letters(g, s, x + 3, y + 3, k, "#14141f");
+      letters(g, s, x + 1, y + 1, k, i ? "#0b4a8a" : "#8f1020");
+      letters(g, s, x, y, k, i ? "#5ee6ff" : "#ffd23f");
+      y += k * 7 + 11;
+    });
+  }
+
+  /* The canvas keeps a whole number of screen pixels per game pixel; the browser only shrinks it to size. */
+  function resize() {
+    const k = Math.max(2, Math.min(8, Math.ceil(shell.clientWidth * (window.devicePixelRatio || 1) / W)));
+    if (canvas.width !== W * k) { canvas.width = W * k; canvas.height = H * k; }
+    draw();
+  }
+
+  /* ---------- sound: square waves only ---------- */
+  function wake() {
+    if (!sound) return null;
+    try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); if (audio.state === "suspended") audio.resume(); return audio; } catch { return null; }
+  }
+  function tune(notes, volume) {
+    const a = wake();
+    if (!a) return;
+    let at = a.currentTime;
+    notes.forEach(([hz, len]) => {
+      const o = a.createOscillator(), v = a.createGain();
+      o.type = "square";
+      o.frequency.value = hz;
+      v.gain.setValueAtTime(volume, at);
+      v.gain.linearRampToValueAtTime(0, at + len);
+      o.connect(v).connect(a.destination);
+      o.start(at);
+      o.stop(at + len);
+      at += len * .9;
+    });
+  }
+  function noise(len) {
+    const a = wake();
+    if (!a) return;
+    const n = Math.floor(a.sampleRate * len), buffer = a.createBuffer(1, n, a.sampleRate), d = buffer.getChannelData(0);
+    let v = 0;
+    for (let i = 0; i < n; i++) { if (i % 14 === 0) v = Math.random() * 2 - 1; d[i] = v * (1 - i / n); }
+    const s = a.createBufferSource(), vol = a.createGain();
+    s.buffer = buffer;
+    vol.gain.value = .12;
+    s.connect(vol).connect(a.destination);
+    s.start();
+  }
+
+  /* ---------- game flow ---------- */
+  const say = s => { live.textContent = s; };
+  function show(name) {
+    Object.keys(overlays).forEach(k => overlays[k].classList.toggle("is-hidden", k !== name));
+    if (name) overlays[name].querySelectorAll(".rcr-px").forEach(paint);
+  }
+
+  function startGame() {
+    state = "playing";
+    dist = stageStart = score = coins = passed = 0;
+    stage = 1;
+    lives = 3;
+    slow = 1;
+    safe = slide = 0;
+    hold = 1.1;
+    waves = [];
+    sparks = [];
+    floats = [];
+    waiting = line = banner = null;
+    place = nextPlace = 0;
+    scenery = scenery.filter(() => false);
+    sceneGap = [0, 9];
+    for (let y = H - 20; y > 0; y -= 34) [0, 1].forEach(side => { const img = pick(PLACES[0].things), room = ROAD - 7 - img.width; scenery.push({ img, x: Math.round(side ? ROAD_END + 6 + Math.random() * room : 1 + Math.random() * room), y: y - side * 13 }); });
+    car.lane = 1;
+    car.x = laneX(1);
+    show(null);
+    buttons();
+    tune([[392, .1], [392, .1], [392, .1], [784, .3]], .04);
+    shell.focus({ preventScroll: true });
+    const below = shell.closest(".rcr-cabinet").getBoundingClientRect().bottom + 6 - window.innerHeight;
+    if (below > 0) window.scrollBy(0, below);
+    run();
+  }
+
+  function pauseGame() {
+    if (state !== "playing") return;
+    state = "paused";
+    show("paused");
+    buttons();
+    say(T("saidPaused", { n: score }));
+    $("resume").focus({ preventScroll: true });
+  }
+
+  function resumeGame() {
+    if (state !== "paused") return;
+    state = "playing";
+    show(null);
+    buttons();
+    shell.focus({ preventScroll: true });
+    run();
+  }
+
+  function finish() {
+    state = "over";
+    overAt = clock;
+    buttons();
+    const best = table[0] || 0, isRecord = score > best;
+    lastResult = { s: score, n: stage, c: coins };
+    if (score > 0) { table.push(score); table.sort((a, b) => b - a); table.length = Math.min(5, table.length); write(SCORES_KEY, JSON.stringify(table)); }
+    tune([[392, .16], [330, .16], [262, .16], [196, .4]], .05);
+    say(T("saidOver", { s: score, b: Math.max(best, score) }));
+    window.setTimeout(() => {
+      if (state !== "over") return;
+      setLabel($("final"), String(lastResult.s));
+      setLabel($("summary"), isRecord && best ? T("record") : T("summary", lastResult));
+      let marked = false;
+      $("scores").replaceChildren(...table.map((n, i) => {
+        const li = document.createElement("li"), s = document.createElement("span"), label = document.createElement("span");
+        s.className = "rcr-px";
+        s.dataset.size = 2;
+        label.className = "rcr-sr";
+        label.textContent = (i + 1) + ". " + String(n).padStart(6, " ");
+        if (!marked && n === lastResult.s) { marked = true; s.style.color = "#ffd23f"; }
+        s.appendChild(label);
+        li.appendChild(s);
+        return li;
+      }));
+      $("note").textContent = "";
+      show("over");
+      $("again").focus({ preventScroll: true });
+    }, 1500);
+  }
+
+  function run() {
+    cancelAnimationFrame(raf);
+    last = performance.now();
+    raf = requestAnimationFrame(loop);
+  }
+  function loop(now) {
+    const dt = Math.min(.04, Math.max(0, (now - last) / 1000));
+    last = now;
+    if (state === "paused" || (state === "menu" && calm.matches)) { draw(); return; }
+    step(dt);
+    draw();
+    if (state === "over" && clock - overAt > 2) return;
+    raf = requestAnimationFrame(loop);
+  }
+
+  function steer(d) {
+    if (state !== "playing" || slide > 0) return;
+    const to = car.lane + d;
+    if (to < 0 || to > 2) return;
+    car.lane = to;
+    tune([[440, .04]], .02);
+  }
+
+  function buttons() {
+    const icon = d => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg>', paused = state === "paused";
+    soundButton.innerHTML = icon("M3 9v6h4l5 5V4L7 9z" + (sound ? "M14.5 7.5v9a5 5 0 0 0 0-9zM14.5 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z" : "M22 9.4 20.6 8 18 10.6 15.4 8 14 9.4l2.6 2.6-2.6 2.6 1.4 1.4 2.6-2.6 2.6 2.6 1.4-1.4-2.6-2.6z"));
+    pauseButton.innerHTML = icon(paused ? "M7 4v16l13-8z" : "M6 4h4v16H6zM14 4h4v16h-4z");
+    [[soundButton, sound ? "mute" : "unmute"], [pauseButton, paused ? "resumeGame" : "pauseGame"]].forEach(([b, k]) => { b.title = T(k); b.setAttribute("aria-label", T(k)); });
+    pauseButton.disabled = state !== "playing" && state !== "paused";
+  }
+
+  /* ---------- controls ---------- */
+  document.addEventListener("keydown", event => {
+    const t = event.target, key = event.key.toLowerCase();
+    if (helpDialog.open || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable)) return;
+    const onButton = t && /^(BUTTON|A)$/.test(t.tagName), go = key === "enter" || key === " ";
+    /* Only swallow keys the game is using right now, so the page still scrolls normally otherwise. */
+    if (state === "playing" && ["arrowleft", "arrowright", "a", "d", "p", " "].includes(key) && !(onButton && go)) event.preventDefault();
+    /* A held key repeats itself; one press is one lane. Enter and Space on a button already press it. */
+    if (event.repeat || (go && onButton)) return;
+    if (key === "arrowleft" || key === "a") steer(-1);
+    else if (key === "arrowright" || key === "d") steer(1);
+    else if (key === "p") state === "paused" ? resumeGame() : pauseGame();
+    else if (go && state === "paused") { event.preventDefault(); resumeGame(); }
+    else if (go && (state === "menu" || !overlays.over.classList.contains("is-hidden"))) { event.preventDefault(); startGame(); }
+  });
+  canvas.addEventListener("pointerdown", event => {
+    const r = canvas.getBoundingClientRect();
+    steer((event.clientX - r.left) / r.width * W < car.x ? -1 : 1);
+  });
+  [["left", -1], ["right", 1]].forEach(([id, d]) => {
+    $(id).addEventListener("pointerdown", event => { event.preventDefault(); steer(d); });
+    $(id).addEventListener("contextmenu", event => event.preventDefault());
+  });
+  $("start-btn").addEventListener("click", startGame);
+  $("again").addEventListener("click", startGame);
+  $("restart").addEventListener("click", startGame);
+  $("resume").addEventListener("click", resumeGame);
+  pauseButton.addEventListener("click", () => state === "paused" ? resumeGame() : pauseGame());
+  soundButton.addEventListener("click", () => {
+    sound = !sound;
+    write(SOUND_KEY, sound ? "on" : "off");
+    buttons();
+    tune([[660, .08]], .03);
+    if (state === "playing") shell.focus({ preventScroll: true });
+  });
+  $("share").addEventListener("click", () => GameShare.share(T("shareText", Object.assign({ u: GameShare.link() }, lastResult)), $("note"), { copied: T("shareCopied"), failed: T("shareFailed") }));
+  $("help").addEventListener("click", () => { pauseGame(); helpDialog.showModal(); });
+  helpDialog.addEventListener("click", event => { if (event.target === helpDialog || event.target.closest("[data-close]")) helpDialog.close(); });
+  helpDialog.addEventListener("close", () => { if (state === "paused") setTimeout(() => $("resume").focus(), 0); });
+  window.addEventListener("resize", resize);
+  document.addEventListener("visibilitychange", () => { if (document.hidden) pauseGame(); });
+
+  function onLanguage(lang) {
+    LANG = lang || LANG;
+    buttons();
+    paintAll();
+    draw();
+  }
+  resize();
+  ToolI18n.setup(I18N, onLanguage);
+  onLanguage();
+  run();
+})();
+</script>

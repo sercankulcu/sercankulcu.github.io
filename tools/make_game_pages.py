@@ -29,7 +29,8 @@ MANAGED = ('lang', 'seo_title', 'og_image', 'game_genre')
 # kopyasi tools/en_pages.py'de). Paylasim kartinin adi (images/games/<kart>.jpg) oyunun Ingilizce sayfa adidir.
 GROUPS = [
     ('🎮', 'Arcade & action', '#c0392b', 'Arcade', [
-        ('🏎️', '/game/car-race/', 'en', 'car-race'), ('🏀', '/game/basketball/', 'en', 'basketball'),
+        ('🏎️', '/game/car-race/', 'en', 'car-race'), ('🕹️', '/game/retro-car-race/', 'en', 'retro-car-race'),
+        ('🏀', '/game/basketball/', 'en', 'basketball'),
         ('⚡', '/game/fast-reflex/', 'en', 'fast-reflex'), ('🚦', '/game/red-light-green-light/', 'en', 'red-light-green-light'),
         ('🏓', '/game/pong/', 'en', 'pong'), ('🐦', '/game/tr/floppy-kus/', 'tr', 'floppy-bird')]),
     ('🧠', 'Puzzle & logic', '#2f8a6b', 'Puzzle', [
@@ -106,7 +107,8 @@ SEO = {
     '/game/tr/emoji-quiz/': 'Emoji Quiz · Emojiden Film ve Ülke Tahmin Etme',
     '/game/tr/floppy-kus/': 'Floppy Kuş · Boruların Arasından Geçme Oyunu',
     '/game/tr/pixar-renk-milyoneri/': 'Pixar Renk Milyoneri · Renklerden Film Tahmini',
-    '/game/car-race/': 'Retro Car Race · Dodge Traffic and Chain Combos',
+    '/game/car-race/': 'Car Race · Dodge Traffic and Chain Combos',
+    '/game/retro-car-race/': 'Retro Car Race · 8-Bit Pixel Racing Game',
     '/game/basketball/': 'Basketball Shooting Game · 30 Seconds Online',
     '/game/fast-reflex/': 'Fast Reflex · 30-Second Reaction Game',
     '/game/red-light-green-light/': 'Red Light, Green Light · Play the Game Online',

@@ -79,8 +79,10 @@ APPS = {
 }
 
 GAMES = {
-    '/game/car-race/': ('araba-yarisi', 'Araba Yarışı · Üç Şeritli Retro Yarış Oyunu',
+    '/game/car-race/': ('araba-yarisi', 'Araba Yarışı · Üç Şeritli Trafikten Kaçma Oyunu',
         "Şerit değiştirerek trafikten kaçın; kıl payı geçişlerle kombo yapıp puanınızı katlayın, hız arttıkça rekorunuzu kırın. Klavye ya da dokunmatik."),
+    '/game/retro-car-race/': ('retro-araba-yarisi', 'Retro Araba Yarışı · 8 Bit Piksel Yarış Oyunu',
+        "80'lerin atari salonu tarzında piksel yarış: üç canla trafikten kaçın, altın toplayın; kırdan çöle, geceden kara ve sahile etap etap ilerleyin."),
     '/game/basketball/': ('basketbol', 'Basketbol · Ücretsiz Online Basket Atma Oyunu',
         "Topa basın, çıkan oku potaya çevirin ve bırakın. Her basketten sonra top yer değiştirir; 30 saniyede en çok basketi atıp rekorunuzu kırın."),
     '/game/fast-reflex/': ('hizli-refleks', 'Hızlı Refleks · Ücretsiz Online Refleks Oyunu',
