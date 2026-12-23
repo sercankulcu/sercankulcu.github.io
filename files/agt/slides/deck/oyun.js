@@ -38,6 +38,23 @@
       if (wait || !frame.classList.contains("is-flow")) return;
       wait = requestAnimationFrame(function () { wait = 0; boards(stage); });
     }).observe(stage, { childList: true, subtree: true });
+    /* telefon: durum yazısı tahtanın üstündedir; satır sayısı değişince tahta kaymasın diye
+       kutu, gördüğü en büyük boyda kalır (ekran eni değişince sıfırlanır) */
+    var DURUM = ".status, .ck-status, .game-status, .commentary, .status-box, .ok-status, .turn, .msg";
+    var durumEn = 0;
+    if (window.ResizeObserver) {
+      var durumRo = new ResizeObserver(function (list) {
+        var flow = frame.classList.contains("is-flow"), yeni = window.innerWidth !== durumEn;
+        durumEn = window.innerWidth;
+        if (!flow || yeni) stage.querySelectorAll(DURUM).forEach(function (e) { e.style.minHeight = ""; });
+        if (!flow) return;
+        list.forEach(function (k) {
+          var e = k.target, h = Math.ceil(e.getBoundingClientRect().height);
+          if (h && h > (parseFloat(e.style.minHeight) || 0)) { e.style.boxSizing = "border-box"; e.style.minHeight = h + "px"; }
+        });
+      });
+      stage.querySelectorAll(DURUM).forEach(function (e) { if (!e.closest("dialog")) durumRo.observe(e); });
+    }
     function fit() {
       if (pencere) {
         var vw = window.innerWidth, vh = window.innerHeight;
