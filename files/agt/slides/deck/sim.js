@@ -18,7 +18,7 @@
     ".ds-deck .ds-deck__slide.ds-deck__slide--sim { padding: 0; align-items: center; justify-content: center; }" +
     ".ds-deck .ds-sim { position: relative; flex: none; overflow: hidden; }" +
     ".ds-deck .ds-sim > .algo-stage--stage, .ds-deck .ds-sim > .agt-oyun--stage { position: absolute; top: 0; left: 0; margin: 0; transform-origin: 0 0; }" +
-    ".ds-deck.is-fluid .ds-deck__slide.ds-deck__slide--sim { padding: 10px 0; }" +
+    ".ds-deck.is-fluid .ds-deck__slide.ds-deck__slide--sim { padding: 10px 0; flex-direction: column; }" +
     /* dar ekranda slayt alanının en küçük yüksekliği küçülen sahnenin altında boşluk bırakmasın */
     ".ds-deck.is-fluid .ds-deck__viewport:has(> .ds-deck__slide--sim.is-active) { min-height: 0; }";
   document.head.appendChild(css);
@@ -36,6 +36,7 @@
     box.style.width = Math.floor(W * s) + "px";
     box.style.height = Math.floor(H * s) + "px";
     stage.style.transform = "scale(" + s + ")";
+    slide.classList.toggle("is-kucuk", !!deck && deck.classList.contains("is-fluid") && s < 0.75);
   }
 
   function help(slide) {
@@ -50,6 +51,40 @@
       btn.addEventListener("click", function () {
         if (typeof dlg.showModal === "function") dlg.showModal(); else dlg.setAttribute("open", "");
       });
+      /* sekmeler: tıklama ve ok tuşları; tuşlar sunuma geçip slayt değiştirmesin */
+      var tabs = Array.prototype.slice.call(dlg.querySelectorAll('.agt-oyun__tabs [role="tab"]'));
+      var pick = function (tab) {
+        tabs.forEach(function (o) {
+          var on = o === tab;
+          o.setAttribute("aria-selected", on ? "true" : "false");
+          o.tabIndex = on ? 0 : -1;
+          document.getElementById(o.getAttribute("aria-controls")).hidden = !on;
+        });
+        dlg.scrollTop = 0;
+      };
+      tabs.forEach(function (tab, i) {
+        tab.addEventListener("click", function () { pick(tab); });
+        tab.addEventListener("keydown", function (e) {
+          var step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+          if (!step) return;
+          e.preventDefault();
+          var next = tabs[(i + step + tabs.length) % tabs.length];
+          pick(next);
+          next.focus();
+        });
+      });
+      dlg.addEventListener("keydown", function (e) { e.stopPropagation(); });
+      /* telefonda sahne küçülünce ? düğmesi de küçülür: altına tam boy bir düğme konur */
+      var box = btn.closest(".ds-sim");
+      if (box && btn.classList.contains("agt-oyun__help")) {
+        var wide = document.createElement("button");
+        wide.type = "button";
+        wide.className = "agt-oyun__yardim";
+        wide.textContent = en ? "? Rules and activities" : "? Kurallar ve etkinlikler";
+        wide.setAttribute("aria-haspopup", "dialog");
+        wide.addEventListener("click", function () { btn.click(); });
+        box.parentNode.insertBefore(wide, box.nextSibling);
+      }
       dlg.addEventListener("click", function (e) {
         var r = dlg.getBoundingClientRect();
         var outside = e.target === dlg && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom);

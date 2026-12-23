@@ -27,6 +27,18 @@
     stage.parentNode.insertBefore(frame, stage);
     frame.appendChild(stage);
     function isFull() { return document.fullscreenElement === frame; }
+    /* telefonda küçülen sahnenin ? düğmesi basılamayacak kadar ufalır: altına tam boy bir düğme konur */
+    var soru = stage.querySelector(".agt-oyun__help"), wide = null;
+    if (soru && soru.getAttribute("aria-controls") && !stage.classList.contains("agt-oyun--pencere")) {
+      wide = document.createElement("button");
+      wide.type = "button";
+      wide.className = "agt-oyun__yardim";
+      wide.hidden = true;
+      wide.textContent = isEn(stage) ? "? Rules and activities" : "? Kurallar ve etkinlikler";
+      wide.setAttribute("aria-haspopup", "dialog");
+      wide.addEventListener("click", function () { soru.click(); });
+      frame.parentNode.insertBefore(wide, frame.nextSibling);
+    }
     /* .agt-oyun--pencere: sahne tam ekran olmadan da bütün pencereyi kaplar (projeksiyon);
        yükseklik 600'e göre ölçeklenir, geniş pencerede sahne yana doğru genişler */
     var pencere = stage.classList.contains("agt-oyun--pencere");
@@ -78,10 +90,11 @@
         frame.classList.toggle("is-flow", flow);
         if (!flow) stage.querySelectorAll(TAHTA).forEach(function (b) { b.style.zoom = ""; });
       }
-      if (flow) { stage.style.transform = ""; frame.style.height = ""; boards(stage); return; }
+      if (flow) { stage.style.transform = ""; frame.style.height = ""; if (wide) wide.hidden = true; boards(stage); return; }
       var scale = Math.min(1, frame.clientWidth / W);
       stage.style.transform = scale < 1 ? "scale(" + scale + ")" : "";
       frame.style.height = (H * scale) + "px";
+      if (wide) wide.hidden = scale >= 0.75;
     }
     if (window.ResizeObserver) new ResizeObserver(fit).observe(frame);
     window.addEventListener("resize", fit);
