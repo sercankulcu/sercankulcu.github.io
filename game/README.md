@@ -75,7 +75,7 @@ Aralık 2026'da İngilizce sayfalar bu klasöre, Türkçe sayfalar `tr/` altına
 | `car-race/` | Araba Yarışı: sayfa `-thumb` dosyalarını kullanır, büyük dosyalar orijinallerdir |
 | `fast-reflex/` | Fast Reflex: hayvan resimleri (`/game/assets/fast-reflex/${ad}.webp`) |
 | `coin-flip/` | Coin Flip: `coin-yazi.svg`, `coin-tura.svg`; eski fotoğraflar orijinal olarak saklanır |
-| `hangman/` | Adam Asmaca (`tr/adam-asmaca.html`): yedi çizim ve kelime listesi |
+| `hangman/` | Adam Asmaca (`tr/adam-asmaca.html`): kelime listesi; çizim artık sayfada SVG, yedi PNG orijinal olarak saklanır |
 | `millionaire/` | Milyoner (`tr/milyoner.html`): Türkçe ve İngilizce sorular, doğru ve yanlış cevap sesleri |
 | `words/` | Harf Avı, Bir Kelime, Kelime Peteği, Beş Harf, Altı Harf kelime listeleri |
 

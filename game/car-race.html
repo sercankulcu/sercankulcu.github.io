@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Retro Car Race"
 permalink: /game/car-race/
-last_modified_at: 2026-12-22
+last_modified_at: 2026-12-23
 content_width: 560
 excerpt: "Three-lane retro racer: swerve past cars and road blocks, chain near-miss dodges into combos up to x8, and keep a top-five score list. Keys or taps."
 hreflang: {en: "/game/car-race/", tr: "/game/tr/araba-yarisi/"}
@@ -15,510 +15,174 @@ game_genre: "Arcade"
 <style>
 .carrace-app,
 .carrace-app *,
-.carrace-app *::before,
-.carrace-app *::after {
-  box-sizing: border-box;
-  -webkit-tap-highlight-color: transparent;
+.carrace-header * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+.carrace-header,
+.carrace-app { width: min(560px, 100%); margin-inline: auto; color: var(--global-text-color); }
+.carrace-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-block: .4rem .3rem; }
+.carrace-header h1 { margin: 0; padding: 0; border: 0; font-size: clamp(1.35rem, 4vw, 1.6rem); font-weight: 700; letter-spacing: -.03em; }
+.carrace-header-actions { display: flex; flex: none; gap: 8px; }
+.carrace-help { display: grid; place-items: center; width: 44px; height: 44px; flex: 0 0 44px; padding: 0; border: 1px solid var(--global-border-color); border-radius: 50%;
+  background: transparent; color: var(--global-text-color); font: inherit; font-weight: 700; font-size: 1.05rem; cursor: pointer; }
+.carrace-help svg { width: 20px; height: 20px; fill: currentColor; }
+.carrace-help:disabled { opacity: .4; cursor: default; }
+@media (hover: hover) { .carrace-help:not(:disabled):hover { background: rgba(127, 127, 127, .18); } }
+:is(.carrace-header, .carrace-app, .carrace-dialog) button:focus-visible { outline: 3px solid var(--global-link-color); outline-offset: 2px; }
+
+/* score, speed, best: above the road, never over it */
+.carrace-hud { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0 0 6px; text-align: center; line-height: 1.2; }
+.carrace-hud small { display: block; color: var(--global-text-color-light); font-size: .74rem; font-weight: 700; }
+.carrace-hud strong { font-size: 1.35rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.carrace-hud strong b { font-weight: inherit; }
+.carrace-hud strong span { margin-left: 3px; font-size: .78rem; }
+.carrace-hud .is-record { color: #a34a00; }
+:root[data-theme="dark"] .carrace-hud .is-record { color: #ffc46b; }
+
+.carrace-app { margin-bottom: 1.5rem; }
+.carrace-shell { position: relative; height: clamp(390px, calc(100vh - 244px), 760px); height: clamp(390px, calc(100svh - 244px), 760px); overflow: hidden;
+  border-radius: 16px; background: #5d9450; box-shadow: 0 10px 28px rgba(0, 0, 0, .16); touch-action: none; user-select: none; -webkit-user-select: none; }
+.carrace-shell:focus { outline: none; }
+.carrace-canvas { display: block; width: 100%; height: 100%; }
+
+/* near miss and combo, with the time left to keep it going */
+.carrace-combo { position: absolute; top: 12px; left: 50%; z-index: 3; min-width: 132px; padding: 6px 14px 9px; border-radius: 12px; background: rgba(18, 22, 28, .86); color: #fff;
+  font-size: .86rem; font-weight: 700; line-height: 1.25; text-align: center; white-space: nowrap; opacity: 0; transform: translate(-50%, -14px); transition: opacity .15s, transform .15s; pointer-events: none; }
+.carrace-combo.is-show { opacity: 1; transform: translate(-50%, 0); }
+.carrace-combo strong { display: block; font-weight: 700; color: #ffd84d; font-size: 1.12rem; }
+.carrace-combo i { position: absolute; right: 12px; bottom: 4px; left: 12px; height: 3px; border-radius: 3px; background: #ffd84d; transform-origin: 0 50%; }
+
+/* cards over the road */
+.carrace-overlay { position: absolute; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center; padding: 14px; background: rgba(10, 14, 20, .34); }
+.carrace-overlay.is-hidden { display: none; }
+.carrace-panel { width: min(100%, 340px); max-height: 100%; padding: 20px 20px 18px; border-radius: 18px; background: var(--global-bg-color); color: var(--global-text-color);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, .4); text-align: center; overflow-y: auto; touch-action: pan-y; }
+.carrace-panel h2 { margin: 0; padding: 0; border: 0; font-size: 1.4rem; font-weight: 700; line-height: 1.25; }
+.carrace-panel p { margin: 6px 0 0; font-size: .95rem; line-height: 1.45; }
+.carrace-keys { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; margin-top: 12px; font-size: .92rem; }
+.carrace-keys span { display: inline-flex; align-items: center; gap: 5px; }
+.carrace-keys kbd { min-width: 27px; padding: 2px 7px; border: 1px solid var(--game-line, #858d93); border-bottom-width: 3px; border-radius: 6px; background: none; box-shadow: none; color: inherit; font: inherit; font-weight: 700; }
+.carrace-main-btn { display: block; width: 100%; min-height: 48px; margin: 14px 0 0; padding: 10px 16px; border: 1px solid var(--tool-primary, #164b5b); border-radius: 999px;
+  background: var(--tool-primary, #164b5b); color: #fff; font: inherit; font-size: 1.05rem; font-weight: 700; cursor: pointer; }
+.carrace-main-btn:hover { background: var(--tool-primary-hover, #12404d); }
+.carrace-main-btn.secondary { min-height: 44px; margin-top: 8px; border-color: var(--game-line, #858d93); background: transparent; color: inherit; font-size: 1rem; }
+.carrace-main-btn.secondary:hover { background: rgba(127, 127, 127, .16); }
+.carrace-final { margin: 4px 0 0; font-size: 3rem; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.carrace-panel .carrace-record { display: inline-block; margin: 6px 0 0; padding: 3px 12px; border-radius: 999px; background: #ffe9a8; color: #5c4300; font-size: .9rem; font-weight: 700; }
+.carrace-panel .carrace-record[hidden] { display: none; }
+.carrace-panel .carrace-share-note:empty { display: none; }
+.carrace-highscores { margin-top: 16px; text-align: left; }
+.carrace-highscores h3 { margin: 0 0 4px; font-size: .95rem; font-weight: 700; }
+.carrace-highscores ol { margin: 0; padding: 0; list-style: none; font-size: .92rem; font-variant-numeric: tabular-nums; }
+.carrace-highscores li { display: flex; gap: 10px; margin: 0; padding: 4px 8px; border-top: 1px solid var(--global-border-color); }
+.carrace-highscores li b { flex: 1; }
+.carrace-highscores li.is-now { border-radius: 6px; background: #ffe9a8; color: #5c4300; }
+
+/* steering buttons: only where the main pointer is a finger */
+.carrace-mobile { display: none; }
+.carrace-steer { height: 58px; padding: 0; border: 1px solid var(--game-line, #858d93); border-radius: 14px; background: var(--global-bg-color); color: var(--global-text-color); cursor: pointer; touch-action: none; }
+.carrace-steer svg { width: 28px; height: 28px; vertical-align: middle; fill: currentColor; }
+.carrace-steer:active { background: var(--tool-primary, #164b5b); color: #fff; }
+.carrace-touch { display: none !important; }
+@media (hover: none), (pointer: coarse) {
+  .carrace-keys span { display: none; }
+  .carrace-keys .carrace-touch { display: inline !important; }
+  .carrace-mobile { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+  .carrace-shell { height: clamp(360px, calc(100vh - 292px), 760px); height: clamp(360px, calc(100svh - 292px), 760px); }
 }
+@media (max-width: 600px) { .carrace-app { margin-bottom: 1rem; } }
 
-.carrace-header {
-  width: min(560px, calc(100% - 24px));
-  margin: .5rem auto .5rem;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  color: var(--global-text-color);
-}
-.carrace-header h1 {
-  margin: 0;
-  padding: 0;
-  border: 0;
-  font-size: clamp(1.35rem, 4vw, 1.6rem);
-  font-weight: 750;
-  letter-spacing: -.03em;
-}
-.carrace-help{width:44px;height:44px;flex:0 0 44px;border:1px solid var(--global-border-color);border-radius:50%;
-  background:transparent;color:var(--global-text-color);font:inherit;font-weight:800;font-size:1.05rem;cursor:pointer}
-.carrace-header-actions{display:flex;gap:8px;flex:0 0 auto}
-.carrace-lang{width:44px;height:44px;flex:0 0 44px;border:1px solid var(--global-border-color);border-radius:50%;
-  background:transparent;color:var(--global-text-color);font:inherit;font-weight:800;font-size:.8rem;cursor:pointer}
-.carrace-help:focus-visible,.carrace-lang:focus-visible,.carrace-dialog-close:focus-visible{outline:3px solid var(--global-link-color);outline-offset:2px}
-.carrace-dialog{width:min(560px,calc(100vw - 24px));max-height:min(80vh,720px);padding:0;border:1px solid var(--global-border-color);
-  border-radius:16px;background:var(--global-bg-color);color:var(--global-text-color);box-shadow:0 20px 60px rgba(0,0,0,.25)}
-.carrace-dialog::backdrop{background:rgba(0,0,0,.45)}
-.carrace-dialog-head{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;gap:12px;
-  padding:14px 16px;border-bottom:1px solid var(--global-border-color);background:var(--global-bg-color)}
-.carrace-dialog-head h2{margin:0;padding:0;border:0;font-size:1.1rem}
-.carrace-dialog-close{width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:inherit;font-size:1.5rem;cursor:pointer}
-.carrace-dialog-body{padding:14px 18px 18px;overflow:auto;line-height:1.55}
-.carrace-dialog-body p{margin:0 0 .6em}
-.carrace-dialog-body h3{margin:1em 0 .35em;font-size:.95rem}
-.carrace-dialog-body ul,.carrace-dialog-body ol{margin:.2em 0 .6em;padding-left:1.2em}
-@media (prefers-reduced-motion: no-preference){.carrace-dialog[open]{animation:carrace-pop .16s ease-out}
-  @keyframes carrace-pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}}
-
-.carrace-app {
-  width: min(560px, calc(100% - 24px));
-  margin: 0 auto 1.5rem;
-  color: var(--global-text-color);
-  font-family: "Courier New", Consolas, monospace;
-}
-
-.carrace-shell {
-  --race-green:#29ff5a;
-  --race-yellow:#ffe45c;
-  position:relative;
-  width:100%;
-  aspect-ratio:1 / 1.72;
-  /* At most the window height under the site menu and the title, so the whole road and
-     its buttons are on screen on a laptop; never below 420 px. */
-  min-height:min(560px, max(420px, calc(100vh - 202px)));
-  min-height:min(560px, max(420px, calc(100svh - 202px)));
-  max-height:calc(100vh - 202px);
-  max-height:calc(100svh - 202px);
-  overflow:hidden;
-  border:1px solid var(--global-border-color);
-  border-radius:16px;
-  background:#111;
-  box-shadow:0 12px 35px rgba(0,0,0,.09);
-  touch-action:none;
-  user-select:none;
-}
-
-.carrace-canvas {
-  display:block;
-  width:100%;
-  height:100%;
-  background:#303330;
-}
-
-.carrace-hud {
-  position:absolute;
-  top:10px;
-  left:10px;
-  right:10px;
-  z-index:10;
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:6px;
-  pointer-events:none;
-}
-
-.carrace-hud-box {
-  min-width:0;
-  padding:7px 5px 6px;
-  border:1px solid rgba(41,255,90,.5);
-  background:rgba(0,0,0,.62);
-  text-align:center;
-}
-
-.carrace-hud-label {
-  display:block;
-  color:#a6ffb6;
-  font-size:clamp(8px,2vw,11px);
-  letter-spacing:1px;
-}
-
-.carrace-hud-value {
-  display:block;
-  margin-top:2px;
-  color:var(--race-green);
-  font-size:clamp(13px,3.6vw,21px);
-  font-weight:700;
-  white-space:nowrap;
-}
-
-.carrace-topbuttons {
-  position:absolute;
-  z-index:15;
-  top:72px;
-  left:8px;
-  right:8px;
-  display:flex;
-  justify-content:space-between;
-  pointer-events:none;
-}
-
-.carrace-icon-btn {
-  width:44px;
-  height:44px;
-  margin:0;
-  padding:0;
-  border:1px solid rgba(41,255,90,.75);
-  border-radius:5px;
-  background:rgba(0,0,0,.62);
-  color:var(--race-green);
-  font:inherit;
-  font-size:17px;
-  cursor:pointer;
-  pointer-events:auto;
-}
-
-.carrace-combo {
-  position:absolute;
-  top:31%;
-  left:50%;
-  z-index:13;
-  transform:translate(-50%,-50%) scale(.9);
-  opacity:0;
-  color:var(--race-yellow);
-  text-align:center;
-  font-weight:700;
-  text-shadow:0 0 10px #000;
-  pointer-events:none;
-  transition:opacity .12s,transform .12s;
-}
-
-.carrace-combo.is-show {
-  opacity:1;
-  transform:translate(-50%,-50%) scale(1);
-}
-
-.carrace-combo strong {
-  display:block;
-  font-size:clamp(18px,5vw,28px);
-}
-
-.carrace-combo span {
-  font-size:clamp(11px,3vw,15px);
-}
-
-.carrace-overlay {
-  position:absolute;
-  inset:0;
-  z-index:30;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  padding:18px;
-  background:rgba(0,0,0,.74);
-}
-
-.carrace-overlay.is-hidden {
-  display:none;
-}
-
-.carrace-panel {
-  width:min(92%,420px);
-  max-height:88%;
-  overflow-y:auto;
-  padding:22px 18px;
-  border:2px solid var(--race-green);
-  background:rgba(0,0,0,.86);
-  color:#fff;
-  text-align:center;
-}
-
-.carrace-panel h1,
-.carrace-panel h2 {
-  margin:0 0 12px;
-  color:var(--race-green);
-  letter-spacing:2px;
-}
-
-.carrace-panel .carrace-start-title {
-  border:0;
-  padding:0;
-}
-
-.carrace-panel h1,
-.carrace-panel .carrace-start-title {
-  font-size:clamp(24px,7vw,38px);
-}
-
-.carrace-panel h2 {
-  font-size:clamp(22px,6vw,32px);
-}
-
-.carrace-tagline {
-  margin:0 auto 16px;
-  max-width:34ch;
-  color:#e7ffe9;
-  font-size:13px;
-  line-height:1.55;
-}
-
-.carrace-main-btn {
-  width:100%;
-  margin:9px 0 0;
-  padding:12px 14px;
-  border:0;
-  border-radius:4px;
-  background:var(--race-green);
-  color:#001904;
-  font:inherit;
-  font-size:15px;
-  font-weight:700;
-  letter-spacing:1px;
-  cursor:pointer;
-}
-
-.carrace-main-btn.secondary {
-  border:1px solid var(--race-green);
-  background:transparent;
-  color:var(--race-green);
-}
-
-.carrace-main-btn.carrace-share { min-height:44px; }
-.carrace-share-note { min-height:1.2em; margin:8px auto 0; color:#e7ffe9; font-size:13px; }
-
-.carrace-stats {
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:7px;
-  margin:14px 0;
-}
-
-.carrace-stat {
-  padding:9px 5px;
-  border:1px solid rgba(255,255,255,.12);
-  background:rgba(255,255,255,.04);
-}
-
-.carrace-stat small {
-  display:block;
-  color:#aaa;
-  font-size:9px;
-  letter-spacing:1px;
-}
-
-.carrace-stat strong {
-  display:block;
-  margin-top:4px;
-  color:var(--race-green);
-  font-size:17px;
-}
-
-.carrace-highscores {
-  margin-top:17px;
-  text-align:left;
-}
-
-.carrace-highscores h3 {
-  margin:0 0 8px;
-  color:var(--race-green);
-  text-align:center;
-  font-size:14px;
-}
-
-.carrace-highscores ol {
-  margin:0;
-  padding-left:29px;
-  color:#ddd;
-  font-size:11px;
-  line-height:1.8;
-}
-
-.carrace-mobile {
-  position:absolute;
-  z-index:16;
-  left:0;
-  right:0;
-  bottom:14px;
-  display:flex;
-  justify-content:center;
-  gap:24px;
-  pointer-events:none;
-}
-
-.carrace-steer {
-  width:min(28vw,112px);
-  height:58px;
-  border:2px solid rgba(41,255,90,.75);
-  border-radius:9px;
-  background:rgba(0,0,0,.58);
-  color:var(--race-green);
-  font:inherit;
-  font-size:27px;
-  cursor:pointer;
-  pointer-events:auto;
-}
-
-.carrace-shell:focus { outline:none; }
-
-.carrace-app button:focus-visible {
-  outline:3px solid var(--race-yellow, #ffe45c);
-  outline-offset:2px;
-}
-
-.carrace-sr {
-  position:absolute;
-  width:1px;
-  height:1px;
-  margin:-1px;
-  padding:0;
-  overflow:hidden;
-  clip:rect(0 0 0 0);
-  white-space:nowrap;
-  border:0;
-}
-
-.carrace-flash {
-  position:absolute;
-  inset:0;
-  z-index:25;
-  pointer-events:none;
-  background:rgba(255,0,0,.38);
-  opacity:0;
-}
-
-.carrace-flash.is-hit {
-  animation:carrace-hit .32s ease-out;
-}
-
-.carrace-shell.is-shake {
-  animation:carrace-shake .28s linear;
-}
-
-@keyframes carrace-hit {
-  0% { opacity:1; }
-  100% { opacity:0; }
-}
-
-@keyframes carrace-shake {
-  0%,100% { transform:translateX(0); }
-  20% { transform:translateX(-7px); }
-  40% { transform:translateX(7px); }
-  60% { transform:translateX(-5px); }
-  80% { transform:translateX(5px); }
-}
-
-@media (hover:hover) and (pointer:fine) {
-  .carrace-mobile { opacity:.45; }
-}
-
-@media(max-width:600px) {
-  .carrace-app {
-    width:100%;
-    margin:0 auto 1rem;
-  }
-
-  .carrace-shell {
-    min-height:min(520px, max(420px, calc(100vh - 202px)));
-    min-height:min(520px, max(420px, calc(100svh - 202px)));
-    max-height:calc(100vh - 202px);
-    max-height:calc(100svh - 202px);
-    aspect-ratio:1 / 1.65;
-    border-radius:12px;
-  }
-
-  .carrace-steer {
-    height:52px;
-  }
-}
-
-/* Landscape phones: the road used to be taller than the screen and, with
-   touch-action:none, could not be scrolled. Fit the height; the width follows the ratio. */
+/* phone held sideways: the road in the middle, a button under each thumb */
 @media (orientation: landscape) and (max-height: 560px) {
-  .carrace-shell {
-    width:auto;
-    min-height:0;
-    max-height:none;
-    height:max(300px, calc(100svh - 76px));
-    aspect-ratio:1 / 1.72;
-    margin:0 auto;
-  }
-
-  .carrace-mobile { gap:8px; bottom:8px; }
-  .carrace-steer { width:min(42%,112px); height:48px; }
+  .carrace-app { position: relative; }
+  .carrace-shell { width: 56%; height: max(270px, calc(100vh - 70px)); height: max(270px, calc(100svh - 70px)); margin: 0 auto; }
+  .carrace-hud { position: absolute; top: 0; left: 0; display: block; width: 20%; }
+  .carrace-hud div { margin-bottom: 6px; }
+  .carrace-mobile { position: static; margin: 0; }
+  .carrace-steer { position: absolute; bottom: 8px; width: 19%; height: 92px; }
+  #carrace-left { left: 0; }
+  #carrace-right { right: 0; }
+  .carrace-panel { padding: 12px 16px; }
 }
 
-.carrace-icon-btn[hidden] { display:none; }
+.carrace-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
-@media(prefers-reduced-motion:reduce) {
-  .carrace-app *,
-  .carrace-app *::before,
-  .carrace-app *::after {
-    animation-duration:.001ms !important;
-    animation-iteration-count:1 !important;
-    transition-duration:.001ms !important;
-  }
+.carrace-dialog { width: min(560px, calc(100vw - 24px)); max-height: min(80vh, 720px); padding: 0; border: 1px solid var(--global-border-color); border-radius: 16px; background: var(--global-bg-color); color: var(--global-text-color); box-shadow: 0 20px 60px rgba(0, 0, 0, .25); }
+.carrace-dialog::backdrop { background: rgba(0, 0, 0, .45); }
+.carrace-dialog-head { position: sticky; top: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--global-border-color); background: var(--global-bg-color); }
+.carrace-dialog-head h2 { margin: 0; padding: 0; border: 0; font-size: 1.1rem; }
+.carrace-dialog-close { width: 44px; height: 44px; border: 0; border-radius: 50%; background: transparent; color: inherit; font-size: 1.5rem; cursor: pointer; }
+.carrace-dialog-body { padding: 14px 18px 18px; line-height: 1.55; }
+.carrace-dialog-body p { margin: 0 0 .6em; }
+.carrace-dialog-body h3 { margin: 1em 0 .35em; font-size: .95rem; }
+.carrace-dialog-body :is(ul, ol) { margin: .2em 0 .6em; padding-left: 1.2em; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .carrace-shell.is-shake { animation: carrace-shake .3s linear; }
+  .carrace-overlay:not(.is-hidden) .carrace-panel { animation: carrace-in .2s ease-out; }
 }
+@keyframes carrace-shake { 20% { transform: translate(-7px, 3px); } 40% { transform: translate(7px, -2px); } 60% { transform: translate(-5px, 2px); } 80% { transform: translate(4px, 0); } }
+@keyframes carrace-in { from { opacity: 0; transform: translateY(10px); } }
 </style>
 <link rel="stylesheet" href="/assets/css/games.css">
 
 <div class="carrace-header">
   <h1 data-i18n="title">Retro Car Race</h1>
   <div class="carrace-header-actions">
+    <button class="carrace-help" id="carrace-sound" type="button" aria-label="Mute sound" data-i18n-attr="aria-label:mute"></button>
+    <button class="carrace-help" id="carrace-pause" type="button" disabled aria-label="Pause game" data-i18n-attr="aria-label:pauseGame"></button>
     <button class="carrace-help" id="carrace-help" type="button" aria-haspopup="dialog" aria-controls="carrace-help-dialog" aria-label="How to play" data-i18n-attr="aria-label:help">?</button>
   </div>
 </div>
 
-<div class="carrace-app">
+<div class="carrace-app" id="carrace-app">
+  <div class="carrace-hud">
+    <div><small data-i18n="score">Score</small><strong id="carrace-score">0</strong></div>
+    <div><small data-i18n="speed">Speed</small><strong><b id="carrace-speed">90</b><span data-i18n="unit">km/h</span></strong></div>
+    <div><small data-i18n="best">Best</small><strong id="carrace-best">0</strong></div>
+  </div>
+
   <div class="carrace-shell" id="carrace-shell" role="region" aria-label="Retro Car Race game" data-i18n-attr="aria-label:region" tabindex="-1">
     <canvas class="carrace-canvas" id="carrace-canvas"></canvas>
-
-    <div class="carrace-hud">
-      <div class="carrace-hud-box">
-        <span class="carrace-hud-label" data-i18n="score">SCORE</span>
-        <span class="carrace-hud-value" id="carrace-score">00000</span>
-      </div>
-      <div class="carrace-hud-box">
-        <span class="carrace-hud-label" data-i18n="speed">SPEED</span>
-        <span class="carrace-hud-value" id="carrace-speed">090</span>
-      </div>
-      <div class="carrace-hud-box">
-        <span class="carrace-hud-label" data-i18n="best">BEST</span>
-        <span class="carrace-hud-value" id="carrace-best">00000</span>
-      </div>
-    </div>
-
-    <div class="carrace-topbuttons">
-      <button id="carrace-sound" class="carrace-icon-btn" type="button" aria-label="Toggle sound">🔊</button>
-      <button id="carrace-pause" class="carrace-icon-btn" type="button" hidden aria-label="Pause game" data-i18n-attr="aria-label:pauseGame">Ⅱ</button>
-    </div>
-
-    <div class="carrace-combo" id="carrace-combo">
-      <strong data-i18n="nearMiss">NEAR MISS!</strong>
-      <span>+50</span>
-    </div>
-
-    <div role="group" class="carrace-mobile" aria-label="Touch controls" data-i18n-attr="aria-label:touch">
-      <button id="carrace-left" class="carrace-steer" type="button" aria-label="Move left" data-i18n-attr="aria-label:left">◀</button>
-      <button id="carrace-right" class="carrace-steer" type="button" aria-label="Move right" data-i18n-attr="aria-label:right">▶</button>
-    </div>
+    <div class="carrace-combo" id="carrace-combo" aria-hidden="true"><strong id="carrace-combo-text"></strong><span id="carrace-combo-sub"></span><i id="carrace-combo-bar"></i></div>
 
     <div id="carrace-start" class="carrace-overlay">
       <section class="carrace-panel">
-        <h2 class="carrace-start-title" data-i18n="startTitle">Retro Car Race</h2>
-        <button id="carrace-start-btn" class="carrace-main-btn" type="button" data-i18n="startBtn">▶ Start Race</button>
+        <h2 data-i18n="startTitle">Dodge the traffic</h2>
+        <div class="carrace-keys" data-i18n-html="keys"><span><kbd>←</kbd><kbd>→</kbd> change lanes</span><span><kbd>P</kbd> pause</span><span class="carrace-touch">Tap a lane or use the arrow buttons.</span></div>
+        <button id="carrace-start-btn" class="carrace-main-btn" type="button" data-i18n="startBtn">Start race</button>
       </section>
     </div>
 
     <div id="carrace-pause-overlay" class="carrace-overlay is-hidden">
       <section class="carrace-panel">
         <h2 data-i18n="paused">Paused</h2>
-        <p class="carrace-tagline" data-i18n="tagline">The road is waiting.</p>
-        <button id="carrace-resume" class="carrace-main-btn" type="button" data-i18n="resume">▶ Resume</button>
-        <button id="carrace-restart-pause" class="carrace-main-btn secondary" type="button" data-i18n="restart">↻ Restart</button>
+        <button id="carrace-resume" class="carrace-main-btn" type="button" data-i18n="resume">Resume</button>
+        <button id="carrace-restart-pause" class="carrace-main-btn secondary" type="button" data-i18n="restart">Restart</button>
       </section>
     </div>
 
     <div id="carrace-over" class="carrace-overlay is-hidden">
       <section class="carrace-panel">
-        <h2 data-i18n="gameOver">Game Over</h2>
-
-        <div class="carrace-stats">
-          <div class="carrace-stat"><small data-i18n="score">SCORE</small><strong id="carrace-final-score">0</strong></div>
-          <div class="carrace-stat"><small data-i18n="best">BEST</small><strong id="carrace-final-best">0</strong></div>
-          <div class="carrace-stat"><small data-i18n="passed">CARS PASSED</small><strong id="carrace-passed">0</strong></div>
-          <div class="carrace-stat"><small data-i18n="bestCombo">BEST COMBO</small><strong id="carrace-best-combo">x1</strong></div>
-        </div>
-
-        <button id="carrace-restart" class="carrace-main-btn" type="button" data-i18n="again">↻ Play Again</button>
-        <button id="carrace-share" class="carrace-main-btn secondary carrace-share" type="button" data-i18n="share">Share result</button>
+        <h2 data-i18n="gameOver">Game over</h2>
+        <div class="carrace-final" id="carrace-final-score">0</div>
+        <p class="carrace-record" id="carrace-record" data-i18n="newRecord" hidden>New record!</p>
+        <p id="carrace-summary"></p>
+        <button id="carrace-restart" class="carrace-main-btn" type="button" data-i18n="again">Play again</button>
+        <button id="carrace-share" class="carrace-main-btn secondary" type="button" data-i18n="share">Share result</button>
         <p class="carrace-share-note" id="carrace-share-note" role="status" aria-live="polite"></p>
-
         <div class="carrace-highscores">
-          <h3 data-i18n="highScores">High Scores</h3>
+          <h3 data-i18n="highScores">High scores</h3>
           <ol id="carrace-highscores"></ol>
         </div>
       </section>
     </div>
 
-    <div class="carrace-flash" id="carrace-flash"></div>
     <div class="carrace-sr" id="carrace-live" role="status" aria-live="polite"></div>
+  </div>
+
+  <div role="group" class="carrace-mobile" aria-label="Touch controls" data-i18n-attr="aria-label:touch">
+    <button id="carrace-left" class="carrace-steer" type="button" aria-label="Move left" data-i18n-attr="aria-label:left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 4 6 12l10 8z"/></svg></button>
+    <button id="carrace-right" class="carrace-steer" type="button" aria-label="Move right" data-i18n-attr="aria-label:right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 4 10 8-10 8z"/></svg></button>
   </div>
 </div>
 
@@ -527,27 +191,7 @@ game_genre: "Arcade"
     <h2 id="carrace-help-title" data-i18n="help">How to play</h2>
     <button class="carrace-dialog-close" type="button" data-close aria-label="Close" data-i18n-attr="aria-label:close">×</button>
   </div>
-  <div class="carrace-dialog-body" data-i18n-html="helpBody">
-    <p>Dodge traffic, survive the road, and chase your best score. The race gets faster and busier the longer you survive.</p>
-    <h3>How to play</h3>
-    <ol>
-      <li>Press Start Race.</li>
-      <li>Change lanes to avoid the oncoming cars.</li>
-      <li>Pass close to traffic for <b>Near Miss</b> bonuses; near misses in a row build a combo.</li>
-      <li>One crash ends the race. Your best scores are kept on the High Scores list.</li>
-    </ol>
-    <h3>Controls</h3>
-    <ul>
-      <li><b>Desktop:</b> ← → or A / D to change lanes.</li>
-      <li><b>Mobile:</b> tap ◀ ▶ or tap a road lane.</li>
-      <li>Press <b>P</b> (or Ⅱ) to pause; 🔊 toggles sound.</li>
-    </ul>
-    <h3>Notes</h3>
-    <ul>
-      <li>The race pauses when you switch tabs or open this help.</li>
-      <li>After a crash, <b>Share result</b> sends your score to a friend or copies it.</li>
-    </ul>
-  </div>
+  <div class="carrace-dialog-body" data-i18n-html="helpBody"><p>Dodge the traffic and chase your best score. The longer you last, the faster and busier the road gets.</p> <h3>How to play</h3> <ol> <li>Change lanes to get past slower cars and the cones, logs, stones and barriers on the road. There is always a way through.</li> <li>Swerve at the last moment and you get a <b>Near miss</b> bonus of 50 points. Another one before the yellow bar runs out builds a combo, up to x8.</li> <li>At high speed some drivers change lanes too. Watch for the orange signal.</li> <li>One crash ends the race. Your five best scores stay in the list.</li> </ol> <h3>Controls</h3> <ul> <li><b>Computer:</b> ← → or A / D to change lanes, or click a lane. <b>P</b> pauses.</li> <li><b>Phone:</b> tap a lane, or use the two arrow buttons.</li> </ul> <p>The race pauses when you switch tabs or open this help.</p></div>
 </dialog>
 
 <script src="/assets/js/tool-i18n.js"></script>
@@ -558,132 +202,199 @@ game_genre: "Arcade"
   const I18N = {
     en: {
       title: "Retro Car Race", help: "How to play", close: "Close", region: "Retro Car Race game",
-      score: "SCORE", speed: "SPEED", best: "BEST", nearMiss: "NEAR MISS!", combo: "COMBO x{n}",
-      touch: "Touch controls", left: "Move left", right: "Move right", startTitle: "Retro Car Race", startBtn: "▶ Start Race",
-      paused: "Paused", tagline: "The road is waiting.", resume: "▶ Resume", restart: "↻ Restart", gameOver: "Game Over",
-      passed: "CARS PASSED", bestCombo: "BEST COMBO", again: "↻ Play Again", highScores: "High Scores", noScores: "No scores yet",
+      score: "Score", speed: "Speed", best: "Best", unit: "km/h", nearMiss: "Near miss!", combo: "Combo x{n}",
+      touch: "Touch controls", left: "Move left", right: "Move right", startTitle: "Dodge the traffic", startBtn: "Start race",
+      keys: `<span><kbd>←</kbd><kbd>→</kbd> change lanes</span><span><kbd>P</kbd> pause</span><span class="carrace-touch">Tap a lane or use the arrow buttons.</span>`,
+      paused: "Paused", resume: "Resume", restart: "Restart", gameOver: "Game over", newRecord: "New record!",
+      summary: "Cars passed: {c} · best combo x{m} · top speed {v} km/h", again: "Play again", highScores: "High scores",
       pauseGame: "Pause game", resumeGame: "Resume game", mute: "Mute sound", unmute: "Enable sound",
       saidPaused: "Paused. Score {n}.", saidOver: "Game over. Score {s}. Best {b}.",
       share: "Share result", shareCopied: "Result copied. Paste it anywhere to share.", shareFailed: "The result could not be copied.",
       shareText: "🏎️ Car Race: {s} points\n🚗 {c} cars passed · best combo x{m}\nCan you beat it? {u}",
-      helpBody: `<p>Dodge traffic, survive the road, and chase your best score. The race gets faster and busier the longer you survive.</p> <h3>How to play</h3> <ol> <li>Press Start Race.</li> <li>Change lanes to avoid the oncoming cars.</li> <li>Pass close to traffic for <b>Near Miss</b> bonuses; near misses in a row build a combo.</li> <li>One crash ends the race. Your best scores are kept on the High Scores list.</li> </ol> <h3>Controls</h3> <ul> <li><b>Desktop:</b> ← → or A / D to change lanes.</li> <li><b>Mobile:</b> tap ◀ ▶ or tap a road lane.</li> <li>Press <b>P</b> (or Ⅱ) to pause; 🔊 toggles sound.</li> </ul> <h3>Notes</h3> <ul> <li>The race pauses when you switch tabs or open this help.</li> <li>After a crash, <b>Share result</b> sends your score to a friend or copies it.</li></ul>`
+      helpBody: `<p>Dodge the traffic and chase your best score. The longer you last, the faster and busier the road gets.</p> <h3>How to play</h3> <ol> <li>Change lanes to get past slower cars and the cones, logs, stones and barriers on the road. There is always a way through.</li> <li>Swerve at the last moment and you get a <b>Near miss</b> bonus of 50 points. Another one before the yellow bar runs out builds a combo, up to x8.</li> <li>At high speed some drivers change lanes too. Watch for the orange signal.</li> <li>One crash ends the race. Your five best scores stay in the list.</li> </ol> <h3>Controls</h3> <ul> <li><b>Computer:</b> ← → or A / D to change lanes, or click a lane. <b>P</b> pauses.</li> <li><b>Phone:</b> tap a lane, or use the two arrow buttons.</li> </ul> <p>The race pauses when you switch tabs or open this help.</p>`
     },
     tr: {
       title: "Araba Yarışı", help: "Nasıl oynanır", close: "Kapat", region: "Araba yarışı oyunu",
-      score: "SKOR", speed: "HIZ", best: "REKOR", nearMiss: "KIL PAYI!", combo: "KOMBO x{n}",
-      touch: "Dokunmatik kontroller", left: "Sola geç", right: "Sağa geç", startTitle: "Retro Araba Yarışı", startBtn: "▶ Yarışı başlat",
-      paused: "Duraklatıldı", tagline: "Yol seni bekliyor.", resume: "▶ Devam", restart: "↻ Baştan", gameOver: "Oyun bitti",
-      passed: "GEÇİLEN ARABA", bestCombo: "EN İYİ KOMBO", again: "↻ Yeniden oyna", highScores: "Rekorlar", noScores: "Henüz skor yok",
+      score: "Skor", speed: "Hız", best: "Rekor", unit: "km/s", nearMiss: "Kıl payı!", combo: "Kombo x{n}",
+      touch: "Dokunmatik kontroller", left: "Sola geç", right: "Sağa geç", startTitle: "Trafikten kaç", startBtn: "Yarışı başlat",
+      keys: `<span><kbd>←</kbd><kbd>→</kbd> şerit değiştir</span><span><kbd>P</kbd> duraklat</span><span class="carrace-touch">Bir şeride dokun ya da ok düğmelerini kullan.</span>`,
+      paused: "Duraklatıldı", resume: "Devam", restart: "Baştan başla", gameOver: "Oyun bitti", newRecord: "Yeni rekor!",
+      summary: "Geçilen araba: {c} · en iyi kombo x{m} · en yüksek hız {v} km/s", again: "Yeniden oyna", highScores: "Rekorlar",
       pauseGame: "Duraklat", resumeGame: "Devam et", mute: "Sesi kapat", unmute: "Sesi aç",
       saidPaused: "Duraklatıldı. Skor {n}.", saidOver: "Oyun bitti. Skor {s}. Rekor {b}.",
       share: "Sonucu paylaş", shareCopied: "Sonuç kopyalandı. Yapıştırıp paylaşabilirsin.", shareFailed: "Sonuç kopyalanamadı.",
       shareText: "🏎️ Araba Yarışı: {s} puan\n🚗 Geçilen araba: {c} · en iyi kombo x{m}\nSen kaç yaparsın? {u}",
-      helpBody: `<p>Trafikten kaç, yolda kal ve rekorunu geçmeye çalış. Ne kadar uzun dayanırsan yarış o kadar hızlanır ve kalabalıklaşır.</p> <h3>Nasıl oynanır</h3> <ol> <li>Yarışı başlat düğmesine dokun.</li> <li>Karşıdan gelen arabalardan kaçmak için şerit değiştir.</li> <li>Arabaların yanından kıl payı geçersen <b>Kıl payı</b> bonusu alırsın. Art arda kıl payı geçişler kombo oluşturur.</li> <li>Tek bir çarpışma yarışı bitirir. En iyi skorların Rekorlar listesinde saklanır.</li> </ol> <h3>Kontroller</h3> <ul> <li><b>Bilgisayarda:</b> şerit değiştirmek için ← → ya da A / D.</li> <li><b>Telefonda:</b> ◀ ▶ düğmelerine ya da bir şeride dokun.</li> <li>Duraklatmak için <b>P</b> (ya da Ⅱ); 🔊 sesi açıp kapatır.</li> </ul> <h3>Notlar</h3> <ul> <li>Sekme değiştirdiğinde ya da bu yardımı açtığında yarış duraklar.</li> <li>Yarış bitince <b>Sonucu paylaş</b> ile skorunu bir arkadaşına gönderebilir ya da kopyalayabilirsin.</li></ul>`
+      helpBody: `<p>Trafikten kaç ve rekorunu geçmeye çalış. Ne kadar uzun dayanırsan yol o kadar hızlanır ve kalabalıklaşır.</p> <h3>Nasıl oynanır</h3> <ol> <li>Şerit değiştirerek yavaş giden arabaları ve yoldaki dubaları, odunları, taşları ve bariyerleri geç. Her zaman geçebileceğin bir yol vardır.</li> <li>Son anda kaçarsan 50 puanlık <b>Kıl payı</b> bonusu alırsın. Sarı çubuk bitmeden bir daha yaparsan kombo olur; kombo x8'e kadar çıkar.</li> <li>Hız artınca bazı sürücüler de şerit değiştirir. Turuncu sinyale dikkat et.</li> <li>Tek çarpışma yarışı bitirir. En iyi beş skorun listede kalır.</li> </ol> <h3>Kontroller</h3> <ul> <li><b>Bilgisayarda:</b> şerit değiştirmek için ← → ya da A / D; şeride tıklayabilirsin de. <b>P</b> duraklatır.</li> <li><b>Telefonda:</b> bir şeride dokun ya da iki ok düğmesini kullan.</li> </ul> <p>Sekme değiştirdiğinde ya da bu yardımı açtığında yarış duraklar.</p>`
     }
   };
   let LANG = window.ToolI18n ? ToolI18n.current() : "en";
   const T = (k, v) => { let s = I18N[LANG][k]; if (s == null) s = I18N.en[k]; if (s == null) s = k; if (v) s = String(s).replace(/\{(\w+)\}/g, (m, x) => v[x] != null ? v[x] : m); return s; };
-/* Blocking site data makes localStorage itself throw, which would abort this
-   whole script. Fall back to a memory store so the page still works. */
-let store;
-try { localStorage.getItem("_probe"); store = localStorage; }
-catch { const mem = new Map(); store = {
-  getItem: k => (mem.has(k) ? mem.get(k) : null),
-  setItem: (k, v) => { mem.set(k, String(v)); },
-  removeItem: k => { mem.delete(k); }
-}; }
 
+  /* Blocking site data makes localStorage itself throw, which would abort this
+     whole script. Fall back to a memory store so the page still works. */
+  let store;
+  try { localStorage.getItem("_probe"); store = localStorage; }
+  catch { const mem = new Map(); store = { getItem: k => (mem.has(k) ? mem.get(k) : null), setItem: (k, v) => { mem.set(k, String(v)); } }; }
 
-  const canvas = document.getElementById("carrace-canvas");
-  const ctx = canvas.getContext("2d");
-  const shell = document.getElementById("carrace-shell");
-  const scoreEl = document.getElementById("carrace-score");
-  const speedEl = document.getElementById("carrace-speed");
-  const bestEl = document.getElementById("carrace-best");
+  const $ = id => document.getElementById("carrace-" + id);
+  const canvas = $("canvas"), ctx = canvas.getContext("2d"), shell = $("shell");
+  const scoreEl = $("score"), speedEl = $("speed"), bestEl = $("best");
+  const startOverlay = $("start"), pauseOverlay = $("pause-overlay"), overOverlay = $("over");
+  const pauseButton = $("pause"), resumeButton = $("resume"), restartButton = $("restart"), soundButton = $("sound");
+  const comboBox = $("combo"), comboText = $("combo-text"), comboSub = $("combo-sub"), comboBar = $("combo-bar");
+  const helpDialog = $("help-dialog"), shareNote = $("share-note");
+  const announce = text => { $("live").textContent = text; };
+  const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-  const startOverlay = document.getElementById("carrace-start");
-  const pauseOverlay = document.getElementById("carrace-pause-overlay");
-  const gameOverOverlay = document.getElementById("carrace-over");
+  const LANES = 3, INITIAL_SPEED = 90, MAX_SPEED = 300, STAGE_POINTS = 350, COMBO_MS = 2600;
+  const SCORE_KEY = "pz:car-race" + ":high-scores", SOUND_KEY = "pz:car-race" + ":sound";
 
-  const startButton = document.getElementById("carrace-start-btn");
-  const pauseButton = document.getElementById("carrace-pause");
-  const resumeButton = document.getElementById("carrace-resume");
-  const restartFromPauseButton = document.getElementById("carrace-restart-pause");
-  const restartButton = document.getElementById("carrace-restart");
-  const shareNote = document.getElementById("carrace-share-note");
-  let lastResult = { s: 0, c: 0, m: 1 };
-  const soundButton = document.getElementById("carrace-sound");
-  const leftButton = document.getElementById("carrace-left");
-  const rightButton = document.getElementById("carrace-right");
+  let W = 0, H = 0, laneWidth = 0, carWidth = 0, carHeight = 0, roadX = 0, dpr = 1;
+  let state = "menu", lastTime = 0, animationId = 0, travelled = 0;
+  let score = 0, gameSpeed = INITIAL_SPEED, topSpeed = INITIAL_SPEED, carsPassed = 0, combo = 1, maxCombo = 1;
+  let lastNearMissAt = -Infinity, pausedAt = 0, lastLaneChangeAt = -Infinity;
+  let spawnTimer = 0, nextSpawnDelay = 1.15, crashTime = 0, overTimer = 0, recordShown = false, bestAtStart = 0;
+  let soundEnabled = store.getItem(SOUND_KEY) !== "off", audioCtx = null;
+  let lastResult = { s: 0, c: 0, m: 1, v: INITIAL_SPEED };
+  let shownScore = null, shownSpeed = null, shownBest = null;
 
-  const finalScoreEl = document.getElementById("carrace-final-score");
-  const finalBestEl = document.getElementById("carrace-final-best");
-  const carsPassedEl = document.getElementById("carrace-passed");
-  const bestComboEl = document.getElementById("carrace-best-combo");
-  const highScoresList = document.getElementById("carrace-highscores");
-  const comboToast = document.getElementById("carrace-combo");
-  const flash = document.getElementById("carrace-flash");
-  const liveRegion = document.getElementById("carrace-live");
-  function announce(text) { liveRegion.textContent = text; }
+  const car = { lane: 1, x: 0, targetX: 0, y: 0, spin: 0 };
+  let obstacles = [], scenery = [], floats = [], sparks = [];
+  let sceneryGap = 0;
 
-  const LANE_COUNT = 3;
-  const INITIAL_SPEED = 90;
-  const MAX_SPEED = 300;
-  const SCORE_KEY = "pz:car-race" + ":high-scores";
-  const SOUND_KEY = "pz:car-race" + ":sound";
-
-  let W = 0, H = 0, laneWidth = 0, carWidth = 0, carHeight = 0, roadOffset = 0;
-  let state = "menu";
-  let lastTime = 0;
-  let score = 0;
-  let gameSpeed = INITIAL_SPEED;
-  let carsPassed = 0;
-  let combo = 1;
-  let maxCombo = 1;
-  let lastNearMissAt = -Infinity;
-  let pausedAt = 0;
-  let spawnTimer = 0;
-  let nextSpawnDelay = 1.3;
-  let animationId = 0;
-  let soundEnabled = store.getItem(SOUND_KEY) !== "off";
-  let audioCtx = null;
-  let comboToastTimer = 0;
-  let lastLaneChangeAt = -Infinity;
-  let shownScore = "";
-  let shownSpeed = "";
-
-  const car = { lane: 1, x: 0, targetX: 0, y: 0 };
-  const obstacles = [];
-
-  /* Sprites are drawn about 70 px wide; the -thumb files are 140x280 copies
-     of the originals. When an image arrives while no round runs, the still
-     menu scene is redrawn so the player car appears without waiting. */
-  function redrawIfIdle() { if (state !== "playing") draw(); }
-  const playerImage = new Image();
-  playerImage.onload = redrawIfIdle;
-  playerImage.src = "/game/assets/car-race/corolla.webp";
-
-  const obstacleData = [
-    { src: "/game/assets/car-race/kadjar-thumb.webp", speed: .90 },
-    { src: "/game/assets/car-race/porsche-911-thumb.webp", speed: .85 },
-    { src: "/game/assets/car-race/bugatti-thumb.webp", speed: .80 },
-    { src: "/game/assets/car-race/lamborghini-thumb.webp", speed: .75 },
-    { src: "/game/assets/car-race/lotus-thumb.webp", speed: .70 },
-    { src: "/game/assets/car-race/barrier-thumb.webp", speed: .95 },
-    { src: "/game/assets/car-race/duba-thumb.webp", speed: .95 },
-    { src: "/game/assets/car-race/firewood-thumb.webp", speed: .95 },
-    { src: "/game/assets/car-race/rock-thumb.webp", speed: .95 }
+  /* ---------- pictures ---------- */
+  /* Each picture is 1 wide by 2 tall; the pebbles fill only the lower half, so only that half is used.
+     speed: how fast it comes closer. Things that stand on the road move exactly with the road (.95). */
+  const ROAD_SPEED = .95;
+  const KINDS = [
+    { name: "kadjar-thumb", speed: .90, car: true }, { name: "porsche-911-thumb", speed: .85, car: true },
+    { name: "bugatti-thumb", speed: .80, car: true }, { name: "lamborghini-thumb", speed: .75, car: true },
+    { name: "lotus-thumb", speed: .70, car: true }, { name: "barrier-thumb", speed: ROAD_SPEED },
+    { name: "duba-thumb", speed: ROAD_SPEED }, { name: "firewood-thumb", speed: ROAD_SPEED },
+    { name: "rock-thumb", speed: ROAD_SPEED, half: true }
   ];
+  const PLAYER = { name: "corolla", car: true };
 
-  const obstacleAssets = obstacleData.map(item => {
+  KINDS.concat(PLAYER).forEach(kind => {
     const image = new Image();
-    image.onload = redrawIfIdle;
-    image.src = item.src;
-    return { image, speed: item.speed };
+    image.onload = () => {
+      const top = kind.half ? image.naturalHeight / 2 : 0, h = image.naturalHeight - top;
+      const make = () => { const c = document.createElement("canvas"); c.width = image.naturalWidth; c.height = h; c.getContext("2d").drawImage(image, 0, -top); return c; };
+      kind.picture = make();
+      kind.shadow = make();
+      const s = kind.shadow.getContext("2d");
+      s.globalCompositeOperation = "source-in";
+      s.fillStyle = "#000";
+      s.fillRect(0, 0, kind.shadow.width, h);
+      if (state === "paused" || calm.matches) draw();
+    };
+    image.src = "/game/assets/car-race/" + kind.name + ".webp";
   });
 
-  /* Read once and kept in memory (the HUD asks every frame). Anything that is
-     not a list of {score} entries is dropped instead of crashing the page. */
+  /* ---------- places the road goes through ---------- */
+  const STAGES = [
+    { a: [111, 168, 90], b: [102, 158, 82], road: [82, 87, 94], dark: 0, items: ["tree", "tree", "bush", "flowers"] },
+    { a: [226, 192, 136], b: [218, 182, 124], road: [98, 92, 86], dark: 0, items: ["cactus", "stone", "drybush"] },
+    { a: [47, 82, 70], b: [42, 75, 64], road: [58, 64, 74], dark: .44, items: ["pine", "pine", "bush", "lamp"] },
+    { a: [236, 242, 246], b: [225, 234, 241], road: [92, 99, 108], dark: 0, items: ["snowpine", "snowpine", "snowstone"], snow: true }
+  ];
+  let stage = 0, stageMix = 1, look = null;
+
+  function mix(a, b, t) { return a.map((v, i) => v + (b[i] - v) * t); }
+  function rgb(c) { return `rgb(${c.map(Math.round).join(",")})`; }
+
+  function updateLook(dt) {
+    const next = state === "menu" ? 0 : Math.floor(score / STAGE_POINTS) % STAGES.length;
+    if (next !== stage) { stage = next; stageMix = 0; look.from = look.now; }
+    stageMix = Math.min(1, stageMix + dt / 2.2);
+    const to = STAGES[stage], from = look.from;
+    look.now = { a: mix(from.a, to.a, stageMix), b: mix(from.b, to.b, stageMix), road: mix(from.road, to.road, stageMix), dark: from.dark + (to.dark - from.dark) * stageMix };
+  }
+
+  /* Plants and stones seen from above, drawn once and then copied. */
+  const SPRITES = {};
+  function blob(c, x, y, r, color) { c.fillStyle = color; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); }
+  function star(c, r, points, inner, color, turn) {
+    c.fillStyle = color;
+    c.beginPath();
+    for (let i = 0; i < points * 2; i++) {
+      const a = Math.PI * i / points + turn, q = i % 2 ? r * inner : r;
+      c.lineTo(Math.cos(a) * q, Math.sin(a) * q);
+    }
+    c.fill();
+  }
+  const DRAW = {
+    tree(c) {
+      [[-14, 6, 20], [13, 8, 19], [0, -13, 21], [0, 3, 24]].forEach(p => blob(c, p[0], p[1], p[2], "#2f6d34"));
+      [[-14, 3, 15], [12, 4, 14], [-1, -14, 16], [-1, 0, 18]].forEach(p => blob(c, p[0], p[1], p[2], "#418a43"));
+      [[-9, -10, 8], [6, -14, 6], [-14, 2, 6]].forEach(p => blob(c, p[0], p[1], p[2], "#62ab5b"));
+    },
+    bush(c) {
+      [[-9, 2, 11], [8, 3, 12], [0, -6, 11]].forEach(p => blob(c, p[0], p[1], p[2], "#35763a"));
+      [[-9, -1, 7], [7, 0, 8], [0, -8, 6]].forEach(p => blob(c, p[0], p[1], p[2], "#52994e"));
+    },
+    flowers(c) {
+      [[-14, 4], [-3, -10], [9, 6], [16, -8], [-10, -16], [2, 14]].forEach((p, i) => {
+        const color = ["#fff", "#ffd24a", "#f3839b"][i % 3];
+        for (let k = 0; k < 5; k++) blob(c, p[0] + Math.cos(k * 1.257) * 3, p[1] + Math.sin(k * 1.257) * 3, 2.3, color);
+        blob(c, p[0], p[1], 1.7, i % 3 === 1 ? "#c77a12" : "#ffd24a");
+      });
+    },
+    pine(c) {
+      star(c, 30, 11, .72, "#1f4d38", 0); star(c, 22, 10, .7, "#2c6549", .3); star(c, 14, 9, .66, "#3c7f5d", .1); blob(c, 0, 0, 3, "#6aa886");
+    },
+    snowpine(c) {
+      star(c, 30, 11, .72, "#2e6350", 0); star(c, 24, 11, .62, "#f7fbfd", .12); star(c, 17, 10, .7, "#3b7762", .3); star(c, 13, 9, .6, "#fff", .1);
+    },
+    cactus(c) {
+      star(c, 17, 12, .8, "#2f6b3f", 0); star(c, 13, 12, .76, "#4a8f55", .13);
+      for (let k = 0; k < 8; k++) { c.strokeStyle = "#dff0c8"; c.lineWidth = 1.4; c.beginPath(); c.moveTo(Math.cos(k * .785) * 6, Math.sin(k * .785) * 6); c.lineTo(Math.cos(k * .785) * 12, Math.sin(k * .785) * 12); c.stroke(); }
+      blob(c, 0, 0, 3.4, "#e8628a");
+    },
+    drybush(c) {
+      c.strokeStyle = "#8a6231"; c.lineWidth = 2;
+      for (let k = 0; k < 13; k++) { const a = k * .483, q = 11 + k * 7 % 8; c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(Math.cos(a + .4) * q * .6, Math.sin(a + .4) * q * .6, Math.cos(a) * q, Math.sin(a) * q); c.stroke(); }
+    },
+    stone(c) { rock(c, "#a07a50", "#c39d6e", "#dcbc8f"); },
+    snowstone(c) { rock(c, "#87939f", "#f4f8fb", "#fff"); },
+    lamp(c) { blob(c, 0, 0, 7, "#20262e"); blob(c, 0, 0, 4.6, "#fff3c0"); }
+  };
+  function rock(c, low, mid, top) {
+    [[low, 1], [mid, .78], [top, .42]].forEach(([color, k], n) => {
+      c.fillStyle = color;
+      c.beginPath();
+      [[-19, 3], [-12, -12], [4, -16], [18, -6], [17, 9], [2, 15], [-13, 12]].forEach(p => c.lineTo(p[0] * k - n * 2, p[1] * k - n * 2));
+      c.fill();
+    });
+  }
+  function sprite(name) {
+    if (!SPRITES[name]) {
+      const c = document.createElement("canvas");
+      c.width = c.height = 160;
+      const g = c.getContext("2d");
+      g.scale(2, 2);
+      if (name !== "flowers") { g.save(); g.translate(45, 46); g.globalAlpha = .22; blob(g, 0, 0, { tree: 29, pine: 25, snowpine: 25, bush: 17, lamp: 8 }[name] || 16, "#000"); g.restore(); }
+      g.translate(40, 40);
+      g.lineCap = "round";
+      DRAW[name](g);
+      SPRITES[name] = c;
+    }
+    return SPRITES[name];
+  }
+
+  /* fine grain of the asphalt */
+  const grain = document.createElement("canvas");
+  grain.width = grain.height = 128;
+  (() => {
+    const g = grain.getContext("2d");
+    for (let i = 0; i < 900; i++) {
+      g.fillStyle = Math.random() < .5 ? "rgba(255,255,255,.075)" : "rgba(0,0,0,.1)";
+      g.fillRect(Math.random() * 128, Math.random() * 128, 1 + Math.random(), 1 + Math.random());
+    }
+  })();
+
+  /* ---------- scores ---------- */
+  /* Read once and kept in memory. Anything that is not a list of {score} entries is dropped instead of crashing the page. */
   let highScoresCache = null;
   function getHighScores() {
     if (highScoresCache) return highScoresCache;
@@ -691,101 +402,470 @@ catch { const mem = new Map(); store = {
     try {
       const saved = JSON.parse(store.getItem(SCORE_KEY));
       if (Array.isArray(saved)) {
-        list = saved
-          .filter(e => e && typeof e === "object" && Number.isFinite(+e.score))
+        list = saved.filter(e => e && typeof e === "object" && Number.isFinite(+e.score))
           .map(e => ({ score: Math.max(0, Math.floor(+e.score)), date: typeof e.date === "string" ? e.date : "" }));
       }
     } catch {}
-    list.sort((a,b) => b.score - a.score);
-    highScoresCache = list.slice(0,5);
+    highScoresCache = list.sort((a, b) => b.score - a.score).slice(0, 5);
     return highScoresCache;
   }
+  const getBestScore = () => (getHighScores()[0] || { score: 0 }).score;
+  const show = n => Math.max(0, Math.floor(n)).toLocaleString(LANG === "tr" ? "tr-TR" : "en-US");
 
-  function getBestScore() {
-    const scores = getHighScores();
-    return scores.length ? scores[0].score : 0;
+  function saveScore(value) {
+    const entry = { score: value, date: new Date().toLocaleDateString(LANG === "tr" ? "tr-TR" : "en-GB") };
+    highScoresCache = getHighScores().concat(entry).sort((a, b) => b.score - a.score).slice(0, 5);
+    try { store.setItem(SCORE_KEY, JSON.stringify(highScoresCache)); } catch {}
+    return entry;
   }
 
-  function formatScore(value) {
-    return String(Math.max(0, Math.floor(value))).padStart(5, "0");
+  function listHighScores(current) {
+    const list = $("highscores");
+    list.innerHTML = "";
+    getHighScores().forEach((entry, i) => {
+      const li = document.createElement("li");
+      if (entry === current) li.className = "is-now";
+      [["span", (i + 1) + "."], ["b", show(entry.score)], ["span", entry.date]].forEach(p => { const e = document.createElement(p[0]); e.textContent = p[1]; li.appendChild(e); });
+      list.appendChild(li);
+    });
   }
 
-  function updateBestHUD() {
-    bestEl.textContent = formatScore(Math.max(getBestScore(), Math.floor(score)));
+  /* Called every frame: touch the page only when a shown value changes. */
+  function updateHUD() {
+    const s = Math.floor(score), v = Math.round(gameSpeed), b = Math.max(getBestScore(), s);
+    if (s !== shownScore) scoreEl.textContent = show(shownScore = s);
+    if (v !== shownSpeed) speedEl.textContent = shownSpeed = v;
+    if (b !== shownBest) bestEl.textContent = show(shownBest = b);
+    if (!recordShown && bestAtStart > 0 && s > bestAtStart && state === "playing") {
+      recordShown = true;
+      bestEl.classList.add("is-record");
+      floats.push({ x: W / 2, y: H * .36, text: T("newRecord"), life: 1.6, size: 26 });
+      beep(990, .12, .035);
+    }
+    const left = state === "menu" ? 0 : 1 - ((state === "paused" ? pausedAt : performance.now()) - lastNearMissAt) / COMBO_MS;
+    comboBox.classList.toggle("is-show", left > 0 && state !== "over");
+    if (left > 0) comboBar.style.transform = `scaleX(${left})`;
   }
 
-  function laneToX(lane) {
-    return lane * laneWidth + (laneWidth - carWidth) / 2;
-  }
+  /* ---------- road and cars ---------- */
+  const laneX = lane => roadX + lane * laneWidth + (laneWidth - carWidth) / 2;
+  const pixelsPerSecond = () => H * (state === "menu" ? .3 : .26 + gameSpeed / 560);
 
   function resizeCanvas() {
-    const rect = shell.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-
-    canvas.width = Math.round(rect.width * dpr);
-    canvas.height = Math.round(rect.height * dpr);
-    canvas.style.width = `${rect.width}px`;
-    canvas.style.height = `${rect.height}px`;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-    W = rect.width;
-    H = rect.height;
-    laneWidth = W / LANE_COUNT;
-    carWidth = W * .17;
-    carHeight = Math.min(H * .115, carWidth * 1.75);
-
-    car.y = H - carHeight - Math.max(82, H * .105);
-    car.targetX = laneToX(car.lane);
-
-    if (state !== "playing") car.x = car.targetX;
-
-    obstacles.forEach(obstacle => {
-      obstacle.x = laneToX(obstacle.lane);
-    });
-
+    const oldH = H, w = shell.clientWidth, h = shell.clientHeight;
+    if (!w || !h) return;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    W = w;
+    H = h;
+    carHeight = Math.min(H * .152, 116, W * .28);
+    carWidth = carHeight / 2;
+    laneWidth = Math.min(carWidth * 2.05, W * .3);
+    roadX = (W - laneWidth * LANES) / 2;
+    car.y = H - carHeight - H * .05;
+    car.targetX = laneX(car.lane);
+    car.x = car.targetX;
+    const k = oldH ? H / oldH : 1;
+    obstacles.forEach(o => { o.y *= k; o.h = o.kind.half ? carWidth : carHeight; o.x = laneX(o.lane); });
+    scenery = [];
+    for (let y = -40; y < H + 40; y += 46) addScenery(y);
     draw();
   }
 
-  function resetGameData() {
-    score = 0;
-    gameSpeed = INITIAL_SPEED;
-    carsPassed = 0;
-    combo = 1;
-    maxCombo = 1;
-    lastNearMissAt = -Infinity;
+  function addScenery(y) {
+    const verge = roadX - 9;
+    if (verge < 18) return;
+    [-1, 1].forEach(side => {
+      if (Math.random() < .3) return;
+      const items = STAGES[stage].items, name = items[Math.floor(Math.random() * items.length)];
+      const small = name === "flowers" || name === "lamp", size = (small ? .8 : .75 + Math.random() * .45) * Math.min(1, .55 + verge / 180);
+      const radius = (small ? 16 : 26) * size, room = Math.max(0, verge - radius);
+      const off = name === "lamp" ? 12 : radius + Math.random() * room;
+      scenery.push({ x: side < 0 ? roadX - 9 - off : W - roadX + 9 + off, y: y + Math.random() * 26, name, size, turn: name === "lamp" ? 0 : Math.random() * 6 });
+    });
+  }
+
+  function newObstacle(kind, lane) {
+    const h = kind.half ? carWidth : carHeight;
+    return { kind, lane, x: laneX(lane), y: -h * (1.05 + Math.random() * .25), h, speed: kind.speed, passed: false, wait: 0, signal: 0, signalTime: 0, braking: false };
+  }
+
+  /* Is there a way through? Runs the road ahead forward in small steps and follows every lane the
+     player could be in, giving a quarter of a second for each lane change. */
+  function wayThrough(extra) {
+    const step = .05, change = 5, v = pixelsPerSecond();
+    const list = obstacles.concat(extra || []).map(o => ({ lane: o.lane, from: o.signal ? o.lane + o.signal : o.lane, y: o.y, h: o.h, speed: o.speed, car: o.kind.car }));
+    const top = car.y + carHeight * .06, bottom = car.y + carHeight * .98;
+    const free = [], reach = [[0, 1, 2].map(l => l === car.lane)];
+    for (let i = 0; i < 110 && list.some(o => o.y < bottom); i++) {
+      const open = [true, true, true];
+      list.forEach(o => {
+        if (o.y + o.h > top && o.y < bottom) open[o.lane] = open[o.from] = false;
+        list.forEach(q => { if (q !== o && q.lane === o.lane && o.car && q.y < o.y && o.y - q.y - q.h < carHeight * .3) o.speed = Math.max(o.speed, q.speed); });
+        o.y += v * o.speed * step;
+      });
+      free.push(open);
+      if (!i) continue;
+      const now = [0, 1, 2].map(l => open[l] && (reach[i - 1][l] || [l - 1, l + 1].some(a => {
+        if (i < change || !reach[i - change][a]) return false;
+        for (let k = i - change; k <= i; k++) if (!free[k][a] || !free[k][l]) return false;
+        return true;
+      })));
+      if (!now.some(Boolean)) return false;
+      reach.push(now);
+    }
+    return true;
+  }
+
+  function scheduleNextSpawn() {
+    const hard = Math.min(score / 7500, 1), min = .8 - hard * .22, max = 1.75 - hard * .6;
+    nextSpawnDelay = min + Math.random() * (max - min);
     spawnTimer = 0;
-    nextSpawnDelay = 1.15;
-    roadOffset = 0;
-    obstacles.length = 0;
+  }
 
-    car.lane = 1;
-    car.x = laneToX(1);
-    car.targetX = car.x;
-    car.y = H - carHeight - Math.max(82, H * .105);
+  function spawnObstacle() {
+    const kind = KINDS[Math.floor(Math.random() * KINDS.length)];
+    const busy = lane => obstacles.some(o => o.lane === lane && o.y < H * .31);
+    const lanes = [0, 1, 2].map(lane => ({ lane, order: Math.random() + (busy(lane) ? 1 : 0) })).sort((a, b) => a.order - b.order);
+    for (const { lane } of lanes) {
+      const o = newObstacle(kind, lane);
+      if (obstacles.some(q => q.lane === lane && q.y < o.y + o.h + carHeight * .35)) continue;
+      if (!wayThrough(o)) continue;
+      obstacles.push(o);
+      scheduleNextSpawn();
+      return;
+    }
+    nextSpawnDelay = spawnTimer + .12;
+  }
 
-    scoreEl.textContent = "00000";
-    speedEl.textContent = String(INITIAL_SPEED).padStart(3, "0");
-    shownScore = "";
-    shownSpeed = "";
-    lastLaneChangeAt = -Infinity;
-    updateBestHUD();
+  /* Some drivers change lanes: they signal first, and never into the player or into a dead end. */
+  function considerLaneChange(o) {
+    for (const dir of Math.random() < .5 ? [-1, 1] : [1, -1]) {
+      const to = o.lane + dir;
+      if (to < 0 || to >= LANES) continue;
+      if (obstacles.some(q => q !== o && (q.lane === to || q.lane + q.signal === to) && Math.abs(q.y - o.y) < carHeight * 1.7)) continue;
+      if (to === car.lane && o.y > car.y - carHeight * 2.2 && o.y < car.y + carHeight * .6) continue;
+      o.signal = dir;
+      if (!wayThrough()) { o.signal = 0; continue; }
+      o.signalTime = .55;
+      return;
+    }
+    o.wait = 1.2;
+  }
+
+  function hits(o) {
+    const side = carWidth * .18;
+    return car.x + side < o.x + carWidth - side && car.x + carWidth - side > o.x + side &&
+      car.y + carHeight * .16 < o.y + o.h - o.h * .12 && car.y + carHeight * .88 > o.y + o.h * .16;
+  }
+
+  /* Only an active dodge counts: a lane change in the last 0.6 s, or the car still sliding between lanes. */
+  function checkNearMiss(o) {
+    const now = performance.now();
+    if (Math.abs(o.lane - car.lane) !== 1 || Math.abs(car.x - o.x) >= laneWidth * 1.12) return;
+    if (now - lastLaneChangeAt >= 600 && Math.abs(car.x - car.targetX) <= 1) return;
+    combo = now - lastNearMissAt < COMBO_MS ? Math.min(combo + 1, 8) : 1;
+    lastNearMissAt = now;
+    maxCombo = Math.max(maxCombo, combo);
+    const bonus = 50 * combo, side = o.x < car.x ? 0 : 1;
+    score += bonus;
+    comboText.textContent = T("nearMiss");
+    comboSub.textContent = "+" + bonus + (combo > 1 ? " · " + T("combo", { n: combo }) : "");
+    floats.push({ x: car.x + carWidth / 2, y: car.y - 12, text: "+" + bonus, life: .9, size: 20 + combo * 2 });
+    for (let i = 0; i < 10; i++) sparks.push({ x: car.x + carWidth * side, y: car.y + carHeight * Math.random(), vx: (side ? 1 : -1) * Math.random() * 60, vy: 120 + Math.random() * 180, life: .35, color: "#ffd84d", size: 2.4 });
+    beep(860 + combo * 55, .075, .035);
+  }
+
+  function moveRoad(dt) {
+    const d = pixelsPerSecond() * ROAD_SPEED * dt;
+    travelled += d;
+    scenery.forEach(s => { s.y += d; });
+    scenery = scenery.filter(s => s.y < H + 50);
+    sceneryGap += d;
+    if (sceneryGap > 46) { sceneryGap = 0; addScenery(-70); }
+  }
+
+  function moveObstacles(dt) {
+    const v = pixelsPerSecond();
+    obstacles.forEach(o => {
+      /* A car that would run into what is ahead of it slows down behind it. */
+      const ahead = o.kind.car && obstacles.find(q => q !== o && q.lane === o.lane && q.speed > o.speed && q.y < o.y && o.y - q.y - q.h < carHeight * .3);
+      if (ahead) { o.speed = ahead.speed; o.braking = true; }
+    });
+    obstacles.forEach(o => {
+      o.y += v * o.speed * dt;
+      o.wait = Math.max(0, o.wait - dt);
+      const target = laneX(o.lane);
+      o.x += (target - o.x) * (1 - Math.pow(.004, dt));
+      if (o.signal) {
+        o.signalTime -= dt;
+        if (o.signalTime <= 0) { o.lane += o.signal; o.signal = 0; o.wait = 2.4; }
+      } else if (state === "playing" && o.kind.car && gameSpeed > 175 && o.y > H * .04 && o.y < H * .42 && !o.wait && Math.random() < dt * .055) {
+        considerLaneChange(o);
+      }
+      if (state === "playing" && !o.passed && o.y + o.h > car.y + carHeight * .48 && !hits(o)) {
+        o.passed = true;
+        carsPassed += 1;
+        checkNearMiss(o);
+      }
+    });
+    obstacles = obstacles.filter(o => o.y < H + carHeight);
+  }
+
+  function moveBits(dt) {
+    floats.forEach(f => { f.life -= dt; f.y -= 46 * dt; });
+    floats = floats.filter(f => f.life > 0);
+    sparks.forEach(p => { p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; });
+    sparks = sparks.filter(p => p.life > 0);
+  }
+
+  function update(dt) {
+    updateLook(dt);
+    if (state === "menu") {
+      moveRoad(dt);
+      moveObstacles(dt);
+      spawnTimer += dt;
+      if (spawnTimer > 1.5) { spawnTimer = 0; obstacles.push(newObstacle(KINDS[Math.floor(Math.random() * 5)], Math.random() < .5 ? 0 : 2)); }
+      return;
+    }
+    if (state === "over") {
+      crashTime += dt;
+      moveBits(dt);
+      if (!calm.matches) car.spin = .5 * Math.min(1, crashTime * 3) * car.spinSide;
+      return;
+    }
+    score += dt * (7 + gameSpeed * .042);
+    gameSpeed += (Math.min(MAX_SPEED, INITIAL_SPEED + score * .026) - gameSpeed) * Math.min(1, dt * 1.8);
+    topSpeed = Math.max(topSpeed, gameSpeed);
+    moveRoad(dt);
+    car.x += (car.targetX - car.x) * (1 - Math.pow(.0005, dt));
+    spawnTimer += dt;
+    if (spawnTimer >= nextSpawnDelay) spawnObstacle();
+    moveObstacles(dt);
+    moveBits(dt);
+    updateHUD();
+    const hit = obstacles.find(hits);
+    if (hit) gameOver(hit);
+  }
+
+  /* ---------- drawing ---------- */
+  function drawGround() {
+    const band = 64, off = travelled % (band * 2);
+    ctx.fillStyle = rgb(look.now.a);
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = rgb(look.now.b);
+    for (let y = off - band * 2; y < H; y += band * 2) ctx.fillRect(0, y, W, band);
+  }
+
+  function drawRoad() {
+    const w = laneWidth * LANES, kerb = 7;
+    ctx.fillStyle = "rgba(0,0,0,.16)";
+    ctx.fillRect(roadX - kerb - 4, 0, w + kerb * 2 + 8, H);
+    ctx.fillStyle = "#f4f4f1";
+    ctx.fillRect(roadX - kerb, 0, w + kerb * 2, H);
+    ctx.fillStyle = "#cf3a32";
+    for (let y = travelled % 48 - 48; y < H; y += 48) { ctx.fillRect(roadX - kerb, y, kerb, 24); ctx.fillRect(roadX + w, y, kerb, 24); }
+    ctx.fillStyle = rgb(look.now.road);
+    ctx.fillRect(roadX, 0, w, H);
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(roadX, 0, w, H);
+    ctx.clip();
+    for (let y = travelled % 128 - 128; y < H; y += 128) for (let x = roadX; x < roadX + w; x += 128) ctx.drawImage(grain, x, y);
+    ctx.fillStyle = "rgba(0,0,0,.07)";
+    for (let l = 0; l < LANES; l++) [.3, .7].forEach(k => ctx.fillRect(roadX + (l + k) * laneWidth - laneWidth * .07, 0, laneWidth * .14, H));
+    ctx.fillStyle = "rgba(255,255,255,.88)";
+    ctx.fillRect(roadX + 5, 0, 3, H);
+    ctx.fillRect(roadX + w - 8, 0, 3, H);
+    const dash = H * .07, cycle = H * .15;
+    for (let l = 1; l < LANES; l++) for (let y = travelled % cycle - cycle; y < H; y += cycle) ctx.fillRect(roadX + l * laneWidth - 2, y, 4, dash);
+    ctx.restore();
+  }
+
+  function drawPicture(kind, x, y, h, angle) {
+    ctx.save();
+    ctx.translate(x + carWidth / 2, y + h / 2);
+    if (angle) ctx.rotate(angle);
+    if (kind.picture) {
+      if (kind.car) { ctx.globalAlpha = .34; ctx.drawImage(kind.shadow, -carWidth / 2 + 5, -h / 2 + 6, carWidth, h); ctx.globalAlpha = 1; }
+      ctx.drawImage(kind.picture, -carWidth / 2, -h / 2, carWidth, h);
+    } else {
+      ctx.fillStyle = kind === PLAYER ? "#8b97a6" : "#d8dde2";
+      ctx.fillRect(-carWidth * .4, -h / 2, carWidth * .8, h);
+    }
+    ctx.restore();
+  }
+
+  function glow(x, y, r, color) {
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, color);
+    g.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = g;
+    ctx.fillRect(x - r, y - r, r * 2, r * 2);
+  }
+
+  function beam(x, y, h, reach, alpha) {
+    [.26, .74].forEach(k => {
+      const cx = x + carWidth * k, g = ctx.createLinearGradient(0, y + h * .06, 0, y - reach);
+      g.addColorStop(0, `rgba(255,240,196,${alpha})`);
+      g.addColorStop(1, "rgba(255,240,196,0)");
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.moveTo(cx - 4, y + h * .06);
+      ctx.lineTo(cx - reach * .2, y - reach);
+      ctx.lineTo(cx + reach * .2, y - reach);
+      ctx.lineTo(cx + 4, y + h * .06);
+      ctx.fill();
+    });
+  }
+
+  function drawLights() {
+    const dark = look.now.dark;
+    if (dark > .01) {
+      ctx.fillStyle = `rgba(8,12,34,${dark})`;
+      ctx.fillRect(0, 0, W, H);
+      const k = dark / .44;
+      ctx.globalCompositeOperation = "lighter";
+      scenery.forEach(s => { if (s.name === "lamp") glow(s.x, s.y, 74, `rgba(255,214,130,${.5 * k})`); });
+      if (state !== "menu") beam(car.x, car.y, carHeight, H * .42, .34 * k);
+      obstacles.forEach(o => { if (o.kind.car) { beam(o.x, o.y, o.h, H * .12, .2 * k); [.2, .8].forEach(q => glow(o.x + carWidth * q, o.y + o.h * .95, 11, `rgba(255,50,40,${.8 * k})`)); } });
+      ctx.globalCompositeOperation = "source-over";
+    }
+    const blink = performance.now() % 300 < 170;
+    obstacles.forEach(o => {
+      if (o.braking) [.2, .8].forEach(q => glow(o.x + carWidth * q, o.y + o.h * .95, 13, "rgba(255,40,30,.9)"));
+      if (o.signal && blink) [.05, .93].forEach(q => glow(o.x + carWidth * (o.signal > 0 ? .88 : .12), o.y + o.h * q, 15, "rgba(255,176,0,1)"));
+    });
+  }
+
+  function drawWeather() {
+    if (calm.matches) return;
+    const snow = STAGES[stage].snow ? stageMix : 0;
+    if (snow) {
+      ctx.fillStyle = `rgba(255,255,255,${.85 * snow})`;
+      for (let i = 0; i < 46; i++) {
+        const y = (i * 137.5 + travelled * (.55 + i % 5 * .12)) % (H + 20) - 10, x = (i * 73.3 + Math.sin(y / 60 + i) * 16 + W) % W;
+        ctx.beginPath();
+        ctx.arc(x, y, 1.3 + i % 3 * .7, 0, 7);
+        ctx.fill();
+      }
+    }
+    const rush = state === "playing" ? Math.min(1, (gameSpeed - 130) / 120) : 0;
+    if (rush > 0) {
+      ctx.fillStyle = `rgba(255,255,255,${.3 * rush})`;
+      for (let i = 0; i < 12; i++) {
+        const y = (i * 211 + travelled * 2.1) % (H + 160) - 160, x = i % 2 ? i * 31 % Math.max(20, roadX) : W - i * 31 % Math.max(20, roadX);
+        ctx.fillRect(x, y, 2, 70 + rush * 70);
+      }
+    }
+  }
+
+  function draw() {
+    if (!W || !H) return;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    drawGround();
+    drawRoad();
+    obstacles.forEach(o => { if (!o.kind.car) drawPicture(o.kind, o.x, o.y, o.h, 0); });
+    obstacles.forEach(o => { if (o.kind.car) drawPicture(o.kind, o.x, o.y, o.h, (laneX(o.lane) - o.x) / laneWidth * .3); });
+    if (state !== "menu") {
+      glow(car.x + carWidth / 2, car.y + carHeight / 2, carHeight * .72, "rgba(255,255,255,.3)");
+      drawPicture(PLAYER, car.x, car.y, carHeight, Math.max(-.24, Math.min(.24, (car.targetX - car.x) / laneWidth * .34)) + car.spin);
+    }
+    scenery.forEach(s => {
+      ctx.save();
+      ctx.translate(s.x, s.y);
+      ctx.scale(s.size, s.size);
+      if (s.turn && s.name !== "tree") ctx.rotate(s.turn);
+      ctx.drawImage(sprite(s.name), -40, -40, 80, 80);
+      ctx.restore();
+    });
+    drawLights();
+    drawWeather();
+    sparks.forEach(p => {
+      ctx.globalAlpha = Math.min(1, p.life * (p.smoke ? 1 : 4));
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.smoke ? p.size * (2 - p.life) : p.size, 0, 7);
+      ctx.fill();
+    });
+    ctx.textAlign = "center";
+    floats.forEach(f => {
+      ctx.globalAlpha = Math.min(1, f.life * 2.5);
+      ctx.font = `700 ${f.size}px system-ui, sans-serif`;
+      ctx.lineWidth = 5;
+      ctx.lineJoin = "round";
+      ctx.strokeStyle = "rgba(18,22,28,.9)";
+      ctx.strokeText(f.text, f.x, f.y);
+      ctx.fillStyle = "#ffd84d";
+      ctx.fillText(f.text, f.x, f.y);
+    });
+    ctx.globalAlpha = 1;
+    if (state === "over" && crashTime < .18) { ctx.fillStyle = `rgba(255,255,255,${.7 * (1 - crashTime / .18)})`; if (!calm.matches) ctx.fillRect(0, 0, W, H); }
+  }
+
+  /* ---------- game flow ---------- */
+  function run() {
+    cancelAnimationFrame(animationId);
+    lastTime = performance.now();
+    animationId = requestAnimationFrame(loop);
+  }
+
+  function loop(now) {
+    if (state === "paused") return;
+    const dt = Math.max(0, Math.min((now - lastTime) / 1000, .035));
+    lastTime = now;
+    update(dt);
+    draw();
+    if (state === "playing" || (state === "over" && crashTime < 1.6) || (state === "menu" && !calm.matches)) animationId = requestAnimationFrame(loop);
+  }
+
+  const ICONS = {
+    pause: "M6 4h4v16H6zM14 4h4v16h-4z", play: "M7 4l13 8-13 8z",
+    on: "M3 9v6h4l5 5V4L7 9zM14.5 7.5v9a5 5 0 0 0 0-9zM14.5 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z",
+    off: "M3 9v6h4l5 5V4L7 9zM22 9.4 20.6 8 18 10.6 15.4 8 14 9.4l2.6 2.6-2.6 2.6 1.4 1.4 2.6-2.6 2.6 2.6 1.4-1.4-2.6-2.6z"
+  };
+  function icon(button, name, label) {
+    button.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[name]}"/></svg>`;
+    button.setAttribute("aria-label", T(label));
+    button.title = T(label);
+  }
+  function updateButtons() {
+    icon(soundButton, soundEnabled ? "on" : "off", soundEnabled ? "mute" : "unmute");
+    icon(pauseButton, state === "paused" ? "play" : "pause", state === "paused" ? "resumeGame" : "pauseGame");
+    pauseButton.disabled = state !== "playing" && state !== "paused";
   }
 
   function startGame() {
     unlockAudio();
-    resetGameData();
+    clearTimeout(overTimer);
     state = "playing";
-    startOverlay.classList.add("is-hidden");
-    pauseOverlay.classList.add("is-hidden");
-    gameOverOverlay.classList.add("is-hidden");
-    pauseButton.hidden = false;
-    pauseButton.textContent = "Ⅱ";
-    pauseButton.setAttribute("aria-label", T("pauseGame"));
+    score = 0;
+    gameSpeed = topSpeed = INITIAL_SPEED;
+    carsPassed = 0;
+    combo = maxCombo = 1;
+    lastNearMissAt = lastLaneChangeAt = -Infinity;
+    spawnTimer = crashTime = 0;
+    nextSpawnDelay = 1.15;
+    recordShown = false;
+    bestAtStart = getBestScore();
+    bestEl.classList.remove("is-record");
+    obstacles = [];
+    floats = [];
+    sparks = [];
+    car.lane = 1;
+    car.spin = 0;
+    car.x = car.targetX = laneX(1);
+    [startOverlay, pauseOverlay, overOverlay].forEach(o => o.classList.add("is-hidden"));
+    shell.classList.remove("is-shake");
+    updateButtons();
+    updateHUD();
     announce("");
-    if (shell.contains(document.activeElement)) shell.focus({ preventScroll: true });
-    lastTime = performance.now();
-    cancelAnimationFrame(animationId);
-    animationId = requestAnimationFrame(loop);
+    shell.focus({ preventScroll: true });
+    /* Bring the whole game, buttons included, into view on a small screen. */
+    const box = $("app").getBoundingClientRect();
+    if (box.bottom > window.innerHeight || box.top < 0) $("app").scrollIntoView({ block: "end" });
+    run();
     beep(520, .055, .035);
   }
 
@@ -794,8 +874,7 @@ catch { const mem = new Map(); store = {
     state = "paused";
     pausedAt = performance.now();
     pauseOverlay.classList.remove("is-hidden");
-    pauseButton.textContent = "▶";
-    pauseButton.setAttribute("aria-label", T("resumeGame"));
+    updateButtons();
     announce(T("saidPaused", { n: Math.floor(score) }));
     if (!document.hidden) resumeButton.focus();
     beep(300, .05, .025);
@@ -804,566 +883,169 @@ catch { const mem = new Map(); store = {
   function resumeGame() {
     if (state !== "paused") return;
     state = "playing";
-    /* The combo window is wall-clock time: time spent paused must not break the combo. */
-    lastNearMissAt += performance.now() - pausedAt;
+    /* Combo and dodge windows are clock time: time spent paused must not count. */
+    const rest = performance.now() - pausedAt;
+    lastNearMissAt += rest;
+    lastLaneChangeAt += rest;
     pauseOverlay.classList.add("is-hidden");
-    pauseButton.textContent = "Ⅱ";
-    pauseButton.setAttribute("aria-label", T("pauseGame"));
+    updateButtons();
     announce("");
-    lastTime = performance.now();
-    cancelAnimationFrame(animationId);
-    animationId = requestAnimationFrame(loop);
+    shell.focus({ preventScroll: true });
+    run();
     beep(520, .05, .025);
   }
 
-  function togglePause() {
-    if (state === "playing") pauseGame();
-    else if (state === "paused") resumeGame();
-  }
+  const togglePause = () => { if (state === "playing") pauseGame(); else resumeGame(); };
 
-  function moveCar(direction) {
-    if (state !== "playing") return;
-    const newLane = Math.max(0, Math.min(LANE_COUNT - 1, car.lane + direction));
-    if (newLane === car.lane) return;
-
-    car.lane = newLane;
-    car.targetX = laneToX(car.lane);
+  function goToLane(lane) {
+    if (state !== "playing" || lane === car.lane || lane < 0 || lane >= LANES) return;
+    car.lane = lane;
+    car.targetX = laneX(lane);
     lastLaneChangeAt = performance.now();
     beep(225, .02, .012);
   }
 
-  function chooseFairLane() {
-    const dangerY = H * .31;
-    const blocked = new Set(
-      obstacles
-        .filter(o => o.y < dangerY && o.y > -carHeight * 1.6)
-        .map(o => o.lane)
-    );
-
-    const available = [0,1,2].filter(lane => !blocked.has(lane));
-    if (available.length) {
-      return available[Math.floor(Math.random() * available.length)];
-    }
-
-    return [0,1,2]
-      .map(lane => ({
-        lane,
-        nearest: obstacles
-          .filter(o => o.lane === lane)
-          .reduce((best, o) => Math.max(best, o.y), -Infinity)
-      }))
-      .sort((a,b) => a.nearest - b.nearest)[0].lane;
-  }
-
-  function currentSpawnRange() {
-    const difficulty = Math.min(score / 7500, 1);
-    return {
-      min: .62 - difficulty * .14,
-      max: 1.55 - difficulty * .45
-    };
-  }
-
-  function scheduleNextSpawn() {
-    const { min, max } = currentSpawnRange();
-    nextSpawnDelay = min + Math.random() * (max - min);
-    spawnTimer = 0;
-  }
-
-  function spawnObstacle() {
-    const lane = chooseFairLane();
-    const selected = obstacleAssets[Math.floor(Math.random() * obstacleAssets.length)];
-
-    obstacles.push({
-      lane,
-      x: laneToX(lane),
-      y: -carHeight * (1.05 + Math.random() * .25),
-      speedFactor: selected.speed,
-      image: selected.image,
-      passed: false,
-      nearMissAwarded: false,
-      laneChangeCooldown: 0
-    });
-
-    scheduleNextSpawn();
-  }
-
-  function updateDifficulty(dt) {
-    const targetSpeed = Math.min(MAX_SPEED, INITIAL_SPEED + score * .026);
-    gameSpeed += (targetSpeed - gameSpeed) * Math.min(1, dt * 1.8);
-  }
-
-  function updateRoad(dt) {
-    roadOffset = (roadOffset + gameSpeed * dt * 1.65) % (H * .16);
-  }
-
-  function updateCar(dt) {
-    const smoothing = 1 - Math.pow(.0005, dt);
-    car.x += (car.targetX - car.x) * smoothing;
-  }
-
-  function tryEnemyLaneChange(obstacle) {
-    const directions = Math.random() < .5 ? [-1,1] : [1,-1];
-
-    for (const dir of directions) {
-      const targetLane = obstacle.lane + dir;
-      if (targetLane < 0 || targetLane >= LANE_COUNT) continue;
-
-      const occupied = obstacles.some(other =>
-        other !== obstacle &&
-        other.lane === targetLane &&
-        Math.abs(other.y - obstacle.y) < carHeight * 1.7
-      );
-
-      const threatensPlayer =
-        targetLane === car.lane &&
-        obstacle.y > car.y - carHeight * 2.2 &&
-        obstacle.y < car.y + carHeight * .6;
-
-      if (!occupied && !threatensPlayer) {
-        obstacle.lane = targetLane;
-        obstacle.x = laneToX(targetLane);
-        obstacle.laneChangeCooldown = 2.4;
-        return;
-      }
-    }
-
-    obstacle.laneChangeCooldown = 1.2;
-  }
-
-  function checkSingleCollision(o) {
-    const insetX = carWidth * .18;
-    const insetTop = carHeight * .16;
-    const insetBottom = carHeight * .12;
-
-    return (
-      car.x + insetX < o.x + carWidth - insetX &&
-      car.x + carWidth - insetX > o.x + insetX &&
-      car.y + insetTop < o.y + carHeight - insetBottom &&
-      car.y + carHeight - insetBottom > o.y + insetTop
-    );
-  }
-
-  function showNearMiss(bonus, multiplier) {
-    comboToast.innerHTML =
-      `<strong>${T("nearMiss")}</strong><span>+${bonus}` +
-      (multiplier > 1 ? " · " + T("combo", { n: multiplier }) : "") +
-      "</span>";
-
-    comboToast.classList.remove("is-show");
-    void comboToast.offsetWidth;
-    comboToast.classList.add("is-show");
-
-    clearTimeout(comboToastTimer);
-    comboToastTimer = setTimeout(
-      () => comboToast.classList.remove("is-show"),
-      900
-    );
-  }
-
-  function checkNearMiss(obstacle) {
-    if (obstacle.nearMissAwarded) return;
-
-    const carCenter = car.x + carWidth / 2;
-    const obstacleCenter = obstacle.x + carWidth / 2;
-    const horizontalGap = Math.abs(carCenter - obstacleCenter);
-    const adjacentLane = Math.abs(obstacle.lane - car.lane) === 1;
-    const closeEnough = horizontalGap < laneWidth * 1.12;
-    /* Only an active dodge counts: a lane change in the last 0.6 s, or the
-       car still sliding between lanes. Sitting still earns nothing. */
-    const dodging = performance.now() - lastLaneChangeAt < 600 ||
-      Math.abs(car.x - car.targetX) > 1;
-
-    if (!adjacentLane || !closeEnough || !dodging) return;
-
-    obstacle.nearMissAwarded = true;
-
-    const now = performance.now();
-    combo = now - lastNearMissAt < 2600
-      ? Math.min(combo + 1, 8)
-      : 1;
-
-    lastNearMissAt = now;
-    maxCombo = Math.max(maxCombo, combo);
-
-    const bonus = 50 * combo;
-    score += bonus;
-    showNearMiss(bonus, combo);
-    beep(860 + combo * 55, .075, .035);
-  }
-
-  function updateObstacles(dt) {
-    const pixelsPerSecond = H * (.26 + gameSpeed / 560);
-
-    for (let i = obstacles.length - 1; i >= 0; i--) {
-      const o = obstacles[i];
-      o.y += pixelsPerSecond * o.speedFactor * dt;
-      o.laneChangeCooldown = Math.max(0, o.laneChangeCooldown - dt);
-
-      if (
-        o.speedFactor < .95 &&
-        gameSpeed > 175 &&
-        o.y > H * .04 &&
-        o.y < H * .42 &&
-        o.laneChangeCooldown <= 0 &&
-        Math.random() < dt * .055
-      ) {
-        tryEnemyLaneChange(o);
-      }
-
-      const obstacleBottom = o.y + carHeight;
-
-      if (!o.passed && obstacleBottom > car.y + carHeight * .48) {
-        if (!checkSingleCollision(o)) {
-          o.passed = true;
-          carsPassed += 1;
-          checkNearMiss(o);
-        }
-      }
-
-      if (o.y > H + carHeight) {
-        obstacles.splice(i, 1);
-      }
-    }
-  }
-
-  function checkCollision() {
-    return obstacles.some(checkSingleCollision);
-  }
-
-  function saveScore(value) {
-    const highScores = getHighScores().slice();
-    highScores.push({
-      score: value,
-      date: new Date().toLocaleDateString()
-    });
-    highScores.sort((a,b) => b.score - a.score);
-    highScoresCache = highScores.slice(0,5);
-    try { store.setItem(SCORE_KEY, JSON.stringify(highScoresCache)); } catch {}
-  }
-
-  function displayHighScores() {
-    const highScores = getHighScores();
-    highScoresList.innerHTML = "";
-
-    if (!highScores.length) {
-      const li = document.createElement("li");
-      li.textContent = T("noScores");
-      highScoresList.appendChild(li);
-      return;
-    }
-
-    highScores.forEach(entry => {
-      const li = document.createElement("li");
-      li.textContent = `${formatScore(entry.score)} · ${entry.date}`;
-      highScoresList.appendChild(li);
-    });
-  }
-
-  function gameOver() {
-    if (state !== "playing") return;
+  function gameOver(o) {
     state = "over";
-    pauseButton.hidden = true;
-
-    flash.classList.remove("is-hit");
+    crashTime = 0;
+    car.spinSide = o.x > car.x ? -1 : 1;
+    const x = (car.x + o.x + carWidth) / 2, y = Math.max(car.y, o.y + o.h / 2), few = calm.matches;
+    for (let i = 0; i < (few ? 0 : 34); i++) {
+      const a = Math.random() * 6.28, v = 60 + Math.random() * 260;
+      sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: .3 + Math.random() * .5, size: 1.5 + Math.random() * 3, color: ["#ffd84d", "#ff8a2b", "#fff", "#444b54"][i % 4] });
+    }
+    for (let i = 0; i < (few ? 0 : 9); i++) sparks.push({ x: x + Math.random() * 30 - 15, y, vx: Math.random() * 40 - 20, vy: -30 - Math.random() * 50, life: .8 + Math.random() * .8, size: 11, color: "rgba(70,74,80,.55)", smoke: true });
     shell.classList.remove("is-shake");
-    void flash.offsetWidth;
-    flash.classList.add("is-hit");
+    void shell.offsetWidth;
     shell.classList.add("is-shake");
+    crashSound();
 
-    beep(120, .18, .07);
-    setTimeout(() => beep(75, .25, .06), 80);
-
-    const finalScore = Math.floor(score);
-    saveScore(finalScore);
-
-    const best = getBestScore();
-    finalScoreEl.textContent = formatScore(finalScore);
-    finalBestEl.textContent = formatScore(best);
-    carsPassedEl.textContent = String(carsPassed);
-    bestComboEl.textContent = `x${maxCombo}`;
-    lastResult = { s: finalScore, c: carsPassed, m: maxCombo };
+    const s = Math.floor(score), old = getBestScore(), entry = saveScore(s);
+    lastResult = { s, c: carsPassed, m: maxCombo, v: Math.round(topSpeed) };
+    $("final-score").textContent = show(s);
+    $("record").hidden = !(old > 0 && s > old);
+    $("summary").textContent = T("summary", lastResult);
     shareNote.textContent = "";
-    displayHighScores();
-    updateBestHUD();
-
-    announce(T("saidOver", { s: finalScore, b: best }));
-
-    setTimeout(() => {
-      if (state !== "over") return;
-      gameOverOverlay.classList.remove("is-hidden");
-      restartButton.focus({ preventScroll: true });
-    }, 260);
-  }
-
-  function drawRoad() {
-    ctx.fillStyle = "#2d302d";
-    ctx.fillRect(0,0,W,H);
-
-    ctx.fillStyle = "#131613";
-    ctx.fillRect(0,0,6,H);
-    ctx.fillRect(W - 6,0,6,H);
-
-    ctx.fillStyle = "#d9d9d9";
-
-    const dashH = H * .075;
-    const gapH = H * .085;
-    const cycle = dashH + gapH;
-
-    for (let lane = 1; lane < LANE_COUNT; lane++) {
-      const x = lane * laneWidth;
-      for (let y = -cycle + (roadOffset % cycle); y < H; y += cycle) {
-        ctx.fillRect(x - 1.5, y, 3, dashH);
-      }
-    }
-
-    ctx.fillStyle = "rgba(41,255,90,.35)";
-    const markerCycle = H * .12;
-    const markerOffset = (roadOffset * 1.7) % markerCycle;
-
-    for (let y = -markerCycle + markerOffset; y < H; y += markerCycle) {
-      ctx.fillRect(1,y,4,H * .035);
-      ctx.fillRect(W - 5,y,4,H * .035);
-    }
-  }
-
-  function drawFallbackCar(x,y,color) {
-    ctx.fillStyle = color;
-    ctx.fillRect(x + carWidth * .12, y, carWidth * .76, carHeight);
-    ctx.fillStyle = "#111";
-    ctx.fillRect(x, y + carHeight * .18, carWidth * .15, carHeight * .22);
-    ctx.fillRect(x + carWidth * .85, y + carHeight * .18, carWidth * .15, carHeight * .22);
-    ctx.fillRect(x, y + carHeight * .66, carWidth * .15, carHeight * .22);
-    ctx.fillRect(x + carWidth * .85, y + carHeight * .66, carWidth * .15, carHeight * .22);
-  }
-
-  function drawPlayer() {
-    if (playerImage.complete && playerImage.naturalWidth) {
-      ctx.drawImage(playerImage, car.x, car.y, carWidth, carHeight);
-    } else {
-      drawFallbackCar(car.x, car.y, "#ff3434");
-    }
-  }
-
-  function drawObstacles() {
-    obstacles.forEach(o => {
-      if (o.image.complete && o.image.naturalWidth) {
-        ctx.drawImage(o.image, o.x, o.y, carWidth, carHeight);
-      } else {
-        drawFallbackCar(o.x, o.y, "#e2e2e2");
-      }
-    });
-  }
-
-  function draw() {
-    if (!W || !H) return;
-    ctx.clearRect(0,0,W,H);
-    drawRoad();
-    drawObstacles();
-    drawPlayer();
-  }
-
-  /* Called every frame: touch the DOM only when a shown value changes. */
-  function updateHUD() {
-    const nextScore = formatScore(score);
-    if (nextScore !== shownScore) {
-      shownScore = nextScore;
-      scoreEl.textContent = nextScore;
-      updateBestHUD();
-    }
-    const nextSpeed = String(Math.round(gameSpeed)).padStart(3,"0");
-    if (nextSpeed !== shownSpeed) {
-      shownSpeed = nextSpeed;
-      speedEl.textContent = nextSpeed;
-    }
-  }
-
-  function update(dt) {
-    score += dt * (7 + gameSpeed * .042);
-
-    updateDifficulty(dt);
-    updateRoad(dt);
-    updateCar(dt);
-
-    spawnTimer += dt;
-    if (spawnTimer >= nextSpawnDelay) spawnObstacle();
-
-    updateObstacles(dt);
-
-    if (performance.now() - lastNearMissAt > 3000) combo = 1;
-
+    listHighScores(entry);
     updateHUD();
-
-    if (checkCollision()) gameOver();
+    updateButtons();
+    announce(T("saidOver", { s, b: getBestScore() }));
+    overTimer = setTimeout(() => {
+      overOverlay.classList.remove("is-hidden");
+      overOverlay.firstElementChild.scrollTop = 0;
+      restartButton.focus({ preventScroll: true });
+    }, few ? 260 : 950);
   }
 
-  function loop(now) {
-    if (state !== "playing") return;
-
-    const dt = Math.min((now - lastTime) / 1000, .035);
-    lastTime = now;
-
-    update(dt);
-    draw();
-
-    if (state === "playing") {
-      animationId = requestAnimationFrame(loop);
-    }
-  }
-
-  function roadTap(clientX) {
-    if (state !== "playing") return;
-
-    const rect = canvas.getBoundingClientRect();
-    const x = clientX - rect.left;
-    const lane = Math.floor(x / (rect.width / LANE_COUNT));
-
-    if (lane >= 0 && lane < LANE_COUNT) {
-      if (lane !== car.lane) lastLaneChangeAt = performance.now();
-      car.lane = lane;
-      car.targetX = laneToX(lane);
-      beep(225,.02,.012);
-    }
-  }
-
+  /* ---------- sound ---------- */
   function unlockAudio() {
     if (!soundEnabled) return;
-
     try {
-      if (!audioCtx) {
-        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      }
-      if (audioCtx.state === "suspended") {
-        const resumed = audioCtx.resume();
-        if (resumed && resumed.catch) resumed.catch(() => {});
-      }
-    } catch (_) {}
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") { const p = audioCtx.resume(); if (p && p.catch) p.catch(() => {}); }
+    } catch {}
   }
 
-  function beep(frequency,duration,volume) {
+  function play(node, duration, volume) {
+    const gain = audioCtx.createGain(), now = audioCtx.currentTime;
+    gain.gain.setValueAtTime(volume, now);
+    gain.gain.exponentialRampToValueAtTime(.0001, now + duration);
+    node.connect(gain);
+    gain.connect(audioCtx.destination);
+    node.start(now);
+    node.stop(now + duration);
+  }
+
+  function beep(frequency, duration, volume) {
     if (!soundEnabled) return;
-
     try {
       unlockAudio();
-      if (!audioCtx) return;
-
-      const oscillator = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      const now = audioCtx.currentTime;
-
-      oscillator.type = "square";
-      oscillator.frequency.value = frequency;
-      gain.gain.setValueAtTime(volume,now);
-      gain.gain.exponentialRampToValueAtTime(.0001,now + duration);
-
-      oscillator.connect(gain);
-      gain.connect(audioCtx.destination);
-      oscillator.start(now);
-      oscillator.stop(now + duration);
-    } catch (_) {}
+      const tone = audioCtx.createOscillator();
+      tone.type = "square";
+      tone.frequency.value = frequency;
+      play(tone, duration, volume);
+    } catch {}
   }
 
-  function updateSoundButton() {
-    soundButton.textContent = soundEnabled ? "🔊" : "🔇";
-    soundButton.setAttribute(
-      "aria-label",
-      soundEnabled ? T("mute") : T("unmute")
-    );
-  }
-
-  function toggleSound() {
-    soundEnabled = !soundEnabled;
-    try { store.setItem(SOUND_KEY, soundEnabled ? "on" : "off"); } catch {}
-    updateSoundButton();
-
-    if (soundEnabled) {
+  function crashSound() {
+    if (!soundEnabled) return;
+    try {
       unlockAudio();
-      beep(660,.06,.035);
-    }
+      const n = Math.floor(audioCtx.sampleRate * .45), noise = audioCtx.createBufferSource();
+      noise.buffer = audioCtx.createBuffer(1, n, audioCtx.sampleRate);
+      const data = noise.buffer.getChannelData(0);
+      for (let i = 0; i < n; i++) data[i] = Math.random() * 2 - 1;
+      noise.playbackRate.value = .45;
+      play(noise, .5, .16);
+      beep(70, .3, .07);
+    } catch {}
   }
 
-  const helpDialog = document.getElementById("carrace-help-dialog");
-  document.getElementById("carrace-help").addEventListener("click", () => { pauseGame(); helpDialog.showModal(); });
+  /* ---------- input ---------- */
+  $("help").addEventListener("click", () => { pauseGame(); helpDialog.showModal(); });
   helpDialog.addEventListener("click", e => { if (e.target === helpDialog || e.target.closest("[data-close]")) helpDialog.close(); });
-  helpDialog.addEventListener("close", () => {
-    if (state === "paused") setTimeout(() => resumeButton.focus(), 0);
-  });
+  helpDialog.addEventListener("close", () => { if (state === "paused") setTimeout(() => resumeButton.focus(), 0); });
 
   document.addEventListener("keydown", event => {
-    if (helpDialog.open) return;
-    const t = event.target;
-    if (event.ctrlKey || event.metaKey || event.altKey) return;
-    if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable)) return;
-    const key = event.key.toLowerCase();
+    const t = event.target, key = event.key.toLowerCase();
+    if (helpDialog.open || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable)) return;
+    const onButton = t && /^(BUTTON|A)$/.test(t.tagName), go = key === "enter" || key === " ";
 
     /* Only swallow keys the game is using right now, so the page still scrolls normally otherwise. */
-    if (state === "playing" && ["arrowleft","arrowright","a","d","p"," "].includes(key)) {
-      event.preventDefault();
-    } else if (state === "paused" && (key === "p" || key === " ")) {
-      event.preventDefault();
-    } else if ((state === "menu" || state === "over") && key === " " && !(t && t.tagName === "BUTTON")) {
-      event.preventDefault();
-    }
+    if (state === "playing" && ["arrowleft", "arrowright", "a", "d", "p", " "].includes(key) && !(onButton && go)) event.preventDefault();
+    else if (state !== "playing" && key === " " && !onButton) event.preventDefault();
 
-    /* Enter/Space on a focused button already clicks it; don't also handle it here. */
-    if ((key === "enter" || key === " ") && t && t.tagName === "BUTTON") return;
-
-    /* A held key auto-repeats; one press is one lane. */
-    if (!event.repeat && (key === "arrowleft" || key === "a")) moveCar(-1);
-    if (!event.repeat && (key === "arrowright" || key === "d")) moveCar(1);
-    if (key === "p" && !event.repeat) togglePause();
-
-    if ((key === "enter" || key === " ") && state === "menu") startGame();
-    else if ((key === "enter" || key === " ") && state === "over") startGame();
-    else if ((key === "enter" || key === " ") && state === "paused") resumeGame();
-  }, { passive:false });
+    /* A held key repeats itself; one press is one lane. Enter and Space on a button already press it. */
+    if (event.repeat || (go && onButton)) return;
+    if (key === "arrowleft" || key === "a") goToLane(car.lane - 1);
+    else if (key === "arrowright" || key === "d") goToLane(car.lane + 1);
+    else if (key === "p") togglePause();
+    else if (go && state === "paused") resumeGame();
+    else if (go && (state === "menu" || !overOverlay.classList.contains("is-hidden"))) startGame();
+  });
 
   canvas.addEventListener("pointerdown", event => {
-    roadTap(event.clientX);
+    const x = event.clientX - canvas.getBoundingClientRect().left;
+    goToLane(Math.max(0, Math.min(LANES - 1, Math.floor((x - roadX) / laneWidth))));
+  });
+  [["left", -1], ["right", 1]].forEach(([id, dir]) => {
+    $(id).addEventListener("pointerdown", event => { event.preventDefault(); goToLane(car.lane + dir); });
+    $(id).addEventListener("contextmenu", event => event.preventDefault());
   });
 
-  leftButton.addEventListener("pointerdown", event => {
-    event.preventDefault();
-    moveCar(-1);
-  });
-
-  rightButton.addEventListener("pointerdown", event => {
-    event.preventDefault();
-    moveCar(1);
-  });
-
-  startButton.addEventListener("click", startGame);
+  $("start-btn").addEventListener("click", startGame);
   restartButton.addEventListener("click", startGame);
-
-  /* Share: the phone share sheet where there is one, otherwise copy the text */
-  document.getElementById("carrace-share").addEventListener("click", () => {
-    const text = T("shareText", Object.assign({ u: GameShare.link() }, lastResult));
-    GameShare.share(text, shareNote, { copied: T("shareCopied"), failed: T("shareFailed") });
-  });
-  restartFromPauseButton.addEventListener("click", startGame);
+  $("restart-pause").addEventListener("click", startGame);
   pauseButton.addEventListener("click", togglePause);
   resumeButton.addEventListener("click", resumeGame);
-  soundButton.addEventListener("click", toggleSound);
-
-  window.addEventListener("resize", resizeCanvas);
-
-  document.addEventListener("visibilitychange", () => {
-    if (document.hidden && state === "playing") {
-      pauseGame();
-    }
+  soundButton.addEventListener("click", () => {
+    soundEnabled = !soundEnabled;
+    try { store.setItem(SOUND_KEY, soundEnabled ? "on" : "off"); } catch {}
+    updateButtons();
+    beep(660, .06, .035);
+    if (state === "playing") shell.focus({ preventScroll: true });
   });
 
-  updateSoundButton();
-  resizeCanvas();
-  resetGameData();
-  displayHighScores();
-  draw();
+  /* Share: the phone share sheet where there is one, otherwise copy the text */
+  $("share").addEventListener("click", () => {
+    GameShare.share(T("shareText", Object.assign({ u: GameShare.link() }, lastResult)), shareNote, { copied: T("shareCopied"), failed: T("shareFailed") });
+  });
 
-  /* Language switch: relabel the dynamic parts only; a running or paused race is untouched. */
+  window.addEventListener("resize", resizeCanvas);
+  document.addEventListener("visibilitychange", () => { if (document.hidden) pauseGame(); });
+
+  look = { now: { a: STAGES[0].a, b: STAGES[0].b, road: STAGES[0].road, dark: 0 }, from: STAGES[0] };
+  resizeCanvas();
+  updateButtons();
+  updateHUD();
+  run();
+
   ToolI18n.setup(I18N, lang => {
     LANG = lang;
-    updateSoundButton();
-    pauseButton.setAttribute("aria-label", state === "paused" ? T("resumeGame") : T("pauseGame"));
-    displayHighScores();
+    shownScore = shownBest = null;
+    updateButtons();
+    updateHUD();
   });
 })();
 </script>
