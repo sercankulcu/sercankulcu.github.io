@@ -184,7 +184,7 @@ This review examines the use of computer vision for food quality assessment, inc
 
 This study compares 15 YOLO-based detectors on the HRSID SAR dataset and then trains YOLOv8n at six input sizes from 640 to 1600 px to isolate the effect of resolution on small ship detection. The 1600 px configuration reaches 94.8% mAP50 and 74.6% mAP50:95 with only 3.2 million parameters, while latency, throughput, and GPU memory measurements show the accuracy–cost trade-off of each operating point.
 
-**How to cite:** Külcü, S. (2026). Impact of Input Resolution on Lightweight Small Ship Detection in SAR Imagery. In *2026 10th International Artificial Intelligence and Data Processing Symposium (IDAP)*. IEEE.
+**How to cite:** Külcü, S. (2026). Impact of Input Resolution on Lightweight Small Ship Detection in SAR Imagery. In *2026 10th International Artificial Intelligence and Data Processing Symposium (IDAP)*, pp. 1–7. IEEE.
 
 [Paper](https://doi.org/10.1109/IDAP71869.2026.11727884) · [Presentation](/files/presentations/slides/Impact_of_Input_Resolution_Presentation.html)
 

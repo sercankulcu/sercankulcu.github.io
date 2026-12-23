@@ -225,7 +225,7 @@
     function draw() {
       const z = +sl.value;
       out.textContent = z + " × " + z + " px";
-      const W = 380, rowH = 38, L = 120, R = 330, H = rowH * LV.length + 30;
+      const W = 380, rowH = 38, L = 120, R = 330, H = rowH * LV.length + 48;
       const c = PV.svg(host, W, H, "Feature cells covered by a " + z + " pixel object at each scale");
       const g = c.svg;
       const x = PV.linear(0, 8, L, R);
@@ -239,7 +239,7 @@
         PV.el(g, "text", { x: 0, y: y + 14, class: "tt" }, lv.n + " / " + lv.s);
         PV.el(g, "text", { x: 0, y: y + 28, class: "tk" }, (640 / lv.s) + " × " + (640 / lv.s) + (lv.add ? " · new" : ""));
         PV.hbar(g, x(0), y, Math.max(1, x(Math.min(cells, 8)) - x(0)), 18, "mk", cells < 1 ? "var(--ds-bad)" : lv.add ? "var(--pv-s2)" : "var(--pv-s1)");
-        PV.el(g, "text", { x: x(Math.min(cells, 8)) + 6, y: y + 14, class: "vl" }, cells.toFixed(2) + (cells < 1 ? " (< 1 cell)" : ""));
+        PV.el(g, "text", { x: x(Math.max(1, Math.min(cells, 8))) + 6, y: y + 14, class: "vl" }, cells.toFixed(2) + (cells < 1 ? " (< 1 cell)" : ""));
       });
     }
     sl.addEventListener("input", draw);
@@ -344,11 +344,11 @@
         PV.el(g, "path", { d: s.v.map(function (v, j) { return (j ? "L" : "M") + x(j) + " " + y(v); }).join(" "), fill: "none", stroke: s.col, "stroke-width": 2 });
         s.v.forEach(function (v, j) {
           PV.el(g, "circle", { cx: x(j), cy: y(v), r: 5, fill: s.col, stroke: "var(--ds-bg)", "stroke-width": 2 });
-          PV.el(g, "text", { x: x(j), y: y(v) + (k ? 18 : -10), "text-anchor": "middle", class: "vl" }, v.toFixed(3));
+          PV.el(g, "text", { x: x(j), y: y(v) + (v > S[1 - k].v[j] || (v === S[1 - k].v[j] && !k) ? -10 : 18), "text-anchor": "middle", class: "vl" }, v.toFixed(3));
           const hit = PV.el(g, "circle", { cx: x(j), cy: y(v), r: 12, class: "hit", "aria-label": s.n + " " + STG[j] });
           PV.hover(c, hit, "<b>" + s.n + "</b> · " + STG[j] + "<br>Fixed class " + METRICS[metric] + ": " + v.toFixed(3));
         });
-        PV.el(g, "text", { x: R - 20, y: y(s.v[3]) + (k ? 20 : -2), class: "tt" }, s.n);
+        PV.el(g, "text", { x: R + 4, y: y(s.v[3]) + (s.v[3] > S[1 - k].v[3] || (s.v[3] === S[1 - k].v[3] && !k) ? -8 : 16), class: "tt" }, s.n);
       });
     });
   })();

@@ -146,7 +146,7 @@
       PV.el(g, "rect", { x: o - a, y: o - b, width: 2 * a, height: 2 * b, fill: "none", stroke: "#39ff88", "stroke-width": 2, transform: "rotate(" + deg + " " + o + " " + o + ")" });
       const ell = Math.PI * a * b, aabb = 4 * hw * hh, obb = 4 * a * b;
       out.innerHTML =
-        "<tr><td>Echo / AABB area</td><td class='num'><b style='color:#d12'>" + (ell / aabb * 100).toFixed(0) + "%</b></td></tr>" +
+        "<tr><td>Echo / AABB area</td><td class='num'><b style='color:var(--ds-bad)'>" + (ell / aabb * 100).toFixed(0) + "%</b></td></tr>" +
         "<tr><td>Echo / OBB area</td><td class='num'><b style='color:var(--ds-good)'>" + (ell / obb * 100).toFixed(0) + "%</b></td></tr>" +
         "<tr><td>AABB is larger than OBB by</td><td class='num'>" + ((aabb / obb - 1) * 100).toFixed(0) + "%</td></tr>";
     }

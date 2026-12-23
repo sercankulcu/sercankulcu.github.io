@@ -244,8 +244,8 @@
       PV.el(g, "line", { x1: x(R5[i]), x2: x(T5[i]), y1: y, y2: y, stroke: "var(--ds-border)", "stroke-width": 2 });
       PV.el(g, "circle", { cx: x(R5[i]), cy: y, r: 6, fill: "var(--pv-base)", stroke: "var(--ds-bg)", "stroke-width": 2 });
       PV.el(g, "circle", { cx: x(T5[i]), cy: y, r: 6, fill: "var(--pv-s1)", stroke: "var(--ds-bg)", "stroke-width": 2 });
-      PV.el(g, "text", { x: x(R5[i]) + 10, y: y + 4, class: "vl" }, R5[i].toFixed(3));
-      PV.el(g, "text", { x: x(T5[i]) - 10, y: y + 4, "text-anchor": "end", class: "vl" }, T5[i].toFixed(3));
+      PV.el(g, "text", { x: x(R5[i]) - 10, y: y + 4, "text-anchor": "end", class: "vl" }, R5[i].toFixed(3));
+      PV.el(g, "text", { x: x(T5[i]) + 10, y: y + 4, class: "vl" }, T5[i].toFixed(3));
       const hit = PV.el(g, "rect", { x: 0, y: y - rowH / 2, width: W, height: rowH, class: "hit", "aria-label": "Fold " + (i + 1) });
       PV.hover(c, hit, "<b>Fold " + (i + 1) + "</b><br>Resized " + R5[i] + "<br>Tiled " + T5[i] + "<br>gain +" + ((T5[i] - R5[i]) * 100).toFixed(1) + " pp");
     }

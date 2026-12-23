@@ -109,7 +109,7 @@
         PV.el(g, "text", { x: r.v >= 0 ? x(v) + 4 : x(v) - 4, y: y + 15, "text-anchor": r.v >= 0 ? "start" : "end", class: "tk" }, (r.v >= 0 ? "+" : "") + r.v.toFixed(2));
       });
       out.innerHTML = !ws.length ? "None of these words occurs in the toy training set, so only the prior speaks." :
-        "Decision: <b style='color:" + (total >= 0 ? "var(--pv-s1)" : "var(--pv-s2)") + "'>" + (total >= 0 ? "positive" : "negative") + "</b>" +
+        "Decision: <b style='color:" + (total >= 0 ? "var(--pv-t1)" : "var(--pv-t2)") + "'>" + (total >= 0 ? "positive" : "negative") + "</b>" +
         (mode === "nb" ? " (the prior adds " + prior.toFixed(2) + " in favour of the larger negative class)." : " (no prior: the larger negative class gets no head start).");
     }
     PV.seg($("tw-nb-m"), function (v) { mode = v; run(); });
@@ -184,11 +184,11 @@
       PV.el(g, "path", { d: v.map(function (val, i) { return (i ? "L" : "M") + x(N[i]) + " " + y(val); }).join(" "), fill: "none", stroke: "var(--pv-s1)", "stroke-width": 2.5 });
       v.forEach(function (val, i) {
         PV.el(g, "circle", { cx: x(N[i]), cy: y(val), r: 5, fill: "var(--pv-s1)", stroke: "var(--ds-bg)", "stroke-width": 2 });
-        PV.el(g, "text", { x: x(N[i]), y: y(val) - 10, "text-anchor": "middle", class: "vl", style: "font-size:11px" }, pct ? val.toFixed(1) : val.toFixed(3));
+        PV.el(g, "text", { x: x(N[i]) + (i ? 0 : 6), y: y(val) - 10, "text-anchor": i ? "middle" : "start", class: "vl", style: "font-size:11px" }, pct ? val.toFixed(1) : val.toFixed(3));
         const hit = PV.el(g, "rect", { x: x(N[i]) - 25, y: T, width: 50, height: B - T, class: "hit", "aria-label": N[i] + " tweets" });
         PV.hover(c, hit, "<b>" + N[i] + " tweets</b><br>accuracy " + D.a[i].toFixed(2) + "%<br>precision " + D.p[i].toFixed(3) + "<br>F1 " + D.f[i].toFixed(3));
       });
-      $("tw-size-note").textContent = pct ? "Accuracy rises from 68% to 79.4% and flattens after 5,500 tweets. The paper's text names Naive Bayes here, but the 6,000 row equals the Complement NB row of Table 4." :
+      $("tw-size-note").textContent = pct ? "Accuracy rises from 68% to 79.4% and flattens after 5,500 tweets. The 6,000 row equals the Complement NB row of Table 4." :
         k === "p" ? "Precision is not monotonic (0.790 to 0.986); the paper does not comment on this." :
           "F1 dips from 0.855 to 0.800 at 2,000 tweets, then climbs to 0.880 at 6,000.";
     });

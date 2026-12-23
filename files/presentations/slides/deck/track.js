@@ -271,7 +271,7 @@
     };
     PV.seg($("trk-rate-m"), function (k) {
       const d = D[k];
-      const W = 720, H = 210, L = 150, R = 700, T = 24, rowH = 40;
+      const W = 720, H = 210, L = 250, R = 670, T = 24, rowH = 40;
       const c = PV.svg(host, W, H, d.name), g = c.svg;
       const x = PV.linear(0, 100, L, R);
       for (let v = 0; v <= 100; v += 20) { PV.el(g, "line", { x1: x(v), x2: x(v), y1: T, y2: T + rowH * 4, class: v ? "gl" : "ax" }); PV.el(g, "text", { x: x(v), y: T + rowH * 4 + 16, "text-anchor": "middle", class: "tk" }, v + "%"); }

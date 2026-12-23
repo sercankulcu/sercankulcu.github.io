@@ -138,7 +138,7 @@
     if (!host) return;
     const F = [99.56, 100.00, 99.78, 98.90, 99.12];
     const WT = ["0.45 / 0.30 / 0.25", "0.45 / 0.30 / 0.25", "0.55 / 0.20 / 0.25", "0.45 / 0.30 / 0.25", "0.45 / 0.30 / 0.25"];
-    const W = 720, H = 190, L = 70, R = 600, T = 8, B = 160;
+    const W = 720, H = 190, L = 70, R = 520, T = 8, B = 160;
     const c = PV.svg(host, W, H, "Ensemble accuracy per fold");
     const g = c.svg;
     const x = PV.linear(98.5, 100, L, R), rowH = (B - T) / 5;
@@ -152,7 +152,7 @@
       PV.el(g, "line", { x1: x(98.5), x2: x(v), y1: y, y2: y, stroke: "var(--ds-border-base)", "stroke-width": 1 });
       PV.el(g, "circle", { cx: x(v), cy: y, r: 6, fill: "var(--pv-s1)", stroke: "var(--ds-bg)", "stroke-width": 2 });
       PV.el(g, "text", { x: x(v) + 10, y: y + 4, class: "vl" }, v.toFixed(2) + "%");
-      PV.el(g, "text", { x: R + 12, y: y + 4, class: "tk" }, "w = " + WT[i]);
+      PV.el(g, "text", { x: W, y: y + 4, "text-anchor": "end", class: "tk" }, "w = " + WT[i]);
       const hit = PV.el(g, "rect", { x: 0, y: y - rowH / 2, width: W, height: rowH, class: "hit", "aria-label": "Fold " + (i + 1) });
       PV.hover(c, hit, "<b>Fold " + (i + 1) + "</b><br>accuracy " + v.toFixed(2) + "%<br>weights (w1 / w2 / w3) " + WT[i]);
     });
