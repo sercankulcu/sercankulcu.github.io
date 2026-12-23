@@ -21,5 +21,3 @@ The site was called *I Write Like*, and it was made by a Russian programmer, Dmi
 A spam filter cannot say, "I do not know this man." It has fifty names, and it has to give you one of them. If you write short sentences, you are Hemingway. That would also make Hemingway of every shopping list and every note on a refrigerator.
 
 Its author said openly that the results were not very exact and that people just liked to hear how they wrote. He was right about me. If the site had given me a name I did not like, I would have explained to everybody how unreliable such programs are.
-
-I have kept to short sentences since then. One has a reputation to protect.

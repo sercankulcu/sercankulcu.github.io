@@ -21,5 +21,3 @@ Both of those were wrong. It can reach 25 centimeters, and in the eastern Medite
 I had also left out the best part, because I did not know it. The striped ones that I kept meeting were mostly females. The large males look so different, with a red head marked in blue, that you could take them for another species. And a male can begin life as one of the striped ones. When a group needs a male, a female changes sex and takes over the job, along with the new colors.
 
 So for years I had been greeting the same fish in the same place, and had never noticed that some of them had changed their entire lives since my last visit.
-
-I go down with my mask and my tank, and I look at it. It looks at me. Of the two of us, I am the one who comes back every summer exactly as before.

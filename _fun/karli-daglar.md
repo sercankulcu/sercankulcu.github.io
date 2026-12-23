@@ -23,5 +23,3 @@ Then he complains about something I have never heard in a love song from the cit
 It sounds strange now, but it was a real job. When two people were *küs*, somebody older went from one house to the other, drank tea in both and carried a sentence across. Neither of them had to take the first step, and nobody lost face. He is standing in a village where, this time, the third person has not come.
 
 He would go to her himself, he says, but his knees will not carry him. So he asks the mountains. He asks them to tell the summer to come quickly, as if the quarrel were a kind of snow and would melt with the rest of it.
-
-I do not remember whom I was not speaking to in June 2010, or in July 2012. Perhaps there was nobody, and I only liked the voice. But both times it was the middle of summer, and I was sitting there writing about snow.

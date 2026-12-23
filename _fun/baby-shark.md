@@ -23,6 +23,4 @@ It was made by a Korean company called Pinkfong, and the people who made it knew
 
 That was also the year when everybody stayed at home. We could not go anywhere, and the shark family came every day.
 
-A few months later *Baby Shark* passed *Despacito* and became the most watched video on YouTube, and after that it was the first to reach ten billion. I accept congratulations. We did what we could.
-
-And here is something I did not expect to write. The day comes when nobody asks for it. There is no ceremony. You notice one evening that the house is quiet and that you have not heard the song for weeks, and your hand makes the little shark anyway.
+A few months later *Baby Shark* passed *Despacito* and became the most watched video on YouTube, and after that it was the first to reach ten billion. I accept congratulations.

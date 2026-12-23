@@ -21,5 +21,3 @@ I thought I had found one crazy person. Then I kept looking, and there were many
 I can imagine a few explanations. Sometimes you have to wait for a new car, and a car that is standing in the street today has a price of its own. Some owners add up the winter tires, the floor mats and the music system and are sincerely convinced that this is an investment. And some of them, I think, simply write a number and wait. An advertisement costs nothing, and there may be one person in the country who does not open the second window.
 
 What I wanted from the website was very simple. When someone enters a price, show him the price of a new one right beside it. You would not have to forbid anything. You would only leave him alone with the two numbers for a moment, and let him say to himself, "I must be the cleverest man in the world."
-
-I did not buy that car. I like to think that he still has it, and that it is now worth a hundred thousand.

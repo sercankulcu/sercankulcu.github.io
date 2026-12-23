@@ -55,4 +55,4 @@ Linux gives you the same thing as a file. When a program opens `/dev/watchdog`, 
 
 A watchdog does not repair the bug. It does not even know that there is one. It only knows that nobody has come to feed it. If the same error is waiting after the restart, the system will reset again and again, so somebody has to count the resets and decide when to stop trying.
 
-It also cannot see a program that is running well and calculating nonsense. The dog barks when the house goes quiet. It has no opinion about what people inside are saying.
+It also cannot see a program that is running well and calculating nonsense.

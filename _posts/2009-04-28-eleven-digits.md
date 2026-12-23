@@ -47,4 +47,4 @@ A converter is a very small program. Still, three of them can look at the same e
 
 ## Afterwards
 
-Linux got 64-bit time for 32-bit machines in version 5.6 of the kernel, in 2020. The kernel was the easier half. The devices that will never receive an update are still counting.
+Linux got 64-bit time for 32-bit machines in version 5.6 of the kernel, in 2020. The kernel was the easier half.

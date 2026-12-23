@@ -53,5 +53,3 @@ I no longer know where I took it from. One percent will not hurt anybody who is 
 What bothers me is why I believed it. I believed it because of the decimals. Nobody writes 19.87406454 unless he has measured something very carefully, I thought, and so I copied it very carefully too. But the number of digits shows only how far somebody carried the division. It says nothing about whether he began with the right numbers. The real constant depends on the exact mixture of the air, and after the third or fourth digit there is nothing left to know.
 
 A check would have taken one minute. Put in zero degrees, and compare the result with the 331 m/s that is in every physics book. Mine gives 328.5.
-
-Since then I trust 20.05 more than 19.87406454, and I am a little suspicious of anyone who offers me eight decimals without being asked.

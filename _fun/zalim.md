@@ -21,5 +21,3 @@ When I finished the list, I understood what it was. It was a picture made with p
 The song belongs in that world. *Zalim* means "cruel," and it is addressed to somebody who deserves the word. There is no gray anywhere in it. Sezen Aksu wrote the Turkish words. The melody had come from Azerbaijan, where it was called *Bayatılar* and was written by Eldar Mansurov, and it has traveled a lot since then. When a dance hit called *Stereo Love* was played everywhere around 2010, many of us in Turkey looked up and said, wait, we know this one. We had the truck in our heads already.
 
 Levent Yüksel is a fine musician who played the bass for other people before he became famous, and he has sung more delicate songs than this. But I do not think any of them has such strong colors. I can close my eyes and see every object in that video, and I have trouble remembering what I watched last night.
-
-Maybe that is what twelve pastels are good for. With more colors we would have started to hesitate.

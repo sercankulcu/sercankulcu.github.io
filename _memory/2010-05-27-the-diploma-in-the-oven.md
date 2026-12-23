@@ -26,4 +26,4 @@ I said that once it was ironed it would be delicious.
 
 It is strange to be waiting for the thing when you have already begun to live without it. I had a job. Nobody at work had asked to see the cardboard. The knowledge, whatever I had of it, had come out of the building with me in February and had not needed any time to dry.
 
-Still, I wanted it. After all those years I thought I had a right to one well-ironed piece of cardboard.
+Still, I wanted it.

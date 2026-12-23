@@ -26,5 +26,3 @@ I was hard on them then. I wrote that a relationship like this has plenty of dis
 What I could not understand was the plan, because there was none. I can understand waiting when you know what you are waiting for: a graduation, a transfer, one more year. But one of them had found a job, a home and friends in one city, and the other had done the same in another. Neither was going to move. They had both built complete lives, and each life had a phone in it.
 
 I am less sure of my theories now. Someone outside a relationship hears only the boring part of the call. I never knew what the three or four weekends were like, and it did not occur to me to ask.
-
-But I still think about "Nothing here either." If you live with someone, you can say nothing for a whole evening and be perfectly happy. On the phone, nothing is all there is.

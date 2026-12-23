@@ -51,4 +51,4 @@ What I like most is that the whole recipe is a small configuration file. A year 
 
 ## Afterwards
 
-uClibc stopped being developed, and Buildroot moved to its successor, uClibc-ng. You can also choose glibc or musl. The boards on our desks have become strong enough to compile their own programs, and people do it. For anything large, though, the PC is still much faster, and the message "cannot execute binary file" is still waiting for the first impatient `./hello`.
+uClibc stopped being developed, and Buildroot moved to its successor, uClibc-ng. You can also choose glibc or musl. The boards on our desks have become strong enough to compile their own programs, and people do it. For anything large, though, the PC is still much faster.

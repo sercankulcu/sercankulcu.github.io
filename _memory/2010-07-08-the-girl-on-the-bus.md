@@ -30,8 +30,4 @@ That is the whole conversation. I wrote it down in July 2010, under a heading fo
 
 *Abi* means older brother, and it is what you call a man who is a little older than you. That word does a lot of work here. The younger one is not trying to be funny. He is reporting something to somebody whose opinion counts.
 
-After my own nights on guard I read it in another way. Nothing happens at a gate. You look at the same piece of road for hours, and your eyes begin to do some of the work themselves. A bus is the event of the evening. It is lit from inside, it is full of people who are going somewhere, and it is gone in three seconds. If you ask me what I saw in a window like that, I will tell you, and I will believe it.
-
-I also notice how modest he was. He could have put anybody at all on that bus. He gave himself a girl who had not even found a seat.
-
-I still do not know whether she was there. The older one says no. But the older one was not looking.
+After my own nights on guard I am less sure that it is only a joke. Nothing happens at a gate. You look at the same piece of road for hours, and a bus is the event of the evening.

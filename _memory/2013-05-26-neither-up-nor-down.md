@@ -17,4 +17,4 @@ It was an honest report. In a few years they had gone down, come up, gone down a
 
 There is something restful about supporting a team like that. Nobody at work makes fun of you on Monday, because nobody knows that you played. When you win, it is a present.
 
-I was wrong about the future, of course. They did not go down the next year. In 2017 they even won the Turkish Cup, on penalties, after a final without a single goal, which means that my advice was good for exactly one hundred and twenty minutes more.
+I was wrong about the future. They did not go down the next year, and in 2017 they won the Turkish Cup.

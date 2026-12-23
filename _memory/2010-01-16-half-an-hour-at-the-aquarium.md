@@ -20,6 +20,6 @@ I had been reading about fish for a while by then. I knew that the *iceman* (its
 
 What I did not expect was how well the half hour worked. Television asks you to follow something. Fish do not care whether you follow. One of them swims to the corner, thinks about it and swims back, and somehow you stay for the next one.
 
-So the course has only one lesson, and I still think it is a good one. If you live alone, keep something in the house that moves without you.
+So the course has only one lesson. If you live alone, keep something in the house that moves without you.
 
-There is a [tank with icemen](/art/malawi-tank/) on this site now, drawn in pixels. They need no food at all, and I still lose time in front of it.
+There is a [tank with icemen](/art/malawi-tank/) on this site now, drawn in pixels.

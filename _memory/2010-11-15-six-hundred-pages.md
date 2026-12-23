@@ -21,4 +21,4 @@ I copied some lines from the Turkish translation into my notes. One of them said
 
 Another line said that living packed together like fish is not living. That one I did not need to have explained.
 
-It would be silly to compare my service with a mine in the 1860s. I was warm, I was fed, and I knew [the exact number of days](/memory/2010-11-16-sixty-two/) I had left. The miners had no such number. But I doubt I would have read the book so closely on a sofa.
+It would be silly to compare my service with a mine in the 1860s. I was warm, I was fed, and I knew [the exact number of days](/memory/2010-11-16-sixty-two/) I had left. The miners had no such number.

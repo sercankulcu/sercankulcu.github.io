@@ -19,5 +19,3 @@ From the son's side it looked even better. If you like the girl, you go and see 
 I should say that this was a joke. I even put a wink at the end of it.
 
 There was one point my system did not cover, and it took me an embarrassingly long time to see it. In another living room, on the same Sunday, another mother had also been making phone calls. Another person was sitting next to the cake with her own opinion about the visitor. She had exactly the same right to say, "Mom, change this one."
-
-And looking honestly at the visitor, a man who had just spent two days on a sofa, I think she might have said it first.

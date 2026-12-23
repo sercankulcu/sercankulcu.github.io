@@ -26,4 +26,4 @@ I would like to meet a couple who danced to it. I would not tell them.
 
 There is a third one that I have never solved. Near the end of *Don't Think of Me*, Dido whispers something under the music. I turned up the volume and played it many times. As a child, she seems to say, she used to dream about being in another house, with another family. After that I lose her. I searched the internet, and nobody else could hear the rest either.
 
-I grew up with foreign music that I did not understand, and I do not regret it. You can love a song for years by its sound alone. But it is like living next door to somebody and knowing only their footsteps. With *Isobel* I had heard the footsteps so often that I thought I knew her.
+I grew up with foreign music that I did not understand, and I do not regret it. You can love a song for years by its sound alone.

@@ -16,10 +16,6 @@ What we really enjoy, I wrote, is that the animal needs us every single day. The
 
 At the time I believed that I was making fun of people who get pets.
 
-When I read it now, I see that it says more about the other half of the comparison. The man who wrote it thought that being loved and being needed were the same thing, and he was a little offended that women kept managing without him. They had jobs, friends and keys of their own. They came because they wanted to, which meant that they could also stop wanting to. A hamster never puts you in that position.
+When I read it now, I notice that I had mixed up two things, being loved and being needed. Your girlfriend has a job, friends and keys of her own, and she comes because she wants to. A hamster has no such choice.
 
-He had a point about the animals, though. It does help to have somebody in the house who expects you at a certain hour. You get up, because the food is in your hand and not in theirs. You cannot spend the whole evening thinking about yourself when something small is making a noise in the corner.
-
-I would only change the reason. You do not get the animal in order to be important. You get it because, after a breakup, there is a certain amount of care left over in the house with nowhere to go, and a fish is happy to take some of it.
-
-I followed my own advice, by the way. I chose fish. They never once pretended to need me for anything but the food, and I found that honest.
+About the animals I was not completely wrong. It does help to have somebody in the house who expects you at a certain hour. I had fish myself.

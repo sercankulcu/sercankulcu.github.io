@@ -22,4 +22,4 @@ I do not think that he put the darkness in. It was there from the beginning. Len
 
 In 2010 I wrote that I could not listen to his version without pulling strange faces and twisting myself into odd shapes, and that I would have liked to see what shapes he got into while he was singing it. I am fairly sure that he would win.
 
-There is an argument that never ends about covers that are better than the original. I used to take part in it with enthusiasm. In this case I would say that the two need each other. If you had only Manson, you would have a frightening song by a frightening man. It is because you know the calm one that his version gives you a chill. He is walking through a house you thought you knew, and he has turned off the lights.
+There is an argument that never ends about covers that are better than the original. I used to take part in it with enthusiasm. In this case I would say that the two need each other. If you had only Manson, you would have a frightening song by a frightening man. You have to know the calm one first.

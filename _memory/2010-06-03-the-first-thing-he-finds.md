@@ -26,6 +26,6 @@ In June 2010 I wrote a definition of the engineer. I was one myself, so I did no
 
 People laughed at engineers for this, and I was laughing too, but I was also a little proud. I thought of it as efficiency. A person has only so much attention in a day, and it seemed foolish to spend it on a shirt.
 
-Now I notice that one of the lines does not fit. The man who does not care about food, clothes or toilets has compared phones. He has looked at the prices, he has looked at the performance, and he has divided one by the other. I know this man. He did not do it in five minutes. He read for three evenings, he had a table with columns, and he could tell you why the second one on the list was a mistake.
+Now I notice that one of the lines does not fit. The man who does not care about food, clothes or toilets has compared phones. He has looked at the prices, he has looked at the performance, and he has divided one by the other.
 
-So he does think. He has only decided what is worth thinking about, and he has left the rest to whatever is nearest. It is not a bad system. The difficulty begins when somebody else lives in the house and asks him what he would like to eat, and really wants to know, and he answers, "Anything."
+So he does think. He has only decided what is worth thinking about.

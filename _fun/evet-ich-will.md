@@ -26,4 +26,4 @@ The jokes become heavier in the story of the young man whose family has chosen a
 
 I laughed, and then I thought about how few Turkish families in films, or outside them, had been allowed to have that conversation at all in 2008. The film does not solve it with a speech. It lets three generations sit in the same scene and be ridiculous together, and that is probably closer to how such things begin to change.
 
-It is not a great piece of cinema. It has too many couples and too many coincidences, and you can see the ending from the first dress. But I have been to enough weddings to know that this is how they are. Somebody is always missing, somebody is offended, and an uncle who opposed everything is dancing in the middle.
+It is not a great piece of cinema. It has too many couples and too many coincidences, and you can see the ending from the first dress. I enjoyed it all the same.

@@ -19,5 +19,3 @@ Then work took me to Canada, and in Montreal there was a Turkish restaurant call
 It was the best one I have ever eaten. I wrote at the time that it would be impossible to find one like it in Turkey, and I was not being polite.
 
 I have tried to explain this to myself. Perhaps I was simply hungry for home, and hunger is a generous critic. Perhaps the meat was better. Or perhaps a man from Kayseri who cooks for homesick people cannot afford to be average, because every customer at the table is comparing his food with somebody's mother.
-
-It is a slightly embarrassing thing to report. I crossed an ocean to see another country, and what I recommend there is the Turkish food.

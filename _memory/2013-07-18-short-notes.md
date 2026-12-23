@@ -47,5 +47,3 @@ And one love poem from July 2010, which loses its rhymes in English but keeps th
 *(I came to you out of my mind. / Did I not dig through mountains for you? / You, my love without a conscience, / come, I have made the tea.*
 
 *At night I said your name in my sleep. / I am halfway along half of the road. / You, my love without a conscience, / come, I have put the eggs on.)*
-
-The poem does not say whether she came. Eggs do not wait very long.

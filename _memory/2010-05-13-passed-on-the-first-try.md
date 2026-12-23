@@ -28,4 +28,4 @@ Everything else, the courses with matrices, circuits, proofs and pointers, I got
 
 I did not enjoy it then, and I would not suggest it as a method. Still, something strange happened in those second rounds. The first time, I was only trying to survive the term. The second time I knew where the difficult week was, and I arrived awake.
 
-Today I stand on the other side of the desk and teach some of the same subjects. I can usually say in which week people will get lost. I call this experience, and it is, although not the kind that students imagine.
+Today I stand on the other side of the desk and teach some of the same subjects. I can usually say in which week people will get lost.

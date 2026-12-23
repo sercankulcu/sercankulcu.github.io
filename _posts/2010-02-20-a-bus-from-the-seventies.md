@@ -43,7 +43,7 @@ New aircraft have faster roads. The F-35 uses Fibre Channel over optical cable, 
 
 That is one reason. The other is that the old bus is good at things that do not appear in the first line of a data sheet. It is predictable. It tolerates electrical noise. If one terminal fails, the others usually carry on. Every engineer in the field knows it, and so does every test instrument in the hangar.
 
-In our work we often call something old when we mean that it is slow. This cable is slow, and it has been answering within twelve microseconds for more than thirty years. There are not many things on my desk about which I could say the same.
+In our work we often call something old when we mean that it is slow. This cable is slow, and it has been answering within twelve microseconds for more than thirty years.
 
 ## Afterwards
 

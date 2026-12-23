@@ -27,4 +27,4 @@ If you have not seen the film, stop here.
 
 The girl only wanted to frighten them. She set the fire, and it became much bigger than what she had meant. Sylvia is what is left of her many years later, with a new name and a scar she keeps opening. When you know this, you go back in your head and put the scenes in the right order, and the cold woman in the restaurant is suddenly a child who once made a bed very neatly.
 
-Critics were not kind to the film, and I understand why. The puzzle is easier than it pretends to be, and nobody in it ever has a normal day. But I have forgotten many better films, and I still remember those sheets.
+Critics were not kind to the film, and I understand why. The puzzle is easier than it pretends to be, and nobody in it ever has a normal day. But the scene with the bed is as good as anything in his better-known films.

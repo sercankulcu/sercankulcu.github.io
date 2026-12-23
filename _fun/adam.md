@@ -19,4 +19,4 @@ She had started as a backing singer for Yonca Evcimik. You can hear that too, in
 
 There is one thing I have to correct. In my old note I wrote that the album came out in 2006. It came out in 1995.
 
-I have been wondering how I could be wrong by eleven years about something I liked so much. I think the reason is that I did not meet the song in 1995 and leave it there. It kept coming back, on the radio, in a car, from somebody's computer, and each time it felt recent. Songs from that decade do this to me. I know exactly where I was when I heard them, and I am always wrong about when.
+That is a mistake of eleven years about a song I liked. It was played so often and for so long that it never sounded old to me.

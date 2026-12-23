@@ -30,4 +30,4 @@ Between 28 and 33 there is no result at all. It does not even reach the level of
 
 So this is what I had proved in 2009, without noticing. Two people of exactly the same age get zero. It does not matter whether they like each other, laugh at the same things and have known each other since school. The numerator is zero, and there is nothing the denominator can do for them.
 
-I still like the +1 in the formula. It has no purpose. I think I put it there because a formula without a small, unexplained number does not look as if anybody had worked on it. That is the most scientific thing in it.
+I like the +1 in the formula. It has no purpose. I think I put it there because a formula without a small, unexplained number does not look as if anybody had worked on it.

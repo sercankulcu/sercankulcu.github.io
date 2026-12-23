@@ -24,6 +24,4 @@ Nobody did. Bihter shot herself, and the country was silent for a few minutes, a
 
 My own contribution that night was one sentence. I said that I did not know about the rest of it, but I declared Nihal the fastest running bride in uniform. She is wearing her wedding dress, that enormous white thing, and when something terrible happens in the house she runs in it like an athlete. While everyone else was talking about love, betrayal and death, I was admiring her speed.
 
-I have thought about why I noticed that. I had not spent two years with these people, so I had nothing to cry about. The viewers who had been there from the beginning saw the end of Bihter. I saw a young woman running in a difficult dress. You get out of a last episode what you put into the others.
-
-It was a good joke, I still think so. But I was the only one in the room, so to speak, who had come to a funeral without knowing the dead.
+I have thought about why I noticed that. I had not spent two years with these people, so I had nothing to cry about. The viewers who had been there from the beginning saw the end of Bihter. I saw a young woman running in a difficult dress.

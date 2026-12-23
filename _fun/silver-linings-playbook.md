@@ -23,4 +23,4 @@ What I liked best is the question of who is ill. Pat and Tiffany have the papers
 
 I had started running around that time, to get rid of stress, so I had a special sympathy for the running scenes. Pat runs with a black garbage bag over his clothes. I never went that far, but I understood him. There is also a scene in which the father talks to his son about not letting a chance go by, and it affected me in a way that had nothing to do with the film. I have [written about it separately](/memory/2013-03-10-his-voice-in-the-film/).
 
-At the end there is one more letter. Pat says that he knew the moment he saw her, and he apologizes for having taken so long to catch up. I had known it for two hours, of course. It was still nice to hear it from him.
+At the end there is one more letter. Pat says that he knew the moment he saw her, and he apologizes for having taken so long to catch up.

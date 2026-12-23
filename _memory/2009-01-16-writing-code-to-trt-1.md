@@ -19,5 +19,3 @@ I did not watch it. I just let it talk. My claim was that this way you would wri
 I have no scientific support for this, but I do have a theory. Silence is dangerous, because in silence you hear every door and every phone in the office. Music that you love is worse. You start by listening to one song and end by looking for the live version. TRT 1 sat exactly in between. There was always somebody speaking, and it was almost never something I needed to know.
 
 It had another advantage. Nobody speaks quickly on TRT, and after an hour I was not typing quickly either. Much of my bad code has been written fast.
-
-I would like to show you an example of the poetry, but it belonged to the company. You will have to believe me, and I would not ask the people who maintained it later.

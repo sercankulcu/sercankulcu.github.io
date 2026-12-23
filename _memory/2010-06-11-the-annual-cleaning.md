@@ -21,5 +21,3 @@ My own note about that day does not describe the result. It has only two parts: 
 What annoys me is that I was an engineer. I would never have connected two unknown components at work without reading at least one page about each. But a cleaning product comes in a cheerful plastic bottle from the supermarket, and it never occurred to me that the supermarket sells things that must not meet.
 
 So here is the advice, from someone who was lucky. Use one product at a time and rinse well before the next one. Open the window first. If you ever notice a sharp smell like a swimming pool, do not stay to clean it up. Leave the room, close the door behind you and get some air, and call for help if anyone has trouble breathing.
-
-And clean more than once a year. Then you will not feel that you need anything special.

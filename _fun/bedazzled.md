@@ -22,5 +22,3 @@ In 2011 I wrote that the film would not be worth watching without Elizabeth Hurl
 He gets out of the contract when he finally makes a wish that is not for himself. After that he does the thing he could have done on the first day, for free. He goes up to Alison and invites her for a coffee. She already has someone. He is sad, and he survives.
 
 Then he meets the new neighbor. That was the scene I had seen when I was skipping. I had thought of it as a man who had tried everybody and was left with whoever was still there. When you watch the whole film, it is the first time he talks to a woman without wanting to be somebody else.
-
-I suppose that is an argument against skipping.

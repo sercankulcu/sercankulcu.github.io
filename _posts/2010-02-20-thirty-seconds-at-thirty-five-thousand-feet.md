@@ -43,4 +43,4 @@ In August 2005 a Cypriot airliner took off with its pressurization set to manual
 
 There is a less dramatic side. When the pressure falls, every bubble of gas in the body becomes larger. That is Boyle's law, and it does not make an exception for passengers. Air behind the eardrum hurts until you swallow. A blocked nose can turn a landing into a bad headache. A tooth with a bubble under its filling may choose this moment to introduce itself.
 
-And the gas in your stomach and intestines also expands, by about a third in an ordinary cabin and by much more if the pressure is lost. The old advice for people who fly high is to stay away from beans, cabbage and cola before the flight. It is one of the few pieces of aviation safety that you can practice at home.
+And the gas in your stomach and intestines also expands, by about a third in an ordinary cabin and by much more if the pressure is lost. The old advice for people who fly high is to stay away from beans, cabbage and cola before the flight.

@@ -20,5 +20,3 @@ But there he was, eating what we were eating.
 I have no note of what was said at the table, and I am sure I said very little. I had the [three sentences](/memory/2011-07-25-three-sentences/) that a soldier needs, and none of them is useful at a lunch table. What I wrote down that day was a single remark: I found him quite modest.
 
 It may not sound like much. A general can check a kitchen by sending someone to look at it, or by reading a report that says the food was evaluated as suitable. This one sat down and ate it, and for the length of one lunch the food was the same for everybody.
-
-I have sat through many speeches about leadership since then. I remember the tray better.

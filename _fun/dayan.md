@@ -17,6 +17,4 @@ I know that this will not be a popular choice. Most people remember him for the 
 
 There is a small moment in it that I wrote down in 2011. He imagines what he would do first: he would go up to her, kiss her just once, and sigh. I find those two lines harder to listen to than any big chorus about dying of love. A man who wants a great deal can be argued with. A man who wants so little leaves you with nothing to say.
 
-I also wrote a warning, and I repeat it here for safety. If you are already sad, do not play this song. Some sad songs sit down next to you and make things a little lighter. This one only makes you feel worse. The title tells you to hold on, and the melody shows you exactly what you are holding.
-
-On a good day it is simply beautiful. So keep it for a good day, if you can remember it then.
+I also wrote a warning, and I repeat it here for safety. If you are already sad, do not play this song. Some sad songs sit down next to you and make things a little lighter. This one only makes you feel worse. On a good day it is simply beautiful.

@@ -20,4 +20,4 @@ Around fifty of them had been modernized, with new screens, a new radar and new 
 
 A year later I had a chance to ask a few F-4 pilots whether they had ever met a UFO, because people on the internet were discussing one that had supposedly met an F-4. The news was disappointing. They had met crows that had been carried far too high by the wind and could not get down. Lower, they had met people with paragliders. The rest was clouds. One of them said he had once seen a train up there, but I did not count him as a reliable witness. In any case, they explained, a pilot does not believe his eyes. He believes the radar.
 
-The modernized ones were supposed to fly until about 2020. They were still flying after that. You should not be surprised when a truck keeps going.
+The modernized ones were supposed to fly until about 2020. They were still flying after that.

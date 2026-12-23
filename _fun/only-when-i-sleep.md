@@ -19,4 +19,4 @@ The brother is the best part of the joke, because he is real. The Corrs are thre
 
 The song comes from *Talk on Corners*, their second album, from 1997. It is a pop song with electric guitars, and then the violin and the whistle come in and remind you where these people grew up. I like this mixture very much. Many bands have put a folk instrument on top of a pop song like a decoration. Here it sounds as if the instruments had been in the house before the band.
 
-What makes the song work on me is how close the voice is. She does not sing it to a stadium. In the verses she nearly speaks, and with headphones there is no room left between the singer and the listener. Singers know this, of course. It is a technique, and there are microphones for it. I have known it for years too, and I still tell her to behave.
+What makes the song work on me is how close the voice is. She does not sing it to a stadium. In the verses she nearly speaks, and with headphones there is no room left between the singer and the listener. It is a technique, and there are microphones for it. I have known it for years too, and I still tell her to behave.

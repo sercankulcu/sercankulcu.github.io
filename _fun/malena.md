@@ -25,4 +25,4 @@ He does something in the end. When the husband comes back alive, with one arm mi
 
 The scene that hurts me most is a quiet one. A year later Malèna returns to the town on her husband's arm, plainly dressed and a little heavier. She goes to the market, and the same women who beat her say good morning. They have forgiven her for what they did.
 
-Ennio Morricone's music is beautiful all the way through, and it makes the film look gentler than it is. For a long time I remembered it as a story about first love in the sun. It is worth watching again when you are older, and counting how many people in it could have helped.
+Ennio Morricone's music is beautiful all the way through, and it makes the film look gentler than it is. For a long time I remembered it as a story about first love in the sun. It is worth watching again when you are older.
