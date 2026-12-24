@@ -22,6 +22,7 @@ Dosya yolu ve adlandırma kuralları `game/` ve `apps/` ile aynıdır (`game/REA
 |---|---|
 | `art-kit.js` | Bütün piksel sahneler: palet indirgeme, çizim tamponu, ışık ve renk geçişleri, oynatıcı kabuğu (`A.mount`) |
 | `art-car.js` | Cars dizisi: sayfadaki `CAR` çizimini açar; arabanın yerini, gölgesini ve yansımasını verir. Arabalar `tools/art_cars.py` ile çizilir (fotoğraf hatlarından); çizimi orada değiştirip betiği çalıştırın, `CAR` satırını elle düzeltmeyin |
+| `art-jet.js` | Aircraft dizisi (on uçak): sayfadaki `JET` çizimini açar, altındaki araziyi/denizi/bulutu perspektifle geçirir, alev ve dumanı çizer. Uçaklar `tools/art_jets.py` ile gerçek ölçülerinden kurulur; `JET` satırını elle düzeltmeyin. Harita kenarları birleşir, kamera 48 saniyede tam sayıda harita geçer (`move`); su dalgalarının katsayıları 0,25'in katı olmalı |
 | `retro-kit.js` | Eski bilgisayar dizisi (Machines): Disk Check, Installing, Printing, Copying, Dialling, Defragmenting |
 | `gl-player.js` | Bütün WebGL sahneleri: oynatıcı kabuğu (`mount`) |
 
@@ -45,7 +46,7 @@ Dosya yolu ve adlandırma kuralları `game/` ve `apps/` ile aynıdır (`game/REA
      üretir (yarı boyut, pikseller birebir aynı). Betik güncel dosyalara dokunmaz.
    - WebGL: `images/art/webgl/<ad>.webp` (kart ve sayfa başlığı) ve `<ad>.png` (paylaşım görseli, `og_image`).
 6. **Vitrine yerleştirme:**
-   - `/art/` altı başlıktan birine girer: Outside, Rooms, Machines, Still lifes, Cars, Underwater.
+   - `/art/` altı başlıktan birine girer: Outside, Rooms, Machines, Still lifes, Cars, Aircraft, Underwater.
      Grubun içinde sahne saatine göre (sahnedeki saat satırı, ör. `04:10`) şafaktan gece dörde sıralanır.
    - `/art/webgl/` tek liste, saate göre sıralıdır (06:10 → 02:15).
 7. **"Next" zinciri:** Her sahnenin altındaki "Next" bağlantısı vitrindeki sıradaki sahneye gider;

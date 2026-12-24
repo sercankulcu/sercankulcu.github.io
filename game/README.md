@@ -10,8 +10,8 @@ iki sayfası vardır: ilk hangi dilde yazıldıysa o dildeki **kaynak** ve öbü
 
 | Yer | İçerik | Elle düzenlenir mi? |
 |---|---|---|
-| `*.html` (bu klasör) | İngilizce yazılan 18 oyunun **kaynağı** ve Türkçe yazılan 15 oyunun İngilizce **kopyası** | Kaynaklar evet, kopyalar hayır |
-| `tr/*.html` | Türkçe yazılan 15 oyunun **kaynağı** ve İngilizce yazılan 18 oyunun Türkçe **kopyası** | Kaynaklar evet, kopyalar hayır |
+| `*.html` (bu klasör) | İngilizce yazılan 19 oyunun **kaynağı** ve Türkçe yazılan 15 oyunun İngilizce **kopyası** | Kaynaklar evet, kopyalar hayır |
+| `tr/*.html` | Türkçe yazılan 15 oyunun **kaynağı** ve İngilizce yazılan 19 oyunun Türkçe **kopyası** | Kaynaklar evet, kopyalar hayır |
 | `assets/<sayfa>/` | Bir oyunun resim, ses ve veri dosyaları; klasör adı oyunun İngilizce sayfasının dosya adıyla aynı | Evet |
 | `assets/words/` | Birden çok oyunun paylaştığı kelime listeleri | Evet |
 
@@ -72,7 +72,7 @@ Aralık 2026'da İngilizce sayfalar bu klasöre, Türkçe sayfalar `tr/` altına
 
 | Klasör | Kullanan oyun |
 |---|---|
-| `car-race/` | Araba Yarışı: sayfa `-thumb` dosyalarını kullanır, büyük dosyalar orijinallerdir |
+| `car-race/` | Artık hiçbir oyun kullanmıyor: Araba Yarışı arabaları ve engelleri sayfada kodla çizer (`PICTURES`); buradakiler eski resimlerin orijinalleridir |
 | `fast-reflex/` | Fast Reflex: hayvan resimleri (`/game/assets/fast-reflex/${ad}.webp`) |
 | `coin-flip/` | Coin Flip: `coin-yazi.svg`, `coin-tura.svg`; eski fotoğraflar orijinal olarak saklanır |
 | `hangman/` | Adam Asmaca (`tr/adam-asmaca.html`): kelime listesi (çizim sayfadaki SVG) |

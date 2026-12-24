@@ -79,6 +79,8 @@ APPS = {
 }
 
 GAMES = {
+    '/game/hazelnut-clash/': ('findik-kapismasi', 'Fındık Kapışması · Üçe Üç Arena Oyunu',
+        "Tarayıcıda ücretsiz üçe üç arena oyunu: sincap, kirpi, ayı ya da tilkiyi seçin, takımla 10 fındık toplayıp 15 saniye elinizde tutun."),
     '/game/car-race/': ('araba-yarisi', 'Araba Yarışı · Üç Şeritli Trafikten Kaçma Oyunu',
         "Şerit değiştirerek trafikten kaçın; kıl payı geçişlerle kombo yapıp puanınızı katlayın, hız arttıkça rekorunuzu kırın. Klavye ya da dokunmatik."),
     '/game/retro-car-race/': ('retro-araba-yarisi', 'Retro Araba Yarışı · 8 Bit Piksel Yarış Oyunu',

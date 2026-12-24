@@ -17,7 +17,7 @@ Within each group the scenes run through one day, from first light to four in th
 There is also a separate set of [WebGL studies](/art/webgl/) made with three.js, where those rules are set aside.
 
 
-<nav class="collection-years" aria-label="Groups"><a href="#outside">Outside</a> · <a href="#rooms">Rooms</a> · <a href="#machines">Machines</a> · <a href="#still-lifes">Still lifes</a> · <a href="#cars">Cars</a> · <a href="#underwater">Underwater</a></nav>
+<nav class="collection-years" aria-label="Groups"><a href="#outside">Outside</a> · <a href="#rooms">Rooms</a> · <a href="#machines">Machines</a> · <a href="#still-lifes">Still lifes</a> · <a href="#cars">Cars</a> · <a href="#aircraft">Aircraft</a> · <a href="#underwater">Underwater</a></nav>
 
 <h2 class="collection-year" id="outside">Outside <span class="collection-year__count">12</span></h2>
 
@@ -249,6 +249,72 @@ There is also a separate set of [WebGL studies](/art/webgl/) made with three.js,
     <img src="/images/art/toyota-corolla-cross.webp" alt="A blue-grey Toyota Corolla Cross with a black roof parked nose out in an empty underground car park under rows of fluorescent tubes, with a green exit sign and a puddle under a dripping pipe, drawn in pixels" loading="lazy" width="960" height="540">
     <span class="art-title">Corolla Cross, 2:40 AM</span>
     <span class="art-meta">A blue-grey Corolla Cross reversed into bay 147 on level B2: one tube over the car keeps flickering, a green exit sign glows by the stair door, and a red sprinkler pipe drips into a puddle full of tube reflections · 47 colours · 48 s loop</span>
+  </a>
+
+</div>
+
+<h2 class="collection-year" id="aircraft">Aircraft <span class="collection-year__count">10</span></h2>
+
+<div class="art-grid">
+
+  <a class="art-card" href="/art/f-16-fighting-falcon/">
+    <img src="/images/art/f-16-fighting-falcon.webp" alt="An F-16 Fighting Falcon in two greys with a small Turkish flag on the tail, flying low over green hills and small bays of the Black Sea in early light, with haze over the water, drawn in pixels" loading="lazy" width="960" height="540">
+    <span class="art-title">F-16, 6:40 AM</span>
+    <span class="art-meta">An F-16 in two greys with the Turkish flag on its tail, low over green hills and small bays of the Black Sea while the haze is still on the water · 56 colours · 48 s loop</span>
+  </a>
+
+  <a class="art-card" href="/art/f-4-phantom/">
+    <img src="/images/art/f-4-phantom.webp" alt="An F-4 Phantom in green and tan camouflage with a small Turkish flag on the tail, trailing dark smoke over a patchwork of wheat fields and a pale salt lake in Central Anatolia, drawn in pixels" loading="lazy" width="960" height="540">
+    <span class="art-title">Phantom, 8:15 AM</span>
+    <span class="art-meta">A camouflaged Phantom with the Turkish flag on its tail trails dark smoke over the wheat fields of Central Anatolia and a pale salt lake · 58 colours · 48 s loop</span>
+  </a>
+
+  <a class="art-card" href="/art/f-18-hornet/">
+    <img src="/images/art/f-18-hornet.webp" alt="A two-tone grey F/A-18 Hornet flying over a steel-coloured ocean flecked with white, broken rain clouds passing beneath it and thin rain across the picture, drawn in pixels" loading="lazy" width="960" height="540">
+    <span class="art-title">Hornet, 10:20 AM</span>
+    <span class="art-meta">A grey Hornet between two showers over the open ocean: whitecaps, low cloud sliding underneath, thin rain across the lens · 48 colours · 48 s loop</span>
+  </a>
+
+  <a class="art-card" href="/art/f-5-freedom-fighter/">
+    <img src="/images/art/f-5-freedom-fighter.webp" alt="An F-5 painted red and white like the jets of the Turkish Stars, with a small Turkish flag on the tail, trailing white smoke over turquoise bays, pale rock and pine woods on the Mediterranean, drawn in pixels" loading="lazy" width="960" height="540">
+    <span class="art-title">F-5, 11 AM</span>
+    <span class="art-meta">An F-5 in the red and white of the Turkish Stars draws white smoke along turquoise bays, pale rock and pine woods · 58 colours · 48 s loop</span>
+  </a>
+
+  <a class="art-card" href="/art/f-15-eagle/">
+    <img src="/images/art/f-15-eagle.webp" alt="A blue-grey F-15 Eagle high above a bright sea of billowing cloud under a deep blue midday sky, blue shadows lying in the folds of the cloud, drawn in pixels" loading="lazy" width="960" height="540">
+    <span class="art-title">Eagle, 1 PM</span>
+    <span class="art-meta">An Eagle above the weather at midday: a floor of white cloud with blue shadows in its folds and, here and there, a hole down to the sea · 50 colours · 48 s loop</span>
+  </a>
+
+  <a class="art-card" href="/art/f-35-lightning/">
+    <img src="/images/art/f-35-lightning.webp" alt="A dark grey F-35 Lightning II with a gold-tinted canopy flying along a fjord between steep walls of spruce and rock with snow on the tops, drawn in pixels" loading="lazy" width="960" height="540">
+    <span class="art-title">Lightning, 3:30 PM</span>
+    <span class="art-meta">A dark grey Lightning II follows a fjord between spruce woods and the first snow, the sun already low · 56 colours · 48 s loop</span>
+  </a>
+
+  <a class="art-card" href="/art/f-104-starfighter/">
+    <img src="/images/art/f-104-starfighter.webp" alt="A bare-metal F-104 Starfighter with a dark nose, fuel tanks on the tips of its short white wings and a small Turkish flag on the tail, flying over the snow-capped ridges of the Taurus Mountains in late light, drawn in pixels" loading="lazy" width="960" height="540">
+    <span class="art-title">Starfighter, 5 PM</span>
+    <span class="art-meta">A bare-metal Starfighter with the Turkish flag on its tail and tanks on the tips of its short wings, over the snow-capped ridges of the Taurus · 56 colours · 48 s loop</span>
+  </a>
+
+  <a class="art-card" href="/art/f-14-tomcat/">
+    <img src="/images/art/f-14-tomcat.webp" alt="A pale grey F-14 Tomcat with black tail fins and half-swept wings above a dark sea at sunset, the sun touching the horizon and laying a path of orange light across the water, drawn in pixels" loading="lazy" width="960" height="540">
+    <span class="art-title">Tomcat, 7:45 PM</span>
+    <span class="art-meta">A Tomcat with black tails and half-swept wings runs along the sunset, a road of orange light lying across the water beside it · 56 colours · 48 s loop</span>
+  </a>
+
+  <a class="art-card" href="/art/f-22-raptor/">
+    <img src="/images/art/f-22-raptor.webp" alt="A grey F-22 Raptor with a gold-tinted canopy over snowy mountains turned blue and violet after sunset, the first stars out and a few lit windows in the valleys, drawn in pixels" loading="lazy" width="960" height="540">
+    <span class="art-title">Raptor, 8:50 PM</span>
+    <span class="art-meta">A Raptor over mountains that have gone violet: the first stars out, a few lit windows at the bottom of the valleys · 59 colours · 48 s loop</span>
+  </a>
+
+  <a class="art-card" href="/art/f-117-nighthawk/">
+    <img src="/images/art/f-117-nighthawk.webp" alt="A black, many-sided F-117 Nighthawk crossing a city at night, rows of orange street lamps and dark parks beneath it, a small moon and stars above, drawn in pixels" loading="lazy" width="960" height="540">
+    <span class="art-title">Nighthawk, 2 AM</span>
+    <span class="art-meta">A Nighthawk with its lights off crosses a sleeping city: street lamps in rows, dark parks, a small cold moon · 50 colours · 48 s loop</span>
   </a>
 
 </div>
