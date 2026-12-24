@@ -1,11 +1,11 @@
 ---
 layout: without-sidebar
 title: "Turbines on the Ridge"
-description: "A ridge above the Black Sea at sunset, drawn pixel by pixel in the browser: wind turbines in the last light, and one that has stopped for good."
+description: "A ridge above the Black Sea at sunset, drawn pixel by pixel in the browser: wind turbines in the last light, wind in the grass, and one rotor that has stopped."
 permalink: /art/turbines-on-the-ridge/
 header:
   image: art/turbines-on-the-ridge.png
-excerpt: "A high ridge at sunset, drawn pixel by pixel in the browser: wind turbines turn in the last light, their red lights blink together, blade shadows sweep the grass, and the nearest one stands still with a service van waiting below. Loops every 48 seconds."
+excerpt: "A high ridge at sunset, drawn pixel by pixel in the browser: turbines turn in the last light, wind and blade shadows run over the grass, a kestrel hangs in the air, a cloud crosses the sun, and a technician walks to his van below the one rotor that stands still. Loops every 48 seconds."
 ---
 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,8..60,300;0,8..60,400;1,8..60,300&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -201,15 +201,15 @@ excerpt: "A high ridge at sunset, drawn pixel by pixel in the browser: wind turb
   </div>
 
   <div role="button" class="turbines-screen" id="tur-screen" tabindex="0" aria-label="Play or pause the scene">
-    <canvas id="tur-stage" width="1280" height="720" aria-label="A grassy ridge at sunset: wind turbines on three ridges turn against an orange and violet sky with red lights blinking on top, the shadows of a near rotor sweep across the grass, and the largest turbine in front stands still with a service van parked below it and light in its open door"></canvas>
+    <canvas id="tur-stage" width="1280" height="720" aria-label="A grassy ridge at sunset: wind turbines on three ridges turn against an orange and violet sky, gusts and the shadow of a near rotor sweep across the grass, mist lies in the valley and red lights blink together. The largest turbine in front stands still, with light in its open door, a technician and a white service van beside it"></canvas>
   </div>
 
   <div class="turbines-bar">
     <button class="tur-key" id="tur-play" type="button" aria-label="Pause" title="Pause (Space)">
       <svg viewBox="0 0 16 16" aria-hidden="true"><path id="tur-ico-play" d="M4 2h3v12H4zM9 2h3v12H9z"></path></svg>
     </button>
-    <input type="range" id="tur-scrub" min="0" max="1439" step="1" value="288" aria-label="Time">
-    <span class="turbines-clock" id="tur-clock">00:00 / 00:48</span>
+    <input type="range" id="tur-scrub" min="0" max="1439" step="1" value="54" aria-label="Time">
+    <span class="turbines-clock" id="tur-clock">00:01 / 00:48</span>
     <button class="tur-key" id="tur-sound" type="button" aria-label="Sound on" title="Sound on (M)">
       <svg viewBox="0 0 16 16" aria-hidden="true"><path id="tur-ico-sound" d="M3 6h2.5L9 3v10L5.5 10H3zM11.2 5.1l1-1c2.4 2 2.4 5.8 0 7.8l-1-1c1.7-1.5 1.7-4.3 0-5.8z"></path></svg>
     </button>
@@ -230,7 +230,7 @@ excerpt: "A high ridge at sunset, drawn pixel by pixel in the browser: wind turb
   "use strict";
 
   var A = ArtKit;
-  var ramp = A.ramp, hash = A.hash, frac = A.frac, hex = A.hex;
+  var ramp = A.ramp, frac = A.frac, hex = A.hex;
 
   var W = 320, H = 180, TAU = Math.PI * 2;
   var DURATION = 48, FPS = 30;
@@ -247,7 +247,12 @@ excerpt: "A high ridge at sunset, drawn pixel by pixel in the browser: wind turb
     ramp("#6a6a7a", "#d8d4dc", 4),
     ramp("#5c0808", "#ff4a3a", 3),
     ramp("#2a2a32", "#8a8a96", 3),
-    ramp("#c89040", "#ffd890", 2)
+    ramp("#c89040", "#ffd890", 2),
+    ramp("#8a4a62", "#c87078", 3),
+    ramp("#5c3a5c", "#8a5a7a", 2),
+    ramp("#a08850", "#f4c488", 3),
+    ramp("#1a2028", "#46543c", 3),
+    ramp("#e0642c", "#ff9a50", 2)
   );
   var LUT = A.lut(PALETTE);
 
@@ -257,6 +262,10 @@ excerpt: "A high ridge at sunset, drawn pixel by pixel in the browser: wind turb
   var PRINT = { vig: 0.22, grain: 0.05, grainOff: 0.4, dither: 0.6 };
   var BLOOM = { threshold: 170, strength: 0.8, radius: 5, tint: [1.08, 0.95, 0.85] };
 
+  function win(a, b, c, d, v) { return sstep(a, b, v) * (1 - sstep(c, d, v)); }
+  function lerp(a, b, k) { return a + (b - a) * k; }
+  function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+  function sstep(a, b, v) { var x = clamp((v - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); }
   function mix(a, b, k) { return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k]; }
   function blend(x, y, c, a) {
     if (x < 0 || y < 0 || x >= W || y >= H || a <= 0) return;
@@ -269,248 +278,453 @@ excerpt: "A high ridge at sunset, drawn pixel by pixel in the browser: wind turb
     var i = (y * W + x) * 3;
     F[i] += c[0] * k; F[i + 1] += c[1] * k; F[i + 2] += c[2] * k;
   }
-
-  /* convex polygon with 4x4 supersampled coverage */
-  var SS = [0.125, 0.375, 0.625, 0.875];
+  /* convex polygon: four sub-lines a row, the width of each covered exactly */
+  var XA = new Float64Array(4), XB = new Float64Array(4);
   function poly(pts, c, alpha) {
-    var n = pts.length, minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9, i;
-    for (i = 0; i < n; i++) { minX = Math.min(minX, pts[i][0]); maxX = Math.max(maxX, pts[i][0]); minY = Math.min(minY, pts[i][1]); maxY = Math.max(maxY, pts[i][1]); }
-    var x0 = Math.max(0, Math.floor(minX)), x1 = Math.min(W - 1, Math.ceil(maxX)), y0 = Math.max(0, Math.floor(minY)), y1 = Math.min(H - 1, Math.ceil(maxY));
-    var area = 0;
-    for (i = 0; i < n; i++) { var p = pts[i], q = pts[(i + 1) % n]; area += p[0] * q[1] - q[0] * p[1]; }
-    var sgn = area > 0 ? 1 : -1;
-    for (var y = y0; y <= y1; y++) for (var x = x0; x <= x1; x++) {
-      var cov = 0;
-      for (var sy = 0; sy < 4; sy++) for (var sx = 0; sx < 4; sx++) {
-        var X = x + SS[sx], Y = y + SS[sy], inside = true;
+    var n = pts.length, minY = 1e9, maxY = -1e9, i, s;
+    if (alpha === undefined) alpha = 1;
+    for (i = 0; i < n; i++) { if (pts[i][1] < minY) minY = pts[i][1]; if (pts[i][1] > maxY) maxY = pts[i][1]; }
+    for (var y = Math.max(0, Math.floor(minY)); y <= Math.min(H - 1, Math.floor(maxY)); y++) {
+      var lo = 1e9, hi = -1e9;
+      for (s = 0; s < 4; s++) {
+        var Y = y + 0.125 + s * 0.25, a = 1e9, b = -1e9;
         for (i = 0; i < n; i++) {
-          var a = pts[i], b = pts[(i + 1) % n];
-          if (((b[0] - a[0]) * (Y - a[1]) - (b[1] - a[1]) * (X - a[0])) * sgn < 0) { inside = false; break; }
+          var p = pts[i], q = pts[i + 1 === n ? 0 : i + 1];
+          if ((p[1] <= Y) === (q[1] <= Y)) continue;
+          var X = p[0] + (q[0] - p[0]) * (Y - p[1]) / (q[1] - p[1]);
+          if (X < a) a = X; if (X > b) b = X;
         }
-        if (inside) cov++;
+        XA[s] = a; XB[s] = b;
+        if (a < lo) lo = a; if (b > hi) hi = b;
       }
-      if (cov) blend(x, y, c, cov / 16 * (alpha === undefined ? 1 : alpha));
+      for (var x = Math.max(0, Math.floor(lo)), x1 = Math.min(W - 1, Math.floor(hi)); x <= x1; x++) {
+        var cov = 0;
+        for (s = 0; s < 4; s++) { var l = XA[s] > x ? XA[s] : x, r = XB[s] < x + 1 ? XB[s] : x + 1; if (r > l) cov += r - l; }
+        if (cov > 0) blend(x, y, c, cov * 0.25 * alpha);
+      }
     }
   }
   function disc(cx, cy, r, c, alpha) {
     for (var y = Math.floor(cy - r - 1); y <= Math.ceil(cy + r + 1); y++) for (var x = Math.floor(cx - r - 1); x <= Math.ceil(cx + r + 1); x++) {
       var d = Math.sqrt((x + 0.5 - cx) * (x + 0.5 - cx) + (y + 0.5 - cy) * (y + 0.5 - cy));
-      blend(x, y, c, Math.max(0, Math.min(1, r + 0.5 - d)) * (alpha === undefined ? 1 : alpha));
+      blend(x, y, c, clamp(r + 0.5 - d, 0, 1) * (alpha === undefined ? 1 : alpha));
     }
   }
+  var PERM = new Float32Array(4096);
+  (function () { var sd = 7654321; for (var i = 0; i < 4096; i++) { sd = (Math.imul(sd, 1103515245) + 12345) | 0; PERM[i] = ((sd >>> 8) & 65535) / 65536; } })();
+  function h2(a, b, salt) { return PERM[(Math.imul(a | 0, 73856093) ^ Math.imul(b | 0, 19349663) ^ Math.imul((salt || 0) | 0, 83492791)) & 4095]; }
+  function vn(x, y) {
+    var ix = Math.floor(x), iy = Math.floor(y), fx = x - ix, fy = y - iy;
+    fx = fx * fx * (3 - 2 * fx); fy = fy * fy * (3 - 2 * fy);
+    return (h2(ix, iy) * (1 - fx) + h2(ix + 1, iy) * fx) * (1 - fy) + (h2(ix, iy + 1) * (1 - fx) + h2(ix + 1, iy + 1) * fx) * fy;
+  }
+  function fbm(x, y) { return vn(x, y) * 0.55 + vn(x * 2.1 + 5, y * 2.1) * 0.3 + vn(x * 4.3, y * 4.3 + 9) * 0.15; }
 
-  /* ---------- the land, drawn once: sky gradient, sun, three ridges, the near slope ---------- */
-  var SUN = [74, 108];
-  var BASE = new Float32Array(W * H * 3);
+  /* ---------- noise that closes on itself: n columns wide, so that anything drifting by n comes back exactly ---------- */
+  function tile(n, hh, cx, cy, oct, seed) {
+    var T = new Float32Array(n * hh), amp = 1, sum = 0;
+    for (var o = 0; o < oct; o++) {
+      var p = Math.round(n / cx);
+      for (var y = 0; y < hh; y++) for (var x = 0; x < n; x++) {
+        var fx = x / cx, fy = y / cy, ix = Math.floor(fx), iy = Math.floor(fy), u = fx - ix, v = fy - iy;
+        u = u * u * (3 - 2 * u); v = v * v * (3 - 2 * v);
+        var a = h2(ix % p, iy, seed + o), b = h2((ix + 1) % p, iy, seed + o), c = h2(ix % p, iy + 1, seed + o), d = h2((ix + 1) % p, iy + 1, seed + o);
+        T[y * n + x] += amp * ((a * (1 - u) + b * u) * (1 - v) + (c * (1 - u) + d * u) * v);
+      }
+      sum += amp; amp *= 0.5; cx /= 2; cy /= 2;
+    }
+    for (var i = 0; i < T.length; i++) T[i] /= sum;
+    return T;
+  }
+  var SIN = new Float32Array(1024);
+  (function () { for (var i = 0; i < 1024; i++) SIN[i] = Math.sin(i / 1024 * TAU); })();
+  function fsin(turns) { return SIN[(turns * 1024) & 1023]; }
+
+  /* ---------- the light: a long bank of cloud passes over the sun in the middle of the film ---------- */
+  var SUN = [74, 108], BTEX = tile(320, 32, 40, 4, 4, 5);
+  function bankX(t) { return SUN[0] + W * (t / DURATION - 0.5); }
+  /* how thick the bank is at a place: long, flat, torn into streaks at its ends and along its top */
+  function bankAt(x, y, bx) {
+    var u = Math.floor(x - bx); u -= W * Math.floor(u / W + 0.5);
+    var ax = (u + 4) / 118, ay = (y - 103) / (y < 103 ? 13.5 : 11), e = 1 - ax * ax - ay * ay; if (e < -0.6) return 0;
+    var n = BTEX[((y | 0) & 31) * 320 + ((u % W) + W) % W];
+    return clamp((e * 0.85 + (n - 0.5) * 2.3 - 0.10) * 3.2, 0, 1);
+  }
+  function coverAt(t) { var bx = bankX(t), s = 0, x, y; for (y = 100; y < 110; y += 3) for (x = -6; x <= 6; x += 3) s += bankAt(SUN[0] + x, y, bx); return sstep(0.08, 0.92, s / 20); }
+  /* sun: how much direct light reaches the hill; dusk: how far the colours have deepened */
+  var COVER = new Float32Array(FRAMES), DUSK = new Float32Array(FRAMES);
+  (function () {
+    var i, j;
+    for (i = 0; i < FRAMES; i++) COVER[i] = coverAt(i / FPS);
+    for (i = 0; i < FRAMES; i++) { var s = 0; for (j = -45; j <= 45; j += 3) s += COVER[(i + j + FRAMES) % FRAMES]; DUSK[i] = 0.30 * (0.5 - 0.5 * Math.cos(TAU * i / FRAMES)) + 0.70 * s / 31; }
+  })();
+
+  /* ---------- the land, worked out once: sky by day's end and in the deeper light, two far ridges, the near slope ---------- */
   function ridgeY(x, base, a1, f1, a2, f2, ph) { return base + Math.sin(x * f1 + ph) * a1 + Math.sin(x * f2 + ph * 2.3) * a2; }
   var FAR = function (x) { return ridgeY(x, 108, 5, 0.021, 2.5, 0.07, 1.1); };
   var MID = function (x) { return ridgeY(x, 124, 7, 0.016, 2.5, 0.055, 2.7); };
   var NEAR = function (x) { return 148 - (x - 160) * 0.16 + Math.sin(x * 0.03) * 3 + Math.sin(x * 0.11) * 1.2; };
+  var N3 = W * H * 3, SKYA = new Float32Array(N3), SKYB = new Float32Array(N3), LANDA = new Float32Array(N3), LANDB = new Float32Array(N3), GLOW = new Float32Array(W * H), RAYS = new Float32Array(W * H), WARM = new Float32Array(W * H);
+  var FARY = new Int16Array(W), MIDY = new Int16Array(W), NEARY = new Int16Array(W);
+  function put3(T, x, y, c) { var i = (y * W + x) * 3; T[i] = c[0]; T[i + 1] = c[1]; T[i + 2] = c[2]; }
+  function grad(stops, k) { for (var i = 1; i < stops.length; i++) if (k <= stops[i][0]) return mix(stops[i - 1][1], stops[i][1], (k - stops[i - 1][0]) / (stops[i][0] - stops[i - 1][0])); return stops[stops.length - 1][1]; }
   (function () {
-    var x, y;
-    for (y = 0; y < H; y++) {
-      var k = y / 120, c;
-      if (k < 0.5) c = mix(hex("#262a58"), hex("#7a5a88"), k / 0.5);
-      else if (k < 0.85) c = mix(hex("#7a5a88"), hex("#e0846a"), (k - 0.5) / 0.35);
-      else c = mix(hex("#e0846a"), hex("#ffc27a"), Math.min(1, (k - 0.85) / 0.15));
-      for (x = 0; x < W; x++) { var i = (y * W + x) * 3; F[i] = c[0]; F[i + 1] = c[1]; F[i + 2] = c[2]; }
-    }
+    var x, y, sa = [[0, hex("#262a58")], [0.5, hex("#7a5a88")], [0.85, hex("#e0846a")], [1, hex("#ffc27a")]], sb = [[0, hex("#181a40")], [0.42, hex("#463a72")], [0.72, hex("#8a4a74")], [0.9, hex("#d0645a")], [1, hex("#f0986a")]];
     for (y = 0; y < H; y++) for (x = 0; x < W; x++) {
-      var dx = (x - SUN[0]) / 120, dy = (y - SUN[1]) / 60, g = Math.max(0, 1 - Math.sqrt(dx * dx + dy * dy));
-      addc(x, y, [90, 52, 18], g * g);
-    }
-    disc(SUN[0], SUN[1], 9, hex("#fff0c8"));
-    for (x = 0; x < W; x++) {
-      var fy = FAR(x);
-      for (y = Math.floor(fy); y < H; y++) blend(x, y, mix(hex("#8a5a7a"), hex("#6a4a6c"), Math.min(1, (y - fy) / 30)), y === Math.floor(fy) ? frac(fy) < 0.5 ? 1 : 0.6 : 1);
-    }
-    for (x = 0; x < W; x++) for (y = Math.floor(FAR(x)) + 3; y < 150; y++) {
-      var hz = Math.min(1, (y - FAR(x) - 3) / 22);
-      blend(x, y, mix(hex("#d89a8c"), hex("#f0b498"), Math.max(0, 1 - Math.abs(x - SUN[0]) / 140)), hz * hz * 0.75);
+      var ax = Math.abs(x - SUN[0]) / 320, k = clamp(y / 120 - ax * ax * 0.10, 0, 1), dx = (x + 0.5 - SUN[0]) / 120, dy = (y + 0.5 - SUN[1]) / 60, r = Math.sqrt(dx * dx + dy * dy), g = Math.max(0, 1 - r), i = y * W + x;
+      put3(SKYA, x, y, grad(sa, k)); put3(SKYB, x, y, grad(sb, k)); GLOW[i] = g * g; WARM[i] = Math.max(0, 1 - Math.abs(x - SUN[0]) / 170);
+      /* beams that open upward from the hidden sun */
+      var an = Math.atan2(SUN[1] + 4 - y, x - SUN[0]), b = Math.max(0, vn(an * 7.3 + 3, 2) - 0.42) * 2.2;
+      RAYS[i] = y < SUN[1] ? Math.min(1, b) * sstep(0.18, 0.5, r) * Math.pow(Math.max(0, 1 - r / 1.9), 1.5) : 0;
     }
     for (x = 0; x < W; x++) {
-      var my = MID(x), tree = hash(Math.floor(x / 2) * 1.37) < 0.55 ? 1 + Math.floor(hash(x * 0.71) * 2.2) : 0;
-      if (tree) for (y = Math.floor(my) - tree; y < Math.floor(my); y++) blend(x, y, hex("#4a3a58"), 0.85);
-      for (y = Math.floor(my); y < H; y++) blend(x, y, mix(hex("#4a3a58"), hex("#2e2638"), Math.min(1, (y - my) / 30)), 1);
-      for (y = Math.floor(my) - tree; y < Math.floor(my) + 3; y++) addc(x, y, [40, 22, 28], 0.35 * (1 - Math.abs(x - SUN[0]) / 320));
-      if (Math.abs(x - SUN[0]) < 60) addc(x, Math.floor(my), [80, 40, 20], Math.max(0, 1 - Math.abs(x - SUN[0]) / 60) * 0.8);
-    }
-    for (x = 0; x < W; x++) for (y = Math.floor(MID(x)) + 4; y < 168; y++) {
-      var hm = Math.min(1, (y - MID(x) - 4) / 26) * (0.75 + 0.25 * Math.sin(x * 0.045 + 1.2));
-      blend(x, y, mix(hex("#a87a8c"), hex("#d09a90"), Math.max(0, 1 - Math.abs(x - SUN[0]) / 120)), hm * hm * 0.6);
-    }
-    for (x = 0; x < W; x++) {
-      var ny = NEAR(x);
-      for (y = Math.floor(ny); y < H; y++) {
-        var tt = Math.min(1, (y - ny) / 34);
-        var c2 = mix(hex("#3e4a2a"), hex("#151a10"), tt);
-        var n = (hash(x * 3.1 + y * 7.7) - 0.5) * 6;
-        blend(x, y, [c2[0] + n, c2[1] + n, c2[2] + n * 0.5], 1);
+      var fy = FAR(x), my = MID(x), tree = 0.6 + 2.6 * Math.pow(h2(x >> 1, 3, 9), 1.5) + 0.8 * h2(x, 4, 9), ny = NEAR(x), near = Math.max(0, 1 - Math.abs(x - SUN[0]) / 150);
+      FARY[x] = Math.round(fy); MIDY[x] = Math.round(my - tree); NEARY[x] = Math.round(ny);
+      for (y = FARY[x]; y < H; y++) {
+        var a, c, hz;
+        if (y < MIDY[x]) {
+          /* spurs running down from the crest, softened by the evening haze */
+          var sp = vn(x * 0.085 - (y - fy) * 0.10, 7) - vn((x - 3) * 0.085 - (y - fy) * 0.10, 7);
+          a = mix(hex("#8a5a7a"), hex("#6a4a6c"), clamp((y - fy) / 26 - sp * 2.4, 0, 1)); hz = clamp((y - fy - 1) / 22, 0, 1);
+          a = mix(a, mix(hex("#c88894"), hex("#f0b498"), near), hz * hz * 0.75); if (y === FARY[x]) a = mix(a, hex("#ffc896"), 0.15 + 0.5 * near);
+          c = mix(mix(hex("#54406a"), hex("#40345c"), clamp((y - fy) / 26 - sp * 2, 0, 1)), hex("#8a5a7a"), hz * hz * (0.35 + 0.25 * near));
+        } else {
+          /* woods: rows of round tops, each with a lit shoulder towards the sun */
+          var w = clamp((y - my) / 30, 0, 1), row = Math.floor((y + (x % 3)) / 3), n = h2(x >> 1, row, 21), sh = (h2((x + 1) >> 1, row, 21) - n) * 0.5;
+          a = mix(hex("#4a3a58"), hex("#2e2638"), w); a = mix(a, hex(n > 0.6 ? "#5a4668" : "#282032"), 0.30 * (1 - w * 0.5) + sh * 0.3); c = mix(a, hex("#201c34"), 0.45);
+          if (y - MIDY[x] < 2) a = mix(a, hex("#d0786a"), (0.25 + 0.6 * near * near) * (y === MIDY[x] ? 1 : 0.4));
+        }
+        put3(LANDA, x, y, a); put3(LANDB, x, y, c);
       }
-      blend(x, Math.floor(ny), hex("#a0a860"), 0.55);
     }
-    for (var k2 = 0; k2 < 9; k2++) {
-      var fx = 14 + k2 * 34, fyy = NEAR(fx);
-      poly([[fx, fyy - 9], [fx + 1.2, fyy - 9], [fx + 1.2, fyy + 1], [fx, fyy + 1]], hex("#1a1610"));
-    }
-    for (x = 0; x < W; x++) { var wy = NEAR(x) - 6.5 + Math.sin(x * 0.18) * 0.6; blend(x, Math.round(wy), hex("#5a5040"), 0.5); }
-    BASE.set(F);
   })();
 
-  /* ---------- turbines: tower, nacelle, three blades seen at a yaw ---------- */
-  /* rev: whole turns in 48 s, so the loop closes; spin < 0 for the one that does not turn */
+  /* ---------- the sky as it moves: broken high cloud lit from below, the sun, the bank ---------- */
+  var CH = 96, CD1 = new Float32Array(W * CH), CL1 = new Float32Array(W * CH), CD2 = new Float32Array(W * CH), CL2 = new Float32Array(W * CH);
+  (function () {
+    function build(D, L, seed, cx, cy, lo, hi, env) {
+      var T = tile(W, CH + 8, cx, cy, 4, seed), x, y;
+      function at(x, y) { return sstep(lo, hi, T[y * W + x]) * env(y); }
+      for (y = 0; y < CH; y++) for (x = 0; x < W; x++) { var d = at(x, y); D[y * W + x] = d; L[y * W + x] = clamp((d - at(x, y + 3)) * 1.9 + 0.12, 0, 1); }
+    }
+    build(CD1, CL1, 31, 80, 10, 0.50, 0.74, function (y) { return 0.85 * win(-4, 6, 34, 52, y); });
+    build(CD2, CL2, 47, 80, 5, 0.52, 0.72, function (y) { return 0.75 * win(30, 48, 74, 92, y); });
+  })();
+  var CDK_A = hex("#6e5486"), CDK_B = hex("#33305c"), CLT_A = hex("#ec9488"), CLT_B = hex("#a4587c"), CLN_A = hex("#ffbe88"), CLN_B = hex("#f07a5c");
+  function sky(u, t, fr) {
+    var d = DUSK[fr], cv = COVER[fr], g = 1 - 0.55 * cv, i, o, x, y, n = 126 * W;
+    var ry = 0.9 * cv;
+    for (i = 0, o = 0; i < n; i++, o += 3) {
+      var gl = GLOW[i] * g, r = RAYS[i] * ry;
+      F[o] = SKYA[o] + (SKYB[o] - SKYA[o]) * d + gl * 90 + r * 46; F[o + 1] = SKYA[o + 1] + (SKYB[o + 1] - SKYA[o + 1]) * d + gl * 52 + r * 26; F[o + 2] = SKYA[o + 2] + (SKYB[o + 2] - SKYA[o + 2]) * d + gl * 18 + r * 10;
+    }
+    var dk = mix(CDK_A, CDK_B, d), lt = mix(CLT_A, CLT_B, d), ln = mix(CLN_A, CLN_B, d);
+    for (var l = 0; l < 2; l++) {
+      var D = l ? CD2 : CD1, L = l ? CL2 : CL1, s = frac(u) * W, si = Math.floor(s), f = s - si;
+      if (l) { s = frac(u + 0.31) * W; si = Math.floor(s); f = s - si; }
+      for (y = l ? 30 : 0; y < (l ? 92 : 52); y++) for (x = 0; x < W; x++) {
+        var a0 = x - si; if (a0 < 0) a0 += W; var b0 = a0 === 0 ? W - 1 : a0 - 1; a0 += y * W; b0 += y * W;
+        var a = D[a0] * (1 - f) + D[b0] * f; if (a < 0.02) continue;
+        var li = L[a0] * (1 - f) + L[b0] * f, w = WARM[y * W + x]; w *= w * clamp(y / 62, 0, 1); o = (y * W + x) * 3;
+        var c0 = lt[0] + (ln[0] - lt[0]) * w, c1 = lt[1] + (ln[1] - lt[1]) * w, c2 = lt[2] + (ln[2] - lt[2]) * w;
+        F[o] += (dk[0] + (c0 - dk[0]) * li - F[o]) * a; F[o + 1] += (dk[1] + (c1 - dk[1]) * li - F[o + 1]) * a; F[o + 2] += (dk[2] + (c2 - dk[2]) * li - F[o + 2]) * a;
+      }
+    }
+    /* the sun, a little flattened by the air, yellower at the top than at the foot */
+    for (y = 97; y < 116; y++) for (x = 63; x < 86; x++) {
+      var ex = (x + 0.5 - SUN[0]) / 9.4, ey = (y + 0.5 - SUN[1]) / 9, e = Math.sqrt(ex * ex + ey * ey);
+      blend(x, y, mix(hex("#fff4d4"), hex("#ffd08a"), clamp(0.8 * e - 0.25, 0, 1)), clamp((1 - e) * 9 + 0.5, 0, 1));
+    }
+    /* the bank: a dark body with a burning edge where the sun is behind it */
+    var bx = bankX(t), body = mix(hex("#7a5478"), hex("#4a3a60"), 0.35 + 0.5 * d), foot = mix(hex("#c0746e"), hex("#8a4a62"), d);
+    for (y = 88; y < 116; y++) for (x = 0; x < W; x++) {
+      var al = bankAt(x, y, bx); if (al <= 0) continue;
+      var ns = Math.exp(-Math.abs(x - SUN[0]) / 30), up = bankAt(x, y - 2, bx), dn = bankAt(x, y + 2, bx);
+      var c = mix(body, foot, clamp((y - 101) / 11, 0, 1) * 0.75);
+      c = mix(c, mix(hex("#e08088"), hex("#ffac74"), ns), clamp(al - (cv > 0 ? Math.min(up, dn + 0.35 * (1 - ns)) : up), 0, 1) * (0.55 + 0.45 * ns));
+      blend(x, y, c, al * 0.97);
+    }
+  }
+
+  function land(from, to, d) {
+    for (var x = 0; x < W; x++) for (var y = from[x], e = to[x], o = (y * W + x) * 3; y < e; y++, o += W * 3) {
+      F[o] = LANDA[o] + (LANDB[o] - LANDA[o]) * d; F[o + 1] = LANDA[o + 1] + (LANDB[o + 1] - LANDA[o + 1]) * d; F[o + 2] = LANDA[o + 2] + (LANDB[o + 2] - LANDA[o + 2]) * d;
+    }
+  }
+  /* ---------- mist: two sheets sliding past each other in the valley, thicker towards the bottom ---------- */
+  var MT = tile(160, 64, 40, 9, 4, 71), VILLAGE = [[24, 146], [31, 148], [46, 143], [62, 141], [128, 140], [139, 138], [151, 139]];
+  function mist(u, d) {
+    var i, s1 = frac(u) * 160, s2 = frac(1 - u) * 160, i1 = Math.floor(s1), f1 = s1 - i1, i2 = Math.floor(s2), f2 = s2 - i2;
+    var cA = mix(hex("#b88490"), hex("#6a5680"), d), cB = mix(hex("#f0b498"), hex("#a86a7c"), d);
+    /* a handful of windows under the wood; they show as the light goes */
+    for (i = 0; i < VILLAGE.length; i++) { var V = VILLAGE[i], on = 0.10 + 0.90 * sstep(0.30 + i * 0.05, 0.42 + i * 0.05, d); if (V[1] < NEARY[V[0]] - 2) { blend(V[0], V[1], hex("#ffd890"), on); addc(V[0] + 1, V[1], [120, 70, 30], on * 0.5); addc(V[0], V[1] + 1, [120, 70, 30], on * 0.4); } }
+    for (var x = 0; x < W; x++) {
+      var e = NEARY[x], m0 = MIDY[x] + 5, w = WARM[x], a1 = (x - i1 + 320) % 160, b1 = (a1 + 159) % 160, a2 = (x - i2 + 320) % 160, b2 = (a2 + 159) % 160;
+      if (e <= m0) continue;
+      var c0 = cA[0] + (cB[0] - cA[0]) * w, c1 = cA[1] + (cB[1] - cA[1]) * w, c2 = cA[2] + (cB[2] - cA[2]) * w;
+      for (var y = m0; y < e; y++) {
+        var r1 = (y & 63) * 160, r2 = ((y + 23) & 63) * 160, n = (MT[r1 + a1] * (1 - f1) + MT[r1 + b1] * f1) * 0.6 + (MT[r2 + a2] * (1 - f2) + MT[r2 + b2] * f2) * 0.4;
+        var k = clamp((y - 131) / 30, 0, 1), a = clamp((n - 0.60 + k * 0.42) * 3.4, 0, 1) * 0.80; if (a <= 0) continue;
+        var o = (y * W + x) * 3; F[o] += (c0 - F[o]) * a; F[o + 1] += (c1 - F[o + 1]) * a; F[o + 2] += (c2 - F[o + 2]) * a;
+      }
+    }
+  }
+
+  /* ---------- turbines: round tapering tower, nacelle, spinner and three shaped blades seen at a yaw ---------- */
+  /* rev: whole turns in 48 s, so the loop closes; 0 for the one that does not turn */
   var TURB = [
-    { x: 196, base: 100, h: 18, r: 10, yaw: 0.5, rev: 14, ph: 0.2, dist: 3 },
-    { x: 222, base: 98, h: 19, r: 10.5, yaw: 0.55, rev: 13, ph: 0.6, dist: 3 },
-    { x: 262, base: 103, h: 17, r: 9.5, yaw: 0.45, rev: 15, ph: 0.1, dist: 3 },
-    { x: 150, base: 120, h: 31, r: 17, yaw: 0.6, rev: 12, ph: 0.4, dist: 2 },
-    { x: 296, base: 122, h: 30, r: 16.5, yaw: 0.5, rev: 13, ph: 0.85, dist: 2 },
-    { x: 104, base: 152, h: 66, r: 36, yaw: 0.7, rev: 11, ph: 0.0, dist: 1 },
-    { x: 238, base: 137, h: 84, r: 46, yaw: 0.5, rev: 0, ph: 0.083, dist: 0 }
+    { x: 196, h: 18, r: 10, yaw: 0.5, rev: 14, ph: 0.2, dist: 3 },
+    { x: 222, h: 19, r: 10.5, yaw: 0.55, rev: 13, ph: 0.6, dist: 3 },
+    { x: 262, h: 17, r: 9.5, yaw: 0.45, rev: 15, ph: 0.1, dist: 3 },
+    { x: 150, h: 31, r: 17, yaw: 0.6, rev: 12, ph: 0.4, dist: 2 },
+    { x: 296, h: 30, r: 16.5, yaw: 0.5, rev: 13, ph: 0.85, dist: 2 },
+    { x: 104, h: 66, r: 36, yaw: 0.7, rev: 11, ph: 0.0, dist: 1 },
+    { x: 238, h: 84, r: 46, yaw: 0.5, rev: 0, ph: 0.083, dist: 0 }
   ];
   TURB.forEach(function (T) { T.base = (T.dist <= 1 ? NEAR(T.x) : (T.dist === 2 ? MID(T.x) : FAR(T.x))) + 2; });
-
+  /* body, shaded side, side towards the sun: each in open light and under the cloud */
   var COLS = [
-    { body: hex("#8a7a96"), dark: hex("#6e6280"), rim: hex("#e8a890") },
-    { body: hex("#6a5a7e"), dark: hex("#55486a"), rim: hex("#f0a888") },
-    { body: hex("#5c5670"), dark: hex("#443e54"), rim: hex("#ffbc90") },
-    { body: hex("#545068"), dark: hex("#3a3648"), rim: hex("#ffc896") }
-  ];
+    [["#746e8c", "#4c4660"], ["#454058", "#2c2a40"], ["#ffbc84", "#b8707e"]],
+    [["#6e6684", "#46405c"], ["#443e56", "#2a283c"], ["#ffb880", "#b06a7a"]],
+    [["#8a6a88", "#584a72"], ["#6a5478", "#443a60"], ["#ffb890", "#a86878"]],
+    [["#9c7a90", "#685680"], ["#84688a", "#564a74"], ["#f8b8a0", "#a06c84"]]
+  ].map(function (C) { return C.map(function (p) { return [hex(p[0]), hex(p[1])]; }); });
   function angleOf(T, t) { return T.ph * TAU + (T.rev ? t / DURATION * T.rev * TAU : 0); }
   function hubOf(T) { return [T.x, T.base - T.h]; }
+  /* a blade's outline: round root, broad shoulder, long taper, tip swept back a little; [along, ahead of the axis, behind it] */
+  var BLADE = [[0.02, 0.020, 0.020], [0.09, 0.021, 0.021], [0.20, 0.024, 0.052], [0.32, 0.022, 0.046], [0.55, 0.015, 0.030], [0.78, 0.009, 0.019], [0.94, 0.003, 0.012], [1.0, -0.004, 0.006]];
 
-  function drawTurbine(T, t) {
-    var C = COLS[3 - T.dist];
-    var hub = hubOf(T), wb = Math.max(0.9, T.h * 0.03), wt = Math.max(0.55, T.h * 0.017);
-    poly([[T.x - wb, T.base], [T.x + wb, T.base], [T.x + wt, hub[1]], [T.x - wt, hub[1]]], C.body);
-    poly([[T.x - wb, T.base], [T.x - wb * 0.45, T.base], [T.x - wt * 0.45, hub[1]], [T.x - wt, hub[1]]], C.rim, 0.55);
-    poly([[T.x + wb * 0.2, T.base], [T.x + wb, T.base], [T.x + wt, hub[1]], [T.x + wt * 0.2, hub[1]]], C.dark, 0.6);
-    if (T.dist <= 1) for (var j = 1; j < 3; j++) { var jy = T.base - T.h * j / 3, jw = wb + (wt - wb) * j / 3; poly([[T.x - jw, jy], [T.x + jw, jy], [T.x + jw, jy + 0.6], [T.x - jw, jy + 0.6]], C.dark, 0.5); }
-    var nl = T.h * 0.11 * Math.cos(T.yaw), nh = Math.max(1.4, T.h * 0.035);
-    poly([[hub[0] - nl * 0.25, hub[1] - nh], [hub[0] + nl, hub[1] - nh], [hub[0] + nl, hub[1] + nh * 0.6], [hub[0] - nl * 0.25, hub[1] + nh * 0.6]], C.body);
-    poly([[hub[0] - nl * 0.25, hub[1] - nh], [hub[0] + nl, hub[1] - nh], [hub[0] + nl, hub[1] - nh * 0.55], [hub[0] - nl * 0.25, hub[1] - nh * 0.55]], C.rim, 0.5);
-    var a0 = angleOf(T, t), sx = Math.cos(T.yaw);
-    var root = Math.max(0.9, T.r * 0.042), tip = Math.max(0.3, T.r * 0.01);
+  function drawTurbine(T, t, d, cv) {
+    var K = COLS[T.dist], body = mix(K[0][0], K[0][1], d), dark = mix(K[1][0], K[1][1], d), rim = mix(K[2][0], K[2][1], Math.max(d, cv * 0.8)), big = T.dist <= 1, i, x, y;
+    var hub = hubOf(T), wb = Math.max(0.85, T.h * 0.031), wt = Math.max(0.55, T.h * 0.017), y0 = Math.floor(hub[1]), y1 = Math.floor(T.base);
+    /* tower: shaded across its round, warm on the left, cool light coming back on the right */
+    for (y = y0; y <= y1; y++) {
+      var k = clamp((y + 0.5 - hub[1]) / T.h, 0, 1), w = wt + (wb - wt) * k, xl = T.x - w, xr = T.x + w;
+      for (x = Math.floor(xl); x <= Math.floor(xr); x++) {
+        var l = Math.max(xl, x), r = Math.min(xr, x + 1); if (r <= l) continue;
+        var q = ((l + r) / 2 - T.x) / w, c = mix(body, dark, clamp(q * 0.9 + 0.25, 0, 1));
+        c = mix(c, rim, sstep(-0.05, -0.85, q) * (big ? 0.95 : 0.7)); if (big && q > 0.72) c = mix(c, body, 0.5);
+        blend(x, y, c, r - l);
+      }
+    }
+    if (big) for (i = 1; i < 4; i++) { var jy = Math.round(T.base - T.h * i / 4), jw = wb + (wt - wb) * i / 4; for (x = Math.floor(T.x - jw); x <= T.x + jw; x++) blend(x, jy, dark, 0.45 * clamp(Math.min(T.x + jw, x + 1) - Math.max(T.x - jw, x), 0, 1)); }
+    /* nacelle: a long rounded housing behind the rotor, lit on its roof line, with a cooler and a wind vane */
+    var cy = Math.cos(T.yaw), nl = T.h * 0.125 * cy, nh = Math.max(1.2, T.h * 0.030), nx = hub[0], ny = hub[1] - nh * 0.35;
+    poly([[nx - nl * 0.32, ny - nh * 0.8], [nx - nl * 0.10, ny - nh], [nx + nl * 0.86, ny - nh], [nx + nl, ny - nh * 0.4], [nx + nl * 0.94, ny + nh * 0.7], [nx + nl * 0.5, ny + nh], [nx - nl * 0.32, ny + nh * 0.9]], body);
+    poly([[nx - nl * 0.3, ny + nh * 0.25], [nx + nl * 0.98, ny + nh * 0.05], [nx + nl * 0.94, ny + nh * 0.7], [nx + nl * 0.5, ny + nh], [nx - nl * 0.3, ny + nh * 0.9]], dark, 0.75);
+    poly([[nx - nl * 0.32, ny - nh * 0.8], [nx - nl * 0.10, ny - nh], [nx + nl * 0.86, ny - nh], [nx + nl * 0.9, ny - nh * 0.45], [nx - nl * 0.32, ny - nh * 0.3]], rim, 0.55);
+    if (big) { poly([[nx + nl * 0.62, ny - nh * 1.7], [nx + nl * 0.92, ny - nh * 1.7], [nx + nl * 0.92, ny - nh * 0.9], [nx + nl * 0.62, ny - nh * 0.9]], dark); var ax = Math.floor(nx + nl * 0.42); blend(ax, Math.floor(ny - nh - 1), dark, 0.8); blend(ax, Math.floor(ny - nh - 2), dark, 0.6); }
+    /* blades: the edge that looks to the sun is warm, the other falls into shade */
+    var a0 = angleOf(T, t), hx = hub[0] - nl * 0.42, hy = ny, sdx = SUN[0] - hx, sdy = SUN[1] - hy, sl = Math.sqrt(sdx * sdx + sdy * sdy); sdx /= sl; sdy /= sl;
+    var fat = T.dist === 3 ? 1.9 : (T.dist === 2 ? 1.45 : 1.12), n = BLADE.length;
     for (var b = 0; b < 3; b++) {
-      var a = a0 + b * TAU / 3, ca = Math.cos(a), sa = Math.sin(a);
-      var dx = ca * sx, dy = sa, len = Math.sqrt(dx * dx + dy * dy) || 1;
-      var nx = -dy / len, ny = dx / len;
-      var hx = hub[0] - T.h * 0.012, hy = hub[1];
-      var tx = hx + dx * T.r, ty = hy + dy * T.r;
-      var mx = hx + dx * T.r * 0.22, my = hy + dy * T.r * 0.22;
-      poly([[hx + nx * root * 0.6, hy + ny * root * 0.6], [mx + nx * root, my + ny * root], [tx + nx * tip, ty + ny * tip], [tx - nx * tip * 0.4, ty - ny * tip * 0.4], [mx - nx * root * 0.5, my - ny * root * 0.5], [hx - nx * root * 0.6, hy - ny * root * 0.6]], C.body);
-      if (sa < 0.2) poly([[mx + nx * root * 0.9, my + ny * root * 0.9], [tx + nx * tip, ty + ny * tip], [tx, ty], [mx + nx * root * 0.3, my + ny * root * 0.3]], C.rim, 0.45 * (0.2 - sa));
+      var a = a0 + b * TAU / 3, dx = Math.cos(a) * cy, dy = Math.sin(a), ln = Math.sqrt(dx * dx + dy * dy), px0 = -Math.sin(a) * cy, py0 = Math.cos(a);
+      /* a right angle on the screen, so a blade seen from the side does not vanish */
+      var qx = -dy / ln, qy = dx / ln; if (qx * px0 + qy * py0 < 0) { qx = -qx; qy = -qy; }
+      var fore = (qx * sdx + qy * sdy), lead = mix(body, rim, clamp(0.25 + fore * 0.9, 0, 1)), trail = mix(mix(body, dark, 0.65), rim, clamp(-fore * 0.8 - 0.05, 0, 0.8));
+      var P = [], Q = [], M = [];
+      for (i = 0; i < n; i++) { var S = BLADE[i], bx = hx + dx * T.r * S[0], by = hy + dy * T.r * S[0], f = S[1] * T.r * fat, g = S[2] * T.r * fat; if (f + g < 0.55 && i < n - 1) { f = Math.max(f, 0.27); g = Math.max(g, 0.27); } P.push([bx + qx * f, by + qy * f]); M.push([bx - qx * (g - f) * 0.35, by - qy * (g - f) * 0.35]); Q.push([bx - qx * g, by - qy * g]); }
+      if (big) { for (i = 0; i < n - 1; i++) { poly([P[i], P[i + 1], M[i + 1], M[i]], lead); poly([M[i], M[i + 1], Q[i + 1], Q[i]], trail); } }
+      else for (i = 1; i < n - 1; i += 2) poly([P[i], P[i + 1 < n - 1 ? i + 2 : n - 1] || P[n - 1], Q[i + 2] || Q[n - 1], Q[i]], fore > 0 ? lead : mix(lead, trail, 0.6));
     }
-    disc(hub[0] - T.h * 0.012, hub[1], Math.max(0.9, T.h * 0.022), C.body);
+    disc(hx, hy, Math.max(0.8, T.h * 0.026), body); disc(hx - T.h * 0.006, hy - T.h * 0.004, Math.max(0.4, T.h * 0.014), rim, 0.7);
   }
 
-  /* blade shadows from the turning turbine nearest the sun, thrown long across the slope */
-  function bladeShadow(t) {
-    var T = TURB[5], a0 = angleOf(T, t), hub = hubOf(T);
-    var gx = hub[0] + 70, gy = 176;
-    for (var b = 0; b < 3; b++) {
-      var a = a0 + b * TAU / 3, dx = Math.cos(a) * 2.4, dy = Math.sin(a) * 0.5;
-      var tx = gx + dx * T.r, ty = gy - dy * T.r;
-      var nx = -dy * 0.9, ny = dx * 0.06;
-      var pts = [[gx + nx, gy + ny], [tx + nx * 0.4, ty + ny * 0.4], [tx - nx * 0.4, ty - ny * 0.4], [gx - nx, gy - ny]];
-      shadePoly(pts, 0.7);
+  /* ---------- the near slope: grass in the wind, with the shadows of tower and rotor lying on it ---------- */
+  var SH = new Float32Array(W * H), GI = [], GT, GD, G1, G2, GW;
+  (function () {
+    var x, y, k;
+    for (y = 0; y < H; y++) for (x = 0; x < W; x++) if (y >= NEARY[x]) GI.push(y * W + x);
+    var n = GI.length; GT = new Float32Array(n); GD = new Float32Array(n); G1 = new Float32Array(n); G2 = new Float32Array(n); GW = new Float32Array(n);
+    for (k = 0; k < n; k++) {
+      x = GI[k] % W; y = (GI[k] - x) / W;
+      var dp = (y - NEAR(x)) / 46, z = 1 / (0.30 + Math.max(0, dp)), wx = (x - 200) * z * 0.4, wz = z * 34;
+      GD[k] = clamp(dp, 0, 1);
+      GT[k] = 0.55 * vn(x * 0.16, y * 0.45) + 0.25 * vn(x * 0.7, y * 0.5 + 4) + 0.2 * h2(x, y, 14);
+      var warp = 0.9 * vn(wx * 0.05 + 40, wz * 0.05 + 9);
+      G1[k] = 64 + wx * 0.022 - wz * 0.030 + warp; G2[k] = 64 + wx * 0.035 + wz * 0.017 + warp * 0.6;
+      GW[k] = clamp(1.05 - Math.abs(x - SUN[0] - 30) / 230, 0.12, 1);
     }
-    shadePoly([[gx - 3, gy + 6], [gx + 3, gy + 6], [hub[0] + 4, NEAR(hub[0] + 4) + 2], [hub[0] - 2, NEAR(hub[0] - 2) + 2]], 0.8);
-  }
-  function shadePoly(pts, k) {
-    var minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9, i, n = pts.length;
-    for (i = 0; i < n; i++) { minX = Math.min(minX, pts[i][0]); maxX = Math.max(maxX, pts[i][0]); minY = Math.min(minY, pts[i][1]); maxY = Math.max(maxY, pts[i][1]); }
-    var area = 0;
-    for (i = 0; i < n; i++) { var p = pts[i], q = pts[(i + 1) % n]; area += p[0] * q[1] - q[0] * p[1]; }
-    var sgn = area > 0 ? 1 : -1;
-    for (var y = Math.max(0, Math.floor(minY)); y <= Math.min(H - 1, Math.ceil(maxY)); y++) for (var x = Math.max(0, Math.floor(minX)); x <= Math.min(W - 1, Math.ceil(maxX)); x++) {
-      if (y < NEAR(x) + 1) continue;
-      var X = x + 0.5, Y = y + 0.5, inside = true;
-      for (i = 0; i < n; i++) { var a = pts[i], bb = pts[(i + 1) % n]; if (((bb[0] - a[0]) * (Y - a[1]) - (bb[1] - a[1]) * (X - a[0])) * sgn < 0) { inside = false; break; } }
-      if (!inside) continue;
-      var o = (y * W + x) * 3; F[o] *= k; F[o + 1] *= k; F[o + 2] *= k;
-    }
-  }
+  })();
+  var GMAP = new Int32Array(W * H).fill(-1); GI.forEach(function (p, k) { GMAP[p] = k; });
+  /* a gust in the grass at slope cell k: 0 still, 1 pressed flat; it runs from the left, 8 and 11 whole waves in the film */
+  function gust(k, u) { var a = 0.5 + 0.5 * fsin(G1[k] - u * 8 + 64), b = 0.5 + 0.5 * fsin(G2[k] - u * 11 + 64); return a * a * a * 0.75 + b * b * b * b * 0.5; }
 
-  function clouds(t) {
-    var bands = [[22, 0.9, 46, 0.35], [38, 1.3, 30, 0.28], [58, 0.7, 60, 0.22], [12, 1.8, 26, 0.3]];
-    for (var b = 0; b < bands.length; b++) {
-      var B = bands[b], shift = (t / DURATION) * W * (b % 2 ? 1 : 2);
-      for (var k = 0; k < 5; k++) {
-        var cx = ((hash(b * 9 + k) * W + shift) % (W + 120)) - 60, cy = B[0] + (hash(b * 3 + k * 7) - 0.5) * 8, rx = B[2] * (0.6 + hash(k + b) * 0.6), ry = 3 + hash(k * 2 + b) * 3;
-        for (var y = Math.floor(cy - ry); y <= Math.ceil(cy + ry); y++) for (var x = Math.floor(cx - rx); x <= Math.ceil(cx + rx); x++) {
-          var ex = (x + 0.5 - cx) / rx, ey = (y + 0.5 - cy) / ry, d = ex * ex + ey * ey;
-          if (d >= 1) continue;
-          var lit = y > cy ? mix(hex("#f0a08a"), hex("#ffd2a0"), Math.max(0, 1 - Math.abs(x - SUN[0]) / 160)) : hex("#8a6a90");
-          blend(x, y, lit, (1 - d) * B[3]);
-        }
+  function shade(pts, k) {
+    var n = pts.length, minY = 1e9, maxY = -1e9, i;
+    for (i = 0; i < n; i++) { minY = Math.min(minY, pts[i][1]); maxY = Math.max(maxY, pts[i][1]); }
+    for (var y = Math.max(0, Math.floor(minY)); y <= Math.min(H - 1, Math.floor(maxY)); y++) {
+      var a = 1e9, b = -1e9, Y = y + 0.5;
+      for (i = 0; i < n; i++) { var p = pts[i], q = pts[(i + 1) % n]; if ((p[1] <= Y) === (q[1] <= Y)) continue; var X = p[0] + (q[0] - p[0]) * (Y - p[1]) / (q[1] - p[1]); if (X < a) a = X; if (X > b) b = X; }
+      for (var x = Math.max(0, Math.floor(a)); x <= Math.min(W - 1, Math.floor(b)); x++) { var c = (Math.min(b, x + 1) - Math.max(a, x)) * k, o = y * W + x; if (c > SH[o]) SH[o] = c; }
+    }
+  }
+  /* where a point at height b and a across the rotor throws its shadow: away from the sun, down the slope and to the right */
+  var SX = 1.32, SY = 0.235;
+  function shadows(t) {
+    SH.fill(0, 118 * W);
+    for (var i = 5; i < 7; i++) {
+      var T = TURB[i], hx = T.x + T.h * SX, hy = T.base - 1 + T.h * (SY - (i === 6 ? 0.10 : 0)), wb = T.h * 0.05, a0 = angleOf(T, t);
+      shade([[T.x - wb, T.base - 1], [T.x + wb, T.base - 2.2], [hx + 2, hy - 1.8], [hx - 2, hy + 1.8]], 0.95);
+      if (i === 5) for (var b = 0; b < 3; b++) {
+        var a = a0 + b * TAU / 3, ca = Math.cos(a), sa = -Math.sin(a), R = T.r, tx = hx + (ca * 0.62 + sa * SX) * R, ty = hy + (-ca * 0.34 + sa * SY) * R, dx = tx - hx, dy = ty - hy, ln = Math.sqrt(dx * dx + dy * dy), nx = -dy / ln, ny = dx / ln * 0.8;
+        var mx = hx + dx * 0.25, my = hy + dy * 0.25;
+        shade([[hx + nx * 1.4, hy + ny * 1.4], [mx + nx * 3.6, my + ny * 3.6], [tx + nx * 1.2, ty + ny * 1.2], [tx - nx * 1.2, ty - ny * 1.2], [mx - nx * 2.8, my - ny * 2.8], [hx - nx * 1.4, hy - ny * 1.4]], 0.9);
+      }
+    }
+    /* the van and the fence posts too */
+    shade([[256, NEAR(256) + 1], [272, NEAR(272) + 1], [286, NEAR(272) + 3.4], [270, NEAR(256) + 3.6]], 0.7);
+    for (var k = 0; k < 9; k++) { var fx = 14 + k * 34, fy = NEAR(fx); shade([[fx - 0.4, fy + 1.6], [fx + 1.4, fy + 0.6], [fx + 13, fy + 2.4], [fx + 12, fy + 3.4]], 0.6); }
+  }
+  var BLD = [];
+  (function () {
+    for (var k = 0; k < 900; k++) {
+      var x = h2(k, 1, 33) * W, top = NEAR(x), y = k < 150 ? top + 0.5 + h2(k, 2, 33) * 1.5 : top + 1 + Math.pow(h2(k, 2, 33), 0.75) * (H + 5 - top), dp = (y - top) / 46;
+      BLD.push({ x: x, y: y, h: (k < 150 ? 1.6 : 2) + dp * 7 * (0.6 + 0.8 * h2(k, 3, 33)) + 1.4 * h2(k, 4, 33), c: h2(k, 5, 33), ph: h2(k, 6, 33), w: clamp(1.05 - Math.abs(x - SUN[0] - 30) / 230, 0.12, 1) });
+    }
+    BLD.sort(function (a, b) { return a.y - b.y; });
+  })();
+  var GD0 = hex("#141a12"), GL0 = hex("#4a5a2e"), GG0 = hex("#b8a858"), GD1 = hex("#10141a"), GL1 = hex("#2e3c30"), GG1 = hex("#5c6450");
+  function slope(u, d, cv) {
+    var sun = 1 - cv, dk = mix(GD0, GD1, d), lt = mix(GL0, GL1, d), gd = mix(GG0, GG1, Math.max(d, cv * 0.8)), k, n = GI.length;
+    for (k = 0; k < n; k++) {
+      var p = GI[k], g = gust(k, u), w = GW[k], dp = GD[k], li = (0.30 + 0.34 * w + 0.42 * (GT[k] - 0.45)) * (1 - dp * 0.42) + g * (0.20 + 0.22 * w);
+      li *= 1 - SH[p] * sun * 0.86; if (li < 0) li = 0; if (li > 1) li = 1;
+      var hi = g * w * (0.5 + 0.5 * dp) * 0.55 * (1 - SH[p] * sun * 0.8), o = p * 3;
+      for (var c = 0; c < 3; c++) { var v = dk[c] + (lt[c] - dk[c]) * li * 1.25; F[o + c] = v + (gd[c] - v) * hi; }
+    }
+  }
+  function grass(u, d, cv) {
+    var sun = 1 - cv, dk = mix(GD0, GD1, d), lt = mix(GL0, GL1, d), gd = mix(GG0, GG1, Math.max(d, cv * 0.8)), gold = mix(hex("#f0c078"), hex("#8a7a6a"), Math.max(d, cv));
+    for (var i = 0; i < BLD.length; i++) {
+      var B = BLD[i], ry = Math.min(H - 1, Math.floor(B.y)), rx = Math.floor(B.x), k = GMAP[ry * W + rx]; if (k < 0) continue;
+      var g = gust(k, u), sh = 1 - SH[ry * W + rx] * sun * 0.72, bend = 0.18 + 1.05 * g + 0.10 * fsin(u * 40 + B.ph + 8), n = Math.ceil(B.h), crest = B.y - NEARY[rx] < 2.5;
+      for (var s = 0; s <= n; s++) {
+        var v = s / n, x = B.x + bend * B.h * 0.75 * v * v, y = B.y - B.h * v * (1 - 0.30 * g * v), l = (0.25 + 0.55 * v * (0.35 + 0.65 * B.c)) * (0.45 + 0.55 * B.w) * sh;
+        var c0 = mix(dk, lt, clamp(l * 1.5, 0, 1)); c0 = mix(c0, crest ? gold : gd, clamp(v * v * B.w * sh * (0.35 + 0.65 * B.c + 0.4 * g), 0, 0.95));
+        blend(Math.floor(x), Math.floor(y), c0, crest ? 0.75 : 0.62);
       }
     }
   }
 
-  function grass(t) {
-    for (var k = 0; k < 420; k++) {
-      var x0 = hash(k * 1.7) * W, y0 = NEAR(x0) + 3 + Math.pow(hash(k * 3.3), 0.7) * (H - NEAR(x0) - 3);
-      var depth = (y0 - 140) / 40, h = 2 + depth * 5 + hash(k) * 2;
-      var sway = Math.sin(t * TAU * 6 / DURATION - x0 * 0.05 + Math.sin(t * TAU * 2 / DURATION) * 1.5) * (1 + depth * 1.5);
-      var tipx = x0 + sway, tipy = y0 - h;
-      var steps = Math.ceil(h);
-      for (var s = 0; s <= steps; s++) {
-        var u = s / steps, x = Math.round(x0 + (tipx - x0) * u * u), y = Math.round(y0 + (tipy - y0) * u);
-        var rim = Math.max(0, 1 - Math.abs(x - SUN[0] - 40) / 200);
-        blend(x, y, mix(hex("#2a3418"), hex("#a0a060"), u * 0.6 * (0.4 + rim)), 0.7);
-      }
+  /* ---------- on the crest: fence, van, the open door and the technician ---------- */
+  function fence(d) {
+    var k, x;
+    for (k = 0; k < 9; k++) {
+      var fx = 14 + k * 34, fy = NEAR(fx);
+      for (var w = 0; w < 2; w++) if (k < 8) { var fb = NEAR(fx + 34); for (x = fx + 1; x < fx + 34; x++) { var s = (x - fx) / 34; blend(x, Math.floor(fy + (fb - fy) * s - 7.6 + w * 3.2 + 1.5 * s * (1 - s) * 4), hex("#4a4048"), 0.42); } }
+      poly([[fx, fy - 9], [fx + 1.5, fy - 8.6], [fx + 1.6, fy + 1], [fx, fy + 1]], hex("#1a1620")); poly([[fx, fy - 9], [fx + 0.5, fy - 9], [fx + 0.5, fy + 0.5], [fx, fy + 0.5]], mix(hex("#e8a070"), hex("#5a4658"), d), 0.8);
     }
   }
-
-  function van(t) {
-    var T = TURB[6], vx = T.x + 14, vy = NEAR(vx);
-    poly([[vx, vy - 7], [vx + 13, vy - 7], [vx + 15, vy - 4], [vx + 15, vy], [vx, vy]], hex("#c8c4cc"));
-    poly([[vx + 11, vy - 6.5], [vx + 13, vy - 6.5], [vx + 14.5, vy - 4], [vx + 11, vy - 4]], hex("#3a3a4a"));
-    poly([[vx, vy - 7], [vx + 13, vy - 7], [vx + 13, vy - 6], [vx, vy - 6]], hex("#f0c8a0"), 0.6);
-    disc(vx + 3, vy, 1.4, hex("#1a1a20")); disc(vx + 12, vy, 1.4, hex("#1a1a20"));
-    var door = [T.x + 1, T.base - 6];
-    poly([[door[0] - 1.6, door[1]], [door[0] + 1.6, door[1]], [door[0] + 1.6, door[1] + 5], [door[0] - 1.6, door[1] + 5]], hex("#ffd890"));
+  var VAN = 255;
+  function van(t, d, cv) {
+    var x0 = VAN, y0 = NEAR(x0) + 0.6, y1 = NEAR(x0 + 17) + 0.6, sl = (y1 - y0) / 17, open = win(22.3, 22.9, 28.6, 29.2, t), i;
+    function P(x, y) { return [x0 + x, y0 + sl * x - y]; }
+    var side = mix(hex("#a8a0b0"), hex("#6a6680"), d), lit = mix(hex("#ffdcb0"), hex("#a08a98"), Math.max(d, cv)), low = mix(hex("#6e6880"), hex("#454258"), d);
+    poly([P(0, 1.2), P(0, 8.2), P(0.8, 9), P(11, 9), P(14, 5.6), P(16.8, 4.6), P(17.2, 1.2)], side);
+    poly([P(0, 1.2), P(0, 3.4), P(17.2, 3), P(17.2, 1.2)], low, 0.9);
+    poly([P(0, 8.0), P(0.8, 9.1), P(11, 9.1), P(11.4, 8.3)], lit); poly([P(0, 1.4), P(0, 8.2), P(0.9, 8.6), P(0.9, 1.4)], lit, 0.8); poly([P(13.8, 5.8), P(16.8, 4.8), P(16.8, 4.1), P(13.6, 5.0)], lit, 0.6);
+    poly([P(10.2, 5.2), P(10.2, 8), P(11, 8), P(13.4, 5.2)], hex("#2a2838")); poly([P(10.8, 7.7), P(11.2, 7.7), P(13, 5.6), P(12.4, 5.6)], lit, 0.35);
+    poly([P(6, 1.6), P(6, 8), P(6.4, 8), P(6.4, 1.6)], low, 0.5);
+    for (i = 0; i < 2; i++) { var w = P(i ? 13.6 : 3.2, 1.2); disc(w[0], w[1], 1.75, hex("#14121c")); blend(Math.floor(w[0]), Math.floor(w[1]), hex("#8a8a96"), 0.8); }
+    blend(x0, Math.floor(y0 - 4), hex("#c02818"), 0.9);
+    if (open > 0) {
+      /* back door swung out, the load space lit */
+      poly([P(-2.6, 1.6), P(-2.6, 8.2), P(-1.8, 8.4), P(-1.8, 1.6)], low, open); poly([P(-1.7, 1.8), P(-1.7, 8.3), P(0.6, 8.3), P(0.6, 1.8)], hex("#ffd890"), open);
+      glow(x0 - 4, y0 + 1, 12, 5, [150, 96, 40], open * 0.8);
+    }
+  }
+  function glow(cx, cy, rx, ry, c, k) {
+    if (k <= 0) return;
+    for (var y = Math.floor(cy - ry); y <= cy + ry; y++) for (var x = Math.floor(cx - rx); x <= cx + rx; x++) { var ex = (x + 0.5 - cx) / rx, ey = (y + 0.5 - cy) / ry, e = 1 - ex * ex - ey * ey; if (e > 0) addc(x, y, c, e * e * k); }
+  }
+  /* 17.5 s: out of the door; 22 s at the van; 29.5 s back again with a case; 34 s inside. The rotor stays as it is. */
+  function technician(t, d) {
+    var T = TURB[6], dx = Math.floor(T.x), dy = Math.floor(T.base - 2), blink = win(17.4, 18, 33.4, 34, t), x, dir, walk = 0, i;
+    glow(T.x + 5, dy + 1, 13, 4.5, [130, 84, 34], 0.35 + 0.45 * d);
+    for (i = 0; i < 6; i++) for (x = 0; x < 3; x++) blend(dx + x, dy - 5 + i, i < 1 ? hex("#ffe0a8") : hex("#ffd890"), 1);
+    blend(dx + 3, dy, hex("#6a6a7a"), 1); blend(dx + 4, dy + 1, hex("#6a6a7a"), 0.9);
+    if (blink <= 0) return;
+    if (t < 22) { walk = clamp((t - 18.2) / 3.6, 0, 1); dir = 1; } else if (t < 29.4) { walk = 1; dir = t < 28.6 ? 1 : -1; } else { walk = 1 - clamp((t - 29.4) / 3.8, 0, 1); dir = -1; }
+    var px1 = T.x + 1.4 + walk * 11.6, go = walk > 0 && walk < 1, st = go ? Math.sin(t * TAU * 1.6) : 0, gy = Math.floor(walk < 0.12 ? dy + 1 : NEAR(px1) + 1.6), X = Math.floor(px1), lean = t > 23 && t < 28.4 ? (0.5 + 0.5 * Math.sin(t * 2.2)) : 0;
+    /* legs, jacket with a light band, head and lamp */
+    blend(X + (st > 0.3 ? 1 : 0), gy - 1, hex("#14121c"), blink); blend(X + (st < -0.3 ? -1 : 0), gy - 1, hex("#14121c"), blink); blend(X, gy - 2, hex("#14121c"), blink); blend(X + (Math.abs(st) > 0.5 ? 1 : 0), gy - 2, hex("#14121c"), blink * 0.7);
+    for (i = 3; i < 6; i++) { blend(X, gy - i, i === 4 ? hex("#ffd890") : hex("#e0642c"), blink); blend(X + 1, gy - i, i === 4 ? hex("#ffc88a") : hex("#a83a18"), blink * 0.9); }
+    var hx = X + (lean > 0.5 ? 1 : 0); blend(hx, gy - 6, hex("#3a3040"), blink); blend(hx + 1, gy - 6, hex("#3a3040"), blink * 0.7); blend(hx, gy - 7, hex("#e8e4e0"), blink); blend(hx + 1, gy - 7, hex("#a8a0b0"), blink * 0.8);
+    if (t > 29) { blend(X + 1 - (dir < 0 ? 2 : 0), gy - 3, hex("#3a3a46"), blink); blend(X + 1 - (dir < 0 ? 2 : 0), gy - 2, hex("#2a2a32"), blink); }
+    blend(hx + (dir > 0 ? 1 : 0), gy - 6, hex("#fff6e0"), blink * 0.95); addc(hx + (dir > 0 ? 2 : -1), gy - 6, [120, 100, 70], blink * 0.7);
+    if (walk > 0.05) glow(px1 + dir * 7, gy + 0.5, 6, 2.4, [120, 104, 66], blink * (0.45 + 0.4 * d));
   }
 
-  var BLINK = function (t) { return frac(t / 2) < 0.5; };
-  function aviation(t) {
-    var on = BLINK(t);
+  function aviation(t, d) {
+    /* all of them blink together, two seconds to a turn, with the lamp warming up and dying away */
+    var p = frac(t / 2) * 2, k = win(0, 0.12, 0.85, 1.15, p);
     for (var i = 0; i < TURB.length; i++) {
-      var T = TURB[i], hub = hubOf(T), y = Math.round(hub[1] - Math.max(1.4, T.h * 0.035) - 1), x = Math.round(hub[0] + T.h * 0.03);
-      var k = on ? 1 : 0.1;
-      blend(x, y, [255, 60, 40], on ? 1 : 0.25);
-      addc(x, y, [255, 40, 30], k * 1.4);
-      if (T.dist <= 1) { blend(x + 1, y, [255, 60, 40], on ? 1 : 0.2); addc(x + 1, y, [255, 40, 30], k); addc(x, y - 1, [255, 40, 30], k * 0.6); addc(x + 1, y - 1, [255, 40, 30], k * 0.6); }
+      var T = TURB[i], hub = hubOf(T), nh = Math.max(1.2, T.h * 0.03), x = Math.floor(hub[0] + T.h * 0.05), y = Math.floor(hub[1] - nh * 1.35) - 1;
+      blend(x, y, mix(hex("#5c1410"), [255, 74, 52], k), 0.4 + 0.6 * k);
+      if (T.dist <= 1) { blend(x + 1, y, mix(hex("#5c1410"), [255, 74, 52], k), 0.4 + 0.6 * k); glow(x + 1, y + 0.5, 6, 5, [190, 34, 22], k * (0.5 + 0.5 * d)); }
+      else glow(x + 0.5, y + 0.5, 3, 3, [150, 30, 22], k * (0.4 + 0.5 * d));
     }
   }
 
-  function birds(t) {
-    var s = frac(t / DURATION), x = -10 + s * (W + 20), y = 46 + Math.sin(s * TAU * 2) * 4;
-    for (var k = 0; k < 4; k++) {
-      var bx = Math.round(x - k * 7), by = Math.round(y + k * 2 + Math.sin(t * 7 + k) * 0.8), up = frac(t * 2.5 + k * 0.3) < 0.5;
-      blend(bx, by, hex("#2a2234"), 0.8);
-      blend(bx - 1, by + (up ? -1 : 0), hex("#2a2234"), 0.7); blend(bx + 1, by + (up ? -1 : 0), hex("#2a2234"), 0.7);
+  /* ---------- in the air: a kestrel on the wind above the slope, later a long skein of birds going home ---------- */
+  /* the bird facing left: wings high, level and pressed down while it hangs, and flat for the glide */
+  var KEST = [
+    ["...#......#..", "...##....##..", "....##..##...", ".....####....", "..######.....", "...#######...", ".......###...", ".........##..", "..........##."],
+    [".............", "##.........##", ".####...####.", "...#######...", "..######.....", "...#######...", ".......###...", ".........##..", "..........##."],
+    [".............", ".............", ".....##......", "..#######....", ".##.#####....", "##..######...", "#......####..", ".........##..", "..........##."],
+    [".............", ".............", "##...........", ".####....###.", "...#######...", "..#########..", ".......######", ".............", "............."]
+  ];
+  function kestrel(u, t) {
+    if (t < 2 || t > 18) return;
+    /* in from the right, a stand on the wind, a drop, a second stand, away downwind */
+    var a = sstep(2, 5, t), dr = sstep(9.2, 9.8, t), ex = sstep(14, 18, t), x = 336 - 160 * a + 176 * ex * ex + 0.8 * Math.sin(t * 1.9) * a, y = 72 + 18 * a * a - 5 * Math.sin(Math.PI * a) + 8 * dr + 0.8 * Math.sin(t * 2.6) - 46 * ex * ex;
+    var hang = t > 4.6 && t < 14.2 && !(t > 9.1 && t < 9.9), S = KEST[hang ? [0, 1, 2, 1][Math.floor(t * 22) & 3] : 3], face = t < 14.5 ? 1 : -1, c = hex("#241826"), c2 = hex("#4a2e38"), X = Math.round(x), Y = Math.round(y);
+    for (var r = 0; r < 9; r++) for (var q = 0; q < 13; q++) if (S[r].charAt(q) === "#") blend(X + (q - 5) * face, Y + r - 4, r < 3 ? c2 : c, r < 3 ? 0.85 : 0.97);
+  }
+  function skein(t) {
+    var k = (t - 19) / 17; if (k <= 0 || k >= 1) return;
+    for (var i = 0; i < 23; i++) {
+      var arm = i < 14 ? i : i - 14 + 1, side = i < 14 ? 1 : -1, x = 326 - k * 440 + arm * 5.2 + (h2(i, 1, 91) - 0.5) * 2.4, y = 66 - 10 * k + side * arm * 1.9 + 1.5 * Math.sin(t * 0.8 + arm * 0.35) + (side < 0 ? 0.6 : 0);
+      if (x < -5 || x > 325) continue;
+      var f = Math.sin(t * TAU * 1.9 - arm * 0.5 + h2(i, 2, 91) * 1.6), c = hex("#241c30"), X = Math.floor(x), Y = Math.floor(y), up = f > 0.35 ? -1 : (f < -0.35 ? 1 : 0);
+      blend(X, Y, c, 0.95); blend(X + 1, Y, c, 0.6); blend(X - 1, Y, c, 0.35); blend(X, Y + up, c, 0.75); blend(X + 1, Y + up * 2, c, up ? 0.6 : 0.2);
     }
+  }
+
+  /* sounds that belong to a moment of the film: played when the film runs over their frame */
+  var CUES = [], LASTFR = -9, SND = null;
+  function cues(fr) {
+    if (SND && fr === LASTFR + 1 && SND.ctx.state === "running") for (var i = 0; i < CUES.length; i++) if (CUES[i][0] === fr) CUES[i][1](SND.ctx.currentTime + 0.02);
+    LASTFR = fr;
   }
 
   function render(fr) {
-    var t = (fr % FRAMES) / FPS;
-    F.set(BASE);
-    clouds(t);
-    birds(t);
-    for (var i = 0; i < 5; i++) drawTurbine(TURB[i], t);
-    bladeShadow(t);
-    drawTurbine(TURB[5], t);
-    drawTurbine(TURB[6], t);
-    van(t);
-    grass(t);
-    aviation(t);
-    for (var p = 0, o = 0; p < W * H; p++, o += 4) { px[o] = F[p * 3]; px[o + 1] = F[p * 3 + 1]; px[o + 2] = F[p * 3 + 2]; px[o + 3] = 255; }
+    fr = fr % FRAMES;
+    var t = fr / FPS, u = fr / FRAMES, d = DUSK[fr], cv = COVER[fr], i;
+    sky(u, t, fr);
+    skein(t);
+    for (i = 0; i < 3; i++) drawTurbine(TURB[i], t, d, cv);
+    land(FARY, MIDY, d);
+    drawTurbine(TURB[3], t, d, cv); drawTurbine(TURB[4], t, d, cv);
+    land(MIDY, NEARY, d);
+    mist(u, d);
+    shadows(t);
+    drawTurbine(TURB[5], t, d, cv);
+    drawTurbine(TURB[6], t, d, cv);
+    slope(u, d, cv);
+    fence(d);
+    van(t, d, cv);
+    technician(t, d);
+    grass(u, d, cv);
+    kestrel(u, t);
+    aviation(t, d);
+    for (var p = 0, o = 0, q = 0; p < W * H; p++, o += 4, q += 3) { px[o] = F[q]; px[o + 1] = F[q + 1]; px[o + 2] = F[q + 2]; px[o + 3] = 255; }
     A.grade(px, W, H, { exposure: 1.0, saturation: 1.0, shadows: [6, 2, 14, 0.25], focus: [0.5, 0.5, 0.6, 0.7, 0.08, 2] });
     A.bloom(px, W, H, BLOOM);
     A.print(px, W, H, LUT, fr, PRINT);
     fctx.putImageData(frame, 0, 0);
+    cues(fr);
   }
 
   /* ---------- sound: wind over the ridge and the slow swish of the nearest rotor ---------- */
@@ -556,13 +770,32 @@ excerpt: "A high ridge at sunset, drawn pixel by pixel in the browser: wind turb
       o.connect(g); g.connect(out); o.start(when); o.stop(when + 0.08);
     }
     setInterval(function () { if (Math.random() < 0.5) { var b = ctx.currentTime + Math.random(); for (var q = 0; q < 3; q++) chirp(b + q * 0.11); } }, 5000);
-    return { ctx: ctx, out: out };
+    /* one call, a tone that bends; the kestrel's is a quick run of high ones, the skein's are low and far off */
+    function call(when, f0, f1, d, v, type) {
+      var o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = type; o.frequency.setValueAtTime(f0, when); o.frequency.exponentialRampToValueAtTime(f1, when + d);
+      g.gain.setValueAtTime(0.0001, when); g.gain.exponentialRampToValueAtTime(v, when + d * 0.25); g.gain.exponentialRampToValueAtTime(0.0001, when + d);
+      o.connect(g); g.connect(out); o.start(when); o.stop(when + d + 0.02);
+    }
+    function kee(when) { for (var n = 0; n < 6; n++) call(when + n * 0.17, 2500, 3050, 0.11, 0.011, "triangle"); }
+    function geese(when) { for (var n = 0; n < 7; n++) call(when + n * 0.45 + Math.random() * 0.25, 430 + Math.random() * 90, 330 + Math.random() * 50, 0.22, 0.012, "triangle"); }
+    /* the van's back door: a dull knock with a little metal in it */
+    function door(when) {
+      var s = ctx.createBufferSource(), lp = ctx.createBiquadFilter(), g = ctx.createGain();
+      s.buffer = brown; lp.type = "lowpass"; lp.frequency.value = 480;
+      g.gain.setValueAtTime(0.0001, when); g.gain.exponentialRampToValueAtTime(0.4, when + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, when + 0.22);
+      s.connect(lp); lp.connect(g); g.connect(out); s.start(when, Math.random() * 3); s.stop(when + 0.24);
+      call(when + 0.01, 620, 540, 0.12, 0.012, "square");
+    }
+    CUES = [[170, kee], [372, kee], [640, geese], [780, geese], [675, door], [868, door]];
+    SND = { ctx: ctx, out: out };
+    return SND;
   }
 
   A.mount({
     prefix: "tur", app: "turbines-app",
     W: W, H: H, fps: FPS, frames: FRAMES,
-    frame0: Math.round(FRAMES * 0.2),
+    frame0: 54,
     film: film, frameColor: "#0b0a12", gain: 1.1,
     render: render, startAudio: startAudio
   });

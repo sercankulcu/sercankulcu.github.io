@@ -1,12 +1,12 @@
 ---
 layout: without-sidebar
 title: "Harbour at Night"
-description: "A small Black Sea fishing harbour at night, made with three.js: rippling lamp reflections, bobbing wooden boats, a blinking green light, a hillside town."
+description: "A small Black Sea fishing harbour at night, made with three.js: rippling lamp reflections, moored wooden boats and one small boat coming in by lantern."
 permalink: /art/webgl/harbour-at-night/
 header:
   image: art/webgl/harbour-at-night.webp
 og_image: https://sercankulcu.github.io/images/art/webgl/harbour-at-night.png
-excerpt: "A small Black Sea fishing harbour at night, made with three.js: calm reflective water with long rippling reflections of the quay lamps, wooden boats bobbing at their moorings, a blinking green harbour light and a hillside town under a thin moon, looping every 48 seconds."
+excerpt: "A small Black Sea fishing harbour at night, made with three.js: calm reflective water with long rippling reflections of the quay lamps, wooden boats bobbing at their moorings, one small boat coming in with a lantern at its bow, a blinking green harbour light and a hillside town under a thin moon, looping every 48 seconds."
 ---
 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,8..60,300;0,8..60,400;1,8..60,300&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -199,15 +199,15 @@ excerpt: "A small Black Sea fishing harbour at night, made with three.js: calm r
     <span class="glm-where">Black Sea · 23:40 · calm</span>
   </div>
 
-  <div role="button" class="liman-screen" id="glm-screen" style="background-image:url(/images/art/webgl/harbour-at-night.webp);background-position:center;background-size:contain;background-repeat:no-repeat" tabindex="0" aria-label="Play or pause the scene: a small fishing harbour at night, wooden boats bobbing on calm water that carries long rippling reflections of the quay lamps, a green harbour light blinking under a thin moon">
+  <div role="button" class="liman-screen" id="glm-screen" style="background-image:url(/images/art/webgl/harbour-at-night.webp);background-position:center;background-size:contain;background-repeat:no-repeat" tabindex="0" aria-label="Play or pause the scene: a small fishing harbour at night, wooden boats bobbing on calm water that carries long rippling reflections of the quay lamps, a green harbour light blinking under a thin moon, and one small boat coming in with a lantern at its bow">
   </div>
 
   <div class="liman-bar">
     <button class="glm-key" id="glm-play" type="button" aria-label="Pause" title="Pause (Space)">
       <svg viewBox="0 0 16 16" aria-hidden="true"><path id="glm-ico-play" d="M4 2h3v12H4zM9 2h3v12H9z"></path></svg>
     </button>
-    <input type="range" id="glm-scrub" min="0" max="1439" step="1" value="480" aria-label="Time">
-    <span class="liman-clock" id="glm-clock">00:12 / 00:48</span>
+    <input type="range" id="glm-scrub" min="0" max="1439" step="1" value="810" aria-label="Time">
+    <span class="liman-clock" id="glm-clock">00:27 / 00:48</span>
     <button class="glm-key" id="glm-sound" type="button" aria-label="Sound on" title="Sound on (M)">
       <svg viewBox="0 0 16 16" aria-hidden="true"><path id="glm-ico-sound" d="M3 6h2.5L9 3v10L5.5 10H3zM11.2 5.1l1-1c2.4 2 2.4 5.8 0 7.8l-1-1c1.7-1.5 1.7-4.3 0-5.8z"></path></svg>
     </button>
@@ -600,7 +600,7 @@ var waterShader = {
   ].join("\n"),
   fragmentShader: [
     "uniform vec3 color; uniform sampler2D tDiffuse; uniform float uT; uniform vec3 uFog; uniform float uFogD;",
-    "uniform vec3 uLP[12]; uniform vec3 uLC[12];",
+    "uniform vec3 uLP[13]; uniform vec3 uLC[13];",
     "varying vec4 vUv; varying vec3 vW;",
     "float h1(float n) { return fract(sin(n * 12.9898) * 43758.5453); }",
     "void main() {",
@@ -632,7 +632,7 @@ var waterShader = {
     "  F = mix(0.25, 1.0, F);",
     "  vec3 deep = vec3(0.004, 0.009, 0.013);",
     "  vec3 col = mix(deep, refl * color, F);",
-    "  for (int i = 0; i < 12; i++) {",
+    "  for (int i = 0; i < 13; i++) {",
     "    vec3 Lv = uLP[i] - vW; float ld = length(Lv); vec3 L = Lv / ld;",
     "    float ndh = max(dot(N, normalize(L + V)), 0.0);",
     "    float g = pow(ndh, 2400.0) * 7.0 + pow(ndh, 260.0) * 0.16;",
@@ -651,7 +651,7 @@ water.rotation.x = -Math.PI / 2;
 water.position.set(0, 0, -500);
 scene.add(water);
 var waterU = water.material.uniforms;
-for (var lu = 0; lu < 12; lu++) { waterU.uLP.value.push(new THREE.Vector3(0, -100, 0)); waterU.uLC.value.push(new THREE.Color(0, 0, 0)); }
+for (var lu = 0; lu < 13; lu++) { waterU.uLP.value.push(new THREE.Vector3(0, -100, 0)); waterU.uLC.value.push(new THREE.Color(0, 0, 0)); }
 
 /* ---------- Quays ---------- */
 var QTOP = 1.6;
@@ -1169,6 +1169,59 @@ for (var bk = 0; bk < BOATS.length; bk++) {
 
 /* A distant boat's lights out beyond the breakwater */
 var farBoat = glow(lin(1.8, 1.6, 1.3), 3.2, 120, 2.2, -380, false);
+/* A small boat comes home across the harbour: a lantern on a pole at the bow, the fisherman at the tiller. */
+var sandal = new THREE.Group(), sandalIn = new THREE.Group(); sandal.add(sandalIn); scene.add(sandal);
+var lampGlow, lampLight;
+(function () {
+  var hull = new THREE.Mesh(makeHull(5.0, 1.8, 0.5, 0.55), new THREE.MeshStandardMaterial({ map: hullTex("#3d6b4a", "#e6dcb8", "#d8d2c4"), roughness: 0.55, side: THREE.DoubleSide }));
+  hull.material.map.wrapS = THREE.RepeatWrapping; sandalIn.add(hull);
+  for (var sd = -1; sd <= 1; sd += 2) sandalIn.add(new THREE.Mesh(new THREE.TubeGeometry(railCurve(5.0, 1.8, 0.55, sd), 40, 0.045, 6), railMat));
+  var shp = new THREE.Shape(), q;
+  for (q = 0; q <= 24; q++) shp[q ? "lineTo" : "moveTo"]((q / 24 - 0.5) * 4.9, hullShape(q / 24, 1.8) * 0.9);
+  for (q = 24; q >= 0; q--) shp.lineTo((q / 24 - 0.5) * 4.9, -hullShape(q / 24, 1.8) * 0.9);
+  var dg = new THREE.ShapeGeometry(shp); dg.rotateX(-Math.PI / 2); var dk = new THREE.Mesh(dg, deckMat); dk.position.y = 0.2; sandalIn.add(dk);
+  function part(geo, mat, x, y, z, rz, rx) { var m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.set(rx || 0, 0, rz || 0); sandalIn.add(m); return m; }
+  var coat = new THREE.MeshStandardMaterial({ color: 0x3a4a5e, roughness: 0.9 }), skin = new THREE.MeshStandardMaterial({ color: 0xb98662, roughness: 0.8 }), cap = new THREE.MeshStandardMaterial({ color: 0x1d2026, roughness: 0.9 });
+  part(new THREE.BoxGeometry(0.3, 0.06, 1.4), deckMat, -1.5, 0.5, 0); part(new THREE.BoxGeometry(0.24, 0.06, 1.55), deckMat, 0.3, 0.5, 0);
+  part(new THREE.CapsuleGeometry(0.21, 0.42, 6, 14), coat, -1.45, 0.92, 0, -0.12);
+  part(new THREE.CapsuleGeometry(0.095, 0.4, 5, 10), cap, -1.22, 0.56, 0.12, 1.45); part(new THREE.CapsuleGeometry(0.095, 0.4, 5, 10), cap, -1.22, 0.56, -0.12, 1.45);
+  part(new THREE.CapsuleGeometry(0.07, 0.42, 5, 10), coat, -1.7, 0.93, 0.24, -0.75); part(new THREE.CapsuleGeometry(0.07, 0.36, 5, 10), coat, -1.25, 0.86, -0.22, 0.8);
+  part(new THREE.SphereGeometry(0.125, 16, 12), skin, -1.4, 1.38, 0); part(new THREE.SphereGeometry(0.135, 16, 10, 0, TAU, 0, Math.PI / 2), cap, -1.41, 1.42, 0); part(new THREE.CylinderGeometry(0.1, 0.1, 0.02, 14), cap, -1.31, 1.43, 0);
+  part(new THREE.BoxGeometry(0.34, 0.42, 0.26), cap, -2.5, 0.86, 0); part(new THREE.CylinderGeometry(0.05, 0.05, 0.8, 8), cap, -2.55, 0.35, 0); part(new THREE.CylinderGeometry(0.02, 0.02, 0.62, 6), cap, -2.15, 0.9, 0.08, 1.4);
+  part(new THREE.CylinderGeometry(0.02, 0.025, 1.5, 8), railMat, 1.55, 0.95, 0); part(new THREE.CylinderGeometry(0.07, 0.07, 0.2, 12), litMat, 1.55, 1.62, 0); part(new THREE.ConeGeometry(0.11, 0.1, 12), cap, 1.55, 1.77, 0);
+  part(new THREE.TorusGeometry(0.24, 0.07, 8, 18), new THREE.MeshStandardMaterial({ map: netTex, color: 0x4c7a70, roughness: 1 }), 0.95, 0.3, 0.05, 0, Math.PI / 2);
+  lampLight = new THREE.PointLight(0xffb468, 7, 9, 2); lampLight.position.set(1.4, 1.75, 0.1); sandalIn.add(lampLight);
+  lampGlow = glow(lin(1.3, 0.78, 0.32), 1.5, 0, -50, 0);
+})();
+var wakeTex = canvasTex(256, 128, function (g, w, h) {
+  g.clearRect(0, 0, w, h);
+  for (var i = 0; i < 260; i++) {
+    var x = hash(i + 1300) * w, k = 1 - x / w, y = h / 2 + (hash(i + 1301) - 0.5) * h * (0.16 + 0.7 * k) * (i % 3 ? 1 : 0.4);
+    g.fillStyle = "rgba(190,205,220," + (0.05 + 0.3 * (1 - k) * hash(i + 1302)) * smooth(1, 0.94, x / w) + ")";
+    g.beginPath(); g.ellipse(x, y, 3 + hash(i + 1303) * 10, 0.8 + hash(i + 1304) * 1.4, 0, 0, TAU); g.fill();
+  }
+});
+var wake = new THREE.Mesh(new THREE.PlaneGeometry(9, 2.6), new THREE.MeshBasicMaterial({ map: wakeTex, transparent: true, opacity: 0.4, depthWrite: false }));
+wake.rotation.x = -Math.PI / 2; wake.renderOrder = 2; scene.add(wake);
+var OUT0 = 11, OUT1 = 43, SMOV = new THREE.CatmullRomCurve3([new THREE.Vector3(14.5, 0, -3), new THREE.Vector3(9, 0, -5), new THREE.Vector3(3, 0, -6.4), new THREE.Vector3(-3.2, 0, -5.4), new THREE.Vector3(-8, 0, -1.8), new THREE.Vector3(-10.6, 0, 3.4), new THREE.Vector3(-11.2, 0, 10)]), SPT = new THREE.Vector3(), STG = new THREE.Vector3();
+function moveSandal(t, w) {
+  var s = Math.min(1, Math.max(0, (t - OUT0) / (OUT1 - OUT0))), on = t > OUT0 && t < OUT1;
+  sandal.visible = lampGlow.visible = wake.visible = on; lampLight.intensity = on ? 7 * smooth(OUT0, OUT0 + 2, t) * smooth(OUT1, OUT1 - 2, t) : 0;
+  SMOV.getPointAt(s, SPT); SMOV.getTangentAt(s, STG);
+  sandal.position.set(SPT.x, 0.03 * Math.sin(w * 9) + 0.02 * Math.sin(w * 13 + 1), SPT.z); sandal.rotation.y = Math.atan2(-STG.z, STG.x);
+  sandalIn.rotation.set(0.03 * Math.sin(w * 11), 0, 0.02 * Math.sin(w * 8 + 1) + 0.03);
+  sandal.updateMatrixWorld(true); lampLight.getWorldPosition(lampGlow.position);
+  wake.position.set(SPT.x - STG.x * 6.6, 0.03, SPT.z - STG.z * 6.6); wake.rotation.z = Math.atan2(-STG.z, STG.x); wake.material.opacity = 0.42;
+}
+
+/* A shooting star over the hill. */
+var meteorTex = canvasTex(256, 16, function (g, w, h) { var gr = g.createLinearGradient(0, 0, w, 0); gr.addColorStop(0, "rgba(255,255,255,0)"); gr.addColorStop(0.9, "rgba(220,232,255,0.8)"); gr.addColorStop(1, "rgba(255,255,255,1)"); g.fillStyle = gr; g.beginPath(); g.moveTo(0, h / 2); g.quadraticCurveTo(w, 1, w, h / 2); g.quadraticCurveTo(w, h - 1, 0, h / 2); g.fill(); });
+var meteor = new THREE.Mesh(new THREE.PlaneGeometry(74, 1.5), new THREE.MeshBasicMaterial({ map: meteorTex, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, side: THREE.DoubleSide }));
+meteor.rotation.z = -0.42; scene.add(meteor);
+function moveMeteor(t) {
+  var q = (t - 7.6) / 0.95; meteor.visible = q > 0 && q < 1; if (!meteor.visible) return;
+  meteor.position.set(-150 + 200 * q, 262 - 89 * q, -560); meteor.scale.x = 0.3 + 0.7 * Math.sin(q * Math.PI); meteor.material.opacity = Math.sin(q * Math.PI);
+}
 var farRed = glow(lin(2.0, 0.3, 0.2), 2.4, 122, 1.6, -380, false);
 
 /* ---------- Post: subtle bloom ---------- */
@@ -1180,7 +1233,10 @@ composer.addPass(bloom);
 composer.addPass(new OutputPass());
 
 var WV = new THREE.Vector3();
+
+var curT = 0;
 function render(t) {
+  curT = t;
   var u = t / DURATION, w = u * TAU;
   waterU.uT.value = w;
   starMat.uniforms.uT.value = w;
@@ -1213,6 +1269,7 @@ function render(t) {
   var fb = 0.85 + 0.15 * Math.sin(w * 7 + 1.2);
   farBoat.material.opacity = fb;
 
+  moveSandal(t, w); moveMeteor(t);
   var LP = waterU.uLP.value, LC = waterU.uLC.value, li = 0;
   for (var q = 0; q < BULB.length; q++) { LP[li].copy(BULB[q]); LC[li].setRGB(1.0, 0.42, 0.1); li++; }
   LP[li].copy(greenL.position); LC[li].setRGB(0.1, 1.4, 0.4).multiplyScalar(flash); li++;
@@ -1220,6 +1277,7 @@ function render(t) {
     if (BOATS[bq].glow) { LP[li].copy(BOATS[bq].glow.position); LC[li].setRGB(0.5, 0.26, 0.08); li++; }
     if (BOATS[bq].mGlow) { LP[li].copy(BOATS[bq].mGlow.position); LC[li].setRGB(0.6, 0.56, 0.48); li++; }
   }
+  LP[li].copy(lampGlow.position); LC[li].setRGB(0.8, 0.42, 0.13).multiplyScalar(lampGlow.visible ? 1 : 0); li++;
   LP[li].copy(MOON_DIR).multiplyScalar(5000); LC[li].setRGB(0.22, 0.27, 0.36).multiplyScalar(170); li++;
   composer.render();
 }
@@ -1290,7 +1348,24 @@ function startAudio() {
     g.gain.setValueAtTime(0.0001, when); g.gain.exponentialRampToValueAtTime(0.045, when + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, when + 0.19);
     o.connect(bp); bp.connect(g); g.connect(dogBus); o.start(when); o.stop(when + 0.22);
   }
+  function outboard(when) {
+    var D = OUT1 - OUT0, o = ctx.createOscillator(), am = ctx.createOscillator(), ag = ctx.createGain(), lp = ctx.createBiquadFilter(), g = ctx.createGain(), e = ctx.createGain();
+    o.type = "sawtooth"; o.frequency.setValueAtTime(38, when); o.frequency.linearRampToValueAtTime(74, when + 4); o.frequency.linearRampToValueAtTime(70, when + D);
+    am.type = "square"; am.frequency.setValueAtTime(7, when); am.frequency.linearRampToValueAtTime(13, when + 4); ag.gain.value = 0.4; am.connect(ag); ag.connect(g.gain); g.gain.value = 0.6;
+    lp.type = "lowpass"; lp.frequency.value = 340;
+    e.gain.setValueAtTime(0.0001, when); e.gain.exponentialRampToValueAtTime(0.045, when + 1.2); e.gain.setValueAtTime(0.045, when + D * 0.5); e.gain.exponentialRampToValueAtTime(0.0001, when + D + 2);
+    o.connect(lp); lp.connect(g); g.connect(e); e.connect(out); o.start(when); am.start(when); o.stop(when + D + 2.1); am.stop(when + D + 2.1);
+  }
+  function cues(list) {
+    var prev = curT;
+    return setInterval(function () {
+      var now = curT;
+      list.forEach(function (c) { if (now >= c[0] && prev < c[0] && now - prev < 1.5) c[1](ctx.currentTime + 0.02); });
+      prev = now;
+    }, 120);
+  }
   var timers = [
+    cues([[OUT0, outboard]]),
     setInterval(function () {
       var b = ctx.currentTime;
       if (Math.random() < 0.75) slap(b + Math.random() * 0.5, 0.05 + Math.random() * 0.07);
@@ -1303,7 +1378,7 @@ function startAudio() {
 }
 
 mount({
-  prefix: "glm", app: "liman-app", duration: DURATION, t0: 6,
+  prefix: "glm", app: "liman-app", duration: DURATION, t0: 27,
   renderer: renderer, render: render,
   resize: function (w, h) {
     camera.aspect = w / h; camera.updateProjectionMatrix();

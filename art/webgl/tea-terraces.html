@@ -1,12 +1,12 @@
 ---
 layout: without-sidebar
 title: "Tea Terraces"
-description: "Steep tea terraces in Rize at dawn, in three.js: thousands of clipped bushes along the contours, valley mist and ridges fading into blue haze."
+description: "Steep tea terraces in Rize at dawn, in three.js: clipped bushes along the contours, a small ropeway over the valley, mist and ridges in blue haze."
 permalink: /art/webgl/tea-terraces/
 header:
   image: art/webgl/tea-terraces.webp
 og_image: https://sercankulcu.github.io/images/art/webgl/tea-terraces.png
-excerpt: "Steep tea terraces in Rize at dawn, made with three.js: thousands of clipped tea bushes following the contours, cloud-mist breathing in the valleys and ridges fading into blue haze as the first sun gilds the rows, looping every 48 seconds."
+excerpt: "Steep tea terraces in Rize at dawn, made with three.js: thousands of clipped tea bushes following the contours, a small ropeway carrying crates of leaves over the valley, cloud-mist breathing below and ridges fading into blue haze as the first sun gilds the rows, looping every 48 seconds."
 ---
 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,8..60,300;0,8..60,400;1,8..60,300&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -199,15 +199,15 @@ excerpt: "Steep tea terraces in Rize at dawn, made with three.js: thousands of c
     <span class="ctr-where">Rize · 06:30 · dawn</span>
   </div>
 
-  <div role="button" class="teras-screen" id="ctr-screen" style="background-image:url(/images/art/webgl/tea-terraces.webp);background-position:center;background-size:contain;background-repeat:no-repeat" tabindex="0" aria-label="Play or pause the scene: rows of clipped tea bushes curving down a steep Rize hillside at dawn, white mist drifting in the valleys below and ridge after ridge fading into blue haze as the first sun turns the tops gold">
+  <div role="button" class="teras-screen" id="ctr-screen" style="background-image:url(/images/art/webgl/tea-terraces.webp);background-position:center;background-size:contain;background-repeat:no-repeat" tabindex="0" aria-label="Play or pause the scene: rows of clipped tea bushes curving down a steep Rize hillside at dawn, a small ropeway carrying crates over the valley, a flock of birds, white mist drifting below and ridge after ridge fading into blue haze as the first sun turns the tops gold">
   </div>
 
   <div class="teras-bar">
     <button class="ctr-key" id="ctr-play" type="button" aria-label="Pause" title="Pause (Space)">
       <svg viewBox="0 0 16 16" aria-hidden="true"><path id="ctr-ico-play" d="M4 2h3v12H4zM9 2h3v12H9z"></path></svg>
     </button>
-    <input type="range" id="ctr-scrub" min="0" max="1439" step="1" value="480" aria-label="Time">
-    <span class="teras-clock" id="ctr-clock">00:12 / 00:48</span>
+    <input type="range" id="ctr-scrub" min="0" max="1439" step="1" value="660" aria-label="Time">
+    <span class="teras-clock" id="ctr-clock">00:22 / 00:48</span>
     <button class="ctr-key" id="ctr-sound" type="button" aria-label="Sound on" title="Sound on (M)">
       <svg viewBox="0 0 16 16" aria-hidden="true"><path id="ctr-ico-sound" d="M3 6h2.5L9 3v10L5.5 10H3zM11.2 5.1l1-1c2.4 2 2.4 5.8 0 7.8l-1-1c1.7-1.5 1.7-4.3 0-5.8z"></path></svg>
     </button>
@@ -918,7 +918,76 @@ scene.add(sunL); scene.add(sunL.target);
 var hemi = new THREE.HemisphereLight(0x7f9cd0, 0x26301f, 0.38);
 scene.add(hemi);
 
+/* The cable that carries tea across the valley: two wires from the shelter to the far slope. Four crates hang on it,
+   full ones going over, empty ones coming back; the winch runs for a while in each loop and moves them one place on. */
+var RA = new THREE.Vector3(SH_X - 0.4, SH_Y + 3.5, SH_Z - 3.2), RBX = 6, RBZ = -92;
+var RB = new THREE.Vector3(RBX, hill(RBX, RBZ) + 5.2, RBZ), RSIDE = new THREE.Vector3(RB.z - RA.z, 0, RA.x - RB.x).normalize().multiplyScalar(0.75);
+function wireAt(side, s, o) {
+  o.lerpVectors(RA, RB, s).addScaledVector(RSIDE, side); o.y -= 4 * 5.5 * s * (1 - s); return o;
+}
+var wireMat = hazeify(new THREE.MeshStandardMaterial({ color: 0x23211f, roughness: 0.6, metalness: 0.4 }));
+var steelMat = hazeify(new THREE.MeshStandardMaterial({ color: 0x4a4744, roughness: 0.55, metalness: 0.6 }));
+[-1, 1].forEach(function (sd) {
+  var pts = []; for (var i = 0; i <= 40; i++) pts.push(wireAt(sd, i / 40, new THREE.Vector3()));
+  scene.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 160, 0.026, 5), wireMat));
+});
+[RA, RB].forEach(function (E, i) {
+  var gy = hill(E.x, E.z), H = E.y - gy + 0.25, k = i ? 1.7 : 1;
+  [-1, 1].forEach(function (sd) {
+    var m = new THREE.Mesh(new THREE.CylinderGeometry(0.075 * k, 0.1 * k, H, 8), woodMat);
+    m.position.set(E.x + RSIDE.x * sd * 1.25, gy + H / 2, E.z + RSIDE.z * sd * 1.25); m.castShadow = true; scene.add(m);
+  });
+  var bar = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.14 * k, 0.14 * k), woodMat);
+  bar.position.set(E.x, E.y + 0.1, E.z); bar.rotation.y = Math.atan2(-RSIDE.z, RSIDE.x); bar.castShadow = true; scene.add(bar);
+});
+var sackMat = hazeify(new THREE.MeshStandardMaterial({ color: 0xd8d3bf, roughness: 0.95 }));
+var CRATES = [];
+for (var cr = 0; cr < 4; cr++) {
+  var cg = new THREE.Group(), load = new THREE.Group(), cb = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.5, 0.8), woodMat);
+  cb.position.y = -1.45; cg.add(cb);
+  [-1, 1].forEach(function (sd) { var h = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 1.2, 5), steelMat); h.position.set(sd * 0.27, -0.6, 0); h.rotation.z = sd * 0.45; cg.add(h); });
+  var wh = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.06, 14), steelMat); wh.rotation.x = Math.PI / 2; wh.position.y = 0.06; cg.add(wh);
+  [[-0.3, -1.1, 0], [0.28, -1.08, 0.05], [0, -0.9, -0.05]].forEach(function (a) { var s = new THREE.Mesh(new THREE.SphereGeometry(0.33, 14, 10), sackMat); s.scale.set(1.05, 0.8, 0.95); s.position.set(a[0], a[1], a[2]); load.add(s); });
+  var tuft = new THREE.Mesh(new THREE.SphereGeometry(0.3, 14, 8), leafFill); tuft.scale.set(1.2, 0.6, 1); tuft.position.set(0, -0.78, 0); load.add(tuft);
+  cg.add(load); cg.children.concat(load.children).forEach(function (m) { m.castShadow = true; });
+  cg.rotation.y = Math.atan2(-(RB.z - RA.z), RB.x - RA.x); scene.add(cg); CRATES.push({ g: cg, load: load });
+}
+var ROPE_ON = 11, ROPE_OFF = 39;
+function ropeRun(t) { var q = Math.min(1, Math.max(0, (t - ROPE_ON) / (ROPE_OFF - ROPE_ON))), e = 0.09; return q < e ? q * q / (2 * e * (1 - e)) : q > 1 - e ? 1 - (1 - q) * (1 - q) / (2 * e * (1 - e)) : (q - e / 2) / (1 - e); }
+function moveCrates(t) {
+  var run = ropeRun(t), going = smooth(ROPE_ON, ROPE_ON + 2, t) * (1 - smooth(ROPE_OFF - 1, ROPE_OFF + 5, t));
+  for (var i = 0; i < 4; i++) {
+    var s = frac((i + 0.28 + run) / 4) * 2, out = s < 1, C = CRATES[i];
+    wireAt(out ? 1 : -1, out ? s : 2 - s, C.g.position); C.load.visible = out;
+    C.g.rotation.z = 0.02 * Math.sin(t / 48 * TAU * 11 + i) + 0.05 * going * Math.sin(t / 48 * TAU * 19 + i * 2);
+  }
+}
+
+/* A small flock crosses the valley, bunching and spreading. */
+var FLOCK = 26, birdGeo = new THREE.BufferGeometry();
+birdGeo.setAttribute("position", new THREE.Float32BufferAttribute([0.28, 0, 0, -0.22, 0, 0.05, -0.05, 0, 0.62, 0.28, 0, 0, -0.05, 0, -0.62, -0.22, 0, -0.05, 0.3, 0.02, 0, -0.34, 0, 0.07, -0.34, 0, -0.07], 3));
+var flapA = { value: 0 };
+var birdMat = new THREE.MeshBasicMaterial({ color: 0x2b2e33, side: THREE.DoubleSide });
+birdMat.onBeforeCompile = function (sh) {
+  sh.uniforms.uFlap = flapA;
+  sh.vertexShader = "uniform float uFlap;\n" + sh.vertexShader.replace("#include \x3cbegin_vertex>", "#include \x3cbegin_vertex>\ntransformed.y += abs(position.z) * 0.9 * sin(uFlap + float(gl_InstanceID) * 1.7);");
+};
+var birds = new THREE.InstancedMesh(birdGeo, birdMat, FLOCK); birds.frustumCulled = false; scene.add(birds);
+var BM = new THREE.Object3D();
+function moveBirds(t) {
+  var q = (t - 20) / 15; birds.visible = q > 0 && q < 1; if (!birds.visible) return;
+  flapA.value = t * 15;
+  for (var i = 0; i < FLOCK; i++) {
+    var a = hash(i + 900), b = hash(i + 940), c = hash(i + 980), open = 1 + 0.5 * Math.sin(q * 7 + b * 2), s = q * 1.25 - a * 0.16 * open;
+    BM.position.set(-62 + s * 160 + 3 * Math.sin(q * 9 + b * 6), CAM0.y - 4 + 9 * Math.sin(s * 2.6) + (b - 0.5) * 7 * open + Math.sin(q * 21 + c * 6) * 0.7, -46 - 16 * s + (c - 0.5) * 9 * open);
+    BM.rotation.set(0, 0.12, 0.24 * Math.cos(s * 2.6)); BM.scale.setScalar(0.85 + c * 0.3); BM.updateMatrix(); birds.setMatrixAt(i, BM.matrix);
+  }
+  birds.instanceMatrix.needsUpdate = true;
+}
+
+var curT = 0;
 function render(t) {
+  curT = t;
   var u = t / DURATION, a = u * TAU;
   U.uU.value = u;
   var lift = 0.012 * Math.sin(a);
@@ -933,6 +1002,7 @@ function render(t) {
   camera.position.set(CAM0.x + 1.2 * Math.sin(a), CAM0.y + 0.25 * Math.sin(a * 2), CAM0.z - 0.6 * Math.cos(a));
   camera.lookAt(LOOK.x + 1.5 * Math.sin(a), LOOK.y, LOOK.z);
   sky.position.copy(camera.position);
+  moveCrates(t); moveBirds(t);
   renderer.render(scene, camera);
 }
 
@@ -986,7 +1056,25 @@ function startAudio() {
     o.connect(bp); o2.connect(bp); bp.connect(lp); lp.connect(g); g.connect(out); g.connect(dl); dl.connect(fb); fb.connect(dl); dl.connect(dg); dg.connect(out);
     o.start(when); o2.start(when); vib.start(when); o.stop(end + 0.1); o2.stop(end + 0.1); vib.stop(end + 0.1);
   }
+  function winch(when) {
+    var D = ROPE_OFF - ROPE_ON, o = ctx.createOscillator(), o2 = ctx.createOscillator(), lp = ctx.createBiquadFilter(), g = ctx.createGain();
+    o.type = "sawtooth"; o2.type = "square"; o.frequency.setValueAtTime(34, when); o.frequency.linearRampToValueAtTime(62, when + 2.5); o2.frequency.value = 9.5;
+    o.frequency.setValueAtTime(62, when + D - 2.5); o.frequency.linearRampToValueAtTime(30, when + D);
+    var am = ctx.createGain(); am.gain.value = 0.35; o2.connect(am); am.connect(g.gain);
+    lp.type = "lowpass"; lp.frequency.value = 230;
+    var env = ctx.createGain(); env.gain.setValueAtTime(0.0001, when); env.gain.exponentialRampToValueAtTime(0.03, when + 2); env.gain.setValueAtTime(0.03, when + D - 2); env.gain.exponentialRampToValueAtTime(0.0001, when + D);
+    g.gain.value = 0.8; o.connect(lp); lp.connect(g); g.connect(env); env.connect(out); o.start(when); o2.start(when); o.stop(when + D); o2.stop(when + D);
+  }
+  function cues(list) {
+    var prev = curT;
+    return setInterval(function () {
+      var now = curT;
+      list.forEach(function (c) { if (now >= c[0] && prev < c[0] && now - prev < 1.5) c[1](ctx.currentTime + 0.02); });
+      prev = now;
+    }, 120);
+  }
   var timers = [
+    cues([[ROPE_ON, winch]]),
     setInterval(function () { if (Math.random() < 0.8) song(ctx.currentTime + Math.random() * 1.5); }, 2600),
     setInterval(function () { if (Math.random() < 0.5) song(ctx.currentTime + Math.random()); }, 3700),
     setTimeout(function () { call(ctx.currentTime + 0.2); }, 9000)
@@ -995,7 +1083,7 @@ function startAudio() {
 }
 
 mount({
-  prefix: "ctr", app: "teras-app", duration: DURATION, t0: 8,
+  prefix: "ctr", app: "teras-app", duration: DURATION, t0: 22,
   renderer: renderer, render: render,
   resize: function (w, h) { camera.aspect = w / h; camera.updateProjectionMatrix(); },
   shadowEvery: 0.2, startAudio: startAudio, gain: 0.973

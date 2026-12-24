@@ -1,11 +1,11 @@
 ---
 layout: without-sidebar
 title: "Beach in October"
-description: "A Black Sea beach out of season, drawn in the browser: folded umbrellas, an empty lifeguard tower and waves under fast clouds, looping every 48 seconds."
+description: "A Black Sea beach out of season, drawn in the browser: folded umbrellas, an empty lifeguard tower, a runaway beach ball and small waders dodging the waves."
 permalink: /art/beach-in-october/
 header:
   image: art/beach-in-october.png
-excerpt: "A Black Sea beach out of season, drawn pixel by pixel in the browser: folded umbrellas in the wind, an empty lifeguard tower, waves running up the sand under fast clouds, looping every 48 seconds."
+excerpt: "A Black Sea beach out of season, drawn pixel by pixel in the browser: folded umbrellas in the wind, an empty lifeguard tower, a gull on an upturned boat until a runaway beach ball bumps into it, and sanderlings running in front of the waves under fast clouds, looping every 48 seconds."
 ---
 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,8..60,300;0,8..60,400;1,8..60,300&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -201,15 +201,15 @@ excerpt: "A Black Sea beach out of season, drawn pixel by pixel in the browser: 
   </div>
 
   <div role="button" class="plaj-screen" id="plj-screen" tabindex="0" aria-label="Play or pause the scene">
-    <canvas id="plj-stage" width="1280" height="720" aria-label="An empty Black Sea beach on a windy October afternoon: folded umbrellas and a shuttered kiosk, an unmanned lifeguard tower with its flag snapping, and waves running up the wet sand under fast clouds"></canvas>
+    <canvas id="plj-stage" width="1280" height="720" aria-label="An empty Black Sea beach on a windy October afternoon: folded umbrellas and a shuttered kiosk, an unmanned lifeguard tower with its flag snapping, and waves running up the wet sand under fast clouds. The wind rolls a lost beach ball against an upturned boat and startles a gull, and small sanderlings run up and down in front of the waves"></canvas>
   </div>
 
   <div class="plaj-bar">
     <button class="plj-key" id="plj-play" type="button" aria-label="Pause" title="Pause (Space)">
       <svg viewBox="0 0 16 16" aria-hidden="true"><path id="plj-ico-play" d="M4 2h3v12H4zM9 2h3v12H9z"></path></svg>
     </button>
-    <input type="range" id="plj-scrub" min="0" max="1439" step="1" value="360" aria-label="Time">
-    <span class="plaj-clock" id="plj-clock">00:12 / 00:48</span>
+    <input type="range" id="plj-scrub" min="0" max="1439" step="1" value="465" aria-label="Time">
+    <span class="plaj-clock" id="plj-clock">00:15 / 00:48</span>
     <button class="plj-key" id="plj-sound" type="button" aria-label="Sound on" title="Sound on (M)">
       <svg viewBox="0 0 16 16" aria-hidden="true"><path id="plj-ico-sound" d="M3 6h2.5L9 3v10L5.5 10H3zM11.2 5.1l1-1c2.4 2 2.4 5.8 0 7.8l-1-1c1.7-1.5 1.7-4.3 0-5.8z"></path></svg>
     </button>
@@ -1152,10 +1152,245 @@ excerpt: "A Black Sea beach out of season, drawn pixel by pixel in the browser: 
     A.print(px, W, H, LUT, fr, PRINT);
   }
 
+  /*
+   * Small visitors: round limbs and flat shapes on a card that faces the viewer, in metres, feet at the
+   * origin, facing +x. Collected with limb() and poly(), then drawn by visit() with depth, fog and light.
+   */
+  var PARTS = [], VLIGHT = { amb: [0.9, 0.9, 0.9], key: [0.3, 0.3, 0.3], d: [0, 0.8, 0.6] };
+  function limb(x0, y0, r0, x1, y1, r1, c) { PARTS.push([0, x0, y0, r0, x1, y1, r1, c]); }
+  function poly(p, c) { PARTS.push([1, p, c]); }
+  function clamp1(v) { return v < 0 ? 0 : (v > 1 ? 1 : v); }
+  function ease(v) { v = clamp1(v); return v * v * (3 - 2 * v); }
+  function span01(t, a, b) { return ease((t - a) / (b - a)); }
+  function visit(wx, wy, wz, flip, size, rot, bias, L) {
+    var P = PARTS; PARTS = [];
+    var ox = wx - camPos[0], oy = wy - camPos[1], oz = wz - camPos[2];
+    var d = ox * camF[0] + oy * camF[1] + oz * camF[2];
+    if (d < 0.3) return;
+    var k = H / (2 * tanH * d) * size, i, j, q, e;
+    var sx = ((ox * camR[0] + oy * camR[1] + oz * camR[2]) / d / (tanH * aspect) * 0.5 + 0.5) * W;
+    var sy = (0.5 - (ox * camU[0] + oy * camU[1] + oz * camU[2]) / d / tanH * 0.5) * H;
+    var c = Math.cos(rot || 0) * k, s = Math.sin(rot || 0) * k, bx0 = 1e9, by0 = 1e9, bx1 = -1e9, by1 = -1e9, S = [];
+    function X(x, y) { return sx + flip * (x * c - y * s); }
+    function Y(x, y) { return sy - (x * s + y * c); }
+    for (i = 0; i < P.length; i++) {
+      var p = P[i];
+      if (p[0] === 0) {
+        var r0 = Math.max(0.42, p[3] * k), r1 = Math.max(0.42, p[6] * k), rm = Math.max(r0, r1);
+        q = { t: 0, x: X(p[1], p[2]), y: Y(p[1], p[2]), r: r0, dr: r1 - r0, c: p[7] };
+        q.dx = X(p[4], p[5]) - q.x; q.dy = Y(p[4], p[5]) - q.y; q.l = 1 / (q.dx * q.dx + q.dy * q.dy + 1e-6);
+        q.x0 = Math.min(q.x, q.x + q.dx) - rm; q.x1 = Math.max(q.x, q.x + q.dx) + rm; q.y0 = Math.min(q.y, q.y + q.dy) - rm; q.y1 = Math.max(q.y, q.y + q.dy) + rm;
+      } else {
+        q = { t: 1, p: [], c: p[2], x0: 1e9, x1: -1e9, y0: 1e9, y1: -1e9 };
+        for (j = 0; j < p[1].length; j += 2) {
+          var vx = X(p[1][j], p[1][j + 1]), vy = Y(p[1][j], p[1][j + 1]);
+          q.p.push(vx, vy); q.x0 = Math.min(q.x0, vx); q.x1 = Math.max(q.x1, vx); q.y0 = Math.min(q.y0, vy); q.y1 = Math.max(q.y1, vy);
+        }
+      }
+      if (q.x0 < bx0) bx0 = q.x0; if (q.x1 > bx1) bx1 = q.x1; if (q.y0 < by0) by0 = q.y0; if (q.y1 > by1) by1 = q.y1;
+      S.push(q);
+    }
+    bx0 = Math.max(0, Math.floor(bx0)); by0 = Math.max(0, Math.floor(by0)); bx1 = Math.min(W - 1, Math.ceil(bx1)); by1 = Math.min(H - 1, Math.ceil(by1));
+    L = L || VLIGHT;
+    var fg = fogAt(d), zd = d - (bias || 0), n = S.length;
+    for (var y = by0; y <= by1; y++) for (var x = bx0; x <= bx1; x++) {
+      var idx = y * W + x;
+      if (zd >= zbuf[idx]) continue;
+      var R = 0, G = 0, B = 0, hits = 0;
+      for (var m = 0; m < 5; m++) {
+        var fx = x + (m === 4 ? 0.5 : (m & 1 ? 0.8 : 0.2)), fy = y + (m === 4 ? 0.5 : (m === 0 || m === 3 ? 0.3 : 0.7));
+        for (i = n - 1; i >= 0; i--) {
+          q = S[i];
+          if (fx < q.x0 || fx > q.x1 || fy < q.y0 || fy > q.y1) continue;
+          var ny = 0.45, nx = 0, nz = 0.9;
+          if (q.t === 0) {
+            var ax = fx - q.x, ay = fy - q.y, tt = (ax * q.dx + ay * q.dy) * q.l; tt = tt < 0 ? 0 : (tt > 1 ? 1 : tt);
+            ax -= q.dx * tt; ay -= q.dy * tt;
+            var rr = q.r + q.dr * tt; e = (ax * ax + ay * ay) / (rr * rr);
+            if (e > 1) continue;
+            nx = ax / rr * 0.78; ny = -ay / rr * 0.78; nz = Math.sqrt(1 - e * 0.6);
+          } else {
+            var inside = false, pp = q.p;
+            for (var a = 0, b = pp.length - 2; a < pp.length; b = a, a += 2) if ((pp[a + 1] > fy) !== (pp[b + 1] > fy) && fx < (pp[b] - pp[a]) * (fy - pp[a + 1]) / (pp[b + 1] - pp[a + 1]) + pp[a]) inside = !inside;
+            if (!inside) continue;
+          }
+          var kk = nx * L.d[0] + ny * L.d[1] + nz * L.d[2], am = 0.82 + 0.18 * ny; if (kk < 0) kk = 0;
+          R += q.c[0] * (L.amb[0] * am + L.key[0] * kk); G += q.c[1] * (L.amb[1] * am + L.key[1] * kk); B += q.c[2] * (L.amb[2] * am + L.key[2] * kk);
+          hits++;
+          break;
+        }
+      }
+      if (!hits) continue;
+      R /= hits; G /= hits; B /= hits;
+      var o = idx * 4, al = hits >= 4 ? 1 : hits / 5;
+      R += (FOG[0] - R) * fg; G += (FOG[1] - G) * fg; B += (FOG[2] - B) * fg;
+      px[o] += (R - px[o]) * al; px[o + 1] += (G - px[o + 1]) * al; px[o + 2] += (B - px[o + 2]) * al;
+      if (al > 0.5) zbuf[idx] = zd;
+    }
+  }
+
+  /*
+   * A bird one unit long from tail to beak, standing on its feet. fold 1: wings closed; otherwise flap is the
+   * angle of the wings (-1 down .. 1 up). duck lowers the head to peck. C holds the colours, fat the girth, tl the length of the tail.
+   */
+  function bird(C, fold, flap, duck, stand) {
+    var hx = 0.27 + duck * 0.10, hy = 0.53 - duck * 0.34, sy = 0.40, w = flap < 0 ? flap * 0.62 : flap, F = C.fat || 1, TL = C.tl || 0.60, t1, t2;
+    if (fold < 1) {
+      t1 = Math.sin(w * 1.15) * 0.42 * (C.span || 1); t2 = t1 + Math.sin(w * 1.15 - 0.35 * (1 - w)) * 0.48 * (C.span || 1);
+      var f1 = Math.sin(w * 0.75 + 0.42) * 0.42 * (C.span || 1), f2 = f1 + Math.sin(w * 0.75 + 0.42 - 0.35 * (1 - w)) * 0.42 * (C.span || 1);
+      poly([-0.04, sy, 0.22, sy + 0.02, 0.32, sy + f1, 0.24, sy + (f1 + f2) * 0.52, 0.08, sy + f2, 0.00, sy + f1 * 0.85], C.under || C.wing);
+    }
+    poly([-0.18, 0.42, -TL, C.tailUp || 0.27, -TL - 0.02, (C.tailUp || 0.27) - 0.08, -0.16, 0.24], C.tail || C.wing);
+    if (stand > 0) {
+      limb(0.00, 0.24, 0.020, 0.03, 0.03, 0.014, C.leg); limb(0.03, 0.02, 0.014, 0.12, 0.012, 0.012, C.leg);
+      limb(0.08, 0.24, 0.020, 0.10, 0.03, 0.014, C.leg); limb(0.10, 0.02, 0.014, 0.19, 0.012, 0.012, C.leg);
+    }
+    limb(-0.20 / F, 0.33, 0.085 * F, 0.10, 0.35, 0.165 * F, C.belly);
+    limb(-0.20 / F, 0.37, 0.075 * F, 0.08, 0.35 + 0.05 * F, 0.125 * F, C.back);
+    limb(0.14, 0.38, 0.13, hx - 0.03, hy - 0.05, 0.085, C.neck || C.belly);
+    poly([hx + 0.07, hy + 0.05, hx + 0.12 + C.bill, hy - 0.02 - duck * 0.05, hx + 0.08, hy - 0.06], C.beak);
+    limb(hx, hy, 0.105 * F, hx + 0.02, hy - 0.005, 0.098 * F, C.head);
+    if (C.cap) limb(hx - 0.06, hy + 0.055 * F, 0.065 * F, hx + 0.03, hy + 0.065 * F, 0.055 * F, C.cap);
+    if (C.bib) limb(hx + 0.06, hy - 0.07, 0.04, hx + 0.02, hy - 0.12, 0.05, C.bib);
+    limb(hx + 0.045, hy + 0.02, 0.024, hx + 0.045, hy + 0.02, 0.024, [16, 14, 14]);
+    if (fold >= 1) {
+      poly([0.12, 0.44, 0.00, 0.47, -0.28, 0.38, 0.10 - TL, 0.28, -0.26, 0.26, 0.04, 0.29], C.wing);
+      if (C.bar) poly([0.10, 0.38, 0.02, 0.46, -0.04, 0.45, 0.03, 0.30], C.bar);
+      poly([-0.24, 0.35, 0.04 - TL, 0.27, 0.08 - TL, 0.24, -0.22, 0.27], C.tip || C.wing);
+    } else {
+      poly([-0.15, sy - 0.01, 0.20, sy + 0.01, 0.23, sy + t1 * 0.95, 0.06, sy + (t1 + t2) * 0.5, -0.15, sy + t2 * 0.98, -0.20, sy + t1 * 0.8], C.wing);
+      poly([0.13, sy + t1 * 0.7 + t2 * 0.3, 0.06, sy + (t1 + t2) * 0.52, -0.16, sy + t2, -0.17, sy + (t1 + t2) * 0.5], C.tip || C.wing);
+    }
+  }
+
+  /* A walk through points [t, x, y, z]: gives the place, the ground covered and the side it faces. */
+  var WAY = { x: 0, y: 0, z: 0, g: 0, f: 1 };
+  function along(P, t) {
+    var g = 0;
+    for (var i = 0; i < P.length - 1; i++) {
+      var a = P[i], b = P[i + 1], l = Math.sqrt((b[1] - a[1]) * (b[1] - a[1]) + (b[3] - a[3]) * (b[3] - a[3]));
+      if (t <= b[0] || i === P.length - 2) {
+        var k = clamp1((t - a[0]) / (b[0] - a[0]));
+        WAY.x = a[1] + (b[1] - a[1]) * k; WAY.y = a[2] + (b[2] - a[2]) * k; WAY.z = a[3] + (b[3] - a[3]) * k; WAY.g = g + l * k;
+        if (l > 0.02) WAY.f = (b[1] - a[1]) * camR[0] + (b[3] - a[3]) * camR[2] >= 0 ? 1 : -1;
+        return WAY;
+      }
+      g += l;
+    }
+  }
+
+  /* The small sounds are tied to the frames of what makes them, and only when the film runs forward. */
+  var CUES = [], LASTFR = -9, SND = null;
+  function cues(fr) {
+    if (SND && fr === LASTFR + 1 && SND.ctx.state === "running") for (var i = 0; i < CUES.length; i++) if (CUES[i][0] === fr) CUES[i][1](SND.ctx.currentTime + 0.02, CUES[i][2]);
+    LASTFR = fr;
+  }
+
+  /* What happens in 48 seconds: a gull rests on the boat until a beach ball, blown along the sand, bumps into it; then a few sanderlings run up and down in front of the waves. */
+  var GULLC = { back: [150, 160, 172], wing: [132, 144, 158], under: [216, 220, 222], belly: [244, 244, 240], head: [248, 247, 242], beak: [236, 176, 62], leg: [196, 104, 72], tail: [240, 240, 236], tip: [40, 44, 50], bill: 0.06, tailUp: 0.30, fat: 1.0, tl: 0.56, span: 1.35 };
+  var DAY = { amb: [0, 0, 0], key: [0, 0, 0], d: [-0.55, 0.75, 0.37] };
+  function dayLight(x, y, z) {
+    var s = sunAt(x, y, z);
+    for (var i = 0; i < 3; i++) { DAY.amb[i] = AMB[i] * 0.98 + SUNL[i] * 0.06 * s; DAY.key[i] = SUNL[i] * 0.34 * s; }
+    return DAY;
+  }
+  function drawGullOn(t) {
+    if (t < 3 || t > 21) return;
+    var x = 12.95, y = 0.985, z = 5.50, k, e, f = -1, fold = 1, flap = 0, stand = 1, rot = 0, duck = 0;
+    if (t < 5.8) {
+      k = (t - 3) / 2.8; e = 1 - (1 - k) * (1 - k); x += 3.0 * (1 - e); z += 6.0 * (1 - e); y += 3.2 * (1 - e) - 0.5 * sin(e * Math.PI) * (1 - 0.4 * e);
+      fold = 0; flap = t < 4.6 ? 0.14 + 0.06 * sin(t * 6) : 0.5 + 0.42 * sin(t * 24); stand = t > 5.2 ? 1 : 0; rot = 0.45 * span01(t, 5.0, 5.6);
+    } else if (t < 17.15) {
+      if (t < 6.1) { fold = 0; flap = 0.75; }
+      if (t > 8.0 && t < 11.6) f = 1;
+      rot = 0.40 * span01(t, 9.0, 9.3) * (1 - span01(t, 10.3, 10.6)) - 0.05 * sin(t * 2.1);
+      duck = 0.75 * span01(t, 12.4, 12.7) * (1 - span01(t, 13.6, 13.9)) * (0.8 + 0.2 * sin(t * 16));
+    } else {
+      k = (t - 17.15) / 3.6; x -= 5.5 * k * (0.35 + 0.65 * k); z -= 9.5 * k * (0.35 + 0.65 * k); y += 4.0 * k + 0.35 * sin(min(1, k * 5) * Math.PI);
+      fold = 0; flap = sin((t - 17.15) * (15 - 3 * k) + 1.2); stand = 0; rot = 0.26;
+    }
+    bird(GULLC, fold, flap, duck, stand);
+    visit(x, y, z, f, 0.84, rot, 0.35, dayLight(x, y, z));
+  }
+
+  /* The ball: a sphere with six coloured panels, turned by the ground it has covered. */
+  var PANEL = [[226, 84, 64], [255, 250, 238], [70, 124, 188], [226, 84, 64], [255, 250, 238], [70, 124, 188]];
+  var BALLWAY = [[12.8, 4.4, 0, 4.7], [16.9, 11.62, 0, 6.12], [17.7, 11.05, 0, 6.55], [18.4, 11.0, 0, 6.60], [19.4, 11.6, 0, 7.10], [22.8, 20.5, 0, 13.6]];
+  var RB = 0.23;
+  function drawBall(t) {
+    if (t < 12.8 || t > 22.8) return;
+    var w = along(BALLWAY, t), x = w.x, z = w.z, g = w.g, hop, a = along(BALLWAY, min(22.8, t + 0.05)), dx = a.x - x, dz = a.z - z, l = sqrt(dx * dx + dz * dz), i;
+    if (l < 1e-4) { dx = 0.82; dz = 0.57; } else { dx /= l; dz /= l; }
+    if (t > 16.9 && t < 17.7) { dx = -dx; dz = -dz; }
+    hop = l > 0.03 ? 0.13 * abs(sin(g * 1.9)) : 0;
+    var gy = BS * z, y = gy + RB + hop, ox = x - camPos[0], oy = y - camPos[1], oz = z - camPos[2];
+    var d = ox * camF[0] + oy * camF[1] + oz * camF[2]; if (d < 0.8) return;
+    var sx = ((ox * camR[0] + oy * camR[1] + oz * camR[2]) / d / (tanH * aspect) * 0.5 + 0.5) * W, sy = (0.5 - (ox * camU[0] + oy * camU[1] + oz * camU[2]) / d / tanH * 0.5) * H;
+    var R = RB * H / (2 * tanH * d), an = g / RB * (t > 16.9 && t < 17.7 ? -1 : 1), ca = cos(an), sa = sin(an), L = dayLight(x, y, z), fg = fogAt(d);
+    A.shadow(px, zbuf, W, H, CAM, x, gy, z, RB * (1.05 - hop), RB * (0.8 - hop), 0.6 - hop);
+    for (var Y = max(0, floor(sy - R)); Y <= min(H - 1, sy + R + 1); Y++) for (var X = max(0, floor(sx - R)); X <= min(W - 1, sx + R + 1); X++) {
+      var u = (X + 0.5 - sx) / R, v = (sy - Y - 0.5) / R, q = u * u + v * v, idx = Y * W + X;
+      if (q > 1 || d - RB > zbuf[idx]) continue;
+      var n = sqrt(1 - q);
+      var nx = camR[0] * u + camU[0] * v - camF[0] * n, ny = camR[1] * u + camU[1] * v - camF[1] * n, nz = camR[2] * u + camU[2] * v - camF[2] * n;
+      var al = nx * dx + nz * dz, sd = -nx * dz + nz * dx, A1 = al * ca - ny * sa, B1 = al * sa + ny * ca;
+      var ax = sd * 0.80 + B1 * 0.60, bx = B1 * 0.80 - sd * 0.60;
+      var c = abs(ax) > 0.955 ? PANEL[1] : PANEL[floor((Math.atan2(bx, A1) / TAU + 1) * 6) % 6];
+      var lam = max(0, nx * LX + ny * LY + nz * LZ), am = 0.90 + 0.25 * ny, ks = 1.9 * lam + 0.55 * max(0, u * -0.5 + v * 0.75 + n * 0.4), o = idx * 4;
+      for (i = 0; i < 3; i++) { var cc = c[i] * (L.amb[i] * am + L.key[i] * ks); px[o + i] = cc + (FOG[i] - cc) * fg; }
+      zbuf[idx] = d - RB * n;
+    }
+  }
+
+  /* Sanderlings: they follow the backwash down, peck, and run up again ahead of the next bore. */
+  var WB = [134, 112, 92], WD = [62, 56, 54], WW = [252, 250, 244], WK = [28, 28, 30];
+  function wader(duck, s, run) {
+    var hx = 0.24 + 0.05 * duck, hy = 0.53 - 0.27 * duck, a = run ? 0.15 * s : 0;
+    limb(-0.02, 0.28, 0.022, 0.03 + a, 0.03 + (run ? 0.06 * Math.max(0, s) : 0), 0.020, WK); limb(0.04, 0.28, 0.022, 0.07 - a, 0.03 + (run ? 0.06 * Math.max(0, -s) : 0), 0.020, WK);
+    limb(-0.16, 0.36, 0.080, -0.36, 0.34, 0.020, WD);
+    limb(-0.15, 0.35, 0.115, 0.10, 0.37, 0.150, WW); limb(-0.16, 0.41, 0.080, 0.06, 0.45, 0.095, WB); limb(-0.20, 0.38, 0.035, 0.00, 0.40, 0.030, WD);
+    limb(0.10, 0.42, 0.09, hx, hy, 0.085, WW);
+    limb(hx + 0.05, hy - 0.01, 0.022, hx + 0.24, hy - 0.05 - 0.13 * duck, 0.014, WK);
+    limb(hx, hy, 0.100, hx + 0.01, hy, 0.100, WW); limb(hx - 0.02, hy + 0.04, 0.075, hx + 0.01, hy + 0.045, 0.070, WB);
+    limb(hx + 0.05, hy + 0.01, 0.022, hx + 0.05, hy + 0.01, 0.022, WK);
+  }
+  function waderUp(w) {
+    var a = Math.sin(w) * 0.55;
+    poly([-0.02, 0.40, 0.14, 0.42, 0.22, 0.42 + a * 0.6 + 0.12, 0.02, 0.42 + a + 0.16], WW);
+    limb(-0.16, 0.36, 0.080, -0.36, 0.36, 0.030, WD); limb(-0.15, 0.36, 0.10, 0.12, 0.38, 0.12, WW); limb(0.16, 0.40, 0.09, 0.24, 0.42, 0.09, WB); limb(0.30, 0.41, 0.02, 0.46, 0.39, 0.014, WK);
+    poly([-0.12, 0.40, 0.12, 0.43, 0.10, 0.42 + a * 0.7, -0.14, 0.42 + a * 1.2], WD);
+  }
+  function edgeAt(t, x) {
+    var s = t / DURATION * NW + Z0 / LAM, tau = frac(s), id = ((floor(s) % NW) + NW) % NW;
+    return runBase(x) * (0.8 + 0.4 * hash(id * 3.7 + 1.1)) * runProf(tau);
+  }
+  function wadLine(t, x, i) { return max(edgeAt(t, x), edgeAt(t + 0.35, x), edgeAt(t + 0.7, x) * 0.97) + 0.42 + 0.34 * hash(i + 5.3) - wobAt(x); }
+  function drawWaders(t) {
+    if (t < 25.5 || t > 46.5) return;
+    for (var i = 0; i < 6; i++) {
+      var h = hash(i + 0.7), t0 = 25.7 + 0.45 * h, t1 = t0 + 1.9, t2 = 43.6 + 0.5 * hash(i + 9.2), x = 8.5 + i * 0.62 + 0.22 * h + 0.045 * (t - 27), y, z, k, f, v, fly = 0, duck = 0, run;
+      if (t < t0 || t > t2 + 2.2) continue;
+      z = wadLine(min(max(t, t1), t2), x, i);
+      if (t < t1) { k = (t - t0) / 1.9; z -= 10 * (1 - k) * (1 - 0.3 * k); y = 0.15 + 1.5 * (1 - k); f = 1; fly = 1; }
+      else if (t > t2) { k = (t - t2) / 2.2; z -= 15 * k * (0.3 + 0.7 * k); x += 5 * k * k; y = 0.10 + 2.0 * k; f = -1; fly = 1; }
+      else {
+        v = (wadLine(t + 0.1, x, i) - wadLine(t - 0.1, x, i)) / 0.2; y = 0; run = abs(v) > 0.25;
+        f = v > 0.05 ? 1 : -1; if (!run) f = hash(i + floor(t * 0.7) * 3.1) > 0.4 ? -1 : 1;
+        if (!run) duck = 0.95 * (sin(t * 11 + i * 2.1) > 0 ? 1 : 0.25);
+      }
+      y += BS * z;
+      if (fly) { waderUp(t * 34 + i); visit(x, y, z, f, 0.60, 0.05, 0.05, dayLight(x, y, z)); continue; }
+      wader(run ? 0.1 : duck, sin(t * 31 + i * 2), run);
+      A.shadow(px, zbuf, W, H, CAM, x, BS * z, z, 0.17, 0.09, 0.5);
+      visit(x, y + (run ? 0.012 * abs(sin(t * 31 + i * 2)) : 0), z, f, 0.60, 0, 0.05, dayLight(x, y + 0.2, z));
+    }
+  }
+
   function render(fr) {
     var t = (fr % FRAMES) / FPS;
     U = t / DURATION;
     setCamera(t);
+    cues(fr % FRAMES);
     frameState();
     zbuf.fill(1e7); SH.fill(0);
     drawShadows();
@@ -1164,6 +1399,9 @@ excerpt: "A Black Sea beach out of season, drawn pixel by pixel in the browser: 
     drawSurf();
     drawBackground();
     groundShadows();
+    drawBall(t);
+    drawGullOn(t);
+    drawWaders(t);
     drawBirds();
     A.grade(px, W, H, { exposure: 0.98, saturation: 0.98, shadows: [0, 3, 6, 0.14], focus: [0.66, 0.34, 0.34, 0.46, 0.05, 2] });
     print(fr);
@@ -1271,13 +1509,42 @@ excerpt: "A Black Sea beach out of season, drawn pixel by pixel in the browser: 
     wave(ctx.currentTime + 0.3);
     setTimeout(function () { gull(ctx.currentTime + 0.5); }, 2600);
 
-    return { ctx: ctx, out: out, timers: timers };
+    /* Two tools for the event sounds: a breath of filtered noise and a gliding tone. */
+    function hiss(when, dur, f0, f1, q, amp, rise) {
+      var s = ctx.createBufferSource(); s.buffer = wbuf; s.loop = true;
+      var bp = ctx.createBiquadFilter(); bp.type = "bandpass"; bp.Q.value = q;
+      bp.frequency.setValueAtTime(f0, when); bp.frequency.exponentialRampToValueAtTime(f1, when + dur);
+      var g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, when);
+      g.gain.exponentialRampToValueAtTime(amp, when + (rise || 0.006));
+      g.gain.exponentialRampToValueAtTime(0.0001, when + dur);
+      s.connect(bp); bp.connect(g); g.connect(soft);
+      s.start(when, Math.random() * 3); s.stop(when + dur + 0.03);
+    }
+    function note(when, dur, type, f0, f1, amp, rise) {
+      var o = ctx.createOscillator(); o.type = type;
+      o.frequency.setValueAtTime(f0, when); o.frequency.exponentialRampToValueAtTime(f1, when + dur);
+      var g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, when);
+      g.gain.exponentialRampToValueAtTime(amp, when + (rise || 0.008));
+      g.gain.exponentialRampToValueAtTime(0.0001, when + dur);
+      o.connect(g); g.connect(soft);
+      o.start(when); o.stop(when + dur + 0.03);
+    }
+    function wings(when, n) { for (var k = 0; k < n; k++) hiss(when + k * 0.22, 0.16, 480, 260, 0.9, 0.20 * (1 - k * 0.09), 0.05); }
+    function cry(when) { gull(when); }
+    function roll(when, len) { for (var k = 0; k * 0.3 < len; k++) hiss(when + k * 0.3, 0.12, 380, 220, 2, 0.12); }
+    function bump(when) { note(when, 0.26, "sine", 190, 96, 0.17, 0.005); hiss(when, 0.05, 700, 400, 1.5, 0.22); }
+    function pipe(when) { for (var k = 0; k < 7; k++) note(when + k * 0.16 + Math.random() * 0.08, 0.07, "sine", 3100 + Math.random() * 500, 3500, 0.010, 0.01); }
+    CUES = [[141, wings, 4], [273, cry], [396, roll, 3.6], [507, bump], [516, wings, 8], [522, cry], [579, roll, 2.6], [798, pipe], [990, pipe], [1311, pipe]];
+    SND = { ctx: ctx, out: out, timers: timers };
+    return SND;
   }
 
   A.mount({
     prefix: "plj", app: "plaj-app",
     W: W, H: H, fps: FPS, frames: FRAMES,
-    frame0: round(FRAMES * 0.25),
+    frame0: 465,
     film: film, frameColor: "#0e1215", gain: 0.747,
     render: render, startAudio: startAudio
   });

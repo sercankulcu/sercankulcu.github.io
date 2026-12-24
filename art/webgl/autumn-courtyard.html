@@ -1,12 +1,12 @@
 ---
 layout: without-sidebar
 title: "Autumn Courtyard"
-description: "A stone courtyard in Safranbolu in late autumn, made with three.js: a golden plane tree, falling leaves, a trickling fountain and long low sunlight."
+description: "A stone courtyard in Safranbolu in late autumn, made with three.js: a golden plane tree, a whirl of leaves, a black cat and long low sunlight."
 permalink: /art/webgl/autumn-courtyard/
 header:
   image: art/webgl/autumn-courtyard.webp
 og_image: https://sercankulcu.github.io/images/art/webgl/autumn-courtyard.png
-excerpt: "The stone courtyard of an old timber-framed house in Safranbolu in late autumn, made with three.js: a plane tree in golden leaf, leaves tumbling onto the cobbles, a trickling fountain and long low sunlight, looping every 48 seconds."
+excerpt: "The stone courtyard of an old timber-framed house in Safranbolu in late autumn, made with three.js: a plane tree in golden leaf, leaves tumbling onto the cobbles and lifting in a small whirl, a black cat crossing the court, a trickling fountain and long low sunlight, looping every 48 seconds."
 ---
 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,8..60,300;0,8..60,400;1,8..60,300&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -199,15 +199,15 @@ excerpt: "The stone courtyard of an old timber-framed house in Safranbolu in lat
     <span class="avl-where">Safranbolu · 16:20 · November</span>
   </div>
 
-  <div role="button" class="avlu-screen" id="avl-screen" style="background-image:url(/images/art/webgl/autumn-courtyard.webp);background-position:center;background-size:contain;background-repeat:no-repeat" tabindex="0" aria-label="Play or pause the scene: a cobbled courtyard of an old Ottoman house in late afternoon sun, a plane tree in golden leaf shedding leaves onto the stones beside a trickling stone fountain">
+  <div role="button" class="avlu-screen" id="avl-screen" style="background-image:url(/images/art/webgl/autumn-courtyard.webp);background-position:center;background-size:contain;background-repeat:no-repeat" tabindex="0" aria-label="Play or pause the scene: a cobbled courtyard of an old Ottoman house in late afternoon sun, a plane tree in golden leaf shedding leaves onto the stones beside a trickling stone fountain, and a black cat that stops when a small whirl lifts the leaves">
   </div>
 
   <div class="avlu-bar">
     <button class="avl-key" id="avl-play" type="button" aria-label="Pause" title="Pause (Space)">
       <svg viewBox="0 0 16 16" aria-hidden="true"><path id="avl-ico-play" d="M4 2h3v12H4zM9 2h3v12H9z"></path></svg>
     </button>
-    <input type="range" id="avl-scrub" min="0" max="1439" step="1" value="480" aria-label="Time">
-    <span class="avlu-clock" id="avl-clock">00:12 / 00:48</span>
+    <input type="range" id="avl-scrub" min="0" max="1439" step="1" value="780" aria-label="Time">
+    <span class="avlu-clock" id="avl-clock">00:26 / 00:48</span>
     <button class="avl-key" id="avl-sound" type="button" aria-label="Sound on" title="Sound on (M)">
       <svg viewBox="0 0 16 16" aria-hidden="true"><path id="avl-ico-sound" d="M3 6h2.5L9 3v10L5.5 10H3zM11.2 5.1l1-1c2.4 2 2.4 5.8 0 7.8l-1-1c1.7-1.5 1.7-4.3 0-5.8z"></path></svg>
     </button>
@@ -228,6 +228,7 @@ import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { mount } from "/assets/js/gl-player.js";
+import { makeCat } from "/assets/js/gl-cat.js";
 
 var TAU = Math.PI * 2, DURATION = 48;
 function frac(v) { return v - Math.floor(v); }
@@ -1021,7 +1022,45 @@ scene.add(sunL); scene.add(sunL.target);
 scene.add(new THREE.HemisphereLight(0xa9bbd6, 0x6a4a30, 0.42));
 
 var QT = new THREE.Quaternion(), QF = new THREE.Quaternion(), ET = new THREE.Euler();
+/* A black cat crosses the court from behind the tree, stops halfway when the leaves lift, and goes on past the fountain. */
+var cat = makeCat(THREE, std({ color: 0x1b1918, roughness: 0.7 }), std({ color: 0x3a3a10, emissive: 0x8a9a30, emissiveIntensity: 0.25, roughness: 0.2 }));
+cat.group.scale.setScalar(1.2); scene.add(cat.group);
+var CATP = new THREE.CatmullRomCurve3([V(4.3, 0, -0.2), V(2.7, 0, 0.3), V(1.0, 0, 1.0), V(-1.0, 0, 0.9), V(-3.0, 0, 0.7), V(-4.5, 0, 1.6), V(-5.0, 0, 3.4), V(-4.9, 0, 6.4)]), CATL = CATP.getLength(), CPT = V(0, 0, 0), CTG = V(0, 0, 0);
+var CAT0 = 15.5, CATV = 0.55, HALT0 = 23.4, HALT1 = 29.6;
+function moveCat(t) {
+  var d = CATV * (Math.min(t, HALT0) - CAT0) + (t > HALT1 ? CATV * 1.15 * (t - HALT1) : 0);
+  cat.group.visible = d > 0 && d < CATL; if (!cat.group.visible) return;
+  CATP.getPointAt(d / CATL, CPT); CATP.getTangentAt(d / CATL, CTG);
+  cat.group.position.set(CPT.x, 0.02, CPT.z); cat.group.rotation.y = Math.atan2(-CTG.z, CTG.x);
+  var go = 1 - smooth(HALT0 - 0.25, HALT0 + 0.2, t) * (1 - smooth(HALT1 - 0.2, HALT1 + 0.2, t));
+  cat.pose(d, go, 0.85 - 0.35 * (1 - go), -0.8 * smooth(HALT0 + 0.3, HALT0 + 0.9, t) * (1 - smooth(HALT1 - 0.7, HALT1 - 0.1, t)) + 0.4 * (1 - go) * Math.sin((t - HALT0) * 1.3));
+}
+
+/* The leaves lift: a little whirl of wind spins them up, wanders across the stones and lets them down again. */
+var WH_N = 84, WH = [], WR = rng(91), whirl = new THREE.InstancedMesh(leafGeo, leafMat, WH_N);
+whirl.castShadow = true; whirl.frustumCulled = false;
+for (var wi = 0; wi < WH_N; wi++) {
+  WH.push({ a: WR() * TAU, r: 0.18 + WR() * 0.75, h: Math.pow(WR(), 1.5), d: WR(), s: 0.14 + WR() * 0.07, w: 1 + WR() * 0.8, y: WR() * TAU, x0: (WR() - 0.5) * 2.4, z0: (WR() - 0.5) * 2.0, x1: (WR() - 0.5) * 3, z1: (WR() - 0.5) * 2.4 });
+  whirl.setColorAt(wi, pickCol(WR() < 0.6 ? CAN : GRD, WR));
+}
+scene.add(whirl);
+function moveWhirl(t) {
+  var q = (t - 21.5) / 10.5, live = q > 0 && q < 1, cx = 0.4 - 2.9 * smooth(0.12, 0.9, q) + 0.4 * Math.sin(q * 9), cz = -0.1 - 1.9 * smooth(0.15, 0.95, q) + 0.35 * Math.cos(q * 8);
+  for (var i = 0; i < WH_N; i++) {
+    var L = WH[i], up = smooth(0.02 + L.d * 0.16, 0.24 + L.d * 0.16, q) * (1 - smooth(0.68 + L.d * 0.14, 0.88 + L.d * 0.12, q));
+    var y = 0.03 + up * (0.12 + 2.1 * L.h * (0.75 + 0.25 * Math.sin(q * 20 + L.y))), rr = L.r * (0.45 + 0.55 * L.h + 0.25 * (1 - up)), an = L.a - q * 10.5 * 3.1 * L.w;
+    var hx = q < 0.5 ? 0.4 + L.x0 : -2.5 + L.x1, hz = q < 0.5 ? -0.1 + L.z0 : -2.0 + L.z1, k = smooth(0, 0.35, up);
+    dummy.position.set(hx + (cx + Math.cos(an) * rr - hx) * k, y, hz + (cz + Math.sin(an) * rr - hz) * k);
+    dummy.rotation.set(-Math.PI / 2 + up * 1.2 * Math.sin(t * 5 * L.w + L.y), up * 1.1 * Math.cos(t * 4.1 * L.w + L.y), L.y + t * 3 * up);
+    var fd = q <= 0 || q >= 1 ? 0 : smooth(0, 0.05, q) * (1 - smooth(0.96, 1, q));
+    dummy.scale.setScalar(L.s * fd + 1e-4); dummy.updateMatrix(); whirl.setMatrixAt(i, dummy.matrix);
+  }
+  whirl.visible = live; whirl.instanceMatrix.needsUpdate = true;
+}
+
+var curT = 0;
 function render(t) {
+  curT = t;
   var u = t / DURATION;
   camera.position.set(CAM.x + 0.28 * Math.sin(u * TAU), CAM.y + 0.05 * Math.sin(u * TAU * 2), CAM.z - 0.2 * Math.cos(u * TAU));
   camera.lookAt(LOOK);
@@ -1077,6 +1116,7 @@ function render(t) {
     motePos[q * 3 + 2] = M[2] + 0.1 * Math.cos(a * 0.7);
   }
   moteGeo.attributes.position.needsUpdate = true;
+  moveCat(t); moveWhirl(t);
   renderer.render(scene, camera);
 }
 
@@ -1156,7 +1196,16 @@ function startAudio() {
     });
   }
 
+  function cues(list) {
+    var prev = curT;
+    return setInterval(function () {
+      var now = curT;
+      list.forEach(function (c) { if (now >= c[0] && prev < c[0] && now - prev < 1.5) c[1](ctx.currentTime + 0.02); });
+      prev = now;
+    }, 120);
+  }
   var timers = [
+    cues([[21.8, gustSound], [25.5, gustSound]]),
     setInterval(function () { var b = ctx.currentTime; var c = 1 + Math.floor(Math.random() * 3); for (var q = 0; q < c; q++) bubble(b + Math.random() * 0.12); }, 110),
     setInterval(function () { if (Math.random() < 0.8) gustSound(); }, 8000),
     setInterval(function () { if (Math.random() < 0.6) { var b = ctx.currentTime + Math.random(); coo(b); if (Math.random() < 0.5) coo(b + 1.5 + Math.random() * 0.4); } }, 9500),
@@ -1167,7 +1216,7 @@ function startAudio() {
 }
 
 mount({
-  prefix: "avl", app: "avlu-app", duration: DURATION, t0: 12,
+  prefix: "avl", app: "avlu-app", duration: DURATION, t0: 26,
   renderer: renderer, render: render,
   resize: function (w, h) { camera.aspect = w / h; camera.updateProjectionMatrix(); },
   startAudio: startAudio, gain: 1.197

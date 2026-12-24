@@ -1,11 +1,11 @@
 ---
 layout: without-sidebar
 title: "Into the Sun"
-description: "A straight desert road at sunset, drawn pixel by pixel in the browser: a lone motorcyclist rides toward a sun that sits on the horizon and never comes closer."
+description: "A desert road at sunset, drawn pixel by pixel in the browser: a lone motorcyclist rides toward a sun that sits on the horizon and never comes closer."
 permalink: /art/into-the-sun/
 header:
   image: art/into-the-sun.png
-excerpt: "A straight desert road at sunset, drawn pixel by pixel in the browser: seen from a drone above, a lone motorcyclist rides toward the sun on the horizon, a long shadow trailing back, heat shimmering on the asphalt. Loops every 48 seconds."
+excerpt: "A straight desert road at sunset, drawn pixel by pixel in the browser: seen from a drone, a lone motorcyclist rides toward the sun past dunes, buttes and telegraph poles; a lorry rushes by, sand blows over the road and a hawk circles. Loops every 48 seconds."
 ---
 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,8..60,300;0,8..60,400;1,8..60,300&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -201,15 +201,15 @@ excerpt: "A straight desert road at sunset, drawn pixel by pixel in the browser:
   </div>
 
   <div role="button" class="intosun-screen" id="its-screen" tabindex="0" aria-label="Play or pause the scene">
-    <canvas id="its-stage" width="1280" height="720" aria-label="A straight road across a red desert at sunset, seen from above and behind: a lone motorcyclist rides toward the sun sitting on the horizon, a long shadow stretching back along the asphalt and heat shimmering where the road meets the sky"></canvas>
+    <canvas id="its-stage" width="1280" height="720" aria-label="A straight road through a red desert at sunset, seen from above and behind: a lone motorcyclist in a dark jacket and red scarf rides toward the sun on the horizon, between low dunes, flat-topped buttes and a line of telegraph poles. A lorry comes the other way, sand blows across the asphalt and a hawk circles"></canvas>
   </div>
 
   <div class="intosun-bar">
     <button class="its-key" id="its-play" type="button" aria-label="Pause" title="Pause (Space)">
       <svg viewBox="0 0 16 16" aria-hidden="true"><path id="its-ico-play" d="M4 2h3v12H4zM9 2h3v12H9z"></path></svg>
     </button>
-    <input type="range" id="its-scrub" min="0" max="1439" step="1" value="288" aria-label="Time">
-    <span class="intosun-clock" id="its-clock">00:00 / 00:48</span>
+    <input type="range" id="its-scrub" min="0" max="1439" step="1" value="885" aria-label="Time">
+    <span class="intosun-clock" id="its-clock">00:29 / 00:48</span>
     <button class="its-key" id="its-sound" type="button" aria-label="Sound on" title="Sound on (M)">
       <svg viewBox="0 0 16 16" aria-hidden="true"><path id="its-ico-sound" d="M3 6h2.5L9 3v10L5.5 10H3zM11.2 5.1l1-1c2.4 2 2.4 5.8 0 7.8l-1-1c1.7-1.5 1.7-4.3 0-5.8z"></path></svg>
     </button>
@@ -247,23 +247,32 @@ excerpt: "A straight desert road at sunset, drawn pixel by pixel in the browser:
     ramp("#7a4020", "#c84a16", 4),
     ramp("#9a3a14", "#e8602a", 3),
     ramp("#b0a090", "#f0e0c8", 2),
-    ramp("#5a0806", "#ff3a20", 2)
+    ramp("#5a0806", "#ff3a20", 2),
+    ramp("#1c0e18", "#5c2c3a", 4),
+    ramp("#7a3638", "#c07048", 3),
+    ramp("#4a4038", "#8a7460", 3)
   );
   var LUT = A.lut(PALETTE);
 
   var FILM = A.film(W, H);
   var film = FILM.canvas, fctx = FILM.ctx, frame = FILM.frame, px = FILM.px;
-  var F = new Float32Array(W * H * 3);
+  var F = new Float32Array(W * H * 3), ZB = new Float32Array(W * H);
   var PRINT = { vig: 0.3, grain: 0.05, grainOff: 0.4, dither: 0.6 };
   var BLOOM = { threshold: 150, strength: 1.0, radius: 6, tint: [1.1, 0.9, 0.75] };
 
   function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
   function sstep(a, b, v) { var x = clamp((v - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); }
+  function win(a, b, c, d, v) { return sstep(a, b, v) * (1 - sstep(c, d, v)); }
+  function lerp(a, b, k) { return a + (b - a) * k; }
   function mix(a, b, k) { return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k]; }
+  /* blend and addc know how far away the thing is, so dunes hide what stands behind them */
+  var NOWZ = 0;
   function blend(x, y, c, a) {
     if (x < 0 || y < 0 || x >= W || y >= H || a <= 0) return;
-    var i = (y * W + x) * 3;
-    if (a >= 1) { F[i] = c[0]; F[i + 1] = c[1]; F[i + 2] = c[2]; return; }
+    var i = y * W + x;
+    if (ZB[i] < NOWZ) return;
+    i *= 3;
+    if (a > 1) a = 1;
     F[i] += (c[0] - F[i]) * a; F[i + 1] += (c[1] - F[i + 1]) * a; F[i + 2] += (c[2] - F[i + 2]) * a;
   }
   function addc(x, y, c, k) {
@@ -271,27 +280,46 @@ excerpt: "A straight desert road at sunset, drawn pixel by pixel in the browser:
     var i = (y * W + x) * 3;
     F[i] += c[0] * k; F[i + 1] += c[1] * k; F[i + 2] += c[2] * k;
   }
-  var SS = [0.125, 0.375, 0.625, 0.875];
+  /* convex polygon: four sub-lines a row, the width of each covered exactly */
+  var XA = new Float64Array(4), XB = new Float64Array(4);
   function poly(pts, c, alpha) {
-    var n = pts.length, minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9, i;
-    for (i = 0; i < n; i++) { minX = Math.min(minX, pts[i][0]); maxX = Math.max(maxX, pts[i][0]); minY = Math.min(minY, pts[i][1]); maxY = Math.max(maxY, pts[i][1]); }
-    var area = 0;
-    for (i = 0; i < n; i++) { var p = pts[i], q = pts[(i + 1) % n]; area += p[0] * q[1] - q[0] * p[1]; }
-    var sgn = area > 0 ? 1 : -1;
-    for (var y = Math.max(0, Math.floor(minY)); y <= Math.min(H - 1, Math.ceil(maxY)); y++) for (var x = Math.max(0, Math.floor(minX)); x <= Math.min(W - 1, Math.ceil(maxX)); x++) {
-      var cov = 0;
-      for (var sy = 0; sy < 4; sy++) for (var sx = 0; sx < 4; sx++) {
-        var X = x + SS[sx], Y = y + SS[sy], inside = true;
-        for (i = 0; i < n; i++) { var a = pts[i], b = pts[(i + 1) % n]; if (((b[0] - a[0]) * (Y - a[1]) - (b[1] - a[1]) * (X - a[0])) * sgn < 0) { inside = false; break; } }
-        if (inside) cov++;
+    var n = pts.length, minY = 1e9, maxY = -1e9, i, s;
+    if (alpha === undefined) alpha = 1;
+    for (i = 0; i < n; i++) { if (pts[i][1] < minY) minY = pts[i][1]; if (pts[i][1] > maxY) maxY = pts[i][1]; }
+    for (var y = Math.max(0, Math.floor(minY)); y <= Math.min(H - 1, Math.floor(maxY)); y++) {
+      var lo = 1e9, hi = -1e9;
+      for (s = 0; s < 4; s++) {
+        var Y = y + 0.125 + s * 0.25, a = 1e9, b = -1e9;
+        for (i = 0; i < n; i++) {
+          var p = pts[i], q = pts[i + 1 === n ? 0 : i + 1];
+          if ((p[1] <= Y) === (q[1] <= Y)) continue;
+          var X = p[0] + (q[0] - p[0]) * (Y - p[1]) / (q[1] - p[1]);
+          if (X < a) a = X; if (X > b) b = X;
+        }
+        XA[s] = a; XB[s] = b;
+        if (a < lo) lo = a; if (b > hi) hi = b;
       }
-      if (cov) blend(x, y, c, cov / 16 * (alpha === undefined ? 1 : alpha));
+      for (var x = Math.max(0, Math.floor(lo)), x1 = Math.min(W - 1, Math.floor(hi)); x <= x1; x++) {
+        var cov = 0;
+        for (s = 0; s < 4; s++) { var l = XA[s] > x ? XA[s] : x, r = XB[s] < x + 1 ? XB[s] : x + 1; if (r > l) cov += r - l; }
+        if (cov > 0) blend(x, y, c, cov * 0.25 * alpha);
+      }
     }
   }
   function disc(cx, cy, r, c, alpha) {
     for (var y = Math.floor(cy - r - 1); y <= Math.ceil(cy + r + 1); y++) for (var x = Math.floor(cx - r - 1); x <= Math.ceil(cx + r + 1); x++) {
       var d = Math.sqrt((x + 0.5 - cx) * (x + 0.5 - cx) + (y + 0.5 - cy) * (y + 0.5 - cy));
       blend(x, y, c, clamp(r + 0.5 - d, 0, 1) * (alpha === undefined ? 1 : alpha));
+    }
+  }
+  function line(x0, y0, x1, y1, w, c, alpha) {
+    var dx = x1 - x0, dy = y1 - y0, l = Math.sqrt(dx * dx + dy * dy) || 1, nx = -dy / l * w / 2, ny = dx / l * w / 2;
+    poly([[x0 + nx, y0 + ny], [x1 + nx, y1 + ny], [x1 - nx, y1 - ny], [x0 - nx, y0 - ny]], c, alpha);
+  }
+  function glow(cx, cy, r, c, k) {
+    for (var y = Math.max(0, Math.floor(cy - r)); y <= Math.min(H - 1, Math.ceil(cy + r)); y++) for (var x = Math.max(0, Math.floor(cx - r)); x <= Math.min(W - 1, Math.ceil(cx + r)); x++) {
+      var q = 1 - Math.sqrt((x + 0.5 - cx) * (x + 0.5 - cx) + (y + 0.5 - cy) * (y + 0.5 - cy)) / r;
+      if (q > 0) addc(x, y, c, k * q * q);
     }
   }
   var PERM = new Float32Array(4096);
@@ -308,154 +336,514 @@ excerpt: "A straight desert road at sunset, drawn pixel by pixel in the browser:
   /* ---------- camera: a drone 5 m up, following the rider down a straight road ---------- */
   var HY = 64, FOC = 220, CAMH = 5.4, CX = 160;
   var SPEED = 24, LOOP_M = SPEED * DURATION;
-  var SUN = [160, HY - 3.5];
+  var SUN = [160, HY - 4];
 
   /* ---------- the sky, drawn once: near-black red overhead, burning down to the sun ---------- */
   var SKY = new Float32Array(W * H * 3);
-  var STOPS = [[0, hex("#120404")], [0.3, hex("#3a0806")], [0.6, hex("#8a1408")], [0.8, hex("#e03a0c")], [0.93, hex("#ff8a20")], [1.0, hex("#ffd070")]];
+  var STOPS = [[0, hex("#1a0814")], [0.25, hex("#3c0c16")], [0.55, hex("#8a180c")], [0.78, hex("#dc3c0e")], [0.92, hex("#ff8a20")], [1.0, hex("#ffd070")]];
   function skyAt(k) {
     for (var s = 1; s < STOPS.length; s++) if (k <= STOPS[s][0]) return mix(STOPS[s - 1][1], STOPS[s][1], (k - STOPS[s - 1][0]) / (STOPS[s][0] - STOPS[s - 1][0]));
     return STOPS[STOPS.length - 1][1];
   }
+  /* table mountains that never come nearer: [left, right, height, steepness, depth] */
+  var MESAS = [[-20, 34, 13, 7, 0.62], [40, 52, 8, 3, 0.55], [58, 98, 6, 10, 0.4], [204, 246, 5, 9, 0.36], [256, 303, 16, 8, 0.62], [309, 318, 11, 2.5, 0.55], [322, 360, 9, 6, 0.5]];
   (function () {
-    var x, y;
+    var x, y, k;
+    ZB.fill(1e9);
     for (y = 0; y < H; y++) {
       var c = skyAt(clamp((y + 0.5) / HY, 0, 1));
-      for (x = 0; x < W; x++) { var i = (y * W + x) * 3; F[i] = c[0]; F[i + 1] = c[1]; F[i + 2] = c[2]; }
+      for (x = 0; x < W; x++) { var i = (y * W + x) * 3, e = 1 - 0.34 * sstep(40, 200, Math.abs(x - SUN[0])); F[i] = c[0] * (0.4 + 0.6 * e); F[i + 1] = c[1] * e; F[i + 2] = c[2] * (0.6 + 0.4 * e); }
     }
     for (y = 0; y <= HY + 2; y++) for (x = 0; x < W; x++) {
       var dx = (x + 0.5 - SUN[0]) / 150, dy = (y + 0.5 - SUN[1]) / 55, g = Math.max(0, 1 - Math.sqrt(dx * dx + dy * dy));
       addc(x, y, [120, 60, 10], g * g * g);
-      var fl = Math.exp(-Math.abs(y + 0.5 - SUN[1]) / 1.4) * Math.exp(-Math.abs(x + 0.5 - SUN[0]) / 80);
-      addc(x, y, [255, 170, 70], fl * 0.55);
+      var fl = Math.exp(-Math.abs(y + 0.5 - SUN[1] - 2) / 1.6) * Math.exp(-Math.abs(x + 0.5 - SUN[0]) / 70);
+      addc(x, y, [255, 170, 70], fl * 0.5);
     }
-    disc(SUN[0], SUN[1], 6.5, hex("#ffe8a0"), 0.5);
-    disc(SUN[0], SUN[1], 4.6, hex("#fff8e0"));
+    for (k = 0; k < MESAS.length; k++) {
+      var M = MESAS[k];
+      for (x = Math.max(0, M[0] - M[3]); x < Math.min(W, M[1] + M[3]); x++) {
+        var side = Math.min(x - M[0], M[1] - x), top = side >= 0 ? Math.min(1, 0.64 + side * (0.1 + 0.1 * (k % 3))) : Math.pow(Math.max(0, 1 + side / M[3]), 1.8) * 0.62;
+        var hgt = M[2] * top * (0.86 + 0.18 * vn(x / 9, k * 7, 4096)) + (side >= 0 ? h2(x >> 1, k, 32) * 1.1 : 0);
+        for (y = Math.floor(HY + 1 - hgt); y <= HY + 1; y++) {
+          var o = (Math.max(0, y) * W + x) * 3, a = M[4] * (0.65 + 0.35 * sstep(0, 12, HY - y)), band = side >= 0 && (HY - y) % 4 === 1 ? 0.12 : 0;
+          blend(x, y, [54 + 40 * band, 14, 26], a * Math.min(1, y + 1 - (HY + 1 - hgt)) - band * 0.6);
+          if (y === Math.floor(HY + 1 - hgt)) addc(x, y, [150, 60, 20], 0.5 * (1 - sstep(20, 170, Math.abs(x - SUN[0]))));
+          if (o < 0) break;
+        }
+      }
+    }
+    disc(SUN[0], SUN[1], 8.5, hex("#ffd890"), 0.5);
+    disc(SUN[0], SUN[1], 6.2, hex("#fff8e0"));
     SKY.set(F);
   })();
 
-  /* thin strata of cloud, dark on top and lit from below, sliding once across in a loop */
-  var STRATA = [];
-  for (var k = 0; k < 9; k++) STRATA.push({ x: h2(k, 1) * W, y: 26 + h2(k, 2) * 30, w: 30 + h2(k, 3) * 70, th: 1 + Math.floor(h2(k, 4) * 2), sp: 1 + (k % 2) });
-  function strata(u) {
-    for (var k = 0; k < STRATA.length; k++) {
-      var S = STRATA[k], x0 = ((S.x + u * (W + 120) * S.sp) % (W + 120)) - 110;
-      for (var x = Math.floor(x0); x < x0 + S.w; x++) {
-        var e = Math.min(1, (x - x0) / 12, (x0 + S.w - x) / 12);
-        var thick = S.th + (h2(Math.floor(x / 5), k) > 0.6 ? 1 : 0);
-        for (var j = 0; j < thick; j++) blend(x, Math.round(S.y) + j, hex("#2a0606"), 0.55 * e);
-        var lit = Math.max(0, 1 - Math.abs(x - SUN[0]) / 170) * Math.max(0, 1 - (HY - S.y) / 50);
-        blend(x, Math.round(S.y) + thick, hex("#ff8a3a"), (0.25 + 0.6 * lit) * e);
+  /* cloud, as seen on a flat ceiling running to the horizon; the light comes from below and ahead.
+     Two copies slide outward and swap, so the sky moves for ever without a seam */
+  var CW = W + 48, CLA = new Float32Array(CW * HY), CLL = new Float32Array(CW * HY);
+  (function () {
+    for (var y = 0; y < HY; y++) for (var x = 0; x < CW; x++) {
+      var q = 1 / (HY + 5 - y), X = (x - CW / 2) * q, Z = 60 * q;
+      function dens(Z1) { return vn(X * 1.6 + 40, Z1 * 1.9, 4096) * 0.5 + vn(X * 4.2 + 9, Z1 * 5.2 + 3, 4096) * 0.3 + vn(X * 10 + 70, Z1 * 12 + 8, 4096) * 0.2; }
+      var d = dens(Z), dl = dens(Z + 0.16 + 0.05 * Z), a = sstep(0.5, 0.68, d) * sstep(0, 7, HY - 7 - y);
+      CLA[y * CW + x] = a * 0.85; CLL[y * CW + x] = clamp(0.45 + (d - dl) * 5 + (1 - a) * 0.35, 0, 1);
+    }
+  })();
+  var CLD_D = hex("#2a0a14"), CLD_L = hex("#ff7a2c"), CLD_H = hex("#ffc468");
+  var CLD_T = hex("#7c1a14");
+  function cloudCopy(u, w) {
+    var z = 1 + 0.10 * (u - 0.5);
+    for (var y = 0; y < HY - 6; y++) {
+      var sy = HY - 7 - (HY - 7 - y) / z, y0 = Math.floor(sy);
+      if (y0 < 0 || y0 >= HY - 1) continue;
+      var near = y / HY, fy = sy - y0, nq = near * near * (3 - 2 * near), CR = CLD_T[0] + (CLD_L[0] - CLD_T[0]) * nq, CG = CLD_T[1] + (CLD_L[1] - CLD_T[1]) * nq, CB = CLD_T[2] + (CLD_L[2] - CLD_T[2]) * nq;
+      for (var x = 0; x < W; x++) {
+        var sx = CW / 2 + (x + 0.5 - CX) / z, x0 = Math.floor(sx), i = y0 * CW + x0, fx = sx - x0;
+        var a = ((CLA[i] * (1 - fx) + CLA[i + 1] * fx) * (1 - fy) + (CLA[i + CW] * (1 - fx) + CLA[i + CW + 1] * fx) * fy) * w;
+        if (a < 0.02) continue;
+        var l = (CLL[i] * (1 - fx) + CLL[i + 1] * fx) * (1 - fy) + (CLL[i + CW] * (1 - fx) + CLL[i + CW + 1] * fx) * fy, dx = (x - SUN[0]) / 190, k = l * (0.3 + 0.7 * near) * Math.max(0.15, 1 - dx * dx);
+        var o = (y * W + x) * 3, h = k > 0.6 ? (k - 0.6) * 2 : 0;
+        var r = CLD_D[0] + (CR - CLD_D[0]) * k, g = CLD_D[1] + (CG - CLD_D[1]) * k + 60 * h, b = CLD_D[2] + (CB - CLD_D[2]) * k + 40 * h;
+        F[o] += (r - F[o]) * a; F[o + 1] += (g - F[o + 1]) * a; F[o + 2] += (b - F[o + 2]) * a;
       }
     }
   }
 
-  /* ---------- the ground, every pixel cast back onto the plane ---------- */
-  var ASPH = hex("#2a2420"), SHOULDER = hex("#3c3028"), LINE = hex("#e8d8bc"), SAND0 = hex("#3e2210"), SAND1 = hex("#8a5028");
-  var BUSH = hex("#1e120a"), RIM = hex("#ff9a40"), HAZE0 = hex("#c04414"), HAZE1 = hex("#ffa040"), TAR = hex("#16100c"), GRAVEL = hex("#5a3a24");
-  function cover(a0, a1, b0, b1) { return Math.max(0, Math.min(a1, b1) - Math.max(a0, b0)); }
-  function ground(camZ, camX, t) {
-    for (var y = HY; y < H; y++) {
-      var dyp = y + 0.5 - HY, z = FOC * CAMH / dyp, pw = z / FOC, rowZ = z * z / (FOC * CAMH);
-      var haze = 1 - Math.exp(-z / 150), far = sstep(50, 170, z);
-      var hz = mix(HAZE0, HAZE1, Math.exp(-dyp / 3));
-      var wz = z + camZ, rowK = Math.exp(-z / 110), e26 = Math.exp(-dyp / 26), e60 = 0.35 * Math.exp(-dyp / 60), w1 = 1 / (3 + dyp * 0.35), w2 = 1 / (8 + dyp * 1.2);
-      for (var x = 0; x < W; x++) {
-        var sxo = x + 0.5 - CX, wx = sxo * pw + camX, ax = Math.abs(wx), c;
-        var n = vn(wx / 5, wz / 6, LOOP_M / 6) * 0.6 + (z < 120 ? vn(wx / 1.4, wz / 1.5, LOOP_M / 1.5) * 0.4 : 0.2);
-        n = 0.5 + (n - 0.5) * rowK;
-        if (ax < 4.6) {
-          var g = 0.85 + 0.3 * n;
-          c = ax < 3.9 ? [ASPH[0] * g, ASPH[1] * g, ASPH[2] * g] : [SHOULDER[0] * g, SHOULDER[1] * g, SHOULDER[2] * g];
-          if (ax < 3.9 && vn(wx * 0.8 + 11, wz / 3, LOOP_M / 3) > 0.78) c = mix(c, TAR, 0.18);
-          var edge = cover(ax - pw / 2, ax + pw / 2, 3.62, 3.78) / pw;
-          var dash = frac(wz / 12) < 0.34 ? 1 : 0;
-          dash = dash + (0.34 - dash) * sstep(1.5, 8, rowZ);
-          var mid = cover(wx - pw / 2, wx + pw / 2, -0.07, 0.07) / pw * dash;
-          c = mix(c, LINE, Math.min(1, edge * 0.9 + mid * 0.85));
-          var glare = Math.abs(sxo * w1) > 2.6 ? 0 : Math.exp(-sxo * w1 * sxo * w1) * e26;
-          c[0] += 230 * glare; c[1] += 120 * glare; c[2] += 40 * glare;
-          var sheen = Math.abs(sxo * w2) > 2.6 ? 0 : Math.exp(-sxo * w2 * sxo * w2) * e60;
-          c[0] += 120 * sheen; c[1] += 50 * sheen; c[2] += 10 * sheen;
-        } else {
-          c = mix(SAND0, SAND1, n);
-          if (ax < 5.8) c = mix(c, GRAVEL, 0.5 * (1 - sstep(4.6, 5.8, ax)));
-          var bushA = 1 - far;
-          if (bushA > 0) {
-            var cx = Math.floor(wx / 3), cz0 = Math.floor(wz / 3), shade = 1, body = 0, rim = 0;
-            for (var dcz = 0; dcz < 3; dcz++) {
-              var cz = cz0 + dcz, czp = ((cz % (LOOP_M / 3)) + LOOP_M / 3) % (LOOP_M / 3);
-              if (h2(cx, czp, 1) > 0.34) continue;
-              var bx = (cx + 0.2 + 0.6 * h2(cx, czp, 2)) * 3, bz = (cz + 0.2 + 0.6 * h2(cx, czp, 3)) * 3, r = 0.3 + 0.7 * h2(cx, czp, 4);
-              if (Math.abs(bx) < 6.5) continue;
-              var ddx = wx - bx, ddz = wz - bz;
-              if (ddx * ddx + ddz * ddz > 16 * r * r + 36) continue;
-              var ang = ddx * 3.1 + ddz * 2.3, lump = 0.8 + 0.12 * Math.sin(ang * 2.1 + cx) + 0.1 * Math.sin(ang * 4.7 - ddz * 3 + czp);
-              var d2 = (ddx * ddx + ddz * ddz * 0.7) / (r * r * lump * lump);
-              if (d2 < 1) { body = 1; rim = Math.max(rim, sstep(0.1, 0.9, ddz / r) * sstep(1, 0.3, d2) * (0.6 + 0.4 * lump)); }
-              var L = 1.2 + r * 3.2 * (0.7 + 0.6 * h2(cx, czp, 5)), wsh = r * lump * (1 - (-ddz / L) * 0.7);
-              if (ddz < 0 && ddz > -L && Math.abs(ddx) < wsh) shade = Math.min(shade, 0.5 + 0.5 * (-ddz / L));
-            }
-            if (shade < 1) c = mix(c, [c[0] * shade, c[1] * shade * 0.95, c[2] * shade * 1.05], bushA);
-            if (body) { var bc = mix(BUSH, RIM, rim * 0.85); c = mix(c, bc, bushA * 0.95); }
-          }
+  /* ---------- the land: low dunes and a few buttes either side of a flat corridor, with the
+     long shadows of a sun four degrees up worked out once for the whole 1152 m of the loop ---------- */
+  var GX = 400, GZ = 1024, DX = 2, DZ = LOOP_M / GZ, HGT = new Float32Array(GX * GZ), LIT = new Float32Array(GX * GZ), TNT = new Float32Array(GX * GZ);
+  var BUTTES = [[-128, 330, 34, 26], [-176, 372, 24, 34], [150, 560, 40, 22], [-210, 760, 50, 30], [104, 905, 22, 17], [190, 985, 46, 38], [-92, 1060, 14, 11]];
+  var EXTRA = [];
+  (function () {
+    var ix, iz, k;
+    for (iz = 0; iz < GZ; iz++) for (ix = 0; ix < GX; ix++) {
+      var x = (ix - GX / 2) * DX, z = iz * DZ, ax = Math.abs(x), h = 0;
+      var m = sstep(9, 40, ax), n = vn(x / 52 + 7, z / 64, 18), r = 1 - Math.abs(2 * n - 1);
+      h = m * (r * r * r * 6.2 + vn(x / 15, z / 16, 72) * 1.3) + sstep(60, 190, ax) * vn(x / 90 + 3, z / 96, 12) * 9 + 0.12 * vn(x / 5, z / 4, 288) * sstep(5, 9, ax);
+      for (k = 0; k < BUTTES.length; k++) {
+        var B = BUTTES[k], dz = z - B[1]; if (dz > LOOP_M / 2) dz -= LOOP_M; if (dz < -LOOP_M / 2) dz += LOOP_M;
+        var d = Math.sqrt((x - B[0]) * (x - B[0]) + dz * dz * 0.6) / (B[2] * (0.75 + 0.5 * vn(x / 9 + k * 9, z / 8, 144)));
+        if (d < 1.9) h = Math.max(h, B[3] * (d < 1 ? 0.92 + 0.08 * vn(x / 6, z / 6, 192) : 0.5 * Math.pow(1 - (d - 1) / 0.9, 1.6) + (d < 1.12 ? 0.42 * (1.12 - d) / 0.12 : 0)));
+      }
+      HGT[iz * GX + ix] = h; TNT[iz * GX + ix] = 0.55 * vn(x / 24 + 30, z / 36, 32) + 0.45 * vn(x / 6, z / 9, 128);
+    }
+    var slope = 0.075 * DZ;
+    for (ix = 0; ix < GX; ix++) {
+      var sh = 0;
+      for (iz = 2 * GZ - 1; iz >= 0; iz--) {
+        var i = (iz & (GZ - 1)) * GX + ix, hh = HGT[i];
+        sh = Math.max(hh, sh - slope);
+        if (iz < GZ) {
+          var nz = HGT[((iz + 1) & (GZ - 1)) * GX + ix], dh = (nz - HGT[((iz - 1) & (GZ - 1)) * GX + ix]) / (2 * DZ), l = clamp(0.5 - dh * 2.6, 0.1, 1.5);
+          LIT[i] = l * (1 - 0.82 * sstep(0.02, 0.35, sh - hh));
         }
-        c = mix(c, hz, haze);
-        var i = (y * W + x) * 3; F[i] = c[0]; F[i + 1] = c[1]; F[i + 2] = c[2];
+      }
+    }
+  })();
+  /* fine grain of the ground, drawn out along the road as the eye sees it at 24 m/s: 36 m to a tile */
+  var DN = 256, DTL = new Float32Array(DN * DN);
+  (function () {
+    for (var z = 0; z < DN; z++) for (var x = 0; x < DN; x++) {
+      function w(s, p, salt) {
+        var fx = x / DN * p, fz = z / DN * (p / s), ix = Math.floor(fx), iz = Math.floor(fz), a = fx - ix, b = fz - iz, P2 = p / s;
+        a = a * a * (3 - 2 * a); b = b * b * (3 - 2 * b);
+        function q(i, j) { return h2(i % p, j % P2, salt); }
+        return (q(ix, iz) * (1 - a) + q(ix + 1, iz) * a) * (1 - b) + (q(ix, iz + 1) * (1 - a) + q(ix + 1, iz + 1) * a) * b;
+      }
+      DTL[z * DN + x] = 0.6 * w(2, 32, 51) + 0.4 * w(4, 128, 52);
+    }
+  })();
+
+  var ASPH = hex("#2c2624"), SHOULDER = hex("#4a382c"), LINE = hex("#e8d8bc"), S_SHADE = hex("#34161c"), S_LOW = hex("#6e3a22"), S_LIT = hex("#a86230"), S_GOLD = hex("#ffa850");
+  var HAZR = new Float32Array(W * 3);
+  (function () { for (var x = 0; x < W; x++) { var g = Math.exp(-Math.abs(x + 0.5 - CX) / 60); HAZR[x * 3] = 170 + 80 * g; HAZR[x * 3 + 1] = 58 + 84 * g; HAZR[x * 3 + 2] = 26 + 26 * g; } })();
+  function cover(a0, a1, b0, b1) { return Math.max(0, Math.min(a1, b1) - Math.max(a0, b0)); }
+  /* exponentials by table: haze and grain by distance, and exp(-v) for v up to 8 */
+  var T_HAZE = new Float32Array(1100), T_NEAR = new Float32Array(1100), T_EXP = new Float32Array(1025);
+  (function () { for (var i = 0; i < 1100; i++) { var h = 1 - Math.exp(-(i + 0.5) / 330); T_HAZE[i] = Math.min(0.96, h * h * 0.4 + h * 0.62); T_NEAR[i] = Math.exp(-(i + 0.5) / 42); } for (i = 0; i < 1025; i++) T_EXP[i] = i > 1000 ? 0 : Math.exp(-i / 128); })();
+  function xp(v) { return v >= 8 ? 0 : T_EXP[(v * 128) | 0]; }
+  var STEPS = [];
+  (function () { for (var z = 9.6; z < 1000; z *= z < 60 ? 1.06 : 1.03) STEPS.push(z); })();
+
+  function ground(camZ, camX, t) {
+    var gust = win(17, 19, 23, 26, t) + 0.8 * win(36, 38, 40, 43, t), ns = STEPS.length;
+    var drift = 200 * t, puff = TAU * t / DURATION;
+    for (var x = 0; x < W; x++) {
+      var sxo = x + 0.5 - CX, ytop = H, pyF = H + 9, pzi = 1 / 9, hr = HAZR[x * 3], hg = HAZR[x * 3 + 1], hb = HAZR[x * 3 + 2];
+      for (var s = 0; s < ns && ytop > 0; s++) {
+        var z = STEPS[s], wx = sxo * z / FOC + camX, gx = wx / DX + GX / 2, h = 0, last = s === ns - 1;
+        var gz = (camZ + z) / DZ, iz = Math.floor(gz), fz = gz - iz, ix = Math.floor(gx), fx = gx - ix, i0, i1;
+        if (last) h = 0;
+        else if ((wx > 5 || wx < -5) && ix >= 0 && ix < GX - 1) {
+          i0 = (iz & (GZ - 1)) * GX + ix; i1 = ((iz + 1) & (GZ - 1)) * GX + ix;
+          h = (HGT[i0] * (1 - fx) + HGT[i0 + 1] * fx) * (1 - fz) + (HGT[i1] * (1 - fx) + HGT[i1 + 1] * fx) * fz;
+          if (z > 700) h *= (1000 - z) / 300;
+        }
+        var yf = last ? HY : HY + FOC * (CAMH - h) / z, zi = 1 / z;
+        var y1 = Math.max(0, Math.ceil(yf - 0.5));
+        if (y1 < ytop) {
+          for (var y = ytop - 1; y >= y1; y--) {
+            var f = clamp((pyF - (y + 0.5)) / Math.max(1e-6, pyF - yf), 0, 1), pz = 1 / (pzi + (zi - pzi) * f);
+            shade(x, y, sxo, pz, camZ, camX, hr, hg, hb, gust, drift, puff);
+          }
+          ytop = y1;
+        }
+        pyF = yf; pzi = zi;
       }
     }
     /* mirage: the hot road near the horizon gives back the sky */
-    for (var yy = HY; yy < HY + 6; yy++) for (var xx = 140; xx < 181; xx++) {
+    for (var yy = HY; yy < HY + 6; yy++) for (var xx = 138; xx < 183; xx++) {
       var dist = Math.abs(xx + 0.5 - CX), ry = HY - 1 - (yy - HY);
       var k = (1 - (yy - HY) / 6) * Math.exp(-dist / 9) * (0.55 + 0.25 * Math.sin(xx * 0.9 + t * TAU / DURATION * 40));
       var o = (ry * W + xx) * 3;
       blend(xx, yy, [SKY[o], SKY[o + 1], SKY[o + 2]], k);
     }
   }
-
-  /* ---------- the rider: dark against the sun, rimmed in gold, a shadow running back to us ---------- */
-  var RZ = 14;
-  function rider(u, t, camX) {
-    var rx = 1.7 + 0.22 * Math.sin(u * TAU * 3) + 0.1 * Math.sin(u * TAU * 7 + 1);
-    var lean = -0.22 * Math.cos(u * TAU * 3) * 0.5;
-    var s = FOC / RZ, sx = CX + (rx - camX) * s, sy = HY + FOC * CAMH / RZ;
-    /* long shadow toward the camera, the sun right ahead and only a few degrees up */
-    var zEnd = 8, half = 0.42;
-    function gp(wx, wz) { return [CX + (wx - camX) * FOC / wz, HY + FOC * CAMH / wz]; }
-    var p0 = gp(rx - half, RZ), p1 = gp(rx + half, RZ), p2 = gp(rx + half * 0.7, zEnd), p3 = gp(rx - half * 0.7, zEnd);
-    var steps = 12;
-    for (var k = 0; k < steps; k++) {
-      var a = RZ - (RZ - zEnd) * k / steps, b = RZ - (RZ - zEnd) * (k + 1) / steps, wa = half * (1 - 0.3 * k / steps), wb = half * (1 - 0.3 * (k + 1) / steps);
-      var q0 = gp(rx - wa, a), q1 = gp(rx + wa, a), q2 = gp(rx + wb, b), q3 = gp(rx - wb, b);
-      poly([q0, q1, q2, q3], hex("#0e0806"), 0.62 * (1 - 0.5 * k / steps));
+  function shade(x, y, sxo, z, camZ, camX, hr, hg, hb, gust, drift, puff) {
+    var pw = z / FOC, wx = sxo * pw + camX, wz = z + camZ, ax = wx < 0 ? -wx : wx, r, g, b;
+    var dyp = y + 0.5 - HY, near = T_NEAR[z | 0];
+    var dt = DTL[((Math.floor(wz * 7.1111) & 255) << 8) | (Math.floor((wx + 180) * 7.1111) & 255)], n = 0.5 + (dt - 0.5) * near;
+    if (ax < 4.6 && dyp > 0) {
+      var m = 0.82 + 0.36 * n, rowZ = z * z / (FOC * CAMH);
+      if (ax < 3.9) { r = ASPH[0] * m; g = ASPH[1] * m; b = ASPH[2] * m; } else { r = SHOULDER[0] * m; g = SHOULDER[1] * m; b = SHOULDER[2] * m; }
+      /* two polished wheel tracks in each lane, tar lines, sand lying along the edge */
+      var tr = Math.abs(Math.abs(ax - 1.85) - 0.75); if (tr < 0.32) { m = 1 - 0.13 * (1 - tr / 0.32); r *= m; g *= m; b *= m; }
+      var sand = sstep(3.1, 4.4, ax + (dt - 0.5) * 1.5 * near) * 0.5;
+      r += (150 - r) * sand; g += (86 - g) * sand; b += (46 - b) * sand;
+      var edge = cover(ax - pw / 2, ax + pw / 2, 3.58, 3.76) / pw, dash = frac(wz / 12) < 0.34 ? 1 : 0, dk = sstep(1.5, 8, rowZ);
+      dash += (0.34 - dash) * dk;
+      var mid = cover(wx - pw / 2, wx + pw / 2, -0.075, 0.075) / pw * dash, li = Math.min(1, edge * 0.85 + mid * 0.85) * (0.8 + 0.3 * n);
+      r += (LINE[0] - r) * li; g += (LINE[1] - g) * li; b += (LINE[2] - b) * li;
+      var q = sxo / (3 + dyp * 0.35), gl = xp(q * q + dyp / 26);
+      r += 230 * gl; g += 120 * gl; b += 40 * gl;
+      q = sxo / (8 + dyp * 1.2); gl = xp(q * q + dyp / 60) * 0.42;
+      r += 120 * gl; g += 50 * gl; b += 10 * gl;
+    } else {
+      var gx = wx / DX + GX / 2, gz = wz / DZ, ix = Math.floor(gx), iz = Math.floor(gz), fx = gx - ix, fz = gz - iz, l = 0.5, tn = 0.5;
+      if (ix >= 0 && ix < GX - 1) {
+        var i0 = (iz & (GZ - 1)) * GX + ix, i1 = ((iz + 1) & (GZ - 1)) * GX + ix, a = (1 - fx) * (1 - fz), c = fx * (1 - fz), d = (1 - fx) * fz, e = fx * fz;
+        l = LIT[i0] * a + LIT[i0 + 1] * c + LIT[i1] * d + LIT[i1 + 1] * e;
+        tn = TNT[i0] * a + TNT[i0 + 1] * c + TNT[i1] * d + TNT[i1 + 1] * e;
+      }
+      l = l * (0.66 + 0.68 * n) * 1.08 + (tn - 0.5) * 0.36;
+      var k;
+      if (l < 0.42) { k = l < 0 ? 0 : l / 0.42; r = S_SHADE[0] + (S_LOW[0] - S_SHADE[0]) * k; g = S_SHADE[1] + (S_LOW[1] - S_SHADE[1]) * k; b = S_SHADE[2] + (S_LOW[2] - S_SHADE[2]) * k; }
+      else if (l < 0.8) { k = (l - 0.42) / 0.38; r = S_LOW[0] + (S_LIT[0] - S_LOW[0]) * k; g = S_LOW[1] + (S_LIT[1] - S_LOW[1]) * k; b = S_LOW[2] + (S_LIT[2] - S_LOW[2]) * k; }
+      else { k = Math.min(1, (l - 0.8) / 0.5); r = S_LIT[0] + (S_GOLD[0] - S_LIT[0]) * k; g = S_LIT[1] + (S_GOLD[1] - S_LIT[1]) * k; b = S_LIT[2] + (S_GOLD[2] - S_LIT[2]) * k; }
+      if (ax < 6.4) { k = 0.5 * (1 - sstep(4.6, 6.4, ax)); r += (92 - r) * k; g += (62 - g) * k; b += (42 - b) * k; }
     }
-    /* drawn from behind, in units of a 24-unit tall rider: tyre, panniers, tail light, boots, jacket, arms on the bars, helmet */
-    var g = s * 1.95 / 24, cl = Math.cos(lean), sl = Math.sin(lean);
-    function P(dx, dy) { dx *= g; dy *= g; return [sx + dx * cl - dy * sl, sy + dx * sl + dy * cl]; }
-    function shape(list, c, a) { poly(list.map(function (q) { return P(q[0], q[1]); }), c, a); }
-    function both(list, c, a) { shape(list, c, a); shape(list.map(function (q) { return [-q[0], q[1]]; }), c, a); }
-    var DARK = hex("#120806"), DK2 = hex("#2a160c"), DK3 = hex("#4a2a18"), GLOW = hex("#ffa040"), HOT = hex("#ffd070");
-    shape([[-1.5, 0.3], [1.5, 0.3], [1.7, -1], [1.7, -8], [-1.7, -8], [-1.7, -1]], DARK);
-    shape([[-0.5, 0], [0.5, 0], [0.5, -6], [-0.5, -6]], DK2);
-    both([[1.8, -3.2], [5.6, -3.4], [5.9, -8.6], [1.8, -8.8]], DK2);
-    both([[5.0, -3.6], [5.6, -3.4], [5.9, -8.6], [5.2, -8.6]], GLOW, 0.55);
-    both([[1.9, -8.0], [5.8, -7.9], [5.9, -8.7], [1.8, -8.9]], GLOW, 0.6);
-    shape([[-2.4, -7.6], [2.4, -7.6], [2.2, -10.4], [-2.2, -10.4]], DARK);
-    both([[2.2, -10.6], [4.6, -8.8], [4.9, -10.4], [2.6, -12.2]], DARK);
-    shape([[-3.0, -10.0], [3.0, -10.0], [3.9, -17.6], [2.4, -19.0], [-2.4, -19.0], [-3.9, -17.6]], DK2);
-    shape([[-1.9, -10.4], [1.9, -10.4], [2.3, -17.4], [-2.3, -17.4]], DK3, 0.7);
-    both([[3.5, -18.0], [7.2, -14.6], [6.6, -12.8], [3.1, -15.2]], DK2);
-    both([[3.4, -18.2], [7.3, -14.8], [7.1, -13.9], [3.3, -17.2]], GLOW, 0.75);
-    both([[6.0, -13.4], [9.0, -13.9], [9.0, -12.9], [6.2, -12.5]], DARK);
-    both([[8.2, -16.6], [10.0, -16.6], [10.0, -14.9], [8.2, -14.9]], DARK);
-    both([[8.4, -16.8], [10.1, -16.8], [10.1, -16.0], [8.4, -16.0]], HOT, 0.8);
-    both([[2.0, -19.2], [3.9, -17.8], [3.7, -17.0], [1.9, -18.3]], GLOW, 0.8);
-    var hd = P(0, -21.4); disc(hd[0], hd[1], 2.9 * g, DARK);
-    for (var ha = 0; ha <= 10; ha++) { var hh = Math.PI * (1.08 + 0.84 * ha / 10), hp = P(Math.cos(hh) * 2.7, -21.4 + Math.sin(hh) * 2.7); disc(hp[0], hp[1], 0.42 * g, HOT, 0.42); }
-    var tl = P(0, -9.0);
-    shape([[-1.7, -8.4], [1.7, -8.4], [1.7, -9.7], [-1.7, -9.7]], hex("#ff3a20"));
-    for (var gy = -3; gy <= 3; gy++) for (var gx = -4; gx <= 4; gx++) addc(Math.floor(tl[0]) + gx, Math.floor(tl[1]) + gy, [255, 40, 20], 0.32 * Math.max(0, 1 - Math.sqrt(gx * gx + gy * gy) / 4.2));
-    shape([[-1.4, -5.6], [1.4, -5.6], [1.4, -7.2], [-1.4, -7.2]], hex("#b0a090"), 0.8);
+    /* loose sand running across the road in a gust, right to left */
+    if (gust > 0.01 && ax < 26 && z < 170) {
+      var sn = DTL[((Math.floor((wx + 180 + drift * 0.1125) * 1.6 + wz * 0.9) & 255) << 8) | (Math.floor(wz * 5.3333 + wx * 0.7) & 255)];
+      var sk = gust * sstep(0.50, 0.82, sn + 0.1 * Math.sin(wz * 0.13090 + puff * 5)) * (0.44 - 0.24 * sstep(8, 26, ax)) * Math.exp(-z / 130);
+      r += (222 - r) * sk; g += (132 - g) * sk; b += (58 - b) * sk;
+    }
+    var hz2 = T_HAZE[z | 0];
+    r += (hr - r) * hz2; g += (hg - g) * hz2; b += (hb - b) * hz2;
+    var o = y * W + x; ZB[o] = z; o *= 3; F[o] = r; F[o + 1] = g; F[o + 2] = b;
+  }
+
+  /* ---------- what stands beside the road ---------- */
+  function hAt(x, Z) {
+    var gx = x / DX + GX / 2, gz = Z / DZ, ix = Math.floor(gx), iz = Math.floor(gz), fx = gx - ix, fz = gz - iz, i0 = (iz & (GZ - 1)) * GX + ix, i1 = ((iz + 1) & (GZ - 1)) * GX + ix;
+    return (HGT[i0] * (1 - fx) + HGT[i0 + 1] * fx) * (1 - fz) + (HGT[i1] * (1 - fx) + HGT[i1 + 1] * fx) * fz;
+  }
+  var THINGS = [];
+  (function () {
+    var k;
+    for (k = 0; k < 24; k++) THINGS.push({ kind: "pole", x: 11, Z: 20 + k * 48, k: k });
+    for (k = 0; k < 24; k++) { THINGS.push({ kind: "post", x: -5.1, Z: 8 + k * 48, k: k }); THINGS.push({ kind: "post", x: 5.1, Z: 32 + k * 48, k: k }); }
+    for (k = 0; k < 520; k++) {
+      var side = k % 2 ? 1 : -1, x = side * (6.6 + 52 * Math.pow(h2(k, 1, 11), 1.7)), r = 0.22 + 0.62 * h2(k, 2, 11) * h2(k, 6, 11);
+      THINGS.push({ kind: h2(k, 3, 11) < 0.16 ? "rock" : "bush", x: x, Z: h2(k, 4, 11) * LOOP_M, r: r + (Math.abs(x) > 12 ? 0.15 : 0), k: k });
+    }
+    THINGS.push({ kind: "pump", x: -27, Z: 1060, k: 0 });
+    THINGS.forEach(function (o) { o.y = hAt(o.x, o.Z); });
+  })();
+  var DARK = hex("#1a0c0e"), WOOD = hex("#2a1712"), RIM = hex("#ff9a40"), RIMH = hex("#ffd070"), BUSH = hex("#22140e"), BUSH2 = hex("#4c2c16");
+  function hazed(c, z, x) {
+    var h = 1 - Math.exp(-z / 330), i = clamp(Math.round(x), 0, W - 1) * 3; h = h * h * 0.4 + h * 0.62;
+    return [c[0] + (HAZR[i] - c[0]) * h, c[1] + (HAZR[i + 1] - c[1]) * h, c[2] + (HAZR[i + 2] - c[2]) * h];
+  }
+  var LX = 0;
+  function sx(wx, z) { return CX + (wx - LX) * FOC / z; }
+  function sy(wy, z) { return HY + FOC * (CAMH - wy) / z; }
+  function shadowOn(x0, x1, z, len, a) {
+    var zb = Math.max(9, z - len);
+    poly([[sx(x0, z), sy(0, z)], [sx(x1, z), sy(0, z)], [sx(x1, zb), sy(0, zb)], [sx(x0, zb), sy(0, zb)]], DARK, a);
+  }
+  function drawBush(o, z) {
+    var s = FOC / z, X = sx(o.x, z), Y = sy(o.y, z), R = o.r * s, a = 1 - sstep(130, 190, z);
+    if (R < 0.35 || a <= 0) return;
+    var c = hazed(BUSH, z, X), c2 = hazed(BUSH2, z, X), cr = hazed(RIM, z * 0.5, X), hh = R * 1.25, x, y;
+    /* its shadow runs back towards us over the sand */
+    if (z < 90) for (y = Math.floor(Y); y < Y + R * 1.6 + 1; y++) for (x = Math.floor(X - R); x <= X + R; x++) {
+      var q = 1 - Math.abs(x + 0.5 - X) / R; blend(x, y, DARK, 0.42 * a * clamp(q * 2, 0, 1) * (1 - (y - Y) / (R * 1.6 + 1)));
+    }
+    for (y = Math.floor(Y - hh * 1.15); y <= Math.ceil(Y); y++) for (x = Math.floor(X - R * 1.1); x <= Math.ceil(X + R * 1.1); x++) {
+      var dx = (x + 0.5 - X) / R, dy = (Y - y - 0.5) / hh;
+      if (dy < -0.1) continue;
+      var ang = Math.atan2(dx, dy + 0.12), edge = 0.74 + 0.3 * h2(Math.floor(ang * 5 + 40), o.k, 21) + 0.12 * Math.sin(ang * 9 + o.k), d = Math.sqrt(dx * dx + dy * dy) / edge;
+      if (d > 1.05) continue;
+      var tw = h2(Math.floor(ang * 11 + 50), Math.floor(d * 3) + o.k, 22), cov = clamp((1.05 - d) * R * 0.9, 0, 1);
+      blend(x, y, tw > 0.55 ? c2 : c, a * cov * (d > 0.72 && tw < 0.3 ? 0.45 : 1));
+      if (d > 0.62 && dy > 0.25) blend(x, y, cr, a * cov * (d - 0.62) * 2 * (0.4 + tw * 0.6));
+    }
+  }
+  function drawRock(o, z) {
+    var s = FOC / z, X = sx(o.x, z), Y = sy(o.y, z), R = o.r * s * 1.1, a = 1 - sstep(130, 190, z), j = function (i) { return 0.75 + 0.5 * h2(o.k, i, 23); };
+    if (R < 0.4 || a <= 0) return;
+    if (z < 90) poly([[X - R, Y], [X + R, Y], [X + R * 0.6, Y + R * 1.3], [X - R * 0.6, Y + R * 1.3]], DARK, 0.4 * a);
+    var p = [[X - R * j(1), Y], [X - R * 0.8 * j(2), Y - R * 0.55 * j(3)], [X - R * 0.2 * j(4), Y - R * 0.95 * j(5)], [X + R * 0.5 * j(6), Y - R * 0.8 * j(7)], [X + R * j(8), Y - R * 0.1]];
+    poly(p, hazed(hex("#3a1c1a"), z, X), a);
+    poly([p[1], p[2], [X, Y - R * 0.3], [X - R * 0.5, Y - R * 0.1]], hazed(hex("#5c3024"), z, X), a * 0.8);
+    for (var i = 1; i < 4; i++) line(p[i][0], p[i][1], p[i + 1][0], p[i + 1][1], Math.max(0.7, R * 0.12), hazed(RIM, z * 0.5, X), a * (i === 3 ? 0.4 : 0.85));
+  }
+  function drawPole(o, z) {
+    var s = FOC / z, X = sx(o.x, z), Y = sy(o.y, z), T = sy(o.y + 8.6, z), w = Math.max(0.5, 0.26 * s), a = Math.min(1, 0.26 * s / 0.4) * (1 - sstep(600, 760, z)), c = hazed(WOOD, z, X), cr = hazed(RIM, z * 0.6, X);
+    if (a <= 0.03) return;
+    line(X, Y, X, T, w, c, a);
+    if (s > 2) { line(X - w * 0.36, Y, X - w * 0.36, T, Math.max(0.4, w * 0.25), cr, a * 0.7); }
+    [0.5, 1.35].forEach(function (d, q) {
+      var yy = sy(o.y + 8.6 - d, z), hw = (q ? 0.8 : 1.15) * s;
+      line(X - hw, yy, X + hw, yy, Math.max(0.5, 0.13 * s), c, a);
+      if (s > 2.4) { line(X - hw, yy - 0.09 * s, X + hw, yy - 0.09 * s, 0.6, cr, a * 0.75); [-0.9, -0.4, 0.4, 0.9].forEach(function (e) { line(X + e * hw, yy, X + e * hw, yy - 0.26 * s, Math.max(0.6, 0.09 * s), c, a); }); }
+    });
+    wiresOnly(o, z);
+  }
+  /* three wires to the next pole, hanging a little */
+  function wiresOnly(o, z) {
+    if (z < 430) [-1.0, 1.0, 0.62].forEach(function (off, q) {
+      var top = o.y + 8.6 - (q === 2 ? 1.12 : 0.28), px0 = 0, py0 = 0, NS = z < 60 ? 10 : 5, on = false;
+      for (var i = 0; i <= NS; i++) {
+        var k = i / NS, zz = z + 48 * k, yy = top - 0.75 * 4 * k * (1 - k);
+        if (zz < 8.6) continue;
+        var X1 = sx(o.x + off, zz), Y1 = sy(yy, zz);
+        if (on) line(px0, py0, X1, Y1, 0.55, hazed(WOOD, zz, X1), 0.85 * (1 - sstep(260, 430, z)));
+        px0 = X1; py0 = Y1; on = true;
+      }
+    });
+  }
+  function drawPost(o, z) {
+    var s = FOC / z, X = sx(o.x, z), Y = sy(o.y, z), w = Math.max(0.5, 0.14 * s), a = Math.min(1, 0.3 * s) * (1 - sstep(150, 230, z));
+    if (a <= 0.03) return;
+    if (z < 60) line(X, Y, sx(o.x, Math.max(9, z - 4)), sy(0, Math.max(9, z - 4)), w, DARK, 0.4 * a);
+    line(X, Y, X, Y - 1.0 * s, w, hazed(hex("#a88878"), z, X), a);
+    line(X, Y - 0.72 * s, X, Y - 0.9 * s, w, hazed(DARK, z, X), a);
+    if (s > 3) line(X, Y - 1.0 * s, X, Y - 1.0 * s - 0.7, w, RIMH, a * 0.9);
+  }
+  /* an old wind pump: lattice tower, fan, tail vane, and the tank below it */
+  function drawPump(o, z, t) {
+    var s = FOC / z, a = 1 - sstep(420, 620, z);
+    if (a <= 0 || s < 0.4) return;
+    var X = sx(o.x, z), Y = sy(o.y, z), T = Y - 9.5 * s, c = hazed(DARK, z, X), cr = hazed(RIM, z * 0.6, X), lw = Math.max(0.55, 0.1 * s), i;
+    function P(dx, up) { return [X + dx * s, Y - up * s]; }
+    function L(a0, b0, a1, b1, w, col, al) { var p = P(a0, b0), q = P(a1, b1); line(p[0], p[1], q[0], q[1], w || lw, col || c, a * (al || 1)); }
+    L(-1.3, 0, -0.12, 9.4); L(1.3, 0, 0.12, 9.4); L(0.35, 0, 0.02, 9.4, lw * 0.8);
+    for (i = 0; i < 4; i++) { var h0 = i * 2.2 + 0.4, h1 = h0 + 2.2, w0 = 1.3 * (1 - h0 / 10), w1 = 1.3 * (1 - h1 / 10); L(-w0, h0, w0, h0, lw * 0.7); L(-w0, h0, w1, h1, lw * 0.6); L(w0, h0, -w1, h1, lw * 0.6); }
+    L(0.1, 9.6, 2.5, 9.8, lw * 0.8);
+    poly([P(2.2, 9.3), P(3.6, 8.9), P(3.6, 10.8), P(2.2, 10.2)], c, a);
+    var rot = t / DURATION * TAU * 22, R = 1.75, sq = 0.82;
+    for (i = 0; i < 14; i++) {
+      var an = rot + i * TAU / 14, ca = Math.cos(an) * sq, sa = Math.sin(an), cb = Math.cos(an + 0.27) * sq, sb = Math.sin(an + 0.27);
+      poly([P(ca * 0.55, 9.6 + sa * 0.55), P(ca * R, 9.6 + sa * R), P(cb * R, 9.6 + sb * R), P(cb * 0.55, 9.6 + sb * 0.55)], sa > 0.3 ? mix(c, cr, 0.35) : c, a * 0.9);
+    }
+    poly([P(-5.2, 0), P(-2.4, 0), P(-2.4, 1.9), P(-5.2, 1.9)], c, a);
+    L(-5.2, 1.9, -2.4, 1.9, Math.max(0.7, 0.12 * s), cr, 0.9);
+    L(-2.4, 1.6, 0, 2.6, lw * 0.7);
+  }
+
+  /* ---------- the lorry, coming out of the sun at a laden crawl: 3 s to 14.7 s ---------- */
+  var LORRY_T = 14, LSP = 40;
+  function lorryZ(t) { return 13 + LSP * (LORRY_T - t); }
+  function lorry(t) {
+    var z = lorryZ(t);
+    if (z > 460 || z < -14.4) return;
+    var a = 1 - sstep(350, 460, z), x0 = -3.2, x1 = -0.72, mx = (x0 + x1) / 2, NZ = 1.5;
+    function box(xa, xb, ya, yb, za, zb, front, side, top) {
+      if (zb <= NZ) return;
+      var cf = Math.max(NZ, za), c1, X = sx(xb, cf);
+      function q(x, y, zz) { return [sx(x, zz), sy(y, zz)]; }
+      if (yb < CAMH) { c1 = hazed(top, cf, X); poly([q(xa, yb, cf), q(xb, yb, cf), q(xb, yb, zb), q(xa, yb, zb)], c1, a); }
+      if (xb < LX) { c1 = hazed(side, cf, X); poly([q(xb, ya, cf), q(xb, yb, cf), q(xb, yb, zb), q(xb, ya, zb)], c1, a); }
+      if (za >= NZ) { c1 = hazed(front, za, X); poly([q(xa, ya, za), q(xb, ya, za), q(xb, yb, za), q(xa, yb, za)], c1, a); }
+    }
+    if (z < 260 && z > 9) shadowOn(x0 - 0.1, x1 + 0.1, z, 26, 0.5 * a);
+    var B1 = hex("#2c1418"), B2 = hex("#4c2a26"), B3 = hex("#d07a3a");
+    box(x0 + 0.1, x1 - 0.1, 0.35, 1.1, z + 3, z + 15.5, DARK, DARK, DARK);
+    box(x0, x1, 1.1, 4.0, z + 3, z + 16, hex("#3a1e1e"), hex("#5e3a30"), B3);
+    if (z + 16 > NZ && z < 120) {
+      /* hoops under the tarpaulin catch the light */
+      for (var ho = 0; ho < 9; ho++) { var zh = z + 3.4 + ho * 1.5; if (zh > NZ) { line(sx(x0, zh), sy(4, zh), sx(x1, zh), sy(4, zh), Math.max(0.4, 0.45 * FOC * (CAMH - 4) / (zh * zh)), hazed(hex("#f0a050"), zh, sx(mx, zh)), a * 0.6); line(sx(x0, zh + 0.6), sy(4, zh + 0.6), sx(x1, zh + 0.6), sy(4, zh + 0.6), Math.max(0.4, 0.5 * FOC * (CAMH - 4) / (zh * zh)), hazed(hex("#a8582c"), zh, sx(mx, zh)), a * 0.5); } }
+      var zf = Math.max(NZ, z + 3);
+      for (var j = 1; j < 9; j++) { var zz = z + 3 + 13 * j / 9; if (zz > NZ + 0.2) line(sx(x1, zz), sy(1.2, zz), sx(x1, zz), sy(3.95, zz), Math.max(0.4, 0.07 * FOC / zz), hazed(hex("#3a201e"), zz, sx(x1, zz)), a * 0.7); }
+      poly([[sx(x1, zf), sy(2.35, zf)], [sx(x1, zf), sy(2.0, zf)], [sx(x1, z + 16), sy(2.0, z + 16)], [sx(x1, z + 16), sy(2.35, z + 16)]], hazed(hex("#a04020"), zf, sx(x1, zf)), a * 0.75);
+      /* wheels under the trailer and the tractor */
+      [0.9, 4.6, 12.2, 13.5].forEach(function (d) { var zw = z + d, sW = FOC / zw; if (zw > NZ) { var Xw = sx(x1, zw), Yw = sy(0.5, zw); poly([[Xw - 0.1 * sW, Yw + 0.5 * sW], [Xw + 0.1 * sW, Yw + 0.45 * sW], [Xw + 0.1 * sW, Yw - 0.5 * sW], [Xw - 0.1 * sW, Yw - 0.45 * sW]], DARK, a); } });
+    }
+    box(x0, x1, 0.45, 3.0, z, z + 2.3, B1, B2, hex("#a85a30"));
+    if (z > NZ) {
+      var s = FOC / z, X = sx(mx, z), Y = sy(0, z), hw = (x1 - x0) / 2 * s, g = a * (1 - sstep(260, 440, z));
+      if (z < 200) {
+        poly([[X - hw * 0.88, Y - 1.85 * s], [X + hw * 0.88, Y - 1.85 * s], [X + hw * 0.84, Y - 2.75 * s], [X - hw * 0.84, Y - 2.75 * s]], hex("#120a10"), g);
+        poly([[X - hw * 0.8, Y - 2.2 * s], [X - hw * 0.1, Y - 2.1 * s], [X - hw * 0.3, Y - 2.7 * s], [X - hw * 0.8, Y - 2.7 * s]], hex("#3a1c2a"), g * 0.8);
+        line(X - hw * 0.7, Y - 1.05 * s, X + hw * 0.7, Y - 1.05 * s, Math.max(0.5, 0.5 * s), DARK, g);
+        for (var gr = 0; gr < 3; gr++) line(X - hw * 0.66, Y - (0.9 + gr * 0.18) * s, X + hw * 0.66, Y - (0.9 + gr * 0.18) * s, Math.max(0.3, 0.05 * s), hex("#7a5a48"), g * 0.8);
+        line(X - hw, Y - 0.55 * s, X + hw, Y - 0.55 * s, Math.max(0.5, 0.24 * s), hex("#8a6a54"), g);
+        [-1, 1].forEach(function (e) { line(X + e * hw * 1.16, Y - 2.6 * s, X + e * hw * 1.16, Y - 1.8 * s, Math.max(0.5, 0.2 * s), DARK, g); });
+        line(X - hw, Y - 3.0 * s, X + hw, Y - 3.0 * s, Math.max(0.6, 0.07 * s), RIMH, g);
+        line(X - hw, Y - 4.0 * s * z / (z + 3), X + hw, Y - 4.0 * s * z / (z + 3), Math.max(0.6, 0.06 * s), RIMH, g * 0.9);
+        for (var m = -2; m <= 2; m++) disc(X + m * hw * 0.4, Y - 3.12 * s, Math.max(0.3, 0.07 * s), hex("#ffb040"), g);
+      }
+      var lamp = a * (1 - 0.5 * sstep(14, 9, z)), rr = Math.max(0.7, 0.17 * s);
+      [-1, 1].forEach(function (e) {
+        var lx = X + e * hw * 0.76, ly = Y - 0.86 * s;
+        glow(lx, ly, clamp(3 + 240 / z * 1.6, 4, 26), [255, 214, 150], 0.62 * lamp);
+        disc(lx, ly, rr, hex("#fff6d8"), lamp);
+        /* the lamps stretch over the smooth asphalt towards us */
+        for (var yy = Math.ceil(Y); yy < Math.min(H, Y + 6 + 30 * s / 12); yy++) { var kk = 1 - (yy - Y) / (6 + 30 * s / 12); for (var q = -2; q <= 2; q++) addc(Math.floor(lx + q + (lx - CX) * (yy - Y) / Math.max(4, Y - HY)), yy, [255, 190, 110], 0.17 * lamp * kk * (1 - Math.abs(q) / 3)); }
+      });
+      if (z > 60) line(X - 5 - 700 / z, Y - 0.86 * s, X + 5 + 700 / z, Y - 0.86 * s, 0.8, hex("#ffe8b0"), 0.35 * lamp);
+    }
+  }
+
+  /* ---------- the hawk: out of the haze on the right, two turns over the plain, away to the left, 19 s to 37 s ---------- */
+  function hawk(t) {
+    var k = (t - 19) / 18;
+    if (k <= 0 || k >= 1) return;
+    var a = Math.min(1, k * 14, (1 - k) * 14), th = k * TAU * 2.4 + 0.6, sz = 1.05 + 0.32 * Math.sin(th), bank = Math.cos(th) * 0.55;
+    var X = lerp(286, 30, k) + 34 * Math.cos(th), Y = 27 + 8 * Math.sin(th) + 7 * Math.sin(k * 5), flap = 0.32 + 0.5 * Math.max(0, Math.sin(k * TAU * 21)) * win(0.0, 0.03, 0.12, 0.16, k % 0.4);
+    var cb = Math.cos(bank), sb = Math.sin(bank), C = hex("#1a0a10");
+    function P(x, y) { x *= sz; y *= sz; return [X + x * cb - y * sb, Y + x * sb + y * cb]; }
+    [-1, 1].forEach(function (e) {
+      var f = flap + e * 0.05;
+      poly([P(e * 0.6, -0.9), P(e * 4.6, -0.9 - 3.4 * f), P(e * 4.4, 0.8 - 2.8 * f), P(e * 0.6, 1.2)], C, a);
+      poly([P(e * 4.4, -0.9 - 3.4 * f), P(e * 9.2, -1.2 - 2.8 * f), P(e * 8.4, 0.2 - 2.6 * f), P(e * 4.2, 0.9 - 2.8 * f)], C, a);
+      var q = P(e * 9, -0.9 - 2.8 * f), w = P(e * 10.6, -2.1 - 2.8 * f), v = P(e * 10.4, -0.6 - 2.6 * f);
+      line(q[0], q[1], w[0], w[1], 0.7, C, a * 0.9); line(q[0], q[1], v[0], v[1], 0.7, C, a * 0.8);
+      var r0 = P(e * 1, 1.2), r1 = P(e * 4.4, 0.9 - 2.8 * f); line(r0[0], r0[1], r1[0], r1[1], 0.7, hex("#c84a16"), a * 0.6);
+    });
+    poly([P(-1.0, -1.4), P(1.0, -1.4), P(1.1, 1.2), P(-1.1, 1.2)], C, a);
+    poly([P(-0.7, 0.8), P(0.7, 0.8), P(1.9, 3.3), P(-1.9, 3.3)], hex("#3c1410"), a);
+    var hd = P(0, -1.8); disc(hd[0], hd[1], 0.7 * sz, C, a);
+  }
+
+  /* ---------- the rider, built from round limbs and modelled by the light of the sun ahead ---------- */
+  var RZ = 12.3, G = 1.4, MW = 68, MH = 64, S2 = 3, MN = MW * S2, MM = MH * S2;
+  var MC = new Float32Array(MN * MM * 3), MZ = new Float32Array(MN * MM), OX = 0, OY = 0;
+  function riderX(t) {
+    var w = win(35, 36.5, 41, 43, t);
+    var gust = win(LORRY_T, LORRY_T + 0.25, LORRY_T + 0.6, LORRY_T + 2.4, t);
+    return 1.75 + 0.16 * Math.sin(TAU * t / DURATION * 3) + 0.62 * w * Math.sin((t - 35) * TAU / 3.5) + 0.2 * gust * Math.sin((t - LORRY_T) * 5);
+  }
+  function rider(t, camX) {
+    var RX = riderX(t), acc = (riderX(t + 0.2) + riderX(t - 0.2) - 2 * RX) / 0.04, lean = clamp(acc * 0.17, -0.3, 0.3) + 0.03 * Math.sin(TAU * t / DURATION * 5);
+    var up = win(26, 27.4, 32, 33.4, t), arm = win(27.6, 28.8, 30.8, 32, t), blow = 1 + 1.4 * win(LORRY_T - 0.1, LORRY_T + 0.2, LORRY_T + 0.5, LORRY_T + 1.6, t);
+    var U = TAU * t / DURATION, shake = 0.006 * Math.sin(U * 260) + 0.004 * Math.sin(U * 412), cl = Math.cos(lean), sl = Math.sin(lean);
+    var foot = [sx(RX, RZ), sy(0, RZ)], i;
+    /* shadow: tyre, bags and legs, then the shoulders, laid out towards us */
+    NOWZ = 0;
+    var SH = [[0, 0.1], [0.3, 0.13], [0.5, 0.42], [1.1, 0.44], [1.3, 0.3], [2.0, 0.36], [2.4, 0.62], [3.2, 0.5]];
+    for (i = 1; i < SH.length; i++) {
+      var za = RZ - SH[i - 1][0], zb = RZ - SH[i][0], wa = SH[i - 1][1] * G, wb = SH[i][1] * G, da = -sl * SH[i - 1][0] * 0.8, db = -sl * SH[i][0] * 0.8;
+      poly([[sx(RX + da - wa, za), sy(0, za)], [sx(RX + da + wa, za), sy(0, za)], [sx(RX + db + wb, zb), sy(0, zb)], [sx(RX + db - wb, zb), sy(0, zb)]], hex("#0e0808"), 0.66);
+    }
+    OX = Math.floor(foot[0] - MW / 2); OY = Math.floor(foot[1] - MH + 6);
+    MZ.fill(1e9);
+    function T(p) {
+      var x = (p[0] * cl + p[1] * sl) * G, y = (-p[0] * sl + p[1] * cl) * G, z = p[2] * G, zz = RZ + z;
+      return [(sx(RX + x, zz) - OX) * S2, (sy(y, zz) - OY) * S2, zz, FOC / zz * G * S2];
+    }
+    /* mat: colour, emission, gloss */
+    function put(X, Y, z, nx, ny, c, em, gl) {
+      if (X < 0 || Y < 0 || X >= MN || Y >= MM) return;
+      var i = Y * MN + X;
+      if (MZ[i] <= z) return;
+      MZ[i] = z; i *= 3;
+      if (em) { MC[i] = c[0]; MC[i + 1] = c[1]; MC[i + 2] = c[2]; return; }
+      var e = Math.sqrt(nx * nx + ny * ny), nz = Math.sqrt(Math.max(0, 1 - e * e)), k = 0.55 + 0.5 * nz + 0.35 * Math.max(0, ny);
+      var rim = sstep(0.5, 0.95, e) * (0.24 + 0.95 * Math.max(0, ny + 0.12)) * (0.8 + gl);
+      MC[i] = c[0] * k + (255 - c[0] * k) * Math.min(1, rim); MC[i + 1] = c[1] * k + (168 - c[1] * k) * Math.min(1, rim * 0.95); MC[i + 2] = c[2] * k + (78 - c[2] * k) * Math.min(1, rim * 0.85);
+    }
+    function limb(pa, pb, ra, rb, c, em, gl) {
+      var a = T(pa), b = T(pb), Ra = ra * a[3], Rb = rb * b[3], m = Math.max(Ra, Rb), dx = b[0] - a[0], dy = b[1] - a[1], l2 = dx * dx + dy * dy || 1e-6;
+      for (var Y = Math.floor(Math.min(a[1], b[1]) - m); Y <= Math.ceil(Math.max(a[1], b[1]) + m); Y++) for (var X = Math.floor(Math.min(a[0], b[0]) - m); X <= Math.ceil(Math.max(a[0], b[0]) + m); X++) {
+        var ex = X + 0.5 - a[0], ey = Y + 0.5 - a[1], k = clamp((ex * dx + ey * dy) / l2, 0, 1), R = Ra + (Rb - Ra) * k;
+        ex -= dx * k; ey -= dy * k;
+        var d = ex * ex + ey * ey;
+        if (d > R * R) continue;
+        ex /= R; ey /= R;
+        put(X, Y, a[2] + (b[2] - a[2]) * k - Math.sqrt(1 - Math.min(1, d / (R * R))) * (ra + (rb - ra) * k) * G, ex, -ey, c, em, gl || 0);
+      }
+    }
+    function box(p, hw, hh, c, em, gl, tilt) {
+      var q = T(p), w = hw * q[3], h = hh * q[3], ca = Math.cos(lean + (tilt || 0)), sa = Math.sin(lean + (tilt || 0)), m = w + h, r = Math.min(w, h) * 0.45;
+      for (var Y = Math.floor(q[1] - m); Y <= q[1] + m; Y++) for (var X = Math.floor(q[0] - m); X <= q[0] + m; X++) {
+        var ex = X + 0.5 - q[0], ey = Y + 0.5 - q[1], lx = ex * ca + ey * sa, ly = -ex * sa + ey * ca, ax = Math.abs(lx) - w + r, ay = Math.abs(ly) - h + r;
+        if (ax > r || ay > r || (ax > 0 && ay > 0 && ax * ax + ay * ay > r * r)) continue;
+        put(X, Y, q[2], ax > 0 ? ax / r * (lx < 0 ? -1 : 1) : 0, ay > 0 ? -ay / r * (ly < 0 ? -1 : 1) : 0, c, em, gl || 0);
+      }
+    }
+    var TY = hex("#1c1416"), LEA = hex("#4a2c22"), JEAN = hex("#261c26"), BOOT = hex("#180e0e"), JACK = hex("#2a1614"), JACK2 = hex("#3e201a"), BAG = hex("#54301c"), ROLL = hex("#86684a"), MET = hex("#3c2a26"), HELM = hex("#3c1614"), RED = hex("#a02418");
+    var hy = 0.88 + 0.27 * up + shake, hz = 0.1 + 0.16 * up, sy0 = 1.37 + 0.27 * up + shake, sz = 0.27 + 0.17 * up, f1 = Math.sin(U * 236) * blow, f2 = Math.sin(U * 288 + 1) * blow, f3 = Math.sin(U * 187 + 2) * blow;
+    limb([0, 0.1, 0], [0, 0.55, 0], 0.095, 0.095, TY);
+    limb([0, 0.5, -0.12], [0, 0.69, 0.05], 0.105, 0.12, LEA, 0, 0.2);
+    box([0, 0.47, -0.3], 0.1, 0.07, hex("#c0a890"), 1);
+    box([0, 0.66, -0.3], 0.085, 0.045, hex("#ff4a28"), 1);
+    limb([-0.3, 0.6, -0.24], [-0.22, 0.6, -0.24], 0.035, 0.035, hex("#ff9030"), 1); limb([0.22, 0.6, -0.24], [0.3, 0.6, -0.24], 0.035, 0.035, hex("#c86020"), 1);
+    limb([0.25, 0.27, -0.4], [0.25, 0.3, 0.3], 0.06, 0.06, MET, 0, 0.3); limb([0.25, 0.27, -0.47], [0.25, 0.27, -0.46], 0.032, 0.032, TY, 1);
+    limb([-0.25, 0.27, -0.4], [-0.25, 0.3, 0.3], 0.06, 0.06, MET, 0, 0.3); limb([-0.25, 0.27, -0.47], [-0.25, 0.27, -0.46], 0.032, 0.032, TY, 1);
+    limb([-0.25, 0.86, -0.22], [0.25, 0.86, -0.22], 0.115, 0.115, ROLL, 0, 0.1);
+    [-0.13, 0.13].forEach(function (x) { limb([x, 0.84, -0.235], [x, 0.86, -0.235], 0.118, 0.118, BOOT); });
+    [-1, 1].forEach(function (e) {
+      box([e * 0.33, 0.55, -0.12], 0.125, 0.165, BAG, 0, 0.1, e * 0.06); box([e * 0.33, 0.62, -0.14], 0.12, 0.07, mix(BAG, ROLL, 0.35), 0, 0.2, e * 0.06); box([e * 0.33, 0.52, -0.15], 0.018, 0.05, hex("#c8904a"), 1);
+      var kx = e * (0.37 - 0.05 * up), ky = 0.80 + 0.06 * up;
+      limb([e * 0.12, hy - 0.02, hz], [kx, ky, 0.56], 0.105, 0.08, JEAN); limb([kx, ky, 0.56], [e * 0.36, 0.38, 0.44], 0.078, 0.06, JEAN);
+      limb([e * 0.36, 0.42, 0.43], [e * 0.37, 0.27, 0.4], 0.07, 0.066, BOOT, 0, 0.2); limb([e * 0.37, 0.24, 0.32], [e * 0.38, 0.24, 0.6], 0.055, 0.05, BOOT);
+      var el, ha, so = [e * 0.23, sy0 - 0.03, sz];
+      el = [e * 0.46, 1.13 + 0.22 * up, 0.5]; ha = [e * 0.43, 1.05, 0.84];
+      if (e < 0) { el = [lerp(el[0], -0.52, arm), lerp(el[1], sy0 - 0.08 + 0.02 * f3, arm), lerp(el[2], 0.3, arm)]; ha = [lerp(ha[0], -0.82, arm), lerp(ha[1], sy0 - 0.02 + 0.06 * Math.sin(U * 40), arm), lerp(ha[2], 0.32, arm)]; }
+      limb(so, el, 0.105, 0.088, JACK2, 0, 0.35); limb(el, ha, 0.088, 0.066, JACK2, 0, 0.35); limb(ha, [ha[0] + e * 0.03, ha[1], ha[2]], 0.066, 0.066, BOOT, 0, 0.4);
+      limb([e * 0.3, 1.06, 0.86], [e * 0.36, 1.27, 0.86], 0.014, 0.014, MET); limb([e * 0.37, 1.28, 0.86], [e * 0.45, 1.29, 0.86], 0.05, 0.05, TY, 0, 0.6);
+    });
+    limb([-0.5, 1.06, 0.86], [0.5, 1.06, 0.86], 0.02, 0.02, MET);
+    /* the back: a broad tapering jacket whose hem beats in the wind */
+    limb([-0.09, hy + 0.02, hz], [0.09, hy + 0.02, hz], 0.15, 0.15, JEAN);
+    limb([0, hy + 0.12, hz - 0.01], [0, sy0 - 0.1, sz - 0.02], 0.185, 0.235, JACK, 0, 0.25);
+    limb([-0.17, sy0 - 0.03, sz], [0.17, sy0 - 0.03, sz], 0.118, 0.118, JACK2, 0, 0.4);
+    limb([-0.14, hy + 0.2, hz - 0.07], [-0.19 - 0.025 * f1, hy + 0.03 + 0.03 * f2, hz - 0.13 - 0.03 * f1], 0.075, 0.045, JACK, 0, 0.2);
+    limb([0, hy + 0.2, hz - 0.1], [0.02 * f3, hy + 0.02 + 0.035 * f3, hz - 0.17], 0.08, 0.05, JACK2, 0, 0.1);
+    limb([0.14, hy + 0.2, hz - 0.07], [0.19 + 0.025 * f2, hy + 0.03 + 0.03 * f1, hz - 0.13 - 0.03 * f2], 0.075, 0.045, JACK, 0, 0.2);
+        limb([0, sy0 + 0.05, sz + 0.02], [0, sy0 + 0.1, sz + 0.03], 0.085, 0.08, RED);
+    limb([0.05, sy0 + 0.05, sz - 0.08], [0.11 + 0.03 * f1, sy0 - 0.03 + 0.05 * f2, sz - 0.34], 0.035, 0.03, RED, 0, 0.1);
+    limb([0.11 + 0.03 * f1, sy0 - 0.03 + 0.05 * f2, sz - 0.34], [0.15 + 0.06 * f3, sy0 - 0.03 + 0.09 * f1, sz - 0.6], 0.03, 0.03, RED, 0, 0.1);
+    var hyaw = 0.05 * Math.sin(U * 5) - 0.05 * arm;
+    limb([hyaw * 0.4, sy0 + 0.25, sz + 0.04], [hyaw * 0.4, sy0 + 0.29, sz + 0.05], 0.142, 0.145, HELM, 0, 0.5);
+    limb([hyaw * 0.4 - 0.09, sy0 + 0.17, sz - 0.05], [hyaw * 0.4 + 0.09, sy0 + 0.17, sz - 0.05], 0.05, 0.05, TY);
+    /* down to the frame, nine samples to a pixel */
+    for (var y = 0; y < MH; y++) for (var x = 0; x < MW; x++) {
+      var r = 0, g = 0, b = 0, n = 0;
+      for (var q = 0; q < 9; q++) { var o = (y * S2 + ((q / 3) | 0)) * MN + x * S2 + q % 3; if (MZ[o] < 1e8) { n++; o *= 3; r += MC[o]; g += MC[o + 1]; b += MC[o + 2]; } }
+      if (n) blend(OX + x, OY + y, [r / n, g / n, b / n], n / 9);
+    }
+    var tl = T([0, 0.66, -0.3]); glow(OX + tl[0] / S2, OY + tl[1] / S2, 8, [255, 46, 20], 0.5);
+    for (i = 0; i < 9; i++) for (x = -4; x <= 4; x++) addc(Math.floor(foot[0]) + x, Math.floor(foot[1]) + 2 + i, [255, 40, 18], 0.13 * (1 - i / 9) * (1 - Math.abs(x) / 5));
+    /* a little dust lifted by the tyre, thicker in the lorry's wake */
+    for (i = 0; i < 16; i++) {
+      var life = frac(t * 1.5 + i / 16), sd = h2(i, Math.floor(t * 1.5 + i / 16) % 72, 41), zz = RZ - 0.2 - life * 2.6, w = (0.12 + life * 0.5) * FOC / zz;
+      var X = sx(RX + (sd - 0.5) * (0.4 + life * 1.5), zz), Y = sy(0.08 + life * 0.35 * sd, zz);
+      disc(X, Y, w * 0.6, hex("#c07a48"), (1 - life) * Math.min(1, life * 6) * (0.10 + 0.14 * (blow - 1)));
+    }
+  }
+  /* the wake: sand thrown up behind the lorry */
+  function wake(t) {
+    var a = win(LORRY_T - 0.2, LORRY_T + 0.5, LORRY_T + 1.2, LORRY_T + 3.4, t);
+    if (a <= 0) return;
+    for (var i = 0; i < 40; i++) {
+      var Z = 9 + 60 * h2(i, 1, 43) * h2(i, 2, 43) + (LORRY_T + 1 - t) * 0, z = Z, age = clamp(t - LORRY_T + 0.3 + z / 90, 0, 4);
+      var X = sx(-2.2 + (h2(i, 3, 43) - 0.5) * 4 - age * 0.9, z), Y = sy(0.2 + age * (0.3 + 0.5 * h2(i, 4, 43)), z), r = (0.5 + age * 0.55) * FOC / z * 0.6;
+      disc(X + 2 * Math.sin(t * 3 + i), Y, r, hex("#b86a3a"), a * 0.10);
+    }
   }
 
   /* the air above the asphalt trembles near the horizon */
@@ -465,26 +853,58 @@ excerpt: "A straight desert road at sunset, drawn pixel by pixel in the browser:
       var off = Math.round(Math.sin(y * 1.7 + t * TAU / DURATION * 30) * 0.9 * (1 - Math.abs(y - HY) / 6));
       if (!off) continue;
       ROW.set(F.subarray(y * W * 3, (y + 1) * W * 3));
-      for (var x = 0; x < W; x++) {
+      for (var x = 100; x < 220; x++) {
         var sxp = clamp(x + off, 0, W - 1), o = (y * W + x) * 3;
         F[o] = ROW[sxp * 3]; F[o + 1] = ROW[sxp * 3 + 1]; F[o + 2] = ROW[sxp * 3 + 2];
       }
     }
   }
 
+  /* sounds that belong to a moment of the film: played when the film runs over their frame */
+  var CUES = [], LASTFR = -9, SND = null;
+  function cues(fr) {
+    if (SND && fr === LASTFR + 1 && SND.ctx.state === "running") for (var i = 0; i < CUES.length; i++) if (CUES[i][0] === fr) CUES[i][1](SND.ctx.currentTime + 0.02);
+    LASTFR = fr;
+  }
+
+  var SEEN = [];
   function render(fr) {
-    var t = (fr % FRAMES) / FPS, u = t / DURATION;
-    F.set(SKY);
-    strata(u);
-    var camX = 0.35 * Math.sin(u * TAU);
-    ground(SPEED * t, camX, t);
-    rider(u, t, camX);
+    var t = (fr % FRAMES) / FPS, u = t / DURATION, c1 = Math.sin(Math.PI * u);
+    F.set(SKY); ZB.fill(1e9); NOWZ = 0;
+    cloudCopy(u, c1 * c1); cloudCopy(frac(u + 0.5), 1 - c1 * c1);
+    hawk(t);
+    var camX = 0.35 * Math.sin(u * TAU), camZ = SPEED * t, i, o, z, lz = lorryZ(t), lorryDone = lz < -14.4;
+    LX = camX;
+    ground(camZ, camX, t);
+    SEEN.length = 0;
+    for (i = 0; i < THINGS.length; i++) {
+      o = THINGS[i]; z = (o.Z - camZ) % LOOP_M; if (z < -48) z += LOOP_M; if (z > LOOP_M - 48) z -= LOOP_M;
+      if (o.kind === "pole" ? z > 760 : (o.kind === "pump" ? z > 620 : z > 230)) continue;
+      if (z < 9 && !(o.kind === "pole" && z > -40)) continue;
+      o.rz = z; SEEN.push(o);
+    }
+    SEEN.sort(function (a, b) { return b.rz - a.rz; });
+    for (i = 0; i < SEEN.length; i++) {
+      o = SEEN[i]; z = o.rz;
+      if (!lorryDone && lz > z) { NOWZ = lz * 0.98; lorry(t); lorryDone = true; }
+      NOWZ = z * 0.97;
+      if (o.kind === "bush") drawBush(o, z);
+      else if (o.kind === "rock") drawRock(o, z);
+      else if (o.kind === "pole") { if (z < 9) { NOWZ = 0; wiresOnly(o, z); } else drawPole(o, z); }
+      else if (o.kind === "post") drawPost(o, z);
+      else drawPump(o, z, t);
+    }
+    NOWZ = 0;
+    if (!lorryDone) lorry(t);
+    wake(t);
+    rider(t, camX);
     shimmer(t);
-    for (var p = 0, o = 0; p < W * H; p++, o += 4) { px[o] = F[p * 3]; px[o + 1] = F[p * 3 + 1]; px[o + 2] = F[p * 3 + 2]; px[o + 3] = 255; }
-    A.grade(px, W, H, { exposure: 1.0, saturation: 1.05, shadows: [10, 2, 4, 0.25], focus: [0.5, 0.55, 0.65, 0.7, 0.06, 2] });
+    for (var p = 0, q = 0; p < W * H; p++, q += 4) { px[q] = F[p * 3]; px[q + 1] = F[p * 3 + 1]; px[q + 2] = F[p * 3 + 2]; px[q + 3] = 255; }
+    A.grade(px, W, H, { exposure: 1.0, saturation: 1.05, shadows: [10, 2, 8, 0.25], focus: [0.5, 0.55, 0.65, 0.7, 0.06, 2] });
     A.bloom(px, W, H, BLOOM);
     A.print(px, W, H, LUT, fr, PRINT);
     fctx.putImageData(frame, 0, 0);
+    cues(fr % FRAMES);
   }
 
   /* ---------- sound: a twin at cruising revs, wind in the helmet, tyres on hot asphalt ---------- */
@@ -532,13 +952,40 @@ excerpt: "A straight desert road at sunset, drawn pixel by pixel in the browser:
       });
     }
     var timers = [setInterval(function () { joint(ctx.currentTime + 0.05); }, 2000)];
-    return { ctx: ctx, out: out, timers: timers };
+    /* the lorry: a low growl that swells, passes with a slap of air and drops in pitch */
+    function pass(when) {
+      var s = ctx.createBufferSource(), lp = ctx.createBiquadFilter(), g = ctx.createGain(), o = ctx.createOscillator(), og = ctx.createGain(), olp = ctx.createBiquadFilter();
+      s.buffer = brown; s.loop = true; lp.type = "lowpass"; olp.type = "lowpass"; olp.frequency.value = 300; o.type = "sawtooth";
+      lp.frequency.setValueAtTime(180, when); lp.frequency.exponentialRampToValueAtTime(2400, when + 5); lp.frequency.exponentialRampToValueAtTime(240, when + 7.2);
+      g.gain.setValueAtTime(0.0001, when); g.gain.exponentialRampToValueAtTime(0.05, when + 3.6); g.gain.exponentialRampToValueAtTime(0.85, when + 5.05); g.gain.exponentialRampToValueAtTime(0.0001, when + 8);
+      o.frequency.setValueAtTime(66, when); o.frequency.setValueAtTime(66, when + 4.8); o.frequency.exponentialRampToValueAtTime(52, when + 5.3);
+      og.gain.setValueAtTime(0.0001, when); og.gain.exponentialRampToValueAtTime(0.09, when + 5); og.gain.exponentialRampToValueAtTime(0.0001, when + 7.4);
+      s.connect(lp); lp.connect(g); g.connect(out); o.connect(olp); olp.connect(og); og.connect(out);
+      s.start(when); s.stop(when + 8.1); o.start(when); o.stop(when + 7.6);
+    }
+    /* sand hissing over the road */
+    function hiss(when) {
+      var s = ctx.createBufferSource(), hp = ctx.createBiquadFilter(), g = ctx.createGain();
+      s.buffer = white; s.loop = true; hp.type = "bandpass"; hp.frequency.value = 4200; hp.Q.value = 0.7;
+      g.gain.setValueAtTime(0.0001, when); g.gain.exponentialRampToValueAtTime(0.016, when + 2); g.gain.exponentialRampToValueAtTime(0.0001, when + 7);
+      s.connect(hp); hp.connect(g); g.connect(out); s.start(when); s.stop(when + 7.1);
+    }
+    /* the hawk, thin and far off */
+    function cry(when) {
+      var o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = "triangle"; o.frequency.setValueAtTime(2500, when); o.frequency.linearRampToValueAtTime(2900, when + 0.12); o.frequency.exponentialRampToValueAtTime(1700, when + 1.1);
+      g.gain.setValueAtTime(0.0001, when); g.gain.exponentialRampToValueAtTime(0.011, when + 0.08); g.gain.exponentialRampToValueAtTime(0.0001, when + 1.15);
+      o.connect(g); g.connect(out); o.start(when); o.stop(when + 1.2);
+    }
+    CUES = [[270, pass], [510, hiss], [690, cry], [860, cry], [1080, hiss]];
+    SND = { ctx: ctx, out: out, timers: timers };
+    return SND;
   }
 
   A.mount({
     prefix: "its", app: "intosun-app",
     W: W, H: H, fps: FPS, frames: FRAMES,
-    frame0: Math.round(FRAMES * 0.2),
+    frame0: 885,
     film: film, frameColor: "#0b0606", gain: 1.0,
     render: render, startAudio: startAudio
   });

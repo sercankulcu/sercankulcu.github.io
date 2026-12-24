@@ -1,11 +1,11 @@
 ---
 layout: without-sidebar
 title: "Cold Store"
-description: "A carcass hangs from a hook in a cold store, traced from a photograph and redrawn in pixels in the browser: it turns a little while cold mist drifts past."
+description: "A carcass hangs from a hook in a cold store, drawn in pixels from a photograph: a door opens and nobody comes in, a hook goes by empty, the lamps fail."
 permalink: /art/cold-store/
 header:
   image: art/cold-store.png
-excerpt: "A carcass hanging from a hook in a cold store, traced from a photograph and redrawn in pixels: it sways a little, the tubes flicker, and a drop falls to the wet floor, looping every 48 seconds."
+excerpt: "A carcass hanging from a hook in a cold store, traced from a photograph and redrawn in pixels: it sways a little and drips, a door at the back rolls up and lets in cold mist but nobody, an empty hook goes by on the rail, and the lamps go out one after another, looping every 48 seconds."
 ---
 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,8..60,300;0,8..60,400;1,8..60,300&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -201,15 +201,15 @@ excerpt: "A carcass hanging from a hook in a cold store, traced from a photograp
   </div>
 
   <div role="button" class="karkas-screen" id="kk-screen" tabindex="0" aria-label="Play or pause the scene">
-    <canvas id="kk-stage" width="1280" height="720" aria-label="A carcass hanging from a steel hook in a cold store, dark red muscle and pale fat above a wet red floor"></canvas>
+    <canvas id="kk-stage" width="1280" height="720" aria-label="A carcass hanging from a steel hook in a cold store, dark red muscle and pale fat above a wet red floor. A door at the back opens and lets in mist, an empty hook passes on the rail, and the lamps go out and come back"></canvas>
   </div>
 
   <div class="karkas-bar">
     <button class="kk-key" id="kk-play" type="button" aria-label="Pause" title="Pause (Space)">
       <svg viewBox="0 0 16 16" aria-hidden="true"><path id="kk-ico-play" d="M4 2h3v12H4zM9 2h3v12H9z"></path></svg>
     </button>
-    <input type="range" id="kk-scrub" min="0" max="1439" step="1" value="86" aria-label="Time">
-    <span class="karkas-clock" id="kk-clock">00:02 / 00:48</span>
+    <input type="range" id="kk-scrub" min="0" max="1439" step="1" value="540" aria-label="Time">
+    <span class="karkas-clock" id="kk-clock">00:18 / 00:48</span>
     <button class="kk-key" id="kk-sound" type="button" aria-label="Sound on" title="Sound on (M)">
       <svg viewBox="0 0 16 16" aria-hidden="true"><path id="kk-ico-sound" d="M3 6h2.5L9 3v10L5.5 10H3zM11.2 5.1l1-1c2.4 2 2.4 5.8 0 7.8l-1-1c1.7-1.5 1.7-4.3 0-5.8z"></path></svg>
     </button>
@@ -276,10 +276,26 @@ excerpt: "A carcass hanging from a hook in a cold store, traced from a photograp
     px[o] += (r - px[o]) * a; px[o + 1] += (g - px[o + 1]) * a; px[o + 2] += (b - px[o + 2]) * a;
   }
 
-  /* The right-hand tube is failing: it drops out three times in every loop. */
+  function clamp1(v) { return v < 0 ? 0 : (v > 1 ? 1 : v); }
+  function ease(v) { v = clamp1(v); return v * v * (3 - 2 * v); }
+  function span01(t, a, b) { return ease((t - a) / (b - a)); }
+  /* Once in a loop the lamps go out bank by bank, and come back the same way: where each bank is, when it goes, when it returns. */
+  var BANKS = [[26, 39.6, 43.5], [140, 40.3, 44.0], [261, 41.0, 43.0], [407, 41.7, 44.5]], BK = [1, 1, 1, 1], KX = new Float32Array(W), KB = 1, BW = null;
+  function banks(t) {
+    var x, i, w, s, a;
+    for (i = 0; i < 4; i++) {
+      var b = BANKS[i]; BK[i] = t < b[1] || t > b[2] + 0.55 ? 1 : 0;
+      if (t >= b[2] && t <= b[2] + 0.55) BK[i] = t < b[2] + 0.10 ? 0.7 : (t < b[2] + 0.28 ? 0.15 : 0.85);
+      if (t >= b[1] && t < b[1] + 0.12) BK[i] = 0.4;
+    }
+    if (!BW) { BW = new Float32Array(W * 4); for (x = 0; x < W; x++) { s = 0; for (i = 0; i < 4; i++) { w = Math.exp(-(x - BANKS[i][0]) * (x - BANKS[i][0]) / 16000); s += w; BW[x * 4 + i] = w; } for (i = 0; i < 4; i++) BW[x * 4 + i] /= s; } }
+    for (x = 0; x < W; x++) { a = 0; for (i = 0; i < 4; i++) a += BW[x * 4 + i] * BK[i]; KX[x] = 0.35 + 0.65 * a; }
+    KB = KX[238];
+  }
+  /* The right-hand tube is failing: it drops out twice in every loop. */
   function tubeLight(t) {
     var lit = 1;
-    [[9.2, 0.9], [27.6, 0.5], [40.1, 1.3]].forEach(function (f) {
+    [[9.2, 0.9], [27.6, 0.5]].forEach(function (f) {
       var d = t - f[0];
       if (d >= 0 && d < f[1]) lit = Math.sin(d * 41) + Math.sin(d * 67) > 0.2 ? 0.9 : 0.25;
     });
@@ -290,11 +306,11 @@ excerpt: "A carcass hanging from a hook in a cold store, traced from a photograp
     for (var y = 0; y < H; y++) {
       for (var x = 0; x < W; x++) {
         var i = y * W + x, o = i * 4, c = PALETTE[room[i]], k = 1;
-        if (tube[i]) { k = x > HOOK_X && x < 320 ? 0.35 + 0.9 * lit : 1.6; }
+        if (tube[i]) { k = x > HOOK_X && x < 320 ? 0.35 + 0.9 * lit : 1.6; k = 0.20 + (k - 0.20) * BK[x < 70 ? 0 : (x < 190 ? 1 : (x < 330 ? 2 : 3))]; }
         else {
           /* A pool of light on the wall behind the carcass, darker corners. */
           var dx = (x - 240) / 300, dy = (y - 130) / 165;
-          k = (1.03 - 0.42 * (dx * dx + dy * dy)) * (0.93 + 0.07 * lit);
+          k = (1.03 - 0.42 * (dx * dx + dy * dy)) * (0.93 + 0.07 * lit) * KX[x];
         }
         px[o] = c[0] * k; px[o + 1] = c[1] * k; px[o + 2] = c[2] * k;
       }
@@ -326,11 +342,11 @@ excerpt: "A carcass hanging from a hook in a cold store, traced from a photograp
         c = body[y * W + sx];
         if (c === NONE) continue;
         c = PALETTE[c]; r = c[0]; g = c[1]; b = c[2];
-        k = 0.95 + 0.05 * lit;
+        k = (0.95 + 0.05 * lit) * KB;
         /* Wet muscle catches the light as the side turns. */
         if (r > 70 && r > g * 2.2) {
           var s = Math.sin(x * 0.42 + y * 0.055 - p.turn * 60 + p.swing * 0.5);
-          if (s > 0.86) { k += (s - 0.86) * 2.6; g += 9; b += 9; }
+          if (s > 0.86) { k += (s - 0.86) * 2.6 * KB; g += 9; b += 9; }
         }
         dot(x, y, r * k, g * k, b * k, 1);
       }
@@ -342,7 +358,7 @@ excerpt: "A carcass hanging from a hook in a cold store, traced from a photograp
         sx = Math.round(HOOK_X + (x - shift(p, my) - HOOK_X) / p.turn) + rip;
         c = body[my * W + sx];
         if (c === NONE) continue;
-        c = PALETTE[c]; dot(x, y, c[0], c[1], c[2], fade);
+        c = PALETTE[c]; dot(x, y, c[0] * KB, c[1] * KB, c[2] * KB, fade);
       }
     }
   }
@@ -351,7 +367,7 @@ excerpt: "A carcass hanging from a hook in a cold store, traced from a photograp
     var y, off;
     for (y = 0; y < 15; y++) {
       off = Math.round(shift(p, y));
-      dot(HOOK_X - 1 + off, y, 40, 48, 50, 1); dot(HOOK_X + off, y, 206, 220, 218, 1); dot(HOOK_X + 1 + off, y, 120, 134, 136, 1);
+      dot(HOOK_X - 1 + off, y, 40 * KB, 48 * KB, 50 * KB, 1); dot(HOOK_X + off, y, 206 * KB, 220 * KB, 218 * KB, 1); dot(HOOK_X + 1 + off, y, 120 * KB, 134 * KB, 136 * KB, 1);
     }
     off = Math.round(shift(p, 15));
     for (y = -2; y < 4; y++) dot(HOOK_X + off + y, 15, 30, 8, 12, 1);
@@ -375,7 +391,7 @@ excerpt: "A carcass hanging from a hook in a cold store, traced from a photograp
       if (w < 0 || w > 1) return;
       for (var q = 0; q < 40; q++) {
         var a = TAU * q / 40;
-        dot(Math.round(x + Math.cos(a) * w * 15), Math.round(d.land + Math.sin(a) * w * 4.2), 236, 176, 172, 0.55 * (1 - w));
+        dot(Math.round(x + Math.cos(a) * w * 15), Math.round(d.land + Math.sin(a) * w * 4.2), 236 * KB, 176 * KB, 172 * KB, 0.55 * (1 - w));
       }
     });
   }
@@ -386,7 +402,7 @@ excerpt: "A carcass hanging from a hook in a cold store, traced from a photograp
       var low = Math.min(1, (y - 140) / 80);
       for (var x = 0; x < W; x++) {
         var v = Math.sin(x * 0.041 + TAU * 2 * u + Math.sin(y * 0.06 + TAU * u) * 1.7) + Math.sin(x * 0.023 - y * 0.05 - TAU * 3 * u) + 0.6 * Math.sin(y * 0.13 + x * 0.06 + TAU * 4 * u);
-        if (v > 0.5) dot(x, y, 168, 190, 192, Math.min(0.2, (v - 0.5) * 0.12) * low);
+        if (v > 0.5) dot(x, y, 168 * KX[x], 190 * KX[x], 192 * KX[x], Math.min(0.2, (v - 0.5) * 0.12) * low);
       }
     }
     for (var i = 0; i < 48; i++) {
@@ -395,11 +411,107 @@ excerpt: "A carcass hanging from a hook in a cold store, traced from a photograp
     }
   }
 
+  /* The small sounds are tied to the frames of what makes them, and only when the film runs forward. */
+  var CUES = [], LASTFR = -9, SND = null;
+  function cues(fr) {
+    if (SND && fr === LASTFR + 1 && SND.ctx.state === "running") for (var i = 0; i < CUES.length; i++) if (CUES[i][0] === fr) CUES[i][1](SND.ctx.currentTime + 0.02, CUES[i][2]);
+    LASTFR = fr;
+  }
+
+  /* What else happens in 48 seconds: the door at the back goes up and nobody comes in, and an empty hook goes by on the rail. */
+  var DX0 = 308, DX1 = 361, DY0 = 119, DY1 = 203;
+  function lift(t) { return t < 12.8 || t > 25 ? 0 : 36 * (ease((t - 12.8) / 3.6) - ease((t - 21.2) / 3.4)); }
+  var FOGB = new Float32Array(W * H), COLS = new Float32Array(W);
+  function drawDoor(t) {
+    var h = lift(t), x, y, o, c, k;
+    if (h > 0.3) {
+      var hs = Math.round(h), edge = DY1 - hs;
+      for (y = DY0; y <= DY1; y++) for (x = DX0; x <= DX1; x++) {
+        o = (y * W + x) * 4;
+        if (y <= edge) {
+          var sy = y + hs, i = sy * W + x, dx = (x - 240) / 300, dy = (y - 130) / 165;
+          c = PALETTE[room[i]]; k = (1.03 - 0.42 * (dx * dx + dy * dy)) * KX[x]; if (y > edge - 3) k *= y === edge ? 0.35 : 1.5;
+          px[o] = c[0] * k; px[o + 1] = c[1] * k; px[o + 2] = c[2] * k;
+        } else {
+          /* The lit passage behind: a pale wall, a floor that comes towards us, and nobody in it. */
+          var v = (y - 160) / 43, side = Math.abs(x - 334.5) / 27, fl = y > 190 - side * side * 3;
+          k = 1 - 0.28 * side * side;
+          if (fl) { px[o] = 176 * k; px[o + 1] = 172 * k; px[o + 2] = 160 * k; if ((x + (y - 190) * (x < 334 ? 1 : -1) * 2) % 13 === 0) { px[o] *= 0.88; px[o + 1] *= 0.88; px[o + 2] *= 0.88; } }
+          else { px[o] = (206 + 30 * v) * k; px[o + 1] = (224 + 20 * v) * k; px[o + 2] = (216 + 20 * v) * k; if (Math.abs(side - 0.62) < 0.03) { px[o] *= 0.74; px[o + 1] *= 0.76; px[o + 2] *= 0.76; } }
+          if (x <= DX0 + 1 || x >= DX1 - 1) { px[o] = 40; px[o + 1] = 46; px[o + 2] = 44; }
+        }
+      }
+      /* Its light on the wet floor and a breath of it on the posts. */
+      var a = h / 36;
+      for (y = 204; y < H; y++) {
+        var d = y - 204, x0 = 312 - d * 1.5, x1 = 357 + d * 1.0, f = a * (1 - d / 74);
+        for (x = Math.max(0, Math.floor(x0 - 6)); x < Math.min(W, x1 + 6); x++) {
+          var e = f * clamp1((x - x0) / 8 + 0.5) * clamp1((x1 - x) / 8 + 0.5) * (0.90 + 0.10 * Math.sin(y * 0.9 + x * 0.05));
+          o = (y * W + x) * 4; px[o] = px[o] * (1 + 0.9 * e) + 34 * e; px[o + 1] = px[o + 1] * (1 + 1.1 * e) + 46 * e; px[o + 2] = px[o + 2] * (1 + 1.1 * e) + 44 * e;
+        }
+      }
+      for (y = 150; y < 206; y++) for (x = 284; x < 390; x++) {
+        if (x >= DX0 && x <= DX1 && y <= DY1) continue;
+        var q = Math.max(0, x < DX0 ? DX0 - x : x - DX1) / 24, r = Math.max(0, 178 - y) / 26, g = a * 0.7 * Math.exp(-q * q * 2 - r * r);
+        o = (y * W + x) * 4; px[o] *= 1 + g; px[o + 1] *= 1 + g; px[o + 2] *= 1 + g;
+      }
+    }
+    if (t < 13 || t > 32) return;
+    /* The colder air inside pours out over the sill and rolls along the floor. */
+    FOGB.fill(0, 150 * W);
+    var fx0 = W, fx1 = 0;
+    for (var n = 0; n < 20; n++) {
+      var te = 13.6 + n * 0.41, age = t - te, life = 6 + 3 * A.hash(n * 2.7);
+      if (age <= 0 || age > life) continue;
+      var dir = A.hash(n * 7.7 + 1) * 2 - 1.25, cx = 334 + dir * 16 + dir * 26 * age * (1 - 0.035 * age), cy = 199 + age * (2 + 6 * A.hash(n * 3.9 + 2)) - 2 * Math.sin(age * 1.7 + n), rx = 9 + 8.5 * age, ry = 4.5 + 2.6 * Math.sqrt(age) + age * 0.7;
+      fx0 = Math.min(fx0, Math.max(0, Math.floor(cx - rx))); fx1 = Math.max(fx1, Math.min(W, Math.ceil(cx + rx)));
+      var m = 1.0 * clamp1(age * 2.2) * Math.pow(1 - age / life, 1.3);
+      for (x = Math.max(0, Math.floor(cx - rx)); x < Math.min(W, cx + rx); x++) COLS[x] = Math.sin((x - cx) / rx * 5 + n);
+      for (y = Math.max(150, Math.floor(cy - ry)); y < Math.min(H, cy + ry); y++) { var uy = (y - cy) / ry, wy = 1 - uy * uy, sy2 = 0.25 * Math.sin(uy * 4 + n * 2); for (x = Math.max(0, Math.floor(cx - rx)); x < Math.min(W, cx + rx); x++) {
+        var ux = (x - cx) / rx, w = wy - ux * ux;
+        if (w > 0) FOGB[y * W + x] += m * w * (0.75 + sy2 * COLS[x]);
+      } }
+    }
+    for (x = 0; x < W; x++) COLS[x] = Math.exp(-(x - 334) * (x - 334) / 8100) * h / 36;
+    for (y = 150; y < H; y++) for (x = fx0; x < fx1; x++) {
+      var den = FOGB[y * W + x]; if (den < 0.01) continue;
+      var near = COLS[x]; den = 1 - Math.exp(-den * 1.5);
+      dot(x, y, 132 + 92 * near, 156 + 82 * near, 154 + 80 * near, den * 0.80);
+    }
+  }
+  /* The empty hook: it comes along the rail, stops as if for a load, swings itself still and goes on. */
+  function railX(t) {
+    if (t < 28.4 || t > 39.2) return -99;
+    if (t < 31.4) { var k = (t - 28.4) / 3; return 500 - 100 * (k < 0.8 ? k * 1.111 : 0.8888 + 0.1112 * (1 - (1 - (k - 0.8) / 0.2) * (1 - (k - 0.8) / 0.2))); }
+    if (t < 34.6) return 400;
+    var j = (t - 34.6) / 4.6; return 400 - 425 * (j < 0.12 ? j * j / 0.24 * 1.064 : (j - 0.06) * 1.064);
+  }
+  function bar(x0, y0, x1, y1, w, c) {
+    var n = Math.ceil(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) * 1.5) + 1;
+    for (var i = 0; i <= n; i++) { var x = x0 + (x1 - x0) * i / n, y = y0 + (y1 - y0) * i / n; for (var j = 0; j < w; j++) { var s = j === 0 ? 1 : (j === w - 1 ? 0.34 : 0.62), k = KX[Math.max(0, Math.min(W - 1, Math.round(x)))]; dot(Math.round(x + j - w / 2), Math.round(y), c[0] * s * k, c[1] * s * k, c[2] * s * k, 1); } }
+  }
+  function emptyHook(t) {
+    var x = railX(t); if (x < -30) return;
+    var a = 0, STEEL = [214, 226, 222], i;
+    if (t < 31.2) a = 0.13 * span01(t, 28.4, 29.2) + 0.02 * Math.sin(t * 7);
+    else if (t < 34.8) a = (0.13 * Math.cos((t - 31.2) * 4.6) - 0.26 * Math.sin((t - 31.2) * 4.6)) * Math.exp(-(t - 31.2) * 0.72);
+    else a = 0.16 * span01(t, 34.7, 35.5) * (1 + 0.35 * Math.cos((t - 34.7) * 4.6) * Math.exp(-(t - 34.7) * 0.7));
+    function P(u, v) { return [x + u * Math.cos(a) + v * Math.sin(a), v * Math.cos(a) - u * Math.sin(a) + 1]; }
+    bar(x - 7, 0, x + 7, 0, 2, [150, 160, 158]); bar(x - 7, 2, x + 7, 2, 2, [92, 100, 100]);
+    var A0 = P(0, 2), B0 = P(0, 40); bar(A0[0], A0[1], B0[0], B0[1], 3, STEEL);
+    var R = P(0, 38); for (i = 0; i < 4; i++) { var r0 = P(-2, 37 + i), r1 = P(3, 37 + i); bar(r0[0], r0[1], r1[0], r1[1], 1, i === 0 ? STEEL : [118, 128, 128]); }
+    var last = P(0, 41);
+    for (i = 1; i <= 16; i++) { var th = Math.PI * (0.5 - 1.28 * i / 16) , q = i < 3 ? P(3.5 * i / 3, 41 + 3 * i) : P(-5 + 9 * Math.cos(-th + 0.35), 54 + 9 * Math.sin(-th + 0.35)); if (i === 3) { var e = P(3.6, 48); bar(last[0], last[1], e[0], e[1], 3, STEEL); last = e; } bar(last[0], last[1], q[0], q[1], i > 14 ? 1 : 3, STEEL); last = q; }
+  }
   var PRINT = { vig: 0.16, grain: 0.02, grainOff: 0.25, dither: 0.3 };
 
   function render(fr) {
     var u = (fr % FRAMES) / FRAMES, lit = tubeLight(u * DURATION), p = pose(u);
+    var t = u * DURATION;
+    cues(fr % FRAMES); banks(t);
     drawRoom(lit);
+    drawDoor(t);
+    emptyHook(t);
     shadow(p);
     carcass(p, lit, u);
     hook(p);
@@ -414,6 +526,7 @@ excerpt: "A carcass hanging from a hook in a cold store, traced from a photograp
     if (!AC) return null;
     var ctx = new AC();
     var out = ctx.createGain(); out.gain.value = 0.0001; out.connect(ctx.destination);
+    var soft = out;
 
     var len = 4 * ctx.sampleRate;
     var buf = ctx.createBuffer(1, len, ctx.sampleRate);
@@ -456,13 +569,45 @@ excerpt: "A carcass hanging from a hook in a cold store, traced from a photograp
     ];
     drop(ctx.currentTime + 1); creak(ctx.currentTime + 2.4);
 
-    return { ctx: ctx, out: out, timers: timers };
+    /* Two tools for the event sounds: a breath of filtered noise and a gliding tone. */
+    function hiss(when, dur, f0, f1, q, amp, rise) {
+      var s = ctx.createBufferSource(); s.buffer = buf; s.loop = true;
+      var bp = ctx.createBiquadFilter(); bp.type = "bandpass"; bp.Q.value = q;
+      bp.frequency.setValueAtTime(f0, when); bp.frequency.exponentialRampToValueAtTime(f1, when + dur);
+      var g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, when);
+      g.gain.exponentialRampToValueAtTime(amp, when + (rise || 0.006));
+      g.gain.exponentialRampToValueAtTime(0.0001, when + dur);
+      s.connect(bp); bp.connect(g); g.connect(soft);
+      s.start(when, Math.random() * 3); s.stop(when + dur + 0.03);
+    }
+    function note(when, dur, type, f0, f1, amp, rise) {
+      var o = ctx.createOscillator(); o.type = type;
+      o.frequency.setValueAtTime(f0, when); o.frequency.exponentialRampToValueAtTime(f1, when + dur);
+      var g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, when);
+      g.gain.exponentialRampToValueAtTime(amp, when + (rise || 0.008));
+      g.gain.exponentialRampToValueAtTime(0.0001, when + dur);
+      o.connect(g); g.connect(soft);
+      o.start(when); o.stop(when + dur + 0.03);
+    }
+    function roller(when, dur) { for (var k = 0; k < dur * 9; k++) { hiss(when + k / 9, 0.07, 1300, 700, 1.2, 0.035, 0.006); note(when + k / 9, 0.05, "triangle", 210 + (k % 3) * 24, 160, 0.028, 0.004); } }
+    function clank(when) { note(when, 0.5, "triangle", 176, 168, 0.12, 0.003); note(when, 0.25, "sine", 82, 48, 0.14, 0.003); hiss(when, 0.10, 1500, 600, 0.8, 0.10, 0.003); }
+    function air(when, dur) { hiss(when, dur, 900, 420, 0.7, 0.06, dur * 0.25); }
+    function chain(when, dur) { for (var k = 0; k < dur * 7; k++) note(when + k / 7 + Math.random() * 0.02, 0.06, "triangle", 1240 + Math.random() * 300, 1100, 0.016, 0.002); note(when, dur, "sawtooth", 62, 60, 0.012, 0.3); }
+    function clink(when) { note(when, 0.7, "triangle", 1320, 1310, 0.05, 0.002); note(when, 0.4, "sine", 2210, 2200, 0.025, 0.002); }
+    function clink2(when) { note(when, 0.4, "triangle", 1180, 1172, 0.018, 0.002); }
+    function relay(when) { note(when, 0.12, "sine", 120, 66, 0.14, 0.002); hiss(when, 0.04, 1800, 900, 0.9, 0.08, 0.002); }
+    function starter(when) { for (var k = 0; k < 4; k++) hiss(when + [0, 0.09, 0.28, 0.36][k], 0.03, 3200, 2400, 2, 0.05, 0.003); note(when + 0.3, 0.6, "sawtooth", 100, 100, 0.012, 0.05); }
+    CUES = [[384, roller, 3.6], [492, clank], [498, air, 5.0], [636, roller, 3.4], [738, clank], [852, chain, 3.0], [942, clink], [963, clink2], [984, clink2], [1038, chain, 4.6], [1188, relay], [1209, relay], [1230, relay], [1251, relay], [1290, starter], [1305, starter], [1320, starter], [1335, starter]];
+    SND = { ctx: ctx, out: out, timers: timers };
+    return SND;
   }
 
   A.mount({
     prefix: "kk", app: "karkas-app",
     W: W, H: H, fps: FPS, frames: FRAMES,
-    frame0: Math.round(FRAMES * 0.06),
+    frame0: 540,
     film: film, frameColor: "#0c1212", gain: 0.9,
     render: render, startAudio: startAudio
   });

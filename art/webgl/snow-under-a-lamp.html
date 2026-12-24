@@ -1,12 +1,12 @@
 ---
 layout: without-sidebar
 title: "Snow Under a Lamp"
-description: "A snowy side street at night, made with three.js: snowflakes in the warm cone of a street lamp, a half-buried car, icicles and filling footprints."
+description: "A snowy side street at night in three.js: flakes in the cone of a street lamp, a half-buried car, and a cat that stops to look up at the light."
 permalink: /art/webgl/snow-under-a-lamp/
 header:
   image: art/webgl/snow-under-a-lamp.webp
 og_image: https://sercankulcu.github.io/images/art/webgl/snow-under-a-lamp.png
-excerpt: "A snowy side street at night under an old street lamp, made with three.js: snowflakes glowing in the warm cone of light, a half-buried car, icicles over a lit window and footprints slowly filling, looping every 48 seconds."
+excerpt: "A snowy side street at night under an old street lamp, made with three.js: snowflakes glowing in the warm cone of light, a half-buried car, icicles over a lit window, footprints slowly filling and a ginger cat that stops under the light until a clump of snow falls, looping every 48 seconds."
 ---
 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,8..60,300;0,8..60,400;1,8..60,300&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -199,15 +199,15 @@ excerpt: "A snowy side street at night under an old street lamp, made with three
     <span class="krl-where">Erzurum · 01:20 · snowing</span>
   </div>
 
-  <div role="button" class="kar-screen" id="krl-screen" style="background-image:url(/images/art/webgl/snow-under-a-lamp.webp);background-position:center;background-size:contain;background-repeat:no-repeat" tabindex="0" aria-label="Play or pause the scene: heavy snow falling through the warm light of an old street lamp on a quiet side street, a car half buried, footprints leading to a house with one lit window">
+  <div role="button" class="kar-screen" id="krl-screen" style="background-image:url(/images/art/webgl/snow-under-a-lamp.webp);background-position:center;background-size:contain;background-repeat:no-repeat" tabindex="0" aria-label="Play or pause the scene: heavy snow falling through the warm light of an old street lamp on a quiet side street, a car half buried, footprints leading to a house with one lit window, and a ginger cat that comes to sit under the light until a clump of snow falls">
   </div>
 
   <div class="kar-bar">
     <button class="krl-key" id="krl-play" type="button" aria-label="Pause" title="Pause (Space)">
       <svg viewBox="0 0 16 16" aria-hidden="true"><path id="krl-ico-play" d="M4 2h3v12H4zM9 2h3v12H9z"></path></svg>
     </button>
-    <input type="range" id="krl-scrub" min="0" max="1439" step="1" value="360" aria-label="Time">
-    <span class="kar-clock" id="krl-clock">00:12 / 00:48</span>
+    <input type="range" id="krl-scrub" min="0" max="1439" step="1" value="870" aria-label="Time">
+    <span class="kar-clock" id="krl-clock">00:29 / 00:48</span>
     <button class="krl-key" id="krl-sound" type="button" aria-label="Sound on" title="Sound on (M)">
       <svg viewBox="0 0 16 16" aria-hidden="true"><path id="krl-ico-sound" d="M3 6h2.5L9 3v10L5.5 10H3zM11.2 5.1l1-1c2.4 2 2.4 5.8 0 7.8l-1-1c1.7-1.5 1.7-4.3 0-5.8z"></path></svg>
     </button>
@@ -232,6 +232,7 @@ import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { mount } from "/assets/js/gl-player.js";
+import { makeCat } from "/assets/js/gl-cat.js";
 
 var TAU = Math.PI * 2, DURATION = 48;
 function frac(v) { return v - Math.floor(v); }
@@ -545,13 +546,13 @@ function makeLamp(x, z, withSnow) {
     var sn = add(new THREE.Mesh(pillowGeo(24, 12, x, 0.4), snowMat), false, false, g);
     sn.scale.set(0.3, 0.09, 0.3); sn.position.set(LANT_X, 3.78, 0);
     var sa = add(new THREE.Mesh(pillowGeo(20, 10, x + 1, 0.4), snowMat), false, false, g);
-    sa.scale.set(0.3, 0.045, 0.06); sa.position.set(0.32, 4.07, 0);
+    sa.scale.set(0.3, 0.045, 0.06); sa.position.set(0.32, 4.07, 0); g.userData.arm = sa;
   }
   scene.add(g);
   return g;
 }
 var LAMP = { x: -2.55, z: 0.45 };
-makeLamp(LAMP.x, LAMP.z, true);
+var lampArm = makeLamp(LAMP.x, LAMP.z, true).userData.arm;
 var FAR_LAMPS = [[-2.55, -13.5], [-2.55, -27]];
 FAR_LAMPS.forEach(function (p) { makeLamp(p[0], p[1], true); });
 var LIGHT_POS = V(LAMP.x + LANT_X, LANT_Y - 0.05, LAMP.z);
@@ -858,6 +859,83 @@ scene.add(headA); scene.add(headB);
 var headL = new THREE.PointLight(0xfff0d8, 0, 20, 2); scene.add(headL);
 var CAR_Z = -36, CAR_U0 = 0.55, CAR_U1 = 0.67;
 
+/* A ginger cat comes round the buried car, picks its way through the light and stops to look up. The snow that
+   has gathered on the arm of the lamp lets go, lands with a soft thump, and the cat is gone the way it came. */
+var CAT_IN = 15.0, CAT_STOP = 28.6, SNOW_GO = 31.0, SNOW_HIT = 31.78, CAT_RUN = 31.95, CAT_V = 0.44;
+var catFur = new THREE.MeshStandardMaterial({ color: 0xb5662c, roughness: 0.85 });
+var cat = makeCat(THREE, catFur, new THREE.MeshStandardMaterial({ color: 0x3a3410, emissive: 0xd8c050, emissiveIntensity: 0.5, roughness: 0.2 }));
+cat.group.scale.setScalar(1.3); scene.add(cat.group);
+var CATP = new THREE.CatmullRomCurve3([V(4.9, 0, 2.9), V(3.2, 0, 2.75), V(1.5, 0, 2.35), V(0.2, 0, 2.2), V(-1.05, 0, 1.85)]), CATL = CATP.getLength();
+var catPt = V(0, 0, 0), catTg = V(0, 0, 0);
+function moveCat(t) {
+  var on = t > CAT_IN && t < CAT_RUN + 2.7; cat.group.visible = on; if (!on) return;
+  var d = CATL - CAT_V * Math.max(0, CAT_STOP - t);
+  var walk = 1 - smooth(CAT_STOP - 0.25, CAT_STOP + 0.15, t), run = Math.max(0, t - CAT_RUN - 0.12);
+  var dr = run < 0.4 ? 3.2 * run * run : 0.512 + (run - 0.4) * 2.56, turn = smooth(CAT_RUN - 0.05, CAT_RUN + 0.3, t);
+  var s = Math.min(1, Math.max(0, (d - dr) / CATL));
+  CATP.getPointAt(s, catPt); CATP.getTangentAt(s, catTg);
+  var bound = run > 0 ? Math.abs(Math.sin(run * 9)) * 0.1 : 0.05 * Math.sin(turn * Math.PI);
+  cat.group.position.set(catPt.x, groundH(catPt.x, catPt.z) - 0.035 + bound, catPt.z);
+  cat.group.rotation.set(0, Math.atan2(-catTg.z, catTg.x) + turn * Math.PI, run > 0 ? 0.17 * Math.sin(run * 18) : 0);
+  var look = -0.9 * smooth(29.0, 29.5, t) * (1 - smooth(30.1, 30.5, t)) + 0.8 * smooth(30.95, 31.15, t) * (1 - smooth(31.95, 32.1, t));
+  cat.pose(run > 0 ? dr * 0.75 : d, Math.max(walk, run > 0 ? 1 : 0), run > 0 ? 0.35 : 0.9, look);
+}
+/* Its prints: small dimples, new snow closing them again. */
+var CPN = Math.floor(CATL / 0.13), cpGeo = new THREE.PlaneGeometry(0.075, 0.095), cpFill = new Float32Array(CPN);
+cpGeo.rotateX(-Math.PI / 2); cpGeo.setAttribute("aFill", new THREE.InstancedBufferAttribute(cpFill, 1));
+var cp = new THREE.InstancedMesh(cpGeo, fpMat, CPN);
+(function () {
+  var o = new THREE.Object3D();
+  for (var k = 0; k < CPN; k++) {
+    CATP.getPointAt((k + 0.5) / CPN, catPt); CATP.getTangentAt((k + 0.5) / CPN, catTg);
+    var sd = (k % 2 ? 1 : -1) * 0.035, x = catPt.x - catTg.z * sd, z = catPt.z + catTg.x * sd;
+    o.position.set(x, groundH(x, z) + 0.01, z); o.rotation.y = Math.atan2(-catTg.x, -catTg.z); o.updateMatrix(); cp.setMatrixAt(k, o.matrix);
+  }
+})();
+cp.renderOrder = 1; cp.frustumCulled = false; scene.add(cp);
+function catPrints(u) {
+  for (var k = 0; k < CPN; k++) {
+    var made = (CAT_STOP - (CATL - (k + 0.5) / CPN * CATL) / CAT_V) / DURATION, age = frac(u - made);
+    cpFill[k] = smooth(0, 0.004, age) * Math.pow(Math.max(0, 1 - age * 1.6), 0.8);
+  }
+  cpGeo.attributes.aFill.needsUpdate = true;
+}
+var clump = pillow(0.2, 0.09, 0.13, 0, 0, 0, 77); clump.visible = false;
+var ARM_POS = V(LAMP.x + 0.32, 4.07, LAMP.z), POWDER = [];
+for (var pw = 0; pw < 9; pw++) {
+  var ps0 = new THREE.Sprite(new THREE.SpriteMaterial({ map: puffTex, color: 0xffdcb0, transparent: true, opacity: 0, depthWrite: false }));
+  scene.add(ps0); POWDER.push(ps0);
+}
+var CLUMP_Y = groundH(ARM_POS.x, ARM_POS.z) + 0.02;
+function moveClump(t) {
+  var f = t - SNOW_GO, falling = f > 0 && t < SNOW_HIT;
+  clump.visible = falling;
+  if (falling) { clump.position.set(ARM_POS.x + 0.05 * f, ARM_POS.y - (ARM_POS.y - CLUMP_Y) * (f / 0.78) * (f / 0.78), ARM_POS.z); clump.rotation.z = -0.4 * f; }
+  var grow = t < SNOW_GO ? 1 : smooth(33, 47, t);
+  lampArm.scale.set(0.3 * (0.35 + 0.65 * grow), 0.045 * (0.12 + 0.88 * grow), 0.06);
+  for (var i = 0; i < POWDER.length; i++) {
+    var S = POWDER[i], trail = i < 4, a0 = trail ? SNOW_GO + 0.12 + i * 0.16 : SNOW_HIT, q = (t - a0) / (trail ? 2.4 : 1.7);
+    if (q <= 0 || q >= 1) { S.material.opacity = 0; continue; }
+    var ff = trail ? (0.12 + i * 0.16) / 0.78 : 1, y0 = ARM_POS.y - (ARM_POS.y - CLUMP_Y) * ff * ff, an = i * 1.26;
+    S.position.set(ARM_POS.x + (trail ? 0.12 * q : Math.cos(an) * 0.42 * Math.sqrt(q)), y0 - (trail ? 0.35 * q : -0.16 * Math.sqrt(q) + 0.05), ARM_POS.z + (trail ? 0 : Math.sin(an) * 0.42 * Math.sqrt(q)));
+    var sz = (trail ? 0.16 : 0.3) + 0.35 * Math.sqrt(q); S.scale.set(sz, sz, 1);
+    S.material.opacity = (trail ? 0.22 : 0.34) * (1 - q) * Math.min(1, q * 12);
+  }
+}
+
+/* Somebody still up: a shadow crosses the lit curtains, stands a moment and goes back. */
+var figTex = canvasTex(256, 320, function (g) {
+  g.filter = "blur(5px)"; g.fillStyle = "rgba(46,16,6,0.92)";
+  g.beginPath(); g.ellipse(128, 104, 27, 35, 0, 0, TAU); g.fill();
+  g.beginPath(); g.moveTo(112, 128); g.lineTo(144, 128); g.lineTo(148, 146); g.quadraticCurveTo(190, 154, 196, 192); g.lineTo(202, 320); g.lineTo(54, 320); g.lineTo(60, 192); g.quadraticCurveTo(66, 154, 108, 146); g.fill();
+});
+var figure = new THREE.Mesh(new THREE.PlaneGeometry(0.84, 1.09), new THREE.MeshBasicMaterial({ map: figTex, transparent: true, opacity: 0.85, depthWrite: false, fog: false }));
+figure.position.set(4.6, 1.75, HZ + 0.079); figure.renderOrder = 1; scene.add(figure);
+function moveFigure(t) {
+  var x = 1.05 - 0.98 * smooth(3.2, 5.6, t) + 0.98 * smooth(9.6, 12.2, t);
+  figure.visible = x < 1.04; figTex.offset.x = -x + 0.02 * Math.sin(t * 2.1) * smooth(5, 6, t) * (1 - smooth(9, 9.6, t));
+}
+
 var composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene, camera));
 var bloom = new UnrealBloomPass(new THREE.Vector2(512, 288), 0.55, 0.6, 0.92);
@@ -893,6 +971,7 @@ function render(t) {
     headA.material.opacity = 0.35 * vis;
     headL.position.set(cx + 3, 1.2, CAR_Z + 1.5); headL.intensity = 60 * vis;
   } else { headA.material.opacity = 0; headL.intensity = 0; }
+  moveCat(t); catPrints(u); moveClump(t); moveFigure(t);
   composer.render();
 }
 
@@ -936,11 +1015,18 @@ function startAudio() {
     og.gain.setValueAtTime(0.0001, when); og.gain.exponentialRampToValueAtTime(0.03, when + D * 0.48); og.gain.exponentialRampToValueAtTime(0.0001, when + D);
     o.connect(lp); lp.connect(og); og.connect(out); o.start(when); o.stop(when + D + 0.1);
   }
+  function thump(when) {
+    var src = ctx.createBufferSource(); src.buffer = buf;
+    var lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.setValueAtTime(420, when); lp.frequency.exponentialRampToValueAtTime(90, when + 0.3);
+    var g = ctx.createGain(); g.gain.setValueAtTime(0.0001, when); g.gain.exponentialRampToValueAtTime(0.6, when + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, when + 0.42);
+    src.connect(lp); lp.connect(g); g.connect(out); src.start(when, 1); src.stop(when + 0.5);
+  }
   var CAR_T = (CAR_U0 + CAR_U1) / 2 * DURATION - 4.5, prevT = curT;
   var timers = [
     setInterval(function () {
       var now = curT;
       if (now >= CAR_T && prevT < CAR_T && now - prevT < 1.5) carPass(ctx.currentTime);
+      if (now >= SNOW_HIT && prevT < SNOW_HIT && now - prevT < 1.5) thump(ctx.currentTime);
       prevT = now;
     }, 150)
   ];
@@ -949,7 +1035,7 @@ function startAudio() {
 
 var drawSize = new THREE.Vector2();
 mount({
-  prefix: "krl", app: "kar-app", duration: DURATION, t0: 12,
+  prefix: "krl", app: "kar-app", duration: DURATION, t0: 29,
   renderer: renderer, render: render,
   resize: function (w, h) {
     camera.aspect = w / h; camera.updateProjectionMatrix();

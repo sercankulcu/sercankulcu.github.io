@@ -1,12 +1,12 @@
 ---
 layout: without-sidebar
 title: "Kitchen, Simmering"
-description: "A small Black Sea kitchen on a winter evening, in three.js: a dented enamel pot on a blue gas flame, rattling lid, steam, and snow beyond the fogged window."
+description: "A small Black Sea kitchen on a winter evening, in three.js: an enamel pot that rattles its lid and boils over, steam, and snow beyond the window."
 permalink: /art/webgl/kitchen-simmering/
 header:
   image: art/webgl/kitchen-simmering.webp
 og_image: https://sercankulcu.github.io/images/art/webgl/kitchen-simmering.png
-excerpt: "A small Black Sea kitchen on a winter evening, made with three.js: a dented enamel pot simmering on a blue gas flame, its lid rattling, steam curling in the lamp light and snow falling beyond the fogged window, looping every 48 seconds."
+excerpt: "A small Black Sea kitchen on a winter evening, made with three.js: a dented enamel pot simmering on a blue gas flame, its lid rattling until the pot boils over, steam curling in the lamp light and snow falling beyond the fogged window, looping every 48 seconds."
 ---
 
 
@@ -200,14 +200,14 @@ excerpt: "A small Black Sea kitchen on a winter evening, made with three.js: a d
     <span class="kyt-where">Trabzon · 19:30 · winter evening</span>
   </div>
 
-  <div role="button" class="mutfak-screen" id="kyt-screen" style="background-image:url(/images/art/webgl/kitchen-simmering.webp);background-position:center;background-size:contain;background-repeat:no-repeat" tabindex="0" aria-label="Play or pause the scene: a dented enamel pot simmering on an old gas stove on a winter evening, its lid rattling, steam rising in the lamp light, snow falling beyond the fogged kitchen window">
+  <div role="button" class="mutfak-screen" id="kyt-screen" style="background-image:url(/images/art/webgl/kitchen-simmering.webp);background-position:center;background-size:contain;background-repeat:no-repeat" tabindex="0" aria-label="Play or pause the scene: a dented enamel pot simmering on an old gas stove on a winter evening, its lid rattling until the pot boils over, steam rising in the lamp light, snow falling beyond the fogged kitchen window">
   </div>
 
   <div class="mutfak-bar">
     <button class="kyt-key" id="kyt-play" type="button" aria-label="Pause" title="Pause (Space)">
       <svg viewBox="0 0 16 16" aria-hidden="true"><path id="kyt-ico-play" d="M4 2h3v12H4zM9 2h3v12H9z"></path></svg>
     </button>
-    <input type="range" id="kyt-scrub" min="0" max="1439" step="1" value="480" aria-label="Time">
+    <input type="range" id="kyt-scrub" min="0" max="1439" step="1" value="360" aria-label="Time">
     <span class="mutfak-clock" id="kyt-clock">00:12 / 00:48</span>
     <button class="kyt-key" id="kyt-sound" type="button" aria-label="Sound on" title="Sound on (M)">
       <svg viewBox="0 0 16 16" aria-hidden="true"><path id="kyt-ico-sound" d="M3 6h2.5L9 3v10L5.5 10H3zM11.2 5.1l1-1c2.4 2 2.4 5.8 0 7.8l-1-1c1.7-1.5 1.7-4.3 0-5.8z"></path></svg>
@@ -233,6 +233,7 @@ import { mount } from "/assets/js/gl-player.js";
 var TAU = Math.PI * 2, DURATION = 48;
 function frac(v) { return v - Math.floor(v); }
 function hash(i) { return frac(Math.sin(i * 12.9898) * 43758.5453); }
+function smooth(a, b, x) { var k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); }
 
 var renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
 renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -947,7 +948,53 @@ function setFlames(u) {
   flameOuter.instanceMatrix.needsUpdate = true; flameInner.instanceMatrix.needsUpdate = true;
 }
 
+/* It boils over: the lid lifts and chatters, foam pushes out under the rim and runs down the enamel,
+   and where it reaches the burner the flame spits yellow. */
+var BOIL0 = 22, BOIL1 = 29;
+function boilUp(t) { return smooth(BOIL0, BOIL0 + 1.6, t) * (1 - smooth(BOIL1, BOIL1 + 1.2, t)); }
+var foamMat = new THREE.MeshPhysicalMaterial({ color: 0xe9cfa0, roughness: 0.5, clearcoat: 0.35, transparent: true });
+var foamGeo = new THREE.SphereGeometry(1, 12, 8), FA0 = -1.15, FA1 = 1.55;
+var foamTex = canvasTex(1024, 160, function (g, w, h) {
+  g.clearRect(0, 0, w, h);
+  function edge(x) { var q = x / w, e = Math.min(1, Math.min(q, 1 - q) * 9); return h * e * (0.3 + 0.16 * Math.sin(q * 23 + 1) + 0.13 * Math.sin(q * 51) + 0.36 * Math.pow(Math.max(0, Math.sin(q * 17 + 0.6)), 8)); }
+  g.fillStyle = "#efdcb8"; g.beginPath(); g.moveTo(0, 0);
+  for (var x = 0; x <= w; x += 4) g.lineTo(x, edge(x));
+  g.lineTo(w, 0); g.fill(); g.globalCompositeOperation = "source-atop";
+  for (var i = 0; i < 1500; i++) {
+    var bx = hash(i + 1500) * w, by = Math.pow(hash(i + 1501), 1.3) * h, r = 1.2 + Math.pow(hash(i + 1502), 3) * 9;
+    g.fillStyle = hash(i + 1503) > 0.5 ? "rgba(255,248,230,0.5)" : "rgba(196,158,102,0.3)"; g.beginPath(); g.arc(bx, by, r, 0, TAU); g.fill();
+    g.strokeStyle = "rgba(168,128,74,0.35)"; g.lineWidth = 0.8; g.stroke();
+  }
+});
+var foamBand = add(new THREE.Mesh(new THREE.CylinderGeometry(0.1225, 0.1202, 0.034, 72, 1, true, FA0, FA1 - FA0).translate(0, -0.017, 0), new THREE.MeshStandardMaterial({ map: foamTex, roughness: 0.5, emissive: 0x4a3c26, emissiveIntensity: 0.35, transparent: true, depthWrite: false })), false, true, pot);
+foamBand.position.y = 0.1415;
+var foamLip = add(new THREE.Mesh(new THREE.TorusGeometry(0.1195, 0.0055, 10, 72, FA1 - FA0 - 0.3).rotateX(Math.PI / 2).rotateY(FA1 - 0.15 - Math.PI / 2), foamMat), false, true, pot);
+foamLip.position.y = 0.143;
+var RUNS = [[-0.55, 0.0, 0.0085], [0.12, 0.7, 0.007], [0.62, 0.35, 0.0095], [1.05, 1.3, 0.006]].map(function (R0) {
+  var g = new THREE.CapsuleGeometry(1, 1, 5, 12), m = add(new THREE.Mesh(g, foamMat), false, true, pot), d = add(new THREE.Mesh(foamGeo, foamMat), false, true, pot);
+  return { a: R0[0], t0: BOIL0 + 1.5 + R0[1], w: R0[2], m: m, d: d };
+});
+var blueOut = new THREE.Color(0x2d62ff), yelOut = new THREE.Color(0xff8a1e), blueIn = new THREE.Color(0x8fd0ff), yelIn = new THREE.Color(0xffd27a), blueL = new THREE.Color(0x4a78ff), yelL = new THREE.Color(0xff9a40);
+function moveFoam(t) {
+  var up = boilUp(t), dry = 1 - smooth(BOIL1 + 1, BOIL1 + 9, t), i;
+  foamMat.opacity = t < BOIL0 ? 0 : 0.9 * dry;
+  var ooze = smooth(0.25, 1, up); foamBand.visible = foamLip.visible = t > BOIL0 && dry > 0.02 && (ooze > 0.01 || t > BOIL1);
+  foamBand.scale.y = 0.05 + (t > BOIL1 ? 0.95 : 0.95 * smooth(BOIL0 + 0.8, BOIL0 + 3.4, t)) + 0.04 * Math.sin(t * 11) * up; foamBand.material.opacity = (t > BOIL1 ? 1 : ooze) * dry;
+  foamLip.scale.set(1, 0.2 + ooze * (0.85 + 0.2 * Math.sin(t * 9)), 1); foamLip.visible = foamLip.visible && ooze > 0.05;
+  for (i = 0; i < RUNS.length; i++) {
+    var R1 = RUNS[i], q = smooth(0, 1, (t - R1.t0) / 2.6), L = 0.128 * q; R1.m.visible = R1.d.visible = q > 0.01 && dry > 0.02; if (!R1.m.visible) continue;
+    var sx = Math.sin(R1.a), cz = Math.cos(R1.a), rad = 0.1185;
+    R1.m.position.set(sx * rad, 0.144 - (L + 0.006) / 2, cz * rad); R1.m.rotation.y = R1.a; R1.m.scale.set(R1.w * 0.42, (L + 0.006) / 3, 0.0016);
+    R1.d.position.set(sx * (rad + 0.001), 0.138 - L, cz * (rad + 0.001)); R1.d.rotation.y = R1.a; R1.d.scale.set(R1.w * 0.62, R1.w * 0.95, 0.003);
+  }
+  var spit = smooth(BOIL0 + 3.6, BOIL0 + 4.2, t) * (1 - smooth(BOIL1 + 0.6, BOIL1 + 2.6, t)); spit *= 0.55 + 0.45 * Math.sin(t * 19) * Math.sin(t * 31 + 1);
+  flameOuter.material.color.copy(blueOut).lerp(yelOut, spit); flameInner.material.color.copy(blueIn).lerp(yelIn, spit); flameLight.color.copy(blueL).lerp(yelL, spit);
+  flameLight.intensity += 0.5 * spit; if (spit > 0.02) glow.material.color.copy(blueL).lerp(yelL, spit); else glow.material.color.set(0xffffff);
+}
+
+var curT = 0;
 function render(t) {
+  curT = t;
   var u = t / DURATION;
   camera.position.set(-1.12 + 0.04 * Math.sin(u * TAU), 1.5 + 0.015 * Math.sin(u * TAU * 2 + 0.6), 1.22 - 0.04 * Math.cos(u * TAU));
   camera.lookAt(LOOK);
@@ -956,7 +1003,8 @@ function render(t) {
   lamp.rotation.x = 0.007 * Math.sin(u * TAU * 4 + 0.8);
 
   var p = frac(u * 16), env = p < 0.13 ? Math.sin(p / 0.13 * Math.PI) : 0;
-  var jig = env * Math.abs(Math.sin(p / 0.13 * Math.PI * 7));
+  var up = boilUp(t); env = Math.max(env, 0.95 * up);
+  var jig = Math.max(env * Math.abs(Math.sin(p / 0.13 * Math.PI * 7)), up * (0.9 + 0.7 * Math.abs(Math.sin(t * 23)) + 0.4 * Math.sin(t * 37)));
   lid.position.set(-0.004, 0.141 + 0.0045 * jig, 0.006);
   lid.rotation.set(-0.045 - 0.05 * jig, 0, 0.012 + 0.02 * jig * Math.sin(p * 90));
 
@@ -988,6 +1036,7 @@ function render(t) {
     snowPos[s * 3 + 2] = Q[1];
   }
   snowGeo.attributes.position.needsUpdate = true;
+  moveFoam(t);
   renderer.render(scene, camera);
 }
 
@@ -1041,7 +1090,25 @@ function startAudio() {
   }
   var tock = false;
   function tick() { tock = !tock; burst(ctx.currentTime + 0.01, 0.015, "bandpass", tock ? 3200 : 4200, 6, 0.05); }
+  function hiss(when) {
+    var D = 5.2, s = ctx.createBufferSource(), hp = ctx.createBiquadFilter(), g = ctx.createGain(), n = Math.floor(2 * ctx.sampleRate), b = ctx.createBuffer(1, n, ctx.sampleRate), c = b.getChannelData(0);
+    for (var i = 0; i < n; i++) c[i] = Math.random() * 2 - 1;
+    s.buffer = b; s.loop = true; hp.type = "highpass"; hp.frequency.value = 3200;
+    g.gain.setValueAtTime(0.0001, when); g.gain.exponentialRampToValueAtTime(0.03, when + 0.25);
+    for (var k = 1; k < 9; k++) g.gain.linearRampToValueAtTime(0.008 + Math.random() * 0.03, when + 0.25 + k * 0.5);
+    g.gain.exponentialRampToValueAtTime(0.0001, when + D);
+    s.connect(hp); hp.connect(g); g.connect(out); s.start(when); s.stop(when + D);
+  }
+  function cues(list) {
+    var prev = curT;
+    return setInterval(function () {
+      var now = curT;
+      list.forEach(function (c) { if (now >= c[0] && prev < c[0] && now - prev < 1.5) c[1](ctx.currentTime + 0.02); });
+      prev = now;
+    }, 120);
+  }
   var timers = [
+    cues([[BOIL0 + 0.8, rattle], [BOIL0 + 1.4, rattle], [BOIL0 + 2.1, rattle], [BOIL0 + 2.9, rattle], [BOIL0 + 4.1, rattle], [BOIL0 + 5.3, rattle], [BOIL0 + 6.4, rattle], [BOIL0 + 3.7, hiss]]),
     setInterval(function () { var b = ctx.currentTime; if (Math.random() < 0.7) bubble(b + Math.random() * 0.07); if (Math.random() < 0.3) bubble(b + Math.random() * 0.07); }, 75),
     setInterval(rattle, 3000),
     setInterval(tick, 1000)

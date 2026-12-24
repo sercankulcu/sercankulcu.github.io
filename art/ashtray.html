@@ -1,11 +1,11 @@
 ---
 layout: without-sidebar
 title: "Ashtray, 4 AM"
-description: "A cigarette left burning in an ashtray at four in the morning, drawn in the browser: a desk lamp, a glowing ember and a thread of smoke that curls apart."
+description: "A cigarette left burning in an ashtray at four in the morning, drawn in the browser: a thread of smoke, a moth at the lamp and a car that turns off."
 permalink: /art/ashtray/
 header:
   image: art/ashtray.png
-excerpt: "A cigarette left burning in an ashtray at four in the morning, drawn pixel by pixel in the browser: a desk lamp over an empty table, an ember that breathes on its own, and a thread of smoke that rises straight, then curls and spreads into the dark, looping every 48 seconds."
+excerpt: "A cigarette left burning in an ashtray at four in the morning, drawn pixel by pixel in the browser: a thread of smoke under a desk lamp, a moth that comes to the light, a car that drives up the street and turns off, and a draught that lifts the curtain and brings the ash down, looping every 48 seconds."
 ---
 
 
@@ -202,15 +202,15 @@ excerpt: "A cigarette left burning in an ashtray at four in the morning, drawn p
   </div>
 
   <div role="button" class="kultabla-screen" id="kul-screen" tabindex="0" aria-label="Play or pause the scene">
-    <canvas id="kul-stage" width="1280" height="720" aria-label="A cigarette left burning in a ceramic ashtray on a wooden desk at night, under a desk lamp, with a thin thread of smoke rising and curling into the dark beside a window"></canvas>
+    <canvas id="kul-stage" width="1280" height="720" aria-label="A cigarette left burning in a ceramic ashtray on a wooden desk at night, under a desk lamp, with a thin thread of smoke rising and curling into the dark beside a window. A moth circles the lamp, the lights of a car cross the table, and a draught lifts the curtain"></canvas>
   </div>
 
   <div class="kultabla-bar">
     <button class="kul-key" id="kul-play" type="button" aria-label="Pause" title="Pause (Space)">
       <svg viewBox="0 0 16 16" aria-hidden="true"><path id="kul-ico-play" d="M4 2h3v12H4zM9 2h3v12H9z"></path></svg>
     </button>
-    <input type="range" id="kul-scrub" min="0" max="1439" step="1" value="360" aria-label="Time">
-    <span class="kultabla-clock" id="kul-clock">00:12 / 00:48</span>
+    <input type="range" id="kul-scrub" min="0" max="1439" step="1" value="642" aria-label="Time">
+    <span class="kultabla-clock" id="kul-clock">00:21 / 00:48</span>
     <button class="kul-key" id="kul-sound" type="button" aria-label="Sound on" title="Sound on (M)">
       <svg viewBox="0 0 16 16" aria-hidden="true"><path id="kul-ico-sound" d="M3 6h2.5L9 3v10L5.5 10H3zM11.2 5.1l1-1c2.4 2 2.4 5.8 0 7.8l-1-1c1.7-1.5 1.7-4.3 0-5.8z"></path></svg>
     </button>
@@ -644,7 +644,7 @@ excerpt: "A cigarette left burning in an ashtray at four in the morning, drawn p
     ST.since = s;
     ST.E = E0 - BURN * p;
     ST.ash = STUB + BURN * p;
-    ST.glow = emberGlow(t) + 0.55 * Math.exp(-s / 2.2) * smooth(0, 0.25, s) + 0.25 * smooth(44, 48, s);
+    ST.glow = emberGlow(t) + 0.55 * gust(t) + 0.55 * Math.exp(-s / 2.2) * smooth(0, 0.25, s) + 0.25 * smooth(44, 48, s);
   }
 
   function cigColour(s, v, x, y) {
@@ -740,8 +740,9 @@ excerpt: "A cigarette left burning in an ashtray at four in the morning, drawn p
     var dx = amp * (Math.sin(p1) + 0.7 * Math.sin(p2) + 0.4 * fine * Math.sin(p3));
     var dy = amp * (0.6 * Math.cos(p1 + 0.5) + 0.5 * Math.cos(p2 - 0.4) + 0.3 * fine * Math.cos(p3));
     var drift = (0.85 + 0.3 * Math.sin(OM * te + 0.3)) * Math.pow(a, 1.5) + 7 * Math.sin(OM * 2 * te + 0.25 * a) * smooth(0, 4, a) + 9 * Math.sin(OM * 5 * te + 0.45 * a + ph) * smooth(2, 9, a);
-    O.x = st.x + dx + drift;
-    O.y = st.y - h + dy;
+    var bl = blown(te + a) - blown(te);
+    O.x = st.x + dx + drift - 96 * bl * smooth(0, 1.5, a) * (0.7 + 0.3 * smooth(0, 5, a));
+    O.y = st.y - h * (1 - 0.40 * bl * smooth(0, 2, a)) + dy * (1 + 0.5 * bl);
     O.r = (0.5 + 0.2 * a + 0.045 * a * a) * st.w * (1 + 0.6 * puff);
     O.m = st.m * Math.exp(-a / 12) * (1 - smooth(12, AMAX, a)) * (1 + 1.8 * puff) * smooth(0, 0.08, a + 0.02);
   }
@@ -771,13 +772,15 @@ excerpt: "A cigarette left burning in an ashtray at four in the morning, drawn p
       var lx = O.x, ly = O.y, lr = O.r, lm = O.m;
       for (var j = j1; j >= j0; j--) {
         var te = j * DT, a = t - te;
-        if (a <= 0) continue;
+        /* Old smoke is wide and soft: it needs fewer steps, and the splats may lie further apart. */
+        var stp = a > 8 ? 4 : (a > 4 ? 2 : 1);
+        if (a <= 0 || j % stp) continue;
         parcel(st, te, a);
         var dx = O.x - lx, dy = O.y - ly, len = Math.sqrt(dx * dx + dy * dy);
-        var n = Math.max(1, Math.ceil(len / 0.55));
-        var dens = 0.5 * (O.m + lm) * DT / Math.max(len, 0.35);
-        var stretch = len > 1.2 ? Math.pow(1.2 / len, 0.2) : 1;
-        var mm = dens * len / n * stretch;
+        var n = Math.max(1, Math.ceil(len / Math.max(0.55, 0.28 * O.r))), ls = len / stp;
+        var dens = 0.5 * (O.m + lm) * DT * stp / Math.max(ls, 0.35);
+        var stretch = ls > 1.2 ? Math.pow(1.2 / ls, 0.2) : 1;
+        var mm = dens * ls / n * stretch;
         for (var k = 0; k < n; k++) {
           var f = (k + 0.5) / n;
           splat(lx + dx * f, ly + dy * f, lr + (O.r - lr) * f, mm);
@@ -811,20 +814,6 @@ excerpt: "A cigarette left burning in an ashtray at four in the morning, drawn p
   }
 
   function drawLife(t) {
-    /* A car passes in the street below: its headlights sweep the wall once a loop. */
-    var p = (t - 18) / 5;
-    if (p > 0 && p < 1) {
-      var env = Math.sin(Math.PI * p);
-      for (var y = 0; y < TABLE_Y; y++) {
-        var bx = 340 - p * 440 + (y - 60) * 0.45;
-        for (var x = Math.max(0, Math.floor(bx - 40)); x < Math.min(W, Math.ceil(bx + 40)); x++) {
-          var i = y * W + x;
-          if (!WALLM[i]) continue;
-          var q = (x - bx) / 15, k = Math.exp(-q * q) * env * 0.09 * smooth(0, 30, y);
-          BUF[i * 3] += 200 * k; BUF[i * 3 + 1] += 200 * k; BUF[i * 3 + 2] += 196 * k;
-        }
-      }
-    }
     /* A traffic light left on amber for the night, blinking at the end of the street. */
     var on = frac(t) < 0.5 ? 1 : 0.0;
     if (on) {
@@ -838,6 +827,122 @@ excerpt: "A cigarette left burning in an ashtray at four in the morning, drawn p
     glowAt(LMX + 1, LMY + 1, 9, 0.5, 255, 236, 200);
   }
 
+  /* The small sounds are tied to the frames of what makes them, and only when the film runs forward. */
+  var CUES = [], LASTFR = -9, SND = null;
+  function cues(fr) {
+    if (SND && fr === LASTFR + 1 && SND.ctx.state === "running") for (var i = 0; i < CUES.length; i++) if (CUES[i][0] === fr) CUES[i][1](SND.ctx.currentTime + 0.02, CUES[i][2]);
+    LASTFR = fr;
+  }
+
+  /* What happens in 48 seconds: a moth at the lamp, a car that comes up the street and turns off, a draught that lifts the curtain and brings down the ash. */
+  function stroke(x0, y0, r0, x1, y1, r1, c, al) {
+    var rm = Math.max(r0, r1) + 1, a0 = Math.max(0, Math.floor(Math.min(x0, x1) - rm)), a1 = Math.min(W - 1, Math.ceil(Math.max(x0, x1) + rm)), b0 = Math.max(0, Math.floor(Math.min(y0, y1) - rm)), b1 = Math.min(H - 1, Math.ceil(Math.max(y0, y1) + rm));
+    var dx = x1 - x0, dy = y1 - y0, l = 1 / (dx * dx + dy * dy + 1e-6);
+    for (var y = b0; y <= b1; y++) for (var x = a0; x <= a1; x++) {
+      var ax = x + 0.5 - x0, ay = y + 0.5 - y0, t = clamp01((ax * dx + ay * dy) * l), r = r0 + (r1 - r0) * t;
+      ax -= dx * t; ay -= dy * t;
+      var cv = clamp01(r + 0.5 - Math.sqrt(ax * ax + ay * ay)) * al;
+      if (cv <= 0) continue;
+      var o = (y * W + x) * 3; BUF[o] += (c[0] - BUF[o]) * cv; BUF[o + 1] += (c[1] - BUF[o + 1]) * cv; BUF[o + 2] += (c[2] - BUF[o + 2]) * cv;
+    }
+  }
+  function flat(pts, c, al) {
+    var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, n = pts.length, a, b, m;
+    for (a = 0; a < n; a += 2) { x0 = Math.min(x0, pts[a]); x1 = Math.max(x1, pts[a]); y0 = Math.min(y0, pts[a + 1]); y1 = Math.max(y1, pts[a + 1]); }
+    x0 = Math.max(0, Math.floor(x0)); y0 = Math.max(0, Math.floor(y0)); x1 = Math.min(W - 1, Math.ceil(x1)); y1 = Math.min(H - 1, Math.ceil(y1));
+    for (var y = y0; y <= y1; y++) for (var x = x0; x <= x1; x++) {
+      var h = 0;
+      for (m = 0; m < 5; m++) {
+        var fx = x + (m === 4 ? 0.5 : (m & 1 ? 0.8 : 0.2)), fy = y + (m === 4 ? 0.5 : (m === 0 || m === 3 ? 0.3 : 0.7)), ins = false;
+        for (a = 0, b = n - 2; a < n; b = a, a += 2) if ((pts[a + 1] > fy) !== (pts[b + 1] > fy) && fx < (pts[b] - pts[a]) * (fy - pts[a + 1]) / (pts[b + 1] - pts[a + 1]) + pts[a]) ins = !ins;
+        if (ins) h++;
+      }
+      if (!h) continue;
+      var o = (y * W + x) * 3, k = al * (h >= 3 ? 1 : h / 4);
+      BUF[o] += (c[0] - BUF[o]) * k; BUF[o + 1] += (c[1] - BUF[o + 1]) * k; BUF[o + 2] += (c[2] - BUF[o + 2]) * k;
+    }
+  }
+  /* The moth seen from above: open is how far the wings are spread, rot where it is heading. */
+  function moth(x, y, rot, open, s, lit) {
+    var c = Math.cos(rot) * s, n = Math.sin(rot) * s, w = 0.30 + 0.70 * open;
+    function P(v, sd) { var o = []; for (var i = 0; i < v.length; i += 2) o.push(x + v[i] * c - v[i + 1] * w * sd * n, y + v[i] * n + v[i + 1] * w * sd * c); return o; }
+    function T(r, g, b) { return [r * lit, g * lit, b * lit]; }
+    for (var sd = -1; sd <= 1; sd += 2) {
+      flat(P([0.2, 0.5, -1.4, 3.6, -2.4, 5.6, -4.6, 4.6, -4.4, 0.8], sd), T(172, 148, 116), 1);
+      flat(P([2.4, 0.5, 3.8, 3.6, 2.4, 8.4, -0.4, 8.0, -1.6, 3.2, -1.0, 0.5], sd), T(236, 220, 194), 1);
+      flat(P([3.2, 5.2, 2.9, 6.4, -0.6, 6.6, -0.8, 5.5], sd), T(138, 110, 84), 0.75);
+    }
+    stroke(x + 3.0 * c, y + 3.0 * n, 0.95 * s, x - 3.6 * c, y - 3.6 * n, 0.6 * s, T(124, 92, 62), 1);
+  }
+  var MOTHP = [[-12, 74], [18, 88], [50, 78], [92, 62], [104, 38], [84, 20], [70, 46], [92, 66], [112, 44], [94, 30], [80, 58], [58, 72], [82, 74], [100, 50], [86, 40], [77, 30]];
+  var MOTHQ = [[77, 30], [92, 22], [106, 42], [88, 62], [70, 60], [94, 48], [116, 26], [98, 6], [60, -14]];
+  var LANE = [0, 0];
+  function path(P, k) {
+    var n = P.length - 1, i = Math.min(n - 1, Math.floor(k * n)), v = k * n - i, a = P[Math.max(0, i - 1)], b = P[i], c = P[i + 1], d = P[Math.min(n, i + 2)];
+    for (var j = 0; j < 2; j++) LANE[j] = 0.5 * (2 * b[j] + (c[j] - a[j]) * v + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * v * v + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * v * v * v);
+  }
+  function drawMoth(t) {
+    if (t < 3 || t > 15.8) return;
+    var x, y, rot, op, fly = t < 9.4 || t > 12.2, k;
+    if (fly) {
+      var F = t < 9.4 ? MOTHP : MOTHQ, v = t < 9.4 ? (t - 3) / 6.4 : (t - 12.2) / 3.6;
+      path(F, Math.min(1, v + 0.012)); x = LANE[0]; y = LANE[1]; path(F, v); rot = Math.atan2(y - LANE[1], x - LANE[0] + 1e-4); x = LANE[0]; y = LANE[1];
+      op = 0.5 + 0.5 * Math.cos(t * TAU * 7.5 + 0.6);
+    } else { x = 77; y = 30; rot = -0.72; op = 0.42 + 0.30 * Math.max(0, Math.sin((t - 9.4) * 9)) * Math.exp(-(t - 9.4) * 1.1) + 0.12 * smooth(11.6, 12.2, t); }
+    var dx = x - LMX, dy = y - LMY, d = Math.sqrt(dx * dx + dy * dy), along2 = dx * LAX + dy * LAY;
+    /* The lamp throws a great soft shadow of it on the wall and the table. */
+    if (fly && along2 > 4) {
+      var ks = 4.6 * smooth(4, 12, along2), sx = LMX + dx * ks, sy = LMY + dy * ks, onT = sy > TABLE_Y - 4, rx = (9 + 9 * op) * (onT ? 1.5 : 1.1), ry = onT ? 6 : 13, dk = 0.62 * smooth(4, 14, along2);
+      for (var yy = Math.max(0, Math.floor(sy - ry * 1.8)); yy < Math.min(H, sy + ry * 1.8); yy++) for (var xx = Math.max(0, Math.floor(sx - rx * 1.8)); xx < Math.min(W, sx + rx * 1.8); xx++) {
+        if (yy < TABLE_Y && !WALLM[yy * W + xx]) continue;
+        var ex = (xx - sx) / rx, ey = (yy - sy) / ry, body = Math.exp(-(ex * ex * 5 + ey * ey * 2.2)), wing = Math.exp(-(Math.pow(Math.abs(ex) - 0.62, 2) * 7 + (ey + 0.1) * (ey + 0.1) * 2.6)), sh = 1 - dk * Math.min(1, body * 0.8 + wing), o = (yy * W + xx) * 3;
+        BUF[o] *= sh; BUF[o + 1] *= sh; BUF[o + 2] *= sh;
+      }
+    }
+    moth(x, y, rot, op, 1.0, 0.42 + 0.95 * Math.exp(-d / 26) + 0.35 * smooth(0.5, 0.95, along2 / (d + 0.1)));
+  }
+  /* The car: two lamps come up the street, swing round, and the light of the window goes over the table and the wall. */
+  function drawCar(t) {
+    var x, y, i, k, a;
+    if (t > 15.6 && t < 21) {
+      a = clamp01((t - 15.6) / 4.7); var tr = smooth(20.0, 21.0, t), cx = 273 - 9 * a * a - 34 * tr * tr, cy = 78.5 + 5.5 * a * a, gap = 0.8 + 3.4 * a * a * (1 - 0.5 * tr), s = 0.45 + 1.3 * a * a, br = smooth(15.6, 16.6, t) * (1 - smooth(20.6, 21.0, t));
+      BUF2.set(BUF);
+      for (k = -1; k <= 1; k += 2) { stroke(cx + k * gap, cy, s, cx + k * gap, cy, s, [255, 246, 226], br); glowAt(cx + k * gap, cy, 3 + 13 * a * a, (0.35 + 0.35 * a) * br, 220, 206, 170); }
+      stroke(cx - gap, cy + 5 + a, 0.6, cx + gap, cy + 5 + a, 0.6, [190, 176, 140], 0.35 * br * a);
+      for (y = 60; y < 104; y++) for (x = 226; x < W; x++) if (x <= WX0 + 3 || x >= 292 || y <= WTR || y >= WY1 - 3 || x === WMID || x === WMID - 1) { i = (y * W + x) * 3; BUF[i] = BUF2[i]; BUF[i + 1] = BUF2[i + 1]; BUF[i + 2] = BUF2[i + 2]; }
+    }
+    var p = (t - 19.8) / 3.8;
+    if (p <= 0 || p >= 1) return;
+    var env = Math.sin(Math.PI * Math.pow(p, 0.85));
+    for (y = 0; y < H; y++) {
+      var wall = y < TABLE_Y, bx = 356 - p * 470 + (wall ? (y - 114) * 0.45 : (y - 114) * -0.55), hw = wall ? 26 : 30 + (y - 114) * 0.34;
+      for (x = Math.max(0, Math.floor(bx - hw - 8)); x < Math.min(W, Math.ceil(bx + hw + 8)); x++) {
+        i = y * W + x; if (wall && !WALLM[i]) continue;
+        var q = x - bx, e = smooth(-hw - 5, -hw + 5, q) * (1 - smooth(hw - 5, hw + 5, q)) * smooth(0.6, 3.4, Math.abs(q));
+        if (wall) e *= smooth(16, 40, y) * smooth(0.6, 3.2, Math.abs(y - 62)) * 0.55; else e *= smooth(0.6, 3.2, Math.abs(y - 146 - q * 0.05)) * (1 - 0.35 * smooth(150, 180, y));
+        if (e <= 0) continue;
+        e *= env; var o = i * 3;
+        BUF[o] = BUF[o] * (1 + 0.85 * e) + 30 * e; BUF[o + 1] = BUF[o + 1] * (1 + 1.1 * e) + 34 * e; BUF[o + 2] = BUF[o + 2] * (1 + 1.5 * e) + 40 * e;
+      }
+    }
+  }
+  var BUF2 = new Float32Array(N * 3);
+  /* The draught: gust is its strength, blown how far it has carried the smoke since the loop began. */
+  function gust(t) { return smooth(27.2, 28.8, t) * (1 - smooth(32.0, 34.6, t)) * (0.86 + 0.14 * Math.sin(t * 3.1)); }
+  function blown(t) { return t < 0 ? blown(t + DURATION) - 1 : smooth(26.6, 34.2, t); }
+  function drawCurtain(t) {
+    var g = gust(t);
+    if (g < 0.004) return;
+    for (var y = 0; y < TABLE_Y; y++) {
+      var v = y / TABLE_Y, b = g * 46 * Math.pow(v, 1.5) * (0.80 + 0.20 * Math.sin(t * 2.6 - v * 5)) * (1 - 0.32 * smooth(0.8, 1, v)), e0 = 292 + 1.5 * Math.sin(y * 0.035 + 0.4), e1 = e0 - b;
+      for (var x = Math.max(0, Math.floor(e1)); x < W; x++) {
+        var s = (x - e1) / (W - e1); if (s < 0) continue;
+        var xs = e0 + s * (W - e0), fold = 0.5 + 0.5 * Math.sin(xs * 0.75 + Math.sin(y * 0.03 + xs) * 0.5 + g * (1.4 * v * Math.sin(t * 2.6 - v * 5)));
+        var L = 0.10 + 0.14 * fold + 0.10 * Math.exp(-(x - e1) / 3), lift = g * v; L *= 0.7 + 0.3 * clamp01(y / 100); L *= 1 + 1.15 * lift * (0.6 + 0.5 * fold);
+        var o = (y * W + x) * 3; BUF[o] = 120 * L + 4; BUF[o + 1] = 80 * L + 5 + 3 * lift; BUF[o + 2] = 66 * L + 8 + 9 * lift;
+      }
+    }
+  }
   var PRINT = { vig: 0.32, grain: 0.06, grainOff: 0.5, dither: 0.62 };
   var BLOOM = { threshold: 175, strength: 0.9, radius: 4, tint: [1, 0.82, 0.62] };
 
@@ -847,9 +952,13 @@ excerpt: "A cigarette left burning in an ashtray at four in the morning, drawn p
     var t = (fr % FRAMES) / FPS;
     setState(t);
     BUF.set(BG);
+    cues(fr % FRAMES);
+    drawCar(t);
     drawLife(t);
+    drawCurtain(t);
     drawCigarette();
     drawSmoke(t);
+    drawMoth(t);
     for (var i = 0, o = 0; i < N; i++, o += 4) {
       px[o] = BUF[i * 3]; px[o + 1] = BUF[i * 3 + 1]; px[o + 2] = BUF[i * 3 + 2];
     }
@@ -911,18 +1020,45 @@ excerpt: "A cigarette left burning in an ashtray at four in the morning, drawn p
       setInterval(function () {
         var n = Math.random() < 0.5 ? 1 : (Math.random() < 0.5 ? 2 : 0);
         for (var k = 0; k < n; k++) crackle(ctx.currentTime + Math.random() * 0.5, 0.008 + Math.random() * 0.02);
-      }, 500),
-      setInterval(function () { car(ctx.currentTime + Math.random() * 8); }, 48000)
+      }, 500)
     ];
-    setTimeout(function () { car(ctx.currentTime + 0.5); }, 9000);
 
-    return { ctx: ctx, out: out, timers: timers };
+    /* Two tools for the event sounds: a breath of filtered noise and a gliding tone. */
+    function hiss(when, dur, f0, f1, q, amp, rise) {
+      var s = ctx.createBufferSource(); s.buffer = wbuf; s.loop = true;
+      var bp = ctx.createBiquadFilter(); bp.type = "bandpass"; bp.Q.value = q;
+      bp.frequency.setValueAtTime(f0, when); bp.frequency.exponentialRampToValueAtTime(f1, when + dur);
+      var g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, when);
+      g.gain.exponentialRampToValueAtTime(amp, when + (rise || 0.006));
+      g.gain.exponentialRampToValueAtTime(0.0001, when + dur);
+      s.connect(bp); bp.connect(g); g.connect(soft);
+      s.start(when, Math.random() * 3); s.stop(when + dur + 0.03);
+    }
+    function note(when, dur, type, f0, f1, amp, rise) {
+      var o = ctx.createOscillator(); o.type = type;
+      o.frequency.setValueAtTime(f0, when); o.frequency.exponentialRampToValueAtTime(f1, when + dur);
+      var g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, when);
+      g.gain.exponentialRampToValueAtTime(amp, when + (rise || 0.008));
+      g.gain.exponentialRampToValueAtTime(0.0001, when + dur);
+      o.connect(g); g.connect(soft);
+      o.start(when); o.stop(when + dur + 0.03);
+    }
+    function flutter(when, dur) { for (var k = 0; k < dur * 15; k++) hiss(when + k / 15, 0.04, 900, 620, 0.9, 0.022 * (0.6 + 0.4 * Math.sin(k * 0.21)), 0.012); }
+    function tink(when) { note(when, 0.09, "triangle", 1480, 1430, 0.035, 0.002); note(when, 0.05, "sine", 520, 380, 0.03, 0.002); }
+    function draught(when, dur) { hiss(when, dur, 260, 420, 1.1, 0.10, dur * 0.35); hiss(when + 0.5, dur - 1, 1200, 800, 0.8, 0.02, dur * 0.3); }
+    function rustle(when) { for (var k = 0; k < 4; k++) hiss(when + k * 0.11 + Math.random() * 0.05, 0.16, 2100, 1300, 0.7, 0.016, 0.05); }
+    function ash(when) { for (var k = 0; k < 9; k++) crackle(when + 0.25 + k * 0.05 + Math.random() * 0.04, 0.03 + Math.random() * 0.02); hiss(when + 0.3, 0.16, 700, 400, 1, 0.03, 0.01); }
+    CUES = [[96, flutter, 6.0], [154, tink], [195, tink], [237, tink], [282, tink], [366, flutter, 3.2], [528, car], [810, draught, 7.0], [846, rustle], [918, rustle], [1008, rustle], [1021, ash]];
+    SND = { ctx: ctx, out: out, timers: timers };
+    return SND;
   }
 
   A.mount({
     prefix: "kul", app: "kultabla-app",
     W: W, H: H, fps: FPS, frames: FRAMES,
-    frame0: 360,
+    frame0: 642,
     film: film, frameColor: "#08070a", gain: 0.5,
     render: render, startAudio: startAudio
   });

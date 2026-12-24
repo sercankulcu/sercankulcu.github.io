@@ -1,12 +1,12 @@
 ---
 layout: without-sidebar
 title: "Turbines in the Fog"
-description: "A highland ridge at sunrise above a sea of fog, made with three.js: a wind turbine turning close by while others rise out of the fog on the far ridges."
+description: "Sunrise on a highland ridge above a sea of fog, made with three.js: a bank of fog climbs over a wind turbine and clears, and sheep walk out of the mist."
 permalink: /art/webgl/turbines-in-the-fog/
 header:
   image: art/webgl/turbines-in-the-fog.webp
 og_image: https://sercankulcu.github.io/images/art/webgl/turbines-in-the-fog.png
-excerpt: "A highland ridge at sunrise above a sea of fog, made with three.js: a white wind turbine turning close by, its blade shadows on the grass, and others rising out of the drifting fog on the far ridges, looping every 48 seconds."
+excerpt: "A highland ridge at sunrise above a sea of fog, made with three.js: a wind turbine at the end of a gravel track, grass and flowers bright with dew, a bank of fog that climbs over the tower and clears again, sheep walking out of the mist and a kestrel hanging in the wind, looping every 48 seconds."
 ---
 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,8..60,300;0,8..60,400;1,8..60,300&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -199,15 +199,15 @@ excerpt: "A highland ridge at sunrise above a sea of fog, made with three.js: a 
     <span class="tfg-where">Yayla · 06:10 · sunrise</span>
   </div>
 
-  <div role="button" class="turbinefog-screen" id="tfg-screen" style="background-image:url(/images/art/webgl/turbines-in-the-fog.webp);background-position:center;background-size:contain;background-repeat:no-repeat" tabindex="0" aria-label="Play or pause the scene: a grassy ridge at sunrise with a white wind turbine turning close by, a sea of fog filling the valleys below and more turbines rising out of the fog on far ridges">
+  <div role="button" class="turbinefog-screen" id="tfg-screen" style="background-image:url(/images/art/webgl/turbines-in-the-fog.webp);background-position:center;background-size:contain;background-repeat:no-repeat" tabindex="0" aria-label="Play or pause the scene: a flowery ridge at sunrise with a gravel track leading to a white wind turbine, a sea of fog rolling in the valleys below, more turbines standing out of it, and a flock of sheep crossing the track">
   </div>
 
   <div class="turbinefog-bar">
     <button class="tfg-key" id="tfg-play" type="button" aria-label="Pause" title="Pause (Space)">
       <svg viewBox="0 0 16 16" aria-hidden="true"><path id="tfg-ico-play" d="M4 2h3v12H4zM9 2h3v12H9z"></path></svg>
     </button>
-    <input type="range" id="tfg-scrub" min="0" max="1439" step="1" value="480" aria-label="Time">
-    <span class="turbinefog-clock" id="tfg-clock">00:12 / 00:48</span>
+    <input type="range" id="tfg-scrub" min="0" max="1439" step="1" value="750" aria-label="Time">
+    <span class="turbinefog-clock" id="tfg-clock">00:25 / 00:48</span>
     <button class="tfg-key" id="tfg-sound" type="button" aria-label="Sound on" title="Sound on (M)">
       <svg viewBox="0 0 16 16" aria-hidden="true"><path id="tfg-ico-sound" d="M3 6h2.5L9 3v10L5.5 10H3zM11.2 5.1l1-1c2.4 2 2.4 5.8 0 7.8l-1-1c1.7-1.5 1.7-4.3 0-5.8z"></path></svg>
     </button>
@@ -225,12 +225,12 @@ excerpt: "A highland ridge at sunrise above a sea of fog, made with three.js: a 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from "three";
-import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { mount } from "/assets/js/gl-player.js";
 
 var TAU = Math.PI * 2, DURATION = 48;
 function frac(v) { return v - Math.floor(v); }
-function hash(i) { return frac(Math.sin(i * 12.9898) * 43758.5453); }
+function hash(i) { return frac(Math.sin(i * 12.9898 + 4.1) * 43758.5453); }
 function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
 function sstep(a, b, v) { var x = clamp((v - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); }
 function h2(a, b) { return frac(Math.sin(a * 127.1 + b * 311.7) * 43758.5453); }
@@ -241,367 +241,704 @@ function vnoise(x, z) {
 }
 function fbm2(x, z) { var t = 0, a = 0.5; for (var k = 0; k < 5; k++) { t += a * vnoise(x, z); x = x * 2.03 + 17.1; z = z * 2.03 - 9.3; a *= 0.5; } return t; }
 
-var renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+var renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: "high-performance" });
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.05;
+renderer.toneMappingExposure = 0.92;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
 var scene = new THREE.Scene();
-var camera = new THREE.PerspectiveCamera(48, 16 / 9, 0.5, 9000);
+var camera = new THREE.PerspectiveCamera(50, 16 / 9, 0.3, 9000);
+/* The sun has just cleared the far ridges, to the right of the turbine: everything is lit from behind. */
+var SUN = new THREE.Vector3(0.315, 0.165, -0.935).normalize();
+var uT = { value: 0 }, uSun = { value: SUN };
 
-/* The sun is just up in the east, to the right of the view and a little behind the turbine. */
-var SUN = new THREE.Vector3(0.55, 0.09, -0.83).normalize();
-var HAZE = new THREE.Color(0.80, 0.70, 0.66);
-scene.fog = new THREE.FogExp2(HAZE, 0.0006);
-
-/* ---------- Sky dome: pale blue overhead, peach and gold towards the sun ---------- */
-var sky = new THREE.Mesh(new THREE.SphereGeometry(6000, 48, 24), new THREE.ShaderMaterial({
-  side: THREE.BackSide, depthWrite: false, fog: false,
-  uniforms: { uSun: { value: SUN } },
-  vertexShader: "varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }",
-  fragmentShader: [
-    "uniform vec3 uSun; varying vec3 vD;",
-    "void main(){",
-    "  vec3 d = normalize(vD); float ep = max(d.y, 0.0);",
-    "  float g = max(dot(normalize(vec3(d.x,0.0,d.z)+1e-5), normalize(vec3(uSun.x,0.0,uSun.z))), 0.0);",
-    "  vec3 zen = vec3(0.16, 0.30, 0.55); vec3 mid = vec3(0.46, 0.58, 0.76); vec3 hor = vec3(0.92, 0.78, 0.68);",
-    "  vec3 c = mix(hor, mid, smoothstep(0.0, 0.25, ep)); c = mix(c, zen, smoothstep(0.2, 0.9, ep));",
-    "  c += vec3(0.55, 0.30, 0.10) * pow(g, 6.0) * exp(-ep * 6.0);",
-    "  float s = max(dot(d, uSun), 0.0);",
-    "  c += vec3(1.0, 0.82, 0.55) * pow(s, 300.0) * 6.0 + vec3(1.0, 0.70, 0.40) * pow(s, 12.0) * 0.5;",
-    "  if (d.y < 0.0) c = mix(c, vec3(0.86, 0.76, 0.72), smoothstep(0.0, -0.08, d.y));",
-    "  gl_FragColor = vec4(c, 1.0);",
-    "}"
-  ].join("\n")
-}));
-scene.add(sky);
-var envScene = new THREE.Scene();
-envScene.add(new THREE.Mesh(new THREE.SphereGeometry(50, 48, 24), sky.material));
-var envGround = new THREE.Mesh(new THREE.CircleGeometry(49, 32), new THREE.MeshBasicMaterial({ color: 0x4a4c3c }));
-envGround.rotation.x = -Math.PI / 2; envGround.position.y = -6; envScene.add(envGround);
-var pmrem = new THREE.PMREMGenerator(renderer);
-scene.environment = pmrem.fromScene(envScene, 0.03, 0.1, 200).texture;
-scene.environmentIntensity = 0.75;
-
-/* ---------- The ridge: a grassy spine running across the view, falling into the fog ---------- */
-function ridgeH(x, z) {
-  var spine = z + 0.05 * x + 18 * Math.sin(x * 0.006);
-  var h = 50 * Math.exp(-(spine * spine) / (2 * 140 * 140)) - 12;
-  h += 14 * (fbm2(x * 0.004 + 3.7, z * 0.004) - 0.5) + 4 * (fbm2(x * 0.018, z * 0.018 + 5.1) - 0.5) + 0.8 * (vnoise(x * 0.09, z * 0.09) - 0.5);
-  return h;
-}
-var NEAR_T = [[0, 0], [-190, 60], [230, -70]];
-function padH(x, z, h) {
-  for (var k = 0; k < NEAR_T.length; k++) {
-    var dx = x - NEAR_T[k][0], dz = z - NEAR_T[k][1], d = Math.sqrt(dx * dx + dz * dz);
-    if (d < 26) { var c = ridgeH(NEAR_T[k][0], NEAR_T[k][1]); h = h + (c - h) * (1 - sstep(14, 26, d)); }
+/* ---------- One tiling noise texture for sky, fog and ground: r smooth, g billowing, b fine, a grain ---------- */
+var noiseTex = (function () {
+  var N = 256, d = new Uint8Array(N * N * 4);
+  function per(x, y, p, s) {
+    var ix = Math.floor(x), iy = Math.floor(y), fx = x - ix, fy = y - iy;
+    fx = fx * fx * fx * (fx * (fx * 6 - 15) + 10); fy = fy * fy * fy * (fy * (fy * 6 - 15) + 10);
+    var x0 = ix % p, y0 = iy % p, x1 = (x0 + 1) % p, y1 = (y0 + 1) % p;
+    return (h2(x0 + s, y0) * (1 - fx) + h2(x1 + s, y0) * fx) * (1 - fy) + (h2(x0 + s, y1) * (1 - fx) + h2(x1 + s, y1) * fx) * fy;
   }
-  return h;
-}
-var ROAD = [[-1000, 150], [-420, 110], [-190, 76], [-60, 24], [0, 14], [110, -22], [230, -56], [520, -120], [1000, -170]];
-function roadZ(x) {
-  for (var k = 0; k < ROAD.length - 1; k++) {
-    if (x <= ROAD[k + 1][0]) { var f = (x - ROAD[k][0]) / (ROAD[k + 1][0] - ROAD[k][0]); f = f * f * (3 - 2 * f); return ROAD[k][1] + (ROAD[k + 1][1] - ROAD[k][1]) * f + 3 * Math.sin(x * 0.02); }
+  for (var y = 0; y < N; y++) for (var x = 0; x < N; x++) {
+    var r = 0, g = 0, b = 0, a = 0.5, p = 4, u = x / N, v = y / N, n;
+    for (var o = 0; o < 5; o++) {
+      r += a * per(u * p, v * p, p, 3); n = per(u * p, v * p, p, 57); g += a * (1 - Math.abs(2 * n - 1));
+      if (o < 4) b += a * per(u * p * 8, v * p * 8, p * 8, 91);
+      a *= 0.5; p *= 2;
+    }
+    var i = (y * N + x) * 4;
+    d[i] = r / 0.97 * 255; d[i + 1] = g / 0.97 * 255; d[i + 2] = b / 0.94 * 255; d[i + 3] = h2(x * 1.7, y * 2.3) * 255;
   }
-  return ROAD[ROAD.length - 1][1];
-}
-function groundH(x, z) { return padH(x, z, ridgeH(x, z)); }
-
-var groundGeo = new THREE.PlaneGeometry(1800, 1200, 360, 240);
-groundGeo.rotateX(-Math.PI / 2);
-var gp = groundGeo.attributes.position, gcol = new Float32Array(gp.count * 3);
-for (var i = 0; i < gp.count; i++) gp.setY(i, groundH(gp.getX(i), gp.getZ(i)));
-groundGeo.computeVertexNormals();
-var gn = groundGeo.attributes.normal;
-for (var i = 0; i < gp.count; i++) {
-  var gx = gp.getX(i), gz = gp.getZ(i), gh = gp.getY(i);
-  var slope = 1 - gn.getY(i), patch = fbm2(gx * 0.012 + 8.2, gz * 0.012), fine = h2(gx * 0.7, gz * 0.7) * 0.05;
-  var dry = sstep(0.40, 0.62, patch) + sstep(30, 38, gh) * 0.3, heath = sstep(0.52, 0.64, fbm2(gx * 0.03 - 4.1, gz * 0.03)) * (1 - dry * 0.6);
-  var r = 0.09 + dry * 0.22 + fine, g = 0.15 + dry * 0.12 + fine, b = 0.04 + dry * 0.04 + fine * 0.5;
-  r += (0.13 - r) * heath * 0.7; g += (0.10 - g) * heath * 0.7; b += (0.07 - b) * heath * 0.7;
-  var rock = sstep(0.10, 0.22, slope) * sstep(0.48, 0.6, fbm2(gx * 0.05, gz * 0.05));
-  r += (0.30 - r) * rock; g += (0.29 - g) * rock; b += (0.26 - b) * rock;
-  var road = 1 - sstep(1.8, 3.4, Math.abs(gz - roadZ(gx)));
-  for (var k = 0; k < NEAR_T.length; k++) {
-    var dx = gx - NEAR_T[k][0], dz = gz - NEAR_T[k][1];
-    road = Math.max(road, 1 - sstep(11, 13, Math.sqrt(dx * dx + dz * dz)));
-  }
-  var wear = 0.85 + 0.3 * h2(gx * 1.3, gz * 1.1);
-  r += (0.28 * wear - r) * road; g += (0.24 * wear - g) * road; b += (0.17 * wear - b) * road;
-  gcol[i * 3] = r; gcol[i * 3 + 1] = g; gcol[i * 3 + 2] = b;
-}
-groundGeo.setAttribute("color", new THREE.BufferAttribute(gcol, 3));
-var grassTex = (function () {
-  var c = document.createElement("canvas"); c.width = c.height = 256;
-  var g = c.getContext("2d"); g.fillStyle = "#d8d8d8"; g.fillRect(0, 0, 256, 256);
-  for (var n = 0; n < 9000; n++) {
-    var x = Math.random() * 256, y = Math.random() * 256, v = 150 + Math.floor(Math.random() * 105), l = 2 + Math.random() * 5, a = Math.random() * 0.8 - 0.4;
-    g.strokeStyle = "rgba(" + v + "," + v + "," + v + ",0.55)"; g.lineWidth = 0.8;
-    g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.sin(a) * l, y - Math.cos(a) * l); g.stroke();
-  }
-  var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
-  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(360, 240); t.anisotropy = 8; return t;
+  var t = new THREE.DataTexture(d, N, N, THREE.RGBAFormat);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter;
+  t.generateMipmaps = true; t.anisotropy = 8; t.needsUpdate = true; return t;
 })();
-var ground = new THREE.Mesh(groundGeo, new THREE.MeshStandardMaterial({ vertexColors: true, map: grassTex, roughness: 0.95, metalness: 0 }));
-ground.receiveShadow = true;
-scene.add(ground);
+var uN = { value: noiseTex };
 
-/* ---------- The fog bank: a stack of thin slices through one drifting density field,
-   so it has a body and a billowing top instead of a flat floor ---------- */
-var FOG_GL = [
-  "uniform vec3 uSun; uniform float uA; uniform float uY; uniform vec2 uDrift; varying vec2 vP; varying float vDist;",
-  "float h2(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }",
-  "float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f);",
-  "  return mix(mix(h2(i), h2(i+vec2(1,0)), f.x), mix(h2(i+vec2(0,1)), h2(i+vec2(1,1)), f.x), f.y); }",
-  "float fbm(vec2 p){ float a = 0.5, s = 0.0; for (int k = 0; k < 4; k++){ s += a * vn(p); p = p * 2.07 + vec2(1.7, 9.2); a *= 0.5; } return s; }",
+/* ---------- Sky: cool overhead, apricot towards the sun, thin high cloud lit from below ---------- */
+var skyMat = new THREE.ShaderMaterial({
+  side: THREE.BackSide, depthWrite: false,
+  uniforms: { uSun: uSun, uN: uN, uT: uT },
+  vertexShader: "varying vec3 vD; void main(){ vD = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }",
+  fragmentShader: [
+  "uniform vec3 uSun; uniform sampler2D uN; uniform float uT; varying vec3 vD;",
   "void main(){",
-  "  vec2 q = vP * 0.0042 + uDrift + vec2(uY * 0.35, -uY * 0.2);",
-  "  q += 0.35 * vec2(sin(q.y * 1.7 + uY * 2.0), cos(q.x * 1.3 - uY));",
-  "  float d = fbm(q) + 0.18 * fbm(vP * 0.0009 - uDrift * 0.3);",
-  "  float thr = mix(0.12, 0.72, uY * uY * 0.4 + uY * 0.6);",
-  "  float a = smoothstep(thr, thr + 0.14, d) * uA;",
-  "  float top = smoothstep(0.0, 0.18, d - thr) * 0.5 + uY;",
-  "  vec3 c = mix(vec3(0.50, 0.53, 0.66), vec3(1.0, 0.90, 0.81), clamp(top, 0.0, 1.0));",
-  "  vec3 toP = normalize(vec3(vP.x, 0.0, vP.y) - vec3(cameraPosition.x, 0.0, cameraPosition.z));",
-  "  float sunward = max(dot(toP, normalize(vec3(uSun.x, 0.0, uSun.z))), 0.0);",
-  "  c += vec3(0.32, 0.17, 0.05) * pow(sunward, 4.0) * (0.3 + uY);",
-  "  float far = smoothstep(1600.0, 4800.0, vDist);",
-  "  c = mix(c, vec3(0.88, 0.78, 0.72), far * 0.75); a *= 1.0 - far * 0.35;",
-  "  a *= smoothstep(4.0, 60.0, vDist);",
-  "  gl_FragColor = vec4(c, a);",
+  "  vec3 d = normalize(vD); float e = max(d.y, 0.0);",
+  "  float s = max(dot(d, uSun), 0.0);",
+  "  vec3 zen = vec3(0.115, 0.215, 0.40), mid = vec3(0.34, 0.46, 0.62), hor = vec3(0.72, 0.47, 0.33);",
+  "  vec3 c = mix(hor, mid, smoothstep(0.0, 0.26, e)); c = mix(c, zen, smoothstep(0.16, 0.75, e));",
+  "  float s2 = s * s, s8 = s2 * s2 * s2 * s2;",
+  "  c += vec3(0.42, 0.13, 0.0) * s2 * s2 * exp(-e * 4.2) + vec3(0.40, 0.20, 0.05) * s8 * s8 * exp(-e * 1.5);",
+  "  if (e > 0.012) {",
+  "    vec2 q = d.xz / (e + 0.10);",
+  "    q += vec2(uT / 48.0 * 0.0, 0.0);",
+  "    float a = texture2D(uN, vec2(q.x * 0.035 + q.y * 0.02, q.y * 0.075) + vec2(0.13 + 0.004 * sin(uT * 0.1309), 0.4)).r;",
+  "    float b = texture2D(uN, vec2(q.x * 0.11 + q.y * 0.07, q.y * 0.21) + 0.17).r;",
+  "    float f = texture2D(uN, vec2(q.x * 0.5 - q.y * 0.1, q.y * 1.3)).b;",
+  "    float cl = smoothstep(0.44, 0.78, a * 0.74 + b * 0.24 + f * 0.05) * smoothstep(0.03, 0.16, e);",
+  "    vec3 lit = mix(vec3(0.72, 0.58, 0.56), vec3(1.5, 0.98, 0.62), s8);",
+  "    c = mix(c, lit, cl * 0.62);",
+  "  }",
+  "  float disc = smoothstep(0.99985, 0.99992, dot(d, uSun));",
+  "  c += vec3(1.0, 0.70, 0.36) * (pow(s, 420.0) * 1.6 + pow(s, 60.0) * 0.38) + vec3(1.0, 0.86, 0.62) * disc * 9.0;",
+  "  if (d.y < 0.0) c = mix(c, vec3(0.62, 0.56, 0.55), smoothstep(0.0, -0.1, d.y));",
+  "  gl_FragColor = vec4(c, 1.0);",
+  "}"
+].join("\n")
+});
+var sky = new THREE.Mesh(new THREE.SphereGeometry(8000, 48, 24), skyMat);
+sky.renderOrder = -10; scene.add(sky);
+var envScene = new THREE.Scene();
+envScene.add(new THREE.Mesh(new THREE.SphereGeometry(50, 48, 24), skyMat));
+var envGround = new THREE.Mesh(new THREE.CircleGeometry(49, 32), new THREE.MeshBasicMaterial({ color: 0x8d8070 }));
+envGround.rotation.x = -Math.PI / 2; envGround.position.y = -8; envScene.add(envGround);
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(envScene, 0.03, 0.1, 200).texture;
+scene.environmentIntensity = 0.55;
+
+/* ---------- The ridge: its crest runs from the camera to the turbine and on to the next one ---------- */
+function crestX(z) { var a = -z; return a < 0 ? 0 : -0.16 * a - 0.0006 * a * a; }
+function trackX(z) { return crestX(z) + 3.4 * Math.sin(-z * 0.036 + 0.75) + 0.6 * sstep(-20, 0, z); }
+var T0 = [-44, -168], T1 = [-172, -412];
+function soft(v, w) { return 0.5 * (Math.sqrt(v * v + w * w) + v); }
+function groundH(x, z) {
+  var a = Math.max(-z, 0), d = x - crestX(z);
+  var h = -0.46 * soft(d - 17, 9) - 0.24 * soft(-d - 34, 16);
+  h -= 5.5 * Math.exp(-(a - 92) * (a - 92) / 1700);
+  h -= 0.34 * soft(a - 232, 24) - 0.40 * soft(a - 330, 24) + 0.40 * soft(a - 470, 30);
+  h += 5 * (fbm2(x * 0.017 + 3.7, z * 0.017) - 0.48) * sstep(8, 60, Math.abs(d) + a * 0.4) + 1.0 * (vnoise(x * 0.11 + 9, z * 0.11) - 0.5) + 0.22 * (vnoise(x * 0.5, z * 0.5) - 0.5);
+  h = h < -10 ? -10 - 90 * (1 - Math.exp((h + 10) / 90)) : h;
+  [T0, T1].forEach(function (p, i) {
+    var q = Math.hypot(x - p[0], z - p[1]);
+    if (q < 26) { var c = i ? -14 : 0.6; h += (c - h) * (1 - sstep(10, 26, q)); }
+  });
+  var rd = Math.abs(x - trackX(z));
+  if (a < 220) h -= 0.10 * (1 - sstep(1.6, 2.6, rd));
+  return h;
+}
+
+/* GLSL shared by the ground and the grass: the long shadows of the tower and the turning blades. */
+var uRot = { value: 0 }, HUB = new THREE.Vector3();
+var SHADE = [
+  "uniform vec3 uSun; uniform vec3 uHub; uniform vec3 uAx; uniform float uRot;",
+  "float turbShade(vec3 p){",
+  "  vec2 sh = normalize(uSun.xz); vec2 r = uHub.xz - p.xz; float al = dot(r, sh);",
+  "  if (al < 0.0) return 1.0;",
+  "  float w = 1.7 + al * 0.004, pr = abs(r.x * sh.y - r.y * sh.x), y = p.y + al * uSun.y / length(uSun.xz);",
+  "  float s = 1.0 - (1.0 - smoothstep(w - 0.9, w + 0.9, pr)) * step(y, uHub.y);",
+  "  float t = dot(uHub - p, uAx) / dot(uSun, uAx); vec3 q = p + uSun * t - uHub;",
+  "  vec3 rt = normalize(cross(vec3(0.0, 1.0, 0.0), uAx)); vec2 uv = vec2(dot(q, rt), q.y);",
+  "  for (int i = 0; i < 3; i++) {",
+  "    float a = uRot + float(i) * 2.094395; vec2 d = vec2(-sin(a), cos(a));",
+  "    float g = dot(uv, d), c = abs(uv.x * d.y - uv.y * d.x);",
+  "    s *= 1.0 - 0.9 * (1.0 - smoothstep(0.6, 2.2, c)) * step(0.0, g) * step(g, 42.0);",
+  "  }",
+  "  return s;",
   "}"
 ].join("\n");
-var FOG_BOTTOM = -14, FOG_TOP = 34, FOG_N = 14, FOGS = [];
-for (var fi = 0; fi < FOG_N; fi++) {
-  var fy = fi / (FOG_N - 1);
-  var fm = new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false, fog: false, side: THREE.DoubleSide,
-    uniforms: { uSun: { value: SUN }, uA: { value: fi === 0 ? 1.0 : 0.5 - 0.34 * fy }, uY: { value: fy }, uDrift: { value: new THREE.Vector2() } },
-    vertexShader: "varying vec2 vP; varying float vDist; void main(){ vec4 w = modelMatrix * vec4(position,1.0); vP = w.xz; vDist = length(w.xyz - cameraPosition); gl_Position = projectionMatrix * viewMatrix * w; }",
-    fragmentShader: FOG_GL
-  });
-  var fmesh = new THREE.Mesh(new THREE.PlaneGeometry(9000, 9000, 1, 1), fm);
-  fmesh.rotation.x = -Math.PI / 2; fmesh.position.y = FOG_BOTTOM + (FOG_TOP - FOG_BOTTOM) * fy;
-  fmesh.renderOrder = 1 + fi;
-  scene.add(fmesh); FOGS.push(fm);
+var uHub = { value: HUB }, uAx = { value: new THREE.Vector3() };
+
+/* The mesh is a fan of rings around the camera, fine underfoot and coarse far away. */
+var SKY_L = 0.62;
+function litMat(par, uni, edits) {
+  var m = new THREE.MeshLambertMaterial(par);
+  m.onBeforeCompile = function (s) {
+    Object.assign(s.uniforms, { uSun: uSun, uHub: uHub, uAx: uAx, uRot: uRot, uT: uT, uN: uN }, uni);
+    edits(s);
+  };
+  return m;
 }
-
-/* loose wisps torn off the bank, drifting with the wind at the height of the towers */
-var wispTex = (function () {
-  var c = document.createElement("canvas"); c.width = 256; c.height = 128;
-  var g = c.getContext("2d");
-  for (var n = 0; n < 60; n++) {
-    var x = 40 + Math.random() * 176, y = 44 + Math.random() * 40, r = 14 + Math.random() * 30;
-    var gr = g.createRadialGradient(x, y, 0, x, y, r);
-    gr.addColorStop(0, "rgba(255,255,255,0.24)"); gr.addColorStop(1, "rgba(255,255,255,0)");
-    g.fillStyle = gr; g.fillRect(0, 0, 256, 128);
+var ground = (function () {
+  var R = 170, A = 190, pos = [], tr = [], idx = [], i, j;
+  for (i = 0; i <= R; i++) for (j = 0; j <= A; j++) {
+    var r = 1.2 * Math.pow(760, i / R), a = (j / A - 0.5) * 2.5, x = Math.sin(a) * r, z = 5 - Math.cos(a) * r;
+    pos.push(x, groundH(x, z), z); tr.push(x - trackX(z), x - crestX(z));
   }
-  var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
-})();
-var WISPS = [];
-for (var wi = 0; wi < 16; wi++) {
-  var wm = new THREE.SpriteMaterial({ map: wispTex, color: 0xfff0e4, transparent: true, depthWrite: false, opacity: 0, fog: true });
-  var ws = new THREE.Sprite(wm);
-  var wsz = 120 + hash(wi * 3.1) * 200;
-  ws.scale.set(wsz, wsz * 0.32, 1);
-  ws.renderOrder = 20;
-  scene.add(ws);
-  WISPS.push({ s: ws, x0: hash(wi * 1.7), y: 30 + hash(wi * 5.3) * 46, z: -60 - hash(wi * 2.9) * 900, k: 1 + (wi % 2), op: 0.5 + hash(wi * 7.1) * 0.4 });
-}
-
-/* ---------- Turbines: tapered tower, rounded nacelle, spinner, three twisted blades ---------- */
-var WHITE = new THREE.MeshPhysicalMaterial({ color: 0xe4e5e8, roughness: 0.38, metalness: 0, clearcoat: 0.4, clearcoatRoughness: 0.35 });
-var WHITE_D = new THREE.MeshPhysicalMaterial({ color: 0xd9dadd, roughness: 0.45, metalness: 0, clearcoat: 0.3, clearcoatRoughness: 0.4 });
-var CONCRETE = new THREE.MeshStandardMaterial({ color: 0x8e8a82, roughness: 0.95 });
-var STEEL = new THREE.MeshStandardMaterial({ color: 0x4c5258, roughness: 0.5, metalness: 0.6 });
-var REDM = new THREE.MeshBasicMaterial({ color: 0xff2a1e, fog: false });
-
-function bladeGeometry(L) {
-  var S = 24, P = 8, pos = [], idx = [];
-  for (var s = 0; s <= S; s++) {
-    var u = s / S, r = u * L;
-    var chord = u < 0.18 ? 1.2 + (3.4 - 1.2) * sstep(0.0, 0.18, u) : 3.4 * (1 - u) + 0.5 * u;
-    var thick = u < 0.18 ? 1.2 - u * 3 : chord * 0.16;
-    if (u < 0.06) { chord = 1.2; thick = 1.2; }
-    var twist = (16 * (1 - u) * (1 - u)) * Math.PI / 180;
-    for (var p = 0; p < P; p++) {
-      var a = p / P * TAU;
-      var cx = Math.cos(a) * chord * 0.5, cy = Math.sin(a) * thick * 0.5 * (Math.cos(a) > 0 ? 0.7 : 1.0);
-      cx -= chord * 0.18;
-      var x = cx * Math.cos(twist) - cy * Math.sin(twist), z = cx * Math.sin(twist) + cy * Math.cos(twist);
-      pos.push(x, r, z);
-    }
-  }
-  for (var s2 = 0; s2 < S; s2++) for (var p2 = 0; p2 < P; p2++) {
-    var a0 = s2 * P + p2, b0 = s2 * P + (p2 + 1) % P, c0 = (s2 + 1) * P + p2, d0 = (s2 + 1) * P + (p2 + 1) % P;
-    idx.push(a0, c0, b0, b0, c0, d0);
-  }
-  var tip = pos.length / 3; pos.push(0, L + 0.2, 0);
-  for (var p3 = 0; p3 < P; p3++) idx.push(S * P + p3, tip, S * P + (p3 + 1) % P);
+  for (i = 0; i < R; i++) for (j = 0; j < A; j++) { var p = i * (A + 1) + j; idx.push(p, p + 1, p + A + 1, p + 1, p + A + 2, p + A + 1); }
   var g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute("aTr", new THREE.Float32BufferAttribute(tr, 2));
   g.setIndex(idx); g.computeVertexNormals();
+  var m = litMat({ color: 0xffffff }, {}, function (s) {
+    s.vertexShader = s.vertexShader.replace("#include \x3ccommon>", "#include \x3ccommon>\nattribute vec2 aTr; varying vec2 vTr; varying vec3 vW;")
+      .replace("#include \x3cbegin_vertex>", "#include \x3cbegin_vertex>\nvTr = aTr; vW = position;");
+    s.fragmentShader = s.fragmentShader.replace("#include \x3ccommon>", "#include \x3ccommon>\nvarying vec2 vTr; varying vec3 vW; uniform sampler2D uN;\n" + SHADE)
+      .replace("#include \x3cmap_fragment>", [
+  "float dist = length(vW - cameraPosition), nearK = 1.0 - smoothstep(30.0, 140.0, dist);",
+  "vec4 n1 = texture2D(uN, vW.xz / 41.0), n2 = texture2D(uN, vW.xz / 7.3 + 0.3), n3 = texture2D(uN, vW.xz / 1.9), n4 = texture2D(uN, vW.zx / 0.55 + 0.6);",
+  "vec3 grassC = mix(vec3(0.036, 0.052, 0.015), vec3(0.082, 0.090, 0.028), smoothstep(0.35, 0.65, n1.r));",
+  "grassC = mix(grassC, vec3(0.13, 0.115, 0.050), smoothstep(0.52, 0.74, n2.r * 0.6 + n1.g * 0.4) * 0.6);",
+  "grassC *= 0.62 + 0.8 * n3.b * mix(1.0, 0.8, nearK);",
+  "float w = abs(vTr.x) + (n3.r - 0.5) * 0.7 + (n2.r - 0.5) * 0.5;",
+  "float pad = length(vW.xz - uHub.xz);",
+  "float road = 1.0 - smoothstep(1.55, 2.05, w); road *= mix(1.0, smoothstep(0.18, 0.52, w), 0.85 * smoothstep(0.32, 0.55, n2.b + 0.05));",
+  "road = max(road, 1.0 - smoothstep(10.0, 12.5, pad + (n2.r - 0.5) * 5.0));",
+  "vec3 grav = mix(vec3(0.255, 0.220, 0.180), vec3(0.46, 0.415, 0.355), n4.b * 0.5 + n3.b * 0.6);",
+  "grav *= 0.72 + 0.42 * smoothstep(0.32, 0.62, n4.r); grav = mix(grav, vec3(0.115, 0.092, 0.070), smoothstep(0.54, 0.70, n2.g) * 0.55);",
+  "diffuseColor.rgb = mix(grassC, grav, road);"
+].join("\n"))
+      .replace("#include \x3cnormal_fragment_begin>", [
+  "#include \x3cnormal_fragment_begin>",
+  "vec3 bmp = vec3(n4.b - 0.5, 0.0, n4.r - 0.5) * (0.9 * road + 0.5) + vec3(n3.b - 0.5, 0.0, n3.r - 0.5) * 0.9;",
+  "normal = normalize(normal + (viewMatrix * vec4(bmp * nearK * 1.1, 0.0)).xyz);"
+].join("\n"))
+      .replace("#include \x3clights_fragment_end>", [
+  "#include \x3clights_fragment_end>",
+  "float ts = turbShade(vW), fw = max(dot(normalize(vW - cameraPosition), uSun), 0.0);",
+  "reflectedLight.directDiffuse *= ts * mix(2.2 + 3.0 * fw * fw * fw, 1.5, road);"
+].join("\n"));
+  });
+  var mesh = new THREE.Mesh(g, m); mesh.receiveShadow = true; scene.add(mesh); return mesh;
+})();
+
+/* ---------- Grass, seed heads and flowers: instanced, bent by one wind that runs over the slope ---------- */
+var WIND = [
+  "uniform float uT; attribute vec4 aP; attribute vec4 aS; attribute vec3 aC; attribute float aK;",
+  "varying float vTip; varying vec3 vW; varying vec3 vC;",
+  "vec3 windy(vec3 p, float k){",
+  "  float W = uT * 0.1308997;",
+  "  float g = 0.5 + 0.5 * sin(aP.x * 0.21 + aP.z * 0.13 - W * 13.0 + 1.4 * sin(aP.z * 0.07 + W * 3.0));",
+  "  float r = sin(aP.x * 0.9 + aP.z * 1.3 - W * 37.0 + aS.w * 2.0), f = sin(W * 101.0 + aS.w * 40.0);",
+  "  float b = (0.10 + 0.34 * g * g + 0.07 * r + 0.025 * f) * k * k;",
+  "  return p + vec3(b, -0.45 * b * b, b * 0.28) * aS.x;",
+  "}"
+].join("\n");
+function plantMat(k) {
+  return litMat({ color: 0xffffff, side: THREE.DoubleSide }, {}, function (s) {
+    s.vertexShader = s.vertexShader.replace("#include \x3ccommon>", "#include \x3ccommon>\nvarying float vSh;\n" + SHADE + "\n" + WIND)
+      .replace("#include \x3cbeginnormal_vertex>", "float ca = cos(aP.w), sa = sin(aP.w);\nvec3 objectNormal = normalize(vec3(0.22 + 0.45 * ca, 0.75, -0.62 - 0.45 * sa));")
+      .replace("#include \x3cbegin_vertex>", [
+  "vec3 lp = vec3(position.x * aS.y, position.y * aS.x, position.z * aS.y);",
+  "lp.z += aS.z * position.y * position.y * aS.x;",
+  "lp = vec3(lp.x * ca + lp.z * sa, lp.y, lp.z * ca - lp.x * sa);",
+  "vec3 transformed = windy(lp + aP.xyz, position.y);",
+  "vTip = position.y; vW = transformed; vC = mix(aC, color, aK); vSh = turbShade(aP.xyz);"
+].join("\n"));
+    s.fragmentShader = s.fragmentShader.replace("#include \x3ccommon>", "#include \x3ccommon>\nuniform vec3 uSun; varying float vSh; varying float vTip; varying vec3 vW; varying vec3 vC;")
+      .replace("#include \x3ccolor_fragment>", "diffuseColor.rgb = vC * mix(0.30, 1.12, vTip);")
+      .replace("float faceDirection = gl_FrontFacing ? 1.0 : - 1.0;", "float faceDirection = 1.0;")
+      .replace("#include \x3cnormal_fragment_begin>", "vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;")
+      .replace("#include \x3clights_fragment_end>", [
+  "#include \x3clights_fragment_end>",
+  "float fw = max(dot(normalize(vW - cameraPosition), uSun), 0.0); fw *= fw; fw *= fw;",
+  "reflectedLight.directDiffuse *= vSh * vTip * vec3(1.05, 1.0, 0.62) * (0.9 + " + k + " * fw);"
+].join("\n"));
+    s.vertexShader = s.vertexShader.replace("#include \x3ccolor_pars_vertex>", "attribute vec3 color;").replace("#include \x3ccolor_vertex>", "");
+  });
+}
+function field(geo, list, mat) {
+  var g = new THREE.InstancedBufferGeometry(); g.index = geo.index;
+  g.setAttribute("position", geo.attributes.position); g.setAttribute("normal", geo.attributes.normal || geo.attributes.position);
+  var n = geo.attributes.position.count;
+  g.setAttribute("color", geo.attributes.color || new THREE.Float32BufferAttribute(new Float32Array(n * 3), 3));
+  g.setAttribute("aK", geo.attributes.aK || new THREE.Float32BufferAttribute(new Float32Array(n), 1));
+  var P = new Float32Array(list.length * 4), S = new Float32Array(list.length * 4), C = new Float32Array(list.length * 3);
+  list.forEach(function (o, i) { P.set(o.slice(0, 4), i * 4); S.set(o.slice(4, 8), i * 4); C.set(o.slice(8, 11), i * 3); });
+  g.setAttribute("aP", new THREE.InstancedBufferAttribute(P, 4)); g.setAttribute("aS", new THREE.InstancedBufferAttribute(S, 4)); g.setAttribute("aC", new THREE.InstancedBufferAttribute(C, 3));
+  g.instanceCount = list.length;
+  var m = new THREE.Mesh(g, mat); m.frustumCulled = false; m.receiveShadow = true; scene.add(m); return m;
+}
+function blades(n, seg, spread) {
+  var pos = [], idx = [];
+  for (var b = 0; b < n; b++) {
+    var a = b / n * TAU + hash(b * 3.3), ox = n > 1 ? Math.cos(a * 2.3) * spread * hash(b + 0.5) : 0, oz = n > 1 ? Math.sin(a * 2.3) * spread * hash(b + 0.5) : 0;
+    var h = n > 1 ? 0.55 + 0.45 * hash(b * 7.7) : 1, ln = n > 1 ? 0.6 * (hash(b * 5.1) - 0.3) : 0, c = Math.cos(a), s = Math.sin(a), o = pos.length / 3;
+    for (var i = 0; i < seg; i++) {
+      var v = i / seg, w = 0.5 * (1 - v * v * 0.75);
+      pos.push(ox - w * c, v * h, oz - w * s + ln * v * v, ox + w * c, v * h, oz + w * s + ln * v * v);
+      if (i) idx.push(o + i * 2 - 2, o + i * 2 - 1, o + i * 2, o + i * 2 - 1, o + i * 2 + 1, o + i * 2);
+    }
+    pos.push(ox, h, oz + ln); idx.push(o + seg * 2 - 2, o + seg * 2 - 1, o + seg * 2);
+  }
+  var g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); return g;
+}
+/* seats: scattered in the camera's view, denser close by */
+function spot(i, r0, r1, pw) {
+  var r = r0 * Math.pow(r1 / r0, Math.pow(hash(i * 1.37 + 0.2), pw)), a = (hash(i * 2.71 + 9.3) - 0.5) * 1.56;
+  return [Math.sin(a) * r, 2 - Math.cos(a) * r, r];
+}
+function bare(x, z, s) {
+  var w = Math.abs(x - trackX(z)) + (vnoise(x * 1.3, z * 1.3) - 0.5) * 0.7, p = Math.hypot(x - T0[0], z - T0[1]);
+  if (p < 11.5) return true;
+  return w < 1.75 && (w > 0.34 || s > 0.75);
+}
+var grassMat = plantMat("4.2");
+(function () {
+  var L = [], i, p, c, h, x, z, dry;
+  for (i = 0; L.length < 38000; i++) {
+    p = spot(i, 2.2, 22, 0.62); x = p[0]; z = p[1];
+    if (bare(x, z, hash(i * 0.77))) continue;
+    c = sstep(0.42, 0.72, fbm2(x * 0.42 + 5, z * 0.42)); dry = sstep(0.45, 0.7, fbm2(x * 0.2 + 31, z * 0.2)) * 0.7 + hash(i * 3.9) * 0.35;
+    if (hash(i * 6.1) > 0.45 + 0.55 * c) continue;
+    h = (0.11 + 0.13 * hash(i * 4.7) + 0.24 * c * hash(i * 8.3)) * (0.55 + 0.45 * sstep(1.8, 3.2, Math.abs(x - trackX(z))));
+    L.push([x, groundH(x, z) - 0.015, z, hash(i * 9.1) * TAU, h, 0.0065 + 0.0055 * hash(i * 5.9) + p[2] * 0.0004, 0.15 + 0.7 * hash(i * 2.2), hash(i * 1.9), 0.075 + 0.17 * dry, 0.115 + 0.10 * dry, 0.026 + 0.05 * dry]);
+  }
+  field(blades(1, 3), L.map(flat), grassMat);
+  L = [];
+  for (i = 0; L.length < 15000; i++) {
+    p = spot(i + 90000, 13, 190, 0.7); x = p[0]; z = p[1];
+    if (bare(x, z, 0) || groundH(x, z) < -40) continue;
+    c = sstep(0.40, 0.70, fbm2(x * 0.16 + 5, z * 0.16)); dry = sstep(0.42, 0.7, fbm2(x * 0.05 + 31, z * 0.05)) * 0.8 + hash(i * 3.9) * 0.3;
+    if (hash(i * 6.1) > 0.35 + 0.65 * c) continue;
+    h = (0.16 + 0.12 * hash(i * 4.7) + 0.26 * c * hash(i * 8.3)) * (1 + p[2] / 130);
+    L.push([x, groundH(x, z) - 0.03, z, hash(i * 9.1) * TAU, h, (0.30 + 0.012 * p[2]) * (0.7 + 0.6 * hash(i * 5.9)), 0.2 * hash(i * 2.2), hash(i * 1.9), 0.070 + 0.16 * dry, 0.105 + 0.095 * dry, 0.026 + 0.045 * dry]);
+  }
+  field((function () { var g = blades(9, 1, 0.75), q = g.attributes.position; for (var k = 0; k < q.count; k++) if (k % 3 !== 2) { var f = Math.floor(k / 3) * 3 + 2; q.setX(k, q.getX(f) + (q.getX(k) - q.getX(f)) * 0.075); q.setZ(k, q.getZ(f) * 0.6 + (q.getZ(k) - q.getZ(f) * 0.6) * 0.075); } return g; })(), L.map(flat), grassMat);
+  function flat(o) { return o; }
+})();
+/* seed heads on thin stalks */
+function paint(g, r, gg, b, k) {
+  var n = g.attributes.position.count, c = new Float32Array(n * 3), a = new Float32Array(n);
+  for (var i = 0; i < n; i++) { c[i * 3] = r; c[i * 3 + 1] = gg; c[i * 3 + 2] = b; a[i] = k; }
+  g.setAttribute("color", new THREE.BufferAttribute(c, 3)); g.setAttribute("aK", new THREE.BufferAttribute(a, 1)); g.deleteAttribute("uv"); g.deleteAttribute("normal");
+  return g.index ? g.toNonIndexed() : g;
+}
+(function () {
+  function stalk(w, top) { var g = new THREE.PlaneGeometry(w, top, 1, 5); g.translate(0, top / 2, 0); return paint(g, 0.10, 0.13, 0.04, 1); }
+  var parts = [stalk(0.05, 0.84)], k, j;
+  for (k = 0; k < 14; k++) { var e = new THREE.SphereGeometry(1, 4, 2); e.scale(0.085, 0.024, 0.085); e.rotateZ(0.5 * (k % 2 ? 1 : -1)); e.translate(0.10 * Math.cos(k * 2.4) * (1 - k / 22), 0.80 + k * 0.0125, 0.10 * Math.sin(k * 2.4) * (1 - k / 22)); parts.push(paint(e, 0.34, 0.24, 0.12, 1)); }
+  var L = [], i, p;
+  for (i = 0; L.length < 520; i++) {
+    p = spot(i + 4000, 2.0, 26, 0.75); if (bare(p[0], p[1], 0) || fbm2(p[0] * 0.3 + 12, p[1] * 0.3) < 0.47) continue;
+    L.push([p[0], groundH(p[0], p[1]) - 0.02, p[1], hash(i * 9.1) * TAU, 0.38 + 0.34 * hash(i * 4.7), 0.055 + p[2] * 0.002, 0.12 * hash(i * 2.2), hash(i * 1.9), 0.3, 0.2, 0.1]);
+  }
+  field(mergeGeometries(parts), L, plantMat("7.0"));
+  /* daisies, buttercups and thyme-purple cups */
+  [[0.80, 0.78, 0.74, 0.62, 0.36, 0.03, 420, 10, 0.040], [0.78, 0.50, 0.02, 0.55, 0.30, 0.02, 420, 6, 0.030], [0.36, 0.12, 0.44, 0.30, 0.10, 0.30, 300, 7, 0.028]].forEach(function (f, fi) {
+    var ps = [stalk(0.09, 0.93)], n = f[7];
+    for (k = 0; k < n; k++) {
+      var g = new THREE.PlaneGeometry(0.42, 1, 1, 2), q = g.attributes.position;
+      for (j = 0; j < q.count; j++) { var v = q.getY(j) + 0.5; q.setXYZ(j, q.getX(j) * (0.45 + v * 0.8) * 10 / n, 0.93 + v * v * (fi ? 0.16 : 0.05), 0.12 + v * 0.88); }
+      g.rotateY(k / n * TAU); ps.push(paint(g, f[0], f[1], f[2], 1));
+    }
+    var ce = new THREE.SphereGeometry(0.28, 7, 4); ce.scale(1, 0.12, 1); ce.translate(0, 0.94, 0); ps.push(paint(ce, f[3], f[4], f[5], 1));
+    var M = [];
+    for (i = 0; M.length < f[6]; i++) {
+      p = spot(i + 7000 * (fi + 2), 2.4, 40, 0.8); if (bare(p[0], p[1], 0) || fbm2(p[0] * 0.22 + 40 * fi, p[1] * 0.22) < 0.53) continue;
+      M.push([p[0], groundH(p[0], p[1]) - 0.01, p[1], hash(i * 9.1) * TAU, 0.13 + 0.15 * hash(i * 4.7), f[8] * (0.6 + 0.4 * hash(i * 3.1)) * (1 + p[2] * 0.02), 0.25 * hash(i * 2.2), hash(i * 1.9), 0, 0, 0]);
+    }
+    field(mergeGeometries(ps), M, plantMat("1.6"));
+  });
+})();
+/* dew: drops that flash as the wind turns them */
+var dew = (function () {
+  var N = 1500, P = new Float32Array(N * 4), S = new Float32Array(N * 4), i, p, n = 0;
+  for (i = 0; n < N; i++) {
+    p = spot(i + 300, 2.2, 30, 0.85); if (bare(p[0], p[1], 0)) continue;
+    P.set([p[0], groundH(p[0], p[1]) + 0.05 + 0.2 * hash(i * 4.4), p[1], hash(i * 6.6)], n * 4); S.set([0.25, 0, 0, hash(i * 1.9)], n * 4); n++;
+  }
+  var g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(N * 3), 3));
+  g.setAttribute("aP", new THREE.BufferAttribute(P, 4)); g.setAttribute("aS", new THREE.BufferAttribute(S, 4));
+  var m = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uT: uT, uPx: { value: 1 } },
+    vertexShader: WIND.replace("attribute vec3 aC; attribute float aK;", "").replace("varying float vTip; varying vec3 vW; varying vec3 vC;", "") + [
+  "uniform float uPx; varying float vA; varying float vH;",
+  "void main(){",
+  "  vec3 p = windy(aP.xyz, 0.9); vec4 mv = viewMatrix * vec4(p, 1.0); gl_Position = projectionMatrix * mv;",
+  "  float W = uT * 0.1308997, k = 0.5 + 0.5 * sin(W * floor(5.0 + aP.w * 17.0) + aS.w * 60.0); k *= k; k *= k; k *= k;",
+  "  vA = (0.05 + 1.6 * k) * smoothstep(34.0, 8.0, -mv.z); vH = aP.w;",
+  "  gl_PointSize = uPx * (1.6 + 2.6 * k);",
+  "}"
+].join("\n"),
+    fragmentShader: [
+  "varying float vA; varying float vH;",
+  "void main(){ vec2 q = gl_PointCoord - 0.5; float r = dot(q, q) * 4.0; float a = exp(-r * 5.0) * vA;",
+  "  gl_FragColor = vec4(mix(vec3(1.0, 0.80, 0.52), vec3(0.85, 0.95, 1.0), vH * vH) * a * 2.2, 1.0); }"
+].join("\n")
+  });
+  var o = new THREE.Points(g, m); o.frustumCulled = false; scene.add(o); return m;
+})();
+
+/* ---------- Turbines ---------- */
+var weather = (function () {
+  /* rain streaks and faint grime on the white paint */
+  var c = document.createElement("canvas"); c.width = 512; c.height = 512; var g = c.getContext("2d"), i;
+  g.fillStyle = "#f1f1ee"; g.fillRect(0, 0, 512, 512);
+  for (i = 0; i < 260; i++) { var x = hash(i * 1.1) * 512, y = hash(i * 2.3) * 512, l = 30 + hash(i * 3.7) * 240, gr = g.createLinearGradient(0, y, 0, y + l), a = 0.02 + 0.07 * hash(i * 5.3); gr.addColorStop(0, "rgba(96,90,78," + a + ")"); gr.addColorStop(1, "rgba(96,90,78,0)"); g.fillStyle = gr; g.fillRect(x, y, 1 + hash(i * 7.9) * 5, l); }
+  var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t;
+})();
+var WHITE = new THREE.MeshStandardMaterial({ color: 0xe9e9e6, map: weather, roughness: 0.42 });
+var BLADEM = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.36, side: THREE.DoubleSide });
+var PALE = new THREE.MeshStandardMaterial({ color: 0xd6d8d8, roughness: 0.5 });
+var CONCRETE = new THREE.MeshStandardMaterial({ color: 0x9a948a, roughness: 0.95 });
+var STEEL = new THREE.MeshStandardMaterial({ color: 0x565c60, roughness: 0.45, metalness: 0.7 });
+var DARK = new THREE.MeshStandardMaterial({ color: 0x1e2224, roughness: 0.7 });
+var HUBY = 78, BL = 42;
+var TOWER = (function () {
+  var p = [[2.55, 0], [2.55, 0.25], [2.35, 0.3]], s, y;
+  for (s = 0; s < 4; s++) for (var k = 0; k <= 6; k++) {
+    y = 0.3 + (s + k / 6) * 18.8; var r = 2.35 - 0.95 * Math.pow(y / 76, 1.15);
+    if (k === 0 && s) { p.push([r + 0.0, y - 0.16], [r + 0.11, y - 0.14], [r + 0.11, y + 0.14], [r, y + 0.16]); } else p.push([r, k === 6 ? y - 0.17 : y]);
+  }
+  var g = new THREE.LatheGeometry(p.map(function (q) { return new THREE.Vector2(q[0], q[1]); }), 32), uv = g.attributes.uv, po = g.attributes.position;
+  for (s = 0; s < uv.count; s++) uv.setXY(s, uv.getX(s) * 2, po.getY(s) / 19);
+  return g;
+})();
+var BLADE = (function () {
+  /* round root, widest a fifth of the way out, twisted, thin at the tip and bent a little forward */
+  var N = 26, P = 12, pos = [], col = [], idx = [], s, p;
+  for (s = 0; s <= N; s++) {
+    var u = Math.pow(s / N, 1.1), r = u * BL, k = sstep(0.03, 0.17, u);
+    var ch = 1.55 + (3.25 - 1.55) * k - (3.25 - 0.95) * Math.pow(clamp((u - 0.17) / 0.83, 0, 1), 0.86); if (u > 0.95) ch *= Math.sqrt(Math.max(0.02, 1 - (u - 0.95) * (u - 0.95) / 0.0026));
+    var th = 1.55 * (1 - k) + ch * (0.30 - 0.17 * u) * k, tw = (17 * (1 - u) * (1 - u) + 2) * Math.PI / 180, bend = 2.6 * u * u * u;
+    for (p = 0; p < P; p++) {
+      var a = p / P * TAU, c = Math.cos(a), sn = Math.sin(a), sharp = c < 0 ? 1 - 0.85 * k * c * c : 1;
+      var x = c * ch * 0.5 - ch * 0.2 * k, z = sn * th * 0.5 * sharp;
+      pos.push(x * Math.cos(tw) - z * Math.sin(tw), r, x * Math.sin(tw) + z * Math.cos(tw) + bend);
+      var red = (u > 0.80 && u < 0.875) || u > 0.945; if (red) col.push(0.56, 0.045, 0.03); else col.push(0.80, 0.80, 0.78);
+    }
+  }
+  for (s = 0; s < N; s++) for (p = 0; p < P; p++) { var o = s * P + p, q = s * P + (p + 1) % P; idx.push(o, o + P, q, q, o + P, q + P); }
+  var g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals(); return g;
+})();
+function loftZ(rows, n, pw) {
+  /* rows: z, centre y, half width, half height; superellipse sections */
+  var pos = [], uv = [], idx = [], i, j;
+  rows.forEach(function (r) { for (j = 0; j <= n; j++) { var a = j / n * TAU, c = Math.cos(a), s = Math.sin(a); pos.push(Math.sign(c) * Math.pow(Math.abs(c), pw) * r[2], r[1] + Math.sign(s) * Math.pow(Math.abs(s), pw) * r[3], r[0]); uv.push(r[0] / 8, j / n); } });
+  for (i = 0; i < rows.length - 1; i++) for (j = 0; j < n; j++) { var p = i * (n + 1) + j; idx.push(p, p + 1, p + n + 1, p + 1, p + n + 2, p + n + 1); }
+  var g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); return g;
+}
+var NACELLE = loftZ([[-8.6, 0.35, 0.05, 0.05], [-8.6, 0.35, 1.3, 1.25], [-8.2, 0.3, 1.62, 1.6], [-5, 0.1, 1.95, 1.95], [0, 0, 2.05, 2.05], [2.4, 0, 1.95, 1.95], [3.1, 0, 1.6, 1.6], [3.1, 0, 0.05, 0.05]].reverse(), 28, 0.45);
+var SPINNER = new THREE.LatheGeometry([[0, 3.0], [0.5, 2.86], [1.05, 2.4], [1.5, 1.6], [1.72, 0.5], [1.7, -0.5], [1.5, -0.55], [0, -0.55]].map(function (q) { return new THREE.Vector2(q[0], q[1]); }).reverse(), 28);
+SPINNER.rotateX(Math.PI / 2);
+var glowTex = (function () {
+  var c = document.createElement("canvas"); c.width = c.height = 64; var g = c.getContext("2d"), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(0.2, "rgba(255,255,255,0.4)"); gr.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+  return new THREE.CanvasTexture(c);
+})();
+var TURBINES = [];
+function box(w, h, d, m, x, y, z, par) { var o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; par.add(o); return o; }
+function turbine(x, y, z, yaw, rev, ph, full, sc) {
+  var g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = yaw; g.scale.setScalar(sc || 1); scene.add(g);
+  g.add(new THREE.Mesh(TOWER, WHITE));
+  var nac = new THREE.Mesh(NACELLE, WHITE); nac.position.y = HUBY; g.add(nac);
+  var rotor = new THREE.Group(); rotor.position.set(0, HUBY, 4.0); g.add(rotor); rotor.add(new THREE.Mesh(SPINNER, WHITE));
+  for (var b = 0; b < 3; b++) { var bl = new THREE.Mesh(BLADE, BLADEM); bl.rotation.z = b * TAU / 3; rotor.add(bl); }
+  var lamp = null;
+  if (full) {
+    var neck = new THREE.Mesh(new THREE.CylinderGeometry(1.55, 1.42, 1.0, 32), PALE); neck.position.y = HUBY - 2.1; g.add(neck);
+    var fan = new THREE.Mesh(new THREE.BoxGeometry(2.7, 0.9, 2.2), PALE); fan.position.set(0, HUBY + 2.35, -5.6); g.add(fan);
+    var gr = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.6, 0.08), DARK); gr.position.set(0, HUBY + 2.38, -4.46); g.add(gr);
+    [-0.9, 0.9].forEach(function (dx) { var m = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1.7, 6), STEEL); m.position.set(dx, HUBY + 3.1, -7.6); g.add(m); });
+    var foot = new THREE.Mesh(new THREE.CylinderGeometry(4.4, 4.9, 0.7, 40), CONCRETE); foot.position.y = -0.05; foot.receiveShadow = true; g.add(foot);
+    /* door, landing and steps on the side the track reaches */
+    var D = new THREE.Group(); D.rotation.y = 0.55; g.add(D);
+    box(1.35, 2.5, 0.30, STEEL, 0, 2.55, 2.24, D); box(1.0, 2.15, 0.1, DARK, 0, 2.5, 2.42, D); box(1.7, 0.12, 1.5, STEEL, 0, 1.25, 3.1, D);
+    for (var s = 0; s < 5; s++) box(1.4, 0.07, 0.34, STEEL, 0, 1.03 - s * 0.22, 4.0 + s * 0.32, D);
+    [-0.82, 0.82].forEach(function (dx) { box(0.06, 1.1, 0.06, STEEL, dx, 1.8, 3.8, D); box(0.06, 1.1, 0.06, STEEL, dx, 0.75, 5.2, D); box(0.06, 0.06, 1.5, STEEL, dx, 2.35, 3.1, D); var r = box(0.06, 0.06, 1.8, STEEL, dx, 1.8, 4.5, D); r.rotation.x = 0.63; });
+    lamp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: new THREE.Color(5, 0.5, 0.35), blending: THREE.AdditiveBlending, depthWrite: false })); lamp.position.set(0, HUBY + 3.1, -3.4); lamp.scale.setScalar(2.4); g.add(lamp);
+  }
+  TURBINES.push({ rotor: rotor, rev: rev, ph: ph, lamp: lamp });
   return g;
 }
-var BLADE = bladeGeometry(48);
-var TOWER = new THREE.CylinderGeometry(1.7, 2.9, 90, 40, 1, true);
-TOWER.translate(0, 45, 0);
-var NACELLE = new RoundedBoxGeometry(4.2, 4.0, 12, 3, 1.0);
-var SPINNER = new THREE.SphereGeometry(1.9, 24, 16); SPINNER.scale(1, 1, 1.5);
-var LAMP = new THREE.SphereGeometry(0.35, 12, 8);
-var FOOT = new THREE.CylinderGeometry(5.5, 6.2, 2.4, 40);
-var DOOR = new THREE.BoxGeometry(1.1, 2.2, 0.3);
-var STAIR = new THREE.BoxGeometry(1.8, 0.15, 1.6);
-var KIOSK = new RoundedBoxGeometry(3.2, 2.6, 2.4, 2, 0.15);
-var FLANGE = new THREE.CylinderGeometry(2.05, 2.05, 0.35, 40, 1, true);
-
-var glowTex = (function () {
-  var c = document.createElement("canvas"); c.width = c.height = 128;
-  var g = c.getContext("2d"), gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
-  gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(0.15, "rgba(255,255,255,0.5)"); gr.addColorStop(0.45, "rgba(255,255,255,0.1)"); gr.addColorStop(1, "rgba(255,255,255,0)");
-  g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
-  var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
-})();
-
-var TURBINES = [];
 function farH(x, z) {
-  var r = 1 - Math.abs(2 * fbm2(x * 0.0011 + 40.3, z * 0.0011 + 2.2) - 1);
-  var raw = 120 * r * r * r + 26 * (fbm2(x * 0.006, z * 0.006) - 0.5) - 52 + 40 * sstep(-1400, -3600, z);
-  return -20 + (raw + 20) * sstep(-640, -980, z);
+  var r = 1 - Math.abs(2 * fbm2(x * 0.0010 + 40.3, z * 0.0010 + 2.2) - 1);
+  return -96 + 190 * r * r * r + 34 * (fbm2(x * 0.006, z * 0.006) - 0.5) + 110 * sstep(-2200, -5200, z);
 }
-function peakNear(x, z) {
-  var bx = x, bz = z, bh = -1e9;
-  for (var dx = -180; dx <= 180; dx += 12) for (var dz = -180; dz <= 180; dz += 12) {
-    var hh = farH(x + dx, z + dz); if (hh > bh) { bh = hh; bx = x + dx; bz = z + dz; }
-  }
-  return [bx, bz];
-}
-function turbine(x, z, yaw, rev, ph, shadow) {
-  var y = (z < -640 ? farH(x, z) : groundH(x, z)) - 0.3;
-  var g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = yaw;
-  var tower = new THREE.Mesh(TOWER, WHITE); g.add(tower);
-  if (shadow) {
-    var foot = new THREE.Mesh(FOOT, CONCRETE); foot.position.y = 0.2; foot.receiveShadow = true; g.add(foot);
-    var door = new THREE.Mesh(DOOR, STEEL); door.position.set(0, 2.9, 2.85); g.add(door);
-    var stair = new THREE.Mesh(STAIR, STEEL); stair.position.set(0, 1.75, 3.6); g.add(stair);
-    var kiosk = new THREE.Mesh(KIOSK, WHITE_D); kiosk.position.set(8, 1.2, 5); kiosk.rotation.y = 0.3; kiosk.castShadow = true; kiosk.receiveShadow = true; g.add(kiosk);
-    [30, 60].forEach(function (fy) { var fl = new THREE.Mesh(FLANGE, WHITE_D); fl.position.y = fy; var fr = (2.9 - 1.2 * fy / 90 + 0.06) / 2.05; fl.scale.set(fr, 1, fr); g.add(fl); });
-  }
-  var nac = new THREE.Mesh(NACELLE, WHITE_D); nac.position.set(0, 92, -2.5); g.add(nac);
-  var rotor = new THREE.Group(); rotor.position.set(0, 92, 4.4); g.add(rotor);
-  var sp = new THREE.Mesh(SPINNER, WHITE); rotor.add(sp);
-  for (var b = 0; b < 3; b++) {
-    var bl = new THREE.Mesh(BLADE, WHITE); bl.rotation.z = b * TAU / 3; rotor.add(bl);
-    if (shadow) bl.castShadow = true;
-  }
-  var lamp = new THREE.Mesh(LAMP, REDM); lamp.position.set(0, 94.3, -4); g.add(lamp);
-  var spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xff3020, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, fog: false }));
-  spr.position.copy(lamp.position); spr.scale.setScalar(9); g.add(spr);
-  if (shadow) { tower.castShadow = true; nac.castShadow = true; sp.castShadow = true; }
-  scene.add(g);
-  TURBINES.push({ rotor: rotor, rev: rev, ph: ph, lamp: lamp, spr: spr });
-}
-/* The near one, two more along this ridge, and others standing out of the fog on far ridges. */
-turbine(0, 0, -0.35, 9, 0.0, true);
-turbine(-190, 60, -0.35, 10, 0.3, true);
-turbine(230, -70, -0.38, 9, 0.62, false);
-[[-520, -900, 11, 0.15], [-260, -1100, 10, 0.5], [80, -1300, 12, 0.8], [420, -1500, 11, 0.4], [780, -1200, 10, 0.05], [-880, -1550, 9, 0.7], [-60, -1900, 11, 0.33], [600, -2100, 10, 0.9], [-700, -1150, 12, 0.21], [-1150, -1900, 10, 0.6], [-420, -1650, 9, 0.48], [250, -1750, 11, 0.12], [-1500, -1300, 10, 0.77]].forEach(function (q) {
-  var pk = peakNear(q[0], q[1]);
-  if (farH(pk[0], pk[1]) < 10) return;
-  turbine(pk[0], pk[1], -0.3 + 0.05 * Math.sin(q[0]), q[2], q[3], false);
-});
+var YAW = -0.24;
+turbine(T0[0], groundH(T0[0], T0[1]) - 0.1, T0[1], YAW, 9, 0.03, true);
+uHub.value.set(T0[0] + Math.sin(YAW) * 4, groundH(T0[0], T0[1]) + HUBY, T0[1] + Math.cos(YAW) * 4); uAx.value.set(Math.sin(YAW), 0, Math.cos(YAW));
+turbine(T1[0], groundH(T1[0], T1[1]) - 0.3, T1[1], YAW, 10, 0.3, false);
+/* the others stand on lower tops, some with only the rotor clear of the fog */
+[[-430, -760, -52, 9, 0.15], [160, -640, -66, 10, 0.5], [395, -900, -58, 9, 0.8], [470, -1330, -50, 11, 0.4], [60, -1180, -52, 10, 0.05], [-150, -1500, -48, 9, 0.7], [760, -1700, -40, 10, 0.33], [-760, -1480, -38, 10, 0.9], [1180, -2100, -30, 11, 0.21], [-520, -2250, -26, 9, 0.6], [330, -2350, -30, 10, 0.48]].forEach(function (q) { turbine(q[0], q[2], q[1], YAW + 0.05 * Math.sin(q[0]), q[3], q[4], false); });
 
-/* far mountains: ridged noise rising out of the fog sea, greener in front and bluer behind */
-var farGeo = new THREE.PlaneGeometry(8000, 3800, 400, 190);
-farGeo.rotateX(-Math.PI / 2); farGeo.translate(0, 0, -640 - 1900);
-var fp = farGeo.attributes.position, fcol = new Float32Array(fp.count * 3);
-for (var i = 0; i < fp.count; i++) fp.setY(i, farH(fp.getX(i), fp.getZ(i)));
-farGeo.computeVertexNormals();
-var fnor = farGeo.attributes.normal;
-for (var i = 0; i < fp.count; i++) {
-  var fx = fp.getX(i), fz = fp.getZ(i), fh = fp.getY(i), sl = 1 - fnor.getY(i);
-  var pt = fbm2(fx * 0.004, fz * 0.004), forest = sstep(0.5, 0.62, pt) * (1 - sstep(40, 70, fh));
-  var r = 0.10 + 0.06 * pt, g = 0.15 + 0.05 * pt, b = 0.06;
-  r += (0.04 - r) * forest; g += (0.08 - g) * forest; b += (0.04 - b) * forest;
-  var rk = sstep(0.25, 0.45, sl); r += (0.24 - r) * rk; g += (0.23 - g) * rk; b += (0.21 - b) * rk;
-  fcol[i * 3] = r; fcol[i * 3 + 1] = g; fcol[i * 3 + 2] = b;
-}
-farGeo.setAttribute("color", new THREE.BufferAttribute(fcol, 3));
-scene.add(new THREE.Mesh(farGeo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0 })));
-
-/* boulders in the grass */
+/* far ridges rising out of the fog sea, one behind another */
 (function () {
-  var geo = new THREE.IcosahedronGeometry(1, 1), pa = geo.attributes.position;
-  for (var i = 0; i < pa.count; i++) { var k = 0.75 + 0.5 * h2(pa.getX(i) * 3.1, pa.getY(i) * 2.7 + pa.getZ(i)); pa.setXYZ(i, pa.getX(i) * k, pa.getY(i) * k * 0.6, pa.getZ(i) * k); }
-  geo.computeVertexNormals();
-  var N = 420, rocks = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ color: 0x5c5850, roughness: 1, flatShading: true }), N), m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), sc3 = new THREE.Vector3(), n = 0;
-  for (var t = 0; t < 4000 && n < N; t++) {
-    var x = -500 + h2(t, 1.3) * 900, z = -120 + h2(t, 7.7) * 420;
-    if (fbm2(x * 0.05, z * 0.05) < 0.55 || Math.abs(z - roadZ(x)) < 6) continue;
-    var sz = 0.4 + Math.pow(h2(t, 3.3), 3) * 2.2;
-    e.set(h2(t, 4.4) * 0.4, h2(t, 5.5) * TAU, h2(t, 6.6) * 0.4); q.setFromEuler(e);
-    v.set(x, groundH(x, z) - sz * 0.25, z); sc3.set(sz, sz, sz * (0.8 + h2(t, 8.8) * 0.5));
-    m.compose(v, q, sc3); rocks.setMatrixAt(n++, m);
-  }
-  rocks.count = n; rocks.castShadow = true; rocks.receiveShadow = true; scene.add(rocks);
+  var g = new THREE.PlaneGeometry(9000, 5600, 260, 150); g.rotateX(-Math.PI / 2); g.translate(0, 0, -560 - 2800);
+  var p = g.attributes.position, c = new Float32Array(p.count * 3), i;
+  for (i = 0; i < p.count; i++) p.setY(i, -120 + (farH(p.getX(i), p.getZ(i)) + 120) * sstep(-560, -1500, p.getZ(i)));
+  g.computeVertexNormals();
+  for (i = 0; i < p.count; i++) { var f = sstep(0.42, 0.6, fbm2(p.getX(i) * 0.004, p.getZ(i) * 0.004)); c[i * 3] = 0.085 - 0.05 * f; c[i * 3 + 1] = 0.095 - 0.045 * f; c[i * 3 + 2] = 0.055 - 0.022 * f; }
+  g.setAttribute("color", new THREE.BufferAttribute(c, 3));
+  scene.add(new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true })));
 })();
+
+/* ---------- Beside the track: fence, snow poles, switch cabinet, stones ---------- */
+var MWOOD = new THREE.MeshStandardMaterial({ color: 0x6f6456, roughness: 0.95 });
+(function () {
+  function rough(g, k, s) { var p = g.attributes.position; for (var i = 0; i < p.count; i++) { var n = 1 + k * (h2(Math.round(p.getX(i) * 31 + s), Math.round(p.getY(i) * 17 + p.getZ(i) * 29)) - 0.5); p.setX(i, p.getX(i) * n); p.setZ(i, p.getZ(i) * n); } g.computeVertexNormals(); return g; }
+  var N = 24, M = new THREE.Object3D(), posts = new THREE.InstancedMesh(rough(new THREE.CylinderGeometry(0.055, 0.075, 1.35, 9, 5), 0.35, 1), MWOOD, N), tops = [], i;
+  for (i = 0; i < N; i++) {
+    var z = -15 - i * 4.4 - hash(i) * 0.5, x = trackX(z) - 5.2 - 7.5 * sstep(70, 16, -z) - 0.4 * hash(i + 5);
+    M.position.set(x, groundH(x, z) + 0.52, z); M.rotation.set((hash(i * 3) - 0.5) * 0.16, hash(i * 2) * 6, (hash(i * 4) - 0.5) * 0.2); M.scale.set(1, 0.92 + 0.2 * hash(i * 6), 1); M.updateMatrix(); posts.setMatrixAt(i, M.matrix);
+    tops.push(new THREE.Vector3(0, 0, 0).applyMatrix4(M.matrix), new THREE.Vector3(0, 0.55, 0).applyMatrix4(M.matrix), new THREE.Vector3(0, 0.25, 0).applyMatrix4(M.matrix));
+  }
+  posts.castShadow = posts.receiveShadow = true; scene.add(posts);
+  var L = []; for (i = 0; i < N - 1; i++) for (var w = 0; w < 3; w++) { var a = tops[i * 3 + w], b = tops[i * 3 + 3 + w], pv = a; for (var s = 1; s <= 6; s++) { var q = a.clone().lerp(b, s / 6); q.y -= 0.09 * Math.sin(s / 6 * Math.PI) * (0.6 + hash(i + w)); L.push(pv, q); pv = q; } }
+  scene.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(L), new THREE.LineBasicMaterial({ color: new THREE.Color(0.30, 0.25, 0.20), transparent: true, opacity: 0.55 })));
+  /* red and white poles that mark the track under snow */
+  var pc = document.createElement("canvas"); pc.width = 8; pc.height = 80; var g = pc.getContext("2d"); for (i = 0; i < 5; i++) { g.fillStyle = i % 2 ? "#e6e2da" : "#b3271c"; g.fillRect(0, i * 16, 8, 16); }
+  var pt = new THREE.CanvasTexture(pc); pt.colorSpace = THREE.SRGBColorSpace;
+  var pole = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.035, 0.04, 2.3, 10), new THREE.MeshStandardMaterial({ map: pt, roughness: 0.55 }), 7);
+  for (i = 0; i < 7; i++) { var pz = -11.5 - i * 17, px = trackX(pz) + 2.7; M.position.set(px, groundH(px, pz) + 1.0, pz); M.rotation.set(0.03 * (hash(i) - 0.5), 0, i ? 0.09 * (hash(i * 7) - 0.5) : 0.07); M.scale.set(1, 1, 1); M.updateMatrix(); pole.setMatrixAt(i, M.matrix); }
+  pole.castShadow = true; scene.add(pole);
+  /* the switch cabinet on its concrete plinth */
+  var kz = -40, kx = trackX(kz) + 6.4, K = new THREE.Group(); K.position.set(kx, groundH(kx, kz) - 0.1, kz); K.rotation.y = 0.32; scene.add(K);
+  var GREEN = new THREE.MeshStandardMaterial({ color: 0xa9b2a4, map: weather, roughness: 0.55 });
+  box(3.5, 0.5, 2.7, CONCRETE, 0, 0.2, 0, K); box(3.0, 2.1, 2.2, GREEN, 0, 1.5, 0, K); box(3.3, 0.14, 2.5, PALE, 0, 2.62, 0, K); box(2.9, 0.1, 2.0, PALE, 0, 2.72, 0, K);
+  [-0.72, 0.72].forEach(function (dx) { box(1.34, 1.86, 0.05, GREEN, dx, 1.48, 1.12, K); box(0.9, 0.42, 0.04, DARK, dx, 2.1, 1.15, K); for (var s = 0; s < 5; s++) box(0.9, 0.025, 0.06, GREEN, dx, 1.93 + s * 0.085, 1.17, K); box(0.05, 0.3, 0.08, STEEL, dx - Math.sign(dx) * 0.55, 1.4, 1.17, K); });
+  var sc = document.createElement("canvas"); sc.width = sc.height = 64; g = sc.getContext("2d"); g.fillStyle = "#e8b81a"; g.fillRect(0, 0, 64, 64); g.fillStyle = "#15130f"; g.beginPath(); g.moveTo(32, 5); g.lineTo(61, 57); g.lineTo(3, 57); g.fill(); g.fillStyle = "#e8b81a"; g.beginPath(); g.moveTo(32, 14); g.lineTo(53, 52); g.lineTo(11, 52); g.fill(); g.fillStyle = "#15130f"; g.beginPath(); g.moveTo(35, 20); g.lineTo(25, 38); g.lineTo(32, 37); g.lineTo(29, 50); g.lineTo(39, 32); g.lineTo(32, 33); g.fill();
+  var st = new THREE.CanvasTexture(sc); st.colorSpace = THREE.SRGBColorSpace; var sg = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.42), new THREE.MeshStandardMaterial({ map: st, roughness: 0.5 })); sg.position.set(0.75, 1.35, 1.16); K.add(sg);
+  /* stones: on the verge and loose on the track */
+  var geo = new THREE.IcosahedronGeometry(1, 1), pa = geo.attributes.position, v = new THREE.Vector3();
+  for (i = 0; i < pa.count; i++) { v.fromBufferAttribute(pa, i); var k2 = 0.72 + 0.55 * vnoise(v.x * 1.7 + 5, v.y * 1.7 + v.z * 1.3 + 7); pa.setXYZ(i, v.x * k2, v.y * k2 * 0.62, v.z * k2 * 0.85); } geo.computeVertexNormals();
+  var RM = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95 }), rocks = new THREE.InstancedMesh(geo, RM, 1100), n = 0, col = new THREE.Color();
+  for (i = 0; n < 1100; i++) {
+    var peb = n > 70, p = spot(i + 1200, peb ? 2.2 : 7, peb ? 26 : 120, 0.8), rx = p[0], rz = p[1], off = Math.abs(rx - trackX(rz));
+    if (peb ? off > 2.6 : off < 2.6 || fbm2(rx * 0.09, rz * 0.09) < 0.5) continue;
+    var sz = peb ? 0.012 + 0.04 * Math.pow(hash(i * 3.3), 3) : 0.12 + 0.5 * Math.pow(hash(i * 3.3), 3);
+    M.position.set(rx, groundH(rx, rz) + (peb ? sz * 0.1 : -sz * 0.15), rz); M.rotation.set(hash(i) * 0.6, hash(i * 5) * TAU, hash(i * 6) * 0.6); M.scale.setScalar(sz); M.updateMatrix(); rocks.setMatrixAt(n, M.matrix);
+    var gv = 0.13 + 0.13 * hash(i * 8.8); col.setRGB(gv * 1.06, gv, gv * 0.9); rocks.setColorAt(n, col); n++;
+  }
+  rocks.castShadow = rocks.receiveShadow = true; scene.add(rocks);
+})();
+
+/* ---------- Sheep: white fleece, dark faces and legs. They come up over the brow out of the fog and cross the track ---------- */
+var SHEEP_N = 11, sheepPath = new THREE.CatmullRomCurve3([[30, -30], [21, -23], [12, -18.5], [4, -16], [-4, -14.2], [-13, -12.6], [-24, -11]].map(function (p) { return new THREE.Vector3(p[0], 0, p[1]); }));
+var SHEEP_L = sheepPath.getLength();
+var sheep = (function () {
+  function blob(rows, n, wool) {
+    var pos = [], idx = [], i, j;
+    for (i = 0; i < rows.length; i++) for (j = 0; j < n; j++) { var a = j / n * TAU, r = rows[i], k = 1 + wool * (h2(i * 3.1 + 7, j * 1.7) - 0.35); pos.push(r[0] + wool * 0.18 * (h2(i, j) - 0.5), r[1] + Math.sin(a) * r[2] * k, Math.cos(a) * r[3] * k); }
+    for (i = 0; i < rows.length - 1; i++) for (j = 0; j < n; j++) { var p = i * n + j, q = i * n + (j + 1) % n; idx.push(p, p + n, q, q, p + n, q + n); }
+    var g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return g;
+  }
+  function col(g, r, gg, b) { var n = g.attributes.position.count, c = new Float32Array(n * 3); for (var i = 0; i < n; i++) { var k = 0.86 + 0.2 * h2(i, 2.2); c.set([r * k, gg * k, b * k], i * 3); } g.setAttribute("color", new THREE.BufferAttribute(c, 3)); g.deleteAttribute("uv"); return g; }
+  var body = [[-0.58, 0.74, 0.02, 0.02], [-0.56, 0.74, 0.13, 0.13], [-0.48, 0.72, 0.21, 0.20], [-0.34, 0.70, 0.26, 0.245], [-0.16, 0.69, 0.275, 0.26], [0.04, 0.69, 0.275, 0.26], [0.22, 0.70, 0.265, 0.24], [0.38, 0.73, 0.235, 0.20], [0.48, 0.78, 0.185, 0.16], [0.57, 0.86, 0.14, 0.125], [0.63, 0.93, 0.05, 0.05]];
+  var fleece = col(blob(body, 22, 0.16), 0.56, 0.50, 0.41), tail = col(blob([[-0.70, 0.36, 0.01, 0.01], [-0.67, 0.42, 0.05, 0.05], [-0.63, 0.60, 0.06, 0.07], [-0.55, 0.78, 0.06, 0.08], [-0.45, 0.84, 0.02, 0.02]], 9, 0.1), 0.56, 0.50, 0.41);
+  /* the head has its own pivot at the neck, so it can nod */
+  var head = col(blob([[-0.06, 0.02, 0.10, 0.09], [0.04, 0.05, 0.115, 0.095], [0.12, 0.04, 0.10, 0.08], [0.20, 0.0, 0.08, 0.06], [0.28, -0.045, 0.062, 0.05], [0.32, -0.065, 0.045, 0.04], [0.335, -0.07, 0.01, 0.01]], 14, 0), 0.055, 0.045, 0.040);
+  var wig = col(blob([[-0.12, 0.02, 0.05, 0.05], [-0.06, 0.05, 0.125, 0.115], [0.02, 0.09, 0.10, 0.10], [0.08, 0.13, 0.04, 0.05], [0.10, 0.14, 0.01, 0.01]], 12, 0.16), 0.62, 0.57, 0.48);
+  var ears = [-1, 1].map(function (s) { var e = new THREE.SphereGeometry(1, 8, 5); e.scale(0.035, 0.022, 0.085); e.translate(0, 0, s * 0.08); e.rotateX(s * 0.45); e.translate(0.0, 0.07, s * 0.075); return col(e, 0.06, 0.05, 0.045); });
+  var leg = (function () { var g = blob([[0, 0, 0, 0]], 3, 0); g = new THREE.LatheGeometry([[0.0, 0.0], [0.034, 0.0], [0.03, 0.05], [0.023, 0.08], [0.021, 0.22], [0.032, 0.27], [0.030, 0.33], [0.055, 0.46], [0.02, 0.52]].map(function (q) { return new THREE.Vector2(q[0], q[1] - 0.50); }), 9); return col(g, 0.09, 0.075, 0.062); })();
+  var m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, side: THREE.DoubleSide });
+  /* curls in the fleece, and light glowing through its edge */
+  m.onBeforeCompile = function (s) { s.uniforms.uN = uN; s.vertexShader = s.vertexShader.replace("#include \x3ccommon>", "#include \x3ccommon>\nvarying vec3 vO;").replace("#include \x3cbegin_vertex>", "#include \x3cbegin_vertex>\nvO = position;");
+    s.fragmentShader = s.fragmentShader.replace("#include \x3ccommon>", "#include \x3ccommon>\nvarying vec3 vO; uniform sampler2D uN;").replace("#include \x3ccolor_fragment>", "#include \x3ccolor_fragment>\nfloat wo = texture2D(uN, vO.xy * vec2(1.7, 1.6) + vO.z * 0.7).b * 0.6 + texture2D(uN, vO.xy * 4.5 + vO.z * 1.9).g * 0.4; float wk = smoothstep(0.2, 0.4, diffuseColor.r); diffuseColor.rgb *= mix(1.0, 0.55 + 0.75 * smoothstep(0.25, 0.75, wo), wk) * mix(1.0, 0.62 + 0.38 * smoothstep(0.42, 0.72, vO.y), wk);").replace("#include \x3copaque_fragment>", "float rim = 1.0 - max(dot(normal, normalize(vViewPosition)), 0.0); outgoingLight += diffuseColor.rgb * rim * rim * rim * vec3(1.5, 1.0, 0.6);\n#include \x3copaque_fragment>"); };
+  function im(g, n) { var o = new THREE.InstancedMesh(g, m, n); o.castShadow = o.receiveShadow = true; o.frustumCulled = false; scene.add(o); return o; }
+  return { body: im(mergeGeometries([fleece, tail]), SHEEP_N), head: im(mergeGeometries([head, wig].concat(ears)), SHEEP_N), leg: im(leg, SHEEP_N * 4) };
+})();
+var mA = new THREE.Matrix4(), mB = new THREE.Matrix4(), O = new THREE.Object3D(), O2 = new THREE.Object3D(), pv = new THREE.Vector3(), tv = new THREE.Vector3();
+function poseSheep(t) {
+  var lead = (t - 4.4) * 1.36;
+  for (var i = 0; i < SHEEP_N; i++) {
+    var lag = i * 1.05 + hash(i * 3.7) * 1.1 + 0.25 * Math.sin(t * TAU / 16 + i * 2.1), s = lead - lag, vis = s > 0 && s < SHEEP_L - 0.05, size = i === 4 || i === 7 ? 0.68 : 0.98 + 0.14 * hash(i * 5.5);
+    if (vis) { sheepPath.getPointAt(s / SHEEP_L, pv); sheepPath.getTangentAt(s / SHEEP_L, tv); }
+    var side = (hash(i * 9.4) - 0.5) * 3.4, x = pv.x - tv.z * side, z = pv.z + tv.x * side, y = vis ? groundH(x, z) : -200;
+    var step = s / (0.62 * size) * TAU * 0.5, yaw = Math.atan2(-tv.z, tv.x);
+    O.position.set(x, y - 0.01 + 0.012 * Math.sin(step * 2), z); O.rotation.set(0, yaw, 0.02 * Math.sin(step * 2 + 1) + (vis ? clamp((groundH(x + tv.x * 0.4, z + tv.z * 0.4) - y) * 1.2, -0.3, 0.3) : 0), "YXZ"); O.scale.setScalar(vis ? size * 1.12 : 0.0001); O.updateMatrix();
+    sheep.body.setMatrixAt(i, O.matrix);
+    var low = hash(i * 7.1) > 0.6 ? 0.45 : 0.05;
+    O2.position.set(0.60, 0.93 - low * 0.25, 0); O2.rotation.set(0, 0.25 * Math.sin(t * TAU / 12 + i * 1.7), -low - 0.1 + 0.07 * Math.sin(step * 2 + 0.6)); O2.scale.setScalar(1); O2.updateMatrix(); mA.multiplyMatrices(O.matrix, O2.matrix); sheep.head.setMatrixAt(i, mA);
+    for (var l = 0; l < 4; l++) {
+      var fr = l < 2, ph = step + (l % 2 ? Math.PI : 0) + (fr ? 0 : Math.PI * 0.5);
+      O2.position.set(fr ? 0.33 : -0.36, 0.50 + 0.035 * Math.max(0, Math.cos(ph)), l % 2 ? 0.12 : -0.12); O2.rotation.set(0, 0, 0.42 * Math.sin(ph)); O2.updateMatrix(); mA.multiplyMatrices(O.matrix, O2.matrix); sheep.leg.setMatrixAt(i * 4 + l, mA);
+    }
+  }
+  sheep.body.instanceMatrix.needsUpdate = sheep.head.instanceMatrix.needsUpdate = sheep.leg.instanceMatrix.needsUpdate = true;
+}
+
+/* ---------- Birds: a kestrel hanging in the wind, and a loose flock far off ---------- */
+var FEATHER = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, side: THREE.DoubleSide });
+function makeBird(rust) {
+  function quads(pts, idx, cols) { var g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pts.flat(), 3)); g.setAttribute("color", new THREE.Float32BufferAttribute(cols.flat(), 3)); g.setIndex(idx); g.computeVertexNormals(); return g; }
+  var a = rust ? [0.34, 0.15, 0.06] : [0.10, 0.09, 0.09], b = rust ? [0.05, 0.035, 0.03] : [0.05, 0.05, 0.05], c = rust ? [0.52, 0.42, 0.30] : [0.14, 0.13, 0.13], G = new THREE.Group();
+  /* it flies towards -z; the wing is 0.36 long */
+  var bod = new THREE.LatheGeometry([[0, -0.19], [0.018, -0.18], [0.032, -0.15], [0.034, -0.12], [0.046, -0.05], [0.044, 0.03], [0.026, 0.11], [0.0, 0.17]].map(function (q) { return new THREE.Vector2(q[0], q[1]); }), 10); bod.rotateX(Math.PI / 2);
+  var n = bod.attributes.position.count, cc = new Float32Array(n * 3); for (var i = 0; i < n; i++) cc.set(bod.attributes.position.getY(i) < 0 ? c : a, i * 3); bod.setAttribute("color", new THREE.BufferAttribute(cc, 3));
+  G.add(new THREE.Mesh(bod, FEATHER));
+  var tail = quads([[-0.02, 0, 0.11], [0.02, 0, 0.11], [-0.075, 0, 0.29], [-0.03, 0.004, 0.31], [0.03, 0.004, 0.31], [0.075, 0, 0.29]], [0, 2, 3, 0, 3, 1, 1, 3, 4, 1, 4, 5], [a, a, b, b, b, b]); var T = new THREE.Mesh(tail, FEATHER); G.add(T);
+  function wing(s) {
+    var inn = quads([[0, 0, -0.075], [0.16 * s, 0.006, -0.10], [0.16 * s, 0, 0.055], [0, 0, 0.075], [0.08 * s, 0.012, -0.03]], [0, 1, 4, 1, 2, 4, 2, 3, 4, 3, 0, 4], [a, a, b, a, a]), out = quads([[0, 0.006, -0.10], [0.13 * s, 0, -0.055], [0.235 * s, 0, 0.055], [0.11 * s, 0, 0.055], [0, 0, 0.055]], [0, 1, 4, 1, 3, 4, 1, 2, 3], [a, b, b, b, b]);
+    var W = new THREE.Group(), w2 = new THREE.Group(); W.position.set(0.025 * s, 0.015, -0.02); W.add(new THREE.Mesh(inn, FEATHER)); w2.position.x = 0.16 * s; w2.add(new THREE.Mesh(out, FEATHER)); W.add(w2); G.add(W); return [W, w2, s];
+  }
+  var L = wing(-1), R = wing(1); scene.add(G);
+  return { g: G, tail: T, flap: function (up, tip) { [L, R].forEach(function (w) { w[0].rotation.z = up * w[2]; w[1].rotation.z = tip * w[2]; }); } };
+}
+var kestrel = makeBird(true), flock = [];
+for (var fb = 0; fb < 9; fb++) flock.push(makeBird(false));
+var K0 = new THREE.Vector3(33, 16, -35), K1 = new THREE.Vector3(5.2, 6.4, -17.5), K2 = new THREE.Vector3(21, -12, -36);
+function poseBirds(t) {
+  var a = sstep(30.5, 34.5, t), dive = sstep(43.2, 45.4, t), on = t > 30.4 && t < 45.4;
+  kestrel.g.visible = on;
+  if (on) {
+    pv.lerpVectors(K0, K1, a); pv.y += 0.10 * Math.sin(t * 2.1) * a - 2.2 * Math.sin(a * Math.PI); pv.x += 0.14 * Math.sin(t * 1.3) * a; pv.lerp(K2, dive * dive);
+    kestrel.g.position.copy(pv); var hov = a * (1 - dive);
+    kestrel.g.rotation.set(0.55 * hov - 0.9 * dive, 1.1 - 0.35 * a, 0.35 * Math.sin(a * Math.PI) + 0.42 * a, "YXZ"); kestrel.g.scale.setScalar(1.7);
+    var f = Math.sin(t * TAU * 5.5), glide = 1 - 0.72 * sstep(0, 1, 0.5 + 0.9 * Math.sin(t * 1.9)) * hov; kestrel.flap(0.12 + (0.55 * f * glide) * (1 - dive) + 0.5 * dive, -0.1 + 0.35 * Math.cos(t * TAU * 5.5) * glide * (1 - dive) - 0.3 * dive);
+    kestrel.tail.scale.x = 1 + 1.1 * hov;
+  }
+  for (var i = 0; i < flock.length; i++) {
+    var s = (t - 3) / 24, k = i % 2 ? 1 : -1, r = Math.ceil(i / 2), b = flock[i].g; b.visible = s > 0 && s < 1;
+    b.position.set(-150 + 330 * s - r * 5.5, 34 + 3 * Math.sin(s * 5 + 0.4) + r * 0.5 * k + 0.5 * Math.sin(t * 2 + i), -210 + k * r * 4.2 - 30 * s); b.rotation.set(0, -Math.PI / 2 + 0.1, 0); b.scale.setScalar(4.4);
+    flock[i].flap(0.1 + 0.55 * Math.sin(t * TAU * 1.6 + i * 1.3), 0.4 * Math.sin(t * TAU * 1.6 + i * 1.3 - 1.1));
+  }
+}
 
 /* ---------- Light ---------- */
-var sunLight = new THREE.DirectionalLight(0xffd3a0, 3.2);
-sunLight.position.copy(SUN).multiplyScalar(600);
-sunLight.target.position.set(0, 50, 0);
-sunLight.castShadow = true;
-sunLight.shadow.mapSize.set(2048, 2048);
-var sc = sunLight.shadow.camera; sc.left = -260; sc.right = 260; sc.top = 200; sc.bottom = -120; sc.near = 50; sc.far = 1400;
-sunLight.shadow.bias = -0.0005; sunLight.shadow.normalBias = 0.6;
-scene.add(sunLight); scene.add(sunLight.target);
-scene.add(new THREE.HemisphereLight(0xa8c0e0, 0x58503c, 0.35));
+var sun = new THREE.DirectionalLight(new THREE.Color(1.0, 0.70, 0.40), 5.2);
+sun.target.position.set(-3, 0, -30); sun.position.copy(SUN).multiplyScalar(180).add(sun.target.position);
+sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0012; sun.shadow.normalBias = 0.03;
+var sc = sun.shadow.camera; sc.left = -34; sc.right = 34; sc.top = 14; sc.bottom = -12; sc.near = 60; sc.far = 260;
+scene.add(sun, sun.target);
+scene.add(new THREE.HemisphereLight(new THREE.Color(0.62, 0.72, 0.92), new THREE.Color(0.34, 0.27, 0.18), 1.15));
 
-var sunSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xffc890, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, fog: false }));
-sunSprite.position.copy(SUN).multiplyScalar(5000); sunSprite.scale.setScalar(650);
-scene.add(sunSprite);
-
-/* ---------- Birds: a loose line crossing once a loop ---------- */
-var birds = [];
-var birdMat = new THREE.MeshBasicMaterial({ color: 0x2a2a30, side: THREE.DoubleSide, fog: true });
-for (var bi = 0; bi < 7; bi++) {
-  var bg = new THREE.BufferGeometry();
-  bg.setAttribute("position", new THREE.Float32BufferAttribute([0, 0, 0, -1.6, 0.25, 0.2, -0.2, 0, 0.6, 0, 0, 0, 1.6, 0.25, 0.2, 0.2, 0, 0.6], 3));
-  var bm = new THREE.Mesh(bg, birdMat); scene.add(bm); birds.push(bm);
-}
+/* ---------- Fog: marched through a height field at half size, then laid over the picture by depth ---------- */
+var rtMain = new THREE.WebGLRenderTarget(16, 9, { type: THREE.HalfFloatType, samples: 4 });
+rtMain.depthTexture = new THREE.DepthTexture(16, 9); rtMain.depthTexture.type = THREE.UnsignedIntType;
+var rtFog = new THREE.WebGLRenderTarget(16, 9, { type: THREE.HalfFloatType, depthBuffer: false });
+var fogU = {
+  tD: { value: rtMain.depthTexture }, uN: uN, uSun: uSun, uU: { value: 0 }, uCam: { value: new THREE.Vector3() }, uInv: { value: new THREE.Matrix4() }, uFwd: { value: new THREE.Vector3() },
+  uBank: { value: new THREE.Vector4() }, uSS: { value: new THREE.Vector3() }, uHub: uHub, uNF: { value: new THREE.Vector2(camera.near, camera.far) }
+};
+var DEPTH = [
+  "uniform sampler2D tD; uniform vec2 uNF;",
+  "float lin(float d){ return uNF.x * uNF.y / (uNF.y - (uNF.y - uNF.x) * d); }"
+].join("\n");
+var fogMat = new THREE.ShaderMaterial({
+  depthTest: false, depthWrite: false, toneMapped: false, uniforms: fogU,
+  vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }",
+  fragmentShader: DEPTH + [
+  "varying vec2 vUv;",
+  "uniform sampler2D uN; uniform vec3 uSun; uniform float uU; uniform vec3 uCam; uniform mat4 uInv; uniform vec3 uFwd; uniform vec4 uBank; uniform vec3 uSS; uniform vec3 uHub;",
+  "float top(vec2 p0, float l, float y){",
+  "  vec2 p = p0 + (y + 40.0) * vec2(0.35, 0.50), pc = p0 + (y + 40.0) * vec2(-0.95, 0.45);",
+  "  vec2 w = 0.02 * vec2(cos(uU * 6.28318), sin(uU * 6.28318));",
+  "  float a = textureLod(uN, p / 1900.0 + w + 0.31, l).r;",
+  "  float b = textureLod(uN, vec2(p.x + p.y * 0.3, p.y - p.x * 0.3) / 560.0 + vec2(-uU, 0.25), l + 1.0).g;",
+  "  float c = textureLod(uN, vec2(pc.x * 0.8 - pc.y * 0.6, pc.y * 0.8 + pc.x * 0.6) / 170.0 + vec2(-uU, uU), l).g;",
+  "  float h = -46.0 + 60.0 * (a - 0.5) + 66.0 * (b - 0.60) + 24.0 * (c - 0.60);",
+  "  p = p0; vec2 q = p - uBank.xy; float g = exp(-dot(q, q) / (uBank.w * uBank.w));",
+  "  vec2 q2 = q - vec2(88.0, -20.0), q3 = q + vec2(80.0, -34.0); float g2 = 0.74 * exp(-dot(q2, q2) / 3400.0) + 0.60 * exp(-dot(q3, q3) / 4200.0); g = (max(g, g2) * 0.75 + 0.25 * min(1.0, g + g2)) * smoothstep(-40.0, -5.0, uBank.z);",
+  "  float k = -46.0 + (uBank.z + 46.0) * g + (78.0 * (b - 0.60) + 62.0 * (c - 0.60)) * min(1.0, g * 2.2);",
+  "  vec2 s = (p - vec2(-34.0, -118.0)) / vec2(52.0, 38.0); float m = -30.0 + 31.0 * exp(-dot(s, s)) + 12.0 * (c - 0.62);",
+  "  return max(h, max(k, m));",
+  "}",
+  "void main(){",
+  "  vec4 v = uInv * vec4(vUv * 2.0 - 1.0, 1.0, 1.0); vec3 rd = normalize(v.xyz / v.w - uCam);",
+  "  float dz = lin(texture2D(tD, vUv).r), dist = min(dz / max(dot(rd, uFwd), 0.2), 7500.0);",
+  "  float jit = fract(52.9829189 * fract(dot(floor(gl_FragCoord.xy), vec2(0.06711056, 0.00583715))));",
+  "  float hi = max(4.0, uBank.z + 16.0), t0 = 22.0, t1 = dist;",
+  "  if (rd.y > 0.0) t1 = min(t1, (hi - uCam.y) / max(rd.y, 1e-4));",
+  "  vec3 L = normalize(uSun); float mu = max(dot(rd, L), 0.0), m8 = mu * mu; m8 *= m8; m8 *= m8;",
+  "  vec3 sunC = vec3(1.30, 0.74, 0.36) * (0.50 + 0.40 * mu * mu + 0.95 * m8), shC = vec3(0.185, 0.225, 0.315);",
+  "  vec2 toS = uSS.xy - vUv; float shaft = 0.0;",
+  "  if (uSS.z > 0.0) {",
+  "    for (int i = 0; i < 14; i++) { vec2 q = vUv + toS * (float(i) + jit) / 14.0 * 0.9; float z = lin(texture2D(tD, q).r); shaft += step(z, 260.0) * step(95.0, z); }",
+  "    shaft = shaft / 14.0;",
+  "  }",
+  "  vec2 as = vec2((vUv.x - uSS.x) * 1.78, vUv.y - uSS.y); float an = atan(as.y, as.x) / 6.28318;",
+  "  float ray = textureLod(uN, vec2(an * 2.0, 0.37 + 0.03 * sin(uU * 6.28318)), 1.0).r * 0.6 + textureLod(uN, vec2(an * 6.0, 0.71 + 0.05 * cos(uU * 6.28318)), 1.0).r * 0.4; ray = smoothstep(0.34, 0.66, ray);",
+  "  float open = 1.0 - min(1.0, shaft * 1.5) * smoothstep(60.0, 220.0, dist);",
+  "  vec3 col = vec3(0.0); float T = 1.0;",
+  "  if (t1 > t0) {",
+  "    float r = t1 / t0;",
+  "    for (int i = 0; i < 26; i++) {",
+  "      float s0 = t0 * pow(r, float(i) / 26.0), s1 = t0 * pow(r, float(i + 1) / 26.0), t = mix(s0, s1, jit);",
+  "      vec3 p = uCam + rd * t; float l = clamp(log2(t / 500.0), 0.0, 4.0);",
+  "      float h = top(p.xz, l, p.y), d = h - p.y;",
+  "      if (d > 0.0) {",
+  "        float sf = 11.0 + t * 0.016, n = textureLod(uN, vec2(p.x + p.z * 0.4, p.y * 1.3 - p.z * 0.3) / 62.0 + vec2(-uU, uU * 2.0), l).g;",
+  "        float den = smoothstep(0.0, 1.0, (d - (n - 0.45) * 17.0) / sf) * 0.034 * smoothstep(16.0, 85.0, t);",
+  "        float h1 = top(p.xz + L.xz * 26.0, l, p.y), h3 = top(p.xz + L.xz * 80.0, l + 1.0, p.y);",
+  "        float over = max(0.0, h1 - p.y - 26.0 * L.y) + 0.7 * max(0.0, h3 - p.y - 80.0 * L.y);",
+  "        float li = exp(-over * 0.045) * (0.45 + 0.55 * exp(-d * 0.04));",
+  "        float a = 1.0 - exp(-den * (s1 - s0));",
+  "        vec3 c = shC * (0.75 + 0.5 * exp(-d * 0.05)) + sunC * li * mix(1.0, open, 0.8) * (0.8 + 0.4 * ray);",
+  "        float f = 1.0 - exp(-t / 3600.0); c = mix(c, vec3(0.74, 0.54, 0.43) + vec3(0.55, 0.26, 0.07) * m8, f);",
+  "        col += T * a * c; T *= 1.0 - a;",
+  "        if (T \x3c 0.015) break;",
+  "      }",
+  "    }",
+  "  }",
+  "  float hz = (1.0 - exp(-min(dist, 5000.0) / 3000.0)) * exp(-max(rd.y, 0.0) * 9.0);",
+  "  if (dist > 7000.0) hz *= 0.35;",
+  "  vec3 hc = vec3(0.47, 0.44, 0.47) + vec3(0.70, 0.31, 0.08) * mu * mu * mu * open;",
+  "  float near = (1.0 - exp(-min(dist, 400.0) / 520.0)) * (m8 * (0.40 * open - 0.10) + 0.30 * (ray - 0.35) * smoothstep(0.02, 0.2, length(as)) * exp(-length(as) * 2.3) * smoothstep(0.16, -0.05, rd.y));",
+  "  col += T * (hc * hz + vec3(1.0, 0.62, 0.30) * max(near, 0.0)); T *= (1.0 - hz) * (1.0 - 0.45 * max(near, 0.0));",
+  "  gl_FragColor = vec4(col, T);",
+  "}"
+].join("\n")
+});
+var outMat = new THREE.ShaderMaterial({
+  depthTest: false, depthWrite: false,
+  uniforms: { tC: { value: rtMain.texture }, tF: { value: rtFog.texture }, tD: fogU.tD, uNF: fogU.uNF, uFs: { value: new THREE.Vector2() }, uSS: fogU.uSS, uU: fogU.uU, uAsp: { value: 1.78 } },
+  vertexShader: fogMat.vertexShader,
+  fragmentShader: DEPTH + [
+  "varying vec2 vUv; uniform sampler2D tC; uniform sampler2D tF; uniform vec2 uFs; uniform vec3 uSS; uniform float uU; uniform float uAsp;",
+  "void main(){",
+  "  vec3 c = texture2D(tC, vUv).rgb; float z = lin(texture2D(tD, vUv).r);",
+  "  vec2 g = vUv * uFs - 0.5, b = floor(g), f = g - b; vec4 s = vec4(0.0); float w = 0.0;",
+  "  for (int i = 0; i < 9; i++) {",
+  "    vec2 o = vec2(float(i - (i / 3) * 3), float(i / 3)) - 1.0 + step(0.5, f), u = (b + o + 0.5) / uFs, dd = o - f;",
+  "    float zz = lin(texture2D(tD, u).r), k = exp(-dot(dd, dd) * 0.45) / (0.004 + abs(zz - z) / (zz + z)); s += texture2D(tF, u) * k; w += k;",
+  "  }",
+  "  s /= w; c = c * s.a + s.rgb;",
+  "  vec2 q = (vUv - uSS.xy) * vec2(uAsp, 1.0); float r2 = dot(q, q);",
+  "  c += vec3(1.0, 0.52, 0.20) * uSS.z * (0.15 * exp(-r2 * 9.0) + 0.10 * exp(-r2 * 70.0));",
+  "  vec2 e = vUv - 0.5; c *= 1.0 - 0.42 * dot(e, e);",
+  "  c = max(mix(vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))), c, 1.22), 0.0);",
+  "  gl_FragColor = vec4(c * 0.96, 1.0);",
+  "  #include \x3ctonemapping_fragment>",
+  "  #include \x3ccolorspace_fragment>",
+  "  gl_FragColor.rgb += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233)) + uU * 91.0) * 43758.5453) - 0.5) * 0.012;",
+  "}"
+].join("\n")
+});
+var quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), fogMat); quad.frustumCulled = false;
+var post = new THREE.Scene(); post.add(quad);
+var pcam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
 
 /* ---------- Per frame ---------- */
+var now = 0, sv = new THREE.Vector3();
 function render(t) {
-  var u = t / DURATION;
-  /* a slow drone drift above the near slope, looking past the turbine over the fog */
-  camera.position.set(90 + 22 * Math.sin(u * TAU), 72 + 4 * Math.sin(u * TAU * 2 + 0.7), 165 + 12 * Math.cos(u * TAU));
-  camera.lookAt(-300 + 30 * Math.sin(u * TAU + 0.4), 74, -700);
-  var blink = frac(t / 2) < 0.5;
-  for (var i = 0; i < TURBINES.length; i++) {
-    var T = TURBINES[i];
-    T.rotor.rotation.z = -(T.ph + u * T.rev) * TAU;
-    T.lamp.visible = blink;
-    T.spr.material.opacity = blink ? 1 : 0.0;
-  }
-  for (var f = 0; f < FOGS.length; f++) FOGS[f].uniforms.uDrift.value.set(Math.cos(u * TAU) * 0.55, Math.sin(u * TAU) * 0.55);
-  for (var w = 0; w < WISPS.length; w++) {
-    var W0 = WISPS[w], wx = frac(W0.x0 + u * W0.k);
-    W0.s.position.set(-900 + wx * 1600, W0.y + 3 * Math.sin(u * TAU + w), W0.z);
-    W0.s.material.opacity = W0.op * sstep(0, 0.15, wx) * sstep(1, 0.85, wx);
-  }
-  for (var b = 0; b < birds.length; b++) {
-    var s = frac(u + 0.15) * 1.5 - 0.25, bx = -420 + s * 840 - b * 9, by = 115 + Math.sin(b * 1.7) * 4, bz = -260 + b * 6;
-    birds[b].position.set(bx, by, bz);
-    var flap = Math.sin(t * 9 + b) * 0.5;
-    birds[b].rotation.set(0, Math.PI / 2, flap * 0.3);
-    birds[b].scale.set(1.4, 1 + flap, 1.4);
-  }
-  renderer.render(scene, camera);
+  now = t; var u = t / DURATION, w = u * TAU;
+  uT.value = t; fogU.uU.value = u;
+  camera.position.set(0.9 + 1.5 * Math.sin(w), 0, 1.0 + 1.2 * Math.cos(w)); camera.position.y = 1.55 + 0.14 * Math.sin(w * 2 + 0.6);
+  camera.lookAt(camera.position.x - 7 + 2.2 * Math.sin(w + 0.5), camera.position.y + 23.5 + 1.2 * Math.sin(w + 2.0), -100);
+  camera.updateMatrixWorld();
+  for (var i = 0; i < TURBINES.length; i++) { var T = TURBINES[i]; T.rotor.rotation.z = -(T.ph + u * T.rev) * TAU; if (T.lamp) T.lamp.material.opacity = frac(t / 2) < 0.4 ? 1 : 0.0; }
+  uRot.value = TURBINES[0].rotor.rotation.z;
+  /* fog climbs out of the valley on the left, buries the tower up to the hub and slides off to the right */
+  var e = sstep(3, 15, t) * (1 - sstep(19, 33, t)), m = sstep(2, 34, t);
+  fogU.uBank.value.set(-150 + 215 * m, -215 + 40 * m, -40 + 118 * e, 62 + 42 * e);
+  poseSheep(t); poseBirds(t);
+  fogU.uCam.value.copy(camera.position); camera.getWorldDirection(fogU.uFwd.value); fogU.uInv.value.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse).invert();
+  sv.copy(camera.position).addScaledVector(SUN, 1000).project(camera); fogU.uSS.value.set(sv.x * 0.5 + 0.5, sv.y * 0.5 + 0.5, 1);
+  renderer.setRenderTarget(rtMain); renderer.render(scene, camera);
+  quad.material = fogMat; renderer.setRenderTarget(rtFog); renderer.render(post, pcam);
+  quad.material = outMat; renderer.setRenderTarget(null); renderer.render(post, pcam);
+}
+function resize(w, h) {
+  camera.aspect = w / h; camera.updateProjectionMatrix();
+  var k = Math.min(renderer.getPixelRatio(), 1.5), a = Math.max(2, Math.round(w * k)), b = Math.max(2, Math.round(h * k));
+  rtMain.setSize(a, b); rtFog.setSize(a >> 1, b >> 1); outMat.uniforms.uFs.value.set(a >> 1, b >> 1); outMat.uniforms.uAsp.value = w / h; dew.uniforms.uPx.value = b / 720;
 }
 
-/* ---------- Sound: the wind on the ridge, the slow swish of the near rotor, bells from a summer pasture ---------- */
+/* ---------- Sound: wind on the ridge, the swish of the near rotor, sheep bells, a kestrel ---------- */
 function startAudio() {
   var AC = window.AudioContext || window.webkitAudioContext;
   if (!AC) return null;
@@ -627,24 +964,39 @@ function startAudio() {
   rot.connect(rg); rg.connect(sg.gain); rot.start();
   swish.connect(sbp); sbp.connect(sg); sg.connect(out);
 
-  function bell(when, f) {
+  function bell(when, f, v) {
     [1, 2.76, 5.4].forEach(function (k, n) {
       var o = ctx.createOscillator(), g = ctx.createGain();
       o.frequency.value = f * k;
-      g.gain.setValueAtTime(0.0001, when); g.gain.exponentialRampToValueAtTime(0.012 / (n + 1), when + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, when + 1.2 / (n + 1));
+      g.gain.setValueAtTime(0.0001, when); g.gain.exponentialRampToValueAtTime(v / (n + 1), when + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, when + 1.2 / (n + 1));
       o.connect(g); g.connect(out); o.start(when); o.stop(when + 1.3);
     });
   }
+  function baa(when) {
+    var o = ctx.createOscillator(), b = ctx.createBiquadFilter(), g = ctx.createGain(), l = ctx.createOscillator(), lg = ctx.createGain(), f = 210 + Math.random() * 120;
+    o.type = "sawtooth"; o.frequency.setValueAtTime(f, when); o.frequency.linearRampToValueAtTime(f * 0.86, when + 0.8);
+    l.frequency.value = 9; lg.gain.value = 0.006; l.connect(lg); lg.connect(g.gain); b.type = "bandpass"; b.frequency.value = 900; b.Q.value = 1.4;
+    g.gain.setValueAtTime(0.0, when); g.gain.linearRampToValueAtTime(0.014, when + 0.08); g.gain.setValueAtTime(0.014, when + 0.6); g.gain.linearRampToValueAtTime(0.0, when + 0.85);
+    o.connect(b); b.connect(g); g.connect(out); o.start(when); l.start(when); o.stop(when + 0.86); l.stop(when + 0.86);
+  }
+  function kee(when) {
+    for (var n = 0; n < 6; n++) { var s = when + n * 0.17, o = ctx.createOscillator(), g = ctx.createGain(); o.type = "triangle"; o.frequency.setValueAtTime(2600, s); o.frequency.linearRampToValueAtTime(3150, s + 0.04); o.frequency.linearRampToValueAtTime(2500, s + 0.12); g.gain.setValueAtTime(0.0001, s); g.gain.exponentialRampToValueAtTime(0.012, s + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, s + 0.13); o.connect(g); g.connect(out); o.start(s); o.stop(s + 0.14); }
+  }
+  var was = now;
   var timers = [setInterval(function () {
-    if (Math.random() < 0.6) { var b = ctx.currentTime + Math.random(), f = 520 + Math.random() * 160, c = 2 + Math.floor(Math.random() * 3); for (var q = 0; q < c; q++) bell(b + q * (0.35 + Math.random() * 0.3), f); }
-  }, 6500)];
+    if (ctx.state !== "running") return;
+    var t = now, here = t > 9 && t < 46, c = ctx.currentTime;
+    if (Math.random() < (here ? 0.8 : 0.12)) bell(c + Math.random() * 0.3, 520 + Math.floor(Math.random() * 5) * 62, here ? 0.014 : 0.004);
+    if (here && Math.random() < 0.07) baa(c + 0.05);
+    if (was < 36.5 && t >= 36.5 && t < 38) kee(c);
+    was = t;
+  }, 420)];
   return { ctx: ctx, out: out, timers: timers };
 }
 
 mount({
-  prefix: "tfg", app: "turbinefog-app", duration: DURATION, t0: 8,
-  renderer: renderer, render: render,
-  resize: function (w, h) { camera.aspect = w / h; camera.updateProjectionMatrix(); },
+  prefix: "tfg", app: "turbinefog-app", duration: DURATION, t0: 25,
+  renderer: renderer, render: render, resize: resize, shadowEvery: 0.05,
   startAudio: startAudio, gain: 0.8
 });
 </script>

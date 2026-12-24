@@ -1,11 +1,11 @@
 ---
 layout: without-sidebar
 title: "Ornate Wrasse"
-description: "A Mediterranean reef twelve metres down, drawn pixel by pixel in the browser: an ornate wrasse, the gün balığı, among yellow polyps and orange sponges."
+description: "A Mediterranean reef drawn pixel by pixel in the browser: a male ornate wrasse, the gün balığı, among damselfish, orange sponges and a shy octopus."
 permalink: /art/ornate-wrasse/
 header:
   image: art/ornate-wrasse.png
-excerpt: "A Mediterranean reef twelve metres down, drawn pixel by pixel in the browser: a male ornate wrasse (Thalassoma pavo, the gün balığı) sculls along the rock, turning back at each end, while sun rays sway through the water, light ripples over pink algae and orange sponges, and yellow polyps open and close. Loops every 48 seconds."
+excerpt: "A Mediterranean reef twelve metres down, drawn pixel by pixel in the browser: a male ornate wrasse (Thalassoma pavo, the gün balığı) rows along the rock with his fins, turns and picks at the stone, damselfish hang in the blue, a silver shoal goes by and an octopus draws in its arms. Loops every 48 seconds."
 ---
 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,8..60,300;0,8..60,400;1,8..60,300&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -201,14 +201,14 @@ excerpt: "A Mediterranean reef twelve metres down, drawn pixel by pixel in the b
   </div>
 
   <div role="button" class="wrasse-screen" id="orw-screen" tabindex="0" aria-label="Play or pause the scene">
-    <canvas id="orw-stage" width="1280" height="720" aria-label="A rocky Mediterranean reef under blue water: a male ornate wrasse with a green striped body, a turquoise head netted in orange and an orange and blue band behind the gills swims slowly back and forth above rock covered in pink algae, orange sponges and clusters of yellow polyps, while sun rays sway down from the surface"></canvas>
+    <canvas id="orw-stage" width="1280" height="720" aria-label="A rocky Mediterranean reef under blue water: a male ornate wrasse with a green, finely red-lined body, a blue-green head, an orange-red band behind the gills and a lyre-shaped tail rows back and forth above rock covered in pink algae, orange sponges and yellow polyps. Two smaller wrasses keep near the sea grass, dark damselfish hang in open water, an octopus rests in its den and sun rays sway down from the surface"></canvas>
   </div>
 
   <div class="wrasse-bar">
     <button class="orw-key" id="orw-play" type="button" aria-label="Pause" title="Pause (Space)">
       <svg viewBox="0 0 16 16" aria-hidden="true"><path id="orw-ico-play" d="M4 2h3v12H4zM9 2h3v12H9z"></path></svg>
     </button>
-    <input type="range" id="orw-scrub" min="0" max="1439" step="1" value="288" aria-label="Time">
+    <input type="range" id="orw-scrub" min="0" max="1439" step="1" value="15" aria-label="Time">
     <span class="wrasse-clock" id="orw-clock">00:00 / 00:48</span>
     <button class="orw-key" id="orw-sound" type="button" aria-label="Sound on" title="Sound on (M)">
       <svg viewBox="0 0 16 16" aria-hidden="true"><path id="orw-ico-sound" d="M3 6h2.5L9 3v10L5.5 10H3zM11.2 5.1l1-1c2.4 2 2.4 5.8 0 7.8l-1-1c1.7-1.5 1.7-4.3 0-5.8z"></path></svg>
@@ -248,7 +248,12 @@ excerpt: "A Mediterranean reef twelve metres down, drawn pixel by pixel in the b
     ramp("#1a6a90", "#7ae0f8", 5),
     ramp("#b83018", "#ff7a40", 3),
     ramp("#1e8a8a", "#7ae8d0", 3),
-    ramp("#0a0e14", "#e8f0f0", 3)
+    ramp("#0a0e14", "#e8f0f0", 3),
+    ramp("#1a2a72", "#3a7ad0", 3),
+    ramp("#241a22", "#604e48", 3),
+    ramp("#7a9aa8", "#c4dce4", 2),
+    ramp("#7e4c4a", "#dcb0a4", 3),
+    ramp("#12303a", "#2c5e5a", 2)
   );
   var LUT = A.lut(PALETTE);
 
@@ -258,6 +263,11 @@ excerpt: "A Mediterranean reef twelve metres down, drawn pixel by pixel in the b
   var PRINT = { vig: 0.32, grain: 0.05, grainOff: 0.4, dither: 0.6 };
   var BLOOM = { threshold: 190, strength: 0.6, radius: 5, tint: [0.85, 1.0, 1.1] };
 
+  var EXT = new Float32Array(1032);
+  (function () { for (var i = 0; i < 1024; i++) EXT[i] = i > 1000 ? 0 : Math.exp(-(i + 0.5) / 128); })();
+  function xp(v) { return v >= 8 ? 0 : EXT[(v * 128) | 0]; }
+  function win(a, b, c, d, v) { return sstep(a, b, v) * (1 - sstep(c, d, v)); }
+  function lerp(a, b, k) { return a + (b - a) * k; }
   function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
   function sstep(a, b, v) { var x = clamp((v - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); }
   function mix(a, b, k) { return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k]; }
@@ -272,21 +282,30 @@ excerpt: "A Mediterranean reef twelve metres down, drawn pixel by pixel in the b
     var i = (y * W + x) * 3;
     F[i] += c[0] * k; F[i + 1] += c[1] * k; F[i + 2] += c[2] * k;
   }
-  var SS = [0.125, 0.375, 0.625, 0.875];
+  /* convex polygon: four sub-lines a row, the width of each covered exactly */
+  var XA = new Float64Array(4), XB = new Float64Array(4);
   function poly(pts, c, alpha) {
-    var n = pts.length, minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9, i;
-    for (i = 0; i < n; i++) { minX = Math.min(minX, pts[i][0]); maxX = Math.max(maxX, pts[i][0]); minY = Math.min(minY, pts[i][1]); maxY = Math.max(maxY, pts[i][1]); }
-    var area = 0;
-    for (i = 0; i < n; i++) { var p = pts[i], q = pts[(i + 1) % n]; area += p[0] * q[1] - q[0] * p[1]; }
-    var sgn = area > 0 ? 1 : -1;
-    for (var y = Math.max(0, Math.floor(minY)); y <= Math.min(H - 1, Math.ceil(maxY)); y++) for (var x = Math.max(0, Math.floor(minX)); x <= Math.min(W - 1, Math.ceil(maxX)); x++) {
-      var cov = 0;
-      for (var sy = 0; sy < 4; sy++) for (var sx = 0; sx < 4; sx++) {
-        var X = x + SS[sx], Y = y + SS[sy], inside = true;
-        for (i = 0; i < n; i++) { var a = pts[i], b = pts[(i + 1) % n]; if (((b[0] - a[0]) * (Y - a[1]) - (b[1] - a[1]) * (X - a[0])) * sgn < 0) { inside = false; break; } }
-        if (inside) cov++;
+    var n = pts.length, minY = 1e9, maxY = -1e9, i, s;
+    if (alpha === undefined) alpha = 1;
+    for (i = 0; i < n; i++) { if (pts[i][1] < minY) minY = pts[i][1]; if (pts[i][1] > maxY) maxY = pts[i][1]; }
+    for (var y = Math.max(0, Math.floor(minY)); y <= Math.min(H - 1, Math.floor(maxY)); y++) {
+      var lo = 1e9, hi = -1e9;
+      for (s = 0; s < 4; s++) {
+        var Y = y + 0.125 + s * 0.25, a = 1e9, b = -1e9;
+        for (i = 0; i < n; i++) {
+          var p = pts[i], q = pts[i + 1 === n ? 0 : i + 1];
+          if ((p[1] <= Y) === (q[1] <= Y)) continue;
+          var X = p[0] + (q[0] - p[0]) * (Y - p[1]) / (q[1] - p[1]);
+          if (X < a) a = X; if (X > b) b = X;
+        }
+        XA[s] = a; XB[s] = b;
+        if (a < lo) lo = a; if (b > hi) hi = b;
       }
-      if (cov) blend(x, y, c, cov / 16 * (alpha === undefined ? 1 : alpha));
+      for (var x = Math.max(0, Math.floor(lo)), x1 = Math.min(W - 1, Math.floor(hi)); x <= x1; x++) {
+        var cov = 0;
+        for (s = 0; s < 4; s++) { var l = XA[s] > x ? XA[s] : x, r = XB[s] < x + 1 ? XB[s] : x + 1; if (r > l) cov += r - l; }
+        if (cov > 0) blend(x, y, c, cov * 0.25 * alpha);
+      }
     }
   }
   function disc(cx, cy, r, c, alpha) {
@@ -305,27 +324,41 @@ excerpt: "A Mediterranean reef twelve metres down, drawn pixel by pixel in the b
   }
   function fbm(x, y) { return vn(x, y) * 0.55 + vn(x * 2.1 + 5, y * 2.1) * 0.3 + vn(x * 4.3, y * 4.3 + 9) * 0.15; }
 
-  /* ---------- the reef, drawn once: blue water, a far rock in the haze, the near wall ---------- */
+  /* ---------- the reef, drawn once: blue water, two ridges lost in the haze, a middle wall, the near wall in relief ---------- */
   var WATER_T = hex("#3a92c0"), WATER_M = hex("#145686"), WATER_B = hex("#071e30");
   function waterAt(x, y) {
     var k = y / H, c = k < 0.45 ? mix(WATER_T, WATER_M, k / 0.45) : mix(WATER_M, WATER_B, (k - 0.45) / 0.55);
     var sun = Math.max(0, 1 - Math.sqrt(Math.pow((x - 70) / 220, 2) + Math.pow(y / 120, 2)));
     return [c[0] + 40 * sun * sun, c[1] + 60 * sun * sun, c[2] + 50 * sun * sun];
   }
-  function farTop(x) { return 112 - 58 * sstep(215, 320, x) + 3 * Math.sin(x * 0.07) + 1.5 * Math.sin(x * 0.21); }
+  function farTop(x) { return 112 - 58 * sstep(215, 320, x) + 3 * Math.sin(x * 0.07) + 1.5 * Math.sin(x * 0.21) + 5 * vn(x * 0.06, 3) - 2.5; }
+  function midTop(x) { return 150 - 34 * Math.exp(-Math.pow((x + 6) / 40, 2)) - 10 * Math.exp(-Math.pow((x - 118) / 30, 2)) - 40 * sstep(170, 250, x) - 22 * sstep(250, 320, x) + 7 * vn(x * 0.09, 9) + 3 * vn(x * 0.31, 5) - 4; }
   function rockTop(x) {
     return 160 - 22 * sstep(50, 190, x) - 58 * sstep(196, 300, x) - 20 * Math.exp(-Math.pow((x - 34) / 26, 2)) + 3.5 * Math.sin(x * 0.09) + 2.2 * Math.sin(x * 0.23 + 1) + 1.2 * Math.sin(x * 0.61);
   }
   var BASE = new Float32Array(W * H * 3), ROCK = new Uint8Array(W * H);
-  var SPONGES = [[262, 118, 13], [300, 98, 10], [214, 140, 9], [120, 156, 8], [36, 152, 9], [280, 160, 15]];
+  var SPONGES = [[262, 118, 13], [300, 98, 10], [214, 143, 9], [120, 156, 8], [36, 152, 9], [280, 160, 15]];
+  var DEN = [236, 136];
   var POLYPS = [];
+  /* the relief of the near wall: boulders and ledges, then finer growth */
+  function relief(x, y) {
+    var a = vn(x * 0.045 + 3, y * 0.07), b = vn(x * 0.11 + 20, y * 0.14 + 6), r = 1 - Math.abs(2 * b - 1);
+    return a * 15 + r * 6 + vn(x * 0.3 + y * 0.11, y * 0.30 + 2 - x * 0.07) * 2.6 + vn(x * 0.62 + 8 + y * 0.2, y * 0.6 - x * 0.16) * 0.8;
+  }
   (function () {
     var x, y, i, c;
     for (y = 0; y < H; y++) for (x = 0; x < W; x++) {
       c = waterAt(x, y);
       if (y >= farTop(x)) {
         var fk = Math.min(1, (y - farTop(x)) / 30);
-        c = mix(c, mix(hex("#174a6c"), hex("#0c2c44"), fk), 0.85);
+        c = mix(c, mix(hex("#1c5478"), hex("#0c2c44"), fk), 0.8);
+      }
+      var mt = midTop(x);
+      if (y >= mt) {
+        var md = y - mt, rl = vn(x * 0.12, y * 0.16 + 40) - vn(x * 0.12 - 0.12, y * 0.16 + 39.7);
+        c = mix(c, mix(hex("#2a5a72"), hex("#0c2434"), Math.min(1, md / 26)), 0.92);
+        c = mix(c, hex(rl > 0 ? "#4a5a78" : "#0a1c2c"), Math.min(0.5, Math.abs(rl) * 2.2));
+        if (md < 1.6) c = mix(c, hex("#4a88a0"), 0.22);
       }
       i = (y * W + x) * 3; F[i] = c[0]; F[i + 1] = c[1]; F[i + 2] = c[2];
     }
@@ -338,25 +371,29 @@ excerpt: "A Mediterranean reef twelve metres down, drawn pixel by pixel in the b
         c = mix(c, mix(hex("#a83a56"), hex("#e890a8"), n3), pink * 0.9);
         var red = sstep(0.55, 0.7, fbm(x * 0.1 - 7, y * 0.12 + 3)) * (1 - pink);
         c = mix(c, hex("#8a2030"), red * 0.8);
-        var turf = sstep(0.45, 0.6, vn(x * 0.3, y * 0.5 + 4)) * Math.max(0, 1 - d / 5);
+        var turf = sstep(0.45, 0.6, vn(x * 0.3, y * 0.5 + 4)) * Math.max(0, 1 - d / 6);
         c = mix(c, hex("#5e7c30"), turf * 0.85);
+        /* light falls from the upper left: faces that look up are pale, undersides sink into blue shadow */
+        var gx = relief(x + 1, y) - relief(x - 1, y), gy = relief(x, y + 1) - relief(x, y - 1);
+        var li = clamp(0.92 + gy * 0.34 + gx * 0.14, 0.26, 1.7) * (1 - 0.34 * sstep(0, 46, d)), sp = 0;
         for (var s = 0; s < SPONGES.length; s++) {
-          var S = SPONGES[s], dx = x - S[0], dy = (y - S[1]) * 1.25, rr = S[2] * (0.78 + 0.4 * vn(x * 0.25 + s * 10, y * 0.25));
-          if (dx * dx + dy * dy < rr * rr) {
-            var pores = vn(x * 0.9, y * 0.9) > 0.72 ? 0.7 : 1;
-            var sc = mix(hex("#ffa848"), hex("#c8501a"), clamp((dy / rr + 1) / 2, 0, 1));
-            c = [sc[0] * pores, sc[1] * pores, sc[2] * pores];
-          }
+          var S = SPONGES[s], dx = x - S[0], dy = (y - S[1]) * 1.25, rr = S[2] * (0.78 + 0.4 * vn(x * 0.25 + s * 10, y * 0.25)), q = Math.sqrt(dx * dx + dy * dy) / rr;
+          if (q < 1) {
+            var pores = vn(x * 0.9, y * 0.9) > 0.72 ? 0.62 : 1, lump = 0.75 + 0.5 * vn(x * 0.35 + 5, y * 0.4 + s), up = clamp(0.95 - dy / rr * 0.55 - dx / rr * 0.15, 0.3, 1.4) * (1 - 0.4 * q * q * q) * lump;
+            c = mix(hex("#b83a06"), hex("#ffa838"), clamp(up - 0.25, 0, 1)); c = [c[0] * pores, c[1] * pores, c[2] * pores]; sp = 1;
+          } else if (q < 1.25 && dy > 0) li *= 0.7;
         }
-        var shade = 1 - 0.35 * sstep(0, 40, d);
-        c = [c[0] * shade, c[1] * shade, c[2] * shade];
-        if (d < 1.2) c = mix(c, hex("#e8a0b0"), 0.35);
-        c = mix(c, waterAt(x, y), 0.16 + 0.2 * (1 - y / H));
+        if (!sp) c = [c[0] * li, c[1] * (li * 0.94 + 0.05), c[2] * (li * 0.86 + 0.12)];
+        /* the den: a black hollow under a ledge */
+        var hx = (x - DEN[0]) / 13, hy = (y - DEN[1]) / 7.5, hd = hx * hx + hy * hy + (n3 - 0.5) * 0.5;
+        if (hd < 1) c = mix(c, hex("#05070e"), sstep(1, 0.6, hd)); else if (hd < 1.6 && hy < 0) c = mix(c, hex("#d88a9a"), 0.35);
+        if (d < 1.4) c = mix(c, hex("#e8a0b0"), 0.4);
+        c = mix(c, waterAt(x, y), sp ? 0.10 : 0.14 + 0.2 * (1 - y / H));
         i = (y * W + x) * 3; F[i] = c[0]; F[i + 1] = c[1]; F[i + 2] = c[2]; ROCK[y * W + x] = 1;
       }
     }
     BASE.set(F);
-    var CL = [[250, 104], [228, 128], [290, 86], [170, 146], [70, 146], [22, 150], [305, 140], [140, 166], [260, 150], [196, 136]];
+    var CL = [[250, 104], [290, 86], [170, 146], [70, 146], [22, 150], [305, 140], [140, 166], [260, 150], [196, 140]];
     for (var k = 0; k < CL.length; k++) {
       var n = 10 + Math.floor(h2(k, 1) * 10);
       for (var j = 0; j < n; j++) {
@@ -368,16 +405,18 @@ excerpt: "A Mediterranean reef twelve metres down, drawn pixel by pixel in the b
   })();
 
   /* sun rays leaning down from the surface, swaying */
+  var RAYX = [0, 0, 0, 0, 0, 0], RAYA = [0, 0, 0, 0, 0, 0];
   function rays(u) {
+    for (var q = 0; q < 6; q++) { RAYX[q] = 10 + q * 52 + 9 * Math.sin(TAU * u * (1 + (q % 3)) + q * 1.7); RAYA[q] = 0.6 + 0.4 * Math.sin(TAU * u * (2 + (q % 2)) + q); }
     for (var y = 0; y < 150; y++) {
       var fall = Math.pow(1 - y / 150, 1.4);
+      if (fall < 0.02) continue;
       for (var x = 0; x < W; x++) {
         if (ROCK[y * W + x]) continue;
         var a = 0;
         for (var k = 0; k < 6; k++) {
-          var xc = 10 + k * 52 + 9 * Math.sin(TAU * u * (1 + (k % 3)) + k * 1.7) + y * 0.42;
-          var w = 4 + (k % 3) * 3 + y * 0.05, d = (x - xc) / w;
-          a += Math.exp(-d * d) * (0.6 + 0.4 * Math.sin(TAU * u * (2 + (k % 2)) + k));
+          var d = (x - RAYX[k] - y * 0.42) / (4 + (k % 3) * 3 + y * 0.05);
+          if (d > -2.6 && d < 2.6) a += xp(d * d) * RAYA[k];
         }
         if (a > 0.01) addc(x, y, [70, 120, 130], a * fall * 0.22);
       }
@@ -407,125 +446,360 @@ excerpt: "A Mediterranean reef twelve metres down, drawn pixel by pixel in the b
     }
   }
 
-  /* far shoal of damselfish and drifting specks */
-  var SNOW = [], SHOAL = [];
-  for (var q = 0; q < 70; q++) SNOW.push({ x: h2(q, 1, 7) * W, y: h2(q, 2, 7) * H, kx: 1 + (q % 2), ky: (q % 3) - 1, a: 0.2 + h2(q, 3, 7) * 0.45 });
-  for (var q2 = 0; q2 < 14; q2++) SHOAL.push({ x: h2(q2, 4, 7), y: 30 + h2(q2, 5, 7) * 40, k: q2 % 3 === 0 ? -1 : 1, s: 0.6 + h2(q2, 6, 7) * 0.5 });
-  function shoal(u, t) {
-    for (var i = 0; i < SHOAL.length; i++) {
-      var S = SHOAL[i], x = frac(S.x + u * S.k) * (W + 40) - 20, y = S.y + 3 * Math.sin(TAU * u * 2 + i) + 1.5 * Math.sin(t * 1.3 + i);
-      var dir = S.k, c = mix(waterAt(x, y), hex("#06121c"), 0.55 * S.s);
-      poly([[x - 2.2 * dir, y - 1.2 * S.s], [x + 2.4 * dir, y], [x - 2.2 * dir, y + 1.2 * S.s]], c, 0.9);
-      poly([[x - 2.0 * dir, y], [x - 3.8 * dir, y - 1.4 * S.s], [x - 3.8 * dir, y + 1.4 * S.s]], c, 0.8);
+  /* ---------- small life: specks, damselfish in open water, a silver shoal, sea grass ---------- */
+  var SNOW = [], CHROMIS = [], SILVER = [], q;
+  for (q = 0; q < 70; q++) SNOW.push({ x: h2(q, 1, 7) * W, y: h2(q, 2, 7) * H, kx: 1 + (q % 2), ky: (q % 3) - 1, a: 0.2 + h2(q, 3, 7) * 0.45, ph: 1 + (q % 5) });
+  /* Chromis chromis: hanging over the reef in a loose cloud, each about its own place, near ones large and dark */
+  for (q = 0; q < 20; q++) CHROMIS.push({ x: 40 + h2(q, 4, 7) * 236, y: 20 + h2(q, 5, 7) * 50, s: 0.34 + 0.66 * Math.pow(h2(q, 6, 7), 1.6), ph: h2(q, 7, 7) * TAU, k: 3 + (q % 4), k2: 5 + (q % 3) });
+  for (q = 0; q < 46; q++) SILVER.push({ d: h2(q, 1, 61) * 150, y: (h2(q, 2, 61) - 0.5) * 34, s: 0.7 + 0.5 * h2(q, 3, 61), ph: h2(q, 4, 61) * TAU });
+  function smallFish(x, y, f, s, tb, body, dark, pale, a) {
+    /* f: -1..1, how far it is turned to the left or right; a deep oval with a forked tail */
+    var L = 6.2 * s, D = 2.9 * s, sg = f < 0 ? -1 : 1, w = Math.max(0.28, Math.abs(f)), y0 = Math.floor(y - D - 1), y1 = Math.ceil(y + D + 1), bx = x - sg * w * L * 0.80, sw = Math.sin(tb) * 0.8 * s;
+    var tx = bx - sg * w * L * 0.75;
+    poly([[bx + sg * w, y - 0.7 * s], [tx - sg * w * 0.8 * s, y - 3.4 * s + sw], [bx - sg * w * L * 0.28, y + sw * 0.4]], dark, a * 0.95);
+    poly([[bx + sg * w, y + 0.7 * s], [tx - sg * w * 0.8 * s, y + 3.4 * s + sw], [bx - sg * w * L * 0.28, y + sw * 0.4]], dark, a * 0.95);
+    if (s > 0.55) { poly([[x + sg * w * L * 0.3, y - D * 0.86], [x - sg * w * L * 0.25, y - D * 1.32], [x - sg * w * L * 0.72, y - D * 0.5]], dark, a * 0.9); poly([[x - sg * w * L * 0.05, y + D * 0.86], [x - sg * w * L * 0.45, y + D * 1.25], [x - sg * w * L * 0.72, y + D * 0.45]], dark, a * 0.9); }
+    for (var yy = y0; yy <= y1; yy++) for (var xx = Math.floor(x - L * w - 1); xx <= x + L * w + 1; xx++) {
+      var ex = (xx + 0.5 - x) / (L * w), ey = (yy + 0.5 - y) / D, r = ex * ex + ey * ey;
+      if (r > 1.25) continue;
+      var c = mix(body, ey < 0 ? pale : dark, clamp(Math.abs(ey) * 0.6 - 0.1 * (ex * sg), 0, 0.7));
+      if (s > 0.6 && ((xx + yy) & 1)) c = mix(c, pale, 0.12);
+      blend(xx, yy, c, a * clamp((1.18 - r) * 2.6 * s + 0.1, 0, 1));
+    }
+    if (s > 0.6 && Math.abs(f) > 0.4) blend(Math.floor(x + sg * w * L * 0.62), Math.floor(y - D * 0.25), [232, 240, 240], a * 0.7);
+  }
+  var CH_B = hex("#38302c"), CH_D = hex("#16141a"), CH_P = hex("#6a5c50"), SI_B = hex("#8fb0be"), SI_D = hex("#2a5a70"), SI_P = hex("#e0f0f4");
+  function chromis(u, t, near) {
+    for (var i = 0; i < CHROMIS.length; i++) {
+      var S = CHROMIS[i]; if ((S.s > 0.62) !== near) continue;
+      /* when the shoal of silver fish comes by they press together and drop towards the rock */
+      var al = win(26.4, 28, 32, 36, t), a1 = TAU * u * S.k + S.ph, a2 = TAU * u * S.k2 + S.ph * 2;
+      var x = S.x + 15 * Math.sin(TAU * u + S.ph * 0.3) + 7 * Math.sin(a1) + (150 - S.x) * 0.16 * al, y = S.y + 3.2 * Math.sin(a2) + 1.6 * Math.sin(TAU * u * 11 + S.ph) + al * 15;
+      var vx = 15 * Math.cos(TAU * u + S.ph * 0.3) + 7 * S.k * Math.cos(a1), f = Math.tanh(vx / 9), w = waterAt(x, y), hz = 0.72 - 0.62 * S.s;
+      smallFish(x, y, f, S.s * 1.02, TAU * u * 96 + S.ph, mix(CH_B, w, hz), mix(CH_D, w, hz), mix(CH_P, w, hz), 0.95);
+    }
+  }
+  /* they come in on the left high up, wheel once and leave on the right: 25 s to 38 s */
+  function silver(u, t) {
+    var k = (t - 25) / 13; if (k <= 0 || k >= 1) return;
+    for (var i = 0; i < SILVER.length; i++) {
+      var S = SILVER[i], p = k * 500 - S.d - 20; if (p < -14 || p > 334) continue;
+      var bend = Math.sin(p * 0.022 + 0.4), x = p, y = 42 + 16 * bend + S.y * (0.62 + 0.3 * Math.sin(p * 0.03 + 1)) + 1.4 * Math.sin(t * 5 + S.ph), slope = 0.35 * Math.cos(p * 0.022 + 0.4);
+      var fl = 0.22 + 0.78 * Math.max(0, Math.sin(p * 0.05 + S.y * 0.06 + S.ph * 0.18)), w = waterAt(x, y), c = mix(mix(SI_D, w, 0.35), SI_P, fl * fl), l = 5.2 * S.s, h = 1.15 * S.s, tb = Math.sin(t * 22 + S.ph) * 0.8;
+      poly([[x + l * 0.6, y + slope * l * 0.6], [x + l * 0.1, y - h], [x - l * 0.55, y - slope * l * 0.5 - 0.3], [x - l * 0.55, y - slope * l * 0.5 + 0.3], [x + l * 0.1, y + h]], c, 0.95);
+      poly([[x - l * 0.5, y - slope * l * 0.5], [x - l * 0.85, y - slope * l * 0.8 - 1.3 * S.s + tb], [x - l * 0.7, y - slope * l * 0.7]], mix(SI_D, w, 0.2), 0.85);
+      poly([[x - l * 0.5, y - slope * l * 0.5], [x - l * 0.85, y - slope * l * 0.8 + 1.3 * S.s + tb], [x - l * 0.7, y - slope * l * 0.7]], mix(SI_D, w, 0.2), 0.85);
     }
   }
   function snow(u, t) {
     for (var i = 0; i < SNOW.length; i++) {
-      var S = SNOW[i], x = frac((S.x + u * W * S.kx * 0.5) / W) * W, y = frac((S.y + u * H * S.ky + 2 * Math.sin(t * 0.7 + i)) / H) * H;
+      var S = SNOW[i], x = frac((S.x + u * W * S.kx) / W) * W, y = frac((S.y + u * H * S.ky + 2 * Math.sin(TAU * u * S.ph + i)) / H) * H;
       blend(Math.floor(x), Math.floor(y), hex("#b8dce6"), S.a);
     }
   }
-
-  /* ---------- the wrasse ---------- */
-  var L = 100;
-  var C_GREEN0 = hex("#4a9a2a"), C_GREEN1 = hex("#c0e454"), C_STRIPE = hex("#2e7a5a");
-  var C_HEAD0 = hex("#1f7e9a"), C_HEAD1 = hex("#58d8c8"), C_NET = hex("#f06a50");
-  var C_BLUE = hex("#6ad8fa"), C_ORANGE = hex("#f2642a"), C_ORANGE2 = hex("#ff8a3a");
-  var C_DOT = hex("#d86a6a"), C_TEAL = hex("#22a0a8"), C_TAIL = hex("#2a86b8"), C_TAILR = hex("#d8522c");
-  /* half depth along the body: rounded snout, deepest a third of the way back, an even curve down to the tail stalk */
-  var PROF = [0, 4.9, 7.6, 9.5, 10.8, 11.6, 11.9, 11.8, 11.4, 10.7, 9.8, 8.7, 7.5, 6.3, 5.2, 4.4, 4.0, 4.0];
-  function prof(s) {
-    var q = clamp(s, 0, 0.8499) / 0.05, i = Math.floor(q), k = q - i;
-    if (i === 0) return PROF[1] * Math.sqrt(k);
-    return PROF[i] + (PROF[i + 1] - PROF[i]) * k;
-  }
-  function midline(s) { return s < 0.3 ? 1.6 * (1 - s / 0.3) : 0.6 * (s - 0.3); }
-  function fishColor(s, yl, hp, tb) {
-    var v = clamp(yl / hp, -1, 1), c;
-    if (s < 0.4) s += 0.022 * v * v - 0.008;
-    if (s < 0.2) {
-      c = mix(C_HEAD0, C_HEAD1, (v + 1) / 2 * 0.8 + 0.1);
-      var nx = s * L, ang = Math.atan2(yl + 2.6, nx - 9.5), rad = Math.sqrt((nx - 9.5) * (nx - 9.5) + (yl + 2.6) * (yl + 2.6));
-      var net = Math.abs(Math.sin(ang * 3.5 + 0.4 * Math.sin(rad * 0.5))), net2 = Math.abs(Math.sin(rad * 0.55 + ang * 1.2));
-      if ((net < 0.26 || net2 < 0.2) && rad > 3 && s > 0.02) c = mix(c, C_NET, 0.88);
-    } else if (s < 0.212) c = C_BLUE;
-    else if (s < 0.268) c = mix(C_ORANGE2, C_ORANGE, (v + 1) / 2);
-    else if (s < 0.282) c = C_BLUE;
-    else {
-      c = mix(C_GREEN0, C_GREEN1, clamp((v + 1) / 2 * 1.1, 0, 1));
-      if (frac(s * L / 2.3) < 0.36) c = mix(c, C_STRIPE, 0.45);
-      if (Math.abs(v + 0.15) < 0.08 && s < 0.8 && frac(s * L / 4.6) < 0.5) c = mix(c, C_DOT, 0.35);
-      if (s > 0.8) c = mix(c, C_TEAL, sstep(0.8, 0.88, s));
-    }
-    var lit = 1.12 - 0.3 * v * v + (v < -0.25 && v > -0.6 ? 0.1 : 0);
-    return [c[0] * lit, c[1] * lit, c[2] * lit];
-  }
-  function fish(u, t) {
-    var cx = 160 + 182 * Math.sin(TAU * u), cy = 76 + 12 * Math.sin(TAU * u * 2 + 0.6) + 3 * Math.sin(TAU * u * 5);
-    var vx = 182 * TAU * Math.cos(TAU * u), vy = 24 * TAU * Math.cos(TAU * u * 2 + 0.6) + 15 * TAU * Math.cos(TAU * u * 5);
-    var f = Math.tanh(vx / 90), sg = f < 0 ? -1 : 1;
-    if (Math.abs(f) < 0.2) f = 0.2 * sg;
-    var th = clamp(Math.atan2(vy, Math.abs(vx) + 80) * 0.8, -0.3, 0.3) * sg;
-    var ct = Math.cos(th), st = Math.sin(th);
-    var tb = TAU * u * 44, pb = TAU * u * 120, open = 0.65 + 0.35 * Math.abs(Math.cos(tb));
-    function toScreen(xl, yl) { var X = f * xl; return [cx + X * ct - yl * st, cy + X * st + yl * ct]; }
-    var x0 = Math.floor(cx - L / 2 - 8), x1 = Math.ceil(cx + L / 2 + 8), y0 = Math.floor(cy - 30), y1 = Math.ceil(cy + 30);
-    var SUB = [0.25, 0.75];
-    for (var y = Math.max(0, y0); y <= Math.min(H - 1, y1); y++) for (var x = Math.max(0, x0); x <= Math.min(W - 1, x1); x++) {
-      var r = 0, g = 0, b = 0, cov = 0;
-      for (var sy = 0; sy < 2; sy++) for (var sx = 0; sx < 2; sx++) {
-        var dx = x + SUB[sx] - cx, dy = y + SUB[sy] - cy;
-        var pxl = dx * ct + dy * st, pyl = -dx * st + dy * ct;
-        var xl = pxl / f, s = 0.5 - xl / L;
-        if (s < 0 || s > 1) continue;
-        var yl = pyl - 2.2 * s * s * Math.sin(tb - s * 4) - midline(s);
-        if (yl > 0) yl *= 1.12;
-        var hp = prof(s), col = null, al = 1;
-        if (s <= 0.86) {
-          if (Math.abs(yl) <= hp) col = fishColor(s, yl, hp, tb);
-          else if (s > 0.18 && s < 0.84 && yl < -hp && yl > -hp - 2.8) {
-            var fk = (-yl - hp) / 2.8;
-            col = fk < 0.3 ? C_ORANGE : (fk < 0.75 ? C_TEAL : C_BLUE); al = 0.85;
-          } else if (s > 0.5 && s < 0.84 && yl > hp && yl < hp + 2.4) {
-            var ak = (yl - hp) / 2.4;
-            col = ak < 0.4 ? C_ORANGE : C_BLUE; al = 0.8;
-          }
-        } else {
-          var k = (s - 0.86) / 0.14, th2 = 4 + 10.5 * Math.pow(k, 0.8) * open, notch = th2 * sstep(0.45, 1.0, k) * 0.8, ay = Math.abs(yl);
-          if (ay <= th2 && ay >= notch) {
-            var edge = (ay - notch) / Math.max(0.5, th2 - notch);
-            col = edge > 0.8 ? C_TAILR : mix(C_TAIL, C_TEAL, 0.3 + 0.4 * Math.sin(s * 40)); al = 0.9;
-          }
-        }
-        if (col) { r += col[0] * al; g += col[1] * al; b += col[2] * al; cov += al; }
+  /* Posidonia in the sandy gap at the left, bending together in the swell */
+  var BLADES = [];
+  for (q = 0; q < 64; q++) { var bx0 = 58 + h2(q, 1, 71) * 56 + (h2(q, 5, 71) - 0.5) * 16; BLADES.push({ x: bx0, y: rockTop(bx0) + 3 + h2(q, 2, 71) * 7, h: 13 + 15 * h2(q, 3, 71), c: h2(q, 4, 71), ph: h2(q, 5, 71) * 0.9 }); }
+  BLADES.sort(function (a, b) { return a.y - b.y; });
+  function grass(u) {
+    var g0 = hex("#12303a"), g1 = hex("#2a5a30"), g2 = hex("#7a9a3c");
+    for (var i = 0; i < BLADES.length; i++) {
+      var B = BLADES[i], sw = 0.75 * Math.sin(TAU * u * 9 - B.x * 0.045 + B.ph) + 0.3 * Math.sin(TAU * u * 4 + B.ph * 2) + 0.12, n = Math.ceil(B.h);
+      for (var s = 0; s <= n; s++) {
+        var k = s / n, x = B.x + sw * k * k * B.h * 0.6, y = B.y - s * (1 - 0.18 * Math.abs(sw) * k), c = k < 0.5 ? mix(g0, g1, k * 2) : mix(g1, g2, (k - 0.5) * 2 * (0.4 + 0.6 * B.c)), fx = x - Math.floor(x);
+        blend(Math.floor(x), Math.floor(y), c, 1 - fx * 0.7); blend(Math.floor(x) + 1, Math.floor(y), c, fx * 0.9 + (k < 0.6 ? 0.2 : 0));
       }
-      if (cov > 0) blend(x, y, [r / cov, g / cov, b / cov], cov / 4);
     }
-    var phi = Math.PI - 0.55 + 0.55 * Math.sin(pb), base0 = toScreen(L * 0.25, 0.5), base1 = toScreen(L * 0.24, 4.5);
-    var tipA = toScreen(L * 0.25 + Math.cos(phi) * 10, 0.5 + Math.sin(phi) * 10 * 0.6), tipB = toScreen(L * 0.24 + Math.cos(phi + 0.35) * 9, 4.5 + Math.sin(phi + 0.35) * 9 * 0.6);
-    poly([base0, tipA, tipB, base1], hex("#b8f0d8"), 0.42);
-    var eo = toScreen(L * 0.405, -2.6 + midline(0.095));
-    disc(eo[0], eo[1], 2.3, hex("#e87a30"));
-    disc(eo[0], eo[1], 1.4, hex("#0a1018"));
-    blend(Math.floor(eo[0] + 0.5 * sg), Math.floor(eo[1] - 0.6), hex("#e8f0f0"), 0.8);
-    var mo = toScreen(L * 0.495, 0.8);
-    blend(Math.floor(mo[0]), Math.floor(mo[1]), hex("#1a3040"), 0.6);
+  }
+
+  /* ---------- an octopus at home: one arm lies out over the ledge, feels about, and is drawn in as the wrasse comes to the wall ---------- */
+  var OC0 = hex("#5a2c2c"), OC1 = hex("#b07870"), OC2 = hex("#e4bcae");
+  function octopus(u, t) {
+    /* out 0..1: a slow reach before 12 s, a quick withdrawal, a cautious return after 40 s */
+    var out = 1 - win(13.2, 14.6, 36, 44, t), eye = win(1, 4, 13.4, 14.4, t) + win(38, 41, 46, 47.9, t) * 0.999, i, k;
+    /* the head and the bag of the body behind it, breathing in the hollow */
+    var up = 0.3 + 0.7 * out, hx = DEN[0] - 3, hy = DEN[1] + 5.5 - 4.0 * up, br = 0.5 + 0.5 * Math.sin(TAU * u * 12), x, y;
+    function inDen(x, y) { var a = (x - DEN[0]) / 13, b = (y - DEN[1]) / 7.5; return a * a + b * b < 1; }
+    function lump(cx, cy, rx, ry, dim) {
+      for (y = Math.floor(cy - ry); y <= cy + ry; y++) for (x = Math.floor(cx - rx); x <= cx + rx; x++) {
+        var ex = (x + 0.5 - cx) / rx, ey = (y + 0.5 - cy) / ry, r = ex * ex + ey * ey;
+        if (r > 1 || !inDen(x, y)) continue;
+        var l = clamp(0.62 - ey * 0.5 - ex * 0.22 + 0.4 * (vn(x * 0.7, y * 0.7) - 0.5), 0, 1);
+        blend(x, y, mix(hex("#05070e"), l > 0.6 ? mix(OC1, OC2, (l - 0.6) * 2) : mix(OC0, OC1, l / 0.6), dim), 1);
+      }
+    }
+    lump(hx + 6, hy - 0.4 * br, 6.4 + 0.4 * br, 4.6 + 0.3 * br, 0.25 + 0.35 * up);
+    lump(hx, hy, 4.4, 4.4, 0.35 + 0.6 * up);
+    var ez = Math.floor(hy - 2.2), ew = Math.floor(hx - 1.6);
+    for (i = 0; i < 3; i++) blend(ew + i, ez, i === 1 ? hex("#0a0e14") : hex("#fff080"), 0.95 * up);
+    blend(ew, ez - 1, OC2, 0.9 * up); blend(ew + 1, ez - 1, OC2, 0.9 * up); blend(ew + 2, ez - 1, OC2, 0.7 * up);
+    if (out < 0.03) return eye;
+    arm(DEN[0] - 1, DEN[1] + 5, 2.45, 2.9, 40, -0.030, 0.052, 0, out, u);
+    arm(DEN[0] - 6, DEN[1] + 3, 2.95, 3.4, 52, -0.020, 0.046, 2.1, out, u);
+    return eye;
+  }
+  /* an arm: a tapering tube that follows the ledge down to the left and curls at the tip, pale suckers along its lower edge */
+  function arm(ax, ay, an, R0, N, bend, wave, ph, out, u) {
+    var len = 0.98 * out, n = Math.floor(N * out), i, x, y;
+    for (var pass = 0; pass < 2; pass++) {
+      var px0 = ax, py0 = ay, a = an;
+      for (i = 0; i < n; i++) {
+        var k = i / N, tk = i / n;
+        a += bend + wave * Math.sin(k * 7 + TAU * u * 8 + ph) + 0.028 * Math.sin(TAU * u * 5 + k * 3 + ph) + (tk > 0.60 ? (tk - 0.60) * 0.85 : 0);
+        px0 += Math.cos(a) * len; py0 += Math.sin(a) * len * 0.9;
+        var R = R0 * Math.pow(1 - tk, 0.85) + 0.5;
+        if (!pass) { disc(px0 + 0.8, py0 + 1.6, R, hex("#08060e"), 0.30); continue; }
+        /* across the arm: q runs from the pale upper edge to the dark lower one */
+        var nx = -Math.sin(a), ny = Math.cos(a); if (ny < 0) { nx = -nx; ny = -ny; }
+        for (y = Math.floor(py0 - R - 1); y <= py0 + R + 1; y++) for (x = Math.floor(px0 - R - 1); x <= px0 + R + 1; x++) {
+          var dx = x + 0.5 - px0, dy = y + 0.5 - py0, d = Math.sqrt(dx * dx + dy * dy);
+          if (d > R + 0.5) continue;
+          var q = (dx * nx + dy * ny) / R, c = q < -0.1 ? mix(OC1, OC2, clamp(-q * 0.95, 0, 0.8)) : mix(OC1, OC0, clamp(q * 1.1, 0, 1));
+          if (h2(i >> 2, Math.floor(q * 2), 82) > 0.7) c = mix(c, OC0, 0.35);
+          blend(x, y, c, clamp(R + 0.5 - d, 0, 1));
+        }
+        if (i % 4 === 1 && R > 1.0) { blend(Math.floor(px0 + nx * R * 0.72), Math.floor(py0 + ny * R * 0.72), hex("#e8f0f0"), 0.75); }
+      }
+    }
+  }
+
+  /* ---------- wrasses: round bodies swept along a spine that bends as they turn ----------
+     The skin is a texture over (distance from the snout, back to belly); fins are thin sheets. */
+  var TW = 200, TH = 64;
+  function tex(fn) {
+    var T = new Float32Array(TW * TH * 4);
+    for (var y = 0; y < TH; y++) for (var x = 0; x < TW; x++) { var c = fn((x + 0.5) / TW, (y + 0.5) / TH * 2 - 1), i = (y * TW + x) * 4; T[i] = c[0]; T[i + 1] = c[1]; T[i + 2] = c[2]; T[i + 3] = c.length > 3 ? c[3] : 1; }
+    return T;
+  }
+  var GR0 = hex("#3f8f2c"), GR1 = hex("#a4d24a"), GR2 = hex("#dcec90"), LINER = hex("#8a2c20"), HD0 = hex("#1a4482"), HD1 = hex("#2a8c98"), WAVE = hex("#7ae8f8"), BL = hex("#58c8fa"), OR0 = hex("#e2421c"), OR1 = hex("#ff8a3c"), TB = hex("#2a70c8"), TB2 = hex("#7ae0f8"), DEEP = hex("#1c3c8a");
+  /* the male: blue-green head with wandering blue lines, a blue bar, a red-orange bar, then green scales each with a fine red stroke */
+  var SK_M = tex(function (s, v) {
+    var c, L = 100, X = s * L, k = (v + 1) / 2, b = 0.215 - 0.03 * v * v + 0.012 * v;
+    if (s < b) {
+      c = mix(HD0, HD1, clamp(k * 0.9 + 0.1, 0, 1));
+      var ex = X - 11.8, ey = v * 8.6 + 3.0, an = Math.atan2(ey, ex), r = Math.sqrt(ex * ex + ey * ey);
+      var l1 = Math.abs(Math.sin(an * 2.5 + 0.55 * Math.sin(r * 0.55) + 0.4)), l2 = Math.abs(Math.sin(r * 0.62 - 0.6 + 0.6 * Math.sin(an * 3)));
+      if (r > 3.6 && (l1 < 0.24 || (l2 < 0.22 && ex > -2))) c = mix(c, WAVE, 0.9);
+      if (s < 0.018) c = mix(c, hex("#c87a6a"), 0.6);
+      if (Math.abs(v - 0.10) < 0.10 && s > 0.008 && s < 0.045) c = hex("#1a3a72");
+    } else if (s < b + 0.040) c = mix(BL, TB2, 0.4 * (1 - k));
+    else if (s < b + 0.112) c = mix(OR0, OR1, clamp(k * 1.1, 0, 1));
+    else if (s < b + 0.126) c = mix(OR0, GR1, 0.6);
+    else {
+      c = k < 0.5 ? mix(GR0, GR1, k * 2) : mix(GR1, GR2, (k - 0.5) * 1.7);
+      var row = Math.floor((v + 1) * 5.5), col = frac(X / 3.1 + (row % 2) * 0.12);
+      if (col < 0.36) c = mix(c, LINER, 0.62 * (1 - 0.5 * Math.abs(v)));
+      else if (col > 0.78) c = mix(c, GR2, 0.28);
+      if (frac((v + 1) * 5.5) < 0.16) c = mix(c, GR0, 0.35);
+      c = mix(c, HD1, sstep(0.86, 1, s) * 0.8);
+    }
+    return c;
+  });
+  /* female: yellow-green with five pale blue bars; the young one: brighter green, a dark blotch in the middle of the back */
+  function female(young) {
+    return tex(function (s, v) {
+      var k = (v + 1) / 2, X = s * 100, c = mix(hex(young ? "#4a9a28" : "#6a8a30"), hex(young ? "#d8f07a" : "#e8d468"), clamp(k * 1.15, 0, 1));
+      if (!young) for (var i = 0; i < 5; i++) if (Math.abs(s - 0.31 - i * 0.125) < 0.017) c = mix(c, BL, 0.8 * (1 - 0.35 * k));
+      if (frac(X / 4.4) < 0.3 && s > 0.25) c = mix(c, LINER, young ? 0.18 : 0.32);
+      if (s < 0.2) { c = mix(c, hex(young ? "#8ab040" : "#c06838"), 0.55); if (Math.abs(Math.sin(X * 0.5 + v * 4)) < 0.22) c = mix(c, WAVE, 0.75); }
+      if (Math.abs(s - 0.52) < 0.05 && v < -0.35) c = mix(c, hex("#141824"), 0.85);
+      return c;
+    });
+  }
+  var SK_F = female(false), SK_Y = female(true);
+  var FN_DOR = tex(function (s, v) { var k = (v + 1) / 2, ray = frac(s * 26) < 0.3 ? 0.82 : 1, c = k < 0.34 ? OR0 : (k < 0.74 ? mix(HD1, GR0, 0.35) : BL); return [c[0] * ray, c[1] * ray, c[2] * ray, 0.92]; });
+  /* the tail: a lyre, two long lobes round a pale hollow */
+  var FN_TAIL = tex(function (s, v) {
+    var a = Math.abs(v), out = 0.30 + 0.70 * Math.pow(s, 0.75), inn = sstep(0.30, 1.0, s) * 0.86 * out + (s > 0.92 ? 0.05 : 0);
+    if (a > out || a < inn) return [0, 0, 0, 0];
+    var e = (a - inn) / Math.max(0.02, out - inn), c = mix(HD1, TB, sstep(0.05, 0.5, s)), ray = frac(v * 9 / out) < 0.3 ? 0.84 : 1;
+    if (e > 0.42 && e < 0.72 && s > 0.12) c = mix(c, OR0, 0.72); else if (e > 0.86) c = TB2;
+    if (e < 0.14 && s > 0.35) c = mix(c, TB2, 0.7);
+    return [c[0] * ray, c[1] * ray, c[2] * ray, 0.95];
+  });
+  var FN_TAILF = tex(function (s, v) { var a = Math.abs(v), out = 0.34 + 0.5 * s; if (a > out || s > 0.72 + 0.12 * a) return [0, 0, 0, 0]; var c = mix(hex("#c8c050"), hex("#8ad0c8"), s), ray = frac(v * 8) < 0.3 ? 0.8 : 1; return [c[0] * ray, c[1] * ray, c[2] * ray, 0.85]; });
+  var FN_PEC = tex(function (s, v) { var ray = frac((v + 1) * 3.2 + s * 0.3) < 0.36, rnd = 1 - Math.pow(Math.max(0, s - 0.5) * 2, 3) * 0.6; if (Math.abs(v) > rnd) return [0, 0, 0, 0]; var c = s > 0.74 ? DEEP : mix(hex("#7ae8d0"), TB2, s); return [c[0], c[1], c[2], s > 0.74 ? 0.85 : (ray ? 0.72 : 0.38)]; });
+
+  /* half depth along the body, back and belly, and half width, for a body 100 long */
+  var P_UP = [0, 4.7, 7.0, 8.4, 9.4, 10.1, 10.5, 10.9, 11.0, 10.8, 10.4, 9.8, 9.0, 8.1, 7.1, 6.1, 5.2, 4.6, 4.3, 4.3, 4.6];
+  var P_DN = [0, 4.0, 6.3, 7.8, 8.9, 9.7, 10.1, 10.5, 10.6, 10.5, 10.1, 9.4, 8.5, 7.5, 6.5, 5.6, 4.9, 4.4, 4.2, 4.2, 4.5];
+  var P_W = [0, 3.0, 4.5, 5.3, 5.9, 6.3, 6.5, 6.5, 6.3, 6.0, 5.6, 5.1, 4.6, 4.0, 3.4, 2.8, 2.3, 1.8, 1.4, 1.1, 0.8];
+  function pf(P, s) { if (s < 0.05) return P[1] * Math.sqrt(Math.max(0, s) / 0.05); var q = clamp(s, 0, 0.9999) * 20, i = Math.floor(q); return P[i] + (P[i + 1] - P[i]) * (q - i); }
+
+  var LW = 176, LH = 120, L2 = 2, LN = LW * L2, LM = LH * L2, LC = new Float32Array(LN * LM * 3), LZ = new Float32Array(LN * LM), LA = new Float32Array(LN * LM), OX = 0, OY = 0, CURT = null;
+  /* vertex: x, y (sub-pixels), nearness, texture s, texture v, light */
+  function tri(a, b, c) {
+    var ar = (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1]);
+    if (ar > -1e-6 && ar < 1e-6) return;
+    var iv = 1 / ar, x0 = Math.max(0, Math.floor(Math.min(a[0], b[0], c[0]))), x1 = Math.min(LN - 1, Math.ceil(Math.max(a[0], b[0], c[0]))), y0 = Math.max(0, Math.floor(Math.min(a[1], b[1], c[1]))), y1 = Math.min(LM - 1, Math.ceil(Math.max(a[1], b[1], c[1])));
+    for (var y = y0; y <= y1; y++) for (var x = x0; x <= x1; x++) {
+      var X = x + 0.5, Y = y + 0.5, w0 = ((b[0] - X) * (c[1] - Y) - (c[0] - X) * (b[1] - Y)) * iv, w1 = ((c[0] - X) * (a[1] - Y) - (a[0] - X) * (c[1] - Y)) * iv, w2 = 1 - w0 - w1;
+      if (w0 < -1e-4 || w1 < -1e-4 || w2 < -1e-4) continue;
+      var z = a[2] * w0 + b[2] * w1 + c[2] * w2, i = y * LN + x;
+      if (z < LZ[i]) continue;
+      var tx = (a[3] * w0 + b[3] * w1 + c[3] * w2) * TW | 0, ty = ((a[4] * w0 + b[4] * w1 + c[4] * w2) + 1) * 0.5 * TH | 0;
+      if (tx < 0) tx = 0; if (tx >= TW) tx = TW - 1; if (ty < 0) ty = 0; if (ty >= TH) ty = TH - 1;
+      var j = (ty * TW + tx) * 4, al = CURT[j + 3];
+      if (al <= 0) continue;
+      var l = a[5] * w0 + b[5] * w1 + c[5] * w2, r = CURT[j] * l, g = CURT[j + 1] * l, bb = CURT[j + 2] * l, o = i * 3;
+      if (l > 1.25) { r += (l - 1.25) * 130; g += (l - 1.25) * 150; bb += (l - 1.25) * 140; }
+      if (al > 0.99) { LZ[i] = z; LC[o] = r; LC[o + 1] = g; LC[o + 2] = bb; LA[i] = 1; }
+      else { if (al > 0.8) LZ[i] = z; var q = LA[i], n = al + q * (1 - al); LC[o] = (r * al + LC[o] * q * (1 - al)) / n; LC[o + 1] = (g * al + LC[o + 1] * q * (1 - al)) / n; LC[o + 2] = (bb * al + LC[o + 2] * q * (1 - al)) / n; LA[i] = n; }
+    }
+  }
+  function quad(a, b, c, d) { tri(a, b, c); tri(a, c, d); }
+
+  var NS = 30, NR = 9, SPX = new Float64Array(NS + 1), SPW = new Float64Array(NS + 1), SPC = new Float64Array(NS + 1), SPS = new Float64Array(NS + 1);
+  /* o: { L, yaw(t), x, y, nose (sine of nose-down pitch), skin, tail, male, beat (tail beats), row (pectoral beats) } */
+  function wrasse(o, u, t) {
+    var L = o.L, G = L / 100, i, j, H0 = 0.28, st = 1 / NS, lag = o.lag || 0.9, sn = o.nose, P, seg = L * st;
+    OX = Math.floor(o.x - LW / 2); OY = Math.floor(o.y - LH / 2);
+    var NW = Math.min(LN, Math.ceil((L * 0.78 + 14) * 2 * 1.0) * L2), xa = Math.max(0, ((LN - NW) >> 2) << 1), xb = Math.min(LN, xa + NW), ha = Math.min(LM, Math.ceil(L * 0.80 + 14) * L2), ya = Math.max(0, ((LM - ha) >> 2) << 1), yb = Math.min(LM, ya + ha);
+    for (i = ya; i < yb; i++) { LZ.fill(-1e9, i * LN + xa, i * LN + xb); LA.fill(0, i * LN + xa, i * LN + xb); }
+    var tb = TAU * u * o.beat, calm = o.go;
+    for (i = 0; i <= NS; i++) {
+      var s = i * st, ps = o.yaw(t - s * lag) + (0.05 + 0.24 * calm) * s * s * Math.sin(tb - s * 4.2);
+      SPC[i] = Math.cos(ps); SPS[i] = Math.sin(ps);
+    }
+    var i0 = Math.round(H0 * NS); SPX[i0] = 0; SPW[i0] = 0;
+    for (i = i0 + 1; i <= NS; i++) { SPX[i] = SPX[i - 1] - SPC[i - 1] * seg; SPW[i] = SPW[i - 1] - SPS[i - 1] * seg; }
+    for (i = i0 - 1; i >= 0; i--) { SPX[i] = SPX[i + 1] + SPC[i] * seg; SPW[i] = SPW[i + 1] + SPS[i] * seg; }
+    /* place a point: s along, h up from the spine, d sideways to the left of the fish */
+    function at(s, h, d, tx, tv, li, back) {
+      var q = clamp(s, 0, 1) * NS, a = Math.min(NS - 1, Math.floor(q)), f = q - a, c = SPC[a] + (SPC[a + 1] - SPC[a]) * f, n = SPS[a] + (SPS[a + 1] - SPS[a]) * f, X = SPX[a] + (SPX[a + 1] - SPX[a]) * f, w = SPW[a] + (SPW[a + 1] - SPW[a]) * f;
+      if (back) { X -= c * back; w -= n * back; }
+      X -= n * d; w += c * d;
+      var pr = 1 + w / 420, along = (H0 - s) * L - (back || 0);
+      return [(o.x + X * pr - OX) * L2, (o.y + (along * sn - h) * pr - OY) * L2, w, tx, tv, li];
+    }
+    /* the light: from above, softened by blue from everywhere, with the net of the waves running over the back */
+    function light(up, ww, s) {
+      var net = Math.sin(s * 17 + o.x * 0.12 + TAU * u * 9) + Math.sin(s * 9 - o.x * 0.07 - TAU * u * 7);
+      var l = 0.58 + 0.54 * Math.max(0, up * 0.80 + ww * 0.36) + 0.12 * ww - 0.20 * Math.max(0, -up);
+      if (up > 0.1 && net > 0.9) l += (net - 0.9) * 0.42 * up;
+      var hl = up * 0.72 + ww * 0.66; if (hl > 0.90) l += (hl - 0.90) * 3.4;
+      return l;
+    }
+    /* sheets first behind, z-buffer sorts the rest */
+    CURT = o.skin;
+    for (var side = -1; side <= 1; side += 2) {
+      P = null;
+      for (i = 0; i <= NS; i++) {
+        var S = i === 0 ? 0.004 : i * st, U = pf(P_UP, S) * G, D = pf(P_DN, S) * G, wd = pf(P_W, S) * G, row = [];
+        for (j = 0; j <= NR; j++) {
+          var ph = j / NR * Math.PI, ca = Math.cos(ph), sa = Math.sin(ph), h = ca > 0 ? ca * U : ca * D, a2 = Math.min(NS, i);
+          var nw = side * sa * SPC[a2];
+          row.push(at(S, h, side * sa * wd, S, -ca, light(ca, Math.max(0, nw), S)));
+          row[j][6] = nw;
+        }
+        if (P) for (j = 0; j < NR; j++) if (row[j][6] + row[j + 1][6] + P[j][6] + P[j + 1][6] > -0.35) quad(P[j], P[j + 1], row[j + 1], row[j]);
+        P = row;
+      }
+    }
+    /* back fin and belly fin, rippling a little */
+    var DOR = o.dor || FN_DOR, rip, k;
+    CURT = DOR;
+    for (var fin = 0; fin < 2; fin++) {
+      var s0 = fin ? 0.50 : 0.24, s1 = 0.90, hh = (fin ? 3.3 : 4.0) * G, n2 = 14; P = null;
+      for (i = 0; i <= n2; i++) {
+        k = i / n2; var s2 = s0 + (s1 - s0) * k, base = (fin ? -pf(P_DN, s2) : pf(P_UP, s2)) * G * 0.95, env = Math.min(1, k * 6, (1 - k) * 5 + 0.25); rip = Math.sin(tb * 1.0 - s2 * 9) * 0.9 * G;
+        var p0 = at(s2, base, 0, k, -1, fin ? 0.75 : 1.0), p1 = at(s2 + 0.02, base + (fin ? -1 : 1) * hh * env, rip, k, 1, fin ? 0.8 : 1.12);
+        p0[2] += 0.05; if (P) quad(P[0], P[1], p1, p0);
+        P = [p0, p1];
+      }
+    }
+    /* tail: a sheet swinging behind the last of the spine */
+    CURT = o.tail; var CL = (o.male ? 23 : 17) * G, sp = (o.male ? 13.5 : 9.5) * G * (0.90 + 0.10 * Math.cos(tb * 2 + 1)), sway = (0.10 + 0.5 * calm) * Math.sin(tb - 5.0), grid = null;
+    for (i = 0; i <= 5; i++) {
+      var rw = []; k = i / 5;
+      for (j = 0; j <= 6; j++) { var vv = j / 3 - 1; rw.push(at(1, -vv * sp, CL * k * k * sway, k, vv, 0.92 - 0.14 * vv, CL * k - 1.5 * G)); }
+      if (grid) for (j = 0; j < 6; j++) quad(grid[j], grid[j + 1], rw[j + 1], rw[j]);
+      grid = rw;
+    }
+    /* pectoral fins: the wrasse rows with them, both together */
+    CURT = FN_PEC; var pb = TAU * u * o.row, sweep = 0.62 + 0.60 * Math.sin(pb), tw = 0.35 * Math.cos(pb), PL = 15.5 * G, PWd = 4.6 * G;
+    for (side = -1; side <= 1; side += 2) {
+      grid = null; var wb = pf(P_W, 0.30) * G * 0.92, cs = Math.cos(sweep), ss = Math.sin(sweep);
+      for (i = 0; i <= 3; i++) {
+        k = i / 3; rw = [];
+        for (j = 0; j <= 3; j++) { vv = j / 1.5 - 1; var half = PWd * (0.30 + 0.85 * k), upb = -1.0 * G - k * PL * 0.30 * (0.6 + tw) - vv * half; rw.push(at(0.30, upb, side * (wb + k * PL * ss + 0.5 + vv * tw * half * 0.6), k, vv, 1.05 + 0.2 * tw, k * PL * cs)); }
+        if (grid) for (j = 0; j < 3; j++) quad(grid[j], grid[j + 1], rw[j + 1], rw[j]);
+        grid = rw;
+      }
+    }
+    /* down to the frame */
+    var wt = waterAt(o.x, o.y), hz = o.haze || 0.05;
+    for (var y = ya / L2; y < yb / L2; y++) for (var x = xa / L2; x < xb / L2; x++) {
+      var r = 0, g = 0, b = 0, n = 0;
+      for (j = 0; j < 4; j++) { var e = (y * L2 + (j >> 1)) * LN + x * L2 + (j & 1), al = LA[e]; if (al > 0) { n += al; e *= 3; r += LC[e] * al; g += LC[e + 1] * al; b += LC[e + 2] * al; } }
+      if (n > 0) blend(OX + x, OY + y, [r / n * (1 - hz) + wt[0] * hz, g / n * (1 - hz) + wt[1] * hz, b / n * (1 - hz) + wt[2] * hz], n / 4);
+    }
+    /* the eye: a red-gold ring, a wet black pupil that looks about, one point of light */
+    for (side = -1; side <= 1; side += 2) {
+      var es = 0.118, see = side * SPC[Math.round(es * NS)];
+      if (see < 0.12) continue;
+      var E = at(es, 3.0 * G, side * pf(P_W, es) * G * 0.98, 0, 0, 0), exx = E[0] / L2 + OX, eyy = E[1] / L2 + OY, R = 2.75 * G, dir = SPC[3] < 0 ? -1 : 1, lx = 0.45 * G * Math.sin(TAU * u * 7) * see, ly = 0.3 * G * Math.sin(TAU * u * 5 + 1);
+      for (y = Math.floor(eyy - R - 1); y <= eyy + R + 1; y++) for (x = Math.floor(exx - R - 1); x <= exx + R + 1; x++) {
+        var dx = (x + 0.5 - exx) / Math.max(0.4, see), dy = y + 0.5 - eyy, d = Math.sqrt(dx * dx + dy * dy), dp = Math.sqrt((dx - lx * dir) * (dx - lx * dir) + (dy - ly) * (dy - ly));
+        if (d > R + 0.5) continue;
+        blend(x, y, d > R - 0.45 * G ? hex("#0e2a4a") : mix(hex("#ffb050"), hex("#e84a20"), clamp(dy / R * 0.5 + 0.5, 0, 1)), clamp(R + 0.5 - d, 0, 1));
+        blend(x, y, hex("#04070c"), clamp(R * 0.56 + 0.45 - dp, 0, 1));
+      }
+      if (L > 60) blend(Math.floor(exx - 0.2 * dir + 0.5), Math.floor(eyy - 0.9 * G), hex("#e8f0f0"), 0.95);
+    }
+  }
+
+  /* ---------- the ways they swim: the male goes along the wall and back, stooping once to pick at it ---------- */
+  function yawOf(v) { return Math.acos(clamp(Math.tanh(v), -0.9999, 0.9999)); }
+  function mx(t) { var w = TAU * t / DURATION; return 152 + 104 * Math.sin(w) + 9 * Math.sin(3 * w + 0.8); }
+  function mv(t) { var w = TAU * t / DURATION; return 104 * Math.cos(w) + 27 * Math.cos(3 * w + 0.8); }
+  function dip(t) { return win(9.6, 11.6, 13.0, 15.2, t); }
+  var MALE = { L: 96, skin: SK_M, tail: FN_TAIL, male: true, yaw: function (t) { return yawOf(mv(t) / 17); }, beat: 46, row: 78, x: 0, y: 0, nose: 0, go: 0, lag: 1.0, haze: 0.03 };
+  function male(u, t) {
+    var v = mv(t), w = TAU * u, f = Math.tanh(v / 17), peck = dip(t);
+    MALE.x = mx(t); MALE.y = 74 + 9 * Math.sin(w * 2 + 0.9) + 2.4 * Math.sin(w * 5) + 6 * peck + 1.2 * Math.sin(TAU * t * 1.5) * win(11.4, 11.9, 12.6, 13.2, t);
+    MALE.nose = 0.06 * Math.sin(w * 3 + 1) + 0.42 * peck; MALE.go = 0.15 + 0.6 * Math.abs(v) / 164;
+    wrasse(MALE, u, t);
+  }
+  function hx(t) { var w = TAU * t / DURATION; return 104 + 40 * Math.sin(w * 2 + 2.2) + 12 * Math.sin(w * 5); }
+  function hv(t) { var w = TAU * t / DURATION; return 80 * Math.cos(w * 2 + 2.2) + 60 * Math.cos(w * 5); }
+  var FEM = { L: 50, skin: SK_F, tail: FN_TAILF, yaw: function (t) { return yawOf(hv(t) / 26); }, beat: 62, row: 104, x: 0, y: 0, nose: 0, go: 0, lag: 0.6, haze: 0.14 };
+  function jx(t) { var w = TAU * t / DURATION; return 172 + 26 * Math.sin(w * 3 + 0.4) + 10 * Math.sin(w * 7 + 2); }
+  function jv(t) { var w = TAU * t / DURATION; return 78 * Math.cos(w * 3 + 0.4) + 70 * Math.cos(w * 7 + 2); }
+  var JUV = { L: 32, skin: SK_Y, tail: FN_TAILF, yaw: function (t) { return yawOf(jv(t) / 24); }, beat: 84, row: 130, x: 0, y: 0, nose: 0, go: 0, lag: 0.4, haze: 0.10 };
+  function company(u, t) {
+    var w = TAU * u;
+    FEM.x = hx(t); FEM.y = 126 + 5 * Math.sin(w * 3) + 2 * Math.sin(w * 7 + 1); FEM.nose = 0.16 + 0.14 * Math.sin(w * 4); FEM.go = 0.2 + Math.abs(hv(t)) / 260; wrasse(FEM, u, t);
+    JUV.x = jx(t); JUV.y = 124 + 4 * Math.sin(w * 5 + 2) + 1.5 * Math.sin(w * 9); JUV.nose = 0.2 * Math.sin(w * 6 + 1); JUV.go = 0.2 + Math.abs(jv(t)) / 260; wrasse(JUV, u, t);
+  }
+
+  /* sounds that belong to a moment of the film: played when the film runs over their frame */
+  var CUES = [], LASTFR = -9, SND = null;
+  function cues(fr) {
+    if (SND && fr === LASTFR + 1 && SND.ctx.state === "running") for (var i = 0; i < CUES.length; i++) if (CUES[i][0] === fr) CUES[i][1](SND.ctx.currentTime + 0.02);
+    LASTFR = fr;
   }
 
   function render(fr) {
     var t = (fr % FRAMES) / FPS, u = t / DURATION;
     F.set(BASE);
     rays(u);
-    shoal(u, t);
+    chromis(u, t, false);
+    silver(u, t);
     caustics(u);
     polyps(u);
-    fish(u, t);
+    octopus(u, t);
+    company(u, t);
+    grass(u);
+    chromis(u, t, true);
+    male(u, t);
     snow(u, t);
     for (var p = 0, o = 0; p < W * H; p++, o += 4) { px[o] = F[p * 3]; px[o + 1] = F[p * 3 + 1]; px[o + 2] = F[p * 3 + 2]; px[o + 3] = 255; }
     A.grade(px, W, H, { exposure: 1.0, saturation: 1.1, shadows: [2, 8, 16, 0.3], focus: [0.5, 0.45, 0.6, 0.7, 0.06, 2] });
     A.bloom(px, W, H, BLOOM);
     A.print(px, W, H, LUT, fr, PRINT);
     fctx.putImageData(frame, 0, 0);
+    cues(fr % FRAMES);
   }
 
   /* ---------- sound: the sea heard from inside, the crackle of the reef ---------- */
@@ -560,13 +834,31 @@ excerpt: "A Mediterranean reef twelve metres down, drawn pixel by pixel in the b
     var timers = [setInterval(function () {
       if (Math.random() < 0.4) { var b = ctx.currentTime + Math.random(), n = 3 + Math.floor(Math.random() * 6); for (var q = 0; q < n; q++) bubble(b + q * (0.05 + Math.random() * 0.12)); }
     }, 7000)];
-    return { ctx: ctx, out: out, timers: timers };
+    /* the wrasse picking at the stone: dry little clicks */
+    function pick(when) {
+      for (var n = 0; n < 3; n++) {
+        var s = ctx.createBufferSource(), bp = ctx.createBiquadFilter(), g = ctx.createGain(), w = when + n * 0.42 + Math.random() * 0.1;
+        s.buffer = brown; bp.type = "bandpass"; bp.frequency.value = 1900 + Math.random() * 900; bp.Q.value = 3;
+        g.gain.setValueAtTime(0.0001, w); g.gain.exponentialRampToValueAtTime(0.9, w + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, w + 0.05);
+        s.connect(bp); bp.connect(g); g.connect(out); s.start(w, Math.random() * 3); s.stop(w + 0.06);
+      }
+    }
+    /* the shoal going by: a soft rush of water */
+    function rush(when) {
+      var s = ctx.createBufferSource(), bp = ctx.createBiquadFilter(), g = ctx.createGain();
+      s.buffer = brown; s.loop = true; bp.type = "bandpass"; bp.Q.value = 0.8; bp.frequency.setValueAtTime(300, when); bp.frequency.linearRampToValueAtTime(900, when + 4); bp.frequency.linearRampToValueAtTime(350, when + 9);
+      g.gain.setValueAtTime(0.0001, when); g.gain.exponentialRampToValueAtTime(0.16, when + 4); g.gain.exponentialRampToValueAtTime(0.0001, when + 9);
+      s.connect(bp); bp.connect(g); g.connect(out); s.start(when); s.stop(when + 9.1);
+    }
+    CUES = [[352, pick], [790, rush]];
+    SND = { ctx: ctx, out: out, timers: timers };
+    return SND;
   }
 
   A.mount({
     prefix: "orw", app: "wrasse-app",
     W: W, H: H, fps: FPS, frames: FRAMES,
-    frame0: Math.round(FRAMES * 0.2),
+    frame0: 15,
     film: film, frameColor: "#05101a", gain: 1.1,
     render: render, startAudio: startAudio
   });

@@ -23,8 +23,9 @@ Dosya yolu ve adlandırma kuralları `game/` ve `apps/` ile aynıdır (`game/REA
 | `art-kit.js` | Bütün piksel sahneler: palet indirgeme, çizim tamponu, ışık ve renk geçişleri, oynatıcı kabuğu (`A.mount`) |
 | `art-car.js` | Cars dizisi: sayfadaki `CAR` çizimini açar; kapı, ayna, far, direksiyon ve tekerlek durumunu saate göre birleştirir; arabanın yerini, gölgesini ve yansımasını verir. Arabalar `tools/art_cars.py` ile çizilir (fotoğraf hatlarından); çizimi orada değiştirip betiği çalıştırın (`python tools/art_cars.py opel-astra`; araba başına yaklaşık 2 dakika), `CAR` satırını elle düzeltmeyin |
 | `art-jet.js` | Aircraft dizisi (on uçak): sayfadaki `JET` satırı uçağın küçük 3B modelidir (hareketli kanatçıklar, kapaklar, füze ve bombalar); betik onu canlı çizer, altındaki araziyi/denizi/bulutu geçirir, füze, bomba, işaret fişeği, buhar, alev ve dumanı yapar. Manevralar her sayfada `story: function (t, P, K)` içindedir. Modeller `tools/art_jets.py` ile gerçek ölçülerinden kurulur; `JET` satırını elle düzeltmeyin. Harita kenarları birleşir, kamera 48 saniyede tam sayıda harita geçer (`move`); su dalgalarının katsayıları 0,25'in katı olmalı |
-| `retro-kit.js` | Eski bilgisayar dizisi (Computers): Disk Check, Installing, Printing, Copying, Dialling, Defragmenting |
+| `retro-kit.js` | Eski bilgisayar dizisi (Computers): Disk Check, Blue Screen, Installing, Printing, Copying, Dialling, Defragmenting |
 | `gl-player.js` | Bütün WebGL sahneleri: oynatıcı kabuğu (`mount`) |
+| `gl-cat.js` | WebGL sahnelerinde yürüyen kedi (`makeCat(THREE, tüy, göz)` → `group`, `pose(yol, hız, kuyruk, bakış)`): Snow Under a Lamp, Autumn Courtyard, Library at Night |
 
 ## Yeni sahne eklerken
 

@@ -21,9 +21,9 @@ Within each group they run through one day, from sunrise into the small hours.
 <div class="art-grid">
 
   <a class="art-card" href="/art/webgl/turbines-in-the-fog/">
-    <img src="/images/art/webgl/turbines-in-the-fog.webp" alt="A white wind turbine on a grassy ridge at sunrise above a sea of fog, with more turbines rising out of the fog on far ridges, rendered in 3D" fetchpriority="high" width="960" height="540">
+    <img src="/images/art/webgl/turbines-in-the-fog.webp" alt="A white wind turbine at the end of a gravel track above a sea of fog at sunrise, sheep walking out of the mist, rendered in 3D" fetchpriority="high" width="960" height="540">
     <span class="art-title">Turbines in the Fog</span>
-    <span class="art-meta">A highland ridge at sunrise: a white turbine turning close by, its twisted blades catching the low sun, a sea of fog drifting in the valleys and more turbines rising out of it on the far ridges, birds crossing and pasture bells below · three.js · 48 s loop</span>
+    <span class="art-meta">A highland ridge at sunrise above a rolling sea of fog: dewy grass and flowers in the wind, a bank of fog that climbs over the turbine and clears again, sheep walking out of the mist and a kestrel hanging in the wind · three.js · 48 s loop</span>
   </a>
 
   <a class="art-card" href="/art/webgl/balloons-at-sunrise/">
@@ -35,31 +35,31 @@ Within each group they run through one day, from sunrise into the small hours.
   <a class="art-card" href="/art/webgl/tea-terraces/">
     <img src="/images/art/webgl/tea-terraces.webp" alt="Rows of tea bushes on terraced hills with mist in the valley at dawn, rendered in 3D" width="960" height="540">
     <span class="art-title">Tea Terraces</span>
-    <span class="art-meta">Tea terraces in Rize at dawn: thousands of clipped bushes following the contours into stream gullies, white farmhouses on the far slope, an old alder framing the view, mist breathing in the valley and ridge after ridge fading into blue haze as the first sun turns the rows gold · three.js · 48 s loop</span>
+    <span class="art-meta">Tea terraces in Rize at dawn: thousands of clipped bushes following the contours into stream gullies, white farmhouses on the far slope, an old alder framing the view, a small ropeway carrying crates of leaves over the valley, mist breathing below and ridge after ridge fading into blue haze as the first sun turns the rows gold · three.js · 48 s loop</span>
   </a>
 
   <a class="art-card" href="/art/webgl/misty-forest/">
-    <img src="/images/art/webgl/misty-forest.webp" alt="Sunbeams through mist in a spruce and beech forest with ferns and a fallen log, rendered in 3D" width="960" height="540">
+    <img src="/images/art/webgl/misty-forest.webp" alt="A roe buck standing in a shaft of sunlight in a misty spruce and beech forest, with a mossy fallen log, mushrooms and ferns in front, rendered in 3D" width="960" height="540">
     <span class="art-title">Misty Forest</span>
-    <span class="art-meta">A path into a misty spruce and beech forest at dawn: low sun breaking through the canopy in slow shafts of light, mist drifting between the trunks, ferns and a mossy fallen log · three.js · 48 s loop</span>
+    <span class="art-meta">Early autumn in a spruce and beech forest above the Black Sea: shafts of low sun shifting with the mist and cut by the trunks, moss, ferns and mushrooms round a fallen log, a roe buck that steps out of the haze and starts at a falling cone, and a jay crossing the light · three.js · 48 s loop</span>
   </a>
 
   <a class="art-card" href="/art/webgl/washing-in-the-wind/">
     <img src="/images/art/webgl/washing-in-the-wind.webp" alt="Laundry on lines between colourful wooden houses above a street leading to the sea, rendered in 3D" loading="lazy" width="960" height="540">
     <span class="art-title">Washing in the Wind</span>
-    <span class="art-meta">Washing lines across a steep street of old wooden houses: sheets, a shirt and towels billowing in the breeze with the sun shining through them, the Bosphorus at the foot of the street · three.js · 48 s loop</span>
+    <span class="art-meta">Washing lines across a steep street of old wooden houses: sheets, a shirt and towels billowing in the breeze with the sun shining through them, a child's ball bouncing downhill, a basket going down on a cord for bread, the Bosphorus at the foot of the street · three.js · 48 s loop</span>
   </a>
 
   <a class="art-card" href="/art/webgl/hazelnuts-drying/">
-    <img src="/images/art/webgl/hazelnuts-drying.webp" alt="Hazelnuts spread on a tarpaulin to dry in front of a village house, rendered in 3D" loading="lazy" width="960" height="540">
+    <img src="/images/art/webgl/hazelnuts-drying.webp" alt="Hazelnuts spread to dry on a blue tarpaulin in a village yard, a hen and her chicks walking past and a jute sack tipped on its side, rendered in 3D" loading="lazy" width="960" height="540">
     <span class="art-title">Hazelnuts Drying</span>
-    <span class="art-meta">Hazelnuts drying on a tarpaulin in a Giresun village yard: thousands of nuts in and out of their husks, a wooden rake, jute sacks and a cat asleep in the shade, the Black Sea beyond the hazel slopes · three.js · 48 s loop</span>
+    <span class="art-meta">A Giresun village yard in warm light: thousands of hazelnuts drying on a tarpaulin, a tipped sack that spills a few more, a hen leading her chicks past, a cloud shadow and a gust that lifts the corner of the sheet · three.js · 48 s loop</span>
   </a>
 
   <a class="art-card" href="/art/webgl/autumn-courtyard/">
     <img src="/images/art/webgl/autumn-courtyard.webp" alt="A courtyard with a golden plane tree and fallen leaves before a timber-framed house, rendered in 3D" loading="lazy" width="960" height="540">
     <span class="art-title">Autumn Courtyard</span>
-    <span class="art-meta">A stone courtyard in Safranbolu in late autumn: a plane tree in golden leaf shedding leaves onto the cobbles, a trickling çeşme and low sun raking across the timber-framed walls · three.js · 48 s loop</span>
+    <span class="art-meta">A stone courtyard in Safranbolu in late autumn: a plane tree in golden leaf shedding leaves onto the cobbles, a black cat that stops when a small whirl lifts them, a trickling çeşme and low sun raking across the timber-framed walls · three.js · 48 s loop</span>
   </a>
 
   <a class="art-card" href="/art/webgl/thunder-over-the-wheat/">
@@ -75,15 +75,15 @@ Within each group they run through one day, from sunrise into the small hours.
   </a>
 
   <a class="art-card" href="/art/webgl/night-on-the-plateau/">
-    <img src="/images/art/webgl/night-on-the-plateau.webp" alt="The Milky Way over a plateau with a glowing tent and a campfire, rendered in 3D" loading="lazy" width="960" height="540">
+    <img src="/images/art/webgl/night-on-the-plateau.webp" alt="The Milky Way over a wooden highland house, a glowing tent and a campfire with a shepherd dog beside it, rendered in 3D" loading="lazy" width="960" height="540">
     <span class="art-title">Night on the Plateau</span>
-    <span class="art-meta">A moonless night on a high plateau: the Milky Way over dark ridges, a tent glowing from a lantern inside, a teapot on the stones of a dying campfire and fireflies blinking in the grass · three.js · 48 s loop</span>
+    <span class="art-meta">A moonless night on a high plateau: the Milky Way over a wooden house with lit windows, a tent glowing from a lantern, a teapot by a dying campfire, a shepherd dog lifting its head at an owl, a shooting star and mist sliding into the valley · three.js · 48 s loop</span>
   </a>
 
   <a class="art-card" href="/art/webgl/snow-under-a-lamp/">
     <img src="/images/art/webgl/snow-under-a-lamp.webp" alt="Snow falling through the light of an old street lamp beside a snowy house with a lit window, rendered in 3D" loading="lazy" width="960" height="540">
     <span class="art-title">Snow Under a Lamp</span>
-    <span class="art-meta">A quiet side street in heavy snow at night: flakes glowing in the warm cone of an old lamp and glinting on the ground, snow-laden pines, a car half buried, icicles over a lit window and footprints to the door slowly filling · three.js · 48 s loop</span>
+    <span class="art-meta">A quiet side street in heavy snow at night: flakes glowing in the warm cone of an old lamp and glinting on the ground, snow-laden pines, a car half buried, icicles over a lit window footprints to the door slowly filling, and a cat that stops under the light until a clump of snow falls · three.js · 48 s loop</span>
   </a>
 
   <a class="art-card" href="/art/webgl/volcano-at-night/">
@@ -105,15 +105,15 @@ Within each group they run through one day, from sunrise into the small hours.
   </a>
 
   <a class="art-card" href="/art/webgl/jellyfish/">
-    <img src="/images/art/webgl/jellyfish.webp" alt="Moon jellyfish glowing in deep blue water, rendered in 3D" loading="lazy" width="960" height="540">
+    <img src="/images/art/webgl/jellyfish.webp" alt="Clear moon jellyfish with pink horseshoe marks drifting in green-blue water while a shoal of small silver fish parts round the largest, rendered in 3D" loading="lazy" width="960" height="540">
     <span class="art-title">Jellyfish</span>
-    <span class="art-meta">A small bloom of moon jellyfish in deep blue water: sunlight rippling over see-through bells that glow at the rim as they pulse, a far bloom lost in the haze, frilly arms and fine tentacles trailing, light shafts and marine snow · three.js · 48 s loop</span>
+    <span class="art-meta">A bloom of moon jellyfish pulsing in the Black Sea: a shoal of small fish parts round them, a large one passes close to the lens, and sparks of living light glow when a cloud covers the sun · three.js · 48 s loop</span>
   </a>
 
   <a class="art-card" href="/art/webgl/ferry-crossing/">
-    <img src="/images/art/webgl/ferry-crossing.webp" alt="A glass of tea and a simit on a ferry rail above the wake at golden hour, rendered in 3D" loading="lazy" width="960" height="540">
+    <img src="/images/art/webgl/ferry-crossing.webp" alt="A glass of tea and a simit on the stern rail of a ferry at golden hour, gulls overhead and another ferry passing the domes and minarets of Istanbul, rendered in 3D" loading="lazy" width="960" height="540">
     <span class="art-title">Ferry Crossing</span>
-    <span class="art-meta">Tea and a simit on the stern rail of an Istanbul ferry at golden hour: the churning wake, sun glitter on the Bosphorus, gulls gliding alongside and the domes of the old city in warm haze · three.js · 48 s loop</span>
+    <span class="art-meta">Tea and a simit on the stern rail of a Bosphorus ferry at golden hour: a foaming wake and a path of glitter, a gull that catches a thrown piece of simit, another ferry passing with its smoke and horn, and domes, minarets and a round tower in the haze · three.js · 48 s loop</span>
   </a>
 
   <a class="art-card" href="/art/webgl/heavy-swell/">
@@ -123,15 +123,15 @@ Within each group they run through one day, from sunrise into the small hours.
   </a>
 
   <a class="art-card" href="/art/webgl/lighthouse-at-dusk/">
-    <img src="/images/art/webgl/lighthouse-at-dusk.webp" alt="A red-and-white lighthouse sweeping its beams over the sea at dusk, rendered in 3D" loading="lazy" width="960" height="540">
+    <img src="/images/art/webgl/lighthouse-at-dusk.webp" alt="A red and white lighthouse on a rocky headland at dusk with two soft beams, a keeper's cottage with a lit window and a trawler going home, rendered in 3D" loading="lazy" width="960" height="540">
     <span class="art-title">Lighthouse at Dusk</span>
-    <span class="art-meta">A red-and-white lighthouse on a rocky headland at blue hour: soft beams sweeping through the haze, an afterglow path on a slow swell, surf white on the rocks, the first stars · three.js · 48 s loop</span>
+    <span class="art-meta">A red-and-white lighthouse on a rocky headland as the afterglow fades: soft beams turning through the haze, a trawler going home with its lamps lit, the keeper climbing the tower with a lantern, and a big wave that breaks over the outer rock and sends the gulls up · three.js · 48 s loop</span>
   </a>
 
   <a class="art-card" href="/art/webgl/harbour-at-night/">
     <img src="/images/art/webgl/harbour-at-night.webp" alt="A fishing harbour at night with lamp reflections on calm water and moored wooden boats, rendered in 3D" loading="lazy" width="960" height="540">
     <span class="art-title">Harbour at Night</span>
-    <span class="art-meta">A small Black Sea fishing harbour at night: old houses with jutting upper floors and tiled roofs, long rippling reflections of the quay lamps on calm water, wooden boats at their moorings, a green harbour light blinking under a thin moon · three.js · 48 s loop</span>
+    <span class="art-meta">A small Black Sea fishing harbour at night: old houses with jutting upper floors and tiled roofs, long rippling reflections of the quay lamps on calm water, wooden boats at their moorings, one small boat coming in with a lantern at its bow, a green harbour light blinking under a thin moon · three.js · 48 s loop</span>
   </a>
 
 </div>
@@ -141,9 +141,9 @@ Within each group they run through one day, from sunrise into the small hours.
 <div class="art-grid">
 
   <a class="art-card" href="/art/webgl/morning-tea/">
-    <img src="/images/art/webgl/morning-tea.webp" alt="A tulip-shaped glass of tea on a saucer by a sunlit window, rendered in 3D" loading="lazy" width="960" height="540">
+    <img src="/images/art/webgl/morning-tea.webp" alt="A thin-waisted glass of red tea on a saucer by a sunlit window above the sea, with a simit, sugar cubes and a sparrow on the sill, rendered in 3D" loading="lazy" width="960" height="540">
     <span class="art-title">Morning Tea</span>
-    <span class="art-meta">A glass of tea by a window above the sea: light through the tea and the glass, window-bar shadows sliding across the table, lace curtains stirring, a simit on a plate, steam and dust in the sun · three.js · 48 s loop</span>
+    <span class="art-meta">A glass of tea by a sunlit window: light bent through the glass and the red tea, steam curling up, a sugar cube that drops in and melts, a fishing boat out on the sea and a sparrow on the sill · three.js · 48 s loop</span>
   </a>
 
   <a class="art-card" href="/art/webgl/watch-movement/">
@@ -167,7 +167,7 @@ Within each group they run through one day, from sunrise into the small hours.
   <a class="art-card" href="/art/webgl/kitchen-simmering/">
     <img src="/images/art/webgl/kitchen-simmering.webp" alt="A warm tiled kitchen with a steaming enamel pot on a gas stove, rendered in 3D" loading="lazy" width="960" height="540">
     <span class="art-title">Kitchen, Simmering</span>
-    <span class="art-meta">A small Black Sea kitchen on a winter evening: an enamel pot simmering on a blue gas flame, its lid rattling, steam curling into the lamp light and snow beyond the fogged window · three.js · 48 s loop</span>
+    <span class="art-meta">A small Black Sea kitchen on a winter evening: an enamel pot simmering on a blue gas flame, its lid rattling until the pot boils over, steam curling into the lamp light and snow beyond the fogged window · three.js · 48 s loop</span>
   </a>
 
   <a class="art-card" href="/art/webgl/record-player/">
@@ -179,13 +179,13 @@ Within each group they run through one day, from sunrise into the small hours.
   <a class="art-card" href="/art/webgl/rain-on-the-window/">
     <img src="/images/art/webgl/rain-on-the-window.webp" alt="Raindrops on a window at night in front of blurred city lights, with a plant and a mug on the sill, rendered in 3D" loading="lazy" width="960" height="540">
     <span class="art-title">Rain on the Window</span>
-    <span class="art-meta">Rain on a window at night: drops on the glass each holding a small upside-down picture of the blurred city lights, drops running down and leaving trails, a traffic light changing across the street · three.js · 48 s loop</span>
+    <span class="art-meta">Rain on a window at night: drops on the glass each holding a small upside-down picture of the blurred city lights, drops running down and leaving trails, a traffic light changing across the street, the last bus stopping and going on, far lightning over the roofs · three.js · 48 s loop</span>
   </a>
 
   <a class="art-card" href="/art/webgl/library-at-night/">
-    <img src="/images/art/webgl/library-at-night.webp" alt="A dark library reading room with one green lamp lit over an open book and moonlight from arched windows, rendered in 3D" loading="lazy" width="960" height="540">
+    <img src="/images/art/webgl/library-at-night.webp" alt="A long library reading room at night with a green lamp over an open book, a grey cat on the table and moonlight on two floors of bookshelves, rendered in 3D" loading="lazy" width="960" height="540">
     <span class="art-title">Library at Night</span>
-    <span class="art-meta">An old reading room after closing: one green banker's lamp still lit over an open book, moonlight from tall arched windows sliding across the tables, dust drifting in the beams · three.js · 48 s loop</span>
+    <span class="art-meta">An old reading room after closing: one green banker's lamp still lit over an open book, moonlight from tall arched windows on two floors of shelves, a grey cat walking along the table, a cloud crossing the moon and a watchman's torch behind the frosted door · three.js · 48 s loop</span>
   </a>
 
 </div>

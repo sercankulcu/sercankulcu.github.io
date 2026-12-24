@@ -1,11 +1,11 @@
 ---
 layout: without-sidebar
 title: "Silent Pier"
-description: "An early morning on a Black Sea pier, drawn pixel by pixel in the browser: a painted fishing boat, a rowing boat, fish crates and a small harbour light."
+description: "A slow walk along a Black Sea pier in the morning haze, drawn in the browser: a painted fishing boat, a gull at the fish crates and dolphins past the light."
 permalink: /art/silent-pier/
 header:
   image: art/silent-pier.png
-excerpt: "A slow walk along a Black Sea pier in the morning haze, drawn pixel by pixel in the browser: a painted fishing boat, a rowing boat, fish crates and a small harbour light, looping every 48 seconds."
+excerpt: "A slow walk along a Black Sea pier in the morning haze, drawn pixel by pixel in the browser: a painted fishing boat, a rowing boat, a jumping fish, a gull that steals from the crates, a small harbour light and three dolphins passing beyond it, looping every 48 seconds."
 ---
 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,8..60,300;0,8..60,400;1,8..60,300&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -202,15 +202,15 @@ excerpt: "A slow walk along a Black Sea pier in the morning haze, drawn pixel by
   </div>
 
   <div role="button" class="iskele-screen" id="isk-screen" tabindex="0" aria-label="Play or pause the scene">
-    <canvas id="isk-stage" width="1280" height="720" aria-label="A Black Sea pier on a hazy morning: a painted fishing boat and a rowing boat moored alongside, fish crates, lifebuoys on the rail, a red and white harbour light, gulls and Giresun Island in the distance"></canvas>
+    <canvas id="isk-stage" width="1280" height="720" aria-label="A Black Sea pier on a hazy morning: a painted fishing boat and a rowing boat moored alongside, fish crates, lifebuoys on the rail, a red and white harbour light and Giresun Island in the distance. A fish jumps, a gull steals from the crates, another leaves the rail, and dolphins pass beyond the light"></canvas>
   </div>
 
   <div class="iskele-bar">
     <button class="isk-key" id="isk-play" type="button" aria-label="Pause" title="Pause (Space)">
       <svg viewBox="0 0 16 16" aria-hidden="true"><path id="isk-ico-play" d="M4 2h3v12H4zM9 2h3v12H9z"></path></svg>
     </button>
-    <input type="range" id="isk-scrub" min="0" max="1439" step="1" value="316" aria-label="Time">
-    <span class="iskele-clock" id="isk-clock">00:10 / 00:48</span>
+    <input type="range" id="isk-scrub" min="0" max="1439" step="1" value="378" aria-label="Time">
+    <span class="iskele-clock" id="isk-clock">00:12 / 00:48</span>
     <button class="isk-key" id="isk-sound" type="button" aria-label="Sound on" title="Sound on (M)">
       <svg viewBox="0 0 16 16" aria-hidden="true"><path id="isk-ico-sound" d="M3 6h2.5L9 3v10L5.5 10H3zM11.2 5.1l1-1c2.4 2 2.4 5.8 0 7.8l-1-1c1.7-1.5 1.7-4.3 0-5.8z"></path></svg>
     </button>
@@ -803,7 +803,6 @@ excerpt: "A slow walk along a Black Sea pier in the morning haze, drawn pixel by
 
   var GULL_A = ["X.......X", ".XX...XX.", "...XXX...", "....X...."];
   var GULL_B = [".........", "...XXX...", ".XX.X.XX.", "X.......X"];
-  var PERCH = ["XX.....", ".XXXXX.", ".XXXXXX", "..XX..."];
 
   function sprite(rows, wx, wy, wz, scale, r, g, b) {
     var ox = wx - camPos[0], oy = wy - camPos[1], oz = wz - camPos[2];
@@ -840,14 +839,6 @@ excerpt: "A slow walk along a Black Sea pier in the morning haze, drawn pixel by
     sprite((Math.floor(t * 4.5) % 2) ? GULL_A : GULL_B, gx, gy, gz, 1, 44, 50, 52);
     var k2 = (u * 1 + 0.62) % 1;
     sprite((Math.floor(t * 3.6) % 2) ? GULL_A : GULL_B, 22 - k2 * 44, 7.1 + Math.sin(k2 * TAU) * 0.8, -58, 1, 92, 101, 104);
-    var pz = -11.3, gap = camPos[2] - pz;
-    if (gap > 5.2) {
-      sprite(PERCH, HALF - 0.13, DECK_Y + 1.06, pz, 1, 226, 230, 226);
-    } else {
-      var f = (5.2 - gap) / 9; if (f > 1) f = 1;
-      sprite((Math.floor(t * 6.5) % 2) ? GULL_A : GULL_B,
-        HALF - 0.13 + f * 3.4, DECK_Y + 1.06 + f * 4.2, pz - f * 6.5, 1, 198, 205, 203);
-    }
   }
 
   /* The harbour light: two short red flashes every six seconds. */
@@ -920,15 +911,221 @@ excerpt: "A slow walk along a Black Sea pier in the morning haze, drawn pixel by
     A.print(px, W, H, LUT, fr, PRINT);
   }
 
+  var hash = A.hash;
+  /*
+   * Small visitors: round limbs and flat shapes on a card that faces the viewer, in metres, feet at the
+   * origin, facing +x. Collected with limb() and poly(), then drawn by visit() with depth, fog and light.
+   */
+  var PARTS = [], VLIGHT = { amb: [0.9, 0.9, 0.9], key: [0.3, 0.3, 0.3], d: [0, 0.8, 0.6] };
+  function limb(x0, y0, r0, x1, y1, r1, c) { PARTS.push([0, x0, y0, r0, x1, y1, r1, c]); }
+  function poly(p, c) { PARTS.push([1, p, c]); }
+  function clamp1(v) { return v < 0 ? 0 : (v > 1 ? 1 : v); }
+  function ease(v) { v = clamp1(v); return v * v * (3 - 2 * v); }
+  function span01(t, a, b) { return ease((t - a) / (b - a)); }
+  function visit(wx, wy, wz, flip, size, rot, bias, L) {
+    var P = PARTS; PARTS = [];
+    var ox = wx - camPos[0], oy = wy - camPos[1], oz = wz - camPos[2];
+    var d = ox * camF[0] + oy * camF[1] + oz * camF[2];
+    if (d < 0.3) return;
+    var k = H / (2 * tanH * d) * size, i, j, q, e;
+    var sx = ((ox * camR[0] + oy * camR[1] + oz * camR[2]) / d / (tanH * aspect) * 0.5 + 0.5) * W;
+    var sy = (0.5 - (ox * camU[0] + oy * camU[1] + oz * camU[2]) / d / tanH * 0.5) * H;
+    var c = Math.cos(rot || 0) * k, s = Math.sin(rot || 0) * k, bx0 = 1e9, by0 = 1e9, bx1 = -1e9, by1 = -1e9, S = [];
+    function X(x, y) { return sx + flip * (x * c - y * s); }
+    function Y(x, y) { return sy - (x * s + y * c); }
+    for (i = 0; i < P.length; i++) {
+      var p = P[i];
+      if (p[0] === 0) {
+        var r0 = Math.max(0.42, p[3] * k), r1 = Math.max(0.42, p[6] * k), rm = Math.max(r0, r1);
+        q = { t: 0, x: X(p[1], p[2]), y: Y(p[1], p[2]), r: r0, dr: r1 - r0, c: p[7] };
+        q.dx = X(p[4], p[5]) - q.x; q.dy = Y(p[4], p[5]) - q.y; q.l = 1 / (q.dx * q.dx + q.dy * q.dy + 1e-6);
+        q.x0 = Math.min(q.x, q.x + q.dx) - rm; q.x1 = Math.max(q.x, q.x + q.dx) + rm; q.y0 = Math.min(q.y, q.y + q.dy) - rm; q.y1 = Math.max(q.y, q.y + q.dy) + rm;
+      } else {
+        q = { t: 1, p: [], c: p[2], x0: 1e9, x1: -1e9, y0: 1e9, y1: -1e9 };
+        for (j = 0; j < p[1].length; j += 2) {
+          var vx = X(p[1][j], p[1][j + 1]), vy = Y(p[1][j], p[1][j + 1]);
+          q.p.push(vx, vy); q.x0 = Math.min(q.x0, vx); q.x1 = Math.max(q.x1, vx); q.y0 = Math.min(q.y0, vy); q.y1 = Math.max(q.y1, vy);
+        }
+      }
+      if (q.x0 < bx0) bx0 = q.x0; if (q.x1 > bx1) bx1 = q.x1; if (q.y0 < by0) by0 = q.y0; if (q.y1 > by1) by1 = q.y1;
+      S.push(q);
+    }
+    bx0 = Math.max(0, Math.floor(bx0)); by0 = Math.max(0, Math.floor(by0)); bx1 = Math.min(W - 1, Math.ceil(bx1)); by1 = Math.min(H - 1, Math.ceil(by1));
+    L = L || VLIGHT;
+    var fg = fogAt(d), zd = d - (bias || 0), n = S.length;
+    for (var y = by0; y <= by1; y++) for (var x = bx0; x <= bx1; x++) {
+      var idx = y * W + x;
+      if (zd >= zbuf[idx]) continue;
+      var R = 0, G = 0, B = 0, hits = 0;
+      for (var m = 0; m < 5; m++) {
+        var fx = x + (m === 4 ? 0.5 : (m & 1 ? 0.8 : 0.2)), fy = y + (m === 4 ? 0.5 : (m === 0 || m === 3 ? 0.3 : 0.7));
+        for (i = n - 1; i >= 0; i--) {
+          q = S[i];
+          if (fx < q.x0 || fx > q.x1 || fy < q.y0 || fy > q.y1) continue;
+          var ny = 0.45, nx = 0, nz = 0.9;
+          if (q.t === 0) {
+            var ax = fx - q.x, ay = fy - q.y, tt = (ax * q.dx + ay * q.dy) * q.l; tt = tt < 0 ? 0 : (tt > 1 ? 1 : tt);
+            ax -= q.dx * tt; ay -= q.dy * tt;
+            var rr = q.r + q.dr * tt; e = (ax * ax + ay * ay) / (rr * rr);
+            if (e > 1) continue;
+            nx = ax / rr * 0.78; ny = -ay / rr * 0.78; nz = Math.sqrt(1 - e * 0.6);
+          } else {
+            var inside = false, pp = q.p;
+            for (var a = 0, b = pp.length - 2; a < pp.length; b = a, a += 2) if ((pp[a + 1] > fy) !== (pp[b + 1] > fy) && fx < (pp[b] - pp[a]) * (fy - pp[a + 1]) / (pp[b + 1] - pp[a + 1]) + pp[a]) inside = !inside;
+            if (!inside) continue;
+          }
+          var kk = nx * L.d[0] + ny * L.d[1] + nz * L.d[2], am = 0.82 + 0.18 * ny; if (kk < 0) kk = 0;
+          R += q.c[0] * (L.amb[0] * am + L.key[0] * kk); G += q.c[1] * (L.amb[1] * am + L.key[1] * kk); B += q.c[2] * (L.amb[2] * am + L.key[2] * kk);
+          hits++;
+          break;
+        }
+      }
+      if (!hits) continue;
+      R /= hits; G /= hits; B /= hits;
+      var o = idx * 4, al = hits >= 4 ? 1 : hits / 5;
+      R += (FOG[0] - R) * fg; G += (FOG[1] - G) * fg; B += (FOG[2] - B) * fg;
+      px[o] += (R - px[o]) * al; px[o + 1] += (G - px[o + 1]) * al; px[o + 2] += (B - px[o + 2]) * al;
+      if (al > 0.5) zbuf[idx] = zd;
+    }
+  }
+
+  /*
+   * A bird one unit long from tail to beak, standing on its feet. fold 1: wings closed; otherwise flap is the
+   * angle of the wings (-1 down .. 1 up). duck lowers the head to peck. C holds the colours, fat the girth, tl the length of the tail.
+   */
+  function bird(C, fold, flap, duck, stand) {
+    var hx = 0.27 + duck * 0.10, hy = 0.53 - duck * 0.34, sy = 0.40, w = flap < 0 ? flap * 0.62 : flap, F = C.fat || 1, TL = C.tl || 0.60, t1, t2;
+    if (fold < 1) {
+      t1 = Math.sin(w * 1.15) * 0.42 * (C.span || 1); t2 = t1 + Math.sin(w * 1.15 - 0.35 * (1 - w)) * 0.48 * (C.span || 1);
+      var f1 = Math.sin(w * 0.75 + 0.42) * 0.42 * (C.span || 1), f2 = f1 + Math.sin(w * 0.75 + 0.42 - 0.35 * (1 - w)) * 0.42 * (C.span || 1);
+      poly([-0.04, sy, 0.22, sy + 0.02, 0.32, sy + f1, 0.24, sy + (f1 + f2) * 0.52, 0.08, sy + f2, 0.00, sy + f1 * 0.85], C.under || C.wing);
+    }
+    poly([-0.18, 0.42, -TL, C.tailUp || 0.27, -TL - 0.02, (C.tailUp || 0.27) - 0.08, -0.16, 0.24], C.tail || C.wing);
+    if (stand > 0) {
+      limb(0.00, 0.24, 0.020, 0.03, 0.03, 0.014, C.leg); limb(0.03, 0.02, 0.014, 0.12, 0.012, 0.012, C.leg);
+      limb(0.08, 0.24, 0.020, 0.10, 0.03, 0.014, C.leg); limb(0.10, 0.02, 0.014, 0.19, 0.012, 0.012, C.leg);
+    }
+    limb(-0.20 / F, 0.33, 0.085 * F, 0.10, 0.35, 0.165 * F, C.belly);
+    limb(-0.20 / F, 0.37, 0.075 * F, 0.08, 0.35 + 0.05 * F, 0.125 * F, C.back);
+    limb(0.14, 0.38, 0.13, hx - 0.03, hy - 0.05, 0.085, C.neck || C.belly);
+    poly([hx + 0.07, hy + 0.05, hx + 0.12 + C.bill, hy - 0.02 - duck * 0.05, hx + 0.08, hy - 0.06], C.beak);
+    limb(hx, hy, 0.105 * F, hx + 0.02, hy - 0.005, 0.098 * F, C.head);
+    if (C.cap) limb(hx - 0.06, hy + 0.055 * F, 0.065 * F, hx + 0.03, hy + 0.065 * F, 0.055 * F, C.cap);
+    if (C.bib) limb(hx + 0.06, hy - 0.07, 0.04, hx + 0.02, hy - 0.12, 0.05, C.bib);
+    limb(hx + 0.045, hy + 0.02, 0.024, hx + 0.045, hy + 0.02, 0.024, [16, 14, 14]);
+    if (fold >= 1) {
+      poly([0.12, 0.44, 0.00, 0.47, -0.28, 0.38, 0.10 - TL, 0.28, -0.26, 0.26, 0.04, 0.29], C.wing);
+      if (C.bar) poly([0.10, 0.38, 0.02, 0.46, -0.04, 0.45, 0.03, 0.30], C.bar);
+      poly([-0.24, 0.35, 0.04 - TL, 0.27, 0.08 - TL, 0.24, -0.22, 0.27], C.tip || C.wing);
+    } else {
+      poly([-0.15, sy - 0.01, 0.20, sy + 0.01, 0.23, sy + t1 * 0.95, 0.06, sy + (t1 + t2) * 0.5, -0.15, sy + t2 * 0.98, -0.20, sy + t1 * 0.8], C.wing);
+      poly([0.13, sy + t1 * 0.7 + t2 * 0.3, 0.06, sy + (t1 + t2) * 0.52, -0.16, sy + t2, -0.17, sy + (t1 + t2) * 0.5], C.tip || C.wing);
+    }
+  }
+
+  /* One soft pixel at a place in the world, and a ring of them lying on the water. */
+  function dot(wx, wy, wz, a, c, bias) {
+    var ox = wx - camPos[0], oy = wy - camPos[1], oz = wz - camPos[2], d = ox * camF[0] + oy * camF[1] + oz * camF[2];
+    if (d < 0.3) return;
+    var X = Math.floor(((ox * camR[0] + oy * camR[1] + oz * camR[2]) / d / (tanH * aspect) * 0.5 + 0.5) * W), Y = Math.floor((0.5 - (ox * camU[0] + oy * camU[1] + oz * camU[2]) / d / tanH * 0.5) * H);
+    if (X < 0 || Y < 0 || X >= W || Y >= H || d - (bias || 0) > zbuf[Y * W + X]) return;
+    var o = (Y * W + X) * 4;
+    px[o] += (c[0] - px[o]) * a; px[o + 1] += (c[1] - px[o + 1]) * a; px[o + 2] += (c[2] - px[o + 2]) * a;
+  }
+  function ring(x, y, z, r, a, c) { for (var i = 0; i < 110; i++) dot(x + Math.cos(i * TAU / 110) * r, y, z + Math.sin(i * TAU / 110) * r, a, c, 0.4); }
+
+  /* The small sounds are tied to the frames of what makes them, and only when the film runs forward. */
+  var CUES = [], LASTFR = -9, SND = null;
+  function cues(fr) {
+    if (SND && fr === LASTFR + 1 && SND.ctx.state === "running") for (var i = 0; i < CUES.length; i++) if (CUES[i][0] === fr) CUES[i][1](SND.ctx.currentTime + 0.02, CUES[i][2]);
+    LASTFR = fr;
+  }
+
+  /* What happens on the way out: a fish jumps, a gull helps itself from the crates, another leaves the rail, and dolphins pass beyond the light. */
+  var GULLC = { back: [138, 150, 162], wing: [120, 134, 148], under: [206, 212, 214], belly: [250, 250, 244], head: [252, 251, 246], beak: [236, 166, 60], leg: [206, 120, 84], tail: [244, 244, 240], tip: [34, 38, 44], bill: 0.06, tailUp: 0.30, fat: 1.0, tl: 0.56, span: 1.35 };
+  var HAZEL = { amb: [0.80, 0.83, 0.85], key: [0.26, 0.24, 0.20], d: [-0.35, 0.80, 0.49] };
+  var FOAMW = [238, 243, 238], SILV = [198, 214, 222], SILD = [70, 96, 116];
+
+  var LEAP = [[5.4, -2.95, 0.9], [6.5, -3.65, 0.6], [7.6, -4.35, 0.3]];
+  function drawFish(t) {
+    for (var i = 0; i < LEAP.length; i++) {
+      var tc = t - LEAP[i][0], x0 = LEAP[i][1], z = LEAP[i][2], T = 0.78, j, k, a;
+      if (tc < -0.1 || tc > 3.4) continue;
+      if (tc > 0 && tc < T) {
+        k = tc / T; var x = x0 - 0.62 * k, y = 2.05 * k * (1 - k) - 0.06; a = Math.atan2(2.05 * (1 - 2 * k), 0.62) * 0.62;
+        limb(-0.17, 0.0, 0.018, -0.05, 0.012, 0.050, SILD); limb(-0.05, 0.012, 0.052, 0.13, 0.004, 0.036, SILD);
+        limb(-0.14, -0.012, 0.016, 0.11, -0.016, 0.034, SILV); poly([-0.15, 0, -0.27, 0.075, -0.235, 0, -0.27, -0.075], SILD); poly([-0.02, 0.05, -0.08, 0.10, -0.09, 0.04], SILD);
+        limb(0.115, 0.012, 0.012, 0.115, 0.012, 0.012, [20, 22, 24]);
+        visit(x, y, z, -1, 1.9, a, 0, HAZEL);
+      }
+      for (j = 0; j < 2; j++) {
+        var td = tc - j * T, xs = x0 - 0.62 * j; if (td < 0) continue;
+        a = clamp1(1 - td / 2.4); ring(xs, 0.02, z, 0.10 + 0.55 * td, 0.40 * a, FOAMW); if (td > 0.35) ring(xs, 0.02, z, 0.02 + 0.55 * (td - 0.35), 0.28 * a, FOAMW);
+        if (td < 0.5) for (var n = 0; n < 16; n++) { var an = n * 2.4, v = 0.35 + 0.5 * hash(n + 3), vy = 1.1 + 1.2 * hash(n + 17); dot(xs + Math.cos(an) * v * td, 0.03 + vy * td - 4.9 * td * td, z + Math.sin(an) * v * td * 0.6, 0.95, FOAMW, 0.4); }
+      }
+    }
+  }
+
+  function drawGullOn(t) {
+    var x, y, z, k, e, f = 1, fold = 1, flap = 0, stand = 1, rot = 0, duck = 0, fish = 0;
+    if (t > 7.6 && t < 15) {
+      x = -1.20; y = DECK_Y + 0.74; z = 0.72;
+      if (t < 9.4) {
+        k = (t - 7.6) / 1.8; e = 1 - (1 - k) * (1 - k); x -= 5 * (1 - e); z -= 5 * (1 - e); y += 2.3 * (1 - e) - 0.5 * Math.sin(e * Math.PI) * (1 - 0.4 * e);
+        fold = 0; flap = t < 8.4 ? 0.55 * Math.sin(t * 14) : 0.5 + 0.42 * Math.sin(t * 24); stand = t > 9.0 ? 1 : 0; rot = 0.40 * span01(t, 8.7, 9.2);
+      } else if (t < 12.2) {
+        if (t < 9.65) { fold = 0; flap = 0.75; }
+        duck = 1.05 * Math.max(span01(t, 10.1, 10.3) * (1 - span01(t, 10.6, 10.8)), span01(t, 11.1, 11.3) * (1 - span01(t, 11.6, 11.8))); fish = t > 11.3 ? 1 : 0;
+      } else { k = (t - 12.2) / 2.8; f = 1; x += 6.8 * k * (0.35 + 0.65 * k); z -= 6 * k * (0.35 + 0.65 * k); y += 2.6 * k + 0.25 * Math.sin(Math.min(1, k * 5) * Math.PI); fold = 0; flap = Math.sin((t - 12.2) * 15 + 1.2); stand = 0; rot = 0.24; fish = 1; }
+      gullAt(x, y, z, f, 0.66, rot, fold, flap, duck, stand, fish);
+    }
+    if (t < 27) {
+      x = HALF - 0.13; y = DECK_Y + 0.92; z = -11.3; f = -1; fold = 1; flap = 0; stand = 1; rot = 0; duck = 0;
+      if (t > 14 && t < 16.5) f = 1;
+      duck = 0.65 * span01(t, 17.0, 17.3) * (1 - span01(t, 18.4, 18.7)) * (0.85 + 0.15 * Math.sin(t * 17)); rot = 0.32 * span01(t, 19.5, 19.8) * (1 - span01(t, 20.7, 21.0));
+      if (t > 21.8) { k = (t - 21.8) / 4.6; if (k > 1) return; f = 1; x += 7.0 * k * (0.35 + 0.65 * k); z -= 9 * k * (0.35 + 0.65 * k); y += 4.0 * k + 0.25 * Math.sin(Math.min(1, k * 6) * Math.PI); fold = 0; flap = Math.sin((t - 21.8) * 14 + 1.2); stand = 0; rot = 0.24; }
+      gullAt(x, y, z, f, 0.66, rot, fold, flap, duck, stand, 0);
+    }
+  }
+  function gullAt(x, y, z, f, size, rot, fold, flap, duck, stand, fish) {
+    bird(GULLC, fold, flap, duck, stand);
+    if (fish) { var hx = 0.27 + duck * 0.10 + 0.17, hy = 0.53 - duck * 0.39 - 0.03; limb(hx - 0.02, hy + 0.05, 0.030, hx + 0.03, hy - 0.13, 0.034, SILV); poly([hx + 0.02, hy - 0.13, hx - 0.02, hy - 0.25, hx + 0.09, hy - 0.24], SILD); limb(hx - 0.03, hy + 0.05, 0.02, hx + 0.01, hy - 0.10, 0.018, SILD); }
+    visit(x, y, z, f, size, rot, 0.20, HAZEL);
+  }
+
+  /* Dolphins roll at the surface: each body follows an arc, and the sea hides whatever is below it. */
+  var DOLB = [34, 48, 60], DOLW = [168, 180, 182];
+  function drawDolphins(t) {
+    if (t < 33 || t > 47) return;
+    for (var i = 0; i < 3; i++) for (var n = 0; n < 5; n++) {
+      var t0 = 33.4 + i * 0.75 + n * 2.7, T = 1.75, tc = t - t0; if (tc < -0.1 || tc > T + 1.6) continue;
+      var k = tc / T, xc = 12.0 - i * 1.1 - n * 3.1 - 1.5 * k, z = -50 - i * 1.6, j, R = 1.25, yc = -0.72, a0 = 2.75 - 3.3 * k, P = [];
+      if (tc > 0 && tc < T) {
+        for (j = 0; j <= 7; j++) { var a = a0 - 0.5 + j * 0.205; P.push([Math.cos(a) * R, yc + Math.sin(a) * R, [0.03, 0.09, 0.16, 0.22, 0.235, 0.20, 0.14, 0.055][j]]); }
+        limb(P[0][0], P[0][1], 0.05, P[0][0] - 0.10 * Math.sin(a0 - 0.5) * -1 + 0.05, P[0][1] - 0.18, 0.12, DOLB);
+        for (j = 0; j < 7; j++) limb(P[j][0] * 0.95, yc + (P[j][1] - yc) * 0.95, P[j][2] * 0.9, P[j + 1][0] * 0.95, yc + (P[j + 1][1] - yc) * 0.95, P[j + 1][2] * 0.9, DOLW);
+        for (j = 0; j < 7; j++) limb(P[j][0] * 1.03, yc + (P[j][1] - yc) * 1.03, P[j][2], P[j + 1][0] * 1.03, yc + (P[j + 1][1] - yc) * 1.03, P[j + 1][2], DOLB);
+        var q = P[4], b = a0 - 0.5 + 4 * 0.205; poly([Math.cos(b + 0.16) * (R + 0.18), yc + Math.sin(b + 0.16) * (R + 0.18), Math.cos(b - 0.20) * (R + 0.62), yc + Math.sin(b - 0.20) * (R + 0.62), Math.cos(b - 0.16) * (R + 0.18), yc + Math.sin(b - 0.16) * (R + 0.18)], DOLB);
+        visit(xc, 0, z, 1, 1.4, 0, 0, HAZEL);
+      }
+      var s = clamp1(1 - Math.abs(tc - T * 0.5) / (T * 0.5 + 1.4));
+      for (j = -7; j <= 7; j++) dot(xc + j * 0.21, 0.02 + 0.03 * hash(j + 9 + Math.floor(t * 8)), z + 0.3, 0.75 * s * (hash(j * 3.1 + i) > 0.25 ? 1 : 0.3), FOAMW, 1.5);
+    }
+  }
+
   function render(fr) {
     var t = (fr % FRAMES) / FPS;
     setCamera(t);
+    cues(fr % FRAMES);
     drawSkyAndSea(t);
     drawMesh(world);
     deckShadows();
     buildBoat(t); buildTaka(t); buildFar(t); drawMesh(boat);
     buildRope(t); drawMesh(rope);
     drawBirds(t);
+    drawFish(t);
+    drawGullOn(t);
+    drawDolphins(t);
     veil(t);
     drawLamp(t);
     dissolve(t);
@@ -1000,13 +1197,42 @@ excerpt: "A slow walk along a Black Sea pier in the morning haze, drawn pixel by
     ];
     setTimeout(function () { gull(ctx.currentTime + 1.4); }, 900);
 
-    return { ctx: ctx, out: out, timers: timers };
+    /* Two tools for the event sounds: a breath of filtered noise and a gliding tone. */
+    function hiss(when, dur, f0, f1, q, amp, rise) {
+      var s = ctx.createBufferSource(); s.buffer = buf; s.loop = true;
+      var bp = ctx.createBiquadFilter(); bp.type = "bandpass"; bp.Q.value = q;
+      bp.frequency.setValueAtTime(f0, when); bp.frequency.exponentialRampToValueAtTime(f1, when + dur);
+      var g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, when);
+      g.gain.exponentialRampToValueAtTime(amp, when + (rise || 0.006));
+      g.gain.exponentialRampToValueAtTime(0.0001, when + dur);
+      s.connect(bp); bp.connect(g); g.connect(soft);
+      s.start(when, Math.random() * 3); s.stop(when + dur + 0.03);
+    }
+    function note(when, dur, type, f0, f1, amp, rise) {
+      var o = ctx.createOscillator(); o.type = type;
+      o.frequency.setValueAtTime(f0, when); o.frequency.exponentialRampToValueAtTime(f1, when + dur);
+      var g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, when);
+      g.gain.exponentialRampToValueAtTime(amp, when + (rise || 0.008));
+      g.gain.exponentialRampToValueAtTime(0.0001, when + dur);
+      o.connect(g); g.connect(soft);
+      o.start(when); o.stop(when + dur + 0.03);
+    }
+    function plop(when) { note(when, 0.14, "sine", 260, 620, 0.05, 0.01); hiss(when + 0.03, 0.30, 2400, 1200, 0.8, 0.30); }
+    function wings(when, n) { for (var k = 0; k < n; k++) hiss(when + k * 0.23, 0.17, 460, 260, 0.9, 0.30 * (1 - k * 0.09), 0.05); }
+    function pat(when) { hiss(when, 0.07, 700, 380, 1.6, 0.28); }
+    function cry(when) { gull(when); }
+    function blow(when) { hiss(when + 0.3, 0.55, 1500, 700, 0.8, 0.13, 0.06); hiss(when + 1.1, 0.7, 700, 400, 0.7, 0.10, 0.2); }
+    CUES = [[162, plop], [185, plop], [195, plop], [218, plop], [251, plop], [252, wings, 4], [280, pat], [336, pat], [366, wings, 7], [588, cry], [654, wings, 8], [1014, blow], [1038, blow], [1095, blow], [1176, blow], [1257, blow]];
+    SND = { ctx: ctx, out: out, timers: timers };
+    return SND;
   }
 
   A.mount({
     prefix: "isk", app: "iskele-app",
     W: W, H: H, fps: FPS, frames: FRAMES,
-    frame0: Math.round(FRAMES * 0.22),
+    frame0: 378,
     film: film, frameColor: "#0d1214", gain: 0.624,
     render: render, startAudio: startAudio
   });

@@ -1,11 +1,11 @@
 ---
 layout: without-sidebar
 title: "Disk Check, 7 AM"
-description: "An empty school computer lab at dawn, drawn pixel by pixel in the browser: after a power cut one machine checks its disk and waits for someone to press Enter."
+description: "An empty school computer lab at dawn, drawn pixel by pixel in the browser: one machine checks its disk after a power cut and waits for someone to press Enter."
 permalink: /art/disk-check/
 header:
   image: art/disk-check.png
-excerpt: "An empty school computer lab at seven in the morning, drawn pixel by pixel in the browser: the power went off in the night, one machine in a row of three checks its disk on a blue screen and waits for someone to press Enter. Loops every 48 seconds."
+excerpt: "An empty school computer lab at seven in the morning, drawn pixel by pixel in the browser: one machine in a row of three checks its disk after a power cut, the first sun comes in between the monitors, and the caretaker passes in the dark glass of the other two. Loops every 48 seconds."
 ---
 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,8..60,300;0,8..60,400;1,8..60,300&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -200,16 +200,16 @@ excerpt: "An empty school computer lab at seven in the morning, drawn pixel by p
     <span class="dck-where">07:05 · dawn · press Enter to continue</span>
   </div>
 
-  <div role="button" class="diskcheck-screen" id="dck-screen" tabindex="0" aria-label="Play or pause the scene">
-    <canvas id="dck-stage" width="1280" height="720" aria-label="An empty school computer lab at dawn: three beige CRT monitors in a row on a grey desk, only the middle one switched on and showing a blue disk check, light from a long window band with blinds, the backs of chairs in front"></canvas>
+  <div role="button" class="diskcheck-screen" id="dck-screen" style="background-image:url(/images/art/disk-check.webp);background-position:center;background-size:contain;background-repeat:no-repeat" tabindex="0" aria-label="Play or pause the scene">
+    <canvas id="dck-stage" width="1280" height="720" aria-label="An empty school computer lab at dawn: three beige CRT monitors in a row in front of a long window with blinds, only the middle one on and showing a blue disk check, an apple on top of the right one, stripes of early sun on the desk, and a caretaker in a lit corridor mirrored in the dark glass"></canvas>
   </div>
 
   <div class="diskcheck-bar">
     <button class="dck-key" id="dck-play" type="button" aria-label="Pause" title="Pause (Space)">
       <svg viewBox="0 0 16 16" aria-hidden="true"><path id="dck-ico-play" d="M4 2h3v12H4zM9 2h3v12H9z"></path></svg>
     </button>
-    <input type="range" id="dck-scrub" min="0" max="1439" step="1" value="0" aria-label="Time">
-    <span class="diskcheck-clock" id="dck-clock">00:00 / 00:48</span>
+    <input type="range" id="dck-scrub" min="0" max="1439" step="1" value="744" aria-label="Time">
+    <span class="diskcheck-clock" id="dck-clock">00:24 / 00:48</span>
     <button class="dck-key" id="dck-sound" type="button" aria-label="Sound on" title="Sound on (M)">
       <svg viewBox="0 0 16 16" aria-hidden="true"><path id="dck-ico-sound" d="M3 6h2.5L9 3v10L5.5 10H3zM11.2 5.1l1-1c2.4 2 2.4 5.8 0 7.8l-1-1c1.7-1.5 1.7-4.3 0-5.8z"></path></svg>
     </button>
@@ -227,93 +227,96 @@ excerpt: "An empty school computer lab at seven in the morning, drawn pixel by p
 <script src="/assets/js/art-kit.js"></script>
 <script src="/assets/js/retro-kit.js"></script>
 <script>
-(function () {
+RetroKit.start(function () {
   "use strict";
 
-  var A = ArtKit, R = RetroKit, M = R.M, C = R.C;
-  var ramp = A.ramp, hash = A.hash, frac = A.frac, hex = A.hex, mix = R.mix;
+  var A = ArtKit, R = RetroKit, C = R.C;
+  var ramp = A.ramp, hash = A.hash, frac = A.frac, clamp01 = R.clamp01, smooth = R.smooth;
 
-  var W = 320, H = 180;
+  var W = 320, H = 180, TAU = Math.PI * 2;
   var DURATION = 48, FPS = 30;
   var FRAMES = DURATION * FPS;
 
   var PALETTE = [].concat(
-    ramp("#06070b", "#262c38", 6),
-    ramp("#323a48", "#7e8796", 5),
-    ramp("#9aa3b2", "#e6eaf0", 3),
-    ramp("#3b3427", "#ece3cb", 8),
-    ramp("#4a3a46", "#e8b8a0", 4),
+    ramp("#07080c", "#2a303c", 6),
+    ramp("#363e4c", "#8a94a6", 6),
+    ramp("#a4adbc", "#eef2f8", 3),
+    ramp("#2e2a28", "#ece3cb", 10),
+    ramp("#503c4c", "#f0b8a0", 5),
+    ramp("#c88a50", "#ffeab8", 4),
     ramp("#404040", "#ffffff", 4),
     ramp("#00005e", "#2b2bd8", 4),
     ramp("#006a6a", "#5ff6f6", 3),
     ramp("#827400", "#ffff60", 3),
-    ramp("#5c0808", "#ff4a40", 2),
-    ramp("#0a4a0a", "#6cff6c", 2),
-    ramp("#5a2a00", "#ffb24a", 2),
-    ramp("#141a2c", "#2c3656", 3)
+    ramp("#5c0808", "#ff4a40", 3),
+    ramp("#6cff6c", "#6cff6c", 1),
+    ramp("#141a2c", "#34426e", 3)
   );
   var LUT = A.lut(PALETTE);
 
   var FILM = A.film(W, H);
   var film = FILM.canvas, fctx = FILM.ctx, frame = FILM.frame, px = FILM.px;
-  var PRINT = { vig: 0.22, grain: 0.05, grainOff: 0.4, dither: 0.62 };
-  var BLOOM = { threshold: 150, strength: 0.85, radius: 4, tint: [0.9, 0.95, 1.1] };
+  var PRINT = { vig: 0.22, grain: 0.05, grainOff: 0.4, dither: 0.5 };
+  var BLOOM = { threshold: 150, strength: 0.3, radius: 4, tint: [1, 0.98, 1.02] };
 
-  /* ---------- a school computer lab at dawn: one machine on in a row of three ---------- */
-  var room = R.room(W, H), put = room.put, rect = room.rect;
-  var SCR, LEFT, RIGHT;
-  function glass(s, seed) {
-    for (var y = s.y; y < s.y + s.h; y++) for (var x = s.x; x < s.x + s.w; x++) {
-      var c = mix(hex("#1a202b"), hex("#0b0e13"), (y - s.y) / s.h);
-      var band = Math.max(0, 1 - Math.abs((x - s.x) - (y - s.y) * 1.3 - 30 - seed) / 18) * 10;
-      var top = y - s.y < 22 ? (22 - (y - s.y)) / 22 * 14 : 0;
-      put(x, y, [c[0] + band + top * 1.1, c[1] + band + top * 0.9, c[2] + band + top], M.GLASS);
-    }
-  }
+  /* ---------- a school computer lab at dawn: a row of three, only the middle one on, a window with blinds all along the wall ---------- */
+  var SCR = { x: 92, y: 26, w: 136, h: 88 }, LEFT = { x: -84, y: 26, w: 136, h: 88 }, RIGHT = { x: 268, y: 26, w: 136, h: 88 };
+  var DESK = 137, ZW = 190, WIN = [-420, -140, 740, 78], SUNS = [0.05, 0.12, 0.19], SLAT = 8;
+  var st = R.stage({ W: W, H: H, cx: 160, cy: 14 });
+  var CRT, KEYS;
   (function build() {
-    var x, y, k;
-    for (y = 0; y < 134; y++) for (x = 0; x < W; x++) put(x, y, mix(hex("#5a6372"), hex("#3a414d"), y / 134), M.WALL);
-    room.grain(0, 0, W, 134, 3, 2);
-    rect(0, 0, W, 24, hex("#4b5462"), M.WINDOW);
-    room.vgrad(0, 0, W, 22, hex("#c9a3a0"), hex("#e7d2c0"), M.WINDOW);
-    for (y = 0; y < 22; y++) for (x = 0; x < W; x++) room.add(x, y, [-30, -8, 20], Math.max(0, 1 - y / 16) * 0.9);
-    for (x = 0; x < W; x += 80) rect(x, 0, x + 3, 22, hex("#4b5462"), M.WINDOW);
-    for (k = 0; k < 4; k++) {
-      var sy = 1 + k * 5;
-      rect(0, sy, W, sy + 1, hex("#d9dde4"), M.WINDOW);
-      rect(0, sy + 1, W, sy + 3, hex("#a5adba"), M.WINDOW);
-    }
-    rect(0, 22, W, 26, hex("#8b93a1"), M.WALL);
-    rect(0, 22, W, 23, hex("#b7bfcc"), M.WALL);
-    for (y = 26; y < 134; y++) for (x = 0; x < W; x++) room.add(x, y, [26, 18, 14], Math.max(0, 1 - (y - 26) / 60) * 0.6);
-    for (y = 134; y < 156; y++) for (x = 0; x < W; x++) put(x, y, mix(hex("#6b7079"), hex("#868b94"), (y - 134) / 22), M.DESK);
-    room.grain(0, 134, W, 156, 2, 5);
-    rect(0, 156, W, 161, hex("#3d424b"), M.DESK);
-    rect(0, 156, W, 157, hex("#9aa0aa"), M.DESK);
-    rect(0, 161, W, H, hex("#0d1016"), M.DARK);
-    for (y = 134; y < 156; y++) for (x = 0; x < W; x++) room.add(x, y, [22, 16, 16], 0.5 * Math.max(0, 1 - (y - 134) / 30));
+    var k, white = "#d6dae0", wall = R.L("#aab2bd");
+    R.wallZ(st, ZW, -500, -200, 820, 320, WIN, { col: wall, th: 16 });
+    st.group();
+    for (k = 0; k < 7; k++) { var mx = -335 + 165 * k; st.box(mx, WIN[1], ZW + 5, mx + 7, WIN[3], ZW + 12, { col: white, bev: 1 }); }
+    st.box(-420, WIN[3], ZW - 14, 740, WIN[3] + 5, ZW + 14, { col: white, bev: 1.4 });
+    /* the blinds: thin slats, half open, and the two cords */
+    st.box(-420, WIN[1], ZW - 3, 740, WIN[3] - 3, ZW - 2, { col: "#c6ccd6", hole: true, nosh: true, tag: 16, tex: function (S, x, y) {
+      var a = frac((y + 400) / SLAT), c = frac((x + 420) / 58);
+      if (c < 0.02) { R.dim(S, 0.7); return; }
+      if (a > 0.42 && y < WIN[3] - 6) return false;
+      if (a > 0.26) R.dim(S, 0.6);
+    } });
 
-    LEFT = R.monitor(room, -74, 36, 136, 88, { side: 6, tone: 0.08 });
-    RIGHT = R.monitor(room, 268, 36, 136, 88, { side: 0, tone: 0.08 });
-    SCR = R.monitor(room, 92, 36, 136, 88, { side: 6 });
-    glass(LEFT, 10); glass(RIGHT, -20);
-    R.keyboard(room, 96, 224, 148);
-    R.keyboard(room, -34, 50, 148, 0.92);
-    R.keyboard(room, 280, 400, 148, 0.92);
-    rect(SCR.x + 16, SCR.y + SCR.h + 6, SCR.x + 30, SCR.y + SCR.h + 9, hex("#e9e2cc"), M.BEZEL);
-    for (k = 0; k < 3; k++) rect(SCR.x + 17 + k * 4, SCR.y + SCR.h + 7, SCR.x + 19 + k * 4, SCR.y + SCR.h + 8, hex("#4a4a4a"), M.BEZEL);
+    st.group();
+    st.box(-600, DESK, -102, 900, DESK + 8, ZW, { col: "#8f959f", bev: 1.6, gloss: 0.22, shin: 26, tex: function (S, x, y, z) {
+      if (S.face !== 2) { R.paint(S, R.L("#3a3f49")); return; }
+      R.dim(S, 0.94 + 0.1 * hash(Math.floor(x * 0.8) * 1.7 + Math.floor(z * 0.5) * 9.1));
+      if (Math.abs(x - 72) < 0.7 || Math.abs(x - 248) < 0.7) R.dim(S, 0.5);
+    } });
+    st.box(-600, DESK + 8, -92, 900, 320, ZW, { col: "#0c0e13" });
 
-    function chair(cx, top, w) {
-      room.roundBox(Math.round(cx - w / 2), top, Math.round(cx + w / 2), H + 6, 9, function (x0, y0) {
-        var c = mix(hex("#202a44"), hex("#121827"), (y0 - top) / 30);
-        if (x0 < cx - w / 2 + 3) c = mix(c, hex("#2c3756"), 0.5);
-        put(x0, y0, c, M.DARK);
-      });
-      rect(Math.round(cx - w / 2) + 4, top + 3, Math.round(cx + w / 2) - 4, top + 4, hex("#2c3756"), M.DARK);
-    }
-    chair(160, 168, 84);
-    chair(10, 171, 70);
-    chair(312, 171, 70);
+    function label(sx, n) { return function (S, x, y) {
+      /* a paper label with the machine's number in dots */
+      var a = x - sx - 40, b = y - SCR.y - SCR.h - 7;
+      if (a > 0 && a < 11 && b > 0 && b < 5) { R.paint(S, R.L("#f4f0e2")); if (b > 1.4 && b < 3.6 && a > 2 && a < 2 + n * 2.6 && frac((a - 2) / 2.6) < 0.55) R.paint(S, R.L("#2a2a34")); }
+    }; }
+    CRT = R.crt(st, SCR, { desk: DESK, note: label(SCR.x, 2) });
+    R.crt(st, LEFT, { desk: DESK, off: true, note: label(LEFT.x, 1) });
+    R.crt(st, RIGHT, { desk: DESK, off: true, note: label(RIGHT.x, 3) });
+    KEYS = R.keyboard(st, 156, -86, DESK, {});
+    R.keyboard(st, -24, -84, DESK, {}); R.keyboard(st, 356, -84, DESK, {});
+    R.mouse(st, 254, -58, DESK, { cable: [[254, DESK - 5, -40], [250, DESK - 2, -16], [247, DESK - 2, 40]] });
+    /* an apple somebody left on top of the third machine */
+    st.group();
+    st.ball(284, 8, 22, 7.6, 7.2, 7.6, { col: "#f04432", gloss: 0.4, shin: 26, tag: 8 });
+    st.rod(284, 2, 22, 286.5, -3, 22, 0.8, { col: "#4a3424", tag: 8 });
+
+    st.light("amb", { t: "amb", c: [0.135, 0.142, 0.170], up: 0.3 });
+    st.light("sky", { t: "rect", a: [-260, -60, ZW - 6], e: [840, 0, 0], f: [0, 138, 0], nn: [0, 0, -1], area: 840 * 138, lim: 1 });
+    SUNS.forEach(function (dx, k) {
+      var d = [dx, -0.27 - k * 0.02, 1];
+      st.light("sun" + k, { t: "dir", d: d, soft: 0.012, far: 700, gobo: function (x, y, z) {
+        var s = ZW - z, a = x + d[0] * s, b = y + d[1] * s;
+        if (b < WIN[1] || b > WIN[3]) return 0;
+        var m = frac((a + 335) / 165) * 165; if (m < 7) return 0;
+        var v = frac((b + 400) / SLAT); return 0.12 + 0.88 * smooth((v - 0.36) / 0.14) * smooth((1 - v) / 0.12);
+      } });
+    });
+    /* the corridor behind the viewer */
+    st.light("door", { t: "rect", a: [40, -60, -420], e: [110, 0, 0], f: [0, 200, 0], nn: [0, 0, 1], area: 110 * 200, lim: 1 });
+    st.screenLights(SCR, 0.03);
+    st.build(SCR);
   })();
 
   /* ---------- the disk check ---------- */
@@ -332,12 +335,12 @@ excerpt: "An empty school computer lab at seven in the morning, drawn pixel by p
   }
   function head() {
     scr.rect(0, 0, SW, SH, C.dos);
-    scr.rect(0, 0, SW, 8, C.grey);
-    scr.textC(SW / 2, 2, "DISK CHECK", C.black);
+    scr.rect(0, 0, SW, 10, C.grey);
+    scr.textC(SW / 2, 3, "DISK CHECK", C.black);
   }
   function checklist(t) {
     head();
-    scr.text(4, 12, "CHECKING DRIVE C", C.white);
+    scr.text(4, 13, "CHECKING DRIVE C", C.white);
     for (var i = 0; i < CHECKS.length; i++) {
       var y = 22 + i * 8, done = t >= CHECK_T[i], cur = !done && (i === 0 || t >= CHECK_T[i - 1]);
       scr.text(10, y, CHECKS[i], done ? C.white : (cur ? C.yellow : C.grey));
@@ -351,7 +354,7 @@ excerpt: "An empty school computer lab at seven in the morning, drawn pixel by p
   function surface(t) {
     var p = Math.min(1, (t - SURF0) / (SURF1 - SURF0));
     head();
-    scr.text(4, 12, "SURFACE SCAN OF DRIVE C", C.white);
+    scr.text(4, 13, "SURFACE SCAN OF DRIVE C", C.white);
     var n = COLS * ROWS, done = Math.floor(p * n);
     for (var i = 0; i < n; i++) {
       var cx = 4 + (i % COLS) * 4, cy = 21 + Math.floor(i / COLS) * 4, c;
@@ -395,37 +398,98 @@ excerpt: "An empty school computer lab at seven in the morning, drawn pixel by p
   })();
   var BIRDS = [3.1, 3.3, 9.8, 17.2, 17.45, 17.6, 26.5, 31.0, 31.25, 38.4, 44.1, 44.3];
 
-  /* pigeons crossing the window band now and then */
-  var FLY = [[6, 12, 1], [19, 8, -1], [33, 15, 1], [44.5, 6, -1]];
-  function birds(t) {
-    for (var i = 0; i < FLY.length; i++) {
-      var f = FLY[i], s = t - f[0];
-      if (s < 0 || s > 3.2) continue;
-      var x = f[2] > 0 ? -6 + s * 110 : W + 6 - s * 110, y = f[1] + Math.sin(s * 3) * 2;
-      var flap = frac(t * 6) < 0.5;
-      var pts = flap ? [[0, 0], [1, -1], [-1, -1], [2, -1], [-2, -1]] : [[0, 0], [1, 0], [-1, 0], [2, 1], [-2, 1]];
-      for (var k = 0; k < pts.length; k++) {
-        var xx = Math.round(x + pts[k][0]), yy = Math.round(y + pts[k][1]);
-        if (xx < 0 || xx >= W || yy < 0 || yy >= 22) continue;
-        if (room.mat[yy * W + xx] !== M.WINDOW) continue;
-        var o = (yy * W + xx) * 4;
-        px[o] *= 0.35; px[o + 1] *= 0.35; px[o + 2] *= 0.4;
+  /* ---------- per frame: the dawn, pigeons, the caretaker seen in the two dark tubes ---------- */
+  var SUN = [13.5, 36], HALL = [21.4, 32.2], FLY = [[6, 6, 1], [18.6, 4, -1], [38.4, 7, 1], [44.5, 3, -1]];
+  function sunK(t) { return R.fade(t, SUN[0], SUN[1], 6, 6); }
+  function hall(t) {
+    if (t < HALL[0] || t > HALL[1]) return 0;
+    var d = t - HALL[0];
+    if (d < 1.1) return d < 0.1 ? 0.7 : (d < 0.4 ? 0.06 : (d < 0.52 ? 0.85 : (d < 0.86 ? 0.15 : 0.9)));
+    return HALL[1] - t < 0.12 ? 0.4 : 1;
+  }
+  function outside(t, s) {
+    var warm = 0.35 + 0.65 * s;
+    st.outdoors(px, function (x, y, o) {
+      var k = clamp01(y / 34), r = 104 + 96 * k * warm + 20 * k, g = 122 + 34 * k + 34 * s * k, b = 160 - 16 * k - 40 * s * k, h, dx, i;
+      dx = (x - 236) / 84; h = Math.exp(-dx * dx - (y - 22) * (y - 22) / 500) * s; r += 110 * h; g += 84 * h; b += 26 * h;
+      h = Math.sin(x * 0.05 + 0.6) * 2 + 7; if (y > h && y < h + 3) { r += 26 * warm; g -= 4; b += 2; }
+      /* the other wing of the school, and a line of poplars */
+      if (y > 31 || (x > 236 && x < 246 && y > 22 + Math.abs(x - 241) * 1.6)) { r = 58 + 26 * s; g = 58 + 14 * s; b = 74; if (y > 35 && y < 39 && x % 6 > 2) { r += 40 + 60 * s; g += 44 + 40 * s; b += 48; } }
+      for (i = 0; i < FLY.length; i++) {
+        var f = FLY[i], q = t - f[0]; if (q < 0 || q > 3.4) continue;
+        for (var n = 0; n < 3; n++) {
+          var bx = (f[2] > 0 ? -10 : W + 10) + f[2] * (q * 104 - n * 11), by = f[1] + n * 2.4 + Math.sin(q * 3 + n) * 1.6, up = frac(t * 5.5 + n * 0.37) < 0.5, ex = Math.abs(x - Math.round(bx)), ey = y - Math.round(by);
+          if ((ex < 2 && ey === 0) || (ex > 0 && ex < 4 && ey === (up ? -1 : 1))) { r = 52; g = 52; b = 66; }
+        }
       }
+      o[0] = r; o[1] = g; o[2] = b;
+    });
+  }
+  /* the wall behind the viewer as the tubes show it: a glazed door on one side of the room, a corridor window on the other */
+  var BEH = [];
+  [[LEFT, 0.62, -40], [RIGHT, -0.62, 40]].forEach(function (g) {
+    var s = g[0];
+    for (var y = 0; y < s.h; y++) for (var x = 0; x < s.w; x++) {
+      var X = s.x + x, u = (x + 0.5) / s.w * 2 - 1, v = (y + 0.5) / s.h * 2 - 1, d = u * u + v * v, e;
+      if (X < 0 || X >= W) continue;
+      var bx = s.w / 2 * (1 - Math.abs(u)) - 1.9 * v * v, by = s.h / 2 * (1 - Math.abs(v)) - 1.7 * u * u; e = clamp01(Math.min(bx, by) / 2);
+      u *= 1 + d * 0.28; v *= 1 + d * 0.28;
+      BEH.push({ i: ((s.y + y) * W + X) * 4, x: (u - g[1]) * 58 + g[2], y: v * 58, e: e, n: hash(x * 3.1 + y * 7.7) });
+    }
+  });
+  function keeper(t) {
+    /* comes from the left, stops at the door, tries it, goes on */
+    var a = t - HALL[0] - 1.2;
+    return { x: -78 + 38 * smooth(a / 2.4) + 118 * clamp01((a - 4.8) / 3.8), walk: a < 2.2 || a > 4.8 ? 1 : 0, reach: R.fade(a, 2.6, 4.4, 0.4), lean: R.fade(a, 2.5, 4.6, 0.6) };
+  }
+  function figure(p, t, x, y) {
+    var X = x - p.x, Y = y + 24 - p.walk * Math.abs(Math.sin(t * 5.4)) * 1.2, d = 9, st1 = Math.sin(t * 5.4) * p.walk;
+    function blob(cx, cy, rx, ry) { var ex = (X - cx) / rx, ey = (Y - cy) / ry; d = Math.min(d, (Math.sqrt(ex * ex + ey * ey) - 1) * Math.min(rx, ry)); }
+    function limb(x0, y0, x1, y1, r) { var ex = x1 - x0, ey = y1 - y0, s = clamp01(((X - x0) * ex + (Y - y0) * ey) / (ex * ex + ey * ey)); d = Math.min(d, A.hyp2(X - x0 - ex * s, Y - y0 - ey * s) - r); }
+    var L = p.lean * 2;
+    blob(L, 0, 3.6, 4.6); blob(L + 0.4, -3.4, 4.2, 2.4); limb(L + 2, -2.4, L + 5, -1.8, 0.7); limb(L, 4, L * 0.7, 8, 1.8);
+    blob(L * 0.6, 14, 7, 8); blob(0, 26, 6.2, 11);
+    limb(-6, 11, -7 - st1 * 2, 27, 1.8); limb(6, 11, 7 + st1 * 2 + p.reach * 4, 24 - p.reach * 2, 1.8);
+    limb(-2.4, 34, -3 + st1 * 5, 58, 2.5); limb(2.4, 34, 3 - st1 * 5, 58, 2.5);
+    return 1 - smooth((d + 0.5) / 1.4);
+  }
+  function tubes(t, k, s) {
+    var p = k > 0 ? keeper(t) : null;
+    for (var j = 0; j < BEH.length; j++) {
+      var b = BEH[j], r = 9 + s * 5, g = 10 + s * 4, bl = 15 + s * 2, X = b.x, Y = b.y, in1 = X > -57 && X < -23 && Y > -40 && Y < 40, in2 = X > 14 && X < 66 && Y > -40 && Y < 4;
+      /* chairs put up on the tables behind */
+      if (Y > 22 && (X < -60 || X > -20) && frac(X / 17) < 0.7) { r -= 4; g -= 4; bl -= 5; if (Y < 24) { r += 9; g += 10; bl += 13; } }
+      if (Y < -47) { r += 4; g += 4; bl += 6; }
+      if (in1 || in2) {
+        var bar = in1 ? (X < -54 || X > -26 || Y < -37 || (Y > 8 && Y < 12)) : (X < 17 || X > 63 || Y < -37 || Y > 1 || Math.abs(X - 40) < 1.4);
+        if (bar) { r += 9 + 14 * k; g += 9 + 13 * k; bl += 12 + 9 * k; }
+        else if (k > 0) { var f = k * (1 - figure(p, t, X, Y) * 0.94), sh = in1 && Y > 12 ? 0.78 : 1; r += 158 * f * sh; g += 154 * f * sh; bl += 112 * f * sh; }
+        else { r += 5; g += 5; bl += 7; }
+      } else if (k > 0) { var dx = Math.max(-57 - X, X + 23), d2 = Math.max(14 - X, X - 66); if (Y > -42 && Y < 42) { var h = Math.max(0, 1 - Math.min(Math.max(0, dx), Math.max(0, d2)) / 9) * k * 12; r += h; g += h; bl += h * 0.7; } }
+      px[b.i] = r * b.e + 5; px[b.i + 1] = g * b.e + 6; px[b.i + 2] = bl * b.e + 8; px[b.i + 3] = 255;
     }
   }
-
-  var AMB = [1, 1, 0.9, 0.55, 1, 1, 0.55, 1], KM = [0, 0.22, 0.75, 0.9, 0.02, 0.35, 0.55, 0.12];
+  var GLASS = R.mirror(SCR.w, SCR.h, function (u, v, c) { var k = v > 0.42 && frac(u * 3.1) < 0.7 ? 3 : 7; c[0] = k; c[1] = k; c[2] = k * 1.4; });
 
   var AUD = null, lastT = -1;
   function render(fr) {
-    var t = (fr % FRAMES) / FPS;
-    var level = screen(t), off = t >= OFF0 ? Math.min(1, (t - OFF0) / 0.5) : -1;
-    var avg = R.blit(px, W, scr, SCR, t >= OFF0 + 0.5 ? 0 : level, off);
-    R.light(px, room, SCR, avg, { amb: AMB, k: KM, spread: [70, 56, 100], gain: 1.15 });
-    birds(t);
-    var pw = [90, 255, 90], on = t < OFF0;
-    R.dot(px, W, SCR.led[0], SCR.led[1], pw, on ? 1 : 0.2); R.dot(px, W, SCR.led[0] + 1, SCR.led[1], pw, on ? 1 : 0.2);
-    A.grade(px, W, H, { exposure: 0.96, saturation: 0.9, shadows: [4, 6, 14, 0.25], focus: [0.5, 0.42, 0.44, 0.66, 0.14, 3] });
+    var t = (fr % FRAMES) / FPS, s = sunK(t), k = hall(t), on = t < OFF0, i;
+    var level = screen(t), off = on ? -1 : Math.min(1, (t - OFF0) / 0.5);
+    var q = R.blit(px, W, scr, SCR, t >= OFF0 + 0.5 ? 0 : level, off, GLASS, 1 + s * 0.6);
+    st.begin();
+    st.addScreen(q, 2.8);
+    st.add("sky", 0.52 + 0.55 * s, 0.56 + 0.36 * s, 0.74 + 0.08 * s);
+    if (s > 0) {
+      var u = clamp01((t - SUN[0]) / (SUN[1] - SUN[0])) * 2, lo = Math.min(1, Math.floor(u)); u -= lo;
+      for (i = 0; i < 2; i++) { var w = s * (i ? u : 1 - u); if (w > 0.002) st.add("sun" + (lo + i), 3.3 * w, 2.05 * w, 0.95 * w); }
+    }
+    if (k > 0) { var p = keeper(t), b = k * (1 - 0.35 * p.lean); st.add("door", 0.42 * b, 0.4 * b, 0.28 * b); }
+    st.end(px);
+    outside(t, s);
+    tubes(t, k, s);
+    var pw = [90, 255, 90];
+    R.lamp(px, W, CRT.led, pw, on ? 1 : 0.15); R.lamp(px, W, KEYS.lights[0], pw, on && t > 0.4 ? 1 : 0.1);
+    if (t > 0.15 && t < 0.5) KEYS.lights.forEach(function (l) { R.lamp(px, W, l, pw, 1); });
     A.bloom(px, W, H, BLOOM);
     A.print(px, W, H, LUT, fr, PRINT);
     fctx.putImageData(frame, 0, 0);
@@ -433,12 +497,18 @@ excerpt: "An empty school computer lab at seven in the morning, drawn pixel by p
     lastT = t;
   }
 
+  var STEPS = [];
+  (function () { for (var i = 0; i < 4; i++) STEPS.push(HALL[0] + 1.4 + i * 0.58); for (i = 0; i < 7; i++) STEPS.push(HALL[0] + 6.1 + i * 0.58); })();
   function sound(t) {
     var dt = t - lastT;
     if (lastT < 0 || dt <= 0 || dt > 0.3) return;
     var now = AUD.ctx.currentTime + 0.03, i;
     for (i = 0; i < SEEKS.length; i++) { var s = SEEKS[i]; if (s > lastT && s <= t) AUD.seek(now + (s - lastT), 0.6 + hash(s * 13.1) * 0.4); }
     for (i = 0; i < BIRDS.length; i++) { var b = BIRDS[i]; if (b > lastT && b <= t) AUD.chirp(now + (b - lastT), 2600 + hash(b) * 1400); }
+    /* steps in the corridor, the door handle, keys */
+    for (i = 0; i < STEPS.length; i++) if (STEPS[i] > lastT && STEPS[i] <= t) AUD.burst(now, 300 + (i % 2) * 60, 1.4, 0.05, 0.07);
+    [4.1, 4.5].forEach(function (d) { d += HALL[0]; if (lastT < d && t >= d) { AUD.burst(now, 1300, 3, 0.05, 0.03); AUD.burst(now + 0.09, 700, 3, 0.04, 0.05); } });
+    if (lastT < HALL[0] + 5.6 && t >= HALL[0] + 5.6) for (i = 0; i < 6; i++) AUD.tone(now + i * 0.07 + Math.random() * 0.03, 3600 + Math.random() * 1500, 3500, "sine", 0.008, 0.002, 0.08, 8000);
     if (lastT < 0.1 && t >= 0.1) AUD.thunk(now);
     if (lastT < OFF0 && t >= OFF0) AUD.zap(now);
     AUD.whine.gain.setTargetAtTime(t < OFF0 && t > 0.2 ? 0.0035 : 0.0001, AUD.ctx.currentTime, 0.05);
@@ -447,10 +517,10 @@ excerpt: "An empty school computer lab at seven in the morning, drawn pixel by p
   A.mount({
     prefix: "dck", app: "diskcheck-app",
     W: W, H: H, fps: FPS, frames: FRAMES,
-    frame0: Math.round(FRAMES * 0.45),
+    frame0: 744,
     film: film, frameColor: "#07080b", gain: 1.1,
     render: render,
     startAudio: function () { AUD = R.audio({ fan: 0.07, hum: 0.014, humHz: 100, wind: 0.02 }); return AUD; }
   });
-})();
+});
 </script>

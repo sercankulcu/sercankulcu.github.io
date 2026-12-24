@@ -1,12 +1,12 @@
 ---
 layout: without-sidebar
 title: "Rain on the Window"
-description: "Rain on a window at night, made with three.js: drops refracting blurred city lights, a traffic light changing outside and a cooling mug on the sill."
+description: "Rain on a window at night, made with three.js: drops refracting blurred city lights, the last bus stopping outside, far lightning and a cooling mug."
 permalink: /art/webgl/rain-on-the-window/
 header:
   image: art/webgl/rain-on-the-window.webp
 og_image: https://sercankulcu.github.io/images/art/webgl/rain-on-the-window.png
-excerpt: "Rain on a window at night, made with three.js: drops on the glass refracting the blurred city lights behind, a traffic light changing across the street, a plant and a cooling mug on the sill, looping every 48 seconds."
+excerpt: "Rain on a window at night, made with three.js: drops on the glass refracting the blurred city lights behind, a traffic light changing across the street, the last bus stopping and going on, far lightning, a plant and a cooling mug on the sill, looping every 48 seconds."
 ---
 
 
@@ -200,7 +200,7 @@ excerpt: "Rain on a window at night, made with three.js: drops on the glass refr
     <span class="ygm-where">Istanbul · 22:10 · rain</span>
   </div>
 
-  <div role="button" class="yagmur-screen" id="ygm-screen" style="background-image:url(/images/art/webgl/rain-on-the-window.webp);background-position:center;background-size:contain;background-repeat:no-repeat" tabindex="0" aria-label="Play or pause the scene: a rain-covered window at night, drops sliding down the glass in front of the blurred lights of the city, a traffic light and a lit window across the street, a plant and a mug on the sill">
+  <div role="button" class="yagmur-screen" id="ygm-screen" style="background-image:url(/images/art/webgl/rain-on-the-window.webp);background-position:center;background-size:contain;background-repeat:no-repeat" tabindex="0" aria-label="Play or pause the scene: a rain-covered window at night, drops sliding down the glass in front of the blurred lights of the city, a traffic light and a lit window across the street, the last bus stopping and going on, far lightning, a plant and a mug on the sill">
   </div>
 
   <div class="yagmur-bar">
@@ -940,7 +940,39 @@ trick.rotation.x = -Math.PI / 2; trick.position.set(JAMB_X - SPW * 0.4 - 0.05, S
 trick.renderOrder = 3; fgS.add(trick);
 var SPILL_BASE = new THREE.Color(0.30, 0.36, 0.52);
 
+/* The last bus goes by, a long row of lit windows, slows for the stop and pulls away. */
+var BUS = { w: [], r: [], hd: 0, tl: 0, sg: 0 };
+for (var bw = 0; bw < 9; bw++) BUS.w.push([addGlow(0, 0, -36, 1, 0, 0, 0), addGlow(0, 0, -36, 1, 0, 0, 0)]);
+for (bw = 0; bw < 4; bw++) BUS.r.push(addStreak(0, ROAD_Y, -36, 1, 1, 0, 0, 0));
+BUS.hd = addGlow(0, 0, -36, 1, 0, 0, 0); BUS.tl = addGlow(0, 0, -36, 1, 0, 0, 0); BUS.sg = addGlow(0, 0, -36, 1, 0, 0, 0);
+var BUS0 = 17, BUS1 = 33, BUSZ = -36.6;
+function moveBus(t) {
+  var q = (t - BUS0) / (BUS1 - BUS0), on = q > 0 && q < 1 ? 1 : 0, i;
+  var x = -46 + 40 * (1 - Math.pow(1 - Math.min(1, q / 0.45), 2)) + (q > 0.6 ? 62 * Math.pow((q - 0.6) / 0.4, 2) : 0);
+  for (i = 0; i < 9; i++) {
+    var wx = x - 5.2 + i * 1.25, k = on * (i === 6 ? 0.25 : 1) * (0.94 + 0.06 * Math.sin(t * 7 + i * 3));
+    setGlow(BUS.w[i][0], wx, ROAD_Y + 2.15, BUSZ, 11, 17 * k, 14.5 * k, 9.5 * k); setGlow(BUS.w[i][1], wx + 0.4, ROAD_Y + 1.75, BUSZ, 9, 10 * k, 8.5 * k, 5.5 * k);
+  }
+  for (i = 0; i < 4; i++) setStreak(BUS.r[i], x - 4.4 + i * 3, ROAD_Y + 0.05, BUSZ, 11, 3.2, 3 * on, 2.5 * on, 1.6 * on);
+  var brake = on * (q > 0.22 && q < 0.6 ? 2.6 : 1);
+  setGlow(BUS.hd, x + 6, ROAD_Y + 0.8, BUSZ, 7, 80 * on, 74 * on, 60 * on); setGlow(BUS.tl, x - 6.2, ROAD_Y + 1, BUSZ, 5, 40 * brake, 2.6 * brake, 1.2 * brake);
+  setGlow(BUS.sg, x + 5.4, ROAD_Y + 2.85, BUSZ, 7, 46 * on, 18 * on, 2 * on);
+}
+
+/* Lightning far beyond the bridge: the clouds light up twice, the thunder comes late. */
+var BOLT = 37.2;
+function moveBolt(t) {
+  var d = t - BOLT, f = 0;
+  if (d > 0 && d < 1.6) f = Math.exp(-d * 9) + (d > 0.22 ? 0.75 * Math.exp(-(d - 0.22) * 6) : 0) + (d > 0.62 ? 0.4 * Math.exp(-(d - 0.62) * 5) : 0);
+  f *= 1 - smooth(1.2, 1.6, d);
+  sky.material.color.setRGB(1 + 7 * f, 1 + 9.5 * f, 1 + 17 * f); bank.material.color.setRGB(1 + 1.5 * f, 1 + 1.8 * f, 1 + 2.6 * f);
+  bolt = f;
+}
+var bolt = 0;
+
+var curT = 0;
 function render(t) {
+  curT = t;
   var u = t / DURATION;
   compMat.uniforms.uU.value = u;
 
@@ -993,6 +1025,7 @@ function render(t) {
   var late = 1 - smooth(0.55, 0.56, u) + smooth(0.83, 0.84, u);
   lateMat.color.setRGB(2.4 * late, 1.5 * late, 0.8 * late);
 
+  moveBus(t); moveBolt(t); spillMat.color.b += 0.035 * bolt; spillMat.color.g += 0.028 * bolt; spillMat.color.r += 0.022 * bolt; streetL.intensity = 0.12 + 0.5 * bolt;
   glows.instanceMatrix.needsUpdate = true; glows.instanceColor.needsUpdate = true;
   streaks.instanceMatrix.needsUpdate = true; streaks.instanceColor.needsUpdate = true;
 
@@ -1085,7 +1118,31 @@ function startAudio() {
     o.connect(lpf).connect(g); g.connect(out); g.connect(d); d.connect(fb); fb.connect(d); d.connect(out);
     o.start(when); wob.start(when); o.stop(when + 16.5); wob.stop(when + 16.5);
   }
+  function thunder(when) {
+    var s = ctx.createBufferSource(); s.buffer = bb; s.loop = true;
+    var lp = filt("lowpass", 210), g = ctx.createGain();
+    lp.frequency.setValueAtTime(260, when); lp.frequency.exponentialRampToValueAtTime(70, when + 6);
+    g.gain.setValueAtTime(0.0001, when); g.gain.exponentialRampToValueAtTime(0.5, when + 0.5); g.gain.linearRampToValueAtTime(0.22, when + 1.3); g.gain.linearRampToValueAtTime(0.42, when + 2.1); g.gain.exponentialRampToValueAtTime(0.0001, when + 6.4);
+    s.connect(lp).connect(g); g.connect(out); s.start(when, Math.random() * 3); s.stop(when + 6.5);
+  }
+  function busPass(when) {
+    var D = BUS1 - BUS0, o = ctx.createOscillator(), lp = filt("lowpass", 190), g = ctx.createGain();
+    o.type = "sawtooth"; o.frequency.setValueAtTime(62, when); o.frequency.linearRampToValueAtTime(41, when + D * 0.45); o.frequency.setValueAtTime(41, when + D * 0.6); o.frequency.linearRampToValueAtTime(78, when + D * 0.85); o.frequency.linearRampToValueAtTime(60, when + D);
+    g.gain.setValueAtTime(0.0001, when); g.gain.exponentialRampToValueAtTime(0.05, when + D * 0.35); g.gain.setValueAtTime(0.035, when + D * 0.6); g.gain.exponentialRampToValueAtTime(0.055, when + D * 0.72); g.gain.exponentialRampToValueAtTime(0.0001, when + D);
+    o.connect(lp).connect(g); g.connect(out); o.start(when); o.stop(when + D + 0.1);
+    var h = ctx.createBufferSource(), hg = ctx.createGain(), a = when + D * 0.47; h.buffer = wb; hg.gain.setValueAtTime(0.0001, a); hg.gain.exponentialRampToValueAtTime(0.02, a + 0.03); hg.gain.exponentialRampToValueAtTime(0.0001, a + 0.7);
+    h.connect(filt("highpass", 2600)).connect(hg); hg.connect(out); h.start(a); h.stop(a + 0.8);
+  }
+  function cues(list) {
+    var prev = curT;
+    return setInterval(function () {
+      var now = curT;
+      list.forEach(function (c) { if (now >= c[0] && prev < c[0] && now - prev < 1.5) c[1](ctx.currentTime + 0.02); });
+      prev = now;
+    }, 120);
+  }
   var timers = [
+    cues([[BUS0, busPass], [BOLT + 3.4, thunder]]),
     setInterval(function () {
       if (ctx.state !== "running") return;
       var b0 = ctx.currentTime + 0.05;

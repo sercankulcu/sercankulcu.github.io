@@ -1,11 +1,11 @@
 ---
 layout: without-sidebar
 title: "Tea Going Cold"
-description: "A glass of Turkish tea left on a kitchen table at sunrise, drawn in the browser: low sun through the window, red tea glowing, steam curling away."
+description: "A glass of Turkish tea left on a kitchen table at sunrise, drawn in the browser: rising steam, a shadow that stops on it and a butterfly."
 permalink: /art/glass-of-tea/
 header:
   image: art/glass-of-tea.png
-excerpt: "A glass of Turkish tea poured and left on a kitchen table above the Black Sea at sunrise, drawn pixel by pixel in the browser: the low sun through the window, the tea glowing red on its saucer, steam curling up into a quiet room, looping every 48 seconds."
+excerpt: "A glass of Turkish tea poured and left on a kitchen table above the Black Sea at sunrise, drawn pixel by pixel in the browser: somebody walks past the window, stops so that the shadow lies on the tea, and goes on; a white butterfly rests on the rim; a lorry shakes the table, looping every 48 seconds."
 ---
 
 
@@ -202,15 +202,15 @@ excerpt: "A glass of Turkish tea poured and left on a kitchen table above the Bl
   </div>
 
   <div role="button" class="bardak-screen" id="bdk-screen" tabindex="0" aria-label="Play or pause the scene">
-    <canvas id="bdk-stage" width="1280" height="720" aria-label="A glass of Turkish tea on a saucer by a kitchen window at sunrise, glowing red in the low sun, with steam curling up from it into the quiet room"></canvas>
+    <canvas id="bdk-stage" width="1280" height="720" aria-label="A glass of Turkish tea on a saucer by a kitchen window at sunrise, glowing red in the low sun, with steam curling up from it into the quiet room. A man in a flat cap passes outside and his shadow stops on the tea, then a white butterfly rests on the rim"></canvas>
   </div>
 
   <div class="bardak-bar">
     <button class="bdk-key" id="bdk-play" type="button" aria-label="Pause" title="Pause (Space)">
       <svg viewBox="0 0 16 16" aria-hidden="true"><path id="bdk-ico-play" d="M4 2h3v12H4zM9 2h3v12H9z"></path></svg>
     </button>
-    <input type="range" id="bdk-scrub" min="0" max="1439" step="1" value="360" aria-label="Time">
-    <span class="bardak-clock" id="bdk-clock">00:12 / 00:48</span>
+    <input type="range" id="bdk-scrub" min="0" max="1439" step="1" value="732" aria-label="Time">
+    <span class="bardak-clock" id="bdk-clock">00:24 / 00:48</span>
     <button class="bdk-key" id="bdk-sound" type="button" aria-label="Sound on" title="Sound on (M)">
       <svg viewBox="0 0 16 16" aria-hidden="true"><path id="bdk-ico-sound" d="M3 6h2.5L9 3v10L5.5 10H3zM11.2 5.1l1-1c2.4 2 2.4 5.8 0 7.8l-1-1c1.7-1.5 1.7-4.3 0-5.8z"></path></svg>
     </button>
@@ -606,6 +606,141 @@ excerpt: "A glass of Turkish tea poured and left on a kitchen table above the Bl
     return 0.38 + 0.62 * (1 - occ);
   }
 
+  /* What happens in 48 seconds: somebody walks past the window and stops, a butterfly rests on the rim, something heavy goes by below. */
+  function ease(v) { v = clamp01(v); return v * v * (3 - 2 * v); }
+  function span01(t, a, b) { return ease((t - a) / (b - a)); }
+  var WHO = { on: 0, x: 0, y: 0, f: 0 };
+  function setWho(t) {
+    WHO.on = t > 2.6 && t < 15.4 ? 1 : 0;
+    if (!WHO.on) return;
+    /* In from the left, a stop where the shadow falls on the tea, then on. */
+    var a = clamp01((t - 2.6) / 4.9), b = clamp01((t - 11.4) / 4.0), g = 0, st = 0;
+    WHO.x = 6 + 124 * (a < 0.85 ? a * 1.08 : 0.918 + 0.082 * ease((a - 0.85) / 0.15)) + 82 * b * (0.7 + 0.3 * b);
+    st = (a < 1 ? 1 : 0) + (t > 11.4 ? 1 : 0); g = a < 1 ? a * 4.9 * 1.75 : b * 4.0 * 1.75;
+    WHO.y = 4 - 1.6 * Math.abs(Math.sin(g * Math.PI)) * st;
+    WHO.f = (1 - span01(t, 7.4, 8.0)) + span01(t, 11.0, 11.4);
+  }
+  /* Depth inside the outline of a man in a flat cap, in window pixels: head, cap with its peak, shoulders. */
+  function whoAt(x, y) {
+    var dx = x - WHO.x, dy = y - WHO.y, f = WHO.f, d = -9, e, k;
+    e = 8.2 * (1 - hyp2((dx - 0.6 * f) / 7.6, (dy - 42) / 10.2)); if (e > d) d = e;
+    if (dy < 41) { e = 6.4 * (1 - hyp2((dx - 0.4 * f) / (9.4 + 0.6 * f), (dy - 35.5) / 4.8)); if (e > d) d = e; }
+    if (f > 0.05) { e = Math.min(1.5 - Math.abs(dy - 37.6 - (dx - 8) * 0.12), dx - 4, 5 + 9.4 * f - dx); if (e > d) d = e; e = Math.min(1.7 - Math.abs(dy - 44.5), dx - 4, 6 + 3.6 * f - dx); if (e > d) d = e; }
+    if (dy > 48 && dy < 60) { e = 4.9 - Math.abs(dx + 0.6 * f); if (e > d) d = e; }
+    if (dy > 53) { k = clamp01((dy - 53) / 13); e = (7 + (15.5 - 4.5 * f) * Math.sqrt(k * (2 - k)) + (dy - 53) * 0.05 - Math.abs(dx + 0.8 * f)); e = Math.min(e, dy - 53 + 1); if (e > d) d = e; }
+    return d;
+  }
+  /* Which point of the window each lit pixel of the room gets its sun through. */
+  var WPX = new Float32Array(N), WPY = new Float32Array(N), WLIST = [];
+  function prepareWho() {
+    for (var i = 0; i < N; i++) {
+      var x = i % W + 0.5, y = ((i / W) | 0) + 0.5, ty = (y - TABLE) / 76, up = 0;
+      if (TYP[i] === 1 || TYP[i] === 0 || TYP[i] === 8) continue;
+      if (SL[i * 3] < 3) continue;
+      if (TYP[i] === 2) { WPX[i] = x; WPY[i] = Math.min(y, 90); WLIST.push(i); continue; }
+      if (TYP[i] === 5) { up = 142 - y; ty = 0.5; }
+      if (ty < 0) continue;
+      WPX[i] = 34 + 138 * (x - 34 - ty * 90) / (138 + ty * 30); WPY[i] = TYP[i] === 5 ? 60 : 94 - 82 * ty; WLIST.push(i);
+    }
+  }
+  var WHOK = 0;
+  function whoShadow(I) {
+    WHOK = 0;
+    if (!WHO.on) return;
+    var mx = WHO.x; WHO.x += 15;
+    for (var j = 0; j < WLIST.length; j++) {
+      var i = WLIST[j], room = TYP[i] !== 2, m = clamp01((whoAt(WPX[i] - (room ? 0 : 12), WPY[i] + (room ? 8 : 0)) + 1.6) / 4.2);
+      if (m <= 0) continue;
+      m *= TYP[i] === 5 ? 0.80 : (room ? 0.90 : 0.6);
+      var o = i * 4, q = i * 3; m = I * (1 - m); px[o] = SB[q] + SL[q] * m; px[o + 1] = SB[q + 1] + SL[q + 1] * m; px[o + 2] = SB[q + 2] + SL[q + 2] * m;
+    }
+    WHOK = clamp01((whoAt(149, 62) + 1.6) / 4.2);
+    WHO.x = mx;
+  }
+  /* A soft round-ended stroke, laid over the picture. */
+  function stroke(x0, y0, r0, x1, y1, r1, c, k, al) {
+    var rm = Math.max(r0, r1) + 1, a0 = Math.max(0, Math.floor(Math.min(x0, x1) - rm)), a1 = Math.min(W - 1, Math.ceil(Math.max(x0, x1) + rm)), b0 = Math.max(0, Math.floor(Math.min(y0, y1) - rm)), b1 = Math.min(H - 1, Math.ceil(Math.max(y0, y1) + rm));
+    var dx = x1 - x0, dy = y1 - y0, l = 1 / (dx * dx + dy * dy + 1e-6);
+    for (var y = b0; y <= b1; y++) for (var x = a0; x <= a1; x++) {
+      var ax = x + 0.5 - x0, ay = y + 0.5 - y0, t = clamp01((ax * dx + ay * dy) * l), r = r0 + (r1 - r0) * t;
+      ax -= dx * t; ay -= dy * t;
+      var cv = clamp01(r + 0.5 - Math.sqrt(ax * ax + ay * ay)) * al;
+      if (cv <= 0) continue;
+      var o = (y * W + x) * 4, sh = k * (1 - 0.30 * clamp01(ay / (r + 0.3) * 0.5 + 0.5));
+      px[o] += (c[0] * sh - px[o]) * cv; px[o + 1] += (c[1] * sh - px[o + 1]) * cv; px[o + 2] += (c[2] * sh - px[o + 2]) * cv;
+    }
+  }
+  function flat(pts, c, al) {
+    var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, n = pts.length, a, b, m;
+    for (a = 0; a < n; a += 2) { x0 = Math.min(x0, pts[a]); x1 = Math.max(x1, pts[a]); y0 = Math.min(y0, pts[a + 1]); y1 = Math.max(y1, pts[a + 1]); }
+    x0 = Math.max(0, Math.floor(x0)); y0 = Math.max(0, Math.floor(y0)); x1 = Math.min(W - 1, Math.ceil(x1)); y1 = Math.min(H - 1, Math.ceil(y1));
+    for (var y = y0; y <= y1; y++) for (var x = x0; x <= x1; x++) {
+      var h = 0;
+      for (m = 0; m < 5; m++) {
+        var fx = x + [0.2, 0.8, 0.2, 0.8, 0.5][m], fy = y + [0.3, 0.2, 0.8, 0.7, 0.5][m], ins = false;
+        for (a = 0, b = n - 2; a < n; b = a, a += 2) if ((pts[a + 1] > fy) !== (pts[b + 1] > fy) && fx < (pts[b] - pts[a]) * (fy - pts[a + 1]) / (pts[b + 1] - pts[a + 1]) + pts[a]) ins = !ins;
+        if (ins) h++;
+      }
+      if (!h) continue;
+      var o = (y * W + x) * 4, k = al * (h >= 3 ? 1 : h / 4);
+      px[o] += (c[0] - px[o]) * k; px[o + 1] += (c[1] - px[o + 1]) * k; px[o + 2] += (c[2] - px[o + 2]) * k;
+    }
+  }
+  var FORE = [0.4, 1.0, -0.6, 6.6, -2.4, 11.4, -4.6, 12.6, -7.4, 11.0, -8.2, 8.6, -6.4, 5.2], HIND = [0.2, 1.2, -6.4, 5.6, -8.2, 3.6, -7.6, 0.6, -5.0, -1.0, -2.0, -0.6], TIP = [-2.4, 11.4, -4.6, 12.6, -7.4, 11.0, -7.4, 10.0, -4.6, 11.0];
+  /* A white butterfly, feet at x, y. open 0: wings folded together over its back; 1: laid flat. */
+  function butterfly(x, y, f, rot, open, k, s) {
+    var c = Math.cos(rot) * s, n = Math.sin(rot) * s;
+    function P(v, up, sh) { var o = []; for (var i = 0; i < v.length; i += 2) { var a = v[i] + sh * v[i + 1] * 0.12, b = 1.6 + v[i + 1] * up; o.push(x + f * (a * c - b * n), y - (a * n + b * c)); } return o; }
+    function T(r, m) { return [r[0] * m * k, r[1] * m * k, r[2] * m * k]; }
+    var far = 1 - 0.30 * open, near = 1 - 1.55 * open, WHITE = [250, 238, 216], CREAM = [236, 214, 170], GREY = [58, 54, 62];
+    flat(P(HIND, far, 2 * open), T(CREAM, 0.74), 1); flat(P(FORE, far, 2 * open), T(WHITE, 0.80), 1); flat(P(TIP, far, 2 * open), T(GREY, 1), 1);
+    stroke(x + f * (1.4 * c - 1.5 * n), y - (1.4 * n + 1.5 * c), 0.75 * s, x + f * (-3.4 * c - 0.9 * n), y - (-3.4 * n + 0.9 * c), 0.5 * s, GREY, k, 1);
+    stroke(x + f * (1.8 * c - 1.8 * n), y - (1.8 * n + 1.8 * c), 0.3, x + f * (4.4 * c - 4.2 * n), y - (4.4 * n + 4.2 * c), 0.25, GREY, k, 0.9);
+    flat(P(HIND, near, -open), T(CREAM, 0.94), 1); flat(P(FORE, near, -open), T(WHITE, 1), 1); flat(P(TIP, near, -open), T(GREY, 1.1), 1);
+    var q = P([-3.9, 7.2], near, -open); stroke(q[0], q[1], 0.55, q[0], q[1], 0.55, GREY, k, 0.85);
+  }
+  var FLY1 = [[330, 40], [292, 58], [262, 30], [238, 60], [214, 44], [196, 66], [189.4, 85]], FLY2 = [[189.4, 85], [180, 62], [160, 70], [152, 50], [158, 62], [146, 74], [152, 56], [140, 68], [118, 52], [112, 78], [74, 108], [30, 92], [-16, 70]];
+  function path(P, k) {
+    var n = P.length - 1, i = Math.min(n - 1, Math.floor(k * n)), v = k * n - i, a = P[Math.max(0, i - 1)], b = P[i], c = P[i + 1], d = P[Math.min(n, i + 2)], o = [];
+    for (var j = 0; j < 2; j++) o[j] = 0.5 * (2 * b[j] + (c[j] - a[j]) * v + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * v * v + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * v * v * v);
+    return o;
+  }
+  function drawButterfly(t, I) {
+    if (t < 17.6 || t > 35.4) return;
+    var P, Q, k, f, op, v, xi;
+    if (t < 21.6 || t > 29.2) {
+      var F = t < 25 ? FLY1 : FLY2, a = t < 25 ? 17.6 : 29.2, d = t < 25 ? 4.0 : 6.2;
+      v = clamp01((t - a) / d); if (t < 25) v = 1 - Math.pow(1 - v, 1.25);
+      P = path(F, v); Q = path(F, Math.min(1, v + 0.01)); f = Q[0] >= P[0] ? 1 : -1; if (t > 30 && t < 33) f = -1;
+      op = 0.5 - 0.5 * Math.cos(t * TAU * 7.5 + 0.8); xi = Math.max(0, Math.min(N - 1, Math.floor(Math.max(0, Math.min(H - 1, P[1]))) * W + Math.floor(Math.max(0, Math.min(W - 1, P[0])))));
+      k = 0.50 + 0.55 * I * Math.max(0.15, RAY[xi]);
+      butterfly(P[0], P[1] - 1.6 * op, f, 0.35, op, k, 0.95); return;
+    }
+    /* On the rim: it opens its wings to the sun and folds them, slowly, four times. */
+    op = 0.94 * Math.pow(0.5 - 0.5 * Math.cos(TAU * clamp01((t - 22.3) / 6.4) * 3), 1.4);
+    butterfly(189.4, 85.2, -1, 0.16, op, 0.56 + 0.50 * I, 1.05);
+  }
+  /* Something heavy on the road below: rings on the tea, the red light shaking on the table. */
+  function shake(t) { return span01(t, 37.4, 39.6) * (1 - span01(t, 40.6, 43.6)); }
+  var ROW = new Float32Array(W * 3);
+  function drawShake(t, I) {
+    var a = shake(t), x, y, i, o;
+    if (a < 0.01) return;
+    var SRx = profR(TEA) - 0.8;
+    for (y = 84; y < 97; y++) for (x = 186; x < 227; x++) {
+      var vx = (x + 0.5 - GX) / SRx, vy = (y + 0.5 - TEA) / (E * SRx), e = vx * vx + vy * vy;
+      if (e > 1) continue;
+      var w = Math.sin(Math.sqrt(e) * 15 + t * 13) * a * (0.45 + 0.55 * I); if (Math.abs(vx) > 0.98) continue;
+      i = y * W + x; if (TYP[i] !== 5) continue; o = i * 4;
+      px[o] += 120 * w; px[o + 1] += 74 * w; px[o + 2] += 44 * w;
+    }
+    for (y = 146; y < H; y++) {
+      var s = (y + 0.5 - 141) / 0.95, cx = GX + (y - 140.5) * 1.1, hw = profR(BASE - s) * 1.0, off = Math.round(3.4 * a * Math.sin(y * 0.55 - t * 12) * clamp01((y - 146) / 8) * clamp01(hw / 14)), x0 = Math.max(0, Math.ceil(cx - hw + 4)), x1 = Math.min(W - 1, Math.floor(cx + hw - 4));
+      if (!off) continue;
+      for (x = x0; x <= x1; x++) { o = (y * W + Math.max(x0, Math.min(x1, x + off))) * 4; ROW[x * 3] = px[o]; ROW[x * 3 + 1] = px[o + 1]; ROW[x * 3 + 2] = px[o + 2]; }
+      for (x = x0; x <= x1; x++) { i = y * W + x; if (TYP[i] !== 3 && TYP[i] !== 4) continue; o = i * 4; px[o] = ROW[x * 3]; px[o + 1] = ROW[x * 3 + 1]; px[o + 2] = ROW[x * 3 + 2]; }
+    }
+  }
   var DRIPS = [[88, 3, 0.1], [121, 4, 0.55], [147, 5, 0.3], [160, 6, 0.8], [74, 2, 0.65]];
 
   function drawWindow(t, u, I) {
@@ -640,14 +775,21 @@ excerpt: "A glass of Turkish tea poured and left on a kitchen table above the Bl
         }
         if (xc > 112 && yc < HOR + 0.14 * (xc - 112) - 2) { r = 26 + 10 * I; g = 30 + 6 * I; b = 44; }
       }
+      if (WHO.on) {
+        var wd = whoAt(xc, yc);
+        if (wd > -0.5) {
+          var wk = clamp01(wd + 0.5), wr = Math.exp(-dS / 26) * I * clamp01(1.9 - wd * 0.8) * clamp01(wd > 0 ? 1 : 0);
+          r += (30 + 225 * wr - r) * wk; g += (27 + 150 * wr - g) * wk; b += (38 + 80 * wr - b) * wk;
+        }
+      }
       /* Condensation on the lower panes, cleared where drops have run. */
       var fog = sstep(60, 88, yc) * 0.5 + 0.05, clear = 0;
       for (var d = 0; d < DRIPS.length; d++) {
         var D = DRIPS[d], a = A.frac(t / (DURATION / D[1]) + D[2]);
-        var dyp = 64 + 27 * Math.pow(a, 1.8);
+        var dyp = 70 + 21 * Math.pow(a, 1.8);
         var dxp = D[0] + 0.7 * Math.sin(yc * 0.6 + d * 2.1);
-        if (Math.abs(xc - dxp) < 0.9 && yc > 63 && yc < dyp) clear = Math.max(clear, 0.8 - 0.4 * a);
-        if (Math.abs(xc - dxp) < 1.1 && Math.abs(yc - dyp) < 1.1) { r += 70 + 90 * I; g += 66 + 70 * I; b += 66 + 50 * I; }
+        if (Math.abs(xc - dxp) < 0.9 && yc > 69 && yc < dyp) clear = Math.max(clear, 0.8 - 0.4 * a);
+        if (Math.abs(xc - dxp) < 1.1 && Math.abs(yc - dyp) < 1.1) { var dk = Math.abs(xc - dxp) < 0.6 ? 0.62 : 0.3; r += (70 + 90 * I) * dk; g += (66 + 70 * I) * dk; b += (66 + 50 * I) * dk; }
       }
       fog *= 1 - clear;
       var fl = Math.exp(-dS / 45) * I;
@@ -735,6 +877,13 @@ excerpt: "A glass of Turkish tea poured and left on a kitchen table above the Bl
     }
   }
 
+  /* The small sounds are tied to the frames of what makes them, and only when the film runs forward. */
+  var CUES = [], LASTFR = -9, SND = null;
+  function cues(fr) {
+    if (SND && fr === LASTFR + 1 && SND.ctx.state === "running") for (var i = 0; i < CUES.length; i++) if (CUES[i][0] === fr) CUES[i][1](SND.ctx.currentTime + 0.02, CUES[i][2]);
+    LASTFR = fr;
+  }
+
   var PRINT = { vig: 0.3, grain: 0.06, grainOff: 0.5, dither: 0.7 };
   var BLOOM = { threshold: 200, strength: 0.75, radius: 4, tint: [1, 0.82, 0.66] };
 
@@ -747,9 +896,12 @@ excerpt: "A glass of Turkish tea poured and left on a kitchen table above the Bl
       px[o + 2] = SB[q + 2] + SL[q + 2] * I;
       px[o + 3] = 255;
     }
+    cues(fr % FRAMES); setWho(t);
+    whoShadow(I); drawShake(t, I);
     drawWindow(t, u, I);
-    drawSteam(t, u, I);
+    drawSteam(t, u, I * (1 - 0.7 * WHOK));
     drawMotes(u, I);
+    drawButterfly(t, I);
     A.bloom(px, W, H, BLOOM);
     A.print(px, W, H, LUT, fr, PRINT);
     fctx.putImageData(frame, 0, 0);
@@ -818,15 +970,45 @@ excerpt: "A glass of Turkish tea poured and left on a kitchen table above the Bl
       setInterval(schedule, 250),
       setInterval(function () { if (Math.random() < 0.4) gull(ctx.currentTime + Math.random() * 8); }, 21000)
     ];
-    return { ctx: ctx, out: out, timers: timers };
+    /* Two tools for the event sounds: a breath of filtered noise and a gliding tone. */
+    function hiss(when, dur, f0, f1, q, amp, rise) {
+      var s = ctx.createBufferSource(); s.buffer = wbuf; s.loop = true;
+      var bp = ctx.createBiquadFilter(); bp.type = "bandpass"; bp.Q.value = q;
+      bp.frequency.setValueAtTime(f0, when); bp.frequency.exponentialRampToValueAtTime(f1, when + dur);
+      var g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, when);
+      g.gain.exponentialRampToValueAtTime(amp, when + (rise || 0.006));
+      g.gain.exponentialRampToValueAtTime(0.0001, when + dur);
+      s.connect(bp); bp.connect(g); g.connect(soft);
+      s.start(when, Math.random() * 3); s.stop(when + dur + 0.03);
+    }
+    function note(when, dur, type, f0, f1, amp, rise) {
+      var o = ctx.createOscillator(); o.type = type;
+      o.frequency.setValueAtTime(f0, when); o.frequency.exponentialRampToValueAtTime(f1, when + dur);
+      var g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, when);
+      g.gain.exponentialRampToValueAtTime(amp, when + (rise || 0.008));
+      g.gain.exponentialRampToValueAtTime(0.0001, when + dur);
+      o.connect(g); g.connect(soft);
+      o.start(when); o.stop(when + dur + 0.03);
+    }
+    function step(when, k) { note(when, 0.10, "sine", 118, 62, 0.09 * k, 0.004); hiss(when, 0.07, 900, 420, 0.9, 0.06 * k, 0.004); hiss(when + 0.12, 0.06, 1300, 700, 0.9, 0.025 * k, 0.01); }
+    function cough(when) { hiss(when, 0.14, 700, 420, 1.2, 0.06, 0.02); hiss(when + 0.22, 0.18, 640, 360, 1.2, 0.05, 0.02); }
+    function flutter(when, dur) { for (var k = 0; k < dur * 7.5; k++) hiss(when + k / 7.5, 0.07, 1500, 900, 0.8, 0.035 * Math.sin(Math.PI * (k + 0.5) / (dur * 7.5)), 0.03); }
+    function pat(when) { note(when, 0.05, "sine", 640, 420, 0.03, 0.003); hiss(when, 0.04, 1900, 1200, 1, 0.03, 0.003); }
+    function lorry(when, dur) { note(when, dur, "sawtooth", 38, 33, 0.05, dur * 0.42); note(when, dur, "sine", 57, 49, 0.10, dur * 0.42); hiss(when, dur, 240, 180, 0.8, 0.16, dur * 0.42); }
+    function clink(when, k) { note(when, 0.16, "triangle", 2350, 2330, 0.020 * k, 0.002); note(when + 0.03, 0.12, "sine", 3480, 3460, 0.010 * k, 0.002); }
+    CUES = [[86, step, 0.35], [104, step, 0.44], [121, step, 0.53], [138, step, 0.62], [155, step, 0.71], [172, step, 0.8], [189, step, 0.89], [206, step, 0.98], [282, cough], [348, step, 0.85], [365, step, 0.74], [382, step, 0.63], [399, step, 0.52], [417, step, 0.41], [434, step, 0.3], [451, step, 0.19], [600, flutter, 1.6], [876, flutter, 4.4], [922, pat], [952, pat], [975, pat], [1116, lorry, 6.6], [1158, clink, 0.62], [1171, clink, 0.75], [1183, clink, 0.88], [1196, clink, 1.0], [1208, clink, 0.88], [1221, clink, 0.75], [1234, clink, 0.62], [1246, clink, 0.5]];
+    SND = { ctx: ctx, out: out, timers: timers };
+    return SND;
   }
 
-  buildStatic();
+  buildStatic(); prepareWho();
 
   A.mount({
     prefix: "bdk", app: "bardak-app",
     W: W, H: H, fps: FPS, frames: FRAMES,
-    frame0: 360,
+    frame0: 732,
     film: film.canvas, frameColor: "#0b0a0d", gain: 0.24,
     render: render, startAudio: startAudio
   });

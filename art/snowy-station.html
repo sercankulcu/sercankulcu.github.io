@@ -1,11 +1,11 @@
 ---
 layout: without-sidebar
 title: "Snowy Station"
-description: "An empty platform under falling snow, drawn pixel by pixel in the browser: sodium lamps pooling on the snow and a headlight that never arrives."
+description: "An empty platform under falling snow, drawn in the browser: a fox at the litter bin, snow sliding off the roof and a green signal for a train that never comes."
 permalink: /art/snowy-station/
 header:
   image: art/snowy-station.png
-excerpt: "An empty platform under falling snow, drawn pixel by pixel in the browser: sodium lamps pooling on the snow, a headlight that never arrives, looping every 48 seconds."
+excerpt: "An empty platform under falling snow, drawn pixel by pixel in the browser: sodium lamps pooling on the snow, a fox that looks into the litter bin and trots away over the track, snow sliding off the station roof, and a signal that turns green for a headlight that never arrives, looping every 48 seconds."
 ---
 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,8..60,300;0,8..60,400;1,8..60,300&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -201,15 +201,15 @@ excerpt: "An empty platform under falling snow, drawn pixel by pixel in the brow
   </div>
 
   <div role="button" class="istasyon-screen" id="ist-screen" tabindex="0" aria-label="Play or pause the scene">
-    <canvas id="ist-stage" width="1280" height="720" aria-label="An empty railway platform in falling snow: pools of light under the lamps, a snow-covered bench, a blue name board, a lit waiting room, tracks and a distant headlight that never comes closer"></canvas>
+    <canvas id="ist-stage" width="1280" height="720" aria-label="An empty railway platform in falling snow: pools of light under the lamps, a snow-covered bench, a blue name board and a lit waiting room. A fox searches the litter bin and leaves its prints, snow slides off the roof, and a signal turns from red to green and back while a distant headlight never comes closer"></canvas>
   </div>
 
   <div class="istasyon-bar">
     <button class="ist-key" id="ist-play" type="button" aria-label="Pause" title="Pause (Space)">
       <svg viewBox="0 0 16 16" aria-hidden="true"><path id="ist-ico-play" d="M4 2h3v12H4zM9 2h3v12H9z"></path></svg>
     </button>
-    <input type="range" id="ist-scrub" min="0" max="1439" step="1" value="360" aria-label="Time">
-    <span class="istasyon-clock" id="ist-clock">00:12 / 00:48</span>
+    <input type="range" id="ist-scrub" min="0" max="1439" step="1" value="390" aria-label="Time">
+    <span class="istasyon-clock" id="ist-clock">00:13 / 00:48</span>
     <button class="ist-key" id="ist-sound" type="button" aria-label="Sound on" title="Sound on (M)">
       <svg viewBox="0 0 16 16" aria-hidden="true"><path id="ist-ico-sound" d="M3 6h2.5L9 3v10L5.5 10H3zM11.2 5.1l1-1c2.4 2 2.4 5.8 0 7.8l-1-1c1.7-1.5 1.7-4.3 0-5.8z"></path></svg>
     </button>
@@ -249,7 +249,9 @@ excerpt: "An empty platform under falling snow, drawn pixel by pixel in the brow
     ramp("#3d2c0c", "#ffd48a", 6),
     ramp("#101820", "#47555f", 4),
     ramp("#241d18", "#6d5c4c", 4),
-    ramp("#5a4a2a", "#efd9a6", 4)
+    ramp("#5a4a2a", "#efd9a6", 4),
+    ramp("#6a2a12", "#cf6a30", 3),
+    ["#7a1712", "#ff5438", "#0f5a44", "#46e696"].map(hex)
   );
 
   var LUT = A.lut(PALETTE);
@@ -551,6 +553,7 @@ excerpt: "An empty platform under falling snow, drawn pixel by pixel in the brow
   var WOOD = [96, 80, 64], BRICK = [104, 88, 76], RAIL = [126, 134, 146];
 
   var Z_FAR = -52, Z_NEAR = 12;
+  var SIG = [-4.05, 3.35, -12.5];
 
   (function buildStation() {
     var m = world, z, x, i;
@@ -659,6 +662,7 @@ excerpt: "An empty platform under falling snow, drawn pixel by pixel in the brow
     });
 
     litterBin(m, 0.55, 0.4, 0.26, 0.86);
+    buildSignal(m);
   })();
 
   /* The lit window thrown onto the snow as four warm panes, cut by the shadows of its bars. */
@@ -810,12 +814,257 @@ excerpt: "An empty platform under falling snow, drawn pixel by pixel in the brow
     A.print(px, W, H, LUT, fr, PRINT);
   }
 
+  /*
+   * Small visitors: round limbs and flat shapes on a card that faces the viewer, in metres, feet at the
+   * origin, facing +x. Collected with limb() and poly(), then drawn by visit() with depth, fog and light.
+   */
+  var PARTS = [], VLIGHT = { amb: [0.9, 0.9, 0.9], key: [0.3, 0.3, 0.3], d: [0, 0.8, 0.6] };
+  function limb(x0, y0, r0, x1, y1, r1, c) { PARTS.push([0, x0, y0, r0, x1, y1, r1, c]); }
+  function poly(p, c) { PARTS.push([1, p, c]); }
+  function clamp1(v) { return v < 0 ? 0 : (v > 1 ? 1 : v); }
+  function ease(v) { v = clamp1(v); return v * v * (3 - 2 * v); }
+  function span01(t, a, b) { return ease((t - a) / (b - a)); }
+  function visit(wx, wy, wz, flip, size, rot, bias, L) {
+    var P = PARTS; PARTS = [];
+    var ox = wx - camPos[0], oy = wy - camPos[1], oz = wz - camPos[2];
+    var d = ox * camF[0] + oy * camF[1] + oz * camF[2];
+    if (d < 0.3) return;
+    var k = H / (2 * tanH * d) * size, i, j, q, e;
+    var sx = ((ox * camR[0] + oy * camR[1] + oz * camR[2]) / d / (tanH * aspect) * 0.5 + 0.5) * W;
+    var sy = (0.5 - (ox * camU[0] + oy * camU[1] + oz * camU[2]) / d / tanH * 0.5) * H;
+    var c = Math.cos(rot || 0) * k, s = Math.sin(rot || 0) * k, bx0 = 1e9, by0 = 1e9, bx1 = -1e9, by1 = -1e9, S = [];
+    function X(x, y) { return sx + flip * (x * c - y * s); }
+    function Y(x, y) { return sy - (x * s + y * c); }
+    for (i = 0; i < P.length; i++) {
+      var p = P[i];
+      if (p[0] === 0) {
+        var r0 = Math.max(0.42, p[3] * k), r1 = Math.max(0.42, p[6] * k), rm = Math.max(r0, r1);
+        q = { t: 0, x: X(p[1], p[2]), y: Y(p[1], p[2]), r: r0, dr: r1 - r0, c: p[7] };
+        q.dx = X(p[4], p[5]) - q.x; q.dy = Y(p[4], p[5]) - q.y; q.l = 1 / (q.dx * q.dx + q.dy * q.dy + 1e-6);
+        q.x0 = Math.min(q.x, q.x + q.dx) - rm; q.x1 = Math.max(q.x, q.x + q.dx) + rm; q.y0 = Math.min(q.y, q.y + q.dy) - rm; q.y1 = Math.max(q.y, q.y + q.dy) + rm;
+      } else {
+        q = { t: 1, p: [], c: p[2], x0: 1e9, x1: -1e9, y0: 1e9, y1: -1e9 };
+        for (j = 0; j < p[1].length; j += 2) {
+          var vx = X(p[1][j], p[1][j + 1]), vy = Y(p[1][j], p[1][j + 1]);
+          q.p.push(vx, vy); q.x0 = Math.min(q.x0, vx); q.x1 = Math.max(q.x1, vx); q.y0 = Math.min(q.y0, vy); q.y1 = Math.max(q.y1, vy);
+        }
+      }
+      if (q.x0 < bx0) bx0 = q.x0; if (q.x1 > bx1) bx1 = q.x1; if (q.y0 < by0) by0 = q.y0; if (q.y1 > by1) by1 = q.y1;
+      S.push(q);
+    }
+    bx0 = Math.max(0, Math.floor(bx0)); by0 = Math.max(0, Math.floor(by0)); bx1 = Math.min(W - 1, Math.ceil(bx1)); by1 = Math.min(H - 1, Math.ceil(by1));
+    L = L || VLIGHT;
+    var fg = fogAt(d), zd = d - (bias || 0), n = S.length;
+    for (var y = by0; y <= by1; y++) for (var x = bx0; x <= bx1; x++) {
+      var idx = y * W + x;
+      if (zd >= zbuf[idx]) continue;
+      var R = 0, G = 0, B = 0, hits = 0;
+      for (var m = 0; m < 5; m++) {
+        var fx = x + (m === 4 ? 0.5 : (m & 1 ? 0.8 : 0.2)), fy = y + (m === 4 ? 0.5 : (m === 0 || m === 3 ? 0.3 : 0.7));
+        for (i = n - 1; i >= 0; i--) {
+          q = S[i];
+          if (fx < q.x0 || fx > q.x1 || fy < q.y0 || fy > q.y1) continue;
+          var ny = 0.45, nx = 0, nz = 0.9;
+          if (q.t === 0) {
+            var ax = fx - q.x, ay = fy - q.y, tt = (ax * q.dx + ay * q.dy) * q.l; tt = tt < 0 ? 0 : (tt > 1 ? 1 : tt);
+            ax -= q.dx * tt; ay -= q.dy * tt;
+            var rr = q.r + q.dr * tt; e = (ax * ax + ay * ay) / (rr * rr);
+            if (e > 1) continue;
+            nx = ax / rr * 0.78; ny = -ay / rr * 0.78; nz = Math.sqrt(1 - e * 0.6);
+          } else {
+            var inside = false, pp = q.p;
+            for (var a = 0, b = pp.length - 2; a < pp.length; b = a, a += 2) if ((pp[a + 1] > fy) !== (pp[b + 1] > fy) && fx < (pp[b] - pp[a]) * (fy - pp[a + 1]) / (pp[b + 1] - pp[a + 1]) + pp[a]) inside = !inside;
+            if (!inside) continue;
+          }
+          var kk = nx * L.d[0] + ny * L.d[1] + nz * L.d[2], am = 0.82 + 0.18 * ny; if (kk < 0) kk = 0;
+          R += q.c[0] * (L.amb[0] * am + L.key[0] * kk); G += q.c[1] * (L.amb[1] * am + L.key[1] * kk); B += q.c[2] * (L.amb[2] * am + L.key[2] * kk);
+          hits++;
+          break;
+        }
+      }
+      if (!hits) continue;
+      R /= hits; G /= hits; B /= hits;
+      var o = idx * 4, al = hits >= 4 ? 1 : hits / 5;
+      R += (FOG[0] - R) * fg; G += (FOG[1] - G) * fg; B += (FOG[2] - B) * fg;
+      px[o] += (R - px[o]) * al; px[o + 1] += (G - px[o + 1]) * al; px[o + 2] += (B - px[o + 2]) * al;
+      if (al > 0.5) zbuf[idx] = zd;
+    }
+  }
+
+  /*
+   * A four-legged animal from one row of numbers: hip, chest and head (x, y, r), muzzle (x, y, r), three points
+   * of the tail and four paws (near fore, far fore, near hind, far hind). Two rows can be mixed.
+   */
+  function mixV(a, b, k) { var o = []; for (var i = 0; i < a.length; i++) o.push(a[i] + (b[i] - a[i]) * k); return o; }
+  function leg(jx, jy, px0, py0, len, bend, r0, r1, c) {
+    var dx = px0 - jx, dy = py0 - jy, d2 = dx * dx + dy * dy, h = Math.sqrt(Math.max(0, len * len - d2)) * 0.5, d = Math.sqrt(d2) || 1;
+    var kx = jx + dx * 0.52 + dy / d * h * bend, ky = jy + dy * 0.52 - dx / d * h * bend;
+    limb(jx, jy, r0, kx, ky, (r0 + r1) * 0.45, c); limb(kx, ky, (r0 + r1) * 0.42, px0, py0 + r1 * 0.8, r1, c); limb(px0, py0 + r1 * 0.75, r1, px0 + r1 * 1.1, py0 + r1 * 0.7, r1 * 0.8, c);
+  }
+  /* o: coat, dark (far side), belly, ear, len fore and hind, r0/r1 of the legs, tail radii, ears: 0 pointed, 1 folded; look 0..1 turns the face to the viewer */
+  function beast(v, o) {
+    var c = o.coat, i;
+    leg(v[3] - 0.01, v[4] - v[5] * 0.2, v[20], v[21], o.lf, 1, o.r0, o.r1, o.dark);
+    leg(v[0], v[1] - v[2] * 0.1, v[24], v[25], o.lh, 1, o.r0 * 1.5, o.r1, o.dark);
+    limb(v[0] - v[2] * 0.7, v[1] + v[2] * 0.3, o.t0, v[12], v[13], (o.t0 + o.t1) * 0.5, c);
+    limb(v[12], v[13], (o.t0 + o.t1) * 0.5, v[14], v[15], (o.t0 + o.t1) * 0.5, c);
+    limb(v[14], v[15], (o.t0 + o.t1) * 0.5, v[16], v[17], o.t1, o.tip || c);
+    limb(v[0], v[1] - v[2] * 0.12, v[2] * 0.95, v[3], v[4] - v[5] * 0.15, v[5] * 0.95, o.belly);
+    limb(v[0], v[1] + v[2] * 0.06, v[2], v[3], v[4] + v[5] * 0.06, v[5], c);
+    if (o.marks) for (i = 0; i < 4; i++) { var mk = 0.12 + i * 0.24, mx = v[0] + (v[3] - v[0]) * mk, my = v[1] + (v[4] - v[1]) * mk, mr = v[2] + (v[5] - v[2]) * mk; limb(mx, my + mr * 0.85, 0.009, mx - 0.012, my + mr * 0.2, 0.006, o.mark || o.dark); }
+    leg(v[0] + 0.005, v[1] - v[2] * 0.15, v[22], v[23], o.lh, 1, o.r0 * 1.9, o.r1, c);
+    leg(v[3], v[4] - v[5] * 0.3, v[18], v[19], o.lf, 1, o.r0 * 1.15, o.r1, c);
+    limb(v[3] + v[5] * 0.2, v[4] + v[5] * 0.25, v[5] * 0.8, v[6] - v[8] * 0.2, v[7] - v[8] * 0.2, v[8] * 0.72, c);
+    var hx = v[6], hy = v[7], hr = v[8], lk = o.look || 0, fx = hr * 0.25 * lk;
+    if (o.ears) {
+      poly([hx - hr * 0.7, hy + hr * 0.75, hx - hr * 1.5, hy - hr * 0.5, hx - hr * 1.1, hy - hr * 0.8, hx - hr * 0.1, hy + hr * 0.8], o.dark);
+    } else {
+      poly([hx - hr * (0.1 - lk * 0.9), hy + hr * 0.7, hx + hr * (0.25 + lk * 0.45), hy + hr * o.eh, hx + hr * (0.55 + lk * 0.35), hy + hr * 0.55], o.dark);
+      poly([hx - hr * (0.9 - lk * 0.02), hy + hr * 0.5, hx - hr * (0.55 + lk * 0.2), hy + hr * o.eh * 1.02, hx - hr * 0.02, hy + hr * 0.85], c);
+    }
+    limb(hx, hy, hr, hx + (v[9] - hx) * 0.4 * (1 - lk), hy, hr * 0.9, c);
+    limb(hx + (v[9] - hx) * 0.45 * (1 - lk), hy + (v[10] - hy) * 0.6, v[11] * 1.15, v[9] - (v[9] - hx) * lk, v[10], v[11], o.snout);
+    limb(v[9] + v[11] * 0.75 * (1 - lk) - (v[9] - hx) * lk, v[10] + v[11] * 0.35, v[11] * 0.38, v[9] + v[11] * 0.75 * (1 - lk) - (v[9] - hx) * lk, v[10] + v[11] * 0.35, v[11] * 0.38, o.nose);
+    if (!o.shut) {
+      limb(hx + hr * 0.42 - fx * 0.2, hy + hr * 0.18, hr * 0.16, hx + hr * 0.42 - fx * 0.2, hy + hr * 0.18, hr * 0.16, o.eye);
+      if (lk > 0.5) limb(hx - hr * 0.42, hy + hr * 0.18, hr * 0.16, hx - hr * 0.42, hy + hr * 0.18, hr * 0.16, o.eye);
+    }
+  }
+  /* Paws for a gait: g is the ground covered in strides, so the planted feet do not slide. trot 0 walk, 1 trot */
+  function gait(v, g, stride, lift, trot) {
+    var o = v.slice(), ph = trot ? [0, 0.5, 0.5, 0] : [0, 0.5, 0.75, 0.25], duty = trot ? 0.5 : 0.62;
+    for (var i = 0; i < 4; i++) {
+      var p = g + ph[i]; p -= Math.floor(p);
+      var a = duty * stride;
+      if (p < duty) o[18 + i * 2] += a * (0.5 - p / duty);
+      else { var q = (p - duty) / (1 - duty); o[18 + i * 2] += a * (ease(q) - 0.5); o[19 + i * 2] += Math.sin(q * Math.PI) * lift; }
+    }
+    var b = Math.sin(g * Math.PI * 4) * lift * 0.14; o[1] += b; o[4] -= b; o[7] -= b * 0.6; o[10] -= b * 0.6;
+    return o;
+  }
+
+  /* A fox: long body, thin black legs, a brush as long as the rest of it. */
+  var FOX_STAND = [-0.19, 0.30, 0.066, 0.13, 0.30, 0.074, 0.275, 0.405, 0.062, 0.375, 0.375, 0.022, -0.33, 0.25, -0.46, 0.20, -0.60, 0.19, 0.15, 0, 0.11, 0, -0.22, 0, -0.18, 0];
+  var FOX_SIT = [-0.08, 0.115, 0.098, 0.05, 0.285, 0.076, 0.105, 0.455, 0.062, 0.205, 0.425, 0.022, -0.18, 0.05, -0.12, 0.035, 0.03, 0.035, 0.10, 0, 0.06, 0, 0.05, 0, 0.01, 0];
+  var FOX = { coat: [206, 104, 48], dark: [112, 54, 30], belly: [226, 214, 200], snout: [232, 220, 206], nose: [20, 18, 20], eye: [16, 14, 14], tip: [240, 236, 230], lf: 0.285, lh: 0.305, r0: 0.023, r1: 0.018, t0: 0.034, t1: 0.056, eh: 1.9, look: 0 };
+
+  /* A walk through points [t, x, y, z]: gives the place, the ground covered and the side it faces. */
+  var WAY = { x: 0, y: 0, z: 0, g: 0, f: 1 };
+  function along(P, t) {
+    var g = 0;
+    for (var i = 0; i < P.length - 1; i++) {
+      var a = P[i], b = P[i + 1], l = Math.sqrt((b[1] - a[1]) * (b[1] - a[1]) + (b[3] - a[3]) * (b[3] - a[3]));
+      if (t <= b[0] || i === P.length - 2) {
+        var k = clamp1((t - a[0]) / (b[0] - a[0]));
+        WAY.x = a[1] + (b[1] - a[1]) * k; WAY.y = a[2] + (b[2] - a[2]) * k; WAY.z = a[3] + (b[3] - a[3]) * k; WAY.g = g + l * k;
+        if (l > 0.02) WAY.f = (b[1] - a[1]) * camR[0] + (b[3] - a[3]) * camR[2] >= 0 ? 1 : -1;
+        return WAY;
+      }
+      g += l;
+    }
+  }
+
+  /* The light of the place where a visitor stands, taken from the same lamps as everything else. */
+  var LV = { amb: [1, 1, 1], key: [0, 0, 0], d: [0, 0.8, 0.6] }, GREYB = [200, 200, 200];
+  function lightHere(x, y, z, k) {
+    var a = litAt(GREYB, -camF[0], 0, -camF[2], x, y, z, 0), b = litAt(GREYB, 0, 1, 0, x, y, z, 0);
+    for (var i = 0; i < 3; i++) { LV.amb[i] = (a[i] * 0.62 + b[i] * 0.20) / 200 * k; LV.key[i] = b[i] / 200 * 0.45 * k; }
+    return LV;
+  }
+
+  /* The small sounds are tied to the frames of what makes them, and only when the film runs forward. */
+  var CUES = [], LASTFR = -9, SND = null;
+  function cues(fr) {
+    if (SND && fr === LASTFR + 1 && SND.ctx.state === "running") for (var i = 0; i < CUES.length; i++) if (CUES[i][0] === fr) CUES[i][1](SND.ctx.currentTime + 0.02, CUES[i][2]);
+    LASTFR = fr;
+  }
+
+  /* What happens in 48 seconds: a fox looks into the bin, snow slides off the roof, and the signal clears for a train that does not come. */
+  var FOXWAY = [[4.0, 5.9, DECK_Y, -4.9], [6.2, 3.95, DECK_Y, -4.0], [9.0, 1.30, DECK_Y, 0.45], [14.4, 1.29, DECK_Y, 0.46], [15.5, 0.75, DECK_Y, 1.35], [16.2, -0.30, DECK_Y, 1.55], [16.9, -1.35, 0.10, 1.55], [20.0, -7.6, 0.05, 0.2]];
+  function drawPrints(t) {
+    if (t < 6 || t > 42) return;
+    for (var i = 0; i < 26; i++) {
+      var tp = 6.0 + (i < 17 ? i * 0.176 : 5.4 + 3.1 + (i - 17) * 0.17), al = clamp1((t - tp) * 8) * (1 - ease((t - tp - 6) / 20));
+      if (al <= 0) continue;
+      var w = along(FOXWAY, tp), s = i % 2 ? 0.055 : -0.055;
+      A.shadow(px, zbuf, W, H, CAM, w.x + s * 0.6, w.y, w.z + s, 0.085, 0.06, 0.75 * al);
+    }
+  }
+  function drawFox(t) {
+    if (t < 4 || t > 20) return;
+    var w = along(FOXWAY, t), x = w.x, y = w.y, z = w.z, f = w.f, v, k, i, L;
+    FOX.look = 0; FOX.shut = 0;
+    if (t < 9 || t > 14.4) {
+      v = gait(FOX_STAND, w.g / 0.62, 0.62, 0.06, 1);
+      if (t > 16.2 && t < 16.9) { k = (t - 16.2) / 0.7; y += 0.32 * Math.sin(k * Math.PI); v = FOX_STAND.slice(); v[18] += 0.10; v[19] += 0.03; v[20] += 0.12; v[21] += 0.05; v[22] -= 0.12; v[23] += 0.04; v[24] -= 0.15; v[25] += 0.06; v[13] += 0.08; v[15] += 0.16; v[17] += 0.22; }
+    } else {
+      v = FOX_STAND.slice(); f = -1;
+      k = span01(t, 9.1, 9.5) * (1 - span01(t, 11.4, 11.8));
+      var up = [-0.10, 0.20, 0.072, 0.09, 0.44, 0.072, 0.185, 0.575, 0.062, 0.275, 0.530, 0.022, -0.22, 0.14, -0.34, 0.08, -0.47, 0.06, 0.24, 0.44, 0.21, 0.46, -0.10, 0, -0.06, 0];
+      i = Math.sin(t * 7) * 0.012 * k; up[7] += i; up[10] += i * 1.6;
+      v = mixV(v, up, k);
+      k = span01(t, 11.9, 12.4) * (1 - span01(t, 14.0, 14.4)); v = mixV(v, FOX_SIT, k);
+      if (t > 12.6 && t < 13.9) { FOX.look = 1; if (t > 13.2 && t < 13.35) FOX.shut = 1; }
+    }
+    L = lightHere(x, y + 0.3, z, 0.95);
+    for (i = 0; i < 3; i++) L.amb[i] += [0.13, 0.14, 0.17][i];
+    if (y > 0.5 || t > 16.9) A.shadow(px, zbuf, W, H, CAM, x, y > 0.5 ? DECK_Y : 0.1, z, 0.34, 0.13, 0.6);
+    beast(v, FOX);
+    visit(x, y, z, f, 1.22, 0, 0.14, L);
+  }
+
+  /* The station roof lets its snow go along the eave: it breaks up as it falls past the window and lies in heaps the new snow evens out. */
+  var LUMPS = 230, COLD = { amb: [0.72, 0.76, 0.82], key: [0.26, 0.26, 0.26], d: [-0.5, 0.75, 0.43] };
+  function drawSlide(t) {
+    if (t < 24 || t > 45) return;
+    for (var i = 0; i < LUMPS; i++) {
+      var h = hash(i + 0.4), h2 = hash(i + 61.4), h3 = hash(i + 131.4), z = -3.3 + 5.3 * h, x = 4.26 - 0.30 * h2;
+      var t0 = 24.1 + 0.75 * Math.abs(h - 0.30) + 0.75 * h3, tc = t - t0, y0 = DECK_Y + 3.38, r = 0.028 + 0.085 * h2 * h3 * h3, k, TF = 0.82;
+      if (tc < 0) continue;
+      if (tc < TF) {
+        k = 206 + 34 * h3; limb(-r * 0.5, 0.05 * h3, r, r * 0.6, 0.10 * h2 - 0.03, r * 0.75, [k - 6, k + 2, k + 12]);
+        visit(x - 0.35 * tc, y0 - 4.9 * tc * tc, z, 1, 1, 0, 0, COLD);
+      } else {
+        var m = clamp1((tc - TF) / 0.12), melt = 1 - ease((t - 28) / (11 + 5 * h3));
+        if (melt < 0.03) continue;
+        k = r + 0.055; limb(-k * 1.4, 0, k * 0.95 * melt * m, k * 1.4, 0, k * 0.75 * melt * m, [206, 214, 226]);
+        visit(x - 0.40, DECK_Y - 0.01, z, 1, 1, 0, 0.05, COLD);
+        if (tc < TF + 1.6) { var q = (tc - TF) / 1.6; glow(x - 0.4 - 0.8 * q, DECK_Y + 0.15 + 0.6 * q, z, 0.6 + 1.7 * q, 0.10 * (1 - q) * (1 - q), 200, 214, 236, true); }
+      }
+    }
+  }
+
+  /* A colour-light signal beside the line. It goes to green while the far headlight swells, and back to red when that fades. */
+  function buildSignal(m) {
+    var x = SIG[0], y = SIG[1], z = SIG[2];
+    slab(m, x - 0.07, 0, z - 0.12, x + 0.07, y + 0.9, z - 0.02, [74, 86, 100], 0.10);
+    slab(m, x - 0.27, y - 0.52, z - 0.06, x + 0.27, y + 0.56, z + 0.02, [26, 32, 42], 0.02, SNOW);
+    slab(m, x - 0.20, 0, z - 0.20, x + 0.20, 0.55, z + 0.06, [74, 86, 100], 0.06, SNOW);
+    for (var i = 0; i < 6; i++) slab(m, x + 0.12, 0.5 + i * 0.42, z - 0.10, x + 0.34, 0.54 + i * 0.42, z - 0.04, [74, 86, 100], 0.10);
+  }
+  function drawSignal(t) {
+    var g = t >= 28.5 && t < 41.5, on = g ? clamp1((t - 28.5) * 5) : clamp1(t >= 41.5 ? (t - 41.5) * 5 : 1), y = SIG[1] + (g ? -0.24 : 0.26), i, a;
+    for (i = 0; i < 2; i++) {
+      var yy = SIG[1] + (i ? -0.24 : 0.26), lit = (i === 1) === g, c = lit ? (g ? [70, 236, 150] : [255, 74, 52]) : (i ? [16, 40, 34] : [50, 18, 18]);
+      limb(0, 0, 0.17, 0, 0, 0.17, c); if (lit) limb(-0.03, 0.03, 0.07, -0.03, 0.03, 0.07, g ? [190, 255, 220] : [255, 170, 130]);
+      LV.amb = [1, 1, 1]; LV.key = [0, 0, 0]; visit(SIG[0], yy, SIG[2] + 0.03, 1, 1.15, 0, 0.1, LV); LV.amb = [0, 0, 0]; LV.key = [0, 0, 0];
+    }
+    a = 0.55 * on;
+    if (g) { glow(SIG[0], y, SIG[2] + 0.1, 1.6, a * 0.5, 40, 220, 130, true); glow(SIG[0], y, SIG[2] + 0.1, 4.2, a * 0.16, 30, 190, 120, true); }
+    else { glow(SIG[0], y, SIG[2] + 0.1, 1.6, a * 0.5, 255, 50, 34, true); glow(SIG[0], y, SIG[2] + 0.1, 4.2, a * 0.16, 230, 40, 30, true); }
+  }
+
   function render(fr) {
     var t = (fr % FRAMES) / FPS;
     setCamera(t);
+    cues(fr % FRAMES);
     drawSky();
     drawMesh(world);
     deckShadows();
+    drawPrints(t);
+    drawFox(t);
+    drawSlide(t);
+    drawSignal(t);
     drawGlows(t);
     drawSnow(t);
     print(fr);
@@ -881,13 +1130,44 @@ excerpt: "An empty platform under falling snow, drawn pixel by pixel in the brow
     ];
     setTimeout(function () { railHum(ctx.currentTime + 2.5); }, 3000);
 
-    return { ctx: ctx, out: out, timers: timers };
+    /* Two tools for the event sounds: a breath of filtered noise and a gliding tone. */
+    function hiss(when, dur, f0, f1, q, amp, rise) {
+      var s = ctx.createBufferSource(); s.buffer = buf; s.loop = true;
+      var bp = ctx.createBiquadFilter(); bp.type = "bandpass"; bp.Q.value = q;
+      bp.frequency.setValueAtTime(f0, when); bp.frequency.exponentialRampToValueAtTime(f1, when + dur);
+      var g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, when);
+      g.gain.exponentialRampToValueAtTime(amp, when + (rise || 0.006));
+      g.gain.exponentialRampToValueAtTime(0.0001, when + dur);
+      s.connect(bp); bp.connect(g); g.connect(soft);
+      s.start(when, Math.random() * 3); s.stop(when + dur + 0.03);
+    }
+    function note(when, dur, type, f0, f1, amp, rise) {
+      var o = ctx.createOscillator(); o.type = type;
+      o.frequency.setValueAtTime(f0, when); o.frequency.exponentialRampToValueAtTime(f1, when + dur);
+      var g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, when);
+      g.gain.exponentialRampToValueAtTime(amp, when + (rise || 0.008));
+      g.gain.exponentialRampToValueAtTime(0.0001, when + dur);
+      o.connect(g); g.connect(soft);
+      o.start(when); o.stop(when + dur + 0.03);
+    }
+    function paws(when, n) { for (var k = 0; k < n; k++) hiss(when + k * 0.17, 0.07, 1700, 1100, 1.8, 0.16); }
+    function lid(when) { for (var k = 0; k < 4; k++) hiss(when + k * 0.37 + Math.random() * 0.1, 0.09, 1200, 700, 5, 0.22); }
+    function thump(when) { hiss(when, 0.20, 240, 110, 1, 0.5); }
+    function slide(when) { hiss(when, 1.5, 700, 380, 0.7, 0.42, 0.5); }
+    function heap(when) { for (var k = 0; k < 7; k++) hiss(when + k * 0.14 + Math.random() * 0.06, 0.28, 220, 110, 0.9, 0.62 - k * 0.07); }
+    function relay(when) { hiss(when, 0.03, 2600, 2200, 3, 0.55); hiss(when + 0.09, 0.05, 900, 700, 3, 0.45); }
+    function rail(when) { railHum(when); }
+    CUES = [[186, paws, 12], [285, lid], [435, paws, 5], [507, thump], [510, paws, 8], [726, slide], [750, heap], [855, relay], [888, rail], [1245, relay]];
+    SND = { ctx: ctx, out: out, timers: timers };
+    return SND;
   }
 
   A.mount({
     prefix: "ist", app: "istasyon-app",
     W: W, H: H, fps: FPS, frames: FRAMES,
-    frame0: Math.round(FRAMES * 0.25),
+    frame0: 390,
     film: film, frameColor: "#090d14", gain: 0.432,
     render: render, startAudio: startAudio
   });

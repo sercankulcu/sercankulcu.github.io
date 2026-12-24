@@ -1,11 +1,11 @@
 ---
 layout: without-sidebar
 title: "Hazel Orchard"
-description: "A hazelnut orchard on a steep hillside above Giresun, drawn in the browser: bushes in the wind, late sun on the ground, an empty harvest basket. 48-second loop."
+description: "A hazelnut orchard on a steep hillside above Giresun, drawn in the browser: wind in the bushes, a squirrel, a jay and a harvest basket that stays empty."
 permalink: /art/hazel-orchard/
 header:
   image: art/hazel-orchard.png
-excerpt: "A hazelnut orchard on a steep hillside above Giresun, drawn pixel by pixel in the browser: bushes swaying in the wind, late sun dappling the ground, a harvest basket waiting for pickers who never come, looping every 48 seconds."
+excerpt: "A hazelnut orchard on a steep hillside above Giresun, drawn pixel by pixel in the browser: bushes swaying in the late sun, a squirrel sitting up with a fallen nut, a jay stealing the only one that drops into the basket, and pickers who never come, looping every 48 seconds."
 ---
 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,8..60,300;0,8..60,400;1,8..60,300&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -201,15 +201,15 @@ excerpt: "A hazelnut orchard on a steep hillside above Giresun, drawn pixel by p
   </div>
 
   <div role="button" class="findik-screen" id="fnd-screen" tabindex="0" aria-label="Play or pause the scene">
-    <canvas id="fnd-stage" width="1280" height="720" aria-label="A steep hazelnut orchard above the Black Sea in late-afternoon sun: clumped hazel bushes swaying in the wind, dappled light moving on the ground, and a wicker basket waiting under a bush for pickers who have not come"></canvas>
+    <canvas id="fnd-stage" width="1280" height="720" aria-label="A steep hazelnut orchard above the Black Sea in late-afternoon sun: hazel bushes swaying in the wind, dappled light on the ground, and a wicker basket waiting for pickers who have not come. A squirrel eats a fallen nut, a jay on the rim of the basket takes another, and a yellow butterfly rests on the empty rim"></canvas>
   </div>
 
   <div class="findik-bar">
     <button class="fnd-key" id="fnd-play" type="button" aria-label="Pause" title="Pause (Space)">
       <svg viewBox="0 0 16 16" aria-hidden="true"><path id="fnd-ico-play" d="M4 2h3v12H4zM9 2h3v12H9z"></path></svg>
     </button>
-    <input type="range" id="fnd-scrub" min="0" max="1439" step="1" value="360" aria-label="Time">
-    <span class="findik-clock" id="fnd-clock">00:12 / 00:48</span>
+    <input type="range" id="fnd-scrub" min="0" max="1439" step="1" value="330" aria-label="Time">
+    <span class="findik-clock" id="fnd-clock">00:11 / 00:48</span>
     <button class="fnd-key" id="fnd-sound" type="button" aria-label="Sound on" title="Sound on (M)">
       <svg viewBox="0 0 16 16" aria-hidden="true"><path id="fnd-ico-sound" d="M3 6h2.5L9 3v10L5.5 10H3zM11.2 5.1l1-1c2.4 2 2.4 5.8 0 7.8l-1-1c1.7-1.5 1.7-4.3 0-5.8z"></path></svg>
     </button>
@@ -248,7 +248,8 @@ excerpt: "A hazelnut orchard on a steep hillside above Giresun, drawn pixel by p
     ramp("#2a1e14", "#86663e", 5),
     ramp("#a8804a", "#ecca84", 4),
     ramp("#8c7c5c", "#dcd0ac", 3),
-    ramp("#3a3228", "#76685a", 3)
+    ramp("#3a3228", "#76685a", 3),
+    ramp("#5c2814", "#c65e2c", 3)
   );
 
   var LUT = A.lut(PALETTE);
@@ -974,7 +975,7 @@ excerpt: "A hazelnut orchard on a steep hillside above Giresun, drawn pixel by p
     OBJ.push({ p: new Float64Array(p), c: [CR, CG, CB], s: [SR, SG, SB] });
   }
 
-  var WICKER = [218, 176, 108], WICKER_D = [168, 124, 70], INSIDE = [96, 70, 42], JUTE = [150, 140, 112];
+  var WICKER = [218, 176, 108], WICKER_D = [168, 124, 70], INSIDE = [96, 70, 42], JUTE = [118, 102, 76];
   (function buildBasket() {
     var y0 = BY, N = 16, ROWS = 7, R0 = 0.21, R1 = 0.27, HB = 0.46, i, r;
     var eyeX = 0.41, eyeZ = CAM_Z - 0.2, eyeY = hgt(eyeX, eyeZ) + 1.45;
@@ -1207,17 +1208,303 @@ excerpt: "A hazelnut orchard on a steep hillside above Giresun, drawn pixel by p
     A.print(px, W, H, LUT, fr, PRINT);
   }
 
+  /*
+   * Small visitors: round limbs and flat shapes on a card that faces the viewer, in metres, feet at the
+   * origin, facing +x. Collected with limb() and poly(), then drawn by visit() with depth, fog and light.
+   */
+  var PARTS = [], VLIGHT = { amb: [0.9, 0.9, 0.9], key: [0.3, 0.3, 0.3], d: [0, 0.8, 0.6] };
+  function limb(x0, y0, r0, x1, y1, r1, c) { PARTS.push([0, x0, y0, r0, x1, y1, r1, c]); }
+  function poly(p, c) { PARTS.push([1, p, c]); }
+  function clamp1(v) { return v < 0 ? 0 : (v > 1 ? 1 : v); }
+  function ease(v) { v = clamp1(v); return v * v * (3 - 2 * v); }
+  function span01(t, a, b) { return ease((t - a) / (b - a)); }
+  function visit(wx, wy, wz, flip, size, rot, bias, L) {
+    var P = PARTS; PARTS = [];
+    var ox = wx - camPos[0], oy = wy - camPos[1], oz = wz - camPos[2];
+    var d = ox * camF[0] + oy * camF[1] + oz * camF[2];
+    if (d < 0.3) return;
+    var k = H / (2 * tanH * d) * size, i, j, q, e;
+    var sx = ((ox * camR[0] + oy * camR[1] + oz * camR[2]) / d / (tanH * aspect) * 0.5 + 0.5) * W;
+    var sy = (0.5 - (ox * camU[0] + oy * camU[1] + oz * camU[2]) / d / tanH * 0.5) * H;
+    var c = Math.cos(rot || 0) * k, s = Math.sin(rot || 0) * k, bx0 = 1e9, by0 = 1e9, bx1 = -1e9, by1 = -1e9, S = [];
+    function X(x, y) { return sx + flip * (x * c - y * s); }
+    function Y(x, y) { return sy - (x * s + y * c); }
+    for (i = 0; i < P.length; i++) {
+      var p = P[i];
+      if (p[0] === 0) {
+        var r0 = Math.max(0.42, p[3] * k), r1 = Math.max(0.42, p[6] * k), rm = Math.max(r0, r1);
+        q = { t: 0, x: X(p[1], p[2]), y: Y(p[1], p[2]), r: r0, dr: r1 - r0, c: p[7] };
+        q.dx = X(p[4], p[5]) - q.x; q.dy = Y(p[4], p[5]) - q.y; q.l = 1 / (q.dx * q.dx + q.dy * q.dy + 1e-6);
+        q.x0 = Math.min(q.x, q.x + q.dx) - rm; q.x1 = Math.max(q.x, q.x + q.dx) + rm; q.y0 = Math.min(q.y, q.y + q.dy) - rm; q.y1 = Math.max(q.y, q.y + q.dy) + rm;
+      } else {
+        q = { t: 1, p: [], c: p[2], x0: 1e9, x1: -1e9, y0: 1e9, y1: -1e9 };
+        for (j = 0; j < p[1].length; j += 2) {
+          var vx = X(p[1][j], p[1][j + 1]), vy = Y(p[1][j], p[1][j + 1]);
+          q.p.push(vx, vy); q.x0 = Math.min(q.x0, vx); q.x1 = Math.max(q.x1, vx); q.y0 = Math.min(q.y0, vy); q.y1 = Math.max(q.y1, vy);
+        }
+      }
+      if (q.x0 < bx0) bx0 = q.x0; if (q.x1 > bx1) bx1 = q.x1; if (q.y0 < by0) by0 = q.y0; if (q.y1 > by1) by1 = q.y1;
+      S.push(q);
+    }
+    bx0 = Math.max(0, Math.floor(bx0)); by0 = Math.max(0, Math.floor(by0)); bx1 = Math.min(W - 1, Math.ceil(bx1)); by1 = Math.min(H - 1, Math.ceil(by1));
+    L = L || VLIGHT;
+    var fg = fogAt(d), zd = d - (bias || 0), n = S.length;
+    for (var y = by0; y <= by1; y++) for (var x = bx0; x <= bx1; x++) {
+      var idx = y * W + x;
+      if (zd >= zbuf[idx]) continue;
+      var R = 0, G = 0, B = 0, hits = 0;
+      for (var m = 0; m < 5; m++) {
+        var fx = x + (m === 4 ? 0.5 : (m & 1 ? 0.8 : 0.2)), fy = y + (m === 4 ? 0.5 : (m === 0 || m === 3 ? 0.3 : 0.7));
+        for (i = n - 1; i >= 0; i--) {
+          q = S[i];
+          if (fx < q.x0 || fx > q.x1 || fy < q.y0 || fy > q.y1) continue;
+          var ny = 0.45, nx = 0, nz = 0.9;
+          if (q.t === 0) {
+            var ax = fx - q.x, ay = fy - q.y, tt = (ax * q.dx + ay * q.dy) * q.l; tt = tt < 0 ? 0 : (tt > 1 ? 1 : tt);
+            ax -= q.dx * tt; ay -= q.dy * tt;
+            var rr = q.r + q.dr * tt; e = (ax * ax + ay * ay) / (rr * rr);
+            if (e > 1) continue;
+            nx = ax / rr * 0.78; ny = -ay / rr * 0.78; nz = Math.sqrt(1 - e * 0.6);
+          } else {
+            var inside = false, pp = q.p;
+            for (var a = 0, b = pp.length - 2; a < pp.length; b = a, a += 2) if ((pp[a + 1] > fy) !== (pp[b + 1] > fy) && fx < (pp[b] - pp[a]) * (fy - pp[a + 1]) / (pp[b + 1] - pp[a + 1]) + pp[a]) inside = !inside;
+            if (!inside) continue;
+          }
+          var kk = nx * L.d[0] + ny * L.d[1] + nz * L.d[2], am = 0.82 + 0.18 * ny; if (kk < 0) kk = 0;
+          R += q.c[0] * (L.amb[0] * am + L.key[0] * kk); G += q.c[1] * (L.amb[1] * am + L.key[1] * kk); B += q.c[2] * (L.amb[2] * am + L.key[2] * kk);
+          hits++;
+          break;
+        }
+      }
+      if (!hits) continue;
+      R /= hits; G /= hits; B /= hits;
+      var o = idx * 4, al = hits >= 4 ? 1 : hits / 5;
+      R += (FOG[0] - R) * fg; G += (FOG[1] - G) * fg; B += (FOG[2] - B) * fg;
+      px[o] += (R - px[o]) * al; px[o + 1] += (G - px[o + 1]) * al; px[o + 2] += (B - px[o + 2]) * al;
+      if (al > 0.5) zbuf[idx] = zd;
+    }
+  }
+
+  /*
+   * A four-legged animal from one row of numbers: hip, chest and head (x, y, r), muzzle (x, y, r), three points
+   * of the tail and four paws (near fore, far fore, near hind, far hind). Two rows can be mixed.
+   */
+  function mixV(a, b, k) { var o = []; for (var i = 0; i < a.length; i++) o.push(a[i] + (b[i] - a[i]) * k); return o; }
+  function leg(jx, jy, px0, py0, len, bend, r0, r1, c) {
+    var dx = px0 - jx, dy = py0 - jy, d2 = dx * dx + dy * dy, h = Math.sqrt(Math.max(0, len * len - d2)) * 0.5, d = Math.sqrt(d2) || 1;
+    var kx = jx + dx * 0.52 + dy / d * h * bend, ky = jy + dy * 0.52 - dx / d * h * bend;
+    limb(jx, jy, r0, kx, ky, (r0 + r1) * 0.45, c); limb(kx, ky, (r0 + r1) * 0.42, px0, py0 + r1 * 0.8, r1, c); limb(px0, py0 + r1 * 0.75, r1, px0 + r1 * 1.1, py0 + r1 * 0.7, r1 * 0.8, c);
+  }
+  /* o: coat, dark (far side), belly, ear, len fore and hind, r0/r1 of the legs, tail radii, ears: 0 pointed, 1 folded; look 0..1 turns the face to the viewer */
+  function beast(v, o) {
+    var c = o.coat, i;
+    leg(v[3] - 0.01, v[4] - v[5] * 0.2, v[20], v[21], o.lf, 1, o.r0, o.r1, o.dark);
+    leg(v[0], v[1] - v[2] * 0.1, v[24], v[25], o.lh, 1, o.r0 * 1.5, o.r1, o.dark);
+    limb(v[0] - v[2] * 0.7, v[1] + v[2] * 0.3, o.t0, v[12], v[13], (o.t0 + o.t1) * 0.5, c);
+    limb(v[12], v[13], (o.t0 + o.t1) * 0.5, v[14], v[15], (o.t0 + o.t1) * 0.5, c);
+    limb(v[14], v[15], (o.t0 + o.t1) * 0.5, v[16], v[17], o.t1, o.tip || c);
+    limb(v[0], v[1] - v[2] * 0.12, v[2] * 0.95, v[3], v[4] - v[5] * 0.15, v[5] * 0.95, o.belly);
+    limb(v[0], v[1] + v[2] * 0.06, v[2], v[3], v[4] + v[5] * 0.06, v[5], c);
+    if (o.marks) for (i = 0; i < 4; i++) { var mk = 0.12 + i * 0.24, mx = v[0] + (v[3] - v[0]) * mk, my = v[1] + (v[4] - v[1]) * mk, mr = v[2] + (v[5] - v[2]) * mk; limb(mx, my + mr * 0.85, 0.009, mx - 0.012, my + mr * 0.2, 0.006, o.mark || o.dark); }
+    leg(v[0] + 0.005, v[1] - v[2] * 0.15, v[22], v[23], o.lh, 1, o.r0 * 1.9, o.r1, c);
+    leg(v[3], v[4] - v[5] * 0.3, v[18], v[19], o.lf, 1, o.r0 * 1.15, o.r1, c);
+    limb(v[3] + v[5] * 0.2, v[4] + v[5] * 0.25, v[5] * 0.8, v[6] - v[8] * 0.2, v[7] - v[8] * 0.2, v[8] * 0.72, c);
+    var hx = v[6], hy = v[7], hr = v[8], lk = o.look || 0, fx = hr * 0.25 * lk;
+    if (o.ears) {
+      poly([hx - hr * 0.7, hy + hr * 0.75, hx - hr * 1.5, hy - hr * 0.5, hx - hr * 1.1, hy - hr * 0.8, hx - hr * 0.1, hy + hr * 0.8], o.dark);
+    } else {
+      poly([hx - hr * (0.1 - lk * 0.9), hy + hr * 0.7, hx + hr * (0.25 + lk * 0.45), hy + hr * o.eh, hx + hr * (0.55 + lk * 0.35), hy + hr * 0.55], o.dark);
+      poly([hx - hr * (0.9 - lk * 0.02), hy + hr * 0.5, hx - hr * (0.55 + lk * 0.2), hy + hr * o.eh * 1.02, hx - hr * 0.02, hy + hr * 0.85], c);
+    }
+    limb(hx, hy, hr, hx + (v[9] - hx) * 0.4 * (1 - lk), hy, hr * 0.9, c);
+    limb(hx + (v[9] - hx) * 0.45 * (1 - lk), hy + (v[10] - hy) * 0.6, v[11] * 1.15, v[9] - (v[9] - hx) * lk, v[10], v[11], o.snout);
+    limb(v[9] + v[11] * 0.75 * (1 - lk) - (v[9] - hx) * lk, v[10] + v[11] * 0.35, v[11] * 0.38, v[9] + v[11] * 0.75 * (1 - lk) - (v[9] - hx) * lk, v[10] + v[11] * 0.35, v[11] * 0.38, o.nose);
+    if (!o.shut) {
+      limb(hx + hr * 0.42 - fx * 0.2, hy + hr * 0.18, hr * 0.16, hx + hr * 0.42 - fx * 0.2, hy + hr * 0.18, hr * 0.16, o.eye);
+      if (lk > 0.5) limb(hx - hr * 0.42, hy + hr * 0.18, hr * 0.16, hx - hr * 0.42, hy + hr * 0.18, hr * 0.16, o.eye);
+    }
+  }
+  /* Paws for a gait: g is the ground covered in strides, so the planted feet do not slide. trot 0 walk, 1 trot */
+  function gait(v, g, stride, lift, trot) {
+    var o = v.slice(), ph = trot ? [0, 0.5, 0.5, 0] : [0, 0.5, 0.75, 0.25], duty = trot ? 0.5 : 0.62;
+    for (var i = 0; i < 4; i++) {
+      var p = g + ph[i]; p -= Math.floor(p);
+      var a = duty * stride;
+      if (p < duty) o[18 + i * 2] += a * (0.5 - p / duty);
+      else { var q = (p - duty) / (1 - duty); o[18 + i * 2] += a * (ease(q) - 0.5); o[19 + i * 2] += Math.sin(q * Math.PI) * lift; }
+    }
+    var b = Math.sin(g * Math.PI * 4) * lift * 0.14; o[1] += b; o[4] -= b; o[7] -= b * 0.6; o[10] -= b * 0.6;
+    return o;
+  }
+
+  /*
+   * A bird one unit long from tail to beak, standing on its feet. fold 1: wings closed; otherwise flap is the
+   * angle of the wings (-1 down .. 1 up). duck lowers the head to peck. C holds the colours, fat the girth, tl the length of the tail.
+   */
+  function bird(C, fold, flap, duck, stand) {
+    var hx = 0.27 + duck * 0.10, hy = 0.53 - duck * 0.34, sy = 0.40, w = flap < 0 ? flap * 0.62 : flap, F = C.fat || 1, TL = C.tl || 0.60, t1, t2;
+    if (fold < 1) {
+      t1 = Math.sin(w * 1.15) * 0.42 * (C.span || 1); t2 = t1 + Math.sin(w * 1.15 - 0.35 * (1 - w)) * 0.48 * (C.span || 1);
+      var f1 = Math.sin(w * 0.75 + 0.42) * 0.42 * (C.span || 1), f2 = f1 + Math.sin(w * 0.75 + 0.42 - 0.35 * (1 - w)) * 0.42 * (C.span || 1);
+      poly([-0.04, sy, 0.22, sy + 0.02, 0.32, sy + f1, 0.24, sy + (f1 + f2) * 0.52, 0.08, sy + f2, 0.00, sy + f1 * 0.85], C.under || C.wing);
+    }
+    poly([-0.18, 0.42, -TL, C.tailUp || 0.27, -TL - 0.02, (C.tailUp || 0.27) - 0.08, -0.16, 0.24], C.tail || C.wing);
+    if (stand > 0) {
+      limb(0.00, 0.24, 0.020, 0.03, 0.03, 0.014, C.leg); limb(0.03, 0.02, 0.014, 0.12, 0.012, 0.012, C.leg);
+      limb(0.08, 0.24, 0.020, 0.10, 0.03, 0.014, C.leg); limb(0.10, 0.02, 0.014, 0.19, 0.012, 0.012, C.leg);
+    }
+    limb(-0.20 / F, 0.33, 0.085 * F, 0.10, 0.35, 0.165 * F, C.belly);
+    limb(-0.20 / F, 0.37, 0.075 * F, 0.08, 0.35 + 0.05 * F, 0.125 * F, C.back);
+    limb(0.14, 0.38, 0.13, hx - 0.03, hy - 0.05, 0.085, C.neck || C.belly);
+    poly([hx + 0.07, hy + 0.05, hx + 0.12 + C.bill, hy - 0.02 - duck * 0.05, hx + 0.08, hy - 0.06], C.beak);
+    limb(hx, hy, 0.105 * F, hx + 0.02, hy - 0.005, 0.098 * F, C.head);
+    if (C.cap) limb(hx - 0.06, hy + 0.055 * F, 0.065 * F, hx + 0.03, hy + 0.065 * F, 0.055 * F, C.cap);
+    if (C.bib) limb(hx + 0.06, hy - 0.07, 0.04, hx + 0.02, hy - 0.12, 0.05, C.bib);
+    limb(hx + 0.045, hy + 0.02, 0.024, hx + 0.045, hy + 0.02, 0.024, [16, 14, 14]);
+    if (fold >= 1) {
+      poly([0.12, 0.44, 0.00, 0.47, -0.28, 0.38, 0.10 - TL, 0.28, -0.26, 0.26, 0.04, 0.29], C.wing);
+      if (C.bar) poly([0.10, 0.38, 0.02, 0.46, -0.04, 0.45, 0.03, 0.30], C.bar);
+      poly([-0.24, 0.35, 0.04 - TL, 0.27, 0.08 - TL, 0.24, -0.22, 0.27], C.tip || C.wing);
+    } else {
+      poly([-0.15, sy - 0.01, 0.20, sy + 0.01, 0.23, sy + t1 * 0.95, 0.06, sy + (t1 + t2) * 0.5, -0.15, sy + t2 * 0.98, -0.20, sy + t1 * 0.8], C.wing);
+      poly([0.13, sy + t1 * 0.7 + t2 * 0.3, 0.06, sy + (t1 + t2) * 0.52, -0.16, sy + t2, -0.17, sy + (t1 + t2) * 0.5], C.tip || C.wing);
+    }
+  }
+
+  /* The small sounds are tied to the frames of what makes them, and only when the film runs forward. */
+  var CUES = [], LASTFR = -9, SND = null;
+  function cues(fr) {
+    if (SND && fr === LASTFR + 1 && SND.ctx.state === "running") for (var i = 0; i < CUES.length; i++) if (CUES[i][0] === fr) CUES[i][1](SND.ctx.currentTime + 0.02, CUES[i][2]);
+    LASTFR = fr;
+  }
+
+  /* What happens in 48 seconds: a nut drops and a squirrel comes for it, another drops into the basket and a jay takes that one too, and a butterfly rests on the empty rim. */
+  var SQ_RUN = [-0.075, 0.080, 0.042, 0.055, 0.078, 0.035, 0.122, 0.110, 0.034, 0.157, 0.100, 0.015, -0.15, 0.10, -0.23, 0.115, -0.31, 0.10, 0.075, 0, 0.055, 0, -0.085, 0, -0.065, 0];
+  var SQ_SIT = [-0.025, 0.058, 0.052, 0.018, 0.128, 0.038, 0.048, 0.190, 0.035, 0.083, 0.180, 0.015, -0.10, 0.075, -0.115, 0.165, -0.150, 0.235, 0.085, 0.145, 0.070, 0.140, 0.035, 0, 0.015, 0];
+  var SQ = { coat: [194, 96, 44], dark: [132, 62, 32], belly: [222, 194, 156], snout: [214, 170, 124], nose: [40, 26, 22], eye: [16, 12, 10], tip: [186, 90, 40],
+             lf: 0.075, lh: 0.085, r0: 0.013, r1: 0.010, t0: 0.040, t1: 0.044, eh: 2.0, look: 0 };
+  var JAY = { back: [186, 142, 118], wing: [58, 56, 62], belly: [212, 166, 146], neck: [236, 200, 178], head: [232, 184, 156], bib: [30, 26, 26], bar: [92, 158, 214], beak: [64, 56, 54], leg: [120, 92, 74],
+              tail: [36, 36, 42], tip: [34, 34, 40], under: [92, 88, 92], bill: 0.08, tailUp: 0.20, fat: 1.08, tl: 0.62 };
+  var WILD = { amb: [0.5, 0.6, 0.72], key: [1, 1, 1], d: [-0.62, 0.55, 0.56] };
+  function sunOn(x, y, z) { var v = 0.25 + 0.75 * sunVis(x, y, z); WILD.key[0] = SUN[0] * 0.72 * v; WILD.key[1] = SUN[1] * 0.72 * v; WILD.key[2] = SUN[2] * 0.72 * v; return v; }
+  /* Shade on the ground, drawn out away from the sun. */
+  function shade(x, z, r, high, k) {
+    var ex = SHX * -1, ez = SHZ * -1, len = r + high * 1.1, cx = x + ex * high * 0.6, cz = z + ez * high * 0.6;
+    for (var i = 0; i < W * H; i++) {
+      if (matb[i] !== 1 || zbuf[i] > 12) continue;
+      var d = zbuf[i], ux = RX[i % W], uy = RY[(i / W) | 0];
+      var dx = camPos[0] + (camF[0] + camR[0] * ux + camU[0] * uy) * d - cx, dz = camPos[2] + (camF[2] + camR[2] * ux + camU[2] * uy) * d - cz;
+      if (dx > 1 || dx < -1 || dz > 1 || dz < -1) continue;
+      var a = (dx * ex + dz * ez) / len, b = (dz * ex - dx * ez) / r, e = a * a + b * b;
+      if (e >= 1) continue;
+      var m = 1 - k * Math.min(1, (1 - e) * 2.2), o = i * 4;
+      px[o] *= m; px[o + 1] *= m * 1.02; px[o + 2] *= m * 1.06;
+    }
+  }
+
+  /* A ripe cluster lets go: free fall, two bounces, then it lies where it stopped. */
+  function nutAt(t, t0, x, z, y0, vx, floor, out) {
+    var tc = t - t0, g = floor, h = y0 - g, tf = Math.sqrt(2 * h / 9.8);
+    out[0] = x; out[2] = z;
+    if (tc < tf) { out[1] = y0 - 4.9 * tc * tc; return; }
+    var v = 9.8 * tf * 0.36, tt = tc - tf, n;
+    out[1] = g;
+    for (n = 0; n < 3; n++) {
+      var fl = 2 * v / 9.8;
+      if (tt < fl) { out[1] = g + v * tt - 4.9 * tt * tt; break; }
+      tt -= fl; v *= 0.4;
+    }
+    out[0] = x + vx * (1 - Math.exp(-(tc - tf) * 2.6));
+  }
+  function nut(x, y, z, s) {
+    limb(-0.016, 0.016, 0.022, -0.016, 0.016, 0.022, [196, 214, 116]); limb(0.018, 0.012, 0.021, 0.018, 0.012, 0.021, [172, 196, 96]);
+    limb(0.004, 0.026, 0.017, 0.004, 0.026, 0.017, [206, 146, 84]);
+    visit(x, y, z, 1, s, 0, 0.06, WILD);
+  }
+
+  var NUTP = [0, 0, 0], SQX = 1.02, SQZ = -4.42;
+  function drawSquirrel(t) {
+    if (t > 3.2 && t < 9.05) { nutAt(t, 3.2, 1.18, SQZ, hgt(1.18, SQZ) + 2.6, -0.10, hgt(1.1, SQZ), NUTP); sunOn(NUTP[0], NUTP[1], NUTP[2]); if (NUTP[1] < hgt(1.1, SQZ) + 0.3) shade(NUTP[0], NUTP[2], 0.05, 0.02, 0.4); nut(NUTP[0], NUTP[1], NUTP[2], 1.3); }
+    if (t < 5.6 || t > 17.4) return;
+    var x, z = SQZ, f = -1, v, k, y = 0, g;
+    function bound(g) {
+      var s = g - Math.floor(g), a = Math.sin(s * Math.PI), o = SQ_RUN.slice();
+      o[18] += 0.075 * a - 0.02; o[20] += 0.070 * a - 0.02; o[22] -= 0.085 * a - 0.05; o[24] -= 0.080 * a - 0.05; o[19] = o[21] = 0.02 * a; o[23] = o[25] = 0.03 * a;
+      o[1] += 0.02 * (1 - a); o[7] += 0.012 * a; o[13] += 0.03 * a; o[15] += 0.05 * a; o[17] += 0.075 * a;
+      y = 0.055 * a; return o;
+    }
+    if (t < 7.2) { k = (t - 5.6) / 1.6; x = 2.95 - 1.27 * k; z = SQZ - 0.55 * (1 - k); v = bound(k * 5); }
+    else if (t < 8.1) { x = 1.68; v = mixV(SQ_RUN, SQ_SIT, span01(t, 7.2, 7.4) * (1 - span01(t, 7.9, 8.1))); v[18] -= 0.02; v[19] -= 0.05 * span01(t, 7.2, 7.4) * (1 - span01(t, 7.9, 8.1)); }
+    else if (t < 8.75) { k = (t - 8.1) / 0.65; x = 1.68 - 0.44 * k; v = bound(k * 2); }
+    else if (t < 15.6) {
+      x = 1.24; f = -1;
+      k = span01(t, 9.15, 9.5) * (1 - span01(t, 15.3, 15.6));
+      v = mixV(SQ_RUN, SQ_SIT, k);
+      if (k < 1 && t < 10) { v[7] -= 0.05 * (1 - k); v[10] -= 0.07 * (1 - k); }
+      if (k > 0.9) { g = Math.sin(t * 22) * 0.004 * (Math.sin(t * 1.7) > -0.3 ? 1 : 0); v[10] += g; v[19] += g; v[21] += g; }
+      var fl = t > 12.2 && t < 12.9 ? Math.sin((t - 12.2) * 36) * 0.018 : 0; v[16] += 0.012 * Math.sin(t * 2.4) + fl; v[14] += fl * 0.5;
+    } else { k = (t - 15.6) / 1.8; x = 1.24 + 2.4 * k; z = SQZ + 0.15 * k; f = 1; v = bound(k * 8); }
+    sunOn(x, hgt(x, z) + 0.12, z);
+    shade(x, z, 0.09, 0.16, 0.5);
+    beast(v, SQ);
+    if (t > 9.2 && t < 15.3 && k > 0.9) { limb(v[18] + 0.012, v[19] + 0.018, 0.018, v[18] + 0.012, v[19] + 0.018, 0.018, [226, 170, 104]); }
+    visit(x, hgt(x, z) + y * 1.3, z, f, 1.5, 0, 0.08, WILD);
+  }
+
+  function drawJay(t) {
+    var RX0 = BX + 0.265, RZ0 = BZ + 0.02, RY0 = BY + 0.45, x = RX0, y = RY0, z = RZ0, f = -1, fold = 1, flap = 0, duck = 0, stand = 1, rot = 0, k;
+    if (t > 19.6 && t < 20.5) { k = t - 19.6; y = BY + 3.1 - 4.9 * k * k; if (y > BY + 0.44) { sunOn(BX, y, BZ); nut(BX + 0.02, y, BZ, 1.3); } y = RY0; }
+    if (t < 22 || t > 33.6) return;
+    if (t < 23.7) {
+      k = clamp1((t - 22) / 1.6); var e = 1 - (1 - k) * (1 - k); x = RX0 + 3.0 * (1 - e); z = RZ0 + 0.5 * (1 - e); y = RY0 + 0.95 * (1 - e) - 0.42 * Math.sin(e * Math.PI);
+      fold = 0; flap = t < 22.9 ? Math.sin(t * 30) : 0.45 + 0.4 * Math.sin(t * 42); stand = t > 23.3 ? 1 : 0; rot = 0.42 * span01(t, 23.0, 23.4);
+    } else if (t < 31.2) {
+      k = span01(t, 24.6, 24.9) * (1 - span01(t, 25.4, 25.7)); duck = k * 0.75;
+      k = span01(t, 26.6, 26.9) * (1 - span01(t, 28.0, 28.3)); duck = Math.max(duck, k * 1.25); rot = -0.30 * k;
+      if (t > 28.35) { k = clamp1((t - 28.35) / 0.2); if (k > 0.5) f = 1; y += 0.10 * k * (1 - k); }
+      if (t > 23.7 && t < 24.0) { fold = 0; flap = 0.5 - 2 * (t - 23.7); }
+      if (t > 29.4 && t < 30.4) rot = 0.07 * Math.sin((t - 29.4) * TAU * 2);
+    } else {
+      k = (t - 31.2) / 2.4; f = 1; x = RX0 + 4.6 * k * (0.5 + 0.5 * k); z = RZ0 - 0.3 * k; y = RY0 + 1.9 * k - 0.35 * Math.sin(Math.min(1, k * 2.4) * Math.PI);
+      fold = 0; flap = Math.sin(t * 30); stand = 0; rot = 0.22;
+    }
+    sunOn(x, y + 0.2, z);
+    bird(JAY, fold, flap, duck, stand);
+    if (t > 28.0) limb(0.27 + duck * 0.1 + 0.20, 0.53 - duck * 0.34 - 0.03, 0.050, 0.27 + duck * 0.1 + 0.20, 0.53 - duck * 0.34 - 0.03, 0.050, [226, 170, 104]);
+    visit(x, y, z, f, 0.60, rot, 0.05, WILD);
+  }
+
+  function drawButterfly(t) {
+    if (t < 35.5 || t > 46.8) return;
+    var x, y, z = BZ + 0.12, by = BY + 0.50, k, w, f = 1, tx = BX - 0.27;
+    if (t < 39.4) { k = (t - 35.5) / 3.9; x = tx - 2.6 * (1 - k); y = by + (0.75 * (1 - k) + 0.16 * Math.sin(k * 21) * (1 - k)); w = Math.abs(Math.sin(t * 17)); }
+    else if (t < 43.2) { x = tx; y = by; w = 0.62 + 0.38 * Math.sin((t - 39.4) * 3.3 + 1.6); if (t < 39.8) w = 1; }
+    else { k = (t - 43.2) / 3.6; x = tx + 3.6 * k * k + 0.2 * k; z -= 1.4 * k; y = by + 1.5 * k + 0.20 * Math.sin(k * 19) * k; w = Math.abs(Math.sin(t * 17)); }
+    sunOn(x, y, z); WILD.key[0] = WILD.key[1] = 1.0; WILD.key[2] = 0.7; w = 0.30 + 0.70 * w;
+    var Y0 = [255, 246, 130], Y1 = [216, 162, 52], DK = [70, 50, 34];
+    poly([0, 0.01, -0.030 * w - 0.02, 0.085, 0.045 * w - 0.02, 0.100, 0.018, 0.02], Y1);
+    poly([0, 0.01, -0.075 * w, 0.030, -0.085 * w, 0.075, -0.02 * w, 0.088, 0.012, 0.02], Y0);
+    poly([0.004, 0.01, 0.028 * w, 0.090, 0.092 * w, 0.078, 0.070 * w, 0.028], Y0);
+    poly([0.028 * w, 0.092, 0.094 * w, 0.080, 0.082 * w, 0.056, 0.050 * w, 0.078], DK);
+    limb(-0.028, 0.008, 0.012, 0.030, 0.020, 0.012, DK);
+    visit(x, y, z, f, 1.25, 0, 0.10, WILD);
+  }
+
   function render(fr) {
     var t = (fr % FRAMES) / FPS, u = t / DURATION;
     U = u;
     setCamera(t);
     updateWind(u);
     clearFrame();
+    cues(fr % FRAMES);
     drawGround();
     drawObjects();
     drawOrchard(u);
     drawSky();
     resolve();
+    drawSquirrel(t);
+    drawJay(t);
+    drawButterfly(t);
     drawLeaves(u);
     A.grade(px, W, H, { saturation: 0.94, shadows: [1, 3, 5, 0.12], focus: [0.43, 0.72, 0.32, 0.38, 0.06, 2] });
     print(fr);
@@ -1290,13 +1577,44 @@ excerpt: "A hazelnut orchard on a steep hillside above Giresun, drawn pixel by p
     ];
     setTimeout(function () { bird(ctx.currentTime + 0.5); }, 2500);
 
-    return { ctx: ctx, out: out, timers: timers };
+    /* Two tools for the event sounds: a breath of filtered noise and a gliding tone. */
+    function hiss(when, dur, f0, f1, q, amp, rise) {
+      var s = ctx.createBufferSource(); s.buffer = wbuf; s.loop = true;
+      var bp = ctx.createBiquadFilter(); bp.type = "bandpass"; bp.Q.value = q;
+      bp.frequency.setValueAtTime(f0, when); bp.frequency.exponentialRampToValueAtTime(f1, when + dur);
+      var g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, when);
+      g.gain.exponentialRampToValueAtTime(amp, when + (rise || 0.006));
+      g.gain.exponentialRampToValueAtTime(0.0001, when + dur);
+      s.connect(bp); bp.connect(g); g.connect(soft);
+      s.start(when, Math.random() * 3); s.stop(when + dur + 0.03);
+    }
+    function note(when, dur, type, f0, f1, amp, rise) {
+      var o = ctx.createOscillator(); o.type = type;
+      o.frequency.setValueAtTime(f0, when); o.frequency.exponentialRampToValueAtTime(f1, when + dur);
+      var g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, when);
+      g.gain.exponentialRampToValueAtTime(amp, when + (rise || 0.008));
+      g.gain.exponentialRampToValueAtTime(0.0001, when + dur);
+      o.connect(g); g.connect(soft);
+      o.start(when); o.stop(when + dur + 0.03);
+    }
+    function drop(when) { hiss(when, 0.07, 320, 180, 1.4, 0.5); hiss(when + 0.45, 0.05, 380, 220, 1.4, 0.2); hiss(when, 0.10, 2600, 1800, 1, 0.08); }
+    function basket(when) { hiss(when, 0.06, 900, 420, 3, 0.6); hiss(when + 0.13, 0.05, 1000, 520, 3, 0.25); hiss(when + 0.21, 0.04, 1100, 600, 3, 0.12); }
+    function scurry(when) { for (var k = 0; k < 9; k++) hiss(when + k * 0.16 + Math.random() * 0.03, 0.05, 3000, 1900, 1.1, 0.10); }
+    function gnaw(when) { for (var k = 0; k < 10; k++) hiss(when + k * 0.11 + Math.random() * 0.02, 0.025, 2400, 3400, 5, 0.12); }
+    function wings(when) { for (var k = 0; k < 6; k++) hiss(when + k * 0.17, 0.12, 700, 420, 1, 0.14 * (1 - k * 0.1)); }
+    function perch(when) { hiss(when, 0.06, 1200, 700, 3, 0.25); }
+    function jay(when) { for (var k = 0; k < 2; k++) { hiss(when + k * 0.42, 0.30, 2100, 1700, 2.2, 0.22, 0.03); note(when + k * 0.42, 0.28, "sawtooth", 1150, 880, 0.012, 0.03); } }
+    CUES = [[118, drop], [171, scurry], [294, gnaw], [378, gnaw], [470, scurry], [610, basket], [666, wings], [708, perch], [884, jay], [936, wings]];
+    SND = { ctx: ctx, out: out, timers: timers };
+    return SND;
   }
 
   A.mount({
     prefix: "fnd", app: "findik-app",
     W: W, H: H, fps: FPS, frames: FRAMES,
-    frame0: Math.round(FRAMES * 0.25),
+    frame0: 330,
     film: film, frameColor: "#10140e", gain: 0.804,
     render: render, startAudio: startAudio
   });

@@ -1,11 +1,11 @@
 ---
 layout: without-sidebar
 title: "Lighthouse in the Storm"
-description: "A lighthouse on a rock in a Black Sea storm, drawn pixel by pixel in the browser: a rotating volumetric beam, breaking swell, spray and rain."
+description: "A lighthouse in a Black Sea storm, drawn pixel by pixel in the browser: a turning beam, heavy swell bursting on the rock, rain in gusts and lightning."
 permalink: /art/lighthouse-in-the-storm/
 header:
   image: art/lighthouse-in-the-storm.png
-excerpt: "A lighthouse on a rock through a Black Sea storm, drawn pixel by pixel in the browser: a rotating volumetric beam, breaking swell, spray and rain, looping every 48 seconds."
+excerpt: "A lighthouse on a rock through a Black Sea storm, drawn pixel by pixel in the browser: a turning beam, heavy swell that bursts on the stone and runs off white, rain driven in gusts, lightning inside the clouds and the lights of a small ship far out. Loops every 48 seconds."
 ---
 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,8..60,300;0,8..60,400;1,8..60,300&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -201,15 +201,15 @@ excerpt: "A lighthouse on a rock through a Black Sea storm, drawn pixel by pixel
   </div>
 
   <div role="button" class="fener-screen" id="fen-screen" tabindex="0" aria-label="Play or pause the scene">
-    <canvas id="fen-stage" width="1280" height="720" aria-label="A lighthouse on a rock on a stormy night: breaking waves, rising spray, rain and a beam turning every eight seconds"></canvas>
+    <canvas id="fen-stage" width="1280" height="720" aria-label="A lighthouse on a rock on a stormy night: long swells run in from the left and burst on the stone in white spray, rain drives past in gusts, lightning glows inside the clouds, the lights of a small ship show on the horizon and the beam turns every eight seconds"></canvas>
   </div>
 
   <div class="fener-bar">
     <button class="fen-key" id="fen-play" type="button" aria-label="Pause" title="Pause (Space)">
       <svg viewBox="0 0 16 16" aria-hidden="true"><path id="fen-ico-play" d="M4 2h3v12H4zM9 2h3v12H9z"></path></svg>
     </button>
-    <input type="range" id="fen-scrub" min="0" max="1439" step="1" value="432" aria-label="Time">
-    <span class="fener-clock" id="fen-clock">00:14 / 00:48</span>
+    <input type="range" id="fen-scrub" min="0" max="1439" step="1" value="657" aria-label="Time">
+    <span class="fener-clock" id="fen-clock">00:21 / 00:48</span>
     <button class="fen-key" id="fen-sound" type="button" aria-label="Sound on" title="Sound on (M)">
       <svg viewBox="0 0 16 16" aria-hidden="true"><path id="fen-ico-sound" d="M3 6h2.5L9 3v10L5.5 10H3zM11.2 5.1l1-1c2.4 2 2.4 5.8 0 7.8l-1-1c1.7-1.5 1.7-4.3 0-5.8z"></path></svg>
     </button>
@@ -240,6 +240,14 @@ excerpt: "A lighthouse on a rock through a Black Sea storm, drawn pixel by pixel
 
   var BEAM_TURNS = 6;
   var SWELL_CYCLES = 8;
+  /* sines and exponentials by table */
+  var SNT = new Float32Array(4096), EXT = new Float32Array(1032);
+  (function () { for (var i = 0; i < 4096; i++) SNT[i] = Math.sin((i + 0.5) / 4096 * TAU); for (i = 0; i < 1024; i++) EXT[i] = i > 1000 ? 0 : Math.exp(-(i + 0.5) / 128); })();
+  function fsin(p) { return SNT[Math.floor(p * 651.8986469) & 4095]; }
+  function fcos(p) { return SNT[(Math.floor(p * 651.8986469) + 1024) & 4095]; }
+  function xp(v) { return v >= 8 ? 0 : EXT[(v * 128) | 0]; }
+  function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+  function sstep(a, b, v) { var x = clamp((v - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); }
 
   var ROCK_X = 0, ROCK_Z = 0;
   var BASE_Y = 8.4;
@@ -252,14 +260,15 @@ excerpt: "A lighthouse on a rock through a Black Sea storm, drawn pixel by pixel
     "#502b29", "#2f383d", "#313b41", "#373c3e", "#343e45", "#374147", "#39444a", "#3e4445",
     "#3c474e", "#404a50", "#434e55", "#494e4d", "#475359", "#4d585d", "#535e62", "#626154",
     "#5b6467", "#616b6e", "#6b7273", "#868066", "#7a8281", "#9c9880", "#bbb28d", "#e6dcad",
-    "#7a3028", "#a8443a", "#8ea1a6", "#a9b6b8", "#cbd4d5", "#f3f5f3", "#ffd978", "#fff1c4"
+    "#7a3028", "#a8443a", "#8ea1a6", "#a9b6b8", "#cbd4d5", "#f3f5f3", "#ffd978", "#fff1c4",
+    "#0d2426", "#1a3a3c", "#2c5254", "#476063", "#74888c", "#5a6c84", "#8ea2bc", "#c4d2e6", "#b8863c", "#ff5a3c"
   ].map(hex);
 
   var LUT = A.lut(PALETTE);
 
   var FILM = A.film(W, H);
   var film = FILM.canvas, fctx = FILM.ctx, frame = FILM.frame, px = FILM.px;
-  var zbuf = FILM.zbuf;
+  var zbuf = FILM.zbuf, fid = new Int16Array(W * H), BEAM = new Float32Array(W * H);
 
 
   var FOG = [40, 50, 58];
@@ -278,7 +287,7 @@ excerpt: "A lighthouse on a rock through a Black Sea storm, drawn pixel by pixel
     var ease = 0.5 - 0.5 * Math.cos(u * TAU);
     camPos[0] = -9.2;
     camPos[1] = 5.2;
-    camPos[2] = 50.0 - 4.0 * ease;
+    camPos[2] = Math.round((50.0 - 4.0 * ease) * 25) / 25;
     var yaw = 0.105;
     var pitch = 0.16;
     var cp = Math.cos(pitch);
@@ -291,9 +300,10 @@ excerpt: "A lighthouse on a rock through a Black Sea storm, drawn pixel by pixel
     camU[0] /= l; camU[1] /= l; camU[2] /= l;
   }
 
-  var ZEN = [12, 17, 24], HAZE = [70, 84, 92], BREAK = [168, 176, 170];
+  var ZEN = [10, 15, 22], HAZE = [66, 80, 88], BREAK = [168, 176, 170];
 
-  function skyInto(dx, dy, dz, out, u, detail) {
+  /* the bare gradient, used for reflections and as the ground colour of the cloud */
+  function skyInto(dx, dy, dz, out) {
     var k = dy * 1.9; k = k < 0 ? 0 : (k > 1 ? 1 : k);
     var e = k * k * (3 - 2 * k);
     var r = HAZE[0] + (ZEN[0] - HAZE[0]) * e;
@@ -303,137 +313,206 @@ excerpt: "A lighthouse on a rock through a Black Sea storm, drawn pixel by pixel
     var west = dx * 0.62 + dz * -0.78; if (west < 0) west = 0;
     var brk = low * low * west * west * 0.72;
     r += (BREAK[0] - r) * brk; g += (BREAK[1] - g) * brk; b += (BREAK[2] - b) * brk;
-    if (detail) {
-      var az = Math.atan2(dx, -dz);
-      var c1 = Math.sin(az * 3.1 + dy * 9.0 + u * TAU * 2);
-      var c2 = Math.sin(az * 6.7 - dy * 15.0 - u * TAU * 3 + 1.4);
-      var c3 = Math.sin(az * 1.7 - dy * 5.0 + u * TAU + 0.6);
-      var amt = (c1 * 0.45 + c2 * 0.3 + c3 * 0.5) * (1 - brk) * 17 * (0.45 + e * 0.8);
-      if (amt < 0) amt *= 1.4;
-      r -= amt; g -= amt * 0.92; b -= amt * 0.8;
-    }
     out[0] = r; out[1] = g; out[2] = b;
   }
 
+  /* one tile of noise, 256 a side and seamless, serves cloud, foam, wet rock and rain curtains */
+  var TN = 256, TILE = new Float32Array(TN * TN), FINE = new Float32Array(TN * TN);
+  (function () {
+    var P = new Float32Array(65536), sd = 90210, i, x, y;
+    for (i = 0; i < 65536; i++) { sd = (Math.imul(sd, 1103515245) + 12345) | 0; P[i] = ((sd >>> 8) & 65535) / 65536; }
+    function n(x, y, p, salt) {
+      var fx = x / TN * p, fy = y / TN * p, ix = Math.floor(fx), iy = Math.floor(fy), a = fx - ix, b = fy - iy;
+      a = a * a * (3 - 2 * a); b = b * b * (3 - 2 * b);
+      function q(i, j) { return P[((i % p) + (j % p) * 251 + salt * 7919) & 65535]; }
+      return (q(ix, iy) * (1 - a) + q(ix + 1, iy) * a) * (1 - b) + (q(ix, iy + 1) * (1 - a) + q(ix + 1, iy + 1) * a) * b;
+    }
+    for (y = 0; y < TN; y++) for (x = 0; x < TN; x++) {
+      var r = 1 - Math.abs(2 * n(x, y, 7, 1) - 1);
+      TILE[y * TN + x] = r * 0.42 + n(x, y, 13, 2) * 0.28 + n(x, y, 29, 3) * 0.18 + n(x, y, 61, 4) * 0.12;
+      FINE[y * TN + x] = n(x, y, 24, 5) * 0.4 + n(x, y, 53, 6) * 0.34 + n(x, y, 118, 7) * 0.26;
+    }
+  })();
+  function tex(T, u, v) {
+    var x = Math.floor(u), y = Math.floor(v), a = u - x, b = v - y, x0 = x & 255, x1 = (x + 1) & 255, y0 = (y & 255) << 8, y1 = ((y + 1) & 255) << 8;
+    return (T[y0 | x0] * (1 - a) + T[y0 | x1] * a) * (1 - b) + (T[y1 | x0] * (1 - a) + T[y1 | x1] * a) * b;
+  }
+
+  /* the camera never turns, so every ray and its place on the cloud ceiling is known beforehand */
+  var RX = new Float32Array(W * H), RY = new Float32Array(W * H), RZ = new Float32Array(W * H), RF = new Float32Array(W * H);
+  var SKB = new Float32Array(W * H * 3), CU = new Float32Array(W * H), CV = new Float32Array(W * H), CK = new Float32Array(W * H), SKYROWS = 0;
+  (function () {
+    setCamera(0);
+    var out = [0, 0, 0];
+    for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) {
+      var uy = (1 - (y + 0.5) / H * 2) * tanH, ux = ((x + 0.5) / W * 2 - 1) * tanH * aspect, i = y * W + x;
+      var dx = camR[0] * ux + camU[0] * uy + camF[0], dy = camR[1] * ux + camU[1] * uy + camF[1], dz = camR[2] * ux + camU[2] * uy + camF[2], l = 1 / hyp3(dx, dy, dz);
+      RX[i] = dx * l; RY[i] = dy * l; RZ[i] = dz * l; RF[i] = l;
+      if (dy * l > -0.012) SKYROWS = Math.max(SKYROWS, y + 1);
+      skyInto(RX[i], Math.max(0, RY[i]), RZ[i], out);
+      SKB[i * 3] = out[0]; SKB[i * 3 + 1] = out[1]; SKB[i * 3 + 2] = out[2];
+      var q = 1 / (Math.max(0, RY[i]) + 0.13);
+      CU[i] = RX[i] * q * 46 + 700; CV[i] = RZ[i] * q * 46 + 700; CK[i] = sstep(0.015, 0.16, RY[i]);
+    }
+  })();
+
+  /* ---------- lightning: once deep in the cloud, once as a bolt far out to sea; two soft pulses, never a strobe ---------- */
+  var STRIKES = [{ t: 18.6, x: 246, y: 40, r: 95, bolt: 0 }, { t: 40.4, x: 52, y: 66, r: 80, bolt: 1 }];
+  var FL = 0, FLX = 0, FLY = 0, FLR = 1, BOLT = 0;
+  function lightning(t) {
+    FL = 0; BOLT = 0;
+    for (var i = 0; i < STRIKES.length; i++) {
+      var S = STRIKES[i], d = t - S.t;
+      if (d < 0 || d > 2.4) continue;
+      FL = 0.75 * Math.exp(-d * 5) * Math.min(1, d * 30 + 0.4) + (d > 0.55 ? 1.0 * Math.exp(-(d - 0.55) * 3.1) : 0);
+      FL *= sstep(2.4, 1.6, d);
+      FLX = S.x; FLY = S.y; FLR = S.r; BOLT = S.bolt && d > 0.55 ? Math.exp(-(d - 0.55) * 7) : 0;
+    }
+  }
+  function drawBolt() {
+    if (BOLT < 0.04) return;
+    var x = FLX + 6, y = 34, s, k;
+    function seg(X, Y, dx, n, a, salt) {
+      for (s = 0; s < n; s++) {
+        var nx = X + dx + (hh(salt + s * 3.7) - 0.5) * 7, ny = Y + 4 + hh(salt + s * 1.9) * 5;
+        var N = Math.ceil(ny - Y);
+        for (k = 0; k < N; k++) {
+          var px0 = Math.round(X + (nx - X) * k / N), py0 = Math.round(Y + (ny - Y) * k / N);
+          if (px0 < 1 || px0 >= W - 1 || py0 >= SKYROWS || py0 < 0) continue;
+          var o = (py0 * W + px0) * 4, a0 = a; a *= Math.min(1, (py0 - 30) / 26); px[o] += 215 * a * BOLT; px[o + 1] += 226 * a * BOLT; px[o + 2] += 255 * a * BOLT;
+          for (var e = -1; e < 2; e += 2) { px[o + e * 4] += 14 * a * BOLT; px[o + e * 4 + 1] += 18 * a * BOLT; px[o + e * 4 + 2] += 30 * a * BOLT; }
+          a = a0;
+        }
+        X = nx; Y = ny;
+        if (a > 0.9 && (s === 4 || s === 8)) { var ks = s; seg(X, Y, s === 4 ? 5 : -5, 5, 0.4, salt + 50 + s); s = ks; }
+        if (Y > SKYROWS) break;
+      }
+    }
+    seg(x, y, 0.6, 18, 1, 3.3);
+  }
+
+  function drawSky(t) {
+    var u = t / DURATION, o1 = u * TN, o2 = u * TN * 2, g = gustOf(t);
+    for (var y = 0; y < SKYROWS; y++) for (var x = 0; x < W; x++) {
+      var i = y * W + x, j = i * 3, o = i * 4, k = CK[i], r = SKB[j], gg = SKB[j + 1], b = SKB[j + 2];
+      var n = 0.62 * tex(TILE, CU[i] - o1, CV[i] + o1) + 0.38 * tex(TILE, CU[i] * 2.1 - o2, CV[i] * 2.1 + o1);
+      var c = (n - 0.47) * 4.2; c = c < -1 ? -1 : (c > 1.3 ? 1.3 : c);
+      var a = c * k;
+      r += a * (15 + r * 0.42); gg += a * (16 + gg * 0.40); b += a * (16 + b * 0.36);
+      /* lit from inside when the lightning comes */
+      if (FL > 0.004) {
+        var ex = (x - FLX) / FLR, ey = (y - FLY) / (FLR * 0.62), f = FL * (0.07 + 0.92 * xp((ex * ex + ey * ey) * 1.6)) * (0.12 + 1.05 * sstep(-0.55, 1.2, c * k + 0.2 * (1 - k)));
+        r += 158 * f; gg += 178 * f; b += 214 * f;
+      }
+      if (r < 0) r = 0; if (gg < 0) gg = 0; if (b < 0) b = 0;
+      px[o] = r; px[o + 1] = gg; px[o + 2] = b; px[o + 3] = 255; zbuf[i] = 1e7; fid[i] = -1;
+    }
+    var S0 = SKYROWS * W; for (var q = S0; q < W * H; q++) { zbuf[q] = 1e7; fid[q] = -1; px[q * 4 + 3] = 255; }
+    return g;
+  }
+  function gustOf(t) { var w = TAU * t / DURATION; return clamp(0.42 + 0.3 * Math.sin(w * 3 + 0.4) + 0.24 * Math.sin(w * 7 + 2) + 0.1 * Math.sin(w * 13), 0.06, 1); }
+
+  /* ---------- the sea: a true relief of long swells with sharpened crests, running from the left towards us ----------
+     each wave: direction it travels in, wave number, half height, cycles in 48 s */
   var SWELL = [
-    [0.86, 0.51, 0.26, 0.92, SWELL_CYCLES],
-    [-0.54, 0.84, 0.44, 0.52, 13],
-    [0.36, 0.93, 1.05, 0.21, 21],
-    [-0.92, 0.39, 2.30, 0.085, 34],
-    [0.68, -0.73, 4.40, 0.036, 55]
+    [0.86, 0.51, 0.150, 1.95, SWELL_CYCLES],
+    [0.62, 0.78, 0.262, 0.85, 11],
+    [0.98, -0.20, 0.50, 0.36, 16],
+    [0.40, 0.92, 1.10, 0.13, 25],
+    [0.90, 0.44, 2.40, 0.034, 38],
+    [-0.30, 0.95, 4.60, 0.012, 55]
   ];
+  var SPH = [0, 0, 0, 0, 0, 0];
+  var STR = [0.62, 0.86, 0.55, 1.0, 0.66, 0.8, 0.58, 0.94];
+  /* where we are in the burst that the swell makes on the rock: 0 at the strike, 1 at the next */
+  function crash(u) { var v = u * SWELL_CYCLES - 0.44, c = Math.floor(v); return { c: v - c, k: STR[((c % 8) + 8) % 8], n: ((c % 8) + 8) % 8 }; }
+  var CR = null, SURGE = 0, WASHK = 0;
 
   var _sk = [0, 0, 0], _sk2 = [0, 0, 0];
+  var SST = [];
+  (function () { for (var s = 8.5; s < 900; s *= s < 60 ? 1.05 : 1.07) SST.push(s); })();
 
-  function crashPhase(u) { return (u * SWELL_CYCLES) % 1; }
+  function waterY(x, z, far) {
+    var h = 0, n = far ? 2 : 4;
+    for (var k = 0; k < n; k++) {
+      var v = SWELL[k], w = 0.5 + 0.5 * fsin((x * v[0] + z * v[1]) * v[2] - SPH[k]);
+      h += v[3] * (2 * w * w - 0.75);
+    }
+    var rd = x * x + z * z;
+    if (rd < 700) { rd = Math.sqrt(rd); h *= 0.55 + 0.45 * sstep(13, 25, rd); h += SURGE * xp((rd - 12) * (rd - 12) / 18); }
+    return h;
+  }
 
-  function drawSkyAndSea(t) {
-    var u = t / DURATION;
-    var ph = [];
-    for (var w = 0; w < SWELL.length; w++) ph.push(TAU * SWELL[w][4] * u);
-    var cph = crashPhase(u);
-    var burst = Math.exp(-Math.pow((cph - 0.16) / 0.10, 2));
+  function drawSea(t) {
+    var u = t / DURATION, k;
+    for (k = 0; k < SWELL.length; k++) SPH[k] = TAU * SWELL[k][4] * u;
     /* How squarely the lamp faces the camera drives its glitter path on the water. */
     var bAng = u * TAU * BEAM_TURNS, toCam = Math.atan2(camPos[0], camPos[2]);
     var bDiff = ((bAng - toCam) % TAU + TAU + Math.PI) % TAU - Math.PI;
     var glint = 60 + 420 * Math.exp(-(bDiff * bDiff) / 0.08);
-
-    var invW = 1 / W, invH = 1 / H;
-    for (var y = 0; y < H; y++) {
-      var ndcy = 1 - ((y + 0.5) * invH) * 2;
-      var uy = ndcy * tanH;
-      for (var x = 0; x < W; x++) {
-        var ndcx = ((x + 0.5) * invW) * 2 - 1;
-        var ux = ndcx * tanH * aspect;
-        var dx = camR[0] * ux + camU[0] * uy + camF[0];
-        var dy = camR[1] * ux + camU[1] * uy + camF[1];
-        var dz = camR[2] * ux + camU[2] * uy + camF[2];
-        var il = 1 / Math.sqrt(dx * dx + dy * dy + dz * dz);
-        dx *= il; dy *= il; dz *= il;
-
-        var i = y * W + x, o = i * 4, r, g, b, depth;
-
-        if (dy > -0.0012) {
-          skyInto(dx, dy, dz, _sk, u, true);
-          r = _sk[0]; g = _sk[1]; b = _sk[2];
-          depth = 1e7;
-        } else {
-          var tt = -camPos[1] / dy;
-          depth = tt * (dx * camF[0] + dy * camF[1] + dz * camF[2]);
-          if (tt > 1600) {
-            skyInto(dx, 0.0006, dz, _sk, u, true);
-            r = _sk[0]; g = _sk[1]; b = _sk[2];
-            depth = 1e7;
-          } else {
-            var wx = camPos[0] + dx * tt, wz = camPos[2] + dz * tt;
-            var fade = tt > 240 ? 0 : (tt > 70 ? 1 - (tt - 70) / 170 : 1);
-            var hh = 0, gx = 0, gz = 0, n = fade > 0.02 ? 5 : 2;
-            for (var k = 0; k < n; k++) {
-              var wv = SWELL[k];
-              var a = wv[3] * (k >= 2 ? fade : 1);
-              if (a < 0.0009) continue;
-              var p = (wx * wv[0] + wz * wv[1]) * wv[2] + ph[k];
-              hh += a * Math.sin(p);
-              var ca = a * wv[2] * Math.cos(p);
-              gx += ca * wv[0]; gz += ca * wv[1];
-            }
-            var slope = hyp2(gx, gz);
-            var nl = 1 / hyp3(-gx, 1, -gz);
-            var nx = -gx * nl, ny = nl, nz = -gz * nl;
-
-            var dn = dx * nx + dy * ny + dz * nz;
-            var rx = dx - 2 * dn * nx, ry = dy - 2 * dn * ny, rz = dz - 2 * dn * nz;
-            skyInto(rx, ry > 0 ? ry : 0, rz, _sk2, u, false);
-
-            var fres = 1 + dn;
-            fres = fres * fres; fres = 0.05 + 0.95 * fres * fres;
-            if (fres > 1) fres = 1;
-
-            var lift = 0.5 + hh * 1.1;
-            var deep = 10 + lift * 26;
-            r = deep * 0.62 + _sk2[0] * fres;
-            g = deep * 0.84 + _sk2[1] * fres;
-            b = deep * 0.95 + _sk2[2] * fres;
-            r *= (1 - fres * 0.55); g *= (1 - fres * 0.55); b *= (1 - fres * 0.55);
-
-            var lx = -wx, lz = -wz, ll = 1 / Math.sqrt(lx * lx + LAMP_Y * LAMP_Y + lz * lz);
-            var sp = (rx * lx + ry * LAMP_Y + rz * lz) * ll;
-            if (sp > 0.9) {
-              sp = (sp - 0.9) * 10; sp *= sp; sp *= sp;
-              var gl = sp * glint;
-              r += gl; g += gl * 0.86; b += gl * 0.56;
-            }
-
-            var cap = (slope - 0.33) * 2.9;
-            if (cap > 0) {
-              if (cap > 1) cap = 1;
-              cap *= 0.55 + 0.45 * Math.sin(wx * 2.7 + wz * 1.9 + u * TAU * SWELL_CYCLES);
-              if (cap > 0) {
-                r += (236 - r) * cap; g += (242 - g) * cap; b += (240 - b) * cap;
-              }
-            }
-
-            var rdx = wx - ROCK_X, rdz = wz - ROCK_Z;
-            var rd = hyp2(rdx, rdz);
-            if (rd < 26) {
-              var ring = 1 - Math.abs(rd - 13.5) / 12.5;
-              if (ring > 0) {
-                var f = ring * ring * (0.30 + 0.70 * burst) * (0.55 + 0.45 * Math.sin(rd * 1.6 - u * TAU * SWELL_CYCLES));
-                if (f > 0) {
-                  if (f > 1) f = 1;
-                  r += (244 - r) * f; g += (248 - g) * f; b += (246 - b) * f;
-                }
-              }
-            }
+    var fx = camF[0], fy = camF[1], fz = camF[2], ns = SST.length, foamT = u * TN;
+    for (var x = 0; x < W; x++) {
+      var ux = ((x + 0.5) / W * 2 - 1) * tanH * aspect, hx = camR[0] * ux - camU[0] * 0.25 + fx, hz = camR[2] * ux - camU[2] * 0.25 + fz, hl = 1 / hyp2(hx, hz);
+      hx *= hl; hz *= hl;
+      var ytop = H, pY = H + 6, pS = 6;
+      for (var q = 0; q < ns && ytop > 0; q++) {
+        var s = SST[q], wx = camPos[0] + hx * s, wz = camPos[2] + hz * s, h = waterY(wx, wz, s > 260);
+        if (s > 300) h *= Math.max(0, 1 - (s - 300) / 600) * 0.8 + 0.2;
+        var ry = h - camPos[1], d = hx * s * fx + ry * fy + hz * s * fz, v = hx * s * camU[0] + ry * camU[1] + hz * s * camU[2];
+        var Y = (0.5 - v / d / tanH * 0.5) * H, y1 = Math.max(0, Math.ceil(Y - 0.5));
+        if (y1 < ytop) {
+          for (var y = ytop - 1; y >= y1; y--) {
+            var f = clamp((pY - y - 0.5) / Math.max(1e-6, pY - Y), 0, 1), ss = 1 / (1 / pS + (1 / s - 1 / pS) * f);
+            water(x, y, camPos[0] + hx * ss, camPos[2] + hz * ss, ss, glint, foamT, h);
           }
+          ytop = y1;
         }
-
-        var fg = depth > 1e6 ? 0 : fogAt(depth);
-        if (fg > 0) { r += (FOG[0] - r) * fg; g += (FOG[1] - g) * fg; b += (FOG[2] - b) * fg; }
-        px[o] = r; px[o + 1] = g; px[o + 2] = b; px[o + 3] = 255;
-        zbuf[i] = depth;
+        pY = Y; pS = s;
       }
     }
+  }
+
+  function water(x, y, wx, wz, s, glint, foamT, h) {
+    var i = y * W + x, o = i * 4, fade = s > 70 ? Math.max(0, 1 - (s - 70) / 190) : 1, gx = 0, gz = 0, crest = 0, n = fade > 0.03 ? 6 : 3;
+    var f1 = tex(FINE, wx * 9 - foamT * 2, wz * 9 - foamT);
+    for (var k = 0; k < n; k++) {
+      var v = SWELL[k], a = v[3] * (k >= 3 ? fade : 1), p = (wx * v[0] + wz * v[1]) * v[2] - SPH[k] + (k > 2 ? f1 * 5 : 0), w = 0.5 + 0.5 * fsin(p), g = 2 * a * w * fcos(p) * v[2];
+      gx += g * v[0]; gz += g * v[1];
+      if (k < 3) crest += w * w * (k === 0 ? 0.62 : (k === 1 ? 0.3 : 0.16));
+    }
+    var nl = 1 / hyp3(gx, 1, gz), nx = -gx * nl, ny = nl, nz = -gz * nl;
+    var dx = RX[i], dy = RY[i] > -0.004 ? -0.004 : RY[i], dz = RZ[i], dn = dx * nx + dy * ny + dz * nz;
+    if (dn > -0.02) dn = -0.02;
+    var rx = dx - 2 * dn * nx, ry = dy - 2 * dn * ny, rz = dz - 2 * dn * nz;
+    skyInto(rx, ry > 0 ? ry : 0, rz, _sk2);
+    var fr = 1 + dn; fr = fr * fr; fr = 0.04 + 0.9 * fr * fr;
+    /* dark in the trough, bottle green where the light comes through a thin crest */
+    var lift = clamp(0.32 + h * 0.17, 0, 1), thin = clamp((crest - 0.62) * 2.4, 0, 1);
+    var r = 5 + lift * 14 + thin * 12, gg = 10 + lift * 22 + thin * 34, b = 14 + lift * 24 + thin * 34;
+    r = r * (1 - fr) + _sk2[0] * fr * 0.8; gg = gg * (1 - fr) + _sk2[1] * fr * 0.8; b = b * (1 - fr) + _sk2[2] * fr * 0.8;
+    if (FL > 0.01) { var lf = FL * (0.25 + 0.75 * fr) * 90; r += lf * 0.8; gg += lf * 0.9; b += lf; }
+
+    var lx = -wx, lz = -wz, ll = 1 / Math.sqrt(lx * lx + LAMP_Y * LAMP_Y + lz * lz), sp = (rx * lx + ry * LAMP_Y + rz * lz) * ll;
+    if (sp > 0.9) { sp = (sp - 0.9) * 10; sp *= sp; sp *= sp; sp *= glint; r += sp; gg += sp * 0.86; b += sp * 0.56; }
+
+    /* foam: caps that break along the crest, lace left on the back of the wave, the wash about the rock */
+    var f2 = tex(TILE, wx * 5 + wz * 2, wz * 9 - wx * 3 + foamT);
+    f1 = 0.5 + (f1 - 0.5) * (0.35 + 0.65 * fade);
+    var foam = sstep(0.05, 0.42, (crest - 0.80) * 1.7 + (f1 - 0.5) * 1.5 + (f2 - 0.5) * 0.7);
+    var lace = 0.34 * fade * sstep(0.10, 0.26, 0.16 - Math.abs(f2 - 0.5) * 2.2 + (f1 - 0.52) * 1.9) * sstep(0.15, 0.6, crest);
+    var rd = wx * wx + wz * wz;
+    if (rd < 900) {
+      rd = Math.sqrt(rd);
+      var wash = sstep(27 + 4 * SURGE, 12, rd) * (0.55 + 0.45 * CR.k * WASHK);
+      foam = Math.max(foam, sstep(0.55, 0.95, wash + (f1 - 0.5) * 1.5 + (f2 - 0.5) * 0.9));
+      lace = Math.max(lace, 0.5 * sstep(0.35, 0.8, wash + (f2 - 0.5) * 1.6));
+    }
+    foam = Math.max(foam * 0.92, lace);
+    if (foam > 0.01) { var br = 0.78 + 0.5 * (f1 - 0.4) + FL * 0.4, m = foam; r += (188 * br - r) * m; gg += (202 * br - gg) * m; b += (204 * br - b) * m; }
+
+    var depth = s / Math.max(0.3, Math.sqrt(1 - RY[i] * RY[i])) / RF[i] * RF[i] * RF[i], fg = fogAt(s) * 0.85;
+    r += (FOG[0] - r) * fg; gg += (FOG[1] - gg) * fg; b += (FOG[2] - b) * fg;
+    px[o] = r; px[o + 1] = gg; px[o + 2] = b; zbuf[i] = depth; fid[i] = -2;
   }
 
   var NEAR = 0.08;
@@ -477,19 +556,11 @@ excerpt: "A lighthouse on a rock through a Black Sea storm, drawn pixel by pixel
     return nc;
   }
 
+  var CURF = 0;
   function drawPoly(pts, np, r, g, b) {
     var nc = project(pts, np, null);
     for (var i = 1; i < nc - 1; i++) {
       tri(sxA[0], syA[0], swA[0], sxA[i], syA[i], swA[i], sxA[i + 1], syA[i + 1], swA[i + 1], r, g, b);
-    }
-  }
-
-  function addPoly(pts, np, ints, r, g, b) {
-    var nc = project(pts, np, ints);
-    for (var i = 1; i < nc - 1; i++) {
-      triAdd(sxA[0], syA[0], swA[0], siA[0],
-             sxA[i], syA[i], swA[i], siA[i],
-             sxA[i + 1], syA[i + 1], swA[i + 1], siA[i + 1], r, g, b);
     }
   }
 
@@ -519,43 +590,11 @@ excerpt: "A lighthouse on a rock through a Black Sea storm, drawn pixel by pixel
         if (w <= 0) continue;
         var d = 1 / w, idx = row + x;
         if (d >= zbuf[idx]) continue;
-        zbuf[idx] = d;
+        zbuf[idx] = d; fid[idx] = CURF;
         var fg = fogAt(d), o = idx * 4;
         px[o] = r + (FOG[0] - r) * fg;
         px[o + 1] = g + (FOG[1] - g) * fg;
         px[o + 2] = b + (FOG[2] - b) * fg;
-      }
-    }
-  }
-
-  function triAdd(x0, y0, w0, i0, x1, y1, w1, i1, x2, y2, w2, i2, r, g, b) {
-    var area = (x1 - x0) * (y2 - y0) - (x2 - x0) * (y1 - y0);
-    if (area > -1e-9 && area < 1e-9) return;
-    var inv = 1 / area;
-    var minX = Math.floor(Math.min(x0, x1, x2)), maxX = Math.ceil(Math.max(x0, x1, x2));
-    var minY = Math.floor(Math.min(y0, y1, y2)), maxY = Math.ceil(Math.max(y0, y1, y2));
-    if (minX < 0) minX = 0; if (minY < 0) minY = 0;
-    if (maxX > W - 1) maxX = W - 1; if (maxY > H - 1) maxY = H - 1;
-    if (minX > maxX || minY > maxY) return;
-    for (var y = minY; y <= maxY; y++) {
-      var pyc = y + 0.5, row = y * W;
-      rowSpan(pyc, x0, y0, x1, y1, x2, y2, inv, minX, maxX);
-      for (var x = SPAN.xs, xEnd = SPAN.xe; x <= xEnd; x++) {
-        var pxc = x + 0.5;
-        var l0 = ((x1 - pxc) * (y2 - pyc) - (x2 - pxc) * (y1 - pyc)) * inv;
-        if (l0 < 0) continue;
-        var l1 = ((x2 - pxc) * (y0 - pyc) - (x0 - pxc) * (y2 - pyc)) * inv;
-        if (l1 < 0) continue;
-        var l2 = 1 - l0 - l1;
-        if (l2 < 0) continue;
-        var w = w0 * l0 + w1 * l1 + w2 * l2;
-        if (w <= 0) continue;
-        var d = 1 / w, idx = row + x;
-        if (d >= zbuf[idx]) continue;
-        var a = i0 * l0 + i1 * l1 + i2 * l2;
-        if (a <= 0.002) continue;
-        var o = idx * 4;
-        px[o] += r * a; px[o + 1] += g * a; px[o + 2] += b * a;
       }
     }
   }
@@ -568,6 +607,7 @@ excerpt: "A lighthouse on a rock through a Black Sea storm, drawn pixel by pixel
     for (var i = 0; i < q; i++) {
       var b = i * 12;
       for (var k = 0; k < 12; k++) _pt[k] = p[b + k];
+      CURF = i;
       drawPoly(_pt, 4, c[i * 3], c[i * 3 + 1], c[i * 3 + 2]);
     }
   }
@@ -581,9 +621,10 @@ excerpt: "A lighthouse on a rock through a Black Sea storm, drawn pixel by pixel
   var ROCK = [56, 64, 70], ROCK_D = [36, 42, 48], WEED = [26, 38, 36];
 
   var TOWER = [196, 202, 199], TOWER_D = [128, 136, 138], BAND = [150, 60, 48];
+  var GLASS0 = 0, GLASS1 = 0, WIN0 = 0, WIN1 = 0;
   var IRON = [44, 52, 56], GLASS = [70, 82, 84];
 
-  var world = new Mesh();
+  var world = new Mesh(), ROCKFACES = 0;
 
   function block(m, x0, y0, z0, x1, y1, z1, base, jit) {
     var c;
@@ -657,7 +698,7 @@ excerpt: "A lighthouse on a rock through a Black Sea storm, drawn pixel by pixel
     }
   }
 
-  var SIDES = 10;
+  var SIDES = 18;
 
   function drum(m, cx, cz, y0, y1, r0, r1, base, jit, cap) {
     var i, a0, a1, s0, c0, s1, c1;
@@ -692,6 +733,7 @@ excerpt: "A lighthouse on a rock through a Black Sea storm, drawn pixel by pixel
     crag(m, 5, 10.5, 15.5, 1.8, 4.6, 41.7);
     drum(m, 0.15, 0.15, -2.2, BASE_Y, 6.6, 5.6, ROCK, 0.01, true);
     crag(m, 9, 4.2, 6.4, 0.2, 1.4, 21.3);
+    ROCKFACES = m.c.length / 3;
 
     drum(m, 0, 0, BASE_Y, BASE_Y + 1.1, 4.5, 4.2, TOWER_D, -0.04, false);
     drum(m, 0, 0, BASE_Y + 1.1, 17.4, 3.5, 2.55, TOWER, 0, false);
@@ -700,15 +742,19 @@ excerpt: "A lighthouse on a rock through a Black Sea storm, drawn pixel by pixel
     drum(m, 0, 0, 18.6, 20.4, 2.45, 2.40, BAND, 0, false);
     drum(m, 0, 0, 22.6, 23.4, 3.05, 3.05, IRON, -0.02, true);
 
-    for (i = 0; i < SIDES; i++) {
-      var a = (i / SIDES) * TAU;
+    for (i = 0; i < 12; i++) {
+      var a = (i / 12) * TAU;
       var s = Math.sin(a) * 2.95, c = Math.cos(a) * 2.95;
       block(m, s - 0.10, 23.4, c - 0.10, s + 0.10, 24.5, c + 0.10, IRON, 0);
     }
     drum(m, 0, 0, 24.3, 24.55, 3.05, 3.05, IRON, 0.02, false);
 
     drum(m, 0, 0, 23.4, 25.0, 2.05, 2.05, IRON, -0.03, false);
-    drum(m, 0, 0, 25.0, 28.2, 2.05, 1.95, GLASS, 0.05, false);
+    GLASS0 = m.c.length / 3;
+    drum(m, 0, 0, 25.0, 28.2, 1.9, 1.85, GLASS, 0.05, false);
+    GLASS1 = m.c.length / 3;
+    for (i = 0; i < 9; i++) { var ga = (i + 0.35) / 9 * TAU, gs = Math.sin(ga) * 2.0, gc = Math.cos(ga) * 2.0; block(m, gs - 0.07, 25.0, gc - 0.07, gs + 0.07, 28.2, gc + 0.07, IRON, 0); }
+    drum(m, 0, 0, 26.5, 26.65, 2.02, 2.02, IRON, 0, false);
     drum(m, 0, 0, 28.2, 28.8, 2.25, 2.25, IRON, 0, false);
     drum(m, 0, 0, 28.8, 30.6, 2.10, 0.35, IRON, 0.03, true);
     block(m, -0.11, 30.6, -0.11, 0.11, 31.8, 0.11, IRON, 0.04);
@@ -716,160 +762,262 @@ excerpt: "A lighthouse on a rock through a Black Sea storm, drawn pixel by pixel
     block(m, -1.5, BASE_Y, 4.6, 1.5, BASE_Y + 2.7, 6.9, TOWER_D, 0.02);
     block(m, -1.7, BASE_Y + 2.7, 4.4, 1.7, BASE_Y + 3.0, 7.1, IRON, 0);
     block(m, -0.45, BASE_Y, 6.85, 0.45, BASE_Y + 1.6, 7.0, IRON, -0.05);
+    [[-0.35, 12.0], [-0.5, 16.2], [-0.35, 21.2]].forEach(function (q) { var rr = 3.5 - (q[1] - 9.5) * 0.108; block(m, q[0] - 0.27, q[1], rr - 0.25, q[0] + 0.27, q[1] + 0.95, rr + 0.1, IRON, -0.1); });
+    WIN0 = m.c.length / 3;
+    block(m, -1.2, BASE_Y + 0.95, 6.85, -0.68, BASE_Y + 1.65, 6.96, [255, 200, 110], 0);
+    WIN1 = m.c.length / 3;
   })();
 
-  var beamPts = new Float64Array(9);
-  var beamInt = [1, 0, 0];
+  /* face normals of the island, so that the wet stone can be lit pixel by pixel */
+  var FN = null;
+  (function () {
+    var p = world.p, n = p.length / 12; FN = new Float32Array(n * 3);
+    for (var i = 0; i < n; i++) {
+      var b = i * 12, ux = p[b + 6] - p[b], uy = p[b + 7] - p[b + 1], uz = p[b + 8] - p[b + 2], vx = p[b + 9] - p[b + 3], vy = p[b + 10] - p[b + 4], vz = p[b + 11] - p[b + 5];
+      var nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx, l = 1 / (hyp3(nx, ny, nz) || 1);
+      FN[i * 3] = nx * l; FN[i * 3 + 1] = ny * l; FN[i * 3 + 2] = nz * l;
+    }
+  })();
 
+  /* The island is rasterised and textured only when the slow camera has moved four centimetres; the
+     parts that change by the moment (lightning, run-off, lamp) are laid over the kept picture. */
+  var IPX = new Float32Array(W * H * 3), IZB = new Float32Array(W * H), IFD = new Int16Array(W * H), IWP = new Float32Array(W * H * 3), IN1 = new Float32Array(W * H * 3), IKEY = null;
+  function castIsland() {
+    if (IKEY === camPos[2]) return;
+    IKEY = camPos[2];
+    var i, x, y; zbuf.fill(1e7); fid.fill(-1);
+    drawMesh(world);
+    for (y = 0; y < H; y++) for (x = 0; x < W; x++) {
+      i = y * W + x; IZB[i] = zbuf[i]; var f = IFD[i] = fid[i], o = i * 4, j = i * 3;
+      if (f < 0) continue;
+      var tt = zbuf[i] / (RX[i] * camF[0] + RY[i] * camF[1] + RZ[i] * camF[2]), wx = camPos[0] + RX[i] * tt, wy = camPos[1] + RY[i] * tt, wz = camPos[2] + RZ[i] * tt;
+      IWP[j] = wx; IWP[j + 1] = wy; IWP[j + 2] = wz;
+      var nx = FN[f * 3], ny = FN[f * 3 + 1], nz = FN[f * 3 + 2];
+      if (nx * RX[i] + ny * RY[i] + nz * RZ[i] > 0) { nx = -nx; ny = -ny; nz = -nz; }
+      var r = px[o], g = px[o + 1], b = px[o + 2], gloss = 0;
+      if (f < ROCKFACES) {
+        var u1 = (wx - wz * 0.6) * 11, v1 = wy * 11, n1 = tex(FINE, u1, v1 + wz * 3), n2 = tex(TILE, u1 * 0.8 + 90, v1 * 0.8);
+        var m = 0.62 + 0.75 * n1 + (n2 - 0.5) * 0.8; r *= m; g *= m; b *= m;
+        /* the stone is wet: it gives back the pale break in the west, in broken glints */
+        var bx = nx + (n1 - 0.5) * 1.3, by = ny + (n2 - 0.5) * 1.1, bz = nz, bl = 1 / hyp3(bx, by, bz); bx *= bl; by *= bl; bz *= bl;
+        var dn = RX[i] * bx + RY[i] * by + RZ[i] * bz, rx = RX[i] - 2 * dn * bx, ry = RY[i] - 2 * dn * by;
+        gloss = sstep(0.25, 0.95, rx) * sstep(-0.1, 0.12, ry) * sstep(0.75, 0.2, ry) * 0.75 + 0.35 * sstep(0.55, 1, ry) * (n1 > 0.55 ? 1 : 0.3);
+        r += 78 * gloss; g += 88 * gloss; b += 92 * gloss;
+        if (wy < 3.4) { var we = sstep(3.4, 0.5, wy) * 0.55; r += (12 - r) * we; g += (23 - g) * we; b += (24 - b) * we; }
+        IN1[j] = n2; IN1[j + 1] = gloss;
+      } else {
+        var nn = tex(FINE, (wx + wz) * 6, wy * 1.6), ms = 0.86 + 0.28 * nn, rim = sstep(0.55, 1, nx) * 34;
+        r = r * ms + rim * 0.9; g = g * ms + rim; b = b * ms + rim;
+        if (wy > 28.4) { r += 16; g += 18; b += 20; if (wy < 29.2) { r += 40; g += 32; b += 16; } }
+        if (wy > 22.3 && wy < 24.9 && wy > 23.4) { r += 26; g += 21; b += 11; }
+      }
+      IN1[j + 2] = Math.max(0, nx); 
+      IPX[j] = r; IPX[j + 1] = g; IPX[j + 2] = b;
+    }
+  }
+
+  function drawIsland(t) {
+    var c = CR.c, k = CR.k, reach = 1.0 + 6.6 * k * sstep(0, 0.09, c), drain = sstep(0.06, 0.72, c), flow = c * 46, lamp = 0.86 + 0.14 * Math.cos(TAU * t / DURATION * BEAM_TURNS * 3), right = FLX > 160;
+    for (var y = 0; y < H; y++) for (var x = 60; x < 290; x++) {
+      var i = y * W + x, f = IFD[i];
+      if (f < 0 || IZB[i] >= zbuf[i]) continue;
+      var o = i * 4, j = i * 3, r = IPX[j], g = IPX[j + 1], b = IPX[j + 2];
+      zbuf[i] = IZB[i]; fid[i] = f;
+      if (f >= GLASS0 && f < GLASS1) { var gl = lamp * (0.72 + 0.28 * FINE[((y * 9) & 255) << 8 | (x * 40 & 255)]); px[o] = 214 * gl; px[o + 1] = 172 * gl; px[o + 2] = 100 * gl; continue; }
+      if (f >= WIN0 && f < WIN1) { px[o] = 250; px[o + 1] = 190; px[o + 2] = 98; continue; }
+      if (FL > 0.01) { var nl = IN1[j + 2], lf = FL * (0.18 + 0.85 * (right ? nl : 0.55 - nl * 0.55) + IN1[j + 1]) * 74; r += lf * 0.84; g += lf * 0.92; b += lf; }
+      if (f < ROCKFACES) {
+        var wy = IWP[j + 1];
+        if (wy < 9.4) {
+          var wx = IWP[j], wz = IWP[j + 2], n2 = IN1[j], u1 = (wx - wz * 0.6) * 11, top = reach * (0.78 + 0.22 * sstep(9, -9, wx)) * (0.55 + 0.9 * n2);
+          var st = 0.62 * tex(FINE, u1 * 1.1 + wy * 4 + n2 * 14, wy * 8 + flow + n2 * 22) + 0.38 * tex(FINE, u1 * 2.4 - wy * 4, wy * 9 + flow * 2), cov = 0;
+          if (wy < top) { var hg = wy < 0 ? 0 : wy / top, th = 0.36 + 0.36 * drain + 0.16 * hg; cov = sstep(th, th + 0.26, st) * (1 - 0.5 * drain) * sstep(1, 0.7, hg) * 0.86; }
+          if (wy < 3.6) { var wl = waterY(wx, wz, true) + 0.35 + (n2 - 0.4) * 1.1; if (wy < wl + 0.7) cov = Math.max(cov, 0.75 * sstep(wl + 0.7, wl - 0.2, wy) * sstep(0.30, 0.62, 0.5 * st + 0.5 * tex(TILE, wx * 9 - wz * 7, wz * 9 + flow * 0.3)) * (0.35 + 0.65 * sstep(0.36, 0.58, tex(FINE, wx * 4 + wz * 3, wz * 4)))); }
+          var fo = 0.62 + 0.75 * st; r += (178 * fo - r) * cov; g += (193 * fo - g) * cov; b += (197 * fo - b) * cov;
+        }
+      }
+      px[o] = r; px[o + 1] = g; px[o + 2] = b;
+    }
+  }
+
+  /* ---------- the beam: for every line of sight, how near it passes the axis of the cone and how long it stays in it ---------- */
+  var FACE = 0, LSX = 0, LSY = 0;
+  function lampOnScreen(t) {
+    var ox = -camPos[0], oy = LAMP_Y - camPos[1], oz = -camPos[2], d = ox * camF[0] + oy * camF[1] + oz * camF[2];
+    LSX = ((ox * camR[0] + oy * camR[1] + oz * camR[2]) / d / (tanH * aspect) * 0.5 + 0.5) * W;
+    LSY = (0.5 - (ox * camU[0] + oy * camU[1] + oz * camU[2]) / d / tanH * 0.5) * H;
+    var ang = t / DURATION * TAU * BEAM_TURNS, diff = ((ang - Math.atan2(camPos[0], camPos[2])) % TAU + TAU + Math.PI) % TAU - Math.PI;
+    FACE = Math.exp(-(diff * diff) / 0.045);
+  }
   function drawBeam(t) {
-    var u = t / DURATION;
-    var ang = u * TAU * BEAM_TURNS;
-    var SEG = 9, SPREAD = 0.095, R = 240;
-    var sheets = [-0.030, -0.010, 0.010, 0.030];
-    var lift = [0.30, 0.62, 0.62, 0.30];
-    for (var s = 0; s < sheets.length; s++) {
-      var pitch = sheets[s];
-      for (var j = 0; j < SEG; j++) {
-        var a0 = ang + (j / SEG - 0.5) * SPREAD * 2;
-        var a1 = ang + ((j + 1) / SEG - 0.5) * SPREAD * 2;
-        var edge = 1 - Math.abs((j + 0.5) / SEG - 0.5) * 2;
-        edge = edge * edge * 0.75 + 0.25;
-        beamPts[0] = 0; beamPts[1] = LAMP_Y; beamPts[2] = 0;
-        beamPts[3] = Math.sin(a0) * R; beamPts[4] = LAMP_Y + pitch * R; beamPts[5] = Math.cos(a0) * R;
-        beamPts[6] = Math.sin(a1) * R; beamPts[7] = LAMP_Y + pitch * R; beamPts[8] = Math.cos(a1) * R;
-        beamInt[0] = 0.70 * lift[s] * edge;
-        beamInt[1] = 0.22 * lift[s] * edge; beamInt[2] = beamInt[1];
-
-
-        addPoly(beamPts, 3, beamInt, 255, 226, 150);
-      }
+    var ang = t / DURATION * TAU * BEAM_TURNS, bx = Math.sin(ang), bz = Math.cos(ang), ox = camPos[0], oy = camPos[1] - LAMP_Y, oz = camPos[2], wob = t / DURATION * TN;
+    var w0b = ox * bx + oz * bz;
+    for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) {
+      var i = y * W + x, dx = RX[i], dy = RY[i], dz = RZ[i], db = dx * bx + dz * bz, den = 1 - db * db;
+      BEAM[i] = 0;
+      if (den < 0.004) den = 0.004;
+      var dw = dx * ox + dy * oy + dz * oz, s = (db * w0b - dw) / den;
+      if (s < 0) s = 0;
+      var tau = w0b + db * s;
+      if (tau < 1.6) { if (tau < -3) continue; tau = 1.6; s = Math.max(0, db * tau - dw); }
+      var lim = zbuf[i] / RF[i]; if (s > lim) { s = lim; tau = w0b + db * s; if (tau < 1.6) continue; }
+      var ex = ox + dx * s - bx * tau, ey = oy + dy * s, ez = oz + dz * s - bz * tau, D = ex * ex + ey * ey + ez * ez, R = 0.42 + tau * 0.034;
+      var q = D / (R * R);
+      if (q > 7) continue;
+      var a = xp(q) * 0.56 * xp(tau / 150) * Math.min(1.15, 1 / (0.42 + R * 0.52) / Math.sqrt(den));
+      a *= 0.82 + 0.36 * tex(FINE, x * 0.9 + y * 0.25 - wob * 3, y * 0.35 - wob * 8);
+      if (a < 0.004) continue;
+      BEAM[i] = a; var o = i * 4, k = a * 255 * (1 - 0.45 * Math.min(1, FL));
+      px[o] += k; px[o + 1] += k * 0.88; px[o + 2] += k * 0.60;
     }
   }
 
-  function lampGlow(t) {
-    var u = t / DURATION;
-    var ang = u * TAU * BEAM_TURNS;
-    var ox = -camPos[0], oy = LAMP_Y - camPos[1], oz = -camPos[2];
-    var vz = -(ox * camF[0] + oy * camF[1] + oz * camF[2]);
-    if (vz > -0.4) return;
-    var vx = ox * camR[0] + oy * camR[1] + oz * camR[2];
-    var vy = ox * camU[0] + oy * camU[1] + oz * camU[2];
-    var iw = -1 / vz, d = -vz;
-    var sx = (((vx * iw) / (tanH * aspect)) * 0.5 + 0.5) * W;
-    var sy = (0.5 - ((vy * iw) / tanH) * 0.5) * H;
-
-    var toCam = Math.atan2(camPos[0], camPos[2]);
-    var diff = ((ang - toCam) % TAU + TAU + Math.PI) % TAU - Math.PI;
-    var face = Math.exp(-(diff * diff) / 0.020);
-    var power = 0.30 + 3.2 * face;
-    var rad = 7 + 30 * face;
-
-    var x0 = Math.max(0, Math.floor(sx - rad)), x1 = Math.min(W - 1, Math.ceil(sx + rad));
-    var y0 = Math.max(0, Math.floor(sy - rad)), y1 = Math.min(H - 1, Math.ceil(sy + rad));
-    var inv = 1 / (rad * rad);
-    for (var y = y0; y <= y1; y++) {
-      for (var x = x0; x <= x1; x++) {
-        var ddx = x + 0.5 - sx, ddy = y + 0.5 - sy;
-        var q = 1 - (ddx * ddx + ddy * ddy) * inv;
-        if (q <= 0) continue;
-        var a = q * q * power;
-        var o = (y * W + x) * 4;
-        px[o] += 255 * a; px[o + 1] += 232 * a; px[o + 2] += 168 * a;
+  /* looking into the lens: a small hot heart, a glow that dies away softly in the wet air, and thin rays */
+  function flare(t) {
+    var f = FACE, w = t / DURATION * TAU * 12, R0 = f > 0.01 ? 400 : 34, x0 = Math.max(0, Math.floor(LSX - R0)), x1 = Math.min(W, Math.ceil(LSX + R0)), y0 = Math.max(0, Math.floor(LSY - R0)), y1 = Math.min(H, Math.ceil(LSY + R0)), wob = 0.3 * Math.sin(w);
+    for (var y = y0; y < y1; y++) for (var x = x0; x < x1; x++) {
+      var dx = x + 0.5 - LSX, dy = y + 0.5 - LSY, d2 = dx * dx + dy * dy, a = 0.20 * xp(d2 / 34) + 0.09 * xp(d2 / 260);
+      if (f > 0.01) {
+        var d = Math.sqrt(d2), ray = 0;
+        if (d < 120) {
+          var an = Math.atan2(dy, dx), c1 = fcos(an * 4 + 0.5), c2 = fcos(an * 7 - 1.1 + wob), c3 = fcos(an * 11 + 2.2);
+          ray = ((c1 > 0.94 ? (c1 - 0.94) * 16 * xp(d / 34) : 0) + (c2 > 0.95 ? (c2 - 0.95) * 14 * xp(d / 24) : 0) + (c3 > 0.95 ? (c3 - 0.95) * 9 * xp(d / 17) : 0)) * 0.6;
+          if (d > 44 && d < 62) ray += 0.035 * (1 - Math.abs(d - 53) / 9);
+        }
+        a += f * (1.15 * xp(d2 / 24) + 0.50 / (1 + d2 / 130) + 0.15 * xp(d / 48) + ray);
       }
+      if (a < 0.004) continue;
+      var o = (y * W + x) * 4, k = a * 255;
+      px[o] += k; px[o + 1] += k * 0.89; px[o + 2] += k * 0.64;
     }
   }
 
-  var SPRAY = 78;
-  function drawSpray(t) {
-    var u = t / DURATION;
-    for (var i = 0; i < SPRAY; i++) {
-      var h1 = frac(Math.sin(i * 12.9898) * 43758.5453);
-      var h2 = frac(Math.sin(i * 78.233) * 12345.6789);
-      var h3 = frac(Math.sin(i * 39.425) * 24634.6345);
-      var lane = h1 * TAU;
-      var life = ((u * SWELL_CYCLES) + h2) % 1;
-      if (life > 0.42) continue;
-      var tau = life / 0.42;
-      var rise = 15.5 * (1.1 + h3 * 0.9);
-      var yy = -1.0 + rise * tau - 13.0 * tau * tau;
-      if (yy < -1) continue;
-      var rad = 11.5 + h3 * 4.5 + tau * 4.0;
-      var wx = Math.sin(lane) * rad, wz = Math.cos(lane) * rad;
-      var fadeOut = 1 - tau;
-      stamp(wx, yy, wz, 232, 240, 238, fadeOut * fadeOut);
+  /* ---------- a small ship far out on the right: a masthead light, a red one, two lit ports; from 7 s until the rock hides it at 45 s ---------- */
+  function ship(t) {
+    if (t < 7 || t > 46) return;
+    var k = (t - 7) / 39, w = TAU * t / DURATION, X = 326 - 130 * k, Y = 127.7 + 0.9 * Math.sin(w * 9) + 0.5 * Math.sin(w * 14 + 1), tilt = 0.16 * Math.sin(w * 11 + 0.6);
+    function dot(dx, dy, r, g, b, a) {
+      var fx = X + dx - dy * tilt, fy = Y + dy + dx * tilt, x0 = Math.floor(fx), y0 = Math.floor(fy);
+      for (var j = 0; j < 4; j++) {
+        var xx = x0 + (j & 1), yy = y0 + (j >> 1), q = ((j & 1) ? fx - x0 : 1 - fx + x0) * ((j >> 1) ? fy - y0 : 1 - fy + y0) * a, i = yy * W + xx, o = i * 4;
+        if (xx < 0 || xx >= W || fid[i] === -2 && dy > -1.4 || fid[i] >= 0) continue;
+        px[o] += (r - px[o]) * q; px[o + 1] += (g - px[o + 1]) * q; px[o + 2] += (b - px[o + 2]) * q;
+      }
+    }
+    for (var i = -5; i <= 5; i++) { dot(i, 0, 14, 20, 26, 0.9); if (i > -5) dot(i, 1, 14, 20, 26, 0.9); }
+    for (i = 1; i <= 4; i++) { dot(i, -1, 18, 24, 30, 0.9); dot(i, -2, 18, 24, 30, 0.85); }
+    dot(-1, -1, 18, 24, 30, 0.7); dot(-1, -2, 18, 24, 30, 0.7); dot(-1, -3, 18, 24, 30, 0.7); dot(-1, -4, 18, 24, 30, 0.7);
+    dot(1, -1, 255, 206, 120, 1); dot(3, -1, 255, 206, 120, 1);
+    dot(2, -3, 255, 90, 60, 1); dot(2.6, -3, 255, 90, 60, 0.6);
+    for (i = -4; i <= 4; i++) for (var j2 = -4; j2 <= 4; j2++) {
+      var gx = Math.round(X - 1 + 5 * tilt) + i, gy = Math.round(Y - 5.4) + j2, q2 = 1 - Math.sqrt(i * i + j2 * j2) / 4.4, o2 = (gy * W + gx) * 4;
+      if (q2 <= 0 || gx >= W || fid[gy * W + gx] !== -1) continue;
+      q2 = i || j2 ? q2 * q2 * 0.45 : 1; px[o2] += 255 * q2; px[o2 + 1] += 240 * q2; px[o2 + 2] += 200 * q2;
+    }
+  }
+
+  /* ---------- the strike: water thrown up the weather side, hanging, blown over the rock by the wind ---------- */
+  var SPRAY = 620, HSP = new Float32Array(8 * 620 * 4);
+  (function () { for (var n = 0; n < 8; n++) for (var i = 0; i < SPRAY; i++) for (var q = 0; q < 4; q++) HSP[(n * SPRAY + i) * 4 + q] = hh(i * 1.37 + n * 11.1 + q * 57.3); })();
+  function puff(wx, wy, wz, rad, a, br, soft) {
+    var ox = wx - camPos[0], oy = wy - camPos[1], oz = wz - camPos[2], d = ox * camF[0] + oy * camF[1] + oz * camF[2];
+    if (d < 4 || a < 0.015) return;
+    var sx = ((ox * camR[0] + oy * camR[1] + oz * camR[2]) / d / (tanH * aspect) * 0.5 + 0.5) * W, sy = (0.5 - (ox * camU[0] + oy * camU[1] + oz * camU[2]) / d / tanH * 0.5) * H;
+    var r = Math.max(0.6, rad * 234 / d), x0 = Math.max(0, Math.floor(sx - r)), x1 = Math.min(W - 1, Math.floor(sx + r)), y0 = Math.max(0, Math.floor(sy - r)), y1 = Math.min(H - 1, Math.floor(sy + r));
+    for (var y = y0; y <= y1; y++) for (var x = x0; x <= x1; x++) {
+      var i = y * W + x; if (zbuf[i] < d) continue;
+      var ex = (x + 0.5 - sx) / r, ey = (y + 0.5 - sy) / r, q = 1 - (ex * ex + ey * ey) * 0.95;
+      if (q <= 0) continue;
+      /* mist is torn by the wind: its edge follows the noise, not the circle */
+      q = soft ? q * q * a * clamp((FINE[((y * 5 + soft) & 255) << 8 | ((x * 3 - soft * 3) & 255)] - 0.34) * 4.5, 0, 1.5) : Math.min(1, q * 1.6) * a;
+      if (q > 1) q = 1;
+      var o = i * 4, l = br + BEAM[i] * 0.8 + FL * 0.35;
+      px[o] += (182 * l + 60 * BEAM[i] - px[o]) * q; px[o + 1] += (196 * l + 36 * BEAM[i] - px[o + 1]) * q; px[o + 2] += (200 * l - px[o + 2]) * q;
+    }
+  }
+  function drawSpray(t, g) {
+    var per = DURATION / SWELL_CYCLES, i;
+    for (var back = 1; back >= 0; back--) {
+      var v = t / DURATION * SWELL_CYCLES - 0.44 - back, cyc = Math.floor(v), n = ((cyc % 8) + 8) % 8, k = STR[n], age = (v - cyc + back) * per, tear = Math.floor(age * 30);
+      if (age > 8) continue;
+      for (i = 0; i < SPRAY; i++) {
+        var j = (n * SPRAY + i) * 4, a1 = HSP[j], a2 = HSP[j + 1], a3 = HSP[j + 2], a4 = HSP[j + 3], third = i % 5 === 0;
+        var th = third ? -0.1 + 1.1 * a1 : -2.35 + 2.0 * a1, T = age - (third ? 0.75 : 0.28 * Math.abs(th + 1.45)) - a4 * 0.24;
+        if (T < 0) continue;
+        var mist = a3 > 0.62, life = mist ? 3.4 + 2.4 * a4 : 2.9;
+        if (T > life) continue;
+        /* jets: the water leaves in a few tongues, not as an even wall */
+        var jet = 0.6 + 0.4 * Math.sin(th * 7 + n * 2), up = (4 + 13 * a2 * a2 * jet * 1.35 + 3 * a4) * (0.42 + 0.72 * k) * (third ? 0.6 : 1), drag = mist ? 1.3 : 0.35, e = (1 - Math.exp(-drag * T)) / drag;
+        var Y = 0.4 + up * e - 0.5 * (mist ? 1.5 : 9.8) * T * T, rad = 12.6 + a4 * 2.4 - 1.5 * a2;
+        if (Y < -1.2) continue;
+        var wind = (0.9 + 1.5 * g) * T * T * (mist ? 1.3 : 0.8), X = Math.sin(th) * rad + (a1 - 0.5) * 2 + Math.sin(th) * e * 1.6 + wind, Z = Math.cos(th) * rad + Math.cos(th) * e * 1.2 + wind * 0.25;
+        var al = clamp(1.25 - 1.25 * T / life, 0, 1) * Math.min(1, T * 9);
+        if (mist) puff(X, Y, Z, 0.55 + T * 0.95, al * (0.30 + 0.45 * sstep(1.5, 0.2, T)), 0.74 + 0.28 * a2, 1 + ((i * 37 + tear) & 255));
+        else puff(X, Y, Z, 0.05 + 0.17 * a4 * a4 + T * 0.02, al * (0.35 + 0.5 * a4), 0.85 + 0.3 * a2, 0);
+      }
     }
   }
 
   function frac(v) { return v - Math.floor(v); }
 
-  function stamp(wx, wy, wz, r, g, b, a) {
-    if (a <= 0.02) return;
-    var ox = wx - camPos[0], oy = wy - camPos[1], oz = wz - camPos[2];
-    var vz = -(ox * camF[0] + oy * camF[1] + oz * camF[2]);
-    if (vz > -0.4) return;
-    var vx = ox * camR[0] + oy * camR[1] + oz * camR[2];
-    var vy = ox * camU[0] + oy * camU[1] + oz * camU[2];
-    var iw = -1 / vz, d = -vz;
-    var sx = (((vx * iw) / (tanH * aspect)) * 0.5 + 0.5) * W;
-    var sy = (0.5 - ((vy * iw) / tanH) * 0.5) * H;
-    var X = sx | 0, Y = sy | 0;
-    if (X < 0 || Y < 0 || X >= W || Y >= H) return;
-    var idx = Y * W + X;
-    if (d >= zbuf[idx]) return;
-    var fg = fogAt(d), o = idx * 4;
-    var rr = r + (FOG[0] - r) * fg, gg = g + (FOG[1] - g) * fg, bb = b + (FOG[2] - b) * fg;
-    px[o] += (rr - px[o]) * a;
-    px[o + 1] += (gg - px[o + 1]) * a;
-    px[o + 2] += (bb - px[o + 2]) * a;
-  }
-
-  var DROPS = 520;
-  function drawRain(t) {
-    var u = t / DURATION;
+  /* ---------- rain: it leans and thickens with every gust, and lights up where it crosses the beam ---------- */
+  var DROPS = 900, HRN = new Float32Array(2700);
+  (function () { for (var i = 0; i < 900; i++) { HRN[i * 3] = frac(Math.sin(i * 45.233) * 31415.926); HRN[i * 3 + 1] = frac(Math.sin(i * 91.719) * 27182.818); HRN[i * 3 + 2] = frac(Math.sin(i * 17.077) * 16180.339); } })();
+  function drawRain(t, g) {
+    var u = t / DURATION, lean = 0.20 + 0.34 * g, n = Math.floor(DROPS * (0.34 + 0.66 * g));
     for (var i = 0; i < DROPS; i++) {
-      var h1 = frac(Math.sin(i * 45.233) * 31415.926);
-      var h2 = frac(Math.sin(i * 91.719) * 27182.818);
-      var h3 = frac(Math.sin(i * 17.077) * 16180.339);
-      var cyc = 30 + (i % 9) * 4;
-      var yy = frac(h2 + u * cyc) * (H + 28) - 14;
-      var xx = h1 * (W + 70) - 35 + yy * 0.30;
-      var len = 4 + h3 * 5;
-      var a = 0.10 + h3 * 0.16;
-      var X = xx | 0;
+      var h1 = HRN[i * 3], h2 = HRN[i * 3 + 1], h3 = HRN[i * 3 + 2];
+      var show = clamp((n - i) / 60, 0, 1);
+      if (show <= 0) break;
+      var near = i % 7 === 0, yy = frac(h2 + u * ((near ? 62 : 34) + (i % 9) * 4)) * (H + 28) - 14, xx = h1 * (W + 130) - 100 + yy * lean, len = near ? 9 + h3 * 7 : 4 + h3 * 4, a = (near ? 0.16 : 0.09 + h3 * 0.13) * show;
       for (var s = 0; s < len; s++) {
-        var Y = (yy - s) | 0;
-        var Xs = (xx - s * 0.30) | 0;
-        if (Xs < 0 || Y < 0 || Xs >= W || Y >= H) continue;
-        var o = (Y * W + Xs) * 4;
-        var k = a * (1 - s / len);
-        px[o] += (212 - px[o]) * k;
-        px[o + 1] += (224 - px[o + 1]) * k;
-        px[o + 2] += (228 - px[o + 2]) * k;
+        var Y = (yy - s) | 0, X = Math.floor(xx - s * lean);
+        if (X < 0 || Y < 0 || X >= W || Y >= H) continue;
+        var j = Y * W + X, o = j * 4, bm = BEAM[j], dx = X - LSX, dy = Y - LSY, fl = FACE * 0.9 / (1 + (dx * dx + dy * dy) / 900) + FL * 0.5, k = a * (1 - s / len) * (1 + 2.5 * bm + 2 * fl);
+        px[o] += (212 - px[o]) * k + 150 * k * (bm + fl); px[o + 1] += (224 - px[o + 1]) * k + 130 * k * (bm + fl); px[o + 2] += (228 - px[o + 2]) * k + 80 * k * (bm + fl);
       }
+    }
+    /* sheets of rain driving across, a paler breath over everything */
+    var o3 = u * TN * 3;
+    for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) {
+      var ve = (TILE[((((y * 0.4 - o3 * 2) | 0) & 255) << 8) | (((x * 0.7 - y * lean * 0.7 - o3) | 0) & 255)] - 0.44) * 1.5 * g;
+      if (ve <= 0) continue;
+      var q = (y * W + x) * 4; ve *= 0.55; px[q] += (92 - px[q]) * ve; px[q + 1] += (106 - px[q + 1]) * ve; px[q + 2] += (114 - px[q + 2]) * ve;
     }
   }
 
   var PRINT = { vig: 0.25, grain: 0.045, grainOff: 0.38, dither: 0.6 };
 
-  var BLOOM = { threshold: 205, strength: 0.35, radius: 3, tint: [1, 0.97, 0.92] };
-  var CAM = { pos: camPos, F: camF, R: camR, U: camU, tanH: tanH, aspect: aspect };
+  var BLOOM = { threshold: 200, strength: 0.4, radius: 4, tint: [1, 0.96, 0.88] };
 
-  function print(fr) {
-    if (BLOOM) A.bloom(px, W, H, BLOOM);
-    A.print(px, W, H, LUT, fr, PRINT);
+  /* sounds that belong to a moment of the film: played when the film runs over their frame */
+  var CUES = [], LASTFR = -9, SND = null;
+  function cues(fr) {
+    if (SND && fr === LASTFR + 1 && SND.ctx.state === "running") for (var i = 0; i < CUES.length; i++) if (CUES[i][0] === fr) CUES[i][1](SND.ctx.currentTime + 0.02, CUES[i][2]);
+    LASTFR = fr;
   }
 
   function render(fr) {
     var t = (fr % FRAMES) / FPS;
     setCamera(t);
-    drawSkyAndSea(t);
-    drawMesh(world);
-    drawSpray(t);
+    CR = crash(t / DURATION); SURGE = 2.1 * CR.k * sstep(0, 0.05, CR.c) * Math.exp(-CR.c * 4.2) + 0.5 * sstep(0.8, 1, CR.c);
+    WASHK = Math.exp(-CR.c * 1.8);
+    lightning(t);
+    lampOnScreen(t);
+    castIsland();
+    var g = drawSky(t);
+    drawBolt();
+    drawSea(t);
+    ship(t);
+    drawIsland(t);
     drawBeam(t);
-    lampGlow(t);
-    drawRain(t);
-    print(fr);
+    drawSpray(t, g);
+    flare(t);
+    drawRain(t, g);
+    A.bloom(px, W, H, BLOOM);
+    A.print(px, W, H, LUT, fr, PRINT);
     fctx.putImageData(frame, 0, 0);
+    cues(fr % FRAMES);
   }
 
   function startAudio() {
@@ -904,17 +1052,28 @@ excerpt: "A lighthouse on a rock through a Black Sea storm, drawn pixel by pixel
     var rg = ctx.createGain(); rg.gain.value = 0.30;
     rsrc.connect(rhp); rhp.connect(rg); rg.connect(soft);
 
-    function crash(when) {
+    function crash(when, k) {
+      k = k || 0.6;
       var s = ctx.createBufferSource(); s.buffer = buf;
       var lp = ctx.createBiquadFilter(); lp.type = "lowpass";
       lp.frequency.setValueAtTime(2600, when);
       lp.frequency.exponentialRampToValueAtTime(260, when + 1.5);
       var g = ctx.createGain();
       g.gain.setValueAtTime(0.0001, when);
-      g.gain.exponentialRampToValueAtTime(0.42, when + 0.09);
-      g.gain.exponentialRampToValueAtTime(0.0001, when + 1.9);
+      g.gain.exponentialRampToValueAtTime(0.62 * k, when + 0.16);
+      g.gain.exponentialRampToValueAtTime(0.12 * k, when + 1.6);
+      g.gain.exponentialRampToValueAtTime(0.0001, when + 3.6);
       s.connect(lp); lp.connect(g); g.connect(soft);
-      s.start(when); s.stop(when + 2.0);
+      s.start(when, Math.random() * 2); s.stop(when + 3.7);
+    }
+    /* thunder arrives after the light: a crack rounded off by distance, then a long roll */
+    function thunder(when, k) {
+      var s = ctx.createBufferSource(), lp = ctx.createBiquadFilter(), g = ctx.createGain(), i;
+      s.buffer = buf; s.loop = true; lp.type = "lowpass"; lp.frequency.setValueAtTime(420, when); lp.frequency.exponentialRampToValueAtTime(75, when + 6);
+      g.gain.setValueAtTime(0.0001, when);
+      for (i = 0; i < 7; i++) g.gain.linearRampToValueAtTime(k * (0.35 + 0.65 * Math.random()) * Math.exp(-i * 0.42), when + 0.12 + i * 0.75);
+      g.gain.linearRampToValueAtTime(0.0001, when + 7);
+      s.connect(lp); lp.connect(g); g.connect(soft); s.start(when, Math.random() * 3); s.stop(when + 7.1);
     }
     function horn(when) {
       [112, 168].forEach(function (f, n) {
@@ -930,19 +1089,20 @@ excerpt: "A lighthouse on a rock through a Black Sea storm, drawn pixel by pixel
     }
 
     var timers = [
-      setInterval(function () { crash(ctx.currentTime + Math.random() * 1.2); }, 6000),
       setInterval(function () { horn(ctx.currentTime + 1.0); }, 27000)
     ];
-    crash(ctx.currentTime + 0.7);
+    CUES = [[660, thunder, 1.7], [1356, thunder, 1.2]];
+    for (var sw = 0; sw < SWELL_CYCLES; sw++) CUES.push([Math.round((sw + 0.44) * DURATION / SWELL_CYCLES * FPS) + 6, crash, STR[sw]]);
     setTimeout(function () { horn(ctx.currentTime + 2.0); }, 5000);
 
-    return { ctx: ctx, out: out, timers: timers };
+    SND = { ctx: ctx, out: out, timers: timers };
+    return SND;
   }
 
   A.mount({
     prefix: "fen", app: "fener-app",
     W: W, H: H, fps: FPS, frames: FRAMES,
-    frame0: Math.round(FRAMES * 0.30),
+    frame0: 657,
     film: film, frameColor: "#0a0e11", gain: 0.301,
     render: render, startAudio: startAudio
   });

@@ -5,7 +5,7 @@ description: "An attic room on a summer night, drawn pixel by pixel in the brows
 permalink: /art/dialling/
 header:
   image: art/dialling.png
-excerpt: "An attic room on a summer night, drawn pixel by pixel in the browser: an external modem dials, screeches its handshake, gets no answer and counts thirty seconds to try again, while the curtain moves in the open window and crickets sing. Loops every 48 seconds."
+excerpt: "An attic room on a summer night, drawn pixel by pixel in the browser: a modem dials, screeches its handshake, gets no answer and counts thirty seconds to try again, while a star falls outside and a breath of wind lifts the curtain and a page. Loops every 48 seconds."
 ---
 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,8..60,300;0,8..60,400;1,8..60,300&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -200,16 +200,16 @@ excerpt: "An attic room on a summer night, drawn pixel by pixel in the browser: 
     <span class="dia-where">01:12 · open window · redialling in 30 seconds</span>
   </div>
 
-  <div role="button" class="dialling-screen" id="dia-screen" tabindex="0" aria-label="Play or pause the scene">
-    <canvas id="dia-stage" width="1280" height="720" aria-label="An attic room on a summer night: a beige CRT shows a dial-up connection dialog, an external modem blinks its red lights beside the keyboard, a telephone sits on the desk, and stars and a crescent moon show through an open window with a moving curtain"></canvas>
+  <div role="button" class="dialling-screen" id="dia-screen" style="background-image:url(/images/art/dialling.webp);background-position:center;background-size:contain;background-repeat:no-repeat" tabindex="0" aria-label="Play or pause the scene">
+    <canvas id="dia-stage" width="1280" height="720" aria-label="An attic room on a summer night: a beige CRT shows a dial-up connection dialog, a push-button telephone stands on a modem with a row of red lights, an exercise book lies open in front of it, and a crescent moon and stars show through an open window with a moving curtain"></canvas>
   </div>
 
   <div class="dialling-bar">
     <button class="dia-key" id="dia-play" type="button" aria-label="Pause" title="Pause (Space)">
       <svg viewBox="0 0 16 16" aria-hidden="true"><path id="dia-ico-play" d="M4 2h3v12H4zM9 2h3v12H9z"></path></svg>
     </button>
-    <input type="range" id="dia-scrub" min="0" max="1439" step="1" value="0" aria-label="Time">
-    <span class="dialling-clock" id="dia-clock">00:00 / 00:48</span>
+    <input type="range" id="dia-scrub" min="0" max="1439" step="1" value="1080" aria-label="Time">
+    <span class="dialling-clock" id="dia-clock">00:36 / 00:48</span>
     <button class="dia-key" id="dia-sound" type="button" aria-label="Sound on" title="Sound on (M)">
       <svg viewBox="0 0 16 16" aria-hidden="true"><path id="dia-ico-sound" d="M3 6h2.5L9 3v10L5.5 10H3zM11.2 5.1l1-1c2.4 2 2.4 5.8 0 7.8l-1-1c1.7-1.5 1.7-4.3 0-5.8z"></path></svg>
     </button>
@@ -227,11 +227,11 @@ excerpt: "An attic room on a summer night, drawn pixel by pixel in the browser: 
 <script src="/assets/js/art-kit.js"></script>
 <script src="/assets/js/retro-kit.js"></script>
 <script>
-(function () {
+RetroKit.start(function () {
   "use strict";
 
-  var A = ArtKit, R = RetroKit, M = R.M, C = R.C;
-  var ramp = A.ramp, hash = A.hash, frac = A.frac, hex = A.hex, mix = R.mix;
+  var A = ArtKit, R = RetroKit, C = R.C;
+  var ramp = A.ramp, hash = A.hash, frac = A.frac, clamp01 = R.clamp01, smooth = R.smooth;
 
   var W = 320, H = 180, TAU = Math.PI * 2;
   var DURATION = 48, FPS = 30;
@@ -239,93 +239,101 @@ excerpt: "An attic room on a summer night, drawn pixel by pixel in the browser: 
 
   var PALETTE = [].concat(
     ramp("#05040a", "#201c34", 6),
-    ramp("#2a2644", "#5a5684", 4),
-    ramp("#7a86b8", "#e6ecff", 3),
-    ramp("#3b3427", "#ece3cb", 8),
-    ramp("#161a14", "#34402c", 3),
-    ramp("#404040", "#ffffff", 4),
+    ramp("#2a2644", "#6a6698", 5),
+    ramp("#7a86b8", "#e6ecff", 4),
+    ramp("#242026", "#ece3cb", 11),
+    ramp("#120e0a", "#7a5c3c", 6),
+        ramp("#404040", "#ffffff", 4),
     ramp("#00005e", "#2b2bd8", 3),
     ramp("#006060", "#3ab8b8", 3),
     ramp("#0f4ea8", "#7fb6f0", 2),
-    ramp("#5c0808", "#ff4a40", 3),
-    ramp("#0a4a0a", "#6cff6c", 2),
+    ramp("#4a0808", "#ff4a40", 4),
+    ramp("#6cff6c", "#6cff6c", 1),
     ramp("#c8a800", "#fff07a", 2),
-    ramp("#4a2050", "#b05090", 2)
+    ramp("#3a1c44", "#c060a0", 3),
+    ramp("#141c3e", "#34447c", 3)
   );
   var LUT = A.lut(PALETTE);
 
   var FILM = A.film(W, H);
   var film = FILM.canvas, fctx = FILM.ctx, frame = FILM.frame, px = FILM.px;
-  var PRINT = { vig: 0.26, grain: 0.05, grainOff: 0.4, dither: 0.62 };
-  var BLOOM = { threshold: 150, strength: 0.95, radius: 4, tint: [0.95, 0.95, 1.1] };
+  var PRINT = { vig: 0.24, grain: 0.05, grainOff: 0.4, dither: 0.5 };
+  var BLOOM = { threshold: 125, strength: 0.26, radius: 4, tint: [0.96, 0.96, 1.08] };
 
-  /* ---------- an attic room on a summer night: open window, phone, an external modem ---------- */
-  var room = R.room(W, H), put = room.put, rect = room.rect;
-  var SCR, MODEM_LEDS = [];
-  var STARS = [];
+  /* ---------- an attic on a summer night, seen from a low chair: the roof slopes down on both sides, the window stands open ---------- */
+  var SCR = { x: 144, y: 24, w: 136, h: 88 }, DESK = 135, ZW = 200;
+  var WIN = [-66, -36, 92, 110], MODEM = [10, 96, -24, 34];
+  var st = R.stage({ W: W, H: H, cx: 128, cy: 30 });
+  var CRT, KEYS, LEDS = [], PHONE;
   (function build() {
-    var x, y, k;
-    for (y = 0; y < 118; y++) for (x = 0; x < W; x++) put(x, y, mix(hex("#1d1a2e"), hex("#0d0c17"), y / 118), M.WALL);
-    room.grain(0, 0, W, 118, 3, 6);
-    for (y = 0; y < 40; y++) for (x = 0; x < W; x++) if (y < 40 - x * 0.18) room.mul(x, y, 0.7);
-    rect(4, 10, 72, 94, hex("#2e2a44"), M.WINDOW);
-    room.vgrad(7, 13, 69, 91, hex("#070a1e"), hex("#18204a"), M.WINDOW);
-    room.ellipse(52, 28, 6, 6, function (x0, y0, ex, ey) {
-      var sh = (ex + 0.45) * (ex + 0.45) + ey * ey;
-      if (sh > 0.62) put(x0, y0, hex("#e8ecff"), M.WINDOW);
-    });
-    for (y = 66; y < 91; y++) for (x = 7; x < 69; x++) {
-      var top = 74 + Math.sin(x * 0.31) * 3 + Math.sin(x * 0.09) * 5 + (hash(x * 1.7) - 0.5) * 2;
-      if (y > top) put(x, y, mix(hex("#0b100c"), hex("#05070a"), (y - top) / 20), M.WINDOW);
-    }
-    for (k = 0; k < 40; k++) {
-      var sx = 8 + Math.floor(hash(k * 4.1) * 60), sy = 14 + Math.floor(hash(k * 2.9) * 50);
-      if (room.mat[sy * W + sx] === M.WINDOW && sy < 66) STARS.push([sx, sy, hash(k * 7.7)]);
-    }
-    rect(37, 13, 39, 91, hex("#2e2a44"), M.WINDOW);
-    rect(0, 92, 80, 97, hex("#2a2640"), M.WALL);
-    rect(0, 92, 80, 93, hex("#3e3a5c"), M.WALL);
-    rect(262, 14, 304, 64, hex("#251e34"), M.WALL);
-    room.vgrad(264, 16, 302, 62, hex("#4a2050"), hex("#1a2a5a"), M.WALL);
-    room.ellipse(283, 34, 12, 12, function (x0, y0) { room.add(x0, y0, [60, 30, 10], 0.8); });
-    rect(266, 52, 300, 55, hex("#c8c0a0"), M.WALL);
-    for (y = 118; y < 142; y++) for (x = 0; x < W; x++) {
-      var dc = mix(hex("#1a1612"), hex("#2a2218"), (y - 118) / 24);
-      var g = Math.sin(x * 0.08 + Math.sin(y * 0.6) * 1.2 + y * 0.29) * 2 + (hash(x * 3.1 + y * 17.3) - 0.5) * 2;
-      put(x, y, [dc[0] + g, dc[1] + g * 0.8, dc[2] + g * 0.8], M.DESK);
-      room.add(x, y, [10, 14, 30], Math.max(0, 1 - x / 120));
-    }
-    rect(0, 142, W, 147, hex("#120e0a"), M.DESK);
-    rect(0, 142, W, 143, hex("#3a3024"), M.DESK);
-    rect(0, 147, W, H, hex("#06050a"), M.DARK);
+    var k, wall = R.L("#a39cc0"), beam = R.L("#6b5440"), B = R.BEIGE;
+    R.wallZ(st, ZW, -500, -200, 700, 320, WIN, { col: wall, th: 18, tex: function (S, x, y) { if (S.face === 4 && (x + 600) % 26 < 1.2) R.dim(S, 0.62); } });
+    /* the two slopes of the roof, boarded, with a rafter on each */
+    st.group();
+    st.solid([[-0.62, -0.78, 0, -0.62 * -84 - 0.78 * -44], [0, 0, -1, 200], [0, 0, 1, ZW], [-1, 0, 0, 600], [0, -1, 0, 400], [0.62, 0.78, 0, 0.62 * -84 + 0.78 * -44]], [-600, -400, -200, 600, 400, ZW], { col: wall });
+    st.solid([[-0.7, 0.72, 0, -0.7 * 330 + 0.72 * -46], [0, 0, -1, 200], [0, 0, 1, ZW], [1, 0, 0, 700], [0, -1, 0, 400], [0, 1, 0, 320]], [200, -400, -200, 700, 320, ZW], { col: wall, tex: function (S, x, y, z) { if ((z + 400) % 30 < 1.4) R.dim(S, 0.6); } });
+    st.solid([[-0.7, 0.72, 0, -0.7 * 322 + 0.72 * -46], [0, 0, -1, -104], [0, 0, 1, 120], [1, 0, 0, 700], [0, -1, 0, 400], [0, 1, 0, 320]], [200, -400, 104, 700, 320, 120], { col: beam, bev: 1.4 });
+    /* frame and sill; the two casements are folded back against the wall outside the picture's light */
+    st.group();
+    st.box(WIN[0], WIN[1], ZW + 3, WIN[0] + 7, WIN[3], ZW + 10, { col: "#d4cde0" }); st.box(WIN[2] - 7, WIN[1], ZW + 3, WIN[2], WIN[3], ZW + 10, { col: "#d4cde0" });
+    st.box(WIN[0], WIN[1], ZW + 3, WIN[2], WIN[1] + 6, ZW + 10, { col: "#d4cde0" });
+    st.box(WIN[0] - 8, WIN[3], ZW - 26, WIN[2] + 8, WIN[3] + 6, ZW + 18, { col: "#d4cde0", bev: 1.6 });
+    st.box(WIN[2] + 1, WIN[1], ZW - 46, WIN[2] + 5, WIN[3] - 4, ZW - 2, { col: "#d4cde0", bev: 1, hole: true, tex: function (S, x, y, z) { if ((S.face === 0 || S.face === 1) && z > ZW - 40 && z < ZW - 8 && y > WIN[1] + 6 && y < WIN[3] - 10 && Math.abs(y - 36) > 3) return false; } });
 
-    SCR = R.monitor(room, 98, 19, 136, 88, { side: 6 });
-    R.keyboard(room, 104, 228, 134);
-    var B = R.BEIGE;
-    /* the telephone: a wedge body with a keypad, the handset lying across the top, its coiled cord looping down to the desk */
-    var SH = [hex("#fffaf0"), hex("#e8dcc0"), hex("#8c8068")], ph;
-    for (y = 112; y < 140; y++) {
-      var kw = (y - 112) / 28, wl = Math.round(20 - 8 * kw), wr = Math.round(58 + 8 * kw);
-      for (x = wl; x <= wr; x++) { ph = mix(SH[1], SH[2], kw * 0.8); put(x, y, x < wl + 2 || y < 114 ? SH[0] : ph, M.PLASTIC); }
-    }
-    room.roundBox(12, 102, 66, 109, 3, function (x0, y0) { put(x0, y0, mix(SH[0], SH[1], (y0 - 102) / 7), M.PLASTIC); });
-    room.roundBox(8, 101, 23, 115, 4, function (x0, y0) { put(x0, y0, mix(SH[0], SH[2], (y0 - 101) / 15), M.PLASTIC); });
-    room.roundBox(55, 101, 70, 115, 4, function (x0, y0) { put(x0, y0, mix(SH[0], SH[2], (y0 - 101) / 15), M.PLASTIC); });
-    rect(27, 109, 51, 112, SH[2], M.PLASTIC);
-    for (k = 0; k < 12; k++) {
-      var kx = 28 + (k % 3) * 8, ky = 116 + Math.floor(k / 3) * 5;
-      rect(kx, ky, kx + 6, ky + 4, hex("#3a3640"), M.PLASTIC); rect(kx, ky, kx + 6, ky + 1, hex("#6a6470"), M.PLASTIC);
-    }
-    for (k = 0; k < 90; k++) { var a = k / 90, cx = 11 - Math.sin(a * Math.PI) * 6 + Math.cos(a * 70) * 1.6, cy = 115 + a * 25 + Math.sin(a * 70) * 1.2; if (cx >= 0) put(Math.round(cx), Math.round(cy), k % 8 < 4 ? SH[0] : SH[2], M.PLASTIC); }
+    st.group();
+    st.box(-500, DESK, -128, 700, DESK + 8, ZW, { col: "#5a4430", bev: 1.6, gloss: 0.26, shin: 20, tex: R.wood("#4a3522", "#7e5f42", 96) });
+    st.box(-500, DESK + 8, -116, 700, 320, ZW, { col: "#0c0a10" });
 
-    /* the external modem: a pale box with a dark front strip, its eight lights and their labels, and the line running off to the phone socket */
-    for (y = 114; y < 122; y++) for (x = 246 - (y - 114); x < 306 + (y - 114); x++) put(x, y, mix(hex("#fff8e4"), hex("#d8ceb4"), (y - 114) / 8), M.PLASTIC);
-    rect(238, 122, 314, 139, hex("#c8bea4"), M.PLASTIC);
-    rect(238, 122, 314, 123, hex("#fffaf0"), M.PLASTIC);
-    rect(238, 137, 314, 139, hex("#6e6654"), M.PLASTIC);
-    rect(242, 125, 310, 135, hex("#1a1618"), M.PLASTIC);
-    for (k = 0; k < 8; k++) { MODEM_LEDS.push([246 + k * 8, 132]); rect(245 + k * 8, 127, 249 + k * 8, 129, hex("#e8dcc0"), M.PLASTIC); }
-    for (k = 0; k < 60; k++) { var b = k / 60; put(Math.round(306 + b * 14), Math.round(116 - Math.sin(b * Math.PI) * 5 + b * 4), hex("#a09680"), M.PLASTIC); }
+    CRT = R.crt(st, SCR, { desk: DESK });
+    KEYS = R.keyboard(st, 214, -104, DESK, {});
+
+    /* the modem: a flat box with a dark strip along its front */
+    var m0 = MODEM[0], m1 = MODEM[1], mz = MODEM[2];
+    st.group();
+    st.box(m0, DESK - 17, mz, m1, DESK - 1.5, MODEM[3], { col: B.hi, bev: 1.6, gloss: 0.06, tag: 19, tex: function (S, x, y, z) {
+      if (S.face === 2) { if (z > 6 && z < 26 && x > m0 + 8 && x < m1 - 8 && (x - m0) % 7 < 2) R.dim(S, 0.3); return; }
+      if (S.face !== 4) return;
+      if (y > DESK - 14 && y < DESK - 5 && x > m0 + 4 && x < m1 - 4) {
+        R.paint(S, [0.012, 0.01, 0.014]); S.gloss = 0.12;
+        var c = (x - m0 - 8) / 8.6; if (c > 0 && c < 8 && frac(c) < 0.42 && y > DESK - 12.6 && y < DESK - 10.8) R.paint(S, [0.42, 0.4, 0.36]);
+      }
+    } });
+    st.box(m0 + 6, DESK - 2, mz + 6, m1 - 6, DESK, MODEM[3] - 6, { col: "#0a0a0c" });
+    for (k = 0; k < 8; k++) LEDS.push([Math.round(st.px(m0 + 9 + k * 8.6, mz)), Math.round(st.py(DESK - 7.4, mz))]);
+
+    /* the telephone on top of it: a wedge with push buttons, the receiver across its back, a coiled lead */
+    var top = DESK - 17, t0 = 22, t1 = 82, cream = R.L("#efe4c8");
+    st.group();
+    st.wedge(t0, t1, -16, 26, top - 5, top - 20, top, { col: cream, bev: 2, gloss: 0.14, shin: 18, tag: 19 });
+    for (k = 0; k < 12; k++) (function (k) {
+      var bx = 37 + (k % 3) * 9, bz = -12 + (3 - Math.floor(k / 3)) * 6.4, by = top - 5 - 15 * (bz + 2.6 + 16) / 42;
+      st.wedge(bx, bx + 7, bz, bz + 5, by - 1.6, by - 3.2, by + 3, { col: "#5a5464", bev: 1, tag: 19 });
+    })(k);
+    st.box(t1 - 13, top - 15, -4, t1 - 8, top - 8, 1, { col: "#2a1010", tag: 19 });
+    [28, 76].forEach(function (x) { st.box(x - 5, top - 27, 14, x + 5, top - 16, 26, { col: cream, bev: 2, tag: 19 }); });
+    st.group();
+    st.rod(27, top - 31, 19, 77, top - 31, 19, 4.6, { col: cream, gloss: 0.18, shin: 16, tag: 19 });
+    st.ball(24, top - 28, 18, 9, 7.4, 9, { col: cream, gloss: 0.18, shin: 16, tag: 19 }); st.ball(80, top - 28, 18, 9, 7.4, 9, { col: cream, gloss: 0.18, shin: 16, tag: 19 });
+    PHONE = [Math.round(st.px(t1 - 10.5, -4)), Math.round(st.py(top - 12, -4))];
+    var pts = [];
+    for (k = 0; k <= 44; k++) { var u = k / 44, a = u * TAU * 11; pts.push([16 - Math.sin(u * Math.PI) * 13 + Math.cos(a) * 2.2, top - 22 + u * 33 + Math.sin(a) * 1.4, 10 - u * 34 + Math.sin(a) * 2]); }
+    st.group(); st.cable(pts, 0.8, { col: "#e0d4b8", tag: 19 });
+    st.group(); st.cable([[m1, DESK - 6, 20], [106, DESK - 2, 24], [118, DESK - 1.2, 70], [126, DESK - 1.2, 150]], 1, { col: "#9a9078", tag: 19 });
+
+    /* an exercise book lies open in front, a pencil in the fold; a glass of water */
+    st.group();
+    st.box(24, DESK - 1.8, -104, 62, DESK, -56, { col: "#e6e2d4", rot: 0.1, bev: 0.6, tag: 20, ox: 62, oz: -80, tex: lines }); st.box(62, DESK - 1.8, -104, 100, DESK, -56, { col: "#eeeadc", rot: 0.1, bev: 0.6, tag: 20, ox: 62, oz: -80, tex: lines });
+    function lines(S) { if (S.face === 2) { if ((S.w + 200) % 5 < 1) R.paint(S, [0.32, 0.4, 0.62]); if (Math.abs(S.u - 62) < 1.6) R.dim(S, 0.55); else if ((S.w + 200) % 5 > 2.2 && (S.w + 200) % 5 < 3.8 && S.w > -86 && hash(Math.floor(S.u / 1.6) * 3.1 + Math.floor((S.w + 200) / 5) * 7.7) > 0.45 && S.u > 27 && S.u < 56) R.dim(S, 0.35); } }
+    st.rod(70, DESK - 3.4, -92, 95, DESK - 3.4, -72, 1.2, { col: "#c89a34", tag: 20 }); st.rod(70, DESK - 3.4, -92, 67.6, DESK - 3.4, -94, 0.8, { col: "#e8c8a0", tag: 20 });
+    R.mouse(st, 322, -76, DESK, { pad: R.L("#3a3458") });
+
+    st.light("amb", { t: "amb", c: [0.040, 0.038, 0.062], up: 0.2 });
+    st.light("sky", { t: "rect", a: [WIN[0], WIN[1], ZW - 2], e: [WIN[2] - WIN[0], 0, 0], f: [0, WIN[3] - WIN[1], 0], nn: [0, 0, -1], area: 158 * 146, lim: 1 });
+    st.light("moon", { t: "dir", d: [-0.12, -0.6, 1], soft: 0.03, far: 1200 });
+    st.light("phone", { t: "point", p: [t1 - 10.5, top - 20, -26], r: 12, r2: 260 });
+    st.light("leds", { t: "point", p: [52, DESK - 9, mz - 12], r: 30, r2: 200 });
+    st.screenLights(SCR, 0.05);
+    st.build(SCR);
   })();
 
   /* ---------- the dial-up dialog ---------- */
@@ -365,49 +373,95 @@ excerpt: "An attic room on a summer night, drawn pixel by pixel in the browser: 
     }
   }
 
-  /* modem lights: HS AA CD OH RD SD TR MR */
-  function modemLeds(t) {
-    var offHook = t >= 0.4 && t < VER1, talk = t >= HS0 && t < VER1;
-    var st = [0, 0, 0, offHook ? 1 : 0, talk && frac(t * 9) < 0.45 ? 1 : 0, (talk || (t >= DIG0 && t < RING0)) && frac(t * 7 + 0.3) < 0.4 ? 1 : 0, 1, 1];
-    for (var k = 0; k < 8; k++) {
-      var c = [255, 60, 40], s = st[k] ? 1 : 0.14;
-      R.dot(px, W, MODEM_LEDS[k][0], MODEM_LEDS[k][1], c, s); R.dot(px, W, MODEM_LEDS[k][0] + 1, MODEM_LEDS[k][1], c, s);
-    }
-  }
 
-  function stars(t) {
+  /* ---------- per frame: stars, a shooting star, sheet lightning, the curtain in the draught, modem and telephone lamps ---------- */
+  var METEOR = 22.6, GUST = [32.4, 40.6], HEAT = [[27.6, 0.7], [27.86, 1], [28.5, 0.4], [44.1, 0.45], [44.3, 0.6]];
+  function modemLeds(t) {
+    var offHook = t >= 0.4 && t < VER1, talk = t >= HS0 && t < VER1, n = 0;
+    var s = [0, 0, talk && t > HS1 ? 1 : 0, offHook ? 1 : 0, talk && frac(t * 9) < 0.45 ? 1 : 0, (talk || (t >= DIG0 && t < RING0)) && frac(t * 7 + 0.3) < 0.4 ? 1 : 0, 1, 1];
+    for (var k = 0; k < 8; k++) { R.lamp(px, W, LEDS[k], [255, 60, 40], s[k] ? 1 : 0.14); n += s[k]; }
+    return n;
+  }
+  var STARS = [];
+  (function () { for (var k = 0; k < 74; k++) { var x = 6 + Math.floor(hash(k * 4.1) * 98), y = Math.floor(hash(k * 2.9) * 62); STARS.push([x, y, hash(k * 7.7)]); } })();
+  function heat(t) { var v = 0; HEAT.forEach(function (h) { var d = t - h[0]; if (d >= 0 && d < 0.9) v = Math.max(v, h[1] * Math.exp(-d * 6)); }); return v; }
+  function gust(t) { return R.fade(t, GUST[0], GUST[1], 2.2, 3.4) * (0.8 + 0.2 * Math.sin(t * 2.6)); }
+  function outside(t, f) {
+    st.outdoors(px, function (x, y, o) {
+      var k = clamp01(y / 84), r = 9 + 22 * k * k, g = 12 + 28 * k * k, b = 34 + 44 * k, h, dx, dy;
+      /* the Milky Way, thin; summer clouds low down that only the lightning shows */
+      h = 1 - Math.abs(y - 58 + x * 0.52) / 13; if (h > 0) { h *= 0.6 + 0.4 * hash(Math.floor(x / 2) * 3.3 + Math.floor(y / 2) * 7.1); r += 12 * h; g += 13 * h; b += 20 * h; }
+      if (f > 0.01) { dx = (x - 24) / 40; dy = (y - 70) / 22; h = Math.exp(-dx * dx - dy * dy) * f * (0.6 + 0.4 * Math.sin(x * 0.21 + Math.sin(y * 0.3) * 2)); r += 170 * h; g += 160 * h; b += 210 * h; }
+      dx = (x - 78) / 6.4; dy = (y - 17) / 6.4; h = dx * dx + dy * dy;
+      if (h < 1 && (dx + 0.5) * (dx + 0.5) + dy * dy * 1.02 > 0.72) { r = 244; g = 242; b = 224; }
+      else if (h < 12) { h = (1 - h / 12); h *= h; r += 26 * h; g += 30 * h; b += 44 * h; }
+      var tree = 71 + Math.sin(x * 0.23) * 3 + Math.sin(x * 0.09 + 1) * 5 + (hash(Math.floor(x) * 1.7) - 0.5) * 2.4 - (x < 26 ? (26 - x) * 0.34 : 0);
+      if (y > tree) { h = clamp01((y - tree) / 14); r = 8 + 5 * h + f * 8; g = 13 + 4 * h + f * 9; b = 15 + 3 * h + f * 12; if (y > tree + 6 && ((x > 88 && x < 91 && y > 80 && y < 83) || (x === 94 && y === 81))) { r = 250; g = 196; b = 96; } }
+      o[0] = r; o[1] = g; o[2] = b;
+    });
     for (var i = 0; i < STARS.length; i++) {
-      var s = STARS[i], tw = 0.4 + 0.6 * (0.5 + 0.5 * Math.sin(t * TAU * (2 + Math.floor(s[2] * 5)) / 48 + s[2] * 20));
-      var o = (s[1] * W + s[0]) * 4;
-      px[o] += 160 * tw; px[o + 1] += 166 * tw; px[o + 2] += 190 * tw;
+      var s = STARS[i], j = s[1] * W + s[0], a = st.outA[j], tw = (0.3 + s[2] * 0.7) * (0.55 + 0.45 * Math.sin(t * TAU * (4 + Math.floor(s[2] * 14)) / 48 + s[2] * 20));
+      if (a < 0.9 || (Math.abs(s[0] - 78) < 9 && Math.abs(s[1] - 17) < 9)) continue;
+      px[j * 4] += 190 * tw; px[j * 4 + 1] += 196 * tw; px[j * 4 + 2] += 215 * tw;
+    }
+    var m = t - METEOR;
+    if (m > 0 && m < 0.95) for (i = 0; i < 34; i++) {
+      var u = m / 0.7 - i / 90; if (u < 0 || u > 1) continue;
+      var x = Math.round(98 - u * 84), y = Math.round(8 + u * 34), q = y * W + x, v = (1 - i / 34) * (1 - Math.max(0, m - 0.6) / 0.35);
+      if (x >= 0 && y >= 0 && st.outA[q] > 0.6) { px[q * 4] += 240 * v; px[q * 4 + 1] += 244 * v; px[q * 4 + 2] += 255 * v; }
     }
   }
-  function curtain(t) {
-    for (var y = 10; y < 96; y++) {
-      var sway = Math.sin(t * TAU * 3 / 48 + y * 0.06) * 2.5 * (y - 10) / 86 + Math.sin(t * TAU * 7 / 48 + y * 0.15) * 0.8;
-      var x0 = Math.round(62 + sway);
-      for (var x = x0; x < 80; x++) {
-        var fold = 0.5 + 0.5 * Math.sin((x - x0) * 0.9 + y * 0.04);
-        var c = mix([34, 34, 58], [70, 74, 110], fold), o = (y * W + x) * 4;
-        px[o] = c[0]; px[o + 1] = c[1]; px[o + 2] = c[2];
+  /* one thin curtain, drawn to the right; the draught swells it into the room */
+  var ROD = [Math.round(st.px(WIN[2] + 12, ZW - 12)), Math.round(st.py(WIN[1] - 3, ZW - 12))];
+  function curtain(t, g, sky, f) {
+    for (var y = Math.max(0, ROD[1]); y < 90; y++) {
+      var k = (y + 14) / 104, sw = (Math.sin(t * TAU * 3 / 48 + k * 3) * 2.4 + Math.sin(t * TAU * 8 / 48 + k * 5) * 1.1) * k, belly = Math.sin(clamp01(k * 1.05) * Math.PI * 0.62);
+      var x0 = ROD[0] - 17 + sw - g * (6 + 38 * belly * k + Math.sin(k * 9 - t * 5) * 3 * k), x1 = ROD[0] + 2 - g * 5 * k + sw * 0.3, w = x1 - x0;
+      if (y > 86 - g * 9 * (0.6 + 0.4 * Math.sin(t * 3))) break;
+      for (var x = Math.max(0, Math.round(x0)); x < x1; x++) {
+        var i = y * W + x;
+        if (st.dep[i] < 60 || x >= CRT.body[0]) continue;
+        var u = (x - x0) / w, fold = 0.5 + 0.5 * Math.sin(u * (13 + g * 6) + k * 1.5 + Math.sin(t * TAU * 5 / 48 + k * 3) * 0.6), a = st.outA[i] > 0.5 ? 0.62 + 0.2 * fold : 0.86, l = (0.34 + 0.5 * fold) * (1 + f * 1.6) * sky, o = i * 4;
+        px[o] += (118 * l - px[o]) * a; px[o + 1] += (124 * l - px[o + 1]) * a; px[o + 2] += (178 * l - px[o + 2]) * a;
       }
     }
   }
-
-  var AMB = [1, 1, 1, 0.32, 1, 1, 0.32, 1], KM = [0, 0.26, 0.9, 0.85, 0.05, 0.25, 0.55, 0];
+  /* the right-hand leaf of the exercise book lifts in the gust */
+  function leaf(t, g) {
+    if (g < 0.05) return;
+    var an = g * 0.85 + 0.12 * g * Math.sin(t * 9), c = Math.cos(an), s = Math.sin(an);
+    for (var i = 0; i <= 44; i++) for (var j = 0; j <= 40; j++) {
+      var u = i / 44 * 38, z = -104 + j / 40 * 48, b = 1 + 0.5 * Math.sin(u / 38 * Math.PI) * g, x = 62 + u * c, y = DESK - 2.2 - u * s * b, dx = x - 62, dz = z + 80, ca = Math.cos(0.1), sa = Math.sin(0.1);
+      var X = 62 + dx * ca + dz * sa, Z = -80 - dx * sa + dz * ca, a = Math.round(st.px(X, Z)), e = Math.round(st.py(y, Z)), q = (e * W + a) * 4;
+      if (a < 0 || a >= W || e < 0 || e >= H) continue;
+      var l = 0.34 + 0.3 * g + (j % 4 === 0 ? -0.1 : 0) + (i > 42 ? 0.2 : 0);
+      px[q] = 158 * l + 12; px[q + 1] = 164 * l + 12; px[q + 2] = 196 * l + 16;
+    }
+  }
+  var GLASS = R.mirror(SCR.w, SCR.h, function (u, v, c) {
+    /* the slope of the roof behind, and the open window in the corner of the glass */
+    var k = v < -0.25 + Math.abs(u) * 0.9 ? 7 : 3; c[0] = k; c[1] = k; c[2] = k * 1.7;
+    if (u < -0.6 && u > -0.92 && v > -0.6 && v < 0.12) { c[0] += 10; c[1] += 13; c[2] += 30; }
+  });
 
   var AUD = null, lastT = -1;
   function render(fr) {
-    var t = (fr % FRAMES) / FPS;
+    var t = (fr % FRAMES) / FPS, g = gust(t), f = heat(t), off = t >= 0.4 && t < VER1;
     screen(t);
-    var avg = R.blit(px, W, scr, SCR, 1, -1);
-    R.light(px, room, SCR, avg, { amb: AMB, k: KM });
-    stars(t);
-    curtain(t);
+    var q = R.blit(px, W, scr, SCR, 1, -1, GLASS, 1 + f * 3);
+    st.begin();
+    st.addScreen(q, 2.6);
+    st.add("sky", 0.34 + f * 2.2, 0.42 + f * 2.2, 0.86 + f * 3.2);
+    st.addMod("moon", function (x, y, z) { var s = ZW - z, wx = x - 0.12 * s; return 1 - smooth((wx - (78 - g * 62)) / 6) * 0.78; }, 0.40, 0.46, 0.72);
+    if (off) st.add("phone", 0.62, 0.05, 0.04);
+    st.add("leds", 0.10 + (off ? 0.08 : 0), 0.008, 0.005);
+    st.end(px);
+    outside(t, f);
+    curtain(t, g, 1, f);
+    leaf(t, g);
     modemLeds(t);
-    var pw = [90, 255, 90];
-    R.dot(px, W, SCR.led[0], SCR.led[1], pw, 1); R.dot(px, W, SCR.led[0] + 1, SCR.led[1], pw, 1);
-    A.grade(px, W, H, { exposure: 0.98, saturation: 0.95, shadows: [4, 4, 14, 0.3], focus: [0.53, 0.44, 0.46, 0.64, 0.12, 4] });
+    R.lamp(px, W, PHONE, [255, 70, 44], off ? 1 : 0.16); R.lamp(px, W, [PHONE[0], PHONE[1] + 1], [255, 70, 44], off ? 0.8 : 0.12);
+    R.lamp(px, W, CRT.led, [90, 255, 90], 1); R.lamp(px, W, KEYS.lights[0], [90, 255, 90], 1);
     A.bloom(px, W, H, BLOOM);
     A.print(px, W, H, LUT, fr, PRINT);
     fctx.putImageData(frame, 0, 0);
@@ -458,16 +512,19 @@ excerpt: "An attic room on a summer night, drawn pixel by pixel in the browser: 
     if (lastT < 0 || dt <= 0 || dt > 0.3) return;
     var now = AUD.ctx.currentTime + 0.03;
     for (var i = 0; i < EVENTS.length; i++) { var e = EVENTS[i]; if (e[0] > lastT && e[0] <= t) play(e, now + (e[0] - lastT)); }
+    /* the draught, a page lifting, thunder too far off to matter */
+    if (lastT < GUST[0] && t >= GUST[0]) { AUD.pass(now, GUST[1] - GUST[0], 0.1, 700); for (i = 0; i < 9; i++) AUD.burst(now + 1.4 + i * 0.23 + Math.random() * 0.1, 3800, 1.2, 0.012, 0.07); }
+    if (lastT < 33.4 && t >= 33.4) AUD.pass(now, 5, 0.09, 90);
     AUD.whine.gain.setTargetAtTime(0.003, AUD.ctx.currentTime, 0.05);
   }
 
   A.mount({
     prefix: "dia", app: "dialling-app",
     W: W, H: H, fps: FPS, frames: FRAMES,
-    frame0: 0,
+    frame0: 1080,
     film: film, frameColor: "#05040a", gain: 1.1,
     render: render,
     startAudio: function () { AUD = R.audio({ fan: 0.07, hum: 0.008, humHz: 100, wind: 0.025 }); return AUD; }
   });
-})();
+});
 </script>
