@@ -117,7 +117,7 @@ SEO = {
     '/game/minesweeper/': 'Minesweeper Online · Classic with a Safe First Click',
     '/game/sudoku/': 'Sudoku Online · 4 Levels, Notes and Hints',
     '/game/connections/': 'Connections · Daily Word Grouping Puzzle and Free Play',
-    '/game/memory/': 'Memory Game · Match the Emoji Pairs Online',
+    '/game/memory/': 'Memory Game · Match the Picture Pairs Online',
     '/game/bulls-and-cows/': 'Bulls & Cows · Crack the 4-Digit Code',
     '/game/flag-quiz/': 'Flag Quiz · Guess the Flags of 197 Countries',
     '/game/math-master/': 'Math Master · 2-Minute Mental Math Game',

@@ -28,7 +28,7 @@ No download, no sign-up. The word games use Turkish words.
 <a class="app-card" href="/game/fast-reflex/"><span class="app-head"><span class="app-ico" aria-hidden="true">⚡</span>Fast Reflex</span><span class="app-desc">Tap the right animals fast, avoid the traps.</span></a>
 <a class="app-card" href="/game/red-light-green-light/"><span class="app-head"><span class="app-ico" aria-hidden="true">🚦</span>Red Light, Green Light</span><span class="app-desc">Walk on green, freeze on red.</span></a>
 <a class="app-card" href="/game/pong/"><span class="app-head"><span class="app-ico" aria-hidden="true">🏓</span>Pong</span><span class="app-desc">Classic Pong against the computer.</span></a>
-<a class="app-card" href="/game/floppy-bird/"><span class="app-head"><span class="app-ico" aria-hidden="true">🐦</span>Floppy Bird</span><span class="app-desc">Tap to flap through the pipes.</span></a>
+<a class="app-card" href="/game/floppy-bird/"><span class="app-head"><span class="app-ico" aria-hidden="true">🐦</span>Floppy Bird</span><span class="app-desc">Fly through the clay pipes from day into night.</span></a>
 </div>
 <h2 class="games-group" id="g-puzzle"><span aria-hidden="true">🧠</span> Puzzle &amp; logic <span class="collection-year__count">8</span></h2>
 <div class="games-grid" style="--tint:#2f8a6b;--tint-bg:#2f8a6b26;--tint-bg-dark:#2f8a6b3d;--tint-line:#2f8a6b4d">
@@ -36,7 +36,7 @@ No download, no sign-up. The word games use Turkish words.
 <a class="app-card" href="/game/sudoku/"><span class="app-head"><span class="app-ico" aria-hidden="true">🔢</span>Sudoku</span><span class="app-desc">Four levels, with notes, hints and undo.</span></a>
 <a class="app-card" href="/game/connections/"><span class="app-head"><span class="app-ico" aria-hidden="true">🧩</span>Connections</span><span class="app-desc">Sort 16 words into four hidden groups.</span></a>
 <a class="app-card" href="/game/strands/"><span class="app-head"><span class="app-ico" aria-hidden="true">🧶</span>Strands</span><span class="app-desc">Find five hidden words on one theme.</span></a>
-<a class="app-card" href="/game/memory/"><span class="app-head"><span class="app-ico" aria-hidden="true">🃏</span>Memory Game</span><span class="app-desc">Flip cards and find the emoji pairs.</span></a>
+<a class="app-card" href="/game/memory/"><span class="app-head"><span class="app-ico" aria-hidden="true">🃏</span>Memory Game</span><span class="app-desc">Turn the cards and find the pairs, on three board sizes.</span></a>
 <a class="app-card" href="/game/bulls-and-cows/"><span class="app-head"><span class="app-ico" aria-hidden="true">🐂</span>Bulls &amp; Cows</span><span class="app-desc">Crack a four-digit code from bulls and cows.</span></a>
 <a class="app-card" href="/game/sliding-puzzle/"><span class="app-head"><span class="app-ico" aria-hidden="true">🔀</span>Sliding Puzzle</span><span class="app-desc">Slide the numbered tiles into order.</span></a>
 <a class="app-card" href="/game/battleship/"><span class="app-head"><span class="app-ico" aria-hidden="true">⚓</span>Battleship</span><span class="app-desc">Sink the computer&#x27;s fleet before it sinks yours.</span></a>
@@ -57,7 +57,7 @@ No download, no sign-up. The word games use Turkish words.
 <a class="app-card" href="/game/millionaire/"><span class="app-head"><span class="app-ico" aria-hidden="true">💰</span>Millionaire</span><span class="app-desc">Ten questions, three lifelines, one top prize.</span></a>
 <a class="app-card" href="/game/capital-city-quiz/"><span class="app-head"><span class="app-ico" aria-hidden="true">🌍</span>Capital City Quiz</span><span class="app-desc">Match countries with their capitals.</span></a>
 <a class="app-card" href="/game/movie-quiz/"><span class="app-head"><span class="app-ico" aria-hidden="true">🎬</span>Movie Quiz</span><span class="app-desc">Guess the year, director or star of top films.</span></a>
-<a class="app-card" href="/game/pixar-color-millionaire/"><span class="app-head"><span class="app-ico" aria-hidden="true">🎨</span>Pixar Color Millionaire</span><span class="app-desc">Name Pixar films from their colours.</span></a>
+<a class="app-card" href="/game/pixar-color-millionaire/"><span class="app-head"><span class="app-ico" aria-hidden="true">🎨</span>Pixar Color Millionaire</span><span class="app-desc">Name the Pixar film from the colours on the screen.</span></a>
 <a class="app-card" href="/game/emoji-quiz/"><span class="app-head"><span class="app-ico" aria-hidden="true">🎭</span>Emoji Quiz</span><span class="app-desc">Guess films, countries and sayings from emoji.</span></a>
 <a class="app-card" href="/game/turkiye-geography-quiz/"><span class="app-head"><span class="app-ico" aria-hidden="true">🗺️</span>Türkiye Geography Quiz</span><span class="app-desc">Türkiye&#x27;s provinces, mountains, rivers and history.</span></a>
 </div>

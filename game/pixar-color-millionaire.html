@@ -5,260 +5,333 @@ title: "Pixar Color Millionaire"
 permalink: /game/pixar-color-millionaire/
 redirect_from:
   - /game/en/pixar-color-millionaire/
-excerpt: "Name Pixar films from their colour palettes: each frame's colours are a clue. A timed quiz with lifelines, rising prizes and a best score."
+excerpt: "Name 15 Pixar films from their colours alone, shown on a cinema screen. 20 seconds a question, three lifelines, two safe steps and a saved record."
 lang: en
 ui_lang: en
 seo_title: "Pixar Color Millionaire · Guess Pixar Films from Their Colors"
 og_image: https://sercankulcu.github.io/images/games/pixar-color-millionaire.jpg
 game_genre: "Quiz"
 content_width: 1180
-last_modified_at: 2026-12-22
+last_modified_at: 2026-12-25
 hreflang: {en: "/game/pixar-color-millionaire/", tr: "/game/tr/pixar-renk-milyoneri/"}
 ---
 
 <style>
-.pixar-millionaire,
-.pixar-millionaire *,
-.pixar-millionaire *::before,
-.pixar-millionaire *::after { box-sizing:border-box; }
+.pixar-millionaire, .pixar-millionaire *, .pixar-millionaire *::before, .pixar-millionaire *::after { box-sizing: border-box; }
+.pixar-millionaire { width: min(1180px, 100%); margin: .3rem auto 1.2rem; color: var(--global-text-color); }
+:where(.pixar-millionaire) button { font: inherit; }
+/* The site fades every span; letters inside an answer would change colour later than the answer itself. */
+:where(.pixar-millionaire) :is(span, p, b, strong) { transition: none; }
+.pixar-millionaire [hidden] { display: none !important; }
 
-.pixar-millionaire{
-  --pm-gold:#ffcc45;
-  --pm-correct:#107a4d;
-  --pm-wrong:#c62a4e;
-  /* Gold and the theme link colour are too light as small text on white. */
-  --pm-accent-text:color-mix(in srgb,var(--global-link-color) 62%,#000);
-  --pm-letter:#8a6200;
-  width:min(1180px,calc(100% - 24px));
-  margin:.5rem auto 1.5rem;
-  color:var(--global-text-color);
-  font-family:Arial,Helvetica,sans-serif;
+.pm-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+.pm-title { margin: 0; color: var(--global-text-color); font-size: clamp(1.3rem, 4.5vw, 1.6rem); line-height: 1.15; letter-spacing: -.02em; }
+.pm-tools { display: flex; gap: 8px; }
+.pixar-millionaire .pm-help { display: grid; place-items: center; flex: 0 0 44px; width: 44px; height: 44px; padding: 0; border: 1px solid var(--game-line, #858d93); border-radius: 50%; background: transparent; color: var(--global-text-color); font-size: 1.05rem; font-weight: 700; cursor: pointer; }
+.pm-help svg { width: 20px; height: 20px; fill: currentColor; }
+@media (hover: hover) { .pixar-millionaire .pm-help:hover { background: rgba(127, 127, 127, .18); } }
+:is(.pm-head, .pm-dialog) button:focus-visible { outline: 3px solid var(--global-link-color); outline-offset: 2px; }
+
+/* ---------- the auditorium: house lights half up in the light theme, down in the dark one ---------- */
+.pm-scene {
+  --room-a: #6a2a33; --room-b: #2b1016; --board: #1b0a0e;
+  --screen: #fdf6e4; --ink: #2a1a16; --red: #9b1f29; --gold: #f0bd55; --paper: #f8e9c9;
+  --strip-h: clamp(110px, calc(100vh - 600px), 250px);
+  --drape: .11;
+  position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1fr) 208px; gap: 0 18px;
+  overflow: hidden; padding: 14px 16px 16px; border-radius: 20px; color: #fff;
+  background: radial-gradient(75% 85% at 40% 22%, var(--room-a), var(--room-b) 78%);
+}
+:root[data-theme="dark"] .pm-scene { --room-a: #43181f; --room-b: #180a0d; --board: #100609; --screen: #f6ecd4; --paper: #f1dfb9; }
+.pm-main { display: flex; flex-direction: column; min-width: 0; }
+
+.pm-theatre { position: relative; display: flex; flex: 1; isolation: isolate; overflow: hidden; border-radius: 12px; background: var(--screen); box-shadow: 0 0 0 5px var(--board), 0 0 46px rgba(255, 232, 180, .3); }
+/* light from the screen falling into the room, in the colours of the question */
+.pm-spill { position: absolute; z-index: -1; inset: 0; background: radial-gradient(72% 78% at 42% 42%, color-mix(in srgb, var(--room-b) 45%, transparent), var(--room-b) 92%), var(--pal, none); }
+.is-start .pm-spill { opacity: 0; }
+
+.pm-valance { position: absolute; z-index: 4; top: 0; right: 0; left: 0; height: 30px; }
+.pm-valance::before, .pm-valance::after { content: ""; position: absolute; inset: 0; background: var(--gold); -webkit-mask: radial-gradient(33px 100% at 50% 0, #000 98%, transparent) 50% 0 / 60px 100% repeat-x; mask: radial-gradient(33px 100% at 50% 0, #000 98%, transparent) 50% 0 / 60px 100% repeat-x; }
+.pm-valance::after { bottom: 4px; background: repeating-linear-gradient(90deg, #5e0f16 0, #a3222b 7px, #c5353c 11px, #8d1a22 16px, #5e0f16 20px) 50% 0; }
+
+/* each half shrinks to a narrow drape at its own side when the game starts */
+.pm-curtain { position: absolute; z-index: 3; top: 0; bottom: 0; width: calc(50% + 6px);
+  background: linear-gradient(rgba(30, 0, 4, .35), transparent 22%, transparent 70%, rgba(30, 0, 4, .4)),
+    repeating-linear-gradient(90deg, #5e0f16 0, #8d1a22 9%, #bd3038 14%, #a3222b 17%, #6d131b 22%, #5e0f16 25%);
+  transform: scaleX(var(--drape)); box-shadow: 0 0 14px rgba(40, 5, 8, .5); }
+.pm-curtain { left: -2px; transform-origin: 0 50%; }
+.pm-curtain.is-right { right: -2px; left: auto; transform-origin: 100% 50%; }
+.is-start .pm-curtain { transform: none; }
+
+/* ---------- the screen ---------- */
+.pm-screen { display: flex; flex: 1; flex-direction: column; min-width: 0; padding: 34px 0 22px; color: var(--ink); background: linear-gradient(rgba(60, 10, 14, .3) 24px, transparent 46px), radial-gradient(70% 90% at 50% 42%, #fffdf6, transparent 78%); }
+.pm-top { display: grid; grid-template-columns: 92px minmax(0, 1fr) 92px; align-items: center; gap: 12px; height: 92px; margin: 0 74px 8px; }
+.pm-no { line-height: 1.2; }
+.pm-no small { display: block; color: #6a5348; font-size: .86rem; }
+.pm-no b { font-size: 1.5rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pm-caption { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; height: 100%; text-align: center; line-height: 1.25; }
+.pm-caption:focus { outline: 0; }
+.pm-caption p { margin: 0; font-size: 1.32rem; font-weight: 700; }
+.pm-caption .pm-verdict { font-size: 1rem; font-weight: 700; }
+.pm-caption .pm-film { font-size: 1.75rem; line-height: 1.15; }
+.pm-caption .is-good { color: #14663a; }
+.pm-caption .is-bad { color: #a51d28; }
+
+.pm-votes { display: flex; justify-content: center; gap: 20px; height: 100%; padding-top: 2px; }
+.pm-votes div { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; width: 44px; font-size: .9rem; font-weight: 700; line-height: 1.25; font-variant-numeric: tabular-nums; }
+.pm-votes i { flex: none; width: 40px; min-height: 2px; border-radius: 4px 4px 0 0; background: var(--red); transform-origin: 50% 100%; }
+
+/* countdown from an old film leader */
+.pm-timer { position: relative; justify-self: end; width: 86px; height: 86px; }
+.pm-timer svg { display: block; width: 100%; height: 100%; }
+.pm-timer .pm-ring { fill: none; stroke: var(--ink); stroke-width: 7; stroke-dasharray: 251.33; transform: rotate(-90deg); transform-origin: 50% 50%; }
+.pm-timer b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 2rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.pm-timer.is-late .pm-ring { stroke: #b81f2b; stroke-width: 12; }
+.pm-timer.is-late b { color: #a51d28; }
+
+.pm-strip { position: relative; display: flex; flex: 1; gap: 10px; min-height: var(--strip-h); padding: 20px 66px; background: #140d0c; }
+.pm-strip::before, .pm-strip::after { content: ""; position: absolute; right: 0; left: 0; height: 10px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='10'%3E%3Crect x='6' width='14' height='10' rx='3' fill='%23f3e7cb'/%3E%3C/svg%3E") 50% 0 repeat-x; }
+.pm-strip::before { top: 5px; }
+.pm-strip::after { bottom: 5px; }
+.pm-frame { flex: 1; min-width: 0; border-radius: 5px; background: #2a201d; box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .3); }
+
+/* the people in the front rows */
+.pm-heads { position: relative; z-index: 1; height: 44px; margin: -22px 0 8px; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='330' height='44'%3E%3Cg fill='%23130508'%3E%3Cpath d='M14 44q0-15 19-15t19 15z'/%3E%3Ccircle cx='33' cy='18' r='11'/%3E%3Cpath d='M69 44q0-15 19-15t19 15z'/%3E%3Cpath d='M75 34q-3-30 13-30t13 30z'/%3E%3Cpath d='M127.8 44q0-15 15.2-15t15.2 15z'/%3E%3Ccircle cx='143' cy='22' r='9'/%3E%3Cpath d='M179 44q0-15 19-15t19 15z'/%3E%3Ccircle cx='198' cy='18' r='11'/%3E%3Ccircle cx='198' cy='6' r='5'/%3E%3Cpath d='M289 44q0-15 19-15t19 15z'/%3E%3Ccircle cx='308' cy='21' r='9.5'/%3E%3C/g%3E%3Cg fill='%237c1b25'%3E%3Crect x='8' y='32' width='50' height='20' rx='9'/%3E%3Crect x='63' y='32' width='50' height='20' rx='9'/%3E%3Crect x='118' y='32' width='50' height='20' rx='9'/%3E%3Crect x='173' y='32' width='50' height='20' rx='9'/%3E%3Crect x='228' y='32' width='50' height='20' rx='9'/%3E%3Crect x='283' y='32' width='50' height='20' rx='9'/%3E%3C/g%3E%3Cg fill='%234f0e16'%3E%3Crect x='8' y='35' width='50' height='20' rx='8'/%3E%3Crect x='63' y='35' width='50' height='20' rx='8'/%3E%3Crect x='118' y='35' width='50' height='20' rx='8'/%3E%3Crect x='173' y='35' width='50' height='20' rx='8'/%3E%3Crect x='228' y='35' width='50' height='20' rx='8'/%3E%3Crect x='283' y='35' width='50' height='20' rx='8'/%3E%3C/g%3E%3C/svg%3E") 50% 0 / auto 100% repeat-x; }
+
+/* ---------- answers: cinema tickets ---------- */
+.pm-answers { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; }
+.pm-answer { --hole: 8px; --stub: 56px; display: flex; align-items: center; min-width: 0; min-height: 58px; padding: 0 16px 0 0; border: 0; border-radius: 8px; background: var(--paper); color: var(--ink); font-size: 1.08rem; font-weight: 700; line-height: 1.2; text-align: left; cursor: pointer;
+  -webkit-mask: radial-gradient(circle var(--hole) at var(--stub) 0, transparent 96%, #000), radial-gradient(circle var(--hole) at var(--stub) 100%, transparent 96%, #000); -webkit-mask-composite: source-in;
+  mask: radial-gradient(circle var(--hole) at var(--stub) 0, transparent 96%, #000), radial-gradient(circle var(--hole) at var(--stub) 100%, transparent 96%, #000); mask-composite: intersect; }
+.pm-letter { flex: 0 0 var(--stub); align-self: stretch; display: grid; place-items: center; margin-right: 15px; border-right: 2px dashed currentColor; background: rgba(155, 31, 41, .13); color: var(--red); font-size: 1.25rem; }
+.pm-answer-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+@media (hover: hover) { .pm-answer:hover:not(:disabled, .is-picked, .is-right, .is-wrong) { background: #fffaf0; } .is-asking .pm-answer:hover:not(:disabled) .pm-letter { background: rgba(155, 31, 41, .26); } }
+/* the ticket's edge is cut by a mask, so the focus ring lies inside it */
+.pm-answer:focus-visible { outline: 4px solid #0b5cab; outline-offset: -5px; }
+.pm-answer:is(.is-picked, .is-right, .is-wrong) .pm-letter { background: rgba(0, 0, 0, .14); color: inherit; }
+.pm-answer.is-picked { background: var(--gold); }
+.pm-answer.is-right { background: #17713f; color: #fff; }
+.pm-answer.is-wrong { background: #b32430; color: #fff; }
+.pm-answer:is(.is-right, .is-wrong):focus-visible { outline-color: #fff; }
+/* Right and wrong must not rest on colour alone. */
+.pm-answer.is-right::after { content: "\2713"; margin-left: 8px; font-size: 1.5rem; }
+.pm-answer.is-wrong::after { content: "\2717"; margin-left: 8px; font-size: 1.5rem; }
+.pm-answer:disabled { cursor: default; }
+.pm-answer.is-out { opacity: .2; }
+.is-answered .pm-answer { cursor: default; }
+.is-answered .pm-answer:not(.is-picked, .is-right, .is-wrong) { opacity: .55; }
+.is-answered .pm-answer.is-out { opacity: .2; }
+
+.pm-lifelines, .pm-over { display: flex; justify-content: center; gap: 12px; margin-top: 12px; }
+.pm-scene .pm-life { position: relative; display: flex; align-items: center; justify-content: center; gap: 9px; min-width: 150px; min-height: 46px; padding: 4px 18px; border: 2px solid #d9a9a0; border-radius: 999px; background: rgba(20, 6, 9, .62); color: #fff; font-size: .98rem; font-weight: 700; line-height: 1.1; cursor: pointer; }
+.pm-life svg { flex: none; width: 22px; height: 22px; fill: var(--gold); }
+.pm-life small { display: none; font-size: .76rem; font-weight: 400; }
+@media (hover: hover) { .pm-scene .pm-life:hover:not(.is-used) { background: #6d1f28; } }
+.pm-scene :is(.pm-life, .pm-over button):focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.pm-scene .pm-life.is-used { border: 2px dashed #a07e79; background: transparent; color: #dcc4bf; cursor: default; }
+.pm-life.is-used svg { display: none; }
+.pm-life.is-used span > b { font-weight: 400; text-decoration: line-through; text-decoration-thickness: 2px; }
+.pm-life.is-used small { display: block; }
+.pm-life b { display: block; font-weight: inherit; }
+.is-start :is(.pm-lifelines, .pm-answers) { opacity: .5; }
+
+.pm-primary { min-height: 48px; padding: 8px 26px; border: 0; border-radius: 999px; background: var(--red); color: #fff; font-weight: 700; cursor: pointer; }
+.pm-over .pm-primary { background: var(--gold); color: var(--ink); }
+@media (hover: hover) { .pm-primary:hover { filter: brightness(1.12); } }
+
+/* ---------- the start card hangs in front of the closed curtain ---------- */
+.pm-start { position: absolute; z-index: 5; inset: 34px 10px 8px; display: grid; place-items: center; }
+.pm-start > div { width: min(470px, 100%); padding: 20px 26px 22px; border-radius: 12px; background: var(--paper); color: var(--ink); text-align: center; line-height: 1.4; box-shadow: 0 0 0 3px var(--gold), 0 0 0 7px #4d0b12, 0 14px 30px rgba(20, 0, 3, .6); }
+.pm-start h2 { margin: 0 0 6px; padding: 0; border: 0; color: var(--ink); font-size: 1.6rem; line-height: 1.15; }
+.pm-start p { margin: 0 0 12px; color: var(--ink); font-size: 1rem; }
+.pm-start p.pm-record { font-size: .92rem; }
+.pm-start button:focus-visible { outline: 3px solid #0b5cab; outline-offset: 3px; }
+
+/* ---------- prize board: first step at the bottom ---------- */
+.pm-ladder { display: flex; flex-direction: column; min-width: 0; padding: 10px 8px 8px; border-radius: 12px; background: var(--board); }
+.pm-ladder h2 { margin: 0 0 6px; padding: 0; border: 0; color: #f0d8b4; font-size: .95rem; font-weight: 700; text-align: center; }
+.pm-ladder ol { display: flex; flex: 1; flex-direction: column-reverse; justify-content: space-between; margin: 0; padding: 0; list-style: none; }
+.pm-ladder li { display: grid; grid-template-columns: 16px 22px 1fr; align-items: center; gap: 8px; margin: 0; padding: 3px 10px; border-radius: 6px; color: #d8c3bd; font-size: .98rem; line-height: 1.5; font-variant-numeric: tabular-nums; }
+.pm-ladder li > :not(i) { text-align: right; }
+.pm-ladder li b { font-weight: 400; }
+.pm-ladder li.is-safe, .pm-ladder li.is-safe b { color: #fff; font-weight: 700; }
+.pm-ladder li.is-now { background: var(--screen); color: var(--ink); box-shadow: 0 0 16px rgba(255, 232, 180, .4); }
+.pm-ladder li.is-now b { color: inherit; font-weight: 700; }
+/* a bulb for each step, a star for the safe ones; lit once the step is passed */
+.pm-bulb { display: block; width: 12px; height: 12px; margin: auto; border: 2px solid #94716a; border-radius: 50%; }
+.is-safe > .pm-bulb { width: 16px; height: 16px; border: 0; border-radius: 0; background: #c9b3ad; clip-path: polygon(50% 0, 63% 34%, 100% 36%, 71% 59%, 81% 95%, 50% 74%, 19% 95%, 29% 59%, 0 36%, 37% 34%); }
+.is-passed > .pm-bulb { border-color: #ffd98a; background: #ffc94f; box-shadow: 0 0 8px 1px rgba(255, 201, 79, .75); }
+.is-now > .pm-bulb { border-color: var(--red); background: var(--red); }
+
+.pm-now { display: none; }
+.pm-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+@media (max-width: 860px) {
+  .pm-scene { --drape: .05; --strip-h: clamp(86px, calc(100vh - 640px), 200px); --strip-h: clamp(86px, calc(100svh - 640px), 200px); display: block; padding: 8px 10px 12px; border-radius: 16px; }
+  .pm-ladder { display: none; }
+  .pm-now { display: block; margin-bottom: 9px; }
+  .pm-now dl { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; margin: 0 4px; line-height: 1.2; }
+  .pm-now dt { margin: 0; color: #f0d8cf; font-size: .8rem; font-weight: 400; }
+  .pm-now dd { margin: 0; font-size: 1.16rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .pm-now div:nth-child(2) { text-align: center; }
+  .pm-now div:nth-child(3) { text-align: right; }
+  .pm-bulbs { display: flex; justify-content: space-between; align-items: center; height: 18px; margin: 2px 4px 0; }
+  .pm-bulbs span { display: grid; place-items: center; width: 16px; }
+  .pm-bulbs .pm-bulb { width: 9px; height: 9px; }
+  .pm-bulbs .is-safe > .pm-bulb { width: 15px; height: 15px; }
+  .pm-bulbs .is-now > .pm-bulb { background: #fff; border-color: #fff; box-shadow: 0 0 0 3px rgba(255, 255, 255, .3); }
+  .pm-no { display: none; }
+  .pm-screen { padding: 24px 0 15px; }
+  .pm-valance { height: 21px; }
+  .pm-top { grid-template-columns: minmax(0, 1fr) 66px; gap: 6px; height: 80px; margin: 0 22px 6px 24px; }
+  .pm-timer { width: 66px; height: 66px; }
+  .pm-timer b { font-size: 1.6rem; }
+  .pm-caption p { font-size: 1.12rem; }
+  .pm-caption .pm-verdict { font-size: .92rem; }
+  .pm-caption .pm-film { font-size: 1.3rem; }
+  .pm-votes { gap: 12px; }
+  .pm-strip { gap: 7px; padding: 18px 20px; }
+  .pm-heads { height: 30px; margin: -15px 0 6px; }
+  .pm-answers { gap: 7px 10px; }
+  .pm-lifelines, .pm-over { gap: 8px; margin-top: 10px; }
+  .pm-scene .pm-life { flex: 1; gap: 6px; min-width: 0; padding: 3px 8px; font-size: .93rem; }
+  .pm-start > div { padding: 12px 16px 14px; }
+  .pm-start h2 { font-size: 1.3rem; }
+  .pm-start p { margin-bottom: 9px; font-size: .95rem; }
+}
+@media (max-width: 560px) {
+  .pm-scene { --drape: .08; }
+  .is-start .pm-theatre { min-height: 300px; }
+  .pm-answers { grid-template-columns: 1fr; }
+  .pm-answer { min-height: 47px; font-size: 1.02rem; }
+}
+/* a phone with the browser's bars showing: the tickets stand two by two */
+@media (max-width: 560px) and (max-height: 760px) {
+  .pm-scene { --strip-h: clamp(80px, calc(100svh - 566px), 190px); }
+  .pm-answers { grid-template-columns: 1fr 1fr; gap: 7px; }
+  .pm-answer { --hole: 6px; --stub: 34px; min-height: 58px; padding-right: 8px; font-size: .95rem; }
+  .pm-letter { margin-right: 9px; font-size: 1.05rem; }
+  .pm-answer:is(.is-right, .is-wrong)::after { margin-left: 3px; font-size: 1.15rem; }
+}
+@media (max-width: 360px) {
+  .pm-life svg { display: none; }
+  .pm-start h2 { font-size: 1.15rem; }
+  .pm-start p.pm-record { font-size: .85rem; }
+}
+@media (max-width: 360px) and (max-height: 760px) {
+  .pm-answer { font-size: .86rem; }
+  .pm-letter { margin-right: 6px; }
+}
+@media (min-width: 861px) and (max-height: 770px) {
+  .pm-ladder li { padding-block: 0; }
+  .pm-answer { min-height: 52px; }
 }
 
-.pixar-millionaire button{font:inherit}
-:root[data-theme="dark"] .pixar-millionaire{--pm-accent-text:color-mix(in srgb,var(--global-link-color) 55%,#fff);--pm-letter:var(--pm-gold)}
-.pixar-millionaire button:focus-visible{outline:3px solid var(--pm-accent-text);outline-offset:2px}
-
-.pm-game{
-  display:grid;
-  grid-template-columns:minmax(0,1fr) 250px;
-  overflow:hidden;
-  border:1px solid var(--global-border-color);
-  border-radius:18px;
-  background:var(--global-bg-color);
-  box-shadow:0 12px 35px rgba(0,0,0,.07);
+@media (prefers-reduced-motion: no-preference) {
+  .pm-curtain { transition: transform .9s cubic-bezier(.5, 0, .2, 1); }
+  .pm-frame { animation: pm-light .34s ease-out calc(var(--i) * .15s + var(--wait, 0s)) backwards; }
+  .pm-votes i { animation: pm-grow .6s ease-out; }
+  .pm-caption > * { animation: pm-in .22s ease-out; }
+  .pm-heads.is-voting { animation: pm-nod .28s ease-in-out 3 alternate; }
+  .pm-dialog[open] { animation: pm-in .16s ease-out; }
 }
+@keyframes pm-light { from { filter: brightness(.08); } 55% { filter: brightness(1.18); } }
+@keyframes pm-grow { from { transform: scaleY(0); } }
+@keyframes pm-in { from { opacity: 0; transform: translateY(6px); } }
+@keyframes pm-nod { to { transform: translateY(-4px); } }
 
-.pm-main{padding:22px;display:flex;flex-direction:column;gap:18px}
-.pm-topbar{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}
-.pm-brand{display:flex;align-items:center;gap:12px}
-.pm-logo{width:58px;height:58px;border-radius:50%;border:3px solid var(--pm-gold);display:grid;place-items:center;font-size:27px}
-.pm-title{margin:0;color:var(--global-text-color);font-size:clamp(1.35rem,3vw,2rem)}
-.pm-tools{display:flex;gap:6px;align-items:center}
-.pm-start-actions{display:flex;justify-content:center;align-items:center;gap:10px}
-.pm-help{width:44px;height:44px;flex:0 0 44px;border:1px solid var(--global-border-color);border-radius:50%;
-  background:transparent;color:var(--global-text-color);font:inherit;font-weight:800;font-size:1.05rem;cursor:pointer}
-.pm-help:focus-visible,.pm-dialog-close:focus-visible{outline:3px solid var(--global-link-color);outline-offset:2px}
-.pm-dialog{width:min(560px,calc(100vw - 24px));max-height:min(80vh,720px);padding:0;border:1px solid var(--global-border-color);
-  border-radius:16px;background:var(--global-bg-color);color:var(--global-text-color);box-shadow:0 20px 60px rgba(0,0,0,.25);font-family:Arial,Helvetica,sans-serif;text-align:left}
-.pm-dialog::backdrop{background:rgba(0,0,0,.45)}
-.pm-dialog-head{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;gap:12px;
-  padding:14px 16px;border-bottom:1px solid var(--global-border-color);background:var(--global-bg-color)}
-.pm-dialog-head h2{margin:0;padding:0;border:0;font-size:1.1rem;color:var(--global-text-color)}
-.pm-dialog-close{width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:inherit;font-size:1.5rem;cursor:pointer}
-.pm-dialog-body{padding:14px 18px 18px;overflow:auto;line-height:1.55}
-.pm-dialog-body h3{margin:1em 0 .35em;font-size:.95rem;color:var(--global-text-color)}
-.pm-dialog-body ul,.pm-dialog-body ol{margin:.2em 0 .6em;padding-left:1.2em}
-@media (prefers-reduced-motion: no-preference){.pm-dialog[open]{animation:pm-pop .16s ease-out}
-  @keyframes pm-pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}}
-
-.pm-help.pm-lang{font-size:.8rem}
-.pm-life,.pm-primary{cursor:pointer}
-
-.pm-lifelines{display:flex;gap:8px;flex-wrap:wrap}
-.pm-life{min-width:74px;height:44px;border:1px solid var(--global-border-color);border-radius:22px;background:transparent;color:var(--global-text-color)}
-.pm-life:disabled{opacity:.3;cursor:not-allowed;text-decoration:line-through}
-.pm-joker{display:flex;align-items:center;padding:0 11px;border:1px solid var(--global-border-color);border-radius:18px;color:var(--pm-accent-text);font-weight:800;font-size:.78rem}
-
-.pm-stage{display:flex;flex-direction:column;gap:18px}
-.pm-palette{padding:26px 20px;border:1px solid var(--global-border-color);border-radius:22px;background:rgba(127,127,127,.035);text-align:center}
-.pm-qmeta{margin-bottom:12px;color:var(--pm-accent-text);font-size:.82rem;font-weight:700}
-.pm-prompt{margin-bottom:22px;color:var(--global-text-color);font-size:clamp(1.1rem,2.4vw,1.55rem);font-weight:800}
-.pm-colors{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
-.pm-swatch{width:clamp(64px,10vw,110px);aspect-ratio:1;border-radius:20px;border:3px solid rgba(255,255,255,.75);box-shadow:0 10px 25px rgba(0,0,0,.18)}
-.pm-timer-row{display:flex;justify-content:center;margin-top:16px}
-.pm-timer{width:66px;height:66px;border-radius:50%;display:grid;place-items:center;border:5px solid var(--pm-gold);font-size:1.4rem;font-weight:900;color:var(--global-text-color)}
-.pm-timer.danger{border-color:var(--pm-wrong);animation:pm-pulse .6s infinite alternate}
-@keyframes pm-pulse{to{transform:scale(1.08)}}
-
-.pm-answers{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.pm-answer{position:relative;min-height:62px;padding:12px 16px 12px 54px;border:2px solid var(--global-border-color);border-radius:14px;background:rgba(127,127,127,.035);color:var(--global-text-color);text-align:left;font-weight:750;cursor:pointer}
-.pm-answer:hover:not(:disabled){border-color:var(--global-link-color)}
-.pm-answer .letter{position:absolute;left:20px;top:50%;transform:translateY(-50%);color:var(--pm-letter)}
-.pm-answer.selected .letter,.pm-answer.correct .letter,.pm-answer.wrong .letter{color:inherit}
-.pm-answer.selected{background:var(--pm-gold);border-color:var(--pm-gold);color:#1b1200}
-.pm-answer.correct{background:var(--pm-correct);border-color:#73f1b7;color:#fff}
-.pm-answer.wrong{background:var(--pm-wrong);border-color:#ff9bb1;color:#fff}
-
-/* Right and wrong must not rest on background colour alone. */
-.pm-answer.correct::after{content:" \2713";font-weight:900}
-.pm-answer.wrong::after{content:" \2717";font-weight:900}
-
-.pm-status{min-height:22px;text-align:center;color:var(--global-text-color);font-weight:800}
-/* Records kept on this device, shown in the start and end windows. */
-.pm-modal p.pm-record{margin:0 0 16px;color:var(--global-text-color-light);font-size:.92rem}
-.pm-new-best{color:var(--global-link-text-color);font-weight:800}
-
-.pm-sidebar{border-left:1px solid var(--global-border-color);padding:18px 12px;display:flex;align-items:center;background:rgba(127,127,127,.025)}
-.pm-money{width:100%;display:flex;flex-direction:column-reverse;gap:3px}
-.pm-step{display:grid;grid-template-columns:28px 1fr;align-items:center;padding:6px 10px;border-radius:9px;color:var(--global-text-color);opacity:.78;font-size:.82rem}
-.pm-step.safe{opacity:1;font-weight:700}
-.pm-step.current{background:var(--pm-gold);color:#181000;font-weight:800;opacity:1;transform:scale(1.03)}
-.pm-step.passed{color:#2f855a;opacity:1}
-
-:root[data-theme="dark"] .pm-step.passed{color:#48bb78}
-
-/* Start, audience and end windows cover only the game card (not the site menu); the TR/EN and ? buttons stay above them. */
-.pixar-millionaire{position:relative}
-.pm-overlay{position:absolute;inset:0;z-index:20;display:none;align-items:center;justify-content:center;padding:20px;border-radius:18px;background:rgba(0,0,0,.68)}
-.pm-tools{position:relative;z-index:21}
-.pm-overlay.show{display:flex}
-.pm-modal{width:min(520px,100%);padding:26px;border:1px solid var(--global-border-color);border-radius:22px;background:var(--global-bg-color);color:var(--global-text-color);text-align:center;box-shadow:0 25px 80px rgba(0,0,0,.4)}
-.pm-modal h2{margin:0 0 10px;color:var(--global-text-color);font-size:1.8rem}
-.pm-modal p{color:var(--global-text-color);line-height:1.55}
-.pm-dialog-body p{margin:.3em 0 .6em}
-.pm-primary{border:0;border-radius:14px;background:var(--pm-gold);color:#1b1200;padding:13px 22px;font-weight:800}
-.pm-share{display:block;min-height:44px;margin:10px auto 0;padding:10px 22px;border:2px solid var(--pm-gold);border-radius:14px;background:transparent;color:var(--global-text-color);font:inherit;font-weight:800;cursor:pointer}
-.pm-share:hover{background:rgba(224,173,47,.14)}
-.pm-modal p.pm-share-note{min-height:1.2em;margin:8px 0 0;font-size:.85rem;line-height:1.3}
-.pm-audience-bars{display:flex;align-items:flex-end;justify-content:center;gap:18px;height:170px;margin:20px 0 10px}
-.pm-bar-wrap{width:55px}.pm-bar{background:var(--pm-gold);border-radius:8px 8px 0 0;min-height:5px}.pm-bar-label{margin-top:6px;font-weight:700}
-
-@media(max-width:820px){
-  .pm-game{grid-template-columns:1fr}
-  .pm-sidebar{order:-1;border-left:0;border-bottom:1px solid var(--global-border-color);overflow-x:auto;padding:8px 12px}
-  .pm-money{flex-direction:row;width:max-content}
-  .pm-step{display:block;min-width:78px;text-align:center}
-  .pm-step span:first-child{display:none}
-  .pm-step.current{transform:none}
-}
-@media(max-width:620px){
-  .pixar-millionaire{width:100%;margin:0 auto 1rem}
-  .pm-main{padding:12px}
-  .pm-topbar{align-items:flex-start}
-  /* Title and the TR/EN + ? buttons share the first row; the title may wrap. */
-  .pm-brand{flex:1 1 0;min-width:0}
-  .pm-title{font-size:1.25rem;line-height:1.2}
-  .pm-tools{flex:0 0 auto}
-  .pm-answers{grid-template-columns:1fr;gap:8px}
-  .pm-answer{min-height:52px}
-  .pm-palette{padding:14px 10px}
-  .pm-main{gap:12px}
-  .pm-stage{gap:12px}
-  .pm-logo{width:44px;height:44px;font-size:21px;border-width:2px}
-  .pm-prompt{margin-bottom:14px}
-  .pm-timer-row{margin-top:12px}
-  .pm-timer{width:56px;height:56px;border-width:4px;font-size:1.2rem}
-  .pm-lifelines{width:100%;flex-wrap:wrap;gap:6px}
-  .pm-joker{flex:1 0 100%;justify-content:center;min-height:34px;padding:0 8px;white-space:nowrap}
-  .pm-life{flex:1 1 0;min-width:0;padding:0 6px;font-size:.88rem;white-space:nowrap}
-}
-@media(prefers-reduced-motion:reduce){
-  .pixar-millionaire *,
-  .pixar-millionaire *::before,
-  .pixar-millionaire *::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
-}
+.pm-dialog { width: min(560px, calc(100vw - 24px)); max-height: min(80vh, 720px); padding: 0; border: 1px solid var(--global-border-color); border-radius: 16px; background: var(--global-bg-color); color: var(--global-text-color); box-shadow: 0 20px 60px rgba(0, 0, 0, .25); text-align: left; }
+.pm-dialog::backdrop { background: rgba(0, 0, 0, .45); }
+.pm-dialog-head { position: sticky; top: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--global-border-color); background: var(--global-bg-color); }
+.pm-dialog-head h2 { margin: 0; padding: 0; border: 0; color: var(--global-text-color); font-size: 1.1rem; }
+.pm-dialog-close { width: 44px; height: 44px; border: 0; border-radius: 50%; background: transparent; color: inherit; font-size: 1.5rem; cursor: pointer; }
+.pm-dialog-body { padding: 14px 18px 18px; line-height: 1.55; }
+.pm-dialog-body h3 { margin: 1em 0 .35em; color: var(--global-text-color); font-size: .95rem; }
+.pm-dialog-body p { margin: .3em 0 .6em; }
+.pm-dialog-body ul { margin: .2em 0 .6em; padding-left: 1.2em; }
 </style>
 <link rel="stylesheet" href="/assets/css/games.css">
 
 <div class="pixar-millionaire">
-  <div class="pm-game">
+  <header class="pm-head">
+    <h1 class="pm-title" data-i18n="title">Pixar Color Millionaire</h1>
+    <div class="pm-tools">
+      <button class="pm-help" id="pm-sound" type="button" aria-label="Mute sound" data-i18n-attr="aria-label:mute"></button>
+      <button class="pm-help" id="pm-help" type="button" aria-haspopup="dialog" aria-controls="pm-help-dialog" aria-label="How to play" data-i18n-attr="aria-label:helpTitle">?</button>
+    </div>
+  </header>
+
+  <div class="pm-scene is-start" id="pm-scene">
+    <div class="pm-spill" aria-hidden="true"></div>
     <div class="pm-main">
-      <div class="pm-topbar">
-        <div class="pm-brand">
-          <div class="pm-logo" aria-hidden="true">🎬</div>
-          <h1 class="pm-title" id="gameTitle">Pixar Color Millionaire</h1>
-        </div>
-
-        <div class="pm-tools">
-          <button class="pm-help" id="pm-help" type="button" aria-haspopup="dialog" aria-controls="pm-help-dialog" aria-label="How to play" data-i18n-attr="aria-label:helpTitle">?</button>
-        </div>
-
-        <div class="pm-lifelines" id="pm-lifelines" role="group" aria-label="Lifelines" data-i18n-attr="aria-label:aJoker">
-          <span class="pm-joker" id="jokerCount"><span data-i18n="joker">🎟️ Lifelines</span>: 3</span>
-          <button class="pm-life" id="fifty" type="button">50:50</button>
-          <button class="pm-life" id="audience" type="button">👥 Audience</button>
-          <button class="pm-life" id="skip" type="button">⏭ Skip</button>
-        </div>
+      <div class="pm-now">
+        <dl>
+          <div><dt data-i18n="q">Question</dt><dd id="pm-now-no">1/15</dd></div>
+          <div><dt data-i18n="playingFor">Playing for</dt><dd id="pm-now-prize">500</dd></div>
+          <div><dt id="pm-now-label" data-i18n="nextSafe">Next safe step</dt><dd id="pm-now-safe">5,000</dd></div>
+        </dl>
+        <div class="pm-bulbs" id="pm-bulbs" aria-hidden="true"></div>
       </div>
 
-      <section class="pm-stage">
-        <div class="pm-palette">
-          <div class="pm-qmeta" id="qmeta"><span data-i18n="q">Question</span> 1 / 15</div>
-          <div class="pm-prompt" id="prompt">Which Pixar movie are these colors from?</div>
-          <div class="pm-colors" id="colors"></div>
-          <div class="pm-timer-row"><div class="pm-timer" id="timer">20</div></div>
+      <div class="pm-theatre">
+        <section class="pm-screen">
+          <div class="pm-top">
+            <div class="pm-no"><small data-i18n="q">Question</small><b id="pm-no">1/15</b></div>
+            <div class="pm-caption" id="pm-caption" tabindex="-1"><p data-i18n="question">Which Pixar film has these colours?</p></div>
+            <div class="pm-timer" id="pm-timer" role="timer" aria-label="Seconds left" data-i18n-attr="aria-label:secondsLeft">
+              <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" fill="#fffaf0" stroke="#b9a58e" stroke-width="2"/><path d="M50 3v15M50 82v15M3 50h15M82 50h15" stroke="#b9a58e" stroke-width="2"/><circle class="pm-ring" cx="50" cy="50" r="40"/></svg>
+              <b id="pm-seconds">20</b>
+            </div>
+          </div>
+          <div class="pm-strip" id="pm-strip" role="group" aria-label="Colours of the film" data-i18n-attr="aria-label:colours"></div>
+        </section>
+        <div class="pm-curtain" aria-hidden="true"></div>
+        <div class="pm-curtain is-right" aria-hidden="true"></div>
+        <div class="pm-valance" aria-hidden="true"></div>
+        <div class="pm-start" id="pm-start">
+          <div>
+            <h2 data-i18n="startTitle">Fifteen films, only their colours</h2>
+            <p data-i18n="startText">Look at the colours on the screen and pick the film. You have 20 seconds a question and three lifelines.</p>
+            <p class="pm-record" id="pm-record" hidden></p>
+            <button class="pm-primary" id="pm-start-btn" type="button" data-i18n="start">Start game</button>
+          </div>
         </div>
-
-        <div class="pm-answers" id="answers" role="group" aria-label="Answers" data-i18n-attr="aria-label:aAnswers"></div>
-        <div class="pm-status" id="status" role="status" aria-live="polite"></div>
-      </section>
-    </div>
-
-    <aside class="pm-sidebar" id="pm-ladder" aria-label="Prize ladder" data-i18n-attr="aria-label:aLadder"><div class="pm-money" id="money"></div></aside>
-  </div>
-
-  <div class="pm-overlay show" id="startOverlay" role="dialog" aria-modal="true" aria-labelledby="startTitle">
-    <div class="pm-modal">
-      <h2 id="startTitle">🎬 <span data-i18n="title">Pixar Color Millionaire</span></h2>
-      <p class="pm-record" id="startRecord" hidden></p>
-      <div class="pm-start-actions">
-        <button class="pm-primary" id="startBtn" type="button">START GAME</button>
       </div>
+      <div class="pm-heads" id="pm-heads" aria-hidden="true"></div>
+
+      <div class="pm-answers" id="pm-answers" role="group" aria-label="Answers" data-i18n-attr="aria-label:aAnswers">
+        <button class="pm-answer" type="button" disabled><span class="pm-letter">A</span><span class="pm-answer-text"></span></button>
+        <button class="pm-answer" type="button" disabled><span class="pm-letter">B</span><span class="pm-answer-text"></span></button>
+        <button class="pm-answer" type="button" disabled><span class="pm-letter">C</span><span class="pm-answer-text"></span></button>
+        <button class="pm-answer" type="button" disabled><span class="pm-letter">D</span><span class="pm-answer-text"></span></button>
+      </div>
+
+      <div class="pm-lifelines" id="pm-lifelines" role="group" aria-label="Lifelines" data-i18n-attr="aria-label:aJoker">
+        <button class="pm-life" id="pm-fifty" type="button"><span><b>50:50</b><small data-i18n="used">used</small></span></button>
+        <button class="pm-life" id="pm-audience" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 11.500a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zm8.500 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM8 13c-3.600 0-6.500 1.900-6.500 4.300V20h13v-2.700C14.500 14.900 11.600 13 8 13zm8.500 0c-.7 0-1.300.1-1.900.2 1.200 1 1.900 2.400 1.900 4.100V20h6v-2.500c0-2.500-2.700-4.500-6-4.500z"/></svg><span><b data-i18n="audience">Audience</b><small data-i18n="used">used</small></span></button>
+        <button class="pm-life" id="pm-skip" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.500v13L11.500 12zM11.500 5.500v13L20 12zM19 5.500h2.500v13H19z"/></svg><span><b data-i18n="skip">Skip</b><small data-i18n="used">used</small></span></button>
+      </div>
+      <div class="pm-over" id="pm-over" hidden><button class="pm-primary" id="pm-again" type="button" data-i18n="restart">Play again</button></div>
+      <p class="pm-sr" id="pm-live" role="status" aria-live="polite"></p>
     </div>
+
+    <aside class="pm-ladder"><h2 data-i18n="aLadder">Prize steps</h2><ol id="pm-steps"></ol></aside>
   </div>
 
-<dialog class="pm-dialog" id="pm-help-dialog" aria-labelledby="pm-help-title">
-  <div class="pm-dialog-head">
-    <h2 id="pm-help-title" data-pm-i18n="helpTitle">How to play</h2>
-    <button class="pm-dialog-close" type="button" data-close aria-label="Close" data-i18n-attr="aria-label:helpClose">×</button>
-  </div>
-  <div class="pm-dialog-body">
-    <p id="subtitle">31 Pixar films · 20 seconds · no repeats</p>
-    <p id="intro1" data-i18n-html="intro1">Identify <strong>15 different Pixar feature films</strong> from their color palettes and reach <strong>1,000,000</strong> points. No movie repeats in the same game.</p>
-    <p id="intro2" data-i18n-html="intro2">You have <strong>20 seconds</strong> per question and <strong>3 lifelines</strong>: 50:50, Ask the Audience and Skip.</p>
-    <h3 data-pm-i18n="hJokers">Lifelines</h3>
-    <ul data-pm-i18n="jokers"></ul>
-    <h3 data-pm-i18n="hSafe">Safe havens</h3>
-    <p data-pm-i18n="safe"></p>
-    <h3 data-pm-i18n="hKeys">Keyboard</h3>
-    <p data-pm-i18n="keys"></p>
-    <p data-pm-i18n="records"></p>
-    <p data-pm-i18n="shareHelp"></p>
-  </div>
-</dialog>
-
-  <div class="pm-overlay" id="audienceOverlay" role="dialog" aria-modal="true" aria-labelledby="audienceTitle">
-    <div class="pm-modal">
-      <h2 id="audienceTitle">👥 Ask the Audience</h2>
-      <div class="pm-audience-bars" id="audienceBars"></div>
-      <button class="pm-primary" id="closeAudience" type="button">CONTINUE</button>
+  <dialog class="pm-dialog" id="pm-help-dialog" aria-labelledby="pm-help-title">
+    <div class="pm-dialog-head">
+      <h2 id="pm-help-title" data-i18n="helpTitle">How to play</h2>
+      <button class="pm-dialog-close" type="button" data-close aria-label="Close" data-i18n-attr="aria-label:helpClose">×</button>
     </div>
-  </div>
-
-  <div class="pm-overlay" id="endOverlay" role="dialog" aria-modal="true" aria-labelledby="endTitle">
-    <div class="pm-modal">
-      <h2 id="endTitle" data-i18n="gameOver">🎬 Game Over</h2>
-      <p id="endText"></p>
-      <button class="pm-primary" id="restartBtn" type="button">PLAY AGAIN</button>
-      <button class="pm-share" id="pm-share" type="button" data-i18n="share">Share result</button>
-      <p class="pm-share-note" id="pm-share-note" role="status" aria-live="polite"></p>
-    </div>
-  </div>
+    <div class="pm-dialog-body" data-i18n-html="helpBody"><p>Four or five colours from a Pixar film light up on the screen. Which of the four films do they come from? The questions get harder as you go. Each game uses 15 of 31 films and never repeats one. Get past all 15 and you win 1,000,000 points.</p><h3>The clock</h3><p>You have 20 seconds for each question. For the last five, the ring turns thick and red. The clock keeps running while this window is open, and also while you are on another tab.</p><h3>Safe steps</h3><p>Questions 5 and 10 are safe steps, marked with a star. A wrong answer, or running out of time, ends the game, and you keep the prize of the last safe step you passed.</p><h3>Lifelines</h3><p>You can use each one once per game.</p><ul><li><b>50:50:</b> takes away two wrong answers.</li><li><b>Audience:</b> shows a chart of the audience's votes on the screen. The clock does not stop for it.</li><li><b>Skip:</b> tells you the film and moves on. If you skip the last question, you do not win the top prize.</li></ul><h3>Keys and sound</h3><p>Answer with <b>A–D</b> or <b>1–4</b>. The speaker button at the top turns the sound on and off.</p><h3>Your best</h3><p>Your best is the highest prize you have won. It is kept only on this device, along with the number of games you have played. You can share your result when a game ends.</p></div>
+  </dialog>
 </div>
 
 <script src="/assets/js/tool-i18n.js"></script>
 <script src="/assets/js/game-share.js"></script>
+<script src="/assets/js/game-end.js"></script>
 <script>
 (() => {
 "use strict";
@@ -298,111 +371,132 @@ const bank=[
 ];
 
 const amounts=[500,1000,2000,3000,5000,7500,10000,15000,30000,60000,125000,250000,500000,750000,1000000];
-const letters=["A","B","C","D"];
-let questions=[],index=0,locked=false,fiftyUsed=false,audienceUsed=false,skipUsed=false,jokerRights=3,timerId=null,timeLeft=20,paused=false,lang="tr",shared=null;
+const SAFE=[4,9,14];
+const LETTERS="ABCD";
+const SECONDS=20;
 
 const TABLE={
-tr:{aJoker:"Joker",aAnswers:"Cevaplar",aLadder:"Ödül basamakları",title:"Pixar Renk Milyoneri",subtitle:"31 Pixar filmi · 20 saniye · aynı film tekrarlanmaz",question:"Bu renkler hangi Pixar filminden?",q:"Soru",joker:"🎟️ Joker",audience:"👥 Seyirci",skip:"⏭ Geç",correct:"Doğru cevap!",correctAnswer:"Doğru cevap",timeUp:"Süre doldu!",skipped:"Soru geçildi.",gameOver:"🎬 Oyun Bitti",win:"🏆 Milyonluk Pixar Uzmanı!",guaranteed:"Bu turdaki garanti kazancın",reached:"Ulaştığın soru",congrats:"Tebrikler! 15 sorunun tamamını geçtin ve <strong>1.000.000</strong> puana ulaştın.",audienceTitle:"👥 Seyirciye Sor",continue:"DEVAM ET",restart:"TEKRAR OYNA",start:"OYUNA BAŞLA",intro1:"Pixar'ın uzun metrajlı filmlerinden seçilen <strong>15 farklı filmi</strong> renklerinden tanı ve <strong>1.000.000</strong> puana ulaş. Aynı film bir oyunda iki kez gelmez.",intro2:"Her soru için <strong>20 saniyen</strong> var. Toplam <strong>3 joker hakkın</strong> var: 50:50, Seyirci ve Soruyu Geç.",helpTitle:"Nasıl oynanır",helpClose:"Kapat",hJokers:"Jokerler",jokers:`<li><b>50:50:</b> İki yanlış şıkkı kaldırır.</li><li><b>Seyirci:</b> Seyircinin kalan şıklara verdiği oyları yüzde olarak gösterir; bu pencere açıkken süre durur.</li><li><b>Geç:</b> Soruyu atlar. Son soruyu geçersen büyük ödülü kazanamazsın.</li>`,hSafe:"Garanti basamakları",safe:"5. ve 10. soru garanti basamağıdır: yanlış cevapta ya da süre dolduğunda en son geçtiğin garanti puanı kazanırsın.",hKeys:"Klavye",keys:"<b>A–D</b> ya da <b>1–4</b> tuşlarıyla cevap verebilirsin. Bu pencere açıkken de süre işlemeye devam eder.",record:"Rekor",points:"puan",newBest:"Yeni rekor!",played:"Oynanan oyun",bestReached:"En ileri soru",records:"<b>Rekor</b>, kazandığın en yüksek ödüldür. Rekorlar ve oynanan oyun sayısı yalnızca bu cihazda saklanır.",shareHelp:"Oyun bitince <b>Sonucu paylaş</b> ile puanını bir arkadaşına gönderebilir ya da kopyalayabilirsin.",share:"Sonucu paylaş",shareCopied:"Sonuç kopyalandı. Yapıştırıp paylaşabilirsin.",shareFailed:"Sonuç kopyalanamadı.",shareText:"🎬 Pixar Renk Milyoneri: {p} puan\n🎨 Ulaştığım soru: {q}/15\nSen renklerinden kaç filmi tanırsın? {u}"},
-en:{aJoker:"Lifelines",aAnswers:"Answers",aLadder:"Prize ladder",title:"Pixar Color Millionaire",subtitle:"31 Pixar films · 20 seconds · no repeats",question:"Which Pixar movie are these colors from?",q:"Question",joker:"🎟️ Lifelines",audience:"👥 Audience",skip:"⏭ Skip",correct:"Correct!",correctAnswer:"Correct answer",timeUp:"Time's up!",skipped:"Question skipped.",gameOver:"🎬 Game Over",win:"🏆 Pixar Millionaire!",guaranteed:"Your guaranteed prize",reached:"Question reached",congrats:"Congratulations! You answered all 15 questions and reached <strong>1,000,000</strong> points.",audienceTitle:"👥 Ask the Audience",continue:"CONTINUE",restart:"PLAY AGAIN",start:"START GAME",intro1:"Identify <strong>15 different Pixar feature films</strong> from their color palettes and reach <strong>1,000,000</strong> points. No movie repeats in the same game.",intro2:"You have <strong>20 seconds</strong> per question and <strong>3 lifelines</strong>: 50:50, Ask the Audience and Skip.",helpTitle:"How to play",helpClose:"Close",hJokers:"Lifelines",jokers:`<li><b>50:50:</b> Removes two wrong options.</li><li><b>Audience:</b> Shows how the audience voted on the remaining options; the clock stops while this panel is open.</li><li><b>Skip:</b> Skips the question. Skipping the last question doesn't win you the top prize.</li>`,hSafe:"Safe havens",safe:"Questions 5 and 10 are safe havens: after a wrong answer or when time runs out you keep the last safe amount you passed.",hKeys:"Keyboard",keys:"Answer with <b>A–D</b> or <b>1–4</b>. The clock keeps running while this window is open.",record:"Record",points:"points",newBest:"New best!",played:"Games played",bestReached:"Furthest question",records:"<b>Record</b> is the highest prize you have won. Records and the number of games played are stored only on this device.",shareHelp:"When the game ends, <b>Share result</b> sends your score to a friend or copies it.",share:"Share result",shareCopied:"Result copied. Paste it anywhere to share.",shareFailed:"The result could not be copied.",shareText:"🎬 Pixar Color Millionaire: {p} points\n🎨 Reached question {q}/15\nHow many films can you spot by their colors? {u}"}
+tr:{title:"Pixar Renk Milyoneri",aJoker:"Jokerler",aAnswers:"Cevaplar",aLadder:"Ödül basamakları",
+  startTitle:"On beş film, yalnız renkleri",startText:"Perdedeki renklere bak, filmi seç. Her soru için 20 saniyen, oyun boyunca üç jokerin var.",start:"Oyuna başla",
+  question:"Bu renkler hangi Pixar filminden?",q:"Soru",playingFor:"Bu sorunun ödülü",nextSafe:"Sonraki garanti",topPrize:"Büyük ödül",safeStep:"garanti basamağı",
+  secondsLeft:"Kalan saniye",colours:"Filmin renkleri",audience:"Seyirci",skip:"Geç",used:"kullanıldı",
+  live:"Soru {n}/15. Renkler: {c}.",votes:"Seyircinin oyları",pct:"%{n}",removed:"İki yanlış şık kalktı.",
+  right:"Doğru!",rightSafe:"Doğru! {p} puan artık garantide.",wrong:"Yanlış. Doğru film:",timeUp:"Süre doldu. Doğru film:",skipped:"Soru geçildi. Film:",
+  overWrong:"Yanlış cevap",overTime:"Süre doldu",overSkip:"Son soru geçildi",over:"Oyun bitti",win:"Milyon senin!",winLine:"On beş sorunun hepsini geçtin.",
+  score:"{p} puan",reached:"{n}. soruya kadar geldin.",keepSafe:"{n}. soruyu geçtiğin için bu ödül garantiydi.",noSafe:"İlk garanti basamağı 5. sorudaydı.",
+  record:"Rekor: {p} puan · En ileri soru: {r} · Oynanan oyun: {n}",best:"Rekor: {p} puan",played:"En ileri soru: {r} · Oynanan oyun: {n}",
+  restart:"Yeniden oyna",mute:"Sesi kapat",unmute:"Sesi aç",helpTitle:"Nasıl oynanır",helpClose:"Kapat",
+  shareText:"🎬 Pixar Renk Milyoneri: {p} puan\n🎨 Ulaştığım soru: {q}/15\nSen renklerinden kaç filmi tanırsın? {u}",
+  helpBody:`<p>Perdede bir Pixar filminin dört ya da beş rengi yanar. Dört filmden hangisine ait olduğunu bul. Sorular kolaydan zora gider; 31 filmden 15'i gelir ve bir oyunda aynı film iki kez çıkmaz. On beş soruyu da geçersen 1.000.000 puan kazanırsın.</p><h3>Süre</h3><p>Her soru için 20 saniyen var. Son beş saniyede halka kalınlaşıp kırmızıya döner. Süre, bu pencere açıkken de sen başka bir sekmeye geçtiğinde de işler.</p><h3>Garanti basamakları</h3><p>5. ve 10. sorular garanti basamağıdır; listede yıldızla gösterilir. Yanlış cevap verirsen ya da süre dolarsa oyun biter ve geçtiğin son garanti basamağının ödülünü alırsın.</p><h3>Jokerler</h3><p>Her birini oyunda bir kez kullanabilirsin.</p><ul><li><b>50:50:</b> İki yanlış şıkkı kaldırır.</li><li><b>Seyirci:</b> Seyircinin oylarını perdede grafikle gösterir. Bu sırada süre durmaz.</li><li><b>Geç:</b> Filmin adını gösterir ve sonraki soruya geçer. Son soruyu geçersen büyük ödülü kazanamazsın.</li></ul><h3>Klavye ve ses</h3><p><b>A–D</b> ya da <b>1–4</b> tuşlarıyla cevap verebilirsin. Sesi üstteki hoparlör düğmesiyle açıp kapatırsın.</p><h3>Rekor</h3><p>Rekor, kazandığın en yüksek ödüldür. Rekorun ve oynadığın oyun sayısı yalnız bu cihazda saklanır. Oyun bitince sonucunu paylaşabilirsin.</p>`},
+en:{title:"Pixar Color Millionaire",aJoker:"Lifelines",aAnswers:"Answers",aLadder:"Prize steps",
+  startTitle:"Fifteen films, only their colours",startText:"Look at the colours on the screen and pick the film. You have 20 seconds a question and three lifelines.",start:"Start game",
+  question:"Which Pixar film has these colours?",q:"Question",playingFor:"Playing for",nextSafe:"Next safe step",topPrize:"Top prize",safeStep:"safe step",
+  secondsLeft:"Seconds left",colours:"Colours of the film",audience:"Audience",skip:"Skip",used:"used",
+  live:"Question {n} of 15. Colours: {c}.",votes:"Audience votes",pct:"{n}%",removed:"Two wrong answers are gone.",
+  right:"Correct!",rightSafe:"Correct! {p} points are now safe.",wrong:"Not this one. The film was",timeUp:"Time's up. The film was",skipped:"Skipped. The film was",
+  overWrong:"Wrong answer",overTime:"Time's up",overSkip:"You skipped the last question",over:"Game over",win:"The million is yours!",winLine:"You got past all 15 questions.",
+  score:"{p} points",reached:"You reached question {n}.",keepSafe:"Getting past question {n} made this prize safe.",noSafe:"Question 5 is the first safe step.",
+  record:"Best: {p} points · Furthest question: {r} · Games played: {n}",best:"Best: {p} points",played:"Furthest question: {r} · Games played: {n}",
+  restart:"Play again",mute:"Mute sound",unmute:"Turn sound on",helpTitle:"How to play",helpClose:"Close",
+  shareText:"🎬 Pixar Color Millionaire: {p} points\n🎨 Reached question {q}/15\nHow many films can you spot by their colours? {u}",
+  helpBody:`<p>Four or five colours from a Pixar film light up on the screen. Which of the four films do they come from? The questions get harder as you go. Each game uses 15 of 31 films and never repeats one. Get past all 15 and you win 1,000,000 points.</p><h3>The clock</h3><p>You have 20 seconds for each question. For the last five, the ring turns thick and red. The clock keeps running while this window is open, and also while you are on another tab.</p><h3>Safe steps</h3><p>Questions 5 and 10 are safe steps, marked with a star. A wrong answer, or running out of time, ends the game, and you keep the prize of the last safe step you passed.</p><h3>Lifelines</h3><p>You can use each one once per game.</p><ul><li><b>50:50:</b> takes away two wrong answers.</li><li><b>Audience:</b> shows a chart of the audience's votes on the screen. The clock does not stop for it.</li><li><b>Skip:</b> tells you the film and moves on. If you skip the last question, you do not win the top prize.</li></ul><h3>Keys and sound</h3><p>Answer with <b>A–D</b> or <b>1–4</b>. The speaker button at the top turns the sound on and off.</p><h3>Your best</h3><p>Your best is the highest prize you have won. It is kept only on this device, along with the number of games you have played. You can share your result when a game ends.</p>`}
 };
 
-const el=id=>document.getElementById(id);
-const titleOf=item=>lang==="tr"?item.titleTr:item.titleEn;
-const t=key=>TABLE[lang][key];
-const gameEl=document.querySelector(".pm-game");
-/* While a window is open the board is inert, but the TR/EN and ? buttons stay usable. */
-let gameBlocked=false;
-function setBlocked(v){gameBlocked=v;["#pm-lifelines",".pm-stage","#pm-ladder"].forEach(q=>{const n=document.querySelector(q);if(n)n.inert=v})}
+const $=id=>document.getElementById("pm-"+id);
+const scene=$("scene"),caption=$("caption"),strip=$("strip"),live=$("live"),helpDialog=$("help-dialog"),timerEl=$("timer"),ring=timerEl.querySelector(".pm-ring");
+const answerButtons=[...document.querySelectorAll(".pm-answer")];
+const lifeButtons=[$("fifty"),$("audience"),$("skip")];
+let lang="en",questions=[],index=0,phase="start",waiting=0,missed=[];
 
-/* Records live only in this browser. Blocked storage (private mode) just
-   means nothing is remembered; the game itself must keep working. */
-const STATS_KEY="pz:pixar-color-millionaire"+":stats";
-function loadStats(){
-  try{
-    const raw=JSON.parse(localStorage.getItem(STATS_KEY));
-    if(raw&&typeof raw==="object")return{played:Number(raw.played)||0,prize:Math.max(0,Number(raw.prize)||0),reached:Number(raw.reached)||0};
-  }catch(e){}
-  return{played:0,prize:0,reached:0};
+const t=(key,vars)=>{let s=TABLE[lang][key];if(vars)for(const k in vars)s=s.split("{"+k+"}").join(vars[k]);return s};
+const fmt=n=>n.toLocaleString(lang==="tr"?"tr-TR":"en-GB");
+const titleOf=film=>lang==="tr"?film.titleTr:film.titleEn;
+const later=(fn,ms)=>{clearTimeout(waiting);waiting=setTimeout(fn,ms)};
+function make(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
+
+/* start: curtain closed; ask: waiting for an answer; shown: answer on the screen; over: game finished */
+function setPhase(p){
+  phase=p;
+  scene.classList.toggle("is-start",p==="start");
+  scene.classList.toggle("is-asking",p==="ask");
+  scene.classList.toggle("is-answered",p==="shown"||p==="over");
+  $("start").hidden=p!=="start";
+  $("lifelines").hidden=p==="over";
+  $("lifelines").inert=p==="start";
+  $("over").hidden=p!=="over";
 }
-function saveStats(){try{localStorage.setItem(STATS_KEY,JSON.stringify(stats))}catch(e){}}
-const stats=loadStats();
-const fmt=n=>n.toLocaleString(lang==="tr"?"tr-TR":"en-US");
-function recordText(){return `${t("record")}: <strong>${fmt(stats.prize)}</strong> ${t("points")} · ${t("bestReached")}: ${stats.reached} · ${t("played")}: ${stats.played}`}
-function showStartRecord(){
-  const p=el("startRecord");
-  p.hidden=stats.played===0;
-  if(stats.played)p.innerHTML=recordText();
-}
-/* Called once per finished game: the record is the prize won, the furthest
-   question breaks no ties and is only shown alongside it. */
+
+/* ---------- records: only in this browser; without storage the game still works ---------- */
+const NAME="pz:pixar-color-millionaire",STATS_KEY=NAME+":stats",SOUND_KEY=NAME+":sound";
+function read(key){try{return localStorage.getItem(key)}catch(e){return null}}
+function write(key,value){try{localStorage.setItem(key,value)}catch(e){}}
+const stats={played:0,prize:0,reached:0};
+try{
+  const raw=JSON.parse(read(STATS_KEY));
+  if(raw&&typeof raw==="object")for(const k in stats)stats[k]=Math.max(0,Number(raw[k])||0);
+}catch(e){}
+const recordText=()=>t("record",{p:fmt(stats.prize),r:stats.reached,n:stats.played});
+/* Called once per finished game: the record is the prize won; the furthest question is only shown with it. */
 function saveRecord(prize,reached){
   const isNewBest=prize>stats.prize;
   stats.played+=1;
   if(isNewBest)stats.prize=prize;
   stats.reached=Math.max(stats.reached,reached);
-  saveStats();
-  showStartRecord();
+  write(STATS_KEY,JSON.stringify(stats));
   return isNewBest;
 }
-const recordLine=isNewBest=>isNewBest?`<span class="pm-new-best">${t("newBest")}</span> ${t("played")}: ${stats.played}`:recordText();
 
-/* The status line and the end window are kept as functions, so a language
-   switch can redraw them in the new language. */
-let statusFn=null,endState=null;
-function setStatus(fn){statusFn=fn;el("status").textContent=fn?fn():""}
-
-/* The palette is the whole question, so it cannot be colour-only: give every
-   swatch a text equivalent for screen readers and colour-blind players. */
-const HUES=[[15,"red","kırmızı"],[45,"orange","turuncu"],[70,"yellow","sarı"],[160,"green","yeşil"],[200,"teal","turkuaz"],[260,"blue","mavi"],[310,"purple","mor"],[345,"pink","pembe"],[360,"red","kırmızı"]];
-function colorName(hex){
-  const r=parseInt(hex.slice(1,3),16)/255,g=parseInt(hex.slice(3,5),16)/255,b=parseInt(hex.slice(5,7),16)/255;
-  const max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min,l=(max+min)/2;
-  if(d<.09)return l>.78?(lang==="tr"?"beyaz":"white"):l<.2?(lang==="tr"?"siyah":"black"):(lang==="tr"?"gri":"grey");
-  let h=max===r?((g-b)/d+6)%6:max===g?(b-r)/d+2:(r-g)/d+4;
-  h*=60;
-  const hit=HUES.find(x=>h<x[0])||HUES[0];
-  const name=lang==="tr"?hit[2]:hit[1];
-  if(l<.32)return lang==="tr"?"koyu "+name:"dark "+name;
-  if(l>.72)return lang==="tr"?"açık "+name:"light "+name;
-  return name;
+/* ---------- sound: made with Web Audio; the context starts with the Start click ---------- */
+let audioCtx=null,soundOn=read(SOUND_KEY)!=="off";
+function ensureAudio(){
+  if(!soundOn)return;
+  if(!audioCtx){
+    const AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC)return;
+    try{audioCtx=new AC()}catch(e){return}
+  }
+  if(audioCtx.state==="suspended")audioCtx.resume().catch(()=>{});
+}
+function play(notes,type,volume){
+  if(!soundOn||!audioCtx||audioCtx.state!=="running")return;
+  for(const [freq,at,length] of notes){
+    const start=audioCtx.currentTime+at,osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
+    osc.type=type;osc.frequency.value=freq;
+    gain.gain.setValueAtTime(.0001,start);
+    gain.gain.exponentialRampToValueAtTime(volume,start+.015);
+    gain.gain.exponentialRampToValueAtTime(.0001,start+length);
+    osc.connect(gain);gain.connect(audioCtx.destination);
+    osc.start(start);osc.stop(start+length+.03);
+  }
+}
+const sfx={
+  right:()=>play([[659,0,.16],[880,.12,.34]],"triangle",.13),
+  wrong:()=>play([[233,0,.26],[175,.22,.5]],"triangle",.15),
+  lifeline:()=>play([[440,0,.12],[554,.09,.12],[659,.18,.22]],"sine",.11),
+  tick:()=>play([[740,0,.06]],"sine",.06),
+  win:()=>play([[523,0,.2],[659,.15,.2],[784,.3,.2],[1047,.45,.7],[784,.45,.7]],"triangle",.12)
+};
+function labelSound(){
+  const b=$("sound");
+  b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9z'+(soundOn?"M14.5 7.5v9a5 5 0 0 0 0-9zM14.5 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z":"M22 9.4 20.6 8 18 10.6 15.4 8 14 9.4l2.6 2.6-2.6 2.6 1.4 1.4 2.6-2.6 2.6 2.6 1.4-1.4-2.6-2.6z")+'"/></svg>';
+  b.title=t(soundOn?"mute":"unmute");
+  b.setAttribute("aria-label",b.title);
 }
 
-function renderColors(){
-  const q=questions[index];
-  if(!q)return;
-  el("colors").innerHTML=q.colors.map(c=>
-    `<div class="pm-swatch" role="img" aria-label="${colorName(c)}" style="background:${c}"></div>`).join("");
+/* ---------- colours ---------- */
+/* The palette is the whole question, so every frame also has a colour name for screen readers. */
+const HUES=[[12,"red","kırmızı"],[40,"orange","turuncu"],[70,"yellow","sarı"],[160,"green","yeşil"],[192,"teal","turkuaz"],[250,"blue","mavi"],[310,"purple","mor"],[345,"pink","pembe"],[361,"red","kırmızı"]];
+function colorName(hex){
+  const tr=lang==="tr",[r,g,b]=rgbOf(hex).map(v=>v/255),max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min,l=(max+min)/2;
+  if(d<.09)return l>.78?(tr?"beyaz":"white"):l<.2?(tr?"siyah":"black"):(tr?"gri":"grey");
+  const h=60*(max===r?((g-b)/d+6)%6:max===g?(b-r)/d+2:(r-g)/d+4);
+  if(h>=12&&h<48&&l<.5&&d<.42)return tr?"kahverengi":"brown";
+  if(h>=20&&h<60&&l>.72&&d<.3)return tr?"krem":"cream";
+  const hit=HUES.find(x=>h<x[0]),name=tr?hit[2]:hit[1];
+  return (l<.32?(tr?"koyu ":"dark "):l>.72?(tr?"açık ":"light "):"")+name;
 }
 
 function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-
-function buildQuestions(){
-  const available=shuffle(bank),selected=[];
-  for(let targetLevel=1;targetLevel<=4;targetLevel++){
-    const count=targetLevel===1?4:targetLevel===2?5:targetLevel===3?4:2;
-    const candidates=shuffle(available.filter(x=>x.level===targetLevel&&!selected.includes(x)));
-    selected.push(...candidates.slice(0,count));
-  }
-  if(selected.length<15)selected.push(...shuffle(available.filter(x=>!selected.includes(x))).slice(0,15-selected.length));
-  return selected.slice(0,15).sort((a,b)=>a.level-b.level||Math.random()-.5);
-}
-
-function renderMoney(){
-  el("money").innerHTML="";
-  amounts.forEach((amt,i)=>{
-    const d=document.createElement("div");
-    d.className="pm-step"+([4,9,14].includes(i)?" safe":"")+(i===index?" current":"")+(i<index?" passed":"");
-    d.innerHTML=`<span>${i+1}</span><span>${amt.toLocaleString(lang==="tr"?"tr-TR":"en-US")}</span>`;
-    if(i===index)d.setAttribute("aria-current","step");
-    el("money").appendChild(d);
-  });
-  /* On phones the ladder is a horizontal strip: keep the current step in view
-     without scrolling the page itself. */
-  const strip=document.querySelector(".pm-sidebar"),cur=el("money").querySelector(".current");
-  if(strip&&cur&&strip.scrollWidth>strip.clientWidth){
-    strip.scrollLeft=Math.max(0,cur.offsetLeft-(strip.clientWidth-cur.offsetWidth)/2);
-  }
-}
 
 /* Several films share nearly the same palette (Toy Story 1 and 2, The Good
    Dinosaur and Hoppers, Cars and The Incredibles...). A wrong option whose
@@ -417,145 +511,224 @@ function paletteGap(p,q){
 const MIN_PALETTE_GAP=40;
 function getOptions(q){return shuffle([q,...shuffle(bank.filter(x=>x!==q&&paletteGap(x.colors,q.colors)>=MIN_PALETTE_GAP)).slice(0,3)])}
 
-const filmOf=button=>bank[Number(button.dataset.film)];
-const answerButtons=()=>[...document.querySelectorAll(".pm-answer")];
-const correctButton=()=>answerButtons().find(b=>filmOf(b)===questions[index]);
-
-/* Relabels in place: switching language must never redraw the question, or the
-   countdown restarts and the options are drawn again. */
-function relabelAnswers(){
-  answerButtons().forEach(b=>{
-    b.querySelector(".pm-answer-text").textContent=titleOf(filmOf(b));
-  });
-}
-
-function renderQuestion(){
-  locked=false;setStatus(null);el("qmeta").textContent=`${t("q")} ${index+1} / 15`;
-  const q=questions[index];
-  renderColors();
-  el("answers").innerHTML="";
-  getOptions(q).forEach((film,i)=>{
-    const b=document.createElement("button");b.type="button";b.className="pm-answer";b.dataset.film=String(bank.indexOf(film));
-    b.innerHTML=`<span class="letter">${letters[i]}:</span><span class="pm-answer-text">${titleOf(film)}</span>`;
-    b.onclick=()=>choose(b,film===q);el("answers").appendChild(b);
-  });
-  renderMoney();startTimer();
-}
-
-function startTimer(){clearInterval(timerId);timeLeft=20;syncPaused();updateTimer();timerId=setInterval(()=>{if(locked){clearInterval(timerId);return}if(paused)return;timeLeft--;updateTimer();if(timeLeft<=0){clearInterval(timerId);if(helpDialog.open)helpDialog.close();timeExpired()}},1000)}
-
-/* The clock is the player's budget for answering, so it must not drain while a
-   lifeline panel or the help dialog is covering the question. It keeps running
-   while the tab is in the background. */
-const helpDialog=el("pm-help-dialog");
-/* The help dialog does not stop the clock (no free pause to look answers up); the audience lifeline overlay does, as before. */
-function syncPaused(){paused=el("audienceOverlay").classList.contains("show")}
-function openHelp(){helpDialog.showModal();syncPaused()}
-el("pm-help").addEventListener("click",openHelp);
-helpDialog.addEventListener("click",e=>{if(e.target===helpDialog||e.target.closest("[data-close]"))helpDialog.close()});
-helpDialog.addEventListener("close",syncPaused);
-
-function openOverlay(id){el(id).classList.add("show");setBlocked(true);syncPaused();const b=el(id).querySelector("button");if(b)b.focus()}
-function closeOverlay(id){el(id).classList.remove("show");setBlocked(false);syncPaused()}
-function updateTimer(){el("timer").textContent=timeLeft;el("timer").classList.toggle("danger",timeLeft<=5)}
-function timeExpired(){if(locked)return;locked=true;answerButtons().forEach(b=>b.disabled=true);const cb=correctButton();if(cb)cb.classList.add("correct");setStatus(()=>`${t("timeUp")} ${t("correctAnswer")}: ${titleOf(questions[index])}`);setTimeout(()=>finish(false),1500)}
-
-function spendJoker(){if(jokerRights<=0||locked)return false;jokerRights--;el("jokerCount").textContent=`${t("joker")}: ${jokerRights}`;if(jokerRights===0)[el("fifty"),el("audience"),el("skip")].forEach(b=>b.disabled=true);return true}
-
-function choose(btn,isCorrect){
-  if(locked)return;locked=true;answerButtons().forEach(b=>b.disabled=true);btn.classList.add("selected");
-  setTimeout(()=>{
-    const cb=correctButton();
-    if(isCorrect){btn.classList.remove("selected");btn.classList.add("correct");setStatus(()=>t("correct"));setTimeout(()=>{if(index===14){finish(true);return}index++;renderQuestion()},1100)}
-    else{btn.classList.remove("selected");btn.classList.add("wrong");if(cb)cb.classList.add("correct");setStatus(()=>`${t("correctAnswer")}: ${titleOf(questions[index])}`);setTimeout(()=>finish(false),1500)}
-  },650);
-}
-
-function finish(won){
-  let prize=0;if(won)prize=amounts[14];else{const answered=index;if(answered>=10)prize=amounts[9];else if(answered>=5)prize=amounts[4]}
-  endState={won,prize,reached:index+1,isNewBest:saveRecord(prize,won?15:index+1)};
-  drawEnd();
-  el("pm-share-note").textContent="";
-  clearInterval(timerId);openOverlay("endOverlay");
-}
-function drawEnd(){
-  const e=endState;if(!e)return;
-  el("endTitle").textContent=e.won?t("win"):t("gameOver");
-  el("endText").innerHTML=(e.won?t("congrats"):`${t("guaranteed")}: <strong>${fmt(e.prize)}</strong> ${t("points")}.<br>${t("reached")}: ${e.reached}.`)+
-    `<span class="pm-record-line"><br>${recordLine(e.isNewBest)}</span>`;
-}
-
-function useFifty(){if(fiftyUsed||locked||jokerRights<=0||!spendJoker())return;fiftyUsed=true;el("fifty").disabled=true;shuffle(answerButtons().filter(b=>filmOf(b)!==questions[index])).slice(0,2).forEach(b=>{b.style.visibility="hidden";b.disabled=true})}
-function useAudience(){
-  if(audienceUsed||locked||jokerRights<=0||!spendJoker())return;audienceUsed=true;el("audience").disabled=true;
-  /* 50:50 may already have taken options off the board; the audience must only
-     ever vote on the ones still showing. */
-  const visible=answerButtons().map((b,i)=>({b,i})).filter(o=>o.b.style.visibility!=="hidden");
-  const ci=visible.findIndex(o=>filmOf(o.b)===questions[index]);
-  const vals=new Array(visible.length).fill(0),cv=55+Math.floor(Math.random()*26);
-  vals[ci]=cv;let remain=100-cv;
-  const others=visible.map((_,i)=>i).filter(i=>i!==ci);
-  others.forEach((oi,n)=>{const v=n===others.length-1?remain:Math.floor(Math.random()*(remain+1));vals[oi]=v;remain-=v});
-  el("audienceBars").innerHTML=visible.map((o,n)=>`<div class="pm-bar-wrap"><div class="pm-bar" style="height:${Math.max(5,vals[n]*1.35)}px"></div><div class="pm-bar-label">${letters[o.i]}<br>${vals[n]}%</div></div>`).join("");
-  openOverlay("audienceOverlay");
-}
-function useSkip(){if(skipUsed||locked||jokerRights<=0||!spendJoker())return;skipUsed=true;el("skip").disabled=true;clearInterval(timerId);locked=true;setStatus(()=>t("skipped"));
-  /* Skipping the final question is not answering it, so the top prize is not won. */
-  setTimeout(()=>{if(index===14){finish(false);return}index++;renderQuestion()},500)}
-
-function updateLanguage(){
-  el("gameTitle").textContent=t("title");el("startTitle").textContent="🎬 "+t("title");el("subtitle").textContent=t("subtitle");el("prompt").textContent=t("question");
-  el("jokerCount").textContent=`${t("joker")}: ${jokerRights}`;el("audience").textContent=t("audience");el("skip").textContent=t("skip");
-  el("audienceTitle").textContent=t("audienceTitle");el("closeAudience").textContent=t("continue");el("restartBtn").textContent=t("restart");el("startBtn").textContent=t("start");
-  el("intro1").innerHTML=t("intro1");el("intro2").innerHTML=t("intro2");
-  document.querySelectorAll("[data-pm-i18n]").forEach(n=>{n.innerHTML=t(n.dataset.pmI18n)});
-  el("pm-lifelines").setAttribute("aria-label",t("aJoker"));el("answers").setAttribute("aria-label",t("aAnswers"));el("pm-ladder").setAttribute("aria-label",t("aLadder"));
-  helpDialog.querySelector("[data-close]").setAttribute("aria-label",t("helpClose"));
-  el("pm-help").setAttribute("aria-label",t("helpTitle"));
-  showStartRecord();
-  if(statusFn)el("status").textContent=statusFn();
-  if(el("endOverlay").classList.contains("show"))drawEnd();
-  /* Only the wording changes: redrawing the question here used to reset the
-     20 second clock, redraw the options and clear the answered lock. */
-  el("qmeta").textContent=`${t("q")} ${index+1} / 15`;
-  if(questions.length&&!el("startOverlay").classList.contains("show")&&!el("endOverlay").classList.contains("show")){
-    renderColors();relabelAnswers();renderMoney();
+function buildQuestions(){
+  const available=shuffle(bank),selected=[];
+  for(let level=1;level<=4;level++){
+    const count=[4,5,4,2][level-1];
+    selected.push(...available.filter(x=>x.level===level).slice(0,count));
   }
+  if(selected.length<15)selected.push(...available.filter(x=>!selected.includes(x)).slice(0,15-selected.length));
+  return selected.slice(0,15).sort((a,b)=>a.level-b.level||Math.random()-.5);
 }
 
-function resetGame(){questions=buildQuestions();clearInterval(timerId);index=0;locked=false;fiftyUsed=false;audienceUsed=false;skipUsed=false;jokerRights=3;el("jokerCount").textContent=`${t("joker")}: 3`;[el("fifty"),el("audience"),el("skip")].forEach(b=>b.disabled=false);closeOverlay("audienceOverlay");closeOverlay("endOverlay");renderQuestion();focusFirstAnswer()}
+/* ---------- drawing ---------- */
+function drawSteps(){
+  const state=i=>(SAFE.includes(i)?" is-safe":"")+(i<index?" is-passed":i===index?" is-now":"");
+  $("steps").replaceChildren(...amounts.map((amount,i)=>{
+    const li=make("li",state(i).trim());
+    li.append(make("i","pm-bulb"),make("span","",String(i+1)),make("b","",fmt(amount)));
+    if(SAFE.includes(i))li.append(make("span","pm-sr",t("safeStep")));
+    if(i===index)li.setAttribute("aria-current","step");
+    return li;
+  }));
+  $("bulbs").replaceChildren(...amounts.map((amount,i)=>{const s=make("span",state(i).trim());s.append(make("i","pm-bulb"));return s}));
+  const at=Math.min(index,14),safe=SAFE.find(i=>i>=at);
+  $("no").textContent=$("now-no").textContent=(at+1)+"/15";
+  $("now-prize").textContent=fmt(amounts[at]);
+  $("now-label").textContent=t(safe===14?"topPrize":"nextSafe");
+  $("now-safe").textContent=fmt(amounts[safe]);
+}
 
-/* Focus goes back into the board after a dialog closes; the button that opened
-   it may now be disabled (a used joker) or hidden. */
-function focusFirstAnswer(){const b=answerButtons().find(x=>!x.disabled&&x.style.visibility!=="hidden");if(b)b.focus({preventScroll:true})}
-function closeAudiencePanel(){closeOverlay("audienceOverlay");const a=el("audience");if(!a.disabled)a.focus();else focusFirstAnswer()}
+function drawColours(colors){
+  scene.style.setProperty("--pal","linear-gradient(90deg,"+colors.join(",")+")");
+  strip.replaceChildren(...colors.map((c,i)=>{
+    const f=make("div","pm-frame");
+    f.style.background=c;f.style.setProperty("--i",i);
+    f.setAttribute("role","img");f.setAttribute("aria-label",colorName(c));
+    return f;
+  }));
+}
 
-el("fifty").onclick=useFifty;el("audience").onclick=useAudience;el("skip").onclick=useSkip;
-el("closeAudience").onclick=closeAudiencePanel;
-el("startBtn").onclick=()=>{closeOverlay("startOverlay");resetGame()};
-el("restartBtn").onclick=resetGame;
-/* Only the prize and the question reached are shared, never a film. */
-el("pm-share").onclick=()=>{
-  if(!endState)return;
-  const text=TABLE[lang].shareText.replace("{p}",fmt(endState.prize)).replace("{q}",endState.reached).replace("{u}",GameShare.link());
-  GameShare.share(text,el("pm-share-note"),{copied:t("shareCopied"),failed:t("shareFailed")});
-};
+function showFilm(line,mood){
+  const film=titleOf(questions[index]);
+  caption.replaceChildren(make("p","pm-verdict "+mood,line),make("p","pm-film",film));
+  live.textContent=line+" "+film;
+}
 
+const filmOf=button=>bank[Number(button.dataset.film)];
+const isRight=button=>filmOf(button)===questions[index];
+
+function drawQuestion(){
+  const q=questions[index];
+  drawSteps();drawColours(q.colors);
+  caption.replaceChildren(make("p","",t("question")));
+  live.textContent=t("live",{n:index+1,c:q.colors.map(colorName).join(", ")});
+  getOptions(q).forEach((film,i)=>{
+    const b=answerButtons[i];
+    b.className="pm-answer";b.disabled=false;b.dataset.film=String(bank.indexOf(film));
+    b.querySelector(".pm-answer-text").textContent=titleOf(film);
+  });
+  setPhase("ask");startTimer();
+}
+
+/* ---------- the clock ---------- */
+/* It is measured against the real time, so it also runs in a background tab and while the help window
+   is open: neither may be used to win time. The first 700 ms, while the frames light up, are free. */
+let endAt=0,timerId=0,shownSecond=0;
+function startTimer(){clearInterval(timerId);endAt=performance.now()+SECONDS*1000+700;shownSecond=0;tick();timerId=setInterval(tick,100)}
+function stopTimer(){clearInterval(timerId)}
+function tick(){
+  const left=Math.max(0,Math.min(SECONDS*1000,endAt-performance.now())),second=Math.ceil(left/1000);
+  ring.style.strokeDashoffset=String(251.33*(1-left/(SECONDS*1000)));
+  if(second!==shownSecond){
+    shownSecond=second;
+    $("seconds").textContent=second;
+    timerEl.classList.toggle("is-late",second<=5);
+    if(second<=5&&second>0)sfx.tick();
+  }
+  if(left<=0){if(helpDialog.open)helpDialog.close();timeExpired()}
+}
+
+/* ---------- answering ---------- */
+function markRight(){answerButtons.find(isRight).classList.add("is-right")}
+
+function timeExpired(){
+  if(phase!=="ask")return;
+  stopTimer();setPhase("shown");markRight();sfx.wrong();
+  showFilm(t("timeUp"),"is-bad");
+  addMissed("");
+  later(()=>finish("overTime"),2600);
+}
+
+function choose(btn){
+  if(phase!=="ask"||btn.disabled)return;
+  stopTimer();setPhase("shown");btn.classList.add("is-picked");
+  later(()=>{
+    btn.classList.remove("is-picked");
+    if(isRight(btn)){
+      btn.classList.add("is-right");
+      if(index===14)sfx.win();else sfx.right();
+      showFilm(index===4||index===9?t("rightSafe",{p:fmt(amounts[index])}):t("right"),"is-good");
+      later(next,1500);
+    }else{
+      btn.classList.add("is-wrong");markRight();sfx.wrong();
+      showFilm(t("wrong"),"is-bad");
+      addMissed(titleOf(filmOf(btn)));
+      later(()=>finish("overWrong"),2600);
+    }
+  },600);
+}
+
+function next(skipped){
+  if(index===14){finish(skipped===true?"overSkip":"win");return}
+  index++;drawQuestion();
+}
+
+/* The end window shows the missed film with a small picture of its colours. */
+function addMissed(you){
+  const film=questions[index],w=48/film.colors.length;
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 32">'+film.colors.map((c,i)=>'<rect x="'+i*w+'" width="'+(w+.2)+'" height="32" fill="'+c+'"/>').join("")+"</svg>";
+  missed=[{q:t("q")+" "+(index+1),a:titleOf(film),you:you,img:"data:image/svg+xml,"+encodeURIComponent(svg)}];
+}
+
+function finish(how){
+  const won=how==="win",prize=won?amounts[14]:index>=10?amounts[9]:index>=5?amounts[4]:0,reached=index+1;
+  const isNewBest=saveRecord(prize,reached);
+  if(won){index=15;drawSteps();caption.replaceChildren(make("p","pm-film is-good",t("win")))}
+  setPhase("over");
+  GameEnd.open({
+    label:won?"":t(how),title:t(won?"win":"over"),score:t("score",{p:fmt(prize)}),record:isNewBest,
+    lines:[won?t("winLine"):t("reached",{n:reached})+" "+(prize?t("keepSafe",{n:index>=10?10:5}):t("noSafe")),t("best",{p:fmt(stats.prize)}),t("played",{r:stats.reached,n:stats.played})],
+    missed:missed,again:newGame,
+    share:()=>t("shareText",{p:fmt(prize),q:reached,u:GameShare.link()}),
+    onClose:()=>$("again").focus({preventScroll:true})
+  });
+}
+
+/* ---------- lifelines ---------- */
+function labelLife(b){
+  const used=b.classList.contains("is-used"),name=b.querySelector("b").textContent;
+  b.setAttribute("aria-disabled",used);
+  if(used)b.setAttribute("aria-label",name+" ("+t("used")+")");else b.removeAttribute("aria-label");
+}
+function spend(b){
+  if(phase!=="ask"||b.classList.contains("is-used"))return false;
+  b.classList.add("is-used");labelLife(b);sfx.lifeline();
+  return true;
+}
+function useFifty(){
+  if(!spend($("fifty")))return;
+  shuffle(answerButtons.filter(b=>!isRight(b))).slice(0,2).forEach(b=>{b.classList.add("is-out");b.disabled=true;b.querySelector(".pm-answer-text").textContent=""});
+  /* votes given before for a removed film say nothing any more */
+  const votes=caption.querySelector(".pm-votes");
+  if(votes)answerButtons.forEach((b,i)=>{const bar=votes.querySelector('[data-letter="'+LETTERS[i]+'"]');if(bar&&b.disabled)bar.remove()});
+  live.textContent=t("removed");
+}
+function useAudience(){
+  if(!spend($("audience")))return;
+  /* 50:50 may already have taken films off the board; the audience only votes on the ones still showing. */
+  const shown=answerButtons.map((b,i)=>({b,letter:LETTERS[i],votes:0})).filter(o=>!o.b.disabled);
+  const best=shown.find(o=>isRight(o.b)),others=shuffle(shown.filter(o=>o!==best));
+  best.votes=55+Math.floor(Math.random()*26);
+  let rest=100-best.votes;
+  others.forEach((o,n)=>{o.votes=n===others.length-1?rest:Math.floor(Math.random()*(rest+1));rest-=o.votes});
+  const chart=make("div","pm-votes");
+  chart.setAttribute("role","img");
+  chart.setAttribute("aria-label",t("votes")+": "+shown.map(o=>o.letter+" "+t("pct",{n:o.votes})).join(", "));
+  chart.append(...shown.map(o=>{
+    const col=make("div"),bar=make("i");
+    col.dataset.letter=o.letter;bar.style.height="calc("+(o.votes/80).toFixed(3)+"*(100% - 42px))";
+    col.append(make("span","",t("pct",{n:o.votes})),bar,make("span","",o.letter));
+    return col;
+  }));
+  caption.replaceChildren(chart);
+  live.textContent=chart.getAttribute("aria-label");
+  $("heads").classList.remove("is-voting");void $("heads").offsetWidth;$("heads").classList.add("is-voting");
+}
+function useSkip(){
+  if(!spend($("skip")))return;
+  stopTimer();setPhase("shown");markRight();
+  showFilm(t("skipped"),"");
+  /* Skipping the final question is not answering it, so the top prize is not won. */
+  later(()=>next(true),1700);
+}
+
+/* ---------- start ---------- */
+function newGame(){
+  clearTimeout(waiting);GameEnd.close();ensureAudio();
+  questions=buildQuestions();index=0;missed=[];
+  lifeButtons.forEach(b=>{b.classList.remove("is-used");labelLife(b)});
+  strip.style.setProperty("--wait",phase==="start"?".45s":"0s");
+  drawQuestion();
+  /* The next Tab goes to the first ticket, but no ticket looks chosen. */
+  caption.focus({preventScroll:true});
+}
+
+answerButtons.forEach(b=>b.addEventListener("click",()=>choose(b)));
+$("fifty").addEventListener("click",useFifty);
+$("audience").addEventListener("click",useAudience);
+$("skip").addEventListener("click",useSkip);
+$("start-btn").addEventListener("click",newGame);
+$("again").addEventListener("click",newGame);
+$("sound").addEventListener("click",()=>{soundOn=!soundOn;write(SOUND_KEY,soundOn?"on":"off");labelSound();if(soundOn){ensureAudio();sfx.tick()}});
+$("help").addEventListener("click",()=>helpDialog.showModal());
+helpDialog.addEventListener("click",e=>{if(e.target===helpDialog||e.target.closest("[data-close]"))helpDialog.close()});
+
+/* A-D or 1-4 answer from the keyboard while no window is open. */
 document.addEventListener("keydown",event=>{
-  if(event.key==="Escape"&&el("audienceOverlay").classList.contains("show")){closeAudiencePanel();return}
-  /* A-D or 1-4 answer from the keyboard while no dialog is open. */
-  if(helpDialog.open)return;
-  if(locked||gameBlocked||event.ctrlKey||event.metaKey||event.altKey||!event.key||event.key.length!==1)return;
-  const target=event.target;
-  if(target&&target.closest&&target.closest("input, textarea, select, [contenteditable]"))return;
-  const k=event.key.toLowerCase();let n="abcd".indexOf(k);if(n<0)n="1234".indexOf(k);if(n<0)return;
-  const b=answerButtons()[n];
-  if(b&&!b.disabled&&b.style.visibility!=="hidden"){event.preventDefault();b.click()}
+  if(phase!=="ask"||helpDialog.open||event.repeat||event.ctrlKey||event.metaKey||event.altKey||!event.key||event.key.length!==1)return;
+  if(event.target.closest&&event.target.closest("input, textarea, select, [contenteditable]"))return;
+  const key=event.key.toLowerCase(),n=Math.max("abcd".indexOf(key),"1234".indexOf(key));
+  if(n<0)return;
+  event.preventDefault();choose(answerButtons[n]);
 });
 
-setBlocked(true);
-/* The shared site-wide TR/EN choice (pz:lang) drives the page; the callback runs at
-   once and on every switch, and only relabels (the clock and the board are kept). */
-shared=ToolI18n.setup(TABLE,l=>{lang=l;updateLanguage()});
+/* The page's address fixes the language (window.PZ_PAGE_LANG); this runs once at the start. */
+ToolI18n.setup(TABLE,l=>{
+  lang=l;
+  labelSound();lifeButtons.forEach(labelLife);drawSteps();
+  $("record").hidden=!stats.played;$("record").textContent=recordText();
+});
+setPhase("start");
 })();
 </script>

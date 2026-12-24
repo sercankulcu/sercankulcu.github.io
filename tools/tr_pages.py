@@ -100,7 +100,7 @@ GAMES = {
     '/game/connections/': ('baglantilar', 'Bağlantılar · Kelime Gruplama Oyunu',
         "16 kelimeyi ortak noktası olan dört gruba ayırın; dört hata hakkınız var. Her gün yeni bulmaca, serbest mod ve paylaşılabilir sonuç ızgarası."),
     '/game/memory/': ('hafiza-oyunu', 'Hafıza Oyunu · Kart Eşleştirme, Ücretsiz',
-        "16 kartı çevirip emoji eşlerini bulun; dört tema arasından seçin. En kısa süreniz ve en az hamleniz rekor olarak saklanır."),
+        "12, 16 ya da 24 kartta resim eşlerini bulun: üç resim takımı, hamleye göre bir ile üç arasında yıldız, her boy için ayrı süre ve hamle rekoru."),
     '/game/bulls-and-cows/': ('boga-ve-inek', 'Boğa ve İnek · Sayı Tahmin Oyunu',
         "Rakamları birbirinden farklı dört basamaklı gizli sayıyı bulun; her tahminde doğru yerdeki rakamlar boğa, yanlış yerdekiler inek olarak döner."),
     '/game/flag-quiz/': ('bayrak-quiz', 'Bayrak Quiz · Ülke Bayraklarını Bil',
