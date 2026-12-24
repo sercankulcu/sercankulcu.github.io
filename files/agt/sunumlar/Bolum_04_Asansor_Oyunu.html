@@ -70,19 +70,20 @@ course:
   <dialog class="agt-oyun__dialog" id="lift-help" lang="tr">
     <button type="button" class="agt-oyun__close">Kapat</button>
     <h2>Asansör Oyunu</h2>
+    <div class="agt-oyun__tabs" role="tablist"><button type="button" role="tab" id="lift-help-t1" aria-controls="lift-help-p1" aria-selected="true">Kurallar</button><button type="button" role="tab" id="lift-help-t2" aria-controls="lift-help-p2" aria-selected="false" tabindex="-1">Nasıl çalışır</button><button type="button" role="tab" id="lift-help-t3" aria-controls="lift-help-p3" aria-selected="false" tabindex="-1">Kod</button><button type="button" role="tab" id="lift-help-t4" aria-controls="lift-help-p4" aria-selected="false" tabindex="-1">Kendin dene</button></div>
+    <section role="tabpanel" id="lift-help-p1" aria-labelledby="lift-help-t1">
     <p>Bir kata dokun, asansör oraya gider. Her yolcunun yanında gideceği kat yazar. Turuncu yolcu “Acelem var!” diyor. Acelesi olan yaklaşık 8 saniye, öbürleri 30 saniye bekler. Acelesi olanı taşımak 3 puan, öbürlerini taşımak 1 puandır.</p>
+    <ul>
+      <li><b>1. gün:</b> Kimse yalan söylemez. Oyunu ve puanları tanırsın.</li>
+      <li><b>2. gün:</b> Yolcular “Acelem var!” demenin işe yaradığını fark eder.</li>
+      <li><b>3. gün:</b> Kuralı sen koyarsın, sonra kuralları tabloda karşılaştırırsın.</li>
+    </ul>
+    <p>Kabin dört kişiliktir. Klavyede 1–6 tuşları kat seçer, P duraklatır. Bu pencere açıkken oyun bekler.</p>
+    </section>
+    <section role="tabpanel" id="lift-help-p2" aria-labelledby="lift-help-t2" hidden>
     <h3>Oyun neyi gösteriyor?</h3>
     <p>Yolcunun acelesi olup olmadığı <b>özel bilgidir</b>: bunu yalnız kendisi bilir, sen yalnız söylediğini duyarsın. Sen söze göre öncelik verdiğinde, acelesi olmayan da aynı sözü söyleyerek öne geçebilir. Herkes söyleyince söz hiçbir şey anlatmaz.</p>
     <p>İyi bir kural, doğruyu söylemeyi yolcunun kendi çıkarına uygun hâle getirir. Buna <b>teşvik uyumluluğu</b> denir.</p>
-    <h3>Kendin dene</h3>
-    <ol>
-      <li>2. günde “Acelem var!” diyenlere hiç öncelik verme, en uzun bekleyeni al. Yalan yine yayılıyor mu?
-        <details><summary>Cevap</summary><p>Söyleyenler öbürlerinden az beklemezse yayılmaz. Yalanı kârlı kılan şey, senin söze verdiğin önceliktir. Ama o zaman gerçekten acelesi olana da yardım edemezsin.</p></details></li>
-      <li>3. günde ücreti önce 1, sonra 4, sonra 10 yap. Hangisinde söz anlam kazanıyor?
-        <details><summary>Cevap</summary><p>4’te. Öne geçmek acelesi olana yaklaşık 5, öbürlerine yaklaşık 3 puan kazandırır. Ücret 3 ile 5 arasındaysa yalnız acelesi olan öder. 1’de herkes öder, 10’da hiç kimse.</p></details></li>
-      <li>“Günde bir öncelik hakkı” kuralında kimse para ödemiyor. Yolcu neden yine de doğruyu söylüyor?
-        <details><summary>Cevap</summary><p>Hakkını acelesi olmayan bir seferde harcarsa, acelesi olduğunda öne geçemez. Yalanın bedeli para değil, kaybedilen haktır.</p></details></li>
-    </ol>
     <h3>Yolcular nasıl karar veriyor?</h3>
     <ul>
       <li><b>2. gün:</b> Başta üç yolcudan biri yalan söylemeye yatkındır. Her yeni yolcu o güne kadarki ortalamalara bakar: söyleyenler öbürlerinden en az 1 saniye az beklediyse yalan söyleme olasılığı artar, yoksa azalır.</li>
@@ -92,6 +93,116 @@ course:
     <h3>Modelin sınırları</h3>
     <p>Yolcular başkalarının ücret ödeyeceğini varsaymaz. Herkesin ödediği bir binada öne geçememenin zararı büyür ve 4 puan da herkese makul gelebilir; yani tek denge dürüstlük değildir. Tek hak kuralı da yalnız herkesin acelesi benzer sıklıkta olduğunda iyi çalışır.</p>
     <p>Bu fikrin genel hâli için: M. O. Jackson ve H. F. Sonnenschein, “Overcoming Incentive Constraints by Linking Decisions”, <i>Econometrica</i>, 2007.</p>
+    </section>
+    <section role="tabpanel" id="lift-help-p3" aria-labelledby="lift-help-t3" hidden>
+    <p>Buradaki parçalar oyunun kendi kodundan (<code>asansor.js</code>) alındı. Biraz kısaltıldı, açıklamalar eklendi; <code>...</code> atlanan satırları gösterir. Koddaki <code>w</code> binanın o anki durumudur, <code>p.says</code> yolcunun “Acelem var!” deyip demediğini, <code>p.urgent</code> gerçekten acelesi olup olmadığını tutar.</p>
+    <h3>1. Kapı açılınca önce kim biner? <code>arrive</code></h3>
+<pre><code>function arrive(w) {
+  // asansörün durduğu kat
+  var f = w.y;
+  ...
+  var q = w.wait
+    // bu katta bekleyenler
+    .filter(function (p) { return p.from === f; })
+    .sort(function (a, b) {
+      // önce “Acelem var!” diyenler
+      return (b.says ? 1 : 0) - (a.says ? 1 : 0)
+          // sonra en uzun bekleyen
+          || a.at - b.at;
+    })
+    // kabindeki boş yer kadar kişi
+    .slice(0, CAP - w.cab.length);
+  ...
+}</code></pre>
+    <p>Sıralama yalnız <code>says</code> değerine bakar, <code>urgent</code> değerine bakmaz. Asansör de senin gibi yalnız söyleneni duyar. Özel bilgi, kodda işte bu farktır.</p>
+    <h3>2. İkinci günde yalan nasıl yayılıyor? <code>learner</code></h3>
+<pre><code>function learner() {
+  // yalan söyleme olasılığı
+  var p = 0.35;
+  return function (who, w) {
+    // acelesi olan zaten söyler
+    if (who.urgent) return true;
+    // söyleyenlerin beklemesi
+    var a = waits(w, true);
+    // söylemeyenlerin beklemesi
+    var b = waits(w, false);
+    if (a.length &gt; 1 &amp;&amp; b.length &gt; 1)
+      // yalan kazandırıyor mu?
+      p += mean(a) + 1 &lt; mean(b) ? 0.2 : -0.1;
+    p = Math.max(0, Math.min(0.95, p));
+    // yolcunun 0–1 arası rastgele sayısı
+    return who.lieDraw &lt; p;
+  };
+}</code></pre>
+    <p><b>Örnek:</b> Söyleyenler ortalama 4 saniye, söylemeyenler 7,5 saniye beklemiş olsun. 4 + 1 &lt; 7,5 olduğu için acelesi olmayan her yeni yolcuda olasılık 0,2 artar: 0,35 → 0,55 → 0,75 → 0,95. Üç yolcu sonra neredeyse herkes yalan söyler. Arada 1 saniyelik fark yoksa olasılık her seferinde 0,1 düşer.</p>
+    <h3>3. Üçüncü günün kuralları: <code>ruleClaim</code></h3>
+<pre><code>// öne geçmenin kazandırdığı puan
+var GAIN = { urgent: 5, calm: 3 };
+
+function ruleClaim(rule, fee) {
+  // kimse bir şey söylemesin
+  if (rule === "mute")
+    return function () { return false; };
+  // öncelik ücretli
+  if (rule === "fee")
+    return function (p) { return GAIN[p.urgent ? "urgent" : "calm"] &gt; fee; };
+  // tek hak: yalnız acelesi varken
+  return function (p) { return p.urgent; };
+}</code></pre>
+    <p><b>Örnek:</b> Ücret 4 olsun. Acelesi olan için 5 &gt; 4 doğrudur, öder ve söyler. Acelesi olmayan için 3 &gt; 4 yanlıştır, susar. Böylece kimse zorlanmadan söz yeniden doğruyu anlatır. Teşvik uyumluluğu bu tek karşılaştırmada görünür.</p>
+    <h3>4. Bilgisayar sürücü katı nasıl seçiyor? <code>driver</code></h3>
+<pre><code>function driver(w) {
+  ...
+  for (var f = 0; f &lt; FLOORS; f++) {
+    // bu katta inecekler
+    var off = ...
+    // bu katta binebilecekler
+    var q = ...
+    var g = off.length * 1.4;
+    q.forEach(function (p) { g += p.says ? 3 : 1; });
+    ...
+    // saniye başına kazanç
+    var v = g / (Math.abs(f - w.y) * SPEED + DOOR);
+    if (v &gt; best) { best = v; bf = f; }
+  }
+  // en verimli kata git
+  w.target = bf;
+}</code></pre>
+    <p>Oyunun sonundaki 40 günlük tabloyu bu sürücü hazırlar. Bir kat geçmek 0,7 saniye (<code>SPEED</code>), kapının açık kalması 0,9 saniye (<code>DOOR</code>) sürer.</p>
+    <p><b>Örnek:</b> Boş asansör 1. katta. 2. katta bir şey söylemeyen iki yolcu, 5. katta “Acelem var!” diyen bir yolcu var.</p>
+    <ul>
+      <li>2. kat: 2 / (1 × 0,7 + 0,9) = 1,25</li>
+      <li>5. kat: 3 / (4 × 0,7 + 0,9) ≈ 0,81</li>
+    </ul>
+    <p>Sürücü 2. kata gider. Acelesi olduğunu söyleyen yolcu 3. katta olsaydı 3 / (2 × 0,7 + 0,9) ≈ 1,30 çıkar, önce ona giderdi.</p>
+    <h3>Aynı fikir Python’da</h3>
+    <p>Ücret kuralının tamamı birkaç satıra sığar. Ücret 0 iken herkes söyler; bu, ikinci günün vardığı yerdir.</p>
+<pre><code>KAZANC = {"acelesi olan": 5, "acelesi olmayan": 3}
+
+def soyler(yolcu, ucret):
+    return KAZANC[yolcu] &gt; ucret
+
+for ucret in (0, 1, 4, 10):
+    soyleyen = [y for y in KAZANC if soyler(y, ucret)]
+    print(ucret, soyleyen)
+
+# Beklenen çıktı:
+# 0 ['acelesi olan', 'acelesi olmayan']
+# 1 ['acelesi olan', 'acelesi olmayan']
+# 4 ['acelesi olan']
+# 10 []</code></pre>
+    </section>
+    <section role="tabpanel" id="lift-help-p4" aria-labelledby="lift-help-t4" hidden>
+    <h3>Kendin dene</h3>
+    <ol>
+      <li>2. günde “Acelem var!” diyenlere hiç öncelik verme, en uzun bekleyeni al. Yalan yine yayılıyor mu?
+        <details><summary>Cevap</summary><p>Söyleyenler öbürlerinden az beklemezse yayılmaz. Yalanı kârlı kılan şey, senin söze verdiğin önceliktir. Ama o zaman gerçekten acelesi olana da yardım edemezsin.</p></details></li>
+      <li>3. günde ücreti önce 1, sonra 4, sonra 10 yap. Hangisinde söz anlam kazanıyor?
+        <details><summary>Cevap</summary><p>4’te. Öne geçmek acelesi olana yaklaşık 5, öbürlerine yaklaşık 3 puan kazandırır. Ücret 3 ile 5 arasındaysa yalnız acelesi olan öder. 1’de herkes öder, 10’da hiç kimse.</p></details></li>
+      <li>“Günde bir öncelik hakkı” kuralında kimse para ödemiyor. Yolcu neden yine de doğruyu söylüyor?
+        <details><summary>Cevap</summary><p>Hakkını acelesi olmayan bir seferde harcarsa, acelesi olduğunda öne geçemez. Yalanın bedeli para değil, kaybedilen haktır.</p></details></li>
+    </ol>
+    </section>
   </dialog>
 </div>
 

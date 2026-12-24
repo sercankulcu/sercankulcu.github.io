@@ -70,19 +70,20 @@ course:
   <dialog class="agt-oyun__dialog" id="lift-help" lang="en">
     <button type="button" class="agt-oyun__close">Close</button>
     <h2>The Lift Game</h2>
+    <div class="agt-oyun__tabs" role="tablist"><button type="button" role="tab" id="lift-help-t1" aria-controls="lift-help-p1" aria-selected="true">Rules</button><button type="button" role="tab" id="lift-help-t2" aria-controls="lift-help-p2" aria-selected="false" tabindex="-1">How it works</button><button type="button" role="tab" id="lift-help-t3" aria-controls="lift-help-p3" aria-selected="false" tabindex="-1">Code</button><button type="button" role="tab" id="lift-help-t4" aria-controls="lift-help-p4" aria-selected="false" tabindex="-1">Try it yourself</button></div>
+    <section role="tabpanel" id="lift-help-p1" aria-labelledby="lift-help-t1">
     <p>Tap a floor and the lift goes there. Each person shows the floor they want. An orange person is saying “I’m in a hurry!” Someone in a hurry waits about 8 seconds, everyone else 30. Delivering a person in a hurry earns 3 points, anyone else 1.</p>
+    <ul>
+      <li><b>Day 1:</b> Nobody lies. You get to know the game and the points.</li>
+      <li><b>Day 2:</b> People notice that saying “I’m in a hurry!” works.</li>
+      <li><b>Day 3:</b> You set the rule, then compare the rules in a table.</li>
+    </ul>
+    <p>The cabin holds four. On a keyboard, 1–6 pick a floor and P pauses. The game waits while this window is open.</p>
+    </section>
+    <section role="tabpanel" id="lift-help-p2" aria-labelledby="lift-help-t2" hidden>
     <h3>What is going on?</h3>
     <p>Whether a person is in a hurry is <b>private information</b>: only they know it, and all you hear is what they say. Once you give priority to those who say it, people in no hurry can jump ahead by saying it too. When everybody says it, it tells you nothing.</p>
     <p>A good rule makes telling the truth the best choice for each person. This is called <b>incentive compatibility</b>.</p>
-    <h3>Try it yourself</h3>
-    <ol>
-      <li>On day 2, give no priority to people who say “I’m in a hurry!” and pick up whoever has waited longest. Does lying still spread?
-        <details><summary>Answer</summary><p>Not if those who say it wait as long as the others. It is your priority that makes the lie pay. But then you cannot help the people who really are in a hurry either.</p></details></li>
-      <li>On day 3, set the fee to 1, then 4, then 10. When does the signal mean something?
-        <details><summary>Answer</summary><p>At 4. Moving ahead is worth about 5 points to someone in a hurry and about 3 to the others. With a fee between 3 and 5, only those in a hurry pay. At 1 everyone pays; at 10 nobody does.</p></details></li>
-      <li>Under “One priority a day” nobody pays anything. Why do people still tell the truth?
-        <details><summary>Answer</summary><p>Someone who spends their priority on a trip that can wait will not have it when they need it. The price of the lie is not money but the lost priority.</p></details></li>
-    </ol>
     <h3>How do people decide?</h3>
     <ul>
       <li><b>Day 2:</b> About one person in three starts out willing to lie. Each newcomer looks at the averages so far: if those who said it waited at least 1 second less, lying becomes more likely, and otherwise less likely.</li>
@@ -92,6 +93,116 @@ course:
     <h3>Limits of the model</h3>
     <p>People here do not expect others to pay when they need not. In a building where everyone already pays, being left behind costs more, and 4 points may look reasonable to all of them; honesty is not the only equilibrium. The one-priority rule also works well only when people are in a hurry about equally often.</p>
     <p>For the general idea, see M. O. Jackson and H. F. Sonnenschein, “Overcoming Incentive Constraints by Linking Decisions”, <i>Econometrica</i>, 2007.</p>
+    </section>
+    <section role="tabpanel" id="lift-help-p3" aria-labelledby="lift-help-t3" hidden>
+    <p>These pieces come from the game’s own code (<code>asansor.js</code>). They are slightly shortened and commented; <code>...</code> marks lines left out. In the code, <code>w</code> is the state of the building at that moment, <code>p.says</code> is whether a person says “I’m in a hurry!” and <code>p.urgent</code> is whether they really are.</p>
+    <h3>1. Who gets on first when the doors open? <code>arrive</code></h3>
+<pre><code>function arrive(w) {
+  // the floor the lift has stopped at
+  var f = w.y;
+  ...
+  var q = w.wait
+    // people waiting on this floor
+    .filter(function (p) { return p.from === f; })
+    .sort(function (a, b) {
+      // first those who say “I’m in a hurry!”
+      return (b.says ? 1 : 0) - (a.says ? 1 : 0)
+          // then whoever came first
+          || a.at - b.at;
+    })
+    // as many as there is room for
+    .slice(0, CAP - w.cab.length);
+  ...
+}</code></pre>
+    <p>The sort looks at <code>says</code> and never at <code>urgent</code>. Like you, the lift only hears what people say. In code, that gap is what private information means.</p>
+    <h3>2. How does lying spread on day 2? <code>learner</code></h3>
+<pre><code>function learner() {
+  // probability of lying
+  var p = 0.35;
+  return function (who, w) {
+    // someone in a hurry says it anyway
+    if (who.urgent) return true;
+    // waits of those who said it
+    var a = waits(w, true);
+    // waits of those who did not
+    var b = waits(w, false);
+    if (a.length &gt; 1 &amp;&amp; b.length &gt; 1)
+      // does the lie pay?
+      p += mean(a) + 1 &lt; mean(b) ? 0.2 : -0.1;
+    p = Math.max(0, Math.min(0.95, p));
+    // this person’s random number from 0 to 1
+    return who.lieDraw &lt; p;
+  };
+}</code></pre>
+    <p><b>Example:</b> Say those who spoke up waited 4 seconds on average and the others 7.5. Since 4 + 1 &lt; 7.5, each new person in no hurry raises the probability by 0.2: 0.35 → 0.55 → 0.75 → 0.95. Three people later almost everyone lies. Without that one-second gap it drops by 0.1 each time.</p>
+    <h3>3. The rules of day 3: <code>ruleClaim</code></h3>
+<pre><code>// points gained by moving ahead
+var GAIN = { urgent: 5, calm: 3 };
+
+function ruleClaim(rule, fee) {
+  // nobody says anything
+  if (rule === "mute")
+    return function () { return false; };
+  // priority costs points
+  if (rule === "fee")
+    return function (p) { return GAIN[p.urgent ? "urgent" : "calm"] &gt; fee; };
+  // one priority: only when it matters
+  return function (p) { return p.urgent; };
+}</code></pre>
+    <p><b>Example:</b> Set the fee to 4. For a person in a hurry 5 &gt; 4 is true, so they pay and say it. For the others 3 &gt; 4 is false, so they keep quiet. Nobody is forced, yet what people say is true again. Incentive compatibility comes down to this one comparison.</p>
+    <h3>4. How does the computer driver pick a floor? <code>driver</code></h3>
+<pre><code>function driver(w) {
+  ...
+  for (var f = 0; f &lt; FLOORS; f++) {
+    // people who get off here
+    var off = ...
+    // people who can get on here
+    var q = ...
+    var g = off.length * 1.4;
+    q.forEach(function (p) { g += p.says ? 3 : 1; });
+    ...
+    // gain per second
+    var v = g / (Math.abs(f - w.y) * SPEED + DOOR);
+    if (v &gt; best) { best = v; bf = f; }
+  }
+  // go to the best floor
+  w.target = bf;
+}</code></pre>
+    <p>This driver produces the 40-day table at the end of the game. Passing one floor takes 0.7 seconds (<code>SPEED</code>) and the doors stay open for 0.9 (<code>DOOR</code>).</p>
+    <p><b>Example:</b> The empty lift is on floor 1. Two people on floor 2 say nothing, and one person on floor 5 says “I’m in a hurry!”</p>
+    <ul>
+      <li>Floor 2: 2 / (1 × 0.7 + 0.9) = 1.25</li>
+      <li>Floor 5: 3 / (4 × 0.7 + 0.9) ≈ 0.81</li>
+    </ul>
+    <p>The driver goes to floor 2. Had the person in a hurry been on floor 3, the value would be 3 / (2 × 0.7 + 0.9) ≈ 1.30, and the lift would go there first.</p>
+    <h3>The same idea in Python</h3>
+    <p>The whole fee rule fits in a few lines. With a fee of 0 everybody says it, which is where day 2 is heading.</p>
+<pre><code>GAIN = {"in a hurry": 5, "in no hurry": 3}
+
+def says_it(person, fee):
+    return GAIN[person] &gt; fee
+
+for fee in (0, 1, 4, 10):
+    sayers = [p for p in GAIN if says_it(p, fee)]
+    print(fee, sayers)
+
+# Expected output:
+# 0 ['in a hurry', 'in no hurry']
+# 1 ['in a hurry', 'in no hurry']
+# 4 ['in a hurry']
+# 10 []</code></pre>
+    </section>
+    <section role="tabpanel" id="lift-help-p4" aria-labelledby="lift-help-t4" hidden>
+    <h3>Try it yourself</h3>
+    <ol>
+      <li>On day 2, give no priority to people who say “I’m in a hurry!” and pick up whoever has waited longest. Does lying still spread?
+        <details><summary>Answer</summary><p>Not if those who say it wait as long as the others. It is your priority that makes the lie pay. But then you cannot help the people who really are in a hurry either.</p></details></li>
+      <li>On day 3, set the fee to 1, then 4, then 10. When does the signal mean something?
+        <details><summary>Answer</summary><p>At 4. Moving ahead is worth about 5 points to someone in a hurry and about 3 to the others. With a fee between 3 and 5, only those in a hurry pay. At 1 everyone pays; at 10 nobody does.</p></details></li>
+      <li>Under “One priority a day” nobody pays anything. Why do people still tell the truth?
+        <details><summary>Answer</summary><p>Someone who spends their priority on a trip that can wait will not have it when they need it. The price of the lie is not money but the lost priority.</p></details></li>
+    </ol>
+    </section>
   </dialog>
 </div>
 
