@@ -1088,6 +1088,7 @@ var NUT_NEAR = [], NUT_MID = [], HUSK_NEAR = [], HUSK_MID = [];
     place(sx, sz, false, true);
   }
 })();
+var NUTS = NUT_NEAR.concat(NUT_MID), HUSKS = HUSK_NEAR.concat(HUSK_MID);
 function nutMesh(list, geo, mat, isHusk, cast) {
   var im = new THREE.InstancedMesh(geo, mat, list.length), m = new THREE.Matrix4(), col = new THREE.Color(), sc = new THREE.Vector3();
   for (var i = 0; i < list.length; i++) {
@@ -1100,17 +1101,15 @@ function nutMesh(list, geo, mat, isHusk, cast) {
   tarp.add(im);
   return im;
 }
-/* Only the nuts closest to the camera are big enough on screen for the finer mesh. */
-function close(L) { return L.p.z > 1.45; }
-function further(L) { return !close(L); }
-nutMesh(NUT_NEAR.filter(close), nutGeo(13, 8), nutMat, false, false);
-nutMesh(NUT_NEAR.filter(further), nutGeo(8, 4), nutMat, false, false);
-nutMesh(NUT_MID, nutGeo(6, 4), nutMat, false, false);
-nutMesh(HUSK_NEAR.filter(close), huskGeo(28, 5), huskMat, true, false);
-nutMesh(HUSK_NEAR.filter(further), huskGeo(15, 3), huskMat, true, false);
-nutMesh(HUSK_MID, huskGeo(11, 2), huskMat, true, false);
+/* The mesh gets coarser with the distance from the camera: fine in front, a few pixels across at the far edge. */
+function ring(list, d0, d1) { return list.filter(function (L) { var d = V0.set(L.p.x, L.p.y, L.p.z - 1.5).distanceTo(CAM); return d >= d0 && d < d1; }); }
+[[0, 1.15, 13, 8], [1.15, 1.6, 10, 6], [1.6, 2.3, 8, 4], [2.3, 3.2, 6, 4], [3.2, 99, 5, 3]].forEach(function (r) { nutMesh(ring(NUTS, r[0], r[1]), nutGeo(r[2], r[3]), nutMat, false, false); });
+[[0, 1.15, 28, 5], [1.15, 1.6, 22, 4], [1.6, 2.3, 15, 3], [2.3, 3.2, 11, 2], [3.2, 99, 9, 2]].forEach(function (r) { nutMesh(ring(HUSKS, r[0], r[1]), huskGeo(r[2], r[3]), huskMat, true, false); });
 /* The shadows are cast by eight-sided stand-ins: at the size of a shadow pixel nobody can tell, and a million triangles are saved. */
-nutMesh(NUT_NEAR.concat(NUT_MID), new THREE.OctahedronGeometry(0.98, 0), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }), false, true);
+var nutShade = nutMesh(NUTS, new THREE.OctahedronGeometry(0.98, 0), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }), false, true);
+/* They are sent to the card for the shadows only, not once more for the picture. */
+nutShade.onBeforeShadow = nutShade.onAfterRender = function () { this.count = NUTS.length; };
+nutShade.onBeforeRender = function () { this.count = 0; };
 
 /* ---------- The rake left lying in the nuts ---------- */
 /* Weathered ash: grain streaks along the length, grey sun-bleached patches, a darker polished grip. */
@@ -1765,8 +1764,8 @@ mount({
   prefix: "fsr", app: "serme-app", duration: DURATION, t0: 28.5,
   renderer: renderer, render: render,
   resize: function (w, h) {
-    /* Eleven thousand nuts are the heaviest thing in the series: on high-density screens render at 1.5x, not 2x. */
-    renderer.setPixelRatio(Math.min(renderer.getPixelRatio(), 1.5));
+    /* Eleven thousand nuts are the heaviest thing in the series: on high-density screens render at 1.5x, not 2x, and on phones at 1.25x. */
+    renderer.setPixelRatio(Math.min(renderer.getPixelRatio(), window.matchMedia && matchMedia("(pointer: coarse)").matches ? 1.25 : 1.5));
     camera.aspect = w / h; camera.updateProjectionMatrix();
     composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(w, h);
   },
