@@ -10,14 +10,14 @@ author_profile: true
 
 Scenes drawn pixel by pixel in the browser. No 3D library and no video in any of them: each frame is a pure function of time, rendered into a 320×180 buffer by a software rasteriser written for that scene, reduced to a fixed palette, and looped. The sound is synthesised on the spot rather than recorded.
 
-They have turned out to be about the same thing. Each one is a place where something is expected and nothing comes: the boat stays moored, the train never arrives, the light turns for no one. The weather does the acting.
+Most of them have turned out to be about the same thing: a place where something is expected and nothing comes. The boat stays moored, the train never arrives, the light turns for no one. The weather does the acting.
 
-Within each group the scenes run through one day, from first light to four in the morning.
+Within each group the scenes run through one day, from first light to four in the morning. The aircraft go by number instead.
 
 There is also a separate set of [WebGL studies](/art/webgl/) made with three.js, where those rules are set aside.
 
 
-<nav class="collection-years" aria-label="Groups"><a href="#outside">Outside</a> · <a href="#rooms">Rooms</a> · <a href="#machines">Machines</a> · <a href="#still-lifes">Still lifes</a> · <a href="#cars">Cars</a> · <a href="#aircraft">Aircraft</a> · <a href="#underwater">Underwater</a></nav>
+<nav class="collection-years" aria-label="Groups"><a href="#outside">Outside</a> · <a href="#underwater">Underwater</a> · <a href="#rooms">Rooms</a> · <a href="#still-lifes">Still lifes</a> · <a href="#machines">Machines</a> · <a href="#cars">Cars</a> · <a href="#aircraft">Aircraft and air defence</a></nav>
 
 <h2 class="collection-year" id="outside">Outside <span class="collection-year__count">12</span></h2>
 
@@ -97,7 +97,37 @@ There is also a separate set of [WebGL studies](/art/webgl/) made with three.js,
 
 </div>
 
-<h2 class="collection-year" id="rooms">Rooms <span class="collection-year__count">5</span></h2>
+<h2 class="collection-year" id="underwater">Underwater <span class="collection-year__count">4</span></h2>
+
+<div class="art-grid">
+
+  <a class="art-card" href="/art/ornate-wrasse/">
+    <img src="/images/art/ornate-wrasse.webp" alt="A green ornate wrasse with a turquoise head and an orange band behind the gills swimming above a reef of pink algae, orange sponges and yellow polyps, drawn in pixels" loading="lazy" width="960" height="540">
+    <span class="art-title">Ornate Wrasse</span>
+    <span class="art-meta">The gün balığı on a Mediterranean reef: a male wrasse sculling past and back again, sun rays swaying through blue water, light rippling over pink algae and orange sponges, yellow polyps opening and closing · 48 colours · 48 s loop</span>
+  </a>
+
+  <a class="art-card" href="/art/malawi-tank/">
+    <img src="/images/art/malawi-tank.webp" alt="Lemon yellow and violet-blue cichlids swimming over piled pale stones in a rock aquarium, drawn in pixels" loading="lazy" width="960" height="540">
+    <span class="art-title">Malawi Tank</span>
+    <span class="art-meta">A rock tank from Lake Malawi: yellow princesses keep to the stones while a shoal of icemen, violet blue with yellow tails, goes round in the upper water · 50 colours · 48 s loop</span>
+  </a>
+
+  <a class="art-card" href="/art/clean-up-crew/">
+    <img src="/images/art/clean-up-crew.webp" alt="The floor of a green planted aquarium with panda corydoras, red shrimp, a spotted pleco on driftwood and a golden snail, drawn in pixels" loading="lazy" width="960" height="540">
+    <span class="art-title">Clean-up Crew</span>
+    <span class="art-meta">The night shift of a planted tank: corydoras digging through the sand, cherry shrimp picking at the leaves, a pleco rasping along the driftwood and three snails in no hurry · 50 colours · 48 s loop</span>
+  </a>
+
+  <a class="art-card" href="/art/aquarium/">
+    <img src="/images/art/aquarium.webp" alt="The inside of a lit aquarium: light pooling on the sand, plants, and fish, drawn in pixels" loading="lazy" width="960" height="540">
+    <span class="art-title">Aquarium</span>
+    <span class="art-meta">Inside a lit tank at two in the morning: caustics on the sand, Snell's window overhead, fish going nowhere · 50 colours · 48 s loop</span>
+  </a>
+
+</div>
+
+<h2 class="collection-year" id="rooms">Rooms <span class="collection-year__count">4</span></h2>
 
 <div class="art-grid">
 
@@ -125,10 +155,40 @@ There is also a separate set of [WebGL studies](/art/webgl/) made with three.js,
     <span class="art-meta">An empty laundromat at three in the morning: one washer tumbling a load no one will collect, under a fluorescent tube that keeps failing · 45 colours · 48 s loop</span>
   </a>
 
+</div>
+
+<h2 class="collection-year" id="still-lifes">Still lifes <span class="collection-year__count">5</span></h2>
+
+<div class="art-grid">
+
+  <a class="art-card" href="/art/cup-of-coffee/">
+    <img src="/images/art/cup-of-coffee.webp" alt="A cup of Turkish coffee on its saucer beside a glass of water, steam rising against a window at dawn over the sea, drawn in pixels" loading="lazy" width="960" height="540">
+    <span class="art-title">Coffee at First Light</span>
+    <span class="art-meta">A Turkish coffee going cold by a window at dawn: steam curling gold through the low sun, a glass of water throwing a caustic on the table, and a boat at anchor on a glittering sea · 42 colours · 48 s loop</span>
+  </a>
+
+  <a class="art-card" href="/art/glass-of-tea/">
+    <img src="/images/art/glass-of-tea.webp" alt="A tulip-shaped glass of Turkish tea on a saucer by a kitchen window at sunrise, glowing red, with steam curling up from it, drawn in pixels" loading="lazy" width="960" height="540">
+    <span class="art-title">Tea Going Cold</span>
+    <span class="art-meta">A glass of tea left on a kitchen table at sunrise: low sun through the window, the tea glowing red, steam curling into a quiet room · 50 colours · 48 s loop</span>
+  </a>
+
+  <a class="art-card" href="/art/ashtray/">
+    <img src="/images/art/ashtray.webp" alt="A cigarette left burning in a ceramic ashtray on a wooden desk at night, a thin thread of smoke curling up under a desk lamp, drawn in pixels" loading="lazy" width="960" height="540">
+    <span class="art-title">Ashtray, 4 AM</span>
+    <span class="art-meta">A cigarette left burning on a desk at four in the morning: an ember that breathes on its own, a thread of smoke that rises straight, then curls and spreads under the lamp, and ash that falls once into the bowl · 45 colours · 48 s loop</span>
+  </a>
+
   <a class="art-card" href="/art/the-sword/">
     <img src="/images/art/the-sword.webp" alt="A bearded man holding up a long gilded sword in a red-walled shop hung with iron shields, drawn in pixels" loading="lazy" width="960" height="540">
     <span class="art-title">The Sword</span>
     <span class="art-meta">A long gilded sword held up among embossed shields and carved wood, traced from a photograph: light runs along the blade and wavers on the iron · 62 colours · 48 s loop</span>
+  </a>
+
+  <a class="art-card" href="/art/cold-store/">
+    <img src="/images/art/cold-store.webp" alt="A carcass hanging from a steel hook under fluorescent tubes in a cold store, drawn in pixels" loading="lazy" width="960" height="540">
+    <span class="art-title">Cold Store</span>
+    <span class="art-meta">A carcass on its hook in a cold store, traced from a photograph in an upright frame: it sways a little, a tube flickers, a drop falls to the wet floor · 63 colours · 48 s loop</span>
   </a>
 
 </div>
@@ -187,164 +247,110 @@ There is also a separate set of [WebGL studies](/art/webgl/) made with three.js,
 
 </div>
 
-<h2 class="collection-year" id="still-lifes">Still lifes <span class="collection-year__count">4</span></h2>
-
-<div class="art-grid">
-
-  <a class="art-card" href="/art/cup-of-coffee/">
-    <img src="/images/art/cup-of-coffee.webp" alt="A cup of Turkish coffee on its saucer beside a glass of water, steam rising against a window at dawn over the sea, drawn in pixels" loading="lazy" width="960" height="540">
-    <span class="art-title">Coffee at First Light</span>
-    <span class="art-meta">A Turkish coffee going cold by a window at dawn: steam curling gold through the low sun, a glass of water throwing a caustic on the table, and a boat at anchor on a glittering sea · 42 colours · 48 s loop</span>
-  </a>
-
-  <a class="art-card" href="/art/glass-of-tea/">
-    <img src="/images/art/glass-of-tea.webp" alt="A tulip-shaped glass of Turkish tea on a saucer by a kitchen window at sunrise, glowing red, with steam curling up from it, drawn in pixels" loading="lazy" width="960" height="540">
-    <span class="art-title">Tea Going Cold</span>
-    <span class="art-meta">A glass of tea left on a kitchen table at sunrise: low sun through the window, the tea glowing red, steam curling into a quiet room · 50 colours · 48 s loop</span>
-  </a>
-
-  <a class="art-card" href="/art/ashtray/">
-    <img src="/images/art/ashtray.webp" alt="A cigarette left burning in a ceramic ashtray on a wooden desk at night, a thin thread of smoke curling up under a desk lamp, drawn in pixels" loading="lazy" width="960" height="540">
-    <span class="art-title">Ashtray, 4 AM</span>
-    <span class="art-meta">A cigarette left burning on a desk at four in the morning: an ember that breathes on its own, a thread of smoke that rises straight, then curls and spreads under the lamp, and ash that falls once into the bowl · 45 colours · 48 s loop</span>
-  </a>
-
-  <a class="art-card" href="/art/cold-store/">
-    <img src="/images/art/cold-store.webp" alt="A carcass hanging from a steel hook under fluorescent tubes in a cold store, drawn in pixels" loading="lazy" width="960" height="540">
-    <span class="art-title">Cold Store</span>
-    <span class="art-meta">A carcass on its hook in a cold store, traced from a photograph in an upright frame: it sways a little, a tube flickers, a drop falls to the wet floor · 63 colours · 48 s loop</span>
-  </a>
-
-</div>
-
 <h2 class="collection-year" id="cars">Cars <span class="collection-year__count">5</span></h2>
 
 <div class="art-grid">
 
   <a class="art-card" href="/art/renault-kadjar/">
     <img src="/images/art/renault-kadjar.webp" alt="A white Renault Kadjar parked by the rail on a ferry's wet car deck at dawn on the Dardanelles, drawn in pixels" loading="lazy" width="960" height="540">
-    <span class="art-title">Kadjar on the Ferry, 6 AM</span>
+    <span class="art-title">Renault Kadjar</span>
     <span class="art-meta">A white Kadjar by the rail of the first ferry across the Dardanelles, deck lamps still lit and gulls keeping pace · 48 colours · 48 s loop</span>
   </a>
 
   <a class="art-card" href="/art/dacia-sandero/">
     <img src="/images/art/dacia-sandero.webp" alt="A grey Dacia Sandero Stepway parked on gravel under a walnut tree in front of an old wooden village house on a foggy autumn morning, drawn in pixels" loading="lazy" width="960" height="540">
-    <span class="art-title">Grey Sandero, 7:30 AM</span>
+    <span class="art-title">Dacia Sandero</span>
     <span class="art-meta">A grey Sandero Stepway waits under a walnut tree at a village house above Giresun: fog drifting through the hazel orchards, leaves settling on the bonnet, stove smoke and one lit kitchen window · 49 colours · 48 s loop</span>
   </a>
 
   <a class="art-card" href="/art/opel-astra/">
     <img src="/images/art/opel-astra.webp" alt="A silver Opel Astra H hatchback parked at the guard rail of a lay-by above the Black Sea at sunset, the sun on the horizon laying a glittering path across the water, waves breaking white on rocks below and hazelnut hills fading into haze along the coast" loading="lazy" width="960" height="540">
-    <span class="art-title">Astra, 7:20 PM</span>
+    <span class="art-title">Opel Astra</span>
     <span class="art-meta">A silver Astra H parked at the guard rail above the Black Sea at sunset: the sun's glitter path on the water, waves breaking on the rocks below, hazelnut hills fading into the haze, and a glass of tea left on the dashboard catching the light · 52 colours · 48 s loop</span>
   </a>
 
   <a class="art-card" href="/art/ford-focus/">
     <img src="/images/art/ford-focus.webp" alt="A white Ford Focus hatchback parked at a petrol pump under a brightly lit canopy on a rainy night, the price sign reflected in the wet forecourt, drawn in pixels" loading="lazy" width="960" height="540">
-    <span class="art-title">Ford Focus, 11:40 PM</span>
+    <span class="art-title">Ford Focus</span>
     <span class="art-meta">A white Ford Focus waits at a pump under the canopy's bright tubes: rain falls past the canopy edge, the price sign shimmers in the wet forecourt, and the shop window glows with nobody inside · 43 colours · 48 s loop</span>
   </a>
 
   <a class="art-card" href="/art/toyota-corolla-cross/">
     <img src="/images/art/toyota-corolla-cross.webp" alt="A blue-grey Toyota Corolla Cross with a black roof parked nose out in an empty underground car park under rows of fluorescent tubes, with a green exit sign and a puddle under a dripping pipe, drawn in pixels" loading="lazy" width="960" height="540">
-    <span class="art-title">Corolla Cross, 2:40 AM</span>
+    <span class="art-title">Toyota Corolla Cross</span>
     <span class="art-meta">A blue-grey Corolla Cross reversed into bay 147 on level B2: one tube over the car keeps flickering, a green exit sign glows by the stair door, and a red sprinkler pipe drips into a puddle full of tube reflections · 47 colours · 48 s loop</span>
   </a>
 
 </div>
 
-<h2 class="collection-year" id="aircraft">Aircraft <span class="collection-year__count">10</span></h2>
+<h2 class="collection-year" id="aircraft">Aircraft and air defence <span class="collection-year__count">11</span></h2>
 
 <div class="art-grid">
 
-  <a class="art-card" href="/art/f-16-fighting-falcon/">
-    <img src="/images/art/f-16-fighting-falcon.webp" alt="An F-16 Fighting Falcon in two greys with a small Turkish flag on the tail, flying low over green hills and small bays of the Black Sea in early light, with haze over the water, drawn in pixels" loading="lazy" width="960" height="540">
-    <span class="art-title">F-16, 6:40 AM</span>
-    <span class="art-meta">An F-16 in two greys with the Turkish flag on its tail, low over green hills and small bays of the Black Sea while the haze is still on the water · 56 colours · 48 s loop</span>
-  </a>
-
   <a class="art-card" href="/art/f-4-phantom/">
     <img src="/images/art/f-4-phantom.webp" alt="An F-4 Phantom in green and tan camouflage with a small Turkish flag on the tail, trailing dark smoke over a patchwork of wheat fields and a pale salt lake in Central Anatolia, drawn in pixels" loading="lazy" width="960" height="540">
-    <span class="art-title">Phantom, 8:15 AM</span>
+    <span class="art-title">F-4 Phantom II</span>
     <span class="art-meta">A camouflaged Phantom with the Turkish flag on its tail trails dark smoke over the wheat fields of Central Anatolia and a pale salt lake · 58 colours · 48 s loop</span>
-  </a>
-
-  <a class="art-card" href="/art/f-18-hornet/">
-    <img src="/images/art/f-18-hornet.webp" alt="A two-tone grey F/A-18 Hornet flying over a steel-coloured ocean flecked with white, broken rain clouds passing beneath it and thin rain across the picture, drawn in pixels" loading="lazy" width="960" height="540">
-    <span class="art-title">Hornet, 10:20 AM</span>
-    <span class="art-meta">A grey Hornet between two showers over the open ocean: whitecaps, low cloud sliding underneath, thin rain across the lens · 48 colours · 48 s loop</span>
   </a>
 
   <a class="art-card" href="/art/f-5-freedom-fighter/">
     <img src="/images/art/f-5-freedom-fighter.webp" alt="An F-5 painted red and white like the jets of the Turkish Stars, with a small Turkish flag on the tail, trailing white smoke over turquoise bays, pale rock and pine woods on the Mediterranean, drawn in pixels" loading="lazy" width="960" height="540">
-    <span class="art-title">F-5, 11 AM</span>
+    <span class="art-title">F-5 Freedom Fighter</span>
     <span class="art-meta">An F-5 in the red and white of the Turkish Stars draws white smoke along turquoise bays, pale rock and pine woods · 58 colours · 48 s loop</span>
+  </a>
+
+  <a class="art-card" href="/art/f-14-tomcat/">
+    <img src="/images/art/f-14-tomcat.webp" alt="A pale grey F-14 Tomcat with black tail fins and half-swept wings above a dark sea at sunset, the sun touching the horizon and laying a path of orange light across the water, drawn in pixels" loading="lazy" width="960" height="540">
+    <span class="art-title">F-14 Tomcat</span>
+    <span class="art-meta">A Tomcat with black tails and half-swept wings runs along the sunset, a road of orange light lying across the water beside it · 56 colours · 48 s loop</span>
   </a>
 
   <a class="art-card" href="/art/f-15-eagle/">
     <img src="/images/art/f-15-eagle.webp" alt="A blue-grey F-15 Eagle high above a bright sea of billowing cloud under a deep blue midday sky, blue shadows lying in the folds of the cloud, drawn in pixels" loading="lazy" width="960" height="540">
-    <span class="art-title">Eagle, 1 PM</span>
+    <span class="art-title">F-15 Eagle</span>
     <span class="art-meta">An Eagle above the weather at midday: a floor of white cloud with blue shadows in its folds and, here and there, a hole down to the sea · 50 colours · 48 s loop</span>
+  </a>
+
+  <a class="art-card" href="/art/f-16-fighting-falcon/">
+    <img src="/images/art/f-16-fighting-falcon.webp" alt="An F-16 Fighting Falcon in two greys with a small Turkish flag on the tail, flying low over green hills and small bays of the Black Sea in early light, with haze over the water, drawn in pixels" loading="lazy" width="960" height="540">
+    <span class="art-title">F-16 Fighting Falcon</span>
+    <span class="art-meta">An F-16 in two greys with the Turkish flag on its tail, low over green hills and small bays of the Black Sea while the haze is still on the water · 56 colours · 48 s loop</span>
+  </a>
+
+  <a class="art-card" href="/art/f-18-hornet/">
+    <img src="/images/art/f-18-hornet.webp" alt="A two-tone grey F/A-18 Hornet flying over a steel-coloured ocean flecked with white, broken rain clouds passing beneath it and thin rain across the picture, drawn in pixels" loading="lazy" width="960" height="540">
+    <span class="art-title">F-18 Hornet</span>
+    <span class="art-meta">A grey Hornet between two showers over the open ocean: whitecaps, low cloud sliding underneath, thin rain across the lens · 48 colours · 48 s loop</span>
+  </a>
+
+  <a class="art-card" href="/art/f-22-raptor/">
+    <img src="/images/art/f-22-raptor.webp" alt="A grey F-22 Raptor with a gold-tinted canopy over snowy mountains turned blue and violet after sunset, the first stars out and a few lit windows in the valleys, drawn in pixels" loading="lazy" width="960" height="540">
+    <span class="art-title">F-22 Raptor</span>
+    <span class="art-meta">A Raptor over mountains that have gone violet: the first stars out, a few lit windows at the bottom of the valleys · 59 colours · 48 s loop</span>
   </a>
 
   <a class="art-card" href="/art/f-35-lightning/">
     <img src="/images/art/f-35-lightning.webp" alt="A dark grey F-35 Lightning II with a gold-tinted canopy flying along a fjord between steep walls of spruce and rock with snow on the tops, drawn in pixels" loading="lazy" width="960" height="540">
-    <span class="art-title">Lightning, 3:30 PM</span>
+    <span class="art-title">F-35 Lightning II</span>
     <span class="art-meta">A dark grey Lightning II follows a fjord between spruce woods and the first snow, the sun already low · 56 colours · 48 s loop</span>
   </a>
 
   <a class="art-card" href="/art/f-104-starfighter/">
     <img src="/images/art/f-104-starfighter.webp" alt="A bare-metal F-104 Starfighter with a dark nose, fuel tanks on the tips of its short white wings and a small Turkish flag on the tail, flying over the snow-capped ridges of the Taurus Mountains in late light, drawn in pixels" loading="lazy" width="960" height="540">
-    <span class="art-title">Starfighter, 5 PM</span>
+    <span class="art-title">F-104 Starfighter</span>
     <span class="art-meta">A bare-metal Starfighter with the Turkish flag on its tail and tanks on the tips of its short wings, over the snow-capped ridges of the Taurus · 56 colours · 48 s loop</span>
-  </a>
-
-  <a class="art-card" href="/art/f-14-tomcat/">
-    <img src="/images/art/f-14-tomcat.webp" alt="A pale grey F-14 Tomcat with black tail fins and half-swept wings above a dark sea at sunset, the sun touching the horizon and laying a path of orange light across the water, drawn in pixels" loading="lazy" width="960" height="540">
-    <span class="art-title">Tomcat, 7:45 PM</span>
-    <span class="art-meta">A Tomcat with black tails and half-swept wings runs along the sunset, a road of orange light lying across the water beside it · 56 colours · 48 s loop</span>
-  </a>
-
-  <a class="art-card" href="/art/f-22-raptor/">
-    <img src="/images/art/f-22-raptor.webp" alt="A grey F-22 Raptor with a gold-tinted canopy over snowy mountains turned blue and violet after sunset, the first stars out and a few lit windows in the valleys, drawn in pixels" loading="lazy" width="960" height="540">
-    <span class="art-title">Raptor, 8:50 PM</span>
-    <span class="art-meta">A Raptor over mountains that have gone violet: the first stars out, a few lit windows at the bottom of the valleys · 59 colours · 48 s loop</span>
   </a>
 
   <a class="art-card" href="/art/f-117-nighthawk/">
     <img src="/images/art/f-117-nighthawk.webp" alt="A black, many-sided F-117 Nighthawk crossing a city at night, rows of orange street lamps and dark parks beneath it, a small moon and stars above, drawn in pixels" loading="lazy" width="960" height="540">
-    <span class="art-title">Nighthawk, 2 AM</span>
+    <span class="art-title">F-117 Nighthawk</span>
     <span class="art-meta">A Nighthawk with its lights off crosses a sleeping city: street lamps in rows, dark parks, a small cold moon · 50 colours · 48 s loop</span>
   </a>
 
-</div>
-
-<h2 class="collection-year" id="underwater">Underwater <span class="collection-year__count">4</span></h2>
-
-<div class="art-grid">
-
-  <a class="art-card" href="/art/ornate-wrasse/">
-    <img src="/images/art/ornate-wrasse.webp" alt="A green ornate wrasse with a turquoise head and an orange band behind the gills swimming above a reef of pink algae, orange sponges and yellow polyps, drawn in pixels" loading="lazy" width="960" height="540">
-    <span class="art-title">Ornate Wrasse</span>
-    <span class="art-meta">The gün balığı on a Mediterranean reef: a male wrasse sculling past and back again, sun rays swaying through blue water, light rippling over pink algae and orange sponges, yellow polyps opening and closing · 48 colours · 48 s loop</span>
-  </a>
-
-  <a class="art-card" href="/art/malawi-tank/">
-    <img src="/images/art/malawi-tank.webp" alt="Lemon yellow and violet-blue cichlids swimming over piled pale stones in a rock aquarium, drawn in pixels" loading="lazy" width="960" height="540">
-    <span class="art-title">Malawi Tank</span>
-    <span class="art-meta">A rock tank from Lake Malawi: yellow princesses keep to the stones while a shoal of icemen, violet blue with yellow tails, goes round in the upper water · 50 colours · 48 s loop</span>
-  </a>
-
-  <a class="art-card" href="/art/clean-up-crew/">
-    <img src="/images/art/clean-up-crew.webp" alt="The floor of a green planted aquarium with panda corydoras, red shrimp, a spotted pleco on driftwood and a golden snail, drawn in pixels" loading="lazy" width="960" height="540">
-    <span class="art-title">Clean-up Crew</span>
-    <span class="art-meta">The night shift of a planted tank: corydoras digging through the sand, cherry shrimp picking at the leaves, a pleco rasping along the driftwood and three snails in no hurry · 50 colours · 48 s loop</span>
-  </a>
-
-  <a class="art-card" href="/art/aquarium/">
-    <img src="/images/art/aquarium.webp" alt="The inside of a lit aquarium: light pooling on the sand, plants, and fish, drawn in pixels" loading="lazy" width="960" height="540">
-    <span class="art-title">Aquarium</span>
-    <span class="art-meta">Inside a lit tank at two in the morning: caustics on the sand, Snell's window overhead, fish going nowhere · 50 colours · 48 s loop</span>
+  <a class="art-card" href="/art/rapier/">
+    <img src="/images/art/rapier.webp" alt="A Rapier air-defence post above the sea at dusk: a radar dish on a trailer, an operator at the optical tracker, a Land Rover, and a launcher with one missile leaving in a burst of flame, drawn in pixels" loading="lazy" width="960" height="540">
+    <span class="art-title">Rapier Air Defence System</span>
+    <span class="art-meta">Every part of a Rapier post at work: the radar turns, one missile goes up, and two soldiers carry in the next · 72 colours · 48 s loop</span>
   </a>
 
 </div>
