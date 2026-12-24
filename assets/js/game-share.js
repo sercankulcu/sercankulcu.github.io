@@ -228,8 +228,9 @@
     });
     menu.appendChild(c);
 
-    /* Inside an open <dialog> the rest of the page cannot be clicked, so the menu goes in there. */
-    ((anchor && anchor.closest && anchor.closest("dialog[open]")) || document.body).appendChild(menu);
+    /* Inside an open <dialog> the rest of the page cannot be clicked, so the menu goes in there;
+       in full screen only the full screen element is drawn. */
+    ((anchor && anchor.closest && anchor.closest("dialog[open]")) || document.fullscreenElement || document.body).appendChild(menu);
     place(menu, anchor);
 
     var items = Array.prototype.slice.call(menu.querySelectorAll("a, button"));

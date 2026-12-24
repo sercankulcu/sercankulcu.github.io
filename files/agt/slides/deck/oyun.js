@@ -21,6 +21,48 @@
     });
   }
 
+  /* ⛶ düğmesi: çerçeveyi tam ekrana alır (Esc ya da düğmeyle çıkılır) */
+  function fullButton(game, frame, fit) {
+    var head = game.querySelector(".agt-oyun__head");
+    if (!head || !frame.requestFullscreen) return;
+    var full = document.createElement("button"), en = isEn(game);
+    full.type = "button";
+    full.className = "agt-oyun__full";
+    full.textContent = "⛶";
+    head.insertBefore(full, head.querySelector(".agt-oyun__help") || null);
+    function label() {
+      var on = document.fullscreenElement === frame;
+      var t = on ? (en ? "Exit full screen" : "Tam ekrandan çık") : (en ? "Full screen" : "Tam ekran");
+      full.setAttribute("aria-label", t);
+      full.title = t;
+      full.setAttribute("aria-pressed", String(on));
+    }
+    full.addEventListener("click", function () {
+      if (document.fullscreenElement === frame) document.exitFullscreen();
+      else frame.requestFullscreen().catch(function () {});
+    });
+    document.addEventListener("fullscreenchange", function () { label(); fit(); });
+    label();
+  }
+
+  /* 800×600 sahnesi olmayan oyunlar (Asansör, Kestirme Yol): sayfada boyu içeriğe göre uzar,
+     tam ekranda bütünü pencereye sığacak kadar büyür ve ortalanır */
+  document.querySelectorAll(".agt-lift.agt-oyun").forEach(function (game) {
+    var frame = document.createElement("div");
+    frame.className = "agt-oyun-serbest";
+    game.parentNode.insertBefore(frame, game);
+    frame.appendChild(game);
+    function fit() {
+      if (document.fullscreenElement !== frame) { game.style.transform = ""; return; }
+      var w = window.innerWidth, h = window.innerHeight, gw = game.offsetWidth, gh = game.offsetHeight;
+      var s = Math.max(.58, Math.min(w / gw, h / gh));
+      game.style.transform = "translate(" + Math.max(0, (w - gw * s) / 2) + "px," + Math.max(0, (h - gh * s) / 2) + "px) scale(" + s + ")";
+    }
+    if (window.ResizeObserver) new ResizeObserver(fit).observe(game);
+    window.addEventListener("resize", fit);
+    fullButton(game, frame, fit);
+  });
+
   stages.forEach(function (stage) {
     var frame = document.createElement("div");
     frame.className = "agt-oyun-frame";
@@ -99,29 +141,7 @@
     if (window.ResizeObserver) new ResizeObserver(fit).observe(frame);
     window.addEventListener("resize", fit);
 
-    /* ⛶ düğmesi: sahneyi tam ekrana alır (Esc ya da düğmeyle çıkılır) */
-    var head = stage.querySelector(".agt-oyun__head");
-    if (head && frame.requestFullscreen) {
-      var full = document.createElement("button");
-      full.type = "button";
-      full.className = "agt-oyun__full";
-      full.textContent = "⛶";
-      var help = head.querySelector(".agt-oyun__help");
-      head.insertBefore(full, help || null);
-      var label = function () {
-        var en = isEn(stage);
-        var t = isFull() ? (en ? "Exit full screen" : "Tam ekrandan çık") : (en ? "Full screen" : "Tam ekran");
-        full.setAttribute("aria-label", t);
-        full.title = t;
-        full.setAttribute("aria-pressed", String(isFull()));
-      };
-      full.addEventListener("click", function () {
-        if (isFull()) document.exitFullscreen();
-        else frame.requestFullscreen().catch(function () {});
-      });
-      document.addEventListener("fullscreenchange", function () { label(); fit(); });
-      label();
-    }
+    fullButton(stage, frame, fit);
     fit();
   });
 
