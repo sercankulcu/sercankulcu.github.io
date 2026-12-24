@@ -5,7 +5,7 @@ jantlar) vektor olarak cizilir; koordinatlar fotografin pikselleridir. Cizim kuc
 gorseline indirilir (en cok 62 renk, saydamlik var/yok) ve sahnede `var CAR = {...}` satirina yazilir.
 Sahne icindeki yeri, golgesi ve yansimasi: assets/js/art-car.js.
 
-Hareketli parcalar (on kapi, aynalar, donen ve kivrilan tekerlekler, yanan farlar, sinyaller, tavan
+Hareketli parcalar (on kapi, aynalar, direksiyonla kivrilan on tekerlekler, yanan farlar, sinyaller, tavan
 lambasi) ayni cizimin degisen durumlaridir: her durum bastan cizilir, dinlenme halinden farkli
 pikselleri kucuk yamalar olarak `parts` alanina yazilir. Kapi ve kabin, fotografa oturtulan kameradan
 (VIEW) gercek perspektifle dondurulur.
@@ -1087,17 +1087,17 @@ GLOW = {
     'toyota-corolla-cross': dict(day=((330, 184, 40), (400, 175, 40), (62, 183, 34)), head=((376, 195, 48), (408, 191, 48), (56, 198, 40)), turn=((340, 196, 40), (400, 187, 40), (60, 192, 34), (514, 122, 24))),
     'ford-focus': dict(head=((24, 114, 40),), stop=((474, 38, 44),), turn=((10, 143, 30), (120, 111, 24), (492, 54, 30))),
 }
-# on tekerlegin durumlari: yol (m) ve adim, direksiyon acilari
+# on tekerlegin durumlari: direksiyon acilari
 WHEEL = {
-    'opel-astra': dict(roll=-.34, r=.316, n=12, steer=(-21, -17, -13, -9, -5, 5, 9, 13, 17, 21, 25), rim=((413, 357), 41, 61, (51, 80)),
+    'opel-astra': dict(r=.316, steer=(-21, -17, -13, -9, -5, 5, 9, 13, 17, 21, 25), rim=((413, 357), 41, 61, (51, 80)),
                       arch=[(290, 470, 1), (290, 402, 1), (336, 400, 1), (346, 344), (366, 296), (394, 262), (424, 250, 1), (424, 470, 1)]),
-    'renault-kadjar': dict(roll=.26, r=.345, n=10, steer=(-25, -21, -17, -13, -9, -5, 5, 9, 13, 17, 21, 24), rim=((319, 312), 48, 57, (64, 79)),
+    'renault-kadjar': dict(r=.345, steer=(-25, -21, -17, -13, -9, -5, 5, 9, 13, 17, 21, 24), rim=((319, 312), 48, 57, (64, 79)),
                            arch=[(319, 204, 1), (342, 222), (362, 250), (378, 285), (386, 320), (385, 352, 1), (430, 440, 1), (319, 440, 1)]),
-    'dacia-sandero': dict(roll=.42, r=.31, n=12, steer=(-14, -11, -8, -5, 5, 9, 13, 17, 21, 25), rim=((348, 297), 23, 47, (30, 60)),
+    'dacia-sandero': dict(r=.31, steer=(-14, -11, -8, -5, 5, 9, 13, 17, 21, 25), rim=((348, 297), 23, 47, (30, 60)),
                           arch=[(260, 420, 1), (260, 345, 1), (298, 338, 1), (306, 280), (322, 236), (346, 210, 1), (348, 420, 1)]),
-    'toyota-corolla-cross': dict(roll=.45, r=.345, n=12, steer=(-10, -8, -6, -4, 4, 7, 10, 13, 16, 19), rim=((449, 314), 17, 60, (23, 76)),
+    'toyota-corolla-cross': dict(r=.345, steer=(-10, -8, -6, -4, 4, 7, 10, 13, 16, 19), rim=((449, 314), 17, 60, (23, 76)),
                                  arch=[(370, 420, 1), (370, 354, 1), (416, 350, 1), (417, 336, 1), (422, 270), (436, 226), (450, 214, 1), (450, 420, 1)]),
-    'ford-focus': dict(roll=-.5476, r=.305, n=28, steer=(-28, -23, -18, -13, -8, 8, 13, 18, 23, 28), rim=((88, 167), 32, 31, (36, 34)),
+    'ford-focus': dict(r=.305, steer=(-28, -23, -18, -13, -8, 8, 13, 18, 23, 28), rim=((88, 167), 32, 31, (36, 34)),
                        arch=[(88, 126, 1), (64, 131), (50, 146), (45, 170, 1), (40, 230, 1), (88, 230, 1)]),
 }
 HUBS = {  # tekerlekler: merkez ve lastik yaricaplari (govde yaylanirken yerinde kalir)
@@ -1243,10 +1243,7 @@ def parts(name, out=None):
     ky = sh / (box[3] - box[1])
     tr = lambda q: ((q[0] - box[0]) * k, (q[1] - box[1]) * ky)
     ext = D['ext']
-    sg = -VIEW[name].sign
-    split = tr((sum(h[0] for h in HUBS[name]) / 2, 0))[0] + ext[0]
     jobs = [('rest', REST, (), False, 0.)]
-    jobs += [('rolled', State(rot=sg * W['roll'] / W['r'] * (i + 1) / W['n']), (), False, 0.) for i in range(W['n'])]
     jobs += [('steer', State(steer=math.radians(a)), (), False, 0.) for a in W['steer']]
     jobs += [('mirror', State(fold=f), (), False, 0.) for f in (.33, .67, 1.)]
     jobs += [('cabin', REST, (), True, 0.)]
@@ -1257,11 +1254,7 @@ def parts(name, out=None):
     F = {}
     for j, (im, _) in zip(jobs, done):
         F.setdefault(j[0], []).append(im)
-    rest, rolled = F.pop('rest')[0], F.pop('rolled')
-    side = np.arange(rest.shape[1]) < split
-    fr = side if HUBS[name][0][0] < HUBS[name][1][0] else ~side
-    G = {'front': [np.where(fr[None, :, None], f, rest) for f in rolled], 'rear': [np.where(fr[None, :, None], rest, f) for f in rolled]}
-    G.update(F)
+    rest, G = F.pop('rest')[0], F
     if out:
         for g in G:
             for i, f in enumerate(G[g]):
@@ -1270,9 +1263,7 @@ def parts(name, out=None):
     S = S / abs(S[2, :3]).max()
     t = ', ext: [%s]' % ', '.join(map(str, ext))
     t += ', view: [%s]' % ', '.join('%.5g' % v for v in S.ravel())
-    st = (np.array(tr(VIEW[name].at((-1.3 + W['roll'], VIEW[name].track, 0)))) - np.array(tr(VIEW[name].at((-1.3, VIEW[name].track, 0))))) / W['roll']
-    t += ', step: [%.2f, %.2f]' % tuple(st)
-    t += ', roll: %g, angles: [%s]' % (W['roll'], ', '.join(map(str, W['steer'])))
+    t += ', angles: [%s]' % ', '.join(map(str, W['steer']))
     t += ', hubs: [%s]' % ', '.join('[%.1f, %.1f, %.1f, %.1f]' % (tr(h[:2]) + (h[2] * k, h[3] * ky)) for h in HUBS[name])
     t += ', doors: [%s]' % ', '.join('[%s]' % ', '.join('%.1f' % v for v in e) for e in ends)
     t += ', lamps: { %s }' % ', '.join('%s: [%s]' % (g, ', '.join('[%.1f, %.1f, %.1f]' % (tr(q[:2]) + (q[2] * k,)) for q in GLOW[name][g])) for g in GLOW[name])

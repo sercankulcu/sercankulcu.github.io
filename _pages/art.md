@@ -278,13 +278,13 @@ There is also a separate set of [WebGL studies](/art/webgl/) made with three.js,
   <a class="art-card" href="/art/ford-focus/">
     <img src="/images/art/ford-focus.webp" alt="A white Ford Focus hatchback parked at a petrol pump under a brightly lit canopy on a rainy night, the price sign reflected in the wet forecourt, drawn in pixels" loading="lazy" width="960" height="540">
     <span class="art-title">Ford Focus</span>
-    <span class="art-meta">A white Ford Focus waits at a pump under the canopy's bright tubes: rain falls past the canopy edge, the price sign shimmers in the wet forecourt, and the shop window glows with nobody inside. The door swings open, the wipers sweep and the car rolls back from the pump · 48 colours · 48 s loop</span>
+    <span class="art-meta">A white Ford Focus waits at a pump under the canopy's bright tubes: rain falls past the canopy edge, the price sign shimmers in the wet forecourt, and the shop window glows with nobody inside. The door swings open, the wipers sweep and the headlamps light the kerb · 48 colours · 48 s loop</span>
   </a>
 
   <a class="art-card" href="/art/toyota-corolla-cross/">
     <img src="/images/art/toyota-corolla-cross.webp" alt="A blue-grey Toyota Corolla Cross with a black roof parked nose out in an empty underground car park under rows of fluorescent tubes, with a green exit sign and a puddle under a dripping pipe, drawn in pixels" loading="lazy" width="960" height="540">
     <span class="art-title">Toyota Corolla Cross</span>
-    <span class="art-meta">A blue-grey Corolla Cross reversed into bay 147 on level B2: one tube over the car keeps flickering, a green exit sign glows by the stair door, and a red sprinkler pipe drips into a puddle full of tube reflections. The car wakes up, opens its door and rolls out with its headlamps on the floor · 50 colours · 48 s loop</span>
+    <span class="art-meta">A blue-grey Corolla Cross reversed into bay 147 on level B2: one tube over the car keeps flickering, a green exit sign glows by the stair door, and a red sprinkler pipe drips into a puddle full of tube reflections. The car wakes up, opens its door and lights the floor with its headlamps · 50 colours · 48 s loop</span>
   </a>
 
 </div>

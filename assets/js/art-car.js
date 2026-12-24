@@ -1,7 +1,7 @@
 /* The five car scenes on /art/ (renault-kadjar, dacia-sandero, opel-astra, ford-focus,
    toyota-corolla-cross). tools/art_cars.py draws each car and writes it into the page as
    `var CAR = {...}`; this file unpacks it, puts the car into the state asked for (front door,
-   mirrors, wheels, lamps, how far it has rolled) and answers where the car, its shadow, its
+   mirrors, front wheels, lamps) and answers where the car, its shadow, its
    reflection and the light of its lamps fall in the W x H buffer. */
 (function () {
   "use strict";
@@ -117,21 +117,19 @@
     }
 
     var self = {
-      on: on, rgb: rgb, dx: 0, dy: 0,
-      /* s: { door 0..1, mirror 0 open..1 folded, steer degrees, roll metres, nose, tail (pixels down), cabin, head, turn, ... 0..1 } */
+      on: on, rgb: rgb,
+      /* s: { door 0..1, mirror 0 open..1 folded, steer degrees, nose, tail (pixels down), cabin, head, turn, ... 0..1 } */
       set: function (s) {
-        var nd = parts.door ? parts.door.cells.length : 0, nr = parts.front ? parts.front.cells.length : 0;
+        var nd = parts.door ? parts.door.cells.length : 0;
         var fd = Math.round((s.door || 0) * nd) - 1, fm = parts.mirror ? Math.round((s.mirror || 0) * parts.mirror.cells.length) - 1 : -1;
-        var fr = car.roll ? Math.round((s.roll || 0) / car.roll * nr) : 0;
         var st = -1, best = 2.5;
         if (car.angles) for (var a = 0; a < car.angles.length; a++) { var e = Math.abs(car.angles[a] - (s.steer || 0)); if (e < Math.min(best, Math.abs(s.steer || 0))) { best = e; st = a; } }
-        var lit = Object.keys(parts).filter(function (n) { return !/^(front|rear|steer|mirror|door)$/.test(n); });
-        var kk = [fd, fm, fr, st, s.nose | 0, s.tail | 0].concat(lit.map(function (n) { return Math.round((s[n] || 0) * 50); })).join();
+        var lit = Object.keys(parts).filter(function (n) { return !/^(steer|mirror|door)$/.test(n); });
+        var kk = [fd, fm, st, s.nose | 0, s.tail | 0].concat(lit.map(function (n) { return Math.round((s[n] || 0) * 50); })).join();
         if (kk === key) return false;
         key = kk;
         folded = fm >= 0;
         now.set(base); solidNow.set(has);
-        if (fr > 0) { lay("front", fr - 1, 1); lay("rear", fr - 1, 1); }
         if (st >= 0) lay("steer", st, 1);
         lay("mirror", fm, 1);
         if (s.cabin > 0) lay("cabin", 0, s.cabin);
@@ -139,10 +137,6 @@
         lay("door", fd, 1);
         lean(s.nose | 0, s.tail | 0);
         door = fd >= 0 ? car.doors[fd] : null;
-        /* rolling: whole pixels, sideways first, the drop following the slope of the ground line */
-        var m = fr > 0 ? fr / nr * car.roll : 0;
-        self.dx = Math.round(car.step ? car.step[0] * m : 0); self.dy = Math.round(car.step ? car.step[1] * m : 0);
-        X = car.x + self.dx; Y = car.y + self.dy;
         on.fill(0);
         for (var y = 0; y < bh; y++) {
           var py = Y - E[1] + y;
