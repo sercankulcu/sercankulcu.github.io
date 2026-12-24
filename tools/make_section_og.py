@@ -124,9 +124,9 @@ p{margin:24px 0 0;font-size:31px;line-height:1.35;color:%(SOFT)s}
 # Art ve WebGL: sağda sahnelerin kendisinden altı karelik bir ızgara
 GALLERY_TEXT = {
     'art': ('Art', 'Pixel scenes drawn in the browser, one day at a time', 'images/art',
-            ['silent-pier.webp', 'night-train.webp', 'tea-garden.webp', 'defragmenting.webp', 'lighthouse-in-the-storm.webp', 'cup-of-coffee.webp']),
+            ['aquarium.webp', 'f-5-freedom-fighter.webp', 'opel-astra.webp', 'tea-garden.webp', 'lighthouse-in-the-storm.webp', 'cup-of-coffee.webp']),
     'art-webgl': ('WebGL Studies', 'Light, glass and fog rendered in three.js', 'images/art/webgl',
-                  ['turbines-in-the-fog.webp', 'harbour-at-night.webp', 'misty-forest.webp', 'library-at-night.webp', 'jellyfish.webp', 'morning-tea.webp']),
+                  ['balloons-at-sunrise.webp', 'heavy-swell.webp', 'aurora-over-the-ice.webp', 'mosaic-lamps.webp', 'watch-movement.webp', 'saturn-rings.webp']),
     # araç kartlarının kendisinden: images/apps/<araç>.jpg ve Türkçesi images/apps/tr/
     'apps': ('Apps', 'Free PDF, image and everyday tools; files never leave your device', 'images/apps',
              ['pdf-merger.jpg', 'image-background-remover.jpg', 'pdf-signer.jpg', 'qr-code-generator.jpg', 'pdf-compressor.jpg', 'document-scanner.jpg']),

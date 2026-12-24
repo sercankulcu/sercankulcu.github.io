@@ -1,11 +1,11 @@
 ---
 layout: without-sidebar
 title: "Aquarium"
-description: "A lit fish tank at two in the morning, drawn pixel by pixel in the browser: caustics on the sand, Snell's window, swaying plants, a 48-second loop."
+description: "A planted tank at two in the morning, drawn pixel by pixel in the browser: angelfish, a shoal of neon tetras, driftwood and swaying light, a 48-second loop."
 permalink: /art/aquarium/
 header:
   image: art/aquarium.png
-excerpt: "Inside a lit tank at two in the morning, drawn pixel by pixel in the browser: caustics on the sand, Snell's window overhead, swaying plants and fish going nowhere, looping every 48 seconds."
+excerpt: "A planted tank at two in the morning, drawn pixel by pixel in the browser: angelfish glide past driftwood, a shoal of neon tetras turns as one and light sways down over a path of sand, looping every 48 seconds."
 ---
 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,8..60,300;0,8..60,400;1,8..60,300&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -201,15 +201,15 @@ excerpt: "Inside a lit tank at two in the morning, drawn pixel by pixel in the b
   </div>
 
   <div role="button" class="akvaryum-screen" id="akv-screen" tabindex="0" aria-label="Play or pause the scene">
-    <canvas id="akv-stage" width="1280" height="720" aria-label="Inside an aquarium: light patterns playing on the sand, swaying plants, rising bubbles and fish circling"></canvas>
+    <canvas id="akv-stage" width="1280" height="720" aria-label="A planted aquarium at night: striped angelfish with long fins, a shoal of neon tetras, two orange gouramis, mossy driftwood, red and green plants and rippling light on a path of sand"></canvas>
   </div>
 
   <div class="akvaryum-bar">
     <button class="akv-key" id="akv-play" type="button" aria-label="Pause" title="Pause (Space)">
       <svg viewBox="0 0 16 16" aria-hidden="true"><path id="akv-ico-play" d="M4 2h3v12H4zM9 2h3v12H9z"></path></svg>
     </button>
-    <input type="range" id="akv-scrub" min="0" max="1439" step="1" value="259" aria-label="Time">
-    <span class="akvaryum-clock" id="akv-clock">00:08 / 00:48</span>
+    <input type="range" id="akv-scrub" min="0" max="1439" step="1" value="780" aria-label="Time">
+    <span class="akvaryum-clock" id="akv-clock">00:26 / 00:48</span>
     <button class="akv-key" id="akv-sound" type="button" aria-label="Sound on" title="Sound on (M)">
       <svg viewBox="0 0 16 16" aria-hidden="true"><path id="akv-ico-sound" d="M3 6h2.5L9 3v10L5.5 10H3zM11.2 5.1l1-1c2.4 2 2.4 5.8 0 7.8l-1-1c1.7-1.5 1.7-4.3 0-5.8z"></path></svg>
     </button>
@@ -243,635 +243,448 @@ excerpt: "Inside a lit tank at two in the morning, drawn pixel by pixel in the b
 
   /* Fitted to the scene's own pre-print colours (k-means). */
   var PALETTE = [
-    "#262c3a", "#0a4388", "#303f59", "#255339", "#105094", "#54453e", "#3a4d6a", "#165da0", "#465774",
-    "#1b69ac", "#62584e", "#277754", "#4b6185", "#914960", "#2077b6", "#2c865f", "#5d6883", "#2f75ce",
-    "#796656", "#56729a", "#2585bf", "#af5267", "#349569", "#b2632e", "#6b7792", "#2b91cb", "#877b66",
-    "#3989f2", "#5d9457", "#a47457", "#3ca676", "#b76884", "#319ed9", "#e55e55", "#7688a7", "#da742c",
-    "#9b8c72", "#38adec", "#49bc87", "#b19938", "#74b46b", "#fa852e", "#b19f7d", "#48c4f5", "#d5b33c",
-    "#ccb58a", "#abbdca", "#f9d23e", "#eacc98", "#dbe9f4"
+    "#070a07", "#121e18", "#08212d", "#092a3e", "#132d16", "#11342c", "#0c364c", "#272e35", "#1c3a1a", "#3e281f",
+    "#184236", "#104258", "#23471f", "#592e2a", "#134c65", "#3b4245", "#224f40", "#2a5324", "#175872", "#2a5a58",
+    "#326129", "#2d6144", "#485255", "#714633", "#1d657d", "#3b712f", "#21728a", "#397055", "#ac4329", "#6a604f",
+    "#57686f", "#277f96", "#955d41", "#498738", "#46825b", "#f23a37", "#2b8ba6", "#697c83", "#d55830", "#3f96a0",
+    "#8a7d65", "#329dba", "#59a344", "#778f9a", "#52a7b1", "#9e8e70", "#fb6f3b", "#d18156", "#3db7d4", "#8ba0a7",
+    "#b09e7d", "#69b8c1", "#9db3bc", "#73dc55", "#49e0f3", "#ccb48b", "#84d1d8", "#b5c7cf", "#e8ce9e", "#bce3e7",
+    "#efe7b9", "#eaf1f0"
   ].map(hex);
 
   var LUT = A.lut(PALETTE);
 
   var FILM = A.film(W, H);
   var film = FILM.canvas, fctx = FILM.ctx, frame = FILM.frame, px = FILM.px;
-  var zbuf = FILM.zbuf;
-
-
-  var FOG = [18, 88, 146];
-  var FOGD = 0.058;
-  var FOGSTEP = 0.03125;
-  var FOGLUT = new Float32Array(1024);
-  for (var fi = 0; fi < 1024; fi++) FOGLUT[fi] = 1 - Math.exp(-(fi * FOGSTEP) * FOGD);
-  function fogAt(d) { var i = d * 32; return i >= 1023 ? 1 : FOGLUT[i | 0]; }
-
-  var camPos = [0, 0, 0], camF = [0, 0, -1], camR = [1, 0, 0], camU = [0, 1, 0];
-  var FOV = 46 * Math.PI / 180, tanH = Math.tan(FOV / 2), aspect = W / H;
-
-  function setCamera(t) {
-    var u = t / DURATION;
-    var ease = 0.5 - 0.5 * Math.cos(u * TAU);
-    camPos[0] = 0.62 - 0.26 * ease;
-    camPos[1] = 1.32 + 0.05 * Math.sin(u * TAU);
-    camPos[2] = 1.74 - 0.34 * ease;
-    var yaw = -0.137 + 0.020 * Math.sin(u * TAU);
-    var pitch = -0.045;
-    var cp = Math.cos(pitch);
-    camF[0] = Math.sin(yaw) * cp; camF[1] = Math.sin(pitch); camF[2] = -Math.cos(yaw) * cp;
-    camR[0] = Math.cos(yaw); camR[1] = 0; camR[2] = Math.sin(yaw);
-    camU[0] = camR[1] * camF[2] - camR[2] * camF[1];
-    camU[1] = camR[2] * camF[0] - camR[0] * camF[2];
-    camU[2] = camR[0] * camF[1] - camR[1] * camF[0];
-    var l = hyp3(camU[0], camU[1], camU[2]);
-    camU[0] /= l; camU[1] /= l; camU[2] /= l;
-  }
-
-  var COS_CRIT = 0.6614;
-  var SAND = [255, 206, 136];
-
-  /* Caustic web: bright where two warped wave fields cancel, like light through a rippled surface. */
-  function caustic(x, z, p1, p2, p3) {
-    var a = Math.sin(x * 4.3 + Math.sin(z * 3.1 + p1) * 1.4 + p2);
-    var b = Math.sin(z * 4.9 + Math.sin(x * 3.5 + p3) * 1.3 - p1);
-    var l = 1 - Math.abs(a + b) * 0.8;
-    return l < 0 ? 0 : l * l * l;
-  }
-
-  function drawWater(t) {
-    var u = t / DURATION;
-    var p1 = u * TAU * 2, p2 = -u * TAU * 3, p3 = u * TAU * 5;
-    var s1 = u * TAU * 4, s2 = -u * TAU * 6;
-    var invW = 1 / W, invH = 1 / H;
-
-    for (var y = 0; y < H; y++) {
-      var ndcy = 1 - ((y + 0.5) * invH) * 2;
-      var uy = ndcy * tanH;
-      for (var x = 0; x < W; x++) {
-        var ndcx = ((x + 0.5) * invW) * 2 - 1;
-        var ux = ndcx * tanH * aspect;
-        var dx = camR[0] * ux + camU[0] * uy + camF[0];
-        var dy = camR[1] * ux + camU[1] * uy + camF[1];
-        var dz = camR[2] * ux + camU[2] * uy + camF[2];
-        var il = 1 / Math.sqrt(dx * dx + dy * dy + dz * dz);
-        dx *= il; dy *= il; dz *= il;
-
-        var i = y * W + x, o = i * 4, r, g, b, depth;
-        var fwd = dx * camF[0] + dy * camF[1] + dz * camF[2];
-
-        /* The back glass stops the view before the sand or the surface does: blue, brighter towards the lamp above. */
-        var tb = dz < -1e-6 ? (BACK_Z - camPos[2]) / dz : 1e9;
-        var yb = camPos[1] + dy * tb;
-        if (yb > 0 && yb < SURF) {
-          depth = tb * fwd;
-          var xb = camPos[0] + dx * tb, v = yb / SURF;
-          var glow = Math.exp(-(xb - 0.3) * (xb - 0.3) * 0.055);
-          var wave = 0.05 * v * Math.sin(xb * 2.1 + s1 + Math.sin(yb * 3 + p1));
-          var q = v * v * (0.45 + 0.55 * glow) + wave;
-          r = 6 + 58 * q; g = 44 + 150 * q; b = 104 + 132 * q;
-        } else if (dy < -0.0015) {
-          var td = -camPos[1] / dy;
-          depth = td * fwd;
-          var wx = camPos[0] + dx * td, wz = camPos[2] + dz * td;
-          var c = caustic(wx, wz, p1, p2, p3);
-          var gx = Math.floor(wx * 16), gz = Math.floor(wz * 16);
-          var grain = frac(Math.sin(gx * 127.1 + gz * 311.7) * 43758.5453);
-          var dune = 0.5 + 0.5 * Math.sin(wx * 1.3 + Math.sin(wz * 2.1) * 0.8);
-          var shade = 0.60 + 0.10 * grain + 0.09 * dune + 0.42 * c;
-          r = SAND[0] * shade; g = SAND[1] * shade; b = SAND[2] * shade;
-        } else if (dy > 0.0015) {
-          var tu = (SURF - camPos[1]) / dy;
-          depth = tu * fwd;
-          var sx2 = camPos[0] + dx * tu, sz2 = camPos[2] + dz * tu;
-          var nx = 0.11 * Math.sin(sx2 * 3.1 + s1) + 0.06 * Math.sin(sz2 * 5.3 + s2);
-          var nz = 0.11 * Math.sin(sz2 * 2.7 - s1) + 0.06 * Math.sin(sx2 * 4.7 + s2);
-          var cosv = dy - nx * dx - nz * dz;
-          if (cosv > COS_CRIT) {
-            var k = (cosv - COS_CRIT) / (1 - COS_CRIT);
-            var lx = sx2 - 0.2, lz = sz2 + 1.6;
-            var lamp = 1 - Math.min(1, Math.sqrt(lx * lx + lz * lz) * 0.30);
-            var bright = 0.40 + 0.60 * k + 0.85 * lamp * lamp;
-            r = 196 * bright; g = 236 * bright; b = 250 * bright;
-          } else {
-            var m = 0.70 + 0.45 * (cosv / COS_CRIT);
-            r = 62 * m; g = 176 * m; b = 222 * m;
-          }
-        } else {
-          depth = 60;
-          r = FOG[0]; g = FOG[1]; b = FOG[2];
-        }
-
-        var fg = fogAt(depth);
-        r += (FOG[0] - r) * fg; g += (FOG[1] - g) * fg; b += (FOG[2] - b) * fg;
-        px[o] = r; px[o + 1] = g; px[o + 2] = b; px[o + 3] = 255;
-        zbuf[i] = depth;
-      }
-    }
-  }
-
-  var NEAR = 0.05;
-  var vBuf = new Float64Array(30), cBuf = new Float64Array(30), iBuf = new Float64Array(10);
-  var sxA = new Float64Array(10), syA = new Float64Array(10), swA = new Float64Array(10), siA = new Float64Array(10);
-
-  function project(pts, np, ints) {
-    var i, n = 0;
-    for (i = 0; i < np; i++) {
-      var ox = pts[i * 3] - camPos[0], oy = pts[i * 3 + 1] - camPos[1], oz = pts[i * 3 + 2] - camPos[2];
-      vBuf[n++] = ox * camR[0] + oy * camR[1] + oz * camR[2];
-      vBuf[n++] = ox * camU[0] + oy * camU[1] + oz * camU[2];
-      vBuf[n++] = -(ox * camF[0] + oy * camF[1] + oz * camF[2]);
-      iBuf[i] = ints ? ints[i] : 1;
-    }
-    var m = 0, mi = 0;
-    for (i = 0; i < np; i++) {
-      var j = (i + 1) % np;
-      var az = vBuf[i * 3 + 2], bz = vBuf[j * 3 + 2];
-      var ain = az <= -NEAR, bin = bz <= -NEAR;
-      if (ain) {
-        cBuf[m++] = vBuf[i * 3]; cBuf[m++] = vBuf[i * 3 + 1]; cBuf[m++] = az;
-        siA[mi++] = iBuf[i];
-      }
-      if (ain !== bin) {
-        var s = (-NEAR - az) / (bz - az);
-        cBuf[m++] = vBuf[i * 3] + (vBuf[j * 3] - vBuf[i * 3]) * s;
-        cBuf[m++] = vBuf[i * 3 + 1] + (vBuf[j * 3 + 1] - vBuf[i * 3 + 1]) * s;
-        cBuf[m++] = -NEAR;
-        siA[mi++] = iBuf[i] + (iBuf[j] - iBuf[i]) * s;
-      }
-    }
-    var nc = m / 3;
-    if (nc < 3) return 0;
-    for (i = 0; i < nc; i++) {
-      var vz = cBuf[i * 3 + 2], iw = -1 / vz;
-      sxA[i] = (((cBuf[i * 3] * iw) / (tanH * aspect)) * 0.5 + 0.5) * W;
-      syA[i] = (0.5 - ((cBuf[i * 3 + 1] * iw) / tanH) * 0.5) * H;
-      swA[i] = iw;
-    }
-    return nc;
-  }
-
-  function drawPoly(pts, np, r, g, b) {
-    var nc = project(pts, np, null);
-    for (var i = 1; i < nc - 1; i++) {
-      tri(sxA[0], syA[0], swA[0], sxA[i], syA[i], swA[i], sxA[i + 1], syA[i + 1], swA[i + 1], r, g, b);
-    }
-  }
-
-  function addPoly(pts, np, ints, r, g, b) {
-    var nc = project(pts, np, ints);
-    for (var i = 1; i < nc - 1; i++) {
-      triAdd(sxA[0], syA[0], swA[0], siA[0],
-             sxA[i], syA[i], swA[i], siA[i],
-             sxA[i + 1], syA[i + 1], swA[i + 1], siA[i + 1], r, g, b);
-    }
-  }
-
-  var rowSpan = A.rowSpan, SPAN = A.span;
-
-  function tri(x0, y0, w0, x1, y1, w1, x2, y2, w2, r, g, b) {
-    var area = (x1 - x0) * (y2 - y0) - (x2 - x0) * (y1 - y0);
-    if (area > -1e-9 && area < 1e-9) return;
-    var inv = 1 / area;
-    var minX = Math.floor(Math.min(x0, x1, x2)), maxX = Math.ceil(Math.max(x0, x1, x2));
-    var minY = Math.floor(Math.min(y0, y1, y2)), maxY = Math.ceil(Math.max(y0, y1, y2));
-    if (minX < 0) minX = 0; if (minY < 0) minY = 0;
-    if (maxX > W - 1) maxX = W - 1; if (maxY > H - 1) maxY = H - 1;
-    if (minX > maxX || minY > maxY) return;
-    for (var y = minY; y <= maxY; y++) {
-      var pyc = y + 0.5, row = y * W;
-      rowSpan(pyc, x0, y0, x1, y1, x2, y2, inv, minX, maxX);
-      for (var x = SPAN.xs, xEnd = SPAN.xe; x <= xEnd; x++) {
-        var pxc = x + 0.5;
-        var l0 = ((x1 - pxc) * (y2 - pyc) - (x2 - pxc) * (y1 - pyc)) * inv;
-        if (l0 < 0) continue;
-        var l1 = ((x2 - pxc) * (y0 - pyc) - (x0 - pxc) * (y2 - pyc)) * inv;
-        if (l1 < 0) continue;
-        var l2 = 1 - l0 - l1;
-        if (l2 < 0) continue;
-        var w = w0 * l0 + w1 * l1 + w2 * l2;
-        if (w <= 0) continue;
-        var d = 1 / w, idx = row + x;
-        if (d >= zbuf[idx]) continue;
-        zbuf[idx] = d;
-        var fg = fogAt(d), o = idx * 4;
-        px[o] = r + (FOG[0] - r) * fg;
-        px[o + 1] = g + (FOG[1] - g) * fg;
-        px[o + 2] = b + (FOG[2] - b) * fg;
-      }
-    }
-  }
-
-  function triAdd(x0, y0, w0, i0, x1, y1, w1, i1, x2, y2, w2, i2, r, g, b) {
-    var area = (x1 - x0) * (y2 - y0) - (x2 - x0) * (y1 - y0);
-    if (area > -1e-9 && area < 1e-9) return;
-    var inv = 1 / area;
-    var minX = Math.floor(Math.min(x0, x1, x2)), maxX = Math.ceil(Math.max(x0, x1, x2));
-    var minY = Math.floor(Math.min(y0, y1, y2)), maxY = Math.ceil(Math.max(y0, y1, y2));
-    if (minX < 0) minX = 0; if (minY < 0) minY = 0;
-    if (maxX > W - 1) maxX = W - 1; if (maxY > H - 1) maxY = H - 1;
-    if (minX > maxX || minY > maxY) return;
-    for (var y = minY; y <= maxY; y++) {
-      var pyc = y + 0.5, row = y * W;
-      rowSpan(pyc, x0, y0, x1, y1, x2, y2, inv, minX, maxX);
-      for (var x = SPAN.xs, xEnd = SPAN.xe; x <= xEnd; x++) {
-        var pxc = x + 0.5;
-        var l0 = ((x1 - pxc) * (y2 - pyc) - (x2 - pxc) * (y1 - pyc)) * inv;
-        if (l0 < 0) continue;
-        var l1 = ((x2 - pxc) * (y0 - pyc) - (x0 - pxc) * (y2 - pyc)) * inv;
-        if (l1 < 0) continue;
-        var l2 = 1 - l0 - l1;
-        if (l2 < 0) continue;
-        var w = w0 * l0 + w1 * l1 + w2 * l2;
-        if (w <= 0) continue;
-        var d = 1 / w, idx = row + x;
-        if (d >= zbuf[idx]) continue;
-        var a = i0 * l0 + i1 * l1 + i2 * l2;
-        if (a <= 0.003) continue;
-        var o = idx * 4;
-        px[o] += r * a; px[o + 1] += g * a; px[o + 2] += b * a;
-      }
-    }
-  }
-
-  var Mesh = A.Mesh;
-
-  var _pt = new Float64Array(12);
-  function drawMesh(m) {
-    var p = m.p, c = m.c, q = c.length / 3;
-    for (var i = 0; i < q; i++) {
-      var b = i * 12;
-      for (var k = 0; k < 12; k++) _pt[k] = p[b + k];
-      drawPoly(_pt, 4, c[i * 3], c[i * 3 + 1], c[i * 3 + 2]);
-    }
-  }
-
-  function lit(base, nx, ny, nz, jit) {
-    var up = ny > 0 ? ny : 0;
-    var k = 0.34 + 0.62 * up + 0.12 * (nz > 0 ? nz : 0) + (jit || 0);
-    return [base[0] * k, base[1] * k, base[2] * k];
-  }
 
   function frac(v) { return v - Math.floor(v); }
   function hash(i) { return frac(Math.sin(i * 12.9898) * 43758.5453); }
 
-  var ROCK = [148, 138, 150], ROCK_D = [104, 100, 128], WOOD = [214, 122, 60];
+  /* Everything is painted from back to front into a float buffer: water, tall ribbons, the wood,
+     the fish, the ground, and the leaves nearest the glass. The camera only drifts sideways,
+     so each layer moves by its own amount. */
+  var buf = new Float32Array(W * H * 3);
+  var cam = 0, U = 0;
 
-  var world = new Mesh();
-
-  /* Faceted face shading from the quad's own normal, flipped to point away from `ref`. */
-  function litFace(m, base, jit, ax, ay, az, bx, by, bz, cx, cy, cz, dx, dy, dz, rx, ry, rz) {
-    var ux = cx - ax, uy = cy - ay, uz = cz - az;
-    var vx = dx - bx, vy = dy - by, vz = dz - bz;
-    var nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
-    var l = hyp3(nx, ny, nz);
-    if (l < 1e-9) return;
-    nx /= l; ny /= l; nz /= l;
-    var fx = (ax + bx + cx + dx) * 0.25 - rx, fy = (ay + by + cy + dy) * 0.25 - ry, fz = (az + bz + cz + dz) * 0.25 - rz;
-    if (nx * fx + ny * fy + nz * fz < 0) { nx = -nx; ny = -ny; nz = -nz; }
-    var side = nx * 0.35 + nz * 0.94;
-    var k = 0.36 + 0.62 * (ny > 0 ? ny : 0) + 0.16 * (side > 0 ? side : 0) + (jit || 0);
-    m.quad(ax, ay, az, bx, by, bz, cx, cy, cz, dx, dy, dz, base[0] * k, base[1] * k, base[2] * k);
+  function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+  function smooth(a, b, v) { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); }
+  function vn(x, y) {
+    var X = Math.floor(x), Y = Math.floor(y), a = x - X, b = y - Y;
+    a = a * a * (3 - 2 * a); b = b * b * (3 - 2 * b);
+    var h = X * 57.31 + Y * 131.7;
+    return (hash(h) * (1 - a) + hash(h + 57.31) * a) * (1 - b) + (hash(h + 131.7) * (1 - a) + hash(h + 189.01) * a) * b;
   }
-
-  var _ring = [];
-  /* Low-poly boulder: buried base ring, bulging waist, narrower shoulder, lumpy cap. */
-  function boulder(m, x, z, rx, ry, rz, seed, base) {
-    var N = 7, rings = [[-0.25, 0.92], [0.45, 1.0], [0.85, 0.62], [1.0, 0.18]];
-    var rot = hash(seed * 3.1) * TAU, i, r, j;
-    _ring.length = 0;
-    for (r = 0; r < rings.length; r++) {
-      var pts = [];
-      for (i = 0; i < N; i++) {
-        var a = rot + (i + hash(seed * 5 + i) * 0.45) / N * TAU;
-        var jr = rings[r][1] * (0.82 + hash(seed * 13 + r * 7 + i) * 0.36);
-        var jy = rings[r][0] + (r > 0 ? (hash(seed * 17 + r * 5 + i) - 0.5) * 0.18 : 0);
-        pts.push([x + Math.cos(a) * rx * jr, jy * ry, z + Math.sin(a) * rz * jr]);
-      }
-      _ring.push(pts);
-    }
-    var cyc = ry * 0.5;
-    for (r = 0; r < rings.length - 1; r++) {
-      for (i = 0; i < N; i++) {
-        j = (i + 1) % N;
-        var p = _ring[r][i], q = _ring[r][j], s = _ring[r + 1][j], t = _ring[r + 1][i];
-        litFace(m, base, (hash(seed * 23 + r * 11 + i) - 0.5) * 0.12,
-                p[0], p[1], p[2], q[0], q[1], q[2], s[0], s[1], s[2], t[0], t[1], t[2], x, cyc, z);
-      }
-    }
-    var top = _ring[rings.length - 1], apex = [x + (hash(seed) - 0.5) * rx * 0.2, ry * 1.06, z];
-    for (i = 0; i < N; i++) {
-      j = (i + 1) % N;
-      litFace(m, base, (hash(seed * 29 + i) - 0.5) * 0.10,
-              top[i][0], top[i][1], top[i][2], top[j][0], top[j][1], top[j][2],
-              apex[0], apex[1], apex[2], apex[0], apex[1], apex[2], x, cyc, z);
-    }
+  /* The lamp hangs over the middle: corners and depths stay dark. */
+  function lamp(x, y) {
+    var d = (x - 168) / 150;
+    return (0.30 + 0.92 * Math.exp(-d * d * 1.5)) * (1.12 - 0.24 * y / H);
   }
-
-  /* Hexagonal branch along a slightly bent path, tapering from r0 to r1. */
-  function branch(m, x0, y0, z0, x1, y1, z1, r0, r1, bend, seed) {
-    var N = 6, SEG = 4, s, i, j;
-    var ax = x1 - x0, ay = y1 - y0, az = z1 - z0, al = hyp3(ax, ay, az);
-    ax /= al; ay /= al; az /= al;
-    var ux = -az, uy = 0, uz = ax, ul = hyp2(ux, uz) || 1;
-    ux /= ul; uz /= ul;
-    var vx = ay * uz - az * uy, vy = az * ux - ax * uz, vz = ax * uy - ay * ux;
-    var prev = null;
-    for (s = 0; s <= SEG; s++) {
-      var k = s / SEG, rr = r0 + (r1 - r0) * k, bow = Math.sin(k * Math.PI) * bend;
-      var cx = x0 + (x1 - x0) * k + vx * bow, cy = y0 + (y1 - y0) * k + vy * bow, cz = z0 + (z1 - z0) * k + vz * bow;
-      var ring = [];
-      for (i = 0; i < N; i++) {
-        var a = (i / N) * TAU + seed, jr = rr * (0.85 + hash(seed * 7 + s * 3 + i) * 0.3);
-        var ca = Math.cos(a) * jr, sa = Math.sin(a) * jr;
-        ring.push([cx + ux * ca + vx * sa, cy + uy * ca + vy * sa, cz + uz * ca + vz * sa, cx, cy, cz]);
-      }
-      if (prev) {
-        for (i = 0; i < N; i++) {
-          j = (i + 1) % N;
-          var p = prev[i], q = prev[j], t = ring[j], w = ring[i];
-          litFace(m, WOOD, (hash(seed * 31 + s * 5 + i) - 0.5) * 0.14 + (i % 2 ? -0.04 : 0.03),
-                  p[0], p[1], p[2], q[0], q[1], q[2], t[0], t[1], t[2], w[0], w[1], w[2],
-                  (p[3] + w[3]) * 0.5, (p[4] + w[4]) * 0.5, (p[5] + w[5]) * 0.5);
-        }
-      }
-      prev = ring;
+  var WATER = new Float32Array(H * 3);
+  (function () {
+    var K = [[0, 46, 132, 150], [0.10, 26, 98, 120], [0.35, 12, 58, 82], [0.68, 6, 34, 52], [1, 4, 20, 32]];
+    for (var y = 0; y < H; y++) {
+      var v = y / (H - 1), n = 1;
+      while (n < K.length - 1 && v > K[n][0]) n++;
+      var k = (v - K[n - 1][0]) / (K[n][0] - K[n - 1][0]);
+      for (var c = 0; c < 3; c++) WATER[y * 3 + c] = K[n - 1][c + 1] + (K[n][c + 1] - K[n - 1][c + 1]) * k;
     }
-  }
-
-  (function buildTank() {
-    var m = world, i;
-
-    for (i = 0; i < 14; i++) {
-      var rx = -4.2 + i * 0.64 + hash(i) * 0.3;
-      var rh = 0.30 + hash(i + 30) * 0.85;
-      boulder(m, rx, BACK_Z + 0.45 + hash(i + 7) * 0.25, 0.42 + hash(i + 11) * 0.18, rh, 0.34,
-              40 + i, i % 2 ? ROCK : ROCK_D);
-    }
-
-    boulder(m, -2.10, -1.40, 0.64, 0.74, 0.50, 3, ROCK);
-    boulder(m, -1.50, -0.95, 0.32, 0.30, 0.28, 5, ROCK_D);
-    boulder(m, 2.45, -1.75, 0.66, 0.66, 0.48, 7, ROCK_D);
-    boulder(m, 1.80, -1.30, 0.28, 0.24, 0.24, 9, ROCK);
-    boulder(m, 0.55, -0.35, 0.16, 0.12, 0.14, 12, ROCK_D);
-
-    branch(m, -1.35, -0.12, -2.95, 0.95, 1.35, -2.55, 0.17, 0.07, 0.22, 1.3);
-    branch(m, -0.35, 0.42, -2.78, -0.95, 1.55, -2.70, 0.08, 0.035, -0.10, 2.1);
-    branch(m, 0.35, 0.95, -2.62, 1.55, 1.05, -2.30, 0.06, 0.03, 0.12, 3.7);
-    branch(m, -2.10, -0.10, -3.30, -0.60, 0.10, -3.45, 0.10, 0.06, 0.05, 4.4);
   })();
 
-  var PLANT_BASE = [
-    [-3.55, -3.35, 1.55, 0.30, 7],
-    [-3.05, -3.60, 1.15, 0.24, 11],
-    [-2.55, -3.15, 1.85, 0.34, 3],
-    [-1.10, -3.80, 1.35, 0.26, 17],
-    [-0.35, -4.00, 1.65, 0.30, 23],
-    [0.65, -3.45, 1.20, 0.22, 5],
-    [1.35, -3.90, 1.75, 0.32, 13],
-    [2.30, -3.30, 1.45, 0.28, 19],
-    [3.15, -3.70, 1.95, 0.36, 2],
-    [3.85, -3.20, 1.30, 0.25, 29],
-    [-4.15, -2.70, 1.60, 0.30, 31],
-    [4.25, -2.55, 1.40, 0.27, 37]
-  ];
-  /* Green in most clumps, with a lime and a red one between them, as in a planted tank. */
-  var LEAF = [[66, 166, 62], [138, 186, 62], [66, 166, 62], [222, 70, 72], [46, 146, 74], [138, 186, 62], [222, 70, 72], [66, 166, 62], [46, 146, 74], [138, 186, 62], [46, 146, 74], [222, 70, 72]];
-  var plants = new Mesh();
+  function put(x, y, r, g, b, a, fog, lit) {
+    if (x < 0 || y < 0 || x >= W || y >= H) return;
+    var l = lit === undefined ? LAMP[y * W + x] : lit, i = (y * W + x) * 3, w = y * 3, q = 1 - fog;
+    r = r * l * q + WATER[w] * fog; g = g * l * q + WATER[w + 1] * fog; b = b * l * q + WATER[w + 2] * fog;
+    if (a >= 1) { buf[i] = r; buf[i + 1] = g; buf[i + 2] = b; return; }
+    buf[i] += (r - buf[i]) * a; buf[i + 1] += (g - buf[i + 1]) * a; buf[i + 2] += (b - buf[i + 2]) * a;
+  }
+  var LAMP = new Float32Array(W * H);
+  for (var li = 0; li < W * H; li++) LAMP[li] = lamp(li % W, li / W | 0);
 
-  function buildPlants(t) {
-    plants.clear();
-    var u = t / DURATION;
-    for (var i = 0; i < PLANT_BASE.length; i++) {
-      var P = PLANT_BASE[i];
-      var bx = P[0], bz = P[1], hgt = P[2], wid = P[3], seed = P[4];
-      var blades = 4 + (seed % 3);
-      for (var bl = 0; bl < blades; bl++) {
-        var ox = (hash(seed * 7 + bl) - 0.5) * 0.55;
-        var oz = (hash(seed * 11 + bl) - 0.5) * 0.45;
-        var hh = hgt * (0.65 + hash(seed * 13 + bl) * 0.55);
-        var ph = hash(seed * 17 + bl) * TAU;
-        var tint = 0.72 + hash(seed * 19 + bl) * 0.5;
-        var SEG = 5;
-        var prevX = bx + ox, prevZ = bz + oz, prevY = -0.1;
-        for (var s = 0; s < SEG; s++) {
-          var k0 = s / SEG, k1 = (s + 1) / SEG;
-          var y1 = -0.1 + hh * k1;
-          var sway = 0.30 * hh * k1 * k1 * Math.sin(u * TAU * 2 + ph + k1 * 1.6);
-          var swz = 0.16 * hh * k1 * k1 * Math.sin(u * TAU * 3 + ph * 1.7 + k1 * 1.1);
-          var x1 = bx + ox + sway, z1 = bz + oz + swz;
-          var wq = wid * 0.55 * (1 - k0 * 0.8), wq1 = wid * 0.55 * (1 - k1 * 0.8);
-          var col = lit(LEAF[i], 0.2, 0.5, 0.8, 0.08 + (tint - 1) * 0.5 + (k1 - 0.5) * 0.34);
-          plants.quad(prevX - wq, prevY, prevZ, prevX + wq, prevY, prevZ,
-                      x1 + wq1, y1, z1, x1 - wq1, y1, z1, col[0], col[1], col[2]);
-          prevX = x1; prevY = y1; prevZ = z1;
+  /* Rays: one moving row of light, sheared down the picture. */
+  var RAY = new Float32Array(520), SURF = 11;
+  function rays() {
+    for (var i = 0; i < 520; i++) {
+      var x = i * 0.045, v = Math.sin(x * 1.9 + U * TAU * 2) + Math.sin(x * 3.1 - U * TAU * 3 + 1.3) + 0.7 * Math.sin(x * 5.3 + U * TAU * 5 + 4);
+      v = Math.max(0, v / 2.7); RAY[i] = v * v;
+    }
+  }
+  function water() {
+    for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) {
+      var i = (y * W + x) * 3, l = LAMP[y * W + x], w = y * 3, k = 0.42 + 0.72 * l;
+      var ray = RAY[(x + cam * 0.2 + (H - y) * 0.30 + 60) | 0] * Math.max(0, 1 - y / 150) * l;
+      buf[i] = WATER[w] * k + 40 * ray; buf[i + 1] = WATER[w + 1] * k + 96 * ray; buf[i + 2] = WATER[w + 2] * k + 104 * ray;
+    }
+    /* The surface from below: a rocking mirror with the lamp broken up in it. */
+    for (x = 0; x < W; x++) {
+      var e = SURF + 1.6 * Math.sin(x * 0.055 + U * TAU * 4) + 0.9 * Math.sin(x * 0.13 - U * TAU * 6 + 2);
+      for (y = 0; y < e; y++) {
+        var s = Math.sin(x * 0.11 + y * 0.9 + U * TAU * 6 + 1.5 * Math.sin(x * 0.043 - U * TAU * 3)) + Math.sin(x * 0.07 - y * 1.3 - U * TAU * 5);
+        var m = (0.45 + 0.30 * s) * LAMP[x], j = (y * W + x) * 3; m = m < 0.12 ? 0.12 : m;
+        buf[j] = 34 + 170 * m * m; buf[j + 1] = 96 + 150 * m; buf[j + 2] = 112 + 140 * m;
+      }
+      j = ((e | 0) * W + x) * 3; buf[j] += 60 * LAMP[x]; buf[j + 1] += 80 * LAMP[x]; buf[j + 2] += 80 * LAMP[x];
+    }
+  }
+
+  /* A leaf or ribbon grows a pixel at a time along its own bending direction.
+     o: x, y, len, w (half width), th (first angle from upright), curve, sway, ph, a and b (colours at foot and tip), fog, broad, top */
+  function blade(o) {
+    var x = o.x + o.shift, y = o.y, n = o.len, th;
+    for (var s = 0; s < n; s++) {
+      var k = s / n;
+      th = o.th + o.curve * k * k + o.sway * k * Math.sin(U * TAU * o.beat + o.ph - k * 2.2);
+      if (o.top && y < SURF + 5) { var q = smooth(SURF + 5, SURF + 1, y); th = th * (1 - q) + (o.curve > 0 ? 1.55 : -1.55) * q; }
+      var sn = Math.sin(th), cs = Math.cos(th); x += sn; y -= cs;
+      var hw = o.broad ? o.w * Math.pow(Math.sin(Math.PI * Math.min(1, 0.06 + k * 0.96)), 0.75) : o.w * (1 - k * k * 0.7);
+      var flat = Math.abs(cs) < 0.6, h = hw / (flat ? Math.abs(sn) : Math.abs(cs)), m = Math.max(1, Math.round(h * 2));
+      var r = o.a[0] + (o.b[0] - o.a[0]) * k, g = o.a[1] + (o.b[1] - o.a[1]) * k, b = o.a[2] + (o.b[2] - o.a[2]) * k;
+      for (var j = 0; j < m; j++) {
+        var c = m < 2 ? 0 : (j + 0.5) / m * 2 - 1;
+        /* Light from above: the upper half of the leaf is bright, the middle rib pale, the under half dark. */
+        var up = flat ? -c : (sn > 0 ? -c : c), sh = m < 3 ? 1 : 0.92 + 0.26 * up;
+        if (m > 4 && Math.abs(c) < 1.1 / m) sh = 1.32;
+        else if (m > 6 && ((s + Math.abs(c) * m * 0.8) | 0) % 4 === 0) sh *= 0.84;
+        var X = flat ? Math.round(x) : Math.round(x - h + j + 0.5), Y = flat ? Math.round(y - h + j + 0.5) : Math.round(y);
+        put(X, Y, r * sh, g * sh, b * sh, 1, o.fog);
+      }
+    }
+  }
+
+  var BACK = [], MID = [], NEAR = [];
+  function mix(a, b, k) { return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k]; }
+  (function plant() {
+    var i, j, s, h = function (n) { return hash(n + s * 17.3); };
+    /* Vallisneria at the back: ribbons that reach the surface and lie down along it. */
+    s = 1;
+    for (i = 0; i < 64; i++) {
+      var left = i % 2, x = left ? -14 + h(i) * 92 : 236 + h(i) * 100, far = h(i + 200);
+      BACK.push({ x: x, y: 150, len: 84 + h(i + 300) * 78, w: 0.9 + 0.9 * (1 - far), th: (h(i + 400) - 0.5) * 0.24, curve: (left ? 1 : -1) * (0.1 + h(i + 500) * 0.35), sway: 0.16, beat: 2 + i % 2, ph: x * 0.045 + h(i + 600),
+        a: [18, 70, 40], b: mix([70, 164, 72], [126, 190, 74], h(i + 700)), fog: 0.30 + 0.42 * far, top: 1, pf: 0.35 });
+    }
+    BACK.sort(function (a, b) { return b.fog - a.fog; });
+    /* Stem plants: a bending stalk with leaves in pairs. The red bush takes the light behind the wood on the right. */
+    s = 2;
+    function stem(L, x, y, len, a, b, leaf, fog, pf, sd) {
+      L.push({ stem: 1, x: x, y: y, len: len, th: (hash(sd) - 0.5) * 0.22, sway: 0.13, beat: 2 + (sd % 3 === 0 ? 1 : 0), ph: x * 0.06 + hash(sd + 3), a: a, b: b, leaf: leaf, fog: fog, pf: pf });
+    }
+    for (i = 0; i < 17; i++) stem(MID, 196 + h(i) * 62, 150 + h(i + 30) * 8, 48 + h(i + 60) * 40, [112, 34, 40], mix([244, 78, 62], [255, 142, 92], h(i + 90)), 6, 0.10 + 0.2 * h(i + 120), 0.6, 300 + i);
+    for (i = 0; i < 12; i++) stem(MID, 60 + h(i + 150) * 40, 148 + h(i + 180) * 8, 34 + h(i + 210) * 38, [30, 92, 44], mix([128, 210, 74], [186, 230, 96], h(i + 240)), 5, 0.16 + 0.2 * h(i + 270), 0.6, 500 + i);
+    MID.sort(function (a, b) { return b.fog - a.fog; });
+    /* Broad-leaved swords in the front corners. */
+    s = 3;
+    [[22, 176, 1.15, 11], [300, 178, 1.0, 10]].forEach(function (P, p) {
+      for (i = 0; i < P[3]; i++) {
+        var k = (i + 0.5) / P[3] * 2 - 1, back = Math.abs(k) < 0.45;
+        NEAR.push({ x: P[0] + k * 5, y: P[1], len: (58 - 20 * Math.abs(k) + h(i + p * 40) * 16) * P[2], w: 5.2 + h(i + p * 40 + 9) * 2.2, th: k * 0.75, curve: k * 0.95 + (h(i + 77) - 0.5) * 0.3, sway: 0.07, beat: 1 + i % 2, ph: i * 0.9 + p,
+          a: [26, 100, 46], b: mix([84, 190, 70], [158, 224, 92], h(i + p * 31 + 5)), fog: back ? 0.10 : 0.02, broad: 1, pf: 1.25 });
+      }
+    });
+    NEAR.sort(function (a, b) { return b.fog - a.fog; });
+  })();
+
+  function grow(L) {
+    for (var i = 0; i < L.length; i++) {
+      var P = L[i]; P.shift = -cam * P.pf;
+      if (!P.stem) { blade(P); continue; }
+      var x = P.x + P.shift, y = P.y;
+      for (var s = 0; s < P.len; s++) {
+        var k = s / P.len, th = P.th + P.sway * k * Math.sin(U * TAU * P.beat + P.ph - k * 2);
+        x += Math.sin(th); y -= Math.cos(th);
+        put(Math.round(x), Math.round(y), P.a[0], P.a[1], P.a[2], 1, P.fog);
+        if (s % 4 !== 2 || k < 0.12) continue;
+        var c = mix(P.a, P.b, 0.25 + 0.75 * k), l = P.leaf * (1 - 0.45 * k * k), odd = (s >> 2) & 1;
+        for (var d = -1; d <= 1; d += 2) for (var e = 1; e <= l; e++) {
+          /* Young leaves point up, old ones hang out flat; every other pair is seen end on. */
+          var lift = (0.25 + 0.7 * k) * e - 0.05 * e * e, X = Math.round(x + d * e * (odd ? 0.55 : 1)), Y = Math.round(y - lift), sh = 1.12 - 0.10 * e + (d < 0 ? 0.08 : -0.06);
+          put(X, Y, c[0] * sh, c[1] * sh, c[2] * sh, 1, P.fog);
+          if (e > 1 && e < l) put(X, Y + 1, c[0] * sh * 0.68, c[1] * sh * 0.68, c[2] * sh * 0.68, 1, P.fog);
+        }
+      }
+      for (d = -2; d <= 2; d++) put(Math.round(x + d), Math.round(y - 1 + Math.abs(d) * 0.6), P.b[0] * 1.1, P.b[1] * 1.1, P.b[2] * 1.1, 1, P.fog);
+    }
+  }
+
+  /* Still things are painted once, wider than the picture, and only slid. kind: 0 nothing, 1 wood or stone, 2 sand, 3 carpet */
+  var PAD = 16, SW = W + PAD * 2;
+  function sheet() { return { c: new Float32Array(SW * H * 3), k: new Uint8Array(SW * H), z: new Float32Array(SW * H) }; }
+  function mark(S, x, y, r, g, b, kind, z) {
+    x += PAD; if (x < 0 || y < 0 || x >= SW || y >= H) return;
+    var i = y * SW + x; if (z !== undefined) { if (S.k[i] && S.z[i] >= z) return; S.z[i] = z; }
+    S.k[i] = kind; S.c[i * 3] = r; S.c[i * 3 + 1] = g; S.c[i * 3 + 2] = b;
+  }
+  var wood = sheet(), land = sheet();
+
+  /* Driftwood: round limbs, lit from above, with grain running along them. */
+  function limb(x, y, th, len, r0, r1, bend, seed, deep) {
+    for (var s = 0; s < len; s += 0.6) {
+      var k = s / len, r = r0 + (r1 - r0) * k + 0.5 * (vn(s * 0.16, seed) - 0.5) * r0 * 0.6;
+      th += bend * 0.6 / len + (vn(s * 0.07 + 9, seed * 3.1) - 0.5) * 0.045;
+      x += Math.sin(th) * 0.6; y -= Math.cos(th) * 0.6;
+      for (var dy = -Math.ceil(r); dy <= r; dy++) for (var dx = -Math.ceil(r); dx <= r; dx++) {
+        var d2 = dx * dx + dy * dy; if (d2 > r * r) continue;
+        var nz = Math.sqrt(1 - d2 / (r * r)), ny = dy / r, nx = dx / r, side = nx * Math.cos(th) + ny * Math.sin(th);
+        var l = 0.34 + 0.72 * Math.max(0, -ny * 0.85 - nx * 0.30 + nz * 0.30), g = vn(side * r * 1.1 + seed * 5, s * 0.10 + seed);
+        l *= 0.72 + 0.5 * g; if (g < 0.24) l *= 0.6;
+        mark(wood, Math.round(x + dx), Math.round(y + dy), 176 * l, 118 * l, 74 * l, 1, nz * r + (deep || 0));
+      }
+      /* Moss sits on whatever faces up. */
+      if (r > 1.6 && vn(s * 0.12, seed * 7.7) > 0.46) for (var m = 0; m < 3; m++) {
+        var mx = Math.round(x + (hash(s * 7 + m + seed) - 0.5) * r * 1.6), my = Math.round(y - r * (0.75 + 0.5 * hash(s * 3 + m * 5))), v = 0.6 + 0.7 * hash(mx * 3.1 + my * 7.7);
+        mark(wood, mx, my, 70 * v, 150 * v, 52 * v, 1); 
+      }
+    }
+    return [x, y, th];
+  }
+  (function () {
+    var a = limb(206, 156, -0.95, 62, 10, 6.5, 0.35, 1.3), b;
+    b = limb(a[0], a[1], a[2] - 0.15, 52, 6.4, 2.6, -0.35, 2.7); limb(b[0], b[1], b[2] + 0.5, 22, 2.4, 0.7, 0.5, 3.9); limb(b[0], b[1], b[2] - 0.5, 20, 2.2, 0.7, -0.2, 4.4);
+    limb(a[0], a[1], a[2] + 0.75, 50, 4.6, 0.9, 0.35, 5.2, 1);
+    b = limb(186, 144, 0.15, 44, 6.5, 3.2, 0.55, 6.8, 1); limb(b[0], b[1], b[2] + 0.25, 32, 3.0, 0.7, 0.30, 7.4); limb(b[0], b[1], b[2] - 0.8, 34, 2.4, 0.7, -0.15, 8.6);
+    limb(170, 134, -1.25, 46, 4.0, 0.9, -0.55, 9.9, 2);
+  })();
+
+  /* The ground: sand running back between two planted banks. */
+  function pathMid(y) { var k = (y - 128) / 52; return 128 + 26 * Math.sin(k * 2.2 + 0.3) + 6 * k; }
+  function pathHalf(y) { var k = (y - 128) / 52; return 5 + 66 * k * k + 22 * k; }
+  function bank(x) { var l = (x - 128) / 170; return 133 - 9 * Math.exp(-Math.pow((x - 60) / 46, 2)) - 13 * Math.exp(-Math.pow((x - 226) / 60, 2)) + 5 * l * l; }
+  (function () {
+    for (var x = -PAD; x < W + PAD; x++) {
+      var top = Math.round(bank(x) + 3 * (vn(x * 0.13, 3) - 0.5) + 2 * (hash(x * 1.7) - 0.5));
+      for (var y = Math.min(top, 129); y < H; y++) {
+        var near = clamp((y - 126) / 54, 0, 1), m = pathMid(y), hw = pathHalf(y), e = Math.abs(x - m) - hw + 7 * (vn(x * 0.16, y * 0.22) - 0.5) * (0.4 + near);
+        if (e < 0 && y >= 129) {
+          var gr = 0.80 + 0.26 * hash(x * 3.3 + y * 91.7) * (0.5 + 0.5 * near) + 0.14 * vn(x * 0.07, y * 0.3);
+          gr *= 1 - 0.42 * smooth(-7 - 9 * near, 0, e);
+          mark(land, x, y, 232 * gr, 206 * gr, 160 * gr, 2);
+        } else if (y >= top) {
+          /* Carpet: cushions of tiny leaves, each lit on its crown. */
+          var sc = 0.16 - 0.08 * near, cu = vn(x * sc, y * sc * 2.0 + 7), cu2 = vn(x * sc, (y + 1.6) * sc * 2.0 + 7), lf = hash(x * 12.7 + y * 3.9);
+          var g = 0.50 + 1.5 * (cu2 - cu) + 0.34 * cu + 0.42 * (lf - 0.45), t = clamp(cu * 1.2 - 0.1 + (y - top < 2 ? 0.3 : 0), 0, 1);
+          g = clamp(g + (y - top < 2 ? 0.28 : 0), 0.2, 1.35);
+          mark(land, x, y, (66 + 62 * t) * g, (158 + 60 * t) * g, (56 + 18 * t) * g, 3);
         }
       }
     }
-  }
-
-  var FISH = [
-    [0.39, 2, 2.95, 1.55, 0.95, 0.00, [255, 122, 26]],
-    [0.23, 2, 2.55, 1.15, 1.35, 2.10, [255, 200, 48]],
-    [0.22, 3, 3.30, 1.85, 0.70, 4.05, [232, 238, 246]],
-    [0.19, 2, 2.15, 0.95, 1.65, 1.15, [64, 156, 255]],
-    [0.15, 3, 2.85, 1.45, 1.15, 3.35, [255, 96, 70]],
-    [0.15, 4, 1.95, 0.80, 1.85, 5.20, [255, 200, 48]],
-    [0.27, 2, 3.05, 1.25, 0.55, 0.85, [72, 128, 240]]
-  ];
-  var fish = new Mesh();
-  var _fq = new Float64Array(12);
-  var eyes = [];
-  var fishAt = [];
-
-  function buildFish(t) {
-    fish.clear();
-    eyes.length = 0;
-    fishAt.length = 0;
-    var u = t / DURATION;
-    for (var i = 0; i < FISH.length; i++) {
-      var F = FISH[i];
-      var size = F[0], laps = F[1], rx = F[2], rz = F[3], hy = F[4], ph = F[5], col = F[6];
-      var a = u * TAU * laps + ph;
-      var cx = Math.sin(a) * rx - 0.2;
-      var cz = Math.cos(a) * rz - 1.9;
-      var cy = hy + 0.16 * Math.sin(a * 2 + ph);
-      var ahead = a + 0.06;
-      var hx = (Math.sin(ahead) * rx - 0.2) - cx;
-      var hz = (Math.cos(ahead) * rz - 1.9) - cz;
-      var hl = hyp2(hx, hz); hx /= hl; hz /= hl;
-      var beat = Math.sin(u * TAU * 96 + ph * 3) * 0.30;
-      fishBody(cx, cy, cz, hx, hz, -hz, hx, size, beat, col);
-      eyes.push(cx + hx * 0.62 * size, cy + 0.10 * size, cz + hz * 0.62 * size);
-      fishAt.push(cx, cy, cz, size);
-    }
-  }
-
-  function fishBody(cx, cy, cz, hx, hz, sx, sz, s, beat, col) {
-    function pt(alongX, upY, sideZ, o, k) {
-      o[k] = cx + hx * alongX * s + sx * sideZ * s;
-      o[k + 1] = cy + upY * s;
-      o[k + 2] = cz + hz * alongX * s + sz * sideZ * s;
-    }
-    function face(a, b, c, d, shade) {
-      pt(a[0], a[1], a[2], _fq, 0);
-      pt(b[0], b[1], b[2], _fq, 3);
-      pt(c[0], c[1], c[2], _fq, 6);
-      pt(d[0], d[1], d[2], _fq, 9);
-      fish.quad(_fq[0], _fq[1], _fq[2], _fq[3], _fq[4], _fq[5], _fq[6], _fq[7], _fq[8], _fq[9], _fq[10], _fq[11],
-                col[0] * shade, col[1] * shade, col[2] * shade);
-    }
-
-    /* rings from snout to tail stalk: along, half height above, half height below, half width */
-    var RING = [[1.02, 0.05, 0.05, 0.03], [0.88, 0.15, 0.14, 0.09], [0.66, 0.25, 0.23, 0.14], [0.36, 0.33, 0.30, 0.17], [0.04, 0.34, 0.31, 0.16],
-                [-0.28, 0.28, 0.24, 0.13], [-0.56, 0.18, 0.15, 0.08], [-0.82, 0.10, 0.09, 0.04]];
-    var N = 10, i, j, prev = null;
-    function wag(x) { var q = Math.max(0, 0.45 - x) / 1.27; return beat * 1.05 * q * q; }
-    for (i = 0; i < RING.length; i++) {
-      var G = RING[i], ring = [], off = wag(G[0]);
-      for (j = 0; j < N; j++) {
-        var an = (j + 0.5) / N * TAU, up = Math.cos(an);
-        ring.push([G[0], up * (up > 0 ? G[1] : G[2]), Math.sin(an) * G[3] + off, up]);
+    /* Stones: a rough dome with its own light and pale veins. */
+    function stone(cx, cy, rx, ry, sd) {
+      function hgt(x, y) {
+        var u = x / rx, v = y / ry, r = u * u * (1 + 0.5 * u * (hash(sd) - 0.5)) + v * v, f = 1.0 + 0.38 * (vn(u * 2.3 + sd, v * 2.3) - 0.5);
+        return r > f ? -1 : Math.sqrt(f - r) + 0.42 * Math.abs(vn(u * 3.1 + sd * 2, v * 2.6 + 4) - 0.5) + 0.12 * vn(u * 9 + sd, v * 9);
       }
-      if (prev) for (j = 0; j < N; j++) {
-        var n = (j + 1) % N, h = (prev[j][3] + prev[n][3]) / 2;
-        var sh = h > 0.6 ? 0.82 : (h > 0.1 ? 1.1 : (h > -0.5 ? 0.98 : 1.2));
-        if (i === 3 && Math.abs(h) < 0.7) sh *= 0.84;
-        face(prev[j], prev[n], ring[n], ring[j], sh);
+      for (var y = -Math.ceil(ry * 1.3); y <= ry * 0.62; y++) for (var x = -Math.ceil(rx * 1.3); x <= rx * 1.3; x++) {
+        var h0 = hgt(x, y); if (h0 < 0) continue;
+        var a = Math.max(0, hgt(x + 1, y)) - h0, b = Math.max(0, hgt(x, y + 1)) - h0, l = 0.42 + clamp(b * 2.6 + a * 0.9, -0.34, 0.72) - 0.30 * smooth(0.05, 0.6, y / ry);
+        l *= 0.86 + 0.28 * hash(x * 5.1 + y * 17.3 + sd); if (Math.abs(vn(x * 0.13 + sd, y * 0.21 + x * 0.05) - 0.5) < 0.028) l *= 1.35;
+        mark(land, cx + x, cy + y, 158 * l, 168 * l, 176 * l, 1);
       }
-      prev = ring;
+      for (x = -Math.ceil(rx * 1.2); x <= rx * 1.2; x++) for (var q = 0; q < 3; q++) {
+        var gy = Math.round(ry * 0.60 - q + 2 * (hash(x + q * 9 + sd) - 0.5) - 2 * Math.pow(x / rx, 2)), v = 0.5 + 0.75 * hash(x * 2.3 + q * 5 + sd);
+        mark(land, cx + x, cy + gy, 74 * v, 158 * v, 58 * v, 3);
+      }
     }
+    stone(92, 146, 15, 13, 3.1); stone(74, 152, 11, 8, 8.2); stone(196, 156, 13, 9, 5.7); stone(228, 164, 22, 17, 12.4); stone(254, 170, 14, 9, 20.3); stone(118, 142, 6, 4, 31);
+  })();
 
-    /* fins: a forked tail in two lobes, a swept dorsal, a small anal fin and a pair of pectorals */
-    var t0 = wag(-0.8), t1 = wag(-1.05), t2 = wag(-1.36);
-    face([-0.80, 0.09, t0], [-0.80, -0.01, t0], [-1.10, 0.03, t1], [-1.40, 0.40, t2], 0.92);
-    face([-0.80, 0.01, t0], [-0.80, -0.08, t0], [-1.40, -0.40, t2], [-1.10, -0.03, t1], 0.8);
-    face([0.30, 0.31, 0], [0.02, 0.54, wag(0)], [-0.40, 0.40, wag(-0.4)], [-0.46, 0.20, wag(-0.46)], 0.9);
-    face([-0.14, -0.26, wag(-0.14)], [-0.30, -0.42, wag(-0.3)], [-0.52, -0.30, wag(-0.52)], [-0.54, -0.14, wag(-0.54)], 0.78);
-    var fl = 0.10 + 0.08 * Math.abs(beat) / 0.3;
-    face([0.42, -0.06, 0.15], [0.40, -0.14, 0.15], [0.14, -0.26, 0.17 + fl], [0.10, -0.14, 0.17 + fl], 0.72);
-    face([0.42, -0.06, -0.15], [0.40, -0.14, -0.15], [0.14, -0.26, -0.17 - fl], [0.10, -0.14, -0.17 - fl], 0.72);
+  function caustic(x, z, p1, p2, p3) {
+    var a = Math.sin(x * 4.3 + Math.sin(z * 3.1 + p1) * 1.4 + p2), b = Math.sin(z * 4.9 + Math.sin(x * 3.5 + p3) * 1.3 - p1);
+    var l = 1 - Math.abs(a + b) * 0.8;
+    return l < 0 ? 0 : l * l * l;
   }
-
-  var SCHOOL = 18;
-  function drawSchool(t) {
-    var u = t / DURATION;
-    for (var i = 0; i < SCHOOL; i++) {
-      var h1 = hash(i * 3 + 1), h2 = hash(i * 5 + 2), h3 = hash(i * 7 + 3);
-      var a = u * TAU * 3 + h1 * 0.9 + i * 0.05;
-      var wx = Math.sin(a) * (2.6 + h2 * 0.8) + 0.5 + (h1 - 0.5) * 0.7;
-      var wz = Math.cos(a) * (1.3 + h3 * 0.5) - 2.4 + (h2 - 0.5) * 0.6;
-      var wy = 1.95 + (h3 - 0.5) * 0.55 + 0.09 * Math.sin(u * TAU * 6 + h1 * 7);
-      /* A neon tetra is two pixels: a blue-green front and a red tail. */
-      var dir = Math.cos(a) > 0 ? -0.034 : 0.034;
-      stamp(wx, wy, wz, 120, 236, 255, 0.95);
-      stamp(wx + dir, wy, wz, 255, 74, 66, 0.95);
-    }
-  }
-
-  var BUBBLES = 46;
-  function drawBubbles(t) {
-    var u = t / DURATION;
-    for (var i = 0; i < BUBBLES; i++) {
-      var h1 = hash(i * 11 + 5), h2 = hash(i * 13 + 6), h3 = hash(i * 17 + 7);
-      var cyc = 2 + (i % 4);
-      var rise = frac(h2 + u * cyc);
-      var wy = -0.1 + rise * (SURF + 0.1);
-      var wob = 0.055 * Math.sin(rise * 11 + h1 * 6.3);
-      var wx = 3.42 + (h1 - 0.5) * 0.18 + wob;
-      var wz = -3.05 + (h3 - 0.5) * 0.18 + wob * 0.6;
-      var a = rise > 0.93 ? (1 - rise) * 14 : 1;
-      stamp(wx, wy, wz, 214, 242, 255, 0.6 * a);
-      if (h3 > 0.66) stamp(wx + 0.03, wy + 0.05, wz, 176, 222, 250, 0.4 * a);
-    }
-  }
-
-  function stamp(wx, wy, wz, r, g, b, a) {
-    if (a <= 0.02) return;
-    var ox = wx - camPos[0], oy = wy - camPos[1], oz = wz - camPos[2];
-    var vz = -(ox * camF[0] + oy * camF[1] + oz * camF[2]);
-    if (vz > -0.2) return;
-    var vx = ox * camR[0] + oy * camR[1] + oz * camR[2];
-    var vy = ox * camU[0] + oy * camU[1] + oz * camU[2];
-    var iw = -1 / vz, d = -vz;
-    var sx = (((vx * iw) / (tanH * aspect)) * 0.5 + 0.5) * W;
-    var sy = (0.5 - ((vy * iw) / tanH) * 0.5) * H;
-    var X = sx | 0, Y = sy | 0;
-    if (X < 0 || Y < 0 || X >= W || Y >= H) return;
-    var idx = Y * W + X;
-    if (d >= zbuf[idx]) return;
-    var fg = fogAt(d), o = idx * 4;
-    var rr = r + (FOG[0] - r) * fg, gg = g + (FOG[1] - g) * fg, bb = b + (FOG[2] - b) * fg;
-    px[o] += (rr - px[o]) * a;
-    px[o + 1] += (gg - px[o + 1]) * a;
-    px[o + 2] += (bb - px[o + 2]) * a;
-  }
-
-  var shaftPts = new Float64Array(12);
-  var shaftInt = [0.9, 0.9, 0, 0];
-
-  function drawShafts(t) {
-    var u = t / DURATION;
-    for (var i = 0; i < 7; i++) {
-      var h1 = hash(i * 19 + 4), h2 = hash(i * 23 + 8);
-      var sway = 0.22 * Math.sin(u * TAU * 2 + h1 * 6.3);
-      var x0 = -3.4 + i * 1.05 + h1 * 0.4 + sway;
-      var wid = 0.20 + h2 * 0.26;
-      var z0 = -3.5 + h2 * 2.2;
-      var lean = 0.55 + h1 * 0.5;
-      var amp = 0.55 + 0.45 * Math.sin(u * TAU * 3 + h2 * 5.1);
-      /* Two halves, bright along the core and fading to nothing at both edges. */
-      for (var sd = -1; sd <= 1; sd += 2) {
-        /* It starts faint at the surface and is brightest a little below it. */
-        for (var part = 0; part < 2; part++) {
-          var ka = part ? 0.3 : 0, kb = part ? 1 : 0.3, ya = SURF - (SURF + 0.1) * ka, yb = SURF - (SURF + 0.1) * kb;
-          shaftPts[0] = x0 + lean * ka; shaftPts[1] = ya; shaftPts[2] = z0 + 0.5 * ka;
-          shaftPts[3] = x0 + wid * (1 + 1.1 * ka) * sd + lean * ka; shaftPts[4] = ya; shaftPts[5] = z0 + 0.5 * ka;
-          shaftPts[6] = x0 + wid * (1 + 1.1 * kb) * sd + lean * kb; shaftPts[7] = yb; shaftPts[8] = z0 + 0.5 * kb;
-          shaftPts[9] = x0 + lean * kb; shaftPts[10] = yb; shaftPts[11] = z0 + 0.5 * kb;
-          shaftInt[0] = (part ? 0.24 : 0.05) * amp; shaftInt[1] = 0; shaftInt[2] = 0; shaftInt[3] = (part ? 0.03 : 0.24) * amp;
-          addPoly(shaftPts, 4, shaftInt, 140, 214, 255);
-        }
+  function slide(S, pf, fog, y0) {
+    var d = Math.round(cam * pf) + PAD, p1 = U * TAU * 2, p2 = -U * TAU * 3, p3 = U * TAU * 5, half = 0;
+    for (var y = y0; y < H; y++) {
+      var pz = 26 / (y - 104), f = fog * clamp(1 - (y - 130) / 40, 0, 1);
+      for (var x = 0; x < W; x++) {
+        var i = y * SW + x + d, k = S.k[i]; if (!k) continue;
+        var o = i * 3, c;
+        if (k === 2) c = 0.74 + 0.46 * caustic((x + d - 176) * pz * 0.075, pz * 5, p1, p2, p3);
+        else { if (!(x & 1) || !half) half = 0.86 + (k === 1 ? 0.62 : 0.34) * caustic((x + d) * 0.028 + y * 0.012, y * 0.030 + x * 0.006, p1, p2, p3); c = half; }
+        put(x, y, S.c[o] * c, S.c[o + 1] * c, S.c[o + 2] * c, 1, S === wood ? fog : f);
       }
     }
   }
 
-  var PRINT = { vig: 0.16, grain: 0.04, grainOff: 0.35, dither: 0.6 };
-  var BLOOM = { threshold: 205, strength: 0.4, radius: 3, tint: [0.92, 0.98, 1] };
-  var CAM = { pos: camPos, F: camF, R: camR, U: camU, tanH: tanH, aspect: aspect };
-  /* Contact shadows on the sand: rocks, driftwood, plant roots, and every fish overhead. */
-  function groundShadows() {
-    A.shadow(px, zbuf, W, H, CAM, -2.10, 0, -1.40, 0.64, 0.50, 0.50);
-    A.shadow(px, zbuf, W, H, CAM, -1.50, 0, -0.95, 0.32, 0.28, 0.50);
-    A.shadow(px, zbuf, W, H, CAM, 2.45, 0, -1.75, 0.66, 0.48, 0.50);
-    A.shadow(px, zbuf, W, H, CAM, 1.80, 0, -1.30, 0.28, 0.24, 0.50);
-    A.shadow(px, zbuf, W, H, CAM, 0.55, 0, -0.35, 0.16, 0.14, 0.50);
-    A.shadow(px, zbuf, W, H, CAM, -0.20, 0, -2.75, 1.10, 0.28, 0.45);
-    for (var i = 0; i < PLANT_BASE.length; i++) A.shadow(px, zbuf, W, H, CAM, PLANT_BASE[i][0], 0, PLANT_BASE[i][1], 0.30, 0.24, 0.40);
-    for (var f = 0; f < fishAt.length; f += 4) {
-      var hgt = fishAt[f + 1], s = fishAt[f + 3] * (1.1 + hgt * 0.35);
-      A.shadow(px, zbuf, W, H, CAM, fishAt[f], 0, fishAt[f + 2], s * 0.8, s * 0.5, 0.42 / (1 + hgt * 0.5));
+  /* Fish are painted, not modelled: for every pixel the species says what is there.
+     u runs from the nose (0) to the tail, v up, both in body lengths. */
+  var cr = 0, cg = 0, cb = 0, ca = 0;
+  function set(r, g, b, a) { cr = r; cg = g; cb = b; ca = a; }
+  function inside(P, u, v) {
+    var c = false;
+    for (var i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > v) !== (P[j][1] > v) && u < (P[j][0] - P[i][0]) * (v - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) c = !c;
+    return c;
+  }
+  var A_DORSAL = [[0.24, 0.20], [0.36, 0.44], [0.54, 0.66], [0.80, 0.90], [1.08, 1.06], [1.00, 0.80], [0.91, 0.52], [0.85, 0.28], [0.84, 0.04], [0.50, 0.10]];
+  var A_ANAL = [[0.30, -0.20], [0.42, -0.44], [0.62, -0.68], [0.86, -0.94], [1.14, -1.14], [1.05, -0.84], [0.93, -0.52], [0.86, -0.28], [0.84, -0.04], [0.50, -0.10]];
+  var A_TAIL = [[0.80, 0.09], [1.02, 0.20], [1.24, 0.30], [1.16, 0.10], [1.15, -0.10], [1.24, -0.30], [1.02, -0.20], [0.80, -0.09]];
+  /* Angelfish: a silver disc with dark bars, tall swept fins and two long feelers. */
+  function angel(u, v, ph) {
+    ca = 0;
+    var fv = v + 0.035 * Math.sin(ph + u * 3) * Math.max(0, Math.abs(v) - 0.3) * 2;
+    var hh = u <= 0 || u >= 0.88 ? 0 : u < 0.44 ? 0.025 + 0.375 * Math.pow(Math.sin(Math.PI / 2 * u / 0.44), 1.08) : 0.085 + 0.315 * (0.5 + 0.5 * Math.cos(Math.PI * (u - 0.44) / 0.44));
+    var bar = 0, bend = u - 0.05 * v * v;
+    if (Math.abs(bend - 0.155) < 0.028) bar = 0.95; else if (Math.abs(bend - 0.40) < 0.034) bar = 0.80; else if (Math.abs(bend - 0.665) < 0.050) bar = 1; else if (Math.abs(bend - 0.835) < 0.022) bar = 0.85;
+    if (hh && v < hh && v > -hh) {
+      var q = v / hh, k = 0.66 + 0.27 * q + 0.17 * (1 - q * q), sc = ((u * 26 | 0) + (v * 26 + 40 | 0)) & 1 ? 1.045 : 0.955;
+      k *= sc; var gold = smooth(0.1, 0.9, q) * 0.8;
+      set((214 + 6 * gold) * k, (226 - 44 * gold) * k, (232 - 128 * gold) * k, 1);
+      if (q < -0.1 && u < 0.5) set(cr * 0.94, cg * 1.0, cb * 1.08, 1);
+      if (bar) set(cr + (24 - cr) * bar, cg + (28 - cg) * bar, cb + (36 - cb) * bar, 1);
+      var ex = u - 0.150, ey = v - 0.065, er = ex * ex + ey * ey;
+      if (er < 0.0011) set(10, 10, 14, 1); else if (er < 0.0034) set(236, 92, 48, 1);
+      if (u > 0.27 && u < 0.29 && Math.abs(v) < 0.16) set(cr * 0.8, cg * 0.8, cb * 0.8, 1);
+      return;
+    }
+    var fin = inside(A_DORSAL, u, fv) || inside(A_ANAL, u, fv) ? 1 : inside(A_TAIL, u + 0.04 * Math.sin(ph), v) ? 2 : 0;
+    if (fin) {
+      var ray = Math.sin((fin === 1 ? (u * 0.8 - Math.abs(v) * 0.75) : v * 1.6) * 60) > 0.2 ? 1 : 0.76;
+      if (fin === 1 && Math.abs(u - 0.655 - 0.28 * (Math.abs(v) - 0.2)) < 0.065 - 0.030 * Math.abs(v)) set(34, 40, 52, 0.92);
+      else set(176 * ray, 192 * ray, 200 * ray, fin === 1 ? 0.70 : 0.55);
+      return;
+    }
+    /* feelers */
+    if (v < -0.28 && v > -1.05) {
+      var g = (-v - 0.28) / 0.77, fx = 0.33 + 0.34 * g * g + 0.03 * Math.sin(ph + g * 4) * g;
+      if (Math.abs(u - fx) < 0.016 || Math.abs(u - fx - 0.06 * g) < 0.013) set(222, 228, 224, 0.85);
+    }
+  }
+  /* Neon tetra: the blue line from eye to tail, red only behind the middle. */
+  function neon(u, v, ph) {
+    ca = 0;
+    var hh = u > 0 && u < 0.84 ? 0.165 * Math.pow(Math.sin(Math.PI * Math.pow(u / 0.93, 0.72)), 0.75) + 0.012 : 0;
+    if (hh && v < hh && v > -hh * 1.08) {
+      if (Math.abs(u - 0.11) < 0.045 && Math.abs(v - 0.025) < 0.05) { set(8, 14, 22, 1); return; }
+      var line = 0.030 + 0.02 * u;
+      if (v > line + 0.048) set(74, 92, 74, 1);
+      else if (v > line - 0.042 && u > 0.08 && u < 0.76) set(64, 236, 255, 1);
+      else if (u > 0.46) set(250, 52, 48, 1);
+      else set(206, 222, 220, 1);
+      return;
+    }
+    if (u >= 0.82 && u < 1.04 && Math.abs(v) < 0.03 + (u - 0.82) * 0.72 && Math.abs(v) > (u - 0.93) * 0.5) { set(190, 170, 164, 0.42); return; }
+    if (u > 0.40 && u < 0.56 && v > 0.13 && v < 0.27 - (u - 0.40) * 0.6) { set(176, 196, 190, 0.40); return; }
+    if (u > 0.52 && u < 0.74 && v < -0.11 && v > -0.24 + (u - 0.52) * 0.6) set(200, 180, 176, 0.38);
+  }
+  var G_DORSAL = [[0.26, 0.20], [0.36, 0.33], [0.62, 0.36], [0.92, 0.30], [0.80, 0.14], [0.78, 0.05]];
+  var G_ANAL = [[0.34, -0.20], [0.44, -0.33], [0.68, -0.37], [0.94, -0.29], [0.82, -0.12], [0.78, -0.05]];
+  /* Dwarf gourami: flame orange with slanting turquoise bands and long feeling threads. */
+  function gourami(u, v, ph) {
+    ca = 0;
+    var hh = u > 0 && u < 0.82 ? 0.25 * Math.pow(Math.sin(Math.PI * Math.pow(u / 0.90, 0.72)), 0.72) + 0.02 : 0;
+    var band = Math.sin((u + v * 0.22) * 44) > 0.25;
+    if (hh && v < hh && v > -hh) {
+      var q = v / hh, k = 0.84 + 0.26 * q + 0.10 * (1 - q * q), ex = u - 0.13, ey = v - 0.045, er = ex * ex + ey * ey;
+      if (er < 0.0010) { set(16, 10, 12, 1); return; }
+      if (er < 0.0026) { set(250, 190, 90, 1); return; }
+      if (u < 0.24) { if (v < -0.02) set(60 * k, 168 * k, 214 * k, 1); else set(240 * k, 104 * k, 40 * k, 1); }
+      else if (band) set(72 * k, 178 * k, 206 * k, 1); else set(246 * k, 88 * k, 36 * k, 1);
+      return;
+    }
+    if (inside(G_DORSAL, u, v) || inside(G_ANAL, u, v)) { var edge = Math.abs(v) > 0.29; set(edge ? 255 : 236, edge ? 170 : 92, edge ? 90 : 46, 0.85); return; }
+    var tl = u + 0.03 * Math.sin(ph);
+    if (tl > 0.79 && tl < 1.03 && Math.abs(v) < 0.05 + (tl - 0.79) * 0.62) { set(240, 120, 62, 0.66); return; }
+    if (v < -0.16 && v > -0.52) { var g = (-v - 0.16) / 0.36, fx = 0.27 + 0.30 * g + 0.05 * Math.sin(ph + g * 3) * g; if (Math.abs(u - fx) < 0.018) set(255, 176, 96, 0.85); }
+  }
+
+  /* Each species is painted once in eight strokes of its fins; the scene only looks pixels up. */
+  function bake(kind, n, tall) {
+    var w = Math.ceil(1.5 * n), h = Math.ceil(2 * tall * n), T = { n: n, w: w, h: h, tall: tall, f: [] };
+    for (var f = 0; f < 8; f++) {
+      var d = new Float32Array(w * h * 4);
+      for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) {
+        kind((x + 0.5) / n - 0.12, tall - (y + 0.5) / n, f / 8 * TAU);
+        if (ca) { var o = (y * w + x) * 4; d[o] = cr * ca; d[o + 1] = cg * ca; d[o + 2] = cb * ca; d[o + 3] = ca; }
+      }
+      T.f.push(d);
+    }
+    return T;
+  }
+  var ANGEL = bake(angel, 92, 1.18), NEON = bake(neon, 40, 0.30), GOURAMI = bake(gourami, 64, 0.56);
+
+  /* turn: 1 facing right, -1 facing left, in between it comes round towards the glass. */
+  function draw(K, x, y, L, turn, pitch, ph, fog, glow) {
+    var sx = Math.max(0.20, Math.abs(turn)), dir = turn < 0 ? -1 : 1, c = Math.cos(pitch), s = Math.sin(pitch) * dir;
+    var R = L * 0.86 * sx + 3, T = L * (K.tall + 0.1), n = K.n, D = K.f[Math.floor(frac(ph / TAU) * 8) & 7];
+    for (var Y = Math.max(0, Math.floor(y - T)); Y <= y + T && Y < H; Y++) for (var X = Math.max(0, Math.floor(x - R)); X <= x + R && X < W; X++) {
+      var r = 0, g = 0, b = 0, a = 0;
+      for (var q = 0; q < 4; q++) {
+        var dx = X + (q & 1 ? 0.75 : 0.25) - x, dy = Y + (q & 2 ? 0.75 : 0.25) - y;
+        var u = 0.5 - (dx * c - dy * s) / (L * sx) * dir, up = -(dx * s + dy * c) / L;
+        if (u > 0.3) up += 0.022 * Math.sin(ph - u * 4) * (u - 0.3);
+        var tx = ((u + 0.12) * n) | 0, ty = ((K.tall - up) * n) | 0;
+        if (tx < 0 || ty < 0 || tx >= K.w || ty >= K.h) continue;
+        var o = (ty * K.w + tx) * 4;
+        r += D[o]; g += D[o + 1]; b += D[o + 2]; a += D[o + 3];
+      }
+      if (a < 0.4) continue;
+      var l = LAMP[Y * W + X]; put(X, Y, r / a, g / a, b / a, Math.min(1, a / 4 * 1.12), fog, glow ? Math.max(l * 1.05, 0.72) : 0.24 + 0.80 * l);
+    }
+  }
+  /* x, y, reach in x and y, length, phase, height phase */
+  var ANGELS = [[168, 66, 62, 9, 50, 0.2, 0.7], [70, 78, 40, 8, 38, 2.6, 2.0], [252, 62, 34, 8, 30, 4.6, 4.1]];
+  var PAIR = [[104, 112, 48, 6, 29, 1.7, 0.4], [226, 104, 38, 7, 24, 4.0, 2.6]];
+  function swim(F, kind, fog, pf) {
+    var a = U * TAU + F[5] + 0.22 * Math.sin(U * TAU * 3 + F[6]), v = Math.cos(a);
+    var y = F[1] + F[3] * Math.sin(U * TAU * 2 + F[6]) + 1.2 * Math.sin(U * TAU * 9 + F[5]);
+    draw(kind, F[0] + F[2] * Math.sin(a) - cam * pf, y, F[4], clamp(v * 2.6, -1, 1), -0.13 * Math.cos(U * TAU * 2 + F[6]), U * TAU * 40 + F[5] * 3, fog);
+  }
+  /* The shoal turns as one, each fish a moment after its neighbour. */
+  var SHOAL = 30;
+  function shoal(front) {
+    for (var i = 0; i < SHOAL; i++) {
+      var near = i % 5 < 2; if (near !== front) continue;
+      var h1 = hash(i * 3.1 + 1), h2 = hash(i * 5.7 + 2), h3 = hash(i * 7.9 + 3), lag = h1 * 0.34;
+      var a = U * TAU - lag, x = 160 + 104 * Math.sin(a) + 16 * Math.sin(2 * a + 1), y = 96 + 17 * Math.sin(2 * a + 0.6), v = 104 * Math.cos(a) + 32 * Math.cos(2 * a + 1);
+      x += (h2 - 0.5) * 66 + 4 * Math.sin(U * TAU * 7 + h3 * 6.3); y += (h3 - 0.5) * 40 + 2.5 * Math.sin(U * TAU * 9 + h1 * 6.3);
+      draw(NEON, x - cam * (near ? 0.85 : 0.55), y, near ? 15 : 12, clamp(v / 26, -1, 1), clamp(-34 * Math.cos(2 * a + 0.6) / 240, -0.2, 0.2) + 0.08 * Math.sin(U * TAU * 9 + h1 * 6.3), U * TAU * 120 + h2 * 6.3, near ? 0.02 : 0.22, true);
     }
   }
 
-  function print(fr) {
-    if (BLOOM) A.bloom(px, W, H, BLOOM);
-    A.print(px, W, H, LUT, fr, PRINT);
+  /* Frogbit on the surface, roots hanging into the light. */
+  function floaters() {
+    for (var i = 0; i < 13; i++) {
+      var h1 = hash(i * 9.1), h2 = hash(i * 4.3), x = (i < 7 ? -4 + i * 13 : 236 + (i - 7) * 15) + h1 * 8 - cam * 0.7 + 2.5 * Math.sin(U * TAU * 2 + i), y = SURF + 0.5 + 1.2 * Math.sin(U * TAU * 4 + i * 0.9), r = 5 + 3 * h2;
+      for (var q = -2; q <= 2; q++) for (var s = 0, n = 9 + 16 * hash(i * 3 + q); s < n; s++) put(Math.round(x + q * 1.4 + 1.8 * Math.sin(U * TAU * 3 + i + s * 0.16) * s / n), Math.round(y + 1 + s), 118, 128, 74, 0.55 * (1 - s / n) + 0.1, 0.1);
+      for (var d = -r; d <= r; d++) for (var e = 0; e < 3; e++) if (e < 2.6 * Math.sqrt(1 - d * d / (r * r + 1)) + 0.6) put(Math.round(x + d), Math.round(y - e + 0.8), 70 + 40 * e, 160 + 26 * e, 62 + 12 * e, 1, 0.05);
+    }
   }
+
+  function bubbles() {
+    for (var i = 0; i < 34; i++) {
+      var h1 = hash(i * 11 + 5), h2 = hash(i * 13 + 6), rise = frac(h2 + U * (3 + i % 4)), y = 140 - rise * (140 - SURF);
+      put(Math.round(272 - cam * 0.45 + 5 * (h1 - 0.5) + 2.2 * Math.sin(rise * 13 + h1 * 6.3)), Math.round(y), 210, 244, 246, 0.35 + 0.4 * h1, 0.1, 0.95);
+    }
+    /* Dust in the light. */
+    for (i = 0; i < 46; i++) {
+      var a = hash(i * 3.3), b = hash(i * 6.1), X = Math.round(frac(a + 0.04 * Math.sin(TAU * (U * (1 + i % 3) + b))) * W), Y = Math.round(16 + frac(b + U * (i % 2 ? 1 : -1) * 0.0 + 0.05 * Math.sin(TAU * (U * (1 + i % 2) + a))) * 120);
+      put(X, Y, 190, 226, 214, 0.16 + 0.14 * Math.sin(TAU * (U * (3 + i % 4) + a)), 0, LAMP[Y * W + X]);
+    }
+  }
+  /* Light in the water in front of things. */
+  function veil() {
+    for (var y = 0; y < 132; y++) { var f = (1 - y / 132) * 0.34; for (var x = 0; x < W; x++) { var i = (y * W + x) * 3, r = RAY[(x + cam * 0.6 + (H - y) * 0.30 + 20) | 0] * f * LAMP[y * W + x]; buf[i] += 70 * r; buf[i + 1] += 128 * r; buf[i + 2] += 124 * r; } }
+  }
+
+  var PRINT = { vig: 0.16, grain: 0.02, grainOff: 0.25, dither: 0.45 };
+  var BLOOM = { threshold: 196, strength: 0.35, radius: 3, tint: [0.92, 1, 0.98] };
 
   function render(fr) {
-    var t = (fr % FRAMES) / FPS;
-    setCamera(t);
-    drawWater(t);
-    drawMesh(world);
-    buildPlants(t); drawMesh(plants);
-    drawShafts(t);
-    buildFish(t); drawMesh(fish);
-    groundShadows();
-    for (var e = 0; e < eyes.length; e += 3) stamp(eyes[e], eyes[e + 1], eyes[e + 2], 18, 22, 26, 0.95);
-    drawSchool(t);
-
-    drawBubbles(t);
-    A.grade(px, W, H, { saturation: 1.08, shadows: [4, 10, 34, 0.25] });
-    print(fr);
+    U = (fr % FRAMES) / FRAMES; cam = 9 * Math.sin(U * TAU);
+    rays(); water();
+    grow(BACK);
+    shoal(false);
+    swim(ANGELS[2], ANGEL, 0.16, 0.5);
+    grow(MID);
+    slide(wood, 0.7, 0.06, 0);
+    swim(PAIR[1], GOURAMI, 0.06, 0.75);
+    slide(land, 0.8, 0.30, 100);
+    swim(ANGELS[1], ANGEL, 0.05, 0.85); swim(PAIR[0], GOURAMI, 0.02, 0.9);
+    shoal(true);
+    swim(ANGELS[0], ANGEL, 0, 1);
+    floaters(); bubbles(); veil();
+    grow(NEAR);
+    for (var i = 0, j = 0; i < buf.length; i += 3, j += 4) { px[j] = buf[i]; px[j + 1] = buf[i + 1]; px[j + 2] = buf[i + 2]; px[j + 3] = 255; }
+    A.bloom(px, W, H, BLOOM);
+    A.print(px, W, H, LUT, fr, PRINT);
     fctx.putImageData(frame, 0, 0);
   }
 
@@ -925,7 +738,7 @@ excerpt: "Inside a lit tank at two in the morning, drawn pixel by pixel in the b
   A.mount({
     prefix: "akv", app: "akvaryum-app",
     W: W, H: H, fps: FPS, frames: FRAMES,
-    frame0: Math.round(FRAMES * 0.18),
+    frame0: 780,
     film: film, frameColor: "#06111f", gain: 0.617,
     render: render, startAudio: startAudio
   });

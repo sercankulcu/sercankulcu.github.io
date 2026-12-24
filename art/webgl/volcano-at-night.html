@@ -1,0 +1,772 @@
+---
+layout: without-sidebar
+title: "Volcano at Night"
+description: "A volcano erupting across dark water at night, made with three.js: glowing bombs in arcs, a lava stream running into the sea, steam and ash lightning."
+permalink: /art/webgl/volcano-at-night/
+header:
+  image: art/webgl/volcano-at-night.webp
+og_image: https://sercankulcu.github.io/images/art/webgl/volcano-at-night.png
+excerpt: "A volcano erupting across dark water at night, made with three.js: glowing bombs flying in arcs and rolling down the slope, a crusted lava stream running into the sea, steam lit from below and lightning in the ash plume, looping every 48 seconds."
+---
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,8..60,300;0,8..60,400;1,8..60,300&family=IBM+Plex+Mono:wght@400;500&display=swap">
+
+<style>
+.page__hero { display: none; }
+
+.volcano-app,
+.volcano-app *,
+.volcano-app *::before,
+.volcano-app *::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.volcano-app {
+  --vlk-frame: #0a0607;
+  --vlk-ink: #c8b4aa;
+  --vlk-dim: #8f766c;
+  --vlk-line: #2c1c19;
+  --vlk-accent: #ff9a5c;
+  width: min(940px, calc(100% - 24px));
+  margin: .5rem auto 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: var(--vlk-ink);
+}
+
+.volcano-slate {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.volcano-app .volcano-slate h1 {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-family: "Newsreader", Georgia, "Times New Roman", serif;
+  font-weight: 300;
+  font-style: italic;
+  font-size: clamp(20px, 2.6vw, 28px);
+  line-height: 1.2;
+  letter-spacing: .01em;
+  color: var(--vlk-accent);
+}
+.volcano-slate .vlk-where {
+  font-size: 10px;
+  letter-spacing: .17em;
+  text-transform: uppercase;
+  color: var(--vlk-dim);
+  white-space: nowrap;
+}
+.volcano-slate .vlk-rule {
+  flex: 1 1 40px;
+  min-width: 24px;
+  height: 1px;
+  background: var(--vlk-line);
+  transform: translateY(-5px);
+}
+
+.volcano-screen {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 74vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--vlk-frame);
+  border: 1px solid var(--vlk-line);
+  overflow: hidden;
+  cursor: pointer;
+}
+.volcano-screen:focus-visible { outline: 2px solid var(--vlk-accent); outline-offset: 2px; }
+.volcano-screen canvas {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.volcano-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.volcano-app button.vlk-key {
+  appearance: none;
+  background: transparent;
+  border: 1px solid var(--vlk-line);
+  border-radius: 0;
+  color: var(--vlk-ink);
+  width: 34px;
+  height: 34px;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  margin: 0;
+  flex: 0 0 auto;
+  cursor: pointer;
+  transition: border-color .15s, color .15s;
+}
+.volcano-app button.vlk-key:hover { border-color: #5e3a30; color: var(--vlk-accent); background: transparent; }
+.volcano-app button.vlk-key:focus-visible { outline: 2px solid var(--vlk-accent); outline-offset: 2px; }
+.volcano-app button.vlk-key svg { width: 14px; height: 14px; fill: currentColor; }
+
+.volcano-app input[type="range"] {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: 1 1 auto;
+  min-width: 60px;
+  height: 34px;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.volcano-app input[type="range"]:focus-visible { outline: 2px solid var(--vlk-accent); outline-offset: 2px; }
+.volcano-app input[type="range"]::-webkit-slider-runnable-track { height: 1px; background: var(--vlk-line); }
+.volcano-app input[type="range"]::-moz-range-track { height: 1px; background: var(--vlk-line); }
+.volcano-app input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 3px; height: 13px; margin-top: -6px;
+  background: var(--vlk-accent); border: 0; border-radius: 0;
+}
+.volcano-app input[type="range"]::-moz-range-thumb {
+  width: 3px; height: 13px;
+  background: var(--vlk-accent); border: 0; border-radius: 0;
+}
+
+.volcano-clock {
+  font-size: 11px;
+  letter-spacing: .08em;
+  color: var(--vlk-dim);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+
+@media (max-width: 520px) {
+  .volcano-slate .vlk-rule { display: none; }
+  .volcano-slate .vlk-where { white-space: normal; }
+}
+
+.volcano-screen:fullscreen {
+  max-height: none;
+  aspect-ratio: auto;
+  border: 0;
+  cursor: none;
+}
+.volcano-screen:-webkit-full-screen { max-height: none; border: 0; }
+
+.volcano-keys {
+  margin: -2px 0 0;
+  font-size: 10px;
+  letter-spacing: .08em;
+  color: var(--vlk-dim);
+}
+@media (hover: none) { .volcano-keys { display: none; } }
+
+.volcano-back {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 0;
+  font-size: 12px;
+  letter-spacing: .06em;
+}
+.volcano-back a {
+  color: var(--vlk-dim);
+  text-decoration: none;
+  border-bottom: 1px solid var(--vlk-line);
+  padding-bottom: 1px;
+}
+.volcano-back a:hover {
+  color: var(--vlk-accent);
+  border-bottom-color: var(--vlk-accent);
+}
+</style>
+
+<div class="volcano-app" id="volcano-app">
+
+  <div class="volcano-slate">
+    <h1>Volcano at Night</h1>
+    <span class="vlk-rule"></span>
+    <span class="vlk-where">Tyrrhenian Sea · 01:20 · erupting</span>
+  </div>
+
+  <div role="button" class="volcano-screen" id="vlk-screen" style="background-image:url(/images/art/webgl/volcano-at-night.webp);background-position:center;background-size:contain;background-repeat:no-repeat" tabindex="0" aria-label="Play or pause the scene: a volcano island erupting at night across dark water, throwing glowing bombs in arcs, with a lava stream running into the sea, steam lit from below, lightning in the ash plume and red light on the waves">
+  </div>
+
+  <div class="volcano-bar">
+    <button class="vlk-key" id="vlk-play" type="button" aria-label="Pause" title="Pause (Space)">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path id="vlk-ico-play" d="M4 2h3v12H4zM9 2h3v12H9z"></path></svg>
+    </button>
+    <input type="range" id="vlk-scrub" min="0" max="1439" step="1" value="870" aria-label="Time">
+    <span class="volcano-clock" id="vlk-clock">00:29 / 00:48</span>
+    <button class="vlk-key" id="vlk-sound" type="button" aria-label="Sound on" title="Sound on (M)">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path id="vlk-ico-sound" d="M3 6h2.5L9 3v10L5.5 10H3zM11.2 5.1l1-1c2.4 2 2.4 5.8 0 7.8l-1-1c1.7-1.5 1.7-4.3 0-5.8z"></path></svg>
+    </button>
+    <button class="vlk-key" id="vlk-full" type="button" aria-label="Fullscreen" title="Fullscreen (F)">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path id="vlk-ico-full" d="M2 2h5v2H4v3H2zM9 2h5v5h-2V4H9zM2 9h2v3h3v2H2zM12 9h2v5H9v-2h3z"></path></svg>
+    </button>
+  </div>
+
+  <p class="volcano-keys">Space play/pause · ← → one second · F fullscreen · M sound</p>
+
+  <p class="volcano-back"><a href="/art/webgl/">← WebGL studies</a><a class="volcano-next" href="/art/webgl/koi-pond/">Next: Koi Pond →</a></p>
+
+</div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from "three";
+import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
+import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
+import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
+import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
+import { FullScreenQuad } from "three/addons/postprocessing/Pass.js";
+import { mount } from "/assets/js/gl-player.js";
+
+var TAU = Math.PI * 2, DURATION = 48;
+function frac(v) { return v - Math.floor(v); }
+function hash(i) { return frac(Math.sin(i * 12.9898) * 43758.5453); }
+function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+function sstep(a, b, v) { var x = clamp((v - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); }
+function mix(a, b, k) { return a + (b - a) * k; }
+
+var renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: "high-performance" });
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.NoToneMapping;
+
+/* Two scenes: the far one (sky, plume, volcano) is drawn first into a picture of its own. The near one shows that
+   picture behind the water, and the water takes its reflections from it: everything in it is far enough away for that. */
+var far = new THREE.Scene(), scene = new THREE.Scene();
+var camera = new THREE.PerspectiveCamera(46, 16 / 9, 0.5, 9000);
+
+/* The cone stands at (CX, CZ); a point on it is given by the distance r and the angle a from the direction towards us. */
+var CX = 130, CZ = -1750, SPAN = 2500, N_H = 640;
+var U = {
+  uU: { value: 0 }, uNoise: { value: null }, uVol: { value: null }, uMap: { value: null }, uBurst: { value: 0 }, uFlash: { value: new THREE.Vector4(0, 0, 0, 0) },
+  uVent: { value: new THREE.Vector3() }, uEntry: { value: new THREE.Vector3() }, uToe: { value: 1 }, uEye: { value: new THREE.Vector3() }, uPuffA: { value: new THREE.Vector4() }, uPuffB: { value: new THREE.Vector4() }
+};
+
+/* ---------- Shared GLSL ---------- */
+var NOISE = [
+  "float h1(vec3 p) { p = fract(p * vec3(0.1031, 0.1030, 0.0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }",
+  "float vn(vec3 p, float per) {",
+  "  vec3 i = floor(p), f = p - i; f = f * f * (3.0 - 2.0 * f);",
+  "  float x0 = mod(i.x, per), x1 = mod(i.x + 1.0, per); vec2 y = i.yz + 71.0;",
+  "  vec4 a = vec4(h1(vec3(x0, y)), h1(vec3(x1, y)), h1(vec3(x0, y + vec2(1.0, 0.0))), h1(vec3(x1, y + vec2(1.0, 0.0))));",
+  "  vec4 b = vec4(h1(vec3(x0, y + vec2(0.0, 1.0))), h1(vec3(x1, y + vec2(0.0, 1.0))), h1(vec3(x0, y + 1.0)), h1(vec3(x1, y + 1.0)));",
+  "  vec4 c = mix(a, b, f.z); vec2 e = mix(c.xz, c.yw, f.x); return mix(e.x, e.y, f.y);",
+  "}"
+].join("\n");
+
+function target(w, h, o) {
+  return new THREE.WebGLRenderTarget(w, h, Object.assign({ type: THREE.HalfFloatType, format: THREE.RGBAFormat, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false }, o || {}));
+}
+var QVERT = [
+  "varying vec2 vUv;",
+  "void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }"
+].join("\n");
+function quad(frag, uniforms) { return new FullScreenQuad(new THREE.ShaderMaterial({ uniforms: uniforms, vertexShader: QVERT, fragmentShader: frag, depthTest: false, depthWrite: false })); }
+function bake(rt, frag, uniforms) { var q = quad(frag, uniforms || {}); renderer.setRenderTarget(rt); q.render(renderer); renderer.setRenderTarget(null); q.material.dispose(); return rt.texture; }
+
+var REP = { wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, anisotropy: 2 };
+U.uNoise.value = bake(target(512, 512, REP), [NOISE, [
+  "varying vec2 vUv;",
+  "float h2(vec2 p, float per, float s) { return h1(vec3(mod(p, per), s)); }",
+  "float n2(vec2 p, float per, float s) { vec2 i = floor(p), f = p - i; f = f * f * (3.0 - 2.0 * f); return mix(mix(h2(i, per, s), h2(i + vec2(1.0, 0.0), per, s), f.x), mix(h2(i + vec2(0.0, 1.0), per, s), h2(i + 1.0, per, s), f.x), f.y); }",
+  "float fb(float s, float f0) { float a = 0.5, v = 0.0, f = f0; for (int i = 0; i < 6; i++) { v += a * n2(vUv * f, f, s + float(i) * 7.0); a *= 0.5; f *= 2.0; } return v; }",
+  "void main() { gl_FragColor = vec4(fb(3.0, 4.0), fb(41.0, 8.0), fb(93.0, 32.0), h1(vec3(floor(vUv * 512.0), 5.0))); }"
+].join("\n")].join("\n"));
+
+
+/* 3D noise for the clouds: red, billows (cells turned inside out); green, finer ones. It tiles in every direction. */
+var VS = 64, volRT = new THREE.WebGL3DRenderTarget(VS, VS, VS, { depthBuffer: false });
+volRT.texture.format = THREE.RGBAFormat; volRT.texture.minFilter = volRT.texture.magFilter = THREE.LinearFilter; volRT.texture.wrapS = volRT.texture.wrapT = volRT.texture.wrapR = THREE.RepeatWrapping;
+(function () {
+  var q = quad([NOISE, [
+  "uniform float uZ; varying vec2 vUv;",
+  "float cells(vec3 p, float per, float s) { vec3 i = floor(p), f = p - i; float d = 9.0; for (int x = -1; x <= 1; x++) for (int y = -1; y <= 1; y++) for (int z = -1; z <= 1; z++) { vec3 o = vec3(x, y, z), c = mod(i + o, per) + s; vec3 r = o + vec3(h1(c), h1(c + 17.3), h1(c + 41.7)) - f; d = min(d, dot(r, r)); } return 1.0 - min(sqrt(d), 1.0); }",
+  "float soft(vec3 p, float per, float s) { vec3 i = floor(p), f = p - i; f = f * f * (3.0 - 2.0 * f); float v = 0.0; for (int k = 0; k < 8; k++) { vec3 o = vec3(float(k & 1), float((k >> 1) & 1), float(k >> 2)); vec3 w = mix(1.0 - f, f, o); v += w.x * w.y * w.z * h1(mod(i + o, per) + s); } return v; }",
+  "void main() {",
+  "  vec3 p = vec3(vUv, uZ); float a = cells(p * 4.0, 4.0, 3.0) * 0.60 + cells(p * 8.0, 8.0, 31.0) * 0.27 + cells(p * 16.0, 16.0, 57.0) * 0.13;",
+  "  float b = soft(p * 4.0, 4.0, 5.0) * 0.55 + soft(p * 8.0, 8.0, 23.0) * 0.28 + soft(p * 16.0, 16.0, 71.0) * 0.17;",
+  "  gl_FragColor = vec4(a, b, cells(p * 14.0, 14.0, 83.0) * 0.6 + cells(p * 26.0, 26.0, 7.0) * 0.4, 1.0);",
+  "}"
+].join("\n")].join("\n"), { uZ: { value: 0 } });
+  for (var z = 0; z < VS; z++) { q.material.uniforms.uZ.value = (z + 0.5) / VS; renderer.setRenderTarget(volRT, z); q.render(renderer); }
+  renderer.setRenderTarget(null); q.material.dispose();
+})();
+U.uVol.value = volRT.texture;
+
+/* ---------- The mountain: height in metres, baked once; the lava path is the same in the height and in the colour ---------- */
+var LAVA = [
+  "float laneA(float r) { return -0.30 + 0.050 * sin(r / 170.0 + 0.6) + 0.016 * sin(r / 61.0) + 0.007 * sin(r / 23.0 + 1.0); }",
+  "/* x: signed distance to the edge of the stream in metres (positive inside), y: metres across from its middle, z: width, w: which arm. */",
+  "vec4 lava(vec2 q) {",
+  "  float r = length(q), a = atan(q.x, q.y); float wob = 0.8 + 0.25 * sin(r / 37.0) + 0.15 * sin(r / 13.0 + 2.0);",
+  "  float w1 = mix(7.0, 33.0, smoothstep(120.0, 980.0, r)) * wob * smoothstep(70.0, 95.0, r); float x1 = (a - laneA(r)) * r;",
+  "  float o2 = 0.165 * smoothstep(560.0, 960.0, r) + 0.008 * sin(r / 45.0); float w2 = 17.0 * wob * smoothstep(545.0, 700.0, r); float x2 = (a - laneA(r) - o2) * r;",
+  "  float o3 = -0.115 * smoothstep(400.0, 760.0, r) + 0.008 * sin(r / 39.0 + 1.0); float w3 = 11.0 * wob * smoothstep(390.0, 500.0, r) * smoothstep(905.0, 820.0, r); float x3 = (a - laneA(r) - o3) * r;",
+  "  vec4 l = vec4(w1 - abs(x1), x1, w1, 0.0); float d2 = w2 - abs(x2), d3 = w3 - abs(x3);",
+  "  if (d2 > l.x) l = vec4(d2, x2, w2, 1.0); if (d3 > l.x) l = vec4(d3, x3, w3, 2.0);",
+  "  return l;",
+  "}"
+].join("\n");
+var HEIGHT = [
+  "float fbm(vec2 p, float s) { float a = 0.5, v = 0.0; for (int i = 0; i < 7; i++) { v += a * vn(vec3(p + 900.0, s), 4096.0); p = mat2(1.6, 1.2, -1.2, 1.6) * p; a *= 0.5; } return v; }",
+  "float rdg(vec2 p, float s) { float a = 0.5, v = 0.0, w = 1.0; for (int i = 0; i < 6; i++) { float n = 1.0 - abs(vn(vec3(p + 900.0, s), 4096.0) * 2.0 - 1.0); n *= n; v += a * n * w; w = clamp(n * 1.6, 0.0, 1.0); p = mat2(1.6, 1.2, -1.2, 1.6) * p; a *= 0.5; } return v; }",
+  "float mountain(vec2 q) {",
+  "  float r = length(q), a = atan(q.x, q.y); vec2 u = q / max(r, 1.0);",
+  "  float R = r * (1.0 + 0.10 * (fbm(u * 1.7, 3.0) - 0.5) * smoothstep(120.0, 700.0, r));",
+  "  float h = 770.0 * exp(-pow(R / 540.0, 1.14)) - 78.0;",
+  "  float scar = smoothstep(-0.86, -0.70, a) * smoothstep(0.16, 0.02, a), mid = smoothstep(60.0, 330.0, r) * smoothstep(1180.0, 900.0, r);",
+  "  float gul = rdg(vec2(a * 5.5, r / 900.0) + 3.0, 7.0) - 0.45, gul2 = rdg(vec2(a * 17.0, r / 420.0) + 11.0, 12.0) - 0.45;",
+  "  h += mid * (gul * 88.0 + gul2 * 34.0) * (1.0 - 0.93 * scar);",
+  "  h -= mid * scar * 34.0; float le = a + 0.78, ri = a - 0.09; h += mid * (exp(-le * le * 220.0) * 44.0 + exp(-ri * ri * 260.0) * 38.0);",
+  "  h += (fbm(q / 95.0, 21.0) - 0.5) * 30.0 * smoothstep(40.0, 200.0, r) * (1.0 - 0.55 * scar) + (rdg(q / 34.0, 27.0) - 0.4) * 14.0 * (1.0 - 0.6 * scar);",
+  "  float rimr = 96.0 + 12.0 * sin(a * 3.0 + 1.0), rim = 612.0 + 26.0 * sin(a + 2.6) + 14.0 * sin(a * 2.3 + 0.8) + 16.0 * (rdg(q / 60.0, 33.0) - 0.4);",
+  "  float na = a + 0.34; rim -= 52.0 * exp(-na * na * 5.5); h = min(h, rim); h = mix(h, 532.0, smoothstep(rimr, rimr * 0.45, r));",
+  "  float cl = smoothstep(-30.0, 16.0, h); h += 15.0 * cl * (0.6 + 0.8 * fbm(q / 60.0, 41.0)) * (1.0 - 0.6 * scar) - 9.0;",
+  "  vec4 l = lava(q); h += 5.0 * smoothstep(-6.0, 5.0, l.x) * smoothstep(110.0, 300.0, r) + 3.0 * exp(-l.x * l.x / 40.0) * smoothstep(110.0, 300.0, r);",
+  "  return h;",
+  "}"
+].join("\n");
+var hRT = target(N_H, N_H, { type: THREE.FloatType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
+bake(hRT, [NOISE, LAVA, HEIGHT, [
+  "varying vec2 vUv;",
+  "void main() { gl_FragColor = vec4(mountain((vUv - 0.5) * " + SPAN.toFixed(1) + "), 0.0, 0.0, 1.0); }"
+].join("\n")].join("\n"));
+var HM = new Float32Array(N_H * N_H * 4); renderer.readRenderTargetPixels(hRT, 0, 0, N_H, N_H, HM);
+function H(x, z) {
+  var u = ((x - CX) / SPAN + 0.5) * N_H - 0.5, v = ((z - CZ) / SPAN + 0.5) * N_H - 0.5; if (u < 0 || v < 0 || u >= N_H - 1 || v >= N_H - 1) return -80;
+  var i = Math.floor(u), j = Math.floor(v), fu = u - i, fv = v - j, k = (j * N_H + i) * 4, w = N_H * 4; return mix(mix(HM[k], HM[k + 4], fu), mix(HM[k + w], HM[k + w + 4], fu), fv);
+}
+/* Normal, and how open each place is to the sky, at a finer grain than the mesh. */
+U.uMap.value = bake(target(1024, 1024, { generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, anisotropy: 4 }), [NOISE, LAVA, HEIGHT, [
+  "uniform sampler2D uHt; varying vec2 vUv;",
+  "void main() {",
+  "  vec2 q = (vUv - 0.5) * " + SPAN.toFixed(1) + "; float e = 1.6, h = mountain(q), a = mountain(q + vec2(e, 0.0)), b = mountain(q + vec2(0.0, e)); float s = 0.0;",
+  "  for (int i = 0; i < 6; i++) { float t = float(i) * 1.047; s += texture2D(uHt, vUv + vec2(cos(t), sin(t)) * 16.0 / " + SPAN.toFixed(1) + ").r; }",
+  "  gl_FragColor = vec4(normalize(vec3(h - a, e, h - b)), clamp(0.72 + (h - s / 6.0) * 0.075, 0.12, 1.15));",
+  "}"
+].join("\n")].join("\n"), { uHt: { value: hRT.texture } });
+
+/* The vent, and the place where the main arm of the lava meets the sea. */
+var VX = CX - 14, VZ = CZ + 12, VY = H(VX, VZ) + 6; U.uVent.value.set(VX, VY + 34, VZ);
+function laneA(r) { return -0.30 + 0.050 * Math.sin(r / 170 + 0.6) + 0.016 * Math.sin(r / 61) + 0.007 * Math.sin(r / 23 + 1); }
+function shoreAt(off) { for (var r = 600; r < 1240; r += 2) { var a = laneA(r) + off, x = CX + Math.sin(a) * r, z = CZ + Math.cos(a) * r; if (H(x, z) < 1) return [x, z, r]; } return [CX - 330, CZ + 1080, 1130]; }
+var E1 = shoreAt(0), E2 = shoreAt(0.165); U.uEntry.value.set(E1[0], 2, E1[1] + 4); U.uEntry2 = { value: new THREE.Vector3(E2[0], 2, E2[1] + 4) };
+
+/* ---------- Light: a low moon on the left behind us, the crater, the lava ---------- */
+var LIGHT = [
+  "uniform float uU; uniform sampler2D uNoise; uniform float uBurst; uniform vec3 uVent; uniform vec3 uEntry; uniform vec3 uEntry2; uniform vec4 uFlash;",
+  "const vec3 MOON = vec3(-0.7071, 0.4082, 0.5774); const vec3 MOONC = vec3(0.046, 0.068, 0.108);",
+  "const vec3 HOT = vec3(1.0, 0.235, 0.040);",
+  "vec3 sky(vec3 d) { float k = max(d.y, 0.0); vec3 c = mix(vec3(0.0130, 0.0200, 0.0360), vec3(0.0030, 0.0052, 0.0135), 1.0 - exp(-k * 4.0)); return c; }",
+  "vec3 heat(float t) { t = max(t, 0.0); return vec3(1.0, 0.30, 0.045) * t + vec3(0.9, 0.62, 0.20) * max(t - 0.75, 0.0) * 1.6 + vec3(0.3, 0.3, 0.35) * max(t - 1.8, 0.0); }"
+].join("\n");
+
+/* ---------- Sky and stars ---------- */
+var skyMesh = new THREE.Mesh(new THREE.SphereGeometry(10, 32, 16), new THREE.ShaderMaterial({ uniforms: U, side: THREE.BackSide, depthTest: false, depthWrite: false,
+  vertexShader: [
+  "varying vec3 vD;",
+  "void main() { vD = position; gl_Position = projectionMatrix * vec4(mat3(viewMatrix) * position, 1.0); }"
+].join("\n"),
+  fragmentShader: [LIGHT, [
+  "varying vec3 vD;",
+  "void main() {",
+  "  vec3 d = normalize(vD); vec3 c = sky(d); vec3 v = normalize(uVent - cameraPosition); float g = max(dot(d, v), 0.0);",
+  "  c += HOT * (pow(g, 60.0) * 0.030 + pow(g, 12.0) * 0.007) * (0.5 + 1.6 * uBurst);",
+  "  float b = dot(d, normalize(vec3(0.62, 0.55, 0.56))); vec4 n = texture2D(uNoise, d.xy * vec2(0.9, 0.7) + 0.2), m = texture2D(uNoise, d.xy * 2.3);",
+  "  float band = exp(-b * b * 26.0) * smoothstep(0.02, 0.35, d.y); c += vec3(0.0115, 0.0110, 0.0140) * band * smoothstep(0.25, 0.75, n.r + 0.35 * (m.g - 0.5)) * 1.7;",
+  "  gl_FragColor = vec4(c, 1.0);",
+  "}"
+].join("\n")].join("\n") }));
+skyMesh.frustumCulled = false; skyMesh.renderOrder = -10; far.add(skyMesh);
+var PX = { value: 1 };
+(function () {
+  var pos = [], dat = [], n = 0;
+  for (var i = 0; i < 7600; i++) {
+    var a = (hash(i + 11) * 2 - 1) * 0.95, y = hash(i + 12) * 0.75, h = Math.sqrt(1 - y * y), x = Math.sin(a) * h, z = -Math.cos(a) * h, b = x * 0.62 + y * 0.55 + z * 0.56, dense = Math.exp(-b * b * 22); 
+    if (i > 2600 && hash(i + 17) > dense) continue; pos.push(x * 5000, y * 5000, z * 5000); dat.push(Math.pow(2.512, -((i > 2600 ? 4.4 : 1.6) + (i > 2600 ? 2.2 : 4.6) * Math.pow(hash(i + 13), 0.27))), hash(i + 15) * 40);
+  }
+  var g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("dat", new THREE.Float32BufferAttribute(dat, 2));
+  var p = new THREE.Points(g, new THREE.ShaderMaterial({ uniforms: { uU: U.uU, uPx: PX }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    vertexShader: [
+  "attribute vec2 dat; uniform float uU; uniform float uPx; varying vec3 vC;",
+  "void main() {",
+  "  float e = position.y / 5000.0, f = pow(dat.x, 0.55), tw = 1.0 + 0.35 * sin(6.2831853 * uU * (60.0 + floor(mod(dat.y * 13.0, 70.0))) + dat.y * 9.0) * (1.0 - e);",
+  "  float s = clamp(1.3 + f * 2.6, 1.3, 5.0) * uPx; gl_PointSize = s; float w = fract(dat.y * 7.7);",
+  "  vC = mix(vec3(0.70, 0.84, 1.0), vec3(1.0, 0.80, 0.58), w * w * w) * f * tw * 7.5 * smoothstep(0.015, 0.25, e) / (s * s / (uPx * uPx));",
+  "  gl_Position = projectionMatrix * vec4(mat3(viewMatrix) * position, 1.0);",
+  "}"
+].join("\n"),
+    fragmentShader: [
+  "varying vec3 vC;",
+  "void main() { vec2 q = gl_PointCoord * 2.0 - 1.0; float r = dot(q, q); gl_FragColor = vec4(vC * exp(-r * 2.6) * step(r, 1.0), 1.0); }"
+].join("\n") })); p.frustumCulled = false; p.renderOrder = -9; far.add(p);
+})();
+
+/* ---------- The clouds, marched at a lower resolution: the ash plume behind the crater, the steam where lava meets the sea ---------- */
+var plumeRT = target(416, 234), steamRT = target(320, 180);
+var CLOUD = [LIGHT, [
+  "precision highp sampler3D;",
+  "uniform sampler3D uVol; uniform vec4 uPuffA; uniform vec4 uPuffB; uniform mat4 uInv; uniform vec3 uEye; varying vec2 vUv;",
+  "vec3 rayDir() { vec4 a = uInv * vec4(vUv * 2.0 - 1.0, 1.0, 1.0); return normalize(a.xyz / a.w - uEye); }",
+  "float jitter() { return texelFetch(uNoise, ivec2(mod(gl_FragCoord.xy, 512.0)), 0).a; }"
+].join("\n")].join("\n");
+var plumeQ = quad([CLOUD, [
+  "/* The axis of the plume leans with the wind, wider with height. */",
+  "float dens(vec3 p, bool fine) {",
+  "  vec3 q = p - uVent; float y = q.y; if (y < -60.0) return 0.0; float yy = max(y, 0.0);",
+  "  vec2 c = vec2(0.30 * yy + 0.00105 * yy * yy, -0.10 * yy); float R = 38.0 + 0.40 * yy + 0.00015 * yy * yy;",
+  "  float d = length(q.xz - c) / R; float add = 0.0;",
+  "  vec3 a = q - uPuffA.xyz, b = q - uPuffB.xyz; float da = length(a) / max(abs(uPuffA.w), 1.0), db = length(b) / max(abs(uPuffB.w), 1.0);",
+  "  float e = min(d, min(da, db)); if (e > 1.45) return 0.0;",
+  "  vec3 s = vec3(q.x - c.x * 0.75, y, q.z) / 440.0; vec3 n = texture(uVol, s - vec3(0.0, uU * 2.0, 0.0)).rgb; float n2 = texture(uVol, s * 2.0 + vec3(0.3, -uU * 5.0, 0.1)).r;",
+  "  float f = fine ? texture(uVol, s * 3.0 + vec3(0.0, -uU * 7.0, 0.0)).b : 0.5;",
+  "  float shape = 1.0 - e; float v = shape + (n.r - 0.42) * 1.35 + (n2 - 0.42) * 0.85 + (f - 0.45) * 0.34;",
+  "  return smoothstep(0.18, 0.62, v) * smoothstep(-60.0, 0.0, y) * mix(1.0, 0.62, smoothstep(150.0, 700.0, y));",
+  "}",
+  "void main() {",
+  "  vec3 D = rayDir(), O = uEye; float z0 = 1390.0, z1 = 2160.0, f = 1.0 / max(-D.z, 0.2); vec3 col = vec3(0.0); float T = 1.0, st = (z1 - z0) / 26.0;",
+  "  if (D.y > 0.20) for (int i = 0; i < 26; i++) {",
+  "    float t = (z0 + (float(i) + jitter()) * st) * f; vec3 p = O + D * t; float d = dens(p, true); if (d < 0.01) continue;",
+  "    vec3 L = uVent - p; float l = length(L); L /= l;",
+  "    float sv = 2.2 * dens(p + L * min(34.0, l * 0.6), false), sm = 2.3 * dens(p + MOON * 42.0, false);",
+  "    float below = exp(-sv * 1.05); vec3 e = HOT * (0.9 + 8.5 * uBurst) * 9000.0 / (l * l + 2600.0) * (0.10 + 0.90 * below);",
+  "    e += HOT * (0.10 + 0.55 * uBurst) * exp(-l / 260.0) * (0.35 + 0.65 * below);",
+  "    e += MOONC * (2.0 * exp(-sm * 1.5) + 0.12) + vec3(0.0032, 0.0044, 0.0080);",
+  "    vec3 F = uFlash.xyz - p; float ff = dot(F, F); e += vec3(0.62, 0.60, 1.0) * uFlash.w * (5200.0 / (ff + 1500.0) + 0.05);",
+  "    float a = 1.0 - exp(-d * st * f * 0.030); col += T * a * e * vec3(0.62, 0.56, 0.53); T *= 1.0 - a; if (T < 0.02) break;",
+  "  }",
+  "  gl_FragColor = vec4(col, 1.0 - T);",
+  "}"
+].join("\n")].join("\n"), Object.assign({ uInv: { value: new THREE.Matrix4() } }, U));
+var steamQ = quad([CLOUD, [
+  "uniform float uToe;",
+  "float plume(vec3 q, float k, out float bright) {",
+  "  float y = q.y; bright = 0.0; if (y < -3.0) return 0.0; float yy = max(y, 0.0); vec2 c = vec2(0.30 * yy + 0.0022 * yy * yy, 0.10 * yy); float R = (17.0 + 0.40 * yy) * k; float d = length((q.xz - c) * vec2(0.8, 1.0)) / R; if (d > 1.5) return 0.0;",
+  "  vec3 s = vec3(q.x - c.x * 0.8, y, q.z) / 170.0; float n = texture(uVol, s - vec3(0.0, uU * 5.0, 0.0)).r, n2 = texture(uVol, s * 2.0 - vec3(0.2, uU * 13.0, 0.0)).r, n3 = texture(uVol, s * 4.0 - vec3(0.0, uU * 29.0, 0.4)).b;",
+  "  float v = 1.0 - d + (n - 0.42) * 1.2 + (n2 - 0.42) * 0.7 + (n3 - 0.45) * 0.28;",
+  "  return smoothstep(0.22, 0.70, v) * exp(-yy * yy / (9500.0 * k * k)) * smoothstep(-3.0, 4.0, y);",
+  "}",
+  "void main() {",
+  "  vec3 D = rayDir(), O = uEye; vec3 A = uEntry - O; float mid = -A.z; vec3 col = vec3(0.0); float T = 1.0, st = 190.0 / 20.0, f = 1.0 / max(-D.z, 0.2), b;",
+  "  if (D.y > -0.02 && D.y < 0.34) for (int i = 0; i < 20; i++) {",
+  "    float t = (mid - 105.0 + (float(i) + jitter()) * st) * f; vec3 p = O + D * t, q = p - uEntry, r = p - uEntry2; float d1 = plume(q, 1.0, b), d2 = plume(r, 0.62, b), d = d1 + d2; if (d < 0.008) continue;",
+  "    float l1 = dot(q, q), l2 = dot(r, r); float up = plume(q + vec3(-3.0, -12.0, 2.0), 1.0, b) + plume(r + vec3(-2.0, -8.0, 2.0), 0.62, b), mo = plume(q + MOON * 14.0, 1.0, b) + plume(r + MOON * 10.0, 0.62, b);",
+  "    vec3 e = HOT * uToe * (1500.0 / (l1 + 420.0) + 800.0 / (l2 + 330.0) + 0.06) * (0.25 + 0.75 * exp(-up * 1.1)) + MOONC * (2.0 * exp(-mo * 1.5) + 0.45) + HOT * uBurst * 0.05;",
+  "    float a = 1.0 - exp(-d * st * f * 0.085); col += T * a * e * vec3(0.90, 0.86, 0.84); T *= 1.0 - a; if (T < 0.02) break;",
+  "  }",
+  "  gl_FragColor = vec4(col, 1.0 - T);",
+  "}"
+].join("\n")].join("\n"), Object.assign({ uInv: plumeQ.material.uniforms.uInv }, U));
+function layer(rt, order, depth) {
+  var m = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: { tD: { value: rt.texture }, uTx: { value: new THREE.Vector2(1 / rt.width, 1 / rt.height) } }, vertexShader: QVERT, transparent: true, depthTest: false, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor,
+    fragmentShader: [
+  "uniform sampler2D tD; uniform vec2 uTx; varying vec2 vUv;",
+  "void main() { vec4 c = texture2D(tD, vUv) * 0.28; for (int i = 0; i < 8; i++) { float a = float(i) * 0.7854; c += texture2D(tD, vUv + vec2(cos(a), sin(a)) * uTx * (i % 2 == 0 ? 0.9 : 1.5)) * 0.09; } gl_FragColor = c; }"
+].join("\n") })); m.frustumCulled = false; m.renderOrder = order; far.add(m); return m;
+}
+layer(plumeRT, -5); layer(steamRT, 6);
+
+/* ---------- The mountain mesh ---------- */
+var mg = new THREE.PlaneGeometry(1, 1, 420, 330), mp = mg.attributes.position, mu = mg.attributes.uv;
+for (var vi = 0; vi < mp.count; vi++) { var gx = (mu.getX(vi) - 0.5), gz = mu.getY(vi), wx = Math.sign(gx) * Math.pow(Math.abs(gx) * 2, 1.15) * 1230, wz = -260 + gz * 1500; mp.setXYZ(vi, CX + wx, H(CX + wx, CZ + wz), CZ + wz); }
+var coneMat = new THREE.ShaderMaterial({ uniforms: U, side: THREE.DoubleSide,
+  vertexShader: [
+  "varying vec3 vW;",
+  "void main() { vW = position; gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.0); }"
+].join("\n"),
+  fragmentShader: [LIGHT, LAVA, [
+  "uniform sampler2D uMap; varying vec3 vW;",
+  "float h2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }",
+  "/* Plates of crust: x, distance to the nearest crack; y, a number for each plate. The pattern repeats after 6 cells along the flow, one loop of drift. */",
+  "vec2 plates(vec2 p, float per) {",
+  "  vec2 i = floor(p), f = p - i; float a = 9.0, b = 9.0, id = 0.0;",
+  "  for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { vec2 o = vec2(x, y), c = i + o; c.y = mod(c.y, per); vec2 r = o + 0.15 + 0.7 * vec2(h2(c), h2(c + 19.7)) - f; float d = dot(r, r); if (d < a) { b = a; a = d; id = h2(c + 5.3); } else b = min(b, d); }",
+  "  return vec2(sqrt(b) - sqrt(a), id);",
+  "}",
+  "void main() {",
+  "  vec2 q = vW.xz - vec2(" + CX.toFixed(1) + ", " + CZ.toFixed(1) + "); vec4 m = texture2D(uMap, q / " + SPAN.toFixed(1) + " + 0.5); vec3 N = normalize(m.xyz); float ao = m.w, r = length(q);",
+  "  vec4 n1 = texture2D(uNoise, q * 0.0047), n2 = texture2D(uNoise, q * 0.021), n3 = texture2D(uNoise, q * 0.0125 + 0.4), n4 = texture2D(uNoise, q * mat2(0.8, 0.6, -0.6, 0.8) * 0.031);",
+  "  vec3 bn = normalize(N + vec3(n3.r - 0.5, 0.0, n3.g - 0.5) * 1.25 + vec3(n4.r - 0.5, 0.0, n4.g - 0.5) * 0.85 + vec3(n2.r - 0.5, 0.0, n2.g - 0.5) * 0.35);",
+  "  vec3 alb = mix(vec3(0.048, 0.044, 0.044), vec3(0.100, 0.076, 0.062), smoothstep(0.4, 0.65, n1.r)) * (0.30 + 0.5 * n2.r + 0.9 * smoothstep(0.30, 0.70, n4.g) * smoothstep(0.25, 0.7, n3.r + 0.1)); alb = mix(alb, vec3(0.105, 0.092, 0.080) * (0.15 + 1.5 * n4.r * n3.g * 2.0), smoothstep(0.55, 0.85, N.y) * 0.45); alb *= mix(0.5, 1.0, smoothstep(2.0, 11.0, vW.y));",
+  "  vec3 V = normalize(cameraPosition - vW);",
+  "  vec3 e = MOONC * 7.5 * max(dot(bn, MOON), 0.0) * (0.35 + 0.65 * smoothstep(0.15, 0.9, ao)) + vec3(0.018, 0.024, 0.042) * ao * (0.6 + 0.6 * N.y);",
+  "  vec3 L = uVent + vec3(0.0, 45.0, 0.0) - vW; float l2 = dot(L, L); L /= sqrt(l2); e += HOT * (1.6 + 12.0 * uBurst) * 26000.0 / (l2 + 9000.0) * (0.20 + 0.80 * max(dot(bn, L), 0.0)) * (0.4 + 0.6 * ao);",
+  "  vec3 FL = uFlash.xyz - vW; e += vec3(0.62, 0.60, 1.0) * uFlash.w * 9000.0 / (dot(FL, FL) + 20000.0) * max(dot(bn, normalize(FL)), 0.0);",
+  "  vec4 lv = lava(q); float out1 = max(-lv.x, 0.0), age = smoothstep(80.0, 1100.0, r);",
+  "  float near = mix(1.0, 0.75, age) * smoothstep(75.0, 120.0, r) * (lv.w > 1.5 ? smoothstep(915.0, 800.0, r) : 1.0); e += HOT * near * (1.6 * exp(-out1 / 9.0) + 0.55 * exp(-out1 / 42.0)) * (0.45 + 0.55 * ao);",
+  "  vec3 S = uEntry + vec3(0.0, 12.0, 0.0) - vW, S2 = uEntry2 + vec3(0.0, 9.0, 0.0) - vW; e += HOT * (900.0 / (dot(S, S) + 500.0) * max(dot(bn, normalize(S)), 0.0) + 500.0 / (dot(S2, S2) + 400.0) * max(dot(bn, normalize(S2)), 0.0));",
+  "  vec3 col = alb * e;",
+  "  /* The stream itself: a bright open channel at the top, plates of dark crust with glowing seams further down, hot edges, small falls of glowing rubble. */",
+  "  float edge = lv.x + (n2.r - 0.5) * 7.0 * smoothstep(150.0, 500.0, r) + (n3.g - 0.5) * 3.0;",
+  "  if (edge > -1.0 && r > 74.0) {",
+  "    vec2 f = vec2(lv.y + lv.w * 137.0, r); float sp = 1.0 - 0.5 * clamp(lv.y * lv.y / max(lv.z * lv.z, 1.0), 0.0, 1.0);",
+  "    vec2 w = vec2(n2.g - 0.5, n1.g - 0.5) * 7.0; vec2 a = plates((f + w) / vec2(13.0, 21.0) - vec2(0.0, uU * 6.0), 6.0), b = plates((f + w * 1.6) / vec2(4.6, 7.5) - vec2(0.0, uU * 14.0) + 3.0, 14.0);",
+  "    float seam = smoothstep(0.17, 0.0, a.x) + 0.42 * smoothstep(0.20, 0.0, b.x), core = smoothstep(0.25, 1.0, lv.x / max(lv.z, 1.0)) * (1.0 - smoothstep(120.0, 640.0, r));",
+  "    float pulse = 0.85 + 0.15 * sin(r / 31.0 - uU * 6.2831853 * 6.0); float hot = seam * mix(1.3, 0.62, age) * (0.35 + 1.0 * a.y) * (0.2 + 1.5 * smoothstep(0.35, 0.65, n1.r)) + core * 1.3 * (0.55 + 0.45 * b.y) + 0.14 * (1.0 - age) + 0.05 * b.y;",
+  "    float rim2 = exp(-edge * edge / 5.0) * 0.40 * (0.4 + n3.r); float toe = smoothstep(26.0, 3.0, vW.y) * smoothstep(780.0, 900.0, r); hot += rim2 + toe * (0.25 + 0.9 * a.y * b.y + 0.6 * seam);",
+  "    if (lv.w > 1.5) hot *= smoothstep(930.0, 640.0, r);",
+  "    hot *= pulse; vec3 crust = alb * 0.7 * (e + HOT * 0.10) + HOT * 0.012; float in1 = smoothstep(-1.0, 1.0, edge); col = mix(col, crust + heat(hot * 1.25) * 1.15, in1);",
+  "  }",
+  "  /* Rubble still glowing around the crater. */",
+  "  float cr = step(0.985, h2(floor(q / 2.6))) * smoothstep(300.0, 90.0, r); col += HOT * cr * 0.8 * n2.r * (0.5 + uBurst);",
+  "  float dist = length(cameraPosition - vW), hz = 1.0 - exp(-dist * 0.00013 * exp(-max(vW.y, 0.0) * 0.004)); col = mix(col, vec3(0.0085, 0.0115, 0.0200) + HOT * 0.004 * (1.0 + uBurst * 2.0), hz);",
+  "  gl_FragColor = vec4(col, 1.0);",
+  "}"
+].join("\n")].join("\n") });
+var cone = new THREE.Mesh(mg, coneMat); cone.frustumCulled = false; far.add(cone);
+
+/* ---------- Bombs ----------
+   Every one is followed once from the vent to where it stops: flight, bounces down the slope, a few that break. The picture reads the finished tracks. */
+var BURSTS = [[1.6, 0.85], [9.6, 1.0], [17.4, 0.72], [25.4, 1.55], [34.0, 0.9], [41.6, 1.05]];
+var DT = 0.1, NS = 230, TR = [];
+function fly(t0, x, y, z, vx, vy, vz, size, tau, age0, seed) {
+  var P = new Float32Array(NS * 3), n = NS, hit = false, frag = null;
+  for (var i = 0; i < NS; i++) {
+    P[i * 3] = x; P[i * 3 + 1] = y; P[i * 3 + 2] = z;
+    for (var k = 0; k < 2; k++) {
+      var dt = DT / 2, sp = Math.hypot(vx, vy, vz), dr = 0.0011 * sp / Math.sqrt(size); vx -= vx * dr * dt; vy -= (9.81 + vy * dr) * dt; vz -= vz * dr * dt; x += vx * dt; y += vy * dt; z += vz * dt;
+      var h = H(x, z);
+      if (y < h) {
+        if (h < 1) { n = i; i = NS; break; }
+        var nx = h - H(x + 2, z), nz = h - H(x, z + 2), nl = Math.hypot(nx, 2, nz); nx /= nl; nz /= nl; var ny = 2 / nl, vn = vx * nx + vy * ny + vz * nz, hr = hash(seed + i * 1.37 + k);
+        if (!hit && size > 1.5 && vn < -14 && hash(seed + 5) < 0.85) frag = [i * DT, x, h + 1, z, vx, vy, vz, vn, nx, ny, nz];
+        hit = true; y = h + 0.02; var b = 1.25 + 0.35 * hr; if (vn < 0) { vx -= b * vn * nx; vy -= b * vn * ny; vz -= b * vn * nz; } var fr = 0.93 - 0.10 * hash(seed + i * 2.1); vx *= fr; vy *= fr; vz *= fr; vx += (hash(seed + i * 3.3) - 0.5) * 2.2; vz += (hash(seed + i * 4.1) - 0.5) * 2.2;
+      }
+    }
+  }
+  TR.push({ t: t0, P: P, n: n, size: size, tau: tau, a0: age0, s: seed });
+  if (frag) for (var f = 0; f < 3; f++) { var g = seed * 1.7 + f * 31, m = 5 + 9 * hash(g); fly(t0 + frag[0], frag[1], frag[2], frag[3], frag[4] * 0.35 + frag[8] * m + (hash(g + 1) - 0.5) * 16, Math.abs(frag[7]) * 0.30 + 4 * hash(g + 2), frag[6] * 0.35 + frag[10] * m + (hash(g + 3) - 0.5) * 16, size * 0.5, tau * 0.6, age0 + frag[0], g + 7); }
+}
+BURSTS.forEach(function (B, b) {
+  var n = Math.round(210 * B[1]); for (var i = 0; i < n; i++) {
+    var s = b * 1000 + i * 3 + 1, a = hash(s) * TAU, th = 0.52 * Math.pow(hash(s + 1), 0.6), v = (24 + 84 * Math.pow(hash(s + 2), 1.05)) * (0.64 + 0.34 * B[1]) * (1 - 0.30 * th), tl = -0.10 - 0.05 * Math.sin(b * 2.1);
+    fly(B[0] + 0.9 * hash(s + 4) * hash(s + 5), VX, VY, VZ, v * (Math.sin(th) * Math.cos(a) + tl), v * Math.cos(th), v * (Math.sin(th) * Math.sin(a) + 0.24), 0.5 + 2.2 * Math.pow(hash(s + 6), 4), 4.2 + 8.5 * hash(s + 7), 0, s);
+  }
+});
+/* Between the bursts the vent keeps spitting. */
+for (var pi = 0; pi < 26; pi++) for (var pj = 0; pj < 9; pj++) { var ps = 9000 + pi * 40 + pj * 3, pa = hash(ps) * TAU, pt = 0.5 * hash(ps + 1), pv = 13 + 20 * hash(ps + 2) * (0.6 + 0.6 * hash(pi + 7)); fly(pi * 1.6 + hash(ps + 3) * 0.5, VX, VY + 8, VZ, pv * Math.sin(pt) * Math.cos(pa), pv * Math.cos(pt) + 8, pv * Math.sin(pt) * Math.sin(pa), 0.7, 2.2, 0, ps); }
+/* Glowing blocks that break off the front of the lava and roll into the sea. */
+for (pi = 0; pi < 46; pi++) { var lr = 620 + 420 * hash(pi + 701), la = laneA(lr) + (hash(pi + 702) > 0.6 ? 0.165 * sstep(560, 960, lr) : 0) + (hash(pi + 703) - 0.5) * 0.05, lx = CX + Math.sin(la) * lr, lz = CZ + Math.cos(la) * lr; fly(hash(pi + 704) * 48, lx, H(lx, lz) + 2, lz, (hash(pi + 705) - 0.5) * 3, 1, 4, 1.1 + hash(pi + 706), 7, 1, 7700 + pi * 9); }
+var NB = TR.length, bombGeo = new THREE.InstancedBufferGeometry(); (function () { var q = new THREE.PlaneGeometry(1, 1); bombGeo.index = q.index; bombGeo.setAttribute("position", q.attributes.position); bombGeo.setAttribute("uv", q.attributes.uv); })();
+var bA = new THREE.InstancedBufferAttribute(new Float32Array(NB * 4), 4), bB = new THREE.InstancedBufferAttribute(new Float32Array(NB * 4), 4); bA.setUsage(THREE.DynamicDrawUsage); bB.setUsage(THREE.DynamicDrawUsage); bombGeo.setAttribute("ia", bA); bombGeo.setAttribute("ib", bB);
+var bombs = new THREE.Mesh(bombGeo, new THREE.ShaderMaterial({ uniforms: Object.assign({ uRes: { value: new THREE.Vector2(1280, 720) } }, U), transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, side: THREE.DoubleSide,
+  vertexShader: [
+  "attribute vec4 ia; attribute vec4 ib; uniform vec2 uRes; varying vec2 vQ; varying float vH; varying float vL;",
+  "void main() {",
+  "  vec4 a = projectionMatrix * viewMatrix * vec4(ia.xyz, 1.0), b = projectionMatrix * viewMatrix * vec4(ib.xyz, 1.0); vec2 h = uRes * 0.5, pa = a.xy / a.w * h, pb = b.xy / b.w * h, d = pa - pb; float l = length(d); d = l > 0.01 ? d / l : vec2(1.0, 0.0); vec2 n = vec2(-d.y, d.x);",
+  "  float px = uRes.y / 720.0, w = max(ib.w * uRes.y / (a.w * 0.85), 0.80 * px) * 1.5; vec2 s = mix(pb - d * w, pa + d * w, uv.x) + n * w * (uv.y * 2.0 - 1.0); vQ = vec2((uv.x * (l + 2.0 * w) - w) / w, uv.y * 2.0 - 1.0); vL = l / w; vH = ia.w * min(1.0, ib.w * uRes.y / (a.w * 0.85) / (0.75 * px) + 0.25);",
+  "  gl_Position = vec4(s / h * a.w, a.z - 0.0004 * a.w, a.w); if (ia.w < 0.01) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);",
+  "}"
+].join("\n"),
+  fragmentShader: [LIGHT, [
+  "varying vec2 vQ; varying float vH; varying float vL;",
+  "void main() { float x = clamp(vQ.x, 0.0, vL), k = vL > 0.01 ? x / vL : 1.0; vec2 d = vec2(vQ.x - x, vQ.y); float r = dot(d, d); float a = exp(-r * 3.2) * step(r, 1.0) * (0.05 + 0.95 * k * k * k); gl_FragColor = vec4(heat(vH * 1.35) * a * 2.2, 0.0); }"
+].join("\n")].join("\n") })); bombs.frustumCulled = false; bombs.renderOrder = 4; far.add(bombs);
+function setBombs(t) {
+  var a = bA.array, b = bB.array;
+  for (var i = 0; i < NB; i++) {
+    var T = TR[i], g = (((t - T.t) % DURATION) + DURATION) % DURATION, f = g / DT, o = i * 4; if (f >= T.n - 1.01) { a[o + 3] = 0; continue; }
+    var k = Math.floor(f), w = f - k, j = k * 3, P = T.P, e = Math.max(0, f - 4.6), k2 = Math.floor(e), w2 = e - k2, j2 = k2 * 3;
+    a[o] = mix(P[j], P[j + 3], w); a[o + 1] = mix(P[j + 1], P[j + 4], w) + 0.8; a[o + 2] = mix(P[j + 2], P[j + 5], w); b[o] = mix(P[j2], P[j2 + 3], w2); b[o + 1] = mix(P[j2 + 1], P[j2 + 4], w2) + 0.8; b[o + 2] = mix(P[j2 + 2], P[j2 + 5], w2);
+    a[o + 3] = 1.35 * Math.exp(-(g + T.a0) / T.tau) * sstep(T.n - 1, T.n - 9, f) * (1 + 0.25 * Math.sin(g * 21 + T.s)); b[o + 3] = T.size;
+  }
+  bA.needsUpdate = true; bB.needsUpdate = true;
+}
+
+/* ---------- Lightning in the ash: short branching strokes, each flickering two or three times ---------- */
+var FLASH = [[11.7, 130, 0.8, 1], [27.0, 190, 1.0, 2], [27.9, 300, 1.2, 3], [29.6, 240, 0.8, 4], [36.3, 160, 0.9, 5], [43.6, 210, 0.7, 6]], BOLTS = [];
+FLASH.forEach(function (F) {
+  var pos = [], idx = [], seed = F[3] * 97, y0 = F[1], cx = 0.30 * y0 + 0.00105 * y0 * y0, c = new THREE.Vector3(VX + cx + 18 * (hash(seed) - 0.5), VY + 34 + y0, VZ + 60 + 0.16 * y0);
+  function arm(x, y, a, len, w, n, sd, deep) {
+    var st = len / n; for (var i = 0; i < n; i++) { a += (hash(sd + i) - 0.5) * 1.25; var x2 = x + Math.cos(a) * st, y2 = y + Math.sin(a) * st, w1 = w * (1 - i / n * 0.8), w2 = w * (1 - (i + 1) / n * 0.8), nx = -Math.sin(a), ny = Math.cos(a), k = pos.length / 3; pos.push(x + nx * w1, y + ny * w1, 0, x - nx * w1, y - ny * w1, 0, x2 + nx * w2, y2 + ny * w2, 0, x2 - nx * w2, y2 - ny * w2, 0); idx.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); if (deep && hash(sd + i * 7 + 3) > 0.70) arm(x2, y2, a + (hash(sd + i * 5) > 0.5 ? 0.9 : -0.9), len * 0.38, w * 0.5, 7, sd + i * 41 + 9, deep - 1); x = x2; y = y2; }
+  }
+  var a0 = -Math.PI / 2 + (hash(seed + 1) - 0.5) * 1.6; arm(-Math.cos(a0) * 75, -Math.sin(a0) * 75, a0, 165 * F[2], 1.5, 22, seed + 10, 2);
+  var g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx);
+  var m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, blending: THREE.AdditiveBlending, depthTest: false, depthWrite: false, side: THREE.DoubleSide })); m.position.copy(c); m.visible = false; m.renderOrder = -3; far.add(m); BOLTS.push({ t: F[0], m: m, c: c, k: F[2] });
+});
+function setFlash(t) {
+  var v = 0, best = null; BOLTS.forEach(function (B) { var g = t - B.t, f = 0; if (g >= 0 && g < 0.75) f = B.k * (Math.exp(-g * 16) + 0.75 * (g > 0.14 ? Math.exp(-(g - 0.14) * 20) : 0) + 0.5 * (g > 0.34 ? Math.exp(-(g - 0.34) * 11) : 0)); B.m.visible = f > 0.03; B.m.material.color.setRGB(7 * f, 7.2 * f, 11 * f); if (f > v) { v = f; best = B; } });
+  if (best) U.uFlash.value.set(best.c.x, best.c.y, best.c.z, v * 0.9); else U.uFlash.value.w = 0;
+}
+
+/* ---------- The near scene: the far picture behind everything, water, wet rocks, embers ---------- */
+var farRT = target(1280, 720, { depthBuffer: true, samples: 4, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
+var back = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: { tD: { value: farRT.texture } }, vertexShader: QVERT, depthTest: false, depthWrite: false, fragmentShader: [
+  "uniform sampler2D tD; varying vec2 vUv;",
+  "void main() { gl_FragColor = vec4(textureLod(tD, vUv, 0.0).rgb, 1.0); }"
+].join("\n") })); back.frustumCulled = false; back.renderOrder = -10; scene.add(back);
+
+var NW = 20, NG = 7, WV = [], WP = [];
+for (var wi = 0; wi < NW; wi++) { var lam = wi < NG ? 46 * Math.pow(0.74, wi) : 4.4 * Math.pow(0.81, wi - NG), kk = TAU / lam, da = wi < NG ? 0.55 + (hash(wi + 31) - 0.5) * 0.9 : 0.4 + (hash(wi + 31) - 0.5) * 2.9, cyc = Math.max(1, Math.round(DURATION * Math.sqrt(9.81 * kk) / TAU)); WV.push(new THREE.Vector4(kk * Math.sin(da), kk * Math.cos(da), (wi < NG ? 0.030 : 0.034) / kk, cyc)); WP.push(hash(wi + 57) * TAU); }
+var RK = [[8.4, -15.2, 2.0], [11.6, -18.6, 2.7], [5.9, -13.4, 1.0], [14.8, -17.0, 1.9], [-15.5, -23.0, 1.5], [-18.2, -25.0, 2.4]];
+var REFL = [
+  "uniform sampler2D tFar; uniform mat4 uVP;",
+  "vec3 farAt(vec3 P, vec3 R, float lod) { R.y = abs(R.y) + 0.002; vec4 q = uVP * vec4(P + R * (1150.0 / max(-R.z, 0.35)), 1.0); vec2 uv = q.xy / q.w * 0.5 + 0.5; float o = smoothstep(1.0, 1.5, uv.y) + step(R.z, 0.35) * 0.0; vec3 c = min(textureLod(tFar, clamp(uv, vec2(0.004), vec2(0.996, 0.985)), lod).rgb, vec3(7.0)); return mix(c, sky(normalize(R)) + HOT * 0.006 * (0.4 + uBurst), o); }"
+].join("\n");
+var SEAH = [
+  "uniform vec4 uWv[" + NW + "]; uniform float uWp[" + NW + "];"
+].join("\n");
+var seaU = Object.assign({ uWv: { value: WV }, uWp: { value: WP }, tFar: { value: farRT.texture }, uVP: { value: new THREE.Matrix4() }, uRk: { value: RK.map(function (r) { return new THREE.Vector3(r[0], r[1], r[2]); }) } }, U);
+var seaGeo = new THREE.PlaneGeometry(1, 1, 300, 340), sp = seaGeo.attributes.position, su = seaGeo.attributes.uv;
+for (vi = 0; vi < sp.count; vi++) { var sa = (su.getX(vi) - 0.5) * 1.9, sr = 6 * Math.pow(1000, Math.pow(su.getY(vi), 0.9)); sp.setXYZ(vi, Math.sin(sa) * sr, 0, -Math.cos(sa) * sr); }
+var sea = new THREE.Mesh(seaGeo, new THREE.ShaderMaterial({ uniforms: seaU, side: THREE.DoubleSide,
+  vertexShader: [SEAH, [
+  "uniform float uU; varying vec3 vW; varying vec2 vP;",
+  "void main() {",
+  "  vec3 p = position; float d = length(p.xz); vP = p.xz; for (int i = 0; i < " + NG + "; i++) { vec4 w = uWv[i]; float k = length(w.xy), th = dot(w.xy, position.xz) - w.w * uU * 6.2831853 + uWp[i], f = exp(-d * k * 0.012); p.y += w.z * sin(th) * f; p.xz -= w.xy / k * w.z * 0.7 * cos(th) * f; }",
+  "  vW = p; gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0);",
+  "}"
+].join("\n")].join("\n"),
+  fragmentShader: [LIGHT, REFL, SEAH, [
+  "uniform vec3 uRk[" + RK.length + "]; varying vec3 vW; varying vec2 vP;",
+  "void main() {",
+  "  vec3 V = cameraPosition - vW; float dist = length(V); V /= dist; float T = uU * 6.2831853; vec2 g = vec2(0.0); float lost = 0.0;",
+  "  for (int i = 0; i < " + NW + "; i++) { vec4 w = uWv[i]; float k = length(w.xy), th = dot(w.xy, vP) - w.w * T + uWp[i], f = exp(-dist * k * 0.0032); g += w.z * w.xy * cos(th) * f; lost += w.z * w.z * k * k * (1.0 - f * f) * 0.5; }",
+  "  vec4 n = texture2D(uNoise, vP * 0.16 + vec2(uU * 2.0, uU * 3.0)), m = texture2D(uNoise, vP * vec2(0.23, 0.19) - vec2(uU * 3.0, uU * 1.0)); g += vec2(n.r - m.g, n.g - m.r) * 0.16 * exp(-dist * 0.03);",
+  "  float gust = texture2D(uNoise, vP * 0.0035).r; g *= 0.75 + 0.7 * gust; vec3 N = normalize(vec3(-g.x, 1.0, -g.y));",
+  "  float sg = sqrt(lost * 0.5 + 0.00035); vec3 fw = normalize(vec3(V.x, 0.0, V.z)); vec3 rf = vec3(0.0); float ws = 0.0, jit = texelFetch(uNoise, ivec2(mod(gl_FragCoord.xy, 512.0)), 0).a - 0.5, lod = 0.8 + 2.4 * clamp(sg * 6.0, 0.0, 1.0);",
+  "  for (int i = 0; i < 5; i++) { float o = (float(i) - 2.0 + jit * 0.45) * 0.85, wt = exp(-o * o * 0.5); vec3 n2 = normalize(N + fw * o * sg); float cs = max(dot(n2, V), 0.0), F = 1.0 - cs, F2 = F * F; F = 0.022 + 0.978 * F2 * F2 * F; wt *= smoothstep(-0.02, 0.10, dot(n2, V)); rf += wt * F * farAt(vW, reflect(-V, n2), lod); ws += wt; }",
+  "  rf /= max(ws, 0.05); vec3 col = vec3(0.0022, 0.0046, 0.0070) + rf * 1.25;",
+  "  float mo = max(dot(N, normalize(MOON + V)), 0.0); col += MOONC * pow(mo, 90.0) * 1.2;",
+  "  float fo = 0.0; for (int i = 0; i < " + RK.length + "; i++) { vec3 r = uRk[i]; float d = length(vP - r.xy) - r.z * 1.12, ph = fract(uU * 8.0 + float(i) * 0.31), rad = 0.15 + 2.1 * sqrt(ph); fo += smoothstep(0.75, 0.0, abs(d - 0.1)) * 0.7 + smoothstep(0.55, 0.0, abs(d - rad)) * (1.0 - ph) * 0.8; }",
+  "  float lace = smoothstep(0.42, 0.62, n.g * 0.5 + m.r * 0.5 + 0.10 * fo); fo = clamp(fo, 0.0, 1.0) * lace; col = mix(col, vec3(0.75) * (MOONC * 1.7 + vec3(0.006, 0.008, 0.013) + HOT * 0.030 * (0.6 + 1.6 * uBurst)), fo * 0.8);",
+  "  float hz = 1.0 - exp(-dist * 0.00030); col = mix(col, vec3(0.0085, 0.0115, 0.0200) + HOT * 0.003, hz * 0.7);",
+  "  gl_FragColor = vec4(col, 1.0);",
+  "}"
+].join("\n")].join("\n") })); sea.frustumCulled = false; scene.add(sea);
+
+/* Wet basalt in the foreground. */
+var rockMat = new THREE.ShaderMaterial({ uniforms: seaU,
+  vertexShader: [
+  "varying vec3 vW; varying vec3 vN;",
+  "void main() { vec4 p = modelMatrix * vec4(position, 1.0); vW = p.xyz; vN = mat3(modelMatrix) * normal; gl_Position = projectionMatrix * viewMatrix * p; }"
+].join("\n"),
+  fragmentShader: [LIGHT, REFL, [
+  "varying vec3 vW; varying vec3 vN;",
+  "vec3 tri(vec3 p, vec3 w) { return texture2D(uNoise, p.zy).rgb * w.x + texture2D(uNoise, p.xz).rgb * w.y + texture2D(uNoise, p.xy).rgb * w.z; }",
+  "void main() {",
+  "  vec3 N = normalize(vN), w = N * N; w *= w; w /= w.x + w.y + w.z; vec3 a = tri(vW * 0.22, w), b = tri(vW * 0.55 + 0.3, w); float h = a.r * 0.7 + b.r * 0.3;",
+  "  vec3 dx = dFdx(vW), dy = dFdy(vW); vec3 r1 = cross(dy, N), r2 = cross(N, dx); float dt = dot(dx, r1); vec3 gr = sign(dt) * (dFdx(h) * r1 + dFdy(h) * r2) * 0.34; N = normalize(abs(dt) * N - gr);",
+  "  vec3 V = normalize(cameraPosition - vW); float wet = smoothstep(1.5, 0.1, vW.y + (a.g - 0.5) * 1.4); vec3 alb = mix(vec3(0.085, 0.080, 0.078), vec3(0.030), wet) * (0.4 + 1.2 * h);",
+  "  vec3 L = normalize(uVent - vW); vec3 e = MOONC * 5.0 * max(dot(N, MOON), 0.0) + vec3(0.010, 0.014, 0.024) * (0.5 + 0.5 * N.y) + HOT * (0.10 + 0.55 * uBurst) * max(dot(N, L) * 0.8 + 0.2, 0.0);",
+  "  float F = 1.0 - max(dot(N, V), 0.0), F2 = F * F; F = 0.035 + 0.6 * F2 * F2 * F; vec3 R = reflect(-V, N); vec3 sp = R.y > 0.0 && R.z < 0.4 ? farAt(vW, R, 4.0) : sky(vec3(0.0, 0.5, 0.0)); vec3 H2 = normalize(MOON + V);",
+  "  vec3 col = alb * e + sp * F * mix(0.35, 1.3, wet) + MOONC * pow(max(dot(N, H2), 0.0), 28.0) * mix(0.05, 0.45, wet); gl_FragColor = vec4(col, 1.0);",
+  "}"
+].join("\n")].join("\n") });
+RK.forEach(function (R, i) {
+  var g = new THREE.SphereGeometry(1, 72, 48), p = g.attributes.position; function n3(x, y, z) { return Math.sin(x * 1.7 + y * 2.3 + i) * Math.sin(y * 1.9 - z * 2.1 + i * 2) + 0.5 * Math.sin(x * 4.1 - z * 3.7 + i) * Math.sin(y * 4.7 + x * 2.2); }
+  for (var k = 0; k < p.count; k++) { var x = p.getX(k), y = p.getY(k), z = p.getZ(k), d = 1 + 0.20 * n3(x, y, z) + 0.07 * n3(x * 3.1, y * 3.3, z * 2.9) + 0.03 * n3(x * 7, y * 8, z * 7.5), c = 0.16; var s = d, q = Math.floor((x * 0.8 + y * 0.5 + z * 0.3) * s / c + 40) * c - 40 * c, m = (x * 0.8 + y * 0.5 + z * 0.3) * s; s *= 1 + 0.35 * (q + c * 0.5 - m) * 0.8; p.setXYZ(k, x * s, y * s * 0.78, z * s * 0.9); }
+  g.computeVertexNormals(); var m2 = new THREE.Mesh(g, rockMat); m2.position.set(R[0], -0.15 * R[2], R[1]); m2.scale.setScalar(R[2]); m2.rotation.y = i * 1.3; scene.add(m2);
+});
+
+/* Embers and glowing ash sinking through the air, most of them far off, a few close by. */
+(function () {
+  var n = 260, a = new Float32Array(n * 4), b = new Float32Array(n * 3), g = new THREE.BufferGeometry(); for (var i = 0; i < n; i++) { var z = -(30 + 900 * Math.pow(hash(i + 3), 1.6)); a.set([(hash(i + 1) - 0.42) * -z * 1.5, hash(i + 2), z, hash(i + 4)], i * 4); b.set([1 + Math.floor(3 * hash(i + 5)), 0.5 + hash(i + 6), hash(i + 7)], i * 3); }
+  g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(n * 3), 3)); g.setAttribute("a", new THREE.BufferAttribute(a, 4)); g.setAttribute("b", new THREE.BufferAttribute(b, 3));
+  var p = new THREE.Points(g, new THREE.ShaderMaterial({ uniforms: Object.assign({ uPx: PX }, U), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    vertexShader: [
+  "attribute vec4 a; attribute vec3 b; uniform float uU; uniform float uPx; varying float vH;",
+  "void main() {",
+  "  float T = uU * 6.2831853, f = fract(a.y + uU * b.x), top = 22.0 - a.z * 0.52; vec3 p = vec3(a.x + (f - 0.5) * 60.0 * b.y + sin(T * (5.0 + floor(a.w * 6.0)) + a.w * 40.0) * 2.2, top * (1.0 - f) - 1.0, a.z + cos(T * (4.0 + floor(b.z * 6.0)) + b.z * 30.0) * 2.0);",
+  "  float tw = 0.55 + 0.45 * sin(T * (40.0 + floor(a.w * 50.0)) + a.w * 77.0); vH = tw * smoothstep(0.0, 0.08, f) * smoothstep(0.75 + 0.25 * a.w, 0.25, f);",
+  "  vec4 q = viewMatrix * vec4(p, 1.0); gl_Position = projectionMatrix * q; float s = 220.0 * b.y / -q.z; gl_PointSize = clamp(s, 1.6, 3.4) * uPx; vH *= clamp(s / 1.6, 0.25, 1.0);",
+  "}"
+].join("\n"),
+    fragmentShader: [
+  "varying float vH;",
+  "void main() { vec2 q = gl_PointCoord * 2.0 - 1.0; float r = dot(q, q); gl_FragColor = vec4(vec3(1.0, 0.25, 0.05) * vH * vH * exp(-r * 3.0) * 1.7, 1.0); }"
+].join("\n") })); p.frustumCulled = false; scene.add(p);
+})();
+
+/* ---------- Picture: bloom, film curve, a little grain against banding ---------- */
+var composer = new EffectComposer(renderer, target(1280, 720, { depthBuffer: true }));
+composer.addPass(new RenderPass(scene, camera));
+var bloom = new UnrealBloomPass(new THREE.Vector2(256, 144), 0.42, 0.8, 0.5); composer.addPass(bloom);
+var finish = new ShaderPass(new THREE.ShaderMaterial({ uniforms: { tDiffuse: { value: null }, uU: U.uU, uExp: { value: 2.05 } }, vertexShader: QVERT, fragmentShader: [
+  "uniform sampler2D tDiffuse; uniform float uExp; uniform float uU; varying vec2 vUv;",
+  "void main() {",
+  "  vec3 c = max(texture2D(tDiffuse, vUv).rgb, vec3(0.0)); vec2 q = vUv - 0.5; c *= uExp * (1.0 - 0.55 * dot(q, q));",
+  "  c = mat3(0.59719, 0.07600, 0.02840, 0.35458, 0.90834, 0.13383, 0.04823, 0.01566, 0.83777) * c;",
+  "  c = (c * (c + 0.0245786) - 0.000090537) / (c * (0.983729 * c + 0.4329510) + 0.238081);",
+  "  c = clamp(mat3(1.60475, -0.10208, -0.00327, -0.53108, 1.10813, -0.07276, -0.07367, -0.00605, 1.07602) * c, 0.0, 1.0);",
+  "  c = mix(c * 12.92, 1.055 * pow(max(c, vec3(1e-5)), vec3(0.41667)) - 0.055, step(0.0031308, c));",
+  "  float g = fract(sin(dot(gl_FragCoord.xy + floor(uU * 1440.0) * 7.31, vec2(12.9898, 78.233))) * 43758.5453) - 0.5;",
+  "  gl_FragColor = vec4(c + g * 0.011, 1.0);",
+  "}"
+].join("\n") })); composer.addPass(finish);
+
+
+/* ---------- The loop ---------- */
+var VP = seaU.uVP.value, INV = plumeQ.material.uniforms.uInv.value;
+function puff(t, B, out) { var g = (((t - B[0]) % DURATION) + DURATION) % DURATION, k = B[1], y = 30 + 40 * k * Math.pow(g, 0.78), life = sstep(0, 0.8, g) * sstep(15, 8, g); out.set(0.30 * y + 0.00105 * y * y, y, -0.10 * y, life > 0.01 ? (26 + 36 * k * Math.sqrt(g)) * life : 0.001); }
+function render(t) {
+  var u = t / DURATION, T = u * TAU, burst = 0;
+  BURSTS.forEach(function (B) { var g = (((t - B[0]) % DURATION) + DURATION) % DURATION; burst += B[1] * sstep(0, 0.18, g) * (0.75 * Math.exp(-g / 0.9) + 0.25 * Math.exp(-g / 3.6)); });
+  U.uU.value = u; U.uBurst.value = burst + 0.03 * (Math.sin(T * 30) * Math.sin(T * 71 + 1) + 1); U.uToe.value = 1 + 0.12 * Math.sin(T * 17) + 0.08 * Math.sin(T * 41 + 2);
+  var R = BURSTS.map(function (B) { return [(((t - B[0]) % DURATION) + DURATION) % DURATION, B]; }).sort(function (a, b) { return a[0] - b[0]; }); puff(t, R[0][1], U.uPuffA.value); puff(t, R[1][1], U.uPuffB.value);
+  setBombs(t); setFlash(t);
+  camera.position.set(1.6 * Math.sin(T), 3.3 + 0.16 * Math.sin(T * 3 + 1) + 0.10 * Math.sin(T * 5), 0.8 * Math.cos(T)); camera.lookAt(camera.position.x + 0.022 * Math.sin(T + 0.9) + 0.012, camera.position.y + 0.200 + 0.006 * Math.sin(T * 2), camera.position.z - 1); camera.updateMatrixWorld();
+  VP.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); INV.copy(VP).invert();
+  U.uEye.value.copy(camera.position);
+  renderer.setRenderTarget(plumeRT); plumeQ.render(renderer); renderer.setRenderTarget(steamRT); steamQ.render(renderer);
+  renderer.setRenderTarget(farRT); renderer.clear(); renderer.render(far, camera); renderer.setRenderTarget(null); composer.render(); sound(t);
+}
+
+/* ---------- Sound: the mountain's rumble, surf and hissing steam; every burst, its falling stones and the lightning are set off by the picture ---------- */
+var AU = null, tLast = 0;
+function startAudio() {
+  var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
+  var ctx = new AC(), out = ctx.createGain(); out.gain.value = 0.0001; var lim = ctx.createDynamicsCompressor(); lim.threshold.value = -10; lim.ratio.value = 8; out.connect(lim); lim.connect(ctx.destination);
+  var sr = ctx.sampleRate, len = 6 * sr, wb = ctx.createBuffer(1, len, sr), bb = ctx.createBuffer(1, len, sr), w = wb.getChannelData(0), b = bb.getChannelData(0), last = 0, n;
+  for (n = 0; n < len; n++) { w[n] = Math.random() * 2 - 1; last = (last + 0.02 * w[n]) / 1.02; b[n] = last * 3.5; }
+  for (n = 0; n < sr; n++) { var k = n / sr; b[n] = b[n] * Math.sqrt(k) + b[len - sr + n] * Math.sqrt(1 - k); }
+  function src(buf, a) { var s = ctx.createBufferSource(); s.buffer = buf; s.loop = true; s.loopStart = 0; s.loopEnd = 5; s.start(0, a || 0); return s; }
+  function filt(type, f, q) { var x = ctx.createBiquadFilter(); x.type = type; x.frequency.value = f; if (q) x.Q.value = q; return x; }
+  function gain(v) { var g = ctx.createGain(); g.gain.value = v; return g; }
+  function chain() { for (var i = 0; i + 1 < arguments.length; i++) arguments[i].connect(arguments[i + 1]); }
+  function lfo(f, amount, param) { var o = ctx.createOscillator(), g = gain(amount); o.frequency.value = f; chain(o, g); g.connect(param); o.start(); }
+  var rum = gain(0.55), rf = filt("lowpass", 85); chain(src(bb), rf, rum, out); lfo(0.13, 0.16, rum.gain); lfo(0.31, 0.10, rum.gain); lfo(0.09, 22, rf.frequency);
+  var sub = ctx.createOscillator(), sg = gain(0.05); sub.frequency.value = 31; chain(sub, sg, out); sub.start(); lfo(0.21, 0.03, sg.gain);
+  var surf = gain(0.10), sf = filt("bandpass", 620, 0.5); chain(src(bb, 2), sf, surf, out); lfo(1 / 6, 0.06, surf.gain); lfo(0.11, 0.03, surf.gain);
+  var hiss = gain(0.010); chain(src(wb), filt("highpass", 1800), filt("lowpass", 5200), hiss, out); lfo(0.37, 0.004, hiss.gain);
+  function noise(buf, t0, dur, f0, f1, vol, att, type) { var s = ctx.createBufferSource(), f = filt(type || "lowpass", f0, 0.6), g = gain(0.0001); s.buffer = buf; s.loop = true; f.frequency.setValueAtTime(f0, t0); f.frequency.exponentialRampToValueAtTime(f1, t0 + dur); g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + att); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur); chain(s, f, g, out); s.start(t0, Math.random() * 4); s.stop(t0 + dur + 0.05); }
+  function thud(t0, f0, f1, dur, vol) { var o = ctx.createOscillator(), g = gain(0.0001); o.frequency.setValueAtTime(f0, t0); o.frequency.exponentialRampToValueAtTime(f1, t0 + dur * 0.6); g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur); chain(o, g, out); o.start(t0); o.stop(t0 + dur + 0.05); }
+  AU = {
+    burst: function (k) {
+      var t0 = ctx.currentTime + 0.02; noise(bb, t0, 4.8, 900, 60, 1.5 * k, 0.05); noise(wb, t0, 1.6, 2600, 240, 0.12 * k, 0.03); thud(t0, 78, 26, 2.6, 0.75 * k); noise(bb, t0 + 0.5, 7, 240, 45, 0.8 * k, 1.2);
+      for (var i = 0; i < 34 * k; i++) { var d = 4.5 + 9 * Math.random() * Math.random() + 2 * Math.random(); thud(t0 + d, 190 + 160 * Math.random(), 70, 0.12 + 0.1 * Math.random(), 0.03 + 0.05 * Math.random()); if (i % 2) noise(wb, t0 + d, 0.16, 1500, 500, 0.012 + 0.016 * Math.random(), 0.006, "bandpass"); }
+    },
+    crack: function (k) { var t0 = ctx.currentTime + 0.45; noise(wb, t0, 0.35, 5200, 700, 0.20 * k, 0.004); noise(wb, t0 + 0.09, 0.5, 2600, 300, 0.14 * k, 0.01); noise(bb, t0 + 0.05, 3.2, 420, 60, 0.7 * k, 0.08); }
+  };
+  return { ctx: ctx, out: out };
+}
+function sound(t) {
+  if (AU && t > tLast && t - tLast < 0.4) { BURSTS.forEach(function (B) { if (B[0] > tLast && B[0] <= t) AU.burst(B[1]); }); FLASH.forEach(function (F) { if (F[0] > tLast && F[0] <= t) AU.crack(F[2]); }); }
+  tLast = t;
+}
+
+mount({
+  prefix: "vlk", app: "volcano-app", duration: DURATION, t0: 29,
+  renderer: renderer, render: render,
+  resize: function (w, h) {
+    /* Never more than about 1.3 million pixels: the look does not need them, a laptop does. */
+    var pr = Math.min(renderer.getPixelRatio(), 1.5, Math.sqrt(1.3e6 / (w * h))), W = Math.max(64, Math.round(w * pr)), Hh = Math.max(36, Math.round(h * pr));
+    renderer.setPixelRatio(pr); camera.aspect = w / h; camera.updateProjectionMatrix(); composer.setPixelRatio(pr); composer.setSize(w, h); bloom.setSize(W / 2, Hh / 2);
+    farRT.setSize(W, Hh); PX.value = Math.max(0.8, Hh / 720); bombs.material.uniforms.uRes.value.set(W, Hh);
+  },
+  startAudio: startAudio, gain: 0.85
+});
+</script>

@@ -42,7 +42,7 @@ Betik ikinci kez çalıştırıldığında hiçbir dosya yazmamalıdır.
    aynı adlı bir klasör (`game/hangman/`) sayfanın adresiyle çakışır, kullanılmaz.
 6. **Dosya adları** da küçük harf ve tireli olur; içeriği söyler (`correct-answer.mp3`,
    `words-five-letters.json`), sürüm ya da tarih taşımaz.
-7. **Küçük kopyalar** `-thumb` ekiyle adlandırılır (`bugatti-thumb.webp`); sayfa küçük kopyayı
+7. **Küçük kopyalar** `-thumb` ekiyle adlandırılır (`resim-thumb.webp`); sayfa küçük kopyayı
    kullanır, orijinal aynı klasörde saklanır. Sıkıştırılmış ses gibi türevler de ekle ayrılır
    (`-64k.mp3`).
 8. **Kullanılmayan dosya** tutulmaz; yalnız küçültülmüş kopyası kullanılan orijinal görseller saklanır.
@@ -72,9 +72,7 @@ Aralık 2026'da İngilizce sayfalar bu klasöre, Türkçe sayfalar `tr/` altına
 
 | Klasör | Kullanan oyun |
 |---|---|
-| `car-race/` | Artık hiçbir oyun kullanmıyor: Araba Yarışı arabaları ve engelleri sayfada kodla çizer (`PICTURES`); buradakiler eski resimlerin orijinalleridir |
-| `fast-reflex/` | Fast Reflex: hayvan resimleri (`/game/assets/fast-reflex/${ad}.webp`) |
-| `coin-flip/` | Coin Flip: `coin-yazi.svg`, `coin-tura.svg`; eski fotoğraflar orijinal olarak saklanır |
+| `coin-flip/` | Coin Flip: `coin-yazi.svg`, `coin-tura.svg` |
 | `hangman/` | Adam Asmaca (`tr/adam-asmaca.html`): kelime listesi (çizim sayfadaki SVG) |
 | `millionaire/` | Milyoner (`tr/milyoner.html`): Türkçe ve İngilizce sorular, doğru ve yanlış cevap sesleri |
 | `words/` | Harf Avı, Bir Kelime, Kelime Peteği, Beş Harf, Altı Harf kelime listeleri |
