@@ -12,12 +12,12 @@ Scenes drawn pixel by pixel in the browser. No 3D library and no video in any of
 
 Most of them have turned out to be about the same thing: a place where something is expected and nothing comes. The boat stays moored, the train never arrives, the light turns for no one. The weather does the acting.
 
-Within each group the scenes run through one day, from first light to four in the morning. The aircraft go by number instead. The scenes in one group were each redrawn from a single picture.
+Within each group the scenes run through one day, from first light to four in the morning. The aircraft go by number instead, with the radar and the missiles after them.
 
 There is also a separate set of [WebGL studies](/art/webgl/) made with three.js, where those rules are set aside.
 
 
-<nav class="collection-years" aria-label="Groups"><a href="#outside">Outside</a> · <a href="#underwater">Underwater</a> · <a href="#rooms">Rooms</a> · <a href="#still-lifes">Still lifes</a> · <a href="#from-a-picture">From a picture</a> · <a href="#computers">Computers</a> · <a href="#cars">Cars</a> · <a href="#aircraft">Aircraft and air defence</a></nav>
+<nav class="collection-years" aria-label="Groups"><a href="#outside">Outside</a> · <a href="#underwater">Underwater</a> · <a href="#rooms">Rooms</a> · <a href="#still-lifes">Still lifes</a> · <a href="#portraits">Portraits</a> · <a href="#butcher">At the butcher's</a> · <a href="#computers">Computers</a> · <a href="#cars">Cars</a> · <a href="#aircraft">Aircraft, radar and air defence</a></nav>
 
 <h2 class="collection-year" id="outside">Outside <span class="collection-year__count">11</span></h2>
 
@@ -175,7 +175,7 @@ There is also a separate set of [WebGL studies](/art/webgl/) made with three.js,
 
 </div>
 
-<h2 class="collection-year" id="from-a-picture">From a picture <span class="collection-year__count">4</span></h2>
+<h2 class="collection-year" id="portraits">Portraits <span class="collection-year__count">2</span></h2>
 
 <div class="art-grid">
 
@@ -191,11 +191,11 @@ There is also a separate set of [WebGL studies](/art/webgl/) made with three.js,
     <span class="art-meta">A long gilded sword held up among embossed shields and carved wood, traced from a photograph: light runs along the blade and wavers on the iron · 62 colours · 48 s loop</span>
   </a>
 
-  <a class="art-card" href="/art/radar-watch/">
-    <img src="/images/art/radar-watch.webp" alt="A ship's radar display with a round blue plot, orange range rings, yellow echoes and a coastline between two dark panels of green readings, drawn in pixels" loading="lazy" width="960" height="540">
-    <span class="art-title">Radar Watch, 7:52 PM</span>
-    <span class="art-meta">A ship's radar in the Dover Strait on a January evening: the sweep comes round, echoes light up and fade, and one ferry draws slowly away · 28 colours · 48 s loop</span>
-  </a>
+</div>
+
+<h2 class="collection-year" id="butcher">At the butcher's <span class="collection-year__count">1</span></h2>
+
+<div class="art-grid">
 
   <a class="art-card" href="/art/cold-store/">
     <img src="/images/art/cold-store.webp" alt="A carcass hanging from a steel hook under fluorescent tubes in a cold store, drawn in pixels" loading="lazy" width="960" height="540">
@@ -289,7 +289,7 @@ There is also a separate set of [WebGL studies](/art/webgl/) made with three.js,
 
 </div>
 
-<h2 class="collection-year" id="aircraft">Aircraft and air defence <span class="collection-year__count">11</span></h2>
+<h2 class="collection-year" id="aircraft">Aircraft, radar and air defence <span class="collection-year__count">13</span></h2>
 
 <div class="art-grid">
 
@@ -353,10 +353,22 @@ There is also a separate set of [WebGL studies](/art/webgl/) made with three.js,
     <span class="art-meta">A Nighthawk with its lights off crosses a sleeping city: street lamps in rows, dark parks, a small cold moon. It turns on its side over the sleeping city, and opens and shuts its empty bays · 50 colours · 48 s loop</span>
   </a>
 
+  <a class="art-card" href="/art/radar-watch/">
+    <img src="/images/art/radar-watch.webp" alt="A ship's radar display with a round blue plot, orange range rings, yellow echoes and a coastline between two dark panels of green readings, drawn in pixels" loading="lazy" width="960" height="540">
+    <span class="art-title">Radar Watch, 7:52 PM</span>
+    <span class="art-meta">A ship's radar in the Dover Strait on a January evening: the sweep comes round, echoes light up and fade, and one ferry draws slowly away · 28 colours · 48 s loop</span>
+  </a>
+
   <a class="art-card" href="/art/rapier/">
     <img src="/images/art/rapier.webp" alt="A Rapier air-defence post above the sea at dusk: a radar dish on a trailer, an operator at the optical tracker, a Land Rover, and a launcher with one missile leaving in a burst of flame, drawn in pixels" loading="lazy" width="960" height="540">
     <span class="art-title">Rapier Air Defence System</span>
     <span class="art-meta">Every part of a Rapier post at work: the radar turns, one missile goes up, and two soldiers carry in the next · 72 colours · 48 s loop</span>
+  </a>
+
+  <a class="art-card" href="/art/patriot/">
+    <img src="/images/art/patriot.webp" alt="A Patriot battery on a stony plateau below snowy mountains at night: a flat-faced radar, a control cabin on a truck, tall masts, and a missile leaving a raised four-canister launcher in a burst of flame, drawn in pixels" loading="lazy" width="960" height="540">
+    <span class="art-title">Patriot Air Defence System</span>
+    <span class="art-meta">The radar finds a falling warhead, two operators follow it on their green scopes, and one missile climbs to meet it above the clouds · 82 colours · 48 s loop</span>
   </a>
 
 </div>

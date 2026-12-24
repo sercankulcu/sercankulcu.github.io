@@ -46,9 +46,9 @@ Dosya yolu ve adlandırma kuralları `game/` ve `apps/` ile aynıdır (`game/REA
      üretir (yarı boyut, pikseller birebir aynı). Betik güncel dosyalara dokunmaz.
    - WebGL: `images/art/webgl/<ad>.webp` (kart ve sayfa başlığı) ve `<ad>.png` (paylaşım görseli, `og_image`).
 6. **Vitrine yerleştirme:**
-   - `/art/` sekiz başlıktan birine girer: Outside, Underwater, Rooms, Still lifes, From a picture (tek bir fotoğraf ya da ekran görüntüsünden çizilenler), Computers, Cars, Aircraft and air defence.
+   - `/art/` dokuz başlıktan birine girer: Outside, Underwater, Rooms, Still lifes, Portraits, At the butcher's, Computers, Cars, Aircraft, radar and air defence.
      Grubun içinde sahne saatine göre (sahnedeki saat satırı, ör. `04:10`) şafaktan gece dörde sıralanır.
-     Uçaklar numara sırasındadır. Araba ve uçak sahnelerinin başlığı tam model adıdır (F-16 Fighting Falcon), saat başlığa yazılmaz.
+     Uçaklar numara sırasındadır; radar ve füze sahneleri onlardan sonra saate göre gelir. Araba ve uçak sahnelerinin başlığı tam model adıdır (F-16 Fighting Falcon), saat başlığa yazılmaz.
    - `/art/webgl/` dört başlıktan oluşur (Outside, On and under water, Indoors, Space); her başlık kendi içinde saate göre sıralıdır.
 7. **"Next" zinciri:** Her sahnenin altındaki "Next" bağlantısı vitrindeki sıradaki sahneye gider;
    sondaki sahne ilk sahneye döner. Yeni sahne eklenince önceki sahnenin bağlantısı da değişir.
