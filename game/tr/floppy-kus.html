@@ -160,7 +160,8 @@ game_genre: "Arcade"
       <li>Başla düğmesine bas ya da oyun alanına dokun.</li>
       <li>Her kanat çırpışta kuş biraz yükselir, bırakınca düşer. Kısa ve düzenli dokunuşlar işini kolaylaştırır.</li>
       <li>Geçtiğin her boru 1 puan; borular zamanla hızlanır.</li>
-      <li>Yere ya da boruya çarpınca oyun biter; rekorun bu cihazda saklanır.</li>
+      <li>Üç canın var. Boruya ya da yere çarpınca bir canın gider; kuş kısa bir süre yanıp söner, bu sırada can kaybetmezsin.</li>
+      <li>Çarptığın boru puan vermez. Üçüncü çarpmada oyun biter; rekorun bu cihazda saklanır.</li>
     </ol>
     <h3>Madalyalar</h3>
     <ul>
@@ -199,7 +200,7 @@ const I18N = { tr: {}, en: {
   paused: "Paused", score: "Score", best: "Best", resume: "Resume", gameOver: "Game over", oops: "Oops!",
   pauseGame: "Pause", resumeGame: "Resume",
   playAgain: "Play again", live: "Game over. Score {score}, best {best}.", liveMedal: "{m} medal.",
-  record: "New record!",
+  record: "New record!", lives2: "2 lives left", lives1: "Last life!",
   medal0: "Bronze", medal1: "Silver", medal2: "Gold", medal3: "Diamond", noMedal: "No medal yet",
   won: "{m} medal!", next0: "{n} more for a bronze medal", next1: "{n} more for silver", next2: "{n} more for gold", next3: "{n} more for diamond", nextNone: "Top medal. What a flight!",
   share: "Share result", shareCopied: "Result copied. Paste it anywhere to share.", shareFailed: "The result could not be copied.",
@@ -211,7 +212,8 @@ const I18N = { tr: {}, en: {
       <li>Press Start or tap the play area.</li>
       <li>Every flap lifts the bird a little, then it starts to fall. Short, steady taps work best.</li>
       <li>Each pipe you pass is 1 point; the pipes speed up over time.</li>
-      <li>The game ends when you hit the ground or a pipe; your best score is kept on this device.</li>
+      <li>You have three lives. Hitting a pipe or the ground costs one; the bird then blinks for a moment and cannot lose another.</li>
+      <li>A pipe you hit gives no point. The third hit ends the game; your best score is kept on this device.</li>
     </ol>
     <h3>Medals</h3>
     <ul>
@@ -223,7 +225,7 @@ const I18N = { tr: {}, en: {
     <h3>Controls</h3>
     <ul>
       <li>Click or tap: flap.</li>
-      <li>Space: flap; after a crash, start again.</li>
+      <li>Space: flap; when the game is over, start again.</li>
       <li>P: pause or resume.</li>
       <li>M or the speaker button: sound on or off.</li>
     </ul>
@@ -243,7 +245,7 @@ Object.assign(I18N.tr, {
   paused: "Duraklatıldı", score: "Skor", best: "Rekor", resume: "Devam et", gameOver: "Oyun bitti", oops: "Eyvah!",
   pauseGame: "Duraklat", resumeGame: "Sürdür",
   playAgain: "Yeniden oyna", live: "Oyun bitti. Skor {score}, rekor {best}.", liveMedal: "{m} madalya.",
-  record: "Yeni rekor!",
+  record: "Yeni rekor!", lives2: "2 canın kaldı", lives1: "Son canın!",
   medal0: "Bronz", medal1: "Gümüş", medal2: "Altın", medal3: "Elmas", noMedal: "Henüz madalya yok",
   won: "{m} madalya!", next0: "Bronz madalyaya {n} puan kaldı", next1: "Gümüşe {n} puan kaldı", next2: "Altına {n} puan kaldı", next3: "Elmasa {n} puan kaldı", nextNone: "En büyük madalya senin!",
   share: "Sonucu paylaş", shareCopied: "Sonuç kopyalandı. Yapıştırıp paylaşabilirsin.", shareFailed: "Sonuç kopyalanamadı.",
@@ -279,10 +281,12 @@ const PIPE_SPD_STEP = 18;
 const PIPE_EVERY    = 95 / 60;   /* seconds between new pipes */
 const SPEEDUP_EVERY = 200 / 60;  /* seconds between speed-ups */
 const MAX_DT        = 0.05;      /* clamp so a background tab cannot teleport the bird */
+const LIVES = 3, SAFE_TIME = 1.8;
 const MEDALS = [5, 15, 30, 50];
 
 let state = "idle"; /* idle | playing | paused | falling | dead */
 let deadAt = 0, rafId = 0;
+let lives = 3, safe = 0, slow = 1;   /* safe: seconds without harm after a hit; slow: speed of time */
 let bird, pipes, score, pipeSpd, pipeTimer, speedTimer, lastTime = 0;
 let bestScore = Math.floor(+(store.getItem(BEST_KEY) || 0));
 /* A corrupt saved value became NaN: shown as "NaN" and never beaten again. */
@@ -683,8 +687,9 @@ function paintWing(pose, back) {
   ctx.restore();
 }
 function drawBird() {
-  const pose = wingPose(), out = state === "falling" || state === "dead";
+  const pose = wingPose(), out = state === "falling" || state === "dead" || slow < .85;
   ctx.save();
+  if (safe > 0) ctx.globalAlpha = calm.matches ? .55 : safe * 7 % 1 < .5 ? .35 : 1;
   ctx.translate(bird.x + slide, bird.y); ctx.rotate(tilt);
   ctx.lineJoin = "round"; ctx.lineCap = "round";
   /* a light edge keeps the bird readable in front of the night and the hills */
@@ -757,6 +762,7 @@ function drawDizzy() {
     ctx.closePath(); ctx.fillStyle = "#ffd64a"; ctx.strokeStyle = INK; ctx.lineWidth = 1.3; ctx.fill(); ctx.stroke();
   }
 }
+const HEART = new Path2D("M0 7.5C-4 4-8 1-8-2.8C-8-5.6-6-7-4-7C-2.2-7-.8-6-0-4.4C.8-6 2.2-7 4-7C6-7 8-5.6 8-2.8C8 1 4 4 0 7.5Z");
 function label(text, x, y, size, width, color) {
   ctx.font = "900 " + size + "px " + font; ctx.lineWidth = width; ctx.lineJoin = "round";
   ctx.strokeStyle = "#14304f"; ctx.strokeText(text, x, y); ctx.fillStyle = color; ctx.fillText(text, x, y);
@@ -768,6 +774,13 @@ function drawTexts() {
   for (const p of PLUS) if (p.life > 0) { ctx.globalAlpha = Math.min(1, p.life * 2.5); label("+1", bird.x + 4, p.y, 21, 5, "#ffe27a"); ctx.globalAlpha = 1; }
   if (bannerTime > 0) { ctx.globalAlpha = Math.min(1, bannerTime * 3); label(banner, W / 2, 96, 21, 5.5, "#ffe27a"); ctx.globalAlpha = 1; }
   ctx.textAlign = "left"; label(bestText, 14, 34, 15, 4.5, "#fff");
+  for (let i = 0; i < LIVES; i++) {
+    ctx.save(); ctx.translate(22 + i * 21, 52); ctx.globalAlpha = i < lives ? 1 : .45;
+    ctx.lineJoin = "round"; ctx.lineWidth = 4; ctx.strokeStyle = "#14304f"; ctx.stroke(HEART);
+    ctx.fillStyle = i < lives ? "#ff4d5e" : "#8c98ab"; ctx.fill(HEART);
+    if (i < lives) { ctx.fillStyle = "rgba(255,255,255,.75)"; ctx.beginPath(); ctx.arc(-3.4, -2.6, 1.6, 0, 7); ctx.fill(); }
+    ctx.restore();
+  }
 }
 
 /* ---------- One frame ---------- */
@@ -832,6 +845,7 @@ function init() {
   bird = { x: 80, y: H / 2, vy: 0 };
   pipes = [];
   score = 0;
+  lives = LIVES; safe = 0; slow = 1;
   pipeSpd = PIPE_SPD_INIT;
   pipeTimer = 0;
   speedTimer = 0;
@@ -853,7 +867,7 @@ function beat() { bird.vy = FLAP; wingTime = 0; dropFeathers(1, .6); sound("flap
 function addPipe() {
   const minTop = 60, maxTop = H - 120 - GAP;
   const topH = Math.floor(Math.random() * (maxTop - minTop) + minTop);
-  pipes.push({ x: W + 10, topH, passed: false });
+  pipes.push({ x: W + 10, topH, passed: false, hit: false });
 }
 
 function startGame() {
@@ -903,21 +917,44 @@ function update(dt) {
 
   for (const p of pipes) {
     p.x -= pipeSpd * dt;
-    if (!p.passed && p.x + PIPE_W < bird.x - 18) { p.passed = true; scorePoint(); }
+    if (!p.passed && p.x + PIPE_W < bird.x - 18) { p.passed = true; if (!p.hit) scorePoint(); }
   }
   if (pipes.length && pipes[0].x < -PIPE_W - 10) pipes.shift();
 
   if (bird.y - 14 <= 0) { bird.y = 14; if (bird.vy < 0) bird.vy = 0; }
-  if (bird.y + 14 >= GROUND) { crash(); return; }
+  if (bird.y + 14 >= GROUND) {
+    if (safe <= 0 && !loseLife()) return;
+    bird.y = GROUND - 14; bird.vy = FLAP; wingTime = 0;
+  }
 
   /* Collision: pipes */
   for (const p of pipes) {
     const bx = bird.x, by = bird.y, br = 13;
     const px = p.x, topH = p.topH, botY = topH + GAP;
     if (bx + br > px - 2 && bx - br < px + PIPE_W + 2) {
-      if (by - br < topH - 8 || by + br > botY + 8) { crash(); return; }
+      if (by - br < topH - 8 || by + br > botY + 8) {
+        if (p.hit) continue;
+        p.hit = true;
+        if (safe > 0) continue;
+        if (!loseLife()) return;
+        bird.vy = -260; wingTime = 0;
+      }
     }
   }
+}
+
+/* A hit with lives to spare: the bird is knocked, time slows for a moment, then it blinks and cannot be hurt.
+   False when it was the last life. */
+function loseLife() {
+  lives--;
+  if (lives <= 0) { safe = 0; slow = 1; crash(); return false; }
+  safe = SAFE_TIME; slow = .3;
+  if (!calm.matches) flash = .7;
+  dropFeathers(9, 1.8);
+  sound("hit");
+  announce(T("lives" + lives));
+  $("live").textContent = T("lives" + lives);
+  return true;
 }
 
 /* The bird tumbles to the ground first; the result card opens after it has landed. */
@@ -959,7 +996,10 @@ function loop(now) {
   const dt = Math.max(0, Math.min((now - lastTime) / 1000, MAX_DT));
   lastTime = now;
   clock += dt; wingTime += dt;
-  if (state === "playing") update(dt);
+  if (state === "playing") {
+    safe = Math.max(0, safe - dt); slow = Math.min(1, slow + dt * 1.2);
+    update(dt * slow);
+  }
   else if (state === "falling") updateFall(dt);
   else if (state === "idle" && !calm.matches) { travel += 42 * dt; bird.y = H / 2 + Math.sin(clock * 2.6) * 7; tilt = Math.cos(clock * 2.6) * -.07; }
   blink = clock % 3.4 < .13 ? 1 : 0;
