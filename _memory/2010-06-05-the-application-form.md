@@ -2,28 +2,20 @@
 title: "The Application Form"
 date: 2010-06-05
 period: love
-description: "Before the coffee arrived, she asked how much he earned: a reasonable question eventually, but there is a difference between eventually and before the coffee."
+description: "The coffee hadn't arrived yet when she asked how much I earned. I began to suspect that there was an official form nobody had shown me."
 tags:
    - relationships
    - adulthood
    - humor
 ---
 
-The coffee had not arrived when she asked how much I earned.
+The coffee hadn't arrived when she asked how much I earned.
 
-I thought I had misheard her. There are questions that belong naturally to a first conversation: what do you do, where do you live, what kind of music do you like? Salary felt as if someone had accidentally opened the second page of a bank form.
+I thought I had misheard her. There are questions that belong to a first conversation: what do you do, where do you live, what kind of music do you like? Salary felt as if someone had opened the second page of a bank form by accident. I answered anyway, and she nodded with the calm expression of someone ticking a box.
 
-I answered anyway. She nodded with the calm expression of someone checking a box.
+A few years earlier another question had been popular: "Do you have a car?" At the time I didn't, and this seemed to place me in a difficult category, so eventually I bought one. I was pleased with my progress until I discovered that the examination had been updated. Now the question was whether I owned a house.
 
-A few years earlier, another question had been popular.
-
-“Do you have a car?”
-
-At the time, I did not. This seemed to place me in a difficult category, so eventually I bought one. I was pleased with this progress until I discovered that the examination had been updated.
-
-Now the question was whether I owned a house.
-
-I began to suspect there was a document somewhere that I had not received.
+I began to suspect that there was a document somewhere that nobody had shown me.
 
 **Requirements for a Suitable Adult Male**
 
@@ -33,20 +25,12 @@ I began to suspect there was a document somewhere that I had not received.
 4. House.
 5. Further requirements to be announced.
 
-The problem was not that these things were meaningless. Money matters. A stable life matters. If two people begin thinking seriously about a future together, practical questions eventually become unavoidable.
+These things aren't meaningless. If two people start thinking seriously about a future together, the practical questions will come sooner or later. But there's a difference between later and before the coffee.
 
-But there is a difference between eventually and before the coffee arrives.
+I looked around the café and wondered what would happen if I passed every test. Suppose I bought the house. Would the next woman ask about the neighbourhood? And if the neighbourhood was acceptable, would she ask about a summer house? The finish line moved every time I came near it.
 
-I looked around the café and wondered what would happen if I passed every test. Suppose I bought the house. Would the next woman ask about the neighborhood? If the neighborhood was acceptable, would the size matter? After that, perhaps a summer house.
+Then I remembered that men had lists of their own. We used different columns and pretended that ours were more reasonable. Everyone complained about being evaluated while quietly evaluating the person across the table, and once I had noticed that, the whole thing became less tragic and more ridiculous.
 
-The finish line seemed to move every time I approached it.
+The coffee finally arrived. I took a sip and thought that perhaps this was how it always went: two people arrive with private forms in their heads, and slowly find out that neither form has a box for the person sitting opposite.
 
-Then I remembered that men had their own lists. We simply used different columns and pretended they were more reasonable. Appearance, age, style, whatever happened to matter at the time. Everyone complained about being evaluated while quietly evaluating the person across the table.
-
-That made the situation less tragic and more ridiculous.
-
-The coffee finally arrived. I took a sip and decided that perhaps the first date was not an examination after all. Maybe it was two people arriving with private forms in their heads and slowly discovering that neither form could describe the person sitting opposite.
-
-I never found the official list of requirements.
-
-That was probably fortunate. I would have tried to complete it.
+I never did find the official list. That was probably lucky, because I would have tried to complete it.

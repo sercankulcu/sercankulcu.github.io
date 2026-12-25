@@ -2,7 +2,7 @@
 title: "The Simpler Explanation"
 date: 2009-01-09
 period: love
-description: "She said she did not want to get married — it was a clear sentence, and he spent weeks building a complicated theory to avoid the simplest explanation."
+description: "She said she didn't want to get married. It was a clear sentence, and I spent a long time building complicated theories so as not to hear it."
 tags:
    - relationships
    - rejection
@@ -10,46 +10,14 @@ tags:
    - humor
 ---
 
-She said she did not want to get married.
+She said she didn't want to get married. It was a clear sentence, and I immediately began trying to improve it.
 
-It was a clear sentence, and I immediately began trying to improve it.
+Perhaps there was someone else. Perhaps she loved him but couldn't say so openly. Maybe he didn't have a stable job yet, or the families would object. Maybe "I don't want marriage" was easier to say than a long private story. Within a short time I had created an entire life for a man I had never met. He had problems, hopes, bad timing, and probably a serious expression. In my version she was protecting him. It was a painful explanation, but it was romantic enough to make sense.
 
-Perhaps there was someone else. Perhaps she loved him but could not say so openly. Maybe he did not have a stable job yet. Maybe the families would object. Maybe saying “I do not want marriage” was easier than explaining a complicated private story.
+Then another possibility appeared. Maybe there was no other man. Maybe she simply didn't want to marry me.
 
-Within a short time, I had created an entire life for a man I had never met.
+This was an unpleasantly efficient explanation. It needed no family conflict, no hidden love and no tragic timing. It explained everything in one sentence, and for that reason I found it suspicious. I preferred the complicated theory, because complicated problems can be solved. A job can improve. Families can change their minds. If a person just doesn't want you, there's nothing to repair.
 
-He had problems, hopes, bad timing, and probably a serious expression. In my version, she was protecting him. This explanation was painful, but it was also romantic enough to make sense.
+For a while I moved between the two, collecting evidence for each that didn't really exist. Then I had an idea that seemed brilliant: I would call her and ask. Did she not want marriage, or did she not want marriage with me? She would answer honestly, the mystery would end, and the world would be in order again. I had the whole conversation in my head before I saw the problem with it. She was a polite person, and I would only have gone home and started interpreting the answer.
 
-Then another possibility appeared.
-
-Maybe there was no other man.
-
-Maybe she simply did not want to marry me.
-
-This was an unpleasantly efficient explanation. It required no family conflict, no hidden love, no financial difficulty, and no tragic timing. It explained everything with one sentence and therefore seemed suspicious.
-
-I preferred the complicated theory.
-
-Complicated problems can be solved. A job can improve. Families can change their minds. Time can pass. But if a person simply does not want you, there is nothing to repair.
-
-For a while I moved between the two explanations, giving each one evidence that did not really exist. The mind is generous when it is defending itself.
-
-Eventually I had an idea that seemed brilliant.
-
-I would call her and ask.
-
-I imagined the conversation. I would ask whether she truly did not want marriage or whether she had only meant that she did not want marriage with me. She would answer honestly, the mystery would end, and the world would become organized again.
-
-Then I realized that even the answer would probably require interpretation.
-
-People are polite. People avoid hurting each other. Sometimes they do not fully understand their own reasons. A direct question does not always produce a direct world.
-
-I never needed to solve every possibility.
-
-She had already given me the only answer that mattered for what happened next.
-
-No.
-
-Years later, I remember the story mostly because of how much work I did to avoid the simplest explanation.
-
-It is strange how far the mind will travel when one short sentence is waiting at home.
+I didn't need to interpret anything. She had already given me the only part that mattered for what happened next, and it was "no." I'm still impressed by how much work I put into not hearing it.

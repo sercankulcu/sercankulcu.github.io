@@ -2,69 +2,23 @@
 title: "The Chocolates"
 date: 2015-09-01
 period: academia
-description: "He bought chocolates to welcome himself to the new job — nobody came while he was there, but in his absence over the weekend the problem solved itself entirely."
+description: "I bought chocolates to welcome the colleagues who would come to welcome me. Nobody came. Then I went away for the weekend, and the box was empty."
 tags:
    - academia
    - work
    - humor
 ---
 
-I had just been appointed.
+It was September 2015. I had just been appointed, and I was still new enough to believe that being new was an event. So I bought chocolates.
 
-It was September 2015, and I was still new enough to believe that being new was an event.
+There was no ceremony planned and no announcement. I simply thought that a colleague might open the door, say welcome, sit for a few minutes, ask where I had worked before, and perhaps tell me something about the department. It seemed reasonable to have something to offer. I put the box in my room and waited.
 
-So I bought chocolates.
+Nobody came. The day passed quietly, and so did the next one, and the chocolates stayed where I had left them, looking more unnecessary every morning. By the end of the week I had understood that there would be no welcome, and I told myself that this was fine. Adults don't need a ceremony for everything. Perhaps everyone was busy. Perhaps this was how things worked here. I went home for the weekend, feeling slightly foolish.
 
-There was no ceremony planned. No announcement. I simply thought someone might come to my office. A colleague might open the door, say welcome, sit for a few minutes, ask where I had worked before, perhaps tell me something about the department.
+On Monday morning I unlocked my office, and the chocolates were gone. Not some of them. All of them.
 
-It seemed reasonable to have something to offer.
+I stood there for a few seconds looking at the empty box. Nobody had found the time to come in while I was there, and nobody had wanted a chocolate badly enough to say hello. But in my absence the problem had solved itself.
 
-I placed the chocolates in my room and waited.
+I tried to imagine the scene. Had one person eaten them all? Had several people come separately, each taking just one? Had the box travelled along the corridor? Was there an agreement that unattended chocolate belongs to the institution? I never found out, and after a while I stopped wanting to, because any answer would have been smaller than the question.
 
-Nobody came.
-
-The day passed quietly. So did the next one. The chocolates remained where I had left them, looking increasingly unnecessary.
-
-I felt slightly foolish for buying them.
-
-By the end of the week, I understood that there would be no welcoming ritual. This was fine. Adults do not need ceremonies for everything. Perhaps everyone was busy. Perhaps this was simply how things worked here.
-
-I left for the weekend.
-
-On Monday morning, I unlocked my office and entered.
-
-The chocolates were gone.
-
-Not some of them.
-
-All of them.
-
-For a few seconds I stood there looking at the empty place where they had been.
-
-It was a strangely perfect introduction.
-
-Nobody had found the time to come in while I was there. Nobody had wanted a chocolate badly enough to say hello.
-
-But in my absence, the problem had somehow solved itself.
-
-I tried to imagine the scene.
-
-Had one person eaten them all? Had several people entered separately? Had the box travelled through the corridor? Was there a quiet agreement that unattended chocolate belonged to the institution?
-
-I never found out.
-
-And after a while, I understood that finding out would have ruined the story.
-
-The chocolates had performed their duty after all. I had bought them to learn something about the people around me.
-
-I simply had the wrong idea about how the lesson would be delivered.
-
-Years later, I barely remember what kind of chocolates they were.
-
-But I remember the empty box.
-
-There are places that introduce themselves with a welcome speech.
-
-Others introduce themselves more efficiently.
-
-Mine ate the chocolates.
+I had bought them to learn something about the people around me, and I suppose I did. Some places introduce themselves with a welcome speech. Mine ate the chocolates.

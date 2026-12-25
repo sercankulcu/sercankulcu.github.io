@@ -2,7 +2,7 @@
 title: "The Older Brother Pays"
 date: 2010-04-24
 period: family
-description: "The complaint was never enforcement but a service fee: the older brother's ritual protest, so predictable it had become part of the transaction itself."
+description: "My younger brother asked, I complained, I gave a short lecture, and I paid. After enough repetitions I understood that my complaint was only a service fee."
 tags:
    - family
    - money
@@ -15,7 +15,7 @@ There were no contracts between us, no repayment schedule, no interest, and cert
 
 Being the older brother was a structural weakness. "You are older" could explain almost anything. You are older, so be reasonable; you are older, so help; you are older, so pay this time. After enough repetition, even my complaints became part of the ritual rather than a real attempt to stop it.
 
-The sequence never changed: request, complaint, short lecture, payment, success. When the result is always the same, the complaint is not enforcement. It is a service fee. My brother had understood the operating rules better than I had.
+The sequence never changed: [request](/memory/2010-05-26-send-a-little-extra/), complaint, short lecture, payment, success. When the result is always the same, the complaint isn't enforcement. It's a service fee. My brother had understood the operating rules better than I had.
 
 I never took the situation seriously enough to shut the system down, and that is the point of the joke. Affection was stronger than irritation. Families survive many small unfairnesses that would ruin a business, partly because nobody expects every dinner, taxi ride or small purchase to end at exactly zero.
 

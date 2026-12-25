@@ -2,72 +2,20 @@
 title: "Ten Minutes"
 date: 2011-09-04
 period: screens
-description: "He entered an anonymous chat site curious and left ten minutes later having traded more insults than in any other ten minutes of his life."
+description: "I opened an anonymous chat site out of curiosity and closed it ten minutes later. In between I had insulted more people than in any ten minutes of my life."
 tags:
    - internet
    - social-media
 ---
 
-I opened an anonymous-chat website and decided to see what would happen.
+I opened an anonymous chat site and decided to see what would happen. Ten minutes later I closed it.
 
-Ten minutes later, I closed it.
+The idea had sounded good. Two strangers could meet without names, photographs, history, or the small calculations that usually come with them. Nobody had to impress anybody for tomorrow, and a conversation that went badly could simply disappear. For perhaps thirty seconds this still seemed promising.
 
-That was enough.
+Then somebody insulted me, and I answered. Another stranger appeared, and there were more insults. I no longer know the exact words, and I'm glad. There was something almost efficient about it: no introductions, no misunderstanding built up over years, no old wound to explain. Two people could dislike each other immediately and save an enormous amount of time.
 
-The idea sounded good before I entered. Two strangers could meet without names, photographs, history, or the small calculations that usually come with identity. Nobody needed to impress anybody for tomorrow. If the conversation went badly, it could simply disappear.
+After a few exchanges I noticed that I was expecting hostility before the next person had even written anything. A stranger appears; get ready; hit first, or answer harder; move on. It felt less like conversation than like standing in a dark room where people took turns throwing small objects. The site had taught me its local custom in a few minutes, and I had been a quick student.
 
-For perhaps thirty seconds, this still seemed promising.
+It would have been easy to leave thinking, *What terrible people.* But I had already joined them. I looked at the clock and saw that ten minutes had passed, and that I had probably exchanged more insults in them than in any other ten minutes of my life. The experiment didn't need an eleventh.
 
-Then somebody insulted me.
-
-I answered.
-
-Another stranger appeared.
-
-More insults.
-
-I no longer remember the exact words, and I am glad. The language itself was not memorable. What stayed with me was the speed at which the room changed me.
-
-I had entered curious.
-
-Within minutes, I was swearing at people I did not know.
-
-There was something almost efficient about it. No introductions, no misunderstanding built over years, no old wound requiring explanation. Two anonymous people could dislike each other immediately and save enormous amounts of time.
-
-After a few exchanges, I noticed that I was beginning to expect hostility before the next person had even written anything. The website had taught me its local custom very quickly.
-
-Stranger appears.
-
-Prepare.
-
-Strike first or answer harder.
-
-Move on.
-
-The whole thing began to feel less like conversation and more like standing in a dark room while people took turns throwing small objects.
-
-I had been there only a few minutes.
-
-That was the disturbing part.
-
-It would have been easy to leave thinking, *What terrible people.* But I had already joined them. The place had not merely shown me rude strangers; it had recruited me into the same behavior.
-
-I watched the clock.
-
-Ten minutes.
-
-I had probably exchanged more insults in those ten minutes than in any other ten-minute period of my life.
-
-The experiment did not require eleven.
-
-I closed the page.
-
-The room around me was quiet again. Nobody knew my name. I did not know theirs. There would be no apology the next morning, no awkward meeting, no need to repair anything. The conversations had vanished exactly as the website promised.
-
-That freedom had been the attraction.
-
-It was also the problem.
-
-I had entered because nobody knew who I was.
-
-I left because, after ten minutes, I did not particularly like who I had become there.
+I closed the page, and the room around me was quiet again. Nobody there knew my name, and I didn't know theirs. There would be no apology the next morning and no awkward meeting. That was what had attracted me in the first place, and it was also why I didn't go back. I had wanted to find out what other people were like when nobody knew who they were, and I had found out about myself.

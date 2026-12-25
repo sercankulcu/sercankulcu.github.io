@@ -2,38 +2,22 @@
 title: "The Hidden Sentence"
 date: 2010-06-14
 period: love
-description: "She heard criticism in a remark about temperature; years later the simpler explanation is that he never said the hidden sentence aloud."
+description: "I said it might get colder, and she heard a criticism of her clothes. I had left two sentences unsaid, and I was surprised that she had missed them."
 tags:
    - communication
    - relationships
 ---
 
-She suggested going for a walk, and I agreed even though I did not really feel like going.
+She suggested going for a walk, and I agreed, although I didn't really feel like it. That should have been the first warning.
 
-That should have been the first warning.
+The sentence I said was "Okay." The sentence I didn't say was "I'd rather stay at home, but I don't want to disappoint you." Only one of them reached her.
 
-My spoken sentence was “Okay.” The hidden sentence was, “I would rather stay home, but I do not want to disappoint you.” Only one of those sentences reached the other person.
+Later, after we had walked for a while, she suggested going somewhere busier. I agreed again and said we could stop by home first so that she could change her clothes. My reason was practical: I thought it might get colder.
 
-Later, after we had walked for a while, she suggested going somewhere busier. I agreed again and said we could stop by home first so she could change clothes. My reason was practical: I thought the weather might get colder.
+She heard criticism. "If my clothes are so bad, why didn't you say so before?"
 
-She heard criticism.
+I had meant the temperature, and she had heard her appearance, and the distance between the two was enough to turn an ordinary walk into an argument.
 
-“If my clothes are so bad, why did you not say so before?”
+At the time I treated this as proof that men and women speak different languages. The simpler explanation took me longer. I hadn't said that I didn't feel like walking, and I hadn't said that I was worried about the cold. Then I was surprised that she had missed two sentences which had never left my head. I knew why I'd said what I said, so I assumed that everyone could see it.
 
-I had meant temperature. She had heard appearance. The distance between those two meanings was large enough to turn an ordinary walk into an argument.
-
-At the time, I treated this as proof that men and women communicated differently. Years later, the simpler explanation is harder to avoid: I was being indirect too.
-
-I had not said that I did not feel like walking.
-
-I had not said that I was worried about the cold.
-
-Then I was surprised when another person failed to receive the explanations that had remained entirely inside my own head.
-
-That is the dangerous confidence of intention. We know why we said something, so we assume the reason must be visible.
-
-It rarely is.
-
-Sometimes the sentence that prevents the argument is not the clever one.
-
-It is the hidden sentence said aloud.
+"It's going to get cold" would have been enough. It has five words, and I had all of them ready.

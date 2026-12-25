@@ -2,7 +2,7 @@
 title: "Before the Offer"
 date: 2012-06-10
 period: work
-description: "He left the interview calculating how long he would need to resign properly; nobody had offered him anything yet, which mattered when the silence ran to months."
+description: "The interview went so well that I left it calculating how long I would need to resign properly. Nobody had offered me anything, and nobody ever did."
 tags:
    - career
    - work
@@ -18,6 +18,6 @@ The next day there was no call. That seemed normal. The day after, still nothing
 
 Silence makes you replay a conversation differently. The smiles turn into ordinary politeness. The detailed description of the job becomes something they probably tell every candidate. Even "When can you start?" goes back to being what it was: a question, not a promise.
 
-What embarrassed me was not the rejection, because strictly speaking there had been none. It was how quickly I had built the next stage of my life out of a few encouraging signals. After the interview the company went back to its normal work, while I had already started leaving mine in my imagination.
+What embarrassed me wasn't the rejection, because strictly speaking there had been none. It was how quickly I had built the next stage of my life out of [a few encouraging signals](/thoughts/do-not-believe-your-thinking-easily/). After the interview the company went back to its normal work, while I had already started leaving mine in my imagination.
 
 Since then I have been more careful after good interviews. A pleasant conversation can just be pleasant, and interest can just be interest. Until an actual offer arrives, the future is still only grammar.

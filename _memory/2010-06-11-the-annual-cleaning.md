@@ -16,8 +16,8 @@ That was my reasoning. I collected every product I could find at home. Among the
 
 If you know any chemistry, you have already stopped smiling. When bleach meets an acid, it releases chlorine gas, which attacks your eyes, your throat and your lungs. It has been used as a weapon. A small bathroom with the door closed is about the worst place to produce it.
 
-My own note about that day does not describe the result. It has only two parts: what I did, and then, in a hurry, "Don't ever try this at home!" I also added a Turkish expression, *pisi pisine gitmek*, which is used for dying over something stupid.
+My own note about that day doesn't describe the result. It has only two parts: what I did, and then, in a hurry, "Don't ever try this at home!" I also added a Turkish expression, *pisi pisine gitmek*, which is used for dying over something stupid.
 
 What annoys me is that I was an engineer. I would never have connected two unknown components at work without reading at least one page about each. But a cleaning product comes in a cheerful plastic bottle from the supermarket, and it never occurred to me that the supermarket sells things that must not meet.
 
-So here is the advice, from someone who was lucky. Use one product at a time and rinse well before the next one. Open the window first. If you ever notice a sharp smell like a swimming pool, do not stay to clean it up. Leave the room, close the door behind you and get some air, and call for help if anyone has trouble breathing.
+So here is the advice, from someone who was lucky. Use one product at a time and rinse well before the next one. Open the window first. If you ever notice a sharp smell like a swimming pool, don't stay to clean it up. Leave the room, close the door behind you and get some air, and call for help if anyone has trouble breathing.

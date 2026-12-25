@@ -20,9 +20,9 @@ In the army there are three sentences:
 2. *Emredersiniz komutanım.* (As you order, sir.) This is how you say yes.
 3. *Sağ ol komutanım.* (Thank you, sir.) This is for everything else.
 
-You will notice that there is no sentence for "no." Nobody forgot it.
+You will notice that there's no sentence for "no." Nobody forgot it.
 
-After the three sentences came the smaller lessons. Anything lying on the road, and especially on a runway, where a small stone can ruin a jet engine, was called a *yamaha*. It had nothing to do with motorcycles. As far as I can tell, it comes from the first letters of *yabancı madde hasarı*, "foreign object damage." Somebody had to go and pick up the yamahas, and it was better not to smile while saying it.
+After the three sentences came the smaller lessons. Anything lying on the road, and especially on a runway, where a small stone can ruin a jet engine, was called a *yamaha*. It had nothing to do with motorcycles. As far as I can tell, it comes from the first letters of *yabancı madde hasarı*, "[foreign object damage](https://en.wikipedia.org/wiki/Foreign_object_damage)." Somebody had to go and pick up the yamahas, and it was better not to smile while saying it.
 
 I knew a little of the written language already from meetings at work. A civilian report says that something "was found suitable" (*uygun görülmüştür*). After a meeting with soldiers, the same report said it "was evaluated as suitable" (*uygun değerlendirilmiştir*). I never learned what the difference was, but I learned to write the second one.
 

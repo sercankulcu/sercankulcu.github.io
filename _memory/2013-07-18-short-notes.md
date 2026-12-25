@@ -30,7 +30,7 @@ Not every note grows up to be a story. These are from the years when I wrote som
 
 **On former girlfriends getting married.** I have now married off five of them. Each time the news comes, you count how many are left. *(June 2013)*
 
-**On engineers who are not interested in art.** Was any art made for us, and did we refuse to buy it? *(July 2013)*
+**On engineers who aren't interested in art.** Was any art made for us, and did we refuse to buy it? *(July 2013)*
 
 And one love poem from July 2010, which loses its rhymes in English but keeps the menu:
 

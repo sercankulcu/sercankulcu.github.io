@@ -14,8 +14,8 @@ Every programmer has an opinion about background noise. Some want complete silen
 
 TRT 1 is the first channel of the Turkish state broadcaster. For people my age it is the sound of childhood, because for some of those years it was the only channel there was. It has a particular voice, calm, correct and slightly official, and it never seems to be in a hurry.
 
-I did not watch it. I just let it talk. My claim was that this way you would write code like poetry (*şiir gibi*, as we say in Turkish when something flows without effort).
+I didn't watch it. I just let it talk. My claim was that this way you would write code like poetry (*şiir gibi*, as we say in Turkish when something flows without effort).
 
 I have no scientific support for this, but I do have a theory. Silence is dangerous, because in silence you hear every door and every phone in the office. Music that you love is worse. You start by listening to one song and end by looking for the live version. TRT 1 sat exactly in between. There was always somebody speaking, and it was almost never something I needed to know.
 
-It had another advantage. Nobody speaks quickly on TRT, and after an hour I was not typing quickly either. Much of my bad code has been written fast.
+It had another advantage. Nobody speaks quickly on TRT, and after an hour I wasn't typing quickly either. Much of my bad code has been written fast.

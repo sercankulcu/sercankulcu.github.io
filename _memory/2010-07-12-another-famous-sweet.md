@@ -2,7 +2,7 @@
 title: "Another Famous Sweet"
 date: 2010-07-12
 period: everyday
-description: "Every few years his hometown produced another famous sweet, and outsiders knew its confectionery history better than he did, then asked for two kilos."
+description: "Every few years my hometown produces another famous sweet. People in Ankara know them better than I do, and then they ask me for two kilos."
 tags:
    - places
    - food
@@ -18,4 +18,4 @@ The funniest part was that people in Ankara sometimes knew these sweets better t
 
 Slowly I understood that a hometown looks different from the outside. Visitors collect the famous things: monuments, dishes, historical places, sweets. People who actually live there collect shortcuts, traffic problems, ordinary shops and the knowledge of which bakery opens early. So it was quite possible for an outsider to know the official version of my hometown better than I did.
 
-Moving away adds another twist. The city stays fixed in your memory while the real one keeps building new roads, opening new shops and, apparently, inventing new forms of sugar. Eventually people from other cities start sending you updates about the place you are from. Then they ask you to bring two kilos of it.
+Moving away adds another twist. The city stays fixed in your memory while the real one keeps building new roads, opening new shops and, apparently, inventing new forms of sugar. Eventually people from other cities start sending you updates about the place you're from. Then they ask you to bring two kilos of it.

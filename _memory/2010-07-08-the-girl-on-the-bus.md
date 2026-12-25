@@ -26,8 +26,8 @@ Two soldiers are standing guard at the main gate. A bus drives past.
 
 "Of course there was, *abi*. She was standing in the middle."
 
-That is the whole conversation. I wrote it down in July 2010, under a heading for funny dialogues, about a month before I went to the army. It made me laugh. Look at him, I thought, he has been in there so long that he is seeing things.
+That's the whole conversation. I wrote it down in July 2010, under a heading for funny dialogues, about a month before I went to the army. It made me laugh. Look at him, I thought, he has been in there so long that he is seeing things.
 
-*Abi* means older brother, and it is what you call a man who is a little older than you. That word does a lot of work here. The younger one is not trying to be funny. He is reporting something to somebody whose opinion counts.
+*Abi* means older brother, and it is what you call a man who is a little older than you. That word does a lot of work here. The younger one isn't trying to be funny. He is reporting something to somebody whose opinion counts.
 
-After my own nights on guard I am less sure that it is only a joke. Nothing happens at a gate. You look at the same piece of road for hours, and a bus is the event of the evening.
+After [my own nights](/memory/2010-11-16-sixty-two/) on guard I'm less sure that it is only a joke. Nothing happens at a gate. You look at the same piece of road for hours, and a bus is the event of the evening.

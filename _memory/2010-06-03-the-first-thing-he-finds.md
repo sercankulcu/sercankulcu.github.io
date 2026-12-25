@@ -10,7 +10,7 @@ tags:
   - humor
 ---
 
-In June 2010 I wrote a definition of the engineer. I was one myself, so I did not need to do any research.
+In June 2010 I wrote a definition of the engineer. I was one myself, so I didn't need to do any research.
 
 > When he is hungry, he does not think about what to eat. He eats what he finds.
 >
@@ -24,8 +24,8 @@ In June 2010 I wrote a definition of the engineer. I was one myself, so I did no
 >
 > When he wants to get drunk, he does not think about what to drink. He goes straight to the bottom of the rakı.
 
-People laughed at engineers for this, and I was laughing too, but I was also a little proud. I thought of it as efficiency. A person has only so much attention in a day, and it seemed foolish to spend it on a shirt.
+People [laughed at engineers](/memory/2009-11-05-tea-and-engineering/) for this, and I was laughing too, but I was also a little proud. I thought of it as efficiency. A person has only so much attention in a day, and it seemed foolish to spend it on a shirt.
 
-Now I notice that one of the lines does not fit. The man who does not care about food, clothes or toilets has compared phones. He has looked at the prices, he has looked at the performance, and he has divided one by the other.
+Now I notice that one of the lines doesn't fit. The man who doesn't care about food, clothes or toilets has compared phones. He has looked at the prices, he has looked at the performance, and he has divided one by the other.
 
 So he does think. He has only decided what is worth thinking about.

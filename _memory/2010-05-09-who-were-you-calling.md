@@ -2,7 +2,7 @@
 title: "Who Were You Calling?"
 date: 2010-05-09
 period: everyday
-description: "Two calls, both opening with 'Who are you?': the caller asked the person who answered to identify themselves first, and neither learned anything useful."
+description: "Somebody dialled my number and asked me who I was. I asked who he was calling. Neither of us wanted to answer first, and he called twice."
 tags:
    - communication
    - humor
@@ -22,7 +22,7 @@ I asked again, and he asked again. For a while the whole conversation had only t
 
 Eventually he gave in. "My father."
 
-It was an answer, but it told me nothing. I still did not know who his father was, what number he had meant to dial, or why the mystery was now mine to solve. I hung up.
+It was an answer, but it told me nothing. I still didn't know who his father was, what number he had meant to dial, or why the mystery was now mine to solve. I hung up.
 
 I was as stubborn as he was, and I knew it even then. Still, I think the first move belongs to the person who chose the number.
 

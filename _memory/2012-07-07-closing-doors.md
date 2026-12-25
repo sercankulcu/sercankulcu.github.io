@@ -2,7 +2,7 @@
 title: "Closing Doors"
 date: 2012-07-07
 period: everyday
-description: "He ran for the closing metro and came through the doors with more speed than dignity, then studied the route map with great seriousness for a few stations."
+description: "I ran for the metro and came through the closing doors with more speed than dignity. Then I studied the route map with great seriousness."
 tags:
    - city-life
    - humor
@@ -18,6 +18,6 @@ I reached the doors at the last moment and went through with more speed than dig
 
 Then I noticed the looks. Public transport has a polite rule that strangers pretend not to watch each other, but the rule becomes flexible when someone enters at full speed just before the doors close. People looked, then looked away.
 
-I tried to breathe normally. The train moved, and I stood without holding the rail, which I had once considered a useful metro skill. After what had just happened, keeping my balance was easy. The hard part was acting as if nothing unusual had occurred. I studied the route map with great seriousness. Across from me, someone briefly raised an eyebrow and went back to a phone.
+I tried to breathe normally. The train moved, and I stood without holding the rail, which I had once considered a useful metro skill. After what had just happened, keeping my balance was easy. The hard part was [acting as if nothing unusual had occurred](/thoughts/you-at-the-center-of-your-universe/). I studied the route map with great seriousness. Across from me, someone briefly raised an eyebrow and went back to a phone.
 
 A few stations later, I got off. The train went on, and so did everyone in it. For a few minutes I had treated that particular train as if my future depended on it. The next one probably came along soon after.

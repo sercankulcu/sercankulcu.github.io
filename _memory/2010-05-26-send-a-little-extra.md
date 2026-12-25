@@ -2,7 +2,7 @@
 title: "Send a Little Extra"
 date: 2010-05-26
 period: family
-description: "A text message from my younger brother asking for money, with formal greetings and a note about inflation, that I could not bring myself to delete."
+description: "A text message from my younger brother asking for money, with formal greetings and a note about inflation, that I couldn't bring myself to delete."
 tags:
    - family
    - money
@@ -10,7 +10,7 @@ tags:
    - communication
 ---
 
-In 2010 there was one text message on my phone that I could not bring myself to delete. It was from my younger brother:
+In 2010 there was one text message on my phone that I couldn't bring myself to delete. It was from my younger brother:
 
 > abi napiyon bana bu ay da para yolliyacakmisin? param yok. saygilar. iyi gunler...yollarsan biraz fazla yolla, malum enflasyon
 
@@ -18,9 +18,9 @@ In English it would be something like this: "Abi, what are you up to, will you s
 
 *Abi* means older brother, and in this family it is also a job title.
 
-I have read a lot of official letters since then, and few of them are as well organized. He opens with small talk that lasts exactly two words. He makes his request, and by writing "this month too" he reminds me that there is already a tradition. He explains his financial situation in one short sentence. Then he remembers his manners and closes like a man writing to a government office. Only after the closing, when I think the subject is finished, does he raise the amount.
+I have read a lot of official letters since then, and few of them are as well organised. He opens with small talk that lasts exactly two words. He makes his request, and by writing "this month too" he reminds me that there is already a tradition. He explains his financial situation in one short sentence. Then he remembers his manners and closes like a man writing to a government office. Only after the closing, when I think the subject is finished, does he raise the amount.
 
-And he does not blame himself for the increase. He blames the economy.
+And he doesn't blame himself for the increase. He blames the economy.
 
 My official reason for keeping the message was evidence. One day he would deny everything, and I would take out my phone. I also noticed that he had still not learned to write the Turkish question word *mi* separately, which every teacher in the country has tried to explain to every child. I could have asked for a corrected version before making the payment.
 

@@ -2,7 +2,7 @@
 title: "I Have Change"
 date: 2010-08-09
 period: cars
-description: "Two passengers announced they had change while the driver searched his own pockets; announcing that a solution exists is not quite the same as providing one."
+description: "Two passengers announced that they had change, while the driver went on searching his own pockets. Nobody moved, and the exit of the car park waited."
 tags:
    - friendship
    - driving
@@ -13,10 +13,10 @@ tags:
 
 "I have change too," said the other passenger.
 
-Still nobody moved. Three people in a car at the exit of a parking lot, apparently plenty of coins on board, and the only person trying to produce any of them was still the driver.
+Still nobody moved. Three people in a car at the exit of a car park, apparently plenty of coins on board, and the only person trying to produce any of them was still the driver.
 
 After a few seconds the driver made the obvious request, in words a little less polite than these: "Then take the coins out."
 
-I still laugh when I think of those few seconds. Announcing that a solution exists is not quite the same as providing one, and I am not sure I would always have known the difference myself.
+I still laugh when I think of those few seconds. Announcing that a solution exists isn't quite the same as providing one, and I'm not sure I would always have known the difference myself.
 
 What I remember is the exit, two helpful sentences, and a driver still searching his own pocket for coins that were already in the car.

@@ -1,15 +1,15 @@
 ---
 title: "Annual Procurement"
 date: 2009-04-29
-period: work
-description: "A small social discomfort appeared — the solution was infrastructure: buying a year's supply of toilet paper at dawn to minimize witnesses."
+period: everyday
+description: "I was embarrassed to be seen carrying toilet paper home. My solution was to buy a year's supply of it, at dawn, while nobody was looking."
 tags:
    - humor
    - habits
    - work
 ---
 
-I had a problem with toilet paper. Not with using it, but with carrying it home. The package was too big to hide in a bag, and walking down the street with it made me oddly self-conscious. Everyone needs toilet paper, and everyone knows that everyone else needs it too. This did not help at all.
+I had a problem with toilet paper. Not with using it, but with carrying it home. The package was too big to hide in a bag, and walking down the street with it made me oddly self-conscious. Everyone needs toilet paper, and everyone knows that everyone else needs it too. This didn't help at all.
 
 So I made a plan. I would buy almost a year's supply in one go, very early in the morning. The logic was perfect in the way only bad logic can be. If carrying one package through the neighbourhood was embarrassing, the answer was to carry a ridiculous amount of it at an hour when nobody was around to see.
 

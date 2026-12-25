@@ -2,7 +2,7 @@
 title: "I Was Already Going Somewhere Else"
 date: 2010-05-20
 period: love
-description: "The sentence was technically true, which made it effective: a friend moved pieces before he knew a game had started, using one accurate word to clear the room."
+description: "A friend told a woman I liked that I couldn't come because I was already going somewhere else. It was technically true, and it worked perfectly."
 tags:
    - friendship
    - relationships
@@ -10,24 +10,14 @@ tags:
    - humor
 ---
 
-I asked a friend if he wanted to come somewhere with me one evening. He said he was going home, so I made other plans and thought nothing more about it. Later I learned that he had called a woman I liked, someone he knew I liked, and arranged to see her.
+I asked a friend if he wanted to come out with me one evening. He said he was going home, so I made other plans and thought nothing more about it. Later I learned that he had called a woman I liked, someone he knew I liked, and arranged to see her.
 
-Apparently she had suggested that I come too.
+Apparently she had suggested that I come too. He told her that I was already going somewhere else.
 
-He told her I was already going somewhere else.
+The sentence was technically true, and that was what made it work. He hadn't invented a destination for me or told a dramatic lie. He had simply helped events to continue without me.
 
-The sentence was technically true. That was what made it effective. He had not invented a destination for me or told a dramatic lie. He had simply helped events continue without me.
+I found out when she asked me why I never spent time with them. Several small things that had seemed unimportant suddenly fitted together. It's an unpleasant kind of intelligence, the kind that arrives only when nothing can be changed any more.
 
-I learned about this later, when she asked why I never spent time with them. Suddenly several small things that had seemed unimportant began to fit together. There is an unpleasant kind of intelligence that arrives only after the event, when the past becomes clear at exactly the moment it becomes impossible to change.
+Two friends can like the same person, and I had no claim on her. What bothered me was that one of us knew there was a competition, while the other still believed there was only a friendship. I wouldn't have enjoyed hearing "I like her too," but I would have understood it. We would have had an awkward evening and gone on from there. Instead I found out that somebody had been moving the pieces while I didn't know a game had started.
 
-What bothered me most was not that two friends could like the same person. Nobody owns another person, and attraction is not something friends can assign between themselves. The problem was that one of us knew there was a competition while the other still believed there was only friendship.
-
-I would probably not have enjoyed hearing, “I like her too.” But I would have understood the situation. Honesty would not have removed the discomfort; it would only have prevented the extra feeling of discovering that someone had been moving pieces while I did not know a game had started.
-
-At the time I was angry enough to make jokes about betrayal and declare that only cigarettes and drinks were reliable friends. That was the language of the moment. Years later, the event looks smaller, but the sentence still interests me.
-
-I was already going somewhere else.
-
-True enough to be defended.
-
-Useful enough to remove me from the room.
+I was angry enough at the time to announce that cigarettes and drinks were my only reliable friends. That was the anger talking. The sentence itself I still admire, in a way. It was true enough to defend, and it cleared the room.

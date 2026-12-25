@@ -2,7 +2,7 @@
 title: "What Else Do You Want?"
 date: 2010-07-14
 period: work
-description: "He imagined the shortest honest application: team player, flexible, analytical, I love you, since real cover letters made him sound assembled from adjectives."
+description: "Team player, flexible, analytical, I love you. In 2010 I composed the shortest honest job application I could think of, and I never sent it."
 tags:
    - engineering
    - career
@@ -11,7 +11,7 @@ tags:
 
 Team player. Flexible. Analytical. Responsible. I love you. What else do you want?
 
-That was the application I imagined after reading that a large engineering company was moving to flexible working hours. I ignored the important part of the news. I did not think about productivity or company culture; I thought, very simply, please hire me. By then job advertisements had taught me the correct vocabulary, and every company seemed to want the same perfect person on paper. So I described that person in a few words and added the one line no cover letter allows.
+That was the application I imagined after reading that a large engineering company was moving to flexible working hours. I ignored the important part of the news. I didn't think about productivity or company culture; I thought, very simply, please hire me. By then job advertisements had taught me the correct vocabulary, and every company seemed to want the same perfect person on paper. So I described that person in a few words and added the one line no cover letter allows.
 
 I laughed and never sent it. But the joke felt more honest than my real letters, which made me sound like a machine assembled from adjectives. The truth was simpler: I wanted interesting engineering work, I wanted to learn, and I wanted to work with people who knew more than I did.
 

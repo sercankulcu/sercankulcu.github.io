@@ -2,7 +2,7 @@
 title: "The Quietest Roommate"
 date: 2010-05-12
 period: family
-description: "He named the cockroach, gave it the bathroom as territory, and came back from a work trip relieved to find it: the apartment was no longer completely empty."
+description: "I found a cockroach in my bathroom, gave him a name and let him have the room. When I came back from a work trip I was honestly worried about him."
 tags:
    - solitude
    - humor

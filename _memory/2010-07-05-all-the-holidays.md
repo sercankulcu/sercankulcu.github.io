@@ -15,7 +15,7 @@ My military service was going to be the short one, five months and five days. Pe
 - 30 August, Victory Day
 - 9, 10 and 11 September, the feast at the end of Ramadan
 - 29 October, Republic Day
-- 10 November, which is not a holiday but the day we remember Atatürk
+- 10 November, which isn't a holiday but the day we remember Atatürk
 - 16 to 19 November, the Feast of the Sacrifice
 - 31 December, New Year's Eve
 
@@ -23,6 +23,6 @@ I first wrote that we would spend *nearly* all the holidays in the army. Then I 
 
 A little later I had to correct the entry once more. My birthday was in there too.
 
-There was also the matter of the years. We would leave in 2010 and come back in 2011. Five months and five days is not long, but if somebody asked where I had been, I would be able to say that I had gone away in one year and returned in another. It sounded like a sea voyage.
+There was also the matter of the years. We would leave in 2010 and come back in 2011. Five months and five days isn't long, but if somebody asked where I had been, I would be able to say that I had gone away in one year and returned in another. It sounded like a sea voyage.
 
 In July this was a joke. I arranged the days in a list because a list looks funny. On the first day of the Feast of the Sacrifice I was awake [four hours before morning](/memory/2010-11-16-sixty-two/), and at home they were going to have breakfast without me.
