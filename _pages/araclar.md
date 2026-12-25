@@ -21,18 +21,18 @@ dosyalarınız kendi cihazınızda işlenir, hiçbir sunucuya yüklenmez. Üyeli
 <h2 class="apps-group" id="g-pdf-document-tools"><span aria-hidden="true">📄</span> PDF ve belge araçları <span class="collection-year__count">13</span></h2>
 <div class="apps-grid" style="--tint:#c0392b;--tint-bg:#c0392b26;--tint-bg-dark:#c0392b3d;--tint-line:#c0392b4d">
 <a class="app-card" href="/apps/tr/pdf-imzala/"><span class="app-head"><span class="app-ico" aria-hidden="true">✍️</span>PDF Doldur ve İmzala</span><span class="app-desc">Sayfanın üzerine yazın, işaretleyin, tarih ve imza ekleyin.</span></a>
-<a class="app-card" href="/apps/tr/pdf-birlestir/"><span class="app-head"><span class="app-ico" aria-hidden="true">📎</span>PDF Birleştirici</span><span class="app-desc">Birden çok PDF&#x27;yi istediğiniz sırayla birleştirin.</span></a>
+<a class="app-card" href="/apps/tr/pdf-birlestir/"><span class="app-head"><span class="app-ico" aria-hidden="true">📎</span>PDF Birleştirici</span><span class="app-desc">Dosyaları görün, sıralayın, tek PDF yapın.</span></a>
 <a class="app-card" href="/apps/tr/pdf-bol/"><span class="app-head"><span class="app-ico" aria-hidden="true">✂️</span>PDF Bölücü</span><span class="app-desc">Sayfa seçin, parçalara bölün ya da her sayfayı ayırın.</span></a>
-<a class="app-card" href="/apps/tr/pdf-sikistir/"><span class="app-head"><span class="app-ico" aria-hidden="true">🗜️</span>PDF Sıkıştırıcı</span><span class="app-desc">Görsel ağırlıklı PDF&#x27;leri küçültün.</span></a>
+<a class="app-card" href="/apps/tr/pdf-sikistir/"><span class="app-head"><span class="app-ico" aria-hidden="true">🗜️</span>PDF Sıkıştırıcı</span><span class="app-desc">PDF&#x27;yi küçültün, indirmeden önce karşılaştırın.</span></a>
 <a class="app-card" href="/apps/tr/pdf-sayfa-duzenle/"><span class="app-head"><span class="app-ico" aria-hidden="true">📑</span>PDF Sayfa Düzenleyici</span><span class="app-desc">Sayfaları sürükleyip sıralayın; döndürün, çoğaltın, silin.</span></a>
 <a class="app-card" href="/apps/tr/pdf-a4/"><span class="app-head"><span class="app-ico" aria-hidden="true">📐</span>PDF&#x27;yi A4&#x27;e Sığdır</span><span class="app-desc">Her sayfayı kırpmadan A4&#x27;e sığdırın.</span></a>
-<a class="app-card" href="/apps/tr/pdf-gorsele-cevir/"><span class="app-head"><span class="app-ico" aria-hidden="true">🖼️</span>PDF&#x27;den Görsele</span><span class="app-desc">Sayfaları PNG ya da JPG görsele çevirin.</span></a>
+<a class="app-card" href="/apps/tr/pdf-gorsele-cevir/"><span class="app-head"><span class="app-ico" aria-hidden="true">🖼️</span>PDF&#x27;den Görsele</span><span class="app-desc">Sayfaları seçin, PNG ya da JPG olarak kaydedin.</span></a>
 <a class="app-card" href="/apps/tr/gorselden-a4-pdf/"><span class="app-head"><span class="app-ico" aria-hidden="true">📄</span>Uzun Görseli A4&#x27;e Böl</span><span class="app-desc">Uzun ekran görüntüsünü A4 sayfalara bölün.</span></a>
 <a class="app-card" href="/apps/tr/gorsellerden-pdf/"><span class="app-head"><span class="app-ico" aria-hidden="true">🗂️</span>Görsellerden PDF</span><span class="app-desc">Fotoğrafları ve görselleri tek PDF yapın.</span></a>
 <a class="app-card" href="/apps/tr/pdf-karsilastir/"><span class="app-head"><span class="app-ico" aria-hidden="true">🔎</span>PDF Karşılaştırma</span><span class="app-desc">İki PDF arasında neyin değiştiğini görün.</span></a>
 <a class="app-card" href="/apps/tr/pdf-hakem-butunlugu/"><span class="app-head"><span class="app-ico" aria-hidden="true">🛡️</span>Makalede Gizli Talimat Tarayıcı</span><span class="app-desc">Hakeme yönelik gizli talimatları bulun.</span></a>
 <a class="app-card" href="/apps/tr/belge-tarayici/"><span class="app-head"><span class="app-ico" aria-hidden="true">📷</span>Belge Tarayıcı</span><span class="app-desc">Sayfa fotoğraflarını temiz taramaya çevirin.</span></a>
-<a class="app-card" href="/apps/tr/imza-olustur/"><span class="app-head"><span class="app-ico" aria-hidden="true">✒️</span>İmza Oluşturucu</span><span class="app-desc">İmzanızı çizin, şeffaf PNG olarak kaydedin.</span></a>
+<a class="app-card" href="/apps/tr/imza-olustur/"><span class="app-head"><span class="app-ico" aria-hidden="true">✒️</span>İmza Oluşturucu</span><span class="app-desc">İmzanızı çizin ya da fotoğraftan alın.</span></a>
 </div>
 <h2 class="apps-group" id="g-image-tools"><span aria-hidden="true">🖼️</span> Görsel araçları <span class="collection-year__count">4</span></h2>
 <div class="apps-grid" style="--tint:#2f8a6b;--tint-bg:#2f8a6b26;--tint-bg-dark:#2f8a6b3d;--tint-line:#2f8a6b4d">
@@ -47,19 +47,19 @@ dosyalarınız kendi cihazınızda işlenir, hiçbir sunucuya yüklenmez. Üyeli
 <a class="app-card" href="/apps/tr/sifre-olustur/"><span class="app-head"><span class="app-ico" aria-hidden="true">🔐</span>Şifre Üreteci</span><span class="app-desc">Güçlü şifre ya da akılda kalan parola.</span></a>
 <a class="app-card" href="/apps/tr/birim-donustur/"><span class="app-head"><span class="app-ico" aria-hidden="true">📏</span>Birim Dönüştürücü</span><span class="app-desc">Uzunluk, kütle, sıcaklık, veri ve daha fazlası.</span></a>
 <a class="app-card" href="/apps/tr/favicon-olustur/"><span class="app-head"><span class="app-ico" aria-hidden="true">🌐</span>Favicon Oluşturucu</span><span class="app-desc">Tek görselden bütün favicon boyutlarını üretin.</span></a>
-<a class="app-card" href="/apps/tr/geri-sayim/"><span class="app-head"><span class="app-ico" aria-hidden="true">⏱️</span>Geri Sayım Sayacı</span><span class="app-desc">Büyük, sade, sesli uyarılı geri sayım.</span></a>
-<a class="app-card" href="/apps/tr/pomodoro/"><span class="app-head"><span class="app-ico" aria-hidden="true">🍅</span>Pomodoro Sayacı</span><span class="app-desc">Çalışma ve mola döngüleri, oturum sayacıyla.</span></a>
+<a class="app-card" href="/apps/tr/geri-sayim/"><span class="app-head"><span class="app-ico" aria-hidden="true">⏱️</span>Geri Sayım Sayacı</span><span class="app-desc">Hazır ya da kendi süreniz, tekrarlayan alarmla.</span></a>
+<a class="app-card" href="/apps/tr/pomodoro/"><span class="app-head"><span class="app-ico" aria-hidden="true">🍅</span>Pomodoro Sayacı</span><span class="app-desc">Süresini sizin seçtiğiniz çalışma oturumları ve molalar.</span></a>
 </div>
 <h2 class="apps-group" id="g-document-metadata-tools"><span aria-hidden="true">🔍</span> Belge ve meta veri araçları <span class="collection-year__count">3</span></h2>
 <div class="apps-grid" style="--tint:#7b3fa0;--tint-bg:#7b3fa026;--tint-bg-dark:#7b3fa03d;--tint-line:#7b3fa04d">
 <a class="app-card" href="/apps/tr/word-karsilastir/"><span class="app-head"><span class="app-ico" aria-hidden="true">📝</span>Word Karşılaştırma (PDF)</span><span class="app-desc">İki Word dosyasını karşılaştırın, işaretli PDF alın.</span></a>
-<a class="app-card" href="/apps/tr/pdf-meta-veri/"><span class="app-head"><span class="app-ico" aria-hidden="true">🔎</span>Belge Meta Verisi</span><span class="app-desc">Dosyalardaki gizli yazar ve tarih bilgisini görün.</span></a>
-<a class="app-card" href="/apps/tr/exif-goruntule/"><span class="app-head"><span class="app-ico" aria-hidden="true">🏷️</span>Görsel Meta Verisi</span><span class="app-desc">Fotoğrafın EXIF ve konum bilgisini okuyun.</span></a>
+<a class="app-card" href="/apps/tr/pdf-meta-veri/"><span class="app-head"><span class="app-ico" aria-hidden="true">🔎</span>Belge Meta Verisi</span><span class="app-desc">Bir dosyada saklı adları, tarihleri ve programları görün.</span></a>
+<a class="app-card" href="/apps/tr/exif-goruntule/"><span class="app-head"><span class="app-ico" aria-hidden="true">🏷️</span>Görsel Meta Verisi</span><span class="app-desc">Fotoğrafın tarihini, kamerasını ve konumunu görün, isterseniz silin.</span></a>
 </div>
 <h2 class="apps-group" id="g-tests"><span aria-hidden="true">🧠</span> Testler <span class="collection-year__count">4</span></h2>
 <div class="apps-grid" style="--tint:#e08a00;--tint-bg:#e08a0026;--tint-bg-dark:#e08a003d;--tint-line:#e08a004d">
-<a class="app-card" href="/apps/tr/tepki-suresi-testi/"><span class="app-head"><span class="app-ico" aria-hidden="true">⚡</span>Tepki Süresi Testi</span><span class="app-desc">Yeşile dönünce tıklayın, sürenizi görün.</span></a>
-<a class="app-card" href="/apps/tr/bellek-testi/"><span class="app-head"><span class="app-ico" aria-hidden="true">🧠</span>Bellek Testi</span><span class="app-desc">Gittikçe zorlaşan üç bellek oyunu.</span></a>
+<a class="app-card" href="/apps/tr/tepki-suresi-testi/"><span class="app-head"><span class="app-ico" aria-hidden="true">⚡</span>Tepki Süresi Testi</span><span class="app-desc">Beş deneme, ardından ortalamanız ve en iyi süreniz.</span></a>
+<a class="app-card" href="/apps/tr/bellek-testi/"><span class="app-head"><span class="app-ico" aria-hidden="true">🧠</span>Bellek Testi</span><span class="app-desc">Sayıları, ışıkları ve kareleri aklınızda tutun; her seviyede bir fazlası.</span></a>
 <a class="app-card" href="/apps/tr/bilissel-test/"><span class="app-head"><span class="app-ico" aria-hidden="true">🧩</span>Bilişsel Akıl Yürütme Testi</span><span class="app-desc">Beş alanda 30 akıl yürütme sorusu.</span></a>
 <a class="app-card" href="/apps/tr/kisilik-testi/"><span class="app-head"><span class="app-ico" aria-hidden="true">🌟</span>Kişilik Kelime Testi</span><span class="app-desc">Kelime seçin, beş boyutlu profilinizi görün.</span></a>
 </div>

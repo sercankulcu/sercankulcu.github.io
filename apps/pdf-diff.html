@@ -2,532 +2,314 @@
 layout: without-sidebar
 title: "PDF Diff"
 permalink: /apps/pdf-diff/
-last_modified_at: 2026-12-22
+last_modified_at: 2026-12-25
 content_width: 1220
-excerpt: "Compare two PDFs page by page: word, line or character diff, inserted pages matched by content, a page summary and side-by-side renders. No upload."
+excerpt: "Compare two PDFs and go from change to change: added and deleted words are listed and marked on both pages, side by side. Nothing is uploaded."
 hreflang: {en: "/apps/pdf-diff/", tr: "/apps/tr/pdf-karsilastir/"}
 seo_title: "Compare Two PDFs Online · Free PDF Diff, No Upload"
 og_image: https://sercankulcu.github.io/images/apps/pdf-diff.jpg
 web_app: BusinessApplication
 ---
+<script src="/assets/js/pdf-pages.js"></script>
 
 <style>
 .pdf-diff-app,
 .pdf-diff-app *,
 .pdf-diff-app *::before,
-.pdf-diff-app *::after { box-sizing:border-box; }
+.pdf-diff-app *::after { box-sizing: border-box; }
+:where(.pdf-diff-app) :is(span, p, b, strong) { transition: none; }
 
 .pdf-diff-app {
-  width:min(1500px,calc(100% - 24px));
-  margin:.5rem auto 1.5rem;
-  color:var(--global-text-color);
+  --pd-add: #05603a;
+  --pd-del: #a11b12;
+  --pd-add-bg: #d3f3df;
+  --pd-del-bg: #fde0dd;
+  width: min(1220px, calc(100% - 24px));
+  margin: .5rem auto 1.5rem;
+  color: var(--global-text-color);
   font-family: inherit;
 }
+:root[data-theme="dark"] .pdf-diff-app { --pd-add: #a6efc4; --pd-del: #ffb9b3; --pd-add-bg: #1f4a34; --pd-del-bg: #5b2a27; }
+.pdf-diff-app [hidden] { display: none !important; }
 
-.pd-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 12px;
-}
-.pd-title {
-  margin:0;
-  color:var(--global-text-color);
-  font-size:clamp(1.35rem,4vw,1.6rem);
-  line-height:1.2;
-}
-
-.pd-help{width:44px;height:44px;flex:0 0 44px;border:1px solid var(--global-border-color);border-radius:50%;
-  background:transparent;color:var(--global-text-color);font:inherit;font-weight:800;font-size:1.05rem;cursor:pointer}
-.pd-lang{width:44px;height:44px;flex:0 0 44px;border:1px solid var(--global-border-color);border-radius:50%;
-  background:transparent;color:var(--global-text-color);font:inherit;font-weight:800;font-size:.8rem;cursor:pointer}
-.pd-head-btns{display:flex;gap:8px;flex:0 0 auto}
-.pd-help:focus-visible,.pd-lang:focus-visible,.pd-dialog-close:focus-visible{outline:3px solid var(--global-link-color);outline-offset:2px}
-.pd-dialog{width:min(560px,calc(100vw - 24px));max-height:min(80vh,720px);padding:0;border:1px solid var(--global-border-color);
-  border-radius:16px;background:var(--global-bg-color);color:var(--global-text-color);box-shadow:0 20px 60px rgba(0,0,0,.25)}
-.pd-dialog::backdrop{background:rgba(0,0,0,.45)}
-.pd-dialog-head{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;gap:12px;
-  padding:14px 16px;border-bottom:1px solid var(--global-border-color);background:var(--global-bg-color)}
-.pd-dialog-head h2{margin:0;font-size:1.1rem}
-.pd-dialog-close{width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:inherit;font-size:1.5rem;cursor:pointer}
-.pd-dialog-body{padding:14px 18px 18px;overflow:auto;line-height:1.55}
-.pd-dialog-body h3{margin:1em 0 .35em;font-size:.95rem}
-.pd-dialog-body ul,.pd-dialog-body ol{margin:.2em 0 .6em;padding-left:1.2em}
-@media (prefers-reduced-motion: no-preference){.pd-dialog[open]{animation:pd-pop .16s ease-out}
-  @keyframes pd-pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}}
-
-.pd-grid {
-  display:grid;
-  grid-template-columns:1fr 1fr auto;
-  gap:12px;
-}
-
-.pd-drop,
-.pd-panel,
-.pd-status,
 .pd-card {
-  border:1px solid rgba(127,127,127,.3);
-  border-radius:14px;
-  background:var(--global-bg-color);
+  --pd-pad: clamp(16px, 3vw, 26px);
+  padding: var(--pd-pad);
+  border: 1px solid var(--global-border-color);
+  border-radius: 18px;
+  background: var(--global-bg-color);
+  box-shadow: 0 12px 35px rgba(0, 0, 0, .07);
 }
-
-.pd-drop {
-  position:relative;
-  display:flex;
-  flex-direction:column;
-  align-items:flex-start;
-  gap:8px;
-  margin:0;
-  padding:18px;
-  border:2px dashed rgba(127,127,127,.5);
-  cursor:pointer;
-  transition:border-color .18s ease, background .18s ease;
+.pd-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 14px; }
+.pdf-diff-app .pd-header h1 { min-width: 0; margin: 0; color: var(--global-text-color); font-size: clamp(1.35rem, 4vw, 1.6rem); line-height: 1.15; }
+.pd-head-btns { display: flex; gap: 8px; flex: 0 0 auto; }
+.pd-help {
+  width: 44px; height: 44px; flex: 0 0 44px;
+  border: 1px solid var(--global-border-color); border-radius: 50%;
+  background: transparent; color: var(--global-text-color);
+  font: inherit; font-weight: 800; font-size: 1.05rem; cursor: pointer;
 }
+.pdf-diff-app :is(button, .pd-view, summary):focus-visible { outline: 3px solid var(--global-link-color); outline-offset: 2px; }
+.pdf-diff-app svg { display: block; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
-.pd-drop:hover,
-.pd-drop.drag,
-.pd-drop:focus-within {
-  border-color:var(--global-link-color);
-  background:rgba(80,120,200,.06);
+/* ---- the two files ---- */
+.pd-files { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 10px; align-items: stretch; }
+.pdf-diff-app .pd-drop {
+  position: relative;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  min-height: 170px;
+  margin: 0; padding: 16px;
+  border: 2px dashed var(--app-line, #858d93); border-radius: 14px;
+  color: var(--global-text-color);
+  text-align: center;
+  cursor: pointer;
 }
-
-.pd-drop:focus-within {
-  outline:3px solid var(--global-link-color);
-  outline-offset:2px;
+.pdf-diff-app .pd-drop:is(:hover, .drag) { border-color: var(--global-link-color); background: color-mix(in srgb, var(--global-link-color) 6%, transparent); }
+.pd-drop:has(input:focus-visible) { outline: 3px solid var(--global-link-color); outline-offset: 2px; }
+.pdf-diff-app .pd-drop input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; opacity: 0; cursor: pointer; }
+.pdf-diff-app .pd-drop.ready { border: 1px solid var(--app-line, #858d93); }
+.pd-drop.ready .pd-drop-help { display: none; }
+.pd-drop-label { font-size: 1.02rem; font-weight: 700; }
+.pd-drop-help { font-size: .88rem; line-height: 1.45; }
+.pd-name { max-width: 100%; font-size: .92rem; line-height: 1.35; overflow-wrap: anywhere; }
+.pd-name:not(:empty) { font-weight: 700; }
+/* both chosen: the boxes step back and leave the room to the result */
+.pdf-diff-app .pd-files.both .pd-drop { min-height: 62px; padding: 8px 14px; align-items: flex-start; text-align: left; }
+.pd-files.both .pd-drop-label { font-size: .82rem; font-weight: 400; }
+.pd-swap { display: grid; place-items: center; }
+.pd-files:not(.both) .pd-swap { visibility: hidden; width: 0; }
+.pdf-diff-app .pd-round {
+  display: grid; place-items: center; flex: none;
+  width: 44px; height: 44px;
+  margin: 0; padding: 0;
+  border: 1px solid var(--app-line, #858d93); border-radius: 50%;
+  background: var(--global-bg-color); color: var(--global-text-color);
+  font: inherit; font-weight: 700;
+  cursor: pointer;
 }
-
-.pd-drop.has-file { border-style:solid; }
-
-.pd-drop strong { display:block; color:var(--global-text-color); }
-.pd-drop small {
-  display:block;
-  color:var(--global-text-color);
-  opacity:.8;
-  font-size:13px;
-  overflow-wrap:anywhere;
+.pdf-diff-app .pd-round:disabled { opacity: .45; cursor: default; }
+.pdf-diff-app .pd-btn {
+  min-height: 44px;
+  margin: 0; padding: 0 16px;
+  border: 1px solid var(--app-line, #858d93); border-radius: 11px;
+  background: var(--global-bg-color); color: var(--global-text-color);
+  font: inherit; font-size: .88rem; font-weight: 700; line-height: 1.2;
+  cursor: pointer;
 }
-
-.pd-drop .pd-file-input {
-  position:absolute;
-  width:1px;
-  height:1px;
-  margin:-1px;
-  padding:0;
-  overflow:hidden;
-  clip:rect(0 0 0 0);
-  white-space:nowrap;
-  border:0;
-  opacity:0;
+@media (hover: hover) {
+  .pdf-diff-app :is(.pd-round, .pd-btn):hover:not(:disabled) { background: color-mix(in srgb, var(--global-text-color) 9%, var(--global-bg-color)); }
 }
+.pdf-diff-app .pd-status { margin: 14px 0 0; font-size: .92rem; line-height: 1.45; }
+.pdf-diff-app .pd-status:empty { display: none; }
+.pdf-diff-app .pd-status.err { color: #b42318; font-weight: 700; }
+:root[data-theme="dark"] .pdf-diff-app .pd-status.err { color: #ff9f9f; }
 
-.pd-pick {
-  display:inline-flex;
-  align-items:center;
-  min-height:44px;
-  padding:0 16px;
-  border:1px solid rgba(127,127,127,.55);
-  border-radius:999px;
-  background:rgba(127,127,127,.08);
-  color:var(--global-text-color);
-  font-weight:700;
-  font-size:.9rem;
+/* ---- the result ---- */
+.pd-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 18px; margin-top: 16px; }
+.pdf-diff-app .pd-sum { flex: 1 1 280px; margin: 0; font-size: 1.05rem; line-height: 1.5; }
+.pdf-diff-app .pd-check { margin: 0; font-size: .86rem; font-variant-numeric: tabular-nums; }
+.pdf-diff-app .pd-case { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; margin: 0; font-size: .9rem; font-weight: 400; color: var(--global-text-color); cursor: pointer; }
+.pdf-diff-app .pd-case input { width: 19px; height: 19px; margin: 0; accent-color: var(--global-link-color); }
+.pdf-diff-app ins { padding: 0 2px; border-radius: 2px; background: var(--pd-add-bg); color: var(--pd-add); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.pdf-diff-app del { padding: 0 2px; border-radius: 2px; background: var(--pd-del-bg); color: var(--pd-del); text-decoration: line-through; }
+.pdf-diff-app del + ins { margin-left: 3px; }
+.pd-tabs { display: none; }
+
+.pd-body { --pd-high: clamp(280px, calc(100vh - 215px), 900px); scroll-margin: 68px 0 84px; display: grid; grid-template-columns: minmax(250px, 3fr) 8fr; gap: 16px; margin-top: 12px; }
+.pd-list { position: relative; height: calc(var(--pd-high) + 52px); overflow-y: auto; border-top: 1px solid var(--app-line, #858d93); border-bottom: 1px solid var(--app-line, #858d93); overscroll-behavior: contain; }
+.pdf-diff-app .pd-item {
+  display: block; width: 100%;
+  margin: 0; padding: 10px 10px 11px 12px;
+  border: 0; border-left: 4px solid transparent; border-bottom: 1px solid var(--global-border-color); border-radius: 0;
+  background: transparent; color: var(--global-text-color);
+  font: inherit; font-size: .92rem; font-weight: 400; line-height: 1.55; text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
 }
+.pdf-diff-app .pd-item:focus-visible { outline-offset: -3px; }
+@media (hover: hover) { .pdf-diff-app .pd-item:hover { background: color-mix(in srgb, var(--global-text-color) 6%, transparent); } }
+.pdf-diff-app .pd-item[aria-current="true"] { border-left-color: var(--global-link-color); background: color-mix(in srgb, var(--global-link-color) 10%, transparent); }
+.pd-where { display: block; margin-bottom: 1px; font-size: .82rem; font-weight: 700; }
+.pdf-diff-app .pd-more { display: block; width: calc(100% - 20px); margin: 10px; }
 
-.pd-drop-help {
-  color:var(--global-text-color-light);
-  
-  font-size:13px;
-}
+.pd-panes { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+.pd-pane-head { display: flex; align-items: center; gap: 6px; height: 52px; padding-bottom: 8px; }
+.pdf-diff-app .pd-pane-title { flex: 1 1 auto; min-width: 0; margin: 0; font-size: .9rem; line-height: 1.25; }
+.pd-pane-title b { display: block; }
+.pd-view { height: var(--pd-high); overflow: auto; border: 1px solid var(--app-line, #858d93); background: var(--app-track, #e6e9eb); overscroll-behavior: contain; }
+.pd-sheet { position: relative; background: #fff; }
+.pd-sheet canvas { display: block; width: 100%; height: auto; }
+.pd-mark { position: absolute; mix-blend-mode: multiply; }
+.pd-mark.old { background: rgba(230, 60, 45, .27); }
+.pd-mark.new { background: rgba(20, 165, 85, .27); }
+.pd-mark.point { border-left: 3px solid #1d6fa5; margin-left: -1px; }
+.pd-mark.point:not(.now) { display: none; }
+.pd-mark.now { outline: 2px solid #1d6fa5; outline-offset: 2px; }
+.pd-mark.point.now { outline: none; }
+.pd-mark.area { background: none; border: 3px dashed #1d6fa5; mix-blend-mode: normal; }
 
-.pd-actions {
-  display:flex;
-  flex-direction:column;
-  gap:8px;
-  justify-content:center;
-}
-
-.pd-btn,
-.pd-select {
-  min-height:44px;
-  padding:0 13px;
-  border:1px solid rgba(45,45,45,.42);
-  border-radius:999px;
-  background:rgba(45,45,45,.08);
-  color:var(--global-text-color);
-  font:inherit;
-  font-weight:800;
-}
-
-.pd-btn { cursor:pointer; }
-.pd-btn:hover:not(:disabled) { background:rgba(45,45,45,.14); }
-
-.pd-btn.primary {
-  border-color:transparent;
-  background: var(--tool-primary);
-  color: #fff;
-}
-
-.pd-btn.primary:hover:not(:disabled) {
-  background: var(--tool-primary-hover);
-}
-
-.pdf-diff-app button:focus-visible,
-.pdf-diff-app select:focus-visible,
-.pdf-diff-app input:focus-visible,
-.pdf-diff-app tr:focus-visible {
-  outline:3px solid var(--global-link-color);
-  outline-offset:2px;
-}
-
-.pd-btn:disabled { opacity:.55; cursor:not-allowed; }
-
-/* a disabled primary button keeps readable text in both themes */
-.pdf-diff-app .pd-btn.primary:disabled {
-  border:1px dashed color-mix(in srgb, var(--global-text-color) 45%, transparent);
-  background:transparent;
-  color:var(--global-text-color);
-  opacity:.8;
-}
-
-html[data-theme="dark"] .pd-btn,
-html[data-theme="dark"] .pd-select {
-  border-color:rgba(255,255,255,.22);
-  background:rgba(255,255,255,.06);
-}
-
-html[data-theme="dark"] .pd-btn.primary {
-  border-color:transparent;
-  background: var(--tool-primary);
-  color: #fff;
-}
-
-.pd-opts {
-  display:flex;
-  flex-wrap:wrap;
-  gap:14px;
-  margin:14px 0;
-  padding:12px;
-  border:1px solid var(--global-border-color);
-  border-radius:12px;
-  background:rgba(127,127,127,.025);
-}
-
-.pdf-diff-app .pd-opts label {
-  display:inline-flex;
-  align-items:center;
-  gap:8px;
-  min-height:44px;
-  margin:0;
-  color:var(--global-text-color);
-}
-
-.pd-opts input[type="checkbox"] {
-  width:20px;
-  height:20px;
-  margin:0;
-  accent-color:var(--global-link-color);
-}
-
-.pd-status {
-  padding:12px;
-  margin:14px 0;
-  color:var(--global-text-color);
-  opacity:.85;
-}
-
-.pd-status.ok { color:#067647; opacity:1; }
-.pd-status.err { color:#b42318; opacity:1; }
-html[data-theme="dark"] .pd-status.ok { color:#83d7ae; }
-html[data-theme="dark"] .pd-status.err { color:#ff9f9f; }
-
-.pd-summary {
-  display:grid;
-  grid-template-columns:repeat(5,1fr);
-  gap:10px;
-  margin:14px 0;
-}
-
-.pd-card { padding:14px; }
-.pd-number { color:var(--global-text-color); font-size:25px; font-weight:800; }
-.pd-label { margin-top:4px; color:var(--global-text-color); opacity:.78; font-size:13px; }
-
-.pd-tabs {
-  display:flex;
-  gap:8px;
-  flex-wrap:wrap;
-  margin:14px 0;
-}
-
-.pd-tabs .pd-btn.active {
-  border-color:var(--global-link-color);
-  box-shadow:inset 0 -3px 0 var(--global-link-color);
-}
-
-.pd-panel { overflow:hidden; }
-
-.pd-panel-title,
+/* ---- stays at the bottom of the screen ---- */
 .pd-bar {
-  padding:11px 13px;
-  border-bottom:1px solid rgba(127,127,127,.3);
+  position: sticky; bottom: 0; z-index: 5;
+  display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 8px 14px;
+  margin: 16px calc(-1 * var(--pd-pad)) calc(-1 * var(--pd-pad));
+  padding: 10px var(--pd-pad) calc(10px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--app-line, #858d93); border-radius: 0 0 17px 17px;
+  background: var(--global-bg-color);
+}
+.pd-group { display: flex; align-items: center; gap: 8px; }
+.pdf-diff-app .pd-count { min-width: 104px; margin: 0; font-size: .92rem; font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; }
+.pdf-diff-app .pd-zoom { min-width: 48px; margin: 0; font-size: .88rem; text-align: center; font-variant-numeric: tabular-nums; }
+
+/* ---- help ---- */
+.pd-dialog {
+  width: min(560px, calc(100vw - 24px)); max-height: min(80vh, 720px);
+  padding: 0;
+  border: 1px solid var(--global-border-color); border-radius: 16px;
+  background: var(--global-bg-color); color: var(--global-text-color);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, .25);
+}
+.pd-dialog::backdrop { background: rgba(0, 0, 0, .45); }
+.pd-dialog-head {
+  position: sticky; top: 0;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--global-border-color);
+  background: var(--global-bg-color);
+}
+.pd-dialog .pd-dialog-head h2 { margin: 0; font-size: 1.1rem; }
+.pdf-diff-app .pd-dialog-close { width: 44px; height: 44px; border: 0; border-radius: 50%; background: transparent; color: inherit; font-size: 1.5rem; cursor: pointer; }
+.pd-dialog-body { padding: 14px 18px 18px; line-height: 1.55; }
+.pd-dialog-body p { margin: 0 0 .6em; }
+.pd-dialog-body h3 { margin: 1em 0 .35em; font-size: .95rem; }
+.pd-dialog-body ul { margin: .2em 0 .6em; padding-left: 1.2em; }
+@media (prefers-reduced-motion: no-preference) {
+  .pd-dialog[open] { animation: pd-pop .16s ease-out; }
+  @keyframes pd-pop { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 }
 
-.pd-panel-title { color:var(--global-text-color); font-weight:700; }
-
-.pd-bar {
-  display:flex;
-  gap:8px;
-  flex-wrap:wrap;
-  align-items:center;
+@media (max-width: 360px) {
+  .pd-card .pd-bar { gap: 8px 6px; }
+  .pdf-diff-app .pd-group .pd-count { min-width: 50px; }
+  .pdf-diff-app .pd-bar .pd-btn { padding: 0 8px; font-size: .82rem; }
 }
 
-.pd-diff-grid,
-.pd-visual-grid {
-  display:grid;
-  grid-template-columns:1fr 1fr;
-}
-
-.pd-side {
-  min-width:0;
-  border-right:1px solid var(--global-border-color);
-}
-
-.pd-side:last-child { border-right:0; }
-
-.pd-side-head {
-  padding:10px;
-  background:rgba(127,127,127,.04);
-  color:var(--global-text-color);
-  font-weight:700;
-}
-
-.pd-diff {
-  padding:12px;
-  color:var(--global-text-color);
-  white-space:pre-wrap;
-  overflow-wrap:anywhere;
-  font:13px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;
-}
-
-.pd-add {
-  background:rgba(34,197,94,.18);
-  color:inherit;
-}
-
-.pd-del {
-  background:rgba(239,68,68,.22);
-  color:inherit;
-  text-decoration:line-through;
-}
-
-.pd-table-wrap { overflow:auto; }
-
-.pd-table {
-  width:100%;
-  border-collapse:collapse;
-}
-
-.pd-table th,
-.pd-table td {
-  padding:10px 12px;
-  border-bottom:1px solid var(--global-border-color);
-  color:var(--global-text-color);
-  text-align:left;
-  font-size:13px;
-}
-
-.pd-table tbody tr:hover,
-.pd-table tbody tr:focus-visible {
-  background:rgba(127,127,127,.04);
-  cursor:pointer;
-}
-
-.pd-badge {
-  padding:3px 7px;
-  border-radius:999px;
-  font-size:12px;
-  font-weight:700;
-}
-
-.pd-changed { background:rgba(245,158,11,.18); }
-.pd-same { background:rgba(34,197,94,.18); }
-.pd-missing { background:rgba(239,68,68,.18); }
-
-.pd-canvas-cell {
-  padding:12px;
-  overflow:auto;
-  border-right:1px solid var(--global-border-color);
-  background:rgba(127,127,127,.025);
-}
-
-.pd-canvas-cell:last-child { border-right:0; }
-
-.pd-canvas-cell canvas {
-  display:block;
-  max-width:100%;
-  height:auto;
-  margin:auto;
-  background:#fff;
-}
-
-.pd-hidden { display:none!important; }
-
-@media(max-width:900px) {
-  .pdf-diff-app { width:100%; }
-  .pd-grid,.pd-diff-grid,.pd-visual-grid { grid-template-columns:1fr; }
-  .pd-actions { flex-direction:row; }
-  .pd-summary { grid-template-columns:repeat(2,1fr); }
-  .pd-side,.pd-canvas-cell {
-    border-right:0;
-    border-bottom:1px solid var(--global-border-color);
+/* too narrow for the list and two pages side by side: one of them at a time */
+@media (max-width: 860px) {
+  .pd-tabs {
+    display: flex; gap: 2px;
+    margin-top: 10px; padding: 3px;
+    border: 1px solid var(--app-line, #858d93); border-radius: 999px;
+    background: var(--app-track, #e6e9eb);
   }
-  .pd-actions .pd-btn { flex:1 1 0; }
+  .pdf-diff-app .pd-tabs button {
+    flex: 1 1 0; min-height: 44px;
+    margin: 0; padding: 0 10px;
+    border: 0; border-radius: 999px;
+    background: transparent; color: var(--global-text-color);
+    font: inherit; font-size: .88rem; font-weight: 700; line-height: 1.2;
+    cursor: pointer;
+  }
+  .pdf-diff-app .pd-tabs button[aria-pressed="true"] { background: var(--tool-primary); color: #fff; }
+  .pd-body { display: block; }
+  .pd-body[data-show="list"] .pd-panes, .pd-body[data-show="pages"] .pd-list { display: none; }
+  .pd-list { height: auto; border-bottom: 0; }
 }
-
-@media(max-width:600px) {
-  .pd-select { font-size:16px; }
-  .pd-bar .pd-btn { flex:1 1 0; }
-  .pd-bar .pd-select { flex:1 1 100%; }
-  .pd-summary { grid-template-columns:repeat(2,1fr); }
-}
-
-@media(prefers-reduced-motion:reduce) {
-  .pdf-diff-app *,
-  .pdf-diff-app *::before,
-  .pdf-diff-app *::after { transition-duration:.001ms!important; scroll-behavior:auto!important; }
+@media (max-width: 640px) {
+  .pdf-diff-app { width: 100%; margin: 0 auto 1rem; }
+  .pd-files { grid-template-columns: minmax(0, 1fr); }
+  .pdf-diff-app .pd-drop { min-height: 116px; }
+  .pd-files.both { grid-template-columns: minmax(0, 1fr) auto; }
+  .pd-files.both .pd-swap { grid-column: 2; grid-row: 1 / 3; }
+  .pdf-diff-app .pd-files.both .pd-drop { grid-column: 1; min-height: 58px; }
+  .pd-files:not(.both) .pd-swap { display: none; }
+  .pd-swap svg { transform: rotate(90deg); }
+  .pd-panes { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .pd-body { --pd-high: max(170px, calc(50dvh - 126px)); }
+  .pd-group { gap: 4px; }
+  .pdf-diff-app .pd-count { min-width: 70px; }
+  .pdf-diff-app .pd-zoom { display: none; }
+  .pd-body[data-show="list"] ~ .pd-bar .pd-zooms { display: none; }
+  .pd-body[data-show="pages"] ~ .pd-bar .pd-copy { display: none; }
 }
 </style>
 <link rel="stylesheet" href="/assets/css/apps.css">
 
-<div class="pdf-diff-app">
+<div class="pdf-diff-app" id="pd-app">
   <header class="pd-header">
-    <h1 class="pd-title" data-i18n="title">PDF Diff</h1>
+    <h1 data-i18n="heading">PDF Diff</h1>
     <div class="pd-head-btns">
       <button class="pd-help" id="pd-help" type="button" aria-haspopup="dialog" aria-controls="pd-help-dialog"
               data-i18n-attr="aria-label:howTo" aria-label="How to use">?</button>
     </div>
   </header>
 
-  <div class="pd-grid">
-    <label class="pd-drop" id="pd-drop-a">
-      <strong data-i18n="dropA">PDF A — Original</strong>
-      <input id="pd-a" class="pd-file-input" type="file" accept=".pdf,application/pdf" aria-describedby="pd-an">
-      <span class="pd-pick" aria-hidden="true" data-i18n="choose">Choose PDF</span>
-      <span class="pd-drop-help" aria-hidden="true" data-i18n="orDrop">or drop it here</span>
-      <small id="pd-an">No file selected</small>
-    </label>
-
-    <label class="pd-drop" id="pd-drop-b">
-      <strong data-i18n="dropB">PDF B — Revised</strong>
-      <input id="pd-b" class="pd-file-input" type="file" accept=".pdf,application/pdf" aria-describedby="pd-bn">
-      <span class="pd-pick" aria-hidden="true" data-i18n="choose">Choose PDF</span>
-      <span class="pd-drop-help" aria-hidden="true" data-i18n="orDrop">or drop it here</span>
-      <small id="pd-bn">No file selected</small>
-    </label>
-
-    <div class="pd-actions">
-      <button id="pd-go" class="pd-btn primary" type="button" disabled aria-describedby="pd-status" data-i18n="compare">Compare PDFs</button>
-      <button id="pd-reset" class="pd-btn" type="button" data-i18n="reset">Reset</button>
-    </div>
-  </div>
-
-  <div class="pd-opts">
-    <label><input id="pd-ic" type="checkbox"> <span data-i18n="ignoreCase">Ignore case</span></label>
-    <label><input id="pd-iw" type="checkbox" checked> <span data-i18n="normWs">Normalize whitespace</span></label>
-    <label><input id="pd-ip" type="checkbox"> <span data-i18n="ignorePn">Ignore page numbers</span></label>
-    <label>
-      <span data-i18n="diffMode">Diff mode</span>
-      <select id="pd-mode" class="pd-select">
-        <option value="words" data-i18n="words">Words</option>
-        <option value="lines" data-i18n="lines">Lines</option>
-        <option value="chars" data-i18n="chars">Characters</option>
-      </select>
-    </label>
-  </div>
-
-  <div id="pd-status" class="pd-status" role="status" aria-live="polite">Select two PDF files.</div>
-
-  <div id="pd-summary" class="pd-summary pd-hidden">
-    <div class="pd-card"><div class="pd-number" id="pd-pa">0</div><div class="pd-label" data-i18n="lbl_pa">Pages in PDF A</div></div>
-    <div class="pd-card"><div class="pd-number" id="pd-pb">0</div><div class="pd-label" data-i18n="lbl_pb">Pages in PDF B</div></div>
-    <div class="pd-card"><div class="pd-number" id="pd-pc">0</div><div class="pd-label" data-i18n="lbl_pc">Changed pages</div></div>
-    <div class="pd-card"><div class="pd-number" id="pd-aa">0</div><div class="pd-label" data-i18n="lbl_aa">Added tokens</div></div>
-    <div class="pd-card"><div class="pd-number" id="pd-rr">0</div><div class="pd-label" data-i18n="lbl_rr">Removed tokens</div></div>
-  </div>
-
-  <div id="pd-results" class="pd-hidden">
-    <div class="pd-tabs" role="group" data-i18n-attr="aria-label:resultView" aria-label="Result view">
-      <button id="pd-tt" class="pd-btn active" type="button" aria-pressed="true" data-i18n="tabText">Text Diff</button>
-      <button id="pd-ts" class="pd-btn" type="button" aria-pressed="false" data-i18n="tabSummary">Page Summary</button>
-      <button id="pd-tv" class="pd-btn" type="button" aria-pressed="false" data-i18n="tabVisual">Visual Compare</button>
-    </div>
-
-    <section id="pd-text" class="pd-panel">
-      <div class="pd-panel-title"><span data-i18n="textDiffTitle">Text Difference — Page</span> <span id="pd-pl">1</span></div>
-
-      <div class="pd-bar">
-        <button id="pd-prev" class="pd-btn" type="button" data-i18n="prev">← Previous</button>
-        <button id="pd-next" class="pd-btn" type="button" data-i18n="next">Next →</button>
-        <select id="pd-pages" class="pd-select" data-i18n-attr="aria-label:page" aria-label="Page"></select>
+  <section class="pd-card" data-i18n-attr="aria-label:heading" aria-label="PDF Diff">
+    <div class="pd-files" id="pd-files">
+      <label class="pd-drop" id="pd-drop-a">
+        <input id="pd-a" type="file" multiple accept="application/pdf,.pdf">
+        <span class="pd-drop-label" data-i18n="oldLabel">Old version</span>
+        <span class="pd-drop-help" data-i18n="dropHelp">Drop the PDF here or click to browse</span>
+        <span class="pd-name" id="pd-an"></span>
+      </label>
+      <div class="pd-swap">
+        <button class="pd-round" id="pd-swap" type="button" data-i18n-attr="title:swap;aria-label:swap" title="Swap old and new" aria-label="Swap old and new"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/></svg></button>
       </div>
+      <label class="pd-drop" id="pd-drop-b">
+        <input id="pd-b" type="file" multiple accept="application/pdf,.pdf">
+        <span class="pd-drop-label" data-i18n="newLabel">New version</span>
+        <span class="pd-drop-help" data-i18n="dropHelp">Drop the PDF here or click to browse</span>
+        <span class="pd-name" id="pd-bn"></span>
+      </label>
+    </div>
+    <p class="pd-status" id="pd-status" role="status"></p>
 
-      <div class="pd-diff-grid">
-        <div class="pd-side">
-          <div class="pd-side-head">PDF A</div>
-          <div id="pd-da" class="pd-diff"></div>
-        </div>
-
-        <div class="pd-side">
-          <div class="pd-side-head">PDF B</div>
-          <div id="pd-db" class="pd-diff"></div>
+    <div id="pd-results" hidden>
+      <div class="pd-top">
+        <p class="pd-sum" id="pd-sum"></p>
+        <p class="pd-check" id="pd-check" role="status"></p>
+        <label class="pd-case"><input type="checkbox" id="pd-ic"><span data-i18n="ignoreCase">Ignore upper and lower case</span></label>
+      </div>
+      <div class="pd-tabs" id="pd-tabs" role="group" data-i18n-attr="aria-label:tabsAria" aria-label="What to show">
+        <button type="button" data-show="list" aria-pressed="true" data-i18n="tabList">List of changes</button>
+        <button type="button" data-show="pages" aria-pressed="false" data-i18n="tabPages">On the page</button>
+      </div>
+      <div class="pd-body" id="pd-body" data-show="list">
+        <div class="pd-list" id="pd-list" role="group" data-i18n-attr="aria-label:tabList" aria-label="List of changes"></div>
+        <div class="pd-panes" id="pd-panes">
+          <div class="pd-pane" id="pd-pane-a">
+            <div class="pd-pane-head">
+              <p class="pd-pane-title"><b data-i18n="oldLabel">Old version</b><span data-page></span></p>
+              <button class="pd-round" type="button" data-turn="-1" data-i18n-attr="aria-label:prevPage; title:prevPage" aria-label="Previous page" title="Previous page"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
+              <button class="pd-round" type="button" data-turn="1" data-i18n-attr="aria-label:nextPage; title:nextPage" aria-label="Next page" title="Next page"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+            </div>
+            <div class="pd-view" tabindex="0" role="group" data-i18n-attr="aria-label:oldLabel" aria-label="Old version"></div>
+          </div>
+          <div class="pd-pane" id="pd-pane-b">
+            <div class="pd-pane-head">
+              <p class="pd-pane-title"><b data-i18n="newLabel">New version</b><span data-page></span></p>
+              <button class="pd-round" type="button" data-turn="-1" data-i18n-attr="aria-label:prevPage; title:prevPage" aria-label="Previous page" title="Previous page"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
+              <button class="pd-round" type="button" data-turn="1" data-i18n-attr="aria-label:nextPage; title:nextPage" aria-label="Next page" title="Next page"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+            </div>
+            <div class="pd-view" tabindex="0" role="group" data-i18n-attr="aria-label:newLabel" aria-label="New version"></div>
+          </div>
         </div>
       </div>
-    </section>
-
-    <section id="pd-summary-panel" class="pd-panel pd-hidden">
-      <div class="pd-panel-title" data-i18n="tabSummary">Page Summary</div>
-
-      <div class="pd-table-wrap">
-        <table class="pd-table">
-          <thead>
-            <tr>
-              <th data-i18n="page">Page</th>
-              <th data-i18n="thStatus">Status</th>
-              <th data-i18n="thAdded">Added</th>
-              <th data-i18n="thRemoved">Removed</th>
-              <th data-i18n="thSim">Similarity</th>
-            </tr>
-          </thead>
-          <tbody id="pd-tbody"></tbody>
-        </table>
-      </div>
-    </section>
-
-    <section id="pd-visual" class="pd-panel pd-hidden">
-      <div class="pd-panel-title" data-i18n="visualTitle">Visual Page Comparison</div>
-
       <div class="pd-bar">
-        <button id="pd-vprev" class="pd-btn" type="button" data-i18n="prev">← Previous</button>
-        <button id="pd-vnext" class="pd-btn" type="button" data-i18n="next">Next →</button>
-        <select id="pd-vpages" class="pd-select" data-i18n-attr="aria-label:page" aria-label="Page"></select>
-
-        <label>
-          <span data-i18n="scale">Scale</span>
-          <select id="pd-scale" class="pd-select">
-            <option value="1">100%</option>
-            <option value="1.25" selected>125%</option>
-            <option value="1.5">150%</option>
-            <option value="2">200%</option>
-          </select>
-        </label>
+        <div class="pd-group">
+          <button class="pd-round" id="pd-prev" type="button" data-i18n-attr="aria-label:prev; title:prev" aria-label="Previous change" title="Previous change"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button>
+          <p class="pd-count" id="pd-count" role="status"></p>
+          <button class="pd-round" id="pd-next" type="button" data-i18n-attr="aria-label:next; title:next" aria-label="Next change" title="Next change"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+        </div>
+        <button class="pd-btn pd-copy" id="pd-copy" type="button" data-i18n="copy">Copy the list</button>
+        <div class="pd-group pd-zooms">
+          <button class="pd-round" id="pd-out" type="button" data-i18n-attr="aria-label:zoomOut; title:zoomOut" aria-label="Smaller" title="Smaller">−</button>
+          <p class="pd-zoom" id="pd-zoom" aria-live="polite"></p>
+          <button class="pd-round" id="pd-in" type="button" data-i18n-attr="aria-label:zoomIn; title:zoomIn" aria-label="Larger" title="Larger">+</button>
+        </div>
       </div>
-
-      <div class="pd-visual-grid">
-        <div class="pd-canvas-cell"><canvas id="pd-ca" role="img" data-i18n-attr="aria-label:renderA" aria-label="PDF A page render"></canvas></div>
-        <div class="pd-canvas-cell"><canvas id="pd-cb" role="img" data-i18n-attr="aria-label:renderB" aria-label="PDF B page render"></canvas></div>
-      </div>
-    </section>
-  </div>
+    </div>
+  </section>
 
   <dialog class="pd-dialog" id="pd-help-dialog" aria-labelledby="pd-help-title">
     <div class="pd-dialog-head">
@@ -535,832 +317,872 @@ html[data-theme="dark"] .pd-status.err { color:#ff9f9f; }
       <button class="pd-dialog-close" type="button" data-close data-i18n-attr="aria-label:close" aria-label="Close">×</button>
     </div>
     <div class="pd-dialog-body" data-i18n-html="help">
-      <p>Compare two PDF files page by page. Added and removed text is highlighted,
-        and pages can also be viewed side by side.</p>
-      <p>Pages are matched by their content, so a page inserted into or removed from PDF B is shown
-        as an added or removed page and the pages after it are still compared with their counterparts.</p>
-
-      <h3>How to use</h3>
-      <ol>
-        <li>Choose or drop the original file as <strong>PDF A</strong> and the revised file as <strong>PDF B</strong>.</li>
-        <li>Set the options (ignore case, normalize whitespace, ignore page numbers) and the diff mode.</li>
-        <li>Press <strong>Compare PDFs</strong>.</li>
-        <li>Switch between <strong>Text Diff</strong>, <strong>Page Summary</strong> and <strong>Visual Compare</strong>
-          and step through the pages.</li>
-      </ol>
-
+      <p>Choose the old and the new version of a PDF. The list then shows every change with the words around it: <ins>added</ins> and <del>deleted</del>.</p>
+      <ul>
+        <li>You can also drop both files at once; the one saved earlier is taken as the old version. The round button between them swaps the two.</li>
+        <li>Press a change in the list, or use the arrows at the bottom, to see its place on the old and the new page. A thin blue line shows where words were put in or taken out.</li>
+        <li><b>Copy the list</b> puts all changes on the clipboard as text.</li>
+      </ul>
+      <h3>What is compared</h3>
+      <p>The words of the whole document, so a new page or a line that moved to the next page is not a change by itself. Line breaks, hyphens at line ends, fonts and colours are not compared. Page numbers are left out, and a header or footer that changed on every page is listed once.</p>
+      <p>On pages where the text is the same, the pictures and drawings are compared too. A scanned PDF has no text, so its pages are compared only as pictures.</p>
       <h3>Privacy</h3>
-      <p>Text extraction and comparison run locally in your browser.</p>
+      <p>The files are read in your browser and are not uploaded.</p>
     </div>
   </dialog>
 </div>
 
 <script src="/assets/js/tool-i18n.js?v=2"></script>
-
-<script type="module">
-/* pdf.js and jsdiff are loaded on the first Compare, so the page works while the CDN is slow */
-let pdfjsLib = null;
-let pdfjsPromise = null;
-function loadPdfjs() {
-  if (!pdfjsPromise) {
-    pdfjsPromise = import("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/6.1.200/pdf.min.mjs")
-      .then(lib => {
-        lib.GlobalWorkerOptions.workerSrc =
-          "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/6.1.200/pdf.worker.min.mjs";
-        pdfjsLib = lib;
-        return lib;
-      });
-    pdfjsPromise.catch(() => { pdfjsPromise = null; });
-  }
-  return pdfjsPromise;
-}
-
-const scriptPromises = {};
-function loadScript(src, integrity) {
-  if (!scriptPromises[src]) {
-    scriptPromises[src] = new Promise((resolve, reject) => {
-      const script = document.createElement("script");
-      script.src = src;
-      script.integrity = integrity;
-      script.crossOrigin = "anonymous";
-      script.onload = resolve;
-      script.onerror = () => { script.remove(); reject(new Error("could not load " + src)); };
-      document.head.appendChild(script);
-    });
-    scriptPromises[src].catch(() => { delete scriptPromises[src]; });
-  }
-  return scriptPromises[src];
-}
-function loadDiff() {
-  if (window.Diff) return Promise.resolve(window.Diff);
-  return loadScript(
-    "https://cdn.jsdelivr.net/npm/diff@5.2.0/dist/diff.min.js",
-    "sha384-lJJVaUgxmk/PVfQnAsGN1QuJZrE+n6bg2EMu33yVZOJ2av/3UzTHbmnPCI7ENJYa"
-  ).then(() => {
-    if (!window.Diff) throw new Error("Diff missing");
-    return window.Diff;
-  });
-}
-
-/* Characters mode on long pages can freeze the tab; such pages are compared by words instead */
-const CHAR_DIFF_LIMIT = 20000;
-let charFallbackPages = 0;
-
+<script>
+(() => {
+"use strict";
 const byId = id => document.getElementById(id);
-
-const pdHelpDialog = document.getElementById("pd-help-dialog");
-document.getElementById("pd-help").addEventListener("click", () => pdHelpDialog.showModal());
-pdHelpDialog.addEventListener("click", e => { if (e.target === pdHelpDialog || e.target.closest("[data-close]")) pdHelpDialog.close(); });
-
 
 const I18N = {
   en: ToolI18n.harvest({
-    noFile: "No file selected", selectTwo: "Select two PDF files.", bothSel: "Both files selected. Press Compare PDFs.",
-    nowB: "Now select PDF B (revised).", nowA: "Now select PDF A (original).", dropPdf: "Only PDF files can be dropped here.",
-    extracting: "Extracting {label}: page {n} / {total}", pageN: "Page {n}", missing: "Missing page", changed: "Changed", same: "Same",
-    rowAria: "Page {n}: {status}. Open text diff", done: "Done. {n} changed page(s) detected.", noText: "(No text)",
-    notAvail: "Page not available", rendering: "Rendering page {n}...", visualReady: "Visual comparison ready for page {n}.",
-    loadingA: "Loading PDF A...", loadingB: "Loading PDF B...", error: "Error: {msg}",
-    pageAdded: "Page added in B", pageRemoved: "Page removed in B",
-    noTextBoth: "No text was found in either PDF (scanned or image-only pages), so there is no text to compare. Use the Visual Compare tab instead.",
-    noTextBadge: "No text",
-    errPassword: "{label} is password-protected and cannot be opened. Remove the password and try again.",
-    errInvalid: "{label} is not a valid PDF, or the file is damaged.",
-    libFail: "The comparison libraries could not be loaded. Check your connection and try again.",
-    doneFallback: "Done. {n} changed page(s) detected. {m} long page(s) were compared by words instead of characters so the page stays responsive."
+    reading: "Reading {name}: page {n} of {total}…", comparing: "Comparing…",
+    checking: "Comparing the pictures: page {n} of {total}…",
+    changes: "{n} changes", changes1: "1 change", at: "{i} of {n}",
+    added: "{n} words added", added1: "1 word added", removed: "{n} words deleted", removed1: "1 word deleted",
+    sameText: "The text of the two PDFs is the same.", sameAll: "The two PDFs have the same text and the same pictures.",
+    sameLook: "The pages of the two PDFs look the same.",
+    noText: "At least one of the PDFs is a scan without text, so the pages are compared as pictures.",
+    noTextPages: "At least one of the PDFs is a scan without text, and the numbers of pages differ, so they cannot be compared.",
+    onPage: "Page {n}", onPages: "Page {a} → {b}", everyPage: "On every page", pageOf: "Page {n} of {total}",
+    picture: "A picture or drawing looks different.", moreWords: "… (+{n} words)", showMore: "Show {n} more",
+    copied: "Copied ✓", noClip: "Could not copy",
+    notPdf: "Only PDF files can be compared.",
+    password: "{name} is protected with a password. Remove the password first.",
+    damaged: "{name} could not be read. The file may be damaged or not a real PDF.",
+    libFail: "The PDF library could not be loaded. Check your connection and choose the files again."
   }),
   tr: {
-    title: "PDF Karşılaştırma", howTo: "Nasıl kullanılır", close: "Kapat",
-    dropA: "PDF A — Özgün", dropB: "PDF B — Düzeltilmiş", choose: "PDF seçin", orDrop: "ya da buraya bırakın",
-    compare: "PDF'leri karşılaştır", reset: "Sıfırla",
-    ignoreCase: "Büyük/küçük harfi yok say", normWs: "Boşlukları eşitle", ignorePn: "Sayfa numaralarını yok say",
-    diffMode: "Karşılaştırma birimi", words: "Sözcük", lines: "Satır", chars: "Karakter",
-    lbl_pa: "PDF A'daki sayfa", lbl_pb: "PDF B'deki sayfa", lbl_pc: "Değişen sayfa", lbl_aa: "Eklenen parça", lbl_rr: "Silinen parça",
-    resultView: "Sonuç görünümü", tabText: "Metin farkı", tabSummary: "Sayfa özeti", tabVisual: "Görsel karşılaştırma",
-    textDiffTitle: "Metin farkı — Sayfa", prev: "← Önceki", next: "Sonraki →", page: "Sayfa",
-    thStatus: "Durum", thAdded: "Eklenen", thRemoved: "Silinen", thSim: "Benzerlik",
-    visualTitle: "Sayfaların görsel karşılaştırması", scale: "Ölçek",
-    renderA: "PDF A sayfa görüntüsü", renderB: "PDF B sayfa görüntüsü",
-    noFile: "Dosya seçilmedi", selectTwo: "İki PDF dosyası seçin.", bothSel: "İki dosya da seçildi. PDF'leri karşılaştır'a basın.",
-    nowB: "Şimdi PDF B'yi (düzeltilmiş) seçin.", nowA: "Şimdi PDF A'yı (özgün) seçin.", dropPdf: "Buraya yalnızca PDF dosyası bırakılabilir.",
-    extracting: "{label} metni çıkarılıyor: sayfa {n} / {total}", pageN: "Sayfa {n}", missing: "Sayfa yok", changed: "Değişti", same: "Aynı",
-    rowAria: "Sayfa {n}: {status}. Metin farkını aç", done: "Bitti. {n} sayfada değişiklik bulundu.", noText: "(Metin yok)",
-    notAvail: "Sayfa yok", rendering: "{n}. sayfa çiziliyor...", visualReady: "{n}. sayfanın görsel karşılaştırması hazır.",
-    loadingA: "PDF A yükleniyor...", loadingB: "PDF B yükleniyor...", error: "Hata: {msg}",
-    pageAdded: "B'de eklenen sayfa", pageRemoved: "B'de silinen sayfa",
-    noTextBoth: "İki PDF'de de metin bulunamadı (taranmış ya da yalnızca görselden oluşan sayfalar); bu yüzden metin karşılaştırılamıyor. Görsel karşılaştırma sekmesini kullanın.",
-    noTextBadge: "Metin yok",
-    errPassword: "{label} parola korumalı, açılamıyor. Parolayı kaldırıp yeniden deneyin.",
-    errInvalid: "{label} geçerli bir PDF değil ya da dosya bozuk.",
-    libFail: "Karşılaştırma kitaplıkları yüklenemedi. Bağlantınızı denetleyip yeniden deneyin.",
-    doneFallback: "Bitti. {n} sayfada değişiklik bulundu. Sayfanın donmaması için {m} uzun sayfa karakter yerine sözcük düzeyinde karşılaştırıldı.",
+    heading: "PDF Karşılaştırma", howTo: "Nasıl kullanılır", close: "Kapat",
+    oldLabel: "Eski sürüm", newLabel: "Yeni sürüm", dropHelp: "PDF'yi buraya bırakın ya da seçmek için tıklayın",
+    swap: "Eski ile yeniyi değiştir", ignoreCase: "Büyük ve küçük harf farkını sayma",
+    tabsAria: "Gösterilecek bölüm", tabList: "Değişiklik listesi", tabPages: "Sayfada",
+    prevPage: "Önceki sayfa", nextPage: "Sonraki sayfa", prev: "Önceki değişiklik", next: "Sonraki değişiklik",
+    copy: "Listeyi kopyala", zoomOut: "Küçült", zoomIn: "Büyüt",
+    reading: "{name} okunuyor: sayfa {n} / {total}…", comparing: "Karşılaştırılıyor…",
+    checking: "Resimler karşılaştırılıyor: sayfa {n} / {total}…",
+    changes: "{n} değişiklik", changes1: "1 değişiklik", at: "{i} / {n}",
+    added: "{n} kelime eklendi", added1: "1 kelime eklendi", removed: "{n} kelime silindi", removed1: "1 kelime silindi",
+    sameText: "İki PDF'nin metni aynı.", sameAll: "İki PDF'nin metni de resimleri de aynı.",
+    sameLook: "İki PDF'nin sayfaları aynı görünüyor.",
+    noText: "PDF'lerden en az biri metin içermeyen bir tarama, bu yüzden sayfalar resim olarak karşılaştırılıyor.",
+    noTextPages: "PDF'lerden en az biri metin içermeyen bir tarama ve sayfa sayıları farklı, bu yüzden karşılaştırılamıyor.",
+    onPage: "Sayfa {n}", onPages: "Sayfa {a} → {b}", everyPage: "Her sayfada", pageOf: "Sayfa {n} / {total}",
+    picture: "Bir resim ya da çizim farklı görünüyor.", moreWords: "… (+{n} kelime)", showMore: "{n} değişiklik daha göster",
+    copied: "Kopyalandı ✓", noClip: "Kopyalanamadı",
+    notPdf: "Yalnızca PDF dosyaları karşılaştırılabilir.",
+    password: "{name} parola korumalı. Önce parolayı kaldırın.",
+    damaged: "{name} okunamadı. Dosya bozuk olabilir ya da gerçek bir PDF olmayabilir.",
+    libFail: "PDF kitaplığı yüklenemedi. Bağlantınızı denetleyip dosyaları yeniden seçin.",
     help: `
-      <p>İki PDF dosyasını sayfa sayfa karşılaştırır. Eklenen ve silinen metin vurgulanır,
-        sayfalar yan yana da görüntülenebilir.</p>
-      <p>Sayfalar içeriklerine göre eşleştirilir; PDF B'ye eklenen ya da ondan çıkarılan bir sayfa
-        eklenmiş ya da silinmiş sayfa olarak gösterilir, sonraki sayfalar yine karşılıklarıyla karşılaştırılır.</p>
-
-      <h3>Nasıl kullanılır</h3>
-      <ol>
-        <li>Özgün dosyayı <strong>PDF A</strong>, düzeltilmiş dosyayı <strong>PDF B</strong> olarak seçin ya da bırakın.</li>
-        <li>Seçenekleri (büyük/küçük harfi yok say, boşlukları eşitle, sayfa numaralarını yok say) ve karşılaştırma birimini ayarlayın.</li>
-        <li><strong>PDF'leri karşılaştır</strong>'a basın.</li>
-        <li><strong>Metin farkı</strong>, <strong>Sayfa özeti</strong> ve <strong>Görsel karşılaştırma</strong> arasında geçin
-          ve sayfalar arasında gezinin.</li>
-      </ol>
-
+      <p>Bir PDF'nin eski ve yeni sürümünü seçin. Listede her değişiklik, çevresindeki kelimelerle birlikte görünür: <ins>eklenen</ins> ve <del>silinen</del>.</p>
+      <ul>
+        <li>İki dosyayı birlikte de bırakabilirsiniz; daha önce kaydedilmiş olan eski sürüm sayılır. Aradaki yuvarlak düğme ikisinin yerini değiştirir.</li>
+        <li>Bir değişikliğin eski ve yeni sayfadaki yerini görmek için listede üzerine basın ya da alttaki okları kullanın. İnce mavi çizgi, kelimenin girdiği ya da çıktığı yeri gösterir.</li>
+        <li><b>Listeyi kopyala</b> bütün değişiklikleri metin olarak panoya alır.</li>
+      </ul>
+      <h3>Ne karşılaştırılır</h3>
+      <p>Belgenin tamamındaki kelimeler. Bu yüzden araya giren bir sayfa ya da sonraki sayfaya kayan bir satır tek başına değişiklik sayılmaz. Satır sonları, satır sonundaki kelime bölmeleri, yazı tipleri ve renkler karşılaştırılmaz. Sayfa numaraları hesaba katılmaz; her sayfada değişen bir üst ya da alt bilgi listede bir kez yer alır.</p>
+      <p>Metni aynı olan sayfalarda resimler ve çizimler de karşılaştırılır. Taranmış bir PDF'de metin yoktur; sayfaları yalnızca resim olarak karşılaştırılır.</p>
       <h3>Gizlilik</h3>
-      <p>Metin çıkarma ve karşılaştırma tarayıcınızda yapılır; dosyalarınız hiçbir yere yüklenmez.</p>
+      <p>Dosyalar tarayıcınızda okunur, hiçbir yere yüklenmez.</p>
     `
   }
 };
-let i18n = null;
-const T = (k, v) => i18n ? i18n.t(k, v) : I18N.en[k].replace(/\{(\w+)\}/g, (m, x) => v && v[x] != null ? v[x] : m);
-let lastStatus = ["selectTwo", null, ""];
+const i18n = ToolI18n.setup(I18N);
+const T = i18n.t;
+const plural = (key, n) => T(n === 1 ? key + "1" : key, { n: n.toLocaleString(i18n.lang === "tr" ? "tr-TR" : "en-GB") });
 
-let fileA = null;
-let fileB = null;
-let pdfA = null;
-let pdfB = null;
-let textA = [];
-let textB = [];
-let results = [];
-let currentPage = 1;
-let visualPage = 1;
-/* Render tasks of the visual comparison in progress; a newer request cancels them, and its
-   token makes the older request drop its result. Pages are drawn on a spare canvas first and
-   copied to the visible one only when the request is still the current one. */
-let visualToken = 0;
-let renderTasks = [];
-/* true while Compare runs: the files, Reset and the options are locked until it ends */
-let comparing = false;
-/* true when neither document has any extractable text (scanned PDFs): no figures are shown */
-let noTextAtAll = false;
+const helpDialog = byId("pd-help-dialog");
+byId("pd-help").addEventListener("click", () => helpDialog.showModal());
+helpDialog.addEventListener("click", e => { if (e.target === helpDialog || e.target.closest("[data-close]")) helpDialog.close(); });
 
-function setComparing(on) {
-  comparing = on;
-  byId("pd-reset").disabled = on;
-  byId("pd-a").disabled = on;
-  byId("pd-b").disabled = on;
+function setStatus(text, error) {
+  byId("pd-status").className = error ? "pd-status err" : "pd-status";
+  byId("pd-status").textContent = text;
 }
 
-/* pdf.js errors as a translated status line; label is "PDF A" / "PDF B" */
-function showPdfError(error, label) {
-  const name = error && error.name;
-  if (name === "PasswordException") setStatus("errPassword", { label }, "err");
-  else if (name === "InvalidPDFException") setStatus("errInvalid", { label }, "err");
-  else setStatus("error", { msg: (error && error.message) || error }, "err");
-}
-
-function setStatus(key, vars, className = "") {
-  lastStatus = [key, vars, className];
-  const element = byId("pd-status");
-  element.textContent = T(key, vars);
-  element.className = "pd-status" + (className ? " " + className : "");
-}
-
-function updateCompareButton() {
-  byId("pd-go").disabled = !(fileA && fileB);
-}
-
-function closePdfs() {
-  visualToken++;
-  cancelRenders();
-  if (pdfA) pdfA.loadingTask.destroy().catch(() => {});
-  if (pdfB) pdfB.loadingTask.destroy().catch(() => {});
-  pdfA = null;
-  pdfB = null;
-}
-
-function resetApp() {
-  if (comparing) return;
-  noTextAtAll = false;
-  fileA = null;
-  fileB = null;
-  closePdfs();
-  textA = [];
-  textB = [];
-  results = [];
-  currentPage = 1;
-  visualPage = 1;
-
-  byId("pd-a").value = "";
-  byId("pd-b").value = "";
-  byId("pd-an").textContent = T("noFile");
-  byId("pd-bn").textContent = T("noFile");
-  byId("pd-drop-a").classList.remove("has-file");
-  byId("pd-drop-b").classList.remove("has-file");
-
-  byId("pd-ic").checked = false;
-  byId("pd-iw").checked = true;
-  byId("pd-ip").checked = false;
-  byId("pd-mode").value = "words";
-  byId("pd-scale").value = "1.25";
-
-  byId("pd-summary").classList.add("pd-hidden");
-  byId("pd-results").classList.add("pd-hidden");
-
-  byId("pd-da").innerHTML = "";
-  byId("pd-db").innerHTML = "";
-  byId("pd-tbody").innerHTML = "";
-  byId("pd-pages").innerHTML = "";
-  byId("pd-vpages").innerHTML = "";
-
-  const canvasA = byId("pd-ca");
-  const canvasB = byId("pd-cb");
-  canvasA.width = canvasA.height = 0;
-  canvasB.width = canvasB.height = 0;
-
-  updateCompareButton();
-  setStatus("selectTwo");
-}
-
-function fileLabel(file) {
-  if (!file) return T("noFile");
-  const size = file.size < 1024 * 1024
-    ? (file.size / 1024).toFixed(1) + " KB"
-    : (file.size / (1024 * 1024)).toFixed(1) + " MB";
-  return file.name + " · " + size;
-}
-
-/* results belong to the files they were made from: a new pick removes them */
-function clearResults() {
-  if (!results.length && !textA.length && !textB.length) return;
-  closePdfs();
-  textA = [];
-  textB = [];
-  results = [];
-  noTextAtAll = false;
-  currentPage = 1;
-  visualPage = 1;
-  byId("pd-summary").classList.add("pd-hidden");
-  byId("pd-results").classList.add("pd-hidden");
-  byId("pd-da").innerHTML = "";
-  byId("pd-db").innerHTML = "";
-  byId("pd-tbody").innerHTML = "";
-  byId("pd-pages").innerHTML = "";
-  byId("pd-vpages").innerHTML = "";
-  const canvasA = byId("pd-ca");
-  const canvasB = byId("pd-cb");
-  canvasA.width = canvasA.height = 0;
-  canvasB.width = canvasB.height = 0;
-}
-
-function afterPick() {
-  clearResults();
-  updateCompareButton();
-  if (fileA && fileB) {
-    setStatus("bothSel");
-  } else if (fileA || fileB) {
-    setStatus(fileA ? "nowB" : "nowA");
-  } else {
-    setStatus("selectTwo");
-  }
-}
-
-byId("pd-a").addEventListener("change", event => {
-  if (comparing) return;
-  fileA = event.target.files[0] || null;
-  byId("pd-an").textContent = fileLabel(fileA);
-  byId("pd-drop-a").classList.toggle("has-file", !!fileA);
-  afterPick();
-});
-
-byId("pd-b").addEventListener("change", event => {
-  if (comparing) return;
-  fileB = event.target.files[0] || null;
-  byId("pd-bn").textContent = fileLabel(fileB);
-  byId("pd-drop-b").classList.toggle("has-file", !!fileB);
-  afterPick();
-});
-
-[["pd-drop-a", "pd-a"], ["pd-drop-b", "pd-b"]].forEach(([zoneId, inputId]) => {
-  const zone = byId(zoneId);
-  const input = byId(inputId);
-
-  ["dragenter", "dragover"].forEach(type => {
-    zone.addEventListener(type, event => {
-      event.preventDefault();
-      zone.classList.add("drag");
+/* jsdiff, loaded with the first file */
+let diffPromise = null;
+function loadDiff() {
+  if (!diffPromise) {
+    diffPromise = new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = "https://cdn.jsdelivr.net/npm/diff@5.2.0/dist/diff.min.js";
+      script.integrity = "sha384-lJJVaUgxmk/PVfQnAsGN1QuJZrE+n6bg2EMu33yVZOJ2av/3UzTHbmnPCI7ENJYa";
+      script.crossOrigin = "anonymous";
+      script.onload = resolve;
+      script.onerror = () => { script.remove(); diffPromise = null; reject(new Error("could not load jsdiff")); };
+      document.head.appendChild(script);
     });
-  });
-
-  zone.addEventListener("dragleave", event => {
-    if (!zone.contains(event.relatedTarget)) zone.classList.remove("drag");
-  });
-
-  zone.addEventListener("drop", event => {
-    event.preventDefault();
-    zone.classList.remove("drag");
-    if (comparing) return;
-    const file = event.dataTransfer.files[0];
-    if (!file) return;
-    if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) {
-      setStatus("dropPdf", null, "err");
-      return;
-    }
-    const transfer = new DataTransfer();
-    transfer.items.add(file);
-    input.files = transfer.files;
-    input.dispatchEvent(new Event("change"));
-  });
-});
-
-/* a file dropped beside the boxes must not make the browser open it and leave the page */
-["dragover", "drop"].forEach(type => {
-  window.addEventListener(type, event => {
-    if (event.dataTransfer && Array.from(event.dataTransfer.types || []).includes("Files")) event.preventDefault();
-  });
-});
-
-byId("pd-reset").addEventListener("click", resetApp);
-
-async function loadPdf(file) {
-  return await pdfjsLib.getDocument({
-    data: new Uint8Array(await file.arrayBuffer())
-  }).promise;
+  }
+  return diffPromise;
 }
 
-async function extractText(pdf, label) {
-  const output = [];
+/* ================= reading a PDF ================= */
 
-  for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
-    setStatus("extracting", { label, n: pageNumber, total: pdf.numPages });
+/* One page: its pieces of text as pdf.js gives them, grouped into lines by height. */
+async function readPage(doc, n) {
+  const page = await doc.getPage(n);
+  const content = await page.getTextContent();
+  const [, bottom, , top] = page.view;
+  const items = content.items.filter(item => item.str !== undefined)
+    .map(item => ({ str: item.str, eol: item.hasEOL, at: item.transform, width: item.width, rtl: item.dir === "rtl", font: content.styles[item.fontName]?.fontFamily || "sans-serif" }));
+  const lines = [];
+  for (const item of items) {
+    if (!item.str.trim()) continue;
+    let line = lines.find(l => Math.abs(l.y - item.at[5]) < 2);
+    if (!line) lines.push(line = { y: item.at[5], items: [] });
+    line.items.push(item);
+  }
+  lines.sort((a, b) => b.y - a.y);
+  for (const line of lines) {
+    line.text = line.items.sort((a, b) => a.at[4] - b.at[4]).map(item => item.str.trim()).join(" ").replace(/\s+/g, " ");
+  }
+  /* headers and footers live in the first and last lines, near the edge of the page */
+  const edge = (top - bottom) * 0.12;
+  const rim = lines.filter((line, i) => (i < 3 && line.y > top - edge) || (i >= lines.length - 3 && line.y < bottom + edge));
+  return { n, view: page.getViewport({ scale: 1 }), items, rim };
+}
 
-    const page = await pdf.getPage(pageNumber);
-    const content = await page.getTextContent();
+/* Headers and footers: a line in the same place on every page (the first may be without it, and
+   left and right pages may differ) whose numbers stay the same or follow the page number. */
+function runningLines(pages) {
+  const shapes = new Map();
+  if (pages.length < 3) return shapes;
+  for (const page of pages) {
+    for (const line of page.rim) {
+      const key = line.text.replace(/\d+/g, "#");
+      if (!shapes.has(key)) shapes.set(key, []);
+      shapes.get(key).push({ page: page.n, line, numbers: (line.text.match(/\d+/g) || []).map(Number) });
+    }
+  }
+  for (const [key, found] of shapes) {
+    const on = new Set(found.map(f => f.page));
+    const last = pages.length;
+    const missing = step => { let count = 0; for (let p = 2; p <= last; p += 1) if ((step === 1 || p % 2 === found[found.length - 1].page % 2) && !on.has(p)) count++; return count; };
+    const regular = on.size === found.length && on.size >= 3 && (missing(1) === 0 || missing(2) === 0);
+    const steady = found[0].numbers.every((number, i) =>
+      found.every(f => f.numbers[i] === number) || found.every(f => f.numbers[i] - f.page === number - found[0].page));
+    if (!regular || !steady) shapes.delete(key);
+  }
+  return shapes;
+}
 
-    let previousY = null;
-    let text = "";
+/* Takes the running lines out of the text. One that is a normal line in the other file stays. */
+function removeRunning(a, b) {
+  const running = [runningLines(a.pages), runningLines(b.pages)];
+  [a, b].forEach((side, k) => {
+    const other = k ? a : b;
+    const normal = new Set(other.pages.flatMap(page => page.rim.map(line => line.text.replace(/\d+/g, "#"))));
+    for (const key of running[k].keys()) if (normal.has(key) && !running[1 - k].has(key)) running[k].delete(key);
+  });
+  [a, b].forEach((side, k) => {
+    side.running = [];
+    for (const [key, found] of running[k]) {
+      for (const { line } of found) for (const item of line.items) item.running = true;
+      /* page numbers alone are no news; a text that only this file has is */
+      if (!running[1 - k].has(key) && /\p{L}/u.test(key)) side.running.push(found[0]);
+    }
+  });
+}
 
-    for (const item of content.items) {
-      const y = Math.round(item.transform[5]);
+/* Words are compared by a simple form: compatibility letters (the fi ligature) taken apart and
+   the hyphen of a divided word left out. Signs count one by one, and so do letters of scripts
+   that are written without spaces. */
+const WORD = "[\\p{L}\\p{M}\\p{N}]+";
+const PIECES = new RegExp(
+  "[\\p{Script=Han}\\p{Script=Hiragana}\\p{Script=Katakana}\\p{Script=Thai}]" +
+  "|" + WORD + "(?:(?:['’.,:]|[-\\u2010\\u00AD]\\n?)" + WORD + ")*" +
+  "|([^\\s\\p{L}\\p{N}])\\1*", "gu");
+const HYPHEN = /(\p{L})[-\u2010\u00AD]\n?(?=\p{L})/gu;
 
-      if (previousY !== null && Math.abs(y - previousY) > 3) {
-        text += "\n";
-      } else if (text && !text.endsWith("\n")) {
-        text += " ";
-      }
-
+/* Joins the text of each page and cuts it into words that know their place in it. */
+function makeWords(side) {
+  side.words = [];
+  for (const page of side.pages) {
+    let text = "", previous = null;
+    for (const item of page.items) {
+      if (item.running) continue;
+      if (previous && !/\s$/.test(text) && Math.abs(previous.at[5] - item.at[5]) > 2 && Math.abs(previous.at[4] - item.at[4]) > 0.1) text += "\n";
+      item.start = text.length;
       text += item.str;
-      previousY = y;
+      item.end = text.length;
+      if (item.eol) text += "\n";
+      if (item.str.trim()) previous = item;
     }
-
-    output.push(text);
-  }
-
-  return output;
-}
-
-function normalizeText(text) {
-  if (byId("pd-iw").checked) {
-    text = text
-      .replace(/\u00a0/g, " ")
-      .replace(/[ \t]+/g, " ")
-      .replace(/\s*\n\s*/g, "\n")
-      .replace(/\n{3,}/g, "\n\n")
-      .trim();
-  }
-
-  if (byId("pd-ic").checked) {
-    text = text.toLowerCase();
-  }
-
-  if (byId("pd-ip").checked) {
-    text = text
-      .replace(/^\s*\d+\s*$/gm, "")
-      .replace(/^\s*(?:page|sayfa)\s+\d+\s*$/gim, "")
-      .replace(/^\s*\d+\s*\/\s*\d+\s*$/gm, "");
-  }
-
-  return text;
-}
-
-function escapeHtml(text) {
-  return text.replace(/[&<>"']/g, char => ({
-    "&":"&amp;",
-    "<":"&lt;",
-    ">":"&gt;",
-    "\"":"&quot;",
-    "'":"&#39;"
-  })[char]);
-}
-
-function diffParts(a, b) {
-  const mode = byId("pd-mode").value;
-
-  if (mode === "chars" && a.length + b.length > CHAR_DIFF_LIMIT) {
-    charFallbackPages++;
-    return Diff.diffWordsWithSpace(a, b);
-  }
-
-  return mode === "lines"
-    ? Diff.diffLines(a, b)
-    : mode === "chars"
-      ? Diff.diffChars(a, b)
-      : Diff.diffWordsWithSpace(a, b);
-}
-
-function compareOne(a, b) {
-  const parts = diffParts(
-    normalizeText(a || ""),
-    normalizeText(b || "")
-  );
-
-  let htmlA = "";
-  let htmlB = "";
-  let added = 0;
-  let removed = 0;
-  let same = 0;
-
-  for (const part of parts) {
-    const value = escapeHtml(part.value);
-    const count = part.count || 0;
-
-    if (part.added) {
-      htmlB += `<span class="pd-add">${value}</span>`;
-      added += count;
-    } else if (part.removed) {
-      htmlA += `<span class="pd-del">${value}</span>`;
-      removed += count;
-    } else {
-      htmlA += value;
-      htmlB += value;
-      same += count;
+    page.text = text;
+    page.firstWord = side.words.length;
+    for (const match of text.matchAll(PIECES)) {
+      const isWord = /[\p{L}\p{N}]/u.test(match[0]);
+      const key = isWord ? match[0].normalize("NFKC").replace(HYPHEN, "$1").replace(/’/g, "'") : match[0].slice(0, 3);
+      side.words.push({ page, start: match.index, end: match.index + match[0].length, key, isWord });
     }
+    page.endWord = side.words.length;
   }
-
-  const total = added + removed + same;
-  const similarity = total ? 100 * same / total : 100;
-
-  return {
-    htmlA,
-    htmlB,
-    added,
-    removed,
-    similarity,
-    changed: added > 0 || removed > 0
-  };
 }
 
-/* Word pairs of one normalized page, counted once per page: { text, size, counts }.
-   Pairs of neighbouring words tell pages apart better than single words, which pages share a lot of. */
-function pageShingles(text) {
-  const words = text.split(/\s+/).filter(Boolean);
-  const list = [];
-  if (words.length < 2) list.push(...words);
-  else for (let i = 1; i < words.length; i++) list.push(words[i - 1] + " " + words[i]);
-  const counts = new Map();
-  for (const w of list) counts.set(w, (counts.get(w) || 0) + 1);
-  return { text, size: list.length, counts };
-}
+/* ================= finding the changes ================= */
 
-/* Dice similarity (0..1) of two pages from pageShingles */
-function pageSimilarity(a, b) {
-  if (a.text === b.text) return 1;
-  if (!a.size || !b.size) return 0;
-  const [small, large] = a.counts.size <= b.counts.size ? [a.counts, b.counts] : [b.counts, a.counts];
-  let common = 0;
-  for (const [w, n] of small) {
-    const m = large.get(w);
-    if (m) common += Math.min(n, m);
-  }
-  return 2 * common / (a.size + b.size);
-}
+const plainCase = key => key.toLocaleLowerCase("tr").replace(/ı/g, "i");
 
-/* Aligns the pages of A and B by content (jsdiff diffArrays with a similarity comparator), so an
-   inserted or deleted page does not shift every later page. Returns rows { a, b } with 0-based page
-   indexes; a or b is null for a page that exists on one side only. Unmatched pages between two
-   matches are paired in order (a changed page), the rest are added or removed pages. */
-function alignPages(pagesA, pagesB) {
-  const ids = (pages, side) => pages.map((text, index) => ({ side, index, sig: pageShingles(text) }));
-  const parts = Diff.diffArrays(ids(pagesA, "a"), ids(pagesB, "b"), {
-    comparator: (x, y) => pageSimilarity(x.sig, y.sig) >= 0.5
-  });
-  const rows = [];
-  let removed = [];
-  let added = [];
-  let ia = 0;
-  let ib = 0;
+/* Pairs of equal words, as an array: the word of A at i is the word result[i] of B, or -1.
+   Runs of words that occur once in both texts are the fixed points; only the short stretches
+   between them go through the exact comparison, so long documents stay fast. */
+function matchWords(a, b) {
+  const ids = new Map();
+  const number = keys => Int32Array.from(keys, key => { if (!ids.has(key)) ids.set(key, ids.size); return ids.get(key); });
+  const A = number(a), B = number(b);
+  const pair = new Int32Array(A.length).fill(-1);
 
-  const flush = () => {
-    const paired = Math.min(removed.length, added.length);
-    for (let i = 0; i < paired; i++) rows.push({ a: removed[i], b: added[i] });
-    for (let i = paired; i < removed.length; i++) rows.push({ a: removed[i], b: null });
-    for (let i = paired; i < added.length; i++) rows.push({ a: null, b: added[i] });
-    removed = [];
-    added = [];
-  };
-
-  for (const part of parts) {
-    const n = part.count != null ? part.count : part.value.length;
-    if (part.removed) {
-      for (let i = 0; i < n; i++) removed.push(ia++);
-    } else if (part.added) {
-      for (let i = 0; i < n; i++) added.push(ib++);
-    } else {
-      flush();
-      for (let i = 0; i < n; i++) rows.push({ a: ia++, b: ib++ });
-    }
-  }
-  flush();
-  return rows;
-}
-
-function rowLabel(row) {
-  const a = row.a == null ? null : row.a + 1;
-  const b = row.b == null ? null : row.b + 1;
-  return a === b ? String(a) : `A ${a == null ? "–" : a} ↔ B ${b == null ? "–" : b}`;
-}
-
-function buildResults() {
-  charFallbackPages = 0;
-  const rows = alignPages(textA.map(normalizeText), textB.map(normalizeText));
-  results = rows.map(row => Object.assign(
-    { a: row.a, b: row.b },
-    compareOne(row.a == null ? "" : textA[row.a], row.b == null ? "" : textB[row.b])
-  ));
-
-  noTextAtAll = textA.concat(textB).every(text => !text.trim());
-
-  byId("pd-pa").textContent = textA.length;
-  byId("pd-pb").textContent = textB.length;
-  byId("pd-pc").textContent = noTextAtAll ? "–" : results.filter(item => item.changed).length;
-  byId("pd-aa").textContent = noTextAtAll ? "–" : results.reduce((sum,item) => sum + item.added, 0);
-  byId("pd-rr").textContent = noTextAtAll ? "–" : results.reduce((sum,item) => sum + item.removed, 0);
-
-  byId("pd-summary").classList.remove("pd-hidden");
-  byId("pd-results").classList.remove("pd-hidden");
-
-  renderResultLabels();
-  showText(1);
-
-  if (noTextAtAll) {
-    setStatus("noTextBoth", null, "err");
-    return;
-  }
-
-  const changedCount = results.filter(item => item.changed).length;
-  if (charFallbackPages) setStatus("doneFallback", { n: changedCount, m: charFallbackPages }, "ok");
-  else setStatus("done", { n: changedCount }, "ok");
-}
-
-function renderResultLabels() {
-  const pageCount = results.length;
-  byId("pd-pages").innerHTML = "";
-  byId("pd-vpages").innerHTML = "";
-
-  for (let pageNumber = 1; pageNumber <= pageCount; pageNumber++) {
-    const label = T("pageN", { n: rowLabel(results[pageNumber - 1]) });
-    byId("pd-pages").add(new Option(label, pageNumber));
-    byId("pd-vpages").add(new Option(label, pageNumber));
-  }
-  byId("pd-pages").value = currentPage;
-  byId("pd-vpages").value = visualPage;
-
-  const tbody = byId("pd-tbody");
-  tbody.innerHTML = "";
-
-  results.forEach((result,index) => {
-    const missing = result.a == null || result.b == null;
-    const blank = noTextAtAll && !missing;
-    const statusText = T(result.a == null ? "pageAdded" : result.b == null ? "pageRemoved" : blank ? "noTextBadge" : result.changed ? "changed" : "same");
-    const badgeClass = missing || blank ? "pd-missing" : result.changed ? "pd-changed" : "pd-same";
-
-    const row = document.createElement("tr");
-    row.tabIndex = 0;
-    row.setAttribute("aria-label", T("rowAria", { n: rowLabel(result), status: statusText }));
-
-    row.innerHTML = `
-      <td>${rowLabel(result)}</td>
-      <td><span class="pd-badge ${badgeClass}">${statusText}</span></td>
-      <td>${noTextAtAll ? "–" : result.added}</td>
-      <td>${noTextAtAll ? "–" : result.removed}</td>
-      <td>${noTextAtAll ? "–" : i18n && i18n.lang === "tr" ? "%" + result.similarity.toFixed(1).replace(".", ",") : result.similarity.toFixed(1) + "%"}</td>`;
-
-    row.addEventListener("click", () => {
-      showPanel("text");
-      showText(index + 1);
-    });
-
-    row.addEventListener("keydown", event => {
-      if (event.key === "Enter" || event.key === " ") {
-        event.preventDefault();
-        showPanel("text");
-        showText(index + 1);
-        byId("pd-tt").focus();
+  function between(a0, a1, b0, b1, run) {
+    while (a0 < a1 && b0 < b1 && A[a0] === B[b0]) pair[a0++] = b0++;
+    while (a0 < a1 && b0 < b1 && A[a1 - 1] === B[b1 - 1]) pair[--a1] = --b1;
+    if (a0 === a1 || b0 === b1) return;
+    if ((a1 - a0) + (b1 - b0) > 400 && run) {
+      const points = fixedPoints(a0, a1, b0, b1, run);
+      const shorter = run === 6 ? 3 : run === 3 ? 1 : 0;
+      let pa = a0, pb = b0;
+      for (const [i, j] of points) {
+        if (i < pa || j < pb) continue;
+        between(pa, i, pb, j, points.length > 1 ? run : shorter);
+        pa = i; pb = j;
+        while (pa < a1 && pb < b1 && A[pa] === B[pb]) pair[pa++] = pb++;
       }
-    });
-
-    tbody.appendChild(row);
-  });
-}
-
-function showText(pageNumber) {
-  if (!results.length) {
-    return;
-  }
-
-  currentPage = Math.max(1, Math.min(results.length, pageNumber));
-
-  const result = results[currentPage - 1];
-
-  byId("pd-da").innerHTML = result.htmlA || escapeHtml(T("noText"));
-  byId("pd-db").innerHTML = result.htmlB || escapeHtml(T("noText"));
-  byId("pd-pl").textContent = rowLabel(result);
-  byId("pd-pages").value = currentPage;
-  byId("pd-prev").disabled = currentPage === 1;
-  byId("pd-next").disabled = currentPage === results.length;
-}
-
-byId("pd-prev").addEventListener("click", () => showText(currentPage - 1));
-byId("pd-next").addEventListener("click", () => showText(currentPage + 1));
-byId("pd-pages").addEventListener("change", event => showText(Number(event.target.value)));
-
-function showPanel(panel) {
-  byId("pd-text").classList.toggle("pd-hidden", panel !== "text");
-  byId("pd-summary-panel").classList.toggle("pd-hidden", panel !== "summary");
-  byId("pd-visual").classList.toggle("pd-hidden", panel !== "visual");
-
-  byId("pd-tt").classList.toggle("active", panel === "text");
-  byId("pd-ts").classList.toggle("active", panel === "summary");
-  byId("pd-tv").classList.toggle("active", panel === "visual");
-
-  byId("pd-tt").setAttribute("aria-pressed", String(panel === "text"));
-  byId("pd-ts").setAttribute("aria-pressed", String(panel === "summary"));
-  byId("pd-tv").setAttribute("aria-pressed", String(panel === "visual"));
-}
-
-byId("pd-tt").addEventListener("click", () => showPanel("text"));
-byId("pd-ts").addEventListener("click", () => showPanel("summary"));
-byId("pd-tv").addEventListener("click", () => {
-  showPanel("visual");
-  renderVisual(visualPage);
-});
-
-function cancelRenders() {
-  renderTasks.forEach(task => task.cancel());
-  renderTasks = [];
-}
-
-async function renderOne(pdf, pageNumber, canvas, scale) {
-  const context = canvas.getContext("2d");
-
-  if (!pdf || pageNumber == null || pageNumber > pdf.numPages) {
-    canvas.width = 600;
-    canvas.height = 180;
-
-    const _isDark = document.documentElement.dataset.theme === "dark" ||
-      (!document.documentElement.dataset.theme && window.matchMedia("(prefers-color-scheme: dark)").matches);
-    context.fillStyle = _isDark ? "#1e1e1e" : "#ffffff";
-    context.fillRect(0,0,600,180);
-    context.fillStyle = _isDark ? "#e0e0e0" : "#111111";
-    context.font = "24px Arial";
-    context.fillText(T("notAvail"),30,90);
-    return;
-  }
-
-  const page = await pdf.getPage(pageNumber);
-  const viewport = page.getViewport({scale});
-
-  canvas.width = viewport.width;
-  canvas.height = viewport.height;
-
-  const task = page.render({
-    canvasContext: context,
-    viewport
-  });
-  renderTasks.push(task);
-
-  try {
-    await task.promise;
-  } finally {
-    renderTasks = renderTasks.filter(item => item !== task);
-  }
-}
-
-function copyCanvas(from, to) {
-  to.width = from.width;
-  to.height = from.height;
-  to.getContext("2d").drawImage(from, 0, 0);
-}
-
-async function renderVisual(pageNumber) {
-  if (!results.length) {
-    return;
-  }
-
-  visualPage = Math.max(1, Math.min(results.length, pageNumber));
-
-  byId("pd-vpages").value = visualPage;
-  byId("pd-vprev").disabled = visualPage === 1;
-  byId("pd-vnext").disabled = visualPage === results.length;
-
-  const row = results[visualPage - 1];
-  const label = rowLabel(row);
-  const token = ++visualToken;
-  cancelRenders();
-
-  setStatus("rendering", { n: label });
-
-  const scale = Number(byId("pd-scale").value);
-  const spareA = document.createElement("canvas");
-  const spareB = document.createElement("canvas");
-
-  try {
-    await Promise.all([
-      renderOne(pdfA, row.a == null ? null : row.a + 1, spareA, scale),
-      renderOne(pdfB, row.b == null ? null : row.b + 1, spareB, scale)
-    ]);
-  } catch (error) {
-    if (token !== visualToken || (error && error.name === "RenderingCancelledException")) return;
-    console.error(error);
-    showPdfError(error, "PDF");
-    return;
-  }
-
-  if (token !== visualToken) return;
-
-  copyCanvas(spareA, byId("pd-ca"));
-  copyCanvas(spareB, byId("pd-cb"));
-  setStatus("visualReady", { n: label }, "ok");
-}
-
-byId("pd-vprev").addEventListener("click", () => renderVisual(visualPage - 1));
-byId("pd-vnext").addEventListener("click", () => renderVisual(visualPage + 1));
-byId("pd-vpages").addEventListener("change", event => renderVisual(Number(event.target.value)));
-byId("pd-scale").addEventListener("change", () => renderVisual(visualPage));
-
-byId("pd-go").addEventListener("click", async () => {
-  if (comparing || !fileA || !fileB) return;
-  const pickedA = fileA;
-  const pickedB = fileB;
-  let label = "PDF A";
-  setComparing(true);
-  try {
-    byId("pd-go").disabled = true;
-    showPanel("text");
-
-    closePdfs();
-
-    try {
-      await Promise.all([loadPdfjs(), loadDiff()]);
-    } catch (loadError) {
-      console.error(loadError);
-      setStatus("libFail", null, "err");
+      between(pa, a1, pb, b1, shorter);
       return;
     }
-
-    setStatus("loadingA");
-    pdfA = await loadPdf(pickedA);
-
-    label = "PDF B";
-    setStatus("loadingB");
-    pdfB = await loadPdf(pickedB);
-
-    label = "PDF A";
-    const extractedA = await extractText(pdfA, "PDF A");
-    label = "PDF B";
-    const extractedB = await extractText(pdfB, "PDF B");
-    textA = extractedA;
-    textB = extractedB;
-
-    buildResults();
-  } catch (error) {
-    console.error(error);
-    showPdfError(error, label);
-  } finally {
-    setComparing(false);
-    updateCompareButton();
+    const parts = Diff.diffArrays(Array.from(A.subarray(a0, a1)), Array.from(B.subarray(b0, b1)), { maxEditLength: 3000 });
+    let i = a0, j = b0;
+    for (const part of parts || []) {
+      if (part.removed) i += part.count;
+      else if (part.added) j += part.count;
+      else for (let k = 0; k < part.count; k++) pair[i++] = j++;
+    }
   }
+
+  function fixedPoints(a0, a1, b0, b1, run) {
+    const once = (X, from, to) => {
+      const seen = new Map();
+      for (let i = from; i + run <= to; i++) {
+        const key = run === 1 ? X[i] : X.subarray(i, i + run).join(" ");
+        seen.set(key, seen.has(key) ? -1 : i);
+      }
+      return seen;
+    };
+    const inB = once(B, b0, b1);
+    const pairs = [];
+    for (const [key, i] of once(A, a0, a1)) {
+      const j = inB.get(key);
+      if (i >= 0 && j >= 0) pairs.push([i, j]);
+    }
+    pairs.sort((x, y) => x[0] - y[0]);
+    /* the longest series that rises in both texts */
+    const tails = [], before = new Int32Array(pairs.length);
+    pairs.forEach(([, j], k) => {
+      let low = 0, high = tails.length;
+      while (low < high) { const mid = (low + high) >> 1; if (pairs[tails[mid]][1] < j) low = mid + 1; else high = mid; }
+      before[k] = low ? tails[low - 1] : -1;
+      tails[low] = k;
+    });
+    const out = [];
+    for (let k = tails.length ? tails[tails.length - 1] : -1; k >= 0; k = before[k]) out.push(pairs[k]);
+    return out.reverse();
+  }
+
+  between(0, A.length, 0, B.length, 6);
+  return pair;
+}
+
+const NEAR = 3;   /* edits with at most this many equal words between them are one change */
+
+/* A change: { a: [from, to], b: [from, to], parts: [{ type, from, to }] }, counted in words;
+   equal parts are given in the words of B. */
+function findChanges(a, b, pair) {
+  const edits = [];
+  let i = 0, j = 0;
+  while (i < a.length || j < b.length) {
+    if (i < a.length && pair[i] === j) { i++; j++; continue; }
+    const a0 = i, b0 = j;
+    while (i < a.length && pair[i] < 0) i++;
+    j = i < a.length ? pair[i] : b.length;
+    edits.push({ a0, a1: i, b0, b1: j });
+  }
+  const changes = [];
+  for (const edit of edits) {
+    const last = changes[changes.length - 1];
+    const parts = [];
+    if (edit.a1 > edit.a0) parts.push({ type: "old", from: edit.a0, to: edit.a1 });
+    if (edit.b1 > edit.b0) parts.push({ type: "new", from: edit.b0, to: edit.b1 });
+    if (last && edit.b0 - last.b[1] <= NEAR) {
+      last.parts.push({ type: "same", from: last.b[1], to: edit.b0 }, ...parts);
+      last.a[1] = edit.a1;
+      last.b[1] = edit.b1;
+    } else changes.push({ a: [edit.a0, edit.a1], b: [edit.b0, edit.b1], parts });
+  }
+  return changes;
+}
+
+/* the text of the words from..to, on one line */
+function textOf(words, from, to) {
+  let out = "";
+  for (let i = from; i < to;) {
+    const { page } = words[i];
+    let k = i;
+    while (k < to && words[k].page === page) k++;
+    out += (out ? " " : "") + page.text.slice(words[i].start, words[k - 1].end);
+    i = k;
+  }
+  return out.replace(HYPHEN, (all, letter) => all.includes("\n") ? letter : all).replace(/\s+/g, " ");
+}
+
+/* ================= places on the page ================= */
+
+const measure = document.createElement("canvas").getContext("2d");
+/* how far along the piece its first n letters reach, 0..1 */
+function along(item, n) {
+  if (n <= 0) return 0;
+  if (n >= item.str.length) return 1;
+  measure.font = "100px " + item.font;
+  return measure.measureText(item.str.slice(0, n)).width / (measure.measureText(item.str).width || 1);
+}
+
+/* the letters from..to of a piece as shares of the page: { left, top, width, height } */
+function boxOf(page, item, from, to) {
+  let f0 = along(item, from), f1 = along(item, to);
+  if (item.rtl) [f0, f1] = [1 - f1, 1 - f0];
+  const [a, b, c, d, e, f] = item.at;
+  const la = Math.hypot(a, b) || 1;
+  const xs = [], ys = [];
+  for (const s of [f0, f1]) for (const h of [-0.22, 0.88]) {
+    const [x, y] = page.view.convertToViewportPoint(e + s * item.width * a / la + h * c, f + s * item.width * b / la + h * d);
+    xs.push(x); ys.push(y);
+  }
+  const left = Math.min(...xs), top = Math.min(...ys);
+  return { left: left / page.view.width, top: top / page.view.height, width: (Math.max(...xs) - left) / page.view.width, height: (Math.max(...ys) - top) / page.view.height };
+}
+
+function boxesOfWords(words, from, to) {
+  const out = [];
+  for (let i = from; i < to;) {
+    const { page } = words[i];
+    let k = i;
+    while (k < to && words[k].page === page) k++;
+    const start = words[i].start, end = words[k - 1].end;
+    for (const item of page.items) {
+      if (item.running || !item.str.trim() || item.end <= start || item.start >= end) continue;
+      out.push({ page: page.n, ...boxOf(page, item, Math.max(0, start - item.start), Math.min(item.str.length, end - item.start)) });
+    }
+    i = k;
+  }
+  return out;
+}
+
+/* where words are missing: a thin line after the word before, or before the first word */
+function boxOfPoint(words, at) {
+  if (!words.length) return null;
+  const word = words[Math.max(0, at - 1)];
+  const [box] = at ? boxesOfWords(words, at - 1, at).slice(-1) : boxesOfWords(words, 0, 1);
+  return box && { ...box, page: word.page.n, left: box.left + (at ? box.width : 0), width: 0, point: true };
+}
+
+/* fills change.marks = { old: [boxes], new: [boxes] } when it is first shown */
+function marksOf(change) {
+  if (change.marks) return change.marks;
+  const marks = { old: [], new: [] };
+  for (const part of change.parts) {
+    if (part.type !== "same") marks[part.type].push(...boxesOfWords(sides[part.type].words, part.from, part.to));
+  }
+  if (!marks.old.length) marks.old = [boxOfPoint(sides.old.words, change.a[0])].filter(Boolean);
+  if (!marks.new.length) marks.new = [boxOfPoint(sides.new.words, change.b[0])].filter(Boolean);
+  return change.marks = marks;
+}
+
+/* ================= the state ================= */
+
+const makeSide = (letter, kind) => ({
+  kind, file: null, pages: [], words: [], running: [], pdf: null,
+  zone: byId("pd-drop-" + letter), input: byId("pd-" + letter), name: byId("pd-" + letter + "n"),
+  pane: byId("pd-pane-" + letter), view: byId("pd-pane-" + letter).querySelector(".pd-view"), shown: 0, drawn: ""
+});
+const sides = { old: makeSide("a", "old"), new: makeSide("b", "new") };
+const both = [sides.old, sides.new];
+
+let changes = [];
+let pairs = null;        /* result of matchWords */
+let current = null;      /* the change on the screen */
+let listed = 0;          /* how many changes the list holds so far */
+let run = 0;             /* a newer comparison ends the older one */
+let picturesDone = false;
+const LIST_STEP = 200;
+
+function closeResult() {
+  run++;
+  byId("pd-results").hidden = true;
+  byId("pd-check").textContent = "";
+  byId("pd-list").replaceChildren();
+  changes = [];
+  current = null;
+  for (const side of both) {
+    if (side.pdf) { side.pdf.close(); side.pdf.doc.loadingTask.destroy().catch(() => {}); }
+    Object.assign(side, { pdf: null, pages: [], words: [], running: [], shown: 0, drawn: "" });
+    side.view.replaceChildren();
+  }
+}
+
+async function readSide(side, mine) {
+  const name = side.file.name;
+  const lib = await PdfPages.lib();
+  let doc;
+  try {
+    doc = await lib.getDocument({ data: new Uint8Array(await side.file.arrayBuffer()) }).promise;
+    if (mine !== run) { doc.loadingTask.destroy().catch(() => {}); return; }
+    side.pdf = PdfPages.from(doc);
+    for (let n = 1; n <= doc.numPages; n++) {
+      if (n % 5 === 1) setStatus(T("reading", { name, n, total: doc.numPages }));
+      side.pages.push(await readPage(doc, n));
+      if (mine !== run) return;
+    }
+  } catch (error) {
+    throw Object.assign(new Error(String(error)), { shown: T(error?.name === "PasswordException" ? "password" : "damaged", { name }) });
+  }
+}
+
+async function compare() {
+  closeResult();
+  const mine = run;
+  if (!sides.old.file || !sides.new.file) return;
+  setStatus(T("comparing"));
+  try {
+    await Promise.all([PdfPages.lib(), loadDiff()]);
+    for (const side of both) {
+      await readSide(side, mine);
+      if (mine !== run) return;
+    }
+    removeRunning(sides.old, sides.new);
+    both.forEach(makeWords);
+    setStatus("");
+    findAndShow();
+    await comparePictures(mine);
+  } catch (error) {
+    if (mine !== run) return;
+    closeResult();
+    if (!error.shown) console.error(error);
+    setStatus(error.shown || T("libFail"), true);
+  }
+}
+
+function findAndShow() {
+  const a = sides.old.words, b = sides.new.words;
+  const pictures = changes.filter(change => change.picture);
+  const form = byId("pd-ic").checked ? word => plainCase(word.key) : word => word.key;
+  /* a scan against a text would only list the whole text */
+  const scanned = !a.length || !b.length;
+  const pair = scanned ? new Int32Array(a.length).fill(-1) : matchWords(a.map(form), b.map(form));
+  pairs = pair;
+  changes = scanned ? [] : findChanges(a, b, pair);
+  const [before, after] = scanned ? [[], []] : [sides.old.running, sides.new.running];
+  for (let k = 0; k < Math.max(before.length, after.length); k++) changes.unshift(runningChange(before[k], after[k]));
+  changes.push(...pictures);
+  picturesDone = scanned ? !canPairPages() : picturesDone;
+  current = null;
+  showResult();
+}
+const canPairPages = () => sides.old.pages.length === sides.new.pages.length;
+
+function runningChange(before, after) {
+  const boxes = (side, found) => found ? found.line.items.map(item => ({ page: found.page, ...boxOf(side.pages[found.page - 1], item, 0, item.str.length) })) : [];
+  return {
+    every: true, before: before && before.line.text, after: after && after.line.text,
+    marks: { old: boxes(sides.old, before), new: boxes(sides.new, after) }
+  };
+}
+
+/* ---- pictures: only pages with the same words in the same places, or without any words ---- */
+function pagePairs() {
+  const list = [];
+  const a = sides.old, b = sides.new;
+  if (!a.words.length || !b.words.length) return canPairPages() ? a.pages.map((page, i) => [page.n, b.pages[i].n]) : [];
+  const partner = new Map();
+  pairs.forEach((j, i) => { if (j >= 0 && a.words[i].page.firstWord === i) partner.set(a.words[i].page, b.words[j].page); });
+  const sameSpot = (i, j) => {
+    const [p] = boxesOfWords(a.words, i, i + 1), [q] = boxesOfWords(b.words, j, j + 1);
+    return p && q && Math.abs(p.left - q.left) < .003 && Math.abs(p.top - q.top) < .003;
+  };
+  for (const page of a.pages) {
+    if (page.firstWord === page.endWord) {
+      const other = canPairPages() && b.pages[page.n - 1];
+      if (other && other.firstWord === other.endWord) list.push([page.n, other.n]);
+      continue;
+    }
+    const other = partner.get(page);
+    const count = page.endWord - page.firstWord;
+    if (!other || other.endWord - other.firstWord !== count) continue;
+    let same = true;
+    for (let k = 0; k < count && same; k++) same = pairs[page.firstWord + k] === other.firstWord + k;
+    if (same && sameSpot(page.firstWord, other.firstWord) && sameSpot(page.endWord - 1, other.endWord - 1)) list.push([page.n, other.n]);
+  }
+  return list;
+}
+
+const CELL = 8;
+/* the part of two small page pictures that differs, as shares of the page, or null */
+function differentArea(one, two) {
+  if (Math.abs(one.width - two.width) > 1 || Math.abs(one.height - two.height) > 1) return { left: 0, top: 0, width: 1, height: 1 };
+  const w = Math.min(one.width, two.width), h = Math.min(one.height, two.height);
+  const p = one.getContext("2d").getImageData(0, 0, w, h).data, q = two.getContext("2d").getImageData(0, 0, w, h).data;
+  let x0 = w, y0 = h, x1 = 0, y1 = 0;
+  for (let y = 0; y < h; y += CELL) for (let x = 0; x < w; x += CELL) {
+    let count = 0;
+    for (let v = y; v < Math.min(h, y + CELL); v++) for (let u = x; u < Math.min(w, x + CELL); u++) {
+      const k = (v * w + u) * 4;
+      if (Math.abs(p[k] - q[k]) + Math.abs(p[k + 1] - q[k + 1]) + Math.abs(p[k + 2] - q[k + 2]) > 110) count++;
+    }
+    if (count > 5) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x + CELL); y1 = Math.max(y1, y + CELL); }
+  }
+  return x1 ? { left: x0 / w, top: y0 / h, width: Math.min(1, x1 / w) - x0 / w, height: Math.min(1, y1 / h) - y0 / h } : null;
+}
+
+async function comparePictures(mine) {
+  if (picturesDone) return;
+  const pagesToSee = pagePairs();
+  const found = [];
+  const size = { width: 300, dpr: 1 };
+  for (let k = 0; k < pagesToSee.length; k++) {
+    if (k % 4 === 0) byId("pd-check").textContent = T("checking", { n: k + 1, total: pagesToSee.length });
+    const [n, m] = pagesToSee[k];
+    const [one, two] = await Promise.all([sides.old.pdf.draw(n, size), sides.new.pdf.draw(m, size)]);
+    if (mine !== run) return;
+    const area = differentArea(one, two);
+    one.width = two.width = 0;
+    if (area) found.push({ picture: true, marks: { old: [{ page: n, ...area, area: true }], new: [{ page: m, ...area, area: true }] } });
+  }
+  picturesDone = true;
+  byId("pd-check").textContent = "";
+  if (!found.length && changes.length) return;
+  changes.push(...found);
+  showResult();
+}
+
+/* ================= the result on the page ================= */
+
+const ZOOMS = [1, 1.5, 2, 3];
+const READABLE = 480;    /* width of a page, in CSS pixels, at which its text can be read */
+let zoom = 0;            /* chosen by the width of the panes when the first page is drawn */
+
+const firstPage = (change, kind) => marksOf(change)[kind][0]?.page || 0;
+
+/* by place: in the order of the new version's pages; what is on every page comes first */
+function sortChanges() {
+  const order = change => change.every ? 0 : firstPage(change, "new") || firstPage(change, "old");
+  if (changes.some(change => change.picture)) changes.sort((x, y) => order(x) - order(y));
+}
+
+function showResult() {
+  sortChanges();
+  const n = changes.length;
+  byId("pd-results").hidden = false;
+  for (const el of [byId("pd-body"), byId("pd-tabs"), document.querySelector(".pd-bar")]) el.hidden = !n;
+  const hasWords = sides.old.words.length && sides.new.words.length;
+  document.querySelector(".pd-case").hidden = !hasWords || (!n && !byId("pd-ic").checked);
+  const sum = byId("pd-sum");
+  sum.replaceChildren();
+  if (!hasWords) sum.append(T(!canPairPages() ? "noTextPages" : picturesDone && !n ? "sameLook" : "noText"));
+  else if (!n) sum.append(T(picturesDone ? "sameAll" : "sameText"));
+  else {
+    let added = 0, removed = 0;
+    const count = (words, part) => { let c = 0; for (let i = part.from; i < part.to; i++) if (words[i].isWord) c++; return c; };
+    for (const change of changes) for (const part of change.parts || []) {
+      if (part.type === "new") added += count(sides.new.words, part);
+      if (part.type === "old") removed += count(sides.old.words, part);
+    }
+    if (added) sum.append(element("ins", plural("added", added)), " ");
+    if (removed) sum.append(element("del", plural("removed", removed)));
+    if (!added && !removed) sum.append(plural("changes", n));
+  }
+  const list = byId("pd-list"), scrolled = list.scrollTop;
+  list.replaceChildren();
+  listed = 0;
+  if (!current) { show(changes[0] || null); return; }
+  /* pictures were found while the reader is at a change: everything stays where it is */
+  listMore(changes.indexOf(current) + 1);
+  list.scrollTop = scrolled;
+  show(current, true);
+}
+
+function element(tag, text, cls) {
+  const el = document.createElement(tag);
+  if (text) el.textContent = text;
+  if (cls) el.className = cls;
+  return el;
+}
+
+function whereText(change) {
+  if (change.every) return T("everyPage");
+  const a = firstPage(change, "old"), b = firstPage(change, "new");
+  return a && b && a !== b ? T("onPages", { a, b }) : T("onPage", { n: b || a });
+}
+
+const CONTEXT = 6, LONG = 40;
+function partText(part) {
+  const { words } = sides[part.type === "old" ? "old" : "new"];
+  const over = part.to - part.from - LONG;
+  return over > 10
+    ? textOf(words, part.from, part.from + LONG) + " " + T("moreWords", { n: over })
+    : textOf(words, part.from, part.to);
+}
+
+/* the words between two places; a sign such as a full stop follows its word without a space */
+function gapBefore(words, i) {
+  return i > 0 && i < words.length && words[i - 1].page === words[i].page && words[i - 1].end === words[i].start ? "" : " ";
+}
+
+function itemNode(change) {
+  const button = element("button", "", "pd-item");
+  button.type = "button";
+  button.append(element("span", whereText(change), "pd-where"));
+  if (change.picture) button.append(T("picture"));
+  else if (change.every) {
+    if (change.before) button.append(element("del", change.before), " ");
+    if (change.after) button.append(element("ins", change.after));
+  } else {
+    const { words } = sides.new;
+    const from = Math.max(0, change.b[0] - CONTEXT), to = Math.min(words.length, change.b[1] + CONTEXT);
+    if (from < change.b[0]) button.append((from ? "… " : "") + textOf(words, from, change.b[0]) + (change.b[1] > change.b[0] ? gapBefore(words, change.b[0]) : " "));
+    for (const part of change.parts) {
+      if (part.type === "same") button.append(gapBefore(words, part.from) + textOf(words, part.from, part.to) + gapBefore(words, part.to));
+      else button.append(element(part.type === "old" ? "del" : "ins", partText(part)));
+    }
+    if (to > change.b[1]) button.append(gapBefore(words, change.b[1]) + textOf(words, change.b[1], to) + (to < words.length ? " …" : ""));
+  }
+  button.addEventListener("click", () => {
+    showTab("pages");
+    toPanes();
+    show(change);
+  });
+  return button;
+}
+
+/* adds the next part of the list, at least up to change number "least" */
+function listMore(least = 0) {
+  const list = byId("pd-list");
+  list.querySelector(".pd-more")?.remove();
+  const end = Math.min(changes.length, Math.max(listed + LIST_STEP, least));
+  const part = document.createDocumentFragment();
+  while (listed < end) part.append(itemNode(changes[listed++]));
+  if (listed < changes.length) {
+    const more = element("button", T("showMore", { n: Math.min(LIST_STEP, changes.length - listed) }), "pd-btn pd-more");
+    more.type = "button";
+    more.addEventListener("click", () => { const at = listed; listMore(); list.children[at].focus(); });
+    part.append(more);
+  }
+  list.append(part);
+}
+
+function show(change, stay) {
+  current = change;
+  if (!change) return;
+  const at = changes.indexOf(change);
+  if (at >= listed) listMore(at + 1);
+  const list = byId("pd-list");
+  list.querySelector("[aria-current]")?.removeAttribute("aria-current");
+  const item = list.children[at];
+  item.setAttribute("aria-current", "true");
+  if (!stay && (item.offsetTop < list.scrollTop || item.offsetTop + item.offsetHeight > list.scrollTop + list.clientHeight)) list.scrollTop = item.offsetTop - list.clientHeight / 3;
+  byId("pd-count").textContent = T("at", { i: at + 1, n: changes.length });
+  for (const side of both) {
+    if (!stay) side.shown = firstPage(change, side.kind) || Math.min(side.shown || 1, side.pages.length);
+    drawPane(side, !stay);
+  }
+}
+
+/* Draws the shown page if it is not there yet, puts the marks on it and brings the current
+   change to the middle of the pane. */
+async function drawPane(side, toChange) {
+  const { view, shown: n } = side;
+  const total = side.pages.length;
+  side.pane.querySelector("[data-page]").textContent = T("pageOf", { n, total });
+  side.pane.querySelector('[data-turn="-1"]').disabled = n <= 1;
+  side.pane.querySelector('[data-turn="1"]').disabled = n >= total;
+  if (!view.clientWidth) return;
+  if (!zoom) {
+    zoom = ZOOMS.find(z => view.clientWidth * z >= READABLE) || 3;
+    zoomLabels();
+  }
+  const width = Math.floor(view.clientWidth * zoom);
+  const wanted = n + "|" + width;
+  if (side.drawn !== wanted) {
+    side.drawn = wanted;
+    const canvas = await side.pdf.draw(n, { width }).catch(() => document.createElement("canvas"));
+    if (!canvas || side.drawn !== wanted) return;
+    const sheet = element("div", "", "pd-sheet");
+    sheet.style.width = width + "px";
+    sheet.append(canvas);
+    view.replaceChildren(sheet);
+  }
+  const sheet = view.firstElementChild;
+  if (!sheet) return;
+  sheet.querySelectorAll(".pd-mark").forEach(mark => mark.remove());
+  let target = null;
+  for (const change of changes) {
+    for (const box of marksOf(change)[side.kind]) {
+      if (box.page !== n) continue;
+      const mark = element("span", "", "pd-mark " + (box.point ? "point" : box.area ? "area" : side.kind) + (change === current ? " now" : ""));
+      mark.style.cssText = `left:${box.left * 100}%;top:${box.top * 100}%;width:${box.width * 100}%;height:${box.height * 100}%`;
+      sheet.append(mark);
+      if (change === current) target ||= mark;
+    }
+  }
+  if (toChange && target) {
+    view.scrollTop = target.offsetTop - (view.clientHeight - Math.min(target.offsetHeight, view.clientHeight)) / 2;
+    view.scrollLeft = target.offsetLeft - Math.max(20, (view.clientWidth - target.offsetWidth) / 2);
+  }
+}
+
+/* the panes fill the screen; the page is scrolled just far enough to see them whole */
+const toPanes = () => byId("pd-body").scrollIntoView({ block: "nearest" });
+
+function step(by) {
+  toPanes();
+  show(changes[(changes.indexOf(current) + by + changes.length) % changes.length]);
+}
+/* on a phone the arrows lead to the pages; the list would not show where the change is */
+for (const [id, by] of [["pd-prev", -1], ["pd-next", 1]]) {
+  byId(id).addEventListener("click", () => {
+    if (byId("pd-tabs").offsetParent && byId("pd-body").dataset.show === "list") { showTab("pages"); toPanes(); show(current); }
+    else step(by);
+  });
+}
+
+function showTab(name) {
+  const body = byId("pd-body");
+  body.dataset.show = name;
+  byId("pd-tabs").querySelectorAll("button").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.show === name)));
+}
+byId("pd-tabs").addEventListener("click", event => {
+  const button = event.target.closest("button");
+  if (!button) return;
+  showTab(button.dataset.show);
+  if (button.dataset.show === "pages") toPanes();
+  show(current);
 });
 
-["pd-ic","pd-iw","pd-ip","pd-mode"].forEach(id => {
-  byId(id).addEventListener("change", () => {
-    if (!comparing && (textA.length || textB.length)) {
-      buildResults();
+for (const side of both) {
+  side.pane.addEventListener("click", event => {
+    const button = event.target.closest("[data-turn]");
+    if (!button) return;
+    side.shown += Number(button.dataset.turn);
+    side.view.scrollTop = 0;
+    drawPane(side, false);
+  });
+}
+
+function setZoom(by) {
+  zoom = ZOOMS[ZOOMS.indexOf(zoom) + by] || zoom;
+  zoomLabels();
+  both.forEach(side => drawPane(side, true));
+}
+function zoomLabels() {
+  byId("pd-zoom").textContent = Math.round(zoom * 100) + "%";
+  byId("pd-out").disabled = zoom === ZOOMS[0];
+  byId("pd-in").disabled = zoom === ZOOMS[ZOOMS.length - 1];
+}
+byId("pd-out").addEventListener("click", () => setZoom(-1));
+byId("pd-in").addEventListener("click", () => setZoom(1));
+
+let resizeTimer = 0;
+window.addEventListener("resize", () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => { if (current) both.forEach(side => drawPane(side, true)); }, 200);
+});
+
+byId("pd-ic").addEventListener("change", findAndShow);
+
+byId("pd-copy").addEventListener("click", () => {
+  const lines = [sides.old.file.name + " → " + sides.new.file.name, plural("changes", changes.length), ""];
+  changes.forEach((change, i) => {
+    lines.push(i + 1 + ". " + whereText(change));
+    if (change.picture) lines.push("   " + T("picture"));
+    else if (change.every) lines.push(...[change.before && "   - " + change.before, change.after && "   + " + change.after].filter(Boolean));
+    else {
+      if (change.a[1] > change.a[0]) lines.push("   - " + textOf(sides.old.words, ...change.a));
+      if (change.b[1] > change.b[0]) lines.push("   + " + textOf(sides.new.words, ...change.b));
     }
+  });
+  const button = byId("pd-copy");
+  ToolI18n.copy(lines.join("\n")).then(ok => {
+    button.textContent = T(ok ? "copied" : "noClip");
+    clearTimeout(button.timer);
+    button.timer = setTimeout(() => { button.textContent = T("copy"); }, 1800);
   });
 });
 
-resetApp();
+/* ================= choosing files ================= */
 
-i18n = ToolI18n.setup(I18N, () => {
-  if (!i18n) return;
-  relabel();
-});
-function relabel() {
-  setStatus(lastStatus[0], lastStatus[1], lastStatus[2]);
-  byId("pd-an").textContent = fileLabel(fileA);
-  byId("pd-bn").textContent = fileLabel(fileB);
-  if (results.length) {
-    renderResultLabels();
-    showText(currentPage);
-    if (!byId("pd-visual").classList.contains("pd-hidden")) {
-      const keep = lastStatus.slice();
-      renderVisual(visualPage).then(() => setStatus(keep[0], keep[1], keep[2]));
-    }
-  }
+const isPdf = file => file.type === "application/pdf" || /\.pdf$/i.test(file.name);
+
+function setFiles(side, files) {
+  files = [...files];
+  if (!files.length) return;
+  if (!files.every(isPdf)) { setStatus(T("notPdf"), true); return; }
+  if (files.length > 1) {
+    files.sort((a, b) => a.lastModified - b.lastModified);
+    sides.old.file = files[0];
+    sides.new.file = files[files.length - 1];
+  } else side.file = files[0];
+  /* fetched while the second file is being chosen; a failure is reported when comparing */
+  PdfPages.lib().catch(() => {});
+  loadDiff().catch(() => {});
+  filesChanged();
 }
-relabel();
+
+function filesChanged() {
+  for (const side of both) {
+    side.zone.classList.toggle("ready", !!side.file);
+    side.name.textContent = side.file ? side.file.name : "";
+  }
+  byId("pd-files").classList.toggle("both", !!(sides.old.file && sides.new.file));
+  byId("pd-ic").checked = false;
+  picturesDone = false;
+  showTab("list");
+  setStatus("");
+  compare();
+}
+
+byId("pd-swap").addEventListener("click", () => {
+  [sides.old.file, sides.new.file] = [sides.new.file, sides.old.file];
+  filesChanged();
+});
+
+for (const side of both) {
+  side.input.addEventListener("change", () => {
+    const files = [...side.input.files];
+    /* emptied so that choosing the same file again fires "change" */
+    side.input.value = "";
+    setFiles(side, files);
+  });
+}
+
+/* A file dropped beside the two boxes goes to the empty one; the browser must never open it and
+   leave the page. */
+function sideAt(target) {
+  const over = both.find(side => side.zone.contains(target));
+  if (over) return over;
+  if (!byId("pd-app").contains(target)) return null;
+  return both.find(side => !side.file) || null;
+}
+const light = side => both.forEach(item => item.zone.classList.toggle("drag", item === side));
+window.addEventListener("dragover", event => { event.preventDefault(); light(sideAt(event.target)); });
+window.addEventListener("dragleave", event => { if (!event.relatedTarget) light(null); });
+window.addEventListener("drop", event => {
+  event.preventDefault();
+  light(null);
+  const side = sideAt(event.target);
+  if (side) setFiles(side, event.dataTransfer.files);
+});
+})();
 </script>

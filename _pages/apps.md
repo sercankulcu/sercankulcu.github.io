@@ -20,18 +20,18 @@ your files are processed on your own device and are never uploaded to a server. 
 <h2 class="apps-group" id="g-pdf-document-tools"><span aria-hidden="true">📄</span> PDF &amp; document tools <span class="collection-year__count">13</span></h2>
 <div class="apps-grid" style="--tint:#c0392b;--tint-bg:#c0392b26;--tint-bg-dark:#c0392b3d;--tint-line:#c0392b4d">
 <a class="app-card" href="/apps/pdf-signer/"><span class="app-head"><span class="app-ico" aria-hidden="true">✍️</span>Fill &amp; Sign PDF</span><span class="app-desc">Type, tick, date and sign right on the page.</span></a>
-<a class="app-card" href="/apps/pdf-merger/"><span class="app-head"><span class="app-ico" aria-hidden="true">📎</span>PDF Merger</span><span class="app-desc">Put several PDFs into one, in the order you choose.</span></a>
+<a class="app-card" href="/apps/pdf-merger/"><span class="app-head"><span class="app-ico" aria-hidden="true">📎</span>PDF Merger</span><span class="app-desc">See the files, put them in order and make one PDF.</span></a>
 <a class="app-card" href="/apps/pdf-splitter/"><span class="app-head"><span class="app-ico" aria-hidden="true">✂️</span>PDF Splitter</span><span class="app-desc">Pick pages, cut into parts or split every page.</span></a>
-<a class="app-card" href="/apps/pdf-compressor/"><span class="app-head"><span class="app-ico" aria-hidden="true">🗜️</span>PDF Compressor</span><span class="app-desc">Make image-heavy PDFs smaller.</span></a>
+<a class="app-card" href="/apps/pdf-compressor/"><span class="app-head"><span class="app-ico" aria-hidden="true">🗜️</span>PDF Compressor</span><span class="app-desc">Make a PDF smaller and compare before you download.</span></a>
 <a class="app-card" href="/apps/pdf-page-organizer/"><span class="app-head"><span class="app-ico" aria-hidden="true">📑</span>PDF Page Organizer</span><span class="app-desc">Drag pages into order; rotate, copy or delete them.</span></a>
 <a class="app-card" href="/apps/pdf-to-a4/"><span class="app-head"><span class="app-ico" aria-hidden="true">📐</span>PDF to A4 Converter</span><span class="app-desc">Fit every page onto A4 without cropping.</span></a>
-<a class="app-card" href="/apps/pdf-to-image/"><span class="app-head"><span class="app-ico" aria-hidden="true">🖼️</span>PDF to Image</span><span class="app-desc">Turn pages into PNG or JPG images.</span></a>
+<a class="app-card" href="/apps/pdf-to-image/"><span class="app-head"><span class="app-ico" aria-hidden="true">🖼️</span>PDF to Image</span><span class="app-desc">Pick pages and save them as PNG or JPG.</span></a>
 <a class="app-card" href="/apps/image-to-a4-pdf/"><span class="app-head"><span class="app-ico" aria-hidden="true">📄</span>Long Screenshot to A4 PDF</span><span class="app-desc">Slice a long screenshot into A4 pages.</span></a>
 <a class="app-card" href="/apps/images-to-pdf/"><span class="app-head"><span class="app-ico" aria-hidden="true">🗂️</span>Images to PDF</span><span class="app-desc">Turn photos and images into one PDF.</span></a>
 <a class="app-card" href="/apps/pdf-diff/"><span class="app-head"><span class="app-ico" aria-hidden="true">🔎</span>PDF Diff</span><span class="app-desc">See what changed between two PDFs.</span></a>
 <a class="app-card" href="/apps/pdf-review-integrity-scanner/"><span class="app-head"><span class="app-ico" aria-hidden="true">🛡️</span>PDF Review Integrity Scanner</span><span class="app-desc">Find hidden prompts aimed at reviewers.</span></a>
 <a class="app-card" href="/apps/document-scanner/"><span class="app-head"><span class="app-ico" aria-hidden="true">📷</span>Document Scanner</span><span class="app-desc">Turn photos of pages into clean scans.</span></a>
-<a class="app-card" href="/apps/signature-maker/"><span class="app-head"><span class="app-ico" aria-hidden="true">✒️</span>Signature Maker</span><span class="app-desc">Draw a signature and save it as a PNG.</span></a>
+<a class="app-card" href="/apps/signature-maker/"><span class="app-head"><span class="app-ico" aria-hidden="true">✒️</span>Signature Maker</span><span class="app-desc">Draw a signature or lift it from a photo.</span></a>
 </div>
 <h2 class="apps-group" id="g-image-tools"><span aria-hidden="true">🖼️</span> Image tools <span class="collection-year__count">4</span></h2>
 <div class="apps-grid" style="--tint:#2f8a6b;--tint-bg:#2f8a6b26;--tint-bg-dark:#2f8a6b3d;--tint-line:#2f8a6b4d">
@@ -46,19 +46,19 @@ your files are processed on your own device and are never uploaded to a server. 
 <a class="app-card" href="/apps/password-generator/"><span class="app-head"><span class="app-ico" aria-hidden="true">🔐</span>Password Generator</span><span class="app-desc">Strong passwords or easy-to-remember phrases.</span></a>
 <a class="app-card" href="/apps/unit-converter/"><span class="app-head"><span class="app-ico" aria-hidden="true">📏</span>Unit Converter</span><span class="app-desc">Length, mass, temperature, data and more.</span></a>
 <a class="app-card" href="/apps/favicon-generator/"><span class="app-head"><span class="app-ico" aria-hidden="true">🌐</span>Favicon Generator</span><span class="app-desc">Make every favicon size from one image.</span></a>
-<a class="app-card" href="/apps/minimal-timer/"><span class="app-head"><span class="app-ico" aria-hidden="true">⏱️</span>Countdown Timer</span><span class="app-desc">A big, simple countdown with a beep.</span></a>
-<a class="app-card" href="/apps/pomodoro-timer/"><span class="app-head"><span class="app-ico" aria-hidden="true">🍅</span>Pomodoro Timer</span><span class="app-desc">Work and break cycles that keep count.</span></a>
+<a class="app-card" href="/apps/minimal-timer/"><span class="app-head"><span class="app-ico" aria-hidden="true">⏱️</span>Countdown Timer</span><span class="app-desc">Ready times or your own, with an alarm that repeats.</span></a>
+<a class="app-card" href="/apps/pomodoro-timer/"><span class="app-head"><span class="app-ico" aria-hidden="true">🍅</span>Pomodoro Timer</span><span class="app-desc">Work sessions and breaks, with lengths you choose.</span></a>
 </div>
 <h2 class="apps-group" id="g-document-metadata-tools"><span aria-hidden="true">🔍</span> Document &amp; metadata tools <span class="collection-year__count">3</span></h2>
 <div class="apps-grid" style="--tint:#7b3fa0;--tint-bg:#7b3fa026;--tint-bg-dark:#7b3fa03d;--tint-line:#7b3fa04d">
 <a class="app-card" href="/apps/word-document-diff/"><span class="app-head"><span class="app-ico" aria-hidden="true">📝</span>Word Compare to PDF</span><span class="app-desc">Compare two Word files and get a marked PDF.</span></a>
-<a class="app-card" href="/apps/pdf-metadata-viewer/"><span class="app-head"><span class="app-ico" aria-hidden="true">🔎</span>Document Metadata Viewer</span><span class="app-desc">See hidden author and date data in files.</span></a>
-<a class="app-card" href="/apps/image-metadata-viewer/"><span class="app-head"><span class="app-ico" aria-hidden="true">🏷️</span>Image Metadata Viewer</span><span class="app-desc">Read a photo&#x27;s EXIF and location data.</span></a>
+<a class="app-card" href="/apps/pdf-metadata-viewer/"><span class="app-head"><span class="app-ico" aria-hidden="true">🔎</span>Document Metadata Viewer</span><span class="app-desc">See the names, dates and programs hidden in a file.</span></a>
+<a class="app-card" href="/apps/image-metadata-viewer/"><span class="app-head"><span class="app-ico" aria-hidden="true">🏷️</span>Image Metadata Viewer</span><span class="app-desc">See a photo&#x27;s date, camera and place, and remove them.</span></a>
 </div>
 <h2 class="apps-group" id="g-tests"><span aria-hidden="true">🧠</span> Tests <span class="collection-year__count">4</span></h2>
 <div class="apps-grid" style="--tint:#e08a00;--tint-bg:#e08a0026;--tint-bg-dark:#e08a003d;--tint-line:#e08a004d">
-<a class="app-card" href="/apps/reaction-time-test/"><span class="app-head"><span class="app-ico" aria-hidden="true">⚡</span>Reaction Time Test</span><span class="app-desc">Click when it turns green; see your time.</span></a>
-<a class="app-card" href="/apps/memory-test/"><span class="app-head"><span class="app-ico" aria-hidden="true">🧠</span>Memory Test</span><span class="app-desc">Three memory games that grow harder.</span></a>
+<a class="app-card" href="/apps/reaction-time-test/"><span class="app-head"><span class="app-ico" aria-hidden="true">⚡</span>Reaction Time Test</span><span class="app-desc">Five attempts, then your average and best time.</span></a>
+<a class="app-card" href="/apps/memory-test/"><span class="app-head"><span class="app-ico" aria-hidden="true">🧠</span>Memory Test</span><span class="app-desc">Remember numbers, lights and squares, one more at each level.</span></a>
 <a class="app-card" href="/apps/cognitive-reasoning-test/"><span class="app-head"><span class="app-ico" aria-hidden="true">🧩</span>Cognitive Reasoning Test</span><span class="app-desc">30 reasoning questions in five areas.</span></a>
 <a class="app-card" href="/apps/personality-test/"><span class="app-head"><span class="app-ico" aria-hidden="true">🌟</span>Personality Word Test</span><span class="app-desc">Pick words and get a five-trait profile.</span></a>
 </div>

@@ -53,7 +53,7 @@ EXTERNAL = {'https://dorukdayim.netlify.app': ('Dorukdayım', 'A separate projec
 MANAGED = ('seo_title', 'og_image', 'web_app')
 
 # kartta tekrar etmesin: giris paragrafi zaten "tarayicida calisir" diyor
-TRIM = re.compile(r'\s*(—\s*)?(directly|locally|entirely|securely)? ?in your browser'
+TRIM = re.compile(r'\s*\b(Runs|Made) in your browser[^.]*\.|,?\s*(—\s*)?(directly|locally|entirely|securely)? ?in your browser'
                   r'(\s*(—|,)\s*no (upload|server)(,? no (upload|server))?)?', re.I)
 
 
@@ -64,7 +64,7 @@ def e(s):
 def short(desc):
     d = TRIM.sub('', desc).strip()
     d = d.replace(' — with ', ', with ').replace('RGB, and HSL', 'RGB and HSL')
-    return d if d.endswith('.') else d + '.'
+    return d if d.endswith(('.', '?', '!')) else d + '.'
 
 
 def page_file(url):

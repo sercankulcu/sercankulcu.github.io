@@ -801,7 +801,11 @@ web_app: LifestyleApplication
     go.hidden = typing;
     go.textContent = i18n.t(end ? "again" : way === "say" ? "said" : at || count ? "resume" : "start");
     hint.hidden = !typing;
+    /* the browser keeps the text cursor in view by itself, so the invisible field lies on the line being typed */
+    input.style.cssText = "";
     if (typing) {
+      const line = letters[at][0].getBoundingClientRect();
+      input.style.cssText = `top:${line.top - stage.getBoundingClientRect().top}px;bottom:auto;height:${line.height}px`;
       hint.textContent = stage.classList.contains("is-off")
         ? i18n.t("hintOff", { c: letters[at][0].textContent }) : i18n.t("hintType");
     }
@@ -857,8 +861,41 @@ web_app: LifestyleApplication
     at = good % target.length;
     if (rounds !== count) repeated(rounds);
     show();
+    bringWords();
   });
-  input.addEventListener("focus", show);
+
+  /* A phone keyboard covers the lower half of the page. The words are moved just above it;
+     when they are too long for the space that is left, the line with the next letter is kept in view. */
+  const view = window.visualViewport;
+  const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+  function bringWords() {
+    if (document.activeElement !== input || finished()) return;
+    const head = document.querySelector(".masthead");
+    const covered = head && getComputedStyle(head).position !== "static" ? head.getBoundingClientRect().bottom : 0;
+    const top = Math.max(view ? view.offsetTop : 0, covered) + 12;
+    const bottom = (view ? view.offsetTop + view.height : window.innerHeight) - 16;
+    const words = stage.querySelector(".mantra-words").getBoundingClientRect();
+    let move = 0;
+    if (words.height <= bottom - top) {
+      if (words.bottom > bottom) move = words.bottom - bottom;
+      else if (words.top < top) move = words.top - top;
+    } else {
+      const line = letters[at][0].getBoundingClientRect();
+      if (line.top < top || line.bottom + line.height > bottom) move = line.top - top - (bottom - top) * .3;
+    }
+    if (Math.abs(move) > 2) window.scrollBy({ top: move, behavior: calm.matches ? "auto" : "smooth" });
+  }
+  let bringing = 0;
+  function bringSoon() {
+    clearTimeout(bringing);
+    bringing = setTimeout(bringWords, 120);
+  }
+  if (view) view.addEventListener("resize", bringSoon);
+  input.addEventListener("focus", () => { show(); bringSoon(); });
+  /* a tap beside that line must not close the keyboard */
+  stage.addEventListener("mousedown", event => {
+    if (document.activeElement === input && event.target !== input) event.preventDefault();
+  });
   input.addEventListener("blur", show);
 
   go.addEventListener("click", () => {
