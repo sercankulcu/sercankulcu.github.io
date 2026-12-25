@@ -1,29 +1,23 @@
 ---
 title: 'You Can Be Wronged Without Becoming Powerless'
 date: 2024-09-21
-description: "Being wronged need not mean becoming powerless. With Epictetus, the essay holds that naming the harm and finding a next step can go together."
+description: "Being wronged need not mean becoming powerless. Alan Bates named the harm for twenty years and kept finding a next step."
 tags:
   - responsibility
   - independence
   - life
 ---
 
-There are situations in which a person really is the victim. Someone lies. Someone betrays trust. A system is unjust. An accident changes a life in an afternoon. Pretending otherwise in the name of "personal responsibility" is not wisdom. It is another way of refusing to see reality, and I have little patience for advice that tells hurt people the problem is only in their heads.
+"I was wronged" is a sentence about an event. "I am the person to whom wrong is done" is a sentence about who I am, and it has no end date. The first can turn into the second so slowly that nobody notices, least of all the person saying it.
 
-But a second problem can begin after the first one, and it is quieter. A true description of what happened can slowly become an identity. "I was wronged" turns into "I am the person to whom wrong is done." The first sentence is about an event. The second one is about who I am, and it has no end date. From there, it can begin to feel as though every next step depends on someone else: their apology, their recognition, their punishment, their change.
+Alan Bates had every right to the first sentence. In 1998 he and his partner invested £65,000 in a small post office in Llandudno, in Wales. Two years later the Post Office installed an accounting system called Horizon, and money began to go missing on the screen that wasn't missing from the till. His branch rang the helpline 507 times in under four years. He refused to accept that the losses were his, and in 2003 his contract was ended without a reason. The money he'd invested was gone.
 
-A pipe bursts in the flat upstairs while you are away for the weekend. You come home to a stained ceiling, a ruined sofa and a neighbour who says it was the building's fault, not his. You were treated unfairly; that part is simply true. The next month can go two ways. In the first, you tell the story to everyone in the building, wait for the neighbour to admit it and pay, and live with the wet ceiling until he does. In the second, you photograph the damage, call the insurance company and the building manager, and get the ceiling dried before it grows mould. The wrong is the same in both versions. Only in the first one is the person still waiting.
+While he was still working out his notice, he set up [a website to find out whether others had the same story](https://www.postofficehorizoninquiry.org.uk/sites/default/files/2024-04/witn00050100_0.pdf). There were hundreds, and some of them [went to prison](https://en.wikipedia.org/wiki/British_Post_Office_scandal) for money that nobody had stolen. In 2009 a couple of dozen people met in a village hall and formed an alliance. Ten years after that, a judge ruled that the software really had been unreliable.
 
-Epictetus offers a difficult but useful distinction here. We do not control what has already been done to us. We do have some control over how much authority that event receives over the next decision. That does not erase the harm. It changes the location of agency. I find this idea hard to apply, honestly, because anger feels like loyalty to the truth. If I stop being angry, it can seem as if I am saying the wrong did not matter.
+What I admire is that he never softened the first sentence in order to act. He didn't say it was partly his fault. He didn't "move on". He said, for twenty years, that the Post Office had done this, and at the same time he kept asking what could be done by Friday. We often hear those two things as opposites, as if looking for a next step meant admitting that we caused the problem. It admits nothing. Asking [which part is mine](/thoughts/accountability-is-the-path-to-growth/) can have the answer "none of the harm, and all of the next letter".
 
-It did matter. A person can say, "This was not my fault," and still ask, "What choices are available to me now?" Those two sentences do not cancel each other. The trouble is that we often hear the second question as an accusation, as if asking about choices means admitting we caused the problem. Asking about choices admits nothing of the kind. It only means the future is still partly open.
+Anger makes this hard, because anger feels like loyalty to the truth. If I stop, it can seem as if I'm saying the wrong didn't matter. It did matter. But if every next step depends on their apology, their recognition or their punishment, then the people who hurt me are still running my week.
 
-I also want to be careful in the other direction. The choices that remain may be limited by safety, money, health, or support. Someone leaving a harmful home or a bad workplace does not need a lecture about mindset. They may need a lawyer, a doctor, a friend with a spare room. Recognizing agency should not become a demand to recover without help. Asking for help is one of the choices, and often the first one.
+I wouldn't say any of this to someone on the day it happened, or turn it into a demand. Bates had a partner beside him, and he wasn't one of those who were prosecuted. Someone leaving a violent home doesn't need a lecture about mindset; they need a lawyer, a doctor, a friend with a spare room. Asking for help is a next step too, and very often the first one.
 
-So recognizing the harm and looking for an available choice can belong in the same account. Responsibility becomes self-blame when it erases what another person did. It becomes more useful when it identifies a next step that is actually within reach, even a small one: writing the email, making the appointment, opening the window to let the ceiling dry.
-
-There are things we may never receive: an explanation, an apology, justice, closure. Most of us know at least one story where the person who caused the damage simply moved on and never thought about it again. Waiting for them to come back and repair it can become another form of captivity. The wrongdoer leaves, and we stay in the room they left us in. Some time in front of that closed door is fair, and probably more time than impatient people allow. But it helps to notice the day when the waiting stops being a choice and becomes a habit.
-
-The past can explain why a door is closed.
-
-It does not always get to decide which door we try next.
+Nor does the story end tidily. In 2024 Bates was knighted, and in the same year he turned down two offers of compensation because they were a fraction of what he'd lost. He was still owed. He just hadn't spent the time in between waiting.

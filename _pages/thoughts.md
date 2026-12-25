@@ -14,7 +14,7 @@ feed_url: /feed/thoughts.xml
 {% assign first = entries | last %}
 {% assign newest = entries | first %}
 
-{{ entries.size }} personal essays, written between {{ first.date | date: "%Y" }} and {{ newest.date | date: "%Y" }}, on learning, memory, friendship, judgment, work and the small decisions of everyday life. Each one takes three to six minutes to read. The newest come first; the years below jump to each part of the list.
+{{ entries.size }} personal essays, written between {{ first.date | date: "%Y" }} and {{ newest.date | date: "%Y" }}, on learning, memory, friendship, judgement, work and the small decisions of everyday life. Each one takes two to five minutes to read. The newest come first; the years below jump to each part of the list.
 
 <p class="collection-feed"><a href="/feed/thoughts.xml" type="application/atom+xml"><i class="fa fa-fw fa-rss-square" aria-hidden="true"></i> Feed</a> of the ten newest pieces, for feed readers.</p>
 

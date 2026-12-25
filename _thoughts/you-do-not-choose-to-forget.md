@@ -1,6 +1,7 @@
 ---
 title: "You Do Not Choose to Forget"
 date: 2010-07-04
+revised: 2026
 description: "Forgetting rarely obeys direct command; memory loosens through time, attention, and new life around the old wound."
 tags:
   - memory
@@ -8,22 +9,24 @@ tags:
   - life
 ---
 
-Years ago, I wrote a single sentence about forgetting: **Forgetting is not something a person can do. It is something that happens to a person.** I still think there is truth in that.
+Years ago I wrote a single sentence about forgetting: **Forgetting is not something a person can do. It is something that happens to a person.**
 
-We talk about forgetting as if it were an action. *Forget her. Forget him. Forget what happened. Move on.* The language makes it sound almost like closing a window on a computer: click, done. But memory does not work like that. You cannot decide that a person, a place, a sentence or a period of your life has taken up enough space in your head and then issue a delete command.
+We talk as if it were an action. *Forget her. Forget him. Forget what happened. Move on.* It sounds like closing a window on a computer: click, done. But you can't decide that a person, a place or a whole year has taken up enough space in your head and then press delete. Trying makes it worse. You check whether you have forgotten, and the check itself is an act of remembering. *Do I still think about it?* There it is again.
 
-In fact, trying to forget can strengthen the memory. You check whether you have forgotten it, and the check itself is an act of remembering. *Do I still think about it?* There it is again. Psychologists have studied this directly. In the 1980s Daniel Wegner asked people not to think about a white bear for a few minutes, and they kept thinking about it; when they were later allowed to think about it, the bear came back even more often. So advice about forgetting often feels useless. People mean well, but none of the usual sentences explains how forgetting actually happens. There is no reliable method. There is time, distance, repetition, new routines, new people, and whatever private process the mind uses to decide which details it still needs.
+Psychologists have tested this. In the 1980s [Daniel Wegner and his colleagues](https://doi.org/10.1037/0022-3514.53.1.5) asked people not to think about a white bear for five minutes, and to ring a bell each time they did. The bell kept ringing. Later, when the same people were allowed to think about the bear, it came back more often than it did for people who had never been told to avoid it. So when friends tell you to put something out of your mind, they mean well, and they're handing you a white bear.
 
-Some memories disappear without resistance. You forget what you ate three days ago, a phone number you once dialled every day, or the name of someone you met once. Other memories refuse to leave: a street, a smell, a song, the expression on someone's face, a message, a sentence that should have been ordinary. Memory has its own priorities, and they are rarely ours.
+Some memories go without a fight. You lose what you ate three days ago, a phone number you once dialled every day, the name of a man you met at a wedding. Others won't leave: a street, a smell, a song, the look on someone's face, a sentence that should have been ordinary. Memory has its own priorities, and they're rarely ours.
 
-Sometimes forgetting happens so slowly that you do not notice it. A person who once occupied your mind every hour becomes someone you think about once a day, then once a week. One day something reminds you of them and you realise that months have passed. You did not decide to forget. You were busy living, and the memory changed its position while you were looking elsewhere.
+When the difficult ones do go, they go so slowly that you miss it. Someone who was in your mind every hour becomes someone you think about once a day, then once a week. Then something reminds you of them and you realise that months have passed. You didn't do that. You were busy with your job and your shopping and other people, and the memory moved while you were looking elsewhere.
 
-Then another strange thing can happen. For a long time you wanted the memory to weaken; when it finally does, you may want it back. The exact sound of a voice becomes harder to recall. A room blurs. A face loses detail. Forgetting brings relief, but it also brings loss. Perhaps this is why people keep old messages, photographs, tickets, letters and objects that would be worthless to anyone else. They work as external memory: evidence that something happened, that we were there, that a person was part of our life, that a version of ourselves once felt this way.
+Then a strange thing can happen. For a long time you wanted the memory to weaken, and now that it has, you want it back. You can't quite hear the voice any more. The room is blurred. The face has lost its details. This is why people keep old messages, tickets, letters and objects that would be worthless to anybody else. They're evidence that something happened, that we were there, that a person was once part of our life.
 
-Memory itself is not an archive. It edits, compresses, combines, exaggerates and deletes, and unlike a computer it rarely asks before saving changes. What it keeps best are often not continuous records but triggers. A melody can bring back an entire room for a few seconds. A street corner can make the body recognise something before the mind can explain it. A word, a smell, a wall or a city can do the same.
+Even then, what stays is rarely a continuous record. It's more like a set of triggers. A melody can bring back an entire room for a few seconds. A street corner can stop you before you know why you've stopped. You can live for years without thinking of someone, and then a stranger walks past in the same perfume.
 
-So trying to erase the past may be the wrong goal. We cannot control which fragments return; we can only change what happens when they do. At first a memory may ruin the day. Later it hurts for an hour. Later still, it becomes something we can look at without being pulled inside it. The memory is still there. Only its weight has changed.
+I don't think erasing the past is a sensible goal, and a film like [*Eternal Sunshine of the Spotless Mind*](/fun/eternal-sunshine-of-the-spotless-mind/) shows how much would go with it. We can't control which pieces come back. What changes, with time, is what they do to us when they come. At first the memory ruins the day. Later it hurts for an hour. Later still you can look at it without being pulled inside.
 
-That may be what people really mean when they say they have forgotten someone. Usually they have not forgotten the name or the story. What disappeared was the urgency: the need to check, to understand, to rewrite the ending, to let the memory control the room. Complete forgetting is not always possible, and perhaps not always desirable. Some memories remain because they remind us what mattered, what we misunderstood, what we lost, what we survived, and what we should not repeat.
+That's usually what people mean when they say they have forgotten someone. They still know the name or the story. The urgency has gone: the need to check, to understand, to rewrite the ending, to be ready in case the phone rings. A good deal of [ordinary, useful forgetting](/thoughts/the-paradox-of-forgetting/) works in the same way. It takes the weight and leaves the facts.
 
-The trouble begins when we demand obedience from memory: keep this, remove that, preserve that summer, erase this person. Human memory does not accept instructions so neatly. It keeps its own schedule. So I still believe the old sentence. Forgetting is not something you do. It happens, usually while you are busy with something else, usually later than you want, and sometimes sooner than you expected.
+And I wouldn't want to lose all the facts. Some of them remind me what mattered, or what I misunderstood, or what I shouldn't do twice. What never works is giving memory orders: keep this, remove that, save that summer, erase this person. It keeps its own timetable.
+
+I still believe the old sentence, then. Forgetting isn't something you do. It happens, usually while you're busy with something else, usually later than you want, and sometimes sooner than you expected.
