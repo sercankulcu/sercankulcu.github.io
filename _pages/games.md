@@ -45,7 +45,7 @@ No download, no sign-up. The word games use Turkish words.
 <div class="games-grid" style="--tint:#1f6fb2;--tint-bg:#1f6fb226;--tint-bg-dark:#1f6fb23d;--tint-line:#1f6fb24d">
 <a class="app-card" href="/game/five-letters/"><span class="app-head"><span class="app-ico" aria-hidden="true">5️⃣</span>Five Letters</span><span class="app-desc">Guess the five-letter Turkish word in six tries.</span></a>
 <a class="app-card" href="/game/six-letters/"><span class="app-head"><span class="app-ico" aria-hidden="true">6️⃣</span>Six Letters</span><span class="app-desc">Guess the six-letter Turkish word in six tries.</span></a>
-<a class="app-card" href="/game/one-word/"><span class="app-head"><span class="app-ico" aria-hidden="true">🔤</span>One Word</span><span class="app-desc">Five 30-second rounds of Turkish word building.</span></a>
+<a class="app-card" href="/game/one-word/"><span class="app-head"><span class="app-ico" aria-hidden="true">🔤</span>One Word</span><span class="app-desc">Build Turkish words from seven letter tiles, in five quick rounds.</span></a>
 <a class="app-card" href="/game/spell-bee/"><span class="app-head"><span class="app-ico" aria-hidden="true">🐝</span>Spell Bee</span><span class="app-desc">Make words that use the centre letter.</span></a>
 <a class="app-card" href="/game/hangman/"><span class="app-head"><span class="app-ico" aria-hidden="true">🎯</span>Hangman</span><span class="app-desc">Find the word before six misses.</span></a>
 <a class="app-card" href="/game/boggle/"><span class="app-head"><span class="app-ico" aria-hidden="true">🔡</span>Boggle</span><span class="app-desc">Find Turkish words on a 4×4 grid in 3 minutes.</span></a>
@@ -65,7 +65,7 @@ No download, no sign-up. The word games use Turkish words.
 <div class="games-grid" style="--tint:#7b3fa0;--tint-bg:#7b3fa026;--tint-bg-dark:#7b3fa03d;--tint-line:#7b3fa04d">
 <a class="app-card" href="/game/coin-flip/"><span class="app-head"><span class="app-ico" aria-hidden="true">🪙</span>Coin Flip</span><span class="app-desc">Flip a coin and see chance at work.</span></a>
 <a class="app-card" href="/game/connect-four/"><span class="app-head"><span class="app-ico" aria-hidden="true">🔴</span>Connect Four</span><span class="app-desc">Drop discs to connect four in a row.</span></a>
-<a class="app-card" href="/game/tic-tac-toe/"><span class="app-head"><span class="app-ico" aria-hidden="true">❌</span>Tic Tac Toe</span><span class="app-desc">Noughts and crosses against the computer.</span></a>
+<a class="app-card" href="/game/tic-tac-toe/"><span class="app-head"><span class="app-ico" aria-hidden="true">❌</span>Tic Tac Toe</span><span class="app-desc">Noughts and crosses on squared paper, against the computer or a friend.</span></a>
 <a class="app-card" href="/game/make-a-wish/"><span class="app-head"><span class="app-ico" aria-hidden="true">🌠</span>Make a Wish</span><span class="app-desc">Make a wish; if all 52 cards fit, it comes true.</span></a>
 <a class="app-card" href="/files/agt/slides/Chapter_01_Backgammon.html"><span class="app-head"><span class="app-ico" aria-hidden="true">🎲</span>Backgammon</span><span class="app-desc">Backgammon against an AI with three styles.</span></a>
 <a class="app-card" href="/files/agt/slides/Chapter_02_Chess.html"><span class="app-head"><span class="app-ico" aria-hidden="true">♟️</span>Chess</span><span class="app-desc">Chess against minimax; see why it moves.</span></a>

@@ -43,7 +43,7 @@ hreflang: {en: "/games/", tr: "/game/tr/"}
 <div class="apps-grid" style="--tint:#1f6fb2;--tint-bg:#1f6fb226;--tint-bg-dark:#1f6fb23d;--tint-line:#1f6fb24d">
 <a class="app-card" href="/game/tr/bes-harf/"><span class="app-head"><span class="app-ico" aria-hidden="true">5️⃣</span>Beş Harf</span><span class="app-desc">Beş harfli kelimeyi altı denemede bulun.</span></a>
 <a class="app-card" href="/game/tr/alti-harf/"><span class="app-head"><span class="app-ico" aria-hidden="true">6️⃣</span>Altı Harf</span><span class="app-desc">Altı harfli kelimeyi altı denemede bulun.</span></a>
-<a class="app-card" href="/game/tr/bir-kelime/"><span class="app-head"><span class="app-ico" aria-hidden="true">🔤</span>Bir Kelime</span><span class="app-desc">30 saniyelik beş turda kelime türetin.</span></a>
+<a class="app-card" href="/game/tr/bir-kelime/"><span class="app-head"><span class="app-ico" aria-hidden="true">🔤</span>Bir Kelime</span><span class="app-desc">Yedi harf taşından beş kısa turda kelime kurun.</span></a>
 <a class="app-card" href="/game/tr/kelime-petegi/"><span class="app-head"><span class="app-ico" aria-hidden="true">🐝</span>Kelime Peteği</span><span class="app-desc">Ortadaki harfi kullanarak kelime türetin.</span></a>
 <a class="app-card" href="/game/tr/adam-asmaca/"><span class="app-head"><span class="app-ico" aria-hidden="true">🎯</span>Adam Asmaca</span><span class="app-desc">Altı yanlıştan önce gizli kelimeyi bulun.</span></a>
 <a class="app-card" href="/game/tr/harf-avi/"><span class="app-head"><span class="app-ico" aria-hidden="true">🔡</span>Harf Avı</span><span class="app-desc">Üç dakikada 4×4 tabloda kelime bulun.</span></a>
@@ -63,7 +63,7 @@ hreflang: {en: "/games/", tr: "/game/tr/"}
 <div class="apps-grid" style="--tint:#7b3fa0;--tint-bg:#7b3fa026;--tint-bg-dark:#7b3fa03d;--tint-line:#7b3fa04d">
 <a class="app-card" href="/game/tr/yazi-tura/"><span class="app-head"><span class="app-ico" aria-hidden="true">🪙</span>Yazı Tura</span><span class="app-desc">Parayı atın, şansın nasıl işlediğini görün.</span></a>
 <a class="app-card" href="/game/tr/dort-tas/"><span class="app-head"><span class="app-ico" aria-hidden="true">🔴</span>Dört Taş</span><span class="app-desc">Taşları bırakıp dördünü yan yana getirin.</span></a>
-<a class="app-card" href="/game/tr/xox/"><span class="app-head"><span class="app-ico" aria-hidden="true">❌</span>XOX</span><span class="app-desc">Bilgisayara karşı XOX.</span></a>
+<a class="app-card" href="/game/tr/xox/"><span class="app-head"><span class="app-ico" aria-hidden="true">❌</span>XOX</span><span class="app-desc">Kareli defterde XOX: bilgisayara ya da arkadaşınıza karşı.</span></a>
 <a class="app-card" href="/game/tr/dilek-tut/"><span class="app-head"><span class="app-ico" aria-hidden="true">🌠</span>Dilek Tut</span><span class="app-desc">Dilek tut; 52 kart yerleşirse dileğin tutar.</span></a>
 <a class="app-card" href="/files/agt/sunumlar/Bolum_01_Backgammon.html"><span class="app-head"><span class="app-ico" aria-hidden="true">🎲</span>Tavla</span><span class="app-desc">Üç farklı tarzda oynayan yapay zekâya karşı tavla.</span></a>
 <a class="app-card" href="/files/agt/sunumlar/Bolum_02_Chess.html"><span class="app-head"><span class="app-ico" aria-hidden="true">♟️</span>Satranç</span><span class="app-desc">Minimaksa karşı satranç; hamle gerekçesiyle.</span></a>

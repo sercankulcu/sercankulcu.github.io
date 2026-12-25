@@ -116,7 +116,7 @@ GAMES = {
     '/game/connect-four/': ('dort-tas', 'Dört Taş · Connect Four Oyna',
         "Dört Taş'ta taşları sütunlara bırakıp yatay, dikey ya da çapraz dörtlü yapın; bilgisayara karşı üç zorlukta ya da iki kişi oynayın."),
     '/game/tic-tac-toe/': ('xox', 'XOX · Tic Tac Toe Oyna',
-        "Bilgisayara karşı XOX: kolay, orta ve zor seviye. Zor seviyede bilgisayar hiç hata yapmaz; skor tablosunu dilediğinizde sıfırlayın."),
+        "Kareli defterde XOX: bilgisayara karşı kolay, orta ya da zor seviyede, isterseniz yanınızdaki arkadaşınızla oynayın. Üç tur kazanan maçı alır."),
 }
 
 

@@ -69,7 +69,7 @@ CARDS = {
     # word games
     '/game/tr/bes-harf/': ('Guess the five-letter Turkish word in six tries.', 'Beş harfli kelimeyi altı denemede bulun.'),
     '/game/tr/alti-harf/': ('Guess the six-letter Turkish word in six tries.', 'Altı harfli kelimeyi altı denemede bulun.'),
-    '/game/tr/bir-kelime/': ('Five 30-second rounds of Turkish word building.', '30 saniyelik beş turda kelime türetin.'),
+    '/game/tr/bir-kelime/': ('Build Turkish words from seven letter tiles, in five quick rounds.', 'Yedi harf taşından beş kısa turda kelime kurun.'),
     '/game/tr/kelime-petegi/': ('Make words that use the centre letter.', 'Ortadaki harfi kullanarak kelime türetin.'),
     '/game/tr/adam-asmaca/': ('Find the word before six misses.', 'Altı yanlıştan önce gizli kelimeyi bulun.'),
     '/game/tr/harf-avi/': ('Find Turkish words on a 4×4 grid in 3 minutes.', 'Üç dakikada 4×4 tabloda kelime bulun.'),
@@ -86,7 +86,7 @@ CARDS = {
     '/game/coin-flip/': ('Flip a coin and see chance at work.', 'Parayı atın, şansın nasıl işlediğini görün.'),
     '/game/tr/dilek-tut/': ('Make a wish; if all 52 cards fit, it comes true.', 'Dilek tut; 52 kart yerleşirse dileğin tutar.'),
     '/game/connect-four/': ('Drop discs to connect four in a row.', 'Taşları bırakıp dördünü yan yana getirin.'),
-    '/game/tic-tac-toe/': ('Noughts and crosses against the computer.', 'Bilgisayara karşı XOX.'),
+    '/game/tic-tac-toe/': ('Noughts and crosses on squared paper, against the computer or a friend.', 'Kareli defterde XOX: bilgisayara ya da arkadaşınıza karşı.'),
     # course games (algorithmic game theory)
     '/files/agt/sunumlar/Bolum_01_Backgammon.html': ('Backgammon against an AI with three styles.', 'Üç farklı tarzda oynayan yapay zekâya karşı tavla.'),
     '/files/agt/sunumlar/Bolum_02_Chess.html': ('Chess against minimax; see why it moves.', 'Minimaksa karşı satranç; hamle gerekçesiyle.'),
