@@ -20,11 +20,11 @@ dosyalarınız kendi cihazınızda işlenir, hiçbir sunucuya yüklenmez. Üyeli
 
 <h2 class="apps-group" id="g-pdf-document-tools"><span aria-hidden="true">📄</span> PDF ve belge araçları <span class="collection-year__count">13</span></h2>
 <div class="apps-grid" style="--tint:#c0392b;--tint-bg:#c0392b26;--tint-bg-dark:#c0392b3d;--tint-line:#c0392b4d">
-<a class="app-card" href="/apps/tr/pdf-imzala/"><span class="app-head"><span class="app-ico" aria-hidden="true">✍️</span>PDF Doldur ve İmzala</span><span class="app-desc">Sayfaya yazı, tarih ve imzanızı ekleyin.</span></a>
+<a class="app-card" href="/apps/tr/pdf-imzala/"><span class="app-head"><span class="app-ico" aria-hidden="true">✍️</span>PDF Doldur ve İmzala</span><span class="app-desc">Sayfanın üzerine yazın, işaretleyin, tarih ve imza ekleyin.</span></a>
 <a class="app-card" href="/apps/tr/pdf-birlestir/"><span class="app-head"><span class="app-ico" aria-hidden="true">📎</span>PDF Birleştirici</span><span class="app-desc">Birden çok PDF&#x27;yi istediğiniz sırayla birleştirin.</span></a>
-<a class="app-card" href="/apps/tr/pdf-bol/"><span class="app-head"><span class="app-ico" aria-hidden="true">✂️</span>PDF Bölücü</span><span class="app-desc">Sayfa aralıklarını ayırın ya da her sayfayı bölün.</span></a>
+<a class="app-card" href="/apps/tr/pdf-bol/"><span class="app-head"><span class="app-ico" aria-hidden="true">✂️</span>PDF Bölücü</span><span class="app-desc">Sayfa seçin, parçalara bölün ya da her sayfayı ayırın.</span></a>
 <a class="app-card" href="/apps/tr/pdf-sikistir/"><span class="app-head"><span class="app-ico" aria-hidden="true">🗜️</span>PDF Sıkıştırıcı</span><span class="app-desc">Görsel ağırlıklı PDF&#x27;leri küçültün.</span></a>
-<a class="app-card" href="/apps/tr/pdf-sayfa-duzenle/"><span class="app-head"><span class="app-ico" aria-hidden="true">📑</span>PDF Sayfa Düzenleyici</span><span class="app-desc">Sayfaları sıralayın, silin, çoğaltın, döndürün.</span></a>
+<a class="app-card" href="/apps/tr/pdf-sayfa-duzenle/"><span class="app-head"><span class="app-ico" aria-hidden="true">📑</span>PDF Sayfa Düzenleyici</span><span class="app-desc">Sayfaları sürükleyip sıralayın; döndürün, çoğaltın, silin.</span></a>
 <a class="app-card" href="/apps/tr/pdf-a4/"><span class="app-head"><span class="app-ico" aria-hidden="true">📐</span>PDF&#x27;yi A4&#x27;e Sığdır</span><span class="app-desc">Her sayfayı kırpmadan A4&#x27;e sığdırın.</span></a>
 <a class="app-card" href="/apps/tr/pdf-gorsele-cevir/"><span class="app-head"><span class="app-ico" aria-hidden="true">🖼️</span>PDF&#x27;den Görsele</span><span class="app-desc">Sayfaları PNG ya da JPG görsele çevirin.</span></a>
 <a class="app-card" href="/apps/tr/gorselden-a4-pdf/"><span class="app-head"><span class="app-ico" aria-hidden="true">📄</span>Uzun Görseli A4&#x27;e Böl</span><span class="app-desc">Uzun ekran görüntüsünü A4 sayfalara bölün.</span></a>
@@ -70,6 +70,6 @@ dosyalarınız kendi cihazınızda işlenir, hiçbir sunucuya yüklenmez. Üyeli
 </div>
 <h2 class="apps-group" id="g-other-projects"><span aria-hidden="true">🏔️</span> Diğer projeler <span class="collection-year__count">2</span></h2>
 <div class="apps-grid" style="--tint:#2d6a4f;--tint-bg:#2d6a4f26;--tint-bg-dark:#2d6a4f3d;--tint-line:#2d6a4f4d">
-<a class="app-card" href="/apps/tr/mantra/"><span class="app-head"><span class="app-ico" aria-hidden="true">🧘</span>Mantra</span><span class="app-desc">Günün mantrasını yazarak sakin birkaç dakika.</span></a>
+<a class="app-card" href="/apps/tr/mantra/"><span class="app-head"><span class="app-ico" aria-hidden="true">🧘</span>Mantra</span><span class="app-desc">Günün mantrasını yazarak ya da söyleyerek sakin birkaç dakika.</span></a>
 <a class="app-card" href="https://dorukdayim.netlify.app" rel="noopener"><span class="app-head"><span class="app-ico" aria-hidden="true">🏔️</span>Dorukdayım ↗</span><span class="app-desc">Ayrı bir proje sitesi.</span></a>
 </div>

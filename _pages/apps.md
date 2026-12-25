@@ -19,11 +19,11 @@ your files are processed on your own device and are never uploaded to a server. 
 
 <h2 class="apps-group" id="g-pdf-document-tools"><span aria-hidden="true">📄</span> PDF &amp; document tools <span class="collection-year__count">13</span></h2>
 <div class="apps-grid" style="--tint:#c0392b;--tint-bg:#c0392b26;--tint-bg-dark:#c0392b3d;--tint-line:#c0392b4d">
-<a class="app-card" href="/apps/pdf-signer/"><span class="app-head"><span class="app-ico" aria-hidden="true">✍️</span>Fill &amp; Sign PDF</span><span class="app-desc">Add text, the date and your signature to any page.</span></a>
+<a class="app-card" href="/apps/pdf-signer/"><span class="app-head"><span class="app-ico" aria-hidden="true">✍️</span>Fill &amp; Sign PDF</span><span class="app-desc">Type, tick, date and sign right on the page.</span></a>
 <a class="app-card" href="/apps/pdf-merger/"><span class="app-head"><span class="app-ico" aria-hidden="true">📎</span>PDF Merger</span><span class="app-desc">Put several PDFs into one, in the order you choose.</span></a>
-<a class="app-card" href="/apps/pdf-splitter/"><span class="app-head"><span class="app-ico" aria-hidden="true">✂️</span>PDF Splitter</span><span class="app-desc">Take out page ranges or split every page.</span></a>
+<a class="app-card" href="/apps/pdf-splitter/"><span class="app-head"><span class="app-ico" aria-hidden="true">✂️</span>PDF Splitter</span><span class="app-desc">Pick pages, cut into parts or split every page.</span></a>
 <a class="app-card" href="/apps/pdf-compressor/"><span class="app-head"><span class="app-ico" aria-hidden="true">🗜️</span>PDF Compressor</span><span class="app-desc">Make image-heavy PDFs smaller.</span></a>
-<a class="app-card" href="/apps/pdf-page-organizer/"><span class="app-head"><span class="app-ico" aria-hidden="true">📑</span>PDF Page Organizer</span><span class="app-desc">Reorder, delete, copy and rotate pages.</span></a>
+<a class="app-card" href="/apps/pdf-page-organizer/"><span class="app-head"><span class="app-ico" aria-hidden="true">📑</span>PDF Page Organizer</span><span class="app-desc">Drag pages into order; rotate, copy or delete them.</span></a>
 <a class="app-card" href="/apps/pdf-to-a4/"><span class="app-head"><span class="app-ico" aria-hidden="true">📐</span>PDF to A4 Converter</span><span class="app-desc">Fit every page onto A4 without cropping.</span></a>
 <a class="app-card" href="/apps/pdf-to-image/"><span class="app-head"><span class="app-ico" aria-hidden="true">🖼️</span>PDF to Image</span><span class="app-desc">Turn pages into PNG or JPG images.</span></a>
 <a class="app-card" href="/apps/image-to-a4-pdf/"><span class="app-head"><span class="app-ico" aria-hidden="true">📄</span>Long Screenshot to A4 PDF</span><span class="app-desc">Slice a long screenshot into A4 pages.</span></a>
@@ -69,6 +69,6 @@ your files are processed on your own device and are never uploaded to a server. 
 </div>
 <h2 class="apps-group" id="g-other-projects"><span aria-hidden="true">🏔️</span> Other projects <span class="collection-year__count">2</span></h2>
 <div class="apps-grid" style="--tint:#2d6a4f;--tint-bg:#2d6a4f26;--tint-bg-dark:#2d6a4f3d;--tint-line:#2d6a4f4d">
-<a class="app-card" href="/apps/mantra/"><span class="app-head"><span class="app-ico" aria-hidden="true">🧘</span>Mantra</span><span class="app-desc">A calm few minutes typing the mantra of the day.</span></a>
+<a class="app-card" href="/apps/mantra/"><span class="app-head"><span class="app-ico" aria-hidden="true">🧘</span>Mantra</span><span class="app-desc">A calm few minutes typing or saying the mantra of the day.</span></a>
 <a class="app-card" href="https://dorukdayim.netlify.app" rel="noopener"><span class="app-head"><span class="app-ico" aria-hidden="true">🏔️</span>Dorukdayım ↗</span><span class="app-desc">A separate project site, in Turkish.</span></a>
 </div>

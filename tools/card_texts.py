@@ -9,11 +9,11 @@ the Turkish deck URL for a course game. Values: (English, Turkish).
 
 CARDS = {
     # PDF and document tools
-    '/apps/pdf-signer/': ('Add text, the date and your signature to any page.', 'Sayfaya yazı, tarih ve imzanızı ekleyin.'),
+    '/apps/pdf-signer/': ('Type, tick, date and sign right on the page.', 'Sayfanın üzerine yazın, işaretleyin, tarih ve imza ekleyin.'),
     '/apps/pdf-merger/': ('Put several PDFs into one, in the order you choose.', 'Birden çok PDF\'yi istediğiniz sırayla birleştirin.'),
-    '/apps/pdf-splitter/': ('Take out page ranges or split every page.', 'Sayfa aralıklarını ayırın ya da her sayfayı bölün.'),
+    '/apps/pdf-splitter/': ('Pick pages, cut into parts or split every page.', 'Sayfa seçin, parçalara bölün ya da her sayfayı ayırın.'),
     '/apps/pdf-compressor/': ('Make image-heavy PDFs smaller.', 'Görsel ağırlıklı PDF\'leri küçültün.'),
-    '/apps/pdf-page-organizer/': ('Reorder, delete, copy and rotate pages.', 'Sayfaları sıralayın, silin, çoğaltın, döndürün.'),
+    '/apps/pdf-page-organizer/': ('Drag pages into order; rotate, copy or delete them.', 'Sayfaları sürükleyip sıralayın; döndürün, çoğaltın, silin.'),
     '/apps/pdf-to-a4/': ('Fit every page onto A4 without cropping.', 'Her sayfayı kırpmadan A4\'e sığdırın.'),
     '/apps/pdf-to-image/': ('Turn pages into PNG or JPG images.', 'Sayfaları PNG ya da JPG görsele çevirin.'),
     '/apps/image-to-a4-pdf/': ('Slice a long screenshot into A4 pages.', 'Uzun ekran görüntüsünü A4 sayfalara bölün.'),
@@ -46,7 +46,7 @@ CARDS = {
     # fun
     '/apps/fortune-teller/': ('Tap the crystal ball for today\'s reading.', 'Günün mesajı için kristal küreye dokunun.'),
     '/apps/tarot-reader/': ('Three cards for past, present and future.', 'Geçmiş, şimdi ve gelecek için üç kart.'),
-    '/apps/mantra/': ('A calm few minutes typing the mantra of the day.', 'Günün mantrasını yazarak sakin birkaç dakika.'),
+    '/apps/mantra/': ('A calm few minutes typing or saying the mantra of the day.', 'Günün mantrasını yazarak ya da söyleyerek sakin birkaç dakika.'),
 
     # games: arcade and action
     '/game/retro-car-race/': ('8-bit racing with three lives and coins.', 'Üç canla, 8 bit piksel yarışta altın toplayın.'),

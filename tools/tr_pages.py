@@ -15,11 +15,11 @@ APPS = {
     '/apps/pdf-merger/': ('pdf-birlestir', 'PDF Birleştir · Ücretsiz Online PDF Birleştirme',
         "Birden çok PDF dosyasını sürükleyin, sırasını oklarla ayarlayın ve tek PDF'de birleştirin. Şifreli dosyalar uyarılır; dosyalar hiçbir yere yüklenmez."),
     '/apps/pdf-splitter/': ('pdf-bol', 'PDF Bölme · Sayfa Ayırma ve Aralık Çıkarma, Ücretsiz',
-        "PDF'yi tek tek sayfalara bölün ya da 1-3, 5, 8- gibi aralıkları ayrı PDF olarak alın; hepsini ZIP ile indirin. Dosya yüklenmez, tarayıcıda çalışır."),
+        "PDF sayfalarını görerek seçin, dosyayı istediğiniz yerden parçalara kesin ya da her sayfayı ayrı PDF yapın. Dosya yüklenmez, tarayıcıda çalışır."),
     '/apps/pdf-compressor/': ('pdf-sikistir', 'PDF Sıkıştırma · PDF Boyutu Küçültme, Ücretsiz',
         "Görsel ağırlıklı PDF'leri kalite ve çözünürlük ayarıyla küçültün, önce ve sonra boyutunu görün. Sıkıştırma tarayıcınızda yapılır, dosya yüklenmez."),
     '/apps/pdf-page-organizer/': ('pdf-sayfa-duzenle', 'PDF Sayfa Düzenleme · Sırala, Sil, Döndür',
-        "PDF sayfalarını küçük önizlemelerle görerek yeniden sıralayın, silin, çoğaltın ya da döndürün ve yeni PDF'yi indirin. Dosya tarayıcıda işlenir."),
+        "PDF sayfalarını sürükleyerek yeniden sıralayın, döndürün, çoğaltın ya da silin; boş sayfa ya da ikinci bir PDF ekleyin. Dosya hiçbir yere yüklenmez."),
     '/apps/pdf-to-a4/': ('pdf-a4', 'PDF\'yi A4\'e Sığdır · Sayfa Boyutu Ayarlama, Ücretsiz',
         "Farklı boyuttaki PDF sayfalarını içeriği bozmadan A4'e getirin; yön, kenar boşluğu ve büyütme seçilebilir. Dosya cihazınızda işlenir, yüklenmez."),
     '/apps/pdf-to-image/': ('pdf-gorsele-cevir', 'PDF\'den JPG ve PNG\'ye Çevir · Ücretsiz Online',
@@ -75,7 +75,7 @@ APPS = {
     '/apps/tarot-reader/': ('tarot', 'Tarot Falı · Üç Kartlık Geçmiş, Şimdi, Gelecek',
         "Geçmiş, şimdi ve gelecek için üç tarot kartı çekin, kartları çevirip anlamlarını okuyun. Eğlence amaçlı, Türkçe bir tarot falı."),
     '/apps/mantra/': ('mantra', 'Mantra · Tekrarla Odaklanma Egzersizi',
-        "Kısa bir rahatlama girişinden sonra mantrayı yazarak tekrarlayın; sakin bir fon müziği eşlik eder. Nefes almak ve odaklanmak için birkaç dakika."),
+        "Günün mantrasını yazarak ya da söyleyerek tekrarlayın, taneler tekrarları saysın. Sanskritçe metni, anlamı, kaynağı ve sakin bir müzik de burada."),
 }
 
 GAMES = {
