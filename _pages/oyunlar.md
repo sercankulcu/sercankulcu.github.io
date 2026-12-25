@@ -36,7 +36,7 @@ hreflang: {en: "/games/", tr: "/game/tr/"}
 <a class="app-card" href="/game/tr/tema-avi/"><span class="app-head"><span class="app-ico" aria-hidden="true">🧶</span>Tema Avı</span><span class="app-desc">Bir temaya bağlı beş gizli kelimeyi bulun.</span></a>
 <a class="app-card" href="/game/tr/hafiza-oyunu/"><span class="app-head"><span class="app-ico" aria-hidden="true">🃏</span>Hafıza Oyunu</span><span class="app-desc">Kartları çevirin, resim eşlerini bulun; üç ayrı boy var.</span></a>
 <a class="app-card" href="/game/tr/boga-ve-inek/"><span class="app-head"><span class="app-ico" aria-hidden="true">🐂</span>Boğa ve İnek</span><span class="app-desc">Boğa ve inek ipuçlarıyla dört haneli sayıyı bulun.</span></a>
-<a class="app-card" href="/game/tr/kaydirmali-bulmaca/"><span class="app-head"><span class="app-ico" aria-hidden="true">🔀</span>Kaydırmalı Bulmaca</span><span class="app-desc">Numaralı karoları kaydırıp sıraya dizin.</span></a>
+<a class="app-card" href="/game/tr/kaydirmali-bulmaca/"><span class="app-head"><span class="app-ico" aria-hidden="true">🔀</span>Kaydırmalı Bulmaca</span><span class="app-desc">Ahşap karoları ya da resim parçalarını kaydırıp sıraya dizin.</span></a>
 <a class="app-card" href="/game/tr/amiral-batti/"><span class="app-head"><span class="app-ico" aria-hidden="true">⚓</span>Amiral Battı</span><span class="app-desc">Bilgisayarın filosunu o sizinkini bulmadan batırın.</span></a>
 </div>
 <h2 class="apps-group" id="g-word-game"><span aria-hidden="true">🔤</span> Kelime oyunları <span class="collection-year__count">6</span></h2>

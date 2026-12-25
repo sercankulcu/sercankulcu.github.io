@@ -38,7 +38,7 @@ No download, no sign-up. The word games use Turkish words.
 <a class="app-card" href="/game/strands/"><span class="app-head"><span class="app-ico" aria-hidden="true">🧶</span>Strands</span><span class="app-desc">Find five hidden words on one theme.</span></a>
 <a class="app-card" href="/game/memory/"><span class="app-head"><span class="app-ico" aria-hidden="true">🃏</span>Memory Game</span><span class="app-desc">Turn the cards and find the pairs, on three board sizes.</span></a>
 <a class="app-card" href="/game/bulls-and-cows/"><span class="app-head"><span class="app-ico" aria-hidden="true">🐂</span>Bulls &amp; Cows</span><span class="app-desc">Crack a four-digit code from bulls and cows.</span></a>
-<a class="app-card" href="/game/sliding-puzzle/"><span class="app-head"><span class="app-ico" aria-hidden="true">🔀</span>Sliding Puzzle</span><span class="app-desc">Slide the numbered tiles into order.</span></a>
+<a class="app-card" href="/game/sliding-puzzle/"><span class="app-head"><span class="app-ico" aria-hidden="true">🔀</span>Sliding Puzzle</span><span class="app-desc">Slide wooden tiles or pieces of a picture into order.</span></a>
 <a class="app-card" href="/game/battleship/"><span class="app-head"><span class="app-ico" aria-hidden="true">⚓</span>Battleship</span><span class="app-desc">Sink the computer&#x27;s fleet before it sinks yours.</span></a>
 </div>
 <h2 class="games-group" id="g-word-game"><span aria-hidden="true">🔤</span> Word games <span class="collection-year__count">6</span></h2>

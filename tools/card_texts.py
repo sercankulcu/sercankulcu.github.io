@@ -64,7 +64,7 @@ CARDS = {
     '/game/tr/tema-avi/': ('Find five hidden words on one theme.', 'Bir temaya bağlı beş gizli kelimeyi bulun.'),
     '/game/memory/': ('Turn the cards and find the pairs, on three board sizes.', 'Kartları çevirin, resim eşlerini bulun; üç ayrı boy var.'),
     '/game/bulls-and-cows/': ('Crack a four-digit code from bulls and cows.', 'Boğa ve inek ipuçlarıyla dört haneli sayıyı bulun.'),
-    '/game/tr/kaydirmali-bulmaca/': ('Slide the numbered tiles into order.', 'Numaralı karoları kaydırıp sıraya dizin.'),
+    '/game/tr/kaydirmali-bulmaca/': ('Slide wooden tiles or pieces of a picture into order.', 'Ahşap karoları ya da resim parçalarını kaydırıp sıraya dizin.'),
     '/game/tr/amiral-batti/': ('Sink the computer\'s fleet before it sinks yours.', 'Bilgisayarın filosunu o sizinkini bulmadan batırın.'),
     # word games
     '/game/tr/bes-harf/': ('Guess the five-letter Turkish word in six tries.', 'Beş harfli kelimeyi altı denemede bulun.'),
