@@ -7,9 +7,9 @@ tags:
   - relationships
 ---
 
-I was once waiting for an eye procedure, full of the usual doubts, when the doctor came in and said something like, ["Come on, kids. We're starting."](/memory/2012-06-16-we-re-starting/) He didn't explain anything. He simply sounded like someone who knew what came next, and the whole room changed.
+I was once waiting for an eye procedure, full of the usual doubts, when the doctor came in and said, ["Come on, children, we're starting."](/memory/2012-06-16-we-re-starting/) He didn't explain anything. He simply sounded like someone who knew what came next, and the whole room changed.
 
-Good news travels in the same way. When my brother's university team won a game of American football, the win [came into the whole family like good weather through an open window](/memory/2010-02-28-among-the-players/), although the rest of us hadn't touched the ball.
+Good news travels in the same way. When my brother's university team won a game of American football, they were [still celebrating in the streets](/memory/2010-02-28-among-the-players/) a day later. I was celebrating too, although I hadn't touched the ball.
 
 It works in the other direction too. One person enters tense and conversations become shorter. In a waiting room, somebody starts checking the clock and sighing loudly, and soon others are shifting in their seats.
 

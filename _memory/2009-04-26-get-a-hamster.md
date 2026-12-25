@@ -2,7 +2,7 @@
 title: "Get a Hamster"
 date: 2009-04-26
 period: love
-description: "Advice I once gave to people after a breakup: buy a fish, a dog or a hamster, because a pet will need you every day and a girlfriend never will."
+description: "My advice after a break-up was to buy a fish, a dog or a hamster. They need you every day, and I had never met a girlfriend who did."
 tags:
   - love
   - separation
@@ -10,12 +10,12 @@ tags:
   - humor
 ---
 
-In April 2009 there was a discussion on the internet about getting a pet after a breakup. I had a theory, and I wasn't gentle with it.
+My advice to anybody whose relationship had just ended was to get a pet.
 
-What we really enjoy, I wrote, is that the animal needs us every single day. The fish wants its food. The dog wants to go out. They look at you, and it is clear that without you the whole system would collapse. Now think about your girlfriends, the old ones and the new one. You couldn't make a single one of them need you like that. So if what you want is to feel important, don't look for a new relationship. Buy a fish. Buy a dog. Buy a hamster.
+People think they miss love, but I had another theory. What we really enjoy is being needed. A fish needs you for its food. A cat wants you to play with it. A dog looks at you until you take it out. They do this every single day, and they can't manage without you.
 
-At the time I believed that I was making fun of people who get pets.
+No girlfriend has ever lived like that. It doesn't matter whether she is an old one or a new one. She can always manage without you, and sooner or later she tells you so.
 
-When I read it now, I notice that I had mixed up two things, being loved and being needed. Your girlfriend has a job, friends and keys of her own, and she comes because she wants to. A hamster has no such choice.
+So if you only want to feel important, don't look for another girlfriend. Buy a fish, a dog or a hamster.
 
-About the animals I wasn't completely wrong. It does help to have somebody in the house who expects you at a certain hour. I had [fish](/memory/2010-01-16-half-an-hour-at-the-aquarium/) myself.
+I followed my own advice, more or less. By the following winter I was living with [some very tough fish](/memory/2010-01-16-half-an-hour-at-the-aquarium/).

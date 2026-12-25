@@ -2,7 +2,7 @@
 title: "All the Holidays"
 date: 2010-07-05
 period: military
-description: "Before my military service I looked at the calendar and counted. In five months and five days I was going to spend every holiday of the year in uniform."
+description: "Before I went into the army, I compared my dates with the calendar. In five months and five days I was going to miss every holiday in the year."
 tags:
   - military-service
   - home
@@ -10,19 +10,12 @@ tags:
   - humor
 ---
 
-My military service was going to be the short one, five months and five days. People call that lucky. Then I took a calendar and looked at which five months they were.
+In the summer of 2010 I was waiting to go into the army. My service was going to last for five months and five days, so I took a calendar to see what I would miss.
 
-- 30 August, Victory Day
-- 9, 10 and 11 September, the feast at the end of Ramadan
-- 29 October, Republic Day
-- 10 November, which isn't a holiday but the day we remember Atatürk
-- 16 to 19 November, the Feast of the Sacrifice
-- 31 December, New Year's Eve
+I was going to miss Victory Day on 30 August. I was going to miss the three days at the end of Ramadan, in September. I was going to miss Republic Day on 29 October, the memorial day for Atatürk on 10 November, and all four days of the Feast of the Sacrifice. New Year's Eve was in there as well.
 
-I first wrote that we would spend *nearly* all the holidays in the army. Then I read the list again and corrected it. There was no "nearly." A year has a limited number of special days, and somebody had gone through them with a pencil and put a soldier's cap on each one.
+At first I told people that I would miss nearly all the holidays. Then I checked again, and there was no need for "nearly".
 
-A little later I had to correct the entry once more. My birthday was in there too.
+It was only five months, but I would leave in 2010 and come back in 2011, which made it sound like a long war. In November I was [still counting](/memory/2010-11-16-sixty-two/).
 
-There was also the matter of the years. We would leave in 2010 and come back in 2011. Five months and five days isn't long, but if somebody asked where I had been, I would be able to say that I had gone away in one year and returned in another. It sounded like a sea voyage.
-
-In July this was a joke. I arranged the days in a list because a list looks funny. On the first day of the Feast of the Sacrifice I was awake [four hours before morning](/memory/2010-11-16-sixty-two/), and at home they were going to have breakfast without me.
+Later I noticed that my birthday was in there too.

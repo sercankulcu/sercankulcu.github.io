@@ -2,19 +2,17 @@
 title: "The Minibus Would Not Move"
 date: 2009-04-23
 period: everyday
-description: "The local market was in the plan of our hike, and the broken minibus wasn't. Most of those days have blurred together, but not this one."
+description: "On our mountain walks we had breakfast in a small town and visited its market. One day the minibus got stuck, and nobody missed the market."
 tags:
    - travel
    - friendship
    - coincidence
 ---
 
-The minibus stopped and wouldn't go any further. We got out and gathered around it: someone had an idea, someone tried to help, someone waited to be told what to do, and somebody found a reason to joke.
+In Ankara I used to go on walks with a mountain club. We drove to places that were one or two hours from the city. Before we started, the club decided who would be the guide and who would walk at the back and make sure that nobody got lost.
 
-Until then the day had followed the usual order of our hikes from Ankara. We had left the city, eaten something in the morning and walked for hours to the end of the route. A stop at a local market was supposed to come next. It disappeared from the plan the moment the minibus gave up.
+If we went to somewhere like Kızılcahamam or Beypazarı, we first had breakfast there and ate whatever the town was known for, a special simit or a pide. Then we walked up to the top. Very rarely there was a barbecue. On the way home we stopped at the local market and looked around. That was the programme, and it was a good one.
 
-What was wrong with the engine I couldn't say. But after a whole day on the same route, the group finally had [one small problem in common](/thoughts/finding-solutions-through-shared-experiences/). It was inconvenient, not dangerous. There was no summit to reach and no schedule worth protecting. Instead of walking through a market looking at things we didn't need, we stood beside a broken journey and tried to get it moving again.
+On one of these trips our minibus got stuck on the road, and the visit to the market was cancelled. Instead, we all had to [get the minibus out](/thoughts/finding-solutions-through-shared-experiences/).
 
-Eventually the trip continued. Most of those hikes have blurred into one long walk in my memory, and this one stays separate because it went wrong.
-
-I can't remember what I hoped to find at the market. I remember all of us standing around a minibus that wouldn't move.
+It was a lot more fun than the market.

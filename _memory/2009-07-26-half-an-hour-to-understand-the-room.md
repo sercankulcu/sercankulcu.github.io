@@ -2,7 +2,7 @@
 title: "Half an Hour to Understand the Room"
 date: 2009-07-26
 period: abroad
-description: "You prepare for the language and the money. At a nightclub in Montreal I met the other kind of rule, the kind that nobody there knew they were following."
+description: "We told the doorman in Montreal the truth: we were a group of men without women, and our intentions were obvious. He didn't know what we wanted."
 tags:
    - montreal
    - travel
@@ -10,10 +10,16 @@ tags:
    - culture
 ---
 
-We started explaining ourselves to the doorman before he had asked us anything. We were a group of men at a large nightclub in Montreal, and somewhere along the way we had learned that this could be a problem at the door. He looked at us with a completely blank face. He had no idea what we were talking about, and his confusion told us more than any answer could have: we had brought a rule from home, and in Montreal nobody was enforcing it. We paid the fifteen-dollar entrance and went in. It was the last thing that evening that came with a clear number.
+The biggest and most crowded nightclub I saw in Montreal was called 1234. It had three floors, not counting the basement, which was the biggest and most crowded toilet I saw in Montreal.
 
-Inside, we did what people do in a place they can't read yet. We stood still and watched. Each floor seemed to belong to a different kind of night. The first had the bar, the loud music and a crowd that danced well past wherever the dance floor was meant to end. The next was quieter and felt more private. On the top floor people sat, smoked and rested, as if they had already spent most of their energy downstairs.
+At the door we were honest with the bouncer. "Can we come in?" we asked. "We have no girls with us. It's obvious why we're here." In Turkey a group of men without women often has a problem at the door.
 
-What kept surprising me wasn't the building but the people in it. They stood closer to each other than I expected, dressed in ways I wasn't used to, and treated some kinds of contact between strangers as completely ordinary. None of it was strange to anyone except us, so nobody thought to explain it.
+He didn't understand. We explained it again, more slowly. No girls. Obvious. He just stared at us with an empty face.
 
-The evening showed me where the real difference sits when you travel. The language, the money and the street signs you prepare for. The rules nobody knows they are following are the ones that catch you, and the only way to learn them is to stand and watch. It took us about half an hour. The club hadn't changed in that time; we had simply stopped measuring every movement against the nights out we already knew.
+"So we're going in," we said, and we went in. It was fifteen dollars.
+
+If you're Turkish, you spend the first half-hour just watching and trying to work out the rules. People danced wherever they liked. A man walked up to a woman he didn't know, they danced arm in arm for five minutes, and then he walked away again. Nobody got angry. Nobody's brother appeared.
+
+After half an hour we decided to try it too. The girls spun us round for five minutes and sent us back to where we had come from.
+
+The floor above was for couples who wanted to kiss, so we didn't stay there long. The top floor was for smokers and for people who were trying to get sober. One of them had taken off his shoes and was just sitting there.

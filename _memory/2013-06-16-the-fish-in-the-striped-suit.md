@@ -2,21 +2,19 @@
 title: "The Fish in the Striped Suit"
 date: 2013-06-16
 period: everyday
-description: "Whenever I dive in Kaş, the same small, colourful fish is there before me. I once wrote its biography, and got two of the most important things wrong."
+description: "When you go diving in Kaş, you always meet the same small, colourful fish. I wrote a serious article about it, and two of my facts were wrong."
 tags:
   - summer
   - observation
   - travel
 ---
 
-If you dive in Kaş, on the southern coast of Turkey, there is one fish that you will certainly see. You don't have to look for it. It comes to look at you.
+If you go diving in Kaş, on the south coast of Turkey, there's one fish that you'll certainly meet. It's small and bright, it has stripes like a suit, and it's usually alone. In Turkish it's called *gün balığı*, and in English it's the [ornate wrasse](https://en.wikipedia.org/wiki/Ornate_wrasse).
 
-In Turkish it is called *gün balığı*, "day fish." In English it is the [ornate wrasse](https://en.wikipedia.org/wiki/Ornate_wrasse), and for scientists it is *Thalassoma pavo*, where *pavo* means peacock. It's about as long as your hand, and somebody has painted it with everything that was left in the box: green, blue, orange, and thin blue stripes from top to bottom like a badly behaved suit. It swims around the rocks and the seaweed, usually by itself, and picks up tiny shells and crabs all day long.
+In June 2013 I wrote a serious article about it, with the Latin name. I described its fins, and I explained where each of them began and ended. I wrote that it looks for tiny crabs and worms among the stones and the seaweed. I wrote that its body is the same as the body of the [yellow princess](/art/malawi-tank/), which is an aquarium fish.
 
-In June 2013 I wrote a small encyclopedia entry about it. I was proud of that entry. I described the fin on its back, which runs from the neck almost to the tail. As an aquarium person, I noted that its body has the same shape as a [yellow princess](/art/malawi-tank/), a fish from a lake in Africa that I knew from my own hobby. I wrote that it never grows longer than 20 centimetres and that nobody fishes for it, because it can't be eaten.
+I also wrote that it never gets longer than twenty centimetres, and that nobody catches it, because you can't eat it.
 
-Both of those were wrong. It can reach 25 centimetres, and in the eastern Mediterranean people do catch it, with a hook and with traps. I don't know any more where I got that from.
+It can be twenty-five centimetres long, and people do catch it.
 
-I had also left out the best part, because I didn't know it. The striped ones that I kept meeting were mostly females. The large males look so different, with a red head marked in blue, that you could take them for another species. And a male can begin life as one of the striped ones. When a group needs a male, a female changes sex and takes over the job, along with the new colours.
-
-So for years I had been greeting the same fish in the same place, and had never noticed that some of them had changed their entire lives since my last visit.
+There was something else that I didn't know. The striped ones are mostly females. When there aren't enough males, one of the females changes and becomes a male, and puts on a different suit. So I can't be sure who I met down there.

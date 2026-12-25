@@ -2,7 +2,7 @@
 title: "We're Starting"
 date: 2012-06-16
 period: everyday
-description: "I was waiting for an eye procedure, full of doubts, when the doctor came in and said, \"Come on, kids. We're starting.\" It was enough."
+description: "I went to have my eyes lasered, and I was full of doubts. Then the doctor came into the operating theatre and said five words to all of us."
 tags:
    - trust
    - fear
@@ -10,14 +10,12 @@ tags:
    - growing-up
 ---
 
-I didn't like hospitals. I especially didn't like the moment when a medical decision stops being a conversation and becomes something that is actually going to happen.
+In 2012 I had an operation on my eyes, so that I wouldn't need glasses any more. I had wanted it myself, but I still had question marks in my head.
 
-I was waiting for an eye procedure when the doctor came into the room. He looked completely at home there. Then he said something like, "Come on, kids. We're starting."
+People had told me about eye doctors. "They say the same thing to everybody," they said. "'Your eyes are perfect for this operation.' They only want your money." I knew that kind of salesman from clothes shops. The jacket is clearly too small for you, and he says that it was made for you. If this doctor had been like that, I would have got up and gone home.
 
-That sentence [changed the room](/thoughts/how-emotions-can-transfer-between-people/). There was nothing dramatic about it. He didn't make a speech, and he didn't promise that everything would be perfect. He simply sounded like someone who knew exactly what came next. I remember thinking that if he had said we were going to war, I might have stood up and followed him. The thought was ridiculous, but the trust behind it was real.
+He didn't try to sell me anything. He did about ten operations a day, five people at a time, and I was one of the five. He came into the operating theatre and said, "Come on, children, we're starting."
 
-Before that day, I had carried the usual doubts. Was this really necessary? Was I being pushed into something? Was I making the right decision? One sentence didn't answer those questions. But once the moment arrived, I needed something other than information. I needed confidence that didn't sound like a sales pitch, and he had it.
+I can't explain [how he said it](/thoughts/how-emotions-can-transfer-between-people/). If he had said, "Come on, children, we're going to war," I would have got up and followed him.
 
-The procedure that seemed so large to me was clearly routine for him. Not unimportant, just routine, and that was what calmed me down. He didn't pretend it was nothing; he only made it look manageable.
-
-The room has faded by now. The sentence hasn't, and neither has the strange relief of believing that the person saying it knew what he was doing.
+He took the glass that had stood between me and the world and threw it in the bin. There aren't many people I think of with so much love, and I only met him because I couldn't see.

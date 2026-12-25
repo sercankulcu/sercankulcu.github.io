@@ -2,7 +2,7 @@
 title: "The Sticky Floor"
 date: 2022-06-01
 period: academia
-description: "Someone had spilled beer in the office the night before, and my shoes stuck to the floor. I sat down anyway and began to write my thesis."
+description: "On the morning when I wanted to start writing my doctoral thesis, there was beer all over the office floor. I sat down and wrote for seven days."
 tags:
    - academia
    - university
@@ -10,14 +10,14 @@ tags:
    - resilience
 ---
 
-It was the beginning of summer in 2022, and someone had drunk beer in the office the night before. Most of it had ended up on the floor.
+At the beginning of the summer of 2022 somebody drank beer in our office at night, and most of it ended up on the floor.
 
-When I opened the door in the morning and tried to walk to my desk, my shoes stuck at every step. There was a small sound each time I lifted a foot, as if the room didn't want to let me go. I looked at the floor, and then at the desk. This was where I was going to start writing my thesis.
+I opened the door in the morning, and my shoes stuck to the floor at every step. When I lifted a foot, it made a small noise. I had chosen that day to start writing my doctoral thesis.
 
-It wasn't the clean desk and the silence that such a day is supposed to have. But the floor would dry whether I watched it or not, so I sat down, opened the document and started.
+I walked to my desk, one noise at a time. I sat down, opened a new document and started.
 
-That was the first day of a strange week. I worked until three or four in the morning, slept a little, came back and went on. I wrote, read, corrected, deleted and wrote again. After a while the days lost their edges, and morning, evening and weekend became different names for the same thing. I stopped asking whether it was possible to finish, because the question didn't help. The only useful one was how much I could get done before I was too tired to go on. At some point I was too tired even to doubt it.
+I wrote until three or four in the morning, slept a little and came back. The next day I did the same. After a while I didn't know if it was a weekday or the weekend. I stopped asking myself if I could finish it, because the question didn't help.
 
-After seven days it was there. It wasn't perfect, and it certainly hadn't been easy, but there was a thesis on the screen where there had been an empty document.
+After seven days there was a thesis on the screen. It wasn't perfect, but it was there.
 
-I couldn't tell you now on which day I wrote which chapter. I can still hear my shoes on that floor.
+I can't tell you which chapter I wrote on which day. I can still tell you what that floor sounded like.

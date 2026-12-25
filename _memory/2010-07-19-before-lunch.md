@@ -2,7 +2,7 @@
 title: "Before Lunch"
 date: 2010-07-19
 period: military
-description: "Military paperwork, telephone, internet, water and electricity, all cancelled in Ankara in one morning. Nobody gives you a certificate for that."
+description: "In one morning I sorted out my army papers and cancelled the phone, the internet, the water and the electricity in Ankara. It took 4.5 hours."
 tags:
    - ankara
    - bureaucracy
@@ -10,12 +10,10 @@ tags:
    - places
 ---
 
-At the electricity office they needed the meter reading. The meter, of course, was on the wall of my apartment, back across part of the city.
+Before I went into the army, I had to close down my life in Ankara. I left home at about half past eight in the morning.
 
-Until then the morning had behaved suspiciously well. I had left home at about half past eight with a list, and any item on it could normally take a whole day in Ankara: military paperwork, a telephone and internet account to close, the water to cancel, the electricity to cancel, and a friend to reach afterwards. At the military office I handed over my papers and came out with one line crossed off. At the telephone office it was another counter, another short conversation, another account closed.
+First I went to the military office in Dikimevi and got my papers. Then I went to the telephone company in İncesu and cancelled the phone and the internet. Then I went to the electricity company. They wanted to know what the meter said, so I went home again and read the meter. On the way back I went to the water company and cancelled the water. Then I went back to the electricity company with my number, and I cancelled the electricity.
 
-So I crossed the city again, let myself into the apartment, read the number from the wall, wrote it down carefully and left. For a few minutes my home was a branch of the electricity company. Then came the water office, and then the electricity counter a second time, where the office accepted the number on my piece of paper.
+After that I had no phone, no internet, no water and no light, so I went to my friend's house in Balgat. It was about one o'clock.
 
-That was the only setback. No one told me to come back tomorrow, no document went missing, no one sent me away for a photocopy.
-
-At about one o'clock I reached my friend's place and looked at the time. Nobody hands out certificates for cancelling utilities, and I knew how silly it would sound if I tried to explain it. Four and a half hours, the list was empty, and lunch hadn't started yet.
+That's four and a half hours. If you've ever tried to do even one of these things in Ankara, you'll understand why I think it's a record.

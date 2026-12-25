@@ -2,7 +2,7 @@
 title: "The Table Was Too Small"
 date: 2012-07-17
 period: everyday
-description: "Somebody suggested a game of okey in a modern coffee shop. I looked at the table, thought of the tiles, the tea and the elbows, and knew it wouldn't work."
+description: "You need three things for a good game of okey: cigarette smoke, a wide table and the right kind of saucer. Starbucks doesn't have any of them."
 tags:
    - daily-life
    - nightlife
@@ -10,12 +10,10 @@ tags:
    - humor
 ---
 
-Someone suggested playing [okey](https://en.wikipedia.org/wiki/Okey) in a modern coffee shop, and I looked at the table and knew it wouldn't work. It was too small.
+Okey is a Turkish game that is played with small numbered tiles. Four people sit round a table for a whole evening and shout at each other.
 
-I had a simple theory about okey: the game needed more than a set of tiles and four players. It needed a large table. It needed tea in the familiar tulip glass on its small saucer. In my memory it also came with the smoky air of the places where I had learned to play, although that part is better left in the past.
+Three things make it a good game: cigarette smoke, a wide table, and tea on a red and white saucer.
 
-Okey takes up space. Each player has a rack of fourteen or fifteen tiles standing in front of them, discarded tiles collect at every corner, and the draw pile sits in the middle. Add four cups, four pairs of elbows, hands reaching across, and conversation that needs room to lean back. On a small café table, a relaxed game turns into a negotiation over square centimetres.
+Now imagine playing it at Starbucks. You aren't allowed to smoke there. The tea comes in a paper cup. And the tables are so small that you couldn't even put down the tiles.
 
-Nothing in the rules forbade the place. The game doesn't ask for a particular chair, glass or room. But through repetition the setting had become part of the game for me. The click of the tiles belonged with certain sounds, the tea belonged with certain objects, and the table belonged with enough space to forget that it was there.
-
-What surprised me was how strongly I felt about it. It wasn't simple nostalgia, since I was happy to see the smoke go. Yet a table that was too narrow was enough to make the whole idea feel wrong. It showed me which part of the old habit I actually cared about. It wasn't the place or the atmosphere. It was the space to play without thinking about the space.
+Please don't try it.

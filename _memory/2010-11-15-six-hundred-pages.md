@@ -2,23 +2,17 @@
 title: "Six Hundred Pages"
 date: 2010-11-15
 period: military
-description: "Reading Zola's Germinal during military service: a story you could tell in six sentences, spread over six hundred pages without ever becoming boring."
+description: "I read Zola's Germinal while I was in the army. You could tell the whole story in six sentences, but he took six hundred pages, and he was right."
 tags:
    - books
    - military-service
    - habits
 ---
 
-In November 2010, during my military service, I finished Émile Zola's [*Germinal*](https://www.gutenberg.org/ebooks/5711).
+I read *Germinal* by Émile Zola while I was doing my military service.
 
-You could tell the story in six sentences. A young man without work arrives at a mining town in northern France. He goes down into the mine and lives beside a family that has worked there for generations. The company cuts what it pays, and the miners go on strike. The strike brings hunger, and then soldiers with rifles. The miners lose and go back to work. Somebody damages the shaft, and the mine fills with water.
+You could tell the whole story in six sentences. Zola took six hundred pages, and I wasn't bored for a moment. I still don't know how he did that.
 
-Zola needed about six hundred pages for this, and I was never bored. That seemed to me an achievement almost separate from the book itself.
+Towards the end people begin to die. Some of them you don't expect at all. The others you've been expecting for a long time, and you've been hoping that you were wrong. It gave me a very strange feeling.
 
-It's the last part that stays with you. Some of the deaths come from nowhere. Others you see coming for a hundred pages, and you keep reading slowly, as if that could help. I put the book down with a strange, heavy feeling that I couldn't quite name.
-
-I copied some lines from the Turkish translation into my notes. One of them said that habit was killing the shame of being naked. In the novel it is about a family of ten in a small house, who wash one after another in the same tub because there is nowhere else to do it. Military life works in a similar way. A lot of men sleep, wash and dress in the same place, and after a few weeks nobody notices things that were embarrassing on the first day.
-
-Another line said that living packed together like fish isn't living. That one I didn't need to have explained.
-
-It would be silly to compare my service with a mine in the 1860s. I was warm, I was fed, and I knew [the exact number of days](/memory/2010-11-16-sixty-two/) I had left. The miners had no such number.
+It was a good book for a place where I had [sixty-odd days](/memory/2010-11-16-sixty-two/) left and nowhere to go.

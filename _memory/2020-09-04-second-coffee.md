@@ -2,7 +2,7 @@
 title: "Second Coffee"
 date: 2020-09-04
 period: family
-description: "In the quarantine months the coffee machine became my clock. The first cup meant morning, and the second meant that enough of the day had passed."
+description: "We bought a filter coffee machine, and all the other machines in the kitchen lost their jobs. During the quarantine it worked harder than I did."
 tags:
    - food
    - pandemic
@@ -10,12 +10,10 @@ tags:
    - habits
 ---
 
-Coffee, water, switch, wait. During the quarantine months I went through that sequence two or three times a day, and the coffee machine slowly became part of the clock. The first cup meant that morning had begun. The second meant that enough of the day had passed to need an interruption. Sometimes there was a third, and that usually said more about the day than about the coffee.
+There were several coffee machines in our kitchen, one for every kind of coffee. Then I bought one for filter coffee, and I never touched the others again.
 
-Outside the house everything kept moving: news, case numbers, new restrictions, old restrictions lifted and brought back. Inside, the machine sat on the counter and did nothing remarkable, and that was exactly why it mattered. It was one of the few things in those months that behaved the same way on Tuesday as on Saturday.
+Turkish coffee is too small for me. As for instant coffee, nobody knows what it really is, although I've [made it in my sleep](/memory/2018-11-05-the-wrong-cup/).
 
-I had other ways to make coffee, but after buying the machine I stopped using most of them. Filter coffee became the default without any decision on my part. One method was easier, then more familiar, and after a while the others began to feel slightly wrong. I even started to have opinions about which packages were worth buying and which seemed too cheap to trust. Then prices changed, the exchange rate moved, the news changed again, and the machine went on making the same cup.
+In the quarantine of 2020 I drank filter coffee two or three times a day, and it went down very well.
 
-So much of that year has blurred, and this small habit hasn't. I think it is because the days then had no edges. The ordinary markers of a working day had gone quiet, and nothing told me where the morning ended and the afternoon began. The second coffee was the edge I made myself. It didn't define that period, which would be too much to ask of an appliance, but it defined some of its hours, and it cut long, shapeless days into pieces small enough to get through.
-
-When that year comes back to me now, it comes back at this scale: a room, a machine, and the second coffee of the day.
+I can also give you some advice about prices. In September 2020, when a dollar was 7.43 lira, half a kilo of good coffee cost forty. There was one for twenty as well. Don't be so mean. Stay away from it.

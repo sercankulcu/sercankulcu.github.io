@@ -2,23 +2,15 @@
 title: "The First Bitter Cup"
 date: 2012-06-25
 period: everyday
-description: "My first tea without sugar tasted wrong, and so did the next ones. Weeks later somebody gave me a sweet one by mistake, and now that one was wrong."
+description: "I had always drunk tea with sugar, and then I tried to give it up. The first sip was bad enough, and then somebody gave me tea that had been standing."
 tags:
    - food
    - habits
    - daily-life
 ---
 
-The first cup of tea without sugar tasted wrong.
+If you've always drunk your tea with sugar, it's hard to [give up the sugar](/thoughts/the-power-of-small-actions/). I know, because I tried.
 
-It wasn't simply less sweet. It seemed like a different drink, one that had been hiding underneath the tea I knew. The bitterness was sharper, the smell stronger, and every sip reminded me that something was missing.
+I had never thought of green tea as something sweet. Compared with black tea without sugar, it's a dessert.
 
-For years I had never thought of sugar as an addition. Tea arrived, sugar went in, and the two actions belonged together. My hand reached for the sugar almost before I had decided to drink. That morning I left it alone. I took another sip and wondered why anyone would choose to drink tea like this. People who already took it without sugar had promised that one day I would taste the tea itself. At that moment I wasn't interested in the tea itself. I wanted the old glass back.
-
-Still, I carried on. For several days, each glass began with the same small disappointment. Then something changed so slowly that I didn't notice when it happened. The bitterness became less aggressive, and the missing sweetness stopped announcing itself.
-
-One afternoon, someone gave me tea with sugar by mistake. I drank it and was surprised: it was too sweet. The taste I had once considered necessary now covered everything else. I looked at the glass as if someone had changed the recipe. Nothing in the tea had changed. The difference was in me.
-
-Habits rarely announce [the moment they become habits](/thoughts/the-power-of-small-actions/). They come in quietly, repeat themselves and start to feel natural, and we only see how strong they are when we take them away. Tea made the whole process easy to see. First the glass without sugar tasted incomplete. Then it became ordinary. Finally the old version became strange.
-
-I can place the first bitter glass, and I can place the unexpectedly sweet one. Somewhere between those two, without any announcement, normal had moved.
+It's hard enough when the tea is fresh. But sometimes they bring you tea that has been standing in the pot for hours. You take the first sip, and you need all your strength to keep it inside.

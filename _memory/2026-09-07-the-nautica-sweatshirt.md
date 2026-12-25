@@ -2,7 +2,7 @@
 title: 'The Nautica Sweatshirt'
 date: 2026-09-07
 period: university
-description: "At a New Year's party Özem gave me a Nautica sweatshirt with her perfume on it. The faces and the rooms have faded, but the smell hasn't."
+description: "At a New Year's party in a crowded student house, Özem gave me a Nautica sweatshirt. She had sprayed her perfume on it, and I still don't know why."
 tags:
    - university
    - year-end
@@ -10,12 +10,12 @@ tags:
    - youth
 ---
 
-Somewhere after midnight, in a house so crowded that nobody had a proper place to sit, Özem gave me a Nautica sweatshirt. She had sprayed perfume on it. Of everything that happened that New Year's Eve, the smell is what I remember most clearly.
+It was New Year's Eve, and it was the year after maNga brought out "Cambaz". You heard that song everywhere.
 
-It was the year after maNga released *Cambaz*, and that song was everywhere for us. It belonged to those years so completely that when I hear it now I don't only hear the music. I remember a kind of night and a kind of crowd, and the confidence of being young enough to believe that every New Year's Eve might be the unforgettable one.
+We started the evening in a club. I don't remember what we ate or who had chosen it. After midnight we went on to the house of a student who was a few years above us. There were so many people that nobody could sit down properly. Some of them sat on the floor, and some of them were trying to find a corner of the sofa.
 
-We started the night at an entertainment place. I couldn't tell you what we ate, when we arrived or who chose it. What remains is the noise, the smoke, the laughter and the waiting for midnight. Afterwards we went on to the house of a student from one of the upper years. People sat on the floor, others tried to find a corner of the sofa, someone talked loudly over the music. Nobody had enough space and nobody minded. At that age a roof, some friends, music and somewhere to lie down for a few hours were enough for a night to count as a success.
+Somewhere in the middle of this Özem gave me a sweatshirt. It was a Nautica, and she had sprayed her perfume on it.
 
-I still don't know what the perfume meant. Maybe she sprayed it casually. Maybe it meant something. Maybe I gave it more weight later, the way memory enlarges small gestures. I have stopped trying to decide, and I think that is part of why the moment has lasted: it was never explained, so it never closed.
+She didn't explain it, and I still don't know why. Perhaps it meant something, and perhaps it didn't.
 
-For a while afterwards the sweatshirt wasn't just a sweatshirt. The crowd, the cold outside, the music and Özem's perfume were all caught in the fabric, and they stayed there longer than the night did. The faces from that house have blurred and the rooms are gone. But when *Cambaz* plays, I don't think of the band first. I think of that crowded house after midnight, and of Özem's perfume on a Nautica sweatshirt.
+For a while after that the sweatshirt smelled of her perfume. I've forgotten the faces in that house, and I've forgotten the rooms. But when I hear "Cambaz", I don't think of the band. I can smell that sweatshirt.

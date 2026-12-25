@@ -2,22 +2,26 @@
 title: "The Hidden Sentence"
 date: 2010-06-14
 period: love
-description: "I said it might get colder, and she heard a criticism of her clothes. I had left two sentences unsaid, and I was surprised that she had missed them."
+description: "I told her that she could change her clothes, because I thought it might get cold. She heard something else, and I'm still trying to work out what."
 tags:
    - communication
    - relationships
 ---
 
-She suggested going for a walk, and I agreed, although I didn't really feel like it. That should have been the first warning.
+Here is an example of how men and women talk to each other.
 
-The sentence I said was "Okay." The sentence I didn't say was "I'd rather stay at home, but I don't want to disappoint you." Only one of them reached her.
+"Come on, let's go for a walk," she said.
 
-Later, after we had walked for a while, she suggested going somewhere busier. I agreed again and said we could stop by home first so that she could change her clothes. My reason was practical: I thought it might get colder.
+"All right," I said. I didn't want to go for a walk, but I didn't want to make her angry either.
 
-She heard criticism. "If my clothes are so bad, why didn't you say so before?"
+We walked for a while. "I'm bored," she said. "Shall we go to Kızılay instead?"
 
-I had meant the temperature, and she had heard her appearance, and the distance between the two was enough to turn an ordinary walk into an argument.
+"Yes, but let's go home first," I said. "You can change your clothes if you like."
 
-At the time I treated this as proof that men and women speak different languages. The simpler explanation took me longer. I hadn't said that I didn't feel like walking, and I hadn't said that I was worried about the cold. Then I was surprised that she had missed two sentences which had never left my head. I knew why I'd said what I said, so I assumed that everyone could see it.
+What I meant was that it might get cold in the evening, and I didn't want her to freeze. I didn't say this part. I thought it was obvious.
 
-"It's going to get cold" would have been enough. It has five words, and I had all of them ready.
+"If I looked so terrible," she said, "why didn't you tell me before we left the house?"
+
+I have a simple brain, and it needs short sentences, such as "I'm bored" or "I want this" or "It was lovely." Women, on the other hand, can hide a sentence inside another sentence. You listen, and you think, that was about me. Then you think about it again, and it wasn't about you. Then you think about it once more. A computer that does this has to be restarted.
+
+I explained all this on a Sunday night, after quite a few drinks, on a website where the readers give marks. The title was "Men Are Idiots". At first it got wonderful marks, and then it got terrible ones. My theory is that the women saw the title first and read the text afterwards.

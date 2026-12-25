@@ -2,7 +2,7 @@
 title: "The Year Would Not Stay in One Column"
 date: 2023-12-28
 period: academia
-description: "In 2023 I became an Assistant Professor, and it was also a year of family worries. In the evenings I fixed pages on this website, one at a time."
+description: "In 2023 I became an Assistant Professor, which is one line in my CV. In the evenings I repaired pages on this website, one page after another."
 tags:
    - academia
    - career
@@ -10,14 +10,10 @@ tags:
    - year-end
 ---
 
-Fix a page, finish a note, solve one technical problem, close the computer. That was how many of my evenings in 2023 ended, and if I spent an hour on a page, the page was better at the end of the hour.
+In 2023 I became an Assistant Professor. In my CV it's one short line, and there are [years of work](/memory/2022-12-29-two-things-in-the-same-year/) behind it.
 
-It mattered because little else that year worked like that. In 2023 one line of my CV changed: I became an Assistant Professor. [Years of work](/memory/2022-12-29-two-things-in-the-same-year/) stood behind it, and the result fitted into three words. On paper it made the whole year look as if it had moved in one clear direction.
+If you read only the CV, it was a very good year. But there were also problems in the family, and there were weeks when nothing went the way we had planned. I would arrange my day in the morning, and by the afternoon it didn't matter any more.
 
-It hadn't. There were weeks when ordinary routines broke apart and every plan had to be made smaller. Family concerns came into days arranged around work, and they didn't wait for a free evening. Something urgent in the morning could stop mattering by the afternoon, because something that actually mattered had arrived. I won't list those weeks here, and what I remember is less their details than how little of them was in my hands.
+There was very little that I could do about it. So in the evenings I sat down and worked on this website. I repaired a page, or I finished a note, or I solved one small technical problem. Then I closed the computer.
 
-So in the evenings I worked on my website, followed new interests, and went back to modest projects that could be improved one page or one technical change at a time. None of it touched the larger worries, and I didn't expect it to.
-
-A year-end summary would put the promotion under *good* and the hard weeks under *bad*. The evening pages would fit in neither column; they were what I did while waiting for the trouble to pass.
-
-The title moved forward, the family worries didn't wait, and on most evenings the page still got built.
+It didn't help with anything else. But when I had worked on a page for an hour, the page was better than before, and I couldn't say that about many things that year.

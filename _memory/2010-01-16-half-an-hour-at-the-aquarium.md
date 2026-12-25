@@ -2,7 +2,7 @@
 title: "Half an Hour at the Aquarium"
 date: 2010-01-16
 period: family
-description: "My advice for beginners at living alone: get some very tough fish, switch on the aquarium light when you are bored, and watch half an hour disappear."
+description: "My course for people who are going to live alone has only one lesson. Buy fish that can survive a week without food, and turn on the light."
 tags:
    - solitude
    - home
@@ -10,16 +10,10 @@ tags:
    - humor
 ---
 
-Somebody once opened a topic on the internet called "a course in living alone, for beginners." People wrote about cooking, laundry and paying the bills on time. My advice was to buy fish.
+If you're going to live alone for the first time, I have a short course for you.
 
-I was quite specific about the fish. They had to be able to go a week without food, and they had to put up with water that wasn't always as clean as it should be. In other words, I was looking for animals that could survive a bachelor. A week was a realistic number for someone whose job sometimes took him out of the city.
+Go and buy some fish. Don't choose the beautiful ones. Choose the kind that can live for a week without food and doesn't mind dirty water, because sooner or later you will test them on both.
 
-The rest of the course was short. When you're very bored, turn on the aquarium light, sit down and watch. Every time I did this, about half an hour disappeared.
+When you're really bored, turn on the light in [the aquarium](/art/malawi-tank/) and sit down in front of it. The fish will swim to one side, and then they will swim to the other side. Every time I sat down there, half an hour went by.
 
-I had been reading about fish for a while by then. I knew that the *iceman* (its real name is *Pseudotropheus acei*) likes the upper part of the tank, is never shy, and is so curious that it can damage the eyes of a small catfish just by checking what they are. I also knew that there's a "talking" catfish from South America that makes noises when you take it out of the water. I liked the idea of a pet that speaks only to complain.
-
-What I didn't expect was how well the half hour worked. Television asks you to follow something. Fish don't care whether you follow. One of them swims to the corner, thinks about it and swims back, and somehow you stay for the next one.
-
-So the course has only one lesson. If you live alone, keep something in the house that moves without you.
-
-There's a [tank with icemen](/art/malawi-tank/) on this site now, drawn in pixels.
+That's the end of the course.

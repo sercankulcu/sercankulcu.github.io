@@ -2,7 +2,7 @@
 title: "Passed on the First Try"
 date: 2010-05-13
 period: university
-description: "The complete list of courses I passed on the first try at university. It is short, and only one of them has anything to do with computers."
+description: "This is the full list of courses I passed at the first attempt at university. It has five lines, and nobody ever failed the last one anyway."
 tags:
    - university
    - education
@@ -10,9 +10,7 @@ tags:
    - humor
 ---
 
-Somebody asked which university courses had made us cry. I couldn't decide where to begin, so I answered the opposite question. It was much quicker.
-
-These are the courses I passed on the first try:
+Somebody asked which university courses had made us cry. There were too many of mine to mention, so I made the opposite list. These are all the courses I passed at the first attempt.
 
 - Turkish Language and Literature
 - Economics
@@ -20,12 +18,6 @@ These are the courses I passed on the first try:
 - Psychology
 - Introduction to Computer Engineering
 
-I studied computer engineering. If you look at the list again, you will see the problem.
+I was studying computer engineering, so I was pleased to see it there at the end. But I should be honest. Nobody had ever failed that one.
 
-The first four could belong to any student in the country. They would make a fine beginning for a person with broad interests and no particular profession. The last one is the only course on the list from my own department, and I can't be proud of it, because nobody failed it. I think you passed by finding the room.
-
-Everything else, the courses with matrices, circuits, proofs and pointers, I got to know properly. I met every one of them at least twice. By the second year I could have finished some of the teachers' jokes for them.
-
-I didn't enjoy it then, and I wouldn't suggest it as a method. Still, something strange happened in those second rounds. The first time, I was only trying to survive the term. The second time I knew where the difficult week was, and I arrived awake.
-
-Today I stand on the other side of the desk and [teach some of the same subjects](/teaching/). I can usually say in which week people will get lost.
+Now I [teach](/teaching/) at a university myself, and I try not to think about the list.

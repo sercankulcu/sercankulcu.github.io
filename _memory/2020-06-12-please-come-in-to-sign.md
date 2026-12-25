@@ -2,7 +2,7 @@
 title: "Please Come In to Sign"
 date: 2020-06-12
 period: academia
-description: "In the pandemic everything had moved online except one signature. For that they needed my hand, my pen and me, in the building, in person."
+description: "In June 2020 people said that we would all work from home for ever. I knew of a university where people still had to come in with a pen."
 tags:
    - work
    - university
@@ -10,12 +10,10 @@ tags:
    - pandemic
 ---
 
-Please come in. A physical signature was required.
+In June 2020, in the middle of the pandemic, people were saying that from now on everybody would work from home.
 
-By then classes had moved online, meetings had moved online, and documents travelled by email. Electronic signatures weren't new either. Turkey's Electronic Signature Law, No. 5070, had given secure electronic signatures the same legal force as handwritten ones since 2004. In the middle of remote life, the institution had still managed to keep one step that wasn't digital, and it sat exactly where a person most needed to stay at home.
+I didn't believe it. There was a university, whose name isn't important, where all the lessons had moved to the internet. The university also had electronic signatures. They were official, and on paper everybody used them.
 
-What struck me wasn't that the technology was missing. It was there. The document could move electronically right up to the moment when somebody printed it, and from that point it needed my hand, my pen and my body in the building. The screens had changed, but authority still seemed to live in paper.
+Still, people were called in. Sometimes it was for a signature, which had to be a real one, with real ink. Sometimes it was for a meeting, which had to be face to face.
 
-Before the pandemic a request like this would hardly have been worth a second thought. An unnecessary trip was only a small inconvenience then. That spring every trip came with a question that was hard to ignore: why must this person be here? Sometimes there's a good answer. In this case, as far as I could tell, the only answer was that the procedure had always worked this way.
-
-The request showed me how little the new tools had touched the old habits. An institution can buy new software and still keep the same rituals inside it, like building a modern machine around an antique lever and insisting the lever is essential. The future was working perfectly well, and it still wanted me to come in and sign.
+The lessons were allowed to stay at home.

@@ -11,7 +11,7 @@ You send your sister a message asking whether she's coming for the holiday. Two 
 
 The story was complete, detailed and wrong. And it felt exactly as convincing as a true one would have.
 
-Pleasant stories do this too. I once walked out of a job interview [working out how many months I'd need to resign properly](/memory/2012-06-10-before-the-offer/) from the job I had. Everyone had been friendly, and they'd asked when I could start. No offer ever came. I had built the next stage of my life out of one question about dates.
+Pleasant stories do this too. I once walked out of a job interview [working out how many months I'd need to resign properly](/memory/2012-06-10-before-the-offer/) from the job I had. Everyone had been friendly, and I took that for an answer. No offer ever came. I had built the next stage of my life out of three friendly faces.
 
 That's the unfair advantage a thought has over evidence: it's already inside. Evidence has to be collected, checked and compared. A thought just turns up, in my own voice, sounding like something I already know. If I think someone is angry with me, it feels like information about them, when it may only be information about my mood. If I imagine that a project will fail, fear makes the prediction feel tested before anything has happened. Even a clear memory hides how much of it my mind has rebuilt since. None of these arrives with a label saying "unverified".
 

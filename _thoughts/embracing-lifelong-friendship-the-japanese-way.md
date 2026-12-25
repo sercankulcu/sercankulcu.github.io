@@ -13,7 +13,7 @@ What interests me most isn't the money or even the claims about long life. It's 
 
 I used to think strong friendships survived mainly because the people involved cared enough about each other. If the feeling was real, the friendship would take care of itself. Now I think care is only part of the story. The long friendships I've seen, in my own life and in other people's, usually rest on some kind of structure: a habit, a date, a reason to meet that doesn't depend on someone remembering to call.
 
-In one office where I worked, the structure was a single word. About once an hour a colleague stood up and said ["Balcony?"](/memory/2009-08-24-balcony/), and we followed him out for five minutes. He didn't even smoke. When he left for his military service, the balcony was still there, but the habit had gone with him.
+In one office where I worked, the structure was one man. Every hour [a colleague stood up](/memory/2009-08-24-balcony/) and took all of us out to the balcony. He didn't even smoke. Then he left for his military service.
 
 Modern friendship is often so informal that it breaks without anyone breaking it. We like one another, we intend to meet, we say we should talk more often. Then work gets busy, someone has a child, someone moves to another city, and the months disappear. There's no argument and no betrayal. The relationship simply loses its place in the week, and after a while it loses its place in our thoughts as well. A few friendships [survive that kind of silence](/thoughts/why-some-friendships-survive-long-silence/). Most need more help.
 

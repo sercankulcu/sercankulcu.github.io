@@ -2,7 +2,7 @@
 title: "The Letter Left My Pocket"
 date: 2009-05-23
 period: work
-description: "I carried a resignation letter to work for a long time. Handing it in turned out to be easier than deciding every single day not to."
+description: "Before military service, many Turkish men carry a resignation letter in their pocket for months. The good part begins when they finally hand it in."
 tags:
    - work
    - career
@@ -10,12 +10,10 @@ tags:
    - uncertainty
 ---
 
-For a long time I went to work with a resignation letter ready, and I didn't hand it in.
+A Turkish man who hasn't done his military service yet doesn't resign when he wants to. He waits. If he leaves his job to join the army, the company has to pay him compensation. And nobody wants to start a new job only to leave it a few months later.
 
-Military service was approaching, and there were practical reasons to wait. Money mattered, and so did the timing. Taking another short job before leaving made little sense. So I kept working while the letter stayed ready, and every day I had the same private argument: now, later, maybe next week.
+So he writes his letter of resignation, puts it in his pocket and goes to work. The next day he goes to work again, and the letter goes with him. Every month his nerves get a little worse.
 
-Then the date came close enough that waiting stopped being useful, and I gave them the letter.
+Finally the army calls him. He takes the letter out of his pocket and hands it in, and suddenly he feels so light that he could float out of the building.
 
-The future didn't become any easier. Military service was still ahead of me, and there was no new plan waiting on the other side of it. Yet I felt lighter, and it took me a while to understand why. I had thought that resigning was the heavy part. In fact I had been resigning every morning for weeks, and then taking it back.
-
-About two weeks remained. The office was still there, but it had lost some of its power over me, because I knew I was leaving. Nothing was solved. One question had finally gone quiet.
+This feeling lasts for about two weeks. Then he has to report to the barracks.

@@ -2,7 +2,7 @@
 title: "Fifteen Dollars"
 date: 2009-07-23
 period: abroad
-description: "A night out in Montreal came with a price list, and I wrote it down: five to get in, 7.75 for a beer, fifteen for a dance I couldn't afford."
+description: "At a club in Montreal it cost five dollars to get in, 7.75 for a beer and fifteen for a four-minute dance. I had to be careful with my money."
 tags:
    - montreal
    - travel
@@ -10,12 +10,10 @@ tags:
    - money
 ---
 
-While I was watching the stage in Montreal, women came over to offer private dances. Fifteen dollars for a short one. I said no, because I didn't have the money to spend that way.
+On Saint Catherine Street in Montreal there was a club that had been open since 1982, and it was full almost every night. I can still give you the prices. It was five dollars to get in and 7.75 for a beer. A dance cost fifteen dollars and lasted four minutes.
 
-The night had a price list, and I wrote it down: five dollars to get in, 7.75 for a beer, fifteen for a dance. In my notes I worked out that about thirty-five dollars could buy a very good night, which is roughly entry, two beers and one dance.
+With tips, I calculated, a man could have a wonderful evening there for thirty-five dollars.
 
-The decision was easy in the moment, but I already suspected I might remember it differently at home. In a city you may never see again, fifteen dollars is also a question about whether you will ever stand in that room again, and the honest answer is usually no.
+I didn't have that kind of money. So I sat and watched the stage, and when one of the dancers came over and asked if I would like a private dance, I said no, thank you. Then another one came, and I said no, thank you again.
 
-I don't regret it, and I won't pretend it was wisdom; it was a matter of money. The dance I didn't buy never had the chance to disappoint me.
-
-The arithmetic I still have: five, 7.75, fifteen, thirty-five. Montreal offered me one more thing, and my wallet answered before I did.
+I supposed that I would understand what I had refused when I was back in Turkey.

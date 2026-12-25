@@ -2,19 +2,17 @@
 title: "Shoulder Height"
 date: 2010-06-18
 period: childhood
-description: "The wall I remembered as enormous barely reached my shoulder when I went back. As children we had needed a pile of stones and a whole team to climb it."
+description: "When we were children, it took a group of us and a pile of stones to climb that wall and reach the mulberries. Fifteen years later I went to see it."
 tags:
    - childhood
    - growing-up
    - nostalgia
 ---
 
-There was a wall in my childhood that I remembered as enormous. On the other side stood a mulberry tree, and reaching the fruit took planning. We gathered stones, stacked them carefully, tested the pile, and took turns climbing while somebody held the base.
+When I was a child, there was a wall, and if you got to the top of it you could eat mulberries. The wall was enormous.
 
-Years later I went back, and the wall barely reached my shoulder.
+It took a whole group of us to do it. We put stones on top of each other, and then we climbed onto the stones. It was very hard work.
 
-For a few seconds I felt cheated. This was the wall that had needed a team? This was what had separated us from the mulberries, as if they belonged to another country?
+I had always wondered how high that wall really was. Fifteen years later I went back and stood next to it.
 
-A child doesn't measure a wall in centimetres. He measures it by what it takes to get over it: how many stones, how much balance, how many friends to hold the pile. By that measure my memory had been quite accurate. It had been a very high wall. It had only been waiting for somebody to come back with longer legs.
-
-So I stood there looking at two walls in the same place. One was concrete, and I could have rested my elbow on it. The other took a whole afternoon to climb, and there were mulberries on the far side.
+It didn't even come up to my shoulder.

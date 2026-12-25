@@ -2,7 +2,7 @@
 title: "The Diploma in the Oven"
 date: 2010-05-27
 period: university
-description: "I finished university in February. In late May I called to ask about my diploma, heard that it wasn't ready yet, and worked out a theory to explain why."
+description: "I finished university at the beginning of February. At the end of May I rang to ask about my diploma, and I now have a theory about how it is made."
 tags:
    - university
    - graduation
@@ -10,20 +10,10 @@ tags:
    - humor
 ---
 
-I left university at the beginning of February 2010. Getting the [temporary certificate](/memory/2010-02-17-the-graduate-who-had-not-graduated/) had been an adventure of its own, so after that I decided to be patient and let them work.
+A diploma is a piece of paper that is very difficult to prepare. To be exact, it's a piece of cardboard.
 
-At the end of May I called.
+I finished with [the university](/memory/2010-02-17-the-graduate-who-had-not-graduated/) at the beginning of February. At the end of May I rang them. "I think you have a diploma of mine," I said.
 
-"There was going to be a diploma," I said.
+"Your diploma isn't ready yet," they told me.
 
-"It isn't ready yet," they said.
-
-A diploma is a piece of paper. To be exact, it is a piece of cardboard with a name on it, and they already knew the name. Four months is a long time for one piece of cardboard, so I tried to imagine what was happening to it.
-
-My theory was that they make each one by hand. Every day somebody carves a little off a large block, just a little, because one must not hurry. Then the piece is left in warm water overnight. In the morning it is carried outside and dried in the sun, and Ankara doesn't have much sun in February, which would explain the delay. This goes on through the spring. At the very end an old master, the only one left who knows how to do it, takes out his iron.
-
-I said that once it was ironed it would be delicious.
-
-It's strange to be waiting for the thing when you have already begun to live without it. I had a job. Nobody at work had asked to see the cardboard. The knowledge, whatever I had of it, had come out of the building with me in February and hadn't needed any time to dry.
-
-Still, I wanted it.
+I waited with excitement, and I tried to imagine what they were doing. I think it goes like this. Every day they carve the cardboard a little. Then they soak it in hot water, and then they leave it in the sun to dry. If they also iron it at the end, it will be perfect.

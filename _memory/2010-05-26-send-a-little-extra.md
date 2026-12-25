@@ -2,7 +2,7 @@
 title: "Send a Little Extra"
 date: 2010-05-26
 period: family
-description: "A text message from my younger brother asking for money, with formal greetings and a note about inflation, that I couldn't bring myself to delete."
+description: "My brother sent me a text message asking for money, with his regards and a note about inflation. I kept it, because one day I may need evidence."
 tags:
    - family
    - money
@@ -10,18 +10,10 @@ tags:
    - communication
 ---
 
-In 2010 there was one text message on my phone that I couldn't bring myself to delete. It was from my younger brother:
+There's a text message on my phone that I can't bring myself to delete. It's from [my younger brother](/memory/2010-04-24-the-older-brother-pays/), and it goes like this:
 
-> abi napiyon bana bu ay da para yolliyacakmisin? param yok. saygilar. iyi gunler...yollarsan biraz fazla yolla, malum enflasyon
+"Brother, how are you, will you send me money this month too? I have no money. Regards. Good day... If you do send it, send a little extra, inflation, you know."
 
-In English it would be something like this: "Abi, what are you up to, will you send me money this month too? I have no money. Respectfully yours. Good day... If you do send it, send a little extra. Inflation, you know."
+I'm not keeping it because I'm sentimental. I'm keeping it as evidence.
 
-*Abi* means older brother, and in this family it is also a job title.
-
-I have read a lot of official letters since then, and few of them are as well organised. He opens with small talk that lasts exactly two words. He makes his request, and by writing "this month too" he reminds me that there is already a tradition. He explains his financial situation in one short sentence. Then he remembers his manners and closes like a man writing to a government office. Only after the closing, when I think the subject is finished, does he raise the amount.
-
-And he doesn't blame himself for the increase. He blames the economy.
-
-My official reason for keeping the message was evidence. One day he would deny everything, and I would take out my phone. I also noticed that he had still not learned to write the Turkish question word *mi* separately, which every teacher in the country has tried to explain to every child. I could have asked for a corrected version before making the payment.
-
-I have written elsewhere about [how these negotiations usually ended](/memory/2010-04-24-the-older-brother-pays/).
+It also proves that he still hasn't learned how to write the Turkish question word *mi*. It should stand on its own, and he always joins it to the word before.

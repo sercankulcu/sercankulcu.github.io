@@ -2,7 +2,7 @@
 title: "A Folder from Another Time"
 date: 2026-07-12
 period: screens
-description: "I opened an old folder and found code I had written many years ago. I could almost see the person who had thought those lines were reasonable."
+description: "I opened an old folder on my computer and found some code that I had written many years ago. I could almost see the young man who had written it."
 tags:
    - technology
    - nostalgia
@@ -10,12 +10,12 @@ tags:
    - time
 ---
 
-I opened an old folder and found a small piece of code I had written many years earlier. The file hadn't aged visibly. Its letters were as sharp as anything created that morning, and for a second the date beside it looked like a mistake.
+I opened an old folder on my computer and found a small program that I had written many years ago.
 
-Then I began reading. The code was simpler than what I would write now. Some choices looked strange, and a few lines made me smile because I could almost see the person who had thought they were reasonable. He knew less than I do, was more certain in odd places, and worried about problems that no longer exist. But he was also solving a problem that probably looked much larger from where he stood. It's easy to laugh at him. It's fairer to remember that he got me this far.
+I started to read it. It was simple, and some of it was very strange. There were a few lines that made me smile, because I could almost see the young man who had thought they were a good idea. He knew less than I do. He was also much more sure of himself.
 
-Other files waited nearby: photographs, forgotten text documents, folders whose names no longer explained themselves. None of them announced that they were important. They had simply survived long enough for the life around them to change. Paper shows its age honestly. It yellows, bends and collects marks. Digital files stay perfectly clean while the programs that made them disappear and the people in the photographs grow older. Nothing on the screen warns you how much time has passed, so you feel it all at once.
+It's easy to laugh at him. But he had a problem in front of him, and it was a big one for him, and he got me this far.
 
-I closed some files and deleted others. The code was no longer useful, and that wasn't why I kept looking at it. For a few minutes the old folder had stopped being storage and become a room, and someone I used to be was still sitting in it, halfway through a problem.
+Paper turns yellow when it gets old. A file doesn't. It looked as if somebody had written it that morning, and only the date said something else.
 
-One small program stayed open a little longer than the rest. It wasn't only code. It was proof that learning leaves traces long before it turns into confidence.
+There were photographs in the folder too, and some documents, and other folders with names that I didn't understand any more. I closed some of them and deleted a few. I didn't need the program for anything, but I left it open a little longer.

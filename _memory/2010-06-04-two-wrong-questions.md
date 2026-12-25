@@ -2,7 +2,7 @@
 title: "Two Wrong Questions"
 date: 2010-06-04
 period: university
-description: "I left the calculus final sure that I had become less intelligent. Later I learned that two of the questions were wrong and had no answers at all."
+description: "I had solved every question in the book, and I couldn't answer anything in the final. I spent the rest of the day banging my head against the wall."
 tags:
    - university
    - mathematics
@@ -10,18 +10,18 @@ tags:
    - humor
 ---
 
-By the time I took that Calculus final, the course felt less like a subject and more like unfinished business. I had repeated enough mathematics courses with the same professor to know the classrooms, the books, and the familiar feeling of meeting material I had once failed to understand. This time I decided there would be no excuse. I worked through every problem in the red-covered book until I never wanted to see it again.
+I'm one of the very few people who have taken Differential Equations three times and Calculus twice with the same professor. He was a bald man with a kind, smiling face, and I'd kiss his hand if I saw him today.
 
-Then the exam began, and I couldn't solve the questions.
+Before my last Calculus final I solved every question in our textbook, which had a red cover. I never want to see it again. Then I went into the exam and couldn't find the answer to anything. For the rest of the day I walked around saying, "I'm an idiot," and banging my head against the wall.
 
-That kind of failure feels different when you have studied seriously. If you arrive unprepared, the explanation is waiting for you at the door. When you have prepared for weeks and still understand nothing, the mind looks for another cause, and the most convenient one is yourself. I left the room convinced that I had somehow become much less intelligent than I had believed.
+Later he told us that two of the questions had been wrong. He couldn't find the answers either. He let me pass.
 
-Later I learned that two of the questions were wrong. The professor himself couldn't find their answers.
+Before my last Differential Equations final, a friend and I, who were in the same position, invented a superstition. If we could solve the last question, we would pass. We met outside the door after the exam. "Thirty-three," I said. "Thirty-three," he said. That was enough for me.
 
-Relief came first, then irritation. For several hours I had treated broken questions as evidence about my own ability. Nothing about my preparation had changed, yet the meaning of the exam changed completely once I knew the problems themselves didn't work.
+Somebody once asked the professor if we could object to our final results.
 
-It wasn't the only strange moment from those courses. After another exam, a friend and I met outside and compared our answers to the last question. "Thirty-three," I said. He had the same result, and for a few minutes that number felt like proof that the universe was still in order.
+"Of course you can," he said.
 
-Then there was the professor's appeal procedure. When I asked whether students could object to final grades, he said of course. When I asked how, he explained that I only had to find him at the university within the next two weeks, and then added that I probably wouldn't find him. The right existed; access to it was another matter.
+"How do we do it?"
 
-The mathematics has gone since then. The number thirty-three is still with me, and so is the enormous relief of learning that sometimes a student is confused because the question is wrong.
+"You have to find me at the university within two weeks. But I don't want to give you any false hope. You won't find me."

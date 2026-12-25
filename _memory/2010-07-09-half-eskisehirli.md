@@ -2,17 +2,19 @@
 title: "Half Eskişehirli"
 date: 2010-07-09
 period: work
-description: "\"Now you are half Eskişehirli,\" they said when we drank the local water. Many work trips later I was complaining about how full they filled the bottle."
+description: "Four of us went to Eskişehir for four days, and they gave us the local water to drink. It was supposed to change our lives, and it did."
 tags:
    - eskisehir
    - travel
    - work-trip
 ---
 
-On one of our early work trips to Eskişehir, someone handed us bottles of the local water and told us it was famous. There were four of us. We drank, and our hosts laughed. "Now you are half Eskişehirli." At the time it was only hospitality, the small joke people make when they are proud of something ordinary from their own city.
+Eskişehir has its own water. It's called Kalabak, and people there are very proud of it.
 
-Then we kept going back. What had started as a short business visit slowly turned into a familiar route. The city stopped being a set of directions. The roads became recognisable, [a few places to eat](/memory/2012-07-07-four-places-in-a-row/) became habits, and the trip began to feel less like travel and more like going somewhere I already knew.
+Four of us went there for work, for four days. "Our water is famous," they said, and they made us drink it. Then they laughed. "Now you've drunk Kalabak water," they said. "You're half Eskişehirli."
 
-The bottle had one irritating feature that I remember clearly. It seemed to be filled almost to the cap, so opening it without spilling took more care than a bottle of water should reasonably demand. Only later did it occur to me that the complaint itself was a kind of evidence. A visitor says, "Interesting local water." A regular says, "Why do they fill it all the way to the top?"
+That was four years ago, and since then we've had to go there once a month.
 
-Belonging rarely arrives in a formal moment. It shows up when you have returned often enough for the small annoyances of a place to become part of your relationship with it. I'm not sure that one bottle of water can make anyone half a citizen of a city, but spilling the same local water, trip after trip, probably gets you closer.
+I have only one complaint about the water itself. In a normal plastic bottle there's a little empty space at the top. In a bottle of Kalabak there isn't. I don't know whose idea it was, but they fill the one-litre bottles right up to the edge. Every time you open one, the extra water goes over your trousers or over the table.
+
+If you want to know what else I saw in Eskişehir, it was [mainly these four places](/memory/2012-07-07-four-places-in-a-row/).

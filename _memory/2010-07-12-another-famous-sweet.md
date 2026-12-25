@@ -2,7 +2,7 @@
 title: "Another Famous Sweet"
 date: 2010-07-12
 period: everyday
-description: "Every few years my hometown produces another famous sweet. People in Ankara know them better than I do, and then they ask me for two kilos."
+description: "I come from Konya, and everybody in Ankara knows the famous sweets of Konya better than I do. If I don't bring any, I look like a liar."
 tags:
    - places
    - food
@@ -10,12 +10,12 @@ tags:
    - humor
 ---
 
-When I was younger, my hometown had one famous sweet. That seemed reasonable. One famous sweet is a respectable number for a city.
+When I was younger, Konya had one famous sweet, and it was called Mevlana sugar.
 
-Then another one appeared, and people began talking about it as if it had always been there. I tried it and, inconveniently, liked it more than the old one. This weakened my position as a defender of tradition, so I ate another piece and said nothing. A few years later there was a third, and that was when I became suspicious. I pictured a room somewhere in the city where serious men met every few years. "We need another famous sweet." "But we already have two." "Other cities are catching up." The motion would pass.
+Then somebody in the sweet business had an idea, and Konya got a second famous sweet, *akide*. I have to admit that it was ten times better than the first one, especially the kind with hazelnuts.
 
-The funniest part was that people in Ankara sometimes knew these sweets better than I did. They would mention one and look at me for confirmation, since someone from the city was obviously expected to know its complete confectionery history. Knowledge also brought duties. "Bring some next time you go home," they would say, and suddenly I was no longer a person from a city but its regional distribution office. Nobody ordering several kilos seemed interested in the price. Perhaps they imagined that sweets grew on municipal trees there, or that every family received a monthly allowance.
+That wasn't enough for them. About five years ago they brought out a third famous sweet, and this one is called "date sugar".
 
-Slowly I understood that a hometown looks different from the outside. Visitors collect the famous things: monuments, dishes, historical places, sweets. People who actually live there collect shortcuts, traffic problems, ordinary shops and the knowledge of which bakery opens early. So it was quite possible for an outsider to know the official version of my hometown better than I did.
+I'm from Konya, and there are famous Konya sweets that I've never heard of. In Ankara there's nobody who hasn't heard of them. "You're from Konya," they say. "Bring us some of the famous ones." When I say that I've never heard of them, they think I'm lying. When I come back without any, they think I don't want to spend the money.
 
-Moving away adds another twist. The city stays fixed in your memory while the real one keeps building new roads, opening new shops and, apparently, inventing new forms of sugar. Eventually people from other cities start sending you updates about the place you're from. Then they ask you to bring two kilos of it.
+Nobody ever asks what it costs to buy them by the kilo.

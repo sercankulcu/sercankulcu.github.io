@@ -2,25 +2,23 @@
 title: "The Quietest Roommate"
 date: 2010-05-12
 period: family
-description: "I found a cockroach in my bathroom, gave him a name and let him have the room. When I came back from a work trip I was honestly worried about him."
+description: "I lived alone, and nothing ever happened in my flat. Then a cockroach moved into the bathroom, and I called him Hüsamettin and let him stay."
 tags:
    - solitude
    - humor
    - home
 ---
 
-Living alone was peaceful in a way that sometimes felt suspicious. The toothpaste stayed where I left it, the refrigerator remained full, and no one made noise in the next room. At first, I enjoyed that order. After a while, though, the apartment began to feel too still.
+The worst thing about living alone is that nothing happens. You open the door, and everything is exactly where you left it. Nobody has used your perfume. Nobody has squeezed the toothpaste in the middle. There isn't a single hair in the bath.
 
-One night I turned on the bathroom light and saw a cockroach near the wall. He stopped moving, and so did I. I could have reached for a slipper, but instead I gave him a name. That was probably the moment when he stopped being an insect and became my roommate.
+Then a cockroach moved into my bathroom, probably by way of the toilet. I called him Hüsamettin.
 
-I decided the bathroom could be his territory. He stayed mostly in one corner, never touched my food, and caused less trouble than many human roommates. We had a simple agreement: he could remain there as long as he respected the rest of the apartment.
+He told me later that he had been very frightened when I first turned on the light. But we got used to each other. "Take the bathroom," I said. "It's yours." He stood in one corner and didn't move. He made no noise, and he did no harm.
 
-A week later, I left town for work. When I returned, everything was exactly where I had left it, except my roommate was missing. I checked behind the door, under the sink, and beside the toilet. I was surprised to discover that I was genuinely worried about a cockroach.
+I had to go away for a week for work. When I came back, his corner was empty, and I was honestly afraid that something had happened to him. I looked around and found him in a small bucket.
 
-Eventually I found him inside a small plastic bucket. My relief lasted only a few seconds because I needed the bucket. Our peaceful arrangement had reached its first serious property dispute.
+Unfortunately, I needed the bucket. I put Hüsamettin in the toilet and flushed it, and that was the end of our friendship.
 
-I carried the bucket to the toilet, tipped him in, and flushed. The whole act felt strangely official, like ending a rental contract. Thank you for staying with us. Good luck with your future plans.
+That same night he came back.
 
-That evening I went back to the bathroom and saw another cockroach near the wall. There was no way to know whether it was the same one, but I decided immediately that it was. In my mind, he had returned.
-
-I put the bucket back in its old place. The cockroach disappeared behind it, and the bathroom was his again. The apartment was still quiet after that, but no longer completely empty.
+There was clearly something special about this animal. I put him back in his bucket, and we waited to see what would happen next.

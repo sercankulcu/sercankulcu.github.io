@@ -2,19 +2,19 @@
 title: "The Heavy Document"
 date: 2010-07-15
 period: work
-description: "The Word file was so big that it opened slowly, and even the slowness made it look important. I would rather give the prize to ten clear pages."
+description: "What does a customer look at first when he gets your document? The number of pages. If the file takes half an hour to open, he's already impressed."
 tags:
    - work
    - engineering
    - productivity
 ---
 
-The Word file was so large that it opened slowly, and somehow even that slowness counted in its favour. It was inconvenient to use, yet it looked important, as if the waiting itself proved that somebody had worked very hard.
+When you buy a book, you look at the price, and then you look at the number of pages.
 
-It happened often enough to become a joke. A thick report looked serious; a long book looked like good value. The old line was that a customer should reward the author of an enormous document simply for surviving the effort of writing it.
+Customers do exactly the same. You send them a document, and before they read a single word of it, they look to see how long it is. If it's a Word file and it still hasn't opened after half an hour, so much the better. "This man hasn't eaten or drunk," they say. "He has only been writing." They're almost ready to give you a gold coin.
 
-The joke had an uncomfortable side. I had studied engineering believing that the job was to make difficult things clearer, and working life kept rewarding [visible weight](/thoughts/the-donkey-and-its-golden-saddle/) instead: pages, tables, attachments, revisions. A short answer looked suspiciously easy, while a long one arrived carrying evidence of labour. The person who fights through false starts, deletes whole sections and leaves ten clear pages gets the opposite treatment. The reader sees the clean room, not the cleaning.
+It makes [no sense at all](/thoughts/the-donkey-and-its-golden-saddle/), but that's how it is.
 
-I recognised the temptation in myself. It's easier to add a section than to defend leaving one out.
+People who write very long texts on the internet are doing it for the same reason. What they want to say is, "Look how hard I've worked. You're not a donkey, are you? So like it."
 
-If the reward were mine to give, it wouldn't go to the author of the slow file. It would go to the person who made the document easy to use.
+I'll stop here.

@@ -2,7 +2,7 @@
 title: "My Mother's Weekend Plans"
 date: 2010-05-16
 period: family
-description: "Other men complained when their mothers tried to find them a wife. I thought of it as a weekend service, with the right to ask for a second opinion."
+description: "Men complain when their mothers try to find them a wife. I think they only want their sons to have company at the weekend, and you can always say no."
 tags:
    - family
    - relationships
@@ -10,12 +10,10 @@ tags:
    - humor
 ---
 
-Turkish men like to complain that their mothers are looking for a girl for them. In 2010 I couldn't understand the complaint at all.
+Men are always complaining about mothers who try to find them a wife. I have never understood why.
 
-Look at it from the mother's side. Her son lives in another city and comes home for the weekend. He sleeps late, eats, lies on the sofa and goes back on Sunday evening. She worries that he will be bored. So she makes a few phone calls, somebody's niece is mentioned, and a visit is arranged with tea and cake. It's a kind of entertainment programme, and she does all the work.
+Look at it from the mother's side. Her son comes home for the weekend, and she doesn't want him to spend it alone. So she makes an effort and finds a girl, and you all go and visit her family.
 
-From the son's side it looked even better. If you like the girl, you go and see her again the following week. If you don't, you turn to your mother and say, "*Anne, değiştir*" (Mum, change this one), as if you were at the shoe shop and the size was wrong.
+If you like the girl, you go and see her again the following week. If you don't like her, you say, "Mum, can we change this one?"
 
-I should say that this was a joke. I even put a wink at the end of it.
-
-There was one point my system didn't cover, and it took me an embarrassingly long time to see it. In another living room, on the same Sunday, another mother had also been making phone calls. Another person was sitting next to the cake with her own opinion about the visitor. She had exactly the same right to say, "Mum, change this one."
+You can't get service like that anywhere else, and she won't take any money for it.

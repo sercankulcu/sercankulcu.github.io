@@ -2,29 +2,23 @@
 title: "Five Java Questions"
 date: 2016-01-01
 period: academia
-description: "An academic exam I won in 2016 had five short Java questions. None was difficult, and each asked whether I could see exactly what a few lines of code do."
+description: "In 2016 I passed an academic exam with five short Java questions in it. All of them asked the same thing: what exactly does this program print?"
 tags:
    - academia
    - programming
    - students
 ---
 
-In 2016 I sat an academic exam, and part of it was five short Java questions. Each one fit in a few lines. Each one asked the same thing: what does this code print?
+In 2016 I took an academic exam, and I passed it. Part of it was five short questions about Java. Each of them was only a few lines long, and each of them asked the same thing: what does this program print?
 
-The exam went well. I won it.
+The first one took a line of text and turned it round. The answer was the same line, backwards. The strange part was the last line, `System.out.println(backup)`. It only works because Java has a special `println` for character arrays. If you join the same array to a string with a `+`, you get something like `[C@1b6d3586`.
 
-It's the questions I still think about, and not the result. They looked almost too simple for an exam of that kind, and that was exactly their point. None of them tested whether I knew a library or remembered a syntax rule. Each one tested whether I could read a small piece of code and see what it actually does, rather than what it seems to do at a glance.
+In the second one there was an `if` and an `else if`. The first condition is false, so its two lines never run. If you're in a hurry, you run them anyway and get 12210. The right answer is 9900.
 
-The first one read a line of text and copied it into a character array backwards. The answer is the reversed line, but the interesting part is the last statement, `System.out.println(backup)`. It works only because Java has a special `println` for character arrays. Put the same array into a string with `+` and Java prints something like `[C@1b6d3586` instead. The code is correct almost by accident.
+The third and the fourth added up the numbers below 1000, first with a `for` loop and then with a `while` loop. The answer is 499500 both times. If you got 500500, you added the 1000 as well.
 
-The second was an `if` followed by an `else if`. The first condition is false, so its two lines never run. A hurried reader runs them anyway and gets 12210. The answer is 9900.
+The fifth one divided 32 by two until it was 1, and counted the steps. There are five. There was also a variable that did nothing at all. It was only there to worry you.
 
-The third and fourth added up the numbers below 1000, once with a `for` loop and once with a `while` loop. The answer is 499500, not the 500500 that the famous formula gives for 1 to 1000. The pair also quietly asks whether you see that the two loops are the same loop written two ways.
+None of them is difficult. You only have to read the program that is on the paper, and not the one that you expect.
 
-The fifth halved 32 until it reached 1 and counted the steps. Five. It's a logarithm hiding in a `while` loop, with an unused variable placed beside it to see whether you would look for a purpose that wasn't there.
-
-None of these is hard. That's why they are good questions. The mistakes they invite are the ones every programmer makes on a tired day: reading the code you expect instead of the code that is written, being off by one at a boundary, trusting a line that works for a reason you haven't noticed. An exam can reward speed or memory. These five rewarded attention.
-
-I [teach programming](/teaching/object-oriented-programming-with-java/) now, and I still find that the most useful question to ask about a piece of code is the plainest one: what exactly does this print?
-
-The five questions, the original exam code and the answers are in a small repository: [five-java-questions](https://github.com/sercankulcu/five-java-questions). Try them before you open the answers.
+Now I [teach Java](/teaching/object-oriented-programming-with-java/) myself, and I ask my students the same question. If you'd like to try, the [five questions](https://github.com/sercankulcu/five-java-questions) are on GitHub. The answers are there too, so be careful where you look.

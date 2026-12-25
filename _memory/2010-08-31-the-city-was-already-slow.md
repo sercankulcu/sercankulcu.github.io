@@ -2,7 +2,7 @@
 title: "The City Was Already Slow"
 date: 2010-08-31
 period: military
-description: "I did part of my military service in a town that was officially praised for being slow. For a man who is counting days, that is bad news."
+description: "If you have to do your military service, don't do it in Seferihisar. I was there in August 2010, and I have three reasons, in order."
 tags:
    - military-service
    - places
@@ -10,12 +10,12 @@ tags:
    - turkey
 ---
 
-The town was officially praised for being slow, and for us that was bad news. The "slow city" idea, spread by [the Cittaslow movement](https://en.wikipedia.org/wiki/Cittaslow) that began in Italy in 1999, is meant as a compliment: quiet streets, long meals, no rush. For a soldier already counting days, slowness was the one thing that needed no encouragement. Time was doing perfectly well on its own.
+You should never do your military service in Seferihisar. Here are my reasons.
 
-When we were finally allowed out for a few hours, the town centre felt very small. Choices that would have meant nothing in civilian life suddenly mattered: where to eat, where to sit, which way to walk, and how long we could stay before going back.
+First, if you're a soldier there, it means that you are with the gendarmes, and your job is to look after the radio and the telephone.
 
-The town itself wasn't the problem. Military service changes geography. A civilian looks at a place and asks whether it is beautiful. A soldier on leave asks how many hours there are, what can be reached in them, and how soon the return time will come. The same quiet street can feel peaceful to one person and almost frozen to another.
+Secondly, the centre of the town is tiny. When you finally get a day off, there isn't even anywhere to eat.
 
-Even the calendar became a measuring tool. National days, religious holidays and weekends turned into markers on the way to the end, and a few months could hold an unreasonable number of breakfasts when you counted them one by one.
+Thirdly, the town has been chosen as a *cittaslow*, a "slow city". It's an international title, and I'm told that it's a great honour. People come from big cities to enjoy the slowness.
 
-The irony amused me even then. We had been sent to a place proud of resisting speed, while we were living inside a system where the clock already crawled. We didn't need the town to hurry. We only needed it to show us that the world outside was still moving.
+I was a soldier, and I was counting the days. A slow city is no help with that.

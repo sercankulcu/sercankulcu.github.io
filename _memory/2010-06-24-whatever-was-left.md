@@ -2,16 +2,16 @@
 title: "Whatever Was Left"
 date: 2010-06-24
 period: university
-description: "A real student breakfast depended on the inventory. We opened the refrigerator, looked at what yesterday had left, and called the result a menu."
+description: "I once described a student breakfast with cherry tomatoes and roasted peppers. I was only joking, and now I should tell you the truth about it."
 tags:
    - university
    - humor
 ---
 
-You opened the refrigerator and found out what yesterday had left for today. That was breakfast in the student apartments I knew. Sometimes there was cheese. Sometimes there was bread. Sometimes there was a container that nobody wanted to examine closely enough to give it a name. You didn't choose the menu; shortage wrote it, and everyone accepted its authority.
+A student breakfast consists of a simit with cheese, a simit with sesame, cherry tomatoes, roasted peppers and tea.
 
-So when someone once described a student breakfast to me as sesame bread, cheese, cherry tomatoes, roasted peppers and tea, I smiled. It sounded excellent, and suspiciously unlike any student apartment I had known. It wasn't false, exactly. It was the breakfast of a morning after someone had shopped, which in our apartments was the rarest morning of all.
+No, of course it doesn't. Don't start dreaming. We're talking about a student flat. What would a tomato be doing there? As for the roasted peppers, somebody would have to buy them first, and then somebody would have to roast them.
 
-The refrigerator taught us more than any lecture: to cook because nobody else would, to judge what could wait until tomorrow, and how quickly hunger lowers your standards.
+I hadn't seen any milk for about ten years. We had milk powder instead. If you opened the refrigerator, you might find something that your friends had left behind when they came to drink. That was how I got used to [mineral water](/memory/2010-06-24-two-bottles-in-the-refrigerator/).
 
-As meals, most of those breakfasts were nothing special. The good part was opening the door and taking stock, and the small pride of making [something](/memory/2010-07-11-doritos-in-a-loaf-of-bread/) out of very little.
+A student flat can teach you to depend on many things. In my case one of them was [a sandwich made of crisps](/memory/2010-07-11-doritos-in-a-loaf-of-bread/). None of them was a cherry tomato.

@@ -2,7 +2,7 @@
 title: "He Knew Chess"
 date: 2011-10-09
 period: love
-description: "My friend said he didn't know chess, and it wasn't true. He took so long over one move that each game turned into a long-term project."
+description: "My friend said that he couldn't play chess, but he could. When we were boys he also caught fish with his hands, and we counted them."
 tags:
    - friendship
    - learning
@@ -10,20 +10,14 @@ tags:
    - humor
 ---
 
-My friend liked to say that he didn't know how to play chess.
+One day a friend and I were walking around with nothing to do. "Why are we walking around like idiots?" he asked. I thought about it. Why were we, really? Since that day we haven't done it.
 
-This wasn't true. He knew how to play. The problem was that once I persuaded him to sit down at the board, he could spend so long thinking about one move that the game began to feel like a long-term project. Eventually I would lose patience and suggest that perhaps neither of us needed chess that badly.
+He says that he can't play chess. He can. He just doesn't want to admit it. I always had to trick him into a game, and then he needed an hour for every move. It ended the same way every time. "Never mind," one of us said. "Let's stop."
 
-That was one of many unnecessary facts I knew about him. We sometimes walked around without any purpose until, one day, he stopped and asked why we were walking around without any purpose. I had no answer. According to my memory, this ended our period of purposeless walking.
+When we were boys, he caught fish with his hands. He opened his arms as wide as he could and bent his knees, and nobody was allowed to make a sound. He laid his hands flat on the water. When a fish swam between them, he pushed them in and brought them together. Then we counted the fish. There were one or two, and on a very good day there were three. They were the kind that we called "frog fish".
 
-He also had a way of catching tiny fish with his hands. I remember the posture more clearly than I remember many important events: arms open, body slightly bent, hands low near the water, waiting in silence before closing them quickly. Friendship stores strange information. It remembers gestures that no biography would consider worth keeping.
+At middle school he used to smoke at home, and he burnt cologne in a metal saucer to get rid of the smell. Then he grew up and became a big man, and he started to be afraid of his mother. In the end he gave up smoking altogether.
 
-There were other details. He sang often, read a great deal, wrote poems, watched documentaries, supported his football team, and had old habits that became jokes between us. At one point I copied an entire television series onto his computer, complete with subtitles, and he deleted it the next day because it occupied too much space. I considered this a personal insult.
+I once put every episode of *Lost* on his computer, with subtitles. The next day he had deleted them. They took up too much space, he said.
 
-None of these things describe a person in any formal way. They don't tell you where he worked or what he achieved. They tell you what it felt like to know him. That's different, and perhaps more useful.
-
-Chess belongs on the same list. I couldn't tell you who won any particular game. I can tell you how it went: I persuaded him to play, waited for his move, became impatient, and finally gave up.
-
-He knew chess.
-
-He simply had his own way of making sure we rarely finished a game.
+He wears woollen underpants all year round. I thought that somebody should mention it.

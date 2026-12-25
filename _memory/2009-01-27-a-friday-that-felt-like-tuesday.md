@@ -2,7 +2,7 @@
 title: "A Friday That Felt Like Tuesday"
 date: 2009-01-27
 period: everyday
-description: "Somebody asked what I liked most about Ankara. It lets you experience loneliness completely, I wrote, and that was only partly a joke."
+description: "Somebody asked what people love most about Ankara. I said that it lets you enjoy your loneliness to the full, and I had some evidence for this."
 tags:
    - ankara
    - solitude
@@ -10,12 +10,10 @@ tags:
    - daily-life
 ---
 
-Someone once asked what I liked most about Ankara. "It lets you experience [loneliness](/thoughts/the-paradox-of-loneliness-alone-but-not-lonely/) completely," I wrote.
+Somebody asked what people love most about Ankara. My answer was that it lets you enjoy your [loneliness](/thoughts/the-paradox-of-loneliness-alone-but-not-lonely/) to the full.
 
-The answer was partly a joke, but winter evenings in the city knew how to support it. The sky darkened early, buses kept moving, apartment windows lit up one by one, and everyone outside seemed to have somewhere definite to go. If you didn't, Ankara made that fact visible.
+I wasn't completely joking. That year there were evenings when I found myself on Facebook, ploughing a field in FarmVille and planting things in it. When the field was finished, there was another game called Chain Rxn, where you clicked once and hoped that one small ball would set off all the others. So I clicked, and then I clicked again.
 
-Some evenings I went home, made tea, turned on the computer, and put on music. The city carried on outside the window without asking anything of me. A Friday night could feel exactly like a Tuesday afternoon. Nothing happened badly enough to complain about, and nothing happened well enough to change the evening.
+You can do this for a very long time, and at the end you have only one result, which is that it's midnight. Then you go to bed.
 
-That was one version of Ankara. There were others: the city seen through bus windows, the student city, the city after work, the late-night city, and the streets I had once walked with people who later moved away. The roads stayed exactly where they were while the city changed around them. A café closed, a bus route changed, and more often a person simply stopped being part of a place where I was used to seeing them. Then an ordinary street held an empty space that existed only for me.
-
-I used to complain that Ankara made loneliness too easy to notice, and I still think that was true. But when I remember the city now, I don't first see monuments or wide avenues. I see a dark window, tea beside a computer, a bus moving through winter, and lights coming on in other people's apartments. The city could make an evening feel empty, but it never made it feel unfamiliar.
+On an evening like that, it doesn't matter whether it's Friday or Tuesday.

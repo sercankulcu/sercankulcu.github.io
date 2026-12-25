@@ -2,7 +2,7 @@
 title: "His Voice in the Film"
 date: 2013-03-10
 period: family
-description: "A father in a film began talking to his son, and for a few seconds I stopped hearing the actor. The voice in the room was my own father's."
+description: "I was watching Silver Linings Playbook when the father sat down to talk to his son. For a moment I thought that it was my own father talking to me."
 tags:
    - father
    - movie
@@ -10,14 +10,12 @@ tags:
    - memory
 ---
 
-I was watching a film when the father character began speaking to his son, and for a few seconds I stopped hearing the actor. I heard my father.
+In March 2013 I watched *Silver Linings Playbook*. If you haven't seen it, you should stop reading here.
 
-The words weren't identical to anything I can remember him saying. It was the tone that felt familiar: the insistence that an opportunity was right in front of you and that you shouldn't be careless enough to let it pass. The fictional father was speaking inside another family, but the sentence crossed into mine.
+It isn't a film that can keep a secret. Pat gets letters from his wife, and I knew from the first moment that it was Tiffany who had written them. When jealousy put an end to one of their dance practices, it was clear that Tiffany was in love. The two of them were supposed to be ill, and they were cleverer than everybody else.
 
-At that time I had also started running to reduce stress, so the running scenes in the film felt closer than they otherwise might have. It was one of those periods when something enters your own life and suddenly seems to be everywhere. Still, the father scene was the one that stopped me.
+I had just started running at that time, to get rid of stress, so I enjoyed the scenes where they run.
 
-Parents repeat themselves. Advice becomes so familiar that it loses its edges, especially when it comes from someone who has been advising you since childhood. The same sentence, spoken by a stranger on a screen, can sound new because the history around it is gone. Then recognition arrives: I have heard this before. And the story suddenly has a layer the director never put there.
+Then the father sat down and spoke to his son. He knew that his son didn't want to listen to him. He said that he should listen anyway, that life sometimes gives you a chance, and that this girl really loved him. He told him not to ruin it.
 
-I had opinions about the plot and the performances too, as people usually do, and I have forgotten all of them. What is left is smaller. A father on a screen began talking, and for a moment mine answered.
-
-A face fades slowly, but a voice can come back with frightening precision. For those few seconds the film was no longer only a film. Someone from outside it had entered the room.
+For a moment I thought that my own father was talking to me.

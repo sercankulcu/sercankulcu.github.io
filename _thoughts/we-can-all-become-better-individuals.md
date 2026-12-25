@@ -10,7 +10,7 @@ Nobody receives a certificate for being fair to a waiter. We give certificates f
 
 Does a person keep a promise when breaking it would be convenient? How do they treat someone who can do nothing for their career? Can they say they were wrong without first explaining why the mistake was understandable?
 
-During my military service I once [had lunch at the same table as a major general](/memory/2010-11-02-lunch-with-a-general/). A general can check a kitchen by sending someone to look, or by reading a report that says the food is suitable. This one took a tray, sat down and ate what the soldiers were eating. I wrote down one remark about him that day, that he was quite modest, and it's still the only thing I know about his character. No certificate would mention it.
+During my military service I once [had lunch at the same table as a major general](/memory/2010-11-02-lunch-with-a-general/). A general can check a kitchen by sending someone to look, or by reading a report that says the food is suitable. This one sat down and ate what the soldiers were eating. I wrote down one remark about him that day, that he was quite modest, and it's still the only thing I know about his character. No certificate would mention it.
 
 Questions like these interest me more as I get older, because skill and character don't necessarily grow together. Education can sharpen intelligence without improving judgement. Success can even make some weaknesses easier to hide, because other people become more willing to put up with them. A brilliant researcher who's rude to everyone around him is described as "difficult". A less successful person with the same manners is simply called rude.
 

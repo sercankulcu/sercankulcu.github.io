@@ -2,34 +2,34 @@
 title: "Who Were You Calling?"
 date: 2010-05-09
 period: everyday
-description: "Somebody dialled my number and asked me who I was. I asked who he was calling. Neither of us wanted to answer first, and he called twice."
+description: "Somebody rang my number and asked me who I was. I asked him who he was calling. This went on for some time, and then he rang me again."
 tags:
    - communication
    - humor
 ---
 
+My phone rang.
+
+"Hello?" said a man.
+
+"Who were you calling?" I asked.
+
+"Who are you?"
+
+"Who were you calling?"
+
+"Who are you?"
+
+"Who were you calling?"
+
+"My father," he said.
+
+I hung up. A moment later the phone rang again, and it was the same voice.
+
 "Hello?"
 
-"Who are you?"
-
-That was the caller's first sentence. He had dialled my number, and now he wanted me to identify myself before he would say whom he was trying to reach.
-
-"Who were you trying to call?" I asked.
+"Who were you calling?"
 
 "Who are you?"
 
-I asked again, and he asked again. For a while the whole conversation had only two sentences. I could have said my name and ended it; he could have said a name and ended it. We both held on, as if the first answer were a small defeat.
-
-Eventually he gave in. "My father."
-
-It was an answer, but it told me nothing. I still didn't know who his father was, what number he had meant to dial, or why the mystery was now mine to solve. I hung up.
-
-I was as stubborn as he was, and I knew it even then. Still, I think the first move belongs to the person who chose the number.
-
-A moment later the phone rang again.
-
-"Hello?"
-
-"Who are you?"
-
-This time the conversation was much shorter.
+I hung up again. I wasn't his father, but he didn't seem to be sure.

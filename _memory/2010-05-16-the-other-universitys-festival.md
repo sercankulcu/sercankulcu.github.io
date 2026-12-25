@@ -2,7 +2,7 @@
 title: "The Other University's Festival"
 date: 2010-05-16
 period: university
-description: "I studied at Hacettepe, but every May I went to the spring festival at METU and enjoyed it more. A small confession about loyalty and good concerts."
+description: "I studied at Hacettepe, but every spring I went to the festival at METU, another big university in Ankara. The concerts there were much better."
 tags:
    - university
    - ankara
@@ -10,14 +10,10 @@ tags:
    - belonging
 ---
 
-I am a Hacettepe graduate, and I have a confession. Every spring I went to the other university's festival, and I enjoyed it more than ours.
+I was a student at Hacettepe University, and every year I went to the spring festival at METU, which is a different university. I enjoyed it more, and I don't care what anybody says. In all those years there was one good concert at Hacettepe. It was by Yeni Türkü, and it had been five or six years earlier.
 
-In Ankara this is close to treason. Hacettepe and METU (ODTÜ in Turkish) are neighbours on the same side of the city, and both hold a festival in May. A loyal student stays on his own grass. I crossed over every year, and I kept doing it after I graduated.
+In 2010 the last singer at the METU festival was [Nazan Öncel](/fun/beni-hatirla/). She didn't sing the song I was waiting for, but she finished the festival beautifully. At the same festival I had [heard my own nickname](/memory/2010-05-15-a-name-from-the-stage/) from the stage.
 
-I'm not saying we had no good concerts. We had one. Yeni Türkü came to Hacettepe when I was a student, five or six years before I wrote this down, and it was beautiful. In my notes I added, "The rest is a lie," which was unfair to the rest, but that is how a festival works. You remember one evening and throw away the others.
+There were groups of girls everywhere, three or four together, about fifteen or sixteen years old. I hoped that they would all get home in one piece.
 
-In 2010 I was at METU again. On one of the evenings Şehnaz Sam came on stage, sang three songs and even played the drums towards the end, and the whole crowd went mad. On the last night it was [Nazan Öncel](/fun/beni-hatirla/). I waited for one particular song of hers, the one that begins like a children's rhyme, *eveleme geveleme*. She never sang it. It was a wonderful ending to the festival anyway.
-
-I was in my mid-twenties by then, and I had begun to notice the wrong things. There were groups of very young girls in the crowd, three or four together, surely still in high school, and I caught myself hoping that they would all get home safely. That's probably the moment when a festival tells you that you are no longer a student.
-
-It was at the same festival that [a name was read from the stage](/memory/2010-05-15-a-name-from-the-stage/), but that is another story.
+I already knew that I wouldn't be there the following year. I was going into the army. While the others were dancing, I would be standing guard somewhere, so that they could sleep.

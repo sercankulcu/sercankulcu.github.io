@@ -2,7 +2,7 @@
 title: "For Ninety Minutes"
 date: 2010-03-08
 period: work
-description: "Our manager bought us football tickets, and we ended up among the most committed home fans. For ninety minutes we changed sides, for practical reasons."
+description: "Our manager supported Galatasaray and bought tickets for all of us. We got in late and ended up standing among the other team's loudest fans."
 tags:
    - eskisehir
    - football
@@ -10,12 +10,12 @@ tags:
    - belonging
 ---
 
-We were [in Eskişehir for work](/memory/2010-07-09-half-eskisehirli/) when our manager produced football tickets and told us what we were doing that evening. There was no discussion. He had already bought them, so the plan arrived complete. The match was Eskişehirspor against the team we normally supported.
+We were in Eskişehir for work, and we were wondering what to do that evening. Our manager, who was a serious Galatasaray supporter, took some tickets out of his pocket. He hadn't asked anybody. "Come on, lads," he said. "We're going to the match." Not going wasn't one of the options.
 
-Getting into the stadium took longer than expected, and the game had already started when we reached the stands. Then we looked around and understood where we were: in a section full of the most committed home fans. A group that stands silent in a place like that stands out, and we stood out. The people around us could see we weren't from there, and the team we normally followed was the one they had come to beat. For a few uneasy minutes the question was simply whether we were welcome.
+The match was Eskişehirspor against Galatasaray. We had tickets, but it had already started when we finally managed to get in, and there was nowhere to stand. We found a place in the end. It was in the middle of the loudest, most fanatical Eskişehirspor supporters in the stadium.
 
-One man in the crowd settled it. He calmed things down, and the rule he made clear was simple: if we stayed, we joined in. So we did. The chants started to make sense through repetition, and soon we were moving with the crowd instead of against it. A stadium gives you worse information than television but much stronger feeling. You miss half the details on the pitch, yet when thousands of people react together your body joins in before your judgement has had time to vote.
+They looked at us, and it was clear that we were about to be beaten up. "Wait, don't," we said. "We've come from another city to support you."
 
-Then Eskişehirspor scored, and we celebrated. We cheered a goal against our own team with enough enthusiasm to make our old loyalty look like a filing error. Part of it was self-preservation, part of it was the crowd, and part of it was the plain pleasure of being carried along.
+One man believed us, God bless him, and made them let us stay. Five minutes later people began to give us small pushes. If we weren't going to shout, they explained, we could get lost.
 
-It still surprises me how quickly the uneasy minutes turned into belonging once we stopped holding back. Nobody changed teams that night, and we went home with no new scarves. But for ninety minutes, in that corner of Eskişehir, the question of who we supported had a very practical answer.
+So we shouted. When Eskişehirspor scored, we went crazy with everybody else. If you had seen how happy we were, you would never have guessed that we were Galatasaray supporters. You would have thought we supported Fenerbahçe, who are Galatasaray's worst enemy.

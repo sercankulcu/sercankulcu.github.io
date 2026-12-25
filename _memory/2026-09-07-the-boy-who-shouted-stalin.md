@@ -2,25 +2,21 @@
 title: 'The Boy Who Shouted Stalin'
 date: 2026-09-07
 period: university
-description: "We came back to the dormitory to find blood on the walls and an unusual quiet. A boy had been shouting \"Stalin!\", and an ambulance had taken him away."
+description: "One evening we came back to the dormitory, and there was blood on the walls of the corridor. It was very quiet, and somebody told us what had happened."
 tags:
    - dormitory
    - university
    - daily-life
 ---
 
-We had gone out that evening. I don't remember where. Maybe we walked around the city, maybe we drank tea somewhere, maybe we simply wanted to get away from the dormitory for a few hours. In those years you didn't need a serious reason to leave the building. Sometimes the smell of the corridor was enough.
+One evening, when I was a student, we came back to the dormitory and there was blood on the walls of the corridor. There wasn't a lot of it. Somebody had tried to wipe it off, and that had made it worse.
 
-When we came back, something was wrong. There was blood on the walls. Not a dramatic amount, like in a film, but enough to stop us in the corridor and make us look at each other. A few dark red marks had dried on the paint. Someone had tried to wipe part of it away, which somehow made it look worse.
+Usually it was a noisy place. There was always somebody laughing, or slamming a door, or arguing about football. That evening everybody was talking quietly.
 
-The dormitory was unusually quiet. Normally there was always noise: doors slamming, someone laughing, someone arguing about football, a radio playing in a room, slippers dragging along the floor. That night people spoke more softly, as if the building itself had heard something unpleasant.
+We asked what had happened. There was a boy who lived there, and I knew his face but nothing else about him. He had suddenly started to shout "Stalin! Stalin!" again and again, and somehow he had hurt himself. An ambulance had already taken him away.
 
-We asked what had happened. There was a boy staying in the dormitory whose face I knew, but not much more. He was one of those people you see many times without ever really meeting. Someone told us he had suddenly lost control and had been shouting "Stalin! Stalin!" again and again. He had hurt himself somehow, which explained the blood. By the time we arrived, an ambulance had already taken him away.
+The story went from room to room, and everybody added something to it. One person said that he hadn't slept for days. Another one said that it was because of the political books. "He read too much," they said, "and he lost his mind." We were young, and that sounded like an explanation.
 
-The story travelled from room to room, and as always in a dormitory, every person added a detail. Someone said he had been reading too much. Someone said he hadn't slept for days. Another said he had become obsessed with political books. The sentence everybody repeated was simple: "He read too much and lost his mind."
+A short time later we heard that he had been thrown out of the dormitory. The wall was cleaned, and the corridor was noisy again.
 
-At the time we almost accepted it. We were young, a strange event needed a strange reason, and this one had the shape of a story: a boy fills his head with revolutions and dictators and finally starts shouting in a corridor. Reality was probably less neat. People don't lose their minds because of a book. There must have been things inside him that none of us knew about, such as fear, pressure, loneliness, sleeplessness or illness, or something else entirely. But we didn't know him well enough to understand any of that. We only knew the blood, the shouting, and the ambulance that had left before we returned.
-
-A short time later we heard that he had been expelled from the dormitory. That was how such problems were usually solved: a person caused trouble, and then the person disappeared. The wall was cleaned, the corridor became noisy again, and another student probably moved into his room. We never saw him again.
-
-I hardly think about Stalin when I remember it. I think about the empty space afterwards. One evening there was a boy living among us, walking the same corridors and eating in the same cafeteria. Then there was blood on a wall, an ambulance and a few rumours, and then nothing: no ending, no explanation, no chance to ask what happened to him afterwards. I am left with one corridor, one stained wall, and a name shouted by someone who was already gone when we arrived.
+I never saw him after that. I don't know what was really wrong with him, and we never had a chance to ask.

@@ -2,7 +2,7 @@
 title: "You Cook, I Wash"
 date: 2010-07-18
 period: family
-description: "You cook, I wash the dishes. It took my weakness in the kitchen and turned it into a household policy, with a title and a backup plan."
+description: "I can't cook, and I don't like washing the dishes either. But I have an arrangement that makes everybody happy, and there's only one small lie in it."
 tags:
    - home
    - food
@@ -10,12 +10,12 @@ tags:
    - relationships
 ---
 
-"You cook, I wash the dishes." I had discovered a domestic system, and that was all of it.
+I don't like washing the dishes. No normal person does. But I can't cook, so I make people an offer: "You cook, and I'll wash up."
 
-It solved two problems at once. I didn't know much about cooking, so I avoided the dangerous part; the other person didn't like washing dishes, so they avoided the boring part. There was even a backup plan. If the food was bad, I could say it was excellent, since praise requires no special training, and then go and wash up.
+If the other person hates washing up, she accepts at once. Then she cooks, and the food is terrible. "This is wonderful," I say. "I nearly ate my fingers with it." Now she's happy too.
 
-The sink had one clear advantage over the stove: success was easy to see. Cooking is full of invisible judgements — enough salt, too much heat, a little longer, maybe now. At the sink the evidence is public. If there is sauce on the plate, the plate isn't clean. If the glass still feels oily, the glass has filed a complaint. Perhaps I used too much water, but no system is perfect.
+After that I wash the dishes. Nobody can say that I've done it badly, because there's no such thing as good or bad washing-up. Perhaps I've used a bit too much water, but that's all.
 
-The real beauty of it was that it turned weakness into policy. I wasn't avoiding the stove out of laziness; I was protecting the household from uncertainty. That's exactly the argument a lazy person would make, but it had a certain administrative elegance. It wasn't equality in the mathematical sense, so I called it specialisation.
+Let's look at the result. She hates washing up, and she didn't have to do it. She has been praised for her cooking. I've eaten, and I've done my duty. Now I can put my feet up.
 
-Looking back, it was a fair enough deal described with far too much confidence. I had chosen the easier half and given it a title.
+You put in one and you get three back. I don't know any bank that can offer you that.

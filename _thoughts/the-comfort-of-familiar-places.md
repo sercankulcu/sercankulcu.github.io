@@ -13,7 +13,7 @@ At first I thought it was simple familiarity. Familiar places are easy. We know 
 
 I think we go back to measure ourselves. A place can stay almost the same while the person visiting it has become someone else. A calendar tells you that ten years have passed. A wall, a tree or a corridor shows you how much.
 
-There was a wall in my childhood that I remembered as enormous. On the other side stood a mulberry tree, and reaching the fruit was a project: we gathered stones, stacked them, tested the pile, and took turns climbing while somebody held the base. Years later I went back, and [the wall barely reached my shoulder](/memory/2010-06-18-shoulder-height/). For a few seconds I felt cheated. This had needed a team?
+There was a wall in my childhood that I remembered as enormous. If you got to the top you could eat mulberries, and it was a project: a group of us put stones on top of each other and climbed onto them. Fifteen years later I went back, and [the wall didn't even reach my shoulder](/memory/2010-06-18-shoulder-height/). This had needed a team?
 
 The wall was exactly where we had left it. We expect a place to recognise us, and of course it can't. We do the remembering for both sides: what worried us, what we wanted, whom we were waiting for, what seemed impossible at the time. For a moment both people are standing on the same spot. The comparison isn't always flattering. I may see that I have grown. I may also see that I'm still worried about the same kind of thing, only with better excuses.
 

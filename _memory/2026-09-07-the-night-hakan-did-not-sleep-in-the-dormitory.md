@@ -2,25 +2,23 @@
 title: 'The Night Hakan Did Not Sleep in the Dormitory'
 date: 2026-09-07
 period: university
-description: "Hakan sent me a link, I clicked it, and my email password was gone. The story ended with an IT office and a chase down the dormitory corridor."
+description: "Hakan sent me an email with a link in it, and I clicked on it. That was the end of my password. The rest of the story is a chase."
 tags:
    - dormitory
    - university
    - internet
 ---
 
-There was a boy named Hakan, and one day he sent me an email.
+There was a boy called Hakan in our dormitory. One day he sent me an email with a link in it. I knew him, so I clicked on it.
 
-At that time the internet still had a strange innocence. People clicked things easily. Security warnings weren't part of daily life, and most of us learned what phishing was only after it happened to us. I clicked the link in his message, and that was enough. Somehow Hakan got my password, and then he changed it. Suddenly my own email account was no longer mine.
+That was how Hakan got my password. Then he changed it, and I couldn't get into my own email any more. Everything was in there: my friends, my messages, and everything from the university.
 
-It's hard to explain now how personal an email account felt in those years. It wasn't only a place for messages; it was part of your identity. University information, friends, registrations, conversations, everything was there. Losing it felt less like losing a password and more like someone walking into your room and changing the lock.
+I went to the university's computer department. I had to explain what had happened, and I had to prove that I was really me. In the end they gave me my account back.
 
-I went to the university's IT department. After explaining the situation, proving the account was mine and going through the usual administrative steps, I finally got it back. The technical problem was solved. The emotional problem wasn't.
+Then I went back to the dormitory to look for Hakan.
 
-By the time I returned to the dormitory, I was furious. Not clever furious, not calm furious, but the kind that makes you walk faster than necessary and rehearse arguments in your head. I found Hakan, and he ran. I ran after him. So began one of the more ridiculous scenes of my dormitory years: two university students racing through the building because one of them had stolen the other's email password. At that moment, of course, it didn't feel ridiculous at all. I was angry enough that he clearly decided distance was a very good idea, and he believed it strongly enough not to sleep in the dormitory that night. He was afraid to come back.
+He saw me, and he ran. I ran after him. Two students of a serious university ran through the whole building because of a password. I was so angry that he decided not to sleep in the dormitory that night. He was afraid to come back.
 
-By the next day the whole thing had started to cool. Anger has an interesting life cycle. At first it feels permanent; a few hours later it becomes a story; years later it is something you remember with a mixture of embarrassment and amusement.
+The next day I had calmed down a bit.
 
-What interests me most today is how simple it all was. Someone sent a link, someone clicked it, a password disappeared. There were no incident reports, no security teams, no recovery apps or [two-factor codes](/posts/2016/12/why-two-factor-authentication-is-worth-the-extra-step/). The story ended with an IT office and a chase down a dormitory corridor. It was a different internet, and maybe we were different people too.
-
-I did keep the lesson, though. Don't trust a link just because you know the person who sent it. And if you steal someone's password, perhaps don't plan to sleep in the same dormitory that night.
+These days a [code comes to your phone](/posts/2016/12/why-two-factor-authentication-is-worth-the-extra-step/), and stealing a password isn't so easy. My advice is still the same. Don't click on a link just because you know the person who sent it. And if you steal somebody's password, don't choose somebody who lives on your corridor.

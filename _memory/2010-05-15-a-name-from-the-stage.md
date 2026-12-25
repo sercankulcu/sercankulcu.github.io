@@ -2,7 +2,7 @@
 title: "A Name from the Stage"
 date: 2010-05-15
 period: university
-description: "A singer read my nickname from the festival stage, next to a woman's name I didn't know. Three days later that name sat down across from me at dinner."
+description: "At a concert the singer read out our messages, and one of them said that I loved a woman I didn't know. Then I went to dinner with some friends."
 tags:
    - university
    - music
@@ -10,16 +10,14 @@ tags:
    - humor
 ---
 
-Between songs, the singer was reading notes from the crowd. It was [a university spring festival](/memory/2010-05-16-the-other-universitys-festival/), she had encouraged people to confess their feelings before the night ended, and the notes kept travelling towards the stage.
+In May 2010 Leman Sam sang at [the METU spring festival](/memory/2010-05-16-the-other-universitys-festival/). Before the concert she told us that nobody was allowed to pull anybody's hair, and that people who were in love should admit it to each other before the end of the evening.
 
-Then I heard my nickname.
+People began to send little notes to the stage, and she read them out. The second one began with my nickname from the internet. It isn't a common one. For less than a second I thought that a beautiful girl had sent me a message, or that I had sent one myself and forgotten about it. That second felt like a year.
 
-My nickname was uncommon enough that, for less than a second, I wondered whether the message was meant for me. The thought arrived before reason could stop it. Then she read the woman's name, and I knew nobody by that name.
+"He loves..." she said, and then she said a woman's name. I was terribly disappointed. I didn't know anybody with that name.
 
-The little private universe disappeared as quickly as it had formed, but the name stayed in my head. I wondered who the other person with my nickname was, or whether the note had simply been a mistake. There was no answer, and that made the coincidence easier to keep.
+I couldn't get the name out of my head. Then one evening I went to dinner with a friend who is like a brother to me, his girlfriend and her best friend. I liked the best friend very much. We started talking about the concert, and I began to tell my story at full speed: "At the beginning of the concert she read out my nickname..."
 
-Three days later, I went to dinner with friends. A woman at the table caught my attention, and at some point the festival came up. I began telling the story, reached the moment when my nickname was announced, and only then realised that the woman sitting across from me had the same first name as the one in the note.
+And there I stopped. I had just remembered the name of the girl who was sitting opposite me. It was the same name.
 
-I changed the sentence halfway through. Instead of repeating the name, I said only that the singer had announced that my nickname "loved someone." My friend had heard the original version and understood the problem at once. Without asking anything, he changed the subject, and the dinner went on as if nothing had happened.
-
-I have never known whether there was any connection between the note and the woman at the table, and part of me liked not knowing. I'd rather think about my friend, who saw where my sentence was heading and quietly closed the door before I walked through it.
+"She said that I loved somebody," I finished. My friend understood immediately and began to talk about another concert.

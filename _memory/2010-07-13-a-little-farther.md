@@ -2,19 +2,21 @@
 title: "A Little Farther"
 date: 2010-07-13
 period: cars
-description: "I gave somebody a ride, and then the request was to go a little farther. I found out that my kindness had a price list I had never shown anyone."
+description: "I used to stop for hitchhikers on the METU campus in Ankara. All of these things happened to me there, one after another, and now I drive past."
 tags:
    - driving
    - travel
    - humor
 ---
 
-"Could you take me a little farther?" We had already reached the place we agreed on, and I said yes.
+Students hitchhike on the METU campus in Ankara, and I used to stop for them. All of these things happened to me, one by one.
 
-Until then, giving someone a ride had seemed simple. They were going somewhere along my route, I had an empty seat, so I stopped. But "a little farther" changed the route, and then it changed it again. Somewhere along the way, helping someone on my way turned into driving someone on theirs. That would have been fine if I had decided it clearly at the start. Instead, each extra kilometre arrived as a request too small to refuse, and by the end I was annoyed mostly with myself.
+A beautiful girl got in, and we agreed where I would drop her. When we arrived, she didn't want to get out. "Could you take me a little farther?" she asked. "Of course," I said, and I changed my route for her. When she finally got out, she didn't even say good evening.
 
-Nothing dramatic happened. There was no danger and nothing was stolen. What bothered me was the ending. The door opened, the passenger got out, and that was all, without the kind of thanks I had privately decided the extra distance deserved. In that moment generosity turned into accounting. I had stopped, I had changed my route, I had driven farther, and therefore I was owed something. The passenger had never agreed to this invoice. It existed only in my head.
+Another girl got in and sat in the back, so that I looked like her private driver.
 
-The passenger did nothing wrong. I simply discovered that my kindness had a price list I had never shown anyone, including myself.
+I stopped for a girl once more, and before I could say hello, four large men who looked like bears had appeared from nowhere and were sitting in the back of my car.
 
-After that I stopped less often for strangers. It wasn't fear so much as memory. Experience gets into the car before the next passenger does, and with it sitting beside you, even "a little farther" sounds like a long way.
+The worst one waited until I had stopped. "I'm sorry," she said. "I'm not getting into this car."
+
+Now, when I see a beautiful girl by the side of the road, I keep my eyes on the traffic.
