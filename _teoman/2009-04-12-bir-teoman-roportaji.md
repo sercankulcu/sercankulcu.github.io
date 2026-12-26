@@ -1,7 +1,7 @@
 ---
 title: "Bir Teoman Röportajı"
 title_en: "A Teoman Interview"
-description: "One of Teoman's broadest and most provocative late-2000s interviews: Mehmet Tez visits him in Cihangir shortly after the release of İnsanlık Halleri."
+description: "In April 2009 Teoman cooked meatballs for himself and told Mehmet Tez about an album of lonely men, lost friends, lies, politics and films nobody likes."
 date: 2009-04-12
 publication: "Sabah / Hafif Müzik"
 interviewer: "Mehmet Tez"
@@ -19,135 +19,22 @@ tags:
   - cinema
   - lifestyle
 ---
-**Sabah / Hafif Müzik — 12 April 2009**  
-**Interview by Mehmet Tez**
+Teoman was making meatballs when Mehmet Tez arrived. It was afternoon, he had not been up for long, and the recipe required a loaf of bread and some meatballs. The open kitchen gave on to a living room that looked out over every detail of the Bosphorus. Without that view and that career, Tez reflected, a bachelor of forty-two in the same position might look rather desperate. In Teoman's life the line between being cool and being miserable was a thin one, and he knew it. Tez asked for coffee.
 
-This interview is one of the broadest and most provocative Teoman conversations from the late 2000s. Mehmet Tez visits Teoman at his home in Cihangir shortly after the release of *İnsanlık Halleri*. The conversation begins with the new album but quickly expands. Politics. The Kurdish question. Ergenekon. Sex. Fidelity. Prostitution. Suicide. Yavuz Çetin. Cinema. Poetry.
+He had come to the flat in Cihangir to talk about *İnsanlık Halleri*, Teoman's eighth studio album, and he had a small debt to settle, having written some merciless reviews of the earlier ones. His host did not seem to mind. Teoman, he wrote, was a man who liked being criticised. By his own account he had not worked very hard on his last two records, a concert album with Bülent Ortaçgil and a collection of his songs sung by others. This one had eleven new songs, and some of the words came from writers. The novelist Elif Şafak, whom he knew from a circle of friends, had offered him a lyric. Everybody offers him lyrics, he said, but she was the first to offer twice. Three or four arrived straight away, and he recorded one of them with a cello and a piano. Another song he had put together from several poems by Ahmet Erhan, whose soul, he felt, fitted his own.
 
-And Teoman's increasingly clear belief that his existing way of living may eventually have to change. The result is a portrait of Teoman just before several major transitions in his life.
+A book by the novelist Yusuf Atılgan lay on the coffee table beside a notebook in which he was planning a video. Some pages were drawn like a comic, and others were filled with frames cut out of *Corto Maltese* and carefully pasted in. The song was about a soldier. In films everyone fights bravely, he said, whereas in a real war everyone fights scared to death, and he wanted the video to show that.
 
-## At Home in Cihangir
+Most of the other songs were about a man on his own. Tez asked whether he had made peace with growing old, and he answered that his trouble was the reverse: he couldn't manage it. A man ought to become more mature at some point and change the way he lives, but he still wanted exactly what he had wanted at twenty, and it no longer gave him the same pleasure. He had once thought of leaving everything, career included, and going away. It didn't work alone. If a few friends bought some land with him somewhere far off, perhaps it would.
 
-The interview opens inside Teoman's apartment. The setting matters. This is not a backstage interview or a formal hotel conversation. Teoman is at home, making an extremely simple meal and looking out over the Bosphorus. Mehmet Tez portrays him almost as the ruler of a small independent republic. The metaphor is humorous, but accurate in one important sense: Teoman has constructed a life in which he is unusually self-sufficient.
+The two had known each other for a long time. Some fifteen years earlier Teoman had assured Tez that a wife and children were not for the likes of them. Now he sang about a man who wished that somebody would open the door when he came home. He had thought it through, he said. His happiest moments had all been with a woman he loved, and his unhappiest had come when she was gone, so evidently he needed love. He fell in love very rarely, but then it lasted about eight years. The songs were really about failing at it. Most of his true friends were women, and yet after a certain point he did not know how to go on.
 
-## The Teoman Republic
+As a boy he had been surrounded by women, and the only men in the house were Zagor and Mister No, two heroes from Italian comics. He had learned early how to charm, how to apologise and how to slip out of trouble. Did he lie? To women, yes, to make them happy and to save himself. To men, no. As for fidelity, humanity was still looking for the answer to that one, Tez said kindly. Teoman replied that he had not even reached the question.
 
-By 2009, Teoman has enough professional and financial independence to organize much of life according to his own preferences. This is an early version of something that becomes even more visible in his later interviews. The ultimate reward of success is autonomy. He can create his own routines. His own social world. His own rules.
+The dead were present too. He had never been close to suicide himself, but he had thought about it a great deal after his friend Yavuz Çetin, the guitarist, took his own life. He had been very sad, had probably sworn at him too, and yet he understood him. He would have liked to have all those friends still around, a whole generation living together. In other countries people gathered in one place and made a culture. He had tried to do something of the kind with poets and novelists, and still imagined a small poetry tent at the Rock'n Coke festival.
 
-The young musician who fought for control over his first album has gradually expanded that desire for control into everyday life.
+Then, unexpectedly, he was hopeful. He did not vote, but he was not very unhappy with the way things were going. He approved of the Ergenekon investigation into an alleged secret network inside the state. That same day the prime minister had said that he had ordered 1 May to be made a holiday, so apparently it had been as simple as that. The country was arguing over whether President Abdullah Gül had or had not uttered the word Kurdistan. The moment he said it, Teoman thought, they would all be free of it. Obama was in fashion, and the world would follow. Cyprus, Armenia, the Kurdish question: it felt as if they might all be solved.
 
-## Fidelity
+His hopes for the cinema were smaller. Tez reminded him that nobody had liked *Balans ve Manevra*, the film he had directed. It had taught him a lot, he said, and one day he wanted to make something even more hostile to cinema. His stomach would not stand one that sold a million and a half tickets; he would settle for a smaller audience and no bankruptcy. First, though, came a script called *İstenmeyen Tüyler* (“Unwanted Hair”), and he had asked the director Zeki Demirkubuz for his opinion of it. “Shoot it, brother,” Demirkubuz had told him. Teoman laughed as he repeated it.
 
-One of the first personal subjects is fidelity. Teoman admits that faithfulness is not something he has fully internalized. He does not present the statement as rebellion. He simply describes it as something psychologically foreign to him. This is remarkably consistent with what he would say fourteen years later in *Umarım Annem Dinlemez*. The continuity is important. His later comments on fidelity were not a new provocative pose.
-
-The same attitude was already documented in 2009.
-
-## Relationships Outside Conventional Rules
-
-Teoman's approach to relationships repeatedly resists standardized expectations. Love does not automatically imply conventional partnership. Partnership does not automatically produce exclusivity. Emotional attachment and sexual behavior are not necessarily identical. Whether one agrees with this position or not, it appears remarkably stable across decades.
-
-## Politics
-
-The political sections are especially valuable because they capture Teoman's thinking during a period of considerable political change in Turkey. He says he does not vote in local elections and is uncertain about whom he would support nationally. Yet he is far from politically uninterested. He follows developments closely. His attitude toward the contemporary government is more complicated than later readers might expect.
-
-## Ergenekon
-
-Teoman says he is pleased that figures such as Veli Küçük and Kemal Kerinçsiz are being investigated and detained in the Ergenekon process. From his 2009 perspective, this appears to represent the weakening of forces associated with aggressive nationalism and the old state establishment. This is an important historical document because political interpretations of the Ergenekon trials would change dramatically in later years.
-
-The interview preserves Teoman's position at that specific moment.
-
-## The Importance of Historical Context
-
-This is precisely why chronological interview archives matter. A statement should not automatically be read through knowledge acquired years later. In April 2009, Teoman is reacting to the information, political atmosphere and expectations available to him then. The archive should preserve that temporal context rather than judge the statement as if it were made today.
-
-## May Day
-
-Teoman also comments positively on the announcement that 1 May would become an official holiday. Again, his response is pragmatic. Something that had produced years of political conflict could apparently be solved by a relatively straightforward government decision. The observation reinforces his suspicion that Turkish politics often turns solvable questions into symbolic battles.
-
-## “Kürdistan Dediği Anda Kurtulacağız”
-
-The interview contains one of Teoman's most provocative political remarks. He jokes about the intense controversy surrounding whether Abdullah Gül had or had not used the word “Kürdistan.” Teoman's point is that enormous political anxiety has been attached to a word. He suggests that perhaps simply saying it would remove some of its symbolic power.
-
-## Words and Political Fear
-
-This is an interesting linguistic argument. A forbidden word can become more powerful because of the prohibition surrounding it. Once spoken normally, it may become less threatening. Teoman's position is not a complete political program for the Kurdish question. It is an observation about taboo. Fear can be preserved by language restrictions.
-
-## Hope for the Future
-
-Perhaps the biggest difference between the 2009 Teoman and the 2016 Teoman is optimism. In this interview, Teoman genuinely believes several major problems might be moving toward resolution. Kurdish issue. Armenian issue. Cyprus. He sees Barack Obama's arrival in the United States as part of a broader international shift and imagines that Turkey may benefit from the same atmosphere. He says: **hope has come to him.**
-
-## The Lost Optimism
-
-This makes the interview particularly valuable when placed beside 2016. Seven years later, Teoman would tell Işıl Cinmen that he had little hope Turkish people could learn to like one another. The contrast is dramatic. 2009 Teoman: **Maybe these problems can finally be solved.** 2016 Teoman: **I am tired and pessimistic about this society.** The archive allows us to see exactly how large that change was.
-
-## Politics Without Party Identity
-
-Even while discussing political events positively, Teoman avoids attaching himself firmly to a political party. This is another long-term pattern. He prefers evaluations of individual developments rather than stable partisan identity. The same instinct would later become his language of standing on the side of “conscience” rather than a political camp.
-
-## Fahişe
-
-The conversation moves from politics to one of the songs on *İnsanlık Halleri*: *Fahişe*. Teoman says prostitution has long interested him as a subject in art. He is aware of the enormous literary and cultural history surrounding prostitutes as characters. Again, the interest is not simply sexual. It is narrative. The prostitute occupies a particular symbolic position in literature and urban life.
-
-## Outsiders
-
-This fits Teoman's broader attraction to marginal characters. People outside ordinary respectability often possess greater narrative intensity. They reveal hypocrisies inside conventional morality. They also occupy environments Teoman has repeatedly explored: nightlife, urban isolation, transactional relationships, and the border between intimacy and distance.
-
-## Morality and Curiosity
-
-The interview is typical in the way Teoman approaches taboo subjects. He rarely begins from moral condemnation. His first instinct is curiosity. Why does this exist? What kind of person lives inside this situation? What does society say publicly? What happens privately? This sociological curiosity often produces statements that appear provocative when removed from context.
-
-## Suicide
-
-The conversation also reaches suicide. This is one of the darker subjects in Teoman's history because of people he knew personally, especially Yavuz Çetin. Teoman's comments should not be read as romanticizing suicide. Rather, he is trying to understand how extreme suffering changes a person's relationship with death.
-
-## Yavuz Çetin Again
-
-Yavuz Çetin had already appeared in the 2001 *Gönülçelen* interview. Teoman had said there that Çetin's death did not entirely surprise him because he knew how deeply his friend was suffering. Eight years later, the subject remains emotionally present. This reinforces the reliability of the earlier interview and shows how persistent the event was in Teoman's thinking.
-
-## Death as a Permanent Subject
-
-Death has now followed Teoman through several stages of the archive: his father's death, friends dying young, Yavuz Çetin, songs about mortality, fear of funerals, and reflections on suicide. By 2009, death is no longer merely a lyrical theme. It is part of the biographical structure through which Teoman interprets life.
-
-## İnsanlık Halleri
-
-The immediate musical context is *İnsanlık Halleri*. The album title is appropriate for this interview. Teoman talks about a wide range of human states rather than a single coherent philosophy. Desire. Fear. Politics. Sex. Death. Hope. Isolation. The album itself similarly moves across different conditions of ordinary human experience.
-
-## Cinema
-
-Cinema remains an important ambition. Teoman had already directed *Balans ve Manevra* and continued thinking in cinematic terms. His interest in storytelling has clearly expanded beyond songs. Yet at this point, film still exists beside music rather than replacing it. The 2012 retirement period would later test whether cinema could become the main activity. The answer would be no.
-
-## Poetry
-
-The conversation also touches on poetry. This is unsurprising considering Teoman's long-term obsession with language. He repeatedly borrows from literary culture, works with poets and treats lyrics as texts worthy of attention independent of melody. By this stage, the boundary between songwriter and literary reader is already extremely thin.
-
-## A Lifestyle That Cannot Continue Forever
-
-One of the most interesting underlying themes is Teoman's awareness that his lifestyle may eventually need to change. He is forty-two. Still single. Still living within patterns strongly associated with the younger rock-star identity. Nightlife. Irregular hours. Relationships. Alcohol. Freedom from conventional domestic structures. But time is beginning to exert pressure.
-
-## The Aging of a Lifestyle
-
-This is slightly different from fear of physical aging. The real issue is whether a lifestyle that works at thirty can continue working at fifty. Even if the person remains physically capable, the emotional meaning changes. The same behavior can gradually shift from freedom to repetition. Teoman is beginning to sense this.
-
-## Before the Crisis
-
-This makes the 2009 interview historically important. It takes place only about two years before Teoman leaves music. The later crisis is not yet explicit. He is still hopeful politically. Still actively releasing albums. Still functioning comfortably inside the rock-star life. But several tensions are visible: repetition, mortality, relationship structure, identity, and the question of whether life needs to change.
-
-## The Last Optimistic Teoman?
-
-Politically, this may be one of the last major interviews in which Teoman sounds genuinely optimistic about Turkey's future. That alone gives the record unusual historical value. Later interviews become much more pessimistic. The transformation did not happen only inside Teoman. The country around him changed too.
-
-## Why This Interview Matters
-
-This interview fills a major gap between the 2008 *Söz Müzik Teoman* period and the much more reflective 2010–2012 Teoman. It records:
-
-- Teoman's unusually hopeful political outlook in 2009,
-- his contemporary interpretation of the Ergenekon process,
-- his desire for progress on the Kurdish, Armenian and Cyprus questions,
-- his resistance to political taboos,
-- his long-standing unconventional attitude toward fidelity,
-- his interest in prostitution as a literary and social subject,
-- continuing reflections on suicide and Yavuz Çetin,
-- his interest in cinema and poetry,
-- and the first signs that the rock-star lifestyle may eventually need revision.
-
-The interview is also a reminder that Teoman's political thought did not develop in a straight line. The 2016 pessimist was once hopeful. The 2024 advocate of social reconciliation once believed reconciliation might already be approaching. The chronology therefore prevents us from flattening Teoman into one permanent political position. People change. Countries change. The meaning of old optimism changes with them.
+*Source: Mehmet Tez's interview for Sabah, 12 April 2009, [as republished by him on Hafif Müzik](https://web.archive.org/web/20200124091539/http://hafifmuzik.org/roportaj/zaman-tuneli-bir-teoman-roportaji/), 4 August 2011.*

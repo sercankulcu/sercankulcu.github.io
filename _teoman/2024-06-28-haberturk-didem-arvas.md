@@ -1,7 +1,7 @@
 ---
 title: "Özel Röportaj — Teoman"
 title_en: "Exclusive Interview — Teoman"
-description: "A Habertürk interview with Didem Arvas that brings together Teoman's first novel, the character Timur and his changing public image."
+description: "In June 2024 Teoman told Didem Arvas about his first novel, its unlovable hero Timur, the Necip Fazıl announcement and why he writes to mend himself."
 date: 2024-06-28
 publication: "Habertürk"
 interviewer: "Didem Arvas"
@@ -16,150 +16,20 @@ tags:
   - social-reconciliation
   - aging
 ---
-**Habertürk — 28 June 2024**  
-**Interview by Didem Arvas**
+A friend with a beauty company asked Teoman for a small favour: could he say something for the company's social media about his plans for 2024? He was in a café. He told another friend to start filming, had no idea what he was going to say, and announced that he would smoke less, enjoy himself and do plenty of sport. There was no depth in it at all, he told Didem Arvas of Habertürk, and it went everywhere. The same thing happened when reporters asked whether he was going abroad for his holiday and he said no, to Eminönü, the old market district by the Golden Horn. He meant it. He hated passport queues and hotels, and he was happier strolling around Fındıklı, by the Bosphorus, than in Paris or New York.
 
-This interview is particularly valuable because several themes that had appeared separately in Teoman's recent public life are brought together in one conversation. His first novel. The fictional character Timur. His changing public image. The controversy surrounding Necip Fazıl Kısakürek. Political polarization in Turkey. Gaza. And the increasingly difficult problem of saying anything publicly in a world where one sentence can reach millions of people within hours.
+Arvas had asked why everything he said became news, and he did not really know. But he knew the mechanism well enough to have used it once on purpose. The year before, shortly after an election, he had announced a single dedicated to *Kendi Vatanında Parya*, a poem about being a pariah in one's own country by Necip Fazıl Kısakürek, a hero of Turkish conservatives. People argued about it for weeks. No song appeared. Now Arvas wanted to know whether there had ever been one, and he warned her that he could not answer that straight away.
 
-The result is a portrait of an older Teoman trying to use his public visibility more deliberately than before.
+What she got was a long explanation and no song. You could call it trolling, he said, but trolling for the good of the country. The secular side felt beaten after the election, and the conservatives did not seem to feel that they had won very much either. He was fifty-six, older than most of the population, and thought that this gave him an elder brother's right to tell everybody to stop hitting each other. Neither Necip Fazıl nor the communist poet Nâzım Hikmet spoke for him politically. He respected both as elder brothers in culture, and he believed that people in both camps knew the feeling in that poem. People would place him nearer to Nâzım, and a message from there would have reached only his own circle.
 
-## “I Wrote to Repair Myself”
+He did not see this as a new position. He had gone to Hakkâri, in the far south-east, to give a concert around the turn of the century, and he had objected to the treatment of women in headscarves and of the singer Ahmet Kaya. It had been lonely, since it changed little and everybody was busy at the time with Teoman the tramp. As a child he had already found it absurd that boys of seventeen and eighteen were killing each other for the right and the left. Shut yourself inside one camp, he said, and your eyes go bad. When Arvas turned to Gaza, he said that Hamas's attack was hard to approve of, but that one had to look at what brings people to accept their own deaths. He found it terrible that an Israeli minister, as he recalled it, had offered Gazans a choice between living on Israel's terms and dying, and he thought the West mourned more easily for children who were blond.
 
-The central phrase surrounding the interview is Teoman's explanation of why he writes. He says writing has a healing function. Like reading, it helps him repair himself. This is an important development from the 2018 *Fasa Fiso* period. At first, writing had been a new creative challenge. By 2024, it has become something more personal. Writing is not merely production. It is psychological maintenance.
+The reason for the meeting was a novel, his first, *Sayın Bay Rock Yıldızı*, which means something like Dear Mr Rock Star. He had wanted to be a writer in primary school, long before he wanted to be a musician. Then being a rock star began to look cooler. He still went to a bookshop every day, and he had no regrets about arriving late. The singers he had wished to resemble were the ones with something to tell, such as Bülent Ortaçgil, Bob Dylan and Leonard Cohen.
 
-## From Songwriting to Self-Repair
+His hero, Timur, is a rock star of forty-six who wants to write a novel, so the question was unavoidable. If Timur were Teoman, he answered, he would have called him Teoman. He had made the man greedy, friendless and drunk day and night, so that he could be sent off to do ridiculous things. Timur contradicts himself without noticing and argues so well that the reader agrees with him both times, which was the trap. He had also made Timur insult himself more cruelly than anyone else, because he did not want a man who hated everybody else and adored himself.
 
-This changes the role of artistic work. Young Teoman wrote songs partly because he wanted a career. Later, songs became a way of organizing emotion. Writing prose now provides another function. It gives him a structure in which thoughts can be examined slowly. Unlike social media or interviews, a book allows revision. A sentence can remain unfinished until it says what the writer actually means.
+Some things did pass from one to the other. When Arvas mentioned that Timur calms his nerves by going round bookshops, Teoman interrupted to say that he did too. Both were very interested in death, and he supposed that his own fear of it was the reason. He had lost his father at two, and with nobody to show him what was valuable, he had been obliged to work out the world for himself. His whole life, he said, had gone into repairing himself. He read about Sufism for that purpose, with no ambition to become wise, and he had written the book for it as well.
 
-For someone increasingly frustrated by the speed of public interpretation, that matters.
+There would be more of Timur: a short book about his hard-working, idealistic youth, perhaps a play, and a social media account with a face made by artificial intelligence. Teoman was tired of Teoman, he had been telling his friends, and would go on with the other one. Arvas remarked that he kept announcing his semi-retirement and did not look like a man who could sit still. He replied that writing was closer to a hobby, and that he could give three times as many concerts if he wanted to. He did have a picture of real work, which he kept for musicians who were too pleased with themselves. Did they know, he would ask, what Orhan Pamuk had done that day? “He wrote his novel for eight hours.”
 
-## The Childhood Dream of Writing
-
-Teoman says that becoming a writer had actually been one of his childhood ambitions. Rock music came later. This reverses the usual narrative. The famous musician is not simply trying a completely unrelated late-life hobby. In his own account, writing returns him to an older desire. The career may therefore be moving forward by returning to something that existed before the rock star.
-
-## Timur
-
-Didem Arvas asks whether Timur, the central figure of *Sayın Bay Rock Yıldızı*, is Teoman. The question is inevitable. Timur is an aging rock star. Teoman is an aging rock star. The overlaps are obvious. Yet fiction allows the differences to matter as much as the similarities. Timur can contain fragments of Teoman without functioning as coded autobiography.
-
-## The Third Teoman-Like Figure
-
-This makes Timur especially interesting within the archive. There is now a sequence: **Teoman → Ruhi → Timur.** Ruhi allowed the younger songwriter to transform autobiography into song fiction. Timur allows the older writer to transform the public mythology of Teoman into prose fiction. The technique is similar. The object has changed.
-
-## Public Statements Travel Faster Than People
-
-Teoman makes an important observation about contemporary communication. A person changes gradually. The world changes around him. But a sentence can now travel to millions of people almost instantly. This creates a mismatch. Complex people develop over decades. Public statements are processed in minutes. A sentence can therefore become a permanent label while the person who said it remains much more complicated.
-
-## A World Without Distance
-
-Teoman describes the contemporary environment as essentially **distance-less**. Social media removes the old separation between speaker and audience. An interview statement once passed through an editor, a publication schedule and a relatively limited readership. Now one sentence can circulate independently within hours. This changes the risks of public speech.
-
-## The Necip Fazıl Controversy
-
-The interview gives one of Teoman's clearest explanations of the controversy surrounding his announcement that he was preparing material connected with Necip Fazıl Kısakürek's *Kendi Vatanında Parya*. From the outside, the gesture looked politically surprising. Teoman's established audience largely associated him with secular urban culture. Necip Fazıl occupies a central place in the cultural history of Turkish conservatism. The apparent contradiction guaranteed attention. That attention was deliberate.
-
-## “A Kind of Trolling”
-
-Teoman admits that the announcement contained an element of trolling. But the aim, he argues, was not to humiliate a political group. He wanted to exploit the logic of social media. A predictable statement from Teoman would remain inside his own cultural echo chamber. An unexpected reference to Necip Fazıl would break through it. The controversy itself became the distribution mechanism.
-
-## Using Surprise as Communication
-
-This is a surprisingly strategic view of public speech. Teoman understood that simply saying:
-
-**“We should have social peace.”**
-
-would produce little attention.
-
-Connecting that idea with Necip Fazıl produced cognitive dissonance. People stopped. Argued. Shared. Reacted. The controversy dramatically increased the reach of the underlying message.
-
-## No Actual Political Conversion
-
-Teoman is explicit that Necip Fazıl does not represent him politically. Neither, he says, does Nâzım Hikmet completely represent him politically. Instead, he treats both as major cultural figures. This distinction between **cultural inheritance** and **political allegiance** is central. A person can value a writer without accepting the writer's ideology.
-
-## Cultural Brothers
-
-Teoman effectively places Necip Fazıl and Nâzım Hikmet within a shared cultural inheritance. Their political positions may oppose one another. But both belong to Turkish cultural history. The younger Teoman often discussed belonging through language. The older Teoman expands that position. Cultural belonging can include writers whose politics one rejects.
-
-## “Kendi Vatanında Parya”
-
-What attracts Teoman particularly is the emotional power of the idea of becoming a pariah in one's own homeland. He believes this feeling can be understood across political camps. Conservatives have historically used it to describe their own exclusion. Modern secular people can also recognize the fear of cultural displacement. The phrase can therefore potentially create a bridge.
-
-## Nobody Should Feel Like a Pariah
-
-Teoman's desired conclusion is relatively simple. No citizen should feel like a stranger in his own country. Not conservatives. Not secular people. Not some idealized majority at the expense of another group. This brings him back to the concept he repeatedly emphasizes:
-
-**toplumsal barış — social reconciliation.**
-
-## From Pessimism to Intervention
-
-This is especially interesting when compared with 2016. In the Tempo interview, Teoman sounded close to despair about whether Turkish people could learn to like one another. By 2024, he has not necessarily become optimistic. But he is trying to intervene. Even if the intervention is small. Even if it requires a publicity trick. Pessimism has not completely eliminated responsibility.
-
-## The Older Brother Position
-
-Teoman describes himself, somewhat humorously, as an older brother to younger generations in Turkey. At fifty-six, he no longer sees himself primarily as the rebellious young outsider. Age produces another possible social role. The older person can offer advice. Not as an authority who possesses absolute truth. More as someone who has watched the same cultural conflicts repeat for decades.
-
-## The Right and Left of His Childhood
-
-Teoman connects his desire for reconciliation with his childhood memories of political violence. As a child, he had watched young people from the right and left kill one another. He says even then the situation seemed absurd to him. This is consistent with the philosophy behind *İki Çocuk*. Ideology turns young people into representatives of opposing camps. Death reveals that they were human beings first.
-
-## Avoiding the Political Camp
-
-Teoman says he does not want to imprison himself inside a political pole. His reasoning is psychological. Once someone becomes completely identified with one camp, perception changes. Everything begins to be interpreted according to loyalty. The other side appears automatically wrong. He compares the effect to damaged vision. Political identity can make a person intellectually myopic.
-
-## The Vicdan Side
-
-Rather than identifying himself through a conventional party or ideological flag, Teoman says he has generally tried to stand on the side of **vicdan — conscience**. This is deliberately vague. But that vagueness is part of the position. He wants moral response to come before camp loyalty. Whether that is always possible in practice is another question. But it clearly describes how Teoman wants to see himself politically.
-
-## Gaza
-
-The conversation becomes much more concrete when Didem Arvas asks about Gaza. Teoman's answer refuses a simple binary. He describes Hamas's 7 October attack critically. At the same time, he believes the scale and logic of Israel's response to Gaza are horrifying. His focus again moves toward human consequences rather than camp loyalty.
-
-## Trying to Understand Desperation
-
-One particularly important distinction appears in his discussion of Hamas. Teoman does not say that a desperate action becomes morally correct. Instead, he asks what level of desperation leads people to accept their own likely deaths in an attack. This is consistent with his sociological instinct. Condemnation alone does not explain behavior. Understanding the conditions producing behavior is a separate intellectual task.
-
-## Netanyahu and the Israeli Right
-
-Teoman is sharply critical of the Israeli government's approach. He refers to the power of hard-line political forces in Israel and the dehumanizing language directed toward Gazans. For him, the idea that another population must either accept one's preferred way of living or die represents an especially frightening political mentality. Again, the underlying concern is dehumanization.
-
-## Western Double Standards
-
-Teoman also criticizes what he sees as Western inconsistency. He compares reactions to Ukraine with reactions to Gaza. His point is that European identification with Ukrainian victims can be stronger partly because those victims appear culturally and physically closer to Europeans. The implication is uncomfortable: some victims are more easily imagined as “people like us” than others.
-
-## Empathy Is Uneven
-
-This connects the Gaza discussion to the broader theme of the interview. Human beings divide the world into groups. Our people. Their people. People like us. People unlike us. Political polarization inside Turkey and international responses to war operate on different scales, but the psychological mechanism can be similar. Empathy becomes selective.
-
-## Teoman's Politics of Humanization
-
-Across *İki Çocuk*, the 2016 Tempo interview, the 2023 Fatih Altaylı conversation and this Habertürk interview, a consistent political instinct becomes visible. Teoman repeatedly tries to move from category back to person. Soldier → young man. Revolutionary → young man. Conservative → citizen. Secularist → citizen. Gazans → people. Israelis → people. The political labels do not disappear. But they should not erase the humans beneath them.
-
-## Is This Enough?
-
-There is an obvious limitation. Humanization does not automatically solve political conflicts. Power matters. Institutions matter. History matters. Responsibility matters. Teoman is not offering a political theory capable of solving these issues. He is offering something smaller: a resistance to total dehumanization. That limited ambition is consistent with his later politics.
-
-## From Changing the World to Reducing Cruelty
-
-Young political cultures often imagine transformation. Change society. Win. Defeat the opposing system. Teoman's later political language is much less ambitious. Do not hate each other so much. Do not humiliate each other. Do not assume disagreement makes someone a traitor. Do not allow cultural identity to erase empathy. This is politics after grand ambition.
-
-## Writing and Politics Meet
-
-There is an interesting connection between Teoman's political position and his writing. Both depend on creating distance from fixed identity. Fiction allows him to leave Teoman and become Timur. Sociological imagination allows him to leave his own cultural camp and imagine how another group experiences the country. The underlying skill is similar: **temporarily inhabit another perspective.**
-
-## Why This Interview Matters
-
-This is one of the strongest later-period documents because it joins the literary and political Teoman in the same conversation. Several developments become clear:
-
-- writing has become a method of psychological repair,
-- Timur allows Teoman to convert public biography into fiction,
-- contemporary social media radically changes how his statements are interpreted,
-- the Necip Fazıl announcement was deliberately designed to break through cultural echo chambers,
-- Teoman distinguishes cultural respect from political allegiance,
-- social reconciliation has become one of his clearest public concerns,
-- he continues resisting rigid ideological identification,
-- and his response to Gaza follows the same human-centered instinct visible in earlier political discussions.
-
-There is also an important evolution from 2016. The Teoman who once said he had little hope that people in Turkey could learn to like one another is now trying, however modestly, to influence that problem. He is not proposing a movement. He is not entering party politics. He is not claiming leadership. Instead, he uses the resource he actually possesses: **attention.**
-
-The old rock star spent years learning how fame distorts identity. The older Teoman is now asking whether the same fame can occasionally be used deliberately. Not to make himself larger. But to make one idea travel further:
-
-**Nobody should become a pariah in their own country.**
+*Source: Didem Arvas, [“Kendimi onarmak için yazdım”](https://www.haberturk.com/teoman-kendime-onarmak-icin-yazdim-3698763-magazin), Habertürk, 28 June 2024.*

@@ -1,7 +1,7 @@
 ---
 title: "Türk Rock Müziğinin Romantik ve Asi Çocuğu Teoman"
 title_en: "Teoman, the Romantic and Rebellious Child of Turkish Rock"
-description: "Ayça Yüksel's 2010 Aujourd'hui la Turquie interview with Teoman on İnsanlık Halleri, Çoban Yıldızı, French chanson, the Kurdish issue and the music industry."
+description: "In February 2010 Teoman told Ayça Yüksel how a French melody became his song about war, and why he moved its real subject to another time and place."
 date: 2010-02-01
 publication: "Aujourd’hui la Turquie"
 interviewer: "Ayça Yüksel"
@@ -19,109 +19,22 @@ tags:
   - literature
   - identity
 ---
-**Aujourd’hui la Turquie — February 2010**  
-**Interview by Ayça Yüksel**
+Teoman finished a whole album before he found out what one of its songs had been about. He had heard the French singer Calogero on television, and the melody of *Danser Encore* seemed to him so close to the kind he wrote himself that he wanted it. He put his own Turkish words to it and called it *Çoban Yıldızı*, the Turkish name for the evening star. Then he had those words translated into English and sent them to France for approval, and Calogero and the singer Zazie gave it. Only later, with the record done, did he learn what the original said. It was something else altogether.
 
-This interview captures Teoman at an important transitional moment. *İnsanlık Halleri* had been released recently. The music industry was changing rapidly because of digital distribution and falling physical sales. Teoman had already accumulated more than a decade of fame and was increasingly interested in cinema, literature and questions beyond conventional album promotion.
+He could not have known by listening. He was one of those people, he told Ayça Yüksel, who love French without speaking it. He found the sound of it very pleasant, knew that it was a very difficult language, and had never thought of learning it. The rest of the culture he followed with pleasure, the films and the books and above all the music. He collected the songs and videos of Serge Gainsbourg, and he liked Pascal Obispo as well. Years of this had left a mark, and he thought that his own melodies had something French in the way they moved.
 
-At the same time, the interview shows a musician who still thinks carefully about melody, language and the cultural sources of his work.
+They were talking in his manager's office in Karaköy, by the harbour in Istanbul, for *Aujourd'hui la Turquie*, a newspaper that appeared in French with a Turkish supplement. *Çoban Yıldızı* was the first video from his latest album, *İnsanlık Halleri*, and he had made it in an unusual order. The video came first. He wrote down the story that he wanted to show, and the lyrics grew out of the story. The look of it came from a film he loved, the old anti-war picture based on Erich Maria Remarque's *All Quiet on the Western Front*, in which very young men go off to war and meet savagery. He wanted to describe war as it looks through the eyes of a child.
 
-## France Without French
+It was not really about that war, however. What he had in mind was the trouble between Turks and Kurds, in his own country and his own time. He had moved it to the First World War because he did not want to say so openly. Politics did not suit music, in his opinion. Some musicians put it directly into their songs, and a few did it well, but to him it usually sounded forced. He preferred to begin with people and what happens between them.
 
-The interview begins with Teoman's affection for French culture. He admits something slightly paradoxical: he does not speak French. Yet he feels strongly attracted to French music, cinema, literature and visual culture. This is a useful example of cultural influence operating beyond direct linguistic understanding. A musical language can affect someone through melody, mood, arrangement and aesthetics even when the words themselves are inaccessible.
+Outside the song he was much less indirect. The state had made mistakes in its plans when the Republic was founded, he said. In building a nation it had left the Kurds behind and assimilated them, and since the 1980s in particular the people of the south-east had lived through something close to savagery. At the moment it looked as if a solution might be coming. But the sides taken by states and ideologies were not what concerned him. He was sad that such young people were fighting and dying, and that the lives of a whole people, and of the children growing up among them, had been taken hostage. Nobody in Turkey had come out of it whole. “All of us are being wounded,” he said.
 
-## Chanson
+He was gloomier still about his own trade. Turkey had come through the economic crisis, he said, and the music business had died. Records sold a tenth of what they used to. Unkapanı, the Istanbul district where the record companies had their offices, was finished. Companies were closing, studios had no work, and arrangers and musicians were struggling. Concerts and videos were what counted now, and albums were put together without much care. He had seen cassettes give way to CDs, but this change was different, because for the first time the technology was moving forward and the sound was getting worse. The old pleasure had gone out of it.
 
-Teoman specifically mentions French chanson. He describes its melodic character as particularly close to his own taste. This is significant because Teoman is usually discussed primarily through Anglo-American rock influences. The interview reveals another layer. His melodic sensibility is not formed only by rock. French popular music also matters.
+He knew that he was one of the lucky ones. He had his place and his listeners, and could go on making albums. A new group had only the internet, because no company would pay for a record that was not going to earn anything.
 
-## Çoban Yıldızı
+He wrote his own songs on nothing but an acoustic guitar and stayed more or less within pop and rock, leaning now to one side and now to the other. What he was looking for was a spot exactly halfway between music, literature and cinema, which mattered to him equally. The songs should tell stories that you could see, the arrangements should work like a soundtrack, and the words should be worth reading. He had already tried the cinema from the inside, as the writer, director, producer and composer of *Balans ve Manevra* in 2005.
 
-The discussion turns to *Çoban Yıldızı*, the first video from *İnsanlık Halleri*. Teoman explains that the song's music belongs to French singer-songwriter Calogero's *Danser Encore*. He liked the melody so much that he translated the emotional world of the piece into his own Turkish lyric rather than simply reproducing the original words. This is an interesting example of adaptation rather than straightforward translation. The melody travels. The story changes.
+Counting the amateur years at university, he had been at it for two decades. There had been other possibilities. He had taken a master's degree in women's studies at Istanbul University, and for a while he had thought of working in the media, until he understood that music was what he wanted. Yüksel asked why he had not gone on with sociology, his subject at Boğaziçi University. For that, he said, laughing, he would have had to be a better student.
 
-## Translating Emotion, Not Words
-
-Teoman had the French lyrics translated into English so that he could understand their meaning. But he did not simply convert those lyrics into Turkish. Instead, he wrote another story around the same musical structure. This is important because it shows how he thinks about artistic borrowing. The goal is not literal equivalence. The goal is to discover what the music suggests to him.
-
-## War and the Child
-
-The story Teoman writes for *Çoban Yıldızı* concerns a child affected by war. He says the image came partly from the First World War. The song's narrator tries to describe how war destroys the life of a child. This gives the song a political dimension, but Teoman is careful about how he describes that politics. He does not primarily want to write ideological songs.
-
-He wants to write about human consequences.
-
-## Politics Through Individuals
-
-Teoman says:
-
-> “Ben politikanın müziğe hiç yakışmadığını düşünüyorum.”
-
-This does not mean he has no political views. In fact, the interview shows that he has very clear ones. What he rejects is turning songs into ideological statements. His preferred method is to approach political reality through individuals. A child. A death. A damaged life. A concrete human experience.
-
-## The Kurdish Question
-
-The most politically direct section concerns the Kurdish issue. Teoman says that the Republic's nation-building project made serious mistakes and that Kurds were marginalized and assimilated. He also speaks critically about the violence experienced in southeastern Turkey, especially after the 1980s. Yet he deliberately shifts away from ideological camps. His focus is the suffering produced by the conflict. Young people die. Families are damaged. Entire communities live under pressure.
-
-And, in his view, the damage eventually affects everyone in the country.
-
-## Sociology Still Matters
-
-This section makes clear that Teoman's sociology education never completely disappeared from his thinking. He does not approach social problems only as emotional topics. He thinks in terms of structures, historical projects and social consequences. When asked why he did not continue professionally in sociology, however, his answer is simple. He did not want an academic career. Music remained the stronger desire.
-
-## Women's Studies
-
-The interview also confirms his graduate work in Women's Studies. This is valuable because the subject had already appeared in 1999 interviews, but here it is independently documented again in a primary source more than ten years later. It strengthens the biographical reliability of the earlier material. Teoman's intellectual interests were not invented retrospectively. They were part of his actual academic history.
-
-## The Music Industry Is Changing
-
-One of the most historically interesting sections concerns the collapse of the traditional music business. Teoman describes the transition from cassette to CD and then toward MP3 and digital distribution. Each technological change affects the economic structure of the industry. Physical sales decline. Musicians and record companies have to rethink how music reaches listeners. This is not merely a technical issue. It changes which artists can survive commercially.
-
-## The End of the Old Model
-
-Teoman recognizes that the old system cannot continue unchanged. Record sales had once provided a major part of the industry's financial structure. Digital copying and new distribution methods weaken that model. This means artists increasingly depend on concerts and other forms of income. Looking back, the interview is a useful snapshot of the Turkish music industry at the exact moment when streaming culture was beginning to replace physical media.
-
-## A Loyal Audience
-
-Teoman says he is relatively protected from some of these changes because he already has a strong audience. A new musician faces a more difficult environment. This is an important sign of how far his career has moved. The unknown artist of 1996 is now an established musician whose name itself provides economic stability.
-
-## Literature Inside Music
-
-Near the end of the interview, Teoman returns to one of his longest-running themes. He wants his songs to have literary content. Melody matters. But words must matter too. He explicitly says that lyrics are just as important as melody. This is entirely consistent with what he had been saying for more than a decade. The emphasis on language is one of the most stable elements in Teoman's artistic identity.
-
-## Turkish Rock
-
-Teoman is also asked about his place in Turkish rock. By 2010, he recognizes that he has become one of the important figures in the genre. But he does not present himself as someone who invented Turkish rock. He places himself within a longer tradition. There were earlier musicians. There were older masters. There were foreign influences. His own significance comes from finding a recognizable position inside that history.
-
-## Influence Without Anxiety
-
-This is another sign of artistic maturity. The young artist often worries about originality. The established artist can acknowledge influences without feeling threatened by them. Teoman does not need to pretend that his music appeared from nowhere. What matters is whether those influences have been transformed into a personal voice.
-
-## Cinema
-
-The interview also reminds us that by this point Teoman's artistic identity extends beyond music. He had already written and directed *Balans ve Manevra* and appeared in several films. Cinema gives him another way to tell stories that music cannot fully contain. This continues the narrative ambitions visible since *Gönülçelen*. Teoman is increasingly interested in characters, scenes and storytelling structures that exceed the limits of the three- or four-minute song.
-
-## More Than a Rock Singer
-
-The overall portrait is therefore broader than the title suggests. Teoman may be introduced as the romantic and rebellious child of Turkish rock, but the interview itself reveals someone difficult to reduce to that label. He is simultaneously:
-
-- a songwriter,
-- a reader,
-- a sociologist by education,
-- a filmmaker,
-- a cultural observer,
-- a musician shaped by both Anglo-American and French influences,
-- and a public figure increasingly interested in social questions.
-
-## Why This Interview Matters
-
-This interview is valuable for several reasons. First, it is one of the strongest primary-source documents in the archive. Second, it records Teoman at the end of the 2000s, just before the period in which his dissatisfaction with music and fame would become much more dramatic. Third, it brings together several threads that had appeared separately in earlier interviews:
-
-- the importance of lyrics,
-- French cultural influence,
-- adaptation rather than imitation,
-- political sensitivity without ideological songwriting,
-- sociology,
-- Women's Studies,
-- the transformation of the music industry,
-- cinema,
-- and the search for a personal artistic position.
-
-Most importantly, it shows Teoman becoming increasingly difficult to define through a single category. He began as a rock musician. By 2010, that description is no longer enough. He is thinking simultaneously about music, literature, cinema, society and the changing conditions of cultural production. The “rock star” identity still exists. But it is beginning to look too small for the person inside it.
+*Source: Ayça Yüksel, [“Türk Rock Müziğinin Romantik ve Asi Çocuğu Teoman”](https://www.aujourdhuilaturquie.com/files/arsiv/94/94.pdf), Aujourd'hui la Turquie, February 2010.*
