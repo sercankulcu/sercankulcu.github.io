@@ -1,7 +1,7 @@
 ---
 title: "İçimizden Biri: Teoman"
 title_en: "One of Us: Teoman"
-description: "A June 1999 interview with Teoman on belonging, Turkish society, popular culture, loneliness, politics and his graduate studies in Women's Studies."
+description: "In June 1999, on the roof of an apartment block, Teoman talked about rain and songwriting, a master's in Women's Studies and forgiving himself too easily."
 date: 1999-06-14
 type: "interview"
 verification: "archived"
@@ -18,103 +18,22 @@ tags:
   - childhood
   - culture
 ---
-**14 June 1999** This interview captures a particularly reflective Teoman. The discussion moves far beyond music. He talks about belonging, Turkish society, popular culture, loneliness, relationships, childhood, politics and his graduate studies in Women's Studies at Boğaziçi University. What emerges is a musician who is becoming famous while still trying to understand where he stands in relation to the society around him.
+They were talking on the roof of an apartment block, and Teoman was explaining where songs come from. Up here one could write a lyric, he said. Down there, no. It also helped if it was raining, if it was autumn, and above all if it was night, because at night he was a sadder and more sensitive man. In good weather he would sooner drink tea by the Bosphorus at Hisar, or talk nonsense with his friends, and he had no wish to touch the guitar. When it rained outside and he felt low inside, the guitar came to his hand by itself.
 
-## “One of Us”
+He needed to be alone for it. With three people in the room he could not even enjoy a song, let alone write one. He was happier in his high moods, but a low one that ended in a lyric turned into a kind of happiness as well, and he thought everybody could do with a little depression. The results were usually called love songs, and he did not agree. Think of a morning, he said. You wake up with a hangover and an empty stomach, the house is cold, the phone is ringing. You have been suffering over one woman for months, and yesterday you liked another. He put all of it in together.
 
-The interview begins with an idea often attached to Teoman at the time: that he feels like “one of us.” Teoman himself is not entirely convinced. He recognizes that audiences may identify with his songs, but he does not describe himself as someone who naturally feels part of a large collective. This distinction is important.
+The interviewer kept hearing the same sentence about him, that he was one of us, and wanted to know whether he felt it. Not really. From the stage he could see the front rows, and behind them a blur. He was pleased if people felt close to him, and since they were all singing the same songs, they were probably in the same place. But he met far too many people now, and never got very deep with any of them. Some people thought that he had filled the gap left by giants like the singer-songwriter Fikret Kızılok. His own version was that he had first made the gap and then sat down in it.
 
-His songs may produce intimacy with thousands of people, but that does not mean he personally experiences the same intimacy. The contradiction between **public familiarity and private distance** becomes one of the central themes of the interview.
+He called himself a singer, a word that he thought nobody else wanted. Who was an artist and who was not was an argument he preferred to walk around. He sang for hours every night and wrote for much less, and a singer was what he had wanted to be even as a child. Nor would he be rude about pop stars. He found many of them hard to believe in, and hoped that he was not like that himself, but he had no patience with people who frown at a bad video and mourn for the nation's culture. Bad videos were there to be enjoyed.
 
-## Communication Without Depth
+The speed of his life confused him, because he was used to slowness. Asked where he had been on Friday, he had to think. He went three or four days without a newspaper and then found that the trial of Abdullah Öcalan, the PKK leader, had started without him. If he did read the papers for three days running, he was soon in a room with his friends, speaking for one side or another, and he did not like that much either. In his thirty-two years he had never seen the country go very well or very badly. It had always just gone badly. So he was training himself to be lighter, to look on from outside and laugh, even at the things in politics that frightened him.
 
-Teoman says that he communicates with many people, but these connections often remain short-lived. The problem is not the absence of communication. It is the absence of depth. He describes social life as a network of connections whose range is limited. This produces a strange condition: a person can constantly meet people and still remain emotionally isolated.
+As a teenager he had been sure that he belonged abroad. Then he went abroad. “Even my dreams turned out to be here,” he said. He belonged to Turkey, liked it enough to stay, and hated a great many things about it. As for being happy, he had given up on the Teoman of 1999, whom nothing would satisfy, and was working for an earlier one. The child he had been had suffered, asked questions and had dreams. The concerts and the songs were childish things, and he did them to please that boy.
 
-That observation fits remarkably well with the urban loneliness that later becomes strongly associated with Teoman's songs.
+Few people knew that he was also doing a master's degree in Women's Studies. He had taken a course on feminist perspectives at Boğaziçi University and enjoyed it, and it was a subject that he, like most men, knew almost nothing about. His thesis was on women in comic books, chiefly the ones that sold so well in Turkey from the fifties to the middle of the seventies. If his view of the world had been ninety degrees wide, he reckoned, it was now a hundred and twenty. He could spot a sexist news story, and he had noticed that people who thought themselves very advanced could be sexist too.
 
-## Singer, Not “Artist”
+It had done nothing for his love life. He recommended compromise for the future of Turkey, but with a woman he made war. He wanted to put the other person exactly where he wanted her, and by the time he had finished, she was no longer the woman he had met. Much later he would see that she had been right to be angry, and he apologised then, when there was nothing left to fight about. He had not been in love for a long time. He was waiting for something difficult, almost a knight's love, and daily life, with its taxis, made everything too easy.
 
-Teoman makes an interesting distinction when describing his profession. He prefers the simple word **singer**. He does not seem interested in debates about who deserves to be called an artist. Singing, for him, is concrete. He spends hours performing songs, while the act of writing them occupies much less time. He even says that he had wanted to be a singer since childhood.
+He thought that women forgave more than men, and that this was something they had been taught and was no kindness to themselves. He was very forgiving too, but only towards himself. With others he had to win, and he hit below the belt to do it. There is a Turkish expression for people who burn the quilt to get rid of a flea. He used it about himself.
 
-This rejection of grand artistic labels is characteristic. At the same time, he recognizes something he calls an “artist character”: a way of looking at life that can exist even without producing a novel, poem or song.
-
-## Sadness as a Creative Environment
-
-Teoman also describes the conditions under which he writes. Summer is not especially productive. Autumn is better. Night is better than daytime. Rain helps. Most importantly, loneliness helps. For him, sadness is not simply suffering. It can become a productive state. He suggests that people may need a certain amount of depression in order to create something. Once a song emerges from that state, sadness can paradoxically turn into satisfaction.
-
-This gives us an early explanation for one of the most recognizable qualities of his later songwriting: melancholy is not merely a subject. It is also a working environment.
-
-## A Fast Life for a Slow Person
-
-By 1999, Teoman's career is moving rapidly. Concerts are frequent. Cities blur together. He sometimes struggles to remember where he performed only a few days earlier. He describes himself as someone accustomed to slowness. Fame has therefore created a conflict between his preferred internal rhythm and the speed of his external life.
-
-This is one of the earliest signs of a tension that would appear again much later in his career. Teoman wants time to think. The career of Teoman demands constant movement.
-
-## Politics at a Distance
-
-The interview takes place during an intense period in Turkish politics. Teoman follows events but increasingly questions how much emotional energy he should give them. His approach is not political indifference in the strict sense. He clearly has opinions and can become deeply involved in political discussions. But he is trying to construct distance.
-
-He wants to look at politics from outside rather than allowing every political crisis to determine the emotional structure of his life. His preferred response is sometimes irony. Behind that irony, however, there is clear concern about violence, nationalism and the political atmosphere of Turkey in the late 1990s.
-
-## Belonging to Turkey
-
-One of the strongest passages concerns belonging. As a teenager, Teoman imagined that his real life might exist somewhere abroad. He later discovered the opposite. After traveling, he realized that even his dreams belonged to Turkey. This produces a complicated form of attachment. He feels that he belongs to the country while simultaneously disliking many aspects of it. For Teoman, belonging does not require unconditional admiration.
-
-One can belong somewhere and still criticize it deeply. This is one of the more mature ideas in the interview and contrasts with the simple fantasy of escape he associates with adolescence.
-
-## Individual Happiness
-
-After years of observing political and social problems, Teoman says that he has increasingly turned toward individual happiness. He does not believe he has witnessed Turkey moving decisively toward either a completely better or completely worse condition. The result is a retreat toward a smaller scale of meaning. Rather than imagining that personal fulfillment will come from society becoming ideal, he looks toward individual experiences.
-
-This does not mean that the outside world disappears. It means that he no longer expects it to provide the foundation of happiness.
-
-## The Child He Used to Be
-
-One of the most revealing parts of the interview concerns Teoman's relationship with his younger self. He speaks almost as if the child he once was still exists as another person. That child had dreams, suffered and questioned life. Teoman suggests that part of his adult life is an attempt to make that earlier version of himself happy. Concerts and songs become, in this sense, gifts to the younger Teoman.
-
-He even says that the version of himself he likes most is not necessarily the adult standing in the interview. It is the earlier one. This idea will become particularly interesting when compared with his much later interviews about aging.
-
-## Songs About People, Not Just Love
-
-Teoman rejects the idea that he simply writes love songs. His songs, he argues, are closer to people themselves. Human experience is never composed of one emotion at a time. A person can wake up hungover, feel cold, experience heartbreak, remember another woman and worry about ordinary daily problems simultaneously. A song can contain all of these things. This explains part of the realism of Teoman's songwriting.
-
-Love is present, but it exists alongside cigarettes, rooms, streets, alcohol, boredom, memory and ordinary urban life.
-
-## Love and Difficulty
-
-Teoman is skeptical about repeated declarations of love. If someone falls in love ten times, he wonders whether all ten experiences can really represent the same extraordinary condition. He seems attracted to a more difficult and almost literary conception of love. Modern life, however, makes everything easier. Travel is easier. Communication is easier. Meeting someone is easier. Teoman wonders whether this convenience also reduces the emotional value of experiences.
-
-The idea is romantic and somewhat nostalgic, but it reveals what he expects from love: transformation rather than simple companionship.
-
-## Conflict in Relationships
-
-Teoman is unusually critical of himself when discussing relationships. He admits that he is not naturally inclined toward compromise. Relationships can turn into competitions, and when they do, he wants to win. He recognizes that this tendency can damage the other person. Even more strikingly, he says that understanding these behaviors intellectually does not necessarily prevent him from repeating them. This creates an important distinction:
-
-**self-awareness is not the same as self-correction.** Teoman can observe his own mistakes with considerable clarity while continuing to make them.
-
-## Women's Studies
-
-One of the most unusual aspects of Teoman's biography at this point is his graduate study in Women's Studies at Boğaziçi University. His interest began after taking a course on feminist perspectives. He describes the field as intellectually eye-opening rather than as something to which he planned to dedicate his entire academic life. The effect, in his words, was to widen his perspective.
-
-He became more capable of recognizing sexist assumptions in media and society and of noticing that people who considered themselves progressive could still reproduce sexist or homophobic attitudes. His thesis combined this field with another personal interest: comics. He studied representations of women in Turkish comics, particularly material from the 1950s through the 1970s, and also examined *Abdülcanbaz* as an alternative example.
-
-## Knowledge Does Not Automatically Change Behavior
-
-Perhaps the most interesting part of this discussion is Teoman's admission that studying gender did not magically improve his romantic relationships. He can analyze behavior more accurately. He can identify problems. But he remains the same person emotionally. This is another version of the distinction between knowledge and transformation. Learning can widen one's perspective without immediately rebuilding one's character.
-
-## Why This Interview Matters
-
-This interview is one of the richest documents from Teoman's early career because it shows several dimensions of him at once. The musician is only one of them. We also see:
-
-- the sociology graduate,
-- the Women's Studies student,
-- the skeptical observer of popular culture,
-- the man uncomfortable with collective identities,
-- the Turkish citizen with a complicated sense of belonging,
-- the songwriter who needs solitude,
-- the adult still emotionally connected to his childhood,
-- and the self-aware but often self-forgiving partner.
-
-Compared with the interview from only a few days earlier, the public image becomes much less important here. The focus moves inward. The 1996 interview showed **the musician before fame**. The 9 June 1999 interview showed **the musician encountering celebrity**. This interview, only five days later, shows something different:
-
-**the person trying to understand himself beneath that celebrity.**
+*Source: [“İçimizden Biri”: Teoman](https://teomandiyorki.blogspot.com/2013/06/icimizden-biri-teoman-14061999.html), 14 June 1999, as republished by the fan blog teomandiyorki, which names neither the outlet nor the interviewer.*

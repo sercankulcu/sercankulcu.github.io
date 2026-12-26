@@ -1,7 +1,7 @@
 ---
 title: "Uzun Burunlu Sıska Teoman"
 title_en: "Long-Nosed, Skinny Teoman"
-description: "A June 1999 Hürriyet Kelebek interview with Teoman on his sudden fame, Beyoğlu as his home ground, press stories about his love life and his solitary image."
+description: "In June 1999 Teoman told Hürriyet Kelebek about his sudden fame, second-hand clothes, love affairs that never happened and why he could not stand couples."
 date: 1999-06-09
 publication: "Hürriyet Kelebek"
 type: "interview"
@@ -15,60 +15,18 @@ tags:
   - music
   - loneliness
 ---
-**Hürriyet Kelebek — 9 June 1999**
+There used to be a flea market in Topkapı, in Istanbul, where clothes that had come through the Red Cross were sold for next to nothing. Teoman was such a good customer that the sellers rang him up. A new load had arrived today, Teoman Bey, come and have a look tomorrow. By June 1999 he was said to be buying his clothes in England, though he still loved wearing what somebody else had worn first, and Hürriyet's Kelebek supplement was explaining to its readers how to copy him.
 
-By the summer of 1999, Teoman was no longer the unknown musician introduced to newspaper readers only a few years earlier. His concerts were crowded. His songs were being memorized. His clothes and manner were attracting attention. His relationships had begun to appear in the press. The central question of the interview is therefore very different from the one asked in 1996.
+The instructions were strict. The hair had to be three centimetres long and pushed upwards with gel. There had to be sideburns and a tiny beard just under the lip. The sleeves were rolled up, a shirt or a jumper was tied round the waist, and the jeans were at least one size too big. Tarkan had left an empty space behind him, the paper said, and this was the man who was filling it. His concerts were full, and the audience knew the songs from beginning to end.
 
-The question is no longer whether Teoman will become famous. It is how he understands the fact that he suddenly has.
+He himself had a more modest theory. “Maybe I'm this famous because there was nothing else around,” he said. None of it had been planned. His songs were being played all over Beyoğlu, the old entertainment district of the city, which seemed only fair, since he fed on the place. He went out there at night, and when the weather was good he sunbathed on the roof of his office in Cihangir. In his free time he worked on a master's thesis about the role of women in comic books.
 
-## Sudden Fame
+The women in the newspapers were another matter. Some of those affairs had never happened, he said. What had happened was four years with one girlfriend, which had ended the previous August, and nobody had even seen her. He preferred it that way, because he wanted to keep the image of the singer who is alone. He hated the very idea of a couple, two people who report that they loved that film and didn't like that place at all, always in the plural. A man, a woman and a child standing next to them did not tempt him in the least. A moment later he said that he would like to marry in order to have a child.
 
-The article presents Teoman as one of the rapidly rising figures of Turkish popular music. When asked about his sudden success, his answer is characteristically understated:
+Fame had its physical side. People rang him at home and left messages that could not be repeated, and he admitted that he was a coward and got frightened. At concerts it was mostly young girls who came up and hugged him, which was better than the huge men who come up at some rock concerts and punch the singer. But when he reached out to touch the hands, his watch, his necklace and his rings were in danger. Once he had been forced to give up a necklace. He would not give up the ring, a present from his former girlfriend.
 
-> “Belki yokluktan bu kadar meşhur oldum.”
+He did not think that he had changed in four years, but he could no longer see the people close to him as he used to. He loved his mother very much and only managed to speak to her on the telephone. He met new people all the time, was close to one of them for a week, and then met somebody else and forgot the first. When he looked at his diary for the next two weeks, he could not see how he would look after another person's feelings. He was not even managing his own.
 
-Rather than presenting his rise as the result of a carefully designed career strategy, he describes it almost as an accident. This attitude would appear repeatedly in later Teoman interviews. He often distances himself from the machinery of celebrity even while participating successfully in it. The contradiction is already visible in 1999. He wants recognition for his music, but he is suspicious of the identity that recognition creates around him.
+Friends, his manager included, kept announcing that they had found the perfect girl for him, and he could never see what these girls had in common. It was usually a gesture that caught him, the way a woman lifted her arm or bent her head to one side. Watching old films on television, he sometimes wished that he had a Kim Novak sitting beside him. She would have needed patience. His head was always somewhere else, he said. A girlfriend could tell him about a problem ten times, and he would understand it a year later, when it was too late.
 
-## Beyoğlu
-
-One of the most important geographical references in the interview is Beyoğlu. Teoman describes it simply:
-
-> “Beyoğlu'ndan besleniyorum, burası benim mekânım.”
-
-This is more significant than it may initially seem. Beyoğlu would become part of the cultural geography surrounding Teoman's music. Bars, streets, nightlife, loneliness, relationships and urban wandering all belong to the emotional landscape associated with his songs. In this early interview, he openly identifies the neighborhood as a source of inspiration. Teoman's Istanbul is therefore not an abstract city.
-
-It is concentrated around particular streets and particular kinds of urban life.
-
-## The Public Teoman and the Private Teoman
-
-By 1999, Teoman's relationships with women had already become part of his media image. He pushes back against this image. He says that newspapers had invented relationships that never existed and points out that he had previously been in a four-year relationship that the media barely noticed. More revealing is his desire to protect the image of the solitary singer.
-
-He does not particularly like being publicly understood as one half of a couple. This introduces a distinction that would become important throughout his public career: **Teoman the individual** and **Teoman the public character** are not always the same person. The public character is solitary, independent and difficult to attach to another person. The private individual may live a much more ordinary emotional life.
-
-Teoman already seems aware of this difference and, to some extent, actively protects it.
-
-## Relationships and Distance
-
-The interview's discussion of relationships also reveals an emotional distance that appears frequently in later Teoman conversations. He resists conventional ideas of couples and public romantic identity. This does not necessarily mean a rejection of intimacy. Rather, his language suggests discomfort with identities built around relationships. The distinction is important. He seems to prefer relationships that exist inside private life rather than relationships that become part of a public narrative.
-
-That preference fits naturally with the solitary figure appearing in many of his songs.
-
-## Becoming an Image
-
-The 1996 Teoman interview showed a musician concerned with artistic control. Three years later, that control has become more complicated. Teoman can control songs. He can control an album. He can decide how he performs. But once fame arrives, other people begin constructing a second Teoman through newspaper stories, photographs, rumors and expectations. The 1999 interview captures him beginning to understand this problem. His appearance becomes news.
-
-His relationships become news. The places he visits become part of his mythology. Even his reluctance to become a celebrity becomes part of the celebrity image.
-
-## The Beginning of the Teoman Persona
-
-Looking back from later decades, this interview captures an important transition. Several elements of what would become the recognizable Teoman persona are now present:
-
-- the urban outsider,
-- the Beyoğlu musician,
-- the reluctant celebrity,
-- the solitary man,
-- the ironic observer,
-- the musician suspicious of his own fame,
-- and the man whose romantic life attracts more public attention than he wants.
-
-Some of these characteristics certainly belong to Teoman himself. Others were created or exaggerated by the media. Most likely, the public Teoman emerged from the interaction between the two. That makes this interview especially useful in a chronological archive. The 1996 interview records **Teoman before fame**. This 1999 interview records **Teoman discovering what fame does to identity**.
+*Source: [“Uzun burunlu sıska Teoman”](https://www.hurriyet.com.tr/kelebek/uzun-burunlu-siska-teoman-39084524), Hürriyet Kelebek, 9 June 1999; no interviewer is named.*

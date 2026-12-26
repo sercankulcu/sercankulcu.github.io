@@ -1,8 +1,9 @@
 ---
 title: "Popüler Olmak Bir Harika"
 title_en: "Being Popular Is Wonderful"
-description: "By late 2000 Teoman's songs were mainstream, and here he says plainly that being popular is wonderful, without treating it as a compromise."
+description: "In December 2000 Teoman, just named best male pop singer at the Golden Butterfly awards, told Hürriyet Kelebek why he was glad to compete in pop."
 date: 2000-12-19
+publication: "Hürriyet Kelebek"
 type: "interview"
 verification: "archived"
 confidence: "medium"
@@ -14,83 +15,18 @@ tags:
   - identity
   - music-industry
 ---
-**19 December 2000** By the end of 2000, Teoman had crossed a threshold. He was no longer simply a successful alternative musician or a rising rock singer. His songs had entered mainstream popular culture. This interview is important because Teoman does not respond to that transformation by pretending that popularity is beneath him. Instead, he says something surprisingly direct:
+All of Teoman's awards go to his mother's house in Zekeriyaköy, on the northern edge of Istanbul. She already had plenty of plaques. The new one was the first that looked like a statuette: a Golden Butterfly, given to him as the best male pop singer of the year. The prize is an old one in Turkey, and he remembered turning the pages of magazines like *Hey* as a child and seeing Barış Manço and others receive theirs. When a prize has been given for that many years, he said, it begins to seem like something with a life of its own.
 
-> “Popüler olmak bir harika.”
+At the ceremony he had looked sweet and modest, and the interviewer from Hürriyet's *Kelebek* supplement told him so. He corrected both words. He was not a sweet man at all. He was shy, there were places where he did not feel comfortable, and people mistook the one for the other. Nor was he modest. He praised himself quite happily and was embarrassed only when somebody else did it.
 
-For an artist who had previously expressed suspicion toward mass popularity, this is an important moment.
+He then gave a demonstration. He had been the best in rock for fifteen years, he said, so it was very pleasant to be the best in pop as well. If you looked at rock, about 450,000 albums were sold, and 400,000 of them were his. It would be unfair to the others if he went on running in that lane. Rock was a small place and pop was a big pool, and he had not expected to find himself in it, since rock was what he had set out to make. He had no complaints. He thought he had pushed the borders of Turkish pop outwards a little, although with his kind of music he sometimes felt like a man fighting with one arm tied.
 
-## Popularity Is Not Automatically a Compromise
+What had touched him that evening was the older singers in the room. Ali Rıza Binboğa and Erol Büyükburç, whom he had followed and liked for years, told him that he was their favourite of the new generation. That kind of compliment he accepted without a struggle. Otherwise he preferred the first approval to be his own. He had always worked hard at music, and in his view he had been just as good when he started. The people who hand out approval had simply been less honest in those days. If you have said yes to yourself first, you can go home in peace, and there is no great distance between you and the thing you have made.
 
-Teoman rejects the idea that becoming popular necessarily means becoming artistically weaker. Popularity is simply a condition in which many people know and listen to your work. The important question is how that popularity was achieved. If an artist changes the work merely to satisfy the largest possible audience, then success may involve compromise.
+This took some guarding. Do things you don't like, and you are paid for them twice, in money and in applause. Life gets easier, and your aims begin to move. Leave those things alone, and they may come back to you by themselves ten or fifteen years later. So the important thing was never to start bargaining, because if you give them your hand, you don't get your arm back. From time to time he stopped and asked himself why he was doing this work. If, at thirty, he could still call up what he had felt at fifteen, the sum was correct. He was confused about a great many subjects, he said, but never about music.
 
-But if the artist continues making the work he wanted to make and the audience grows anyway, popularity can be welcomed. This distinction allows Teoman to accept success without abandoning the artistic independence he had emphasized since his earliest interviews.
+He disliked the word sincerity and could not find a better one. There was nothing wrong with wanting to be something. The trouble began when you behaved as if you already were. “In music you have to be less cunning than in normal life,” he said, because every trick shows in the end, and on television everybody sees it at once. He did admit to one simplification. A newcomer cannot show all his sides to people who have little time, so at the beginning he has to draw a caricature of himself, just as he has to get a song right in three minutes.
 
-## From Suspicion to Acceptance
+The concerts were growing and so were the sales, and he had a picture for what worried him: a balloon that he might not be able to fill. You could make it smaller, or you could find other things to put inside. Abroad, he said, a man could sell fifteen million copies of one record and then decide to make a difficult one for ten thousand buyers. These were serious decisions. For the moment he was making what he called fine adjustments. He turned down concerts he did not want, he was careful about how the others were arranged, and he stayed away from television programmes whose style he did not like.
 
-The contrast with 1996 is striking. Before his first album, Teoman worried that music designed to appeal to everyone might lose something essential. Four years later, he himself had become widely popular. His position has therefore become more precise. The problem is not the size of the audience. The problem is allowing the imagined audience to determine the work before it is made.
-
-This is an important development in his thinking. He no longer treats popularity itself as aesthetically suspicious. He separates **popularity as an outcome** from **popularity as a creative objective**.
-
-## Rock or Pop?
-
-The interview also enters the familiar debate about whether Teoman should be classified as rock or pop. Teoman is not especially interested in protecting a rigid category. For him, labels become less useful when they are treated as statements of moral value. Rock is not automatically more authentic. Pop is not automatically superficial. What matters is the character of the music and the intentions behind it.
-
-This position is significant because Turkish popular culture around this period often treated the rock/pop distinction as something ideological. To be “rock” could imply seriousness, authenticity or opposition to mainstream culture. Teoman seems increasingly uninterested in that hierarchy.
-
-## Identity Without Purity
-
-This refusal of purity fits his larger artistic identity. Teoman uses rock instrumentation, but he also writes highly melodic songs. He values literary lyrics, but he is comfortable with large audiences. He presents himself as independent, yet he operates successfully inside the commercial music industry. Rather than resolving these contradictions, he seems willing to live inside them. This may explain part of his durability.
-
-He does not need to prove that he belongs completely to one cultural camp.
-
-## Awards
-
-The conversation also touches on awards and recognition. Teoman does not present awards as the central purpose of making music. But neither does he perform exaggerated indifference. Recognition can be enjoyable. Success can be enjoyable. The important thing is not to confuse external validation with artistic value. An award may confirm that a particular period of work has been noticed. It cannot determine whether the work was worth making.
-
-## Success and Distance
-
-By this stage, Teoman has developed a recognizable strategy for dealing with success. He allows himself to enjoy it while maintaining distance from it. This distance appears repeatedly in the archive. Album sales are good, but he does not want numbers controlling the next record. Awards are pleasant, but they do not define artistic value. Popularity is enjoyable, but it should not dictate songwriting. This is not rejection.
-
-It is controlled participation.
-
-## The Mainstream Paradox
-
-Teoman's position produces an interesting paradox. He becomes mainstream without fully adopting mainstream logic. His songs are broadcast widely. His concerts attract large crowds. His private life becomes material for entertainment media. Yet his artistic persona continues to depend partly on distance from the machinery producing that fame. The more popular he becomes, the more important this distance becomes.
-
-Without it, the Teoman persona would lose one of its defining characteristics.
-
-## A Different Meaning of Authenticity
-
-For Teoman, authenticity does not appear to mean remaining obscure. It means remaining recognizable to oneself. If the same person who wrote songs before success can continue making decisions after success, popularity does not necessarily destroy authenticity. This is a more mature position than the simple opposition between underground and mainstream. The artist does not have to remain unsuccessful in order to remain sincere.
-
-## The Audience
-
-There is another important consequence of popularity. Songs no longer belong only to their author. When thousands of listeners attach memories to them, the songs acquire lives outside Teoman's biography. A private emotional fragment can become part of someone else's first love, separation, adolescence or loneliness. Mass popularity therefore changes the ownership of meaning. The songwriter creates the song. The audience creates thousands of additional contexts around it.
-
-This transformation had become unavoidable by the end of 2000.
-
-## From Alternative Figure to Pop-Cultural Figure
-
-The speed of Teoman's rise is remarkable. In 1996, a newspaper had to introduce him to readers. In 1999, journalists were trying to understand the rapidly emerging personality around him. By 2000, his songs were being used to discuss an entire generation. By December of the same year, Teoman could openly discuss what it meant to be popular. The question was no longer whether he would enter popular culture. He already had.
-
-The question was how to remain himself inside it.
-
-## Why This Interview Matters
-
-This interview is valuable because it records an important adjustment in Teoman's thinking. The early Teoman was suspicious of music created for mass appeal. The successful Teoman discovers that mass appeal itself is not the enemy. The distinction becomes:
-
-**Do you change the work to become popular, or does the work become popular after you make it?**
-
-For Teoman, the second possibility is not something to apologize for. It can even be wonderful. Several long-term themes therefore become clearer here:
-
-- artistic independence does not require obscurity,
-- popularity and authenticity can coexist,
-- genre labels are less important than musical identity,
-- awards are enjoyable but limited forms of validation,
-- success should be experienced without becoming a creative command,
-- and the real danger is not popularity but allowing external expectations to replace internal judgment.
-
-The 1996 Teoman feared what mass appeal might do to music. The Teoman of late 2000 has learned something more complicated:
-
-**you can become popular without deciding to become someone else.**
+*Source: [“Popüler olmak bir harika”](https://www.hurriyet.com.tr/kelebek/populer-olmak-bir-harika-39208750), Hürriyet Kelebek, 19 December 2000.*
