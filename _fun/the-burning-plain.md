@@ -15,7 +15,7 @@ tags:
 
 One piece is Sylvia, played by Charlize Theron, who manages an elegant restaurant by the sea and treats her own body as if it belonged to somebody she dislikes. Another is Gina (Kim Basinger), a married woman who drives out to that trailer to meet a man. The third is Gina's teenage daughter Mariana, who finds out. Jennifer Lawrence plays her, and in 2008 very few people knew the name.
 
-I was not in a good mood when I first wrote about it. I complained that the cinema had once again found a reason to undress Charlize Theron, who is a good enough actor to be allowed to keep her coat on. I also wrote that Kim Basinger kept reminding me of the woman in Metallica's *Turn the Page* video, tired and always on the way to another room. I meant it as a joke, but it is not a bad description of Gina.
+I was not in a good mood when I sat down to watch it. I complained that the cinema had once again found a reason to undress Charlize Theron, who is a good enough actor to be allowed to keep her coat on. And Kim Basinger kept reminding me of the woman in Metallica's *Turn the Page* video, tired and always on the way to another room. I meant it as a joke, but it is not a bad description of Gina.
 
 Then there were two moments that stopped me from joking.
 

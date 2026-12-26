@@ -1,7 +1,6 @@
 ---
 title: "When the Gold Paint Comes Off"
 date: 2009-01-05
-revised: 2026
 description: "Admiration changes when the gold paint comes off an idol. New knowledge asks us to revise the past, not erase it or turn to permanent suspicion."
 tags:
   - admiration
@@ -9,11 +8,11 @@ tags:
   - memory
 ---
 
-"We must not touch our idols; the gilt sticks to our fingers." The line is from [Eleanor Marx-Aveling's translation of *Madame Bovary*](https://www.gutenberg.org/ebooks/2413), and in January 2009 I wrote a short note about that image, because it had stayed with me. You touch the statue, you look at your hand, and there is gold paint on it.
+"We must not touch our idols; the gilt sticks to our fingers." The line is from [Eleanor Marx-Aveling's translation of *Madame Bovary*](https://www.gutenberg.org/ebooks/2413), and the image has stayed with me. You touch the statue, you look at your hand, and there is gold paint on it.
 
 It helps to know what happens around the line in the novel. Léon has failed to turn up for a meeting, and Emma is furious. She goes through his faults one by one: he's weak, he's ordinary, he's mean with money. Then she calms down and sees that she's been unfair to him. It doesn't help. Speaking badly of someone we love has already moved us a little further away from them. So in Flaubert the paint doesn't come off because Emma has learned something new about Léon. It comes off because she's been rubbing.
 
-In 2009 I took it as a simple warning about disappointment. Get close enough to an admired person, a respected institution or a beautiful memory, and you'll see details that weren't visible from a distance. The teacher you looked up to becomes a colleague with ordinary moods. The dream job becomes daily work, with its own boredom. The place from childhood turns out to be smaller than the one you remembered. Now and then the new detail is serious, a real failing or a betrayal. Mostly it's just ordinary, and that can be enough to spoil the picture.
+It can also be read as a simple warning about disappointment. Get close enough to an admired person, a respected institution or a beautiful memory, and you'll see details that weren't visible from a distance. The teacher you looked up to becomes a colleague with ordinary moods. The dream job becomes daily work, with its own boredom. The place from childhood turns out to be smaller than the one you remembered. Now and then the new detail is serious, a real failing or a betrayal. Mostly it's just ordinary, and that can be enough to spoil the picture.
 
 It feels heavy because the picture was doing a job. An admired person may have been our proof that courage or goodness was possible. A good period in the past may have helped us believe that life could feel that way again. When the proof breaks, we begin to ask what else we got wrong.
 

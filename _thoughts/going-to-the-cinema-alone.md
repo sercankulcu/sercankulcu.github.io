@@ -1,7 +1,6 @@
 ---
 title: "Waiting for Company Can Become Waiting for Permission"
 date: 2011-03-30
-revised: 2026
 description: "Going to the cinema alone can change from embarrassment into a small practice of independence. Company should add to an experience, not authorize it."
 tags:
   - solitude
@@ -9,7 +8,7 @@ tags:
   - independence
 ---
 
-Years ago, I wrote a very short entry: going to the cinema alone can be done to watch [*Kaybedenler Kulübü*](https://en.wikipedia.org/wiki/Kaybedenler_Kul%C3%BCb%C3%BC). That was all. One sentence, five days after the film came out. But I still remember the feeling hiding inside it.
+One can go to the cinema alone to watch [*Kaybedenler Kulübü*](https://en.wikipedia.org/wiki/Kaybedenler_Kul%C3%BCb%C3%BC). The film came out five days ago, and I am surprised by how much feeling is hiding inside that sentence.
 
 There was a time when going to the cinema alone felt like something that needed an explanation. Not a legal explanation, a social one. Why are you here alone? Couldn't you find anyone? Are you all right? Nobody necessarily asked these questions aloud, which was almost worse because you could imagine them.
 
@@ -37,10 +36,10 @@ Before you learn this, solitude can feel public. You imagine everyone noticing: 
 
 There's also a difference between [being alone and being lonely](/thoughts/the-paradox-of-loneliness-alone-but-not-lonely/), and I didn't always understand it. Loneliness is absence felt as pain; solitude can be absence felt as space. The same empty seat can mean different things on different nights. Some nights you genuinely want another person there, and that isn't weakness. Some nights you don't, and that isn't failure.
 
-The film in my old entry made the idea funnier to me at the time, but it eventually became less important than the habit. Once you do something alone a few times, the barrier disappears. The first time feels like an announcement. The fifth time feels like Tuesday. You stop thinking, *I am going to the cinema alone.* You think, *I am going to the cinema.*
+The film gives me a good excuse, but it matters less than the habit. Once you do something alone a few times, the barrier disappears. The first time feels like an announcement. The fifth time feels like Tuesday. You stop thinking, *I am going to the cinema alone.* You think, *I am going to the cinema.*
 
 I don't think everything is better alone. Some films become permanent memories because of who sat beside you, and a conversation afterwards can matter more than anything on screen. But connection should add to an experience, not authorise it.
 
 If someone comes with you, good. If nobody can, decide whether the thing itself is still worth doing. If it is, go. There's no prize for missing your own life politely.
 
-As for that old one-line entry, today I would remove the condition. Going to the cinema alone? It can simply be done.
+As for my first sentence, I would remove the condition. Going to the cinema alone? It can simply be done.

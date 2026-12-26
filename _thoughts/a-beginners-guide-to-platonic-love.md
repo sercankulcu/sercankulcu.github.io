@@ -1,7 +1,6 @@
 ---
 title: "A Beginner's Guide to Unspoken Love"
 date: 2009-05-23
-revised: 2026
 description: "Unspoken love on a daily shuttle becomes a private drama of courage and fantasy. Each silent morning makes speaking harder, and the seat stays empty."
 tags:
   - memory
@@ -34,7 +33,7 @@ Then, one morning, something extraordinary happens: the seat next to her is empt
 
 The obstacle has changed by now. It's the cost of replacing possibility with information. The moment you speak, imagination loses control. There will be an answer, good, ordinary or disappointing, but finally something real.
 
-When I first wrote about this, I put it very simply: every day passes, and the longer you can't talk, the more impossible talking becomes. I still think that's the important part.
+It can be put very simply: every day passes, and the longer you can't talk, the more impossible talking becomes.
 
 We imagine courage as something needed for dramatic moments: quitting a job, moving to another city, standing in front of a crowd. Most of the time it's much smaller. It's sitting in the empty seat. It's saying, "[Good morning](/thoughts/love-was-the-good-morning-i-took-for-granted/)."
 

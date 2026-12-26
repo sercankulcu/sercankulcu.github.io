@@ -20,6 +20,6 @@ Then, in 1995, Marilyn Manson recorded it. He kept the words and added a couple 
 
 I do not think that he put the darkness in. It was there from the beginning. Lennox sang it like someone who reads you bad news in a pleasant voice, and Manson read out the same news with a face that fitted it.
 
-In 2010 I wrote that I could not listen to his version without pulling strange faces and twisting myself into odd shapes, and that I would have liked to see what shapes he got into while he was singing it. I am fairly sure that he would win.
+I cannot listen to his version without pulling strange faces and twisting myself into odd shapes, and I would like to see what shapes he got into while he was singing it. I am fairly sure that he would win.
 
 There is an argument that never ends about covers that are better than the original. I used to take part in it with enthusiasm. In this case I would say that the two need each other. If you had only Manson, you would have a frightening song by a frightening man. You have to know the calm one first.

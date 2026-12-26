@@ -1,7 +1,6 @@
 ---
 title: "Replacement Is Not Neutral"
 date: 2009-12-26
-revised: 2026
 description: "Growing older can show that ordinary old things carried more comfort than we knew. Old objects hold memory, so replacing them is never neutral."
 tags:
   - aging
@@ -12,9 +11,9 @@ tags:
 
 An old school bag could feel like a problem. Your friends had new ones. Yours was worn, and you were sure that everyone could see every scratch on it. You wanted another bag so that you could stop being the child with last year's version.
 
-In December 2009 I wrote a short note about how this feeling turns around. You know you're growing older, I said, when you stop wanting to replace your own old things and start wondering where your friends' old things have gone. The bag hasn't done anything. Once it measured the distance between what we had and what other children had. Later it measures the distance between the world we remember and the one that's left. Ask where that bag went, and you're also asking about the classroom, the route home and the people who walked it with us.
+Later this feeling turns around. You know you're growing older when you stop wanting to replace your own old things and start wondering where your friends' old things have gone. The bag hasn't done anything. Once it measured the distance between what we had and what other children had. Later it measures the distance between the world we remember and the one that's left. Ask where that bag went, and you're also asking about the classroom, the route home and the people who walked it with us.
 
-I still like that the note was about my friends' things as well as my own. Another child's bicycle, a particular pair of shoes, the furniture in a friend's house: they were part of the world I knew without belonging to me. They could disappear without anybody thinking of telling me.
+It isn't only about my own things. Another child's bicycle, a particular pair of shoes, the furniture in a friend's house: they were part of the world I knew without belonging to me. They could disappear without anybody thinking of telling me.
 
 Old objects give memory something to hold. A notebook has the handwriting of a certain age. A key belongs to a door we no longer open. [A cheap toy](/thoughts/sometimes-a-toy-is-worth-more-than-us/) can bring back the whole room it was kept in. You can buy the same model of game console today, second-hand, in its original box. You can't buy the afternoon that came with it. The copy has the same design, but the scratches on the first one came from particular days.
 

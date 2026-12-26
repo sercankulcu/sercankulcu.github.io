@@ -14,7 +14,7 @@ tags:
 
 There are sentences we regret saying and sentences we regret withholding. *Brief Encounter* belongs almost entirely to the second category.
 
-When I first wrote about the film, I reduced my reaction to one question: What if I had said, *don't go, stay*? Years later I still think that is the right entrance into the story, although the sentence now seems less romantic and more complicated.
+The film left me with one question: What if I had said, *don't go, stay*? I think that is the right entrance into the story, although the sentence is less romantic and more complicated than it sounds.
 
 Laura and Alec meet without ceremony. There is no grand sign that an important story has begun. A railway station, a small accident, tea, another meeting. Their intimacy grows inside ordinary spaces, and perhaps that is why it feels dangerous. Extraordinary settings permit extraordinary behavior. A station café belongs to the rest of life.
 
@@ -34,7 +34,7 @@ The film's spaces have stayed with me too. Stations, cafés, corridors and platf
 
 Real goodbyes are rarely arranged as carefully as films arrange them. Someone interrupts. A telephone rings. A train arrives. Another person enters the room. We assume a better moment will come later and discover, sometimes years afterward, that the imperfect moment was the final one.
 
-But I no longer think the lesson of *Brief Encounter* is simply that we should say “stay.”
+But I do not think the lesson of *Brief Encounter* is simply that we should say “stay.”
 
 Wanting someone to remain does not prove that remaining would be kind. Love can be real and still fail to make a choice right.
 

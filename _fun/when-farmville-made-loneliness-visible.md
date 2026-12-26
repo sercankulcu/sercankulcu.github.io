@@ -1,7 +1,7 @@
 ---
 title: "FarmVille"
 subtitle: "When It Made Loneliness Visible"
-date: 2009-11-01
+date: 2019-11-01
 kind: game
 credit: "Zynga, 2009"
 description: "The internet gave boredom activity — you could feel busy without becoming engaged in anything large enough to remember."

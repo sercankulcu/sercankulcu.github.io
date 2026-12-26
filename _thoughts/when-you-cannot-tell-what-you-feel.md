@@ -1,7 +1,6 @@
 ---
 title: "A Feeling Does Not Require a Category"
-date: 2010-04-24
-revised: 2026
+date: 2016-04-24
 description: "Some feelings resist names because they arrive mixed with memory, fear, and hope. A feeling can be real before it is understood, and need not be acted on."
 tags:
   - relationships
@@ -10,7 +9,7 @@ tags:
   - memory
 ---
 
-She had a boyfriend. We had become close, she trusted me, and I felt that she gave me more attention than she gave most of the other men around us. When I first wrote about her, in 2010, I couldn't name her place in my life, and I kept trying. Friendship? Attraction? Something protective, almost brotherly? Each answer explained part of the experience and left something else out. The clearest sentence came at the very end of the entry: I wanted her attention never to end.
+She had a boyfriend. We had become close, she trusted me, and I felt that she gave me more attention than she gave most of the other men around us. I couldn't name her place in my life, and I kept trying. Friendship? Attraction? Something protective, almost brotherly? Each answer explained part of the experience and left something else out. Only one thing was clear: I wanted her attention never to end.
 
 That wish tells me more now than any of the categories did. I valued the closeness and was afraid of losing it. I didn't yet know whether I wanted a different relationship or simply wanted the existing one to stay exactly as it was. Those are different wishes, although they feel similar from the inside. A familiar conversation becomes part of the day. A private joke gives a friendship a small history. Being trusted makes you feel you have a particular place in someone's life. Then one day the person is absent, the whole day changes, and the mind starts sorting.
 
@@ -26,4 +25,4 @@ I don't want to mock my younger self for being confused. The friendship mattered
 
 A feeling can be real before it's understood, and we can choose not to act on it. Jealousy may show attachment without giving us any right to more. Longing may tell us that someone matters without telling them what to do about it. Some situations need an honest conversation, and some need distance, because one person wants more than the friendship can give. In neither case is it the other person's job to settle every uncertainty inside us.
 
-So I've left the old question partly open. There was care, attraction, trust, habit and a fear of losing closeness. A single label would make the account shorter and less true. If I could talk to the person who wrote that entry, I wouldn't tell him which one it was. I'd ask him whether he had enjoyed the conversation that day.
+So I've left the old question partly open. There was care, attraction, trust, habit and a fear of losing closeness. A single label would make the account shorter and less true. If I could talk to the person I was then, I wouldn't tell him which one it was. I'd ask him whether he had enjoyed the conversation that day.

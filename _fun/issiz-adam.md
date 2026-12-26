@@ -30,4 +30,4 @@ The film also returned me to family because parents create a special illusion of
 
 I do not remember the details of the conversation with my mother that night. I suspect she asked whether I had eaten. I probably said yes even if the answer was complicated. What I remember is making the call.
 
-Years later, I am less interested in deciding whether *Issız Adam* is a perfect film than in the fact that it changed my behavior for one evening. Art does not always need to transform a life. Sometimes it only needs to make the phone ring at the other end.
+I am less interested in deciding whether *Issız Adam* is a perfect film than in the fact that it changed my behavior for one evening. Art does not always need to transform a life. Sometimes it only needs to make the phone ring at the other end.

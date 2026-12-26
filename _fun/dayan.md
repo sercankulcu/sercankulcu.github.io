@@ -15,6 +15,6 @@ tags:
 
 I know that this will not be a popular choice. Most people remember him for the summer songs, the ones with the car and the dance and the chorus that you can sing after hearing it once. I like those as well. But every singer of cheerful songs seems to have one quiet one hidden somewhere, and it is often the one that he sings best.
 
-There is a small moment in it that I wrote down in 2011. He imagines what he would do first: he would go up to her, kiss her just once, and sigh. I find those two lines harder to listen to than any big chorus about dying of love. A man who wants a great deal can be argued with. A man who wants so little leaves you with nothing to say.
+There is a small moment in it that I keep going back to. He imagines what he would do first: he would go up to her, kiss her just once, and sigh. I find those two lines harder to listen to than any big chorus about dying of love. A man who wants a great deal can be argued with. A man who wants so little leaves you with nothing to say.
 
-I also wrote a warning, and I repeat it here for safety. If you are already sad, do not play this song. Some sad songs sit down next to you and make things a little lighter. This one only makes you feel worse. On a good day it is simply beautiful.
+I also have a warning. If you are already sad, do not play this song. Some sad songs sit down next to you and make things a little lighter. This one only makes you feel worse. On a good day it is simply beautiful.

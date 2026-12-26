@@ -17,7 +17,7 @@ Pat (Bradley Cooper) comes home from a psychiatric hospital with one plan, which
 
 When the answer from Nikki arrives, you know who wrote it. I knew it in the first second. When Pat's friend Danny joins one of the rehearsals and shows him a few steps, and Tiffany decides that this is enough for today, you know that she is in love. The film hides its secrets like a child who covers his eyes and believes that he is invisible.
 
-I complained about this when I saw it in 2013. Now I am not sure it was a fault. You are not supposed to be surprised. You are supposed to sit there knowing, and wait for Pat, who is the last person in Philadelphia to understand.
+At first I complained about this. Now I am not sure it is a fault. You are not supposed to be surprised. You are supposed to sit there knowing, and wait for Pat, who is the last person in Philadelphia to understand.
 
 What I liked best is the question of who is ill. Pat and Tiffany have the papers to prove it. They take pills and compare their medicines at dinner. But look at the others. Pat's father, played by Robert De Niro, arranges the remote controls in a certain way so that his football team will win, and he bets everything he has on a match and a dance. The best friend is being crushed by his perfect house and says so in a whisper. Next to them, the two patients are quite reasonable. At least they say what is wrong with them.
 

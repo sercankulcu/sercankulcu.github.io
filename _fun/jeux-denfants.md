@@ -1,6 +1,6 @@
 ---
 title: "Jeux d'enfants"
-date: 2010-05-02
+date: 2010-10-23
 kind: film
 credit: "Yann Samuell, 2003"
 description: "Films require endings. Life is less disciplined — and occasionally adds a page to stories we declared finished."
@@ -24,18 +24,18 @@ Then *Jeux d'enfants* gave memory a face. Julien and Sophie have their game, *Ca
 
 There is a special intimacy in childhood friendships because neither person has yet assembled a finished identity. You know one another before careers, adult manners, ambitions and the stories people later learn to tell about themselves. Years afterward, you may remember a person who no longer exists in exactly that form, and they remember a version of you that has also disappeared.
 
-When I wrote about the film that night, I ended with a sentence I believed completely:
+That night I would have ended this story with a sentence I believed completely:
 
 **Unfortunately, things like this don't happen in real life.**
 
 Then I deleted the film. I did not want to watch it again. Some films entertain us; others find a room we had forgotten and switch on the light.
 
-Months later, Facebook performed one of the minor miracles it was becoming famous for in those years. She found me. My Sophie, after all that time.
+Months later, Facebook performed one of the minor miracles it is becoming famous for. She found me. My Sophie, after all that time.
 
-I returned to the old post on October 23, 2010 and changed one sentence. The first version had said that things like this do not happen in real life. The second said:
+So the story needs a different last sentence:
 
 **Unfortunately, in real life, you never know what will happen.**
 
-I still prefer the correction. We declare stories finished because the alternative is exhausting. Someone belongs to the past, a city is gone, a period is over, and most of the time that classification works. For years, a child from one part of my life existed only in a private archive. Then a film opened the file, and a few months later real life added a page.
+I prefer this one. We declare stories finished because the alternative is exhausting. Someone belongs to the past, a city is gone, a period is over, and most of the time that classification works. For years, a child from one part of my life existed only in a private archive. Then a film opened the file, and a few months later real life added a page.
 
 Films require endings. Life is less disciplined.

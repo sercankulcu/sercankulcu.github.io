@@ -1,7 +1,6 @@
 ---
 title: "You Do Not Choose to Forget"
 date: 2010-07-04
-revised: 2026
 description: "Forgetting rarely obeys direct command; memory loosens through time, attention, and new life around the old wound."
 tags:
   - memory
@@ -9,7 +8,7 @@ tags:
   - life
 ---
 
-Years ago I wrote a single sentence about forgetting: **Forgetting is not something a person can do. It is something that happens to a person.**
+**Forgetting is not something a person can do. It is something that happens to a person.**
 
 We talk as if it were an action. *Forget her. Forget him. Forget what happened. Move on.* It sounds like closing a window on a computer: click, done. But you can't decide that a person, a place or a whole year has taken up enough space in your head and then press delete. Trying makes it worse. You check whether you have forgotten, and the check itself is an act of remembering. *Do I still think about it?* There it is again.
 
@@ -29,4 +28,4 @@ That's usually what people mean when they say they have forgotten someone. They 
 
 And I wouldn't want to lose all the facts. Some of them remind me what mattered, or what I misunderstood, or what I shouldn't do twice. What never works is giving memory orders: keep this, remove that, save that summer, erase this person. It keeps its own timetable.
 
-I still believe the old sentence, then. Forgetting isn't something you do. It happens, usually while you're busy with something else, usually later than you want, and sometimes sooner than you expected.
+So forgetting isn't something you do. It happens, usually while you're busy with something else, usually later than you want, and sometimes sooner than you expected.

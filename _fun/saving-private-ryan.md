@@ -22,6 +22,6 @@ Captain Miller affected me most because he is not fearless. His hand shakes, he 
 
 His last words to Ryan, "Earn this," have always troubled me. How does someone earn lives lost on his behalf? There is no calculation for it. A debt like that cannot be repaid, because repayment would mean reversing time. The film opens and closes at the American cemetery above the Normandy beaches, where the old Ryan stands among the white crosses and asks his wife whether he has been a good man. It is a question directed at people who can no longer answer. Perhaps that is the burden of surviving a sacrifice: the dead no longer need to justify what happened, but the living do.
 
-Years after seeing the film, I visited a military cemetery myself. The rows of markers went on much farther than I expected. From a distance the pattern was almost beautiful. Up close, every stone held a name and an age. Abstraction works at a distance, and names destroy it.
+Some time after seeing the film, I visited a military cemetery myself. The rows of markers went on much farther than I expected. From a distance the pattern was almost beautiful. Up close, every stone held a name and an age. Abstraction works at a distance, and names destroy it.
 
 When the film ended, I did not feel the excitement that action films often leave behind. I felt tired, which was probably one of its achievements. Victory is usually the cleanest sentence in a history book, and the film asks us to look at what had to happen before anyone could write it.

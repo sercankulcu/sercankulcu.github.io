@@ -1,7 +1,6 @@
 ---
 title: "Words That Wait for a Better Room"
 date: 2012-07-07
-revised: 2026
 description: "People sometimes stop talking because too much has become hard to say. Silence often reflects listeners who interrupt, ignore, or cannot keep a secret."
 tags:
   - communication
@@ -9,9 +8,9 @@ tags:
   - trust
 ---
 
-In 2012 I made a short list of people who are hard to talk to. There is the person who becomes more excited the longer they talk. There is the old acquaintance whose answer you can predict before they speak. There is the wall. And there is the person who repeats what you tell them to somebody else within five minutes.
+I have a short list of people who are hard to talk to. There is the person who becomes more excited the longer they talk. There is the old acquaintance whose answer you can predict before they speak. There is the wall. And there is the person who repeats what you tell them to somebody else within five minutes.
 
-The entry was about someone who has many things to say but doesn't talk much, and I joked that perhaps the people around them mostly belonged to these four types. It was a joke, mostly. But there was something serious underneath it.
+When someone has many things to say but doesn't talk much, perhaps the people around them mostly belong to these four types. It's a joke, mostly. But there is something serious underneath it.
 
 Silence is often treated as a personality trait: *he is quiet, she keeps things inside, he is introverted.* These descriptions make it sound like a fixed setting stored inside the person. But the same person may speak endlessly in one room and barely say a sentence in another. So instead of asking, "Why does this person not talk?" it may be better to ask, "What happens when this person talks here?" Conversation depends on attention, trust, timing and curiosity, and without them speaking becomes tiring, pointless or risky.
 

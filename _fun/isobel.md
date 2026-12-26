@@ -16,7 +16,7 @@ I have known Dido's first album, *No Angel*, for a very long time, and for most 
 
 In the spring of 2012 I finally followed the words, and it was not the song I thought I knew.
 
-It is addressed to a friend called Isobel, who has gone away and left something behind. I will not pretend that I am certain about the story. The song never explains itself, and people read it in different ways. When I first wrote about it, I heard a pregnancy that was ended, a man who was not worth much, a friend who is lost, and perhaps a death. The singer wonders who the child would have become and whether he would have been a better man than his father. And she tells her friend not to punish herself. In Turkish we have a word for this kind of song, *ağıt*. You sing it for someone who cannot hear you.
+It is addressed to a friend called Isobel, who has gone away and left something behind. I will not pretend that I am certain about the story. The song never explains itself, and people read it in different ways. What I hear is a pregnancy that was ended, a man who was not worth much, a friend who is lost, and perhaps a death. The singer wonders who the child would have become and whether he would have been a better man than his father. And she tells her friend not to punish herself. In Turkish we have a word for this kind of song, *ağıt*. You sing it for someone who cannot hear you.
 
 This was the song I had been skipping.
 

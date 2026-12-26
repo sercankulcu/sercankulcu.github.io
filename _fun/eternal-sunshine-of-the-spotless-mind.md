@@ -36,9 +36,9 @@ Near the end, the recordings remove any remaining fantasy. Each hears what the o
 
 Still, there is the possibility of beginning.
 
-That bothered me when I first watched it. I wanted the film to tell me whether beginning again was brave or foolish.
+That bothered me when the film ended. I wanted it to tell me whether beginning again was brave or foolish.
 
-Years later, I think the refusal to answer is the point.
+Now I think the refusal to answer is the point.
 
 After my own relationship ended, there were months when I would gladly have erased parts of it. Later I discovered something more complicated: I did not want the relationship back, but I did want the memories to remain mine.
 

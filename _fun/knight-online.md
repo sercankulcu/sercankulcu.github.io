@@ -4,7 +4,7 @@ subtitle: "Where Are They Now?"
 date: 2020-08-27
 kind: game
 credit: "Mgame and Noahsystem"
-description: "In 2020 somebody asked what the people who used to play Knight Online were doing now. I gave a short answer, and it was not a joke for very long."
+description: "Somebody asked what the people who used to play Knight Online are doing now. I gave a short answer, and it was only half a joke."
 tags:
   - game
   - friendship
@@ -12,7 +12,7 @@ tags:
   - family
 ---
 
-In August 2020 somebody opened a topic on the internet: what are the people who used to play *Knight Online* doing now?
+This week somebody opened a topic on the internet: what are the people who used to play *Knight Online* doing now?
 
 I wrote: "They all got married and had children. At this moment they are drinking tea and waiting for the kids to fall asleep."
 
@@ -20,6 +20,6 @@ If you did not grow up in Turkey, you have probably never heard of this game. It
 
 It was not a comfortable game. You killed the same creatures for hours to go up one level. You took a sword that you had saved for months to get and tried to make it a little stronger, and the game could simply break it. You needed seven other people, and they needed you, so you could not leave in the middle of something just because your mother had called you to dinner three times.
 
-I think that is what the question in 2020 was really about. Nobody was asking about the graphics. For some years these people had met every night at the same hour and trusted each other with things that seemed important, and often they did not know each other's real names. Then one of them had an exam, another went to the army, and one evening somebody logged out as usual and did not come back.
+I think that is what the question is really about. Nobody is asking about the graphics. For some years these people had met every night at the same hour and trusted each other with things that seemed important, and often they did not know each other's real names. Then one of them had an exam, another went to the army, and one evening somebody logged out as usual and did not come back.
 
-My answer was a guess about strangers. But that year a small child was deciding when the evening began in our house too, so I did not have to look far for it.
+My answer was a guess about strangers. But a small child decides when the evening begins in our house too, so I did not have to look far for it.

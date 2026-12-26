@@ -28,7 +28,7 @@ Lester rebels against this performance, but the film is too intelligent to make 
 
 This is one of the film's crueller observations: we can be genuinely unhappy inside a life that still contains things worth loving.
 
-Ricky's plastic bag has become the obvious symbol of the film, and on first viewing I found the scene almost ridiculous. A piece of trash moves in the wind and someone treats it like revelation. Years later, I understand the scene more generously. The bag is not beautiful because plastic has secretly become sublime. The point is attention. Ricky looks long enough at something ordinary for the ordinary thing to stop being invisible.
+Ricky's plastic bag has become the obvious symbol of the film, and on first viewing I found the scene almost ridiculous. A piece of trash moves in the wind and someone treats it like revelation. Now I understand the scene more generously. The bag is not beautiful because plastic has secretly become sublime. The point is attention. Ricky looks long enough at something ordinary for the ordinary thing to stop being invisible.
 
 That idea has aged better for me than some of the film's provocations.
 
