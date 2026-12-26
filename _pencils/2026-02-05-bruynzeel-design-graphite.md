@@ -12,236 +12,32 @@ tags:
    - collecting
 ---
 
-Bruynzeel did not begin as a pencil company.
+Before the Second World War, the Netherlands imported many of its pencils from Germany, Austria and Czechoslovakia. When the war ended, those supplies were scarce just as the country was trying to rebuild its schools, industry and everyday life. The Dutch government needed pencils, and it turned to Bruynzeel, a company that had never made one but knew a great deal about wood.
 
-That fact makes its pencil history much more interesting.
+## A Woodworking Company with Six Months
 
-## Why a Woodworking Company Made Pencils
+The company traced its industrial roots to Cornelis Bruynzeel, who established the mechanized De Arend steam factory in 1897. The business produced doors, flooring, stairs, frames, school desks and other wooden products, and after a major fire in 1919 its operations moved to Zaandam. Pencils were not part of the original plan. The government's request had a practical purpose: to help restore the educational system while also creating employment. It provided foreign exchange so that Bruynzeel could buy pencil-making machinery from the United States, but it set one difficult condition, that the company deliver pencils within six months.
 
-Before the Second World War, the Netherlands imported many of its pencils from Germany, Austria, and Czechoslovakia. When the war ended, those supplies were scarce just as the country was trying to rebuild schools, industry, and everyday life.
+That was a remarkably short period for a firm entering a field it did not know. Experience with wood helped with slats and machining, but a pencil maker must also control graphite composition, core production, gluing, centering, shaping, finishing and sharpening behavior. Postwar shortages made suitable raw materials difficult to obtain, and Bruynzeel's own history acknowledges that early quality suffered as a result. Even so, the company met the deadline, and in 1948 the first Bruynzeel pencils came out of the Zaandam factory.
 
-The Dutch government needed pencils.
-
-Bruynzeel knew wood.
-
-That combination created a new pencil manufacturer.
-
-The company traced its industrial roots to Cornelis Bruynzeel, who established the mechanized De Arend steam factory in 1897. The business produced wooden products including doors, flooring, stairs, frames, and school desks. After a major fire in 1919, operations moved to Zaandam.
-
-Pencils were not part of the original plan.
-
-In the aftermath of the war, however, the Dutch government asked Bruynzeel to begin producing them. The goal was practical: help restore the educational system while also creating employment.
-
-The government provided foreign exchange so the company could purchase pencil-making machinery from the United States.
-
-## Six Months to Deliver
-
-There was one difficult condition.
-
-Bruynzeel had to deliver pencils within six months.
-
-That is a remarkably short period for a company entering a manufacturing field it did not know.
-
-Woodworking expertise helped with slats and machining, but a pencil is not merely shaped wood. A manufacturer must control graphite composition, core production, gluing, centering, shaping, finishing, and sharpening behavior. Postwar shortages also made suitable raw materials difficult to obtain.
-
-The first pencils were therefore not perfect.
-
-Bruynzeel's own history acknowledges that early quality suffered because the correct materials were hard to source.
-
-But the company met the six-month deadline.
-
-In 1948, the first Bruynzeel pencils came out of the Zaandam factory.
-
-That origin gives the brand a different historical character from many famous pencil makers.
-
-Faber-Castell grew from the eighteenth-century German pencil trade.
-
-Koh-I-Noor developed from Central European graphite manufacturing.
-
-Conté emerged from a late-eighteenth-century French effort to overcome dependence on English graphite.
-
-Bruynzeel entered pencil making because a twentieth-century country needed school supplies after a war.
-
-The pencil was part of reconstruction.
-
-Over time, the quality improved as Bruynzeel refined its technology and gained access to better materials. What began as an emergency industrial assignment developed into one of the most recognizable Dutch stationery brands.
-
-Generations of Dutch children grew up using Bruynzeel graphite pencils at school.
-
-That school identity remains important, but it can hide the professional side of the range.
-
-## Twelve Grades, Mostly Soft
-
-The modern Bruynzeel Design Graphite line is aimed at serious drawing rather than basic classroom writing.
-
-The current boxed set contains twelve hardnesses:
-
-2H, H, HB, B, 2B, 3B, 4B, 5B, 6B, 7B, 8B, and 9B.
-
-That sequence is revealing.
-
-There is only a short hard range, ending at 2H, but a long run through the soft grades to 9B.
-
-This is not a drafting set built around 4H, 6H, and 8H precision.
-
-It is strongly oriented toward drawing.
-
-HB and H handle controlled lines.
-
-2B through 4B cover general sketching and tonal work.
-
-The progression from 5B to 9B gives the artist several steps for increasingly dark, broad graphite.
-
-Bruynzeel describes the range in terms of graphite transfer and harmony between hardnesses.
-
-That word — harmony — matters in a graded set.
-
-A box of drawing pencils is not twelve independent products.
-
-The transition between them should make sense.
-
-If 4B feels almost identical to 3B but 5B suddenly becomes dramatically softer, the scale is less useful.
-
-A professional range should allow the artist to move gradually.
-
-The grades become a tonal ladder.
-
-## From Scarcity to Refinement
-
-The modern Design range also illustrates how the meaning of a pencil company can change over time.
-
-Bruynzeel began making pencils because the Netherlands lacked basic supplies.
-
-Today the Design line is sold as a premium creative tool.
-
-The industrial problem changed from scarcity to refinement.
-
-The first question in 1948 was:
-
-Can we make enough functional pencils?
-
-The modern question is:
-
-Can we make twelve grades behave as a coherent drawing system?
-
-That is a large shift for one brand.
+Many famous pencil makers began quite differently. Faber-Castell grew from the eighteenth-century German pencil trade, Koh-I-Noor developed from Central European graphite manufacturing, and Conté emerged from a late-eighteenth-century French effort to overcome dependence on English graphite. Bruynzeel entered the business because a twentieth-century country needed school supplies after a war. Over time the quality improved as the company refined its technology and gained access to better materials. Generations of Dutch children grew up using its graphite pencils at school, and the emergency assignment developed into one of the most recognizable Dutch stationery brands.
 
 ## Zaandam, Bergen op Zoom, Sakura, Talens
 
-The manufacturing geography changed as well.
+The pencils did not stay in Zaandam. In 1968, Bruynzeel moved its pencil factory to Bergen op Zoom. The company later separated its pencil activities from the other Bruynzeel businesses, and in 1997 the pencil factory was acquired by Sakura Color Products Corporation, the Japanese company associated with Cray-Pas oil pastels. In 2016, Bruynzeel became part of the Royal Talens brand portfolio.
 
-The original pencils were made in Zaandam.
+The name on the barrel has therefore covered several different organizations, and this makes imprints and boxes useful dating evidence. A pencil from the Zaandam years belongs to a different industrial context from a later Bergen op Zoom example, packaging from the Sakura period may differ again, and current Royal Talens packaging represents another stage. For a vintage Bruynzeel pencil, I would record the exact logo, wording, grade, country marking, barrel finish, end treatment and packaging, together with any factory reference. Two pencils with similar colors are not necessarily of the same generation, and small typographic changes can separate them. A complete box can be much more informative than a loose pencil, because it may preserve article numbers, factory addresses, grade lists and corporate names.
 
-In 1968, Bruynzeel moved its pencil factory to Bergen op Zoom.
+## Twelve Grades, Mostly Soft
 
-The company later separated its pencil activities from the other Bruynzeel businesses. In 1997, the pencil factory was acquired by Sakura Color Products Corporation, the Japanese company associated with Cray-Pas oil pastels.
+The school pencils can hide the professional side of the range. The modern Design Graphite line is sold as a premium creative tool, aimed at serious drawing rather than basic classroom writing. The current boxed set contains twelve hardnesses: 2H, H, HB, B, 2B, 3B, 4B, 5B, 6B, 7B, 8B and 9B. The hard side is short and ends at 2H, while the soft side runs all the way to 9B, so this is clearly no drafting set built around the precision of 4H, 6H and 8H. H and HB handle controlled lines, 2B through 4B cover general sketching and tonal work, and the steps from 5B to 9B give the artist increasingly dark, broad graphite.
 
-In 2016, Bruynzeel became part of the Royal Talens brand portfolio.
-
-Those changes matter to collectors because “Bruynzeel” on a pencil does not identify one fixed corporate period.
-
-An old Bruynzeel pencil from the Zaandam years belongs to a different industrial context from a later Bergen op Zoom example.
-
-Packaging from the Sakura period may differ again.
-
-Current Royal Talens packaging represents another stage.
-
-The brand name survives while the organization around it changes.
-
-That makes imprints and boxes useful dating evidence.
-
-For a vintage Bruynzeel pencil, I would record the exact logo, wording, grade, country marking, barrel finish, end treatment, and packaging. Factory references are especially useful when present.
-
-Do not assume two pencils with similar colors are the same generation.
-
-Small typographic changes can matter.
-
-A complete box can be much more informative than a loose pencil because it may preserve article numbers, factory addresses, grade lists, and corporate names.
+Bruynzeel describes the range in terms of graphite transfer and harmony between hardnesses. Harmony is a reasonable thing to ask of a graded set, because the pencils are used together. If 4B feels almost identical to 3B but 5B suddenly becomes dramatically softer, the scale is less useful to someone who wants to move gradually from light to dark. In 1948 the problem was to make enough functional pencils at all; for the modern line it is to make twelve grades behave as one coherent system.
 
 ## Testing the Ladder
 
-The current Design Graphite box is also useful as a modern reference object.
+A simple test shows how Bruynzeel interprets the B scale. Sharpen 2H, HB, 2B, 4B, 6B, 8B and 9B to similar points, draw the same line with each at light pressure, and repeat at moderate pressure. Then shade a rectangle with the side of each point. The change should be visible in darkness and also in deposition rate, point wear, line width and the pressure needed to make a strong mark. The 2H should resist the paper and keep a narrow point longer, the middle grades should balance control and darkness, and the softest should release graphite quickly and produce broader, richer tones.
 
-Its twelve-grade sequence provides a controlled way to test how Bruynzeel interprets the B scale.
+The results apply to Bruynzeel only. A grade is a manufacturer's position within its own system, and no international calibration of hardness stands behind it, so a Mitsubishi 4B, a Castell 9000 4B, a Grafwood 4B and a Bruynzeel Design 4B can all differ. This makes comparison between brands interesting, and it also makes complete sets valuable, since a full range shows the internal logic of one manufacturer in a way that a single HB cannot.
 
-A simple test can reveal a great deal.
-
-Sharpen 2H, HB, 2B, 4B, 6B, 8B, and 9B to similar points.
-
-Draw the same line with each at light pressure.
-
-Repeat at moderate pressure.
-
-Then shade a rectangle with the side of each point.
-
-The change should be visible not only in darkness but in deposition rate, point wear, line width, and the amount of pressure needed to make a strong mark.
-
-The 2H should resist the paper and retain a narrow point longer.
-
-The middle grades should balance control and darkness.
-
-The softest grades should release graphite quickly and produce broader, richer tones.
-
-This also provides a useful reminder that grade labels are not universal measurements.
-
-A Bruynzeel 4B is Bruynzeel's interpretation of 4B.
-
-A Mitsubishi 4B, Castell 9000 4B, Grafwood 4B, and Bruynzeel Design 4B can all differ.
-
-The grade is a manufacturer's position within its own system, not an internationally calibrated hardness value.
-
-That makes cross-brand comparison interesting.
-
-It also makes complete sets valuable.
-
-A full Bruynzeel Design range shows the internal logic of one manufacturer in a way that a single HB cannot.
-
-## Pencils and National Recovery
-
-There is another reason Bruynzeel deserves a place in a pencil collection.
-
-Its history connects pencils with national industrial recovery.
-
-The company did not decide to enter stationery because market research identified a fashionable creative niche.
-
-The Netherlands needed pencils because schools needed to function again.
-
-Machines had to be purchased.
-
-Materials had to be found.
-
-Workers had to learn a new process.
-
-A six-month deadline turned a woodworking company into a pencil maker.
-
-That origin can still be read in the brand's identity.
-
-Bruynzeel has always had a strong relationship with school and drawing materials because education was part of the reason its pencils existed in the first place.
-
-The professional Design Graphite range is therefore not disconnected from the humble postwar school pencil.
-
-It is the mature version of the same manufacturing capability.
-
-From a collector's perspective, that gives Bruynzeel an unusually satisfying timeline.
-
-Start with an early postwar graphite pencil if you can find one.
-
-Add later school pencils.
-
-Add a Bergen op Zoom period example.
-
-Then place a current Design Graphite pencil beside them.
-
-The objects show how a national shortage became a long-lived stationery tradition.
-
-Many pencil histories begin with graphite deposits, inventors, patents, or famous artists.
-
-Bruynzeel begins with something more immediate.
-
-A country needed children to write again.
-
-A woodworking company was given six months to make that possible.
-
-The first pencils left Zaandam in 1948.
-
-The line never really stopped growing from there.
+From a collector's point of view, the Bruynzeel timeline is easy to lay out. Start with an early postwar graphite pencil, if you can find one, then add later school pencils and an example from the Bergen op Zoom period, and place a current Design Graphite beside them. The professional pencil at the end of the row comes from the same manufacturing capability as the humble school pencil at the start, which exists because a woodworking company was given six months to supply a country's classrooms.

@@ -11,444 +11,48 @@ tags:
    - collecting
 ---
 
-There was a period when a pencil mark was not merely something a person could read.
+The IBM Electrographic pencil looked much like any other wooden pencil, but the marks it made could complete an electrical circuit. It belonged to the world of automated test scoring, punched cards and tabulating machines, where a pencil mark was read by equipment as well as by people.
 
-It could complete an electrical circuit.
+## Graphite as a Signal
 
-That fact produced one of the strangest branches of pencil history: the electrographic pencil.
+The principle depended on a familiar property of graphite: it conducts electricity. A pencil mark on paper contains a network of deposited particles, and if the mark is dense and continuous enough, a current can pass through it. Engineers realized that this could be used to detect where a person had marked a form, and the result was a technology IBM called Mark Sense.
 
-These pencils belonged to the world of automated test scoring, punched cards, tabulating machines, and early information processing. They looked much like ordinary wooden pencils, but their job connected handwriting directly to machinery.
-
-## Graphite Conducts
-
-The principle depended on a familiar property of graphite.
-
-Graphite conducts electricity.
-
-An ordinary graphite mark on paper contains a network of deposited particles. If the mark is dense and continuous enough, an electrical current can pass through it.
-
-Engineers realized that this property could be used to detect where a person had marked a form.
-
-The result was a technology IBM called Mark Sense.
-
-Instead of asking a machine to recognize a handwritten letter or number, a form could present carefully defined positions.
-
-The user filled one position with pencil.
-
-The machine detected the electrically conductive mark.
-
-The position of that mark became data.
-
-That distinction is important.
-
-The machine was not “reading handwriting” in the modern sense.
-
-It was sensing a physical property at a known location.
-
-A mark in one position might mean A.
-
-The next position might mean B.
-
-Another might represent a number.
-
-The intelligence came from the layout of the form.
-
-The pencil supplied the signal.
+The machine did not read handwriting in the modern sense. The form presented carefully defined positions, the user filled one of them with pencil, and the machine sensed the conductive mark at that known location. A mark in one position might mean A, the next might mean B, and another might represent a number. The meaning came from the layout of the form, while the pencil only had to supply the signal, marked or not marked, which suited automated processing perfectly.
 
 ## Reynold B. Johnson and the IBM 805
 
-The story is closely associated with Reynold B. Johnson.
+The story is closely associated with Reynold B. Johnson, who in the early 1930s was a high-school science teacher in Ironwood, Michigan. Objective tests were becoming increasingly common in schools and professional examinations, and scoring hundreds of multiple-choice or true-or-false papers by hand was slow, repetitive work. Johnson began experimenting with ways to automate it, using electrical detection.
 
-In the early 1930s, Johnson was a high-school science teacher in Ironwood, Michigan. He began experimenting with ways to automate the scoring of objective tests, which were becoming increasingly common in schools and professional examinations.
+IBM later developed his work into the IBM 805 Test Scoring Machine, introduced in the late 1930s. Inside it, answer positions corresponded to electrical contacts, and a sufficiently conductive pencil mark changed the electrical behavior at its position, which told the machine that the answer had been filled in. The 805 could handle specialized answer sheets with hundreds of response positions, and a scoring key determined which of them were correct. Until then, someone had to compare every response manually.
 
-Scoring hundreds of multiple-choice or true-or-false papers by hand was slow.
+The 805 was an ancestor of the familiar optical answer-sheet scanner, but the two sense different things. Modern optical mark recognition looks at how much light is reflected from a region of the paper, whereas the early electrographic systems depended on conductivity.
 
-The repetitive nature of the task made it an obvious target for mechanization.
+## A Pencil Made for the Machine
 
-Johnson's approach used electrical detection.
+That difference affected the pencil. A pale, discontinuous graphite mark might be obvious to the human eye and still be electrically unreliable, so IBM supplied pencils and leads specifically intended for mark sensing. The IBM Electrographic became the best-known example. The University of Waterloo Computer Museum dates its development to 1937 and describes it as a specialized mark-sensing pencil intended to work with the IBM 805. Its lead formulation was designed to produce dark, electrically conductive marks.
 
-IBM later developed his work into the IBM 805 Test Scoring Machine, introduced in the late 1930s.
+The instructions on IBM's Electrographic mechanical-pencil leads show what the machine needed. Users were told to mark with firm pressure, keep the point sharp, and turn the pencil after each mark. In ordinary writing, rotating a pencil helps maintain an even point. Here it also helped to produce consistent, dense marks, with the graphite particles packed closely enough for current to travel through them.
 
-Inside the machine, answer positions corresponded to electrical contacts.
+Manufacturers beyond IBM also entered the market once automated scoring became commercially important, and terms such as test-scoring pencil, mark-sense pencil and electrographic pencil appeared on different products. All of these pencils had to satisfy both a writer and a machine. One could feel wonderful in the hand and still fail because its mark was too weak for the sensing system, while an extremely conductive soft formulation might give a dense mark but smear or wear too quickly.
 
-When the machine encountered a sufficiently conductive pencil mark, the electrical behavior changed.
+## From Test Papers to Punched Cards
 
-That change told the machine that a particular answer position had been filled.
+IBM extended Mark Sense beyond test scoring. Special punched cards could include locations for electrographic marks, and later machines could detect those marks and convert them into punched holes. A 1959 IBM manual described mark sensing as an electronic method for doing exactly this. The marked card passed beneath sensing brushes, the pencil mark spanned electrical contacts, and the current passing through the graphite generated an impulse that could operate the card punch.
 
-The IBM 805 could handle specialized answer sheets containing hundreds of response positions.
+Without Mark Sense, information written on a source document often had to be transferred to punched cards by a keypunch operator, which meant an extra step and another opportunity for error. With a mark-sense card, the source document and the machine-input document could be the same physical object. A person marked the card directly and the machine turned the marks into coded holes, so a wooden pencil with no cable and no electronics served as a data-entry device.
 
-A scoring key determined which positions represented correct answers.
+## The No. 2 Pencil Afterwards
 
-The system could then automate a task that previously required someone to compare every response manually.
+This technology is also part of the long association between standardized tests and the No. 2 pencil, although the connection is more complicated than the usual story. Early electrical systems benefited from dark, conductive marks, and later optical systems needed marks with sufficient contrast. A conventional No. 2 offered a practical balance: it was dark enough to make a strong mark, firm enough not to smear excessively, and widely available. The IBM Electrographic, however, was more than an ordinary No. 2 with a corporate logo, because its mark needed dependable electrical behavior as well as darkness.
 
-This sounds like the ancestor of the familiar optical answer-sheet scanner.
+By the 1960s, optical mark recognition was becoming the dominant approach for test scoring. An optical reader needs only a marked area that reflects less light than the blank paper, and ordinary graphite pencils could provide that well enough. Specialized electrographic formulations became less necessary and faded, but the instruction to use a No. 2 pencil survived, and millions of students met it long after the original electrical reasons for special pencils had disappeared. Modern bubble sheets still ask for much the same behavior: fill the correct region, make the mark strong enough, avoid stray marks, and erase mistakes completely.
 
-It was.
+## Collecting and Testing Them
 
-But the sensing principle was different.
+An IBM Electrographic is typically recognized by its imprint, since the barrel is understated and the unusual feature is hidden inside. Words such as ELECTROGRAPHIC, MARK SENSE, TEST SCORING or MACHINE SCORING indicate the intended use, and a plain black or dark pencil that carries them can have a more interesting history than a highly decorated advertising pencil. Boxes and lead packages are even more valuable, because they explain how the system worked as well as naming the model. I would preserve that packaging as carefully as the pencil itself.
 
-Modern optical mark recognition looks at how much light is reflected from a region.
+The category also extends past wood-cased pencils. IBM sold electrographic leads separately for holders, so a collector interested in the whole subject should look for loose leads, lead boxes, answer sheets, Mark Sense cards, scoring-machine documentation and instruction sheets. A single IBM Electrographic makes more sense beside a Mark Sense card than beside twelve artist pencils, because the card shows what the graphite was for and the machine manual explains why the mark had to conduct.
 
-Early electrographic systems cared about electrical conductivity.
+Collectors often praise the dark, smooth line, so it is tempting to try a vintage example, but I would be cautious with an unused one. These pencils are no longer routine office supplies, and sharpening one permanently changes it. If you have several, you can use one and keep another intact. If you have only one pristine example, a writing sample from a used specimen may be the better choice.
 
-## Why the Pencil Had to Be Special
-
-That difference affected the pencil.
-
-A very pale, discontinuous graphite mark might be obvious to the human eye but electrically unreliable.
-
-The machine needed a sufficiently dense conductive path.
-
-IBM therefore supplied pencils and leads specifically intended for electrical mark sensing.
-
-The IBM Electrographic pencil became the best-known example.
-
-The University of Waterloo Computer Museum dates its development to 1937 and describes it as a specialized mark-sensing pencil intended to work with the IBM 805.
-
-It used a lead formulation designed to produce dark, electrically conductive marks.
-
-The instructions on IBM Electrographic mechanical-pencil leads reveal exactly what mattered.
-
-Users were told to mark with firm pressure, keep the point sharp, and turn the pencil after each mark.
-
-The goal was not handwriting beauty.
-
-The goal was density.
-
-A dense mark packed graphite particles together closely enough for current to travel through the marked region.
-
-That instruction is fascinating because it changes the meaning of good pencil technique.
-
-For ordinary writing, rotating a pencil helps maintain an even point.
-
-For electrographic marking, rotation also helped produce consistent dense marks that the machine could detect.
-
-The human hand became part of the sensing system.
-
-Pressure mattered.
-
-Point shape mattered.
-
-Graphite deposition mattered.
-
-Even the direction and completeness of the mark could matter.
-
-The answer sheet was therefore not passive paper.
-
-It was part of an electrical interface.
-
-## Mark Sense Beyond Test Scoring
-
-IBM extended Mark Sense beyond test scoring.
-
-Special punched cards could include locations where users made electrographic marks.
-
-Later machines could detect those marks and convert them into punched holes.
-
-A 1959 IBM manual described mark sensing as an electronic method for converting electrographic pencil marks on cards into punched holes.
-
-The marked card passed beneath sensing brushes.
-
-A pencil mark spanned electrical contacts.
-
-Current passing through the graphite mark generated an impulse.
-
-That impulse could operate the card punch.
-
-Think about what this meant operationally.
-
-Without Mark Sense, information written on a source document often had to be transferred to punched cards by a keypunch operator.
-
-That created an extra step.
-
-It also created another opportunity for error.
-
-With a mark-sense card, the source document and the machine-input document could be the same physical object.
-
-A person made marks directly on the card.
-
-The machine converted them into coded holes.
-
-The pencil became a data-entry device.
-
-That makes the electrographic pencil much closer to a computer peripheral than its wooden barrel suggests.
-
-It had no cable.
-
-No electronics.
-
-No moving mechanism.
-
-Yet it participated directly in an automated information-processing chain.
-
-Person.
-
-Pencil.
-
-Conductive mark.
-
-Card.
-
-Electrical contacts.
-
-Punch.
-
-Machine-readable record.
-
-The entire sequence could begin with graphite.
-
-## Where "Use a No. 2 Pencil" Came From
-
-This technology also explains the long cultural association between standardized tests and the No. 2 pencil.
-
-The connection is more complicated than the usual story.
-
-Early electrical systems benefited from dark, conductive marks. Later optical systems needed marks that produced sufficient contrast for reliable detection.
-
-A conventional No. 2 pencil offered a practical balance.
-
-Its graphite was dark enough to create a strong mark.
-
-Its core was firm enough not to smear excessively.
-
-It was widely available.
-
-But an IBM Electrographic pencil was not simply an ordinary No. 2 with a corporate logo.
-
-It belonged to the older electrical-sensing problem.
-
-The requirement was not merely “make something dark.”
-
-It was “make a mark with dependable electrical behavior.”
-
-That difference is easy to lose once optical scanners replace electrical contacts.
-
-By the 1960s, optical mark recognition was becoming the dominant approach for test scoring.
-
-An optical reader does not need current to travel through the graphite.
-
-It needs the marked area to reflect less light than the blank paper.
-
-That change made specialized electrographic formulations less necessary.
-
-Ordinary graphite pencils could perform the job well enough.
-
-The specialized technology faded.
-
-The instruction survived.
-
-“Use a No. 2 pencil.”
-
-Millions of students encountered that sentence long after the original electrical reasons for specialized mark-sensing pencils had disappeared.
-
-This is a recurring pattern in technology.
-
-A rule begins as an engineering requirement.
-
-The engineering changes.
-
-The rule becomes culture.
-
-## Identifying One in a Collection
-
-For collectors, electrographic pencils are especially appealing because the barrel often looks understated.
-
-An IBM Electrographic pencil is typically recognized by its imprint rather than an exotic shape.
-
-There is no flat carpenter barrel.
-
-No peel string.
-
-No bright non-photo blue core.
-
-The unusual feature is hidden inside.
-
-That makes the imprint unusually important.
-
-Words such as ELECTROGRAPHIC, MARK SENSE, TEST SCORING, or MACHINE SCORING indicate intended use.
-
-A plain black or dark pencil with those words can contain a much more interesting history than a highly decorated advertising pencil.
-
-Boxes and lead packages are even more valuable.
-
-An individual pencil tells you the model.
-
-The packaging can explain the system.
-
-IBM lead boxes instructed users how to produce conductive marks.
-
-Those instructions transform the object from stationery into documentation.
-
-For a collector, I would preserve that packaging as carefully as the pencil itself.
-
-## Leads, Cards and Manuals
-
-Mechanical-pencil leads are another part of the story.
-
-IBM sold electrographic leads separately for holders.
-
-That means the technology cannot be studied only through wood-cased pencils.
-
-The consumable graphite itself was the functional component.
-
-A collector interested in the complete category should look for wooden pencils, loose leads, lead boxes, answer sheets, Mark Sense cards, scoring-machine documentation, and instruction sheets.
-
-Together they reconstruct the workflow.
-
-This is where pencil collecting can become unexpectedly close to computer history.
-
-A single IBM Electrographic pencil makes more sense beside a Mark Sense card than beside twelve artist pencils.
-
-The card explains why the graphite exists.
-
-The machine manual explains why the mark had to conduct electricity.
-
-The pencil box explains how the user was expected to make the mark.
-
-Each object provides information the others lack.
-
-## Two Audiences: Writer and Machine
-
-There were also electrographic and machine-scoring pencils from manufacturers beyond IBM.
-
-Once automated scoring and mark-sensing systems became commercially important, pencil companies produced models aimed at the same market.
-
-Terms such as test-scoring pencil, mark-sense pencil, and electrographic pencil appeared in different products.
-
-The underlying idea remained the same: the pencil was being optimized not only for the person making the mark but also for the machine detecting it.
-
-That is a fundamental shift in design.
-
-Most pencils have one audience.
-
-The writer.
-
-Electrographic pencils had two.
-
-The writer had to find the pencil comfortable enough to use quickly.
-
-The machine had to find the resulting mark electrically legible.
-
-A pencil could feel wonderful in the hand and still fail if its mark was too weak for the sensing system.
-
-Conversely, an extremely conductive soft formulation might produce a dense mark but create smearing or excessive wear.
-
-The core had to negotiate between human ergonomics and machine requirements.
-
-This makes electrographic pencils an early example of what we might now call human-machine interface design.
-
-The interface happened to be graphite on paper.
-
-The mark was visible to a person and measurable by a machine.
-
-That dual readability is the most interesting part of the technology.
-
-A handwritten note usually needs interpretation.
-
-An electrographic mark needed position and conductivity.
-
-It reduced a complex human action to a simple machine state.
-
-Marked.
-
-Not marked.
-
-That binary logic suited automated processing perfectly.
-
-The card layout handled meaning.
-
-The graphite handled detection.
-
-The machine handled conversion.
-
-## The Ritual Survived the Physics
-
-The same logic appears in modern bubble sheets even though the sensing mechanism has changed.
-
-Fill the correct region.
-
-Make the mark sufficiently strong.
-
-Avoid stray marks.
-
-Erase mistakes completely.
-
-The ritual survived because the form design survived.
-
-The physics underneath it changed.
-
-An optical scanner sees darkness.
-
-The IBM 805 sensed conductivity.
-
-The student sees almost no difference.
-
-This is why old technology can remain hidden inside modern habits.
-
-The bubble sheet looks ordinary.
-
-The pencil instruction looks ordinary.
-
-But both descend from a period when engineers were literally sending electric current through pencil marks.
-
-## Testing a Vintage Example
-
-Testing a vintage Electrographic pencil today can be tempting because collectors often praise the dark, smooth line.
-
-But I would be cautious with an unused example.
-
-These pencils are no longer routine office supplies.
-
-Sharpening one permanently changes the artifact.
-
-If you have several, using one can reveal the unusually dense graphite line while preserving another intact.
-
-If you have only one pristine example, a writing sample from a used specimen may be the better choice.
-
-The core can also be studied without relying only on subjective smoothness.
-
-A simple electrical-resistance experiment across a dense graphite patch can demonstrate the principle that made the pencil useful.
-
-Different pencils will produce different results depending on graphite content, binders, pressure, paper, mark thickness, and continuity.
-
-The exact resistance is less important than the concept.
-
-A pencil mark is not merely color.
-
-It is material.
-
-Its physical properties can be measured.
-
-That is one of the reasons electrographic pencils deserve a place in a serious collection.
-
-They force us to stop treating graphite as only a visual medium.
-
-Graphite has structure.
-
-Friction.
-
-Lubricity.
-
-Reflectance.
-
-Electrical conductivity.
-
-Most pencil writing exploits the first few properties.
-
-Mark Sense exploited the last one.
-
-The pencil did not change because people suddenly wanted darker handwriting.
-
-It changed because a machine needed to detect the mark.
-
-That makes the IBM Electrographic one of the most technically revealing pencils ever produced.
-
-It sits between stationery and computing.
-
-Between handwriting and automated data entry.
-
-Between a school desk and a punched-card machine.
-
-And it preserves a wonderfully strange moment in information history:
-
-before computers could easily see a pencil mark, engineers taught them to feel the electricity passing through it.
+A simple electrical-resistance experiment across a dense graphite patch can also demonstrate the principle that made the pencil useful. The figures will differ from pencil to pencil, depending on graphite content, binders, pressure, paper, and the thickness and continuity of the mark. The exact resistance is less important than seeing that a pencil mark has physical properties that can be measured, including the conductivity the IBM 805 was built to detect.
