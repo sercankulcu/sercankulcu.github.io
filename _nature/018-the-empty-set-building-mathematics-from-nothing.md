@@ -23,7 +23,7 @@ There is only one empty set. Suppose there were two, $$A$$ and $$B$$. In standar
 
 The number of elements of a set is its **cardinality**, and for the empty set
 
-$$|\varnothing| = 0$$
+$$\lvert\varnothing\rvert = 0$$
 
 This links the empty set closely to zero: zero measures the size of the empty set. They are still different things in ordinary mathematics. One is a set and the other is a number, and they can be connected formally without being identical.
 

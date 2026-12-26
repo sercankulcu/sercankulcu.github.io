@@ -26,12 +26,12 @@ $$
 
 where the discount factor satisfies $$0\leq\gamma\leq1$$ and makes rewards in the distant future count for less. Many actions bring no immediate benefit: studying today may pay off only months later. Working out which earlier actions deserve credit for a later reward is the **credit assignment problem**, and it is the heart of what makes RL hard.
 
-The agent's behaviour is described by a policy $$\pi(a|s)$$, the probability of choosing each action in each state. To judge a policy, RL uses value functions. The state value $$V^\pi(s)$$ is the expected return from state $$s$$ when following $$\pi$$, and it answers the question "how good is it to be here?". The action value $$Q^\pi(s,a)$$ asks how good it is to take action $$a$$ in state $$s$$ and follow the policy afterwards.
+The agent's behaviour is described by a policy $$\pi(a \mid s)$$, the probability of choosing each action in each state. To judge a policy, RL uses value functions. The state value $$V^\pi(s)$$ is the expected return from state $$s$$ when following $$\pi$$, and it answers the question "how good is it to be here?". The action value $$Q^\pi(s,a)$$ asks how good it is to take action $$a$$ in state $$s$$ and follow the policy afterwards.
 
 The standard mathematical setting is the **Markov decision process** (MDP), which consists of states, actions, transition probabilities and rewards. It rests on the Markov property: given the current state and action, the history adds nothing to predicting the next state,
 
 $$
-P(s_{t+1}|s_t,a_t,\text{history})=P(s_{t+1}|s_t,a_t).
+P(s_{t+1} \mid s_t,a_t,\text{history})=P(s_{t+1} \mid s_t,a_t).
 $$
 
 Real representations often violate this, but it makes a powerful recursion possible. Richard Bellman showed in the 1950s that values satisfy

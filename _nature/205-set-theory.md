@@ -66,13 +66,13 @@ This does not mean that mathematicians believe the number 2 really is the set $$
 The **power set** of $$A$$, written $$\mathcal{P}(A)$$, is the set of all its subsets. If $$A$$ is finite with $$n$$ elements, then
 
 $$
-|\mathcal{P}(A)|=2^n
+\lvert\mathcal{P}(A)\rvert=2^n
 $$
 
 Georg Cantor proved something much stronger in 1891: for every set $$A$$, finite or infinite,
 
 $$
-|A|<|\mathcal{P}(A)|
+\lvert A\rvert<\lvert\mathcal{P}(A)\rvert
 $$
 
 The proof is short. Suppose some function $$f$$ matched each element $$a$$ of $$A$$ with a subset $$f(a)$$. Form the set $$D$$ of all elements $$a$$ with $$a \notin f(a)$$. Then $$D$$ differs from every $$f(a)$$ at the element $$a$$ itself, so $$D$$ is missed and $$f$$ cannot reach every subset. Applying the theorem again and again gives an endless ladder of larger and larger infinities.
@@ -80,7 +80,7 @@ The proof is short. Suppose some function $$f$$ matched each element $$a$$ of $$
 Two infinite sets have the same size when their elements can be paired off one-to-one. The natural numbers $$\mathbb{N}$$, the integers and, more surprisingly, the rationals all have the same size; they are **countably infinite**. The real numbers are not. Cantor first proved this in 1874, and his later diagonal argument shows that any list of real numbers misses at least one: build a number whose $$n$$-th digit differs from the $$n$$-th digit of the $$n$$-th number on the list. So
 
 $$
-|\mathbb{R}|>|\mathbb{N}|
+\lvert\mathbb{R}\rvert>\lvert\mathbb{N}\rvert
 $$
 
 The diagonal idea behind both proofs will return many times in this series, in Gödel's incompleteness theorem and in Turing's halting problem.
@@ -108,13 +108,13 @@ The **Axiom of Choice** says that for any collection of nonempty sets, there is 
 Cantor asked whether there is any set larger than $$\mathbb{N}$$ but smaller than $$\mathbb{R}$$, that is, any cardinality strictly between
 
 $$
-|\mathbb{N}|
+\lvert\mathbb{N}\rvert
 $$
 
 and
 
 $$
-|\mathbb{R}|
+\lvert\mathbb{R}\rvert
 $$
 
 He believed there was none. This is the **Continuum Hypothesis**, and David Hilbert placed it first on his famous list of problems in 1900. The answer turned out to be that ZFC cannot decide it. In 1938 Kurt Gödel built a model of set theory, the constructible universe, in which the hypothesis is true, showing that it cannot be disproved from ZFC if ZFC is consistent. In 1963 Paul Cohen invented the method of forcing and built models in which it is false, showing that it cannot be proved either. Cohen received the Fields Medal in 1966 for this work.

@@ -29,7 +29,7 @@ Even here, though, the mathematics contains more than the world does. Gauge theo
 The hardest case is the quantum state itself, written as
 
 $$
-|\psi\rangle
+\lvert\psi\rangle
 $$
 
 Is it a physical thing, like a field, or a summary of what we know? On ψ-ontic views the wavefunction reflects physical reality directly. This raises a puzzle, because for many particles the wavefunction lives not in ordinary three-dimensional space but in a configuration space with three dimensions per particle. On ψ-epistemic views the wavefunction represents information or belief, more like a probability distribution over some underlying state. In 2012 Matthew Pusey, Jonathan Barrett and Terry Rudolph proved a theorem showing that, under assumptions such as the independence of separately prepared systems, a broad class of ψ-epistemic models cannot reproduce quantum predictions. The PBR theorem narrowed the options, but its assumptions can be questioned, and it does not establish one agreed picture of what the wavefunction is.

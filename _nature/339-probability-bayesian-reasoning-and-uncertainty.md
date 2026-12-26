@@ -49,7 +49,7 @@ These rules look modest, but they constrain belief. Someone whose degrees of bel
 The idea that matters most for evidence is conditional probability, the probability of $$A$$ given that $$B$$ is known:
 
 $$
-P(A|B)=\frac{P(A \cap B)}{P(B)}
+P(A \mid B)=\frac{P(A \cap B)}{P(B)}
 $$
 
 provided that
@@ -67,7 +67,7 @@ $$
 or, equivalently,
 
 $$
-P(A|B)=P(A)
+P(A \mid B)=P(A)
 $$
 
 which says that learning $$B$$ tells us nothing about $$A$$. Independence is assumed far too easily. Medical symptoms, economic indicators and social behaviours often share hidden causes, and treating related pieces of evidence as independent makes us much more confident than we should be.
@@ -77,10 +77,10 @@ which says that learning $$B$$ tells us nothing about $$A$$. Independence is ass
 From the definition of conditional probability follows the theorem named after Thomas Bayes, an eighteenth-century English minister whose essay on the subject was published after his death in 1763:
 
 $$
-P(H|E)=\frac{P(E|H)P(H)}{P(E)}
+P(H \mid E)=\frac{P(E \mid H)P(H)}{P(E)}
 $$
 
-Each term has a name. $$P(H)$$ is the prior, the probability of the hypothesis before the new evidence. $$P(E|H)$$ is the likelihood, how probable the evidence would be if the hypothesis were true. $$P(H|E)$$ is the posterior, the updated probability after seeing the evidence. $$P(E)$$, the overall probability of the evidence, makes the probabilities of all competing hypotheses add up to one.
+Each term has a name. $$P(H)$$ is the prior, the probability of the hypothesis before the new evidence. $$P(E \mid H)$$ is the likelihood, how probable the evidence would be if the hypothesis were true. $$P(H \mid E)$$ is the posterior, the updated probability after seeing the evidence. $$P(E)$$, the overall probability of the evidence, makes the probabilities of all competing hypotheses add up to one.
 
 In practice, the theorem is easiest to use in odds form, which compares two hypotheses directly:
 
@@ -95,7 +95,7 @@ $$
 This separates two things that intuition tends to mix up: how plausible the hypothesis was to begin with, and how strong the new evidence is. The likelihood ratio for hypotheses $$H_1$$ and $$H_0$$ is
 
 $$
-LR=\frac{P(E|H_1)}{P(E|H_0)}
+LR=\frac{P(E \mid H_1)}{P(E \mid H_0)}
 $$
 
 If
@@ -111,13 +111,13 @@ the evidence is ten times more expected under $$H_1$$ than under $$H_0$$. This m
 The classic example shows how far intuition can be from the right answer. Suppose a disease affects 1 per cent of the population. A test for it has a sensitivity of 99 per cent, meaning it correctly detects 99 per cent of people who have the disease, and a specificity of 95 per cent, meaning it correctly clears 95 per cent of people who do not. You test positive. What is the probability that you have the disease, that is,
 
 $$
-P(\text{disease}|\text{positive})?
+P(\text{disease} \mid \text{positive})?
 $$
 
 Many people, including many doctors in published surveys, answer something close to 99 per cent. The easiest way to find the real answer is to use natural frequencies, an approach championed by Gerd Gigerenzer. Picture 10,000 people. About 100 of them have the disease, and 99 of those test positive. Of the 9,900 healthy people, 5 per cent, or 495, also test positive. That gives 594 positive results, of which only 99 are true. So
 
 $$
-P(\text{disease}|\text{positive})
+P(\text{disease} \mid \text{positive})
 \approx
 \frac{99}{594}
 \approx
@@ -129,19 +129,19 @@ The test is excellent, yet a positive result means about a one-in-six chance of 
 A closely related mistake appears in courtrooms. Suppose a DNA profile would match a random innocent person with probability one in a million. It is tempting to conclude that the probability the defendant is innocent is one in a million. That confuses
 
 $$
-P(E|\text{innocent})
+P(E \mid \text{innocent})
 $$
 
 with
 
 $$
-P(\text{innocent}|E)
+P(\text{innocent} \mid E)
 $$
 
 In a city of several million people, a handful of innocent people would match by chance, so the match alone, without other evidence, may leave considerable doubt. This error is known as the prosecutor's fallacy, and it played a part in the wrongful conviction of Sally Clark in England in 1999, where a misleading statistic about cot deaths was presented to the jury; her conviction was overturned in 2003. The general rule is that, in general,
 
 $$
-P(A|B) \neq P(B|A)
+P(A \mid B) \neq P(B \mid A)
 $$
 
 and Bayes' theorem is exactly the bridge between the two. The same applies to everyday cases. If dark clouds appear before 90 per cent of rainy days, it does not follow that 90 per cent of cloudy days bring rain. We also need to know how common rain is and how often dark clouds come without it.
@@ -155,14 +155,14 @@ The exception is a prior of exactly zero. Since the posterior is proportional to
 It is also important to separate confirmation from acceptance. Evidence confirms a hypothesis when
 
 $$
-P(H|E)>P(H)
+P(H \mid E)>P(H)
 $$
 
 which only means the hypothesis has become more probable than before, not that it has become probable. If a hypothesis starts at odds of about one in a thousand and evidence multiplies those odds by ten, it is strongly confirmed, yet it remains unlikely, at roughly one in a hundred. "The evidence supports H" can simply mean that H has become less improbable. This is exactly why extraordinary claims require extraordinary evidence. A coincidence might be ten times more likely if a particular conspiracy were real, but if conspiracies of that kind have a prior of one in a million, the posterior is still around one in a hundred thousand. Some evidence is highly diagnostic, sharply separating the hypotheses; other evidence fits almost anything. Diagnostic power matters far more than drama.
 
 Updating is repeated: today's posterior becomes tomorrow's prior. If the evidence is handled correctly, the order in which it arrives does not affect the final result, though human judgement often shows strong order effects. Dependence must be handled with care. Two news reports that both copy the same source are not two independent pieces of evidence, and multiplying their likelihoods overcounts.
 
-Bayesian networks represent this kind of structure explicitly, with variables as nodes and arrows showing which depend on which. Rain affects both wet grass and the number of umbrellas on the street, so those two are correlated, but once we know whether it rained the link between them largely disappears. Networks also capture a pattern called explaining away, from Judea Pearl's well-known example. A burglar alarm can be set off by a burglary or by an earthquake. Hearing the alarm makes burglary more likely; learning that there was an earthquake then makes burglary less likely again, because the alarm has already been explained. Probabilities alone, however, do not settle causal questions. Observing that X and Y go together, $$P(Y|X)$$, is not the same as asking what would happen if we intervened to change X, and answering the second question needs additional causal assumptions.
+Bayesian networks represent this kind of structure explicitly, with variables as nodes and arrows showing which depend on which. Rain affects both wet grass and the number of umbrellas on the street, so those two are correlated, but once we know whether it rained the link between them largely disappears. Networks also capture a pattern called explaining away, from Judea Pearl's well-known example. A burglar alarm can be set off by a burglary or by an earthquake. Hearing the alarm makes burglary more likely; learning that there was an earthquake then makes burglary less likely again, because the alarm has already been explained. Probabilities alone, however, do not settle causal questions. Observing that X and Y go together, $$P(Y \mid X)$$, is not the same as asking what would happen if we intervened to change X, and answering the second question needs additional causal assumptions.
 
 ## Kinds of Uncertainty
 

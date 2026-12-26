@@ -48,7 +48,7 @@ $$
 f'(x)=r(1-2x)
 $$
 
-If $$|f'(x^*)|<1$$, a small deviation shrinks at each step and the fixed point attracts; if $$|f'(x^*)|>1$$, the deviation grows. At $$x^*=0$$ the derivative is $$r$$, so extinction is stable when $$r<1$$: the growth rate is too weak to sustain any population. At $$x^*=1-1/r$$ the derivative works out to $$2-r$$, so the non-zero population is stable exactly when $$1<r<3$$.
+If $$\lvert f'(x^*)\rvert<1$$, a small deviation shrinks at each step and the fixed point attracts; if $$\lvert f'(x^*)\rvert>1$$, the deviation grows. At $$x^*=0$$ the derivative is $$r$$, so extinction is stable when $$r<1$$: the growth rate is too weak to sustain any population. At $$x^*=1-1/r$$ the derivative works out to $$2-r$$, so the non-zero population is stable exactly when $$1<r<3$$.
 
 A worked example shows what this means. Take $$r=2.5$$. The formula predicts a stable population of $$1-1/2.5=0.6$$, and indeed, starting from 0.1 or 0.9 or almost anything else, the iterates settle on 0.6. The system forgets its starting point and a single attractor governs the dynamics. When we draw such long-term behaviour we discard the first few hundred iterations, the **transients**, because they only show the approach; what remains is the attractor itself. This distinction between transient and long-run behaviour is central to all of dynamical systems.
 

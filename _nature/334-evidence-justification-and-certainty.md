@@ -22,19 +22,19 @@ Evidence is information that bears on whether a claim is true: an observation, a
 Probability theory makes the comparison precise. The key quantity is the **likelihood**,
 
 $$
-P(E|H)
+P(E \mid H)
 $$
 
 how probable the evidence $$E$$ would be if the hypothesis $$H$$ were true. Bayes' theorem combines it with what we believed before:
 
 $$
-P(H|E)=\frac{P(E|H)P(H)}{P(E)}
+P(H \mid E)=\frac{P(E \mid H)P(H)}{P(E)}
 $$
 
 The posterior $$P(H \mid E)$$ depends on the prior $$P(H)$$ and on how well the hypothesis predicts the evidence. Evidence **confirms** a hypothesis when it raises its probability,
 
 $$
-P(H|E)>P(H)
+P(H \mid E)>P(H)
 $$
 
 and disconfirms it when it lowers it. Confirmation comes in degrees and need not amount to proof. Two lessons follow. First, no inference starts from nothing. Priors are not automatically bias; using background knowledge is rational, and the real failure is refusing to move when the evidence becomes strong. A belief that can only grow is not responding to evidence. Second, evidence is most powerful when it is likely if the hypothesis is true and unlikely if it is false. That is why a risky prediction that comes true is worth so much more than a safe one. In 1919, observations of a solar eclipse led by Arthur Eddington matched the bending of starlight predicted by Einstein's general relativity, a result that would have been very surprising otherwise.

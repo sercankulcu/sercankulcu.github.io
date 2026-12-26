@@ -37,7 +37,7 @@ and so on. This sequence is called the orbit of zero. For some values of $$c$$ i
 A useful fact makes this map computable. If at any step
 
 $$
-|z_n|>2,
+\lvert z_n\rvert>2,
 $$
 
 then the orbit is certain to escape to infinity. A program therefore never needs to iterate forever for points outside the set: as soon as the magnitude passes 2, the answer is known. This is the escape radius, and it is the reason the set can be drawn at all.
@@ -75,7 +75,7 @@ The standard method is the escape-time algorithm:
 1. treat each pixel as a value of $$c$$,
 2. set $$z=0$$,
 3. repeat $$z=z^2+c$$,
-4. stop if $$|z|>2$$ or a maximum number of iterations is reached,
+4. stop if $$\lvert z\rvert>2$$ or a maximum number of iterations is reached,
 5. record how many steps were taken.
 
 The black interior in most pictures shows points that did not escape within the iteration limit. The colours outside usually show how quickly points escaped. These colours are choices made by the programmer, not properties of the mathematical set.

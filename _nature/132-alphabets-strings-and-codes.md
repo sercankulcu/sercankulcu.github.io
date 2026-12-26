@@ -20,12 +20,12 @@ Text, numbers, computer programs, genetic sequences and digital files look very 
 
 In formal language theory, an **alphabet** is simply a finite set of symbols, usually written $$\Sigma$$. The binary alphabet is $$\Sigma=\{0,1\}$$, and a four-letter alphabet that mirrors the DNA bases is $$\Sigma=\{A,C,G,T\}$$. The symbols need not be letters in the ordinary sense; they only need to be reliably distinguishable. If a system cannot tell two states apart, they cannot serve as two symbols. Digital electronics achieves this by treating a whole range of low voltages as 0 and a range of high voltages as 1.
 
-A **string** is a finite sequence of symbols from an alphabet. Over the binary alphabet, `0`, `101` and `001101` are all strings, and order matters: `01` and `10` are different strings. The **length** of a string $$w$$, written $$|w|$$, counts symbol positions, not meaning, so for $$w=10110$$ we have $$|w|=5$$. There is also the **empty string**, usually written $$\epsilon$$, which contains no symbols at all and has length zero. It may look like a technicality, but it plays the same role in strings that zero plays in arithmetic or the empty set plays in set theory: a legitimate object that makes the rules work without exceptions.
+A **string** is a finite sequence of symbols from an alphabet. Over the binary alphabet, `0`, `101` and `001101` are all strings, and order matters: `01` and `10` are different strings. The **length** of a string $$w$$, written $$\lvert w\rvert$$, counts symbol positions, not meaning, so for $$w=10110$$ we have $$\lvert w\rvert=5$$. There is also the **empty string**, usually written $$\epsilon$$, which contains no symbols at all and has length zero. It may look like a technicality, but it plays the same role in strings that zero plays in arithmetic or the empty set plays in set theory: a legitimate object that makes the rules work without exceptions.
 
 Strings can be joined by **concatenation**, which simply writes one after the other. If $$x=01$$ and $$y=110$$, then $$xy=01110$$ and $$yx=11001$$, so unlike addition of numbers the order of the parts changes the result. Lengths, on the other hand, add up neatly:
 
 $$
-|xy|=|x|+|y|, \qquad x\epsilon=\epsilon x=x .
+\lvert xy\rvert=\lvert x\rvert+\lvert y\rvert, \qquad x\epsilon=\epsilon x=x .
 $$
 
 The set of all finite strings over $$\Sigma$$, including the empty string, is written $$\Sigma^*$$. Here lies the real power of the idea: a finite alphabet generates infinitely many strings. Over a binary alphabet there are exactly $$2^n$$ strings of length $$n$$, so already at length 10 there are 1024 of them, and the count doubles with every extra position. Twenty-six letters are enough for every book that has been or will be written in English, and two symbols are enough for every file on every computer.

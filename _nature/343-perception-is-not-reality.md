@@ -25,16 +25,16 @@ Ambiguous figures make the inference visible. The Necker cube, a line drawing fi
 One influential framework describes this as Bayesian inference. If $$H$$ is a hypothesis about the world and $$D$$ is the sensory data, then
 
 $$
-P(H|D)\propto P(D|H)P(H)
+P(H \mid D)\propto P(D \mid H)P(H)
 $$
 
-The prior $$P(H)$$ is what the brain expected before the data arrived, built up by evolution, learning and context. The likelihood $$P(D|H)$$ measures how well the hypothesis explains the data. Good perception balances the two. Priors are usually helpful, but when the evidence is weak a strong prior can win when it should not.
+The prior $$P(H)$$ is what the brain expected before the data arrived, built up by evolution, learning and context. The likelihood $$P(D \mid H)$$ measures how well the hypothesis explains the data. Good perception balances the two. Priors are usually helpful, but when the evidence is weak a strong prior can win when it should not.
 
 **Predictive coding** turns this into a picture of brain architecture. Higher levels of the brain send predictions down to lower levels, and lower levels send back mainly the **prediction error**, roughly the difference between expected and actual input. Small errors are absorbed; large ones force the model to change. Some researchers, notably Karl Friston, extend the idea to action under the name **active inference**: an organism acts partly to make its sensory input match what it expects or prefers. Either way, perception is not passive. Eyes move several times a second, heads turn, hands explore. We sample the world on purpose.
 
 ## Narrow windows
 
-Whatever the brain does with its input, the input itself is limited. Human eyes respond to light with wavelengths of roughly 380 to 750 nanometres, a thin slice of the electromagnetic spectrum. We cannot see infrared, ultraviolet or X-rays. Young human ears hear from about 20 hertz to 20 kilohertz, while bats hunt with echoes above that range. Bees see ultraviolet patterns on flowers, and sharks detect the weak electric fields of their prey. The biologist Jakob von Uexküll called each animal's experienced world its **Umwelt**. Different species live in different perceptual worlds, but this does not mean there are many physical universes. It means each organism samples different parts of one environment.
+Whatever the brain does with its input, the input itself is limited. Human eyes respond to light with wavelengths of roughly 380 to 750 nanometres, a thin slice of the electromagnetic spectrum. We cannot see infrared, ultraviolet or X-rays. Young human ears hear from about 20 hertz to 20 kilohertz, while bats hunt with echoes mostly above that range. Bees see ultraviolet patterns on flowers, and sharks detect the weak electric fields of their prey. The biologist Jakob von Uexküll called each animal's experienced world its **Umwelt**. Different species live in different perceptual worlds, but this does not mean there are many physical universes. It means each organism samples different parts of one environment.
 
 Colour shows how much the brain adds. Light has wavelength and energy; it does not carry redness. Colour experience arises from the interaction of light, surface and visual system. Very different mixtures of wavelengths can look identical, which is why a screen with only red, green and blue pixels can show yellow. Such matching mixtures are called **metamers**, and they show that the eye compresses physical variation: looking the same does not mean being physically the same.
 
@@ -42,7 +42,7 @@ The **constancies** show the opposite side of the same process. A white shirt lo
 
 ## When the inference shows
 
-Illusions appear when these normally useful assumptions meet unusual conditions. The Ames room, designed by the American scientist Adelbert Ames Jr. in the 1940s, is a distorted room built so that, from one peephole, it looks like an ordinary rectangle. Two people standing in its far corners look like a giant and a dwarf, because the brain's prior that rooms are rectangular overrides the evidence about distance. Certain static patterns appear to drift, because they trigger the motion detectors of the visual system.
+Illusions appear when these normally useful assumptions meet unusual conditions. The Ames room, designed by the American scientist Adelbert Ames Jr. in the 1930s or 1940s, is a distorted room built so that, from one peephole, it looks like an ordinary rectangle. Two people standing in its far corners look like a giant and a dwarf, because one eye at a peephole receives very little evidence about distance, and the brain's prior that rooms are rectangular decides the matter. Certain static patterns appear to drift, because they trigger the motion detectors of the visual system.
 
 Our sense of a complete visual world is also partly constructed. Each eye has a blind spot where the optic nerve leaves the retina, yet we see no hole. The brain does not necessarily paint in the missing pixels; it may simply represent the scene at a level where the gap does not matter. Experiments on **change blindness** show that large changes to a scene can go unnoticed if they happen during a blink or a cut. In Daniel Simons and Christopher Chabris's well-known 1999 study of **inattentional blindness**, many viewers counting basketball passes failed to notice a person in a gorilla suit walking through the game. Attention selects. There is no neutral camera inside the head recording everything.
 

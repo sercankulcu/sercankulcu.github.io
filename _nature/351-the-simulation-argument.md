@@ -56,13 +56,13 @@ Many popular "clues" do not survive scrutiny. A discrete spacetime would not imp
 A Bayesian framing makes the difficulty precise:
 
 $$
-P(\text{simulation}|\text{evidence})
+P(\text{simulation} \mid \text{evidence})
 \propto
-P(\text{evidence}|\text{simulation})
+P(\text{evidence} \mid \text{simulation})
 P(\text{simulation})
 $$
 
-The prior is deeply uncertain, since we have no record of how often universes are base universes. The likelihood $$P(E|\text{simulation})$$ is just as hard to specify, because a simulator could choose to make almost any world, and a hypothesis that predicts everything predicts very little. Ockham's razor seems to favour ordinary physical reality, since the simulation hypothesis adds an outer universe, simulators and their motives. A defender can reply that simple computational rules might generate our complex universe, so the comparison is less clear than it looks. The simulation idea also resembles some arguments for a creator, and apparent fine-tuning could be read as a simulator's choice. But fine-tuning is equally compatible with a multiverse and selection effects, and the simulators would be finite technological beings, not gods. Deliberately deceptive simulators are possible in principle, which leads to extreme scepticism, but possibility is not probability.
+The prior is deeply uncertain, since we have no record of how often universes are base universes. The likelihood $$P(E \mid \text{simulation})$$ is just as hard to specify, because a simulator could choose to make almost any world, and a hypothesis that predicts everything predicts very little. Ockham's razor seems to favour ordinary physical reality, since the simulation hypothesis adds an outer universe, simulators and their motives. A defender can reply that simple computational rules might generate our complex universe, so the comparison is less clear than it looks. The simulation idea also resembles some arguments for a creator, and apparent fine-tuning could be read as a simulator's choice. But fine-tuning is equally compatible with a multiverse and selection effects, and the simulators would be finite technological beings, not gods. Deliberately deceptive simulators are possible in principle, which leads to extreme scepticism, but possibility is not probability.
 
 ## Simulated is not unreal
 

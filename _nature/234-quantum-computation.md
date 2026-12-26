@@ -21,23 +21,23 @@ Classical computers process bits. Quantum computers process **qubits**. That sou
 A classical bit is either $$0$$ or $$1$$, and a register of n bits holds exactly one bit string at a time. A qubit can be in a state
 
 $$
-|\psi\rangle=\alpha|0\rangle+\beta|1\rangle
+\lvert\psi\rangle=\alpha\lvert 0\rangle+\beta\lvert 1\rangle
 $$
 
 where $$\alpha$$ and $$\beta$$ are complex amplitudes satisfying
 
 $$
-|\alpha|^2+|\beta|^2=1
+\lvert\alpha\rvert^2+\lvert\beta\rvert^2=1
 $$
 
-This is a superposition. Popular explanations often say the qubit is "0 and 1 at the same time", which is suggestive but misleading. The qubit is not a hidden pair of classical values waiting to be read. It is a state whose measurement statistics are set by the amplitudes: measured in the computational basis, it gives 0 with probability $$|\alpha|^2$$ and 1 with probability $$|\beta|^2$$. Measurement turns quantum possibilities into a single classical outcome, and after it the superposition is gone.
+This is a superposition. Popular explanations often say the qubit is "0 and 1 at the same time", which is suggestive but misleading. The qubit is not a hidden pair of classical values waiting to be read. It is a state whose measurement statistics are set by the amplitudes: measured in the computational basis, it gives 0 with probability $$\lvert\alpha\rvert^2$$ and 1 with probability $$\lvert\beta\rvert^2$$. Measurement turns quantum possibilities into a single classical outcome, and after it the superposition is gone.
 
 The key difference from a coin flip is that algorithms work on **amplitudes**, not probabilities. Probabilities are never negative, so they can only add up. Amplitudes are complex numbers, so when two computational paths lead to the same output, their amplitudes can reinforce each other or cancel out. This interference is where quantum advantage usually comes from. A good quantum algorithm is a careful arrangement of paths so that wrong answers cancel and the right answer is amplified.
 
 With more qubits the state space grows quickly. Two qubits have the basis states
 
 $$
-|00\rangle,\ |01\rangle,\ |10\rangle,\ |11\rangle
+\lvert 00\rangle,\ \lvert 01\rangle,\ \lvert 10\rangle,\ \lvert 11\rangle
 $$
 
 and a general state is a superposition of all four. For n qubits the state vector has $$2^n$$ complex amplitudes. This is one reason quantum systems are so hard to simulate on classical machines: fifty qubits already need about $$10^{15}$$ amplitudes. But it does not mean a quantum computer evaluates all $$2^n$$ answers and lets us read them out. A measurement of n qubits returns only n classical bits. So the popular picture of a machine that "tries every answer at once" is wrong. The state can spread amplitude over many possibilities, but the algorithm must use interference to push a useful global property into the few bits we can actually observe.
@@ -47,15 +47,15 @@ and a general state is a superposition of all four. For n qubits the state vecto
 Two qubits can be in a state that cannot be written as one state for the first qubit times one state for the second. The standard example is
 
 $$
-\frac{|00\rangle+|11\rangle}{\sqrt2}
+\frac{\lvert 00\rangle+\lvert 11\rangle}{\sqrt2}
 $$
 
 Measure either qubit and you get 0 or 1 at random, but the two results always agree. Such correlations go beyond anything a local hidden-variable model can reproduce, and Bell's theorem makes that statement precise. Even so, entanglement cannot be used to send a message faster than light, because each side on its own sees only random results.
 
-Computation proceeds by applying **quantum gates**, which are unitary transformations: the X gate (a quantum NOT), phase gates, the controlled-NOT, and the Hadamard gate, which turns $$|0\rangle$$ into
+Computation proceeds by applying **quantum gates**, which are unitary transformations: the X gate (a quantum NOT), phase gates, the controlled-NOT, and the Hadamard gate, which turns $$\lvert 0\rangle$$ into
 
 $$
-\frac{|0\rangle+|1\rangle}{\sqrt2}
+\frac{\lvert 0\rangle+\lvert 1\rangle}{\sqrt2}
 $$
 
 and so creates a balanced superposition. Hadamard gates at the start of a circuit are the usual way to spread amplitude over many inputs. Because closed quantum evolution is unitary, every gate is reversible. Many classical gates, such as AND, throw information away, but a quantum circuit keeps all its information until the moment of measurement.

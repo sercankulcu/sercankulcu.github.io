@@ -65,13 +65,13 @@ $$
 By the chain rule of probability, this can be written as a product of next-word predictions:
 
 $$
-P(w_1,\ldots,w_n)=\prod_t P(w_t|w_{<t})
+P(w_1,\ldots,w_n)=\prod_t P(w_t \mid w_{<t})
 $$
 
 So prediction becomes the training task. Older n-gram models estimated these probabilities from short histories. A trigram model, for example, approximates each prediction using only the previous two words:
 
 $$
-P(w_t|w_{t-2},w_{t-1})
+P(w_t \mid w_{t-2},w_{t-1})
 $$
 
 This captures local patterns well but cannot see long-range context. It also suffers from sparsity: language is so varied that most valid word sequences never appear in any training corpus, and smoothing techniques reduce the problem without solving it.
@@ -85,7 +85,7 @@ This idea has an older root. In 1957 the linguist J. R. Firth wrote that "you sh
 The **transformer**, introduced in the 2017 paper "Attention Is All You Need", made contextual representation far more effective. Its self-attention mechanism lets every token interact directly with every other relevant token, which supports long-range dependencies. Transformers also made large-scale **pretraining** practical: a model is first trained on broad text with a self-supervised objective and then adapted to many tasks. Some models, such as BERT, learn by filling in hidden words, as in "The cat sat on the [MASK]." Others are autoregressive and predict the next token:
 
 $$
-P(w_t|w_1,\ldots,w_{t-1})
+P(w_t \mid w_1,\ldots,w_{t-1})
 $$
 
 Next-token prediction looks like a narrow goal. Yet doing it well across billions of sentences forces a model to absorb grammar, facts, style and common patterns of reasoning. When such a model generates text, it produces one token at a time, and the decoding strategy matters. Greedy decoding always takes the most likely token; beam search keeps several promising partial sequences and favours high-probability output over variety; sampling draws tokens at random according to the model's probabilities. A temperature setting controls that randomness: lower values concentrate the choices, higher values make output more diverse, while the model itself stays unchanged.

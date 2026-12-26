@@ -21,7 +21,7 @@ A machine today can select goals, plan actions, use tools and adapt to feedback.
 In engineering, an agent is any system that receives information, selects actions and affects an environment. By this definition many machines are already agents. A system with a policy
 
 $$
-\pi(a|s)
+\pi(a \mid s)
 $$
 
 selects an action $$a$$ based on the state $$s$$, and that is basic goal-directed control. Moral agency is far more demanding. A moral agent plausibly needs to understand norms, respond to reasons, control itself and be capable of being held to account. Optimization alone does not provide these things.

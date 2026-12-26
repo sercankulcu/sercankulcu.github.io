@@ -36,8 +36,8 @@ The argument about whether such wholes have causal powers of their own, and whet
 Quantum mechanics provides the strongest physical case for holism. For the entangled state
 
 $$
-|\psi\rangle=
-\frac{1}{\sqrt{2}}(|00\rangle+|11\rangle)
+\lvert\psi\rangle=
+\frac{1}{\sqrt{2}}(\lvert 00\rangle+\lvert 11\rangle)
 $$
 
 the pair has a definite joint property while neither part has a definite state of its own. The whole carries information that cannot be assigned to the parts separately. This should not be stretched too far. Entanglement says nothing about whether societies or minds are "quantum wholes", and an analogy is not evidence.
