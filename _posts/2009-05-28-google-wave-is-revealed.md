@@ -1,7 +1,7 @@
 ---
 title: Google Wave Is Revealed
 excerpt: "Google Wave's 2009 debut: real-time shared waves built on Operational Transformation, why Google gave it up in 2010, and how its ideas live on in Google Docs."
-date: 2009-05-27
+date: 2009-05-28
 permalink: /posts/2009/05/google-wave-is-revealed/
 tags:
   - technology
