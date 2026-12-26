@@ -68,7 +68,7 @@ No download, no sign-up. The word games use Turkish words.
 <div class="games-grid" style="--tint:#7b3fa0;--tint-bg:#7b3fa026;--tint-bg-dark:#7b3fa03d;--tint-line:#7b3fa04d">
 <a class="app-card" href="/game/coin-flip/"><span class="app-head"><span class="app-ico" aria-hidden="true">🪙</span>Coin Flip</span><span class="app-desc">Flip a coin and see chance at work.</span></a>
 <a class="app-card" href="/game/connect-four/"><span class="app-head"><span class="app-ico" aria-hidden="true">🔴</span>Connect Four</span><span class="app-desc">Drop discs to connect four in a row.</span></a>
-<a class="app-card" href="/game/tic-tac-toe/"><span class="app-head"><span class="app-ico" aria-hidden="true">❌</span>Tic Tac Toe</span><span class="app-desc">Noughts and crosses on squared paper, against the computer or a friend.</span></a>
+<a class="app-card" href="/game/tic-tac-toe/"><span class="app-head"><span class="app-ico" aria-hidden="true">❌</span>Tic Tac Toe</span><span class="app-desc">Play the computer or a friend on squared paper.</span></a>
 <a class="app-card" href="/game/make-a-wish/"><span class="app-head"><span class="app-ico" aria-hidden="true">🌠</span>Make a Wish</span><span class="app-desc">Make a wish; if all 52 cards fit, it comes true.</span></a>
 <a class="app-card" href="/files/agt/slides/Chapter_01_Backgammon.html"><span class="app-head"><span class="app-ico" aria-hidden="true">🎲</span>Backgammon</span><span class="app-desc">Backgammon against an AI with three styles.</span></a>
 <a class="app-card" href="/files/agt/slides/Chapter_02_Chess.html"><span class="app-head"><span class="app-ico" aria-hidden="true">♟️</span>Chess</span><span class="app-desc">Chess against minimax; see why it moves.</span></a>

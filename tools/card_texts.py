@@ -89,7 +89,7 @@ CARDS = {
     '/game/coin-flip/': ('Flip a coin and see chance at work.', 'Parayı atın, şansın nasıl işlediğini görün.'),
     '/game/tr/dilek-tut/': ('Make a wish; if all 52 cards fit, it comes true.', 'Dilek tut; 52 kart yerleşirse dileğin tutar.'),
     '/game/connect-four/': ('Drop discs to connect four in a row.', 'Taşları bırakıp dördünü yan yana getirin.'),
-    '/game/tic-tac-toe/': ('Noughts and crosses on squared paper, against the computer or a friend.', 'Kareli defterde XOX: bilgisayara ya da arkadaşınıza karşı.'),
+    '/game/tic-tac-toe/': ('Play the computer or a friend on squared paper.', 'Bilgisayara ya da arkadaşınıza karşı XOX.'),
     # course games (algorithmic game theory)
     '/files/agt/sunumlar/Bolum_01_Backgammon.html': ('Backgammon against an AI with three styles.', 'Üç farklı tarzda oynayan yapay zekâya karşı tavla.'),
     '/files/agt/sunumlar/Bolum_02_Chess.html': ('Chess against minimax; see why it moves.', 'Minimaksa karşı satranç; hamle gerekçesiyle.'),
