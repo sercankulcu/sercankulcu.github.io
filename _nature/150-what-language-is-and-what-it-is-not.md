@@ -14,7 +14,7 @@ tags:
    - cognition
 ---
 
-Language is so familiar that it is easy to miss how strange it is. A child with a finite brain learns a finite vocabulary and a finite set of patterns, and within a few years produces and understands sentences that nobody has ever said before. Language ties together sound or gesture, structure, meaning and social intention, and humans use it in some 7,000 different forms around the world. Before asking how it works, which is the work of the next several essays, it helps to separate language from the things it is most often confused with.
+Language is so familiar that it is easy to miss how strange it is. A child with a finite brain learns a finite vocabulary and a finite set of patterns, and within a few years produces and understands sentences that nobody has ever said before. Language ties together sound or gesture, structure, meaning and social intention, and humans use it in some 7,000 different forms around the world. Before asking how it works, it helps to separate language from the things it is most often confused with.
 
 ## Not Speech, Not Writing, Not Communication
 
@@ -24,7 +24,7 @@ Writing is also not language itself but a technology for recording it. People sp
 
 Language is not simply communication either. Communication is everywhere. A fire alarm communicates danger, a traffic light gives instructions, cells signal to each other, and computers exchange messages. Many animals communicate in sophisticated ways. Karl von Frisch showed that honeybees perform a "waggle dance" whose angle and duration tell other bees the direction and distance of food, and vervet monkeys give different alarm calls for leopards, eagles and snakes, each producing a different escape response. These systems are meaningful, but they are closed. A bee can report a new food source but not a memory of last summer, and a vervet cannot combine its calls to say "an eagle was here yesterday." In 1960 the linguist Charles Hockett listed the "design features" that set human language apart, among them displacement (talking about things not present) and productivity (making new messages without limit). Human language combines open-ended generativity, compositional structure, abstraction and social convention in a way no other known system does.
 
-Finally, language is not the same as thought. People reason visually, plan movements, and judge situations emotionally without putting anything into words, and infants solve problems long before they can speak. Language can still influence thinking by supplying categories and supporting memory, but the strong claim that it determines thought is hard to defend. That relationship is the topic of the next essay.
+Finally, language is not the same as thought. People reason visually, plan movements, and judge situations emotionally without putting anything into words, and infants solve problems long before they can speak. Language can still influence thinking by supplying categories and supporting memory, but the strong claim that it determines thought is hard to defend. Whether [thought can exist without language](/nature/151-can-thought-exist-without-language/) at all is a further question.
 
 ## What Language Has: Structure, Convention, History
 

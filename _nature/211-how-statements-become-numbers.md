@@ -14,7 +14,7 @@ tags:
    - self-reference
 ---
 
-A mathematical statement looks like language, and a natural number looks like a quantity. The previous piece showed how Gödel bridged the two: each symbol gets a code, a formula becomes a sequence of codes, and the sequence is packed into one number. This piece takes the next step. Having numbers for statements is not yet enough for a statement to talk about itself. For that, arithmetic must be able to carry out operations on formulas, above all substitution, and a formula must be built that receives its own number as input. That construction, the diagonal lemma, is the real engine of Gödel's theorem.
+A mathematical statement looks like language, and a natural number looks like a quantity. [The previous piece](/nature/210-godel-numbering/) showed how Gödel bridged the two: each symbol gets a code, a formula becomes a sequence of codes, and the sequence is packed into one number. This piece takes the next step. Having numbers for statements is not yet enough for a statement to talk about itself. For that, arithmetic must be able to carry out operations on formulas, above all substitution, and a formula must be built that receives its own number as input. That construction, the diagonal lemma, is the real engine of Gödel's theorem.
 
 ## A quick reminder of the coding
 

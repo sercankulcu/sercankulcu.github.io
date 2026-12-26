@@ -34,7 +34,7 @@ Social systems add another twist. Individual people buy, sell, save and borrow, 
 
 ## What Makes It Happen
 
-Emergence often looks like order appearing out of disorder, as when crystals form, birds flock or stripes appear on an animal's coat. But the order does not come from pure randomness. Local rules and physical constraints channel what the parts can do. In many cases there is no central controller at all: no leader in a flock, no architect in an ant colony, no blueprint for a reaction-diffusion pattern. Local feedback creates global structure, and this is what we call **self-organization**. Not every emergent property is self-organized, but the two ideas overlap strongly, and a later essay treats self-organization on its own.
+Emergence often looks like order appearing out of disorder, as when crystals form, birds flock or stripes appear on an animal's coat. But the order does not come from pure randomness. Local rules and physical constraints channel what the parts can do. In many cases there is no central controller at all: no leader in a flock, no architect in an ant colony, no blueprint for a reaction-diffusion pattern. Local feedback creates global structure, and this is what we call **self-organization**. Not every emergent property is self-organized, but the two ideas overlap strongly, and [a later essay treats self-organization](/nature/097-self-organization/) on its own.
 
 Nonlinearity is another common ingredient. In a linear system, small causes add up predictably: double the input and you double the output. In a nonlinear system, interactions can amplify or cancel one another, so feedback produces thresholds, sudden jumps and collective behavior that no simple sum would predict. Nonlinearity is not strictly required for every kind of emergence, but it is what makes many emergent patterns surprising.
 
@@ -46,7 +46,7 @@ What makes an emergent property *new*? It is not that it breaks lower-level laws
 
 Surprise, on the other hand, is a poor test. What surprises one scientist may be obvious to another, and what surprised everyone in 1900 may be a textbook exercise today, as Broad's chemistry shows. A robust definition must point to the structure of the system, not to the psychology of the observer.
 
-A better dimension is **derivability**: how hard is it to get from the micro-rules to the macro-pattern? Some emergent properties can be calculated with pen and paper. Others can only be found by running a simulation step by step. This difference is the basis of the distinction between weak and strong emergence, which the next essay examines in detail. Briefly, weak emergence means the pattern follows fully from the parts but may be hard to derive; strong emergence means it would not follow even in principle.
+A better dimension is **derivability**: how hard is it to get from the micro-rules to the macro-pattern? Some emergent properties can be calculated with pen and paper. Others can only be found by running a simulation step by step. This difference is the basis of the distinction between [weak and strong emergence](/nature/094-weak-and-strong-emergence/). Briefly, weak emergence means the pattern follows fully from the parts but may be hard to derive; strong emergence means it would not follow even in principle.
 
 ## What Emergence Is Not
 

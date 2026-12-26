@@ -13,7 +13,7 @@ tags:
    - logic
 ---
 
-Logic becomes far more powerful when it stops treating whole sentences as indivisible blocks. Instead of letters such as $$P$$, $$Q$$ and $$R$$, predicate logic talks about objects, their properties, their relations, and variables that range over them. The previous piece introduced predicates. This one looks at the two tools that let predicate logic speak about "all", "some", "none" and "exactly one": **variables** and **quantifiers**.
+Logic becomes far more powerful when it stops treating whole sentences as indivisible blocks. Instead of letters such as $$P$$, $$Q$$ and $$R$$, predicate logic talks about objects, their properties, their relations, and variables that range over them. [The previous piece](/nature/183-propositions-predicates-qualifiers-and-descriptors/) introduced predicates. This one looks at the two tools that let predicate logic speak about "all", "some", "none" and "exactly one": **variables** and **quantifiers**.
 
 ## Variables, Constants and Open Formulas
 

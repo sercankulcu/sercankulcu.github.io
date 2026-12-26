@@ -56,7 +56,7 @@ $$
 
 always correctly answered whether program $$P$$ halts on input $$x$$. Build a new program that takes $$P$$, asks $$H$$ what $$P$$ does on its own code, and then does the opposite: loops forever if $$H$$ says it halts, halts if $$H$$ says it loops. Running this program on its own code produces a contradiction whichever answer $$H$$ gives, so $$H$$ cannot exist. The structure is the same as Cantor's diagonal argument and Gödel's self-referential sentence, which is why the three results are so often taught together.
 
-As the earlier piece on recursively enumerable sets showed, the halting problem and first-order validity are still semi-decidable: a yes can always be confirmed eventually, while a no may never be. The same holds for theoremhood in any effectively axiomatized theory, since we can list all proofs and wait.
+As [the earlier piece on recursively enumerable sets](/nature/214-recursive-and-recursively-enumerable-sets/) showed, the halting problem and first-order validity are still semi-decidable: a yes can always be confirmed eventually, while a no may never be. The same holds for theoremhood in any effectively axiomatized theory, since we can list all proofs and wait.
 
 There is one important situation in which the waiting must end. Suppose a consistent, effectively axiomatized theory is complete, so that for every sentence $$P$$ it proves either
 
@@ -102,4 +102,4 @@ $$
 
 That is a property of one sentence relative to one theory. A problem is algorithmically undecidable when no single algorithm answers all of its instances correctly. The halting problem is undecidable in the second sense; the Continuum Hypothesis is undecidable in ZFC in the first.
 
-Decidability asks whether truth in a domain can be turned into a procedure that always stops. For propositional logic, Presburger arithmetic and the real numbers, it can. For first-order logic in general, for full arithmetic and for program behaviour, it cannot, even though the answers to individual questions are perfectly definite. Hilbert's hope for a general decision method failed, but the failure was itself a precise mathematical theorem. In the next piece, Gödel's first incompleteness theorem shows a related limit from the side of proof: no single consistent, effectively axiomatized theory proves every arithmetic truth.
+Decidability asks whether truth in a domain can be turned into a procedure that always stops. For propositional logic, Presburger arithmetic and the real numbers, it can. For first-order logic in general, for full arithmetic and for program behaviour, it cannot, even though the answers to individual questions are perfectly definite. Hilbert's hope for a general decision method failed, but the failure was itself a precise mathematical theorem. To prove that no algorithm exists, someone first had to say exactly what an algorithm is.

@@ -13,7 +13,7 @@ tags:
    - probability
 ---
 
-Reasoning often ends with a decision: which action to take, which risk to accept, which outcome matters more. **Decision theory** studies rational choice when the outcome of an action depends on facts we do not control. It draws on logic, probability, economics, psychology and artificial intelligence. The piece on probability introduced expected value and the difference between risk and uncertainty; this one looks at how those ideas become rules for choosing, where the rules disagree, and how real people depart from all of them.
+Reasoning often ends with a decision: which action to take, which risk to accept, which outcome matters more. **Decision theory** studies rational choice when the outcome of an action depends on facts we do not control. It draws on logic, probability, economics, psychology and artificial intelligence. [The piece on probability](/nature/198-probability-and-probabilistic-reasoning/) introduced expected value and the difference between risk and uncertainty; this one looks at how those ideas become rules for choosing, where the rules disagree, and how real people depart from all of them.
 
 ## The Shape of a Decision
 
@@ -79,4 +79,4 @@ Herbert Simon argued from the 1950s that real agents have limited time, memory a
 
 Artificial agents need all of these parts: beliefs, goals, a utility or reward signal, and a way to choose actions. Decision theory provides the formal core, and reinforcement learning builds on it. The same theory carries a warning. A system that optimizes the wrong objective very well can do more harm than one that optimizes poorly, because the quality of reasoning does not guarantee the quality of goals. This concern is at the centre of AI alignment.
 
-With decision theory this part of the series closes. It began with the question of what logic is and moved through arguments, validity, quantifiers, proof, paradox, the modal logics, probability and now choice, where belief about what may happen and the value of what may happen meet in action. The next part steps outside these systems and asks what happens when logic itself becomes the object of formal study.
+Logic tells us what follows, and probability tells us how strongly to believe it. Decision theory adds what we care about, and only then does an action follow.

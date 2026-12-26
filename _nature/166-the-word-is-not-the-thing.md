@@ -13,7 +13,7 @@ tags:
    - semantics
 ---
 
-A word can refer to a mountain, but the word is not the mountain. A map can represent a city, but the map is not the city, and a photograph of a person is a piece of paper or a grid of pixels, not the person. Put like this, the point seems too obvious to need saying. Yet a surprising number of errors in thinking begin when a representation and the thing it represents are allowed to blur into each other. The previous essay looked at the narrow, logical side of this, the difference between using a word and mentioning it. This essay looks at the wider side: what representations leave out, what they add, and how they can mislead us.
+A word can refer to a mountain, but the word is not the mountain. A map can represent a city, but the map is not the city, and a photograph of a person is a piece of paper or a grid of pixels, not the person. Put like this, the point seems too obvious to need saying. Yet a surprising number of errors in thinking begin when a representation and the thing it represents are allowed to blur into each other. [The previous essay](/nature/165-use-and-mention/) looked at the narrow, logical side of this, the difference between using a word and mentioning it. This essay looks at the wider side: what representations leave out, what they add, and how they can mislead us.
 
 ## The map and the territory
 
@@ -49,4 +49,4 @@ Modern engineering pushes representation very far. A "digital twin" of an aircra
 
 The core principle is that a representation can be accurate, useful and causally powerful without being the thing it represents. That distance is the source of language's strength. It lets us think about what is absent, dangerous, impossible or abstract, and it lets us try things out on a model instead of on the world. The same distance creates the risk described above: coherent words can stand in for missing evidence.
 
-The distance matters even more once symbols themselves become objects of discussion. We then need to know whether a sentence is about snow, about the word "snow", or about its own truth, because each of these is a different logical level. Words carve, group and relate the world rather than copying it, and they can only do this because they stand apart from it. Keeping track of those levels in a precise way requires a distinction between the language we talk about and the language we talk in, which is the topic of the next essay.
+The distance matters even more once symbols themselves become objects of discussion. We then need to know whether a sentence is about snow, about the word "snow", or about its own truth, because each of these is a different logical level. Words carve, group and relate the world rather than copying it, and they can only do this because they stand apart from it. Most confusions of word and thing begin when we lose track of which level we are on.

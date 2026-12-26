@@ -13,7 +13,7 @@ tags:
    - physics
 ---
 
-What if reality is fundamentally discrete? What if the smooth world we perceive emerges from finite states, local rules and information processing? This family of ideas is called **digital physics**. It is bold, and it is also highly speculative. The previous essay asked in general terms whether the universe computes. This one takes the strongest answer seriously and asks what a digital universe would look like, where the idea came from, and what physics says against it.
+What if reality is fundamentally discrete? What if the smooth world we perceive emerges from finite states, local rules and information processing? This family of ideas is called **digital physics**. It is bold, and it is also highly speculative. [The previous essay](/nature/235-is-the-universe-computing/) asked in general terms whether the universe computes. This one takes the strongest answer seriously and asks what a digital universe would look like, where the idea came from, and what physics says against it.
 
 ## The Idea and Its Pioneers
 

@@ -13,7 +13,7 @@ tags:
    - attractors
 ---
 
-In everyday speech, chaos means disorder without rules. In mathematics it means almost the opposite: a special kind of deterministic dynamics. The rules may be simple and the evolution exact, yet the long-term behavior is extremely sensitive to the starting point, and the result can look random although nothing random went into it. The previous essay explained why such sensitivity limits prediction. This one asks what chaos actually is, where it comes from, and what kind of order it hides.
+In everyday speech, chaos means disorder without rules. In mathematics it means almost the opposite: a special kind of deterministic dynamics. The rules may be simple and the evolution exact, yet the long-term behavior is extremely sensitive to the starting point, and the result can look random although nothing random went into it. [The previous essay](/nature/109-determinism-is-not-predictability/) explained why such sensitivity limits prediction. This one asks what chaos actually is, where it comes from, and what kind of order it hides.
 
 ## A Working Definition
 
@@ -33,7 +33,7 @@ $$
 \frac{dx}{dt}=\sigma(y-x), \qquad \frac{dy}{dt}=x(\rho-z)-y, \qquad \frac{dz}{dt}=xy-\beta z
 $$
 
-With his choice of parameters, $$\sigma = 10$$, $$\rho = 28$$ and $$\beta = 8/3$$, the trajectories never settle and never repeat. Instead they are drawn toward a shape like a pair of butterfly wings, circling one lobe a few times, then switching unpredictably to the other. This shape is a **strange attractor**. Like the attractors of the earlier essay on dynamical systems, it pulls trajectories toward it, but it is not a point or a loop. It has an infinitely layered, fractal structure, the visible result of endless stretching and folding. Trajectories stay on it forever without closing into a periodic orbit.
+With his choice of parameters, $$\sigma = 10$$, $$\rho = 28$$ and $$\beta = 8/3$$, the trajectories never settle and never repeat. Instead they are drawn toward a shape like a pair of butterfly wings, circling one lobe a few times, then switching unpredictably to the other. This shape is a **strange attractor**. Like the attractors of [the earlier essay on dynamical systems](/nature/107-what-is-a-dynamical-system/), it pulls trajectories toward it, but it is not a point or a loop. It has an infinitely layered, fractal structure, the visible result of endless stretching and folding. Trajectories stay on it forever without closing into a periodic orbit.
 
 ## Simple Rules, Complex Behavior
 
@@ -43,7 +43,7 @@ $$
 x_{n+1}=rx_n(1-x_n)
 $$
 
-was popularized as a population model by the biologist Robert May in 1976. As the parameter $$r$$ increases, the map settles to a single value, then alternates between two values, then four, then eight, with the doublings coming faster and faster until, near $$r \approx 3.57$$, the behavior becomes chaotic. The next essays look at this route to chaos in detail. The key point here is that complex behavior does not need complex causes.
+was popularized as a population model by the biologist Robert May in 1976. As the parameter $$r$$ increases, the map settles to a single value, then alternates between two values, then four, then eight, with the doublings coming faster and faster until, near $$r \approx 3.57$$, the behavior becomes chaotic. Along [this route to chaos](/nature/112-the-logistic-map-and-bifurcation/), complex behavior does not need complex causes.
 
 The period-doubling route hides a remarkable fact. In the mid-1970s Mitchell Feigenbaum noticed that the parameter intervals between successive doublings shrink by a constant ratio of about 4.669. Then he found the same number in other maps with very different formulas, and experiments later found it in real fluids and electronic circuits. Different systems approach chaos in the same mathematical way. Chaos is not just irregularity; it has universal structure.
 
@@ -61,4 +61,4 @@ Care is needed, though. Not every irregular signal is chaotic. In principle, cha
 
 Chaos is also only one source of complexity. Complexity can also come from many interacting components, networks, adaptation and randomness. Not all complex systems are chaotic, and not all chaotic systems are complex: Lorenz's has only three variables. And chaos remains fully causal. The future still follows from the present by fixed rules; it is just that the chain of cause and effect becomes impossible to follow intuitively, because the decisive differences are too small to see. A chaotic system is lawful while resisting any simple story about why it did what it did.
 
-What makes chaos beautiful rather than merely frustrating is that its irregularity is constrained. Trajectories stay on strange attractors with definite shapes. Period doubling follows a universal ratio. Fractal boundaries repeat their structure at every scale. Chaos is not the absence of order but a different kind of order, one that is visible in geometry and statistics rather than in a single predictable path. Its popular symbol, the butterfly, is the subject of the next essay, and the idea behind it is more precise than the familiar image suggests.
+What makes chaos beautiful rather than merely frustrating is that its irregularity is constrained. Trajectories stay on strange attractors with definite shapes. Period doubling follows a universal ratio. Fractal boundaries repeat their structure at every scale. Chaos is not the absence of order but a different kind of order, one that is visible in geometry and statistics rather than in a single predictable path. Its popular symbol, the butterfly, is better known than the idea, and the idea is more precise than the familiar image suggests.

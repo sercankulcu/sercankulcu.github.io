@@ -24,7 +24,7 @@ A stronger demand says behaviour is not enough: understanding requires internal 
 
 The strongest demand requires conscious experience. Perhaps understanding "red" requires some subjective grasp of redness. This ties semantics to consciousness, and it makes machine understanding very hard to test, because consciousness is not visible from outside.
 
-Searle's Chinese Room, discussed in the essay on syntax and meaning, was designed to show that the behavioural level is insufficient: a person following rules can produce correct Chinese without understanding a word. The two most important replies point in the directions explored below. The **systems reply** says understanding may belong to the whole organisation rather than to one component. The **robot reply** says the symbols need to be connected to perception and action. Each reply turns into a theory of what would be enough.
+Searle's Chinese Room, discussed in [the essay on syntax and meaning](/nature/155-syntax-is-not-meaning/), was designed to show that the behavioural level is insufficient: a person following rules can produce correct Chinese without understanding a word. The two most important replies point in the directions explored below. The **systems reply** says understanding may belong to the whole organisation rather than to one component. The **robot reply** says the symbols need to be connected to perception and action. Each reply turns into a theory of what would be enough.
 
 ## Meaning from Use and Relations
 

@@ -49,7 +49,7 @@ Most resolution provers work by contradiction. To prove a statement $$T$$, they 
 
 There is also a harder limit. Church and Turing showed in 1936 that first-order validity is undecidable, and it is only semi-decidable: if a statement is valid, a systematic search will eventually find a proof, but if it is not, the search may run forever. Gödel's incompleteness theorems add that no consistent formal system rich enough for arithmetic can prove every true arithmetic statement. Automated reasoning cannot escape these results of computability theory.
 
-The search problem was visible from the very beginning. The Logic Theorist, written by Allen Newell, Herbert Simon and Cliff Shaw in 1956, proved 38 of the first 52 theorems in chapter 2 of Whitehead and Russell's *Principia Mathematica* by treating proof as heuristic search. The same group went on to build the General Problem Solver, hoping that a general search mechanism could handle many intellectual tasks. It soon became clear that domain knowledge mattered as much as generic search, a lesson that led to the expert systems of the next piece.
+The search problem was visible from the very beginning. The Logic Theorist, written by Allen Newell, Herbert Simon and Cliff Shaw in 1956, proved 38 of the first 52 theorems in chapter 2 of Whitehead and Russell's *Principia Mathematica* by treating proof as heuristic search. The same group went on to build the General Problem Solver, hoping that a general search mechanism could handle many intellectual tasks. It soon became clear that domain knowledge mattered as much as generic search, a lesson that led to [expert systems](/nature/283-expert-systems/).
 
 ## SAT and SMT Solvers
 

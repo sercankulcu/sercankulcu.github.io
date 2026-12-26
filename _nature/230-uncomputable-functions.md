@@ -45,7 +45,7 @@ $$
 
 Then $$g$$ differs from each $$f_n$$ at input $$n$$, so $$g$$ is not on the list. The construction does not search randomly outside the list; it builds a function that is guaranteed to disagree with each listed function at one chosen position. Cantor used this structure for the real numbers, and Gödel and Turing adapted it to self-reference.
 
-The most natural explicit example is the halting function from the previous essay:
+The most natural explicit example is the halting function from [the previous essay](/nature/229-the-halting-problem/):
 
 $$
 H(P,x)=

@@ -49,7 +49,7 @@ Why did the Big Bang stop at such light elements? Partly because expansion coole
 
 After nucleosynthesis the universe contained nuclei and free electrons, but it was still far too hot for atoms. A proton next to a free electron is not yet a hydrogen atom. The universe stayed ionized for hundreds of thousands of years.
 
-At about 380,000 years, the temperature fell to around 3,000 K and electrons could finally remain bound to nuclei. Hydrogen and helium atoms formed, free electrons disappeared, and photons stopped scattering. This is **recombination**, the same transition that released the cosmic microwave background described in the previous piece. It marks the change from a plasma universe to an atomic one.
+At about 380,000 years, the temperature fell to around 3,000 K and electrons could finally remain bound to nuclei. Hydrogen and helium atoms formed, free electrons disappeared, and photons stopped scattering. This is **recombination**, the same transition that released the cosmic microwave background described in [the previous piece](/nature/044-the-cosmic-microwave-background/). It marks the change from a plasma universe to an atomic one.
 
 Atoms are quantum systems from the start. The electron in hydrogen does not orbit like a small planet; it occupies quantized states, and moving between them emits or absorbs photons of exact energies. These spectral fingerprints later became one of astronomy's most powerful tools. Helium, for example, was first identified in 1868 as an unknown yellow line in the spectrum of the Sun, decades before it was found on Earth. The 21-centimetre line of hydrogen now lets radio astronomers map cold gas across galaxies. Quantum physics was shaping matter long before any star existed.
 

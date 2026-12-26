@@ -13,7 +13,7 @@ tags:
    - artificial-intelligence
 ---
 
-Neural networks are among the most influential ideas in modern artificial intelligence. Their name comes from biology, but they are not digital brains. They are mathematical models built from many simple connected units, and their power comes from one thing above all: they learn their own internal representations from data. The previous piece described machine learning in general; this one follows the family of models that came to dominate it, from a single artificial neuron to the transformers behind today's language models.
+Neural networks are among the most influential ideas in modern artificial intelligence. Their name comes from biology, but they are not digital brains. They are mathematical models built from many simple connected units, and their power comes from one thing above all: they learn their own internal representations from data. [The previous piece](/nature/285-machine-learning/) described machine learning in general; this one follows the family of models that came to dominate it, from a single artificial neuron to the transformers behind today's language models.
 
 ## From the Perceptron to Hidden Layers
 

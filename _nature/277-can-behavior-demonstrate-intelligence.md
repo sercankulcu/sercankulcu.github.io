@@ -13,7 +13,7 @@ tags:
    - cognition
 ---
 
-We never observe another mind directly. We see speech, actions, mistakes and changes of course, and from these we infer intelligence. The previous piece showed how Turing built a whole test on that inference. This one asks how strong the inference really is. Can behaviour demonstrate intelligence, or can intelligent-looking behaviour be produced without anything we would want to call understanding?
+We never observe another mind directly. We see speech, actions, mistakes and changes of course, and from these we infer intelligence. [The previous piece](/nature/276-the-turing-test/) showed how Turing built a whole test on that inference. This one asks how strong the inference really is. Can behaviour demonstrate intelligence, or can intelligent-looking behaviour be produced without anything we would want to call understanding?
 
 ## Evidence Is Not Identity
 
@@ -45,4 +45,4 @@ Does intelligent behaviour prove understanding? Not necessarily. Understanding s
 
 We do infer consciousness in other humans from behaviour, but there the inference is supported by shared biology, development and evolutionary history. With animals we have some of that support, and behavioural evidence has become scientifically powerful, as long as experiments rule out the Clever Hans explanations. With machines the architecture may be completely different, so behavioural similarity counts for less and calls for more caution. This suggests that intelligence attribution should be graded rather than all-or-nothing. A system can show narrow competence, broad competence or robust adaptation, and our confidence should grow with the evidence.
 
-So behaviour is necessary evidence for intelligence but rarely sufficient on its own. The useful question is not only what a system did, but what capacity made the behaviour possible, and whether that capacity holds up when the situation changes, the shortcuts disappear and someone looks inside. One of the earliest capacities AI tried to build was the ability to search through possible actions without checking every one, and that is where the next piece begins.
+So behaviour is necessary evidence for intelligence but rarely sufficient on its own. The useful question is not only what a system did, but what capacity made the behaviour possible, and whether that capacity holds up when the situation changes, the shortcuts disappear and someone looks inside. Behaviour opens the inquiry; it should not be allowed to close it.

@@ -44,7 +44,7 @@ Researchers have also looked for self-similarity in ordinary music. In 1975 Rich
 
 ## What Recursion Gives an Artist
 
-Stories can contain stories, as the previous essay noted, and a novel can go a step further and refer to itself, as when a character finds the book that contains them. That moves from nested structure towards self-reference, a topic for later in the series.
+Stories can contain stories, as [the previous essay](/nature/128-recursion-in-language/) noted, and a novel can go a step further and refer to itself, as when a character finds the book that contains them. That moves from nested structure towards self-reference, a topic for later in the series.
 
 What recursion gives artists, more than anything, is a way to suggest the infinite inside something finite. A canvas has edges, a performance ends, a book has a last page. A recursive pattern still tells the viewer or listener that it could go on. The Droste box, Escher's shrinking fish and Bach's rising canon all work this way. Nature runs into the same boundary from the other side: atoms set a lower limit, organisms have a size, and growth stops. Every physical recursion has a cutoff.
 

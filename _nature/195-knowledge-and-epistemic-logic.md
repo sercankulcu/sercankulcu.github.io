@@ -42,7 +42,7 @@ $$
 P
 $$
 
-If Alice knows P, then P is true. Belief has no such guarantee, and that difference is what separates this logic from the logic of belief in the next piece.
+If Alice knows P, then P is true. Belief has no such guarantee, and that difference is what separates this logic from [the logic of belief](/nature/196-belief-and-doxastic-logic/).
 
 The semantics uses possible worlds. From an agent's point of view, several worlds may be indistinguishable given the information she has. Each agent has her own accessibility relation: world $$w_1$$ accesses $$w_2$$ for Alice if, as far as Alice can tell, $$w_2$$ might be the actual world. Alice knows P when P is true in every world she cannot rule out. Knowledge, on this picture, is the elimination of alternatives, and it depends on perspective, since different agents rule out different worlds.
 

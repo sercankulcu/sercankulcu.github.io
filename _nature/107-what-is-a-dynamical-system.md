@@ -48,7 +48,7 @@ $$
 
 The next state is found by applying the rule to the current one. This simple form will become central when we meet the logistic map.
 
-A system is **deterministic** if the current state fixes the future uniquely: same state, same rule, same future. Classical mechanics is usually modeled this way. Other models are **stochastic**, with the next state drawn from a probability distribution, as in models of radioactive decay, small populations or financial markets. Randomness and dynamics can live together. And, as the next essays will show, determinism does not guarantee that we can predict anything in practice.
+A system is **deterministic** if the current state fixes the future uniquely: same state, same rule, same future. Classical mechanics is usually modeled this way. Other models are **stochastic**, with the next state drawn from a probability distribution, as in models of radioactive decay, small populations or financial markets. Randomness and dynamics can live together. And [determinism does not guarantee](/nature/109-determinism-is-not-predictability/) that we can predict anything in practice.
 
 ## Where Things Settle
 
@@ -78,4 +78,4 @@ No model includes everything. A pendulum model may ignore air resistance, the be
 
 The same framework appears in mechanics and fluid flow, in population biology, epidemics and gene networks, in the firing of neurons and in economic growth and cycles. The mathematics travels between fields because change has common structures. Feedback is the clearest example. Positive feedback amplifies a change, negative feedback damps it, delayed feedback can produce oscillation, and nonlinear feedback can produce chaos. A thermostat, a predator-prey cycle and a bank run can all be described in this one language.
 
-At its most abstract, a dynamical system is just a state, a rule and repetition: apply the rule, get the next state, apply it again. This links physics with computation and recursion, which later essays will develop, and it explains why so much complexity can come from so little. Whether the repetition stays tame or becomes wild depends largely on one property of the rule: whether effects simply add up in proportion to their causes, or whether they interact. That is the difference between linear and nonlinear systems, and it is the subject of the next essay.
+At its most abstract, a dynamical system is just a state, a rule and repetition: apply the rule, get the next state, apply it again. This links physics with computation and recursion, which later essays will develop, and it explains why so much complexity can come from so little. Whether the repetition stays tame or becomes wild depends largely on one property of the rule: whether effects simply add up in proportion to their causes, or whether they interact. That one property separates linear systems from nonlinear ones, and most of the surprises are on the nonlinear side.

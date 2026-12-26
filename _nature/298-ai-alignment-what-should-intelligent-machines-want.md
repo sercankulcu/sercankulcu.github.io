@@ -13,7 +13,7 @@ tags:
    - control
 ---
 
-An intelligent machine can become very good at achieving a goal, and that tells us nothing about whether the goal is good. The previous essay met this as the orthogonality thesis: capability answers how well a system can achieve an objective, while alignment asks which objectives should guide it. **AI alignment** is the problem of building systems whose behaviour stays compatible with human intentions, human values and legitimate constraints. The hard part is not only making machines capable; it is deciding what their capability should serve, and then making sure it actually serves that.
+An intelligent machine can become very good at achieving a goal, and that tells us nothing about whether the goal is good. [The previous essay](/nature/297-artificial-general-intelligence-and-superintelligence/) met this as the orthogonality thesis: capability answers how well a system can achieve an objective, while alignment asks which objectives should guide it. **AI alignment** is the problem of building systems whose behaviour stays compatible with human intentions, human values and legitimate constraints. The hard part is not only making machines capable; it is deciding what their capability should serve, and then making sure it actually serves that.
 
 ## Saying what we want
 

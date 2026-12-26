@@ -20,7 +20,7 @@ $$
 z_{n+1}=z_n^2+c
 $$
 
-The image it defines has no end. Zoom into the edge of the Mandelbrot set and new spirals, filaments and miniature copies keep appearing, however deep you go. The previous essay described what the set looks like. This one asks a different question: what does it mean to say that a one-line rule "contains" so much? The answer involves three ideas that are easy to confuse: how long a description is, how much detail it produces, and how much work it takes to find out what it produces.
+The image it defines has no end. Zoom into the edge of the Mandelbrot set and new spirals, filaments and miniature copies keep appearing, however deep you go. [The previous essay](/nature/122-the-mandelbrot-set/) described what the set looks like. This one asks a different question: what does it mean to say that a one-line rule "contains" so much? The answer involves three ideas that are easy to confuse: how long a description is, how much detail it produces, and how much work it takes to find out what it produces.
 
 ## Short Description, Endless Detail
 
@@ -44,7 +44,7 @@ This is the same split we met with chaos. A system can be easy to run and hard t
 
 The question reaches well beyond fractals. Physics has a long record of finding compact laws: Newton's laws of motion, Maxwell's four equations of electromagnetism, Einstein's field equations. If the laws are this short, why is the world so complicated? Why do we have mountains, storms, forests and cities rather than something plain?
 
-The Mandelbrot set offers part of an answer. A law does not have to list every mountain or every organism. It specifies how states change. The details come from three other sources: the starting state (in the Mandelbrot set, the choice of $$c$$ plays this role), sensitivity to small differences, and long repetition. Roughly, complexity comes from law plus state plus iteration. As the next essays show, recursion adds a fourth ingredient, structure within structure, and higher levels of organisation such as molecules, cells and societies can build on each other. None of this requires the fundamental rules to grow more complicated.
+The Mandelbrot set offers part of an answer. A law does not have to list every mountain or every organism. It specifies how states change. The details come from three other sources: the starting state (in the Mandelbrot set, the choice of $$c$$ plays this role), sensitivity to small differences, and long repetition. Roughly, complexity comes from law plus state plus iteration. [Recursion](/nature/125-what-is-recursion/) adds a fourth ingredient, structure within structure, and higher levels of organisation such as molecules, cells and societies can build on each other. None of this requires the fundamental rules to grow more complicated.
 
 There is a limit to this hope, and it should be stated clearly. The fact that some complicated things have short generators does not mean all of them do. Most long random strings have no short description at all. Whether our universe is closer to the Mandelbrot set or to a random string is not something the mathematics can decide for us; that is a question for physics.
 

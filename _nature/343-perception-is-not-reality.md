@@ -14,7 +14,7 @@ tags:
    - representation
 ---
 
-You do not see the world exactly as it is. You see a representation built by a nervous system, shaped by the limits of your senses, by neural processing, by what you expect, and by what you need to do next. The previous essay treated this as a philosophical question about appearance. This one looks at the machinery. The aim is not to show that perception is useless, but to show that it is a model, and a good one, which is a different thing from a copy.
+You do not see the world exactly as it is. You see a representation built by a nervous system, shaped by the limits of your senses, by neural processing, by what you expect, and by what you need to do next. [The previous essay](/nature/342-reality-and-appearance/) treated this as a philosophical question about appearance. This one looks at the machinery. The aim is not to show that perception is useless, but to show that it is a model, and a good one, which is a different thing from a copy.
 
 ## Perception as inference
 

@@ -87,7 +87,7 @@ The diagonal idea behind both proofs will return many times in this series, in G
 
 ## Axioms after the paradox
 
-Early set theory assumed that any property defines a set. Russell's paradox, the set of all sets that are not members of themselves, $$R=\{x\mid x\notin x\}$$, showed that this unrestricted comprehension leads to contradiction, as the earlier piece on paradoxes explained. The lesson for set theory was that not every describable collection can be treated as a set.
+Early set theory assumed that any property defines a set. Russell's paradox, the set of all sets that are not members of themselves, $$R=\{x\mid x\notin x\}$$, showed that this unrestricted comprehension leads to contradiction, as [the earlier piece on paradoxes](/nature/189-paradoxes/) explained. The lesson for set theory was that not every describable collection can be treated as a set.
 
 Ernst Zermelo's answer, published in 1908, was to replace free set formation with axioms that say exactly how sets may be built. Abraham Fraenkel and Thoralf Skolem strengthened his system in 1922, and the result is **Zermelo–Fraenkel set theory**, or ZF; with the Axiom of Choice added it is called **ZFC**. The main axioms are easy to state:
 

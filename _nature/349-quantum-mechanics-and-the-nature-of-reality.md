@@ -68,7 +68,7 @@ $$
 (|00\rangle+|11\rangle)
 $$
 
-the pair has a definite relational property, since the two qubits will always agree when measured in the same basis, while neither qubit on its own has a definite value. The joint state is fundamental, and the properties of the whole are not built from separately assigned properties of the parts. This physical holism is the subject of the next essay.
+the pair has a definite relational property, since the two qubits will always agree when measured in the same basis, while neither qubit on its own has a definite value. The joint state is fundamental, and the properties of the whole are not built from separately assigned properties of the parts. This is a physical form of [holism](/nature/350-are-wholes-as-real-as-their-parts/).
 
 The Kochen–Specker theorem of 1967 adds contextuality. In quantum systems with three or more dimensions, it is impossible to assign every observable a definite, pre-existing value that does not depend on which other measurements are made together with it. This goes deeper than the idea that measuring disturbs a system, but it is a technical result about one class of classical models, not a claim that truth is relative. The uncertainty principle,
 

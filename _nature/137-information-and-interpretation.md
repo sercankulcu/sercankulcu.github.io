@@ -14,7 +14,7 @@ tags:
    - representation
 ---
 
-A signal arrives. What does it say? The question already assumes that someone or something will interpret it. The previous essay showed that the same bits can mean different things depending on the system that reads them. This essay asks about the reader. What counts as interpreting a signal? Does it require a mind, or can a thermostat, a processor or a cell interpret too? The answer depends on which sense of "interpretation" we mean, and keeping those senses apart removes much of the mystery.
+A signal arrives. What does it say? The question already assumes that someone or something will interpret it. [The previous essay](/nature/136-why-the-same-bits-can-mean-different-things/) showed that the same bits can mean different things depending on the system that reads them. This essay asks about the reader. What counts as interpreting a signal? Does it require a mind, or can a thermostat, a processor or a cell interpret too? The answer depends on which sense of "interpretation" we mean, and keeping those senses apart removes much of the mystery.
 
 ## Measuring Without Understanding
 

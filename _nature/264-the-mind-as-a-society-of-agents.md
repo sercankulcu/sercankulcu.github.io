@@ -14,7 +14,7 @@ tags:
    - control
 ---
 
-Suppose the mind has no single ruler. Some of its processes perceive, some remember, some plan, some hold back impulses and some chase rewards, and what we call one mind emerges from how they interact. The previous essay described Marvin Minsky's version of this idea, with its K-lines, frames and B-brains. This essay leaves his particular architecture aside and asks what the general picture looks like when we compare it with what is now known about brains and behaviour.
+Suppose the mind has no single ruler. Some of its processes perceive, some remember, some plan, some hold back impulses and some chase rewards, and what we call one mind emerges from how they interact. [The previous essay](/nature/263-minskys-society-of-mind/) described Marvin Minsky's version of this idea, with its K-lines, frames and B-brains. This essay leaves his particular architecture aside and asks what the general picture looks like when we compare it with what is now known about brains and behaviour.
 
 In the broad functional sense used here, an agent is any process that receives information, keeps some state and influences what happens next. It need not be conscious, and it need not understand the whole system. The language is partly metaphorical, since the brain contains no tiny people. An "agent" might correspond to a neural circuit, a computational module or simply a functional process, and the concept earns its place only if it helps predict how the system is organized.
 

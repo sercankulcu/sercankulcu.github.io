@@ -14,7 +14,7 @@ tags:
    - data-structures
 ---
 
-An earlier essay defined recursion: a base case, a recursive case, and a chain of smaller instances that must reach the bottom. On paper that is the whole story. The interesting questions start when a recursive definition has to be executed by a machine, paid for in time and memory, and trusted to finish. This essay follows recursion from the mathematical definition into the computer and back into logic, where it turns out that recursion itself comes in different strengths.
+[An earlier essay defined recursion](/nature/125-what-is-recursion/): a base case, a recursive case, and a chain of smaller instances that must reach the bottom. On paper that is the whole story. The interesting questions start when a recursive definition has to be executed by a machine, paid for in time and memory, and trusted to finish. This essay follows recursion from the mathematical definition into the computer and back into logic, where it turns out that recursion itself comes in different strengths.
 
 ## What the Machine Actually Does
 
@@ -89,4 +89,4 @@ Its values explode almost immediately: $$A(4,2)$$ equals $$2^{65536}-3$$, a numb
 
 Modern proof assistants such as Coq, Agda and Lean sit right on this line. To keep their logic consistent, they accept a recursive definition only if they can check that it terminates, usually by confirming that every recursive call is made on a structurally smaller argument. The old mathematical idea of a well-founded definition has become a rule that a compiler enforces.
 
-Across all of these uses, from stack frames to sorting to the Ackermann function, recursion does one job. It gives us a language for hierarchy: a large object made of smaller objects of the same kind, connected at every level by the same rule. Mathematics and computing make that hierarchy explicit. The next essays look at places where it is less explicit, beginning with the sentences we speak.
+Across all of these uses, from stack frames to sorting to the Ackermann function, recursion does one job. It gives us a language for hierarchy: a large object made of smaller objects of the same kind, connected at every level by the same rule. Mathematics and computing make that hierarchy explicit. In other places it is less explicit, and we use it without noticing, as in the sentences we speak.

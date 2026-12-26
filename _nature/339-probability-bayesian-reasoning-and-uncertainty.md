@@ -192,7 +192,7 @@ $$
 EU=\sum_i P_i U(x_i)
 $$
 
-which can represent attitudes to risk. In 1921 the economist Frank Knight distinguished risk, where probabilities are known, from uncertainty, where the probabilities themselves are unclear. Many real decisions, from climate policy to new technologies, are of the second kind, and there a single precise number can create false precision. Ranges and scenarios are often more honest, and the next essay looks at how to decide in such cases.
+which can represent attitudes to risk. In 1921 the economist Frank Knight distinguished risk, where probabilities are known, from uncertainty, where the probabilities themselves are unclear. Many real decisions, from climate policy to new technologies, are of the second kind, and there a single precise number can create false precision. Ranges and scenarios are often more honest than one confident figure when we have to [decide without knowing](/nature/340-how-should-we-think-when-we-do-not-know/).
 
 Several practical techniques follow from this. A Fermi estimate breaks an unknown quantity into parts that can each be guessed, which shows which assumptions drive the uncertainty. Monte Carlo simulation samples many plausible combinations of inputs and looks at the spread of outcomes rather than a single point estimate. Sensitivity analysis asks which assumption, if changed, would change the conclusion, and that tells us where new information is worth most. Information has value only if it could change a decision; a test can be scientifically interesting and still irrelevant to what we should do.
 

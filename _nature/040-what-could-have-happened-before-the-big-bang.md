@@ -13,7 +13,7 @@ tags:
    - time
 ---
 
-What happened before the Big Bang? The honest answer is that we do not know. But the question is not meaningless in every model. In some pictures there is an earlier physical phase; in others the word *before* fails because time does not extend further back. The previous piece looked at what "beginning" could mean. This one looks at the concrete proposals physicists have made, how they differ, and how, if at all, we could tell them apart. There is no single established pre-Big-Bang story, only a landscape of possibilities, and it is worth seeing it clearly.
+What happened before the Big Bang? The honest answer is that we do not know. But the question is not meaningless in every model. In some pictures there is an earlier physical phase; in others the word *before* fails because time does not extend further back. [The previous piece](/nature/039-was-there-a-beginning/) looked at what "beginning" could mean. This one looks at the concrete proposals physicists have made, how they differ, and how, if at all, we could tell them apart. There is no single established pre-Big-Bang story, only a landscape of possibilities, and it is worth seeing it clearly.
 
 ## The First Step Back Is Fairly Safe
 

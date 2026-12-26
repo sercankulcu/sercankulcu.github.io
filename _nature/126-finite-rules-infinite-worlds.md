@@ -14,7 +14,7 @@ tags:
    - complexity
 ---
 
-Every description we can write is finite. A book has a last page, a program has a last line, and a grammar has a fixed number of rules. Yet finite descriptions can define collections with no upper limit. The previous essay showed how recursion works; this one looks at the infinity it produces. What kind of infinity is it, are there different kinds, and can finite rules reach all of them? The last question has a surprising answer.
+Every description we can write is finite. A book has a last page, a program has a last line, and a grammar has a fixed number of rules. Yet finite descriptions can define collections with no upper limit. [The previous essay](/nature/125-what-is-recursion/) showed how recursion works; this one looks at the infinity it produces. What kind of infinity is it, are there different kinds, and can finite rules reach all of them? The last question has a surprising answer.
 
 ## Generating Instead of Listing
 

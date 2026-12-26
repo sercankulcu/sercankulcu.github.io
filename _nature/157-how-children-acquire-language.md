@@ -44,7 +44,7 @@ Imitation therefore cannot be the whole story. Children produce sentences they h
 
 ## Innate Structure or Learned Patterns?
 
-These facts motivated Noam Chomsky's **poverty of the stimulus** argument: children acquire structural knowledge that the limited and imperfect input does not seem to provide, so some linguistic constraints may be innate. Chomskyan theories call these constraints **Universal Grammar**, a set of principles that limit what human languages can look like. The content proposed for Universal Grammar has changed a great deal over the decades, and the strength of the argument is still debated. The next essay looks at Chomsky's position in more detail.
+These facts motivated Noam Chomsky's **poverty of the stimulus** argument: children acquire structural knowledge that the limited and imperfect input does not seem to provide, so some linguistic constraints may be innate. Chomskyan theories call these constraints **Universal Grammar**, a set of principles that limit what human languages can look like. The content [Chomsky](/nature/158-chomsky-and-the-structure-of-mind/) has proposed for Universal Grammar has changed a great deal over the decades, and the strength of the argument is still debated.
 
 Few researchers deny that humans have biological capacities for language. The disagreement is about what exactly is innate: language-specific grammar, general sequence learning, social cognition or a particular memory architecture. Biological preparedness does not have to mean a fully specified grammar.
 

@@ -40,7 +40,7 @@ Evidence usually changes probability rather than delivering certainty, and Bayes
 
 $$P(H \mid E) \propto P(E \mid H)\,P(H),$$
 
-which says that the probability of a hypothesis $$H$$ after seeing evidence $$E$$ depends on how probable the evidence was if the hypothesis were true, multiplied by how plausible the hypothesis was beforehand. A later essay treats Bayesian reasoning in full. The point here is that evidence shifts belief most when it is expected under one hypothesis and surprising under its rivals.
+which says that the probability of a hypothesis $$H$$ after seeing evidence $$E$$ depends on how probable the evidence was if the hypothesis were true, multiplied by how plausible the hypothesis was beforehand. [A later essay treats Bayesian reasoning](/nature/339-probability-bayesian-reasoning-and-uncertainty/) in full. The point here is that evidence shifts belief most when it is expected under one hypothesis and surprising under its rivals.
 
 A very common mistake is to confuse $$P(E \mid H)$$ with $$P(H \mid E)$$. Suppose a test detects a disease 99 percent of the time when it is present, gives a false positive 5 percent of the time when it is absent, and the disease affects 1 percent of people. Out of 10,000 people tested, about 99 of the 100 sick people test positive, but so do about 495 of the 9,900 healthy ones. So a positive result means only about a 17 percent chance of having the disease, although the test is "99 percent accurate". This reasoning also explains Carl Sagan's well-known line that extraordinary claims require extraordinary evidence. A claim with a very low prior probability needs very strong evidence to become credible, which does not forbid unusual claims but sets the bar they must clear.
 

@@ -14,7 +14,7 @@ tags:
    - information
 ---
 
-Information has no single natural shape inside a computer. We choose one. The same collection of values can be laid out as an array, a linked list, a tree, a graph or a hash table, and these choices are called **data structures**. The previous essay argued in general that representation decides what is easy. This one looks at the most concrete case of that idea and suggests a way to think about it: a data structure is a decision about future work, made in advance. Organising data now makes some later operations cheap and others expensive, so a data structure is less a container than a bet on how the data will be used.
+Information has no single natural shape inside a computer. We choose one. The same collection of values can be laid out as an array, a linked list, a tree, a graph or a hash table, and these choices are called **data structures**. [The previous essay](/nature/239-abstraction-and-representation/) argued in general that representation decides what is easy. This one looks at the most concrete case of that idea and suggests a way to think about it: a data structure is a decision about future work, made in advance. Organising data now makes some later operations cheap and others expensive, so a data structure is less a container than a bet on how the data will be used.
 
 ## Computation Paid in Advance
 

@@ -13,7 +13,7 @@ tags:
    - particle-physics
 ---
 
-Empty space is not empty, and the Higgs field makes that statement unusually concrete. According to the Standard Model of particle physics, the Higgs field has a nonzero value even in the vacuum. Every particle moves through a universe in which this field is already present, and its interaction with the field helps determine its mass. The previous piece argued in general terms that the vacuum has structure. The Higgs field is the clearest example of what that structure can do.
+Empty space is not empty, and the Higgs field makes that statement unusually concrete. According to the Standard Model of particle physics, the Higgs field has a nonzero value even in the vacuum. Every particle moves through a universe in which this field is already present, and its interaction with the field helps determine its mass. [The previous piece](/nature/020-the-quantum-vacuum-and-fields/) argued in general terms that the vacuum has structure. The Higgs field is the clearest example of what that structure can do.
 
 ## Field First, Particle Second
 

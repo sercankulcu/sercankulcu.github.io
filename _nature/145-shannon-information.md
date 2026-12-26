@@ -114,6 +114,6 @@ Error-correcting codes achieve this by adding structured redundancy. That seems 
 
 ## What the Measure Leaves Out
 
-As an earlier piece in this series discussed, Shannon deliberately set meaning aside. A transmission system does not care whether it carries poetry, stock prices or nonsense; it cares only about symbol probabilities and reliable delivery. A random bit string has high Shannon information and may mean nothing, so the measure says nothing about truth, usefulness or importance.
+As [an earlier piece in this series](/nature/138-information-is-not-meaning/) discussed, Shannon deliberately set meaning aside. A transmission system does not care whether it carries poetry, stock prices or nonsense; it cares only about symbol probabilities and reliable delivery. A random bit string has high Shannon information and may mean nothing, so the measure says nothing about truth, usefulness or importance.
 
 That narrowness is the source of the theory's reach. Because it ignores semantics, the same mathematics describes telegraphs, radio, the internet, genetic sequences and quantum communication. Put simply, Shannon information measures how much uncertainty an observation resolves relative to a probability model. That is narrower than the everyday word, but it is precise. Shannon also borrowed the name "entropy" for his measure from thermodynamics, which raises the question of whether the two quantities are related, and how.

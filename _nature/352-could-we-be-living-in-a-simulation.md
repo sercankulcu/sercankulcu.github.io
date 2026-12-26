@@ -14,7 +14,7 @@ tags:
    - skepticism
 ---
 
-The previous essay set out Nick Bostrom's trilemma, its anthropic counting, the proposed lattice test with cosmic rays, and the old sceptical scenarios behind it. I will not repeat that material here. This essay asks the direct question instead: could we actually be living in a simulation, and what would follow if we were? My answer is that the question only becomes interesting when it is turned into specific claims about cost, access and consequences. In its general form the hypothesis can absorb any observation, so it is possible but empty. In its specific forms it starts to make demands, and those demands are where we can actually think about it.
+[The previous essay](/nature/351-the-simulation-argument/) set out Nick Bostrom's trilemma, its anthropic counting, the proposed lattice test with cosmic rays, and the old sceptical scenarios behind it. I will not repeat that material here. This essay asks the direct question instead: could we actually be living in a simulation, and what would follow if we were? My answer is that the question only becomes interesting when it is turned into specific claims about cost, access and consequences. In its general form the hypothesis can absorb any observation, so it is possible but empty. In its specific forms it starts to make demands, and those demands are where we can actually think about it.
 
 ## The general version says too little
 

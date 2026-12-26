@@ -29,7 +29,7 @@ $$
 \Box P \equiv \neg \Diamond \neg P
 $$
 
-Something is possible exactly when it is not necessary that it is false. A common way to read these operators uses **possible worlds**, complete ways things might have been, which need not be thought of as other physical universes. $$\Box P$$ is then true when $$P$$ holds in all relevant worlds, and $$\Diamond P$$ when it holds in at least one; an accessibility relation says which worlds count as relevant from a given world. The next essay, on modal logic, develops this machinery in detail. Here two simple points are enough. Truth does not imply necessity: "it is raining now" may be true without being necessary, because reality is full of contingent facts. In the other direction, most systems accept that what is necessary is true,
+Something is possible exactly when it is not necessary that it is false. A common way to read these operators uses **possible worlds**, complete ways things might have been, which need not be thought of as other physical universes. $$\Box P$$ is then true when $$P$$ holds in all relevant worlds, and $$\Diamond P$$ when it holds in at least one; an accessibility relation says which worlds count as relevant from a given world. This is the machinery of [modal logic](/nature/193-modal-logic/), but two simple points are enough here. Truth does not imply necessity: "it is raining now" may be true without being necessary, because reality is full of contingent facts. In the other direction, most systems accept that what is necessary is true,
 
 $$
 \Box P \rightarrow P

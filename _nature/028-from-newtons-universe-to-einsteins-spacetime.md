@@ -49,7 +49,7 @@ $$\gamma = \frac{1}{\sqrt{1 - v^2/c^2}},$$
 
 which is almost exactly 1 at everyday speeds and grows without limit as the speed $$v$$ approaches the speed of light $$c$$. Length contraction is not a mechanical squeezing. It comes from the fact that measuring a length means marking both ends at the same time, and different observers disagree about what "at the same time" means.
 
-These effects are not illusions. Muons created by cosmic rays high in the atmosphere live for only about 2.2 microseconds when at rest, far too short to reach the ground even at nearly the speed of light, yet many of them do reach it because their clocks run slow in our frame. Atomic clocks flown on airliners and the timing corrections built into GPS satellites confirm the same effects, as the next piece in this series describes.
+These effects are not illusions. Muons created by cosmic rays high in the atmosphere live for only about 2.2 microseconds when at rest, far too short to reach the ground even at nearly the speed of light, yet many of them do reach it because their clocks run slow in our frame. Atomic clocks flown on airliners and the timing corrections built into GPS satellites confirm [the same effects](/nature/029-special-relativity/).
 
 ## Spacetime and what stays the same
 

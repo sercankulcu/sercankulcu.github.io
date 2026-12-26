@@ -41,7 +41,7 @@ Light broke this picture. Maxwell's equations describe electromagnetic waves tra
 
 $$\Delta s^2 = c^2 \Delta t^2 - \Delta x^2 - \Delta y^2 - \Delta z^2$$
 
-Space and time stop being separate universal backgrounds and become one four-dimensional **spacetime**. This does not mean that time is just another direction like left or right. The minus signs in the interval treat time differently from space, and that difference creates the light cones that separate events which can influence each other from events that no signal could connect. General relativity, completed in 1915, went further still: matter and energy shape the geometry of spacetime, and that geometry guides how matter moves. Gravity stops being a force acting across a fixed stage, because the stage itself takes part in the action. The next piece follows this transformation from Newton to Einstein step by step, including the experiments that confirm it.
+Space and time stop being separate universal backgrounds and become one four-dimensional **spacetime**. This does not mean that time is just another direction like left or right. The minus signs in the interval treat time differently from space, and that difference creates the light cones that separate events which can influence each other from events that no signal could connect. General relativity, completed in 1915, went further still: matter and energy shape the geometry of spacetime, and that geometry guides how matter moves. Gravity stops being a force acting across a fixed stage, because the stage itself takes part in the action. The full path [from Newton's universe to Einstein's spacetime](/nature/028-from-newtons-universe-to-einsteins-spacetime/) took more than two centuries.
 
 ## Is Spacetime Real?
 

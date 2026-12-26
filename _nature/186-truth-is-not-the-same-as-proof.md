@@ -42,7 +42,7 @@ The two relations are connected by two properties that point in opposite directi
 
 Classical first-order logic has both properties. In his 1929 doctoral dissertation, Kurt Gödel proved that every semantically valid first-order formula is provable in a suitable proof system. This is **Gödel's completeness theorem**, and it is easily confused with his famous incompleteness theorems of 1931. The names sound contradictory, but they answer different questions. The completeness theorem is about the proof system of first-order logic measured against *all* models. The incompleteness theorems are about particular formal theories, strong enough to express arithmetic, measured against one *intended* model.
 
-That intended model is the standard natural numbers. When mathematicians speak of "arithmetic truth", they usually mean truth there. A theory such as Peano Arithmetic tries to capture those truths with a finite stock of axioms and rules, and the natural question is whether it proves every true statement about the numbers. As a later essay shows, Gödel proved that it does not.
+That intended model is the standard natural numbers. When mathematicians speak of "arithmetic truth", they usually mean truth there. A theory such as Peano Arithmetic tries to capture those truths with a finite stock of axioms and rules, and the natural question is whether it proves every true statement about the numbers. As [a later essay shows](/nature/218-godels-first-incompleteness-theorem/), Gödel proved that it does not.
 
 ## When Proof and Truth Come Apart
 

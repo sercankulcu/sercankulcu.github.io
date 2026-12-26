@@ -55,7 +55,7 @@ $$
 \log N(\epsilon)\approx -D\log \epsilon + C
 $$
 
-so $$D$$ can be read off as the slope of a log-log plot. This is the same box-counting method described in the previous essay, applied to a coast.
+so $$D$$ can be read off as the slope of a log-log plot. This is the same box-counting method described in [the previous essay](/nature/117-fractals-self-similarity-and-scale-invariance/), applied to a coast.
 
 ## Roughness as a Number
 

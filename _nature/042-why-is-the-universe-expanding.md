@@ -19,7 +19,7 @@ tags:
 
 On large scales, the average distance between galaxies grows with time. Cosmologists describe this with the **scale factor** $$a(t)$$: if it doubles, the distance between any two distant, unbound galaxies doubles. This does not mean everything stretches. Atoms, people, the Solar System and the Milky Way are held together by their own forces and do not take part. Expansion is not a stretching of every ruler; it shows up only across the large distances between groups and clusters of galaxies.
 
-Nor does the universe need something to expand into. General relativity describes distances from the inside. A balloon's surface expands into the surrounding room, but in cosmology there is no need for an outer space or an extra dimension; what changes is the internal measure of distance, which physicists call the metric. The same idea explains why expansion has no centre, a topic for the next piece.
+Nor does the universe need something to expand into. General relativity describes distances from the inside. A balloon's surface expands into the surrounding room, but in cosmology there is no need for an outer space or an extra dimension; what changes is the internal measure of distance, which physicists call the metric. The same idea explains why expansion has [no centre](/nature/043-why-is-there-no-center-of-the-universe/).
 
 ## Why a Static Universe Is Not an Option
 

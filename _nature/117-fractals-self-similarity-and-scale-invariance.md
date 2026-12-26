@@ -66,7 +66,7 @@ $$
 N(\epsilon)\sim \epsilon^{-D}
 $$
 
-then $$D$$, read off as the slope of $$\log N(\epsilon)$$ against $$\log(1/\epsilon)$$, estimates the fractal dimension. For a smooth curve, halving the box size roughly doubles the count, giving $$D = 1$$. For a rougher curve the count grows faster. The method works on photographs, maps and measurements, which is why it is widely used. Applied to coastlines, it leads to the famous paradox that the next essay examines: the measured length of a coast depends on the size of the ruler.
+then $$D$$, read off as the slope of $$\log N(\epsilon)$$ against $$\log(1/\epsilon)$$, estimates the fractal dimension. For a smooth curve, halving the box size roughly doubles the count, giving $$D = 1$$. For a rougher curve the count grows faster. The method works on photographs, maps and measurements, which is why it is widely used. Applied to coastlines, it leads to [a famous paradox](/nature/118-fractal-dimension-and-the-coastline-paradox/): the measured length of a coast depends on the size of the ruler.
 
 ## Where Fractals Come From
 

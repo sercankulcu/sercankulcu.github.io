@@ -33,7 +33,7 @@ The key quantity is the **correlation length** $$\xi$$, roughly the distance ove
 
 $$\xi \propto \lvert T - T_c \rvert^{-\nu},$$
 
-and in an ideal infinite system it diverges at $$T_c$$ itself. Microscopic fluctuations become macroscopic. At this point the system has no characteristic size: clusters of all sizes appear, and a picture of the material looks statistically the same at different magnifications. This **scale invariance** links criticality to fractals, which a later essay explores.
+and in an ideal infinite system it diverges at $$T_c$$ itself. Microscopic fluctuations become macroscopic. At this point the system has no characteristic size: clusters of all sizes appear, and a picture of the material looks statistically the same at different magnifications. This **scale invariance** links criticality to fractals, [which a later essay explores](/nature/117-fractals-self-similarity-and-scale-invariance/).
 
 ## Universality and Critical Exponents
 

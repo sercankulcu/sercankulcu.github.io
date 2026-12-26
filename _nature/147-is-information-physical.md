@@ -15,7 +15,7 @@ tags:
 
 Rolf Landauer, a physicist at IBM, spent much of his career repeating one short sentence: **information is physical.** He used it as the title of a 1991 article in *Physics Today*, and it has since become a slogan. Like most slogans, it is easy to misread. It does not mean that information is a new substance floating alongside matter and energy. It means that whenever information is stored, sent or processed in the real world, some physical system has to be in a particular state, and some physical process has to change that state. An abstract bit needs a body.
 
-The previous essay followed one side of this idea, the thermodynamic one: entropy, Maxwell's demon and Landauer's erasure cost. This essay asks the more basic question of what kind of thing information is, if it is physical but not a substance.
+[The previous essay](/nature/146-information-and-entropy/) followed one side of this idea, the thermodynamic one: entropy, Maxwell's demon and Landauer's erasure cost. This essay asks the more basic question of what kind of thing information is, if it is physical but not a substance.
 
 ## A Bit Needs a Carrier, but Not a Particular One
 
@@ -57,4 +57,4 @@ The same holds for computation and for life. Algorithms can be studied on paper 
 
 None of this explains meaning. A bit pattern can be fully physical and still leave open what it means. Physics can describe the carrier and how it changes; meaning requires further relations to users, purposes and contexts, as earlier essays in this series argued. There is also a risk in the slogan itself. Calling information physical can tempt us to picture it as a kind of fluid that flows and accumulates. It is better understood through states, distinctions, correlations and representations.
 
-So the defensible claim is narrower than the slogan suggests, but still remarkable. Information in the physical world always needs a physical body, and the laws of physics limit how it can be stored, copied, erased and moved. We do not need to go further and say that matter is "nothing but information." Living systems, however, do something that thermometers and hard drives do not: they copy, regulate and use information to keep themselves alive, which is the subject of the next essay.
+So the defensible claim is narrower than the slogan suggests, but still remarkable. Information in the physical world always needs a physical body, and the laws of physics limit how it can be stored, copied, erased and moved. We do not need to go further and say that matter is "nothing but information." Living systems, however, do something that thermometers and hard drives do not: they copy, regulate and use information to keep themselves alive.

@@ -13,7 +13,7 @@ tags:
    - computation
 ---
 
-Programs normally produce something other than themselves. A calculator produces numbers, a text editor produces documents, and a compiler produces machine code. A small, peculiar class of programs produces exactly one thing: its own source code. These are called **quines**. The name was coined by Douglas Hofstadter in *Gödel, Escher, Bach* in honour of the philosopher W. V. O. Quine, who studied a form of indirect self-reference in language. A quine is self-reference made executable, and it is one of the cleanest examples of the strange loops described in the previous essay.
+Programs normally produce something other than themselves. A calculator produces numbers, a text editor produces documents, and a compiler produces machine code. A small, peculiar class of programs produces exactly one thing: its own source code. These are called **quines**. The name was coined by Douglas Hofstadter in *Gödel, Escher, Bach* in honour of the philosopher W. V. O. Quine, who studied a form of indirect self-reference in language. A quine is self-reference made executable, and it is one of the cleanest examples of the strange loops described in [the previous essay](/nature/169-strange-loops/).
 
 ## The apparent regress
 
@@ -50,7 +50,7 @@ The existence of quines is not a lucky accident of particular languages. It foll
 
 A quine prints text. It does not start a new running copy of itself, and this difference matters. Self-printing produces a representation of the program; self-reproduction produces another working system that can repeat the process. Computer viruses and worms are self-reproducing in this stronger sense. A virus copies its code into other files; a worm spreads copies across a network. Their success depends on network access, security holes and the operating system they land on. The code alone is not enough.
 
-That points to a general lesson. A quine assumes an interpreter. A virus assumes a host. A living replicator assumes chemistry and a supply of raw materials. No self-reproducing pattern is independent of its environment. This is why the common comparison between DNA and a quine is useful but incomplete. DNA does not print a copy of itself; a cell contains molecular machinery that copies it, reads it and builds new machinery from it. John von Neumann's analysis of self-reproduction, the subject of the next essay, explains why such a system needs both a description and a constructor that can use it.
+That points to a general lesson. A quine assumes an interpreter. A virus assumes a host. A living replicator assumes chemistry and a supply of raw materials. No self-reproducing pattern is independent of its environment. This is why the common comparison between DNA and a quine is useful but incomplete. DNA does not print a copy of itself; a cell contains molecular machinery that copies it, reads it and builds new machinery from it. John von Neumann's analysis of [self-reproduction](/nature/171-self-reproducing-machines/) explains why such a system needs both a description and a constructor that can use it.
 
 ## Variations on the theme
 

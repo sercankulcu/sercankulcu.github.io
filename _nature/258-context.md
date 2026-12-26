@@ -38,7 +38,7 @@ Concepts can be relational in a similar way. A "tall child" may be shorter than 
 
 ## Context in choice and social life
 
-The essay on reasoning showed that the same logical problem becomes easier when it is set in a familiar social context, and that the same outcome feels different when described as a gain or a loss. Both effects belong here too: content and wording act as context that activates particular knowledge and particular values.
+[The essay on reasoning](/nature/257-reasoning/) showed that the same logical problem becomes easier when it is set in a familiar social context, and that the same outcome feels different when described as a gain or a loss. Both effects belong here too: content and wording act as context that activates particular knowledge and particular values.
 
 Preferences themselves shift with the set of options. In the **decoy effect**, first studied by Joel Huber, John Payne and Christopher Puto in 1982, adding an option that nobody wants can change which of two other options people choose. Dan Ariely described a striking example from a magazine advertisement offering a web-only subscription for 59 dollars, a print-only subscription for 125 dollars, and print plus web for 125 dollars. Almost nobody chooses print-only, but its presence makes the combined offer look like a bargain. When Ariely removed the decoy in a class experiment, far more students chose the cheaper web-only option. Simple economic models assume that the preference between A and B should not depend on whether C is on the menu; human valuation does not work that way.
 
@@ -48,7 +48,7 @@ The mind switches between such contexts constantly, and switching has a price. C
 
 ## Context in brains and machines
 
-Neural responses also depend on context. A neuron's firing can vary with the stimulus, the current task, the expected reward and the activity around it, so there is rarely one fixed meaning for one firing pattern. The mixed selectivity discussed in an earlier essay, in which single neurons respond to combinations of stimulus, rule and context, is one way the brain builds this dependence into its code. Attention adds another layer: it can amplify one signal and suppress another while the physical input stays the same, changing the gain of processing.
+Neural responses also depend on context. A neuron's firing can vary with the stimulus, the current task, the expected reward and the activity around it, so there is rarely one fixed meaning for one firing pattern. The mixed selectivity [discussed in an earlier essay](/nature/252-neural-activity-and-mental-representation/), in which single neurons respond to combinations of stimulus, rule and context, is one way the brain builds this dependence into its code. Attention adds another layer: it can amplify one signal and suppress another while the physical input stays the same, changing the gain of processing.
 
 In predictive processing accounts, context enters perception as prior expectation. Ambiguous input is interpreted in light of what the system expects. In Bayesian terms, context changes the priors of competing hypotheses, so the probability of a hypothesis given the data,
 

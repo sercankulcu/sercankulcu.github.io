@@ -36,7 +36,7 @@ $$
 T\vdash G\leftrightarrow \neg Prov(\ulcorner G\urcorner)
 $$
 
-Informally, $$G$$ says: **$$G$$ is not provable in $$T$$**. As an earlier piece described, this is self-reference by encoding, not by any mysterious power of words.
+Informally, $$G$$ says: **$$G$$ is not provable in $$T$$**. As [an earlier piece described](/nature/210-godel-numbering/), this is self-reference by encoding, not by any mysterious power of words.
 
 Suppose that
 
@@ -118,4 +118,4 @@ Does Gödel show that mathematics is inexhaustible? In one clear sense, yes: any
 
 The same caution applies to the familiar argument that humans can see that $$G$$ is true, and so humans are not machines. The reasoning is too quick. To infer that $$G$$ is true, we must assume that $$T$$ is consistent, and humans have no infallible way of establishing that for complicated theories. Nor is a machine confined to one theory forever. It can be programmed to add axioms, move to stronger systems and reason about other systems from outside. Gödel limits each fixed effective system; he does not freeze all computation into one theory.
 
-The theorem is also constructive in spirit. Gödel did not merely show that some truth must be missing. Given a suitable theory $$T$$, his method produces a specific sentence tied to $$T$$'s own provability. The architecture is always the same: formalize arithmetic, encode syntax as numbers, represent proof inside the theory, diagonalize to obtain self-reference, and read off the limit. A system can be precise, consistent, mechanically checkable and mathematically powerful, and still fail to decide every arithmetic statement it can express. The limit comes from the system's strength, its ability to describe itself, not from any weakness. The slogan most often attached to this result, "true but unprovable", raises questions of its own: true in which model, unprovable in which theory, and how do we know? Those questions are the subject of the next piece.
+The theorem is also constructive in spirit. Gödel did not merely show that some truth must be missing. Given a suitable theory $$T$$, his method produces a specific sentence tied to $$T$$'s own provability. The architecture is always the same: formalize arithmetic, encode syntax as numbers, represent proof inside the theory, diagonalize to obtain self-reference, and read off the limit. A system can be precise, consistent, mechanically checkable and mathematically powerful, and still fail to decide every arithmetic statement it can express. The limit comes from the system's strength, its ability to describe itself, not from any weakness. The slogan most often attached to this result, "true but unprovable", raises questions of its own: true in which model, unprovable in which theory, and how do we know? Without answers to them the slogan says less than it seems to, while the theorem says exactly what it means.

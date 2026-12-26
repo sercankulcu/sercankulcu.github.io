@@ -16,7 +16,7 @@ tags:
 
 A map can be useful without being the place itself. That sounds too obvious to say, yet a great deal of human confusion comes from forgetting it. We mistake words for things, models for reality, measurements for properties, diagrams for processes, categories for natural boundaries and equations for the universe. The phrase **the map is not the territory** comes from the Polish-American scholar Alfred Korzybski, who used it in a 1931 lecture and in his 1933 book *Science and Sanity*. Its lesson is not that maps are useless. It is that a map's usefulness depends on what it keeps and what it leaves out.
 
-The previous essay made the general point that scientific models simplify. This one follows the metaphor further, into words, numbers, coordinates and data, and asks where the map–territory gap causes real mistakes.
+[The previous essay](/nature/057-hypotheses-theories-and-models/) made the general point that scientific models simplify. This one follows the metaphor further, into words, numbers, coordinates and data, and asks where the map–territory gap causes real mistakes.
 
 ## Every Map Selects
 

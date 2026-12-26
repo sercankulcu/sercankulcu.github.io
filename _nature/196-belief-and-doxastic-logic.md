@@ -14,7 +14,7 @@ tags:
    - reasoning
 ---
 
-Knowledge is factive; belief is not. A person can believe something false, and that single difference is enough to require a separate logic. **Doxastic logic**, from the Greek *doxa*, "opinion", studies reasoning about belief. Much of its machinery is borrowed from the epistemic logic of the previous piece, so this piece concentrates on what is new: false belief, the strange sentences that belief allows, and above all the problem of changing one's mind.
+Knowledge is factive; belief is not. A person can believe something false, and that single difference is enough to require a separate logic. **Doxastic logic**, from the Greek *doxa*, "opinion", studies reasoning about belief. Much of its machinery is borrowed from the epistemic logic of [the previous piece](/nature/195-knowledge-and-epistemic-logic/), so this piece concentrates on what is new: false belief, the strange sentences that belief allows, and above all the problem of changing one's mind.
 
 ## The Belief Operator
 
@@ -48,7 +48,7 @@ Belief also produces puzzles that knowledge does not. G. E. Moore pointed out in
 
 Ordinary language uses "believe" across many degrees of confidence, but doxastic logic is binary: the agent either believes P or does not. Two well-known paradoxes show how coarse this is. In the **lottery paradox**, described by Henry Kyburg in 1961, it seems rational to believe of each ticket in a fair lottery of a thousand tickets that it will lose. Yet one ticket will win, so the set of all these beliefs contradicts something you also believe. In the **preface paradox**, described by David Makinson in 1965, an author believes each claim in her book but also, reasonably, believes that the book contains at least one error.
 
-Probability offers a richer picture. Instead of the flat $$B_a P$$ we can write $$P_a(P)=0.8$$, meaning that the agent gives $$P$$ a **credence**, or degree of belief, of 80%. Credences can express near certainty, moderate confidence and real doubt. The lottery is no longer paradoxical: each ticket gets a credence of 0.999 of losing, and nothing forces those high credences to add up to a flat belief. A Bayesian agent updates credences with Bayes' theorem when evidence arrives, which is one formal ideal of rational belief change. The piece on probabilistic reasoning develops that approach. Its cost is that real agents rarely have the numbers or the computing power it assumes.
+Probability offers a richer picture. Instead of the flat $$B_a P$$ we can write $$P_a(P)=0.8$$, meaning that the agent gives $$P$$ a **credence**, or degree of belief, of 80%. Credences can express near certainty, moderate confidence and real doubt. The lottery is no longer paradoxical: each ticket gets a credence of 0.999 of losing, and nothing forces those high credences to add up to a flat belief. A Bayesian agent updates credences with Bayes' theorem when evidence arrives, which is one formal ideal of rational belief change. [The piece on probabilistic reasoning](/nature/198-probability-and-probabilistic-reasoning/) develops that approach. Its cost is that real agents rarely have the numbers or the computing power it assumes.
 
 ## Changing One's Mind
 

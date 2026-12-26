@@ -15,7 +15,7 @@ tags:
 
 If consciousness cannot be derived from completely nonconscious matter, perhaps the starting assumption is wrong, and matter is never wholly without experience. That is the central intuition behind **panpsychism**: consciousness, or something like it, is a fundamental and widespread feature of reality. It does not mean that every object thinks. It means that the ingredients of experience may be present at the most basic level.
 
-The earlier essay on whether consciousness is fundamental already introduced the main family of views: micropsychism, the weaker panprotopsychism, Russellian monism, cosmopsychism, and the combination problem that troubles them all. This essay takes a closer look at panpsychism itself: where the idea came from, why it has returned, and above all whether its central problem can be solved.
+[The earlier essay on whether consciousness is fundamental](/nature/309-is-consciousness-fundamental/) already introduced the main family of views: micropsychism, the weaker panprotopsychism, Russellian monism, cosmopsychism, and the combination problem that troubles them all. This essay takes a closer look at panpsychism itself: where the idea came from, why it has returned, and above all whether its central problem can be solved.
 
 ## An Old Idea Made Respectable Again
 

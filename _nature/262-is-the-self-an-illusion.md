@@ -13,7 +13,7 @@ tags:
    - identity
 ---
 
-The self feels obvious. There seems to be one subject, one point of view, one continuing "I" behind everything you see and do. So it can be startling to hear philosophers and neuroscientists say that **the self is an illusion**. The phrase is meant to provoke, and it is easy to misunderstand. The previous essay described the layers of selfhood, from the body to the life story. This one asks a narrower question: in what sense, if any, are those layers misleading us?
+The self feels obvious. There seems to be one subject, one point of view, one continuing "I" behind everything you see and do. So it can be startling to hear philosophers and neuroscientists say that **the self is an illusion**. The phrase is meant to provoke, and it is easy to misunderstand. [The previous essay](/nature/261-what-is-the-self/) described the layers of selfhood, from the body to the life story. This one asks a narrower question: in what sense, if any, are those layers misleading us?
 
 ## What "Illusion" Would Mean
 
