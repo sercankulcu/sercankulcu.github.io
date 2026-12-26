@@ -1,7 +1,7 @@
 ---
 title: "Episode: Kötüyü Kötü Oynamıyorum"
 title_en: "Episode: I Don't Play the Villain as a Villain"
-description: "Onur Bayrakçeken's Episode interview with Nejat İşler on his acting method, Ercüment Çözer, Saygı, Barda, Kaybedenler Kulübü and digital platforms."
+description: "During the pandemic Nejat İşler told Onur Bayrakçeken of Episode about plays in a rock bar, series as a craft, Ercüment Çözer and the darkness of Barda."
 date: 2023-01-27
 publication: "Episode"
 interviewer: "Onur Bayrakçeken"
@@ -26,163 +26,22 @@ tags:
   - Gezi
   - rock
 ---
-**Episode — Issue 27 / web archive 27 January 2023**  
-**Interview by Onur Bayrakçeken**
+At twenty, Nejat İşler had everything he needed. He had a stall on what he called the craziest street in Istanbul, where he sold books, cassettes and CDs. He was studying acting at Mimar Sinan University, playing at the State Theatre and appearing in one of the few television series of the time. He also had long hair, cowboy boots and something hanging from every wrist and round his neck. In matters of dress, he told Onur Bayrakçeken, he was on the side of glam rock.
 
-This Episode interview is one of the best documents for understanding Nejat İşler as an actor. Not the celebrity. Not the public rebel. Not the Gümüşlük figure. The actor. The conversation moves through *Saygı*, Ercüment Çözer, *9,75*, *Barda*, *Kaybedenler Kulübü*, television, digital platforms and the cultural atmosphere of the 1990s. At the center is a remarkably simple statement about his method:
+They talked during the pandemic, when he was passing the time with films. Bayrakçeken wanted to hear about the subcultures of those years and asked whether they had shaped him. İşler was not sure. He had felt different from the people around him since childhood. What surprised him was how the picture had turned round. In the nineties he and his friends had thought of themselves as normal, and now they were called marginal, while the lives shown on daytime television passed for normal. He did feel that he owed those years something. *Kaybedenler Kulübü*, a film about a radio programme of the period, had been a small payment. If he could choose one more person from that world to play, it would be a man known as Parkinson Şeref, a leading figure of the Istanbul metal scene, whom he called his master.
 
-**“Kötüyü kötü oynamıyorum.”**
+After university he could have sat the State Theatre's examinations, but he wanted to stay independent. With two friends he founded a company called Heroes and Clowns. At first they played in ordinary theatres. Then he wanted something more anarchic, and they moved into bars, most often the middle floor of Kemancı, a rock bar, with plays they had written themselves. About ten people came. The company and the bar shared the ticket money equally, the drinks were free, and he slept at friends' houses. Now and then a few episodes of some series paid six months' rent.
 
-He does not play a bad person by merely performing “badness.” That sentence helps explain a large part of his career.
+It went on like that until about 2000. By then he had done his military service, and his friends were growing older and making homes of their own, in which he could not sleep for ever. In 2002 he was offered the lead in a series, *Aşk ve Gurur*. The producers had also brought out an album by the metal band Pentagram, and he took this as a recommendation. The series ended after eighteen episodes, but that summer fifteen or twenty scripts arrived. He had meant to use the money to study abroad. His wishes and the facts had always crossed each other, he said. Many of the wishes had come true, and he had accepted some of the facts.
 
-### Why Ercüment Çözer Works
+He had no illusions about series. They were a craft, everyday work. Clothes can be bought off the rail, or you can go to a tailor, and then what you want meets what he can do, and that is art. Weekly television left no time for the tailor. A television columnist had once complained that İşler was always moaning about series when even Al Pacino acted in one, which was *Angels in America*. If something like that came along, İşler said, they would all jump at it. Digital platforms had at least improved matters. There was time to prepare, and eight episodes could be shot like one film. The results also lasted, so he tried to choose work that would not embarrass him years later.
 
-Ercüment Çözer appears in relatively few episodes of *Behzat Ç.*, yet became one of the most memorable characters in the series. When asked why, İşler does not take easy credit. He calls the popularity of the character a **sociological phenomenon**. That answer is revealing. He does not say: because I performed him brilliantly. Because audiences love charisma. Because Ercüment is cool.
+*Saygı* was work of that kind. Its hero, Ercüment Çözer, had appeared in no more than fifteen episodes of the police series *Behzat Ç.* and had made as strong an impression as the detective. İşler thought that this was a question for sociologists. He could only speak about his own share, which was to look for the human and amusing side of strange people: “I don't play the bad man as a bad man.” Ercüment, for example, is bored. He is so powerful that he can send weapons to Libya in two minutes, so he has invented a game for himself and become obsessed with disrespect. İşler's father had another explanation for such popularity. The villains in these series never die, he had once said, so people think that the bad will live for ever.
 
-Instead, he admits that the full explanation belongs partly to the audience and the society watching the character. This creates useful distance between actor and role.
+The conversation grew darker when it reached *Barda*. Bayrakçeken had been at middle school when it came out, and the class had talked about nothing else for days. The real crime behind the film, İşler told him, had been far worse. Serdar Akar, the director, wanted to ask where such evil comes from. The leader of the attackers, whom İşler played, defends himself with talk about class: they were not let into the bar, they were looked down on, and now they will have their revenge. İşler knew that this made something of a hero of him. They had meant to show how absurd it was, because the man could have gone and enjoyed himself somewhere else. He doubted that the story could be told now, perhaps because nobody had gone on telling such stories.
 
-### Humanizing the Bad Character
+His next film was *9,75*, from a novel by Mehmet Eroğlu, about a dying man who knows that something terrible happened to him and cannot remember what. It goes back to the nineties and to the Gezi protests of 2013, when İşler, too, had stopped and taken a look at himself. He was glad to have shown the dark side of the decade after the enjoyable one.
 
-İşler does, however, identify one thing he contributes. When he plays strange, marginal or morally dark characters, he tries to reveal their human and entertaining sides. Then comes the key sentence:
+Last of all, Bayrakçeken offered him any character in the history of cinema. There were too many, he said. All he could say was that the actors he liked had private lives very much like his own, and he found that strange.
 
-**“Kötüyü kötü oynamıyorum.”**
-
-This is an important acting principle.
-
-A weak performance of evil begins with an external label: this man is bad. So the actor: looks threatening, speaks threateningly, moves threateningly. İşler's method appears to begin elsewhere. The character does not wake up every morning thinking: **I am a villain.** He has desires. Pleasures. Logic. Humor. Weaknesses. A personal explanation for what he does. The actor must find those things.
-
-### From Barda to Ercüment
-
-This philosophy connects directly with *Barda*. In 2007, İşler had already approached extreme violence through the possibility that an apparently ordinary human being could become capable of terrible actions. The question was not how to imitate a monster. It was how a human being reaches the point where monstrous behavior becomes possible. Years later, Ercüment develops the same problem in a different form. Ercüment is intelligent. Funny. Cultured. Charismatic. And profoundly dangerous.
-
-If İşler played only the danger, the character would become flat. The human qualities make him more disturbing.
-
-### The Audience Loves the Bad Character
-
-There is a paradox here. Making a bad character more human can also make the character more attractive. That is exactly what appears to have happened with Ercüment. Audiences enjoy him. Quote him. Remember him. Want him to return. İşler recognizes the problem. His father's comment, recalled in the interview, is useful: if bad people never disappear from television stories, perhaps audiences begin feeling that evil always survives.
-
-This adds an ethical complication to the actor's success. The more convincing the villain, the greater the danger that the audience begins admiring what was meant to disturb it.
-
-### Saygı Expands Ercüment
-
-*Saygı* gives Ercüment something he never had in *Behzat Ç.*: his own narrative world. That is significant. In *Behzat Ç.*, he appears from the outside. A disruptive force. In *Saygı*, viewers spend more time inside the moral logic around him. The question of respect becomes broader. Not simply: why does this man demand personal respect? But: what happens in a society where people increasingly feel humiliated, ignored or powerless?
-
-This helps explain why İşler describes Ercüment's popularity sociologically. The character may be fictional. The anger surrounding him is not.
-
-### Digital Platforms Solve an Old Problem
-
-The interview also gives us a very useful continuation of İşler's criticism of television production. For years, he had complained about traditional Turkish television schedules. Extremely long episodes. Little preparation time. Continuous production. Exhausting sets. Digital platforms change that. İşler says that on digital projects there is finally time to prepare. The season has a defined beginning and end. Eight episodes can be approached more like making a film.
-
-This is extremely important in the chronology.
-
-### 2010 Was Not Anti-Television
-
-The Episode interview proves something we have been arguing throughout the archive. In 2010, İşler did not hate television as a medium. He hated a production model. If television can offer:
-
-- preparation,
-- finite episode counts,
-- reasonable schedules,
-- cinematic production conditions,
-
-then he is willing to return. This means his earlier withdrawal was not aesthetic snobbery. It was largely about labor conditions and time.
-
-### The Medium Changes, the Principle Does Not
-
-The progression is now clear: **2010:** traditional television consumes too much life. **2015:** series are over, cinema continues. **2021-era digital production:** series can become possible again if the conditions resemble cinema. The principle remains consistent:
-
-**control over time and quality of work matter more than the category of medium.**
-
-### A Young Nejat Inside Subculture
-
-The interview also explores İşler's youth inside the rock, punk and alternative cultural atmosphere of the 1990s. This material is especially valuable because *Kaybedenler Kulübü* is often treated as if it introduced him to that world. It did not. He had already lived close to:
-
-- rock music,
-- underground scenes,
-- alternative cultural spaces,
-- different forms of urban youth identity.
-
-The film therefore connected with a cultural environment he recognized personally.
-
-### Kaybedenler Kulübü Shows One 1990s
-
-İşler makes a particularly interesting comparison between *Kaybedenler Kulübü* and *9,75*. *Kaybedenler Kulübü*, he says, allowed him to look at the more enjoyable side of the 1990s. With *9,75*, he could look at the darker side. This is an excellent archival distinction. The 1990s were not one thing. There was: music, radio, bars, alternative culture, urban freedom. But also: political violence, fear, state violence, trauma, social fracture.
-
-Two films allow İşler to occupy both memories.
-
-### The 1990s as Personal and Political Memory
-
-This is important because nostalgia often simplifies decades. The 1990s can become: cool music, old Istanbul, radio culture, youth. *9,75* interrupts that nostalgia. The period also contains darkness. This makes the film particularly compatible with İşler's broader tendency to resist simple public narratives. Even a decade has more than one identity.
-
-### 9,75 and Trauma
-
-In *9,75*, İşler plays a man living with physical illness and an unresolved psychological trauma. He describes the character as knowing that something is wrong without being able fully to remember what happened. The character must search backward before death. That narrative has an obvious resonance with İşler's later interest in memory. The difference is that here memory becomes traumatic.
-
-What happens when the past is not something one simply chooses to remember beautifully? What if the past refuses to disappear?
-
-### Gezi as Self-Examination
-
-İşler also connects the film's later period with Gezi. He says that during Gezi, seeing younger people articulate what they were doing caused him to look back at himself and re-evaluate his own position. This is one of the interview's more politically revealing moments. He does not primarily describe Gezi through party politics. He describes it as a trigger for self-examination. Younger people become a mirror.
-
-That is consistent with another long-term pattern in İşler's interviews: public events often become personal questions.
-
-### Acting as Cultural Memory
-
-Seen together, *Kaybedenler Kulübü* and *9,75* turn acting into a form of historical memory. One film remembers: the pleasurable alternative culture of the 1990s. The other remembers: its darker political atmosphere and consequences. The actor participates in both memories. That makes his filmography culturally interesting beyond individual performances.
-
-### From Outsider to Interpreter
-
-The early Nejat İşler persona was often described as an outsider. But by this stage, a better word may be: **interpreter.** He interprets: dark characters, subcultures, masculine identities, urban memory, political trauma. That is a more useful description than rebel.
-
-### Career as Accident Rather Than Master Plan
-
-The Episode interview also returns to how his career formed. İşler does not describe a carefully planned climb. Television opened doors. Certain roles produced other roles. Cinema became increasingly important. The path appears contingent. This fits his longstanding distance from conventional ambition. The career happened through opportunities and choices rather than a tightly managed celebrity strategy.
-
-### Why Cinema Mattered
-
-İşler has repeatedly treated television partly as a route toward cinema. That distinction is important in understanding his professional values. Cinema offers: defined projects, different characters, greater concentration, finite production periods. All of those qualities fit his desire to avoid permanent industrial occupation.
-
-### The Strange Success of Marginal Characters
-
-There is another paradox. İşler says unusual, marginal or dark characters often become popular when he plays them. This means the actor famous for resisting conventional celebrity becomes famous precisely through characters that also appear to resist convention. The outsider becomes mainstream. The marginal character becomes popular culture. Again, Nejat İşler's career repeatedly turns rebellion into visibility.
-
-### Public Image Returns Through the Roles
-
-This loops back to one of the archive's oldest problems. The more convincingly İşler performs unconventional characters, the more the public uses those characters to define İşler himself. *Kaan.* Ercüment. The violent man in *Barda*. Each role strengthens the mythology of Nejat İşler as: dark, rebellious, marginal, dangerous, independent. Yet the actor's own method is based precisely on refusing simple categories.
-
-He does not even allow the villain to remain only a villain.
-
-### Complexity as Method
-
-Perhaps that is the deepest principle revealed by this interview. İşler looks for contradiction. The bad person has humor. The marginal person has ordinary needs. The 1990s contain pleasure and darkness. Television can be oppressive in one production model and creatively satisfying in another. Nothing stays inside one category. That may explain both his acting and his broader public resistance to labels.
-
-### A Useful Comparison with 2007
-
-In *Barda*, the question was:
-
-**How can an ordinary person become violent?**
-
-In the Episode interview, the answer has matured into a performance principle:
-
-**Do not play evil as a symbol. Play the human being who contains it.**
-
-This is one of the clearest longitudinal developments in the entire archive.
-
-### A Useful Comparison with 2022
-
-The following year, in Gazete Oksijen, İşler will again talk about audience attraction to dark characters. The headline will summarize it provocatively:
-
-**“Seyirci kötüyü seviyor, ben bunun canlı kanıtıyım.”**
-
-That interview should be read directly after this one.
-
-Episode explains the acting technique. Oksijen asks what happens when the audience begins loving the result.
-
-## Why This Interview Matters
-
-The Episode interview is one of the strongest records of Nejat İşler's professional philosophy. Its most important statement is:
-
-**“Kötüyü kötü oynamıyorum.”**
-
-That sentence connects *Barda*, Ercüment Çözer and many of the morally ambiguous characters that made İşler culturally distinctive. It also reveals a wider pattern. İşler distrusts simple categories not only in public life but inside acting itself. Villain. Hero. Television. Cinema. The 1990s. Outsider. None is allowed to remain one-dimensional. The interview also resolves an important question in his career chronology. His rejection of television was never absolute.
-
-When digital production offered finite seasons, preparation time and more humane working conditions, he returned. The medium was not the enemy. Loss of control was.
+*Source: Onur Bayrakçeken's interview with Nejat İşler, [Episode](https://episodedergi.com/roportaj-sevilen-oyuncu-nejat-isler/), issue 27; published online 27 January 2023.*
