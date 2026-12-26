@@ -36,7 +36,7 @@ Multiplying $$x$$ by a factor $$k$$ multiplies $$y$$ by $$k^\alpha$$, whatever t
 
 In 1904 the Swedish mathematician Helge von Koch described a curve built by a simple rule. Take a line segment, divide it into thirds, and replace the middle third with two sides of an equilateral triangle pointing outward. Now apply the same step to each of the four new segments, and repeat forever. Each step multiplies the total length by $$4/3$$, so after $$n$$ steps the length is $$(4/3)^n$$ times the original, which grows without limit. Yet the curve stays inside a bounded region. If three Koch curves are joined around a triangle to form the Koch snowflake, the enclosed area stays finite, exactly $$8/5$$ of the starting triangle, while the boundary is infinitely long.
 
-The curve is more complicated than a line but does not fill a plane, and its dimension expresses this precisely. For an exactly self-similar shape made of $$N$$ copies of itself, each scaled down by a factor $$s$$, the dimension $$D$$ satisfies
+The curve is more complicated than a line but does not fill a plane, and its dimension expresses this precisely. For an exactly self-similar shape made of $$N$$ non-overlapping copies of itself, each scaled down by a factor $$s$$, the dimension $$D$$ satisfies
 
 $$
 N=s^D

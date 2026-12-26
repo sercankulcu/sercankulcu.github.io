@@ -46,7 +46,7 @@ then the orbit is certain to escape to infinity. A program therefore never needs
 
 The overall shape is familiar from posters: a large heart-shaped body, called the main cardioid, with a round bulb attached on its left and smaller bulbs sprouting all around. Zooming into the edge reveals filaments, spirals, branching structures and, again and again, tiny copies of the whole set. These mini-Mandelbrots are not exact copies, as the small pieces of the Koch curve are. Each one sits inside its own new decorations, so the set repeats its themes without ever becoming the same everywhere.
 
-The boundary has structure at every scale. However far we zoom, it never smooths out into a simple line. In 1998 Mitsuhiro Shishikura proved that the boundary has Hausdorff dimension 2, the largest possible value for a curve in the plane. At the same time the set itself is bounded and has a finite area, estimated at about 1.506. A finite object can have an edge of unlimited intricacy.
+The boundary has structure at every scale. However far we zoom, it never smooths out into a simple line. In 1998 Mitsuhiro Shishikura published a proof that the boundary has Hausdorff dimension 2, the largest possible value for a curve in the plane. At the same time the set itself is bounded and has a finite area, estimated at about 1.506. A finite object can have an edge of unlimited intricacy.
 
 Another key property is that the set is connected: it forms one single piece. Early computer plots made this look doubtful, because many parts seemed to float as separate islands. In 1982 Adrien Douady and John Hubbard proved that every one of these islands is joined to the main body by filaments too thin for the plots to show.
 
@@ -64,7 +64,7 @@ from many different starting values $$z_0$$. Some starting points stay bounded a
 
 The difference between the two objects is subtle but important. The Mandelbrot set lives in **parameter space**: each point is a value of $$c$$, always started from zero. A Julia set lives in **dynamical space**: $$c$$ is fixed and each point is a starting value $$z_0$$. There is one Mandelbrot set but infinitely many Julia sets, one for every $$c$$.
 
-The two are linked by a famous result. When $$c$$ lies inside the Mandelbrot set, its Julia set is connected. When $$c$$ lies outside, the Julia set breaks into a scattered dust of points. So the Mandelbrot set works as an index for the whole family: it tells you, for each parameter, whether the corresponding Julia set is one piece or none.
+The two are linked by a famous result. When $$c$$ lies inside the Mandelbrot set, its Julia set is connected. When $$c$$ lies outside, the Julia set breaks into a scattered dust of points. So the Mandelbrot set works as an index for the whole family: it tells you, for each parameter, whether the corresponding Julia set is one piece or dust.
 
 ## Drawing It With a Computer
 

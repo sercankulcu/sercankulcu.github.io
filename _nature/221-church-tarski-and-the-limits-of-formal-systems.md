@@ -52,7 +52,7 @@ This is a useful way to see all three results as one triangle. Church: no genera
 
 ## Power, Control, and Misreadings
 
-None of this means formal logic is weak. Only a powerful system can express and prove such limits about itself; a ruler that measures its own length is not broken but calibrated. Weaker systems often escape the limits altogether. Propositional logic is decidable, and so is Presburger arithmetic (Mojżesz Presburger, 1929), which has addition but no multiplication. The limits appear only once a system can express enough arithmetic to talk about its own syntax.
+None of this means formal logic is weak. It takes a powerful system to express and prove such limits about itself; a ruler that measures its own length is not broken but calibrated. Weaker systems often escape the limits altogether. Propositional logic is decidable, and so is Presburger arithmetic (Mojżesz Presburger, 1929), which has addition but no multiplication. The limits set in once a system can express enough arithmetic to talk about its own syntax.
 
 That trade-off between expressive power and control shows up well beyond logic. Type systems block certain kinds of self-application in much the way Tarski's hierarchy blocks a language from talking about its own truth. Database query languages without general recursion can promise that every query terminates and can be optimized; adding unrestricted recursion buys power and loses those guarantees. Program verifiers cannot decide every interesting property of arbitrary programs, so practical tools restrict the language, the specifications, or the kind of analysis they perform. In each case success comes from deliberately limited expressiveness.
 

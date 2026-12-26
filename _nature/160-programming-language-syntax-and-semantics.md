@@ -49,7 +49,7 @@ and this grouping determines what the program will compute. Compilers usually si
 
 ## Rules Beyond Grammar
 
-Some requirements cannot be expressed in a grammar but can still be checked before the program runs. Has this variable been declared? Are these types compatible? Is this function called with the right number of arguments? Such rules are often called **static semantics**. A **type system** is the main example. It rules out whole classes of nonsensical operations, such as dividing a string by a list, and acts as a guard on meaning. Statically typed languages such as Java check most type constraints at compile time; dynamically typed languages such as Python make many of these decisions at run time. Both give expressions meaning through types. They differ in when the checking happens.
+Some requirements cannot be expressed in this kind of grammar but can still be checked before the program runs. Has this variable been declared? Are these types compatible? Is this function called with the right number of arguments? Such rules are often called **static semantics**. A **type system** is the main example. It rules out whole classes of nonsensical operations, such as dividing a string by a list, and acts as a guard on meaning. Statically typed languages such as Java check most type constraints at compile time; dynamically typed languages such as Python make many of these decisions at run time. Both give expressions meaning through types. They differ in when the checking happens.
 
 Names are a quieter source of context. A variable's meaning depends on its scope and on the **binding** that connects the name to a value, function, type or memory location. In
 
@@ -72,7 +72,7 @@ Dynamic semantics describes what actually happens when a program runs. What does
 
 **Denotational semantics**, developed by Dana Scott and Christopher Strachey around 1970, assigns mathematical objects to program constructs. An expression denotes a value or a function; a command denotes a transformation from one state to another. Meaning becomes a mathematical mapping, which makes it possible to prove that two programs are equivalent.
 
-**Axiomatic semantics** describes meaning through logical assertions about what is true before and after a command. In his 1969 paper "An Axiomatic Basis for Computer Programming," Tony Hoare introduced triples of the form
+**Axiomatic semantics** describes meaning through logical assertions about what is true before and after a command. In his 1969 paper "An Axiomatic Basis for Computer Programming," Tony Hoare introduced triples, now usually written in the form
 
 $$
 \{P\}\ C\ \{Q\}

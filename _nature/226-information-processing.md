@@ -26,7 +26,7 @@ None of these states carries a single meaning by itself. The byte `01000001` can
 
 ## What Processing Does
 
-Much of what information systems do falls into a few kinds of operation. Some operations preserve information against noise: error-correcting codes, such as the Hamming codes introduced in 1950, add structured redundancy so that a receiver can detect and repair flipped bits. Others reduce it. Lossless compression removes redundancy but allows exact recovery; lossy compression, as in JPEG images or MP3 audio, throws away what a human is unlikely to notice. Filtering removes unwanted components, such as noise in sensor data or spam in an inbox. Classification turns a rich input into a compact label, an image into "cat". Prediction maps past observations to estimates of future states under some model, and control uses those estimates to act.
+Much of what information systems do falls into a few kinds of operation. Some operations preserve information against noise: error-correcting codes, such as the Hamming codes introduced in 1950, add structured redundancy so that a receiver can detect and repair flipped bits. Others make the data smaller. Lossless compression removes redundancy but allows exact recovery; lossy compression, as in JPEG images or MP3 audio, throws away what a human is unlikely to notice. Filtering removes unwanted components, such as noise in sensor data or spam in an inbox. Classification turns a rich input into a compact label, an image into "cat". Prediction maps past observations to estimates of future states under some model, and control uses those estimates to act.
 
 Each of these reflects priorities. Compression decides what is worth keeping, filtering decides what counts as noise, and any channel with limited capacity loses detail when more arrives than it can carry. Attention in animals can be partly understood the same way: a nervous system cannot process every signal equally, so some become foreground and the rest are suppressed.
 
@@ -42,13 +42,13 @@ The levels also show where the phrase "information processing" earns its keep be
 
 ## Processing Is Physical
 
-Every real information processor is a physical system, and changing, storing and erasing states costs time, space and energy. In 1961 Rolf Landauer, working at IBM, connected this cost to logic. An operation is logically irreversible if its input cannot be recovered from its output; erasing a bit, which sets it to 0 whatever it was before, is the basic example. Landauer argued that such erasure must dissipate at least
+Every real information processor is a physical system, and changing, storing and erasing states costs time, space and energy. In 1961 Rolf Landauer, working at IBM, connected this cost to logic. An operation is logically irreversible if its input cannot be recovered from its output; erasing a bit, which sets it to 0 whatever it was before, is the basic example. Landauer argued that erasing a bit that is equally likely to be 0 or 1 must dissipate, on average, at least
 
 $$
 kT\ln 2
 $$
 
-of energy as heat, where $$k$$ is Boltzmann's constant and $$T$$ the temperature. At room temperature this is about $$3\times10^{-21}$$ joules per bit, far below what today's chips spend, but a true lower bound. The principle also resolved the old puzzle of Maxwell's demon: Charles Bennett showed in 1982 that a demon sorting molecules must eventually erase its records, and that erasure pays the thermodynamic bill. In 2012 a team led by Antoine Bérut measured heat close to the Landauer limit while erasing a bit stored in the position of a single colloidal particle.
+of energy as heat, where $$k$$ is Boltzmann's constant and $$T$$ the temperature. At room temperature this is about $$3\times10^{-21}$$ joules per bit, far below what today's chips spend, but a true lower bound. The principle also gave what is now the standard answer, though not an undisputed one, to the old puzzle of Maxwell's demon: Charles Bennett argued in 1982 that a demon sorting molecules must eventually erase its records, and that erasure pays the thermodynamic bill. In 2012 a team led by Antoine Bérut measured heat close to the Landauer limit while erasing a bit stored in the position of a single colloidal particle.
 
 Bennett had also shown, in 1973, that computation can in principle be made logically reversible, so that no information is erased and the Landauer cost can be avoided. Reversible computing remains mostly a research field, but it makes the main point clear: the logical design of a computation and its physical cost are linked. Information is not detached from matter.
 

@@ -85,7 +85,7 @@ $$
 A(0,n)=n+1,\qquad A(m,0)=A(m-1,1),\qquad A(m,n)=A(m-1,A(m,n-1)).
 $$
 
-Its values explode almost immediately: $$A(4,2)$$ equals $$2^{65536}-3$$, a number with 19,729 decimal digits. The Ackermann function proves that recursion has a hierarchy. Allowing more general recursion lets us express every computable function, but it brings back the risk that a computation never ends, a problem that leads directly to the limits of computability later in this series.
+Here $$m$$ and $$n$$ are greater than 0 wherever they appear on the left of the last two rules. The values explode almost immediately: $$A(4,2)$$ equals $$2^{65536}-3$$, a number with 19,729 decimal digits. The Ackermann function proves that recursion has a hierarchy. Allowing more general recursion lets us express every computable function, but it brings back the risk that a computation never ends, a problem that leads directly to the limits of computability later in this series.
 
 Modern proof assistants such as Coq, Agda and Lean sit right on this line. To keep their logic consistent, they accept a recursive definition only if they can check that it terminates, usually by confirming that every recursive call is made on a structurally smaller argument. The old mathematical idea of a well-founded definition has become a rule that a compiler enforces.
 

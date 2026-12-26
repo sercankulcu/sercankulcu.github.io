@@ -1,7 +1,7 @@
 ---
 title: 'The Halting Problem'
 date: 2026-01-26
-description: "Turing's diagonal proof that no program decides halting is worked through, then linked to static analysis, total languages and Goldbach's conjecture."
+description: "The diagonal proof that no program decides halting, built on Turing's idea, is worked through and linked to static analysis and Goldbach's conjecture."
 permalink: /nature/229-the-halting-problem/
 chapter: 13
 chapter_title: 'Computation and Computer Science'
@@ -13,7 +13,7 @@ tags:
    - computability
 ---
 
-One of the most important questions in computer science sounds almost trivial: given a program and its input, will the program eventually stop? For many particular programs we can answer easily. But Alan Turing showed in 1936 that no single algorithm can answer correctly for every possible program and input. Turing's own paper phrased the result in terms of machines that keep printing digits forever; the name **halting problem** and its modern form came later, in the 1950s, through writers such as Martin Davis. The idea, and the proof below, are Turing's.
+One of the most important questions in computer science sounds almost trivial: given a program and its input, will the program eventually stop? For many particular programs we can answer easily. But Alan Turing showed in 1936 that no single algorithm can answer correctly for every possible program and input. Turing's own paper phrased the result in terms of machines that keep printing digits forever; the name **halting problem** and its modern form came later, in the 1950s, through writers such as Martin Davis. The central idea is Turing's; the short proof below is the form that later textbooks gave it.
 
 ## The Question
 

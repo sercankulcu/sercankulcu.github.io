@@ -24,7 +24,7 @@ $$
 G_t=\sum_{k=0}^{\infty}\gamma^k r_{t+k+1},
 $$
 
-where the discount factor satisfies $$0\leq\gamma\leq1$$ and makes rewards in the distant future count for less. Many actions bring no immediate benefit: studying today may pay off only months later. Working out which earlier actions deserve credit for a later reward is the **credit assignment problem**, and it is the heart of what makes RL hard.
+where the discount factor satisfies $$0\leq\gamma\leq1$$. A value below 1 makes rewards in the distant future count for less and keeps an endless sum finite, while $$\gamma=1$$ suits tasks that are sure to end. Many actions bring no immediate benefit: studying today may pay off only months later. Working out which earlier actions deserve credit for a later reward is the **credit assignment problem**, and it is the heart of what makes RL hard.
 
 The agent's behaviour is described by a policy $$\pi(a \mid s)$$, the probability of choosing each action in each state. To judge a policy, RL uses value functions. The state value $$V^\pi(s)$$ is the expected return from state $$s$$ when following $$\pi$$, and it answers the question "how good is it to be here?". The action value $$Q^\pi(s,a)$$ asks how good it is to take action $$a$$ in state $$s$$ and follow the policy afterwards.
 

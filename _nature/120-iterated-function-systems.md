@@ -17,7 +17,7 @@ A fern can be generated from a handful of equations, without drawing a single le
 
 ## Shrinking Copies
 
-A geometric transformation moves points: it can translate, rotate, scale, reflect or shear them. An IFS uses several transformations at once, and classic IFS theory uses **contractions**, maps that bring any two points closer together. A typical contraction shrinks the whole plane to half its size and then moves the result somewhere.
+A geometric transformation moves points: it can translate, rotate, scale, reflect or shear them. An IFS uses several transformations at once, and classic IFS theory uses **contractions**, maps that bring any two points closer together by at least some fixed ratio. A typical contraction shrinks the whole plane to half its size and then moves the result somewhere.
 
 Take three such maps. Each shrinks the plane by one half, and each moves the result toward a different corner of a triangle. Apply all three to a filled triangle and you get three half-size triangles in the corners, with the middle missing. Apply all three again to that picture and you get nine smaller triangles. Repeated forever, this produces the **Sierpiński triangle**, an exactly self-similar shape whose empty center appears at every scale. The whole fractal is encoded in three short rules.
 
@@ -33,7 +33,7 @@ $$
 F(S)=f_1(S)\cup f_2(S)\cup\cdots\cup f_n(S)
 $$
 
-When every $$f_i$$ is a contraction, this combined operator is itself a contraction on the space of shapes, and by Banach's fixed-point theorem it has exactly one fixed shape. Repeated application converges to that shape from any starting set. The fractal is an attractor in the sense of the earlier essays: start with a square, a circle or a single dot, and the images converge to the same limit. The initial detail is forgotten; only the rules matter.
+When every $$f_i$$ is a contraction, this combined operator is itself a contraction on the space of shapes (closed, bounded and not empty), and by Banach's fixed-point theorem it has exactly one fixed shape. Repeated application converges to that shape from any starting set. The fractal is an attractor in the sense of the earlier essays: start with a square, a circle or a single dot, and the images converge to the same limit. The initial detail is forgotten; only the rules matter.
 
 The limit $$A$$ is the set that the operator leaves unchanged:
 
@@ -82,7 +82,7 @@ The deterministic construction, applying every map to every piece, quickly becom
 2. apply it to the current point,
 3. plot the new point.
 
-After a few initial points, which are discarded, the plotted points fall on the attractor, and after tens of thousands of steps the picture fills in. For the Sierpiński triangle the rule is easy to try by hand: pick a corner at random and move halfway from your current point toward it. No single step is predictable, yet the cloud of points forms a precise structure, because whatever the random choices, every point lands on the attractor. Randomness chooses the order in which the shape is explored; the maps alone decide the shape.
+After a few initial points, which are discarded, the plotted points fall on the attractor, and after tens of thousands of steps the picture fills in. For the Sierpiński triangle the rule is easy to try by hand: pick a corner at random and move halfway from your current point toward it. No single step is predictable, yet the cloud of points forms a precise structure, because whatever the random choices, the points end up on the attractor or too close to it for the eye to tell. Randomness chooses the order in which the shape is explored; the maps alone decide the shape.
 
 The maps can be chosen with different probabilities, and this affects how quickly each part fills in. In the Barnsley fern, the map that copies the whole fern upward is chosen 85 percent of the time, each leaflet map 7 percent, and the stem map only 1 percent. The geometry comes from the maps, but the density of points, and so how the image looks after a given number of steps, depends on the weights.
 

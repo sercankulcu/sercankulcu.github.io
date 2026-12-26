@@ -17,9 +17,9 @@ How long is a coastline? It sounds like a simple measurement problem: choose a m
 
 ## Richardson's Borders
 
-The puzzle was first studied seriously by Lewis Fry Richardson, the English physicist who also pioneered numerical weather prediction. Richardson was a Quaker and wanted to understand the causes of war. One of his questions was whether countries with longer shared borders fought more often, so he needed border lengths. He found that published figures disagreed badly. Spain gave the length of its border with Portugal as 987 kilometres, while Portugal gave 1,214. The surveyors were not careless. They had simply measured at different scales.
+The puzzle was first studied systematically by Lewis Fry Richardson, the English physicist who also pioneered numerical weather prediction. Richardson was a Quaker and wanted to understand the causes of war. One of his questions was whether countries with longer shared borders fought more often, so he needed border lengths. He found that published figures disagreed badly. The border between Spain and Portugal, for example, was given as 987 kilometres in one source and 1,214 in another. The surveyors need not have been careless. They could simply have measured at different scales.
 
-Richardson collected measurements of coastlines and borders made with different step lengths and found a regular pattern: the measured length grew as a power of the step size. His results appeared only in 1961, after his death, in a little-read statistics yearbook. Benoît Mandelbrot found them and in 1967 published a short paper in *Science* titled "How Long Is the Coast of Britain?". He interpreted Richardson's exponent as a dimension, which became one of the founding ideas of fractal geometry.
+Richardson collected measurements of coastlines and borders made with different step lengths and found a regular pattern: the measured length grew as the step became shorter, following a power law. His results appeared only in 1961, after his death, in a little-read yearbook on systems research. Benoît Mandelbrot found them and in 1967 published a short paper in *Science* titled "How Long Is the Coast of Britain?". He interpreted Richardson's exponent as a dimension, which became one of the founding ideas of fractal geometry.
 
 ## Why the Length Grows
 
@@ -55,14 +55,14 @@ $$
 \log N(\epsilon)\approx -D\log \epsilon + C
 $$
 
-so $$D$$ can be read off as the slope of a log-log plot. This is the same box-counting method described in [the previous essay](/nature/117-fractals-self-similarity-and-scale-invariance/), applied to a coast.
+so $$D$$ can be read off from the slope of a log-log plot. This is a close relative of the box-counting method described in [the previous essay](/nature/117-fractals-self-similarity-and-scale-invariance/), applied to a coast.
 
 ## Roughness as a Number
 
 The exponent $$D$$ is the **fractal dimension** of the coast, and for a curve in the plane
 
 $$
-1<D<2
+1\le D\le 2
 $$
 
 A value close to 1 means a nearly smooth boundary; a larger value means a more convoluted one that fills the plane more densely. Mandelbrot's 1967 paper listed values derived from Richardson's data: about 1.25 for the deeply indented west coast of Britain, 1.15 for the land border of Germany, 1.13 for the coast of Australia, and 1.02 for the coast of South Africa, one of the smoothest in the atlas. The dimension does not tell us how long a coast is. It tells us how its measured length changes with scale, a different and in some ways more useful kind of information. It allows two coasts to be compared by roughness alone.
@@ -81,4 +81,4 @@ The paradox should not be exaggerated, either. The mass of an island does not gr
 
 There is no single fractal dimension. Mathematics offers several, including the Hausdorff dimension, the box-counting dimension and the correlation dimension used for chaotic attractors. For ideal fractals like the Koch curve they agree. For real data they can differ, and the right choice depends on the question. The Hausdorff dimension, defined by Felix Hausdorff in 1918, is the most rigorous and general, since it uses coverings by sets of any shape at arbitrarily fine scale, but it is hard to estimate from measurements. Box counting is less elegant and far more practical, which is why most empirical work uses it.
 
-The deepest idea here is not any particular formula but the shift in viewpoint: dimension can describe how complexity changes with resolution, which turns geometry into a study of scaling rather than shape alone. The coastline paradox also corrects a common picture of measurement, in which nature holds a number and the instrument reads it off. Some quantities depend on resolution, definition and procedure. That does not make science subjective; it means that a quantity like the length of a coast has to be defined together with the way it is measured, and Richardson's disagreeing border figures were the first clear warning of this.
+The deepest idea here is not any particular formula but the shift in viewpoint: dimension can describe how complexity changes with resolution, which turns geometry into a study of scaling rather than shape alone. The coastline paradox also corrects a common picture of measurement, in which nature holds a number and the instrument reads it off. Some quantities depend on resolution, definition and procedure. That does not make science subjective; it means that a quantity like the length of a coast has to be defined together with the way it is measured, and Richardson's disagreeing border figures were an early and clear warning of this.

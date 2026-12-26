@@ -45,7 +45,7 @@ Many arguments depend on conditions, and confusing two kinds of condition causes
 
 A **circular argument** uses its conclusion, directly or through other steps, as support for itself. "This source is reliable because it always tells the truth." "How do we know it tells the truth?" "Because it is reliable." No independent support has been added. This is what logicians traditionally mean by **begging the question**: assuming what one is supposed to prove. The problem is not the circular shape as such but the lack of any independent reason.
 
-The opposite danger is an endless chain. If every premise needs another premise to support it, where does justification stop? This is the regress problem in epistemology. Foundationalists answer that some beliefs, such as basic observations, need no further support; coherentists answer that beliefs are justified by how well they fit together in a whole network. The series met both views earlier, in the philosophy of science.
+The opposite danger is an endless chain. If every premise needs another premise to support it, where does justification stop? This is the regress problem in epistemology. Foundationalists answer that some beliefs, such as basic observations, need no further support; coherentists answer that beliefs are justified by how well they fit together in a whole network. The series returns to both views later, when it asks whether anything can be known.
 
 ## Arguments Everywhere
 

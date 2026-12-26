@@ -35,7 +35,7 @@ $$
 P(A \cap B) \leq P(A)
 $$
 
-because every feminist bank teller is also a bank teller. A detailed story feels more plausible precisely because it is detailed, yet each added detail can only lower the probability. This is the conjunction fallacy, and it shows how narrative coherence can override arithmetic.
+because every feminist bank teller is also a bank teller. A detailed story feels more plausible precisely because it is detailed, yet an added detail can never raise the probability. This is the conjunction fallacy, and it shows how narrative coherence can override arithmetic.
 
 Stories have a pull of their own. A good one has a cause, a motive and an ending, and reality often has none of these. "Someone planned this" is easier to hold in the mind than "a complex system of interacting causes produced this". Other habits push the same way. We tend to assume that categories have hidden essences, that natural things exist for a purpose ("mountains are there so animals have homes", a kind of reasoning common in children and never fully lost in adults), and that "natural" means safe, although nature is full of toxins and pathogens. Age and novelty are used as arguments in opposite directions: "ancient wisdom" and "new breakthrough" are both sales pitches, and neither says anything about whether a claim is true.
 
@@ -47,7 +47,7 @@ Real conspiracies exist. Watergate happened, and companies have colluded to fix 
 
 One driver is proportionality bias, the expectation that big events must have big causes. The assassination of John F. Kennedy in 1963 changed history, and to many people it felt wrong that one ordinary man with a mail-order rifle could do it. A grand plot seems more fitting. The same discomfort applies to randomness in general. The First World War was set off in part because the driver carrying Archduke Franz Ferdinand through Sarajevo in 1914 took a wrong turn and stopped a few steps from his assassin. Large consequences from small causes feel unsatisfying, and the mind looks for something bigger.
 
-Hidden patterns also offer control. If events follow secret rules, perhaps they can be predicted, and a frightening world becomes a manageable one. This is why such beliefs tend to spread in times of disease, war and economic crisis, when uncertainty rises and clear answers become attractive. Terror management theory, developed in the 1980s by Jeff Greenberg, Sheldon Solomon and Tom Pyszczynski from the work of Ernest Becker, adds a deeper layer: awareness of death makes people cling more tightly to worldviews that give life meaning, and defend those worldviews harder when they are challenged.
+Hidden patterns also offer control. If events follow secret rules, perhaps they can be predicted, and a frightening world becomes a manageable one. This is why such beliefs tend to spread in times of disease, war and economic crisis, when uncertainty rises and clear answers become attractive. Terror management theory, developed in the 1980s by Jeff Greenberg, Sheldon Solomon and Tom Pyszczynski from the work of Ernest Becker, proposes a deeper layer: awareness of death makes people cling more tightly to worldviews that give life meaning, and defend those worldviews harder when they are challenged. The experimental support is disputed, since several large replications of its best-known laboratory effect have failed.
 
 ## Belief as Belonging
 

@@ -148,7 +148,7 @@ $$
 P(Innocent \mid E)
 $$
 
-A tiny chance of the evidence arising if the defendant were innocent does not mean a tiny chance that the defendant is innocent. In the English case of Sally Clark, convicted in 1999 of killing her two baby sons, an expert witness told the jury that the chance of two cot deaths in such a family was about 1 in 73 million. The figure wrongly treated the two deaths as independent, and it was presented in a way that invited the jury to read it as the chance of innocence. The Royal Statistical Society publicly criticised its use, and her conviction was overturned in 2003.
+A tiny chance of the evidence arising if the defendant were innocent does not mean a tiny chance that the defendant is innocent. In the English case of Sally Clark, convicted in 1999 of killing her two baby sons, an expert witness told the jury that the chance of two cot deaths in such a family was about 1 in 73 million. The figure wrongly treated the two deaths as independent, and it was presented in a way that invited the jury to read it as the chance of innocence. The Royal Statistical Society publicly criticised its use, and her conviction was overturned in 2003, mainly because medical test results had not been disclosed to the defence.
 
 Bayes' rule is often easier to use in odds form: posterior odds equal prior odds times the **likelihood ratio**,
 

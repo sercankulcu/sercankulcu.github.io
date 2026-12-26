@@ -31,7 +31,7 @@ Definiteness and effectiveness do the most work in separating algorithms from ot
 
 ## Where the Classical Definition Bends
 
-Each of Knuth's conditions loosens in practice, and the ways it loosens are instructive.
+Parts of this classical picture loosen in practice, and the ways they loosen are instructive.
 
 Termination is the first. A procedure that halts on only some inputs computes a partial function, and computability theory studies such procedures freely. An operating system or a web server is not meant to terminate at all; it reacts to an endless stream of events, so the input–process–output picture has to be extended to interactive systems. Whether these count as "algorithms" depends on how narrowly the word is used.
 
@@ -49,6 +49,6 @@ Correctness is not enough, though. An exponential-time algorithm can be perfectl
 
 Algorithms are much older than computers. Long division and methods for solving equations were taught for centuries before anyone built a machine. What an algorithm captures is procedural knowledge: not one answer, but a way of getting the answer for an entire infinite class of inputs, compressed into finite instructions. Some algorithms also explain. Euclid's procedure shows why common divisors of $$a$$ and $$b$$ are exactly the common divisors of $$b$$ and the remainder. Others simply produce results quickly without showing why they are right.
 
-The word is often extended to biology, where DNA replication and development follow highly structured mechanisms. That extension is useful when the states, rules and information flow can actually be specified, and only metaphorical otherwise. It is also extended to institutions. Election rules, school admissions and allocation schemes are procedures, and some are algorithms in the strict sense: the Gale–Shapley stable matching method of 1962 underlies the system that matches medical graduates to residency programmes in the United States.
+The word is often extended to biology, where DNA replication and development follow highly structured mechanisms. That extension is useful when the states, rules and information flow can actually be specified, and only metaphorical otherwise. It is also extended to institutions. Election rules, school admissions and allocation schemes are procedures, and some are algorithms in the strict sense: an extended form of the stable matching method that David Gale and Lloyd Shapley described in 1962 matches medical graduates to residency programmes in the United States.
 
 When algorithms organize social decisions, a new gap opens. An algorithm can be completely correct relative to its specification and still produce unfair results, because the data, the categories and the objective it optimizes were chosen by people. An optimizer finds what its objective asks for, and if the objective is wrong, better optimization can make the outcome worse. Knuth's five conditions tell us whether we have an algorithm. They do not tell us whether its specification was worth meeting, and in practice that is often the harder question.

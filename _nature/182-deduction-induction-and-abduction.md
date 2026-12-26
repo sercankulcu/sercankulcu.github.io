@@ -22,7 +22,7 @@ Deduction asks what must be true if the premises are true. All copper conducts e
 
 Mathematics is the purest deductive domain: from axioms, definitions and earlier theorems, valid rules derive new theorems. Science uses deduction too, mainly to connect theory with observation. A theory plus initial conditions implies predictions: if the model is right and the parameters have these values, the measured trajectory should fall within this range. Without that deductive step, a theory could never be tested.
 
-Deduction is often described as moving from the general to the particular, but that is only a rough picture. "Socrates is a man and Socrates is mortal, so someone is a mortal man" is deductive and moves from particular to particular. What defines deduction is necessity, not direction.
+Deduction is often described as moving from the general to the particular, but that is only a rough picture. "Socrates is a man and Socrates is mortal, so someone is a mortal man" is deductive, yet it starts from a single case and uses no general rule. What defines deduction is necessity, not direction.
 
 ## Induction: Going Beyond the Cases
 

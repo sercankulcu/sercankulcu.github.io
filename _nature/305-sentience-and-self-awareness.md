@@ -13,7 +13,7 @@ tags:
    - machine-consciousness
 ---
 
-A creature feels pain. Does it also know, in some form, "I am the one feeling this pain"? These are two different capacities. The first is **sentience**: the capacity to have experiences that feel like something, especially pain, pleasure, fear and comfort. The second is **self-awareness**: the capacity to represent oneself as oneself, including one's body, one's mental states and, in rich cases, one's identity over time. In human beings the two arrive together, so we tend to treat them as one thing. Pulling them apart makes consciousness less mysterious than it first appears, and it matters a great deal for how we think about animals, infants and machines.
+A creature feels pain. Does it also know, in some form, "I am the one feeling this pain"? These are two different capacities. The first is **sentience**: the capacity to have experiences that feel like something, especially pain, pleasure, fear and comfort. The second is **self-awareness**: the capacity to represent oneself as oneself, including one's body, one's mental states and, in rich cases, one's identity over time. In adult human beings the two go together, so we tend to treat them as one thing. Pulling them apart makes consciousness less mysterious than it first appears, and it matters a great deal for how we think about animals, infants and machines.
 
 ## Two Different Capacities
 

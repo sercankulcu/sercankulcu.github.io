@@ -16,7 +16,7 @@ tags:
 
 Sherlock Holmes never lived at 221B Baker Street. Arthur Conan Doyle invented him in *A Study in Scarlet* in 1887, yet millions of people know his habits, his methods and his loyal companion better than they know the details of most real historical figures. A dream can contain a city that never existed. A myth can shape a civilisation for thousands of years. How can things that are not literally real have such real effects?
 
-The previous essays argued that "real" has more than one sense. Fiction, dreams and myths are the cases where that idea is tested most directly, and I find them the most interesting, because they show how much of human life runs on representations that nobody takes to be literally true.
+The previous essays argued that "real" has more than one sense. Fiction, dreams and myths are the cases where that idea is tested most directly, and I find them the most interesting, because they show how much of human life runs on representations that need not be literally true.
 
 ## Truth inside a story
 
@@ -32,7 +32,7 @@ That ability to represent without believing is basic to the human mind. You can 
 
 Dreams are fiction without an author we can identify. During sleep the brain produces places, people and events that may have little to do with the outside world, and while we are dreaming the strangest changes often feel normal. A friend becomes a stranger, a house becomes a school, and we do not object. A dream event is not real as an external event, but the experience is real as an event in a brain and in consciousness. Once again the answer depends on the level we are asking about.
 
-Lucid dreams make this sharper. In a lucid dream the dreamer realises "I am dreaming" while the dream goes on. Researchers such as Keith Hearne in Britain and Stephen LaBerge in the United States confirmed in the late 1970s and early 1980s that this is a real state, by asking sleepers to signal with agreed eye movements, which show up on recordings during REM sleep. A belief about reality can change from inside the experience itself. Dream memory, however, is unstable. The tidy story we tell in the morning may be partly assembled after waking, so a remembered dream is not a recording.
+Lucid dreams make this sharper. In a lucid dream the dreamer realises "I am dreaming" while the dream goes on. Researchers such as Keith Hearne in Britain and Stephen LaBerge in the United States confirmed between 1975 and the early 1980s that this is a real state, by asking sleepers to signal with agreed eye movements, which show up on recordings during REM sleep. A belief about reality can change from inside the experience itself. Dream memory, however, is unstable. The tidy story we tell in the morning may be partly assembled after waking, so a remembered dream is not a recording.
 
 Dreams have always fed scepticism, since they show that vivid experience can occur without matching anything outside. But waking life is different in a way dreams are not: it is shared. A dream is private, while waking experience can be measured, checked by others and used to coordinate action. That shared constraint is one of our best tools for telling reality from imagination.
 

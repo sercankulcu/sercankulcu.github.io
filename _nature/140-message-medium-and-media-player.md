@@ -40,7 +40,7 @@ This dependence becomes a practical problem in digital preservation. Old disks a
 
 ## Biological Players
 
-DNA is often said to store genetic information, but DNA does not make proteins by itself. RNA polymerase transcribes a gene into messenger RNA, ribosomes translate that RNA, and transfer RNAs, each charged with an amino acid by its own enzyme, implement the relation between codons and amino acids. The biological player is a distributed molecular system.
+DNA is often said to store genetic information, but DNA does not make proteins by itself. RNA polymerase transcribes a gene into messenger RNA, ribosomes translate that RNA, and transfer RNAs, each charged with the right amino acid by a matching enzyme, implement the relation between codons and amino acids. The biological player is a distributed molecular system.
 
 It is tempting to imagine a tiny reader inside the cell, but there is none. The decoding is mechanical: molecules interact according to physical laws, and the organisation of the system realises the code. The same caution applies to brains. Nothing requires an inner spectator who reads neural messages; the interpretation is done by the organisation of the network.
 

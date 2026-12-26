@@ -34,7 +34,7 @@ Neurons in regions such as the prefrontal cortex often respond to combinations o
 
 This shift has led researchers to study representational geometry: the distances and directions between population states. Similar stimuli form clusters, and abstract relationships can appear as geometric structure. Large populations also tend to occupy lower-dimensional regions of their enormous possible state space, called neural manifolds, which help describe coordinated activity.
 
-The most striking single-cell findings fit this population picture. In 2005 Rodrigo Quian Quiroga and colleagues recorded from neurons in the human medial temporal lobe and found cells that responded to one particular person, for example the actress Jennifer Aniston, across different photographs and even to the written name. These "concept cells" sound like grandmother cells, but each one responds to more than one thing, and they work within large distributed networks.
+The most striking single-cell findings fit this population picture. In 2005 Rodrigo Quian Quiroga and colleagues recorded from neurons in the human medial temporal lobe and found cells that responded to one particular person across very different photographs. One fired to pictures of the actress Jennifer Aniston, another to pictures of Halle Berry and even to her written name. These "concept cells" sound like grandmother cells, but many of them respond to more than one thing, and they work within large distributed networks.
 
 ## Decoding Is Not Understanding
 

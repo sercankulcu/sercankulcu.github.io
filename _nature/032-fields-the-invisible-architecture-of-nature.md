@@ -24,7 +24,7 @@ The difference between a weather map and a physical field is that the map is onl
 
 ## How fields became real
 
-Newton's law of gravity worked brilliantly but described one body acting on another across empty space, with nothing in between. Newton himself disliked this. In a letter to the theologian Richard Bentley in 1693 he called the idea of action at a distance through a vacuum "so great an absurdity" that no competent thinker could accept it. Yet for over a century, physicists used the law without asking what carried the influence.
+Newton's law of gravity worked brilliantly but described one body acting on another across empty space, with nothing in between. Newton himself disliked this. In a letter to the theologian Richard Bentley in 1693 he called the idea of action at a distance through a vacuum "so great an absurdity" that no competent thinker could accept it. Yet for over a century, physicists used the law without any accepted answer to what carried the influence.
 
 The change began with Michael Faraday in the 1830s and 1840s. Faraday had little formal mathematics, and he thought in pictures. Sprinkling iron filings around a magnet, he saw them arrange themselves into curved lines, and he came to regard these "lines of force" as physical features of the space around the magnet, not just a description of how distant objects pull on each other. In 1845 he showed that a magnetic field can rotate the plane of polarised light passing through glass, a first hint that light and magnetism were connected. For Faraday, the space between objects was no longer empty separation. It had structure, and that structure did the pushing and pulling.
 

@@ -39,7 +39,7 @@ The most serious rescue attempt came from George FitzGerald (1889) and, independ
 
 ## Einstein's answer
 
-In June 1905 Albert Einstein, then a patent examiner in Bern, published "On the Electrodynamics of Moving Bodies". He started from two principles. First, the laws of physics are the same in all inertial frames. Second, the speed of light in vacuum is the same for all inertial observers, whatever the motion of the source. Where Lorentz had adjusted matter to protect absolute space and time, Einstein adjusted space and time to fit what experiments showed. The ether was not disproved so much as made unnecessary: there is no measurable state of absolute rest, so there is no need for a medium that defines one. The old relativity principle of mechanics now applied to electromagnetism too.
+In June 1905 Albert Einstein, then a patent examiner in Bern, sent off a paper called "On the Electrodynamics of Moving Bodies", which was printed that September. He started from two principles. First, the laws of physics are the same in all inertial frames. Second, the speed of light in vacuum is the same for all inertial observers, whatever the motion of the source. Where Lorentz had adjusted matter to protect absolute space and time, Einstein adjusted space and time to fit what experiments showed. The ether was not disproved so much as made unnecessary: there is no measurable state of absolute rest, so there is no need for a medium that defines one. The old relativity principle of mechanics now applied to electromagnetism too.
 
 The price was simultaneity. If every observer measures the same speed of light, then two observers in relative motion cannot agree on which distant events happen "at the same time". A flash of light sent from the middle of a moving train reaches both ends at once for a passenger, but for someone on the platform the rear end moves towards the light and the front end moves away, so the rear is reached first. Neither observer is mistaken, and the disagreement is not caused by slow clocks or signal delays. It is part of the structure of space and time. The idea of a single "now" stretching across the whole universe disappears.
 
@@ -59,7 +59,7 @@ In 1908 Hermann Minkowski, who had been one of Einstein's mathematics teachers i
 
 The geometry also builds causality into the picture. From every event, light rays spread out to form a **light cone**. Events inside the future cone can be influenced by it; events inside the past cone could have influenced it. Events outside the cone are too far away in space for any signal at or below light speed to connect them, and for such pairs different observers can disagree even about which came first. That disagreement never creates a paradox, because no cause can ever reach across that gap.
 
-Special relativity also joined mass and energy. In a short paper in September 1905, Einstein showed that a body that emits energy loses mass, a result now written as
+Special relativity also joined mass and energy. In a second, short paper, written in September 1905, Einstein showed that a body that emits energy loses mass, a result now written as
 
 $$E = mc^2.$$
 

@@ -30,13 +30,13 @@ An expression with an unfilled place, such as "$$x$$ is taller than 2 metres", i
 
 ## Qualifiers: How Much, How Sure
 
-"All humans are mortal" does not describe any single human; it makes a claim over a whole domain. The words that set this range and strength are what Toulmin called qualifiers, and in formal logic the clearest of them become **quantifiers**:
+"All humans are mortal" does not describe any single human; it makes a claim over a whole domain. The words that set this range and strength are qualifiers in the wide sense used here, and in formal logic the clearest of them become **quantifiers**:
 
 $$
 \forall x\,(Human(x) \rightarrow Mortal(x)), \qquad \exists x\,(Human(x) \land Philosopher(x)).
 $$
 
-The first says that everything that is human is mortal; the second, that at least one human is a philosopher. The difference matters for refutation. A universal claim falls to a single counterexample, while an existential claim can only be refuted by checking the whole domain.
+The first says that everything that is human is mortal; the second, that at least one human is a philosopher. The difference matters for refutation. A universal claim falls to a single counterexample, while an existential claim can only be refuted by ruling out every object in the domain.
 
 Other qualifiers are harder to formalize. "Necessarily" and "possibly" become modal operators, which belong to modal logic rather than to elementary predicate logic. "Most", "usually" and "roughly" have no counterpart in classical logic at all. "Most" in particular cannot be defined from $$\forall$$ and $$\exists$$; it was one of the examples that led Jon Barwise and Robin Cooper to their 1981 theory of generalized quantifiers. Toulmin's point was practical: in real arguments the qualifier is often the most honest word in the sentence, and dropping it turns a reasonable claim into a false one.
 

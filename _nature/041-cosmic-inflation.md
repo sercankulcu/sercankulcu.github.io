@@ -30,7 +30,7 @@ Ordinary matter and radiation pull on each other and slow cosmic expansion. To m
 
 $$a(t) \propto e^{Ht}$$
 
-Cosmologists measure the amount of inflation in **e-folds**: one e-fold means the scale factor grew by a factor of $$e$$, about 2.7. To solve the horizon and flatness problems for our observable universe, inflation needs roughly 50 to 60 e-folds, a growth by a factor of around $$10^{26}$$ or more. Because the growth is exponential, this can happen in a tiny fraction of a second.
+Cosmologists measure the amount of inflation in **e-folds**: one e-fold means the scale factor grew by a factor of $$e$$, about 2.7. To solve the horizon and flatness problems for our observable universe, inflation needs roughly 50 to 60 e-folds or more; sixty e-folds is a growth by a factor of about $$10^{26}$$. Because the growth is exponential, this can happen in a tiny fraction of a second.
 
 Distant regions separate faster than light during inflation, but this does not break special relativity. Nothing moves through nearby space faster than light; the distances between regions grow because the geometry itself changes. The same distinction applies to cosmic expansion today.
 

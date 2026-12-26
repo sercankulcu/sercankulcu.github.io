@@ -42,7 +42,7 @@ $$
 T(L) \leftrightarrow \neg T(L)
 $$
 
-which is a contradiction in classical logic. Gödel's numbering of formulas shows that any formal language able to express basic arithmetic can construct such an $$L$$ without any special wording, so the Liar is not a quirk of English but a structural possibility of expressive languages. The sentence need not even refer to itself directly. Philip Jourdain's card paradox of 1913 uses two sentences: on one side of a card is written "the sentence on the other side is true", and on the other "the sentence on the other side is false". Neither sentence talks about itself, but together they form a loop with no consistent assignment.
+which is a contradiction in classical logic. Gödel's numbering of formulas shows that any formal language that can express basic arithmetic and has a truth predicate for its own sentences can construct such an $$L$$ without any special wording, so the Liar is not a quirk of English but a structural possibility of expressive languages. The sentence need not even refer to itself directly. Philip Jourdain's card paradox of 1913 uses two sentences: on one side of a card is written "the sentence on the other side is true", and on the other "the sentence on the other side is false". Neither sentence talks about itself, but together they form a loop with no consistent assignment.
 
 ## Ways Out
 

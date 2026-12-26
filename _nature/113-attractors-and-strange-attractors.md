@@ -48,7 +48,7 @@ Knowing the attractor is useful even when the exact future is not. We may not kn
 
 ## Attractors as Models in Biology
 
-Attractors have become a working tool outside physics. In 1982 John Hopfield described a neural network in which activity always moves toward one of a set of stable patterns. If each stored memory is an attractor, then a partial or noisy input falls into the basin of the nearest memory and the network completes the pattern. This gave a concrete dynamical meaning to the idea that recall is reconstruction.
+Attractors have become a working tool outside physics. In 1982 John Hopfield described a neural network in which activity always moves toward one of a set of stable patterns. If each stored memory is an attractor, then a partial or noisy input that falls into the basin of the right memory is completed by the network. This gave a concrete dynamical meaning to the idea that recall is reconstruction.
 
 Developmental biology has a similar picture. In 1957 Conrad Waddington drew his "epigenetic landscape": a ball rolling down a surface of branching valleys, each valley ending in a different cell type. Modern systems biology gives part of this metaphor formal content by modelling gene-regulatory networks whose stable states correspond to cell types such as muscle, nerve or skin. Social scientists also call stable norms, institutions or technical standards "attractor-like". These uses can be illuminating, but the word should come with a defined dynamical model. Social systems in particular change their own rules, so the mathematics is rarely as clean as in a convection cell.
 

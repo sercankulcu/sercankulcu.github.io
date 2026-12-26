@@ -18,7 +18,7 @@ How much information does a message contain? The answer depends on what we expec
 
 ## Surprise and the Bit
 
-Suppose an event $$x$$ has probability $$p(x)$$. A rare event is more surprising than a common one, so Shannon defined the information gained by observing it as
+Suppose an event $$x$$ has probability $$p(x)$$. A rare event is more surprising than a common one, so in Shannon's theory the information gained by observing it is
 
 $$
 I(x)=-\log_2 p(x)
@@ -104,7 +104,7 @@ The more strongly they are related, the larger the mutual information. This simp
 
 ## Channels and Noise
 
-Shannon's central problem was communication through a noisy channel. A sender produces symbols, the channel carries them, noise corrupts some of them, and the receiver has to infer what was sent. The receiver may see a 0 where a 1 was transmitted. Shannon proved that every noisy channel has a **capacity**, a maximum rate of reliable transmission, and that below this rate the error probability can be made as small as we like by using suitable codes. Before 1948 engineers generally assumed that more reliability always cost more speed in a smooth trade-off. Shannon showed that, up to the capacity, near-perfect reliability is possible in principle. For a channel limited by bandwidth $$B$$ and signal-to-noise ratio $$S/N$$, the capacity is given by the Shannon–Hartley formula:
+Shannon's central problem was communication through a noisy channel. A sender produces symbols, the channel carries them, noise corrupts some of them, and the receiver has to infer what was sent. The receiver may see a 0 where a 1 was transmitted. Shannon proved that every noisy channel has a **capacity**, a maximum rate of reliable transmission, and that below this rate the error probability can be made as small as we like by using suitable codes. Before 1948 engineers generally assumed that more reliability always cost more speed in a smooth trade-off. Shannon showed that, up to the capacity, near-perfect reliability is possible in principle. For a channel with bandwidth $$B$$, white Gaussian noise and signal-to-noise ratio $$S/N$$, the capacity is given by the Shannon–Hartley formula:
 
 $$
 C=B\log_2\left(1+\frac{S}{N}\right)
@@ -116,4 +116,4 @@ Error-correcting codes achieve this by adding structured redundancy. That seems 
 
 As [an earlier piece in this series](/nature/138-information-is-not-meaning/) discussed, Shannon deliberately set meaning aside. A transmission system does not care whether it carries poetry, stock prices or nonsense; it cares only about symbol probabilities and reliable delivery. A random bit string has high Shannon information and may mean nothing, so the measure says nothing about truth, usefulness or importance.
 
-That narrowness is the source of the theory's reach. Because it ignores semantics, the same mathematics describes telegraphs, radio, the internet, genetic sequences and quantum communication. Put simply, Shannon information measures how much uncertainty an observation resolves relative to a probability model. That is narrower than the everyday word, but it is precise. Shannon also borrowed the name "entropy" for his measure from thermodynamics, which raises the question of whether the two quantities are related, and how.
+That narrowness is the source of the theory's reach. Because it ignores semantics, the same mathematics describes telegraphs, radio, the internet and genetic sequences and, in an extended form, quantum communication. Put simply, Shannon information measures how much uncertainty an observation resolves relative to a probability model. That is narrower than the everyday word, but it is precise. Shannon also borrowed the name "entropy" for his measure from thermodynamics, which raises the question of whether the two quantities are related, and how.

@@ -41,11 +41,11 @@ $$
 
 Something is possible exactly when its negation is not necessary. This duality mirrors the one between "for all" and "there exists" in predicate logic, and the resemblance is not an accident.
 
-The standard semantics, developed by Saul Kripke in papers from 1959 and 1963, interprets the operators with possible worlds. A **Kripke frame** is a set of worlds together with an **accessibility relation** saying which worlds count as alternatives from a given world. A model adds a truth assignment at each world. Then $$\Box P$$ is true at a world when P is true in every world accessible from it, and $$\Diamond P$$ is true when P is true in at least one accessible world. Modal truth therefore depends on two things at once: what is true locally, and how the worlds are connected. The quantifier analogy is now visible. Box is a universal quantifier over accessible worlds, and diamond is an existential one.
+The standard semantics, given its lasting form by Saul Kripke in papers from 1959 and 1963 after related work by Arthur Prior, Jaakko Hintikka, Stig Kanger and others, interprets the operators with possible worlds. A **Kripke frame** is a set of worlds together with an **accessibility relation** saying which worlds count as alternatives from a given world. A model adds a truth assignment at each world. Then $$\Box P$$ is true at a world when P is true in every world accessible from it, and $$\Diamond P$$ is true when P is true in at least one accessible world. Modal truth therefore depends on two things at once: what is true locally, and how the worlds are connected. The quantifier analogy is now visible. Box is a universal quantifier over accessible worlds, and diamond is an existential one.
 
 ## From K to S5
 
-The logical systems themselves are older than this semantics. C. I. Lewis began criticising the "material implication" of Russell and Whitehead in 1912 and proposed a stricter kind of implication, and his book *Symbolic Logic* with C. H. Langford (1932) listed the systems S1 to S5. Kripke's achievement was to show that these systems, and many others, match simple conditions on the accessibility relation.
+The logical systems themselves are older than this semantics. C. I. Lewis began criticising the "material implication" of Russell and Whitehead in 1912 and proposed a stricter kind of implication, and his book *Symbolic Logic* with C. H. Langford (1932) listed the systems S1 to S5. Kripke's achievement was to show that S4, S5 and many other systems match simple conditions on the accessibility relation.
 
 The weakest normal modal logic is **K**, named after Kripke. It contains classical logic, the distribution axiom
 

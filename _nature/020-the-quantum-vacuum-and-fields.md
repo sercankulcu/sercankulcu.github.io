@@ -42,7 +42,7 @@ Energy differences, however, can be measured. In 1948 the Dutch physicist Hendri
 
 $$\frac{F}{A} = -\frac{\pi^2 \hbar c}{240\, d^4}$$
 
-where $$d$$ is the distance between the plates. The force grows very quickly as the plates approach. At a separation of one micrometre the pressure is about a thousandth of a pascal, but at ten nanometres it is roughly comparable to atmospheric pressure. Steve Lamoreaux measured the effect convincingly in 1997, and Umar Mohideen and Anushree Roy improved the precision to about one percent the following year.
+where $$d$$ is the distance between the plates. The force grows very quickly as the plates approach. For ideal, perfectly conducting plates one micrometre apart the pressure is about a thousandth of a pascal, but at ten nanometres the formula gives roughly atmospheric pressure. Real metals feel a weaker force at such short distances. Steve Lamoreaux measured the effect convincingly in 1997, and Umar Mohideen and Anushree Roy improved the precision to about one percent the following year.
 
 The Casimir effect is often presented as direct proof of vacuum fluctuations. That description is popular but not the only one. The physicist Robert Jaffe pointed out in 2005 that the same force can be calculated as a relativistic van der Waals force between the charges in the plates, without mentioning vacuum energy at all. The safer conclusion is more modest but still remarkable: the quantum state of a field and its allowed modes depend on the physical arrangement around it, and measurable forces can result. Even with no ordinary particles between the plates, the state of that region depends on its boundaries. "Empty" does not mean structureless.
 

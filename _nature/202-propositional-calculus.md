@@ -63,13 +63,13 @@ $$
 2^n
 $$
 
-rows. Twenty variables give about a million rows; sixty give more rows than any computer could ever check. Decidable does not mean easy.
+rows. Twenty variables give about a million rows; two hundred give more rows than any computer could ever check. Decidable does not mean easy.
 
 This gap between "solvable in principle" and "solvable in practice" is the subject of the **Boolean satisfiability problem**, SAT: is there some assignment that makes a given formula true? In 1971 Stephen Cook proved that SAT is NP-complete, the first problem shown to have this property (Leonid Levin reached a similar result independently in the Soviet Union). Every problem in NP can be translated into SAT, so a fast general method for SAT would give fast methods for scheduling, planning, circuit design and much else. Nobody has found one, and most researchers believe none exists. In practice, modern SAT solvers handle huge industrial formulas from hardware and software verification remarkably well, which is a strange position: a problem believed to be hard in the worst case and routinely solved in real cases.
 
 ## From logic to circuits
 
-George Boole had already treated logic as algebra in the 1840s and 1850s, with 1 and 0 standing for true and false and the connectives behaving like operations. In 1937 Claude Shannon, then a master's student at MIT, showed that this algebra describes networks of electrical switches. After that, the connection became physical. An AND gate implements conjunction, an OR gate disjunction, a NOT gate negation. Every processor is, at bottom, a very large propositional formula realised in silicon.
+George Boole had already treated logic as algebra in the 1840s and 1850s, with 1 and 0 standing for true and false and the connectives behaving like operations. In 1937 Claude Shannon, then a master's student at MIT, showed that this algebra describes networks of electrical switches. After that, the connection became physical. An AND gate implements conjunction, an OR gate disjunction, a NOT gate negation. Every processor is, at bottom, a very large network of such gates realised in silicon, with some of them connected in loops so that they can store values.
 
 The parallel goes further. Complex circuits are built from a few simple gates, just as complex formulas are built from a few connectives. A small set of rules, applied again and again, produces structures of almost any size, a theme that keeps returning in the study of recursion and computation.
 
@@ -77,4 +77,4 @@ The parallel goes further. Complex circuits are built from a few simple gates, j
 
 The same simplicity that makes propositional logic tractable also limits it. It cannot express "All humans are mortal" in any useful way; it can only give the whole sentence a letter. It has no way to talk about individuals, their properties, or the words "all" and "some", so it cannot see why "All humans are mortal" and "Socrates is a human" together imply "Socrates is mortal". To analyse sentences from the inside we need predicate calculus.
 
-That step has a cost. As formal languages become more expressive, they lose some of the pleasant properties described here: predicate logic keeps completeness but loses decidability. Propositional calculus sits at the safe end of this trade-off. It is the one part of logic where reasoning can be reduced entirely to explicit symbolic rules and checked by a machine, and that success is exactly what makes us want to push the same method further.
+That step has a cost. As formal languages become more expressive, they lose some of the pleasant properties described here: predicate logic keeps completeness but loses decidability. Propositional calculus sits at the safe end of this trade-off. It is a part of logic where every question of validity can be settled by explicit symbolic rules that a machine can follow, and that success is exactly what makes us want to push the same method further.

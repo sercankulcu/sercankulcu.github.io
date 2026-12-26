@@ -119,7 +119,7 @@ $$
 P=NP
 $$
 
-A year later Richard Karp showed that twenty-one other well-known problems are NP-complete, and thousands have been added since. The decision version of the travelling salesperson problem (is there a tour of length at most $$K$$?), Clique (does a graph contain $$k$$ vertices all connected to each other?) and Independent Set ($$k$$ vertices with no edges between them) are all on the list, along with problems in scheduling, packing and puzzles. On the surface these problems look unrelated. Underneath, efficient reductions show that they share one computational core: a fast algorithm for any of them would give fast algorithms for all. This is one of the most surprising unifications in computer science.
+A year later Richard Karp published a list of twenty-one NP-complete problems, with SAT at its head, and thousands have been added since. The decision version of the travelling salesperson problem (is there a tour of length at most $$K$$?), Clique (does a graph contain $$k$$ vertices all connected to each other?) and Independent Set ($$k$$ vertices with no edges between them) are all on the list, along with problems in scheduling, packing and puzzles. On the surface these problems look unrelated. Underneath, efficient reductions show that they share one computational core: a fast algorithm for any of them would give fast algorithms for all. This is one of the most surprising unifications in computer science.
 
 The mirror image of NP is **co-NP**, the class of complements of NP problems. For SAT, a satisfying assignment is a short certificate that the answer is yes. For the complementary question, whether a formula is a tautology, no short certificate is known in general. Whether
 

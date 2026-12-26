@@ -101,7 +101,7 @@ The theorem has important consequences. If a first-order theory is syntactically
 
 Students often ask how Gödel could prove both completeness and incompleteness. The answer is that the two theorems are about different things.
 
-The completeness theorem is about first-order logic itself: every sentence true in all models of the premises can be proved. The first incompleteness theorem is about particular theories written in that logic: a consistent, effectively axiomatized theory strong enough for basic arithmetic cannot prove or refute every arithmetic sentence. There is no conflict, because a sentence that is true in the standard natural numbers need not be true in every model of the theory. Logical validity means truth in every model; arithmetic truth means truth in one intended structure. A Gödel sentence is true in the standard model but false in some non-standard ones, so by completeness it cannot be provable.
+The completeness theorem is about first-order logic itself: every sentence true in all models of the premises can be proved. The first incompleteness theorem is about particular theories written in that logic: a consistent, effectively axiomatized theory strong enough for basic arithmetic cannot prove or refute every arithmetic sentence. There is no conflict, because a sentence that is true in the standard natural numbers need not be true in every model of the theory. Logical validity means truth in every model; arithmetic truth means truth in one intended structure. A Gödel sentence is true in the standard model but not provable, so by completeness it must be false in some non-standard model.
 
 A simple example shows how much meaning the axioms supply. The sentence
 

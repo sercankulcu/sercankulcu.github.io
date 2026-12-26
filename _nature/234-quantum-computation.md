@@ -50,7 +50,7 @@ $$
 \frac{\lvert 00\rangle+\lvert 11\rangle}{\sqrt2}
 $$
 
-Measure either qubit and you get 0 or 1 at random, but the two results always agree. Such correlations go beyond anything a local hidden-variable model can reproduce, and Bell's theorem makes that statement precise. Even so, entanglement cannot be used to send a message faster than light, because each side on its own sees only random results.
+Measure either qubit and you get 0 or 1 at random, but the two results always agree. That much could be imitated by two classical bits set equal in advance. When the qubits are measured in several different bases, however, the correlations go beyond anything a local hidden-variable model can reproduce, and Bell's theorem makes that statement precise. Even so, entanglement cannot be used to send a message faster than light, because each side on its own sees only random results.
 
 Computation proceeds by applying **quantum gates**, which are unitary transformations: the X gate (a quantum NOT), phase gates, the controlled-NOT, and the Hadamard gate, which turns $$\lvert 0\rangle$$ into
 
@@ -78,7 +78,7 @@ oracle queries. This is a quadratic speedup, not an exponential one, but it appl
 
 This brings us to the most common misconception: that quantum computers make all hard problems easy. No known quantum algorithm solves NP-complete problems efficiently, and Grover's square-root speedup is known to be optimal for unstructured search. The class **BQP** contains the decision problems a quantum computer can solve efficiently with bounded error. It is the quantum analogue of efficient probabilistic computation, and its exact relationship to NP is unknown. Quantum speedup is selective: it depends on problem structure that interference can exploit.
 
-Quantum computers also do not escape the limits of computability. Anything a quantum computer can compute, a classical computer can also compute, only much more slowly, so the ordinary Church–Turing thesis is untouched and no quantum algorithm solves the halting problem. What quantum computing challenges is the **extended** Church–Turing thesis, the claim that any reasonable physical model of computation can be simulated efficiently by a probabilistic classical machine. If Shor's algorithm can be run at scale, that strong claim fails. Quantum computing changes how efficiently we can compute, not what is computable at all.
+Quantum computers also do not escape the limits of computability. Anything a quantum computer can compute, a classical computer can also compute, only much more slowly, so the ordinary Church–Turing thesis is untouched and no quantum algorithm solves the halting problem. What quantum computing challenges is the **extended** Church–Turing thesis, the claim that any reasonable physical model of computation can be simulated efficiently by a probabilistic classical machine. If Shor's algorithm can be run at scale, and factoring really is hard for classical machines, that strong claim fails. Quantum computing changes how efficiently we can compute, not what is computable at all.
 
 ## From Theory to Machines
 

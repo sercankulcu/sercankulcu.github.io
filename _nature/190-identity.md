@@ -47,7 +47,7 @@ Derek Parfit, who discussed these cases in *Reasons and Persons* (1984), drew a 
 
 ## Sameness at Other Levels
 
-Biology has its own version of the problem. An organism replaces its cells, exchanges matter with its surroundings and sometimes changes form completely, as a caterpillar does in becoming a butterfly. What makes it one entity is developmental and metabolic continuity; life is more like a process than a fixed object. Species raise the question at a larger scale. Lineages persist while their properties change, and there is no single generation at which one species turns into another, so identity here applies to historical populations rather than individuals.
+Biology has its own version of the problem. An organism replaces its cells, exchanges matter with its surroundings and sometimes changes form completely, as a caterpillar does in becoming a butterfly. What makes it one entity is developmental and metabolic continuity; life is more like a process than a fixed object. Species raise the question at a larger scale. Lineages persist while their properties change, and there is usually no single generation at which one species turns into another, so identity here applies to historical populations rather than individuals.
 
 Human institutions are different again. A university survives complete turnover of its students, staff and buildings, and a country can change its borders, constitution and government while still being treated as the same state. Their identity depends on legal continuity, organisation and social recognition, which makes it partly a matter of convention and history. A copied computer file shows another split: the copy has the same content but is a different instance, so information identity and object identity come apart.
 

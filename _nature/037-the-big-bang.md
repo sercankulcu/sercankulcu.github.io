@@ -14,7 +14,7 @@ tags:
    - origins
 ---
 
-The Big Bang is one of the most famous ideas in science and also one of the most misunderstood. The name itself does not help. Fred Hoyle used it on BBC radio in 1949, partly to make fun of a theory he did not accept, and it suggests an explosion: a tiny object bursts, matter flies outward, and empty space waits outside to receive it. Modern cosmology says something different. The Big Bang model describes an early universe that was much hotter, denser and more uniform than today, and that has been expanding and cooling ever since. It is a theory of how the universe has changed over time, not a picture of a bomb going off inside a room.
+The Big Bang is one of the most famous ideas in science and also one of the most misunderstood. The name itself does not help. Fred Hoyle used it on BBC radio in 1949, to give listeners a vivid picture of a theory he did not accept, and it suggests an explosion: a tiny object bursts, matter flies outward, and empty space waits outside to receive it. Modern cosmology says something different. The Big Bang model describes an early universe that was much hotter, denser and more uniform than today, and that has been expanding and cooling ever since. It is a theory of how the universe has changed over time, not a picture of a bomb going off inside a room.
 
 ## Not an Explosion in Space
 

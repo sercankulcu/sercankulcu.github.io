@@ -29,7 +29,7 @@ $$
 F P
 $$
 
-says that at some future point P holds, as in "every submitted request is eventually answered".
+says that at some future point P holds, as in "the program eventually finishes".
 
 $$
 X P

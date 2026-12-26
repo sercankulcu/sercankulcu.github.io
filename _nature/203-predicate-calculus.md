@@ -14,7 +14,7 @@ tags:
    - formal-systems
 ---
 
-Propositional logic treats whole statements as atoms. That is useful, and it is also limiting. Take the oldest example in logic: all humans are mortal; Socrates is human; therefore Socrates is mortal. In propositional logic these are three unrelated letters, $$P$$, $$Q$$ and $$R$$, and nothing connects them. The argument is obviously valid, but its validity lives inside the sentences, in the way "human" and "mortal" are shared between them. To see it, logic has to talk about objects, properties, relations and quantities such as "all" and "some". This is the job of **predicate calculus**, and its most important form is **first-order logic**, worked out by Frege in 1879 and given its modern shape in the 1910s and 1920s.
+Propositional logic treats whole statements as atoms. That is useful, and it is also limiting. Take the oldest example in logic: all humans are mortal; Socrates is human; therefore Socrates is mortal. In propositional logic these are three unrelated letters, $$P$$, $$Q$$ and $$R$$, and nothing connects them. The argument is obviously valid, but its validity lives inside the sentences, in the way "human" and "mortal" are shared between them. To see it, logic has to talk about objects, properties, relations and quantities such as "all" and "some". This is the job of **predicate calculus**, and its most important form is **first-order logic**. Frege worked out the logic of quantifiers in 1879, and the first-order part was separated from it and given its modern shape in the 1910s and 1920s.
 
 ## The language
 
@@ -94,7 +94,7 @@ Two further results show how much, and how little, first-order axioms can contro
 
 The **Löwenheim–Skolem theorem**, which goes back to Leopold Löwenheim in 1915 and Skolem in 1920 and was later extended upwards by Alfred Tarski, adds that a first-order theory with an infinite model in a countable language has models of every infinite size. In particular, the axioms of set theory, which prove that uncountable sets exist, have a countable model if they have any model at all. This is the **Skolem paradox**. It is not a contradiction: inside the countable model, the function that would count a "large" set is simply missing. But it shows that first-order axioms cannot pin down the size of their own domain.
 
-So first-order theories of infinite structures are usually not **categorical**: their models are not all isomorphic, not even the models of arithmetic, where we might hope for exactly one. A gap opens between formal axioms and the interpretation we intend.
+So first-order theories of infinite structures are never **categorical**: their models are not all isomorphic, not even the models of arithmetic, where we might hope for exactly one. A gap opens between formal axioms and the interpretation we intend.
 
 ## Expressive power and its price
 

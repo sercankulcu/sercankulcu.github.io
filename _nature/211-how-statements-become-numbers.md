@@ -93,7 +93,7 @@ $$
 
 denotes the numeral for the Gödel number of $$G$$. The proof is short once the machinery is in place. Let $$A(x)$$ be the formula "$$F$$ holds of the diagonal of $$x$$", that is, of the code obtained by substituting $$x$$ into the formula coded by $$x$$. Let $$n$$ be the Gödel number of $$A$$, and let $$G$$ be $$A$$ with the numeral for $$n$$ substituted, so $$G$$ says that $$F$$ holds of the diagonal of $$n$$. But the diagonal of $$n$$ is, by definition, the code of $$A$$ with $$n$$ substituted, which is the code of $$G$$. So $$G$$ says that $$F$$ holds of its own code, and because the system can compute the diagonal function, it can prove this equivalence. Quine's sentence has exactly the same shape: $$A$$ is the quoted phrase, and $$G$$ is the phrase preceded by its quotation.
 
-The lemma is a fixed-point theorem. Earlier pieces in the series met fixed points in dynamical systems, in quines and in the lambda calculus's Y combinator, where a function is made to receive itself. Here the same pattern appears in logic: for every property $$F$$, some sentence is equivalent to the claim that it has that property.
+The lemma is a fixed-point theorem. Earlier pieces in the series met fixed points in dynamical systems, in quines and in the lambda calculus's Y combinator, where a function is made to receive itself. Here the same pattern appears in logic: for every property $$F$$ that the language can express, some sentence is equivalent to the claim that it has that property.
 
 ## The Gödel sentence
 

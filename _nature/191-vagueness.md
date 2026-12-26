@@ -41,7 +41,7 @@ All these theories face **higher-order vagueness**. If we divide cases into clea
 
 ## Vagueness in the World
 
-Vagueness is not confined to philosophy seminars. Evolution produces continua: populations diverge gradually, and there is no single generation in which one species becomes another. The concept of life is clear in central cases but blurs at the edges, where viruses challenge simple definitions in one way and prions in another. Questions about consciousness, which this series reaches later, raise the same issue: there may be no exact point where it begins, and sharp yes-or-no labels can claim more than the evidence supports. Here vagueness can be conceptual and epistemic at the same time.
+Vagueness is not confined to philosophy seminars. Evolution produces continua: populations diverge gradually, and there is usually no single generation in which one species becomes another. The concept of life is clear in central cases but blurs at the edges, where viruses challenge simple definitions in one way and prions in another. Questions about consciousness, which this series reaches later, raise the same issue: there may be no exact point where it begins, and sharp yes-or-no labels can claim more than the evidence supports. Here vagueness can be conceptual and epistemic at the same time.
 
 Psychology adds another layer. Eleanor Rosch's research in the 1970s showed that human categories are often organised around prototypes: a robin seems a more typical bird than a penguin. Membership can be perfectly clear (a penguin is certainly a bird) while typicality is graded, so prototype structure and vagueness interact without being the same thing.
 

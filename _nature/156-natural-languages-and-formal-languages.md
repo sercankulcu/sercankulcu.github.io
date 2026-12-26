@@ -1,7 +1,7 @@
 ---
 title: 'Natural Languages and Formal Languages'
 date: 2025-11-14
-description: "Natural languages grow and lean on listeners, while formal ones are designed and explicit, a contrast traced through Backus-Naur Form and the Chomsky hierarchy."
+description: "A Turkish newspaper's 1933 contest between two words for pen, set beside the ALGOL 60 report and its BNF, shows who decides what is correct in a language."
 permalink: /nature/156-natural-languages-and-formal-languages/
 chapter: 9
 chapter_title: 'Language, Syntax, and Meaning'
@@ -14,56 +14,51 @@ tags:
    - logic
 ---
 
-English and Turkish are languages. Python is called a programming language, and predicate logic is called a formal language. All of these systems use symbols and rules for combining them, so it is tempting to treat them as members of one family. But they are different kinds of thing, and the differences explain a great deal about why computers find human language hard and why humans find formal notation tiring.
+In the spring of 1933 the Ankara newspaper *Hâkimiyet-i Milliye* began printing a short list of Arabic and Persian words every day and asking its readers to send in Turkish ones to replace them. In July it explained the rules of the game with an example. *Kalem*, the ordinary word for a pen, came from Arabic, and it would not be thrown out. A Turkish word, *yazak*, built on the verb "to write", would be used beside it, and whichever of the two proved more popular would survive.
 
-## Grown and Designed
+Twenty-seven years later, in January 1960, thirteen people met in Paris to settle a language of a different kind. They came from seven countries, they conferred for six days, and the result was ALGOL 60, a notation for writing algorithms.
 
-Natural languages such as English, Turkish, Japanese and Arabic arose historically in human communities. Nobody designed them from the beginning. No committee sat down and wrote English grammar from scratch; the grammar books came centuries after the language and describe what speakers already do. Natural languages also never stop changing. Words drift in meaning, pronunciation shifts, and grammatical endings wear away, mostly without anyone deciding it.
+English and Turkish are called natural languages, ALGOL and predicate logic formal ones, and the usual account of the difference is that the first kind grew while the second was designed. The Turkish case spoils that account, because a large part of modern Turkish vocabulary was designed, by committee, in the last hundred years. I think the difference lies elsewhere, in who has the last word on whether an expression is correct.
 
-A formal language is the opposite. It is specified mathematically: an alphabet of symbols, a set of formation rules, and the set of strings those rules allow. The formulas of a logical calculus, the strings matched by a regular expression and the syntactically correct programs of a programming language are all formal languages in this sense. They can change too, but the change is explicit. Python 3 was announced, documented and released in 2008, and programs written for Python 2 had to be updated deliberately. The nearest thing in a natural language is a reform like the Turkish one, which changed the alphabet by law in 1928 and, from 1932 on, replaced thousands of Arabic and Persian words with new or revived Turkish ones. Even that worked on a language people already spoke. Its basic grammar was left largely alone, and speakers decided over the years which of the new words would live.
+## A Country Asked for Words
 
-Both kinds of language have grammar, and both can generate infinitely many valid expressions. The difference is not generativity. It is that natural grammar has to be inferred from the behaviour of speakers, while formal grammar is written down before anyone uses it. That is why formal languages are so much easier to analyse mathematically.
+Turkish had already been changed by decree once. Atatürk was told in 1928 that a move from Arabic to Latin letters would need five years, or fifteen, and answered that it would happen in three months or not at all. The law was passed on 1 November, and the state could enforce it, because schools, newspapers and offices all passed through its hands. Vocabulary was harder. The Turkish Language Society, founded in 1932, asked for words from the whole country. Governors chaired collection committees; officers, teachers, doctors and tax officials wrote down what they heard people say. According to Geoffrey Lewis, whose history of the reform is the standard one in English, 125,988 slips came back within a year, and 35,357 words were left after checking. Scholars added many more from old texts and from other Turkic languages.
 
-## How Much Is Left to the Listener
+The results appeared in 1934 in a two-volume work, the *Tarama Dergisi*, and for a while they made matters worse. For *hediye*, "gift", a writer could choose among seventy-seven replacements. The linguist Agop Dilâçar described a visit to the editor of the newspaper *Akşam*, who had written his leading article in the usual Ottoman style. An office boy carried it to a man called the substitutor, who opened the *Tarama Dergisi* and put in Turkish words he liked, without looking at the syntax. In another newspaper another substitutor might have chosen different words for the same article.
 
-The deepest practical difference concerns ambiguity and context. Chomsky's well-known example "Flying planes can be dangerous" can mean that piloting planes is dangerous or that planes in the air are dangerous. A human reader rarely notices the problem, because the surrounding conversation settles it. Likewise "Put it there" is a complete instruction between two people standing in a kitchen, even though it names neither the object nor the place. Natural language can stay short because a human interpreter fills the gaps with shared knowledge about reference, intention and situation.
+What happened next was selection by use, as the 1933 announcement had promised. *Armağan* did establish itself for "gift", but *hediye* is still said every day. For *hikâye*, "story", the volumes offered twenty-two possibilities, and the word that later took over much of its ground, *öykü*, was not one of them. Technical words behaved differently. In a small geometry book of 1937, written by Atatürk himself, *müselles* became *üçgen* for a triangle and *zaviye* became *açı* for an angle. Those words went into the schoolbooks, and nobody now learns geometry with the old ones.
 
-Formal languages cannot count on such an interpreter, so they move the information into explicit rules. A logical formula or a program must be interpretable exactly enough to support proof, computation and verification, and an unresolved ambiguity there is a failure, not a nuance. Context is not eliminated completely, since a variable name still depends on its scope, but it is formalised and kept small.
+## Thirteen People and a Grammar
 
-The same difference shows up in how errors are handled. "Yesterday me go shop" is not standard English, yet any listener understands it. A compiler, by contrast, usually rejects a program with one missing bracket. Formal languages draw a sharp line between valid and invalid strings, while grammaticality in natural language is graded: some sentences feel slightly awkward, others strange, others impossible. Natural language also carries pragmatics. A sentence can imply far more than it states, and a listener reads intention behind the words. Formal systems try hard not to depend on anything unstated.
-
-Natural language is also redundant. Agreement endings, function words and predictable patterns repeat information, which helps communication survive noise. Formal notation usually prefers compactness, though programming languages add some redundancy back, through keywords and type declarations, to help human readers. Every design is a trade-off between precision and flexibility.
-
-## Grammars, Machines and the Chomsky Hierarchy
-
-Programming-language syntax is usually described with a notation such as **Backus–Naur Form**. John Backus introduced it to describe ALGOL 58, and Peter Naur used it in the ALGOL 60 report, which made it standard. A rule looks like this:
+The Paris group aimed at something no language academy has ever had, a complete description of which strings belong to the language. It was written in a notation that John Backus had introduced for an earlier version of ALGOL and that Peter Naur, the editor of the report, improved; it is now called **Backus–Naur Form**, or BNF. The report's definition of an identifier, the name of a variable, is a single rule:
 
 ```text
-<expr> ::= <expr> "+" <term> | <term>
+<identifier> ::= <letter> | <identifier> <letter> | <identifier> <digit>
 ```
 
-It says that an expression is either a term, or an expression followed by a plus sign and a term. From such rules a parser can decide exactly which strings fit the grammar and what structure they have.
+An identifier is a letter, or an identifier followed by a letter, or an identifier followed by a digit. So `x`, `rate2` and `a1b` are identifiers and `2rate` is not, and no survey of programmers is needed to find out. This is what a **formal language** is in the mathematical sense: an alphabet, together with a precisely defined set of strings over it. Expressions can be given rules of the same kind. In simplified form:
 
-Formal language theory also asks which machines can recognise which languages. Finite automata recognise the regular languages; pushdown automata, which add a stack, recognise the larger class of context-free languages. In 1956 Noam Chomsky compared kinds of grammar by their expressive power, and in 1959 he set out the four levels now known as the Chomsky hierarchy: regular, context-free, context-sensitive and recursively enumerable. The hierarchy came out of work on human language, but it became one of the foundations of theoretical computer science, compiler construction and parsing.
+```text
+<expr> ::= <term> | <expr> "+" <term>
+<term> ::= <identifier> | "(" <expr> ")"
+```
 
-Human language does not fit neatly into one level. For a long time it was argued whether natural syntax was context-free. Stuart Shieber's 1985 study of Swiss German showed that its cross-serial dependencies, in which several verbs must match several earlier noun phrases in the same order, go beyond context-free grammar. Natural syntax contains complexities that toy grammars do not capture.
+These two small grammars differ in power. To check an identifier, a machine reads from left to right and needs to remember only whether it has seen a legal beginning. Languages that can be recognised with a fixed, finite memory are called **regular**. Expressions allow brackets inside brackets to any depth, so the machine must keep track of how many are still open, and a fixed memory cannot do that. A stack can, and the languages recognised by a finite machine with a stack are the **context-free** ones, which are also the languages that BNF can describe. Noam Chomsky had arranged such classes in order, in papers of 1956 and 1959: regular, context-free, context-sensitive and recursively enumerable. This is the **Chomsky hierarchy**. He had human language in mind, and compiler writers soon found the ordering useful too.
 
-## The Middle Ground
+## Where Both Grammars Run Out
 
-Many real systems sit between the two poles. Programming languages are formal in their syntax but human in their use: programmers rely on names, comments, conventions and shared intentions, so a program has a machine meaning and a human meaning at the same time. Some languages use English-like keywords such as `if`, `while` and `return`, but this surface resemblance does not make them natural languages; their syntax and semantics remain fully constrained.
+The neat picture has a gap on each side, and the two gaps have a similar shape. ALGOL demands that a variable be declared before its block may use it, so that a name in one place must match a name in another, however long the name is. A context-free grammar cannot state that. Robert Floyd argued in 1962 that no grammar of the BNF type could define ALGOL 60 completely, and the report had in fact put such requirements into English sentences beside the rules.
 
-Logic goes further in the other direction. Symbols such as
+On the natural side, the question whether any human language goes beyond context-free grammar was argued over for years. The accepted counterexample came from Swiss German, in work done independently by Riny Huybregts and Stuart Shieber and published in 1984 and 1985. In the clause *mer em Hans es huus hälfed aastriiche*, "we helped Hans paint the house", the nouns come first and the verbs follow in the same order. "Helped" demands the dative *em Hans*, "paint" demands the accusative *es huus*, and further nouns and verbs can be added, so that the first noun must match the first verb, the second the second, and so on. If this can go on without limit, the crossed matching is more than a stack can manage.
 
-$$
-\forall,\ \exists,\ \land,\ \lor
-$$
+The two facts were established in different ways. To know what ALGOL requires, one opens the report. Shieber asked speakers. When he changed the case on Hans, his informants rejected the sentence and named the case marking as the fault. A linguist's grammar of Swiss German is a theory about those judgements, and if it disagrees with the speakers, the grammar is wrong. If a program disagrees with the grammar of ALGOL, the program is wrong.
 
-are given precise rules, and logic gives up most of the richness of ordinary speech to gain clarity. Mathematics mixes both layers. A proof contains prose, equations and diagrams, and it needs rigorous notation and human explanation together.
+## The Best Case Against This
 
-Other domains try to make natural language behave more formally. Aircraft maintenance manuals are often written in ASD Simplified Technical English, a **controlled natural language** with a restricted vocabulary and short sentences, so that readers whose first language is not English are less likely to misread an instruction. Legal writing aims at precision too, yet it remains natural language: courts still have to interpret it in the light of precedent, context and institutional practice. Translation between natural languages must preserve meaning, tone and cultural implication, not just substitute symbols. A compiler translating source code into intermediate representation and machine code can be exact, because the semantics on both sides are defined.
+The objection I take most seriously is that formal languages have users too, and that documents do not interpret themselves. The ALGOL report proves it. In February 1960 Naur had a telephone call from Adriaan van Wijngaarden, speaking also for Edsger Dijkstra, about what it should mean for a procedure to use its own name inside its body. Naur added one English sentence, and other members found out later that they had approved recursion. When the report was revised, its authors listed five matters they had failed to settle, among them the side effects of functions. The syntax was exact, while the meaning depended on readers of English.
 
-## Precision Does Not Remove Interpretation
+Users can also refuse to follow. Python 3 was released in December 2008 as a deliberate break with Python 2, and so many programmers stayed where they were that support for the old version ended only on 1 January 2020. They resemble the people who go on saying *hediye*.
 
-It would be wrong to conclude that formal languages need no interpretation. Exact syntax does not make a string meaningful on its own. A logical formula needs a model in which it is true or false, and a program needs an execution model that says what its statements do. Formal precision does not abolish interpretation; it writes the interpretation down.
+I accept all of this, and it narrows the claim. Programmers could delay Python 3, but during those eleven years no amount of Python 2 code made the old `print "hello"` legal in the new language. A program written that way failed at the first line. With Turkish, use is the only court there is. A word that enough people say is Turkish, whatever the Society has printed, and a word that nobody says is only an entry in the *Tarama Dergisi*. The same dependence on people is what lets natural languages leave so much unsaid: a listener can repair a wrong ending or guess what "it" refers to, and a compiler has no licence to do either.
 
-Natural languages, for their part, are not simply sloppy formal languages. They are efficient because human intelligence is part of the communication system. What looks underspecified on paper is often perfectly adequate between people who share a situation. Formal languages put less trust in context and pay for it with rigidity; natural languages spread the work of interpretation across speaker and listener and pay for it with ambiguity. The two differ less in whether they have structure than in how explicit that structure is, how much context they allow, how their semantics is fixed and how they treat error. They are both systems of representation, built, or grown, for different jobs.
+Committees therefore do best with a natural language where it is used most like a formal one, in technical terms that are defined in a book and taught in a classroom. The experiment of 1933 can be checked in any stationery shop in Turkey. *Yazak* is not on the shelves. A child who starts school there buys a *kalem*, and a few years later draws an *üçgen* with it.

@@ -23,7 +23,7 @@ It might seem that self-assembly fights against the second law of thermodynamics
 
 ## The Molecules of Life
 
-The hydrophobic effect builds the cell's own boundaries. Many lipids have a water-attracting head and water-avoiding tails. In water they spontaneously form **micelles**, with tails hidden inside and heads facing out, or **bilayers**, two sheets of lipids tail to tail. The bilayer is the basic structure of every cell membrane, so here physical chemistry directly produces biological architecture.
+The hydrophobic effect builds the cell's own boundaries. Many lipids have a water-attracting head and water-avoiding tails. In water they spontaneously form **micelles**, with tails hidden inside and heads facing out, or **bilayers**, two sheets of lipids tail to tail. The bilayer is the basic structure of almost every cell membrane, so here physical chemistry directly produces biological architecture.
 
 Specific assembly depends on **molecular recognition**: a molecule's shape and chemistry determine which partners it binds. The old lock-and-key metaphor captures the idea of fit, but real molecules are flexible, and binding often involves **induced fit**, in which both partners change shape as they come together. Recognition is dynamic rather than rigid.
 

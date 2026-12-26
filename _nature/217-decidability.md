@@ -82,7 +82,7 @@ The integers produce undecidability even in very concrete questions. Hilbert's t
 
 ## Living with undecidability
 
-The same limits shape computing. The syntax of a programming language is decidable, since a parser always finishes, but semantic questions about what programs do usually are not. **Rice's theorem**, proved by Henry Rice in his 1951 doctoral work, says that every non-trivial property of the behaviour of programs, as opposed to their text, is undecidable. "Will this variable ever be null here?" cannot be answered perfectly for all programs.
+The same limits shape computing. The syntax of a programming language is decidable, since a parser always finishes, but semantic questions about what programs do usually are not. **Rice's theorem**, proved by Henry Rice in his 1951 doctoral work, says that every non-trivial property of the function a program computes, as opposed to its text, is undecidable. Questions about a program's run often share this fate: "Will this variable ever be null here?" cannot be answered perfectly for all programs.
 
 Language designers respond by limiting power. Type systems are usually designed so that type checking is decidable, because a compiler must finish. Type inference in ML-style languages, based on the Hindley–Milner system, always terminates, while full type inference for more expressive systems such as System F is known to be undecidable. Static analysers, verifiers and model checkers use conservative approximations, time limits, restricted languages and heuristics. A problem can be undecidable in general and still tractable in the cases that matter in practice.
 

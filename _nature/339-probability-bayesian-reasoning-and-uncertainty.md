@@ -74,7 +74,7 @@ which says that learning $$B$$ tells us nothing about $$A$$. Independence is ass
 
 ## Bayes' Theorem
 
-From the definition of conditional probability follows the theorem named after Thomas Bayes, an eighteenth-century English minister whose essay on the subject was published after his death in 1763:
+From the definition of conditional probability follows the theorem named after Thomas Bayes, an eighteenth-century English minister whose essay on the subject was published in 1763, two years after his death:
 
 $$
 P(H \mid E)=\frac{P(E \mid H)P(H)}{P(E)}

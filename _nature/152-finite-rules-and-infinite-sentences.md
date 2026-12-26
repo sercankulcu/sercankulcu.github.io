@@ -14,7 +14,7 @@ tags:
    - syntax
 ---
 
-No one has heard every possible sentence, yet we understand new ones all the time. "The blue astronaut borrowed a violin from a robot on Mars" is almost certainly new to you, and still its meaning is clear at once. This is one of the defining properties of language: **finite resources can generate unbounded expression.** In 1836 the German scholar Wilhelm von Humboldt described language as making "infinite use of finite means", a phrase Noam Chomsky later made famous. This essay looks at how that works.
+No one has heard every possible sentence, yet we understand new ones all the time. "The blue astronaut borrowed a violin from a robot on Mars" is almost certainly new to you, and still its meaning is clear at once. This is one of the defining properties of language: **finite resources can generate unbounded expression.** In a work published in 1836, a year after his death, the German scholar Wilhelm von Humboldt described language as making "infinite use of finite means", a phrase Noam Chomsky later made famous. This essay looks at how that works.
 
 ## From Combinations to Rules
 
@@ -60,7 +60,7 @@ $$
 
 does the same in another direction: "the scientist who wrote the paper", then "the scientist who wrote the paper that described the experiment", and so on. Structures sit inside structures of the same kind.
 
-Repetition alone is not the point. A system that writes "A A A A..." can also produce arbitrarily long strings, but it says nothing new with each step. A finite-state machine can loop forever too, yet it cannot keep track of nested dependencies, such as matching each subject with its own verb across several embedded clauses. That limitation, which Chomsky pointed out in the 1950s, is one reason linguists turned to hierarchical grammars, and it led to the classification of grammars by power that later essays in this part discuss in more detail. What matters here is that human language combines unboundedness with real structural and semantic variety.
+Repetition alone is not the point. A system that writes "A A A A..." can also produce arbitrarily long strings, but it says nothing new with each step. A finite-state machine can loop forever too, yet it cannot keep track of dependencies nested to an unlimited depth, such as matching each subject with its own verb however many clauses are embedded. That limitation, which Chomsky pointed out in the 1950s, is one reason linguists turned to hierarchical grammars, and it led to the classification of grammars by power that later essays in this part discuss in more detail. What matters here is that human language combines unboundedness with real structural and semantic variety.
 
 No one ever produces an infinite sentence. The claim is that the rules contain no built-in maximum depth. This is **potential infinity**: the process could go on if memory, attention, breath and time allowed. Linguists distinguish this underlying knowledge, called competence, from actual use, called performance. Center embedding shows the gap clearly. "The dog the cat chased barked" is hard but manageable. "The dog the cat the boy saw chased barked" follows the same rule one level deeper, and most readers have to work it out on paper: the boy saw the cat, the cat chased the dog, the dog barked. The grammar permits the structure; working memory struggles with it.
 
@@ -68,7 +68,7 @@ This also explains how a finite brain can hold an unbounded system. It does not 
 
 ## Productivity Inside Words
 
-Generativity is not limited to sentences. Linguists call the ability of a rule to apply to new cases **productivity**. In 1958 the psycholinguist Jean Berko Gleason showed young children a drawing of an invented bird-like creature and said, "This is a wug. Now there are two of them. There are two..." Children of four and five answered "wugs" without hesitation, although they could never have heard the word. They had learned the plural rule, not just a list of plurals. Prefixes work the same way: if a new adjective enters English, speakers immediately understand its form with *un-*.
+Generativity is not limited to sentences. Linguists call the ability of a rule to apply to new cases **productivity**. In 1958 the psycholinguist Jean Berko Gleason showed young children a drawing of an invented bird-like creature and said, "This is a wug. Now there is another one. There are two of them. There are two..." Most children of four and five answered "wugs", although they could never have heard the word. They had learned the plural rule, not just a list of plurals. Prefixes work the same way: if a new adjective enters English, speakers immediately understand its form with *un-*.
 
 Compounding can even be recursive. English allows *coffee cup*, then *coffee cup holder*, then *coffee cup holder design*. Turkish, an agglutinative language, shows morphological productivity in an extreme form, since suffixes can be stacked to build long words that express what English needs a whole clause for, as in *evlerimizdekiler*, "the ones in our houses." Speakers understand such forms because they know the rules for each suffix, not because they have memorized the whole word.
 

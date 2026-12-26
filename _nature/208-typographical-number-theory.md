@@ -13,7 +13,7 @@ tags:
    - godel
 ---
 
-Arithmetic feels like a subject about meaning. When we write that two plus one is three, we think about numbers, about adding, about two quantities being equal. A formal system does not need to think about any of this. It only needs symbols and rules for moving them around. Douglas Hofstadter built **Typographical Number Theory**, or **TNT**, to make this idea concrete for readers of *Gödel, Escher, Bach* (1979), the book that won him the Pulitzer Prize. TNT is a complete formal language for the arithmetic of the natural numbers, small enough to hold in your head and strong enough to be subject to Gödel's theorem.
+Arithmetic feels like a subject about meaning. When we write that two plus one is three, we think about numbers, about adding, about two quantities being equal. A formal system does not need to think about any of this. It only needs symbols and rules for moving them around. Douglas Hofstadter built **Typographical Number Theory**, or **TNT**, to make this idea concrete for readers of *Gödel, Escher, Bach* (1979), the book that won him the Pulitzer Prize. TNT is a full formal language for the arithmetic of the natural numbers, small enough to hold in your head and strong enough to be subject to Gödel's theorem.
 
 The word "typographical" is the key. Hofstadter wanted readers to see formulas as shapes on a page, the way a printer sees them. A theorem of TNT is a string of characters that can be produced by applying certain rules to certain starting strings. Whether the string says something true about numbers is a separate question, asked later and from outside the system.
 
@@ -61,7 +61,7 @@ means that two plus one is three, but to the system it is first of all a string 
 
 ## Axioms and rules
 
-TNT starts from five axioms, Hofstadter's version of the Peano axioms. The first says that zero is not the successor of any number, so the sequence of numbers never loops back. The others define addition and multiplication by recursion:
+TNT starts from five axioms, Hofstadter's version of the Peano axioms. The first says that zero is not the successor of any number, so the sequence of numbers never loops back to its start. The others define addition and multiplication by recursion:
 
 $$
 a+0=a
@@ -99,7 +99,7 @@ $$
 Q
 $$
 
-whatever $$P$$ and $$Q$$ are about. The rule of **specification** lets us replace a universally quantified variable by any term, so from
+whatever $$P$$ and $$Q$$ are about. The rule of **specification** lets us replace a universally quantified variable by a term, as long as no variable in that term gets caught by another quantifier, so from
 
 $$
 \forall a\,(a+0=a)

@@ -78,7 +78,7 @@ This captures local patterns well but cannot see long-range context. It also suf
 
 ## Embeddings, Transformers and Large Models
 
-Neural NLP introduced a different way to represent words. Instead of treating each word as an isolated symbol, it gives every word a vector, called an **embedding**, so that words used in similar contexts end up close together. Word2Vec, published by Tomas Mikolov and colleagues at Google in 2013, learned such vectors from simple prediction tasks. Its famous vector analogies drew attention, but the deeper contribution was the idea that meaning could be represented geometrically and spread across many dimensions.
+Neural NLP introduced a different way to represent words. Instead of treating each word as an isolated symbol, it gives every word a vector, called an **embedding**, so that words used in similar contexts end up close together. Word2Vec, published by Tomas Mikolov and colleagues at Google in 2013, learned such vectors from simple prediction tasks. Its famous vector analogies drew attention, but the deeper point, already present in earlier vector models, was that meaning could be represented geometrically and spread across many dimensions.
 
 This idea has an older root. In 1957 the linguist J. R. Firth wrote that "you shall know a word by the company it keeps". Distributional semantics turned that remark into a method, and modern language models apply it at enormous scale. A fixed vector per word still has a weakness, though: it cannot separate "bank of a river" from "bank account". Contextual models solve this by giving each occurrence of a word its own representation, shaped by the sentence around it.
 

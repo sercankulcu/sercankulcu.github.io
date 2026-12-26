@@ -44,7 +44,7 @@ $$
 b,\ ab,\ aab,\ aaab,\ldots
 $$
 
-Balanced parentheses can be nested without limit, as in $$()$$, $$(())$$, $$()()$$ and $$((()))$$. Arithmetic expressions such as $$1+2$$, $$(1+2)\times3$$ and $$((1+2)\times3)-4$$ can contain subexpressions inside subexpressions. Polynomials such as $$1$$, $$x+1$$ and $$x^2+3x+2$$ can have any degree. Set theory starts from the empty set and builds sets of earlier sets, with no final stage. In every case the rules are finite and the collection they define is not, because each rule can be applied to its own output.
+Balanced parentheses can be nested without limit, as in $$()$$, $$(())$$, $$()()$$ and $$((()))$$. Arithmetic expressions such as $$1+2$$, $$(1+2)\times3$$ and $$((1+2)\times3)-4$$ can contain subexpressions inside subexpressions. Polynomials such as $$1$$, $$x+1$$ and $$x^2+3x+2$$ can have any degree. Set theory starts from the empty set and builds sets of earlier sets, with no final stage. In every case the rules are finite and the collection they define is not, because some rule can be applied to its own output.
 
 A program shows the same thing in action:
 
@@ -67,13 +67,13 @@ The person most responsible for this change was Georg Cantor. In the 1870s he be
 
 Many infinite sets turn out to be countable. The integers can be listed as $$0,1,-1,2,-2,\ldots$$. The fractions can be listed too, with some cleverness. So can all finite strings over a finite alphabet: list the strings of length 1, then length 2, then length 3, and every string appears somewhere.
 
-The real numbers are different. In 1891 Cantor published his **diagonal argument**. Suppose someone claims to have a complete list of the real numbers between 0 and 1, written as infinite decimals. Build a new number by changing the first digit of the first number, the second digit of the second number, and so on down the diagonal. The new number differs from every number on the list in at least one place, so the list was not complete after all. No list can ever contain all the real numbers. They are **uncountable**, a strictly larger infinity than the natural numbers.
+The real numbers are different. In 1891 Cantor published his **diagonal argument**. Suppose someone claims to have a complete list of the real numbers between 0 and 1, written as infinite decimals. Build a new number by changing the first digit of the first number, the second digit of the second number, and so on down the diagonal, using only the digits 4 and 5 so that double spellings such as 0.5 and 0.4999... cause no trouble. The new number differs from every number on the list in at least one place, so the list was not complete after all. No list can ever contain all the real numbers. They are **uncountable**, a strictly larger infinity than the natural numbers.
 
 ## More Worlds Than Rules
 
 Put these two results side by side and something striking follows. Every rule, grammar, program or definition we could ever write is a finite string over a finite alphabet. We have just seen that such strings are countable. So there are only countably many finite descriptions in total. But there are uncountably many real numbers, and uncountably many infinite sets of natural numbers.
 
-The conclusion is unavoidable: almost all real numbers have no finite description at all. Alan Turing made a version of this precise in his 1936 paper "On Computable Numbers". He defined a real number as computable if some machine can print its digits one by one, showed that there are only countably many such machines, and concluded that the computable numbers are a tiny part of the real line. Numbers like $$\sqrt{2}$$ and $$\pi$$ have short generating rules. Most numbers do not; their digits follow no pattern that any finite rule could capture.
+For any fixed system of description the conclusion is unavoidable: almost all real numbers have no finite description in it. Alan Turing made a version of this precise in his 1936 paper "On Computable Numbers". He defined a real number as computable if some machine can print its digits one by one, and showed that there are only countably many such machines, which makes the computable numbers a tiny part of the real line. Numbers like $$\sqrt{2}$$ and $$\pi$$ have short generating rules. Most numbers do not; their digits follow no pattern that any finite rule could capture.
 
 This is a useful correction to the theme of this chapter. Finite rules can define infinite worlds, but only some of them. The infinities that rules can reach are the structured ones, the ones with a pattern that can be stated. The rest, which is most of them in Cantor's sense, can be proved to exist but never individually described. Later, information theory will give a related idea: a random sequence is one that cannot be compressed into anything shorter than itself.
 

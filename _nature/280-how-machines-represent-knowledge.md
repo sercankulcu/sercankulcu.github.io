@@ -73,7 +73,7 @@ Real knowledge is also rarely certain. A forecast that says there is a 70 per ce
 
 Facts also change. Someone may live in Ankara in 2020 and in Istanbul in 2026, so a knowledge base needs time stamps or a theory of time. Events are harder still, because they have participants, causes and consequences, which motivated theories such as Schank's conceptual dependency. And intelligent systems need more than associations. They need to know what causes what. Causal graphs and structural models, developed especially by Judea Pearl, represent what would happen under an intervention, and so they support counterfactual questions such as "what would have happened if X had not occurred?", which correlations alone cannot answer.
 
-Finally, stored knowledge can simply be wrong. A good system records where each fact came from and how confident it is, and it can revise itself. When new evidence contradicts old beliefs, it must decide what to retract and what to keep, the problem of **belief revision**. Truth maintenance systems, introduced by Jon Doyle in 1979, track which conclusions depend on which assumptions, so that withdrawing one assumption automatically withdraws everything that rested on it.
+Finally, stored knowledge can simply be wrong. A good system records where each fact came from and how confident it is, and it can revise itself. When new evidence contradicts old beliefs, it must decide what to retract and what to keep, the problem of **belief revision**. Truth maintenance systems, introduced by Jon Doyle in 1979, track which conclusions depend on which assumptions, so that withdrawing one assumption automatically withdraws everything that rested on it alone.
 
 ## Knowledge as Geometry
 

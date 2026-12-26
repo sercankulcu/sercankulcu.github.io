@@ -25,7 +25,7 @@ Gödel's incompleteness theorem gives the formal version, with no visual or musi
 
 ## What does not count
 
-It helps to be clear about what a strange loop is not. A thermostat has feedback: the temperature changes the heater, and the heater changes the temperature. That is a causal loop, but nothing in it represents anything else, so no levels are crossed. A recursive function calls itself, but it may stay entirely on one formal level. And a sentence like "this sentence is in English" refers to itself without being particularly strange. A strange loop needs a richer system, with distinct levels such as object and description, program and program text, or mind and model of mind, and a path through those levels that leads back to the start.
+It helps to be clear about what a strange loop is not. A thermostat has feedback: the temperature changes the heater, and the heater changes the temperature. That is a causal loop, but the thermostat has no representation of itself, so no levels are crossed. A recursive function calls itself, but it may stay entirely on one formal level. And a sentence like "this sentence is in English" refers to itself without being particularly strange. A strange loop needs a richer system, with distinct levels such as object and description, program and program text, or mind and model of mind, and a path through those levels that leads back to the start.
 
 ## The self as a loop
 

@@ -38,7 +38,7 @@ The same point shows up inside every body. A liver cell and a neuron carry nearl
 
 Some of this control happens without any change to the sequence. Chemical marks on DNA and the packing of chromatin affect which genes are accessible, and some of these epigenetic states persist through cell divisions. A calico cat shows the result on its fur. Female cats have two X chromosomes, and early in development one of them is silenced at random in each cell, a choice that is then inherited by that cell's descendants. When the two X chromosomes carry different coat-colour alleles, the fur becomes a patchwork of orange and black. Same genome, different patterns, because of which information was switched off.
 
-Information also lives outside DNA altogether: in RNA, in the concentrations of proteins, in the state of membranes, in spatial gradients and in the structure of the cell itself. A cell is not a DNA reader attached to empty machinery. A genome placed in a test tube does nothing; it needs an existing cell to be read at all.
+Information also lives outside DNA altogether: in RNA, in the concentrations of proteins, in the state of membranes, in spatial gradients and in the structure of the cell itself. A cell is not a DNA reader attached to empty machinery. A genome alone in a test tube does nothing; it needs machinery that comes from existing cells to be read at all.
 
 ## Signals, Nerves and Immune Memory
 

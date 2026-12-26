@@ -66,7 +66,7 @@ How a choice is described also matters. A treatment with "90% survival" feels be
 
 ## Reasoning in the service of other goals
 
-Reasoning does not always aim at truth. In **motivated reasoning**, people defend their identity, status or earlier commitments, often without noticing, and intelligence can then become a tool for rationalization. In a 2013 study, Dan Kahan and colleagues gave people a tricky table of data. When it described a skin cream, the most numerate participants interpreted it best. When the same numbers described gun control, the most numerate participants were the most polarized, interpreting the data correctly mainly when it supported their political views. Reasoning ability and intellectual honesty are different things.
+Reasoning does not always aim at truth. In **motivated reasoning**, people defend their identity, status or earlier commitments, often without noticing, and intelligence can then become a tool for rationalization. In a 2013 study, Dan Kahan and colleagues gave people a tricky table of data. When it described a skin cream, the most numerate participants interpreted it best. When the same numbers described gun control, the most numerate participants were the most polarized, interpreting the data correctly mainly when it supported their political views. Later attempts to repeat the study have had mixed results, but the warning is reasonable. Reasoning ability and intellectual honesty are different things.
 
 Good reasoning is therefore partly a disposition. It includes seeking evidence that could disconfirm a belief, considering alternatives, and evaluating the strongest version of an opposing view rather than a weak caricature, a habit sometimes called steelmanning. Karl Popper's question for scientific theories works for personal beliefs too: what evidence would change my mind? If the honest answer is "nothing", the belief has become insulated from evidence.
 
@@ -78,7 +78,7 @@ $$
 
 measures how strongly. A cough is weak evidence for flu over a cold, however common coughing is among flu patients, because colds usually cause coughing too. Comparing hypotheses this way is often more useful than looking at one probability in isolation.
 
-Causal reasoning needs more than association. Correlation does not imply causation, because a third variable can produce an apparent link between two others, a problem called **confounding**. Ice cream sales and drownings rise together because both rise in hot weather. Judea Pearl's work formalized the key question: what would happen if we intervened and changed one variable while holding the others fixed? Counterfactual and interventional reasoning are at the centre of modern causal inference.
+Causal reasoning needs more than association. Correlation does not imply causation, because a third variable can produce an apparent link between two others, a problem called **confounding**. Ice cream sales and drownings rise together because both rise in hot weather. Judea Pearl's work formalized the key question: what would happen if we intervened and set one variable ourselves, instead of only observing it? Counterfactual and interventional reasoning are at the centre of modern causal inference.
 
 ## Analogy, expertise and self-monitoring
 
@@ -88,7 +88,7 @@ Good reasoners also watch their own thinking. **Metacognition** means monitoring
 
 ## Reasoning together, and with machines
 
-Groups can reason better than individuals when they combine diverse knowledge and independent judgments. In 1906 Francis Galton examined about 800 guesses of the weight of an ox at a country fair and found that the middle estimate was within about one percent of the true weight. Prediction markets and similar mechanisms try to aggregate scattered beliefs in the same way. But groups can also amplify conformity and polarization. Irving Janis coined "groupthink" for groups that converge too early because disagreement is socially punished, and he used the planning of the 1961 Bay of Pigs invasion as a central example. Consensus can be evidence, or it can be the product of pressure; the structure of the group decides which.
+Groups can reason better than individuals when they combine diverse knowledge and independent judgments. In 1906 Francis Galton examined about 800 guesses of the weight of an ox at a country fair and found that the middle estimate was within about one percent of the true weight. Prediction markets and similar mechanisms try to aggregate scattered beliefs in the same way. But groups can also amplify conformity and polarization. Irving Janis made "groupthink" the standard name for what happens in groups that converge too early because disagreement is socially punished, and he used the planning of the 1961 Bay of Pigs invasion as a central example. Consensus can be evidence, or it can be the product of pressure; the structure of the group decides which.
 
 Science is the most successful attempt to design such a structure. It does not rely on individual scientists being unbiased. It builds correction into its institutions through replication, peer review and public criticism, so that the process can succeed even when individuals are fallible.
 

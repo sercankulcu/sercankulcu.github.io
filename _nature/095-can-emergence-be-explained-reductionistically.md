@@ -22,7 +22,7 @@ Gas pressure is the classic success. At the everyday level, pressure is a single
 
 $$PV = \frac{1}{3} N m \langle v^2 \rangle,$$
 
-where $$\langle v^2 \rangle$$ is the mean squared speed. Comparing this with the ideal gas law links temperature to molecular motion: the average kinetic energy of a molecule is $$\frac{3}{2} k_B T$$, where $$k_B$$ is Boltzmann's constant. A macroscopic property becomes intelligible through microscopic dynamics. This is reduction at its best.
+where $$\langle v^2 \rangle$$ is the mean squared speed. Comparing this with the ideal gas law links temperature to molecular motion: the average translational kinetic energy of a molecule is $$\frac{3}{2} k_B T$$, where $$k_B$$ is Boltzmann's constant. A macroscopic property becomes intelligible through microscopic dynamics. This is reduction at its best.
 
 Superconductivity is a harder and more impressive case. Heike Kamerlingh Onnes discovered in 1911 that mercury loses all electrical resistance when cooled close to absolute zero. A microscopic explanation took 46 years. In 1957 John Bardeen, Leon Cooper and Robert Schrieffer showed how electrons can form bound pairs through their interaction with the vibrating crystal lattice, and how these pairs fall into a single coherent quantum state that flows without resistance. Their BCS theory grounds the emergent behavior firmly in lower-level physics. But notice what it needed: new collective concepts such as Cooper pairs and an energy gap, which are not visible in the description of a single electron. Reduction and emergence cooperated.
 

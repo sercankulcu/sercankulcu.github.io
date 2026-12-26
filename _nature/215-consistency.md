@@ -92,7 +92,7 @@ $$
 
 where $$Con(T)$$ is the arithmetic sentence expressing that no proof of a contradiction exists in $$T$$. The details matter, since $$Con(T)$$ must be formalised in a natural way for the theorem to hold.
 
-This is not the claim that consistency can never be established. A stronger system can prove the consistency of a weaker one, as Gentzen's proof shows, and mathematicians can reason about formal systems from outside. What Gödel rules out is a system fully certifying itself with only its own resources. Hilbert's hope of securing all of mathematics from below by finitary means could not succeed in its original form, and foundational programs had to become more modest.
+This is not the claim that consistency can never be established. Principles from outside the theory can prove it, as Gentzen's proof shows, and mathematicians can reason about formal systems from outside. What Gödel rules out is a system fully certifying itself with only its own resources. Hilbert's hope of securing all of mathematics from below by finitary means could not succeed in its original form, and foundational programs had to become more modest.
 
 The history of the hypotheses also matters when reading older accounts. Gödel's original first incompleteness theorem assumed **$$\omega$$-consistency**, a stronger condition than plain consistency. Rosser showed in 1936 that plain consistency is enough. Logical results are sensitive to their assumptions, and slogans tend to drop them.
 
@@ -102,7 +102,7 @@ Consistency only prevents direct contradiction. Soundness, the property that eve
 
 There is a clean example in arithmetic itself. Let $$T$$ be Peano Arithmetic plus the axiom $$\neg Con(PA)$$, which says that Peano Arithmetic proves a contradiction. If Peano Arithmetic is consistent, then by the second incompleteness theorem it does not prove $$Con(PA)$$, so adding $$\neg Con(PA)$$ cannot create a contradiction. The new theory is consistent. Yet it proves a false statement about the natural numbers, namely that some number codes a proof of $$0=1$$ in Peano Arithmetic. Its models are non-standard ones, containing "numbers" beyond the ordinary ones that play the role of this imaginary proof. Outside mathematics the point is more familiar: a theory about the physical world can be internally consistent and still empirically false.
 
-Consistency and completeness are also independent. A theory can be consistent but incomplete, as every sufficiently strong arithmetic theory is. An inconsistent theory is complete in a trivial way, since it proves every sentence. Some theories of weak domains, such as the arithmetic of addition alone, are both consistent and complete. For theories strong enough to handle multiplication too, Gödel shows that the two properties cannot be combined in an effectively axiomatized system.
+Consistency and completeness are also independent. A theory can be consistent but incomplete, as every consistent, effectively axiomatized theory of sufficiently strong arithmetic is. An inconsistent theory is complete in a trivial way, since it proves every sentence. Some theories of weak domains, such as the arithmetic of addition alone, are both consistent and complete. For theories strong enough to handle multiplication too, Gödel shows that the two properties cannot be combined in an effectively axiomatized system.
 
 ## Contradictions in practice
 
