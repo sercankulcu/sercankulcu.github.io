@@ -50,6 +50,7 @@ CARDS = {
 
     # games: arcade and action
     '/game/retro-car-race/': ('8-bit racing with three lives and coins.', 'Üç canla, 8 bit piksel yarışta altın toplayın.'),
+    '/game/junkyard-duel/': ('Build a cart from scrap parts and let it fight.', 'Hurda parçalardan araç kurun, dövüşe gönderin.'),
     '/game/hazelnut-clash/': ('3 vs 3 arena: grab the hazelnuts and hold them.', 'Üçe üç arena: fındıkları toplayın, elinizde tutun.'),
     '/game/car-race/': ('Dodge traffic and chain near misses.', 'Trafikten kaçın, kıl payı geçişlerle kombo yapın.'),
     '/game/basketball/': ('Point the arrow at the hoop and let go.', 'Oku potaya çevirin, bırakın, basketi atın.'),

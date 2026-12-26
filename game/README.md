@@ -10,8 +10,8 @@ iki sayfası vardır: ilk hangi dilde yazıldıysa o dildeki **kaynak** ve öbü
 
 | Yer | İçerik | Elle düzenlenir mi? |
 |---|---|---|
-| `*.html` (bu klasör) | İngilizce yazılan 19 oyunun **kaynağı** ve Türkçe yazılan 15 oyunun İngilizce **kopyası** | Kaynaklar evet, kopyalar hayır |
-| `tr/*.html` | Türkçe yazılan 15 oyunun **kaynağı** ve İngilizce yazılan 19 oyunun Türkçe **kopyası** | Kaynaklar evet, kopyalar hayır |
+| `*.html` (bu klasör) | İngilizce yazılan 20 oyunun **kaynağı** ve Türkçe yazılan 15 oyunun İngilizce **kopyası** | Kaynaklar evet, kopyalar hayır |
+| `tr/*.html` | Türkçe yazılan 15 oyunun **kaynağı** ve İngilizce yazılan 20 oyunun Türkçe **kopyası** | Kaynaklar evet, kopyalar hayır |
 | `assets/<sayfa>/` | Bir oyunun resim, ses ve veri dosyaları; klasör adı oyunun İngilizce sayfasının dosya adıyla aynı | Evet |
 | `assets/words/` | Birden çok oyunun paylaştığı kelime listeleri | Evet |
 
