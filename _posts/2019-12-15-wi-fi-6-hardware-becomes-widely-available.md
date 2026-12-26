@@ -13,7 +13,7 @@ This Christmas is the first one where a Wi-Fi 6 router is an ordinary thing to f
 
 ## The headline number is not the point
 
-The marketing figure is a peak of 9.6 Gbps, against 3.5 Gbps for Wi-Fi 5 (802.11ac). Part of this comes from 1024-QAM, which packs 10 bits into each symbol instead of 8, so about 25 percent more data. The rest comes from wide 160 MHz channels and many antennas. Almost no home will see these speeds, because the internet connection behind the router is much slower.
+The marketing figure is a peak of 9.6 Gbps, against 6.9 Gbps for Wi-Fi 5 (802.11ac). Part of this comes from 1024-QAM, which packs 10 bits into each symbol instead of 8, so about 25 percent more data. The rest comes from longer symbols that waste less time on gaps, and both figures assume a wide 160 MHz channel and eight antennas. Almost no home will see these speeds, because the internet connection behind the router is much slower.
 
 The more useful changes are about sharing the air between many devices. A typical home now has phones, laptops, a TV, a speaker, a few smart plugs and maybe a camera, all on the same network. Wi-Fi 6 was designed for that situation.
 
@@ -29,7 +29,7 @@ OFDMA (Orthogonal Frequency-Division Multiple Access) splits a channel into smal
 
 **Target Wake Time (TWT)** lets a device agree with the access point when it will wake up next. A sensor that reports once every few minutes can sleep in between, instead of waking regularly to check for traffic. Battery life should improve, but the real gain depends on how well each device and router implement it, and there is little hard data yet.
 
-**Uplink MU-MIMO** extends multi-user MIMO, where the access point uses its antennas to talk to several devices at the same moment, to the upload direction. Wi-Fi 5 Wave 2 could do this only for downloads and for up to four users. Wi-Fi 6 allows up to eight streams in both directions.
+**Uplink MU-MIMO** extends multi-user MIMO, where the access point uses its antennas to talk to several devices at the same moment, to the upload direction. Wi-Fi 5 Wave 2 could do this only for downloads and for up to four users. Wi-Fi 6 allows up to eight users in both directions.
 
 Finally, Wi-Fi 6 works in both the 2.4 GHz and 5 GHz bands, while Wi-Fi 5 was defined only for 5 GHz. Many small home devices still use 2.4 GHz because of its better range, so they can also benefit.
 
@@ -39,6 +39,6 @@ My own view: not yet, unless your router is old or your home is crowded with dev
 
 ## Afterwards
 
-Wi-Fi 6E extended the standard into the 6 GHz band, adding 1.2 GHz of new spectrum. The FCC opened the band in April 2020, and the Wi-Fi Alliance started certifying Wi-Fi 6E devices in January 2021.
+Wi-Fi 6E extended the standard into the 6 GHz band, adding up to 1.2 GHz of new spectrum. The FCC opened the band in the United States in April 2020, and the Wi-Fi Alliance started certifying Wi-Fi 6E devices in January 2021.
 
-**Sources:** [Wi-Fi CERTIFIED 6 delivers new Wi-Fi era (Wi-Fi Alliance, 16 September 2019)](https://www.wi-fi.org/news-events/newsroom/wi-fi-certified-6-delivers-new-wi-fi-era), [Wi-Fi 6 Is Officially Here: Certification Program Begins (AnandTech)](https://www.anandtech.com/show/14875), [Wi-Fi Alliance delivers Wi-Fi 6E certification program (Wi-Fi Alliance, 7 January 2021)](https://www.wi-fi.org/news-events/newsroom/wi-fi-alliance-delivers-wi-fi-6e-certification-program), [Wi-Fi Alliance introduces Wi-Fi 6 (Wi-Fi Alliance, 3 October 2018)](https://www.wi-fi.org/news-events/newsroom/wi-fi-alliance-introduces-wi-fi-6)
+**Sources:** [Wi-Fi CERTIFIED 6 delivers new Wi-Fi era (Wi-Fi Alliance, 16 September 2019)](https://www.wi-fi.org/news-events/newsroom/wi-fi-certified-6-delivers-new-wi-fi-era), [Wi-Fi 6 Is Officially Here: Certification Program Begins (AnandTech)](https://www.anandtech.com/show/14875), [Wi-Fi Alliance delivers Wi-Fi 6E certification program (Wi-Fi Alliance, 7 January 2021)](https://www.wi-fi.org/news-events/newsroom/wi-fi-alliance-delivers-wi-fi-6e-certification-program), [Wi-Fi Alliance introduces Wi-Fi 6 (Wi-Fi Alliance, 3 October 2018)](https://www.wi-fi.org/news-events/newsroom/wi-fi-alliance-introduces-wi-fi-6), [Wi-Fi 6 vs. Wi-Fi 5 (TechTarget)](https://www.techtarget.com/it-infrastructure/feature/Wi-Fi-6-vs-Wi-Fi-5-Whats-the-difference)

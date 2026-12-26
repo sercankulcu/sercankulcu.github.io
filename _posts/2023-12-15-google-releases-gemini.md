@@ -9,7 +9,7 @@ tags:
   - computing-history
 ---
 
-Google introduced Gemini on December 6, 2023. It is the first model family from Google DeepMind, and for a year it has been the answer Google kept promising to ChatGPT and GPT-4. Nine days later, the picture is more mixed than the launch suggested.
+Google introduced Gemini on December 6, 2023. It is the first model family from Google DeepMind, and since May it has been the answer Google kept promising to ChatGPT and GPT-4. Nine days later, the picture is more mixed than the launch suggested.
 
 ## Three sizes, three release dates
 
@@ -29,7 +29,7 @@ Many earlier systems handled images by connecting a separate vision model to a l
 
 Google's main claim is that Gemini Ultra scored 90.0% on MMLU, a test of 57 subjects, making it the first model to pass the 89.8% human expert score. GPT-4 had reported 86.4%. It also scored 59.4% on MMMU, a newer test of college-level problems that combine images and text.
 
-The details matter here. Google's 90.0% used a method called CoT@32: the model writes 32 chain-of-thought answers and the result is chosen from among them. GPT-4's 86.4% came from the standard 5-shot setting, where the model sees five examples and answers once. In Google's own technical report, Ultra scores about 83.7% in the 5-shot setting, below GPT-4. The comparison in the launch chart was therefore not like for like. Google did say in a footnote that the prompting methods differ, but the headline left that out. Gemini Pro, the model people can actually use today, is compared mostly with GPT-3.5, not GPT-4.
+The details matter here. Google's 90.0% used a method called CoT@32: the model writes 32 chain-of-thought answers and the most common one is used if enough of them agree; otherwise it falls back to its single best answer. GPT-4's 86.4% came from the standard 5-shot setting, where the model sees five examples and answers once. In Google's own technical report, Ultra scores about 83.7% in the 5-shot setting, below GPT-4. The comparison in the launch chart was therefore not like for like. Google did say in a footnote that the prompting methods differ, but the headline left that out. Gemini Pro, the model people can actually use today, is compared mostly with GPT-3.5, not GPT-4.
 
 The launch video caused a second problem. The "Hands-on with Gemini" video showed the model reacting smoothly, in real time, to a person drawing and moving objects. Google later confirmed that the video was edited: the model was given still frames and written prompts, and responses were shortened. Google says the prompts and outputs were real. Still, it gave a more impressive picture than the actual interaction.
 

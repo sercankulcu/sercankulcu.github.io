@@ -9,7 +9,7 @@ tags:
   - computing-history
 ---
 
-Microsoft announced today a "multi-year, multi-billion dollar investment" in OpenAI, the third stage of a partnership that began in 2019. The company did not give a number, but reports in recent weeks have put it at about $10 billion. It comes 54 days after ChatGPT went online and quickly became the most talked-about piece of software in years.
+Microsoft announced today a "multiyear, multibillion dollar investment" in OpenAI, the third stage of a partnership that began in 2019. The company did not give a number, but reports in recent weeks have put it at about $10 billion. It comes 54 days after ChatGPT went online and quickly became the most talked-about piece of software in years.
 
 ## What was announced
 
@@ -19,7 +19,7 @@ The money side is less clear. Microsoft invested $1 billion in 2019 and more in 
 
 ## Products already in place
 
-This is not a partnership on paper. GitHub, owned by Microsoft, has sold Copilot since June 2022, and it runs on OpenAI's Codex model. One week ago, on January 16, the Azure OpenAI Service became generally available. It offers GPT-3.5, Codex and DALL-E 2 to companies with Azure's security, data controls and service agreements, which many large customers require before they can use a model at all. Microsoft has said ChatGPT itself will come to the service soon. There are also reports that Microsoft plans to add OpenAI technology to Bing search and to its Office applications, although nothing has been announced.
+This is not a partnership on paper. GitHub, owned by Microsoft, has sold Copilot since June 2022, and it runs on OpenAI's Codex model. One week ago, on January 16, the Azure OpenAI Service became generally available. It offers GPT-3.5, Codex and DALL-E 2 to companies with Azure's security, data controls and service agreements, which many large customers require before they can use a model at all. Microsoft has said ChatGPT itself will come to the service soon. DALL-E 2 already powers Image Creator in Bing and the new Designer app, both announced last October. There are also reports that Microsoft plans to add ChatGPT-style technology to Bing search and to its Office applications, although the company has not confirmed them.
 
 ## The strategy
 
@@ -35,4 +35,4 @@ My view: this is Microsoft's biggest bet since the cloud, and it is also a bet a
 
 ChatGPT was reported to have reached 100 million monthly active users within two months, faster than TikTok (9 months) or Instagram (2.5 years). In February 2023 GitHub said more than one million developers had used Copilot. The new Bing with chat launched on February 7, 2023; Microsoft called its OpenAI-based model "Prometheus", and on March 14 it confirmed that Bing had been running on GPT-4. Google announced Bard in February 2023, first based on LaMDA and moved to PaLM 2 in May 2023. Azure OpenAI Service added GPT-4 in preview a week after GPT-4's release. Microsoft announced Microsoft 365 Copilot, bringing GPT-4 into Word, Excel, PowerPoint, Outlook and Teams, on March 16, 2023, and GitHub Copilot Enterprise followed later. Google answered with Gemini in Google Workspace and Gemini Advanced (February 2024), and AI assistants inside office software became one of the main areas of competition between the two companies.
 
-**Sources:** [Microsoft and OpenAI extend partnership (Official Microsoft Blog)](https://blogs.microsoft.com/blog/2023/01/23/microsoftandopenaiextendpartnership/), [GitHub Copilot for Business is now available (GitHub Blog)](https://github.blog/news-insights/product-news/github-copilot-for-business-is-now-available/)
+**Sources:** [Microsoft and OpenAI extend partnership (Official Microsoft Blog)](https://blogs.microsoft.com/blog/2023/01/23/microsoftandopenaiextendpartnership/), [GitHub Copilot for Business is now available (GitHub Blog)](https://github.blog/news-insights/product-news/github-copilot-for-business-is-now-available/), [The new Image Creator from Microsoft Bing (Official Microsoft Blog)](https://blogs.microsoft.com/blog/2022/10/20/our-commitment-to-making-the-new-image-creator-from-microsoft-bing-fun-and-inclusive-for-everyone)

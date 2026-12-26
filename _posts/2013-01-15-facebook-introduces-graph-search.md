@@ -21,7 +21,7 @@ The project is led by Lars Rasmussen and Tom Stocky. Rasmussen co-founded the co
 
 ## The hard part is permissions
 
-The difficult engineering is not the language parsing but privacy. Every object on Facebook has its own audience. A photo shared with friends only must stay invisible to everyone else, even if one of their friends is tagged in it. So every result has to be checked against these rules before it is shown, and the same query gives different results for different people. Doing that across huge numbers of candidates, in the fraction of a second a search box allows, needs indexes and pipelines that are separate from the ones behind News Feed.
+The difficult engineering is not the language parsing but privacy. Every object on Facebook has its own audience. A photo shared with friends only must stay invisible to strangers, and tagging somebody in it can widen the audience to that person's friends. So every result has to be checked against these rules before it is shown, and the same query gives different results for different people. Doing that across huge numbers of candidates, in the fraction of a second a search box allows, needs indexes and pipelines that are separate from the ones behind News Feed.
 
 Facebook's answer to privacy worries is that Graph Search only shows what people could already see. That is true, but it misses a point. A like from 2009 on an embarrassing page was always visible in theory; in practice nobody would scroll back to find it. When the same like can be found by a single query, together with thousands of others, the effect on privacy changes even if the settings do not.
 

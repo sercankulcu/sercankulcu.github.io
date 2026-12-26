@@ -32,7 +32,7 @@ AC is accepted in most of modern mathematics because it is useful and because it
 
 The result holds in three-dimensional space but fails in one and two dimensions. This is because the group of rotations of three-dimensional space (SO(3)) contains a "free group on two generators" as a subgroup — a structure that allows the paradoxical decomposition. Two-dimensional space lacks this structure.
 
-The theorem uses roughly five pieces. With more pieces, the decomposition can be made more explicit; the minimum number of pieces required was shown to be five by Robinson in 1947.
+The number of pieces is surprisingly small. Banach and Tarski proved only that a finite number is enough; the minimum was shown to be five by Raphael Robinson in 1947.
 
 ## What it tells us
 

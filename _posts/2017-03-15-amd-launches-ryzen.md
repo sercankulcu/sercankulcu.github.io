@@ -19,7 +19,7 @@ The first three chips are all Ryzen 7 parts with 8 cores and 16 threads:
 - Ryzen 7 1700X: 3.4 GHz base, 3.8 GHz boost, $399
 - Ryzen 7 1700: 3.0 GHz base, 3.7 GHz boost, 65 W, $329, with a cooler in the box
 
-All use the new AM4 socket with X370 or B350 motherboards and DDR4 memory, and all have unlocked multipliers. AMD says six-core Ryzen 5 and four-core Ryzen 3 chips will follow later this year.
+All use the new AM4 socket with X370 or B350 motherboards and DDR4 memory, and all have unlocked multipliers. AMD says cheaper Ryzen 5 and Ryzen 3 chips with fewer cores will follow later this year.
 
 The comparison AMD chose for the 1800X is Intel's Core i7-6900K, also 8 cores and 16 threads, at $1,089. In multi-threaded work such as rendering, video encoding and compiling, the 1800X is close to the 6900K at less than half the price. For people who do that kind of work, the price of an 8-core desktop has just been cut in half.
 
@@ -29,7 +29,7 @@ Behind Ryzen is Zen, a new microarchitecture designed by a team that included Ji
 
 Zen goes back to a more conventional, wider core. It adds simultaneous multithreading (two threads per core, like Intel's Hyper-Threading), a 192-entry reorder buffer, better branch prediction and a micro-op cache. Each core has 512KB of L2 cache. Cores are grouped in four-core complexes (CCX), each with 8MB of shared L3; a Ryzen 7 has two of them, linked by AMD's Infinity Fabric. AMD's target was 40% more instructions per clock than its previous core, Excavator. It says it reached about 52%.
 
-Manufacturing helps too. Zen is made on GlobalFoundries' 14nm FinFET process, licensed from Samsung. Bulldozer was on 32nm while Intel was already on 22nm. For the first time in years AMD is not a full process generation behind.
+Manufacturing helps too. Zen is made on GlobalFoundries' 14nm FinFET process, licensed from Samsung. AMD's FX desktop chips stayed on 32nm while Intel moved to 22nm and then 14nm. For the first time in years AMD is not a full process generation behind.
 
 ## The arguments of the first two weeks
 
@@ -45,6 +45,6 @@ My view: Ryzen is the most important CPU launch in years, not because it beats I
 
 ## Afterwards
 
-Ryzen 5 (6-core) launched in April 2017 and Ryzen 3 (4-core) in July 2017. EPYC for servers launched in June 2017 and Threadripper for HEDT in August 2017. The competitive pressure caused Intel to accelerate the release of higher-core-count Core i9 Skylake-X SKUs, reduce prices on existing Core i7 parts, and ultimately respond with Coffee Lake in October 2017 (raising Core i5 from 4 to 6 cores and Core i7 from 4 to 6 cores). AMD's Zen 2 (7nm, July 2019) and Zen 3 (7nm, November 2020) continued to close and then surpass Intel's IPC advantage, reversing a competitive dynamic that had lasted a decade.
+Ryzen 5 (six and four cores) launched in April 2017 and Ryzen 3 (4-core) in July 2017. EPYC for servers launched in June 2017 and Threadripper for HEDT in August 2017. Intel's Core i9 Skylake-X chips followed in the same year with up to 18 cores and lower prices per core (the ten-core Core i9-7900X cost $999, against $1,723 for the ten-core Core i7-6950X a year before), and then came Coffee Lake in October 2017 (raising Core i5 from 4 to 6 cores and Core i7 from 4 to 6 cores). AMD's Zen 2 (7nm, July 2019) and Zen 3 (7nm, November 2020) continued to close and then surpass Intel's IPC advantage, reversing a competitive dynamic that had lasted a decade.
 
-**Sources:** [AMD Ryzen 7 1800X CPU Review (KitGuru)](https://www.kitguru.net/components/cpu/luke-hill/amd-ryzen-7-1800x-cpu-review/all/1/), [Ryzen review: AMD is back (PCWorld)](https://www.pcworld.com/article/412262/ryzen-review-amd-is-back.html)
+**Sources:** [AMD Ryzen 7 1800X CPU Review (KitGuru)](https://www.kitguru.net/components/cpu/luke-hill/amd-ryzen-7-1800x-cpu-review/all/1/), [Ryzen review: AMD is back (PCWorld)](https://www.pcworld.com/article/412262/ryzen-review-amd-is-back.html), [Intel Core X-series specifications (Tom's Hardware)](https://www.tomshardware.com/news/intel-core-skylake-x-specifications,35176.html)

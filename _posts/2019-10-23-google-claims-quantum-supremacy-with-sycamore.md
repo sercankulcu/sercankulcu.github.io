@@ -21,7 +21,7 @@ Google compared this with Summit at Oak Ridge National Laboratory, currently the
 
 ## IBM's objection
 
-IBM, which builds quantum computers of its own, published a reply on October 22, one day before the paper. Its researchers argued that the estimate was far too pessimistic. Summit also has a very large amount of disk storage. If the state vector is kept on disk and the simulation is organised carefully, IBM says the same task would take about two and a half days, and with far higher fidelity than the chip, whose total fidelity Google estimated at about 0.2 percent.
+IBM, which builds quantum computers of its own, published a reply on the evening of October 21, two days before the paper. Its researchers argued that the estimate was far too pessimistic. Summit also has a very large amount of disk storage. If the state vector is kept on disk and the simulation is organised carefully, IBM says the same task would take about two and a half days, and with far higher fidelity than the chip, whose total fidelity Google estimated at about 0.2 percent.
 
 Two and a half days is still much slower than 200 seconds, so Sycamore remains faster. But the difference between "10,000 years" and "a weekend" matters. It shows that the boundary of supremacy depends on which classical algorithm you compare against, and classical algorithms keep improving too. IBM has not run its method, so for now it is an estimate against an estimate.
 

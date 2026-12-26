@@ -33,7 +33,7 @@ None of this is enough on its own to beat Google. Search quality depends heavily
 
 ## The numbers Bing starts from
 
-The latest comScore figures, for May 2009 and before Bing's launch, give Google 65.0% of US searches, Yahoo 20.1% and Microsoft only 8.0%. Microsoft has tried to change this before. Last year it offered to buy Yahoo for about $44.6 billion and then withdrew the offer. Now it is trying with its own product and, reportedly, a large advertising campaign.
+The latest comScore figures, for April 2009 and before Bing's launch, give Google 64.2% of US searches, Yahoo 20.4% and Microsoft only 8.2%. Microsoft has tried to change this before. Last year it offered to buy Yahoo for about $44.6 billion and then withdrew the offer. Now it is trying with its own product and, reportedly, a large advertising campaign.
 
 ## My view
 
@@ -41,6 +41,6 @@ Judging by the first reviews, Bing is a solid search engine. It is clearly bette
 
 ## Afterwards
 
-On 29 July 2009 Microsoft and Yahoo announced a search agreement. Yahoo would use Bing's index and ranking for its search results. Yahoo's sales force would sell premium search ads for both companies, while self-serve ads for both would run on Microsoft's adCenter platform. Yahoo would keep 88% of the search revenue from its own sites for the first five years. In February 2023 Microsoft added an AI chat assistant to Bing, Bing Chat, based on GPT-4, which brought the search engine new attention.
+The comScore figures for May, the last month before Bing, came out on 17 June and put Microsoft at 8.0%. On 29 July 2009 Microsoft and Yahoo announced a search agreement. Yahoo would use Bing's index and ranking for its search results. Yahoo's sales force would sell premium search ads for both companies, while self-serve ads for both would run on Microsoft's adCenter platform. Yahoo would keep 88% of the search revenue from its own sites for the first five years. In February 2023 Microsoft added an AI chat assistant to Bing, Bing Chat, based on GPT-4, which brought the search engine new attention.
 
-**Sources:** [Microsoft's new search at Bing.com helps people make better decisions (Microsoft News Center)](https://news.microsoft.com/source/2009/05/28/microsofts-new-search-at-bing-com-helps-people-make-better-decisions/), [comScore Releases May 2009 U.S. Search Engine Rankings](https://web.archive.org/web/20150322213645/https://www.comscore.com/Insights/Press-Releases/2009/6/Comscore-Releases-May-2009-U.S.-Search-Engine-Rankings)
+**Sources:** [Microsoft's new search at Bing.com helps people make better decisions (Microsoft News Center)](https://news.microsoft.com/source/2009/05/28/microsofts-new-search-at-bing-com-helps-people-make-better-decisions/), [comScore Releases April 2009 U.S. Search Engine Rankings](https://ir.comscore.com/node/15886), [comScore Releases May 2009 U.S. Search Engine Rankings](https://web.archive.org/web/20150322213645/https://www.comscore.com/Insights/Press-Releases/2009/6/Comscore-Releases-May-2009-U.S.-Search-Engine-Rankings)

@@ -15,7 +15,7 @@ The harder question is whether faster programming produces better programmers, o
 
 ## What faster looks like
 
-GitHub's research on Copilot, published in 2022, found that developers using the tool completed tasks roughly 55% faster in controlled experiments. The tasks in those studies were mostly well-defined, scope-limited, and written in languages well-represented in training data. This is consistent with what most developers report: the speedup is sharpest for the mechanical and predictable parts of programming — boilerplate, standard patterns, converting known logic into code.
+GitHub's research on Copilot, published in 2022, found that developers using the tool completed a task roughly 55% faster in a controlled experiment. The task, writing an HTTP server in JavaScript, was well-defined, scope-limited, and in a language well-represented in training data. This is consistent with what most developers report: the speedup is sharpest for the mechanical and predictable parts of programming — boilerplate, standard patterns, converting known logic into code.
 
 The slowdown in understanding comes later. Code that arrives quickly — before the problem is fully clear — can look complete before it is. It may solve the stated problem while missing the unstated constraints. A function that handles the happy path correctly but fails silently on unexpected input is not a solution, but it looks like one.
 

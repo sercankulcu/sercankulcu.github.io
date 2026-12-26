@@ -27,7 +27,7 @@ GPT-2 could continue text in a believable way, but it could not reliably follow 
 
 The paper is honest about the weaknesses. GPT-3 loses coherence in long passages, repeats itself, and sometimes contradicts itself. It makes basic mistakes in common-sense physics. It fails at arithmetic with larger numbers. It also reproduces the biases of its training data, and the authors include measurements of gender, race and religion bias. A whole section discusses misuse, such as spam, phishing and fake news, and the energy cost of training.
 
-OpenAI is not releasing the weights. Instead it offers access through an API. Its reasons: the income pays for research, the model is too large and expensive for most people to run anyway, and an API lets OpenAI widen or cut access if harmful uses appear. After the slow, staged release of GPT-2 last year, this is a new model of distribution: the most capable AI system is now a paid cloud service, not a file you download.
+OpenAI is not releasing the weights. Instead it offers access through an API. Its reasons: the income pays for research, the model is too large and expensive for most people to run anyway, and an API lets OpenAI widen or cut access if harmful uses appear. After the slow, staged release of GPT-2 last year, this is a new model of distribution: one of the most capable AI systems is now a commercial cloud service, not a file you download.
 
 ## My view
 
@@ -35,6 +35,6 @@ The demos are impressive, and some of them are surely selected from many failed 
 
 ## Afterwards
 
-In September 2020, Microsoft obtained an exclusive license to GPT-3's underlying model, while OpenAI continued to offer API access to other developers. In June 2021, GitHub Copilot launched, powered by Codex, a model OpenAI had fine-tuned from GPT-3 for code. Google, Meta and DeepMind released their own large models in response. ChatGPT, launched in November 2022, was built on a GPT-3.5 model trained with the same human-feedback method as InstructGPT, showing that this kind of fine-tuning could make a model far more useful without making it larger. GPT-4 followed on March 14, 2023.
+In September 2020, Microsoft obtained an exclusive license to GPT-3's underlying model, while OpenAI continued to offer API access to other developers. In June 2021, GitHub Copilot launched as a technical preview, powered by Codex, a model OpenAI had fine-tuned from GPT-3 for code. Google, Meta and DeepMind released their own large models in response. ChatGPT, launched in November 2022, was built on a GPT-3.5 model trained with the same human-feedback method as InstructGPT, showing that this kind of fine-tuning could make a model far more useful without making it larger. GPT-4 followed on March 14, 2023.
 
 **Sources:** [Language Models are Few-Shot Learners (arXiv)](https://arxiv.org/abs/2005.14165), [OpenAI API (OpenAI Blog, 11 June 2020)](https://openai.com/index/openai-api/), [OpenAI's GPT-3 Language Model: A Technical Overview (Lambda Labs)](https://lambda.com/blog/demystifying-gpt-3)

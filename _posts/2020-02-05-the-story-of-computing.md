@@ -16,7 +16,7 @@ What interests me most is that no single person invented the computer. It accumu
 
 **Charles Babbage** designed the Difference Engine in the 1820s to calculate mathematical tables automatically, eliminating the human errors that plagued the printed tables used in navigation and engineering. He followed it with the Analytical Engine — a more general programmable machine that was never built in his lifetime but contained the essential logic of a computer: separate memory and computation, conditional branching, loops, input and output.
 
-**Ada Lovelace** understood the Analytical Engine better than anyone. In 1843, translating a description of the machine from French and adding her own notes — which were longer than the original — she described what the machine could do beyond arithmetic. Her notes contain the first published algorithm written for a machine and the insight that the machine could manipulate symbols, not only numbers, if given the right encoding.
+**Ada Lovelace** understood the Analytical Engine better than almost anyone. In 1843, translating a description of the machine from French and adding her own notes — which were longer than the original — she described what the machine could do beyond arithmetic. Her notes contain the first published algorithm written for a machine and the insight that the machine could manipulate symbols, not only numbers, if given the right encoding.
 
 **George Boole** published "An Investigation of the Laws of Thought" in 1854, expressing logical reasoning in algebraic form. Boolean algebra — AND, OR, NOT operations on values that are true or false — stayed a piece of pure logic for more than eighty years. In 1937 Claude Shannon, then a master's student at MIT, showed that circuits of relays and switches could be described and designed with exactly this algebra. That short thesis is the bridge between Boole's logic and every digital circuit built since.
 
@@ -28,7 +28,7 @@ The first working machines appeared in several places at almost the same time, m
 
 ENIAC, completed at the University of Pennsylvania in 1945, used 17,468 vacuum tubes, weighed 30 tons, and could perform around 5,000 additions per second. It was designed to calculate artillery firing tables for the U.S. Army. Photographs usually show the engineers who designed it. Less often mentioned are the six women — Kay McNulty, Betty Jennings, Betty Snyder, Marlyn Wescoff, Fran Bilas and Ruth Lichterman — who worked out how to program it, by setting switches and plugging cables, with almost no documentation. Programming was not yet seen as the hard part. It turned out to be.
 
-The transistor, invented at Bell Labs in 1947, replaced vacuum tubes with something smaller, more reliable, and dramatically less power-hungry. Around the same time, people like Grace Hopper began to argue that computers should translate human-readable instructions into machine code themselves. Her early compiler work in the 1950s led toward languages such as COBOL and, more generally, toward the idea that software could be written by people who were not hardware experts.
+The transistor, invented at Bell Labs in 1947, replaced vacuum tubes with something smaller, more reliable, and dramatically less power-hungry. A few years later, people like Grace Hopper began to argue that computers should translate human-readable instructions into machine code themselves. Her early compiler work in the 1950s led toward languages such as COBOL and, more generally, toward the idea that software could be written by people who were not hardware experts.
 
 By the 1960s, integrated circuits placed multiple transistors on a single chip. The IBM System/360, launched in 1964, introduced the idea of a computer family — different models with different performance levels, all running the same software. This made software investment reusable across hardware upgrades, a business model that shaped the industry for decades.
 
@@ -38,7 +38,7 @@ The internet — developed from ARPANET through the 1980s, opened to commercial 
 
 ## What the trajectory reveals
 
-The story is not a straight line. War funded ENIAC and shaped early mainframe development. Business need drove IBM's architecture decisions. Academic curiosity drove Turing's theoretical work decades before electronic computers existed. Sometimes an invention appeared before anyone knew what to do with it.
+The story is not a straight line. War funded ENIAC and shaped early mainframe development. Business need drove IBM's architecture decisions. Academic curiosity drove Turing's theoretical work several years before electronic computers existed. Sometimes an invention appeared before anyone knew what to do with it.
 
 There is also a darker side that a list of inventions tends to hide. Surveillance became possible at scales that would have seemed impossible in 1990. Automation disrupted industries faster than workers could adapt. Concentration of computing power in a few large companies raised new questions about market power and democratic control.
 

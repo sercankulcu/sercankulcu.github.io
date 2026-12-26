@@ -1,6 +1,6 @@
 ---
 title: Microsoft Releases Windows Terminal 1.0
-excerpt: "Windows Terminal 1.0 replaced the old conhost console with GPU text rendering, tabs, panes and WSL profiles, reflecting Windows' turn toward Linux tools."
+excerpt: "Windows Terminal 1.0 adds GPU text rendering, tabs, panes and WSL profiles on top of the old console system, reflecting Windows' turn toward Linux tools."
 date: 2020-05-19
 permalink: /posts/2020/05/microsoft-releases-windows-terminal-1-0/
 tags:
@@ -13,7 +13,7 @@ Microsoft released Windows Terminal 1.0 today, May 19, 2020, during its Build co
 
 ## What was wrong with the old console
 
-Anyone who has used a terminal on Linux or macOS and then opened Command Prompt on Windows knows the feeling. The Windows console window has hardly changed in twenty years. It has no tabs. Selecting and resizing text is awkward. Many Unicode characters, including most emoji and much of Chinese, Japanese and Korean text, do not display correctly.
+Anyone who has used a terminal on Linux or macOS and then opened Command Prompt on Windows knows the feeling. The Windows console window has hardly changed in twenty years. It has no tabs. Selecting and resizing text is awkward. Many Unicode characters, including most emoji, do not display correctly, and Chinese, Japanese and Korean text often needs a change of font.
 
 The reason is history. The Windows console subsystem goes back to Windows NT, and since Windows 7 the window itself has been drawn by a process called conhost.exe. Huge numbers of scripts and tools depend on its exact behaviour, so Microsoft could not change it much without breaking something. The console team spent several years improving it carefully, for example by adding support for the VT escape sequences that Linux programs use for colours and cursor movement.
 

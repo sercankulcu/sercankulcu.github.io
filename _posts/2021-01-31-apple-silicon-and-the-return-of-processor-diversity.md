@@ -12,11 +12,11 @@ Apple announced its transition from Intel processors to its own Apple Silicon at
 
 ## What the M1 actually is
 
-The M1 is a system-on-chip (SoC) — a single piece of silicon that integrates the CPU, GPU, memory, and multiple specialized processors (for machine learning, media encoding, security, and more). Apple's previous Macs used separate chips from Intel (CPU), AMD (GPU in some models), and other suppliers. The M1 brings all of this onto one die, with a unified memory pool shared between the CPU and GPU.
+The M1 is a system-on-chip (SoC) — a single piece of silicon that integrates the CPU, GPU, memory controller, and multiple specialized processors (for machine learning, media encoding, security, and more). Apple's previous Macs used separate chips from Intel (CPU), AMD (GPU in some models), and other suppliers. The M1 brings all of this onto one die, with the memory chips in the same package as a unified pool shared between the CPU and GPU.
 
 The CPU consists of four high-performance cores and four high-efficiency cores. The high-performance cores are derived from Apple's A-series mobile chip designs, which have led ARM-based chips in single-core performance benchmarks for several years. The efficiency cores consume dramatically less power than the performance cores and handle background tasks.
 
-The GPU has 8 cores (7 in the MacBook Air). Compared to the integrated Intel graphics that were standard in previous MacBook Airs, the M1 GPU is substantially faster.
+The GPU has 8 cores (7 in the cheapest MacBook Air). Compared to the integrated Intel graphics that were standard in previous MacBook Airs, the M1 GPU is substantially faster.
 
 ## The benchmark results
 
@@ -26,13 +26,13 @@ What the benchmarks do not fully capture is what developers are actually experie
 
 ## The software compatibility question
 
-Applications compiled for Intel processors cannot run on the M1 without translation. Apple's solution is Rosetta 2, an ahead-of-time binary translator that converts x86 code to ARM code at install time rather than during execution. Translated applications run without any user action — you simply open them — and performance is generally good. The translation overhead is real but usually not severe.
+Applications compiled for Intel processors cannot run on the M1 without translation. Apple's solution is Rosetta 2, an ahead-of-time binary translator that converts x86 code to ARM code mostly at install time rather than during execution. Translated applications run without any user action — you simply open them — and performance is generally good. The translation overhead is real but usually not severe.
 
-Native ARM applications (compiled with Apple's Xcode for Apple Silicon) run at full speed with no translation. Apple has rebuilt its own applications natively. Microsoft Office, Chrome, and Slack released ARM versions within weeks of the M1 launch. The pace of native support is faster than I expected.
+Native ARM applications (compiled with Apple's Xcode for Apple Silicon) run at full speed with no translation. Apple has rebuilt its own applications natively. Microsoft Office and Chrome released ARM versions within weeks of the M1 launch, and Slack offered a beta. The pace of native support is faster than I expected.
 
 Universal binaries — a format that packages both x86 and ARM code in a single application download — allow developers to ship one app that runs natively on both architectures. macOS selects the appropriate code automatically. This is the smoothest migration path and avoids any performance penalty for users on either architecture.
 
-The remaining compatibility challenges are at the developer tooling level. Docker for Mac, as of January 2021, does not yet support Apple Silicon natively. Some CLI tools, development environments, and applications with native extensions that require x86 binaries will need time to catch up. This is the realistic friction for developers considering an M1 Mac as their primary development machine right now.
+The remaining compatibility challenges are at the developer tooling level. Docker Desktop, as of January 2021, runs on Apple Silicon only as a technical preview. Some CLI tools, development environments, and applications with native extensions that require x86 binaries will need time to catch up. This is the realistic friction for developers considering an M1 Mac as their primary development machine right now.
 
 ## What this means for computing more broadly
 

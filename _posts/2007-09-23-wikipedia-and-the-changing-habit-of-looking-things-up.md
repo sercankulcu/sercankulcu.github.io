@@ -9,7 +9,7 @@ tags:
   - internet
 ---
 
-When I was younger, looking something up usually meant finding the right book. A home encyclopedia — Britannica, Larousse, or whatever the household owned — had weight, order, and roughly 120,000 articles. If the information was not there, the search had to continue elsewhere. The library. A teacher. A more specialized reference.
+When I was younger, looking something up usually meant finding the right book. A home encyclopedia — Britannica, Larousse, or whatever the household owned — had weight, order, and tens of thousands of articles. If the information was not there, the search had to continue elsewhere. The library. A teacher. A more specialized reference.
 
 Wikipedia has changed that habit for me, and probably for many people.
 
@@ -17,7 +17,7 @@ Wikipedia has changed that habit for me, and probably for many people.
 
 Wikipedia was founded on January 15, 2001, by Jimmy Wales and Larry Sanger. The model was simple and at the time seemed unlikely to work: anyone could edit any article at any time. No credentials required. No editorial board. The page you read is the current version of whatever the community of volunteer editors has produced.
 
-By September 2007, Wikipedia has grown to roughly 2 million English-language articles and tens of millions of articles across languages. It is consistently among the most visited websites in the world. For many ordinary factual questions — who was this person, when did this event happen, what does this scientific term mean — it has become the first stop.
+By September 2007, Wikipedia has grown to roughly 2 million English-language articles and more than 8 million articles across some 250 languages. It is consistently among the most visited websites in the world. For many ordinary factual questions — who was this person, when did this event happen, what does this scientific term mean — it has become the first stop.
 
 ## The quality question
 

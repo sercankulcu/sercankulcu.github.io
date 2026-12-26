@@ -8,7 +8,7 @@ tags:
   - computing-history
 ---
 
-Apple released OS X Mountain Lion, version 10.8, today, July 25, 2012, for $19.99. That is the lowest price Apple has ever asked for a major Mac OS release; Lion cost $29.99 last year and Snow Leopard $29 the year before. Like Lion, it is sold only through the Mac App Store, as an upgrade from Snow Leopard (10.6.8 or later) or Lion, and it needs 2 GB of memory and 8 GB of free disk space. Anyone who bought a qualifying new Mac on or after June 11 gets it free.
+Apple released OS X Mountain Lion, version 10.8, today, July 25, 2012, for $19.99. That is less than the last two releases cost: Lion was $29.99 last year and Snow Leopard $29 in 2009. Like Lion, it is sold only through the Mac App Store, as an upgrade from Snow Leopard (10.6.8 or later) or Lion, and it needs 2 GB of memory and 8 GB of free disk space. Anyone who bought a qualifying new Mac on or after June 11 gets it free.
 
 Mountain Lion was announced in February, only seven months after Lion, which tells you something about Apple's new pace: Mac releases are now expected yearly, like iOS releases. Apple says it has more than 200 new features. Many of the visible ones come from the iPhone and iPad.
 

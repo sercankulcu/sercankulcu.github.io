@@ -37,7 +37,7 @@ So the situation after Heartbleed is strange. A server operator can do everythin
 
 ## A bug with a name and a logo
 
-Heartbleed was also unusual in how it reached the public. Most vulnerabilities are known only by a CVE number. This one had a memorable name, chosen by Ossi Herrala, an engineer at Codenomicon, because the bug "bleeds" information out of the server's memory through the heartbeat feature. It also had a red heart logo and its own website, heartbleed.com, with plain-language answers to common questions.
+Heartbleed was also unusual in how it reached the public. Most vulnerabilities are known only by a CVE number. This one had a memorable name, chosen by Ossi Herrala, a system administrator at Codenomicon, because the bug "bleeds" information out of the server's memory through the heartbeat feature. It also had a red heart logo and its own website, heartbleed.com, with plain-language answers to common questions.
 
 This branding worked. Newspapers and television covered a bug in a cryptographic library, and many administrators who do not follow security mailing lists heard about it within a day. The downside is that a name and a logo make every bug sound equally dramatic, and ordinary users received a flood of conflicting advice about which passwords to change and when. Trust depends on clear communication as much as on correct code.
 

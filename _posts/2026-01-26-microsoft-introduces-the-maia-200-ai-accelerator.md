@@ -9,7 +9,7 @@ tags:
   - history
 ---
 
-Microsoft introduced Maia 200 on January 26, 2026, its second in-house AI accelerator. The first, Maia 100, was announced at Ignite in November 2023 and was only used on a small scale for Microsoft's own services. Maia 200 is different in one important way: Microsoft says it is already running in production, serving real models in Azure.
+Microsoft introduced Maia 200 on January 26, 2026, its second in-house AI accelerator. The first, Maia 100, was announced at Ignite in November 2023 and was only used on a small scale for Microsoft's own services. Maia 200 is different in one important way: Microsoft says it is already deployed in an Azure data center, where it will serve real models.
 
 ## The chip
 
@@ -25,7 +25,7 @@ For comparison, NVIDIA's H100 SXM has 3.35 TB/s of memory bandwidth and the H200
 
 Microsoft calls Maia 200 an accelerator "built for inference", and the design follows from that. When a large language model generates text, it produces one token at a time, and for each step it must read a large part of its weights from memory. With small batches, the arithmetic units spend much of their time waiting for data. So the speed of token generation depends more on memory bandwidth than on raw FLOPS. Training is different: it works on large batches and can keep the compute units busy.
 
-That is why Maia 200 puts so much into HBM capacity and bandwidth, and why it focuses on low-precision formats such as FP4 and FP8, which halve or quarter the bytes that must be moved for each weight. Low precision is acceptable for serving a trained model in a way it often is not for training one.
+That is why Maia 200 puts so much into HBM capacity and bandwidth, and why it focuses on low-precision formats such as FP4 and FP8, which halve or quarter the bytes that must be moved for each weight compared with 16-bit formats. Low precision is acceptable for serving a trained model in a way it often is not for training one.
 
 ## Racks and networking
 
@@ -33,7 +33,7 @@ Microsoft did not build Maia 200 around NVIDIA's NVLink. It uses a two-tier scal
 
 ## Where it runs
 
-The first Maia 200 systems are in Azure's US Central region near Des Moines, Iowa, with US West 3 near Phoenix next. Microsoft says they serve several models, including OpenAI's GPT-5.2, and power Microsoft Foundry and Microsoft 365 Copilot. Its Superintelligence team uses them for synthetic data generation and reinforcement learning.
+The first Maia 200 systems are in Azure's US Central region near Des Moines, Iowa, with US West 3 near Phoenix next. Microsoft says they will serve several models, including OpenAI's GPT-5.2, and support Microsoft Foundry and Microsoft 365 Copilot. Its Superintelligence team will use them for synthetic data generation and reinforcement learning.
 
 ## Why build your own chip
 
@@ -43,6 +43,6 @@ Microsoft is late to this. Google has used its own TPUs since 2015 and announced
 
 ## My view
 
-The specifications are good, but the real news is the deployment. Many custom AI chips are announced and then quietly used for a few internal jobs. If Maia 200 is really serving GPT-5.2 and Copilot at scale, Microsoft has finally joined Google and Amazon as a cloud company with a credible alternative to NVIDIA for inference. NVIDIA will still sell every GPU it makes for training; inference is where its share is most open to attack, and that is exactly where Microsoft aimed.
+The specifications are good, but the real news is the deployment. Many custom AI chips are announced and then quietly used for a few internal jobs. If Maia 200 really does serve GPT-5.2 and Copilot at scale, Microsoft will finally have joined Google and Amazon as a cloud company with a credible alternative to NVIDIA for inference. NVIDIA will still sell every GPU it makes for training; inference is where its share is most open to attack, and that is exactly where Microsoft aimed.
 
 **Sources:** [Maia 200: The AI accelerator built for inference (Microsoft)](https://blogs.microsoft.com/blog/2026/01/26/maia-200-the-ai-accelerator-built-for-inference/), [Azure Maia for the era of AI (Microsoft Azure blog, November 2023)](https://azure.microsoft.com/en-us/blog/azure-maia-for-the-era-of-ai-from-silicon-to-software-to-systems/)

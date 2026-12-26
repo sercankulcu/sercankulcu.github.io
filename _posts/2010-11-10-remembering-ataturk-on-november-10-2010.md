@@ -14,7 +14,7 @@ Seventy-two years have passed since the morning of 10 November 1938, when Mustaf
 
 ## His last message to the Assembly
 
-The two dates are connected in a way I did not notice until recently. Every year on 1 November, Ataturk opened the Assembly's new session with a speech. On 1 November 1938 he was already too ill to come. The speech he had prepared was read for him by the prime minister, Celal Bayar. So the institution he had opened in a time of war heard his final message ten days before his death, in someone else's voice.
+The two dates are connected in a way I did not notice until recently. Every year on 1 November, Ataturk opened the Assembly's new session with a speech. On 1 November 1938 he was already too ill to come. The speech he had prepared was read for him by the prime minister, Celal Bayar. So the institution he had opened in a time of war heard his final message nine days before his death, in someone else's voice.
 
 What happened next is just as telling. On 11 November 1938, the day after his death, the Assembly met and elected İsmet İnönü as the new president. In a country that had known sultans and succession crises for centuries, the transfer of power took one day and followed the law. To me, that is one of the clearest measures of what he built: the state did not stop when its founder died.
 

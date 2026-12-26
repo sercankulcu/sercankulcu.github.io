@@ -19,7 +19,7 @@ AMD showed the new Zen 2 chips at Computex in late May, and the prices are alrea
 
 NVIDIA's Turing cards (RTX 20 series) have been out since September 2018. The RTX 2080 Ti at $999–1199 leads in performance and is the only card with real headroom for hardware ray tracing and DLSS. Battlefield V and Metro Exodus have shown what ray tracing can look like, but the frame-rate cost is high and DLSS 1.0 often looks soft. Rumours of a "Super" refresh of the RTX line have been going around for weeks, with nothing official yet.
 
-On the CPU side, Intel's 9th-generation Coffee Lake Refresh is still the gaming reference. The i9-9900K launched in October 2018 at $488 with eight cores and Hyper-Threading (which the cheaper i7-9700K lacks), boosting to 5.0 GHz on one core. At 1440p and 4K, where the GPU is the limit in most games, the gap between the 9900K and the 9700K is small in practice.
+On the CPU side, Intel's 9th-generation Coffee Lake Refresh is still the gaming reference. The i9-9900K launched in October 2018 at $488 with eight cores and Hyper-Threading (which the cheaper i7-9700K lacks), boosting to 5.0 GHz on one or two cores. At 1440p and 4K, where the GPU is the limit in most games, the gap between the 9900K and the 9700K is small in practice.
 
 And the games I am thinking about are not out yet either. CD Projekt Red used E3 to give Cyberpunk 2077 a date, April 16, 2020. A machine built now should still be strong when it arrives.
 
@@ -57,4 +57,4 @@ This is the first build where I knowingly pay a large early-adopter tax. I accep
 
 NVIDIA announced the RTX 2060 Super, 2070 Super and 2080 Super on July 2, 2019; the 2080 Super went on sale on July 23. On July 5 AMD cut the RX 5700 XT's launch price from $449 to $399, and Ryzen 3000 and the RX 5700 series launched as planned on July 7.
 
-**Sources:** [NVIDIA RTX Super announcement](https://nvidianews.nvidia.com/news/with-great-power-comes-great-gaming-nvidia-launches-geforce-rtx-super-series), [AnandTech on the RX 5700 price change](https://www.anandtech.com/show/14616)
+**Sources:** [NVIDIA RTX Super announcement](https://nvidianews.nvidia.com/news/with-great-power-comes-great-gaming-nvidia-launches-geforce-rtx-super-series), [AnandTech on the RX 5700 price change](https://www.anandtech.com/show/14616), [Core i9-9900K turbo frequencies (WikiChip)](https://en.wikichip.org/wiki/intel/core_i9/i9-9900k)

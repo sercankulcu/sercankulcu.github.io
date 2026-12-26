@@ -14,7 +14,7 @@ For anyone thinking about computer engineering, Meltdown and Spectre are a good 
 
 ## A year of questions about data
 
-In March, newspapers reported that the firm Cambridge Analytica had obtained data from millions of Facebook users without their clear consent; Facebook later put the number at up to 87 million. In April, Mark Zuckerberg answered questions in the US Congress. On 25 May, the European Union's General Data Protection Regulation (GDPR) came into force, and almost every website you use suddenly asked you to accept a new privacy policy.
+In March, newspapers reported that the firm Cambridge Analytica had obtained data from millions of Facebook users without their clear consent; Facebook later put the number at up to 87 million. In April, Mark Zuckerberg answered questions in the US Congress. On 25 May, the European Union's General Data Protection Regulation (GDPR) began to apply, and almost every website you use suddenly asked you to accept a new privacy policy.
 
 These stories may look like law and politics, but behind them are engineering decisions: what data a system collects, who can read it, how long it is kept, whether it is encrypted. Engineers make these choices every day, often without noticing. A good education teaches you to notice.
 

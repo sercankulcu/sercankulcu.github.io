@@ -37,7 +37,7 @@ Every app passes through Apple's review before it appears. Users benefit, becaus
 
 ## My view
 
-Ten million downloads in three days is a strong answer to anyone who doubted that people would pay for phone software. What impresses me most is how little friction there is: an existing account, one tap to buy, automatic updates. Phone operators had years to build something like this and did not. The background limit is the weakest part of the design today, and the review process is the part that worries me for the future.
+Ten million downloads in three days is a strong answer to anyone who doubted that people would pay for phone software. What impresses me most is how little friction there is: an existing account, a tap or two to buy, updates in the same place. Phone operators had years to build something like this and did not. The background limit is the weakest part of the design today, and the review process is the part that worries me for the future.
 
 ## Afterwards
 

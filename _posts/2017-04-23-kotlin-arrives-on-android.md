@@ -22,7 +22,7 @@ That single line generates equals, hashCode, toString, and copy automatically.
 
 Null safety is the other change that matters daily. In Java, the possibility that any reference might be null is implicit and unchecked. NullPointerExceptions are one of the most common runtime crashes in Android applications.
 
-In Kotlin, nullability is part of the type system. A variable declared as `String` cannot hold null. A variable that might be null must be declared as `String?`, and the compiler forces the developer to handle that case before using the value. Null errors that previously appeared in production crash logs become compile errors.
+In Kotlin, nullability is part of the type system. A variable declared as `String` cannot hold null. A variable that might be null must be declared as `String?`, and the compiler forces the developer to handle that case before using the value. Many null errors that previously appeared in production crash logs become compile errors.
 
 Extension functions allow adding methods to existing classes without subclassing:
 

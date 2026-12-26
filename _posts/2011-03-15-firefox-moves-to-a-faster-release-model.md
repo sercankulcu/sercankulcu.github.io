@@ -19,7 +19,7 @@ In February, Mozilla published its roadmap for 2011. The first product goal is t
 
 Compare that with the recent past. Firefox 3 came out in June 2008, Firefox 3.5 in June 2009, Firefox 3.6 in January 2010. Firefox 4 was first expected in 2010 and slipped into 2011. That is one significant release a year, sometimes less, and each one carried months of finished work that users could not use yet.
 
-The new plan breaks this pattern. Instead of waiting until a large set of features is ready, Mozilla will ship whatever is ready at fixed dates. A feature that misses one train takes the next one, a few months later, instead of delaying the whole release.
+The new plan breaks this pattern. Instead of waiting until a large set of features is ready, Mozilla wants to ship in smaller bundles, more often and at a regular pace. A feature that is not ready can then wait for the next version, a few months later, instead of delaying the whole release.
 
 ## Why now: Chrome
 

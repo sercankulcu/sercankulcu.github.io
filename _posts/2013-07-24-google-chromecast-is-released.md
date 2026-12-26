@@ -15,7 +15,7 @@ Google announced the Chromecast today, July 24, 2013, and put it on sale at once
 
 The Chromecast is a 72 mm dongle that plugs into a TV's HDMI port. It takes power over USB, either from a port on the TV or from the wall adapter in the box. There is no remote control and no menu of apps on the screen. Google says it runs a simplified version of Chrome OS. Your phone, tablet or laptop is the remote, and the TV is just a screen.
 
-At launch it works with Netflix, YouTube, Google Play Movies and Google Play Music, on Android and iOS. A Chrome extension for Windows, Mac and Chrome OS can also send a browser tab to the TV. Google released a preview of its Cast SDK today, so other developers can start adding the button to their apps.
+At launch it works with Netflix and YouTube on Android and iOS, and with Google Play Movies and Google Play Music on Android. A Chrome extension for Windows, Mac and Chrome OS can also send a browser tab to the TV. Google released a preview of its Cast SDK today, so other developers can start adding the button to their apps.
 
 ## How it works
 
@@ -33,6 +33,6 @@ My view: the Chromecast is limited today, with only a handful of apps. But the i
 
 ## Afterwards
 
-The first stock sold out within hours. Google published the full Cast SDK in February 2014, and within a year hundreds of apps supported Cast. Device discovery later moved from DIAL to mDNS. Amazon's Fire TV launched in April 2014 and the Fire TV Stick in October 2014. In September 2015 Google said it had sold 20 million Chromecasts. The Cast model also spread into TVs: by 2016, Android TV sets and Vizio's SmartCast TVs had Chromecast built in, so a TV could receive Cast commands without a dongle.
+The first stock sold out within hours. Google published the full Cast SDK in February 2014, and within a year hundreds of apps supported Cast. Device discovery later moved from DIAL to mDNS. Amazon's Fire TV launched in April 2014, and the Fire TV Stick followed in November. In September 2015 Google said it had sold 20 million Chromecasts. The Cast model also spread into TVs: by 2016, Android TV sets and Vizio's SmartCast TVs had Chromecast built in, so a TV could receive Cast commands without a dongle.
 
-**Sources:** [From TVs to tablets: Everything you love, across all your screens (Google)](https://blog.google/products-and-platforms/products/chromecast/from-tvs-to-tablets-everything-you-love/), [How Successful Is The Chromecast? Google Has Sold 20 Million (TechCrunch)](https://techcrunch.com/2015/09/29/how-successful-is-the-chromecast-google-has-sold-20-million-chromecasts/)
+**Sources:** [From TVs to tablets: Everything you love, across all your screens (Google)](https://blog.google/products-and-platforms/products/chromecast/from-tvs-to-tablets-everything-you-love/), [How Successful Is The Chromecast? Google Has Sold 20 Million (TechCrunch)](https://techcrunch.com/2015/09/29/how-successful-is-the-chromecast-google-has-sold-20-million-chromecasts/), [Amazon Starts Shipping The Fire TV Stick (TechCrunch)](https://techcrunch.com/2014/11/19/amazon-starts-shipping-the-fire-tv-stick-its-fastest-selling-hardware-yet)

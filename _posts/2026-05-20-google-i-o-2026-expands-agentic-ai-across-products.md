@@ -13,7 +13,7 @@ Google I/O 2026 runs May 19–20 in Mountain View, and Sundar Pichai's keynote y
 
 ## The models
 
-**Gemini 3.5 Flash** is the headline model. It is the first of the Gemini 3.5 family, built for speed and for taking actions, and it is generally available from today in the Gemini API, Google AI Studio, Android Studio and Antigravity. Google says it beats Gemini 3.1 Pro on some coding and agentic benchmarks and can often finish tasks "at less than half the cost of other frontier models", though no price appeared in the announcement. It also becomes the default model for AI Mode in Search, which Google says now has more than a billion monthly users. **Gemini 3.5 Pro** is already used inside Google and should roll out next month.
+**Gemini 3.5 Flash** is the headline model. It is the first of the Gemini 3.5 family, built for speed and for taking actions, and it has been generally available since yesterday in the Gemini API, Google AI Studio, Android Studio and Antigravity. Google says it beats Gemini 3.1 Pro on some coding and agentic benchmarks and can often finish tasks "at less than half the cost of other frontier models", though no price appeared in the announcement. It also becomes the default model for AI Mode in Search, which Google says now has more than a billion monthly users. **Gemini 3.5 Pro** is already used inside Google and should roll out next month.
 
 **Gemini Omni** is a different kind of model: it takes text, images, video or audio as input and, for now, produces video. Omni Flash is rolling out to Google AI Plus, Pro and Ultra subscribers in the Gemini app and Flow, and is free for adults in YouTube Shorts Remix. Every Omni video carries an invisible SynthID watermark.
 

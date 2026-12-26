@@ -15,7 +15,7 @@ Installing a second system used to mean repartitioning the disk, setting up a bo
 
 ## What a live CD is
 
-Klaus Knopper released Knoppix in 2000. It is a Debian-based distribution that boots directly from a CD. The system runs from the disc and loads what it needs into RAM, and the hard disk is not touched unless you ask. Take the CD out, restart, and the computer boots into Windows as before.
+Klaus Knopper released Knoppix in 2000. It is a Debian-based distribution that boots directly from a CD. The system runs from the disc and loads what it needs into RAM, and your files on the hard disk are not touched unless you ask. Take the CD out, restart, and the computer boots into Windows as before.
 
 Ubuntu has made the idea mainstream. Its desktop CD is both a live system and an installer: you boot it, try everything, and only if you like it do you click the "Install" icon on the desktop. The current long-term support version is 6.06 LTS "Dapper Drake"; the newest release is 6.10 "Edgy Eft" from last October. Either one gives you a GNOME desktop, Firefox, OpenOffice.org, media players and a terminal.
 

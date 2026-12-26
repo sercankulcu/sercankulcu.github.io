@@ -26,7 +26,7 @@ None of these is revolutionary, and some exist in other browsers already. Opera 
 
 ## Why the timing matters
 
-The background is five years of stagnation. Internet Explorer 6 came out in August 2001 with Windows XP, and because it was bundled with Windows, it reached most of the market. After that, Microsoft largely stopped improving it. Web developers have lived with its bugs ever since: broken float layouts, the old box model in quirks mode, no support for transparent PNG images, and many small differences in CSS and JavaScript. A whole collection of "IE hacks" exists only to work around them.
+The background is five years of stagnation. Internet Explorer 6 came out in August 2001, just before Windows XP, and because it was bundled with Windows, it reached most of the market. After that, Microsoft largely stopped improving it. Web developers have lived with its bugs ever since: broken float layouts, the old box model in quirks mode, no proper support for transparent PNG images, and many small differences in CSS and JavaScript. A whole collection of "IE hacks" exists only to work around them.
 
 Firefox 1.0 showed that people would actually download a different browser if it was faster and safer. Firefox's share of the market is still modest, roughly 10 to 15 percent depending on who counts and where, and much higher in parts of Europe. But every one of those users chose to switch, which is not something you can say about IE's share.
 

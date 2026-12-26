@@ -13,11 +13,11 @@ Here are the books I find myself recommending most often, with what I think each
 
 ## On craft and habits
 
-**The Pragmatic Programmer** (Andrew Hunt and David Thomas, 1999) is about judgment, not syntax. The "pragmatic programmer" is someone who thinks about the long-term consequences of small decisions — naming, coupling, automation, duplication. The advice about "don't repeat yourself" and "make it easy to change" sounds obvious until you see how rarely projects actually follow it. Worth rereading every few years because the lessons look different as you gain experience. A 20th anniversary edition, revised by the same authors, is available as a beta e-book this year, with the printed edition due in the autumn; if you have not read the original, it may be worth waiting for.
+**The Pragmatic Programmer** (Andrew Hunt and David Thomas, 1999) is about judgment, not syntax. The "pragmatic programmer" is someone who thinks about the long-term consequences of small decisions — naming, coupling, automation, duplication. The advice about "don't repeat yourself" and keeping code easy to change sounds obvious until you see how rarely projects actually follow it. Worth rereading every few years because the lessons look different as you gain experience. A 20th anniversary edition, revised by the same authors, is available as a beta e-book this year, with the printed edition due in the autumn; if you have not read the original, it may be worth waiting for.
 
 **Clean Code** (Robert Martin, 2008) focuses specifically on the small scale: naming variables and functions, keeping functions short, writing code that reads like prose. Not every rule is universally correct — Martin is sometimes too prescriptive — but the underlying question "is this code communicating clearly?" is one that improves your work when you ask it consistently.
 
-**Code Complete** (Steve McConnell, 2004) is a broader and more systematic treatment of software construction. At 900 pages it is a reference as much as a reading book. The sections on naming, defensive programming, and the psychology of debugging remain practical.
+**Code Complete** (Steve McConnell, second edition 2004) is a broader and more systematic treatment of software construction. At 900 pages it is a reference as much as a reading book. The sections on naming, defensive programming, and the psychology of debugging remain practical.
 
 ## On changing existing code
 
@@ -29,7 +29,7 @@ Here are the books I find myself recommending most often, with what I think each
 
 ## On design patterns and systems
 
-**Design Patterns** (Gamma, Helm, Johnson, Vlissides — "the Gang of Four", 1994) named the vocabulary of object-oriented design: singleton, factory, observer, decorator, strategy, and eighteen more, twenty-three in all. The shared names are still the book's main gift: "use an observer here" ends a long discussion in five words. Read it with some distance, though. Singleton is now widely seen as a global variable with a nicer name, and several patterns exist mainly to work around the limits of C++ and Java in the early 1990s. Peter Norvig argued as early as 1996 that most of the twenty-three become simpler or disappear in more dynamic languages, and with lambdas in Java 8 a Strategy is often just a function.
+**Design Patterns** (Gamma, Helm, Johnson, Vlissides — "the Gang of Four", 1994) named the vocabulary of object-oriented design: singleton, factory, observer, decorator, strategy, and eighteen more, twenty-three in all. The shared names are still the book's main gift: "use an observer here" ends a long discussion in five words. Read it with some distance, though. Singleton is now widely seen as a global variable with a nicer name, and several patterns exist mainly to work around the limits of C++ in the early 1990s. Peter Norvig argued as early as 1996 that most of the twenty-three become simpler or disappear in more dynamic languages, and with lambdas in Java 8 a Strategy is often just a function.
 
 **Introduction to Algorithms** (Cormen, Leiserson, Rivest, Stein — "CLRS", 2009 third edition) is the standard reference for algorithms and data structures at the level of analysis and proof. Not a book to read cover-to-cover, but essential to have and to understand at least the core sections: sorting, graph algorithms, dynamic programming, data structures.
 

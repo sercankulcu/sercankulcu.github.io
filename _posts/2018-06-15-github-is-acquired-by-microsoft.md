@@ -35,6 +35,6 @@ It is also a reminder that "free and convenient" usually means someone else owns
 
 ## Afterwards
 
-The deal closed on October 26, 2018. GitHub Actions (CI/CD workflows) was announced in October 2018 and launched in November 2019. GitHub continued operating independently, and Microsoft expanded it with GitHub Copilot (AI code completion, launched in June 2021 using OpenAI Codex) and later GitHub Copilot Enterprise.
+The deal closed on October 26, 2018. GitHub Actions (CI/CD workflows) was announced in October 2018 and launched in November 2019. GitHub kept its own CEO for almost seven years, and in that time it added GitHub Copilot (AI code completion using OpenAI Codex, previewed in June 2021 and generally available in June 2022) and later GitHub Copilot Enterprise. In August 2025 CEO Thomas Dohmke announced that he would leave, and Microsoft moved GitHub into its CoreAI group without naming a direct successor.
 
-**Sources:** [Microsoft has acquired GitHub for $7.5B in Microsoft stock](https://techcrunch.com/2018/06/04/microsoft-has-acquired-github-for-7-5b-in-microsoft-stock/), [GitHub blog: acquisition complete](https://github.blog/news-insights/company-news/github-and-microsoft/)
+**Sources:** [Microsoft has acquired GitHub for $7.5B in Microsoft stock](https://techcrunch.com/2018/06/04/microsoft-has-acquired-github-for-7-5b-in-microsoft-stock/), [GitHub blog: acquisition complete](https://github.blog/news-insights/company-news/github-and-microsoft/), [GitHub Copilot is generally available to all developers (GitHub)](https://github.blog/2022-06-21-github-copilot-is-generally-available-to-all-developers/), [GitHub CEO to step down (Axios)](https://www.axios.com/2025/08/11/github-ceo-dohmke-step-down)

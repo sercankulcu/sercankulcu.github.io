@@ -13,7 +13,7 @@ Google released Gemini 3 today, November 18, 2025. The first model is Gemini 3 P
 
 ## The numbers
 
-Google's benchmark table is strong. Gemini 3 Pro scores 1501 Elo on LMArena, the top of the leaderboard, 37.5% on Humanity's Last Exam without tools, 91.9% on GPQA Diamond (graduate-level science questions), 76.2% on SWE-bench Verified and 54.2% on Terminal-Bench 2.0. Like all launch numbers, these are the company's own, and the coding scores are close to, not clearly above, the best models from Anthropic and OpenAI. The broad picture is that Google is now at or near the front on almost every measure, which was not true a year ago.
+Google's benchmark table is strong. Gemini 3 Pro scores 1501 Elo on LMArena, the top of the leaderboard, 37.5% on Humanity's Last Exam without tools, 91.9% on GPQA Diamond (graduate-level science questions), 76.2% on SWE-bench Verified and 54.2% on Terminal-Bench 2.0. Like all launch numbers, these were chosen by the company, and the SWE-bench score is close to, not above, the best models from Anthropic and OpenAI. The broad picture is that Google is now at or near the front on almost every measure, which was not true a year ago.
 
 ## Deep Think
 

@@ -19,13 +19,13 @@ The reason is partly technical. Memory capacity follows bus width: each 32-bit c
 
 ## Ray tracing and DLSS
 
-Like the rest of the series, the card has second-generation RT cores for ray tracing and third-generation Tensor cores. The Tensor cores matter mostly because of DLSS 2.0, introduced in March 2020. DLSS renders the game at a lower resolution and uses a neural network, trained on high-resolution reference frames, to reconstruct a sharper image. At its "quality" setting, a game shown at 4K is rendered internally at 1440p. In supported games such as Cyberpunk 2077, this can roughly double the frame rate compared with native rendering, with an image that is close to native.
+Like the rest of the series, the card has second-generation RT cores for ray tracing and third-generation Tensor cores. The Tensor cores matter mostly because of DLSS 2.0, introduced in March 2020. DLSS renders the game at a lower resolution and uses a neural network, trained on high-resolution reference frames, to reconstruct a sharper image. At its "quality" setting, a game shown at 4K is rendered internally at 1440p. The faster settings start from a lower resolution still. In supported games such as Cyberpunk 2077, DLSS can roughly double the frame rate compared with native rendering, with an image that is often close to native.
 
 For a card in this class, I think DLSS is the more important feature. Ray tracing is expensive, and on a mid-range GPU it is only playable because DLSS gives back the performance it costs.
 
 ## A launch into a shortage
 
-The problem is not the card but the market. GPUs have been scarce since the RTX 30 series and AMD's RX 6000 series launched last autumn, and the main reason is cryptocurrency mining. Ethereum's price has more than doubled since the start of the year, and Ethereum can be mined efficiently on gaming GPUs. When a card can pay for itself in a few months, miners buy everything they can find. Retail stock disappeared within minutes of the launch, and resale listings are already far above the suggested price.
+The problem is not the card but the market. GPUs have been scarce since the RTX 30 series and AMD's RX 6000 series launched last autumn, and one big reason is cryptocurrency mining. Ethereum's price has more than doubled since the start of the year, and Ethereum can be mined efficiently on gaming GPUs. When a card can pay for itself in a few months, miners buy everything they can find. Retail stock disappeared within minutes of the launch, and resale listings are already far above the suggested price.
 
 NVIDIA tried to respond before the launch. On February 18, the company announced two things:
 

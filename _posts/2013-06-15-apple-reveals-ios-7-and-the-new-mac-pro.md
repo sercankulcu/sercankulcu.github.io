@@ -9,7 +9,7 @@ tags:
   - history
 ---
 
-Apple's WWDC keynote on June 10, 2013 had two redesigns in it, and they pointed in different directions. iOS 7 threw away the look the iPhone has had since 2007. The new Mac Pro threw away the aluminium tower that Apple's professional desktops have used since the Power Mac G5. A week later, both are still being argued about.
+Apple's WWDC keynote on June 10, 2013 had two redesigns in it, and they pointed in different directions. iOS 7 threw away the look the iPhone has had since 2007. The new Mac Pro threw away the aluminium tower that Apple's professional desktops have used since the Power Mac G5. Five days later, both are still being argued about.
 
 ## iOS 7: from leather to glass
 

@@ -1,6 +1,6 @@
 ---
 title: "The Gaming PC I Would Build in 2024"
-excerpt: "A July 2024 gaming PC with a Ryzen 7 7800X3D and GeForce RTX 4090, why upgrading for its own sake is pointless, and the roughly $3,200–3,700 cost."
+excerpt: "A July 2024 gaming PC with a Ryzen 7 7800X3D and GeForce RTX 4090, why upgrading for its own sake is pointless, and the roughly $3,500–3,900 cost."
 date: 2024-07-01
 permalink: /posts/2024/07/the-gaming-pc-i-would-build-in-2024/
 tags:
@@ -37,13 +37,13 @@ Intel's next desktop platform, Arrow Lake, is expected later in the year, and NV
 
 The GPU market is calm compared with the chaos of 2022. The RTX 4090 (October 2022) is still the uncontested single-card leader. What has changed is its price. The list price is still $1,599, but supply has been tight since the US restricted its export to China last autumn, cards at list price are hard to find, and many sell for $1,800 or more. Before the ban it was easy to buy one at $1,599. It is one of the few computer parts that costs more today than it did a year ago.
 
-That makes the alternatives worth a look. NVIDIA's January refresh brought the RTX 4080 Super at $999 and the RTX 4070 Ti Super at $799, both with 16 GB. The 4080 Super is a real improvement over the original 4080 and much better value than the 4090 for anyone who can accept slightly lower frame rates at 4K. AMD's RX 7900 XTX is strong in rasterization but falls behind in ray tracing, and in games that support DLSS 3 Frame Generation it is at a clear disadvantage. For this build's target, though, the 4090 is still the only card that does not ask for compromises, so it stays.
+That makes the alternatives worth a look. NVIDIA's January refresh brought the RTX 4080 Super at $999 and the RTX 4070 Ti Super at $799, both with 16 GB. The 4080 Super is only slightly faster than the original 4080 but $200 cheaper, and it is much better value than the 4090 for anyone who can accept lower frame rates at 4K. AMD's RX 7900 XTX is strong in rasterization but falls behind in ray tracing, and in games that support DLSS 3 Frame Generation it is at a clear disadvantage. For this build's target, though, the 4090 is still the only card that does not ask for compromises, so it stays.
 
 ## Where the extra money goes
 
-Memory is one area that did get cheaper. DDR5 prices have fallen a lot since 2022, and 32 GB of DDR5-6000 CL30 is the sweet spot for AM5, because AMD's memory controller is tuned for that speed. It now costs only around a quarter more than the same amount of DDR4.
+Memory is one area that did get cheaper. DDR5 prices have fallen a lot since 2022, and 32 GB of DDR5-6000 CL30 is the sweet spot for AM5, because AMD's memory controller is tuned for that speed. It still costs more than the same amount of DDR4, but the gap is no longer large.
 
-So instead of a new CPU or GPU, the changes from last year are around them: twice the SSD space, a quieter case with more airflow, a newer cooler and a better-equipped board. Black Myth: Wukong in August and other big releases each want 100 GB or more, so a 4 TB drive is a sensible use of money.
+So instead of a new CPU or GPU, the changes from last year are around them: twice the SSD space, a new case, a newer cooler and a better-equipped board. Black Myth: Wukong in August and other big releases each want 100 GB or more, so a 4 TB drive is a sensible use of money.
 
 ## The bill
 
@@ -55,7 +55,7 @@ Here is the rough breakdown in the U.S. market, as an estimate:
 - 4 TB SSD: about $300
 - Power supply, case, cooler and memory together: about $650
 
-That comes to roughly **$3,200–3,700**. More than half of it is the graphics card. If you can find a 4090 close to its list price, the total drops toward $3,000; if you choose the 4080 Super instead, it falls well below that.
+That comes to roughly **$3,500–3,900**. More than half of it is the graphics card. If you can find a 4090 close to its list price, the total drops toward $3,300; if you choose the 4080 Super instead, it falls well below that.
 
 ## Verdict
 

@@ -11,7 +11,7 @@ tags:
 
 When Steve Jobs showed the iPad on January 27, the most common joke was that it was "just a big iPod touch". Twelve days after the Wi-Fi models went on sale on April 3, the joke is still partly true, and that turns out to be the point.
 
-Apple sold more than 300,000 iPads in the United States on the first day, including pre-orders. In the same day, owners downloaded over a million apps and more than 250,000 e-books. Those are not iPhone numbers yet, but they are very large for a product category that most people had written off.
+Apple sold more than 300,000 iPads in the United States on the first day, including pre-orders. In the same day, owners downloaded over a million apps and more than 250,000 e-books. The iPhone 3GS did better, with a million in its first three days, but these are very large numbers for a product category that most people had written off.
 
 ## What it is
 
@@ -48,4 +48,4 @@ But for reading papers, checking mail on the sofa or showing photos, a laptop ha
 
 The Wi-Fi + 3G models went on sale on April 30, 2010. Apple sold 3 million iPads in the first 80 days and about 15 million in 2010. Rivals followed: the Samsung Galaxy Tab (November 2010, Android 2.2, 7-inch) and the Motorola Xoom (February 2011, running Android 3.0 "Honeycomb", the first Android version designed for tablets). None matched the iPad's sales. The iPad 2 came in March 2011 with front and rear cameras, the dual-core A5 chip and an 8.8 mm body. Microsoft's Windows 8 and Surface RT (October 2012) and later Android tablets did not reach the iPad's sales either.
 
-**Sources:** [Apple Launches iPad](https://www.apple.com/newsroom/2010/01/27Apple-Launches-iPad/), [Apple Sells Over 300,000 iPads First Day](https://www.apple.com/newsroom/2010/04/05Apple-Sells-Over-300-000-iPads-First-Day/), [Apple Sells Three Million iPads in 80 Days](https://www.apple.com/newsroom/2010/06/22Apple-Sells-Three-Million-iPads-in-80-Days/)
+**Sources:** [Apple Launches iPad](https://www.apple.com/newsroom/2010/01/27Apple-Launches-iPad/), [Apple Sells Over 300,000 iPads First Day](https://www.apple.com/newsroom/2010/04/05Apple-Sells-Over-300-000-iPads-First-Day/), [Apple Sells Three Million iPads in 80 Days](https://www.apple.com/newsroom/2010/06/22Apple-Sells-Three-Million-iPads-in-80-Days/), [iPhone 3GS Sells One Million Units in Its First Weekend (TidBITS)](https://tidbits.com/2009/06/22/iphone-3gs-sells-one-million-units-in-its-first-weekend/)

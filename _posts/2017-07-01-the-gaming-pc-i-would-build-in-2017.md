@@ -55,7 +55,7 @@ If the budget is closer to half of this, I would change the plan rather than shr
 
 ### Cost
 
-Roughly **$1,900–2,150** for the complete system at U.S. prices, as a range rather than an exact sum. With miners emptying the shelves, I would check the card's price and stock before ordering anything else.
+Roughly **$2,100–2,350** for the complete system at U.S. prices, as a range rather than an exact sum. With miners emptying the shelves, I would check the card's price and stock before ordering anything else.
 
 ### The long-term weakness
 

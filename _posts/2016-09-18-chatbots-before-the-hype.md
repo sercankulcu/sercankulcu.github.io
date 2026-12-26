@@ -18,7 +18,7 @@ ELIZA was written at MIT by Joseph Weizenbaum between 1964 and 1966. It simulate
 
 Rule-based systems using AIML (Artificial Intelligence Markup Language), developed by Richard Wallace for A.L.I.C.E. in the 1990s, allowed chatbot authors to define categories: input patterns and corresponding response templates. These systems could handle a limited domain reasonably well when the inputs were predictable.
 
-What is different in 2016 is the distribution environment. People already spend a significant part of the day inside messaging applications. A bot does not need its own app; it appears where users already are. And natural language processing has improved enough that intent recognition — determining what the user is trying to do from a sentence — is more tractable than it was. Tools like Wit.ai (acquired by Facebook in 2015), Api.ai (acquired by Google in 2016), and Luis.ai (Microsoft) provide NLP-as-a-service for recognizing intents and extracting entities from user messages.
+What is different in 2016 is the distribution environment. People already spend a significant part of the day inside messaging applications. A bot does not need its own app; it appears where users already are. And natural language processing has improved enough that intent recognition — determining what the user is trying to do from a sentence — is more tractable than it was. Tools like Wit.ai (acquired by Facebook in 2015), Api.ai, and Luis.ai (Microsoft) provide NLP-as-a-service for recognizing intents and extracting entities from user messages.
 
 ## The interface problem
 

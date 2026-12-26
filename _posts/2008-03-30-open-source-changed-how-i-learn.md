@@ -15,7 +15,7 @@ For a student, seeing this kind of code is important in a way that clean example
 
 ## The projects that taught me
 
-In 2008, the open-source landscape is large and accessible in ways it was not a decade ago. The Linux kernel is readable on kernel.org. Apache's web server, which handles the majority of internet traffic, has been publicly available since 1995. Firefox is available through Mozilla's public repository. VLC, which plays almost any media format, is maintained by VideoLAN with public source. These are not toy projects. They are production systems that run on millions of machines.
+In 2008, the open-source landscape is large and accessible in ways it was not a decade ago. The Linux kernel is readable on kernel.org. Apache's web server, which runs about half of all websites, has been publicly available since 1995. Firefox is available through Mozilla's public repository. VLC, which plays almost any media format, is maintained by VideoLAN with public source. These are not toy projects. They are production systems that run on millions of machines.
 
 What they have in common is that they are large, which is exactly what makes them useful as learning material. A project with five files teaches syntax. A project with five thousand files teaches how software actually organizes itself at scale — how modules communicate, how interfaces are defined, how testing is separated from implementation, how build systems manage dependencies.
 

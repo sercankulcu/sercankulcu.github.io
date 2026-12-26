@@ -47,4 +47,4 @@ In our work we often call something old when we mean that it is slow. This cable
 
 ## Afterwards
 
-The old bus did not go away. It went into space as well, in satellites and on the International Space Station, and engineers are still being trained on it.
+The old bus did not go away. It is still used in space as well, in satellites and on the International Space Station, and engineers are still being trained on it.

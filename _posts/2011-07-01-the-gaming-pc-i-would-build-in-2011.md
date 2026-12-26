@@ -17,9 +17,9 @@ Sandy Bridge had a rough start. Intel launched the new processors in January, an
 
 Sandy Bridge is the biggest step in desktop CPUs for several years. The i5-2500K and i7-2600K do clearly more work per clock than the Nehalem and Westmere chips before them, and with an unlocked multiplier, builders routinely report 4.5 GHz, and sometimes 5.0 GHz, on air cooling. AMD's answer, the Bulldozer-based FX line, is expected later in the year, but nothing is on sale yet, so there is no real choice to make on the processor side.
 
-Graphics are less exciting. NVIDIA's Fermi architecture still holds the high end. The GTX 580 launched in November 2010 at $499; it is fast, but it runs at 85–90°C under load and draws about 250 W. AMD's Radeon HD 6950 and HD 6970 (December 2010) are competitive and use less power, but they do not take the performance crown from the 580. Both companies released dual-GPU monsters in March, the GTX 590 and the HD 6990, but they are loud, expensive and depend on multi-GPU driver support in every game.
+Graphics are less exciting. NVIDIA's Fermi architecture still holds the high end. The GTX 580 launched in November 2010 at $499; it is fast, but it reaches about 80°C under load and draws about 250 W. AMD's Radeon HD 6950 and HD 6970 (December 2010) are competitive and use less power, but they do not take the performance crown from the 580. Both companies released dual-GPU monsters in March, the GTX 590 and the HD 6990, but they are loud, expensive and depend on multi-GPU driver support in every game.
 
-The target is 1080p. Crysis 2 came out in March and was criticised for looking like a console port, but on June 27 Crytek released a DirectX 11 patch and a high-resolution texture pack, and it is now the heaviest test of the moment. A GTX 580 handles it at maximum settings. Battlefield 3 has a release date in late October and will be the next heavy game.
+The target is 1080p. Crysis 2 came out in March and was criticised for looking like a console port, but on June 27 Crytek released a DirectX 11 patch and a high-resolution texture pack, and it is now one of the heaviest tests of the moment. A GTX 580 handles it at maximum settings. Battlefield 3 has a release date in late October and will be the next heavy game.
 
 ### The Z68 question: SSD or SSD cache?
 

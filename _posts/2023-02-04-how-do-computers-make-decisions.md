@@ -28,7 +28,7 @@ A comparator circuit — which answers "is A greater than B?" — is built from 
 When a programmer writes:
 
 ```java
-if (password.equals(storedHash)) {
+if (passwordHash.equals(storedHash)) {
     grantAccess();
 } else {
     denyAccess();
@@ -41,7 +41,7 @@ The Java compiler turns this into bytecode. The JVM's just-in-time compiler late
 
 The full trace from a high-level `if` to a gate:
 
-1. `if (password.equals(storedHash))` — programmer intent
+1. `if (passwordHash.equals(storedHash))` — programmer intent
 2. Bytecode: `invokevirtual equals` followed by `ifeq` — call the method, then branch if the result is false (0)
 3. Machine code: inside `equals`, `CMP` and `JNE` on the characters; for the `if`, `TEST` on the returned value and a `JE` to the `else` branch
 4. In the processor's ALU: the comparison subtracts or combines the two values, and the zero flag records whether every bit of the result is 0. For equality, this is the same as XOR-ing the values bit by bit and checking that no bit is 1
@@ -49,13 +49,13 @@ The full trace from a high-level `if` to a gate:
 
 The decision "are these two values equal?" reduces, at the lowest level, to whether a specific set of transistor-based gates produce a 1 or a 0.
 
-These low-level details can even leak into security. Because `equals` stops at the first mismatch, a wrong guess that shares more starting characters with the secret takes slightly longer to reject. With enough careful measurements, an attacker can use that timing difference. This is why real systems store a hash of the password rather than the password, and compare secrets with constant-time functions such as Java's `MessageDigest.isEqual`, which do not exit early.
+These low-level details can even leak into security. Because `equals` stops at the first mismatch, a wrong guess that shares more starting characters with the secret takes slightly longer to reject. With enough careful measurements, an attacker can use that timing difference. This is why real systems compare secrets with constant-time functions such as Java's `MessageDigest.isEqual`, which do not exit early.
 
 ## What changes with machine learning
 
 Since ChatGPT appeared in November, many people talk about computers that "decide" or even "think". It helps to look at what actually changed. Traditional programming requires a human to write every rule explicitly. If the rule is "grant access if the password matches," that rule must be written. If the rule is "detect fraudulent transactions," every condition for fraud must be specified — amount, merchant category, time of day, unusual patterns — and the programmer must think of every case.
 
-Machine learning changes how the rule is produced, not how it is executed. A neural network for fraud detection still runs as arithmetic on hardware — billions of multiplications and additions. The difference is that the parameters (the weights that determine how inputs combine) were learned from data rather than specified by a human.
+Machine learning changes how the rule is produced, not how it is executed. A neural network for fraud detection still runs as arithmetic on hardware — long sequences of multiplications and additions. The difference is that the parameters (the weights that determine how inputs combine) were learned from data rather than specified by a human.
 
 A network trained on millions of labeled transactions develops internal parameters that distinguish fraudulent from legitimate transactions better than explicit rules usually can. But the computation is still: take input values, multiply by weights, apply a threshold, produce an output. Gates and arithmetic, all the way down.
 

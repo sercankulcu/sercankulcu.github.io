@@ -9,7 +9,7 @@ tags:
   - history
 ---
 
-Meltdown and Spectre became public in January 2018 and changed how many engineers thought about processor performance. The vulnerabilities were disturbing because they did not look like ordinary software bugs. They came from the techniques modern CPUs use to run programs faster, especially speculative execution and caching.
+Meltdown and Spectre became public at the beginning of this month and have already changed how many engineers think about processor performance. The vulnerabilities were disturbing because they did not look like ordinary software bugs. They came from the techniques modern CPUs use to run programs faster, especially speculative execution and caching.
 
 For years, processor designers had improved performance by guessing what a program would need next. If the guess was wrong, the CPU could discard the visible result. Meltdown and Spectre showed that invisible traces could still remain in microarchitectural state, especially caches, and attackers could use timing differences to infer protected data.
 
@@ -19,7 +19,7 @@ One remarkable part of the story is that the same flaws were found by several gr
 
 When unrelated researchers reach the same idea in the same months, it usually means the idea was "in the air". Side-channel attacks on caches had been studied for years, and researchers had already shown that caches could leak cryptographic keys. The new step was to combine cache timing with speculative execution. Once that question was asked, it was only a matter of time.
 
-Project Zero later grouped the problems into three variants, each with its own CVE number:
+Project Zero groups the problems into three variants, each with its own CVE number:
 
 - Variant 1, bounds check bypass (CVE-2017-5753), part of Spectre
 - Variant 2, branch target injection (CVE-2017-5715), also Spectre
@@ -43,7 +43,7 @@ The incident reminded users that performance is never free. A design choice that
 
 ## The Lasting Lesson
 
-Meltdown and Spectre made side-channel attacks part of mainstream engineering vocabulary. They pushed hardware vendors and software teams to think more carefully about isolation, speculation, and the gap between architectural behavior and physical implementation.
+Meltdown and Spectre are making side-channel attacks part of mainstream engineering vocabulary. They push hardware vendors and software teams to think more carefully about isolation, speculation, and the gap between architectural behavior and physical implementation.
 
 The most important lesson is that security is a property of the whole system. Code, compiler, operating system, browser, virtual machine, and processor all participate in the promise that data stays where it belongs.
 

@@ -38,6 +38,6 @@ I would not buy the MacBook Air as my only computer. One USB port is too few for
 
 ## Afterwards
 
-In 2011, Intel launched the Ultrabook category, a PC specification requiring a thickness under 0.8 inches and a target price under $1,000. The MacBook Air was cited as an example of a system that fit the definition. ASUS showed the UX21, sold as the ZenBook, as one of the first Ultrabooks, and Lenovo's ThinkPad X1 Carbon, Dell's XPS 13 and HP's Spectre followed. The MacBook Air's 2008 design became the template for premium thin laptops over the next decade, which gave up optical drives, Ethernet ports and user-replaceable batteries for a thinner case.
+In 2011, Intel launched the Ultrabook category, a PC specification requiring a thickness under 0.8 inches and a target price under $1,000. The MacBook Air of the time already came close to that definition. ASUS showed the UX21, sold as the ZenBook, as one of the first Ultrabooks, and Lenovo's ThinkPad X1 Carbon, Dell's XPS 13 and HP's Spectre followed. The MacBook Air's 2008 design became the template for premium thin laptops over the next decade, which gave up optical drives, Ethernet ports and user-replaceable batteries for a thinner case.
 
 **Sources:** [Apple Introduces MacBook Air, The World's Thinnest Notebook](https://www.apple.com/newsroom/2008/01/15Apple-Introduces-MacBook-Air-The-Worlds-Thinnest-Notebook/), [Intel Defines Ultrabook Category and Accelerates Atom Development Cycle (PC Perspective)](https://pcper.com/2011/05/intel-defines-ultrabook-category-and-accelerates-atom-development-cycle/)

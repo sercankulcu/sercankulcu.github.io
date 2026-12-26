@@ -19,7 +19,7 @@ The bigger change is that the Ubuntu desktop session is now Wayland only. GNOME 
 
 ## Rust in the base system
 
-The change that interests me most is in the plumbing. Ubuntu 25.10 makes **sudo-rs** the default `sudo` and uses the Rust **uutils coreutils** for commands like `ls`, `cat` and `cp`. The original GNU versions are still installed next to them, and you can switch back.
+The change that interests me most is in the plumbing. Ubuntu 25.10 makes **sudo-rs** the default `sudo` and uses the Rust **uutils coreutils** for commands like `ls`, `cat` and `head`. The original GNU versions are still installed next to them, and you can switch back.
 
 This is a bold move. `sudo` runs as root on almost every Linux machine, and memory-safety bugs in it have been serious in the past. Rewriting it in Rust removes a whole class of those bugs. The coreutils change is less about security and more about testing whether a rewrite can match decades of GNU behaviour, including all the small edge cases that shell scripts silently depend on. An interim release is exactly the right place to find those problems before they reach an LTS.
 

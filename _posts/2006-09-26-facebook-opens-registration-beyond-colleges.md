@@ -11,7 +11,7 @@ tags:
 
 From today, anyone aged 13 or older with a valid email address can join Facebook. Until now the site has worked as a set of closed networks. It started at Harvard in 2004, spread to other universities, added high schools in 2005 and some company networks earlier this year. To join, you needed an email address from one of those schools or employers.
 
-Facebook has roughly ten million registered users, almost all of them students. That is small next to Myspace, which passed 100 million accounts this summer and is the social network most people mean when they use the term. Friendster has faded, and LinkedIn serves professionals. So the question is whether a site built on campus identity can grow outside the campus.
+Facebook has roughly ten million registered users, most of them students or recent graduates. That is small next to Myspace, which passed 100 million accounts this summer and is the social network most people mean when they use the term. Friendster has faded, and LinkedIn serves professionals. So the question is whether a site built on campus identity can grow outside the campus.
 
 ## Networks, not a free-for-all
 

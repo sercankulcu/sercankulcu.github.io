@@ -53,7 +53,7 @@ while running:
 pygame.quit()
 ```
 
-Change `dx` to 12 and the ball races; remove one `dy = -dy` and it disappears through the floor. Small experiments like these teach more than an explanation of variables.
+Change `dx` to 12 and the ball races; delete the two lines that check `y` and it disappears through the floor. Small experiments like these teach more than an explanation of variables.
 
 **Godot** is for children who want more: a full open-source game engine with its own Python-like language, GDScript. The current version, 4.3, came out last August and handles both 2D and 3D. It is not a simplified toy. The learning curve is steeper, and I would only move to it after a few finished Pygame projects, when the child starts asking for menus, levels and animations that are tedious to write by hand.
 

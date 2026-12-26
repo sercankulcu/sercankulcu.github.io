@@ -24,7 +24,7 @@ When a process calls a system function that requires waiting — reading from a 
 
 Memory management has a second goal beyond allocation: isolation. A bug in one program should not corrupt the memory of another program. A malicious program should not be able to read the memory of a different process.
 
-The operating system gives each process a virtual address space — a private view of memory that appears to start at address zero and extend to however much memory the process can address. Physical RAM is shared across all processes, but each process sees only its own portion, mapped by the operating system's memory management unit. Address 0x1000 in process A refers to a different physical memory location than address 0x1000 in process B. Neither can access the other's memory directly.
+The operating system gives each process a virtual address space — a private view of memory that appears to start at address zero and extend to however much memory the process can address. Physical RAM is shared across all processes, but each process sees only its own portion, mapped by the processor's memory management unit using tables that the operating system maintains. Address 0x1000 in process A refers to a different physical memory location than address 0x1000 in process B. Neither can access the other's memory directly.
 
 When a process accesses a virtual address that has not been mapped to physical RAM — because the operating system has swapped it to disk, or because the address is invalid — the hardware raises a page fault. The operating system handles the fault: loading the page from disk if it exists, or terminating the process with a segmentation fault if the address was invalid.
 

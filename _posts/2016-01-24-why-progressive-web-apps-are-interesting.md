@@ -9,7 +9,7 @@ tags:
   - mobile
 ---
 
-The term "Progressive Web App" was coined by Google engineer Alex Russell in a blog post in June 2015. The concept describes a web application that adopts a set of features progressively — it works for every user regardless of browser, but adds capabilities like offline access, installation, and push notifications for users whose browsers support them.
+The term "Progressive Web App" was coined by designer Frances Berriman and Google engineer Alex Russell, and Russell introduced it in a blog post in June 2015. The concept describes a web application that adopts a set of features progressively — it works for every user regardless of browser, but adds capabilities like offline access, installation, and push notifications for users whose browsers support them.
 
 In January 2016, the technical pieces are becoming real, and several early deployments are demonstrating that the model can work at production scale.
 
@@ -49,13 +49,13 @@ When Chrome on Android detects a site with a service worker, HTTPS, and a valid 
 
 ## Early production examples
 
-Flipkart, India's largest e-commerce site, launched Flipkart Lite as a PWA in late 2015 after shutting down their mobile web experience in 2015. The PWA delivered 70% increase in conversions, 3x lower data usage, and 40% higher re-engagement rate than their previous mobile web experience. For markets where users have slower connections and limited device storage, the web delivery model addresses real constraints.
+Flipkart, India's largest e-commerce site, launched Flipkart Lite as a PWA in late 2015 after shutting down their mobile web experience in 2015. The reported results are strong: 40% higher re-engagement than before, a third of the data usage of the native app, and a 70% higher conversion rate among visitors who arrive through the home screen icon. For markets where users have slower connections and limited device storage, the web delivery model addresses real constraints.
 
-Washington Post has been experimenting with service workers for cached article reading offline.
+The Guardian has tried a service worker on its developer blog, where readers who are offline get a custom page with a crossword to play.
 
 ## The honest limits
 
-Browser support in January 2016 is uneven. Service workers are supported in Chrome and Firefox; Safari has not committed to implementing them. This is important because Safari is the required browser on iOS — there is no way to install an alternative browser engine on an iPhone. An iOS user cannot benefit from any service worker features, which means PWAs on iOS lack offline capability and home screen installation through the standard path.
+Browser support in January 2016 is uneven. Service workers are supported in Chrome and Opera, and arrive in Firefox with version 44, due in two days; Safari has not committed to implementing them. This is important because Safari is the required browser on iOS — there is no way to install an alternative browser engine on an iPhone. An iOS user cannot benefit from any service worker features, which means PWAs on iOS lack offline capability and the automatic prompt to install.
 
 Native applications still have deeper device integration: Bluetooth, NFC, background processing models, performance for graphics-intensive applications, and distribution through app stores with their discovery advantages.
 

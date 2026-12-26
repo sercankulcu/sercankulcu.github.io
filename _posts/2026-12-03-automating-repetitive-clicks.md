@@ -22,7 +22,7 @@ tags:
 .cb-warn p { margin: .3em 0; }
 </style>
 
-Many web applications make you repeat the same small action again and again. A typical case is a document inbox: every item has to be opened and then closed with a button before it leaves the list. One item takes five seconds. Three hundred items take an afternoon.
+Many web applications make you repeat the same small action again and again. A typical case is a document inbox: every item has to be opened and then closed with a button before it leaves the list. One item takes five seconds. Three hundred items take twenty-five minutes of nothing but clicking.
 
 When a task is exactly the same every time, it is a good candidate for a small script. This post walks through one such script as a worked example. The goal is not the script itself but the way of thinking behind it, so that you can write your own for a different page.
 
@@ -32,7 +32,7 @@ Every browser automation, from a ten-line console script to a large testing fram
 
 1. **Observe the manual task.** Do it by hand a few times and write the steps down: click the first item, wait for it to open, press the close button, confirm, wait, repeat.
 2. **Inspect the page.** Open the developer tools (**F12**), choose the element picker and click the things you click by hand. Note how each one can be found: its tag, its text, its `id` or its class name.
-3. **Act on the elements.** In JavaScript, `document.querySelector` finds an element and `element.click()` presses it, exactly as a mouse would.
+3. **Act on the elements.** In JavaScript, `document.querySelector` finds an element and `element.click()` presses it, much as a mouse would.
 4. **Wait.** A page needs time to react to a click. The script must pause (`setTimeout`) before it looks for the next element, or it will look too early and find nothing.
 5. **Repeat and report.** Wrap the steps in a function that calls itself again, and write each step to the console so you can see what is happening.
 
@@ -181,7 +181,7 @@ Start small. Let it process two or three items, refresh the page, and check that
 
 ## Why this approach is useful
 
-- **It saves real time.** A list that takes an hour of clicking is done in minutes.
+- **It frees your time.** With these delays each item still takes three to four and a half seconds, but you can do something else while the list empties.
 - **Nothing to install.** No extension and no program. It runs in your own logged-in session and does only what you could do by hand.
 - **It is short and readable.** About a hundred lines, so you can read every line before you run it.
 - **It is easy to adapt.** The delays are two numbers at the top, and the labels are plain strings.
@@ -196,7 +196,7 @@ Start small. Let it process two or three items, refresh the page, and check that
 </div>
 
 - **There is no stop button.** The only way to stop it is to refresh the page.
-- **It does not finish on its own.** When the list is empty it keeps checking every three seconds. Because the index is never increased, the "next page" step is reached only in unusual cases.
+- **It does not finish on its own.** When the list is empty it keeps checking every three seconds. Because the index is never increased, the "next page" step is never reached.
 - **It hides pop-ups.** It removes the notification box after each action. If an error appears in the same kind of box, it disappears too. Keep an eye on the console.
 - **It depends on the page layout.** It finds things by their text and class names. When the application is updated, the script may stop working or, worse, click the wrong thing. Test it again after every update.
 - **Rules may apply.** In some workplaces an action done in bulk is not acceptable even if it is technically possible. Check before you automate anything that is recorded in your name.

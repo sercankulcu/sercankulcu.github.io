@@ -31,7 +31,7 @@ The timing explains why this mattered. In March 2017 the US Congress repealed th
 
 ## Encryption
 
-Classic DNS has run in plain text over UDP port 53 since the 1980s. Even when a website uses HTTPS, the lookup before the connection can be read, and even changed, by anyone on the path. 1.1.1.1 supports both newer fixes from launch: DNS over TLS on port 853 and DNS over HTTPS at https://cloudflare-dns.com/dns-query. Both are open standards, though support in operating systems and browsers is still thin, so most users today get the speed and the logging policy but not yet the encryption.
+Classic DNS has run in plain text over UDP port 53 since the 1980s. Even when a website uses HTTPS, the lookup before the connection can be read, and even changed, by anyone on the path. 1.1.1.1 supports both newer fixes from launch: DNS over TLS on port 853 and DNS over HTTPS at https://cloudflare-dns.com/dns-query. DNS over TLS is already a published standard and DNS over HTTPS is still an IETF draft. Support in operating systems and browsers is thin, so most users today get the speed and the logging policy but not yet the encryption.
 
 ## My view
 
@@ -39,6 +39,6 @@ I like the service and I like that the privacy policy comes with an audit. My he
 
 ## Afterwards
 
-In April 2019, Cloudflare announced the WARP VPN product. In February 2020, Mozilla Firefox made Cloudflare's DoH resolver the default DNS provider for US users, the first time a major browser changed the DNS resolution path away from the operating system's configured resolver. The decision generated controversy from ISPs and enterprise network administrators who relied on DNS for content filtering and internal hostname resolution. In April 2020, Cloudflare launched 1.1.1.1 for Families (1.1.1.2 blocking malware, 1.1.1.3 blocking malware and adult content). WARP and 1.1.1.1 for Families were both built on the 1.1.1.1 resolver infrastructure.
+In April 2019, Cloudflare announced the WARP VPN product. In February 2020, Mozilla Firefox made Cloudflare's DoH resolver the default DNS provider for US users, so that lookups in the browser no longer went through the operating system's configured resolver. The decision generated controversy from ISPs and enterprise network administrators who relied on DNS for content filtering and internal hostname resolution. In April 2020, Cloudflare launched 1.1.1.1 for Families (1.1.1.2 blocking malware, 1.1.1.3 blocking malware and adult content). WARP and 1.1.1.1 for Families were both built on the 1.1.1.1 resolver infrastructure.
 
 **Sources:** [Announcing 1.1.1.1: the fastest, privacy-first consumer DNS service (Cloudflare Blog)](https://blog.cloudflare.com/announcing-1111/)

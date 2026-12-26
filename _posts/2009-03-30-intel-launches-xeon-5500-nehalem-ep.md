@@ -17,7 +17,7 @@ The chips are built on Intel's 45 nm high-k metal gate process and are designed 
 
 ## Goodbye to the front-side bus
 
-Until now, Intel server processors talked to the rest of the system through a front-side bus. Memory hung off a separate chip, the northbridge or memory controller hub, and every memory request from every core had to cross that shared bus. With two sockets and eight cores, the bus became a bottleneck: adding cores added demand, but not bandwidth. AMD avoided this years ago with the Opteron, which put the memory controller on the processor.
+Until now, Intel server processors talked to the rest of the system through a front-side bus. Memory hung off a separate chip, the northbridge or memory controller hub, and every memory request from every core had to cross the bus to that one chip. With two sockets and eight cores, this path became a bottleneck: adding cores added demand, but not bandwidth. AMD avoided this years ago with the Opteron, which put the memory controller on the processor.
 
 Nehalem does the same. Each processor has its own integrated memory controller and its own three channels of DDR3, giving about 32 GB/s of bandwidth per socket. Intel says the platform has three times the memory bandwidth of its previous server processors. The front-side bus is replaced by QuickPath Interconnect (QPI), a point-to-point link running at up to 6.4 GT/s, which connects the two processors to each other and to the I/O hub.
 

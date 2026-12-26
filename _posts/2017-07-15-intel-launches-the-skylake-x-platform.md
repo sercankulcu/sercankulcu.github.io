@@ -9,7 +9,7 @@ tags:
   - history
 ---
 
-For most of this decade, Intel's high-end desktop line moved slowly. Each generation added a couple of cores, raised the top price a little, and faced no real competitor. Skylake-X, which went on sale on June 26, 2017, is the first launch in years where Intel is clearly reacting to AMD.
+For most of this decade, Intel's high-end desktop line moved slowly. A new generation added two cores at most, last year's top model reached $1,723, and there was no real competitor. Skylake-X, which went on sale on June 26, 2017, is the first launch in years where Intel is clearly reacting to AMD.
 
 ## The lineup
 
@@ -23,7 +23,7 @@ The platform also accepts two odd guests: the quad-core Kaby Lake-X i7-7740X ($3
 
 The most interesting change is inside the die. Haswell-E and Broadwell-E connected cores with a ring bus: a loop that carries data between cores, cache slices and memory controllers. A ring works well with a few cores, but as it grows, a request may have to travel a long way around the loop, and latency and bandwidth suffer.
 
-Skylake-X uses a mesh instead, the same design Intel is bringing to its Xeon Scalable server chips. Cores and cache slices sit on a two-dimensional grid, and data moves along rows and columns to reach its destination. The worst-case path is much shorter on a large die, which is what an 18-core chip needs.
+Skylake-X uses a mesh instead, the same design as in the Xeon Scalable server chips Intel launched on July 11. Cores and cache slices sit on a two-dimensional grid, and data moves along rows and columns to reach its destination. The worst-case path is much shorter on a large die, which is what an 18-core chip needs.
 
 The cache also changed. Each core now has 1 MB of L2 cache, four times more than before, while the shared L3 shrank to 1.375 MB per core and is no longer inclusive. Together with the mesh, this makes Skylake-X behave differently from earlier Intel chips. In some games the 10-core i9-7900X is slower than the four-core i7-7700K, partly because of the higher memory latency and partly because games still prefer a few fast cores.
 
@@ -43,4 +43,4 @@ My view: the mesh is a sensible long-term design, and the i9-7900X is a fast chi
 
 AMD launched Threadripper in August 2017, a few weeks before Intel's 16- and 18-core Skylake-X chips arrived, with the Threadripper 1950X offering 16 cores for $999.
 
-**Sources:** [AMD Launches the Highest-Performance Desktop Processor, Ever, with Ryzen Threadripper (AMD, August 10, 2017)](https://ir.amd.com/news-events/press-releases/detail/786/amd-launches-the-highest-performance-desktop-processor-ever-with-ryzen-threadripper-high-end-desktop-processors), [Intel Announces X299, Skylake-X, and Kaby Lake-X Release Schedule (AnandTech)](https://www.anandtech.com/show/11542), [Intel Fires Back, Announces X-Series 18-core Core-i9 (Tom's Hardware)](https://www.tomshardware.com/news/intel-x-series-skylake-x-kaby-lake-x-x299-basin-falls-core-i9,34545.html)
+**Sources:** [AMD Launches the Highest-Performance Desktop Processor, Ever, with Ryzen Threadripper (AMD, August 10, 2017)](https://ir.amd.com/news-events/press-releases/detail/786/amd-launches-the-highest-performance-desktop-processor-ever-with-ryzen-threadripper-high-end-desktop-processors), [Intel Announces X299, Skylake-X, and Kaby Lake-X Release Schedule (AnandTech)](https://www.anandtech.com/show/11542), [Intel Fires Back, Announces X-Series 18-core Core-i9 (Tom's Hardware)](https://www.tomshardware.com/news/intel-x-series-skylake-x-kaby-lake-x-x299-basin-falls-core-i9,34545.html), [Broadwell-E: Intel Core i7-6950X, 6900K, 6850K & 6800K Review (Tom's Hardware)](https://www.tomshardware.com/reviews/intel-core-i7-broadwell-e-6950x-6900k-6850k-6800k,4587.html)

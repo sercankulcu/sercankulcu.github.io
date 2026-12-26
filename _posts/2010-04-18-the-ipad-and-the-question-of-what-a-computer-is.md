@@ -31,6 +31,6 @@ The argument could go two ways. The iPad might develop better tools for creation
 
 ## The broader question
 
-The iPad also raises a policy question that is just getting started. When a manufacturer controls the only legal way to install software on a device, they have a kind of gatekeeping power that did not exist in previous computing. This is a deliberate design choice, and it has advantages for reliability and security. It also concentrates a new kind of authority over software distribution.
+The iPad also raises a policy question that is just getting started. When a manufacturer controls the only official way to install software on a device, they have a kind of gatekeeping power that is familiar from game consoles but new for a general-purpose computer. This is a deliberate design choice, and it has advantages for reliability and security. It also concentrates a new kind of authority over software distribution.
 
 When a technology becomes mature, we stop asking what it is. The iPad in April 2010 still feels open enough that the argument itself is part of the experience.

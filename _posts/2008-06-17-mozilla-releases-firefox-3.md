@@ -21,7 +21,7 @@ Memory use was the main complaint about Firefox 2. Many users kept the browser o
 
 The most visible change is the address bar, which Mozilla calls the smart location bar and almost everyone already calls the Awesome Bar. When you type, it searches page titles, addresses, bookmarks and tags at the same time, and ranks the results by "frecency", a mix of how often and how recently you visited a page. After a few days it starts to feel as if the browser knows where you want to go.
 
-Behind it is Places, a new system that stores history and bookmarks in an SQLite database instead of an HTML file for bookmarks and the old Mork format for history. This is what makes fast, full-text searching of your history possible, and it gives add-on developers a real database to work with. Bookmarking a page now takes one click on a star, and you can add tags.
+Behind it is Places, a new system that stores history and bookmarks in an SQLite database instead of an HTML file for bookmarks and the old Mork format for history. This is what makes fast searching of the titles and addresses in your history possible, and it gives add-on developers a real database to work with. Bookmarking a page now takes one click on a star, and you can add tags.
 
 Other changes are smaller but useful:
 

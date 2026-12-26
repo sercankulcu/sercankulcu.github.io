@@ -13,7 +13,7 @@ On July 12, NASA released the first full-colour science images from the James We
 
 ## Six months of setup
 
-JWST launched on December 25, 2021, on an Ariane 5. Over about two weeks it unfolded its sunshield and its 18-segment gold mirror, and on January 24 it reached its orbit around the Sun-Earth L2 point, about 1.5 million kilometres from Earth on the side away from the Sun. Mirror alignment finished on April 28, and the commissioning of the four science instruments ended in late June.
+JWST launched on December 25, 2021, on an Ariane 5. Over about two weeks it unfolded its sunshield and its 18-segment gold mirror, and on January 24 it reached its orbit around the Sun-Earth L2 point, about 1.5 million kilometres from Earth on the side away from the Sun. Mirror alignment finished on April 28, and the last of the 17 observing modes of the four science instruments was declared ready on July 10.
 
 The first release covered five targets. The SMACS 0723 deep field shows galaxies whose light left them more than 13 billion years ago. The Carina Nebula image looks through dust that hides young stars from visible-light telescopes. For the exoplanet WASP-96b, Webb produced a spectrum rather than a picture, with a clear signature of water vapour and evidence of clouds and haze. The Southern Ring Nebula appears in both NIRCam and MIRI images, and Stephan's Quintet is a group of five galaxies, four of which are interacting with each other.
 
@@ -35,4 +35,4 @@ Operating the telescope is a software problem too. Observations are planned with
 
 My view: the mirror gets the headlines, and it deserves them. But the images we saw this week also depend on decades of careful, mostly invisible software work, much of it open and reused from Hubble. That is a good argument for writing scientific code as if other people will build on it for the next twenty years.
 
-**Sources:** [Webb's First Images (NASA)](https://science.nasa.gov/mission/webb/webbs-first-images), [James Webb Space Telescope (NASA)](https://science.nasa.gov/mission/webb/), [JWST Science Calibration Pipeline (STScI)](https://jwst-docs.stsci.edu/jwst-science-calibration-pipeline)
+**Sources:** [Webb's First Images (NASA)](https://science.nasa.gov/mission/webb/webbs-first-images), [James Webb Space Telescope (NASA)](https://science.nasa.gov/mission/webb/), [JWST Science Calibration Pipeline (STScI)](https://jwst-docs.stsci.edu/jwst-science-calibration-pipeline), [JWST/NIRCam Coronagraphy: Commissioning and First On-Sky Results (arXiv)](https://arxiv.org/abs/2208.00998)

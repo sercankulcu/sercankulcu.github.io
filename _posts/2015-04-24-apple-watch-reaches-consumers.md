@@ -11,7 +11,7 @@ tags:
 
 The first Apple Watch went on sale on April 24, 2015 in two sizes — 38mm and 42mm — and three collections: Sport starting at $349, Watch starting at $549, and Edition in 18-karat gold starting at $10,000. It used Apple's S1 system-in-package, a small OLED display with Force Touch, heart-rate sensing, accelerometers, Taptic Engine haptic feedback, and a Digital Crown for scrolling. Watch required an iPhone 5 or later as a paired device and communication partner.
 
-Early applications were heavily dependent on that paired iPhone. Much of the processing and networking happened on the phone while the watch displayed results, which helped battery life reach about 18 hours but made some apps slow to load and limited what the device could do independently. WatchKit, the first SDK, essentially transmitted UI snapshots from the phone to the watch.
+Early applications were heavily dependent on that paired iPhone. Much of the processing and networking happened on the phone while the watch displayed results, which helped battery life reach about 18 hours but made some apps slow to load and limited what the device could do independently. With WatchKit, the first SDK, an app's code ran on the phone; only its interface layouts and images were stored on the watch.
 
 ## A launch without stock in the stores
 

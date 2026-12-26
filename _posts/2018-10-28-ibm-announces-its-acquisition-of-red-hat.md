@@ -31,7 +31,7 @@ Much of the announcement is about what will not change. Red Hat will become a di
 
 I am not sure the cultures will mix well. IBM is a large, process-heavy company; Red Hat's strength is its relationship with upstream communities such as Linux, Kubernetes and Fedora, which depends on engineers who care about those projects. A promise of independence is easy to give on announcement day and harder to keep through budget cycles.
 
-But the price says something important regardless of what happens next. Fifteen years ago, many people asked whether anyone could make real money from software that is given away. A $34 billion price answers that question. Red Hat's model, a subscription instead of a licence and development in public communities instead of behind closed doors, has now been valued as highly as any proprietary software business.
+But the price says something important regardless of what happens next. Fifteen years ago, many people asked whether anyone could make real money from software that is given away. A $34 billion price answers that question. Red Hat's model, a subscription instead of a licence and development in public communities instead of behind closed doors, has now brought a higher price than any proprietary software company ever sold.
 
 ## Afterwards
 

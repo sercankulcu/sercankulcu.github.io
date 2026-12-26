@@ -27,7 +27,7 @@ Yet the company has struggled for years. The hardware market moved to cheap x86 
 
 Oracle has been buying companies steadily: PeopleSoft, Siebel and, last year, BEA Systems, whose WebLogic server is built on Java. Sun fits that pattern but adds something new: hardware.
 
-The announcement makes the logic clear. Oracle can now sell a customer the database, the middleware, the operating system and the server, all designed to work together. Today's press release calls Solaris the leading platform for the Oracle database, and it describes Java as "the most important software Oracle has ever acquired." That is not an exaggeration. Oracle's own middleware is built on Java, and controlling the platform's direction gives Oracle influence over a large part of the industry.
+The announcement makes the logic clear. Oracle will be able to sell a customer the database, the middleware, the operating system and the server, all designed to work together. Today's press release calls Solaris the leading platform for the Oracle database, and it describes Java as "the most important software Oracle has ever acquired." That is not an exaggeration. Oracle's own middleware is built on Java, and controlling the platform's direction gives Oracle influence over a large part of the industry.
 
 ## The open questions
 
@@ -35,7 +35,7 @@ The deal raises questions that the press release does not answer.
 
 **Java.** Sun has been a fairly open steward of Java, working through the Java Community Process and open-sourcing the JDK as OpenJDK. Will Oracle, a much more commercial company, keep that approach?
 
-**MySQL.** Oracle now owns the main open-source competitor to its own database. MySQL is used by countless websites, many of which would never pay for Oracle. Oracle could invest in it, ignore it, or slowly push its users towards paid products.
+**MySQL.** Oracle will own the main open-source competitor to its own database. MySQL is used by countless websites, many of which would never pay for Oracle. Oracle could invest in it, ignore it, or slowly push its users towards paid products.
 
 **OpenOffice.org and Solaris.** Neither fits obviously into Oracle's business. Their communities will be watching closely.
 
@@ -43,7 +43,7 @@ The deal raises questions that the press release does not answer.
 
 ## My view
 
-I think Oracle got Sun at a low price. It gets Java and Solaris for less than it paid for BEA. For Oracle's shareholders, this is probably a good day. For the open-source projects that Sun supported, I am less sure. Sun often made decisions that were bad for its revenue and good for the community. Oracle is known for the opposite. Communities do not exist apart from the companies that fund them, and many of them have just changed owners without being asked.
+I think Oracle got Sun at a low price. It gets Java and Solaris for less than it paid for BEA. For Oracle's shareholders, this is probably a good day. For the open-source projects that Sun supported, I am less sure. Sun often made decisions that were bad for its revenue and good for the community. Oracle is known for the opposite. Communities do not exist apart from the companies that fund them, and many of them are about to change owners without being asked.
 
 ## Afterwards
 

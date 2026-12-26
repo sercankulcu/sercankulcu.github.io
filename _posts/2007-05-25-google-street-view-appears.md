@@ -9,11 +9,11 @@ tags:
   - history
 ---
 
-Google added a new button to Google Maps today, May 25, 2007. It is called Street View, and in five US cities, San Francisco, New York, Las Vegas, Miami and Denver, it lets you drop down from the map to street level and look around in a 360-degree photograph. Click an arrow on the road and you move to the next photograph, a few metres further on. After a few minutes of "walking" through San Francisco, the usual top-down map suddenly feels flat.
+Google has added a new button to Google Maps. It is called Street View, and in five US cities, San Francisco, New York, Las Vegas, Miami and Denver, it lets you drop down from the map to street level and look around in a 360-degree photograph. Click an arrow on the road and you move to the next photograph, a few metres further on. After a few minutes of "walking" through San Francisco, the usual top-down map suddenly feels flat.
 
 ## How the pictures are made
 
-The idea is simple, but the engineering behind it is not. The imagery comes from cars with camera systems on the roof. Some of it was captured by Immersive Media, whose Dodeca 2360 camera has eleven lenses pointing in different directions and records a full sphere at once. Google has also been building its own camera cars. Each car also records its position with GPS, its orientation with an inertial measurement unit, and distances with laser rangefinders.
+The idea is simple, but the engineering behind it is not. The imagery comes from cars with camera systems on the roof. Some of it was captured by Immersive Media, whose Dodeca 2360 camera has eleven lenses pointing in different directions and records a full sphere at once. Google has also been building its own camera cars. A car like this also has to record its position with GPS and its orientation with an inertial measurement unit.
 
 Turning this raw material into something you can click through takes a long pipeline:
 

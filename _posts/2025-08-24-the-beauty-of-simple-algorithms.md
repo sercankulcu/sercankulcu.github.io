@@ -35,7 +35,7 @@ The key insight: the GCD of two numbers also divides their difference, so you ca
 
 Each of these algorithms exploits a property of the problem that was always present but easy to miss. Binary search exploits the sorted order — a property that most people notice but then ignore in favor of checking items one by one. Euclid exploits the arithmetic relationship between GCD and remainder. Fisher-Yates exploits that a correct shuffle can be built incrementally, one position at a time.
 
-The frustrating thing about simple algorithms is that this insight is invisible until someone shows it. I have read descriptions of algorithms I had never encountered and immediately thought "of course" — but I had not found it myself. This is not unique to algorithms. Mathematics is full of proofs that seem obvious after the key step is revealed, proofs that took decades for the original discoverer to find.
+The frustrating thing about simple algorithms is that this insight is invisible until someone shows it. I have read descriptions of algorithms I had never encountered and immediately thought "of course" — but I had not found it myself. This is not unique to algorithms. Mathematics is full of proofs that seem obvious after the key step is revealed, proofs that took years or even decades to find.
 
 This suggests the real skill is not learning more algorithms but developing the habit of asking what property of this specific problem might let me reduce work. Sometimes the answer is "none, and the brute-force approach is fine." But sometimes the right question reveals a structure that was there all along.
 

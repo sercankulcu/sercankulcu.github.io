@@ -18,9 +18,9 @@ RSS solves this problem quietly.
 
 A website that supports RSS publishes a feed: a machine-readable file in XML format that lists recent posts with their titles, dates, summaries, and links. An RSS reader — a program or web service — checks the feeds you subscribe to at regular intervals and shows you only what is new. Instead of visiting sites, you see what they have published, collected in one place.
 
-The RSS 2.0 specification was finalized by Dave Winer in 2002. The Atom format, a competing standard with similar purpose, was proposed as an IETF standard in 2005. Google Reader launched in October 2005 as a free web-based reader and has become the most widely used. Bloglines (acquired by Ask.com in 2005) is another popular web option; NetNewsWire is well regarded on the Mac.
+The RSS 2.0 specification was finalized by Dave Winer in 2002. The Atom format, a competing standard with similar purpose, was proposed as an IETF standard in 2005. Bloglines (acquired by Ask Jeeves, now Ask.com, in 2005) is the most popular web-based reader. Google Reader launched in October 2005 as a free alternative; NetNewsWire is well regarded on the Mac.
 
-Firefox 2.0, which launched this October, includes a built-in RSS reader in its Live Bookmarks feature — making RSS more accessible to users who have not found a dedicated reader.
+Firefox can already show feeds as Live Bookmarks, and Firefox 2, whose first beta came out this week, makes it easier to preview a feed and subscribe to it — making RSS more accessible to users who have not found a dedicated reader.
 
 ## What changes
 

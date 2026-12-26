@@ -9,11 +9,11 @@ tags:
   - history
 ---
 
-For twenty years, plugging in a USB cable has meant trying one way, failing, turning it over and trying again. This month Apple and Google announced laptops with a connector that ends that: USB Type-C. It is small, it is reversible, and it is meant to replace almost every other port on a laptop. It also brings a new kind of confusion.
+For nearly twenty years, plugging in a USB cable has meant trying one way, failing, turning it over and trying again. This month Apple and Google announced laptops with a connector that ends that: USB Type-C. It is small, it is reversible, and it is meant to replace almost every other port on a laptop. It also brings a new kind of confusion.
 
 ### Where it came from
 
-The USB Implementers Forum published the USB Type-C specification in August 2014. The plug is about the size of a micro-USB plug, has 24 pins, and works either way up, much like Apple's Lightning connector from 2012. Unlike Lightning, it is an open industry standard. The first consumer device with the new port was Nokia's N1 tablet, announced in November 2014 and sold first in China. But a Chinese tablet does not make a standard popular. Laptops from Apple and Google might.
+The USB Implementers Forum published the USB Type-C specification in August 2014. The plug is about the size of a micro-USB plug, has 24 pins, and works either way up, much like Apple's Lightning connector from 2012. Unlike Lightning, it is an open industry standard. One of the first consumer devices with the new port was Nokia's N1 tablet, announced in November 2014 and sold first in China. But one tablet sold in China does not make a standard popular. Laptops from Apple and Google might.
 
 ### The MacBook and the Pixel
 
@@ -37,6 +37,6 @@ I welcome the connector. One reversible port for charging, data and displays is 
 
 ## Afterwards
 
-Later versions of the spec extended USB-C to USB 3.2 Gen 2×2 (20 Gbps), USB Power Delivery up to 240W with the 2021 EPR revision, and Thunderbolt 3 and 4. Apple added USB-C to iPhone 15 in September 2023, completing the transition on the most widely sold phone that had held out. The EU mandated USB-C as the common charging standard for portable electronics from December 2024 for phones, tablets, and cameras, and from April 2026 for laptops. By 2025 the physical connector was effectively universal on new portable electronics, but the underlying protocol complexity, distinguishing Thunderbolt from USB4 from USB 3.2 from USB 2.0 in an identical connector, remained a source of confusion for consumers and a labeling problem for manufacturers.
+Later versions of the spec extended USB-C to USB 3.2 Gen 2×2 (20 Gbps) and USB Power Delivery up to 240W with the 2021 EPR revision, and Thunderbolt 3 and 4 adopted the same connector. Apple added USB-C to iPhone 15 in September 2023, completing the transition on the most widely sold phone that had held out. The EU mandated USB-C as the common charging standard for portable electronics from December 2024 for phones, tablets, and cameras, and from April 2026 for laptops. By 2025 the physical connector was effectively universal on new portable electronics, but the underlying protocol complexity, distinguishing Thunderbolt from USB4 from USB 3.2 from USB 2.0 in an identical connector, remained a source of confusion for consumers and a labeling problem for manufacturers.
 
 **Sources:** [Apple Unveils All-New MacBook](https://www.apple.com/newsroom/2015/03/09Apple-Unveils-All-New-MacBook/), [EU common charger rules (European Commission)](https://commission.europa.eu/news-and-media/news/eu-common-charger-rules-power-all-your-devices-single-charger-2024-12-28_en)

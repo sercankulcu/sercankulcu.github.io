@@ -1,6 +1,6 @@
 ---
 title: Google Reveals Imagen
-excerpt: "Google's 2022 Imagen paper: a frozen T5 text encoder with cascaded diffusion models, its DrawBench results, and how Stable Diffusion and DALL-E 2 followed."
+excerpt: "Google's 2022 Imagen paper: a frozen T5 text encoder with cascaded diffusion models, its DrawBench results, and the open image models that followed."
 date: 2022-05-23
 permalink: /posts/2022/05/google-reveals-imagen/
 tags:
@@ -9,7 +9,7 @@ tags:
   - computing-history
 ---
 
-Six weeks after OpenAI announced DALL-E 2, Google Research has answered with Imagen, a text-to-image model described in a paper and on a website full of examples. You cannot try it. Google has released no model, no code and no public demo, and the paper explains why: the researchers are worried about misuse and about the biases the model has learned.
+Almost seven weeks after OpenAI announced DALL-E 2, Google Research has answered with Imagen, a text-to-image model described in a paper and on a website full of examples. You cannot try it. Google has released no model, no code and no public demo, and the paper explains why: the researchers are worried about misuse and about the biases the model has learned.
 
 What makes the paper worth reading is less the pictures, impressive as they are, than one surprising result about where the quality comes from.
 
@@ -37,7 +37,7 @@ On the standard COCO benchmark, Imagen reached a zero-shot FID score of 7.27, th
 
 ## What the paper admits
 
-The limitations section is unusually direct. The training data includes LAION-400M, a large dataset collected from the web, which the authors say contains inappropriate content, including pornographic images, racist slurs and harmful social stereotypes. They found that Imagen reproduces social biases, for example in how it depicts people in different professions, and that it is weaker at generating images of people in general. That is the main reason they give for not releasing it.
+The limitations section is unusually direct. The training data includes LAION-400M, a large dataset collected from the web, which the authors say contains inappropriate content, including pornographic images, racist slurs and harmful social stereotypes. They found that Imagen reproduces social biases, for example in how it depicts people in different professions, and that it is weaker at generating images of people in general. Together with the risk of misuse, these are the reasons they give for not releasing it.
 
 ## My view
 

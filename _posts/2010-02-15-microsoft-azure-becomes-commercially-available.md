@@ -17,7 +17,7 @@ The Windows Azure platform has three parts:
 
 - **Windows Azure** itself: compute and storage. You package your application as "roles". A web role answers HTTP requests; a worker role runs background jobs. You choose how many instances of each to run, and Microsoft's data centres run them on virtual machines that you never manage directly. Storage offers blobs for files, tables for simple structured data and queues for passing messages between roles.
 - **SQL Azure**: a relational database based on SQL Server, offered as a service.
-- **AppFabric**: a service bus and access control, meant to connect cloud applications with systems still running inside a company.
+- **AppFabric**: a service bus and access control, meant to connect cloud applications with systems still running inside a company. It is already running, but charges for it start only in April.
 
 The prices show the model clearly. A compute instance costs $0.12 per hour. Storage is $0.15 per gigabyte per month. SQL Azure Web Edition, up to 1 GB, costs $9.99 a month, and Business Edition, up to 10 GB, costs $99.99. You pay for what you use, by the hour and by the gigabyte.
 
@@ -43,4 +43,4 @@ I think the platform model is the right direction, but I am not sure it is the r
 
 Over the following years, Azure grew well beyond its first platform services into infrastructure, databases, analytics, identity, AI and hybrid cloud, and became one part of a much larger cloud market.
 
-**Sources:** [Windows Azure General Availability (Official Microsoft Blog)](https://blogs.microsoft.com/blog/2010/02/01/windows-azure-general-availability/), [Microsoft Windows Azure Is Now Available in 21 Countries (eWeek)](https://www.eweek.com/news/microsoft-windows-azure-is-now-available-in-21-countries/)
+**Sources:** [Windows Azure General Availability (Official Microsoft Blog)](https://blogs.microsoft.com/blog/2010/02/01/windows-azure-general-availability/), [Commercial Offer Availability and Updated AppFabric Pricing (Microsoft)](https://learn.microsoft.com/en-us/archive/blogs/windowsazureappfabricannounce/commercial-offer-availability-and-updated-appfabric-pricing), [Microsoft Windows Azure Is Now Available in 21 Countries (eWeek)](https://www.eweek.com/news/microsoft-windows-azure-is-now-available-in-21-countries/)

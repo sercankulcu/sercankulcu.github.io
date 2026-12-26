@@ -15,7 +15,7 @@ Adobe announced Creative Suite 3 today. It is the first suite since Adobe bought
 
 Instead of one Creative Suite, there are now six editions, each built around a type of work:
 
-- **Design Premium** and **Design Standard** for print and graphic designers, built on Photoshop, Illustrator and InDesign. Design Premium adds Flash, Dreamweaver and Acrobat 8 Professional.
+- **Design Premium** and **Design Standard** for print and graphic designers, built on Photoshop, Illustrator, InDesign and Acrobat 8 Professional. Design Premium adds Flash and Dreamweaver, and has the Extended edition of Photoshop.
 - **Web Premium** and **Web Standard** for web designers, built on Dreamweaver and Flash.
 - **Production Premium** for video: Premiere Pro, After Effects, Encore and the new audio editor Soundbooth.
 - **Master Collection**, which bundles almost everything.
@@ -44,4 +44,4 @@ I think the Intel Mac support is what most working designers will notice first, 
 
 Some parts of the CS3 world later disappeared. Flash left the web, and subscription software replaced the boxed suites.
 
-**Sources:** [Adobe Creative Suite branches out (DPReview)](https://www.dpreview.com/articles/6857365213/adobecs3), [Adobe Debuts Creative Suite 3 (Post Magazine)](https://www.postmagazine.com/press-center/Daily-News/2007/ADOBE-DEBUTS-CREATIVE-SUITE-3/), [Adobe Creative Suite 3 Announced (MacRumors)](https://www.macrumors.com/2007/03/27/adobe-creative-suite-3-announced/)
+**Sources:** [Adobe Creative Suite branches out (DPReview)](https://www.dpreview.com/articles/6857365213/adobecs3), [Adobe Debuts Creative Suite 3 (Post Magazine)](https://www.postmagazine.com/press-center/Daily-News/2007/ADOBE-DEBUTS-CREATIVE-SUITE-3/), [Adobe Creative Suite 3 Announced (MacRumors)](https://www.macrumors.com/2007/03/27/adobe-creative-suite-3-announced/), [Adobe CS3: What You Get (Phys.org)](https://phys.org/news/2007-04-adobe-cs3.html)

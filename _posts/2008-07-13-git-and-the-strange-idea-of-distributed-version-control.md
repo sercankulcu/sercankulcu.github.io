@@ -13,7 +13,7 @@ Version control becomes important the first time a project grows large enough th
 
 ## Why Git exists
 
-For most of the 2000s, Subversion (SVN) was the dominant version control system for open-source projects. It improved on CVS by treating commits as atomic snapshots, but it still used a single central repository as the source of truth. Every commit required a network connection to the central server. Branches were just directory copies inside the repository, and merging them back was painful. Working offline meant working without version control.
+By the middle of this decade, Subversion (SVN) had become the usual version control system for new open-source projects. It improved on CVS by treating commits as atomic snapshots, but it still used a single central repository as the source of truth. Every commit required a network connection to the central server. Branches were just directory copies inside the repository, and merging them back was painful. Working offline meant working without version control.
 
 The Linux kernel project used a commercial distributed system called BitKeeper from 2002 until April 2005, when BitKeeper revoked the free licence for open-source projects. Linus Torvalds, unwilling to go back to a centralized system for a project with thousands of contributors across dozens of time zones, spent April 2005 writing a replacement. Git was self-hosting within days, and the kernel project moved to it the same month.
 
@@ -29,7 +29,7 @@ Commands such as `commit`, `branch`, `merge`, `rebase`, `push`, and `pull` descr
 
 ## GitHub
 
-GitHub launched in April 2008 — only three months ago as I write this. It is a hosting service built around Git that adds a web interface, issue tracking, and crucially a mechanism for proposing changes through pull requests. Forking a repository creates a personal copy that can be modified independently, and the pull request proposes merging those changes back. This makes the contribution workflow visible and social in a way that mailing patches to a mailing list never was.
+GitHub launched in April 2008 — only three months ago as I write this. It is a hosting service built around Git that adds a web interface and, crucially, a mechanism for proposing changes through pull requests. Forking a repository creates a personal copy that can be modified independently, and the pull request proposes merging those changes back. This makes the contribution workflow visible and social in a way that mailing patches to a mailing list never was.
 
 It is still early. I do not know how large GitHub will become, but the combination of Git's distributed model and a hosting platform that makes contribution low-friction feels like it could change how open-source development is organized.
 

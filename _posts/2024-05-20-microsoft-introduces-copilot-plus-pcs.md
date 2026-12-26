@@ -27,7 +27,7 @@ That is my main worry. Local storage protects you from Microsoft's servers, but 
 
 ## The other features
 
-The less controversial features may turn out to be more useful. Live Captions can translate audio from more than 40 languages into English subtitles in real time, offline, in any app. Cocreator in Paint generates images from a sketch and a text prompt using the NPU. Windows Studio Effects improves webcam video, and Auto Super Resolution upscales games. None of these needs a network connection, which is the point of a local NPU: lower latency, no per-request cloud cost for Microsoft, and data that does not leave the device.
+The less controversial features may turn out to be more useful. Live Captions can translate audio from more than 40 languages into English subtitles in real time, offline, in any app. Cocreator in Paint generates images from a sketch and a text prompt using the NPU. Windows Studio Effects improves webcam video, and Auto Super Resolution upscales games. All of these do their main work on the laptop, which is the point of a local NPU: lower latency, little cloud cost for Microsoft, and less data leaving the device.
 
 ## Arm Windows, third attempt
 

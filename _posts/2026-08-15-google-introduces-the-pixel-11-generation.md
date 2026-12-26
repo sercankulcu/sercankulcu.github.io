@@ -13,7 +13,7 @@ Google introduced the Pixel 11 family at its Made by Google event in New York on
 
 ## Prices and dates
 
-The three regular phones start at $899 (Pixel 11), $1,099 (Pro) and $1,299 (Pro XL), all with 256 GB of storage, and go on sale on August 20. The base model is $100 more than the Pixel 10 was a year ago. The Pro Fold starts at $1,899; Google has not given its shipping date yet. All models get seven years of OS and security updates, which is still longer than most Android makers promise.
+The three regular phones start at $899 (Pixel 11), $1,099 (Pro) and $1,299 (Pro XL), all with 256 GB of storage, and go on sale on August 20. The base model is $100 more than the Pixel 10 was a year ago, though it now has twice the storage. The Pro Fold starts at $1,899 and arrives on the same day. All models get seven years of OS and security updates, which is still longer than most Android makers promise.
 
 ## Tensor G6
 
@@ -32,7 +32,7 @@ The base Pixel 11 gets a new 48-megapixel main sensor that Google says collects 
 
 **Magic Capture**, available on all Pixel 11 phones, may be the most typical Google feature in the lineup. You start a session when something is happening, such as a child blowing out candles or a dog catching a ball, and the phone analyses almost 400 frames to pick the best-timed, sharpest shots. If you opt in, it can also crop, straighten or unblur them.
 
-Other changes: Pro displays reach 3,600 nits peak brightness, the base model's camera bar is 40% thinner, Pixelsnap magnets are built in, and the Pixel 11 and 11 Pro get 25 W Qi 2.2 wireless charging. The Pro phones also gain **HiLight**, coloured LEDs around the flash that show notifications when the phone is face down and pulse while Gemini is listening or answering.
+Other changes: Pro displays reach 3,600 nits peak brightness, the base model's camera bar is 40% thinner, Pixelsnap magnets are built in, and the Pixel 11 and 11 Pro get 25 W Qi 2.2 wireless charging. The Pro phones also gain **HiLight**, coloured LEDs around the flash that glow for calls from favourite contacts when the phone is face down, and while Gemini is listening or answering.
 
 ## Why Google keeps making its own chip
 
@@ -42,6 +42,6 @@ With Gemini now the main interface across Google's mobile products, the on-devic
 
 ## My view
 
-The Pixel 11 looks like a careful, incremental generation, and that is fine. The more interesting question is the price. A $100 increase on the base model, together with a bundle of six months of Google AI Pro, suggests Google wants to sell the Pixel more and more as a way into its AI subscription. Features like Magic Capture are clever, but I would like to see how they hold up in real use, outside the launch demos, before deciding whether the higher price is justified.
+The Pixel 11 looks like a careful, incremental generation, and that is fine. The more interesting question is the price. A $100 increase on the base model, together with a bundle of six months of Google AI Pro on the Pro models, suggests Google wants to sell the Pixel more and more as a way into its AI subscription. Features like Magic Capture are clever, but I would like to see how they hold up in real use, outside the launch demos, before deciding whether the higher price is justified.
 
-**Sources:** [The Pixel 11 series: Your most personal Pixel yet (Google)](https://blog.google/products-and-platforms/devices/pixel/google-pixel-11-pro-xl/), [Pixel 11 Magic Capture (Google)](https://blog.google/products-and-platforms/devices/pixel/pixel-11-magic-capture/), [This is the $1,900 Google Pixel 11 Pro Fold (Engadget)](https://engadget.com/2235151/this-is-the-1900-google-pixel-11-pro-fold)
+**Sources:** [The Pixel 11 series: Your most personal Pixel yet (Google)](https://blog.google/products-and-platforms/devices/pixel/google-pixel-11-pro-xl/), [Pixel 11 Magic Capture (Google)](https://blog.google/products-and-platforms/devices/pixel/pixel-11-magic-capture/), [Pixel 11 Pro Fold (Google)](https://blog.google/products-and-platforms/devices/pixel/pixel-11-pro-fold/), [This is the $1,900 Google Pixel 11 Pro Fold (Engadget)](https://engadget.com/2235151/this-is-the-1900-google-pixel-11-pro-fold)

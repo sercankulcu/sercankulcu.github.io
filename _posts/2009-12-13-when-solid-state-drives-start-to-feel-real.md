@@ -11,7 +11,7 @@ tags:
 
 Hard drives have always made computers feel mechanical. You can hear them spin up at startup, click during seeks, and spin down when idle. A significant part of the computer is electronic, but for decades storage has depended on a physical disk rotating at 5,400 or 7,200 RPM and a read/write head moving across its surface. The average seek time for a 7,200 RPM hard drive — the time required to physically position the head over the right track — is around 8–10 milliseconds.
 
-Solid-state drives remove that movement. Data is stored in NAND flash memory cells, which have no moving parts and can be read in microseconds rather than milliseconds. That difference is roughly three orders of magnitude.
+Solid-state drives remove that movement. Data is stored in NAND flash memory cells, which have no moving parts and can be read in microseconds rather than milliseconds. For a small random read, that makes an SSD roughly a hundred times faster.
 
 ## What the difference feels like
 
@@ -23,13 +23,13 @@ The improvement is most noticeable on systems where the processor has excess cap
 
 The Intel X25-M, released in 2008, established SSDs as a serious product category for the first time. At around $250 for the 80 GB model in late 2009, it is expensive but measurably better than what came before. OCZ's Vertex series (using the Indilinx Barefoot controller) represents the competitive alternative.
 
-The price per gigabyte for SSDs in December 2009 is approximately $3 per gigabyte. A 2 TB hard drive costs $100–120 — roughly $0.05–0.06 per gigabyte. The difference is roughly 50x.
+The price per gigabyte for SSDs in December 2009 is approximately $3 per gigabyte. The cheapest 2 TB hard drives cost around $150 — roughly $0.08 per gigabyte. The difference is roughly 40x.
 
 This makes the purchase decision straightforward: SSDs are impractical as primary storage for photographs, video libraries, and bulk data. As the system drive — holding the operating system, applications, and active working files — they are transformative.
 
 ## The technical concerns
 
-Not all SSDs in 2009 perform consistently. The controller is as important as the flash chips. Some early drives with poor controllers perform well when freshly written but degrade significantly as free space is consumed — a phenomenon that TRIM support (added to Windows 7 and Linux 2.6.33) addresses by allowing the OS to inform the drive which blocks are no longer needed.
+Not all SSDs in 2009 perform consistently. The controller is as important as the flash chips. Some early drives with poor controllers perform well when freshly written but degrade significantly as free space is consumed — a phenomenon that TRIM support (included in Windows 7 and on its way into the Linux kernel) addresses by allowing the OS to inform the drive which blocks are no longer needed.
 
 Flash memory cells also have a finite write endurance — typically around 10,000 write cycles for MLC (multi-level cell) NAND used in most consumer SSDs. Wear-leveling algorithms in the controller spread writes across all cells to extend practical lifetime. For typical consumer usage patterns, the endurance is not a practical concern, but it is a legitimate technical question for drives in high-write workloads.
 

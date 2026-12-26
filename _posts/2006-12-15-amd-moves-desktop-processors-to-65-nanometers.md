@@ -33,7 +33,7 @@ A new process rarely shows its best results on day one. Early chips on a new nod
 
 ## The competitive picture
 
-The timing is uncomfortable for AMD. Intel shipped its first 65 nm processors at the start of this year, so AMD is about a year behind on manufacturing. In July Intel launched Core 2 Duo, and it took back the performance lead that the Athlon 64 had held since 2003. AMD's advantages of the last few years, an integrated memory controller and good performance per watt, are no longer enough on their own.
+The timing is uncomfortable for AMD. Intel shipped its first 65 nm processors around the start of this year, so AMD is about a year behind on manufacturing. In July Intel launched Core 2 Duo, and it took back the performance lead that the Athlon 64 had held since 2003. AMD's advantages of the last few years, an integrated memory controller and good performance per watt, are no longer enough on their own.
 
 Seen this way, Brisbane is AMD catching up on the factory side so that its next architecture can compete on equal terms. A smaller, cheaper die also helps AMD keep its prices low, and low prices are its main weapon against Core 2 for now.
 

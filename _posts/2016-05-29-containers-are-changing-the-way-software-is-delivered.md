@@ -18,17 +18,17 @@ A container is not a virtual machine. A virtual machine runs a complete operatin
 
 A container shares the host operating system's kernel and uses two Linux kernel features to create isolation:
 
-- **Namespaces** partition kernel resources — each container gets its own view of the process tree, network interfaces, filesystem mounts, and user IDs. A process inside a container cannot see or interact with processes in other containers or on the host.
+- **Namespaces** partition kernel resources — each container gets its own view of the process tree, network interfaces, filesystem mounts, and, if enabled, user IDs. A process inside a container cannot see or interact with processes in other containers or on the host.
 - **cgroups** (control groups) limit how much CPU, memory, and I/O each container can use.
 
-The result: a container can start in under a second, uses only the memory its processes actually consume, and an image might be tens of megabytes rather than gigabytes. A Docker image is a layered filesystem — each instruction in the Dockerfile adds a layer, and layers are shared between images that have common base layers.
+The result: a container can start in under a second, uses only the memory its processes actually consume, and an image might be tens of megabytes rather than gigabytes. A Docker image is a layered filesystem — each instruction in the Dockerfile that changes files adds a layer, and layers are shared between images that have common base layers.
 
 ## A minimal Dockerfile
 
 A Dockerfile describes the environment as code:
 
 ```dockerfile
-FROM python:3.9-slim
+FROM python:3.5-slim
 WORKDIR /app
 COPY requirements.txt .
 RUN pip install -r requirements.txt
@@ -50,7 +50,7 @@ The practical benefit in 2016 is that services can now use different language ru
 
 Containers solve the "works on my machine" problem but create new questions. When containers need to communicate with each other, someone must configure networking between them. When a service should run on multiple machines for reliability or load, something must decide how many containers to start and where to place them — this is orchestration. Docker's own tool for this is Docker Compose (for local multi-container setups) and Docker Swarm (for clusters). Google's Kubernetes, which became open source in June 2014, is becoming the serious choice for production orchestration.
 
-Persistent data is another question containers raise. A container's filesystem is ephemeral — it disappears when the container stops. Databases and file uploads need to be stored in volumes that persist outside the container lifecycle.
+Persistent data is another question containers raise. A container's filesystem is ephemeral — it disappears when the container is removed. Databases and file uploads need to be stored in volumes that persist outside the container lifecycle.
 
 Technology rarely removes complexity. It usually moves it. Containers shift complexity from the deployment manual into the Dockerfile, the image registry configuration, and the orchestration layer. These are better places for complexity to live — they are explicit, version-controlled, and reproducible — but they are not nothing.
 

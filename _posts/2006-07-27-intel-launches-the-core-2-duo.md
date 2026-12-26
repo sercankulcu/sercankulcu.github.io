@@ -36,7 +36,7 @@ The early reviews are clear. The E6600, a $316 chip with a 65 watt power rating,
 
 At the top, the X6800 wins most gaming and application benchmarks against AMD's Athlon 64 FX-62, which also costs about $1,000. AMD has led on performance since the Athlon 64 arrived in September 2003, thanks to its 64-bit extensions, its integrated memory controller and HyperTransport. During the NetBurst years AMD won real market share, especially in servers. That lead is now gone, at least until AMD's next design.
 
-Core is also Intel's first common design across all segments: the Xeon 5100 server chips (Woodcrest) came out in June, and the mobile Core 2 Duo (Merom) for laptops follows soon after Conroe.
+Core is also a common design across all of Intel's segments: the Xeon 5100 server chips (Woodcrest) came out in June, and the mobile Core 2 Duo (Merom) for laptops follows soon after Conroe.
 
 ## What it means
 
@@ -46,6 +46,6 @@ My own view is that this is the most important Intel launch since the Pentium Pr
 
 ## Afterwards
 
-Within a year, Core 2 had become the reference point for desktop CPUs. AMD's Phenom (codename Agena, 65 nm, November 2007) had a TLB erratum that required a BIOS workaround that reduced performance, which delayed AMD's recovery until the Phenom II (45 nm, January 2009). In January 2008, Intel brought Penryn, the 45 nm shrink of Core, to desktops with the Core 2 Duo E8000 and Core 2 Quad Q9000 series, adding SSE4.1, higher clocks (3.0 GHz for the E8400) and a 6 MB L2 cache on higher models. In November 2008, Nehalem (the first Core i7) became Core 2's true successor. It moved the memory controller on-die, as AMD's Athlon 64 had done in 2003, and brought back Hyper-Threading. The Core 2 generation established that work per clock and power efficiency, not clock speed alone, were the main axes of CPU competition, and the industry kept moving toward more cores.
+Within a year, Core 2 had become the reference point for desktop CPUs. AMD's Phenom (codename Agena, 65 nm, November 2007) had a TLB erratum that required a BIOS workaround that reduced performance, which delayed AMD's recovery until the Phenom II (45 nm, January 2009). In January 2008, Intel brought Penryn, the 45 nm shrink of Core, to mainstream desktops with the Core 2 Duo E8000 and Core 2 Quad Q9000 series, adding SSE4.1, higher clocks (3.0 GHz for the E8400) and a 6 MB L2 cache on higher models. In November 2008, Nehalem (the first Core i7) became Core 2's true successor. It moved the memory controller on-die, as AMD's Athlon 64 had done in 2003, and brought back Hyper-Threading. The Core 2 generation established that work per clock and power efficiency, not clock speed alone, were the main axes of CPU competition, and the industry kept moving toward more cores.
 
 **Sources:** [Intel Unveils World's Best Processor](https://www.intel.com/pressroom/archive/releases/2006/20060727comp.htm)

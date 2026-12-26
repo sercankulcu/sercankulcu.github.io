@@ -15,7 +15,7 @@ On September 12, Apple introduced three new iPhones: the iPhone XS ($999), the X
 
 The A12 is made by TSMC on its first-generation 7 nm process and contains about 6.9 billion transistors. Huawei announced its own 7 nm chip, the Kirin 980, at IFA in Berlin two weeks earlier and called it the first, but the iPhone XS goes on sale on September 21, so Apple's chip will be in customers' hands first. A smaller process allows more transistors in the same area and lower power at the same speed, and on a phone the second point matters more.
 
-The CPU keeps the arrangement Apple has used since the A10 Fusion: two high-performance cores (Vortex, up to 2.49 GHz) and four efficiency cores (Tempest). It is the same idea as ARM's big.LITTLE. Light work, such as scrolling a page, runs on the small cores, and the large cores wake up only when needed. Apple says the performance cores are up to 15% faster than last year's and the efficiency cores use up to 50% less power. The four-core GPU, Apple's own design, is said to be up to 50% faster than the A11's.
+The CPU keeps the arrangement of last year's A11 Bionic: two high-performance cores (2.49 GHz in the first benchmark listings) and four efficiency cores. It is the same idea as ARM's big.LITTLE. Light work, such as scrolling a page, runs on the small cores, and the large cores wake up only when needed. Apple says the performance cores are up to 15% faster than last year's and the efficiency cores use up to 50% less power. The four-core GPU, Apple's own design, is said to be up to 50% faster than the A11's.
 
 ## The Neural Engine
 
@@ -37,6 +37,6 @@ Apple's numbers are its own and will need independent tests. Still, I find the d
 
 ## Afterwards
 
-Qualcomm's Snapdragon 855 also used TSMC's 7nm process, but it was announced in December 2018, and Samsung's 7nm processes became available in 2019.
+Reviews in October used Apple's internal names for the two core types, Vortex and Tempest. Qualcomm's Snapdragon 855 also used TSMC's 7nm process, but it was announced in December 2018, and Samsung's own 7nm process reached phones in August 2019 with the Exynos 9825.
 
-**Sources:** [iPhone XS and iPhone XS Max bring the best and biggest displays to iPhone (Apple Newsroom)](https://www.apple.com/newsroom/2018/09/iphone-xs-and-iphone-xs-max-bring-the-best-and-biggest-displays-to-iphone/)
+**Sources:** [iPhone XS and iPhone XS Max bring the best and biggest displays to iPhone (Apple Newsroom)](https://www.apple.com/newsroom/2018/09/iphone-xs-and-iphone-xs-max-bring-the-best-and-biggest-displays-to-iphone/), [iPhone XS has 4GB of RAM, 2.49 GHz A12 chip according to benchmarks (AppleInsider)](https://appleinsider.com/articles/18/09/13/iphone-xs-has-4gb-of-ram-249-ghz-a12-chip-according-to-benchmarks), [Samsung Announces the Exynos 9825 SoC (AnandTech)](https://www.anandtech.com/show/14645)

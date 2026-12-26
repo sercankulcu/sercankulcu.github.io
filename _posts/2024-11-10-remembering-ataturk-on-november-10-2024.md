@@ -20,6 +20,6 @@ The law did not create schools by itself. In 1924 most people in Türkiye could 
 
 In March 1922, while the War of Independence was still being fought, Atatürk told the Assembly that education was the most important and most productive duty of the government. The law of 1924 turned that idea into an institution. A hundred years later, I think his priority is still right, though the questions have changed. Today we ask how to teach students to think clearly in a world full of information, how to support teachers, and how to keep education fair for children in every part of the country.
 
-Eighty-six years after his death, the silence at 09:05 reached classrooms across Türkiye. Students stood next to their teachers, as they have every year.
+Eighty-six years after his death, the silence at 09:05 reached schools across Türkiye, even on a Sunday. Students stood next to their teachers, as they have every year.
 
 For a teacher, there are few better ways to remember him than to do that work well. That is the respect I want to offer today.

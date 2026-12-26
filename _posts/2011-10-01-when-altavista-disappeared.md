@@ -12,11 +12,11 @@ tags:
 
 Some technologies disappear loudly: a company announces the end, people write farewell articles, old users share screenshots. Others simply stop answering.
 
-In 2011, I wrote a very short entry in my Ekşi Sözlük archive about AltaVista: it had become history, and you could no longer communicate with it. That was almost the whole thought.
+This year I wrote a very short entry on Ekşi Sözlük about AltaVista: it had become history, and you could no longer communicate with it. That was almost the whole thought.
 
 ## What had actually gone
 
-Strictly speaking, the name had not vanished. The altavista.com address still exists. But the search engine behind it is not the one I used. AltaVista was launched in December 1995 by researchers at Digital Equipment Corporation, partly to show off DEC's Alpha servers, and for a few years it was the most impressive way to search the web: a huge full-text index, fast answers, and the Babel Fish translator that many of us used for the first time there. Then it was sold several times, to CMGI, then to Overture, and with Overture it passed to Yahoo in 2003. Since 2004 its results have come from Yahoo's index. The page still loads, but the engine I knew, the thing you could talk to, is gone. My note was a small joke about that: it treated a search engine like a person who no longer picks up the phone.
+Strictly speaking, the name had not vanished. The altavista.com address still exists. But the search engine behind it is not the one I used. AltaVista was launched in December 1995 by researchers at Digital Equipment Corporation, partly to show off DEC's Alpha servers, and for a few years it was the most impressive way to search the web: a huge full-text index, fast answers, and the Babel Fish translator that many of us used for the first time there. Then it was sold several times, to CMGI, then to Overture, and with Overture it passed to Yahoo in 2003. Since 2004 its results have come from Yahoo, and these days a search there ends on a Yahoo page. The address still works, but the engine I knew, the thing you could talk to, is gone. My note was a small joke about that: it treated a search engine like a person who no longer picks up the phone.
 
 ## An internet made of places
 
@@ -36,7 +36,7 @@ AltaVista is also a reminder that dominance does not last. In the late 1990s it 
 
 ## The web forgets
 
-The web looks permanent because copying is easy, yet services close, links rot, images vanish and domains expire. Preservation takes effort: archives, backups, exports, someone deciding that a thing is worth keeping. My own short note survives only because the archive was exported and kept. Without it, I might remember that I once used AltaVista, but not the moment I noticed it had stopped being itself. A tiny personal record kept a tiny technological transition.
+The web looks permanent because copying is easy, yet services close, links rot, images vanish and domains expire. Preservation takes effort: archives, backups, exports, someone deciding that a thing is worth keeping. My own short note is one small example. Without it, I might remember one day that I once used AltaVista, but not the moment I noticed it had stopped being itself. A tiny personal record keeps a tiny technological transition.
 
 We rarely notice endings as they happen. Nobody says, "this is the last time I will search with this engine." You simply stop, and one day you go back and the place is gone, or, worse, the old address sends you somewhere else. Physical relationships often have endings; digital ones often have redirects.
 

@@ -35,14 +35,14 @@ Sandy Bridge needs a new socket, LGA 1155, and new motherboards with 6-series ch
 
 ## Where AMD stands
 
-AMD's current desktop chips, the Phenom II line, already trailed Intel's previous generation in most benchmarks. Sandy Bridge makes the gap wider. AMD's answers, the Bulldozer architecture and the Fusion chips that also combine CPU and graphics, are expected this year. Until then, Intel is competing mostly with its own older products.
+AMD's current desktop chips, the Phenom II line, already trailed Intel's previous generation in most benchmarks. Sandy Bridge makes the gap wider. AMD's first Fusion chips, which also combine CPU and graphics, appeared this month too, but they are small ones for netbooks and cheap laptops. The real answers, the Bulldozer architecture and the larger Fusion chips, are expected later this year. Until then, Intel is competing mostly with its own older products.
 
 ## My view
 
-For years, a new processor generation meant a few percent here and there. Sandy Bridge looks like a bigger step for ordinary users: faster in everyday tasks, more efficient, and with graphics good enough for most people. I am most curious about AVX, because it will show how quickly software actually adopts new instructions. That is usually where the real speed-up goes missing.
+Often a new processor generation means only a few percent here and there. Sandy Bridge looks like a bigger step for ordinary users: faster in everyday tasks, more efficient, and with graphics good enough for most people. I am most curious about AVX, because it will show how quickly software actually adopts new instructions. That is usually where the real speed-up goes missing.
 
 ## Afterwards
 
 Many Sandy Bridge desktops and laptops stayed useful for years, especially with more memory and an SSD, and the generation built a strong reputation among enthusiasts. Intel kept a clear performance lead over AMD in many consumer segments for several years.
 
-**Sources:** [Intel Introduces New Processor Family (Digital Engineering 24/7)](https://www.digitalengineering247.com/article/intel-introduces-new-processor-family), [Intel 2nd-Gen Core Processors Get Official With WiDi 2.0 (SlashGear)](https://www.slashgear.com/intel-2nd-gen-core-processors-get-official-with-widi-2-0-15122461), [Intel's Second-Gen Core CPUs: The Sandy Bridge Review (Tom's Hardware)](https://www.tomshardware.com/reviews/sandy-bridge-core-i7-2600k-core-i5-2500k,2833.html)
+**Sources:** [Intel Introduces New Processor Family (Digital Engineering 24/7)](https://www.digitalengineering247.com/article/intel-introduces-new-processor-family), [Intel 2nd-Gen Core Processors Get Official With WiDi 2.0 (SlashGear)](https://www.slashgear.com/intel-2nd-gen-core-processors-get-official-with-widi-2-0-15122461), [Intel's Second-Gen Core CPUs: The Sandy Bridge Review (Tom's Hardware)](https://www.tomshardware.com/reviews/sandy-bridge-core-i7-2600k-core-i5-2500k,2833.html), [AMD Fusion APU Era Begins (AMD, January 4, 2011)](https://ir.amd.com/news-events/press-releases/detail/168/amd-fusion-apu-era-begins)

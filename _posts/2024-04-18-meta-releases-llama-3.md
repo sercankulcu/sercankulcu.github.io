@@ -24,7 +24,7 @@ The architecture itself is conservative: a standard decoder-only Transformer, cl
 - **Much more data.** Both models were trained on more than 15 trillion tokens, seven times the Llama 2 dataset, with four times more code. A little over 5% of the data is non-English, covering more than 30 languages.
 - **Training far past the "optimal" point.** The Chinchilla scaling rule suggests about 200 billion training tokens for an 8B model. Meta trained on 75 times that and reports that both models kept improving log-linearly up to 15 trillion. This costs more at training time, but the result is a small model that is cheap to run and stronger than its size suggests.
 - **A bigger tokenizer.** The vocabulary grows from 32,000 to 128,000 tokens, which Meta says produces up to 15% fewer tokens for the same text. Fewer tokens means faster and cheaper inference, especially for code and non-English text.
-- **Grouped Query Attention in both sizes.** Llama 2 used GQA only in its largest model. Sharing key and value heads across groups of query heads reduces the memory needed during generation.
+- **Grouped Query Attention in both sizes.** Of the released Llama 2 models, only the 70B used GQA. Sharing key and value heads across groups of query heads reduces the memory needed during generation.
 
 The context window is 8,192 tokens, double Llama 2's 4,096 but small next to the 128,000 or more offered by closed models. Training ran on two clusters of 24,000 GPUs each.
 
@@ -32,7 +32,7 @@ The context window is 8,192 tokens, double Llama 2's 4,096 but small next to the
 
 The 8B model is the interesting one for individuals. In 16-bit precision its weights alone take about 16 GB, so in practice it needs a 24 GB card, or an 8-bit version on a 16 GB card. Quantized to 4 bits, it needs roughly 5 GB and runs on an ordinary gaming GPU or an Apple Silicon Mac with 16 GB of memory. Quantized versions for llama.cpp and Ollama appeared almost immediately. The 70B model in 4-bit form needs about 40 GB, which means two consumer GPUs or a Mac with a lot of unified memory.
 
-The licence is not open source in the strict sense. Companies with more than 700 million monthly users need a separate licence from Meta, and there is an acceptable-use policy. For almost everyone else, it can be used and modified freely, including commercially.
+The licence is not open source in the strict sense. Companies with more than 700 million monthly users need a separate licence from Meta, and there is an acceptable-use policy. Products built on it must display "Built with Meta Llama 3", and neither the model nor its output may be used to improve other language models. Within those limits, almost everyone else can use and modify it, including commercially.
 
 ## What is still coming
 
@@ -44,6 +44,6 @@ I am happy about this release for practical reasons. A model that runs on a lab 
 
 ## Afterwards
 
-Meta released Llama 3 405B on July 23, 2024, competitive with GPT-4o on MMLU and coding benchmarks. It needed a multi-GPU server for inference but could be downloaded and modified, showing that frontier-scale models could be open-weight.
+Meta released Llama 3.1 on July 23, 2024, with a 405B model that it described as competitive with GPT-4o, and raised the context window to 128,000 tokens. The 405B model needed a multi-GPU server for inference but could be downloaded and modified, showing that frontier-scale models could be open-weight.
 
-**Sources:** [Introducing Meta Llama 3 (Meta AI)](https://ai.meta.com/blog/meta-llama-3/)
+**Sources:** [Introducing Meta Llama 3 (Meta AI)](https://ai.meta.com/blog/meta-llama-3/), [Meta Llama 3 licence](https://raw.githubusercontent.com/meta-llama/llama3/main/LICENSE), [Introducing Llama 3.1 (Meta AI)](https://ai.meta.com/blog/meta-llama-3-1/)

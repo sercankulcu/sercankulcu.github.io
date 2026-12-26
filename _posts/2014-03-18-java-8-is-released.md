@@ -61,6 +61,6 @@ The [Object-Oriented Programming with Java course](/teaching/object-oriented-pro
 
 ## Afterwards
 
-Java 8 became the longest-lived Java release in widespread production use. It received a long-term support designation, with Oracle extending commercial support until 2030 and Adoptium and Red Hat continuing free OpenJDK 8 builds, and it remained the baseline for Spring Boot, Hibernate and other enterprise frameworks well into the late 2010s. From 2017, Android's d8/R8 compiler pipeline brought Java 8 language features to all Android API levels.
+Java 8 became one of the longest-lived Java releases in production use. It received a long-term support designation, with Oracle extending commercial support until 2030 and Adoptium and Red Hat continuing free OpenJDK 8 builds, and it remained the baseline for Spring Boot, Hibernate and other enterprise frameworks well into the late 2010s. From 2017, desugaring in Android's build tools brought most Java 8 language features, including lambdas, to all Android API levels.
 
-**Sources:** [Java Date Time APIs (Oracle)](https://docs.oracle.com/javase/8/docs/technotes/guides/datetime/index.html)
+**Sources:** [Java Date Time APIs (Oracle)](https://docs.oracle.com/javase/8/docs/technotes/guides/datetime/index.html), [Use Java 8 language features and APIs (Android Developers)](https://developer.android.com/studio/write/java8-support)

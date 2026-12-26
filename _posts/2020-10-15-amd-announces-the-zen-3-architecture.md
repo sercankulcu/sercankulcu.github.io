@@ -38,7 +38,7 @@ Together with slightly higher clocks, AMD claims an average 26% improvement in 1
 
 ## Platform
 
-The chips use the same AM4 socket. X570 and B550 motherboards will support them with a BIOS update. After complaints earlier this year, AMD also agreed in May to release beta BIOS updates for the older B450 and X470 boards. For people who bought a Ryzen system in 2017 or 2018, a CPU upgrade without a new motherboard is a rare thing in the PC world, and AMD deserves credit for it, even if the road there was messy.
+The chips use the same AM4 socket. X570 and B550 motherboards will support them with a BIOS update. After complaints earlier this year, AMD also agreed in May to release beta BIOS updates for the older B450 and X470 boards. For people who bought a Ryzen system with one of those boards in 2018, a CPU upgrade without a new motherboard is a rare thing in the PC world, and AMD deserves credit for it, even if the road there was messy.
 
 ## Why this is a turning point
 
@@ -48,6 +48,6 @@ My view: the CCX change is the most interesting part, because it shows how much 
 
 ## Afterwards
 
-In reviews after the launch, the Ryzen 7 5800X scored 625 points in Cinebench R20 single-thread in Notebookcheck's review, ahead of Intel's Core i9-10900K (532), at a price of $449 versus about $530 for the 10900K at the time. It was the first time AMD held the single-thread performance crown since the Athlon 64 era of the mid-2000s. Intel's response was Rocket Lake (11th gen Core, March 2021), which ported the Cypress Cove core design from 10 nm back to the 14 nm process. It claimed up to 19% higher IPC than Comet Lake but cut the maximum core count from 10 to 8.
+In reviews after the launch, the Ryzen 7 5800X scored 625 points in Cinebench R20 single-thread in Notebookcheck's review, ahead of Intel's Core i9-10900K (532), at a price of $449 versus about $530 for the 10900K at the time. It was the first time AMD held the single-thread performance crown since the Athlon 64 era of the mid-2000s. Intel's response was Rocket Lake (11th gen Core, March 2021), whose Cypress Cove cores were the 10 nm Sunny Cove design moved back to the 14 nm process. It claimed up to 19% higher IPC than Comet Lake but cut the maximum core count from 10 to 8.
 
 **Sources:** [AMD Launches AMD Ryzen 5000 Series Desktop Processors (AMD)](https://ir.amd.com/news-events/press-releases/detail/972/amd-launches-amd-ryzen-5000-series-desktop-processors-the), [AMD Makes Zen 3 Official (Tom's Hardware)](https://www.tomshardware.com/news/amd-zen-3-ryzen-5000-announcement-19-percent-ipc-1080p-gaming-lead), [AMD Ryzen 9 5900X and Ryzen 7 5800X in Review (Notebookcheck)](https://www.notebookcheck.net/AMD-Ryzen-9-5900X-and-AMD-Ryzen-7-5800X-in-Review-AMD-dethrones-Intel-as-Fastest-Gaming-CPU.501583.0.html)

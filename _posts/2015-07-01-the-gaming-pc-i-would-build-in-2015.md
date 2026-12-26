@@ -25,13 +25,13 @@ June 2015 was a crowded month. NVIDIA launched the GTX 980 Ti on June 1, AMD fol
 - **CPU cooling:** Noctua NH-D15
 - **Gaming target:** 1440p at high refresh rates, with a realistic start on 4K
 
-Anyone who read last year's list will notice that the processor, motherboard, memory, hard drive and cooler have not changed. That is not laziness. On the CPU side, almost nothing new has reached the shelves in twelve months. Everything interesting this year happened in graphics.
+Anyone who read last year's list will notice that the processor, motherboard, memory, hard drive and cooler have not changed. That is not laziness. On the mainstream CPU side, almost nothing new has reached the shelves in twelve months. Everything interesting this year happened in graphics.
 
 ### A year of graphics cards
 
 NVIDIA's Maxwell architecture finally arrived at the high end last September. The GTX 980 came close to the old dual-GPU GTX 690 while drawing about half the power. In March came the Titan X at $999, with the full GM200 chip and 12 GB of memory. The GTX 980 Ti, at $649, uses the same chip with two of its 24 SMM blocks disabled and 6 GB of memory. In most game benchmarks it is within a few percent of the Titan X. For a gaming machine, there is no reason to pay the extra $350.
 
-Six gigabytes is also the answer to last year's worry. In 2014 the fastest cards had 3 GB, and games like Watch Dogs were already filling it. With 6 GB, 1440p with high-resolution textures is comfortable, and 4K is possible in many titles.
+Six gigabytes is also the answer to last year's worry. In 2014 NVIDIA's best gaming cards had 3 GB, and games like Watch Dogs were already filling it. With 6 GB, 1440p with high-resolution textures is comfortable, and 4K is possible in many titles.
 
 ### The AMD question
 
@@ -41,7 +41,7 @@ The R9 Fury X is more interesting. It costs the same $649 as the 980 Ti and uses
 
 ### The one surprise of the month
 
-Batman: Arkham Knight came out on June 23, and the PC version was so badly broken (low frame rates, stutter, missing effects) that Warner Bros. stopped selling it two days later. It is a good reminder that a powerful PC cannot fix a bad port. A strong card helps, but it is the developer who decides whether a game runs well.
+Batman: Arkham Knight came out on June 23, and the PC version was so badly broken (low frame rates, stutter, missing effects) that Warner Bros. stopped selling it the next day. It is a good reminder that a powerful PC cannot fix a bad port. A strong card helps, but it is the developer who decides whether a game runs well.
 
 ### Weak points
 

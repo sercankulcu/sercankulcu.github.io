@@ -12,7 +12,7 @@ Computer vision is often associated with faces, autonomous vehicles, or robotics
 
 ## Why food products need visual inspection
 
-Many food properties that determine quality and safety are visible. Ripeness in fruit depends on color and texture. Surface defects, bruising, foreign material, and mold are visual. Size and shape determine grading — a Grade A apple must meet dimensional standards. The presence of bones in filleted fish, of shells in shelled nuts, or of plastic fragments in packaged grains are safety concerns that can be detected visually (and also with X-ray systems, though computer vision and X-ray are often combined).
+Many food properties that determine quality and safety are visible. Ripeness in fruit depends on color and texture. Surface defects, bruising, foreign material, and mold are visual. Size and shape determine grading — a Class I apple in the EU must meet a minimum size. The presence of bones in filleted fish, of shells in shelled nuts, or of plastic fragments in packaged grains are safety concerns that can be detected visually (and also with X-ray systems, though computer vision and X-ray are often combined).
 
 The scale of food processing makes manual inspection impractical for consistency. A facility processing hundreds of tons of fruit per day cannot maintain consistent visual standards through human inspection alone. Camera systems can operate continuously, apply the same criteria to every item, and produce inspection records automatically.
 

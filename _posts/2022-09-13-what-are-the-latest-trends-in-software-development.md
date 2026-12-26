@@ -24,7 +24,7 @@ Every year, lists of software development trends appear. Most of them include th
 
 **AI-assisted coding tools.** GitHub Copilot launched broadly in June 2022, and other similar tools are appearing. The honest assessment from developers using them: they are useful for boilerplate, repetitive patterns, and starting something unfamiliar — but they require careful review, and they do not understand the broader context of a codebase. This is a real shift in the developer experience, not hype, but the extent of its impact on software quality is still unclear.
 
-**Rust** is gaining adoption in systems programming, infrastructure tools, and web assembly. Mozilla, AWS, Microsoft, and the Linux kernel project have all made commitments to it. The learning curve is real — the borrow checker takes time to internalize — but the appeal of memory safety without a garbage collector is solving a real problem. This one is slow and steady rather than sudden.
+**Rust** is gaining adoption in systems programming, infrastructure tools, and WebAssembly. Mozilla, AWS, Microsoft, and the Linux kernel project have all made commitments to it. The learning curve is real — the borrow checker takes time to internalize — but the appeal of memory safety without a garbage collector is solving a real problem. This one is slow and steady rather than sudden.
 
 **Platform engineering** as a discipline — internal developer platforms, golden paths, self-service infrastructure — is solving a real coordination problem for larger organizations. When dozens of teams are deploying microservices, having standardized tooling and processes matters. This is less visible than a new language but probably more impactful for most engineering organizations.
 

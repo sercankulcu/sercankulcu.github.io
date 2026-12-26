@@ -17,7 +17,7 @@ A program depends on more than its source code. It may need a specific version o
 
 When a developer builds something on their laptop and then hands it to another person to run — or deploys it to a production server — every one of these dependencies is an opportunity for something to differ. The result is often hours of debugging to discover that the problem was a library version mismatch, or that a configuration step in the setup instructions was ambiguous.
 
-Previous solutions tried to solve this problem in different ways. Configuration management tools like Chef and Puppet can automate the setup of a server, but they describe a process rather than a state, and they run on the host operating system rather than creating isolation. Vagrant, which creates virtual machines from descriptions, is closer to Docker's approach but uses full virtual machines that are heavier and slower to start.
+Previous solutions tried to solve this problem in different ways. Configuration management tools like Chef and Puppet can automate the setup of a server, but they work on a host operating system that may already differ from machine to machine, and they do not isolate one application from another. Vagrant, which creates virtual machines from descriptions, is closer to Docker's approach but uses full virtual machines that are heavier and slower to start.
 
 ## What Docker actually does
 
@@ -37,7 +37,7 @@ WORKDIR /app
 CMD ["python3", "server.py"]
 ```
 
-This Dockerfile says: start from Ubuntu 14.04, install Python 3, install the project's dependencies, copy the application code, and set the default command to run the server. Anyone who builds this Dockerfile on any machine that can run Docker will get an environment with the same contents.
+This Dockerfile says: start from Ubuntu 14.04, install Python 3, install the project's dependencies, copy the application code, and set the default command to run the server. Anyone who builds this Dockerfile on any machine that can run Docker will get an environment with nearly the same contents, and anyone who runs the finished image will get exactly the same ones.
 
 Images are also layered. Each instruction in a Dockerfile creates a layer. If two images share the same base — the same Ubuntu starting point, the same Python installation — those shared layers are stored once and reused. This makes images more efficient than they might first appear.
 
@@ -51,6 +51,6 @@ This is useful for development environments but also for testing. Running a test
 
 Containers do not remove the need to understand what is inside them. A large, poorly maintained image with many dependencies can be harder to understand than a simple setup. Images need to be kept updated as dependencies change. Networking between containers adds concepts and configuration that take time to learn.
 
-Persistent data is also a real consideration. A container's filesystem is temporary — it disappears when the container stops. Data that needs to persist, such as a database, requires volumes or other mechanisms to survive container restarts.
+Persistent data is also a real consideration. A container's filesystem is temporary — it disappears when the container is removed. Data that needs to persist, such as a database, requires volumes or other mechanisms to outlive the container.
 
 These are real limitations, but they are the right kind of limitations: specific, understandable, and solvable. The underlying idea — describe the environment as code, reproduce it reliably — addresses a problem that has made software deployment unnecessarily painful for years. That direction feels correct.

@@ -15,7 +15,7 @@ That picture is changing quickly.
 
 ## What changed
 
-The iPhone launched in June 2007 with Mobile Safari, the first phone browser that could render ordinary web pages well instead of asking for WAP versions. Apple's pitch was that you would see the same pages as on a computer, not a cut-down copy, and pinch-to-zoom made a desktop-formatted page usable on a small screen for the first time.
+The iPhone launched in June 2007 with Mobile Safari, a phone browser that rendered ordinary web pages well instead of asking for WAP versions. Apple's pitch was that you would see the same pages as on a computer, not a cut-down copy, and pinch-to-zoom made a desktop-formatted page comfortable to use on a small screen.
 
 The iPhone 3G (July 2008) added faster 3G data, and the App Store opened the same month. Android 1.0 arrived in October 2008 on the T-Mobile G1, bringing a second platform with a full WebKit browser. Palm has shown its webOS phone, the Pre, and says it will ship this year. Even ordinary feature phones are getting better: Opera Mini, which compresses pages on Opera's servers before sending them to the phone, makes real sites readable on cheap handsets. Competition is now pushing mobile browsers forward faster than they have ever moved.
 

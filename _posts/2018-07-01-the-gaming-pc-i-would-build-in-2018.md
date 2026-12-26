@@ -45,7 +45,7 @@ The GTX 1080 Ti has 3584 CUDA cores, 11 GB of GDDR5X and 484 GB/s of memory band
 
 ### Cost
 
-Around **$1,850–2,100** in the US. Compared with the same class of machine a year ago, the graphics card is easier to find and the memory is more expensive.
+Around **$2,050–2,250** in the US. Compared with the same class of machine a year ago, the graphics card is easier to find and the memory is more expensive.
 
 ### Weak point
 

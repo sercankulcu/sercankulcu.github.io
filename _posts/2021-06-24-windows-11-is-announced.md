@@ -9,7 +9,7 @@ tags:
   - computing-history
 ---
 
-In 2015 Microsoft people liked to say that Windows 10 would be "the last version of Windows." Today, June 24, 2021, Microsoft announced Windows 11 at an online event led by Chief Product Officer Panos Panay. Much of it was no surprise: an early build had leaked on June 15 and had been examined closely for over a week. Still, the event added two things the leak could not show, which matter more than the new look: the hardware requirements and the plans for the Microsoft Store.
+In 2015 a Microsoft speaker called Windows 10 "the last version of Windows." Today, June 24, 2021, Microsoft announced Windows 11 at an online event led by Chief Product Officer Panos Panay. Much of it was no surprise: an early build had leaked on June 15 and had been examined closely for over a week. Still, the event added two things the leak could not show, which matter more than the new look: the hardware requirements and the plans for the Microsoft Store.
 
 ## The new look
 
@@ -23,7 +23,7 @@ Microsoft Teams chat is now built into the taskbar, taking the place Skype once 
 
 For developers, the Store announcement may be the most important part. The Microsoft Store will accept traditional Win32 desktop applications, not only UWP or MSIX packages. Developers may also use their own payment systems for apps, and in that case Microsoft takes no share of the revenue; games are excluded from this rule. After years in which the Store was mostly ignored by developers, this is a real change of direction, and it is a pointed contrast with the current arguments about Apple's App Store fees.
 
-Android apps will also run on Windows 11. They will come through the Amazon Appstore inside the Microsoft Store, and Intel Bridge Technology will translate ARM code where necessary so the apps can run on x86 processors. Microsoft did not say whether this feature will be ready at launch.
+Android apps will also run on Windows 11. They will come through the Amazon Appstore inside the Microsoft Store, and Intel Bridge Technology will translate ARM code where necessary so the apps can run on x86 processors. Microsoft says only that they will start to appear in the Store "later this year".
 
 For gamers, Microsoft brought two features from the Xbox Series X: DirectStorage, an API that lets the GPU load and decompress game assets from an NVMe drive with much less CPU work, and Auto HDR, which adds high dynamic range to many DirectX 11 and 12 games without changes from the developer.
 
@@ -49,6 +49,6 @@ The requirements are a different story. I can see the security argument for TPM 
 
 ## Afterwards
 
-A few days after the event, Microsoft temporarily withdrew the PC Health Check tool because of its unhelpful "This PC can't run Windows 11" message and relaunched it later. It explained that the requirements were meant to enable Virtualization-Based Security (VBS) and Memory Integrity (HVCI) by default on supported hardware; these features isolate sensitive memory in a hypervisor-protected area, even from compromised kernel code. The backlash was strong enough that Microsoft published a bypass registry key for TPM 1.2 systems, although the official supported list stayed the same. Windows 11 was released in October 2021 without Android app support, which entered public preview for US users in February 2022. DirectStorage was later also brought to Windows 10.
+A few days after the event, Microsoft temporarily withdrew the PC Health Check tool because of its unhelpful "This PC can't run Windows 11" message and relaunched it later. It explained that the requirements were meant to enable Virtualization-Based Security (VBS) and Memory Integrity (HVCI) by default on supported hardware; these features isolate sensitive memory in a hypervisor-protected area, even from compromised kernel code. The backlash was strong enough that Microsoft documented a registry key for upgrading PCs with TPM 1.2 or an unsupported processor, although the official list gained only a few 7th-generation Intel models. Windows 11 was released in October 2021 without Android app support, which entered public preview for US users in February 2022. DirectStorage was later also brought to Windows 10.
 
 **Sources:** [Introducing Windows 11 (Windows Experience Blog)](https://blogs.windows.com/windowsexperience/2021/06/24/introducing-windows-11/), [Windows 11 requirements (Microsoft Learn)](https://learn.microsoft.com/en-us/windows/whats-new/windows-11-requirements)

@@ -29,7 +29,7 @@ Most of these numbers seem to come from the same source: a newer generation of t
 
 An 18% CPU gain in about a year and a half is good but not dramatic. I think that is the point, though. The M1 could have been a one-time success, built from a strong iPhone design and a lucky timing against Intel's delays. The M2 shows the M-series as a roadmap: the Mac now gets the same steady, predictable improvements as the iPhone, and software developers can plan around Apple silicon for the long term.
 
-The memory change may matter more to some users than the CPU number. 16 GB was a real limit on the M1 for people who run virtual machines, large builds or big photo libraries. 24 GB is not a workstation amount, but it removes a common complaint. The ProRes engine moves a feature from the expensive M1 Pro and M1 Max chips down to the cheapest Mac laptop.
+The memory change may matter more to some users than the CPU number. 16 GB was a real limit on the M1 for people who run virtual machines, large builds or big photo libraries. 24 GB is not a workstation amount, but it removes a common complaint. The ProRes engine moves a feature from the expensive M1 Pro and M1 Max chips down to the MacBook Air.
 
 One thing to watch: the extra performance probably comes with somewhat higher power use at full load. In a laptop with a fan that is not a problem. In a fanless one, it may mean the chip has to slow down sooner under long, heavy work.
 

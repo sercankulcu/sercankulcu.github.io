@@ -15,11 +15,11 @@ OpenAI launched ChatGPT Agent on July 17, 2025. The short description is that it
 
 The agent works inside a virtual computer that OpenAI runs. It has a visual browser that clicks and types like a person, a faster text-based browser for reading, a terminal for running code, direct API access, and ChatGPT connectors such as Gmail and GitHub. The important design choice is that all of these share one session. The agent can find a dataset on the web, download the CSV, write a Python script to clean it, fix the script when it fails, build a chart and put it into a slide deck, without the user explaining the context again at each step. Tasks can also be scheduled to repeat, for example a weekly report.
 
-Before this, the pieces were separate. Operator could use a browser but could not run code. Code Interpreter, from 2023, could run code but in a closed sandbox without the web. Deep research could read but not act. Operator's standalone site will be closed in a few weeks, and deep research becomes one mode of the agent.
+Before this, the pieces were separate. Operator could use a browser but could not run code. Code Interpreter, from 2023, could run code but in a closed sandbox without the web. Deep research could read but not act. Operator's standalone site will be closed in a few weeks, and deep research is now built into the agent, though the original version can still be chosen from the menu.
 
 ## The numbers OpenAI reports
 
-On Humanity's Last Exam, OpenAI reports 41.6% for the agent, a new best score, and 27.4% on FrontierMath with tool use. On SpreadsheetBench, which tests editing real spreadsheets, it reports 45.5%, against 20.0% for Copilot in Excel. These are the company's own measurements, and they say little about how often a long, real task finishes correctly, which is the number users care about.
+On Humanity's Last Exam, OpenAI reports 41.6% for the agent, which it calls a new best for a single attempt (xAI claimed 44.4% last week for Grok 4 Heavy, which runs several agents in parallel), and 27.4% on FrontierMath with tool use. On SpreadsheetBench, which tests editing real spreadsheets, it reports 45.5%, against 20.0% for Copilot in Excel. These are the company's own measurements, and they say little about how often a long, real task finishes correctly, which is the number users care about.
 
 ## Why agents fail differently
 
@@ -41,4 +41,4 @@ Pro subscribers ($200 per month) get access today, with 400 messages a month. Pl
 
 I think the combination of browser, terminal and files in one session is the right design, and the safety features are sensible. But the 40-message limit on Plus tells you how expensive and slow this still is. For now I see the agent as something to watch closely on a few well-defined tasks, not something to leave alone with an inbox.
 
-**Sources:** [Introducing ChatGPT agent (OpenAI)](https://openai.com/index/introducing-chatgpt-agent/)
+**Sources:** [Introducing ChatGPT agent (OpenAI)](https://openai.com/index/introducing-chatgpt-agent/), [Grok 4 (xAI)](https://x.ai/news/grok-4)

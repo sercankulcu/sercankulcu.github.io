@@ -11,7 +11,7 @@ tags:
 
 Apple announced the Apple Watch at a September 9, 2014 event alongside the iPhone 6, with Tim Cook calling it "the most personal product we've ever made." It will arrive in early 2015 in three collections — Apple Watch Sport (aluminum), Apple Watch (stainless steel), and Apple Watch Edition (18-karat gold) — in 38mm and 42mm case sizes with interchangeable bands. Apple gave only one price: the range starts at $349.
 
-The S1 chip is a fully encapsulated system-in-package: Apple seals the entire logic board, RAM, and storage in resin before mounting it in the case, protecting it from sweat and humidity. Sensors include a heart-rate monitor using green LEDs and photodiodes (photoplethysmography), a three-axis accelerometer, and a gyroscope. The Digital Crown — a rotating mechanical crown on the case side — lets users scroll and zoom without fingers covering the small display, and the Taptic Engine sends directional taps to the wrist for turn-by-turn navigation and notifications.
+The S1 chip is a fully encapsulated system-in-package: Apple seals the entire logic board, RAM, and storage in resin before mounting it in the case, protecting it from sweat and humidity. Sensors include a heart-rate monitor using visible-light and infrared LEDs and photodiodes (photoplethysmography), a three-axis accelerometer, and a gyroscope. The Digital Crown — a rotating mechanical crown on the case side — lets users scroll and zoom without fingers covering the small display, and the Taptic Engine sends directional taps to the wrist for turn-by-turn navigation and notifications.
 
 ## What Apple is promising
 
@@ -25,8 +25,8 @@ Just as important is what Apple did not say. There was no battery life figure, n
 
 ## Afterwards
 
-The watch went on sale on April 24, 2015. The stainless steel Apple Watch started at $549 and the gold Edition at $10,000. At launch, Watch apps ran only their UI on the watch itself; all application logic executed on the paired iPhone over Bluetooth 4.0, severely limiting what developers could build and making the watch dependent on being within Bluetooth range.
+The watch went on sale on April 24, 2015. The stainless steel Apple Watch started at $549 and the gold Edition at $10,000. At launch, Watch apps ran only their UI on the watch itself; all application logic executed on the paired iPhone, severely limiting what developers could build and making those apps dependent on a connection to the phone.
 
-Apple released watchOS 2 in September 2015, moving app execution fully onto the watch and exposing the microphone, Digital Crown, haptics, and sensors directly to third-party apps. GPS arrived in Series 2 in September 2016, enabling accurate workout tracking without an iPhone. LTE cellular arrived in Series 3 in September 2017. The ECG electrocardiogram sensor arrived in Series 4 in September 2018 with FDA clearance — the first over-the-counter ECG product, capable of detecting atrial fibrillation.
+Apple released watchOS 2 in September 2015, moving app execution fully onto the watch and exposing the microphone, Digital Crown, haptics, and sensors directly to third-party apps. GPS arrived in Series 2 in September 2016, enabling accurate workout tracking without an iPhone. LTE cellular arrived in Series 3 in September 2017. An electrocardiogram (ECG) sensor arrived in Series 4 in September 2018, with FDA clearance for an app that looks for signs of atrial fibrillation.
 
 **Sources:** [Apple Unveils Apple Watch, Apple's Most Personal Device Ever](https://www.apple.com/newsroom/2014/09/09Apple-Unveils-Apple-Watch-Apples-Most-Personal-Device-Ever/)

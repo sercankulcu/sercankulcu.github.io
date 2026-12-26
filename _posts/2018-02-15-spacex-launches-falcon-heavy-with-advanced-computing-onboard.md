@@ -13,7 +13,7 @@ SpaceX launched Falcon Heavy for the first time on February 6, 2018 from Kennedy
 
 ## The rocket and the car
 
-Falcon Heavy is essentially three Falcon 9 first stages strapped together, with 27 Merlin 1D engines firing at lift-off. SpaceX rates it at 63,800 kg to low Earth orbit, 26,700 kg to geostationary transfer orbit and 16,800 kg to Mars. That makes it the most capable rocket in operation, and the most capable since NASA's Saturn V last flew in 1973. SpaceX lists a launch price of about $90 million, far below what heavy rockets usually cost.
+Falcon Heavy is essentially three Falcon 9 first stages strapped together, with 27 Merlin 1D engines firing at lift-off. SpaceX rates it at 63,800 kg to low Earth orbit, 26,700 kg to geostationary transfer orbit and 16,800 kg to Mars. That makes it the most capable rocket in operation, and only a few retired rockets, such as NASA's Saturn V and the Soviet Energia, could lift more. SpaceX lists a launch price of about $90 million, far below what heavy rockets usually cost.
 
 Both side boosters had flown before, as Falcon 9 first stages in 2016. Reusing them on a test flight was a statement of confidence in reuse itself.
 
@@ -37,6 +37,6 @@ The landing pictures look like science fiction, but what impresses me more is th
 
 ## Afterwards
 
-Falcon Heavy flew its second mission in April 2019 (Arabsat-6A), successfully recovering all three cores for the first time.
+Falcon Heavy flew its second mission in April 2019 (Arabsat-6A), and landed all three cores for the first time, although the centre core later fell over on the drone ship in rough seas and was lost.
 
-**Sources:** [Starman puts Earth in the rearview mirror (Spaceflight Now)](https://spaceflightnow.com/2018/02/08/starman-puts-earth-in-the-rearview-mirror/), [CBS News: Starman Tesla Roadster orbit](https://www.cbsnews.com/news/starman-tesla-roadster-orbit-spacex-falcon-heavy/)
+**Sources:** [Starman puts Earth in the rearview mirror (Spaceflight Now)](https://spaceflightnow.com/2018/02/08/starman-puts-earth-in-the-rearview-mirror/), [CBS News: Starman Tesla Roadster orbit](https://www.cbsnews.com/news/starman-tesla-roadster-orbit-spacex-falcon-heavy/), [High Seas Topple Recovered Falcon Heavy Core (Aviation Week)](https://aviationweek.com/defense/high-seas-topple-recovered-falcon-heavy-core), [Energia (Wikipedia)](https://en.wikipedia.org/wiki/Energia_%28rocket%29)

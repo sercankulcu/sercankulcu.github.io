@@ -13,7 +13,7 @@ When Apple moved the Mac to Intel processors in January, the most common questio
 
 ## What is in the package
 
-Boot Camp has three parts. A firmware update adds the support Windows needs to boot. An assistant program resizes the Mac's disk and creates a separate partition for Windows without erasing Mac OS X. And it burns a CD with Windows drivers for the Mac's own hardware: graphics, audio, networking, the keyboard's special keys, the trackpad, the iSight camera and Bluetooth.
+Boot Camp has three parts. A firmware update adds the support Windows needs to boot. An assistant program resizes the Mac's disk and creates a separate partition for Windows without erasing Mac OS X. And it burns a CD with Windows drivers for the Mac's own hardware, such as graphics, audio, networking and wireless.
 
 The requirements are short but strict. You need an Intel Mac running Mac OS X 10.4.6, at least 10 GB of free disk space, a blank CD and a full, single-disc copy of Windows XP with Service Pack 2. Upgrade discs and older XP versions do not work. After installation, holding the Option key at startup shows a menu where you choose Mac OS X or Windows.
 
@@ -23,7 +23,7 @@ Since January, an Intel Mac has used the same kind of processor as any Windows P
 
 Apple's firmware update adds a BIOS compatibility layer, so Windows sees a familiar legacy boot process while Mac OS X keeps booting through EFI. The disk is also set up so that both systems can find their own partitions.
 
-Apple was not the first to get there. In March, two hackers won a community contest, with a prize fund of more than $13,000, by booting Windows XP on an Intel Mac using their own patched boot loader. Their method was clever but complicated and came without drivers. Boot Camp makes the same thing a supported, documented procedure, and Apple says it will become part of Mac OS X 10.5 Leopard.
+Apple was not the first to get there. In March, two hackers won a community contest, with a prize fund of more than $13,000, by booting Windows XP on an Intel Mac using their own patched boot loader. Their method was clever but complicated and came without drivers. Boot Camp makes the same thing a simple, documented procedure, and Apple says it will become part of Mac OS X 10.5 Leopard.
 
 ## What it changes
 

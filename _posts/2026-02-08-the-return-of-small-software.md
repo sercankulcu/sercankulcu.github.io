@@ -35,7 +35,7 @@ The modern browser is a surprisingly capable execution environment. JavaScript r
 
 A single HTML file containing the interface, the logic, and the styling can deliver a complete utility. The user opens the file or a URL, does the task, and closes the tab. There is nothing to install, nothing to update, no account to create, and — if the tool is designed correctly — no data leaves the device.
 
-This approach has become more viable as browser APIs have expanded. File System Access API allows reading and writing local files with user permission. OffscreenCanvas enables image processing without a visible element. WebAssembly allows running computationally intensive code (image compression, cryptography, format conversion) at near-native speed in the browser.
+This approach has become more viable as browser APIs have expanded. In Chromium-based browsers, the File System Access API allows reading and writing local files with user permission. OffscreenCanvas lets image processing run in a background thread. WebAssembly allows running computationally intensive code (image compression, cryptography, format conversion) at near-native speed in the browser.
 
 ## Privacy as a design property
 

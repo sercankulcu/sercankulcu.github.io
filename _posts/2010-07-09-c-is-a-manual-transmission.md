@@ -9,11 +9,11 @@ tags:
   - memories
 ---
 
-Years ago, I tried to explain the difference between C and Java with cars. C, I wrote, was like driving a manual transmission. Java was like driving an automatic. The comparison was not academically complete. It was not supposed to be. It was the kind of explanation you give when you have spent enough time with both languages to stop thinking only about syntax and start thinking about how they feel.
+The difference between C and Java can be explained with cars. C is like driving a manual transmission. Java is like driving an automatic. The comparison is not academically complete. It is not supposed to be. It is the kind of explanation you give when you have spent enough time with both languages to stop thinking only about syntax and start thinking about how they feel.
 
-C was harder. That was obvious. But the difficulty was part of the pleasure. With a manual car, you are more involved in what the machine is doing. You choose the gear. You control the clutch. You can make good decisions. You can also make very bad ones — you can shift into third when second would have been better, or drop into second when the engine would strongly prefer that you did not. The car gives you more control. It also gives you more opportunities to be the cause of your own problems. That was how C felt to me.
+C is harder. That is obvious. But the difficulty is part of the pleasure. With a manual car, you are more involved in what the machine is doing. You choose the gear. You control the clutch. You can make good decisions. You can also make very bad ones — you can shift into third when second would have been better, or drop into second when the engine would strongly prefer that you did not. The car gives you more control. It also gives you more opportunities to be the cause of your own problems. That is how C feels to me.
 
-Java removed some of that danger. It handled more things for you. The language and runtime stood between you and several categories of mistakes. That made many tasks easier. It also changed the relationship between programmer and machine.
+Java removes some of that danger. It handles more things for you. The language and runtime stand between you and several categories of mistakes. That makes many tasks easier. It also changes the relationship between programmer and machine.
 
 ## C keeps the machine visible
 
@@ -27,7 +27,7 @@ That is why learning C can feel like learning to drive in an old manual car. You
 
 But there is another kind of value in working closer to the machine. You begin to understand the cost of abstractions. An object is not magic. Memory is finite. Function calls have mechanics. Data has representation. Performance comes from somewhere. The operating system is doing real work below your program. The processor is doing even more. C makes it difficult to forget all of that.
 
-Java, at least in the contrast I had in mind in 2010, felt more forgiving. You could focus on the program at a higher level. Garbage collection removed much of the manual memory management. The language prevented or reduced several dangerous operations. The environment provided a more managed world. You still needed to know what you were doing, but there were guardrails. And guardrails are useful.
+Java, in this contrast, feels more forgiving. You can focus on the program at a higher level. Garbage collection removes much of the manual memory management. The language prevents or reduces several dangerous operations. The environment provides a more managed world. You still need to know what you are doing, but there are guardrails. And guardrails are useful.
 
 ## Difficulty is not a virtue
 
@@ -47,7 +47,7 @@ Java places a great deal somewhere else for you. That can be wonderful. A good a
 
 ## Bugs as information
 
-I think that is what younger me was responding to when I wrote that C was harder but had a different kind of pleasure. The pleasure was not pain. It was involvement. You were closer to cause and effect. When the program worked, you knew more about why. When it failed, the failure often forced you to learn something you had successfully avoided until that moment.
+I think that is what I mean when I say that C is harder but has a different kind of pleasure. The pleasure is not pain. It is involvement. You are closer to cause and effect. When the program works, you know more about why. When it fails, the failure often forces you to learn something you had successfully avoided until that moment.
 
 There is a particular satisfaction in fixing those bugs — not because they should have existed, but because after fixing them, your model of the computer is slightly better. The machine becomes less mysterious. The error message that once looked like nonsense begins to point somewhere meaningful. A segmentation fault stops being a curse from the compiler gods and becomes evidence: somewhere, the program touched memory incorrectly. Now investigate.
 
@@ -57,7 +57,7 @@ This is how technical maturity develops. Errors become information. The younger 
 
 That is why language comparisons are rarely as simple as harder versus easier. Languages encourage different habits. They make some mistakes easy and others difficult. They make certain ideas visible and others invisible. Choosing one is partly choosing which problems you want the tool to solve for you.
 
-My old manual-versus-automatic comparison survives because it captures that feeling better than a long feature table. In a manual car, more of the operation is explicitly yours. That can be satisfying. It can also mean stalling at a traffic light. In C, more of the machine is explicitly your responsibility. That can be satisfying too. It can also mean spending an evening searching for the one pointer that quietly destroyed everything.
+I like the manual-versus-automatic comparison because it captures that feeling better than a long feature table. In a manual car, more of the operation is explicitly yours. That can be satisfying. It can also mean stalling at a traffic light. In C, more of the machine is explicitly your responsibility. That can be satisfying too. It can also mean spending an evening searching for the one pointer that quietly destroyed everything.
 
 Would I always choose the manual transmission? No. Would I always choose C? Also no. Engineering is not loyalty to difficulty. It is choosing the right level of control for the problem. But I still understand the pleasure. Sometimes you do not want the machine to make every decision for you. Sometimes changing the gear yourself is part of why you enjoy driving.
 

@@ -1,6 +1,6 @@
 ---
 title: Ubuntu 7.10 Expands Desktop Linux
-excerpt: "Ubuntu 7.10 Gutsy Gibbon made Compiz desktop effects standard and added AppArmor and a Windows migration tool, arriving as Vista pushed users to look at Linux."
+excerpt: "Ubuntu 7.10 Gutsy Gibbon made Compiz desktop effects standard and added AppArmor and NTFS writing, arriving as Vista pushed users to look at Linux."
 date: 2007-10-18
 permalink: /posts/2007/10/ubuntu-7-10-expands-desktop-linux/
 tags:
@@ -9,11 +9,11 @@ tags:
   - computing-history
 ---
 
-Canonical released Ubuntu 7.10, "Gutsy Gibbon", today, October 18, 2007. Ubuntu follows a fixed rhythm: a new version every April and October. This one is not a long-term support release, so it is aimed at desktop users who want the newest software rather than at companies that want stability for years.
+Canonical released Ubuntu 7.10, "Gutsy Gibbon", today, October 18, 2007. Ubuntu follows a fixed rhythm: a new version every six months, normally in April and October. This one is not a long-term support release, so it is aimed at desktop users who want the newest software rather than at companies that want stability for years.
 
 ## Effects on by default
 
-The most visible change is that desktop effects are now switched on by default, using Compiz Fusion, on computers with supported graphics hardware. This brings the rotating desktop cube, "wobbly" windows and a view that shows all workspaces at once. Novell showed similar effects with Xgl in early 2006 and they attracted a lot of attention, but until now most users had to install and configure them by hand.
+The most visible change is that desktop effects are now switched on by default, using Compiz Fusion, on computers with supported graphics hardware. This brings animated windows and a view that shows all workspaces at once; the famous rotating desktop cube is there too, but it is off until you enable it. Novell showed similar effects with Xgl in early 2006 and they attracted a lot of attention, but until now most users had to install them or switch them on by hand.
 
 The graphics driver situation is what makes this hard. Good 3D performance on NVIDIA and ATI cards still needs their proprietary drivers. Ubuntu 7.04 added a Restricted Drivers Manager that installs them from a simple dialog, so there is no need to edit `xorg.conf` in a text editor. Gutsy also has a new display configuration tool, and better support for a second monitor or a projector, which used to be one of the most frustrating parts of Linux on a laptop.
 
@@ -47,4 +47,4 @@ Linux on the desktop still has problems, especially with wireless cards, some la
 
 In April 2008, Ubuntu 8.04 LTS "Hardy Heron" followed as the second long-term support release after 6.06 "Dapper Drake", with five years of support for servers and three for desktops. It helped make Ubuntu a realistic choice for company deployments, beyond the desktop enthusiasts that Gutsy served.
 
-**Sources:** [Ubuntu 7.10 release notes](https://documentation.ubuntu.com/release-notes/7.10/), [Announcing the Release Candidate for Ubuntu 7.10 (Canonical)](https://ubuntu.com/blog/announcing-the-release-candidate-for-ubuntu-7-10), [Ubuntu Gets Gutsy (Linux Journal)](https://www.linuxjournal.com/content/ubuntu-gets-gutsy)
+**Sources:** [Ubuntu 7.10 release notes](https://documentation.ubuntu.com/release-notes/7.10/), [Announcing the Release Candidate for Ubuntu 7.10 (Canonical)](https://ubuntu.com/blog/announcing-the-release-candidate-for-ubuntu-7-10), [Ubuntu Gets Gutsy (Linux Journal)](https://www.linuxjournal.com/content/ubuntu-gets-gutsy), [Enable cube effect by default (Launchpad bug 137603)](https://bugs.launchpad.net/ubuntu/+source/compiz/+bug/137603)

@@ -15,13 +15,13 @@ Gordon Moore died on March 24, 2023, at the age of 94. His name is inseparable f
 
 In April 1965, Moore — then director of research and development at Fairchild Semiconductor — published a short article in Electronics Magazine titled "Cramming More Components onto Integrated Circuits." The article was not a scientific paper. It was an industry forecast.
 
-Moore observed that the number of components that could be placed on an integrated circuit had roughly doubled each year since integrated circuits were invented, and that this trend would likely continue "for at least ten years." In 1965, the most complex chip available had about 50 transistors. Moore was predicting a path toward 65,000 components by 1975.
+Moore observed that the number of components that could be placed on an integrated circuit had roughly doubled each year since integrated circuits were invented, and that this trend would likely continue "for at least ten years." In 1965, the cheapest design per component held about 50 components on a chip. Moore was predicting a path toward 65,000 components by 1975.
 
-He was right about the direction, though the exact doubling period was revised. By 1975, Moore updated his observation: doubling every two years was more accurate than annually. David House, a colleague at Intel, later popularized the version most people know — doubling every 18 months — which combined the transistor count and the speed improvement.
+He was right about the direction, though the exact doubling period was revised. In 1975, Moore revised his forecast: by the end of that decade, he expected doubling to slow to about every two years. David House, a colleague at Intel, later popularized the version most people know — doubling every 18 months — which combined the transistor count and the speed improvement.
 
 ## The self-fulfilling mechanism
 
-What makes Moore's Law unusual as a prediction is that it influenced the thing it described. The semiconductor industry organized its research roadmap around the expectation of continued transistor scaling. The International Technology Roadmap for Semiconductors, updated every two years by major industry players, set targets based on Moore's projection. Suppliers, toolmakers, and manufacturers all planned their investments around the expectation that if they did not hit the next node by a certain date, they would fall behind.
+What makes Moore's Law unusual as a prediction is that it influenced the thing it described. The semiconductor industry organized its research roadmap around the expectation of continued transistor scaling. The International Technology Roadmap for Semiconductors, prepared by the major industry players from 1998 until its last edition in 2016, set targets based on Moore's projection. Suppliers, toolmakers, and manufacturers all planned their investments around the expectation that if they did not hit the next node by a certain date, they would fall behind.
 
 This created a coordination mechanism. Because everyone expected the doubling to continue, everyone invested to make it continue. A prediction that becomes a target and then a production plan operates differently from a prediction made by an outside observer.
 
@@ -29,11 +29,11 @@ For software, the effect was profound. Programmers wrote code with the knowledge
 
 ## Where the law runs into physics
 
-As of 2023, transistor scaling has not stopped, but it has become enormously more expensive and technically difficult. Modern chips from TSMC and Samsung use process nodes measured in nanometers — 3nm and 2nm are in production or development — which describes features smaller than some proteins.
+As of 2023, transistor scaling has not stopped, but it has become enormously more expensive and technically difficult. Modern chips from TSMC and Samsung use process nodes named in nanometers — 3nm is in production and 2nm in development. The names no longer match the size of any feature on the chip, but the thinnest structures really are only a few nanometers across.
 
 At these scales, quantum effects become significant. Electrons can tunnel through barriers that are only a few atoms thick. Managing heat becomes more complex. The economic cost of each process generation has increased sharply: a new fabrication plant now costs $20 billion or more.
 
-The industry has responded with approaches beyond simple transistor scaling: 3D chip stacking (multiple layers of silicon bonded together), chiplet architectures (assembling specialized dies into a single package, as AMD does with its Ryzen processors), extreme ultraviolet lithography using light at 13.5nm wavelength to pattern ever-smaller features. These methods continue to improve computing capability, but through different mechanisms than the transistor scaling Moore originally observed.
+Extreme ultraviolet lithography, which uses light at 13.5nm wavelength, still allows smaller features to be patterned. The industry has also turned to approaches beyond simple transistor scaling: 3D chip stacking (multiple layers of silicon bonded together) and chiplet architectures (assembling specialized dies into a single package, as AMD does with its Ryzen processors). These methods continue to improve computing capability, but through different mechanisms than the transistor scaling Moore originally observed.
 
 ## What remains
 

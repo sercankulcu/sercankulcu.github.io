@@ -20,7 +20,7 @@ That description is becoming outdated. Not because any single decision changed i
 
 **del.icio.us** does something similar with bookmarks. Saving a link used to be a private act on your own computer. On del.icio.us, bookmarks are public, tagged, and searchable. If enough people save the same page, it becomes visible. A shared collection of bookmarks turns out to be more useful than any one person's private list.
 
-**MySpace** went further. A profile page, a list of friends, a customizable space that slowly becomes a picture of the person who built it. Last year News Corporation paid $580 million for it — a number that surprised many people and made it clear that something real was happening.
+**MySpace** went further. A profile page, a list of friends, a customizable space that slowly becomes a picture of the person who built it. Last year News Corporation paid $580 million for its parent company — a number that surprised many people and made it clear that something real was happening.
 
 **YouTube** arrived last year and solved a problem nobody had articulated clearly: sharing a video clip was technically possible but practically difficult. YouTube made it trivial. The number of videos being uploaded every day is already more than anyone can watch.
 
@@ -44,6 +44,6 @@ There is also a different problem. When everybody can publish, we get more voice
 
 The web in 2006 is still early enough that the rules are not settled. Many of these platforms are only two or three years old. It is not clear which ideas will last, which companies will grow, or which of today's experiments will look obvious in retrospect.
 
-The experiments are also strange enough to be fun. A bookmarking site that makes your private links public. A video site that lets anyone upload. A phone company spending hundreds of millions to buy a collection of profile pages. None of these seemed obviously correct before they worked.
+The experiments are also strange enough to be fun. A bookmarking site that makes your private links public. A video site that lets anyone upload. A newspaper and television company spending hundreds of millions to buy a collection of profile pages. None of these seemed obviously correct before they worked.
 
 Maybe this is why I like having a small place of my own online. Not because it will be read by many people, but because it feels like participating in something that is still being figured out.

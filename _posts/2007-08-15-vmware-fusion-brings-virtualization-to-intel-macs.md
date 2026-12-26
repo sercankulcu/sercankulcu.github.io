@@ -9,7 +9,7 @@ tags:
   - history
 ---
 
-VMware Fusion 1.0 went on sale on 6 August, exactly a year after VMware first announced it and after about seven months of public beta testing. It costs $79.99, and there is a free 30-day trial. Fusion lets an Intel Mac run Windows, Linux and other x86 operating systems in a window next to Mac OS X. VMware is not first here, but VMware has been doing virtualization on PCs and servers since the late 1990s, and its arrival tells us the Mac is now a serious platform for this kind of software.
+VMware Fusion 1.0 went on sale on 6 August, almost exactly a year after VMware first announced it and after about seven months of public beta testing. It costs $79.99, and there is a free 30-day trial. Fusion lets an Intel Mac run Windows, Linux and other x86 operating systems in a window next to Mac OS X. VMware is not first here, but VMware has been doing virtualization on PCs and servers since the late 1990s, and its arrival tells us the Mac is now a serious platform for this kind of software.
 
 ## Why this is possible at all
 

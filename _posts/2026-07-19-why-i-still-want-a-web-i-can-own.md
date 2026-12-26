@@ -16,9 +16,9 @@ Convenience is powerful. It also has costs that become visible slowly, over year
 
 Platforms change. This is not speculation — it is what has happened, repeatedly, over the past fifteen years.
 
-Twitter's API policy changed several times over the years, making it harder for third-party clients that many users preferred. In 2022, under new ownership, the platform restructured verification, cut significant portions of the developer platform, and changed content moderation policies substantially — all within months. Users who had built audiences there over a decade found the product they had invested in was substantively different from the one they had used.
+Twitter's API policy changed several times over the years, making it harder for third-party clients that many users preferred. From late 2022, under new ownership, the platform restructured verification, cut significant portions of the developer platform, and changed content moderation policies substantially — all within months. Users who had built audiences there over a decade found the product they had invested in was substantively different from the one they had used.
 
-Tumblr had a dramatic content policy change in December 2018 that removed a large portion of its community. People who had posted there for years lost access to material they had created, and the communities that had organized there dispersed.
+Tumblr had a dramatic content policy change in December 2018 that removed a large portion of its community. People who had posted there for years found their posts hidden from everyone but themselves, and the communities that had organized there dispersed.
 
 Google Reader was shut down in 2013. RSS was a distributed web standard — no single platform owned it — but Google Reader had become so dominant for reading feeds that shutting it down effectively diminished the ecosystem around RSS for years afterward.
 

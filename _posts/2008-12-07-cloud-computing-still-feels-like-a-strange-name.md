@@ -21,7 +21,7 @@ Google App Engine launched in April 2008 in limited preview. It takes a differen
 
 Microsoft announced Azure at its Professional Developers Conference in October 2008 — it is in preview as of December 2008, with a commercial launch expected in 2009.
 
-Salesforce.com has been selling CRM as a service since 1999, predating the cloud computing label. Google Docs and Spreadsheets (2006) demonstrated that mainstream productivity software could run in a browser rather than being installed locally. These earlier examples made the shift toward hosted software familiar; the new wave from Amazon and Google extends the model from application delivery to infrastructure delivery.
+Salesforce.com was founded in 1999 to sell CRM as a service, well before the cloud computing label became common. Google Docs and Spreadsheets (2006) demonstrated that mainstream productivity software could run in a browser rather than being installed locally. These earlier examples made the shift toward hosted software familiar; the new wave from Amazon and Google extends the model from application delivery to infrastructure delivery.
 
 ## The appeal for developers
 

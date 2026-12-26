@@ -11,7 +11,7 @@ tags:
 
 Apple introduced the A17 Pro on September 12, 2023. It goes only into the iPhone 15 Pro ($999) and iPhone 15 Pro Max ($1,199); the cheaper iPhone 15 and 15 Plus get last year's A16 Bionic. Pre-orders open today, and the phones arrive in shops on September 22.
 
-The name itself is new. Until now every iPhone chip was "A-something Bionic". Calling this one "Pro" makes official what Apple started last year, when the iPhone 14 kept the older chip: the newest silicon now belongs to the Pro models.
+The name itself is new. Since the A11 in 2017, every new iPhone chip had been "A-something Bionic". Calling this one "Pro" makes official what Apple started last year, when the iPhone 14 kept the older chip: the newest silicon now belongs to the Pro models.
 
 ## The process and the CPU
 

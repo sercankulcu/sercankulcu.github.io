@@ -15,7 +15,7 @@ Windows 7 received its last free security update yesterday. Microsoft ended exte
 
 Windows 7 shipped on October 22, 2009. Mainstream support, which included new features and non-security fixes, ended on January 13, 2015. Extended support, with security patches only, ran for five more years. That is a long life for a consumer operating system, and it reflects how much people liked Windows 7 after the disappointment of Vista.
 
-It is also why the end is a problem. Depending on whose survey you trust, Windows 7 still ran on roughly a quarter to a third of all Windows PCs this month. That means tens of millions of machines: home desktops, office PCs, cash registers, factory controllers and hospital workstations. Windows 10 had reached about 57 percent of the market. Microsoft's free upgrade offer officially ended in July 2016, so many of the remaining users either chose to stay or could not move.
+It is also why the end is a problem. Depending on whose survey you trust, Windows 7 still ran on roughly a quarter to a third of all Windows PCs at the turn of the year. That means hundreds of millions of machines: home desktops, office PCs, cash registers, factory controllers and hospital workstations. Windows 10 had reached about 55 percent of the desktop market, by NetMarketShare's count for December. Microsoft's free upgrade offer officially ended in July 2016, so many of the remaining users either chose to stay or could not move.
 
 ## What an unpatched system costs
 
@@ -41,4 +41,4 @@ To me the lesson of Windows 7 is that a successful operating system stops being 
 
 Chrome 109, released in January 2023, was the last version of Google Chrome to support Windows 7. Mozilla continued to support Windows 7 in its Firefox Extended Support Release beyond that date.
 
-**Sources:** [Windows 7 - Microsoft Lifecycle (Microsoft Learn)](https://learn.microsoft.com/en-us/lifecycle/products/windows-7), [Chrome browser system requirements (Google Chrome Enterprise Help)](https://support.google.com/chrome/a/answer/7100626)
+**Sources:** [Windows 7 - Microsoft Lifecycle (Microsoft Learn)](https://learn.microsoft.com/en-us/lifecycle/products/windows-7), [Chrome browser system requirements (Google Chrome Enterprise Help)](https://support.google.com/chrome/a/answer/7100626), [Hundreds of millions of PCs still run Windows 7 as support comes to an end (PC Gamer)](https://www.pcgamer.com/hundreds-of-millions-of-pcs-still-run-windows-7-as-support-comes-to-an-end), [Windows market share, December 2019 (Born City)](https://borncity.com/win/2020/01/02/betriebssystem-windows-verteilung-dezember-2019/)

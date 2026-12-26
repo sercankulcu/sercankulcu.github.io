@@ -21,7 +21,7 @@ Google's own services are built in: Gmail, Google Maps with Street View, YouTube
 
 Android runs on a Linux kernel, and each application runs in its own Linux process with its own user ID. That gives isolation between apps at the kernel level. Applications are written in Java, but they do not run on a standard Java virtual machine. Google's Dalvik VM executes its own .dex bytecode, a register-based format designed for devices with little memory and slow storage, where many class files and a stack-based JVM would cost too much.
 
-Two ideas stand out to me. The first is permissions: each app lists in its manifest what it needs, for example access to contacts, location or the network, and the user sees that list before installing. The second is intents, Android's messaging system between applications. An app can ask for "send an email" or "show this place on a map" without knowing which application will do it, and the user can replace the built-in components with others. On the iPhone, third-party applications are sealed off from each other; Android is designed for them to cooperate.
+Two ideas stand out to me. The first is permissions: each app lists in its manifest what it needs, for example access to contacts, location or the network, and the user sees that list before installing. The second is intents, Android's messaging system between applications. An app can ask for "send an email" or "show this place on a map" without knowing which application will do it, and the user can replace the built-in components with others. On the iPhone, third-party applications are largely sealed off from each other; Android is designed for them to cooperate.
 
 ## What is missing
 

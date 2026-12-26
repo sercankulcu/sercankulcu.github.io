@@ -15,11 +15,11 @@ That description is becoming outdated, and the speed of the change in the past t
 
 ## What changed: Chrome and the JavaScript speed problem
 
-When Google released Chrome in September 2008, one of its main selling points was JavaScript performance. The V8 engine compiled JavaScript to native machine code instead of interpreting it. Benchmarks showed it running JavaScript five to ten times faster than the competition at launch.
+When Google released Chrome in September 2008, one of its main selling points was JavaScript performance. The V8 engine compiled JavaScript to native machine code instead of interpreting it. In early tests it ran JavaScript several times faster than Internet Explorer and clearly faster than the other browsers people were using at the time.
 
 This mattered more than it might seem. JavaScript's reputation as a slow language was partly a self-fulfilling constraint: because JavaScript was slow, developers avoided using it for complex tasks, which meant the pressure to make it faster was lower. Chrome disrupted that. When JavaScript can run quickly, the set of things it is reasonable to build with it expands considerably.
 
-Mozilla, Opera, and eventually Microsoft responded. The JavaScript speed competition improved every major browser within months of Chrome's release. The platform all of them share is now much more capable than it was two years ago.
+Mozilla, Opera, and eventually Microsoft responded. JavaScript has become faster in every major browser since Chrome's release. The platform all of them share is now much more capable than it was two years ago.
 
 ## What the HTML5 draft is adding
 
@@ -35,7 +35,7 @@ None of these require installing anything. They run in the browser the user alre
 
 ## Google Docs as the current example
 
-Google Docs is the application I show people when they ask what this looks like in practice. It is a word processor, a spreadsheet, and a presentation tool that runs entirely in the browser. Multiple people can edit the same document at the same time and see each other's changes in real time. It was not possible to build something like this in a browser a few years ago, and now it works reliably across different operating systems without installing anything.
+Google Docs is the application I show people when they ask what this looks like in practice. It is a word processor, a spreadsheet, and a presentation tool that runs entirely in the browser. Multiple people can edit the same document at the same time and see each other's changes after a short delay. It was not possible to build something like this in a browser a few years ago, and now it works reliably across different operating systems without installing anything.
 
 This is not a demo or a prototype. People use it for real work every day. That matters.
 
@@ -49,6 +49,6 @@ Browser differences are also still a source of frustration for developers. Inter
 
 ## Why this direction is interesting
 
-What I find significant is not any individual feature but the cumulative effect. The browser is becoming an environment that developers target seriously, not just a document viewer. The deployment story — update the server, everyone sees the new version, no installer — is genuinely different from desktop software. The cross-platform nature — the same code running on Windows, macOS, and Linux with the same behavior — solves a problem that has always been expensive.
+What I find significant is not any individual feature but the cumulative effect. The browser is becoming an environment that developers target seriously, not just a document viewer. The deployment story — update the server, everyone sees the new version, no installer — is genuinely different from desktop software. The cross-platform nature — the same code running on Windows, Mac OS X, and Linux with the same behavior — solves a problem that has always been expensive.
 
 The line between a website and an application is dissolving. In a few years, the tasks we currently perform in separate desktop programs may commonly happen in a browser instead. That is a large shift, and we are in the middle of it.

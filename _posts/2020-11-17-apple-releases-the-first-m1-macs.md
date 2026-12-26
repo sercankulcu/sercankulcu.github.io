@@ -11,7 +11,7 @@ tags:
 
 The first Macs with Apple's own processor go on sale today, November 17, 2020: the MacBook Air, the 13-inch MacBook Pro and the Mac mini, all with the M1 chip. The MacBook Air starts at $999, the MacBook Pro at $1,299 and the Mac mini at $699. The two laptops keep the prices of the Intel models they replace, and the Mac mini is $100 cheaper than its Intel version.
 
-Apple announced the move from Intel to Apple silicon at WWDC in June and promised to complete it within about two years. Developers could rent a Developer Transition Kit, a Mac mini running on the iPad Pro's A12Z chip, to prepare their software. Few people expected real products only five months later, and fewer expected them to be this fast.
+Apple announced the move from Intel to Apple silicon at WWDC in June and promised a first Mac by the end of the year and a complete transition within about two years. Developers could rent a Developer Transition Kit, a Mac mini running on the iPad Pro's A12Z chip, to prepare their software. Three models only five months later is quick work, and few people expected them to be this fast.
 
 ## What is inside M1
 

@@ -21,7 +21,7 @@ I used to think that repeating an explanation meant the first explanation had fa
 
 ## The sentence that isn't a code problem
 
-There is a difficult moment in any programming class when a student says "my code does not work" and then, after a while, says "I am not good at programming." These are not the same problem, and treating them as the same problem makes both worse. A broken program is normal — it is the ordinary state of code that has not been debugged yet. Professional programmers spend most of their working hours fixing code that does not work. A syntax error or a logic bug at the end of a homework assignment is not evidence about someone's future in the field.
+There is a difficult moment in any programming class when a student says "my code does not work" and then, after a while, says "I am not good at programming." These are not the same problem, and treating them as the same problem makes both worse. A broken program is normal — it is the ordinary state of code that has not been debugged yet. Professional programmers spend a large part of their working hours fixing code that does not work. A syntax error or a logic bug at the end of a homework assignment is not evidence about someone's future in the field.
 
 Teaching made me more careful about this distinction. The code problem needs diagnosis. The confidence problem needs a different kind of response — showing the student that their error is ordinary, not exceptional.
 

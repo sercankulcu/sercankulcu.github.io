@@ -9,7 +9,7 @@ tags:
   - history
 ---
 
-Today the EU's General Data Protection Regulation (GDPR) becomes enforceable. It was adopted in April 2016, so companies had two years to prepare, and judging by the flood of "we have updated our privacy policy" emails this week, many of them used the last two weeks. The regulation applies to any organization that processes personal data of people in the EU, wherever the organization is based, which makes it effectively global for any service with European users. Maximum fines are €20 million or 4% of worldwide annual turnover, whichever is higher. That second number is what made boards pay attention.
+Today the EU's General Data Protection Regulation (GDPR) becomes enforceable. It was adopted in April 2016, so companies had two years to prepare, and judging by the flood of "we have updated our privacy policy" emails this week, many of them used the last two weeks. The regulation applies to any organization that offers goods or services to people in the EU or monitors their behaviour, wherever the organization is based, which makes it effectively global for any service with European users. Maximum fines are €20 million or 4% of worldwide annual turnover, whichever is higher. That second number is what made boards pay attention.
 
 ## What the law asks for
 
@@ -37,6 +37,6 @@ I think the regulation is good for software engineering, even if the banners are
 
 ## Afterwards
 
-The first major fine came in January 2019: France's CNIL fined Google €50 million for insufficient transparency in its Android onboarding consent flow. By 2019, the majority of major websites served visitors a consent modal before loading any analytics or advertising code, a visible and often-criticized user-experience change that became synonymous with GDPR compliance to non-technical users. In July 2019 the UK ICO announced its intention to fine British Airways £183 million for a 2018 data breach affecting about 430,000 customers and staff; the final fine, issued in October 2020, was £20 million.
+The first major fine came in January 2019: France's CNIL fined Google €50 million for insufficient transparency in its Android onboarding consent flow. One study of the most popular websites in EU countries found that 62% showed a cookie consent notice after GDPR took effect, 16 percentage points more than in January 2018, and for many users these notices became the visible face of the law. In July 2019 the UK ICO announced its intention to fine British Airways £183 million for a 2018 data breach affecting about 430,000 customers and staff; the final fine, issued in October 2020, was £20 million.
 
-**Sources:** [Regulation (EU) 2016/679, General Data Protection Regulation (EUR-Lex)](https://eur-lex.europa.eu/eli/reg/2016/679/oj)
+**Sources:** [Regulation (EU) 2016/679, General Data Protection Regulation (EUR-Lex)](https://eur-lex.europa.eu/eli/reg/2016/679/oj), [We Value Your Privacy ... Now Take Some Cookies: Measuring the GDPR's Impact on Web Privacy (Degeling et al.)](https://arxiv.org/abs/1808.05096)

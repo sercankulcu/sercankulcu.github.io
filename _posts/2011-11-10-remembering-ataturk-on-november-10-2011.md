@@ -14,7 +14,7 @@ Two anniversaries meet in 2011. Mustafa Kemal Ataturk was born 130 years ago, in
 
 Sakarya lasted twenty-two days. The Greek army had advanced deep into Anatolia, and many feared that Ankara itself would fall. The Assembly had given Mustafa Kemal the title of commander-in-chief only weeks before. His well-known order during the battle was that there is no line of defence, only an area of defence, and that area is the whole country. The Turkish army held, and the Greek army withdrew. On 19 September 1921, the Assembly gave him the rank of marshal and the title Gazi.
 
-One detail from that summer stays with me more than the battle itself. On 16 July 1921, when the war was going badly and the front was not far away, an education congress opened in Ankara. Mustafa Kemal attended its opening and spoke about the kind of national education the country would need. Teachers were called to Ankara while soldiers were being called to the front.
+One detail from that summer stays with me more than the battle itself. In the middle of July 1921, when the war was going badly and the front was not far away, an education congress opened in Ankara. Mustafa Kemal attended its opening and spoke about the kind of national education the country would need. Teachers were called to Ankara while soldiers were being called to the front.
 
 That shows how he thought about continuity. Winning a battle was necessary, but it was not enough. A country also needed schools, laws and public trust that would outlast the war and the people who fought it. Institutions are passed from one generation to the next, and each generation either strengthens them or lets them weaken.
 

@@ -1,6 +1,6 @@
 ---
 title: Virtualization Becomes a Mainstream PC Topic
-excerpt: "How Intel VT-x and AMD-V brought hardware virtualization to ordinary PCs by 2007, and how it led to VMware ESX, Amazon EC2, Xen and Hyper-V."
+excerpt: "How Intel VT-x and AMD-V brought hardware virtualization to ordinary PCs by 2007, and what Parallels, VMware, Xen and Amazon EC2 do with it."
 date: 2007-02-15
 permalink: /posts/2007/02/virtualization-becomes-a-mainstream-pc-topic/
 tags:
@@ -23,7 +23,7 @@ Today many Core 2 and Athlon 64 X2 processors in ordinary shops have this suppor
 
 The most visible use is on Apple's new Intel Macs. Parallels Desktop for Mac, released in June 2006, runs Windows in a window next to Mac OS X, and it uses VT-x. For people who want a Mac but still need one Windows program for work, that is a strong argument.
 
-On Windows and Linux there are now several free options. VMware Player and the free VMware Server can run existing virtual machines. Microsoft made Virtual PC free last year, and Virtual PC 2007 is close to release. InnoTek released an open-source edition of VirtualBox in January 2007. For a developer this means testing on three operating systems without three computers, or keeping a clean test machine that can be reset in seconds.
+On Windows and Linux there are now several free options. VMware Player runs existing virtual machines, and the free VMware Server can also create them. Microsoft made Virtual PC free last year, and Virtual PC 2007 is close to release. InnoTek released an open-source edition of VirtualBox in January 2007. For a developer this means testing on three operating systems without three computers, or keeping a clean test machine that can be reset in seconds.
 
 On servers the motivation is money. Many servers use only a small part of their processor time. VMware ESX Server lets a company run many of these lightly used servers on one strong machine, with less power, less space and easier backup.
 
@@ -39,6 +39,6 @@ For me the important point is that the operating system is no longer the lowest 
 
 ## Afterwards
 
-VMware Workstation 6 came out in May 2007, and VMware Fusion launched in August 2007 to compete with Parallels on the Mac. VMware's revenue exceeded $1 billion in 2007, mostly from server virtualization. In February 2008 Sun Microsystems agreed to acquire InnoTek and VirtualBox, and Microsoft's Hyper-V arrived with Windows Server 2008, bringing a hypervisor into the standard server operating system. By April 2008, Parallels Desktop for Mac had sold over one million copies.
+VMware Workstation 6 came out in May 2007, and VMware Fusion launched in August 2007 to compete with Parallels on the Mac. VMware's revenue exceeded $1 billion in 2007, mostly from server virtualization. In February 2008 Sun Microsystems agreed to acquire InnoTek and VirtualBox, and in June 2008 Microsoft finished Hyper-V, bringing a hypervisor into Windows Server 2008. By April 2008, Parallels Desktop for Mac had sold over one million copies.
 
 **Sources:** [Intel Delivers New Era For Virtualization](https://www.intel.com/pressroom/archive/releases/2005/20051114comp.htm), [Announcing Amazon Elastic Compute Cloud (Amazon EC2) - beta](https://aws.amazon.com/about-aws/whats-new/2006/08/24/announcing-amazon-elastic-compute-cloud-amazon-ec2---beta), [Parallels Desktop virtualization for Apple Mac surpasses one million units sold](https://macdailynews.com/2008/04/24/parallels_desktop_virtualization_for_apple_mac_surpasses_one_million_units/)

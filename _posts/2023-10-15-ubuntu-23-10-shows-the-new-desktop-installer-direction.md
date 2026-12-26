@@ -25,7 +25,7 @@ The new App Center, also written in Flutter, replaces Ubuntu Software and handle
 
 ## The translation incident
 
-Shortly after release, users noticed that the Ukrainian translation in the installer displayed hate speech instead of the correct interface text. Canonical said the strings came from a malicious contributor through a third-party translation tool outside the Ubuntu Archive. It pulled the desktop ISO, restored the correct translations, and made the image available again after a wider check.
+Shortly after release, users noticed that the Ukrainian translation in the installer displayed hate speech instead of the correct interface text. Canonical said the strings came from a malicious contributor through a third-party translation tool outside the Ubuntu Archive. It pulled the desktop ISO and said a new version would be available once the correct translations had been restored.
 
 The incident is small in technical terms, but it points to a real weakness. Discussions of supply chain security usually focus on packages, build systems and signing keys. Translations, documentation and metadata flow through community processes too, often with lighter review, and they end up on the same installation media. A translation file cannot steal passwords, but it can do real harm to a project's reputation and to the people who see it. The choice of Ukrainian, during the war, made the content even more offensive.
 
@@ -35,6 +35,6 @@ The installer work is the kind of change users notice only when it goes wrong, a
 
 ## Afterwards
 
-Ubuntu 24.04 LTS (Noble Numbat) was released on April 25, 2024, and the Flutter-based installer became the default for a long-term support release.
+Corrected Ubuntu 23.10 images were available for download by October 17, 2023. Ubuntu 24.04 LTS (Noble Numbat) was released on April 25, 2024, and the Flutter-based installer became the default for a long-term support release.
 
-**Sources:** [Mantic Minotaur release notes (Ubuntu Discourse)](https://discourse.ubuntu.com/t/mantic-minotaur-release-notes/35534), [Ubuntu 23.10 installer translations hijack (OMG! Ubuntu)](https://www.omgubuntu.co.uk/2023/10/ubuntu-23-10-installer-translations-hijack), [How we designed the new Ubuntu Desktop installer (Ubuntu Blog)](https://www.ubuntu.com/blog/how-we-designed-the-new-ubuntu-desktop-installer), [Ubuntu Desktop 23.10: Mantic Minotaur deep dive (Ubuntu Blog)](https://ubuntu.com/blog/ubuntu-desktop-23-10-mantic-minotaur-deep-dive)
+**Sources:** [Mantic Minotaur release notes (Ubuntu Discourse)](https://discourse.ubuntu.com/t/mantic-minotaur-release-notes/35534), [Ubuntu 23.10 installer translations hijack (OMG! Ubuntu)](https://www.omgubuntu.co.uk/2023/10/ubuntu-23-10-installer-translations-hijack), [Ubuntu 23.10 translations issue resolved (OMG! Ubuntu)](https://www.omgubuntu.co.uk/2023/10/ubuntu-23-10-translations-issue-resolved), [How we designed the new Ubuntu Desktop installer (Ubuntu Blog)](https://www.ubuntu.com/blog/how-we-designed-the-new-ubuntu-desktop-installer), [Ubuntu Desktop 23.10: Mantic Minotaur deep dive (Ubuntu Blog)](https://ubuntu.com/blog/ubuntu-desktop-23-10-mantic-minotaur-deep-dive)

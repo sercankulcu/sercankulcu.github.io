@@ -9,7 +9,7 @@ tags:
   - productivity
 ---
 
-Three months ago, many developers learned the name of a library they had never knowingly used. On 9 December 2021 a vulnerability in Log4j, a Java logging library, was disclosed, and teams everywhere spent the holidays searching their systems for it. The people who reacted fastest were not the ones who read the most tech news. They were the ones who already knew what their software depended on and where its security notices were published.
+Three months ago, many developers learned the name of a library they had never knowingly used. On 9 December 2021 a vulnerability in Log4j, a Java logging library, was disclosed, and teams everywhere spent the holidays searching their systems for it. The people who reacted fastest were probably not the ones who read the most tech news. They were more likely the ones who already knew what their software depended on and where its security notices were published.
 
 That is a useful way to think about "staying up to date". Following everything is impossible: in early 2022 Rust is growing in systems work, TypeScript is becoming the default for large JavaScript projects, Kubernetes is in every deployment discussion, and GitHub Copilot is still in technical preview. I think the goal is narrower: know your own tools deeply, keep a light awareness of the rest, and have a way of deciding what to ignore.
 

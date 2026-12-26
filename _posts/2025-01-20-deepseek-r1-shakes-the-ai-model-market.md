@@ -15,7 +15,7 @@ DeepSeek released R1 on January 20, 2025, together with a detailed technical rep
 
 R1 is a 671-billion-parameter mixture-of-experts (MoE) model. Only about 37 billion parameters are active for each token, so a forward pass costs much less than it would in a dense model of the same total size. The base is DeepSeek-V3, the non-reasoning model the lab released on December 26, 2024.
 
-The interesting part is the training. DeepSeek used GRPO (Group Relative Policy Optimization), a reinforcement learning method that rewards correct answers on tasks that can be checked automatically: mathematics, competitive programming and formal logic. The model produces a group of answers to the same question, and each answer is scored against the average of the group. This removes the need for a separate value model and keeps the training cheaper.
+The interesting part is the training. DeepSeek used GRPO (Group Relative Policy Optimization), a reinforcement learning method that rewards correct answers on tasks that can be checked automatically: mathematics, competitive programming and logical reasoning. The model produces a group of answers to the same question, and each answer is scored against the average of the group. This removes the need for a separate value model and keeps the training cheaper.
 
 ## The R1-Zero experiment
 

@@ -22,7 +22,7 @@ The interesting part is where Microsoft put things. The processor, memory, SSD a
 
 The base holds the rest of the battery, the ports and, on the more expensive models, an NVIDIA GeForce GPU with 1 GB of GDDR5 memory. This creates an odd problem: the GPU is in one half of the computer and the processor is in the other, and the user can pull them apart at any moment. Microsoft's answer is a detach button on the keyboard. Pressing it tells Windows to stop using the discrete GPU and move everything to Intel's integrated graphics. Only then does a lock made of "muscle wire" (a metal alloy that contracts when current passes through it) release the screen.
 
-The hinge has a name, the Dynamic Fulcrum Hinge. It is made of linked segments that roll out as the screen opens. This makes the base longer, which helps balance the heavy screen, because the screen is the heavier half. The visible cost is that the laptop does not close flat: there is a gap between the screen and the keyboard near the hinge. Early comments are already divided on whether this looks clever or unfinished.
+The hinge has a name, the Dynamic Fulcrum Hinge. It is made of linked segments that roll out as the screen opens. This makes the base longer, which helps balance the screen, because the screen weighs almost as much as the keyboard half. The visible cost is that the laptop does not close flat: there is a gap between the screen and the keyboard near the hinge. Early comments are already divided on whether this looks clever or unfinished.
 
 ## Why Microsoft built it
 

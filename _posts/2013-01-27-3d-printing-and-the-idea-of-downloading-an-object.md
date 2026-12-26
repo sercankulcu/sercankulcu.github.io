@@ -19,7 +19,7 @@ The most common approach for home and hobbyist printers is fused deposition mode
 
 3D printing as a technology has existed since the 1980s. Charles Hull invented stereolithography — using UV light to cure resin layer by layer — and received a patent for it in 1986. Industrial 3D printing systems from companies like Stratasys, 3D Systems, and EOS have been used for professional prototyping for two decades.
 
-What has changed recently is the home printer. The RepRap project, started by Adrian Bowyer at the University of Bath in 2005, aimed to build an open-source printer that could print most of its own components — a self-replicating machine. This community produced the knowledge base that fed MakerBot's Replicator, which launched in January 2012 at $1,749 and became the most accessible home 3D printer available in early 2013. Thingiverse, MakerBot's file-sharing platform, now hosts hundreds of thousands of models that anyone can download and print.
+What has changed recently is the home printer. The RepRap project, started by Adrian Bowyer at the University of Bath in 2005, aimed to build an open-source printer that could print most of its own components — a self-replicating machine. This community produced the knowledge base that fed MakerBot's Replicator, which launched in January 2012 at $1,749 and became one of the best-known home 3D printers. Thingiverse, MakerBot's file-sharing platform, now hosts tens of thousands of models that anyone can download and print.
 
 ## What "downloading an object" actually means
 

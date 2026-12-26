@@ -14,9 +14,9 @@ In 2021 it is arriving as a buzzword, with multiple companies claiming to be bui
 
 ## What already exists that looks like pieces of it
 
-The clearest example of a large-scale shared virtual space in 2021 is not a technology demonstration — it is Fortnite. In April 2020, Travis Scott performed a concert inside Fortnite that drew 12.3 million live concurrent participants, and 27.7 million unique players across its run. Ariana Grande performed there in August, this month. These were not videos streamed inside a game — they were interactive events in a persistent shared space with a social component.
+The clearest example of a large-scale shared virtual space in 2021 is not a technology demonstration — it is Fortnite. In April 2020, Travis Scott performed a concert inside Fortnite that drew 12.3 million live concurrent participants, and 27.7 million unique players across its run. Ariana Grande performed there in August, this month. These were not videos streamed inside a game — they were interactive events in a shared space with a social component.
 
-Roblox IPO'd in March and is valued at over $40 billion. Its platform — primarily used by children and teenagers — already contains millions of user-created virtual worlds, an in-platform economy, and a virtual currency that converts to real money for creators. Roblox has been described as a proto-metaverse not because of its technology but because of its social and economic structure: people spend real time and real money there.
+Roblox went public in March and is valued at over $40 billion. Its platform — primarily used by children and teenagers — already contains millions of user-created virtual worlds, an in-platform economy, and a virtual currency that converts to real money for creators. Roblox has been described as a proto-metaverse not because of its technology but because of its social and economic structure: people spend real time and real money there.
 
 VRChat exists and has an active community of people who spend hours per day in virtual spaces wearing VR headsets or playing on desktop. Decentraland and The Sandbox are blockchain-based virtual worlds where land parcels are sold as NFTs. These are small and niche now, but they represent genuine experiments in digital property rights and user-owned economies.
 

@@ -17,7 +17,7 @@ Before native modules, sharing code between JavaScript files required one of sev
 
 The oldest was global variables. Every library attached itself to the global `window` object. jQuery was `window.$`. Underscore was `window._`. As applications grew, global variable conflicts became common and difficult to debug — two libraries both trying to define `window.utils` would silently overwrite each other.
 
-**CommonJS** arrived with Node.js in 2009. The `require()` function and `module.exports` gave Node.js a workable module system, but it was synchronous — designed for file system access, not for loading resources over a network. CommonJS modules in the browser required a bundler to package all the dependencies into a single file before sending it to the client.
+**CommonJS** began as a specification in 2009 and spread with Node.js. The `require()` function and `module.exports` gave Node.js a workable module system, but it was synchronous — designed for file system access, not for loading resources over a network. CommonJS modules in the browser required a bundler to package all the dependencies into a single file before sending it to the client.
 
 **AMD (Asynchronous Module Definition)** — implemented by RequireJS — designed around browser loading by making everything asynchronous. The syntax was verbose:
 

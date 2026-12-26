@@ -9,7 +9,7 @@ tags:
   - students
 ---
 
-Do you remember the flood of emails in May? Almost every website and app you had ever used sent a message about its new privacy policy. The reason was the European Union's General Data Protection Regulation, the GDPR, which came into force on 25 May 2018. Turkey has its own law on the same subject, the Law on the Protection of Personal Data (KVKK, Law No. 6698), passed in 2016. In the same spring, the news that data from up to 87 million Facebook profiles had reached the political consulting firm Cambridge Analytica, through a personality quiz app that only about 270,000 people had installed, made many people ask, for the first time, where their personal data actually goes.
+Do you remember the flood of emails in May? Almost every website and app you had ever used sent a message about its new privacy policy. The reason was the European Union's General Data Protection Regulation, the GDPR, which began to apply on 25 May 2018. Turkey has its own law on the same subject, the Law on the Protection of Personal Data (KVKK, Law No. 6698), passed in 2016. In the same spring, the news that data from up to 87 million Facebook profiles had reached the political consulting firm Cambridge Analytica, through a personality quiz app that only about 270,000 people had installed, made many people ask, for the first time, where their personal data actually goes.
 
 Welcome to Computer Engineering in 2018. These stories are a good introduction to your new field, because they show that software is not only a technical object. The programs you will write will store names, phone numbers, grades, locations and health records. Somebody will trust you with that information. Laws can set rules, but in daily practice it is engineers who decide what is collected, how long it is kept and who can read it.
 
@@ -21,7 +21,7 @@ My advice for this year has three parts.
 
 First, take the basic courses seriously. Programming, discrete mathematics, algorithms, digital design and computer organization may not look glamorous, but they are where you learn to ask what a system really does, not only what it is supposed to do.
 
-Second, learn version control in your first semester, not your last. In June, Microsoft bought GitHub, the site where much of the world's open-source code lives, and many developers moved their projects elsewhere in protest. Whatever you think of the deal, the tool underneath, Git, belongs to nobody and works the same everywhere. Put your assignments and small projects in a repository, write short commit messages, and get used to seeing your own history. It costs an hour to learn and saves many lost nights.
+Second, learn version control in your first semester, not your last. In June, Microsoft agreed to buy GitHub, the site where much of the world's open-source code lives, and many developers moved their projects elsewhere in protest. Whatever you think of the deal, the tool underneath, Git, belongs to nobody and works the same everywhere. Put your assignments and small projects in a repository, write short commit messages, and get used to seeing your own history. It costs an hour to learn and saves many lost nights.
 
 Third, when you build something that stores data about people, even a club membership list or a class project with a login page, stop and ask three questions: what do I really need, where will it be kept, and who can read it? KVKK applies to you too, and the habit is easier to form now than after your first job.
 

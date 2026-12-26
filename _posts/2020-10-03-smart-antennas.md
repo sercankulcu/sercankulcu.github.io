@@ -43,7 +43,7 @@ In a massive MIMO base station these steps run all the time, for many users, wit
 
 ## Where smart antennas appear
 
-- **Cellular networks.** 4G LTE introduced MIMO with a few antennas. 5G NR uses large arrays and beamforming, and at millimetre-wave frequencies precise beam steering is essential because the signal is easily blocked by walls, trees and even a hand.
+- **Cellular networks.** 4G LTE made MIMO with a few antennas normal. 5G NR uses large arrays and beamforming, and at millimetre-wave frequencies precise beam steering is essential because the signal is easily blocked by walls, trees and even a hand.
 - **Wi-Fi 6 (802.11ax).** It extends multi-user MIMO and uses standardised beamforming, so a router can aim at several devices instead of broadcasting in all directions.
 - **Radar.** Phased-array radar scans the sky electronically, much faster than a rotating dish.
 - **Satellite links.** Flat electronically steered terminals can track satellites that move across the sky, which matters for the low-orbit constellations now being launched.

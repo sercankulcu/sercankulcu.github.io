@@ -13,7 +13,7 @@ The story of why that changed so sharply in the past few years is worth telling 
 
 ## The ImageNet moment
 
-ImageNet is a dataset of over a million labeled images across a thousand categories — dogs, cars, chairs, instruments, foods, hundreds more. Since 2010, researchers have competed annually in the ImageNet Large Scale Visual Recognition Challenge (ILSVRC) to see which system could classify images most accurately. For the first two years, the best systems achieved error rates around 25-26%, using hand-engineered features.
+ImageNet is a very large dataset of labeled images. Since 2010, researchers have competed annually in the ImageNet Large Scale Visual Recognition Challenge (ILSVRC), which uses over a million of these images across a thousand categories — dogs, cars, chairs, instruments, foods, hundreds more — to see which system could classify images most accurately. For the first two years, the best systems achieved top-5 error rates around 26-28%, using hand-engineered features.
 
 In 2012, a team from the University of Toronto — Alex Krizhevsky, Ilya Sutskever, and Geoffrey Hinton — submitted a convolutional neural network called AlexNet. It achieved a top-5 error rate of 15.3%, compared to the second-place entry's 26.2%. The gap was so large that the competition effectively ended the era of hand-designed features for image classification.
 
@@ -42,13 +42,13 @@ After several convolutional and pooling layers, fully connected layers combine t
 
 ## The tools available now
 
-Training these networks requires significant computing resources, but frameworks released in the past year have made experimentation much more accessible. Google released TensorFlow as open source in November 2015. Caffe from Berkeley has been widely used in research. These frameworks handle the gradient calculations and GPU operations, letting researchers focus on architecture design rather than numerical implementation.
+Training these networks requires significant computing resources, but open-source frameworks have made experimentation much more accessible. Google released TensorFlow as open source in November 2015. Caffe from Berkeley has been widely used in research. These frameworks handle the gradient calculations and GPU operations, letting researchers focus on architecture design rather than numerical implementation.
 
-Still, training a serious model on ImageNet requires GPU clusters. Researchers without institutional computing resources work with pre-trained models through transfer learning — taking a network trained on ImageNet and fine-tuning it for a more specific task with a smaller dataset.
+Still, training a serious model on ImageNet requires several powerful GPUs and days or weeks of computing time. Researchers without such resources often work with pre-trained models through transfer learning — taking a network trained on ImageNet and fine-tuning it for a more specific task with a smaller dataset.
 
 ## Where caution belongs
 
-A system that performs at 3.57% error on ImageNet does not "understand" images in any philosophically meaningful sense. It has learned statistical patterns from labeled training data. Applied outside the distribution it was trained on — different lighting, unusual angles, images that were deliberately perturbed by a few pixels — it can fail in ways that no human would.
+A system that performs at 3.57% error on ImageNet does not "understand" images in any philosophically meaningful sense. It has learned statistical patterns from labeled training data. Applied outside the distribution it was trained on — different lighting, unusual angles, images whose pixels were deliberately changed by tiny amounts — it can fail in ways that no human would.
 
 The adversarial example problem is striking: images that appear identical to a human can be processed very differently by a neural network, because the network has learned different features than humans use to perceive the image. This is not a bug in any specific implementation; it reflects the nature of what these networks have learned.
 

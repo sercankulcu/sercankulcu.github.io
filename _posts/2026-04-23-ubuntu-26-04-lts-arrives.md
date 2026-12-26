@@ -21,7 +21,7 @@ The developer toolchain moves just as far:
 
 | | 24.04 LTS | 26.04 LTS |
 |---|---|---|
-| GCC | 14 | 15.2 |
+| GCC (default) | 13.2 | 15.2 |
 | glibc | 2.39 | 2.43 |
 | Python | 3.12 | 3.14 |
 | LLVM | 18 | 21 |
@@ -63,4 +63,4 @@ As usual, the safest plan for production systems is to wait for the first point 
 
 This is the most adventurous Ubuntu LTS in years. Wayland-only sessions, Rust replacements for sudo and coreutils, Dracut, Chrony, post-quantum SSH: each change is reasonable on its own, but together they are a lot for a release that people install for stability. I think Canonical made the right call by testing them in the interim releases first. My advice is simple: upgrade a development laptop soon, mainly for the toolchain, and leave servers on 24.04 until the summer.
 
-**Sources:** [Ubuntu 26.04 LTS release notes (Ubuntu documentation)](https://documentation.ubuntu.com/release-notes/26.04/), [Summary for LTS users (Ubuntu documentation)](https://documentation.ubuntu.com/release-notes/26.04/summary-for-lts-users/)
+**Sources:** [Ubuntu 26.04 LTS release notes (Ubuntu documentation)](https://documentation.ubuntu.com/release-notes/26.04/), [Summary for LTS users (Ubuntu documentation)](https://documentation.ubuntu.com/release-notes/26.04/summary-for-lts-users/), [gcc package in Ubuntu 24.04 (Ubuntu packages)](https://packages.ubuntu.com/noble/gcc)

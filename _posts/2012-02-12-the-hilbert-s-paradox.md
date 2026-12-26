@@ -18,7 +18,7 @@ In the infinite hotel, the manager has a solution. Ask every current guest to mo
 
 The hotel was full. It accepted a new guest. Both statements are true.
 
-The situation becomes stranger when an infinite bus arrives, carrying countably infinitely many new passengers. The manager asks every current guest to move from room n to room 2n — the doubling map. All existing guests now occupy the even-numbered rooms. Every odd-numbered room is empty. An infinite set of new guests moves into rooms 1, 3, 5, 7, ... The full hotel has doubled its occupancy.
+The situation becomes stranger when an infinite bus arrives, carrying countably infinitely many new passengers. The manager asks every current guest to move from room n to room 2n — the doubling map. All existing guests now occupy the even-numbered rooms. Every odd-numbered room is empty. An infinite set of new guests moves into rooms 1, 3, 5, 7, ... The full hotel has taken in infinitely many more guests.
 
 ## What this is actually showing
 
@@ -32,7 +32,7 @@ Cantor also showed that not all infinities are equal. His diagonal argument prov
 
 ## Why it matters outside mathematics
 
-Hilbert's Hotel is not just an amusement. It encodes a genuine tension between the infinity we can count through (like the natural numbers) and the infinity we cannot (like the real number line). Georg Cantor, whose work Hilbert's thought experiment illustrates, faced fierce resistance from contemporaries including Henri Poincaré, who called Cantor's transfinite set theory "a disease from which mathematics will eventually be cured." Cantor suffered a breakdown in 1884. Hilbert's attitude was the opposite: he called Cantor's work "the most admirable flower of mathematical genius and one of the supreme achievements of purely intellectual human activity." The idea of different sizes of infinity was genuinely shocking when Cantor introduced it.
+Hilbert's Hotel is not just an amusement. It encodes a genuine tension between the infinity we can count through (like the natural numbers) and the infinity we cannot (like the real number line). Georg Cantor, whose work Hilbert's thought experiment illustrates, faced fierce resistance from contemporaries, above all from Leopold Kronecker, who dismissed his work as "humbug." Cantor suffered a breakdown in 1884. Hilbert's attitude was the opposite: he called Cantor's work "the finest product of mathematical genius and one of the supreme achievements of purely intellectual human activity." The idea of different sizes of infinity was genuinely shocking when Cantor introduced it.
 
 This distinction appears in computer science as well: a Turing machine's tape is countably infinite (positions numbered by natural numbers), and the set of all programs that could be written is countably infinite. But the set of all real-valued functions is uncountably infinite, which is one reason why some mathematical objects are not computable — there are too many of them to enumerate, let alone compute. Alan Turing's proof that no algorithm can decide whether an arbitrary program halts drew on precisely this kind of Cantorian reasoning.
 

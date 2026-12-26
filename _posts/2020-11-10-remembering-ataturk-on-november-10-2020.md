@@ -16,7 +16,7 @@ Yesterday brought a piece of news that has been discussed everywhere today. Pfiz
 
 ## An institute for public health
 
-That news made me think of a building in Ankara. On 27 May 1928, the Assembly passed a law founding the Central Institute of Hygiene, the Merkez Hıfzıssıhha Enstitüsü, under the health minister Refik Saydam. Its building, designed by foreign architects and finished in the early 1930s, became the centre of public health work in the young Republic. The institute trained health staff, ran laboratories, and produced vaccines and sera. By the end of the century it was making eighteen different vaccines.
+That news made me think of a building in Ankara. In May 1928, the Assembly passed a law founding the Central Institute of Hygiene, the Merkez Hıfzıssıhha Enstitüsü, under the health minister Refik Saydam. Its building, designed by foreign architects and finished in the early 1930s, became the centre of public health work in the young Republic. The institute trained health staff, ran laboratories, and produced vaccines and sera. By the end of the century it was making eighteen different vaccines.
 
 It is worth remembering the conditions. The country had come out of a decade of war. Malaria, typhus, tuberculosis and smallpox were everyday dangers, doctors were few, and much of Anatolia had no hospital at all. A government with very little money decided that a laboratory producing vaccines was worth building anyway. Vaccine production stopped in 1998, and the institute itself was closed in 2011. This year, as countries compete for access to vaccines that do not exist yet, its name has come up again and again in Turkish newspapers.
 

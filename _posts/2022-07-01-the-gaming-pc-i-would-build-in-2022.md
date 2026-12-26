@@ -45,7 +45,7 @@ What would I play on it? This has been a strong year for PC players already: Eld
 
 ## Watts, heat and dollars
 
-The 12900K is allowed to draw about 240 W under full load, and the 3090 Ti is rated at 450 W. Together they need a 1200 W power supply, a 420 mm radiator for the CPU and a large case with strong airflow. The 3090 Ti is also the first card I have seen with the new 16-pin 12VHPWR power connector; until power supplies with that plug become common, it comes with an adapter that takes three or four of the usual 8-pin cables. This is the least elegant machine in the series.
+The 12900K is allowed to draw about 240 W under full load, and the 3090 Ti is rated at 450 W. Together they need a 1200 W power supply, a 420 mm radiator for the CPU and a large case with strong airflow. The 3090 Ti is also the first card I have seen with the new 16-pin 12VHPWR power connector; until power supplies with that plug become common, it comes with an adapter that takes three of the usual 8-pin cables. This is the least elegant machine in the series.
 
 The total would be roughly **$3,500–4,100** in the U.S. market, as an estimate. With prices finally falling, some parts may already be cheaper by the time you read this.
 

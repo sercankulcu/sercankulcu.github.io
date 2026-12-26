@@ -17,7 +17,7 @@ Until this month, a ChatGPT user had to choose. GPT-4o was the fast general mode
 
 GPT-5 hides that choice. In OpenAI's description it is a system with three parts: a fast model for most questions, a deeper reasoning model called GPT-5 thinking, and a real-time router that decides which one answers. The router looks at the type of conversation, how hard the request seems, whether tools are needed, and explicit signals from the user, such as writing "think hard about this". OpenAI says the router keeps learning from signals like when users switch models and how often answers turn out to be correct, and that it plans to merge the two models into one later.
 
-In the API the picture is different. Developers still choose the model directly (GPT-5, GPT-5 mini or GPT-5 nano) and set a reasoning effort level themselves. The main model costs $1.25 per million input tokens and $10 per million output tokens, which is cheaper than GPT-4o was.
+In the API the picture is different. Developers still choose the model directly (GPT-5, GPT-5 mini or GPT-5 nano) and set a reasoning effort level themselves. The main model costs $1.25 per million input tokens and $10 per million output tokens, which is half of GPT-4o's input price and the same output price.
 
 ## The numbers OpenAI reported
 
@@ -30,7 +30,7 @@ The claims about accuracy were more interesting to me than the scores. With web 
 
 ## The routing trade-off, in practice
 
-The weak point of a router is that it can be wrong, and the first days showed this clearly. On launch day the automatic switcher was out of service for part of the day, and Sam Altman said this made GPT-5 seem "way dumber" than it really was. At the same time, OpenAI had removed GPT-4o and the other older models from ChatGPT. Many users complained loudly: some had built their work around a particular model, and some simply preferred GPT-4o's warmer tone. Within about a day, OpenAI brought GPT-4o back for paying users and promised higher GPT-5 limits for Plus subscribers.
+The weak point of a router is that it can be wrong, and the first days showed this clearly. On launch day the automatic switcher was out of service for part of the day, and Sam Altman said this made GPT-5 seem "way dumber" than it really was. At the same time, OpenAI had removed GPT-4o and the other older models from ChatGPT. Many users complained loudly: some had built their work around a particular model, and some simply preferred GPT-4o's warmer tone. Within about a day, OpenAI said it would bring GPT-4o back for paying users and promised higher GPT-5 limits for Plus subscribers.
 
 So the trade-off is real. A router removes friction for most users and lets OpenAI spend expensive reasoning only where it helps. But it also takes away control and predictability. If the same question gets a quick answer one day and a long reasoned one the next, you do not know which "GPT-5" you are talking to.
 

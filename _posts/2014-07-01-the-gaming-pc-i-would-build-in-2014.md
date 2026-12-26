@@ -65,10 +65,10 @@ That split is the real argument of this build. Spending heavily on the GPU only 
 
 ### Should I wait?
 
-I would build it now. It is a late-Kepler machine: fast, mature and well understood. Waiting for an unannounced card in a different price bracket while using older hardware is a poor trade. Only parts on sale by July 1 are counted here.
+I would build it now. It is a late-Kepler machine: fast, mature and well understood. Waiting for a card with no announced date or price while using older hardware is a poor trade. Only parts on sale by July 1 are counted here.
 
 ## Afterwards
 
-Intel's X99 platform with Haswell-E arrived at the end of August 2014, and NVIDIA's first high-end Maxwell card, the GTX 980, followed in September 2014.
+Intel's X99 platform with Haswell-E arrived at the end of August 2014, and NVIDIA's first high-end Maxwell card, the GTX 980, followed in September 2014 at $549, $150 below the launch price of the 780 Ti, which NVIDIA then discontinued.
 
-**Sources:** [Noctua presents NH-D15 elite-class dual tower CPU cooler (Noctua, April 2014)](https://www.noctua.at/en/news/noctua-presents-nh-d15-elite-class-dual-tower-cpu-cooler)
+**Sources:** [Noctua presents NH-D15 elite-class dual tower CPU cooler (Noctua, April 2014)](https://www.noctua.at/en/news/noctua-presents-nh-d15-elite-class-dual-tower-cpu-cooler), [NVIDIA Kills the GTX 780 Ti, GTX 780, GTX 770, Cuts GTX 760 Pricing (TechPowerUp, September 2014)](https://techpowerup.com/205418/nvidia-kills-the-gtx-780-ti-gtx-780-gtx-770-cuts-gtx-760-pricing)

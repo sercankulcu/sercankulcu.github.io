@@ -13,11 +13,11 @@ The Raspberry Pi 4 Model B went on sale today, June 24, 2019, and it came earlie
 
 ## A faster processor
 
-The new BCM2711 chip has four ARM Cortex-A72 cores at 1.5 GHz. The Pi 3 used Cortex-A53 cores at 1.4 GHz, so the clock speed hardly changed, but the cores are very different. The A53 is an in-order design: it executes instructions in the order the program gives them, and waits when one instruction needs a result that is not ready. The A72 is out-of-order: it can look ahead and run later instructions while an earlier one waits for memory. The Foundation says this gives about three times the CPU performance of the Pi 3 B+, with the exact gain depending on the benchmark.
+The new BCM2711 chip has four ARM Cortex-A72 cores at 1.5 GHz. The Pi 3 B+ used Cortex-A53 cores at 1.4 GHz, so the clock speed hardly changed, but the cores are very different. The A53 is an in-order design: it executes instructions in the order the program gives them, and waits when one instruction needs a result that is not ready. The A72 is out-of-order: it can look ahead and run later instructions while an earlier one waits for memory. The Foundation says this gives about three times the CPU performance of the Pi 3 B+, with the exact gain depending on the benchmark.
 
 ## The bottleneck is gone
 
-For me, the most important change is not the CPU but the way data moves on the board. On every earlier Raspberry Pi, the USB ports and the Ethernet port shared one USB 2.0 connection to the processor, through a LAN9514 or LAN7515 chip. That connection had a theoretical limit of 480 Mbit/s for everything together. If you copied files from a USB disk to the network, the disk and the network competed for the same small pipe. A "Gigabit" Ethernet port on the 3 B+ could never actually reach a gigabit.
+For me, the most important change is not the CPU but the way data moves on the board. On every earlier Raspberry Pi with Ethernet, the USB ports and the Ethernet port shared one USB 2.0 connection to the processor, through a LAN9512, LAN9514 or LAN7515 chip. That connection had a theoretical limit of 480 Mbit/s for everything together. If you copied files from a USB disk to the network, the disk and the network competed for the same small pipe. A "Gigabit" Ethernet port on the 3 B+ could never actually reach a gigabit.
 
 The Pi 4 fixes this properly. Gigabit Ethernet now connects directly to the SoC. The USB ports go through a separate VL805 controller attached to a PCI Express lane, and two of the four ports are USB 3.0. A USB 3.0 SSD can now be much faster than the SD card, and the network can run at full speed at the same time. This is what turns the Pi from a hobby board into something you can use as a small file server or a light desktop.
 

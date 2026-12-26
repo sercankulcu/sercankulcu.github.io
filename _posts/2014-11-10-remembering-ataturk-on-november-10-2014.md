@@ -18,7 +18,7 @@ The second change came on 5 December 1934, when the Assembly gave women the righ
 
 One of those seventeen was Satı Kadın, a farmer from the village of Kazan near Ankara. In 1933 she had been elected head of her village, one of the first women in the country to hold that post. Two years later she sat in the Assembly as a deputy for Ankara. Her story shows that the 1935 Assembly was not only for teachers and doctors from the big cities.
 
-At that time, women in France and Italy still could not vote; they gained the right only after the Second World War. Swiss women had to wait until 1971 for the vote in federal elections. Turkey was not following Europe here. On this point it was ahead of much of it.
+At that time, women in France and Italy still could not vote; they gained the right only towards the end of the Second World War. Swiss women had to wait until 1971 for the vote in federal elections. Turkey was not following Europe here. On this point it was ahead of much of it.
 
 Both laws were about the individual as a citizen. A surname makes a person visible in law, in schools and in records. The right to vote makes a person part of the nation's decisions. This August, people in Turkey elected their president by direct popular vote for the first time. Whatever one thinks about politics, it is worth remembering that full voting rights for women were not always a given, and that they were won eighty years ago.
 

@@ -21,7 +21,7 @@ This has created a search for structure, and in 2013 that search has produced se
 
 **Ember.js** (Yehuda Katz, 2011) follows a "convention over configuration" approach inspired by Rails. It makes strong choices about routing, state management, and component structure, which reduces decision fatigue but requires accepting those choices. It has the smallest community of the three but arguably the most coherent opinionated model.
 
-Facebook released React in May 2013 — only seven months ago. Its approach is different from all of the above: instead of two-way data binding or a full MVC framework, React introduces a component model and a virtual DOM that re-renders components when their state changes. It is currently experimental and not yet widely adopted, but the idea of building interfaces from composable components is being discussed seriously.
+Facebook released React in May 2013 — only seven months ago. Its approach is different from all of the above: instead of two-way data binding or a full MVC framework, React introduces a component model and a virtual DOM that re-renders components when their state changes. It runs in production at Facebook and Instagram but is not yet widely adopted elsewhere, though the idea of building interfaces from composable components is being discussed seriously.
 
 ## What they are all trying to solve
 

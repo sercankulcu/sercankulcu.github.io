@@ -19,7 +19,7 @@ There are other reasons people are looking at new PCs this summer. Microsoft wil
 
 - **CPU:** AMD Ryzen 7 9800X3D
 - **GPU:** NVIDIA GeForce RTX 5090 32 GB
-- **Motherboard:** MSI MEG X870E ACE
+- **Motherboard:** MSI MPG X870E Carbon WiFi
 - **Memory:** 64 GB DDR5-6000 CL30
 - **Storage:** Samsung 9100 Pro 4 TB PCIe 5.0 NVMe
 - **Power supply:** Corsair HX1200i

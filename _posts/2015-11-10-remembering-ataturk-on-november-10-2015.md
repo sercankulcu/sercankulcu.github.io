@@ -14,7 +14,7 @@ A hundred years ago, in 1915, Mustafa Kemal was a young officer on the Gallipoli
 
 ## The campaign
 
-After the Allied fleet failed to force the Dardanelles on 18 March 1915, Allied troops landed on the peninsula on 25 April. Mustafa Kemal commanded the 19th Division, held in reserve. When Anzac troops moved inland from Arıburnu, he led his men to the heights and stopped the advance. The order he gave to the 57th Regiment that day is still quoted in Turkey: he did not order them to attack, he ordered them to die, so that others would have time to arrive. Almost the whole regiment was lost, and the Turkish army has not given the number 57 to a regiment since.
+After the Allied fleet failed to force the Dardanelles on 18 March 1915, Allied troops landed on the peninsula on 25 April. Mustafa Kemal commanded the 19th Division, held in reserve. When Anzac troops moved inland from Arıburnu, he led his men to the heights and stopped the advance. The order he gave to the 57th Regiment that day is still quoted in Turkey: he did not order them to attack, he ordered them to die, so that others would have time to arrive. The regiment suffered very heavy losses, and no regiment in today's Turkish army carries the number 57.
 
 In August, after new landings at Suvla Bay, he was given command of the Anafartalar Group. In the battles of Anafartalar and Conkbayırı his forces held the high ground again. At Conkbayırı a piece of shrapnel struck the pocket watch over his heart, and he was not seriously hurt. The Allies withdrew from the peninsula by January 1916.
 
@@ -27,3 +27,7 @@ Gallipoli made Mustafa Kemal known, and the leadership he showed there prepared 
 In 2015 public life often feels fast, full of quick reactions and loud arguments. The story that began at Gallipoli suggests a different measure: what is still standing after the noise has passed?
 
 Seventy-seven years after his death, at 09:05 we will be silent again. A century after Anafartalar, we remember Atatürk with respect, and we remember with him all those, on both sides, who lost their lives at Gallipoli.
+
+## Afterwards
+
+In the spring of 2026, 111 years after the campaign, the 57th Infantry Regiment was formed again at Gallipoli.

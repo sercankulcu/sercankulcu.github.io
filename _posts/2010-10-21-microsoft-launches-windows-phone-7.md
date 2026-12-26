@@ -33,7 +33,7 @@ The first version has clear gaps. There is no copy and paste. Third-party apps c
 
 ## My view
 
-I like what I have seen. It is the first phone software from Microsoft that feels designed rather than accumulated, and the tile idea is genuinely new. The problem is time. Apple and Google have a three-year head start, developers already have two platforms to support, and a third one has to give them a reason to come. Good design alone has rarely been enough to win a platform war; apps and carriers usually decide it. I hope Microsoft has the patience, because a third serious competitor would be good for everyone.
+I like what I have seen. It is the first phone software from Microsoft that feels designed rather than accumulated, and the tile idea is genuinely new. The problem is time. Apple has a three-year head start and Google two, developers already have two platforms to support, and a third one has to give them a reason to come. Good design alone has rarely been enough to win a platform war; apps and carriers usually decide it. I hope Microsoft has the patience, because a third serious competitor would be good for everyone.
 
 ## Afterwards
 

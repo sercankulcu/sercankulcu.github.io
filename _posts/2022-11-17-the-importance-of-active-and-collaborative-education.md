@@ -15,13 +15,13 @@ When a teacher explains a concept clearly and a student follows the explanation,
 
 The gap often becomes visible during an exam or a project. A student who felt confident during the lecture discovers they cannot recall how to begin. Not because the material was poorly taught, but because they never had to generate the thinking themselves. Understanding that feels solid when the teacher is in front of you can feel distant when the support is removed.
 
-Research supports this. Richard Hake's 1998 study of 6,000 physics students across 62 courses found that students in interactive engagement courses showed nearly twice the learning gains on conceptual tests compared to students in traditional lecture courses. Freeman et al. (2014) published a meta-analysis in PNAS covering 225 studies, finding that exam scores in active learning classrooms were 6% higher on average, and students in traditional lecture classes were 1.5 times more likely to fail.
+Research supports this. Richard Hake's 1998 study of 6,000 physics students across 62 courses found that students in interactive engagement courses showed about twice the learning gains on conceptual tests compared to students in traditional lecture courses. Freeman et al. (2014) published a meta-analysis in PNAS covering 225 studies, finding that exam scores in active learning classrooms were 6% higher on average, and students in traditional lecture classes were 1.5 times more likely to fail.
 
 ## What active learning actually requires
 
 Active learning means the student produces something during the learning process — not only at the end of it.
 
-Eric Mazur, a physics professor at Harvard, developed Peer Instruction in the 1990s after discovering that MIT students could correctly answer questions requiring plug-and-chug calculations but failed conceptual questions about the same material. His method involves polling students on a conceptual question, having them discuss their answers with neighbors, and re-polling — typically the second answer distribution is better and the discussion reveals misconceptions that a straight lecture would have missed.
+Eric Mazur, a physics professor at Harvard, developed Peer Instruction in the 1990s after discovering that his own Harvard students could correctly answer questions requiring plug-and-chug calculations but failed conceptual questions about the same material. His method involves polling students on a conceptual question, having them discuss their answers with neighbors, and re-polling — typically the second answer distribution is better and the discussion reveals misconceptions that a straight lecture would have missed.
 
 In a computer science course, this might look like: stopping after explaining a sorting algorithm to ask students to trace it by hand on a small example, then compare with a neighbor. It might mean giving students ten minutes to implement one function before discussing the solution. It might mean asking a student to explain to the class why two approaches produce different results, not just which is faster.
 

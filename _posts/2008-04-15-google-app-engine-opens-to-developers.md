@@ -13,7 +13,7 @@ Google announced App Engine on April 7, 2008, and the first 10,000 places in the
 
 ## What the preview offers
 
-The first release supports only Python 2.5. Applications run in a sandbox and talk to Google's services through a small set of APIs: the Datastore, a schemaless database built on Bigtable; Memcache for caching; URLFetch for HTTP requests to other sites; and a Users service that signs people in with their Google accounts. The SDK includes a local development server, a simple framework called webapp, and the Django template system. Queries to the Datastore are written in GQL, which looks like SQL but is much more limited.
+The first release supports only Python 2.5. Applications run in a sandbox and talk to Google's services through a small set of APIs: the Datastore, a schemaless database built on Bigtable; URLFetch for HTTP requests to other sites; a Mail API for sending email; and a Users service that signs people in with their Google accounts. The SDK includes a local development server, a simple framework called webapp, and the Django template system. Queries to the Datastore are written in GQL, which looks like SQL but is much more limited.
 
 The preview is free. Each application gets 500 MB of storage, 10 GB of bandwidth a day and a daily CPU allowance, which Google estimates is enough for about 5 million page views a month. Google says these free quotas will stay, and that developers will later be able to pay for more. Prices have not been announced yet.
 
@@ -29,7 +29,7 @@ The automatic scaling comes with strict rules. An application cannot open raw so
 
 The Datastore is the biggest change for most developers. There are no joins, and transactions work only inside groups of related entities that the developer defines in advance. Data has to be modelled around the queries you plan to run, often by storing the same information in more than one place. Someone used to MySQL and a normal ORM has to unlearn some habits. Django's templates work, but its database layer does not, so a typical Django project needs real changes.
 
-There is also the question of lock-in. Code written for these APIs runs on App Engine and on the local SDK, and nowhere else. Moving an application away later would mean rewriting its data layer.
+There is also the question of lock-in. Code written for these APIs runs on App Engine and on the local SDK, and, apart from a proof of concept called AppDrop published this week, nowhere else. Moving an application away later would mean rewriting its data layer.
 
 ## My view
 
@@ -39,4 +39,4 @@ I find App Engine more interesting than EC2 for small projects, because it remov
 
 Microsoft Azure appeared in preview in October 2008. Google added Java support to App Engine in April 2009. Heroku was acquired by Salesforce in 2010. Google added Go support in 2011 and PHP support in 2013, and over time relaxed the sandbox restrictions, adding background processing and more flexible runtimes. App Engine helped establish the platform-as-a-service model that Azure, Heroku and Google's own Cloud Run and Cloud Functions later extended.
 
-**Sources:** [Introducing Google App Engine + our new blog (Google App Engine Blog)](https://googleappengine.blogspot.com/2008/04/introducing-google-app-engine-our-new.html)
+**Sources:** [Exclusive: Google App Engine ported to Amazon's EC2 (Waxy.org)](https://waxy.org/2008/04/exclusive_google_app_engine_ported_to_amazons_ec2/), [Introducing Google App Engine + our new blog (Google App Engine Blog)](https://googleappengine.blogspot.com/2008/04/introducing-google-app-engine-our-new.html)

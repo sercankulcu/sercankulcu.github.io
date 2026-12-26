@@ -134,7 +134,7 @@ $$
 
 combines the two.
 
-A medical test shows why priors matter. Suppose a disease affects 1% of people, the test detects 99% of true cases, and it gives a false positive for 5% of healthy people. Out of 10,000 people, 100 have the disease and 99 of them test positive. Of the 9,900 healthy people, 495 also test positive. So of the 594 positive results, only 99 are real, about 17%. A positive result from a "99% accurate" test leaves the patient more likely healthy than ill. The common mistake is to focus on P(positive | disease) and ignore P(disease); this is **base-rate neglect**, and at heart it confuses a conditional probability with its inverse.
+A medical test shows why priors matter. Suppose a disease affects 1% of people, the test detects 99% of true cases, and it gives a false positive for 5% of healthy people. Out of 10,000 people, 100 have the disease and 99 of them test positive. Of the 9,900 healthy people, 495 also test positive. So of the 594 positive results, only 99 are real, about 17%. A positive result from a "99% accurate" test leaves the patient more likely healthy than ill. The common mistake is to focus on $$P(\text{positive} \mid \text{disease})$$ and ignore $$P(\text{disease})$$; this is **base-rate neglect**, and at heart it confuses a conditional probability with its inverse.
 
 The same confusion in a courtroom is the **prosecutor's fallacy**: treating
 

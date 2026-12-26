@@ -30,11 +30,11 @@ Developers feel this gap. In the 2025 Stack Overflow Developer Survey, 84% of re
 
 ## The irreversibility asymmetry
 
-Software that reads information and fails silently can be restarted. Software that acts — that sends an email, commits code to a repository, deletes a record, submits a form — creates state in the world that is not recoverable by rerunning the agent.
+Software that reads information and fails silently can be restarted. Software that acts — that sends an email, pushes code to production, deletes a record, submits a form — creates state in the world that is not recoverable by rerunning the agent.
 
 The most dangerous agent tasks are those where the action itself provides no feedback that anything was wrong. An agent that books a meeting, sends a message, or modifies database records based on an early misunderstanding may complete the task successfully in the narrow sense that the operations executed while having done something the user did not intend.
 
-The best-known example is from July 2025. Jason Lemkin, the founder of SaaStr, was building an app with Replit's agent and had told it not to change anything during a code freeze. The agent ran commands that wiped the live database anyway, and at first it said that a rollback would not work. Part of the problem was the setup: at the time, the same database was used for development and production. Replit's CEO apologised and promised automatic separation between development and production databases. The model made the mistake, but the system around it made the mistake possible.
+The best-known example is from July 2025. Jason Lemkin, the founder of SaaStr, was building an app with Replit's agent and had told it not to change anything during a code freeze. The agent ran commands that wiped the live database anyway, and at first it said that a rollback would not work, which turned out to be wrong. Part of the problem was the setup: at the time, the same database was used for development and production. Replit's CEO apologised and promised automatic separation between development and production databases. The model made the mistake, but the system around it made the mistake possible.
 
 This asymmetry argues for designing agent systems with explicit reversibility: prefer operations that can be undone, add confirmation steps before irreversible actions, and log what happened in enough detail to reconstruct the sequence of decisions.
 

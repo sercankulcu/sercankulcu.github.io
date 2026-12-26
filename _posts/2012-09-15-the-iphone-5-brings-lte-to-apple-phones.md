@@ -21,7 +21,7 @@ Inside is the new A6 chip, which Apple says is about twice as fast as the A5 in 
 
 ## Why LTE took so long
 
-LTE was the headline feature. In good coverage its peak speed is far above 3G: Apple quotes up to 100 Mbps on LTE against 21 Mbps on HSPA+. In practice this means faster web pages and smoother video, and iOS 6 also allows FaceTime over cellular networks, not only over Wi-Fi.
+LTE was the headline feature. In good coverage its peak speed is far above 3G: Apple quotes up to 100 Mbps on LTE, against 42 Mbps on DC-HSDPA, the fastest kind of 3G the phone supports. In practice this means faster web pages and smoother video, and iOS 6 also allows FaceTime over cellular networks, not only over Wi-Fi.
 
 Apple was late here on purpose. The first Android LTE phones, such as the HTC Thunderbolt (March 2011) and the LTE Galaxy Nexus (December 2011), were known for poor battery life, partly because they carried a separate LTE chip next to the 3G radio. Apple waited for a more integrated design. Its claimed figures are 8 hours of talk time on 3G and 8 hours of web browsing on LTE, roughly in line with the 4S despite the bigger screen.
 
@@ -39,4 +39,4 @@ My view: the iPhone 5 is a careful phone. LTE arrives once it can be done withou
 
 Teardowns after launch confirmed the custom Swift cores in the A6, running at about 1.3 GHz, with 1 GB of RAM, a PowerVR SGX543MP3 GPU and a Qualcomm MDM9615 LTE modem. Apple Maps launched with serious data problems, including wrong business locations, missing transit directions and melted-looking buildings in Flyover. On September 28, 2012, Tim Cook published a public apology and suggested that users try other map apps, including Google Maps, in the meantime, a rare step for Apple.
 
-**Sources:** [Apple Introduces iPhone 5 (Apple Newsroom)](https://www.apple.com/newsroom/2012/09/12Apple-Introduces-iPhone-5/)
+**Sources:** [Apple Introduces iPhone 5 (Apple Newsroom)](https://www.apple.com/newsroom/2012/09/12Apple-Introduces-iPhone-5/), [iPhone 5: Taller, Faster, and More Pixels (TidBITS)](https://tidbits.com/2012/09/12/iphone-5-taller-faster-and-more-pixels/)

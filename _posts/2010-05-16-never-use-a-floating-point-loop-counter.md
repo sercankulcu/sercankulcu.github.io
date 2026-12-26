@@ -41,7 +41,7 @@ for (double x = 0.0; x < 1.0; x += 0.1) {
 /* count is 11, not 10 */
 ```
 
-Because the tenth value is slightly less than 1.0, the loop runs one extra time. Nothing crashes; the result is just wrong, which is worse.
+Because the value after ten additions is slightly less than 1.0, the loop runs one extra time. Nothing crashes; the result is just wrong, which is worse.
 
 With `float` there is a third trap. A `float` has only 24 bits of precision, so above 16,777,216 (2^24) adding 1.0 no longer changes the value. A loop like `for (float f = 0; f < 20000000.0f; f++)` reaches 16,777,216 and then stays there forever.
 

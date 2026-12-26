@@ -9,7 +9,7 @@ tags:
   - history
 ---
 
-Google launched Drive today, after years of rumours about a "GDrive". It is free with any Google account, with no invitation and no beta label. Every user gets 5 GB of storage, separate from Gmail and Picasa, and Drive takes over the place of the old Google Docs list. Paid storage starts at $2.49 a month for 25 GB, shared between Drive and Picasa, and the same announcement raises free Gmail storage to 10 GB.
+Google launched Drive today, after years of rumours about a "GDrive". It is free with a Google account and carries no beta label, though it is being switched on gradually, and some users see only a "not ready yet" message and a button to be notified. Every user gets 5 GB of storage, separate from Gmail and Picasa, and Drive takes over the place of the old Google Docs list. Paid storage starts at $2.49 a month for 25 GB, shared between Drive and Picasa, and the same announcement raises free Gmail storage to 10 GB.
 
 The product is announced by Sundar Pichai, who runs Chrome and Apps at Google, and that tells you how Google sees it: less as a hard disk in the cloud, more as a part of the Google account.
 
@@ -21,7 +21,7 @@ The more interesting parts are in the browser. Drive can open more than 30 file 
 
 ## Two Kinds of Files
 
-Drive treats two kinds of files differently. A PDF, a photo or a Word file is an ordinary file: the client uploads it, and it syncs the whole file again when it changes. Google Docs, Sheets and Slides are not files in that sense. They live on Google's servers as documents that several people can edit at the same time, with Google keeping the revision history. What appears in the folder on your computer is a small file that holds a link to the online document. Double-click it and a browser opens.
+Drive treats two kinds of files differently. A PDF, a photo or a Word file is an ordinary file: the client uploads it, and it syncs the whole file again when it changes. Google's own documents, spreadsheets and presentations are not files in that sense. They live on Google's servers as documents that several people can edit at the same time, with Google keeping the revision history. What appears in the folder on your computer is a small file that holds a link to the online document. Double-click it and a browser opens.
 
 There is a good reason for this design. Real-time collaboration needs one master copy on the server, not several copies on several disks that must be merged later. But the cost is real too. You cannot edit these documents without a browser and a network connection; Chrome offers only offline viewing. Backup tools and desktop programs see small link files, not the actual content. Anyone who expects "everything in my Drive folder is a normal file" will be surprised.
 
@@ -39,6 +39,6 @@ Storage alone is not a strong product any more. Three large companies now offer 
 
 ## Afterwards
 
-Microsoft later raised the free OneDrive storage to 15 GB, and then cut it to 5 GB in 2015. Apple's iCloud Drive arrived with iOS 8 in September 2014.
+Microsoft later raised the free OneDrive storage to 15 GB, and then announced in November 2015 that it would cut it to 5 GB, which took effect in 2016. Apple's iCloud Drive arrived with iOS 8 in September 2014.
 
-**Sources:** [Introducing Google Drive... yes, really (Official Google Blog)](https://drive.googleblog.com/2012/04/introducing-google-drive-yes-really.html), [Google Drive and SkyDrive Take Aim at Dropbox (TidBITS)](https://tidbits.com/2012/04/24/google-drive-and-skydrive-take-aim-at-dropbox/), [Microsoft downgrades free OneDrive storage to 5GB (Windows Central)](https://www.windowscentral.com/microsoft-downgrades-free-onedrive-storage-5gb-discontinues-unlimited-storage-options)
+**Sources:** [Introducing Google Drive... yes, really (Official Google Blog)](https://drive.googleblog.com/2012/04/introducing-google-drive-yes-really.html), [Google Drive and SkyDrive Take Aim at Dropbox (TidBITS)](https://tidbits.com/2012/04/24/google-drive-and-skydrive-take-aim-at-dropbox/), [New product: Google Drive (Google Workspace Updates)](https://workspaceupdates.googleblog.com/2012/04/new-product-google-drive.html), [Microsoft downgrades free OneDrive storage to 5GB (Windows Central)](https://www.windowscentral.com/microsoft-downgrades-free-onedrive-storage-5gb-discontinues-unlimited-storage-options)

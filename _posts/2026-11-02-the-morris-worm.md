@@ -45,7 +45,7 @@ The MIT paper notes that the worm spread much more quickly than its author expec
 
 Numbers from 1988 should be treated with care. The commonly repeated figure is about 6,000 infected machines, which comes from guessing that around 10 percent of the roughly 60,000 hosts were hit. Eichin and Rochlis themselves call the MIT figure, a 10 percent infection of about 2,000 local hosts, a guess. Clifford Stoll later suggested that only a couple of thousand machines were affected. The honest summary is that nobody counted, and the published estimates range from a couple of thousand to about 6,000.
 
-Cost estimates are similarly wide. The US appeals court that heard Morris's case noted cleanup costs of 200 to 53,000 dollars per installation, and Clifford Stoll estimated the total economic impact at 100,000 to 10 million dollars. These are rough figures, but they show that clearing the worm took days of human work at many sites.
+Cost estimates are similarly wide. The US appeals court that heard Morris's case noted cleanup costs of 200 to more than 53,000 dollars per installation, and Clifford Stoll estimated the total economic impact at 100,000 to 10 million dollars. These are rough figures, but they show that clearing the worm took days of human work at many sites.
 
 ## The aftermath: CERT and the law
 

@@ -29,7 +29,7 @@ This detail matters more than it seems. Anyone holding the backup can see which 
 
 The real danger is that the attacker has a copy of the encrypted data. There is no login page, no rate limit and no account lockout. They can try passwords as fast as their hardware allows, for as long as they like.
 
-LastPass makes each guess expensive with PBKDF2-SHA256, which repeats the hash many times before producing the key. The notice says the default is 100,100 iterations, and that since 2018 master passwords must be at least twelve characters. Under those settings, LastPass says, guessing a strong, unique master password would take millions of years with current technology. That is true for a long random password. It is not true for a short or reused one, and it says nothing about accounts created years ago with older settings, which the notice does not discuss.
+LastPass makes each guess expensive with PBKDF2-SHA256, which repeats the hash many times before producing the key. The notice says the default is 100,100 iterations, and that since 2018 master passwords must be at least twelve characters. Under those settings, LastPass says, guessing a strong, unique master password would take millions of years with current technology. That is true for a long random password. It is not true for a short or reused one, or for an account that does not use those defaults. The notice admits that such vaults would take far fewer attempts to crack, but not how many of them there are.
 
 ## What I would do now
 

@@ -9,7 +9,7 @@ tags:
   - computing-history
 ---
 
-The most interesting announcement at today's Google I/O keynote, at least for developers, was not a device. Google introduced Android Studio, a new development environment for Android, and released an early preview, version 0.1, for download the same day. It is free, and it is meant to replace the combination of Eclipse and the ADT (Android Development Tools) plugin that has been the official way to build Android apps since the first SDK in 2008.
+The most interesting announcement at today's Google I/O keynote, at least for developers, was not a device. Google introduced Android Studio, a new development environment for Android, and released an early preview, version 0.1, for download the same day. It is free, and it is meant to replace the combination of Eclipse and the ADT (Android Development Tools) plugin that has been the official way to build Android apps since the first SDK in 2007.
 
 ## Why leave Eclipse
 
@@ -35,4 +35,4 @@ My view: this is the right direction. An IDE that knows the platform, together w
 
 Android Studio 1.0 stable shipped on December 8, 2014. Google ended support for Eclipse ADT in December 2015. Android Studio 2.0 (April 2016) added Instant Run, which pushed code changes to a running device without a full rebuild, and by 2016 most Android developers had moved to Android Studio. Android Studio 3.0 (October 2017) added first-class Kotlin support after Google made Kotlin an official Android language. Gradle added a Kotlin DSL for build scripts, which became stable with Gradle 5.0 in 2018.
 
-**Sources:** [Android Studio: An IDE built for Android (Android Developers Blog)](https://android-developers.googleblog.com/2013/05/android-studio-ide-built-for-android.html)
+**Sources:** [Android Studio: An IDE built for Android (Android Developers Blog)](https://android-developers.googleblog.com/2013/05/android-studio-ide-built-for-android.html), [Open Handset Alliance Releases Android SDK (November 12, 2007)](https://www.openhandsetalliance.com/press_111207.html)

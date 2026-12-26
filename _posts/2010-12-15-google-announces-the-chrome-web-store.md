@@ -9,7 +9,7 @@ tags:
   - computing-history
 ---
 
-Google held a Chrome event in San Francisco on December 7, 2010, and announced three things at once: the Chrome Web Store, the first public look at Chrome OS, and the Cr-48, a plain black test notebook that runs nothing but the browser. A week later, the store is the part I keep coming back to, because it says the most about how Google thinks software should be delivered.
+Google held a Chrome event in San Francisco on December 7, 2010, and announced three things at once: the Chrome Web Store, an update on Chrome OS, and the Cr-48, a plain black test notebook that runs nothing but the browser. A week later, the store is the part I keep coming back to, because it says the most about how Google thinks software should be delivered.
 
 ## What is in the store
 
@@ -35,6 +35,6 @@ For mail, documents and the web, I think Google is right, and for a school lab o
 
 ## Afterwards
 
-The first commercial Chromebooks, the Samsung Series 5 and the Acer AC700, went on sale in June 2011. Packaged Chrome apps did not last: in 2016 Google announced that Chrome Apps would be phased out on Windows, Mac and Linux in favour of standard web apps, and in January 2022 the store stopped accepting new Manifest V2 extensions as it moved to Manifest V3.
+The first commercial Chromebooks went on sale in the summer of 2011, the Samsung Series 5 in June and the Acer AC700 in July. Packaged Chrome apps did not last: in 2016 Google announced that Chrome Apps would be phased out on Windows, Mac and Linux in favour of standard web apps, and in January 2022 the store stopped accepting new Manifest V2 extensions as it moved to Manifest V3.
 
-**Sources:** [Update on Chrome Web Store and Chrome OS (Google Chrome Blog, December 2010)](https://chrome.googleblog.com/2010/12/update-on-chrome-web-store-and-chrome.html), [Manifest V2 support timeline (Chrome for Developers)](https://developer.chrome.com/docs/extensions/develop/migrate/mv2-deprecation-timeline), [From Chrome Apps to the Web (Chromium Blog, 2016)](https://blog.chromium.org/2016/08/from-chrome-apps-to-web.html)
+**Sources:** [Update on Chrome Web Store and Chrome OS (Google Chrome Blog, December 2010)](https://chrome.googleblog.com/2010/12/update-on-chrome-web-store-and-chrome.html), [Manifest V2 support timeline (Chrome for Developers)](https://developer.chrome.com/docs/extensions/develop/migrate/mv2-deprecation-timeline), [From Chrome Apps to the Web (Chromium Blog, 2016)](https://blog.chromium.org/2016/08/from-chrome-apps-to-web.html), [Acer AC700 Chromebook now available (Liliputing, July 2011)](https://liliputing.com/2011/07/acer-ac700-chromebook-now-available.html)

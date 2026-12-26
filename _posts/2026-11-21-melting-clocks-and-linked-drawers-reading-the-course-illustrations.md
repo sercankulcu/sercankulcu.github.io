@@ -49,7 +49,7 @@ This is an old type of picture, the young hero at a crossroads who must choose a
 
 <img alt="A microchip on soft white supports, with switches, a red warning light, a melting clock and conveyor belts carrying cubes in and out" src="/images/teaching/teaching-microprocessors.webp" width="800" height="600" loading="lazy" decoding="async" style="display: block; max-width: 100%; height: auto; margin: 1.25rem auto;" />
 
-The microprocessor is shown as a monument. A large chip stands in the middle, its metal legs holding on to a soft white landscape. On its surface there are four green compartments, like the registers inside a processor, two switches and a red light. A blue conveyor belt carries small white cubes into the chip and a red one carries them out. Data in, data out: the fetch–execute cycle in a single image.
+The microprocessor is shown as a monument. A large chip stands in the middle, its metal legs holding on to a soft white landscape. On its surface there are four green compartments, like the registers inside a processor, two switches and a red light. A blue conveyor belt carries small white cubes into the chip and a red one carries them out. Data in, data out: input, processing and output in a single image.
 
 Hanging over the edge of the chip is the melting clock, closer to Dalí here than anywhere else in the series. In this course it is a technical symbol as much as a dreamy one. Everything inside a processor happens in step with a clock signal, so the clock really is the heart of the machine. The gears in the lower left corner finish the picture: this is the course where computing becomes physical.
 
@@ -69,7 +69,7 @@ Anyone who has learned C will recognise the logic. A program is a sequence of st
 
 <img alt="A soft white coffee machine whose single blueprint cup produces blue, red and green cups of coffee" src="/images/teaching/teaching-object-oriented-programming.webp" width="800" height="600" loading="lazy" decoding="async" style="display: block; max-width: 100%; height: auto; margin: 1.25rem auto;" />
 
-For object-oriented programming the illustrator chose a coffee machine, a small joke about Java, whose name and logo come from coffee. On the left, a sheet of paper with a technical drawing of a cup hangs from the machine: this is the class, the plan. On top of the machine sits one white cup, and from it three arrows lead to three coloured cups, blue, red and green. Below, three spouts fill three real cups of coffee.
+For object-oriented programming the illustrator chose a coffee machine, a small joke about Java, whose name and logo come from coffee. On the left, a sheet of paper with a technical drawing of a cup hangs from the machine: this is the class, the plan. On the upper front of the machine is one white cup, and from it three arrows lead to three coloured cups, blue, red and green. Below, three spouts fill three real cups of coffee.
 
 It is a precise diagram dressed up as a still life. One class, many objects: each object has the same shape but its own state, shown here as its own colour. The small door on the side, half open to show a gear, stands for encapsulation. The mechanism is hidden, and you use the machine only through its handles. Through the arch on the right, a coffee bean floats above a cloud like Magritte's castle: the raw material that everything is made from.
 
@@ -89,9 +89,9 @@ A kitchen is a good picture of a system with limited resources and many tasks. T
 
 <img alt="Three soft white drawers connected by blue arrows stand on a wavy chequered floor, under a melting hourglass" src="/images/teaching/teaching-dsa-c.webp" width="800" height="600" loading="lazy" decoding="async" style="display: block; max-width: 100%; height: auto; margin: 1.25rem auto;" />
 
-This picture is quieter and more abstract. Three white drawers stand on thin, melting legs, joined by curved blue arrows. The first holds a small stack of coloured tiles, the second is open and shows a single red block, and the third is closed. Below them, a green and white chequered floor waves like a carpet, and one square is outlined in purple.
+This picture is quieter and more abstract. Three white drawers stand on thin, melting legs, joined by curved blue arrows. The first is closed and has a small stack of coloured tiles on top, the second is open and shows a single red block, and the third is closed. Below them, a green and white chequered floor waves like a carpet, and one square is outlined in purple.
 
-For a C programmer this is almost a technical drawing. The drawers are nodes, the arrows are pointers, and the chain is a linked list. The chequered floor is memory, a grid of cells, and the purple square is the one address being pointed at. Above everything floats an hourglass that has begun to melt: running time, the question that follows every data structure. The white ribbon across the sky and the floating ruin on the right give the scene the stillness of a de Chirico square.
+For a C programmer this is almost a technical drawing. The drawers are nodes, the arrows are pointers, and the chain is a linked list. The chequered floor is memory, a grid of cells, and the purple square is the one address being pointed at. Above everything floats an hourglass that has begun to melt: running time, the question that follows every data structure. The blue ribbon across the sky and the floating ruin on the right give the scene the stillness of a de Chirico square.
 
 [Course page](/teaching/data-structures-and-algorithms-with-c/)
 
@@ -99,7 +99,7 @@ For a C programmer this is almost a technical drawing. The drawers are nodes, th
 
 <img alt="A purple path climbs a branching tree of coloured gems, where one branch is cut with scissors, and ends in a backpack with a balance scale" src="/images/teaching/teaching-advanced-algorithms.webp" width="800" height="600" loading="lazy" decoding="async" style="display: block; max-width: 100%; height: auto; margin: 1.25rem auto;" />
 
-Two well-known ideas share this picture. On the left grows a tree whose branches end in small platforms holding coloured gems: a blue octahedron, a red many-sided stone, a green cube and a sphere. A purple path climbs through the tree, choosing one branch at a time. Low on the left, a pair of red scissors is cutting a dry branch with a grey stone on it. On the right stands a large soft backpack, already full of gems, with a balance scale hanging from its clasp.
+Two well-known ideas share this picture. On the left grows a tree whose branches end in small platforms holding coloured gems: blue and red many-sided stones, a green cube and a sphere. A purple path climbs through the tree, choosing one branch at a time. Low on the left, a pair of red scissors is cutting a dry branch with a grey stone on it. On the right stands a large soft backpack, already full of gems, with a balance scale hanging from its clasp.
 
 This is the knapsack problem, one of the classic examples of the course: choose the items with the greatest total value without going over the weight limit. The tree is the space of all possible choices, and the scissors stand for pruning, cutting off branches that cannot lead to a better answer, as in backtracking and branch and bound. The scale on the backpack is the weight limit. The whole difficulty of hard problems is in one image: far too many possibilities, and the skill of not exploring all of them.
 
@@ -111,7 +111,7 @@ This is the knapsack problem, one of the classic examples of the course: choose 
 
 This picture borrows from classical sculpture. A marble bust in the style of Greek and Roman portraits rests its chin on its hand, in the pose that Auguste Rodin made famous with *The Thinker*. The top of its head is lifted like a lid, and inside, purple gears are turning. Thinking is shown as a mechanism, which is a fair description of an algorithm.
 
-In front of the bust, a white ribbon twists into a loop that recalls M. C. Escher's Möbius strips. Coloured blocks travel along it from left to right. At the start they are mixed up; they pass through a giant comb; and at the end they stand in a neat row from shortest to tallest. This is sorting, the first big topic of any algorithms course. Above the comb, the blocks split into smaller and smaller groups on a branching shelf, a picture of divide and conquer. At the edge of the ribbon lies a melting stopwatch: the cost of the whole process, measured in time.
+In front of the bust, a white ribbon twists into a loop that recalls M. C. Escher's Möbius strips. Coloured blocks travel along it from left to right. At the start they are mixed up; they pass through a giant comb; and at the end they stand in a neat row from shortest to tallest. This is sorting, the first big topic of any algorithms course. Above the comb, the blocks split into smaller and smaller pieces on a branching shelf, a picture of divide and conquer. At the edge of the ribbon lies a melting stopwatch: the cost of the whole process, measured in time.
 
 [Course page](/teaching/algorithms/)
 
@@ -129,14 +129,14 @@ The everyday objects are chosen on purpose. Teachers of data structures have alw
 
 <img alt="A man with a curled moustache and a woman with a rose in her hair share a cake at a chequered table under a balance scale" src="/images/teaching/teaching-algorithmic-game-theory.webp" width="800" height="600" loading="lazy" decoding="async" style="display: block; max-width: 100%; height: auto; margin: 1.25rem auto;" />
 
-The last picture is the only real double portrait in the series. Two people sit at a chequered table with melting legs. On the left, a man in a white suit and a blue scarf, with a large curled moustache, rests his chin on his hand and watches the other player. On the right, a woman in a long purple dress, with a red rose in her dark hair, smiles back with the same calculating look. Between them lies a round cake cut into four coloured slices, and both of them have a hand on it.
+The last picture is the only real double portrait in the series. Two people sit at a chequered table with melting legs. On the left, a man in a white suit and a blue scarf, with a large curled moustache, rests his chin on his hand and watches the other player. On the right, a woman in a long white dress with a purple shawl, with a red rose in her dark hair, smiles back with the same calculating look. Between them lies a round cake cut into four coloured slices, and both of them have a hand on it.
 
-It is a game in every sense. The chequered table suggests chess; two white pawns stand on it, and next to each pawn grows a small branching tree, the game tree each player uses to think ahead. Above the cake hangs a balance scale with different amounts of colour in its two pans. This is the central question of the course: how should rational players divide something they both want, and which outcome is fair or stable? The slightly theatrical couple, in the spirit of the surrealists' love of masks and pairs, is a reminder that game theory is about people, even when it is written in mathematics.
+It is a game in every sense. The chequered table suggests chess; two white pawns stand on it, and next to each pawn grows a small branching tree, the game tree each player uses to think ahead. Above the cake hangs a balance scale with different colours in its two pans. This is the central question of the course: how should rational players divide something they both want, and which outcome is fair or stable? The slightly theatrical couple, in the spirit of the surrealists' love of masks and pairs, is a reminder that game theory is about people, even when it is written in mathematics.
 
 [Course page](/teaching/algorithmic-game-theory/)
 
 ## Why pictures at all?
 
-A course page could easily do without an illustration. But books have long used pictures as a way in. Medieval manuscripts opened each chapter with a decorated first letter, and many Renaissance books placed an allegorical picture before the title page, so that readers had a sense of the book before reading a word.
+A course page could easily do without an illustration. But books have long used pictures as a way in. Medieval manuscripts opened each chapter with a decorated first letter, and many seventeenth-century books placed an allegorical picture before the title page, so that readers had a sense of the book before reading a word.
 
 These eleven pictures do the same job. Each one puts a course into a single scene that you can take in at a glance and then work out slowly. They also reward a second look: the scissors in the tree, the half-open door of the coffee machine, the purple square on the chequered floor. If a student smiles at the melting clock and later remembers it when the lecturer says "running time", the picture has done its job.

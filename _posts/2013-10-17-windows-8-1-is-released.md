@@ -9,9 +9,9 @@ tags:
   - computing-history
 ---
 
-Windows 8.1 is out today, October 17, 2013. Since about 4 a.m. Pacific time, Windows 8 users have been seeing it as a free update in the Windows Store, and from tomorrow it is in shops and on new PCs. This is the first time a major Windows release has been delivered mainly through an app store, and the first time a Windows upgrade has come less than a year after the version it replaces. Windows 8 went on sale on October 26, 2012.
+Windows 8.1 is out today, October 17, 2013. Since about 4 a.m. Pacific time, Windows 8 users have been seeing it as a free update in the Windows Store, and from tomorrow it is in shops and on new PCs. This is the first time a major Windows release has been delivered mainly through an app store, and it comes less than a year after the version it replaces. Windows 8 went on sale on October 26, 2012.
 
-I wrote about the feature list in August, when the code was finalized, and it has not changed since then. Today is more about how the update reaches people, who it is really for, and what it does not fix.
+The feature list was already known in August, when the code was finalized, and it has not changed since then. Today is more about how the update reaches people, who it is really for, and what it does not fix.
 
 ## Getting it
 

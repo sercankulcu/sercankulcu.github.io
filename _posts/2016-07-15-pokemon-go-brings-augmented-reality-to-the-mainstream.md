@@ -14,7 +14,7 @@ Pokémon Go launched on July 6, 2016 in the United States, Australia and New Zea
 
 ## What the game actually is
 
-The game uses the phone's GPS and real map data to place the 151 original Pokémon at real locations. To catch them, you have to walk. PokéStops, where players collect items, and Gyms, where they battle, sit at real landmarks: statues, churches, murals, parks. These locations come from Niantic's earlier game Ingress (2012), whose players submitted "portals" all over the world. That database is Niantic's real asset; it is why the game felt populated from day one.
+The game uses the phone's GPS and real map data to place Pokémon from the original games at real locations. To catch them, you have to walk. PokéStops, where players collect items, and Gyms, where they battle, sit at real landmarks: statues, churches, murals, parks. These locations come from Niantic's earlier game Ingress (2012), whose players submitted "portals" all over the world. That database is Niantic's real asset; it is why the game felt populated from day one.
 
 The "augmented reality" in the headlines is the camera mode, which shows a Pokémon standing on the pavement in front of you, using the gyroscope and accelerometer to keep it in place as you move the phone. It makes great screenshots. In practice many players switch it off when catching, because it drains the battery and makes aiming harder. The real core of the game is simpler and, I think, more interesting: a map that makes people go outside and walk.
 

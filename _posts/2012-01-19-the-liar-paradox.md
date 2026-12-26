@@ -18,7 +18,7 @@ Neither truth value works. Assigning true produces false. Assigning false produc
 
 ## The history of the problem
 
-The oldest known version appears in the writings attributed to Epimenides of Crete, around 600 BCE: a Cretan who declares that all Cretans are liars. If the statement is true, Epimenides is a liar, which means the statement is false. The Apostle Paul references this puzzle in the letter to Titus. Versions of the paradox were discussed by the Megarian and Stoic schools of philosophy in ancient Greece.
+The story usually begins with a line attributed to Epimenides of Crete, around 600 BCE: a Cretan who declares that all Cretans are liars. If a liar is someone who never tells the truth, the statement cannot be true, because then Epimenides would be lying. The letter to Titus in the New Testament quotes the line, but as a complaint about Cretans, not as a puzzle. The real paradox, a man who says that he is lying, is usually credited to Eubulides of Miletus in the fourth century BCE, and it was discussed by the Megarian and Stoic schools of philosophy in ancient Greece.
 
 The modern, precise form — "this sentence is false" or "this proposition is not true" — became a serious subject for mathematical logic in the late nineteenth and early twentieth centuries, when logicians were trying to build formal systems that could capture all of mathematics.
 

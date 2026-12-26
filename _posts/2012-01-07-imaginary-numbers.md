@@ -1,6 +1,6 @@
 ---
 title: 'Imaginary Numbers'
-excerpt: "How imaginary numbers went from Cardano's 'fictitious' roots to Euler's formula, and why engineers and physicists now rely on them every day."
+excerpt: "How imaginary numbers went from Cardano's 'useless' roots to Euler's formula, and why engineers and physicists now rely on them every day."
 date: 2012-01-07
 permalink: /posts/2012/01/imaginary-numbers/
 tags:
@@ -16,15 +16,15 @@ The need for them appears when we try to solve equations with no answer among th
 
 x² + 1 = 0
 
-No real number squared gives −1. The real numbers have no solution. The first serious mathematician to work with square roots of negative numbers in calculation was Girolamo Cardano. In his 1545 book *Ars Magna*, he encountered expressions like √−15 while solving cubic equations. He called such expressions "fictitious" and found them confusing, but noted they appeared to work in calculations if you followed the rules. He did not explain why.
+No real number squared gives −1. The real numbers have no solution. The first serious mathematician to work with square roots of negative numbers in calculation was Girolamo Cardano. In his 1545 book *Ars Magna*, he asked for two numbers whose sum is 10 and whose product is 40, and arrived at 5 + √−15 and 5 − √−15. He showed that they work if you follow the rules of calculation, but called the result as subtle as it is useless. He did not explain why it works.
 
-The term "imaginary" came from René Descartes in 1637, used dismissively. Gottfried Wilhelm Leibniz in the late 1600s called them "an elegant and wonderful recourse of the divine spirit" while also describing them as "a sort of amphibian between being and not-being."
+The term "imaginary" came from René Descartes in 1637, used dismissively. Gottfried Wilhelm Leibniz in 1702 called them "a fine and wonderful recourse of the divine spirit, almost an amphibian between being and not being."
 
-Leonhard Euler in the 18th century gave the imaginary unit its modern symbol *i* and established the relation *i*² = −1. Together with his work connecting complex numbers to trigonometry, this produced the formula:
+Leonhard Euler in the 18th century gave the imaginary unit, the number with *i*² = −1, its modern symbol *i*. Together with his work connecting complex numbers to trigonometry, this produced the formula:
 
 e^(ix) = cos(x) + i sin(x)
 
-Setting x = π gives the special case e^(iπ) + 1 = 0, now called Euler's identity, which connects five fundamental mathematical constants in a single equation. Carl Friedrich Gauss gave complex numbers their geometric interpretation in the early 19th century: the complex plane, where real numbers appear on a horizontal axis and imaginary numbers on a vertical one. Multiplication by *i* is geometrically a 90-degree rotation in this plane, which turns out to explain a great deal about why complex numbers are useful.
+Setting x = π gives the special case e^(iπ) + 1 = 0, now called Euler's identity, which connects five fundamental mathematical constants in a single equation. Caspar Wessel, Jean-Robert Argand and later Carl Friedrich Gauss gave complex numbers their geometric interpretation around the early 19th century: the complex plane, where real numbers appear on a horizontal axis and imaginary numbers on a vertical one. Multiplication by *i* is geometrically a 90-degree rotation in this plane, which turns out to explain a great deal about why complex numbers are useful.
 
 ## How the arithmetic actually works
 

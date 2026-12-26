@@ -17,7 +17,7 @@ So all we have today are numbers. But some of them are striking.
 
 The number everyone is talking about comes from ARC-AGI, a benchmark created by François Chollet in 2019. Each task shows a few small coloured grids with a hidden rule, and the solver has to apply the rule to a new grid. Humans find most tasks easy. Language models have found them very hard, because each task needs a new rule rather than something remembered from training data. The ARC Prize team notes that it took four years to go from 0% with GPT-3 in 2020 to 5% with GPT-4o in 2024.
 
-On the semi-private test set, o3 scored **75.7%** in a high-efficiency setting, at about $26 of compute per task. In a low-efficiency setting, using about 172 times more compute, it scored **87.5%**, at roughly $4,560 per task. For comparison, the ARC Prize team estimates that a smart person could score over 95% without training, and that you could pay a human about $5 per task.
+On the semi-private test set, o3 scored **75.7%** in a high-efficiency setting, at about $20 of compute per task. In a low-efficiency setting, using about 172 times more compute, it scored **87.5%**. The exact cost of that run has not been published, but Chollet puts it in the order of thousands of dollars per task. For comparison, the ARC Prize team estimates that a smart person could score over 95% without training, and that you could pay a human about $5 per task.
 
 Chollet, who has long argued that scaling up language models alone would not solve ARC, called the result "a genuine breakthrough", not just an incremental improvement. He also wrote that he does not think o3 is AGI, that passing ARC-AGI does not equal achieving AGI, and that o3 still fails some very easy tasks. Early tests on the coming ARC-AGI-2 suggest o3 might score under 30% there.
 
@@ -33,7 +33,7 @@ OpenAI showed a series of other results:
 
 ## The cost question
 
-The ARC numbers show the main trade-off of the o-series more clearly than anything before. With o1, the idea was that a model can get better by thinking longer. With o3, we see the price of that: the best score costs thousands of dollars per task, and even the cheaper setting costs about five times what a human would charge.
+The ARC numbers show the main trade-off of the o-series more clearly than anything before. With o1, the idea was that a model can get better by thinking longer. With o3, we see the price of that: the best score costs thousands of dollars per task, and even the cheaper setting costs about four times what a human would charge.
 
 Training cost is paid once. Inference cost is paid on every request. If the best answers require this much compute, then deciding how much thinking a question deserves becomes a central engineering and business problem, not a detail.
 
@@ -47,6 +47,6 @@ I think this is an important result, and I also think the cost numbers are the r
 
 ## Afterwards
 
-OpenAI released o3-mini for public access in January 2025 and o3 in April 2025.
+OpenAI released o3-mini for public access in January 2025 and o3 in April 2025. The ARC Prize team later raised its cost estimates for the December runs, to about $26 and $4,560 per task, and noted that the released o3 was not the version it had tested.
 
-**Sources:** [OpenAI o3 Breakthrough High Score on ARC-AGI-Pub (ARC Prize)](https://arcprize.org/blog/oai-o3-pub-breakthrough)
+**Sources:** [OpenAI o3 Breakthrough High Score on ARC-AGI-Pub (ARC Prize)](https://arcprize.org/blog/oai-o3-pub-breakthrough), [OpenAI announces new o3 models (TechCrunch)](https://techcrunch.com/2024/12/20/openai-announces-new-o3-model/)

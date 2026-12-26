@@ -1,6 +1,6 @@
 ---
 title: Docker Containers Move Deeper Into Production
-excerpt: "Docker by December 2014: image layers, namespaces and cgroups, the production gaps in networking and secrets, and how they led to Swarm, Mesos and Kubernetes."
+excerpt: "Docker by December 2014: image layers, namespaces and cgroups, the production gaps in networking and secrets, and the tools that answer them."
 date: 2014-12-15
 permalink: /posts/2014/12/docker-containers-move-deeper-into-production/
 tags:
@@ -19,7 +19,7 @@ Docker itself keeps moving. At DockerCon Europe in Amsterdam on December 4, the 
 
 ### What a container really is
 
-Nothing in Docker is new at the kernel level. A container is an ordinary Linux process with two kinds of fences around it. Namespaces (PID, network, IPC, mount and UTS) give the process its own view of the system, so it sees only its own processes, network interfaces and file tree. Control groups (cgroups) limit how much CPU, memory and I/O it can use. OpenVZ and LXC used the same mechanisms years ago.
+Nothing in Docker is new at the kernel level. A container is an ordinary Linux process with two kinds of fences around it. Namespaces (PID, network, IPC, mount and UTS) give the process its own view of the system, so it sees only its own processes, network interfaces and file tree. Control groups (cgroups) limit how much CPU, memory and I/O it can use. LXC used the same mechanisms years ago, and OpenVZ did something similar with its own patched kernel.
 
 What Docker added was a simple tool chain and a good image format. An image is a stack of read-only layers, and each instruction in a Dockerfile creates a new layer. Images built on the same base, such as ubuntu:14.04, share those layers on disk and in the registry. Ten services built on one base image do not need ten copies of Ubuntu. When a container runs, a thin writable layer sits on top. This is why containers start in a second and why pulling an updated image is usually fast.
 
@@ -43,6 +43,6 @@ The [Operating Systems course](/teaching/operating-systems/?lang=en) covers the 
 
 ## Afterwards
 
-Google Container Engine was later renamed GKE. Kubernetes emerged as the dominant orchestration solution by 2017.
+Google Container Engine was renamed Google Kubernetes Engine in November 2017. Kubernetes emerged as the dominant orchestration solution by 2017.
 
-**Sources:** [Docker 1.0 Released at DockerCon (InfoQ)](https://www.infoq.com/news/2014/06/docker_1.0), [Unleashing Containers and Kubernetes with Google Container Engine (Google Cloud Platform Blog)](https://cloudplatform.googleblog.com/2014/11/unleashing-containers-and-kubernetes-with-google-compute-engine.html), [Docker 1.4.0 and 1.3.3 released (InfoQ)](https://www.infoq.com/news/2014/12/docker-1.4.0-1.3.3/)
+**Sources:** [Docker 1.0 Released at DockerCon (InfoQ)](https://www.infoq.com/news/2014/06/docker_1.0), [Unleashing Containers and Kubernetes with Google Container Engine (Google Cloud Platform Blog)](https://cloudplatform.googleblog.com/2014/11/unleashing-containers-and-kubernetes-with-google-compute-engine.html), [Docker 1.4.0 and 1.3.3 released (InfoQ)](https://www.infoq.com/news/2014/12/docker-1.4.0-1.3.3/), [Introducing Certified Kubernetes and Google Kubernetes Engine (Google Cloud Blog)](https://cloud.google.com/blog/products/gcp/introducing-certified-kubernetes-and-google-kubernetes-engine)

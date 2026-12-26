@@ -15,11 +15,11 @@ Now, in December 2006, the floppy is becoming an artifact.
 
 ## The transition
 
-IBM introduced the 8-inch floppy disk in 1971 as a way to distribute microcode for mainframes. The 5.25-inch format followed in 1976, smaller and more practical for personal computers. Sony developed the 3.5-inch format in the early 1980s, and by the late 1980s and through the 1990s, the 3.5-inch HD disk was the universal medium for software distribution and personal file transfer.
+IBM introduced the 8-inch floppy disk in 1971 as a way to distribute microcode for mainframes. The 5.25-inch format followed in 1976, smaller and more practical for personal computers. Sony developed the 3.5-inch format in the early 1980s, and from the late 1980s through much of the 1990s, the 3.5-inch HD disk was the universal medium for software distribution and personal file transfer.
 
-Apple removed the floppy drive from the original iMac in 1998 — a decision that was criticized as arrogant at the time, but that reflected an early read on where storage was going. The iMac shipped with a CD drive and a USB port. External USB floppy drives were available for $50 if you needed one.
+Apple removed the floppy drive from the original iMac in 1998 — a decision that was criticized as arrogant at the time, but that reflected an early read on where storage was going. The iMac shipped with a CD drive and USB ports. External USB floppy drives were sold separately if you needed one.
 
-The alternatives took several years to arrive in force. Zip drives (Iomega, 100MB and later 250MB) were a partial solution in the late 1990s, expensive but capable. CD-RW drives allowed rewritable optical storage but required software and a few minutes to burn. The decisive replacement arrived more quietly: USB flash drives, first commercially available in 2000 (Trek Technology, 8MB, about $50), have dropped in price and grown in capacity every year since. In December 2006, a 512MB drive costs around $15–20. It holds the equivalent of 355 floppy disks and fits in a pocket without the mechanical fragility.
+The alternatives took several years to arrive in force. Zip drives (Iomega, 100MB and later 250MB) were a partial solution in the late 1990s, expensive but capable. CD-RW drives allowed rewritable optical storage but required software and a few minutes to burn. The decisive replacement arrived more quietly: USB flash drives, first commercially available in 2000 (Trek Technology, 8MB), have dropped in price and grown in capacity every year since. In December 2006, a 512MB drive costs around $15–20. It holds the equivalent of 355 floppy disks and fits in a pocket without the mechanical fragility.
 
 ## What is lost
 

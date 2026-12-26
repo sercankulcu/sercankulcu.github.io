@@ -13,7 +13,7 @@ Meta released LLaMA (Large Language Model Meta AI) today, February 24, 2023. It 
 
 ## What is in the release
 
-The models are decoder-only transformers, the same basic design as GPT-3, with a few changes that have become common in recent work: normalization before each layer (RMSNorm), the SwiGLU activation function, and rotary position embeddings instead of learned ones. The context window is 2,048 tokens.
+The models are decoder-only transformers, the same basic design as GPT-3, with a few changes that have become common in recent work: a simpler normalization (RMSNorm), the SwiGLU activation function, and rotary position embeddings instead of learned ones. The context window is 2,048 tokens.
 
 The training data is the part I find most interesting. Meta used only publicly available sources: Common Crawl (about two thirds of the data), C4, GitHub, Wikipedia in 20 languages, books, arXiv papers and Stack Exchange. The 7B and 13B models saw 1 trillion tokens, and the 33B and 65B models saw 1.4 trillion. GPT-3 was trained on about 300 billion. According to the paper, training the 65B model took about 21 days on 2,048 NVIDIA A100 GPUs with 80 GB of memory each.
 
@@ -21,7 +21,7 @@ The training data is the part I find most interesting. Meta used only publicly a
 
 The headline result is that LLaMA-13B beats GPT-3 (175B) on most of the standard benchmarks in the paper, and LLaMA-65B is competitive with DeepMind's Chinchilla-70B and Google's PaLM-540B.
 
-This connects to the Chinchilla paper from March 2022, which showed that many large models were undertrained: for a fixed training budget, a smaller model trained on more data does better. Meta pushes the argument one step further. It cares less about the cheapest way to train and more about the cheapest way to run the model afterwards. Training happens once, but inference happens every time someone uses the model, so a 13B model that matches a 175B one is much more useful in practice. The paper notes that the loss of the 7B model was still going down after a trillion tokens.
+This connects to the Chinchilla paper from March 2022, which showed that many large models were undertrained: for a fixed training budget, a smaller model trained on more data does better. Meta pushes the argument one step further. It cares less about the cheapest way to train and more about the cheapest way to run the model afterwards. Training happens once, but inference happens every time someone uses the model, so a 13B model that matches a 175B one is much more useful in practice. The paper notes that the 7B model was still improving after a trillion tokens.
 
 ## Who can use it
 

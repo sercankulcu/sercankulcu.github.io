@@ -9,7 +9,7 @@ tags:
   - engineering
 ---
 
-Singapore Airlines has now been flying the Airbus A380 between Singapore and Sydney for seven months; the first commercial flight was on October 25, 2007. Most of the coverage has been about the size of the aircraft and the suites in the cabin. What caught my attention was the flight deck, and in particular two screens in the middle of it.
+Singapore Airlines has now been flying the Airbus A380 between Singapore and Sydney for almost seven months; the first commercial flight was on October 25, 2007. Most of the coverage has been about the size of the aircraft and the suites in the cabin. What caught my attention was the flight deck, and in particular two screens in the middle of it.
 
 The A380 cockpit has eight nearly identical LCDs, each about 15 by 20 centimetres. Two show primary flight data, two show navigation, one shows the engines and one the aircraft systems. The last two are multi-function displays, or MFDs, and they work differently from anything in earlier Airbus cockpits. Each pilot has a keyboard and cursor control unit, made by Thales, with a QWERTY keypad and a trackball. The pilot moves a cursor across the MFD and types into it, much like using a desktop computer. These screens are the main way to talk to the flight management system, a job that older aircraft give to small text terminals with a keypad.
 

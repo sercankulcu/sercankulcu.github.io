@@ -31,7 +31,7 @@ The obvious question is when this reaches gamers. NVIDIA has scheduled an event 
 
 ## My view
 
-Turing is a brave design. Large parts of the chip do nothing in today's games, which only use rasterization, and they will stay idle until developers add ray-traced effects. That is a chicken-and-egg problem: developers will not invest until enough players own the hardware, and players will not pay for the hardware until there are games. Somebody has to go first, and with no competition at the top end, NVIDIA can afford to. I expect the first generation to be expensive and the first games to use ray tracing for one or two effects. The interesting part is that a shipping GPU now treats a neural network as part of the rendering pipeline.
+Turing is a brave design. Large parts of the chip do nothing in today's games, which only use rasterization, and they will stay idle until developers add ray-traced effects. That is a chicken-and-egg problem: developers will not invest until enough players own the hardware, and players will not pay for the hardware until there are games. Somebody has to go first, and with no competition at the top end, NVIDIA can afford to. I expect the first generation to be expensive and the first games to use ray tracing for one or two effects. The interesting part is that a GPU about to go on sale treats a neural network as part of the rendering pipeline.
 
 ## Afterwards
 

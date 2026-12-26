@@ -10,7 +10,7 @@ tags:
 
 The COVID-19 pandemic has forced many software teams to work remotely for much longer than anyone planned in March. Software development was already more remote-friendly than most professions. Code lives in shared repositories, reviews happen in pull requests, and tickets are tracked online. But working from home one day a week is very different from building a whole working culture around distance.
 
-Some large companies have already decided that this is not temporary. In May, Twitter told employees who can do their jobs from home that they may continue to do so indefinitely, and Shopify's CEO declared that the era of office-centred work was over. In October, Microsoft announced that for most roles, working from home for less than half of the week is now considered standard, and that employees can ask their managers for more. These are not small startups experimenting. They are companies with tens of thousands of engineers.
+Some large companies have already decided that this is not temporary. In May, Twitter told employees who can do their jobs from home that they may continue to do so indefinitely, and Shopify's CEO declared that the era of office-centred work was over. In October, Microsoft announced that for most roles, working from home for less than half of the week is now considered standard, and that employees can ask their managers for more. These are not small startups experimenting. They are established companies with thousands of employees, and in Microsoft's case well over a hundred thousand.
 
 ## Communication moves into writing
 

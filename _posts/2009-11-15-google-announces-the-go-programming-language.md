@@ -23,7 +23,7 @@ Much of Go's design is subtraction. There are no classes and no inheritance. Ins
 
 ## Concurrency built in
 
-The part that feels most new is concurrency. Starting a goroutine is as cheap as writing `go f()`. Goroutines begin with small stacks of a few kilobytes that grow as needed, so a program can run many thousands of them. The runtime spreads them across operating-system threads. Goroutines communicate through channels, an idea taken from Tony Hoare's Communicating Sequential Processes (1978). The slogan in the documentation is that you should share memory by communicating, not communicate by sharing memory.
+The part that feels most new is concurrency. Starting a goroutine is as cheap as writing `go f()`. Goroutines begin with small stacks of a few kilobytes that grow as needed, so a program can run many thousands of them. The runtime maps them onto a much smaller number of operating-system threads. Goroutines communicate through channels, an idea taken from Tony Hoare's Communicating Sequential Processes (1978). The slogan in the documentation is that you should share memory by communicating, not communicate by sharing memory.
 
 ## How finished it is
 

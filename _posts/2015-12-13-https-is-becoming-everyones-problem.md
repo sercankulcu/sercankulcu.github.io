@@ -26,7 +26,7 @@ HTTP/2, standardized in May 2015, provides significant performance improvements 
 
 One practical barrier to HTTPS adoption was always certificates. Domain validation certificates cost $10–100 per year from commercial CAs, expire annually, and require configuration steps that are easy to get wrong.
 
-Let's Encrypt began its public beta on December 3, 2015 — ten days before this post. Backed by the EFF, Mozilla, Cisco, Akamai, and others, it provides free domain validation certificates through an automated protocol (ACME) that can handle issuance and renewal without manual steps. The official Let's Encrypt client can run on a server, verify domain ownership, install the certificate, and schedule automatic renewal — a process that previously required reading documentation and managing calendar reminders.
+Let's Encrypt began its public beta on December 3, 2015 — ten days before this post. Backed by the EFF, Mozilla, Cisco, Akamai, and others, it provides free domain validation certificates through an automated protocol (ACME) that can handle issuance and renewal without manual steps. The official Let's Encrypt client can run on a server, verify domain ownership, and on some servers install the certificate, and renewal can be put in a scheduled script — a process that previously required reading documentation and managing calendar reminders.
 
 Automation is the real change. Security practices that require manual steps, even simple ones, tend to be deferred until something breaks. A process that runs automatically once configured eliminates the category of failures that come from forgetting.
 

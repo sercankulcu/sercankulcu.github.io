@@ -24,7 +24,7 @@ An attacker who steals your password but does not have your phone cannot generat
 
 ## SMS codes and their weakness
 
-SMS authentication, receiving a code by text message, gives real protection against bulk credential stuffing, because an attacker with a list of a million passwords cannot also intercept a million phones. Against a targeted attack it is weaker. In July, the US standards body NIST published a draft of its new digital identity guidelines (SP 800-63B) that proposed deprecating SMS as an out-of-band authenticator for this reason.
+SMS authentication, receiving a code by text message, gives real protection against bulk credential stuffing, because an attacker with a list of a million passwords cannot also intercept a million phones. Against a targeted attack it is weaker. In July, the US standards body NIST published a draft of its new digital identity guidelines (SP 800-63B) that proposed deprecating SMS as an out-of-band authenticator, partly because messages can be intercepted or redirected.
 
 SIM swapping is the primary mechanism: an attacker contacts a mobile carrier, impersonates the account holder using personal information gathered from social engineering or public sources, and asks for the phone number to be transferred to a new SIM the attacker controls. The attacker then receives the victim's text messages. This is not theoretical: in June 2016, the Twitter account of activist DeRay Mckesson was taken over after someone persuaded his carrier to move his number to a new SIM, even though he had two-factor authentication turned on.
 
@@ -32,9 +32,9 @@ For most accounts and most users, SMS 2FA is substantially better than no 2FA. F
 
 ## Hardware tokens
 
-YubiKey and similar hardware tokens implement FIDO U2F (Universal 2nd Factor), an open standard from the FIDO Alliance. The token plugs into a USB port (some models also work over NFC) and signs a challenge from the server using a private key stored on the device. The private key never leaves the hardware. Phishing is defeated because the token verifies the domain of the request — a phishing site with a different domain cannot obtain a valid signature even if the user types their password there.
+YubiKey and similar hardware tokens implement FIDO U2F (Universal 2nd Factor), an open standard from the FIDO Alliance. The token plugs into a USB port (some models also work over NFC) and signs a challenge from the server using a private key stored on the device. The private key never leaves the hardware. Phishing is defeated because the browser passes the real domain of the page to the token and the signature is bound to it — a phishing site with a different domain cannot obtain a valid signature even if the user types their password there.
 
-Google has supported U2F security keys since 2014 and GitHub since 2015, but for now Chrome is the only major browser with built-in support, and a key costs money. That is why they are still mainly used by technical users and companies.
+Google has supported U2F security keys since 2014 and GitHub since 2015, but for now Chrome and, since September, Opera are the only well-known browsers with built-in support, and a key costs money. That is why they are still mainly used by technical users and companies.
 
 ## Recovery matters as much as setup
 
@@ -46,6 +46,6 @@ If I had to choose one account to protect first, it would be email. Almost every
 
 ## Afterwards
 
-In 2018, Google reported that after requiring hardware tokens for all employees, account takeovers dropped to zero among their 85,000-person workforce.
+In 2018, Google said it had had no reported or confirmed account takeovers since it began requiring security keys for its more than 85,000 employees in early 2017.
 
-**Sources:** [RFC 6238: TOTP (IETF)](https://datatracker.ietf.org/doc/html/rfc6238), [NIST SP 800-63 Digital Identity Guidelines](https://pages.nist.gov/800-63-3/)
+**Sources:** [RFC 6238: TOTP (IETF)](https://datatracker.ietf.org/doc/html/rfc6238), [NIST SP 800-63 Digital Identity Guidelines](https://pages.nist.gov/800-63-3/), [Over a dozen services supporting FIDO U2F (Yubico)](https://yubico.com/blog/over-a-dozen-services-supporting-fido-u2f), [Google: Security Keys Neutralized Employee Phishing (Krebs on Security)](https://krebsonsecurity.com/2018/07/google-security-keys-neutralized-employee-phishing/)

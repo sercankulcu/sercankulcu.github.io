@@ -14,7 +14,7 @@ Some technical problems begin with a sentence so innocent that you already know 
 
 ## The complaint
 
-In September 2011 I wrote an angry little entry about `ntfs-3g`. Because it runs in user space, it was using an uncomfortable amount of CPU on my system, and it got especially bad when the disk was around 88 percent full. Writes became painfully slow, other programs became hard to use, and the whole machine felt stuck. The exact behaviour depended on that machine, that version and that workload, and probably on details I was not measuring. But the experience was real: I wanted to write files, and instead I was watching the operating system suffer.
+This month I wrote an angry little entry about `ntfs-3g`. Because it runs in user space, it was using an uncomfortable amount of CPU on my system, and it got especially bad when the disk was around 88 percent full. Writes became painfully slow, other programs became hard to use, and the whole machine felt stuck. The exact behaviour depended on that machine, that version and that workload, and probably on details I was not measuring. But the experience was real: I wanted to write files, and instead I was watching the operating system suffer.
 
 "Copy this file" sounds like one action. Underneath, metadata changes, buffers fill, the filesystem decides where each block goes, and free space starts to matter. In my case a compatibility layer was also translating a Windows filesystem format outside the kernel, with a trip between user space and kernel space for each operation.
 
@@ -26,9 +26,9 @@ I did what Linux encourages you to do when software annoys you: I downloaded the
 
 So I built `ntfs-3g` myself and then ran `strip ntfs-3g`. In my note I wrote that things seemed somewhat better afterwards, and that at least I could keep writing until the disk filled further.
 
-I would be more careful with that conclusion now. `strip` removes symbol and debugging information and makes the binary smaller; it is not a switch for runtime speed. Any improvement could have come from the fresh build, different build options, caching, or a workload that was simply not identical. I ran no controlled benchmark. I was trying to make the machine usable, not writing a paper.
+I should be more careful with that conclusion. `strip` removes symbol and debugging information and makes the binary smaller; it is not a switch for runtime speed. Any improvement could have come from the fresh build, different build options, caching, or a workload that was simply not identical. I ran no controlled benchmark. I was trying to make the machine usable, not writing a paper.
 
-That gap between "this fixed it" and "this happened together with an improvement, once, on my machine" is where a lot of engineering folklore comes from. Learning to ask what else changed, and whether it can be reproduced, takes years. In 2011 I knew enough Linux to be dangerous: no longer afraid of the system, but not yet wise enough to avoid turning every problem into an investigation.
+That gap between "this fixed it" and "this happened together with an improvement, once, on my machine" is where a lot of engineering folklore comes from. Learning to ask what else changed, and whether it can be reproduced, takes years. I know enough Linux to be dangerous: no longer afraid of the system, but not yet wise enough to avoid turning every problem into an investigation.
 
 ## When "interesting" takes over
 

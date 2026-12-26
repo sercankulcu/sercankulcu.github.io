@@ -27,7 +27,7 @@ For graphics, Fermi spreads geometry work across the chip, with a tessellation u
 
 Power is the most discussed part of the launch. The GTX 480 is rated at 250 W, up from 183 W for the GTX 285. It needs a six-pin and an eight-pin power connector, and NVIDIA recommends a 600 W power supply. Reviewers report GPU temperatures above 90 °C under load and a fan that is clearly audible.
 
-In games, the GTX 480 is usually the fastest single-GPU card, but not by a large margin. Against the HD 5870 it wins in many titles, loses in some, and costs $120 more while using much more power. AMD's dual-GPU HD 5970 is still faster overall.
+In games, the GTX 480 is usually the fastest single-GPU card, but not by a large margin. Against the HD 5870 it wins in many titles, loses in some, and costs about $100 more at today's prices while using much more power. AMD's dual-GPU HD 5970 is still faster overall.
 
 ## Why Fermi matters anyway
 
@@ -39,6 +39,6 @@ As a gaming card, the GTX 480 is hard to recommend over the HD 5870 unless you w
 
 ## Afterwards
 
-The Tesla C2050 and C2070 launched in 2010, and Fermi-based Tesla cards spread quickly in supercomputers. The Tianhe-1A, ranked first on the TOP500 list in November 2010, used 7,168 Tesla M2050 GPUs. The GTX 580 (November 2010, $499) was a refined Fermi with all 512 cores enabled and better cooling. In 2012 Alex Krizhevsky, Ilya Sutskever and Geoffrey Hinton trained AlexNet on two GTX 580 cards with 3 GB of memory each, over about a week. Its result started the modern deep learning era and made consumer GPUs the standard hardware for training neural networks.
+The Tesla C2050 and C2070 launched in 2010, and Fermi-based Tesla cards spread quickly in supercomputers. The Tianhe-1A, ranked first on the TOP500 list in November 2010, used 7,168 Tesla M2050 GPUs. The GTX 580 (November 2010, $499) was a refined Fermi with all 512 cores enabled and better cooling. In 2012 Alex Krizhevsky, Ilya Sutskever and Geoffrey Hinton trained AlexNet on two GTX 580 cards with 3 GB of memory each, in five to six days. Its result started the modern deep learning era and made consumer GPUs the standard hardware for training neural networks.
 
-**Sources:** [NVIDIA GeForce GTX 480 - GF100 Has Landed (Techgage)](https://techgage.com/article/nvidia_geforce_gtx_480_-_gf100_has_landed/), [NVIDIA's GeForce GTX 480 Finally Unleashed (HEXUS)](https://hexus.net/tech/reviews/graphics/24000-nvidias-geforce-gtx-480-finally-unleashed-reviewed-rated/?page=2)
+**Sources:** [NVIDIA GeForce GTX 480 - GF100 Has Landed (Techgage)](https://techgage.com/article/nvidia_geforce_gtx_480_-_gf100_has_landed/), [NVIDIA's GeForce GTX 480 Finally Unleashed (HEXUS)](https://hexus.net/tech/reviews/graphics/24000-nvidias-geforce-gtx-480-finally-unleashed-reviewed-rated/?page=2), [NVIDIA GeForce GTX 480: GF100 Has Landed (HotHardware)](https://hothardware.com/reviews/nvidia-geforce-gtx-480-gf100-has-landed?page=17), [ImageNet Classification with Deep Convolutional Neural Networks (Communications of the ACM)](https://cacm.acm.org/research/imagenet-classification-with-deep-convolutional-neural-networks)

@@ -17,7 +17,7 @@ This spring, for the first time in a while, both halves of a gaming PC moved to 
 
 1. **Kepler made NVIDIA efficient again.** The GTX 680 launched in March 2012 on TSMC's 28 nm process, and it changed the value picture completely. The old GTX 580 was rated at 244 W, ran hot and is clearly slower than the 680. The 680 draws 195 W, runs cooler and is faster, a combination the Fermi generation never offered. Its GK104 chip replaces Fermi's shader-cluster layout with a simpler SMX design that does more work per watt.
 
-2. **AMD moved first, then lost the lead.** The Radeon HD 7970 launched in December 2011 at $549 and the HD 7950 in January 2012 at $449, both on the 28 nm Tahiti chip. The 7970 was competitive with the GTX 580, but the GTX 680 arrived at $499 and matched or beat it in most games while using less power. AMD answered with the 7970 GHz Edition in late June, yet on July 1 the GTX 680 is still the cleaner choice.
+2. **AMD moved first, then lost the lead.** The Radeon HD 7970 launched in December 2011 at $549 and the HD 7950 in January 2012 at $449, both on the 28 nm Tahiti chip. The 7970 was clearly faster than the GTX 580, but the GTX 680 arrived at $499 and matched or beat it in most games while using less power. AMD answered with the 7970 GHz Edition in late June, yet on July 1 the GTX 680 is still the cleaner choice.
 
 3. **Ivy Bridge is a small step.** It brings 22 nm to the mainstream desktop, a modest IPC gain and lower power. The i5-3570K is its gaming chip, with somewhat less headroom for extreme overclocking than last year's 2500K, which is why many 2500K owners are skipping this generation.
 

@@ -30,9 +30,9 @@ All of this must be done against one fixed build, which is why the date matters 
 
 ## Why this launch looks different from Vista's
 
-The most interesting part of Windows 7, for me, is that it is not very new underneath. It uses the same driver model as Vista, the Windows Display Driver Model (WDDM), introduced with Vista in January 2007.
+The most interesting part of Windows 7, for me, is that it is not very new underneath. It uses the same driver models as Vista, including the Windows Display Driver Model (WDDM) for graphics, which reached consumers with Vista in January 2007.
 
-That was the source of much of Vista's bad reputation. Vista arrived when graphics, printer and scanner drivers for the new model were few and often unstable. Users blamed Windows for crashes that were really driver problems, and the first impression stayed. Two and a half years later, hardware makers have fixed and updated those drivers. Because Windows 7 uses the same model, most Vista drivers simply work on it.
+That was the source of much of Vista's bad reputation. Vista arrived when graphics, printer and scanner drivers for the new system were few and often unstable. Users blamed Windows for crashes that were really driver problems, and the first impression stayed. Two and a half years later, hardware makers have fixed and updated those drivers. Because Windows 7 uses the same models, most Vista drivers simply work on it.
 
 There is also a much bigger test group this time. The public beta started in January 2009 and the release candidate followed in May, so millions of people have been reporting compatibility problems for months.
 
@@ -40,6 +40,6 @@ I think Windows 7 is the release Vista should have been, and that is meant as pr
 
 ## Afterwards
 
-Windows 7 sold more than 60 million licences by the end of 2009, faster than any earlier version of Windows. Microsoft said the mature driver support inherited from Vista was one reason for the quick start.
+Windows 7 sold more than 60 million licences by the end of 2009, faster than any earlier version of Windows. The mature driver support inherited from Vista probably helped with the quick start.
 
 **Sources:** [Windows 7 has been released to manufacturing (Windows Experience Blog)](https://blogs.windows.com/windowsexperience/2009/07/22/windows-7-has-been-released-to-manufacturing/), [When will you get Windows 7 RTM? (Windows Experience Blog)](http://blogs.windows.com/windowsexperience/2009/07/21/when-will-you-get-windows-7-rtm/), [Announcing the Windows 7 Upgrade Option Program and pricing (Windows Experience Blog)](https://blogs.windows.com/windowsexperience/2009/06/25/announcing-the-windows-7-upgrade-option-program-windows-7-pricing-bring-on-ga/), [Windows Anytime Upgrade and Family Pack pricing (Windows Experience Blog)](https://blogs.windows.com/windowsexperience/2009/07/31/windows-anytime-upgrade-and-family-pack-pricing/)

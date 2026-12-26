@@ -19,7 +19,7 @@ One change goes the other way: the Pixel 3a has a 3.5 mm headphone jack, which G
 
 ## What was kept: the camera
 
-The rear camera is the main reason to buy this phone. It uses the same 12.2-megapixel sensor and f/1.8 lens as the Pixel 3, and, more importantly, the same software: HDR+, Portrait Mode and Night Sight. DxOMark gave the Pixel 3a a camera score of 100, one point below the Pixel 3 and the iPhone XR at 101, both of which cost much more.
+The rear camera is the main reason to buy this phone. It uses the same 12.2-megapixel sensor and f/1.8 lens as the Pixel 3, and, more importantly, the same software: HDR+, Portrait Mode and Night Sight.
 
 Night Sight shows why. It arrived on Pixel phones in November 2018. When you press the shutter in the dark, the phone captures a burst of up to 15 frames over a few seconds, aligns them to remove hand shake, merges them to reduce noise and corrects the colours with machine learning. The lens and sensor are ordinary. The result comes from computation, and computation can run on a cheaper chip if you are willing to wait a little longer. That is the whole business case of the Pixel 3a: Google's camera advantage was always mostly software, and software costs nothing to copy from one phone to another.
 
@@ -36,5 +36,9 @@ The reasons are practical: no network round trip, so responses are faster; priva
 ## My view
 
 I think the Pixel 3a may end up mattering more than the Pixel 3. The Pixel 3 showed that software can beat better hardware in photography; the 3a turns that idea into a product that many more people can afford. The on-device AI announcements point the same way. Today the features are limited and some are months away, but the direction is clear: models are getting small enough to live in your pocket, and that changes what is possible when you have no signal or do not want to send your voice to a server.
+
+## Afterwards
+
+In July 2019 DxOMark gave the Pixel 3a a camera score of 100, one point below the Pixel 3 and the iPhone XR at 101, both of which cost much more.
 
 **Sources:** [Google Pixel 3a Camera Test Results (DXOMARK)](https://www.dxomark.com/google-pixel-3a-camera-review/)

@@ -15,7 +15,7 @@ The road here was public. Microsoft showed the Developer Preview at its BUILD co
 
 ## Editions and prices
 
-For consumers there are only two x86 editions this time, Windows 8 and Windows 8 Pro, plus Windows RT, which comes preinstalled on ARM tablets and cannot be bought separately. Enterprise is for volume licensing. Microsoft has also announced that people running Windows XP, Vista or 7 will be able to upgrade to Windows 8 Pro by download for $39.99 until the end of January 2013, and buyers of a Windows 7 PC between June 2 and January 31 can get the upgrade for $14.99. The $39.99 price is lower than the cheapest Windows 7 upgrade was in 2009, which suggests it knows it has to persuade people.
+For consumers there are only two x86 editions this time, Windows 8 and Windows 8 Pro, plus Windows RT, which comes preinstalled on ARM tablets and cannot be bought separately. Enterprise is for volume licensing. Microsoft has also announced that people running Windows XP, Vista or 7 will be able to upgrade to Windows 8 Pro by download for $39.99 until the end of January 2013, and buyers of a Windows 7 PC between June 2 and January 31 can get the upgrade for $14.99. The $39.99 price is lower even than the $49.99 pre-order offer for the cheapest Windows 7 upgrade in 2009, which suggests Microsoft knows it has to persuade people.
 
 ## Two systems in one
 
@@ -33,4 +33,4 @@ On a tablet, the new side makes sense. But most people who move to Windows 8 in 
 
 My guess is that Microsoft accepted this trade on purpose. It needs developers to write touch apps before tablets with Windows arrive, and putting the Start screen in front of every PC user is the fastest way to create that audience. Whether desktop users will accept being that audience is the open question for October.
 
-**Sources:** [Windows 8 has reached the RTM milestone (Windows Experience Blog, August 1, 2012)](http://blogs.windows.com/windowsexperience/2012/08/01/windows-8-has-reached-the-rtm-milestone/), [Windows 8 Released To Manufacturing (AnandTech)](https://www.anandtech.com/show/6132), [Microsoft unveils $40 Windows 8 upgrade (Computerworld)](https://www.computerworld.com/article/1426825/microsoft-unveils-40-windows-8-upgrade.html)
+**Sources:** [Windows 8 has reached the RTM milestone (Windows Experience Blog, August 1, 2012)](http://blogs.windows.com/windowsexperience/2012/08/01/windows-8-has-reached-the-rtm-milestone/), [Releasing Windows 8 (Building Windows 8 blog, August 1, 2012)](https://learn.microsoft.com/en-us/archive/blogs/b8/releasing-windows-8-august-1-2012), [Microsoft unveils $40 Windows 8 upgrade (Computerworld)](https://www.computerworld.com/article/1426825/microsoft-unveils-40-windows-8-upgrade.html), [Windows 7 pricing (Windows Experience Blog)](https://blogs.windows.com/windowsexperience/2009/06/25/announcing-the-windows-7-upgrade-option-program-windows-7-pricing/)

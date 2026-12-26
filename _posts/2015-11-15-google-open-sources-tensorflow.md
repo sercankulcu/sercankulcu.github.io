@@ -23,7 +23,7 @@ Automatic differentiation is built in. Because the system knows the whole graph,
 
 ## What is missing
 
-The open-source release runs on one machine. The distributed system that Google uses internally, the one that trains models on many machines, is not included. Jeff Dean explained that this part was still tied to Google's internal infrastructure and would come later. Early benchmarks posted by users also suggest that TensorFlow is not the fastest library on a single GPU yet. So for now the promise "from a laptop to a data center" is a design goal, not something outside users can try.
+The open-source release runs on one machine. The distributed system that Google uses internally, the one that trains models on many machines, is not included. Jeff Dean explained that this part was still tied to Google's internal infrastructure and would come later. Early benchmarks posted by users also suggest that TensorFlow is not the fastest library on a single GPU yet. So for now the promise of one system that runs on anything from a phone to a data center is a design goal, not something outside users can try.
 
 TensorFlow is also not the first open framework. Theano from Université de Montréal already offers graph-based automatic differentiation in Python, Caffe from UC Berkeley is popular for image models, and Torch is used at Facebook and by many researchers. TensorFlow enters a crowded field.
 

@@ -1,6 +1,6 @@
 ---
 title: Apple WWDC Expands On-Device AI Development
-excerpt: "Apple's Foundation Models framework at WWDC 2025: guided generation, tool calling, adapters and Private Cloud Compute for developers."
+excerpt: "Apple's Foundation Models framework at WWDC 2025: guided generation, tool calling and adapters for developers, and what a small free model changes."
 date: 2025-06-15
 permalink: /posts/2025/06/apple-wwdc-expands-on-device-ai-development/
 tags:
@@ -27,7 +27,7 @@ Apple's research post adds some useful detail. The on-device model is compressed
 
 ## Where it runs
 
-The model runs on the Neural Engine of devices that support Apple Intelligence: iPhone 15 Pro and later, and iPads and Macs with M1 or newer chips. For heavier requests, Apple's own features can use Private Cloud Compute, servers built on Apple silicon and designed so that user data is not stored or visible to Apple. Users can also choose to send some requests to ChatGPT, and nothing goes there without their permission.
+The model runs locally on devices that support Apple Intelligence: iPhone 15 Pro and later, the iPad mini with A17 Pro, and iPads and Macs with M1 or newer chips. For heavier requests, Apple's own features can use Private Cloud Compute, servers built on Apple silicon and designed so that user data is not stored or visible to Apple. Users can also choose to send some requests to ChatGPT, and nothing goes there without their permission.
 
 Developers also get AI in their tools: Xcode 26 has built-in ChatGPT support and can use API keys from other providers or local models on a Mac.
 

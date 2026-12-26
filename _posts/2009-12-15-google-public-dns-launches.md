@@ -21,7 +21,7 @@ Because every page load starts with these lookups, a slow or unreliable resolver
 
 ISP resolvers vary a lot in quality. Some are slow or overloaded. Some do not respect TTLs and serve old records. And some practise NXDOMAIN redirection: when you mistype a domain name, instead of answering "this name does not exist", they send you to a search page full of adverts. That breaks the protocol, and it can confuse programs that rely on the correct error.
 
-The main alternative so far has been OpenDNS, founded in 2006, at 208.67.222.222. It is fast and offers optional content filtering, but it also redirects mistyped names to its own search pages, which is how it makes money. Google promises not to do this. It says its resolver returns honest answers with no redirection, and it describes its goals as speed, security and correct results.
+The main alternative so far has been OpenDNS, launched in 2006, at 208.67.222.222. It is fast and offers optional content filtering, but it also redirects mistyped names to its own search pages, which is how it makes money. Google promises not to do this. It says its resolver returns honest answers with no redirection, and it describes its goals as speed, security and correct results.
 
 Speed comes partly from anycast. The same address, 8.8.8.8, is announced from Google data centres in many parts of the world, and normal Internet routing sends each query to a nearby one. Google also says it keeps caches warm by refreshing popular names before they expire.
 

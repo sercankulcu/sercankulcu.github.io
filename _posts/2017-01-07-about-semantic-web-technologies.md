@@ -14,7 +14,7 @@ Fifteen years later, that web has not arrived. Some of its technologies, however
 
 ## The core technology stack
 
-**RDF (Resource Description Framework)** is the data model. Every statement is a triple of subject, predicate and object. Each part is either a URI or a literal value such as a number or a string. In DBpedia, the fact that Ankara is the capital of Turkey looks like this:
+**RDF (Resource Description Framework)** is the data model. Every statement is a triple of subject, predicate and object. The subject and the predicate are normally URIs; the object is either a URI or a literal value such as a number or a string. In DBpedia, the fact that Ankara is the capital of Turkey looks like this:
 
 ```
 <http://dbpedia.org/resource/Turkey>

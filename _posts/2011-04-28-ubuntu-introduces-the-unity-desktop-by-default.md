@@ -16,11 +16,11 @@ Ubuntu 11.04, code-named Natty Narwhal, came out today, and it is the first Ubun
 Unity is Canonical's own shell, built on top of the GNOME libraries and the Compiz window manager. It is not a new desktop environment from scratch; the applications, the file manager and the settings are still GNOME programs. What changes is the layer you touch every few seconds:
 
 - **The launcher**, a vertical bar of large icons on the left edge of the screen. It holds favourite applications and shows which ones are running.
-- **The Dash**, a full-screen search panel. You press the Super key, type part of a name, and get applications or files. Browsing through nested menus is now the second option, not the first.
+- **The Dash**, a large search panel. You press the Super key, type part of a name, and get applications or files. Browsing through nested menus is now the second option, not the first.
 - **The global menu**. An application's menu bar no longer sits inside its window. It moves to the top panel, as on a Mac, and appears only when you move the mouse there.
 - Window buttons stay on the left, where Ubuntu moved them a year ago in 10.04.
 
-Unity first appeared in October 2010, in Ubuntu 10.10 Netbook Edition. A few weeks later Mark Shuttleworth announced that it would become the default for desktops too. So 11.04 is the moment a netbook interface becomes the main interface for everyone. Machines whose graphics cannot run Compiz fall back to Unity 2D, a version that does not need 3D acceleration, and you can also choose the classic GNOME session at the login screen.
+Unity first appeared in October 2010, in Ubuntu 10.10 Netbook Edition. A few weeks later Mark Shuttleworth announced that it would become the default for desktops too. So 11.04 is the moment a netbook interface becomes the main interface for everyone. Machines whose graphics cannot run it fall back to the classic GNOME desktop, which anyone can also choose at the login screen. There is a Unity 2D that does not need 3D acceleration, but on an ordinary PC you have to install it yourself.
 
 ## Why Canonical did it
 
@@ -42,4 +42,4 @@ I think the ideas behind Unity are mostly good. Search-first launching is faster
 
 Ubuntu later moved away from Unity as its default desktop.
 
-**Sources:** [Canonical Releases Ubuntu 11.04 Natty Narwhal (Linux.com)](https://www.linux.com/news/canonical-releases-ubuntu-1104-natty-narwhal/)
+**Sources:** [Canonical Releases Ubuntu 11.04 Natty Narwhal (Linux.com)](https://www.linux.com/news/canonical-releases-ubuntu-1104-natty-narwhal/), [Ubuntu 11.04 release notes](https://documentation.ubuntu.com/release-notes/11.04/), [Unity 2D and the fallback in Natty (LWN)](https://lwn.net/Articles/427233/)

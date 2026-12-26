@@ -9,7 +9,7 @@ tags:
   - computing-history
 ---
 
-Today Valve sends the first order emails for the Steam Deck. People who paid a $5 reservation fee, starting in July 2021, are invited in the order they reserved, have three days to complete the purchase, and the first units ship on February 28. The device was originally planned for December 2021 and was delayed by the same component shortages that hit the rest of the industry. Reviews also appeared today, so for the first time we can see how it works outside Valve's own demonstrations.
+Today Valve sends the first order emails for the Steam Deck. People who paid a $5 reservation fee, starting in July 2021, are invited in the order they reserved, have three days to complete the purchase, and the first units ship on February 28. The device was originally planned for December 2021 and was delayed by the same component shortages that hit the rest of the industry. Reviews also appeared today, so we can now see in detail how it works outside Valve's own demonstrations.
 
 ## A PC shaped like a Switch
 
@@ -31,7 +31,7 @@ Valve also uses its fixed hardware to reduce stutter. A PC game often compiles s
 
 ## Not the first handheld PC
 
-Handheld gaming PCs are not new. Companies such as GPD, Aya and OneXPlayer have sold Windows handhelds for several years, but they were expensive, Windows was awkward to use with a gamepad on a small screen, and they never left the enthusiast niche. Valve has two advantages those companies did not: it owns the store where most PC games are bought, and it can afford to sell hardware at a price that makes the platform attractive.
+Handheld gaming PCs are not new. GPD has sold Windows handhelds since 2016, and Aya and OneXPlayer joined it more recently, but these devices were expensive, Windows was awkward to use with a gamepad on a small screen, and they never left the enthusiast niche. Valve has two advantages those companies did not: it owns the store where most PC games are bought, and it can afford to sell hardware at a price that makes the platform attractive.
 
 The Deck also has rough edges at launch. The official dock, which would add display output, Ethernet and USB ports for desk use, has been delayed, and the verified list is still short compared with the full Steam catalog.
 
@@ -41,6 +41,6 @@ I see the Steam Deck as an operating-systems story more than a hardware story. F
 
 ## Afterwards
 
-The Dock became available in August 2022. By the end of 2022, Valve reported thousands of Deck Verified and Playable titles, and the product's success demonstrated that Steam's 50,000-title Windows game library could serve as a Linux gaming catalog with compatibility software. An OLED model launched in November 2023 with a 90Hz OLED display and improved battery life.
+The official dock went on sale on October 6, 2022. By the end of 2022, Valve reported thousands of Deck Verified and Playable titles, and the product's success demonstrated that Steam's 50,000-title Windows game library could serve as a Linux gaming catalog with compatibility software. An OLED model launched in November 2023 with a 90Hz OLED display and improved battery life.
 
-**Sources:** [Steam Deck tech specs (Valve)](https://www.steamdeck.com/en/tech/deck), [Steam Deck will begin shipping on February 28 (PC Gamer)](https://www.pcgamer.com/steam-deck-will-begin-shipping-on-february-28)
+**Sources:** [Steam Deck tech specs (Valve)](https://www.steamdeck.com/en/tech/deck), [Steam Deck will begin shipping on February 28 (PC Gamer)](https://www.pcgamer.com/steam-deck-will-begin-shipping-on-february-28), [Steam Deck Docking Station Now Available at $89 (The FPS Review)](https://www.thefpsreview.com/2022/10/06/steam-deck-docking-station-now-available-for-pre-order-at-89)

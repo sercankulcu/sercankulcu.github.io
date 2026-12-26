@@ -9,7 +9,7 @@ tags:
   - history
 ---
 
-Samsung announced the Galaxy S4 last night, March 14, 2013, at Radio City Music Hall in New York. It was not a normal product launch. About 6,000 guests watched a Broadway-style show, with actors performing staged scenes of people using the phone. Many viewers found it long and awkward. But the theatre says something real: Samsung now sees itself as Apple's equal and wants an event to match. The phone will reach 327 carriers in 155 countries starting at the end of April.
+Samsung announced the Galaxy S4 last night, March 14, 2013, at Radio City Music Hall in New York. It was not a normal product launch. Samsung invited about 6,000 guests to a Broadway-style show, with actors performing staged scenes of people using the phone. Many viewers found it long and awkward. But the theatre says something real: Samsung now sees itself as Apple's equal and wants an event to match. The phone will reach 327 carriers in 155 countries starting at the end of April.
 
 ## What is inside
 
@@ -48,6 +48,6 @@ I think the S4 is an excellent piece of hardware wrapped in too much software. T
 
 ## Afterwards
 
-The S4 launched globally in April 2013, priced around $649 unlocked and $199–$249 on two-year contracts in the US. Samsung sold 10 million units in the first month, faster than any previous Samsung phone, and about 80 million over the product's lifetime. Android 4.4 KitKat began reaching the S4 in early 2014, months after Google released it.
+The S4 launched globally in April 2013, priced at about $200–$250 on two-year contracts in the US and around $640 without one. Samsung sold 10 million units in the first month, faster than any previous Samsung phone, and by most estimates 70 to 80 million over the product's lifetime. Android 4.4 KitKat began reaching the S4 in early 2014, months after Google released it.
 
-**Sources:** [NPR: Samsung Unveils Its Galaxy S4](https://www.npr.org/2013/03/15/174383215/samsung-unveils-its-galaxy-s4), [Samsung: Galaxy S4 hits 10 million milestone in first month](https://news.samsung.com/global/samsung-galaxy-s4-hits-10-million-milestone-in-first-month), [GSMArena: Galaxy S4 will hit 327 carriers in 155 countries](https://www.gsmarena.com/the_galaxy_s4_will_be_on_327_carriers_in_155_end_of_april-news-5704.php)
+**Sources:** [NPR: Samsung Unveils Its Galaxy S4](https://www.npr.org/2013/03/15/174383215/samsung-unveils-its-galaxy-s4), [Samsung: Galaxy S4 hits 10 million milestone in first month](https://news.samsung.com/global/samsung-galaxy-s4-hits-10-million-milestone-in-first-month), [GSMArena: Galaxy S4 will hit 327 carriers in 155 countries](https://www.gsmarena.com/the_galaxy_s4_will_be_on_327_carriers_in_155_end_of_april-news-5704.php), [SamMobile: Galaxy S4 pricing and availability in U.S. and Canada](https://sammobile.com/2013/04/16/samsung-galaxy-s4-pricing-and-availability-in-u-s-and-canada), [SamMobile: Galaxy S4 throwback](https://www.sammobile.com/news/galaxy-s4-throwback-one-of-the-best-selling-phones-of-all-time/)

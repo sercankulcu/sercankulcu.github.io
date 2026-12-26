@@ -27,7 +27,7 @@ Low-power wireless devices face a fundamental tension. They need reliable commun
 - **IPv6** — full Internet addressing, so each device has an IP address and can be reached from outside the network
 - **RPL** — a routing protocol designed for low-power and lossy networks, which forms routing topologies suited to sensor-style deployments
 
-This stack allows a small sensor with a coin-cell battery to be addressed directly over IP, something that was much harder to achieve cleanly before 6TiSCH.
+This stack allows a small sensor with a coin-cell battery to be addressed directly over IP. 6LoWPAN had already made that possible; what 6TiSCH adds is the predictable timing and reliability of TSCH underneath.
 
 ## A practical scenario
 

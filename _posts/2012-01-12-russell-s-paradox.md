@@ -8,7 +8,7 @@ tags:
   - paradox
 ---
 
-Russell's Paradox is one of those problems that looks harmless until one sentence turns mathematics against itself. Bertrand Russell discovered it around 1901 while reading Gottlob Frege's *Grundgesetze der Arithmetik* — an attempt to derive all of arithmetic from pure logic. Russell noticed that Frege's axiom allowing unrestricted set formation contained a contradiction, and he wrote a letter to Frege in June 1902 explaining it.
+Russell's Paradox is one of those problems that looks harmless until one sentence turns mathematics against itself. Bertrand Russell discovered it in 1901 while working on his *Principles of Mathematics* and studying Cantor's proof that there is no largest cardinal number. The same contradiction followed from an axiom in Gottlob Frege's *Grundgesetze der Arithmetik* — an attempt to derive all of arithmetic from pure logic — and Russell wrote a letter to Frege in June 1902 explaining it.
 
 <img width="200" height="149" alt="russell paradox" src="/images/posts/russell-s-paradox.webp" style="float: left; margin-right: 10px;" />
 
@@ -24,7 +24,7 @@ If R does not contain itself, then it satisfies the condition for membership in 
 
 Either answer forces the opposite. This is the paradox.
 
-Frege received Russell's letter just as the second volume of *Grundgesetze* was being printed. He wrote a brief appendix acknowledging the problem and saying that it had shaken the foundations of his work. His life's project — reducing mathematics to logic — was broken.
+Frege received Russell's letter just as the second volume of *Grundgesetze* was being printed. He wrote a brief appendix acknowledging the problem and saying that it had shaken the foundations of his work. His life's project — reducing arithmetic to logic — was broken.
 
 ## The responses
 
@@ -38,6 +38,6 @@ The paradox works through self-reference. R is defined in terms of a property (n
 
 Gödel's incompleteness theorems (1931) use a formalized version of self-reference — a statement that says "this statement is not provable" — to show that no consistent formal system strong enough to include arithmetic can prove all true statements about arithmetic.
 
-In computer science, type systems in programming languages are partly motivated by Russell's work. Type theory prevents certain classes of self-referential constructions at compile time. A typed language will reject a function that takes its own output as its input if the types do not permit it.
+In computer science, type systems in programming languages are partly motivated by Russell's work. Type theory prevents certain classes of self-referential constructions at compile time. A typed language will reject a function applied to itself if the types do not permit it.
 
 Russell's Paradox is a useful reminder that foundations matter. A system built on rules that seem obvious can contain contradictions that are not visible until someone asks the right question. When the rules underneath a system are unclear, even very simple reasoning can produce something impossible — and that is more important to understand than any of the more complex mathematics built on top of it.

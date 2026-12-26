@@ -14,9 +14,9 @@ It is a fair question, so here is a fair answer.
 
 ## From suggestions to agents
 
-A year ago, AI tools mostly suggested the next lines of code. In 2025 they increasingly act on their own. These "agentic" tools can read a whole project, run commands, edit several files and run the tests. Anthropic made Claude Code generally available in May; OpenAI released Codex, a cloud coding agent, the same month; GitHub has been testing Copilot Workspace, which tries to go from an issue description to a pull request. OpenAI's o3 and o4-mini reasoning models arrived in April, and GPT-5 followed on 7 August.
+A year ago, AI tools mostly suggested the next lines of code. In 2025 they increasingly act on their own. These "agentic" tools can read a whole project, run commands, edit several files and run the tests. Anthropic made Claude Code generally available in May; OpenAI released Codex, a cloud coding agent, the same month; GitHub, also in May, put its Copilot coding agent into public preview, which tries to go from an issue description to a pull request. OpenAI's o3 and o4-mini reasoning models arrived in April, and GPT-5 followed on 7 August.
 
-The cost picture changed too. In January, the Chinese lab DeepSeek released R1, a reasoning model with openly available weights that performed close to OpenAI's o1, while its makers reported much lower training costs. On 27 January, NVIDIA's stock fell about 17 percent and lost roughly $589 billion in market value in a single day, the largest one-day loss in US market history. Meanwhile, models small enough to run on a laptop with tools like Ollama have become good enough for many everyday tasks.
+The cost picture changed too. In January, the Chinese lab DeepSeek released R1, a reasoning model with openly available weights that performed close to OpenAI's o1, while its makers had reported much lower training costs for the base model behind it. On 27 January, NVIDIA's stock fell about 17 percent and lost roughly $589 billion in market value in a single day, the largest one-day loss for a single company in US market history. Meanwhile, models small enough to run on a laptop with tools like Ollama have become good enough for many everyday tasks.
 
 ## The worry about first jobs
 

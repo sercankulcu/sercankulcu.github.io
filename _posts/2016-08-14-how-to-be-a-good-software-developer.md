@@ -62,7 +62,7 @@ A developer spends thousands of hours inside an editor, a terminal, a debugger a
 
 ## Invest in reliability habits
 
-Testing, version control, code review and repeatable deployments are not the exciting parts of the job. The cost of skipping them can be enormous. In August 2012, the trading firm Knight Capital deployed new software to its servers, but one of the eight servers did not receive the update. Old code that should have been dead was triggered by a reused flag, and in about 45 minutes the firm lost around 440 million dollars. Nothing in that story needs a brilliant algorithm to prevent it. It needs an automated deployment that either updates every machine or stops, and the habit of deleting dead code instead of leaving it switched off.
+Testing, version control, code review and repeatable deployments are not the exciting parts of the job. The cost of skipping them can be enormous. In August 2012, the trading firm Knight Capital deployed new software to its servers, but one of the eight servers did not receive the update. Old code that should have been dead was triggered by a reused flag, and in about 45 minutes the firm lost more than 460 million dollars. Nothing in that story needs a brilliant algorithm to prevent it. It needs an automated deployment that either updates every machine or stops, and the habit of deleting dead code instead of leaving it switched off.
 
 Most failures are smaller, but the pattern is the same. These habits feel slow on the day you follow them and only show their value on the day something goes wrong.
 

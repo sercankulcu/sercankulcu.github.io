@@ -17,13 +17,13 @@ The timing is difficult. Intel has spent most of this year dealing with crashes 
 
 The flagship Core Ultra 9 285K, at $589, has 24 cores: 8 Lion Cove performance cores and 16 Skymont efficiency cores. It boosts to 5.7 GHz, with a base power of 125 W and a maximum turbo power of 250 W. Below it are the Core Ultra 7 265K at $394 and the Core Ultra 5 245K at $309, plus cheaper "KF" versions without integrated graphics.
 
-The biggest design change is that **HyperThreading is gone**. For more than twenty years Intel's performance cores have run two threads each. Lion Cove drops simultaneous multithreading, so the 285K runs 24 threads, against 32 on the Core i9-14900K. Intel's reasoning is that SMT costs power and chip area, and that with 16 efficient E-cores available for background and parallel work, it is better to make each P-core simpler and more efficient. Intel claims about 9% higher IPC for Lion Cove and much larger gains for the new Skymont E-cores.
+The biggest design change is that **HyperThreading is gone**. Intel brought two threads per core to the desktop in 2002, and its fastest chips have had them for most of the years since. Lion Cove drops simultaneous multithreading, so the 285K runs 24 threads, against 32 on the Core i9-14900K. Intel's reasoning is that SMT costs power and chip area, and that with 16 efficient E-cores available for background and parallel work, it is better to make each P-core simpler and more efficient. Intel claims about 9% higher IPC for Lion Cove and much larger gains for the new Skymont E-cores.
 
 The second change is **how the chip is made**. Arrow Lake is not one piece of silicon but several tiles stacked on a base with Intel's Foveros packaging, as in the Meteor Lake laptop chips of December 2023. Most of the tiles are made by TSMC, not Intel: the compute tile on TSMC N3B, the graphics tile on N5P, and the SoC and I/O tiles on N6. For a company that built its identity on owning its factories, that is a remarkable admission of where the best process technology is today.
 
 Other changes:
 
-- An **integrated GPU** with four Xe cores and hardware ray tracing, much stronger than the UHD Graphics 770 of the last two generations.
+- An **integrated GPU** with four Xe cores and hardware ray tracing, much stronger than the UHD Graphics 770 of the last three generations.
 - An **NPU** rated at 13 TOPS, Intel's first in a desktop chip. That is well below the 40 TOPS Microsoft requires for Copilot+ PCs, so it is useful mainly for lighter tasks such as webcam effects.
 - Official memory support rises from DDR5-5600 to DDR5-6400, with support for the new CUDIMM modules.
 - More PCIe 5.0 lanes from the CPU (16 for graphics plus 4 for an SSD) and integrated Thunderbolt 4.

@@ -1,6 +1,6 @@
 ---
 title: Google Wave Is Revealed
-excerpt: "Google Wave's 2009 debut: real-time shared waves built on Operational Transformation, why it was shut down in 2010, and how its ideas live on in Google Docs."
+excerpt: "Google Wave's 2009 debut: real-time shared waves built on Operational Transformation, why Google gave it up in 2010, and how its ideas live on in Google Docs."
 date: 2009-05-27
 permalink: /posts/2009/05/google-wave-is-revealed/
 tags:
@@ -35,6 +35,6 @@ For shared documents and meeting notes, real-time editing looks clearly better t
 
 ## Afterwards
 
-In September 2009 Google sent invitations to about 100,000 users. In December 2009 Google bought AppJet, the company behind the EtherPad real-time editor, and its team joined the Wave project. In May 2010 Wave opened to everyone without an invitation. Google discontinued Wave on August 4, 2010, about 14 months after the I/O demo, citing insufficient user adoption. The explanation was consistent with user feedback: Wave was technically sophisticated but conceptually difficult, and many people felt uneasy about others watching them type. The open-source Apache Wave project continued after Google shut down its Wave servers on April 30, 2012. Operational Transformation survived and spread: real-time collaborative editing became standard in Google Docs and Microsoft Office, in products that did not try to replace email.
+In September 2009 Google sent invitations to about 100,000 users. In December 2009 Google bought AppJet, the company behind the EtherPad real-time editor, and its team joined the Wave project. In May 2010 Wave opened to everyone without an invitation. On August 4, 2010, about 14 months after the I/O demo, Google announced that it would stop developing Wave, citing insufficient user adoption. The explanation was consistent with user feedback: Wave was technically sophisticated but conceptually difficult, and many people felt uneasy about others watching them type. The open-source Apache Wave project continued after Google shut down its Wave servers on April 30, 2012. Operational Transformation survived and spread: real-time collaborative editing became standard in Google Docs and Microsoft Office, in products that did not try to replace email.
 
 **Sources:** [Update on Google Wave (Official Google Blog)](https://googleblog.blogspot.com/2010/08/update-on-google-wave.html), [Status of Google Wave (Google Help)](https://support.google.com/answer/1083134?hl=en)

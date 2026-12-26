@@ -19,7 +19,7 @@ HTML5 offers the `<video>` and `<audio>` elements, so the browser itself can pla
 
 ## What the new APIs give developers
 
-The `<canvas>` element, introduced by Apple in 2004 for Dashboard widgets in Safari, lets JavaScript draw pixels directly, which opens the door to games, charts and image editors without a plugin. Web Workers run JavaScript in background threads so that heavy calculations do not freeze the page. WebSockets keep a two-way connection open between browser and server, which suits chat, live dashboards and multiplayer games far better than repeated polling. The Geolocation API gives a page the device's position if the user allows it.
+The `<canvas>` element, introduced by Apple in 2004 for Dashboard widgets and the Safari browser, lets JavaScript draw pixels directly, which opens the door to games, charts and image editors without a plugin. Web Workers run JavaScript in background threads so that heavy calculations do not freeze the page. WebSockets keep a two-way connection open between browser and server, which suits chat, live dashboards and multiplayer games far better than repeated polling. The Geolocation API gives a page the device's position if the user allows it.
 
 For storage, localStorage and sessionStorage hold key-value data on the client, well beyond the 4 KB of a cookie, and together with the Application Cache they make offline web applications possible. The new semantic elements, such as `<article>`, `<section>`, `<nav>`, `<header>`, `<footer>` and `<aside>`, describe the structure of a page in a way that a pile of `<div>` elements cannot, which helps screen readers and search engines.
 

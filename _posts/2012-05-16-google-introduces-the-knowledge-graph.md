@@ -9,7 +9,7 @@ tags:
   - computing-history
 ---
 
-Google introduced the Knowledge Graph today, May 16, 2012, in a blog post by Amit Singhal, the senior vice president in charge of search, titled "Introducing the Knowledge Graph: things, not strings." The title is the whole idea in four words. Until now, a search engine has mostly matched the letters you type against the letters on web pages. The Knowledge Graph tries to understand that a query refers to a thing in the world, a person, a place, a film, and to know facts about that thing and how it relates to others.
+Google introduced the Knowledge Graph today, May 16, 2012, in a blog post by Amit Singhal, the senior vice president in charge of search, titled "Introducing the Knowledge Graph: things, not strings." The last three words are the whole idea. Until now, a search engine has mostly matched the letters you type against the letters on web pages. The Knowledge Graph tries to understand that a query refers to a thing in the world, a person, a place, a film, and to know facts about that thing and how it relates to others.
 
 ## What it contains
 

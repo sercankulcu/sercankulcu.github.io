@@ -13,7 +13,7 @@ GitHub announced the general availability of GitHub Actions at its Universe conf
 
 ## What it is
 
-In plain words, Actions is a build server that lives inside the repository. A workflow is a YAML file stored under `.github/workflows/`. It says when to run (a push to a branch, a new pull request, a release, a cron schedule or a manual trigger), which jobs to run, and which steps each job contains. Each job runs on a fresh virtual machine. A step is either a shell command or a reusable "action" written by someone else.
+In plain words, Actions is a build server that lives inside the repository. A workflow is a YAML file stored under `.github/workflows/`. It says when to run (a push to a branch, a new pull request, a release, a cron schedule or an event sent from outside through the API), which jobs to run, and which steps each job contains. Each job runs on a fresh virtual machine. A step is either a shell command or a reusable "action" written by someone else.
 
 GitHub provides hosted runners on Ubuntu, Windows and macOS. A Linux runner is a 2-core virtual machine with 7 GB of RAM. A matrix build can run the same tests on several operating systems and language versions in parallel, which used to need a lot of configuration work on other services.
 
@@ -27,7 +27,7 @@ This is also the main risk. A third-party action runs with access to the job, an
 
 ## Why this matters now
 
-For years the default CI service for open-source projects on GitHub was Travis CI, which gave free builds to public repositories. CircleCI was the other common choice. Both work well, but both sit outside GitHub: you authorize an OAuth app, the service receives webhooks, and the build status comes back to the pull request. With Actions, setting up a pipeline is reduced to adding one file.
+For years the default CI service for open-source projects on GitHub was Travis CI, which gave free builds to public repositories. CircleCI was the other common choice. Both work well, but both sit outside GitHub: you authorize an outside app, the service receives webhooks, and the build status comes back to the pull request. With Actions, setting up a pipeline is reduced to adding one file.
 
 The timing is also interesting. Travis CI was bought by Idera in January 2019, and reports of layoffs among its engineering staff followed a few weeks later. Many maintainers have been wondering how long the generous free tier will last. GitHub, owned by Microsoft since 2018, is now offering the same thing built in, with Microsoft's Azure capacity behind it.
 

@@ -35,6 +35,6 @@ I think the direction is probably right and the timing is early. Wireless headph
 
 ## Afterwards
 
-AirPods began shipping in December 2016. In October 2016, Google, Samsung and LG still kept the jack, and Google's Pixel launch even joked about it. Google removed the headphone jack from the Pixel 2 in October 2017, one year after Apple. Samsung removed it from the Galaxy S20 in February 2020. AirPods became one of Apple's most successful accessories, and by 2021 the headphone jack was absent from most flagship Android phones.
+AirPods began shipping in December 2016. In October 2016, Google, Samsung and LG still kept the jack, and Google's Pixel launch even joked about it. Google removed the headphone jack from the Pixel 2 in October 2017, one year after Apple. Samsung dropped it from the Galaxy Note 10 in August 2019 and from the Galaxy S20 in February 2020. AirPods became one of Apple's most successful accessories, and by 2021 the headphone jack was absent from most flagship Android phones.
 
-**Sources:** [Apple introduces iPhone 7 and iPhone 7 Plus (Apple Newsroom)](https://www.apple.com/newsroom/2016/09/apple-introduces-iphone-7-iphone-7-plus/), [Apple reinvents the wireless headphone with AirPods (Apple Newsroom)](https://www.apple.com/newsroom/2016/09/apple-reinvents-the-wireless-headphones-with-airpods/)
+**Sources:** [Apple introduces iPhone 7 and iPhone 7 Plus (Apple Newsroom)](https://www.apple.com/newsroom/2016/09/apple-introduces-iphone-7-iphone-7-plus/), [Apple reinvents the wireless headphone with AirPods (Apple Newsroom)](https://www.apple.com/newsroom/2016/09/apple-reinvents-the-wireless-headphones-with-airpods/), [Samsung Galaxy Note 10 official (9to5Google)](https://9to5google.com/2019/08/07/samsung-galaxy-note-10-official/)

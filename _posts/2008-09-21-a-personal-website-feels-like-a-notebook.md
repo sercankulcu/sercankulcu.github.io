@@ -18,7 +18,7 @@ In 2008, there are better options for most of what a personal website does. Blog
 
 These platforms are also where the audience is. Writing on a personal website means writing for anyone who happens to find it — mostly through search, occasionally through links from other sites. Writing on a platform means writing for an existing community.
 
-The blogosphere as an interconnected community of self-hosted blogs peaked roughly between 2003 and 2007. The A-List bloggers — Daring Fireball, Kottke.org, John Gruber's site, Joel on Software — built audiences through links from each other, from Technorati's blog indexing, and from RSS readers. That era is being replaced by something more centralised. Platform-hosted writing reaches more people more efficiently. But something changes when the writing lives on someone else's infrastructure under someone else's rules.
+The blogosphere as an interconnected community of self-hosted blogs peaked roughly between 2003 and 2007. The A-List bloggers — John Gruber's Daring Fireball, Kottke.org, Joel on Software — built audiences through links from each other, from Technorati's blog indexing, and from RSS readers. That era is being replaced by something more centralised. Platform-hosted writing reaches more people more efficiently. But something changes when the writing lives on someone else's infrastructure under someone else's rules.
 
 So why maintain a personal website at all?
 

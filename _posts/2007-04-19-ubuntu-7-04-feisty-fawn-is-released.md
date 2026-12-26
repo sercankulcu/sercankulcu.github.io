@@ -17,7 +17,7 @@ Anyone who has installed Linux on a friend's laptop knows how that hour can go. 
 
 Feisty goes after these problems one by one.
 
-**Restricted Drivers Manager.** Some hardware, especially wireless and graphics chips, has no fully free driver. Ubuntu's principles keep such drivers out of the default install, but now a small tool tells you which proprietary drivers are available for your machine and installs them with a click. It also shows clearly which non-free drivers are in use, which is a fair compromise between ideals and working hardware.
+**Restricted Drivers Manager.** Some hardware, especially wireless and graphics chips, has no fully free driver. Ubuntu does not turn on the closed ATI and NVIDIA graphics drivers by default, but now a small tool tells you which proprietary drivers are available for your machine and installs them with a click. It also shows clearly which non-free drivers are in use, which is a fair compromise between ideals and working hardware.
 
 **Codec installation.** When you open a file that needs a codec Ubuntu does not ship, the system now offers to find and install the right package. It does not solve the legal questions around formats like MP3, but it turns a forum search into a dialog box.
 
@@ -39,4 +39,4 @@ Installing Linux has always been one of the best ways to learn how a computer is
 
 Linux will not replace Windows on most home computers this year. Feisty is still a step in the right direction, because it spends its effort on boring problems that real users hit, not on features for people who already run Linux. I expect the next releases to continue on the same path.
 
-**Sources:** [Congratulations Ubuntu (Canonical, 19 April 2007)](https://ubuntu.com/blog/congratulations-ubuntu), [Ubuntu Feisty Fawn 7.04 has been released (official announcement text)](https://www.debuntu.org/ubuntu-feisty-fawn-7-04-has-been-released/), [Ubuntu 7.04 beta announcement (Canonical)](https://ubuntu.com/blog/ubuntu-7-04-beta)
+**Sources:** [Congratulations Ubuntu (Canonical, 19 April 2007)](https://ubuntu.com/blog/congratulations-ubuntu), [Ubuntu Feisty Fawn 7.04 has been released (official announcement text)](https://www.debuntu.org/ubuntu-feisty-fawn-7-04-has-been-released/), [Ubuntu 7.04 beta announcement (Canonical)](https://ubuntu.com/blog/ubuntu-7-04-beta), [Ubuntu Reverts Video Driver Stance (Linux Today)](https://www.linuxtoday.com/infrastructure/larabel-ubuntu-reverts-video-driver-stance)

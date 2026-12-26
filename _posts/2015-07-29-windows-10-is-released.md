@@ -31,7 +31,7 @@ Some things are also taken away. Windows Media Center is gone, and DVD playback 
 
 ### Windows as a service
 
-The bigger change is in the business model. Vista, 7 and 8 were separate products, each followed years later by a paid successor. Windows 10 is meant to be one version that keeps receiving new features through Windows Update. A Microsoft developer evangelist even called it "the last version of Windows" in May. Microsoft wants to bring an install base split across XP, Vista, 7 and 8 onto a single platform that developers and IT teams can target.
+The bigger change is in the business model. Vista, 7 and 8 were separate paid products, released years apart. Windows 10 is meant to be one version that keeps receiving new features through Windows Update. A Microsoft developer evangelist even called it "the last version of Windows" in May. Microsoft wants to bring an install base split across XP, Vista, 7 and 8 onto a single platform that developers and IT teams can target.
 
 There is a price for that. On Windows 10 Home, updates are installed automatically, and users cannot postpone them. Pro users can delay feature updates for a while, and businesses get slower update tracks, but home users are, in effect, the first wave of testing for every change. Some privacy settings are switched on by default and need to be changed after installation. These choices make sense if you want every PC to be up to date, but they take control away from the user.
 

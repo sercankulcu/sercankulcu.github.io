@@ -1,6 +1,6 @@
 ---
 title: Node.js Gains Attention as Server-Side JavaScript
-excerpt: "Node.js in 2010: the single-threaded event loop on libuv, the C10K problem, callback hell, and how npm made Node the base of JavaScript tooling."
+excerpt: "Node.js in 2010: the single-threaded event loop on libev, the C10K problem, callback hell, and how npm made Node the base of JavaScript tooling."
 date: 2010-08-20
 permalink: /posts/2010/08/node-js-gains-attention-as-server-side-javascript/
 redirect_from:
@@ -24,7 +24,7 @@ The interesting part is not that the language is JavaScript. It is how Node hand
 
 A typical PHP or Rails setup gives each request its own process or thread. When the code waits for a database query or a file read, that thread just sits there. This works well until you have thousands of open connections, many of them idle: long-polling chat clients, for example, or slow mobile users. Each waiting thread still costs memory and scheduling time. This is the old C10K problem, Dan Kegel's name for serving ten thousand clients at once on one machine.
 
-Node runs your code in a single thread with an event loop. When you ask for I/O, you pass a callback and return immediately; when the data arrives, the loop calls your function. Underneath, Node uses the libev and libeio C libraries for the actual non-blocking work. Nginx has served HTTP this way since 2004, and Python's Twisted and Ruby's EventMachine offer similar models. What Node adds is that the whole platform is non-blocking from the start, so you cannot accidentally call a blocking database driver and freeze the server, and the language is one that millions of web developers already know from the browser.
+Node runs your code in a single thread with an event loop. When you ask for I/O, you pass a callback and return immediately; when the data arrives, the loop calls your function. Underneath, Node uses the libev and libeio C libraries for the actual non-blocking work. Nginx has served HTTP this way since 2004, and Python's Twisted and Ruby's EventMachine offer similar models. What Node adds is that the whole platform is non-blocking from the start, so you are much less likely to call a blocking database driver by accident and freeze the server, and the language is one that millions of web developers already know from the browser.
 
 ## What it costs
 

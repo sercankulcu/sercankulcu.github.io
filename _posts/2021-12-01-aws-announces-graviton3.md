@@ -15,9 +15,9 @@ Amazon Web Services announced Graviton3 on November 30, 2021, at its re:Invent c
 
 ## What AWS announced
 
-Graviton3 has 64 cores based on Arm's Neoverse V1 design, a more powerful core than the Neoverse N1 used in Graviton2. Compared with Graviton2, AWS claims up to 25% better compute performance, up to twice the floating-point performance, twice the speed for cryptographic work, and up to three times better performance for machine learning inference. The machine learning gain comes mainly from wider vector units (Arm's Scalable Vector Extension) and support for the bfloat16 number format, which many neural networks use.
+Graviton3 has 64 cores. AWS has not named the Arm design behind them, but the new features point to Neoverse V1, a more powerful core than the Neoverse N1 used in Graviton2. Compared with Graviton2, AWS claims up to 25% better compute performance, up to twice the floating-point performance, twice the speed for cryptographic work, and up to three times better performance for machine learning inference. The machine learning gain comes mainly from wider vector units (Arm's Scalable Vector Extension) and support for the bfloat16 number format, which many neural networks use.
 
-The memory system also changes. C7g is the first cloud instance type to use DDR5 memory, which AWS says gives about 50% more memory bandwidth than DDR4. For many server programs this matters as much as core speed, because cores spend a lot of time waiting for data. AWS also says Graviton3 uses up to 60% less energy than comparable x86-based EC2 instances for the same performance.
+The memory system also changes. C7g is the first cloud instance type to use DDR5 memory, which AWS says gives about 50% more memory bandwidth than the DDR4 in Graviton2 instances. For many server programs this matters as much as core speed, because cores spend a lot of time waiting for data. AWS also says Graviton3 uses up to 60% less energy than comparable EC2 instances for the same performance.
 
 These are vendor numbers from the launch keynote, measured on workloads AWS chose. Independent benchmarks will come only when the instances leave preview.
 
@@ -31,7 +31,7 @@ Graviton2, announced in December 2019 and generally available in 2020, was the r
 
 Intel's Xeon and AMD's EPYC processors are designed for a wide market: banks, universities, telecom companies, cloud providers. A cloud provider has a narrower and very well measured workload. It knows how many web servers, databases, containers and batch jobs it runs, and it can design a chip around that mix. It can also choose its own trade-offs between core count, power and cost, instead of paying for features its customers rarely use.
 
-There is a business reason as well. Every Graviton instance is one fewer server bought from Intel or AMD, and a cheaper option inside AWS keeps price-sensitive customers from moving elsewhere. AWS is not alone in this direction. Google has designed its own TPU chips for machine learning since 2016, and Apple's M1 laptops, released in November 2020, convinced many people that Arm cores could compete with x86 at the high end.
+There is a business reason as well. Every Graviton server is one fewer server bought from Intel or AMD, and a cheaper option inside AWS keeps price-sensitive customers from moving elsewhere. AWS is not alone in this direction. Google has used its own TPU chips for machine learning since 2015, and Apple's M1 laptops, released in November 2020, convinced many people that Arm cores could compete with x86 at the high end.
 
 ## The costs for customers
 
@@ -41,10 +41,10 @@ There is also lock-in. An x86 server design runs in every cloud and in your own 
 
 ## My view
 
-I find Graviton3 more interesting as a sign than as a chip. The main cloud provider is now designing processors on a regular schedule, with real changes in each generation, and the gains it claims come as much from memory bandwidth and vector units as from raw core speed. For developers the practical lesson is to make Arm builds part of normal CI now, because the cheapest instance in the catalog is increasingly likely to be an Arm one. For Intel and AMD, a customer that was once their biggest buyer is becoming a competitor.
+I find Graviton3 more interesting as a sign than as a chip. The main cloud provider is now designing processors on a regular schedule, with real changes in each generation, and the gains it claims come as much from memory bandwidth and vector units as from raw core speed. For developers the practical lesson is to make Arm builds part of normal CI now, because the cheapest instance in the catalog is increasingly likely to be an Arm one. For Intel and AMD, one of their biggest customers is becoming a competitor.
 
 ## Afterwards
 
 In May 2022, Graviton3 EC2 instances launched as the C7g family, with instance sizes from c7g.medium (1 vCPU, 2 GB RAM) to c7g.16xlarge (64 vCPUs, 128 GB RAM). Microsoft Azure announced Cobalt (based on Neoverse N2) in November 2023. Graviton4 (Neoverse V2, 96 cores), announced at re:Invent 2023, continued the cadence. Google announced its general compute Arm chip, Axion (based on Neoverse V2), in 2024.
 
-**Sources:** [Join the Preview – Amazon EC2 C7g Instances Powered by New AWS Graviton3 Processors](https://aws.amazon.com/blogs/aws/join-the-preview-amazon-ec2-c7g-instances-powered-by-new-aws-graviton3-processors/), [AWS Graviton Processors](https://aws.amazon.com/ec2/graviton/), [AWS announces three new Amazon EC2 instances powered by AWS-designed chips](https://press.aboutamazon.com/2021/11/aws-announces-three-new-amazon-ec2-instances-powered-by-aws-designed-chips)
+**Sources:** [Join the Preview – Amazon EC2 C7g Instances Powered by New AWS Graviton3 Processors](https://aws.amazon.com/blogs/aws/join-the-preview-amazon-ec2-c7g-instances-powered-by-new-aws-graviton3-processors/), [AWS Graviton Processors](https://aws.amazon.com/ec2/graviton/), [Tensor Processing Unit (Wikipedia)](https://en.wikipedia.org/wiki/Tensor_Processing_Unit), [AWS announces three new Amazon EC2 instances powered by AWS-designed chips](https://press.aboutamazon.com/2021/11/aws-announces-three-new-amazon-ec2-instances-powered-by-aws-designed-chips)

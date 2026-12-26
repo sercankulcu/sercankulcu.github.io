@@ -27,7 +27,7 @@ From the early hands-on reports I have read, the effect is real; small text is v
 
 The Retina Display is also a software story. Apple solved the problem of old apps in a simple way: the screen is exactly twice as wide and twice as tall in pixels, so iOS keeps describing the screen as 320 by 480 "points" and draws each point with four pixels. An app written for the 3GS runs unchanged and fills the screen. Text and standard controls drawn by the system become sharp automatically, while bitmap images are scaled up and look soft next to them.
 
-To look right, an app needs a second set of images at double resolution, which iOS picks up through a naming convention: a file called icon@2x.png is used instead of icon.png on the new screen. That is easy for a small app and a real amount of work for a game with hundreds of graphics. It also doubles the size of every image in the download. Compared with Android, where developers already deal with many screen sizes and densities, Apple's choice of one clean factor of two is much easier to live with.
+To look right, an app needs a second set of images at double resolution, which iOS picks up through a naming convention: a file called icon@2x.png is used instead of icon.png on the new screen. That is easy for a small app and a real amount of work for a game with hundreds of graphics. It also makes the download bigger, because the app carries both sets and each large image has four times as many pixels. Compared with Android, where developers already deal with many screen sizes and densities, Apple's choice of one clean factor of two is much easier to live with.
 
 ## Cameras and FaceTime
 

@@ -9,13 +9,13 @@ tags:
   - computing-history
 ---
 
-Mozilla released Firefox 57 yesterday, November 14, 2017, under the name Firefox Quantum, and called it the biggest update to Firefox in over a decade. For once the claim is not only marketing. Parts of the browser's engine have been replaced with new code, the interface has been redesigned, and a whole generation of add-ons has been switched off.
+Mozilla released Firefox 57 yesterday, November 14, 2017, under the name Firefox Quantum, and called it by far the biggest update since Firefox 1.0 in 2004. For once the claim is not only marketing. Parts of the browser's engine have been replaced with new code, the interface has been redesigned, and a whole generation of add-ons has been switched off.
 
 ## A CSS engine in Rust
 
 The headline change is Stylo, a new CSS engine. Every time a page loads or changes, the browser has to work out which style rules apply to every element. On a complex page that is a lot of work, and the old Gecko engine did it on one CPU core. Gecko was designed in the late 1990s, when desktop computers had one core.
 
-Stylo spreads that work across all available cores. It comes from Servo, an experimental browser engine Mozilla has been building for several years, and it is written in Rust, the programming language Mozilla itself created. Rust's main promise is memory safety without a garbage collector: the compiler rejects many of the bugs, such as data races and use-after-free errors, that make parallel C++ code dangerous. Stylo is one of the largest pieces of Rust code shipped to ordinary users so far, and Mozilla presents it as proof that the language works in a real product.
+Stylo spreads that work across all available cores. It comes from Servo, an experimental browser engine Mozilla has been building for several years, and it is written in Rust, the programming language developed at Mozilla. Rust's main promise is memory safety without a garbage collector: the compiler rejects many of the bugs, such as data races and use-after-free errors, that make parallel C++ code dangerous. Stylo is one of the largest pieces of Rust code shipped to ordinary users so far, and Mozilla presents it as proof that the language works in a real product.
 
 Quantum also builds on earlier work. Since Firefox 54, the browser has used several content processes instead of one, so a heavy tab is less likely to freeze the whole browser. Version 57 also gives priority to the tab you are looking at, so background tabs do not slow it down.
 
@@ -41,4 +41,4 @@ Quantum is Mozilla's attempt to win on performance rather than features. I think
 
 Mozilla reported a download surge after Quantum's release, but a lasting market-share recovery did not follow. Chrome's distribution advantages through Google's properties (default placement on Android and download prompts on Google.com) and an installed base of users who rarely switched limited how much the performance gains could change.
 
-**Sources:** [Firefox 57.0 Release Notes (Mozilla)](https://www.firefox.com/en-US/firefox/57.0/releasenotes/), [Mozilla's Firefox Quantum aims at Chrome (Fortune)](https://fortune.com/2017/11/14/mozilla-firefox-quantum-chrome/)
+**Sources:** [Firefox 57.0 Release Notes (Mozilla)](https://www.firefox.com/en-US/firefox/57.0/releasenotes/), [Introducing the New Firefox: Firefox Quantum (Mozilla)](https://blog.mozilla.org/blog/2017/11/14/introducing-firefox-quantum/), [Mozilla's Firefox Quantum aims at Chrome (Fortune)](https://fortune.com/2017/11/14/mozilla-firefox-quantum-chrome/)

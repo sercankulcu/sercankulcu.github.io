@@ -39,13 +39,13 @@ There is also a new reason to check the CPU list this week. Microsoft announced 
 
 ### Why the 3080 Ti for graphics
 
-NVIDIA's Ampere generation (RTX 30 series) launched in September 2020 on Samsung's 8 nm process, with the RTX 3090 at $1,499 and the RTX 3080 at $699. The RTX 3080 Ti arrived only four weeks ago, on June 3, at $1,199, and NVIDIA calls it its new gaming flagship. I choose it over the RTX 3090 because the 3090's huge 24 GB memory is more useful to creators than to games. AMD's Radeon RX 6000 series (RDNA2, October 2020) competes well in rasterization, but DLSS and NVIDIA's lead in ray tracing still tip the balance for me.
+NVIDIA's Ampere generation (RTX 30 series) launched in September 2020 on Samsung's 8 nm process, with the RTX 3090 at $1,499 and the RTX 3080 at $699. The RTX 3080 Ti arrived only four weeks ago, on June 3, at $1,199, and NVIDIA calls it its new gaming flagship. I choose it over the RTX 3090 because the 3090's huge 24 GB memory is more useful to creators than to games. AMD's Radeon RX 6000 series (RDNA2, November 2020) competes well in rasterization, but DLSS and NVIDIA's lead in ray tracing still tip the balance for me.
 
 For storage, PCIe 4.0 NVMe drives are now normal in enthusiast builds, and Samsung's 980 Pro is the mainstream performance choice.
 
 ### What it would really cost
 
-At list prices the machine is roughly **$2,500–3,000**. In practice, in the U.S. market of this summer, it will often be much more, because almost nobody is selling the GPU at list price.
+At list prices the machine is roughly **$3,000–3,300**. In practice, in the U.S. market of this summer, it will often be much more, because almost nobody is selling the GPU at list price.
 
 ### Verdict
 

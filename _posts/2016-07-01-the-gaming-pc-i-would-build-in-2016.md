@@ -15,7 +15,7 @@ For four years, every high-end graphics card was made on the same 28 nm process,
 
 ### Why this summer is different
 
-The GTX 1080 went on sale on May 27 and the GTX 1070 on June 10, both built on TSMC's 16 nm FinFET process. The jump from 28 nm gives something rare: much more performance and much lower power at the same time. The GTX 1080 is clearly faster than the GTX 980 Ti while using roughly 80 watts less under load.
+The GTX 1080 went on sale on May 27 and the GTX 1070 on June 10, both built on TSMC's 16 nm FinFET process. The jump from 28 nm gives something rare: much more performance and much lower power at the same time. The GTX 1080 is clearly faster than the GTX 980 Ti while its rated power is 70 watts lower (180 W against 250 W).
 
 That changes what a single card can do. High-refresh 1440p, which needed a GTX 980 Ti or Titan X and still had rough edges, becomes comfortable with a GTX 1080. VR is now a real reason to buy: the Oculus Rift launched in March and the HTC Vive in April, and NVIDIA's "VR Ready" label starts at the GTX 970. The 1080 handles both VR and 1440p without compromise.
 

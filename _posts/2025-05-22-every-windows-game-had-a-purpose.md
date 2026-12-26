@@ -1,6 +1,6 @@
 ---
 title: 'Every Windows Game Had a Purpose'
-excerpt: "Windows 3.0 shipped 35 years ago with a card game that taught people to drag and drop. Solitaire, Minesweeper, Hearts, FreeCell and Pinball each had a job besides fun."
+excerpt: "Windows 3.0 shipped 35 years ago with a card game that taught people to drag and drop. Solitaire, Minesweeper, Hearts and FreeCell each had a job besides fun."
 date: 2025-05-22
 permalink: /posts/2025/05/every-windows-game-had-a-purpose/
 tags:
@@ -34,13 +34,14 @@ Under the table, the game used NetDDE, the network version of the data exchange 
 
 Windows 3.1 was a 16-bit system. Microsoft wanted developers to start writing 32-bit programs, so it released Win32s, an extension that let a subset of 32-bit Windows programs run on Windows 3.1. A layer like this, which translates calls between 16-bit and 32-bit code, is often called a thunking layer.
 
-FreeCell, written by Jim Horne, was installed with Win32s as a 32-bit application. If FreeCell started, the 32-bit extensions were working. If it failed, something in the setup was wrong. Microsoft's own troubleshooting notes for Win32s mention FreeCell by name for this reason. A game made a good test case because people actually wanted to run it.
+FreeCell, written by Jim Horne, had already appeared in a Microsoft Entertainment Pack. It was then installed with Win32s as a 32-bit application. If FreeCell started, the 32-bit extensions were working. If it failed, something in the setup was wrong. Microsoft's own troubleshooting notes for Win32s mention FreeCell by name for this reason. A game made a good test case because people actually wanted to run it.
 
 ## Pinball: a game that found a bug
 
 3D Pinball for Windows, with its Space Cadet table, came from Full Tilt! Pinball by Cinematronics. A version of it was included in Microsoft Plus! for Windows 95 and then in Windows NT 4.0 and later versions up to Windows XP.
 
-Dave Plummer, the Microsoft engineer who ported it to Windows NT, has explained that his version had no frame-rate limit. On the slower machine he used it ran at a normal speed, but on later, faster processors it drew thousands of frames per second and kept one CPU core fully busy. A frame limiter fixed it later. The version of the story that circulates online also says Pinball was meant to show Sun's Scott McNealy that Windows could handle real-time work.
+Raymond Chen of Microsoft told the story of its bug on his blog in 2005. The program had been written for Windows 95, with a loop that simply painted frames as fast as possible. When he looked at it for Windows XP, it was drawing more than a million frames per second on the hardware of the day and using 100% of the CPU. He added a limit of 120 frames per second, and the CPU use dropped to 1%.
+
 ## What the games teach about technology
 
 The lesson I take from these games is simple: people learn a new tool fastest when they have a reason to use it that has nothing to do with the tool.
@@ -48,8 +49,12 @@ The lesson I take from these games is simple: people learn a new tool fastest wh
 - **Practice hides inside play.** Nobody calls Solitaire a mouse tutorial, yet it trained millions of people.
 - **A demo is stronger than an explanation.** Hearts showed a network working, which is more convincing than a diagram of one.
 - **A good test is one people run willingly.** FreeCell checked an installation every time someone opened it.
-- **Small programs reveal big assumptions.** Pinball's timing bug only appeared when hardware became faster than its author expected.
+- **Small programs reveal big assumptions.** Pinball drew as fast as it could, and on the faster hardware of a few years later that meant a million frames per second.
 
 When I teach students how to use a computer for the first time, I still think about this. Exercises work better when the student wants the result, not only the skill. (Our [computer fundamentals course](/teaching/computer-and-introduction-to-programming/?lang=en) starts with these basic skills.)
 
-**Sources:** [Wikipedia: Windows 3.0](https://en.wikipedia.org/wiki/Windows_3.0), [Wikipedia: List of games included with Windows](https://en.wikipedia.org/wiki/List_of_games_included_with_Windows), [Wikipedia: Microsoft Minesweeper](https://en.wikipedia.org/wiki/Microsoft_Minesweeper), [Wikipedia: Microsoft FreeCell](https://en.wikipedia.org/wiki/Microsoft_FreeCell), [Wikipedia: Win32s](https://en.wikipedia.org/wiki/Win32s), [MIT mirror of Microsoft KB: How to Troubleshoot Win32s Installation Problems](https://web.mit.edu/cascon-project/microsoft/q106715.htm), [Wikipedia: Full Tilt! Pinball](https://en.wikipedia.org/wiki/Full_Tilt!_Pinball), [The Register: Pinball on Windows NT (2022)](https://www.theregister.com/offbeat/2022/01/07/notes-on-the-untimely-demise-of-3d-pinball-for-windows/1108520)
+## Afterwards
+
+In September 2025 Dave Plummer, the engineer who ported Pinball to Windows NT, said that the bug was in his own game engine: it ran at 60 to 90 frames per second on the MIPS machine he used, and at about 5,000 on much faster computers years later. In December 2026 he also said that Pinball was meant to show Sun's Scott McNealy that Windows could handle real-time work. That is his own recollection.
+
+**Sources:** [Wikipedia: Windows 3.0](https://en.wikipedia.org/wiki/Windows_3.0), [Wikipedia: List of games included with Windows](https://en.wikipedia.org/wiki/List_of_games_included_with_Windows), [Wikipedia: Microsoft Minesweeper](https://en.wikipedia.org/wiki/Microsoft_Minesweeper), [Wikipedia: Microsoft FreeCell](https://en.wikipedia.org/wiki/Microsoft_FreeCell), [Wikipedia: Win32s](https://en.wikipedia.org/wiki/Win32s), [MIT mirror of Microsoft KB: How to Troubleshoot Win32s Installation Problems](https://web.mit.edu/cascon-project/microsoft/q106715.htm), [Wikipedia: Full Tilt! Pinball](https://en.wikipedia.org/wiki/Full_Tilt!_Pinball), [Raymond Chen: What one Windows XP feature am I most proud of? (2005)](https://devblogs.microsoft.com/oldnewthing/20051201-09/?p=33133), [The Register: Pinball on Windows NT (2022)](https://www.theregister.com/offbeat/2022/01/07/notes-on-the-untimely-demise-of-3d-pinball-for-windows/1108520), [The Register: Dave Plummer's worst Windows bug (2025)](https://www.theregister.com/2025/09/09/dave_plummers_worst_windows_bug), [Windows Latest: the hidden jobs of the Windows games (2026)](https://www.windowslatest.com/2026/12/10/teaching-your-mom-how-to-right-click-an-ex-microsoft-engineer-reveals-solitaire-minesweeper-and-pinball-each-had-a-hidden-job-in-windows-and-now-solitaire-just-shows-you-ads/)

@@ -37,7 +37,7 @@ def handler(event, context):
     key = event['Records'][0]['s3']['object']['key']
     
     obj = s3.get_object(Bucket=bucket, Key=key)
-    image = Image.open(io.BytesIO(obj['Body'].read()))
+    image = Image.open(io.BytesIO(obj['Body'].read())).convert('RGB')
     image.thumbnail((800, 800))
     
     buffer = io.BytesIO()

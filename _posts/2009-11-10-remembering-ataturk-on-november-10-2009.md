@@ -20,7 +20,7 @@ Ninety years is long enough for a story to turn into a picture in a school book.
 
 Samsun has one more connection that I like to remember. In September 1924, visiting the city again, Atatürk spoke to a meeting of teachers. In that speech he said that for everything in the world, for civilisation, for life and for success, the truest guide is science. The sentence is now written on the walls of many Turkish schools, and that is part of the problem: words we see every day become decoration.
 
-What strikes me when I read it again is who he was talking to. He did not say it to scientists or generals. He said it to teachers, a year after the Republic was founded, in a country where most people could not read. He seems to have understood that a new state would not last on military victory alone. It needed classrooms.
+What strikes me when I read it again is who he was talking to. He did not say it to scientists or generals. He said it to teachers, less than a year after the Republic was founded, in a country where most people could not read. He seems to have understood that a new state would not last on military victory alone. It needed classrooms.
 
 ## Science in 2009
 

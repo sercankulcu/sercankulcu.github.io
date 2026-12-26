@@ -8,7 +8,7 @@ tags:
   - computer-engineering
   - education
 ---
-Last November, OpenAI opened ChatGPT to the public. Within weeks, students were using it for homework, teachers were rewriting exams, and families were asking at dinner whether there was any point in learning to program. By January it reportedly had 100 million monthly users, which, if the estimate is right, made it the fastest-growing consumer app on record.
+Last November, OpenAI opened ChatGPT to the public. Within weeks, students were using it for homework, teachers were rewriting exams, and families were asking at dinner whether there was any point in learning to program. By January it reportedly had 100 million monthly users, which, if the estimate is right, made it the fastest-growing consumer app on record at that time.
 
 So the question I hear most this September is direct: should I still study computer engineering?
 
