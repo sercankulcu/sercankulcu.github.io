@@ -79,6 +79,10 @@ APPS = {
 }
 
 GAMES = {
+    '/game/rc-car-race/': ('kumandali-araba-yarisi', 'Kumandalı Araba Yarışı · Ücretsiz Oyuncak Araba Oyunu',
+        "Kumandalı oyuncak arabalarla salonda, mutfakta ve bahçede yarışın: üç tur, üç rakip, piller, rampalar ve dökülen süt. Ücretsiz, üyeliksiz."),
+    '/game/peg-solitaire/': ('solo-test', 'Solo Test · Online Oyna, Bilgisayara Çözdür',
+        "Solo Test'i tarayıcıda ücretsiz oynayın: taşları atlatarak tek taş bırakın ya da kaç taş kalacağını söyleyin, bilgisayar tam o kadar bıraksın."),
     '/game/junkyard-duel/': ('hurdalik-duellosu', 'Hurdalık Düellosu · Otomatik Dövüş Oyunu',
         "Tarayıcıda ücretsiz otomatik dövüş oyunu: hurda parçalar alın, aracınıza yan yana takın, aynı parçaları birleştirin ve üç canla on rakibi yenin."),
     '/game/hazelnut-clash/': ('findik-kapismasi', 'Fındık Kapışması · Üçe Üç Arena Oyunu',

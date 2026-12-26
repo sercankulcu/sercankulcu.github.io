@@ -1,0 +1,658 @@
+---
+layout: without-sidebar
+title: "Peg Solitaire"
+permalink: /game/peg-solitaire/
+last_modified_at: 2026-12-26
+content_width: 900
+excerpt: "Jump pegs over each other until one is left, or let the computer play: tell it how many pegs to leave and it stops with exactly that many."
+hreflang: {en: "/game/peg-solitaire/", tr: "/game/tr/solo-test/"}
+lang: en
+seo_title: "Peg Solitaire Online · Play or Watch It Solved"
+og_image: https://sercankulcu.github.io/images/games/peg-solitaire.jpg
+game_genre: "Puzzle"
+---
+
+<style>
+.pegs-app,.pegs-app *,.pegs-app *::before,.pegs-app *::after{box-sizing:border-box}
+.pegs-app{width:min(900px,calc(100% - 24px));margin:.5rem auto 1.5rem;color:var(--global-text-color);font-family:inherit}
+:where(.pegs-app) :is(span,p,b,strong){transition:none}
+.pegs-app button{font:inherit}
+.pegs-app .pegs-mode{grid-auto-columns:auto}
+.pegs-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.pegs-app .pegs-title{margin:0;color:var(--global-text-color);font-size:clamp(1.35rem,4vw,1.6rem);font-weight:750;letter-spacing:-.04em}
+.pegs-header-actions{display:flex;gap:8px}
+.pegs-help{display:grid;place-items:center;width:44px;height:44px;flex:0 0 44px;padding:0;border:1px solid var(--game-line);border-radius:50%;background:transparent;color:var(--global-text-color);font-weight:800;font-size:1.05rem;cursor:pointer}
+.pegs-help svg{width:20px;height:20px;fill:currentColor}
+
+.pegs-seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:2px;padding:3px;border:1px solid var(--game-line);border-radius:999px;background:var(--game-track)}
+.pegs-seg button{min-height:44px;padding:0 14px;border:0;border-radius:999px;background:transparent;color:var(--global-text-color);font-size:.9rem;font-weight:700;line-height:1.1;cursor:pointer}
+.pegs-seg button[aria-pressed="true"]{background:var(--tool-primary);color:#fff}
+@media(hover:hover){.pegs-seg button[aria-pressed="false"]:hover{background:rgba(127,127,127,.22)}}
+
+.pegs-stage{position:relative;width:100%;aspect-ratio:1;margin:0 auto;-webkit-user-select:none;user-select:none}
+.pegs-stage svg{display:block;width:100%;height:100%;overflow:visible}
+.pegs-hole{position:absolute;width:11%;height:11%;margin:-5.5% 0 0 -5.5%;padding:0;border:0;border-radius:50%;background:none;cursor:default;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.pegs-hole.is-peg{cursor:grab;touch-action:none}
+.pegs-hole.is-goal{cursor:pointer}
+.pegs-stage.is-auto .pegs-hole{cursor:default}
+.pegs-app .pegs-hole:focus-visible{outline:4px solid #fff;outline-offset:1px;box-shadow:0 0 0 7px #1b1b1b}
+.pegs-peg.is-held .pegs-body{transform:scale(1.16)}
+.pegs-peg.is-held .pegs-ring{opacity:1}
+.pegs-body{transition:transform .12s}
+.pegs-ring{opacity:0;fill:none;stroke:#fff;stroke-width:6}
+.pegs-peg.is-hint .pegs-ring{opacity:1;stroke:#ffe14d}
+.pegs-goal{fill:rgba(255,255,255,.28);stroke:#fff;stroke-width:5;visibility:hidden}
+.pegs-goal.is-on{visibility:visible}
+.pegs-goal.is-hint{stroke:#ffe14d;fill:rgba(255,225,77,.35)}
+@media(prefers-reduced-motion:no-preference){.pegs-goal.is-on{animation:pegs-pulse .8s ease-in-out infinite alternate}@keyframes pegs-pulse{from{opacity:.55}to{opacity:1}}}
+
+.pegs-app .pegs-status{display:flex;align-items:center;justify-content:center;min-height:52px;margin:0;color:var(--global-text-color);font-size:1.05rem;font-weight:700;line-height:1.3;text-align:center}
+.pegs-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.pegs-stats>div{display:flex;flex-direction:column;align-items:center;text-align:center}
+.pegs-stats small{color:var(--global-text-color-light);font-size:.7rem;font-weight:600;letter-spacing:.03em;line-height:1.3;text-transform:uppercase}
+.pegs-stats strong{font-size:1.3rem;font-weight:800;line-height:1.25;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pegs-order{display:grid;gap:10px}
+.pegs-order[hidden]{display:none}
+.pegs-order-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.pegs-order-row>span{font-size:.95rem;font-weight:700}
+.pegs-step{display:flex;align-items:center;gap:4px}
+.pegs-step button{width:46px;height:46px;border:1px solid var(--game-line);border-radius:50%;background:transparent;color:var(--global-text-color);font-size:1.4rem;font-weight:700;line-height:1;cursor:pointer}
+.pegs-step output{min-width:52px;font-size:2rem;font-weight:900;line-height:1;text-align:center;font-variant-numeric:tabular-nums}
+.pegs-speed button{min-width:52px;min-height:40px;padding:0 10px}
+.pegs-controls{display:flex;flex-wrap:wrap;gap:8px}
+.pegs-btn{flex:1 1 0;min-width:0;min-height:46px;padding:4px 10px;border:1px solid var(--game-line);border-radius:999px;background:transparent;color:var(--global-text-color);font-size:.92rem;font-weight:800;line-height:1.15;cursor:pointer}
+.pegs-btn[hidden]{display:none}
+.pegs-controls .pegs-btn{padding-inline:6px;white-space:nowrap}
+.pegs-btn.is-primary{border-color:var(--tool-primary);background:var(--tool-primary);color:#fff}
+.pegs-app button:disabled{opacity:.5;cursor:default}
+@media(hover:hover){.pegs-btn:hover:not(:disabled),.pegs-step button:hover:not(:disabled){background:rgba(127,127,127,.12)}.pegs-btn.is-primary:hover:not(:disabled){background:var(--tool-primary-hover)}}
+.pegs-app button:focus-visible{outline:3px solid var(--global-link-color);outline-offset:2px}
+
+.pegs-dialog{width:min(560px,calc(100vw - 24px));max-height:min(80vh,720px);padding:0;border:1px solid var(--global-border-color);border-radius:16px;background:var(--global-bg-color);color:var(--global-text-color);box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.pegs-dialog::backdrop{background:rgba(0,0,0,.45)}
+.pegs-dialog-head{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-bottom:1px solid var(--global-border-color);background:var(--global-bg-color)}
+.pegs-dialog .pegs-dialog-head h2{margin:0;padding:0;border:0;font-size:1.1rem}
+.pegs-dialog-close{width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:inherit;font-size:1.5rem;cursor:pointer}
+.pegs-dialog-body{padding:14px 18px 18px;line-height:1.55}
+.pegs-dialog .pegs-dialog-body p{margin:0 0 .6em}
+.pegs-dialog .pegs-dialog-body h3{margin:1em 0 .35em;font-size:.95rem}
+.pegs-dialog-body ul{margin:.2em 0 .6em;padding-left:1.2em}
+
+@media(min-width:820px){
+  .pegs-main{display:grid;grid-template-columns:min(560px,max(340px,calc(100vh - 190px))) 330px;justify-content:center;column-gap:36px;align-items:center}
+  .pegs-side{display:grid;gap:18px}
+}
+@media(max-width:819px){
+  .pegs-main{display:flex;flex-direction:column;gap:8px}
+  .pegs-side{display:contents}
+  .pegs-mode{order:-5}.pegs-order{order:-4}.pegs-stats{order:-3}.pegs-status{order:-2}
+  .pegs-app .pegs-status{min-height:44px;font-size:1rem}
+  .pegs-stage{width:min(100%,560px,max(250px,calc(100svh - 376px)))}
+  .is-cpu .pegs-stats{display:none}
+  .is-cpu .pegs-controls{order:-3}
+  .is-cpu .pegs-stage{width:min(100%,560px,max(240px,calc(100svh - 430px)))}
+  .pegs-mode,.pegs-order,.pegs-stats,.pegs-controls{width:100%;max-width:560px;margin-inline:auto}
+}
+@media(max-width:480px){.pegs-app{width:100%}.pegs-header{margin-bottom:6px}.pegs-order{gap:6px}}
+@media(prefers-reduced-motion:reduce){.pegs-app *{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="/assets/css/games.css">
+
+<div class="pegs-app" id="pegs-app">
+  <header class="pegs-header">
+    <h1 class="pegs-title" data-i18n="title">Peg Solitaire</h1>
+    <div class="pegs-header-actions">
+      <button class="pegs-help" id="pegs-sound" type="button" aria-label="Turn sound off" data-i18n-attr="aria-label:mute"></button>
+      <button class="pegs-help" id="pegs-help" type="button" aria-haspopup="dialog" aria-controls="pegs-help-dialog" aria-label="How to play" data-i18n-attr="aria-label:howTo">?</button>
+    </div>
+  </header>
+  <div class="pegs-main">
+    <div class="pegs-stage" id="pegs-stage" role="group" aria-label="Board with 33 holes" data-i18n-attr="aria-label:boardL">
+      <svg id="pegs-svg" viewBox="0 0 800 800" aria-hidden="true"></svg>
+    </div>
+    <div class="pegs-side">
+      <div class="pegs-seg pegs-mode" id="pegs-mode" role="group" aria-label="Who plays" data-i18n-attr="aria-label:whoPlays">
+        <button type="button" data-mode="me" aria-pressed="true" data-i18n="modeMe">I play</button>
+        <button type="button" data-mode="cpu" aria-pressed="false" data-i18n="modeCpu">Computer plays</button>
+      </div>
+      <div class="pegs-stats">
+        <div><small data-i18n="left">Pegs left</small><strong id="pegs-left">32</strong></div>
+        <div><small data-i18n="moves">Moves</small><strong id="pegs-moves">0</strong></div>
+        <div><small data-i18n="bestL">Best</small><strong id="pegs-best">–</strong></div>
+      </div>
+      <div class="pegs-order" id="pegs-order" hidden>
+        <div class="pegs-order-row"><span id="pegs-target-label" data-i18n="targetL">Pegs to leave</span>
+          <div class="pegs-step" role="group" aria-labelledby="pegs-target-label">
+            <button type="button" id="pegs-less" aria-label="Fewer" data-i18n-attr="aria-label:less">−</button>
+            <output id="pegs-target">1</output>
+            <button type="button" id="pegs-more" aria-label="More" data-i18n-attr="aria-label:more">+</button>
+          </div></div>
+        <div class="pegs-order-row"><span id="pegs-speed-label" data-i18n="speedL">Speed</span>
+          <div class="pegs-seg pegs-speed" id="pegs-speed" role="group" aria-labelledby="pegs-speed-label">
+            <button type="button" data-speed="1">1×</button><button type="button" data-speed="2">2×</button><button type="button" data-speed="4">4×</button>
+          </div></div>
+      </div>
+      <p class="pegs-status" id="pegs-status" role="status" aria-live="polite"></p>
+      <div class="pegs-controls">
+        <button class="pegs-btn is-primary" id="pegs-play" type="button" data-i18n="play" hidden>Play</button>
+        <button class="pegs-btn" id="pegs-hint" type="button" data-i18n="hint">Hint</button>
+        <button class="pegs-btn" id="pegs-undo" type="button" data-i18n="undo">Take back</button>
+        <button class="pegs-btn" id="pegs-new" type="button" data-i18n="newGame">New game</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<dialog class="pegs-dialog" id="pegs-help-dialog" aria-labelledby="pegs-help-title">
+  <div class="pegs-dialog-head">
+    <h2 id="pegs-help-title" data-i18n="howTo">How to play</h2>
+    <button class="pegs-dialog-close" type="button" data-close aria-label="Close" data-i18n-attr="aria-label:close">×</button>
+  </div>
+  <div class="pegs-dialog-body" data-i18n-html="help">
+    <p>Leave as few pegs on the board as you can. The perfect game ends with one peg, right in the middle.</p>
+    <h3>Playing</h3>
+    <ul>
+      <li>A peg jumps over the peg next to it into the empty hole behind. The peg it jumped over leaves the board.</li>
+      <li>Jumps go left, right, up or down, never diagonally.</li>
+      <li>Drag a peg to its hole, or tap the peg and then the hole. On the keyboard, move with the arrow keys and press Enter.</li>
+      <li>The game ends when no peg can jump. Jumps made one after another with the same peg count as one move.</li>
+    </ul>
+    <h3>Letting the computer play</h3>
+    <ul>
+      <li>Choose <b>Computer plays</b>, say how many pegs it should leave and press <b>Play</b>. It stops with exactly that many, and it finds a new way each time.</li>
+      <li>It goes on from the pegs on the board. To see a whole game, press <b>New game</b> first.</li>
+      <li>From the full board it can leave any number from 1 to 19, and also 21, 22 or 26. A search of every possible game shows that no game ends with 20 pegs.</li>
+    </ul>
+    <h3>Help and best result</h3>
+    <ul>
+      <li><b>Hint</b> shows a good jump and tells you the fewest pegs you can still reach.</li>
+      <li>Your best result counts only games played without a hint or the computer. Taking jumps back is allowed.</li>
+    </ul>
+    <h3>Tips</h3>
+    <ul>
+      <li>Clear the four arms early. A peg left alone at the edge is hard to bring back.</li>
+      <li>Try to keep the pegs together, close to the middle.</li>
+    </ul>
+  </div>
+</dialog>
+
+<script src="/assets/js/tool-i18n.js"></script>
+<script src="/assets/js/game-share.js"></script>
+<script src="/assets/js/game-end.js"></script>
+<script>
+(() => {
+"use strict";
+/* ---- The computer player. It runs in a worker, so the page never waits for it. ---- */
+function Solver(boardOnly) {
+  /* The 33 holes, row by row. A board is two numbers: holes 0-16 in lo, holes 17-32 in hi. */
+  const HOLES = [], AT = {};
+  for (let r = 0; r < 7; r++) for (let c = 0; c < 7; c++) if (r > 1 && r < 5 || c > 1 && c < 5) { AT[r * 7 + c] = HOLES.length; HOLES.push([r, c]); }
+  const LO = i => i < 17 ? 1 << i : 0, HI = i => i < 17 ? 0 : 1 << i - 17;
+  const jumps = [];
+  HOLES.forEach(([r, c], a) => [[0, 1], [1, 0], [0, -1], [-1, 0]].forEach(([y, x]) => {
+    const o = AT[(r + y) * 7 + c + x], b = AT[(r + 2 * y) * 7 + c + 2 * x];
+    if (o === undefined || b === undefined || c + 2 * x < 0 || c + 2 * x > 6) return;
+    jumps.push({ a, o, b, tl: LO(a) | LO(o), th: HI(a) | HI(o), el: LO(b), eh: HI(b) });
+  }));
+  if (boardOnly) return { HOLES, jumps };
+  const J = jumps.length;
+  /* The same board turned or mirrored is searched once. For each of the 8 views, tables turn a half board at a time. */
+  const views = [];
+  for (let s = 0; s < 8; s++) {
+    const to = HOLES.map(([r, c]) => { let y = r, x = c; if (s & 4) x = 6 - x; for (let k = 0; k < (s & 3); k++) [y, x] = [x, 6 - y]; return AT[y * 7 + x]; });
+    const half = (n, from) => {
+      const l = new Int32Array(1 << n), h = new Int32Array(1 << n);
+      for (let v = 1; v < 1 << n; v++) { const k = 31 - Math.clz32(v), rest = v ^ 1 << k; l[v] = l[rest] | LO(to[from + k]); h[v] = h[rest] | HI(to[from + k]); }
+      return [l, h];
+    };
+    views.push([half(17, 0), half(16, 17)]);
+  }
+  /* 33 holes fit one 32-bit key: every jump changes each of the three diagonal colours by one,
+     so in one game hole 0 is always known from the others and can be left out. */
+  function keyOf(lo, hi) {
+    let bl = lo, bh = hi;
+    for (let s = 1; s < 8; s++) {
+      const A = views[s][0], B = views[s][1], h = A[1][lo] | B[1][hi];
+      if (h > bh) continue;
+      const l = A[0][lo] | B[0][hi];
+      if (h < bh || l < bl) { bh = h; bl = l; }
+    }
+    return (bl >>> 1 | bh << 16) >>> 0;
+  }
+  let table, size, used;
+  const clear = () => { size = 1 << 16; used = 0; table = new Uint32Array(size); };
+  const place = k => { let i = Math.imul(k, 0x9E3779B1) >>> 0 & size - 1; while (table[i]) { if (table[i] === k) return false; i = i + 1 & size - 1; } table[i] = k; return true; };
+  function seen(k) {
+    if (!k) return false;
+    if (!place(k)) return true;
+    if (++used * 2 > size) { const old = table; size *= 2; table = new Uint32Array(size); for (let i = 0; i < old.length; i++) if (old[i]) place(old[i]); }
+    return false;
+  }
+  const order = Int32Array.from({ length: J }, (_, i) => i);
+  /* A mixed order gives another solution each time. For one peg, jumps from the edge towards the middle come first. */
+  const far = i => (HOLES[i][0] - 3) ** 2 + (HOLES[i][1] - 3) ** 2;
+  const pull = jumps.map(m => far(m.b) - far(m.a)), rank = new Float64Array(J);
+  const shuffle = inward => { for (let i = 0; i < J; i++) rank[i] = Math.random() * 6 + (inward ? pull[i] : 0); order.sort((x, y) => rank[x] - rank[y]); };
+  const CL = LO(16), CH = HI(16);
+  /* goal: the number of pegs to be left with no jump open; centre: the last peg must stand in the middle.
+     goal 0 looks through everything for the fewest pegs that can be left. */
+  function run(lo0, hi0, goal, centre, cap = 1e9) {
+    clear(); shuffle(goal < 2);
+    const count = v => { let n = 0; while (v) { v &= v - 1; n++; } return n; };
+    const path = [];
+    let best = 99, bestPath = [];
+    function walk(lo, hi, n) {
+      if (goal && n < goal) return false;
+      if (goal > 1 && n === goal) { for (let k = 0; k < J; k++) { const m = jumps[k]; if ((lo & m.tl) === m.tl && (hi & m.th) === m.th && !(lo & m.el) && !(hi & m.eh)) return false; } return true; }
+      if (n === 1 && (goal === 1 || !goal)) { if (centre) return lo === CL && hi === CH; best = 1; bestPath = path.slice(); return true; }
+      if (used > cap || seen(keyOf(lo, hi))) return false;
+      let open = false;
+      for (let i = 0; i < J; i++) {
+        const k = order[i], m = jumps[k];
+        if ((lo & m.tl) !== m.tl || (hi & m.th) !== m.th || lo & m.el || hi & m.eh) continue;
+        open = true; path.push(k);
+        if (walk(lo ^ m.tl ^ m.el, hi ^ m.th ^ m.eh, n - 1)) return true;
+        path.pop();
+      }
+      if (!open && !goal && n < best) { best = n; bestPath = path.slice(); }
+      return false;
+    }
+    const ok = walk(lo0, hi0, count(lo0) + count(hi0));
+    run.used = used;
+    if (goal) return ok ? path.slice() : null;
+    return { left: best, path: bestPath };
+  }
+  /* The time to a one-peg finish varies wildly with the order of the jumps, so a few short tries come first. */
+  function middle(l, h) {
+    for (let k = 0; k < 32; k++) { const cap = 6000 << (k >> 3), p = run(l, h, 1, true, cap); if (p || run.used <= cap) return p; }
+    return undefined;
+  }
+  const split = pegs => pegs.reduce((b, v, i) => (v ? [b[0] | LO(i), b[1] | HI(i)] : b), [0, 0]);
+  return {
+    HOLES, jumps, run,
+    /* A way to stop with exactly n pegs, or null. One peg ends in the middle whenever it can. */
+    leave(pegs, n) {
+      if (n === 1) { const p = this.best(pegs); return p.left === 1 ? p.path : null; }
+      const [l, h] = split(pegs);
+      return run(l, h, n, false);
+    },
+    /* The fewest pegs that can still be left, and the way there. */
+    best(pegs) {
+      const [l, h] = split(pegs);
+      let p = middle(l, h);
+      if (p) return { left: 1, path: p };
+      const cut = p === undefined, b = run(l, h, 0, false);
+      if (cut && b.left === 1 && (p = run(l, h, 1, true))) return { left: 1, path: p };
+      return b;
+    }
+  };
+}
+const I18N = {
+  en: {
+    unmute: "Turn sound on", stop: "Stop",
+    begin: "Tap a peg, then the hole it should jump into.", goOn: "Your turn.", held: "Now tap the hole.", noJump: "This peg cannot jump now.",
+    thinking: "Thinking…", hintLine: "You can still finish with {n}.", hintMid: "You can still finish with one peg in the middle.",
+    one: "one peg", many: "{n} pegs",
+    order: "I will stop with exactly {n}.", playing: "Leaving {n}…", done: "Done: {n} left, as you asked.", result: "{n} left: {t}", doneMid: "Done: one peg, right in the middle.",
+    paused: "Stopped. You can go on yourself.", noWay: "From here I cannot stop with exactly {n}. The fewest possible is {m}. New game starts from the full board.",
+    holeA: "Row {r}, column {c}: {s}", peg: "peg", empty: "empty",
+    t0: "Perfect game!", t1: "Master", t2: "Clever", t3: "Cunning", t4: "Successful", t5: "Average", t6: "Inexperienced", t7: "Beginner",
+    endMid: "The last peg is right in the middle.", endMoves: "Moves: {n}", endBest: "Best: {n}", endHelp: "Finished with help, so it does not count as your best.",
+    look: "Look at the board", shareText: "I finished Peg Solitaire with {n} left: {t}\n{u}"
+  },
+  tr: {
+    title: "Solo Test", howTo: "Nasıl oynanır", close: "Kapat", boardL: "33 delikli tahta", whoPlays: "Kim oynuyor", modeMe: "Ben oynarım", modeCpu: "Bilgisayar oynasın",
+    left: "Kalan taş", moves: "Hamle", bestL: "En iyi", targetL: "Kaç taş bıraksın?", less: "Azalt", more: "Artır", speedL: "Hız",
+    play: "Oynat", stop: "Durdur", hint: "İpucu", undo: "Geri al", newGame: "Yeni oyun", mute: "Sesi kapat", unmute: "Sesi aç",
+    begin: "Bir taşa, sonra atlayacağı deliğe dokun.", goOn: "Sıra sende.", held: "Şimdi deliğe dokun.", noJump: "Bu taş şu anda atlayamaz.",
+    thinking: "Düşünüyorum…", hintLine: "Buradan {n} kalana kadar inebilirsin.", hintMid: "Hâlâ ortada tek taşla bitirebilirsin.",
+    one: "1 taş", many: "{n} taş",
+    order: "Tam {n} bırakacağım.", playing: "{n} bırakıyorum…", done: "Bitti: istediğin gibi {n} kaldı.", result: "{n} kaldı: {t}", doneMid: "Bitti: 1 taş kaldı, o da tam ortada.",
+    paused: "Durdum. İstersen buradan sen devam et.", noWay: "Buradan tam {n} bırakamam. En az {m} kalır. Yeni oyun'a basarsan baştan oynarım.",
+    holeA: "{r}. satır, {c}. sütun: {s}", peg: "taş", empty: "boş",
+    t0: "Kusursuz oyun!", t1: "Bilgin", t2: "Zeki", t3: "Kurnaz", t4: "Başarılı", t5: "Normal", t6: "Tecrübesiz", t7: "Acemi",
+    endMid: "Son taş tam ortada kaldı.", endMoves: "Hamle: {n}", endBest: "En iyi: {n}", endHelp: "Yardım aldığın için en iyi sonucuna yazılmadı.",
+    look: "Tahtaya bak", shareText: "Solo Test'i {n} bırakarak bitirdim: {t}\n{u}",
+    help: `
+    <p>Tahtada olabildiğince az taş bırak. Kusursuz oyun, tam ortada kalan tek taşla biter.</p>
+    <h3>Oynanış</h3>
+    <ul>
+      <li>Bir taş, yanındaki taşın üstünden arkasındaki boş deliğe atlar. Üstünden atlanan taş tahtadan çıkar.</li>
+      <li>Sağa, sola, yukarı ve aşağı atlanır; çapraz atlanmaz.</li>
+      <li>Taşı deliğe sürükle ya da önce taşa, sonra deliğe dokun. Klavyede ok tuşlarıyla gezin, Enter'a bas.</li>
+      <li>Atlayacak taş kalmayınca oyun biter. Aynı taşla art arda yapılan atlamalar tek hamle sayılır.</li>
+    </ul>
+    <h3>Bilgisayara oynatmak</h3>
+    <ul>
+      <li><b>Bilgisayar oynasın</b>'ı seç, kaç taş bırakacağını söyle ve <b>Oynat</b>'a bas. Tam o kadar taş bırakır, her seferinde başka bir yol bulur.</li>
+      <li>Tahtadaki taşlardan devam eder. Oyunu baştan izlemek için önce <b>Yeni oyun</b>'a bas.</li>
+      <li>Dolu tahtadan 1 ile 19 arasında her sayıda, ayrıca 21, 22 ya da 26 taş bırakabilir. Olası bütün oyunlar tarandı: 20 taşla biten bir oyun yok.</li>
+    </ul>
+    <h3>Yardım ve en iyi sonuç</h3>
+    <ul>
+      <li><b>İpucu</b> iyi bir hamle gösterir ve en az kaç taşa inebileceğini söyler.</li>
+      <li>En iyi sonucuna yalnızca ipucu almadan ve bilgisayara oynatmadan bitirdiğin oyunlar yazılır. Geri almak serbest.</li>
+    </ul>
+    <h3>İpuçları</h3>
+    <ul>
+      <li>Dört kolu erken boşalt. Kenarda tek başına kalan taşı geri getirmek zordur.</li>
+      <li>Taşları bir arada ve ortaya yakın tutmaya çalış.</li>
+    </ul>
+  `
+  }
+};
+document.querySelectorAll("[data-i18n]").forEach(el => { const k = el.dataset.i18n; if (!(k in I18N.en)) I18N.en[k] = el.textContent; });
+document.querySelectorAll("[data-i18n-html]").forEach(el => { I18N.en[el.dataset.i18nHtml] = el.innerHTML; });
+document.querySelectorAll("[data-i18n-attr]").forEach(el => { const p = el.dataset.i18nAttr.split(":"); if (!(p[1] in I18N.en)) I18N.en[p[1]] = el.getAttribute(p[0]); });
+
+/* Blocking site data makes localStorage itself throw. Fall back to a memory store so the page still works. */
+let store;
+try { localStorage.getItem("_probe"); store = localStorage; }
+catch { const mem = new Map(); store = { getItem: k => (mem.has(k) ? mem.get(k) : null), setItem: (k, v) => { mem.set(k, String(v)); } }; }
+const NAME = "pz:peg-solitaire", GAME_KEY = NAME + ":game", BEST_KEY = NAME + ":best", SOUND_KEY = NAME + ":sound";
+const read = k => { try { const v = JSON.parse(store.getItem(k)); return v && typeof v === "object" ? v : {}; } catch { return {}; } };
+const write = (k, v) => { try { store.setItem(k, typeof v === "string" ? v : JSON.stringify(v)); } catch {} };
+const $ = id => document.getElementById("pegs-" + id);
+const calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+let i18n = null;
+const T = (k, v) => i18n.t(k, v), some = n => n === 1 ? T("one") : T("many", { n });
+
+const { HOLES, jumps } = Solver(true), MID = 16;
+const TARGETS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 21, 22, 26];
+
+/* ---- State: the jumps made so far; the board follows from them ---- */
+const saved = read(GAME_KEY);
+let mode = saved.mode === "cpu" ? "cpu" : "me", helped = !!saved.helped;
+let target = TARGETS.includes(saved.target) ? saved.target : 1, speed = [1, 2, 4].includes(saved.speed) ? saved.speed : 1;
+let seq = [], board, held = -1, hint = null, plan = [], running = false, over = false, turn = 0, line = ["begin"], cursor = MID;
+/* board[hole] is the number of the peg standing there, or -1 */
+const fresh = () => HOLES.map((_, i) => i === MID ? -1 : i);
+const legal = m => board[m.a] >= 0 && board[m.o] >= 0 && board[m.b] < 0;
+const left = () => board.filter(p => p >= 0).length;
+const stuck = () => !jumps.some(legal);
+const moveCount = () => seq.reduce((n, k, i) => n + (i && jumps[seq[i - 1]].b === jumps[k].a ? 0 : 1), 0);
+const save = () => write(GAME_KEY, { mode, seq, helped, target, speed });
+
+/* ---- Drawing ---- */
+const CELL = 88, X = i => 400 + (HOLES[i][1] - 3) * CELL, Y = i => 400 + (HOLES[i][0] - 3) * CELL;
+const pit = k => { const a = -Math.PI / 2 + (k + .5) * Math.PI * 2 / 31; return [400 + 362 * Math.cos(a), 400 + 362 * Math.sin(a)]; };
+const svg = $("svg"), round = n => Math.round(n * 10) / 10;
+svg.innerHTML = `<defs>
+  <radialGradient id="pegs-wood" cx=".4" cy=".32" r=".8"><stop offset="0" stop-color="#d79a5b"/><stop offset=".6" stop-color="#b87437"/><stop offset="1" stop-color="#8a4f20"/></radialGradient>
+  <linearGradient id="pegs-edge" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0c08a"/><stop offset=".5" stop-color="#9c5c29"/><stop offset="1" stop-color="#5a2f0f"/></linearGradient>
+  <linearGradient id="pegs-dent" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a1c08"/><stop offset="1" stop-color="#7a4419"/></linearGradient>
+  <radialGradient id="pegs-ball" cx=".36" cy=".3" r=".78"><stop offset="0" stop-color="#7fe3e6"/><stop offset=".35" stop-color="#1fa3b0"/><stop offset="1" stop-color="#07505f"/></radialGradient>
+  <clipPath id="pegs-disc"><circle cx="400" cy="400" r="392"/></clipPath>
+</defs>
+<ellipse cx="404" cy="410" rx="392" ry="390" fill="#000" opacity=".22"/>
+<circle cx="400" cy="400" r="392" fill="url(#pegs-wood)"/>
+<g clip-path="url(#pegs-disc)" fill="none" stroke="#6b3a14" stroke-width="3" opacity=".2">${Array.from({ length: 17 }, (_, k) => { const y = 20 + k * 47, w = 9 + (k * 7) % 13; return `<path d="M0 ${y}C150 ${y - w} 270 ${y + w * 1.6} 420 ${y + 2}S680 ${y - w} 800 ${y + w}"/>`; }).join("")}</g>
+<circle cx="400" cy="400" r="388" fill="none" stroke="url(#pegs-edge)" stroke-width="8"/>
+<circle cx="400" cy="400" r="362" fill="none" stroke="#5e3110" stroke-width="42" opacity=".38"/>
+<circle cx="400" cy="400" r="340" fill="none" stroke="#e8b67c" stroke-width="2" opacity=".55"/>
+<g fill="url(#pegs-dent)">${Array.from({ length: 31 }, (_, k) => { const p = pit(k); return `<circle cx="${round(p[0])}" cy="${round(p[1])}" r="12"/>`; }).join("")}</g>
+<g>${HOLES.map((_, i) => `<circle cx="${X(i)}" cy="${Y(i)}" r="29" fill="url(#pegs-dent)"/><path d="M${X(i) - 27} ${Y(i) + 11}a29 29 0 0 0 54 0" fill="none" stroke="#efc08a" stroke-width="3" opacity=".7"/>`).join("")}</g>
+<g id="pegs-goals">${HOLES.map((_, i) => `<circle class="pegs-goal" cx="${X(i)}" cy="${Y(i)}" r="27"/>`).join("")}</g>
+<g id="pegs-pegs"></g>`;
+const goals = [...$("goals").children], layer = $("pegs"), pegEls = [];
+HOLES.forEach((_, i) => {
+  if (i === MID) return;
+  const g = document.createElementNS(svg.namespaceURI, "g");
+  g.setAttribute("class", "pegs-peg");
+  g.innerHTML = `<g class="pegs-body"><ellipse cx="4" cy="9" rx="34" ry="33" fill="#000" opacity=".3"/><circle r="34" fill="url(#pegs-ball)"/><circle class="pegs-ring" r="35"/><ellipse cx="-11" cy="-14" rx="11" ry="7" fill="#fff" opacity=".75" transform="rotate(-35 -11 -14)"/></g>`;
+  layer.appendChild(g); pegEls[i] = g;
+});
+const stage = $("stage");
+const spots = HOLES.map((h, i) => {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "pegs-hole"; b.dataset.i = i; b.tabIndex = -1;
+  b.style.left = X(i) / 8 + "%"; b.style.top = Y(i) / 8 + "%";
+  stage.appendChild(b);
+  return b;
+});
+const spotOf = {};
+/* Puts every peg where the board says. Pegs in from (number -> [x, y]) move there from that place. */
+function draw(ms = 0) {
+  const now = {};
+  board.forEach((p, i) => { if (p >= 0) now[p] = [X(i), Y(i), 1]; });
+  seq.forEach((k, n) => { const p = goneAt[n], q = pit(n); now[p] = [q[0], q[1], .42]; });
+  pegEls.forEach((g, p) => {
+    const to = now[p], old = spotOf[p] || to, css = s => `translate(${round(s[0])}px,${round(s[1])}px) scale(${s[2]})`;
+    spotOf[p] = to; g.style.transform = css(to);
+    if (!ms || calm || !g.animate || old.join() === to.join()) return;
+    const jump = old[2] === 1 && to[2] === 1, half = [(old[0] + to[0]) / 2, (old[1] + to[1]) / 2, jump ? 1.28 : .8];
+    layer.appendChild(g);
+    g.animate([{ transform: css(old) }, { transform: css(half) }, { transform: css(to) }], { duration: ms * (jump ? .7 : 1), delay: jump ? 0 : ms * .22, easing: "ease-in-out", fill: "backwards" });
+  });
+}
+/* goneAt[n]: the peg taken off by jump number n */
+let goneAt = [];
+function replay(list) {
+  board = fresh(); seq = []; goneAt = [];
+  for (const k of list) { const m = jumps[k]; if (!m || !legal(m)) break; apply(k); }
+}
+function apply(k) {
+  const m = jumps[k];
+  goneAt.push(board[m.o]); seq.push(k);
+  board[m.b] = board[m.a]; board[m.a] = board[m.o] = -1;
+}
+function say(key, vars) { line = [key, vars]; showLine(); }
+function showLine() { const v = {}; Object.entries(line[1] || {}).forEach(([k, n]) => { v[k] = some(n); }); if (line[0] === "result") v.t = title(left()); $("status").textContent = T(line[0], v); }
+const best = () => { const b = read(BEST_KEY); return Number.isInteger(b.left) && b.left > 0 && b.left < 33 ? b : null; };
+function refresh() {
+  const b = best(), cpu = mode === "cpu";
+  $("left").textContent = left(); $("moves").textContent = moveCount(); $("best").textContent = b ? b.left : "–";
+  document.querySelectorAll("#pegs-mode button").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.mode === mode)));
+  document.querySelectorAll("#pegs-speed button").forEach(x => x.setAttribute("aria-pressed", String(Number(x.dataset.speed) === speed)));
+  $("order").hidden = !cpu; $("play").hidden = !cpu; $("hint").hidden = cpu;
+  $("target").textContent = target;
+  $("less").disabled = running || target === TARGETS[0]; $("more").disabled = running || target === TARGETS[TARGETS.length - 1];
+  $("play").textContent = T(running ? "stop" : "play");
+  $("undo").disabled = running || !seq.length; $("hint").disabled = over;
+  $("new").classList.toggle("is-primary", !cpu);
+  $("app").classList.toggle("is-cpu", cpu);
+  stage.classList.toggle("is-auto", running);
+  const ends = held >= 0 ? jumps.filter(m => m.a === held && legal(m)).map(m => m.b) : [];
+  goals.forEach((g, i) => { const h = hint && hint.b === i; g.classList.toggle("is-on", ends.includes(i) || !!h); g.classList.toggle("is-hint", !!h); });
+  pegEls.forEach((g, p) => { g.classList.toggle("is-held", held >= 0 && board[held] === p); g.classList.toggle("is-hint", !!hint && board[hint.a] === p); });
+  spots.forEach((s, i) => {
+    s.classList.toggle("is-peg", board[i] >= 0); s.classList.toggle("is-goal", ends.includes(i));
+    s.tabIndex = i === cursor ? 0 : -1;
+    s.setAttribute("aria-label", T("holeA", { r: HOLES[i][0] + 1, c: HOLES[i][1] + 1, s: T(board[i] >= 0 ? "peg" : "empty") }));
+    s.setAttribute("aria-pressed", String(held === i));
+  });
+  showLine();
+}
+
+/* ---- The worker ---- */
+let worker = null, waiting = null;
+function ask(kind, n, then) {
+  drop();
+  if (!worker) {
+    worker = new Worker(URL.createObjectURL(new Blob(["const S=(" + Solver.toString() + ")();onmessage=e=>{const d=e.data;let r=null;if(d.kind==='leave')r=S.leave(d.pegs,d.n);postMessage(r?{path:r}:{path:null,best:S.best(d.pegs)});};"], { type: "text/javascript" })));
+    worker.onmessage = e => { const f = waiting; waiting = null; if (f) f(e.data); };
+  }
+  waiting = then;
+  worker.postMessage({ kind, n, pegs: board.map(p => p >= 0) });
+}
+/* A search that nobody waits for any more is stopped with its worker. */
+function drop() { if (waiting && worker) { worker.terminate(); worker = null; } waiting = null; }
+
+/* ---- Playing ---- */
+function doJump(k, ms) {
+  plan = plan[0] === k ? plan.slice(1) : [];
+  apply(k); held = -1; hint = null; cursor = jumps[k].b;
+  draw(ms); knock(left());
+  over = stuck(); save();
+}
+function human(m) {
+  drop();
+  doJump(jumps.indexOf(m), 420);
+  if (over) { finish(); return; }
+  say(mode === "cpu" ? "order" : "goOn", { n: target }); refresh();
+}
+function title(n) { return T("t" + (n === 1 && board[MID] >= 0 ? 0 : Math.min(n, 7))); }
+function finish() {
+  const n = left(), mid = n === 1 && board[MID] >= 0, moves = moveCount(), old = best();
+  const record = !helped && (!old || n < old.left || n === old.left && moves < old.moves);
+  if (record) write(BEST_KEY, { left: n, moves });
+  const b = best();
+  say(mid ? "doneMid" : "result", { n });
+  refresh();
+  if (n < 4) cheer();
+  GameEnd.open({
+    label: title(n), title: some(n), record: record && !!old,
+    lines: [mid ? T("endMid") : "", T("endMoves", { n: moves }), helped ? T("endHelp") : b ? T("endBest", { n: some(b.left) }) : ""],
+    again: newGame, closeLabel: T("look"),
+    share: () => T("shareText", { n: some(n), t: title(n), u: location.origin + location.pathname }), delay: 900
+  });
+}
+function newGame() {
+  GameEnd.close(); halt(); drop();
+  replay([]); held = -1; hint = null; plan = []; over = false; helped = false;
+  draw(500); say(mode === "cpu" ? "order" : "begin", { n: target }); save(); refresh();
+}
+function undo() {
+  if (running || !seq.length) return;
+  GameEnd.close(); drop();
+  replay(seq.slice(0, -1)); held = -1; hint = null; plan = []; over = false;
+  draw(300); say(mode === "cpu" ? "order" : "goOn", { n: target }); save(); refresh();
+}
+function showHint() {
+  if (over || waiting) return;
+  const show = () => { hint = jumps[plan[0]]; held = -1; helped = true; save(); const n = left() - plan.length; say(n === 1 && jumps[plan[plan.length - 1]].b === MID ? "hintMid" : "hintLine", { n }); refresh(); };
+  if (plan.length) { show(); return; }
+  say("thinking");
+  ask("best", 0, r => { plan = r.best.path; show(); });
+}
+
+/* ---- The computer's game ---- */
+function halt() { running = false; clearTimeout(turn); }
+function start() {
+  if (running) { halt(); drop(); say("paused"); refresh(); return; }
+  GameEnd.close();
+  if (over) { replay([]); over = false; helped = false; draw(400); }
+  held = -1; hint = null; running = true; helped = true; save(); say("thinking"); refresh();
+  ask("leave", target, r => {
+    if (!running) return;
+    if (!r.path) { running = false; say("noWay", { n: target, m: r.best.left }); refresh(); return; }
+    plan = r.path; say("playing", { n: target }); refresh();
+    turn = setTimeout(step, 450 / speed);
+  });
+}
+function step() {
+  if (!running) return;
+  if (plan.length) { doJump(plan[0], Math.min(520, 620 / speed)); refresh(); turn = setTimeout(step, 900 / speed); return; }
+  running = false; over = true;
+  if (left() === 1 && board[MID] >= 0) say("doneMid"); else say("done", { n: left() });
+  cheer(); refresh();
+}
+
+/* ---- Mouse, touch and keys ---- */
+let drag = null;
+const pointAt = e => { const r = svg.getBoundingClientRect(); return [(e.clientX - r.left) * 800 / r.width, (e.clientY - r.top) * 800 / r.height]; };
+function pick(i) {
+  if (held >= 0) { const m = jumps.find(x => x.a === held && x.b === i && legal(x)); if (m) { human(m); return; } }
+  if (held === i) { held = -1; say("goOn"); refresh(); return; }
+  if (board[i] < 0) { held = -1; refresh(); return; }
+  cursor = i;
+  if (jumps.some(m => m.a === i && legal(m))) { held = i; say("held"); } else { held = -1; if (!over) say("noJump"); }
+  hint = null; refresh();
+}
+stage.addEventListener("pointerdown", e => {
+  const s = e.target.closest(".pegs-hole");
+  if (!s || running || e.button) return;
+  const i = Number(s.dataset.i);
+  if (board[i] >= 0 && jumps.some(m => m.a === i && legal(m))) { drag = { i, id: e.pointerId, from: pointAt(e), moved: false, was: held === i }; try { s.setPointerCapture(e.pointerId); } catch {} if (!drag.was) pick(i); }
+});
+stage.addEventListener("pointermove", e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  const p = pointAt(e), dx = p[0] - drag.from[0], dy = p[1] - drag.from[1];
+  if (!drag.moved && Math.hypot(dx, dy) < 14) return;
+  if (!drag.moved) { drag.moved = true; if (held !== drag.i) { held = drag.i; refresh(); } layer.appendChild(pegEls[board[drag.i]]); }
+  pegEls[board[drag.i]].style.transform = `translate(${round(X(drag.i) + dx)}px,${round(Y(drag.i) + dy)}px)`;
+  drag.at = [X(drag.i) + dx, Y(drag.i) + dy];
+});
+function drop_(e) {
+  if (!drag || e.pointerId !== drag.id) return;
+  const d = drag; drag = null; skip = { i: d.i, at: performance.now() };
+  if (!d.moved) { if (d.was) pick(d.i); return; }
+  const m = e.type === "pointerup" && jumps.find(x => x.a === d.i && legal(x) && Math.hypot(X(x.b) - d.at[0], Y(x.b) - d.at[1]) < CELL * .62);
+  spotOf[board[d.i]] = [d.at[0], d.at[1], 1];
+  held = -1;
+  if (m) human(m); else { draw(200); say("goOn"); refresh(); }
+}
+let skip = { i: -1, at: 0 };
+stage.addEventListener("pointerup", drop_);
+stage.addEventListener("pointercancel", drop_);
+/* A click that did not begin on a movable peg: a hole, a peg that cannot jump, or a key. */
+stage.addEventListener("click", e => {
+  const s = e.target.closest(".pegs-hole");
+  if (!s || running) return;
+  const i = Number(s.dataset.i);
+  if (i === skip.i && performance.now() - skip.at < 400) { skip.i = -1; return; }
+  pick(i);
+});
+const WAY = { ArrowRight: [0, 1], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowUp: [-1, 0] };
+stage.addEventListener("keydown", e => {
+  if (e.key === "Escape" && held >= 0) { held = -1; say("goOn"); refresh(); return; }
+  const w = WAY[e.key], s = e.target.closest(".pegs-hole");
+  if (!w || !s || e.ctrlKey || e.metaKey || e.altKey) return;
+  e.preventDefault();
+  const [r, c] = HOLES[Number(s.dataset.i)];
+  for (let k = 1; k < 7; k++) { const to = HOLES.findIndex(h => h[0] === r + w[0] * k && h[1] === c + w[1] * k); if (to < 0) break; cursor = to; refresh(); spots[to].focus({ preventScroll: true }); break; }
+});
+
+/* ---- Sound: wood on wood ---- */
+const ICON = { on: "M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z", off: "M3 9v6h4l5 5V4L7 9H3zm18.3-.3-1.4-1.4-2.4 2.4-2.4-2.4-1.4 1.4 2.4 2.4-2.4 2.4 1.4 1.4 2.4-2.4 2.4 2.4 1.4-1.4-2.4-2.4z" };
+let soundOn = store.getItem(SOUND_KEY) !== "off", audio = null;
+function wake() { if (!soundOn) return; try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); if (audio.state === "suspended") audio.resume(); } catch {} }
+["pointerdown", "keydown"].forEach(e => document.addEventListener(e, wake, { passive: true }));
+function tone(f, len, vol, wait = 0, type = "sine", to = f) {
+  if (!soundOn || !audio || audio.state !== "running") return;
+  const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + wait;
+  o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(to, t + len);
+  g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(vol, t + .005); g.gain.exponentialRampToValueAtTime(.0001, t + len);
+  o.connect(g).connect(audio.destination); o.start(t); o.stop(t + len + .02);
+}
+/* The fewer pegs, the higher the knock. */
+function knock(n) { const f = 620 - n * 10, w = Math.min(.25, .25 / speed); tone(f, .07, .12, mode === "cpu" ? w : .2, "triangle", f * .55); tone(1900, .02, .03, mode === "cpu" ? w : .2, "square"); }
+function cheer() { [523, 659, 784, 1047].forEach((f, k) => tone(f, .22, .07, .35 + k * .1, "triangle")); }
+function showSound() {
+  const b = $("sound"), label = T(soundOn ? "mute" : "unmute");
+  b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[soundOn ? "on" : "off"]}"/></svg>`;
+  b.title = label; b.setAttribute("aria-label", label);
+}
+
+/* ---- Buttons ---- */
+$("sound").addEventListener("click", () => { soundOn = !soundOn; write(SOUND_KEY, soundOn ? "on" : "off"); showSound(); wake(); tone(520, .1, .06); });
+$("play").addEventListener("click", start);
+$("hint").addEventListener("click", showHint);
+$("undo").addEventListener("click", undo);
+$("new").addEventListener("click", newGame);
+const aim = d => { target = TARGETS[Math.max(0, Math.min(TARGETS.length - 1, TARGETS.indexOf(target) + d))]; drop(); say("order", { n: target }); save(); refresh(); };
+$("less").addEventListener("click", () => aim(-1));
+$("more").addEventListener("click", () => aim(1));
+$("speed").addEventListener("click", e => { const b = e.target.closest("[data-speed]"); if (b) { speed = Number(b.dataset.speed); save(); refresh(); } });
+$("mode").addEventListener("click", e => {
+  const b = e.target.closest("[data-mode]");
+  if (!b || b.dataset.mode === mode) return;
+  halt(); drop(); mode = b.dataset.mode; held = -1; hint = null;
+  if (mode === "me" && over) { newGame(); return; }
+  say(mode === "cpu" ? "order" : seq.length ? "goOn" : "begin", { n: target }); save(); refresh();
+});
+const helpDialog = $("help-dialog");
+$("help").addEventListener("click", () => helpDialog.showModal());
+helpDialog.addEventListener("click", e => { if (e.target === helpDialog || e.target.closest("[data-close]")) helpDialog.close(); });
+
+replay(Array.isArray(saved.seq) ? saved.seq : []);
+over = stuck();
+if (over && mode === "me") { replay([]); over = false; helped = false; }
+if (!seq.length) helped = false;
+line = mode === "cpu" ? ["order", { n: target }] : [seq.length ? "goOn" : "begin"];
+draw();
+i18n = ToolI18n.setup(I18N, () => { if (i18n) { showSound(); refresh(); } });
+showSound();
+refresh();
+})();
+</script>

@@ -50,6 +50,8 @@ CARDS = {
 
     # games: arcade and action
     '/game/retro-car-race/': ('8-bit racing with three lives and coins.', 'Üç canla, 8 bit piksel yarışta altın toplayın.'),
+    '/game/rc-car-race/': ('Toy cars race through the house and garden.', 'Oyuncak arabalarla evde ve bahçede yarışın.'),
+    '/game/peg-solitaire/': ('Leave one peg, or make the computer do it.', 'Tek taş bırakın ya da bilgisayara bıraktırın.'),
     '/game/junkyard-duel/': ('Build a cart from scrap parts and let it fight.', 'Hurda parçalardan araç kurun, dövüşe gönderin.'),
     '/game/hazelnut-clash/': ('3 vs 3 arena: grab the hazelnuts and hold them.', 'Üçe üç arena: fındıkları toplayın, elinizde tutun.'),
     '/game/car-race/': ('Dodge traffic and chain near misses.', 'Trafikten kaçın, kıl payı geçişlerle kombo yapın.'),

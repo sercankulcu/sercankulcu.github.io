@@ -55,6 +55,8 @@ TR_TITLES = {
     "/game/basketball/": "Basketbol",
     "/game/bulls-and-cows/": "Boğa ve İnek",
     "/game/capital-city-quiz/": "Başkent Quiz",
+    "/game/rc-car-race/": "Kumandalı Araba Yarışı",
+    "/game/peg-solitaire/": "Solo Test",
     "/game/junkyard-duel/": "Hurdalık Düellosu",
     "/game/hazelnut-clash/": "Fındık Kapışması",
     "/game/car-race/": "Araba Yarışı",

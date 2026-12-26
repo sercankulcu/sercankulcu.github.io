@@ -29,13 +29,13 @@ MANAGED = ('lang', 'seo_title', 'og_image', 'game_genre')
 # kopyasi tools/en_pages.py'de). Paylasim kartinin adi (images/games/<kart>.jpg) oyunun Ingilizce sayfa adidir.
 GROUPS = [
     ('🎮', 'Arcade & action', '#c0392b', 'Arcade', [
-        ('🤖', '/game/junkyard-duel/', 'en', 'junkyard-duel'), ('🐿️', '/game/hazelnut-clash/', 'en', 'hazelnut-clash'), ('🏎️', '/game/car-race/', 'en', 'car-race'), ('🕹️', '/game/retro-car-race/', 'en', 'retro-car-race'),
+        ('🤖', '/game/junkyard-duel/', 'en', 'junkyard-duel'), ('🐿️', '/game/hazelnut-clash/', 'en', 'hazelnut-clash'), ('🚙', '/game/rc-car-race/', 'en', 'rc-car-race'), ('🏎️', '/game/car-race/', 'en', 'car-race'), ('🕹️', '/game/retro-car-race/', 'en', 'retro-car-race'),
         ('🏀', '/game/basketball/', 'en', 'basketball'),
         ('⚡', '/game/fast-reflex/', 'en', 'fast-reflex'), ('🚦', '/game/red-light-green-light/', 'en', 'red-light-green-light'),
         ('🏓', '/game/pong/', 'en', 'pong'), ('🐦', '/game/tr/floppy-kus/', 'tr', 'floppy-bird')]),
     ('🧠', 'Puzzle & logic', '#2f8a6b', 'Puzzle', [
         ('💣', '/game/minesweeper/', 'en', 'minesweeper'), ('🔢', '/game/sudoku/', 'en', 'sudoku'),
-        ('🧩', '/game/connections/', 'en', 'connections'), ('🧶', '/game/tr/tema-avi/', 'tr', 'strands'),
+        ('🟤', '/game/peg-solitaire/', 'en', 'peg-solitaire'), ('🧩', '/game/connections/', 'en', 'connections'), ('🧶', '/game/tr/tema-avi/', 'tr', 'strands'),
         ('🃏', '/game/memory/', 'en', 'memory'), ('🐂', '/game/bulls-and-cows/', 'en', 'bulls-and-cows'),
         ('🔀', '/game/tr/kaydirmali-bulmaca/', 'tr', 'sliding-puzzle'), ('⚓', '/game/tr/amiral-batti/', 'tr', 'battleship')]),
     ('🔤', 'Word games', '#1f6fb2', 'Word game', [
@@ -107,6 +107,8 @@ SEO = {
     '/game/tr/emoji-quiz/': 'Emoji Quiz · Emojiden Film ve Ülke Tahmin Etme',
     '/game/tr/floppy-kus/': 'Floppy Kuş · Boruların Arasından Geçme Oyunu',
     '/game/tr/pixar-renk-milyoneri/': 'Pixar Renk Milyoneri · Renklerden Film Tahmini',
+    '/game/rc-car-race/': 'RC Car Race · Free Toy Car Racing Game',
+    '/game/peg-solitaire/': 'Peg Solitaire Online · Play or Watch It Solved',
     '/game/junkyard-duel/': 'Junkyard Duel · Free Auto-Battler Game',
     '/game/hazelnut-clash/': 'Hazelnut Clash · 3 vs 3 Arena Game',
     '/game/car-race/': 'Car Race · Dodge Traffic and Chain Combos',
