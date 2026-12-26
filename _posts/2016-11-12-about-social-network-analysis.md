@@ -8,41 +8,38 @@ tags:
   - software
 ---
 
-Social network analysis studies relationships rather than only individuals. That small shift in perspective — from nodes to edges, from people to the structure between them — can reveal things that individual-level data cannot.
+Imagine an office with two teams of four people. Inside each team everybody talks to everybody. The teams themselves have no contact, except that Deniz from the first team and Ece from the second both have lunch with Mert, who works alone at the end of the corridor. Who is the most important person in this office?
 
-## The model and its history
+If you had a table with the nine names, their ages and their salaries, you could not even begin to answer. The answer lies between the people. Social network analysis draws them as a graph, with a node for each person and an edge for each contact, and asks questions about the drawing.
 
-A social network is a graph: a set of nodes (people, organizations, computers, any actors) connected by edges (friendships, communications, collaborations, citations, any relationships). Once a group is represented this way, structural questions become answerable: who is most central? Which people or nodes connect otherwise separate clusters? How quickly does information or a disease spread through the network? Where are the bottlenecks?
+## Four answers for nine people
 
-The intellectual history is longer than the digital platforms associated with the term today. Jacob Moreno, a psychiatrist, drew what he called sociograms in the 1930s — visual maps of interpersonal relationships in classrooms and communities. Stanley Milgram's 1967 "small world" experiment, where letters were passed through personal acquaintances to reach a distant target, produced the first empirical evidence for the "six degrees of separation" idea. Mark Granovetter's 1973 paper "The Strength of Weak Ties" observed that weak connections (acquaintances rather than close friends) are often more valuable for receiving new information, because strong ties tend to connect people who already share the same information.
+The difficulty is that "important" has several meanings, and each has its own measure.
 
-## Centrality measures
+**Degree centrality** counts contacts. Deniz and Ece have four each, their teammates three, and Mert has two. By this measure he is the least important person in the building.
 
-The same graph produces different answers to "who is important" depending on how importance is defined:
+**Betweenness centrality** counts how often somebody lies on the shortest path between two others. Mert is on the path of all 16 pairs that consist of one person from each team. Deniz is on 15 paths and her teammates on none. If Mert changes jobs, the office falls into two halves.
 
-- **Degree centrality**: number of direct connections. High degree nodes are locally active.
-- **Betweenness centrality**: how often a node lies on the shortest path between two other nodes. High betweenness nodes are bridges — removing them can disconnect communities.
-- **Closeness centrality**: how short the average distance is from a node to all others. High closeness nodes can reach the rest of the network quickly.
-- **Eigenvector centrality**: a node is important if it is connected to other important nodes. Google's PageRank algorithm is a variant of this, applied to web pages rather than people.
+**Closeness centrality** looks at the average distance to everybody else. For Mert it is 1.75 steps, for Deniz 1.88 and for her teammates 2.5. News told to Mert reaches the whole office soonest.
 
-These measures often disagree. A person with many connections (high degree) may not be a bridge between communities (low betweenness). A person with few connections may be uniquely positioned between groups that would not otherwise communicate.
+**Eigenvector centrality** gives you credit for having important friends. Here Deniz and Ece lead, and Mert is last again. Google's PageRank is a relative of this measure, applied to web pages.
 
-## Scale-free networks
+So Mert is first twice and last twice, and none of the four answers is wrong. Before calculating anything, you have to decide what you want to know: who hears the most, who connects the groups, or who can spread a message. Python's `networkx` library does the arithmetic in a few lines, and Gephi draws the picture. With millions of nodes this becomes expensive, because betweenness needs the shortest paths between all pairs. The [Dijkstra's Algorithm simulator](/files/data_structures/slides/Chapter_14_Dijkstras_Algorithm_Simulator.html) shows step by step how such a path is found.
 
-Many real networks show a pattern described by Barabási and Albert in 1999: most nodes have few connections, while a small number of "hubs" have many — a power-law degree distribution. This is very different from a classic random network, where most nodes have roughly the same number of connections. The mechanism they proposed, preferential attachment, means that new nodes are more likely to connect to already-highly-connected nodes. The model has been applied to the web's link structure, citation networks, and social platforms.
+## Older than Facebook
 
-## Applications
+In the 1930s the psychiatrist Jacob Moreno made what he called sociograms, maps of who liked whom in classrooms and communities. In 1967 Stanley Milgram asked people to send a letter towards a distant stranger, using only personal acquaintances. The experiment gave us the first evidence for what became known as "six degrees of separation".
 
-Information spreads through networks following predictable patterns — a useful property for both understanding how good ideas propagate and how diseases or misinformation spread. Epidemiologists model disease transmission through contact networks; marketers model viral sharing through social graphs; security analysts model attack propagation through infrastructure networks.
+Mark Granovetter explained in 1973 why somebody like Mert matters. In "The Strength of Weak Ties" he observed that new information often comes from acquaintances and not from close friends. Your close friends know each other and have already heard what you have heard. The person you only meet at lunch sits in another circle.
 
-LinkedIn's connection graph surfaces people who might be useful introductions. Facebook's algorithm infers relationships and community structure from interactions. Recommendation systems use collaborative filtering, which is essentially a network problem: what do people whose choices resemble yours prefer?
+## When the network is large
 
-Python's `networkx` library and the visualization tool Gephi are common tools for analysis. Networks with millions of nodes require more efficient approaches.
+Real networks are less tidy than this one. In 1999 Barabási and Albert described a pattern that they found in many of them: most nodes have few connections, while a small number of hubs have very many. If connections were made at random, most nodes would have about the same number. Their explanation is that a newcomer prefers to connect to somebody who is already well connected, so those who have many links get more. The model has been applied to web pages, scientific citations and social platforms.
 
-## The ethical dimension
+The shape of a network decides how things travel through it, whether the thing is a good idea, a rumour or the flu. That is why epidemiologists, marketing departments and security analysts have ended up using much the same mathematics. LinkedIn uses the graph to suggest people who could introduce you to somebody. A recommendation system connects you to strangers who chose the same films.
 
-A social network can reveal sensitive information even when individual data appears harmless. The pattern of connections may reveal political affiliation, sexual orientation, health conditions, or financial relationships that no individual would volunteer. The ability to analyze social structure at scale creates a responsibility to consider what the analysis is used for.
+## What the drawing gives away
 
-People do not exist in isolation, and data analysis that treats them as isolated individuals misses the structure that often explains the most interesting things.
+Mert has not told anybody that he connects the two teams. He may not know it himself. We learned it from a list of who has lunch with whom, which looks harmless, and it might interest a manager who is planning to move the desks, or to save a salary.
 
-The [Dijkstra's Algorithm simulator](/files/data_structures/slides/Chapter_14_Dijkstras_Algorithm_Simulator.html) shows step by step how shortest paths are found in a graph.
+On a larger scale the same thing is less amusing. The pattern of somebody's contacts can suggest a political opinion, a sexual orientation, an illness or money problems, and nobody has to write a single word about it. Whoever analyses such data should therefore be able to say what it is for, because the people in the drawing were probably never asked.

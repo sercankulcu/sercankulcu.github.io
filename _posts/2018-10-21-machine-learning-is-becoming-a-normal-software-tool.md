@@ -8,43 +8,36 @@ tags:
   - software
 ---
 
-Machine learning is no longer something I hear about only in research papers. TensorFlow was open-sourced in November 2015. Keras made it more approachable — and Google officially adopted Keras as TensorFlow's high-level API in 2017. PyTorch, released publicly by Facebook's research lab in January 2017, gained significant traction in academic research through 2017 and 2018 because its dynamic computation graph made debugging more natural. scikit-learn has made classical machine-learning algorithms available in Python with a consistent API since 2010. Cloud platforms — AWS SageMaker (launched November 2017), Google Cloud ML Engine, Azure Machine Learning — now offer managed environments for training and deploying models without running your own infrastructure.
+A company has 1,000 customers, and in a normal month 50 of them leave. A developer trains a model to predict who will be next, and it is right in 95 percent of the cases. Here is another model with the same result, and it fits on one line: "nobody will leave". It is right about the 950 who stay, wrong about the 50 who go, and completely useless.
 
-2018 has been a significant year for language models. OpenAI published its GPT model in June, demonstrating that a large transformer model pretrained on text could be fine-tuned for downstream tasks with much less labelled data. Google published BERT on October 11 — ten days before this post — showing that bidirectional pretraining produced language representations that improved the state of the art on eleven NLP benchmarks simultaneously. Both papers suggest that the pattern of large-scale pretraining followed by task-specific fine-tuning will become the dominant approach in natural language processing.
+I begin with this example because the first model has become so easy to build. Machine learning is no longer something I hear about only in research papers. scikit-learn has offered the classical algorithms in Python since 2010. TensorFlow has been open source since November 2015, and Keras, which Google adopted as its high-level interface in 2017, makes it friendlier. Many researchers prefer PyTorch, released by Facebook in January 2017, because its programs are easier to debug. If you have no machine for the training, Amazon, Google and Microsoft will rent you one. With these tools, a good programmer can have a churn model running by the evening. Knowing whether it is any good takes longer.
 
-The result is that machine learning is available to software developers who are not machine-learning researchers. This changes the question from "can we use machine learning?" to "when should we, and how do we do it carefully?"
+## A better model with a worse number
 
-## When machine learning makes sense
+Suppose the developer tries again, and the new model warns about 70 customers. Of these, 30 really leave and 40 would have stayed anyway. It misses the other 20. Count the correct answers: 30 who left and 910 who stayed make 940 out of 1,000, or 94 percent.
 
-Traditional programming is the right choice when the rule is clear and can be stated precisely. Tax calculation, date validation, sorting — these have exact definitions, and writing the rule directly is simpler, faster to test, and easier to explain when it fails.
+By accuracy it has lost against the model that does nothing. But the company now has a list of 70 names, and nearly every second person on it is about to go. It can telephone them. So the first thing to do with an accuracy figure is to ask what a lazy guess would have scored, and the second is to ask which mistakes are expensive. Here an unnecessary phone call costs little, and a lost customer costs more.
 
-Machine learning becomes valuable when the rule is difficult to articulate but examples are available. Spam detection is a canonical case: the definition of spam is fuzzy, varies by user and context, and evolves as spammers adapt. But large labeled datasets of spam and not-spam exist, and classifiers trained on those datasets can generalize well. Image classification, speech recognition, and anomaly detection in log files share this structure: the pattern exists but is too complex to express as explicit rules.
+## When the number is too good
 
-A useful test: if you could write the decision procedure by hand and it would work reliably, write it by hand. If you cannot, look at your data.
+Then one morning the accuracy is 99.8 percent. This is the moment to be suspicious.
 
-## The evaluation trap
+Perhaps one of the columns in the data is the date on which a customer closed the account. The model has discovered that people who have cancelled tend to leave. This is called data leakage: the answer has slipped into the question. Such a column is empty for the customers you want to know about, so the model will fail on its first working day.
 
-The new accessibility creates a specific failure mode: training a model before understanding what it is actually learning.
+Or perhaps the model has learned the customers by heart, which is called overfitting. We hold back a part of the data for testing in order to catch this, but it works only if the test data has really been left alone. If you have looked at it while choosing the columns, or tried forty versions and kept the one with the best test score, the exam questions were known in advance.
 
-A model trained on customer data to predict churn might achieve 95% accuracy. Before celebrating, check what the baseline is — if 95% of customers do not churn in any given period, a model that predicts "never churns" for every customer would also achieve 95% accuracy while being completely useless.
+Even an honest model gets old. It has learned from last year's customers, and since then the prices have changed and a competitor has opened. No error message appears when this happens. The predictions slowly become worse, and somebody has to measure them regularly and decide when to train again.
 
-Other problems to check:
+## Do you need it at all?
 
-**Data leakage**: a feature in the training data that implicitly encodes the label. A model that learns "customers who cancel their subscription churn" is circular — the cancellation is the churn.
+For many jobs, the best model is an `if` statement. The rules for tax, for a valid date or for sorting a list are known exactly. Written as code they are quick to test, and when something is wrong you can find the line. If you can write the rule by hand and it works, write it by hand.
 
-**Distribution shift**: a model trained on last year's data applied to this year's traffic. Customer behavior, spam patterns, and fraud techniques change. A model can degrade silently as the world shifts away from its training distribution.
+Machine learning is for the cases where we have examples but cannot state the rule. Nobody can define spam exactly, and the spammers change it every week, but we have mountains of messages that somebody has marked. Recognizing pictures and speech is similar, and so is noticing that a log file looks strange.
 
-**Overfitting**: a model that memorizes training examples rather than learning generalizable patterns. It performs extremely well on training data and poorly on new data. The train/test split exists to detect this, but only if the split is honest — test data must not have been used in any way during training or feature selection.
+In language this area is growing quickly. In June OpenAI published its GPT model, which is first trained on a large amount of plain text and then adapted to a particular task with far fewer labelled examples. On October 11, ten days ago, Google followed with BERT, which improved the best known results on eleven language tasks at once. I expect this pattern, a large general training and then a small special one, to become the usual way of working with text. Then even the evening of training will become shorter, and the checking will not.
 
-## What developers need to understand
+## Somebody has to answer
 
-A software engineer integrating a trained model into a production system needs to understand:
+A prediction also does not explain itself. Suppose a bank's model finds that the postcode is a good predictor of unpaid loans. It may be quite accurate on old data, and it may also have found a polite way to refuse everybody from a poor district. The customer who asks why deserves a better answer than "the model said so".
 
-- The difference between training accuracy and evaluation on a held-out test set
-- What the model is likely to do on inputs outside its training distribution
-- Whether the model's predictions can be audited or explained when they are wrong
-- How the model will be retrained and how often
-
-A prediction is not an explanation. A model that predicts loan default based on zip code might be accurate in backtesting while encoding geographic discrimination. "The model said so" is not a sufficient answer when the output affects people.
-
-The skill that is becoming valuable is not the ability to implement a neural network from scratch. It is the ability to use the tools critically: know when a high accuracy number means something, know when it does not, and understand what the model is actually doing well enough to be responsible for what it produces.
+This is why I do not think that every developer must be able to build a neural network from nothing. It is more useful to be the person in the meeting who hears "95 percent" and asks how many customers leave in a normal month.

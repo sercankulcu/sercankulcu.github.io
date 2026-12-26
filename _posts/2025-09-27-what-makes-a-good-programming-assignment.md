@@ -8,36 +8,44 @@ tags:
   - programming
 ---
 
-A programming assignment looks simple to describe: write a program that does something, test it, submit it. But the difference between an assignment that produces genuine learning and one that produces submitted code is significant, and it is mostly in the design.
+Here is an assignment that looks thorough. "Write a program that manages the members of a library using a hash table. Read the members from a file. Show a menu for adding, deleting, searching and listing. Check all input for errors. Print the list as a formatted table. Use classes."
 
-## Start with the learning goal
+A student who receives it will be busy for a week. Most of the week will go to the file, the menu, the columns of the table and the user who types a letter where a number was expected. The hash table takes perhaps an hour, and it could be replaced with a plain list without anybody noticing. The program would still pass. That is the flaw I would like to repair here, step by step.
 
-The first question is always: what should the student understand after completing this task? The answer should name something specific — not "practice programming" but "understand how recursion unfolds by tracing call and return," or "learn to choose a data structure based on access pattern." The assignment is a delivery mechanism for that understanding; every design decision should serve it.
+## What should they understand on Friday?
 
-An assignment designed around loops should have a problem where loops are the natural solution, not where recursion would be cleaner. An assignment designed to teach hash tables should present a problem where lookup time matters, not one where a list would work equally well. If the student can complete the assignment correctly without ever confronting the intended concept, the design has failed.
+The sentence that is missing from the assignment is the one the teacher should write first: after this task, the student understands something that he did not understand before. "Practice programming" is too vague to help. "See why a hash table finds a record without looking at all the others, and when it fails to do so" is a goal, and now the rest can be judged by it.
 
-## Scope discipline
+Then the problem has to need the idea. A library with twenty members does not need a hash table. So let there be 50,000 members, and let 50,000 cards be read at the gate in one run. With a list, a search looks at about 25,000 members on average, and the whole run costs about 1.25 billion comparisons. With a reasonable hash table, each search needs one or two. The student can feel the difference while he waits.
 
-Assignments that seem thorough by being large often produce the opposite of thorough learning. When a "data structures" assignment also requires file parsing, a menu loop, error handling for invalid input, a specific output format, and class structure, students spend most of their time fighting requirements that are unrelated to data structures. The cognitive load of managing a wide specification prevents deep engagement with the central concept.
+## A smaller task with a gate in it
 
-A better assignment is narrow in scope and rich at the center. Make the input simple (a list in the source file, or a tiny format). Remove the menu. Specify output precisely. Focus the available student time on the one thing that matters.
+Now most of the original text can go. The menu, the input checks and the formatted table are respectable topics, but they belong to another week. The members can come from a ready-made function. What remains is one structure and two operations, `insert` and `find`, and the student's time is spent there.
 
-## A small story makes a concept tangible
+I would keep the library gate. A story of one or two sentences gives the structure a visible job, in the same way that a queue is easier to understand as people waiting at a service desk, and a stack as the undo command in an editor. Nobody needs to know the librarian's name.
 
-Abstract problems are harder to enter than concrete ones. A queue is easier to work with when the problem describes people waiting at a service desk and the student sees the behavior they are implementing. A stack becomes more natural when it is framed around browser history or undo operations. The story does not need to be long — a sentence or two — but it gives the data structure a visible role instead of an abstract definition.
+What the short version needs is precision, because a misunderstanding in the first five minutes grows for the rest of the week. A small example prevents most of it:
 
-## Specification clarity at the start
+```
+members:  20250417  Elif
+          20231102  Deniz
 
-The first few minutes after reading an assignment description determine whether a student feels oriented or confused. Confusion at the start tends to compound: students make design decisions based on misunderstandings and spend time building the wrong thing.
+scan 20250417  ->  Elif
+scan 20240001  ->  unknown card
+```
 
-A concrete worked example — here is input, here is the expected output, here is why — costs little to write and significantly reduces misunderstandings. A precise description of edge cases (what happens with an empty input? what is the maximum size?) removes categories of ambiguity that students otherwise have to resolve through guessing.
+Add what should happen when the same card is inserted twice, and when there are no members at all, and the student can stop guessing what the teacher meant. How to deal with collisions, how large to make the table and what to call the functions should stay open.
 
-At the same time, the specification should not prescribe every implementation detail. Which function to write, how to decompose the problem, what to name variables — leaving these open is how students develop design judgment rather than transcription ability.
+## The assistant has already solved it
 
-## Designing for AI
+There is one more difficulty. An AI assistant writes a correct hash table in seconds, and by now every student knows it. If the working program is all we ask for, we will collect working programs from people who cannot explain them. Forbidding the assistant does not change much. It is better to ask for something in which the program is only the beginning.
 
-By September 2025, standard algorithmic problems with known solutions can be generated correctly by AI assistants in seconds. An assignment where "implement insertion sort" is the complete instruction will produce code that students cannot explain when asked. This is not a reason to ban AI — it is a reason to design assignments where the submission of working code is a byproduct of understanding rather than the goal itself.
+Our gate offers a nice possibility. The first four digits of a card are the year in which the member joined. Give the students a finished table whose hash function uses only those four digits, and tell them that the gate has become slow. The code is short and tidy, and every answer it gives is correct. But if the members joined over ten years, the 50,000 cards share ten places, and each search walks through some 2,500 members before it finds the right one. Ask them to find out why, to repair it, and to show with a count of comparisons that it is repaired. Then ask in which case the old function would have been good enough.
 
-Assignments that require explanation of design choices, debugging an existing buggy implementation, comparing two approaches and justifying a preference, or extending a solution to handle a new case — these require the student to engage with the code rather than produce it. The submitted program is evidence of reasoning, not a substitute for it.
+A student may still use an assistant for this, and may even learn from it. But he will have to run the program, count, compare and explain, and two minutes of conversation will show whether he has done so.
 
-The most satisfying outcome of an assignment, for a teacher, is a student who adds something that was not required. An extra test case that reveals a subtle edge condition. An optimization that the specification did not ask for. A note in a comment explaining why a particular approach was chosen. These are not frequent, and they cannot be forced. But they are the moment when an assignment stops being homework and becomes, briefly, the student's own problem to solve.
+## The part you cannot assign
+
+The new version is shorter than the old one and harder to finish without understanding it. It is also easier to mark, which teachers are allowed to enjoy.
+
+The most satisfying result is one that no specification can demand. Now and then a student hands in something extra: a test with a strange case that nobody mentioned, or a comment explaining why he chose one table size and not another. It does not happen often. But for a moment the assignment has stopped being homework and has become the student's own problem, and I think a small, clear task leaves more room for that than a large one.

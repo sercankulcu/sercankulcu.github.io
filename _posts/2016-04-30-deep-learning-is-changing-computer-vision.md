@@ -7,21 +7,23 @@ tags:
   - artificial-intelligence
 ---
 
-Computer vision has always fascinated me because the task sounds simple when we describe it in human language: "Find the object in this image." "Recognize this face." "Tell me what is happening in this picture." Humans do these things before they can write. For computers, the same tasks have been among the hardest problems in artificial intelligence for decades.
+Take one row of pixels from a grey photograph, with brightness values 10, 10, 10, 200, 200. A person sees a dark area that ends and a bright one that begins. To let a computer see it, slide a little row of three numbers, -1, 0 and 1, along the pixels, multiply and add. Over the first three pixels the result is 0, because nothing changes there. One step further it is 190. The three numbers have found an edge.
 
-The story of why that changed so sharply in the past few years is worth telling specifically.
+Such a row of numbers is called a filter, and people have designed good ones by hand for decades. Computer vision has always fascinated me because its tasks sound so simple: find the object in this image, recognize this face, tell me what is happening in this picture. Humans do these things before they can write, and yet they have been among the hardest problems in artificial intelligence. Nobody has managed to write down the numbers that find a dog.
 
-## The ImageNet moment
+## Letting the examples choose the numbers
 
-ImageNet is a very large dataset of labeled images. Since 2010, researchers have competed annually in the ImageNet Large Scale Visual Recognition Challenge (ILSVRC), which uses over a million of these images across a thousand categories — dogs, cars, chairs, instruments, foods, hundreds more — to see which system could classify images most accurately. For the first two years, the best systems achieved top-5 error rates around 26-28%, using hand-engineered features.
+The idea of a convolutional neural network is to leave the choice of the numbers to the training. The filters start with random values. The network looks at a labelled photograph, makes a guess, and every number is corrected a little in the direction that would have made the guess better. After a great many photographs, filters in the first layer have usually turned into edge and colour detectors, much like the handmade ones. Those in the next layers combine edges into curves and textures, and later ones respond to larger parts of objects.
 
-In 2012, a team from the University of Toronto — Alex Krizhevsky, Ilya Sutskever, and Geoffrey Hinton — submitted a convolutional neural network called AlexNet. It achieved a top-5 error rate of 15.3%, compared to the second-place entry's 26.2%. The gap was so large that the competition effectively ended the era of hand-designed features for image classification.
+The other half of the idea is thrift. A small colour image of 224 by 224 pixels consists of 150,528 numbers. If one artificial neuron were connected to all of them, it would need 150,528 weights. A filter of 5 by 5 pixels needs only 75 weights for the three colours, and the same 75 are used everywhere in the image. Pooling layers then shrink the result, so that a small shift of the dog makes little difference, and a few fully connected layers make the decision.
 
-AlexNet's key ingredients: convolutional layers that learned spatial features from the images themselves rather than accepting features designed by humans, rectified linear unit (ReLU) activations that trained faster than sigmoid functions, dropout regularization to reduce overfitting, and — critically — training on two NVIDIA GTX 580 GPUs, which made it feasible to train a network with 60 million parameters in about a week.
+## 2012
 
-## What followed
+None of this was new in 2012. What was missing was proof that it worked on a large scale, and that came from a competition. ImageNet is a very large collection of labelled photographs. Since 2010, researchers have used more than a million of them, in a thousand categories, to compare their systems. A system may give five answers for each picture, and it fails if the right one is not among them. In the first two years the best systems, built on features designed by hand, failed on 26 to 28 percent.
 
-The ILSVRC results from 2012 to now tell the story clearly:
+Then three people from the University of Toronto, Alex Krizhevsky, Ilya Sutskever and Geoffrey Hinton, entered a convolutional network that is now known as AlexNet. It failed on 15.3 percent, and the second-best entry on 26.2. It had 60 million parameters, and training it took about a week on two NVIDIA GTX 580 cards, which are sold for playing games. A simpler activation function (ReLU) made the training faster, and a trick called dropout, which switches off random neurons during training, kept the network from learning its examples by heart.
+
+After that, almost everybody changed sides:
 
 | Year | Winner       | Error rate |
 |------|--------------|------------|
@@ -30,26 +32,16 @@ The ILSVRC results from 2012 to now tell the story clearly:
 | 2014 | GoogLeNet    | 6.7%       |
 | 2015 | ResNet       | 3.57%      |
 
-Humans, by comparison, perform at approximately 5% error on the same task. ResNet — from Microsoft Research — surpassed human performance in 2015. The improvement from 2012 to 2015 was driven by deeper networks, better training techniques, and increased GPU power.
+A human makes about 5 percent errors on the same task, so since last year the machine has been ahead, at least in this game. The later networks are much deeper, and training methods and graphics cards have improved as well.
 
-## How convolutional networks work
+Google released TensorFlow as open source in November 2015, Caffe from Berkeley has been popular in research for longer, and both do the calculus and the work with the graphics card for you. Training on the whole of ImageNet still needs several strong cards and days or weeks. Most people therefore take a network that somebody else has trained and continue its training with their own, much smaller set of pictures.
 
-The architecture that made this possible — the convolutional neural network — is designed around the structure of images. Images are spatial: nearby pixels are related, and patterns can appear anywhere in the frame.
+## What the numbers do not know
 
-A convolutional layer applies learned filters to local regions of the image, detecting edges, curves, textures, and eventually higher-level features. The same filter is applied across the entire image (weight sharing), which reduces the number of parameters dramatically compared to a fully connected network. Pooling layers reduce spatial dimensions, making the representation more compact and somewhat invariant to small translations.
+The network has learned which patterns of pixels go with which word. I would not call that understanding, and there is an experiment that shows the difference. Take a photograph that the network recognizes correctly and change every pixel by an amount too small to see. If the changes are chosen well, the network gives a different answer, often with great confidence, while for us it is still the same photograph.
 
-After several convolutional and pooling layers, fully connected layers combine the features into a final classification decision.
+The explanation given by Ian Goodfellow and his colleagues brings us back to multiplying and adding. A tiny change in one pixel changes the sum by almost nothing. But if thousands of pixels are all pushed slightly in the direction that their weights prefer, the small amounts add up to a large one. The weakness lies in how such networks calculate, not in one particular program.
 
-## The tools available now
+Unusual light or a strange angle can do similar damage without any bad intention. That deserves some thought when Google Photos sorts our holiday pictures, and much more when research groups report good results in detecting skin cancer or reading radiology images. I think this is a genuine revolution, and we are in the middle of it: the machine finds the dog better than we could ever have explained to it, and we cannot yet say when it will fail to.
 
-Training these networks requires significant computing resources, but open-source frameworks have made experimentation much more accessible. Google released TensorFlow as open source in November 2015. Caffe from Berkeley has been widely used in research. These frameworks handle the gradient calculations and GPU operations, letting researchers focus on architecture design rather than numerical implementation.
-
-Still, training a serious model on ImageNet requires several powerful GPUs and days or weeks of computing time. Researchers without such resources often work with pre-trained models through transfer learning — taking a network trained on ImageNet and fine-tuning it for a more specific task with a smaller dataset.
-
-## Where caution belongs
-
-A system that performs at 3.57% error on ImageNet does not "understand" images in any philosophically meaningful sense. It has learned statistical patterns from labeled training data. Applied outside the distribution it was trained on — different lighting, unusual angles, images whose pixels were deliberately changed by tiny amounts — it can fail in ways that no human would.
-
-The adversarial example problem is striking: images that appear identical to a human can be processed very differently by a neural network, because the network has learned different features than humans use to perceive the image. This is not a bug in any specific implementation; it reflects the nature of what these networks have learned.
-
-The progress is real and the applications are real — Google Photos can recognize faces and scenes in your library; medical imaging research is producing results in skin cancer detection and radiology. At the same time, the failures are real and the gap between benchmark performance and deployed reliability remains significant. This is a field in the middle of a genuine revolution, with everything that implies: rapid progress, incomplete understanding, and important open questions about where the current approach reaches its limits.
+**Sources:** [Explaining and Harnessing Adversarial Examples (Goodfellow, Shlens and Szegedy, arXiv)](https://arxiv.org/abs/1412.6572)

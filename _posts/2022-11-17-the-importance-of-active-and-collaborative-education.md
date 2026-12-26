@@ -1,50 +1,50 @@
 ---
 title: 'The Importance Of Active And Collaborative Education'
-excerpt: "Why passive lectures fall short: evidence from Hake and Freeman, Mazur's Peer Instruction, collaborative work, group-work pitfalls and a balance with lectures."
+excerpt: "One small question about bubble sort shows what a lecture hides: Mazur's Peer Instruction, evidence from Hake and Freeman, and why group work fails."
 date: 2022-11-17
 permalink: /posts/2022/11/the-importance-of-active-and-collaborative-education/
 tags:
   - education
 ---
 
-A student can sit quietly through an entire lesson, nod at the right moments, and still learn very little. This is the central problem with passive education. Attention is not the same as understanding, and understanding is not the same as being able to use something.
+A teacher explains bubble sort. The list is on the board, neighbours are compared, the larger one moves to the right. The students follow every step, and a few of them nod. Then the teacher asks a small question: the list is 5, 2, 4, 1, 3. What does it look like after the first pass?
 
-## Why passive learning is not enough
+Imagine that the class answers by raising cards, and three answers appear:
 
-When a teacher explains a concept clearly and a student follows the explanation, the student is primarily tracking someone else's thinking. This is valuable — a good explanation builds a mental model, saves the student from wrong paths, and provides structure. But following an explanation and being able to reconstruct or apply the concept independently are different skills.
+- A: 2, 4, 1, 3, 5
+- B: 2, 5, 1, 4, 3
+- C: 1, 2, 4, 5, 3
 
-The gap often becomes visible during an exam or a project. A student who felt confident during the lecture discovers they cannot recall how to begin. Not because the material was poorly taught, but because they never had to generate the thinking themselves. Understanding that feels solid when the teacher is in front of you can feel distant when the support is removed.
+A minute ago everybody understood. Now it turns out that they understood different things.
 
-Research supports this. Richard Hake's 1998 study of 6,000 physics students across 62 courses found that students in interactive engagement courses showed about twice the learning gains on conceptual tests compared to students in traditional lecture courses. Freeman et al. (2014) published a meta-analysis in PNAS covering 225 studies, finding that exam scores in active learning classrooms were 6% higher on average, and students in traditional lecture classes were 1.5 times more likely to fail.
+## What the nodding hides
 
-## What active learning actually requires
+The correct answer is A. The 5 is compared with each neighbour in turn and travels all the way to the end. A student who chose B has treated the list as separate pairs: 5 and 2 change places, then 4 and 1, and the 3 is left alone. A student who chose C has moved the smallest number to the front, which is a step from a different algorithm, selection sort.
 
-Active learning means the student produces something during the learning process — not only at the end of it.
+Neither of them was asleep. Following an explanation means walking behind somebody else's thinking, and that is comfortable and even useful, because it saves you from many wrong paths. But the same person may not be able to start alone. Usually this is discovered in the exam, when a student who felt safe in every lecture does not know how to begin, and by then it is late. The question on the board discovers it in two minutes, while there is still something to be done.
 
-Eric Mazur, a physics professor at Harvard, developed Peer Instruction in the 1990s after discovering that his own Harvard students could correctly answer questions requiring plug-and-chug calculations but failed conceptual questions about the same material. His method involves polling students on a conceptual question, having them discuss their answers with neighbors, and re-polling — typically the second answer distribution is better and the discussion reveals misconceptions that a straight lecture would have missed.
+## Turn to your neighbour
 
-In a computer science course, this might look like: stopping after explaining a sorting algorithm to ask students to trace it by hand on a small example, then compare with a neighbor. It might mean giving students ten minutes to implement one function before discussing the solution. It might mean asking a student to explain to the class why two approaches produce different results, not just which is faster.
+What should the teacher do next? The natural reaction is to explain again, more slowly. Eric Mazur, a physics professor at Harvard, found something better. In the 1990s he noticed that his students could solve the standard calculations but failed simple conceptual questions about the same material. His answer was a method he called Peer Instruction. The students first answer a question alone. Then they discuss it with the people next to them, and then they answer again. The second result is typically better than the first, although the teacher has said nothing in between.
 
-The point is that the student has to construct the thinking, not just receive it. This is uncomfortable in a way that is productive. When someone asks you to explain something you just heard, you quickly discover whether you understood it or only heard it.
+In our example, A and B now have to talk. "Why did you stop with the 5?" is a question that a lecture never asks. The student who chose B must go through the comparisons aloud, and somewhere around the 5 and the 4 will probably hear the mistake. The one who chose A learns something as well. It is easy to follow an explanation and feel confident, but it is hard to explain a thing with a hole in the middle. Teaching something often improves the understanding of the person who teaches it, an observation known as the Protégé Effect.
 
-## The specific value of collaborative work
+There is a quieter advantage too. In a lecture, confusion is private, and everyone who is lost believes they are the only one. When a third of the cards say B, it becomes a subject one can talk about.
 
-When students work together, several useful things happen that do not happen in a lecture.
+## Does it work outside the example?
 
-Students explain things to each other in language closer to their own level. A teacher's explanation is correct and precise. A peer's explanation often makes different connections, uses different examples, and notices different difficulties. Both have value.
+There is good evidence. In 1998 Richard Hake compared 62 physics courses with about 6,000 students. In courses where the students were regularly made to do something and got an immediate reaction, the gains on conceptual tests were about twice as large as in traditional ones. In 2014 Freeman and his colleagues brought together 225 studies. With active learning, exam scores were about 6% higher on average, and students in traditional lectures were 1.5 times more likely to fail.
 
-Explaining something to another person is one of the most reliable ways to find gaps in your own understanding. You can follow an explanation passively and feel confident. You cannot easily explain something to someone else without that gap becoming visible. This is sometimes called the Protégé Effect — explaining a concept to someone else tends to improve the explainer's understanding more than additional studying.
+Six percent does not sound like a revolution. For the students near the border between passing and failing, it is a large number.
 
-Students also hear that other people are confused about the same things, which is itself useful information. Confusion in a lecture is invisible and private. Confusion in a group becomes discussable.
+## When a group is only one person
 
-## What makes group work fail
+Working together can also go wrong, and everyone who has been in a group project knows how. One student does the work, one makes the cover page, and the others learn mainly that the first one is reliable. It is tempting to blame the lazy ones, but I think the fault is usually in the task. If a task can be finished by one person, it will be.
 
-Group work fails when the task design allows some students to contribute nothing while others carry the work. This is common, and it is a design problem rather than a student attitude problem.
+The two minutes over the bubble sort avoid this without any speech about responsibility. Everybody has already shown a card, and there is no time to wait for the strongest student. Longer work needs the same idea in its design. One member can write a function, another look for inputs that break it, and a third explain the result. In a jigsaw activity each student studies a different part of the topic and teaches it to the others, so the group cannot go on without any of them.
 
-Tasks that require genuine individual contribution — where each person must produce something for the group to proceed — tend to work better. Roles that distribute different cognitive work (one person proposes, another critiques, another tests) give everyone a reason to engage. Short timelines reduce the temptation to wait for a stronger student to handle everything. Jigsaw activities, where each student becomes the group's expert on one part of a topic and must teach the others, are an effective structural response to the free-rider problem.
+## The lecture stays
 
-## The balance that works
+None of this makes the lecture an enemy. The students could not have argued about the first pass if nobody had explained what a pass is, and after the discussion somebody has to say clearly why B is wrong. A new idea needs a good explanation, and so does a mistake that half of the class shares.
 
-Lectures are not the enemy of active learning. A clear explanation is exactly what students need at certain moments — when introducing a new concept, providing structure, correcting systematic misunderstandings. The question is what happens around the lecture.
-
-A lecture provides the map. Activity gives students a chance to walk on it. The map is necessary, but you do not learn the territory by looking at a map. In a computer science course especially — where the goal is ultimately to build things that work, not to recognise correct descriptions of how they work — the gap between explanation and practice is worth closing deliberately and often.
+A lecture is like a map, and nobody should be sent out without one. But in a computer science course the aim is to build things that work, not to recognise a correct description of them. So the explanation should stop regularly, and well before the exam, to let the students take a few steps alone. With the list 5, 2, 4, 1, 3, it costs about five minutes.

@@ -9,46 +9,36 @@ tags:
   - technology
 ---
 
-For most of the web's history, a browser was a program for reading documents. HTML was a document format. JavaScript was a scripting language for small interactive touches — form validation, a dropdown menu, an image that changes when you hover over it. Serious applications ran on the desktop.
+When people ask me what it means that the browser is becoming a platform, I show them Google Docs. Open a document in one browser window and the same document in another, and type a sentence in the first. After a short delay it appears in the second. Nothing has been installed. It could be a Windows machine here and a Mac on the other side of the world.
 
-That description is becoming outdated, and the speed of the change in the past two years has been surprising.
+This was not possible in a browser a few years ago. The browser was a program for reading documents, HTML described the documents, and JavaScript was there for small touches: checking a form, opening a menu, changing a picture under the mouse. Whoever wanted a word processor bought a box with a disc in it. Now people write their reports in Google Docs every day, and they do not think of it as an experiment.
 
-## What changed: Chrome and the JavaScript speed problem
+## The language that was too slow to improve
 
-When Google released Chrome in September 2008, one of its main selling points was JavaScript performance. The V8 engine compiled JavaScript to native machine code instead of interpreting it. In early tests it ran JavaScript several times faster than Internet Explorer and clearly faster than the other browsers people were using at the time.
+One part of the explanation is speed. JavaScript had a reputation for being slow, and the reputation kept itself alive. Since it was slow, nobody wrote large programs in it, and since nobody wrote large programs in it, there was little reason to make it faster.
 
-This mattered more than it might seem. JavaScript's reputation as a slow language was partly a self-fulfilling constraint: because JavaScript was slow, developers avoided using it for complex tasks, which meant the pressure to make it faster was lower. Chrome disrupted that. When JavaScript can run quickly, the set of things it is reasonable to build with it expands considerably.
+Google had such a reason, because its own large programs run in the browser. When Chrome came out in September 2008, its V8 engine translated JavaScript into native machine code instead of interpreting it. In the early tests it was several times faster than Internet Explorer and clearly faster than the others. Mozilla and Opera answered, and Microsoft eventually did too. So even people who have never installed Chrome have a faster browser because of it.
 
-Mozilla, Opera, and eventually Microsoft responded. JavaScript has become faster in every major browser since Chrome's release. The platform all of them share is now much more capable than it was two years ago.
+## A sketchbook without an installer
 
-## What the HTML5 draft is adding
+The other part is what the browser is allowed to do. Suppose you wanted to write a simple sketching program for the web, where people draw with the mouse and keep their drawings.
 
-The HTML5 specification is still a draft, but browsers are already implementing parts of it, and the new capabilities matter:
+Until recently the usual way was Flash. The draft of HTML5, which is not finished but already partly built into several browsers, has an element called **canvas**, an empty surface on which JavaScript can paint. That is your sheet of paper. When the user closes the window, the drawing should not disappear. Cookies are far too small for it, but **Web Storage** can keep data in the browser between visits.
 
-- **Canvas element** — a drawing surface that JavaScript can paint on freely, making browser-based graphics and games practical without Flash
-- **Video and audio elements** — embedding media without a plugin, directly in the page
-- **Web Storage** — a way to save data in the browser between sessions, separate from cookies and without their limitations
-- **Web Workers** — JavaScript running in a background thread, so a complex calculation does not freeze the page
-- **Geolocation API** — with user permission, a web page can know approximately where the device is
+Next you add a button that blurs the picture. The calculation takes three seconds, and for three seconds the whole page is frozen, because JavaScript normally does one thing at a time. With **Web Workers** the calculation runs in the background, and the user can go on drawing. The same draft also lets you put video and sound directly into a page, without a plug-in. With the user's permission, a related interface will even tell the page where the computer is, although I cannot think why a sketchbook should want to know.
 
-None of these require installing anything. They run in the browser the user already has.
+What you have at the end is a small application. You did not write an installer, and there are no separate versions for Windows, Mac OS X and Linux. When you find a mistake, you correct it once on the server, and tomorrow everybody has the corrected program without having heard of the mistake.
 
-## Google Docs as the current example
+## Then you show it to somebody
 
-Google Docs is the application I show people when they ask what this looks like in practice. It is a word processor, a spreadsheet, and a presentation tool that runs entirely in the browser. Multiple people can edit the same document at the same time and see each other's changes after a short delay. It was not possible to build something like this in a browser a few years ago, and now it works reliably across different operating systems without installing anything.
+The trouble begins when a friend tries it in Internet Explorer 8. This is a browser from last year, many people use it, and it supports very little of the above. There is no canvas, so there is no paper. You can now give up the new features, or write the program a second time in another way for the older browsers. Many developers do the second and are not happy about it.
 
-This is not a demo or a prototype. People use it for real work every day. That matters.
+The next friend opens it on a train. Without a connection most web applications do not even start. HTML5 has an answer called the Application Cache, which keeps the program's files on the computer, but not every browser supports it yet, and it has serious limitations of its own.
 
-## What the browser still cannot do well
+And if the sketchbook is a success, somebody will ask for layers, large photographs and proper filters. Here the desktop is still far ahead. Nobody edits a film in a browser, and professional graphics, sound production and scientific computing stay where they are for now. JavaScript has become fast compared with what it was, which is still some distance from what a native program can do.
 
-Offline use is a real problem. Most web applications stop working without an internet connection. HTML5 includes an Application Cache that can help, but it is not yet widely supported and has significant limitations.
+## A line that is getting thinner
 
-Performance for computation-heavy work is still a gap. The browser is not where you run video editing software or a physics simulation. Certain things — audio production, professional graphics, scientific computing — still belong on the desktop.
+Desktop programs have been able to draw, save and calculate in the background for decades. What is new is that a page can do it, and a page reaches its user through a link.
 
-Browser differences are also still a source of frustration for developers. Internet Explorer 8, which many users are still running, supports very little of what I described above. Building a web application means either limiting yourself to what older browsers support or maintaining separate code paths for different environments.
-
-## Why this direction is interesting
-
-What I find significant is not any individual feature but the cumulative effect. The browser is becoming an environment that developers target seriously, not just a document viewer. The deployment story — update the server, everyone sees the new version, no installer — is genuinely different from desktop software. The cross-platform nature — the same code running on Windows, Mac OS X, and Linux with the same behavior — solves a problem that has always been expensive.
-
-The line between a website and an application is dissolving. In a few years, the tasks we currently perform in separate desktop programs may commonly happen in a browser instead. That is a large shift, and we are in the middle of it.
+It is becoming hard to say where a website ends and an application begins. In a few years, many of the tasks for which we now open separate programs may be done in a browser window. By then, nobody will be surprised when the sentence appears in the second one.

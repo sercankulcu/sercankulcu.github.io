@@ -8,40 +8,40 @@ tags:
   - life
 ---
 
-The modern internet has made publishing effortless. Creating an account, writing something, and reaching readers within minutes is genuinely easier than at any point in history. The platform handles servers, design, discovery, and the distribution mechanics that would otherwise require technical expertise most people do not have or want.
+Suppose that you have been writing on the web for ten years, and one morning you receive a polite message. The service you use is changing. It thanks you for being part of the journey, and it gives you a date.
 
-Convenience is powerful. It also has costs that become visible slowly, over years, rather than at once.
+What you should do next depends on a decision you made ten years earlier, probably in five minutes, when you chose where to write.
 
-## The pattern that keeps repeating
+That choice was easy for good reasons. A platform takes care of the servers, the design and the readers, and your first text can be online a few minutes after you open an account. The price comes slowly, over years, and nobody mentions it at the beginning.
 
-Platforms change. This is not speculation — it is what has happened, repeatedly, over the past fifteen years.
+## Three messages of this kind
 
-Twitter's API policy changed several times over the years, making it harder for third-party clients that many users preferred. From late 2022, under new ownership, the platform restructured verification, cut significant portions of the developer platform, and changed content moderation policies substantially — all within months. Users who had built audiences there over a decade found the product they had invested in was substantively different from the one they had used.
+In 2013 the message came from Google Reader. It was only a program for reading feeds, and the feeds themselves used RSS, an open standard that belonged to no company. But so many people read them in this one program that its end weakened RSS for years.
 
-Tumblr had a dramatic content policy change in December 2018 that removed a large portion of its community. People who had posted there for years found their posts hidden from everyone but themselves, and the communities that had organized there dispersed.
+In December 2018 it was Tumblr's turn. New rules about content were announced, and people who had posted there for years found that some of their posts could now be seen only by themselves. The communities around them broke up, and a community cannot be downloaded.
 
-Google Reader was shut down in 2013. RSS was a distributed web standard — no single platform owned it — but Google Reader had become so dominant for reading feeds that shutting it down effectively diminished the ecosystem around RSS for years afterward.
+Twitter changed more gradually and then all at once. Over the years it made life harder for the independent apps that many of its users preferred. Then, from late 2022, a new owner rebuilt the verification system, cut back what developers could do and changed the moderation rules, all within months. Those who had spent a decade building an audience there found themselves in a different place without having moved.
 
-The pattern is not that platforms are malicious. It is that platforms are businesses with their own needs, and those needs are not identical to the user's needs. When they diverge, the platform's needs win. That is what owning the infrastructure means.
+I do not think that any of these companies was malicious. A platform is a business with needs of its own. Most of the time these agree with the needs of its users, and when they no longer do, the owner decides.
 
-## What owning a site actually changes
+## The same morning with your own site
 
-A personal website does not solve all of this. Hosting providers can close accounts. Domain registrars can suspend domains. Markdown files on a local disk do not reach anyone automatically.
+Now imagine that the message comes from the company that hosts your personal site. It is still an unpleasant morning. A hosting company can close your account, a registrar can suspend your domain, and a folder of texts on your own disk reaches nobody.
 
-But the failure modes are different, and importantly, the recovery is in your hands.
+But you know what to do. You copy the files to another company and change one setting, so that your domain points to the new place. By the evening, or at worst a few days later, every old link works again, and most readers never learn that something happened. The texts are ordinary files, which any program can open, and the address was always yours.
 
-If my hosting provider goes away, I move my files to another hosting provider. The content still exists. The URLs — if I manage my own domain — can be preserved by pointing to the new host. The writing is not locked in a format that only one company can read.
+With a platform you may get an export, one large archive in a form that no other service really wants. The words may be in it, but the addresses stay behind, and the links that others made to your work lead nowhere. The design of a site can be ugly and its host can be cheap, but the name in the address bar should belong to you.
 
-If a platform goes away, the content may simply be gone, or available only as a bulk export in a format that no other service imports cleanly. Accounts on platforms that close do not transfer.
+## You do not have to leave the party
 
-The IndieWeb movement has been building protocols around this for years — POSSE (Publish on your Own Site, Syndicate Elsewhere) as a workflow, webmentions as a way of connecting sites without a central platform. ActivityPub, now used by Mastodon and other federated platforms, takes the opposite approach from centralized social networks: no single company owns the servers, and moving from one server to another is a designed-in capability rather than an impossible request.
+Owning a site does not mean avoiding the places where people are. The IndieWeb movement has a practical answer with a clumsy name, POSSE: Publish on your Own Site, Syndicate Elsewhere. The original stays at home and copies go out to the platforms. If a platform closes, you have lost a copy. The movement also uses webmentions, a way for one site to tell another that it has linked to it, with no company in the middle.
 
-## What I value specifically
+ActivityPub, the protocol behind Mastodon, works on the social network itself. There are many servers with many owners, they talk to each other, and moving from one to another is a feature that somebody planned.
 
-The organizational freedom of a personal site is part of it. I can place a technical article beside a teaching page beside a personal memory. The mixture does not need to satisfy an engagement algorithm. There is no recommendation engine deciding which of my posts to show to which readers based on retention metrics.
+## What goes next to what
 
-In 2026, with AI-generated content filling large portions of the web, the signal that a page was maintained by a person making choices about what belongs there matters more than it used to. A personal site does not guarantee quality or originality. It does indicate that a human being decided this content was worth keeping, organized it according to their own sense of what fits together, and continues to maintain it.
+There is a smaller freedom that I value just as much. On my own site I can put a technical article beside a teaching page, and a personal memory beside both. An engagement algorithm would find this confusing. Here there is no engine deciding which of my pages you deserve to see.
 
-That continuity is harder to fake than a convincing paragraph.
+This has become more noticeable in 2026, when so much of the web is filled with generated text. A personal site does not prove that its contents are good, or even original. It does show that one person thought these things were worth keeping, arranged them in an order that made sense to him, and came back to look after them. A convincing paragraph is easy to produce now. Years of looking after something are harder to fake.
 
-The web was designed as a distributed system. No central authority was supposed to own it. Personal websites are the most literal implementation of that original design. After years of consolidation onto a small number of large platforms, owning one small piece of the web still feels like the right instinct.
+The web was designed without a center, and a personal site is about the plainest use of that design. It is a small piece of ground and it needs some care. But if a polite message arrives one morning, I would like to read it, sigh, and spend the afternoon moving my files.

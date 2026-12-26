@@ -9,41 +9,63 @@ tags:
   - web
 ---
 
-In March 2026, the modern web development landscape includes dozens of frameworks, meta-frameworks built on top of frameworks, build tools that compile JavaScript that compiles to JavaScript, AI-assisted scaffolding that generates entire project structures before you have written a line of code, and package managers competing to install those structures most efficiently.
+Suppose you need a clock that counts down from ten minutes, large enough to be read from the back of a room. In March 2026 there are many ways to begin. You can choose a framework, or a framework built on top of a framework, let a tool create the project and a package manager fill it, and have several hundred files before the first number appears. Or an AI assistant can do all of this for you while you watch.
 
-I still enjoy opening an empty HTML file and starting with almost nothing.
+I still enjoy opening an empty HTML file and starting with almost nothing. This is the whole clock:
 
-## What the short feedback loop actually gives you
+```html
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Countdown</title>
+<style>
+  body  { font: 20vw monospace; text-align: center; }
+  .last { color: crimson; }
+</style>
 
-The distance between idea and result in a plain HTML page is very short. Write a button, save, refresh — the button is there. Change the color in CSS, save, refresh — the color changed. No build step, no hot-reload server to configure, no TypeScript compilation to watch.
+<p id="clock"></p>
 
-This is not merely a preference for simplicity. The short feedback loop changes how you think about the problem. When the result is immediate, you experiment more freely. When each change takes four seconds to rebuild, you plan more carefully before making it. Both modes have their place. The immediate mode is particularly useful when you are still figuring out what you want.
+<script>
+  const clock = document.getElementById('clock');
+  const end = Date.now() + 10 * 60 * 1000;
 
-## What a single HTML file can actually contain
+  function tick() {
+    const left = Math.max(0, Math.round((end - Date.now()) / 1000));
+    const seconds = String(left % 60).padStart(2, '0');
+    clock.textContent = Math.floor(left / 60) + ':' + seconds;
+    clock.classList.toggle('last', left < 60);
+  }
 
-People sometimes underestimate what is possible without a build system. A single HTML file can contain:
+  tick();
+  setInterval(tick, 250);
+</script>
+</html>
+```
 
-- A working countdown timer with CSS animations
-- A quiz with instant feedback and a final score
-- A canvas-based drawing tool or simple game
-- A form that validates input and sends a fetch request to an API
-- A Markdown preview editor using a CDN-loaded library
-- An image resizer that processes files locally using the Canvas API without any upload
+Save it as `clock.html`, double-click it, and it runs.
 
-None of these require React, a bundler, a package.json, or a node_modules directory. The browser is a capable runtime that has been standardized across devices for years. Most of what makes websites useful lives inside it already.
+## Save, refresh, look
 
-## Why the self-contained file is genuinely valuable
+The pleasure begins when you change something. Is the number too small? Write `25vw`, save, refresh, and it is larger. Should it turn red two minutes before the end instead of one? Change `left < 60` to `left < 120`. There is no build to wait for and no server to configure.
 
-When an entire project fits in one HTML file, you can read it in one pass. The structure is in the HTML. The styles are in the CSS block at the top. The behavior is in the JavaScript section at the bottom. A new reader can scroll from beginning to end and understand most of the code without navigating directories or learning which file imports which.
+This does something to the way you think. When every change costs a few seconds of waiting, you plan more carefully before you make one, and for some work that is the better habit. When the result is there at once, you try things. While I am still finding out what I want, I prefer the second way.
 
-This property matters for small tools shared between colleagues, for teaching examples that students can inspect and modify, for personal utilities that need to work in five years without a build environment, and for any project where the code surviving as-is for a long time is more important than it being architecturally impressive.
+## A file you can read to the end
 
-## When frameworks are the right answer
+The clock has another good quality: you can read all of it. The structure, the style and the behavior are in one place, and a person who opens the file can go from the first line to the last without asking which module imports which. A student can see that the clock compares the time with a fixed end and does not simply subtract one every second, and can then try the other way and find out what goes wrong.
 
-I am not making an argument against frameworks. A large application with many contributors needs shared conventions, explicit dependency management, and type checking. A team of ten engineers working on a complex user interface will not maintain a self-contained HTML file — the file size alone would make it unworkable, and the lack of structure would cause collisions.
+The file will also age well. There is no list of packages that will be out of date next year, and nothing that has to be built again. If you find it in an old folder in five years, a double click should still be enough, and that is worth more for a small tool than an impressive architecture.
 
-The frameworks exist because they solve real problems at scale. The issue is not that they are wrong to use. The issue is that they are sometimes chosen by default for projects that do not have the problems they solve, because they feel more professional or because the team already knows them.
+You can go surprisingly far like this before the method becomes uncomfortable. A quiz that gives an answer after every question fits into one file, and so does a drawing program or a simple game on a canvas. A page can even make your photographs smaller without uploading them anywhere. People underestimate this because they think of the browser as the place where the finished product is shown. It is a capable machine for running programs, and it is already installed on every device you are likely to meet.
 
-A project that is complete as one file should be one file. Adding a build step and a framework to a project that does not need them creates maintenance overhead the project should not have — dependency updates, build configuration, an environment that must be reproduced to make changes.
+## Where one file is not enough
 
-There is something the early web got right that is easy to forget in the current environment: the source was visible, the result was immediate, and the distance between learning to write HTML and being able to make something real was genuinely short. That entry point was valuable. I like keeping a little of it available.
+I am not arguing against frameworks. Imagine that the clock becomes a system for examinations, with accounts, rooms, timetables and ten engineers working on it at once. Nobody could keep that in a single file. The engineers would soon miss type checking, shared conventions and a clear list of dependencies. Frameworks were made by people who had exactly these troubles.
+
+What I question is the habit of starting there. A framework is often chosen because the team already knows it, or because one plain file does not look professional. Then the clock has dependencies to update, a build to configure and an environment to restore before anybody can change a color. A project that is complete as one file can stay one file.
+
+## View source
+
+The early web had a quality that is easy to forget. When you liked a page, you could look at its source, copy a piece, change it and see at once what happened. Between learning your first tag and having something of your own on the screen there was perhaps one evening.
+
+That door has not been closed. The browser still opens an empty file as willingly as it ever did, and I like keeping a few things around that are simple enough to be understood by whoever looks inside.

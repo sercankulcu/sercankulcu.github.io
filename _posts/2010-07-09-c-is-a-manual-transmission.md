@@ -9,56 +9,77 @@ tags:
   - memories
 ---
 
-The difference between C and Java can be explained with cars. C is like driving a manual transmission. Java is like driving an automatic. The comparison is not academically complete. It is not supposed to be. It is the kind of explanation you give when you have spent enough time with both languages to stop thinking only about syntax and start thinking about how they feel.
+The difference between C and Java can be explained with cars. C is like driving a manual transmission, and Java is like driving an automatic. The comparison would not survive an academic examination, and it does not have to. It is the kind of explanation you give when you have spent enough time with both languages to stop thinking about syntax and start thinking about how they feel.
 
-C is harder. That is obvious. But the difficulty is part of the pleasure. With a manual car, you are more involved in what the machine is doing. You choose the gear. You control the clutch. You can make good decisions. You can also make very bad ones — you can shift into third when second would have been better, or drop into second when the engine would strongly prefer that you did not. The car gives you more control. It also gives you more opportunities to be the cause of your own problems. That is how C feels to me.
+C is harder, obviously, but the difficulty is part of the pleasure. In a manual car you choose the gear and control the clutch, so you take part in what the machine is doing. You can make good decisions. You can also shift into third when second would have been better, or drop into second when the engine would strongly prefer that you did not. The car gives you more control, and with it more opportunities to be the cause of your own problems.
 
-Java removes some of that danger. It handles more things for you. The language and runtime stand between you and several categories of mistakes. That makes many tasks easier. It also changes the relationship between programmer and machine.
+## Eight letters in eight places
 
-## C keeps the machine visible
+Here is such an opportunity. A small program keeps the name of a city and the number of times somebody has been there:
 
-C constantly reminds you that memory exists. Addresses exist. Representation matters. The machine underneath the abstraction is still there. You can ignore it for a while. Eventually it will introduce itself, usually through a bug: a pointer is wrong, memory has been overwritten, an array index has wandered somewhere it should not, something compiles beautifully and then collapses at runtime. The program does not politely explain that your mental model was slightly inaccurate. It simply stops cooperating. This can be infuriating. It can also be educational.
+```c
+#include <stdio.h>
+#include <string.h>
 
-There are languages that allow you to remain comfortably above the machinery for a long time. C is less patient. Sooner or later it asks: do you actually know what this value is? Where is it stored? Who owns this memory? How large is this object? What happens if you go one byte farther? These are not always questions you want to answer. C does not care.
+struct visit {
+    char city[8];
+    int count;
+};
 
-That is why learning C can feel like learning to drive in an old manual car. You do not only learn how to reach the destination. You learn what the machine demands from you along the way. At first, this seems unnecessary — why should I manage all of this myself, why should the programmer care, why not let the language handle it? That is a perfectly reasonable question. In many applications, letting the language and runtime handle more things is exactly the right engineering decision. The goal of software development is not to suffer artistically. If a safer, clearer, more productive tool solves the problem, use it.
+int main(void) {
+    struct visit v = { "", 1 };
+    strcpy(v.city, "Istanbul");
+    printf("%s %d\n", v.city, v.count);
+    return 0;
+}
+```
 
-## What closeness teaches
+Istanbul has eight letters, and there are eight places for them. The count is 1. On an ordinary PC the program will probably print:
 
-But there is another kind of value in working closer to the machine. You begin to understand the cost of abstractions. An object is not magic. Memory is finite. Function calls have mechanics. Data has representation. Performance comes from somewhere. The operating system is doing real work below your program. The processor is doing even more. C makes it difficult to forget all of that.
+```text
+Istanbul 0
+```
 
-Java, in this contrast, feels more forgiving. You can focus on the program at a higher level. Garbage collection removes much of the manual memory management. The language prevents or reduces several dangerous operations. The environment provides a more managed world. You still need to know what you are doing, but there are guardrails. And guardrails are useful.
+The visit has disappeared. In C a string ends with a byte whose value is zero, so the word needs nine places, and `strcpy` does not ask whether it has them. It puts the ninth byte into whatever comes next in memory, which here is the count. The first byte of the number 1 becomes 0, and the trip to Istanbul never happened. With "Ankara" everything would have been fine, and that is the worst part: the program could work for months, until somebody travelled to the wrong city.
 
-## Difficulty is not a virtue
+I say "probably" because the language promises nothing here. Another compiler, or the same one with other settings, may stop the program or do something else. The compiler may warn you, and sometimes it will not. C assumes a certain level of trust. You asked for this, very well, let us see what happens.
 
-Manual-transmission enthusiasts sometimes talk as if greater difficulty automatically means greater purity. Programmers can do the same thing: real programmers use C, real programmers manage memory themselves, real programmers suffer. This is mostly nonsense. Difficulty is not a virtue by itself. A tool is good when it fits the job. Nobody should write a payroll application in assembly merely to prove character.
+## The automatic gearbox
 
-Still, I understand why people become attached to tools that expose more of the mechanism. There is satisfaction in understanding what is happening. A manual car makes the driver participate in the transfer of power. C makes the programmer participate in details that higher-level languages deliberately hide. When it works, you feel responsible for more of the result. When it breaks, unfortunately, you are also responsible for more of the result. That is the agreement. Freedom and responsibility arrive together.
+In Java you would have to work hard to make this mistake. A string there knows its own length, and so does an array. If you write to a ninth place in an array of eight, the program stops at once with an `ArrayIndexOutOfBoundsException` and tells you the index and the line. The count stays 1. You have still made an error, but it cannot walk over into the next variable and pretend to be data.
 
-## Freedom and responsibility
+Java does the same in other places. The garbage collector takes over most of the work with memory, and several dangerous operations simply do not exist. The language and its runtime stand between you and whole categories of mistakes. You still need to know what you are doing, but there are guardrails, and guardrails are useful.
 
-This may be the most important part of the analogy. C gives you the freedom to do things that are clever, efficient, elegant, dangerous, unnecessary, or catastrophic — sometimes all in the same function. The compiler may warn you. Sometimes it will not. The language assumes a certain level of trust: you asked to do this, very well, let us see what happens.
+In many projects this is exactly the right engineering decision. The goal of software development is not to suffer artistically. If a safer and clearer tool solves the problem, use it.
 
-That is a powerful educational environment. It teaches respect. You begin with confidence. Then you corrupt memory once or twice. Confidence becomes caution. Caution becomes habit: check the bounds, initialize the variable, know who allocated the memory, know who frees it, understand the lifetime, do not trust a pointer just because it is non-null. Tiny disciplines accumulate. They change the way you think even when you later work in other languages.
+## What you see from the driver's seat
 
-That may be why C remains important even for programmers who do not use it every day. It exposes ideas that other languages still depend on. The higher levels do not erase the lower levels — they organize and hide them. Abstraction is not the disappearance of complexity. It is complexity placed somewhere else.
+What Java hides, though, is also something you could have learned. After the lost visit you know that text needs a place to end, that variables have neighbours, and that an integer is a row of bytes, the first of which can be changed without the others. None of this is in the definition of `strcpy`. You find it out because C keeps the machine visible.
 
-Java places a great deal somewhere else for you. That can be wonderful. A good automatic transmission is not inferior because it prevents the driver from making certain mistakes. For most people, most of the time, easier operation is an advantage. The question is what you want to learn and what you need to control. If your goal is to understand the machine more deeply, removing every difficult detail can also remove some useful lessons.
+You can ignore the machine for a while, but sooner or later C asks. Where is this value stored? How large is it? Who will free this memory? These are not always questions you want to answer. A beginner may well ask why the language cannot look after such things, and for many applications that is a perfectly reasonable question. But whoever has had to answer them knows afterwards what an abstraction costs. An object takes up space, a function call has its mechanics, and below the program an operating system and a processor are doing real work.
 
-## Bugs as information
+This stays true in the languages that do not mention it. An abstraction does not make the complexity disappear, it puts it somewhere else, and Java puts a great deal of it somewhere else for you. That is why I think C remains important even for programmers who do not use it every day.
 
-I think that is what I mean when I say that C is harder but has a different kind of pleasure. The pleasure is not pain. It is involvement. You are closer to cause and effect. When the program works, you know more about why. When it fails, the failure often forces you to learn something you had successfully avoided until that moment.
+## How caution is made
 
-There is a particular satisfaction in fixing those bugs — not because they should have existed, but because after fixing them, your model of the computer is slightly better. The machine becomes less mysterious. The error message that once looked like nonsense begins to point somewhere meaningful. A segmentation fault stops being a curse from the compiler gods and becomes evidence: somewhere, the program touched memory incorrectly. Now investigate.
+C also teaches respect, and the method is always the same. You begin with confidence. Then you corrupt memory once or twice, and the confidence becomes caution. After a while the caution becomes habit: you leave a place for the final zero, check the bounds, initialize the variable, and do not trust a pointer merely because it is not null. These small disciplines remain with you when you later work in other languages.
 
-This is how technical maturity develops. Errors become information. The younger programmer asks, "why is this stupid computer doing that?" The more experienced programmer eventually asks, "what assumption of mine has just been disproved?" C is extremely good at disproving assumptions. Java disproves plenty too, of course — every language does. The failures simply tend to happen at different levels.
+The bugs themselves begin to look different. At first a segmentation fault is a curse from the compiler gods. Later it is evidence: somewhere the program touched memory that it should not have touched, so go and find out where. The younger programmer asks, "Why is this stupid computer doing that?" The more experienced one eventually asks, "Which of my assumptions has just been disproved?" In our program the assumption was that eight letters fit into eight places.
 
-## Choosing the level of control
+C is extremely good at disproving assumptions. Every language does it, Java too, only at a different level. There is a particular satisfaction in fixing such a bug, even though it should never have existed, because your picture of the computer is a little more accurate afterwards.
 
-That is why language comparisons are rarely as simple as harder versus easier. Languages encourage different habits. They make some mistakes easy and others difficult. They make certain ideas visible and others invisible. Choosing one is partly choosing which problems you want the tool to solve for you.
+## Suffering is not a qualification
 
-I like the manual-versus-automatic comparison because it captures that feeling better than a long feature table. In a manual car, more of the operation is explicitly yours. That can be satisfying. It can also mean stalling at a traffic light. In C, more of the machine is explicitly your responsibility. That can be satisfying too. It can also mean spending an evening searching for the one pointer that quietly destroyed everything.
+Friends of the manual transmission sometimes talk as if it made them better people. Programmers can do this as well: real programmers use C, real programmers manage their own memory. This is mostly nonsense. Difficulty is not a virtue by itself, and nobody should write a payroll application in assembly to prove character. A good automatic transmission is not inferior because it prevents some mistakes. For most people, most of the time, easier operation is simply an advantage.
 
-Would I always choose the manual transmission? No. Would I always choose C? Also no. Engineering is not loyalty to difficulty. It is choosing the right level of control for the problem. But I still understand the pleasure. Sometimes you do not want the machine to make every decision for you. Sometimes changing the gear yourself is part of why you enjoy driving.
+Still, I understand why people become attached to tools that show more of the mechanism. When the program works, you know more about why, and you feel responsible for more of the result. When it breaks, unfortunately, you are also responsible for more of the result. The freedom and the responsibility are delivered together, and you cannot send one of them back.
+
+## Which gear?
+
+So a comparison of languages is rarely just a matter of harder and easier. Each of them makes some mistakes easy and others difficult, shows some ideas and hides others. By choosing one, you partly choose which problems you want to have. If you want to understand the machine, a language that removes every difficult detail also removes some of the lessons. If you want a payroll application, you can do without them.
+
+I like the comparison with cars because it says this better than a long table of features. In a manual car more of the driving is yours, and that can be satisfying. It can also mean stalling at a traffic light with a long row of cars behind you. In C more of the machine is yours, which can mean spending an evening in search of the one byte that quietly destroyed everything.
+
+Would I always choose the manual transmission? No, and I would not always choose C either. Engineering means finding the right level of control for the problem, and loyalty to difficulty does not help with that. But I understand the pleasure. Sometimes you do not want the machine to make every decision for you, and changing the gear yourself is part of why you enjoy driving.
 
 The [Programming with C course](/teaching/programming-with-c/) and the [Object-Oriented Programming with Java course](/teaching/object-oriented-programming-with-java/?lang=en) on this site cover the two sides of this comparison.

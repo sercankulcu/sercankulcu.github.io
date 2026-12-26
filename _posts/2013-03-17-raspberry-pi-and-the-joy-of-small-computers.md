@@ -10,40 +10,52 @@ tags:
   - education
 ---
 
-The Raspberry Pi is one year old. It launched in February 2012, and in the time since, about a million boards have been sold — far more than the Raspberry Pi Foundation expected when they planned the initial production run of ten thousand.
+Connect a small red light and a resistor to a Raspberry Pi, type a few lines, and the light begins to blink:
 
-The device is a credit-card-sized computer built around a Broadcom BCM2835 system-on-chip. The Model B version has a 700 MHz ARM processor, 512 megabytes of RAM (upgraded from 256MB last October), HDMI and composite video outputs, USB ports, an Ethernet port, and a row of GPIO pins along one edge. It runs from an SD card. It costs $35.
+```python
+import time
+import RPi.GPIO as GPIO
 
-Those specifications are not impressive by the standards of 2013. What is interesting is why it exists and what people are doing with it.
+GPIO.setmode(GPIO.BOARD)
+GPIO.setup(11, GPIO.OUT)
 
-## Why the Foundation built it
+while True:
+    GPIO.output(11, True)
+    time.sleep(0.5)
+    GPIO.output(11, False)
+    time.sleep(0.5)
+```
 
-The Raspberry Pi Foundation is a UK charity, and its founders — Eben Upton, Rob Mullins, Jack Lang, and Alan Mycroft, researchers at Cambridge — started the project out of a specific concern. They noticed over several years that undergraduate students arriving at Cambridge to study computer science were increasingly less technically prepared than students had been in the late 1980s and 1990s.
+As a use of a computer this is ridiculous. The processor runs at 700 MHz, there are 512 megabytes of memory beside it, and together they do the work of a bicycle lamp. And yet this blinking light explains quite well why the Raspberry Pi, which is now one year old, exists at all.
 
-Their hypothesis was that the shift to more controlled, expensive, and closed personal computers had removed something important. In the era of the BBC Micro and early home computers, a motivated teenager could learn machine code, write assembly, and understand how the hardware worked because the machine was simple enough to be comprehensible and cheap enough to experiment with without fear. By the 2000s, computers were powerful and user-friendly in ways that made them genuinely better — and also opaque in ways that made them harder to learn from.
+## A computer that explains itself
 
-The Raspberry Pi was designed as a partial answer to this. A computer cheap enough that schools could buy them in quantity, or that a student could buy without a significant family investment. A computer running Linux, which rewards curiosity. A computer with a row of GPIO pins for interacting with the physical world.
+The board is the size of a credit card and costs $35. It has a Broadcom BCM2835 chip with an ARM processor, HDMI and composite video, USB, an Ethernet port and an SD card in place of a disk. By the standards of 2013 none of this is impressive, and it was never meant to be.
 
-## Python as a deliberate choice
+The people behind it, Eben Upton, Rob Mullins, Jack Lang and Alan Mycroft, were researchers at Cambridge, and they had noticed something uncomfortable. Over the years, the students who arrived to study computer science knew less and less about computers than those who had come in the late 1980s and the 1990s. They had grown up with different machines.
 
-Python is the primary language on the Raspberry Pi, and this choice reflects the educational mission more than it might seem.
+A teenager with a BBC Micro had a computer that was simple enough to understand and cheap enough to play with. You could learn machine code on it and find out how the hardware worked, without much fear of doing damage. By the 2000s the family computer was better in every practical way, and also closed, expensive and needed by everybody else in the house. Hardly anything about it invited you to write a program.
 
-Python is readable enough that a beginner can understand a short program without being fluent in the language. The interactive interpreter — type a line, see the result immediately — lowers the distance between an idea and its execution. The ecosystem includes libraries for almost everything a beginner might want to do: GPIO control, image processing, networking, data.
+The Raspberry Pi Foundation, a UK charity, was their attempt to bring the old situation back: a machine that a school can buy in quantity and a student can own without a family meeting, running Linux, which rewards curiosity.
 
-The Foundation chose Python because the learning path it provides is gentler than C and more transferable than Scratch. Students who progress past introductory Python are well positioned to continue in either direction — toward systems programming, toward web development, toward data science.
+## Half a second on, half a second off
 
-## GPIO and why it matters for learning
+The Foundation chose Python as the main language, and the program above shows why. Even somebody who has never programmed can guess most of it. Something is switched on, there is a pause of half a second, and something is switched off. You can also type the lines one by one into the interpreter and watch each of them take effect, so the distance between an idea and its result is about one press of the Enter key.
 
-The GPIO pins — General Purpose Input/Output — are a physical interface on the board's edge. Connect them correctly to external components and you can read a button press, light an LED, read a temperature sensor, drive a small motor, or control a relay.
+C would be closer to the machine, but a beginner would meet the compiler before the light. Scratch is easier still, but less of what you learn there can be carried into later work. Python lies between them, and from it a student can go on in either direction, down towards the system or up towards the web and data.
 
-This matters pedagogically because it makes the computer's output tangible. When a student writes a loop that blinks an LED, the program is not an abstract thing running invisibly inside a machine. It causes a physical change in the world, on a schedule the student controls. The gap between the program and its effect is very short.
+## The row of pins
 
-This is what makes the Raspberry Pi more than a cheap desktop computer. The GPIO is the part that turns the board from a cost-reduced PC into a learning tool. It is why a teacher can set a student the task of building a temperature logger, and the student has to understand both the software and the electronics to make it work.
+The light itself is connected to the GPIO pins, a row of metal pins along one edge of the board. The letters stand for General Purpose Input/Output, and an ordinary PC has nothing like them within easy reach. A program can switch each pin on and off or ask whether something else has done so. With the right parts attached, it can read a button or a temperature sensor, drive a small motor or close a relay.
 
-## What the first year has shown
+For learning, I think these pins are the most important thing on the board. A loop that prints numbers on a screen is an abstract affair. A loop that makes a light blink happens in the room, in front of you, at a speed that you have chosen. Change 0.5 to 0.1 and the light becomes nervous. And when it does not blink at all, the student has to ask whether the mistake is in the program or in the wire, which is a very good question to meet early. A teacher who asks for a temperature logger is asking for both halves of the answer.
 
-The uses people have found are wider than the Foundation expected. The Pi is running as a home media center with XBMC. It is working as a network-attached storage device. It is inside weather stations sending data to the internet. It is a small web server for personal projects. Students have used it for robotics competitions.
+Without the pins, the Pi would be a cheap and rather slow PC.
 
-The educational use cases are there too, but the Pi has found an audience beyond schools — hobbyists, makers, and developers who want a cheap Linux machine they can leave running and destroy without regret.
+## A million of them
 
-That willingness to experiment — to connect strange wires, install something unfamiliar, restart and try again — is itself a form of learning. The $35 price makes it possible in a way that a machine you depend on for daily work cannot be.
+The Foundation planned a first production run of ten thousand boards. In the year since the launch in February 2012, about a million have been sold, and clearly not all of them to schools. People have put the Pi under the television as a media centre with XBMC, in a cupboard as a file server, and in weather stations that send their measurements to the internet. It runs small websites, and students have built it into robots for competitions.
+
+These buyers are not the ones the founders had in mind, but they want the same thing. They want a Linux machine that they can leave running, or ruin, without regret. If you do something foolish to the computer that holds your work, you lose a day and perhaps more. If you do it to a Pi, you write the SD card again and start over. In the worst case, a wire in the wrong place costs you $35.
+
+This is what the BBC Micro generation had, and what the family PC took away: a computer on which mistakes are allowed. Connecting strange wires, installing something unfamiliar, breaking it and starting again is not a distraction from learning. For many people it is how the learning starts, usually with a light that refuses to blink.

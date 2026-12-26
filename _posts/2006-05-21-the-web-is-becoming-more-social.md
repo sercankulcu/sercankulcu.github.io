@@ -10,40 +10,38 @@ tags:
   - life
 ---
 
-The web feels different lately. A few years ago, most websites were closer to digital brochures. You visited, read something, and left. The website belonged to whoever built it, and visitors were an audience, not participants.
+Suppose you take a good photograph of a cat asleep on a fishing boat. A few years ago you would have sent it by e-mail to five friends, two of whom would have complained about the size of the attachment. Or, if you had a home page, you would have put it there and waited for somebody to pass by.
 
-That description is becoming outdated. Not because any single decision changed it, but because several websites appeared at the same time and all of them are asking users to do something rather than only read.
+Today you can upload it once to **Flickr**, which has been open since 2004, and write a few words under it: *cat, boat, harbour*. Your friends still see it. But so does a stranger who collects pictures of harbours, and he may leave a comment about the boat. The photograph is still yours, and yet it has started a small life without you.
 
-## What is actually changing
+Until recently most websites were closer to brochures. Somebody built them, and the rest of us read and left. Now several sites have appeared at about the same time, and all of them expect the visitor to do something.
 
-**Flickr** launched in 2004 and changed how people share photographs. Instead of emailing a picture to five friends, a user uploads it once and anyone can see it, comment on it, or add tags that make it findable by strangers. The photograph belongs to the person who took it, but it lives in a public space.
+## Work done by strangers
 
-**del.icio.us** does something similar with bookmarks. Saving a link used to be a private act on your own computer. On del.icio.us, bookmarks are public, tagged, and searchable. If enough people save the same page, it becomes visible. A shared collection of bookmarks turns out to be more useful than any one person's private list.
+The interesting part of the cat picture is the three words under it. You type them mainly for yourself, to find the picture again. When thousands of people do the same, the result is an index of photographs that nobody was hired to make.
 
-**MySpace** went further. A profile page, a list of friends, a customizable space that slowly becomes a picture of the person who built it. Last year News Corporation paid $580 million for its parent company — a number that surprised many people and made it clear that something real was happening.
+**del.icio.us** gets even more out of the same trick. A bookmark used to be a private matter between you and your browser. On del.icio.us it is public and has tags, and when many people save the same page, that page rises into view. Nobody has written a review or voted. They have only put something aside for later, and together they have pointed at what is worth reading.
 
-**YouTube** arrived last year and solved a problem nobody had articulated clearly: sharing a video clip was technically possible but practically difficult. YouTube made it trivial. The number of videos being uploaded every day is already more than anyone can watch.
+**Wikipedia** asks for more than three words, and by common sense it should have failed in its first week. In an encyclopedia that anyone can edit, errors ought to pile up and arguments ought to go on for ever. The arguments do go on, but thousands of volunteers, with no editor-in-chief giving orders, have produced a large and mostly reliable reference work.
 
-**Wikipedia** is a different kind of experiment. An encyclopedia that anyone can edit sounds like it should fail immediately. Errors will accumulate. Arguments will never end. Instead it has grown into a large and mostly reliable reference, maintained by thousands of volunteers with no central authority telling them what to do.
+## A name for it, and a price
 
-## What the term "Web 2.0" is trying to describe
+Since 2004 Tim O'Reilly and others have been calling this "Web 2.0". The label is vague, and the discussion about its exact meaning is already tiresome. Still, there is something behind it, and a simple test helps to find it: does the site become better for you when a stranger joins? The website of a furniture company does not. Flickr does, because the stranger brings photographs and tags of his own.
 
-Tim O'Reilly and others started using the phrase "Web 2.0" in 2004 to describe this shift. The label is imprecise and the debate about its exact meaning is already tiresome, but the underlying observation is real: the websites attracting the most attention in 2006 are platforms, not publications. They grow because users create the content and the connections.
+This also explains some surprising prices. Last year News Corporation, a company of newspapers and television channels, paid $580 million for the parent company of **MySpace**. What it bought was largely a collection of profile pages, with lists of friends and decorations chosen by their owners. The pages were made by the users, and so were the connections between them. A company that is used to paying for its content must have found this attractive.
 
-A useful test: does the site become more valuable as more people use it? A static company website does not. Flickr does, because more photographs and more tags make it easier to find things. del.icio.us does, because more people saving and tagging pages surfaces what is actually useful. These sites use their users as co-authors.
+**YouTube**, which arrived last year, lives from the same source. Sending a video clip to somebody was always possible, if both sides had patience and the right player. YouTube made it as easy as sending a link, and already more is uploaded every day than anyone could watch.
 
-## What this requires from users
+## What the visitor leaves behind
 
-The shift creates something new: an online identity that accumulates over time. A username on a forum, a photo collection on Flickr, a set of bookmarks on del.icio.us, a blog — these things slowly build a picture of a person that other people can discover and follow.
+Let us go back to the person with the cat. After a year there are two hundred photographs on Flickr, a few hundred bookmarks on del.icio.us, some opinions on a forum and perhaps a blog. None of these says much alone. Put side by side, they show where this person lives, what he reads and when he goes to bed.
 
-This is interesting but also unfamiliar. Most people have not had to think about what their online presence says about them, because most people have not had one. Now the question is becoming relevant to anyone who participates in these spaces.
+Until now most people have not had to think about what the web says about them, because it said nothing. That is changing for everyone who takes part, and we have little experience with it. The portrait is drawn slowly, in small and harmless pieces, and I doubt that many of us stop to look at the whole.
 
-There is also a different problem. When everybody can publish, we get more voices and more noise together. Not every popular post is correct. Not every viral page is worth reading. We will need to develop ways of filtering that do not exist yet — personal habits of attention, collective signals of quality, new kinds of editors and curators.
+The other difficulty is the noise. When everybody can publish, there are more voices, and a popular page is not always a correct one. A del.icio.us list shows what many people have saved, which may be a different thing from what is true. We will need better filters than we have, and I suspect that some of them will be old-fashioned: people with good judgement, whom others learn to trust.
 
-## What I find genuinely interesting about this period
+## Before the rules are settled
 
-The web in 2006 is still early enough that the rules are not settled. Many of these platforms are only two or three years old. It is not clear which ideas will last, which companies will grow, or which of today's experiments will look obvious in retrospect.
+What I like about this moment is that nobody knows yet how it will end. Many of these sites are only two or three years old, and it is not clear which of them will last. They are also a little strange. If somebody had explained them to me in advance, a site for showing your private bookmarks to the world or an encyclopedia without a locked door, I would not have called them obviously good ideas.
 
-The experiments are also strange enough to be fun. A bookmarking site that makes your private links public. A video site that lets anyone upload. A newspaper and television company spending hundreds of millions to buy a collection of profile pages. None of these seemed obviously correct before they worked.
-
-Maybe this is why I like having a small place of my own online. Not because it will be read by many people, but because it feels like participating in something that is still being figured out.
+Perhaps this is why I like having a small place of my own online. Few people will read it, but a few words on a page now seem to be enough to take part in something that is still being worked out.

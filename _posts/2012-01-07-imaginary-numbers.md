@@ -8,44 +8,52 @@ tags:
   - history
 ---
 
-The name "imaginary number" sounds almost like a joke — how can a number be imaginary? The name reflects a history of suspicion. These numbers were useful before anyone was comfortable saying they were real.
-
-The need for them appears when we try to solve equations with no answer among the real numbers. The simplest example:
+Find two numbers whose sum is 10 and whose product is 40.
 
 <img width="200" height="112" alt="imaginary numbers" src="/images/posts/imaginary-numbers.webp" style="float: left; margin-right: 10px;" />
 
-x² + 1 = 0
+It looks like a school exercise, but try it. 4 and 6 give 24, and 5 and 5 give 25, which is already the largest product you can get. There is no such pair among the ordinary numbers.
 
-No real number squared gives −1. The real numbers have no solution. The first serious mathematician to work with square roots of negative numbers in calculation was Girolamo Cardano. In his 1545 book *Ars Magna*, he asked for two numbers whose sum is 10 and whose product is 40, and arrived at 5 + √−15 and 5 − √−15. He showed that they work if you follow the rules of calculation, but called the result as subtle as it is useless. He did not explain why it works.
+Girolamo Cardano asked this question in his book *Ars Magna* in 1545, and he answered it anyway: 5 + √−15 and 5 − √−15. The sum is clearly 10, since the strange parts cancel. For the product, the usual rules of calculation give 25 − (−15), which is 40. The answer works, provided that nobody asks what the square root of −15 is. Cardano showed the calculation, called the result as subtle as it is useless, and did not explain why it works.
 
-The term "imaginary" came from René Descartes in 1637, used dismissively. Gottfried Wilhelm Leibniz in 1702 called them "a fine and wonderful recourse of the divine spirit, almost an amphibian between being and not being."
+## Two centuries of bad names
 
-Leonhard Euler in the 18th century gave the imaginary unit, the number with *i*² = −1, its modern symbol *i*. Together with his work connecting complex numbers to trigonometry, this produced the formula:
+The trouble is easy to see in the simplest equation of this kind, x² + 1 = 0. A positive number has a positive square, and so has a negative one, so no real number can give −1. Mathematicians went on using the forbidden roots because they led to correct results, but they did not like them. René Descartes called them "imaginary" in 1637, and he did not mean it as praise. In 1702 Gottfried Wilhelm Leibniz was more poetic. For him they were "a fine and wonderful recourse of the divine spirit, almost an amphibian between being and not being."
 
-e^(ix) = cos(x) + i sin(x)
-
-Setting x = π gives the special case e^(iπ) + 1 = 0, now called Euler's identity, which connects five fundamental mathematical constants in a single equation. Caspar Wessel, Jean-Robert Argand and later Carl Friedrich Gauss gave complex numbers their geometric interpretation around the early 19th century: the complex plane, where real numbers appear on a horizontal axis and imaginary numbers on a vertical one. Multiplication by *i* is geometrically a 90-degree rotation in this plane, which turns out to explain a great deal about why complex numbers are useful.
-
-## How the arithmetic actually works
-
-The rules are short. A complex number has the form a + bi, where a and b are ordinary real numbers. Addition works part by part: (3 + 2i) + (1 − 4i) = 4 − 2i. Multiplication uses the usual rule for brackets, plus one extra fact, *i*² = −1:
+In the 18th century Leonhard Euler gave the amphibian its modern symbol: *i*, the number with *i*² = −1. The rest is ordinary algebra. A complex number has the form a + bi, where a and b are real. You add two of them part by part, and you multiply them with the usual rule for brackets, replacing *i*² with −1 whenever it appears:
 
 (3 + 2i)(1 + i) = 3 + 3i + 2i + 2i² = 3 + 5i − 2 = 1 + 5i
 
-Nothing mysterious happens here. The only new step is replacing *i*² with −1 whenever it appears.
+So the calculation was safe. But what was being calculated?
 
-The geometry becomes clear when we write a complex number by its distance from the origin and its angle, instead of its two coordinates. In this polar form, 1 + i has length √2 and angle 45 degrees. Multiplying two complex numbers then has a simple meaning: **the lengths multiply and the angles add.** Multiplying by *i*, which has length 1 and angle 90 degrees, keeps the length and turns the point by a quarter circle. Do it twice and you have turned 180 degrees, which is exactly multiplication by −1. That is why *i*² = −1 is not an arbitrary rule. It says that two quarter turns make a half turn.
+## A quarter turn
 
-Euler's formula fits into the same picture. The expression e^(ix) is the point at angle x on the circle of radius 1. Multiplying e^(ix) by e^(iy) gives e^(i(x+y)), so the rule for exponents, which we already trust, becomes the rule for adding angles. The awkward angle-sum formulas for sine and cosine from trigonometry drop out of a single line of algebra.
+The answer came around the beginning of the 19th century from Caspar Wessel, Jean-Robert Argand and later Carl Friedrich Gauss, and it is a picture. Put the real numbers on a horizontal line and the imaginary ones on a vertical line through zero. Now a + bi is a point in a plane, a steps to the side and b steps up. Instead of these two steps, you can also describe the point by its distance from zero and its angle. The number 1 + i, for example, has length √2 and angle 45 degrees.
 
-This is the main reason engineers like complex numbers. A sine wave is a point moving around a circle, seen from the side. If we represent the wave as a rotating complex number, shifting its phase becomes multiplication by a fixed complex number, and differentiating it becomes multiplication by *i* times the frequency. Differential equations for circuits turn into ordinary algebra.
+In this description multiplication becomes very simple: **the lengths multiply and the angles add.**
 
-There is also a way to remove any remaining doubt about whether these numbers "exist". In 1837 William Rowan Hamilton described a complex number simply as an ordered pair of real numbers (a, b), with a defined rule for adding and multiplying pairs. No symbol for √−1 is needed at all. The pair (0, 1) plays the role of *i*, and the rules guarantee that it squares to (−1, 0). Seen this way, complex numbers are built entirely from real numbers, just as fractions are built from whole numbers.
+The number *i* has length 1 and angle 90 degrees. Multiplying by it changes no length and turns everything by a quarter of a circle. Do it twice and you have made a half turn, and a half turn takes 1 to −1. That is all *i*² = −1 says. There is no number on the line that does this, because on a line you cannot turn.
 
-## Why they are not imaginary
+Cardano's two numbers are easy to find in this plane. They are 5 steps to the right, one about 3.87 above the line and the other the same distance below it. Both have length √40. Their angles are about 37.8 degrees up and 37.8 degrees down. Multiply them, and the lengths give 40, while the angles cancel and bring us back to the real line. His useless answer was a short trip away from the line and back again.
 
-By the early 19th century, complex numbers had become indispensable in several areas of mathematics. Augustin-Louis Cauchy developed complex analysis — the study of functions of complex variables — which turned out to be one of the most powerful and beautiful areas of mathematics ever developed.
+If the picture is still not convincing, there is a dry alternative. In 1837 William Rowan Hamilton described a complex number simply as a pair of real numbers (a, b), with fixed rules for adding and multiplying pairs. The square of (0, 1) is then (−1, 0), and nobody has to write √−1 at all. Complex numbers are built from real numbers in the same way that fractions are built from whole numbers.
 
-The applications are not abstract. In electrical engineering, impedance (the complex resistance to alternating current) is expressed as Z = R + jX, where j is the engineering notation for *i*, R is resistance, and X is reactance. The mathematics of alternating current circuits only works cleanly in the complex number system. In signal processing, the Fourier transform — which decomposes a signal into its frequency components — is expressed most compactly using complex exponentials. In quantum mechanics, the Schrödinger equation, which governs how quantum states evolve, requires complex amplitudes; the probabilities we observe are the squared magnitudes of those complex numbers.
+## Why engineers like them
 
-I like the history of imaginary numbers because it illustrates a pattern that appears throughout mathematics. Sometimes a problem cannot be solved inside the system we already have. The right response is not to try harder within the existing rules, but to expand the rules — to enlarge the number system to include what was previously impossible. The expanded system then turns out to have more structure and more applications than the original. A number that once looked impossible becomes, a few generations later, a fundamental tool that engineers use every day.
+Now let the point move. Euler had found the formula
+
+e^(ix) = cos(x) + i sin(x)
+
+which describes the point at angle x on a circle of radius 1. With x = π the point has made a half turn and stands at −1, so e^(iπ) + 1 = 0. This is the famous identity which brings five important constants together in one line. The formula also has more practical uses. Since e^(ix) times e^(iy) is e^(i(x+y)), the difficult formulas for the sine and cosine of a sum follow from one line of algebra.
+
+A sine wave is what you see when you look at such a moving point from the side. An alternating current is a sine wave, so an electrical engineer can replace it with a point going round a circle. To shift the wave in time, you multiply by a fixed complex number. To differentiate it, you multiply by *i* times the frequency. Differential equations for a circuit turn into ordinary algebra.
+
+Suppose that a coil has a resistance of 3 ohms and, at the frequency we use, a reactance of 4 ohms. An engineer writes Z = 3 + 4j, with j in place of *i*. The length of this number is 5, so the coil limits the current like 5 ohms, and its angle is about 53 degrees, which is how far the current falls behind the voltage. One complex number has answered both questions.
+
+The same idea carries the Fourier transform, which splits a signal into its frequencies and is written most compactly with these turning points. Physics goes further still. In quantum mechanics the Schrödinger equation works with complex amplitudes, and the probabilities we observe are the squares of their lengths. The pure mathematicians were well served too: Augustin-Louis Cauchy built complex analysis, the study of functions of these numbers, and it became one of the most powerful and beautiful parts of mathematics.
+
+## A larger system
+
+I like this history because the same thing happens again and again in mathematics. A problem has no solution inside the system we have. Trying harder does not help, since no patience will make 5 times 5 larger than 25. What helps is to enlarge the system, and the larger one often turns out to have more order in it than the old one.
+
+Only the name was never repaired. Descartes' small insult is still in every textbook, and it still makes people ask how a number can be imaginary. It is a fair question, and the coil has a good answer to it.

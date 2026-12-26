@@ -8,24 +8,13 @@ tags:
   - software
 ---
 
-Deployment problems are often environment problems. A program works correctly on a developer's machine, then fails on a staging server because a library is a different version, a configuration file has a different path, or a system dependency is missing. Debugging these discrepancies is time-consuming and tedious because the mismatch can be anywhere in a large stack.
+Suppose you have written a small web application in Python. It runs on your laptop. You copy it to the staging server and it stops at the first import, because the server has an older version of one library. You install the newer version, and now another program on the same server stops. By the evening the application runs, and nobody can say exactly what was changed to make it run.
 
-Docker, released publicly in March 2013 and reaching version 1.0 in June 2014, made containers accessible to mainstream software development. By May 2016 it has become the standard way to describe and ship application environments.
+Most of us have met some version of this. The program was fine, but it depended on a hundred things around it that nobody had written down. The idea behind containers is to write them down and to ship them together with the program. Docker appeared in public in March 2013 and reached version 1.0 in June 2014, and by now it is the usual way of doing this.
 
-## What a container is, technically
+## The list, written down
 
-A container is not a virtual machine. A virtual machine runs a complete operating system — kernel included — on top of a hypervisor. This isolation is thorough but comes with significant overhead: a full VM image is gigabytes, and startup time is measured in seconds to minutes.
-
-A container shares the host operating system's kernel and uses two Linux kernel features to create isolation:
-
-- **Namespaces** partition kernel resources — each container gets its own view of the process tree, network interfaces, filesystem mounts, and, if enabled, user IDs. A process inside a container cannot see or interact with processes in other containers or on the host.
-- **cgroups** (control groups) limit how much CPU, memory, and I/O each container can use.
-
-The result: a container can start in under a second, uses only the memory its processes actually consume, and an image might be tens of megabytes rather than gigabytes. A Docker image is a layered filesystem — each instruction in the Dockerfile that changes files adds a layer, and layers are shared between images that have common base layers.
-
-## A minimal Dockerfile
-
-A Dockerfile describes the environment as code:
+For our application, the list can be as short as this:
 
 ```dockerfile
 FROM python:3.5-slim
@@ -36,22 +25,28 @@ COPY . .
 CMD ["python", "app.py"]
 ```
 
-`FROM` specifies the base image — in this case, an official Python image from Docker Hub, the public registry where Docker stores and distributes images. `RUN` executes a command during the build (the result is committed as a new layer). `CMD` specifies what runs when the container starts.
+It starts from an official Python image, which Docker fetches from its public registry, Docker Hub. It copies the list of libraries, installs them, copies the program, and says what to run when the container starts. `docker build` turns the file into an image, and `docker run` starts a container from it. The Dockerfile is kept beside the code, so a colleague or the test server can build the same environment without asking you what you did that evening.
 
-This Dockerfile can be built with `docker build` and run with `docker run`. The developer commits the Dockerfile alongside the code, and anyone who builds it gets the same environment — on a Mac, on Linux, on a CI server.
+At first sight the order looks clumsy. Why copy `requirements.txt` first, when the whole folder is copied two lines later? The answer is in the way images are stored. Every instruction that changes files adds a layer on top of the previous ones, and Docker keeps the layers. When you build again, it reuses them until it meets something that has changed, and from there on it repeats everything. If you correct one line in `app.py`, the libraries are still in an untouched layer and the build takes a moment. If the whole folder were copied first, every small correction would install all the libraries again. Layers are also shared between images with the same base.
 
-## Containers and microservices
+## Why it is so light
 
-Containers fit naturally with microservices architecture. Instead of deploying one large application, a system is built from smaller services that communicate over HTTP or message queues. Each service can be developed, deployed, and scaled independently — in its own container with its own dependencies, without interfering with other services.
+A virtual machine would solve the same problem. It brings a complete operating system with its own kernel, and it is well isolated, but an image is measured in gigabytes and the start in seconds or minutes.
 
-The practical benefit in 2016 is that services can now use different language runtimes and library versions in the same system. A Python service and a Go service and a Node.js service can each run in their own container on the same host.
+A container has no kernel of its own. It is an ordinary process on the host, and the Linux kernel only shows it a limited view of the world. Two mechanisms do this. Namespaces decide what the process can see: it has its own process list, network interfaces and file system, and it does not see the processes of its neighbours. Control groups, or cgroups, decide how much processor time, memory and disk traffic it may use. Since there is nothing to boot, a container starts in under a second, and its image may be only tens of megabytes.
 
-## The complexity that moves
+The shared kernel has a consequence. A Linux container needs a Linux kernel somewhere. Docker on a Mac works because a small Linux virtual machine is running quietly behind it.
 
-Containers solve the "works on my machine" problem but create new questions. When containers need to communicate with each other, someone must configure networking between them. When a service should run on multiple machines for reliability or load, something must decide how many containers to start and where to place them — this is orchestration. Docker's own tool for this is Docker Compose (for local multi-container setups) and Docker Swarm (for clusters). Google's Kubernetes, which became open source in June 2014, is becoming the serious choice for production orchestration.
+## Then there are twelve of them
 
-Persistent data is another question containers raise. A container's filesystem is ephemeral — it disappears when the container is removed. Databases and file uploads need to be stored in volumes that persist outside the container lifecycle.
+Containers are so cheap that they multiply. Because each one brings its own libraries, a service in Python, one in Go and one in Node.js can live on the same host without knowing about each other. This suits microservices, where a large application is divided into small ones which talk over HTTP or message queues and are deployed and scaled separately.
 
-Technology rarely removes complexity. It usually moves it. Containers shift complexity from the deployment manual into the Dockerfile, the image registry configuration, and the orchestration layer. These are better places for complexity to live — they are explicit, version-controlled, and reproducible — but they are not nothing.
+Now somebody has to connect them. Somebody also has to decide how many copies of each should run, on which machine, and what happens when a machine fails. This is called orchestration, and it has tools of its own. Docker Compose starts a group of containers on one computer, and Docker Swarm spreads them over a cluster. Kubernetes, which Google opened in June 2014, is becoming the serious choice for production.
 
-Repeatable environments are worth the effort. A developer who joins the project next year should be able to run the application without inheriting undocumented knowledge about what packages to install on their laptop.
+And there is the question of where the data lives. Whatever a container writes into its own file system disappears when the container is removed. Databases and uploaded files therefore need volumes that exist outside the container. It is better to learn this from the documentation than from the database.
+
+## Where the work has gone
+
+Technology rarely removes complexity and usually moves it. The trouble of that evening on the staging server has moved into the Dockerfile, the registry and the orchestration tool, and learning those takes longer than an evening. I still think it is a good exchange. What used to be in one person's memory is now in a text file. Somebody who joins the project next year can start the application on the first day, without finding out what was once installed on your laptop.
+
+**Sources:** [Docker build cache (Docker Docs)](https://docs.docker.com/build/cache/), [First Touch Down with Docker for Mac (Hypriot)](https://blog.hypriot.com/post/first-touch-down-with-docker-for-mac/)

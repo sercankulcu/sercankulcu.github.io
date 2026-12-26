@@ -9,34 +9,34 @@ tags:
   - technology
 ---
 
-Hard drives have always made computers feel mechanical. You can hear them spin up at startup, click during seeks, and spin down when idle. A significant part of the computer is electronic, but for decades storage has depended on a physical disk rotating at 5,400 or 7,200 RPM and a read/write head moving across its surface. The average seek time for a 7,200 RPM hard drive — the time required to physically position the head over the right track — is around 8–10 milliseconds.
+Press the power button on an ordinary computer and listen. The disk spins up with a low whine, and then the clicking starts. Every click is a small arm moving a read/write head to another place on a plate that turns 5,400 or 7,200 times a minute. It sounds like a computer thinking, but the processor is mostly doing nothing at that moment. It is waiting for the arm.
 
-Solid-state drives remove that movement. Data is stored in NAND flash memory cells, which have no moving parts and can be read in microseconds rather than milliseconds. For a small random read, that makes an SSD roughly a hundred times faster.
+On a machine with a solid-state drive the clicking is gone, and the desktop appears before you have settled in your chair. An SSD keeps its data in flash memory chips and has nothing that moves.
 
-## What the difference feels like
+## A second and a minute and a half
 
-The subjective experience of a system with an SSD is different in kind, not just degree. The operating system boots in seconds rather than a minute. Applications launch almost instantly rather than during a perceptible delay. Opening a large document or project does not require waiting. These tasks involve many small random reads — exactly what hard drives are slowest at — and SSDs handle them at speeds hard drives cannot approach.
+One movement of the arm takes about 8 to 10 milliseconds on a 7,200 RPM drive. An SSD answers a small read in a fraction of a millisecond, roughly a hundred times faster. Let us stretch these numbers. If the SSD needed one second to hand you a page, the hard drive would need more than a minute and a half.
 
-The improvement is most noticeable on systems where the processor has excess capacity. A computer that feels slow on a hard drive because the processor is spending most of its time waiting for storage can become noticeably faster with an SSD without any change to the CPU.
+Starting a computer means asking for thousands of such pages: a small configuration file here, a piece of a library there, each at a different place on the disk. Take 5,000 of them. At 10 milliseconds each, the arm alone costs 50 seconds. At a tenth of a millisecond, the same work takes half a second. Real systems are cleverer than this and read ahead where they can, but the calculation shows where the time goes.
 
-## The state in December 2009
+It also explains why an old computer can feel new after the change. If its processor has been spending its time waiting for storage, a faster processor would only have waited faster.
 
-The Intel X25-M, released in 2008, established SSDs as a serious product category for the first time. At around $250 for the 80 GB model in late 2009, it is expensive but measurably better than what came before. OCZ's Vertex series (using the Indilinx Barefoot controller) represents the competitive alternative.
+## Three dollars a gigabyte
 
-The price per gigabyte for SSDs in December 2009 is approximately $3 per gigabyte. The cheapest 2 TB hard drives cost around $150 — roughly $0.08 per gigabyte. The difference is roughly 40x.
+The drive that made people take SSDs seriously was Intel's X25-M, released in 2008. The 80 GB model now costs around $250, and OCZ's Vertex, with its Indilinx Barefoot controller, is the main alternative. That is about $3 for each gigabyte. The cheapest 2 TB hard drives cost around $150, or roughly 8 cents a gigabyte, so the silence costs about forty times more.
 
-This makes the purchase decision straightforward: SSDs are impractical as primary storage for photographs, video libraries, and bulk data. As the system drive — holding the operating system, applications, and active working files — they are transformative.
+If you have 500 GB of photographs and films, the numbers settle the question. On SSDs they would cost you about $1,500, and on a hard drive less than $40.
 
-## The technical concerns
+The operating system, the programs and the files you are working on fit into 80 GB, and they are precisely the things that are read in thousands of small pieces. So the sensible arrangement at the end of 2009 is one of each: a small SSD for the system, and a large, cheap disk that keeps the films.
 
-Not all SSDs in 2009 perform consistently. The controller is as important as the flash chips. Some early drives with poor controllers perform well when freshly written but degrade significantly as free space is consumed — a phenomenon that TRIM support (included in Windows 7 and on its way into the Linux kernel) addresses by allowing the OS to inform the drive which blocks are no longer needed.
+## Not all of them are good
 
-Flash memory cells also have a finite write endurance — typically around 10,000 write cycles for MLC (multi-level cell) NAND used in most consumer SSDs. Wear-leveling algorithms in the controller spread writes across all cells to extend practical lifetime. For typical consumer usage patterns, the endurance is not a practical concern, but it is a legitimate technical question for drives in high-write workloads.
+Before spending $250, it is worth asking which controller is inside. Flash has an awkward habit: it cannot simply write over old data but has to erase a whole block first. A drive with a poor controller is quick when it is new and becomes much slower when it has been filled once, because it has to clean up while you wait. The TRIM command helps by telling the drive which blocks are no longer needed. Windows 7 supports it, and support is on its way into the Linux kernel.
 
-## The direction
+The other worry is wear. The usual kind of flash, MLC, survives around 10,000 writes per cell. But the controller spreads the writes over the whole drive, so 80 GB written 10,000 times makes 800,000 GB. If you write 20 GB every day, which is a lot, that is enough for more than a hundred years. In practice the drive writes more than you ask it to, but even if it wrote ten times as much, about eleven years would remain. For a busy database server the question is a serious one, but for most of us it is not.
 
-For laptops specifically, the case for SSDs is already compelling. Mechanical drives are fragile — a laptop dropped while a hard drive is spinning can cause head crashes and data loss. SSDs survive ordinary physical shock. They also use less power during operation, which helps battery life on a portable machine.
+## The laptop's case
 
-The price barrier will fall. Flash memory manufacturing is a high-volume semiconductor process, subject to the same economic pressure as all semiconductor production. What costs $250 for 80 GB in 2009 will cost a fraction of that within a few years.
+The argument is strongest in a laptop. If it falls while the disk is spinning, the head can touch the plate, and the data may be gone. An SSD survives an ordinary fall without noticing, though the screen may not. It also uses less power, which the battery will appreciate.
 
-Storage is often the most overlooked component in a system's performance. Improving the slowest subsystem matters more than making an already-fast component faster. The SSD is the most significant single upgrade available for most computers in 2009, and the feeling of using one makes the argument more convincingly than any benchmark chart.
+The price will come down, as it does with other chips, and in a few years 80 GB will cost a fraction of what it costs now. But for most computers it is the most useful single upgrade available, and no chart argues for it as well as the first morning on which you press the button and do not have to wait for the arm.

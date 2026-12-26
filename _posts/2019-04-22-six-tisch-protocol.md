@@ -8,39 +8,32 @@ tags:
   - software
 ---
 
-Low-power wireless devices face a fundamental tension. They need reliable communication, but their batteries may need to last months or years in places where replacing them is difficult or expensive. Keeping a radio active continuously is not an option. 6TiSCH is a protocol architecture designed to resolve this tension — allowing constrained devices to participate in Internet-style networks while managing energy carefully.
+Give a small wireless sensor two AA batteries with about 2,500 mAh, and suppose that its radio draws 20 mA when it is switched on. If the radio is always on, the batteries last a little over five days. If it is on for only 5 milliseconds in every second, they last almost three years, counting the radio alone. So the sensor must be deaf for 99.5 percent of the time and still not miss a message, which sounds impossible for a member of a network.
 
-## What the name means
+People solve this problem with an appointment. So does 6TiSCH.
 
-6TiSCH combines IPv6 with TSCH, which stands for Time-Slotted Channel Hopping. Both parts matter.
+## A timetable for radios
 
-**TSCH** comes from the IEEE 802.15.4e amendment to the low-power wireless standard. Instead of letting devices transmit whenever they want and handle collisions as they occur, TSCH divides time into fixed slots and assigns communication according to a shared schedule. A device knows in advance exactly when it needs to transmit or receive. Between those moments, it can turn off its radio entirely.
+The second half of the name is TSCH, Time-Slotted Channel Hopping, which comes from the IEEE 802.15.4e standard. Time is divided into slots, typically of 10 milliseconds. That is enough to send one frame of at most 127 bytes, which takes about 4 milliseconds, and to receive a short confirmation. A group of slots forms a slotframe, which repeats for ever like a weekly timetable. If the schedule says that sensor A sends to sensor B in slot 7, both wake up for slot 7, and they sleep through the rest unless they have other appointments.
 
-**Channel hopping** is layered on top of the schedule. Instead of using the same radio frequency for every transmission, the schedule specifies which channel to use at each slot. If one channel experiences interference at a given moment, the next transmission may use a different one. This improves reliability in industrial environments where frequency-selective interference is common.
+The hopping is a second precaution. In a factory, a certain frequency may be disturbed for hours by a machine or by somebody's Wi-Fi. In TSCH the network counts all slots since it was started, and a sensor finds its channel by adding its own offset to this number and taking the remainder after division by the number of channels, 16 in the 2.4 GHz band.
 
-## The protocol stack
+Let the slotframe have 101 slots and our sensor have offset 0. Its slot 7 comes round as number 7, then 108, then 209, and the remainders are 7, 12 and 1. It has the same appointment each time but on a different channel, so if one message is lost to interference, the repetition will probably get through. The odd length is deliberate. With 96 slots, a multiple of 16, the remainder would be 7 every time, and the sensor would never hop at all.
 
-6TiSCH defines how multiple protocol layers work together:
+## The 6 in front
 
-- **IEEE 802.15.4e (TSCH)** — the radio and MAC layer, handling slot timing and channel selection
-- **6LoWPAN** — compression and adaptation layer that makes IPv6 headers fit within the small frames that 802.15.4 allows (typically 127 bytes)
-- **IPv6** — full Internet addressing, so each device has an IP address and can be reached from outside the network
-- **RPL** — a routing protocol designed for low-power and lossy networks, which forms routing topologies suited to sensor-style deployments
+The first half of the name stands for IPv6. Every sensor has a normal Internet address, even one with a coin cell.
 
-This stack allows a small sensor with a coin-cell battery to be addressed directly over IP. 6LoWPAN had already made that possible; what 6TiSCH adds is the predictable timing and reliability of TSCH underneath.
+That needs some help, because an IPv6 header alone takes 40 bytes, and the whole radio frame has 127. A layer called 6LoWPAN compresses the headers and cuts long packets into pieces. A routing protocol called RPL, made for weak and unreliable links, arranges the sensors into a kind of tree that leads to the gateway. Both existed before, and 6TiSCH puts the timetable underneath them.
 
-## A practical scenario
+Think of a motor on a factory floor in 2019. A cable would be too expensive or in the way, so a battery sensor reports the temperature. When the motor overheats, the alarm must arrive within a time you can name in advance. With a schedule you can count the slots from the sensor to the gateway. When everybody talks whenever they like, you can only hope.
 
-Consider a factory floor in 2019, where dozens of sensors monitor machine temperature, vibration, and power draw. The sensors cannot be wired easily because machinery moves or the installation cost is too high. They run on batteries. They need to report readings reliably and with predictable latency, because an alarm about an overheating motor cannot wait.
+## Keeping the appointment
 
-With 6TiSCH, each sensor is assigned slots in the schedule. A sensor might be active for only a few milliseconds per second, spending the rest of its time in a low-power sleep state. The channel hopping makes communication resilient to interference from other wireless equipment on the factory floor. RPL organizes the sensors into a routing topology that reaches a gateway connected to the wider network.
+The appointment works only if all the clocks agree, and cheap clocks do not. If two of them drift apart by 10 parts in a million, they are a full millisecond apart after 100 seconds. For this reason the receiver starts listening a little early, and neighbours correct their clocks whenever they exchange a message. If they have nothing to say for a while, they must send an empty message just for the time. Some of the saved energy is spent on being punctual.
 
-The result is a network that looks like the Internet — IP addresses, standard protocols — but runs efficiently on hardware that would die in days if the radio never slept.
+Making the timetable is harder still. If a sensor has few slots, the battery lasts, but an alarm may wait for a whole round at every hop. If it has many, the alarm travels fast, and the sensor wakes up again and again to hear nothing. The right number depends on the traffic, the shape of the network and how long an overheating motor can wait.
 
-## The trade-offs are real
+What I find compelling about 6TiSCH is how far the influence of the battery reaches. Network layers are usually drawn as separate floors of a building, each minding its own business. Here two AA cells in the basement decide how time is divided, which channel is used, how an address is written and which way a message goes.
 
-6TiSCH requires devices to maintain synchronized time. If clocks drift, devices may miss their transmission slots. Maintaining time synchronization across a large network consumes some of the energy it was designed to save.
-
-Schedule design is also non-trivial. A schedule with too few active slots conserves energy but limits throughput and increases latency. A schedule with too many active slots wastes the energy saved by sleeping. Finding the right balance depends on application requirements, network topology, and traffic patterns.
-
-What I find compelling about 6TiSCH is that it shows how tightly coupled the protocol layers can become when resources are constrained. The energy budget of a small battery influences decisions about timing, channel selection, addressing, and routing. A problem at the physical layer propagates all the way up the stack — and the design of the whole architecture has to account for it.
+**Sources:** [RFC 7554: Using IEEE 802.15.4e TSCH in the Internet of Things (RFC Editor)](https://www.rfc-editor.org/rfc/rfc7554.txt), [RFC 4944: Transmission of IPv6 Packets over IEEE 802.15.4 Networks (RFC Editor)](https://www.rfc-editor.org/rfc/rfc4944.html)

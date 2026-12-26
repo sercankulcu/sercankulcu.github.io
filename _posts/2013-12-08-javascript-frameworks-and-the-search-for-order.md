@@ -9,30 +9,32 @@ tags:
   - software
 ---
 
-JavaScript applications have grown large enough that writing them as a collection of event handlers is no longer comfortable. Gmail, Google Maps, Trello, and similar applications live entirely in the browser and behave like desktop software: state changes without page loads, data synchronizes with a server in the background, and user interactions update multiple parts of the interface simultaneously. Managing this complexity in unstructured JavaScript produces code that becomes difficult to understand and modify after a certain size.
+Imagine that you are writing a mail program that lives in the browser. The user clicks on an unread message. The message has to open, its line in the list must change from bold to normal, the number of unread messages at the top must go from 5 to 4, and the address in the browser should change so that the back button works.
 
-This has created a search for structure, and in 2013 that search has produced several competing frameworks, each with a different answer.
+In plain JavaScript you write a function that runs at the click and does these four things one after another. It works. Then you add a "mark all as read" button, and new mail arriving from the server. A month later the counter says 3, the list shows four bold lines, and nobody knows which function forgot to tell which.
 
-## The current landscape
+Many web applications have reached this point. Gmail, Google Maps and Trello behave like desktop programs, and a collection of event handlers no longer holds such a thing together. Several frameworks promise order, and the easiest way to compare them is to ask each one the same question: who changes the 5 into a 4?
 
-**Backbone.js** (Jeremy Ashkenas, 2010) is the most minimal of the major frameworks. It provides Models (data with events), Collections (arrays of models), Views (that render HTML and listen to model events), and a Router for mapping URLs to application states. Backbone makes few decisions for you and requires more code for common patterns, but it is easier to understand and debug than more opinionated systems.
+## Backbone: you do, but in the right place
 
-**AngularJS** (Google, 2010) takes the opposite approach: ambitious, opinionated, and comprehensive. Its core idea is two-way data binding — changes to a model automatically update the view, and changes to the view (through user input) automatically update the model. Directives allow extending HTML with custom attributes and elements. Dependency injection wires components together. AngularJS produces more structured applications with less plumbing code, but has a steeper learning curve and a vocabulary (directives, scopes, services, providers) that requires time to internalize.
+Backbone.js, which Jeremy Ashkenas released in 2010, is the smallest of them. It asks you to separate the data from the screen. The messages are Models, the inbox is a Collection of them, and the counter is a View. When a message is marked as read, it announces the change, and every View that has asked to hear about it draws itself again. A Router connects the addresses to the states of the application.
 
-**Ember.js** (Yehuda Katz, 2011) follows a "convention over configuration" approach inspired by Rails. It makes strong choices about routing, state management, and component structure, which reduces decision fatigue but requires accepting those choices. It has the smallest community of the three but arguably the most coherent opinionated model.
+You still write the code which listens and the code which draws. In return, you can understand all of it, and when the counter is wrong you know where to look.
 
-Facebook released React in May 2013 — only seven months ago. Its approach is different from all of the above: instead of two-way data binding or a full MVC framework, React introduces a component model and a virtual DOM that re-renders components when their state changes. It runs in production at Facebook and Instagram but is not yet widely adopted elsewhere, though the idea of building interfaces from composable components is being discussed seriously.
+## AngularJS and Ember: the framework does
 
-## What they are all trying to solve
+Google's AngularJS, also from 2010, goes the opposite way. You write in the HTML that here stands the number of unread messages, and the framework keeps it correct. This is two-way data binding: a change in the model appears on the page, and what the user types on the page goes back into the model. Much code disappears. In exchange you must learn a vocabulary of directives, scopes, services and providers. And when the 5 does not become a 4, the mistake is harder to find, because the line that should have changed it is not yours.
 
-Every framework is trying to answer the same underlying question: how do we prevent a growing JavaScript application from becoming an unmanageable pile of connected callbacks and global state?
+Ember.js, which Yehuda Katz started in 2011, also does much of the work itself, but it follows Rails in preferring convention to configuration: there is an Ember way to arrange routes, state and components, and if you accept it, a hundred small decisions have already been made. Its community is the smallest of the three, though its set of opinions is arguably the most coherent.
 
-The specific problems are: where does state live? How does a change in one part of the application notify other parts that care about it? How does the URL correspond to application state so that links and back buttons work? How do we write the code so that testing is possible?
+## React: draw everything again
 
-These are not JavaScript-specific problems. They are software architecture problems that appear in any sufficiently large application. Frameworks provide one set of answers; understanding the problems helps you evaluate whether a given set of answers fits your situation.
+Facebook released React only seven months ago, in May, and its answer is the strangest. Nobody changes the 5 into a 4. You write a component that says what the inbox looks like for a given state, and when the state changes, the component describes the whole inbox again. React keeps a copy of the page in memory, the virtual DOM, compares the new description with the old one and touches only what is different on the real page. The counter cannot disagree with the list if both have just been drawn from the same data.
 
-## The risk of framework-first thinking
+Outside Facebook and Instagram few people use React so far, but the idea of building an interface out of such components is being discussed seriously.
 
-A developer can spend more time comparing framework options than building the application. Every framework has enthusiastic advocates, and every framework has critical essays from developers who moved to a different one. The landscape in 2013 is moving fast enough that the "right" choice may look different in two years.
+## What to learn first
 
-The more durable investment is understanding the underlying problems: why does data binding reduce code, and what does it cost? What does model-view separation accomplish? What is a single-page application routing system actually doing? These concepts survive longer than any particular framework version. A developer who understands the problems can evaluate new tools on their merits rather than following adoption curves.
+A developer can easily spend more time comparing these four than building the mail program. Each has its enthusiasts, and also a critical essay by somebody who has just left it. The field is changing so fast that the right choice may look different in two years.
+
+I would therefore spend the time on the inbox. Where does the state live, and is there only one copy of it? How do the other parts learn that it has changed? How does an address lead back to the same screen? Can it be tested without clicking? These questions are older than JavaScript and come up in every large program. Somebody who has once repaired that counter by hand will quickly understand what a new framework offers, and what it asks for in return.

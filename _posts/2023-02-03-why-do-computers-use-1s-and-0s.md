@@ -1,6 +1,6 @@
 ---
 title: 'Why Do Computers Use 1s And 0s?'
-excerpt: "Why computers use binary: reliable two-state transistors, positional binary numbers, how text, images and sound become bits, and what logic gates do."
+excerpt: "Why computers use binary, followed through a single byte: reliable two-state switches, the ways to read 97 as text, colour or sound, and how gates add."
 date: 2023-02-03
 permalink: /posts/2023/02/why-do-computers-use-1s-and-0s/
 tags:
@@ -9,55 +9,48 @@ tags:
   - computing
 ---
 
-People often ask why computers use 1s and 0s when we normally count with ten digits. The answer starts with the hardware — but the real reason runs deeper than transistors.
+Here is one byte from somewhere in a computer's memory:
 
-## The hardware reason: reliability
+`01100001`
 
-A transistor can behave like a tiny switch. Apply enough voltage and it conducts; reduce the voltage and it stops. In a simplified model, "conducting" represents 1 and "not conducting" represents 0.
+What is it? It may be the letter a. It may be a dark shade of grey, or a very short moment of music, or half of an instruction to the processor. The memory cannot tell you, because it holds only eight small switches, some on and some off. So why did we choose such a poor alphabet, and how can everything on the screen be written in it?
 
-Why two states instead of, say, ten — one for each of our digits? Because distinguishing two states reliably is far easier than distinguishing ten. Imagine representing the digit 7 as 0.7 volts, and 8 as 0.8 volts. A tiny fluctuation in temperature, manufacturing variation, or electrical noise could make 0.76 volts ambiguous — is it 7 or 8? 
+## Why not ten?
 
-With binary, you define two broad ranges: anything below some threshold is 0, anything above is 1. A signal would have to drift significantly before becoming ambiguous. This is why digital circuits are robust enough to pack billions of transistors into a chip and still operate reliably for years.
+We count with ten digits, so a machine with ten states for each digit would seem more natural. Let us try to build one with a voltage between 0 and 1: the digit 7 will be 0.7 volts, and 8 will be 0.8. Now we measure a wire and find 0.76 volts. Is it a 7 that has risen a little, or an 8 that has dropped? A bit of heat, electrical noise or a small difference between two transistors is enough to turn one into the other.
 
-## Binary as a number system
+With only two states, we can say that everything below the middle is 0 and everything above it is 1. The same disturbance does no harm now. A 1 that was sent as 0.9 volts and arrives as 0.84 is still clearly a 1, and the next circuit can send it on as a fresh one, so that small errors do not add up.
 
-Binary is a number system that uses only two digits (0 and 1) instead of the ten we are used to. The same positional logic applies:
+A transistor suits this well, because it works as a tiny switch: with enough voltage it conducts, with less it does not. Using it only as "on" or "off" wastes much of what it can do. In return, billions of them can sit on one chip and work reliably for years.
 
-| Decimal | Binary |
-|---|---|
-| 0 | 0 |
-| 1 | 1 |
-| 2 | 10 |
-| 5 | 101 |
-| 10 | 1010 |
-| 255 | 11111111 |
+## Reading the byte as a number
 
-In our usual (decimal) system, each position is a power of ten. In binary, each position is a power of two. The number 101 in binary means (1 × 4) + (0 × 2) + (1 × 1) = 5.
+Two digits are enough for any number, by the same rule that we use with ten. In binary, the places are worth 1, 2, 4, 8 and so on, doubling each time. For our byte:
 
-Eight bits grouped together form a **byte**, which can represent 256 different values (0 through 255).
+| Place value | 128 | 64 | 32 | 16 | 8 | 4 | 2 | 1 |
+|---|---|---|---|---|---|---|---|---|
+| Bit | 0 | 1 | 1 | 0 | 0 | 0 | 0 | 1 |
 
-## How everything else becomes bits
+64 + 32 + 1 = 97. With all eight bits at 1 we would have 255, so a byte has 256 different values.
 
-Numbers are the easy part. The interesting question is how text, images, audio, and programs are all stored as the same kind of binary data.
+## Four ways to read 97
 
-**Text:** Each character is assigned a number. In ASCII, the letter A is 65, B is 66, a space is 32. The string "Hello" becomes: 72, 101, 108, 108, 111 — stored as five bytes. Unicode extended this to cover virtually every writing system in the world.
+Everything else is a matter of agreement about what the numbers mean.
 
-**Images:** A pixel's color can be described by three numbers — one each for red, green, and blue — each from 0 to 255. A 1920×1080 image has about two million pixels, each requiring three bytes. That is about six megabytes for an uncompressed photograph.
+**As text**, 97 is the letter a. A table called ASCII gives a number to each character: A is 65, B is 66, a space is 32. The word "Hello" is stored as 72, 101, 108, 108, 111. Unicode continues the same idea for nearly all the writing systems of the world.
 
-**Sound:** A microphone converts sound into a continuous electrical signal. That signal is sampled at regular intervals — typically 44,100 times per second for audio CD quality — and each sample is stored as a number. The sequence of numbers, when converted back to a signal and played through a speaker, reconstructs the original sound.
+**In a picture**, 97 can be the amount of red, green or blue in one dot, where 0 is none and 255 is full. If all three are 97, the dot is dark grey. A picture of 1920 × 1080 dots needs three such numbers for each of its two million dots, about six megabytes before any compression.
 
-**Programs:** Instructions to a processor are also encoded as numbers. The binary sequence `10110000 01100001` means something specific to an x86 processor (it moves the value 97 into a register). Compilers translate the code humans write into these numeric instruction codes.
+**In sound**, a number is the height of the wave at one instant. A CD keeps 44,100 of these for every second. Played in order through a loudspeaker, they become the music again.
 
-## Logic gates and why they matter
+**In a program**, the pair `10110000 01100001` tells an x86 processor to put the value 97 into one of its registers. The first byte is the order and the second, our byte, is the value. Compilers turn the code people write into long lists of such numbers.
 
-The arithmetic operations computers perform are built from simple logical gates: AND, OR, NOT, XOR. An AND gate outputs 1 only when both inputs are 1. A NOT gate flips 0 to 1 and 1 to 0.
+So the byte itself has no meaning. If you open a photograph in a text editor, you see this directly: the editor reads the colours as letters and shows you a page of nonsense.
 
-By combining these gates, engineers build adders — circuits that add two binary numbers. By combining adders and memory elements, they build processors capable of arithmetic, comparisons, and branching. The entire power of a modern CPU is built from these simple two-state operations, repeated at billions of cycles per second.
+## How switches add
 
-## What this means
+To calculate with these numbers, transistors are joined into small circuits called gates. An AND gate gives 1 only if both of its inputs are 1. An XOR gate gives 1 if exactly one of them is.
 
-A photograph, a piece of music, a word processing document, a video game, a running web browser — all of these exist in the computer as sequences of numbers stored in binary. The hardware never knows the difference between an image and a program. It processes binary data according to instructions that are themselves binary data.
+These two are already enough to add two bits. The four cases are 0 + 0 = 0, 0 + 1 = 1, 1 + 0 = 1, and 1 + 1 = 10, which is two in binary. Look at the last digit of each result: it is 1 when exactly one input is 1, which is XOR. The carry to the next place is 1 only when both are, which is AND. Put such circuits in a row, with a little extra for the carry that comes in, and you can add numbers of any length.
 
-Complexity grows from combinations of simple things, repeated at enormous speed. That is the principle behind digital computing. The screen full of colors and movement is ultimately the result of billions of very small decisions between two states.
-
-The [Microprocessors course](/teaching/microprocessors/?lang=en) shows how these binary decisions are built into a working processor.
+With adders, comparisons and some memory, engineers build a processor, and it repeats these small steps billions of times per second. (The [Microprocessors course](/teaching/microprocessors/?lang=en) shows how the parts are put together.) It never knows whether it is brightening a photograph or counting money: it adds 1 to `01100001` and gets `01100010`, and whether that is a slightly lighter grey or the letter b is for us to say.

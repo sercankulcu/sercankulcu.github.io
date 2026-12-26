@@ -9,50 +9,34 @@ tags:
   - projects
 ---
 
-Software has become incredibly capable, and that capability has brought weight. A task that should take thirty seconds — resizing an image, converting a file format, extracting text from a PDF — can now require creating an account, accepting a terms of service agreement, waiting for an upload, and navigating an interface designed for users who do this professionally every day.
+You have a photograph 4,000 pixels wide, and a form that accepts nothing wider than 1,200. This should take thirty seconds. You search for a tool, choose the first result, and find that it wants to know your email address. You accept the terms of service, upload the picture, wait, close a window about the professional plan, and at last download a smaller copy of a photograph that was on your own computer the whole time.
 
-In 2026, as AI-powered tools compete to automate everything comprehensively, I find myself returning to small software with renewed appreciation. Not because it is simpler to build, but because it is often genuinely better for the user.
+Software has become incredibly capable, and the capability has brought weight with it. In 2026, while AI-powered tools compete to automate everything at once, I find myself returning to small software with new appreciation. It is easier to build, of course, but that is not my reason. For a job like this one it is simply better for the person who has the photograph.
 
-## What small software means
+## One job and no account
 
-Small software does one job clearly, without a surrounding platform. It does not need your email address. It does not have a subscription tier. It does not learn from your uploads. It does not send telemetry about how you used the button in the top right corner.
+By small software I mean a program that does one job and has no platform around it. It does not ask who you are, it has no subscription, and nobody receives a report about which button you pressed.
 
-The examples are mundane precisely because mundane tasks are where software overhead is most disproportionate:
+The jobs are ordinary ones, and that is where the extra weight feels most out of proportion. Making a picture smaller is a good example. So is merging two PDF files, turning a CSV file into JSON, or checking whether grey text on a white background has enough contrast to be read. None of them needs a product team or a growth strategy. A few dozen lines of code will do for some, a few hundred for others, together with an interface that can be understood at a glance.
 
-- Merge two PDF files
-- Resize a batch of images for a specific width
-- Convert a CSV to a JSON file
-- Calculate the difference between two dates
-- Generate a QR code from a URL
-- Format a JSON blob for readability
-- Check the contrast ratio between two colors
+## The photograph stays at home
 
-None of these require a product team, a backend, or a growth strategy. They require thirty to three hundred lines of code and a clear interface.
+What makes such tools practical today is the browser. Think of the photograph again. A single HTML file can show a button for choosing the picture and a box for the new width. When you choose a file, the browser lets the page read that file and no other. The page draws the picture on a canvas 1,200 pixels wide and offers the result as a download. That is the entire program. You open it, use it and close the tab, and there is nothing to install or update.
 
-## The browser as a platform for small tools
+Heavier work is possible in the same way. A library such as pdf-lib can merge documents inside the page. OffscreenCanvas moves image processing to a background thread, so the page does not freeze while it works through a whole folder. WebAssembly runs compression or format conversion at close to native speed, and in Chromium-based browsers the File System Access API can save the result back to the original file, if you allow it.
 
-The modern browser is a surprisingly capable execution environment. JavaScript running locally can read files from disk (with user permission), process images using the Canvas API, parse and transform text, manipulate PDFs using libraries like pdf-lib, and save results back to the user's device — all without sending a single byte to a server.
+In all of this the picture never travels anywhere. We usually discuss privacy as something that a company promises and then has to protect with policies, passwords and audits. Here there is nothing to promise, because nobody else ever had the file. Sending a photograph to a server in order to make it smaller is a decision that somebody made about the architecture. The task itself never needed it.
 
-A single HTML file containing the interface, the logic, and the styling can deliver a complete utility. The user opens the file or a URL, does the task, and closes the tab. There is nothing to install, nothing to update, no account to create, and — if the tool is designed correctly — no data leaves the device.
+## The pleasure of being finished
 
-This approach has become more viable as browser APIs have expanded. In Chromium-based browsers, the File System Access API allows reading and writing local files with user permission. OffscreenCanvas lets image processing run in a background thread. WebAssembly allows running computationally intensive code (image compression, cryptography, format conversion) at near-native speed in the browser.
+There is also something in it for the person who writes the program: you can finish it.
 
-## Privacy as a design property
+A large project has no last day. There is always another feature, another complaint about speed, another request from a user, and this is natural for something that many people use and that has to change with them. The resizer is different. It accepts the picture, keeps the proportions, and says something sensible when you give it a text file by mistake. After that, almost anything you add will make it worse. Filters would be nice, and so would frames and a gallery, and a year later it would ask for your email address.
 
-A small browser-based tool that processes files locally is private by construction. The file you are converting does not travel over a network. It is not stored on someone's server. It is not associated with an account or an identity. The transformation happens on the device and the result stays on the device.
+So you stop, and the thing is done. I find a satisfaction in this that looking after a platform cannot give.
 
-This is not primarily a security argument — it is a simpler claim. Many tasks do not require network access. Requiring a file upload to perform a local transformation is an architecture choice, not a necessity. A tool designed with local processing first avoids a category of risks entirely rather than managing them.
+## An afternoon instead of a weekend
 
-## The satisfaction of finishing something
+These tools have also become much quicker to make. With an AI assistant, a utility that used to cost a weekend can be working by the end of an afternoon. You still have to know what you want, and you have to try the result with a few awkward files. But the tool that fits your own problem exactly, the one no company will ever make because it has a market of one person, is now within reach.
 
-There is a particular satisfaction in building small software that large projects cannot provide: you can actually finish it.
-
-A large project creates a roadmap that extends indefinitely. There is always a next feature, a performance improvement, a user request that should be addressed. The project is never done. This is not a failure of the project — it is the nature of building something that many people use and that evolves with their needs.
-
-A small tool can reach a state that is genuinely complete. It does the thing. Edge cases are handled. The interface is clear. There is nothing to add that would make it more useful without making it more complex than the problem requires. Shipping that and moving on is a different kind of satisfaction than maintaining a platform indefinitely.
-
-## What this looks like in practice
-
-In 2026, AI-assisted code generation has made building small tools faster than it has ever been. A utility that would have taken a weekend to build from scratch can be prototyped in an afternoon. The barrier to making a tool that solves your own specific problem — one that no existing product addresses exactly right — is lower than at any point before.
-
-There is a temptation in software to prove seriousness through complexity: more architecture, more services, more dependencies, more configuration options. Sometimes that complexity is genuinely necessary. Often, the most professional decision is to stop before the tool has become larger than the problem it was built to solve.
+The same assistant will be just as happy to add the accounts, the settings page and the database. Here the old temptation returns, since we programmers like to prove that we are serious by adding architecture, services and dependencies. Sometimes the problem really needs them. When it is a photograph that is too wide, the professional decision is to stop while the tool is still smaller than the problem.

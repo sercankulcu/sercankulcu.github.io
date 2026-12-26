@@ -9,30 +9,40 @@ tags:
   - technology
 ---
 
-The phrase "cloud computing" is appearing more often in December 2008, and I am still not sure I like the name. The cloud usually means somebody else's computers, located somewhere I cannot see, providing storage or processing through a network connection. Calling this a cloud does not add clarity — it is a metaphor that obscures the physical infrastructure behind the word.
+On July 20, a Sunday, the photo-sharing site SmugMug was offline for more than eight hours. The fault was not its own. SmugMug keeps its pictures in Amazon's storage service, S3, and S3 was down. The photographs were in the cloud, and that day the cloud had closed.
 
-Still, the thing being named is real and growing.
+I am still not sure that I like this name. A cloud is light, belongs to nobody and floats away. The thing we call "the cloud" is a building full of somebody else's computers, somewhere I cannot see, reached through a network cable. But the thing itself is real and growing, and it is easy to see why many accept the risk.
 
-## What is actually happening
+## Ten servers for one day
 
-Amazon launched EC2 (Elastic Compute Cloud) in limited beta in August 2006, with a public launch in October 2008 — just weeks before this post. EC2 allows users to rent virtual machines by the hour: choose a configuration, launch an instance, pay for what you use, stop paying when you stop it. Amazon S3 (Simple Storage Service), launched March 2006, offers object storage at similarly granular pricing. The two services together make it possible to run a web application without buying or maintaining physical servers.
+Suppose you have written a small photo site in your free time. For months one server may be too much for it. Then a popular blog mentions it on a Tuesday, and for one day you need ten.
 
-Google App Engine launched in April 2008 in limited preview. It takes a different approach: instead of providing virtual machines, it provides a platform where applications run in a managed environment. Developers deploy code; Google handles scaling, load balancing, and infrastructure. The trade-off is that applications must be written to work within App Engine's constraints.
+If you buy the machines, either ten servers stand idle most of the year, or one server falls over on the only day that counted.
 
-Microsoft announced Azure at its Professional Developers Conference in October 2008 — it is in preview as of December 2008, with a commercial launch expected in 2009.
+Amazon rents them by the hour instead. Its Elastic Compute Cloud, EC2, started as a limited beta in August 2006 and became a full public service this October. You choose a virtual machine, start it, and stop paying when you stop it. The smallest one costs 10 cents an hour, so a single server for a month of thirty days comes to $72. The nine extra ones for that busy Tuesday cost $21.60, and on Wednesday they are gone. The pictures go to S3, open since March 2006 and paid for in similarly small portions. If the project fails, there is no hardware to sell.
 
-Salesforce.com was founded in 1999 to sell CRM as a service, well before the cloud computing label became common. Google Docs and Spreadsheets (2006) demonstrated that mainstream productivity software could run in a browser rather than being installed locally. These earlier examples made the shift toward hosted software familiar; the new wave from Amazon and Google extends the model from application delivery to infrastructure delivery.
+In the middle of a financial crisis, when no manager enjoys signing an order for servers, this argument is easy to make.
 
-## The appeal for developers
+## How much do you want to rent?
 
-For a small developer or a new project, the economics of cloud infrastructure are genuinely attractive. Buying a server for a project that might have zero users for months, then might need ten servers at once if it becomes popular, is a poor use of capital. Cloud pricing makes the infrastructure cost proportional to actual use. If demand grows, more capacity can be added in minutes. If the project fails, there is no hardware to write off.
+The same word covers quite different offers. With EC2 you rent a bare machine, and everything on it is your problem. With Google App Engine, in limited preview since April, you hand over your code, and Google decides how many machines it runs on. In return the program must be written in the way App Engine wants, so it cannot easily move elsewhere. Microsoft showed a preview of its own platform, Azure, in October, and the commercial service is expected next year.
 
-The 2008 financial crisis is relevant context. Companies are scrutinizing capital expenditures, and the argument that server capacity can be rented rather than owned is easier to make when budgets are tight.
+At the far end you rent the finished program. Salesforce.com has been selling customer management through the browser since 1999, and Google Docs and Spreadsheets has done the same for office work since 2006. What Amazon and Google have added is that the programmer's machine room may live somewhere else as well.
 
-## The trade-offs
+The more you rent, the less you have to look after, and the harder it becomes to leave.
 
-Control and dependency are the real costs. A virtual machine running on Amazon infrastructure depends on Amazon's continued operation of the service, its pricing decisions, and its security posture. A change in pricing could make an application economically unviable overnight. A security breach on the provider's infrastructure is a problem for every customer.
+## What the landlord decides
 
-Network reliability matters too. An application that stores data in the cloud and requires a network connection to access it is only as reliable as that connection. An office with poor internet access or a mobile user in poor coverage has a different experience than the developer who designed the application in a well-connected city.
+That is the real cost, and it does not appear on the bill. A tenant depends on the landlord's prices: if Amazon raises them, a site that just paid for itself may stop doing so from one day to the next. He depends on the landlord's locks, too, because a break-in at the provider is a break-in at every customer. And on a Sunday in July he depends on the landlord's repairmen.
 
-The physical reality is worth keeping in mind. The word "cloud" makes the technology sound light and impermanent. The reality is data centers, cooling systems, fiber cables, physical disks, and the people who maintain them. The abstraction is useful — it is the product being sold — but the infrastructure underneath it is very concrete. Understanding the layers below the abstraction helps when something goes wrong, because something always eventually goes wrong.
+To be fair, a server in your own cupboard also breaks on Sundays, and Amazon probably has better repairmen. But you can at least open the cupboard.
+
+An application in the cloud is only as reliable as the connection to it. A developer in a big city with a fast line forgets this easily. Someone on a train with a phone is reminded of it several times a day.
+
+## Under the cloud
+
+The name bothers me mainly because it hides the halls with cooling systems, fiber cables, disks that wear out, and the people who replace them. Not having to think about all this is exactly what is being sold, and it is worth paying for.
+
+But the abstraction holds only until something goes wrong, and something always does. On that day it helps to know what is underneath. The cloud that swallowed the SmugMug pictures was a system of ordinary computers, and somebody had to go through it and start it again.
+
+**Sources:** [S3 Outage Highlights Fragility of Web Services (GigaOM)](https://om.co/gigaom/amazon-s3-outage-july-2008/), [S3 Downtime: More Missing Bites (Data Center Knowledge)](https://www.datacenterknowledge.com/outages/s3-downtime-more-missing-bites), [Feature Guide: New Instance Types (Amazon Web Services)](https://aws.amazon.com/articles/feature-guide-new-instance-types)

@@ -9,34 +9,34 @@ tags:
   - biography
 ---
 
-Gordon Moore died on March 24, 2023, at the age of 94. His name is inseparable from one of the most consequential observations in the history of technology: Moore's Law. The observation shaped not only the semiconductor industry but the software written to run on it, and the expectations of everyone who used computers for half a century.
+Take a chip with 50 components and double the number every year. After ten years you have doubled ten times, which means multiplying by 1,024, and the 50 have become more than 50,000. It is an easy calculation and an absurd result. In April 1965 Gordon Moore looked at a result like this and published it.
 
-## The 1965 paper
+Moore, who died today at the age of 94, was then the director of research and development at Fairchild Semiconductor. His article in Electronics Magazine had the title "Cramming More Components onto Integrated Circuits". It was a forecast for the industry, not a scientific paper, and it became Moore's Law.
 
-In April 1965, Moore — then director of research and development at Fairchild Semiconductor — published a short article in Electronics Magazine titled "Cramming More Components onto Integrated Circuits." The article was not a scientific paper. It was an industry forecast.
+## Sixty-five thousand components
 
-Moore observed that the number of components that could be placed on an integrated circuit had roughly doubled each year since integrated circuits were invented, and that this trend would likely continue "for at least ten years." In 1965, the cheapest design per component held about 50 components on a chip. Moore was predicting a path toward 65,000 components by 1975.
+The integrated circuit was only a few years old in 1965. Moore saw that the number of components on a chip had roughly doubled every year since the beginning. At that time, the cheapest way to make a component was to put about 50 of them on one chip. With fewer, you wasted the package; with more, too many chips came out faulty. He expected this most economical number to go on doubling "for at least ten years", and his line on the graph ended at 65,000 components in 1975.
 
-He was right about the direction, though the exact doubling period was revised. In 1975, Moore revised his forecast: by the end of that decade, he expected doubling to slow to about every two years. David House, a colleague at Intel, later popularized the version most people know — doubling every 18 months — which combined the transistor count and the speed improvement.
+So the law was about money from the start. It did not say what was physically possible, but what would be worth doing.
 
-## The self-fulfilling mechanism
+The direction was right, and the speed needed a correction. In 1975 Moore himself revised it: by the end of the decade, he said, the doubling would slow down to about once in two years. The version that many people know, 18 months, comes from David House, a colleague at Intel, who added the growing speed of the transistors to their growing number. The difference is not small. In ten years, doubling every year gives a factor of 1,024, doubling every 18 months about 100, and doubling every two years only 32.
 
-What makes Moore's Law unusual as a prediction is that it influenced the thing it described. The semiconductor industry organized its research roadmap around the expectation of continued transistor scaling. The International Technology Roadmap for Semiconductors, prepared by the major industry players from 1998 until its last edition in 2016, set targets based on Moore's projection. Suppliers, toolmakers, and manufacturers all planned their investments around the expectation that if they did not hit the next node by a certain date, they would fall behind.
+## A forecast that became an appointment
 
-This created a coordination mechanism. Because everyone expected the doubling to continue, everyone invested to make it continue. A prediction that becomes a target and then a production plan operates differently from a prediction made by an outside observer.
+A weather forecast does not change the weather. Moore's did. Once the industry believed that the next doubling would come in two years, every company had to be ready for it, because its competitors would be. The makers of machines, the suppliers of materials and the chip factories planned their investments for the same date. From 1998 to 2016 they even wrote the plan down together, in the International Technology Roadmap for Semiconductors. The doubling came because everybody had prepared for it, and then everybody could say that the law was still true.
 
-For software, the effect was profound. Programmers wrote code with the knowledge that hardware would be faster in two years. Problems too expensive to solve today could be deferred to the next chip generation. Entire approaches — video compression, real-time graphics, database engines, operating systems — were designed around the assumption of predictable hardware improvement.
+Programmers kept the appointment too. If your program was too slow, one possible answer was to improve it, and another was to wait. Video compression, real-time graphics, large databases and the operating systems themselves were designed for machines a little better than those on the designer's desk. It was a reasonable bet, and for decades it was paid on time.
 
-## Where the law runs into physics
+## Where the doubling meets the atoms
 
-As of 2023, transistor scaling has not stopped, but it has become enormously more expensive and technically difficult. Modern chips from TSMC and Samsung use process nodes named in nanometers — 3nm is in production and 2nm in development. The names no longer match the size of any feature on the chip, but the thinnest structures really are only a few nanometers across.
+No quantity can double for ever, and the difficulties are now quite visible. The newest process in production is called 3 nm, and 2 nm is being developed. These names no longer describe the size of anything on the chip, but the thinnest layers really are only a few nanometres across, which is a matter of counting atoms. Electrons pass through barriers that ought to stop them. Heat is hard to remove from such a small place.
 
-At these scales, quantum effects become significant. Electrons can tunnel through barriers that are only a few atoms thick. Managing heat becomes more complex. The economic cost of each process generation has increased sharply: a new fabrication plant now costs $20 billion or more.
+And since the law was about money, the price matters as much as the physics. A new factory costs $20 billion or more. The machines inside draw the patterns with extreme ultraviolet light, at a wavelength of 13.5 nm.
 
-Extreme ultraviolet lithography, which uses light at 13.5nm wavelength, still allows smaller features to be patterned. The industry has also turned to approaches beyond simple transistor scaling: 3D chip stacking (multiple layers of silicon bonded together) and chiplet architectures (assembling specialized dies into a single package, as AMD does with its Ryzen processors). These methods continue to improve computing capability, but through different mechanisms than the transistor scaling Moore originally observed.
+The industry has therefore begun to look for its improvements elsewhere. Chips are stacked on top of each other, or a processor is put together from several smaller dies in one package, as AMD does with its Ryzen. Computers continue to improve in this way, but no longer by the simple shrinking that carried Moore's line.
 
-## What remains
+## The man with the graph
 
-Gordon Moore was also a co-founder of Intel with Robert Noyce in 1968. Intel became the dominant manufacturer of microprocessors for personal computers, and Moore's leadership shaped its early direction. His later philanthropy — through the Gordon and Betty Moore Foundation, established in 2000 — focused on science, environmental conservation, and healthcare.
+It would be unfair to leave only the graph. In 1968 Moore founded Intel together with Robert Noyce, and he shaped the early years of the company whose processors later went into most personal computers. He was therefore in the unusual position of having to deliver what he had predicted. In 2000 he and his wife established the Gordon and Betty Moore Foundation, which gives money to science, the protection of nature and healthcare.
 
-What stays with me is the reminder that the expectations embedded in a technology have consequences as real as the technology itself. For decades, software could count on faster hardware arriving on schedule. That shaped what was built and how. As the pace of transistor scaling slows, the industry is finding new paths forward. But the culture Moore's prediction created — the expectation that computing will improve, the confidence that tomorrow's hardware will expand what today's software can do — is his more durable legacy.
+What stays with me is how much an expectation can do. For half a century engineers knew what was expected of them and when, and the rest of us bought computers, wrote software and made plans in the confidence that next year's machine would be better. The doubling is slowing down now. The confidence has hardly slowed at all, and I think it will prove the more durable part of what he left.

@@ -8,40 +8,40 @@ tags:
   - life
 ---
 
-Stack Overflow launched last September and has grown quickly. It does something that older technical forums often failed at: it surfaces the best answer efficiently, rewards clarity, and is designed for people who want a fast, correct response. I use it. It is genuinely useful.
+How do I convert a string to an integer in Python? You write `int(s)`. On Stack Overflow, which opened last September and has grown quickly, a question like this gets its answer in minutes, the best answer rises to the top, and everybody goes back to work. I use the site, and it is genuinely useful.
 
-But I also find myself returning to slower, messier forums for some things, and I want to understand why.
+Still, for some things I keep returning to the older and messier forums, where the same question might take three days.
 
-## What Stack Overflow optimizes for
+## The same question on a forum
 
-Stack Overflow is built around a specific transaction: you have a precise technical question, someone provides a verified answer, the exchange is complete. The voting system rewards answers that are correct and clear. The format discourages extended discussion and opinion. The goal is to get you unstuck quickly.
+Let us imagine how the thread would go. The first reply says `int(s)`, as it should. Then the person who asked comes back: he tried it, it worked on his machine, and now the program stops on a customer's.
 
-This works well for a large class of problems. "How do I convert a string to an integer in Python?" has a correct answer. Searching Stack Overflow for it is faster than posting on a forum and waiting hours for replies. The archive of solved problems is also valuable — most searches find an existing thread rather than requiring a new question.
+Somebody asks where the string comes from. From a text file, it turns out, which is exported from an accounting program. Could he show a few lines? He shows them, and the third one contains `3,5`. That customer's computer writes decimals with a comma, and `int("3,5")` raises a `ValueError`. So does the empty line at the end of the file, as somebody else points out.
 
-## What the fast format loses
+Now there are opinions. One person would replace the comma with a point. Another says that this will do terrible things to `1,000`. A third would catch the error and skip the line, which starts an argument about whether a program that works with money may skip lines. Somebody finds a thread from 2004 about the same accounting program.
 
-A forum thread on the same topic would look different. Someone asks. Three people give slightly different answers. Someone argues for a different approach. The original poster explains more context. Someone says they tried the accepted solution and it failed in a specific edge case. Two people disagree about readability versus performance. Someone finds an old thread from 2004 and links it.
+The first answer was correct, and it would have been voted to the top, quite rightly. But the question was not really about converting strings. Nobody knew that at the beginning, not even the person who asked.
 
-This takes longer and is harder to scan. It also reveals things that a clean question-and-answer exchange does not: that the problem is more complicated than the title suggested, that different environments require different approaches, that the "correct" answer has tradeoffs that the person asking may not have considered.
+## Room for "it depends"
 
-Long forum conversations are good at capturing uncertainty. Not every technical question has one correct answer. Some have several adequate answers depending on context. Forums give that context space to develop.
+Stack Overflow is built for a clear transaction: a precise question, a good answer, finished. Long discussion is discouraged there, and so are questions of opinion. For a large class of problems it is simply the better design, and most of the time I do not even have to ask, since somebody already has.
 
-## The archive value
+The price is that you must know your question before you come. A forum lets you arrive with a vague complaint. It also has room for several adequate answers that depend on the situation, and for two people who disagree about them in public. While they argue, a reader learns what the choice depends on, and that is often worth more to me than knowing who won.
 
-There is another thing forums do that is easy to undervalue: they create searchable records of specific situations.
+## Threads from 2003
 
-I have found forum threads from 2003 or 2004 — long chains of replies about some obscure configuration issue — that contained exactly the information I needed, because someone years ago had the same strange combination of hardware, software, and version numbers that I was dealing with. The thread was never voted to the top of anything. It was never marked "solved" with a green checkmark. But it was there, findable by search, with enough specific detail to be useful.
+Such threads have a second life. More than once I have had some obscure configuration problem and found a long chain of replies from 2003 or 2004 with exactly the information I needed, because years ago somebody had the same strange combination of hardware, software and version numbers.
 
-The internet is moving toward faster forms of communication. Twitter, status updates, short messages. This is useful for many things. But some problems only reveal themselves over twenty replies and three days of experimentation, and the record of that process is genuinely valuable to someone who encounters the same problem later.
+Nobody had voted for those threads, and no green mark said that they were solved. They were useful because they were full of details that seemed unimportant at the time: the version of the driver, the things that had been tried without success, the message that appeared on the second attempt. A tidy answer leaves these out, but for the next person with the same bad luck they are the most valuable part of the page.
 
-## The community that appears
+I think about this when I see conversation on the internet moving to Twitter and status updates. Some problems show themselves only after twenty replies and three days of trying, and I do not see where the record of that would be kept.
 
-There is something else that is harder to describe. In a good forum — a programming forum, a hardware community, a long-running discussion board about some specific topic — you begin to recognize people.
+## People you have never met
 
-You know who tends to give careful, detailed answers and who tends to be confident but occasionally wrong. You know which users ask follow-up questions that deepen a discussion and which ones derail threads into arguments. You know who has been around for years and whose opinion carries weight for that reason.
+The other thing I would miss is harder to describe. If you read the same forum for a while, you begin to recognize the people. One of them gives careful, long answers. Another is always confident and occasionally wrong. There is one who asks the question that everybody else forgot, and one who can turn any subject into a quarrel.
 
-These people have probably never met. The community exists only in text. But a kind of trust develops that makes the conversations different from talking to a stranger.
+These people have probably never been in the same room, and the whole community consists of text. Even so, a kind of trust grows in it, and an answer from a familiar name reads differently from the same answer by a stranger.
 
-A technical question is also rarely only technical. Behind it there is often frustration after hours of failing, or uncertainty about whether an approach is reasonable, or the particular anxiety of being new to something. A patient, detailed answer that acknowledges the difficulty is different from a correct-but-terse response, and forums are a space where that difference shows up more often.
+It also changes the tone. Behind a technical question there is often an evening of failed attempts, or the worry of a beginner who suspects that everyone else knows this already. A short, correct answer solves the problem. A patient one that begins with "this confused me as well" does something more, and forums have more room for it.
 
-I do not think Stack Overflow and forums are in competition. They solve different things. I am glad the fast one exists. I am also glad the slow ones have not disappeared.
+I do not think that one of the two will or should replace the other. When I know what my question is, I am glad that the fast place exists. When I do not, I would rather go where somebody asks me to show the file.

@@ -1,6 +1,6 @@
 ---
 title: 'Apple Silicon And The Return Of Processor Diversity'
-excerpt: "What the Apple M1 is, how it benchmarks, how Rosetta 2 and universal binaries handle compatibility, and what it means for processor diversity (January 2021)."
+excerpt: "The Apple M1 in January 2021: why the MacBook Air needs no fan, how Rosetta 2 runs Intel programs, and what the change means for processor diversity."
 date: 2021-01-31
 permalink: /posts/2021/01/apple-silicon-and-the-return-of-processor-diversity/
 tags:
@@ -8,34 +8,34 @@ tags:
   - technology
 ---
 
-Apple announced its transition from Intel processors to its own Apple Silicon at WWDC in June 2020 and shipped the first M1 Macs — the MacBook Air, 13-inch MacBook Pro, and Mac mini — in November 2020. By January 2021, reviews and benchmarks have had time to accumulate, and the results are unusual enough to warrant serious attention.
+The new MacBook Air has no fan. You can start a long compilation or export a video, put your ear to the keyboard and hear nothing. For anyone who has used a thin laptop with an Intel processor, where the same work sounds like a small hair dryer, this is the first surprise. The second is that many of the programs on it were made for that Intel processor, and they run anyway.
 
-## What the M1 actually is
+Apple announced in June 2020 that the Mac would move to processors of its own design. The first three machines, the MacBook Air, the 13-inch MacBook Pro and the Mac mini, arrived in November with a chip called M1. After two months of reviews, both surprises seem to be real.
 
-The M1 is a system-on-chip (SoC) — a single piece of silicon that integrates the CPU, GPU, memory controller, and multiple specialized processors (for machine learning, media encoding, security, and more). Apple's previous Macs used separate chips from Intel (CPU), AMD (GPU in some models), and other suppliers. The M1 brings all of this onto one die, with the memory chips in the same package as a unified pool shared between the CPU and GPU.
+## Where the fan went
 
-The CPU consists of four high-performance cores and four high-efficiency cores. The high-performance cores are derived from Apple's A-series mobile chip designs, which have led ARM-based chips in single-core performance benchmarks for several years. The efficiency cores consume dramatically less power than the performance cores and handle background tasks.
+Older Macs were built from separate parts: a processor from Intel, in some models a graphics chip from AMD, and others around them. The M1 puts the processor, the graphics and special units for video, security and machine learning on one piece of silicon. The memory sits in the same package, and the processor and the graphics share it, so a picture does not have to be copied from one to the other.
 
-The GPU has 8 cores (7 in the cheapest MacBook Air). Compared to the integrated Intel graphics that were standard in previous MacBook Airs, the M1 GPU is substantially faster.
+The processor has eight cores of two kinds. Four are fast, and they come from the family of chips Apple has been developing for the iPhone, where every bit of battery counts. The other four are slower but use much less power, and they take care of the small jobs in the background.
 
-## The benchmark results
+In the Geekbench 5 test, a single fast core beats most Intel laptop chips and competes with many desktop ones. For work that can be divided among many cores, the big processors of Intel and AMD are still ahead. But speed alone is not what people are talking about. The M1 is fast while it stays cool, and tasks that used to empty the battery in four or five hours now run for eight to ten.
 
-Geekbench 5 single-core scores, which Apple's previous Macs handled reasonably well, show the M1 outperforming most Intel laptop chips and competing with many desktop processors. Multi-core scores are strong as well, though Intel and AMD high-core-count chips still dominate pure multi-threaded workloads.
+## What happens when you double-click
 
-What the benchmarks do not fully capture is what developers are actually experiencing: compilation tasks, image processing, and video encoding that previously required fan cooling and significant battery drain now run silently and for extended hours. The MacBook Air has no fan — the M1 is cool enough under most workloads to operate passively. Battery life for tasks that previously lasted four to five hours now runs to eight to ten hours in practice.
+A program for an Intel Mac is a list of instructions in Intel's language, x86. The M1 speaks a different one, ARM. To the new processor, the old program is simply nonsense.
 
-## The software compatibility question
+In the best case the developer has prepared for the day. A "universal binary" contains both versions of the program in one download, and macOS picks the right one without asking. Apple's own applications are ready for the M1. Microsoft Office and Chrome had ARM versions within weeks, and Slack has a beta. This is faster than I expected.
 
-Applications compiled for Intel processors cannot run on the M1 without translation. Apple's solution is Rosetta 2, an ahead-of-time binary translator that converts x86 code to ARM code mostly at install time rather than during execution. Translated applications run without any user action — you simply open them — and performance is generally good. The translation overhead is real but usually not severe.
+If there is only an Intel version, a translator called Rosetta 2 steps in. It turns the x86 instructions into ARM instructions, mostly once, when the program is installed, and not again and again while it runs. The translated program loses some speed, but usually not enough to disturb anybody. You double-click, and it opens.
 
-Native ARM applications (compiled with Apple's Xcode for Apple Silicon) run at full speed with no translation. Apple has rebuilt its own applications natively. Microsoft Office and Chrome released ARM versions within weeks of the M1 launch, and Slack offered a beta. The pace of native support is faster than I expected.
+The third case is less pleasant, and it is waiting mostly for programmers. Docker Desktop exists for the M1 only as a technical preview. Some command-line tools, and packages that contain ready-made x86 parts, do not work yet or need patience. If your daily work depends on them, this is the realistic argument for keeping the Intel machine for some months.
 
-Universal binaries — a format that packages both x86 and ARM code in a single application download — allow developers to ship one app that runs natively on both architectures. macOS selects the appropriate code automatically. This is the smoothest migration path and avoids any performance penalty for users on either architecture.
+## The chip comes back into view
 
-The remaining compatibility challenges are at the developer tooling level. Docker Desktop, as of January 2021, runs on Apple Silicon only as a technical preview. Some CLI tools, development environments, and applications with native extensions that require x86 binaries will need time to catch up. This is the realistic friction for developers considering an M1 Mac as their primary development machine right now.
+For most of the last two decades, a programmer could forget which processor was in the machine. You wrote for Windows or for the Mac, and the operating system took care of the rest. For most of that time the answer on the desk was x86 anyway, from Intel or from AMD.
 
-## What this means for computing more broadly
+The M1 brings the question back to the desk. How the memory is arranged, how many cores there are and of which kind, how much power each of them may use: these decisions were made in the chip, and the user feels them as a silent laptop and a longer day.
 
-For most of the past two decades, processor architecture was largely invisible to software developers. Write code for the operating system; the operating system handles the chip. The M1 transition is a reminder that this abstraction is not permanent. Architecture choices — how memory is organized, how many cores, how they trade off performance against power, how the CPU and GPU interact — shape what software can practically do and how fast it can do it.
+At the same time, Rosetta shows why so few companies have tried this. A better processor is useless if nobody's programs run on it. Apple designs the chip, the operating system and the development tools, so it could change all of them together and build the bridge as well. A maker of Windows laptops buys these pieces from different companies, and cannot simply decide one summer to change the language of the machine.
 
-Apple's bet on a different architectural approach — ARM-based, efficiency-focused, deeply vertically integrated — appears to be delivering real benefits in the laptop form factor. Whether this forces a meaningful response from Intel or AMD in their design priorities, or whether it remains isolated to Apple's hardware, is a question with consequences for the whole industry. The answer is not clear yet.
+That is also why I would not yet call it the end of an era. The approach clearly works in a laptop, and in Apple's laptop. Whether Intel and AMD will now have to change their own priorities, or whether this will remain a pleasant island for Mac users, is still open. For the present, the industry has been reminded that there is more than one good way to build a processor, and the reminder makes no noise at all.

@@ -1,6 +1,6 @@
 ---
 title: 'What Is Quantum Computing?'
-excerpt: "What qubits, superposition and entanglement are, what Shor's and Grover's algorithms offer, and how far quantum hardware had come by December 2020."
+excerpt: "What a quantum computer really does, shown with one prize in four boxes, what Shor's and Grover's algorithms offer, and the state of the hardware in 2020."
 date: 2020-12-08
 permalink: /posts/2020/12/what-is-quantum-computing/
 tags:
@@ -9,30 +9,44 @@ tags:
   - software
 ---
 
-Quantum computing is often described as a technology that will make computers unbelievably fast. That description is too simple and somewhat misleading. A quantum computer is not a faster version of an ordinary computer for every task. It is a different model of computation that can offer major advantages for specific kinds of problems — and very little advantage for most of the things ordinary computers do every day.
+Somebody puts a prize in one of four closed boxes. You may open them one at a time. If you are lucky you need one look; if you are unlucky you need three, because after three empty boxes you know where the prize is. An ordinary computer can do no better.
 
-## The basic concepts
+A quantum computer can find the prize with one look, every time. The usual explanation, that it looks into all four boxes at once, is wrong. The right one takes a little arithmetic, but it also shows why these machines will not make your spreadsheet faster.
 
-Classical computers use bits: each bit holds either 0 or 1. Quantum computers use qubits. A qubit can exist in a superposition — a quantum state that is a combination of 0 and 1 simultaneously — until it is measured, at which point it collapses to a definite value. This is not the same as saying the qubit is "both 0 and 1 at once" in a classical sense; the superposition is a probability amplitude that describes what the measurement result will be.
+## One look at four boxes
 
-Qubits can also become entangled, meaning the state of one qubit is correlated with another in a way that has no classical equivalent. Measuring one entangled qubit instantly determines the measurement outcome of its partner, regardless of physical distance.
+An ordinary bit is 0 or 1. A quantum bit, or qubit, can be in a superposition of the two, and it becomes a definite 0 or 1 only when it is measured. Two qubits have four possible results, 00, 01, 10 and 11, so they can stand for our four boxes.
 
-Quantum algorithms exploit superposition and entanglement by carefully controlling interference — the quantum equivalent of wave interference — so that the computational paths leading to wrong answers cancel out, while paths leading to correct answers reinforce. The algorithm does not "try every answer at once." It engineers an interference pattern that amplifies the probability of measuring the correct answer.
+The machine keeps a number for each result, called an amplitude. The chance of seeing a result is the square of its amplitude. We begin with all four equal, at 1/2 each, so every box has a chance of 1/4. If we measured now, we would have four possibilities "at once" and nothing better than a blind guess.
 
-## Algorithms with a quantum advantage
+But an amplitude, unlike a probability, can be negative. The one permitted look turns the sign of the box with the prize. If that is the third box, we have:
 
-**Shor's algorithm** (Peter Shor, 1994) solves integer factorization — finding the prime factors of a large number — exponentially faster than the best known classical algorithms. This matters because RSA public-key cryptography depends on the difficulty of factoring large numbers on classical computers. A sufficiently large fault-tolerant quantum computer could break RSA encryption for current key sizes. Sufficiently large is the key qualifier: current machines are nowhere near the required scale.
+1/2, 1/2, -1/2, 1/2
 
-**Grover's algorithm** (Lov Grover, 1996) provides a quadratic speedup for unstructured search. To find one item in an unsorted list of N items, a classical computer needs O(N) operations; Grover's algorithm needs O(√N). This is useful but not transformative for most practical problems.
+The chances have not changed, since the square of -1/2 is still 1/4. The next step is to reflect every number about the average. The average is 1/4, so each 1/2 becomes 0, and the -1/2 becomes 1:
 
-**Quantum simulation** is widely considered the application where quantum computers will first show undeniable real-world value. Classical computers struggle to simulate quantum systems — the full quantum state of even a few dozen particles requires exponential classical memory. Quantum hardware can naturally represent and evolve quantum states, which makes it potentially valuable for simulating molecular chemistry, discovering new materials, and drug discovery.
+0, 0, 1, 0
 
-## Where the technology is in December 2020
+Now we measure, and the third box comes out with certainty. The wrong answers have cancelled, as two waves can cancel each other on water, and the right one has grown. This is called interference, and arranging it is the real work of a quantum algorithm.
 
-Google announced "quantum supremacy" in October 2019 when its 54-qubit Sycamore processor completed a specific mathematical task in 200 seconds that Google claimed would take the world's fastest classical supercomputer 10,000 years. IBM disputed the claim, arguing their Summit supercomputer could complete the task in 2.5 days with different optimization. The disagreement is partly about what "the task" means, but the milestone marked a notable demonstration.
+One more ingredient is hidden in the middle step. With the minus sign in place, the two qubits can no longer be described one by one, only as a pair. They are entangled, and ordinary bits have nothing like it.
 
-IBM's Falcon processor (27 qubits) and Hummingbird (65 qubits) are reached through IBM's cloud, where researchers and developers can run quantum circuits on real hardware; the largest machines are reserved for members of the IBM Quantum Network, while anyone can try the smaller ones through the IBM Quantum Experience. IBM tracks progress through "quantum volume," a metric incorporating qubit count, connectivity, and error rates. IBM reported a quantum volume of 64 on a 27-qubit machine in August, and Honeywell reported 128 on its ten-qubit H1 in the autumn.
+## What the trick is good for
 
-The fundamental problem is noise. Qubits are fragile; thermal fluctuations, electromagnetic interference, and imperfect control signals introduce errors. Current devices are what researchers call NISQ — Noisy Intermediate-Scale Quantum — machines: roughly 50 to a few hundred qubits, with error rates too high for deep circuits. Quantum error correction can in principle make reliable logical qubits out of noisy physical qubits, but this requires roughly 1,000 physical qubits per logical qubit at current error rates. No machine close to that scale exists in December 2020.
+The four boxes are the smallest case of the algorithm Lov Grover published in 1996. With more boxes one look is not enough, and the two steps are repeated, about √N times for N boxes. For a million boxes that means roughly 785 rounds in place of up to a million looks. It is a fine improvement, but not a miracle, and for most practical problems it changes little.
 
-The realistic near-term picture is hybrid computation: classical computers continue doing most work, while quantum processors are used for specific subroutines where they offer an advantage. Full large-scale fault-tolerant quantum computing — the kind that would threaten RSA — remains years to decades away. What attracts me to the field is not the promise of magical speed but the more fundamental question: what becomes computable when you change the physical rules of how information is processed.
+Peter Shor's algorithm of 1994 is the one that makes people nervous. It uses interference to find the prime factors of a large number, exponentially faster than the best method known for ordinary computers. RSA encryption depends on that problem being hard. A large and reliable quantum computer could therefore break the keys in use today.
+
+The most useful application may be a less famous one: imitating nature. To describe 50 qubits completely, an ordinary computer has to store 2^50 amplitudes, which is about 18 million gigabytes at 16 bytes each. Molecules follow the same quantum rules, so a machine that obeys those rules itself could help chemists study new materials and drugs. Many people expect the first real value there.
+
+For most of what computers do every day, nobody has found a helpful pattern of this kind, and a quantum computer offers very little.
+
+## The machines of December 2020
+
+In October 2019 Google announced "quantum supremacy". Its 54-qubit Sycamore processor had finished a task in 200 seconds which, according to Google, would take the best supercomputer 10,000 years. IBM answered that its own Summit could do it in 2.5 days with a better method. They partly disagree about what the task was, but it was a notable demonstration.
+
+IBM lets anyone try its smaller machines through the cloud, and keeps the larger ones, up to the 65-qubit Hummingbird, for the members of its network. Since the number of qubits alone says little, IBM also measures "quantum volume", which includes the errors and the connections between the qubits. It reported 64 in August on a machine with 27 qubits. Honeywell reported 128 in the autumn with only ten.
+
+That comparison shows where the difficulty is. A little heat, a stray field or an imperfect control signal disturbs the amplitudes, and after enough steps the careful pattern of cancellation is lost. Error correction can build one dependable qubit out of many noisy ones, but at today's error rates it needs roughly 1,000 for each. No machine is close to that. The threat to RSA is years or decades away, and for the near future quantum processors will be assistants that ordinary computers call for special steps.
+
+What attracts me to the field is not the promise of magical speed. The rules of arithmetic in our four boxes were not new; what changed was the physics that carried them out. I find it remarkable that this is enough to change what can be computed in one look.

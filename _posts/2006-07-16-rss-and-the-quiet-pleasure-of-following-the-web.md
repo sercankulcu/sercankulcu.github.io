@@ -8,32 +8,41 @@ tags:
   - internet
 ---
 
-The web is becoming larger faster than anyone can follow by visiting sites individually. Technorati, which tracks blog growth, estimates that a new blog is created every second in 2006 and that the blogosphere doubles roughly every six months. Technology sites, news pages, personal journals, project logs: the volume is growing faster than reading time.
+Imagine that you like twenty websites, and that each of them publishes something about once a week. Every morning you open them one after another. On an average day three have something new, and the other seventeen show you what they showed you yesterday. Tomorrow you will do it again, because you cannot know in advance which three it will be.
 
-Visiting twenty websites every morning to check for new posts is possible but inefficient. Most of the time, most sites have not published anything new. You spend most of your checking time finding nothing to read.
+Twenty is a modest number, too. Technorati, which counts blogs, says that a new one is born every second and that their number doubles roughly every six months. RSS turns the matter round: the sites tell you when they have something.
 
-RSS solves this problem quietly.
+## A small file that nobody looks at
 
-## How it works
+A site that supports RSS keeps, next to its ordinary pages, one more file called a feed. It is written in XML and contains the latest posts:
 
-A website that supports RSS publishes a feed: a machine-readable file in XML format that lists recent posts with their titles, dates, summaries, and links. An RSS reader — a program or web service — checks the feeds you subscribe to at regular intervals and shows you only what is new. Instead of visiting sites, you see what they have published, collected in one place.
+```xml
+<item>
+  <title>Notes on a noisy fan</title>
+  <link>http://example.com/noisy-fan</link>
+  <pubDate>Sun, 16 Jul 2006 08:30 GMT</pubDate>
+  <description>Two screws and a drop of oil.</description>
+</item>
+```
 
-The RSS 2.0 specification was finalized by Dave Winer in 2002. The Atom format, a competing standard with similar purpose, was proposed as an IETF standard in 2005. Bloglines (acquired by Ask Jeeves, now Ask.com, in 2005) is the most popular web-based reader. Google Reader launched in October 2005 as a free alternative; NetNewsWire is well regarded on the Mac.
+You give the address of the feed to a feed reader. The reader fetches the file again at regular intervals, compares it with what it has already seen and shows you only the difference. It still makes the seventeen useless visits, but a program does not mind.
 
-Firefox can already show feeds as Live Bookmarks, and Firefox 2, whose first beta came out this week, makes it easier to preview a feed and subscribe to it — making RSS more accessible to users who have not found a dedicated reader.
+Dave Winer completed the RSS 2.0 specification in 2002. A rival format, Atom, was proposed as an IETF standard last year. The most popular reader on the web is Bloglines, which Ask Jeeves bought in 2005. Google has had a free one since October, and Mac users speak well of NetNewsWire. Firefox can already show feeds as Live Bookmarks, and Firefox 2, whose first beta came out this week, makes it easier to look at a feed and subscribe to it.
 
-## What changes
+## Nobody arranges the list
 
-Following websites through RSS feels different from checking them manually. The most significant change is autonomy over the reading list. There is no editorial algorithm deciding what I should see. A programmer writing for fifty readers appears in the same feed list as a site with millions. A post published three days ago is still waiting if I have not read it yet — the reader does not bury it.
+The saved time is welcome, but it is not what I like best. In the reader, a programmer who writes for fifty people stands in the same list as a site with millions of visitors, in the same type size. No editor or algorithm has decided for me which of them is more important.
 
-The web feels less ephemeral this way. A headline-driven news site encourages checking back frequently because the front page constantly changes. A feed reader collects what was published and holds it until you return.
+The list also waits. The front page of a news site changes all day, and it suggests that you should come back soon. In the reader, a post from three days ago is still there, unread. This makes the web feel less like a street and more like a pile of letters on the table.
 
-## The tradeoffs
+## Two sentences and a click
 
-Some sites publish only brief excerpts in their feeds to force readers to click through to the full article — for advertising purposes, primarily. A feed that shows only the first two sentences of each post is less pleasant than a full-text feed.
+A page read in a feed reader is usually a page without the site's advertisements, so some sites put only the first two sentences into the feed, and you have to click for the rest. It is less pleasant than a feed with the full text, a little like a letter which says that the real letter can be collected at the post office.
 
-The more practical problem is accumulation. Subscribing to feeds is easy; the psychological weight of a growing unread count can eventually replicate the problem RSS was supposed to solve. A reader with four hundred unread items across forty subscriptions is not calmer than someone checking twenty websites — it has just added a number to the anxiety.
+## Four hundred unread
 
-The response is to treat subscriptions the same way I treat bookshelves: periodically remove things that are no longer giving value. A small, current list of sources I actually read is more useful than a large list that represents aspiration rather than practice.
+The bigger problem is one that the reader makes itself. Subscribing takes a single click, so the twenty sites soon become forty, five of them news sites with ten items a day. Then you go away for a week, and when you come back a bold number tells you that almost 400 items are waiting. You missed things before as well, but nobody counted them for you.
 
-I do not know what shape web reading will take in five years. Social bookmarking services like del.icio.us and community aggregators like Digg are creating alternative ways to discover what is worth reading. RSS is one solution among several. For now it is the one that gives me the most control with the least noise.
+At this point the tool has brought back the worry it was supposed to remove. My answer is to treat subscriptions as I treat my bookshelves and to take out, from time to time, whatever no longer gives me anything. A short list that I really read is worth more than a long one that shows the person I would like to be.
+
+I do not know how we will read the web in five years. On del.icio.us you can see what other people have saved, on Digg what they have voted for, and both show you things that you would never have subscribed to. For now, RSS gives me the most control and the least noise. It also has nothing to say about the seventeen sites that have nothing to say.

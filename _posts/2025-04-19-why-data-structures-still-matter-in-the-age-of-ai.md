@@ -1,6 +1,6 @@
 ---
 title: 'Why Data Structures Still Matter in the Age of AI'
-excerpt: "Why students still need data structures when AI writes code: judging performance, stacks, queues, trees and graphs, and using AI as a second voice."
+excerpt: "Why students still need data structures when AI writes code: two correct lines that take three minutes, the set that repairs them, and AI as a second voice."
 date: 2025-04-19
 permalink: /posts/2025/04/why-data-structures-still-matter-in-the-age-of-ai/
 tags:
@@ -9,32 +9,47 @@ tags:
   - education
 ---
 
-AI can write code very quickly now. It can produce a function, explain an error, or suggest a solution in seconds. Because of this, I sometimes hear a simple question: if AI can write the code, do students still need to learn data structures?
+Suppose a shop wants to send a letter to its customers, but not to those who have unsubscribed. You ask an AI assistant for the code, and a second later you have it:
 
-I think they do. Maybe they need them even more.
+```python
+def recipients(customers, unsubscribed):
+    return [c for c in customers if c not in unsubscribed]
+```
 
-## A working program is not always a good program
+It is short, readable and correct. You try it with ten addresses, and it works. I sometimes hear a simple question: if AI can write code like this, do students still need to learn data structures? I think they do, maybe even more than before, and these two lines are a good place to see why.
 
-Two solutions can produce the same result and still be very different. Consider a simple search problem: given a list of one million names, check whether a specific name appears. A linear scan through an array checks each element in turn — O(n) time, meaning one million comparisons in the worst case. The same lookup in a hash table takes O(1) average time, regardless of how many names are stored. Both programs produce the correct yes/no answer. One takes milliseconds; the other takes a tiny fraction of that. If you do not understand the underlying structures, you cannot tell whether the AI-generated solution is the fast one or the slow one.
+## Two brackets and three minutes
 
-The performance difference often does not appear in small test cases. A list of ten names searches in microseconds either way. The difference emerges at scale, under load, or in production — exactly where a subtle design error is most expensive to fix.
+The interesting part is `not in`. If `unsubscribed` is a list, Python has no better way than to walk through it from the beginning for each customer. With ten customers nobody notices. With 1,000 customers and 1,000 other addresses, it means up to a million comparisons, which take a few hundredths of a second. With 100,000 of each it means up to ten billion, and on an ordinary PC the two lines need more than three minutes.
 
-## The ideas behind the structures
+Now change one thing:
 
-A stack is not only a topic for an exam. It is a way to think about last-in, first-out behaviour. Function call stacks in nearly every programming language implement this idea; so does the undo history in every editor you have used. A queue helps us think about waiting and fairness — operating system process schedulers, message queues in distributed systems, and print spoolers all depend on queues. A tree gives us a way to represent hierarchy and enable fast search: a balanced binary search tree finds any element in O(log n) comparisons, which for one million entries means roughly twenty comparisons instead of one million. A graph helps us understand connections — route planning, dependency resolution in package managers, and social network analysis are all fundamentally graph problems.
+```python
+def recipients(customers, unsubscribed):
+    blocked = set(unsubscribed)
+    return [c for c in customers if c not in blocked]
+```
 
-These structures appear in browsers, operating systems, networks, games, and databases. The DOM that a browser uses to represent an HTML page is a tree. The routing tables that deliver your packets are often computed with graphs and priority queues. The search index behind most databases is a tree variant. The structures are not abstract exercises — they are the material from which software is made.
+A set is a hash table. It calculates from the address itself where that address should be, and looks there, so the average time does not depend on how many addresses are stored. The same 100,000 customers are now finished in less than a tenth of a second.
 
-## What AI can hide
+Both versions give the same answer, and every small test accepts both. The difference appears when the shop has grown and the program is in use, which is the most expensive time to discover it. The assistant may well give you the good version at once. But if it gives you the first, the variable names will be just as good and the comments just as confident. Clean code is where a poor choice of structure hides best, and only somebody who knows what a list has to do when it is asked `in` will stop at that line.
 
-AI can easily hide a bad structural decision behind clean-looking code. The variable names may be good. The comments may sound confident. The program may even pass a few tests. But if the underlying data structure is wrong for the problem — an O(n²) sort where an O(n log n) sort was needed, or a list where a set would have made membership checks instant — the solution is still poor. A developer who cannot evaluate the structure cannot catch the error.
+## The same question in other places
 
-## How to use AI productively for learning
+This is why I do not see data structures as a collection of exam topics. Each of them is an answer to a question about what the program will need to do often.
 
-I do not think students should avoid AI tools. That would not be realistic, and it would also miss an opportunity. I prefer using them as a second voice. Ask why a heap is better than a sorted array for a priority queue. Ask for an alternative solution and compare the two. Ask what happens to the performance when the input grows from one thousand items to one million. Then test the answer. Draw the structure on paper. Trace through a small example by hand. Change the input and see what breaks.
+If the last thing to arrive must be the first to leave, you want a stack. The undo command of your editor works like this, and so do function calls in nearly every programming language. If waiting should be fair, you want a queue, as in the print jobs of an office or the messages between two servers.
 
-Programming tools are becoming faster, but learning still needs some slow moments. Sometimes five boxes drawn on paper explain an array better than a long piece of code. Sometimes a tree drawn by hand makes a rotation much easier to remember than reading it in a textbook.
+If you need things in order and must also find them quickly, you want a tree. A balanced search tree with a million entries finds any of them in about twenty comparisons, because every comparison throws away half of what is left. Most databases keep their indexes in a relative of this tree. The hash table from our example would be faster for one address, but it cannot tell you which address comes next in the alphabet. And if the connections are the problem itself, as in a road map or in packages that depend on other packages, you have a graph.
 
-The age of AI changes some parts of programming education, but it does not remove the need for understanding. Syntax becomes easier to obtain. Judgment becomes more important. That is why I still believe in teaching fundamentals — not because the tools haven't changed, but because the habit of thinking clearly about structure lasts much longer than any particular tool.
+An assistant can write any of these for you. It cannot know that your shop will ask for the customers in alphabetical order next month, unless you know that it is worth saying.
 
-The [Data Structures course](/teaching/data-structures/?lang=en) on this site has interactive simulators for [hash tables](/files/data_structures/slides/Chapter_12_Hash_Table_Simulator.html) and [binary search trees](/files/data_structures/slides/Chapter_10_Binary_Search_Tree_Simulator.html) if you want to watch these structures at work.
+## A second voice
+
+I do not think students should avoid AI tools. It would not be realistic, and it would waste an opportunity. I prefer to use them as a second voice.
+
+Take the first version of `recipients` and ask what happens when the input grows from one thousand to one million. Ask for another solution and compare the two. Ask why a heap is better than a sorted array for a priority queue. Then do not believe the answer yet. Run it with larger and larger inputs and watch the time. Trace a small case by hand, change the input and see what breaks.
+
+Some of it still has to be slow. Five boxes drawn on paper sometimes explain an array better than a long piece of code. A rotation in a tree is much easier to remember when you have drawn it yourself than when you have read about it in a textbook. The [Data Structures course](/teaching/data-structures/?lang=en) on this site has interactive simulators for [hash tables](/files/data_structures/slides/Chapter_12_Hash_Table_Simulator.html) and [binary search trees](/files/data_structures/slides/Chapter_10_Binary_Search_Tree_Simulator.html), if you want to watch the structures at work, but I would keep the paper next to them.
+
+The tools will go on changing, and the syntax is easier to get than it has ever been. I still believe in teaching the fundamentals, because the habit of asking what a program will have to do a million times lasts longer than any particular tool. In our example it takes one extra line, but somebody has to know that the line is missing.
