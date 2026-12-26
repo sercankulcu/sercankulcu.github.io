@@ -1,7 +1,7 @@
 ---
 title: 'Gutenberg and the First Information Revolution'
 date: 2022-08-15
-description: "Gutenberg's press, built on earlier East Asian movable type, made books cheap to copy and created an information world where power was harder to control."
+description: "Gutenberg lost his Bibles to a creditor, and Rome's first printers drowned in unsold paper: early print was shaped by the need to find buyers."
 permalink: /humanity/2022/08/gutenberg-and-the-first-information-revolution/
 chapter: 11
 chapter_title: 'The Birth of the Modern World'
@@ -10,56 +10,20 @@ tags:
    - knowledge
 ---
 
-Writing allowed memory to leave the brain. Printing allowed writing to multiply.
+On 6 November 1455, in the refectory of the Franciscan friars at Mainz, a notary named Ulrich Helmasperger wrote down an oath about money. Johann Fust swore that he had borrowed the sums he had advanced to Johannes Gutenberg, and that he was owed them back with interest. There had been two payments of 800 gulden, and with interest the claim had grown to 2,026. The document calls the enterprise simply "the work of the books". It does not tell us exactly how the case ended, but most historians think Gutenberg lost the finished Bibles and much of his equipment. Two years later a magnificent psalter appeared in Mainz with the names of its printers and the date in it, the first European book to carry such a note. The names were Fust and Peter Schoeffer, who had probably learned the craft in Gutenberg's workshop.
 
-That difference transformed civilization.
+This is often told as the story of an inventor robbed by a banker. I think the lawsuit shows something more useful, which is how strange the new business was. A scribe usually copied a book because somebody had ordered it, and if no order came he had wasted nothing. A printer had to pay for metal, presses, wages and a mountain of paper before he could sell a single copy, and then he had several hundred readers to find.
 
-Movable-type printing had earlier histories in East Asia. Johannes Gutenberg's fifteenth-century printing system in Europe combined movable metal type, press technology, ink, and existing paper networks in a way that made large-scale book production dramatically more efficient.
+Gutenberg's Bible, as it happens, did sell. In March 1455 Enea Silvio Piccolomini, the future Pope Pius II, wrote to a cardinal in Rome about sheets he had seen in Frankfurt the previous autumn, in lettering so clear that his friend could have read it without glasses. He had heard that 158 copies were being made, or 180, and that all of them had buyers already. The book was a success, but the bills had come first.
 
-The result was not simply cheaper books. It was a new information environment.
+There was a safer kind of work, and Mainz was doing it even before the Bible was finished. In 1454 and 1455 its presses turned out indulgences, single sheets promising remission of sins to anyone who gave money for the defence of Cyprus against the Turks. The text was printed with gaps where a clerk could write the buyer's name and the date. One surviving copy was filled in on 22 October 1454, which makes it the earliest firmly dated piece of European printing. For a printer such work was ideal, because the Church was the customer and nobody in the workshop had to wonder who would want the sheets.
 
-Before print, copying a manuscript required enormous labor. Texts were expensive, errors accumulated, and distribution was slow. After print, hundreds or thousands of near-identical copies could circulate, so the cost of replication collapsed.
+The printers who carried the craft to Italy learned what happened without that kind of customer. Conrad Sweynheym and Arnold Pannartz set up a press in the abbey of Subiaco around 1464 and moved to Rome in 1467, where they printed Cicero, Augustine and other admired authors. Their editions usually ran to 275 copies. In March 1472 their editor, the bishop Giovanni Andrea Bussi, addressed a petition to Pope Sixtus IV on their behalf and printed it at the front of one of their volumes. It listed everything they had produced, more than 12,000 volumes in seven years, and complained that their house was "full of unsold quires, but empty of the means of subsistence". The pope responded with the promise of Church posts. Within a couple of years the partnership had broken up, and Sweynheym was engraving maps.
 
-This is one of history's most important economic changes. Information became easier to reproduce than before.
+This need to sell also helps to explain why the revolution carries Gutenberg's name when movable type does not belong to him. The oldest surviving book printed with metal type is the *Jikji*, a collection of Buddhist teachings made at Heungdeok temple in Korea in 1377, about 78 years before the Mainz Bible. In 1403 the Korean court set up a type foundry of its own. The craft was superb, but its main patrons were temples and the state, which knew what they wanted printed and for whom. In Europe hundreds of small, indebted workshops had to guess. By 1500 printers had tried their luck in more than 240 towns, and many of them closed after a single book.
 
-When reproduction cost falls, institutions change. Books become more available, literacy becomes more useful, scholars can compare the same text, authors can reach distant readers, and religious ideas, political criticism, and scientific findings can spread faster.
+What they were all looking for was a text that sold quickly, cost little and needed no patron. In 1518 a professor in the small town of Wittenberg supplied it. Martin Luther's *Sermon on Indulgence and Grace* was written in German, for people without Latin, and fitted on a few leaves. It was cheap to set and quick to print. It went through more than twenty editions by 1520, in Leipzig, Nuremberg, Augsburg and Basel as well as Wittenberg, most of them made by printers who had not asked the author. The trade that had begun by printing indulgences now made its money from an attack on them.
 
-So can rumors, propaganda, polemics, and falsehood.
+Historians disagree about what print did to knowledge. Elizabeth Eisenstein argued in 1979 that its great gift was fixity: identical copies let scholars in different cities compare, correct and build on the same page. Adrian Johns replied in 1998 that early printed books were full of piracies and errors, and that readers learned to trust them only slowly, through the reputations of particular printers and booksellers. For the first seventy years Johns seems to me closer to the truth. Luther's pamphlets spread because anyone with a press could copy them and put them on sale.
 
-Printing did not make information true. It made information abundant.
-
-This is the same distinction that digital media later intensifies. More communication does not automatically produce more wisdom.
-
-The Reformation demonstrates print's political power. Martin Luther's arguments traveled through pamphlets and printed texts at speeds earlier religious controversies could not easily match. The printing press did not cause the Reformation alone, but it changed the scale of religious disagreement.
-
-A local dispute could become continental. Authority lost control over distribution.
-
-This is revolutionary.
-
-Before mass print, institutions could regulate access more easily. After print, censorship becomes an arms race: ban one book, and another edition appears.
-
-Ideas become harder to contain.
-
-Printing also standardized language. Editors and printers chose spellings, popular texts reinforced particular dialects, and national languages gained stability. This helped create larger reading publics.
-
-Language becomes political infrastructure.
-
-People who never meet consume the same texts and begin imagining themselves as part of the same community. Printing therefore contributes to later nationalism.
-
-It also changes science. A diagram can be reproduced, a table preserved, and an observation compared. Researchers can build on work they did not witness personally, allowing scientific knowledge to become cumulative at larger scale.
-
-Again, information infrastructure changes intellectual possibility.
-
-Printing also changes the self. Private reading becomes more common, so a person can encounter ideas alone, interpret scripture personally, read fiction silently, and develop an interior relationship with text. This increases individual intellectual autonomy, though it can also weaken traditional communal interpretation.
-
-The reader becomes authority.
-
-This is part of modern individualism.
-
-Gutenberg's revolution resembles the internet in a deeper sense. Both reduce the cost of copying information, weaken old gatekeepers, empower outsiders, generate anxiety about misinformation, create new forms of authority, and produce information abundance faster than societies develop norms for managing it.
-
-Technology changes distribution first. Institutions catch up later.
-
-The printing press therefore was not merely a machine. It was a shift in who could speak, who could read, and how fast ideas could travel.
-
-Once information becomes cheap to copy, power becomes harder to monopolize—and harder to control.
+Leipzig shows how strong the pull of the buyers had become. Its presses, among the busiest in Germany, had brought out 190 editions in 1519. Then its ruler, Duke George of Saxony, a firm Catholic, banned Luther's books. In the spring of 1524 the printers begged the town council to plead with him. They were facing ruin, they said, because the Catholic books they were allowed to print could not be sold. The duke refused, and the presses produced only 25 editions that year. In 1525 a Leipzig printer called Michael Blum brought out one of Luther's tracts in secret, leaving off his own name and putting Wittenberg on the title page. He was found out and sent to prison.

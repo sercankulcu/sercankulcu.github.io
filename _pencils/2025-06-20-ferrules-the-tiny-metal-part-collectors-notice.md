@@ -13,7 +13,7 @@ The ferrule is one of the smallest parts of a wooden pencil and one of the easie
 
 ## Joining Wood, Metal and Rubber
 
-The idea of fixing an eraser to the end of a pencil is old. Hymen Lipman of Philadelphia received a US patent for it in 1858, and the patent was later sold on and fought over until the Supreme Court declared it invalid in 1875, in *Reckendorfer v. Faber*, on the grounds that combining two known objects was not an invention. By then the eraser-tipped pencil was established in American offices and schools, and the metal sleeve had become the usual way of holding the eraser on.
+The idea of fixing an eraser to the end of a pencil is old. Hymen Lipman of Philadelphia received a US patent for it in 1858, and the patent was later sold on and fought over until the Supreme Court declared it invalid in 1875, in *Reckendorfer v. Faber*, on the grounds that combining two known objects was not an invention. Lipman's eraser sat inside the wood of the pencil itself, with no metal part at all. Other makers held the rubber in metal or paper tubes, and Eberhard Faber was still patenting better ways to attach it in 1891. The crimped metal sleeve became the standard answer only gradually.
 
 The ferrule has to connect three materials that behave very differently. The wooden barrel is fairly rigid but can split if squeezed too hard. The metal must deform enough to grip both wood and eraser. The eraser is soft, elastic and changes with age. A good ferrule holds firmly without damaging the parts it holds together, and it has to survive real use: people erase with sideways pressure, bending and twisting the back of the pencil, and a loosely crimped ferrule will start to spin or pull off.
 

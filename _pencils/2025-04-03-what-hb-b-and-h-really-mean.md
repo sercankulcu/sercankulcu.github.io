@@ -57,6 +57,6 @@ References need dates, because grades also drift within long-lived models. Raw m
 
 ## Beyond Graphite Pencils
 
-The H–B labels apply only loosely outside wood-cased graphite. Coloured pencils are judged by pigment, binder, opacity and lightfastness rather than hardness grades, and charcoal pencils often use soft, medium and hard. Mechanical pencil leads do carry H–B grades, but their polymer binders and diameters change how they feel: a 0.3 mm HB lead and a 2 mm HB lead are different experiences even with the same letters.
+The H–B labels apply only loosely outside wood-cased graphite. Coloured pencils are judged by pigment, binder, opacity and lightfastness rather than hardness grades, and charcoal pencils often use soft, medium and hard. Mechanical pencil leads do carry H–B grades, but their diameters and binders, often a polymer in the thin sizes, change how they feel: a 0.3 mm HB lead and a 2 mm HB lead are different experiences even with the same letters.
 
 In the end, HB, B and H are not recipes. They describe a relative position within a product range, which helps you navigate but does not remove the need to test. For a collector this is good news. If every HB were identical, comparing pencils would be dull. Instead, one company's HB is dark and silky, another's dry and precise, and the same two letters sit on top of very different ideas about what a pencil should do. The scale works best as a map, read with the knowledge that each maker drew its own.

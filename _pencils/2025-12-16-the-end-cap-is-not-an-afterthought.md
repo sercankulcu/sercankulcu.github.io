@@ -1,7 +1,7 @@
 ---
 title: 'The End Cap Is Not an Afterthought'
 date: 2025-12-16
-description: "The dipped end of the STAEDTLER Noris 120 marks its grade, and 2B pencils from Malaysia, Wales and Nuremberg with different end colours reveal their factory."
+description: "The dipped end of the STAEDTLER Noris 120 marks its grade, and 2B pencils from Malaysia, Wales and Germany with different end colours reveal their factory."
 permalink: /pencils/2025/12/the-end-cap-is-not-an-afterthought/
 category: design
 tags:
@@ -15,11 +15,11 @@ Turn an untipped pencil around and the last few millimetres often show more desi
 
 The STAEDTLER Noris 120 is a good test case because its end is meant to carry information. The pencil is sold in five grades, 2H, H, HB, B and 2B, and the dipped end is used as a grade mark, so that a user can pick the right pencil out of a pot without turning each one to find the stamp. The everyday HB has the familiar red end. That much is the official story, and on a modern box it holds.
 
-Older pencils show that the code was never quite fixed. In a 2012 comparison on the German collector's blog bleistift.blog, three Noris pencils in grade 2B were laid side by side: one made in Malaysia, one in Wales and one in Nuremberg. The Malaysian and Welsh 2B pencils had black ends. The German 2B, bought new in April 2012, had an orange end, a shade lighter than the orange on a Welsh B. The same grade, from the same company, carried two different colours depending on where and when it was made. The blog's author put it plainly: the cap colour was not consistent.
+Older pencils show that the code was never quite fixed. In a 2012 comparison on the German collector's blog bleistift.blog, three Noris pencils in grade 2B were laid side by side: one made in Malaysia, one in Wales and one in Germany. The Malaysian and Welsh 2B pencils had black ends. The German 2B, bought new in April 2012, had an orange end, a shade lighter than the orange on a Welsh B. The same grade, from the same company, carried two different colours depending on where and when it was made. The blog's author put it plainly: the cap colour was not consistent.
 
 ## Why the Inconsistency Is Useful
 
-For someone who only wants a 2B, this is a small nuisance. For a collector it is a gift, because the end becomes a provenance mark. The Welsh factory closed around 2008 and the Malaysian one around 2010, according to the same 2012 post, which left Nuremberg as the only one of the three still making the Noris. A black-ended 2B Noris is therefore very likely an older pencil from one of the closed plants, and an orange-ended one more likely a later German pencil. The imprint usually says the country too, but imprints are sharpened away, while the end is the one part that never is. A stub with yellow and black stripes and a black end still carries a hint of where it came from long after the words are gone.
+For someone who only wants a 2B, this is a small nuisance. For a collector it is a gift, because the end becomes a provenance mark. The Welsh factory closed around 2008 and the Malaysian one around 2010, according to the same 2012 post, which left Germany as the only one of the three still making the Noris. A black-ended 2B Noris is therefore very likely an older pencil from one of the closed plants, and an orange-ended one more likely a later German pencil. The imprint usually says the country too, but imprints are sharpened away, while the end is the one part that never is. A stub with yellow and black stripes and a black end still carries a hint of where it came from long after the words are gone.
 
 This only works if the dip itself was done carefully, and dipping takes more work than it seems. The back of the pencil is lowered into paint to a set depth, which leaves a band around the barrel. Small differences in depth become obvious once twelve pencils lie side by side in a box, so the dip has to be repeatable. On a hexagonal pencil like the Noris the band is broken into six faces and six edges, paint tends to collect along the corners, and any wobble in the line is easy to see because each flat face gives the eye a straight reference. A second dip or a thin contrasting ring means another pass and another drying period. A separate formed cap, held by friction or adhesive, costs more again, but it gives a sharper edge than paint and protects the end grain, which otherwise gets crushed and chipped as the pencil knocks against desks and drawers.
 

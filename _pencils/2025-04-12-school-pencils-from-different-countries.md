@@ -13,7 +13,7 @@ School pencils are one of the easiest ways to see how a supposedly standard obje
 
 ## No. 2, HB and 2B
 
-The first difference is grade. In the United States the No. 2 pencil became the school pencil, partly because of standardised testing. The IBM 805 Test Scoring Machine, introduced in 1938, read answer sheets by sensing the electrical conductivity of graphite marks, so a dark, graphite-rich pencil mattered. Later scanners read marks optically, but "bring a No. 2 pencil" survived as an instruction. No. 2 roughly matches HB, and many American school pencils print the number more prominently than any letter grade.
+The first difference is grade. In the United States the No. 2 pencil became the school pencil, partly because of standardised testing. The IBM 805 Test Scoring Machine, introduced in the late 1930s, read answer sheets by sensing the electrical conductivity of graphite marks, so a dark, graphite-rich pencil mattered. Later scanners read marks optically, but "bring a No. 2 pencil" survived as an instruction. No. 2 roughly matches HB, and many American school pencils print the number more prominently than any letter grade.
 
 In much of Europe HB is the familiar school label, and German makers such as STAEDTLER and Faber-Castell have helped make it the default for general writing. Japan offers a clear contrast. There, B and 2B pencils are common in primary school, because softer grades give dark lines with little pressure, which suits children who are still learning to form letters. The trade-off is that a 2B wears faster and needs sharpening more often than an HB, so the choice of grade affects how hard a child presses, how often the writing stops and how easily mistakes erase.
 
@@ -21,7 +21,7 @@ In much of Europe HB is the familiar school label, and German makers such as STA
 
 The attached eraser is the most visible regional difference. The classic American school pencil has a metal ferrule and a pink eraser on a yellow barrel, a formula made familiar by the Dixon Ticonderoga, sold under that name since 1913, and by countless cheaper copies. In much of Europe and Asia, untipped pencils are more usual and pupils use a separate block eraser. Japanese students, for example, typically carry a dedicated plastic eraser that erases far more cleanly than the small plug on an inexpensive American pencil. For a collector, the presence or absence of a ferrule is often the first clue to the market a pencil was made for.
 
-German school pencils tend to look more restrained. The STAEDTLER Noris, with its yellow and black stripes and red end, is instantly recognisable, but its classic form has no eraser. Yellow itself is not a universal school colour either. Its American association is usually traced to the Koh-I-Noor 1500, a premium pencil introduced in yellow at the end of the 1880s, which other makers imitated to signal quality. In other countries school pencils are red, blue, green, natural wood, striped or covered in pictures.
+German school pencils tend to look more restrained. The STAEDTLER Noris, with its yellow and black stripes and, on the HB, a red end, is instantly recognisable, but its classic form has no eraser. Yellow itself is not a universal school colour either. Its American association is usually traced to the Koh-I-Noor 1500, a premium pencil introduced in yellow at the end of the 1880s, which other makers imitated to signal quality. In other countries school pencils are red, blue, green, natural wood, striped or covered in pictures.
 
 ## India, Turkey and the Czech Republic
 

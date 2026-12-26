@@ -1,7 +1,7 @@
 ---
 title: 'Venus Perfect Pencils: The American Drawing Pencil That Challenged Europe'
 date: 2026-04-09
-description: "The American Lead Pencil Company launched Venus drawing pencils in 1905 in seventeen black degrees, promising drafters grades that would never vary."
+description: "The American Lead Pencil Company launched Venus drawing pencils in 1905 and made seventeen black degrees, promising drafters grades that would never vary."
 permalink: /pencils/2026/04/venus-perfect-pencils/
 category: brands
 tags:
@@ -41,7 +41,7 @@ The same box includes a small metal pencil holder. A holder extends a stub, and 
 
 ## Company Names as Dates
 
-The company's name changed as the brand grew. In 1956 the American Lead Pencil Company renamed itself the Venus Pen and Pencil Corporation, a sign that the product line had become more famous than the firm that made it. In 1967 it bought the pen maker Esterbrook and became Venus-Esterbrook, and in 1973 the business was acquired by Faber-Castell's American company. Accounts of the years in between differ in detail, but the sequence of names is clear, and it is useful. A barrel or box marked American Lead Pencil Co., Venus Pen and Pencil, or Venus-Esterbrook can be placed in a period without any other evidence. Boxes add more clues through addresses, trademark symbols, typography and the labels of the shops that sold them, which is why a box is often more informative than the pencils it once held.
+The company's name changed as the brand grew. In 1956 the American Lead Pencil Company, by then often calling itself simply the American Pencil Company, renamed itself the Venus Pen and Pencil Corporation, a sign that the product line had become more famous than the firm that made it. In 1967 it bought the pen maker Esterbrook and became Venus-Esterbrook, and in 1973 the business was acquired by Faber-Castell's American company. Accounts of the years in between differ in detail, but the sequence of names is clear, and it is useful. A barrel or box marked American Lead Pencil Co., American Pencil Co., Venus Pen and Pencil, or Venus-Esterbrook can be placed in a period without any other evidence. Boxes add more clues through addresses, trademark symbols, typography and the labels of the shops that sold them, which is why a box is often more informative than the pencils it once held.
 
 Because the name lived so long, "a Venus pencil" is not one fixed object. A 1920s drawing pencil and a later Venus-branded office pencil share a name but belong to very different product strategies, and it is worth keeping them apart rather than filing both under one heading.
 

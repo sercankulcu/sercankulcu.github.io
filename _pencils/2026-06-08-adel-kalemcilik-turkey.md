@@ -29,7 +29,7 @@ The three kinds of pencil Adel makes also show how much variety hides inside one
 
 ## Why a Young Maker Belongs in a Collection
 
-Next to the Nuremberg firms, which count their history in centuries, Adel is young, and that is exactly its value. It represents a later chapter of pencil history: post-war industrial growth, mass schooling and local production in a country that had largely imported its pencils before. Adel did not invent anything about the graphite-clay pencil. What it did was make an already global object part of a Turkish factory system, inside a Turkish business group, with a German partner holding a minority stake.
+Next to the Nuremberg firms, which count their history in centuries, Adel is young, and that is exactly its value. It represents a later chapter of pencil history: post-war industrial growth, mass schooling and large-scale local production. Adel did not invent anything about the graphite-clay pencil. What it did was make an already global object part of a Turkish factory system, inside a Turkish business group, with a German partner holding a minority stake.
 
 That is why an ordinary Adel HB school pencil, ideally still in its box, is a better historical object than its price suggests. A run of such boxes across the decades records changes in Turkish graphic design, school culture, safety rules and the Faber-Castell relationship. In my own notes I keep four questions separate for every pencil: who owns the brand, who made it, where it was made, and which market the box was meant for. With Adel, those answers do not always point to the same place, and working them out is half the pleasure of collecting it.
 

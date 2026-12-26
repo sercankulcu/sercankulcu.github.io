@@ -92,7 +92,7 @@ A rigid hole works only if the pencil fits.
 
 A clamping mechanism can adapt.
 
-The 1879 design used jaws operated by a compressing sleeve. Move the sleeve and the jaws close around the pencil or crayon.
+In earlier holders, a sleeve on the outside was slid along to press the jaws together. The 1879 design moved the jaws instead. Turning a small handle pushed them into the narrowed end of the case, and they closed around the lead or crayon.
 
 The principle is recognizable in many later holders.
 

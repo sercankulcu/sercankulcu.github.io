@@ -11,15 +11,15 @@ tags:
    - collecting
 ---
 
-Some pencils become famous because artists choose them. Others become famous because almost everyone uses one before they are old enough to care about pencils. The STAEDTLER Noris belongs to the second group. With its yellow and black stripes, red end and hexagonal body, it is one of the most recognizable school pencils in Europe, and in 2026 the name turns 125. That makes it a good moment to ask how a plain writing pencil became such a long-lived design.
+Some pencils become famous because artists choose them. Others become famous because almost everyone uses one before they are old enough to care about pencils. The STAEDTLER Noris belongs to the second group. With its yellow and black stripes, coloured end and hexagonal body, it is one of the most recognizable school pencils in Europe, and in 2026 the name turns 125. That makes it a good moment to ask how a plain writing pencil became such a long-lived design.
 
 ## The 1901 Trademark
 
 The name comes from Nuremberg, STAEDTLER's home city: "Noris" is an old Latin name for the city. According to the company, the trademark was filed on 1 April 1901 and registered at the Imperial Patent Office in Berlin on 10 September of the same year. The brand is therefore older than most of the school-supply market it now sits in.
 
-What makes the Noris unusual is that its identity lives on the barrel. Many pencil models survive for decades by changing their packaging while keeping a plain body. The Noris did the opposite: the stripes became the brand. This works especially well in a classroom, where a child's case may hold pencils from several makers and a teacher has to tell them apart quickly. Bold colour blocks can be read from across the desk long before the small printed text can.
+What makes the Noris unusual is that its identity lives on the barrel. Many pencil models survive for decades by changing their packaging while keeping a plain body. The Noris did the opposite: the yellow and black stripes, introduced in 1934, became the brand. This works especially well in a classroom, where a child's case may hold pencils from several makers and a teacher has to tell them apart quickly. Bold colour blocks can be read from across the desk long before the small printed text can.
 
-The red end adds to this. It is not an eraser, just a painted cap that finishes the colour scheme. American school pencils such as the Dixon Ticonderoga or the Eberhard Faber Mongol usually end in a metal ferrule and an eraser on a plain yellow body. Both traditions serve the same everyday purpose, but they look completely different, which is a reminder that there is no single universal image of a "school pencil". (An eraser-tipped Noris does exist, but the untipped one is the classic.)
+The painted end adds to this. It is not an eraser but a coloured cap that shows the grade: red on the familiar HB, other colours on the rest. American school pencils such as the Dixon Ticonderoga or the Eberhard Faber Mongol usually end in a metal ferrule and an eraser on a plain yellow body. Both traditions serve the same everyday purpose, but they look completely different, which is a reminder that there is no single universal image of a "school pencil". (An eraser-tipped Noris does exist, but the untipped one is the classic.)
 
 ## Grades and the Modern Core
 
@@ -29,7 +29,7 @@ For that last point STAEDTLER uses what it calls a "break-resistant" or super-bo
 
 ## Wood Chips Instead of Slats
 
-The biggest recent change is invisible from the outside. STAEDTLER now makes the Noris 120 from what it calls Upcycled Wood. Instead of cutting the body from traditional pencil slats, the company uses wood chips left over from sawing and planing in the timber industry, coming mainly from PEFC-certified German forests. The chips are ground and formed into a new pencil material. The finished pencil still looks exactly like a century-old wooden pencil, but the casing is made in a different way.
+The biggest recent change is invisible from the outside. STAEDTLER now makes the Noris 120 from what it calls Upcycled Wood. Instead of cutting the body from traditional pencil slats, the company uses wood chips left over from sawing and planing in the timber industry, coming mainly from PEFC-certified German forests. The chips are ground and formed into a new pencil material. The finished pencil still looks like a traditional wooden pencil, but the casing is made in a different way.
 
 This creates a clear dividing line for anyone who keeps old examples. Earlier Noris pencils show conventional wood-cased manufacturing; newer ones show the move to engineered wood material, even though the name and the stripes stay the same. For this reason the Noris is best collected as a family rather than as one object. Stripe width, typography, grade marking, country wording, paint texture and packaging have all changed over the decades, and a row of different generations tells more than a single perfect specimen.
 

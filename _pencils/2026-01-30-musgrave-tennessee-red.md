@@ -18,7 +18,7 @@ James Raford Musgrave founded the company in Shelbyville, Tennessee, in 1916. Mi
 
 Only later did the company become a pencil maker itself.
 
-On trips to Europe, Musgrave traded some of those slats for pencil-making machinery. With help from a German mechanic he hired in St. Louis, he set up production in Shelbyville. By 1919, the business had moved from supplying pencil wood to manufacturing complete pencils.
+On trips to Europe, Musgrave traded some of those slats for pencil-making machinery. With help from a German mechanic he hired in St. Louis, he set up production in Shelbyville. The move into production began in 1919, and by 1923 the business had gone from supplying pencil wood to manufacturing complete pencils.
 
 That early wood was Eastern red cedar, *Juniperus virginiana*.
 
@@ -26,7 +26,7 @@ For anyone familiar with modern pencils, that detail is important. Today, many h
 
 Musgrave itself shifted away from it.
 
-By the 1920s, the company was already using California incense cedar as Tennessee sources of pencil-grade red cedar became harder to obtain. Decades later, Musgrave says it phased out Eastern red cedar pencils in favor of incense cedar during the 1960s and 1970s.
+From the mid-1920s, the company was already turning to California incense cedar as Tennessee sources of pencil-grade red cedar became harder to obtain. Decades later, Musgrave says it phased out Eastern red cedar pencils in favor of incense cedar during the 1960s and 1970s.
 
 The Tennessee Red brings the older wood back.
 
@@ -38,7 +38,7 @@ The Tennessee Red is not simply a modern No. 2 with a regional name. Musgrave cr
 
 There is no opaque yellow lacquer hiding the grain.
 
-Instead, a matte clear coat shows the natural color variation of the cedar. Some pencils are lighter. Some are darker. Grain patterns vary from barrel to barrel. A red foil imprint provides the main visual contrast.
+Instead, a matte clear coat shows the natural color variation of the cedar. Some pencils are lighter. Some are darker. Grain patterns vary from barrel to barrel. A matte red imprint provides the main visual contrast.
 
 The three-star emblem on the pencil comes from the Tennessee state flag.
 
@@ -144,7 +144,7 @@ A century later, Musgrave already knew how to make pencils but had to adapt agai
 
 That reversal gives the model much more historical weight than a simple heritage reissue.
 
-It is not a replica of a specific 1919 pencil.
+It is not a replica of a specific 1920s pencil.
 
 It is a modern pencil built from the material that made the original company possible.
 

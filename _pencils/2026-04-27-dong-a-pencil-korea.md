@@ -1,7 +1,7 @@
 ---
 title: 'Dong-A Pencil: The Company That Opened Korea’s Stationery Industry'
 date: 2026-04-27
-description: "Dong-A Pencil, founded in 1946 by Kim Jeong-woo after learning the trade at Mitsubishi, became Korea's first stationery company and turned 80 in 2026."
+description: "Dong-A Pencil, founded in 1946 by Kim Jeong-woo and his father with know-how from Mitsubishi, became Korea's first stationery company and turned 80 in 2026."
 permalink: /pencils/2026/04/dong-a-pencil-korea/
 category: history
 tags:
@@ -16,7 +16,7 @@ South Korea is famous for electronics, automobiles, and modern design, but its s
 
 ## Founded in the Year After Occupation
 
-The timing matters. Korea had just emerged from Japanese colonial rule in 1945, and domestic manufacturing capacity was limited. According to a Korean government profile, founder Kim Jeong-woo brought pencil-making knowledge back from Japan after learning the technology at Mitsubishi. In 1946 he established Dong-A Pencil and began building a Korean stationery business around an object that every school, office, and household needed.
+The timing matters. Korea had just emerged from Japanese colonial rule in 1945, and domestic manufacturing capacity was limited. According to a Korean government profile, founder Kim Jeong-woo brought pencil-making knowledge back from Japan after learning the technology at Mitsubishi. In 1946 he established Dong-A Pencil, together with his father Kim No-won according to Korean newspapers, and began building a Korean stationery business around an object that every school, office, and household needed.
 
 That origin gives Dong-A a different place in pencil history from the older European manufacturers. Faber-Castell, Staedtler, and Koh-I-Noor developed in regions where pencil production had already existed for generations. Dong-A began in a country rebuilding its industrial base. The pencil was not a novelty there; the challenge was producing it domestically and reliably at scale.
 
@@ -26,7 +26,7 @@ For collectors, this makes early and mid-century Dong-A pencils especially inter
 
 ## What the Mitsubishi Connection Means
 
-The Mitsubishi connection is also worth noting carefully. It does not mean that Dong-A was simply a Korean version of Mitsubishi Pencil. The Korean government’s account says Kim Jeong-woo learned pencil technology at Mitsubishi and then brought that knowledge into Korea. What followed was an independent Korean company that developed its own products, distribution, and identity.
+The Mitsubishi connection is also worth noting carefully. It does not mean that Dong-A was simply a Korean version of Mitsubishi Pencil. The Korean government’s account says Kim Jeong-woo learned pencil technology at Mitsubishi and then brought that knowledge into Korea. One Korean newspaper adds that the family bought the Mitsubishi pencil business left behind in Korea after liberation and built the company on it. What followed was an independent Korean company that developed its own products, distribution, and identity.
 
 That transfer of manufacturing knowledge is a recurring pattern in pencil history. Machines, formulas, and production methods move across borders, but they rarely remain unchanged. Local wood supply, available machinery, labor, school standards, packaging conventions, and consumer expectations gradually reshape the product. A pencil made in Korea may begin with imported technical knowledge and still become unmistakably part of Korean material culture.
 

@@ -1,7 +1,7 @@
 ---
 title: 'American School Pencils as Design Objects'
 date: 2025-06-27
-description: "The yellow barrel, pink eraser and No. 2 grade of the US school pencil each began as a choice, shaped by Koh-i-Noor, Lipman's patent and IBM's scoring machine."
+description: "The yellow barrel, pink eraser and No. 2 grade of the US school pencil each began as a choice, shaped by Koh-i-Noor, Lipman's patent and test scoring machines."
 permalink: /pencils/2025/06/american-school-pencils-as-design-objects/
 category: design
 tags:
@@ -27,7 +27,7 @@ Pink became the expected color, helped by the success of the Pink Pearl eraser m
 
 American pencils traditionally use a number scale in which a higher number means a harder core: No. 1 is soft and dark, No. 3 and No. 4 are harder and lighter. No. 2 sits in the middle, roughly comparable to the European HB, although the match is approximate and every manufacturer tunes its cores differently. As a general-purpose writing grade, it was the obvious choice for schools.
 
-Standardized testing turned that choice into a habit. In 1937 IBM introduced the 805 Test Scoring Machine, based on the work of a teacher named Reynold Johnson. It read answer sheets by sensing the electrical conductivity of graphite marks, so the marks had to be dark and well filled, and test instructions asked for a soft pencil. Later optical scanners worked differently, but they also looked for dense pencil marks, and the instruction to bring a No. 2 pencil survived for generations. Students already used No. 2 pencils, tests asked for them, and manufacturers advertised them for school, so the grade became a synonym for education itself.
+Standardized testing turned that choice into a habit. In 1937 IBM introduced the 805 Test Scoring Machine, based on the work of a teacher named Reynold Johnson. It read answer sheets by sensing the electrical conductivity of graphite marks, so the marks had to be dark and dense, and IBM developed a special Electrographic pencil for the job. Later optical scanners worked differently, but they also looked for dense pencil marks, and the instruction to bring a No. 2 pencil lasted for generations. Students already used No. 2 pencils, tests asked for them, and manufacturers advertised them for school, so the grade became a synonym for education itself.
 
 ## Built for Bulk Purchasing and Hard Use
 
@@ -43,4 +43,4 @@ Custom pencils add local history. Schools, banks, feed stores and political camp
 
 The American school pencil becomes even more interesting next to its foreign counterparts. Put a yellow No. 2 beside a German HB with a dipped end and no eraser, a Japanese school pencil marked B or 2B, and an Indian school pencil with a striped barrel. The core technology is almost identical, yet each reflects local assumptions about how children should write, how often they will make mistakes, and what a pencil should look like. Japanese schools, for example, generally favor softer grades for young children, while the American default stayed at No. 2.
 
-None of the familiar features had to become standard. Yellow was a borrowed luxury color, the attached eraser was a patent that failed in court, and No. 2 was reinforced by a scoring machine. They became standard because manufacturers, schools, test makers and families repeated them until they seemed natural. That is perhaps the clearest lesson of the American school pencil: an object can be thoroughly designed and still look as if nobody designed it.
+None of the familiar features had to become standard. Yellow was a borrowed luxury color, the attached eraser was a patent that failed in court, and No. 2 was reinforced by scoring machines. They became standard because manufacturers, schools, test makers and families repeated them until they seemed natural. That is perhaps the clearest lesson of the American school pencil: an object can be thoroughly designed and still look as if nobody designed it.

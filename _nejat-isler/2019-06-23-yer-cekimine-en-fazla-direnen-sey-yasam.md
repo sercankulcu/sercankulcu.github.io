@@ -1,13 +1,13 @@
 ---
 title: "Yer Çekimine En Fazla Direnen Şey Yaşam"
 title_en: "Life Is What Resists Gravity the Most"
-description: "In June 2019 Nejat İşler talked to Adalet Çavdar about the stories in his second book, luck, men who have lost their role and the weight of life."
+description: "In June 2019 Nejat İşler talked to Adalet Çavdar about his second book, his luck, the quarrel between men and women, and why he is shy as a writer."
 date: 2019-06-23
 publication: "Milliyet Pazar"
 interviewer: "Adalet Çavdar"
 type: "interview"
-verification: "secondary"
-confidence: "low"
+verification: "primary"
+confidence: "high"
 tags:
   - writing
   - success
@@ -17,16 +17,20 @@ tags:
   - gravity
   - fear
 ---
-One of the stories in Nejat İşler's second book is really *Hamlet*. He had carried the idea about for years trying to understand where in Turkey such a story could belong, until at last he found an answer. The book, *Ben Hep Senin Yanındaydım*, had just come out in June 2019, and Adalet Çavdar talked to him about it for Milliyet Pazar, the newspaper's Sunday supplement.
+One of the stories in Nejat İşler's second book is really *Hamlet*. He had carried the idea about for many years, trying to understand where in Turkey such a story could belong, until at last he saw how it worked. His Hamlet is called Ahmet. He has to decide what to do about a structure that is crushing him, and in the end he decides to finish it. İşler liked simple answers to big problems. The book, *Ben Hep Senin Yanındaydım*, had just come out in June 2019, and Adalet Çavdar talked to him about it for Milliyet Pazar, the newspaper's Sunday supplement.
 
-They began with a character who seems to be successful and fortunate. İşler was suspicious of the first word. For anyone who cares about eternity, or about touching the lives of ordinary people, success may be a passing and deceptive thing, he said, and even a poisonous one. The second word he accepted for himself. He was a lucky man, though he had worked very hard for part of that luck. It did not make happiness simple, because other people were still unlucky.
+They began with a character who is successful, fortunate and good at solving problems, and who still cannot manage his life. İşler was suspicious of the first word. For anyone who cares about eternity, or who hopes to touch simple lives, success is a passing and deceptive poison, he said. As for luck, a lucky person with some sense cannot be happy while others are unlucky. He guessed that she wanted him to speak about himself, and he did. He was certainly lucky, and he had worked like a donkey for it.
 
-Most of the stories are told by men, so Çavdar asked him about manhood. He traced part of its trouble to the time when women began to earn their own money. The man who had been the only provider lost his old reason for existing, and had to ask himself what he was for. His conclusion was a peaceful one. Men and women, he said, should produce good things together.
+In another story a man has to turn into a plant before he can succeed. The whole world had grown fond of irrational methods, he said, and he called it an open-air madhouse, run by those who have the money and the power. He did not put himself above it. He believed in the evil eye and in making vows.
 
-Çavdar also asked what people can do when accidents and circumstances shape their lives without asking them. Life is extremely heavy, he said. Nothing resists being lifted as strongly as life does, and that is why people so often accept whatever happens to them. Yet history had been changed by the others, the ones who flew, or escaped, or refused the weight.
+Most of the stories are told by men, so Çavdar asked him how men were living with the collapse of the old idea of manhood. He thought that the trouble had started when women also began to bring home the bread, and the man had to ask what he was for. He went further than that. In his view the women's movement of the seventies had been aggressive and had made good use of the situation, and the next world war might be fought between women and men. He put his trust in the wish of women to survive and in their need of men for life to go on. Let us produce good things together, he said, and that will be enough.
 
-The last story in the book asks whether another world is possible. İşler thought that it depended on how people understood being alive. Those who feel it only as a burden may go on making the same tired world. He expected more from people who take it as a gift and can see beyond themselves. He believed that such a generation already existed, and he wanted to walk beside it for as long as he could.
+She also asked what people can do when accidents shape their lives without asking them. Life is the heaviest thing we know, he answered. Nothing resists being lifted as strongly as life does, and that is why we so easily accept whatever we meet. But human history has been changed by the others, the ones who flew, or ran away, or resisted gravity.
 
-There remained the question of why he did not take more risks as a writer, now that he had shown he could do it. His reason was a short one. He was shy.
+The last story is about a revolution, and she asked if another world was really possible. It would be changed, he said, by people who see their arrival in life as a gift and not as a burden, and who can forget themselves. He saw a generation that had this magic, and he meant to walk beside it as far as he could.
 
-*Source: Adalet Çavdar, Milliyet Pazar, 23 June 2019; the original is not online.*
+There remained the question of why he did not take more risks as a writer. He was shy. Whatever he showed to others had first passed through a filter a million times, and there was a great distance between the wild feelings inside him and his “normal” behaviour. When he was young he had pitied himself for this. Now he made fun of it.
+
+One small rebellion had failed. He had wanted to print the book without the usual rules for capital letters. He came from a family that was loyal to the Republic's Western education and also to its own roots and faith, and he had learned to think that the East accepts and the West asks questions. He leaned towards the West, so he felt he had the right to question spelling. It had not worked this time. Perhaps in the next book, he said.
+
+*Source: Adalet Çavdar, [“Yer çekimine en fazla direnen şey yaşam”](https://www.milliyet.com.tr/pazar/yer-cekimine-en-fazla-direnen-sey-yasam-2893098), Milliyet Pazar, 23 June 2019.*

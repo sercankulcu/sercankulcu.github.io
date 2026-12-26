@@ -27,7 +27,7 @@ The grade range makes this engineering easy to explore. The series was extended 
 
 ## A Barrel That Never Changed
 
-The barrel is just as recognizable. The deep maroon finish, gold lettering, black grade marking and carefully finished end cap make an object that is meant to be noticed without becoming decorative for its own sake. The design has hardly changed since 1966, which is unusual for any product, let alone a pencil.
+The barrel is just as recognizable. The deep maroon finish, gold lettering, black-lacquered end with the grade in gold, and carefully finished tip make an object that is meant to be noticed without becoming decorative for its own sake. The design has hardly changed since 1966, which is unusual for any product, let alone a pencil.
 
 For a collector, that stability is part of the appeal. Because the overall look has stayed constant for decades, small differences in packaging, imprint wording, grade marking and end-cap details become the evidence for dating an example and placing it in the company's history. The more a design stays the same, the more a small change means.
 

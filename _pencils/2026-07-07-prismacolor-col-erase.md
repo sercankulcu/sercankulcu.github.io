@@ -22,7 +22,7 @@ The name is older than the current brand. Vintage Col-Erase boxes carry the name
 
 Light blue is the classic Col-Erase color. A blue construction drawing can sit under graphite or ink without being confused with it, so the artist sees at once which marks belong to the first pass and which to the final drawing. Animators have long roughed out gesture and movement in light blue or carmine red and then drawn the clean line in graphite on top.
 
-This overlaps with the older tradition of non-photo blue, but the two are not the same. Non-photo blue was a reproduction trick: certain pale blues barely registered on the orthochromatic film used in photomechanical printing, so the guide lines vanished from the printed page without being erased. Col-Erase is defined by erasability instead, and it comes in many colors besides blue. Prismacolor sells sets of twelve and twenty-four, including several blues and reds, greens, earth tones, violet, grey, yellow, orange and black.
+This overlaps with the older tradition of non-photo blue, but the two are not the same. Non-photo blue was a reproduction trick: certain pale blues looked the same as white paper to the orthochromatic film used in photomechanical printing, so the guide lines vanished from the printed page without being erased. Col-Erase is defined by erasability instead, and it comes in many colors besides blue. Prismacolor sells sets of twelve and twenty-four, including several blues and reds, greens, earth tones, violet, grey, yellow, orange and black.
 
 ## Color as Version Control
 

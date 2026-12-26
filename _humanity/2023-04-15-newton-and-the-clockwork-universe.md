@@ -13,7 +13,7 @@ tags:
 
 Before Isaac Newton, it was reasonable to think that the sky and the ground obeyed different rules. Objects on Earth slowed down, fell and broke; the planets moved in perfect circles forever. Newton's *Principia*, published in 1687 with Edmond Halley paying the printing costs, removed that division. The same three laws of motion and the same law of gravitation described a falling stone, the tides, the orbit of the Moon and the paths of the planets.
 
-The famous apple belongs to this story, although we know it only from what Newton told the antiquarian William Stukeley in 1726, sixty years after the event. What matters is the comparison behind it. The Moon is about sixty Earth radii away. If gravity weakens with the square of distance, the Moon should "fall" towards Earth about 3,600 times more slowly than an apple does at the surface. Newton checked this against the Moon's actual orbit and found that the numbers roughly agreed. The Moon falls too; it simply moves sideways fast enough to keep missing.
+The famous apple belongs to this story, although we know it only from what Newton told people late in life, among them the antiquarian William Stukeley in 1726, sixty years after the event. What matters is the comparison behind it. The Moon is about sixty Earth radii away. If gravity weakens with the square of distance, the Moon should "fall" towards Earth about 3,600 times more slowly than an apple does at the surface. Newton checked this against the Moon's actual orbit and found that the numbers roughly agreed. The Moon falls too; it simply moves sideways fast enough to keep missing.
 
 ## Prediction as proof
 

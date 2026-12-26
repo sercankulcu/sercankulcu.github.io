@@ -1,7 +1,7 @@
 ---
 title: 'Darwin and the End of Human Exceptionalism'
 date: 2024-01-15
-description: "Darwin showed that order can arise from cumulative selection without design, placing humans on a branching tree with other apes; ethics remains a separate task."
+description: "From an orangutan called Jenny to a quarrel over a ridge in the brain, how Darwin and his allies tested each line drawn between humans and other animals."
 permalink: /humanity/2024/01/darwin-and-the-end-of-human-exceptionalism/
 chapter: 13
 chapter_title: 'The Modern Human'
@@ -10,48 +10,20 @@ tags:
    - evolution
 ---
 
-Charles Darwin changed the human story by removing the need for a separate biological origin. Humans were not outside nature; we were part of it.
+On 28 March 1838 Charles Darwin, then twenty-nine and not yet famous, went to the London Zoo to see a young orangutan called Jenny, who was being kept warm in the giraffe house. Her keeper showed her an apple and would not give it to her. She threw herself on her back, kicked and cried, Darwin told his sister Susan, "precisely like a naughty child". The keeper promised her the apple if she stopped, and she did stop, took it, and sat down in an armchair to eat it with every sign of contentment. In a private notebook that spring Darwin wrote that anyone who boasted of human pre-eminence should first go and look at an orangutan. He thought it humbler, and truer, to suppose that man came from animals.
 
-Natural selection offered a mechanism through which complex adaptations could emerge without foresight. Variation appears, some differences affect survival and reproduction, and those differences become more common over generations. No plan is required.
+He kept the thought out of print for a long time. When *On the Origin of Species* appeared in November 1859, a reader looking for humans found little more than one sentence near the end, promising that light would be thrown on their origin and history. Everyone understood it anyway. The public argument that followed is often remembered as a fight between science and the Church. Much of it was conducted among naturalists, and it took the form of a search for a boundary: some organ or ability that people had and no animal had, which would show that ordinary descent could not have produced us.
 
-This was philosophically unsettling because complexity had often been interpreted as evidence of design. Darwin showed that order can emerge from cumulative filtering. The human eye, the bird wing, and the orchid can all be explained through natural processes operating over immense time.
+The most confident proposal came from Richard Owen, the leading anatomist in Britain. In 1857 he had told the Linnean Society that human beings deserved a subclass of mammals to themselves, because of three features of the brain. One was a small ridge in the wall of an inner cavity, known as the hippocampus minor, which he said no ape possessed. Darwin admired the paper but could not swallow the idea that a man was as far from a chimpanzee as that. At the British Association meeting in Oxford in June 1860 Owen repeated his claim, and Thomas Henry Huxley stood up and flatly contradicted him.
 
-The theory also destroys biological hierarchy in a deeper sense. Humans did not descend from modern apes; humans and other apes share ancestors. The evolutionary tree has branches, not a ladder with humanity at the top.
+This was a dispute that could be settled with a knife. Huxley dissected monkeys and collected older descriptions of ape brains, and in January 1861 he published the result: the ridge was there. William Henry Flower examined further species in 1862, and Dutch anatomists found all three of Owen's features in the brain of an orangutan. The quarrel ran for so long in the weekly papers that Charles Kingsley put it into his children's story *The Water-Babies*, where the great question is whether apes have a hippopotamus major in their brains. Huxley set out the serious version in *Evidence as to Man's Place in Nature* in 1863, arguing that in structure we differ less from the gorilla than the gorilla does from the lower monkeys.
 
-This matters because people repeatedly misuse evolution as a theory of progress. Evolution does not aim toward intelligence. It favors traits that work in particular environments. A bacterium is not an unfinished human; it is successful on its own terms.
+Bodies, then, had been given up. Minds were another matter, and here Darwin met resistance from his own friends. The geologist Charles Lyell, who had encouraged him for decades, published a long book on the antiquity of man in the same year and could not bring himself to say plainly that humans had descended from other animals. Darwin was bitterly disappointed. Worse followed in 1869, when he heard that Alfred Russel Wallace, who had arrived at natural selection independently, was about to publish his own doubts. "I hope you have not murdered too completely your own & my child," Darwin wrote to him.
 
-Human intelligence is one strategy among many.
+Wallace's argument deserves a fair hearing, because it was not a retreat into scripture. He had spent years living among the peoples of the Amazon and the Malay Archipelago, and he knew that their brains were almost as large as those of European philosophers. Natural selection, he reasoned, supplies what is useful at the time and nothing extra. Yet these people, whose life he imagined to be simple, had the capacity for mathematics and music. A brain only a little better than an ape's would have been enough for them, so some higher intelligence must have guided human development. Darwin replied that he differed grievously, and was very sorry for it.
 
-Darwin also forces us to rethink human traits. Emotion, morality, social behavior, sexual competition, and parental care can all have evolutionary histories. This does not reduce love to chemistry or ethics to survival strategy.
+His full answer was *The Descent of Man*, published in 1871. Wallace had underrated what hunting, toolmaking, language and life in a group demand of a brain. I think Darwin had the better of this exchange, and later studies of foraging peoples have strengthened his side. The book also collects small observations of the kind he had made at the zoo. Animals are shown being jealous, curious, bored and loyal. Near the end he says that he would as soon be descended from a little monkey that attacked a fierce baboon to save its keeper as from a human being who enjoyed torturing his enemies.
 
-Explaining origins is not the same as explaining meaning.
+That comparison has another side. Darwin hated slavery, and he insisted that all living people belonged to one species. He remembered three Fuegians aboard the *Beagle*, and how closely their minds resembled those of the Englishmen around them. The historians Adrian Desmond and James Moore argued in 2009 that hatred of slavery was what first drew him to the idea of common ancestry. The evidence that it came first is thinner than they suggest, though the feeling was real. But he also ranked peoples from savage to civilised, and in the same book he predicted that the civilised races would almost certainly exterminate and replace the others within a few centuries. He wrote this without any sign of protest.
 
-A symphony can be understood physically as vibration without being exhausted by acoustics. Likewise, human values can have biological roots while still existing at psychological and cultural levels.
-
-Evolution also creates uncomfortable continuity. Aggression and cooperation are not uniquely human. Neither are deception, attachment, play, grief-like behavior, or status competition; many human tendencies have relatives elsewhere in the animal world. This weakens fantasies of absolute difference.
-
-But Darwin's ideas were also distorted. Social Darwinism tried to turn natural selection into moral justification. Competition was treated as good because it occurs in nature, hierarchy was treated as inevitable, and racial inequality was falsely naturalized.
-
-This is the naturalistic fallacy. What exists in nature does not tell us what ought to exist in society. Disease is natural. So is violence. Medicine and law exist partly to resist natural outcomes.
-
-Evolution describes. Ethics evaluates.
-
-Darwinian thought also complicates free will and responsibility. If behavior emerges from biology and environment, how much credit or blame does the individual deserve? The question remains unresolved.
-
-But evolutionary explanation encourages humility. We are influenced by forces older than conscious intention: desire, fear, tribalism, status, and parental attachment. These tendencies do not disappear because civilization becomes sophisticated.
-
-Modern institutions operate through ancient nervous systems.
-
-This may be one reason political movements still mobilize identity so effectively. Technology changes quickly. Human psychology changes slowly.
-
-Darwin's deepest blow to exceptionalism is therefore not that humans are unimportant. It is that our importance cannot depend on being biologically separate from nature.
-
-We are animals capable of understanding evolution. That is unusual enough.
-
-The question is what follows morally. If humans are part of nature, perhaps domination is the wrong relationship to the rest of life. If other species share evolutionary continuity with us, their suffering becomes harder to dismiss. If our own instincts were shaped by survival rather than wisdom, we should not treat every impulse as a guide.
-
-Evolution gave us capacities. It did not give us a moral destination.
-
-Darwin removed humanity from a privileged biological pedestal. He did not make humanity meaningless. He made responsibility more demanding.
-
-We are not outside nature. We are nature becoming able to reflect on what it does.
+Jenny did not live to be part of any of this, since she died in 1839. The zoo bought another orangutan, who was given the same name, and in May 1842 Queen Victoria came to see her and found her "painfully and disagreeably human". As for Owen, he conceded in 1866 that apes did have the structures in question, though only, he maintained, in a low and undeveloped form. Anatomists no longer use the name hippocampus minor. They call the ridge the calcar avis, the bird's spur, from its shape.

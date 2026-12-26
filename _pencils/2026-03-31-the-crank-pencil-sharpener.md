@@ -23,7 +23,7 @@ One important step was the spiral cutter. A 1906 U.S. patent described a cylindr
 
 A handheld blade makes the user control the angle by rotating the pencil. In a crank sharpener, gears and cutter geometry control much of that motion automatically. The user supplies rotation through the handle, while the mechanism determines how the cutting edges sweep around the barrel. A repeatable cone becomes a property of the machine rather than the user's sharpening skill.
 
-The Automatic Pencil Sharpener Company, better known as APSCO, became one of the important names in this transition. The Smithsonian preserves an APSCO sharpener made in Chicago and dated to roughly 1908–1920, with patent dates from 1906 and 1908. Its cast-metal construction belongs to the era when a sharpener was treated as durable desk equipment rather than a disposable accessory.
+The Automatic Pencil Sharpener Company, better known as APSCO, became one of the important names in this transition. The Smithsonian preserves an APSCO sharpener made in Chicago and dated to roughly 1908–1920, with patent dates from 1906 and 1908. Its iron construction belongs to the era when a sharpener was treated as durable desk equipment rather than a disposable accessory.
 
 Manufacturers also cared about the difference between grinding and cutting. Abrasive systems could create dust and waste, while a properly arranged cutter removed controlled shavings and produced a cleaner point.
 

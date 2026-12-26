@@ -15,7 +15,7 @@ A wooden pencil is usually judged by its graphite, but the wood around the core 
 
 ## Why Incense Cedar
 
-For most of the nineteenth century, American pencil makers used Eastern red cedar. As good stocks ran low, the industry looked west. By 1910 Eagle Pencil Company's subsidiary, Hudson Lumber Company, had set up what California Cedar Products describes as the industry's first sawmill and slat factory in San Leandro, California, to cut slats from incense cedar. The species turned out to suit pencil production unusually well.
+From the mid-1800s into the early twentieth century, American pencil makers relied on Eastern red cedar. As good stocks ran low, the industry looked west. By 1910 Eagle Pencil Company's subsidiary, Hudson Lumber Company, had set up what California Cedar Products describes as the industry's first sawmill and slat factory in San Leandro, California, to cut slats from incense cedar. The species turned out to suit pencil production unusually well.
 
 Its main advantage is not the pleasant smell when sharpened. It is that incense cedar machines cleanly. A pencil slat has to take narrow, precise grooves for the core. After two slats are glued together, the sandwich is shaped into round or hexagonal barrels without tearing the grain, and the finished wood must then sand smoothly, accept lacquer and printing, and sharpen predictably. California Cedar Products, a major supplier of pencil slats, describes the wood as well suited to close-tolerance machining, smooth surfaces, lacquering and dimensional stability. Those properties, rather than tradition, explain why it became the wood of premium writing and artist pencils.
 

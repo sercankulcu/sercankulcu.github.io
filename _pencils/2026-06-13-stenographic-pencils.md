@@ -15,7 +15,7 @@ A stenographic pencil can look almost disappointingly normal. It is usually roun
 
 ## Writing Under Time Pressure
 
-Shorthand is writing against the clock. A stenographer taking dictation cannot stop every few sentences to deal with a broken point, look for a sharpener or fight a scratchy core. The pencil has to move quickly, give a predictable line and last long enough for the writer to think about language rather than stationery. Old shorthand manuals are revealing here because they treat the pencil as working equipment, not as a purchase. One early text recommends a good-quality pencil with a medium-soft, smooth and tough lead; another tells students to have several pencils sharpened and ready before they begin.
+Shorthand is writing against the clock. A stenographer taking dictation cannot stop every few sentences to deal with a broken point, look for a sharpener or fight a scratchy core. The pencil has to move quickly, give a predictable line and last long enough for the writer to think about language rather than stationery. Old shorthand manuals are revealing here because they treat the pencil as working equipment, not as a purchase. The Reporter's Companion, an old phonography manual, recommends a pencil of medium hardness and blackness, and says that three or four should be sharpened before reporting a sermon.
 
 That advice sounds fussy until you picture the work. If a point breaks during ordinary note-taking, the writer loses a few seconds. If it breaks while a judge, a manager or a member of parliament keeps talking, those seconds become missing words in the record. For a stenographer, the reliability of the pencil was part of the accuracy of the transcript.
 
@@ -49,4 +49,4 @@ That is also why the category declined. Dictation machines, tape recorders, digi
 
 A carpenter pencil announces its purpose with its flat body, and a grease pencil with its paper wrapping. A steno pencil reveals almost nothing at first glance. Its specialization sits in the feel of the core, the shape of the barrel and the habits of the people who used it. A good one was meant to disappear in the hand while the words went down on paper, and it is only now, with the profession largely gone, that it is worth looking at closely.
 
-**Sources:** Faber-Castell product information for the Castell 9008; Pencil Talk on stenographic pencils.
+**Sources:** Faber-Castell product information for the Castell 9008; Pencil Talk on stenographic pencils; *The Reporter's Companion*.

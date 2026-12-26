@@ -1,7 +1,7 @@
 ---
 title: 'The Last Human: What Will Remain of Us?'
 date: 2026-06-15
-description: "Cities and archives will decay and culture needs minds to read it, so the last human's legacy is less about being remembered than what lives made possible."
+description: "A satellite plaque, chicken bones and the last speaker of Eyak show that the traces of humanity most likely to last are not the ones we would have chosen."
 permalink: /humanity/2026/06/the-last-human-what-will-remain-of-us/
 chapter: 15
 chapter_title: 'Where Are We Going?'
@@ -10,104 +10,20 @@ tags:
    - future
 ---
 
-Imagine the last human.
+About 5,900 kilometres above our heads, a metal ball sixty centimetres across is going round the Earth. It weighs roughly 400 kilograms, has no engine and no electronics, and is covered with 426 small reflectors, so that scientists can bounce laser beams off it and measure the movement of the continents. NASA launched it on 4 May 1976 and called it LAGEOS. Its orbit is so high and so stable that it was expected to stay up for about 8.4 million years. Since it would probably outlive everyone who might remember what it was for, Carl Sagan was asked to design a message to go inside.
 
-Not necessarily during catastrophe. Perhaps humanity has slowly transformed into something else. Perhaps descendants no longer call themselves human. Perhaps civilization moved beyond Earth. Perhaps biology merged with technology. Perhaps the species simply declined.
+The message is a steel plate not much bigger than a postcard, and there are two copies. It shows the numbers from one to ten in binary, the Earth going round the Sun, and three maps: the continents joined together in the distant past, the continents as they were in 1976, and the continents as they may look when the satellite comes down, with a piece of California drifting off into the Pacific. Whoever finds it can compare the maps with the coastline outside and work out roughly how long ago we lived. About what sort of creatures we were, the plate is silent.
 
-The last human looks at a world carrying traces of everyone who came before.
+Most of what will last says even less. In 2018 a group led by Carys Bennett, with the geologist Jan Zalasiewicz among its members, asked which bones might mark our time in the rocks, and their answer was the supermarket chicken. About 23 billion are alive at any moment, more than any other bird. The modern meat chicken grows five times faster than those of the 1950s and is ready for slaughter at five or six weeks. If it is spared, it often dies soon afterwards, because its heart and lungs cannot support its body. Its skeleton is unlike that of its wild ancestor, and its bones lie in landfill sites all over the world, where many will probably be preserved. A geologist in the far future could learn from them that something on this planet once redesigned a bird for eating, and did it very fast.
 
-What remains?
+Compare that with something we would rather be known by. The prints that Neil Armstrong and Buzz Aldrin left on the Moon in 1969 are often said to be good for millions of years. In 2016 a study of new craters photographed by an American orbiter showed that small impacts stir the lunar dust far more quickly than had been thought, and one of its authors, Mark Robinson, said that the astronauts' tracks would be gone in tens of thousands of years. The chicken bones have the better chance.
 
-Buildings will not last forever. Cities crack. Metal corrodes. Concrete breaks. Coastlines move. Forests reclaim roads. Satellites fall or drift. Digital archives disappear when power stops. Hard drives fail. Servers decay.
+Even when we try hard to speak to the future, the difficulty is less in the material than in the reader. Since 1999 the United States has been burying waste contaminated with plutonium in a salt bed 655 metres under the desert of New Mexico. The plans approved in the 1990s for closing the site look 10,000 years ahead. They include an earth wall ten metres high, buried magnets, and granite monuments with warnings in seven languages: the six official languages of the United Nations and Navajo. The Environmental Protection Agency, which approved them, admitted that nobody can predict what will happen to languages over thousands of years. Granite can probably survive that long. No writing we know of is much more than 5,000 years old, and some of the early scripts can no longer be read by anyone.
 
-Our civilization feels permanent because we live inside it. Geological time disagrees.
+What it means to lose the readers can be seen on a small scale. Marie Smith Jones was born in 1918 in Cordova, on the south coast of Alaska, and grew up speaking Eyak. She married a fisherman and had nine children, and she did not pass the language on to them, since speaking it had become something to be ashamed of. When her sister died in the early 1990s, she was left as the only native speaker in the world. From 1962 she had worked with a linguist, Michael Krauss, who recorded stories, wrote down the grammar and filled a dictionary with what she and a few other elders could tell him. She died in Anchorage on 21 January 2008, aged eighty-nine. Krauss could still speak Eyak, but there was nobody left for him to speak it with.
 
-Some traces would last longer: plastic residues, altered sediments, radioactive isotopes, extinction patterns, carbon signatures, objects on the Moon.
+When people picture the last human, they usually imagine a lone figure among ruins. I suspect it would be more like those sixteen years of Mrs Jones's life, with everything still in one person's head, the jokes and the prayers and the names of places, and no one to answer. This series began with the question of why there is something rather than nothing. Whatever there is will go on without us, but it takes somebody to ask, and a poem needs somebody too. Without a speaker, Krauss's dictionary was closer to the steel plate in the satellite than to a language.
 
-A future geologist, if one existed, might detect that something unusual happened during our brief period. A species changed the planet quickly.
+Eyak has a small sequel, however. In Le Havre, on the coast of northern France, a teenager named Guillaume Leduey became curious about the languages of Alaska and came across this one. He wrote to a film-maker who had made a documentary about Mrs Jones, asked for her teaching discs, and taught himself from those and from the printed material, far from anyone who could correct him. In June 2010, at twenty-one, he flew to Alaska to study with Krauss, who at last had somebody to talk to. The next summer he was back, leading workshops in Anchorage and in Cordova. By the strict definition Eyak is still a language without native speakers, and very few people can hold a conversation in it.
 
-But evidence is not memory. A layer of unusual chemistry does not know our names.
-
-What about culture?
-
-Shakespeare. Rumi. Confucius. Mozart. Mathematics. Religious texts. Scientific theories.
-
-A poem survives only if someone can read it. Music survives only if someone can reconstruct it.
-
-Meaning requires interpreters.
-
-Without minds, culture becomes pattern without experience.
-
-This returns us to consciousness.
-
-At the beginning of our story, the universe contained matter without human meaning. Stars formed, exploded, and planets assembled. Life appeared. Eventually, organisms became capable of remembering, imagining, mourning, and asking questions.
-
-Humanity became one temporary way the universe could be experienced from inside.
-
-Is that our purpose?
-
-Perhaps. Or perhaps purpose is the wrong word.
-
-We happened. Then we cared.
-
-The difference is enough.
-
-What remains through descendants?
-
-Genes, but genes mix. No individual genetic line remains pure. Culture, but culture changes. Languages evolve. Beliefs are reinterpreted. Traditions survive by becoming different.
-
-Legacy is transformation.
-
-This may be difficult because humans want preservation. We want our name unchanged, our work understood correctly, our values continued.
-
-Future generations owe us none of this.
-
-They will inherit consequences more than intentions: a road, a law, a climate, a debt, a technology, an ecosystem, a story.
-
-We shape conditions for people whose lives we cannot imagine.
-
-This is what legacy really means. Not being remembered. Affecting what becomes possible.
-
-A forgotten engineer may influence millions through a standard. An unknown farmer through a crop. An anonymous caregiver through a child.
-
-Most human influence has no name attached.
-
-This should comfort us. Fame is not the only way to remain.
-
-Perhaps the last human would also reveal something about all earlier humans.
-
-No one was permanent. Every empire believed itself central. Every generation experienced its present as reality's main stage. Then another generation came.
-
-Humanity itself may be no different.
-
-We are not guaranteed a final chapter.
-
-This series began with a question: why is there something rather than nothing?
-
-We still do not know.
-
-Then came stars, elements, Earth, life, evolution, humanity, language, gods, cities, states, philosophy, science, war, rights, machines, artificial intelligence.
-
-Each stage created new answers and new questions.
-
-The pattern suggests that the future will not resolve everything. It will produce questions we cannot yet formulate.
-
-What will remain of us?
-
-Perhaps ruins. Perhaps descendants. Perhaps data. Perhaps altered planets. Perhaps nothing recognizable.
-
-But there is another answer.
-
-While humanity exists, what remains is not yet decided.
-
-Legacy is future tense.
-
-We are writing it now—not only through monuments, but through what we protect, what we destroy, what we teach, what we normalize, what we refuse, and what we leave unfinished.
-
-The last human, if there is one, will inherit all of it.
-
-And then the question that followed us from the beginning will remain without us.
-
-There will still be something.
-
-Whether anyone will be there to ask why, we do not know.
+On that first visit Leduey met Mona Curry, one of the daughters who had never been taught Eyak. He spoke a word of it to her, and she was moved to hear it. The word was *awa'ahdah*, which means "thank you".

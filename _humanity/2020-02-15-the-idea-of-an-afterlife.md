@@ -1,7 +1,7 @@
 ---
 title: 'The Idea of an Afterlife'
 date: 2020-02-15
-description: "Early afterlives were grim, as in Gilgamesh and Homer; Egyptian heart-weighing added judgment, while Marx and Locke raise questions of use and identity."
+description: "Some early afterlives were grim, as in Gilgamesh and Homer; Egyptian heart-weighing added judgment, while Marx and Locke raise questions of use and identity."
 permalink: /humanity/2020/02/the-idea-of-an-afterlife/
 chapter: 8
 chapter_title: 'Gods, Religion and Morality'
@@ -13,9 +13,9 @@ tags:
 
 Death creates a problem the imagination cannot leave alone. A person was here, and then they are not. For a while the body remains, and for much longer the relationship remains in memory. The mind keeps asking where they went. Across human cultures the answers have taken many forms: a shadowy underworld, a realm of ancestors, heaven and hell, rebirth in another body, resurrection, or union with the divine. The details differ, but the question is the same everywhere.
 
-The earliest written answers were not comforting. In the Epic of Gilgamesh, Enkidu dreams of the underworld as a house of darkness where the dead eat dust and clay and are dressed like birds in feathers. In Homer's Odyssey, when Odysseus meets the ghost of Achilles, the greatest of the Greek heroes says he would rather be a poor man's hired labourer on earth than king over all the dead. For these cultures the dead survived, but only as weak shadows. Survival was not yet a reward.
+Some of the earliest written answers were not comforting. In the Epic of Gilgamesh, Enkidu dreams of the underworld as a house of darkness where the dead eat dust and clay and are dressed like birds in feathers. In Homer's Odyssey, when Odysseus meets the ghost of Achilles, the greatest of the Greek heroes says he would rather be a poor man's hired labourer on earth than king over all the dead. For these cultures the dead survived, but only as weak shadows. Survival was not a reward.
 
-The idea changed when the afterlife became a place of judgment. In the Egyptian Book of the Dead, the heart of the deceased is weighed against the feather of maat, the principle of truth and order, and a heart heavy with wrongdoing is eaten by a monster. In the Hebrew Bible, a clear statement about the dead rising to "everlasting life" or "everlasting contempt" appears only late, in the Book of Daniel, written in the second century BCE during a time of persecution. That timing is telling. When the righteous were dying for their faith and their persecutors prospered, the belief that justice continues after death answered a painful moral question.
+The idea was different where the afterlife became a place of judgment. In the Egyptian Book of the Dead, the heart of the deceased is weighed against the feather of maat, the principle of truth and order, and a heart heavy with wrongdoing is eaten by a monster. In the Hebrew Bible, a clear statement about the dead rising to "everlasting life" or "everlasting contempt" appears only late, in the Book of Daniel, written in the second century BCE during a time of persecution. That timing is telling. When the righteous were dying for their faith and their persecutors prospered, the belief that justice continues after death answered a painful moral question.
 
 That is the moral power of the idea. If the cruel can escape punishment in life and the good can suffer for nothing, an afterlife promises that the account will be settled later. It keeps present injustice from having the last word. But it can also be used to tell people to accept injustice now. Karl Marx's famous description of religion as "the opium of the people" was aimed partly at this use: a promise of heaven that makes suffering on earth easier to bear and less likely to be resisted. Yet the same belief has also inspired people to resist, from martyrs who refused to worship the emperor to enslaved Americans who sang about crossing the Jordan and also planned their escapes. One idea served both purposes.
 

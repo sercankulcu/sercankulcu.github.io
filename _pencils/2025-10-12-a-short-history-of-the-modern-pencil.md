@@ -13,7 +13,7 @@ The modern pencil looks so simple that it seems it must always have existed. In 
 
 ## Borrowdale and the Wooden Casing
 
-Before graphite, people wrote and drew with metalpoint, chalk and charcoal. The change came in the mid-sixteenth century, when an unusually pure deposit of graphite was found at Borrowdale in Cumberland, in the north of England. It was solid enough to be sawn into sticks and used directly, and it left a dark, smooth mark that could be rubbed out. It was so valuable that the mine was later guarded and worked only for short periods to protect the supply.
+Before graphite, people wrote and drew with metalpoint, chalk and charcoal. The change came in the sixteenth century, when an unusually pure deposit of graphite came into use at Borrowdale in Cumberland, in the north of England. It was solid enough to be sawn into sticks and used directly, and it left a dark, smooth mark that could be rubbed out. It was so valuable that the mine was later guarded and worked only for short periods to protect the supply.
 
 Early users wrapped the sticks in string or paper, or held them in metal holders, to keep their fingers clean and stop the brittle material from breaking. Everything depended on nature: if the graphite was good, the writing tool was good. That created a supply problem, because high-quality Borrowdale graphite was limited and other deposits were less pure.
 
@@ -21,7 +21,7 @@ The wooden casing solved part of it. By the seventeenth century, wood-cased penc
 
 ## Conté and the Manufactured Core
 
-The decisive change was learning to manufacture the core instead of mining it. In the 1790s, with France at war and cut off from English graphite, Nicolas-Jacques Conté developed a method of mixing powdered graphite with clay, forming it into rods and firing them in a kiln. He received a French patent in 1795. In Vienna, Joseph Hardtmuth had been working on a similar graphite-clay process a few years earlier; his company later became Koh-i-Noor.
+The decisive change was learning to manufacture the core instead of mining it. In the 1790s, with France at war and cut off from English graphite, Nicolas-Jacques Conté developed a method of mixing powdered graphite with clay, forming it into rods and firing them in a kiln. He received a French patent in 1795. In Vienna, Joseph Hardtmuth developed a similar graphite-clay process at around the same time, though sources disagree on the exact date; his company later became Koh-i-Noor.
 
 This was the moment the modern pencil really began. Makers no longer had to carve whatever the mine provided. Lower-grade graphite could be ground, purified and turned into a repeatable composite, and the ratio could be adjusted: more clay gave a harder, lighter line, more graphite a softer, darker one. The hardness scale now had a material basis. A manufactured core could be produced in a standard diameter, fitted into standard grooves and graded.
 
@@ -35,7 +35,7 @@ Branding changed how people bought pencils. Earlier pencils had been fairly anon
 
 ## The American Pencil
 
-The United States developed its own tradition. American makers numbered their grades, so a No. 2 is roughly an HB, and that middle grade became the standard for school and office writing. The attached eraser was another American habit. Hymen Lipman of Philadelphia patented a pencil with an eraser fixed to one end in 1858, and the metal ferrule holding a rubber tip became a typical American feature, while European drawing pencils often stayed untipped. Yellow lacquer completed the picture. Koh-i-Noor's yellow pencils, launched in 1889, helped make the colour a sign of quality, and American makers adopted it so widely that a yellow No. 2 with a pink eraser came to stand for school itself. Dixon's Ticonderoga, first sold in 1913, is the best-known example.
+The United States developed its own tradition. American makers numbered their grades, so a No. 2 is roughly an HB, and that middle grade became the standard for school and office writing. The attached eraser was another American habit. Hymen Lipman of Philadelphia patented a pencil with an eraser fixed to one end in 1858, and the metal ferrule holding a rubber tip became a typical American feature, while European drawing pencils often stayed untipped. Yellow lacquer completed the picture. Koh-i-Noor's yellow pencils, shown in Paris in 1889, helped make the colour a sign of quality, and American makers adopted it so widely that a yellow No. 2 with a pink eraser came to stand for school itself. Dixon's Ticonderoga, first sold in 1913, is the best-known example.
 
 Each of these features brought another industry into the pencil. The ferrule needed metal forming, the eraser rubber chemistry, the paint coating systems and the imprint printing or foil stamping. All of them had to work together cheaply, at high speed, with tight tolerances.
 
@@ -47,7 +47,7 @@ Pencil making also spread far beyond Germany, France, Britain and the United Sta
 
 ## Mechanical Pencils, Pens and Screens
 
-The pencil has survived several challengers. Mechanical pencils separated the reusable holder from the consumable lead; Sampson Mordan and Gabriel Riddle patented an early propelling pencil in London in 1822. They made thin, precise lines convenient but never replaced wooden pencils, which offer thicker cores, side shading and a much wider range of grades. Ballpoint pens, made practical by László Bíró's patents from 1938, took over most permanent everyday writing. Computers then replaced much handwriting, and CAD replaced most manual drafting.
+The pencil has survived several challengers. Mechanical pencils separated the reusable holder from the consumable lead; Sampson Mordan and John Isaac Hawkins patented an early propelling pencil in London in 1822. They made thin, precise lines convenient but never replaced wooden pencils, which offer thicker cores, side shading and a much wider range of grades. Ballpoint pens, made practical by László Bíró's patents from 1938, took over most permanent everyday writing. Computers then replaced much handwriting, and CAD replaced most manual drafting.
 
 The wooden pencil kept its place because its strengths are physical. It needs no power, can be erased, responds to every change in pressure, works on almost any paper, costs very little and can be sharpened into different shapes. No software update improves those properties. In recent decades the pencil has even become more visible: premium models, artist ranges, limited editions and collectors comparing discontinued pencils have made people notice details such as wood species, core centring and lacquer that were always there.
 

@@ -1,7 +1,7 @@
 ---
 title: 'When Time Became Money'
 date: 2023-11-15
-description: "Industrial work turned time into priced labour run by schedules rather than tasks, so that a minute could be wasted and any delay became a cost."
+description: "From Ambrose Crowley's locked watch to the cheating clocks of Dundee, the pricing of hours began a long quarrel over who was allowed to measure them."
 permalink: /humanity/2023/11/when-time-became-money/
 chapter: 12
 chapter_title: 'Reason, Science and Revolution'
@@ -11,74 +11,20 @@ tags:
    - capitalism
 ---
 
-Humans always understood time through day and night, season and age, birth and death. But industrial society changed what time meant economically.
+Around 1700 Sir Ambrose Crowley, who owned large ironworks in County Durham, wrote a book of rules for his workers that ran to more than 100,000 words. An official called the Monitor was to keep a sheet for each man employed by the day, noting to the minute when he came and when he left. The day was reckoned at fifteen hours. An hour and a half was allowed for meals, which left "thirteen hours and a half neat service". From this the Monitor was to subtract any time spent in taverns and coffee houses, or on smoking, singing, sleeping and arguing. Crowley had noticed one more danger. Some of his clerks, he complained, went by the fastest clock when it was time to stop work. In future nobody was to go by any clock but the Monitor's, and the Warden's watch was to be locked up so that no person could alter it.
 
-Time became measurable labor. An hour could be priced, a minute could be wasted, and a delay could become cost.
+Those locked cases interest me more than the thirteen and a half hours. Long days were nothing new. But a man who is paid for a finished nail need not care what the clock says, and neither need his master. When he is paid for the hour, the clock decides how much he is owed. It becomes a kind of scale, like the one on a merchant's counter, and people begin to ask whose thumb is on it.
 
-This seems normal now. It was historically transformative.
+The idea that an hour has a price soon had its slogan. In 1748 Benjamin Franklin published his "Advice to a Young Tradesman", whose first counsel is "Remember that Time is Money". His explanation was arithmetical. A man who can earn ten shillings a day and sits idle for half of it has not spent only the sixpence his amusement cost him; he has thrown away five shillings as well. Franklin was writing for people who worked for themselves. Any gain from an extra hour would be theirs. In a mill the hours had been sold in advance, and the same sum looked different depending on which side of the bargain a person stood.
 
-Agricultural work is partly task-oriented: harvest when ready, milk the animals, repair the fence. Industrial work is schedule-oriented. A shift begins at a fixed hour because the factory machine requires coordination.
+The historian who made this change famous was E. P. Thompson. In an essay of 1967 he described how English workers had once followed the task and the season. Many trades kept "Saint Monday", an unofficial holiday that prolonged Sunday's drinking. The potters of Staffordshire were still devoted to it in the 1830s and 1840s. They took Monday and Tuesday gently, then worked fourteen or even sixteen hours a day until Saturday. Factories, Thompson argued, needed everyone at the machine together, and they broke this rhythm with bells, fines, schooling and sermons until clock time had moved inside people's heads.
 
-Workers must arrive together, and production depends on synchronized time.
+Parts of this picture have been redrawn. The geographers Paul Glennie and Nigel Thrift showed in 2009 that people in English towns had been using public clocks and precise hours for centuries before there were factories, and that watches were spreading widely from the late seventeenth century. The economic historian Hans-Joachim Voth looked for evidence in the Old Bailey, where witnesses often mentioned what they had been doing when they saw a crime. He concluded that annual working hours in London and the north rose by about a fifth between 1750 and 1830, mostly because Saint Monday and the old holidays disappeared. His figures are still disputed, but together these studies leave Thompson's main point standing in a sharper form. English workers already understood the clock. What they lost was control over it.
 
-Clock discipline becomes social discipline.
+The best witnesses to that loss are the workers themselves. In 1850 James Myles, a bookseller and former mason in Dundee, published the story of a boy sent to work in the local spinning mills. The factory clocks, it says, were often put forward in the morning and back at night, and were used "as cloaks for cheatery and oppression". The workers knew, but were afraid to say so, and a man who seemed to know too much about the time was likely to be dismissed. Testimony from another mill, belonging to a Mr Braid, tells of the one worker there who owned a watch. It was taken from him and put in the master's keeping because he had told the other men the time.
 
-The mechanical clock therefore becomes more than a device. It becomes an institution. Schools use bells, factories use whistles, trains require timetables, offices require schedules, and cities synchronize.
+Punctuality was the very thing that the schools and the sermons were trying to teach, and here was a man punished for knowing the time. A watch in a worker's pocket was a second opinion.
 
-Civilization begins moving to shared minutes.
+Once workers had their own means of checking, they turned the masters' arithmetic round. Thompson sketched the change across three generations. The first was taught by its employers that time was valuable. The second formed committees to demand a shorter day, and in 1847 Parliament passed the Ten Hours Act for women and young people in textile mills. The third went on strike for overtime at time and a half. An employer who insisted that every minute had its price could hardly explain why the minutes after the bell should be free.
 
-This improves coordination enormously. A railway network cannot function if every town uses an unrelated local time. Standard time emerges partly from transportation and communication needs.
-
-The world becomes temporally standardized.
-
-This is a hidden form of globalization. Time itself becomes infrastructure.
-
-But measurement changes psychology. What is measured becomes visible, and visibility invites optimization.
-
-How many units per hour? How long did the task take? How much idle time?
-
-Productivity becomes numerical. The worker is evaluated through output per unit time.
-
-This can increase efficiency, but it can also reduce human experience to metrics.
-
-Modern digital work extends this through response times, activity tracking, billable hours, delivery windows, and performance dashboards. The clock becomes software, while the underlying logic remains industrial.
-
-Time also becomes morally charged: productive or unproductive, busy or lazy, efficient or wasteful.
-
-A person resting may feel guilty because time is imagined as an economic asset.
-
-This is psychologically remarkable. An abstract measurement system enters self-worth.
-
-"I wasted the day."
-
-The day existed. What was wasted was an expectation.
-
-Capitalism intensifies this because time can be exchanged for money. Wage labor makes the relationship explicit: one hour equals a price.
-
-But the equation is never complete. An hour of childhood, an hour with a dying parent, an hour waiting in pain, and an hour doing meaningful work are not equivalent experientially.
-
-Clock time is uniform. Human time is not.
-
-This creates tension. Economies require standardized units, while lives are qualitative. The same sixty minutes can feel empty or unforgettable.
-
-Modernity often privileges measurable time over lived time. This can make people efficient without making them satisfied.
-
-The phrase "time is money" therefore contains a category mistake when taken literally. Time can produce money. Money cannot produce more past.
-
-A lost hour is not recoverable through wealth.
-
-This becomes more obvious with age. Young people often treat time as abundant, while older people increasingly recognize scarcity.
-
-Economic value and existential value diverge.
-
-The industrial clock helped create modern prosperity. It also colonized consciousness.
-
-We began scheduling not only work, but also exercise, social life, rest, children, meditation, and leisure. Even spontaneity receives calendar space.
-
-This is not necessarily bad. Coordination requires planning. But it reveals how deeply temporal discipline has entered identity.
-
-The challenge is remembering that time is more than a resource. It is the substance of lived experience.
-
-When we sell time, schedule time, optimize time, and save time, we should still ask:
-
-What is the time for?
+In Pawtucket, Rhode Island, the quarrel left its mark on the church. Samuel Slater and his partners had brought English spinning methods there in the 1790s, and by the 1820s the village rose and went to bed by the mill bells. In May 1824 the owners announced that the working day would be an hour longer and that piece rates would be cut by a quarter. About a hundred women walked out, others followed, and the mills were stopped for about a week, in what is usually called the first factory strike in the United States. The terms on which they went back have not survived. People in the village also suspected that the bells were rung dishonestly, to add a few unpaid minutes to each day, and hardly anyone had a watch with which to prove it. So they collected money and had a clock put up in the steeple of the new church, high enough for everyone to read.

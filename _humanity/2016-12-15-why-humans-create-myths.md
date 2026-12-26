@@ -24,7 +24,7 @@ We like to think modern people have left myth behind, but we still live by simpl
 
 Some shared stories are probably necessary. No society could function if every citizen re-examined every basic assumption every day. The danger comes when a story is sealed off from evidence. A myth that cannot be questioned turns into ideology, and then inconvenient facts are treated as attacks rather than information.
 
-The same mechanism has been used for terrible ends. For centuries, some Christian and Muslim writers read the biblical "curse of Ham", in which Noah curses the descendants of his grandson Canaan, as divine approval for enslaving Africans. In the American South before the Civil War, the story was preached from pulpits as a defense of slavery. A few verses of an ancient text became a charter for a whole economic system.
+The same mechanism has been used for terrible ends. For centuries, some Christian and Muslim writers read the biblical "curse of Ham", in which Noah condemns his grandson Canaan to servitude, as divine approval for enslaving Africans. In the American South before the Civil War, the story was preached from pulpits as a defense of slavery. A few verses of an ancient text became a charter for a whole economic system.
 
 But myths are not only conservative. Abolitionists answered with stories of their own, above all the Exodus, in which God frees an enslaved people from Egypt. Enslaved Americans sang about Moses and the promised land, and Frederick Douglass and later Martin Luther King Jr. drew on the same narrative. A story about universal human dignity can weaken older stories about inherited superiority. New myths can reorganize institutions just as old ones can protect them.
 

@@ -25,13 +25,13 @@ The pencil was not a graphite pencil adapted to stone. It was itself made of sto
 
 Because the material varied, so did the pencils. Hardness and composition depended on where the stone came from and how it was cut, and two sticks that look identical can write very differently: one scratchy and faint, another smooth and bright. Construction varied as well. Bare sticks were the cheapest. Paper wrapping kept mineral dust off the fingers and gave the maker somewhere to print a name or a pattern. Wood-cased slate pencils borrowed the form of the ordinary lead pencil while replacing the core, which means a collector who looks only at the barrel can miss what the pencil was meant to write on. Some nineteenth-century sharpeners were sold for both slate and lead pencils, and others only for slate — a sign of how large the market was.
 
-The system had one well-known drawback: noise. Stone dragged across stone can squeak, and museum descriptions mention classrooms full of the screech of slate pencils. Makers sold "noiseless" slates with cloth or yarn bound around the frame, but that only softened the clatter of the board being put down on the desk. The squeak of the writing itself remained.
+The system had one well-known drawback: noise. Stone dragged across stone can squeak, and a room full of slate pencils was not a quiet place. Makers sold "noiseless" slates with cloth or yarn bound around the frame, but that only softened the clatter of the board being put down on the desk. Some slate pencils were sold as "noiseless" too.
 
 ## A Mature Technology
 
 The Smithsonian holds a box of five slate pencils, dated to around 1900, wrapped in paper printed with American flags. The museum notes that slate pencils were made in the United States from at least 1844 until at least the 1910s. In Europe the trade was older still; the Thuringian town of Steinach in Germany, for example, was known for its slate-pencil makers. So the slate pencil was not a brief stage before the "real" pencil arrived. It was a mature school technology that existed for decades alongside the wood-cased graphite pencil, and a child's pencil box might hold both, together with a steel pen and an eraser.
 
-That flag-printed box also shows that even the cheapest school supplies carried ideas. The museum connects it to the late nineteenth-century use of patriotic symbols in American schools, part of an effort to "Americanize" immigrant children. A bare grey stick is almost impossible to date, but a wrapper or box may name a maker, a trademark, an address or a slogan. For slate pencils, the packaging often tells more than the pencil.
+That flag-printed box also shows that even the cheapest school supplies carried ideas. The museum connects similar school supplies to the late nineteenth-century use of patriotic symbols in American schools, part of an effort to "Americanize" immigrant children. A bare grey stick is almost impossible to date, but a wrapper or box may name a maker, a trademark, an address or a slogan. For slate pencils, the packaging often tells more than the pencil.
 
 ## Why the Slate Disappeared
 

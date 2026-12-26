@@ -24,7 +24,7 @@ Direct use of natural graphite offered a rich mark but depended on a finite, exc
 
 ## From Mine to Keswick Workshops
 
-Borrowdale nevertheless remained central to British pencil making. BGS places the birth of the Keswick pencil industry at about 1790, linking it directly to graphite from the Seathwaite mine. Cottage production gradually developed into organized manufacturing, and Derwent traces the Cumberland Pencil Company’s first pencil to 1832. That date marks an important transition from local mineral resource to industrial identity: Keswick was no longer simply near a graphite mine; it was becoming a pencil town.
+Borrowdale nevertheless remained central to British pencil making. The birth of the Keswick pencil industry is usually placed at about 1790 and linked directly to graphite from the Seathwaite mine. Cottage production gradually developed into organized manufacturing, and Derwent traces its own beginnings to 1832, when Banks, Son & Co. opened a pencil factory in the area; the Cumberland Pencil Company name came in 1916. The 1832 date marks an important transition from local mineral resource to industrial identity: Keswick was no longer simply near a graphite mine; it was becoming a pencil town.
 
 The relationship between mine and factory shaped the region. Graphite was extracted in Borrowdale, while Keswick supplied labor, transport, workshops, and eventually factory-scale production. The connection remained part of the town’s identity even after local graphite ceased to be the practical basis of modern production; the Pencil Museum still presents this history through a replica mine.
 

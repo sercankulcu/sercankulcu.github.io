@@ -15,7 +15,7 @@ Some pencil brands are remembered for their technical qualities. Others are reme
 
 ## F.I.L.A., Florence, 1920
 
-F.I.L.A., short for Fabbrica Italiana Lapis ed Affini, was founded in Florence on June 23, 1920. Its early catalogues already offered graphite, copying, shorthand and carpenter pencils as well as colored crayons, and the company registered graphite brands such as Tosca and Orion the following year. According to the company's historical archive, the Giotto name appears in catalogues from these first years, and at the start it meant one specific thing: colored pencils for schoolchildren.
+F.I.L.A., short for Fabbrica Italiana Lapis ed Affini, was founded in Florence on June 23, 1920. Its early catalogues already offered graphite, copying and two-color pencils as well as colored ones, and the company registered graphite brands such as Tosca and Orion in 1921. According to the company's historical archive, the Giotto name appears in catalogues from the early years (its timeline dates the launch to 1925), and at the start it meant one specific thing: colored pencils for schoolchildren.
 
 Those first Giotto pencils were built for small hands and small budgets. They could be only about 9 centimeters long, roughly half the length of a standard 18-centimeter pencil, and came in little cardboard boxes of six or twelve colors. A short pencil used less wood and pigment, fitted a child's grip, and still covered the basic palette a school lesson needed.
 
@@ -33,7 +33,7 @@ That name field says a lot about the kind of object this is. An artist's pencil 
 
 ## From Pencil to Group
 
-After the Second World War, F.I.L.A. stretched the Giotto name over markers, paints, chalks, modeling materials, sketchbooks and sharpeners, until it stood for children's art supplies in general rather than one kind of pencil. The company grew in the same direction. Now based near Milan, it bought the American maker Dixon Ticonderoga in 2005 and the German pencil firm Lyra in 2008, and in 2016 added the art-paper maker Canson and the British artists' brand Daler-Rowney. Through all of this, Giotto has remained its best-known name at home.
+The name had already reached paints and chalks, and after the Second World War F.I.L.A. stretched it over markers, sketchbooks, graphite pencils, glues, erasers and sharpeners, until it stood for children's art supplies in general rather than one kind of pencil. The company grew in the same direction. Now based near Milan, it bought the American maker Dixon Ticonderoga in 2005 and the German pencil firm Lyra in 2008, and in 2016 added the art-paper maker Canson and the British artists' brand Daler-Rowney. Through all of this, Giotto has remained its best-known name at home.
 
 That expansion makes early Giotto boxes worth looking for. They preserve the period when the name still meant a short colored pencil in a cardboard box of six, before it covered a whole shelf in the stationery shop.
 

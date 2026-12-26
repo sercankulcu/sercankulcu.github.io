@@ -87,7 +87,7 @@ An artist could build the first version in blue, add corrections in another colo
 
 The page became a record of decisions without becoming visually unreadable.
 
-Mo Willems offers a useful modern example of the tradition. Museum material describing his process notes that he begins preliminary drawings with blue pencil, a habit connected to his animation background, and uses red for corrections before tracing the final art.
+Mo Willems offers a useful modern example of the tradition. Museum material describing his process notes that he begins preliminary drawings with blue pencil, a habit connected to his animation background, and uses red for corrections before the line drawing is turned into the final color art.
 
 The important point is not that every animator followed one universal color code.
 
@@ -155,7 +155,7 @@ That is one reason non-photo blue pencils remain in art stores.
 
 Caran d’Ache, for example, introduced its Sketcher Non-Photo Blue pencil as a tool for cartoonists, comic artists, animators, illustrators, designers, architects, and other users who wanted preliminary lines that could disappear during reproduction.
 
-The company also highlighted three problems artists had reported with other blue pencils: some reproduced too strongly, some were too waxy under ink, and some were difficult to erase.
+Artists who review blue pencils often return to the same few problems: some turn too dark when pressed, some are too waxy, and some are difficult to erase.
 
 Those complaints reveal exactly what makes this specialized pencil interesting.
 

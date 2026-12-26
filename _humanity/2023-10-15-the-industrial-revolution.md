@@ -22,7 +22,7 @@ The first steam engines were built for a narrow problem. As English coal mines w
 
 James Watt, an instrument maker at the University of Glasgow, realised while repairing a model Newcomen engine that heating and cooling the same cylinder wasted most of the fuel. His separate condenser, patented in 1769, cut coal use dramatically. With the Birmingham manufacturer Matthew Boulton he began selling engines from 1775, and later versions produced rotary motion that could drive machinery anywhere, not only beside a river. Meanwhile Richard Arkwright had opened a water-powered cotton-spinning mill at Cromford in Derbyshire in 1771, with workers in shifts around the clock. When steam replaced water wheels, factories could move into towns. Manchester grew several times over in the first half of the nineteenth century and became the symbol of the new world.
 
-Transport followed. George Stephenson's *Rocket* won the Rainhill trials in 1829, and the Liverpool and Manchester Railway, opened in 1830, was the first intercity line to carry both passengers and goods on a timetable entirely by steam. Distances that had taken days now took hours.
+Transport followed. Robert Stephenson's *Rocket* won the Rainhill trials in 1829, and the Liverpool and Manchester Railway, opened in 1830, was the first intercity line to carry both passengers and goods on a timetable entirely by steam. Distances that had taken days now took hours.
 
 ## Why Britain?
 

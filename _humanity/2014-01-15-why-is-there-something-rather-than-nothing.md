@@ -1,7 +1,7 @@
 ---
 title: 'Why Is There Something Rather Than Nothing?'
 seo_title: "Why Is There Something Rather Than Nothing? · Humanity Series"
-description: "Why existence needs explaining at all: cosmology, the coherence of 'nothing', and how a universe produced minds able to ask the question."
+description: "Leibniz asked in 1714 why anything exists at all. His question rests on an assumption that nothing would be easier, and it took centuries to test it."
 date: 2014-01-15
 permalink: /humanity/2014/01/why-is-there-something-rather-than-nothing/
 chapter: 1
@@ -12,44 +12,20 @@ tags:
    - philosophy
 ---
 
-Before humanity had a history, before Earth had oceans, before there were stars to look at, there was already a question waiting for minds capable of asking it: why is there something rather than nothing?
+In 1714, in Vienna, Gottfried Wilhelm Leibniz wrote a short summary of his philosophy in French for Prince Eugene of Savoy, a famous general. Leibniz was in his late sixties and had two years to live. About halfway through the text, he laid down the rule that nothing happens without a sufficient reason. Once that rule is accepted, he told the prince, the first question we have a right to ask is why there is something rather than nothing. Then he added a remark: after all, nothing is simpler and easier than something.
 
-The question sounds simple because nearly every word in it is familiar. Yet it reaches beneath physics, beneath cosmology, and perhaps beneath the ordinary limits of explanation. When we ask why a tree exists, we can talk about a seed. When we ask why a mountain exists, we can talk about geology. When we ask why the universe exists, there is no larger physical environment that we can casually point to.
+The remark is easy to read past, but the question leans on it. We ask for a reason when things turn out differently from what we would expect if nobody had interfered. A stone lying on the ground needs no special story, while a stone hanging in the air does. Leibniz treated the whole world as a stone hanging in the air. Left alone, there should have been nothing, and since there is plainly something, somebody or something must be holding it up.
 
-Modern cosmology can describe the universe astonishingly far back. It can tell us how a hot, dense early universe expanded and cooled, how particles formed, how atoms emerged, and how galaxies eventually assembled. But a description of what happened after an early state is not automatically an answer to why there is a universe at all.
+He had prepared the ground in an essay of 1697 with a homely example. Suppose that a book on the elements of geometry has always existed, and that each copy was made from an earlier one. We can explain the copy on the desk by pointing to the one it was copied from, and that one by an older copy, and so on without end. However far back we go, we still do not know why there is such a book at all, or why it is about geometry. The states of the world are like the copies. Each comes from the one before, and a complete list of them would leave the main thing unexplained. So the reason, Leibniz concluded, must lie outside the series, in a being that exists by its own nature, which he called God.
 
-This distinction matters. Science is strongest when a question can be connected to observable consequences. Philosophy becomes unavoidable when we ask what counts as an explanation in the first place.
+On 28 January 1948 listeners to the BBC's Third Programme could hear this argument tested by two very different men. Frederick Copleston, a Jesuit who was writing a long history of philosophy, defended a version of it: everything we meet in the world depends on something else, so there must be a being that does not. Bertrand Russell refused to take the last step. Every man has a mother, he said, but it does not follow that the human race has a mother. Asked for his own account, he answered that "the universe is just there, and that's all." Copleston asked whether, in that case, it was illegitimate even to raise the question of a cause of the world, and Russell said that it was. Neither man moved the other, because they disagreed about where an explanation is allowed to stop.
 
-One possible answer is that existence needs no further explanation. Perhaps reality simply exists. Human minds are trained by everyday life to expect causes, but the universe as a whole may not be the sort of thing that has a cause in the ordinary sense. If every explanation must itself have an explanation, the chain can never end. At some point, something may have to be accepted as basic.
+Physicists have since tried to do better than Russell's shrug. In December 1973 Edward Tryon, of Hunter College in New York, suggested in the journal *Nature* that the universe might be a fluctuation of the vacuum. Quantum theory allows particles to appear briefly in empty space, and if the positive energy of matter is balanced by the negative energy of gravity, a whole universe might cost nothing to make. Ours, he proposed, is "simply one of those things which happen from time to time." In 2012 the physicist Lawrence Krauss presented a modern form of it to a wide audience in a book called *A Universe from Nothing*.
 
-A second possibility is that what we call "nothing" is less coherent than it sounds. Absolute nothingness would contain no space, no time, no laws, no possibilities, and no facts. Even saying that nothingness "could have existed" seems to give it a kind of possibility that absolute nothingness should not possess. Perhaps existence is not the surprising condition. Perhaps nonexistence is.
+The sharpest reply came that March in the *New York Times*, from David Albert, a philosopher at Columbia who took his doctorate in theoretical physics. A vacuum, Albert pointed out, is a particular arrangement of quantum fields, just as a room full of particles is another arrangement of the same fields. To have nothing at all would mean having no fields, and no laws describing how they behave. I think Albert is right about this. Physics may one day tell us how a crowded universe came out of an empty one, but the empty one in the story already obeys rules. It is Leibniz's geometry book again, with a much older copy.
 
-There are also physical proposals in which universes arise from quantum states or deeper structures. These ideas can be scientifically meaningful, but they do not remove the philosophical question. A quantum vacuum is not nothing. It has structure, rules, and describable behavior. We can then ask why those structures exist.
+There is another way to meet the question, and it goes back to the remark about simplicity. Why should we suppose that nothing is what there would naturally be? In 1996 the philosopher Peter van Inwagen compared the possibilities to an enormous lottery. There are endlessly many ways for a world to contain something and only one way for it to be empty, so if every ticket has an equal chance, the empty world is about as unlikely as anything can be. The weak point is the equal chance, since nobody knows how such a lottery would be run.
 
-Religious traditions often answer by grounding reality in a necessary creator or ultimate being. This moves the stopping point from the universe to something beyond it. For believers, that may provide an explanation because the creator is understood as necessary rather than contingent. Philosophically, however, the same question returns in another form: what does it mean for something to exist necessarily, and why should that kind of being be the final explanation?
+Adolf Grünbaum of the University of Pittsburgh made a simpler and, to my mind, stronger objection in 2004. Our ideas about what is natural and what needs explaining come from experience. We learned by watching that stones fall when they are released. Nobody has ever watched nothing, or seen what it does when it is left alone. Leibniz took it as obvious that emptiness is the resting state of reality, and Grünbaum could find no evidence for that. Without it, we have much less reason to be surprised that the world exists.
 
-The important point is not to force the question into a quick answer. It is to recognize what the question does to us.
-
-Human beings live most of their lives inside practical concerns. We wake up, work, eat, argue, plan, buy things, lose things, love people, and worry about tomorrow. The world appears solid and ordinary because we are surrounded by it every day. But familiarity is not the same as necessity.
-
-There did not have to be a Tuesday morning, a city street, a human body, or a planet called Earth. When we follow contingency backward, ordinary reality becomes strange.
-
-That strangeness is intellectually useful. It reminds us that humanity did not begin at the center of the story. We arrived extremely late. The universe had existed for billions of years before a human brain formed the sentence "Why am I here?"
-
-This changes the meaning of our project. If we want to ask what humanity is for, we should first resist the temptation to make humanity the measure of everything. The universe was not waiting obviously for us. Stars lived and died without witnesses. Galaxies collided without names. Most of cosmic history unfolded without life, as far as we know, and certainly without human life.
-
-Yet something remarkable eventually happened. Matter organized into living systems. Some of those systems developed nervous systems. One lineage developed brains capable not only of surviving but of turning attention back toward existence itself.
-
-The atoms in a human brain can ask why atoms exist.
-
-That does not prove that humanity has a cosmic purpose. It does show that the universe contains, at least locally, a capacity for self-questioning. Through conscious beings, reality becomes something that can be experienced, described, doubted, loved, measured, feared, and contemplated.
-
-Perhaps there is no final answer to why there is something rather than nothing. The lack of an answer is not a failure. Some questions are valuable because they redraw the boundaries of what we thought we understood.
-
-This is the right place to begin a history of humanity because humanity begins long before humans. Our story depends on a universe capable of producing stars, chemistry, planets, life, evolution, and eventually minds.
-
-Before asking what we should do with our lives, we should notice the improbably deep stage on which those lives occur.
-
-We exist.
-
-That is the first fact, and perhaps the strangest one.
+This does not settle the matter. A person can give up the belief that nothing was more likely and still feel that the world's existence is strange, and philosophers go on disagreeing about what that feeling is worth. What can be said is that every answer offered so far begins with something already in place. For Leibniz it was a necessary God, for Tryon the vacuum and its laws, for Russell the universe itself. The history of humanity has to start in the same way. The furthest back that observation can take us is a hot, dense state nearly fourteen billion years ago, and about why there was such a state we know no more than the prince did.

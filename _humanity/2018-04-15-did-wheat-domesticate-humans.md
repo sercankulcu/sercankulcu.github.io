@@ -12,7 +12,7 @@ tags:
    - agriculture
 ---
 
-The standard story says that humans domesticated wheat. In *Sapiens*, Yuval Noah Harari turned this around and suggested that wheat domesticated us. Ten thousand years ago, he points out, wheat was a wild grass growing in a small area of the Middle East. Today it covers more than two million square kilometres of the planet, and billions of people spend their days clearing land for it, watering it, protecting it from pests and storing its seeds. From the plant's point of view, it is hard to imagine a better deal.
+The standard story says that humans domesticated wheat. In *Sapiens*, Yuval Noah Harari turned this around and suggested that wheat domesticated us. Ten thousand years ago, he points out, wheat was a wild grass growing in a small area of the Middle East. Today it covers more than two million square kilometres of the planet, and many millions of people spend their days clearing land for it, watering it, protecting it from pests and storing its seeds. From the plant's point of view, it is hard to imagine a better deal.
 
 The claim is a metaphor, since wheat has no intentions. But it is a useful one, because the biology of domestication really did work in both directions. A wild wheat ear is built to fall apart when ripe. The joint between each seed and the stalk, called the rachis, breaks easily, so the seeds scatter on the ground and plant themselves. Now and then a plant appears with a tough rachis that holds its seeds. In the wild such a plant is a failure, because its seeds never reach the soil. In a human field it is a success, because people harvesting by hand collect the seeds that stay on the ear and sow them the next year.
 

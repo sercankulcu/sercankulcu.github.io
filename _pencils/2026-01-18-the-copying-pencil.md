@@ -32,7 +32,7 @@ This explains why the copying pencil was not simply a strange colored pencil.
 
 Its formulation was designed around a process.
 
-## Dye Instead of Clay
+## Dye Added to Graphite and Clay
 
 A conventional graphite core relies mainly on graphite and clay, with the proportions and processing controlling hardness and darkness. A copying pencil added soluble colorants to that system. Historical formulas varied considerably, but aniline dyes became strongly associated with the category.
 

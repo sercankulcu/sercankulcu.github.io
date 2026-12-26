@@ -34,7 +34,7 @@ If leaving Earth remains very expensive, rich states and corporations will decid
 
 ## Mars is not a lifeboat
 
-There is also a romantic misunderstanding. The surface of Mars has an atmosphere less than one percent as dense as Earth's, made mostly of carbon dioxide; no magnetic field to block radiation; average temperatures far below freezing; and soil containing toxic perchlorate salts, as NASA's Phoenix lander found in 2008. Even Earth after a nuclear war or severe climate change would be easier to live on. Antarctica, the harshest place on our planet, still has breathable air and liquid water nearby. Space settlement may be worth attempting, but it is no substitute for looking after Earth. A mature civilization could do both.
+There is also a romantic misunderstanding. The surface of Mars has an atmosphere less than one percent as dense as Earth's, made mostly of carbon dioxide; no global magnetic field to block radiation; average temperatures far below freezing; and soil containing toxic perchlorate salts, as NASA's Phoenix lander found in 2008. Even Earth after a nuclear war or severe climate change would be easier to live on. Antarctica, the harshest place on our planet, still has breathable air and liquid water nearby. Space settlement may be worth attempting, but it is no substitute for looking after Earth. A mature civilization could do both.
 
 ## New peoples, old patterns
 

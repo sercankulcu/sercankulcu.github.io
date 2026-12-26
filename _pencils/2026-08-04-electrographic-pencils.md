@@ -59,7 +59,7 @@ The pencil supplied the signal.
 
 The story is closely associated with Reynold B. Johnson.
 
-In the early 1930s, Johnson was a high-school physics teacher in Ironwood, Michigan. He began experimenting with ways to automate the scoring of objective tests, which were becoming increasingly common in schools and professional examinations.
+In the early 1930s, Johnson was a high-school science teacher in Ironwood, Michigan. He began experimenting with ways to automate the scoring of objective tests, which were becoming increasingly common in schools and professional examinations.
 
 Scoring hundreds of multiple-choice or true-or-false papers by hand was slow.
 

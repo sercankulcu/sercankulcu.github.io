@@ -26,7 +26,7 @@ Bruynzeel knew wood.
 
 That combination created a new pencil manufacturer.
 
-The company traced its industrial roots to Cornelis Bruynzeel, who established the mechanized De Arend steam factory in 1897. The business produced wooden products including doors, flooring, stairs, frames, and school desks. After a major fire, operations moved to Zaandam in 1919.
+The company traced its industrial roots to Cornelis Bruynzeel, who established the mechanized De Arend steam factory in 1897. The business produced wooden products including doors, flooring, stairs, frames, and school desks. After a major fire in 1919, operations moved to Zaandam.
 
 Pencils were not part of the original plan.
 

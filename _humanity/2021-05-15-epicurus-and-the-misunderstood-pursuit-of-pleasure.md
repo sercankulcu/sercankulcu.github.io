@@ -1,7 +1,7 @@
 ---
 title: 'Epicurus and the Misunderstood Pursuit of Pleasure'
 date: 2021-05-15
-description: "Epicurus taught not indulgence but simple pleasures, friendship, moderate desire and peace of mind, and argued that death itself should not terrify us."
+description: "Why Epicurus, who lived on bread, water and a little cheese, became a byword for gluttony, and how a poem inviting a Roman senator to dinner answers the charge."
 permalink: /humanity/2021/05/epicurus-and-the-misunderstood-pursuit-of-pleasure/
 chapter: 9
 chapter_title: 'Philosophy Begins'
@@ -11,68 +11,20 @@ tags:
    - good-life
 ---
 
-Epicurus is often misunderstood as a philosopher of indulgence: luxury, food, and sensual excess.
+In May 1756 workmen tunnelling through the volcanic rock that covers Herculaneum brought out a life-size bronze piglet, caught in the middle of a leap. It had stood in the garden of a huge seaside villa buried by Vesuvius in 79 CE. A few years earlier the same tunnels had produced something stranger, about eight hundred rolls of papyrus burnt as black as charcoal. When some of them were at last unrolled, most turned out to be works of Epicurean philosophy, many by a Greek named Philodemus. A pig in the garden of an Epicurean library may be a coincidence, but some scholars think it was a joke, and that the owner was enjoying an insult his school had heard for centuries.
 
-The historical Epicurus taught almost the opposite.
+The insult was that Epicureans were animals with their noses in the trough. In 55 BCE Cicero used it in a savage speech against the senator Lucius Calpurnius Piso, whom he addressed as an Epicurus produced from the sty and not from the school. Piso was Philodemus's friend and patron, and he or his family probably owned the villa. A generation later the poet Horace cheerfully described himself, plump and sleek, as a pig from Epicurus's herd.
 
-Pleasure mattered, but the best pleasure was often simplicity: freedom from bodily pain, freedom from unnecessary anxiety, friendship, moderate desire, and peace of mind.
+The man himself is an odd candidate for the part. Epicurus was born in 341 BCE and settled in Athens around 306, where he bought a garden for eighty minas and taught until he died. His letters, according to his ancient biographer Diogenes Laertius, said that he was content with water and plain bread. In one he asked a friend for a small pot of cheese, so that he could have a feast when he felt like it. Seneca, a Stoic with no reason to flatter a rival school, had read a letter in which Epicurus experimented with his meals to see how little he needed to be fully happy. He managed on less than one small coin a day, and noted that his friend Metrodorus, less advanced, needed the whole coin. Visitors to the Garden, Seneca adds, were welcomed by an inscription promising that pleasure was the highest good, and then served barley meal and water.
 
-This is a very different philosophy from consumerism.
+Part of the bad reputation came from inside. Timocrates, the brother of Metrodorus, left the school after a quarrel and wrote a book claiming that Epicurus vomited twice a day from overeating and spent a whole mina daily on his table. A Stoic named Diotimus went further and circulated fifty obscene letters under Epicurus's name. The membership of the Garden made such stories easy to believe. Women belonged to it, among them the courtesan Leontion and a married woman named Themista, and so did slaves, one of whom, Mys, was well known as a philosopher and was freed in his master's will.
 
-Epicurus asks us to classify desires. Some are natural and necessary, such as food, shelter, and friendship. Some are natural but unnecessary, such as luxury and variety. Others are neither natural nor necessary, such as unlimited wealth, fame, and status without end.
+The other part of the trouble was the word. Epicurus did say that pleasure was the beginning and end of a happy life, and he knew at once how it would be taken. In a letter to a follower named Menoeceus he complained of readers who misunderstood him through ignorance or malice, and gave his definition: "By pleasure we mean the absence of pain in the body and of trouble in the soul." Drinking parties and expensive fish do not produce it, he went on. What does is sober thinking, which looks into the reasons for each choice and gets rid of the beliefs that frighten us, such as the fear of angry gods or of being dead.
 
-The problem with the third category is not moral impurity, but instability. Desires without natural limits cannot be permanently satisfied.
+Cicero was too good a lawyer to rest his case on pigs. In a dialogue written ten years after the speech he put forward a serious objection. A thirsty man enjoys drinking. Once his thirst has gone he feels no more discomfort, but is that state the same thing as the enjoyment he had while he drank? Cicero thought there were plainly three conditions, pleasure, pain and the neutral state between them, and that Epicurus had taken the neutral one and given it the attractive name. As a matter of ordinary usage he seems to me to be right.
 
-How much fame is enough? How much wealth? How much admiration?
+Epicurus had an answer, though, and it depends on looking at a longer stretch of time than one drink. He distinguished the pleasure of a process, such as quenching a thirst, from the settled pleasure of a body and mind with nothing wrong. When the pain of want has gone, he argued, luxury can vary the pleasure but cannot increase it. Hunger has a limit, and bread reaches it. The wish for fame or great wealth has none, which is why he classed such desires as empty. Someone who has just recovered from a toothache, or received good news from a hospital, will understand why he refused to call that condition neutral.
 
-The answer keeps moving, and the pursuit creates anxiety.
+He had occasion to test the doctrine. In 270 BCE, aged about seventy, he was dying of a kidney stone after two weeks of illness. On the last day he wrote to his friend Idomeneus that the pain could not be worse, and that he set against it the joy of remembering their conversations. He called the day a happy one. Cicero, who quotes this letter too, admired the courage and denied that it followed from the philosophy. The letter ends with a practical request: would Idomeneus look after the children of Metrodorus, who had died some years before? Epicurus's will made provision for them as well, and set aside money for a gathering of the school on the twentieth of every month.
 
-Epicurus therefore treats simplicity as freedom. If happiness depends on little, the world has less power over you.
-
-This is not poverty worship. It is reduction of dependency.
-
-Modern consumer culture creates the opposite structure. Advertising teaches dissatisfaction, the product solves a need partly created by the advertisement, and status goods matter because others possess them.
-
-Desire becomes comparative.
-
-Epicurus would recognize the trap. Pleasure becomes impossible when wanting expands faster than satisfaction.
-
-Friendship occupies a central place in his philosophy.
-
-This is important because the good life is not solitary self-control. Humans need trusted companions, and friendship provides security, joy, and meaning.
-
-Epicurus' Garden became a community, so philosophy was lived socially.
-
-This again challenges the modern image of philosophy as private abstract thought. Ancient philosophy was often a way of life.
-
-Epicurus also addressed fear of death. His famous argument is simple: while we are alive, death is not present; when death is present, we are not there to experience it. Therefore death itself should not terrify us.
-
-We can fear dying: pain, leaving people, unfinished plans. But nonexistence cannot be experienced as a deprivation after consciousness ends.
-
-The argument does not emotionally persuade everyone. Its goal is therapeutic: remove unnecessary fear.
-
-Epicurus also rejected fear of divine punishment as a source of anxiety. His gods, if they exist, do not micromanage human affairs in the ordinary religious sense, and nature can be studied through natural causes.
-
-This loosens the link between unexplained events and supernatural fear.
-
-The philosophical project is liberation: freedom from fear, freedom from excessive desire, and freedom from status competition.
-
-This makes Epicureanism surprisingly relevant to modern life. A society can become materially richer while psychologically dependent on endless consumption.
-
-Pleasure turns into optimization. Travel must be impressive, food photographed, career publicly validated, leisure productive, and even rest becomes performance.
-
-Epicurus offers a quieter standard: enough food, good friends, and a mind not dominated by fear.
-
-The philosophy does not promise excitement. It asks whether excitement is what happiness requires.
-
-Perhaps one reason Epicurus is misunderstood is that moderation is less marketable than excess. A person satisfied with little is a difficult customer.
-
-This gives the philosophy political relevance. Economies often benefit from expanding desire; individuals may not.
-
-The question becomes:
-
-Whose definition of the good life are we living?
-
-Epicurus answers with radical simplicity.
-
-The good life may require less than civilization teaches us to want.
+Those dinners were still being held more than two centuries later, on the Bay of Naples or in Rome. One of Philodemus's surviving poems invites Piso, the man in Cicero's sty, to come at three in the afternoon to his friend's plain little house for the Twentieth. There will be no sow's udder on the table, Philodemus warns him, and no wine from Chios, but he will find loyal friends and better talk than Odysseus heard among the Phaeacians. The poem does not say whether the senator came.

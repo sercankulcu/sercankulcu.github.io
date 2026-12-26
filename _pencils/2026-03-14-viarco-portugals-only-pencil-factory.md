@@ -16,7 +16,7 @@ Portugal has one surviving pencil factory, and its story begins before the name 
 
 ## From 1907 to the Viarco Name
 
-In 1907 Figueiredo Faria, a local councillor, and the French engineer Jules Cacheux set up a pencil works in Vila do Conde, north of Porto. The company traded as Portugália, under the partnership name Faria, Cacheux & Cª, and made writing materials at a time when Portugal imported most of its manufactured goods. It survived the First World War and the hard years that followed, but by the early 1930s it needed new owners.
+In 1907 Figueiredo Faria, who was known by the title of Conselheiro (counselor), and the French engineer Jules Cacheux set up a pencil works in Vila do Conde, north of Porto. The company traded as Portugália, under the partnership name Faria, Cacheux & Cª, and was a pioneer of writing materials in Portugal. It survived the First World War and the hard years that followed, but by the early 1930s it needed new owners.
 
 In 1931 Manoel Vieira de Araújo, an industrialist from São João da Madeira whose family business was hat making, bought the factory. In 1936 the Viarco brand was registered, its name formed from Vieira Araújo & Companhia. Manoel's son António Vieira Araújo took charge of the pencil business and spent the following years improving formulas, machinery and production methods. In 1941 the whole operation moved from Vila do Conde to São João da Madeira, where the family company had its headquarters, and many of the workers moved with it. In the 1970s the pencil business became a separate limited company, Viarco – Indústria de Lápis, Lda.
 

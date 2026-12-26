@@ -10,7 +10,7 @@ tags:
    - death
 ---
 
-The oldest surviving story in literature is partly about the fear of death. In the *Epic of Gilgamesh*, written down in Mesopotamia more than three thousand years ago, the king travels to the edge of the world to find the secret of eternal life, obtains a plant that restores youth, and loses it to a snake while he bathes. Humanity has wanted more time for as long as it has kept records. The difference today is that medicine has already delivered some of it.
+One of the oldest surviving stories in literature is partly about the fear of death. In the *Epic of Gilgamesh*, written down in Mesopotamia more than three thousand years ago, the king travels to the edge of the world to find the secret of eternal life, obtains a plant that restores youth, and loses it to a snake while he bathes. Humanity has wanted more time for as long as it has kept records. The difference today is that medicine has already delivered some of it.
 
 ## What we have already gained
 

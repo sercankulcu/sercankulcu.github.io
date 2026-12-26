@@ -17,7 +17,7 @@ A polling booth is one of the few places where a pencil is still part of an offi
 
 The United Kingdom's Electoral Commission is clear that there is no legal requirement to vote in pencil. Pens are allowed. Pencils are supplied because pens can dry out or leak, and because wet ink can transfer to another part of the ballot paper when it is folded. On a document whose whole purpose is to carry one clear choice, a stray copy of a mark is exactly the kind of ambiguity officials want to avoid.
 
-The Australian Electoral Commission gives a similar list. Pencils do not run out, they can be sharpened during a long polling day, they can be stored for years between elections, and they work in the heat and humidity of northern Australia, where a pen may blot or fail. Canada goes further and writes the pencil into law. Under the Canada Elections Act, polling places must provide electors with a black-lead pencil, although voters may still use a pen or pencil of their own. In Canada, then, the pencil is not only convenient stationery but part of the legally specified equipment of an election.
+The Australian Electoral Commission gives a similar list. Pencils do not run out, they can be sharpened during a long polling day, they can be stored for years between elections, and they work better than pens in the tropical parts of the country. Canada goes further and writes the pencil into law. Under the Canada Elections Act, polling places must provide electors with a black-lead pencil, although voters may still use a pen or pencil of their own. In Canada, then, the pencil is not only convenient stationery but part of the legally specified equipment of an election.
 
 ## What a Ballot Pencil Needs
 
