@@ -396,9 +396,14 @@ There is also a separate set of [WebGL studies](/art/webgl/) made with three.js,
 
 </div>
 
-<h2 class="collection-year" id="helicopters">Helicopters <span class="collection-year__count">2</span></h2>
+<h2 class="collection-year" id="helicopters">Helicopters <span class="collection-year__count">3</span></h2>
 
 <div class="art-grid">
+  <a class="art-card" href="/art/t129-atak/">
+    <img src="/images/art/t129-atak.webp" alt="A T129 ATAK in green, sand and black camouflage hovers in front of a sunlit cliff, its chin gun lowered and pine trees far below, drawn in pixels" loading="lazy" width="960" height="540">
+    <span class="art-title">T129 ATAK</span>
+    <span class="art-meta">It rises from behind a ledge, runs low along the river, fires at a practice board and breaks away with flares · 59 colours · 48 s loop</span>
+  </a>
   <a class="art-card" href="/art/black-hawk/">
     <img src="/images/art/black-hawk.webp" alt="A Black Hawk helicopter in green, tan and black climbing away from a mountain lake with a dripping orange bucket swinging on its line, a rainbow behind its tail and autumn forest below, drawn in pixels" loading="lazy" width="960" height="540">
     <span class="art-title">S-70 Black Hawk</span>
