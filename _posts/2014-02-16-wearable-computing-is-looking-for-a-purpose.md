@@ -8,24 +8,30 @@ tags:
   - mobile
 ---
 
-Computers have moved from desks to laps and then into pockets. The next suggested destination is the body, and in February 2014 several companies are in the middle of that experiment with mixed results.
+Computers have moved from the desk to the lap and from there to the pocket. This winter everybody seems to agree that the next stop is the body. At the electronics fair in Las Vegas in January there were bracelets, watches and glasses, and a week later Google said that it was working on a contact lens that measures blood sugar. What nobody could say with the same confidence is what most of these things are for.
 
-## The devices that exist
+## The one with a job
 
-**Fitness trackers** have established a clear niche. The Jawbone UP, Nike FuelBand, and Fitbit Flex count steps, estimate calories, and in most cases track sleep, using accelerometers. These are simple devices with a simple value proposition: make activity visible, and people may act on what they see. The limitation is the same as most tracking: the measurement is motivating at first, but habitual use can shift into fixation on numbers rather than the underlying behavior. Still, the fitness tracker is the clearest case of a wearable doing something because of *where* it is — on the body, constantly, without requiring attention.
+The simplest devices are doing best. A Fitbit Flex, a Jawbone UP or a Nike FuelBand is hardly a computer at all: a motion sensor in a rubber band which counts your steps and, in most cases, guesses how you slept. It has almost no screen and asks for almost no attention.
 
-**Google Glass** (Explorer Edition launched April 2013 for a select group at $1,500) represents the ambitious end. Glass places a small display in the user's peripheral vision and allows voice commands, photos, navigation, and notifications without holding a phone. The engineering is impressive; the social acceptance problem has been harder. People near a Glass wearer often do not know whether they are being recorded. The reactions — some curious, some hostile — have already produced the term "Glasshole". Whether this reflects a permanent problem with head-mounted cameras in public or simply unfamiliarity is not yet clear.
+But it does something that the phone on the table cannot, because it goes where you go, even to bed. If the number in the evening is lower than you hoped, you may walk home the next day. For some people this wears off after a few weeks, and for others the number becomes more important than the walk. Still, here is a device that has to be worn in order to work. That is a good test for all the others.
 
-**Smartwatches** are the most contested space. Samsung's Galaxy Gear launched September 2013 with a 1.63-inch screen, a camera, and an Android-derived OS requiring a paired Samsung phone. The Pebble Watch, which raised over $10 million on Kickstarter in 2012 and shipped in 2013, takes a simpler approach: an e-paper display, notification forwarding, and week-long battery life. The Pebble asks less of the user and lasts longer between charges; the Galaxy Gear asks more and dies faster. Both have struggled to clearly answer the question: what does a smartwatch do that a phone does not already do, and is that difference worth wearing another device?
+## The one people look at
 
-Apple has not yet announced a smartwatch. Rumors and analyst speculation about an "iWatch" are active in early 2014.
+Google Glass is the opposite case. It is the cleverest of these machines: a small display at the edge of your sight, a camera, and a voice that tells you where to turn. Since last April Google has sold it to a chosen group of "Explorers" for $1,500.
 
-## The right question to ask about wearables
+The engineering works better than the manners. When you talk to somebody who wears Glass, you do not know whether you are being filmed, and you cannot politely ask every time. Some people are curious, some are angry, and English already has the word "Glasshole". Perhaps we will get used to it, as we got used to people who seem to talk to themselves in the street. Or perhaps a camera on the face will stay a different thing from a camera in the pocket, because everyone else has to live with it too.
 
-Asking whether a smartwatch can replace a phone is the wrong question. The smartphone succeeded not by replacing the desktop — it created new categories of use that were impossible or impractical on a desktop: location-aware applications, always-available communication, photography without a dedicated camera.
+## The ones on the wrist
 
-Devices worn on the body have a distinctive set of potential advantages: they are always on, always present, and positioned on parts of the body that have physiological information (wrist for heart rate, arm for motion) or that are near the user's field of view. Applications that exploit these specific properties — health monitoring, glanceable information, context-sensitive notifications that don't require reaching for a phone — have a reason to exist on a wearable rather than a phone.
+The watches stand somewhere in between. Samsung's Galaxy Gear, on sale since September, has a colour screen of 1.63 inches, a camera and its own apps, but it needs a Samsung phone and a charger every day or two. The Pebble, which collected more than $10 million on Kickstarter in 2012, does much less. It has a black-and-white screen like a paper page, shows you who is calling and runs for most of a week.
 
-Applications that are simply shrunken versions of phone applications do not. A watch that browses the web poorly is not useful. A watch that reliably tells you whether to check your phone — because something requires attention versus merely generating a notification — might be.
+The Pebble may be the better idea, precisely because it is less ambitious. If your phone rings in a meeting, you can look at your wrist and leave the phone where it is. That is a small service, but a real one. The Gear offers to do on the wrist many things that the phone already does better, and the phone is twenty centimetres away. There are also rumours that Apple is working on a watch. Apple says nothing, and the rumours do not say what it would be good for either.
 
-The hardware is appearing before the software has found its native purposes. That was also true of smartphones in 2007–2008. What comes after the obvious features is usually what defines whether a category lasts.
+## Not a smaller phone
+
+People ask whether the watch will replace the phone, but that is the wrong question. The smartphone did not succeed by being a small desktop computer. It succeeded with things that make no sense on a desk: a map that knows where you are, a camera that is always there.
+
+A computer on the body has its own advantages. It touches the skin, so it can feel a pulse. It is there all day, and you can read it in a second without using your hands. Whatever makes these devices useful will probably come from there: health, a quick glance, a gentle tap that says this message is worth reading and the last nine were not. A browser on a watch is only a bad browser.
+
+It is early. The first smartphones had their hardware before anybody knew what to do with it, and the best uses came from people who had not built the phones. For now we have the devices, and we are waiting for the reason to put them on in the morning.

@@ -8,40 +8,38 @@ tags:
   - software
 ---
 
-A computer without an operating system would still be a computer. The processor would still execute instructions. Memory would still store values. But using it would require detailed knowledge of the specific hardware — the exact memory addresses where data should be placed, the precise sequence of instructions to communicate with a storage device, the mechanism for switching between different tasks. Early computers operated this way. Human operators loaded programs manually, assigned resources directly, and managed the hardware as closely as the machine itself.
+You finish a paragraph and press Ctrl+S. Music is playing, a file is downloading in the background, and the document is saved before you have lifted your fingers. It feels like nothing. To see why we need operating systems, it helps to ask what would have to happen if there were none.
 
-As computers became faster and as multiple programs needed to share a single machine, this approach stopped scaling. Operating systems emerged as the answer: a layer of software that manages the hardware on behalf of all other software and gives programs a consistent, protected interface to the machine beneath.
+Your editor would need to know what kind of disk you have and how to give it orders. It would have to find a free place on that disk without writing over the photographs of another program. While it waited, the music would stop, because the processor would be busy waiting too. And if the editor had a bug, it could destroy the music player's memory, or the whole disk.
 
-## Process and CPU management
+Early computers were used more or less like that. One program had the whole machine, an operator loaded it by hand, and when it was finished the next one had its turn. That was acceptable as long as there was only one program at a time. The operating system grew out of the wish to share the machine.
 
-A modern processor can execute billions of instructions per second. It can also only do one thing at a time per core. The illusion of running many programs simultaneously — your browser, your text editor, your music player — is created by the operating system's scheduler, which rapidly switches CPU time between processes.
+## Sharing the processor
 
-Linux uses the Completely Fair Scheduler (CFS), which tracks how much CPU time each process has received and allocates time to the process that has received the least — aiming for proportional fairness among processes with the same priority. Windows and macOS use different scheduling policies, but the fundamental problem is the same: allocate a finite resource among competing demands in a way that is fair and responsive.
+A processor core does one thing at a time. The music, the download and the editor seem to run together because the operating system gives each of them a few milliseconds and then moves on, far too quickly for us to notice.
 
-When a process calls a system function that requires waiting — reading from a slow disk, waiting for a network response — the scheduler does not leave the CPU idle. It switches to another process that has work to do. This is the mechanism behind why other applications remain responsive while a file is downloading.
+The part that decides who is next is the scheduler. On Linux it is called the Completely Fair Scheduler: it keeps a record of how much time each program has had and prefers the one that has had the least. When a program has to wait for something, such as a disk or an answer from a distant server, it is put aside and costs nothing until the answer arrives. Most programs spend most of their lives like this. That is why a computer with hundreds of them can still feel idle.
 
-## Memory management and virtual address spaces
+## Sharing the memory
 
-Memory management has a second goal beyond allocation: isolation. A bug in one program should not corrupt the memory of another program. A malicious program should not be able to read the memory of a different process.
+Memory is shared with a small and very successful deception. Each program believes that it has the memory to itself. When the editor and the music player both use the address 0x1000, they mean two different places, because the operating system keeps a table for each program, and the processor translates every address through it.
 
-The operating system gives each process a virtual address space — a private view of memory that appears to start at address zero and extend to however much memory the process can address. Physical RAM is shared across all processes, but each process sees only its own portion, mapped by the processor's memory management unit using tables that the operating system maintains. Address 0x1000 in process A refers to a different physical memory location than address 0x1000 in process B. Neither can access the other's memory directly.
+This brings two advantages. A program cannot read or damage the memory of another one, since it has no address for it. And the operating system can move parts that are not needed to the disk. When the program asks for such a part, the processor raises an alarm called a page fault, the system brings the part back, and the program never knows that it was away. If the address was never valid in the first place, the program is stopped, and a C programmer reads the words "segmentation fault" once again.
 
-When a process accesses a virtual address that has not been mapped to physical RAM — because the operating system has swapped it to disk, or because the address is invalid — the hardware raises a page fault. The operating system handles the fault: loading the page from disk if it exists, or terminating the process with a segmentation fault if the address was invalid.
+## Hiding the disk
 
-## File systems and device abstractions
+On an SSD or a hard disk there are no files, only numbered blocks. Names, folders and dates are an invention of the file system: ext4 on most Linux machines, NTFS on Windows, APFS on a Mac. The editor asks for a file by its name with `open()`, and it does not need to know whether the blocks are on an SSD, on a USB stick or on a server in another building.
 
-A file is an abstraction. On disk, storage is organized as sectors, cylinders, and blocks — details specific to the physical storage device. The operating system's file system layer (ext4 on most Linux systems, NTFS on Windows, APFS on modern macOS) organizes these physical blocks into the directory trees and file names that applications work with.
+Unix carried the idea further. The same `read()` that takes bytes from a file also takes them from the keyboard or from a network connection. Your editor can therefore work with devices that had not been invented when it was written.
 
-A program that opens a file using `open()` does not need to know whether the data is on a hard drive, an SSD, a network filesystem, or a memory-mapped region. The operating system provides a uniform interface. The same `read()` call that reads from a local file works for reading from stdin, a network socket, or a device file.
+## Guarding the door
 
-This abstraction is why software can be portable across hardware configurations that differ significantly underneath.
+All this holds only if programs cannot go round it. The processor therefore has at least two modes. Ordinary programs run in user mode, where they may calculate as much as they like but may not touch the hardware. The operating system's core runs in kernel mode, where everything is allowed. When the editor wants to save, it makes a system call: it knocks at a fixed door, the kernel checks whether the request is permitted, does the work and returns.
 
-## Security and privilege separation
+The door is not perfect, and holes in kernels are found every year. But it is the reason why a crashed program is usually only a crashed program, and not a crashed computer.
 
-The operating system enforces a boundary between user-level code and kernel-level code. A normal application runs in user mode, where it cannot directly access hardware, modify memory belonging to other processes, or change system configuration. It requests these services through system calls — controlled entry points into the kernel.
+## So, Ctrl+S
 
-This separation is why a buggy application can crash without taking down the entire system, and why applications cannot arbitrarily read each other's data. The boundary is imperfect — privilege escalation vulnerabilities in kernels exist and are serious — but it provides a first line of defense that would be completely absent without the operating system's enforcement.
+Put together, your keystroke is one system call after another: the file system chooses the blocks, the scheduler lets the music play on while the disk works, and the memory tables keep everybody apart.
 
-## Why it matters to understand this
-
-I teach operating systems because they make visible what is otherwise invisible (the [Operating Systems course](/teaching/operating-systems/?lang=en) covers these topics in more detail). Every file save, every network connection, every context switch between applications is managed by a system most developers interact with only through high-level abstractions. Understanding what happens underneath those abstractions helps explain why systems behave the way they do under load, why certain failures occur in predictable patterns, and why the design decisions made in the 1960s and 1970s still shape the systems we use today.
+I teach operating systems because all of this is invisible as long as it works (the [Operating Systems course](/teaching/operating-systems/?lang=en) covers these topics in more detail). Most programmers meet it only when something goes wrong, when a program is slow for no visible reason or dies with a strange message. Those moments are much less mysterious if you know who has been doing the work. Many of the ideas are from the 1960s and 1970s, and you use them every time you press save.

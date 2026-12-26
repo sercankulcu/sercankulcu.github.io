@@ -1,8 +1,10 @@
 ---
 title: "The Day Windows Cleaned Up After Me"
 excerpt: "A deliberately sloppy program on Windows, and what it taught an embedded Linux engineer about convenience, abstraction and choosing tools over tribes."
-date: 2012-07-09
-permalink: /posts/2012/07/the-day-windows-cleaned-up-after-me/
+date: 2022-07-09
+permalink: /posts/2022/07/the-day-windows-cleaned-up-after-me/
+redirect_from:
+  - /posts/2012/07/the-day-windows-cleaned-up-after-me/
 tags:
   - open-source
   - software
@@ -41,7 +43,7 @@ This is where hobby and profession begin to separate. As a hobby, spending six h
 
 ## Looking back
 
-My old entry was harsher about Linux than I would write today. It came from accumulated frustration, and some of the technical behavior I was reacting to was more nuanced than my irritated summary made it sound. Operating systems buffer I/O. Resources have different ownership rules. Abrupt termination changes what cleanup can be guaranteed. The real world is more complicated than "Windows cleans everything, Linux leaves you holding the pieces." But the experience behind the complaint mattered. I had encountered a system that did more defensive housekeeping than I expected, and that forced me to reconsider what I had been calling good engineering. Was good engineering making the programmer understand everything? Or was good engineering designing the platform so that common mistakes caused less damage? Obviously, both matter.
+At the time I was harsher about Linux than I would be today. It came from accumulated frustration, and some of the technical behavior I was reacting to was more nuanced than I made it sound. Operating systems buffer I/O. Resources have different ownership rules. Abrupt termination changes what cleanup can be guaranteed. The real world is more complicated than "Windows cleans everything, Linux leaves you holding the pieces." But the experience behind the complaint mattered. I had encountered a system that did more defensive housekeeping than I expected, and that forced me to reconsider what I had been calling good engineering. Was good engineering making the programmer understand everything? Or was good engineering designing the platform so that common mistakes caused less damage? Obviously, both matter.
 
 ## Friction is not depth
 

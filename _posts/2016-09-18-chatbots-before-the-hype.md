@@ -8,26 +8,30 @@ tags:
   - software
 ---
 
-In April 2016, Facebook opened the Messenger Platform to developers, allowing companies to build bots that could receive and send messages through Messenger's API. In the weeks that followed, thousands of bots appeared — bots to order pizza, check weather, browse CNN headlines, get customer support, and more. Microsoft launched the Bot Framework in March 2016 with connectors for Skype, Slack, and other platforms. Amazon Alexa, which had launched with the Echo in November 2014, was drawing attention from developers building voice-driven skills for the device.
+This has been the year of the chatbot. In March Microsoft presented its Bot Framework, and in April Facebook opened Messenger to bots, so that a company can now sit in your list of friends and answer when you write to it. In July there were 11,000 bots on Messenger, and now there are about 30,000. You can order a pizza from one, ask another about the weather and get the headlines from CNN.
 
-Chatbots became a significant topic at conferences in 2016 in a way they had not been for years.
+If you try a few of them, you soon meet the same small disappointment. The bot greets you warmly, asks how it can help, and does not understand your first real sentence. This week even David Marcus, who runs Messenger, admitted that the bots had been overhyped at the start.
 
-## The idea is not new
+## Fifty years of talking machines
 
-ELIZA was written at MIT by Joseph Weizenbaum between 1964 and 1966. It simulated a Rogerian therapist by applying pattern-matching rules to the user's input and generating responses that reflected statements back as questions. ELIZA had no understanding of language — it matched phrases against templates — but users reported feeling that it understood them. Weizenbaum was disturbed by this and wrote a book, *Computer Power and Human Reason* (1976), expressing concern about how easily people attributed understanding to systems that had none.
+The idea is much older than the smartphone. Between 1964 and 1966 Joseph Weizenbaum wrote ELIZA at MIT, a program that played a psychotherapist. It understood nothing. It looked for certain words in your sentence and turned the sentence into a question: if you wrote that you were unhappy, it asked why you were unhappy. This was enough for people to confide in it. Weizenbaum was so disturbed by their reaction that he later wrote a book, *Computer Power and Human Reason*, about how easily we believe that a machine understands us.
 
-Rule-based systems using AIML (Artificial Intelligence Markup Language), developed by Richard Wallace for A.L.I.C.E. in the 1990s, allowed chatbot authors to define categories: input patterns and corresponding response templates. These systems could handle a limited domain reasonably well when the inputs were predictable.
+In the 1990s Richard Wallace built A.L.I.C.E. on the same principle, with thousands of patterns and prepared answers written in a language called AIML. If you stayed on the subjects its authors had thought of, it did rather well.
 
-What is different in 2016 is the distribution environment. People already spend a significant part of the day inside messaging applications. A bot does not need its own app; it appears where users already are. And natural language processing has improved enough that intent recognition — determining what the user is trying to do from a sentence — is more tractable than it was. Tools like Wit.ai (acquired by Facebook in 2015), Api.ai, and Luis.ai (Microsoft) provide NLP-as-a-service for recognizing intents and extracting entities from user messages.
+Two things have changed since then. The first is where we are: people spend a good part of the day inside messaging apps, and a bot can meet them there without asking them to install anything. The second is that guessing what a sentence is for has become a service you can rent. With Wit.ai, which Facebook bought last year, Microsoft's LUIS or Api.ai, a developer gives a few dozen examples of how people ask for a flight, and the service learns to recognize the next one and to pick out the city and the date.
 
-## The interface problem
+## A box with no buttons
 
-A button or menu shows users what choices exist. Conversation is open-ended. A user can type almost anything, and when the bot fails to understand a sentence that feels simple to the user, the experience becomes frustrating quickly. The user's mental model of what the bot can do is built from the first few interactions, and a mismatch creates disappointment that is hard to recover from.
+What has not changed is that conversation is a difficult interface. A menu is a dull thing, but it tells you what is possible. An empty text box tells you nothing. You try something, and if it fails you do not know whether you used the wrong words or asked for something the bot cannot do. After two or three failures most people stop trying, and they do not come back to see whether it has improved.
 
-This suggests that the best chatbots in 2016 are not the most ambitious ones. A bot that handles flight status checks or pizza ordering — clearly, reliably, without pretending to be a general assistant — is more useful than one that promises general conversation and stumbles on the third question.
+The friendlier the bot sounds, the worse this gets. If it jokes with you, you expect it to understand a joke. Weizenbaum's users made the machine cleverer in their own minds than it was; users today do the same, and then feel cheated.
 
-## What the interest reveals
+It can also go wrong in the other direction. In March Microsoft put a bot called Tay on Twitter which learned from the people who talked to it. Within a day they had taught it to write racist messages, and Microsoft took it down.
 
-The underlying question chatbots raise is whether conversation can replace navigation as a computing interface. Instead of learning where a feature lives inside a menu, the user states what they want. This would lower the barrier to using complex software, particularly on mobile devices where menus are small and precise tapping is difficult.
+## Small and honest
 
-Whether this becomes a durable interface paradigm or a temporary enthusiasm is genuinely unclear in September 2016. The technology for reliable narrow-domain bots is available now. The technology for open-domain conversation that does not mislead users is not. The interesting design question is whether narrow utility, delivered honestly, is enough for a bot to be worth building.
+The useful bots of 2016 are the modest ones. A bot that tells you whether your flight is late has a clear job, and you know at once whether it has done it. It can even offer you buttons, as Messenger allows, and nobody will complain that it is not real conversation. A bot that promises to talk about anything will be caught by the third question.
+
+There is a bigger hope behind all this. Many people are lost in the menus of the programs they use, and it would be a great relief to say what you want and not have to remember where it is kept. I do not know whether that will come from bots like these. For a program that does one thing the technology is ready. For a program that can talk about everything without misleading you, it is not, and calling the first one by the name of the second does not help either of them.
+
+**Sources:** [Facebook Messenger now has 11,000 bots (CNBC)](https://www.cnbc.com/2016/07/01/facebook-messenger-now-has-11000-bots-on-its-platform.html), [Messenger bots and payments (TechCrunch, 12 September 2016)](https://techcrunch.com/2016/09/12/messenger-bot-payments/), [Facebook Messenger chief admits bot launch was "overhyped" (Engadget)](https://www.engadget.com/2016/09/13/facebook-messenger-chief-admits-bot-launch-was-overhyped/)

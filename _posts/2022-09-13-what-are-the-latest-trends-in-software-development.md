@@ -8,38 +8,36 @@ tags:
   - software
 ---
 
-Every year, lists of software development trends appear. Most of them include the same items at different stages of hype. In September 2022, I want to try something different: instead of simply listing what is popular, I want to say what I think is real, what is overstated, and what is worth investing in now.
+Every autumn there are lists of the latest trends in software development, and every autumn they put very different things side by side: a programming language, a business model, a word that somebody invented in the spring. Then people ask which of them they should learn. So here is my own list for September 2022, sorted in another way: what has already become normal, what is real but not finished, and what I think is oversold.
 
-## What is genuinely becoming normal
+## Already normal
 
-**Cloud-native deployment** stopped being a trend years ago and became an expectation. Most new systems are built assuming they will run in a managed cloud environment. Kubernetes for orchestration, managed databases, serverless functions for specific workloads, object storage — these are not cutting-edge choices anymore. They are the default for a large fraction of new projects.
+Nobody should call the **cloud** a trend any more. A new project today usually starts on somebody else's servers, with a managed database and storage that is rented by the gigabyte, and a team that wants its own machines has to explain why. Kubernetes belongs to this group too, although many small projects that use it would be happier without it.
 
-**TypeScript** has moved from "interesting alternative to JavaScript" to "obvious choice for any JavaScript project with more than one contributor." The tooling, the community adoption, and the improvement in refactoring safety have all crossed a threshold where the overhead of using it is clearly worth the cost.
+**TypeScript** has made the same journey. A few years ago you had to argue for it. Now, when more than one person works on a JavaScript project, the argument is needed for leaving it out. The reason is practical: if you rename something in a large program, the compiler tells you everything you have broken, and JavaScript lets your users tell you.
 
-**Infrastructure as code** — defining cloud resources in Terraform, Pulumi, AWS CDK, or similar tools — is following the same path. Teams that manage infrastructure manually are paying a hidden cost in consistency and auditability that becomes obvious after the first serious incident.
+**Automated tests and builds** are in the same place. A project without them feels like a project without version control ten years ago. And cloud settings are increasingly written down in files, with Terraform or something like it, and not clicked together on a web page. The advantage appears on the day something breaks and somebody asks what was changed, and by whom.
 
-**Automated testing and CI/CD** are now expected rather than praised. A project without a CI pipeline feels incomplete in the same way a project without version control would have felt strange ten years ago.
+## Real, but not finished
 
-## What is real but still developing
+GitHub opened **Copilot** to everyone in June for $10 a month. It suggests the next lines while you type, and developers who use it say much the same thing: it is good at code they have written many times before and helpful in a language they do not know well, and it must be watched, because it is wrong with great confidence and knows little about the rest of the project. I believe this will change how we work. I do not yet know whether it will make programs better or only longer.
 
-**AI-assisted coding tools.** GitHub Copilot launched broadly in June 2022, and other similar tools are appearing. The honest assessment from developers using them: they are useful for boilerplate, repetitive patterns, and starting something unfamiliar — but they require careful review, and they do not understand the broader context of a codebase. This is a real shift in the developer experience, not hype, but the extent of its impact on software quality is still unclear.
+**Rust** is growing slowly, which I take as a good sign. Developers have voted it the most loved language in the Stack Overflow survey seven years in a row, and AWS, Microsoft and the Linux kernel developers are putting real work into it. It promises to remove a whole class of memory errors without a garbage collector. In return the compiler refuses your program for reasons that take weeks to understand.
 
-**Rust** is gaining adoption in systems programming, infrastructure tools, and WebAssembly. Mozilla, AWS, Microsoft, and the Linux kernel project have all made commitments to it. The learning curve is real — the borrow checker takes time to internalize — but the appeal of memory safety without a garbage collector is solving a real problem. This one is slow and steady rather than sudden.
+**Platform engineering** is the least glamorous item here. When dozens of teams each invent their own way to put software into production, a company pays for the same work dozens of times. Giving them one good, prepared road is not exciting, but in a large organization it may matter more than the choice of language.
 
-**Platform engineering** as a discipline — internal developer platforms, golden paths, self-service infrastructure — is solving a real coordination problem for larger organizations. When dozens of teams are deploying microservices, having standardized tooling and processes matters. This is less visible than a new language but probably more impactful for most engineering organizations.
+## Oversold
 
-## What is overstated right now
+A year ago we were told that **Web3** would replace the web we have. Since then the Terra currency has collapsed in a few days in May, Celsius has gone bankrupt, and many projects that promised decentralization have delivered mainly complexity. There may be good uses for the technology. I would still ask of every project what an ordinary database would have done worse.
 
-**Web3 and NFTs** dominated discussion in late 2021 and early 2022. By mid-2022, cryptocurrency markets had dropped sharply, several major platforms collapsed, and many projects that promised decentralization delivered mainly complexity. The underlying technology — distributed ledgers, smart contracts — may find durable applications, but the predictions from a year ago look significantly overstated.
+The **metaverse** has the opposite problem: the money is there and the visitors are not. Meta lost $2.8 billion on this part of its business in the second quarter alone. The headsets are heavy, and a meeting in one is still a meeting.
 
-**The metaverse** as a near-term platform for work and social interaction has not materialized in the way it was presented. Building useful virtual environments is genuinely hard. The hardware is still awkward. The use cases that justify the friction are still limited.
+**Low-code tools** are useful, and I would not laugh at them. For an internal form or a report they save weeks. But they are sold as the end of programming, and that has been announced often. When the rules become complicated, somebody has to think them through, and that was always the hard part.
 
-**Low-code platforms** are real and useful for specific things — automating internal workflows, building dashboards, simple forms and integrations. They are not replacing software engineers for applications that require complex logic, custom performance characteristics, or deep integration. The use case is narrower than the marketing suggests.
+## What I am watching
 
-## What I am personally paying attention to
+Two things interest me more than most items on such lists. The first is how much a small team can do now. With rented infrastructure, automatic tests and some help from tools like Copilot, two or three people can run a service that needed a department fifteen years ago.
 
-The combination of mature cloud infrastructure, reliable CI/CD tooling, and increasingly capable AI assistance is creating conditions where individual developers and small teams can build and operate things that previously required much larger groups. That shift in the economics of building software seems more durable and interesting than most of the trend items on this list.
+The second is less cheerful. Last December a hole was found in Log4j, a small logging library, and half the industry spent the holidays finding out whether it was hidden somewhere in its own programs. Most teams could not answer. We build on thousands of packages written by strangers, and we are only beginning to keep a list of them.
 
-Security in the supply chain — the Log4Shell vulnerability at the end of 2021 was a reminder that a small dependency pulled from a public registry can cause problems at enormous scale — is also an area where practices are still catching up to the real risk. Software Bill of Materials (SBOM), dependency scanning, and signed artifacts are all moving from optional to expected.
-
-I do not think every trend needs to be followed. A trend is useful only when it solves a real problem you actually have. The harder skill is distinguishing between ideas that are genuinely becoming part of the infrastructure and ideas that are generating excitement without delivering proportional value.
+As for what to learn, I would not follow the list, mine included. A trend is worth your time when it solves a problem you have. If you do not have the problem yet, learn how the things underneath work. They change more slowly.
