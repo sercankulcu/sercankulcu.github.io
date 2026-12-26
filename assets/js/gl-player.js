@@ -22,6 +22,50 @@ var SCRUB_STEPS = 30;
 function two(n) { return String(n).padStart(2, "0"); }
 function mmss(s) { return two(Math.floor(s / 60)) + ":" + two(s % 60); }
 
+/* "Next" from another scene starts this one at its first second; from the Art page or a shared
+   link it opens at the moment on its picture. */
+function fromScene() {
+  try {
+    var u = new URL(document.referrer);
+    return u.origin === location.origin && /^\/art\/(webgl\/)?(?!webgl\/)[^\/]+\/?$/.test(u.pathname) && u.pathname !== location.pathname;
+  } catch (e) { return false; }
+}
+/* The choice of sound goes along from scene to scene, for as long as the tab is open. */
+function soundWanted() {
+  try { return sessionStorage.getItem("art-sound") === "on"; } catch (e) { return false; }
+}
+function keepSound(on) {
+  try { sessionStorage.setItem("art-sound", on ? "on" : "off"); } catch (e) {}
+}
+/* Carry the sound over: at once where the browser allows it, otherwise at the first click or key. */
+function carrySound(isOn, toggle, btnSound) {
+  var AC = window.AudioContext || window.webkitAudioContext, probe = null;
+  function done() {
+    document.removeEventListener("pointerup", gesture, true);
+    document.removeEventListener("keydown", gesture, true);
+    if (probe) { probe.onstatechange = null; probe.close(); probe = null; }
+  }
+  function start() {
+    done();
+    if (soundWanted() && !isOn()) toggle();
+  }
+  function gesture(e) {
+    if (e.type === "keydown" && (e.ctrlKey || e.metaKey || e.altKey || /^(m|Escape|Tab|Shift)$/i.test(e.key))) return;
+    if (e.target.closest && e.target.closest("a")) return;
+    if (btnSound.contains(e.target)) { done(); return; }
+    start();
+  }
+  window.addEventListener("pageshow", function (e) {
+    if (e.persisted && isOn() !== soundWanted()) toggle();
+  });
+  if (!AC || !soundWanted()) return;
+  document.addEventListener("pointerup", gesture, true);
+  document.addEventListener("keydown", gesture, true);
+  probe = new AC();
+  if (probe.state === "running") { start(); return; }
+  probe.onstatechange = function () { if (probe && probe.state === "running") start(); };
+}
+
 export function mount(o) {
   function $(id) { return document.getElementById(o.prefix + "-" + id); }
   var appEl = document.getElementById(o.app);
@@ -64,7 +108,7 @@ export function mount(o) {
 
   var calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var playing = !calm, onScreen = true, soundOn = false, audio = null;
-  var t = o.t0 || 0, last = 0;
+  var t = fromScene() ? 0 : o.t0 || 0, last = 0;
   /* ?t=12 opens the loop paused at that second, for stills and links to a moment. */
   var q = window.URLSearchParams ? new URLSearchParams(window.location.search) : null;
   if (q && q.has("t")) { t = (((parseFloat(q.get("t")) || 0) % D) + D) % D; playing = false; }
@@ -174,6 +218,7 @@ export function mount(o) {
     if (!audio) audio = o.startAudio ? o.startAudio() : null;
     if (!audio) return;
     soundOn = !soundOn;
+    keepSound(soundOn);
     if (playing && onScreen) audio.ctx.resume();
     audio.out.gain.cancelScheduledValues(audio.ctx.currentTime);
     audio.out.gain.setTargetAtTime(soundOn ? o.gain : 0.0001, audio.ctx.currentTime, 0.6);
@@ -254,6 +299,7 @@ export function mount(o) {
     show();
     reveal();
     requestAnimationFrame(loop);
+    carrySound(function () { return soundOn; }, toggleSound, btnSound);
   });
   return { show: show, resize: resize };
 }

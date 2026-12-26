@@ -7,13 +7,15 @@ Dosya yolu ve adlandırma kuralları `game/` ve `apps/` ile aynıdır (`game/REA
 
 | Yer | Vitrin | Nasıl çizilir |
 |---|---|---|
-| `*.html` (bu klasör) | `/art/` (`_pages/art.md`) | Her sahnenin kendi yazılımsal çizicisi; 320×180 tampon (`cold-store`: 480×270), sabit palet (28–63 renk), çıktı büyütülürken pikseller keskin kalır. 3B kitaplık, resim ya da video yok. |
+| `*.html` (bu klasör) | `/art/` (`_pages/art.md`) | Her sahnenin kendi yazılımsal çizicisi; 320×180 tampon (`cold-store`, `dry-ageing`: 480×270), sabit palet (28–63 renk), çıktı büyütülürken pikseller keskin kalır. 3B kitaplık, resim ya da video yok. |
 | `webgl/*.html` | `/art/webgl/` (`_pages/art-webgl.md`) | three.js (import map ile `cdn.jsdelivr.net`, sürüm 0.170.0), tam çözünürlük, fiziksel tabanlı malzemeler |
 
 İki dizide de ortak kurallar:
 
 - Her kare yalnız zamana bağlıdır ve sahne **48 saniyede** kesintisiz döner (bütün hareketler `t mod 48` ile hesaplanır).
 - Ses varsayılan olarak kapalıdır, WebAudio ile anında üretilir; kayıtlı ses dosyası yoktur.
+  Ses tercihi sekme açık kaldıkça sahneden sahneye taşınır (`sessionStorage`, `art-sound`). "Next" ile gelinen sahne
+  0. saniyeden, vitrinden açılan sahne ise kart görselinin anından başlar.
 - Sahnelerin çoğu, beklenen bir şeyin gelmediği bir yeri gösterir; hareketi ışık ve hava yapar.
 
 ## Ortak kodlar (`assets/js/`)
@@ -22,7 +24,7 @@ Dosya yolu ve adlandırma kuralları `game/` ve `apps/` ile aynıdır (`game/REA
 |---|---|
 | `art-kit.js` | Bütün piksel sahneler: palet indirgeme, çizim tamponu, ışık ve renk geçişleri, oynatıcı kabuğu (`A.mount`) |
 | `art-car.js` | Cars dizisi: sayfadaki `CAR` çizimini açar; kapı, ayna, far, direksiyon ve tekerlek durumunu saate göre birleştirir; arabanın yerini, gölgesini ve yansımasını verir. Arabalar `tools/art_cars.py` ile çizilir (fotoğraf hatlarından); çizimi orada değiştirip betiği çalıştırın (`python tools/art_cars.py opel-astra`; araba başına yaklaşık 2 dakika), `CAR` satırını elle düzeltmeyin |
-| `art-jet.js` | Aircraft dizisi (on uçak): sayfadaki `JET` satırı uçağın küçük 3B modelidir (hareketli kanatçıklar, kapaklar, füze ve bombalar); betik onu canlı çizer, altındaki araziyi/denizi/bulutu geçirir, füze, bomba, işaret fişeği, buhar, alev ve dumanı yapar. Manevralar her sayfada `story: function (t, P, K)` içindedir. Modeller `tools/art_jets.py` ile gerçek ölçülerinden kurulur; `JET` satırını elle düzeltmeyin. Harita kenarları birleşir, kamera 48 saniyede tam sayıda harita geçer (`move`); su dalgalarının katsayıları 0,25'in katı olmalı |
+| `art-jet.js` | Aircraft dizisinin on jeti (Spitfire ve Tiger Moth kendi çizicisini taşır): sayfadaki `JET` satırı uçağın küçük 3B modelidir (hareketli kanatçıklar, kapaklar, füze ve bombalar); betik onu canlı çizer, altındaki araziyi/denizi/bulutu geçirir, füze, bomba, işaret fişeği, buhar, alev ve dumanı yapar. Manevralar her sayfada `story: function (t, P, K)` içindedir. Modeller `tools/art_jets.py` ile gerçek ölçülerinden kurulur; `JET` satırını elle düzeltmeyin. Harita kenarları birleşir, kamera 48 saniyede tam sayıda harita geçer (`move`); su dalgalarının katsayıları 0,25'in katı olmalı |
 | `retro-kit.js` | Eski bilgisayar dizisi (Computers): Disk Check, Blue Screen, Installing, Printing, Copying, Dialling, Defragmenting |
 | `gl-player.js` | Bütün WebGL sahneleri: oynatıcı kabuğu (`mount`) |
 | `gl-cat.js` | WebGL sahnelerinde yürüyen kedi (`makeCat(THREE, tüy, göz)` → `group`, `pose(yol, hız, kuyruk, bakış)`): Snow Under a Lamp, Autumn Courtyard, Library at Night |
@@ -41,15 +43,15 @@ Dosya yolu ve adlandırma kuralları `game/` ve `apps/` ile aynıdır (`game/REA
    three.js satırı tanımaz. `check_site.py` bunu denetler.
 5. **Kart görseli:**
    - Piksel: `images/art/<ad>.png`, 960×540; 320×180 kare 3 kat en yakın komşu ile büyütülür
-     (`cold-store` 480×270'tir, kartı 2 kat büyütülür).
+     (`cold-store` ve `dry-ageing` 480×270'tir, kartları 2 kat büyütülür).
      PNG asıl dosyadır (sahne sayfasının `header.image`'ı ve paylaşım görseli). `/art/` kartı
      `images/art/<ad>.webp`'yi yükler; onu `python tools/make_art_webp.py` PNG'den kayıpsız WebP olarak
      üretir (yarı boyut, pikseller birebir aynı). Betik güncel dosyalara dokunmaz.
    - WebGL: `images/art/webgl/<ad>.webp` (kart ve sayfa başlığı) ve `<ad>.png` (paylaşım görseli, `og_image`).
 6. **Vitrine yerleştirme:**
-   - `/art/` on bir başlıktan birine girer: Outside, Underwater, Rooms, Still lifes, Portraits, At the butcher's, Computers, Cars, Aircraft, radar and air defence, Tanks, Helicopters.
+   - `/art/` on üç başlıktan birine girer: Outside, Underwater, Rooms, Still lifes, Portraits, At the butcher's, Computers, Cars, Aircraft, Radar, Air defence, Tanks, Helicopters.
      Grubun içinde sahne saatine göre (sahnedeki saat satırı, ör. `04:10`) şafaktan gece dörde sıralanır.
-     Uçaklar numara sırasındadır; radar ve füze sahneleri onlardan sonra saate göre gelir. Araba ve uçak sahnelerinin başlığı tam model adıdır (F-16 Fighting Falcon), saat başlığa yazılmaz.
+     Uçaklar numara sırasındadır; numarasız pervaneli uçaklar (Spitfire, Tiger Moth) sondadır. Araba ve uçak sahnelerinin başlığı tam model adıdır (F-16 Fighting Falcon), saat başlığa yazılmaz.
    - `/art/webgl/` dört başlıktan oluşur (Outside, On and under water, Indoors, Space); her başlık kendi içinde saate göre sıralıdır.
 7. **"Next" zinciri:** Her sahnenin altındaki "Next" bağlantısı vitrindeki sıradaki sahneye gider;
    sondaki sahne ilk sahneye döner. Yeni sahne eklenince önceki sahnenin bağlantısı da değişir.

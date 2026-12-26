@@ -3,28 +3,33 @@ layout: archive
 og_image: https://sercankulcu.github.io/images/og/art.jpg
 title: "Art"
 seo_title: "Pixel Art Scenes Drawn in the Browser · Sercan Külcü"
-description: "Small looping scenes drawn pixel by pixel in the browser by hand-written software rasterisers: weather, light and places where nothing arrives."
+description: "Looping pixel art scenes drawn live in the browser: harbours, night trains, fish tanks, old computers, cars, aircraft and tanks, each 48 seconds long."
 permalink: /art/
 author_profile: true
 ---
 
-Scenes drawn pixel by pixel in the browser. No 3D library and no video in any of them: each frame is a pure function of time, rendered into a 320×180 buffer by a software rasteriser written for that scene, reduced to a fixed palette, and looped. The sound is synthesised on the spot rather than recorded.
+Small scenes in pixels, drawn live in your browser. Each one is a short film of 48 seconds that ends where it began, so it can run for as long as you like. There is no video and no 3D library behind them. A program written in plain code works out every frame, most of them only 320 pixels wide, and paints it with a few dozen colours. The sound is made on the spot as well, with no recordings.
 
-Most of them have turned out to be about the same thing: a place where something is expected and nothing comes. The boat stays moored, the train never arrives, the light turns for no one. The weather does the acting.
+Many of the scenes are about waiting. A boat stays at its pier, a night train never stops, a server asks for a tape that nobody brings, and the light and the weather do most of the acting. Others are portraits of machines. The cars are drawn from photographs, and the aircraft, tanks and helicopters are small models that turn, climb and fire at practice targets. There are also fish tanks, a few still lifes, and three visits to the butcher's. Watch any of them to the end, because something small usually happens: a cat sits down to see the film, a moth lands on a screen, a fox comes to look.
 
-Within each group the scenes run through one day, from first light to four in the morning. The aircraft go by number instead, with the radar and the missiles after them.
+Each group follows one day, from first light to the small hours. Only the aircraft go by number, with two old propeller aircraft at the end. "Next" under a scene takes you to the following one from its first second. The sound is off until you turn it on, and then it stays on from scene to scene until you turn it off.
 
-There is also a separate set of [WebGL studies](/art/webgl/) made with three.js, where those rules are set aside.
+A separate set of [WebGL studies](/art/webgl/) is made with three.js, in full resolution and without these limits.
 
+<nav class="collection-years" aria-label="Groups"><a href="#outside">Outside</a> · <a href="#underwater">Underwater</a> · <a href="#rooms">Rooms</a> · <a href="#still-lifes">Still lifes</a> · <a href="#portraits">Portraits</a> · <a href="#butcher">At the butcher's</a> · <a href="#computers">Computers</a> · <a href="#cars">Cars</a> · <a href="#aircraft">Aircraft</a> · <a href="#radar">Radar</a> · <a href="#air-defence">Air defence</a> · <a href="#tanks">Tanks</a> · <a href="#helicopters">Helicopters</a></nav>
 
-<nav class="collection-years" aria-label="Groups"><a href="#outside">Outside</a> · <a href="#underwater">Underwater</a> · <a href="#rooms">Rooms</a> · <a href="#still-lifes">Still lifes</a> · <a href="#portraits">Portraits</a> · <a href="#butcher">At the butcher's</a> · <a href="#computers">Computers</a> · <a href="#cars">Cars</a> · <a href="#aircraft">Aircraft, radar and air defence</a> · <a href="#tanks">Tanks</a> · <a href="#helicopters">Helicopters</a></nav>
-
-<h2 class="collection-year" id="outside">Outside <span class="collection-year__count">11</span></h2>
+<h2 class="collection-year" id="outside">Outside <span class="collection-year__count">12</span></h2>
 
 <div class="art-grid">
 
+  <a class="art-card" href="/art/balloons-at-dawn/">
+    <img src="/images/art/balloons-at-dawn.webp" alt="A red, cream and orange striped hot air balloon rising over misty fairy chimneys at sunrise, smaller balloons behind it and a shepherd dog looking up from a rock, drawn in pixels" fetchpriority="high" width="960" height="540">
+    <span class="art-title">Balloons at Dawn</span>
+    <span class="art-meta">A Cappadocian valley at first light: balloons on one slow wind, sunlight creeping down the fairy chimneys, pigeons leaving a dovecote cut in the rock, and a dog that follows the nearest basket with its head · 56 colours · 48 s loop</span>
+  </a>
+
   <a class="art-card" href="/art/silent-pier/">
-    <img src="/images/art/silent-pier.webp" alt="A wooden pier in morning haze with a fishing boat moored beside it, crates of fish and a large gull landing on them, drawn in pixels" fetchpriority="high" width="960" height="540">
+    <img src="/images/art/silent-pier.webp" alt="A wooden pier in morning haze with a fishing boat moored beside it, crates of fish and a large gull landing on them, drawn in pixels" loading="lazy" width="960" height="540">
     <span class="art-title">Silent Pier</span>
     <span class="art-meta">A Black Sea pier in the morning haze, walked end to end past a fishing boat and a gull at the fish crates to the harbour light, with dolphins rolling beyond it · 50 colours · 48 s loop</span>
   </a>
@@ -91,7 +96,7 @@ There is also a separate set of [WebGL studies](/art/webgl/) made with three.js,
 
 </div>
 
-<h2 class="collection-year" id="underwater">Underwater <span class="collection-year__count">4</span></h2>
+<h2 class="collection-year" id="underwater">Underwater <span class="collection-year__count">6</span></h2>
 
 <div class="art-grid">
 
@@ -99,6 +104,18 @@ There is also a separate set of [WebGL studies](/art/webgl/) made with three.js,
     <img src="/images/art/ornate-wrasse.webp" alt="A green ornate wrasse with a blue head and an orange band swimming above a reef of pink algae, orange sponges and yellow polyps, an octopus on the rock below, drawn in pixels" loading="lazy" width="960" height="540">
     <span class="art-title">Ornate Wrasse</span>
     <span class="art-meta">A Mediterranean reef twelve metres down: a male ornate wrasse, the gün balığı, rowing along the rock with his fins, damselfish in the blue, a passing silver shoal and an octopus that draws in its arms · 61 colours · 48 s loop</span>
+  </a>
+
+  <a class="art-card" href="/art/discus-tank/">
+    <img src="/images/art/discus-tank.webp" alt="Tall round discus with dark bars and red eyes among hanging roots in tea-brown water, tiny young feeding at one parent's side and red-nosed tetras passing below, drawn in pixels" loading="lazy" width="960" height="540">
+    <span class="art-title">Discus Tank</span>
+    <span class="art-meta">An Amazon tank the colour of tea: two discus take turns to feed their young from their own sides, a Heckel discus keeps a smaller fish in its place, and a shoal of rummy-nose tetras passes as one · 61 colours · 48 s loop</span>
+  </a>
+
+  <a class="art-card" href="/art/reef-tank/">
+    <img src="/images/art/reef-tank.webp" alt="Two orange clownfish with white bars above a large anemone, a yellow tang, a red and white cleaner shrimp among glowing corals and a yellow goby at its burrow, drawn in pixels" loading="lazy" width="960" height="540">
+    <span class="art-title">Reef Tank</span>
+    <span class="art-meta">A marine tank at nine in the evening: a pair of clownfish pushing through their anemone, a yellow tang, a cleaner shrimp, a goby and a pistol shrimp that share one burrow, and lamps that fade from white to blue until the corals glow · 62 colours · 48 s loop</span>
   </a>
 
   <a class="art-card" href="/art/malawi-tank/">
@@ -121,7 +138,7 @@ There is also a separate set of [WebGL studies](/art/webgl/) made with three.js,
 
 </div>
 
-<h2 class="collection-year" id="rooms">Rooms <span class="collection-year__count">4</span></h2>
+<h2 class="collection-year" id="rooms">Rooms <span class="collection-year__count">6</span></h2>
 
 <div class="art-grid">
 
@@ -129,6 +146,18 @@ There is also a separate set of [WebGL studies](/art/webgl/) made with three.js,
     <img src="/images/art/exam-hall.webp" alt="An empty lecture hall with low sun through tall windows, an exam announced on the blackboard and the shadow of someone at the open door, drawn in pixels" loading="lazy" width="960" height="540">
     <span class="art-title">Exam Hall</span>
     <span class="art-meta">An empty lecture hall a minute before the exam: low sun through tall windows, a shadow that stops outside the open door and walks on, and a clock that never reaches nine · 46 colours · 48 s loop</span>
+  </a>
+
+  <a class="art-card" href="/art/barber-shop/">
+    <img src="/images/art/barber-shop.webp" alt="An old barber shop at closing time with two red leather and chrome chairs, a canary in a cage and a long mirror that shows the blue evening street behind the viewer, drawn in pixels" loading="lazy" width="960" height="540">
+    <span class="art-title">Barber Shop, 9 PM</span>
+    <span class="art-meta">An old barber shop at closing time: a chair still turning after the last customer, a tram whose light crosses the mirror, and a man who reads the sign on the door and walks on · 58 colours · 48 s loop</span>
+  </a>
+
+  <a class="art-card" href="/art/last-screening/">
+    <img src="/images/art/last-screening.webp" alt="An empty old cinema with rows of worn red seats and a red curtain, a black-and-white film of a ship on the screen and a cat watching from the back of a seat, drawn in pixels" loading="lazy" width="960" height="540">
+    <span class="art-title">Last Screening, 11 PM</span>
+    <span class="art-meta">The last showing in an old cinema with nobody in: a film that sticks and burns, a torch at the side curtain, and a cat that sits down to watch the ship · 58 colours · 48 s loop</span>
   </a>
 
   <a class="art-card" href="/art/night-lab/">
@@ -175,9 +204,15 @@ There is also a separate set of [WebGL studies](/art/webgl/) made with three.js,
 
 </div>
 
-<h2 class="collection-year" id="portraits">Portraits <span class="collection-year__count">2</span></h2>
+<h2 class="collection-year" id="portraits">Portraits <span class="collection-year__count">3</span></h2>
 
 <div class="art-grid">
+
+  <a class="art-card" href="/art/the-tortoise-trainer/">
+    <img src="/images/art/the-tortoise-trainer.webp" alt="A stooping man in a long red robe holding a flute behind his back and watching five tortoises eat leaves by a blue-tiled wall, drawn in pixels" loading="lazy" width="960" height="540">
+    <span class="art-title">The Tortoise Trainer</span>
+    <span class="art-meta">After Osman Hamdi Bey's painting of 1906: light from the low window crosses the floor, the flute knocks twice, and the tortoises go on eating · 61 colours · 48 s loop</span>
+  </a>
 
   <a class="art-card" href="/art/park-guell/">
     <img src="/images/art/park-guell.webp" alt="A man sitting with open arms on Gaudí's mosaic bench at Park Güell, with Barcelona behind him, drawn in pixels" width="960" height="540">
@@ -193,9 +228,21 @@ There is also a separate set of [WebGL studies](/art/webgl/) made with three.js,
 
 </div>
 
-<h2 class="collection-year" id="butcher">At the butcher's <span class="collection-year__count">1</span></h2>
+<h2 class="collection-year" id="butcher">At the butcher's <span class="collection-year__count">3</span></h2>
 
 <div class="art-grid">
+
+  <a class="art-card" href="/art/marbling/">
+    <img src="/images/art/marbling.webp" alt="A rib-eye slice on a blue belt under a camera and a glowing ring light, beside a display that outlines the main muscle and marks its fat in yellow, drawn in pixels" loading="lazy" width="960" height="540">
+    <span class="art-title">Marbling</span>
+    <span class="art-meta">Two rib-eye slices take turns under a camera: the display finds the muscle, parts fat from lean and measures the marbling · 56 colours · 48 s loop</span>
+  </a>
+
+  <a class="art-card" href="/art/dry-ageing/">
+    <img src="/images/art/dry-ageing.webp" alt="A steel ageing cabinet with a glass door, four bone-in cuts of beef with paper tags on its shelves, a data logger drawing a weight-loss curve and a lit empty shop behind a window, drawn in pixels" loading="lazy" width="960" height="540">
+    <span class="art-title">Dry Ageing</span>
+    <span class="art-meta">Four cuts of beef in an ageing cabinet: 35 days pass, the meat darkens and shrinks while a logger draws the weight it loses, and a shop light goes on but nobody comes in · 57 colours · 48 s loop</span>
+  </a>
 
   <a class="art-card" href="/art/cold-store/">
     <img src="/images/art/cold-store.webp" alt="A beef carcass hanging from a hook in a dim green cold store, a door at the back rolled up a little with light and mist coming in, drawn in pixels" loading="lazy" width="960" height="540">
@@ -205,7 +252,7 @@ There is also a separate set of [WebGL studies](/art/webgl/) made with three.js,
 
 </div>
 
-<h2 class="collection-year" id="computers">Computers <span class="collection-year__count">7</span></h2>
+<h2 class="collection-year" id="computers">Computers <span class="collection-year__count">9</span></h2>
 
 <div class="art-grid">
 
@@ -233,6 +280,12 @@ There is also a separate set of [WebGL studies](/art/webgl/) made with three.js,
     <span class="art-meta">A teachers' room on a winter evening: an exam stuck in the print queue, an inkjet that tries and gives no page, a street lamp flickering on and a lit bus going by · 63 colours · 48 s loop</span>
   </a>
 
+  <a class="art-card" href="/art/low-battery/">
+    <img src="/images/art/low-battery.webp" alt="A table by a ferry window at dusk with a thick black laptop showing an unsaved letter and a low battery warning, a glass of tea, a mobile phone and a charger whose plug lies below an empty socket, drawn in pixels" loading="lazy" width="960" height="540">
+    <span class="art-title">Low Battery, 8 PM</span>
+    <span class="art-meta">A ferry at dusk: an old laptop counts down to sleep over an unsaved letter, a moth walks on the screen, a lighthouse goes by and the plug lies under the socket · 63 colours · 48 s loop</span>
+  </a>
+
   <a class="art-card" href="/art/copying/">
     <img src="/images/art/copying.webp" alt="An office at night with a green desk lamp, a CRT showing a file copy stuck at five seconds, a snowy city in the window and a figure behind a frosted door, drawn in pixels" loading="lazy" width="960" height="540">
     <span class="art-title">Copying, 11 PM</span>
@@ -251,11 +304,23 @@ There is also a separate set of [WebGL studies](/art/webgl/) made with three.js,
     <span class="art-meta">An old computer alone in a dark bedroom: blocks moved one by one to 99%, then it starts again, while rain runs down the window and headlamps slide through the blinds · 61 colours · 48 s loop</span>
   </a>
 
+  <a class="art-card" href="/art/backing-up/">
+    <img src="/images/art/backing-up.webp" alt="A small server room at night with a beige rack holding two tape reels, a server and its drive bays, a green text screen asking for tape 2 of 3, and torchlight behind a door with wired glass, drawn in pixels" loading="lazy" width="960" height="540">
+    <span class="art-title">Backing Up, 3 AM</span>
+    <span class="art-meta">A server room at night: the backup fills its first tape and asks for the second, the lights fail for a moment, a torch passes behind the door and nobody comes · 58 colours · 48 s loop</span>
+  </a>
+
 </div>
 
-<h2 class="collection-year" id="cars">Cars <span class="collection-year__count">5</span></h2>
+<h2 class="collection-year" id="cars">Cars <span class="collection-year__count">6</span></h2>
 
 <div class="art-grid">
+
+  <a class="art-card" href="/art/chevrolet-3100/">
+    <img src="/images/art/chevrolet-3100.webp" alt="A faded green 1950 Chevrolet 3100 pickup with sacks of hazelnuts in its slatted bed, parked on a dirt road above the Black Sea at sunrise, a hen by the bumper and mist in the valley below, drawn in pixels" loading="lazy" width="960" height="540">
+    <span class="art-title">Chevrolet 3100</span>
+    <span class="art-meta">A faded green 1950 Chevrolet 3100 on a hill road above the Black Sea at harvest time, with sacks of hazelnuts behind its wooden slats. The door opens on a lit cab, the engine shakes the body, the wipers clear the dew and a startled hen runs off · 55 colours · 48 s loop</span>
+  </a>
 
   <a class="art-card" href="/art/renault-kadjar/">
     <img src="/images/art/renault-kadjar.webp" alt="A white Renault Kadjar parked by the rail on a ferry's wet car deck at dawn on the Dardanelles, drawn in pixels" loading="lazy" width="960" height="540">
@@ -289,7 +354,7 @@ There is also a separate set of [WebGL studies](/art/webgl/) made with three.js,
 
 </div>
 
-<h2 class="collection-year" id="aircraft">Aircraft, radar and air defence <span class="collection-year__count">13</span></h2>
+<h2 class="collection-year" id="aircraft">Aircraft <span class="collection-year__count">12</span></h2>
 
 <div class="art-grid">
 
@@ -353,10 +418,52 @@ There is also a separate set of [WebGL studies](/art/webgl/) made with three.js,
     <span class="art-meta">A Nighthawk with its lights off crosses a sleeping city: street lamps in rows, dark parks, a small cold moon. It turns on its side over the sleeping city, and opens and shuts its empty bays · 50 colours · 48 s loop</span>
   </a>
 
+  <a class="art-card" href="/art/spitfire/">
+    <img src="/images/art/spitfire.webp" alt="A Supermarine Spitfire Mk IX in dark green and grey, with elliptical wings, a white spinner and a small Turkish flag on the tail, flying above broken morning cloud and a green coast, its shadow inside a faint coloured ring on the cloud below, drawn in pixels" loading="lazy" width="960" height="540">
+    <span class="art-title">Supermarine Spitfire</span>
+    <span class="art-meta">A Spitfire Mk IX above broken morning cloud and a green coast. It coughs a few puffs of exhaust, rolls slowly right round, slips through a wisp of cloud and tries its wheels · 60 colours · 48 s loop</span>
+  </a>
+
+  <a class="art-card" href="/art/tiger-moth/">
+    <img src="/images/art/tiger-moth.webp" alt="A yellow Tiger Moth biplane with two open cockpits and a pilot in a red scarf flying low over a stubble field with round bales, its shadow beside it, a river and rows of poplars behind, drawn in pixels" loading="lazy" width="960" height="540">
+    <span class="art-title">de Havilland Tiger Moth</span>
+    <span class="art-meta">It shares warm air with circling storks, flies one loop and one steep turn, and crosses the river low enough to scatter the sheep · 62 colours · 48 s loop</span>
+  </a>
+
+</div>
+
+<h2 class="collection-year" id="radar">Radar <span class="collection-year__count">3</span></h2>
+
+<div class="art-grid">
+
+  <a class="art-card" href="/art/weather-radar/">
+    <img src="/images/art/weather-radar.webp" alt="A weather radar screen beside a window: a line of thunderstorms in green, yellow and red crosses a coastline map with one cell outlined in red, while lightning strikes the sea outside, drawn in pixels" loading="lazy" width="960" height="540">
+    <span class="art-title">Weather Radar, 4:35 PM</span>
+    <span class="art-meta">Two hours of a summer thunderstorm line, replayed scan by scan at a coastal station: one cell earns a hail warning, and the sky outside darkens and flashes · 55 colours · 48 s loop</span>
+  </a>
+
   <a class="art-card" href="/art/radar-watch/">
     <img src="/images/art/radar-watch.webp" alt="A ship's radar display with a round blue plot, orange range rings, yellow echoes and a coastline between two dark panels of green readings, drawn in pixels" loading="lazy" width="960" height="540">
     <span class="art-title">Radar Watch, 7:52 PM</span>
     <span class="art-meta">A ship's radar in the Dover Strait on a January evening: the sweep comes round, echoes light up and fade, and one ferry draws slowly away · 28 colours · 48 s loop</span>
+  </a>
+
+  <a class="art-card" href="/art/approach-control/">
+    <img src="/images/art/approach-control.webp" alt="An air traffic radar display in a dark room, green labels following arrivals around to the runway and two labels in red, beside a board of paper strips, a desk lamp and a mug of tea, drawn in pixels" loading="lazy" width="960" height="540">
+    <span class="art-title">Approach Control, 11:20 PM</span>
+    <span class="art-meta">An approach radar late at night: arrivals turn on to final one after another, a handover blinks until it is accepted, and two labels go red until a departure turns away · 57 colours · 48 s loop</span>
+  </a>
+
+</div>
+
+<h2 class="collection-year" id="air-defence">Air defence <span class="collection-year__count">3</span></h2>
+
+<div class="art-grid">
+
+  <a class="art-card" href="/art/korkut/">
+    <img src="/images/art/korkut.webp" alt="A Korkut air defence gun on the steppe at dusk: a green tracked vehicle with a radar drum on its turret and twin barrels raised, firing a burst of tracer, with a command vehicle and a full moon behind, drawn in pixels" loading="lazy" width="960" height="540">
+    <span class="art-title">Korkut Air Defence System</span>
+    <span class="art-meta">It comes over a rise, follows a red practice sleeve towed by a small drone, fires in short bursts, and a ground squirrel comes out to look at the empty cases · 62 colours · 48 s loop</span>
   </a>
 
   <a class="art-card" href="/art/rapier/">
@@ -376,6 +483,7 @@ There is also a separate set of [WebGL studies](/art/webgl/) made with three.js,
 <h2 class="collection-year" id="tanks">Tanks <span class="collection-year__count">3</span></h2>
 
 <div class="art-grid">
+
   <a class="art-card" href="/art/leopard-2a4/">
     <img src="/images/art/leopard-2a4.webp" alt="A Leopard 2A4 tank in green, brown and black with a small Turkish flag on its turret, firing its gun over snow beside a dark pine forest while a fox watches, drawn in pixels" loading="lazy" width="960" height="540">
     <span class="art-title">Leopard 2A4</span>
@@ -399,11 +507,13 @@ There is also a separate set of [WebGL studies](/art/webgl/) made with three.js,
 <h2 class="collection-year" id="helicopters">Helicopters <span class="collection-year__count">3</span></h2>
 
 <div class="art-grid">
+
   <a class="art-card" href="/art/t129-atak/">
     <img src="/images/art/t129-atak.webp" alt="A T129 ATAK in green, sand and black camouflage hovers in front of a sunlit cliff, its chin gun lowered and pine trees far below, drawn in pixels" loading="lazy" width="960" height="540">
     <span class="art-title">T129 ATAK</span>
     <span class="art-meta">It rises from behind a ledge, runs low along the river, fires at a practice board and breaks away with flares · 59 colours · 48 s loop</span>
   </a>
+
   <a class="art-card" href="/art/black-hawk/">
     <img src="/images/art/black-hawk.webp" alt="A Black Hawk helicopter in green, tan and black climbing away from a mountain lake with a dripping orange bucket swinging on its line, a rainbow behind its tail and autumn forest below, drawn in pixels" loading="lazy" width="960" height="540">
     <span class="art-title">S-70 Black Hawk</span>

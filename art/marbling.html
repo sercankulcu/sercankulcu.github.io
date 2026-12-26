@@ -1,0 +1,1204 @@
+---
+layout: without-sidebar
+title: "Marbling"
+description: "A rib-eye slice lies under a ring light and a camera, drawn in pixels, while a display finds the muscle and measures the fat in it."
+permalink: /art/marbling/
+header:
+  image: art/marbling.png
+excerpt: "Two rib-eye slices take turns under a camera and a ring light. The display finds the main muscle, tries one level after another to part fat from lean, counts the flecks and gives the share of marbling, all worked out from the drawn slice itself, looping every 48 seconds."
+---
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,8..60,300;0,8..60,400;1,8..60,300&family=IBM+Plex+Mono:wght@400;500&display=swap">
+
+<style>
+.page__hero { display: none; }
+
+.marbling-app,
+.marbling-app *,
+.marbling-app *::before,
+.marbling-app *::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.marbling-app {
+  --mb-frame: #070b0e;
+  --mb-ink: #b6b3a6;
+  --mb-dim: #86837a;
+  --mb-line: #2a2b26;
+  --mb-accent: #e4887c;
+  width: min(940px, calc(100% - 24px));
+  margin: .5rem auto 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: var(--mb-ink);
+}
+
+.marbling-slate {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.marbling-app .marbling-slate h1 {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-family: "Newsreader", Georgia, "Times New Roman", serif;
+  font-weight: 300;
+  font-style: italic;
+  font-size: clamp(20px, 2.6vw, 28px);
+  line-height: 1.2;
+  letter-spacing: .01em;
+  color: var(--mb-accent);
+}
+.marbling-slate .mb-where {
+  font-size: 10px;
+  letter-spacing: .17em;
+  text-transform: uppercase;
+  color: var(--mb-dim);
+  white-space: nowrap;
+}
+.marbling-slate .mb-rule {
+  flex: 1 1 40px;
+  min-width: 24px;
+  height: 1px;
+  background: var(--mb-line);
+  transform: translateY(-5px);
+}
+
+.marbling-screen {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 74vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--mb-frame);
+  border: 1px solid var(--mb-line);
+  overflow: hidden;
+  cursor: pointer;
+}
+.marbling-screen:focus-visible { outline: 2px solid var(--mb-accent); outline-offset: 2px; }
+.marbling-screen canvas {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.marbling-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.marbling-app button.mb-key {
+  appearance: none;
+  background: transparent;
+  border: 1px solid var(--mb-line);
+  border-radius: 0;
+  color: var(--mb-ink);
+  width: 34px;
+  height: 34px;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  margin: 0;
+  flex: 0 0 auto;
+  cursor: pointer;
+  transition: border-color .15s, color .15s;
+}
+.marbling-app button.mb-key:hover { border-color: #4a4b42; color: var(--mb-accent); background: transparent; }
+.marbling-app button.mb-key:focus-visible { outline: 2px solid var(--mb-accent); outline-offset: 2px; }
+.marbling-app button.mb-key svg { width: 14px; height: 14px; fill: currentColor; }
+
+.marbling-app input[type="range"] {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: 1 1 auto;
+  min-width: 60px;
+  height: 34px;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.marbling-app input[type="range"]:focus-visible { outline: 2px solid var(--mb-accent); outline-offset: 2px; }
+.marbling-app input[type="range"]::-webkit-slider-runnable-track { height: 1px; background: var(--mb-line); }
+.marbling-app input[type="range"]::-moz-range-track { height: 1px; background: var(--mb-line); }
+.marbling-app input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 3px; height: 13px; margin-top: -6px;
+  background: var(--mb-accent); border: 0; border-radius: 0;
+}
+.marbling-app input[type="range"]::-moz-range-thumb {
+  width: 3px; height: 13px;
+  background: var(--mb-accent); border: 0; border-radius: 0;
+}
+
+.marbling-clock {
+  font-size: 11px;
+  letter-spacing: .08em;
+  color: var(--mb-dim);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+
+.marbling-screen:fullscreen {
+  max-height: none;
+  aspect-ratio: auto;
+  border: 0;
+  cursor: none;
+}
+.marbling-screen:-webkit-full-screen { max-height: none; border: 0; }
+
+.marbling-keys {
+  margin: -2px 0 0;
+  font-size: 10px;
+  letter-spacing: .08em;
+  color: var(--mb-dim);
+}
+@media (hover: none) { .marbling-keys { display: none; } }
+
+.marbling-back {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: .6rem 0 0;
+  font-size: 12px;
+  letter-spacing: .06em;
+}
+.marbling-back a {
+  color: var(--mb-dim);
+  text-decoration: none;
+  border-bottom: 1px solid var(--mb-line);
+  padding-bottom: 1px;
+}
+.marbling-back a:hover {
+  color: var(--mb-accent);
+  border-bottom-color: var(--mb-accent);
+}
+
+@media (max-width: 520px) {
+  .marbling-slate .mb-rule { display: none; }
+  .marbling-slate .mb-where { white-space: normal; }
+}
+</style>
+
+<div class="marbling-app" id="marbling-app">
+
+  <div class="marbling-slate">
+    <h1>Marbling</h1>
+    <span class="mb-rule"></span>
+    <span class="mb-where">Grading table · 10:40 AM · cold</span>
+  </div>
+
+  <div role="button" class="marbling-screen" id="mb-screen" tabindex="0" aria-label="Play or pause the scene">
+    <canvas id="mb-stage" width="1280" height="720" aria-label="A rib-eye slice lies on a blue belt under a camera and a ring light. The display beside it finds the main muscle, separates fat from lean and gives the share of marbling"></canvas>
+  </div>
+
+  <div class="marbling-bar">
+    <button class="mb-key" id="mb-play" type="button" aria-label="Pause" title="Pause (Space)">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path id="mb-ico-play" d="M4 2h3v12H4zM9 2h3v12H9z"></path></svg>
+    </button>
+    <input type="range" id="mb-scrub" min="0" max="1439" step="1" value="630" aria-label="Time">
+    <span class="marbling-clock" id="mb-clock">00:21 / 00:48</span>
+    <button class="mb-key" id="mb-sound" type="button" aria-label="Sound on" title="Sound on (M)">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path id="mb-ico-sound" d="M3 6h2.5L9 3v10L5.5 10H3zM11.2 5.1l1-1c2.4 2 2.4 5.8 0 7.8l-1-1c1.7-1.5 1.7-4.3 0-5.8z"></path></svg>
+    </button>
+    <button class="mb-key" id="mb-full" type="button" aria-label="Fullscreen" title="Fullscreen (F)">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path id="mb-ico-full" d="M2 2h5v2H4v3H2zM9 2h5v5h-2V4H9zM2 9h2v3h3v2H2zM12 9h2v5H9v-2h3z"></path></svg>
+    </button>
+  </div>
+
+  <p class="marbling-keys">Space play/pause · ← → one second · F fullscreen · M sound</p>
+
+  <p class="marbling-back"><a href="/art/">← Art</a><a class="marbling-next" href="/art/dry-ageing/">Next: Dry Ageing →</a></p>
+
+</div>
+
+<script src="/assets/js/art-kit.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  var A = ArtKit;
+  var TAU = Math.PI * 2;
+  var W = 480, H = 270;
+  var DURATION = 48, FPS = 30;
+  var FRAMES = DURATION * FPS;
+  var CYCLE = 24;
+
+  var PALETTE = [
+    /* cold steel, wall and belt */
+    "#070b0e", "#0c1317", "#121c21", "#18262c", "#1f3037", "#273c44", "#314a52", "#3d5a62", "#4b6b73", "#5c7e85",
+    "#719399", "#8aa9ad", "#a5c0c2", "#c2d7d7", "#deecea", "#f6fdfb",
+    "#0d2230", "#123042", "#184257", "#21566d", "#2e6c83",
+    /* lean meat */
+    "#1c090d", "#2d0d13", "#40111a", "#541520", "#691a26", "#7e1f2b", "#942631", "#a93038", "#bb3f43", "#cb5451",
+    "#d86c64", "#e4887c", "#86525a", "#a9787c",
+    /* fat and membrane */
+    "#4d3634", "#6b4c47", "#89665d", "#a58073", "#bd9b8a", "#d1b3a0", "#e1c8b4", "#eedbc8", "#f8ecdd", "#cf9a8c",
+    /* paler lips of fat in the cold light */
+    "#c9d3cd", "#e6e9e0",
+    /* the display */
+    "#06110f", "#0c211d", "#14392f", "#1f5a49", "#2f8468", "#57c79a", "#a8f2cc", "#ffd75e", "#e09a35", "#8a5a24"
+  ].map(A.hex);
+  var LUT = A.lut(PALETTE);
+
+  var FILM = A.film(W, H);
+  var film = FILM.canvas, filmContext = FILM.ctx, frame = FILM.frame, px = FILM.px;
+  for (var alphaIndex = 3; alphaIndex < px.length; alphaIndex += 4) px[alphaIndex] = 255;
+
+  /* ---------- small helpers ---------- */
+
+  function clamp(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); }
+  function clamp01(v) { return clamp(v, 0, 1); }
+  function ease(v) { v = clamp01(v); return v * v * (3 - 2 * v); }
+  function between(t, a, b) { return clamp01((t - a) / (b - a)); }
+  function mix(a, b, k) { return a + (b - a) * k; }
+
+  function randomFrom(seed) {
+    var state = seed;
+    return function () {
+      state = (state * 16807) % 2147483647;
+      return state / 2147483647;
+    };
+  }
+
+  function lattice(ix, iy, seed) { return A.frac(Math.sin(ix * 127.1 + iy * 311.7 + seed * 74.7) * 43758.5453); }
+  function noise(x, y, seed) {
+    var ix = Math.floor(x), iy = Math.floor(y), fx = ease(x - ix), fy = ease(y - iy);
+    var top = mix(lattice(ix, iy, seed), lattice(ix + 1, iy, seed), fx);
+    var low = mix(lattice(ix, iy + 1, seed), lattice(ix + 1, iy + 1, seed), fx);
+    return mix(top, low, fy);
+  }
+
+  /* ---------- the slices: drawn at three times the camera's resolution, then averaged down ---------- */
+
+  var MAP_W = 204, MAP_H = 116, FINE = 3;
+  var FINE_W = MAP_W * FINE, FINE_H = MAP_H * FINE;
+  var MM_PER_PIXEL = 1.1;
+  var OUTSIDE = 0, FAT = 1, CAP = 2, EYE = 3, SIDE = 4, CHINE = 5, TAIL = 6;
+  var BELT_COLOUR = [17, 40, 52];
+
+  /* Outlines measured on a photograph of a cut from the thin end of the rib, without its bone. */
+  var CUT_A = {
+    seed: 71,
+    outline: [[96, 232], [180, 166], [300, 130], [430, 122], [560, 136], [700, 166], [820, 214], [922, 268], [954, 326], [940, 390], [896, 430], [800, 446], [705, 452], [610, 474], [505, 522], [425, 584], [350, 596], [250, 572], [190, 528], [148, 470], [118, 390], [96, 300]],
+    muscles: [
+      [CAP, [[212, 186], [300, 150], [400, 142], [462, 152], [502, 186], [470, 205], [402, 184], [345, 203], [278, 232], [236, 270], [212, 330], [186, 364], [160, 330], [150, 258], [200, 232]]],
+      [EYE, [[238, 310], [286, 262], [350, 230], [395, 222], [413, 240], [400, 290], [380, 320], [430, 284], [482, 250], [560, 218], [612, 224], [642, 192], [700, 184], [755, 206], [784, 252], [778, 312], [742, 364], [690, 404], [600, 438], [505, 470], [440, 516], [398, 566], [340, 574], [268, 550], [222, 498], [198, 440], [208, 372]]],
+      [SIDE, [[722, 408], [778, 362], [838, 352], [860, 380], [904, 384], [908, 412], [805, 428], [730, 424]]],
+      [CHINE, [[150, 420], [172, 428], [204, 492], [244, 548], [196, 522], [158, 470]]],
+      [TAIL, [[838, 246], [898, 272], [936, 302], [938, 336], [912, 326], [878, 290]]]
+    ],
+    veins: 25, dots: 150, veinWidth: 1.45, lean: [176, 41, 47]
+  };
+  /* A richer cut from nearer the shoulder: a longer, thicker cap and a rounder eye. */
+  var CUT_B = {
+    seed: 1307,
+    outline: [[98, 262], [150, 186], [250, 134], [390, 112], [540, 116], [690, 142], [810, 188], [900, 250], [946, 328], [930, 404], [872, 450], [770, 478], [670, 506], [560, 552], [450, 592], [340, 600], [236, 578], [170, 528], [128, 450], [100, 356]],
+    muscles: [
+      [CAP, [[166, 252], [226, 184], [330, 146], [452, 132], [580, 142], [682, 172], [744, 214], [716, 238], [640, 216], [548, 202], [448, 206], [350, 230], [272, 270], [222, 330], [196, 402], [166, 400], [146, 330]]],
+      [EYE, [[256, 330], [310, 282], [392, 246], [486, 238], [522, 262], [556, 236], [640, 242], [712, 268], [752, 312], [752, 370], [706, 418], [620, 458], [530, 500], [450, 548], [360, 562], [286, 536], [240, 482], [226, 404]]],
+      [SIDE, [[762, 442], [790, 396], [846, 376], [892, 392], [886, 424], [836, 446]]],
+      [CHINE, [[150, 438], [176, 446], [206, 504], [262, 560], [206, 540], [166, 494]]],
+      [TAIL, [[806, 236], [858, 268], [902, 318], [908, 356], [880, 346], [840, 300]]]
+    ],
+    veins: 58, dots: 380, veinWidth: 1.75, lean: [184, 48, 53]
+  };
+
+  /* A closed smooth curve through the measured points, slightly uneven like a knife cut. */
+  function smoothOutline(points, seed) {
+    var curve = [], n = points.length;
+    for (var i = 0; i < n; i++) {
+      var p0 = points[(i + n - 1) % n], p1 = points[i], p2 = points[(i + 1) % n], p3 = points[(i + 2) % n];
+      for (var s = 0; s < 10; s++) {
+        var t = s / 10, t2 = t * t, t3 = t2 * t, out = [0, 0];
+        for (var axis = 0; axis < 2; axis++) {
+          out[axis] = 0.5 * (2 * p1[axis] + (p2[axis] - p0[axis]) * t + (2 * p0[axis] - 5 * p1[axis] + 4 * p2[axis] - p3[axis]) * t2 + (3 * p1[axis] - p0[axis] - 3 * p2[axis] + p3[axis]) * t3);
+        }
+        var wobbleX = (noise(out[0] / 26, out[1] / 26, seed) - 0.5) * 11;
+        var wobbleY = (noise(out[0] / 26, out[1] / 26, seed + 9) - 0.5) * 11;
+        curve.push([(out[0] + wobbleX - 70) * 0.222 * FINE, (out[1] + wobbleY - 98) * 0.222 * FINE]);
+      }
+    }
+    return curve;
+  }
+
+  function fillOutline(curve, target, value) {
+    for (var y = 0; y < FINE_H; y++) {
+      var crossings = [], n = curve.length, middle = y + 0.5;
+      for (var i = 0; i < n; i++) {
+        var a = curve[i], b = curve[(i + 1) % n];
+        if ((a[1] <= middle) !== (b[1] <= middle)) crossings.push(a[0] + (b[0] - a[0]) * (middle - a[1]) / (b[1] - a[1]));
+      }
+      crossings.sort(function (p, q) { return p - q; });
+      for (var c = 0; c + 1 < crossings.length; c += 2) {
+        for (var x = Math.max(0, Math.ceil(crossings[c])); x < Math.min(FINE_W, crossings[c + 1]); x++) target[y * FINE_W + x] = value;
+      }
+    }
+  }
+
+  /* One fleck of fat inside a muscle. */
+  function dab(slice, x, y, radius, strength, muscle) {
+    var x0 = Math.floor(x - radius), x1 = Math.ceil(x + radius), y0 = Math.floor(y - radius), y1 = Math.ceil(y + radius);
+    for (var yy = y0; yy <= y1; yy++) for (var xx = x0; xx <= x1; xx++) {
+      if (xx < 0 || yy < 0 || xx >= FINE_W || yy >= FINE_H) continue;
+      var i = yy * FINE_W + xx, dx = xx - x, dy = yy - y;
+      if (slice.region[i] !== muscle || dx * dx + dy * dy > radius * radius) continue;
+      if (slice.fat[i] < strength) slice.fat[i] = strength;
+    }
+  }
+
+  /* A vein of fat wanders between the muscle bundles, thins out and now and then forks. */
+  function vein(slice, random, x, y, angle, length, width, muscle, depth) {
+    var bend = (random() - 0.5) * 0.10;
+    for (var step = 0; step < length; step++) {
+      var along = step / length, taper = Math.sin(Math.PI * Math.min(1, 0.18 + along * 0.82));
+      var swell = 0.55 + 0.9 * noise(x / 9, y / 9, 4);
+      dab(slice, x, y, Math.max(0.6, width * taper * swell), 0.92, muscle);
+      bend += (random() - 0.5) * 0.09; bend *= 0.93;
+      angle += bend + (noise(x / 14, y / 14, 6) - 0.5) * 0.34;
+      x += Math.cos(angle); y += Math.sin(angle);
+      if (depth > 0 && random() < 0.022) vein(slice, random, x, y, angle + (random() < 0.5 ? -1 : 1) * (0.6 + random() * 0.6), length * 0.5, width * 0.75, muscle, depth - 1);
+    }
+  }
+
+  function marble(slice, cut, random) {
+    var spots = [], i;
+    for (i = 0; i < FINE_W * FINE_H; i++) if (slice.region[i] >= CAP) spots.push(i);
+    function anySpot() { return spots[Math.floor(random() * spots.length)]; }
+    for (i = 0; i < cut.veins; i++) {
+      var spot = anySpot(), x = spot % FINE_W, y = Math.floor(spot / FINE_W);
+      vein(slice, random, x, y, 1.35 + (random() - 0.5) * 1.7, 18 + random() * 58, cut.veinWidth * (0.6 + random() * 0.9), slice.region[spot], 2);
+    }
+    for (i = 0; i < cut.dots; i++) {
+      var dotSpot = anySpot(), dx = dotSpot % FINE_W, dy = Math.floor(dotSpot / FINE_W);
+      vein(slice, random, dx, dy, random() * TAU, 2 + random() * 9, 0.8 + random() * 1.1, slice.region[dotSpot], 0);
+    }
+  }
+
+  function drawSlice(cut) {
+    var slice = { region: new Uint8Array(FINE_W * FINE_H), fat: new Float32Array(FINE_W * FINE_H) };
+    var random = randomFrom(cut.seed), i, x, y;
+    fillOutline(smoothOutline(cut.outline, cut.seed), slice.region, FAT);
+    cut.muscles.forEach(function (m) { fillOutline(smoothOutline(m[1], cut.seed + m[0]), slice.region, m[0]); });
+    marble(slice, cut, random);
+
+    var rgb = new Float32Array(MAP_W * MAP_H * 3), cover = new Float32Array(MAP_W * MAP_H), lean = new Float32Array(MAP_W * MAP_H);
+    /* Slow changes of colour are worked out once for each pixel of the camera. */
+    var slowLean = new Float32Array(MAP_W * MAP_H), slowCream = new Float32Array(MAP_W * MAP_H), slowBlush = new Float32Array(MAP_W * MAP_H);
+    for (y = 0; y < MAP_H; y++) for (x = 0; x < MAP_W; x++) {
+      if (!slice.region[(y * FINE + 1) * FINE_W + x * FINE + 1]) continue;
+      i = y * MAP_W + x;
+      slowLean[i] = 0.16 * noise(x * 3 / 40, y * 3 / 34, cut.seed + 3);
+      slowCream[i] = 0.10 * noise(x * 3 / 11, y * 3 / 8, cut.seed + 5) + 0.05 * noise(x, y, cut.seed + 6);
+      slowBlush[i] = Math.max(0, noise(x / 8, y / 4, cut.seed + 8) - 0.52) * 0.9;
+    }
+    for (y = 0; y < FINE_H; y++) for (x = 0; x < FINE_W; x++) {
+      i = y * FINE_W + x;
+      var region = slice.region[i], to = Math.floor(y / FINE) * MAP_W + Math.floor(x / FINE), share = 1 / (FINE * FINE);
+      if (region === OUTSIDE) continue;
+      var fat = region === FAT ? 1 : slice.fat[i];
+      /* Muscle is made of bundles: fine cells, a slow change of colour, and a darker cap. */
+      var bundle = 0.80 + (region === FAT ? 0 : 0.26 * noise(x / 4.2, y / 5.4, cut.seed)) + slowLean[to];
+      if (region === CAP) bundle *= 0.86;
+      if (region > EYE) bundle *= 0.80;
+      var cream = 0.88 + slowCream[to];
+      var blush = region === FAT ? slowBlush[to] : 0.05;
+      var r = mix(cut.lean[0] * bundle, 243 * cream, fat);
+      var g = mix(cut.lean[1] * bundle, 221 * cream * (1 - blush * 0.55), fat);
+      var b = mix(cut.lean[2] * bundle, 197 * cream * (1 - blush * 0.45), fat);
+      rgb[to * 3] += r * share; rgb[to * 3 + 1] += g * share; rgb[to * 3 + 2] += b * share;
+      cover[to] += share; lean[to] += (1 - fat) * share;
+    }
+    return { rgb: rgb, cover: cover, lean: lean, seed: cut.seed };
+  }
+
+  /* What the camera sees: the slice on the dark belt, with a little sensor noise. */
+  function photograph(slice) {
+    var photo = new Uint8ClampedArray(MAP_W * MAP_H * 3), random = randomFrom(slice.seed + 77);
+    for (var i = 0; i < MAP_W * MAP_H; i++) {
+      var grain = (random() - 0.5) * 7;
+      for (var c = 0; c < 3; c++) photo[i * 3 + c] = slice.rgb[i * 3 + c] + BELT_COLOUR[c] * (1 - slice.cover[i]) + grain;
+    }
+    return photo;
+  }
+
+  /* ---------- the measurement: everything below works on the photograph alone ---------- */
+
+  /* Otsu's method: the threshold that parts a histogram into the two most distinct groups. */
+  function otsu(histogram) {
+    var total = 0, sum = 0, v;
+    for (v = 0; v < 256; v++) { total += histogram[v]; sum += v * histogram[v]; }
+    var below = 0, sumBelow = 0, best = 0, bestValue = -1;
+    for (v = 0; v < 256; v++) {
+      below += histogram[v]; sumBelow += v * histogram[v];
+      if (!below || below === total) continue;
+      var gap = sumBelow / below - (sum - sumBelow) / (total - below);
+      var spread = below * (total - below) * gap * gap;
+      if (spread > bestValue) { bestValue = spread; best = v; }
+    }
+    return best;
+  }
+
+  function greenHistogram(photo, mask) {
+    var histogram = new Uint32Array(256);
+    for (var i = 0; i < MAP_W * MAP_H; i++) if (mask[i]) histogram[photo[i * 3 + 1]]++;
+    return histogram;
+  }
+
+  /* Grow a mask by a disc; shrinking is growing what lies outside it. */
+  function grow(mask, radius) {
+    var out = new Uint8Array(mask.length), reach = Math.ceil(radius);
+    for (var y = 0; y < MAP_H; y++) for (var x = 0; x < MAP_W; x++) {
+      if (!mask[y * MAP_W + x]) continue;
+      for (var dy = -reach; dy <= reach; dy++) for (var dx = -reach; dx <= reach; dx++) {
+        var xx = x + dx, yy = y + dy;
+        if (dx * dx + dy * dy <= radius * radius && xx >= 0 && yy >= 0 && xx < MAP_W && yy < MAP_H) out[yy * MAP_W + xx] = 1;
+      }
+    }
+    return out;
+  }
+  function invert(mask) { return mask.map(function (v) { return v ? 0 : 1; }); }
+  function shrink(mask, radius) { return invert(grow(invert(mask), radius)); }
+
+  /* Number the connected patches of a mask (neighbours by side or corner). */
+  function patches(mask, corners) {
+    var label = new Int32Array(mask.length), sizes = [0], stack = [];
+    for (var start = 0; start < mask.length; start++) {
+      if (!mask[start] || label[start]) continue;
+      var id = sizes.length; sizes.push(0); label[start] = id; stack.push(start);
+      while (stack.length) {
+        var at = stack.pop(), x = at % MAP_W, y = (at - x) / MAP_W; sizes[id]++;
+        for (var dy = -1; dy <= 1; dy++) for (var dx = -1; dx <= 1; dx++) {
+          if (!corners && dx && dy) continue;
+          var xx = x + dx, yy = y + dy, next = yy * MAP_W + xx;
+          if (xx < 0 || yy < 0 || xx >= MAP_W || yy >= MAP_H || !mask[next] || label[next]) continue;
+          label[next] = id; stack.push(next);
+        }
+      }
+    }
+    return { label: label, sizes: sizes };
+  }
+  function largestPatch(mask) {
+    var found = patches(mask, false), best = 1;
+    for (var id = 2; id < found.sizes.length; id++) if (found.sizes[id] > found.sizes[best]) best = id;
+    return Uint8Array.from(found.label, function (v) { return v === best ? 1 : 0; });
+  }
+  function fillHoles(mask) { return invert(largestPatch(invert(mask))); }
+
+  /* Walk once round the edge of a mask, so that the outline can be drawn as it is found. */
+  function traceEdge(mask) {
+    var around = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]];
+    var start = mask.indexOf(1), x = start % MAP_W, y = Math.floor(start / MAP_W), heading = 0, path = [];
+    do {
+      path.push([x, y]);
+      for (var turn = 0; turn < 8; turn++) {
+        var d = (heading + 6 + turn) % 8, xx = x + around[d][0], yy = y + around[d][1];
+        if (xx >= 0 && yy >= 0 && xx < MAP_W && yy < MAP_H && mask[yy * MAP_W + xx]) { x = xx; y = yy; heading = d; break; }
+      }
+    } while ((y * MAP_W + x !== start) && path.length < 4000);
+    return path;
+  }
+
+  function measure(photo) {
+    var i, n = MAP_W * MAP_H, result = {};
+    /* 1. The slice is what is redder than the belt. */
+    var slice = new Uint8Array(n);
+    for (i = 0; i < n; i++) slice[i] = photo[i * 3] > 90 ? 1 : 0;
+    /* 2. Lean against fat over the whole slice, then the largest block of lean once thin bridges are cut: the eye. */
+    var first = otsu(greenHistogram(photo, slice)), lean = new Uint8Array(n);
+    for (i = 0; i < n; i++) lean[i] = slice[i] && photo[i * 3 + 1] <= first ? 1 : 0;
+    var closed = shrink(grow(lean, 1), 1);
+    var core = largestPatch(shrink(closed, 2.3));
+    var eye = fillHoles(grow(core, 2.3));
+    eye = fillHoles(shrink(grow(eye, 3), 3));
+    /* 3. A second threshold inside the eye alone. */
+    var histogram = greenHistogram(photo, eye), threshold = otsu(histogram), area = 0, fatPixels = 0;
+    var fat = new Uint8Array(n), sumX = 0, sumY = 0;
+    for (i = 0; i < n; i++) if (eye[i]) {
+      area++; sumX += i % MAP_W; sumY += Math.floor(i / MAP_W);
+      if (photo[i * 3 + 1] > threshold) { fat[i] = 1; fatPixels++; }
+    }
+    /* 4. Count the flecks of two pixels or more. */
+    var flecks = patches(fat, true), order = [];
+    for (i = 1; i < flecks.sizes.length; i++) if (flecks.sizes[i] > 1) order.push(i);
+    result.eye = eye; result.edge = traceEdge(eye); result.histogram = histogram; result.threshold = threshold;
+    result.area = area; result.centre = [Math.round(sumX / area), Math.round(sumY / area)];
+    result.percent = 100 * fatPixels / area; result.areaCm2 = area * MM_PER_PIXEL * MM_PER_PIXEL / 100;
+    result.fleckLabel = flecks.label; result.fleckSizes = flecks.sizes; result.fleckCount = order.length;
+    result.fatAbove = new Float32Array(257);
+    for (i = 255; i >= 0; i--) result.fatAbove[i] = result.fatAbove[i + 1] + histogram[i];
+    return result;
+  }
+  function percentAt(result, threshold) { return 100 * result.fatAbove[threshold + 1] / result.area; }
+
+  /* Flecks in the order in which a line going down the picture meets them. */
+  function fleckRows(result) {
+    var firstRow = {}, rows = new Uint16Array(MAP_H + 1), i;
+    for (i = 0; i < MAP_W * MAP_H; i++) {
+      var id = result.fleckLabel[i];
+      if (id && result.fleckSizes[id] > 1 && firstRow[id] === undefined) firstRow[id] = Math.floor(i / MAP_W);
+    }
+    Object.keys(firstRow).forEach(function (key) { rows[firstRow[key]]++; });
+    for (i = 1; i <= MAP_H; i++) rows[i] += rows[i - 1];
+    return rows;
+  }
+
+  /* ---------- the slice as it lies on the belt ---------- */
+
+  var DEPTH = 0.68, FACE_H = Math.ceil(MAP_H * DEPTH), THICK = 11;
+  var STOP_X = 118, FACE_TOP = 126, PITCH = 470;
+
+  var sideGrain = new Float32Array(MAP_W * (THICK + 1));
+  for (var grainAt = 0; grainAt < sideGrain.length; grainAt++) sideGrain[grainAt] = 0.88 + 0.24 * noise(grainAt % MAP_W / 3, Math.floor(grainAt / MAP_W) / 5, 60);
+
+  function layOnBelt(slice) {
+    var face = { rgb: new Float32Array(MAP_W * FACE_H * 3), cover: new Float32Array(MAP_W * FACE_H), glint: new Float32Array(MAP_W * FACE_H), low: new Int16Array(MAP_W).fill(-1) };
+    for (var y = 0; y < FACE_H; y++) for (var x = 0; x < MAP_W; x++) {
+      var to = y * MAP_W + x, v = y / DEPTH, row = Math.floor(v), part = v - row, below = Math.min(MAP_H - 1, row + 1);
+      var a = row * MAP_W + x, b = below * MAP_W + x, cover = mix(slice.cover[a], slice.cover[b], part);
+      face.cover[to] = cover;
+      if (cover <= 0.02) continue;
+      for (var c = 0; c < 3; c++) face.rgb[to * 3 + c] = mix(slice.rgb[a * 3 + c], slice.rgb[b * 3 + c], part) / cover;
+      if (cover > 0.5) face.low[x] = y;
+      /* The wet surface is slightly uneven, so the mirror image of the ring breaks into short arcs. */
+      var lift = 0.8, here = noise(x / 11, v / 8, slice.seed + 24);
+      var slopeX = noise(x / 11 + lift, v / 8, slice.seed + 24) - here, slopeY = noise(x / 11, v / 8 + lift, slice.seed + 24) - here;
+      var fine = noise(x / 3.4, v / 3, slice.seed + 31) - 0.5;
+      var mirrorX = (x - 100) / 84 + slopeX * 0.62 + fine * 0.10, mirrorY = (y - 37) / 34 + slopeY * 0.62 + fine * 0.10;
+      var offRing = Math.abs(Math.sqrt(mirrorX * mirrorX + mirrorY * mirrorY) - 0.62);
+      var arc = Math.pow(clamp01(1 - offRing / 0.13), 1.6), patch = clamp01((noise(x / 15, v / 10, slice.seed + 40) - 0.47) * 5);
+      var sheen = 0.13 * clamp01(1 - offRing / 0.42), pinpoint = noise(x / 1.6, v / 1.6, slice.seed + 50) > 0.94 ? 0.30 : 0;
+      face.glint[to] = (arc * patch + pinpoint + sheen) * (0.35 + 0.65 * mix(slice.lean[a], slice.lean[b], part));
+    }
+    return face;
+  }
+
+  /* ---------- the room, painted once ---------- */
+
+  function makeLayer() { return { rgb: new Float32Array(W * H * 3), lit: new Float32Array(W * H), on: new Uint8Array(W * H) }; }
+  var back = makeLayer(), front = makeLayer();
+
+  function paint(layer, x, y, colour, shade, lit) {
+    if (x < 0 || y < 0 || x >= W || y >= H) return;
+    var i = y * W + x;
+    layer.rgb[i * 3] = colour[0] * shade; layer.rgb[i * 3 + 1] = colour[1] * shade; layer.rgb[i * 3 + 2] = colour[2] * shade;
+    layer.lit[i] = lit; layer.on[i] = 1;
+  }
+  function block(layer, x0, y0, x1, y1, colour, lit, shadeAt) {
+    for (var y = y0; y <= y1; y++) for (var x = x0; x <= x1; x++) paint(layer, x, y, colour, shadeAt ? shadeAt(x, y) : 1, lit);
+  }
+
+  var WALL = [56, 88, 98], STEEL = [132, 168, 176], BLUE_BELT = [30, 76, 98], DARK = [24, 38, 45];
+  var BELT_TOP = 112, BELT_LOW = 226;
+
+  /* How strongly the ring light reaches a place on the belt. */
+  function pool(x, y) {
+    var dx = (x - STOP_X) / 128, dy = (y - 164) / 58;
+    return Math.exp(-(dx * dx + dy * dy));
+  }
+
+  function paintWall() {
+    block(back, 0, 0, W - 1, BELT_TOP - 1, WALL, 0, function (x, y) {
+      var joint = x % 78 === 40 ? 0.55 : (x % 78 === 41 ? 1.22 : 1);
+      var rib = (y % 34 === 6) ? 0.80 : 1;
+      var cloud = 0.88 + 0.22 * noise(x / 40, y / 26, 3);
+      return joint * rib * cloud * (0.52 + 0.34 * y / BELT_TOP);
+    });
+    for (var y = 0; y < BELT_TOP; y++) for (var x = 0; x < W; x++) {
+      var dx = (x - STOP_X) / 100, dy = (y - 96) / 56;
+      back.lit[y * W + x] = 0.62 * Math.exp(-(dx * dx + dy * dy));
+    }
+    /* Two pipes with frost on them. */
+    [[80, 4], [90, 2]].forEach(function (pipe) {
+      for (var i = 0; i < pipe[1]; i++) block(back, 0, pipe[0] + i, W - 1, pipe[0] + i, STEEL, 0.35, function (x) {
+        var frost = noise(x / 9, pipe[0], 8) > 0.56 && i < 2 ? 1.35 : 1;
+        return (i === 0 ? 0.92 : 0.60 - i * 0.12) * frost * (x % 120 > 112 ? 0.7 : 1);
+      });
+    });
+  }
+
+  function paintCooler() {
+    block(back, 2, 8, 58, 60, STEEL, 0.10, function (x, y) { return y < 11 ? 0.80 : (x < 4 || x > 56 || y > 57 ? 0.34 : 0.55); });
+    for (var y = 12; y <= 56; y++) for (var x = 8; x <= 52; x++) {
+      var d = A.hyp2(x - 30, y - 34);
+      if (d <= 21.5) paint(back, x, y, d > 19.5 ? STEEL : DARK, d > 19.5 ? (y < 34 ? 0.40 : 0.75) : 0.42, 0.05);
+    }
+    for (var drip = 6; drip < 56; drip += 1) {
+      var length = Math.floor(6 * Math.pow(noise(drip / 2.2, 5, 9), 2.2));
+      for (var j = 0; j < length; j++) paint(back, drip, 61 + j, [196, 220, 222], 0.72 - j * 0.05, 0.2);
+    }
+  }
+
+  function paintBed() {
+    block(back, 0, BELT_TOP - 6, W - 1, BELT_TOP - 1, STEEL, 0.5, function (x, y) { return y === BELT_TOP - 6 ? 1.0 : (y > BELT_TOP - 3 ? 0.30 : 0.62); });
+    block(front, 0, BELT_LOW, W - 1, H - 1, STEEL, 0.42, function (x, y) {
+      var d = y - BELT_LOW;
+      if (d < 2) return 1.15;
+      if (d < 5) return 0.74;
+      if (d === 5) return 0.22;
+      /* Brushed steel: it holds a soft upright reflection of the slice's light and of the display. */
+      var brushed = 0.95 + 0.12 * noise(x / 34, y * 1.7, 12), lampGlow = Math.exp(-Math.pow((x - STOP_X) / 70, 2)), screenGlow = Math.exp(-Math.pow((x - 300) / 34, 2));
+      return (0.42 - d * 0.0045 + (0.24 * lampGlow + 0.12 * screenGlow) * (1 - d / 50)) * brushed;
+    });
+    /* Bolts, and a groove that carries the melt water away. */
+    for (var x = 24; x < W; x += 72) for (var y = -2; y <= 2; y++) for (var dx = -2; dx <= 2; dx++) if (dx * dx + y * y < 6) paint(front, x + dx, 250 + y, STEEL, y < 0 ? 0.9 : 0.42, 0.4);
+  }
+
+  var RING = { x: STOP_X, y: 50, rx: 58, ry: 13 };
+
+  function paintCameraArm() {
+    /* A post behind the belt, an arm across, the camera hanging from it. */
+    block(back, 206, 0, 213, BELT_TOP - 7, STEEL, 0.32, function (x) { return [0.45, 0.85, 1.0, 0.86, 0.70, 0.54, 0.40, 0.26][x - 206]; });
+    block(front, STOP_X - 4, 10, 216, 15, STEEL, 0.30, function (x, y) { return [1.05, 0.86, 0.72, 0.56, 0.42, 0.26][y - 10]; });
+    block(front, 202, 6, 217, 19, DARK, 0.3, function (x, y) { return y < 8 ? 2.1 : (x > 215 ? 0.8 : 1.35); });
+    block(front, STOP_X - 3, 0, STOP_X + 3, 12, STEEL, 0.2, function (x) { return 0.95 - Math.abs(x - STOP_X + 1) * 0.16; });
+    block(front, STOP_X - 13, 14, STOP_X + 13, 39, DARK, 0.35, function (x, y) {
+      var across = (x - STOP_X + 13) / 26;
+      if (y < 16) return 2.4;
+      if ((y === 22 || y === 25 || y === 28) && across > 0.15 && across < 0.85) return 0.6;
+      return 1.75 - across * 1.05;
+    });
+    block(front, STOP_X - 8, 40, STOP_X + 8, 52, DARK, 0.6, function (x, y) { return (y % 3 === 0 ? 1.5 : 0.95) * (1.2 - Math.abs(x - STOP_X + 3) * 0.07); });
+    block(front, STOP_X - 6, 53, STOP_X + 6, 55, [70, 120, 150], 0.5, function (x) { return x < STOP_X - 1 ? 1.3 : 0.6; });
+    /* The cable sags from the camera back to the post. */
+    for (var c = 0; c <= 160; c++) {
+      var k = c / 160, cx = Math.round(mix(STOP_X + 13, 208, k)), cy = Math.round(mix(24, 26, k) + 17 * 4 * k * (1 - k) * 0.55);
+      paint(front, cx, cy, DARK, 0.75, 0.3); paint(front, cx, cy - 1, DARK, 1.5, 0.3);
+    }
+  }
+
+  /* The lamp itself: a flat steel ring whose lower face shines. */
+  var ringFace = [];
+  function paintRing() {
+    for (var y = -18; y <= 20; y++) for (var x = -64; x <= 64; x++) {
+      var outer = A.hyp2(x / RING.rx, y / RING.ry), inner = A.hyp2(x / (RING.rx - 13), y / (RING.ry - 4.5));
+      var sx = RING.x + x, sy = RING.y + y, hidden = y < 0 && Math.abs(x) < 14 && y > -36;
+      var shellOuter = A.hyp2(x / RING.rx, (y + 6) / RING.ry);
+      if (outer <= 1 && inner >= 1) {
+        if (!(hidden && y < -3)) {
+          ringFace.push([sx, sy, outer > 0.95 || inner < 1.07 ? 0.62 : 1]);
+          paint(front, sx, sy, [150, 172, 176], 0.52, 0);
+        }
+      } else if (shellOuter <= 1 && y < 1 && inner >= 1 && !hidden) {
+        paint(front, sx, sy, STEEL, 0.34 + 0.5 * clamp01((-x + 30) / 90), 0.05);
+      }
+    }
+  }
+
+  var SCREEN = { x: 250, y: 14, w: 218, h: 170 };
+  function paintMonitor() {
+    /* The post first, then the case. */
+    block(front, 350, 190, 367, BELT_LOW + 2, STEEL, 0.05, function (x) { return 0.72 - Math.abs(x - 355) * 0.045; });
+    block(front, 332, BELT_LOW - 2, 385, BELT_LOW + 6, STEEL, 0.08, function (x, y) { return y < BELT_LOW ? 0.95 : 0.52; });
+    var x0 = SCREEN.x - 7, y0 = SCREEN.y - 7, x1 = SCREEN.x + SCREEN.w + 6, y1 = SCREEN.y + SCREEN.h + 9;
+    block(front, x0, y0, x1, y1, [50, 74, 82], 0.06, function (x, y) {
+      if ((x === x0 || x === x1) && (y === y0 || y === y1)) return 0.25;
+      if (y === y0) return 1.9;
+      if (x === x0) return 1.5;
+      if (y >= y1 - 1 || x === x1) return 0.4;
+      if (x >= SCREEN.x - 2 && x <= SCREEN.x + SCREEN.w + 1 && y >= SCREEN.y - 2 && y <= SCREEN.y + SCREEN.h + 1) return 0.30;
+      return 1.0 - 0.15 * (y - y0) / (y1 - y0);
+    });
+  }
+
+  function paintSwitchBox() {
+    block(front, 402, 236, 456, 264, [84, 116, 125], 0.05, function (x, y) { return y < 238 ? 1.5 : (y > 262 || x > 454 ? 0.45 : 0.95); });
+    for (var y = -6; y <= 6; y++) for (var x = -6; x <= 6; x++) {
+      var d = A.hyp2(x, y);
+      if (d < 6.4) paint(front, 443 + x, 251 + y, d < 4.6 ? [30, 36, 38] : STEEL, d < 4.6 ? 1.6 - (y + 5) * 0.1 : 0.5, 0.05);
+    }
+  }
+
+  /* ---------- putting a frame together ---------- */
+
+  function blend(x, y, r, g, b, a) {
+    x |= 0; y |= 0;
+    if (x < 0 || y < 0 || x >= W || y >= H) return;
+    var o = (y * W + x) * 4;
+    px[o] += (r - px[o]) * a; px[o + 1] += (g - px[o + 1]) * a; px[o + 2] += (b - px[o + 2]) * a;
+  }
+
+  var AMBIENT = 0.70;
+  function drawLayer(layer, ring) {
+    if (!layer.places) layer.places = Int32Array.from(layer.on.keys()).filter(function (i) { return layer.on[i]; });
+    for (var n = 0; n < layer.places.length; n++) {
+      var i = layer.places[n], o = i * 4, k = AMBIENT + ring * layer.lit[i];
+      px[o] = layer.rgb[i * 3] * k; px[o + 1] = layer.rgb[i * 3 + 1] * k; px[o + 2] = layer.rgb[i * 3 + 2] * k;
+    }
+  }
+
+  var beltPool = new Float32Array(W * H), beltWear = new Float32Array(W * H), beltScreen = new Float32Array(W);
+  function prepareBelt() {
+    for (var y = BELT_TOP; y < BELT_LOW; y++) for (var x = 0; x < W; x++) {
+      beltPool[y * W + x] = pool(x, y) * 1.55;
+      beltWear[y * W + x] = 0.86 + 0.26 * noise(x / 47 * 3, y / 7, 14);
+    }
+    for (var c = 0; c < W; c++) beltScreen[c] = Math.exp(-Math.pow((c - 358) / 80, 2)) * 0.45;
+  }
+
+  /* A belt of plastic links, seen at a slant: a hinge every few centimetres, with rows of drain slots between them. */
+  var HINGE = PITCH / 20, slotRow = [], slotOdd = [];
+  (function () {
+    var y = BELT_TOP + 3, deep = 4, odd = 0;
+    while (y < BELT_LOW) {
+      slotRow[Math.round(y)] = deep > 6 ? 2 : 1; slotOdd[Math.round(y)] = odd;
+      if (deep > 6) { slotRow[Math.round(y) + 1] = 3; slotOdd[Math.round(y) + 1] = odd; }
+      odd = 1 - odd; y += deep; deep *= 1.055;
+    }
+  })();
+  function drawBelt(travel, ring) {
+    for (var x = 0; x < W; x++) {
+      var along = ((x - travel - STOP_X) % HINGE + HINGE) % HINGE;
+      var hinge = along < 1 ? 0.50 : (along < 2 ? 1.34 : (along > HINGE - 1 ? 0.78 : 1));
+      var slotA = along > 4 && along < 10 ? 1 : 0, slotB = along > 13 && along < 19 ? 1 : 0;
+      for (var y = BELT_TOP; y < BELT_LOW; y++) {
+        var i = y * W + x, o = i * 4, near = (y - BELT_TOP) / (BELT_LOW - BELT_TOP), shade = hinge, slot = slotRow[y];
+        if (slot && (slotOdd[y] ? slotA : slotB)) shade = slot === 3 ? 1.22 : (slot === 2 ? 0.52 : 0.66);
+        var light = (AMBIENT * (0.56 + 0.40 * near) + ring * beltPool[i] + beltScreen[x]) * shade * beltWear[i];
+        px[o] = BLUE_BELT[0] * light; px[o + 1] = BLUE_BELT[1] * light; px[o + 2] = BLUE_BELT[2] * light;
+      }
+    }
+  }
+
+  /* Wall and belt change only while the belt runs or the lamp switches; the rest of the time a kept copy serves. */
+  var still = new Uint8ClampedArray(W * H * 4), stillKey = "";
+  function drawStill(moved, ring) {
+    var key = Math.floor(moved * 100) + "/" + ring;
+    if (key === stillKey) { px.set(still); return; }
+    drawLayer(back, ring); drawBelt(moved, ring);
+    still.set(px); stillKey = key;
+  }
+
+  function drawSliceOnBelt(face, centre, ring, sway, shimmer) {
+    var left = Math.round(centre) - MAP_W / 2, x, y;
+    if (left > W || left + MAP_W < 0) return;
+    var x0 = Math.max(0, -left), x1 = Math.min(MAP_W, W - left);
+    /* The shadow it presses into the belt. */
+    for (x = x0; x < x1; x++) {
+      if (face.low[x] < 0) continue;
+      var foot = FACE_TOP + face.low[x] + THICK;
+      for (y = 0; y < 8; y++) blend(left + x + 3, foot + y - 2, 4, 9, 13, 0.62 * (1 - y / 8));
+    }
+    /* The cut side facing us, darker towards the bottom, with a thin wet rim. */
+    for (x = x0; x < x1; x++) {
+      if (face.low[x] < 0) continue;
+      var edge = (Math.max(0, face.low[x] - 1) * MAP_W + x) * 3;
+      for (y = 0; y <= THICK; y++) {
+        var row = FACE_TOP + face.low[x] + y, k = (0.74 - 0.036 * y) * (AMBIENT + 0.9 * ring * pool(left + x, row)) * sideGrain[y * MAP_W + x];
+        if (y === THICK) k *= 0.5;
+        blend(left + x + Math.round(sway * (1 - y / THICK)), row, face.rgb[edge] * k, face.rgb[edge + 1] * k * 0.90, face.rgb[edge + 2] * k * 0.88, 1);
+      }
+    }
+    var lean = Math.round(sway);
+    for (y = 0; y < FACE_H; y++) for (x = x0; x < x1; x++) {
+      var i = y * MAP_W + x, cover = face.cover[i];
+      if (cover <= 0.02) continue;
+      var sx = left + x + lean, sy = FACE_TOP + y, light = AMBIENT * 0.80 + 0.70 * ring * pool(sx, sy) + 0.25 * beltScreen[clamp(sx, 0, W - 1)];
+      var shine = face.glint[i] * (0.10 + ring * (0.86 + 0.14 * Math.sin(shimmer + x * 0.21 + y * 0.37)));
+      /* The far lip catches the light from above. */
+      if (y > 0 && face.cover[i - MAP_W] < 0.4) light *= 1.18;
+      blend(sx, sy, face.rgb[i * 3] * light + 205 * shine, face.rgb[i * 3 + 1] * light + 205 * shine, face.rgb[i * 3 + 2] * light + 205 * shine, Math.min(1, cover * 1.15));
+    }
+  }
+
+  /* The soft glow round the lamp is the same in every frame, so it is worked out once. */
+  var halo = [];
+  function prepareHalo() {
+    var dark = new Uint8ClampedArray(W * H * 4), i;
+    ringFace.forEach(function (p) { i = (p[1] * W + p[0]) * 4; dark[i] = dark[i + 1] = dark[i + 2] = 255 * p[2]; });
+    var only = dark.slice();
+    A.bloom(dark, W, H, { threshold: 160, strength: 0.6, radius: 6 });
+    for (i = 0; i < dark.length; i += 4) if (dark[i] > only[i]) halo.push([i, dark[i] - only[i]]);
+  }
+
+  function drawRingGlow(ring) {
+    if (ring < 0.01) return;
+    ringFace.forEach(function (p) { blend(p[0], p[1], 250, 255, 253, Math.min(1, ring * p[2])); });
+    for (var h = 0; h < halo.length; h++) {
+      var o = halo[h][0], glow = halo[h][1] * ring;
+      px[o] += glow * 0.86; px[o + 1] += glow; px[o + 2] += glow;
+    }
+  }
+
+  /* Light made visible by the cold air under the lamp. */
+  function drawBeam(ring) {
+    if (ring < 0.01) return;
+    for (var y = RING.y + 4; y < 200; y++) {
+      var down = (y - RING.y) / 150, half = RING.rx + 48 * down;
+      for (var x = Math.max(0, Math.floor(STOP_X - half)); x < STOP_X + half; x++) {
+        var off = Math.abs(x - STOP_X) / half, a = 0.115 * ring * (1 - down) * (1 - off * off) * (0.75 + 0.5 * off);
+        var o = (y * W + x) * 4;
+        px[o] += 190 * a; px[o + 1] += 222 * a; px[o + 2] += 224 * a;
+      }
+    }
+  }
+
+  function drawFan(t) {
+    var turn = TAU * 48 * t / DURATION;
+    for (var y = 15; y <= 53; y++) for (var x = 11; x <= 49; x++) {
+      var dx = x - 30, dy = y - 34, d = A.hyp2(dx, dy);
+      if (d > 19) continue;
+      var blade = Math.cos((Math.atan2(dy, dx) - turn) * 3 + d * 0.10), k = d < 4 ? 0.9 : (blade > 0.15 ? 0.34 + 0.26 * blade : 0);
+      if (k) blend(x, y, 118, 142, 147, k);
+      if (Math.round(d) % 5 === 0) blend(x, y, 116, 138, 142, 0.55);
+      if (x === 30 || y === 34) blend(x, y, 96, 116, 120, 0.6);
+    }
+  }
+
+  /* Cold air from the cooler: always a trace, and once in the loop a deep breath that crosses the belt. */
+  var CELL = 6, FOG_W = W / CELL + 2, FOG_H = H / CELL + 2, fog = new Float32Array(FOG_W * FOG_H);
+  function drawMist(t, u) {
+    var x, y, breath = ease(between(t, 25.6, 28.5)) * (1 - ease(between(t, 33.5, 40)));
+    var headX = 20 + 330 * ease(between(t, 25.6, 39)), falling = 66 + 104 * ease(between(t, 25.6, 30.5));
+    for (y = 0; y < FOG_H; y++) for (x = 0; x < FOG_W; x++) {
+      var wx = x * CELL, wy = y * CELL;
+      var swirl = Math.sin(wx * 0.034 - TAU * 5 * u + Math.sin(wy * 0.05 + TAU * 2 * u) * 1.6) + Math.sin(wx * 0.017 + wy * 0.061 + TAU * 3 * u) + 0.6 * Math.sin(wy * 0.12 - wx * 0.052 + TAU * 7 * u);
+      var bank = Math.max(0, swirl + 0.9) * 0.36, low = clamp01((wy - 70) / 60);
+      var dx = (wx - headX) / 135, dy = (wy - falling) / 42;
+      fog[y * FOG_W + x] = 0.055 * bank * low + breath * 0.66 * Math.min(1, bank * 1.1 + 0.10) * Math.exp(-dx * dx - dy * dy);
+    }
+    for (var row = 0; row < H / CELL; row++) for (var column = 0; column < W / CELL; column++) {
+      var at = row * FOG_W + column, a00 = fog[at], a01 = fog[at + 1], a10 = fog[at + FOG_W], a11 = fog[at + FOG_W + 1];
+      if (Math.max(a00, a01, a10, a11) < 0.012) continue;
+      for (y = 0; y < CELL; y++) {
+        var a = mix(a00, a10, y / CELL), step = (mix(a01, a11, y / CELL) - a) / CELL, o = ((row * CELL + y) * W + column * CELL) * 4;
+        for (x = 0; x < CELL; x++, o += 4, a += step) {
+          px[o] += (170 - px[o]) * a; px[o + 1] += (198 - px[o + 1]) * a; px[o + 2] += (202 - px[o + 2]) * a;
+        }
+      }
+    }
+  }
+
+  /* A drop gathers under the arm, lets go and lands on the steel edge. */
+  var DROP = { x: 194, from: 16, land: BELT_LOW + 1, start: 7.0, fall: 21.6 };
+  var FALL_TIME = Math.sqrt((DROP.land - DROP.from - 3) / 420);
+  function drawDrop(t) {
+    var i, age = t - DROP.fall;
+    if (t > DROP.start && age < 0) {
+      var grown = between(t, DROP.start, DROP.fall);
+      blend(DROP.x, DROP.from, 214, 238, 238, grown);
+      if (grown > 0.4) blend(DROP.x, DROP.from + 1, 222, 244, 244, 0.95);
+      if (grown > 0.75) { blend(DROP.x - 1, DROP.from + 1, 138, 169, 173, 0.8); blend(DROP.x, DROP.from + 2, 246, 253, 251, 1); }
+      return;
+    }
+    if (age < 0 || age > 2.2) return;
+    if (age < FALL_TIME) {
+      var y = DROP.from + 3 + 420 * age * age;
+      for (i = 0; i < 4; i++) blend(DROP.x, y - i, 230, 248, 248, 0.95 - i * 0.22);
+      return;
+    }
+    var after = (age - FALL_TIME);
+    if (after < 0.45) for (i = 0; i < 6; i++) {
+      var side = (i - 2.5) * 16;
+      blend(DROP.x + side * after, DROP.land - (46 - Math.abs(i - 2.5) * 9) * after + 130 * after * after, 222, 244, 244, 0.9);
+    }
+    for (i = -7; i <= 7; i++) if (Math.abs(i) < 3 + after * 9) blend(DROP.x + i, DROP.land + (Math.abs(i) > 4 ? 0 : 1), 236, 252, 250, 0.75 * clamp01(1 - after / 1.6));
+  }
+
+  /* ---------- the display: drawn last, with exact colours ---------- */
+
+  var INK = { back: A.hex("#06110f"), grid: A.hex("#0c211d"), line: A.hex("#14392f"), dim: A.hex("#2f8468"), text: A.hex("#57c79a"), bright: A.hex("#a8f2cc"), fat: A.hex("#ffd75e"), amber: A.hex("#e09a35"), brown: A.hex("#8a5a24") };
+
+  /* Letters five wide and seven high, one number per row. */
+  var GLYPHS = {
+    "0": [14, 17, 19, 21, 25, 17, 14], "1": [4, 12, 4, 4, 4, 4, 14], "2": [14, 17, 1, 2, 4, 8, 31], "3": [31, 2, 4, 2, 1, 17, 14], "4": [2, 6, 10, 18, 31, 2, 2],
+    "5": [31, 16, 30, 1, 1, 17, 14], "6": [6, 8, 16, 30, 17, 17, 14], "7": [31, 1, 2, 4, 8, 8, 8], "8": [14, 17, 17, 14, 17, 17, 14], "9": [14, 17, 17, 15, 1, 2, 12],
+    "A": [14, 17, 17, 31, 17, 17, 17], "B": [30, 17, 17, 30, 17, 17, 30], "C": [14, 17, 16, 16, 16, 17, 14], "D": [28, 18, 17, 17, 17, 18, 28], "E": [31, 16, 16, 30, 16, 16, 31],
+    "F": [31, 16, 16, 30, 16, 16, 16], "G": [14, 17, 16, 23, 17, 17, 15], "H": [17, 17, 17, 31, 17, 17, 17], "I": [14, 4, 4, 4, 4, 4, 14], "K": [17, 18, 20, 24, 20, 18, 17],
+    "L": [16, 16, 16, 16, 16, 16, 31], "M": [17, 27, 21, 21, 17, 17, 17], "N": [17, 17, 25, 21, 19, 17, 17], "O": [14, 17, 17, 17, 17, 17, 14], "P": [30, 17, 17, 30, 16, 16, 16],
+    "R": [30, 17, 17, 30, 20, 18, 17], "S": [15, 16, 16, 14, 1, 1, 30], "T": [31, 4, 4, 4, 4, 4, 4], "U": [17, 17, 17, 17, 17, 17, 14], "V": [17, 17, 17, 17, 17, 10, 4],
+    "W": [17, 17, 17, 21, 21, 21, 10], "X": [17, 17, 10, 4, 10, 17, 17], "Y": [17, 17, 17, 10, 4, 4, 4], ".": [0, 0, 0, 0, 0, 12, 12], "%": [24, 25, 2, 4, 8, 19, 3], "-": [0, 0, 0, 31, 0, 0, 0],
+    "2^": [12, 2, 4, 14, 0, 0, 0]
+  };
+  function plot(x, y, colour) {
+    var o = (y * W + x) * 4;
+    px[o] = colour[0]; px[o + 1] = colour[1]; px[o + 2] = colour[2];
+  }
+  function fill(x, y, w, h, colour) { for (var yy = y; yy < y + h; yy++) for (var xx = x; xx < x + w; xx++) plot(xx, yy, colour); }
+  function glyph(x, y, rows, colour, size) {
+    for (var r = 0; r < 7; r++) for (var c = 0; c < 5; c++) if (rows[r] & (16 >> c)) fill(x + c * size, y + r * size, size, size, colour);
+  }
+  function write(x, y, text, colour, size) {
+    size = size || 1;
+    for (var i = 0; i < text.length; i++) if (GLYPHS[text.charAt(i)]) glyph(x + i * 6 * size, y, GLYPHS[text.charAt(i)], colour, size);
+  }
+  function writeRight(x, y, text, colour, size) { write(x - text.length * 6 * (size || 1) + 1, y, text, colour, size); }
+
+  /* The photograph in palette colours, bright and dimmed, ready for the display. */
+  function toPalette(photo, gain) {
+    var out = new Uint8Array(photo.length);
+    for (var i = 0; i < photo.length; i += 3) {
+      var spread = (A.BLUE[(((i / 3 / MAP_W) & 63) << 6) | ((i / 3) % MAP_W & 63)] / 256 - 0.5) * 9;
+      var r = clamp(photo[i] * gain + spread, 0, 255) >> 3, g = clamp(photo[i + 1] * gain + spread, 0, 255) >> 3, b = clamp(photo[i + 2] * gain + spread, 0, 255) >> 3;
+      var at = ((r << 10) | (g << 5) | b) * 3;
+      out[i] = LUT[at]; out[i + 1] = LUT[at + 1]; out[i + 2] = LUT[at + 2];
+    }
+    return out;
+  }
+
+  var PICTURE = { x: SCREEN.x + 7, y: SCREEN.y + 13 };
+  var GRAPH = { x: SCREEN.x + 6, y: SCREEN.y + 134, w: 128, h: 25 };
+  var STEPS = ["CAPTURE", "FIND EYE", "SET LEVEL", "COUNT", "MEASURE"];
+
+  /* When things happen within one slice's 24 seconds. */
+  var TIME = { beltStop: 3.6, lampOn: 4.2, scan: 5.2, scanEnd: 8.8, edge: 9.3, edgeEnd: 12.0, level: 12.6, levelEnd: 17.2, count: 17.6, countEnd: 20.0, lampOff: 23.4 };
+
+  function levelAt(s, sample) {
+    var settle = sample.result.threshold, first = sample.fromAbove ? 215 : 60, second = sample.fromAbove ? 72 : 205;
+    if (s < 13.0) return first;
+    if (s < 15.2) return Math.round(mix(first, second, ease(between(s, 13.0, 15.2))));
+    return Math.round(mix(second, settle, ease(between(s, 15.4, TIME.levelEnd - 0.3))));
+  }
+
+  function showPicture(sample, s) {
+    var photo = sample.bright, dim = sample.dim, result = sample.result, raw = sample.photo;
+    var rows = Math.floor(MAP_H * between(s, TIME.scan, TIME.scanEnd));
+    var levelRows = Math.floor(MAP_H * between(s, TIME.level, TIME.level + 0.4)), level = levelAt(s, sample);
+    var countRow = s < TIME.count ? -1 : Math.floor(MAP_H * between(s, TIME.count, TIME.countEnd));
+    for (var y = 0; y < rows; y++) for (var x = 0; x < MAP_W; x++) {
+      var i = y * MAP_W + x, o = ((PICTURE.y + y) * W + PICTURE.x + x) * 4, from = s >= TIME.edge ? sample.mid : photo;
+      if (y < levelRows) {
+        if (result.eye[i]) {
+          if (raw[i * 3 + 1] > level) {
+            var counted = y <= countRow && result.fleckSizes[result.fleckLabel[i]] > 1;
+            var colour = counted && s < TIME.countEnd + 0.3 && y > countRow - 4 ? INK.bright : INK.fat;
+            px[o] = colour[0]; px[o + 1] = colour[1]; px[o + 2] = colour[2];
+            continue;
+          }
+        } else from = dim;
+      }
+      px[o] = from[i * 3]; px[o + 1] = from[i * 3 + 1]; px[o + 2] = from[i * 3 + 2];
+    }
+    if (s > TIME.scan && s < TIME.scanEnd) fill(PICTURE.x, PICTURE.y + Math.min(MAP_H - 1, rows), MAP_W, 1, INK.bright);
+    if (countRow >= 0 && s < TIME.countEnd) for (var c = 0; c < MAP_W; c += 2) plot(PICTURE.x + c, PICTURE.y + Math.min(MAP_H - 1, countRow), INK.text);
+  }
+
+  function showEdge(sample, s) {
+    if (s < TIME.edge) return;
+    var edge = sample.result.edge, drawn = Math.floor(edge.length * ease(between(s, TIME.edge, TIME.edgeEnd)));
+    for (var i = 0; i < drawn; i++) plot(PICTURE.x + edge[i][0], PICTURE.y + edge[i][1], INK.bright);
+    if (drawn < edge.length && drawn > 0) {
+      var tip = edge[drawn - 1];
+      fill(clamp(PICTURE.x + tip[0] - 1, SCREEN.x, W - 4), PICTURE.y + tip[1] - 1, 3, 3, INK.fat);
+    }
+  }
+
+  function showScaleBar() {
+    var length = Math.round(50 / MM_PER_PIXEL), x = PICTURE.x + 154, y = PICTURE.y + MAP_H - 4;
+    fill(x, y, length, 1, INK.bright); fill(x, y - 2, 1, 5, INK.bright); fill(x + length - 1, y - 2, 1, 5, INK.bright);
+    write(x + 8, y - 10, "50 MM", INK.text);
+  }
+
+  function showHistogram(sample, s) {
+    var bins = sample.bins, shown = ease(between(s, TIME.edgeEnd, TIME.level + 0.2)), level = levelAt(s, sample), x, y;
+    fill(GRAPH.x, GRAPH.y + GRAPH.h, GRAPH.w, 1, INK.dim);
+    for (x = 32; x < GRAPH.w; x += 32) fill(GRAPH.x + x, GRAPH.y, 1, GRAPH.h, INK.grid);
+    if (shown <= 0) return;
+    for (x = 0; x < GRAPH.w; x++) {
+      var height = Math.round(bins[x] * GRAPH.h * shown);
+      for (y = 0; y < height; y++) plot(GRAPH.x + x, GRAPH.y + GRAPH.h - 1 - y, s >= TIME.level && x * 2 > level ? INK.fat : INK.dim);
+    }
+    if (s < TIME.level) return;
+    fill(GRAPH.x + (level >> 1), GRAPH.y - 3, 1, GRAPH.h + 3, INK.bright);
+    var label = "LEVEL " + level;
+    write((level >> 1) < 84 ? GRAPH.x + (level >> 1) + 4 : GRAPH.x + (level >> 1) - label.length * 6 - 1, GRAPH.y - 3, label, INK.text);
+  }
+
+  function showNumbers(sample, s) {
+    var right = SCREEN.x + SCREEN.w - 4, result = sample.result, y = SCREEN.y + 131;
+    writeRight(right, y, "MARBLING", INK.dim);
+    if (s >= TIME.level) writeRight(right, y + 9, percentAt(result, levelAt(s, sample)).toFixed(1) + "%", s >= TIME.levelEnd ? INK.fat : INK.amber, 2);
+    if (s >= TIME.count) {
+      var row = Math.floor(MAP_H * between(s, TIME.count, TIME.countEnd));
+      writeRight(right, y + 26, "FLECKS " + sample.rows[row], INK.text);
+    }
+  }
+  function showArea(sample, s) {
+    var text = "EYE " + sample.result.areaCm2.toFixed(1) + " CM", x = SCREEN.x + 6, y = SCREEN.y + SCREEN.h - 9;
+    if (s < TIME.countEnd + 0.4) return;
+    write(x, y, text, INK.text); glyph(x + text.length * 6, y - 1, GLYPHS["2^"], INK.text, 1);
+  }
+
+  function stepAt(s) {
+    if (s < TIME.scan) return -1;
+    if (s < TIME.edge) return 0;
+    if (s < TIME.level) return 1;
+    if (s < TIME.count) return 2;
+    return s < TIME.countEnd + 0.4 ? 3 : 4;
+  }
+
+  function drawDisplay(sample, other, s) {
+    fill(SCREEN.x, SCREEN.y, SCREEN.w, SCREEN.h, INK.back);
+    /* Until the next picture is taken, the last result stays up. */
+    var active = s < TIME.beltStop - 0.8 ? other : sample, time = active === other ? CYCLE + s : s, step = stepAt(time);
+    write(SCREEN.x + 6, SCREEN.y + 3, "SLICE " + active.name, INK.text);
+    var title = step < 0 ? "READY" : (step + 1) + " " + STEPS[step];
+    writeRight(SCREEN.x + SCREEN.w - 4, SCREEN.y + 3, title, INK.bright);
+    for (var i = 0; i < 5; i++) fill(SCREEN.x + 66 + i * 9, SCREEN.y + 5, 6, 3, i === step ? INK.bright : (i < step ? INK.dim : INK.line));
+    fill(SCREEN.x, SCREEN.y + 11, SCREEN.w, 1, INK.line);
+    for (var gx = 0; gx < MAP_W; gx += 17) for (var gy = 0; gy < MAP_H; gy += 4) plot(PICTURE.x + gx, PICTURE.y + gy, INK.grid);
+    showPicture(active, time);
+    showEdge(active, time);
+    if (step >= 0) showScaleBar();
+    showHistogram(active, time);
+    showNumbers(active, time);
+    showArea(active, time);
+  }
+
+  /* The green line that crosses the slice while the picture is taken. */
+  function drawScanLine(face, s) {
+    if (s < TIME.scan || s > TIME.scanEnd) return;
+    var row = Math.min(FACE_H - 1, Math.floor(FACE_H * between(s, TIME.scan, TIME.scanEnd))), y = FACE_TOP + row, left = STOP_X - MAP_W / 2;
+    for (var x = 4; x < 236; x++) {
+      var on = x >= left && x < left + MAP_W && face.cover[row * MAP_W + x - left] > 0.5, fade = Math.min(1, Math.min(x - 4, 236 - x) / 18);
+      blend(x, on ? y : y + THICK, 168, 242, 204, (on ? 0.95 : 0.40) * fade);
+      blend(x, (on ? y : y + THICK) + 1, 47, 132, 104, 0.45 * fade); blend(x, (on ? y : y + THICK) - 1, 47, 132, 104, 0.35 * fade);
+    }
+  }
+
+  function drawSwitches(s, t) {
+    var busy = s >= TIME.scan && s < TIME.countEnd + 0.4, moving = s >= 0.3 && s < TIME.beltStop;
+    [[413, moving ? [255, 215, 94] : [70, 52, 30]], [425, busy ? [168, 242, 204] : [24, 60, 48]]].forEach(function (lamp) {
+      for (var y = -2; y <= 2; y++) for (var x = -2; x <= 2; x++) if (x * x + y * y < 6) blend(lamp[0] + x, 251 + y, lamp[1][0], lamp[1][1], lamp[1][2], 1);
+    });
+    /* The dial follows the level by itself. */
+    var angle = -2.4 + 4.8 * currentLevel / 255;
+    for (var r = 1; r < 6; r++) blend(Math.round(443 + Math.sin(angle) * r), Math.round(251 - Math.cos(angle) * r), 246, 253, 251, 1);
+  }
+
+  function lampAt(s) {
+    if (s < TIME.lampOn || s > TIME.lampOff + 0.4) return 0;
+    if (s < TIME.lampOn + 0.10) return 0.6;
+    if (s < TIME.lampOn + 0.22) return 0.12;
+    if (s > TIME.lampOff) return 1 - (s - TIME.lampOff) / 0.4;
+    return 0.72 + 0.28 * ease(between(s, TIME.lampOn + 0.22, TIME.lampOn + 0.9));
+  }
+
+  /* ---------- one frame ---------- */
+
+  var SAMPLES = [CUT_A, CUT_B].map(function (cut, index) {
+    var slice = drawSlice(cut), photo = photograph(slice), result = measure(photo), bins = [], tallest = 0, i;
+    for (i = 0; i < 128; i++) { bins[i] = Math.sqrt(result.histogram[i * 2] + result.histogram[i * 2 + 1]); tallest = Math.max(tallest, bins[i]); }
+    return {
+      name: index ? "B" : "A", fromAbove: index === 1, photo: photo, result: result, face: layOnBelt(slice), rows: fleckRows(result),
+      bins: bins.map(function (v) { return v / tallest; }), bright: toPalette(photo, 1.02), mid: toPalette(photo, 0.62), dim: toPalette(photo, 0.34)
+    };
+  });
+  paintWall(); paintCooler(); paintBed(); paintCameraArm(); paintRing(); prepareHalo(); paintMonitor(); paintSwitchBox(); prepareBelt();
+
+  var currentLevel = 0, cueList = [], lastFrame = -9, sound = null;
+  function playCues(fr) {
+    if (sound && fr === lastFrame + 1 && sound.ctx.state === "running") {
+      cueList.forEach(function (cue) { if (cue[0] === fr) cue[1](sound.ctx.currentTime + 0.02); });
+    }
+    lastFrame = fr;
+  }
+
+  var PRINT = { vig: 0.42, grain: 0.02, grainOff: 0.25, dither: 0.34 };
+
+  function render(frameNumber) {
+    var fr = frameNumber % FRAMES, u = fr / FRAMES, t = u * DURATION, turn = Math.floor(t / CYCLE), s = t - turn * CYCLE;
+    var now = SAMPLES[turn], other = SAMPLES[1 - turn], ring = lampAt(s);
+    /* The belt starts gently and stops a little harder; the meat gives after it. */
+    var k = between(s, 0.3, TIME.beltStop), moved = PITCH * (k < 0.8 ? ease(k / 1.0) : ease(k));
+    var after = s - TIME.beltStop, sway = after > 0 && after < 2 ? 2.6 * Math.cos(after * 15) * Math.exp(-after * 3.4) : 0;
+    currentLevel = s < TIME.beltStop ? mix(other.result.threshold, 0, ease(between(s, 0.5, 2))) : (s < TIME.level ? levelAt(0, now) * ease(between(s, 11.5, 12.6)) : levelAt(s, now));
+    playCues(fr);
+
+    drawStill(moved, ring);
+    drawFan(t);
+    drawSliceOnBelt(other.face, STOP_X + moved, ring, 0, t);
+    drawSliceOnBelt(now.face, STOP_X - PITCH + moved, ring, sway, TAU * 9 * u);
+    drawScanLine(now.face, s);
+    drawBeam(ring);
+    drawMist(t, u);
+    drawLayer(front, ring);
+    drawRingGlow(ring);
+    drawSwitches(s, t);
+    drawDrop(t);
+    A.print(px, W, H, LUT, fr, PRINT);
+    drawDisplay(now, other, s);
+    filmContext.putImageData(frame, 0, 0);
+  }
+
+  /* ---------- sound ---------- */
+
+  function startAudio() {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    var ctx = new AC();
+    var out = ctx.createGain(); out.gain.value = 0.0001; out.connect(ctx.destination);
+    var length = 4 * ctx.sampleRate, buffer = ctx.createBuffer(1, length, ctx.sampleRate), data = buffer.getChannelData(0), last = 0;
+    for (var i = 0; i < length; i++) { last = (last + 0.024 * (Math.random() * 2 - 1)) / 1.024; data[i] = last * 3.2; }
+
+    /* The cooler's fan and a low hum from the lamp's supply. */
+    var fan = ctx.createBufferSource(); fan.buffer = buffer; fan.loop = true;
+    var low = ctx.createBiquadFilter(); low.type = "lowpass"; low.frequency.value = 460;
+    var fanGain = ctx.createGain(); fanGain.gain.value = 0.17;
+    fan.connect(low); low.connect(fanGain); fanGain.connect(out); fan.start();
+    [[50, 0.035], [100, 0.018]].forEach(function (p) {
+      var o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = p[0]; g.gain.value = p[1];
+      o.connect(g); g.connect(out); o.start();
+    });
+
+    function hiss(when, dur, f0, f1, q, amp, rise) {
+      var source = ctx.createBufferSource(), band = ctx.createBiquadFilter(), g = ctx.createGain();
+      source.buffer = buffer; source.loop = true; band.type = "bandpass"; band.Q.value = q;
+      band.frequency.setValueAtTime(f0, when); band.frequency.exponentialRampToValueAtTime(f1, when + dur);
+      g.gain.setValueAtTime(0.0001, when); g.gain.exponentialRampToValueAtTime(amp, when + (rise || 0.006)); g.gain.exponentialRampToValueAtTime(0.0001, when + dur);
+      source.connect(band); band.connect(g); g.connect(out); source.start(when, Math.random() * 3); source.stop(when + dur + 0.03);
+    }
+    function note(when, dur, type, f0, f1, amp, rise) {
+      var o = ctx.createOscillator(), g = ctx.createGain(); o.type = type;
+      o.frequency.setValueAtTime(f0, when); o.frequency.exponentialRampToValueAtTime(f1, when + dur);
+      g.gain.setValueAtTime(0.0001, when); g.gain.exponentialRampToValueAtTime(amp, when + (rise || 0.008)); g.gain.exponentialRampToValueAtTime(0.0001, when + dur);
+      o.connect(g); g.connect(out); o.start(when); o.stop(when + dur + 0.03);
+    }
+    function belt(when) {
+      note(when, 3.2, "sawtooth", 58, 62, 0.022, 0.5);
+      for (var k = 0; k < 26; k++) hiss(when + 0.2 + k * 0.11, 0.05, 1500, 900, 1.4, 0.03, 0.004);
+    }
+    function stop(when) { note(when, 0.22, "sine", 96, 54, 0.12, 0.003); hiss(when, 0.10, 700, 300, 0.8, 0.10, 0.004); }
+    function lamp(when) { hiss(when, 0.04, 3000, 2100, 2, 0.06, 0.002); hiss(when + 0.22, 0.05, 2600, 1800, 2, 0.05, 0.002); note(when + 0.25, 1.1, "sine", 400, 400, 0.010, 0.1); }
+    function scan(when) { note(when, 3.5, "sine", 310, 520, 0.016, 0.3); note(when, 3.5, "triangle", 155, 260, 0.010, 0.3); }
+    function ticks(when, count, gap, pitch) { for (var k = 0; k < count; k++) note(when + k * gap, 0.03, "triangle", pitch + (k % 4) * 60, pitch, 0.014, 0.002); }
+    function trace(when) { ticks(when, 18, 0.15, 900); }
+    function sweep(when) { note(when, 2.2, "sine", 260, 560, 0.014, 0.3); note(when + 2.4, 1.5, "sine", 560, 392, 0.014, 0.2); }
+    function count(when) { ticks(when, 40, 0.06, 1500); }
+    function done(when) { note(when, 0.35, "sine", 784, 784, 0.030, 0.01); note(when + 0.16, 0.6, "sine", 1046, 1046, 0.026, 0.01); }
+    function lampOut(when) { hiss(when, 0.05, 1500, 800, 1.2, 0.06, 0.002); }
+    function breath(when) { hiss(when, 9, 700, 340, 0.6, 0.10, 2.6); }
+    function drop(when) { note(when, 0.16, "sine", 1300, 2100, 0.040, 0.004); hiss(when, 0.05, 3400, 2300, 1.5, 0.03, 0.002); }
+
+    cueList = [];
+    [0, CYCLE].forEach(function (from) {
+      [[0.3, belt], [TIME.beltStop - 0.05, stop], [TIME.lampOn, lamp], [TIME.scan, scan], [TIME.edge, trace], [13.0, sweep], [TIME.count, count], [TIME.countEnd + 0.4, done], [TIME.lampOff, lampOut]].forEach(function (cue) {
+        cueList.push([Math.round((from + cue[0]) * FPS), cue[1]]);
+      });
+    });
+    cueList.push([Math.round(25.8 * FPS), breath], [Math.round((DROP.fall + FALL_TIME) * FPS), drop]);
+    sound = { ctx: ctx, out: out };
+    return sound;
+  }
+
+  A.mount({
+    prefix: "mb", app: "marbling-app",
+    W: W, H: H, fps: FPS, frames: FRAMES,
+    frame0: 630,
+    film: film, frameColor: "#070b0e", gain: 0.9,
+    render: render, startAudio: startAudio
+  });
+})();
+</script>

@@ -1,0 +1,1370 @@
+---
+layout: without-sidebar
+title: "Reef Tank"
+description: "A reef tank drawn pixel by pixel in the browser: two clownfish in a swaying anemone, a yellow tang, a cleaner shrimp, and a goby that shares its burrow."
+permalink: /art/reef-tank/
+header:
+  image: art/reef-tank.png
+excerpt: "A marine aquarium at nine in the evening, drawn pixel by pixel in the browser: a pair of clownfish push through the tentacles of their anemone, food drifts down, a goby bolts into the burrow it shares with a pistol shrimp, and the lamps fade from white to blue until the corals glow. Loops every 48 seconds."
+---
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,8..60,300;0,8..60,400;1,8..60,300&family=IBM+Plex+Mono:wght@400;500&display=swap">
+
+<style>
+.page__hero { display: none; }
+
+.reeftank-app,
+.reeftank-app *,
+.reeftank-app *::before,
+.reeftank-app *::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.reeftank-app {
+  --rft-frame: #04060f;
+  --rft-ink: #a9b6d8;
+  --rft-dim: #7580a8;
+  --rft-line: #1a2044;
+  --rft-accent: #ff9a4a;
+  width: min(940px, calc(100% - 24px));
+  margin: .5rem auto 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: var(--rft-ink);
+}
+
+.reeftank-slate {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.reeftank-app .reeftank-slate h1 {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-family: "Newsreader", Georgia, "Times New Roman", serif;
+  font-weight: 300;
+  font-style: italic;
+  font-size: clamp(20px, 2.6vw, 28px);
+  line-height: 1.2;
+  letter-spacing: .01em;
+  color: var(--rft-accent);
+}
+.reeftank-slate .rft-where {
+  font-size: 10px;
+  letter-spacing: .17em;
+  text-transform: uppercase;
+  color: var(--rft-dim);
+  white-space: nowrap;
+}
+.reeftank-slate .rft-rule {
+  flex: 1 1 40px;
+  min-width: 24px;
+  height: 1px;
+  background: var(--rft-line);
+  transform: translateY(-5px);
+}
+
+.reeftank-screen {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 74vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--rft-frame);
+  border: 1px solid var(--rft-line);
+  overflow: hidden;
+  cursor: pointer;
+}
+.reeftank-screen:focus-visible { outline: 2px solid var(--rft-accent); outline-offset: 2px; }
+.reeftank-screen canvas {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.reeftank-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.reeftank-app button.rft-key {
+  appearance: none;
+  background: transparent;
+  border: 1px solid var(--rft-line);
+  border-radius: 0;
+  color: var(--rft-ink);
+  width: 34px;
+  height: 34px;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  margin: 0;
+  flex: 0 0 auto;
+  cursor: pointer;
+  transition: border-color .15s, color .15s;
+}
+.reeftank-app button.rft-key:hover { border-color: #3a4684; color: var(--rft-accent); background: transparent; }
+.reeftank-app button.rft-key:focus-visible { outline: 2px solid var(--rft-accent); outline-offset: 2px; }
+.reeftank-app button.rft-key svg { width: 14px; height: 14px; fill: currentColor; }
+
+.reeftank-app input[type="range"] {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: 1 1 auto;
+  min-width: 60px;
+  height: 34px;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.reeftank-app input[type="range"]:focus-visible { outline: 2px solid var(--rft-accent); outline-offset: 2px; }
+.reeftank-app input[type="range"]::-webkit-slider-runnable-track { height: 1px; background: var(--rft-line); }
+.reeftank-app input[type="range"]::-moz-range-track { height: 1px; background: var(--rft-line); }
+.reeftank-app input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 3px; height: 13px; margin-top: -6px;
+  background: var(--rft-accent); border: 0; border-radius: 0;
+}
+.reeftank-app input[type="range"]::-moz-range-thumb {
+  width: 3px; height: 13px;
+  background: var(--rft-accent); border: 0; border-radius: 0;
+}
+
+.reeftank-clock {
+  font-size: 11px;
+  letter-spacing: .08em;
+  color: var(--rft-dim);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+
+.reeftank-screen:fullscreen {
+  max-height: none;
+  aspect-ratio: auto;
+  border: 0;
+  cursor: none;
+}
+.reeftank-screen:-webkit-full-screen { max-height: none; border: 0; }
+
+.reeftank-keys {
+  margin: -2px 0 0;
+  font-size: 10px;
+  letter-spacing: .08em;
+  color: var(--rft-dim);
+}
+@media (hover: none) { .reeftank-keys { display: none; } }
+
+.reeftank-back {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 0;
+  font-size: 12px;
+  letter-spacing: .06em;
+}
+.reeftank-back a {
+  color: var(--rft-dim);
+  text-decoration: none;
+  border-bottom: 1px solid var(--rft-line);
+  padding-bottom: 1px;
+}
+.reeftank-back a:hover {
+  color: var(--rft-accent);
+  border-bottom-color: var(--rft-accent);
+}
+
+@media (max-width: 520px) {
+  .reeftank-slate .rft-rule { display: none; }
+  .reeftank-slate .rft-where { white-space: normal; }
+}
+</style>
+
+<div class="reeftank-app" id="reeftank-app">
+
+  <div class="reeftank-slate">
+    <h1>Reef Tank</h1>
+    <span class="rft-rule"></span>
+    <span class="rft-where">Amphiprion ocellaris · 9:00 PM · blue lamps</span>
+  </div>
+
+  <div role="button" class="reeftank-screen" id="rft-screen" tabindex="0" aria-label="Play or pause the scene">
+    <canvas id="rft-stage" width="1280" height="720" aria-label="A marine aquarium: a large anemone with a magenta column and pale-tipped tentacles swaying in the current, two orange clownfish with three white bars among them, a yellow tang, a scarlet and white cleaner shrimp on a rock with purple, green and orange corals, and a yellow goby at the mouth of a burrow it shares with a banded pistol shrimp"></canvas>
+  </div>
+
+  <div class="reeftank-bar">
+    <button class="rft-key" id="rft-play" type="button" aria-label="Pause" title="Pause (Space)">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path id="rft-ico-play" d="M4 2h3v12H4zM9 2h3v12H9z"></path></svg>
+    </button>
+    <input type="range" id="rft-scrub" min="0" max="1439" step="1" value="60" aria-label="Time">
+    <span class="reeftank-clock" id="rft-clock">00:02 / 00:48</span>
+    <button class="rft-key" id="rft-sound" type="button" aria-label="Sound on" title="Sound on (M)">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path id="rft-ico-sound" d="M3 6h2.5L9 3v10L5.5 10H3zM11.2 5.1l1-1c2.4 2 2.4 5.8 0 7.8l-1-1c1.7-1.5 1.7-4.3 0-5.8z"></path></svg>
+    </button>
+    <button class="rft-key" id="rft-full" type="button" aria-label="Fullscreen" title="Fullscreen (F)">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path id="rft-ico-full" d="M2 2h5v2H4v3H2zM9 2h5v5h-2V4H9zM2 9h2v3h3v2H2zM12 9h2v5H9v-2h3z"></path></svg>
+    </button>
+  </div>
+
+  <p class="reeftank-keys">Space play/pause · ← → one second · F fullscreen · M sound</p>
+
+  <p class="reeftank-back"><a href="/art/">← Art</a><a class="reeftank-next" href="/art/malawi-tank/">Next: Malawi Tank →</a></p>
+
+</div>
+
+<script src="/assets/js/art-kit.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  var A = ArtKit;
+  var W = 320, H = 180, TAU = Math.PI * 2;
+  var DURATION = 48, FPS = 30, FRAMES = DURATION * FPS;
+
+  /* Fitted to the scene itself, under white light and under blue. */
+  var PALETTE = [
+    "#121124", "#0a1a70", "#101d52", "#0c1f83", "#0d2375", "#2d2236", "#0e269b", "#133068", "#162c79", "#112c8c",
+    "#153672", "#1331a8", "#16397a", "#672024", "#30335c", "#1b32af", "#183f84", "#5e2953", "#4f2983", "#463e38",
+    "#1c4790", "#244b99", "#2050a0", "#861ea7", "#2c46e4", "#474d75", "#923c22", "#9f2772", "#61564a", "#c42a3b",
+    "#784972", "#6e44b2", "#3263c6", "#307c4f", "#a337e0", "#5d6ba0", "#846d40", "#6c736d", "#be5925", "#eb3676",
+    "#9a6291", "#5787e6", "#96866a", "#aa902a", "#3dbe6e", "#ed7322", "#729d94", "#8d82e1", "#a093a2", "#db81ae",
+    "#b2a57b", "#d3af31", "#86b6f2", "#8ccdaf", "#49f5a3", "#c6b4dd", "#e3c832", "#cec194", "#f4d329", "#aaf2e2",
+    "#eae6a9", "#eaedec"
+  ].map(A.hex);
+  var LUT = A.lut(PALETTE);
+
+  var FILM = A.film(W, H);
+  var px = FILM.px;
+  var F = new Float32Array(W * H * 3);
+  var PRINT = { vig: 0.3, grain: 0.04, grainOff: 0.35, dither: 0.62 };
+  var BLOOM = { threshold: 185, strength: 0.42, radius: 4, tint: [0.75, 0.95, 1.2] };
+
+  /* ---------- small helpers ---------- */
+  function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+  function lerp(a, b, k) { return a + (b - a) * k; }
+  function sstep(a, b, v) { var x = clamp((v - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); }
+  function between(a, b, c, d, v) { return sstep(a, b, v) * (1 - sstep(c, d, v)); }
+  function mix(a, b, k) { return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k]; }
+  /* sine from a table, for the loops that run over every pixel */
+  var SINE = new Float32Array(4096), SINE_STEP = 4096 / TAU;
+  (function () { for (var i = 0; i < 4096; i++) SINE[i] = Math.sin(i / SINE_STEP); })();
+  function wave(v) { return SINE[(v * SINE_STEP) & 4095]; }
+  function scale(c, k) { return [c[0] * k, c[1] * k, c[2] * k]; }
+
+  var PERM = new Float32Array(4096);
+  (function () {
+    var seed = 2417351;
+    for (var i = 0; i < 4096; i++) { seed = (Math.imul(seed, 1103515245) + 12345) | 0; PERM[i] = ((seed >>> 8) & 65535) / 65536; }
+  })();
+  function rnd(a, b, salt) { return PERM[(Math.imul(a | 0, 73856093) ^ Math.imul(b | 0, 19349663) ^ Math.imul((salt || 0) | 0, 83492791)) & 4095]; }
+  function noise(x, y) {
+    var ix = Math.floor(x), iy = Math.floor(y), fx = x - ix, fy = y - iy;
+    fx = fx * fx * (3 - 2 * fx); fy = fy * fy * (3 - 2 * fy);
+    return (rnd(ix, iy) * (1 - fx) + rnd(ix + 1, iy) * fx) * (1 - fy) + (rnd(ix, iy + 1) * (1 - fx) + rnd(ix + 1, iy + 1) * fx) * fy;
+  }
+  function fbm(x, y) { return noise(x, y) * 0.55 + noise(x * 2.1 + 5, y * 2.1) * 0.3 + noise(x * 4.3, y * 4.3 + 9) * 0.15; }
+
+  /* ---------- the lamps: white and blue together by day, blue alone late in the evening ---------- */
+  var light = { r: 1, g: 1, b: 1, glow: 0 };
+  function setLamps(t) {
+    var blue = between(26.5, 31, 41.5, 46.5, t);
+    light.r = lerp(1.0, 0.52, blue);
+    light.g = lerp(1.0, 0.54, blue);
+    light.b = lerp(1.0, 1.10, blue);
+    light.glow = 0.12 + 0.88 * blue;
+  }
+
+  /* every colour goes through the lamps: what it reflects, plus what it gives back when lit blue */
+  var NO_GLOW = [0, 0, 0];
+  function put(x, y, c, glow, a) {
+    if (x < 0 || y < 0 || x >= W || y >= H || a <= 0) return;
+    if (a > 1) a = 1;
+    var i = (y * W + x) * 3, k = light.glow;
+    F[i] += (c[0] * light.r + glow[0] * k - F[i]) * a;
+    F[i + 1] += (c[1] * light.g + glow[1] * k - F[i + 1]) * a;
+    F[i + 2] += (c[2] * light.b + glow[2] * k - F[i + 2]) * a;
+  }
+  function disc(cx, cy, r, c, glow, alpha) { oval(cx, cy, r, r, c, glow, alpha); }
+  function oval(cx, cy, rx, ry, c, glow, alpha) {
+    var rm = Math.min(rx, ry);
+    for (var y = Math.floor(cy - ry - 1); y <= cy + ry + 1; y++) for (var x = Math.floor(cx - rx - 1); x <= cx + rx + 1; x++) {
+      var dx = (x + 0.5 - cx) / rx, dy = (y + 0.5 - cy) / ry, d = Math.sqrt(dx * dx + dy * dy);
+      put(x, y, c, glow, clamp((1 - d) * rm + 0.5, 0, 1) * alpha);
+    }
+  }
+  function line(x0, y0, x1, y1, r, c, glow, alpha) {
+    var dx = x1 - x0, dy = y1 - y0, len2 = dx * dx + dy * dy || 1e-6;
+    var xa = Math.floor(Math.min(x0, x1) - r - 1), xb = Math.ceil(Math.max(x0, x1) + r + 1);
+    var ya = Math.floor(Math.min(y0, y1) - r - 1), yb = Math.ceil(Math.max(y0, y1) + r + 1);
+    for (var y = ya; y <= yb; y++) for (var x = xa; x <= xb; x++) {
+      var qx = x + 0.5 - x0, qy = y + 0.5 - y0, k = clamp((qx * dx + qy * dy) / len2, 0, 1);
+      var ex = qx - dx * k, ey = qy - dy * k, cov = r + 0.5 - Math.sqrt(ex * ex + ey * ey);
+      if (cov > 0) put(x, y, c, glow, Math.min(1, cov) * alpha);
+    }
+  }
+  /* a thin line bent through a middle point */
+  function curve(x0, y0, mx, my, x1, y1, r, c, glow, alpha) {
+    var ox = x0, oy = y0;
+    for (var i = 1; i <= 8; i++) {
+      var k = i / 8, n = 1 - k;
+      var x = n * n * x0 + 2 * n * k * mx + k * k * x1, y = n * n * y0 + 2 * n * k * my + k * k * y1;
+      line(ox, oy, x, y, r, c, glow, alpha);
+      ox = x; oy = y;
+    }
+  }
+
+  /* ---------- the still part of the tank, painted once: colour and glow kept apart ---------- */
+  var BASE = new Float32Array(W * H * 3), GLOW = new Float32Array(W * H * 3);
+  var RIPPLE = new Float32Array(W * H);
+  var SURFACE_Y = 11;
+
+  function fix(x, y, c, glow, a) {
+    x |= 0; y |= 0;
+    if (x < 0 || y < 0 || x >= W || y >= H || a <= 0) return;
+    if (a > 1) a = 1;
+    var i = (y * W + x) * 3;
+    for (var j = 0; j < 3; j++) {
+      BASE[i + j] += (c[j] - BASE[i + j]) * a;
+      GLOW[i + j] += (glow[j] - GLOW[i + j]) * a;
+    }
+  }
+
+  function waterColour(x, y) {
+    var k = y / H;
+    var lampA = Math.exp(-Math.pow((x - 96) / (34 + y * 0.34), 2)), lampB = Math.exp(-Math.pow((x - 226) / (34 + y * 0.34), 2));
+    var lit = (0.30 + 0.75 * (lampA + lampB)) * Math.pow(1 - k * 0.82, 1.5);
+    return [7 + 30 * lit, 14 + 86 * lit, 44 + 150 * lit];
+  }
+
+  /* boulders: x, y, half width, half height, how far forward */
+  var FAR_ROCKS = [[190, 128, 34, 26, 0], [70, 132, 32, 22, 0], [240, 96, 40, 40, 4], [208, 150, 30, 20, 2], [18, 112, 26, 24, 0]];
+  var ROCKS = [
+    [14, 146, 34, 23, 0], [50, 150, 28, 17, 5], [4, 128, 20, 16, 2],
+    [104, 153, 27, 15, 2], [140, 151, 31, 19, 5], [120, 149, 24, 15, 9], [172, 157, 16, 9, 4],
+    [292, 96, 34, 27, 0], [262, 112, 25, 17, 7], [312, 124, 28, 26, 10], [286, 137, 30, 21, 6],
+    [246, 139, 17, 12, 3], [306, 158, 26, 16, 14], [272, 156, 14, 10, 12]
+  ];
+  var LIGHT_DIR = [-0.22, -0.82, 0.53];
+
+  function rockHeights(list) {
+    var field = new Float32Array(W * H).fill(-1);
+    for (var n = 0; n < list.length; n++) {
+      var b = list[n], r = Math.min(b[2], b[3]);
+      for (var y = Math.max(0, b[1] - b[3] - 6); y < Math.min(H, b[1] + b[3] + 6); y++) for (var x = Math.max(0, b[0] - b[2] - 6); x < Math.min(W, b[0] + b[2] + 6); x++) {
+        var dx = (x - b[0]) / b[2], dy = (y - b[1]) / b[3];
+        var wob = (fbm(x * 0.09 + n * 3, y * 0.09) - 0.5) * 0.75 + (noise(x * 0.3, y * 0.3 + n) - 0.5) * 0.2;
+        var q = dx * dx + dy * dy + wob;
+        if (q >= 1) continue;
+        var h = 1 + b[4] + r * Math.sqrt(1 - q) * 0.95;
+        if (h > field[y * W + x]) field[y * W + x] = h;
+      }
+    }
+    return field;
+  }
+  function paintRocks(list, haze) {
+    var field = rockHeights(list);
+    var tops = new Float32Array(W * H).fill(-4);
+    for (var n = 0; n < W * H; n++) {
+      if (field[n] < 0) continue;
+      var u = n % W, v = (n - u) / W, pits = noise(u * 0.42, v * 0.42), coarse = noise(u * 0.16 + 9, v * 0.18);
+      tops[n] = field[n] + coarse * 5 - (pits > 0.66 ? (pits - 0.66) * 11 : 0) + noise(u * 0.9, v * 0.9) * 0.9;
+    }
+    function height(x, y) { return tops[clamp(y, 0, H - 1) * W + clamp(x, 0, W - 1)]; }
+    for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) {
+      if (field[y * W + x] < 0) continue;
+      var h = height(x, y);
+      var gx = (height(x + 1, y) - height(x - 1, y)) * 0.42, gy = (height(x, y + 1) - height(x, y - 1)) * 0.42;
+      var inv = 1 / Math.sqrt(gx * gx + gy * gy + 1);
+      var lit = Math.max(0, (-gx * LIGHT_DIR[0] - gy * LIGHT_DIR[1] + LIGHT_DIR[2]) * inv);
+      var hollow = clamp((height(x, y - 5) + height(x - 4, y - 3) + height(x + 4, y - 3)) / 3 - h, 0, 12) / 12;
+      var shade = (0.16 + 1.02 * lit) * (1 - 0.62 * hollow) * (1 - 0.42 * sstep(95, 175, y));
+      var tone = fbm(x * 0.07 + 11, y * 0.07), grain = noise(x * 0.55 + 3, y * 0.55);
+      var c = mix([92, 74, 66], [158, 134, 108], tone * 0.7 + grain * 0.4), glow = NO_GLOW;
+      var purple = sstep(0.50, 0.60, fbm(x * 0.08 + 40, y * 0.09 + 3));
+      if (purple > 0) { c = mix(c, mix([128, 48, 112], [212, 112, 164], grain), purple * 0.85); glow = scale([44, 6, 52], purple); }
+      var green = sstep(0.60, 0.70, fbm(x * 0.10 + 80, y * 0.12 + 31)) * (1 - purple);
+      if (green > 0) c = mix(c, [72, 96, 58], green * 0.75);
+      c = scale(c, shade);
+      c = [c[0] * 0.94, c[1] * 0.95 + 2, c[2] * 0.95 + 9];
+      fix(x, y, mix(c, waterColour(x, y), haze), scale(glow, shade * (1 - haze)), 1);
+      RIPPLE[y * W + x] = clamp(lit * 1.2 - 0.25, 0, 1) * (1 - haze);
+    }
+  }
+
+  function sandTop(x) { return 160 + 2.5 * Math.sin(x * 0.026 + 0.6) + 1.2 * Math.sin(x * 0.09); }
+  function paintSand() {
+    for (var x = 0; x < W; x++) for (var y = Math.floor(sandTop(x)); y < H; y++) {
+      var d = y - sandTop(x), near = d / 22;
+      var ridge = Math.sin(x * 0.10 + 5 * noise(x * 0.03, y * 0.10) + y * 0.55);
+      var g = rnd(x, y, 4), c = mix([150, 134, 124], [214, 200, 178], clamp(0.35 + 0.3 * near + 0.16 * ridge + (g - 0.5) * 0.35, 0, 1));
+      if (g > 0.965) c = [240, 230, 214]; else if (g < 0.03) c = [116, 72, 88];
+      var pool = 0.52 + 0.5 * Math.exp(-Math.pow((x - 196) / 74, 2)) + 0.12 * Math.exp(-Math.pow((x - 60) / 40, 2));
+      fix(x, y, scale(c, pool * (0.72 + 0.28 * sstep(0, 5, d))), NO_GLOW, sstep(-1, 1.5, d));
+      RIPPLE[y * W + x] = 0.9 * pool;
+    }
+  }
+
+  /* the shared burrow: a hollow under the right-hand rock, with rubble round its mouth */
+  var DEN = { x: 246, y: 160, rx: 15, ry: 7.5 };
+  function denDepth(x, y) {
+    var dx = (x - DEN.x) / DEN.rx, dy = (y - DEN.y) / DEN.ry;
+    return dx * dx + dy * dy;
+  }
+  function paintDen() {
+    var x, y, i;
+    for (y = 146; y < 174; y++) for (x = 224; x < 270; x++) {
+      var q = denDepth(x, y) + (noise(x * 0.4, y * 0.4) - 0.5) * 0.35;
+      if (q < 1.7 && y > DEN.y) fix(x, y, [70, 58, 60], NO_GLOW, 0.4 * sstep(1.7, 1, q));
+      if (q < 1) { fix(x, y, [9, 9, 20], NO_GLOW, sstep(1, 0.72, q)); RIPPLE[y * W + x] = 0; }
+    }
+    for (i = 0; i < 26; i++) {
+      var a = i / 26 * TAU + rnd(i, 1, 9) * 0.3;
+      if (Math.cos(a) < -0.35 && Math.sin(a) < 0.75) continue;
+      var bx = DEN.x + Math.cos(a) * DEN.rx * 1.08, by = DEN.y + Math.sin(a) * DEN.ry * 1.15, r = 1.4 + rnd(i, 2, 9) * 1.9;
+      pebble(bx, by, r, i);
+    }
+    for (i = 0; i < 12; i++) pebble(196 + rnd(i, 5, 9) * 78, 169 + rnd(i, 6, 9) * 9, 1 + rnd(i, 7, 9) * 1.2, i + 40);
+  }
+  function pebble(cx, cy, r, n) {
+    var pick = rnd(n, 3, 9), c = pick < 0.3 ? [178, 112, 142] : (pick < 0.65 ? [196, 182, 166] : [138, 120, 112]);
+    for (var y = Math.floor(cy - r); y <= cy + r + 1; y++) for (var x = Math.floor(cx - r - 1); x <= cx + r + 1; x++) {
+      var dx = (x + 0.5 - cx) / (r * 1.25), dy = (y + 0.5 - cy) / r, q = dx * dx + dy * dy;
+      if (q < 1.1) fix(x, y, scale(c, 0.72 - dy * 0.42 - dx * 0.1), NO_GLOW, clamp((1.1 - q) * 4, 0, 1));
+    }
+  }
+
+  /* staghorn coral: rounded branches, paler and brighter at the growing tips */
+  function branch(x, y, angle, len, r, level, seed) {
+    var steps = Math.ceil(len), turn = (rnd(seed, level, 21) - 0.5) * 0.03;
+    for (var i = 0; i <= steps; i++) {
+      var k = i / steps, rr = r * (1 - 0.35 * k), tip = level === 0 ? sstep(0.45, 1, k) : 0;
+      stamp(x, y, rr, tip, y);
+      x += Math.cos(angle); y += Math.sin(angle); angle += turn;
+    }
+    if (level === 0) return;
+    var kids = level > 1 ? 3 : 2;
+    for (var n = 0; n < kids; n++) {
+      var spread = (n - (kids - 1) / 2) * 0.72 + (rnd(seed, n, 22) - 0.5) * 0.35;
+      branch(x, y, clamp(angle + spread, -Math.PI + 0.35, -0.35), len * (0.66 + 0.25 * rnd(seed, n, 23)), r * 0.76, level - 1, seed * 3 + n + 1);
+    }
+  }
+  function stamp(cx, cy, r, tip, depth) {
+    for (var y = Math.floor(cy - r - 1); y <= cy + r + 1; y++) for (var x = Math.floor(cx - r - 1); x <= cx + r + 1; x++) {
+      var dx = (x + 0.5 - cx) / r, dy = (y + 0.5 - cy) / r, q = Math.sqrt(dx * dx + dy * dy);
+      var cov = clamp((1 - q) * r + 0.5, 0, 1);
+      if (!cov) continue;
+      var shade = clamp(0.74 - dx * 0.30 - dy * 0.30, 0.3, 1.2), cup = rnd(x, y, 24) > 0.80 ? 1.2 : 1;
+      var c = scale(mix([84, 70, 168], [196, 206, 244], tip), shade * cup);
+      fix(x, y, c, scale(mix([22, 18, 74], [40, 170, 190], tip), shade), cov);
+    }
+  }
+
+  /* maze coral: a dome with winding green valleys */
+  function mazeCoral(cx, cy, rx, ry) {
+    for (var y = cy - ry; y <= cy + ry * 0.55; y++) for (var x = cx - rx; x <= cx + rx; x++) {
+      var dx = (x + 0.5 - cx) / rx, dy = (y + 0.5 - cy) / ry, q = dx * dx + dy * dy;
+      if (q > 1) continue;
+      var z = Math.sqrt(1 - q), u = dx / (0.55 + z * 0.45) * rx * 0.42, v = dy / (0.55 + z * 0.45) * ry * 0.42;
+      var wave = Math.sin(13 * (noise(u * 0.44 + 7, v * 0.44 + 3) + 0.4 * noise(u * 1.1, v * 1.1 + 5)) + u * 0.5);
+      var valley = sstep(-0.75, 0.1, wave), shade = clamp(0.40 + 0.5 * z - dy * 0.42 - dx * 0.12, 0.2, 1.15);
+      var c = mix([118, 78, 54], [70, 192, 104], valley);
+      fix(x, y, scale(c, shade), scale(mix([24, 6, 12], [20, 188, 74], valley), shade), clamp((1 - q) * 6, 0, 1));
+      RIPPLE[y * W + x] = 0.3;
+    }
+  }
+
+  /* plate coral: thin orange shelves growing out of the rock, each with a pale wavy edge and its own shadow */
+  function plateCoral(cx, cy, rx, ry, slope) {
+    for (var y = cy - ry - 5; y <= cy + ry + 12; y++) for (var x = cx - rx - 3; x <= cx + rx + 3; x++) {
+      var a = (x + 0.5 - cx) / rx, wavy = 1 + 0.10 * Math.sin(x * 0.7 + cy) + 0.09 * Math.sin(x * 0.31 + cy * 2);
+      var top = (y + 0.5 - cy - a * slope) / (ry * wavy), span = a * a;
+      var q = span + (top > 0 ? top * top : top * top * 1.9);
+      var lip = top > 0 && span < 1 ? (y + 0.5 - cy - a * slope) - ry * wavy * Math.sqrt(1 - span) : -1;
+      if (q < 1) {
+        var rim = top > -0.2 ? sstep(0.70, 0.96, q) : 0, ring = 0.88 + 0.12 * Math.sin(q * 13) + 0.14 * (noise(x * 0.6, y * 1.2) - 0.5);
+        fix(x, y, scale(mix([176, 66, 38], [255, 200, 146], rim), ring * (0.80 + top * 0.16)), scale(mix([96, 24, 4], [170, 84, 30], rim), ring), 1);
+        RIPPLE[y * W + x] = 0.4;
+      } else if (lip >= 0 && lip < 1.4) { fix(x, y, [92, 34, 30], [30, 4, 0], 1); RIPPLE[y * W + x] = 0; }
+      else if (lip >= 1.4 && lip < 6) { fix(x, y, [10, 9, 24], NO_GLOW, 0.72 * (1 - (lip - 1.4) / 4.6)); RIPPLE[y * W + x] = 0; }
+    }
+  }
+
+  /* button polyps: a green eye in an orange skirt */
+  function buttonPolyps() {
+    for (var i = 0; i < 46; i++) {
+      var a = rnd(i, 1, 31) * TAU, d = Math.sqrt(rnd(i, 2, 31));
+      var cx = 60 + Math.cos(a) * d * 17, cy = 146 + Math.sin(a) * d * 7.5, r = 1.7 + rnd(i, 3, 31) * 0.7;
+      var red = rnd(i, 4, 31) > 0.62, skirt = red ? [206, 52, 84] : [232, 122, 44];
+      for (var y = Math.floor(cy - r - 1); y <= cy + r + 1; y++) for (var x = Math.floor(cx - r - 1); x <= cx + r + 1; x++) {
+        var dx = (x + 0.5 - cx) / r, dy = (y + 0.5 - cy) / (r * 0.86), q = Math.sqrt(dx * dx + dy * dy);
+        if (q > 1.35) continue;
+        if (q > 1) { fix(x, y, [30, 18, 30], NO_GLOW, 0.5); continue; }
+        var eye = q < 0.5;
+        fix(x, y, scale(eye ? [120, 226, 120] : skirt, 0.9 - dy * 0.15), eye ? [40, 230, 110] : (red ? [150, 10, 60] : [190, 70, 0]), 1);
+      }
+    }
+  }
+
+  /* mushroom corals on the shaded foot of the middle rock */
+  function mushrooms() {
+    var spots = [[103, 152, 7, 4], [113, 157, 6, 3.6], [93, 158, 6.5, 3.6], [160, 153, 6, 3.4], [151, 158, 6.5, 3.8]];
+    for (var i = 0; i < spots.length; i++) {
+      var s = spots[i], blue = i > 2;
+      for (var y = Math.floor(s[1] - s[3] - 1); y <= s[1] + s[3] + 3; y++) for (var x = Math.floor(s[0] - s[2] - 1); x <= s[0] + s[2] + 1; x++) {
+        var dx = (x + 0.5 - s[0]) / s[2], dy = (y + 0.5 - s[1]) / s[3], ang = Math.atan2(dy, dx), q = Math.sqrt(dx * dx + dy * dy) * (1 + 0.07 * Math.sin(ang * 7 + i));
+        if (q > 1) { if (q < 1.3 && dy > 0) fix(x, y, [16, 12, 24], NO_GLOW, 0.5); continue; }
+        var ray = Math.sin(ang * 16) > 0.2 && q > 0.35 ? 1 : 0, mouth = q < 0.2 ? 1 : 0;
+        var c = blue ? mix([44, 78, 156], [104, 160, 220], ray) : mix([138, 26, 46], [214, 66, 70], ray);
+        if (mouth) c = [220, 200, 180];
+        fix(x, y, scale(c, 0.9 - 0.3 * dy), scale(blue ? [10, 80, 170] : [160, 14, 30], 0.35 + 0.65 * ray), 1);
+      }
+    }
+  }
+
+  function paintPump() {
+    var cx = 18, cy = 32, x, y;
+    for (y = 18; y < 47; y++) for (x = 0; x < 36; x++) {
+      var dx = x + 0.5 - cx, dy = y + 0.5 - cy, d = Math.sqrt(dx * dx + dy * dy);
+      if (x < 9 && Math.abs(dy) < 3) fix(x, y, [22, 26, 38], NO_GLOW, 1);
+      if (d > 10.5) continue;
+      var slot = d > 3.4 && Math.sin(Math.atan2(dy, dx) * 12) > 0.15 && d < 8.6;
+      var rim = d > 9 ? clamp(-dy / 9, 0, 1) * 60 : 0;
+      fix(x, y, slot ? [5, 7, 14] : [58 + rim, 66 + rim, 90 + rim * 1.2], NO_GLOW, clamp(10.5 - d, 0, 1));
+    }
+  }
+
+  (function buildTank() {
+    for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) fix(x, y, waterColour(x, y), NO_GLOW, 1);
+    paintRocks(FAR_ROCKS, 0.66);
+    paintPump();
+    paintRocks(ROCKS, 0.05);
+    plateCoral(309, 98, 15, 3.4, 1.5); plateCoral(300, 107, 19, 4, 2); plateCoral(308, 118, 18, 4, 1); plateCoral(294, 126, 13, 3, 2.5);
+    branch(284, 74, -1.95, 11, 2.7, 2, 5);
+    branch(292, 74, -1.35, 13, 2.8, 2, 8);
+    branch(300, 77, -0.85, 10, 2.5, 2, 13);
+    mazeCoral(225, 137, 17, 14);
+    paintSand();
+    mushrooms();
+    buttonPolyps();
+    paintDen();
+    /* the anemone keeps the light from the rock under it */
+    for (y = 122; y < 152; y++) for (x = 70; x < 190; x++) {
+      var i = (y * W + x) * 3, dark = 1 - 0.55 * Math.exp(-Math.pow((x - 128) / 40, 2) - Math.pow((y - 130) / 11, 2));
+      for (var j = 0; j < 3; j++) { BASE[i + j] *= dark; GLOW[i + j] *= dark; }
+      RIPPLE[y * W + x] *= dark * dark;
+    }
+  })();
+
+  /* lay the still tank down under the present light, with the net of the ripples running over it */
+  var bendX = new Float32Array(W);
+  function drawTank(t) {
+    var w = TAU * t / DURATION, i = 0, n = 0, x, y;
+    var p1 = w * 9, p2 = w * 7, p3 = w * 12;
+    var lr = light.r, lg = light.g, lb = light.b, k = light.glow;
+    for (x = 0; x < W; x++) bendX[x] = 1.5 * Math.sin(x * 0.13 - p2) - x * 0.07 - p3;
+    for (y = 0; y < H; y++) {
+      var bendY = 1.6 * Math.sin(y * 0.21 + p1) + p2, rowY = y * 0.36;
+      for (x = 0; x < W; x++, i += 3, n++) {
+        var m = 1, amount = RIPPLE[n];
+        if (amount > 0.05) {
+          var net = 1 - Math.abs(wave(x * 0.19 + bendY) + wave(rowY + bendX[x])) * 1.1;
+          m = net > 0 ? 0.90 + net * net * 0.72 * amount : 0.90;
+        }
+        F[i] = BASE[i] * lr * m + GLOW[i] * k;
+        F[i + 1] = BASE[i + 1] * lg * m + GLOW[i + 1] * k;
+        F[i + 2] = BASE[i + 2] * lb * m + GLOW[i + 2] * k;
+      }
+    }
+  }
+
+  /* the surface seen from just below, with the two lamps broken up in it, and their light coming down */
+  var LAMPS = [96, 226];
+  function drawSurface(t) {
+    var w = TAU * t / DURATION, x, y, n;
+    var ring = t > 7 && t < 11 ? (t - 7) : -1;
+    for (x = 0; x < W; x++) {
+      var edge = SURFACE_Y + 1.1 * Math.sin(x * 0.045 + w * 8) + 0.7 * Math.sin(x * 0.12 - w * 13);
+      if (ring >= 0) { var far = Math.abs(x - 168) - ring * 34; edge += 2.2 * Math.exp(-far * far / 40) * (1 - ring / 4); }
+      for (y = 0; y < edge + 1; y++) {
+        var depth = y / edge, wave = 0.8 * Math.sin(x * 0.085 / (0.55 + depth) + 1.5 * Math.sin(y * 0.42 + w * 6) + w * 10) + 0.8 * Math.sin(x * 0.041 + y * 0.8 + 1.2 * Math.sin(x * 0.06 - w * 5) - w * 8);
+        var c = [18 + 11 * wave, 50 + 22 * wave, 104 + 34 * wave], hot = 0;
+        for (n = 0; n < 2; n++) { var d = (x - LAMPS[n] + 5 * Math.sin(y * 1.1 + w * 14 + n)) / (15 + 9 * depth); hot += Math.exp(-d * d); }
+        hot *= sstep(-1.1, 0.3, wave); c = [c[0] + 215 * hot, c[1] + 214 * hot, c[2] + 180 * hot];
+        put(x, y, c, scale([20, 60, 160], hot), clamp(edge + 1 - y, 0, 1));
+      }
+      put(x, Math.round(edge), [120, 176, 226], [10, 30, 90], 0.55);
+    }
+  }
+  function drawBeams(t) {
+    var w = TAU * t / DURATION;
+    for (var n = 0; n < 2; n++) for (var y = 13, slow = w * 5 + n * 2, bend = 5 * Math.sin(w * 3 + n); y < 120; y++) {
+      var half = 13 + y * 0.42, fade = Math.pow(1 - (y - 13) / 107, 1.3) * 0.30;
+      for (var x = Math.max(0, Math.floor(LAMPS[n] - half)); x < Math.min(W, LAMPS[n] + half); x++) {
+        var a = (x - LAMPS[n]) / half, shaft = 0.5 + 0.5 * wave(a * 11 + 1.4 * wave(slow) + a * bend);
+        var i = (y * W + x) * 3, k = (1 - a * a) * fade * (0.35 + 0.65 * shaft * shaft);
+        F[i] += 60 * light.r * k; F[i + 1] += 100 * light.g * k; F[i + 2] += 150 * light.b * k;
+      }
+    }
+  }
+
+  /* ---------- tracks: positions at set moments, joined smoothly round the loop ---------- */
+  function segment(keys, t) {
+    var n = keys.length, i = n - 1;
+    for (var j = 0; j < n; j++) if (keys[j][0] <= t) i = j;
+    if (t < keys[0][0]) { i = n - 1; t += DURATION; }
+    return { i: i, t: t };
+  }
+  function keyAt(keys, i, col) {
+    var n = keys.length, lap = Math.floor(i / n), key = keys[i - lap * n];
+    return col === 0 ? key[0] + lap * DURATION : key[col];
+  }
+  function smooth(keys, t, col) {
+    var s = segment(keys, ((t % DURATION) + DURATION) % DURATION), i = s.i;
+    var t1 = keyAt(keys, i, 0), t2 = keyAt(keys, i + 1, 0), v1 = keyAt(keys, i, col), v2 = keyAt(keys, i + 1, col);
+    var t0 = keyAt(keys, i - 1, 0), t3 = keyAt(keys, i + 2, 0), v0 = keyAt(keys, i - 1, col), v3 = keyAt(keys, i + 2, col);
+    var h = t2 - t1, k = (s.t - t1) / h;
+    /* a tangent only where the motion goes on in the same direction, so nothing overshoots */
+    var m1 = (v1 - v0) * (v2 - v1) > 0 ? (v2 - v0) / (t2 - t0) * h : 0, m2 = (v2 - v1) * (v3 - v2) > 0 ? (v3 - v1) / (t3 - t1) * h : 0;
+    var lim = 3 * Math.abs(v2 - v1); m1 = clamp(m1, -lim, lim); m2 = clamp(m2, -lim, lim);
+    var k2 = k * k, k3 = k2 * k;
+    return (2 * k3 - 3 * k2 + 1) * v1 + (k3 - 2 * k2 + k) * m1 + (3 * k2 - 2 * k3) * v2 + (k3 - k2) * m2;
+  }
+
+  /* ---------- fish: a body of rings on a bending spine, fins as thin sheets, drawn at twice the size ---------- */
+  function profile(points, s) {
+    for (var i = 1; i < points.length; i++) if (s <= points[i][0]) {
+      var a = points[i - 1], b = points[i], k = (s - a[0]) / (b[0] - a[0]);
+      k = k * k * (3 - 2 * k) * 0.4 + k * 0.6;
+      return a[1] + (b[1] - a[1]) * k;
+    }
+    return points[points.length - 1][1];
+  }
+  var TEX_W = 96, TEX_H = 64;
+  function texture(paint) {
+    var data = new Float32Array(TEX_W * TEX_H * 4);
+    for (var y = 0; y < TEX_H; y++) for (var x = 0; x < TEX_W; x++) {
+      var c = paint((x + 0.5) / TEX_W, (y + 0.5) / TEX_H * 2 - 1), i = (y * TEX_W + x) * 4;
+      data[i] = c[0]; data[i + 1] = c[1]; data[i + 2] = c[2]; data[i + 3] = c[3] === undefined ? 1 : c[3];
+    }
+    return data;
+  }
+
+  var BUF = 200, bufColour = new Float32Array(BUF * BUF * 3), bufAlpha = new Float32Array(BUF * BUF), bufDepth = new Float32Array(BUF * BUF);
+  var skin = null;
+  /* corners are [x, y, depth, u, v, light] */
+  function triangle(a, b, c) {
+    var area = (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1]);
+    if (Math.abs(area) < 1e-6) return;
+    var inv = 1 / area;
+    var x0 = Math.max(0, Math.floor(Math.min(a[0], b[0], c[0]))), x1 = Math.min(BUF - 1, Math.ceil(Math.max(a[0], b[0], c[0])));
+    var y0 = Math.max(0, Math.floor(Math.min(a[1], b[1], c[1]))), y1 = Math.min(BUF - 1, Math.ceil(Math.max(a[1], b[1], c[1])));
+    for (var y = y0; y <= y1; y++) for (var x = x0; x <= x1; x++) {
+      var X = x + 0.5, Y = y + 0.5;
+      var wb = ((X - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (Y - a[1])) * inv;
+      var wc = ((b[0] - a[0]) * (Y - a[1]) - (X - a[0]) * (b[1] - a[1])) * inv, wa = 1 - wb - wc;
+      if (wa < -1e-4 || wb < -1e-4 || wc < -1e-4) continue;
+      var i = y * BUF + x, z = wa * a[2] + wb * b[2] + wc * c[2];
+      if (z < bufDepth[i]) continue;
+      var tx = clamp((wa * a[3] + wb * b[3] + wc * c[3]) * TEX_W, 0, TEX_W - 1) | 0;
+      var ty = clamp(((wa * a[4] + wb * b[4] + wc * c[4]) * 0.5 + 0.5) * TEX_H, 0, TEX_H - 1) | 0;
+      var j = (ty * TEX_W + tx) * 4, alpha = skin[j + 3];
+      if (alpha <= 0.02) continue;
+      var lit = wa * a[5] + wb * b[5] + wc * c[5], o = i * 3, was = bufAlpha[i], sum = alpha + was * (1 - alpha);
+      for (var q = 0; q < 3; q++) bufColour[o + q] = (skin[j + q] * lit * alpha + bufColour[o + q] * was * (1 - alpha)) / sum;
+      bufAlpha[i] = sum;
+      if (alpha > 0.6) bufDepth[i] = z;
+    }
+  }
+  function sheet(previous, current) {
+    if (!previous) return;
+    for (var j = 0; j + 1 < current.length; j++) {
+      triangle(previous[j], previous[j + 1], current[j + 1]);
+      triangle(previous[j], current[j + 1], current[j]);
+    }
+  }
+
+  /*
+   * kind: body shape and skins. pose: x, y, size, yaw (0 faces right, PI left, half way faces us),
+   * pitch (nose up), beat (tail phase), sway (how hard it swims), oar (chest fin phase),
+   * fold (0..1 back fin lowered), show(x, y) for places where the fish is hidden.
+   */
+  var RINGS = 24, SIDES = 10;
+  function drawFish(kind, pose) {
+    var L = pose.size * 2, half = BUF / 2, i, j, side;
+    bufAlpha.fill(0); bufDepth.fill(-1e9);
+    var cosP = Math.cos(pose.pitch), sinP = Math.sin(pose.pitch);
+    var sx = [], sz = [], cosY = [], sinY = [], pivot = 0.35;
+    for (i = 0; i <= RINGS; i++) {
+      var s0 = i / RINGS, psi = pose.yaw + pose.sway * (0.12 + s0 * s0) * Math.sin(pose.beat - s0 * 4.4);
+      cosY.push(Math.cos(psi)); sinY.push(Math.sin(psi));
+    }
+    var mid = Math.round(pivot * RINGS), step = L / RINGS;
+    sx[mid] = 0; sz[mid] = 0;
+    for (i = mid + 1; i <= RINGS; i++) { sx[i] = sx[i - 1] - cosY[i] * step; sz[i] = sz[i - 1] - sinY[i] * step; }
+    for (i = mid - 1; i >= 0; i--) { sx[i] = sx[i + 1] + cosY[i] * step; sz[i] = sz[i + 1] + sinY[i] * step; }
+    /* s along the body, h above the spine, d to the side, back: further behind */
+    function place(s, h, d, u, v, lit, back) {
+      var q = clamp(s, 0, 1) * RINGS, a = Math.min(RINGS - 1, Math.floor(q)), f = q - a;
+      var c = lerp(cosY[a], cosY[a + 1], f), n = lerp(sinY[a], sinY[a + 1], f);
+      var along = -(back || 0) - h * sinP;
+      var X = lerp(sx[a], sx[a + 1], f) * cosP + c * along + n * d, Z = lerp(sz[a], sz[a + 1], f) * cosP + n * along - c * d;
+      var Y = h * cosP + ((pivot - s) * L - (back || 0)) * sinP;
+      return [half + X, half - Y, Z, u, v, lit];
+    }
+    function bodyLight(up, facing) {
+      var lit = 0.62 + 0.36 * Math.max(0, up) + 0.20 * Math.max(0, facing) - 0.24 * Math.max(0, -up);
+      var shine = up * 0.72 + facing * 0.6;
+      return shine > 0.86 ? lit + (shine - 0.86) * 2.0 : lit;
+    }
+    /* a flank turned well away from us is not drawn */
+    function hidden(which) { return which * cosY[2] > 0.5 && which * cosY[mid] > 0.5 && which * cosY[RINGS] > 0.5; }
+    skin = kind.skin;
+    for (side = -1; side <= 1; side += 2) {
+      if (hidden(side)) continue;
+      var before = null;
+      for (i = 0; i <= RINGS; i++) {
+        var s = i / RINGS, up = profile(kind.up, s) * L, down = profile(kind.down, s) * L, wide = profile(kind.wide, s) * L, row = [];
+        for (j = 0; j <= SIDES; j++) {
+          var ang = j / SIDES * Math.PI, ca = Math.cos(ang), sa = Math.sin(ang);
+          row.push(place(s, ca > 0 ? ca * up : ca * down, side * sa * wide, s, ca, bodyLight(ca, -side * sa * cosY[i])));
+        }
+        sheet(before, row);
+        before = row;
+      }
+    }
+    var ripple = pose.beat;
+    for (var f = 0; f < kind.fins.length; f++) {
+      var fin = kind.fins[f], prev = null;
+      skin = fin.skin;
+      for (i = 0; i <= 12; i++) {
+        var k = i / 12, sf = lerp(fin.from, fin.to, k), root = fin.below ? -profile(kind.down, sf) : profile(kind.up, sf);
+        var tall = fin.height(k) * L * (fin.below ? -1 : 1) * (fin.folds ? 1 - 0.65 * pose.fold : 1), bend = Math.sin(ripple - sf * 8) * 0.018 * L;
+        var strip = [];
+        for (j = 0; j <= 3; j++) strip.push(place(sf, root * L * 0.94 + tall * j / 3, bend * j / 3, k, j / 1.5 - 1, fin.below ? 0.82 : 1.02, fin.lean * L * j / 3 * k));
+        sheet(prev, strip);
+        prev = strip;
+      }
+    }
+    skin = kind.tail.skin;
+    var last = null, swing = pose.sway * 0.9 * Math.sin(pose.beat - 5.2);
+    for (i = 0; i <= 6; i++) {
+      var kt = i / 6, column = [];
+      for (j = 0; j <= 8; j++) {
+        var v = j / 4 - 1, spread = kind.tail.spread(kt) * L;
+        column.push(place(1, v * spread, swing * kt * kind.tail.length * L, kt, v, 0.94 + 0.08 * v, (kt - 0.05) * kind.tail.length * L * kind.tail.edge(v, kt)));
+      }
+      sheet(last, column);
+      last = column;
+    }
+    skin = kind.chest.skin;
+    var open = 0.55 + 0.45 * Math.sin(pose.oar), tilt = 0.3 * Math.cos(pose.oar), ch = kind.chest;
+    for (side = -1; side <= 1; side += 2) {
+      if (hidden(side)) continue;
+      var pv = null, base = profile(kind.wide, ch.at) * L * 0.95;
+      for (i = 0; i <= 4; i++) {
+        var kc = i / 4, col = [], hw = ch.width * L * Math.sin(0.5 + kc * 2.1);
+        for (j = 0; j <= 4; j++) {
+          var vc = j / 2 - 1;
+          col.push(place(ch.at, ch.low * L + vc * hw - kc * tilt * 0.08 * L, side * (base + 1 + kc * ch.length * L * Math.sin(open)), kc, vc, 0.98 + 0.12 * tilt, kc * ch.length * L * Math.cos(open)));
+        }
+        sheet(pv, col);
+        pv = col;
+      }
+      if (kind.belly) {
+        var by = -profile(kind.down, kind.belly.at) * L * 0.9, bl = kind.belly.length * L;
+        skin = kind.belly.skin;
+        var b1 = place(kind.belly.at, by, side * 0.02 * L, 0, -1, 0.85), b2 = place(kind.belly.at + 0.07, by, side * 0.02 * L, 0, 1, 0.85);
+        var b3 = place(kind.belly.at, by - bl * 0.8, side * 0.05 * L, 1, -0.4, 0.85, bl * 0.35), b4 = place(kind.belly.at, by - bl * 0.55, side * 0.05 * L, 1, 1, 0.85, bl * 0.95);
+        triangle(b1, b2, b4); triangle(b1, b4, b3);
+        skin = ch.skin;
+      }
+    }
+    settle(pose, kind.glow, Math.ceil(pose.size * 1.05) + 2);
+    drawEyes(kind, pose, place, cosY[2]);
+  }
+  /* bring the double-size drawing down to the frame, through the lamps */
+  function settle(pose, glow, reach) {
+    var ox = Math.floor(pose.x), oy = Math.floor(pose.y), half = BUF / 4, c = [0, 0, 0];
+    reach = Math.min(reach, half - 1);
+    for (var y = -reach; y < reach; y++) for (var x = -reach; x < reach; x++) {
+      var r = 0, g = 0, b = 0, sum = 0;
+      for (var n = 0; n < 4; n++) {
+        var i = ((y + half) * 2 + (n >> 1)) * BUF + (x + half) * 2 + (n & 1), a = bufAlpha[i];
+        if (a > 0) { sum += a; r += bufColour[i * 3] * a; g += bufColour[i * 3 + 1] * a; b += bufColour[i * 3 + 2] * a; }
+      }
+      if (sum <= 0) continue;
+      var seen = pose.show ? pose.show(ox + x, oy + y) : 1;
+      if (seen <= 0) continue;
+      c[0] = r / sum * seen; c[1] = g / sum * seen; c[2] = b / sum * seen;
+      put(ox + x, oy + y, c, glow, sum / 4);
+    }
+  }
+  function drawEyes(kind, pose, place, cosHead) {
+    var eye = kind.eye, L = pose.size * 2, half = BUF / 4;
+    for (var side = -1; side <= 1; side += 2) {
+      var facing = -side * cosHead;
+      if (facing < 0.1) continue;
+      var p = place(eye.at, eye.high * L, side * profile(kind.wide, eye.at) * L, 0, 0, 1);
+      var x = Math.floor(pose.x) + p[0] / 2 - half, y = Math.floor(pose.y) + p[1] / 2 - half, r = eye.size * pose.size, squash = Math.max(0.45, facing);
+      if (pose.show && pose.show(Math.floor(x), Math.floor(y)) < 0.4) continue;
+      oval(x, y, r * squash + 0.2, r + 0.2, eye.iris, NO_GLOW, 0.95);
+      oval(x, y, r * 0.68 * squash, r * 0.68, [8, 8, 14], NO_GLOW, 1);
+      if (r > 1.3) put(Math.floor(x - 0.3), Math.floor(y - r * 0.45), [235, 242, 250], NO_GLOW, 0.95);
+    }
+  }
+
+  /* Amphiprion ocellaris: orange, three white bars with fine black edges, the middle one bulging forward */
+  function clownSkin(s, v) {
+    var c = mix([250, 122, 24], [212, 70, 14], clamp(v * 0.8, 0, 1));
+    if (v < -0.4) c = mix(c, [255, 166, 66], (-v - 0.4) * 0.9);
+    c = mix(c, [255, 146, 44], sstep(0.24, 0.05, s) * 0.6);
+    var bars = [
+      [0.285 - 0.03 * v * v + 0.015 * v, 0.042],
+      [0.590 - 0.062 * Math.exp(-v * v * 7), 0.050 + 0.030 * Math.exp(-v * v * 7)],
+      [0.930, 0.036]
+    ];
+    for (var i = 0; i < 3; i++) {
+      var d = Math.abs(s - bars[i][0]) - bars[i][1];
+      if (d < 0) c = [246, 248, 252]; else if (d < 0.020) c = [22, 14, 18];
+    }
+    return c;
+  }
+  function clownFin(inner) {
+    return function (k, v) {
+      var out = v * 0.5 + 0.5;
+      if (out > 0.80) return [18, 12, 18, 0.95];
+      var ray = Math.sin(k * 60) > 0.3 ? 0.9 : 1;
+      if (inner && k > 0.42 && k < 0.56 && out < 0.55) return [244, 246, 250, 1];
+      return [246 * ray, 112 * ray, 24 * ray, 0.98];
+    };
+  }
+  function clownTail(k, v) {
+    if (k > 0.93) return [226, 230, 240, 0.8];
+    if (k > 0.72 || Math.abs(v) > 0.86) return [18, 12, 18, 0.96];
+    var ray = Math.sin(v * 22) > 0.2 ? 0.88 : 1;
+    return [248 * ray, 122 * ray, 28 * ray, 0.98];
+  }
+  function clownChest(k, v) {
+    if (k > 0.80 || Math.abs(v) > 0.88) return [20, 12, 18, 0.95];
+    var ray = Math.sin(v * 20) > 0.2 ? 0.86 : 1;
+    return [255 * ray, 138 * ray, 34 * ray, 0.95];
+  }
+  var CLOWN = {
+    up: [[0, 0.015], [0.04, 0.075], [0.12, 0.145], [0.25, 0.205], [0.42, 0.225], [0.6, 0.205], [0.76, 0.145], [0.9, 0.088], [1, 0.086]],
+    down: [[0, 0.02], [0.04, 0.070], [0.12, 0.125], [0.25, 0.185], [0.42, 0.215], [0.6, 0.195], [0.76, 0.135], [0.9, 0.084], [1, 0.084]],
+    wide: [[0, 0.02], [0.05, 0.055], [0.2, 0.115], [0.4, 0.120], [0.65, 0.085], [0.9, 0.030], [1, 0.018]],
+    skin: texture(clownSkin),
+    fins: [
+      { from: 0.30, to: 0.86, lean: 0.10, folds: true, skin: texture(clownFin(true)), height: function (k) { return 0.105 * sstep(0, 0.14, k) - 0.045 * Math.exp(-Math.pow((k - 0.56) / 0.1, 2)) + 0.075 * Math.exp(-Math.pow((k - 0.80) / 0.15, 2)) - 0.09 * sstep(0.86, 1, k); } },
+      { from: 0.66, to: 0.88, lean: 0.08, below: true, skin: texture(clownFin(false)), height: function (k) { return 0.13 * Math.sin(Math.min(1, k * 1.15 + 0.12) * 2.6); } }
+    ],
+    tail: { length: 0.27, skin: texture(clownTail), spread: function (k) { return 0.082 + 0.10 * Math.sin(k * 1.9); }, edge: function (v, k) { return 1 - 0.24 * v * v * k; } },
+    chest: { at: 0.34, low: -0.045, length: 0.23, width: 0.105, skin: texture(clownChest) },
+    belly: { at: 0.36, length: 0.20, skin: texture(clownChest) },
+    eye: { at: 0.125, high: 0.055, size: 0.044, iris: [206, 92, 30] },
+    glow: [72, 20, 0]
+  };
+
+  /* Zebrasoma flavescens: a tall yellow disc with a long snout and a white blade at the tail root */
+  function tangSkin(s, v) {
+    var c = mix([255, 226, 34], [226, 178, 14], clamp(v * 0.55 + 0.1, 0, 1));
+    if (v < -0.35) c = mix(c, [255, 240, 90], (-v - 0.35) * 0.8);
+    if (s > 0.90 && s < 0.985 && Math.abs(v) < 0.34) return [250, 250, 240];
+    var gill = Math.abs(s - 0.285 - 0.03 * (1 - v * v));
+    if (gill < 0.008 && Math.abs(v) < 0.6) c = scale(c, 0.78);
+    if (s < 0.012) c = [226, 170, 60];
+    return c;
+  }
+  function tangFin(k, v) {
+    var ray = Math.sin(k * 74) > 0.35 ? 0.86 : 1, out = v * 0.5 + 0.5;
+    var c = mix([244, 196, 18], [255, 222, 56], out);
+    return [c[0] * ray, c[1] * ray, c[2] * ray, 0.97];
+  }
+  function tangTail(k, v) { var ray = Math.sin(v * 26) > 0.3 ? 0.86 : 1; return [255 * ray, 222 * ray, 50 * ray, k > 0.9 ? 0.8 : 0.96]; }
+  var TANG = {
+    up: [[0, -0.050], [0.06, -0.012], [0.12, 0.050], [0.2, 0.165], [0.32, 0.255], [0.48, 0.285], [0.64, 0.250], [0.80, 0.140], [0.91, 0.058], [1, 0.052]],
+    down: [[0, 0.085], [0.06, 0.090], [0.12, 0.100], [0.2, 0.145], [0.32, 0.215], [0.48, 0.255], [0.64, 0.230], [0.80, 0.130], [0.91, 0.056], [1, 0.050]],
+    wide: [[0, 0.018], [0.1, 0.040], [0.3, 0.078], [0.5, 0.074], [0.8, 0.034], [1, 0.014]],
+    skin: texture(tangSkin),
+    fins: [
+      { from: 0.24, to: 0.93, lean: 0.10, folds: true, skin: texture(tangFin), height: function (k) { return 0.06 * sstep(0, 0.2, k) + 0.125 * sstep(0.1, 0.72, k) - 0.165 * sstep(0.84, 1, k); } },
+      { from: 0.42, to: 0.92, lean: 0.10, below: true, folds: true, skin: texture(tangFin), height: function (k) { return 0.04 * sstep(0, 0.2, k) + 0.115 * sstep(0.1, 0.70, k) - 0.135 * sstep(0.84, 1, k); } }
+    ],
+    tail: { length: 0.27, skin: texture(tangTail), spread: function (k) { return 0.052 + 0.150 * Math.pow(k, 0.8); }, edge: function (v, k) { return 0.86 + 0.16 * v * v * k; } },
+    chest: { at: 0.33, low: -0.02, length: 0.20, width: 0.062, skin: texture(tangTail) },
+    belly: { at: 0.34, length: 0.15, skin: texture(tangTail) },
+    eye: { at: 0.200, high: 0.085, size: 0.040, iris: [240, 200, 60] },
+    glow: [58, 52, 0]
+  };
+
+  /* Cryptocentrus cinctus: a long yellow goby with a heavy head, pale blue dots and faint bars */
+  function gobySkin(s, v) {
+    var c = mix([246, 200, 40], [206, 146, 34], clamp(v * 0.5 + 0.35, 0, 1));
+    if (v > 0.5) c = mix(c, [250, 222, 140], (v - 0.5) * 1.1);
+    var bar = Math.sin((s - 0.30) * 30);
+    if (s > 0.28 && bar > 0.35) c = scale(c, 0.80);
+    if (s > 0.10 && s < 0.55 && v < 0.5 && rnd(Math.floor(s * 30), Math.floor(v * 6), 51) > 0.84) c = [190, 226, 244];
+    if (s < 0.13 && Math.abs(v - 0.12 - s) < 0.09) c = [150, 84, 30];
+    return c;
+  }
+  function gobyFin(k, v) {
+    var dot = rnd(Math.floor(k * 14), Math.floor(v * 5), 52) > 0.72, ray = Math.sin(k * 50) > 0.3 ? 0.82 : 1;
+    return dot ? [214, 226, 220, 0.9] : [236 * ray, 190 * ray, 56 * ray, 0.82];
+  }
+  var GOBY = {
+    up: [[0, 0.020], [0.04, 0.065], [0.10, 0.098], [0.2, 0.098], [0.4, 0.090], [0.7, 0.070], [1, 0.046]],
+    down: [[0, 0.045], [0.05, 0.085], [0.14, 0.108], [0.3, 0.100], [0.5, 0.088], [0.75, 0.062], [1, 0.044]],
+    wide: [[0, 0.03], [0.08, 0.08], [0.2, 0.095], [0.5, 0.065], [1, 0.018]],
+    skin: texture(gobySkin),
+    fins: [
+      { from: 0.28, to: 0.48, lean: 0.08, folds: true, skin: texture(gobyFin), height: function (k) { return 0.165 * Math.sin(0.55 + k * 2.3); } },
+      { from: 0.51, to: 0.92, lean: 0.07, folds: true, skin: texture(gobyFin), height: function (k) { return 0.105 * Math.min(1, k * 6, (1 - k) * 4 + 0.35); } },
+      { from: 0.56, to: 0.90, lean: 0.07, below: true, skin: texture(gobyFin), height: function (k) { return 0.075 * Math.min(1, k * 6, (1 - k) * 4 + 0.3); } }
+    ],
+    tail: { length: 0.22, skin: texture(gobyFin), spread: function (k) { return 0.046 + 0.055 * Math.sin(k * 2.0); }, edge: function (v, k) { return 1 - 0.3 * v * v * k; } },
+    chest: { at: 0.27, low: -0.045, length: 0.16, width: 0.065, skin: texture(function (k, v) { var ray = Math.sin(v * 18) > 0.2 ? 0.84 : 1; return [250 * ray, 208 * ray, 80 * ray, 0.75]; }) },
+    belly: { at: 0.25, length: 0.13, skin: texture(gobyFin) },
+    eye: { at: 0.095, high: 0.088, size: 0.044, iris: [214, 170, 70] },
+    glow: [62, 50, 0]
+  };
+
+  /* ---------- where everyone is: time, x, y, yaw in degrees, nose up in degrees, depth in the anemone ---------- */
+  var FEMALE = [
+    [0, 112, 84, 0, 4, 0.30], [3, 132, 80, 0, -4, 0.30], [5, 138, 82, 180, 2, 0.30], [7.6, 114, 80, 180, 6, 0.30], [8.6, 118, 74, 0, 24, 0.5],
+    [10.2, 140, 50, 0, 22, 1.2], [11.2, 152, 43, 0, 10, 1.2], [12.3, 158, 45, 180, 4, 1.2], [13.4, 140, 53, 180, -14, 1.2], [15.0, 126, 77, 180, -34, 1.2],
+    [16.2, 124, 76, 180, -20, 1.2], [18.5, 104, 70, 180, 2, 1.2], [20, 97, 72, 0, 4, 1.2], [23.5, 122, 68, 0, -4, 1.2], [26.5, 116, 82, 0, -8, 0.40],
+    [30, 104, 86, 0, 0, 0.42], [34, 111, 87, 0, 2, 0.42], [38, 105, 86, 0, -2, 0.42], [42, 110, 87, 0, 3, 0.42], [45, 106, 85, 0, 5, 0.36]
+  ];
+  var MALE = [
+    [0, 160, 87, 180, 2, 0.3], [2.6, 148, 88, 180, -3, 0.3], [4.4, 146, 89, 0, 4, 0.3], [7.4, 166, 85, 0, 8, 0.3], [9.2, 172, 76, 0, 34, 1.1],
+    [10.8, 180, 62, 0, 20, 1.1], [12.0, 187, 66, 0, -10, 1.1], [13.2, 184, 72, 180, -4, 1.1], [15.0, 168, 78, 180, -8, 1.1], [17, 164, 74, 180, 0, 1.1], [20, 158, 71, 180, 4, 1.1],
+    [22.5, 170, 72, 0, 4, 1.1], [25, 168, 80, 180, -6, 0.5], [28.5, 152, 89, 180, 0, 0.42], [33, 148, 90, 180, 3, 0.42], [37, 152, 91, 180, -2, 0.42], [41, 149, 90, 180, 2, 0.42], [45, 156, 88, 180, 4, 0.3]
+  ];
+  var TANG_PATH = [
+    [0, 206, 52, 180, 2, -2], [4, 150, 40, 180, 4, -2], [7, 92, 34, 180, 0, -2], [8.6, 80, 36, 0, 8, -2], [10.6, 128, 30, 0, 12, -2], [12.2, 176, 32, 0, 4, -2], [13.6, 208, 46, 0, -16, -2],
+    [15.4, 226, 62, 0, -8, -2], [17.2, 224, 70, 180, -4, -2], [20, 196, 82, 180, -14, -2], [22.6, 190, 108, 0, -28, -2], [24.8, 212, 126, 0, -14, -2], [26.4, 232, 104, 0, 34, -2], [29, 240, 66, 0, 26, -2],
+    [31.5, 246, 48, 180, 6, -2], [33.8, 222, 64, 180, -10, -2], [35.6, 214, 86, 0, -6, -2], [36.8, 222, 88, 0, 8, -2], [40.4, 223, 87, 0, 10, -2], [42.4, 214, 76, 180, 10, -2], [45, 214, 62, 180, 8, -2]
+  ];
+  var GOBY_PATH = [
+    [0, 222, 160, 180, 13, 0], [5, 221, 160, 180, 15, 0], [8, 222, 160, 180, 20, 0], [12.8, 221, 159, 180, 22, 0], [13.5, 213, 153, 180, 26, 0], [14.4, 221, 160, 180, 14, 0],
+    [24.7, 221, 160, 180, 12, 0], [24.95, 226, 158, 0, 0, 0], [25.45, 296, 161, 0, 0, 0], [29.6, 296, 161, 180, 0, 0], [31.4, 248, 161, 180, 8, 0], [33.6, 246, 161, 180, 10, 0], [35.2, 224, 160, 180, 13, 0], [44, 222, 160, 180, 14, 0]
+  ];
+  /* the pistol shrimp: time, x, y, how much sand it carries */
+  var DIGGER = [
+    [0, 250, 165, 0], [2, 262, 165, 0], [3.2, 262, 165, 1], [5.4, 226, 172, 1], [6.2, 222, 172, 0], [8.5, 250, 165, 0], [10, 262, 165, 0], [11, 262, 165, 1], [13.6, 228, 172, 1], [14.4, 225, 172, 0], [17, 252, 165, 0],
+    [18.6, 262, 165, 1], [21, 228, 172, 1], [21.8, 226, 172, 0], [25.05, 230, 171, 0], [25.75, 276, 163, 0], [34.8, 276, 163, 1], [37.6, 229, 172, 1], [38.4, 225, 172, 0], [41, 254, 165, 0], [44.5, 246, 165, 0]
+  ];
+
+  function poseFrom(path, t, size, beats, oars, sway) {
+    var speed = Math.abs(smooth(path, t + 0.1, 1) - smooth(path, t - 0.1, 1)) * 5 + Math.abs(smooth(path, t + 0.1, 2) - smooth(path, t - 0.1, 2)) * 5;
+    var w = TAU * t / DURATION;
+    return {
+      x: smooth(path, t, 1), y: smooth(path, t, 2), yaw: smooth(path, t, 3) * Math.PI / 180, pitch: smooth(path, t, 4) * Math.PI / 180,
+      depth: smooth(path, t, 5), size: size, beat: w * beats, oar: w * oars, sway: sway + Math.min(0.42, speed * 0.012), fold: 0
+    };
+  }
+
+  /* ---------- the anemone ---------- */
+  var ANEMONE = { x: 128, y: 107, rx: 49, ry: 13 };
+  var TENTACLES = [], JOINTS = 6;
+  (function () {
+    var count = 310;
+    for (var i = 0; i < count; i++) {
+      var r = Math.sqrt((i + 0.5) / count), a = i * 2.39996 + (rnd(i, 5, 71) - 0.5) * 0.5;
+      TENTACLES.push({ r: r, cos: Math.cos(a), sin: Math.sin(a), depth: r * Math.sin(a), length: 24 + 13 * rnd(i, 1, 71) - 2 * r, turn: rnd(i, 6, 71) - 0.5, tilt: rnd(i, 7, 71) - 0.5, phase: rnd(i, 2, 71) * TAU, wide: 1.45 + 0.35 * rnd(i, 3, 71), tone: 0.86 + 0.24 * rnd(i, 4, 71) });
+    }
+    TENTACLES.sort(function (p, q) { return p.depth - q.depth; });
+  })();
+  /* it draws in when it has caught something, and a little for the night */
+  function closing(t) { return between(15.6, 18.6, 21.2, 26, t) * 0.62 + between(30, 36, 41, 46, t) * 0.10; }
+
+  function drawColumn(t, shut) {
+    var w = TAU * t / DURATION, top = ANEMONE.y + 2 - 9 * shut, foot = 141;
+    for (var y = Math.floor(top); y <= foot; y++) {
+      var k = (y - top) / (foot - top);
+      var half = lerp(42 - 8 * shut, 30, sstep(0, 0.75, k)) + 5 * shut * Math.sin(k * Math.PI) + 5 * sstep(0.86, 1, k);
+      var cx = ANEMONE.x + 0.8 * Math.sin(w * 5) * (1 - k);
+      for (var x = Math.floor(cx - half); x <= cx + half; x++) {
+        var a = (x + 0.5 - cx) / half;
+        if (Math.abs(a) > 1) continue;
+        var round = Math.sqrt(1 - a * a), fold = 0.92 + 0.10 * Math.sin(Math.asin(a) * 17 + 0.6 * Math.sin(k * 5));
+        var shade = (0.22 + 0.72 * round - 0.16 * a) * fold * (0.55 + 0.45 * sstep(0.05, 0.5, k)) * (1 - 0.25 * sstep(0.8, 1, k));
+        if (rnd(Math.floor(a * 26), Math.floor(y / 2), 72) > 0.86) shade *= 1.18;
+        put(x, y, scale([198, 48, 132], shade), scale([70, 8, 90], shade), clamp((1 - Math.abs(a)) * half + 0.3, 0, 1));
+      }
+    }
+  }
+
+  var jointX = new Float32Array(JOINTS + 1), jointY = new Float32Array(JOINTS + 1);
+  function drawTentacle(q, t, shut, fish, snack) {
+    var w = TAU * t / DURATION, i;
+    var lobe = 1 + 0.10 * Math.sin(Math.atan2(q.sin, q.cos) * 5 + 0.7);
+    var rootX = ANEMONE.x + ANEMONE.rx * (1 - 0.28 * shut) * q.r * q.cos * lobe;
+    var rootY = ANEMONE.y - 7 * (1 - q.r * q.r) + ANEMONE.ry * q.depth * lobe - shut * 11 * q.r * q.r;
+    var lean = q.r * (1.42 - 1.25 * shut) + q.tilt * 0.55, length = q.length * (1 - 0.30 * shut);
+    var out = Math.sin(lean), dirX = q.cos * out + q.turn * 0.5, dirY = -Math.cos(lean) * 0.95 + q.sin * out * 0.42;
+    /* the pump pushes, lets go, pushes again; the push crosses the anemone as a wave */
+    var surge = Math.sin(w * 9 - rootX * 0.045) + 0.5 * Math.sin(w * 14 - rootX * 0.07 + q.phase * 0.25) + 0.25;
+    var flutter = Math.sin(w * 31 + q.phase);
+    var x = rootX, y = rootY, seg = length / JOINTS;
+    jointX[0] = x; jointY[0] = y;
+    for (i = 1; i <= JOINTS; i++) {
+      var k = i / JOINTS;
+      var dx = dirX + q.turn * 1.1 * k * k + surge * 0.36 * k + flutter * 0.10 * k - q.cos * shut * k * 0.7, dy = dirY + out * k * k * (0.5 + 0.5 * q.tilt) * (1 - shut) - 0.10 * k + 0.08 * Math.sin(w * 17 + q.phase * 2) * k;
+      var n = seg / Math.sqrt(dx * dx + dy * dy + 0.05);
+      x += dx * n; y += dy * n;
+      jointX[i] = x; jointY[i] = y;
+    }
+    for (var f = 0; f < fish.length; f++) pushAside(fish[f], q);
+    if (snack > 0) for (i = 1; i <= JOINTS; i++) {
+      var sx = 116 - jointX[i], sy = 92 - jointY[i], near = Math.exp(-(sx * sx + sy * sy) / 420) * snack * i / JOINTS * 0.5;
+      jointX[i] += sx * near; jointY[i] += sy * near;
+    }
+    var back = 0.60 + 0.40 * sstep(-1, 0.5, q.depth);
+    for (i = 0; i < JOINTS; i++) {
+      var kk = (i + 0.6) / JOINTS, shade = back * q.tone * (0.34 + 0.74 * kk), tip = sstep(0.62, 1, kk);
+      stroke(jointX[i], jointY[i], jointX[i + 1], jointY[i + 1], q.wide * (1 - 0.18 * kk + 0.26 * tip), shade, tip);
+    }
+  }
+  /* a fish among the tentacles: they give way in front of it and close again behind */
+  function pushAside(f, q) {
+    var gap = Math.abs(q.depth - f.depth);
+    if (gap > 1.1) return;
+    var strength = (q.depth > f.depth ? 1.0 : 0.55) * (1 - gap * 0.55), a = f.size * 0.62, b = f.size * 0.34;
+    for (var i = 1; i <= JOINTS; i++) {
+      var dx = jointX[i] - f.x, dy = jointY[i] - f.y, ex = dx / a, ey = dy / b, d = Math.sqrt(ex * ex + ey * ey);
+      if (d > 1.7) continue;
+      var push = (1.7 - d) / 1.7 * strength * Math.min(1, i / 2.5);
+      var away = d < 0.05 ? 0 : 1 / d;
+      jointX[i] += ex * away * push * a * 0.55 + f.vx * push * 0.18;
+      jointY[i] += (ey * away * 0.8 + 0.35) * push * b * 1.05;
+    }
+  }
+  var T_BODY = [176, 128, 92], T_TIP = [246, 228, 150], G_BODY = [16, 50, 40], G_TIP = [70, 205, 110];
+  function stroke(x0, y0, x1, y1, r, shade, tip) {
+    var dx = x1 - x0, dy = y1 - y0, len2 = dx * dx + dy * dy + 1e-6, len = Math.sqrt(len2), nx = -dy / len, ny = dx / len;
+    var toLight = nx * -0.45 + ny * -0.9, reach2 = (r + 0.35) * (r + 0.35);
+    var cr = lerp(T_BODY[0], T_TIP[0], tip) * light.r + lerp(G_BODY[0], G_TIP[0], tip) * light.glow;
+    var cg = lerp(T_BODY[1], T_TIP[1], tip) * light.g + lerp(G_BODY[1], G_TIP[1], tip) * light.glow;
+    var cb = lerp(T_BODY[2], T_TIP[2], tip) * light.b + lerp(G_BODY[2], G_TIP[2], tip) * light.glow;
+    var xa = Math.max(0, Math.floor(Math.min(x0, x1) - r - 0.5)), xb = Math.min(W - 1, Math.ceil(Math.max(x0, x1) + r));
+    var ya = Math.max(0, Math.floor(Math.min(y0, y1) - r - 0.5)), yb = Math.min(H - 1, Math.ceil(Math.max(y0, y1) + r));
+    for (var y = ya; y <= yb; y++) for (var x = xa; x <= xb; x++) {
+      var qx = x + 0.5 - x0, qy = y + 0.5 - y0, k = clamp((qx * dx + qy * dy) / len2, 0, 1);
+      var ex = qx - dx * k, ey = qy - dy * k, d2 = ex * ex + ey * ey;
+      if (d2 >= reach2) continue;
+      var cov = r + 0.35 - Math.sqrt(d2);
+      if (cov > 1) cov = 1;
+      var m = shade * (0.80 + 0.42 * (ex * nx + ey * ny) / r * toLight), i = (y * W + x) * 3;
+      F[i] += (cr * m - F[i]) * cov; F[i + 1] += (cg * m - F[i + 1]) * cov; F[i + 2] += (cb * m - F[i + 2]) * cov;
+    }
+  }
+
+  function drawAnemone(t) {
+    var shut = closing(t), snack = between(14.6, 16, 21, 24.5, t), i, next = 0;
+    var female = poseFrom(FEMALE, t, 38, 74, 112, 0.10), male = poseFrom(MALE, t, 27, 90, 136, 0.12);
+    var w = TAU * t / DURATION;
+    female.y += 1.3 * Math.sin(w * 23); female.x += 1.6 * Math.sin(w * 13 + 1);
+    male.y += 1.2 * Math.sin(w * 27 + 2); male.x += 1.8 * Math.sin(w * 17);
+    var fish = [female, male];
+    female.vx = (smooth(FEMALE, t, 1) - smooth(FEMALE, t - 0.3, 1)) * -2; male.vx = (smooth(MALE, t, 1) - smooth(MALE, t - 0.3, 1)) * -2;
+    var order = female.depth < male.depth ? [female, male] : [male, female];
+    drawColumn(t, shut);
+    oval(ANEMONE.x, ANEMONE.y - 2 - 4 * shut, ANEMONE.rx * (0.94 - 0.24 * shut), ANEMONE.ry * 0.95, [74, 46, 48], [8, 14, 22], 1);
+    for (i = 0; i < TENTACLES.length; i++) {
+      while (next < 2 && order[next].depth < TENTACLES[i].depth) drawFish(CLOWN, order[next++]);
+      drawTentacle(TENTACLES[i], t, shut, fish, snack);
+    }
+    while (next < 2) drawFish(CLOWN, order[next++]);
+  }
+
+  /* ---------- pulsing xenia on the left-hand rock: small hands that open and close ---------- */
+  function drawXenia(t) {
+    var w = TAU * t / DURATION;
+    for (var i = 0; i < 20; i++) {
+      var colony = i % 4, place = Math.floor(i / 4) - 2, foot = [124, 121, 127, 131][colony];
+      var x = [9, 23, 36, 47][colony] + place * 1.5, stem = 11 + rnd(i, 2, 81) * 8 - Math.abs(place) * 1.6;
+      var sway = 2.4 * Math.sin(w * 9 - x * 0.05) + 0.8 * Math.sin(w * 14 + i), hx = x + place * 3.0 + (rnd(i, 1, 81) - 0.5) * 3 + sway, hy = foot - stem;
+      curve(x, foot + 3, x + place * 0.5, foot - stem * 0.55, hx, hy, 1.0, [150, 106, 124], [40, 20, 50], 1);
+      var open = 0.5 + 0.5 * Math.sin(w * (20 + (i % 4)) + rnd(i, 3, 81) * TAU);
+      open = open * open * (3 - 2 * open);
+      for (var n = 0; n < 7; n++) {
+        var a = -Math.PI / 2 + (n - 3) / 3 * lerp(0.55, 1.75, open), len = lerp(3.4, 4.6, open);
+        line(hx, hy, hx + Math.cos(a) * len, hy + Math.sin(a) * len, 0.42, n % 2 ? [206, 172, 186] : [244, 218, 220], [70, 60, 120], 0.95);
+      }
+    }
+  }
+
+  /* ---------- cleaner shrimp, Lysmata amboinensis: amber sides, scarlet back, one white stripe, white feelers ---------- */
+  function drawCleaner(t) {
+    var w = TAU * t / DURATION, client = between(35.4, 36.6, 40.6, 42, t), grab = between(14.0, 14.8, 16.8, 18, t);
+    var x = 262 + 3 * Math.sin(w * 2) - 5 * client - 3 * grab, y = 92.5 + 0.6 * Math.sin(w * 6) - 1 * grab;
+    var i, rock = Math.sin(w * 12) * (0.5 + client), white = [250, 248, 252], glow = [20, 40, 90], red = [208, 18, 32], redGlow = [70, 0, 10];
+    var spine = [[-6, 0.2], [-2, -1.2], [2.5, -1.6], [7, -1.7], [11.5, -0.6], [15.4, 1.8], [18.4, 5.2]], fat = [2.4, 3.3, 3.6, 3.3, 2.8, 2.2];
+    function along(rise, thick, colour, shine) {
+      for (var n = 0; n + 1 < spine.length; n++) line(x + spine[n][0], y + spine[n][1] + rise, x + spine[n + 1][0], y + spine[n + 1][1] + rise, thick === 0 ? fat[n] : thick, colour, shine, 1);
+    }
+    for (i = 0; i < 5; i++) {
+      var hip = x - 1 + i * 2.6, toe = x - 5 + i * 4 + 0.9 * Math.sin(w * 15 + i * 1.6), knee = (hip + toe) / 2 + 1;
+      line(hip, y + 2.6, knee, y + 5.4, 0.3, [246, 170, 90], NO_GLOW, 0.95);
+      line(knee, y + 5.4, toe, y + 10.4, 0.25, [240, 200, 170], NO_GLOW, 0.95);
+    }
+    for (i = 0; i < 4; i++) line(x + 8 + i * 2.1, y + 2.2 + i * 0.7, x + 8.4 + i * 2.1 + Math.sin(w * 22 + i), y + 5 + i * 0.8, 0.6, [250, 216, 150], NO_GLOW, 0.9);
+    along(1.2, 0, [244, 172, 70], [50, 22, 0]);
+    along(-1.0, 1.7, red, redGlow);
+    along(-1.6, 0.42, white, glow);
+    /* the tail fan: scarlet with white spots */
+    line(x + 18.4, y + 5.6, x + 22.6, y + 8.6, 1.3, red, redGlow, 1);
+    line(x + 18.4, y + 5.6, x + 20, y + 10.4, 1.2, red, redGlow, 1);
+    disc(x + 22.6, y + 8.4, 0.8, white, glow, 1); disc(x + 20, y + 10.4, 0.8, white, glow, 1);
+    line(x - 6, y - 0.8, x - 11, y - 2.4, 0.4, red, redGlow, 1);
+    disc(x - 6.6, y - 0.2, 1.0, [8, 6, 12], NO_GLOW, 1);
+    /* feelers: two long ones and the forked pair, always moving */
+    curve(x - 7, y - 1, x - 19, y - 18 + 3 * rock, x - 36 + 4 * client, y - 19 + 5 * Math.sin(w * 7), 0.32, white, glow, 0.9);
+    curve(x - 7, y - 0.4, x - 21, y - 5 + 3 * rock, x - 38 + 6 * client, y + 2 + 5 * Math.sin(w * 8 + 2), 0.32, white, glow, 0.9);
+    curve(x - 6, y - 1, x - 7, y - 16, x + 6 + 5 * Math.sin(w * 6 + 1), y - 25, 0.3, white, glow, 0.8);
+    curve(x - 7, y - 1, x - 13, y - 13 - 2 * rock, x - 18 + 3 * Math.sin(w * 9), y - 25, 0.3, white, glow, 0.8);
+    /* front legs, white, working at the client or at a crumb */
+    var reach = 5 + 4 * client;
+    line(x - 5, y + 2, x - 5 - reach, y + 4 + 2 * Math.sin(w * 60) * client - 4 * grab, 0.45, white, glow, 0.95);
+    line(x - 4, y + 2.6, x - 3 - reach, y + 6.4 + 2 * Math.sin(w * 60 + 2) * client - 5 * grab, 0.45, white, glow, 0.95);
+    if (t > 14.6 && t < 18) disc(x - 8, y + 0.8, 1.2 * (1 - sstep(16, 18, t)), [244, 170, 130], NO_GLOW, 1);
+  }
+
+  /* ---------- the goby on guard and its nearly blind partner ---------- */
+  function denSight(x, y) {
+    if (x < DEN.x - 9) return 1;
+    var q = denDepth(x + 0.5, y + 0.5);
+    if (q > 1) return x < DEN.x - 2 && y > DEN.y - 4 ? 1 : 0;
+    return clamp(1.05 - (x - DEN.x + 9) / 20, 0, 1);
+  }
+  function drawGoby(t) {
+    var w = TAU * t / DURATION, dash = between(24.6, 24.9, 25.4, 25.9, t);
+    var g = poseFrom(GOBY_PATH, t, 39, 60, 40, 0.03);
+    g.sway += dash * 0.5; g.beat += 0;
+    /* the warning: a few quick flicks of the tail before it bolts */
+    g.sway += 0.35 * between(23.6, 23.9, 24.5, 24.8, t);
+    g.beat = w * (t > 23 && t < 26 ? 240 : 24);
+    g.y += 0.5 * Math.sin(w * 16);
+    g.fold = clamp(0.35 + 0.35 * Math.sin(w * 5) + dash, 0, 1) * (1 - between(23.4, 23.8, 24.4, 24.7, t));
+    g.show = denSight;
+    drawFish(GOBY, g);
+  }
+  function drawDigger(t) {
+    var w = TAU * t / DURATION, x = smooth(DIGGER, t, 1), y = smooth(DIGGER, t, 2), load = smooth(DIGGER, t, 3);
+    var cream = [250, 236, 212], brown = [128, 50, 22], big = 1.2, i;
+    function shown(dx, dy) { return denSight(Math.floor(x + dx), Math.floor(y + dy)); }
+    function part(dx, dy, rx, ry, c) { dx *= big; dy *= big; rx *= big; ry *= big; var s = shown(dx, dy); if (s > 0.05) oval(x + dx, y + dy, rx, ry, scale(c, s), NO_GLOW, 1); }
+    if (x > 268) return;
+    if (x < 244) for (i = -11; i < 18; i++) for (var j = 0; j < 3; j++) put(Math.floor(x + i), Math.floor(y + 4 + j), [60, 48, 50], NO_GLOW, 0.34 - 0.1 * j);
+    /* feelers: one always rests on the goby */
+    var gx = clamp(smooth(GOBY_PATH, t, 1) + 6, x - 24, x + 2), gy = smooth(GOBY_PATH, t, 2) + 1;
+    if (shown(-6, -1) > 0.4) {
+      curve(x - 6, y - 1, x - 12, y - 7, gx, gy, 0.25, [226, 96, 60], [50, 6, 0], 0.9);
+      curve(x - 6, y - 0.5, x - 13, y - 3, x - 21, y - 1 + 2 * Math.sin(w * 13), 0.25, [226, 96, 60], [50, 6, 0], 0.85);
+    }
+    for (i = 0; i < 4; i++) { var s = shown(i * 2, 3); if (s > 0.2) line(x - 2 + i * 2.4, y + 1.5, x - 3 + i * 2.8 + Math.sin(w * 48 + i * 1.7), y + 4.6, 0.32, scale([206, 150, 110], s), NO_GLOW, 0.9); }
+    for (i = 6; i >= 0; i--) part(1 + i * 2.0, -0.4 + i * i * 0.05, 1.7, 2.5 - i * 0.18, i % 2 ? brown : cream);
+    part(14.6, 1.8, 2.0, 1.4, brown);
+    part(-2.6, -0.4, 3.6, 2.6, cream); part(-1.6, -1.4, 1.3, 1.2, brown); part(-4.4, 0.4, 1.0, 1.0, brown);
+    part(-5.4, -1.4, 0.7, 0.7, [14, 10, 16]);
+    /* the big snapping claw and the small one, held together like a shovel */
+    var claw = load > 0.2 ? 1.0 : 0;
+    part(-8.2, 1.5 + claw, 3.4, 1.8, brown); part(-9.0, 1.0 + claw, 1.9, 0.8, cream); part(-7.0, 3.0 + claw, 2.2, 0.9, cream);
+    if (load > 0.05) {
+      for (i = 0; i < 7; i++) part(-12 + rnd(i, 1, 91) * 4 - 1, 3.4 - rnd(i, 2, 91) * 3.2 * load, 1.1, 1.0, i % 3 ? [212, 198, 176] : [150, 132, 122]);
+    }
+  }
+  /* sand thrown up when the pair vanish, and the little spill each time a load is let go */
+  function drawDust(t) {
+    puff(t, 25.0, 236, 164, 26, 2.6); puff(t, 5.8, 213, 175, 8, 1.6); puff(t, 14.0, 215, 175, 8, 1.6); puff(t, 21.4, 216, 175, 8, 1.6); puff(t, 38.0, 215, 175, 8, 1.6);
+  }
+  function puff(t, when, x, y, count, life) {
+    var age = t - when;
+    if (age <= 0 || age > life) return;
+    for (var i = 0; i < count; i++) {
+      var a = rnd(i, 1, 95) * TAU, far = (3 + 9 * rnd(i, 2, 95)) * (1 - Math.exp(-age * 2.4)) * Math.min(1.6, count / 14);
+      disc(x + Math.cos(a) * far * 1.3, y - Math.abs(Math.sin(a)) * far * 0.8 + age * 1.6, 1.1 + 0.8 * rnd(i, 3, 95), [206, 196, 180], NO_GLOW, 0.75 * (1 - age / life));
+    }
+  }
+
+  /* ---------- feeding: frozen shrimp thawed in a cup, let go at the surface ---------- */
+  var FOOD = [], MORSELS = [];
+  function mouthOf(path, t, size) {
+    var yaw = smooth(path, t, 3) * Math.PI / 180, pitch = smooth(path, t, 4) * Math.PI / 180;
+    return [smooth(path, t, 1) + Math.cos(yaw) * Math.cos(pitch) * size * 0.36, smooth(path, t, 2) - Math.sin(pitch) * size * 0.36];
+  }
+  (function () {
+    /* pieces somebody eats end at that mouth at that moment */
+    var bites = [[FEMALE, 10.2, 38], [FEMALE, 11.2, 38], [FEMALE, 12.4, 38], [MALE, 10.8, 27], [MALE, 12.0, 27], [TANG_PATH, 10.9, 46], [TANG_PATH, 12.2, 46], [TANG_PATH, 13.6, 46], [TANG_PATH, 11.6, 46], [GOBY_PATH, 13.5, 33]];
+    for (var i = 0; i < bites.length; i++) { var m = mouthOf(bites[i][0], bites[i][1], bites[i][2]); FOOD.push({ x: m[0], y: m[1], end: bites[i][1], n: i }); }
+    FOOD.push({ x: 253, y: 93, end: 14.7, n: 20 });
+    for (i = 0; i < 12; i++) FOOD.push({ x: 92 + i * 9 + rnd(i, 1, 97) * 6, y: i < 9 ? 92 + rnd(i, 2, 97) * 8 : 166, end: 15.5 + rnd(i, 3, 97) * 3 + (i < 9 ? 0 : 3), n: 30 + i, caught: true });
+  })();
+  function drawFood(t) {
+    if (t < 7 || t > 25) return;
+    for (var i = 0; i < FOOD.length; i++) {
+      var f = FOOD[i], start = 7.1 + rnd(f.n, 5, 97) * 0.9, k = (t - start) / (f.end - start);
+      if (k < 0) continue;
+      var fade = 1;
+      if (k > 1) { if (!f.caught) continue; fade = 1 - (t - f.end) / 2.5; if (fade <= 0) continue; k = 1; }
+      var from = 150 + rnd(f.n, 6, 97) * 42, e = 1 - Math.pow(1 - k, 1.25);
+      var x = lerp(from, f.x, e * e * 0.4 + e * 0.6) + 2.5 * Math.sin(t * 2.2 + f.n) * (1 - k), y = lerp(SURFACE_Y + 1, f.y, e), a = t * 1.5 + f.n;
+      line(x - Math.cos(a) * 1.1, y - Math.sin(a) * 0.8, x + Math.cos(a) * 1.1, y + Math.sin(a) * 0.8, 0.45, [250, 188, 150], [30, 10, 20], fade);
+    }
+    /* the last bite she does not eat: she carries it home and leaves it in the tentacles */
+    if (t > 12.4 && t < 21) {
+      var m = t < 15.4 ? mouthOf(FEMALE, t, 40) : [116, 92], leave = 1 - sstep(18.5, 21, t);
+      if (t < 15.4) leave = 1; else m = mix(mouthOf(FEMALE, 15.4, 40).concat(0), [116, 92, 0], sstep(15.4, 16.4, t));
+      disc(m[0], m[1], 1.3, [252, 184, 146], [30, 10, 20], leave);
+    }
+  }
+
+  /* ---------- a turban snail on the front glass, seen from its foot side ---------- */
+  var SNAIL = [[1, -14, 84, 0, 0, 0], [12, 14, 80, 0, 0, 0], [24, 25, 66, 0, 0, 0], [35, 19, 53, 0, 0, 0], [46, -14, 47, 0, 0, 0], [47.5, -15, 60, 0, 0, 0]];
+  function drawSnail(t) {
+    var x = smooth(SNAIL, t, 1), y = smooth(SNAIL, t, 2);
+    if (x < -13) return;
+    var ax = smooth(SNAIL, t + 0.8, 1) - smooth(SNAIL, t - 0.8, 1), ay = smooth(SNAIL, t + 0.8, 2) - smooth(SNAIL, t - 0.8, 2), len = Math.sqrt(ax * ax + ay * ay) || 1;
+    ax /= len; ay /= len;
+    var step = Math.sin(TAU * t * 0.75);
+    for (var py = -12; py <= 12; py++) for (var pxl = -12; pxl <= 12; pxl++) {
+      var u = pxl * ax + py * ay, v = -pxl * ay + py * ax, X = Math.floor(x) + pxl, Y = Math.floor(y) + py;
+      var shell = Math.sqrt((u + 2) * (u + 2) / 72 + (v - 0.6) * (v - 0.6) / 62);
+      if (shell < 1) {
+        var turn = Math.atan2(v, u + 2) * 3 + shell * 7, band = Math.sin(turn * 2.2) > 0.1, rim = 0.95 - 0.45 * shell - 0.03 * py;
+        put(X, Y, scale(band ? [142, 112, 82] : [84, 70, 62], rim), NO_GLOW, clamp((1 - shell) * 8, 0, 1));
+      }
+      var foot = Math.sqrt((u - 0.6 - 0.4 * step) * (u - 0.6 - 0.4 * step) / 42 + v * v / 17);
+      if (foot < 1) {
+        var wave = Math.sin(u * 1.5 + TAU * t * 1.5) * 0.07, seam = Math.abs(v) < 0.6 ? 0.86 : 1;
+        put(X, Y, scale([222, 200, 164], (0.92 + wave) * seam * (1 - 0.25 * foot)), NO_GLOW, clamp((1 - foot) * 5, 0, 1));
+      }
+    }
+    var hx = x + ax * 7.2, hy = y + ay * 7.2;
+    disc(hx, hy, 1.9, [206, 178, 146], NO_GLOW, 1);
+    disc(hx + ax * 0.4, hy + ay * 0.4, 0.55 + 0.35 * Math.max(0, Math.sin(TAU * t)), [128, 54, 58], NO_GLOW, 1);
+    line(hx - ay * 1.4, hy + ax * 1.4, hx + ax * 4 - ay * (3.4 + step * 0.5), hy + ay * 4 + ax * (3.4 + step * 0.5), 0.3, [110, 96, 84], NO_GLOW, 0.95);
+    line(hx + ay * 1.4, hy - ax * 1.4, hx + ax * 4 + ay * (3.4 - step * 0.5), hy + ay * 4 - ax * (3.4 - step * 0.5), 0.3, [110, 96, 84], NO_GLOW, 0.95);
+  }
+
+  /* fine particles carried across by the pump */
+  function drawSpecks(t) {
+    var u = t / DURATION;
+    for (var i = 0; i < 46; i++) {
+      var laps = 1 + (i % 3), x = ((rnd(i, 1, 99) + u * laps) % 1) * (W + 10) - 5, y = 18 + rnd(i, 2, 99) * 130 + 5 * Math.sin(TAU * u * (3 + i % 4) + i);
+      put(Math.floor(x), Math.floor(y), [150, 190, 232], [20, 40, 80], 0.14 + 0.30 * rnd(i, 3, 99));
+    }
+  }
+
+  function drawTang(t) {
+    var p = poseFrom(TANG_PATH, t, 46, 52, 70, 0.07), w = TAU * t / DURATION;
+    p.y += 1.0 * Math.sin(w * 11);
+    p.fold = clamp(0.5 - 0.5 * between(35, 36.4, 40.5, 42, t) + 0.2 * Math.sin(w * 6), 0, 0.7);
+    /* its shadow on the sand when it comes down */
+    var low = sstep(80, 126, p.y);
+    if (low > 0) for (var x = -26; x <= 26; x++) for (var y = -3; y <= 3; y++) {
+      var q = x * x / 676 + y * y / 9, X = Math.floor(p.x) + x;
+      if (q < 1 && X > 0 && X < W) put(X, 166 + y, [30, 28, 44], NO_GLOW, 0.42 * low * (1 - q));
+    }
+    drawFish(TANG, p);
+  }
+
+  /* ---------- sounds tied to a moment of the film ---------- */
+  var CUES = [], lastFrame = -9, SOUND = null;
+  function playCues(fr) {
+    if (SOUND && fr === lastFrame + 1 && SOUND.ctx.state === "running") {
+      for (var i = 0; i < CUES.length; i++) if (CUES[i][0] === fr) CUES[i][1](SOUND.ctx.currentTime + 0.02);
+    }
+    lastFrame = fr;
+  }
+
+  function render(fr) {
+    var t = (fr % FRAMES) / FPS;
+    setLamps(t);
+    drawTank(t);
+    drawBeams(t);
+    drawSurface(t);
+    drawXenia(t);
+    drawTang(t);
+    drawAnemone(t);
+    drawCleaner(t);
+    drawGoby(t);
+    drawDigger(t);
+    drawDust(t);
+    drawFood(t);
+    drawSpecks(t);
+    drawSnail(t);
+    for (var p = 0, o = 0, i = 0; p < W * H; p++, o += 4, i += 3) { px[o] = F[i]; px[o + 1] = F[i + 1]; px[o + 2] = F[i + 2]; px[o + 3] = 255; }
+    A.bloom(px, W, H, BLOOM);
+    A.print(px, W, H, LUT, fr, PRINT);
+    FILM.ctx.putImageData(FILM.frame, 0, 0);
+    playCues(fr % FRAMES);
+  }
+
+  /* ---------- sound: the pump's hum, water running back into the sump, and the small events ---------- */
+  function startAudio() {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    var ctx = new AC(), out = ctx.createGain();
+    out.gain.value = 0.0001; out.connect(ctx.destination);
+    var size = 4 * ctx.sampleRate, buffer = ctx.createBuffer(1, size, ctx.sampleRate), data = buffer.getChannelData(0), last = 0;
+    for (var i = 0; i < size; i++) { last = (last + 0.02 * (Math.random() * 2 - 1)) / 1.02; data[i] = last * 3.5; }
+
+    function hiss(type, frequency, q, level) {
+      var source = ctx.createBufferSource(), filter = ctx.createBiquadFilter(), gain = ctx.createGain();
+      source.buffer = buffer; source.loop = true;
+      filter.type = type; filter.frequency.value = frequency; filter.Q.value = q; gain.gain.value = level;
+      source.connect(filter); filter.connect(gain); gain.connect(out);
+      return { source: source, gain: gain.gain, filter: filter.frequency };
+    }
+    function hum(frequency, level) {
+      var o = ctx.createOscillator(), g = ctx.createGain();
+      o.frequency.value = frequency; g.gain.value = level; o.connect(g); g.connect(out); o.start();
+    }
+    hum(50, 0.030); hum(100, 0.022); hum(150, 0.006);
+    var trickle = hiss("bandpass", 1300, 0.7, 0.16), body = hiss("lowpass", 240, 0.5, 0.20);
+    trickle.source.start(); body.source.start();
+
+    function tone(when, from, to, length, level) {
+      var o = ctx.createOscillator(), g = ctx.createGain();
+      o.frequency.setValueAtTime(from, when); o.frequency.exponentialRampToValueAtTime(to, when + length);
+      g.gain.setValueAtTime(0.0001, when); g.gain.exponentialRampToValueAtTime(level, when + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, when + length);
+      o.connect(g); g.connect(out); o.start(when); o.stop(when + length + 0.02);
+    }
+    function brush(when, frequency, length, level) {
+      var h = hiss("bandpass", frequency, 1.2, 0.0001);
+      h.gain.setValueAtTime(0.0001, when); h.gain.exponentialRampToValueAtTime(level, when + length * 0.2); h.gain.exponentialRampToValueAtTime(0.0001, when + length);
+      h.source.start(when, Math.random() * 3); h.source.stop(when + length + 0.05);
+    }
+    function foodFalls(when) { for (var n = 0; n < 6; n++) tone(when + n * 0.09 + Math.random() * 0.05, 520 + Math.random() * 420, 1100 + Math.random() * 500, 0.08, 0.05); }
+    function lampClick(when) { tone(when, 2100, 900, 0.025, 0.03); tone(when + 0.07, 1500, 700, 0.03, 0.02); }
+    function sandRush(when) { brush(when, 900, 0.7, 0.55); brush(when + 0.3, 1500, 0.6, 0.35); }
+    function sandSpill(when) { brush(when, 2300, 0.5, 0.22); }
+    function clawSnap(when) { tone(when, 3200, 500, 0.02, 0.09); brush(when, 2600, 0.06, 0.5); }
+    CUES = [[210, foodFalls], [174, sandSpill], [420, sandSpill], [642, sandSpill], [750, sandRush], [795, lampClick], [1056, clawSnap], [1140, sandSpill], [1245, lampClick]];
+    SOUND = { ctx: ctx, out: out };
+    return SOUND;
+  }
+
+  A.mount({
+    prefix: "rft", app: "reeftank-app",
+    W: W, H: H, fps: FPS, frames: FRAMES,
+    frame0: 60,
+    film: FILM.canvas, frameColor: "#04060f", gain: 0.9,
+    render: render, startAudio: startAudio
+  });
+})();
+</script>
