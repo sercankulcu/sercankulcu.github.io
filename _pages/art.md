@@ -17,7 +17,7 @@ Within each group the scenes run through one day, from first light to four in th
 There is also a separate set of [WebGL studies](/art/webgl/) made with three.js, where those rules are set aside.
 
 
-<nav class="collection-years" aria-label="Groups"><a href="#outside">Outside</a> · <a href="#underwater">Underwater</a> · <a href="#rooms">Rooms</a> · <a href="#still-lifes">Still lifes</a> · <a href="#portraits">Portraits</a> · <a href="#butcher">At the butcher's</a> · <a href="#computers">Computers</a> · <a href="#cars">Cars</a> · <a href="#aircraft">Aircraft, radar and air defence</a></nav>
+<nav class="collection-years" aria-label="Groups"><a href="#outside">Outside</a> · <a href="#underwater">Underwater</a> · <a href="#rooms">Rooms</a> · <a href="#still-lifes">Still lifes</a> · <a href="#portraits">Portraits</a> · <a href="#butcher">At the butcher's</a> · <a href="#computers">Computers</a> · <a href="#cars">Cars</a> · <a href="#aircraft">Aircraft, radar and air defence</a> · <a href="#tanks">Tanks</a> · <a href="#helicopters">Helicopters</a></nav>
 
 <h2 class="collection-year" id="outside">Outside <span class="collection-year__count">11</span></h2>
 
@@ -369,6 +369,46 @@ There is also a separate set of [WebGL studies](/art/webgl/) made with three.js,
     <img src="/images/art/patriot.webp" alt="A Patriot battery on a stony plateau below snowy mountains at night: a flat-faced radar, a control cabin on a truck, tall masts, and a missile leaving a raised four-canister launcher in a burst of flame, drawn in pixels" loading="lazy" width="960" height="540">
     <span class="art-title">Patriot Air Defence System</span>
     <span class="art-meta">The radar finds a falling warhead, two operators follow it on their green scopes, and one missile climbs to meet it above the clouds · 82 colours · 48 s loop</span>
+  </a>
+
+</div>
+
+<h2 class="collection-year" id="tanks">Tanks <span class="collection-year__count">3</span></h2>
+
+<div class="art-grid">
+  <a class="art-card" href="/art/leopard-2a4/">
+    <img src="/images/art/leopard-2a4.webp" alt="A Leopard 2A4 tank in green, brown and black with a small Turkish flag on its turret, firing its gun over snow beside a dark pine forest while a fox watches, drawn in pixels" loading="lazy" width="960" height="540">
+    <span class="art-title">Leopard 2A4</span>
+    <span class="art-meta">It crosses rough snow with its gun held level, fires three rounds at practice boards, and sends a fox running for the pines · 60 colours · 48 s loop</span>
+  </a>
+
+  <a class="art-card" href="/art/altay/">
+    <img src="/images/art/altay.webp" alt="An Altay tank in green, brown and black camouflage on a dry steppe firing range, a snow-topped volcano behind it, firing its long gun in a burst of yellow flame that lights the ground, drawn in pixels" loading="lazy" width="960" height="540">
+    <span class="art-title">Altay</span>
+    <span class="art-meta">It comes over a rise, fires at two distant boards and drives out of its own white smoke · 60 colours · 48 s loop</span>
+  </a>
+
+  <a class="art-card" href="/art/m60t-sabra/">
+    <img src="/images/art/m60t-sabra.webp" alt="An M60T Sabra tank in ochre and dark green below a stony rise at dusk, firing its 120 mm gun, the flash lighting the ground, the hull and the dry grass, drawn in pixels" loading="lazy" width="960" height="540">
+    <span class="art-title">M60T Sabra</span>
+    <span class="art-meta">It climbs with its lamps on, halts below a rise and fires twice across a dark valley, the second time by the light of a parachute flare · 60 colours · 48 s loop</span>
+  </a>
+
+</div>
+
+<h2 class="collection-year" id="helicopters">Helicopters <span class="collection-year__count">2</span></h2>
+
+<div class="art-grid">
+  <a class="art-card" href="/art/black-hawk/">
+    <img src="/images/art/black-hawk.webp" alt="A Black Hawk helicopter in green, tan and black climbing away from a mountain lake with a dripping orange bucket swinging on its line, a rainbow behind its tail and autumn forest below, drawn in pixels" loading="lazy" width="960" height="540">
+    <span class="art-title">S-70 Black Hawk</span>
+    <span class="art-meta">It fills a bucket from the lake, carries it past a rainbow and empties it over a smoking slope · 60 colours · 48 s loop</span>
+  </a>
+
+  <a class="art-card" href="/art/chinook/">
+    <img src="/images/art/chinook.webp" alt="A Chinook helicopter in ochre, green and black camouflage hovering at dusk over a small lamp-lit landing pad on a snowy plateau, a wooden crate hanging beneath it on slings, a hut with one lit window and snowy mountains behind, drawn in pixels" loading="lazy" width="960" height="540">
+    <span class="art-title">CH-47 Chinook</span>
+    <span class="art-meta">It comes out of the snowfall with a crate on slings, sets it down in a whirl of its own making and leaves; a fox comes to look · 60 colours · 48 s loop</span>
   </a>
 
 </div>
