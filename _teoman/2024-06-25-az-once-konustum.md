@@ -1,7 +1,7 @@
 ---
 title: "Az Önce Konuştum — Teoman"
 title_en: "Teoman on Az Önce Konuştum (TV100)"
-description: "Candaş Tolga Işık's June 2024 TV100 interview with Teoman on writing books, boredom, working less, aging as a rock star, relationships and his future plans."
+description: "In June 2024 Teoman told Candaş Tolga Işık on TV100 about Timur, the irritating hero of his novel, artificial intelligence, marriage and planning to be lazy."
 date: 2024-06-25
 publication: "TV100"
 interviewer: "Candaş Tolga Işık"
@@ -21,115 +21,22 @@ tags:
   - self-irony
   - future
 ---
-**TV100 — 25 June 2024**  
-**Interview by Candaş Tolga Işık**
+When Teoman started going to the gym, he gave his teacher one instruction: don't tire me. Candaş Tolga Işık, who had him as a guest on the TV100 programme *Az Önce Konuştum*, asked the obvious question. Why go at all, then? Teoman explained that trainers look at you as a project. They want to change you, because that is how people who are good at their work feel satisfied. He understood this, but his own wishes were different. The two of them had come to an agreement and were getting on very well.
 
-This conversation comes only a few weeks after Teoman's long interview with Mirgün Cabas. The same broad period is visible: Teoman is writing more, thinking increasingly about age, looking back at the rock-star identity, and trying to understand what kind of work still interests him. But the tone is different. Candaş Tolga Işık knows Teoman well enough to move quickly between serious questions and humor.
+He applied the same method to the rest of his life. Everyone took him for a drunk who did nothing, he complained, when he was in fact hard-working. He was also extremely well organised, and the purpose of all the planning was to be successful while working as little as possible.
 
-The result is a conversation in which the older Teoman appears increasingly comfortable with contradiction.
+The novel he had come to talk about had nevertheless taken three years. Its hero, Timur, began as somebody very like the author, a man who did nothing all day and was bored. Then Teoman made him forty-six, moved him further away from himself and started putting him into shameful situations, and that was when the real fun began. He had wanted to create the most irritating man in the world. His own irritating habits went in as well, enlarged. For the sillier opinions he had a good source, since he had come across his younger self while writing and found a man full of absurd ideas. He no longer had such ideas, but he was fond of the person who did. He had been funny.
 
-## Music Is No Longer the Only Center
+In his youth he had often dreamed of being a writer, though what he liked then was mostly the picture, the romantic figure at a desk. He had not understood that it was a discipline to which people gave their whole lives. It did not really suit him. He was a goal-scorer, he said, and had no patience for the long game.
 
-For most of Teoman's career, new interviews began from music. A new album. A song. A tour. By 2024, that is no longer automatically true. Books can now provide the central context. Writing is not simply an activity between albums. It has become one of the main ways Teoman organizes his creative life.
+Artificial intelligence was another matter, and he had been reading books about it for two years. He had studied sociology and liked to guess where things were going, and this time, he said, he had seen it coming. The possibility that a machine might make a Teoman song did not upset him. It would be very good. But a hundred thousand songs were already being added to Spotify every day, by his figures, and with the machines it might be a million. Who was going to listen to them?
 
-## The Writer After the Songwriter
+Işık took him through politics, too. The cult of the individual mattered a great deal in Turkey, Teoman said, and Erdoğan had the kind of charisma that pulls crowds along behind it. He would not put İmamoğlu and Yavaş, the opposition mayors of Istanbul and Ankara, on the same level, but they were certainly charismatic figures. On subjects where he did not have the facts he preferred to offer no analysis, and ignorant people who believed themselves to be intellectuals annoyed him more than anyone. He refused the title for himself, after a lifetime spent on intellectual books. He would rather be taken for a *hanzo*, a lout.
 
-This transition makes sense when viewed chronologically. For decades Teoman had already treated songs as small narratives. He created characters. He used dialogue. He connected different songs. He turned autobiography into fiction. Long-form prose is therefore not a complete departure. It expands an old instinct.
+His private life he described without any violins. He did not believe in marriage. He had been married once, because he wanted a child, and he was not thinking of doing it again. For many years he had kept out of love affairs so that nobody would be hurt. As for the statements that regularly put him in the news, the celebrity reporters asked him things that would attract people, and he tried to give them something entertaining in return. He was enjoying himself enormously. Part of the legend, he added, was the work of the television host Okan Bayülgen, who made fun of him all the time, invented things and had turned him into a sort of Nasreddin Hodja, the wise fool of Turkish folk tales.
 
-## A Different Kind of Difficulty
+A rock star, he told Işık, is a different figure from a singer, with an uncompromising character that he builds for himself. To his friends he put it as a joke: “I became a rock star so that I could be insolent.” The passion that used to go with it had left him. He went on stage to earn his living and wanted to do it carefully and well, and every morning he got up and did what the day required. It had been otherwise with *17*, the album with *Rüzgar Gülü* on it, when he had worked day and night for a year and a half with his mouth watering, and it had not felt like work.
 
-Songwriting had become familiar. Writing books creates new problems. That is valuable to Teoman because familiarity has always been one of his enemies. When a creative activity becomes too predictable, boredom appears. A new form creates resistance. Resistance creates attention.
+That man was going to have a book of his own. The Timur of the novel was thoroughly corrupted and had no faith left in anything. Next, Teoman said, he would write about Timur at twenty-seven, who believed in things and worked hard, as he had himself.
 
-## Boredom Again
-
-Boredom remains one of the most persistent subjects of later Teoman interviews. He is not primarily afraid of professional failure. He is afraid of losing interest. This is a significant change from youth. The younger artist needs opportunities. The established artist needs problems difficult enough to remain interesting.
-
-## Projects Give Time Structure
-
-A book or another creative project gives Teoman something to organize his days around. Without projects, time can become shapeless. This explains why he may describe himself as someone who works very little while simultaneously continuing to produce books, recordings and other work. Continuous busyness is not the goal. A meaningful project is.
-
-## Working Less
-
-Teoman openly embraces a slower life. He does not seem embarrassed by the idea that he works less than many people. This continues what he said in *Bir Bar Taburesi Üstünde*. Breakfast. Cafés. Walking. Reading. Thinking. Writing when necessary. The later Teoman has turned control over time into one of the main benefits of success.
-
-## Success as Schedule Ownership
-
-This may be a better definition of success for the older Teoman than fame. Fame creates obligations. Money and a successful catalogue eventually remove some of them. The real luxury becomes: **deciding what to do with Tuesday afternoon.** That is a very different dream from the one the young musician chased.
-
-## Aging Without Panic
-
-Aging is again a major subject, but Teoman increasingly discusses it without catastrophe. He has been calling himself old since his early thirties. By now the vocabulary has lost some of its drama. Aging becomes another condition to manage. The body changes. Energy changes. Desire changes. Attention changes. The task is to adapt rather than pretend otherwise.
-
-## The Old Rock Star Problem
-
-There remains one problem specific to celebrity: how should a rock star age? A conventional profession allows someone simply to become older. A public performer has an image preserved in photographs, songs and audience memory. The older body has to coexist with the permanently young version stored in culture.
-
-## Competing with Your Own Photograph
-
-This is an unusual form of aging. Ordinary people mostly compare themselves with memory. Celebrities can be compared with thousands of archived images. The younger Teoman is permanently available online. The older Teoman therefore shares public space with earlier versions of himself. This may partly explain his increasing use of humor. There is no realistic way to defeat the archive physically. You can only reinterpret it.
-
-## Self-Irony as Aging Strategy
-
-Teoman does exactly that. Rather than insist that he remains the same rock star, he jokes about the transformation. This protects him from one of his oldest fears: becoming a caricature who continues performing youth after youth has ended. Self-irony makes change visible.
-
-## Relationships
-
-Relationships remain part of the conversation, but again the tone differs from the tabloid mythology of earlier decades. Teoman has already spent years explaining that romantic involvement does not automatically solve loneliness. The older man is more interested in the mechanics of relationships than in their dramatic presentation.
-
-## Desire and Habit
-
-One of the recurring later-life questions is whether desire remains genuine or becomes habit. A person may continue seeking relationships simply because that behavior once defined him. This is particularly relevant to the rock-star persona. If the behavior is repeated only to maintain identity, freedom has turned into obligation.
-
-## Not Performing the Old Teoman
-
-This appears to be something Teoman increasingly resists. He does not need to preserve every component of the old character. He can still enjoy aspects of nightlife, relationships and public attention without treating them as proof that Teoman remains Teoman. The persona has become optional.
-
-## Fame Becomes Background Noise
-
-This is another important late-career shift. Fame rarely appears as the central psychological problem anymore. It is simply part of the environment. People recognize him. Media quote him. Old songs circulate. The younger Teoman had to interpret fame. The older Teoman has normalized it.
-
-## The Future
-
-Teoman does not speak about the future with the grand ambition of his youth. There is no enormous career plan. That does not mean nothing will happen. It means the future is increasingly modular. Another book. Perhaps another musical project. Something interesting enough to justify the work.
-
-## No Need for Continuous Expansion
-
-This may be one of the healthiest changes in his artistic philosophy. A career does not have to become larger every year. More albums are not automatically better. More concerts are not automatically better. More fame is not automatically better. Expansion is no longer the default goal.
-
-## Enough as an Artistic Concept
-
-The idea of “enough” appears indirectly throughout later Teoman. Enough money. Enough songs. Enough fame. Enough proof. Once enough exists, artistic decisions can be evaluated differently. Not:
-
-**Will this make the career bigger?**
-
-But:
-
-**Will this make life more interesting?**
-
-## A Late-Career Freedom
-
-This gives Teoman an unusual kind of freedom. He can create something small. He can stop. He can disappear. He can return. The work no longer has to support a fragile identity. The identity already exists.
-
-## Why This Interview Matters
-
-This interview is not defined by one revolutionary statement. Its importance lies in how normal Teoman's later philosophy has become. Ideas that once appeared as crises are now integrated into daily life:
-
-- music does not have to remain the only creative center,
-- writing provides new difficulty,
-- boredom matters more than professional ambition,
-- work can be selective rather than continuous,
-- aging should be managed rather than denied,
-- the old rock-star persona does not need to be permanently performed,
-- relationships should not be confused with a cure for loneliness,
-- fame has become background,
-- and the future does not require endless expansion.
-
-The young Teoman wanted to build a life. The middle-aged Teoman repeatedly questioned whether the life he built was worth continuing. The older Teoman increasingly does something simpler. He edits. He removes what no longer matters. Keeps what still works. Adds a new project when something interests him. And leaves empty space when it does not. That may be the most mature version of control in the entire archive.
-
-In 1996, control meant:
-
-**I want to decide what happens to my album.**
-
-In 2024, it increasingly means:
-
-**I want to decide what happens to my time.**
+*Source: Candaş Tolga Işık, [Az Önce Konuştum](https://www.youtube.com/watch?v=XfB0g4pN034), TV100, 25 June 2024, [as reported by TV100](https://www.tv100.com/unlu-rockci-teoman-tv100e-konustu-erdoganin-buyuk-karizmatik-gucu-var-haber-763850) and [Ekran Haber](https://www.ekranhaber.com/unlu-sarkici-teomandan-sanat-siyaset-iliskiler-uzerine-inciler-hanzo-gorulmeyi-tercih-ederim).*

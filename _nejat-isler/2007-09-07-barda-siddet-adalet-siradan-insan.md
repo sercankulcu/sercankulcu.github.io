@@ -1,14 +1,13 @@
 ---
 title: "Barda: Şiddet, Adalet ve Sıradan İnsan"
 title_en: "Barda: Violence, Justice and the Ordinary Man"
-description: "In a surviving 2007 interview, Nejat İşler explains playing Selim in Barda as an ordinary man and discusses violence, justice and changing work terms."
-date: 2007-09-07
-publication: "Archived interview reproduction"
+description: "In February 2007 Nejat İşler told Ömür Gedik how he prepared to play Selim, the gang leader in Barda, and why he began with an ordinary man."
+date: 2007-02-03
+publication: "Hürriyet Kelebek"
+interviewer: "Ömür Gedik"
 type: "interview"
-verification: "archived"
-confidence: "medium"
-original_date: "2007"
-date_note: "The surviving online reproduction is dated 7 September 2007; the original interview appears to belong to the Barda release period, but its original publisher and exact publication date could not be securely verified."
+verification: "primary"
+confidence: "high"
 tags:
   - Barda
   - violence
@@ -20,134 +19,20 @@ tags:
   - television
   - working-conditions
 ---
-**2007 — surviving online reproduction dated 7 September 2007**
+At the gala of *Barda*, some people in the audience laughed. Nejat İşler had noticed them, and he did not think that they were amused. Their nerves had given way. The film, directed by Serdar Akar, is about a group of young people who are held prisoner in a bar and tortured by a gang, and İşler plays Selim, the leader. When Ömür Gedik asked him what would disturb the public most, he did not point to the torture itself. It would probably be the helplessness, he said.
 
-The 2007 *Barda* period contains more than one useful Nejat İşler interview. The Harper's Bazaar conversation gives us the broad social question:
+In his first film, *Mustafa Hakkında Herşey*, he had been the taxi driver whom somebody else tortures, so he now knew the situation from both ends. He had taken the new part because he did not want to miss the chance of working with Akar, one of the directors who, in his view, were leading Turkish cinema forward. The violence, he told Gedik, was as much as the story needed and no more. What had stayed with him from the shooting was the concentration, and it was shared by everybody and not only by the actors. There were moments when he saw the hair of the director of photography, Mehmet Aksın, literally stand on end.
 
-**Why are we unable to live together?**
+He had begun his preparation with a single idea: any ordinary person can kill somebody. After that he gave the ordinary person a life. He thought about the work Selim did, the house he lived in, his family and his friends, the music he listened to and what he might do with himself when there was no work. A friend gave him *In Cold Blood*, Truman Capote's book about a real murder, and it helped. But the main thing was a list of what the man must not be. He must not be charming, or somebody to imitate, and he must not be a cartoon. Once he and Akar had agreed on that, they started.
 
-A second surviving interview goes further into the mechanics of violence and, more importantly, into how İşler approached Selim. Its provenance is weaker. The original publisher and exact interview date are not securely preserved in the accessible version. For that reason, this entry should not be treated with the same documentary confidence as the Harper's Bazaar file.
+Gedik asked how well he knew men like Selim. He answered with something from the news. After a recent assassination, one of the men who were caught had told reporters that he was uneducated and unemployed, and therefore a potential criminal. İşler thought about how many people this described. They buy bread from the same grocer as you, watch the same programmes, go to the matches of the same team and stand beside you on the bus. That a society produces a criminal now and then was not what troubled him. Crime was becoming ordinary. Every day, he said, people in big cities quietly imagine things that they know to be crimes. So yes, he knew men like Selim well, at least until the moment they were caught. He also had acquaintances who had seen the inside of a prison.
 
-But the surviving text is detailed enough to add an important layer to the archive.
+He did not claim to be innocent himself. He had used violence in the past, he had not liked it, and it had certainly made him lose. Even in self-defence he found it a miserable business. Why did people turn to it, then? Perhaps because no other act is so easy to find an excuse for. Everybody who hits somebody has a reason ready. If you went down to the bottom of all those reasons, he believed, you would find two things, hunger and dissatisfaction.
 
-### Not a Monster from Another World
+The film itself, as he saw it, was asking why we can no longer manage to live together. It was also less about violence than about justice, and about the way the word changes its meaning with the person who is using it. Those who attack have one idea of it, those who are attacked have another, and the people of the court have a third. He found this worth thinking about and left it there.
 
-The central acting problem in *Barda* is obvious. Selim commits extreme violence. The easy solution would be to construct him as a monster. Someone fundamentally different from normal people. İşler chooses the opposite approach. To prepare for the role, he begins from the possibility that an ordinary person can become capable of killing. This is perhaps the earliest clear formulation of the acting philosophy that will later become:
+Actors love villains, he admitted, because there is more to play with. He had no preference himself. A character should be deep, sincere and real, and after that he could be anything. The roles he regretted were regretted for other reasons. The conditions you are promised before a job begins usually change once you are in it, and if they change too much, you want to leave. There had been mornings when he would rather have died than gone to work.
 
-**“Kötüyü kötü oynamıyorum.”**
+Gedik also wanted to know whether *Barda* could change anything in the lives of those who saw it. We all do this work to make the world a nicer place, he said, and we always hope to have a good influence, but it is much easier to be a bad example. “Evil is better at organising than good,” he told her. The word most often placed next to *life* these days was *fight*, and everybody was busy learning how to attack and how to defend themselves. A film like this was not going to encourage anyone to go out, enjoy themselves and live without fear. He could see that very clearly, and he was sorry about it.
 
-### Evil Becomes More Disturbing When It Is Human
-
-A monster provides psychological safety. The viewer can say: I am not that. Selim is more uncomfortable if he belongs to the same human world as everybody else. He has: desires, frustrations, social experience, anger, rationalizations. The violence remains extreme. The person committing it does not have to come from another species.
-
-### The Metropolitan Person
-
-İşler's description is especially dark because he connects Selim with ordinary metropolitan life. He suggests that city people regularly imagine things they know would be wrong to do. Usually those thoughts remain thoughts. Selim crosses the boundary into action. This makes the character less exceptional. The difference may be partly one of restraint.
-
-### Knowing People Like Selim
-
-İşler also says that he recognizes people like the character from life and had known people who had experienced prison. Again, the acting process begins outside abstract theory. Observe people. Remember people. Construct the role from social experience. This will remain one of the most consistent features of his later descriptions of acting.
-
-### Violence Is Easy to Explain
-
-Asked why people become violent, İşler suggests that violence may be one of the easiest behaviors for which people can invent excuses. People can blame: poverty, anger, insult, honor, jealousy, fear. His own compressed explanation goes toward two deeper conditions: **hunger and dissatisfaction.** The wording is simple. The implications are not.
-
-### Hunger Does Not Only Mean Food
-
-“Hunger” can be read literally. But beside “dissatisfaction,” it also suggests lack. Wanting something that is absent. Money. Status. Recognition. Sex. Control. Security. If human desire continually encounters frustration, violence can become one way of trying to restore power. This is not presented as justification. It is an attempt at explanation.
-
-### Explanation Is Not Excuse
-
-This distinction is essential for understanding İşler's approach to dark characters. To understand why somebody acts violently does not mean approving the violence. The actor has to find logic inside the person. The audience can still judge the action. This separation between: **understanding** and **approval** will later become central to his Ercüment Çözer performances.
-
-### Justice Changes According to Position
-
-The surviving interview also contains one of the strongest observations about *Barda*. İşler says the film is not only questioning violence. It questions how the idea of justice changes depending on who is speaking. The attackers. The victims. The judicial system. Each can approach justice from a different position. That makes the film morally more complicated than a simple crime narrative.
-
-### Everyone Wants Justice, but Not the Same Justice
-
-The word sounds universal. Justice. But in practice, people may mean: punishment, revenge, protection, law, restoration. The victim and attacker do not arrive at the concept from the same place. Neither does the court. The film creates tension between these definitions.
-
-### Helplessness Is the Real Horror
-
-Asked what will disturb audiences most, İşler points toward helplessness. This is insightful. Violence is visually disturbing. But helplessness creates the deeper fear. The victims cannot simply: leave, fight successfully, call for effective help. Control disappears. That is what makes the situation terrifying.
-
-### Violence as Loss of Agency
-
-Seen this way, *Barda* is not only about physical pain. It is about someone else gaining control over: your body, your movement, your time, your fate. This is an extreme form of a theme that appears throughout İşler's archive: the importance of autonomy. Obviously, ordinary professional frustration and violent captivity are not comparable experiences. But control remains a recurring conceptual concern.
-
-### The Entire Set Felt the Violence
-
-İşler remembers not only actors but crew members becoming emotionally affected while filming some scenes. This detail matters because the film's violence was not treated as comfortable genre entertainment during production. The aim was discomfort. That helps explain his later disappointment when violent cinema is discussed only as spectacle.
-
-### "Good Bad Characters"
-
-Asked whether he prefers playing good or bad people, İşler resists the choice. Bad characters may offer actors more possibilities. But his real preference is for characters that feel: deep, sincere, real. This statement is much more important than a preference for villains.
-
-### Complexity Before Morality
-
-The actor's hierarchy is: first, is the character real? Then, what moral category does the character occupy? This explains why morally complicated roles become attractive. They provide contradictions. Contradiction gives the actor material.
-
-### The Beginning of the "Dark Nejat" Problem
-
-But successful performance produces a side effect. If İşler repeatedly becomes memorable through morally dark characters, audiences begin connecting darkness with the actor himself. *Barda* is one of the key stages in that process. The romantic figure from *Aliye* begins moving toward another cultural identity. Harder. Darker. More dangerous.
-
-### The Actor Likes Complexity; the Audience Builds a Persona
-
-This distinction becomes central to the whole archive. İşler may choose Selim because the role is complex. The audience sees: Nejat İşler is convincing as a violent man. Then later comes: Kaan. Ercüment. The roles accumulate. Eventually, a public identity forms.
-
-### Real-Life Violence
-
-The surviving interview also asks whether İşler had personally used violence. He does not present himself as completely innocent. But he says the experience did not feel good and brought loss rather than satisfaction. This answer is important partly because it lacks masculine pride. He does not turn fighting into proof of toughness.
-
-### Violence Is Not Masculine Achievement
-
-That position should be remembered when later media describes İşler through the “delikanlı” or hard-man image. Physical aggression is often culturally used as evidence of masculinity. His own description is much less heroic. Violence is unpleasant. Even defensive violence is troubling. This complicates the public persona years before he explicitly rejects the “delikanlı” label.
-
-### A Surprising Career Complaint
-
-Near the end of the surviving interview, the discussion moves away from *Barda*. İşler says that projects sometimes change after actors commit to them. Conditions promised before production may not remain the same during production. If the difference becomes too large, he wants to leave. This is extremely important.
-
-### The 2010 Conflict Is Already Visible in 2007
-
-Three years before *Kapalıçarşı*, the labor problem is already present. Promised conditions change. The actor feels trapped. Work becomes something he wants to escape. The later 2010 conflict therefore does not appear suddenly. Its roots are documented earlier.
-
-### The Cost of Unwanted Work
-
-The surviving text uses deliberately extreme language to describe mornings when going to work felt unbearable. The exact phrase matters less than the underlying point. A successful acting career can contain projects the actor deeply regrets entering. Visibility from outside does not reveal experience from inside.
-
-### Another Public/Private Gap
-
-This mirrors the wider celebrity theme. Public view: successful actor, popular television, films, money. Private professional experience: some projects become exhausting or disappointing after conditions change. Again, visible success and lived success are not identical.
-
-### A Useful Comparison with Harper's Bazaar
-
-The two 2007 records work best together. **Harper's Bazaar:** Why can people not live together? What are violence and justice doing to society? **This surviving interview:** How does an actor construct the violent person? How does justice change according to position? What conditions may sit beneath violence? The first is broader. The second is more psychological and professional.
-
-### A Useful Comparison with 2010
-
-The professional section is equally useful. 2007: promised working conditions can change and make him want to leave. 2010: he openly attacks the structure of television production. The chronology shows escalation rather than sudden rebellion.
-
-### A Useful Comparison with Episode
-
-The longest arc is even more interesting.
-
-**2007:**  
-An ordinary person can become capable of terrible violence.
-
-**Episode period:**  
-“I do not play the bad person as simply bad.”
-
-The later slogan is already present here in practice. The method existed before İşler gave it such a concise name.
-
-### A Useful Comparison with 2022
-
-In 2022, İşler returns to *Barda* and says its warning did not achieve what they hoped. By then, the issue is no longer merely: how do we understand violence? It is: why has society continued normalizing it? This gives *Barda* an unusual twenty-year life inside the archive. The film becomes something İşler repeatedly uses to think about society.
-
-## Why This Record Matters
-
-This surviving 2007 interview is valuable because it contains an early version of two ideas that later become central to Nejat İşler's career. The first is his acting method: **do not begin with “this person is evil.”** Begin with the human being and the conditions that make the behavior possible. The second is his professional dissatisfaction:
-
-**the conditions promised at the beginning of a production can change, and success does not make bad working conditions acceptable.**
-
-The first leads toward Ercüment Çözer. The second leads toward his 2010 rebellion against television production. Together, they make this imperfectly preserved source worth keeping.
+*Source: Ömür Gedik, [“Bu barda şiddet serbest”](https://www.hurriyet.com.tr/kelebek/bu-barda-siddet-serbest-5883559), Hürriyet Kelebek, 3 February 2007.*

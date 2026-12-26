@@ -1,7 +1,7 @@
 ---
 title: "Kaybedenler Kulübü Yolda: Delikanlı Değilim"
 title_en: "Kaybedenler Kulübü on the Way: I'm Not a Tough Guy"
-description: "In a March 2018 Habertürk interview with Mehmet Çalışkan, Nejat İşler returns to Kaan in Kaybedenler Kulübü Yolda and rejects the label of delikanlı."
+description: "In March 2018, with Kaybedenler Kulübü Yolda coming out, Nejat İşler told Mehmet Çalışkan about hard work, his age and why he was no tough guy."
 date: 2018-03-18
 publication: "Habertürk"
 interviewer: "Mehmet Çalışkan"
@@ -19,133 +19,22 @@ tags:
   - relationships
   - fame
 ---
-**Habertürk — 18 March 2018**  
-**Interview by Mehmet Çalışkan**
+There is a line in *Kaybedenler Kulübü Yolda* about the *delikanlı*, a word for a young man who is brave, tough and straight. A real one, it says, is never in the right place at the right time. Mehmet Çalışkan of Habertürk wanted to know what it meant. It was a big joke, Nejat İşler told him. Then what qualities should such a man have? İşler had no idea. He had never come anywhere near being one. He had not grown up like that and could not claim it, although people kept pinning the word on him.
 
-Seven years after *Kaybedenler Kulübü*, Nejat İşler returned to Kaan Çaydamlı. But neither the actor nor the character was the same. The first film had helped create one of the strongest public myths around İşler. Independent. Rebellious. Emotionally distant. Successful with women. Suspicious of conventional life. A masculine outsider. By the time *Kaybedenler Kulübü Yolda* arrived in 2018, that mythology had had years to harden.
+The film was a sequel, and it had taken seven years. About 485,000 people had seen the first one in cinemas, fewer than it deserved, he thought, and the rest had discovered it later. He believed they had been drawn by its freedom. Television, and the films that look like television, show one kind of life and behave as if there were no other. He and his friends wanted to point out that there were others. In the meantime he and his co-star Yiğit Özşener had both grown up a little. Özşener had found the right words for going back: it was nice to drop in.
 
-The sequel therefore offered something unusual: Nejat İşler was not only returning to a character. He was returning to a public image partly built around that character.
+If he had to describe himself, he preferred a less romantic word, which was hard-working. He had started out with masters such as Atıf Yılmaz and Müşfik Kenter, and when Çalışkan asked what he had gained from them, he answered that it was a work ethic and nothing else. That was twenty-five years ago. In any other job, he pointed out, he would have been retired by now and drawing a pension. By his count he had made nineteen films and twenty-three series. According to the newspapers this ought to have made him enormously rich. It hadn't, and he still had to work.
 
-## The Problem with "Delikanlı"
+But he could now choose how. A film came into his life and left it again in five or six months, so two a year were enough. He would even do television, as long as it took no longer than a film, six weeks or so, or a guest part. And he still worked hard when he was there. “The set is my home,” he told Çalışkan.
 
-One of the most revealing moments in the interview comes when İşler addresses the masculine identity people attach to him. He says, in effect, that people describe him as a “delikanlı,” but he does not think the label fits. This is important because the word carries more than the literal meaning of “young man.” In Turkish public culture, *delikanlı* can imply:
+People had the wrong idea about Bodrum as well. They thought that he had withdrawn from the world, when in fact he had moved there so that he could work more. In Istanbul it was impossible. Everybody had an opinion, always the usual one, and what interested him was the story. He had no intention of becoming a hermit. He wanted to travel round the world, and he could not imagine even that apart from his work.
 
-- toughness,
-- courage,
-- loyalty,
-- masculine honor,
-- directness,
-- fearlessness,
-- street credibility.
+Çalışkan tried him with a cup final between art and money. Who would win? He refused to choose. Life always wins, he said, and he checked his own score. Was he alive? Yes. Could he eat good food? Yes. Was he seeing beautiful women? More or less. The last answer needed explaining. He was getting old, he said, and he was tired, and he probably moaned about it too much. The attention of women did not trouble him in the least. He liked it.
 
-It is exactly the kind of identity celebrity culture had been attaching to İşler for years. He resists it. Again.
+The conversation darkened only once. Of the many sayings that carried his name, one was genuine, the one about never having been taught how to love or to be attached to something. Had he learned since? He answered for a whole generation. They had been taught to survive and nothing more, at home and at school, because there was no time for love. The country was always in turmoil, and it had never stopped. If only it would, people might have time to love, and to plant something in a garden and water it. As things were, they could not properly look after a cactus. He knew people with a husband or wife and children who, in his opinion, were still only breathing.
 
-## Another External Identity
+He had lost something himself. He was no longer president of Gümüşlükspor, the village football club to which he had given so much. After 15 July, the night of the attempted coup in 2016, promises made to the club could not be kept. He understood that and blamed nobody, but he was left alone with the bills and could not go on. He had loved it. He was still helping the children from outside.
 
-The pattern is now familiar. **2003:** “leading man.” **2011:** “loser / anti-hero.” **2018:** “delikanlı.” Each label contains something recognizable. None is accepted as a complete definition. İşler repeatedly finds himself in the same position: other people build a simple character around him. He complicates it.
+With a title like that on the poster, he had to be asked which club he belonged to, the losers' or the winners'. The winners', he said, in work and probably in life. He had reached almost every point he could reach as an actor and was curious about new ones. On the day he stopped wanting them, he would join the losers. When somebody finally said that the old boy was past it, he might write and direct. Until then he would go on acting, and happily. Think of me, he said, as a boy who came out of Eyüp, an old quarter on the Golden Horn, and look where I have got to.
 
-## The Public Nejat Becomes More Stable Than the Private One
-
-By 2018, the public mythology around İşler is stronger than ever. The roles have accumulated. *Barda.* *Kaan.* *Ercüment.* Nightlife reports. Media conflicts. Gümüşlük. Football. Illness. Each new layer reinforces an image of: a hard, independent, unconventional man. But the interviews repeatedly show a less coherent person. He values home. He values peace. He dislikes excessive visibility. He questions conventional success. He wants companionship. He worries about time.
-
-That complexity does not fit neatly inside “delikanlı.”
-
-## Returning to Kaan After Life Changed
-
-The timing of the sequel is particularly important. Between the first film in 2011 and the second in 2018, İşler had:
-
-- criticized the television industry,
-- survived a major health crisis,
-- moved toward Gümüşlük,
-- become involved with Gümüşlükspor,
-- written a book,
-- reconsidered money,
-- reconsidered property,
-- developed the idea of buying time.
-
-So when he returns to Kaan, the actor has undergone major changes. The same character is now being carried by a different biography.
-
-## Aging the Anti-Hero
-
-The first *Kaybedenler Kulübü* benefited from the seductive energy of its lifestyle. Night. Radio. Women. Drinking. Conversation. Friendship. Refusal. In youth, these can look like freedom. In middle age, the same behaviors can acquire different meanings. Repetition becomes visible. Loneliness becomes more expensive. Avoiding commitment can stop looking rebellious and start looking habitual. The sequel therefore naturally raises a new question:
-
-**What happens when the anti-hero grows older?**
-
-## Freedom Has a Time Dimension
-
-This question connects directly with İşler's own changing philosophy. In 2011, low ambition and resistance to conventional expectations could still look like rebellion. By 2017, freedom had become much more material: control over time. That difference matters. Kaan's freedom is partly symbolic. İşler's later freedom is logistical. Where do I live? How much do I work? What do I own? What can I refuse?
-
-The actor has developed a more practical philosophy than the character.
-
-## Women and the Persistence of the Persona
-
-The interview again includes questions about women. This is unsurprising. Women had become one of the permanent subjects attached to Nejat İşler's public identity. But the repetition itself is revealing. The media keeps asking the same person to perform the same persona. The audience expects continuity. The celebrity is supposed to remain recognizable. This is precisely the kind of repetition İşler had complained about in earlier interviews.
-
-## Attraction Without Identity
-
-İşler does not deny that female attention is pleasant. But enjoying attention is different from building an identity around being desired. That distinction is important. The public mythology often reduces male celebrity into a form of conquest. Women become proof of masculinity. İşler's interviews are usually less triumphant than that framing. This again complicates the “delikanlı” reading.
-
-## Masculinity as Performance
-
-There is a deeper archival theme here. Nejat İşler repeatedly performs male characters who are:
-
-- strong,
-- damaged,
-- violent,
-- sexually confident,
-- cynical,
-- resistant to authority.
-
-These performances create cultural models of masculinity. But İşler himself repeatedly rejects being treated as the embodiment of those models. This means that his career can be read as a tension between: **performing masculinity** and **being assigned masculinity as identity.** The two are not the same.
-
-## The Actor Knows It Is a Role
-
-This may sound obvious, but audience culture often forgets it. The actor knows Kaan is constructed. The audience can use Kaan to explain Nejat. That asymmetry matters. It is one reason why celebrity identity often becomes difficult to control. The more convincing the performance, the stronger the temptation to treat it as biography.
-
-## Acting Is Still Sacred
-
-The interview also shows how seriously İşler continues to treat acting. Despite years of criticizing the industry, distancing himself from television and reorganizing his life, the profession itself remains important. This is consistent with his 2015 position: **he can leave series without leaving acting.** By 2018, the distinction has survived. The industry is negotiable. The profession is not.
-
-## A Useful Comparison with 2012
-
-The Marie Claire interview from 2012 becomes especially important here. Then İşler said that the person he was at home did not resemble the person people imagined from outside. Six years later, the same conflict appears in a different vocabulary. 2012:
-
-**I am not really what I look like from outside.**
-
-2018:
-
-**People call me a delikanlı, but that is not really me.**
-
-The continuity is striking.
-
-## A Useful Comparison with 2003
-
-The same theme can be traced all the way back. 2003: the industry wants a leading man. 2018: the public wants a masculine rebel. The label changes as the career changes. İşler's resistance remains. This makes public image one of the strongest longitudinal themes in the archive.
-
-## A Useful Comparison with 2022
-
-By 2022, in the Oksijen interview, İşler will revisit another part of this mythology: the audience's attraction to “bad” characters. Again, he will separate performance from moral identity. The long-term pattern becomes: play the role fully, but do not confuse the role with the person.
-
-## Aging Without Reinventing the Brand
-
-Another important aspect of the 2018 period is that İşler does not seem interested in reinventing himself through a polished “mature actor” image. He is still sarcastic. Still direct. Still resistant to moral elevation. This continuity matters. Aging does not require turning the old persona into a respectable new brand. Instead, he seems willing to let contradictions remain.
-
-## The Cost of Becoming an Icon
-
-*Kayıbedenler Kulübü* gave İşler enormous cultural recognition. But recognition has a cost. A successful role becomes a permanent reference point. Years later, the actor may still be asked to explain: Kaan, women, freedom, losers, masculinity. The role that creates freedom professionally can create repetition publicly. This is another paradox of celebrity.
-
-## Returning Without Worshipping the Past
-
-The sequel is therefore also a test of nostalgia. It can celebrate the original mythology. Or it can revisit it critically. The aging of both actor and character creates space for the second possibility. That makes the 2018 interview more interesting than simple promotion. It becomes a conversation with an older version of the self.
-
-## The Difference Between Image and Character
-
-There is also an important distinction between: **public image** and **fictional character.** Kaan is constructed intentionally. The public Nejat is constructed collectively. By directors. Journalists. Photographers. Audiences. Gossip culture. And İşler himself. No single person controls the final result. That may be why the public persona can become harder to escape than any single role.
-
-## Why This Interview Matters
-
-The March 2018 Habertürk interview is important because it captures Nejat İşler confronting one of the most durable identities attached to him: the tough, rebellious, masculine “delikanlı.” His rejection of the label continues a pattern visible since the beginning of the archive. Other people repeatedly turn him into a type. Leading man. Loser. Bad boy. Delikanlı. İşler repeatedly responds by making the picture less simple.
-
-The return to Kaan Çaydamlı also gives the archive a rare longitudinal experiment. The same actor plays the same culturally powerful character seven years later, after illness, Gümüşlük, writing, football and a major reorganization of life. The result reveals a central tension:
-
-**the public image wants continuity, while the person keeps changing.**
+*Source: Mehmet Çalışkan, [“Kadınların ilgisi hoşuma gidiyor”](https://www.haberturk.com/nejat-isler-kadinlarin-ilgisi-hosuma-gidiyor-magazin-haberleri-1880790-magazin), Habertürk, 18 March 2018.*
