@@ -12,7 +12,7 @@ tags:
    - space
 ---
 
-I watched *Parasite* in a cinema without reading a review, which is increasingly difficult to achieve with a film everyone is discussing. For the first half hour I thought I knew what kind of story I was watching. Then someone rang a doorbell, and after that classification became useless.
+I watched *Parasite* in a cinema without reading a review, which is increasingly difficult to achieve with a film everyone is discussing. For the first hour I thought I knew what kind of story I was watching. Then someone rang a doorbell, and after that classification became useless.
 
 Comedy darkened into suspense, suspense acquired the shape of horror, and horror eventually revealed something sadder underneath. Yet through every shift the film kept returning to the same material fact: where people live.
 

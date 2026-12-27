@@ -12,7 +12,7 @@ tags:
   - humor
 ---
 
-On the evening of 24 June 2010, Turkey sat down to watch the last episode of *Aşk-ı Memnu* ("Forbidden Love"). The newspapers said afterwards that about three out of every four people who had a television on were watching it.
+On the evening of 24 June 2010, Turkey sat down to watch the last episode of *Aşk-ı Memnu* ("Forbidden Love"). The newspapers said afterwards that well over half of the people who had a television on were watching it, and that for the biggest scene the figure was close to three out of four.
 
 I was one of them. I had not seen any of the others.
 

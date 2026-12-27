@@ -26,7 +26,7 @@ Children enter their parents' lives halfway through. We know them after importan
 
 Marty receives the impossible privilege of seeing the drafts.
 
-His father is not yet the timid man he knows. His mother is not yet the mother who tells stories about how people behaved properly in her youth. They are young, uncertain, vain, frightened, impulsive, and entirely unaware that one day another human being will treat them as the source of authority.
+His father is already timid, but nothing about him is settled yet. His mother is not yet the mother who tells stories about how people behaved properly in her youth. They are young, uncertain, vain, frightened, impulsive, and entirely unaware that one day another human being will treat them as the source of authority.
 
 That idea changed something for me. I began asking my parents questions I had never thought to ask: What music did you listen to? Who were your friends? What did you want to become? What did you buy with your first salary? The answers were rarely dramatic. That was precisely why I liked them. They turned parents back into people.
 

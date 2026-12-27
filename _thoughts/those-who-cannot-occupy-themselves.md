@@ -13,7 +13,7 @@ It's a little unfair, really. A request is visible; the intention it pushes out 
 
 We don't resist very hard, either. In 2014 the psychologist Timothy Wilson and his colleagues [asked people to sit alone in a room](https://doi.org/10.1126/science.1250830) with their thoughts for fifteen minutes. There was one thing to play with, a button that gave a mild electric shock. These were people who had said beforehand that they'd pay money to avoid such a shock. Twelve of the eighteen men and six of the twenty-four women pressed it at least once anyway.
 
-Pascal had guessed as much. In his [*Pensées*](https://www.gutenberg.org/ebooks/18269), written in the 1650s, he said that most of our unhappiness comes from not knowing how to sit quietly in a room. If an empty quarter of an hour is that uncomfortable, it's no surprise that we welcome whatever arrives to fill it.
+Pascal had guessed as much. In his [*Pensées*](https://www.gutenberg.org/ebooks/18269), written in the 1650s, he said that all our unhappiness comes from one thing, not knowing how to sit quietly in a room. If an empty quarter of an hour is that uncomfortable, it's no surprise that we welcome whatever arrives to fill it.
 
 [Reaching for the phone to get away from a hard task](/thoughts/why-are-we-spending-time-without-much-thought/) is something I do to myself. This is different. Here other people do the asking, they usually have good reasons, and part of me is secretly grateful, since they save me from having to choose. A person who can't occupy themselves will be occupied by someone else. Attention that nobody has claimed gets claimed.
 

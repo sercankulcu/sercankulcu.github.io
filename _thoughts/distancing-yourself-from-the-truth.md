@@ -7,7 +7,7 @@ tags:
   - self-deception
 ---
 
-Ostriches don't bury their heads in the sand. It's an old story, unfair to the bird, and economists borrowed it anyway to name something people really do. They call it [the ostrich effect](https://doi.org/10.1007/s11166-009-9060-6). Investors look up the value of their accounts more often when markets are rising and less often when they're falling. Nothing about the money changes when they look away. Only their knowledge of it does. The same thing happens with bank statements, medical results and emails whose subject line we don't like.
+Ostriches don't bury their heads in the sand. It's an old story, unfair to the bird, and economists borrowed it anyway to name something people really do. They call it [the ostrich effect](https://doi.org/10.1007/s11166-009-9060-6). In the accounts the researchers studied, investors looked up their balances more often when markets were rising and less often when they were falling. Nothing about the money changes when they look away. Only their knowledge of it does. The same thing happens with bank statements, medical results and emails whose subject line we don't like.
 
 There's a slower version of this, and it's harder to notice because it looks like patience. We don't look away. We keep looking, and we keep saying that it's too early to tell.
 

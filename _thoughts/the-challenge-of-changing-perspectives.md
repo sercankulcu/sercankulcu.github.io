@@ -11,7 +11,7 @@ In July 1991 Andrew Lyne and his colleagues at Jodrell Bank announced something 
 
 A few months later they found the mistake. They hadn't corrected properly for the shape of the Earth's own orbit. When they did, the wobble disappeared, and the planet with it. The six months had been half of our own year all along.
 
-In January 1992 Lyne stood up before a full hall of astronomers at a meeting of the American Astronomical Society and explained that there was no planet and how he had got it wrong. When he finished, [they gave him a standing ovation](https://en.wikipedia.org/wiki/Andrew_Lyne).
+In January 1992 Lyne stood up before a full hall of astronomers at a meeting of the American Astronomical Society and explained that there was no planet and how he had got it wrong. When he finished, [they gave him a standing ovation](https://nautil.us/the-exoplanet-that-wasnt-1226499/).
 
 I like this story because it shows two ways of keeping score. In a debate, the person who changes sides has lost. Many of us learn that early, in school debates, in online arguments and in office meetings. Nobody gets points for saying, "You're right, I hadn't thought of that." In inquiry the scoring runs the other way. The failure would have been to know about the error and defend the planet anyway.
 

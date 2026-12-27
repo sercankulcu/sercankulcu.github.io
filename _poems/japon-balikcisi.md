@@ -13,9 +13,12 @@ Pasifik'te sapsarı bir akşamdı.
 Balık tuttuk yiyen ölür. \
 Elimize değen ölür. \
 Bu gemi bir kara tabut, \
-lumbarından giren ölür. \
+lumbarından giren ölür.
+
+Balık tuttuk yiyen ölür, \
 birden değil, ağır ağır, \
-etleri çürür, dağılır.
+etleri çürür, dağılır. \
+Balık tuttuk yiyen ölür.
 
 Elimize değen ölür. \
 Tuzla, güneşle yıkanan \
@@ -28,11 +31,18 @@ Elimize değen ölür...
 Badem gözlüm, beni unut. \
 Bu gemi bir kara tabut, \
 lumbarından giren ölür. \
-Üstümüzden geçti bulut. \
-Boynuma sarılma, gülüm, \
-benden sana geçer ölüm.
+Üstümüzden geçti bulut.
 
+Badem gözlüm, beni unut. \
+Boynuma sarılma, gülüm, \
+benden sana geçer ölüm. \
+Badem gözlüm, beni unut.
+
+Bu gemi bir kara tabut. \
+Badem gözlüm, beni unut. \
 Çürük yumurtadan çürük, \
 benden yapacağın çocuk. \
+Bu gemi bir kara tabut. \
 Bu deniz bir ölü deniz. \
-İnsanlar ey, nerdesiniz?
+İnsanlar ey, nerdesiniz? \
+Nerdesiniz?

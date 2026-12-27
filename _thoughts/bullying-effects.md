@@ -8,7 +8,7 @@ tags:
   - power
 ---
 
-In the early 1960s a group of small children from the nursery school at Stanford University watched a grown-up hit, kick and shout at a large inflatable doll. Later they were left alone with the same doll. Many of them copied the attack closely, sometimes with the very words the adult had used. Children who had watched a calm adult were far less aggressive. This was one of [Albert Bandura's experiments](https://doi.org/10.1037/h0045925), and what strikes me is that nobody had told the first group that hitting was fine. They'd simply seen a grown-up do it without any cost.
+In the early 1960s a group of small children from the nursery school at Stanford University watched a grown-up hit, kick and shout at a large inflatable doll. Later each of them was taken to another room, where a smaller doll of the same kind was waiting among the toys. Many of them copied the attack closely, sometimes with the very words the adult had used. Children who had watched a calm adult were far less aggressive. This was one of [Albert Bandura's experiments](https://doi.org/10.1037/h0045925), and what strikes me is that nobody had told the first group that hitting was fine. They'd simply seen a grown-up do it without any cost.
 
 Children learn from rules, but they also watch how adults use power. A child notices who's allowed to interrupt, who gets embarrassed in public, whose anger controls the room, and whether a mistake is answered with an explanation or with humiliation. Nobody writes these things on the board. Children often remember them longer than anything we teach on purpose.
 

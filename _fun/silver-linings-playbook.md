@@ -15,7 +15,7 @@ I guessed everything in this film. I do not say it with pride, because I think t
 
 Pat (Bradley Cooper) comes home from a psychiatric hospital with one plan, which is to get his wife Nikki back. Nikki does not want to be found, and there is a court order to help her. Then he meets Tiffany (Jennifer Lawrence), a young widow who says whatever comes into her head. She offers him a deal. She will take a letter to Nikki, and in return he will be her partner in a dance competition.
 
-When the answer from Nikki arrives, you know who wrote it. I knew it in the first second. When Pat's friend Danny joins one of the rehearsals and shows him a few steps, and Tiffany decides that this is enough for today, you know that she is in love. The film hides its secrets like a child who covers his eyes and believes that he is invisible.
+When the answer from Nikki arrives, you know who wrote it. I knew it in the first second. When Pat's friend Danny joins one of the rehearsals and dances with Tiffany to show him how it is done, and Pat steps between them and says that they have got it, you know that he is in love. The film hides its secrets like a child who covers his eyes and believes that he is invisible.
 
 At first I complained about this. Now I am not sure it is a fault. You are not supposed to be surprised. You are supposed to sit there knowing, and wait for Pat, who is the last person in Philadelphia to understand.
 
