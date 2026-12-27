@@ -25,7 +25,7 @@ Pencil cores are made from graphite, clay and other ingredients processed into a
 
 The grade range makes this engineering easy to explore. The series was extended over the years and now runs from 10H to 10B, twenty-two grades in all, one of the widest ranges of any wooden pencil. Moving through it is almost like watching the same pencil turn slowly into a different instrument: the hardest grades leave a pale, precise line suited to technical work, the middle grades are comfortable writing pencils, and the softest ones lay down deep, velvety black for drawing.
 
-## A Barrel That Never Changed
+## A Barrel That Hardly Changed
 
 The barrel is just as recognizable. The deep maroon finish, gold lettering, black-lacquered end with the grade in gold, and carefully finished tip make an object that is meant to be noticed without becoming decorative for its own sake. The design has hardly changed since 1966, which is unusual for any product, let alone a pencil.
 

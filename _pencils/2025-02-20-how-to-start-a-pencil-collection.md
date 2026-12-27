@@ -1,7 +1,7 @@
 ---
 title: 'How to Start a Pencil Collection'
 date: 2025-02-20
-description: "Advice for a new collector: start with contrasting ordinary pencils, buy two of each, keep a catalog from day one, spend carefully and let a focus emerge."
+description: "A first pencil collection can be five cheap pencils that differ from each other. Which five to buy, what to write down, and how to avoid a full drawer."
 permalink: /pencils/2025/02/how-to-start-a-pencil-collection/
 category: collecting
 tags:
@@ -9,48 +9,34 @@ tags:
    - guide
 ---
 
-A pencil collection does not need to begin with rare or expensive pieces. In fact, the best beginning is usually a small group of ordinary pencils that are different enough to teach you what to notice.
+Start with five pencils that you could buy this week, and choose them so that no two are alike. A yellow American school pencil with an eraser, such as a [Dixon Ticonderoga](/pencils/2026/07/dixon-ticonderoga/). A striped German one without an eraser, the [Staedtler Noris](/pencils/2026/08/staedtler-noris-120/). A drawing pencil in 2B or 4B. A Japanese writing pencil. And the cheapest pencil in the nearest supermarket, whatever is printed on it.
 
-## Start With Contrast, Not Prestige
+Together they cost less than one lunch, or not much more. Now sharpen all five and write the same sentence with each, on the same paper.
 
-The first goal is comparison, not accumulation. Five well-chosen pencils can teach more than fifty random purchases. Take one general-purpose HB or No. 2, one softer pencil such as a 2B and one harder one such as a 2H. Then add pencils from different traditions: a German drawing pencil, a Japanese writing pencil, an American school pencil with an eraser, a cheap local pencil and, if you find one, something old. The exact brands matter less than the differences between them.
+## What Five Pencils Tell You
 
-A collection becomes interesting when its objects raise questions. Why is one so much darker than another marked with the same grade? Why does one sharpen cleanly while another splinters? Why is one round, one hexagonal, one heavily lacquered and another left as bare wood? Those questions point toward directions for collecting. If you start with famous names, you may own them without learning what separates them. If you start with comparison, taste develops on its own.
+They will disagree at once. The Noris and the Ticonderoga claim roughly the same hardness, HB and No. 2, and still don't make the same line. One of the five will sharpen in a long clean ribbon, and another will come off in crumbs. If one of them is round, it will roll off the table. The Japanese one will probably have the smoothest lacquer and the supermarket one the thinnest, and you will know that with your eyes closed.
 
-## Use Some, Keep Some, and Write Things Down
+This is the whole hobby in small. You have five objects that do the same job, and you begin to ask why they are not the same. If you start instead with one famous and expensive pencil, you have nothing to ask it.
 
-Pencils are made to be used up, and collections try to preserve things. The simplest compromise is to buy two of any current pencil you care about: keep one unsharpened and use the other. You learn how the graphite, wood and point behave without losing the factory-fresh example. Common pencils can simply be used, and rare ones may deserve to stay untouched. When you do want to test a rare pencil, photograph every face, measure its length and record the end first, because sharpening cannot be undone.
+## Write It Down on the First Day
 
-Start a catalog at the very beginning. A spreadsheet with twenty entries is easy to keep up; a drawer of five hundred undocumented pencils is almost impossible to reconstruct. Record at least the brand, model, grade, country marking, where and when you got it, the price, condition and where it is stored. For older pencils, copy the imprint exactly as printed, because a small difference in wording may later identify a variant. Give each item an ID such as P0001 and use it in the photo filenames, and keep a backup of both the spreadsheet and the photos somewhere else, ideally in a plain format like CSV. After a few years the documentation can represent more work than the pencils cost. Note the source while you remember it, too: "my grandfather's desk" or "a closed stationery shop in my town" is useful history, and "bought online somewhere" is not.
+Keep a list from the beginning, while it is still a little ridiculous. Five lines are enough: maker, model, grade, the country printed on the barrel, where you bought it, what you paid. A list of five is easy to continue. A drawer with three hundred pencils and no list is very hard to repair, because nobody remembers which one came from the station kiosk in another city, and that was the most interesting thing about it. [Building a catalog](/pencils/2025/04/building-a-pencil-catalog/) has more fields for the day when you need them.
 
-## Learn to Read What You Have
+Copy the text on the barrel as it stands. A pencil in the shop today is often not the pencil that had the same name forty years ago, and a brand from one country may be made in another.
 
-Two pencils with the same model name can differ in ferrule, logo, country marking, grade typography or end finish. For serious collecting these usually deserve separate entries, because long-running models change and that change is often where the history lives. Do not assume a pencil in a shop today looks like the same model did forty years ago. Keep in mind, too, that a brand does not always tell you who made the pencil. Companies are sold, factories move and production is outsourced, so record what the pencil actually says rather than guessing the country from the brand's reputation.
+If you like one of the five, buy a second and leave it unsharpened. That is [the two-pencil rule](/pencils/2025/04/the-collector-s-two-pencil-rule/), and it saves regret later.
 
-Boxes are worth keeping whenever you can. A loose pencil is hard to date, while a box may show addresses, grade ranges, logos and distributor names that narrow the period considerably. Still, a box and its contents are not automatically original just because they were sold together, since shops and collectors mix stock. Treat packaging as evidence, not proof.
+## Where the Money Goes
 
-Describe condition plainly. Words like "mint" or "excellent" mean little unless you define them. "Unsharpened, light lacquer rub, eraser hardened, box crushed at one corner, imprint complete" is far more useful. Remember also that wear is not always damage: a used advertising pencil may be interesting precisely because someone carried it around a hardware shop for years.
+No single pencil will ruin you, and that is the danger. Twenty small purchases don't feel like anything, and the postage often costs more than the pencils. Mixed old lots are the worst. You buy forty pencils for the sake of one, and now you are the owner of thirty-nine others. Write the postage in the list too.
 
-## Spend With a Purpose
+Be careful with the words "vintage" and "rare" in a listing. They describe the seller's hopes. A limited edition may exist in thousands of careful copies, all of them still in their boxes, while a pencil given away by a hardware shop in a small town may be nearly gone, because people used it.
 
-Pencils are cheap compared with most collectibles, and that is the danger. A five-dollar purchase feels trivial, but twenty of them do not, and shipping often costs more than the pencils. Mixed vintage lots fill drawers with duplicates very quickly. Track your spending from the start, including postage, so the hobby stays visible.
+And don't buy the full set of twenty grades in a tin yet, however good it looks. Buy the 2B from it. If you are still using that brand in the spring, the tin will be there.
 
-Price, rarity and importance are three different things. A heavily marketed limited edition can be expensive although thousands exist, while a cheap advertising pencil from a local business may be almost impossible to replace. A common school pencil can document a national design tradition better than a rare novelty. Before paying collector prices, search the model number, compare imprints and check whether the pencil is really discontinued. A seller's "vintage" or "rare" proves nothing; buy evidence, not adjectives.
+## Let It Choose
 
-It also pays not to buy a full drawing range too early. A complete twenty-grade set looks impressive, but it can swallow a budget before you know whether the brand interests you. Start with a few anchor grades, such as 2H, HB, 2B and 6B, and expand only if the range turns out to be worth it.
+There is no need to decide what you collect. After twenty or thirty pencils you can look at the list and see it. Perhaps half of them are school pencils, or you keep buying anything with a red and blue end, or you have more empty boxes than pencils. Then you can stop buying the rest.
 
-## Compare Under the Same Conditions
-
-Notes are only useful if they can be compared. Test pencils on the same paper, with the same sharpener, writing the same short passage, and note darkness, smoothness, point retention, smudging, erasing and centering. Keep the samples in a notebook with the date and the paper. Months later, "I liked this one" means little, while a dated sample still shows what you saw.
-
-A small reference set helps here. Keep a few familiar pencils, for example a known HB, B and 2B and one hard drawing pencil, and compare every new arrival with them. "Darker than my usual HB but firmer than my 2B" says much more than "medium soft".
-
-## Find Your Story
-
-You do not need to choose a focus at once. Let the first twenty or thirty pencils show you what you enjoy. You may find you care more about obscure school pencils than about premium brands, or more about boxes than about pencils, or that you keep returning to one country's manufacturing history. Possible directions include a single maker over time, school pencils from many countries, advertising pencils, drafting pencils, copying pencils or colored pencils. Whatever you choose, a story makes a collection easier to understand than a total does. Fifty pencils showing how one manufacturer changed can be more coherent than a thousand unrelated ones.
-
-Leave room for ordinary objects. School, hotel, bank and election pencils were used and thrown away, which makes the survivors good evidence of everyday life. A story also helps control buying: before a purchase, ask what question this pencil helps to answer. You may still buy it simply because you like it, but the decision becomes a conscious one.
-
-Finally, expect to make mistakes and to change direction. You will pay too much, misdate something and discover that a "variant" was only fading. Correct the catalog rather than hiding the error, and share what you learn, because other collectors depend on clear photographs and notes. If your interest moves from Japanese writing pencils to old American advertising pencils, that is not failure; sell or trade what no longer fits.
-
-Collecting is not the same as shopping. Buying is only the first step; choosing, comparing, documenting and looking after the objects are what turn a pile of pencils into a collection. A good one can start with ten inexpensive pencils, as long as each teaches you something about graphite, wood, design or the places where it was made. What matters is not how fast it grows but whether it makes more sense each time you add a pencil.
+Until that happens, take the next trip as the plan. Most towns have a stationery shop that nobody has tidied for years. Ask for the pencils that aren't in the window.

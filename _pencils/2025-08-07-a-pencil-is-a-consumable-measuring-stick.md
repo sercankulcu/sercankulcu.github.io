@@ -1,45 +1,33 @@
 ---
 title: 'A Pencil Is a Consumable Measuring Stick'
 date: 2025-08-07
-description: "Each sharpening shortens a wooden pencil, so its length, fading imprint and worn stub become a rough record of the grade, paper, pressure and habits behind it."
+description: "Hemingway counted a day's work in worn pencils, and Steinbeck retired his when the metal touched his hand. What a short pencil does and does not measure."
 permalink: /pencils/2025/08/a-pencil-is-a-consumable-measuring-stick/
 category: experience
 tags:
    - writing
 ---
 
-A wooden pencil records use in a way that most writing tools do not. Every sharpening removes part of the object itself, so the pencil gradually becomes a physical measure of the work done with it. The change is visible: the barrel gets shorter, the imprint moves closer to the fingers, the balance shifts, and eventually the pencil reaches a length at which it is no longer comfortable to hold. A mechanical pencil can consume many leads while its body remains almost unchanged. A wood-cased pencil cannot hide its history so easily.
+In 1958 the *Paris Review* printed a long interview with Ernest Hemingway, and at one point the conversation turned to pencils. He doubted that he had ever owned twenty at one time. Then he gave a figure for work: "Wearing down seven number-two pencils is a good day's work."
 
-## Length as Wear
+It is a joke, but it is also a unit. Most writing tools could not be used this way. A pen looks the same after a good day and a bad one, and a mechanical pencil eats its leads in private. A wooden pencil gets shorter, and everybody can see by how much.
 
-This makes length one of the most interesting forms of wear on a used pencil. A fresh pencil begins with a full barrel, intact lacquer, a complete imprint, and a point that has not yet dictated how the user holds it. After repeated sharpening, the geometry changes. The center of mass moves toward the hand, the distance between fingers and printed markings shrinks, and the exposed wood around the point is renewed again and again. The pencil becomes a record of repeated cycles: write, dull, sharpen, continue.
+## What the Ruler Measures
 
-Not all pencils disappear at the same rate. A soft graphite pencil such as 2B or 4B usually requires more frequent sharpening than a harder H-grade pencil used for fine drafting. Long-point sharpeners remove more wood per sharpening than short-cone classroom sharpeners. Knife sharpening can remove very little wood when done carefully, or a great deal when the user wants a long exposed core for drawing. The rate at which a pencil shortens therefore reflects both the material of the core and the habits of the person using it.
+As a ruler it is a poor one. Seven pencils in one hand are not seven pencils in another. A soft 2B goes to the sharpener far more often than a hard H. Rough paper takes off more graphite than smooth paper, and a heavy hand takes off more than a light one. The sharpener matters as well: a machine that cuts a long point removes more wood each time than a small classroom sharpener. Somebody who cannot stand a dull line will finish a pencil on fewer pages than somebody who doesn't notice.
 
-The paper matters too. Rough paper removes graphite faster than smooth coated paper, and heavy pressure accelerates wear. A writer who presses hard on toothy paper may shorten a pencil much faster than someone who writes lightly on smooth notebook stock. This means that pencil consumption is not simply a measure of time. It is a combined record of pressure, paper texture, graphite grade, point preference, and sharpening style.
+So a stub tells you almost nothing about the number of words. It tells you about the person: how hard they pressed, how sharp they liked the point, what they wrote on. Hemingway's unit worked because he was always the one using it.
 
-## The Disappearing Imprint
+## Where the Scale Ends
 
-The disappearing imprint is one of the most obvious visual milestones. Many pencils place the brand name, model number, hardness grade, country of manufacture, and certification marks along the upper half of the barrel. As the pencil is sharpened down, some of this information eventually vanishes. A well-used pencil can literally erase its own identity from the writing end backward. For collectors, this is one reason an unused example and a heavily used example tell different kinds of stories.
+John Steinbeck had an exact place where the scale ended. In the letters he wrote while he was working on *East of Eden*, published later as *Journal of a Novel*, he explains that he retired a pencil when the metal at the end touched his hand in his normal writing position. The short ones went to his two sons. He bought new pencils four dozen at a time.
 
-Used stubs are often more informative than they first appear. A short pencil can reveal how it was sharpened, whether the user rotated it evenly, how far the point was exposed, and where the fingers repeatedly contacted the lacquer. A polished section of the barrel may show the preferred grip. Small chips around the end can suggest years in a pencil case. A scar from a clip, a bite mark, or repeated knife cuts can turn a mass-produced object into something individually recognizable.
+There was a good deal of graphite left in what the boys received. A pencil almost never runs out. It becomes uncomfortable first, and people call that the end. The barrel no longer reaches the soft part of the hand between the thumb and the first finger, the fingers crowd together near the point, and the writing gets worse. A [pencil extender](/pencils/2026/02/pencil-extenders/) moves that point a few centimeters further down. So does a child with a small hand.
 
-## Why Stubs Are Worth Keeping
+## Reading It Backward
 
-Artists have long had practical reasons to keep short pencils. A stub may contain a favorite grade, a familiar point, or a core whose behavior is already known. Pencil extenders exist precisely because the graphite can remain useful after the wooden barrel becomes too short to hold comfortably. An extender separates two different limits: the ergonomic life of the barrel and the actual remaining life of the core.
+The barrel loses its text on the way. On many pencils the name is stamped near the unsharpened end, so it is the last thing to go, and the smaller print closer to the point disappears first. A pencil that has lost its name is well past halfway.
 
-That distinction is important because a pencil is rarely "finished" at the moment it becomes inconvenient. A five-centimeter stub may still contain several centimeters of usable graphite. Without an extender, the user may discard it; with one, the remaining material can continue to be used. The apparent end of the pencil is therefore partly a design problem rather than a material one.
+What stays on a stub is the wear. The lacquer is polished where the fingers held it. The cut around the point shows whether a knife or a machine made it, and a point that is always worn on the same side belongs to someone who never turned the pencil. There may be tooth marks. A new pencil can show you all the decisions of the factory, and only a used one shows you a person.
 
-For collectors who use their pencils, saving a finished stub can be more meaningful than keeping only pristine examples. An unused pencil documents manufacture and design. A used one documents interaction. Keeping one fresh example and one used example of the same model can show both states at once: the factory object and the consumed object.
-
-This is especially useful when comparing models. A premium pencil with thick lacquer may show wear differently from an unfinished cedar pencil. A pencil with a large ferrule and eraser retains a fixed metal component even as the wood disappears. An untipped drawing pencil has no such anchor and becomes visually simpler as it shortens. Two pencils of the same original length can therefore age in very different ways.
-
-## Photographing the Process
-
-Photographing a pencil at intervals can turn this process into a simple personal archive. A picture taken when the pencil is new, another at half length, and a final one as a stub can document months of use without keeping any formal writing log. The change in length becomes a timeline that is crude but tangible.
-
-There is also a psychological difference between replacing lead and consuming a wooden pencil. Mechanical pencils separate the permanent tool from the disposable writing material. A wooden pencil combines both. The body that carries the brand, lacquer, wood grain, and grade marking is the same body that disappears during use. Consumption is built into the design.
-
-That is why finishing a pencil feels different from emptying a pen refill. The object becomes smaller because of the work itself. Pages accumulate while the pencil loses material. A notebook grows thicker with writing while the pencil that created it grows shorter.
-
-In that sense, a wooden pencil is a consumable measuring stick—not a precise instrument of distance or time, but a physical record of repeated use. Its shortening cannot tell exactly how many words were written or how many drawings were made, yet it preserves evidence that something happened between the first sharpening and the final stub. The pencil does not merely make marks on paper. Use also leaves a mark on the pencil.
+If you want to see your own rate, it is easy to find out. Take a new pencil, write the date on a piece of paper, and use only that pencil until your hand complains. Then lay it beside a new one of the same model. The gap between the two is what you did in those weeks. It won't say whether any of it was good. Hemingway's seven pencils don't say that either.
