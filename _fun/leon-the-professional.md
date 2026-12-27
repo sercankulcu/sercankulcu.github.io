@@ -23,5 +23,3 @@ The relationship between them is uncomfortable in places, and the film is strong
 I once kept a plant alive through three moves, not because I cared particularly about plants but because it had belonged to a room connected with a good period of my life. In each new apartment it was the first object that made the place feel less temporary. Years after seeing *Léon*, I thought about that plant and understood the film a little better. Objects can carry continuity when people cannot.
 
 At the end, Mathilda plants Léon's plant in the ground of her school garden. It is a simple image, perhaps too simple, yet it completes what the film has been doing from the beginning. What Léon could only carry is finally allowed to stay. He does not get the ordinary life he had started, too late, to imagine, but something connected to him does.
-
-When the film ended that night, traffic was still moving outside, and the city had no idea anything had happened. I kept thinking about the door. Some lives are protected by keeping it closed, and others only begin when it opens.

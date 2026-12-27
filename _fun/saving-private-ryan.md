@@ -24,4 +24,4 @@ His last words to Ryan, "Earn this," have always troubled me. How does someone e
 
 Some time after seeing the film, I visited a military cemetery myself. The rows of markers went on much farther than I expected. From a distance the pattern was almost beautiful. Up close, every stone held a name and an age. Abstraction works at a distance, and names destroy it.
 
-When the film ended, I did not feel the excitement that action films often leave behind. I felt tired, which was probably one of its achievements. Victory is usually the cleanest sentence in a history book, and the film asks us to look at what had to happen before anyone could write it.
+Near the beginning of the film there is an office where women type letters to the families of the dead, at one desk after another. One of them finds the same surname on more than one sheet, stops, and takes the papers to somebody. Victory is usually the cleanest sentence in a history book. This is the room where the other sentences are typed.

@@ -22,7 +22,7 @@ The computer was very good at preventing emptiness from looking empty. There was
 
 Before the internet occupied so many idle minutes, boredom usually declared itself openly. There was nothing to do, and you knew there was nothing to do. That condition might send you outside, toward a book, to the telephone or simply into boredom itself. The internet gave boredom activity. You could feel busy without becoming engaged in anything large enough to remember.
 
-FarmVille was excellent at this. Crops supplied schedules. Numbers increased. Small rewards arrived regularly. A virtual farm made time look productive, even if the progress vanished when the browser closed.
+FarmVille was excellent at this. Crops supplied schedules. Numbers increased. Small rewards arrived regularly. A virtual farm made time look productive, even if none of it existed outside the browser.
 
 Facebook made the loneliness stranger because other people were everywhere on the screen: old classmates, colleagues, relatives, former neighbors, photographs from dinners, parties, holidays and lives that seemed, for the duration of a status update, better organized than your own. Then you closed the browser, and the room became audible again.
 

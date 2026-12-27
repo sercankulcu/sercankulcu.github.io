@@ -23,4 +23,4 @@ Years later I had a minor car accident. Nobody was hurt, the damage was repairab
 
 Objects carry unusual weight in the film as well: a gold watch passed down through a family, a briefcase whose contents we never see, a wallet with a rude word on it. None of them means anything by itself. People attach memory, danger, honour or desire to them, and we do the same all the time. An old ticket is just paper to everyone except the person who kept it.
 
-When the film ended that first night, I immediately played the opening scene again. Nothing in it had changed, yet it no longer felt like the beginning, because I now knew where it sat in the story. The film had rearranged my understanding without altering a single frame, and that was the trick I admired most.
+That first night I played the opening scene again as soon as the last one was over. Nothing in it had changed. The young couple in the diner were still talking themselves into a robbery. But now I knew who was sitting a few tables away, eating breakfast.
