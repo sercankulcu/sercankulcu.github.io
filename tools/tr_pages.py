@@ -114,7 +114,7 @@ GAMES = {
     '/game/math-master/': ('matematik-ustasi', 'Matematik Ustası · Hızlı İşlem Oyunu',
         "Kara tahtada iki dakikalık işlem yarışı: sorular gittikçe zorlaşır, seriler ek puan getirir. Oyunun sonunda her işlem türündeki başarınızı görürsünüz."),
     '/game/capital-city-quiz/': ('baskent-quiz', 'Başkent Quiz · Ülke ve Başkent Bilgi Yarışması',
-        "197 ülkenin başkentini bilin: ülkeden başkente ya da başkentten ülkeye 10 sorudan tamamına, üç seviye, her doğru cevaba bir pasaport damgası ve rekorlar."),
+        "174 ülkenin başkentini bilin: ülkeden başkente ya da başkentten ülkeye 10 sorudan tamamına, üç seviye, her doğru cevaba bir pasaport damgası ve rekorlar."),
     '/game/movie-quiz/': ('film-quiz', 'Film Quiz · Sinema Bilgi Yarışması',
         "En beğenilen 200 film üzerine çoktan seçmeli quiz: yılını, yönetmenini, oyuncusunu, türünü ya da adını bilin, 10 sorudan tamamına, üç seviyede salonu doldurun."),
     '/game/coin-flip/': ('yazi-tura', 'Yazı Tura At · Online Yazı Tura',

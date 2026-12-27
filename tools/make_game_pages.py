@@ -124,7 +124,7 @@ SEO = {
     '/game/bulls-and-cows/': 'Bulls & Cows · Crack the 4-Digit Code',
     '/game/flag-quiz/': 'Flag Quiz · Guess the Flags of 197 Countries',
     '/game/math-master/': 'Math Master · 2-Minute Mental Math Game',
-    '/game/capital-city-quiz/': 'Capital City Quiz · Capitals of 197 Countries',
+    '/game/capital-city-quiz/': 'Capital City Quiz · Capitals of 174 Countries',
     '/game/movie-quiz/': 'Movie Quiz · Trivia on 200 Top-Rated Films',
     '/game/coin-flip/': 'Coin Flip Online · Guess Heads or Tails',
     '/game/connect-four/': 'Connect Four Online · vs Computer or a Friend',
