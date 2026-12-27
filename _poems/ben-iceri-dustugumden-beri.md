@@ -11,7 +11,7 @@ Bana sorarsanız, on senesi ömrümün \
 Bir kurşun kalemim vardı, ben içeri düştüğüm sene \
 Bir haftada yaza yaza tükeniverdi \
 Ona sorarsanız, bütün bir hayat \
-Bana sorarsanız, adam sen de, biriki hafta \
+Bana sorarsanız, adam sen de, bir iki hafta \
 Katillikten yatan Osman \
 Ben içeri düştüğümden beri, yedi buçuğu doldurup çıktı \
 Dolaştı dışarda bir vakit \
@@ -31,7 +31,7 @@ Sonra vesikaya bindi, bizim burada içeride \
 Birbirini vurdu millet yumruk kadar, simsiyah bir tayın için \
 Şimdi serbestledi yine, fakat esmer ve tatsız \
 Ben içeri düştüğüm sene, ikincisi başlamamıştı henüz \
-Daha kampında fırınlar yakılmamış \
+Daşav kampında fırınlar yakılmamış \
 Atom bombası atılmamıştı Hiroşima'ya \
 Boğazlanan bir çocuğun kanı gibi aktı zaman \
 Sonra kapandı resmen o fasıl \

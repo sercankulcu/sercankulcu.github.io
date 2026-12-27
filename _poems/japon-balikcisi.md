@@ -13,7 +13,7 @@ Pasifik'te sapsarı bir akşamdı.
 Balık tuttuk yiyen ölür. \
 Elimize değen ölür. \
 Bu gemi bir kara tabut, \
-lumbarından giren ölür.
+lumbarından giren ölür. \
 birden değil, ağır ağır, \
 etleri çürür, dağılır.
 

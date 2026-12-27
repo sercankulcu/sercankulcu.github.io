@@ -14,5 +14,5 @@ Ve yalnızlık odamın duvarlarında
 
 Güneşi geceye verdim yine düşünerek seni, \
 Dumanlar arasında bir gün daha sensiz... \
-Dalgın bakışlarıyla ay çıka geldi pencereme, \
+Dalgın bakışlarıyla ay çıkageldi pencereme, \
 Yine öksürdüm ve yine yalnız üşüdüm...

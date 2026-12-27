@@ -2,7 +2,7 @@
 title: "All the Holidays"
 date: 2010-07-05
 period: military
-description: "Before I went into the army, I compared my dates with the calendar. In five months and five days I was going to miss every holiday in the year."
+description: "Before I went into the army, I compared my dates with the calendar. In five months and five days I was going to miss one holiday after another."
 tags:
   - military-service
   - home

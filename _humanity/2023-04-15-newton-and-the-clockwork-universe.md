@@ -11,7 +11,7 @@ tags:
    - science
 ---
 
-Before Isaac Newton, it was reasonable to think that the sky and the ground obeyed different rules. Objects on Earth slowed down, fell and broke; the planets moved in perfect circles forever. Newton's *Principia*, published in 1687 with Edmond Halley paying the printing costs, removed that division. The same three laws of motion and the same law of gravitation described a falling stone, the tides, the orbit of the Moon and the paths of the planets.
+Before Isaac Newton, it was reasonable to think that the sky and the ground obeyed different rules. Objects on Earth slowed down, fell and broke; the planets had long been thought to move in perfect circles forever. Newton's *Principia*, published in 1687 with Edmond Halley paying the printing costs, removed that division. The same three laws of motion and the same law of gravitation described a falling stone, the tides, the orbit of the Moon and the paths of the planets.
 
 The famous apple belongs to this story, although we know it only from what Newton told people late in life, among them the antiquarian William Stukeley in 1726, sixty years after the event. What matters is the comparison behind it. The Moon is about sixty Earth radii away. If gravity weakens with the square of distance, the Moon should "fall" towards Earth about 3,600 times more slowly than an apple does at the surface. Newton checked this against the Moon's actual orbit and found that the numbers roughly agreed. The Moon falls too; it simply moves sideways fast enough to keep missing.
 
@@ -35,4 +35,4 @@ The clock turned out to have limits even within physics. In the 1880s Henri Poin
 
 The success of mechanics also tempted thinkers to look for a "social physics." In 1835 the Belgian astronomer Adolphe Quetelet used exactly that phrase while searching for statistical laws of crime, marriage and death. Some regularities were real. But people are not planets, because people listen to predictions. The sociologist Robert Merton described the self-fulfilling prophecy in 1948 with the example of a sound bank that collapses because depositors believe a rumour that it will. A planet does not change its orbit when it hears the forecast.
 
-Newton's achievement was to show that a few lines of mathematics could hold the whole visible universe together. His successors learned, more slowly, which parts of the world can be predicted that way and which cannot. That second lesson took longer to learn and was less impressive than the first, but it was no less important.
+Newton's achievement was to show that a few lines of mathematics could hold the whole visible universe together. His successors learned which parts of the world can be predicted that way and which cannot. That second lesson took longer to learn and was less impressive than the first, but it was no less important.

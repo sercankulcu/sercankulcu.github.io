@@ -2,7 +2,7 @@
 title: "Second Coffee"
 date: 2020-09-04
 period: family
-description: "We bought a filter coffee machine, and all the other machines in the kitchen lost their jobs. During the quarantine it worked harder than I did."
+description: "We bought a filter coffee machine, and all the other machines in the kitchen lost their jobs. During the quarantine I drank two or three cups a day."
 tags:
    - food
    - pandemic

@@ -24,7 +24,7 @@ hani şu derya içre olup  \
 deryayı bilmiyen balıktan da tuhaf.  \
 ve bu dünyada, bu zulüm  \
 senin sayende.  \
-ve açsak, yorgunsak, alkan içindeysek eğer  \
+ve açsak, yorgunsak, al kan içindeysek eğer  \
 ve hâlâ şarabımızı vermek için üzüm gibi eziliyorsak  \
 kabahat senin,  \
 demeğe de dilim varmıyor ama  \

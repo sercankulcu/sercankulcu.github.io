@@ -27,7 +27,7 @@ The war exposed the moral neutrality of technology. Machine guns, quick-firing a
 
 The trench came to symbolise the contradiction: the most modern weapons in the world, and soldiers living in mud, among rats and unburied bodies. On 1 July 1916, the first day of the Battle of the Somme, the British army suffered more than 57,000 casualties, about 19,000 of them killed, the worst single day in its history. The battle went on for nearly five months. A soldier could die without ever seeing the person who killed him, and personal courage counted for little against machine-gun fire. The poet Wilfred Owen called the old Latin line about the sweetness of dying for one's country "the old Lie." He was killed on 4 November 1918, one week before the armistice; his mother received the telegram as the church bells were ringing for peace.
 
-The nation mobilised entire populations. Civilians worked in munitions factories, governments censored news and rationed food, and economies were reorganised around war production. The line between battlefield and home front weakened. This was total war, and roughly nine to ten million soldiers died, along with millions of civilians.
+The warring states mobilised entire populations. Civilians worked in munitions factories, governments censored news and rationed food, and economies were reorganised around war production. The line between battlefield and home front weakened. This was total war, and roughly nine to ten million soldiers died, along with millions of civilians.
 
 ## Empires fall, resentments grow
 
