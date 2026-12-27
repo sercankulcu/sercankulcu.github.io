@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "QR Code Generator"
 permalink: /apps/qr-code-generator/
-last_modified_at: 2026-12-25
+last_modified_at: 2026-12-27
 content_width: 900
 excerpt: "QR codes for links, text, Wi-Fi or email that appear as you type. Save a sharp PNG or SVG, or copy the picture. Nothing you type is uploaded."
 hreflang: {en: "/apps/qr-code-generator/", tr: "/apps/tr/qr-kod-olustur/"}
@@ -162,6 +162,49 @@ web_app: UtilitiesApplication
 @media (max-width: 480px) {
   .qr-tabs .qr-tab { font-size: .84rem; white-space: nowrap; }
 }
+
+/* ---- small screens ---- */
+@media (min-width: 721px) and (max-height: 720px) {
+  .qr-panel { padding-block: 16px; }
+  .qr-generator-app .qr-tabs { margin-top: 8px; }
+  .qr-grid { margin-top: 12px; }
+  .qr-form { gap: 10px; }
+  .qr-options { margin-top: 12px; padding-top: 12px; }
+  .qr-generator-app .qr-field textarea { min-height: 96px; }
+  .qr-wrap { max-width: 250px; }
+  .qr-generator-app .qr-hint { margin: 8px 0; }
+}
+
+/* on phones the code comes right after the form, the settings after the code */
+@media (max-width: 720px) {
+  .qr-main { display: contents; }
+  .qr-options { order: 1; margin-top: 0; }
+}
+
+@media (max-width: 720px) and (max-height: 760px) {
+  .qr-panel { padding-block: 14px; }
+  .qr-generator-app .qr-tabs { margin-top: 8px; }
+  .qr-grid { gap: 14px; margin-top: 12px; }
+  .qr-generator-app .qr-field textarea { min-height: 72px; }
+  .qr-wrap { max-width: clamp(140px, calc(100svh - 446px), 280px); }
+  .qr-generator-app .qr-hint { margin: 6px 0; }
+}
+
+/* The code is ready but its button is off the screen: a small bar brings both. */
+.qr-dock { display: none; }
+@media (max-width: 720px) {
+  .qr-dock {
+    position: fixed; z-index: 5; right: 0; bottom: 0; left: 0;
+    display: flex; align-items: center; justify-content: center; gap: 12px;
+    padding: 8px 16px calc(8px + env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid var(--global-border-color);
+    background: var(--global-bg-color);
+    box-shadow: 0 -8px 18px -10px rgba(0, 0, 0, .28);
+  }
+  .qr-dock .qr-mini { flex: none; width: 58px; height: 58px; margin: 0; padding: 0; border: 1px solid var(--app-line, #858d93); border-radius: 8px; background: #fff; overflow: hidden; cursor: pointer; }
+  .qr-mini canvas { display: block; width: 100%; height: 100%; }
+  .qr-dock .qr-actions { flex: 1; max-width: 320px; }
+}
 </style>
 <link rel="stylesheet" href="/assets/css/apps.css">
 
@@ -183,7 +226,7 @@ web_app: UtilitiesApplication
     </div>
 
     <div class="qr-grid">
-      <div>
+      <div class="qr-main">
         <div id="qr-forms">
           <div class="qr-form" data-qr-form="url">
             <div class="qr-field">
@@ -271,6 +314,10 @@ web_app: UtilitiesApplication
           <button class="qr-btn" id="qr-copy" type="button" data-i18n="copy" disabled>Copy picture</button>
         </div>
       </div>
+    </div>
+    <div class="qr-dock" id="qr-dock" hidden>
+      <button class="qr-mini" id="qr-mini" type="button" data-i18n-attr="aria-label:codeAria" aria-label="The QR code"></button>
+      <div class="qr-actions"><button class="qr-btn primary" id="qr-dock-download" type="button" data-i18n="download">Download PNG</button></div>
     </div>
   </section>
 </div>
@@ -448,7 +495,21 @@ web_app: UtilitiesApplication
       byId("qr-output").append(canvas);
     }
     ["qr-download", "qr-svg", "qr-copy"].forEach(id => { byId(id).disabled = !qr; });
+    byId("qr-mini").replaceChildren(...(qr ? [draw(qr, 232)] : []));
+    showDock();
   }
+
+  /* on phones: a bar with the code while the code's own button is off the screen */
+  let buttonSeen = true;
+  function showDock() { byId("qr-dock").hidden = !code || buttonSeen; }
+  if (window.IntersectionObserver) {
+    new IntersectionObserver(seen => { buttonSeen = seen[seen.length - 1].intersectionRatio > .9; showDock(); }, { threshold: [0, .95] }).observe(byId("qr-download"));
+  }
+  byId("qr-mini").addEventListener("click", () => {
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    document.querySelector(".qr-box").scrollIntoView({ block: "center", behavior: calm ? "auto" : "smooth" });
+  });
+  byId("qr-dock-download").addEventListener("click", () => byId("qr-download").click());
 
   function update() {
     byId("qr-pass-field").hidden = val("qr-security") === "nopass";

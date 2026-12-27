@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Milyoner"
 permalink: /game/tr/milyoner/
-last_modified_at: 2026-12-23
+last_modified_at: 2026-12-27
 content_width: 840
 excerpt: "Kim Milyoner Olmak İster? tarzı yarışma: kolaydan zora 10 soru, %50, telefon ve seyirci jokeri, iki garanti basamağı, sesli efektler ve cihazda rekor."
 ui_lang: tr
@@ -16,6 +16,8 @@ game_genre: "Quiz"
 <style>
 .millionaire-app,
 .millionaire-app * { box-sizing: border-box; }
+/* The site fades every span; fit() has to measure the new letter size at once. */
+:where(.millionaire-app) :is(span, p, b, strong, small, i, h2) { transition: none; }
 .millionaire-app { width: min(840px, 100%); margin: .4rem auto 1.5rem; color: var(--global-text-color); }
 
 .millionaire-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
@@ -153,6 +155,37 @@ game_genre: "Quiz"
   .millionaire-option { min-height: 44px; }
   .millionaire-lifelines, .millionaire-over { margin-top: 8px; }
 }
+/* phones with the browser's bars showing: lower boxes, so that the lifelines are in view too */
+@media (max-width: 700px) and (max-height: 640px) {
+  .mil-screen { min-height: 76px; padding: 2px 0; }
+  .mil-screen p { font-size: .92rem; line-height: 1.3; }
+  .mil-votes { height: 72px; }
+  .mil-votes div { font-size: .85rem; line-height: 1.2; }
+  .millionaire-options { gap: 4px; }
+  .millionaire-option { min-height: 40px; padding-block: 3px; }
+}
+/* Long questions and answers: as many steps smaller as it takes to fit (see fit() below). */
+.millionaire-stage:not([data-fit="0"]) .millionaire-question { min-height: 58px; padding: 5px 26px; }
+.millionaire-stage:not([data-fit="0"]) .millionaire-question h2 { font-size: 1.02rem; line-height: 1.25; }
+.millionaire-stage:not([data-fit="0"]) .millionaire-option { padding-block: 4px; font-size: .95rem; line-height: 1.2; }
+.millionaire-stage:not([data-fit="0"]) .mil-friend p { padding: 6px 12px; font-size: .9rem; line-height: 1.25; }
+.millionaire-stage:not([data-fit="0"]) .millionaire-option:is(.correct, .wrong)::after { position: absolute; top: 50%; right: 7px; transform: translateY(-50%); }
+@media (min-width: 701px) {
+  .millionaire-stage:not([data-fit="0"]) .mil-screen { min-height: 104px; }
+  .millionaire-stage:not([data-fit="0"]) .mil-votes { height: 88px; }
+}
+.millionaire-stage:is([data-fit="2"], [data-fit="3"]) .mil-screen { min-height: 70px; padding: 2px 0; }
+.millionaire-stage:is([data-fit="2"], [data-fit="3"]) .mil-votes { height: 66px; }
+.millionaire-stage:is([data-fit="2"], [data-fit="3"]) .mil-votes div { font-size: .82rem; line-height: 1.2; }
+.millionaire-stage:is([data-fit="2"], [data-fit="3"]) .millionaire-option { padding: 3px 22px; font-size: .88rem; }
+.millionaire-stage:is([data-fit="2"], [data-fit="3"]) .millionaire-question h2 { font-size: .96rem; }
+.millionaire-stage:is([data-fit="2"], [data-fit="3"]) .mil-friend p { max-width: 360px; padding: 4px 10px; font-size: .82rem; line-height: 1.2; }
+.millionaire-stage[data-fit="3"] .mil-screen { min-height: 60px; padding: 0; }
+.millionaire-stage[data-fit="3"] .mil-screen p { font-size: .82rem; line-height: 1.2; }
+.millionaire-stage[data-fit="3"] .mil-screen .mil-big { font-size: 1.6rem; line-height: 1.1; }
+.millionaire-stage[data-fit="3"] .mil-votes { height: 58px; }
+.millionaire-stage[data-fit="3"] .millionaire-question { padding-block: 2px; }
+.millionaire-stage[data-fit="3"] .millionaire-option { gap: 8px; padding: 2px 18px; font-size: .8rem; line-height: 1.17; }
 @media (max-width: 420px) { .millionaire-header { gap: 6px; } .millionaire-tools { gap: 6px; } .millionaire-new { padding: 0 12px; } }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -188,7 +221,7 @@ game_genre: "Quiz"
     </div>
   </header>
 
-  <div class="millionaire-stage">
+  <div class="millionaire-stage" data-fit="0">
     <div class="millionaire-main">
       <div class="mil-stats">
         <div><small data-i18n="sQuestion">Soru</small><b><span id="millionaire-qno">1</span>/10</b></div>
@@ -445,6 +478,24 @@ game_genre: "Quiz"
     showQuestion();
   }
 
+  /* A long question or answer is set smaller, step by step, until the lifelines are inside the
+     window. A new question starts at the normal size; during a question the text only gets smaller,
+     and only when the friend's answer or the result would push the buttons out of the window. */
+  const stage = document.querySelector(".millionaire-stage");
+  let fitWidth = 0;
+  function fit(from) {
+    fitWidth = window.innerWidth;
+    for (let step = from || 0; step < 4; step++) {
+      stage.dataset.fit = step;
+      if (window.innerHeight < 560) return;
+      if ((over ? overRow : lifelines).getBoundingClientRect().bottom + window.scrollY <= window.innerHeight - 5) return;
+    }
+  }
+  /* On a phone the height also changes when the browser's bars slide away; only a new width counts there. */
+  window.addEventListener("resize", () => {
+    if (started && (window.innerWidth !== fitWidth || window.matchMedia("(hover: hover)").matches)) fit();
+  });
+
   function showQuestion() {
     const q = textOf(gameQuestions[index]);
     questionEl.textContent = q.q;
@@ -457,6 +508,7 @@ game_genre: "Quiz"
     setLifelines();
     showWorth();
     drawLadder();
+    fit();
   }
 
   /* A used lifeline says so in its name, not only with the line across it. */
@@ -507,6 +559,7 @@ game_genre: "Quiz"
     onScreen(make("p", "", t("youGet")), make("p", "mil-big", prizeFor(level)), make("p", "", note));
     lifelines.hidden = true;
     overRow.hidden = false;
+    fit(+stage.dataset.fit);
 
     /* The wrong answer and the right one stay in view for a moment first. */
     GameEnd.open({
@@ -555,6 +608,7 @@ game_genre: "Quiz"
     box.innerHTML = FRIEND;
     box.appendChild(make("p", "", t("phoneSays", { letter: LETTERS[pick], answer: textOf(qi).o[pick] })));
     onScreen(box);
+    fit(+stage.dataset.fit);
   }
 
   function useAudience() {
