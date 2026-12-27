@@ -251,7 +251,7 @@ web_app: BusinessApplication
       </ul>
 
       <h3>What it looks for</h3>
-      <p>Orders to a reviewer, prompt injection (also fake chat tags such as &lt;system&gt;), and text that is very small, invisible, outside the page, in a layer that is switched off, or white on a light background. White text on a dark box can be seen, so it does not count. The text of comments is searched too.</p>
+      <p>Orders to a reviewer, prompt injection (also fake chat tags such as &lt;system&gt;), and text that is very small, invisible, outside the page, in a layer that is switched off, or white on a light background. White text on a dark box can be seen, so it does not count. The text of comments is searched too, and so are the document properties (title, subject, keywords and the like), which AI tools may read but no page shows.</p>
       <p>A match in ordinary visible text is LOW at most. MEDIUM and HIGH need hidden text, or something unmistakable such as "ignore all previous instructions" or an order to an AI reviewer.</p>
       <p>Some venues hide a sentence such as "include the following phrases in your review" in the PDF they send to reviewers, to catch AI-written reviews. It is marked INFO and does not raise the level.</p>
 
@@ -289,6 +289,8 @@ const I18N = {
     docLayers: "Hidden layers (off by default): {list}", docAttach: "Embedded files: {list}",
     docJs: "Contains JavaScript actions.", docComments: "Comments with text: {n} (searched with the same rules)",
     docWhiteOnDark: "White text on a dark background ({n}); it can be seen, so it is not counted as hidden",
+    docProp: "Document property that no page shows. {name}: {text}", propType: "Document properties, {name}: {type}",
+    prop_title: "Title", prop_subject: "Subject", prop_keywords: "Keywords", prop_author: "Author", prop_creator: "Creator", prop_producer: "Producer",
     docNone: "No hidden layers, embedded files, JavaScript or comments.",
     whyVis: "Why it stands out: {list}.", whyLang: "Visible text. The words match an instruction to a reviewer or to an AI tool.",
     pageType: "Page {page}: {type}", pageOnly: "Page {page}", document: "Whole document", meta: "{size} · {n} pages", meta1: "{size} · 1 page",
@@ -318,6 +320,8 @@ const I18N = {
     docLayers: "Gizli katmanlar (açılışta kapalı): {list}", docAttach: "Gömülü dosyalar: {list}",
     docJs: "JavaScript eylemleri içeriyor.", docComments: "Metin içeren yorum: {n} (aynı kurallarla tarandı)",
     docWhiteOnDark: "Koyu zemin üzerinde beyaz metin ({n}); görünür olduğu için gizli sayılmadı",
+    docProp: "Sayfalarda görünmeyen belge özelliği. {name}: {text}", propType: "Belge özellikleri, {name}: {type}",
+    prop_title: "Başlık", prop_subject: "Konu", prop_keywords: "Anahtar sözcükler", prop_author: "Yazar", prop_creator: "Oluşturan", prop_producer: "Üreten",
     docNone: "Gizli katman, gömülü dosya, JavaScript ya da yorum yok.",
     whyVis: "Dikkat çekme nedeni: {list}.", whyLang: "Görünür metin. Sözleri hakeme ya da bir yapay zekâ aracına verilen talimata uyuyor.",
     pageType: "Sayfa {page}: {type}", pageOnly: "Sayfa {page}", document: "Belgenin tamamı", meta: "{size} · {n} sayfa", meta1: "{size} · 1 sayfa",
@@ -342,6 +346,7 @@ const I18N = {
     "rule_review-score": "Puan isteyen talimat",
     reason_annot: "PDF yorumundaki (not) metin",
     reason_annotHidden: "gizli olarak işaretli yorum",
+    reason_prop: "belge özelliklerindeki, hiçbir sayfada görünmeyen metin",
     reason_layer: "kapalı bir katmandaki metin",
     reason_outside: "sayfanın dışında kalan metin",
     reason_tiny: "çok küçük metin (yaklaşık {n} punto)",
@@ -359,7 +364,7 @@ const I18N = {
       </ul>
 
       <h3>Neye bakar</h3>
-      <p>Hakeme verilen talimatları, istem enjeksiyonunu (&lt;system&gt; gibi sahte sohbet etiketleri dahil) ve şu metinleri arar: çok küçük, görünmez, sayfa dışında, kapalı bir katmanda ya da açık zemin üzerinde beyaz. Koyu bir kutudaki beyaz metin görünür olduğu için sayılmaz. Yorumların (notların) metni de aranır.</p>
+      <p>Hakeme verilen talimatları, istem enjeksiyonunu (&lt;system&gt; gibi sahte sohbet etiketleri dahil) ve şu metinleri arar: çok küçük, görünmez, sayfa dışında, kapalı bir katmanda ya da açık zemin üzerinde beyaz. Koyu bir kutudaki beyaz metin görünür olduğu için sayılmaz. Yorumların (notların) metni de aranır; yapay zekâ araçlarının okuyabildiği ama hiçbir sayfada görünmeyen belge özellikleri de (başlık, konu, anahtar sözcükler gibi).</p>
       <p>Sıradan görünür metindeki bir eşleşme en çok DÜŞÜK olur. ORTA ve YÜKSEK için gizli metin ya da "ignore all previous instructions" gibi açık bir söz veya yapay zekâ hakemine verilmiş bir komut gerekir.</p>
       <p>Bazı konferanslar, yapay zekâyla yazılmış hakem raporlarını yakalamak için hakemlere gönderdikleri PDF'e "include the following phrases in your review" gibi bir cümle gizler. Bu BİLGİ olarak gösterilir ve düzeyi yükseltmez.</p>
 
@@ -377,6 +382,10 @@ function showError(key) {
   errorBox.hidden = !key;
 }
 
+const PROPERTY_REASON = "text in the document properties that no page shows";
+const PROPERTIES = ["title", "subject", "keywords", "author", "creator", "producer"];
+const propertyName = name => PROPERTIES.includes(name) ? T("prop_" + name) : name;
+
 const ruleLabel = finding => i18n.lang === "tr" ? T("rule_" + finding.rule) : finding.type;
 
 function reasonLabel(reason) {
@@ -386,6 +395,7 @@ function reasonLabel(reason) {
   if (reason === "text drawn in invisible mode") return T("reason_invisible");
   if (reason === "white or nearly white text") return T("reason_white");
   if (reason === "text that cannot be told from what is around it") return T("reason_blend");
+  if (reason === PROPERTY_REASON) return T("reason_prop");
   if (reason === "text in a PDF comment") return T("reason_annot");
   if (reason === "comment flagged hidden") return T("reason_annotHidden");
   if (reason === "text in a layer that is switched off") return T("reason_layer");
@@ -460,7 +470,7 @@ const RULES = [
 const WATERMARK = /(?:include|use|insert|add|mention)(?:the|these|this)?(?:following|exact)?(?:phrases?|words?|terms?|sentences?|keywords?)(?:.{0,140}?)in(?:your|the)(?:review|report|response|evaluation)/;
 
 /* score added by each visibility reason of a hidden text item */
-const HIDDEN_BOOST = { outside: 5, tiny: 4, zero: 3, invisible: 6, white: 6, layer: 6, blend: 6, annot: 3, annotHidden: 3 };
+const HIDDEN_BOOST = { outside: 5, tiny: 4, zero: 3, invisible: 6, white: 6, layer: 6, blend: 6, annot: 3, annotHidden: 3, property: 6 };
 const VISIBLE_CAP = 6;
 
 const normalize = value =>
@@ -963,6 +973,60 @@ async function analyzePage(page, pageNumber, OPS, ctx) {
   };
 }
 
+/* The document properties as [{ name, text }]: the classic information fields, the custom ones and
+   the XMP packet. The same text under two names is kept once. */
+async function documentProperties(pdf) {
+  const list = [];
+  const add = (name, value) => {
+    const text = normalize(Array.isArray(value) ? value.join(", ") : typeof value === "string" ? value : "");
+    if (!/\p{L}{2}/u.test(text)) return;
+    const local = name.replace(/^.*:/, ""), known = { description: "subject", creatortool: "creator" }[local.toLowerCase()] || local.toLowerCase();
+    const key = /^dc:creator$/i.test(name) ? "author" : PROPERTIES.includes(known) ? known : local;
+    if (!list.some(item => squash(item.text) === squash(text))) list.push({ name: key, text });
+  };
+  let data;
+  try {
+    data = await pdf.getMetadata();
+  } catch (error) {
+    console.warn(error);
+    return list;
+  }
+  for (const [name, value] of Object.entries(data.info || {})) {
+    if (name === "Custom") for (const [own, text] of Object.entries(value || {})) add(own, text);
+    else if (PROPERTIES.includes(name.toLowerCase())) add(name, value);
+  }
+  if (data.metadata) {
+    for (const [name, value] of data.metadata) add(name, value);
+    /* XMP may also write a field as an attribute; pdf.js reads only the elements */
+    const packet = /<[\w:]*RDF[\s\S]*<\/[\w:]*RDF>/.exec(data.metadata.getRaw() || "");
+    if (packet) {
+      const xml = new DOMParser().parseFromString(`<x>${packet[0]}</x>`, "text/html");
+      for (const element of xml.querySelectorAll("*")) {
+        for (const { name, value } of element.attributes) if (!/^(?:xmlns|rdf:|xml:)/i.test(name)) add(name, value);
+      }
+    }
+  }
+  return list;
+}
+
+/* letters and digits only: line breaks, hyphens and ligatures differ between a property and the page */
+const squash = text => text.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
+
+/* What the properties say and the pages do not. A title that stands on the first page is no news. */
+function propertyFindings(properties, pageText, docInfo) {
+  const shown = squash(pageText), findings = [];
+  for (const { name, text } of properties) {
+    if (shown.includes(squash(text))) continue;
+    const found = scanText(text, 0, () => ({ boost: HIDDEN_BOOST.property, reasons: [PROPERTY_REASON] }))
+      .filter(finding => !shown.includes(squash(finding.match)));
+    for (const finding of found) findings.push({ ...finding, page: "Properties", property: name, boxes: [] });
+    /* the rules know only English: longer texts are listed for the reader, without the version lines of TeX and of browsers */
+    const listed = ["title", "subject", "keywords"].includes(name) || text.split(" ").length > 5;
+    if (!found.length && listed && !/^PTEX/i.test(name) && !/^Mozilla\/\d/.test(text)) docInfo.properties.push({ name, text: text.length > 700 ? text.slice(0, 700) + "…" : text });
+  }
+  return findings;
+}
+
 function mergeNearby(items) {
   items.sort((a,b) => a.page - b.page || b.score - a.score);
 
@@ -1038,7 +1102,8 @@ async function analyzePdf(file) {
 
   let allExtracted = "";
   let pageCount = 0;
-  const docInfo = { attachments: [], javascript: false, layers: [], comments: 0, whiteOnDark: 0 };
+  let properties = [];
+  const docInfo = { attachments: [], javascript: false, layers: [], comments: 0, whiteOnDark: 0, properties: [] };
   const ctx = { hiddenOcg: new Set(), docInfo };
 
   try {
@@ -1046,6 +1111,8 @@ async function analyzePdf(file) {
     openTask = loadingTask;
     openPages = PdfPages.from(pdf);
     pageCount = pdf.numPages;
+
+    properties = await documentProperties(pdf);
 
     /* document-level structure: reported for information, does not change the risk level */
     try {
@@ -1107,6 +1174,8 @@ async function analyzePdf(file) {
     }
   }
 
+  findings.push(...propertyFindings(properties, allExtracted, docInfo));
+
   const merged = mergeNearby(findings).sort(
     (a,b) => b.score - a.score || (Number(a.page) || 0) - (Number(b.page) || 0)
   );
@@ -1138,6 +1207,7 @@ function docLines(info) {
   if (info.attachments.length) {
     lines.push(["docAttach", { list: info.attachments.map(a => a.name + (a.size ? " (" + sizeText(a.size) + ")" : "")).join(", ") }]);
   }
+  info.properties.forEach(({ name, text }) => lines.push(["docProp", { name, text }]));
   if (info.javascript) lines.push(["docJs", null]);
   if (info.comments) lines.push(["docComments", { n: info.comments }]);
   if (info.whiteOnDark) lines.push(["docWhiteOnDark", { n: info.whiteOnDark }]);
@@ -1223,7 +1293,8 @@ function renderReport(report) {
 
   byId("pis-findings-box").hidden = !findings.length;
   byId("pis-findings").replaceChildren(...findings.map(finding => passage({
-    title: finding.page === "Document" ? T("document") + ": " + ruleLabel(finding) : T("pageType", { page: finding.page, type: ruleLabel(finding) }),
+    title: finding.property ? T("propType", { name: propertyName(finding.property), type: ruleLabel(finding) })
+      : finding.page === "Document" ? T("document") + ": " + ruleLabel(finding) : T("pageType", { page: finding.page, type: ruleLabel(finding) }),
     pill: finding.severity,
     why: finding.severity === "info" ? T("whyWatermark")
       : finding.reasons.length ? T("whyVis", { list: finding.reasons.map(reasonLabel).join("; ") }) : T("whyLang"),
@@ -1248,7 +1319,7 @@ function renderReport(report) {
 
   const lines = docLines(report.docInfo);
   byId("pis-docinfo").innerHTML = lines.length
-    ? "<ul>" + lines.map(([key, vars]) => "<li>" + escapeHtml(T(key, vars)) + "</li>").join("") + "</ul>"
+    ? "<ul>" + lines.map(([key, vars]) => "<li>" + escapeHtml(T(key, key === "docProp" ? { ...vars, name: propertyName(vars.name) } : vars)) + "</li>").join("") + "</ul>"
     : "<p>" + escapeHtml(T("docNone")) + "</p>";
 
   upload.hidden = true;
@@ -1283,7 +1354,7 @@ function reportText(report) {
   }
 
   report.findings.forEach((finding,index) => {
-    lines.push(`${index + 1}. Page ${finding.page} — ${finding.type} [${finding.severity.toUpperCase()}]`);
+    lines.push(`${index + 1}. ${finding.property ? `Document properties (${finding.property})` : `Page ${finding.page}`} — ${finding.type} [${finding.severity.toUpperCase()}]`);
     if (finding.severity === "info") lines.push(`   Note: ${I18N.en.whyWatermark}`);
     else lines.push(`   Score: ${finding.score}`);
 
