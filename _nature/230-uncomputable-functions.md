@@ -29,7 +29,7 @@ $$
 \mathbb{N}\rightarrow\{0,1\}
 $$
 
-Each one corresponds to an infinite sequence of bits, and the set of such sequences is uncountable. So most functions from natural numbers to bits are uncomputable. The same count applies to real numbers: a few, like $$\sqrt2$$, $$\pi$$ and $$e$$, can be approximated by programs, but almost all cannot.
+Each one corresponds to an infinite sequence of bits, and the set of such sequences is uncountable. So most functions from natural numbers to bits are uncomputable. The same count applies to real numbers: some, like $$\sqrt2$$, $$\pi$$ and $$e$$, can be approximated by programs, but almost all cannot.
 
 The counting argument is powerful, but it does not point to any particular function. To get an explicit one, we can use Cantor's diagonal idea directly. Suppose we list the computable binary functions:
 

@@ -1,7 +1,7 @@
 ---
 title: 'Reasoning'
 date: 2026-02-23
-description: "Deduction, induction and abduction meet the Wason task, the Linda problem, base-rate neglect and motivated reasoning, showing reasoning as bounded."
+description: "Four cards with E, K, 4 and 7 defeat nine people in ten who work alone. The same puzzle about beer, or given to a small group, turns out to be easy."
 permalink: /nature/257-reasoning/
 chapter: 14
 chapter_title: 'Brain, Mind, and Self'
@@ -14,84 +14,42 @@ tags:
    - decision-making
 ---
 
-Reasoning connects what we know to what we conclude. We reason whenever we ask what follows from something, what probably happened, what we should do, or which explanation best fits the evidence. Formal logic and probability theory give standards for these moves; human cognition supplies the actual machinery that carries them out. The two are related, but they are not the same thing, and much of the psychology of reasoning is the study of the gap between them.
+Four cards lie on a table, showing E, K, 4 and 7. Each has a letter on one side and a number on the other. Somebody claims that if a card has a vowel on one side, then it has an even number on the other. Which cards do you have to turn over to find out whether the claim is true?
 
-## Kinds of inference
+Peter Wason, a psychologist in London, invented this puzzle in 1966, and it has probably been used in more experiments on reasoning than any other. Most people choose the E alone, or the E and the 4. The right answer is the E and the 7. An odd number behind the E would break the rule, and so would a vowel behind the 7. The 4 is of no use, since the rule says nothing about what must be behind an even number. In a typical experiment about one person in ten gets it right, and the others are often quite sure of themselves.
 
-An inference moves from premises to a conclusion, and the move can take several forms. **Deduction** aims at necessity: if the premises are true and the argument is valid, the conclusion must be true. All mammals are warm-blooded; whales are mammals; therefore whales are warm-blooded. **Induction** generalizes from evidence: every sample of this metal we have tested expanded when heated, so this metal probably expands when heated in general. The conclusion is likely, but not logically guaranteed. **Abduction**, a term from Charles Sanders Peirce, looks for a plausible explanation: the ground is wet, so perhaps it rained. Abduction drives diagnosis, scientific hypothesis and most everyday thinking, and it is always open to rival explanations; a sprinkler also wets the ground. When uncertainty can be measured, **probabilistic reasoning** gives a formal framework, and Bayesian reasoning in particular describes how beliefs should be updated as evidence arrives.
+The logic involved is short. From "if $$P$$ then $$Q$$" and $$P$$ we may conclude $$Q$$, a step called **modus ponens**, and nearly everyone takes it: that is the E. From "if $$P$$ then $$Q$$" and not-$$Q$$ we may conclude not-$$P$$, which is **modus tollens**, and this is the step that people miss with the 7. Choosing the 4 looks like a well-known mistake, **affirming the consequent**, which reads the rule backwards. If it has rained the ground is wet, but wet ground may also mean that someone has used a hose.
 
-It is important to keep two kinds of theory apart. A **normative** theory says how reasoning ought to work; logic and probability are normative. A **descriptive** theory says how people actually reason, which is the job of psychology. Mixing the two produces errors in both directions: assuming people must think logically because logic is correct, or concluding that logic is irrelevant because people often ignore it.
+## The same puzzle in a bar
 
-People are not theorem provers. We rarely derive conclusions by applying formal rules step by step. Instead we use heuristics, examples, analogies and, as Philip Johnson-Laird's theory proposes, mental models: we imagine situations in which the premises are true and accept a conclusion if it holds in all of them. This is efficient, but when we fail to imagine an alternative possibility, we accept conclusions that do not follow.
+In 1982 Richard Griggs and James Cox gave students in Florida a different set of cards. They were to imagine that they were police officers checking a rule: if a person is drinking beer, then the person must be over 19, which was the legal age there at the time. The cards showed "beer", "Coke", "22" and "16", each with a drink on one side and an age on the other. This time about three quarters of the students were right. They checked the beer drinker and the sixteen-year-old, and left the 22-year-old in peace.
 
-## Where reasoning goes wrong
+In its form this is exactly Wason's puzzle. The 16 is the 7, and nobody has trouble seeing why it has to be turned over. So the difficulty cannot be that people are unable to take the step. It is that a rule about vowels gives them no reason to take it. In the bar everyone knows what a violation looks like and goes looking for one. With the letters and numbers there is nothing to look for, and people fall back on something simpler. Jonathan Evans showed how simple it may be. He and a colleague changed the rule so that the second half was negative, as in "if there is a vowel on one side, there is *not* an even number on the other". People went on choosing the vowel and the even number, the two things that the rule mentions. With the new rule these happen to be the correct cards. The participants were now doing well on a test of logic, and for the same reason that they had done badly before.
 
-A good example is the **Wason selection task**, introduced by Peter Wason in 1966. Four cards show E, K, 4 and 7. Each has a letter on one side and a number on the other. Which cards must you turn over to test the rule "If a card has a vowel on one side, it has an even number on the other"? Most people choose E, or E and 4. The correct answer is E and 7, because only a vowel behind the 7 could break the rule. Yet when the same logical structure is put into a familiar social rule, such as "If a person is drinking beer, they must be over 18", with cards showing "beer", "cola", "25" and "16", most people correctly check the beer drinker and the 16-year-old. Reasoning depends heavily on content.
+It helps here to separate two kinds of theory. Logic and probability are **normative**: they say what follows from what, whoever is thinking. A **descriptive** theory says what people do. The four cards show that a person can give the answer that logic gives without having reasoned logically, and can fail while possessing the skill that was needed.
 
-The underlying logic is the conditional. From
+## Linda
 
-$$
-P\rightarrow Q
-$$
-
-and $$P$$, we may infer $$Q$$; this is **modus ponens**. From $$P\rightarrow Q$$ and $$\neg Q$$, we may infer $$\neg P$$ (modus tollens), which is exactly the step most people miss with the 7 card. A common invalid move is **affirming the consequent**: from $$P\rightarrow Q$$ and $$Q$$, concluding $$P$$. If it rained, the ground is wet; the ground is wet; so it rained. The sprinkler shows why this fails.
-
-Several other biases are well documented. **Confirmation bias** is the tendency to seek and interpret evidence in ways that support existing beliefs. **Belief bias** is judging an argument by whether its conclusion seems believable rather than whether it is valid: "All flowers need water; roses need water; therefore roses are flowers" sounds fine but is invalid, while a valid argument with an odd conclusion feels wrong. People do better on syllogisms when the content is familiar and when the problem places little load on working memory, which must hold premises, intermediate steps and alternatives at once. Add time pressure or distraction, and reasoning becomes more heuristic. Rationality, in other words, depends on resources, which is the core of Herbert Simon's idea of bounded rationality, already met in [the essay on goals](/nature/255-goals-and-motivation/).
-
-In the 1970s Amos Tversky and Daniel Kahneman catalogued the shortcuts people use when judging probability. With the **availability heuristic**, events that come easily to mind seem more likely, so dramatic accidents are overestimated and common but quiet risks are underestimated. With **representativeness**, people judge probability by similarity to a stereotype, neglecting base rates and sample size. With **anchoring**, an initial number pulls later estimates toward it even when it is irrelevant: in one of their experiments, participants who saw a wheel of fortune stop at 10 gave a median estimate of 25 percent for the share of African countries in the United Nations, while those who saw 65 gave 45 percent.
-
-Their most famous problem describes Linda, a 31-year-old philosophy graduate who was deeply concerned with discrimination and social justice. Asked which is more probable, that Linda is a bank teller or that she is a bank teller and active in the feminist movement, most people chose the second. But a conjunction can never be more probable than either of its parts:
+The best-known failure with probability has the same shape. In 1983 Amos Tversky and Daniel Kahneman described a woman called Linda, 31 years old, outspoken and very bright, who had studied philosophy and as a student had cared deeply about discrimination and social justice. Which is more probable, that Linda is a bank teller, or that she is a bank teller and is active in the feminist movement? About 85 percent of the people they asked chose the second. But every feminist bank teller is a bank teller, so
 
 $$
 P(A\land B)\leq P(A)
 $$
 
-Judging $$P(A\land B)>P(A)$$ is the **conjunction fallacy**. A coherent story overpowered the rules of probability.
+and the longer description cannot be the more probable one. Tversky and Kahneman explained the **conjunction fallacy** by a **heuristic**, a quick rule that stands in for a harder calculation. Asked how probable something is, people answer an easier question: how well does it fit the picture? They called this rule **representativeness**. The other two on their famous list are **availability**, which judges how common something is by how easily examples come to mind, and **anchoring**, in which a number heard beforehand pulls an estimate towards it.
 
-**Base-rate neglect** is especially costly in medicine and law. Suppose a disease affects 1 percent of people, a test detects it 90 percent of the time, and it gives a false positive for 9 percent of healthy people. If you test positive, what is the chance that you are ill? Many people, including many doctors in studies by Gerd Gigerenzer and others, answer around 90 percent. Bayes' theorem gives the answer:
+As with the cards, a change of wording makes a great difference. Suppose that a hundred people fit the description of Linda. How many of them are bank tellers? How many are bank tellers and active feminists? Put like this, the mistake becomes much rarer. Gerd Gigerenzer, the strongest critic of Tversky and Kahneman, drew the conclusion that the mind copes well with numbers of people and badly with the probability of a single event, a notion that is only a few hundred years old. He tried the idea on doctors as well. Most of them badly misjudge what a positive test means when they are given percentages, and most get it right when they are told how many women out of a thousand are ill and how many test positive. ([The essay on probability](/nature/339-probability-bayesian-reasoning-and-uncertainty/) works through such a case.)
 
-$$
-P(H\mid D)=\frac{P(D\mid H)P(H)}{P(D)}
-$$
+Kahneman was not persuaded that this removed the problem, and he had a point. Life does not usually rewrite the question for us. A doctor's leaflet, a salesman or a newspaper gives us the version that it gives us, and we answer that one.
 
-Here
+## Twenty small groups
 
-$$
-P(\text{ill}\mid +)=\frac{0.9\times 0.01}{0.9\times 0.01+0.09\times 0.99}\approx 0.09
-$$
+In 1998 David Moshman and Molly Geil went back to Wason's cards with 143 students in Nebraska. Some of the students worked alone, and of these 9 percent found the E and the 7, the usual result. The others sat in twenty groups of five or six and were asked to discuss the puzzle until they agreed. Fifteen of the twenty groups gave the right answer.
 
-so the chance is only about 9 percent. Among 1,000 people, about 9 of the 10 who are ill test positive, but so do about 89 of the 990 who are healthy. The vivid positive result overwhelms the quiet background fact that the disease is rare. The difficulty in real life is usually not the formula but assigning realistic probabilities.
+Three quarters is as good as the beer drinkers did, and here the puzzle was the bare one with letters and numbers. A group of five is more likely than one person to contain somebody who knows the answer, but at one in ten this does not take us as far as 75 percent, and knowing the answer would not have been enough in any case. That person still had to convince four others who were sure of the 4. The researchers concluded that the groups had really worked it out by argument and had not just followed a confident member.
 
-How a choice is described also matters. A treatment with "90% survival" feels better than one with "10% mortality", though they say the same thing. Kahneman and Tversky's **prospect theory** (1979) models one source of such effects, **loss aversion**: losses weigh more heavily than equal gains, so people deviate systematically from the ideal of maximizing expected utility.
+Hugo Mercier and Dan Sperber built a theory on results like this one. In a paper of 2011 they proposed that reasoning did not evolve to help a lone thinker reach the truth. It evolved for use between people, to produce arguments that will convince others and to judge the arguments that others produce. If so, what looks like a defect in the lone reasoner is part of the design. A person who is making a case looks for points in its favour and does not go hunting for the 7. That job belongs to whoever is on the other side, who will do it with pleasure. When we reason alone, only half of the machinery is running.
 
-## Reasoning in the service of other goals
+The theory has critics, who say that arguing could be one use of an ability that has many. And groups do not always help. For the improvement to appear, the members must disagree to begin with, and they must want to find the answer more than they want to win. Dan Kahan and his colleagues showed in 2013 what can happen when the second condition fails. They gave people a table of figures that was easy to misread. When the table was said to be about a skin cream, those who were good with numbers read it best. When the same figures were said to be about gun control, being good with numbers helped people mainly when the result suited their politics. Attempts to repeat the study have had mixed results, but the pattern is one that many people will recognise from a family dinner.
 
-Reasoning does not always aim at truth. In **motivated reasoning**, people defend their identity, status or earlier commitments, often without noticing, and intelligence can then become a tool for rationalization. In a 2013 study, Dan Kahan and colleagues gave people a tricky table of data. When it described a skin cream, the most numerate participants interpreted it best. When the same numbers described gun control, the most numerate participants were the most polarized, interpreting the data correctly mainly when it supported their political views. Later attempts to repeat the study have had mixed results, but the warning is reasonable. Reasoning ability and intellectual honesty are different things.
-
-Good reasoning is therefore partly a disposition. It includes seeking evidence that could disconfirm a belief, considering alternatives, and evaluating the strongest version of an opposing view rather than a weak caricature, a habit sometimes called steelmanning. Karl Popper's question for scientific theories works for personal beliefs too: what evidence would change my mind? If the honest answer is "nothing", the belief has become insulated from evidence.
-
-Probability gives a precise sense of what counts as evidence. An observation $$D$$ supports hypothesis $$H_1$$ over $$H_2$$ when it is more expected under $$H_1$$, and the **likelihood ratio**
-
-$$
-\frac{P(D\mid H_1)}{P(D\mid H_2)}
-$$
-
-measures how strongly. A cough is weak evidence for flu over a cold, however common coughing is among flu patients, because colds usually cause coughing too. Comparing hypotheses this way is often more useful than looking at one probability in isolation.
-
-Causal reasoning needs more than association. Correlation does not imply causation, because a third variable can produce an apparent link between two others, a problem called **confounding**. Ice cream sales and drownings rise together because both rise in hot weather. Judea Pearl's work formalized the key question: what would happen if we intervened and set one variable ourselves, instead of only observing it? Counterfactual and interventional reasoning are at the centre of modern causal inference.
-
-## Analogy, expertise and self-monitoring
-
-Analogy transfers structure from a familiar domain to a new one. Teachers often explain electric circuits as water flowing through pipes, with voltage as pressure and current as flow. Dedre Gentner's structure-mapping theory holds that good analogies preserve relations between elements rather than surface features, which is why the same mathematics can describe heat flow and the spread of a rumour. Analogies drive discovery, but they mislead when irrelevant similarities take over. Experts in medicine and law often reason from cases, retrieving similar past problems, so memory becomes a reasoning engine. Experts do not simply know more facts; they organize knowledge differently, which supports faster recognition and better inference.
-
-Good reasoners also watch their own thinking. **Metacognition** means monitoring confidence, uncertainty and error, and asking how sure one is and what one is assuming. A **calibrated** reasoner is right about as often as their confidence suggests: of all the statements they hold with 80 percent confidence, about 80 percent should turn out true. Most people are overconfident, and strong feeling is not strong evidence. Philip Tetlock's long-running forecasting tournaments found that a small group of "superforecasters" achieved much better calibration than others, largely through habits such as breaking questions into parts and updating often in small steps.
-
-## Reasoning together, and with machines
-
-Groups can reason better than individuals when they combine diverse knowledge and independent judgments. In 1906 Francis Galton examined about 800 guesses of the weight of an ox at a country fair and found that the middle estimate was within about one percent of the true weight. Prediction markets and similar mechanisms try to aggregate scattered beliefs in the same way. But groups can also amplify conformity and polarization. Irving Janis made "groupthink" the standard name for what happens in groups that converge too early because disagreement is socially punished, and he used the planning of the 1961 Bay of Pigs invasion as a central example. Consensus can be evidence, or it can be the product of pressure; the structure of the group decides which.
-
-Science is the most successful attempt to design such a structure. It does not rely on individual scientists being unbiased. It builds correction into its institutions through replication, peer review and public criticism, so that the process can succeed even when individuals are fallible.
-
-Machines reason too. AI systems prove theorems, perform probabilistic inference and plan, yet they inherit biases from their training data, objectives and architecture; formal machinery does not guarantee good judgment. Humans and machines can complement each other, with machines offering speed, consistency and search, and humans supplying goals, context and new ways of representing a problem, though the division of labour keeps shifting.
-
-A mature view treats reasoning as the management of limited cognitive resources. An agent has to decide what to think about, how deeply, and when to stop, and these decisions about thinking are part of rationality itself. Reasoning is not one formal procedure but a family of inference processes that run on limited memory and incomplete information, under the influence of goals, emotions and context. Logic tells us what a perfect reasoner would conclude; studying real reasoning tells us how fallible minds can get closer to that standard.
+There is a way of borrowing the group when one is alone, and good reasoners seem to use it. It is to state the opposite view in its strongest form, as somebody who believed it would, before answering it. This is sometimes called steelmanning, and it is harder than it sounds, because the person who has to supply the objection would be happier not to find one. Wason's students were in the same position. Before they turned over the E, all they needed was somebody across the table asking what was on the back of the 7.

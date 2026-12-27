@@ -42,7 +42,7 @@ Schank's later work moved from fixed scripts to more flexible memory structures.
 
 Frames are good at objects, situations and defaults; CD is good at events, actions and semantic relations. Both, however, depended on designers specifying slots, primitives and rules by hand, and everyday knowledge is too large for that to scale. The choice of primitives was also open to question. Why should these eleven or so acts be the fundamental ones, when a legal or medical domain might need quite different distinctions?
 
-The deepest difficulty was brittleness. Real situations are full of variations: a restaurant may be self-service, prepaid or takeaway, and a rigid script handles none of these unless someone has written it in. Symbolic systems often performed impressively inside the structures they expected and failed abruptly outside them. Even a complete description of a situation does not say what changes after an action and what stays the same, which is the frame problem in another form. Commonsense turned out to be far more open-ended than hand-coded frames suggested.
+The deepest difficulty was brittleness. Real situations are full of variations: a restaurant may be self-service, prepaid or takeaway, and a rigid script handles none of these unless someone has written it in. Symbolic systems often performed impressively inside the structures they expected and failed abruptly outside them. Even a complete description of a situation does not say what changes after an action and what stays the same, which is the frame problem in another form. Common sense turned out to be far more open-ended than hand-coded frames suggested.
 
 ## The Ideas That Survived
 
